@@ -17,14 +17,13 @@
 // Breakpoint: ≥1024px (lg) hiện sidebar, ẩn BottomNav — khớp nhau tuyệt đối
 // nên không bao giờ có hai thanh điều hướng cùng lúc.
 import { useEffect } from "react";
-import { Apple, ArrowLeft, CircleX, Share2, Wallet } from "lucide-react";
+import { Apple, ArrowLeft, CircleX, Share2, Wallet, Bell } from "lucide-react";
 import { navigate } from "../../lib/router.js";
 import { useKidSettings } from "../../lib/kidSettings.js";
 import BottomNav from "../../components/BottomNav.jsx";
 import useChatUnread from "../../hooks/useChatUnread.js";
 import useHashParam from "../../hooks/useHashParam.js";
 import DressUpCustomizer from "../../components/avatar/DressUpCustomizer.jsx";
-import { IconNotification } from "../../components/ui/index.js";
 import { speak } from "../../lib/speech.js";
 import useProfileVm from "./profile/useProfileVm.jsx";
 import KidSidebar from "./profile/KidSidebar.jsx";
@@ -148,7 +147,7 @@ export default function KidDashboard({ userAuth, onLogout, onUserLogin, showToas
           >
             <div className="flex gap-3">
               <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-violet-600 text-white">
-                <IconNotification className="w-5 h-5" />
+                <Bell className="w-5 h-5" />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-bold text-ink">{fgToast.title}</p>

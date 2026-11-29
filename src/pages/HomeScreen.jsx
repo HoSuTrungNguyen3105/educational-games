@@ -12,7 +12,7 @@ import { useTemplates } from '../lib/hooks.js'
 import { navigate } from '../lib/router.js'
 import { canAccessDashboard } from '../config/roles.js'
 import './home-gq.css'
-import { EmptyState, ErrorState, IconFile, IconLogout, IconNotification, IconTrash, IconUser, Loader, ThemeToggle } from '../components/ui';
+import { EmptyState, ErrorState, IconFile, IconLogout, IconTrash, IconUser, Loader, ThemeToggle } from '../components/ui';
 import { EnterCodeModal } from '../components/EnterCodeModal.jsx'
 import AiChatWidget from '../components/ai/AiChatWidget.jsx'
 import SupportRequestWidget from '../components/support/SupportRequestWidget.jsx'
@@ -52,7 +52,6 @@ import {
   LayoutGrid,
   Grip,
   Settings,
-  Bell,
   Calculator,
   ChevronDown,
   ChevronLeft,
@@ -192,7 +191,7 @@ const SCHOOL_RPG_GAME = {
 // bỏ (2026-11-09, xem ghi chú ở gq-navrow), điều hướng dồn vào sheet này,
 // thanh điều hướng dưới cùng (mobile) và trang Danh mục riêng.
 const MORE_ITEMS = (userAuth) => ([
-  { key: "reminders", icon: IconNotification, label: "Nhắc nhở", type: "path", path: "/reminders", show: !!userAuth?.user },
+  { key: "reminders", icon: Bell, label: "Nhắc nhở", type: "path", path: "/reminders", show: !!userAuth?.user },
   { key: "schedule", icon: CalendarDays, label: "Lịch học", type: "path", path: "/schedule", show: !!userAuth?.user },
   { key: "notes", icon: NotebookPen, label: "Ghi chú", type: "path", path: "/ghi-chu", show: true },
   { key: "shop", icon: Gift, label: "Kho đồ", type: "path", path: "/inventory", show: !!userAuth?.user },
@@ -218,7 +217,7 @@ const SIDEBAR_ITEMS = (userAuth) => ([
   { key: "rpg", icon: GraduationCap, label: "Nhập vai", type: "scroll", target: "rpg-section", show: true },
   { key: "subjects", icon: BookOpen, label: "Môn học", type: "scroll", target: "subjects-section", show: true },
   { key: "tasks", icon: ClipboardList, label: "Nhiệm vụ", type: "path", path: "/daily-tasks", show: true, badge: true },
-  { key: "reminders", icon: IconNotification, label: "Nhắc nhở", type: "path", path: "/reminders", show: !!userAuth?.user },
+  { key: "reminders", icon: Bell, label: "Nhắc nhở", type: "path", path: "/reminders", show: !!userAuth?.user },
   { key: "schedule", icon: CalendarDays, label: "Lịch học", type: "path", path: "/schedule", show: !!userAuth?.user },
   { key: "shop", icon: Gift, label: "Kho đồ", type: "path", path: "/inventory", show: !!userAuth?.user },
   { key: "garden", icon: Sprout, label: "Khu vườn", type: "path", path: "/garden", show: !!userAuth?.user },
@@ -1718,7 +1717,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
                   <div className="gq-sheet__sep" />
                   <p className="px-3 pb-1 text-[11px] font-extrabold uppercase tracking-wide text-slate-400">Thông báo đẩy</p>
                   <button onClick={handleEnablePush} disabled={testingPush} className="gq-link">
-                    <span className="gq-link__ico"><IconNotification className="w-4 h-4" /></span>
+                    <span className="gq-link__ico"><Bell className="w-4 h-4" /></span>
                     <span className="flex-1">
                       {testingPush ? "Đang bật..." : pushStatus.permission === "granted" ? "Đã bật thông báo" : "Bật thông báo"}
                     </span>

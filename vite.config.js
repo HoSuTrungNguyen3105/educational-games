@@ -35,14 +35,14 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    proxy: {
+proxy: {
       // Proxy BFF requests to BFF server
       '/educational-games/bff': {
         target: 'http://localhost:3001',
         changeOrigin: true,
         cookieDomainRewrite: 'localhost',
       },
-// Proxy /educational-games/api to BFF (no "bff" in URL)
+      // Proxy API requests to BFF
       '/educational-games/api': {
         target: 'http://localhost:3001',
         changeOrigin: true,
