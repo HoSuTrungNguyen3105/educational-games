@@ -274,13 +274,24 @@ if (typeof window !== "undefined") {
 
 function authHeader() {
   const { token } = useUserAuthStore.getState?.() || {};
-  return token ? { Authorization: `Bearer ${token}` } : {};
+  // Chế độ BFF: token trong store chỉ là nhãn "bff-managed", KHÔNG phải
+  // JWT thật — phiên nằm ở cookie bff_session. Gửi nhãn này làm Bearer
+  // thì vô ích (BFF proxy không chuyển tiếp), chỉ gửi khi là token thật.
+  if (!token || token === "bff-managed") return {};
+  return { Authorization: `Bearer ${token}` };
 }
 
 async function call(path, options = {}) {
   // API_BASE đã chứa sẵn hậu tố /api (xem services/api.js)
   const res = await fetch(`${API_BASE}/api/users/me/pet${path}`, {
     ...options,
+    // BẮT BUỘC: phiên đăng nhập nằm ở cookie bff_session của BFF. Thiếu
+    // credentials:"include" thì khi frontend ở origin khác (GitHub
+    // Pages) trình duyệt không gửi cookie → API trả 401 "Chưa đăng
+    // nhập" dù đã đăng nhập (đã tái hiện production 2026-11-29). Mọi
+    // module khác đều qua apiFetch (đã có include), riêng petApi tự
+    // fetch nên phải tự khai — đây là gốc lỗi.
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
       ...authHeader(),
