@@ -75,6 +75,11 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
         <p className={GROUP_LABEL}>Khám phá nhanh</p>
         {SHORTCUTS.map(({ key, label }) => {
           const Icon = SHORTCUT_ICONS[key];
+          // Thiếu icon cho một lối tắt thì BỎ QUA lối tắt đó — đừng để
+          // <Icon> undefined làm sập cả trang (đã dính thật 2026-11-29:
+          // một dòng SHORTCUTS thừa key "home" không có icon khiến
+          // /profile văng màn hình lỗi cho mọi tài khoản).
+          if (!Icon) return null;
           const active = activeId === exploreId(key);
           return (
             <button
