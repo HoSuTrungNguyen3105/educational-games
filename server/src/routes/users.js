@@ -106,6 +106,42 @@ router.post("/me/pet/reset", async (req, res, next) => {
   }
 });
 
+// ── Chăm sóc hằng ngày: cho ăn / vuốt ve / mua thức ăn ─────────────────
+//   POST /api/users/me/pet/feed     { foodId }        trừ 1 phần trong kho
+//   POST /api/users/me/pet/cuddle   { zone }          "chin" | "back"
+//   POST /api/users/me/pet/buy-food { foodId, qty }   trừ xu (field coins)
+// Lỗi nghiệp vụ đi qua result.ok giống các route pet ở trên; buy-food trả
+// kèm `coins` = số xu còn lại để client cập nhật ví ngay.
+router.post("/me/pet/feed", async (req, res, next) => {
+  try {
+    const result = await petService.feed(req.user.sub, req.body?.foodId);
+    if (!result.ok) return sendError(res, result.error || "Không cho ăn được", 400);
+    sendSuccess(res, result.pet);
+  } catch (e) {
+    next(e);
+  }
+});
+
+router.post("/me/pet/cuddle", async (req, res, next) => {
+  try {
+    const result = await petService.cuddle(req.user.sub, req.body?.zone);
+    if (!result.ok) return sendError(res, result.error || "Không vuốt ve được", 400);
+    sendSuccess(res, result.pet);
+  } catch (e) {
+    next(e);
+  }
+});
+
+router.post("/me/pet/buy-food", async (req, res, next) => {
+  try {
+    const result = await petService.buyFood(req.user.sub, req.body?.foodId, req.body?.qty);
+    if (!result.ok) return sendError(res, result.error || "Không mua được", 400);
+    sendSuccess(res, { pet: result.pet, coins: result.coins });
+  } catch (e) {
+    next(e);
+  }
+});
+
 // ── ADMIN: quản lý danh mục thú cưng (giáo viên + quản trị) ─────────────
 // Trước đây là /api/pet/admin/* — gộp vào /api/users/admin/pet-catalog.
 //   GET    /api/users/admin/pet-catalog              toàn bộ danh mục + số pet đang dùng

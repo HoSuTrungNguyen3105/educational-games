@@ -26,6 +26,7 @@
 import {
   usePet, getPet, getCatalog, loadPet, updateLook, saveLook, petLook,
   unlockedFor, catalogView, randomPetTip, moodLabel, subscribePet,
+  feedPet, cuddlePet, buyPetFood, FOODS, foodById,
 } from "./petApi.js";
 
 /* ── Hook ─────────────────────────────────────────────────────────────────── */
@@ -50,4 +51,6 @@ export async function wear(value) {
 export {
   subscribePet, getPet, getCatalog, updateLook, unlockedFor,
   catalogView, randomPetTip, moodLabel,
+  // Chăm sóc hằng ngày (trang /pet): cho ăn / vuốt ve / mua thức ăn + FOODS.
+  feedPet, cuddlePet, buyPetFood, FOODS, foodById,
 };
