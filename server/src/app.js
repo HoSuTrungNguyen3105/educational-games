@@ -234,6 +234,18 @@ if (!process.env.BFF_BASE_PATH) {
   bffConfig.basePath = "/educational-games";
   bffConfig.sessionCookiePath = "/educational-games";
 }
+// Cookie session phải chạy được CẢ HAI kiểu mở trang (Nguyên chốt
+// 2026-11-29): mở trực tiếp trên domain này (cùng origin) và mở bản
+// frontend trên GitHub Pages trỏ về đây (chéo origin — .env.production
+// đặt VITE_BFF_BASE về service này). SameSite=Lax bị trình duyệt chặn
+// khi gửi chéo origin nên đăng nhập từ Pages không giữ được phiên;
+// SameSite=None + Secure thì cả hai kiểu đều gửi được (None bắt buộc
+// kèm Secure, domain này là https nên đạt). Chỉ áp khi CHƯA đặt env
+// BFF_COOKIE_SAMESITE — env đặt tay luôn thắng.
+if (!process.env.BFF_COOKIE_SAMESITE) {
+  bffConfig.sessionCookieSameSite = "none";
+  bffConfig.sessionCookieSecure = true;
+}
 app.use(createBffApp({ embedded: true }));
 // Session store của BFF dùng Mongo riêng (collection bff_sessions) —
 // nối kiểu fire-and-forget: lỗi thì LOG RÕ nhưng không làm sập API.
