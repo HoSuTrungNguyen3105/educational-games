@@ -49,7 +49,73 @@ export const PET_DEFAULT = {
   // chọn gì, chỗ vẽ tự rơi về bộ mặc định của EG_DRESSUP).
   lookRemote: null,
   look: null,
+  // Khối chăm sóc hằng ngày — khớp buildDefaultCare() phía server.
+  care: {
+    hunger: 60,
+    happiness: 80,
+    energy: 90,
+    weightKg: 2.4,
+    weightYesterdayKg: 2.4,
+    foodStock: { thuong: 12, dinhduong: 6, caocap: 2 },
+    careDay: { date: null, fed: 0, cuddled: 0 },
+    lastCareAt: null,
+  },
 };
+
+/**
+ * Danh mục thức ăn — PHẢI khớp FOODS phía server
+ * (server/src/services/petService.js). Đổi giá/tác dụng thì sửa cả hai nơi.
+ */
+export const FOODS = [
+  { id: "thuong", name: "Thức ăn hạt (Thường)", price: 30, hunger: 20, happiness: 2, weight: 0.02 },
+  { id: "dinhduong", name: "Thức ăn hạt (Dinh dưỡng)", price: 80, hunger: 35, happiness: 4, weight: 0.03 },
+  { id: "caocap", name: "Thức ăn hạt (Cao cấp)", price: 150, hunger: 55, happiness: 8, weight: 0.05 },
+];
+export const foodById = (id) => FOODS.find((f) => f.id === id) || null;
+
+/** Ngày hôm nay "YYYY-MM-DD" theo giờ Việt Nam (cho careDay phía client). */
+function careTodayKey() {
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Ho_Chi_Minh", year: "numeric", month: "2-digit", day: "2-digit",
+    }).format(new Date());
+  } catch {
+    return new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
+  }
+}
+
+const clampCareClient = (v, fallback) =>
+  v == null || Number.isNaN(Number(v)) ? fallback : Math.max(0, Math.min(100, Math.round(Number(v))));
+
+/**
+ * Chuẩn hoá khối care từ server/cache: server trả thiếu (bản cũ) thì giữ
+ * nguyên bản đang có trong state, không để trang /pet mất chỉ số chăm sóc.
+ */
+function normalizeCare(rawCare, prevCare) {
+  const base = prevCare || PET_DEFAULT.care;
+  if (!rawCare || typeof rawCare !== "object") return base;
+  const today = careTodayKey();
+  const rawDay = rawCare.careDay && typeof rawCare.careDay === "object" ? rawCare.careDay : {};
+  const sameDay = rawDay.date === today;
+  return {
+    hunger: clampCareClient(rawCare.hunger, base.hunger),
+    happiness: clampCareClient(rawCare.happiness, base.happiness),
+    energy: clampCareClient(rawCare.energy, base.energy),
+    weightKg: rawCare.weightKg != null ? Math.round(Number(rawCare.weightKg) * 100) / 100 : base.weightKg,
+    weightYesterdayKg: rawCare.weightYesterdayKg != null
+      ? Math.round(Number(rawCare.weightYesterdayKg) * 100) / 100
+      : base.weightYesterdayKg,
+    foodStock: {
+      thuong: Math.max(0, Math.floor(Number(rawCare.foodStock?.thuong ?? base.foodStock.thuong)) || 0),
+      dinhduong: Math.max(0, Math.floor(Number(rawCare.foodStock?.dinhduong ?? base.foodStock.dinhduong)) || 0),
+      caocap: Math.max(0, Math.floor(Number(rawCare.foodStock?.caocap ?? base.foodStock.caocap)) || 0),
+    },
+    careDay: sameDay
+      ? { date: today, fed: Math.max(0, Math.floor(Number(rawDay.fed)) || 0), cuddled: Math.max(0, Math.floor(Number(rawDay.cuddled)) || 0) }
+      : { date: today, fed: 0, cuddled: 0 },
+    lastCareAt: rawCare.lastCareAt || base.lastCareAt || null,
+  };
+}
 
 /** Catalog dự phòng khi API chưa trả về (chặn mạng, server lỗi). */
 export const CATALOG_FALLBACK = {
@@ -162,6 +228,7 @@ function normalize(p, prev) {
     level: Number(raw.level) || 1,
     exp: Number(raw.exp) || 0,
     expNeeded: Number(raw.expNeeded) || PET_DEFAULT.expNeeded,
+    care: normalizeCare(raw.care, prev?.care),
     lookRemote,
     look: resolveLook(lookRemote),
   };
@@ -373,6 +440,96 @@ export async function setPetMood(mood) {
     setState({ ...state, mood });
   }
   return state;
+}
+
+// ── Chăm sóc hằng ngày: cho ăn / vuốt ve / mua thức ăn ──────────────────
+// Cùng pattern với setPetMood/updateLook: gọi server trước; offline hoặc
+// chưa đăng nhập thì áp dụng ngay trên máy (local) để bé vẫn chơi được.
+// Riêng MUA thức ăn cần xu thật trên server — offline thì báo lỗi êm,
+// không tự cộng kho "ảo" kẻo lệch với số xu thật.
+
+/** Áp dụng một lần cho ăn lên state local (dùng khi server không tới được). */
+function applyFeedLocal(food) {
+  const care = normalizeCare(state.care, state.care);
+  if ((care.foodStock[food.id] || 0) <= 0) return null;
+  const next = {
+    ...care,
+    foodStock: { ...care.foodStock, [food.id]: care.foodStock[food.id] - 1 },
+    hunger: clampCareClient(care.hunger + food.hunger, care.hunger),
+    happiness: clampCareClient(care.happiness + food.happiness, care.happiness),
+    weightKg: Math.round((care.weightKg + food.weight) * 100) / 100,
+    careDay: { ...care.careDay, fed: care.careDay.fed + 1 },
+    lastCareAt: new Date().toISOString(),
+  };
+  setState({ ...state, care: next, bonded: Math.min(100, (state.bonded || 0) + 1) });
+  return state;
+}
+
+/** Cho mèo ăn 1 phần `foodId` từ kho. Trả { ok, pet, error?, local? }. */
+export async function feedPet(foodId) {
+  const food = foodById(foodId);
+  if (!food) return { ok: false, error: "Món ăn không hợp lệ" };
+  if ((state.care?.foodStock?.[food.id] || 0) <= 0) {
+    return { ok: false, error: `Đã hết "${food.name}" — mua thêm ở cửa hàng nhé` };
+  }
+  try {
+    const remote = await call("/feed", { method: "POST", body: JSON.stringify({ foodId }) });
+    if (remote) setState(remote);
+    return { ok: true, pet: state };
+  } catch (e) {
+    if (!useUserAuthStore.getState?.()?.token) {
+      const local = applyFeedLocal(food);
+      return local ? { ok: true, pet: state, local: true } : { ok: false, error: "Đã hết thức ăn" };
+    }
+    return { ok: false, error: e.message };
+  }
+}
+
+/** Vuốt ve mèo: zone "chin" (cằm) | "back" (lưng). Trả { ok, pet, error? }. */
+export async function cuddlePet(zone) {
+  if (zone !== "chin" && zone !== "back") return { ok: false, error: "Vị trí vuốt không hợp lệ" };
+  try {
+    const remote = await call("/cuddle", { method: "POST", body: JSON.stringify({ zone }) });
+    if (remote) setState(remote);
+    return { ok: true, pet: state };
+  } catch (e) {
+    if (!useUserAuthStore.getState?.()?.token) {
+      const care = normalizeCare(state.care, state.care);
+      setState({
+        ...state,
+        bonded: Math.min(100, (state.bonded || 0) + 1),
+        care: {
+          ...care,
+          happiness: clampCareClient(care.happiness + 5, care.happiness),
+          energy: clampCareClient(care.energy - 1, care.energy),
+          careDay: { ...care.careDay, cuddled: care.careDay.cuddled + 1 },
+          lastCareAt: new Date().toISOString(),
+        },
+      });
+      return { ok: true, pet: state, local: true };
+    }
+    return { ok: false, error: e.message };
+  }
+}
+
+/**
+ * Mua `qty` phần `foodId` bằng xu server. Trả { ok, pet, coins?, error? } —
+ * `coins` là số xu còn lại do server trả về (nếu có).
+ */
+export async function buyPetFood(foodId, qty = 1) {
+  const food = foodById(foodId);
+  if (!food) return { ok: false, error: "Món ăn không hợp lệ" };
+  if (!useUserAuthStore.getState?.()?.token) {
+    return { ok: false, error: "Đăng nhập để mua thức ăn bằng xu nhé" };
+  }
+  try {
+    const res = await call("/buy-food", { method: "POST", body: JSON.stringify({ foodId, qty }) });
+    // Server trả { pet, coins } — pet nằm trong res.pet, khác các route trên.
+    if (res?.pet) setState(res.pet);
+    return { ok: true, pet: state, coins: typeof res?.coins === "number" ? res.coins : undefined };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
 }
 
 /**
