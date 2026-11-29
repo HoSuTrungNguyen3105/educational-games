@@ -13,12 +13,14 @@ services:
       - key: NODE_VERSION
         value: 20
       # BFF embedded chạy cùng tiến trình: basePath khớp vite base của
-      # frontend; cookie session cùng origin nên SameSite=lax là đủ và
-      # đúng (không cần none như thời Pages gọi chéo domain).
+      # frontend. Cookie để none + Secure (app.js tự bật Secure khi
+      # SameSite=none) để phiên đăng nhập sống cả khi mở trực tiếp trên
+      # domain này (cùng origin) lẫn khi mở bản GitHub Pages trỏ về đây
+      # (chéo origin — Lax sẽ bị trình duyệt chặn không gửi cookie).
       - key: BFF_BASE_PATH
         value: /educational-games
       - key: BFF_COOKIE_SAMESITE
-        value: lax
+        value: none
       - key: SOCKET_CORS_ORIGINS
         value: https://hosutrungnguyen3105.github.io,http://localhost:5173
       - key: REFRESH_ALLOWED_ORIGINS
