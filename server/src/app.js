@@ -58,6 +58,8 @@ import systemRouter, { publicRouter as publicConfigRouter } from "./routes/syste
 import * as reminderService from "./services/reminderService.js";
 import * as eventService from "./services/eventService.js";
 import * as petService from "./services/petService.js";
+import { config } from "./config.js";
+import { createBffApp, connectBffSessions, config as bffConfig } from "../bff/index.js";
 import { verifyToken } from "./services/authService.js";
 import { getRoleIdentity } from "./services/permissionService.js";
 import { isAllowedOrigin } from "./services/refreshTokenService.js";
@@ -209,6 +211,35 @@ app.use("/api/system", systemRouter);
 app.use("/api/public-config", publicConfigRouter);
 app.use("/api", setupRouter);
 app.use("/api", seedRouter);
+
+// ── BFF embedded: frontend + BFF + API chung MỘT tiến trình, MỘT URL ─────
+// Nguyên chốt 2026-11-29: không tạo service BFF riêng trên Render nữa.
+// BFF chạy cùng tiến trình với API trên service `educational-games`, tự
+// phục vụ luôn bản build frontend ở <basePath>/ → cookie session thành
+// first-party, iPhone/Safari không chặn như cookie bên thứ ba.
+//   - Chưa đặt env BACKEND_URL thì BFF proxy vòng về chính API qua
+//     loopback http://127.0.0.1:<cổng API>/api (cùng tiến trình, không
+//     tốn một vòng mạng ra ngoài).
+//   - Chưa đặt env BFF_BASE_PATH thì mặc định "/educational-games"
+//     (khớp vite base của frontend); cookie session cũng phải phủ đúng
+//     path này mới được trình duyệt gửi kèm.
+// Gắn SAU toàn bộ route /api + /uploads ở trên và TRƯỚC 404 handler bên
+// dưới — 404 handler nuốt mọi path lạ, gắn sau nó thì /educational-games/*
+// không bao giờ tới được BFF. Chế độ embedded chỉ đăng ký routes theo
+// basePath nên không đụng vào /api thật của API.
+if (!process.env.BACKEND_URL) {
+  bffConfig.backendUrl = `http://127.0.0.1:${config.port}/api`;
+}
+if (!process.env.BFF_BASE_PATH) {
+  bffConfig.basePath = "/educational-games";
+  bffConfig.sessionCookiePath = "/educational-games";
+}
+app.use(createBffApp({ embedded: true }));
+// Session store của BFF dùng Mongo riêng (collection bff_sessions) —
+// nối kiểu fire-and-forget: lỗi thì LOG RÕ nhưng không làm sập API.
+connectBffSessions().catch((e) => {
+  console.error("[BFF] Không kết nối được session store (BFF login sẽ lỗi, API vẫn chạy):", e.message);
+});
 
 app.use((req, res) => {
   sendError(res, `Không tìm thấy endpoint: ${req.method} ${req.path}`, 404);
