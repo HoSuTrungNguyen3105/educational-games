@@ -4,18 +4,27 @@ services:
     runtime: node
     rootDir: server
     plan: free
-    buildCommand: npm install
+    # Build cả frontend vào dist ở gốc repo: service này phục vụ luôn
+    # frontend qua BFF embedded (xem service edu-games-bff cũ — đã gộp).
+    buildCommand: npm install && cd .. && npm install && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
         value: 20
+      # BFF embedded chạy cùng tiến trình: basePath khớp vite base của
+      # frontend; cookie session cùng origin nên SameSite=lax là đủ và
+      # đúng (không cần none như thời Pages gọi chéo domain).
+      - key: BFF_BASE_PATH
+        value: /educational-games
+      - key: BFF_COOKIE_SAMESITE
+        value: lax
       - key: SOCKET_CORS_ORIGINS
         value: https://hosutrungnguyen3105.github.io,http://localhost:5173
       - key: REFRESH_ALLOWED_ORIGINS
         value: https://hosutrungnguyen3105.github.io,http://localhost:5173
       # Secret dùng chung BFF <-> API (header x-bff-internal-token).
-      # Phải đặt CÙNG MỘT giá trị ở cả hai service API và BFF.
+      # BFF embedded chạy cùng tiến trình nên chỉ còn MỘT chỗ đặt giá trị này.
       - key: BFF_BACKEND_TOKEN
         sync: false
       - key: MONGODB_DB
@@ -37,33 +46,9 @@ services:
       - key: AI_BACKEND_TIMEOUT_MS
         value: 120000
   # ── BFF (Backend for Frontend) ──────────────────────────────────────
-  # Frontend trên GitHub Pages gọi thẳng BFF này (VITE_BFF_BASE trong
-  # .env.production ở gốc repo). BFF giữ session bằng HttpOnly cookie rồi
-  # proxy sang API kèm header x-bff-internal-token. Thiếu service này thì
-  # mọi request /bff/* và /api/* của frontend đều 404 trên Pages.
-  - type: web
-    name: edu-games-bff
-    runtime: node
-    rootDir: server
-    plan: free
-    buildCommand: npm install && cd .. && npm install && npm run build
-    startCommand: node bff/index.js
-    healthCheckPath: /educational-games/bff/health
-    envVars:
-      - key: NODE_VERSION
-        value: 20
-      - key: BACKEND_URL
-        value: https://educational-games-lp4z.onrender.com/api
-      - key: BFF_BASE_PATH
-        value: /educational-games
-      # Cookie phải gửi được cross-site (Pages -> Render) nên SameSite=None
-      - key: BFF_COOKIE_SAMESITE
-        value: none
-      - key: FRONTEND_ORIGINS
-        value: https://hosutrungnguyen3105.github.io,http://localhost:5173
-      - key: MONGODB_DB
-        value: educational_games
-      - key: MONGODB_URI
-        sync: false
-      - key: BFF_BACKEND_TOKEN
-        sync: false
+  # BFF nay chạy EMBEDDED trong chính service edu-games-api ở trên
+  # (server/src/app.js gắn createBffApp) — Nguyên chốt 2026-11-29: làm
+  # luôn ở service hiện tại, frontend + BFF + API chung MỘT URL duy nhất
+  # (https://educational-games-lp4z.onrender.com/educational-games/) để
+  # cookie thành first-party, iPhone không chặn cookie bên thứ ba.
+  # KHÔNG tạo service edu-games-bff riêng nữa.
