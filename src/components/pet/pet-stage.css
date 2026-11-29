@@ -1,0 +1,83 @@
+/* pet-stage.css — chuyển động cho sân khấu mèo SVG (PetCatStage.jsx).
+ * Mọi animation chỉ dùng transform/opacity trên các cụm SVG (.ps-*) và
+ * tôn trọng prefers-reduced-motion. */
+
+.pet-stage { position: relative; width: 100%; }
+.pet-stage svg { display: block; width: 100%; height: auto; }
+
+.pet-stage__bubble {
+  position: absolute; top: 6%; right: 6%;
+  max-width: 46%;
+  background: #fff; color: #5b4a2f;
+  border: 2px solid #ffd9e8; border-radius: 18px;
+  padding: 8px 12px; font-size: 13px; font-weight: 700; line-height: 1.35;
+  box-shadow: 0 4px 14px rgba(120, 60, 90, .14);
+}
+.pet-stage__bubble::after {
+  content: ""; position: absolute; left: 22px; bottom: -9px;
+  width: 16px; height: 16px; background: #fff;
+  border-right: 2px solid #ffd9e8; border-bottom: 2px solid #ffd9e8;
+  transform: rotate(45deg);
+}
+
+.pet-stage__heart {
+  position: absolute; color: #f472b6; font-size: 20px; line-height: 1;
+  opacity: 0; pointer-events: none;
+}
+.pet-stage--cuddle .pet-stage__heart { animation: ps-heart-float 1.6s ease-out infinite; }
+.pet-stage__heart--1 { left: 56%; top: 34%; animation-delay: 0s !important; }
+.pet-stage__heart--2 { left: 63%; top: 28%; animation-delay: .35s !important; font-size: 15px; }
+.pet-stage__heart--3 { left: 49%; top: 27%; animation-delay: .7s !important; font-size: 17px; }
+@keyframes ps-heart-float {
+  0% { opacity: 0; transform: translateY(8px) scale(.7); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-34px) scale(1.15); }
+}
+
+/* ── Cụm mèo ─────────────────────────────────────────────────────────── */
+.ps-body { transform-origin: 320px 356px; animation: ps-breathe 3.2s ease-in-out infinite; }
+@keyframes ps-breathe { 0%,100% { transform: scale(1,1); } 50% { transform: scale(1.015,1.03); } }
+
+.ps-tail { transform-origin: 218px 368px; animation: ps-tail-wag 2.6s ease-in-out infinite; }
+@keyframes ps-tail-wag { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-9deg); } }
+
+.ps-head { transform-origin: 330px 252px; animation: ps-head-bob 3.6s ease-in-out infinite; }
+@keyframes ps-head-bob { 0%,100% { transform: rotate(0deg) translateY(0); } 50% { transform: rotate(1.6deg) translateY(2px); } }
+
+.ps-ear-l { transform-origin: 268px 168px; animation: ps-ear-twitch 5.5s ease-in-out infinite; }
+.ps-ear-r { transform-origin: 392px 168px; animation: ps-ear-twitch 7s ease-in-out infinite reverse; }
+@keyframes ps-ear-twitch { 0%,88%,100% { transform: rotate(0deg); } 92% { transform: rotate(-7deg); } 96% { transform: rotate(4deg); } }
+
+/* Tai cụp khi đói */
+.pet-stage--hungry .ps-ear-l { animation: none; transform: rotate(-24deg); }
+.pet-stage--hungry .ps-ear-r { animation: none; transform: rotate(24deg); }
+.pet-stage--hungry .ps-tail { animation-duration: 5s; }
+
+/* Mắt: mở / nhắm — .ps-eyes-closed bật khi chớp, ăn, vuốt hoặc ngủ */
+.ps-eye-closed { display: none; }
+.ps-blink .ps-eye-open, .ps-eyes-closed .ps-eye-open { display: none; }
+.ps-blink .ps-eye-closed, .ps-eyes-closed .ps-eye-closed { display: block; }
+
+/* Đang ăn: đầu cúi xuống bát + hạt nảy */
+.pet-stage--eating .ps-head { animation: ps-eat-bob .8s ease-in-out 2; }
+@keyframes ps-eat-bob { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(16px) rotate(3deg); } }
+.pet-stage--eating .ps-kibble { animation: ps-kibble-bounce .4s ease-in-out infinite alternate; }
+.ps-kibble--2 { animation-delay: .12s !important; }
+.ps-kibble--3 { animation-delay: .24s !important; }
+@keyframes ps-kibble-bounce { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+
+/* Đang vuốt: thân rung nhẹ (purr) */
+.pet-stage--cuddle .ps-body { animation: ps-purr .28s ease-in-out infinite; }
+@keyframes ps-purr { 0%,100% { transform: translateX(0); } 50% { transform: translateX(1.6px); } }
+
+/* Nhảy mừng */
+.pet-stage--jump .ps-cat { animation: ps-jump .7s ease-in-out 1; }
+.ps-cat { transform-origin: 320px 400px; }
+@keyframes ps-jump { 0%,100% { transform: translateY(0); } 35% { transform: translateY(-26px); } 60% { transform: translateY(0); } 78% { transform: translateY(-9px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-stage *, .pet-stage *::before, .pet-stage *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
