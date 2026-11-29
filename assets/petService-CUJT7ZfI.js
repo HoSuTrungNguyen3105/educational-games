@@ -1,1 +1,0 @@
-import{L as e}from"./index-B5W6KzQX.js";async function t(t){return e(t)}export{t};
