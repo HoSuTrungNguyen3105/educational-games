@@ -19,8 +19,18 @@ h1{margin:0;font-size:22px}
 .bar{width:100%;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--sub)}
 .track{flex:1;height:8px;background:var(--line);border-radius:9px;overflow:hidden}
 .fill{height:100%;width:0;background:var(--btn);transition:width .25s}
-img.cat{height:110px;width:auto;margin-bottom:-18px;position:relative;z-index:2;object-fit:contain}
-.cat{font-size:64px;line-height:1;margin-bottom:-18px;position:relative;z-index:2;filter:drop-shadow(0 2px 2px #0002)}
+.cat{position:relative;z-index:2;margin-bottom:-18px;line-height:0;cursor:pointer}
+.cat svg{height:112px;width:auto;display:block;filter:drop-shadow(0 3px 3px #0002);animation:catBob 2.6s ease-in-out infinite}
+@keyframes catBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.cat .tail{transform-box:fill-box;transform-origin:88% 88%;animation:catWag 1.7s ease-in-out infinite alternate}
+@keyframes catWag{from{transform:rotate(-8deg)}to{transform:rotate(12deg)}}
+.cat .eye{transform-box:fill-box;transform-origin:center;animation:catBlink 4.4s infinite}
+@keyframes catBlink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.cat .ear-l{transform-box:fill-box;transform-origin:80% 90%;animation:catTwitch 5.2s infinite}
+@keyframes catTwitch{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(-9deg)}96%{transform:rotate(4deg)}}
+.cat.jump svg{animation:catJump .55s ease}
+@keyframes catJump{30%{transform:translateY(-18px) scale(1.04)}60%{transform:translateY(2px) scale(.98)}}
+@media (prefers-reduced-motion:reduce){.cat svg,.cat .tail,.cat .eye,.cat .ear-l{animation:none}}
 .frame{background:var(--frame);padding:10px;border-radius:24px;width:100%}
 .board{position:relative;width:100%;aspect-ratio:1;background:var(--card);border-radius:16px;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
 .board>div{position:absolute}
@@ -50,7 +60,43 @@ img.cat{height:110px;width:auto;margin-bottom:-18px;position:relative;z-index:2;
 <div class="app">
   <div class="top"><h1>🐾 Mèo Chia Ô</h1><span class="tag" id="lv"></span></div>
   <div class="bar"><span id="cnt">0/0</span><div class="track"><div class="fill" id="fill"></div></div></div>
-  <img class="cat" src="edu_character.png" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'cat',textContent:'🐱'}))">
+  <div class="cat" id="cat" role="img" aria-label="Mèo Chia Ô">
+    <svg viewBox="0 0 200 196" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path class="tail" d="M56,160 C22,154 12,120 30,100 C37,92 48,98 45,110 C41,128 48,142 62,148 Z" fill="#f6a44f" stroke="#e07f2e" stroke-width="3" stroke-linejoin="round"/>
+      <ellipse cx="104" cy="146" rx="54" ry="44" fill="#f6a44f"/>
+      <ellipse cx="104" cy="158" rx="29" ry="27" fill="#fff3e0"/>
+      <path d="M58,128 q-6,10 0,20" stroke="#e07f2e" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M150,128 q6,10 0,20" stroke="#e07f2e" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <ellipse cx="76" cy="186" rx="15" ry="7" fill="#f6a44f"/>
+      <ellipse cx="132" cy="186" rx="15" ry="7" fill="#f6a44f"/>
+      <path d="M72,183 v5 M80,183 v5 M128,183 v5 M136,183 v5" stroke="#e07f2e" stroke-width="2" stroke-linecap="round"/>
+      <g class="ear-l">
+        <polygon points="66,46 56,6 94,26" fill="#f6a44f" stroke="#e07f2e" stroke-width="3" stroke-linejoin="round"/>
+        <polygon points="68,38 63,16 86,28" fill="#f78fb0"/>
+      </g>
+      <g>
+        <polygon points="142,46 152,6 114,26" fill="#f6a44f" stroke="#e07f2e" stroke-width="3" stroke-linejoin="round"/>
+        <polygon points="140,38 145,16 122,28" fill="#f78fb0"/>
+      </g>
+      <circle cx="104" cy="72" r="43" fill="#f6a44f"/>
+      <path d="M88,38 v10 M104,34 v11 M120,38 v10" stroke="#e07f2e" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="66" cy="92" rx="7" ry="4" fill="#f7a08b" opacity=".55"/>
+      <ellipse cx="142" cy="92" rx="7" ry="4" fill="#f7a08b" opacity=".55"/>
+      <g class="eye">
+        <ellipse cx="85" cy="74" rx="6.5" ry="8.5" fill="#43302a"/>
+        <circle cx="83" cy="71" r="2.2" fill="#fff"/>
+      </g>
+      <g class="eye">
+        <ellipse cx="123" cy="74" rx="6.5" ry="8.5" fill="#43302a"/>
+        <circle cx="121" cy="71" r="2.2" fill="#fff"/>
+      </g>
+      <path d="M98,85 Q104,81 110,85 Q110,92 104,94 Q98,92 98,85 Z" fill="#f78fb0"/>
+      <path d="M104,94 Q99,101 92,97 M104,94 Q109,101 116,97" stroke="#b06a3b" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <path d="M60,84 L32,79 M60,93 L34,95 M144,84 L176,79 M144,93 L174,95" stroke="#d8c3ae" stroke-width="2.4" stroke-linecap="round"/>
+      <polygon points="64,102 144,102 104,142" fill="#57a8d8"/>
+      <polygon points="104,110 107,118 115,118 109,123 111,131 104,126 97,131 99,123 93,118 101,118" fill="#ffd94d"/>
+    </svg>
+  </div>
   <div class="frame"><div class="board" id="board"></div></div>
   <div class="msg" id="msg"></div>
   <div class="tools">
@@ -218,6 +264,8 @@ function checkWin(){
 $('undo').onclick=()=>{if(won||!hist.length)return;rects=JSON.parse(hist.pop());hl=[];$('msg').textContent='';saveState();render()};
 $('restart').onclick=()=>{if(won)return;rects=[];hist=[];hl=[];$('msg').textContent='';saveState();render()};
 $('next').onclick=()=>{level++;start()};
+// Chạm vào mèo: mèo nhảy lên một cái (vui nhộn, không ảnh hưởng ván chơi).
+$('cat').addEventListener('click',()=>{const c=$('cat');c.classList.remove('jump');void c.offsetWidth;c.classList.add('jump');setTimeout(()=>c.classList.remove('jump'),580)});
 
 // Hint: "Overlap" — cells covered by every possible placement of a number
 $('hint').onclick=()=>{

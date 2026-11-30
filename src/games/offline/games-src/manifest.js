@@ -64,7 +64,7 @@ export const OFFLINE_GAME_MANIFEST = [
   { id: 'parkour-3d-pro', name: 'Parkour Tri Thức 3D Pro', tag: 'Parkour 3D', grad: 'from-cyan-400 to-indigo-600', engine: 'standalone', thumbnail: 'parkour-tri-thuc-3d-pro.png', file: 'src/games/offline/parkour-3d-pro.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
   // Nguồn: src/games/offline/cubemew.html — câu đố chia lưới kiểu Shikaku:
   // mỗi hình chữ nhật chứa đúng 1 số và có diện tích bằng số đó.
-  { id: 'cubemew', name: 'Mèo Chia Ô', tag: 'Câu đố', grad: 'from-orange-400 to-rose-500', engine: 'standalone', thumbnail: 'edu_character.png', file: 'src/games/offline/cubemew.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'cubemew', name: 'Mèo Chia Ô', tag: 'Câu đố', grad: 'from-orange-400 to-rose-500', engine: 'standalone', thumbnail: 'meo-chia-o.png', file: 'src/games/offline/cubemew.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
   // Nguyên thêm thẳng file HTML vào src/games/offline/ ngày 2026-11-30.
   // Tên file đã đổi về slug tiếng Anh viết thường cho hợp quy ước chung
   // (id cũ giữ trong OFFLINE_GAME_ALIASES bên dưới): đẩy thùng 3D kiểu
