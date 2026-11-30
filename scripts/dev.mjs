@@ -1,5 +1,6 @@
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import { get as httpGet } from "node:http";
 import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -161,14 +162,57 @@ if (!(await isPortFree(Number(apiPort)))) {
   process.exit(1);
 }
 
-// API trước, Vite sau 500ms để log không bị đan xen
+// API trước — và CHỜ API trả lời thật mới khởi động Vite.
+// Trước đây Vite lên sau 500ms trong khi API còn đang nạp (máy chậm /
+// ổ đầy có thể mất vài phút): mọi request qua proxy trong khoảng đó đều
+// 502, mở thẳng URL /bff/* cũng không ra backend — Nguyên gặp 2026-11-30.
+// Chờ ở đây thì hễ trang web mở được là backend chắc chắn đã nghe.
+function waitForApi(timeoutMs = 5 * 60 * 1000) {
+  const startedAt = Date.now();
+  let lastLogAt = 0;
+  return new Promise((resolve, reject) => {
+    const attempt = () => {
+      if (shuttingDown) return resolve(false);
+      const req = httpGet(
+        { host: "127.0.0.1", port: Number(apiPort), path: "/api/health", timeout: 1500 },
+        (res) => {
+          res.resume();
+          resolve(true);
+        },
+      );
+      req.on("timeout", () => req.destroy());
+      req.on("error", () => {
+        const waited = Date.now() - startedAt;
+        if (waited >= timeoutMs) {
+          reject(new Error(`API chưa trả lời sau ${Math.round(timeoutMs / 1000)}s`));
+          return;
+        }
+        if (Date.now() - lastLogAt >= 10000) {
+          lastLogAt = Date.now();
+          console.log(`[dev] Đang chờ API khởi động... (đã chờ ${Math.round(waited / 1000)}s)`);
+        }
+        setTimeout(attempt, 500);
+      });
+    };
+    attempt();
+  });
+}
+
 start("api", process.execPath, ["--watch", "src/server.js"], {
   cwd: path.join(root, "server"),
   env: { ...process.env },
 });
-setTimeout(() => {
-  start("web", process.execPath, [viteBin], { env: { ...process.env } });
-}, 500);
+
+try {
+  const apiReady = await waitForApi();
+  if (apiReady && !shuttingDown) {
+    console.log("[dev] API đã sẵn sàng — khởi động web.\n");
+    start("web", process.execPath, [viteBin], { env: { ...process.env } });
+  }
+} catch (e) {
+  console.error(`[dev] ${e.message}. Xem log [api] ở trên để biết API kẹt ở đâu.`);
+  shutdown(1);
+}
 
 for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"]) {
   process.on(sig, () => shutdown(0));
