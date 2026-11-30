@@ -26,6 +26,25 @@ function resolveBuildId() {
     return ts
   }
 }
+// Đích proxy khi dev: BFF nay ĐÃ NHÚNG trong chính API server
+// (server/src/app.js mount BFF ở /educational-games/bff) nên proxy phải
+// trỏ về cổng của API server — cùng quy tắc lấy cổng với scripts/dev.mjs:
+// PORT trong server/.env → env PORT → 5000. Trước đây proxy trỏ cứng về
+// localhost:3001 (cổng BFF độc lập ngày xưa, nay không còn tiến trình nào
+// nghe ở đó nữa) nên mọi request qua proxy đều 502 Bad Gateway.
+function resolveDevApiTarget() {
+  let port = process.env.PORT || '5000'
+  try {
+    const envText = fs.readFileSync(path.join(process.cwd(), 'server', '.env'), 'utf8')
+    const m = envText.match(/^\s*PORT\s*=\s*(\d+)\s*$/m)
+    if (m) port = m[1]
+  } catch {
+    // Chưa có server/.env — dùng mặc định ở trên.
+  }
+  return `http://localhost:${port}`
+}
+const DEV_API_TARGET = resolveDevApiTarget()
+
 const BUILD_ID = resolveBuildId()
 
 // https://vite.dev/config/
@@ -36,15 +55,15 @@ export default defineConfig({
   server: {
     port: 5173,
 proxy: {
-      // Proxy BFF requests to BFF server
+      // Proxy BFF requests to the API server (BFF is embedded in it)
       '/educational-games/bff': {
-        target: 'http://localhost:3001',
+        target: DEV_API_TARGET,
         changeOrigin: true,
         cookieDomainRewrite: 'localhost',
       },
-      // Proxy API requests to BFF
+      // Proxy API requests to the API server's embedded BFF
       '/educational-games/api': {
-        target: 'http://localhost:3001',
+        target: DEV_API_TARGET,
         changeOrigin: true,
         cookieDomainRewrite: 'localhost',
       },
