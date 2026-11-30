@@ -65,6 +65,11 @@ export const OFFLINE_GAME_MANIFEST = [
   // Nguồn: src/games/offline/cubemew.html — câu đố chia lưới kiểu Shikaku:
   // mỗi hình chữ nhật chứa đúng 1 số và có diện tích bằng số đó.
   { id: 'cubemew', name: 'Mèo Chia Ô', tag: 'Câu đố', grad: 'from-orange-400 to-rose-500', engine: 'standalone', thumbnail: 'edu_character.png', file: 'src/games/offline/cubemew.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  // Nguyên thêm thẳng file HTML vào src/games/offline/ ngày 2026-11-30 — game
+  // đẩy thùng 3D kiểu Sokoban và mê cung vượt ải theo màn (file gốc của mê
+  // cung là src/games/Mê Cung Vượt Ải.html, đã chuyển vào thư mục offline).
+  { id: 'sokoban-3d', name: 'Đẩy Thùng 3D', tag: 'Logic', grad: 'from-amber-400 to-orange-600', engine: 'standalone', thumbnail: 'day-thung-3d.svg', file: 'src/games/offline/sokoban-3d.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'me-cung-vuot-ai', name: 'Mê Cung Vượt Ải', tag: 'Mê cung', grad: 'from-teal-400 to-cyan-600', engine: 'standalone', thumbnail: 'me-cung-vuot-ai.svg', file: 'src/games/offline/me-cung-vuot-ai.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
 
   // School_mission KHÔNG thuộc offline — xem route /school-mission và src/games/school_mission/
 ];
