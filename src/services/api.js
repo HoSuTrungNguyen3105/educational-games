@@ -1,7 +1,10 @@
 // ĐỊA CHỈ BFF (Backend for Frontend) — cùng origin với frontend
 //   1. window.BFF_BASE_URL (override lúc runtime)
-//   2. VITE_BFF_BASE (đặt trong .env — `npm run dev` tự trỏ về http://localhost:3001/educational-games/bff)
-//   3. Mặc định: cùng origin với base path (relative path)
+//   2. VITE_BFF_BASE (đặt trong .env nếu cần trỏ thẳng tới một BFF khác)
+//   3. Mặc định: cùng origin với base path (relative path) — khi dev, Vite
+//      proxy /educational-games/bff về API server local (BFF đã nhúng
+//      trong API server, xem vite.config.js); khi deploy Pages, .env.production
+//      trỏ thẳng về BFF trên Render.
 export const BFF_BASE =
   window.BFF_BASE_URL ||
   import.meta.env.VITE_BFF_BASE ||
