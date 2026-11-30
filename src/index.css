@@ -123,41 +123,73 @@ body{ height:100%; max-width:100%; overflow-x:hidden; overflow-x:clip; backgroun
 @media (prefers-reduced-motion: reduce){ .anim-pop, .float-slow, .marquee-lights, .wheel-spinning, .bob-hero, .run-cycle, .shake-hit, .animate-blob, .animate-float, .animate-gradient, .animate-fade-in-up, .animate-bounce-slow, .animate-sparkle{ animation:none !important; } }
 
 /* ============================================================
-   Thanh tiến trình "máy chủ đang khởi động" (ServerWakeBanner)
-   - Cố định ở đỉnh màn hình, KHÔNG chặn thao tác (pointer-events
-     tắt; chỉ nút "Thử lại" ở trạng thái lỗi nhận bấm) và không xô
-     lệch layout vì nằm ngoài luồng (position:fixed).
-   - Màu lấy từ biến chủ đề (--accent/--card/--line/--text-dark)
-     nên tự khớp cả chế độ Sáng lẫn Tối.
-   - Pha "completing": opacity mờ dần nhưng delay .3s để người
-     dùng kịp thấy thanh chạy đủ 100% trước khi biến mất.
+   Màn hình Loading toàn màn hình (ServerWakeBanner)
+   - Phủ kín màn hình lúc mở app (splash) trong lúc chờ backend
+     Render "ngủ" dậy: thẻ tối ở giữa gồm nhân vật Sao đang chạy,
+     câu khích lệ, chữ "Loading" và vòng tròn tiến trình %.
+   - Pha "completing": opacity mờ dần nhưng delay .35s để người
+     dùng kịp thấy vòng chạy đủ 100% trước khi biến mất.
+   - Có nút "Chơi offline trong lúc chờ" để không chặn bé khi
+     máy chủ dậy chậm.
    ============================================================ */
-.server-wake{
-  position:fixed; top:var(--sat, 0px); left:0; right:0; z-index:9990;
-  pointer-events:none; opacity:1; transition:opacity .35s ease;
+.wake-screen{
+  position:fixed; inset:0; z-index:9990;
+  display:flex; align-items:center; justify-content:center;
+  padding:1rem;
+  background:
+    radial-gradient(60rem 30rem at 50% -10%, rgba(64,86,178,.45), transparent 60%),
+    linear-gradient(180deg, #141c3d 0%, #0d1330 55%, #090e22 100%);
+  opacity:1; transition:opacity .35s ease;
 }
-.server-wake--completing{ opacity:0; transition-delay:.3s; }
-.server-wake__track{
-  height:4px; width:100%;
-  background:rgba(27,153,139,.16);
-  background:color-mix(in srgb, var(--accent) 16%, transparent);
+.wake-screen--completing{ opacity:0; transition-delay:.35s; pointer-events:none; }
+.wake-card{
+  display:flex; flex-direction:column; align-items:center;
+  text-align:center; max-width:22rem; width:100%;
+  color:#eef1ff;
 }
-.server-wake__fill{
-  height:100%; border-radius:0 9999px 9999px 0;
-  box-shadow:0 0 8px 0 currentColor;
-  transition:width .25s ease, background-color .3s ease;
+.wake-star{ width:190px; max-width:60vw; height:auto; }
+.wake-star__body{ animation:wake-bob .44s ease-in-out infinite alternate; }
+.wake-star__shadow{ animation:wake-shadow .44s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; }
+.wake-limb{ transform-box:fill-box; }
+.wake-limb--front-l{ transform-origin:15% 10%; animation:wake-swing .44s ease-in-out infinite alternate; }
+.wake-limb--back-l{ transform-origin:85% 10%; animation:wake-swing .44s ease-in-out infinite alternate-reverse; }
+.wake-limb--front-r{ transform-origin:10% 90%; animation:wake-swing-arm .44s ease-in-out infinite alternate-reverse; }
+.wake-limb--back-r{ transform-origin:90% 90%; animation:wake-swing-arm .44s ease-in-out infinite alternate; }
+@keyframes wake-bob{ from{ transform:translateY(0); } to{ transform:translateY(-7px); } }
+@keyframes wake-shadow{ from{ transform:scaleX(1); opacity:.35; } to{ transform:scaleX(.78); opacity:.22; } }
+@keyframes wake-swing{ from{ transform:rotate(24deg); } to{ transform:rotate(-24deg); } }
+@keyframes wake-swing-arm{ from{ transform:rotate(18deg); } to{ transform:rotate(-18deg); } }
+.wake-quote{
+  margin-top:1.1rem; font-size:1.3rem; line-height:1.45; font-weight:600;
+  min-height:3.8rem; display:flex; align-items:flex-end; justify-content:center;
 }
-.server-wake__label{ display:flex; justify-content:center; padding:6px 12px 0; }
-.server-wake__pill{
-  display:flex; align-items:flex-start; gap:.5rem;
-  max-width:36rem; border:1px solid; border-radius:9999px;
-  padding:.35rem .85rem; font-size:.8rem;
-  box-shadow:0 4px 14px rgba(29,46,74,.14);
+.wake-quote-by{ margin-top:.35rem; font-size:.95rem; color:#aab4e8; }
+.wake-loading{
+  margin-top:1.4rem; font-size:1rem; font-weight:600; letter-spacing:.14em;
+  text-transform:uppercase; color:#ffd23e;
 }
-.server-wake__retry{ pointer-events:auto; }
+.wake-dots span{ animation:wake-dot 1.2s infinite; }
+.wake-dots span:nth-child(2){ animation-delay:.2s; }
+.wake-dots span:nth-child(3){ animation-delay:.4s; }
+@keyframes wake-dot{ 0%, 60%, 100%{ opacity:.2; } 30%{ opacity:1; } }
+.wake-hint{ margin-top:.45rem; font-size:.85rem; line-height:1.5; color:#aab4e8; max-width:19rem; }
+.wake-ring{ position:relative; width:92px; height:92px; margin-top:1.5rem; }
+.wake-ring__svg{ width:100%; height:100%; display:block; }
+.wake-ring__value{ transition:stroke-dashoffset .25s ease; }
+.wake-ring__pct{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-size:1.05rem; font-weight:700; color:#eef1ff;
+}
+.wake-actions{ margin-top:1.5rem; display:flex; gap:.6rem; flex-wrap:wrap; justify-content:center; }
+.wake-btn{
+  border:1px solid rgba(255,255,255,.28); color:#eef1ff; background:transparent;
+  border-radius:9999px; padding:.5rem 1.1rem; font-size:.85rem; font-weight:600;
+  cursor:pointer;
+}
+.wake-btn--primary{ background:#ffd23e; border-color:#ffd23e; color:#26324d; }
 @media (prefers-reduced-motion: reduce){
-  .server-wake, .server-wake__fill{ transition:none !important; }
-  .server-wake .animate-pulse{ animation:none !important; }
+  .wake-screen, .wake-ring__value{ transition:none !important; }
+  .wake-star__body, .wake-star__shadow, .wake-limb, .wake-dots span{ animation:none !important; }
 }
 
 input:focus, button:focus, select:focus, textarea:focus{ outline: 3px solid #FF6F9155; outline-offset: 2px; }
