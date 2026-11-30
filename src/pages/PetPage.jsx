@@ -1,11 +1,12 @@
 // pages/PetPage.jsx
 //
-// Trang "Bạn Mèo Của Em" — nuôi mèo học tập theo giao diện mẫu:
-//   • Trái : thẻ mèo (tên sửa được, Lv + EXP), "Trạng thái hôm nay"
+// Trang "Thú Cưng Của Em" — nuôi thú cưng học tập theo giao diện mẫu:
+//   • Trái : thẻ pet (tên sửa được, Lv + EXP), "Trạng thái hôm nay"
 //            (Độ no / Vui vẻ / Năng lượng), tăng trưởng cân nặng.
-//   • Giữa : sân khấu mèo SVG có chuyển động (PetCatStage) + bong bóng
-//            thoại, 3 nút to Cho ăn / Vuốt cằm / Vuốt lưng, bé chủ nhân
-//            (AnimatedUserAvatar) đứng cạnh mèo.
+//   • Giữa : sân khấu pet sống (PetLiveStage — vẽ đúng con pet trong hồ
+//            sơ qua pet.look, tự đi dạo + có action) + bong bóng thoại,
+//            3 nút to Cho ăn / Vuốt cằm / Vuốt lưng, bé chủ nhân
+//            (AnimatedUserAvatar, to hơn pet) đứng cạnh pet.
 //   • Phải : "Học để nhận thưởng", "Nhiệm vụ hằng ngày", "Kho thức ăn".
 //   • Dưới : chu trình chăm sóc 6 bước.
 // Chỉ số chăm sóc (care) + kho + nhiệm vụ ngày lấy từ pet.care trong store
@@ -19,7 +20,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Shirt } from "lucide-react";
 import { navigate } from "../lib/router.js";
-import PetCatStage from "../components/pet/PetCatStage.jsx";
+import PetLiveStage from "../components/pet/PetLiveStage.jsx";
 import AnimatedUserAvatar from "../components/avatar/AnimatedUserAvatar.jsx";
 import {
   usePet, loadPet, updateLook, catalogView, randomPetTip, moodLabel,
@@ -133,7 +134,7 @@ export default function PetPage() {
     { label: "Nghe Audio", sub: "Luyện nghe", done: false, go: "/english-b1/listening" },
     { label: "Nhận Xu", sub: "Kiếm thưởng", done: false, go: "/daily-tasks" },
     { label: "Mua đồ", sub: "Thức ăn / Trang phục", done: false, go: null },
-    { label: "Cho mèo ăn", sub: "Tăng Độ no", done: (day.fed || 0) >= 1, go: null },
+    { label: `Cho ${pet.name || "pet"} ăn`, sub: "Tăng Độ no", done: (day.fed || 0) >= 1, go: null },
     { label: "Vuốt cằm & lưng", sub: "Tăng Vui vẻ", done: (day.cuddled || 0) >= 1, go: null },
   ];
 
@@ -147,7 +148,7 @@ export default function PetPage() {
         >
           ←
         </button>
-        <h1 className="font-display text-lg font-extrabold text-ink">Bạn Mèo Của Em</h1>
+        <h1 className="font-display text-lg font-extrabold text-ink">Thú Cưng Của Em</h1>
         {coins != null && (
           <span className="ml-auto rounded-full bg-amber-100 px-3 py-1 text-[13px] font-extrabold text-amber-700">
             🪙 {coins.toLocaleString("vi-VN")} xu
@@ -239,7 +240,7 @@ export default function PetPage() {
               <p className="mt-1 text-[12px] text-slate-500">
                 {weightDelta > 0
                   ? `${pet.name} đã tăng ${weightDelta.toFixed(1)} kg — tiếp tục chăm sóc nhé!`
-                  : "Cho mèo ăn đều đặn để bé lớn khỏe nhé!"}
+                  : `Cho ${pet.name || "pet"} ăn đều đặn để bé lớn khỏe nhé!`}
               </p>
             </section>
           </div>
@@ -247,9 +248,9 @@ export default function PetPage() {
           {/* ── Giữa: sân khấu ───────────────────────────────────── */}
           <section className="rounded-3xl bg-white p-3 shadow-[0_6px_18px_rgba(15,60,120,.08)]">
             <div className="relative">
-              <PetCatStage pet={pet} action={action} />
-              <div className="absolute bottom-1 left-1 w-[26%] max-w-[130px]">
-                <AnimatedUserAvatar size={110} />
+              <PetLiveStage pet={pet} action={action} />
+              <div className="absolute bottom-1 left-1 z-10 w-[44%] max-w-[235px]">
+                <AnimatedUserAvatar size={225} />
               </div>
             </div>
 
@@ -325,12 +326,12 @@ export default function PetPage() {
             <section className="rounded-3xl bg-white p-4 shadow-[0_6px_18px_rgba(15,60,120,.08)]">
               <h2 className="font-display text-sm font-extrabold text-ink">📋 Nhiệm vụ hằng ngày</h2>
               {[
-                { label: "Cho mèo ăn", cur: Math.min(day.fed || 0, 1), max: 1 },
-                { label: "Vuốt ve mèo", cur: Math.min(day.cuddled || 0, 3), max: 3 },
+                { key: "fed", label: `Cho ${pet.name || "pet"} ăn`, cur: Math.min(day.fed || 0, 1), max: 1 },
+                { key: "cuddled", label: `Vuốt ve ${pet.name || "pet"}`, cur: Math.min(day.cuddled || 0, 3), max: 3 },
               ].map((t) => (
-                <div key={t.label} className="mt-2.5">
+                <div key={t.key} className="mt-2.5">
                   <div className="flex items-center gap-2 text-[13px] font-bold text-slate-700">
-                    <span>{(day[t.label === "Cho mèo ăn" ? "fed" : "cuddled"] || 0) >= t.max ? "✅" : "⬜"}</span>
+                    <span>{(day[t.key] || 0) >= t.max ? "✅" : "⬜"}</span>
                     <span className="flex-1">{t.label}</span>
                     <span className="text-slate-400">{t.cur} / {t.max}</span>
                   </div>
