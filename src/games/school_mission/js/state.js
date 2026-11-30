@@ -80,6 +80,11 @@ if (pWallet !== null) {
 }
 
 S.exam = S.exam || {};
+// ── Điểm nhiệm vụ (⭐, cộng dồn) + nhiệm vụ ngày làm mới mỗi ngày ──
+S.qp = S.qp || 0;
+S.qdone = S.qdone || {};
+const _qToday = new Date().toDateString();
+if (S.qday !== _qToday) { S.q = {}; S.qdone = {}; S.qday = _qToday; }
 function save() {
   S._updated = Date.now();
   syncProfileWallet(S.coins);

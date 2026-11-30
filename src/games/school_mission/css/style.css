@@ -140,6 +140,31 @@ canvas { display: block; width: 100%; height: 100%; }
 #qp::-webkit-scrollbar { width: 5px; }
 #qp::-webkit-scrollbar-thumb { background: #ffcc80; border-radius: 99px; }
 
+/* Thẻ nhiệm vụ hiện tại: đầu thẻ + điểm nhiệm vụ + thanh tiến độ + đích đến */
+.qp-head {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 12px; font-weight: 800; color: #4e342e;
+  border-bottom: 1px dashed #ffcc80; padding-bottom: 5px; margin-bottom: 6px;
+}
+.qp-pts {
+  background: linear-gradient(180deg, #ffb300, #fb8c00); color: #fff;
+  border-radius: 99px; padding: 1px 9px; font-size: 11px; font-weight: 800;
+  box-shadow: 0 2px 6px rgba(251, 140, 0, .45); white-space: nowrap;
+}
+.qp-cur { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.qp-cnt { color: #fb8c00; font-weight: 800; white-space: nowrap; }
+.qp-bar {
+  height: 7px; border-radius: 99px; background: #ffe0b2;
+  overflow: hidden; margin: 5px 0 4px;
+}
+.qp-bar i {
+  display: block; height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, #ffb300, #fb8c00);
+  transition: width .35s ease;
+}
+.qp-dest { color: #2e7d32; font-size: 11px; font-weight: 800; margin-bottom: 5px; }
+.qp-list { color: #607d8b; font-size: 10.5px; line-height: 1.5; }
+
 /* ── Joystick ──────────────────────────────────────────── */
 #joy {
   position: fixed; z-index: 4;

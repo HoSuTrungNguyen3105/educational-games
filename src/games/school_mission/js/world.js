@@ -5,6 +5,7 @@
    climb : trạng thái leo cầu thang */
 let PEND=null,_pendCd=0,_doneKeys={},zin={},climb=null;
 let worldQpCache="";
+let QG=null; // điểm chỉ đường của nhiệm vụ hiện tại (js/ui.js → questWaypoint)
 
 function go(s,x,y,r){sc=s;me.x=x;me.y=y;if(r)rk=r;fade=1;zin={};npcClose();if(s=="room")toast("Chào mừng đến "+RM[rk].n+"!");if(s=="can")toast("🍔 Chào mừng đến Nhà ăn! Đến quầy để gọi món nhé!");if(W3)W3.enter()}
 
@@ -28,9 +29,10 @@ function ZN(){
  if(sc=="hall2")return[
   {id:"down",x:1560,y:195,w:140,h:210,f:climbDown},
   {id:"d_lib",x:DX.lib-55,y:195,w:160,h:60,f:()=>go("room",500,505,"lib")}];
- if(sc=="room")return rk=="lib"
-  ?[{id:"teach",x:360,y:150,w:280,h:170,f:readBook}]
-  :[{id:"teach",x:360,y:150,w:280,h:170,f:()=>quiz(rk)}];
+ if(sc=="room"){const ex={id:"exit",x:415,y:545,w:170,h:55,f:()=>go(rk=="lib"?"hall2":"hall",(DX[rk]||520)+25,300)};
+  return rk=="lib"
+   ?[{id:"teach",x:360,y:150,w:280,h:170,f:readBook},ex]
+   :[{id:"teach",x:360,y:150,w:280,h:170,f:()=>quiz(rk)},ex];}
  return[];
 }
 
@@ -94,8 +96,14 @@ function upd(dt){tt+=dt;if(fade>0)fade=Math.max(0,fade-dt*2.5);
  $("loc").textContent=sc=="out"?"🌳 Sân trường":sc=="can"?"🍔 Nhà ăn":sc=="hall2"?"🏫 Hành lang — Tầng 2":sc=="hall"?"🏫 Hành lang — Tầng 1":"📍 "+RM[rk].n;
  $("lvt").textContent="⭐ Cấp "+S.lv;document.querySelector("#bar i").style.width=(S.xp/(S.lv*50)*100)+"%";
  $("coin").textContent="🪙 "+S.coins;$("gem").textContent="💎 "+S.gems;document.querySelector("#bar2 i").style.width=S.en+"%";
- const qpNow="<b>📋 Nhiệm vụ</b><br>"+QU.map(q=>`• ${q.t}: ${S.q[q.k]||0}/${q.n}`).join("<br>");
+ const aq=activeQuest(),aqD=aq?questDest(aq):null;
+ const aqHtml=aq
+  ?`<div class="qp-cur"><b>🎯 ${aq.t}</b><span class="qp-cnt">${S.q[aq.k]||0}/${aq.n}</span></div><div class="qp-bar"><i style="width:${Math.min(100,(S.q[aq.k]||0)/aq.n*100)}%"></i></div><div class="qp-dest">${aqD?("📍 Đến: "+aqD.label):"💬 Làm ở bất cứ đâu trong trường"}</div>`
+  :`<div class="qp-cur"><b>🎉 Xong hết nhiệm vụ hôm nay!</b></div>`;
+ const qpNow=`<div class="qp-head"><span>📋 Nhiệm vụ</span><span class="qp-pts">⭐ ${S.qp||0} điểm</span></div>`+aqHtml+
+  `<div class="qp-list">${QU.map(q=>`${S.qdone&&S.qdone[q.k]?"✅":(q===aq?"🎯":"•")} ${q.t}: ${S.qdone&&S.qdone[q.k]?"xong":((S.q[q.k]||0)+"/"+q.n)}`).join("<br>")}</div>`;
  if(qpNow!==worldQpCache){worldQpCache=qpNow;$("qp").innerHTML=qpNow}
+ QG=questWaypoint();
  if(typeof updatePetHud==="function")updatePetHud();
  tickSchedule()}
 
