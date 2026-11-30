@@ -1,1 +1,0 @@
-import{L as e}from"./index-ChYCCvBg.js";async function t(t){return e(t)}export{t};
