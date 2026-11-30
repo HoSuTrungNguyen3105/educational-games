@@ -74,6 +74,8 @@ export const OFFLINE_GAME_MANIFEST = [
   { id: 'maze-quest', name: 'Mê Cung Vượt Ải', tag: 'Mê cung', grad: 'from-teal-400 to-cyan-600', engine: 'standalone', thumbnail: 'me-cung-vuot-ai.png', file: 'src/games/offline/maze-quest.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
   { id: 'cargo-seesaw', name: 'Cầu Bập Bênh Hàng Hóa', tag: 'Cân bằng', grad: 'from-cyan-400 to-teal-600', engine: 'standalone', thumbnail: 'cau-bap-benh-hang-hoa.png', file: 'src/games/offline/cargo-seesaw.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
   { id: 'rhythm-ring', name: 'Vòng Nhịp Ánh Sáng', tag: 'Phản xạ', grad: 'from-purple-400 to-indigo-600', engine: 'standalone', thumbnail: 'vong-nhip-anh-sang.png', file: 'src/games/offline/rhythm-ring.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  // Thêm tiếp tối 2026-11-30: kéo trượt các khối ra khỏi mép bảng cho trống.
+  { id: 'clear-board', name: 'Dọn Sạch Bảng', tag: 'Logic', grad: 'from-lime-400 to-green-500', engine: 'standalone', thumbnail: 'don-sach-bang.png', file: 'src/games/offline/clear-board.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
 
   // School_mission KHÔNG thuộc offline — xem route /school-mission và src/games/school_mission/
 ];
