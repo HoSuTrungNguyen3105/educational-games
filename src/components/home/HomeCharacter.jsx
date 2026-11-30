@@ -5,7 +5,9 @@
  * Vẽ bằng CharacterStage với body + phụ kiện lấy từ bộ đồ đã lưu của bé
  * (resolveOutfit — cùng nguồn với trang Hồ sơ: hồ sơ server + cache máy,
  * chưa từng chọn thì là bộ đồ mặc định theo giới tính). Vào trang thì
- * vẫy chào (wave) rồi về idle; bấm vào nhân vật thì vẫy lại; nhận
+ * vẫy chào (wave) rồi về idle; bấm vào nhân vật thì nhân vật NHẢY lên,
+ * hai tay giơ cao (mood "celebrate" — keyframes nhảy trong
+ * svgAvatarMotion.css) kèm bong bóng thoại "Xin chào bé!"; nhận
  * `celebrateKey` từ trang chủ để nhảy ăn mừng khi bé điểm danh xong.
  *
  * Chỉ hiện khi đã đăng nhập — khách giữ nguyên hero như cũ. Trên mobile
@@ -25,6 +27,7 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
   );
 
   const [mood, setMood] = useState("wave");
+  const [greeting, setGreeting] = useState(false);
   const idleTimer = useRef(null);
   useEffect(() => {
     if (!user) return undefined;
@@ -35,10 +38,16 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
   if (!user || !outfit) return null;
   const name = outfitName("avatar", outfit) || "Nhân vật của bé";
 
-  const waveAgain = () => {
-    setMood("wave");
+  // Bấm vào nhân vật: nhảy lên + giơ hai tay (mood celebrate) và nói
+  // "Xin chào bé!" trong bong bóng thoại, ~1,5 giây rồi về idle.
+  const greet = () => {
+    setMood("celebrate");
+    setGreeting(true);
     clearTimeout(idleTimer.current);
-    idleTimer.current = setTimeout(() => setMood("idle"), 1600);
+    idleTimer.current = setTimeout(() => {
+      setMood("idle");
+      setGreeting(false);
+    }, 1500);
   };
 
   return (
@@ -46,16 +55,25 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
       className="gq-hero__char"
       role="button"
       tabIndex={0}
-      aria-label={`${name} — bấm để vẫy chào`}
-      title={`${name} — bấm để vẫy chào`}
-      onClick={waveAgain}
+      aria-label={`${name} — bấm để nhân vật nhảy chào`}
+      title={`${name} — bấm để nhân vật nhảy chào`}
+      onClick={greet}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          waveAgain();
+          greet();
         }
       }}
     >
+      {greeting && (
+        <div
+          className="absolute -top-4 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-2xl border-2 border-amber-200 bg-white px-3 py-1.5 text-[13px] font-extrabold text-slate-700 shadow-[0_4px_14px_rgba(120,80,10,.18)]"
+          role="status"
+        >
+          Xin chào bé!
+          <span className="absolute -bottom-[7px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b-2 border-r-2 border-amber-200 bg-white" aria-hidden="true" />
+        </div>
+      )}
       <CharacterStage
         bodyId={outfit.body}
         accessories={outfit}
