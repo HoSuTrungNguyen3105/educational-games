@@ -1,8 +1,12 @@
 import { useState, useEffect, useRef, useMemo } from "react";
-import { chatApi, ensureChatIdentity } from "../../services/chatApi.js";
+import {
+  chatApi,
+  ensureChatIdentity,
+  getQueuedDmMessages,
+  flushDmOutbox,
+} from "../../services/chatApi.js";
 import {
   decryptMessage,
-  E2EE_NO_PEER_KEY,
   E2EE_PEER_DELETED,
 } from "../../lib/chatCrypto.js";
 import EmojiPicker from "../../components/chat/EmojiPicker.jsx";
@@ -170,14 +174,39 @@ export default function DMChatScreen({ targetUser, userAuth, onBack }) {
     }));
   };
 
+  // Nạp tin từ server + hợp nhất các tin của MÌNH đang nằm trong hàng chờ
+  // mã hóa (đối tác chưa có khóa lúc gửi) để chúng vẫn hiện trong cuộc trò
+  // chuyện ở mọi lần mở — khi hàng chờ xả xong, tin thật từ server thay
+  // thế (nạp lại toàn bộ nên không trùng).
+  const loadMessages = async () => {
+    const res = await chatApi.listDmMessages(targetUserId, { limit: 50 });
+    const hydrated = await hydrateDecrypted(res || []);
+    const known = new Set(hydrated.map((m) => m.clientMessageId).filter(Boolean));
+    const queued = getQueuedDmMessages(targetUserId)
+      .filter((q) => !known.has(q.clientMessageId))
+      .map((q) => ({
+        id: q.clientMessageId,
+        conversationId: dmId || getDmId(user?.id, targetUserId),
+        senderId: user?.id,
+        playerName: user?.name,
+        type: "text",
+        kind: "text",
+        reactions: [],
+        content: q.content,
+        clientMessageId: q.clientMessageId,
+        queued: true,
+        createdAt: q.createdAt,
+      }));
+    return [...hydrated, ...queued];
+  };
+
   useEffect(() => {
     if (!targetUserId) return;
     let cancelled = false;
     setLoading(true);
-    chatApi.listDmMessages(targetUserId, { limit: 50 }).then(async (res) => {
-      const hydrated = await hydrateDecrypted(res || []);
+    loadMessages().then((list) => {
       if (!cancelled) {
-        setMessages(hydrated);
+        setMessages(list);
         setLoading(false);
       }
     }).catch((e) => {
@@ -185,6 +214,29 @@ export default function DMChatScreen({ targetUser, userAuth, onBack }) {
       if (!cancelled) setLoading(false);
     });
     return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [targetUserId]);
+
+  // Mỗi khi quay lại tab/cửa sổ chat: thử xả hàng chờ — nếu có tin của
+  // cuộc trò chuyện này vừa gửi thật được (đối tác vừa mở chat và có
+  // khóa) thì nạp lại danh sách để tin thật thay cho tin chờ.
+  useEffect(() => {
+    if (!targetUserId) return;
+    const tryFlush = async () => {
+      const sent = await flushDmOutbox();
+      if (sent.some((r) => r.peerId === targetUserId)) {
+        try {
+          setMessages(await loadMessages());
+        } catch { /* giữ nguyên danh sách hiện tại */ }
+      }
+    };
+    const onVisible = () => { if (document.visibilityState === "visible") tryFlush(); };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", tryFlush);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", tryFlush);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [targetUserId]);
 
@@ -362,11 +414,10 @@ export default function DMChatScreen({ targetUser, userAuth, onBack }) {
       settleSentMessage(clientMessageId, saved);
     } catch (e) {
       console.error("[dm] send error:", e);
-      // Lỗi khóa E2EE phải nói rõ lý do — đánh dấu "failed" chung chung
-      // khiến người dùng tưởng mạng hỏng.
-      if (e?.code === E2EE_NO_PEER_KEY) {
-        setSendError("Chưa thể gửi tin mã hóa: người này chưa mở chat trên phiên bản mới nên chưa có khóa mã hóa. Hãy nhắn họ mở mục Tin nhắn một lần rồi thử lại.");
-      } else if (e?.code === E2EE_PEER_DELETED) {
+      // Đối tác chưa có khóa thì tin đã vào hàng chờ ở tầng chatApi (gửi
+      // như bình thường, không báo gì) — tới được đây chỉ còn lỗi tài
+      // khoản đã bị xóa là cần nói rõ.
+      if (e?.code === E2EE_PEER_DELETED) {
         setSendError("Người dùng này đã bị xóa tài khoản nên không gửi tin được nữa.");
       }
       setMessages((prev) => prev.map((m) =>
