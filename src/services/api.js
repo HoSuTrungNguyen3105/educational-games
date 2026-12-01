@@ -24,6 +24,40 @@ export const APP_BASE = BFF_BASE.replace(/\/bff\/?$/, "");
 
 export const uid = (prefix) => `${prefix}-${Math.random().toString(36).slice(2, 9)}`;
 
+// ── Session-token fallback (iOS Safari / PWA) ────────────────────────────────
+// Phiên BFF nằm trong HttpOnly cookie, nhưng cookie đó thuộc domain của BFF
+// (onrender.com) trong khi app chạy ở github.io → là cookie bên-thứ-ba.
+// Android Chrome giữ cookie SameSite=None bình thường, còn WebKit (iOS
+// Safari + PWA cài ra màn hình chính) chặn cookie bên-thứ-ba: đóng app mở
+// lại là cookie mất → /auth/me trả 401 → bị đăng xuất dù phiên trên server
+// vẫn còn hạn 30 ngày. Vì vậy login/register còn trả `sessionToken` (chính
+// là session id phía server, thu hồi được, KHÔNG phải access token): SPA
+// lưu vào localStorage — bộ nhớ first-party của origin app, iOS giữ qua
+// các lần mở app — và gửi kèm header x-bff-session trong mọi request;
+// BFF nhận phiên từ header khi không thấy cookie (xem resolveSessionId
+// trong server/bff/routes/auth.js).
+const SESSION_TOKEN_KEY = "edu_bff_session";
+
+export function getStoredSessionToken() {
+  try {
+    return window.localStorage.getItem(SESSION_TOKEN_KEY) || null;
+  } catch {
+    return null;
+  }
+}
+
+function storeSessionToken(token) {
+  try {
+    if (token) window.localStorage.setItem(SESSION_TOKEN_KEY, token);
+  } catch { /* storage không khả dụng — vẫn còn đường cookie */ }
+}
+
+function clearStoredSessionToken() {
+  try {
+    window.localStorage.removeItem(SESSION_TOKEN_KEY);
+  } catch { /* ignore */ }
+}
+
 // ── Auth State ───────────────────────────────────────────────────────────────
 // Với BFF, authentication state được quản lý bởi HttpOnly cookies.
 // Frontend chỉ cần biết: có đăng nhập hay không (qua /bff/auth/me).
@@ -134,7 +168,14 @@ export async function apiFetch(path, options = {}) {
     "Content-Type": "application/json",
     ...(options.headers || {}),
   };
-  
+
+  // Session fallback cho trình duyệt không giữ được cookie (iOS) — BFF
+  // vẫn ưu tiên cookie khi có cả hai.
+  const sessionToken = getStoredSessionToken();
+  if (sessionToken && !headers["x-bff-session"]) {
+    headers["x-bff-session"] = sessionToken;
+  }
+
   // CSRF token for mutating requests
   if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
     const csrfToken = getCsrfToken();
@@ -173,6 +214,7 @@ export async function apiFetch(path, options = {}) {
       }
     }
     // Refresh failed - clear user and notify
+    clearStoredSessionToken();
     clearCurrentUser();
     window.dispatchEvent(new Event("edu-auth-expired"));
   }
@@ -256,6 +298,8 @@ export async function login(username, password) {
   });
   if (res?.user) {
     setCurrentUser(res.user);
+    // Lưu session id cho đường header fallback (iOS không giữ cookie)
+    if (res.sessionToken) storeSessionToken(res.sessionToken);
     // Store CSRF token from response
     if (res.csrfToken) {
       // CSRF token is set via HttpOnly cookie by BFF, but we also get it in response
@@ -277,6 +321,7 @@ export async function register(data) {
   });
   if (res?.user) {
     setCurrentUser(res.user);
+    if (res.sessionToken) storeSessionToken(res.sessionToken);
     if (res.csrfToken) {
       document.cookie = `bff_csrf=${res.csrfToken}; path=/; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
     }
@@ -291,6 +336,7 @@ export async function logout() {
   try {
     await apiFetch("/auth/logout", { method: "POST", _retries: 0, timeoutMs: 8000 });
   } catch { /* ignore network errors */ }
+  clearStoredSessionToken();
   clearCurrentUser();
   // Clear CSRF cookie
   document.cookie = "bff_csrf=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
@@ -622,6 +668,7 @@ export const imageService = {
     const res = await fetch(`${APP_BASE}/api/images/upload`, {
       method: "POST",
       credentials: "include",
+      headers: { ...(getStoredSessionToken() ? { "x-bff-session": getStoredSessionToken() } : {}) },
       body: form,
     });
     const json = await res.json();
@@ -635,6 +682,7 @@ export const imageService = {
     const res = await fetch(`${APP_BASE}/api/images/upload-multiple`, {
       method: "POST",
       credentials: "include",
+      headers: { ...(getStoredSessionToken() ? { "x-bff-session": getStoredSessionToken() } : {}) },
       body: form,
     });
     const json = await res.json();

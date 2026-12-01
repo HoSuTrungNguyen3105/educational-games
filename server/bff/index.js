@@ -136,7 +136,7 @@ export function createBffApp({ embedded = false } = {}) {
       origin: config.frontendOrigins,
       credentials: true,
       methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-      allowedHeaders: ["Content-Type", "Authorization", config.csrfHeaderName],
+      allowedHeaders: ["Content-Type", "Authorization", config.csrfHeaderName, "x-bff-session"],
     }));
   }
 

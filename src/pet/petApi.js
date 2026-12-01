@@ -21,7 +21,7 @@
 //   • Đổi tên / loài legacy: updateLook() → PUT /api/users/me/pet.
 
 import { useSyncExternalStore } from "react";
-import { API_BASE, userService } from "../services/api.js";
+import { API_BASE, userService, getStoredSessionToken } from "../services/api.js";
 import { useUserAuthStore } from "../stores/userAuth.store.js";
 import { resolveOutfit, sanitizeFor, writeLocalOutfit } from "../lib/dressUpAvatar.js";
 
@@ -281,6 +281,15 @@ function authHeader() {
   return { Authorization: `Bearer ${token}` };
 }
 
+function sessionHeader() {
+  // Đường phiên dự phòng cho iOS (Safari/PWA chặn cookie bên-thứ-ba của
+  // BFF): api.js lưu session id vào localStorage sau login; gửi kèm để
+  // BFF nhận phiên từ header khi cookie không tới được. Xem ghi chú trong
+  // services/api.js (SESSION_TOKEN_KEY).
+  const t = getStoredSessionToken();
+  return t ? { "x-bff-session": t } : {};
+}
+
 async function call(path, options = {}) {
   // API_BASE đã chứa sẵn hậu tố /api (xem services/api.js)
   const res = await fetch(`${API_BASE}/api/users/me/pet${path}`, {
@@ -295,6 +304,7 @@ async function call(path, options = {}) {
     headers: {
       "Content-Type": "application/json",
       ...authHeader(),
+      ...sessionHeader(),
       ...(options.headers || {}),
     },
   });
