@@ -67,14 +67,14 @@ router.get("/dm/:targetUserId/messages", authenticate, async (req, res, next) =>
 router.post("/dm/:targetUserId/messages", authenticate, async (req, res, next) => {
   try {
     const { targetUserId } = req.params;
-    const { content, clientMessageId, type, kind, sticker } = req.body;
+    const { content, clientMessageId, type, kind, sticker, enc } = req.body;
     const currentUserId = req.user.sub;
     const userName = req.user.name || "Ẩn danh";
     const userUsername = req.user.username || "";
     const convId = chatService.getDmConversationId(currentUserId, targetUserId);
     await ensureDmConversation(currentUserId, targetUserId);
     const msg = await chatService.sendMessage({
-      conversationId: convId, senderId: currentUserId, playerName: userName, content, clientMessageId, type, kind, sticker,
+      conversationId: convId, senderId: currentUserId, playerName: userName, content, clientMessageId, type, kind, sticker, enc,
     });
     // Realtime: push message to both participants (admin/student chat pages)
     emitDmMessage(convId, msg);
@@ -85,8 +85,10 @@ router.post("/dm/:targetUserId/messages", authenticate, async (req, res, next) =
       toUserId: targetUserId,
       type: "chat_message",
       title: `💬 ${userName}`,
-      // msg.content đã là nhãn mô tả khi gửi sticker (xem chatService).
-      message: (msg.content || "").substring(0, 100),
+      // Tin mã hóa đầu-cuối: server không có nội dung gốc — thông báo chỉ
+      // ghi nhãn chung, không kèm ciphertext. msg.content đã là nhãn mô
+      // tả khi gửi sticker (xem chatService).
+      message: msg.enc ? "🔒 Tin nhắn đã được mã hóa" : (msg.content || "").substring(0, 100),
       gameId: convId,
       data: { conversationId: convId },
     }).catch((e) => console.error("[chat] createNotification failed:", e));
@@ -134,9 +136,9 @@ router.get("/:conversationId/messages", async (req, res, next) => {
 router.post("/:conversationId/messages", async (req, res, next) => {
   try {
     const { conversationId } = req.params;
-    const { content, clientMessageId, playerName, senderId, type } = req.body;
+    const { content, clientMessageId, playerName, senderId, type, enc } = req.body;
     if (!senderId) return sendError(res, "Thiếu senderId", 400);
-    const msg = await chatService.sendMessage({ conversationId, senderId, playerName, content, clientMessageId, type });
+    const msg = await chatService.sendMessage({ conversationId, senderId, playerName, content, clientMessageId, type, enc });
     emitDmMessage(conversationId, msg);
 
     // Create notification for DM conversations
@@ -154,7 +156,7 @@ router.post("/:conversationId/messages", async (req, res, next) => {
             toUserId: recipientId,
             type: "chat_message",
             title: `💬 ${senderName}`,
-            message: content?.substring(0, 100) || "",
+            message: msg.enc ? "🔒 Tin nhắn đã được mã hóa" : (content || "").substring(0, 100),
             gameId: conversationId,
             data: { conversationId },
           }).catch((e) => console.error("[chat] createNotification failed:", e));

@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import { conversationApi } from "../../services/conversationApi.js";
+import { ensureChatIdentity } from "../../services/chatApi.js";
 import { userService } from "../../services/api.js";
 import { Loader, ErrorState, EmptyState } from "../../components/ui";
 import { navigate } from "../../lib/router.js";
@@ -7,7 +8,7 @@ import DMChatScreen from "./DMChatScreen.jsx";
 import { socket } from "../../socket/socket.js";
 import { SOCKET_EVENTS } from "../../socket/socket.events.js";
 import { useIsOnline } from "../../stores/presence.store.js";
-import { Search, ArrowLeft, MessageCircle, Users, UserPlus, RefreshCw, Gamepad2 } from "lucide-react";
+import { Search, ArrowLeft, MessageCircle, Users, UserPlus, RefreshCw, Gamepad2, UserX } from "lucide-react";
 
 function formatTime(iso) {
   if (!iso) return "";
@@ -76,6 +77,9 @@ export default function ConversationListScreen({ userAuth, onLogout }) {
   useEffect(() => {
     loadConversations();
   }, [loadConversations]);
+
+  // Đăng khóa công khai E2EE của mình để người khác mã hóa được tin gửi đến.
+  useEffect(() => { ensureChatIdentity(); }, [userAuth?.user?.id]);
 
   // Realtime: refresh list when a chat message arrives (socket)
   useEffect(() => {
@@ -295,7 +299,10 @@ function ConversationItem({ conversation, currentUser, otherUser, onClick, isAct
   const isFromMe = lastMsg?.senderId === currentUser.id;
 
   let preview = "";
-  if (lastMsg) {
+  if (lastMsg?.encrypted) {
+    // Tin đã mã hóa đầu-cuối: danh sách không giải mã — hiện nhãn khóa.
+    preview = (isFromMe ? "Bạn: " : "") + "🔒 Tin nhắn đã mã hóa";
+  } else if (lastMsg) {
     const prefix = isFromMe ? "Bạn: " : "";
     preview = prefix + truncate(lastMsg.content, 40);
   } else if (conversation.type === "game_room") {
@@ -316,14 +323,18 @@ function ConversationItem({ conversation, currentUser, otherUser, onClick, isAct
       {/* Avatar */}
       <div className="relative shrink-0">
         <div className={`w-11 h-11 rounded-full flex items-center justify-center text-sm font-bold ${
-          isActive
-            ? "bg-gold text-white"
-            : "bg-gradient-to-br from-purple-400 to-pink-400 text-white"
+          otherUser?.deleted
+            ? "bg-ink/10 text-ink/35"
+            : isActive
+              ? "bg-gold text-white"
+              : "bg-gradient-to-br from-purple-400 to-pink-400 text-white"
         }`}>
-          {otherUser?.name?.charAt(0)?.toUpperCase() || (conversation.type === "game_room" ? <Gamepad2 className="w-5 h-5" /> : <MessageCircle className="w-5 h-5" />)}
+          {otherUser?.deleted
+            ? <UserX className="w-5 h-5" />
+            : otherUser?.name?.charAt(0)?.toUpperCase() || (conversation.type === "game_room" ? <Gamepad2 className="w-5 h-5" /> : <MessageCircle className="w-5 h-5" />)}
         </div>
         {/* Online indicator — chỉ khi đối tác thật sự đang online */}
-        {otherUser && otherOnline && (
+        {otherUser && !otherUser.deleted && otherOnline && (
           <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-green-400 border-2 border-paper" />
         )}
       </div>
