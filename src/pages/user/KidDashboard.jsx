@@ -17,7 +17,7 @@
 // Breakpoint: ≥1024px (lg) hiện sidebar, ẩn BottomNav — khớp nhau tuyệt đối
 // nên không bao giờ có hai thanh điều hướng cùng lúc.
 import { useEffect } from "react";
-import { Apple, ArrowLeft, CircleX, Share2, Wallet, Bell } from "lucide-react";
+import { Apple, ArrowLeft, CircleX, Home, Share2, Wallet, Bell } from "lucide-react";
 import { navigate } from "../../lib/router.js";
 import { useKidSettings } from "../../lib/kidSettings.js";
 import BottomNav from "../../components/BottomNav.jsx";
@@ -137,7 +137,7 @@ export default function KidDashboard({ userAuth, onLogout, onUserLogin, showToas
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-sky-200 via-amber-100 to-emerald-100 p-4 pb-24">
+    <div className="min-h-screen bg-gradient-to-b from-sky-200 via-amber-100 to-emerald-100 px-3 py-4 pb-24 sm:p-4 sm:pb-24">
       <div className="max-w-6xl mx-auto">
         {/* ── Foreground toast (tin push khi app đang mở) ── */}
         {fgToast && (
@@ -173,16 +173,28 @@ export default function KidDashboard({ userAuth, onLogout, onUserLogin, showToas
 
           {/* ── Cột nội dung ── */}
           <main className="min-w-0 flex-1">
-            {/* Tiêu đề panel — ẩn trên mobile vì chip đã ghi nhãn; desktop hiện
-              tiêu đề lớn để bé biết mình đang ở mục nào. */}
-            <div className="mb-3 hidden items-center gap-2 lg:flex">
-              <HeaderIcon className="w-6 h-6" style={{ color: "var(--accent)" }} />
-              <h1 className="font-display text-xl text-ink">{headerLabel}</h1>
+            {/* Thanh trên cùng — LUÔN hiện ở mọi cỡ màn: nút về Trang chủ
+              (trang này tắt nút quay lại của RouteShell nên trước đây bé
+              không có đường về nhà từ giao diện chính) + tiêu đề mục đang
+              mở (trên mobile trước đây bị ẩn hẳn). */}
+            <div className="mb-3 flex items-center gap-2">
+              <button
+                onClick={() => navigate("/")}
+                aria-label="Về trang chủ"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-extrabold text-ink shadow-sm transition hover:text-ink active:scale-95"
+                style={CARD_STYLE}
+              >
+                <Home className="h-4 w-4" style={{ color: "var(--accent)" }} /> Trang chủ
+              </button>
+              <div className="flex min-w-0 items-center gap-2">
+                <HeaderIcon className="h-5 w-5 shrink-0 lg:h-6 lg:w-6" style={{ color: "var(--accent)" }} />
+                <h1 className="truncate font-display text-lg text-ink lg:text-xl">{headerLabel}</h1>
+              </div>
             </div>
 
             {/* ── Hàng chip chọn mục (mobile, thay cho sidebar) ── */}
             <nav
-              className="-mx-3 mb-3 flex gap-2 overflow-x-auto px-3 pb-1 lg:hidden"
+              className="-mx-3 mb-3 flex gap-2 overflow-x-auto px-3 pb-1.5 lg:hidden"
               aria-label="Khu vực trong trang"
             >
               {PANELS.map(({ id, label, Icon }) => {
@@ -192,7 +204,7 @@ export default function KidDashboard({ userAuth, onLogout, onUserLogin, showToas
                     key={id}
                     onClick={() => setActiveId(id)}
                     aria-current={active ? "page" : undefined}
-                    className="flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-extrabold transition"
+                    className="flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2.5 text-[13px] font-extrabold transition"
                     style={active
                       ? { background: "var(--accent)", color: "#fff" }
                       : { background: "var(--card)", color: "var(--ink, #1d2b52)", border: "1px solid var(--line)" }}
