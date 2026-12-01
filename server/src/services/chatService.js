@@ -48,20 +48,54 @@ export async function listMessages(gameId, { before, limit } = {}) {
   return { items: sliced.reverse(), nextCursor, hasMore };
 }
 
+// ── Tin nhắn mã hóa đầu-cuối (E2EE) ─────────────────────────────────────
+// Client mã hóa bằng AES-256-GCM (Web Crypto) rồi chuyển ciphertext + IV
+// thành chuỗi Binary (0/1) mới gửi lên. Server CHỈ kiểm tra định dạng,
+// lưu và chuyển tiếp — không có khóa nên không đọc được nội dung. Giới
+// hạn độ dài tính theo ciphertext: plaintext tối đa MAX_MESSAGE_LENGTH ký
+// tự (≤ 4 byte UTF-8/ký tự) + 16 byte auth tag → binary dài tối đa
+// (500*4 + 16) * 8 ≈ 16.128 ký tự; chừa biên tới 25.000.
+export const ENC_ALG = "A256GCM";
+const ENC_IV_BINARY_LENGTH = 12 * 8; // IV 12 byte → 96 ký tự 0/1
+const ENC_DATA_MAX_BINARY_LENGTH = 25000;
+
+export function validateEnc(enc) {
+  if (!enc || typeof enc !== "object") throw new Error("Dữ liệu mã hóa không hợp lệ");
+  if (enc.v !== 1 || enc.alg !== ENC_ALG) throw new Error("Phiên bản mã hóa không được hỗ trợ");
+  const { iv, data } = enc;
+  if (typeof iv !== "string" || iv.length !== ENC_IV_BINARY_LENGTH || !/^[01]+$/.test(iv)) {
+    throw new Error("IV của tin nhắn mã hóa không hợp lệ");
+  }
+  if (
+    typeof data !== "string" ||
+    data.length < 8 ||
+    data.length % 8 !== 0 ||
+    data.length > ENC_DATA_MAX_BINARY_LENGTH ||
+    !/^[01]+$/.test(data)
+  ) {
+    throw new Error("Nội dung tin nhắn mã hóa không hợp lệ");
+  }
+  return { v: 1, alg: ENC_ALG, iv, data };
+}
+
 /**
  * Gửi tin nhắn mới. Hỗ trợ idempotency qua clientMessageId.
  */
-export async function sendMessage({ conversationId, senderId, playerName, content, clientMessageId, type = "text", kind, sticker }) {
+export async function sendMessage({ conversationId, senderId, playerName, content, clientMessageId, type = "text", kind, sticker, enc }) {
   // kind: "text" (mặc định) | "sticker". Tin sticker không có nội dung chữ —
   // `sticker` là định danh biểu tượng trong tập cho phép (reactionService),
   // còn `content` lưu nhãn mô tả để danh sách cuộc trò chuyện / thông báo
   // hiển thị thay cho mã icon. Kiểm tra chặn ở dưới áp dụng như tin thường.
   const msgKind = kind === "sticker" ? "sticker" : "text";
-  let text = String(content || "").trim();
+  // Tin mã hóa: client KHÔNG gửi content gốc (yêu cầu E2EE) — validate
+  // payload enc rồi lưu content rỗng. Có enc mà sai định dạng thì từ chối
+  // thẳng, không âm thầm lưu như tin thường.
+  const cleanEnc = enc != null ? validateEnc(enc) : null;
+  let text = cleanEnc ? "" : String(content || "").trim();
   if (msgKind === "sticker") {
     if (!isReactionIcon(sticker)) throw new Error("Biểu tượng cảm xúc không hợp lệ");
     text = STICKER_CONTENT;
-  } else {
+  } else if (!cleanEnc) {
     if (!text) throw new Error("Nội dung tin nhắn không được để trống");
     if (text.length > MAX_MESSAGE_LENGTH) throw new Error(`Tin nhắn tối đa ${MAX_MESSAGE_LENGTH} ký tự`);
   }
@@ -100,6 +134,9 @@ export async function sendMessage({ conversationId, senderId, playerName, conten
     sticker: msgKind === "sticker" ? sticker : null,
     reactions: [],
     content: text,
+    // Chỉ có ở tin mã hóa đầu-cuối: { v, alg, iv, data } đều là chuỗi
+    // Binary (0/1) do client tạo; server không giải mã được.
+    ...(cleanEnc ? { enc: cleanEnc } : {}),
     createdAt: new Date().toISOString(),
   };
 

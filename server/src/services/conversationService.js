@@ -203,11 +203,30 @@ export async function listConversationsEnriched(userId) {
       ? conv.memberIds.find((id) => id !== userId)
       : null;
 
+    // Đối tác không còn trong collection users = tài khoản ĐÃ BỊ XÓA. Trả
+    // placeholder có cờ `deleted` để client hiện "Người dùng đã bị xóa"
+    // ngay trong danh sách thay vì tên cũ — và KHÔNG tự tra GET /users/:id
+    // nữa (endpoint đó trả 404 cho user đã xóa, khiến bấm vào cuộc trò
+    // chuyện không mở được gì).
+    const partner = !partnerId
+      ? null
+      : partnerById.get(partnerId) || {
+          id: partnerId,
+          username: null,
+          name: "Người dùng đã bị xóa",
+          avatarLoadout: null,
+          deleted: true,
+        };
+
     enriched.push({
       ...conv,
-      partner: partnerId ? partnerById.get(partnerId) || null : null,
+      partner,
       lastMessage: lastMsg ? {
-        content: lastMsg.content,
+        // Tin mã hóa đầu-cuối (enc): danh sách chỉ cần biết CÓ tin mã hóa —
+        // không trả ciphertext về danh sách, client hiện "🔒 Tin nhắn đã
+        // mã hóa" thay cho nội dung.
+        content: lastMsg.enc ? null : lastMsg.content,
+        encrypted: !!lastMsg.enc,
         senderId: lastMsg.senderId,
         playerName: lastMsg.playerName,
         createdAt: lastMsg.createdAt,
@@ -233,6 +252,31 @@ export async function listMembers(conversationId) {
   return getCollection(MEMBERS)
     .find({ conversationId })
     .toArray();
+}
+
+/**
+ * Lưu khóa công khai chat (E2EE) của user. Client tạo cặp khóa ECDH trên
+ * trình duyệt, chỉ gửi khóa CÔNG KHAI lên đây; khóa riêng không bao giờ
+ * rời thiết bị nên server không thể đọc nội dung tin nhắn.
+ */
+export async function setChatPublicKey(userId, publicKey) {
+  await getCollection("users").updateOne(
+    { id: userId },
+    { $set: { chatPublicKey: publicKey, chatPublicKeyAt: new Date().toISOString() } }
+  );
+}
+
+/**
+ * Lấy khóa công khai chat của một user:
+ * - { userId, publicKey } khi user tồn tại (publicKey null nếu chưa từng
+ *   mở chat trên client có E2EE — phía gửi sẽ báo "chưa sẵn sàng mã hóa").
+ * - { userId, deleted: true } khi tài khoản đã bị xóa.
+ */
+export async function getChatPublicKey(userId) {
+  const u = await getCollection("users")
+    .findOne({ id: userId }, { projection: { _id: 0, id: 1, chatPublicKey: 1 } });
+  if (!u) return { userId, deleted: true };
+  return { userId, publicKey: u.chatPublicKey || null };
 }
 
 /**
