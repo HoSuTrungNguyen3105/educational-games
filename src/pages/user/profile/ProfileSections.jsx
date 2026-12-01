@@ -259,7 +259,7 @@ export function OutfitSection({ vm }) {
         <span className="font-display text-sm text-ink">Avatar &amp; thú cưng</span>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
         {[
           { kind: "avatar", icon: <Shirt className="w-3.5 h-3.5" />, title: "Nhân vật", btn: "Tùy chỉnh Avatar" },
           { kind: "pet", icon: <PawPrint className="w-3.5 h-3.5" />, title: "Thú cưng", btn: "Tùy chỉnh Pet" },
