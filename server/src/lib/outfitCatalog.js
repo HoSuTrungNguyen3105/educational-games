@@ -150,7 +150,8 @@ export const AVATAR_SELF_CLOTHED_BODIES = ["body_girl_01", "body_rider_01", "bod
 
 /** id hợp lệ cho từng trường của pet. */
 export const PET_FIELDS = {
-  animal: ["dog", "cat", "rabbit", "hamster", "panda", "fox"],
+  animal: ["nebula", "sakura", "aurora", "solar", "comette",
+    "dog", "cat", "rabbit", "hamster", "panda", "fox"],
   shirt: ["red", "blue", "yellow", "green", "pink", "stripe", null],
   glasses: ["round", "square", "sun", "heart", null],
   hat: ["party", "crown", "beanie", "chef", "flower", null],
@@ -158,7 +159,7 @@ export const PET_FIELDS = {
 };
 
 export const PET_DEFAULT = {
-  animal: "cat",
+  animal: "nebula",
   shirt: null,
   glasses: null,
   hat: null,
