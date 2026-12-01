@@ -1,0 +1,1 @@
+import{L as e}from"./index-NUTMBJVQ.js";async function t(t){return e(t)}export{t};
