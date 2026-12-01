@@ -36,31 +36,45 @@
   transform: rotate(45deg);
 }
 
-/* Lớp đi qua lại: pet tự dạo chậm quanh phòng khi idle */
+/* Lớp đi qua lại: chu kỳ 18s — đi sang phải, dừng quay đầu, đi về, dừng.
+   Lớp __flip lật ngang ĐÚNG lúc đang dừng ở hai đầu để đuôi luôn ở phía
+   sau theo hướng đi; lớp __bob nhún theo nhịp bước chân. */
 .pet-live__wander {
   position: absolute; left: 50%; bottom: 34px; z-index: 2;
   margin-left: 4%;
-  animation: pl-wander 9s ease-in-out infinite alternate;
+  animation: pl-wander 18s ease-in-out infinite;
 }
 @keyframes pl-wander {
-  from { transform: translateX(-72px); }
-  to   { transform: translateX(38px); }
+  0%   { transform: translateX(-64px); }
+  44%  { transform: translateX(56px); }
+  50%  { transform: translateX(56px); }
+  94%  { transform: translateX(-64px); }
+  100% { transform: translateX(-64px); }
 }
-/* Lớp nhún: thở nhẹ liên tục */
-.pet-live__bob { animation: pl-breathe 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
-@keyframes pl-breathe {
+.pet-live__flip { animation: pl-flip 18s ease-in-out infinite; }
+@keyframes pl-flip {
+  0%, 45%  { transform: scaleX(-1); }
+  50%, 95% { transform: scaleX(1); }
+  100%     { transform: scaleX(-1); }
+}
+/* Lớp nhún: nhịp bước đều khi đi dạo (2 nhịp mỗi chu kỳ) */
+.pet-live__bob { animation: pl-walkbob 1.6s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes pl-walkbob {
   0%, 100% { transform: translateY(0) scale(1, 1); }
-  50%      { transform: translateY(-3px) scale(1.012, 1.025); }
+  25%      { transform: translateY(-3px) scale(1.01, 1.022); }
+  50%      { transform: translateY(0) scale(1, 1); }
+  75%      { transform: translateY(-3px) scale(1.01, 1.022); }
 }
 .pet-live__shadow {
   position: absolute; left: 50%; bottom: 22px; z-index: 1;
   width: 150px; height: 20px; transform: translateX(-38%);
   border-radius: 50%; background: rgba(90, 50, 20, .18);
-  animation: pl-wander 9s ease-in-out infinite alternate;
+  animation: pl-wander 18s ease-in-out infinite;
 }
 
 /* ── Ăn: dừng đi dạo, cúi xuống bát ─────────────────────────── */
 .pet-live--eating .pet-live__wander,
+.pet-live--eating .pet-live__flip,
 .pet-live--eating .pet-live__shadow { animation: none; }
 .pet-live--eating .pet-live__bob { animation: pl-eat .8s ease-in-out 2; }
 @keyframes pl-eat {
@@ -77,6 +91,7 @@
 
 /* ── Vuốt ve: nảy vui + tim bay ─────────────────────────────── */
 .pet-live--cuddle .pet-live__wander,
+.pet-live--cuddle .pet-live__flip,
 .pet-live--cuddle .pet-live__shadow { animation: none; }
 .pet-live--cuddle .pet-live__bob { animation: pl-cuddle .45s ease-in-out 3; }
 @keyframes pl-cuddle {
@@ -98,6 +113,7 @@
 
 /* ── Ăn mừng: nhảy 2 nhịp ───────────────────────────────────── */
 .pet-live--jump .pet-live__wander,
+.pet-live--jump .pet-live__flip,
 .pet-live--jump .pet-live__shadow { animation: none; }
 .pet-live--jump .pet-live__bob { animation: pl-jump .68s ease-in-out 2; }
 @keyframes pl-jump {
@@ -112,7 +128,7 @@
 .pet-live--hungry .pet-live__bob { animation-duration: 4.6s; opacity: .92; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pet-live__wander, .pet-live__bob, .pet-live__shadow,
+  .pet-live__wander, .pet-live__flip, .pet-live__bob, .pet-live__shadow,
   .pet-live__heart, .pet-live__bowl { animation: none !important; }
   .pet-live__heart { display: none; }
 }

@@ -3,7 +3,9 @@
  * dressUpAvatarData.js — NGUỒN SVG DUY NHẤT cho 2 game tạo avatar
  *
  *   • "Tiệm thời trang cho Bé"  → renderKid()  (bé trai / bé gái / quái vật)
- *   • "Tiệm thay đồ thú cưng"   → renderPet()  (chó, mèo, thỏ, hamster, gấu trúc, cáo)
+ *   • "Tiệm thay đồ thú cưng"   → renderPet()  (dàn quái vũ trụ: nebula, sakura,
+ *     aurora, solar, comette — đầu màn hình + thân ngân hà + đuôi lửa; các loài
+ *     cũ chó/mèo/thỏ/hamster/gấu trúc/cáo giữ lại để pet đã lưu vẫn vẽ đúng)
  *
  * File này CỐ TÌNH không phải ES module. Nó được nạp bằng `?raw` trong
  * `src/games/injectDressUpAvatar.js` rồi tiêm nguyên văn vào <head> của HTML game,
@@ -29,6 +31,96 @@
    *  PHẦN 1 — THÚ CƯNG  (nguồn: Tiệm thay đồ thú cưng.html)
    * ===================================================================== */
 
+
+  /* ================================================================= *
+   *  DÀN QUÁI VŨ TRỤ — pet kiểu mới theo ảnh mẫu của Nguyên (2026-12-01):
+   *  đầu là màn hình TV hiển thị mặt pixel phát sáng, tai mèo phát sáng,
+   *  thân lông xù ngân hà điểm sao, đuôi là ngọn lửa vũ trụ có vòng hành
+   *  tinh, cổ đeo khăn vũ trụ gắn sao vàng. Cả 5 con dùng CHUNG một khung
+   *  hình qua `cosmicPet(palette)` — chỉ khác bảng màu.
+   *
+   *  Khung này cần 3 hook mà petSvg() hỗ trợ riêng cho loài tự vẽ đầu/mặt:
+   *    headSvg — thay vòng tròn đầu mặc định (vỏ TV + tai)
+   *    faceSvg — thay cụm mặt mặc định (màn hình + mặt pixel)
+   *    bodyFx  — vẽ thêm sau bụng (lông ngực xù, sao, vạch sáng ở chân)
+   *  Cộng `defs` (gradient đuôi) và `fxCss` (animation nội tại của SVG:
+   *  lửa đuôi phấp phới, mắt pixel chớp, sao nhấp nháy, tai/vạch phát sáng).
+   * ================================================================= */
+  var COSMIC_FX_CSS =
+    '.egMxFlame{transform-box:fill-box;transform-origin:12% 92%;animation:egMxFlame 2.8s ease-in-out infinite}'
+    + '@keyframes egMxFlame{0%,100%{transform:rotate(0deg) scale(1)}50%{transform:rotate(-2.4deg) scale(1.025,1.05)}}'
+    + '.egMxEyes{transform-box:fill-box;transform-origin:center;animation:egMxBlink 4.6s infinite}'
+    + '@keyframes egMxBlink{0%,91%,100%{transform:scaleY(1)}94.5%{transform:scaleY(.08)}}'
+    + '.egMxStar{transform-box:fill-box;transform-origin:center;animation:egMxTw 1.9s ease-in-out infinite alternate}'
+    + '@keyframes egMxTw{from{opacity:.45;transform:scale(.82) rotate(0deg)}to{opacity:1;transform:scale(1.1) rotate(12deg)}}'
+    + '.egMxGlow{animation:egMxGlow 2.2s ease-in-out infinite alternate}'
+    + '@keyframes egMxGlow{from{opacity:.55}to{opacity:1}}'
+    + '@media (prefers-reduced-motion: reduce){.egMxFlame,.egMxEyes,.egMxStar,.egMxGlow{animation:none}}';
+
+  /** Sao 4 cánh kiểu lấp lánh, tâm tại (x, y), bán kính r. */
+  function spark4(x, y, r, fill, cls, delay) {
+    /* Vị trí nằm ở <g> bọc ngoài: class animation có transform riêng (scale/
+     * rotate) sẽ GHI ĐÈ attribute transform nếu đặt chung trên <path>. */
+    return '<g transform="translate(' + x + ' ' + y + ')"><path class="' + cls + '"' + (delay ? ' style="animation-delay:' + delay + '"' : '')
+      + ' fill="' + fill + '"'
+      + ' d="M0 ' + (-r) + ' C' + (r * .16) + ' ' + (-r * .3) + ' ' + (r * .3) + ' ' + (-r * .16) + ' ' + r + ' 0'
+      + ' C' + (r * .3) + ' ' + (r * .16) + ' ' + (r * .16) + ' ' + (r * .3) + ' 0 ' + r
+      + ' C' + (-r * .16) + ' ' + (r * .3) + ' ' + (-r * .3) + ' ' + (r * .16) + ' ' + (-r) + ' 0'
+      + ' C' + (-r * .3) + ' ' + (-r * .16) + ' ' + (-r * .16) + ' ' + (-r * .3) + ' 0 ' + (-r) + 'Z"/></g>';
+  }
+
+  function cosmicPet(p) {
+    var flame = '<g class="egMxFlame">'
+      + '<path d="M136 172 C154 164 164 146 161 122 C159 105 165 88 176 72 C184 60 186 46 181 30 C194 47 199 66 193 90 C189 106 197 120 193 141 C188 165 168 182 148 181 C141 180 136 178 136 172Z" fill="url(#' + p.gid + ')"/>'
+      + '<path d="M150 156 C160 148 164 135 162 121 C166 132 173 138 171 151 C169 163 159 169 150 165Z" fill="#ffffff" opacity=".18"/>'
+      + '<ellipse cx="169" cy="100" rx="27" ry="8.5" fill="none" stroke="' + p.star + '" stroke-width="4.5" stroke-linecap="round" transform="rotate(-16 169 100)" opacity=".95"/>'
+      + spark4(183, 138, 8.5, p.star, 'egMxStar', '')
+      + spark4(152, 62, 6, '#ffffff', 'egMxStar', '.7s')
+      + '</g>';
+
+    var head = ''
+      /* tai mèo trên nóc TV: ngoài sậm, trong phát sáng */
+      + '<polygon points="57,46 65,8 94,32" fill="' + p.furD + '"/><polygon points="143,46 135,8 106,32" fill="' + p.furD + '"/>'
+      + '<g class="egMxGlow" fill="' + p.glow + '"><polygon points="64,38 68,20 85,31"/><polygon points="136,38 132,20 115,31"/></g>'
+      /* vỏ TV */
+      + '<rect x="48" y="36" width="104" height="92" rx="20" fill="' + p.shell + '" stroke="' + p.shellEdge + '" stroke-width="2.5"/>'
+      /* dấu chân + loa trang trí ở cạnh phải vỏ, giống ảnh mẫu */
+      + '<g fill="' + p.furD + '" opacity=".45"><ellipse cx="141" cy="98" rx="4.6" ry="5.6"/><circle cx="134.5" cy="90" r="1.9"/><circle cx="139" cy="87.5" r="1.9"/><circle cx="143.5" cy="87.5" r="1.9"/><circle cx="147.5" cy="90" r="1.9"/></g>'
+      + '<g stroke="' + p.furD + '" stroke-width="2" stroke-linecap="round" opacity=".35"><path d="M134 112h13M134 118h13"/></g>';
+
+    var face = ''
+      + '<rect x="59" y="47" width="82" height="68" rx="13" fill="' + p.screen + '"/>'
+      + '<path d="M63 60 Q80 49 108 50 Q76 56 63 74Z" fill="#ffffff" opacity=".08"/>'
+      + '<g class="egMxEyes" fill="' + p.glow + '"><ellipse cx="84" cy="76" rx="5.5" ry="10"/><ellipse cx="116" cy="76" rx="5.5" ry="10"/></g>'
+      + '<path d="M93 92 Q96.5 97.5 100 92 Q103.5 97.5 107 92" stroke="' + p.glow + '" stroke-width="2.6" stroke-linecap="round" fill="none"/>'
+      + '<g fill="' + p.glow + '" opacity=".55"><rect x="66" y="90" width="7" height="4.5" rx="2"/><rect x="127" y="90" width="7" height="4.5" rx="2"/></g>'
+      + '<g fill="' + p.glow + '" opacity=".5"><rect x="66" y="55" width="4.5" height="4.5"/><rect x="129" y="103" width="4.5" height="4.5"/><rect x="122" y="55" width="3.4" height="3.4"/></g>';
+
+    var scarf = ''
+      + '<path d="M63 120 Q100 139 137 120 L133 139 Q100 156 67 139Z" fill="' + p.furD + '"/>'
+      + '<path d="M67 139 Q100 156 133 139 L130 148 Q100 162 70 148Z" fill="' + p.fur + '" opacity=".65"/>'
+      + spark4(100, 145, 13, p.star, 'egMxStar', '.3s');
+
+    var bodyFx = ''
+      /* túm lông hai bên thân */
+      + '<path d="M64 138 Q54 150 62 162 Q56 168 64 176 L74 168 Q68 152 74 142Z" fill="' + p.furD + '"/>'
+      + '<path d="M136 138 Q146 150 138 162 Q144 168 136 176 L126 168 Q132 152 126 142Z" fill="' + p.furD + '"/>'
+      /* lông ngực xù */
+      + '<path d="M74 148 Q77 136 87 144 Q91 132 101 142 Q109 131 118 142 Q127 136 128 148 Q131 166 119 177 Q101 188 85 178 Q72 167 74 148Z" fill="' + p.chest + '"/>'
+      + spark4(79, 130, 6, p.star, 'egMxStar', '.9s')
+      + spark4(123, 126, 5, '#ffffff', 'egMxStar', '.2s')
+      /* vạch phát sáng trên chân */
+      + '<g class="egMxGlow" stroke="' + p.glow + '" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M74 189 Q82 183 90 189"/><path d="M110 189 Q118 183 126 189"/></g>';
+
+    return {
+      n: p.n, c: p.fur, b: p.chest, arm: p.furD, foot: p.furD, line: '#0000',
+      ears: '', tail: flame, extra: scarf,
+      headSvg: head, faceSvg: face, bodyFx: bodyFx,
+      defs: '<linearGradient id="' + p.gid + '" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="' + p.flameA + '"/><stop offset="1" stop-color="' + p.flameB + '"/></linearGradient>',
+      fxCss: COSMIC_FX_CSS
+    };
+  }
+
   var ANIMALS = {
     dog: { n: 'Cún con', c: '#f0c27a', b: '#fbeed6',
       ears: '<ellipse cx="60" cy="80" rx="13" ry="26" fill="#b8763a" transform="rotate(18 60 80)"/><ellipse cx="140" cy="80" rx="13" ry="26" fill="#b8763a" transform="rotate(-18 140 80)"/>',
@@ -50,7 +142,27 @@
     fox: { n: 'Cáo con', c: '#f58634', b: '#fff3e0',
       ears: '<polygon points="60,64 62,22 98,46" fill="#f58634"/><polygon points="66,56 67,36 86,47" fill="#fff3e0"/><polygon points="140,64 138,22 102,46" fill="#f58634"/><polygon points="134,56 133,36 114,47" fill="#fff3e0"/>',
       tail: '<path d="M134 168 Q192 178 186 124 Q170 152 134 150Z" fill="#f58634"/><path d="M186 124 Q182 144 172 150 Q184 156 188 140Z" fill="#fff"/>',
-      extra: '<path d="M56 100 Q76 120 100 114 Q124 120 144 100 Q132 126 100 130 Q68 126 56 100Z" fill="#fff3e0"/>', nose: '#3b2418', whisk: 1 }
+      extra: '<path d="M56 100 Q76 120 100 114 Q124 120 144 100 Q132 126 100 130 Q68 126 56 100Z" fill="#fff3e0"/>', nose: '#3b2418', whisk: 1 },
+    nebula: cosmicPet({ n: 'Bé Quái Ngân Hà', gid: 'egFlNeb',
+      shell: '#eef0ff', shellEdge: '#c6cbf2', screen: '#1c2247', glow: '#8be9ff',
+      fur: '#4a4f8f', furD: '#2e3163', chest: '#e8e6ff',
+      flameA: '#7b5cff', flameB: '#41d8ff', star: '#ffd94d' }),
+    sakura: cosmicPet({ n: 'Bé Quái Sakura', gid: 'egFlSak',
+      shell: '#fff0f6', shellEdge: '#f3c2da', screen: '#331a3d', glow: '#ffb3e2',
+      fur: '#8a5aa8', furD: '#5b3674', chest: '#ffe3f1',
+      flameA: '#ff7ac1', flameB: '#b78bff', star: '#ffe066' }),
+    aurora: cosmicPet({ n: 'Bé Quái Cực Quang', gid: 'egFlAur',
+      shell: '#eafff7', shellEdge: '#bfe8d8', screen: '#0f2f33', glow: '#8ffce8',
+      fur: '#2f7f78', furD: '#1d4f52', chest: '#dcfff3',
+      flameA: '#2fe8a8', flameB: '#39b6ff', star: '#ffe066' }),
+    solar: cosmicPet({ n: 'Bé Quái Nắng', gid: 'egFlSol',
+      shell: '#fff6e8', shellEdge: '#f0d3a8', screen: '#33200f', glow: '#ffd28a',
+      fur: '#a86a35', furD: '#6e4423', chest: '#ffedd6',
+      flameA: '#ff9a3d', flameB: '#ffd94d', star: '#fff3b0' }),
+    comette: cosmicPet({ n: 'Bé Quái Sao Băng', gid: 'egFlCom',
+      shell: '#eaf6ff', shellEdge: '#bcd9f5', screen: '#12283f', glow: '#a8dcff',
+      fur: '#3f6ea6', furD: '#274a75', chest: '#e2f1ff',
+      flameA: '#4db2ff', flameB: '#9be7ff', star: '#ffd94d' })
   };
 
   var PET_SHIRT = {
@@ -87,7 +199,7 @@
     { k: 'neck', l: '🎀 Cổ', vb: '60 112 80 70' }
   ];
 
-  var PET_DEFAULTS = { animal: 'cat', shirt: null, glasses: null, hat: null, neck: null };
+  var PET_DEFAULTS = { animal: 'nebula', shirt: null, glasses: null, hat: null, neck: null };
 
   var PET_OPTS = {
     shirt: { map: PET_SHIRT, ids: Object.keys(PET_SHIRT), colors: true, vb: '' },
@@ -106,20 +218,28 @@
     var clip = nextId('egPetBody_');
 
     var o = '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + a.n + '">';
+    if (a.fxCss) o += '<style>' + a.fxCss + '</style>';
     o += '<defs>'
       + '<pattern id="egStPet" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#fff"/><rect width="14" height="7" fill="#5aa9e6"/></pattern>'
       + '<clipPath id="' + clip + '"><ellipse cx="100" cy="156" rx="38" ry="34"/></clipPath>'
+      + (a.defs || '')
       + '</defs>';
     o += '<ellipse cx="100" cy="192" rx="52" ry="7" fill="#0002"/>' + (a.tail || '');
     o += '<g stroke="' + ln + '" stroke-width="2"><ellipse cx="64" cy="162" rx="11" ry="19" fill="' + arm + '" transform="rotate(10 64 162)"/><ellipse cx="136" cy="162" rx="11" ry="19" fill="' + arm + '" transform="rotate(-10 136 162)"/><ellipse cx="82" cy="190" rx="14" ry="8" fill="' + foot + '"/><ellipse cx="118" cy="190" rx="14" ry="8" fill="' + foot + '"/><ellipse cx="100" cy="156" rx="38" ry="34" fill="' + a.c + '"/></g><ellipse cx="100" cy="170" rx="22" ry="17" fill="' + a.b + '"/>';
+    if (a.bodyFx) o += a.bodyFx;
     if (shirt) o += '<g clip-path="url(#' + clip + ')"><rect x="60" y="132" width="80" height="62" fill="' + shirt + '"/></g><ellipse cx="65" cy="148" rx="13" ry="11" fill="' + shirt + '" transform="rotate(10 65 148)"/><ellipse cx="135" cy="148" rx="13" ry="11" fill="' + shirt + '" transform="rotate(-10 135 148)"/><path d="M84 134Q100 146 116 134" stroke="#0002" stroke-width="3" fill="none"/>';
     o += a.ears || '';
-    o += '<circle cx="100" cy="88" r="47" fill="' + a.c + '" stroke="' + ln + '" stroke-width="2"/>' + (a.extra || '');
-    if (a.muz) o += '<ellipse cx="100" cy="106" rx="23" ry="16" fill="' + a.b + '"/>';
-    o += '<ellipse cx="68" cy="106" rx="8" ry="5" fill="#f9a0b5" opacity=".8"/><ellipse cx="132" cy="106" rx="8" ry="5" fill="#f9a0b5" opacity=".8"/>';
-    o += '<g fill="#3b2418"><circle cx="80" cy="92" r="7"/><circle cx="120" cy="92" r="7"/></g><g fill="#fff"><circle cx="78" cy="89.5" r="2.4"/><circle cx="118" cy="89.5" r="2.4"/></g>';
-    o += '<ellipse cx="100" cy="100" rx="5.5" ry="4" fill="' + (a.nose || '#f08aa0') + '"/><path d="M92 107Q96 113 100 107Q104 113 108 107" stroke="' + INK + '" stroke-width="2.2" stroke-linecap="round" fill="none"/>';
-    if (a.whisk) o += '<g stroke="#7a6a6a" stroke-width="1.5" stroke-linecap="round" opacity=".7"><path d="M62 104l-18-3M62 109l-18 3M138 104l18-3M138 109l18 3"/></g>';
+    if (a.headSvg) o += a.headSvg;
+    else o += '<circle cx="100" cy="88" r="47" fill="' + a.c + '" stroke="' + ln + '" stroke-width="2"/>';
+    o += (a.extra || '');
+    if (a.faceSvg) o += a.faceSvg;
+    else {
+      if (a.muz) o += '<ellipse cx="100" cy="106" rx="23" ry="16" fill="' + a.b + '"/>';
+      o += '<ellipse cx="68" cy="106" rx="8" ry="5" fill="#f9a0b5" opacity=".8"/><ellipse cx="132" cy="106" rx="8" ry="5" fill="#f9a0b5" opacity=".8"/>';
+      o += '<g fill="#3b2418"><circle cx="80" cy="92" r="7"/><circle cx="120" cy="92" r="7"/></g><g fill="#fff"><circle cx="78" cy="89.5" r="2.4"/><circle cx="118" cy="89.5" r="2.4"/></g>';
+      o += '<ellipse cx="100" cy="100" rx="5.5" ry="4" fill="' + (a.nose || '#f08aa0') + '"/><path d="M92 107Q96 113 100 107Q104 113 108 107" stroke="' + INK + '" stroke-width="2.2" stroke-linecap="round" fill="none"/>';
+      if (a.whisk) o += '<g stroke="#7a6a6a" stroke-width="1.5" stroke-linecap="round" opacity=".7"><path d="M62 104l-18-3M62 109l-18 3M138 104l18-3M138 109l18 3"/></g>';
+    }
     if (s) {
       if (s.neck && PET_NECK[s.neck]) o += PET_NECK[s.neck];
       if (s.glasses && PET_GLASSES[s.glasses]) o += PET_GLASSES[s.glasses];
