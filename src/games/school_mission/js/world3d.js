@@ -53,6 +53,7 @@ function startW3() {
     const matOf = (hex) => matCache[hex] || (matCache[hex] = new THREE.MeshToonMaterial({ color: hex }));
     const hexOf = (css) => parseInt(String(css || "").replace("#", ""), 16) || 0xff9f43;
     const cloudSprites = []; // mây trôi nhẹ ở sân trường (reset mỗi lần đổi cảnh)
+    const traffic = [];      // xe chạy trên đường vành đai quanh trường (chỉ ở sân)
 
     /* ── bản đồ 2D (px) → sân 3D (mét) ── */
     let WW = D.out[0], WH = D.out[1];
@@ -146,8 +147,8 @@ function startW3() {
         return sp;
     }
     /* Nền đất vẽ bằng canvas texture — lấy thẳng dữ liệu trang trí 2D (tufts/flw) */
-    function ground(paint) {
-        const S = 1024;
+    function ground(paint, S) {
+        S = S || 1024;
         const t = tex(S, S, (cx) => paint(cx, S));
         const pg = new THREE.PlaneGeometry(WW / W3PX, WH / W3PX);
         const m = new THREE.Mesh(pg, new THREE.MeshLambertMaterial({ map: t }));
@@ -159,6 +160,19 @@ function startW3() {
     function wrect(cx, x, y, w, h, hex, S) {
         cx.fillStyle = hex;
         cx.fillRect(uX(x, S), uY(y + h, S), w / WW * S, h / WH * S);
+    }
+
+    /* Nền mở rộng cho cảnh trong nhà: khi máy quay lùi ra sau để thấy trọn
+       phòng, phần quanh sàn không bị trống (nhìn xuyên xuống bầu trời). */
+    function openField(centerHex, edgeHex) {
+        const t = tex(256, 256, (cx, w, h) => {
+            const gr = cx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2);
+            gr.addColorStop(0, centerHex); gr.addColorStop(.58, centerHex); gr.addColorStop(1, edgeHex);
+            cx.fillStyle = gr; cx.fillRect(0, 0, w, h);
+        });
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(190, 190),
+            new THREE.MeshBasicMaterial({ map: t }));
+        m.rotation.x = -Math.PI / 2; m.position.y = -.12; props.add(m);
     }
 
     /* Dọn sạch một nhóm khi đổi cảnh: geometry/vật liệu riêng của cảnh vừa rồi
@@ -247,12 +261,176 @@ function startW3() {
         }
     }
 
+    /* ══════ THÀNH PHỐ QUANH TRƯỜNG: đường vành đai + xe + toà nhà ══════ */
+    /* Lớp cảnh này nằm ngoài bản đồ chơi (3200×2000) nên không đụng tới va
+       chạm, vùng chạm hay dữ liệu nhiệm vụ — chỉ để sân trường có không gian
+       mở, thấy phố xá và xe cộ chạy như tranh minh hoạ. */
+    function makeCar(hex, bus) {
+        const car = new THREE.Group();
+        const L = bus ? 4.8 : 2.7, W = bus ? 1.9 : 1.32, H = bus ? 1.35 : .55;
+        cube(L, H, W, hex, 0, H / 2 + .28, 0, car);
+        if (bus) {
+            cube(L * .92, .92, W * .94, 0xfffdf6, 0, H + .72, 0, car);
+            cube(L * .88, .38, W * .96, 0x9fd8ff, 0, H + .74, 0, car);
+        } else {
+            cube(L * .56, .5, W * .92, 0xfffdf6, -.18, H + .36, 0, car);
+            cube(L * .48, .34, W * .94, 0x9fd8ff, -.18, H + .38, 0, car);
+        }
+        [[-L * .31, -W * .47], [L * .31, -W * .47], [-L * .31, W * .47], [L * .31, W * .47]].forEach(([dx, dz]) => {
+            const wh = new THREE.Mesh(cylG, matOf(0x333a4a));
+            wh.rotation.x = Math.PI / 2;
+            wh.scale.set(.16, .1, .16);
+            wh.position.set(dx, .17, dz);
+            car.add(wh);
+        });
+        ball(.06, 0xfff6b0, L * .48, .42, -W * .32, car);
+        ball(.06, 0xfff6b0, L * .48, .42, W * .32, car);
+        ball(.055, 0xff6b6b, -L * .48, .42, -W * .32, car);
+        ball(.055, 0xff6b6b, -L * .48, .42, W * .32, car);
+        return car;
+    }
+
+    function buildCity() {
+        traffic.length = 0;
+
+        // nền cỏ nối dài ra ngoài bản đồ
+        const outer = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), matOf(0x8bcf72));
+        outer.rotation.x = -Math.PI / 2; outer.position.y = -.07; props.add(outer);
+
+        // 4 con đường vành đai: vỉa hè rộng bên dưới, mặt nhựa đè lên
+        const slab = (w, d, x, z, hex, y) => {
+            const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), matOf(hex));
+            m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); props.add(m);
+        };
+        const roadX = (z) => { slab(262, 16, 0, z, 0xdfe6ee, -.045); slab(252, 10, 0, z, 0x7d8793, -.028); };
+        const roadZ = (x) => { slab(16, 262, x, 0, 0xdfe6ee, -.045); slab(10, 252, x, 0, 0x7d8793, -.028); };
+        roadX(-34); roadX(40); roadZ(-50); roadZ(50);
+
+        // vạch chia làn
+        for (let x = -118; x <= 118; x += 14) {
+            cube(4.6, .02, .26, 0xf7f3e2, x, -.012, -34);
+            cube(4.6, .02, .26, 0xf7f3e2, x, -.012, 40);
+        }
+        for (let z = -118; z <= 118; z += 14) {
+            cube(.26, .02, 4.6, 0xf7f3e2, -50, -.012, z);
+            cube(.26, .02, 4.6, 0xf7f3e2, 50, -.012, z);
+        }
+
+        // toà nhà: 1 texture cửa sổ dùng chung, gom theo màu → InstancedMesh
+        const cityTex = tex(256, 512, (cx, w, h) => {
+            cx.fillStyle = "#ffffff"; cx.fillRect(0, 0, w, h);
+            for (let r = 0; r < 12; r++) {
+                for (let c = 0; c < 6; c++) {
+                    cx.fillStyle = (r * 7 + c) % 13 === 0 ? "#a9dcf7" : "#d9eaf4";
+                    cx.fillRect(12 + c * 40, 14 + r * 40, 26, 22);
+                    cx.fillStyle = "rgba(255,255,255,.75)";
+                    cx.fillRect(14 + c * 40, 16 + r * 40, 9, 6);
+                }
+                cx.fillStyle = "rgba(172,194,210,.22)";
+                cx.fillRect(0, 39 + r * 40, w, 3);
+            }
+        });
+        const tints = [0xffe3cc, 0xd8ecff, 0xdaf3d2, 0xffe0ea, 0xe6dcff, 0xfff3c9];
+        const plan = [];
+        for (let i = 0; i < 12; i++)
+            plan.push({ x: -92 + i * 16.5, z: -74 - (i % 3) * 9, w: 10 + (i % 3) * 2, d: 10 + ((i + 1) % 3) * 2, h: 14 + ((i * 37) % 19) });
+        for (let i = 0; i < 5; i++) {
+            plan.push({ x: -72 - (i % 2) * 8, z: -30 + i * 20, w: 10, d: 11, h: 10 + ((i * 7) % 12), rot: (i % 2) * .12 });
+            plan.push({ x: 72 + (i % 2) * 8, z: -30 + i * 20, w: 10, d: 11, h: 10 + ((i * 5) % 12), rot: -(i % 2) * .12 });
+        }
+        for (let i = 0; i < 6; i++)
+            plan.push({ x: -68 + i * 27, z: 72 + (i % 2) * 8, w: 13, d: 11, h: 9 + ((i * 9) % 10) });
+
+        tints.forEach((tint, ti) => {
+            const arr = plan.filter((b, i) => i % tints.length === ti);
+            if (!arr.length) return;
+            const im = new THREE.InstancedMesh(boxG, new THREE.MeshToonMaterial({ map: cityTex, color: tint }), arr.length);
+            const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0),
+                pos = new THREE.Vector3(), scl = new THREE.Vector3();
+            arr.forEach((b, i) => {
+                q.setFromAxisAngle(up, b.rot || 0);
+                pos.set(b.x, b.h / 2, b.z); scl.set(b.w, b.h, b.d);
+                mtx.compose(pos, q, scl); im.setMatrixAt(i, mtx);
+            });
+            im.instanceMatrix.needsUpdate = true;
+            props.add(im);
+        });
+
+        // vài chi tiết mái cho thành phố đỡ phẳng
+        plan.forEach((b, i) => {
+            if (i % 4) return;
+            cube(b.w * .26, 1.1, b.d * .26, 0xe9eef5, b.x - b.w * .18, b.h + .55, b.z + b.d * .12, props);
+            const ant = new THREE.Mesh(cylG, matOf(0xc7d2de));
+            ant.scale.set(.06, 2.4, .06); ant.position.set(b.x + b.w * .24, b.h + 1.2, b.z - b.d * .18); props.add(ant);
+        });
+
+        // cây xanh + đèn đường dọc vỉa hè
+        const bgTree = (x, z, s, pink) => {
+            const t = new THREE.Mesh(cylG, matOf(0xa97b52));
+            t.scale.set(.14 * s, 1.3 * s, .14 * s); t.position.set(x, .65 * s, z); props.add(t);
+            const a = new THREE.Mesh(sphG, matOf(pink ? 0xffb9d3 : 0x7fd184));
+            a.scale.set(.95 * s, .82 * s, .95 * s); a.position.set(x, 1.72 * s, z); props.add(a);
+            const b2 = new THREE.Mesh(sphG, matOf(pink ? 0xffd3e2 : 0xa8e79b));
+            b2.scale.setScalar(.58 * s); b2.position.set(x - .18 * s, 2.18 * s, z + .05 * s); props.add(b2);
+        };
+        for (let i = 0; i < 8; i++) {
+            const x = -104 + i * 29;
+            bgTree(x, -26.5, .9 + (i % 3) * .18, i === 2 || i === 6);
+            if (Math.abs(x) > 20) bgTree(x + 12, 31.5, .82 + (i % 2) * .2, i === 4);
+        }
+        for (let x = -98; x <= 98; x += 24) {
+            const post = new THREE.Mesh(cylG, matOf(0xbfc9d6));
+            post.scale.set(.07, 3.3, .07); post.position.set(x, 1.65, -27.6); props.add(post);
+            ball(.16, 0xfff0a8, x, 3.32, -27.6);
+        }
+
+        // xe chạy vòng quanh trường (chỉ để ngắm cảnh)
+        const carCols = [0xff8a65, 0x64b5f6, 0xffd54f, 0x81c784, 0xba68c8, 0xf06292, 0x4dd0e1];
+        const addLane = (axis, fixed, dir, n, busAt) => {
+            for (let i = 0; i < n; i++) {
+                const bus = i === busAt;
+                const car = makeCar(carCols[(i * 3 + (fixed > 0 ? 2 : 0)) % carCols.length], bus);
+                const start = -80 + (160 / n) * i;
+                if (axis === "x") {
+                    car.position.set(start, 0, fixed);
+                    car.rotation.y = dir > 0 ? 0 : Math.PI;
+                } else {
+                    car.position.set(fixed, 0, start);
+                    car.rotation.y = dir > 0 ? -Math.PI / 2 : Math.PI / 2;
+                }
+                props.add(car);
+                traffic.push({ car, axis, dir, speed: bus ? 6.2 : 8 + (i % 3) * 1.6, pos: start, min: -80, max: 80 });
+            }
+        };
+        addLane("x", -31.5, 1, 3, -1);
+        addLane("x", -36.5, -1, 3, 1);
+        addLane("x", 37.5, 1, 2, -1);
+        addLane("x", 42.5, -1, 2, -1);
+        addLane("z", -52.5, 1, 1, -1);
+        addLane("z", -47.5, -1, 1, -1);
+        addLane("z", 52.5, -1, 1, -1);
+        addLane("z", 47.5, 1, 1, -1);
+
+        // xe đưa đón đậu ngay trước trường (nhìn thấy từ sân)
+        const carDropL = makeCar(0xff8a65, false);
+        carDropL.position.set(-5.6, 0, -9.9); props.add(carDropL);
+        const carDropR = makeCar(0x64b5f6, false);
+        carDropR.position.set(5.6, 0, -9.9); props.add(carDropR);
+
+        // hàng rào cây thấp quanh khuôn viên (che mép bản đồ với bãi cỏ ngoài)
+        const hw2 = WW / W3PX / 2, hd2 = WH / W3PX / 2;
+        cube(WW / W3PX, .85, .55, 0x6fbe62, 0, .42, hd2 - .3, props);
+        cube(.55, .85, WH / W3PX, 0x6fbe62, -hw2 + .3, .42, 0, props);
+        cube(.55, .85, WH / W3PX, 0x6fbe62, hw2 - .3, .42, 0, props);
+    }
+
     /* ══════ SÂN TRƯỜNG ══════ */
     function buildOut() {
         scene.background = new THREE.Color(0xbfe9ff);
-        scene.fog = new THREE.Fog(0xd9f2ff, 55, 175);
+        scene.fog = new THREE.Fog(0xd9f2ff, 42, 150);
 
         buildSky();
+        buildCity();
 
         ground((cx, S) => {
             // nền cỏ pastel + mảng sáng mềm cho cảm giác màu nước
@@ -328,12 +506,17 @@ function startW3() {
                 cx.moveTo(uX(1380, S), uY(y, S)); cx.lineTo(uX(1820, S), uY(y, S)); cx.stroke();
             }
 
+            // bến đưa đón học sinh trước toà nhà (xe buýt vàng đậu sẵn)
+            wrect(cx, 1150, 490, 900, 120, "#ded7c7", S);
+            wrect(cx, 1150, 490, 900, 5, "rgba(255,255,255,.6)", S);
+            wrect(cx, 1150, 605, 900, 5, "rgba(255,255,255,.6)", S);
+
             // hoa dại rải khắp sân
             flw.forEach(f => {
                 cx.fillStyle = f[2];
-                cx.beginPath(); cx.arc(uX(f[0], S), uY(f[1], S), 3.4, 0, 7); cx.fill();
+                cx.beginPath(); cx.arc(uX(f[0], S), uY(f[1], S), 2.1, 0, 7); cx.fill();
             });
-        });
+        }, 2048);
 
         // ── Dãy nhà trường: 2 khối ngang + tháp đồng hồ ──
         const hi = 5.2, dTop = 120, dBot = 430;
@@ -533,6 +716,7 @@ function startW3() {
     function buildCanteen() {
         scene.background = new THREE.Color(0xfff2d8);
         scene.fog = null;
+        openField("#f6e6c6", "#fff2d8");
         const wallY = 195, hi = 3.4;
 
         ground((cx, S) => {
@@ -611,6 +795,7 @@ function startW3() {
     function buildHall(level) {
         scene.background = new THREE.Color(0xe9f1fb);
         scene.fog = null;
+        openField("#ddcba8", "#e9f1fb");
         const yWall = 195, hi = 3.4;
         const doors = level === 1
             ? KS.map(k => ({ x: DX[k] + 25, w: 160, hex: hexOf(RM[k].c) }))
@@ -625,13 +810,24 @@ function startW3() {
                 if ((i + j) % 2) cx.fillRect(uX(i * 60, S), uY(170 + (j + 1) * 60, S), 60 / WW * S, 60 / WH * S);
             }
             wrect(cx, 0, 166, WW, 8, "#8b6b4a", S);
-        });
+            // thảm chạy dọc hành lang sát tường lớp
+            wrect(cx, 0, 210, WW, 26, "#ffd6e4", S);
+            wrect(cx, 0, 236, WW, 54, "#bfe3ff", S);
+            wrect(cx, 0, 290, WW, 26, "#ffd6e4", S);
+        }, 2048);
 
         // khối tường lớp học phía bắc (2D cấm đi vào y < 195)
         cube(WW / W3PX, hi, yWall / W3PX, 0xf3d9b8, 0, hi / 2, zOf(yWall / 2));
         cube(.3, hi, (WH - yWall) / W3PX, 0xe7d3ac, xOf(WW - 6), hi / 2, zOf((WH + yWall) / 2));
+        // tường đầu tây + cửa ra sân (vách kín để hành lang không bị hở)
+        const wx = xOf(4);
+        cube(.34, hi, (250 - yWall) / W3PX, 0xf6e7c8, wx, hi / 2, zOf((yWall + 250) / 2));
+        cube(.34, hi, (WH - 350) / W3PX, 0xf6e7c8, wx, hi / 2, zOf((350 + WH) / 2));
+        cube(.34, hi - 2.4, 100 / W3PX, 0xf6e7c8, wx, hi - (hi - 2.4) / 2, zOf(300));
+        cube(.3, 2.4, 100 / W3PX, 0x9fd8ff, wx + .04, 1.2, zOf(300));
         // lan can thấp phía nam để máy quay không bị che
         cube(WW / W3PX, .85, .12, 0xcfe0f5, 0, .42, zOf(WH - 8));
+        cube(WW / W3PX, .16, .1, 0xd9b98a, 0, .08, zOf(yWall) + .06);
 
         // cửa lớp dọc tường phía bắc
         let cur = 0;
@@ -668,6 +864,15 @@ function startW3() {
             s.position.set(xOf(x), .45, zOf(208)); props.add(s);
         });
 
+        // tủ cá nhân (locker) trong các khoảng trống giữa cửa lớp
+        [[420, 560], [1100, 1240]].forEach(([a, b]) => {
+            const w = (b - a) / W3PX, cx0 = xOf((a + b) / 2), cz0 = zOf(yWall) + .32;
+            cube(w, 1.55, .5, 0x8fc7e8, cx0, .78, cz0);
+            cube(w + .08, .12, .56, 0xd6ecfb, cx0, 1.6, cz0);
+            for (let k = 1; k < 4; k++)
+                cube(.05, 1.35, .02, 0xffffff, xOf(a + (b - a) * k / 4), .78, cz0 + .26);
+        });
+
         // cầu thang bộ cuối hành lang (vùng 1560..1700 của ZN())
         const sx = xOf(1630), sz = zOf(300);
         for (let i = 0; i < 9; i++)
@@ -675,14 +880,14 @@ function startW3() {
         cube(3.2, 2.6, .3, 0xb99a6b, sx, 1.3, sz + 2.6);
 
         // cửa ra sân phía tây
-        cube(.3, 2.6, 3, 0x9fd8ff, xOf(12), 1.3, zOf(300));
     }
 
     /* ══════ LỚP HỌC ══════ */
     function buildRoom(r) {
         const info = RM[r];
-        scene.background = new THREE.Color(hexOf(info.f));
+        scene.background = new THREE.Color(0xeef4fb);
         scene.fog = null;
+        openField(info.f, "#eef4fb");
         const yTop = 280, xL = 60, xR = 940, hi = 3.4;
 
         ground((cx, S) => {
@@ -755,6 +960,7 @@ function startW3() {
         if (z.id === "can-food") return "🍔 Gọi món";
         if (z.id === "stairs") return "🪜 Lên tầng 2";
         if (z.id === "down") return "🪜 Xuống tầng 1";
+        if (z.id === "exit") return "🚪 Ra hành lang";
         if (z.id.slice(0, 2) === "d_") return "🚪 " + RM[z.id.slice(2)].n;
         if (z.id === "teach") return rk === "lib" ? "📖 Đứng đây để đọc truyện" : "📚 Đứng đây để học";
         const p = P.find(x => x.id === z.id);
@@ -767,8 +973,14 @@ function startW3() {
             const s = gate
                 ? sign(zoneText(z), "#fff8e0", 54, 512, 140, .95)
                 : sign(zoneText(z), "#fff6d6", 40, 512, 120, .68);
-            const y = gate ? 3.55 : 2.02;
+            let y = gate ? 3.55 : 2.02;
             s.position.set(xOf(z.x + z.w / 2), y, zOf(z.y + z.h / 2) + (gate ? .34 : 0));
+            // Cửa ra lớp nằm ngay sát máy quay: dời sang bên trái, sát lan can
+            // để không dán lên mặt nhân vật chính.
+            if (z.id === "exit") {
+                y = 1.55;
+                s.position.set(xOf(z.x + 26), y, zOf(z.y + z.h) - .05);
+            }
             s.userData.y = y;
             marks.add(s);
         });
@@ -902,7 +1114,7 @@ function startW3() {
         );
         shadow.rotation.x = -Math.PI / 2; shadow.position.y = .015; root.add(shadow);
 
-        const kid = { root, body, face: 0, isStar: true, baseY: .82, legL, legR, armL, armR };
+        const kid = { root, body, face: Math.PI, isStar: true, baseY: .82, legL, legR, armL, armR };
         if (name) {
             // Nhãn tên nhỏ gọn, tự co chữ nên "Quản trị hệ thống" vẫn đủ hai đầu.
             const n = nameTag(name);
@@ -1025,7 +1237,17 @@ function startW3() {
     /* ══════ máy quay sau vai ══════ */
     /* Góc nhìn ngang hơn (pit nhỏ) để thấy bầu trời + toà nhà có đồng hồ phía
        sau; khoảng cách 5m giữ toàn thân mascot trong khung (kể cả mũ, giày). */
-    let yaw = 0, yawT = 0, pit = .1, dist = 5.0, drag = 0, dragId = null, dragX = 0, settled = false;
+    /* Góc máy theo từng cảnh: ngoài sân thấp & gần để mascot to, rõ nét;
+       trong nhà cao & lùi xa để nhìn trọn không gian hành lang/lớp/nhà ăn
+       thay vì bị bóp chặt vào một góc phòng. */
+    const VIEWS = {
+        out: { dist: 6.1, pit: .02, ty: 1.2 },
+        hall: { dist: 8.2, pit: .33, ty: 1.3 },
+        hall2: { dist: 8.2, pit: .33, ty: 1.3 },
+        room: { dist: 9.2, pit: .42, ty: 1.2 },
+        can: { dist: 10.2, pit: .4, ty: 1.3 },
+    };
+    let yaw = 0, yawT = 0, pit = .12, dist = 5.7, camTy = 1.2, drag = 0, dragId = null, dragX = 0, settled = false;
     stage.addEventListener("pointerdown", (e) => {
         if (open_ || e.button) return;
         dragId = e.pointerId; dragX = e.clientX;
@@ -1053,6 +1275,7 @@ function startW3() {
         WW = D[sc][0]; WH = D[sc][1];
         clearGroup(props); clearGroup(marks); clearGroup(flowerG); clearGroup(kids);
         cloudSprites.length = 0;
+        traffic.length = 0;
         if (sc === "out") buildOut();
         else if (sc === "can") buildCanteen();
         else if (sc === "hall") buildHall(1);
@@ -1081,17 +1304,35 @@ function startW3() {
         yaw += Math.atan2(Math.sin(yawT - yaw), Math.cos(yawT - yaw)) * Math.min(1, dt * ease);
 
         const px = xOf(me.x), pz = zOf(me.y);
+        // Máy quay êm dần sang góc nhìn của cảnh mới (sân ↔ trong nhà).
+        const view = VIEWS[sc] || VIEWS.out;
+        const easeCam = settled ? Math.min(1, dt * 3.4) : 1;
+        dist += (view.dist - dist) * easeCam;
+        pit += (view.pit - pit) * easeCam;
+        camTy += (view.ty - camTy) * easeCam;
+
         // Nhân vật đứng giữa khung; thêm chút khoảng lùi cho màn hình hẹp để
         // nhãn tên hai bên không bị cắt.
         const aspect = (typeof W !== "undefined" && H > 0) ? W / H : 1.7;
         const fit = aspect < 1.5 ? 1 + (1.5 - aspect) * .22 : 1;
         const D = dist * fit;
-        camTarget.set(px, 1.2, pz);
+        camTarget.set(px, camTy, pz);
         const cp = Math.cos(pit) * D;
-        camWant.set(px + Math.sin(yaw) * cp, 1.2 + Math.sin(pit) * D, pz + Math.cos(yaw) * cp);
+        camWant.set(px + Math.sin(yaw) * cp, camTy + Math.sin(pit) * D, pz + Math.cos(yaw) * cp);
         if (!settled) { camera.position.copy(camWant); settled = true; }
         else camera.position.lerp(camWant, Math.min(1, dt * 8));
         camera.lookAt(camTarget);
+
+        // xe cộ chạy trên đường vành đai (chỉ có ở sân trường)
+        if (traffic.length && sc === "out") {
+            traffic.forEach((t) => {
+                t.pos += t.speed * t.dir * dt;
+                if (t.pos > t.max) t.pos = t.min;
+                else if (t.pos < t.min) t.pos = t.max;
+                if (t.axis === "x") t.car.position.x = t.pos;
+                else t.car.position.z = t.pos;
+            });
+        }
 
         // mây trôi rất chậm ở sân trường
         if (cloudSprites.length && sc === "out") {
