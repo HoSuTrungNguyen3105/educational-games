@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>EduPlay — Nạp bộ bài học</title></head>
+<body>
+<h1>EduPlay — Nạp bộ bài học chuẩn</h1>
+<pre id="log">Đang chạy...</pre>
+<script>
+(async () => {
+  const logEl = document.getElementById('log');
+  const lines = [];
+  const log = (s) => { lines.push(s); logEl.textContent = lines.join('\n'); };
+  const API = 'https://educational-games-lp4z.onrender.com/educational-games/bff/api';
+  const DATA_URL = 'https://raw.githubusercontent.com/HoSuTrungNguyen3105/educational-games/data/lessons-seed/seeds/lessons-pack.json';
+  let authHeader = null;
+  async function call(method, path, body) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (authHeader) headers.Authorization = authHeader;
+    const r = await fetch(API + path, { method, headers, credentials: 'include', body: body ? JSON.stringify(body) : undefined });
+    let d = null; try { d = await r.json(); } catch (e) {}
+    return { status: r.status, data: d };
+  }
+  const unwrap = (r) => { const d = r && r.data; if (!d) return null; return (d.data !== undefined ? d.data : d); };
+  const itemsOf = (v) => Array.isArray(v) ? v : (v && v.items) || [];
+  try {
+    let mine = await call('GET', '/lessons/mine?from=1&to=100');
+    if (mine.status === 401 || mine.status === 403) {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i); if (!/token/i.test(k)) continue;
+        let v = localStorage.getItem(k) || '';
+        try { const p = JSON.parse(v); v = (typeof p === 'string') ? p : (p.accessToken || p.access_token || p.token || ''); } catch (e) {}
+        if (v && String(v).split('.').length === 3) { authHeader = 'Bearer ' + v; break; }
+      }
+      mine = await call('GET', '/lessons/mine?from=1&to=100');
+    }
+    if (mine.status !== 200) { log('AUTH FAIL http=' + mine.status + ' — cần đăng nhập admin ở tab EduPlay trước, rồi tải lại trang này.'); document.title = 'IMPORT AUTH FAIL'; return; }
+    log('AUTH OK — bắt đầu nạp.');
+    const mineTitles = new Set(itemsOf(unwrap(mine)).map((l) => l.title));
+    const lessons = await (await fetch(DATA_URL)).json();
+    log('DATA: ' + lessons.length + ' bài đã tải.');
+    let created = 0, skipped = 0, failed = 0;
+    for (const lesson of lessons) {
+      if (mineTitles.has(lesson.title)) { skipped++; log('SKIP (đã có): ' + lesson.title); continue; }
+      const r = await call('POST', '/lessons', lesson);
+      const doc = unwrap(r);
+      if (!((r.status === 200 || r.status === 201) && doc && doc.id)) { failed++; log('CREATE FAIL http=' + r.status + ': ' + lesson.title); continue; }
+      const pub = await call('POST', '/lessons/' + doc.id + '/publish');
+      if (pub.status === 200) { created++; log('OK published: ' + lesson.title); }
+      else { failed++; log('PUBLISH FAIL http=' + pub.status + ': ' + lesson.title + ' ' + JSON.stringify(pub.data).slice(0, 200)); }
+    }
+    const newTitles = new Set(lessons.map((l) => l.title));
+    const pubList = itemsOf(unwrap(await call('GET', '/lessons/published?from=1&to=100')));
+    for (const old of pubList) {
+      if (newTitles.has(old.title)) continue;
+      if (!/nước/i.test(old.title)) continue;
+      const del = await call('DELETE', '/lessons/' + old.id);
+      log((del.status === 200 ? 'DELETED old: ' : 'DELETE FAIL http=' + del.status + ': ') + old.title);
+    }
+    const finalList = itemsOf(unwrap(await call('GET', '/lessons/published?from=1&to=100')));
+    log('SUMMARY created=' + created + ' skipped=' + skipped + ' failed=' + failed + ' publishedNow=' + finalList.length);
+    log('PUBLISHED TITLES: ' + finalList.map((l) => l.title).join(' | '));
+    document.title = 'IMPORT DONE';
+  } catch (e) {
+    log('ERROR: ' + (e && e.message));
+    document.title = 'IMPORT ERROR';
+  }
+})();
+</script>
+</body>
+</html>
