@@ -3,9 +3,10 @@
  * dressUpAvatarData.js — NGUỒN SVG DUY NHẤT cho 2 game tạo avatar
  *
  *   • "Tiệm thời trang cho Bé"  → renderKid()  (bé trai / bé gái / quái vật)
- *   • "Tiệm thay đồ thú cưng"   → renderPet()  (dàn quái vũ trụ: nebula, sakura,
- *     aurora, solar, comette — đầu màn hình + thân ngân hà + đuôi lửa; các loài
- *     cũ chó/mèo/thỏ/hamster/gấu trúc/cáo giữ lại để pet đã lưu vẫn vẽ đúng)
+ *   • "Tiệm thay đồ thú cưng"   → renderPet()  (dàn quái: nebula đầu màn hình,
+ *     kitsune cáo thần, slime, rồng pha lê, thỏ vũ trụ, sứa, mèo rồng — mỗi con
+ *     MỘT hình dáng riêng, đổi màu bằng field `tint` dùng chung; các loài cũ
+ *     chó/mèo/thỏ/hamster/gấu trúc/cáo giữ lại để pet đã lưu vẫn vẽ đúng)
  *
  * File này CỐ TÌNH không phải ES module. Nó được nạp bằng `?raw` trong
  * `src/games/injectDressUpAvatar.js` rồi tiêm nguyên văn vào <head> của HTML game,
@@ -54,8 +55,9 @@
     + '.egMxStar{transform-box:fill-box;transform-origin:center;animation:egMxTw 1.9s ease-in-out infinite alternate}'
     + '@keyframes egMxTw{from{opacity:.45;transform:scale(.82) rotate(0deg)}to{opacity:1;transform:scale(1.1) rotate(12deg)}}'
     + '.egMxGlow{animation:egMxGlow 2.2s ease-in-out infinite alternate}'
-    + '@keyframes egMxGlow{from{opacity:.55}to{opacity:1}}'
-    + '@media (prefers-reduced-motion: reduce){.egMxFlame,.egMxEyes,.egMxStar,.egMxGlow{animation:none}}';
+    + '.egMxSway{transform-box:fill-box;transform-origin:50% 100%;animation:egMxSway 3.6s ease-in-out infinite}'
+    + '@keyframes egMxSway{0%,100%{transform:rotate(0deg)}50%{transform:rotate(1.6deg)}}'
+    + '@media (prefers-reduced-motion: reduce){.egMxFlame,.egMxEyes,.egMxStar,.egMxGlow,.egMxSway{animation:none}}';
 
   /** Sao 4 cánh kiểu lấp lánh, tâm tại (x, y), bán kính r. */
   function spark4(x, y, r, fill, cls, delay) {
@@ -121,6 +123,226 @@
     };
   }
 
+
+  /* ================================================================= *
+   *  BẢNG MÀU (tint) DÙNG CHUNG cho mọi quái: state.tint là MỘT trong 5
+   *  mã dưới đây (hoặc null = màu gốc của loài). Mỗi loài tự diễn giải mã
+   *  tint theo bảng màu riêng — đổi màu KHÔNG cần thêm loài mới.
+   *  Nebula màu gốc = 'sea' (xanh biển) theo yêu cầu của Nguyên.
+   * ================================================================= */
+  var PET_TINTS = {
+    sea:    { n: 'Xanh Biển',    dot: 'linear-gradient(135deg,#54b9ff,#2f7fd0)' },
+    galaxy: { n: 'Tím Ngân Hà',  dot: 'linear-gradient(135deg,#8b5cff,#41d8ff)' },
+    rose:   { n: 'Hồng Sakura',  dot: 'linear-gradient(135deg,#ff8ac2,#b78bff)' },
+    mint:   { n: 'Xanh Bạc Hà',  dot: 'linear-gradient(135deg,#3fe8b0,#39b6ff)' },
+    sunset: { n: 'Cam Hoàng Hôn', dot: 'linear-gradient(135deg,#ffb03d,#ff7a59)' }
+  };
+
+  /** Gộp palette gốc của loài với phần ghi đè của tint; sinh id gradient riêng. */
+  function monsterPal(P, tint) {
+    var out = {}, k, over = (tint && P[tint]) || {};
+    for (k in P.def) out[k] = P.def[k];
+    for (k in over) out[k] = over[k];
+    out.gid = P.def.gidBase + '_' + (tint || 'def');
+    return out;
+  }
+
+  var NEBULA_PALS = {
+    def: { n: 'Bé Quái Ngân Hà', gidBase: 'egFlNeb',
+      shell: '#eaf6ff', shellEdge: '#a9cdf2', screen: '#0e2a47', glow: '#7ce7ff',
+      fur: '#2e6da8', furD: '#1d4a75', chest: '#e2f3ff',
+      flameA: '#2f9dff', flameB: '#54e0ff', star: '#ffd94d' },
+    galaxy: { shell: '#eef0ff', shellEdge: '#c6cbf2', screen: '#1c2247', glow: '#8be9ff',
+      fur: '#4a4f8f', furD: '#2e3163', chest: '#e8e6ff', flameA: '#7b5cff', flameB: '#41d8ff' },
+    rose: { shell: '#fff0f6', shellEdge: '#f3c2da', screen: '#331a3d', glow: '#ffb3e2',
+      fur: '#8a5aa8', furD: '#5b3674', chest: '#ffe3f1', flameA: '#ff7ac1', flameB: '#b78bff', star: '#ffe066' },
+    mint: { shell: '#eafff7', shellEdge: '#bfe8d8', screen: '#0f2f33', glow: '#8ffce8',
+      fur: '#2f7f78', furD: '#1d4f52', chest: '#dcfff3', flameA: '#2fe8a8', flameB: '#39b6ff', star: '#ffe066' },
+    sunset: { shell: '#fff6e8', shellEdge: '#f0d3a8', screen: '#33200f', glow: '#ffd28a',
+      fur: '#a86a35', furD: '#6e4423', chest: '#ffedd6', flameA: '#ff9a3d', flameB: '#ffd94d', star: '#fff3b0' }
+  };
+
+  var KITSUNE_PALS = {
+    def: { n: 'Cáo Thần Chín Đuôi', fur: '#fdfdff', tip: '#8b7bd8', accent: '#d8404f', chest: '#f6f1ff', line: '#ddd5f2' },
+    sea:    { fur: '#e8f6ff', tip: '#2f8fd0', accent: '#2f6fd0', chest: '#dff1ff', line: '#bcd9f5' },
+    galaxy: { fur: '#efe9ff', tip: '#7b5cff', accent: '#8a4bd8', chest: '#e6dcff', line: '#c9b8f5' },
+    rose:   { fur: '#fff0f6', tip: '#ff7ac1', accent: '#e84a7f', chest: '#ffe0ee', line: '#f3c2da' },
+    mint:   { fur: '#eafff7', tip: '#2fcfa0', accent: '#1f9d78', chest: '#dcfff3', line: '#bfe8d8' },
+    sunset: { fur: '#fff3e2', tip: '#ff8a3d', accent: '#e85d3d', chest: '#ffe8d1', line: '#f0d3a8' }
+  };
+
+  function kitsunePet(p) {
+    var tails = '<g class="egMxSway">'
+      + '<path d="M100 180 C68 162 38 150 20 116 C8 92 12 64 26 44 C34 70 44 84 58 96 C48 70 52 44 66 26 C72 52 82 68 94 80 C90 54 96 32 106 18 C114 38 116 58 110 80 C124 66 132 50 136 26 C150 46 154 72 144 96 C158 84 168 68 174 44 C188 64 192 92 180 116 C162 150 132 162 100 180Z" fill="' + p.fur + '" stroke="' + p.line + '" stroke-width="2"/>'
+      + '<g fill="' + p.tip + '"><path d="M26 44 C24 56 26 66 30 74 C34 62 32 52 26 44Z"/><path d="M66 26 C64 38 66 48 70 56 C74 44 72 34 66 26Z"/><path d="M106 18 C104 30 106 40 110 48 C114 36 112 26 106 18Z"/><path d="M136 26 C134 38 136 48 140 56 C144 44 142 34 136 26Z"/><path d="M174 44 C172 56 174 66 178 74 C182 62 180 52 174 44Z"/></g>'
+      + '</g>';
+    return {
+      n: p.n, c: p.fur, b: p.chest, arm: p.fur, foot: p.fur, line: p.line,
+      ears: '<g stroke="' + p.line + '" stroke-width="2"><polygon points="56,60 48,2 90,32" fill="' + p.fur + '"/><polygon points="144,60 152,2 110,32" fill="' + p.fur + '"/></g><polygon points="61,47 57,20 79,32" fill="' + p.tip + '"/><polygon points="139,47 143,20 121,32" fill="' + p.tip + '"/>',
+      tail: tails, muz: 1, nose: '#a34a5e',
+      extra: '<path d="M54 94 Q42 112 50 130 Q60 116 62 102Z" fill="' + p.fur + '"/><path d="M146 94 Q158 112 150 130 Q140 116 138 102Z" fill="' + p.fur + '"/>'
+        + '<path d="M67 124 Q100 141 133 124 L133 135 Q100 152 67 135Z" fill="' + p.accent + '"/>'
+        + '<circle cx="100" cy="147" r="9.5" fill="#ffc929" stroke="#d99a00" stroke-width="2"/><path d="M100 141v5M96.5 150h7" stroke="#d99a00" stroke-width="1.8"/>'
+        + '<path d="M87 152 l-5 15 8-3 3-12Z" fill="' + p.accent + '"/><path d="M113 152 l5 15 -8-3 -3-12Z" fill="' + p.accent + '"/>',
+      fxCss: COSMIC_FX_CSS
+    };
+  }
+
+  var SLIME_PALS = {
+    def: { n: 'Slime Biển Sao', body: '#5fb8f5', deep: '#2f7fd0', light: '#bfe6ff', glow: '#eaf7ff' },
+    galaxy: { body: '#9a7bff', deep: '#6a4bd8', light: '#ddd0ff', glow: '#f0eaff' },
+    rose:   { body: '#ff9ac4', deep: '#e85d9e', light: '#ffd7ea', glow: '#fff0f7' },
+    mint:   { body: '#4fe3b0', deep: '#1faf7f', light: '#c8f7e3', glow: '#eafff5' },
+    sunset: { body: '#ffb03d', deep: '#f07f2e', light: '#ffe3b8', glow: '#fff6e6' }
+  };
+
+  function slimePet(p) {
+    return {
+      n: p.n, c: p.body, b: p.light, arm: 'none', foot: 'none', line: '#0000',
+      ears: '',
+      tail: '<g fill="#ffffff" opacity=".5"><circle cx="154" cy="148" r="7"/><circle cx="166" cy="124" r="5"/><circle cx="42" cy="138" r="5"/><circle cx="34" cy="112" r="3.6"/></g>',
+      headSvg: '<path d="M100 24 C129 24 151 53 151 93 C151 141 129 188 100 188 C71 188 49 141 49 93 C49 53 71 24 100 24Z" fill="' + p.body + '"/>'
+        + '<ellipse cx="74" cy="58" rx="13" ry="8" fill="#ffffff" opacity=".45" transform="rotate(-24 74 58)"/>'
+        + '<circle cx="128" cy="104" r="4" fill="#ffffff" opacity=".35"/>',
+      faceSvg: '<g fill="#ffffff"><ellipse cx="84" cy="78" rx="4.6" ry="8.6"/><ellipse cx="116" cy="78" rx="4.6" ry="8.6"/></g>'
+        + '<path d="M95 92 Q100 97 105 92" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" fill="none"/>'
+        + '<g fill="' + p.deep + '" opacity=".35"><ellipse cx="70" cy="90" rx="6" ry="3.6"/><ellipse cx="130" cy="90" rx="6" ry="3.6"/></g>'
+        + '<g fill="#ffffff" opacity=".5"><circle cx="80" cy="146" r="4.4"/><circle cx="93" cy="163" r="3.2"/><circle cx="118" cy="140" r="3.6"/></g>'
+        + spark4(124, 160, 5.5, '#ffffff', 'egMxStar', '.4s'),
+      extra: '<path d="M100 30 Q99 20 95 13" stroke="#2f9e5f" stroke-width="3" stroke-linecap="round" fill="none"/>'
+        + '<path d="M95 15 Q81 4 72 12 Q81 24 95 15Z" fill="#57c877"/><path d="M97 13 Q108 2 118 9 Q110 21 97 13Z" fill="#3fae6a"/>'
+        + '<ellipse class="egMxGlow" cx="100" cy="6" rx="17" ry="4.6" fill="none" stroke="#ffd94d" stroke-width="3.2"/>',
+      fxCss: COSMIC_FX_CSS
+    };
+  }
+
+  var DRAGON_PALS = {
+    def: { n: 'Rồng Pha Lê', fur: '#b79ff2', furD: '#6a4bb5', belly: '#f4efff', crystal: '#d18bff', wing: '#8a5cf6' },
+    sea:    { fur: '#8fc3f7', furD: '#3f6ea6', belly: '#eaf6ff', crystal: '#7ce7ff', wing: '#4a90d9' },
+    rose:   { fur: '#f2a8d8', furD: '#b54a8f', belly: '#fff0f8', crystal: '#ff9ac4', wing: '#e86ab0' },
+    mint:   { fur: '#93e6c8', furD: '#2f8f6e', belly: '#eafff5', crystal: '#7cf2c8', wing: '#3fc79b' },
+    sunset: { fur: '#f7b98a', furD: '#b56a2e', belly: '#fff4e6', crystal: '#ffd28a', wing: '#f08a3d' }
+  };
+
+  function dragonPet(p) {
+    return {
+      n: p.n, c: p.fur, b: p.belly, arm: p.furD, foot: p.furD, line: '#0000',
+      ears: '<polygon points="50,68 34,42 62,42" fill="' + p.furD + '"/><polygon points="150,68 166,42 138,42" fill="' + p.furD + '"/>'
+        + '<path d="M62 46 L56 12 L72 28 L77 4 L88 28 L97 38Z" fill="' + p.crystal + '"/><path d="M138 46 L144 12 L128 28 L123 4 L112 28 L103 38Z" fill="' + p.crystal + '"/>',
+      tail: '<path d="M134 168 Q176 174 184 136 Q172 158 148 152 Q168 145 165 124 Q154 150 134 148Z" fill="' + p.furD + '"/><polygon points="176,124 184,136 172,140" fill="' + p.crystal + '"/>',
+      faceSvg: '<path d="M68 82 L93 77 L91 84 L70 88Z" fill="' + p.crystal + '"/><path d="M132 82 L107 77 L109 84 L130 88Z" fill="' + p.crystal + '"/>'
+        + '<path d="M70 93 Q80 85 90 93 Q80 97.5 70 93Z" fill="#38255e"/><path d="M130 93 Q120 85 110 93 Q120 97.5 130 93Z" fill="#38255e"/>'
+        + '<circle cx="80" cy="91.4" r="1.8" fill="#fff"/><circle cx="120" cy="91.4" r="1.8" fill="#fff"/>'
+        + '<ellipse cx="68" cy="106" rx="8" ry="5" fill="#f9a0b5" opacity=".75"/><ellipse cx="132" cy="106" rx="8" ry="5" fill="#f9a0b5" opacity=".75"/>'
+        + '<path d="M93 104 Q100 109 107 104" stroke="#5a3a2a" stroke-width="2.2" stroke-linecap="round" fill="none"/>'
+        + '<path d="M91 106 l2.6 6.5 2.6-6.5Z" fill="#ffffff"/><path d="M103.8 106 l2.6 6.5 2.6-6.5Z" fill="#ffffff"/>',
+      bodyFx: '<path d="M65 120 Q33 106 29 80 Q44 85 48 97 Q52 82 63 78 Q60 102 72 114Z" fill="' + p.wing + '"/><path d="M135 120 Q167 106 171 80 Q156 85 152 97 Q148 82 137 78 Q140 102 128 114Z" fill="' + p.wing + '"/>'
+        + '<g fill="' + p.crystal + '"><polygon points="100,120 106,132 94,132"/><polygon points="100,134 105,144 95,144"/></g>'
+        + '<path d="M84 158 Q100 166 116 158" stroke="' + p.furD + '" stroke-width="2" fill="none" opacity=".4"/>',
+      fxCss: COSMIC_FX_CSS
+    };
+  }
+
+  var BUNNY_PALS = {
+    def: { n: 'Thỏ Vũ Trụ', fur: '#ffffff', inner: '#2e3163', cape: '#2e3163', star: '#ffd94d', line: '#e2dcea' },
+    sea:    { inner: '#2f6da8', cape: '#2f6da8' },
+    galaxy: { inner: '#5a3fa8', cape: '#43307e' },
+    rose:   { inner: '#c24a86', cape: '#8f3565' },
+    mint:   { inner: '#1f8f6e', cape: '#17614c' },
+    sunset: { inner: '#c26a1f', cape: '#8f4d16' }
+  };
+
+  function astrobunPet(p) {
+    return {
+      n: p.n, c: p.fur, b: '#eef0ff', arm: p.fur, foot: p.fur, line: p.line,
+      ears: '<path d="M67 40 Q42 56 44 106 Q45 134 57 132 Q69 130 69 92 L71 48Z" fill="' + p.fur + '" stroke="' + p.line + '" stroke-width="2"/>'
+        + '<path d="M133 40 Q158 56 156 106 Q155 134 143 132 Q131 130 131 92 L129 48Z" fill="' + p.fur + '" stroke="' + p.line + '" stroke-width="2"/>'
+        + '<path d="M62 58 Q52 74 53 104 Q54 116 59 114 Q64 112 64 88 L65 62Z" fill="' + p.inner + '"/><path d="M138 58 Q148 74 147 104 Q146 116 141 114 Q136 112 136 88 L135 62Z" fill="' + p.inner + '"/>',
+      tail: '<circle cx="145" cy="170" r="9" fill="' + p.fur + '" stroke="' + p.line + '" stroke-width="2"/>',
+      extra: '<ellipse class="egMxGlow" cx="100" cy="32" rx="47" ry="11" fill="none" stroke="' + p.star + '" stroke-width="4" transform="rotate(-14 100 32)"/>'
+        + spark4(100, 22, 12, p.star, 'egMxStar', ''),
+      bodyFx: '<path d="M61 126 Q100 147 139 126 L143 166 Q100 186 57 166Z" fill="' + p.cape + '"/>'
+        + spark4(76, 148, 5.5, '#ffffff', 'egMxStar', '.5s') + spark4(126, 142, 4.6, '#ffffff', 'egMxStar', '1s')
+        + '<circle cx="100" cy="150" r="7.5" fill="none" stroke="' + p.star + '" stroke-width="2.4"/>'
+        + spark4(100, 150, 5.5, p.star, 'egMxStar', '.2s'),
+      fxCss: COSMIC_FX_CSS
+    };
+  }
+
+  var JELLY_PALS = {
+    def: { n: 'Sứa Ngân Hà', gidBase: 'egJl', domeA: '#b78bff', domeB: '#5fd4ff', tent: '#8ab8ff', glow: '#dff4ff' },
+    sea:    { domeA: '#4db2ff', domeB: '#54e0ff', tent: '#6fc4ff', glow: '#eaf7ff' },
+    galaxy: { domeA: '#8b5cff', domeB: '#c77dff', tent: '#a884ff', glow: '#f0eaff' },
+    rose:   { domeA: '#ff8ac2', domeB: '#ffb3e2', tent: '#ff9ac4', glow: '#fff0f7' },
+    mint:   { domeA: '#3fe8b0', domeB: '#54e0c8', tent: '#5fe3b8', glow: '#eafff5' },
+    sunset: { domeA: '#ff9a3d', domeB: '#ffd94d', tent: '#ffb03d', glow: '#fff6e6' }
+  };
+
+  function jellyPet(p) {
+    return {
+      n: p.n, c: 'none', b: 'none', arm: 'none', foot: 'none', line: '#0000',
+      ears: '', tail: '',
+      defs: '<linearGradient id="' + p.gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + p.domeA + '"/><stop offset="1" stop-color="' + p.domeB + '"/></linearGradient>',
+      headSvg: '<path d="M52 108 C52 60 72 32 100 32 C128 32 148 60 148 108 C139 97 131 113 121.5 102 C113 112 106 99 100 108 C94 99 87 112 78.5 102 C69 113 61 97 52 108Z" fill="url(#' + p.gid + ')"/>'
+        + '<ellipse cx="76" cy="56" rx="12" ry="7" fill="#ffffff" opacity=".5" transform="rotate(-22 76 56)"/>'
+        + '<circle cx="122" cy="66" r="4.6" fill="#ffffff" opacity=".4"/><circle cx="88" cy="42" r="3.2" fill="#ffffff" opacity=".4"/>',
+      faceSvg: '<path d="M74 80 Q80 74 86 80" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M114 80 Q120 74 126 80" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" fill="none"/>'
+        + '<path d="M96 88 Q100 92 104 88" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" fill="none"/>'
+        + '<g fill="#ffffff" opacity=".55"><ellipse cx="68" cy="88" rx="5.6" ry="3.4"/><ellipse cx="132" cy="88" rx="5.6" ry="3.4"/></g>',
+      extra: spark4(52, 44, 6, '#ffffff', 'egMxStar', '.6s') + spark4(152, 58, 5, '#ffffff', 'egMxStar', '1.1s'),
+      bodyFx: '<g stroke="' + p.tent + '" stroke-width="5.5" stroke-linecap="round" fill="none">'
+        + '<path d="M70 116 C63 136 74 152 67 176"/><path d="M85 120 C81 140 90 154 85 180"/>'
+        + '<path d="M100 122 C100 142 93 158 100 186"/><path d="M115 120 C119 140 110 154 115 180"/>'
+        + '<path d="M130 116 C137 136 126 152 133 176"/></g>'
+        + '<g stroke="' + p.domeB + '" stroke-width="3.6" stroke-linecap="round" fill="none" opacity=".8"><path d="M58 118 C52 134 60 146 55 166"/><path d="M142 118 C148 134 140 146 145 166"/></g>',
+      fxCss: COSMIC_FX_CSS
+    };
+  }
+
+  var DRACAT_PALS = {
+    def: { n: 'Mèo Rồng Bóng Đêm', fur: '#45455c', belly: '#f4f2ff', wing: '#33334a', horn: '#8a6bd8' },
+    sea:    { fur: '#2e4a6b', belly: '#e8f4ff', wing: '#22364f', horn: '#54b9ff' },
+    galaxy: { fur: '#4a3a6e', belly: '#efe9ff', wing: '#352a52', horn: '#b78bff' },
+    rose:   { fur: '#6e3a52', belly: '#ffedf5', wing: '#522a3e', horn: '#ff8ac2' },
+    mint:   { fur: '#2e5247', belly: '#e6fff5', wing: '#213d35', horn: '#3fe8b0' },
+    sunset: { fur: '#6e4a2e', belly: '#fff3e6', wing: '#523824', horn: '#ffb03d' }
+  };
+
+  function dracatPet(p) {
+    return {
+      n: p.n, c: p.fur, b: p.belly, arm: p.fur, foot: p.belly, line: '#0000',
+      ears: '<polygon points="58,62 62,22 96,44" fill="' + p.fur + '"/><polygon points="65,54 66,34 84,45" fill="#f59ab0"/>'
+        + '<polygon points="142,62 138,22 104,44" fill="' + p.fur + '"/><polygon points="135,54 134,34 116,45" fill="#f59ab0"/>'
+        + '<path d="M82 38 Q77 19 87 9 Q93 21 91 38Z" fill="' + p.horn + '"/><path d="M118 38 Q123 19 113 9 Q107 21 109 38Z" fill="' + p.horn + '"/>',
+      tail: '<path d="M136 170 Q174 168 169 126" stroke="' + p.fur + '" stroke-width="11" stroke-linecap="round" fill="none"/>'
+        + '<g class="egMxFlame"><path d="M169 126 C161 110 167 95 178 85 C182 100 188 107 186 121 C184 136 173 141 169 126Z" fill="#e8e6ff"/></g>',
+      extra: '<path d="M63 118 Q36 104 33 80 Q46 85 50 96 Q54 82 63 78 Q61 100 70 112Z" fill="' + p.wing + '"/><path d="M137 118 Q164 104 167 80 Q154 85 150 96 Q146 82 137 78 Q139 100 130 112Z" fill="' + p.wing + '"/>',
+      muz: 1, nose: '#f08aa0', whisk: 1,
+      fxCss: COSMIC_FX_CSS
+    };
+  }
+
+  /** Registry dàn quái: loài → hàm dựng hình + bảng màu theo tint. */
+  var MONSTER = {
+    nebula:   { build: cosmicPet,   pals: NEBULA_PALS },
+    kitsune:  { build: kitsunePet,  pals: KITSUNE_PALS },
+    slime:    { build: slimePet,    pals: SLIME_PALS },
+    dragon:   { build: dragonPet,   pals: DRAGON_PALS },
+    astrobun: { build: astrobunPet, pals: BUNNY_PALS },
+    jelly:    { build: jellyPet,    pals: JELLY_PALS },
+    dracat:   { build: dracatPet,   pals: DRACAT_PALS }
+  };
+
+  var _artCache = {};
+  /** Hình vẽ của một loài tại một tint (loài thường → bản tĩnh trong ANIMALS). */
+  function petArt(animalKey, tint) {
+    var M = MONSTER[animalKey];
+    if (!M) return ANIMALS[animalKey] || null;
+    var key = animalKey + '|' + (tint || 'def');
+    if (!_artCache[key]) _artCache[key] = M.build(monsterPal(M.pals, tint));
+    return _artCache[key];
+  }
+
   var ANIMALS = {
     dog: { n: 'Cún con', c: '#f0c27a', b: '#fbeed6',
       ears: '<ellipse cx="60" cy="80" rx="13" ry="26" fill="#b8763a" transform="rotate(18 60 80)"/><ellipse cx="140" cy="80" rx="13" ry="26" fill="#b8763a" transform="rotate(-18 140 80)"/>',
@@ -143,26 +365,13 @@
       ears: '<polygon points="60,64 62,22 98,46" fill="#f58634"/><polygon points="66,56 67,36 86,47" fill="#fff3e0"/><polygon points="140,64 138,22 102,46" fill="#f58634"/><polygon points="134,56 133,36 114,47" fill="#fff3e0"/>',
       tail: '<path d="M134 168 Q192 178 186 124 Q170 152 134 150Z" fill="#f58634"/><path d="M186 124 Q182 144 172 150 Q184 156 188 140Z" fill="#fff"/>',
       extra: '<path d="M56 100 Q76 120 100 114 Q124 120 144 100 Q132 126 100 130 Q68 126 56 100Z" fill="#fff3e0"/>', nose: '#3b2418', whisk: 1 },
-    nebula: cosmicPet({ n: 'Bé Quái Ngân Hà', gid: 'egFlNeb',
-      shell: '#eef0ff', shellEdge: '#c6cbf2', screen: '#1c2247', glow: '#8be9ff',
-      fur: '#4a4f8f', furD: '#2e3163', chest: '#e8e6ff',
-      flameA: '#7b5cff', flameB: '#41d8ff', star: '#ffd94d' }),
-    sakura: cosmicPet({ n: 'Bé Quái Sakura', gid: 'egFlSak',
-      shell: '#fff0f6', shellEdge: '#f3c2da', screen: '#331a3d', glow: '#ffb3e2',
-      fur: '#8a5aa8', furD: '#5b3674', chest: '#ffe3f1',
-      flameA: '#ff7ac1', flameB: '#b78bff', star: '#ffe066' }),
-    aurora: cosmicPet({ n: 'Bé Quái Cực Quang', gid: 'egFlAur',
-      shell: '#eafff7', shellEdge: '#bfe8d8', screen: '#0f2f33', glow: '#8ffce8',
-      fur: '#2f7f78', furD: '#1d4f52', chest: '#dcfff3',
-      flameA: '#2fe8a8', flameB: '#39b6ff', star: '#ffe066' }),
-    solar: cosmicPet({ n: 'Bé Quái Nắng', gid: 'egFlSol',
-      shell: '#fff6e8', shellEdge: '#f0d3a8', screen: '#33200f', glow: '#ffd28a',
-      fur: '#a86a35', furD: '#6e4423', chest: '#ffedd6',
-      flameA: '#ff9a3d', flameB: '#ffd94d', star: '#fff3b0' }),
-    comette: cosmicPet({ n: 'Bé Quái Sao Băng', gid: 'egFlCom',
-      shell: '#eaf6ff', shellEdge: '#bcd9f5', screen: '#12283f', glow: '#a8dcff',
-      fur: '#3f6ea6', furD: '#274a75', chest: '#e2f1ff',
-      flameA: '#4db2ff', flameB: '#9be7ff', star: '#ffd94d' })
+    nebula: cosmicPet(monsterPal(NEBULA_PALS, null)),
+    kitsune: kitsunePet(monsterPal(KITSUNE_PALS, null)),
+    slime: slimePet(monsterPal(SLIME_PALS, null)),
+    dragon: dragonPet(monsterPal(DRAGON_PALS, null)),
+    astrobun: astrobunPet(monsterPal(BUNNY_PALS, null)),
+    jelly: jellyPet(monsterPal(JELLY_PALS, null)),
+    dracat: dracatPet(monsterPal(DRACAT_PALS, null))
   };
 
   var PET_SHIRT = {
@@ -193,15 +402,20 @@
 
   /** [key, label, map, viewBox] — key null nghĩa là dùng map trong options. */
   var PET_TABS = [
+    { k: 'tint', l: '🎨 Màu', vb: '' },
     { k: 'shirt', l: '👕 Áo', vb: '' },
     { k: 'glasses', l: '👓 Kính', vb: '56 70 88 44' },
     { k: 'hat', l: '🎩 Mũ', vb: '56 0 88 66' },
     { k: 'neck', l: '🎀 Cổ', vb: '60 112 80 70' }
   ];
 
-  var PET_DEFAULTS = { animal: 'nebula', shirt: null, glasses: null, hat: null, neck: null };
+  var PET_DEFAULTS = { animal: 'nebula', tint: null, shirt: null, glasses: null, hat: null, neck: null };
+
+  var PET_TINT_DOTS = {};
+  Object.keys(PET_TINTS).forEach(function (k) { PET_TINT_DOTS[k] = PET_TINTS[k].dot; });
 
   var PET_OPTS = {
+    tint: { map: PET_TINT_DOTS, ids: Object.keys(PET_TINTS), colors: true, vb: '' },
     shirt: { map: PET_SHIRT, ids: Object.keys(PET_SHIRT), colors: true, vb: '' },
     glasses: { map: PET_GLASSES, ids: Object.keys(PET_GLASSES), vb: '56 70 88 44' },
     hat: { map: PET_HAT, ids: Object.keys(PET_HAT), vb: '56 0 88 66' },
@@ -211,8 +425,8 @@
   /* ---- render thú cưng ---- */
 
   function petSvg(animalKey, s) {
-    var a = ANIMALS[animalKey];
-    if (!a) a = ANIMALS[PET_DEFAULTS.animal];
+    var a = petArt(animalKey, s && s.tint);
+    if (!a) a = petArt(PET_DEFAULTS.animal, null);
     var arm = a.arm || a.c, foot = a.foot || a.b, ln = a.line || '#0000';
     var shirt = s && s.shirt ? PET_SHIRT[s.shirt] : null;
     var clip = nextId('egPetBody_');
@@ -251,6 +465,7 @@
   function sanitizePet(src) {
     var o = src && typeof src === 'object' ? src : {};
     var out = { animal: Object.prototype.hasOwnProperty.call(ANIMALS, o.animal) ? o.animal : PET_DEFAULTS.animal };
+    out.tint = (o.tint && Object.prototype.hasOwnProperty.call(PET_TINTS, o.tint)) ? o.tint : null;
     ['shirt', 'glasses', 'hat', 'neck'].forEach(function (k) {
       var v = o[k];
       out[k] = (v && Object.prototype.hasOwnProperty.call(PET_OPTS[k].map, v)) ? v : null;
@@ -4354,7 +4569,7 @@
     applyBody: applyBody,
 
     pet: {
-      animals: ANIMALS, tabs: PET_TABS, opts: PET_OPTS, defaults: PET_DEFAULTS,
+      animals: ANIMALS, tabs: PET_TABS, opts: PET_OPTS, defaults: PET_DEFAULTS, tints: PET_TINTS,
       preview: function (state) { return petSvg(state.animal, null); }
     },
 
