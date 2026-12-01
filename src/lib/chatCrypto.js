@@ -22,8 +22,15 @@
 // chưa có cơ chế sao lưu khóa.
 //
 // Module không import tầng API: nơi dùng (chatApi) gắn "transport" qua
-// configureChatCrypto({ publishKey, fetchKey }) để tránh import vòng và
-// để kiểm thử được bằng transport giả.
+// configureChatCrypto({ publishKey, fetchKey, postEncryptedDm }) để tránh
+// import vòng và để kiểm thử được bằng transport giả.
+//
+// Hàng chờ (outbox): đối tác CHƯA có khóa công khai (chưa từng mở chat
+// trên bản E2EE) thì chưa mã hóa gửi ngay được. Theo yêu cầu của Nguyên
+// (2026-12-01) người gửi cứ bấm gửi bình thường, KHÔNG hiện thông báo
+// chặn — tin nằm trong hàng chờ ngay trên máy người gửi (plaintext chỉ ở
+// máy mình, không lên server) và tự động mã hóa + gửi thật ngay khi đối
+// tác có khóa (họ mở mục Tin nhắn một lần). Bên kia mở lên là thấy tin.
 
 const subtle = globalThis.crypto?.subtle || null;
 
@@ -149,7 +156,10 @@ async function fetchPeerPublicJwk(peerId) {
     throw e2eeError(E2EE_PEER_DELETED, "Người dùng đã bị xóa");
   }
   const jwk = res?.publicKey || null;
-  peerKeyCache.set(peerId, jwk);
+  // CHỈ cache khi ĐÃ có khóa. Cache cả "chưa có khóa" sẽ khiến hàng chờ
+  // không bao giờ xả được trong cùng phiên khi đối tác vừa mở chat và có
+  // khóa (đúng ca giáo viên gửi tin cho học sinh chưa từng mở Tin nhắn).
+  if (jwk) peerKeyCache.set(peerId, jwk);
   return jwk;
 }
 
@@ -228,6 +238,87 @@ export async function decryptMessage(myId, peerId, enc) {
   const cipherBytes = binaryToBytes(enc?.data || "");
   const plain = await subtle.decrypt({ name: "AES-GCM", iv }, key, cipherBytes);
   return new TextDecoder().decode(plain);
+}
+
+// ── Hàng chờ tin DM (chưa có khóa của đối tác) ──────────────────────────
+const OUTBOX_LS_KEY = "edu_e2ee_outbox_v1";
+
+function readOutbox() {
+  try {
+    const raw = globalThis.localStorage?.getItem(OUTBOX_LS_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeOutbox(box) {
+  try {
+    globalThis.localStorage?.setItem(OUTBOX_LS_KEY, JSON.stringify(box));
+  } catch {
+    /* hết quota / chế độ riêng tư: tin chờ chỉ mất khi reload — chấp nhận */
+  }
+}
+
+/** Đưa một tin vào hàng chờ của (mình → đối tác). */
+export function queuePendingMessage(myId, peerId, content, clientMessageId) {
+  const box = readOutbox();
+  const mine = Array.isArray(box[myId]) ? box[myId] : [];
+  if (mine.some((m) => m.clientMessageId === clientMessageId)) return;
+  mine.push({
+    peerId,
+    content: String(content),
+    clientMessageId,
+    createdAt: new Date().toISOString(),
+  });
+  box[myId] = mine;
+  writeOutbox(box);
+}
+
+/** Các tin đang chờ gửi cho một đối tác (để màn hình chat hiển thị). */
+export function listPendingMessages(myId, peerId) {
+  const mine = readOutbox()[myId];
+  if (!Array.isArray(mine)) return [];
+  return mine.filter((m) => m.peerId === peerId);
+}
+
+/**
+ * Xả hàng chờ: tin nào mà đối tác ĐÃ có khóa công khai thì mã hóa và gửi
+ * thật qua transport.postEncryptedDm, gửi được mới xóa khỏi hàng chờ.
+ * Trả về danh sách { peerId, clientMessageId, saved } đã gửi thành công.
+ */
+export async function flushPendingMessages(myId) {
+  const sent = [];
+  if (!transport?.postEncryptedDm) return sent;
+  const box = readOutbox();
+  const mine = Array.isArray(box[myId]) ? [...box[myId]] : [];
+  if (mine.length === 0) return sent;
+
+  const doneIds = new Set();
+  for (const item of mine) {
+    try {
+      const enc = await encryptMessage(myId, item.peerId, item.content);
+      const saved = await transport.postEncryptedDm(item.peerId, enc, item.clientMessageId);
+      doneIds.add(item.clientMessageId);
+      sent.push({ peerId: item.peerId, clientMessageId: item.clientMessageId, saved });
+    } catch (e) {
+      // Vẫn chưa có khóa của đối tác này → giữ các tin của họ lại chờ tiếp;
+      // lỗi khác (mạng...) cũng giữ lại để lần sau thử lại.
+      if (e?.code === E2EE_PEER_DELETED) {
+        // Người nhận đã bị xóa tài khoản: tin không bao giờ gửi được nữa —
+        // bỏ khỏi hàng chờ để khỏi thử lại mãi.
+        doneIds.add(item.clientMessageId);
+      }
+    }
+  }
+  if (doneIds.size > 0) {
+    const fresh = readOutbox();
+    fresh[myId] = (Array.isArray(fresh[myId]) ? fresh[myId] : [])
+      .filter((m) => !doneIds.has(m.clientMessageId));
+    writeOutbox(fresh);
+  }
+  return sent;
 }
 
 /** Xóa cache khóa (dùng khi đăng xuất / đổi tài khoản trên cùng máy). */
