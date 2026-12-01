@@ -8,7 +8,9 @@ const router = Router();
  * Proxy middleware - forwards requests to backend API with access token
  */
 async function proxyMiddleware(req, res, next) {
-  const sessionId = req.cookies?.[config.sessionCookieName];
+  // Cookie first, then the x-bff-session header fallback (iOS browsers
+  // drop the cross-site session cookie — see routes/auth.js).
+  const sessionId = req.cookies?.[config.sessionCookieName] || req.headers["x-bff-session"];
   
   if (sessionId) {
     const session = await getSession(sessionId);
