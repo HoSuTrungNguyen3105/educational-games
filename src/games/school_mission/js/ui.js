@@ -18,8 +18,9 @@ function gain(c,x){
 }
 function prog(k,n=1){const q=QU.find(x=>x.k==k);if(!q)return;S.q[k]=(S.q[k]||0)+n;if(S.q[k]>=q.n){S.q[k]=0;S.coins+=q.c;S.gems+=q.g;const pts=q.p||10;S.qp=(S.qp||0)+pts;S.qdone=S.qdone||{};S.qdone[k]=(S.qdone[k]||0)+1;realCoin(q.c,"quest:"+k);setTimeout(()=>toast("✅ Xong nhiệm vụ \""+q.t+"\"! +"+q.c+"🪙 +"+q.g+"💎 +"+pts+"⭐ điểm nhiệm vụ"),600)}save()}
 
-/* ── CHỈ ĐƯỜNG NHIỆM VỤ ──────────────────────────────────────────────
-   Nhiệm vụ đang làm = nhiệm vụ đầu tiên trong QU chưa xong hôm nay.
+/* ── CHỈ ĐƯỜNG (GIỜ HỌC + NHIỆM VỤ) ──────────────────────────────────
+   Ưu tiên 1: đang giờ học/thi theo TKB → chỉ vào đúng lớp của tiết đó.
+   Ưu tiên 2: nhiệm vụ đang làm = nhiệm vụ đầu tiên trong QU chưa xong hôm nay.
    questDest: đích cuối (phòng/khu vực) của nhiệm vụ.
    questWaypoint: điểm cần tới NGAY trong cảnh hiện tại (đích cuối nếu
    cùng cảnh, không thì cửa/cầu thang dẫn sang cảnh chứa đích) — hai hàm
@@ -41,6 +42,27 @@ function questDest(q){
  return null; // chat: làm ở bất cứ đâu, không có đích cố định
 }
 function questWaypoint(){
+ // ƯU TIÊN 1 — đang giờ học/thi theo thời khóa biểu: mũi tên chỉ vào đúng
+ // lớp của tiết hiện tại để bé tự đi theo (game không tự dịch chuyển bé
+ // vào lớp nữa). Vào đúng lớp rồi thì chỉ tới chỗ giáo viên; bé ngồi vào
+ // bàn là PEND (world.js) tự bắt đầu bài học/thi.
+ const cur=(typeof findCurrentPeriod=="function")?findCurrentPeriod():null;
+ if(cur&&RM[cur.subject]&&DX[cur.subject]!=null){
+  const cd=cur.subject=="lib"
+   ?{sc:"hall2",x:DX.lib+25,y:225,label:RM.lib.n+" · Vào thư viện"}
+   :{sc:"hall",x:DX[cur.subject]+25,y:225,label:RM[cur.subject].n+" · Vào lớp "+(cur.type=="exam"?"thi":"học")};
+  if(sc=="room"){
+   if(rk==cur.subject)return{x:500,y:235,label:"Tới chỗ "+(RM[rk].t||"giáo viên")+" để "+(cur.type=="exam"?"thi":"học")};
+   return{x:500,y:572,label:"Ra hành lang"};
+  }
+  if(cd.sc==sc)return{x:cd.x,y:cd.y,label:cd.label};
+  if(sc=="out")return{x:1600,y:505,label:"Vào cổng trường"};
+  if(sc=="can")return{x:700,y:750,label:"Ra sân trường"};
+  if(sc=="hall"&&cd.sc=="hall2")return{x:1630,y:300,label:"Lên cầu thang · Tầng 2"};
+  if(sc=="hall2")return{x:1630,y:300,label:"Xuống cầu thang · Tầng 1"};
+  return null;
+ }
+ // ƯU TIÊN 2 — nhiệm vụ ngày đang làm dở.
  const q=activeQuest();if(!q)return null;
  const d=questDest(q);if(!d)return null;
  if(sc=="room"){

@@ -4,7 +4,7 @@ const SUB_LABEL={math:"Toán",eng:"Tiếng Anh",van:"Ngữ văn",sci:"Khoa học
 const CFG=Object.assign({
   useRealTime:true,simulateTime:null,demoMode:false,
   earlyMinutes:5,graceMinutes:10,notifyBeforeMinutes:2,
-  autoEnterClass:true,allowFreePractice:true,requireOnTimeForLesson:true,
+  autoEnterClass:false,allowFreePractice:true,requireOnTimeForLesson:true,
   schoolName:"Trường Vui Vẻ",timetable:[]
 }, window.__SCHOOL_CONFIG__||{});
 try{const st=localStorage.getItem("tvv_sim_time");if(st)CFG.simulateTime=st}catch(e){}
@@ -74,8 +74,11 @@ function canStartExam(ex,{force}={}){
   toast("⏰ Bài thi này chưa đến giờ theo thời khóa biểu!");
   return false;
 }
-/* Tới giờ: đưa tiết hiện tại vào PEND rồi tự dẫn bé về lớp.
-   Bé ngồi vào bàn (world.js seatAt) là học/thi bắt đầu luôn — không bấm gì cả. */
+/* Nút "Vào học ngay" trong modal Thời khóa biểu (bé chủ động bấm): đặt tiết
+   vào PEND rồi đưa thẳng bé vào lớp. Đây là hành động chủ động nên được
+   dịch chuyển ngay; còn khi tới giờ học bình thường game KHÔNG tự dịch
+   chuyển nữa — mũi tên chỉ đường (ui.js questWaypoint) dẫn bé tự đi vào
+   lớp, vào đúng lớp ngồi vào bàn là PEND tự bắt đầu bài học/thi. */
 function startPeriodActivity(p,{force}={}){
   if(!p)return;
   PEND=p;
@@ -99,12 +102,10 @@ function tickSchedule(){
     _lastPeriodKey=key;
     if(!_notifiedKeys[key]){
       _notifiedKeys[key]=1;
-      toast((cur.type==="exam"?"📝 Đến giờ thi: ":"🔔 Đến giờ học: ")+cur.title);
-      if(CFG.autoEnterClass&&!open_&&!climb){
-        PEND=cur;
-        if(sc!="room"||rk!=cur.subject)go("room",500,545,cur.subject);
-        toast("🪑 Ngồi vào bàn là bắt đầu ngay!");
-      }
+      // Chỉ báo + để mũi tên chỉ đường dẫn vào lớp; KHÔNG tự dịch chuyển
+      // bé vào lớp nữa (bé tự đi theo mũi tên, vào đúng lớp thì nhánh
+      // "vào lớp giữa giờ" bên dưới đặt PEND chờ bé ngồi vào bàn).
+      toast((cur.type==="exam"?"📝 Đến giờ thi: ":"🔔 Đến giờ học: ")+cur.title+" — đi theo mũi tên vào lớp nhé!");
     }
   }
   if(!cur){_lastPeriodKey="";PEND=null}
