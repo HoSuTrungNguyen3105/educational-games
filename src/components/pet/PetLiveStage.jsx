@@ -10,8 +10,9 @@
  * luôn là một con duy nhất như trong database.
  *
  * Chuyển động bọc NGOÀI hình pet (không phụ thuộc khớp trong SVG):
- *   • idle      — thân nhún thở + tự đi qua lại chậm trong phòng
- *                 (di chuyển thật bằng translateX, đổi chiều liên tục).
+ *   • idle      — tự đi qua lại chậm trong phòng (translateX), tới đầu
+ *                 bên kia thì DỪNG và LẬT NGANG (lớp __flip) cho đuôi về
+ *                 phía sau theo hướng đi, chân nhún theo nhịp bước.
  *   • eating    — cúi xuống bát ăn, bát hiện ở chân.
  *   • cuddle-*  — nảy vui + tim bay.
  *   • celebrate — nhảy lên 2 nhịp.
@@ -57,13 +58,15 @@ export default function PetLiveStage({ pet, action = "idle", line, size = 200 })
             <div className="pet-live__bubble">{speech}</div>
             <div className="pet-live__rug" aria-hidden="true" />
             <div className="pet-live__wander">
-                <div className="pet-live__bob">
-                    <DressUpAvatar
-                        kind="pet"
-                        state={pet?.look ?? null}
-                        size={size}
-                        label={pet?.name || "Thú cưng"}
-                    />
+                <div className="pet-live__flip">
+                    <div className="pet-live__bob">
+                        <DressUpAvatar
+                            kind="pet"
+                            state={pet?.look ?? null}
+                            size={size}
+                            label={pet?.name || "Thú cưng"}
+                        />
+                    </div>
                 </div>
             </div>
             {eating && <div className="pet-live__bowl" aria-hidden="true">🍲</div>}
