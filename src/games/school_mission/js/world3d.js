@@ -851,6 +851,30 @@ function startW3() {
             tx(f.s, p.x, p.y - (1.4 - f.t) * 40, 18, "#ffd23f", "rgba(0,0,0,.7)");
             g.globalAlpha = 1;
         });
+        // Chỉ đường nhiệm vụ (QG do js/world.js tính mỗi khung): chiếu điểm
+        // cần tới lên màn hình — trong khung thì vẽ ▼ nhún + nhãn, ngoài
+        // khung thì vẽ mũi tên cam ở mép màn hình chỉ hướng.
+        if (typeof QG !== "undefined" && QG) {
+            const bob = Math.sin(tt * 4) * 8;
+            const p = project(QG.x, QG.y, 1.1);
+            if (p && p.x > -40 && p.x < W + 40 && p.y > -40 && p.y < H + 40) {
+                g.font = "900 34px Arial"; g.textAlign = "center"; g.textBaseline = "middle";
+                g.lineWidth = 6; g.strokeStyle = "rgba(0,0,0,.45)";
+                g.strokeText("▼", p.x, p.y - 30 + bob);
+                g.fillStyle = "#ffb300"; g.fillText("▼", p.x, p.y - 30 + bob);
+                tx(QG.label, p.x, p.y - 68 + bob, 15, "#fff", "rgba(0,0,0,.65)");
+            } else {
+                const c = project(me.x, me.y, 1) || { x: W / 2, y: H / 2 };
+                const gx = p ? p.x : (c.x + (QG.x >= me.x ? 320 : -320));
+                const gy = p ? p.y : (c.y + 320);
+                const ang = Math.atan2(gy - c.y, gx - c.x);
+                const ex = Math.max(46, Math.min(W - 46, gx)), ey = Math.max(100, Math.min(H - 46, gy));
+                g.save(); g.translate(ex, ey); g.rotate(ang);
+                g.fillStyle = "#ff9800"; g.beginPath(); g.arc(0, 0, 20, 0, 7); g.fill();
+                g.fillStyle = "#fff"; g.beginPath(); g.moveTo(11, 0); g.lineTo(-7, -8); g.lineTo(-7, 8); g.closePath(); g.fill();
+                g.restore();
+            }
+        }
         if (ftime > 0) tx("⏱ " + Math.ceil(ftime) + "s  🌸 còn " + flowers.length, W / 2, 90, 20, "#fff", "rgba(0,0,0,.6)");
         const v = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .45, W / 2, H / 2, Math.max(W, H) * .75);
         v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,30,.3)");

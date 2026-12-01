@@ -16,7 +16,45 @@ function gain(c,x){
     }
     save();
 }
-function prog(k,n=1){const q=QU.find(x=>x.k==k);S.q[k]=(S.q[k]||0)+n;if(S.q[k]>=q.n){S.q[k]=0;S.coins+=q.c;S.gems+=q.g;realCoin(q.c,"quest:"+k);setTimeout(()=>toast("✅ Xong nhiệm vụ! +"+q.c+"🪙 +"+q.g+"💎"),600)}save()}
+function prog(k,n=1){const q=QU.find(x=>x.k==k);if(!q)return;S.q[k]=(S.q[k]||0)+n;if(S.q[k]>=q.n){S.q[k]=0;S.coins+=q.c;S.gems+=q.g;const pts=q.p||10;S.qp=(S.qp||0)+pts;S.qdone=S.qdone||{};S.qdone[k]=(S.qdone[k]||0)+1;realCoin(q.c,"quest:"+k);setTimeout(()=>toast("✅ Xong nhiệm vụ \""+q.t+"\"! +"+q.c+"🪙 +"+q.g+"💎 +"+pts+"⭐ điểm nhiệm vụ"),600)}save()}
+
+/* ── CHỈ ĐƯỜNG NHIỆM VỤ ──────────────────────────────────────────────
+   Nhiệm vụ đang làm = nhiệm vụ đầu tiên trong QU chưa xong hôm nay.
+   questDest: đích cuối (phòng/khu vực) của nhiệm vụ.
+   questWaypoint: điểm cần tới NGAY trong cảnh hiện tại (đích cuối nếu
+   cùng cảnh, không thì cửa/cầu thang dẫn sang cảnh chứa đích) — hai hàm
+   vẽ (render.js 2D, world3d.js 3D) dùng điểm này để vẽ vòng sáng +
+   mũi tên nhún nhảy và mũi tên ở mép màn hình khi đích ngoài khung. */
+function activeQuest(){return QU.find(q=>!(S.qdone&&S.qdone[q.k]))||null}
+function questDest(q){
+ if(!q)return null;
+ const k=q.k;
+ if(k=="math"||k=="eng"||k=="sci"||k=="van")return{sc:"hall",x:DX[k]+25,y:225,label:RM[k].n+" · Hành lang tầng 1"};
+ if(k=="read")return{sc:"hall2",x:DX.lib+25,y:225,label:"Thư viện · Hành lang tầng 2"};
+ if(k=="exam"){
+  const p=(typeof findCurrentPeriod=="function"&&(findCurrentPeriod()||findNextPeriod()))||null;
+  if(p&&RM[p.subject])return{sc:"hall",x:DX[p.subject]+25,y:225,label:RM[p.subject].n+" · Vào lớp làm bài"};
+  return{sc:"hall",x:860,y:225,label:"Một lớp học · Hành lang tầng 1"};
+ }
+ if(k=="flower")return{sc:"out",x:1020,y:1290,label:"Vườn trường"};
+ if(k=="pet")return{sc:"out",x:2110,y:1290,label:"Vườn thú cưng"};
+ return null; // chat: làm ở bất cứ đâu, không có đích cố định
+}
+function questWaypoint(){
+ const q=activeQuest();if(!q)return null;
+ const d=questDest(q);if(!d)return null;
+ if(sc=="room"){
+  if(q.k==rk||(q.k=="read"&&rk=="lib")||q.k=="exam")return{x:500,y:235,label:rk=="lib"?"Chọn một cuốn sách để đọc":"Tới chỗ "+(RM[rk]?RM[rk].t:"giáo viên")+" để học"};
+  return{x:500,y:572,label:"Ra hành lang"};
+ }
+ if(d.sc==sc)return{x:d.x,y:d.y,label:d.label};
+ if(sc=="out")return{x:1600,y:505,label:"Vào cổng trường"};
+ if(sc=="can")return{x:700,y:750,label:"Ra sân trường"};
+ if(sc=="hall"&&d.sc=="hall2")return{x:1630,y:300,label:"Lên cầu thang · Tầng 2"};
+ if(sc=="hall"&&d.sc=="out")return{x:35,y:300,label:"Ra sân trường"};
+ if(sc=="hall2")return{x:1630,y:300,label:"Xuống cầu thang · Tầng 1"};
+ return null;
+}
 
 /* ── Phần thưởng đổi ra coin THẬT trong ví của tài khoản ──
    Game không tự cộng coin thật (không có token trong iframe) mà bắn sự kiện

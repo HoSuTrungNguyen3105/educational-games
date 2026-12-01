@@ -22,4 +22,5 @@ const npcs=nm.map((n,i)=>({
  tx:0,ty:0,c:cols[i],h:hs[i],say:0,t:Math.random()*5,mv:0
 }));
 const hatShop=[["",0],["🎓",30],["🎀",40],["🧢",30],["🌸",50],["👑",120]],colShop=[["#ff9f43",0],["#54a0ff",20],["#ee5a6f",20],["#10ac84",20],["#a55eea",20],["#2d3436",35]];
-const QU=[{k:"math",t:"Đúng 5 bài Toán",n:5,c:40,g:1},{k:"eng",t:"Học 5 từ Tiếng Anh",n:5,c:40,g:1},{k:"sci",t:"Đúng 5 câu Khoa học",n:5,c:50,g:2},{k:"van",t:"Đúng 5 câu Ngữ văn",n:5,c:50,g:2},{k:"flower",t:"Thu hoạch 6 cây trồng",n:6,c:60,g:2},{k:"read",t:"Đọc 3 truyện Thư viện",n:3,c:40,g:1},{k:"exam",t:"Thi đạt ≥80%",n:1,c:60,g:2},{k:"chat",t:"Nói chuyện 3 bạn",n:3,c:30,g:1},{k:"pet",t:"Chăm sóc thú cưng 5 lần",n:5,c:50,g:2}];
+// Nhiệm vụ ngày: k=loại, t=tên, n=mục tiêu, c=xu, g=ngọc, p=ĐIỂM NHIỆM VỤ (⭐)
+const QU=[{k:"math",t:"Đúng 5 bài Toán",n:5,c:40,g:1,p:10},{k:"eng",t:"Học 5 từ Tiếng Anh",n:5,c:40,g:1,p:10},{k:"sci",t:"Đúng 5 câu Khoa học",n:5,c:50,g:2,p:15},{k:"van",t:"Đúng 5 câu Ngữ văn",n:5,c:50,g:2,p:15},{k:"flower",t:"Thu hoạch 6 cây trồng",n:6,c:60,g:2,p:15},{k:"read",t:"Đọc 3 truyện Thư viện",n:3,c:40,g:1,p:10},{k:"exam",t:"Thi đạt ≥80%",n:1,c:60,g:2,p:20},{k:"chat",t:"Nói chuyện 3 bạn",n:3,c:30,g:1,p:5},{k:"pet",t:"Chăm sóc thú cưng 5 lần",n:5,c:50,g:2,p:15}];
