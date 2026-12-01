@@ -19,14 +19,24 @@
       "type": "decor",
       "props": {
        "emoji": "🍎"
-      }
+      },
+      "x": 580,
+      "y": 28,
+      "w": 120,
+      "h": 120,
+      "z": 0
      },
      {
       "id": "el_2",
       "type": "text",
       "props": {
        "text": "Chào bé! Hôm nay chúng ta học phép CỘNG trong phạm vi 10. Cộng là gộp hai nhóm lại rồi đếm tất cả. Ví dụ: có 3 quả táo, thêm 2 quả táo nữa thì có tất cả 5 quả táo. Ta viết: 3 + 2 = 5."
-      }
+      },
+      "x": 40,
+      "y": 162,
+      "w": 1200,
+      "h": 80,
+      "z": 1
      }
     ]
    },
@@ -39,21 +49,36 @@
       "type": "title",
       "props": {
        "text": "Phép cộng là gộp lại"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_5",
       "type": "text",
       "props": {
        "text": "Khi cộng, ta gộp số lượng của hai nhóm thành một nhóm lớn hơn.\n• Dấu + đọc là \"cộng\" (hoặc \"thêm\").\n• Dấu = đọc là \"bằng\".\n• Kết quả của phép cộng gọi là TỔNG.\nMẹo hay: đếm tiếp từ số lớn hơn. Ví dụ 4 + 3: giữ 4 trong đầu, đếm tiếp 5, 6, 7. Vậy 4 + 3 = 7."
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 167,
+      "z": 1
      },
      {
       "id": "el_6",
       "type": "note",
       "props": {
        "text": "💡 Bé có thể dùng ngón tay, que tính hoặc vẽ hình tròn để đếm khi mới học nhé!"
-      }
+      },
+      "x": 40,
+      "y": 307,
+      "w": 1200,
+      "h": 64,
+      "z": 2
      }
     ]
    },
@@ -66,14 +91,24 @@
       "type": "title",
       "props": {
        "text": "Ví dụ minh họa"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_9",
       "type": "text",
       "props": {
        "text": "Ví dụ 1: 🐥🐥🐥 + 🐥🐥 = ?\nNhóm thứ nhất có 3 chú gà, nhóm thứ hai có 2 chú gà. Gộp lại: 3 + 2 = 5 chú gà.\n\nVí dụ 2: 6 + 1 = ?\nĐếm tiếp từ 6: thêm 1 là 7. Vậy 6 + 1 = 7.\n\nVí dụ 3: 5 + 5 = 10. Hai bàn tay, mỗi bàn tay 5 ngón, tất cả có 10 ngón tay!"
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 225,
+      "z": 1
      }
     ]
    },
@@ -86,7 +121,12 @@
       "type": "title",
       "props": {
        "text": "Bé luyện tập nhé!"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_12",
@@ -97,25 +137,30 @@
        "options": [
         {
          "id": "a",
-         "text": "6"
+         "content": "6"
         },
         {
          "id": "b",
-         "text": "7"
+         "content": "7"
         },
         {
          "id": "c",
-         "text": "8"
+         "content": "8"
         },
         {
          "id": "d",
-         "text": "5"
+         "content": "5"
         }
        ],
        "correctAnswer": "b",
        "explanation": "Đếm tiếp từ 4: 5, 6, 7. Vậy 3 + 4 = 7.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_13",
@@ -126,26 +171,37 @@
        "options": [
         {
          "id": "a",
-         "text": "6 quả"
+         "content": "6 quả"
         },
         {
          "id": "b",
-         "text": "7 quả"
+         "content": "7 quả"
         },
         {
          "id": "c",
-         "text": "8 quả"
+         "content": "8 quả"
         },
         {
          "id": "d",
-         "text": "5 quả"
+         "content": "5 quả"
         }
        ],
        "correctAnswer": "b",
        "explanation": "Gộp hai nhóm bóng: 2 + 5 = 7 quả bóng.",
        "points": 10
-      }
-     },
+      },
+      "x": 40,
+      "y": 364,
+      "w": 1200,
+      "h": 224,
+      "z": 2
+     }
+    ]
+   },
+   {
+    "id": "page_17-2",
+    "title": "Luyện tập (tiếp)",
+    "elements": [
      {
       "id": "el_14",
       "type": "question",
@@ -156,7 +212,12 @@
        "correctAnswer": "8",
        "explanation": "Đếm tiếp từ 6: 7, 8. Vậy 6 + 2 = 8.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 188,
+      "z": 0
      },
      {
       "id": "el_15",
@@ -167,25 +228,30 @@
        "options": [
         {
          "id": "a",
-         "text": "4 + 4"
+         "content": "4 + 4"
         },
         {
          "id": "b",
-         "text": "5 + 3"
+         "content": "5 + 3"
         },
         {
          "id": "c",
-         "text": "6 + 3"
+         "content": "6 + 3"
         },
         {
          "id": "d",
-         "text": "2 + 5"
+         "content": "2 + 5"
         }
        ],
        "correctAnswer": "c",
        "explanation": "6 + 3 = 9. Các phép còn lại: 4 + 4 = 8, 5 + 3 = 8, 2 + 5 = 7.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 230,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_16",
@@ -197,7 +263,12 @@
        "correctAnswer": "6",
        "explanation": "10 − 4 = 6. Vậy 6 + 4 = 10.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 468,
+      "w": 1200,
+      "h": 188,
+      "z": 2
      }
     ]
    },
@@ -210,14 +281,24 @@
       "type": "text",
       "props": {
        "text": "Bé đã học được phép cộng trong phạm vi 10 rồi! Hãy nhớ mẹo đếm tiếp từ số lớn hơn nhé. Khi nào thấy hai nhóm gộp lại với nhau, đó chính là phép cộng. Bé làm tốt lắm! ⭐"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 80,
+      "z": 0
      },
      {
       "id": "el_19",
       "type": "decor",
       "props": {
        "emoji": "⭐"
-      }
+      },
+      "x": 580,
+      "y": 122,
+      "w": 120,
+      "h": 120,
+      "z": 1
      }
     ]
    }
@@ -243,14 +324,24 @@
       "type": "decor",
       "props": {
        "emoji": "🎈"
-      }
+      },
+      "x": 580,
+      "y": 28,
+      "w": 120,
+      "h": 120,
+      "z": 0
      },
      {
       "id": "el_22",
       "type": "text",
       "props": {
        "text": "Chào bé! Hôm nay chúng ta học phép TRỪ trong phạm vi 10. Trừ là bớt đi một phần rồi đếm xem còn lại bao nhiêu. Ví dụ: có 5 quả bóng bay, bay mất 2 quả, còn lại 3 quả. Ta viết: 5 − 2 = 3."
-      }
+      },
+      "x": 40,
+      "y": 162,
+      "w": 1200,
+      "h": 80,
+      "z": 1
      }
     ]
    },
@@ -263,21 +354,36 @@
       "type": "title",
       "props": {
        "text": "Phép trừ là bớt đi"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_25",
       "type": "text",
       "props": {
        "text": "Khi trừ, ta lấy một số lượng ban đầu, bớt đi một phần, phần còn lại là kết quả.\n• Dấu − đọc là \"trừ\" (hoặc \"bớt\").\n• Kết quả của phép trừ gọi là HIỆU.\nMẹo hay: đếm lùi. Ví dụ 8 − 3: từ 8 đếm lùi 3 bước: 7, 6, 5. Vậy 8 − 3 = 5."
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 138,
+      "z": 1
      },
      {
       "id": "el_26",
       "type": "note",
       "props": {
        "text": "💡 Phép cộng và phép trừ là hai anh em: 4 + 3 = 7 thì 7 − 3 = 4 và 7 − 4 = 3."
-      }
+      },
+      "x": 40,
+      "y": 278,
+      "w": 1200,
+      "h": 64,
+      "z": 2
      }
     ]
    },
@@ -290,14 +396,24 @@
       "type": "title",
       "props": {
        "text": "Ví dụ minh họa"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_29",
       "type": "text",
       "props": {
        "text": "Ví dụ 1: Có 7 chiếc bánh 🍪, bé ăn 2 chiếc. Còn lại: 7 − 2 = 5 chiếc bánh.\n\nVí dụ 2: 9 − 9 = 0. Bớt đi tất cả thì không còn gì.\n\nVí dụ 3: 10 − 4 = ? Đếm lùi từ 10: 9, 8, 7, 6. Vậy 10 − 4 = 6."
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 167,
+      "z": 1
      }
     ]
    },
@@ -310,7 +426,12 @@
       "type": "title",
       "props": {
        "text": "Bé luyện tập nhé!"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_32",
@@ -321,25 +442,30 @@
        "options": [
         {
          "id": "a",
-         "text": "2"
+         "content": "2"
         },
         {
          "id": "b",
-         "text": "3"
+         "content": "3"
         },
         {
          "id": "c",
-         "text": "4"
+         "content": "4"
         },
         {
          "id": "d",
-         "text": "5"
+         "content": "5"
         }
        ],
        "correctAnswer": "b",
        "explanation": "Đếm lùi từ 8: 7, 6, 5. Bớt 5 còn 3. Vậy 8 − 5 = 3.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_33",
@@ -350,26 +476,37 @@
        "options": [
         {
          "id": "a",
-         "text": "4 con"
+         "content": "4 con"
         },
         {
          "id": "b",
-         "text": "5 con"
+         "content": "5 con"
         },
         {
          "id": "c",
-         "text": "6 con"
+         "content": "6 con"
         },
         {
          "id": "d",
-         "text": "3 con"
+         "content": "3 con"
         }
        ],
        "correctAnswer": "b",
        "explanation": "9 − 4 = 5 con chim còn lại trên cành.",
        "points": 10
-      }
-     },
+      },
+      "x": 40,
+      "y": 364,
+      "w": 1200,
+      "h": 224,
+      "z": 2
+     }
+    ]
+   },
+   {
+    "id": "page_37-2",
+    "title": "Luyện tập (tiếp)",
+    "elements": [
      {
       "id": "el_34",
       "type": "question",
@@ -380,7 +517,12 @@
        "correctAnswer": "7",
        "explanation": "Đếm lùi từ 10 ba bước: 9, 8, 7. Vậy 10 − 3 = 7.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 188,
+      "z": 0
      },
      {
       "id": "el_35",
@@ -391,25 +533,30 @@
        "options": [
         {
          "id": "a",
-         "text": "5 − 4"
+         "content": "5 − 4"
         },
         {
          "id": "b",
-         "text": "6 − 5"
+         "content": "6 − 5"
         },
         {
          "id": "c",
-         "text": "7 − 7"
+         "content": "7 − 7"
         },
         {
          "id": "d",
-         "text": "9 − 8"
+         "content": "9 − 8"
         }
        ],
        "correctAnswer": "c",
        "explanation": "7 − 7 = 0 vì bớt đi tất cả thì không còn gì.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 230,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_36",
@@ -421,7 +568,12 @@
        "correctAnswer": "8",
        "explanation": "Số ban đầu trừ 2 còn 6, vậy số ban đầu là 6 + 2 = 8.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 468,
+      "w": 1200,
+      "h": 188,
+      "z": 2
      }
     ]
    },
@@ -434,14 +586,24 @@
       "type": "text",
       "props": {
        "text": "Bé đã biết phép trừ trong phạm vi 10! Gặp bài toán \"bớt đi, bay mất, ăn mất, cho đi\" thì đó là phép trừ nhé. Bé giỏi lắm! ⭐"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 80,
+      "z": 0
      },
      {
       "id": "el_39",
       "type": "decor",
       "props": {
        "emoji": "⭐"
-      }
+      },
+      "x": 580,
+      "y": 122,
+      "w": 120,
+      "h": 120,
+      "z": 1
      }
     ]
    }
@@ -467,14 +629,24 @@
       "type": "decor",
       "props": {
        "emoji": "🧮"
-      }
+      },
+      "x": 580,
+      "y": 28,
+      "w": 120,
+      "h": 120,
+      "z": 0
      },
      {
       "id": "el_42",
       "type": "text",
       "props": {
        "text": "Ở lớp 2, chúng ta cộng và trừ các số lớn hơn, tới 100! Khi cộng mà hàng đơn vị vượt quá 9, ta phải NHỚ 1 sang hàng chục. Khi trừ mà hàng đơn vị không đủ trừ, ta MƯỢN 1 chục. Cùng học cách làm thật cẩn thận nhé!"
-      }
+      },
+      "x": 40,
+      "y": 162,
+      "w": 1200,
+      "h": 109,
+      "z": 1
      }
     ]
    },
@@ -487,35 +659,66 @@
       "type": "title",
       "props": {
        "text": "Cộng có nhớ"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_45",
       "type": "text",
       "props": {
        "text": "Bước 1: Cộng hàng đơn vị trước. Nếu tổng ≥ 10, viết chữ số đơn vị, nhớ 1 sang hàng chục.\nBước 2: Cộng hàng chục, cộng thêm số nhớ.\nVí dụ: 47 + 25\n• Hàng đơn vị: 7 + 5 = 12 → viết 2, nhớ 1.\n• Hàng chục: 4 + 2 = 6, thêm nhớ 1 = 7.\nVậy 47 + 25 = 72."
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 196,
+      "z": 1
      },
      {
       "id": "el_46",
       "type": "title",
       "props": {
        "text": "Trừ có nhớ"
-      }
+      },
+      "x": 40,
+      "y": 336,
+      "w": 1200,
+      "h": 84,
+      "z": 2
      },
      {
       "id": "el_47",
       "type": "text",
       "props": {
        "text": "Bước 1: Trừ hàng đơn vị. Nếu không đủ trừ, mượn 1 chục (thêm 10 vào số bị trừ, nhớ 1 ở hàng chục của số trừ).\nBước 2: Trừ hàng chục (nhớ cộng thêm 1 vào số trừ).\nVí dụ: 63 − 28\n• Hàng đơn vị: 3 không trừ được 8 → mượn: 13 − 8 = 5.\n• Hàng chục: 6 − (2 + 1 nhớ) = 3.\nVậy 63 − 28 = 35."
-      }
-     },
+      },
+      "x": 40,
+      "y": 434,
+      "w": 1200,
+      "h": 225,
+      "z": 3
+     }
+    ]
+   },
+   {
+    "id": "page_49-2",
+    "title": "Kiến thức (tiếp)",
+    "elements": [
      {
       "id": "el_48",
       "type": "note",
       "props": {
        "text": "💡 Luôn tính từ hàng đơn vị trước, hàng chục sau. Viết các chữ số thẳng cột nhé!"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 64,
+      "z": 0
      }
     ]
    },
@@ -528,14 +731,24 @@
       "type": "title",
       "props": {
        "text": "Ví dụ minh họa"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_51",
       "type": "text",
       "props": {
        "text": "Ví dụ 1: 58 + 36\n• Đơn vị: 8 + 6 = 14 → viết 4 nhớ 1.\n• Chục: 5 + 3 + 1 = 9.\nVậy 58 + 36 = 94.\n\nVí dụ 2: 91 − 47\n• Đơn vị: 1 không trừ được 7 → 11 − 7 = 4.\n• Chục: 9 − (4 + 1) = 4.\nVậy 91 − 47 = 44."
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 283,
+      "z": 1
      }
     ]
    },
@@ -548,7 +761,12 @@
       "type": "title",
       "props": {
        "text": "Bé luyện tập nhé!"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_54",
@@ -559,25 +777,30 @@
        "options": [
         {
          "id": "a",
-         "text": "73"
+         "content": "73"
         },
         {
          "id": "b",
-         "text": "83"
+         "content": "83"
         },
         {
          "id": "c",
-         "text": "93"
+         "content": "93"
         },
         {
          "id": "d",
-         "text": "81"
+         "content": "81"
         }
        ],
        "correctAnswer": "b",
        "explanation": "Đơn vị: 6 + 7 = 13 viết 3 nhớ 1. Chục: 3 + 4 + 1 = 8. Vậy 36 + 47 = 83.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_55",
@@ -588,26 +811,37 @@
        "options": [
         {
          "id": "a",
-         "text": "47"
+         "content": "47"
         },
         {
          "id": "b",
-         "text": "57"
+         "content": "57"
         },
         {
          "id": "c",
-         "text": "43"
+         "content": "43"
         },
         {
          "id": "d",
-         "text": "37"
+         "content": "37"
         }
        ],
        "correctAnswer": "a",
        "explanation": "Đơn vị: 12 − 5 = 7 (mượn 1 chục). Chục: 8 − 1 − 3 = 4. Vậy 82 − 35 = 47.",
        "points": 10
-      }
-     },
+      },
+      "x": 40,
+      "y": 364,
+      "w": 1200,
+      "h": 224,
+      "z": 2
+     }
+    ]
+   },
+   {
+    "id": "page_59-2",
+    "title": "Luyện tập (tiếp)",
+    "elements": [
      {
       "id": "el_56",
       "type": "question",
@@ -618,7 +852,12 @@
        "correctAnswer": "82",
        "explanation": "Đơn vị: 4 + 8 = 12 viết 2 nhớ 1. Chục: 5 + 2 + 1 = 8. Kết quả 82.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 188,
+      "z": 0
      },
      {
       "id": "el_57",
@@ -629,25 +868,30 @@
        "options": [
         {
          "id": "a",
-         "text": "73 bạn"
+         "content": "73 bạn"
         },
         {
          "id": "b",
-         "text": "83 bạn"
+         "content": "83 bạn"
         },
         {
          "id": "c",
-         "text": "93 bạn"
+         "content": "93 bạn"
         },
         {
          "id": "d",
-         "text": "80 bạn"
+         "content": "80 bạn"
         }
        ],
        "correctAnswer": "b",
        "explanation": "45 + 38 = 83 bạn.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 230,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_58",
@@ -659,7 +903,12 @@
        "correctAnswer": "36",
        "explanation": "100 − 64: đơn vị 10 − 4 = 6, chục 9 − 6 = 3. Kết quả 36.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 468,
+      "w": 1200,
+      "h": 188,
+      "z": 2
      }
     ]
    },
@@ -672,14 +921,24 @@
       "type": "text",
       "props": {
        "text": "Bé đã thành thạo cộng, trừ có nhớ rồi! Nhớ quy tắc vàng: tính từ hàng đơn vị trước, cộng thì nhớ sang trái, trừ không đủ thì mượn 1 chục. Luyện tập mỗi ngày một ít sẽ rất nhanh thuộc nhé! ⭐"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 80,
+      "z": 0
      },
      {
       "id": "el_61",
       "type": "decor",
       "props": {
        "emoji": "⭐"
-      }
+      },
+      "x": 580,
+      "y": 122,
+      "w": 120,
+      "h": 120,
+      "z": 1
      }
     ]
    }
@@ -705,14 +964,24 @@
       "type": "decor",
       "props": {
        "emoji": "✖️"
-      }
+      },
+      "x": 580,
+      "y": 28,
+      "w": 120,
+      "h": 120,
+      "z": 0
      },
      {
       "id": "el_64",
       "type": "text",
       "props": {
        "text": "Phép nhân giúp ta tính nhanh khi cộng nhiều số bằng nhau. Ví dụ: 2 + 2 + 2 + 2 = 8 viết gọn thành 2 × 4 = 8. Hôm nay bé học bảng nhân 2 và bảng nhân 5 — hai bảng nhân dễ nhớ nhất!"
-      }
+      },
+      "x": 40,
+      "y": 162,
+      "w": 1200,
+      "h": 80,
+      "z": 1
      }
     ]
    },
@@ -725,35 +994,66 @@
       "type": "title",
       "props": {
        "text": "Bảng nhân 2"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_67",
       "type": "text",
       "props": {
        "text": "2 × 1 = 2    2 × 6 = 12\n2 × 2 = 4    2 × 7 = 14\n2 × 3 = 6    2 × 8 = 16\n2 × 4 = 8    2 × 9 = 18\n2 × 5 = 10   2 × 10 = 20\nKết quả bảng nhân 2 luôn là số chẵn và tăng dần 2 đơn vị."
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 196,
+      "z": 1
      },
      {
       "id": "el_68",
       "type": "title",
       "props": {
        "text": "Bảng nhân 5"
-      }
+      },
+      "x": 40,
+      "y": 336,
+      "w": 1200,
+      "h": 84,
+      "z": 2
      },
      {
       "id": "el_69",
       "type": "text",
       "props": {
        "text": "5 × 1 = 5    5 × 6 = 30\n5 × 2 = 10   5 × 7 = 35\n5 × 3 = 15   5 × 8 = 40\n5 × 4 = 20   5 × 9 = 45\n5 × 5 = 25   5 × 10 = 50\nKết quả bảng nhân 5 luôn tận cùng bằng 0 hoặc 5. Đếm số ngón tay: mỗi bàn tay có 5 ngón!"
-      }
-     },
+      },
+      "x": 40,
+      "y": 434,
+      "w": 1200,
+      "h": 196,
+      "z": 3
+     }
+    ]
+   },
+   {
+    "id": "page_71-2",
+    "title": "Kiến thức (tiếp)",
+    "elements": [
      {
       "id": "el_70",
       "type": "note",
       "props": {
        "text": "💡 Đổi chỗ hai số trong phép nhân, kết quả không thay đổi: 2 × 5 = 5 × 2 = 10."
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 64,
+      "z": 0
      }
     ]
    },
@@ -766,14 +1066,24 @@
       "type": "title",
       "props": {
        "text": "Ví dụ minh họa"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_73",
       "type": "text",
       "props": {
        "text": "Ví dụ 1: 4 đôi đũa có bao nhiêu chiếc đũa?\nMỗi đôi có 2 chiếc, 4 đôi là 2 × 4 = 8 chiếc đũa.\n\nVí dụ 2: 6 bàn tay có bao nhiêu ngón tay?\nMỗi bàn tay 5 ngón: 5 × 6 = 30 ngón tay.\n\nVí dụ 3: 2 × 9 = 18. Đếm nhảy 2: 2, 4, 6, 8, 10, 12, 14, 16, 18 — chín bước!"
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 225,
+      "z": 1
      }
     ]
    },
@@ -786,7 +1096,12 @@
       "type": "title",
       "props": {
        "text": "Bé luyện tập nhé!"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_76",
@@ -797,25 +1112,30 @@
        "options": [
         {
          "id": "a",
-         "text": "12"
+         "content": "12"
         },
         {
          "id": "b",
-         "text": "14"
+         "content": "14"
         },
         {
          "id": "c",
-         "text": "16"
+         "content": "16"
         },
         {
          "id": "d",
-         "text": "9"
+         "content": "9"
         }
        ],
        "correctAnswer": "b",
        "explanation": "Bảng nhân 2: 2 × 7 = 14.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_77",
@@ -826,26 +1146,37 @@
        "options": [
         {
          "id": "a",
-         "text": "35"
+         "content": "35"
         },
         {
          "id": "b",
-         "text": "40"
+         "content": "40"
         },
         {
          "id": "c",
-         "text": "45"
+         "content": "45"
         },
         {
          "id": "d",
-         "text": "30"
+         "content": "30"
         }
        ],
        "correctAnswer": "b",
        "explanation": "Bảng nhân 5: 5 × 8 = 40.",
        "points": 10
-      }
-     },
+      },
+      "x": 40,
+      "y": 364,
+      "w": 1200,
+      "h": 224,
+      "z": 2
+     }
+    ]
+   },
+   {
+    "id": "page_81-2",
+    "title": "Luyện tập (tiếp)",
+    "elements": [
      {
       "id": "el_78",
       "type": "question",
@@ -856,7 +1187,12 @@
        "correctAnswer": "9",
        "explanation": "Bảng nhân 2: 2 × 9 = 18.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 188,
+      "z": 0
      },
      {
       "id": "el_79",
@@ -867,25 +1203,30 @@
        "options": [
         {
          "id": "a",
-         "text": "20 cái"
+         "content": "20 cái"
         },
         {
          "id": "b",
-         "text": "25 cái"
+         "content": "25 cái"
         },
         {
          "id": "c",
-         "text": "30 cái"
+         "content": "30 cái"
         },
         {
          "id": "d",
-         "text": "10 cái"
+         "content": "10 cái"
         }
        ],
        "correctAnswer": "b",
        "explanation": "5 × 5 = 25 cái bánh.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 230,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_80",
@@ -897,7 +1238,12 @@
        "correctAnswer": "20",
        "explanation": "Bảng nhân 5: 5 × 4 = 20.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 468,
+      "w": 1200,
+      "h": 188,
+      "z": 2
      }
     ]
    },
@@ -910,14 +1256,24 @@
       "type": "text",
       "props": {
        "text": "Bé đã thuộc bảng nhân 2 và 5 rồi! Hãy đọc nhẩm bảng nhân mỗi ngày, chẳng mấy chốc bé sẽ tính nhanh như chớp. Các bảng nhân khác cũng học theo cách tương tự nhé! ⭐"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 80,
+      "z": 0
      },
      {
       "id": "el_83",
       "type": "decor",
       "props": {
        "emoji": "⭐"
-      }
+      },
+      "x": 580,
+      "y": 122,
+      "w": 120,
+      "h": 120,
+      "z": 1
      }
     ]
    }
@@ -943,14 +1299,24 @@
       "type": "decor",
       "props": {
        "emoji": "🚀"
-      }
+      },
+      "x": 580,
+      "y": 28,
+      "w": 120,
+      "h": 120,
+      "z": 0
      },
      {
       "id": "el_86",
       "type": "text",
       "props": {
        "text": "Lớp 3 rồi, phép nhân của bé \"lớn\" hơn: nhân số có hai chữ số với số có một chữ số, ví dụ 23 × 3. Cách làm rất giống cộng có nhớ: nhân từ hàng đơn vị trước, nhớ sang hàng chục. Cùng bay vào bài học nhé!"
-      }
+      },
+      "x": 40,
+      "y": 162,
+      "w": 1200,
+      "h": 109,
+      "z": 1
      }
     ]
    },
@@ -963,21 +1329,36 @@
       "type": "title",
       "props": {
        "text": "Cách nhân có nhớ"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_89",
       "type": "text",
       "props": {
        "text": "Ví dụ: 24 × 3\nBước 1: Nhân hàng đơn vị: 4 × 3 = 12 → viết 2, nhớ 1.\nBước 2: Nhân hàng chục: 2 × 3 = 6, thêm nhớ 1 = 7 → viết 7.\nVậy 24 × 3 = 72.\n\nNếu không có nhớ thì càng dễ: 21 × 4: 1 × 4 = 4, 2 × 4 = 8 → 84."
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 196,
+      "z": 1
      },
      {
       "id": "el_90",
       "type": "note",
       "props": {
        "text": "💡 Kiểm tra lại bằng cách tách số: 24 × 3 = 20 × 3 + 4 × 3 = 60 + 12 = 72. Đúng rồi!"
-      }
+      },
+      "x": 40,
+      "y": 336,
+      "w": 1200,
+      "h": 64,
+      "z": 2
      }
     ]
    },
@@ -990,14 +1371,24 @@
       "type": "title",
       "props": {
        "text": "Ví dụ minh họa"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_93",
       "type": "text",
       "props": {
        "text": "Ví dụ 1: 36 × 2\n• 6 × 2 = 12 → viết 2 nhớ 1.\n• 3 × 2 = 6, thêm 1 = 7.\nVậy 36 × 2 = 72.\n\nVí dụ 2: 17 × 5\n• 7 × 5 = 35 → viết 5 nhớ 3.\n• 1 × 5 = 5, thêm 3 = 8.\nVậy 17 × 5 = 85."
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 283,
+      "z": 1
      }
     ]
    },
@@ -1010,7 +1401,12 @@
       "type": "title",
       "props": {
        "text": "Bé luyện tập nhé!"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_96",
@@ -1021,25 +1417,30 @@
        "options": [
         {
          "id": "a",
-         "text": "63"
+         "content": "63"
         },
         {
          "id": "b",
-         "text": "69"
+         "content": "69"
         },
         {
          "id": "c",
-         "text": "96"
+         "content": "96"
         },
         {
          "id": "d",
-         "text": "66"
+         "content": "66"
         }
        ],
        "correctAnswer": "b",
        "explanation": "3 × 3 = 9, 2 × 3 = 6. Vậy 23 × 3 = 69.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_97",
@@ -1050,26 +1451,37 @@
        "options": [
         {
          "id": "a",
-         "text": "80"
+         "content": "80"
         },
         {
          "id": "b",
-         "text": "85"
+         "content": "85"
         },
         {
          "id": "c",
-         "text": "90"
+         "content": "90"
         },
         {
          "id": "d",
-         "text": "95"
+         "content": "95"
         }
        ],
        "correctAnswer": "c",
        "explanation": "5 × 2 = 10 viết 0 nhớ 1; 4 × 2 = 8 thêm 1 = 9. Vậy 45 × 2 = 90.",
        "points": 10
-      }
-     },
+      },
+      "x": 40,
+      "y": 364,
+      "w": 1200,
+      "h": 224,
+      "z": 2
+     }
+    ]
+   },
+   {
+    "id": "page_101-2",
+    "title": "Luyện tập (tiếp)",
+    "elements": [
      {
       "id": "el_98",
       "type": "question",
@@ -1080,7 +1492,12 @@
        "correctAnswer": "112",
        "explanation": "8 × 4 = 32 viết 2 nhớ 3; 2 × 4 = 8 thêm 3 = 11. Kết quả 112.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 188,
+      "z": 0
      },
      {
       "id": "el_99",
@@ -1091,25 +1508,30 @@
        "options": [
         {
          "id": "a",
-         "text": "92 viên"
+         "content": "92 viên"
         },
         {
          "id": "b",
-         "text": "102 viên"
+         "content": "102 viên"
         },
         {
          "id": "c",
-         "text": "112 viên"
+         "content": "112 viên"
         },
         {
          "id": "d",
-         "text": "37 viên"
+         "content": "37 viên"
         }
        ],
        "correctAnswer": "b",
        "explanation": "34 × 3 = 102 viên bi.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 230,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_100",
@@ -1121,7 +1543,12 @@
        "correctAnswer": "96",
        "explanation": "6 × 6 = 36 viết 6 nhớ 3; 1 × 6 = 6 thêm 3 = 9. Kết quả 96.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 468,
+      "w": 1200,
+      "h": 188,
+      "z": 2
      }
     ]
    },
@@ -1134,14 +1561,24 @@
       "type": "text",
       "props": {
        "text": "Bé đã biết nhân số có hai chữ số với số có một chữ số! Quy tắc: nhân từ phải sang trái, tích lớn hơn 9 thì nhớ sang hàng bên trái. Cách này dùng cho cả số có ba, bốn chữ số sau này đấy! ⭐"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 80,
+      "z": 0
      },
      {
       "id": "el_103",
       "type": "decor",
       "props": {
        "emoji": "⭐"
-      }
+      },
+      "x": 580,
+      "y": 122,
+      "w": 120,
+      "h": 120,
+      "z": 1
      }
     ]
    }
@@ -1167,14 +1604,24 @@
       "type": "decor",
       "props": {
        "emoji": "🍕"
-      }
+      },
+      "x": 580,
+      "y": 28,
+      "w": 120,
+      "h": 120,
+      "z": 0
      },
      {
       "id": "el_106",
       "type": "text",
       "props": {
        "text": "Một chiếc bánh pizza chia đều cho 2 bạn, mỗi bạn được nửa chiếc — đó là 1/2 (một phần hai) chiếc bánh! Hôm nay bé làm quen với PHÂN SỐ: những số dùng để chỉ một phần của một cái nguyên vẹn."
-      }
+      },
+      "x": 40,
+      "y": 162,
+      "w": 1200,
+      "h": 80,
+      "z": 1
      }
     ]
    },
@@ -1187,15 +1634,31 @@
       "type": "title",
       "props": {
        "text": "Phân số gồm tử số và mẫu số"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_109",
       "type": "text",
       "props": {
        "text": "Phân số viết dạng: tử số / mẫu số, ví dụ 1/4.\n• MẪU SỐ (số ở dưới): cho biết cái nguyên vẹn được chia thành bao nhiêu phần BẰNG NHAU.\n• TỬ SỐ (số ở trên): cho biết ta lấy (hoặc tô màu) bao nhiêu phần.\n1/2 đọc là \"một phần hai\", 1/3 đọc là \"một phần ba\", 2/5 đọc là \"hai phần năm\"."
-      }
-     },
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 138,
+      "z": 1
+     }
+    ]
+   },
+   {
+    "id": "page_112-2",
+    "title": "Kiến thức (tiếp)",
+    "elements": [
      {
       "id": "el_110",
       "type": "simulation",
@@ -1212,14 +1675,24 @@
         "numerator": 1,
         "denominator": 4
        }
-      }
+      },
+      "x": 180,
+      "y": 28,
+      "w": 920,
+      "h": 440,
+      "z": 0
      },
      {
       "id": "el_111",
       "type": "note",
       "props": {
        "text": "💡 Điều quan trọng nhất: các phần phải BẰNG NHAU thì mới gọi là phân số!"
-      }
+      },
+      "x": 40,
+      "y": 482,
+      "w": 1200,
+      "h": 64,
+      "z": 1
      }
     ]
    },
@@ -1232,14 +1705,24 @@
       "type": "title",
       "props": {
        "text": "Ví dụ minh họa"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_114",
       "type": "text",
       "props": {
        "text": "Ví dụ 1: Một thanh sô-cô-la chia đều thành 5 phần, bé ăn 2 phần. Bé đã ăn 2/5 thanh sô-cô-la.\n\nVí dụ 2: Hình vuông chia thành 3 phần bằng nhau, tô màu 1 phần → phần tô màu là 1/3 hình vuông.\n\nVí dụ 3: 3/4 đọc là \"ba phần tư\": nguyên vẹn chia 4 phần bằng nhau, lấy 3 phần."
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 167,
+      "z": 1
      }
     ]
    },
@@ -1252,7 +1735,12 @@
       "type": "title",
       "props": {
        "text": "Bé luyện tập nhé!"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_117",
@@ -1263,25 +1751,30 @@
        "options": [
         {
          "id": "a",
-         "text": "1/2"
+         "content": "1/2"
         },
         {
          "id": "b",
-         "text": "1/3"
+         "content": "1/3"
         },
         {
          "id": "c",
-         "text": "2/1"
+         "content": "2/1"
         },
         {
          "id": "d",
-         "text": "1/4"
+         "content": "1/4"
         }
        ],
        "correctAnswer": "a",
        "explanation": "Chia 2 phần bằng nhau, lấy 1 phần → 1/2 (một phần hai).",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 256,
+      "z": 1
      },
      {
       "id": "el_118",
@@ -1292,26 +1785,37 @@
        "options": [
         {
          "id": "a",
-         "text": "5"
+         "content": "5"
         },
         {
          "id": "b",
-         "text": "3"
+         "content": "3"
         },
         {
          "id": "c",
-         "text": "8"
+         "content": "8"
         },
         {
          "id": "d",
-         "text": "2"
+         "content": "2"
         }
        ],
        "correctAnswer": "b",
        "explanation": "Trong phân số 3/5, số ở trên là tử số = 3, số ở dưới là mẫu số = 5.",
        "points": 10
-      }
-     },
+      },
+      "x": 40,
+      "y": 396,
+      "w": 1200,
+      "h": 224,
+      "z": 2
+     }
+    ]
+   },
+   {
+    "id": "page_122-2",
+    "title": "Luyện tập (tiếp)",
+    "elements": [
      {
       "id": "el_119",
       "type": "question",
@@ -1322,7 +1826,12 @@
        "correctAnswer": "6",
        "explanation": "Mẫu số là tổng số phần bằng nhau: 6. Vậy phần tô màu là 1/6.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 220,
+      "z": 0
      },
      {
       "id": "el_120",
@@ -1333,26 +1842,37 @@
        "options": [
         {
          "id": "a",
-         "text": "Hai trên ba"
+         "content": "Hai trên ba"
         },
         {
          "id": "b",
-         "text": "Hai phần ba"
+         "content": "Hai phần ba"
         },
         {
          "id": "c",
-         "text": "Ba phần hai"
+         "content": "Ba phần hai"
         },
         {
          "id": "d",
-         "text": "Hai ba"
+         "content": "Hai ba"
         }
        ],
        "correctAnswer": "b",
        "explanation": "2/3 đọc là \"hai phần ba\": tử số đọc trước, rồi \"phần\", rồi mẫu số.",
        "points": 10
-      }
-     },
+      },
+      "x": 40,
+      "y": 262,
+      "w": 1200,
+      "h": 224,
+      "z": 1
+     }
+    ]
+   },
+   {
+    "id": "page_122-3",
+    "title": "Luyện tập (tiếp)",
+    "elements": [
      {
       "id": "el_121",
       "type": "question",
@@ -1362,25 +1882,30 @@
        "options": [
         {
          "id": "a",
-         "text": "1/4"
+         "content": "1/4"
         },
         {
          "id": "b",
-         "text": "3/4"
+         "content": "3/4"
         },
         {
          "id": "c",
-         "text": "4/3"
+         "content": "4/3"
         },
         {
          "id": "d",
-         "text": "1/3"
+         "content": "1/3"
         }
        ],
        "correctAnswer": "b",
        "explanation": "Chia 4 phần, tô 3 phần → 3/4.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 224,
+      "z": 0
      }
     ]
    },
@@ -1393,14 +1918,24 @@
       "type": "text",
       "props": {
        "text": "Bé đã hiểu phân số là gì rồi: mẫu số chỉ số phần bằng nhau được chia ra, tử số chỉ số phần ta lấy. Lên lớp 4, bé sẽ học cộng, trừ phân số nữa đấy! ⭐"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 80,
+      "z": 0
      },
      {
       "id": "el_124",
       "type": "decor",
       "props": {
        "emoji": "⭐"
-      }
+      },
+      "x": 580,
+      "y": 122,
+      "w": 120,
+      "h": 120,
+      "z": 1
      }
     ]
    }
@@ -1426,14 +1961,24 @@
       "type": "decor",
       "props": {
        "emoji": "🍰"
-      }
+      },
+      "x": 580,
+      "y": 28,
+      "w": 120,
+      "h": 120,
+      "z": 0
      },
      {
       "id": "el_127",
       "type": "text",
       "props": {
        "text": "Một chiếc bánh chia thành 8 miếng bằng nhau. Buổi sáng bé ăn 2 miếng (2/8), buổi chiều ăn thêm 3 miếng (3/8). Tổng cộng bé ăn bao nhiêu phần chiếc bánh? Đó chính là phép cộng phân số cùng mẫu số — rất dễ, cùng học nhé!"
-      }
+      },
+      "x": 40,
+      "y": 162,
+      "w": 1200,
+      "h": 109,
+      "z": 1
      }
     ]
    },
@@ -1446,21 +1991,36 @@
       "type": "title",
       "props": {
        "text": "Quy tắc cộng, trừ phân số cùng mẫu số"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_130",
       "type": "text",
       "props": {
        "text": "Muốn cộng hai phân số cùng mẫu số: ta cộng hai TỬ SỐ với nhau và giữ nguyên MẪU SỐ.\nVí dụ: 2/8 + 3/8 = (2 + 3)/8 = 5/8.\n\nMuốn trừ hai phân số cùng mẫu số: ta trừ hai TỬ SỐ và giữ nguyên MẪU SỐ.\nVí dụ: 7/9 − 4/9 = (7 − 4)/9 = 3/9 = 1/3 (rút gọn: chia cả tử và mẫu cho 3)."
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 167,
+      "z": 1
      },
      {
       "id": "el_131",
       "type": "note",
       "props": {
        "text": "💡 Sau khi tính, nếu tử số và mẫu số cùng chia hết cho một số thì hãy RÚT GỌN về phân số tối giản nhé!"
-      }
+      },
+      "x": 40,
+      "y": 307,
+      "w": 1200,
+      "h": 64,
+      "z": 2
      }
     ]
    },
@@ -1473,14 +2033,24 @@
       "type": "title",
       "props": {
        "text": "Ví dụ minh họa"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_134",
       "type": "text",
       "props": {
        "text": "Ví dụ 1: 1/5 + 3/5 = 4/5. (Cộng tử: 1 + 3 = 4, giữ mẫu 5.)\n\nVí dụ 2: 5/6 − 2/6 = 3/6 = 1/2. (Trừ tử: 5 − 2 = 3, giữ mẫu 6; rút gọn 3/6 = 1/2.)\n\nVí dụ 3: 4/7 + 3/7 = 7/7 = 1. Tử bằng mẫu thì phân số bằng 1 — tức là cả chiếc bánh!"
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 167,
+      "z": 1
      }
     ]
    },
@@ -1493,7 +2063,12 @@
       "type": "title",
       "props": {
        "text": "Bé luyện tập nhé!"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_137",
@@ -1504,25 +2079,30 @@
        "options": [
         {
          "id": "a",
-         "text": "7/18"
+         "content": "7/18"
         },
         {
          "id": "b",
-         "text": "7/9"
+         "content": "7/9"
         },
         {
          "id": "c",
-         "text": "9/7"
+         "content": "9/7"
         },
         {
          "id": "d",
-         "text": "3/9"
+         "content": "3/9"
         }
        ],
        "correctAnswer": "b",
        "explanation": "Cộng tử số: 2 + 5 = 7, giữ nguyên mẫu số 9. Kết quả 7/9.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_138",
@@ -1533,26 +2113,37 @@
        "options": [
         {
          "id": "a",
-         "text": "5/11"
+         "content": "5/11"
         },
         {
          "id": "b",
-         "text": "5/0"
+         "content": "5/0"
         },
         {
          "id": "c",
-         "text": "11/5"
+         "content": "11/5"
         },
         {
          "id": "d",
-         "text": "5/22"
+         "content": "5/22"
         }
        ],
        "correctAnswer": "a",
        "explanation": "Trừ tử số: 8 − 3 = 5, giữ nguyên mẫu số 11. Kết quả 5/11.",
        "points": 10
-      }
-     },
+      },
+      "x": 40,
+      "y": 364,
+      "w": 1200,
+      "h": 224,
+      "z": 2
+     }
+    ]
+   },
+   {
+    "id": "page_142-2",
+    "title": "Luyện tập (tiếp)",
+    "elements": [
      {
       "id": "el_139",
       "type": "question",
@@ -1563,7 +2154,12 @@
        "correctAnswer": "7",
        "explanation": "3 + 4 = 7. Vậy 3/10 + 4/10 = 7/10.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 188,
+      "z": 0
      },
      {
       "id": "el_140",
@@ -1574,26 +2170,37 @@
        "options": [
         {
          "id": "a",
-         "text": "4/8"
+         "content": "4/8"
         },
         {
          "id": "b",
-         "text": "1/2"
+         "content": "1/2"
         },
         {
          "id": "c",
-         "text": "2/4"
+         "content": "2/4"
         },
         {
          "id": "d",
-         "text": "8/4"
+         "content": "8/4"
         }
        ],
        "correctAnswer": "b",
        "explanation": "6/8 − 2/8 = 4/8. Rút gọn 4/8 (chia cả tử và mẫu cho 4) = 1/2.",
        "points": 10
-      }
-     },
+      },
+      "x": 40,
+      "y": 230,
+      "w": 1200,
+      "h": 224,
+      "z": 1
+     }
+    ]
+   },
+   {
+    "id": "page_142-3",
+    "title": "Luyện tập (tiếp)",
+    "elements": [
      {
       "id": "el_141",
       "type": "question",
@@ -1603,25 +2210,30 @@
        "options": [
         {
          "id": "a",
-         "text": "5/14"
+         "content": "5/14"
         },
         {
          "id": "b",
-         "text": "5/7"
+         "content": "5/7"
         },
         {
          "id": "c",
-         "text": "1/7"
+         "content": "1/7"
         },
         {
          "id": "d",
-         "text": "6/7"
+         "content": "6/7"
         }
        ],
        "correctAnswer": "b",
        "explanation": "2/7 + 3/7 = 5/7 bình nước.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 256,
+      "z": 0
      }
     ]
    },
@@ -1634,14 +2246,24 @@
       "type": "text",
       "props": {
        "text": "Bé đã biết cộng, trừ phân số cùng mẫu số: chỉ cộng/trừ tử số, giữ nguyên mẫu số, và nhớ rút gọn kết quả. Đây là nền tảng để học phân số khác mẫu số sau này! ⭐"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 80,
+      "z": 0
      },
      {
       "id": "el_144",
       "type": "decor",
       "props": {
        "emoji": "⭐"
-      }
+      },
+      "x": 580,
+      "y": 122,
+      "w": 120,
+      "h": 120,
+      "z": 1
      }
     ]
    }
@@ -1667,14 +2289,24 @@
       "type": "decor",
       "props": {
        "emoji": "⚖️"
-      }
+      },
+      "x": 580,
+      "y": 28,
+      "w": 120,
+      "h": 120,
+      "z": 0
      },
      {
       "id": "el_147",
       "type": "text",
       "props": {
        "text": "Hai anh em có tất cả 30 viên bi, anh hơn em 6 viên. Mỗi người có bao nhiêu viên? Đây là dạng toán TÌM HAI SỐ KHI BIẾT TỔNG VÀ HIỆU — một dạng toán rất hay gặp ở lớp 4. Có công thức \"thần kỳ\" giúp bé giải nhanh, cùng khám phá nhé!"
-      }
+      },
+      "x": 40,
+      "y": 162,
+      "w": 1200,
+      "h": 109,
+      "z": 1
      }
     ]
    },
@@ -1687,21 +2319,36 @@
       "type": "title",
       "props": {
        "text": "Hai cách tìm"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_150",
       "type": "text",
       "props": {
        "text": "Gọi hai số là số lớn và số bé. Ta biết: số lớn + số bé = TỔNG; số lớn − số bé = HIỆU.\n\nCách 1 — tìm số bé trước:\nSố bé = (Tổng − Hiệu) : 2\nSố lớn = Tổng − Số bé\n\nCách 2 — tìm số lớn trước:\nSố lớn = (Tổng + Hiệu) : 2\nSố bé = Tổng − Số lớn"
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 283,
+      "z": 1
      },
      {
       "id": "el_151",
       "type": "note",
       "props": {
        "text": "💡 Nhớ mẹo: muốn tìm số BÉ thì TRỪ hiệu, muốn tìm số LỚN thì CỘNG hiệu, rồi đều chia 2."
-      }
+      },
+      "x": 40,
+      "y": 423,
+      "w": 1200,
+      "h": 64,
+      "z": 2
      }
     ]
    },
@@ -1714,14 +2361,24 @@
       "type": "title",
       "props": {
        "text": "Ví dụ minh họa"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_154",
       "type": "text",
       "props": {
        "text": "Bài toán: Hai anh em có 30 viên bi, anh hơn em 6 viên. Hỏi mỗi người có bao nhiêu viên bi?\nTổng = 30, Hiệu = 6.\nSố bi của em (số bé) = (30 − 6) : 2 = 12 (viên).\nSố bi của anh (số lớn) = 30 − 12 = 18 (viên).\nKiểm tra: 18 + 12 = 30 ✓ và 18 − 12 = 6 ✓. Đúng rồi!"
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 167,
+      "z": 1
      }
     ]
    },
@@ -1734,7 +2391,12 @@
       "type": "title",
       "props": {
        "text": "Bé luyện tập nhé!"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_157",
@@ -1745,25 +2407,30 @@
        "options": [
         {
          "id": "a",
-         "text": "18"
+         "content": "18"
         },
         {
          "id": "b",
-         "text": "30"
+         "content": "30"
         },
         {
          "id": "c",
-         "text": "24"
+         "content": "24"
         },
         {
          "id": "d",
-         "text": "60"
+         "content": "60"
         }
        ],
        "correctAnswer": "a",
        "explanation": "Số bé = (48 − 12) : 2 = 36 : 2 = 18.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_158",
@@ -1774,26 +2441,37 @@
        "options": [
         {
          "id": "a",
-         "text": "18"
+         "content": "18"
         },
         {
          "id": "b",
-         "text": "24"
+         "content": "24"
         },
         {
          "id": "c",
-         "text": "30"
+         "content": "30"
         },
         {
          "id": "d",
-         "text": "36"
+         "content": "36"
         }
        ],
        "correctAnswer": "c",
        "explanation": "Số lớn = (48 + 12) : 2 = 60 : 2 = 30. Kiểm tra: 30 + 18 = 48, 30 − 18 = 12 ✓.",
        "points": 10
-      }
-     },
+      },
+      "x": 40,
+      "y": 364,
+      "w": 1200,
+      "h": 224,
+      "z": 2
+     }
+    ]
+   },
+   {
+    "id": "page_162-2",
+    "title": "Luyện tập (tiếp)",
+    "elements": [
      {
       "id": "el_159",
       "type": "question",
@@ -1804,7 +2482,12 @@
        "correctAnswer": "32",
        "explanation": "Số cây lớp B (số bé) = (72 − 8) : 2 = 64 : 2 = 32 cây.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 188,
+      "z": 0
      },
      {
       "id": "el_160",
@@ -1815,25 +2498,30 @@
        "options": [
         {
          "id": "a",
-         "text": "16 tuổi"
+         "content": "16 tuổi"
         },
         {
          "id": "b",
-         "text": "8 tuổi"
+         "content": "8 tuổi"
         },
         {
          "id": "c",
-         "text": "10 tuổi"
+         "content": "10 tuổi"
         },
         {
          "id": "d",
-         "text": "34 tuổi"
+         "content": "34 tuổi"
         }
        ],
        "correctAnswer": "b",
        "explanation": "Tuổi con = (42 − 26) : 2 = 16 : 2 = 8 tuổi. Tuổi mẹ = 42 − 8 = 34 tuổi.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 230,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_161",
@@ -1845,7 +2533,12 @@
        "correctAnswer": "70",
        "explanation": "Số lớn = (100 + 40) : 2 = 140 : 2 = 70. Số bé = 30.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 468,
+      "w": 1200,
+      "h": 188,
+      "z": 2
      }
     ]
    },
@@ -1858,14 +2551,24 @@
       "type": "text",
       "props": {
        "text": "Bé đã nắm được dạng toán tổng–hiệu rồi! Gặp bài cho biết tổng và hiệu của hai số, cứ áp dụng: số bé = (tổng − hiệu) : 2, số lớn = tổng − số bé. Nhớ kiểm tra lại bằng cách cộng và trừ hai số vừa tìm nhé! ⭐"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 109,
+      "z": 0
      },
      {
       "id": "el_164",
       "type": "decor",
       "props": {
        "emoji": "⭐"
-      }
+      },
+      "x": 580,
+      "y": 151,
+      "w": 120,
+      "h": 120,
+      "z": 1
      }
     ]
    }
@@ -1891,14 +2594,24 @@
       "type": "decor",
       "props": {
        "emoji": "🏃"
-      }
+      },
+      "x": 580,
+      "y": 28,
+      "w": 120,
+      "h": 120,
+      "z": 0
      },
      {
       "id": "el_167",
       "type": "text",
       "props": {
        "text": "Vận động viên A chạy 100m trong 12,45 giây, vận động viên B chậm hơn 0,38 giây. Làm sao tính thời gian của B? Ta cần cộng, trừ SỐ THẬP PHÂN. Bí quyết chỉ có một: đặt dấu phẩy thẳng hàng! Cùng học nhé."
-      }
+      },
+      "x": 40,
+      "y": 162,
+      "w": 1200,
+      "h": 80,
+      "z": 1
      }
     ]
    },
@@ -1911,21 +2624,36 @@
       "type": "title",
       "props": {
        "text": "Quy tắc đặt tính số thập phân"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_170",
       "type": "text",
       "props": {
        "text": "Bước 1: Viết số này dưới số kia sao cho các chữ số ở cùng hàng thẳng cột với nhau — quan trọng nhất là DẤU PHẨY THẲNG HÀNG.\nBước 2: Cộng/trừ như số tự nhiên, từ phải sang trái.\nBước 3: Viết dấu phẩy ở kết quả thẳng cột với dấu phẩy của các số hạng.\n\nNếu số chữ số sau dấu phẩy không bằng nhau, thêm chữ số 0 vào bên phải phần thập phân: 5,3 = 5,30."
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 196,
+      "z": 1
      },
      {
       "id": "el_171",
       "type": "note",
       "props": {
        "text": "💡 Lỗi hay gặp nhất: đặt lệch dấu phẩy. Hãy luôn kiểm tra dấu phẩy thẳng hàng trước khi tính!"
-      }
+      },
+      "x": 40,
+      "y": 336,
+      "w": 1200,
+      "h": 64,
+      "z": 2
      }
     ]
    },
@@ -1938,14 +2666,24 @@
       "type": "title",
       "props": {
        "text": "Ví dụ minh họa"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_174",
       "type": "text",
       "props": {
        "text": "Ví dụ 1: 12,45 + 3,2\nViết 3,2 thành 3,20 cho dễ tính:\n  12,45\n+  3,20\n= 15,65\n\nVí dụ 2: 20,5 − 7,84\nViết 20,5 thành 20,50:\n  20,50\n−  7,84\n= 12,66"
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 341,
+      "z": 1
      }
     ]
    },
@@ -1958,7 +2696,12 @@
       "type": "title",
       "props": {
        "text": "Bé luyện tập nhé!"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_177",
@@ -1969,25 +2712,30 @@
        "options": [
         {
          "id": "a",
-         "text": "6,80"
+         "content": "6,80"
         },
         {
          "id": "b",
-         "text": "7,25"
+         "content": "7,25"
         },
         {
          "id": "c",
-         "text": "7,80"
+         "content": "7,80"
         },
         {
          "id": "d",
-         "text": "6,25"
+         "content": "6,25"
         }
        ],
        "correctAnswer": "b",
        "explanation": "4,75 + 2,50 = 7,25. Nhớ thêm 0: 2,5 = 2,50.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_178",
@@ -1998,26 +2746,37 @@
        "options": [
         {
          "id": "a",
-         "text": "7,15"
+         "content": "7,15"
         },
         {
          "id": "b",
-         "text": "7,25"
+         "content": "7,25"
         },
         {
          "id": "c",
-         "text": "6,15"
+         "content": "6,15"
         },
         {
          "id": "d",
-         "text": "8,15"
+         "content": "8,15"
         }
        ],
        "correctAnswer": "a",
        "explanation": "15,60 − 8,45 = 7,15.",
        "points": 10
-      }
-     },
+      },
+      "x": 40,
+      "y": 364,
+      "w": 1200,
+      "h": 224,
+      "z": 2
+     }
+    ]
+   },
+   {
+    "id": "page_182-2",
+    "title": "Luyện tập (tiếp)",
+    "elements": [
      {
       "id": "el_179",
       "type": "question",
@@ -2028,7 +2787,12 @@
        "correctAnswer": "9,05",
        "explanation": "3,80 + 5,25 = 9,05.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 188,
+      "z": 0
      },
      {
       "id": "el_180",
@@ -2039,25 +2803,30 @@
        "options": [
         {
          "id": "a",
-         "text": "7,25 m"
+         "content": "7,25 m"
         },
         {
          "id": "b",
-         "text": "7,75 m"
+         "content": "7,75 m"
         },
         {
          "id": "c",
-         "text": "8,25 m"
+         "content": "8,25 m"
         },
         {
          "id": "d",
-         "text": "7,35 m"
+         "content": "7,35 m"
         }
        ],
        "correctAnswer": "b",
        "explanation": "12,50 − 4,75 = 7,75 m.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 230,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_181",
@@ -2069,7 +2838,12 @@
        "correctAnswer": "3,62",
        "explanation": "10,00 − 6,38 = 3,62.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 468,
+      "w": 1200,
+      "h": 188,
+      "z": 2
      }
     ]
    },
@@ -2082,14 +2856,24 @@
       "type": "text",
       "props": {
        "text": "Bé đã biết cộng, trừ số thập phân! Chỉ cần nhớ: dấu phẩy thẳng hàng, thêm 0 cho đủ chữ số, tính như số tự nhiên. Kỹ năng này dùng rất nhiều khi đo đạc và mua bán đấy! ⭐"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 80,
+      "z": 0
      },
      {
       "id": "el_184",
       "type": "decor",
       "props": {
        "emoji": "⭐"
-      }
+      },
+      "x": 580,
+      "y": 122,
+      "w": 120,
+      "h": 120,
+      "z": 1
      }
     ]
    }
@@ -2115,14 +2899,24 @@
       "type": "decor",
       "props": {
        "emoji": "🏷️"
-      }
+      },
+      "x": 580,
+      "y": 28,
+      "w": 120,
+      "h": 120,
+      "z": 0
      },
      {
       "id": "el_187",
       "type": "text",
       "props": {
        "text": "Cửa hàng treo biển \"GIẢM GIÁ 20%\"! Trường có 500 học sinh, 60% là học sinh giỏi. Những con số có dấu % đó gọi là TỈ SỐ PHẦN TRĂM. Hôm nay bé sẽ hiểu % là gì và tính được giảm giá thật nhanh!"
-      }
+      },
+      "x": 40,
+      "y": 162,
+      "w": 1200,
+      "h": 80,
+      "z": 1
      }
     ]
    },
@@ -2135,21 +2929,36 @@
       "type": "title",
       "props": {
        "text": "Phần trăm là \"phần trong 100\""
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_190",
       "type": "text",
       "props": {
        "text": "Tỉ số phần trăm a% nghĩa là a phần trong 100 phần bằng nhau.\n• 1% = 1/100 = 0,01\n• 25% = 25/100 = 1/4 = 0,25\n• 50% = 1/2 — một nửa!\n• 100% là toàn bộ.\n\nMuốn tính a% của một số: lấy số đó nhân với a rồi chia cho 100.\nVí dụ: 20% của 300 = 300 × 20 : 100 = 60."
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 254,
+      "z": 1
      },
      {
       "id": "el_191",
       "type": "note",
       "props": {
        "text": "💡 Các mốc nên thuộc: 10% = 1/10, 20% = 1/5, 25% = 1/4, 50% = 1/2, 75% = 3/4."
-      }
+      },
+      "x": 40,
+      "y": 394,
+      "w": 1200,
+      "h": 64,
+      "z": 2
      }
     ]
    },
@@ -2162,14 +2971,24 @@
       "type": "title",
       "props": {
        "text": "Ví dụ minh họa"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_194",
       "type": "text",
       "props": {
        "text": "Ví dụ 1: Một chiếc áo giá 200 000 đồng, giảm giá 10%. Số tiền được giảm là: 200 000 × 10 : 100 = 20 000 đồng. Giá sau giảm: 200 000 − 20 000 = 180 000 đồng.\n\nVí dụ 2: Lớp có 40 bạn, 25% đạt danh hiệu học sinh xuất sắc. Số bạn xuất sắc: 40 × 25 : 100 = 10 bạn.\n\nVí dụ 3: 75% của 80 = 80 × 75 : 100 = 60."
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 225,
+      "z": 1
      }
     ]
    },
@@ -2182,7 +3001,12 @@
       "type": "title",
       "props": {
        "text": "Bé luyện tập nhé!"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_197",
@@ -2193,25 +3017,30 @@
        "options": [
         {
          "id": "a",
-         "text": "50"
+         "content": "50"
         },
         {
          "id": "b",
-         "text": "60"
+         "content": "60"
         },
         {
          "id": "c",
-         "text": "70"
+         "content": "70"
         },
         {
          "id": "d",
-         "text": "24"
+         "content": "24"
         }
        ],
        "correctAnswer": "b",
        "explanation": "50% là một nửa: 120 : 2 = 60.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_198",
@@ -2222,26 +3051,37 @@
        "options": [
         {
          "id": "a",
-         "text": "14%"
+         "content": "14%"
         },
         {
          "id": "b",
-         "text": "25%"
+         "content": "25%"
         },
         {
          "id": "c",
-         "text": "40%"
+         "content": "40%"
         },
         {
          "id": "d",
-         "text": "4%"
+         "content": "4%"
         }
        ],
        "correctAnswer": "b",
        "explanation": "1/4 = 25/100 = 25%.",
        "points": 10
-      }
-     },
+      },
+      "x": 40,
+      "y": 364,
+      "w": 1200,
+      "h": 224,
+      "z": 2
+     }
+    ]
+   },
+   {
+    "id": "page_202-2",
+    "title": "Luyện tập (tiếp)",
+    "elements": [
      {
       "id": "el_199",
       "type": "question",
@@ -2252,7 +3092,12 @@
        "correctAnswer": "35",
        "explanation": "350 × 10 : 100 = 35.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 188,
+      "z": 0
      },
      {
       "id": "el_200",
@@ -2263,25 +3108,30 @@
        "options": [
         {
          "id": "a",
-         "text": "20 000 đồng"
+         "content": "20 000 đồng"
         },
         {
          "id": "b",
-         "text": "25 000 đồng"
+         "content": "25 000 đồng"
         },
         {
          "id": "c",
-         "text": "60 000 đồng"
+         "content": "60 000 đồng"
         },
         {
          "id": "d",
-         "text": "2 000 đồng"
+         "content": "2 000 đồng"
         }
        ],
        "correctAnswer": "a",
        "explanation": "80 000 × 25 : 100 = 20 000 đồng.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 230,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_201",
@@ -2293,7 +3143,12 @@
        "correctAnswer": "120",
        "explanation": "200 × 60 : 100 = 120 bạn.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 468,
+      "w": 1200,
+      "h": 188,
+      "z": 2
      }
     ]
    },
@@ -2306,14 +3161,24 @@
       "type": "text",
       "props": {
        "text": "Bé đã hiểu tỉ số phần trăm: a% là a phần trong 100 phần. Tính a% của một số thì nhân số đó với a rồi chia 100. Từ nay nhìn biển giảm giá, bé tính được ngay giá thật phải trả rồi! ⭐"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 80,
+      "z": 0
      },
      {
       "id": "el_204",
       "type": "decor",
       "props": {
        "emoji": "⭐"
-      }
+      },
+      "x": 580,
+      "y": 122,
+      "w": 120,
+      "h": 120,
+      "z": 1
      }
     ]
    }
@@ -2339,14 +3204,24 @@
       "type": "decor",
       "props": {
        "emoji": "👋"
-      }
+      },
+      "x": 580,
+      "y": 28,
+      "w": 120,
+      "h": 120,
+      "z": 0
      },
      {
       "id": "el_207",
       "type": "text",
       "props": {
        "text": "Hello! Welcome to your first English lesson! Today we learn how to say hello and tell people your name.\nXin chào! Hôm nay bé học cách chào hỏi và giới thiệu tên bằng tiếng Anh nhé!"
-      }
+      },
+      "x": 40,
+      "y": 162,
+      "w": 1200,
+      "h": 109,
+      "z": 1
      }
     ]
    },
@@ -2359,35 +3234,60 @@
       "type": "title",
       "props": {
        "text": "Words to know"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_210",
       "type": "text",
       "props": {
        "text": "• Hello! / Hi! — Xin chào!\n• Goodbye! / Bye! — Tạm biệt!\n• I — tôi, mình\n• I'm = I am — Tôi là...\n• name — tên\n• your — của bạn"
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 196,
+      "z": 1
      },
      {
       "id": "el_211",
       "type": "title",
       "props": {
        "text": "Sentence patterns"
-      }
+      },
+      "x": 40,
+      "y": 336,
+      "w": 1200,
+      "h": 84,
+      "z": 2
      },
      {
       "id": "el_212",
       "type": "text",
       "props": {
        "text": "— Hello! I'm Mai. (Xin chào! Mình là Mai.)\n— What's your name? (Bạn tên là gì?)\n— I'm Nam. (Mình là Nam.)\n— Goodbye! (Tạm biệt!)"
-      }
+      },
+      "x": 40,
+      "y": 434,
+      "w": 1200,
+      "h": 138,
+      "z": 3
      },
      {
       "id": "el_213",
       "type": "note",
       "props": {
        "text": "💡 Khi gặp thầy cô và bạn bè, bé nói \"Hello!\" thật to và cười tươi nhé!"
-      }
+      },
+      "x": 40,
+      "y": 586,
+      "w": 1200,
+      "h": 64,
+      "z": 4
      }
     ]
    },
@@ -2400,7 +3300,12 @@
       "type": "title",
       "props": {
        "text": "Let's practise!"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_216",
@@ -2411,25 +3316,30 @@
        "options": [
         {
          "id": "a",
-         "text": "Goodbye"
+         "content": "Goodbye"
         },
         {
          "id": "b",
-         "text": "Hello"
+         "content": "Hello"
         },
         {
          "id": "c",
-         "text": "Thank you"
+         "content": "Thank you"
         },
         {
          "id": "d",
-         "text": "Sorry"
+         "content": "Sorry"
         }
        ],
        "correctAnswer": "b",
        "explanation": "\"Hello\" means \"Xin chào\". \"Goodbye\" means \"Tạm biệt\".",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_217",
@@ -2440,26 +3350,37 @@
        "options": [
         {
          "id": "a",
-         "text": "I'm"
+         "content": "I'm"
         },
         {
          "id": "b",
-         "text": "Your"
+         "content": "Your"
         },
         {
          "id": "c",
-         "text": "Name"
+         "content": "Name"
         },
         {
          "id": "d",
-         "text": "Hello"
+         "content": "Hello"
         }
        ],
        "correctAnswer": "a",
        "explanation": "We say \"I'm Nam\" to introduce ourselves: I'm = I am.",
        "points": 10
-      }
-     },
+      },
+      "x": 40,
+      "y": 364,
+      "w": 1200,
+      "h": 224,
+      "z": 2
+     }
+    ]
+   },
+   {
+    "id": "page_221-2",
+    "title": "Practice (tiếp)",
+    "elements": [
      {
       "id": "el_218",
       "type": "question",
@@ -2470,7 +3391,12 @@
        "correctAnswer": "name",
        "explanation": "\"What's your name?\" means \"Bạn tên là gì?\".",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 188,
+      "z": 0
      },
      {
       "id": "el_219",
@@ -2481,25 +3407,30 @@
        "options": [
         {
          "id": "a",
-         "text": "Hello!"
+         "content": "Hello!"
         },
         {
          "id": "b",
-         "text": "I'm fine"
+         "content": "I'm fine"
         },
         {
          "id": "c",
-         "text": "Goodbye!"
+         "content": "Goodbye!"
         },
         {
          "id": "d",
-         "text": "What's your name?"
+         "content": "What's your name?"
         }
        ],
        "correctAnswer": "c",
        "explanation": "When we leave, we say \"Goodbye!\" (Tạm biệt).",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 230,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_220",
@@ -2510,25 +3441,30 @@
        "options": [
         {
          "id": "a",
-         "text": "Hi, Hoa! I'm Minh."
+         "content": "Hi, Hoa! I'm Minh."
         },
         {
          "id": "b",
-         "text": "Goodbye, Hoa."
+         "content": "Goodbye, Hoa."
         },
         {
          "id": "c",
-         "text": "Name is Hoa."
+         "content": "Name is Hoa."
         },
         {
          "id": "d",
-         "text": "I'm name."
+         "content": "I'm name."
         }
        ],
        "correctAnswer": "a",
        "explanation": "Answer a greeting with a greeting and your name: \"Hi, Hoa! I'm Minh.\"",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 468,
+      "w": 1200,
+      "h": 224,
+      "z": 2
      }
     ]
    },
@@ -2541,14 +3477,24 @@
       "type": "text",
       "props": {
        "text": "Great job! Now you can say hello, tell your name and say goodbye in English. Practise with your friends every day: \"Hello! I'm ...\" See you next time! ⭐"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 80,
+      "z": 0
      },
      {
       "id": "el_223",
       "type": "decor",
       "props": {
        "emoji": "⭐"
-      }
+      },
+      "x": 580,
+      "y": 122,
+      "w": 120,
+      "h": 120,
+      "z": 1
      }
     ]
    }
@@ -2574,14 +3520,24 @@
       "type": "decor",
       "props": {
        "emoji": "🌈"
-      }
+      },
+      "x": 580,
+      "y": 28,
+      "w": 120,
+      "h": 120,
+      "z": 0
      },
      {
       "id": "el_226",
       "type": "text",
       "props": {
        "text": "Look at the rainbow! So many colours! Today we learn colours in English.\nNhìn cầu vồng kìa, thật nhiều màu sắc! Hôm nay bé học tên các màu bằng tiếng Anh nhé!"
-      }
+      },
+      "x": 40,
+      "y": 162,
+      "w": 1200,
+      "h": 80,
+      "z": 1
      }
     ]
    },
@@ -2594,28 +3550,48 @@
       "type": "title",
       "props": {
        "text": "Colours"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_229",
       "type": "text",
       "props": {
        "text": "🔴 red — màu đỏ\n🔵 blue — màu xanh dương\n🟡 yellow — màu vàng\n🟢 green — màu xanh lá\n🟠 orange — màu cam\n🟣 purple — màu tím\n⚫ black — màu đen\n⚪ white — màu trắng"
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 254,
+      "z": 1
      },
      {
       "id": "el_230",
       "type": "title",
       "props": {
        "text": "Sentence patterns"
-      }
+      },
+      "x": 40,
+      "y": 394,
+      "w": 1200,
+      "h": 84,
+      "z": 2
      },
      {
       "id": "el_231",
       "type": "text",
       "props": {
        "text": "— What colour is it? (Nó màu gì?)\n— It's red. (Nó màu đỏ.)\n— The apple is red. (Quả táo màu đỏ.)"
-      }
+      },
+      "x": 40,
+      "y": 492,
+      "w": 1200,
+      "h": 109,
+      "z": 3
      }
     ]
    },
@@ -2628,7 +3604,12 @@
       "type": "title",
       "props": {
        "text": "Let's practise!"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_234",
@@ -2639,25 +3620,30 @@
        "options": [
         {
          "id": "a",
-         "text": "Blue"
+         "content": "Blue"
         },
         {
          "id": "b",
-         "text": "Yellow"
+         "content": "Yellow"
         },
         {
          "id": "c",
-         "text": "Black"
+         "content": "Black"
         },
         {
          "id": "d",
-         "text": "Purple"
+         "content": "Purple"
         }
        ],
        "correctAnswer": "b",
        "explanation": "The sun is yellow. Mặt trời màu vàng.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_235",
@@ -2668,26 +3654,37 @@
        "options": [
         {
          "id": "a",
-         "text": "It's green"
+         "content": "It's green"
         },
         {
          "id": "b",
-         "text": "It's red"
+         "content": "It's red"
         },
         {
          "id": "c",
-         "text": "It's white"
+         "content": "It's white"
         },
         {
          "id": "d",
-         "text": "It's blue"
+         "content": "It's blue"
         }
        ],
        "correctAnswer": "b",
        "explanation": "The apple is red — quả táo màu đỏ: \"It's red.\"",
        "points": 10
-      }
-     },
+      },
+      "x": 40,
+      "y": 364,
+      "w": 1200,
+      "h": 224,
+      "z": 2
+     }
+    ]
+   },
+   {
+    "id": "page_239-2",
+    "title": "Practice (tiếp)",
+    "elements": [
      {
       "id": "el_236",
       "type": "question",
@@ -2698,7 +3695,12 @@
        "correctAnswer": "blue",
        "explanation": "The sky is blue.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 188,
+      "z": 0
      },
      {
       "id": "el_237",
@@ -2709,25 +3711,30 @@
        "options": [
         {
          "id": "a",
-         "text": "blue"
+         "content": "blue"
         },
         {
          "id": "b",
-         "text": "yellow"
+         "content": "yellow"
         },
         {
          "id": "c",
-         "text": "green"
+         "content": "green"
         },
         {
          "id": "d",
-         "text": "orange"
+         "content": "orange"
         }
        ],
        "correctAnswer": "c",
        "explanation": "Green = màu xanh lá (như lá cây). Blue = màu xanh dương.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 230,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_238",
@@ -2738,25 +3745,30 @@
        "options": [
         {
          "id": "a",
-         "text": "Purple"
+         "content": "Purple"
         },
         {
          "id": "b",
-         "text": "Black"
+         "content": "Black"
         },
         {
          "id": "c",
-         "text": "Yellow"
+         "content": "Yellow"
         },
         {
          "id": "d",
-         "text": "Red"
+         "content": "Red"
         }
        ],
        "correctAnswer": "c",
        "explanation": "A banana is yellow. Quả chuối màu vàng.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 468,
+      "w": 1200,
+      "h": 224,
+      "z": 2
      }
     ]
    },
@@ -2769,14 +3781,24 @@
       "type": "text",
       "props": {
        "text": "Well done! You know 8 colours now. Look around and say the colours in English: the sky is blue, the leaf is green... Colours are everywhere! ⭐"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 80,
+      "z": 0
      },
      {
       "id": "el_241",
       "type": "decor",
       "props": {
        "emoji": "⭐"
-      }
+      },
+      "x": 580,
+      "y": 122,
+      "w": 120,
+      "h": 120,
+      "z": 1
      }
     ]
    }
@@ -2802,14 +3824,24 @@
       "type": "decor",
       "props": {
        "emoji": "🔢"
-      }
+      },
+      "x": 580,
+      "y": 28,
+      "w": 120,
+      "h": 120,
+      "z": 0
      },
      {
       "id": "el_244",
       "type": "text",
       "props": {
        "text": "One, two, three... let's count in English! Today we learn numbers from 1 to 20.\nMột, hai, ba... cùng đếm bằng tiếng Anh nào! Hôm nay bé học số đếm từ 1 đến 20."
-      }
+      },
+      "x": 40,
+      "y": 162,
+      "w": 1200,
+      "h": 80,
+      "z": 1
      }
     ]
    },
@@ -2822,42 +3854,72 @@
       "type": "title",
       "props": {
        "text": "Numbers 1–10"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_247",
       "type": "text",
       "props": {
        "text": "1 one — 2 two — 3 three — 4 four — 5 five\n6 six — 7 seven — 8 eight — 9 nine — 10 ten"
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 80,
+      "z": 1
      },
      {
       "id": "el_248",
       "type": "title",
       "props": {
        "text": "Numbers 11–20"
-      }
+      },
+      "x": 40,
+      "y": 220,
+      "w": 1200,
+      "h": 84,
+      "z": 2
      },
      {
       "id": "el_249",
       "type": "text",
       "props": {
        "text": "11 eleven — 12 twelve — 13 thirteen — 14 fourteen — 15 fifteen\n16 sixteen — 17 seventeen — 18 eighteen — 19 nineteen — 20 twenty\nTip: most numbers 13–19 end with -teen!"
-      }
+      },
+      "x": 40,
+      "y": 318,
+      "w": 1200,
+      "h": 109,
+      "z": 3
      },
      {
       "id": "el_250",
       "type": "title",
       "props": {
        "text": "Sentence patterns"
-      }
+      },
+      "x": 40,
+      "y": 441,
+      "w": 1200,
+      "h": 84,
+      "z": 4
      },
      {
       "id": "el_251",
       "type": "text",
       "props": {
        "text": "— How many pencils are there? (Có bao nhiêu cây bút chì?)\n— There are five pencils. (Có 5 cây bút chì.)"
-      }
+      },
+      "x": 40,
+      "y": 539,
+      "w": 1200,
+      "h": 80,
+      "z": 5
      }
     ]
    },
@@ -2870,7 +3932,12 @@
       "type": "title",
       "props": {
        "text": "Let's practise!"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_254",
@@ -2881,25 +3948,30 @@
        "options": [
         {
          "id": "a",
-         "text": "5"
+         "content": "5"
         },
         {
          "id": "b",
-         "text": "6"
+         "content": "6"
         },
         {
          "id": "c",
-         "text": "7"
+         "content": "7"
         },
         {
          "id": "d",
-         "text": "8"
+         "content": "8"
         }
        ],
        "correctAnswer": "c",
        "explanation": "Seven = 7.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_255",
@@ -2910,26 +3982,37 @@
        "options": [
         {
          "id": "a",
-         "text": "13"
+         "content": "13"
         },
         {
          "id": "b",
-         "text": "14"
+         "content": "14"
         },
         {
          "id": "c",
-         "text": "15"
+         "content": "15"
         },
         {
          "id": "d",
-         "text": "50"
+         "content": "50"
         }
        ],
        "correctAnswer": "c",
        "explanation": "Fifteen = 15. (Fifty = 50 — careful!)",
        "points": 10
-      }
-     },
+      },
+      "x": 40,
+      "y": 364,
+      "w": 1200,
+      "h": 224,
+      "z": 2
+     }
+    ]
+   },
+   {
+    "id": "page_259-2",
+    "title": "Practice (tiếp)",
+    "elements": [
      {
       "id": "el_256",
       "type": "question",
@@ -2940,7 +4023,12 @@
        "correctAnswer": "twelve",
        "explanation": "12 = twelve.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 188,
+      "z": 0
      },
      {
       "id": "el_257",
@@ -2951,25 +4039,30 @@
        "options": [
         {
          "id": "a",
-         "text": "There are six apples."
+         "content": "There are six apples."
         },
         {
          "id": "b",
-         "text": "There are seven apples."
+         "content": "There are seven apples."
         },
         {
          "id": "c",
-         "text": "There are five apples."
+         "content": "There are five apples."
         },
         {
          "id": "d",
-         "text": "There are sixty apples."
+         "content": "There are sixty apples."
         }
        ],
        "correctAnswer": "a",
        "explanation": "Count: 1, 2, 3, 4, 5, 6 — six apples.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 230,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_258",
@@ -2980,25 +4073,30 @@
        "options": [
         {
          "id": "a",
-         "text": "eighteen"
+         "content": "eighteen"
         },
         {
          "id": "b",
-         "text": "twenty"
+         "content": "twenty"
         },
         {
          "id": "c",
-         "text": "twelve"
+         "content": "twelve"
         },
         {
          "id": "d",
-         "text": "ten"
+         "content": "ten"
         }
        ],
        "correctAnswer": "b",
        "explanation": "19 nineteen → 20 twenty.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 468,
+      "w": 1200,
+      "h": 224,
+      "z": 2
      }
     ]
    },
@@ -3011,14 +4109,24 @@
       "type": "text",
       "props": {
        "text": "Excellent! You can count from 1 to 20 in English. Count everything around you: pencils, books, friends... Counting is fun! ⭐"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 80,
+      "z": 0
      },
      {
       "id": "el_261",
       "type": "decor",
       "props": {
        "emoji": "⭐"
-      }
+      },
+      "x": 580,
+      "y": 122,
+      "w": 120,
+      "h": 120,
+      "z": 1
      }
     ]
    }
@@ -3044,14 +4152,24 @@
       "type": "decor",
       "props": {
        "emoji": "👨‍👩‍👧"
-      }
+      },
+      "x": 580,
+      "y": 28,
+      "w": 120,
+      "h": 120,
+      "z": 0
      },
      {
       "id": "el_264",
       "type": "text",
       "props": {
        "text": "Family is love! Today we learn the words for family members in English.\nGia đình là yêu thương! Hôm nay bé học từ vựng về các thành viên trong gia đình bằng tiếng Anh."
-      }
+      },
+      "x": 40,
+      "y": 162,
+      "w": 1200,
+      "h": 80,
+      "z": 1
      }
     ]
    },
@@ -3064,28 +4182,48 @@
       "type": "title",
       "props": {
        "text": "Family members"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_267",
       "type": "text",
       "props": {
        "text": "👨 father (dad) — bố\n👩 mother (mum) — mẹ\n👴 grandfather (grandpa) — ông\n👵 grandmother (grandma) — bà\n👦 brother — anh/em trai\n👧 sister — chị/em gái\n👶 baby — em bé"
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 225,
+      "z": 1
      },
      {
       "id": "el_268",
       "type": "title",
       "props": {
        "text": "Sentence patterns"
-      }
+      },
+      "x": 40,
+      "y": 365,
+      "w": 1200,
+      "h": 84,
+      "z": 2
      },
      {
       "id": "el_269",
       "type": "text",
       "props": {
        "text": "— This is my family. (Đây là gia đình của mình.)\n— This is my mother. She is kind. (Đây là mẹ mình. Mẹ rất tốt.)\n— I love my family! (Mình yêu gia đình mình!)"
-      }
+      },
+      "x": 40,
+      "y": 463,
+      "w": 1200,
+      "h": 109,
+      "z": 3
      }
     ]
    },
@@ -3098,7 +4236,12 @@
       "type": "title",
       "props": {
        "text": "Let's practise!"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_272",
@@ -3109,25 +4252,30 @@
        "options": [
         {
          "id": "a",
-         "text": "father"
+         "content": "father"
         },
         {
          "id": "b",
-         "text": "mother"
+         "content": "mother"
         },
         {
          "id": "c",
-         "text": "sister"
+         "content": "sister"
         },
         {
          "id": "d",
-         "text": "baby"
+         "content": "baby"
         }
        ],
        "correctAnswer": "b",
        "explanation": "Mother (mum) = mẹ. Father (dad) = bố.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_273",
@@ -3138,26 +4286,37 @@
        "options": [
         {
          "id": "a",
-         "text": "brother"
+         "content": "brother"
         },
         {
          "id": "b",
-         "text": "baby"
+         "content": "baby"
         },
         {
          "id": "c",
-         "text": "grandfather"
+         "content": "grandfather"
         },
         {
          "id": "d",
-         "text": "sister"
+         "content": "sister"
         }
        ],
        "correctAnswer": "c",
        "explanation": "Your father's father is your grandfather (ông).",
        "points": 10
-      }
-     },
+      },
+      "x": 40,
+      "y": 364,
+      "w": 1200,
+      "h": 224,
+      "z": 2
+     }
+    ]
+   },
+   {
+    "id": "page_277-2",
+    "title": "Practice (tiếp)",
+    "elements": [
      {
       "id": "el_274",
       "type": "question",
@@ -3168,7 +4327,12 @@
        "correctAnswer": "grandmother",
        "explanation": "Grandmother (grandma) = bà.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 188,
+      "z": 0
      },
      {
       "id": "el_275",
@@ -3179,25 +4343,30 @@
        "options": [
         {
          "id": "a",
-         "text": "sister"
+         "content": "sister"
         },
         {
          "id": "b",
-         "text": "baby"
+         "content": "baby"
         },
         {
          "id": "c",
-         "text": "brother"
+         "content": "brother"
         },
         {
          "id": "d",
-         "text": "mother"
+         "content": "mother"
         }
        ],
        "correctAnswer": "b",
        "explanation": "Baby = em bé.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 230,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_276",
@@ -3208,25 +4377,30 @@
        "options": [
         {
          "id": "a",
-         "text": "This is my brother."
+         "content": "This is my brother."
         },
         {
          "id": "b",
-         "text": "This my is brother."
+         "content": "This my is brother."
         },
         {
          "id": "c",
-         "text": "Is this brother my."
+         "content": "Is this brother my."
         },
         {
          "id": "d",
-         "text": "Brother this is my."
+         "content": "Brother this is my."
         }
        ],
        "correctAnswer": "a",
        "explanation": "The correct order is: This is my + family word.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 468,
+      "w": 1200,
+      "h": 224,
+      "z": 2
      }
     ]
    },
@@ -3239,14 +4413,24 @@
       "type": "text",
       "props": {
        "text": "Wonderful! Now you can talk about your family in English. Draw your family and say: \"This is my father. This is my mother. I love my family!\" ⭐"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 80,
+      "z": 0
      },
      {
       "id": "el_279",
       "type": "decor",
       "props": {
        "emoji": "⭐"
-      }
+      },
+      "x": 580,
+      "y": 122,
+      "w": 120,
+      "h": 120,
+      "z": 1
      }
     ]
    }
@@ -3272,14 +4456,24 @@
       "type": "decor",
       "props": {
        "emoji": "🧍"
-      }
+      },
+      "x": 580,
+      "y": 28,
+      "w": 120,
+      "h": 120,
+      "z": 0
      },
      {
       "id": "el_282",
       "type": "text",
       "props": {
        "text": "Head, shoulders, knees and toes! Let's learn the parts of the body in English and play 'Simon says'!\nĐầu, vai, gối và ngón chân! Cùng học các bộ phận cơ thể bằng tiếng Anh và chơi trò \"Simon says\" nhé!"
-      }
+      },
+      "x": 40,
+      "y": 162,
+      "w": 1200,
+      "h": 80,
+      "z": 1
      }
     ]
    },
@@ -3292,35 +4486,60 @@
       "type": "title",
       "props": {
        "text": "Parts of the body"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_285",
       "type": "text",
       "props": {
        "text": "head — đầu        face — mặt\neye — mắt          ear — tai\nnose — mũi         mouth — miệng\nhand — bàn tay     arm — cánh tay\nleg — chân         foot — bàn chân"
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 167,
+      "z": 1
      },
      {
       "id": "el_286",
       "type": "title",
       "props": {
        "text": "Sentence patterns"
-      }
+      },
+      "x": 40,
+      "y": 307,
+      "w": 1200,
+      "h": 84,
+      "z": 2
      },
      {
       "id": "el_287",
       "type": "text",
       "props": {
        "text": "— Touch your nose! (Chạm vào mũi của bạn!)\n— I have two eyes. (Tôi có hai mắt.)\n— This is my hand. (Đây là bàn tay của tôi.)"
-      }
+      },
+      "x": 40,
+      "y": 405,
+      "w": 1200,
+      "h": 109,
+      "z": 3
      },
      {
       "id": "el_288",
       "type": "note",
       "props": {
        "text": "💡 Game: one friend says \"Touch your ear!\" — everyone touches their ear. Wrong touch = out!"
-      }
+      },
+      "x": 40,
+      "y": 528,
+      "w": 1200,
+      "h": 64,
+      "z": 4
      }
     ]
    },
@@ -3333,7 +4552,12 @@
       "type": "title",
       "props": {
        "text": "Let's practise!"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_291",
@@ -3344,25 +4568,30 @@
        "options": [
         {
          "id": "a",
-         "text": "ears"
+         "content": "ears"
         },
         {
          "id": "b",
-         "text": "eyes"
+         "content": "eyes"
         },
         {
          "id": "c",
-         "text": "nose"
+         "content": "nose"
         },
         {
          "id": "d",
-         "text": "mouth"
+         "content": "mouth"
         }
        ],
        "correctAnswer": "b",
        "explanation": "We see with our eyes. Ta nhìn bằng mắt.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_292",
@@ -3373,26 +4602,37 @@
        "options": [
         {
          "id": "a",
-         "text": "hands"
+         "content": "hands"
         },
         {
          "id": "b",
-         "text": "legs"
+         "content": "legs"
         },
         {
          "id": "c",
-         "text": "ears"
+         "content": "ears"
         },
         {
          "id": "d",
-         "text": "feet"
+         "content": "feet"
         }
        ],
        "correctAnswer": "c",
        "explanation": "We hear with our ears. Ta nghe bằng tai.",
        "points": 10
-      }
-     },
+      },
+      "x": 40,
+      "y": 364,
+      "w": 1200,
+      "h": 224,
+      "z": 2
+     }
+    ]
+   },
+   {
+    "id": "page_296-2",
+    "title": "Practice (tiếp)",
+    "elements": [
      {
       "id": "el_293",
       "type": "question",
@@ -3403,7 +4643,12 @@
        "correctAnswer": "nose",
        "explanation": "The picture shows a nose: \"Touch your nose!\"",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 188,
+      "z": 0
      },
      {
       "id": "el_294",
@@ -3414,25 +4659,30 @@
        "options": [
         {
          "id": "a",
-         "text": "arm"
+         "content": "arm"
         },
         {
          "id": "b",
-         "text": "hand"
+         "content": "hand"
         },
         {
          "id": "c",
-         "text": "leg"
+         "content": "leg"
         },
         {
          "id": "d",
-         "text": "face"
+         "content": "face"
         }
        ],
        "correctAnswer": "b",
        "explanation": "Hand = bàn tay. Arm = cánh tay.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 230,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_295",
@@ -3443,25 +4693,30 @@
        "options": [
         {
          "id": "a",
-         "text": "I have two legs."
+         "content": "I have two legs."
         },
         {
          "id": "b",
-         "text": "I have ten legs."
+         "content": "I have ten legs."
         },
         {
          "id": "c",
-         "text": "I have one leg."
+         "content": "I have one leg."
         },
         {
          "id": "d",
-         "text": "I have two ears."
+         "content": "I have two ears."
         }
        ],
        "correctAnswer": "a",
        "explanation": "People have two legs: \"I have two legs.\"",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 468,
+      "w": 1200,
+      "h": 224,
+      "z": 2
      }
     ]
    },
@@ -3474,14 +4729,24 @@
       "type": "text",
       "props": {
        "text": "Super! You know the parts of the body. Sing and move: \"Head, shoulders, knees and toes...\" Learning with your body is the best way to remember! ⭐"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 80,
+      "z": 0
      },
      {
       "id": "el_298",
       "type": "decor",
       "props": {
        "emoji": "⭐"
-      }
+      },
+      "x": 580,
+      "y": 122,
+      "w": 120,
+      "h": 120,
+      "z": 1
      }
     ]
    }
@@ -3507,14 +4772,24 @@
       "type": "decor",
       "props": {
        "emoji": "🦁"
-      }
+      },
+      "x": 580,
+      "y": 28,
+      "w": 120,
+      "h": 120,
+      "z": 0
      },
      {
       "id": "el_301",
       "type": "text",
       "props": {
        "text": "Welcome to the zoo! Lions, monkeys, elephants... Today we learn animal words in English.\nChào mừng bé đến sở thú! Sư tử, khỉ, voi... Hôm nay bé học từ vựng về các loài vật bằng tiếng Anh nhé!"
-      }
+      },
+      "x": 40,
+      "y": 162,
+      "w": 1200,
+      "h": 109,
+      "z": 1
      }
     ]
    },
@@ -3527,28 +4802,48 @@
       "type": "title",
       "props": {
        "text": "Animals"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_304",
       "type": "text",
       "props": {
        "text": "🐶 dog — chó        🐱 cat — mèo\n🐦 bird — chim       🐟 fish — cá\n🐰 rabbit — thỏ      🐵 monkey — khỉ\n🐘 elephant — voi    🐯 tiger — hổ\n🐻 bear — gấu        🦆 duck — vịt"
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 167,
+      "z": 1
      },
      {
       "id": "el_305",
       "type": "title",
       "props": {
        "text": "Sentence patterns"
-      }
+      },
+      "x": 40,
+      "y": 307,
+      "w": 1200,
+      "h": 84,
+      "z": 2
      },
      {
       "id": "el_306",
       "type": "text",
       "props": {
        "text": "— I like monkeys. (Tôi thích khỉ.)\n— The elephant is big. (Con voi thì to.)\n— The rabbit is small and cute. (Con thỏ nhỏ và dễ thương.)"
-      }
+      },
+      "x": 40,
+      "y": 405,
+      "w": 1200,
+      "h": 109,
+      "z": 3
      }
     ]
    },
@@ -3561,7 +4856,12 @@
       "type": "title",
       "props": {
        "text": "Let's practise!"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_309",
@@ -3572,25 +4872,30 @@
        "options": [
         {
          "id": "a",
-         "text": "fish"
+         "content": "fish"
         },
         {
          "id": "b",
-         "text": "bird"
+         "content": "bird"
         },
         {
          "id": "c",
-         "text": "dog"
+         "content": "dog"
         },
         {
          "id": "d",
-         "text": "rabbit"
+         "content": "rabbit"
         }
        ],
        "correctAnswer": "b",
        "explanation": "A bird can fly. Chim có thể bay.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_310",
@@ -3601,26 +4906,37 @@
        "options": [
         {
          "id": "a",
-         "text": "tiger"
+         "content": "tiger"
         },
         {
          "id": "b",
-         "text": "bear"
+         "content": "bear"
         },
         {
          "id": "c",
-         "text": "elephant"
+         "content": "elephant"
         },
         {
          "id": "d",
-         "text": "monkey"
+         "content": "monkey"
         }
        ],
        "correctAnswer": "c",
        "explanation": "Elephant = con voi.",
        "points": 10
-      }
-     },
+      },
+      "x": 40,
+      "y": 364,
+      "w": 1200,
+      "h": 224,
+      "z": 2
+     }
+    ]
+   },
+   {
+    "id": "page_314-2",
+    "title": "Practice (tiếp)",
+    "elements": [
      {
       "id": "el_311",
       "type": "question",
@@ -3631,7 +4947,12 @@
        "correctAnswer": "elephant",
        "explanation": "The elephant is big and grey.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 188,
+      "z": 0
      },
      {
       "id": "el_312",
@@ -3642,25 +4963,30 @@
        "options": [
         {
          "id": "a",
-         "text": "I like cats."
+         "content": "I like cats."
         },
         {
          "id": "b",
-         "text": "I likes cats."
+         "content": "I likes cats."
         },
         {
          "id": "c",
-         "text": "I like cat is."
+         "content": "I like cat is."
         },
         {
          "id": "d",
-         "text": "Like I cats."
+         "content": "Like I cats."
         }
        ],
        "correctAnswer": "a",
        "explanation": "\"I like + animals\" — I like cats.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 230,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_313",
@@ -3671,25 +4997,30 @@
        "options": [
         {
          "id": "a",
-         "text": "duck only"
+         "content": "duck only"
         },
         {
          "id": "b",
-         "text": "fish"
+         "content": "fish"
         },
         {
          "id": "c",
-         "text": "monkey"
+         "content": "monkey"
         },
         {
          "id": "d",
-         "text": "tiger"
+         "content": "tiger"
         }
        ],
        "correctAnswer": "b",
        "explanation": "A fish lives in water. Cá sống dưới nước.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 468,
+      "w": 1200,
+      "h": 224,
+      "z": 2
      }
     ]
    },
@@ -3702,14 +5033,24 @@
       "type": "text",
       "props": {
        "text": "Roar-some work! You know 10 animals in English. Tell your friends: \"I like rabbits. They are cute!\" What's YOUR favourite animal? ⭐"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 80,
+      "z": 0
      },
      {
       "id": "el_316",
       "type": "decor",
       "props": {
        "emoji": "⭐"
-      }
+      },
+      "x": 580,
+      "y": 122,
+      "w": 120,
+      "h": 120,
+      "z": 1
      }
     ]
    }
@@ -3735,14 +5076,24 @@
       "type": "decor",
       "props": {
        "emoji": "👩‍⚕️"
-      }
+      },
+      "x": 580,
+      "y": 28,
+      "w": 120,
+      "h": 120,
+      "z": 0
      },
      {
       "id": "el_319",
       "type": "text",
       "props": {
        "text": "What do you want to be in the future? A doctor? A teacher? A singer? Today we learn job words in English!\nLớn lên bé muốn làm nghề gì? Bác sĩ? Giáo viên? Ca sĩ? Hôm nay bé học từ vựng nghề nghiệp bằng tiếng Anh nhé!"
-      }
+      },
+      "x": 40,
+      "y": 162,
+      "w": 1200,
+      "h": 138,
+      "z": 1
      }
     ]
    },
@@ -3755,35 +5106,60 @@
       "type": "title",
       "props": {
        "text": "Jobs"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_322",
       "type": "text",
       "props": {
        "text": "👩‍🏫 teacher — giáo viên    👨‍⚕️ doctor — bác sĩ\n👩‍⚕️ nurse — y tá          🌾 farmer — nông dân\n🚗 driver — tài xế        👨‍🍳 cook — đầu bếp\n🎤 singer — ca sĩ         🏭 worker — công nhân"
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 138,
+      "z": 1
      },
      {
       "id": "el_323",
       "type": "title",
       "props": {
        "text": "Sentence patterns"
-      }
+      },
+      "x": 40,
+      "y": 278,
+      "w": 1200,
+      "h": 84,
+      "z": 2
      },
      {
       "id": "el_324",
       "type": "text",
       "props": {
        "text": "— What does he do? (Ông ấy làm nghề gì?)\n— He's a farmer. (Ông ấy là nông dân.)\n— What does she do? (Cô ấy làm nghề gì?)\n— She's a teacher. (Cô ấy là giáo viên.)"
-      }
+      },
+      "x": 40,
+      "y": 376,
+      "w": 1200,
+      "h": 138,
+      "z": 3
      },
      {
       "id": "el_325",
       "type": "note",
       "props": {
        "text": "💡 he = ông ấy/anh ấy (nam), she = cô ấy/chị ấy (nữ). Đừng nhầm nhé!"
-      }
+      },
+      "x": 40,
+      "y": 528,
+      "w": 1200,
+      "h": 64,
+      "z": 4
      }
     ]
    },
@@ -3796,7 +5172,12 @@
       "type": "title",
       "props": {
        "text": "Let's practise!"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_328",
@@ -3807,25 +5188,30 @@
        "options": [
         {
          "id": "a",
-         "text": "teacher"
+         "content": "teacher"
         },
         {
          "id": "b",
-         "text": "doctor"
+         "content": "doctor"
         },
         {
          "id": "c",
-         "text": "driver"
+         "content": "driver"
         },
         {
          "id": "d",
-         "text": "farmer"
+         "content": "farmer"
         }
        ],
        "correctAnswer": "b",
        "explanation": "A doctor works in a hospital. Bác sĩ làm việc ở bệnh viện.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_329",
@@ -3836,26 +5222,37 @@
        "options": [
         {
          "id": "a",
-         "text": "He's a cook."
+         "content": "He's a cook."
         },
         {
          "id": "b",
-         "text": "He's a driver."
+         "content": "He's a driver."
         },
         {
          "id": "c",
-         "text": "He's a singer."
+         "content": "He's a singer."
         },
         {
          "id": "d",
-         "text": "He's a nurse."
+         "content": "He's a nurse."
         }
        ],
        "correctAnswer": "b",
        "explanation": "He drives a car — he's a driver (tài xế).",
        "points": 10
-      }
-     },
+      },
+      "x": 40,
+      "y": 364,
+      "w": 1200,
+      "h": 224,
+      "z": 2
+     }
+    ]
+   },
+   {
+    "id": "page_333-2",
+    "title": "Practice (tiếp)",
+    "elements": [
      {
       "id": "el_330",
       "type": "question",
@@ -3866,7 +5263,12 @@
        "correctAnswer": "teacher",
        "explanation": "She teaches → she is a teacher.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 188,
+      "z": 0
      },
      {
       "id": "el_331",
@@ -3877,25 +5279,30 @@
        "options": [
         {
          "id": "a",
-         "text": "What does she do? — He's a nurse."
+         "content": "What does she do? — He's a nurse."
         },
         {
          "id": "b",
-         "text": "What does she do? — She's a nurse."
+         "content": "What does she do? — She's a nurse."
         },
         {
          "id": "c",
-         "text": "What do she do? — She a nurse."
+         "content": "What do she do? — She a nurse."
         },
         {
          "id": "d",
-         "text": "What does he do? — She's a nurse."
+         "content": "What does he do? — She's a nurse."
         }
        ],
        "correctAnswer": "b",
        "explanation": "For a woman we ask \"What does she do?\" and answer \"She's a ...\".",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 230,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_332",
@@ -3906,25 +5313,30 @@
        "options": [
         {
          "id": "a",
-         "text": "in a hospital"
+         "content": "in a hospital"
         },
         {
          "id": "b",
-         "text": "on a farm"
+         "content": "on a farm"
         },
         {
          "id": "c",
-         "text": "in a school"
+         "content": "in a school"
         },
         {
          "id": "d",
-         "text": "in a car"
+         "content": "in a car"
         }
        ],
        "correctAnswer": "b",
        "explanation": "A farmer works on a farm (ở nông trại).",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 468,
+      "w": 1200,
+      "h": 224,
+      "z": 2
      }
     ]
    },
@@ -3937,14 +5349,24 @@
       "type": "text",
       "props": {
        "text": "Great job! Now you can ask and answer about jobs in English. Interview your family: \"What does he do? What does she do?\" — and dream big about your future job! ⭐"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 80,
+      "z": 0
      },
      {
       "id": "el_335",
       "type": "decor",
       "props": {
        "emoji": "⭐"
-      }
+      },
+      "x": 580,
+      "y": 122,
+      "w": 120,
+      "h": 120,
+      "z": 1
      }
     ]
    }
@@ -3970,14 +5392,24 @@
       "type": "decor",
       "props": {
        "emoji": "🌦️"
-      }
+      },
+      "x": 580,
+      "y": 28,
+      "w": 120,
+      "h": 120,
+      "z": 0
      },
      {
       "id": "el_338",
       "type": "text",
       "props": {
        "text": "Look out of the window! Is it sunny or rainy today? Let's learn how to talk about the weather in English!\nNhìn ra cửa sổ nào! Hôm nay nắng hay mưa? Cùng học cách nói về thời tiết bằng tiếng Anh nhé!"
-      }
+      },
+      "x": 40,
+      "y": 162,
+      "w": 1200,
+      "h": 109,
+      "z": 1
      }
     ]
    },
@@ -3990,28 +5422,48 @@
       "type": "title",
       "props": {
        "text": "Weather words"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_341",
       "type": "text",
       "props": {
        "text": "☀️ sunny — nắng        🌧️ rainy — mưa\n☁️ cloudy — nhiều mây   💨 windy — có gió\n❄️ snowy — có tuyết     🔥 hot — nóng\n🧊 cold — lạnh          🌤️ warm — ấm\n🍂 cool — mát mẻ"
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 167,
+      "z": 1
      },
      {
       "id": "el_342",
       "type": "title",
       "props": {
        "text": "Sentence patterns"
-      }
+      },
+      "x": 40,
+      "y": 307,
+      "w": 1200,
+      "h": 84,
+      "z": 2
      },
      {
       "id": "el_343",
       "type": "text",
       "props": {
        "text": "— What's the weather like today? (Hôm nay thời tiết thế nào?)\n— It's sunny and hot. (Trời nắng và nóng.)\n— It's rainy. I need an umbrella. (Trời mưa. Tôi cần một chiếc ô.)"
-      }
+      },
+      "x": 40,
+      "y": 405,
+      "w": 1200,
+      "h": 109,
+      "z": 3
      }
     ]
    },
@@ -4024,7 +5476,12 @@
       "type": "title",
       "props": {
        "text": "Let's practise!"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_346",
@@ -4035,25 +5492,30 @@
        "options": [
         {
          "id": "a",
-         "text": "It's snowy and cold."
+         "content": "It's snowy and cold."
         },
         {
          "id": "b",
-         "text": "It's sunny and hot."
+         "content": "It's sunny and hot."
         },
         {
          "id": "c",
-         "text": "It's rainy."
+         "content": "It's rainy."
         },
         {
          "id": "d",
-         "text": "It's windy and cool."
+         "content": "It's windy and cool."
         }
        ],
        "correctAnswer": "b",
        "explanation": "Sun + hot: \"It's sunny and hot.\"",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_347",
@@ -4064,26 +5526,37 @@
        "options": [
         {
          "id": "a",
-         "text": "sunglasses"
+         "content": "sunglasses"
         },
         {
          "id": "b",
-         "text": "an umbrella"
+         "content": "an umbrella"
         },
         {
          "id": "c",
-         "text": "a coat for snow"
+         "content": "a coat for snow"
         },
         {
          "id": "d",
-         "text": "shorts"
+         "content": "shorts"
         }
        ],
        "correctAnswer": "b",
        "explanation": "We use an umbrella (ô/dù) when it rains.",
        "points": 10
-      }
-     },
+      },
+      "x": 40,
+      "y": 364,
+      "w": 1200,
+      "h": 224,
+      "z": 2
+     }
+    ]
+   },
+   {
+    "id": "page_351-2",
+    "title": "Practice (tiếp)",
+    "elements": [
      {
       "id": "el_348",
       "type": "question",
@@ -4094,7 +5567,12 @@
        "correctAnswer": "snowy",
        "explanation": "Snow → snowy. We make a snowman when it's snowy.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 188,
+      "z": 0
      },
      {
       "id": "el_349",
@@ -4105,25 +5583,30 @@
        "options": [
         {
          "id": "a",
-         "text": "It's sunny."
+         "content": "It's sunny."
         },
         {
          "id": "b",
-         "text": "It's cloudy."
+         "content": "It's cloudy."
         },
         {
          "id": "c",
-         "text": "It's windy."
+         "content": "It's windy."
         },
         {
          "id": "d",
-         "text": "It's hot."
+         "content": "It's hot."
         }
        ],
        "correctAnswer": "b",
        "explanation": "Cloudy = nhiều mây (cloud = đám mây).",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 230,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_350",
@@ -4134,25 +5617,30 @@
        "options": [
         {
          "id": "a",
-         "text": "What colour is it?"
+         "content": "What colour is it?"
         },
         {
          "id": "b",
-         "text": "What's the weather like today?"
+         "content": "What's the weather like today?"
         },
         {
          "id": "c",
-         "text": "How are you?"
+         "content": "How are you?"
         },
         {
          "id": "d",
-         "text": "What's your name?"
+         "content": "What's your name?"
         }
        ],
        "correctAnswer": "b",
        "explanation": "We ask about weather with: \"What's the weather like today?\"",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 468,
+      "w": 1200,
+      "h": 224,
+      "z": 2
      }
     ]
    },
@@ -4165,14 +5653,24 @@
       "type": "text",
       "props": {
        "text": "Well done, weather reporter! Now you can talk about the weather in English. Every morning, look outside and say: \"Today it's ...\" Practise makes perfect! ⭐"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 80,
+      "z": 0
      },
      {
       "id": "el_353",
       "type": "decor",
       "props": {
        "emoji": "⭐"
-      }
+      },
+      "x": 580,
+      "y": 122,
+      "w": 120,
+      "h": 120,
+      "z": 1
      }
     ]
    }
@@ -4198,14 +5696,24 @@
       "type": "decor",
       "props": {
        "emoji": "🗺️"
-      }
+      },
+      "x": 580,
+      "y": 28,
+      "w": 120,
+      "h": 120,
+      "z": 0
      },
      {
       "id": "el_356",
       "type": "text",
       "props": {
        "text": "Excuse me, how can I get to the museum? When you travel, you need to ask for directions in English. Let's learn!\nKhi đi chơi xa, bé cần biết hỏi đường bằng tiếng Anh. Cùng học cách hỏi và chỉ đường nhé!"
-      }
+      },
+      "x": 40,
+      "y": 162,
+      "w": 1200,
+      "h": 109,
+      "z": 1
      }
     ]
    },
@@ -4218,28 +5726,48 @@
       "type": "title",
       "props": {
        "text": "Places in town"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_359",
       "type": "text",
       "props": {
        "text": "🏛️ museum — bảo tàng      🎭 theatre — nhà hát\n🏟️ stadium — sân vận động  🥖 bakery — tiệm bánh\n💊 pharmacy — hiệu thuốc   📚 bookshop — hiệu sách\n🚌 bus stop — trạm xe buýt 🏥 hospital — bệnh viện"
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 138,
+      "z": 1
      },
      {
       "id": "el_360",
       "type": "title",
       "props": {
        "text": "Asking & giving directions"
-      }
+      },
+      "x": 40,
+      "y": 278,
+      "w": 1200,
+      "h": 84,
+      "z": 2
      },
      {
       "id": "el_361",
       "type": "text",
       "props": {
        "text": "— Excuse me, how can I get to the museum? (Xin lỗi, làm sao để đến bảo tàng ạ?)\n— Go straight ahead. Turn left. The museum is on the right. (Đi thẳng. Rẽ trái. Bảo tàng ở bên phải.)\n• turn left — rẽ trái • turn right — rẽ phải • go straight — đi thẳng • next to — bên cạnh • opposite — đối diện"
-      }
+      },
+      "x": 40,
+      "y": 376,
+      "w": 1200,
+      "h": 167,
+      "z": 3
      }
     ]
    },
@@ -4252,7 +5780,12 @@
       "type": "title",
       "props": {
        "text": "Let's practise!"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_364",
@@ -4263,25 +5796,30 @@
        "options": [
         {
          "id": "a",
-         "text": "pharmacy"
+         "content": "pharmacy"
         },
         {
          "id": "b",
-         "text": "bakery"
+         "content": "bakery"
         },
         {
          "id": "c",
-         "text": "museum"
+         "content": "museum"
         },
         {
          "id": "d",
-         "text": "stadium"
+         "content": "stadium"
         }
        ],
        "correctAnswer": "b",
        "explanation": "We buy bread at a bakery (tiệm bánh).",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_365",
@@ -4292,26 +5830,37 @@
        "options": [
         {
          "id": "a",
-         "text": "turn left"
+         "content": "turn left"
         },
         {
          "id": "b",
-         "text": "go straight"
+         "content": "go straight"
         },
         {
          "id": "c",
-         "text": "turn right"
+         "content": "turn right"
         },
         {
          "id": "d",
-         "text": "go back"
+         "content": "go back"
         }
        ],
        "correctAnswer": "c",
        "explanation": "Turn right = rẽ phải. Turn left = rẽ trái.",
        "points": 10
-      }
-     },
+      },
+      "x": 40,
+      "y": 364,
+      "w": 1200,
+      "h": 224,
+      "z": 2
+     }
+    ]
+   },
+   {
+    "id": "page_369-2",
+    "title": "Practice (tiếp)",
+    "elements": [
      {
       "id": "el_366",
       "type": "question",
@@ -4322,7 +5871,12 @@
        "correctAnswer": "get",
        "explanation": "The pattern is: \"How can I get to + place?\"",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 188,
+      "z": 0
      },
      {
       "id": "el_367",
@@ -4333,25 +5887,30 @@
        "options": [
         {
          "id": "a",
-         "text": "It's a theatre."
+         "content": "It's a theatre."
         },
         {
          "id": "b",
-         "text": "Go straight and turn left. It's on your right."
+         "content": "Go straight and turn left. It's on your right."
         },
         {
          "id": "c",
-         "text": "I like theatre."
+         "content": "I like theatre."
         },
         {
          "id": "d",
-         "text": "The theatre is big."
+         "content": "The theatre is big."
         }
        ],
        "correctAnswer": "b",
        "explanation": "Give directions with: Go straight, turn left/right, it's on your left/right.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 230,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_368",
@@ -4362,25 +5921,30 @@
        "options": [
         {
          "id": "a",
-         "text": "opposite"
+         "content": "opposite"
         },
         {
          "id": "b",
-         "text": "straight"
+         "content": "straight"
         },
         {
          "id": "c",
-         "text": "left"
+         "content": "left"
         },
         {
          "id": "d",
-         "text": "turn"
+         "content": "turn"
         }
        ],
        "correctAnswer": "a",
        "explanation": "Opposite = đối diện.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 468,
+      "w": 1200,
+      "h": 224,
+      "z": 2
      }
     ]
    },
@@ -4393,14 +5957,24 @@
       "type": "text",
       "props": {
        "text": "Excellent, little traveller! You can ask for and give directions in English now. Draw a map of your neighbourhood and practise: \"Go straight, turn right...\" Safe travels! ⭐"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 80,
+      "z": 0
      },
      {
       "id": "el_371",
       "type": "decor",
       "props": {
        "emoji": "⭐"
-      }
+      },
+      "x": 580,
+      "y": 122,
+      "w": 120,
+      "h": 120,
+      "z": 1
      }
     ]
    }
@@ -4426,14 +6000,24 @@
       "type": "decor",
       "props": {
        "emoji": "🍂"
-      }
+      },
+      "x": 580,
+      "y": 28,
+      "w": 120,
+      "h": 120,
+      "z": 0
      },
      {
       "id": "el_374",
       "type": "text",
       "props": {
        "text": "Spring, summer, autumn, winter — four seasons in a year! Which season do you like best? Let's talk about seasons in English!\nXuân, hạ, thu, đông — bốn mùa trong năm! Bé thích mùa nào nhất? Cùng nói về các mùa bằng tiếng Anh nhé!"
-      }
+      },
+      "x": 40,
+      "y": 162,
+      "w": 1200,
+      "h": 138,
+      "z": 1
      }
     ]
    },
@@ -4446,35 +6030,60 @@
       "type": "title",
       "props": {
        "text": "The four seasons"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_377",
       "type": "text",
       "props": {
        "text": "🌸 spring — mùa xuân: warm, flowers bloom (ấm áp, hoa nở)\n☀️ summer — mùa hạ: hot and sunny, we swim (nóng, nắng, đi bơi)\n🍁 autumn — mùa thu: cool and windy, leaves fall (mát, có gió, lá rụng)\n❄️ winter — mùa đông: cold, sometimes snowy (lạnh, đôi khi có tuyết)"
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 138,
+      "z": 1
      },
      {
       "id": "el_378",
       "type": "title",
       "props": {
        "text": "Sentence patterns"
-      }
+      },
+      "x": 40,
+      "y": 278,
+      "w": 1200,
+      "h": 84,
+      "z": 2
      },
      {
       "id": "el_379",
       "type": "text",
       "props": {
        "text": "— What's your favourite season? (Mùa yêu thích của bạn là gì?)\n— I like summer because I can swim. (Tôi thích mùa hạ vì tôi có thể đi bơi.)\n— In winter, it's cold. I wear a warm coat. (Vào mùa đông, trời lạnh. Tôi mặc áo ấm.)"
-      }
+      },
+      "x": 40,
+      "y": 376,
+      "w": 1200,
+      "h": 109,
+      "z": 3
      },
      {
       "id": "el_380",
       "type": "note",
       "props": {
        "text": "💡 Ở miền Nam Việt Nam chỉ có 2 mùa: mùa mưa (rainy season) và mùa khô (dry season) đấy!"
-      }
+      },
+      "x": 40,
+      "y": 499,
+      "w": 1200,
+      "h": 64,
+      "z": 4
      }
     ]
    },
@@ -4487,7 +6096,12 @@
       "type": "title",
       "props": {
        "text": "Let's practise!"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 84,
+      "z": 0
      },
      {
       "id": "el_383",
@@ -4498,25 +6112,30 @@
        "options": [
         {
          "id": "a",
-         "text": "spring"
+         "content": "spring"
         },
         {
          "id": "b",
-         "text": "summer"
+         "content": "summer"
         },
         {
          "id": "c",
-         "text": "autumn"
+         "content": "autumn"
         },
         {
          "id": "d",
-         "text": "winter"
+         "content": "winter"
         }
        ],
        "correctAnswer": "b",
        "explanation": "Summer is hot and sunny — mùa hạ.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 126,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_384",
@@ -4527,26 +6146,37 @@
        "options": [
         {
          "id": "a",
-         "text": "spring"
+         "content": "spring"
         },
         {
          "id": "b",
-         "text": "summer"
+         "content": "summer"
         },
         {
          "id": "c",
-         "text": "autumn"
+         "content": "autumn"
         },
         {
          "id": "d",
-         "text": "winter"
+         "content": "winter"
         }
        ],
        "correctAnswer": "c",
        "explanation": "In autumn, leaves fall (lá rụng) and it's cool.",
        "points": 10
-      }
-     },
+      },
+      "x": 40,
+      "y": 364,
+      "w": 1200,
+      "h": 224,
+      "z": 2
+     }
+    ]
+   },
+   {
+    "id": "page_388-2",
+    "title": "Practice (tiếp)",
+    "elements": [
      {
       "id": "el_385",
       "type": "question",
@@ -4557,7 +6187,12 @@
        "correctAnswer": "because",
        "explanation": "\"Because\" = bởi vì — it gives a reason.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 188,
+      "z": 0
      },
      {
       "id": "el_386",
@@ -4568,25 +6203,30 @@
        "options": [
         {
          "id": "a",
-         "text": "My favourite season is spring."
+         "content": "My favourite season is spring."
         },
         {
          "id": "b",
-         "text": "My favourite season spring is."
+         "content": "My favourite season spring is."
         },
         {
          "id": "c",
-         "text": "Season my favourite is spring."
+         "content": "Season my favourite is spring."
         },
         {
          "id": "d",
-         "text": "I favourite season spring."
+         "content": "I favourite season spring."
         }
        ],
        "correctAnswer": "a",
        "explanation": "Pattern: \"My favourite season is + season.\"",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 230,
+      "w": 1200,
+      "h": 224,
+      "z": 1
      },
      {
       "id": "el_387",
@@ -4597,25 +6237,30 @@
        "options": [
         {
          "id": "a",
-         "text": "winter"
+         "content": "winter"
         },
         {
          "id": "b",
-         "text": "autumn"
+         "content": "autumn"
         },
         {
          "id": "c",
-         "text": "spring"
+         "content": "spring"
         },
         {
          "id": "d",
-         "text": "summer"
+         "content": "summer"
         }
        ],
        "correctAnswer": "c",
        "explanation": "Flowers bloom (hoa nở) in spring — mùa xuân.",
        "points": 10
-      }
+      },
+      "x": 40,
+      "y": 468,
+      "w": 1200,
+      "h": 224,
+      "z": 2
      }
     ]
    },
@@ -4628,14 +6273,24 @@
       "type": "text",
       "props": {
        "text": "Fantastic! You can talk about all four seasons in English. Tell your friends your favourite season and why: \"I like ... because ...\" That's a great English sentence! ⭐"
-      }
+      },
+      "x": 40,
+      "y": 28,
+      "w": 1200,
+      "h": 80,
+      "z": 0
      },
      {
       "id": "el_390",
       "type": "decor",
       "props": {
        "emoji": "⭐"
-      }
+      },
+      "x": 580,
+      "y": 122,
+      "w": 120,
+      "h": 120,
+      "z": 1
      }
     ]
    }
