@@ -490,7 +490,7 @@ export default function FindFriendsScreen({ userAuth }) {
                     user={user}
                     relation={relations.get(user.id)}
                     busy={busyId === user.id}
-                    subtitle={lastMessage?.content ? lastMessage.content : `@${user.username}`}
+                    subtitle={lastMessage?.encrypted ? "🔒 Tin nhắn đã mã hóa" : lastMessage?.content ? lastMessage.content : `@${user.username}`}
                     {...rowHandlers}
                   />
                 ))}

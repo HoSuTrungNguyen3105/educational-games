@@ -1,5 +1,10 @@
 import { useState, useEffect, useRef, useMemo } from "react";
-import { chatApi } from "../../services/chatApi.js";
+import { chatApi, ensureChatIdentity } from "../../services/chatApi.js";
+import {
+  decryptMessage,
+  E2EE_NO_PEER_KEY,
+  E2EE_PEER_DELETED,
+} from "../../lib/chatCrypto.js";
 import EmojiPicker from "../../components/chat/EmojiPicker.jsx";
 import { emojiIconById } from "../../components/chat/emojiIcons.js";
 import { friendApi } from "../../services/friendApi.js";
@@ -60,6 +65,9 @@ export default function DMChatScreen({ targetUser, userAuth, onBack }) {
   const [loading, setLoading] = useState(true);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
+  // Lỗi gửi riêng của E2EE (đối tác chưa có khóa / đã bị xóa) — hiện thành
+  // dòng chữ ngay trên ô nhập, khác với trạng thái "failed" chung chung.
+  const [sendError, setSendError] = useState("");
   // ── Cảm xúc (reaction) + sticker ──
   const [stickerPickerOpen, setStickerPickerOpen] = useState(false);
   const [reactionFor, setReactionFor] = useState(null); // id tin đang mở bảng chọn cảm xúc
@@ -141,13 +149,35 @@ export default function DMChatScreen({ targetUser, userAuth, onBack }) {
     }
   };
 
+  // Đăng khóa công khai E2EE của mình khi mở màn hình chat (tạo cặp khóa
+  // lần đầu nếu chưa có) để người khác mã hóa được tin gửi cho mình.
+  useEffect(() => { ensureChatIdentity(); }, [user?.id]);
+
+  // Giải mã các tin có `enc` thành `plainText` ngay trong state hiển thị.
+  // Khóa phiên ECDH đối xứng nên tin của mình và của đối tác dùng chung
+  // một đường giải mã. Giải mã lỗi (đổi thiết bị / dữ liệu bị sửa) → gắn
+  // cờ undecryptable để bong bóng hiện nhãn khóa thay vì nội dung.
+  const hydrateDecrypted = async (list) => {
+    if (!user?.id || !targetUserId) return list;
+    return Promise.all((list || []).map(async (m) => {
+      if (!m.enc || m.plainText != null) return m;
+      try {
+        const plainText = await decryptMessage(user.id, targetUserId, m.enc);
+        return { ...m, plainText };
+      } catch {
+        return { ...m, plainText: null, undecryptable: true };
+      }
+    }));
+  };
+
   useEffect(() => {
     if (!targetUserId) return;
     let cancelled = false;
     setLoading(true);
-    chatApi.listDmMessages(targetUserId, { limit: 50 }).then((res) => {
+    chatApi.listDmMessages(targetUserId, { limit: 50 }).then(async (res) => {
+      const hydrated = await hydrateDecrypted(res || []);
       if (!cancelled) {
-        setMessages(res || []);
+        setMessages(hydrated);
         setLoading(false);
       }
     }).catch((e) => {
@@ -155,14 +185,17 @@ export default function DMChatScreen({ targetUser, userAuth, onBack }) {
       if (!cancelled) setLoading(false);
     });
     return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [targetUserId]);
 
   // Realtime: append messages for this DM (dedupe by id / clientMessageId)
   useEffect(() => {
     if (!dmId) return;
-    const onMessage = (msg) => {
-      if (!msg || msg.error) return;
-      if (msg.conversationId !== dmId) return;
+    const onMessage = async (rawMsg) => {
+      if (!rawMsg || rawMsg.error) return;
+      if (rawMsg.conversationId !== dmId) return;
+      // Tin realtime cũng đã mã hóa — giải mã trước khi hiển thị.
+      const [msg] = await hydrateDecrypted([rawMsg]);
       setMessages((prev) => {
         if (prev.some((m) => m.id === msg.id)) return prev;
         // Replace optimistic sending message with saved one
@@ -183,7 +216,8 @@ export default function DMChatScreen({ targetUser, userAuth, onBack }) {
     };
     socket.on(SOCKET_EVENTS.CHAT_MESSAGE, onMessage);
     return () => socket.off(SOCKET_EVENTS.CHAT_MESSAGE, onMessage);
-  }, [dmId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dmId, user?.id, targetUserId]);
 
   // Realtime: cập nhật cảm xúc của một tin nhắn (từ phía còn lại thả/gỡ —
   // và khớp lại thao tác của chính mình vì server bắn cho cả hai phòng).
@@ -208,11 +242,17 @@ export default function DMChatScreen({ targetUser, userAuth, onBack }) {
   // Thay tin lạc quan bằng tin đã lưu (socket có thể đã giao nó trước đó).
   const settleSentMessage = (clientMessageId, saved) => {
     setMessages((prev) => {
+      // Tin đã lưu của tin mã hóa không còn content gốc — lấy lại nội dung
+      // từ chính tin lạc quan trên máy mình để hiển thị (chỉ ở máy mình).
+      const optimisticMsg = prev.find((m) => m.clientMessageId === clientMessageId);
+      const merged = saved.enc && optimisticMsg?.content
+        ? { ...saved, plainText: optimisticMsg.content }
+        : saved;
       const withoutOptimistic = prev.filter((m) =>
         m.id !== clientMessageId && m.clientMessageId !== clientMessageId
       );
       if (withoutOptimistic.some((m) => m.id === saved.id)) return withoutOptimistic;
-      return [...withoutOptimistic, { ...saved, status: "sent" }];
+      return [...withoutOptimistic, { ...merged, status: "sent" }];
     });
   };
 
@@ -313,6 +353,7 @@ export default function DMChatScreen({ targetUser, userAuth, onBack }) {
     setText("");
     setSending(true);
 
+    setSendError("");
     try {
       const saved = await chatApi.sendDmMessage(targetUser.id, {
         content: trimmed,
@@ -321,6 +362,13 @@ export default function DMChatScreen({ targetUser, userAuth, onBack }) {
       settleSentMessage(clientMessageId, saved);
     } catch (e) {
       console.error("[dm] send error:", e);
+      // Lỗi khóa E2EE phải nói rõ lý do — đánh dấu "failed" chung chung
+      // khiến người dùng tưởng mạng hỏng.
+      if (e?.code === E2EE_NO_PEER_KEY) {
+        setSendError("Chưa thể gửi tin mã hóa: người này chưa mở chat trên phiên bản mới nên chưa có khóa mã hóa. Hãy nhắn họ mở mục Tin nhắn một lần rồi thử lại.");
+      } else if (e?.code === E2EE_PEER_DELETED) {
+        setSendError("Người dùng này đã bị xóa tài khoản nên không gửi tin được nữa.");
+      }
       setMessages((prev) => prev.map((m) =>
         m.id === clientMessageId ? { ...m, status: "failed" } : m
       ));
@@ -470,7 +518,9 @@ export default function DMChatScreen({ targetUser, userAuth, onBack }) {
                       } ${msg.status === "sending" ? "opacity-50" : ""} ${msg.status === "failed" ? "border-red-300 opacity-70" : ""}`}
                       {...pressHandlers}
                     >
-                      {msg.content}
+                      {msg.enc
+                        ? (msg.plainText ?? "🔒 Không đọc được tin nhắn này")
+                        : msg.content}
                     </div>
                   )}
                   <button
@@ -525,7 +575,13 @@ export default function DMChatScreen({ targetUser, userAuth, onBack }) {
       )}
 
       {/* Composer */}
-      {blockedByMe ? (
+      {targetUser?.deleted ? (
+        <div className="px-4 py-3 bg-ink/5 border-t border-ink/10 shrink-0 pb-[max(env(safe-area-inset-bottom),12px)]">
+          <p className="text-xs font-body text-ink/50 text-center">
+            Người dùng này đã bị xóa tài khoản. Bạn chỉ có thể xem lại tin nhắn cũ, không gửi thêm được nữa.
+          </p>
+        </div>
+      ) : blockedByMe ? (
         <div className="px-4 py-3 bg-red-50 border-t border-red-100 shrink-0 pb-[max(env(safe-area-inset-bottom),12px)]">
           <p className="text-xs font-body text-red-600 text-center">
             Bạn đã chặn {targetUser.name} nên không nhắn tin được nữa. Bỏ chặn ở trang Tìm bạn để trò chuyện lại.
@@ -533,6 +589,11 @@ export default function DMChatScreen({ targetUser, userAuth, onBack }) {
         </div>
       ) : (
       <>
+        {sendError && (
+          <p className="px-4 py-2 bg-amber-50 border-t border-amber-100 text-[11px] font-body text-amber-700 shrink-0">
+            🔒 {sendError}
+          </p>
+        )}
         {stickerPickerOpen && (
           <div className="bg-paper border-t border-ink/8 px-3 py-2 shrink-0">
             <EmojiPicker onSelect={handleSendSticker} />

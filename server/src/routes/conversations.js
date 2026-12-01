@@ -17,6 +17,39 @@ router.get("/", authenticate, async (req, res, next) => {
   }
 });
 
+// ── Khóa công khai chat E2EE ────────────────────────────────────────────
+// Đăng khóa công khai của chính mình (client tạo cặp khóa ECDH trên trình
+// duyệt; khóa riêng KHÔNG bao giờ gửi lên server).
+router.put("/me/key", authenticate, async (req, res, next) => {
+  try {
+    const { publicKey } = req.body || {};
+    // Khóa công khai ECDH P-256 dạng JWK: { kty: "EC", crv: "P-256", x, y }.
+    if (
+      !publicKey || typeof publicKey !== "object" ||
+      publicKey.kty !== "EC" || publicKey.crv !== "P-256" ||
+      typeof publicKey.x !== "string" || typeof publicKey.y !== "string"
+    ) {
+      return sendError(res, "Khóa công khai không hợp lệ", 400);
+    }
+    const clean = { kty: "EC", crv: "P-256", x: publicKey.x, y: publicKey.y, key_ops: [], ext: true };
+    await convService.setChatPublicKey(req.user.sub, clean);
+    sendSuccess(res, { ok: true });
+  } catch (e) {
+    next(e);
+  }
+});
+
+// Lấy khóa công khai của một user để mã hóa tin gửi cho họ. User đã bị xóa
+// → { deleted: true } (không 404) để client hiện đúng trạng thái.
+router.get("/keys/:userId", authenticate, async (req, res, next) => {
+  try {
+    const result = await convService.getChatPublicKey(req.params.userId);
+    sendSuccess(res, result);
+  } catch (e) {
+    next(e);
+  }
+});
+
 router.post("/dm", authenticate, async (req, res, next) => {
   try {
     const { targetUserId } = req.body || {};

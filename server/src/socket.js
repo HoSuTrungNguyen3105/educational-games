@@ -405,6 +405,9 @@ export function initSocket(httpServer) {
           senderId,
           playerName,
           content: data.content,
+          // Tin mã hóa đầu-cuối gửi qua socket: chuyển tiếp nguyên payload
+          // enc (chuỗi Binary) — server không đọc được nội dung.
+          enc: data.enc,
           clientMessageId: data.clientMessageId,
           type: data.type || "text",
         });

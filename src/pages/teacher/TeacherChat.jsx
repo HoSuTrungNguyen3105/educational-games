@@ -1,11 +1,12 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import { conversationApi } from "../../services/conversationApi.js";
+import { ensureChatIdentity } from "../../services/chatApi.js";
 import { userService } from "../../services/api.js";
 import { Loader, ErrorState } from "../../components/ui";
 import DMChatScreen from "../user/DMChatScreen.jsx";
 import { socket } from "../../socket/socket.js";
 import { SOCKET_EVENTS } from "../../socket/socket.events.js";
-import { Inbox, MessageCircle } from "lucide-react";
+import { Inbox, MessageCircle, UserX } from "lucide-react";
 
 export default function TeacherChat({ user, showToast }) {
   const [conversations, setConversations] = useState(null);
@@ -30,6 +31,9 @@ export default function TeacherChat({ user, showToast }) {
   }, []);
 
   useEffect(() => { loadConversations(); }, [loadConversations]);
+
+  // Đăng khóa công khai E2EE của mình để học sinh mã hóa được tin gửi đến.
+  useEffect(() => { ensureChatIdentity(); }, [user?.id]);
 
   // Realtime: refresh list when any chat message / notification arrives
   useEffect(() => {
@@ -81,9 +85,20 @@ export default function TeacherChat({ user, showToast }) {
     const otherId = conv.memberIds?.find((id) => id !== user.id);
     if (otherId && conv.type === "dm") {
       setActiveConvId(conv.id);
+      // Tài khoản đã bị xóa: server đã gắn sẵn partner.deleted trong DTO —
+      // mở thẳng bằng placeholder đó. Trước đây cứ gọi GET /users/:id, gặp
+      // 404 là nuốt lỗi nên bấm vào cuộc trò chuyện không hiện gì.
+      if (conv.partner?.deleted) {
+        setChatTarget(conv.partner);
+        return;
+      }
       userService.getById(otherId).then((found) => {
         if (found) setChatTarget(found);
-      }).catch(() => {});
+      }).catch(() => {
+        // 404 (user vừa bị xóa, DTO chưa kịp mới) → vẫn mở được khung chat
+        // ở trạng thái đã xóa thay vì im lặng không phản hồi.
+        if (conv.partner) setChatTarget(conv.partner);
+      });
     }
   }, [user]);
 
@@ -257,9 +272,13 @@ function ConversationItem({ conversation, currentUser, onClick, isActive }) {
   // Preview tin cuối: server trả conversation.lastMessage; tin của chính
   // mình thì thêm tiền tố "Bạn: ". Chưa có tin nào → giữ dòng phụ @username cũ.
   const lastMsg = conversation.lastMessage || null;
-  const preview = lastMsg?.content
-    ? `${lastMsg.senderId === currentUser.id ? "Bạn: " : ""}${lastMsg.content}`
-    : null;
+  // Tin cuối đã mã hóa đầu-cuối: danh sách không có nội dung (server cũng
+  // không trả) — hiện nhãn khóa thay cho preview.
+  const preview = lastMsg?.encrypted
+    ? `${lastMsg.senderId === currentUser.id ? "Bạn: " : ""}🔒 Tin nhắn đã mã hóa`
+    : lastMsg?.content
+      ? `${lastMsg.senderId === currentUser.id ? "Bạn: " : ""}${lastMsg.content}`
+      : null;
   const timeLabel = lastMsg ? formatChatListTime(lastMsg.createdAt) : "";
   const unread = conversation.unread || 0;
 
@@ -273,11 +292,15 @@ function ConversationItem({ conversation, currentUser, onClick, isActive }) {
       }`}
     >
       <div className={`w-9 h-9 rounded-full flex items-center justify-center text-sm shrink-0 font-semibold ${
-        isActive
-          ? "bg-ticket/20 text-ticket"
-          : "bg-ink/5 text-ink/50"
+        displayUser?.deleted
+          ? "bg-ink/10 text-ink/35"
+          : isActive
+            ? "bg-ticket/20 text-ticket"
+            : "bg-ink/5 text-ink/50"
       }`}>
-        {displayUser?.name?.charAt(0)?.toUpperCase() || <MessageCircle className="w-4 h-4" />}
+        {displayUser?.deleted
+          ? <UserX className="w-4 h-4" />
+          : displayUser?.name?.charAt(0)?.toUpperCase() || <MessageCircle className="w-4 h-4" />}
       </div>
       <div className="flex-1 min-w-0">
         <h3 className={`text-sm font-body truncate ${isActive ? "text-ink font-semibold" : "text-ink"}`}>
