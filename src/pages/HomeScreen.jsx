@@ -1392,6 +1392,26 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
           </section>
         )}
 
+         {/* ─────────── MÔN HỌC ─────────── */}
+        {subjectCards.length > 0 && (
+          <section className="gq-sect" id="subjects-section">
+            <HomeSectionHead icon={<BookOpen className="w-5 h-5 text-violet-600" />} title="Môn học" count={subjectCards.length} sub="Chọn một môn để xem các trò chơi của môn đó" onSeeAll={() => goTo("/categories")} />
+            <div className="gq-grid gq-board">
+              {subjectCards.map(({ name, count, meta }) => (
+                <HomeGameCard
+                  key={name}
+                  name={name}
+                   icon={<SubjectIcon subject={name} />}
+                  tint={tintFor(name)}
+                  age={`${count} trò chơi`}
+                  ariaLabel={`Xem trò chơi môn ${name}`}
+                  play={() => pickSubject(name)}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* ─────────── CHƠI TIẾP ───────────
             Chỉ hiện khi đã đăng nhập và ghép được ít nhất một game còn
             trong thư viện từ tiến độ chơi gần đây (continueCards). */}
@@ -1485,26 +1505,6 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
             <HomeGameCard {...schoolRpgCard} />
           </HomeRail>
         </section>
-
-        {/* ─────────── MÔN HỌC ─────────── */}
-        {subjectCards.length > 0 && (
-          <section className="gq-sect" id="subjects-section">
-            <HomeSectionHead icon={<BookOpen className="w-5 h-5 text-violet-600" />} title="Môn học" count={subjectCards.length} sub="Chọn một môn để xem các trò chơi của môn đó" onSeeAll={() => goTo("/categories")} />
-            <div className="gq-grid gq-board">
-              {subjectCards.map(({ name, count, meta }) => (
-                <HomeGameCard
-                  key={name}
-                  name={name}
-                   icon={<SubjectIcon subject={name} />}
-                  tint={tintFor(name)}
-                  age={`${count} trò chơi`}
-                  ariaLabel={`Xem trò chơi môn ${name}`}
-                  play={() => pickSubject(name)}
-                />
-              ))}
-            </div>
-          </section>
-        )}
 
         {/* ─────────── 1. GAME HỌC TẬP (API) ─────────── */}
         <section className="gq-sect" id="games-section">
