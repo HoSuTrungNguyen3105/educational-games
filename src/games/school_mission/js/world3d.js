@@ -26,8 +26,8 @@ function startW3() {
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(58, 1, .1, 200);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xb9ccff, .95));
-    const sun = new THREE.DirectionalLight(0xfff1d6, .7);
+    scene.add(new THREE.HemisphereLight(0xeaf6ff, 0xffe3b3, 1.05));
+    const sun = new THREE.DirectionalLight(0xffe9c4, .55);
     sun.position.set(-12, 22, 14);
     scene.add(sun);
 
@@ -69,12 +69,20 @@ function startW3() {
         paint(c.getContext("2d"), w, h);
         return new THREE.CanvasTexture(c);
     }
-    /* Biển chữ: sprite luôn quay về phía máy quay */
+    /* Biển chữ: sprite luôn quay về phía máy quay.
+       Chữ tự co lại cho vừa bề ngang canvas (tên dài như "Quản trị hệ thống"
+       trước đây bị cắt mất hai đầu vì tràn khỏi canvas 256px). */
     function sign(text, hex, fontSize, w, h, size) {
         const t = tex(w, h, (cx) => {
-            cx.font = "bold " + fontSize + "px system-ui";
+            let fs = fontSize;
+            cx.font = "bold " + fs + "px system-ui";
+            const tw = cx.measureText(text).width;
+            if (tw > w - 20) {
+                fs = Math.max(15, Math.floor(fs * (w - 20) / tw));
+                cx.font = "bold " + fs + "px system-ui";
+            }
             cx.textAlign = "center"; cx.textBaseline = "middle";
-            cx.lineWidth = 7; cx.strokeStyle = "rgba(20,30,60,.65)";
+            cx.lineWidth = Math.max(4, Math.round(fs / 6.5)); cx.strokeStyle = "rgba(20,30,60,.65)";
             cx.strokeText(text, w / 2, h / 2);
             cx.fillStyle = hex; cx.fillText(text, w / 2, h / 2);
         });
@@ -125,9 +133,9 @@ function startW3() {
     /* ══════ CÂY ══════ */
     function buildTrees() {
         const n = trees.length || 1;
-        const trunk = new THREE.InstancedMesh(cylG, matOf(0x8b5a2b), n);
-        const leafA = new THREE.InstancedMesh(sphG, matOf(0x38b155), n);
-        const leafB = new THREE.InstancedMesh(sphG, matOf(0x4cc866), n);
+        const trunk = new THREE.InstancedMesh(cylG, matOf(0x9c6b40), n);
+        const leafA = new THREE.InstancedMesh(sphG, matOf(0x5cc46e), n);
+        const leafB = new THREE.InstancedMesh(sphG, matOf(0x86da7f), n);
         const m = new THREE.Matrix4();
         trees.forEach((t, i) => {
             const x = xOf(t[0]), z = zOf(t[1]), s = t[2];
@@ -143,31 +151,31 @@ function startW3() {
 
     /* ══════ SÂN TRƯỜNG ══════ */
     function buildOut() {
-        scene.background = new THREE.Color(0x9fd8ff);
-        scene.fog = new THREE.Fog(0x9fd8ff, 40, 170);
+        scene.background = new THREE.Color(0xa9ddff);
+        scene.fog = new THREE.Fog(0xa9ddff, 40, 170);
 
         ground((cx, S) => {
             const gr = cx.createLinearGradient(0, 0, 0, S);
-            gr.addColorStop(0, "#8fdc78"); gr.addColorStop(1, "#6cc15a");
+            gr.addColorStop(0, "#a5e58c"); gr.addColorStop(1, "#7cc964");
             cx.fillStyle = gr; cx.fillRect(0, 0, S, S);
             tufts.forEach(([x, y, r]) => {
-                cx.fillStyle = r > .5 ? "#5fb44e" : "#9be58a";
+                cx.fillStyle = r > .5 ? "#79c468" : "#b4eda0";
                 cx.fillRect(uX(x, S), uY(y, S), 3, 7);
             });
             // hồ nước (vẽ vào nền: 2D cũng không chặn đi lên hồ)
-            cx.fillStyle = "#d7c9a8";
+            cx.fillStyle = "#e3d3ab";
             cx.beginPath(); cx.ellipse(uX(520, S), uY(560, S), 190 / WW * S, 110 / WH * S, 0, 0, 7); cx.fill();
-            cx.fillStyle = "#6cc4ef";
+            cx.fillStyle = "#82d2f7";
             cx.beginPath(); cx.ellipse(uX(520, S), uY(560, S), 172 / WW * S, 95 / WH * S, 0, 0, 7); cx.fill();
             // đường ngang + đường dọc (sân mới 3200 x 2000)
-            wrect(cx, 0, 934, WW, 152, "#b7bcc6", S);
-            wrect(cx, 0, 940, WW, 140, "#d9dde3", S);
-            wrect(cx, 1514, 0, 152, WH, "#b7bcc6", S);
-            wrect(cx, 1520, 0, 140, WH, "#d9dde3", S);
+            wrect(cx, 0, 934, WW, 152, "#d9c9a6", S);
+            wrect(cx, 0, 940, WW, 140, "#f0e5c8", S);
+            wrect(cx, 1514, 0, 152, WH, "#d9c9a6", S);
+            wrect(cx, 1520, 0, 140, WH, "#f0e5c8", S);
             for (let x = 0; x < WW; x += 80) wrect(cx, x, 1000, 40, 8, "rgba(255,255,255,.85)", S);
             // sân gạch trước cổng trường
-            wrect(cx, 1400, 430, 400, 120, "#d9c9a8", S);
-            wrect(cx, 1520, 550, 140, 384, "#c9a77c", S);
+            wrect(cx, 1400, 430, 400, 120, "#e8d9b6", S);
+            wrect(cx, 1520, 550, 140, 384, "#d6ba8d", S);
             flw.forEach(f => {
                 cx.fillStyle = f[2];
                 cx.beginPath(); cx.arc(uX(f[0], S), uY(f[1], S), 3.4, 0, 7); cx.fill();
@@ -181,25 +189,32 @@ function startW3() {
         const wing = (x0, x1) => {
             const w = (x1 - x0) / W3PX, x = xOf((x0 + x1) / 2);
             cube(w, hi, deep, 0xf7e6c2, x, hi / 2, zc);
-            cube(w + .5, .5, deep + .5, 0xd1495b, x, hi + .25, zc);
+            cube(w + .5, .5, deep + .5, 0xe0655f, x, hi + .25, zc);
             for (let i = 0; i < Math.max(1, Math.floor(w / 1.7)); i++) {
                 const wx = x - w / 2 + 1 + i * 1.7;
-                cube(1, 1.1, .12, 0x8fd0f0, wx, 2.1, zS - .1);
-                cube(1, 1.1, .12, 0x8fd0f0, wx, 4.2, zS - .1);
+                cube(1, 1.1, .12, 0xa8dff8, wx, 2.1, zS + .07);
+                cube(1, 1.1, .12, 0xa8dff8, wx, 4.2, zS + .07);
             }
         };
         wing(1120, 1500); wing(1700, 2080);
 
         const tw = (1700 - 1500) / W3PX, tx = xOf(1600);
-        cube(tw, 9.4, deep, 0xc25b49, tx, 4.7, zc);
-        const towerRoof = new THREE.Mesh(coneG, matOf(0x6b3a2a));
+        cube(tw, 9.4, deep, 0xda785c, tx, 4.7, zc);
+        const towerRoof = new THREE.Mesh(coneG, matOf(0x8a5a3b));
         towerRoof.rotation.y = Math.PI / 4;
         const rad = Math.hypot(tw, deep) / 1.25;
         towerRoof.scale.set(rad, 2.6, rad); towerRoof.position.set(tx, 10.7, zc); props.add(towerRoof);
         ball(.8, 0xffffff, tx, 7.4, zS - .1);
+        // kim đồng hồ trên tháp (10:10 cho vui mắt) + tâm đồng hồ — mặt cầu
+        // lồi ra tới zS+.7 nên kim phải nằm ngay trước mặt đó mới thấy được
+        const handH = cube(.09, .48, .05, 0x2c3e66, tx - .13, 7.53, zS + .7);
+        handH.rotation.z = -.9;
+        const handM = cube(.07, .62, .05, 0x2c3e66, tx + .16, 7.56, zS + .7);
+        handM.rotation.z = .95;
+        ball(.09, 0x2c3e66, tx, 7.4, zS + .72);
         cube(1.5, .35, .2, 0x2c3e66, tx, 5.6, zS - .05);
         const banner = sign("TRƯỜNG TIỂU HỌC VUI VẺ", "#ffd23f", 46, 512, 112, 1.5);
-        banner.position.set(tx, 5.6, zS - .25); banner.userData.y = 5.6; marks.add(banner);
+        banner.position.set(tx, 5.6, zS + .3); banner.userData.y = 5.6; marks.add(banner);
         cube(3.2, .3, 1, 0xcfcfd6, tx, .15, zS + .5);          // bậc thềm
         // Cột cờ trung tâm sân
         const m = new THREE.Mesh(cylG, matOf(0xdddddd));
@@ -209,19 +224,19 @@ function startW3() {
         buildTrees();
 
         // Đài phun nước lớn bên phải sân
-        const basin = new THREE.Mesh(cylG, matOf(0x4fa3d1));
+        const basin = new THREE.Mesh(cylG, matOf(0x74b9e8));
         basin.scale.set(1.8, .6, 1.8); basin.position.set(xOf(2780), .3, zOf(760)); props.add(basin);
-        const jet = new THREE.Mesh(cylG, matOf(0x00d2ff));
+        const jet = new THREE.Mesh(cylG, matOf(0x8fdcff));
         jet.scale.set(.35, 1.7, .35); jet.position.set(xOf(2780), 1.25, zOf(760)); props.add(jet);
 
         // Ghế đá + đèn sân
         [[900, 900], [2200, 900], [1100, 1180], [2400, 1180], [320, 1160]].forEach(([bx, by]) => {
-            cube(1.5, .16, .45, 0xb0bec5, xOf(bx), .5, zOf(by));
-            cube(.18, .45, .18, 0x78909c, xOf(bx) - .6, .22, zOf(by));
-            cube(.18, .45, .18, 0x78909c, xOf(bx) + .6, .22, zOf(by));
+            cube(1.5, .16, .45, 0xc7d6e2, xOf(bx), .5, zOf(by));
+            cube(.18, .45, .18, 0x8fa8bc, xOf(bx) - .6, .22, zOf(by));
+            cube(.18, .45, .18, 0x8fa8bc, xOf(bx) + .6, .22, zOf(by));
         });
         [[1480, 700], [1720, 700], [1380, 1180], [1820, 1180]].forEach(([lx, ly]) => {
-            const post = new THREE.Mesh(cylG, matOf(0x78909c));
+            const post = new THREE.Mesh(cylG, matOf(0x8fa8bc));
             post.scale.set(.07, 3, .07); post.position.set(xOf(lx), 1.5, zOf(ly)); props.add(post);
             ball(.16, 0xfff176, xOf(lx), 3.05, zOf(ly));
         });
@@ -278,7 +293,7 @@ function startW3() {
                         const d2 = emojiSprite(e, .9);
                         d2.position.set(xOf(p.x + p.w * ox), .55, zOf(p.y + p.h * oy)); props.add(d2);
                     });
-                    const lv = sign(`${pet.name} · Lv ${pet.level}`, "#fff3c4", 40, 512, 96, .9);
+                    const lv = sign(`${pet.name} · Lv ${pet.level}`, "#fff3c4", 40, 512, 96, .75);
                     lv.position.set(xOf(p.x + p.w / 2), 2.6, zOf(p.y + 60)); lv.userData.y = 2.6; marks.add(lv);
                 } else if (p.id === "gym") {
                     [["⚽", .18, .55], ["🏀", .55, .3], ["🏃", .78, .7], ["🥇", .3, .8]].forEach(([e, ox, oy]) => {
@@ -346,10 +361,10 @@ function startW3() {
         [[360, 430], [760, 430], [1060, 430], [360, 620], [760, 620], [1060, 620]].forEach(([tx0, ty0], i) => {
             const x = xOf(tx0), z = zOf(ty0);
             cube(2.6, .16, 1.5, 0xc98a4b, x, .8, z);
-            cube(.16, .8, .16, 0x8b5a2b, x - 1, .4, z - .5);
-            cube(.16, .8, .16, 0x8b5a2b, x + 1, .4, z - .5);
-            cube(.16, .8, .16, 0x8b5a2b, x - 1, .4, z + .5);
-            cube(.16, .8, .16, 0x8b5a2b, x + 1, .4, z + .5);
+            cube(.16, .8, .16, 0x9c6b40, x - 1, .4, z - .5);
+            cube(.16, .8, .16, 0x9c6b40, x + 1, .4, z - .5);
+            cube(.16, .8, .16, 0x9c6b40, x - 1, .4, z + .5);
+            cube(.16, .8, .16, 0x9c6b40, x + 1, .4, z + .5);
             cube(.9, .1, .6, 0x90a4ae, x - 1.9, .55, z);
             cube(.9, .1, .6, 0x90a4ae, x + 1.9, .55, z);
             const food = emojiSprite(i % 2 ? "🍱" : "🍜", .55);
@@ -500,7 +515,7 @@ function startW3() {
         if (r === "lib") {
             [70, 810].forEach(bx0 => {
                 const x = xOf(bx0 + 60), z = zOf(220);
-                cube(2.7, 3.1, .8, 0x8b5a2b, x, 1.55, z);
+                cube(2.7, 3.1, .8, 0x9c6b40, x, 1.55, z);
                 for (let i = 0; i < 2; i++) for (let j = 0; j < 6; j++)
                     cube(.3, .9, .5, [0xe17055, 0xfdcb6e, 0x74b9ff, 0x55b36a, 0xe07aa8, 0x8f7ae0][(i + j) % 6],
                         x - 1.1 + j * .44, 1 + i * 1.2, z + .18);
@@ -557,8 +572,8 @@ function startW3() {
         ball(.035, 0x222244, .075, .01, -.2, head);
         if (hat) { const e = emojiSprite(hat, .5); e.position.set(0, .4, -.02); head.add(e); }
         if (name) {
-            const n = sign(name, "#ffffff", 46, 256, 88, .62);
-            n.position.set(0, 1.8, 0); root.add(n);
+            const n = sign(name, "#ffffff", 46, 512, 96, .44);
+            n.position.set(0, 1.92, 0); root.add(n);
         }
         return kid;
     }
@@ -647,8 +662,8 @@ function startW3() {
 
         const kid = { root, body, face: 0, isStar: true, baseY: .82, legL, legR, armL, armR };
         if (name) {
-            const n = sign(name, "#ffffff", 46, 256, 88, .62);
-            n.position.set(0, 1.75, 0); root.add(n);
+            const n = sign(name, "#ffffff", 46, 512, 96, .44);
+            n.position.set(0, 1.88, 0); root.add(n);
         }
         return kid;
     }
@@ -820,9 +835,14 @@ function startW3() {
         yaw += Math.atan2(Math.sin(yawT - yaw), Math.cos(yawT - yaw)) * Math.min(1, dt * ease);
 
         const px = xOf(me.x), pz = zOf(me.y);
-        camTarget.set(px, 1.25, pz);
+        // Màn hình rộng: lệch cả camera lẫn điểm nhìn sang trái một chút để
+        // nhân vật + nhãn tên nằm lệch về phía phải, không bị bảng Nhiệm vụ
+        // ở góc trái che (hướng nhìn và khoảng cách sau lưng giữ nguyên).
+        const off = (typeof W !== "undefined" && W >= 1000) ? .45 : 0;
+        const ox = -off * Math.cos(yaw), oz = off * Math.sin(yaw);
+        camTarget.set(px + ox, 1.25, pz + oz);
         const cp = Math.cos(pit) * dist;
-        camWant.set(px + Math.sin(yaw) * cp, 1.25 + Math.sin(pit) * dist, pz + Math.cos(yaw) * cp);
+        camWant.set(px + ox + Math.sin(yaw) * cp, 1.25 + Math.sin(pit) * dist, pz + oz + Math.cos(yaw) * cp);
         if (!settled) { camera.position.copy(camWant); settled = true; }
         else camera.position.lerp(camWant, Math.min(1, dt * 8));
         camera.lookAt(camTarget);
@@ -877,7 +897,7 @@ function startW3() {
         }
         if (ftime > 0) tx("⏱ " + Math.ceil(ftime) + "s  🌸 còn " + flowers.length, W / 2, 90, 20, "#fff", "rgba(0,0,0,.6)");
         const v = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .45, W / 2, H / 2, Math.max(W, H) * .75);
-        v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,30,.3)");
+        v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(40,30,80,.16)");
         g.fillStyle = v; g.fillRect(0, 0, W, H);
         if (fade > 0) { g.fillStyle = "rgba(0,0,0," + fade + ")"; g.fillRect(0, 0, W, H); }
     }
