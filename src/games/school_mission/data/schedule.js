@@ -22,7 +22,7 @@ window.__SCHOOL_CONFIG__ = {
   earlyMinutes: 5,              // cho vào lớp sớm bao nhiêu phút
   graceMinutes: 10,             // cho vào muộn bao nhiêu phút sau khi hết tiết
   notifyBeforeMinutes: 2,       // báo trước giờ học
-  autoEnterClass: true,         // đến giờ tự hiện hộp thoại "Vào học"
+  autoEnterClass: false,        // đến giờ KHÔNG tự đưa bé vào lớp — mũi tên chỉ đường dẫn bé tự đi vào lớp
   allowFreePractice: true,      // true = ngoài giờ vẫn được luyện tập tự do
   requireOnTimeForLesson: true, // true + allowFreePractice=false => chỉ học đúng giờ
   timetable: TKB
