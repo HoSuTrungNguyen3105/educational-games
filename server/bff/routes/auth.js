@@ -38,6 +38,25 @@ function generateCsrfToken() {
 }
 
 /**
+ * Resolve the BFF session id for a request.
+ * Primary: HttpOnly cookie. Fallback: `x-bff-session` header.
+ *
+ * The header path exists for clients whose browser will not persist or
+ * send the session cookie: the SPA runs on a different site than this BFF
+ * (GitHub Pages → Render), so the cookie is a cross-site ("third-party")
+ * cookie. Android Chrome honours SameSite=None and keeps it, but WebKit
+ * (iOS Safari and installed PWAs) blocks third-party cookies, so after
+ * the app restarts the cookie is gone and the user looks logged out even
+ * though the server-side session is still valid. For those clients the
+ * SPA stores the session id in its own first-party localStorage (which
+ * iOS does keep for the app's own origin) and sends it as this header.
+ * Same session record, same revocation and 30-day expiry either way.
+ */
+function resolveSessionId(req) {
+  return req.cookies?.[config.sessionCookieName] || req.headers["x-bff-session"] || null;
+}
+
+/**
  * Set session cookie (HttpOnly, Secure, SameSite=Lax)
  */
 function setSessionCookie(res, sessionId) {
@@ -153,8 +172,12 @@ const user = backendData.user;
     setSessionCookie(res, sessionId);
     const csrfToken = generateCsrfToken();
     setCsrfCookie(res, csrfToken);
-    
-    // Return user info (NO tokens in response)
+
+    // Return user info + the session id itself. The id is NOT an access
+    // token (backend JWTs stay server-side); it is the opaque, revocable
+    // session key the cookie carries. The SPA keeps it in localStorage
+    // and presents it via the x-bff-session header on browsers that drop
+    // the cross-site cookie (iOS) — see resolveSessionId above.
     sendSuccess(res, {
       user: {
         id: user.id,
@@ -164,6 +187,7 @@ const user = backendData.user;
         role: user.role,
         pet: user.pet,
       },
+      sessionToken: sessionId,
       csrfToken, // Also return CSRF token in body for SPA to use in header
     });
   } catch (e) {
@@ -215,7 +239,7 @@ const user = backendData.user;
     setSessionCookie(res, sessionId);
     const csrfToken = generateCsrfToken();
     setCsrfCookie(res, csrfToken);
-    
+
     sendSuccess(res, {
       user: {
         id: user.id,
@@ -225,6 +249,7 @@ const user = backendData.user;
         role: user.role,
         pet: user.pet,
       },
+      sessionToken: sessionId, // See login — header fallback for iOS
       csrfToken,
     }, "register.success", 201);
   } catch (e) {
@@ -239,7 +264,7 @@ const user = backendData.user;
  */
 router.post("/logout", async (req, res) => {
   try {
-    const sessionId = req.cookies?.[config.sessionCookieName];
+    const sessionId = resolveSessionId(req);
     let session = null;
     
     if (sessionId) {
@@ -290,7 +315,7 @@ router.post("/logout", async (req, res) => {
  */
 router.post("/refresh", async (req, res) => {
   try {
-    const sessionId = req.cookies?.[config.sessionCookieName];
+    const sessionId = resolveSessionId(req);
     if (!sessionId) {
       return sendError(res, "Không có phiên đăng nhập", 401);
     }
@@ -376,7 +401,7 @@ const newAccessToken = backendData.token;
  */
 router.get("/me", async (req, res) => {
   try {
-    const sessionId = req.cookies?.[config.sessionCookieName];
+    const sessionId = resolveSessionId(req);
     if (!sessionId) {
       return sendError(res, "Chưa đăng nhập", 401);
     }
@@ -463,7 +488,7 @@ function sessionUser(session) {
  */
 router.post("/game-token", async (req, res) => {
   try {
-    const sessionId = req.cookies?.[config.sessionCookieName];
+    const sessionId = resolveSessionId(req);
     if (!sessionId) {
       return sendError(res, "Chưa đăng nhập", 401);
     }
