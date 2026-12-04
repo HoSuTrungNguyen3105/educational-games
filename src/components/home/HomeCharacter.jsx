@@ -10,13 +10,20 @@
  * svgAvatarMotion.css) kèm bong bóng thoại "Xin chào bé!"; nhận
  * `celebrateKey` từ trang chủ để nhảy ăn mừng khi bé điểm danh xong.
  *
+ * Nút "3D" ở góc nhân vật: chuyển sang mô hình bé trai 3D
+ * (BoyCharacter3D, nạp lười — file GLB 15 MB chỉ tải khi bé bấm xem),
+ * chạy lặp đứng nhún → vẫy tay → nhảy; bấm vào thì phát lại đoạn vẫy.
+ * Nút "2D" quay về nhân vật thường. Tải 3D lỗi thì tự về 2D.
+ *
  * Chỉ hiện khi đã đăng nhập — khách giữ nguyên hero như cũ. Trên mobile
  * (≤820px) hero desktop ẩn theo layout ảnh mẫu riêng nên khối này cũng
  * không hiện; nhân vật vẫn sống động trong màn tuỳ chỉnh ở mọi thiết bị.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import CharacterStage from "../character/CharacterStage.jsx";
 import { resolveOutfit, outfitName } from "../../lib/dressUpAvatar.js";
+
+const BoyCharacter3D = lazy(() => import("../character/BoyCharacter3D.jsx"));
 
 export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
   const user = userAuth?.user || null;
@@ -28,6 +35,7 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
 
   const [mood, setMood] = useState("wave");
   const [greeting, setGreeting] = useState(false);
+  const [mode, setMode] = useState("2d"); // 2d | 3d
   const idleTimer = useRef(null);
   useEffect(() => {
     if (!user) return undefined;
@@ -74,13 +82,37 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
           <span className="absolute -bottom-[7px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b-2 border-r-2 border-amber-200 bg-white" aria-hidden="true" />
         </div>
       )}
-      <CharacterStage
-        bodyId={outfit.body}
-        accessories={outfit}
-        mood={mood}
-        celebrateKey={celebrateKey}
-        label={name}
-      />
+      {mode === "3d" ? (
+        <Suspense
+          fallback={
+            <div className="flex h-full w-full items-center justify-center px-2 text-center text-[12px] font-bold text-slate-500">
+              Đang tải nhân vật 3D…
+            </div>
+          }
+        >
+          <BoyCharacter3D onError={() => setMode("2d")} />
+        </Suspense>
+      ) : (
+        <CharacterStage
+          bodyId={outfit.body}
+          accessories={outfit}
+          mood={mood}
+          celebrateKey={celebrateKey}
+          label={name}
+        />
+      )}
+      <button
+        type="button"
+        className="absolute -bottom-2 right-0 z-20 rounded-full border-2 border-amber-200 bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-slate-600 shadow-[0_3px_10px_rgba(120,80,10,.20)] transition hover:bg-amber-50"
+        aria-label={mode === "3d" ? "Xem nhân vật 2D" : "Xem nhân vật 3D"}
+        title={mode === "3d" ? "Xem nhân vật 2D" : "Xem nhân vật 3D"}
+        onClick={(e) => {
+          e.stopPropagation();
+          setMode(mode === "3d" ? "2d" : "3d");
+        }}
+      >
+        {mode === "3d" ? "🎨 2D" : "🧊 3D"}
+      </button>
     </div>
   );
 }
