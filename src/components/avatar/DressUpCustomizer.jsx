@@ -101,6 +101,10 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
   }, [kind]);
 
   function stagePointerDown(e) {
+    /* Bấm trúng nút trên sân khấu (xoay, 2D/3D…) thì KHÔNG bắt đầu kéo:
+     * setPointerCapture sẽ chiếm luôn pointerup về phía sân khấu, nút
+     * không bao giờ nhận được click → bấm mà không có tác dụng. */
+    if (e.target.closest("button")) return;
     dragRef.current = { x: e.clientX, turn: turnX };
     e.currentTarget.setPointerCapture?.(e.pointerId);
   }
