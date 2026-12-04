@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduPlay - Nền tảng học tập qua trò chơi cho tiểu học</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fefcf7;
+  --surface: #ffffff;
+  --ink: #1e293b;
+  --muted: #64748b;
+  --primary: #3b82f6;
+  --primary-soft: #dbeafe;
+  --accent: #f59e0b;
+  --accent-soft: #fef3c7;
+  --success: #10b981;
+  --success-soft: #d1fae5;
+  --rose: #f43f5e;
+  --rose-soft: #ffe4e6;
+  --purple: #8b5cf6;
+  --purple-soft: #ede9fe;
+  --line: rgba(30, 41, 59, 0.08);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --shadow: 0 1px 2px rgba(0,0,0,0.04), 0 8px 24px -10px rgba(0,0,0,0.15);
+  --shadow-lg: 0 1px 2px rgba(0,0,0,0.04), 0 20px 40px -12px rgba(0,0,0,0.18);
+  --step--1: clamp(0.85rem, 0.82rem + 0.2vw, 0.95rem);
+  --step-0: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+  --step-1: clamp(1.25rem, 1.1rem + 0.8vw, 1.75rem);
+  --step-2: clamp(1.6rem, 1.3rem + 1.6vw, 2.75rem);
+  --step-3: clamp(2.2rem, 1.6rem + 3vw, 4rem);
+  --space: clamp(1rem, 0.7rem + 1.5vw, 2rem);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: "Quicksand", "Nunito", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.7;
+  font-size: var(--step-0);
+}
+
+h1, h2, h3, h4 {
+  font-family: "Nunito", "Quicksand", sans-serif;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+a { color: var(--primary); text-decoration: none; }
+
+img { max-width: 100%; display: block; }
+
+.container {
+  width: 92%;
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+/* Header */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+header .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 0;
+}
+
+.logo {
+  font-family: "Nunito", sans-serif;
+  font-weight: 900;
+  font-size: 1.6rem;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.logo-icon {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, var(--primary), var(--purple));
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 1.1rem;
+}
+
+nav a {
+  color: var(--muted);
+  font-weight: 700;
+  margin-left: 1.8rem;
+  font-size: 0.95rem;
+  transition: color 0.2s;
+}
+nav a:hover { color: var(--primary); }
+
+/* Hero */
+.hero {
+  padding: calc(var(--space) * 3) 0 calc(var(--space) * 2.5);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 10% 20%, var(--primary-soft) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, var(--accent-soft) 0%, transparent 40%),
+    radial-gradient(circle at 50% 50%, var(--success-soft) 0%, transparent 30%);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.hero .container {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: calc(var(--space) * 2);
+  align-items: center;
+  position: relative;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--accent-soft);
+  color: #92400e;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  margin-bottom: 1rem;
+}
+
+.hero h1 {
+  font-size: var(--step-3);
+  margin-bottom: 1rem;
+  background: linear-gradient(135deg, var(--ink), var(--primary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero p {
+  color: var(--muted);
+  font-size: var(--step-0);
+  max-width: 46ch;
+  margin-bottom: 1.8rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.8rem;
+  border-radius: var(--radius-sm);
+  font-weight: 800;
+  font-size: 0.95rem;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.2s;
+  font-family: inherit;
+}
+
+.btn:hover { transform: translateY(-2px); }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--purple));
+  color: #fff;
+  box-shadow: 0 8px 20px -8px var(--primary);
+}
+
+.btn-ghost {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  margin-left: 0.75rem;
+}
+
+.hero-visual {
+  position: relative;
+  min-height: 320px;
+}
+
+.floating-card {
+  position: absolute;
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 1.2rem;
+  box-shadow: var(--shadow-lg);
+  animation: float 5s ease-in-out infinite;
+}
+
+.floating-card:nth-child(1) {
+  top: 5%;
+  left: 5%;
+  border-left: 5px solid var(--success);
+  animation-delay: 0s;
+}
+.floating-card:nth-child(2) {
+  top: 35%;
+  right: 0%;
+  border-left: 5px solid var(--rose);
+  animation-delay: 1.5s;
+}
+.floating-card:nth-child(3) {
+  bottom: 5%;
+  left: 15%;
+  border-left: 5px solid var(--accent);
+  animation-delay: 3s;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+.card-tag {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-bottom: 0.25rem;
+}
+
+.card-title {
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+/* Sections */
+section {
+  padding: calc(var(--space) * 2.5) 0;
+}
+
+.section-header {
+  text-align: center;
+  max-width: 56ch;
+  margin: 0 auto calc(var(--space) * 1.5);
+}
+
+.section-header h2 {
+  font-size: var(--step-2);
+  margin-bottom: 0.6rem;
+}
+
+.section-header p {
+  color: var(--muted);
+}
+
+/* Users */
+.user-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--space) * 1.2);
+}
+
+.user-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: calc(var(--space) * 1.1);
+  box-shadow: var(--shadow);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.user-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+.user-card .icon-wrap {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 1.4rem;
+  margin-bottom: 1rem;
+}
+
+.user-card.teacher .icon-wrap { background: var(--primary-soft); }
+.user-card.student .icon-wrap { background: var(--rose-soft); }
+
+.user-card h3 {
+  font-size: var(--step-1);
+  margin-bottom: 0.5rem;
+}
+
+.user-card ul {
+  list-style: none;
+  margin-top: 0.8rem;
+}
+
+.user-card li {
+  padding: 0.35rem 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.user-card li::before {
+  content: "✓";
+  color: var(--success);
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+/* Games */
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: calc(var(--space) * 0.9);
+}
+
+.game-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: calc(var(--space) * 0.9);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+  transition: transform 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.game-card:hover { transform: translateY(-5px); }
+
+.game-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: var(--card-accent, var(--primary));
+}
+
+.game-card:nth-child(1) { --card-accent: var(--rose); }
+.game-card:nth-child(2) { --card-accent: var(--primary); }
+.game-card:nth-child(3) { --card-accent: var(--success); }
+.game-card:nth-child(4) { --card-accent: var(--accent); }
+.game-card:nth-child(5) { --card-accent: var(--purple); }
+.game-card:nth-child(6) { --card-accent: #06b6d4; }
+
+.game-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  font-size: 1.6rem;
+  margin-bottom: 1rem;
+  background: var(--icon-bg, var(--primary-soft));
+}
+
+.game-card:nth-child(1) .game-icon { --icon-bg: var(--rose-soft); }
+.game-card:nth-child(2) .game-icon { --icon-bg: var(--primary-soft); }
+.game-card:nth-child(3) .game-icon { --icon-bg: var(--success-soft); }
+.game-card:nth-child(4) .game-icon { --icon-bg: var(--accent-soft); }
+.game-card:nth-child(5) .game-icon { --icon-bg: var(--purple-soft); }
+.game-card:nth-child(6) .game-icon { --icon-bg: #cffafe; }
+
+.game-card h3 {
+  font-size: 1.15rem;
+  margin-bottom: 0.4rem;
+}
+
+.game-card p {
+  font-size: 0.9rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.game-meta {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+.tag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+}
+
+/* Features */
+.features {
+  background: linear-gradient(180deg, var(--bg) 0%, #f0f9ff 50%, var(--bg) 100%);
+}
+
+.feature-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: calc(var(--space) * 0.9);
+}
+
+.feature-item {
+  display: flex;
+  gap: 1rem;
+  background: var(--surface);
+  padding: 1.2rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+
+.feature-num {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--primary), var(--purple));
+  color: #fff;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-size: 0.9rem;
+}
+
+.feature-item h4 {
+  font-size: 1.05rem;
+  margin-bottom: 0.25rem;
+}
+
+.feature-item p {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* Tech */
+.tech-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.tech-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 1.2rem;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.tech-card h4 {
+  font-size: 1rem;
+  margin: 0.6rem 0 0.3rem;
+}
+
+.tech-card p {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* Revenue */
+.revenue-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.rev-card {
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  padding: 1.2rem;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  border-top: 4px solid var(--rev-color, var(--primary));
+}
+
+.rev-card:nth-child(1) { --rev-color: var(--success); }
+.rev-card:nth-child(2) { --rev-color: var(--accent); }
+.rev-card:nth-child(3) { --rev-color: var(--rose); }
+.rev-card:nth-child(4) { --rev-color: var(--purple); }
+
+.rev-card h4 {
+  font-size: 1rem;
+  margin-bottom: 0.4rem;
+}
+
+.rev-card p {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+/* Footer */
+footer {
+  background: var(--ink);
+  color: #94a3b8;
+  padding: 2.5rem 0;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+footer .logo { color: #fff; margin-bottom: 0.5rem; justify-content: center; }
+
+/* Responsive */
+@media (max-width: 720px) {
+  .hero .container { grid-template-columns: 1fr; }
+  .hero-visual { min-height: 260px; order: -1; }
+  .user-grid { grid-template-columns: 1fr; }
+  nav { display: none; }
+  .btn-ghost { margin-left: 0; margin-top: 0.6rem; display: flex; width: fit-content; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-card { animation: none; }
+}
+
+@media print {
+  body { background: #fff; }
+  .no-print { display: none; }
+  .hero-bg { display: none; }
+  section { padding: 1.2rem 0; }
+}
+@page { size: A4; margin: 16mm; }
+</style>
+</head>
+<body>
+
+<header class="no-print">
+  <div class="container">
+    <div class="logo"><div class="logo-icon">🎓</div> EduPlay</div>
+    <nav>
+      <a href="#concept">Ý tưởng</a>
+      <a href="#users">Đối tượng</a>
+      <a href="#games">Trò chơi</a>
+      <a href="#features">Tính năng</a>
+      <a href="#tech">Công nghệ</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="container">
+    <div>
+      <div class="hero-badge">⭐ Dành cho tiểu học</div>
+      <h1>Học mà chơi, chơi mà học</h1>
+      <p>Nền tảng giáo dục kết hợp trò chơi tương tác giúp giáo viên dạy dễ dàng và học sinh tiểu học học say mê. Thiết kế cho lớp học Việt Nam.</p>
+      <div>
+        <a href="#concept" class="btn btn-primary">Khám phá ý tưởng</a>
+        <a href="#games" class="btn btn-ghost">Xem trò chơi</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="floating-card">
+        <div class="card-tag">Bảng xếp hạng</div>
+        <div class="card-title">🥇 Lớp 3A - 2,450 điểm</div>
+      </div>
+      <div class="floating-card">
+        <div class="card-tag">Nhiệm vụ hôm nay</div>
+        <div class="card-title">🔥 Hoàn thành 5 bài toán</div>
+      </div>
+      <div class="floating-card">
+        <div class="card-tag">Thành tích</div>
+        <div class="card-title">🏆 Huy hiệu "Toán học sư"</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="concept">
+  <div class="container">
+    <div class="section-header">
+      <h2>🎯 Concept: "EduPlay Classroom"</h2>
+      <p>Một nền tảng all-in-one nơi giáo viên tạo bài học kèm trò chơi trong vài phút, học sinh tham gia bằng mã lớp đơn giản, không cần cài đặt.</p>
+    </div>
+    <div class="user-grid">
+      <div class="user-card teacher">
+        <div class="icon-wrap">👩‍🏫</div>
+        <h3>Dành cho Giáo viên</h3>
+        <p>Giảm 70% thời gian chuẩn bị bài tập tương tác. Theo dõi tiến độ lớp theo thời gian thực.</p>
+        <ul>
+          <li>Tạo phòng học & mã tham gia cho học sinh</li>
+          <li>Chọn trò chơi từ kho mẫu có sẵn</li>
+          <li>Giao bài tập về nhà dạng "nhiệm vụ"</li>
+          <li>Xem báo cáo điểm yếu từng học sinh</li>
+          <li>Tự động chấm điểm & tạo bảng xếp hạng</li>
+        </ul>
+      </div>
+      <div class="user-card student">
+        <div class="icon-wrap">🎒</div>
+        <h3>Dành cho Học sinh Tiểu học</h3>
+        <p>Học qua chơi với giao diện màu sắc, nhân vật dễ thương, phần thưởng và huy hiệu.</p>
+        <ul>
+          <li>Vào lớp bằng mã 6 chữ số từ thầy cô</li>
+          <li>Chọn nhân vật avatar & sưu tầm trang phục</li>
+          <li>Tham gia trò chơi theo nhóm hoặc cá nhân</li>
+          <li>Nhận huy hiệu, sao vàng, thành tích</li>
+          <li>Làm bài tập về nhà dưới dạng "phiêu lưu"</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="games" style="background:#f8fafc;">
+  <div class="container">
+    <div class="section-header">
+      <h2>🎮 6 Trò chơi học tập cốt lõi</h2>
+      <p>Mỗi trò chơi được thiết kế để dạy một kỹ năng cụ thể, có thể tùy chỉnh nội dung bởi giáo viên.</p>
+    </div>
+    <div class="games-grid">
+      <div class="game-card">
+        <div class="game-icon">⚡</div>
+        <h3>Đua Kim Cương (Quiz Rush)</h3>
+        <p>Học sinh trả lời câu hỏi trắc nghiệm nhanh nhất có thể. Càng đúng nhiều, nhân vật chạy càng nhanh về đích.</p>
+        <div class="game-meta">
+          <span class="tag">Toán</span>
+          <span class="tag">Khoa học</span>
+          <span class="tag">Tiếng Việt</span>
+        </div>
+      </div>
+      <div class="game-card">
+        <div class="game-icon">🔗</div>
+        <h3>Nối Thông Minh (Match Master)</h3>
+        <p>Nối câu hỏi ở cột trái với đáp án ở cột phải. Hình ảnh sinh động, có tính giờ tạo cảm giác hồi hộp.</p>
+        <div class="game-meta">
+          <span class="tag">Từ vựng</span>
+          <span class="tag">Phép cộng trừ</span>
+        </div>
+      </div>
+      <div class="game-card">
+        <div class="game-icon">🧩</div>
+        <h3>Thử Thách Xếp Hình (Puzzle Quest)</h3>
+        <p>Xếp các mảnh ghép để hoàn thành bức tranh, mỗi mảnh đúng mở khóa một phần của câu chuyện hoặc bài học.</p>
+        <div class="game-meta">
+          <span class="tag">Lịch sử</span>
+          <span class="tag">Địa lý</span>
+        </div>
+      </div>
+      <div class="game-card">
+        <div class="game-icon">🏰</div>
+        <h3>Bảo vệ Lâu đài (Tower Defense Math)</h3>
+        <p>Trả lời đúng phép toán để xây tháp phòng thủ, ngăn quái vật vào lâu đài. Càng khó càng nhiều điểm.</p>
+        <div class="game-meta">
+          <span class="tag">Toán học</span>
+          <span class="tag">Tư duy</span>
+        </div>
+      </div>
+      <div class="game-card">
+        <div class="game-icon">🎭</div>
+        <h3>Kịch Câu Chuyện (Story Drama)</h3>
+        <p>Học sinh chọn hành động trong câu chuyện tương tác, mỗi lựa chọn dạy một bài học đạo đức hoặc kỹ năng sống.</p>
+        <div class="game-meta">
+          <span class="tag">Đạo đức</span>
+          <span class="tag">Kỹ năng sống</span>
+        </div>
+      </div>
+      <div class="game-card">
+        <div class="game-icon">👥</div>
+        <h3>Đội Nhóm Vượt Ải (Team Challenge)</h3>
+        <p>Lớp chia thành đội, mỗi thành viên làm 1 phần của bài toán lớn. Khuyến khích hợp tác thay vì cạnh tranh.</p>
+        <div class="game-meta">
+          <span class="tag">Hợp tác</span>
+          <span class="tag">Tổng hợp</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="features">
+  <div class="container">
+    <div class="section-header">
+      <h2>✨ Tính năng nổi bật</h2>
+      <p>Điều làm nên sự khác biệt so với các nền tảng học tập thông thường.</p>
+    </div>
+    <div class="feature-list">
+      <div class="feature-item">
+        <div class="feature-num">1</div>
+        <div>
+          <h4>Phòng học ảo trong 30 giây</h4>
+          <p>Giáo viên tạo phòng, hệ thống tự tạo mã 6 chữ số. Học sinh nhập mã là vào ngay, không cần đăng ký email.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-num">2</div>
+        <div>
+          <h4>Kho bài tập theo chuẩn Bộ GD&ĐT</h4>
+          <p>Sẵn có hàng nghìn câu hỏi được phân loại theo lớp, môn, bài học trong sách giáo khoa Việt Nam.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-num">3</div>
+        <div>
+          <h4>Bảng xếp hạng & huy hiệu động lực</h4>
+          <p>Học sinh nhận sao vàng, huy hiệu "Nhà vô địch Toán", "Đọc sách siêu tốc"... tạo động lực học tập lâu dài.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-num">4</div>
+        <div>
+          <h4>Báo cáo tiến độ thông minh</h4>
+          <p>Giáo viên xem biểu đồ heatmap: học sinh nào yếu phần nào, lớp nào cần ôn tập thêm chủ đề gì.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-num">5</div>
+        <div>
+          <h4>Bài tập về nhà dạng "phiêu lưu"</h4>
+          <p>Thay vì worksheet khô khan, học sinh nhận nhiệm vụ trong game: "Giúp thỏ con tìm cà rốt bằng cách làm 10 bài toán".</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-num">6</div>
+        <div>
+          <h4>Chế độ luyện tập cá nhân</h4>
+          <p>AI gợi ý bài tập phù hợp trình độ từng học sinh, không để bé nào bị bỏ lại phía sau.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tech">
+  <div class="container">
+    <div class="section-header">
+      <h2>🛠 Tech Stack đề xuất</h2>
+      <p>Phù hợp cho MVP nhanh, chi phí thấp, dễ scale khi có nhiều người dùng.</p>
+    </div>
+    <div class="tech-grid">
+      <div class="tech-card">
+        <div style="font-size:2rem;">⚛️</div>
+        <h4>Frontend</h4>
+        <p>Next.js 14 + TypeScript + Tailwind CSS. Hỗ trợ SSR, tốc độ cao, SEO tốt.</p>
+      </div>
+      <div class="tech-card">
+        <div style="font-size:2rem;">▲</div>
+        <h4>Backend / API</h4>
+        <p>Next.js API Routes hoặc NestJS. RESTful + WebSocket cho realtime.</p>
+      </div>
+      <div class="tech-card">
+        <div style="font-size:2rem;">🐘</div>
+        <h4>Database</h4>
+        <p>PostgreSQL (dữ liệu có cấu trúc) + Redis (cache & realtime leaderboard).</p>
+      </div>
+      <div class="tech-card">
+        <div style="font-size:2rem;">☁️</div>
+        <h4>Deploy</h4>
+        <p>Vercel (frontend) + Railway/Render (backend + DB). Chi phí ban đầu ~$0-20/tháng.</p>
+      </div>
+      <div class="tech-card">
+        <div style="font-size:2rem;">🎨</div>
+        <h4>Game Engine Web</h4>
+        <p>Phaser 3 hoặc PixiJS cho mini-game mượt mà trên browser.</p>
+      </div>
+      <div class="tech-card">
+        <div style="font-size:2rem;">🔐</div>
+        <h4>Auth</h4>
+        <p>Clerk hoặc NextAuth. Học sinh dùng mã lớp, GV đăng nhập bằng Google.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:#f8fafc;">
+  <div class="container">
+    <div class="section-header">
+      <h2>💰 Mô hình kinh doanh</h2>
+      <p>Freemium cho giáo viên, premium cho trường học. Học sinh luôn miễn phí.</p>
+    </div>
+    <div class="revenue-options">
+      <div class="rev-card">
+        <h4>🍀 Freemium cho GV</h4>
+        <p>3 phòng học/tháng, 30 HS/phòng, 5 trò chơi cơ bản miễn phí. Đủ để dùng thử và yêu thích.</p>
+      </div>
+      <div class="rev-card">
+        <h4>🏫 License Trường học</h4>
+        <p>Trường mua gói năm: toàn bộ GV và HS không giới hạn. Báo cáo quản lý cấp trường.</p>
+      </div>
+      <div class="rev-card">
+        <h4>👑 Pro cho GV cá nhân</h4>
+        <p>$8/tháng: phòng không giới hạn, kho trò chơi đầy đủ, báo cáo nâng cao, xuất Excel điểm.</p>
+      </div>
+      <div class="rev-card">
+        <h4>🎒 Nội dung Premium</h4>
+        <p>Bộ đề ôn thi, bài tập nâng cao, kho nhân vật & trang phục đặc biệt trong game.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="section-header">
+      <h2>🚀 Lộ trình MVP (8 tuần)</h2>
+      <p>Từ ý tưởng đến sản phẩm đầu tiên có thể dùng thử trong lớp học thực tế.</p>
+    </div>
+    <div class="feature-list">
+      <div class="feature-item">
+        <div class="feature-num">1</div>
+        <div>
+          <h4>Tuần 1-2: Thiết kế & Prototype</h4>
+          <p>Vẽ wireframe Figma, thiết kế 2 trò chơi đầu tiên (Quiz Rush + Match Master), khảo sát 5-10 giáo viên tiểu học.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-num">2</div>
+        <div>
+          <h4>Tuần 3-4: Xây dựng Core</h4>
+          <p>Login GV, tạo phòng học, mã tham gia, giao diện HS tham gia, hệ thống điểm cơ bản.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-num">3</div>
+        <div>
+          <h4>Tuần 5-6: 2 Mini-game đầu tiên</h4>
+          <p>Code Quiz Rush và Match Master có thể tùy chỉnh nội dung bởi giáo viên.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-num">4</div>
+        <div>
+          <h4>Tuần 7: Báo cáo & Dashboard</h4>
+          <p>Bảng xếp hạng realtime, báo cáo điểm số, lưu lịch sử chơi.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-num">5</div>
+        <div>
+          <h4>Tuần 8: Test & Launch nội bộ</h4>
+          <p>Thử nghiệm với 2-3 lớp học thật, thu feedback, sửa lỗi, chuẩn bị landing page.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="logo"><div class="logo-icon">🎓</div> EduPlay</div>
+    <p>Ý tưởng nền tảng học tập qua trò chơi cho tiểu học · Thiết kế cho giáo viên & học sinh Việt Nam</p>
+  </div>
+</footer>
+
+</body>
+</html>
