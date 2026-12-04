@@ -270,7 +270,9 @@ export default function TeacherSupportTickets({ user, showToast }) {
                   <td className="py-2 pr-4">
                     <input className={cellInput} placeholder="Tìm kiếm" value={filters.title} onChange={(e) => setFilter("title", e.target.value)} />
                   </td>
-                  <td className="py-2 pr-4" />
+                  <td className="py-2 pr-4">
+                     <input className={cellInput} placeholder="Tìm kiếm" value={filters.content} onChange={(e) => setFilter("content", e.target.value)} />
+                  </td>
                   <td className="py-2 pr-3">
                     <Select className={cellInput} value={filters.priority} onChange={(v) => setFilter("priority", v)} options={[{ value: "all", label: "Tất cả" }, ...PRIORITY_OPTIONS]} />
                   </td>

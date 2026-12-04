@@ -7,6 +7,7 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 scratch
+.body
 node_modules
 package-lock.json
 package.json
@@ -37,3 +38,4 @@ server/*firebase-adminsdk*.json
 *.njsproj
 *.sln
 *.sw?
+.vibe_images
