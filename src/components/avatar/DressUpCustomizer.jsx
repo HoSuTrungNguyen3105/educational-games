@@ -9,7 +9,7 @@
  * `/api/auth/me` với `{ avatar }` hoặc `{ pet }`.
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import {
   getDressUp, sanitizeFor, renderDressUpSvg,
   itemLabel, outfitKey, ensureDressUpCss, kidDefaultOutfit,
@@ -18,6 +18,10 @@ import { PrimaryButton, GhostButton } from "../ui";
 import { Ban, Check, Dices, Rotate3d, RotateCcw, Save, X } from "lucide-react";
 import CharacterStage from "../character/CharacterStage.jsx";
 import MovableSvgAvatar from "./MovableSvgAvatar.jsx";
+
+/* Mô hình bé trai 3D (body/boy-character.glb) — nạp lười, chỉ tải khi
+ * bé bấm nút 3D trên sân khấu. */
+const BoyCharacter3D = lazy(() => import("../character/BoyCharacter3D.jsx"));
 
 const SCOPES = {
   avatar: {
@@ -82,6 +86,8 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
    * idle; chọn Thân mới thì nhảy ăn mừng một nhịp; xoay giả 3D bằng
    * nút xoay hoặc kéo ngang trên nhân vật (nhả ra là tự về chính diện). ── */
   const [stageMood, setStageMood] = useState("wave");
+  /* Xem sân khấu dạng 2D (SVG) hay 3D (mô hình bé trai GLB). */
+  const [stageMode, setStageMode] = useState("2d"); // 2d | 3d
   const [turnX, setTurnX] = useState(0);
   const [celebrateKey, setCelebrateKey] = useState(0);
   /* Nhảy nhẹ mỗi lần chọn đồ / tung ngẫu nhiên / lưu xong — MovableSvgAvatar
@@ -210,26 +216,51 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
                   trên sân khấu này; CharacterStage vẫn giữ nguyên wave
                   khi mở, celebrate khi đổi Thân và xoay kéo/nút. Cụm nút
                   di chuyển nằm góc phải dưới, nút xoay #160 ở góc trái. */}
-              <MovableSvgAvatar className="du-stage-movable h-full w-full" jumpSignal={jumpKey}>
-                <CharacterStage
-                  bodyId={draft.body}
-                  accessories={draft}
-                  mood={stageMood}
-                  turnX={turnX}
-                  celebrateKey={celebrateKey}
-                  label={cfg.title}
-                />
-              </MovableSvgAvatar>
+              {stageMode === "3d" ? (
+                <Suspense
+                  fallback={
+                    <div className="flex h-full w-full items-center justify-center px-2 text-center text-[13px] font-bold text-ink/50">
+                      Đang tải nhân vật 3D…
+                    </div>
+                  }
+                >
+                  <BoyCharacter3D onError={() => setStageMode("2d")} />
+                </Suspense>
+              ) : (
+                <MovableSvgAvatar className="du-stage-movable h-full w-full" jumpSignal={jumpKey}>
+                  <CharacterStage
+                    bodyId={draft.body}
+                    accessories={draft}
+                    mood={stageMood}
+                    turnX={turnX}
+                    celebrateKey={celebrateKey}
+                    label={cfg.title}
+                  />
+                </MovableSvgAvatar>
+              )}
+              {stageMode === "2d" && (
+                <button
+                  type="button"
+                  onClick={() => setTurnX((t) => (t === 0 ? 0.85 : 0))}
+                  aria-label="Xoay nhân vật"
+                  aria-pressed={turnX !== 0}
+                  title="Xoay nhân vật (hoặc kéo ngang trên nhân vật)"
+                  className="absolute left-3 bottom-3 w-11 h-11 rounded-2xl grid place-items-center text-white shadow-lg transition active:scale-95"
+                  style={{ background: "rgba(29,43,82,0.85)" }}
+                >
+                  <Rotate3d className="w-5 h-5" />
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => setTurnX((t) => (t === 0 ? 0.85 : 0))}
-                aria-label="Xoay nhân vật"
-                aria-pressed={turnX !== 0}
-                title="Xoay nhân vật (hoặc kéo ngang trên nhân vật)"
-                className="absolute left-3 bottom-3 w-11 h-11 rounded-2xl grid place-items-center text-white shadow-lg transition active:scale-95"
+                onClick={() => setStageMode(stageMode === "3d" ? "2d" : "3d")}
+                aria-label={stageMode === "3d" ? "Xem nhân vật 2D" : "Xem nhân vật 3D"}
+                aria-pressed={stageMode === "3d"}
+                title={stageMode === "3d" ? "Xem nhân vật 2D" : "Xem nhân vật 3D"}
+                className="absolute right-3 bottom-3 h-11 rounded-2xl px-3.5 grid place-items-center text-white text-sm font-extrabold shadow-lg transition active:scale-95"
                 style={{ background: "rgba(29,43,82,0.85)" }}
               >
-                <Rotate3d className="w-5 h-5" />
+                {stageMode === "3d" ? "🎨 2D" : "🧊 3D"}
               </button>
             </div>
           ) : (
