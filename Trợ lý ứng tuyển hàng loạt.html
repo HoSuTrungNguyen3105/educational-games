@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trợ lý ứng tuyển hàng loạt</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1b1f2a;--mu:#667085;--bd:#e3e6ee;--ac:#4f46e5;--acx:#fff;--ok:#12805c;--wn:#b45309;--er:#b42318;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141b;--card:#1b1e28;--tx:#eceef5;--mu:#9aa1b4;--bd:#2c3040;--ac:#818cf8;--acx:#12141b;--ok:#4ade80;--wn:#fbbf24;--er:#f87171}}
+:root[data-theme="dark"]{--bg:#12141b;--card:#1b1e28;--tx:#eceef5;--mu:#9aa1b4;--bd:#2c3040;--ac:#818cf8;--acx:#12141b;--ok:#4ade80;--wn:#fbbf24;--er:#f87171}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px 14px 48px}
+h1{font-size:1.4rem;margin:4px 0 2px}h2{font-size:1rem;margin:0 0 8px}
+.sub{color:var(--mu);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:.8rem;color:var(--mu);margin:8px 0 3px}
+textarea,input{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px}
+textarea{resize:vertical;min-height:120px}
+.g3{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:inline-block;text-decoration:none;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-weight:600;padding:8px 13px;border-radius:10px}
+.btn.p{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.bar{height:8px;background:var(--bg);border:1px solid var(--bd);border-radius:99px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--ok);width:0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;color:var(--mu);font-size:.9rem}
+.stats b{color:var(--tx)}
+.wrap{display:grid;grid-template-columns:340px 1fr;gap:14px;align-items:start}
+.list{max-height:70vh;overflow-y:auto}
+.it{border:1px solid var(--bd);border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer;background:var(--card)}
+.it.sel{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.it .t{font-weight:600}.it .m{color:var(--mu);font-size:.82rem;word-break:break-all}
+.chip{display:inline-block;font-size:.72rem;padding:1px 8px;border-radius:99px;border:1px solid var(--bd);margin-right:6px}
+.s-sent{color:var(--ok)}.s-opened{color:var(--wn)}.s-skip{color:var(--mu)}
+.sc{float:right;font-weight:700;color:var(--ac)}
+ul.why{margin:6px 0 0;padding-left:18px;color:var(--mu)}
+.note{font-size:.82rem;color:var(--mu);margin-top:8px}
+.empty{color:var(--mu);text-align:center;padding:24px}
+@media(max-width:800px){.wrap{grid-template-columns:1fr}.list{max-height:none}.g3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>📬 Trợ lý ứng tuyển hàng loạt</h1>
+<p class="sub">Dán nhiều tin tuyển dụng, AI viết thư riêng cho từng vị trí, bạn duyệt và gửi lần lượt với nhịp độ an toàn.</p>
+
+<div class="card">
+  <h2>1. Hồ sơ của bạn (lưu trên trình duyệt)</h2>
+  <div class="g3">
+    <div><label for="name">Họ và tên</label><input id="name" placeholder="Nguyễn Văn A"></div>
+    <div><label for="phone">SĐT / Zalo</label><input id="phone" placeholder="0901234567"></div>
+  </div>
+  <label for="cv">Tóm tắt CV: học vấn, kỹ năng, dự án, kinh nghiệm (AI dùng để so khớp và viết thư)</label>
+  <textarea id="cv" placeholder="Ví dụ: Tốt nghiệp CNTT ĐH Bách Khoa Đà Nẵng 2025. Biết Java, NodeJS, SQL. Làm đồ án web bán hàng bằng Spring Boot…"></textarea>
+</div>
+
+<div class="card">
+  <h2>2. Dán tin tuyển dụng</h2>
+  <textarea id="post" placeholder="Dán một hoặc nhiều tin. Nếu dán nhiều tin cùng lúc, ngăn cách bằng một dòng chỉ có ---"></textarea>
+  <div class="btns"><button class="btn p" id="add">Thêm vào hàng đợi</button></div>
+</div>
+
+<div class="card">
+  <h2>3. Hàng đợi</h2>
+  <div class="stats" id="stats"></div>
+  <div class="bar"><i id="pb"></i></div>
+  <div class="btns">
+    <button class="btn p" id="next">Mở thư kế tiếp</button>
+    <button class="btn" id="aiall">AI viết cho tất cả</button>
+    <button class="btn" id="clear">Xoá đã gửi</button>
+  </div>
+  <div class="note" id="gmsg">Mỗi lần mở thư có thời gian chờ 30 giây để tránh bị coi là spam.</div>
+</div>
+
+<div class="wrap">
+  <div class="list" id="list"></div>
+  <div class="card" id="ed"></div>
+</div>
+</main>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var S={items:[],sel:null},P={name:"",phone:"",cv:""},sample=null,busy=false,cool=0;
+var ST={new:"Chưa gửi",opened:"Đã mở",sent:"Đã gửi",skip:"Bỏ qua"};
+
+function load(){try{var d=JSON.parse(localStorage.getItem("ut3")||"{}");S.items=d.items||[];P=d.P||P}catch(e){}
+  $("name").value=P.name;$("phone").value=P.phone;$("cv").value=P.cv;}
+function save(){try{localStorage.setItem("ut3",JSON.stringify({items:S.items,P:P}))}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function clean(s){return s.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\uFE0F]/gu,"").trim()}
+function tc(s){return s.toLowerCase().replace(/(^|\s|\/|\[)(\S)/g,function(m,a,b){return a+b.toUpperCase()})}
+
+function parse(t){
+  var r={to:"",company:"",position:"",subjT:""};
+  var em=(t.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+/g)||[]).map(function(e){return e.toLowerCase()});
+  r.to=em[0]||"";
+  var L=t.split(/\r?\n/);
+  for(var i=0;i<L.length;i++){var m=clean(L[i]).match(/(?:ti[êe]u\s*đ[ềe]\s*(?:email|mail)|subject|title)\s*[:：\-]\s*(.+)$/i);if(m){r.subjT=m[1].trim();break}}
+  var f=L.map(clean).filter(Boolean)[0]||"";
+  var m2=f.match(/^(.+?)\s+(?:TUYỂN DỤNG|TUYEN DUNG|tuyển dụng|tuyển|hiring)\s+(.+)$/i);
+  if(m2){r.company=m2[1].replace(/^[^\p{L}\p{N}]+/u,"").trim();r.position=m2[2].trim()}
+  if(!r.position&&r.subjT){var b=r.subjT.match(/\[([^\]]+)\]/);if(b)r.position=b[1].trim()}
+  if(!r.company&&r.to)r.company=r.to.split("@")[1].split(".")[0];
+  return r;
+}
+function mkSubj(it){
+  var n=P.name.trim()||"HỌ VÀ TÊN";
+  if(!it.subjT)return "[Ứng tuyển] "+(it.position||"")+" - "+n;
+  return it.subjT.replace(/HỌ\s*(VÀ|&)?\s*TÊN(\s*(CỦA\s*)?(BẠN|ỨNG VIÊN))?/i,n);
+}
+function mkBody(it){
+  var n=P.name.trim()||"[Họ và tên]",co=it.company||"quý công ty",pos=it.position?tc(it.position):"[Vị trí]";
+  var intro=it.intro||"Em rất quan tâm đến vị trí này và mong muốn có cơ hội học hỏi, đóng góp cùng đội ngũ.";
+  return "Kính gửi Anh/Chị bộ phận Nhân sự "+co+",\n\nEm tên là "+n+", em xin gửi CV ứng tuyển vị trí "+pos+" tại "+co+".\n\n"+intro+"\n\nEm xin gửi kèm CV trong email này. Rất mong nhận được phản hồi từ Anh/Chị.\n\nEm xin chân thành cảm ơn!\n\nTrân trọng,\n"+n+"\nSĐT/Zalo: "+(P.phone||"[SĐT]");
+}
+function regen(it){if(!it.ed){it.subj=mkSubj(it);it.body=mkBody(it)}}
+function cur(){return S.items.filter(function(x){return x.id===S.sel})[0]}
+
+function addPosts(){
+  var t=$("post").value.trim();if(!t)return;
+  t.split(/\n\s*-{3,}\s*\n/).filter(function(x){return x.trim().length>20}).forEach(function(raw){
+    var p=parse(raw),it={id:Date.now()+Math.random().toString(36).slice(2,6),raw:raw,to:p.to,company:p.company,position:p.position,subjT:p.subjT,status:"new",score:null,why:[],intro:"",ed:false};
+    regen(it);S.items.push(it);S.sel=it.id;
+  });
+  $("post").value="";save();render();
+}
+
+function link(it){
+  var s=encodeURIComponent(it.subj),b=encodeURIComponent(it.body),t=encodeURIComponent(it.to);
+  return {g:"https://mail.google.com/mail/?view=cm&fs=1&to="+t+"&su="+s+"&body="+b,m:"mailto:"+it.to+"?subject="+s+"&body="+b};
+}
+
+function renderStats(){
+  var c={new:0,opened:0,sent:0,skip:0};S.items.forEach(function(i){c[i.status]++});
+  var tot=S.items.length||1;
+  $("stats").innerHTML='<span>Tổng <b>'+S.items.length+'</b></span><span>Chưa gửi <b>'+c.new+'</b></span><span>Đã mở <b>'+c.opened+'</b></span><span>Đã gửi <b>'+c.sent+'</b></span><span>Bỏ qua <b>'+c.skip+'</b></span>';
+  $("pb").style.width=Math.round(c.sent/tot*100)+"%";
+  $("next").disabled=cool>0||!S.items.some(function(i){return i.status==="new"&&i.to});
+  $("aiall").hidden=!sample;
+}
+function renderList(){
+  if(!S.items.length){$("list").innerHTML='<div class="empty">Chưa có tin nào. Dán tin tuyển dụng ở bước 2.</div>';return}
+  $("list").innerHTML=S.items.map(function(i){
+    return '<div class="it'+(i.id===S.sel?" sel":"")+'" data-id="'+i.id+'">'+(i.score!=null?'<span class="sc">'+esc(i.score)+'%</span>':"")+
+    '<div class="t">'+esc(i.position?tc(i.position):"(chưa rõ vị trí)")+'</div><div class="m">'+esc(i.company)+" · "+esc(i.to||"thiếu email")+'</div>'+
+    '<div><span class="chip s-'+i.status+'">'+ST[i.status]+'</span></div></div>'}).join("");
+}
+function renderEd(){
+  var it=cur(),e=$("ed");
+  if(!it){e.innerHTML='<div class="empty">Chọn một thư trong hàng đợi để xem và sửa.</div>';return}
+  var l=link(it);
+  e.innerHTML='<h2>Thư gửi '+esc(it.company)+'</h2>'+
+  (it.score!=null?'<div><b>Mức phù hợp: '+esc(it.score)+'%</b><ul class="why">'+it.why.map(function(w){return"<li>"+esc(w)+"</li>"}).join("")+'</ul></div>':"")+
+  '<label>Gửi đến</label><input id="eto" value="'+esc(it.to)+'">'+
+  '<label>Tiêu đề</label><input id="esu" value="'+esc(it.subj)+'">'+
+  '<label>Nội dung</label><textarea id="ebo" style="min-height:260px">'+esc(it.body)+'</textarea>'+
+  '<div class="btns"><a class="btn p" id="lg" target="_blank" rel="noopener" href="'+esc(l.g)+'">Mở Gmail</a><a class="btn" id="lm" href="'+esc(l.m)+'">Mail</a>'+
+  (sample?'<button class="btn" id="eai">AI viết lại</button>':"")+
+  '<button class="btn" id="esent">Đã gửi ✓</button><button class="btn" id="eskip">Bỏ qua</button><button class="btn" id="edel">Xoá</button></div>'+
+  '<div class="note" id="emsg">Nhớ đính kèm CV trước khi bấm gửi trong Gmail.</div>';
+  function upd(){it.to=$("eto").value;it.subj=$("esu").value;it.body=$("ebo").value;it.ed=true;save();var k=link(it);$("lg").href=k.g;$("lm").href=k.m;renderList()}
+  ["eto","esu","ebo"].forEach(function(id){$(id).addEventListener("input",upd)});
+  $("lg").addEventListener("click",function(){if(it.status==="new"){it.status="opened";save();renderList();renderStats()}});
+  $("esent").onclick=function(){it.status="sent";go(it);};
+  $("eskip").onclick=function(){it.status="skip";go(it);};
+  $("edel").onclick=function(){S.items=S.items.filter(function(x){return x!==it});S.sel=S.items[0]?S.items[0].id:null;save();render()};
+  if($("eai"))$("eai").onclick=function(){aiOne(it)};
+}
+function go(it){var n=S.items.filter(function(x){return x.status==="new"})[0];if(n)S.sel=n.id;save();render()}
+function render(){renderStats();renderList();renderEd()}
+
+async function aiOne(it){
+  if(!sample||busy)return;busy=true;
+  var m=$("emsg")||$("gmsg");m.textContent="AI đang đọc tin và viết thư…";
+  try{
+    var r=await sample.json("Bạn là cố vấn tuyển dụng. Dựa trên TÓM TẮT CV và TIN TUYỂN DỤNG dưới đây, trả về DUY NHẤT một JSON dạng {\"score\":số nguyên 0-100 là mức phù hợp,\"reasons\":[2-3 ý ngắn bằng tiếng Việt: điểm khớp hoặc điểm thiếu],\"intro\":\"đoạn giới thiệu 3-4 câu bằng tiếng Việt, xưng em, lịch sự, nêu đúng điểm khớp giữa CV và yêu cầu, tuyệt đối không bịa kinh nghiệm không có trong CV\"}.\n\nTÓM TẮT CV:\n"+(P.cv||"(chưa có, hãy viết đoạn giới thiệu chung và đặt score 50)")+"\n\nTIN TUYỂN DỤNG:\n"+it.raw);
+    it.score=Math.max(0,Math.min(100,parseInt(r.score,10)||0));it.why=(r.reasons||[]).slice(0,3).map(String);it.intro=String(r.intro||"");
+    it.ed=false;regen(it);save();
+  }catch(e){if(m)m.textContent="AI không chạy được: "+(e&&e.message?e.message:"lỗi")+". Bạn vẫn dùng được thư mẫu."}
+  busy=false;render();
+}
+async function aiAll(){
+  var todo=S.items.filter(function(i){return i.score==null&&i.status==="new"});
+  for(var k=0;k<todo.length;k++){$("gmsg").textContent="AI đang xử lý "+(k+1)+"/"+todo.length+"…";await aiOne(todo[k]);if(todo[k].score==null)break}
+  $("gmsg").textContent="Xong. Xem từng thư và sửa nếu cần.";
+}
+
+function nextMail(){
+  var it=S.items.filter(function(i){return i.status==="new"&&i.to})[0];if(!it)return;
+  S.sel=it.id;it.status="opened";save();window.open(link(it).g,"_blank","noopener");
+  cool=30;render();
+  var t=setInterval(function(){cool--;$("gmsg").textContent=cool>0?"Chờ "+cool+" giây trước thư kế tiếp (tránh bị đánh dấu spam).":"Sẵn sàng. Đánh dấu thư vừa rồi là Đã gửi nếu đã gửi xong.";if(cool<=0){clearInterval(t);cool=0;renderStats()}},1000);
+}
+
+$("add").onclick=addPosts;
+$("next").onclick=nextMail;
+$("aiall").onclick=aiAll;
+$("clear").onclick=function(){S.items=S.items.filter(function(i){return i.status!=="sent"});S.sel=S.items[0]?S.items[0].id:null;save();render()};
+$("list").addEventListener("click",function(e){var d=e.target.closest(".it");if(d){S.sel=d.getAttribute("data-id");renderList();renderEd()}});
+["name","phone","cv"].forEach(function(id){$(id).addEventListener("input",function(){P[id]=$(id).value;S.items.forEach(regen);save();renderEd()})});
+
+load();if(S.items[0])S.sel=S.items[0].id;render();
+try{window.claude&&claude.use("sample").then(function(s){sample=s;render()},function(){})}catch(e){}
+})();
+</script>
+</body>
+</html>
