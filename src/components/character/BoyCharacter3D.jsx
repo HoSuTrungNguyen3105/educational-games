@@ -1,6 +1,6 @@
 /**
- * BoyCharacter3D.jsx — nhân vật 3D kiểu "sticker" (file GLB trong
- * thư mục body/ ở gốc repo) hiện trong sân khấu khi bé bấm nút "3D".
+ * BoyCharacter3D.jsx — nhân vật 3D (file GLB trong thư mục body/ ở
+ * gốc repo) hiện trong sân khấu khi bé bấm nút "3D".
  * Nhân vật nào do prop `slug` quyết định (mặc định "body" = bé trai);
  * ánh xạ body <-> slug nằm ở src/config/character3d.js.
  *
@@ -11,6 +11,7 @@
  *   jsDelivr (có CORS + cache), lỗi thì lùi sang raw.githubusercontent.
  * - Animation "Idle_Wave_Jump" chạy lặp: đứng nhún → vẫy tay → nhảy.
  *   Bấm vào nhân vật thì phát lại đoạn vẫy + nhảy từ đầu đoạn vẫy.
+ *   Kéo ngang trên nhân vật thì xoay nhân vật để xem mặt sau.
  */
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
@@ -22,6 +23,8 @@ const WAVE_START = 2.0;
 export default function BoyCharacter3D({ slug = "body", onError }) {
   const hostRef = useRef(null);
   const actionRef = useRef(null);
+  const groupRef = useRef(null);
+  const dragRef = useRef(null);
   const [status, setStatus] = useState("loading"); // loading | ready | error
 
   useEffect(() => {
@@ -38,8 +41,8 @@ export default function BoyCharacter3D({ slug = "body", onError }) {
       try {
         scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(38, 0.68, 0.1, 50);
-        camera.position.set(0, 1.04, 3.35);
-        camera.lookAt(0, 0.94, 0);
+        camera.position.set(0, 0.98, 3.55);
+        camera.lookAt(0, 0.86, 0);
 
         renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -89,7 +92,10 @@ export default function BoyCharacter3D({ slug = "body", onError }) {
         if (!gltf) throw lastErr || new Error("Không tải được mô hình 3D");
         if (disposed) return;
 
-        scene.add(gltf.scene);
+        const modelGroup = new THREE.Group();
+        modelGroup.add(gltf.scene);
+        scene.add(modelGroup);
+        groupRef.current = modelGroup;
         const clip = gltf.animations.find((a) => a.name === "Idle_Wave_Jump") || gltf.animations[0];
         if (clip) {
           mixer = new THREE.AnimationMixer(gltf.scene);
@@ -132,6 +138,7 @@ export default function BoyCharacter3D({ slug = "body", onError }) {
       cancelAnimationFrame(raf);
       if (resizeObs) resizeObs.disconnect();
       actionRef.current = null;
+      groupRef.current = null;
       if (scene) {
         scene.traverse((obj) => {
           if (obj.geometry) obj.geometry.dispose();
@@ -153,10 +160,34 @@ export default function BoyCharacter3D({ slug = "body", onError }) {
   }, [slug]);
 
   // Bấm vào nhân vật 3D: phát lại từ đầu đoạn vẫy tay.
+  // (Nếu vừa kéo xoay thì bỏ qua lần bấm này.)
   const replayWave = () => {
+    if (dragRef.current && dragRef.current.moved) return;
     const action = actionRef.current;
     if (action) {
       action.time = WAVE_START;
+    }
+  };
+
+  // Kéo ngang: xoay nhân vật xem mặt sau.
+  const onDragStart = (e) => {
+    dragRef.current = { x: e.clientX, moved: false };
+  };
+  const onDragMove = (e) => {
+    const drag = dragRef.current;
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (Math.abs(dx) < 2) return;
+    drag.x = e.clientX;
+    drag.moved = true;
+    if (groupRef.current) groupRef.current.rotation.y += dx * 0.012;
+  };
+  const onDragEnd = () => {
+    const drag = dragRef.current;
+    if (drag && drag.moved) {
+      setTimeout(() => { dragRef.current = null; }, 50);
+    } else {
+      dragRef.current = null;
     }
   };
 
@@ -164,8 +195,12 @@ export default function BoyCharacter3D({ slug = "body", onError }) {
     <div
       ref={hostRef}
       onClick={replayWave}
-      style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
-      aria-label="Nhân vật 3D — bấm để vẫy tay"
+      onPointerDown={onDragStart}
+      onPointerMove={onDragMove}
+      onPointerUp={onDragEnd}
+      onPointerLeave={onDragEnd}
+      style={{ position: "absolute", inset: 0, width: "100%", height: "100%", cursor: "grab", touchAction: "none" }}
+      aria-label="Nhân vật 3D — bấm để vẫy tay, kéo để xoay"
     >
       {status === "loading" && (
         <div className="flex h-full w-full items-center justify-center px-2 text-center text-[12px] font-bold text-slate-500">
