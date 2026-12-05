@@ -1,0 +1,1 @@
+import{R as e}from"./index-CY_6lbx-.js";async function t(t){return e(t)}export{t};
