@@ -175,64 +175,6 @@ export default function BoyCharacter3D({ slug = "body", rotY = 0, onError }) {
     rotYRef.current = rotY;
   }, [rotY]);
 
-  return () => {
-      disposed = true;
-      cancelAnimationFrame(raf);
-      if (resizeObs) resizeObs.disconnect();
-      actionRef.current = null;
-      groupRef.current = null;
-      if (scene) {
-        scene.traverse((obj) => {
-          if (obj.geometry) obj.geometry.dispose();
-          if (obj.material) {
-            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-            mats.forEach((m) => {
-              if (m.map) m.map.dispose();
-              m.dispose();
-            });
-          }
-        });
-      }
-      if (renderer) {
-        renderer.dispose();
-        if (renderer.domElement.parentElement === host) host.removeChild(renderer.domElement);
-      }
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug]);
-
-  // Bấm vào nhân vật 3D: phát lại từ đầu đoạn vẫy tay.
-  // (Nếu vừa kéo xoay thì bỏ qua lần bấm này.)
-  const replayWave = () => {
-    if (dragRef.current && dragRef.current.moved) return;
-    const action = actionRef.current;
-    if (action) {
-      action.time = WAVE_START;
-    }
-  };
-
-  // Kéo ngang: xoay nhân vật xem mặt sau.
-  const onDragStart = (e) => {
-    dragRef.current = { x: e.clientX, moved: false };
-  };
-  const onDragMove = (e) => {
-    const drag = dragRef.current;
-    if (!drag) return;
-    const dx = e.clientX - drag.x;
-    if (Math.abs(dx) < 2) return;
-    drag.x = e.clientX;
-    drag.moved = true;
-    if (groupRef.current) groupRef.current.rotation.y += dx * 0.012;
-  };
-  const onDragEnd = () => {
-    const drag = dragRef.current;
-    if (drag && drag.moved) {
-      setTimeout(() => { dragRef.current = null; }, 50);
-    } else {
-      dragRef.current = null;
-    }
-  };
-
   return (
     <div
       ref={hostRef}
