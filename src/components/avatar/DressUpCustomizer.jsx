@@ -18,6 +18,7 @@ import { PrimaryButton, GhostButton } from "../ui";
 import { Ban, Check, Dices, Rotate3d, RotateCcw, Save, X } from "lucide-react";
 import CharacterStage from "../character/CharacterStage.jsx";
 import MovableSvgAvatar from "./MovableSvgAvatar.jsx";
+import MovableBean3D from "../character/MovableBean3D.jsx";
 import { characterPublicUrl } from "../../config/characterBodies.js";
 import { CHARACTERS_3D, glbSlugForBodyId } from "../../config/character3d.js";
 
@@ -91,6 +92,9 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
   /* Xem sân khấu dạng 2D (SVG) hay 3D (mô hình bé trai GLB). */
   const [stageMode, setStageMode] = useState("2d"); // 2d | 3d
   const [turnX, setTurnX] = useState(0);
+  /* Góc xoay RIÊNG cho chế độ 3D (radian, không tự về 0 khi nhả tay —
+   * bé kéo tới đâu nhân vật đứng yên tới đó để xem được mặt sau). */
+  const [rotY3d, setRotY3d] = useState(0);
   const [celebrateKey, setCelebrateKey] = useState(0);
   /* Nhảy nhẹ mỗi lần chọn đồ / tung ngẫu nhiên / lưu xong — MovableSvgAvatar
    * nhận tín hiệu này (chỉ nhánh avatar). */
@@ -107,18 +111,24 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
      * setPointerCapture sẽ chiếm luôn pointerup về phía sân khấu, nút
      * không bao giờ nhận được click → bấm mà không có tác dụng. */
     if (e.target.closest("button")) return;
-    dragRef.current = { x: e.clientX, turn: turnX };
+    dragRef.current = { x: e.clientX, turn: stageMode === "3d" ? rotY3d : turnX };
     e.currentTarget.setPointerCapture?.(e.pointerId);
   }
   function stagePointerMove(e) {
     const d = dragRef.current;
     if (!d) return;
+    if (stageMode === "3d") {
+      setRotY3d(d.turn + (e.clientX - d.x) * 0.012);
+      return;
+    }
     const next = Math.max(-1, Math.min(1, d.turn + (e.clientX - d.x) / 130));
     setTurnX(next);
   }
   function stagePointerUp() {
     dragRef.current = null;
-    setTurnX(0);
+    /* 2D: nhả tay là về chính diện (giả lập 3D). 3D: giữ nguyên góc
+     * đang xoay để bé ngắm mặt sau bao lâu tùy thích. */
+    if (stageMode !== "3d") setTurnX(0);
   }
 
   /* Modal vẽ SVG trực tiếp (không qua DressUpAvatar) → tự nạp CSS .eg-du svg. */
@@ -233,15 +243,14 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
                   khi mở, celebrate khi đổi Thân và xoay kéo/nút. Cụm nút
                   di chuyển nằm góc phải dưới, nút xoay #160 ở góc trái. */}
               {stageMode === "3d" ? (
-                <Suspense
-                  fallback={
-                    <div className="flex h-full w-full items-center justify-center px-2 text-center text-[13px] font-bold text-ink/50">
-                      Đang tải nhân vật 3D…
-                    </div>
-                  }
-                >
-                  <BoyCharacter3D key={slug3d} slug={slug3d} onError={() => setStageMode("2d")} />
-                </Suspense>
+                <MovableBean3D
+                  key={slug3d}
+                  Bean={BoyCharacter3D}
+                  slug={slug3d}
+                  rotY={rotY3d}
+                  jumpSignal={jumpKey + celebrateKey}
+                  onError={() => setStageMode("2d")}
+                />
               ) : (
                 <MovableSvgAvatar className="du-stage-movable h-full w-full" jumpSignal={jumpKey}>
                   <CharacterStage
@@ -254,19 +263,24 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
                   />
                 </MovableSvgAvatar>
               )}
-              {stageMode === "2d" && (
-                <button
-                  type="button"
-                  onClick={() => setTurnX((t) => (t === 0 ? 0.85 : 0))}
-                  aria-label="Xoay nhân vật"
-                  aria-pressed={turnX !== 0}
-                  title="Xoay nhân vật (hoặc kéo ngang trên nhân vật)"
-                  className="absolute left-3 bottom-3 w-11 h-11 rounded-2xl grid place-items-center text-white shadow-lg transition active:scale-95"
-                  style={{ background: "rgba(29,43,82,0.85)" }}
-                >
-                  <Rotate3d className="w-5 h-5" />
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => {
+                  if (stageMode === "3d") {
+                    /* Mỗi lần bấm: quay thêm nửa vòng (trước ↔ sau). */
+                    setRotY3d((t) => Math.round(t / Math.PI) * Math.PI + Math.PI);
+                  } else {
+                    setTurnX((t) => (t === 0 ? 0.85 : 0));
+                  }
+                }}
+                aria-label="Xoay nhân vật"
+                aria-pressed={stageMode === "3d" ? Math.round(rotY3d / Math.PI) % 2 !== 0 : turnX !== 0}
+                title="Xoay nhân vật (hoặc kéo ngang trên nhân vật)"
+                className="absolute left-3 bottom-3 w-11 h-11 rounded-2xl grid place-items-center text-white shadow-lg transition active:scale-95"
+                style={{ background: "rgba(29,43,82,0.85)" }}
+              >
+                <Rotate3d className="w-5 h-5" />
+              </button>
               <button
                 type="button"
                 onClick={() => setStageMode(stageMode === "3d" ? "2d" : "3d")}
