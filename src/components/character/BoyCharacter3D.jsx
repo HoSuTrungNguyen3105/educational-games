@@ -11,7 +11,7 @@
  *   jsDelivr (có CORS + cache), lỗi thì lùi sang raw.githubusercontent.
  * - Animation "Idle_Wave_Jump" chạy lặp: đứng nhún → vẫy tay → nhảy.
  *   Bấm vào nhân vật thì phát lại đoạn vẫy + nhảy từ đầu đoạn vẫy.
- *   Kéo ngang trên nhân vật thì xoay nhân vật để xem mặt sau.
+ *   Xoay nhân vật: sân khấu kéo ngang rồi truyền góc qua prop rotY.
  */
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
@@ -20,11 +20,11 @@ import { glbUrlsFor } from "../../config/character3d.js";
 // Đoạn vẫy tay bắt đầu ở frame 49/96 của clip 4 giây ≈ 2,04 giây.
 const WAVE_START = 2.0;
 
-export default function BoyCharacter3D({ slug = "body", onError }) {
+export default function BoyCharacter3D({ slug = "body", rotY = 0, onError }) {
   const hostRef = useRef(null);
   const actionRef = useRef(null);
   const groupRef = useRef(null);
-  const dragRef = useRef(null);
+  const rotYRef = useRef(rotY);
   const [status, setStatus] = useState("loading"); // loading | ready | error
 
   useEffect(() => {
@@ -122,6 +122,7 @@ export default function BoyCharacter3D({ slug = "body", onError }) {
           if (disposed) return;
           raf = requestAnimationFrame(tick);
           if (mixer) mixer.update(clock.getDelta());
+          if (groupRef.current) groupRef.current.rotation.y = rotYRef.current;
           renderer.render(scene, camera);
         };
         tick();
@@ -134,6 +135,47 @@ export default function BoyCharacter3D({ slug = "body", onError }) {
     })();
 
     return () => {
+      disposed = true;
+      cancelAnimationFrame(raf);
+      if (resizeObs) resizeObs.disconnect();
+      actionRef.current = null;
+      groupRef.current = null;
+      if (scene) {
+        scene.traverse((obj) => {
+          if (obj.geometry) obj.geometry.dispose();
+          if (obj.material) {
+            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+            mats.forEach((m) => {
+              if (m.map) m.map.dispose();
+              m.dispose();
+            });
+          }
+        });
+      }
+      if (renderer) {
+        renderer.dispose();
+        if (renderer.domElement.parentElement === host) host.removeChild(renderer.domElement);
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slug]);
+
+  // Bấm vào nhân vật 3D: phát lại từ đầu đoạn vẫy tay.
+  const replayWave = () => {
+    const action = actionRef.current;
+    if (action) {
+      action.time = WAVE_START;
+    }
+  };
+
+  // Góc xoay do sân khấu (DressUpCustomizer) điều khiển qua prop rotY:
+  // sân khấu giữ pointer capture nên kéo xoay xử lý ở đó, component
+  // chỉ áp góc vào vòng render.
+  useEffect(() => {
+    rotYRef.current = rotY;
+  }, [rotY]);
+
+  return () => {
       disposed = true;
       cancelAnimationFrame(raf);
       if (resizeObs) resizeObs.disconnect();
@@ -195,12 +237,8 @@ export default function BoyCharacter3D({ slug = "body", onError }) {
     <div
       ref={hostRef}
       onClick={replayWave}
-      onPointerDown={onDragStart}
-      onPointerMove={onDragMove}
-      onPointerUp={onDragEnd}
-      onPointerLeave={onDragEnd}
-      style={{ position: "absolute", inset: 0, width: "100%", height: "100%", cursor: "grab", touchAction: "none" }}
-      aria-label="Nhân vật 3D — bấm để vẫy tay, kéo để xoay"
+      style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
+      aria-label="Nhân vật 3D — bấm để vẫy tay, kéo trên sân khấu để xoay"
     >
       {status === "loading" && (
         <div className="flex h-full w-full items-center justify-center px-2 text-center text-[12px] font-bold text-slate-500">

@@ -1,8 +1,7 @@
 /**
  * character3d.js — ánh xạ nhân vật trong catalog (characterBodies.js)
- * sang mô hình 3D "sticker" tương ứng: file GLB nằm ở thư mục body/ ở
- * gốc repo GitHub, tải qua CDN jsDelivr (lỗi thì lùi sang
- * raw.githubusercontent) — cùng cách boy-character.glb đã chạy từ #200.
+ * sang mô hình 3D tương ứng: file GLB nằm ở thư mục body/ ở
+ * gốc repo GitHub, tải trực tiếp từ GitHub (lỗi thì lùi sang CDN jsDelivr) — cùng cách boy-character.glb đã chạy từ #200.
  *
  * Quy tắc slug: id catalog bỏ hậu tố _01 rồi đổi _ thành -
  * (body_01 -> body, body_girl_01 -> body-girl,
@@ -11,9 +10,13 @@
  */
 import { CHARACTER_BODIES } from "./characterBodies.js";
 
+/* raw.githubusercontent đứng TRƯỚC: luôn lấy đúng file mới nhất trên
+ * main (cache tối đa 5 phút). jsDelivr tuy nhanh nhưng giữ cache theo
+ * nhánh rất lâu — sau mỗi lần đẩy GLB mới, web vẫn hiện mô hình cũ cho
+ * tới khi purge tay (đã dính thật với gói bean 2026-12-05). */
 const GLB_BASES = [
-  "https://cdn.jsdelivr.net/gh/HoSuTrungNguyen3105/educational-games@main/body",
   "https://raw.githubusercontent.com/HoSuTrungNguyen3105/educational-games/main/body",
+  "https://cdn.jsdelivr.net/gh/HoSuTrungNguyen3105/educational-games@main/body",
 ];
 
 export function glbSlugForBodyId(bodyId) {
