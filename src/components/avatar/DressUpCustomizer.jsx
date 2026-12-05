@@ -18,6 +18,8 @@ import { PrimaryButton, GhostButton } from "../ui";
 import { Ban, Check, Dices, Rotate3d, RotateCcw, Save, X } from "lucide-react";
 import CharacterStage from "../character/CharacterStage.jsx";
 import MovableSvgAvatar from "./MovableSvgAvatar.jsx";
+import { characterPublicUrl } from "../../config/characterBodies.js";
+import { CHARACTERS_3D, glbSlugForBodyId } from "../../config/character3d.js";
 
 /* Mô hình bé trai 3D (body/boy-character.glb) — nạp lười, chỉ tải khi
  * bé bấm nút 3D trên sân khấu. */
@@ -133,6 +135,16 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
   const field = activeTab?.k;
   const activeCfg = field ? cfg.cfg(field, draft) : null;
 
+  // Nhân vật 3D của sân khấu = chính body đang chọn (slug suy từ body id).
+  const slug3d = kind === "avatar" ? glbSlugForBodyId(draft.body) : "body";
+
+  /* Chọn nhân vật ở panel 3D = chọn Thân ở tab 2D (kèm "diện" chuẩn của
+   * thân đó qua applyBody) để 2D và 3D luôn là cùng một nhân vật. */
+  function pickBody3d(bodyId) {
+    setDraft(getDressUp().applyBody(draft, bodyId));
+    setCelebrateKey((k) => k + 1);
+  }
+
   function pick(id) {
     if (!field) return;
     /* Chọn Thân = chọn trai/gái → kèm "diện" chuẩn của thân đó (tóc + áo quần),
@@ -228,7 +240,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
                     </div>
                   }
                 >
-                  <BoyCharacter3D onError={() => setStageMode("2d")} />
+                  <BoyCharacter3D key={slug3d} slug={slug3d} onError={() => setStageMode("2d")} />
                 </Suspense>
               ) : (
                 <MovableSvgAvatar className="du-stage-movable h-full w-full" jumpSignal={jumpKey}>
@@ -282,6 +294,44 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
           )}
 
           <div className="flex-1 min-h-0 flex flex-col">
+            {stageMode === "3d" && kind === "avatar" ? (
+              <>
+                <div className="px-3 py-2 shrink-0" style={{ background: "var(--card)", borderBottom: "1px solid var(--line)" }}>
+                  <p className="text-sm font-bold text-ink">Chọn nhân vật 3D</p>
+                  <p className="text-xs text-ink/50">Chọn ở đây cũng đổi luôn thân nhân vật 2D của bé.</p>
+                </div>
+                <div className="flex-1 min-h-0 overflow-y-auto px-3 py-3" style={{ background: "var(--card)" }}>
+                  <div className="grid grid-cols-3 min-[420px]:grid-cols-4 lg:grid-cols-5 gap-2">
+                    {CHARACTERS_3D.map((c) => {
+                      const selected = draft.body === c.bodyId;
+                      return (
+                        <button
+                          key={c.bodyId}
+                          onClick={() => pickBody3d(c.bodyId)}
+                          aria-pressed={selected}
+                          title={c.name}
+                          className="du-card"
+                          style={{
+                            background: "var(--stage)",
+                            borderColor: selected ? "var(--accent)" : "var(--line)",
+                            boxShadow: selected ? "0 0 0 2px var(--accent)" : "0 1px 2px rgba(30,20,10,.08)",
+                          }}
+                        >
+                          <span className="du-card__pv">
+                            <img src={characterPublicUrl(c.thumb)} alt={c.name} className="h-full w-full object-contain" draggable={false} />
+                          </span>
+                          <span className="du-card__name">{c.name}</span>
+                          {selected && (
+                            <span className="du-card__badge"><Check className="w-3 h-3" /></span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
             {/* tab */}
             <div className="flex gap-1.5 px-3 py-2 overflow-x-auto shrink-0" style={{ background: "var(--card)", borderBottom: "1px solid var(--line)" }}>
               {tabs.map((t) => (
@@ -356,6 +406,9 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
                 })}
               </div>
             </div>
+
+              </>
+            )}
 
             {/* chân */}
             <div className="px-4 py-3 shrink-0 space-y-2" style={{ background: "var(--card)", borderTop: "1px solid var(--line)" }}>
