@@ -1,6 +1,8 @@
 /**
- * BoyCharacter3D.jsx — nhân vật bé trai 3D (file body/boy-character.glb)
- * hiện ngay trong hero trang chủ khi bé bấm nút "3D".
+ * BoyCharacter3D.jsx — nhân vật 3D kiểu "sticker" (file GLB trong
+ * thư mục body/ ở gốc repo) hiện trong sân khấu khi bé bấm nút "3D".
+ * Nhân vật nào do prop `slug` quyết định (mặc định "body" = bé trai);
+ * ánh xạ body <-> slug nằm ở src/config/character3d.js.
  *
  * - three.js lấy từ dependency sẵn có của app; component này chỉ được
  *   nạp lười (React.lazy ở HomeCharacter) nên học sinh không xem 3D thì
@@ -13,15 +15,11 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-
-const GLB_URLS = [
-  "https://cdn.jsdelivr.net/gh/HoSuTrungNguyen3105/educational-games@main/body/boy-character.glb",
-  "https://raw.githubusercontent.com/HoSuTrungNguyen3105/educational-games/main/body/boy-character.glb",
-];
+import { glbUrlsFor } from "../../config/character3d.js";
 // Đoạn vẫy tay bắt đầu ở frame 49/96 của clip 4 giây ≈ 2,04 giây.
 const WAVE_START = 2.0;
 
-export default function BoyCharacter3D({ onError }) {
+export default function BoyCharacter3D({ slug = "body", onError }) {
   const hostRef = useRef(null);
   const actionRef = useRef(null);
   const [status, setStatus] = useState("loading"); // loading | ready | error
@@ -80,7 +78,7 @@ export default function BoyCharacter3D({ onError }) {
         const loader = new GLTFLoader();
         let gltf = null;
         let lastErr = null;
-        for (const url of GLB_URLS) {
+        for (const url of glbUrlsFor(slug)) {
           try {
             gltf = await loader.loadAsync(url);
             break;
@@ -152,7 +150,7 @@ export default function BoyCharacter3D({ onError }) {
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [slug]);
 
   // Bấm vào nhân vật 3D: phát lại từ đầu đoạn vẫy tay.
   const replayWave = () => {
