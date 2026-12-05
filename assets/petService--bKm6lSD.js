@@ -1,1 +1,0 @@
-import{R as e}from"./index-BMqhROAA.js";async function t(t){return e(t)}export{t};

@@ -1,0 +1,1 @@
+import{R as e}from"./index-Dk85N03A.js";async function t(t){return e(t)}export{t};
