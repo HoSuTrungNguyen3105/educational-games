@@ -12,6 +12,8 @@
  * - Animation "Idle_Wave_Jump" chạy lặp: đứng nhún → vẫy tay → nhảy.
  *   Bấm vào nhân vật thì phát lại đoạn vẫy + nhảy từ đầu đoạn vẫy.
  *   Xoay nhân vật: sân khấu kéo ngang rồi truyền góc qua prop rotY.
+ *   Đi lại/nhảy: MovableBean3D truyền posX / faceDir / motion, áp
+ *   vào posGroup/spinGroup trong vòng render (như bản 2D).
  */
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
@@ -20,11 +22,13 @@ import { glbUrlsFor } from "../../config/character3d.js";
 // Đoạn vẫy tay bắt đầu ở frame 49/96 của clip 4 giây ≈ 2,04 giây.
 const WAVE_START = 2.0;
 
-export default function BoyCharacter3D({ slug = "body", rotY = 0, onError }) {
+export default function BoyCharacter3D({ slug = "body", rotY = 0, posX = 0, faceDir = 0, motion = "idle", onError }) {
   const hostRef = useRef(null);
   const actionRef = useRef(null);
-  const groupRef = useRef(null);
   const rotYRef = useRef(rotY);
+  const posXRef = useRef(posX);
+  const faceDirRef = useRef(faceDir);
+  const motionRef = useRef(motion);
   const [status, setStatus] = useState("loading"); // loading | ready | error
 
   useEffect(() => {
@@ -76,7 +80,12 @@ export default function BoyCharacter3D({ slug = "body", rotY = 0, onError }) {
         shadow.rotation.x = -Math.PI / 2;
         shadow.position.y = 0.001;
         shadow.scale.y = 0.55;
-        scene.add(shadow);
+        // posGroup: trượt ngang theo posX (cả bóng đi theo);
+        // spinGroup (con của posGroup): xoay + nảy/nhảy, bóng đứng yên.
+        const posGroup = new THREE.Group();
+        scene.add(posGroup);
+        posGroup.add(shadow);
+        let spinGroup = null;
 
         const loader = new GLTFLoader();
         let gltf = null;
@@ -92,10 +101,9 @@ export default function BoyCharacter3D({ slug = "body", rotY = 0, onError }) {
         if (!gltf) throw lastErr || new Error("Không tải được mô hình 3D");
         if (disposed) return;
 
-        const modelGroup = new THREE.Group();
-        modelGroup.add(gltf.scene);
-        scene.add(modelGroup);
-        groupRef.current = modelGroup;
+        spinGroup = new THREE.Group();
+        spinGroup.add(gltf.scene);
+        posGroup.add(spinGroup);
         const clip = gltf.animations.find((a) => a.name === "Idle_Wave_Jump") || gltf.animations[0];
         if (clip) {
           mixer = new THREE.AnimationMixer(gltf.scene);
@@ -118,11 +126,36 @@ export default function BoyCharacter3D({ slug = "body", rotY = 0, onError }) {
         resizeObs.observe(host);
 
         const clock = new THREE.Clock();
+        let faceCur = 0;
+        let jumpStart = null;
         const tick = () => {
           if (disposed) return;
           raf = requestAnimationFrame(tick);
-          if (mixer) mixer.update(clock.getDelta());
-          if (groupRef.current) groupRef.current.rotation.y = rotYRef.current;
+          const dt = Math.min(clock.getDelta(), 0.05);
+          if (mixer) mixer.update(dt);
+          const tNow = clock.elapsedTime;
+          posGroup.position.x += (posXRef.current - posGroup.position.x) * Math.min(1, dt * 9);
+          faceCur += (faceDirRef.current * 1.15 - faceCur) * Math.min(1, dt * 8);
+          if (spinGroup) {
+            spinGroup.rotation.y = rotYRef.current + faceCur;
+            let lift = 0;
+            let rock = 0;
+            if (motionRef.current === "walk") {
+              lift = Math.abs(Math.sin(tNow * 11)) * 0.035;
+              rock = Math.sin(tNow * 11) * 0.045;
+            } else if (motionRef.current === "jump") {
+              if (jumpStart === null) jumpStart = tNow;
+              const p = Math.min(1, (tNow - jumpStart) / 0.7);
+              lift = Math.sin(p * Math.PI) * 0.4;
+              if (p >= 1) jumpStart = null;
+            } else {
+              jumpStart = null;
+            }
+            spinGroup.position.y += (lift - spinGroup.position.y) * Math.min(1, dt * 18);
+            spinGroup.rotation.z += (rock - spinGroup.rotation.z) * Math.min(1, dt * 12);
+            const sh = 1 - (lift / 0.4) * 0.35;
+            shadow.scale.set(sh, 0.55 * sh, 1);
+          }
           renderer.render(scene, camera);
         };
         tick();
@@ -139,7 +172,6 @@ export default function BoyCharacter3D({ slug = "body", rotY = 0, onError }) {
       cancelAnimationFrame(raf);
       if (resizeObs) resizeObs.disconnect();
       actionRef.current = null;
-      groupRef.current = null;
       if (scene) {
         scene.traverse((obj) => {
           if (obj.geometry) obj.geometry.dispose();
@@ -173,7 +205,10 @@ export default function BoyCharacter3D({ slug = "body", rotY = 0, onError }) {
   // chỉ áp góc vào vòng render.
   useEffect(() => {
     rotYRef.current = rotY;
-  }, [rotY]);
+    posXRef.current = posX;
+    faceDirRef.current = faceDir;
+    motionRef.current = motion;
+  }, [rotY, posX, faceDir, motion]);
 
   return (
     <div
