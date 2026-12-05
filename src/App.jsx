@@ -3,7 +3,7 @@ import { useRoute, navigate } from "./lib/router.js";
 import { useToast } from "./lib/hooks.js";
 import { Loader } from "./components/ui";
 import { useUserAuthStore } from "./stores/userAuth.store.js";
-import { canAccessDashboard } from "./config/roles.js";
+import { canAccessDashboard, hasUserPermission } from "./config/roles.js";
 import { useSocketManager } from "./hooks/useSocketManager.js";
 import { useScrollLock } from "./hooks/useScrollLock.js";
 import { useGameLoader } from "./hooks/useGameLoader.js";
@@ -122,6 +122,7 @@ const SchoolMissionPage = lazy(() => import("./pages/SchoolMissionPage.jsx"));
 const OfflineGamePage = lazy(() => import("./pages/OfflineGamePage.jsx"));
 const BirthdayPage = lazy(() => import("./pages/BirthdayPage.jsx"));
 const NotesPage = lazy(() => import("./pages/NotesPage.jsx"));
+const TuyenDungPage = lazy(() => import("./pages/TuyenDungPage.jsx"));
 const PetPage = lazy(() => import("./pages/PetPage.jsx"));
 const PetWardrobePage = lazy(() => import("./pages/user/PetWardrobePage.jsx"));
 const AttendancePage = lazy(() => import("./pages/AttendancePage.jsx"));
@@ -468,6 +469,13 @@ function App() {
     // Trang Sổ ghi chú toàn màn hình (không RouteShell) — nội dung HTML
     // tĩnh từ public/soghichu.html, render qua iframe srcDoc như BirthdayPage.
     "ghi-chu": () => <NotesPage />,
+    "tuyen-dung": () => hasUserPermission(userAuth?.user, "tuyen-dung")
+      ? <TuyenDungPage />
+      : (
+        <RouteShell toast={toast} showBack={false}>
+          <NotFoundPage />
+        </RouteShell>
+      ),
     // Route không tồn tại (router.js trả "not-found") — trang 404 thân thiện
     "not-found": () => (
       <RouteShell toast={toast} showBack={false}>

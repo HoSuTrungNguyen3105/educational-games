@@ -148,6 +148,8 @@ const ROUTES = [
   // Trang Sổ ghi chú toàn màn hình — nội dung là file HTML tĩnh
   // public/soghichu.html (ghi chú lưu localStorage ngay trong file, không qua API)
   { name: "ghi-chu", pattern: "/ghi-chu" },
+  // Trang tuyển dụng: dán tin tuyển dụng → AI soạn email ứng tuyển + upload CV
+  { name: "tuyen-dung", pattern: "/tuyen-dung" },
 
   // ── Home ──
   { name: "home", pattern: "/" },

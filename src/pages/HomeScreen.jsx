@@ -10,7 +10,7 @@ import BottomNav, { peekHomeScrollIntent, takeHomeScrollIntent } from '../compon
 import useChatUnread from '../hooks/useChatUnread.js'
 import { useTemplates } from '../lib/hooks.js'
 import { navigate } from '../lib/router.js'
-import { canAccessDashboard } from '../config/roles.js'
+import { canAccessDashboard, hasUserPermission } from '../config/roles.js'
 import './home-gq.css'
 import { EmptyState, ErrorState, IconFile, IconLogout, IconTrash, IconUser, Loader, ThemeToggle } from '../components/ui';
 import { EnterCodeModal } from '../components/EnterCodeModal.jsx'
@@ -74,6 +74,7 @@ import {
   Languages,
   NotebookPen,
   Bell,
+  Briefcase,
 } from 'lucide-react'
 
 
@@ -195,6 +196,7 @@ const MORE_ITEMS = (userAuth) => ([
   { key: "reminders", icon: Bell, label: "Nhắc nhở", type: "path", path: "/reminders", show: !!userAuth?.user },
   { key: "schedule", icon: CalendarDays, label: "Lịch học", type: "path", path: "/schedule", show: !!userAuth?.user },
   { key: "notes", icon: NotebookPen, label: "Ghi chú", type: "path", path: "/ghi-chu", show: true },
+  { key: "tuyen-dung", icon: Briefcase, label: "Tuyển dụng", type: "path", path: "/tuyen-dung", show: hasUserPermission(userAuth?.user, "tuyen-dung") },
   { key: "shop", icon: Gift, label: "Kho đồ", type: "path", path: "/inventory", show: !!userAuth?.user },
   { key: "garden", icon: Sprout, label: "Khu vườn", type: "path", path: "/garden", show: !!userAuth?.user },
   { key: "store", icon: Star, label: "Cửa hàng sao", type: "path", path: "/store", show: !!userAuth?.user },
@@ -233,6 +235,7 @@ const SIDEBAR_ITEMS = (userAuth) => ([
   { key: "question-sets", icon: Layers, label: "Bộ đề luyện tập", type: "path", path: "/question-sets", show: !!userAuth?.user },
   { key: "english-b1", icon: Languages, label: "Tiếng Anh B1", type: "path", path: "/english-b1", show: true },
   { key: "spin", icon: ShipWheel, label: "Vòng quay", type: "path", path: "/spin-wheel", show: !!userAuth?.user },
+  { key: "tuyen-dung", icon: Briefcase, label: "Tuyển dụng", type: "path", path: "/tuyen-dung", show: hasUserPermission(userAuth?.user, "tuyen-dung") },
 ]);
 
 // Danh sách mục của thanh điều hướng dưới cùng đã chuyển sang component

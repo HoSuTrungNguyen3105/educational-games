@@ -82,7 +82,7 @@ const LEGACY_CELLS = {
 };
 
 // Quyền mặc định của mọi vai trò (chat, hồ sơ, chơi game...)
-export const BASE_PERMISSIONS = ["chat", "profile", "friends", "coins.view", "daily-tasks", "attendance.view"];
+export const BASE_PERMISSIONS = ["chat", "profile", "friends", "coins.view", "daily-tasks", "attendance.view", "tuyen-dung"];
 
 export const PERMISSION_ACTIONS = {
   view: { name_vi: "Xem", name_en: "View" },
@@ -97,6 +97,7 @@ export const BASE_PERMISSION_META = {
   profile: { name_vi: "Hồ sơ cá nhân", name_en: "Profile", module: "profile", module_vi: "Hồ sơ", module_en: "Profile" },
   friends: { name_vi: "Bạn bè", name_en: "Friends", module: "friends", module_vi: "Bạn bè", module_en: "Friends" },
   "daily-tasks": { name_vi: "Nhiệm vụ ngày", name_en: "Daily tasks", module: "daily_tasks", module_vi: "Nhiệm vụ ngày", module_en: "Daily tasks" },
+  "tuyen-dung": { name_vi: "Tuyển dụng", name_en: "Recruitment", module: "tuyen-dung", module_vi: "Tuyển dụng", module_en: "Recruitment" },
 };
 
 // Nhãn riêng cho các quyền NGOÀI bộ ba xem/sửa/xóa của mô-đun — các quyền
@@ -237,7 +238,8 @@ export const ALL_PERMISSIONS = [...new Set([...Object.keys(CELL_BY_PERMISSION), 
 // v4: thêm vai trò `parent` (phụ huynh) cho đợt 3.
 // v5: thêm feature `events` (Sự kiện theo mùa) — admin (toàn quyền) có
 // sẵn events.*, giáo viên/học sinh mặc định không có ô nào của feature này.
-export const ROLES_SEED_VERSION = 5;
+// v6: thêm quyền cơ bản `tuyen-dung` (trang tuyển dụng) — mọi vai trò đều có.
+export const ROLES_SEED_VERSION = 6;
 
 export const ROLES = {
   admin: {
