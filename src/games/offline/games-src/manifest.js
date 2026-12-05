@@ -76,6 +76,10 @@ export const OFFLINE_GAME_MANIFEST = [
   { id: 'rhythm-ring', name: 'Vòng Nhịp Ánh Sáng', tag: 'Phản xạ', grad: 'from-purple-400 to-indigo-600', engine: 'standalone', thumbnail: 'vong-nhip-anh-sang.png', file: 'src/games/offline/rhythm-ring.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
   // Thêm tiếp tối 2026-11-30: kéo trượt các khối ra khỏi mép bảng cho trống.
   { id: 'clear-board', name: 'Dọn Sạch Bảng', tag: 'Logic', grad: 'from-lime-400 to-green-500', engine: 'standalone', thumbnail: 'don-sach-bang.png', file: 'src/games/offline/clear-board.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  // Thêm 2026-12-05: Nguyên đưa file "Đua Xe Đèo Dốc.html" (để ở
+  // src/games/), đã chuyển vào src/games/offline/ với slug không dấu:
+  // lái xe leo đèo dốc, giữ thăng bằng và về đích càng xa càng tốt.
+  { id: 'dua-xe-deo-doc', name: 'Đua Xe Đèo Dốc', tag: 'Đua xe', grad: 'from-red-400 to-orange-500', engine: 'standalone', thumbnail: 'dua-xe-deo-doc.png', file: 'src/games/offline/dua-xe-deo-doc.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
 
   // School_mission KHÔNG thuộc offline — xem route /school-mission và src/games/school_mission/
 ];
