@@ -15,6 +15,7 @@ const ROUTES = [
   { name: "admin-roles",     pattern: "/dashboard/roles" },
   { name: "admin-permissions", pattern: "/dashboard/permissions" },
   { name: "admin-templates", pattern: "/dashboard/templates" },
+  { name: "admin-template-storage", pattern: "/dashboard/template-storage" },
   // Quản trị nội dung trang sinh nhật (#/sinh-nhat): tải file HTML lên qua API /pages
   { name: "admin-birthday", pattern: "/dashboard/birthday" },
   // Tạo bài học AI (tách khỏi AI Studio cũ theo REFACTOR_AI_STUDIO.md):

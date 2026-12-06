@@ -11,6 +11,7 @@ const UserManagement = lazy(() => import('./UserManagement.jsx'));
 const RoleListManagement = lazy(() => import('./RoleListManagement.jsx'));
 const PermissionManagement = lazy(() => import('./PermissionManagement.jsx'));
 const TemplateManagement = lazy(() => import('./TemplateManagement.jsx'));
+const TemplateStoragePage = lazy(() => import('./TemplateStoragePage.jsx'));
 const TemplateFormPage = lazy(() => import('./TemplateFormPage.jsx'));
 const BirthdayPageManagement = lazy(() => import('./BirthdayPageManagement.jsx'));
 const StudioLessons = lazy(() => import('./StudioLessons.jsx'));
@@ -113,6 +114,7 @@ export default function TeacherApp({ user, route, onLogout, showToast, toast }) 
         {page === "admin-coins" && <CoinManagement user={user} showToast={showToast} />}
         {page === "admin-daily-tasks" && <DailyTaskManagement showToast={showToast} />}
         {page === "admin-templates" && <TemplateManagement showToast={showToast} />}
+        {page === "admin-template-storage" && <TemplateStoragePage showToast={showToast} />}
         {page === "admin-template-new" && <TemplateFormPage showToast={showToast} />}
         {page === "admin-template-edit" && <TemplateFormPage key={route.params.templateId} showToast={showToast} route={route} />}
         {page === "admin-birthday" && <BirthdayPageManagement showToast={showToast} />}
