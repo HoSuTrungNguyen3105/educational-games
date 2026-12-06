@@ -3,6 +3,7 @@ import { chat, AiServiceError } from "../services/aiApi.js";
 import { saveCv, listCvs, getCvBlob, deleteCv } from "../lib/cvStore.js";
 import { extractCvText } from "../lib/cvText.js";
 import "./tuyen-dung.css";
+import bulkHtml from "./tuyen-dung/bulk-apply.html?raw";
 
 const ME_KEY = "ut_me";
 const CV_KEY = "ut_cv_id";
@@ -77,6 +78,9 @@ export default function TuyenDungPage() {
   const [cvError, setCvError] = useState("");
   const [draftSavedAt, setDraftSavedAt] = useState("");
   const fileRef = useRef(null);
+  const [mode, setMode] = useState("single");
+  const [bulkOpened, setBulkOpened] = useState(false);
+  const bulkFrameRef = useRef(null);
   const dirty = useRef({ subj: false, body: false, to: false });
 
   const info = useMemo(() => parsePost(post), [post]);
@@ -106,6 +110,31 @@ export default function TuyenDungPage() {
       }
     } catch { /* ignore */ }
     listCvs().then(setCvs).catch(() => setCvs([]));
+  }, []);
+
+  // Cầu nối AI cho chế độ hàng loạt: iframe gửi {type:"bulk-ai", id,
+  // prompt}, trang này gọi AI của EduPlay rồi trả JSON đã parse về.
+  useEffect(() => {
+    const onMsg = async (e) => {
+      const frame = bulkFrameRef.current;
+      if (!frame || e.source !== frame.contentWindow) return;
+      const d = e.data || {};
+      if (d.type !== "bulk-ai" || typeof d.prompt !== "string") return;
+      const reply = (payload) => {
+        try { frame.contentWindow.postMessage({ type: "bulk-ai-result", id: d.id, ...payload }, "*"); } catch { /* iframe đã đóng */ }
+      };
+      try {
+        const res = await chat({ message: d.prompt + "\n\nChỉ trả về DUY NHẤT một JSON hợp lệ theo đúng dạng đã yêu cầu, không thêm chữ nào khác, không dùng markdown." });
+        let txt = String(res?.answer || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+        const a = txt.indexOf("{"), b = txt.lastIndexOf("}");
+        if (a >= 0 && b > a) txt = txt.slice(a, b + 1);
+        reply({ ok: true, data: JSON.parse(txt) });
+      } catch (err) {
+        reply({ ok: false, error: err?.message || "AI không phản hồi" });
+      }
+    };
+    window.addEventListener("message", onMsg);
+    return () => window.removeEventListener("message", onMsg);
   }, []);
 
   // Lưu thông tin cá nhân (được nhớ cho lần sau)
@@ -183,7 +212,7 @@ export default function TuyenDungPage() {
     const t = encodeURIComponent(to.trim());
     const s = encodeURIComponent(subj);
     const b = encodeURIComponent(body);
-    return "https://mail.google.com/mail/?view=cm&fs=1&to=" + t + "&su=" + s + "&body=" + b;
+    return "https://mail.google.com/mail/u/5/?view=cm&fs=1&to=" + t + "&su=" + s + "&body=" + b;
   }, [to, subj, body]);
   const mailtoHref = useMemo(() => {
     const s = encodeURIComponent(subj);
@@ -319,6 +348,20 @@ export default function TuyenDungPage() {
       <h1 className="td-h1">📩 Dán tin tuyển dụng, có ngay email ứng tuyển</h1>
       <p className="td-sub">Trang tự nhận diện email nhận CV, tiêu đề, vị trí, công ty và soạn sẵn thư cho bạn. Có AI hỗ trợ viết giới thiệu + lưu CV để lần sau gửi nhanh.</p>
 
+      <div className="td-tabs" role="tablist">
+        <button type="button" role="tab" aria-selected={mode === "single"}
+          className={"td-tab" + (mode === "single" ? " on" : "")}
+          onClick={() => setMode("single")}>
+          📩 Ứng tuyển đơn
+        </button>
+        <button type="button" role="tab" aria-selected={mode === "bulk"}
+          className={"td-tab" + (mode === "bulk" ? " on" : "")}
+          onClick={() => { setMode("bulk"); setBulkOpened(true); }}>
+          📬 Ứng tuyển hàng loạt
+        </button>
+      </div>
+
+      {mode === "single" && (<>
       <div className="td-card">
         <label className="td-label" htmlFor="td-post">1. Dán nội dung tin tuyển dụng</label>
         <textarea id="td-post" className="td-input td-ta" placeholder="Dán toàn bộ bài đăng tuyển dụng vào đây…" value={post} onChange={(e) => setPost(e.target.value)} />
@@ -406,6 +449,18 @@ export default function TuyenDungPage() {
         )}
         <div className="td-note">{msg}</div>
       </div>
+      </>)}
+
+      {bulkOpened && (
+        <div style={{ display: mode === "bulk" ? "block" : "none" }}>
+          <iframe
+            ref={bulkFrameRef}
+            title="Trợ lý ứng tuyển hàng loạt"
+            srcDoc={bulkHtml}
+            className="td-frame"
+          />
+        </div>
+      )}
     </main>
   );
 }
