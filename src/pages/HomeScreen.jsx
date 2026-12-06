@@ -892,7 +892,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
         key: String(game._id || game.id || i),
         name: game.name,
         // thumbnail template (Supabase) được ưu tiên, rồi ảnh trong public/
-        thumb: t?.thumbnail || gameThumbnail(t?.slug || t?.id || t?._id, game.name),
+        thumb: gameThumbnail("", game.name) || t?.thumbnail || gameThumbnail(t?.slug || t?.id || t?._id, game.name),
         tint: tintFor(game.name || String(i)),
         badge: meta.kind === "learn" ? "Học" : "Chơi",
         age: meta.age,
@@ -910,7 +910,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
         return {
           key: String(game._id || game.id || i),
           name: game.name,
-          thumb: t?.thumbnail || gameThumbnail(t?.slug || t?.id || t?._id, game.name),
+          thumb: gameThumbnail("", game.name) || t?.thumbnail || gameThumbnail(t?.slug || t?.id || t?._id, game.name),
           tint: tintFor(game.name || `m${i}`),
           badge: "Học",
           age: metaForSubject(subjectLabel(game.subject)).age,
@@ -960,7 +960,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
       id: String(game._id || game.id || ""),
       name: game.name,
       icon: t?.icon,
-      thumb: t?.thumbnail || gameThumbnail(t?.slug || t?.id || t?._id, game.name),
+      thumb: gameThumbnail("", game.name) || t?.thumbnail || gameThumbnail(t?.slug || t?.id || t?._id, game.name),
       tint: tintFor(game.name || String(index)),
       badge: meta.kind === "learn" ? "Học" : "Chơi",
       age: meta.age,
@@ -1541,7 +1541,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
                   key={game._id || game.id || index}
                   name={game.name}
                   icon={t?.icon}
-                  thumb={t?.thumbnail || gameThumbnail(t?.slug || t?.id || t?._id, game.name)}
+                  thumb={gameThumbnail("", game.name) || t?.thumbnail || gameThumbnail(t?.slug || t?.id || t?._id, game.name)}
                   tint={tint}
                   badge={meta.kind === "learn" ? "Học" : "Chơi"}
                   age={meta.age}

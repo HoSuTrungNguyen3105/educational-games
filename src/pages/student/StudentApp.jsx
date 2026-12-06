@@ -2,6 +2,7 @@ import { useEffect, useState, lazy, Suspense } from 'react'
 import { uid, resultService, questionService, gameService, gameProgressService, gamePlayService, walletService, gameEventService, ticketService } from '../../services/api.js'
 import { gameResultService } from '../../services/gameResultService.js'
 import { useTemplate, useTemplates } from '../../lib/hooks.js'
+import { gameThumbnail } from '../../lib/gameThumbnail.js'
 import { rankMedal } from '../../lib/utils.js'
 import { PrimaryButton, GhostButton, StampToken, TemplateThumb, Loader, ErrorState, EmptyState, Toast } from '../../components/ui'
 import { EnterCodeModal } from '../../components/EnterCodeModal.jsx'
@@ -391,7 +392,7 @@ function JoinGameScreen({ onFound }) {
                 <button key={gid} onClick={() => onFound(g)}
                   className="note-card p-5 text-left flex flex-col gap-3 hover:-translate-y-1 hover:shadow-[0_8px_0_rgba(0,0,0,0.1)] transition shadow-[0_3px_0_rgba(0,0,0,0.09)] group anim-pop bg-paper2">
                   <div className="flex items-center justify-between">
-                    <TemplateThumb thumbnail={tpl?.thumbnail} name={tpl?.name || g.name} ring={tpl ? tpl.ring : "#1D2E4A"} size={46} />
+                    <TemplateThumb thumbnail={gameThumbnail(gid, g.name) || tpl?.thumbnail} name={tpl?.name || g.name} ring={tpl ? tpl.ring : "#1D2E4A"} size={46} />
                     <span className="font-mono text-[11px] text-[#8A7C63] bg-ink/5 rounded-full px-2.5 py-1">{g.code}</span>
                   </div>
                   <div>
@@ -423,7 +424,7 @@ function EnterNameScreen({ game, onBack, onSubmit, userAuth }) {
   return (
     <div className="flex-1 flex items-start sm:items-center justify-center px-6 pt-[14dvh] sm:pt-10 pb-10">
       <form onSubmit={e => { e.preventDefault(); if (name.trim()) onSubmit(name.trim()); }} className="max-w-sm w-full text-center anim-pop">
-        <TemplateThumb thumbnail={tpl?.thumbnail} name={tpl?.name || game.name} ring={tpl ? tpl.ring : "#F4B942"} size={72} className="mx-auto mb-4" />
+        <TemplateThumb thumbnail={gameThumbnail(game._id?.toString() || game.id, game.name) || tpl?.thumbnail} name={tpl?.name || game.name} ring={tpl ? tpl.ring : "#F4B942"} size={72} className="mx-auto mb-4" />
         <h1 className="font-display text-2xl text-ink mb-1">{game.name}</h1>
         <p className="text-sm text-[#8A7C63] mb-6">{game.subject} · {game.topic}</p>
         {userAuth?.user ? (
@@ -437,7 +438,7 @@ function EnterNameScreen({ game, onBack, onSubmit, userAuth }) {
         )}
         <div className="flex gap-3 mt-5">
           <GhostButton onClick={onBack} className="flex-1">← Quay lại</GhostButton>
-          <PrimaryButton type="submit" className="flex-1" disabled={!name.trim()}>Vào phòng chờ →</PrimaryButton>
+          <PrimaryButton type="submit" className="flex-1" disabled={!name.trim()}>{game.playMode === "solo" ? "Tiếp tục →" : "Vào phòng chờ →"}</PrimaryButton>
         </div>
       </form>
     </div>
@@ -471,12 +472,37 @@ function WaitingRoomScreen({ game, playerName, onStart, userAuth, onUserLogin, o
   // Backend gửi game:started → tự động vào chơi
   useSocketEvent(SOCKET_EVENTS.GAME_STARTED, () => onStart());
 
+  /* Solo: KHÔNG vào phòng chờ — hiện trang giới thiệu game (ảnh trái, mô tả
+     phải, nút Vào chơi ngay). Số người tham gia chỉ thuộc về coop/lớp học. */
+  const isSolo = (game?.playMode || "solo") === "solo";
+  const ownThumb = gameThumbnail(gameGid, game?.name) || tpl?.thumbnail;
+  if (isSolo) {
+    return (
+      <div className="flex-1 flex items-center justify-center px-6 py-10">
+        <div className="max-w-3xl w-full note-card p-6 md:p-8 anim-pop">
+          <div className="flex flex-col sm:flex-row gap-6 items-center sm:items-start">
+            <div className="shrink-0">
+              <TemplateThumb thumbnail={ownThumb} name={game.name} ring={tpl ? tpl.ring : "#F4B942"} size={180} />
+            </div>
+            <div className="flex-1 min-w-0 text-center sm:text-left">
+              <h1 className="font-display text-2xl md:text-3xl text-ink mb-2">{game.name}</h1>
+              <p className="text-sm text-[#8A7C63] mb-3">{game.subject} · {game.topic}</p>
+              <p className="text-[15px] text-ink/80 leading-relaxed mb-4">{game.description || "Trò chơi học tập dành cho bé — bấm Vào chơi ngay để bắt đầu nhé!"}</p>
+              <p className="text-xs font-mono text-[#8A7C63] mb-6">{game.questionsCount} câu hỏi · Chơi một mình · {game.playersCount} lượt chơi</p>
+              <PrimaryButton onClick={onStart} className="inline-flex items-center justify-center gap-1.5">Vào chơi ngay <Rocket className="w-4 h-4" /></PrimaryButton>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex-1 flex min-h-0">
       {/* Game area */}
       <div className="flex-1 flex items-center justify-center px-6 py-10 min-w-0">
         <div className="max-w-md w-full text-center anim-pop">
-          <TemplateThumb thumbnail={tpl?.thumbnail} name={tpl?.name || game.name} ring={tpl ? tpl.ring : "#F4B942"} size={80} className="mx-auto mb-5 float-slow" />
+          <TemplateThumb thumbnail={ownThumb} name={tpl?.name || game.name} ring={tpl ? tpl.ring : "#F4B942"} size={80} className="mx-auto mb-5 float-slow" />
           <h1 className="font-display text-2xl text-ink mb-1">Phòng chờ</h1>
           <p className="text-sm text-[#8A7C63] mb-6">Chờ giáo viên bắt đầu trò chơi "{game.name}"</p>
           <div className="note-card p-5 mb-6">
