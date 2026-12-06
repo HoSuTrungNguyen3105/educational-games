@@ -287,7 +287,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
                 aria-label={stageMode === "3d" ? "Xem nhân vật 2D" : "Xem nhân vật 3D"}
                 aria-pressed={stageMode === "3d"}
                 title={stageMode === "3d" ? "Xem nhân vật 2D" : "Xem nhân vật 3D"}
-                className="absolute right-3 bottom-3 h-11 rounded-2xl px-3.5 grid place-items-center text-white text-sm font-extrabold shadow-lg transition active:scale-95"
+                className="absolute right-3 top-3 z-20 h-11 rounded-2xl px-3.5 grid place-items-center text-white text-sm font-extrabold shadow-lg transition active:scale-95"
                 style={{ background: "rgba(29,43,82,0.85)" }}
               >
                 {stageMode === "3d" ? "🎨 2D" : "🧊 3D"}
