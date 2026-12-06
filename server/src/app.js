@@ -50,6 +50,7 @@ import rolesRouter from "./routes/roles.js";
 import rolePermissionsRouter from "./routes/rolePermissions.js";
 import supportRouter from "./routes/support.js";
 import aiRouter from "./routes/ai.js";
+import automationRouter from "./routes/automation.js";
 import parentsRouter from "./routes/parents.js";
 import pagesRouter from "./routes/pages.js";
 import lessonsRouter from "./routes/lessons.js";
@@ -193,6 +194,7 @@ app.use("/api/friends", friendsRouter);
 app.use("/api/leaderboard", leaderboardRouter);
 // API trung gian cho AI — Frontend chỉ gọi vào đây, Backend chính mới gọi AI Service :8081.
 app.use("/api/ai", aiRouter);
+app.use("/api/automation", automationRouter);
 // Phụ huynh: đăng ký tài khoản parent, liên kết con bằng mã, báo cáo học tập.
 app.use("/api/parents", parentsRouter);
 // Trang HTML tĩnh (vd trang chúc mừng sinh nhật): đọc công khai theo slug,

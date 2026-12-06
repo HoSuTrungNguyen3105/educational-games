@@ -70,6 +70,7 @@ export async function runToolAdminQuery(req, message, identity) {
       TOOL_SELECTION_SYSTEM,
       [{ role: "user", content: String(message || "") }],
       toolDefinitionsForModel(),
+      { purpose: "admin" },
     );
   } catch (e) {
     console.warn(`[ai] Lượt chọn công cụ lỗi, lùi về tra cứu từ khoá: ${e?.message || e}`);

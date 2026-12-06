@@ -36,6 +36,7 @@ import { callAiBackend, aiBackendHealth, AiBackendError, getAiInferenceStatus, a
 import { listChatLogs, deleteChatLogs } from "../services/aiChatLogService.js";
 import { computeLearningMetrics, topicDisplayName, MIN_QUESTIONS_PER_TOPIC } from "../services/aiLearningMetrics.js";
 import { getAiCreditStatus } from "../services/aiUsageService.js";
+import { getAiModelSettings } from "../services/aiModelConfig.js";
 import { record as auditRecord, AUDIT } from "../services/auditService.js";
 
 const router = Router();
@@ -153,6 +154,21 @@ router.get("/credit-status", authenticate, async (_req, res) => {
 // ───────────────────────────── Chat ──────────────────────────────
 
 /** POST /api/ai/chat — chatbot AI hỗ trợ học tập. */
+/**
+ * GET /api/ai/model-settings — CHỈ admin: toàn cảnh model AI cho trang
+ * Quản lý AI (model chung + model riêng từng tính năng: đã đặt + hiệu
+ * lực, danh sách model được phép chọn, model mặc định của env). Việc LƯU
+ * đi qua PUT /api/system/config như mọi cấu hình khác (whitelist ở
+ * systemConfigService).
+ */
+router.get("/model-settings", authenticate, requireRoles("admin"), async (_req, res) => {
+  try {
+    sendSuccess(res, await getAiModelSettings());
+  } catch (e) {
+    forwardError(res, e, "/api/ai/model-settings");
+  }
+});
+
 router.post("/chat", authenticate, requireAiEnabled, async (req, res) => {
   try {
     const { message, subject, topic, conversationId, history } = req.body || {};

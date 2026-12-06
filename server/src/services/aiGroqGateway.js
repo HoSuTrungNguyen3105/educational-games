@@ -26,7 +26,7 @@
 import { config } from "../config.js";
 import { AiBackendError } from "./aiBackendError.js";
 import { recordAiInferenceSuccess, recordAiInferenceError } from "./aiInferenceStatus.js";
-import { getEffectiveGroqModel } from "./aiModelConfig.js";
+import { getEffectiveGroqModel, getEffectiveGroqModelFor } from "./aiModelConfig.js";
 import { recordAiUsage } from "./aiUsageService.js";
 
 const PROVIDER_NAME = "groq";
@@ -38,13 +38,13 @@ function authHeaders() {
   return headers;
 }
 
-async function requireConfigured() {
+async function requireConfigured(purpose) {
   if (!config.groq.apiKey || !String(config.groq.apiKey).trim()) {
     throw new AiBackendError(
       "AI chưa cấu hình GROQ_API_KEY. Hãy đặt biến môi trường này rồi khởi động lại.",
       { httpCode: 503, kind: "config" });
   }
-  const model = await getEffectiveGroqModel();
+  const model = await getEffectiveGroqModelFor(purpose);
   if (!model) {
     throw new AiBackendError(
       "AI chưa cấu hình model Groq. Hãy chọn model ở trang Cài đặt quản trị hoặc đặt GROQ_MODEL rồi khởi động lại.",
@@ -242,7 +242,7 @@ function extractContent(raw) {
 }
 
 async function call(system, messages, jsonMode, options = {}) {
-  const model = await requireConfigured();
+  const model = await requireConfigured(options?.purpose);
   const body = buildBody(model, system, messages, jsonMode, options);
   const timeoutMs = config.aiBackend.timeoutMs;
 
@@ -286,8 +286,8 @@ export function groqComplete(system, messages, options = {}) {
  * đều ném AiBackendError như call() thường — caller (aiToolUseService)
  * nuốt lỗi và lùi về đường từ khoá, không để hỏng chat.
  */
-export async function groqCompleteWithTools(system, messages, tools) {
-  const model = await requireConfigured();
+export async function groqCompleteWithTools(system, messages, tools, options = {}) {
+  const model = await requireConfigured(options?.purpose);
   const body = buildBody(model, system, messages, false);
   body.tools = Array.isArray(tools) ? tools : [];
   body.tool_choice = "auto";

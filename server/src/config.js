@@ -156,6 +156,14 @@ export const config = {
     temperature: Number(process.env.GROQ_TEMPERATURE) || 0.4,
   },
 
+  // ── n8n (tự động hoá, trang Quản lý AI) ─────────────────────────────
+  // API key của n8n tự host (máy nhà, qua Tailscale Funnel). Secret → chỉ
+  // nằm ở biến môi trường, KHÔNG lưu system_config/DB. URL thì admin sửa
+  // được ở trang Quản lý AI (system_config `automation.n8nUrl`).
+  n8n: {
+    apiKey: process.env.N8N_API_KEY || "",
+  },
+
   // ── BFF (Backend for Frontend) ─────────────────────────────────────────────
   // Shared secret for BFF-to-Backend server-to-server communication
   bffInternalToken: process.env.BFF_BACKEND_TOKEN || "bff-internal-secret-change-me",
