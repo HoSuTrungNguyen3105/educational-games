@@ -38,15 +38,51 @@ const MIN_CHECK_INTERVAL_MS = 30 * 1000
  * Không đụng localStorage: hai khoá gq_pwa_closed/gq_sound là tuỳ chọn
  * riêng của thao tác thủ công, bản tự cập nhật không được reset chúng.
  */
+/* Chạy một promise dọn dẹp nhưng KHÔNG chờ quá `ms`: Chrome có thể treo
+ * vô hạn ở caches.delete()/registration.unregister() khi service worker
+ * đang bận (đã gặp trên bản live 2026-12-06: nút "Xóa cache" kẹt ở trạng
+ * thái "Đang xóa cache..." không bao giờ reload). Quá hạn thì bỏ qua phần
+ * còn lại — trang reload ngay sau đó sẽ lấy bản mới, phần cache sót lại
+ * tự được dọn ở lần dọn kế tiếp. */
+const CLEAR_STEP_TIMEOUT_MS = 2500
+async function settleWithin(promise, fallback) {
+  let timer
+  try {
+    return await Promise.race([
+      promise,
+      new Promise((resolve) => {
+        timer = setTimeout(() => resolve(fallback), CLEAR_STEP_TIMEOUT_MS)
+      }),
+    ])
+  } catch {
+    return fallback
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 export async function clearAppCaches() {
   if ('caches' in window) {
-    const cacheNames = await caches.keys()
-    await Promise.all(cacheNames.map((name) => caches.delete(name)))
+    const cacheNames = await settleWithin(caches.keys(), [])
+    await settleWithin(
+      Promise.all(
+        cacheNames.map((name) => caches.delete(name).catch(() => false)),
+      ),
+      undefined,
+    )
   }
   if ('serviceWorker' in navigator) {
-    const registrations = await navigator.serviceWorker.getRegistrations()
-    await Promise.all(
-      registrations.map((registration) => registration.unregister()),
+    const registrations = await settleWithin(
+      navigator.serviceWorker.getRegistrations(),
+      [],
+    )
+    await settleWithin(
+      Promise.all(
+        registrations.map((registration) =>
+          registration.unregister().catch(() => false),
+        ),
+      ),
+      undefined,
     )
   }
 }
