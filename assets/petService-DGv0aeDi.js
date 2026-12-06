@@ -1,0 +1,1 @@
+import{R as e}from"./index-sgWUDsl9.js";async function t(t){return e(t)}export{t};
