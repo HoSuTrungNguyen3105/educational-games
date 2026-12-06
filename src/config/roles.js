@@ -239,7 +239,10 @@ export const ALL_PERMISSIONS = [...new Set([...Object.keys(CELL_BY_PERMISSION), 
 // v5: thêm feature `events` (Sự kiện theo mùa) — admin (toàn quyền) có
 // sẵn events.*, giáo viên/học sinh mặc định không có ô nào của feature này.
 // v6: thêm quyền cơ bản `tuyen-dung` (trang tuyển dụng) — mọi vai trò đều có.
-export const ROLES_SEED_VERSION = 6;
+// v7: phụ huynh có thêm `games.view` để XEM danh sách/giới thiệu trò chơi ở
+// trang Góc phụ huynh (kèm alias games.play theo matrixToPermissions); việc
+// chơi vẫn bị cổng khoá ở giao diện chặn — chỉ mở khi học sinh mời bằng mã game.
+export const ROLES_SEED_VERSION = 7;
 
 export const ROLES = {
   admin: {
@@ -336,16 +339,19 @@ export const ROLES = {
     dashboardAccess: false,
     permissions: ["games.play", "chat", "profile", "friends", "coins.view", "daily-tasks"],
   },
-  // Phụ huynh: KHÔNG vào dashboard, không chơi game — chỉ xem báo cáo học tập
-  // của con đã liên kết bằng mã (xem /api/parents). Quyền tĩnh ở đây là phương án
-  // dự phòng khi collection `roles` chưa seed; khi đã seed, quyền thực tế lấy từ
-  // ma trận (mọi vai trò đều có BASE_PERMISSIONS như các vai trò khác).
+  // Phụ huynh: KHÔNG vào dashboard — xem báo cáo học tập của con đã liên kết
+  // bằng mã (xem /api/parents) và XEM giới thiệu trò chơi (games.view, từ v7).
+  // Quyền chơi (games.play đi kèm games.view qua alias) chỉ để luồng được mời
+  // chạy được; giao diện chặn phụ huynh tự chơi — chỉ vào chơi khi học sinh
+  // mời bằng mã game (cổng khoá ở StudentApp). Quyền tĩnh ở đây là phương án
+  // dự phòng khi collection `roles` chưa seed; khi đã seed, quyền thực tế lấy
+  // từ ma trận (mọi vai trò đều có BASE_PERMISSIONS như các vai trò khác).
   parent: {
     label: "Phụ huynh",
     name_en: "Parent",
     description: "Xem báo cáo học tập của con",
     dashboardAccess: false,
-    permissions: ["profile", "chat"],
+    permissions: ["profile", "chat", "games.view"],
   },
 };
 
