@@ -3,25 +3,35 @@ import { useState, useEffect, useCallback } from "react";
 import {
   Users, Coins, Star, Sparkles, Gamepad2, ClipboardList, KeyRound,
   ArrowLeft, Link2, BarChart3, ListChecks, History, ShieldCheck, Check, X,
-  Target, Ban,
+  Target, Ban, Eye, Lock, BookOpen, Heart, GraduationCap, Ticket,
 } from "lucide-react";
 import { parentApi } from "../../services/parentApi.js";
-import { Loader, EmptyState, ErrorState, PrimaryButton, ConfirmModal, Modal } from "../../components/ui";
+import { gameService } from "../../services/api.js";
+import { useTemplates } from "../../lib/hooks.js";
+import { gameThumbnail } from "../../lib/gameThumbnail.js";
+import { EnterCodeModal } from "../../components/EnterCodeModal.jsx";
+import { Loader, EmptyState, ErrorState, PrimaryButton, ConfirmModal, Modal, TemplateThumb } from "../../components/ui";
 import { useConfirm } from "../../hooks/useConfirm.js";
 import { navigate } from "../../lib/router.js";
 
-// Trang Phụ huynh (đợt 3):
+// Trang Phụ huynh — làm lại theo phong cách landingpage_home.html (nền kem,
+// thẻ bo 20px, bóng mềm, xanh dương chủ đạo, chữ to rõ) để phụ huynh dễ nhìn
+// và phân biệt hẳn với trang của học sinh:
 // - Chưa đăng nhập → giới thiệu + form đăng ký tài khoản phụ huynh (role
 //   `parent`), có thể nhập luôn mã liên kết của con.
-// - Phụ huynh → danh sách con đã liên kết, nhập mã để gắn thêm con, bấm vào
-//   từng con để xem BÁO CÁO HỌC TẬP (dữ liệu do backend kiểm tra liên kết).
+// - Phụ huynh → hero chào, liên kết con bằng mã 6 số, thẻ từng con (báo cáo
+//   học tập, duyệt kết bạn, đặt lại mật khẩu), và mục KHÁM PHÁ TRÒ CHƠI chỉ
+//   để XEM giới thiệu — phụ huynh không tự chơi được; muốn chơi phải nhập
+//   MÃ GAME do học sinh đưa (cổng khoá nằm ở StudentApp + sessionStorage
+//   edu_parent_invite ghi tại đây khi nhập mã đúng).
 // - Học sinh → tạo/xem MÃ LIÊN KẾT 6 số của mình + xem/gỡ phụ huynh đã liên
 //   kết. Giáo viên/admin tạo mã hộ qua API (POST /api/parents/link-code).
 
-const inputCls = "w-full px-4 py-3 rounded-2xl border border-[#E7D9BE] bg-white text-sm outline-none focus:border-[#1B998B] transition-colors";
-const btnTeal = "flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#1B998B] text-white text-sm font-bold rounded-full hover:bg-[#178a7d] transition-colors disabled:opacity-60";
-const btnGhostSm = "flex items-center gap-1.5 px-3.5 py-2 bg-white border border-[#E7D9BE] text-[#20283A] text-xs font-bold rounded-full hover:bg-[#FAF3E3] transition-colors shrink-0 disabled:opacity-60";
-const btnTealSm = "flex items-center gap-1.5 px-3.5 py-2 bg-[#1B998B] text-white text-xs font-bold rounded-full hover:bg-[#178a7d] transition-colors shrink-0 disabled:opacity-60";
+const cardCls = "bg-white rounded-[20px] border border-[#E8EDF3] shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-10px_rgba(0,0,0,0.15)]";
+const inputCls = "w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white text-[15px] outline-none focus:border-[#3B82F6] focus:ring-2 focus:ring-[#DBEAFE] transition";
+const btnPrimary = "flex items-center justify-center gap-1.5 px-5 py-3 bg-[#3B82F6] text-white text-sm font-bold rounded-full hover:bg-[#2563EB] transition-colors disabled:opacity-60";
+const btnGhostSm = "flex items-center gap-1.5 px-3.5 py-2 bg-white border border-slate-200 text-[#1E293B] text-xs font-bold rounded-full hover:bg-slate-50 transition-colors shrink-0 disabled:opacity-60";
+const btnPrimarySm = "flex items-center gap-1.5 px-3.5 py-2 bg-[#3B82F6] text-white text-xs font-bold rounded-full hover:bg-[#2563EB] transition-colors shrink-0 disabled:opacity-60";
 
 function fmtDate(value) {
   if (!value) return "";
@@ -29,22 +39,36 @@ function fmtDate(value) {
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
-function StatCard({ icon, label, value }) {
+const STAT_TONES = {
+  amber: "bg-[#FEF3C7] text-[#D97706]",
+  violet: "bg-[#EDE9FE] text-[#7C3AED]",
+  blue: "bg-[#DBEAFE] text-[#2563EB]",
+  green: "bg-[#D1FAE5] text-[#059669]",
+  rose: "bg-[#FFE4E6] text-[#E11D48]",
+};
+
+function StatCard({ icon, label, value, tone = "blue" }) {
   return (
-    <div className="bg-white rounded-2xl border border-[#E7D9BE] p-3.5">
-      <div className="flex items-center gap-1.5 text-[#8A7C63] text-[11px] font-semibold uppercase tracking-wide">{icon}{label}</div>
-      <p className="font-display text-lg text-ink mt-1">{value}</p>
+    <div className={`${cardCls} p-4`}>
+      <div className="flex items-center gap-2">
+        <span className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${STAT_TONES[tone]}`}>{icon}</span>
+        <span className="text-[#64748B] text-[11px] font-bold uppercase tracking-wide leading-tight">{label}</span>
+      </div>
+      <p className="font-display text-[22px] text-[#1E293B] mt-2 leading-none">{value}</p>
     </div>
   );
 }
 
-function SectionTitle({ icon, children }) {
+function SectionTitle({ icon, children, sub }) {
   return (
-    <h2 className="flex items-center gap-2 font-display text-base text-ink mt-6 mb-3">{icon} {children}</h2>
+    <div className="mt-8 mb-3.5">
+      <h2 className="flex items-center gap-2 font-display text-lg md:text-xl text-[#1E293B]">{icon} {children}</h2>
+      {sub && <p className="text-sm text-[#64748B] mt-0.5 ml-7">{sub}</p>}
+    </div>
   );
 }
 
-// ── Chưa đăng nhập: đăng ký phụ huynh ─────────────────────────────────────
+// ── Chưa đăng nhập: giới thiệu + đăng ký phụ huynh ────────────────────────
 function ParentRegister({ onLogin, onUserLogin, showToast }) {
   const [form, setForm] = useState({ name: "", username: "", password: "", linkCode: "" });
   const [busy, setBusy] = useState(false);
@@ -72,28 +96,57 @@ function ParentRegister({ onLogin, onUserLogin, showToast }) {
     }
   }
 
+  const features = [
+    { icon: <BarChart3 className="w-5 h-5" />, tone: "bg-white/20", title: "Báo cáo học tập của con", desc: "Xem con đã chơi game nào, đúng bao nhiêu câu, tiến bộ ra sao — cập nhật theo thời gian thực." },
+    { icon: <ShieldCheck className="w-5 h-5" />, tone: "bg-white/20", title: "An toàn cho bé", desc: "Duyệt lời mời kết bạn của con, xem danh sách con đã chặn, đặt lại mật khẩu khi con quên." },
+    { icon: <Gamepad2 className="w-5 h-5" />, tone: "bg-white/20", title: "Chơi cùng khi bé mời", desc: "Phụ huynh chỉ xem giới thiệu trò chơi. Khi bé đưa mã game, bố/mẹ nhập mã là vào chơi cùng bé ngay." },
+  ];
+
   return (
-    <div className="max-w-lg mx-auto px-4 py-5 w-full">
-      <div className="text-center mb-5">
-        <div className="mb-3 flex justify-center text-purple-500"><Users className="w-12 h-12" /></div>
-        <h1 className="font-display text-xl text-ink mb-1">Góc phụ huynh</h1>
-        <p className="text-sm text-[#8A7C63]">
-          Tạo tài khoản phụ huynh và nhập <b>mã liên kết</b> mà con đưa để xem báo cáo học tập của con.
-        </p>
+    <div className="max-w-5xl mx-auto px-4 py-6 w-full">
+      <div className="grid lg:grid-cols-[1.05fr_1fr] gap-5 items-stretch">
+        <div className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-[#3B82F6] to-[#8B5CF6] text-white p-6 md:p-8">
+          <div className="absolute -top-10 -right-10 w-44 h-44 rounded-full bg-white/10" />
+          <div className="absolute -bottom-14 -left-8 w-52 h-52 rounded-full bg-white/10" />
+          <div className="relative">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/20 text-xs font-bold uppercase tracking-wide">
+              <Heart className="w-3.5 h-3.5" /> Dành cho phụ huynh
+            </span>
+            <h1 className="font-display text-3xl md:text-4xl leading-tight mt-4">
+              Đồng hành cùng con học vui mỗi ngày
+            </h1>
+            <p className="text-white/85 text-[15px] leading-relaxed mt-2.5 max-w-md">
+              Tạo tài khoản phụ huynh và nhập <b>mã liên kết</b> mà con đưa để theo dõi việc học của con trên EduPlay.
+            </p>
+            <div className="space-y-4 mt-6">
+              {features.map((f) => (
+                <div key={f.title} className="flex gap-3">
+                  <span className={`w-10 h-10 rounded-2xl ${f.tone} flex items-center justify-center shrink-0`}>{f.icon}</span>
+                  <div>
+                    <p className="font-bold text-[15px]">{f.title}</p>
+                    <p className="text-white/80 text-sm leading-relaxed">{f.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <form onSubmit={submit} className={`${cardCls} p-5 md:p-6 space-y-3 self-start w-full`}>
+          <h2 className="font-display text-xl text-[#1E293B]">Đăng ký tài khoản phụ huynh</h2>
+          <input value={form.name} onChange={set("name")} placeholder="Họ tên phụ huynh" className={inputCls} required />
+          <input value={form.username} onChange={set("username")} placeholder="Tên đăng nhập" className={inputCls} required autoComplete="username" />
+          <input value={form.password} onChange={set("password")} placeholder="Mật khẩu (ít nhất 6 ký tự)" type="password" className={inputCls} required autoComplete="new-password" />
+          <input value={form.linkCode} onChange={set("linkCode")} placeholder="Mã liên kết của con (6 số, không bắt buộc)" inputMode="numeric" maxLength={6} className={inputCls} />
+          {error && <p className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold">{error}</p>}
+          <button type="submit" disabled={busy} className={`${btnPrimary} w-full`}>
+            {busy ? "Đang đăng ký..." : "Đăng ký tài khoản phụ huynh"}
+          </button>
+          <button type="button" onClick={onUserLogin} className="w-full text-center text-sm font-semibold text-[#3B82F6]">
+            Đã có tài khoản? Đăng nhập
+          </button>
+        </form>
       </div>
-      <form onSubmit={submit} className="space-y-3 bg-white rounded-2xl border border-[#E7D9BE] p-4">
-        <input value={form.name} onChange={set("name")} placeholder="Họ tên phụ huynh" className={inputCls} required />
-        <input value={form.username} onChange={set("username")} placeholder="Tên đăng nhập" className={inputCls} required autoComplete="username" />
-        <input value={form.password} onChange={set("password")} placeholder="Mật khẩu (ít nhất 6 ký tự)" type="password" className={inputCls} required autoComplete="new-password" />
-        <input value={form.linkCode} onChange={set("linkCode")} placeholder="Mã liên kết của con (6 số, không bắt buộc)" inputMode="numeric" maxLength={6} className={inputCls} />
-        {error && <p className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold">{error}</p>}
-        <button type="submit" disabled={busy} className={`${btnTeal} w-full`}>
-          {busy ? "Đang đăng ký..." : "Đăng ký tài khoản phụ huynh"}
-        </button>
-        <button type="button" onClick={onUserLogin} className="w-full text-center text-sm font-semibold text-[#1B998B]">
-          Đã có tài khoản? Đăng nhập
-        </button>
-      </form>
     </div>
   );
 }
@@ -154,22 +207,29 @@ function ChildReport({ report, onBack, showToast }) {
 
   return (
     <div>
-      <button onClick={onBack} className="flex items-center gap-1.5 text-sm font-semibold text-[#1B998B] mb-3">
+      <button onClick={onBack} className="flex items-center gap-1.5 text-sm font-semibold text-[#3B82F6] mb-4">
         <ArrowLeft className="w-4 h-4" /> Danh sách con
       </button>
-      <h1 className="font-display text-xl text-ink">{s.name}</h1>
-      <p className="text-sm text-[#8A7C63] mb-3">
-        @{s.username}{s.className ? ` · Lớp ${s.className}` : ""} · Cấp {s.level}
-      </p>
 
-      <button onClick={openReset} className={`${btnGhostSm} mb-4`}>
-        <KeyRound className="w-3.5 h-3.5" /> Đặt lại mật khẩu cho con
-      </button>
+      <div className={`${cardCls} p-5 flex flex-wrap items-center gap-4`}>
+        <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#3B82F6] to-[#8B5CF6] text-white flex items-center justify-center font-display text-2xl shrink-0">
+          {(s.name || "?").charAt(0).toUpperCase()}
+        </div>
+        <div className="flex-1 min-w-[180px]">
+          <h1 className="font-display text-2xl text-[#1E293B] leading-tight">{s.name}</h1>
+          <p className="text-sm text-[#64748B]">
+            @{s.username}{s.className ? ` · Lớp ${s.className}` : ""} · Cấp {s.level}
+          </p>
+        </div>
+        <button onClick={openReset} className={btnGhostSm}>
+          <KeyRound className="w-3.5 h-3.5" /> Đặt lại mật khẩu cho con
+        </button>
+      </div>
 
       {pwOpen && (
         <Modal onClose={() => !pwBusy && setPwOpen(false)}>
-          <h2 className="font-display text-lg text-ink mb-1">Đặt lại mật khẩu</h2>
-          <p className="text-sm text-[#8A7C63] mb-4">
+          <h2 className="font-display text-lg text-[#1E293B] mb-1">Đặt lại mật khẩu</h2>
+          <p className="text-sm text-[#64748B] mb-4">
             Đặt mật khẩu mới cho {s.name} (@{s.username}). Con sẽ phải đăng nhập lại bằng mật khẩu mới trên mọi thiết bị.
           </p>
           <form onSubmit={submitReset} className="space-y-3">
@@ -192,10 +252,10 @@ function ChildReport({ report, onBack, showToast }) {
             />
             {pwError && <p className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold">{pwError}</p>}
             <div className="flex gap-2">
-              <button type="button" onClick={() => setPwOpen(false)} disabled={pwBusy} className={`${btnGhostSm} flex-1 justify-center`}>
+              <button type="button" onClick={() => setPwOpen(false)} disabled={pwBusy} className={`${btnGhostSm} flex-1 justify-center !py-2.5`}>
                 Huỷ
               </button>
-              <button type="submit" disabled={pwBusy} className={`${btnTeal} flex-1`}>
+              <button type="submit" disabled={pwBusy} className={`${btnPrimary} flex-1 !py-2.5`}>
                 {pwBusy ? "Đang đặt lại..." : "Đặt lại mật khẩu"}
               </button>
             </div>
@@ -203,30 +263,30 @@ function ChildReport({ report, onBack, showToast }) {
         </Modal>
       )}
 
-      <div className="grid grid-cols-2 gap-2.5">
-        <StatCard icon={<Coins className="w-3.5 h-3.5" />} label="Xu" value={(s.coins || 0).toLocaleString()} />
-        <StatCard icon={<Star className="w-3.5 h-3.5" />} label="Sao" value={(s.stars || 0).toLocaleString()} />
-        <StatCard icon={<Sparkles className="w-3.5 h-3.5" />} label="XP" value={(s.xp || 0).toLocaleString()} />
-        <StatCard icon={<Gamepad2 className="w-3.5 h-3.5" />} label="Lượt chơi" value={(o.totalPlays || 0).toLocaleString()} />
-        <StatCard icon={<BarChart3 className="w-3.5 h-3.5" />} label="Game đã chơi" value={o.gamesPlayed || 0} />
-        <StatCard icon={<ListChecks className="w-3.5 h-3.5" />} label="Nhiệm vụ xong" value={`${o.tasksCompleted || 0}/${o.tasksTotal || 0}`} />
-        <StatCard icon={<Target className="w-3.5 h-3.5" />} label="Nhiệm vụ trong game" value={(o.questsCompleted || 0).toLocaleString()} />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
+        <StatCard icon={<Coins className="w-4 h-4" />} label="Xu" value={(s.coins || 0).toLocaleString()} tone="amber" />
+        <StatCard icon={<Star className="w-4 h-4" />} label="Sao" value={(s.stars || 0).toLocaleString()} tone="violet" />
+        <StatCard icon={<Sparkles className="w-4 h-4" />} label="XP" value={(s.xp || 0).toLocaleString()} tone="blue" />
+        <StatCard icon={<Gamepad2 className="w-4 h-4" />} label="Lượt chơi" value={(o.totalPlays || 0).toLocaleString()} tone="green" />
+        <StatCard icon={<BarChart3 className="w-4 h-4" />} label="Game đã chơi" value={o.gamesPlayed || 0} tone="blue" />
+        <StatCard icon={<ListChecks className="w-4 h-4" />} label="Nhiệm vụ xong" value={`${o.tasksCompleted || 0}/${o.tasksTotal || 0}`} tone="green" />
+        <StatCard icon={<Target className="w-4 h-4" />} label="Nhiệm vụ trong game" value={(o.questsCompleted || 0).toLocaleString()} tone="rose" />
       </div>
 
       {/* Tiến độ XP tới cấp tiếp theo */}
-      <div className="bg-white rounded-2xl border border-[#E7D9BE] p-3.5 mt-2.5">
+      <div className={`${cardCls} p-4 mt-3`}>
         <div className="flex items-center justify-between gap-2">
-          <span className="flex items-center gap-1.5 text-[#8A7C63] text-[11px] font-semibold uppercase tracking-wide">
+          <span className="flex items-center gap-1.5 text-[#64748B] text-[11px] font-bold uppercase tracking-wide">
             <Sparkles className="w-3.5 h-3.5" /> Tiến độ cấp {s.level || 1}
           </span>
-          <span className="text-xs font-semibold text-[#20283A]">
+          <span className="text-xs font-semibold text-[#1E293B]">
             {(s.xpIntoLevel || 0).toLocaleString()}/{(s.xpPerLevel || 0).toLocaleString()} XP
           </span>
         </div>
-        <div className="h-2.5 bg-[#F1EAD8] rounded-full overflow-hidden mt-2">
-          <div className="h-full bg-[#1B998B] rounded-full transition-all" style={{ width: `${xpPct}%` }} />
+        <div className="h-2.5 bg-[#DBEAFE] rounded-full overflow-hidden mt-2">
+          <div className="h-full bg-gradient-to-r from-[#3B82F6] to-[#8B5CF6] rounded-full transition-all" style={{ width: `${xpPct}%` }} />
         </div>
-        <p className="text-xs text-[#8A7C63] mt-1.5">
+        <p className="text-xs text-[#64748B] mt-1.5">
           {xpLeft > 0
             ? `Còn ${xpLeft.toLocaleString()} XP nữa là lên cấp ${(s.level || 1) + 1}.`
             : "Sắp lên cấp rồi!"}
@@ -234,9 +294,9 @@ function ChildReport({ report, onBack, showToast }) {
       </div>
 
       {/* An toàn: người con đã chặn (chỉ xem — bỏ chặn là thao tác của con) */}
-      <SectionTitle icon={<Ban className="w-5 h-5 text-[#1B998B]" />}>Người con đã chặn</SectionTitle>
+      <SectionTitle icon={<Ban className="w-5 h-5 text-[#3B82F6]" />}>Người con đã chặn</SectionTitle>
       {blocked === null && !blockedError && (
-        <p className="text-sm text-[#8A7C63]">Đang tải...</p>
+        <p className="text-sm text-[#64748B]">Đang tải...</p>
       )}
       {blockedError && (
         <div className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold flex items-center justify-between gap-2">
@@ -245,20 +305,20 @@ function ChildReport({ report, onBack, showToast }) {
         </div>
       )}
       {blocked && blocked.length === 0 && (
-        <p className="text-sm text-[#8A7C63]">Con chưa chặn ai.</p>
+        <p className="text-sm text-[#64748B]">Con chưa chặn ai.</p>
       )}
       {blocked && blocked.length > 0 && (
-        <div className="space-y-2">
+        <div className="grid md:grid-cols-2 gap-2.5">
           {blocked.map((b) => (
-            <div key={b.user.id} className="flex items-center gap-3 p-3 bg-white rounded-2xl border border-[#E7D9BE]">
+            <div key={b.user.id} className={`flex items-center gap-3 p-3.5 ${cardCls}`}>
               <div className="w-9 h-9 rounded-full bg-slate-400 text-white flex items-center justify-center font-bold text-sm shrink-0">
                 {(b.user.name || "?").charAt(0).toUpperCase()}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-semibold text-sm text-[#20283A] truncate">{b.user.name}</p>
-                <p className="text-xs text-[#8A7C63] truncate">@{b.user.username}</p>
+                <p className="font-semibold text-sm text-[#1E293B] truncate">{b.user.name}</p>
+                <p className="text-xs text-[#64748B] truncate">@{b.user.username}</p>
               </div>
-              {b.since && <span className="text-[11px] text-[#8A7C63] shrink-0">{fmtDate(b.since)}</span>}
+              {b.since && <span className="text-[11px] text-[#64748B] shrink-0">{fmtDate(b.since)}</span>}
             </div>
           ))}
         </div>
@@ -266,15 +326,15 @@ function ChildReport({ report, onBack, showToast }) {
 
       {report.perGame?.length > 0 && (
         <>
-          <SectionTitle icon={<Gamepad2 className="w-5 h-5 text-[#1B998B]" />}>Game chơi nhiều nhất</SectionTitle>
-          <div className="space-y-2">
+          <SectionTitle icon={<Gamepad2 className="w-5 h-5 text-[#3B82F6]" />}>Game chơi nhiều nhất</SectionTitle>
+          <div className="grid md:grid-cols-2 gap-2.5">
             {report.perGame.map((g) => (
-              <div key={g.gameId} className="flex items-center gap-3 p-3 bg-white rounded-2xl border border-[#E7D9BE]">
+              <div key={g.gameId} className={`flex items-center gap-3 p-3.5 ${cardCls}`}>
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-sm text-[#20283A] truncate">{g.gameName}</p>
-                  <p className="text-xs text-[#8A7C63]">{g.gamesPlayed} lượt chơi · {g.experience} XP trong game</p>
+                  <p className="font-semibold text-sm text-[#1E293B] truncate">{g.gameName}</p>
+                  <p className="text-xs text-[#64748B]">{g.gamesPlayed} lượt chơi · {g.experience} XP trong game</p>
                 </div>
-                {g.lastPlayedAt && <span className="text-[11px] text-[#8A7C63] shrink-0">{fmtDate(g.lastPlayedAt)}</span>}
+                {g.lastPlayedAt && <span className="text-[11px] text-[#64748B] shrink-0">{fmtDate(g.lastPlayedAt)}</span>}
               </div>
             ))}
           </div>
@@ -283,19 +343,19 @@ function ChildReport({ report, onBack, showToast }) {
 
       {report.recentResults?.length > 0 && (
         <>
-          <SectionTitle icon={<History className="w-5 h-5 text-[#1B998B]" />}>Hoạt động gần đây</SectionTitle>
-          <div className="space-y-2">
+          <SectionTitle icon={<History className="w-5 h-5 text-[#3B82F6]" />}>Hoạt động gần đây</SectionTitle>
+          <div className="grid md:grid-cols-2 gap-2.5">
             {report.recentResults.map((r) => (
-              <div key={r.id} className="flex items-center gap-3 p-3 bg-white rounded-2xl border border-[#E7D9BE]">
+              <div key={r.id} className={`flex items-center gap-3 p-3.5 ${cardCls}`}>
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-sm text-[#20283A] truncate">{r.gameName || "Hoạt động học tập"}</p>
-                  <p className="text-xs text-[#8A7C63]">
+                  <p className="font-semibold text-sm text-[#1E293B] truncate">{r.gameName || "Hoạt động học tập"}</p>
+                  <p className="text-xs text-[#64748B]">
                     {r.totalQuestions ? `Đúng ${r.correctAnswers}/${r.totalQuestions} câu · ` : ""}
                     {r.accuracy != null ? `Chính xác ${r.accuracy}% · ` : ""}
                     +{r.xpGained} XP
                   </p>
                 </div>
-                <span className="text-[11px] text-[#8A7C63] shrink-0">{fmtDate(r.createdAt)}</span>
+                <span className="text-[11px] text-[#64748B] shrink-0">{fmtDate(r.createdAt)}</span>
               </div>
             ))}
           </div>
@@ -304,13 +364,13 @@ function ChildReport({ report, onBack, showToast }) {
 
       {report.recentSubmissions?.length > 0 && (
         <>
-          <SectionTitle icon={<ClipboardList className="w-5 h-5 text-[#1B998B]" />}>Bài tập / bài kiểm tra gần đây</SectionTitle>
-          <div className="space-y-2">
+          <SectionTitle icon={<ClipboardList className="w-5 h-5 text-[#3B82F6]" />}>Bài tập / bài kiểm tra gần đây</SectionTitle>
+          <div className="grid md:grid-cols-2 gap-2.5">
             {report.recentSubmissions.map((sub) => (
-              <div key={sub.id} className="flex items-center gap-3 p-3 bg-white rounded-2xl border border-[#E7D9BE]">
+              <div key={sub.id} className={`flex items-center gap-3 p-3.5 ${cardCls}`}>
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-sm text-[#20283A] truncate">{sub.assignmentTitle}</p>
-                  <p className="text-xs text-[#8A7C63]">Đúng {sub.correctCount}/{sub.totalQuestions} câu · {fmtDate(sub.submittedAt)}</p>
+                  <p className="font-semibold text-sm text-[#1E293B] truncate">{sub.assignmentTitle}</p>
+                  <p className="text-xs text-[#64748B]">Đúng {sub.correctCount}/{sub.totalQuestions} câu · {fmtDate(sub.submittedAt)}</p>
                 </div>
                 <span className={`px-2.5 py-1 rounded-full text-xs font-bold shrink-0 ${sub.score >= 50 ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
                   {sub.score} điểm
@@ -323,7 +383,7 @@ function ChildReport({ report, onBack, showToast }) {
 
       {!report.perGame?.length && !report.recentResults?.length && !report.recentSubmissions?.length && (
         <EmptyState
-          icon={<BarChart3 className="w-10 h-10 text-purple-400" />}
+          icon={<BarChart3 className="w-10 h-10 text-[#8B5CF6]" />}
           title="Chưa có hoạt động nào"
           subtitle="Khi con chơi game hoặc làm bài, báo cáo sẽ hiện ở đây."
         />
@@ -332,8 +392,133 @@ function ChildReport({ report, onBack, showToast }) {
   );
 }
 
+// ── Khám phá trò chơi: phụ huynh chỉ XEM giới thiệu, không chơi ──────────
+function GamesBrowser() {
+  const [games, setGames] = useState(null);
+  const [error, setError] = useState("");
+  const [view, setView] = useState(null);
+  const [codeOpen, setCodeOpen] = useState(false);
+  const templates = useTemplates();
+
+  useEffect(() => {
+    let alive = true;
+    gameService.list({ status: "published" })
+      .then((list) => { if (alive) setGames(Array.isArray(list) ? list : []); })
+      .catch((e) => { if (alive) setError(e.message || "Không tải được danh sách trò chơi."); });
+    return () => { alive = false; };
+  }, []);
+
+  const tplOf = (g) => {
+    const tid = typeof g?.templateId === "string" ? g.templateId : g?.templateId?.$oid || (g?.templateId ? String(g.templateId) : null);
+    return templates.find((t) => String(t._id) === String(tid)) || null;
+  };
+  // Ảnh riêng của game (file trong public/) thắng ảnh template — cùng thứ
+  // tự ưu tiên với thẻ game ở trang chủ.
+  const thumbFor = (g) => {
+    const t = tplOf(g);
+    return gameThumbnail("", g.name) || t?.thumbnail || gameThumbnail(t?.slug || t?.id || t?._id, g.name);
+  };
+
+  function handleInviteFound(g) {
+    const gid = g?._id?.toString() || g?.id;
+    if (!gid) return;
+    // Ghi dấu mở khoá cho đúng game này rồi sang thẳng trang chơi —
+    // StudentApp đọc sessionStorage này để cho phụ huynh vào chơi.
+    try { sessionStorage.setItem("edu_parent_invite", String(gid)); } catch { /* ignore */ }
+    navigate(`/play/${gid}`);
+  }
+
+  return (
+    <div>
+      <SectionTitle
+        icon={<Gamepad2 className="w-5 h-5 text-[#3B82F6]" />}
+        sub="Bấm vào trò chơi để xem giới thiệu. Phụ huynh không tự chơi được — muốn chơi cùng, hãy nhập mã game do bé đưa."
+      >
+        Khám phá trò chơi của bé
+      </SectionTitle>
+
+      {games === null && !error && <div className="flex justify-center py-6"><Loader label="Đang tải trò chơi..." /></div>}
+      {error && <p className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold">{error}</p>}
+      {games && games.length === 0 && <p className="text-sm text-[#64748B]">Chưa có trò chơi nào.</p>}
+
+      {games && games.length > 0 && (
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          {games.map((g) => {
+            const t = tplOf(g);
+            const thumb = thumbFor(g);
+            return (
+              <button
+                key={g._id || g.id}
+                onClick={() => setView(g)}
+                className={`${cardCls} overflow-hidden text-left hover:-translate-y-0.5 hover:shadow-[0_2px_4px_rgba(0,0,0,0.05),0_16px_32px_-12px_rgba(0,0,0,0.22)] transition-all`}
+              >
+                <div className="h-36 bg-[#F8FAFC] flex items-center justify-center overflow-hidden">
+                  {thumb ? (
+                    <img src={thumb} alt={g.name} className="w-full h-full object-cover" loading="lazy" />
+                  ) : (
+                    <TemplateThumb thumbnail={t?.thumbnail} name={t?.name || g.name} ring={t ? t.ring : "#1D2E4A"} size={104} />
+                  )}
+                </div>
+                <div className="p-3.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="font-bold text-[15px] text-[#1E293B] leading-snug">{g.name}</p>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#DBEAFE] text-[#2563EB] text-[10px] font-bold uppercase tracking-wide shrink-0">
+                      <Eye className="w-3 h-3" /> Chỉ xem
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#64748B] mt-1">
+                    {[g.subject, g.topic].filter(Boolean).join(" · ") || "Trò chơi học tập"} · {g.questionsCount || 0} câu hỏi
+                  </p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {view && (
+        <Modal onClose={() => setView(null)}>
+          <div className="flex flex-col sm:flex-row gap-5">
+            <div className="shrink-0 mx-auto sm:mx-0">
+              <TemplateThumb thumbnail={thumbFor(view) || tplOf(view)?.thumbnail} name={tplOf(view)?.name || view.name} ring={tplOf(view) ? tplOf(view).ring : "#1D2E4A"} size={168} />
+            </div>
+            <div className="flex-1 min-w-0">
+              <h2 className="font-display text-2xl text-[#1E293B] leading-tight">{view.name}</h2>
+              <p className="text-sm text-[#64748B] mt-0.5">
+                {[view.subject, view.topic].filter(Boolean).join(" · ") || "Trò chơi học tập"}
+              </p>
+              <p className="text-[15px] text-[#334155] mt-3 leading-relaxed">
+                {view.description || "Trò chơi học tập trên EduPlay — bé chọn trò chơi, trả lời câu hỏi và nhận xu thưởng khi làm đúng."}
+              </p>
+              <p className="text-xs text-[#64748B] mt-3">
+                {view.questionsCount || 0} câu hỏi · {view.playMode === "classroom" ? "Chơi theo lớp" : "Chơi một mình"} · {(view.playersCount || 0).toLocaleString()} lượt chơi
+              </p>
+            </div>
+          </div>
+          <div className="mt-5 rounded-2xl bg-[#FEF3C7] border border-amber-200 px-4 py-3.5 flex items-start gap-3">
+            <Lock className="w-5 h-5 text-[#D97706] shrink-0 mt-0.5" />
+            <p className="text-sm text-amber-800 leading-relaxed">
+              Tài khoản <b>phụ huynh</b> chỉ xem giới thiệu, không tự vào chơi được.
+              Muốn chơi cùng bé, hãy nhờ bé đưa <b>mã game</b> rồi nhập mã tại đây.
+            </p>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            <button type="button" onClick={() => setCodeOpen(true)} className={btnPrimary}>
+              <Ticket className="w-4 h-4" /> Nhập mã game từ bé
+            </button>
+            <button type="button" onClick={() => setView(null)} className={`${btnGhostSm} !py-3 !px-5 !text-sm`}>
+              Đóng
+            </button>
+          </div>
+        </Modal>
+      )}
+      <EnterCodeModal open={codeOpen} onClose={() => setCodeOpen(false)} onFound={handleInviteFound} />
+    </div>
+  );
+}
+
 // ── Góc phụ huynh đã đăng nhập ────────────────────────────────────────────
-function ParentHome({ showToast }) {
+function ParentHome({ user, showToast }) {
   const [children, setChildren] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -460,7 +645,7 @@ function ParentHome({ showToast }) {
 
   if (report) {
     return (
-      <div className="max-w-lg mx-auto px-4 py-5 w-full">
+      <div className="max-w-5xl mx-auto px-4 py-6 w-full">
         <ConfirmModal {...confirmProps} />
         <ChildReport report={report} onBack={() => setReport(null)} showToast={showToast} />
       </div>
@@ -468,28 +653,51 @@ function ParentHome({ showToast }) {
   }
 
   return (
-    <div className="max-w-lg mx-auto px-4 py-5 w-full">
+    <div className="max-w-5xl mx-auto px-4 py-6 w-full">
       <ConfirmModal {...confirmProps} />
-      <h1 className="font-display text-xl text-ink mb-1">Góc phụ huynh</h1>
-      <p className="text-sm text-[#8A7C63] mb-4">Xem báo cáo học tập của con đã liên kết</p>
 
-      <form onSubmit={handleLink} className="bg-white rounded-2xl border border-[#E7D9BE] p-4 mb-2">
-        <label className="flex items-center gap-2 text-sm font-semibold text-[#20283A] mb-2">
-          <Link2 className="w-4 h-4 text-[#1B998B]" /> Liên kết với con bằng mã
+      {/* Hero chào phụ huynh — nhận diện riêng, khác hẳn trang của bé */}
+      <div className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-[#3B82F6] to-[#8B5CF6] text-white p-6 md:p-7 mb-5">
+        <div className="absolute -top-12 -right-8 w-48 h-48 rounded-full bg-white/10" />
+        <div className="absolute -bottom-16 right-32 w-40 h-40 rounded-full bg-white/10" />
+        <div className="relative flex flex-wrap items-center gap-4">
+          <div className="flex-1 min-w-[220px]">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/20 text-xs font-bold uppercase tracking-wide">
+              <Heart className="w-3.5 h-3.5" /> Góc phụ huynh
+            </span>
+            <h1 className="font-display text-3xl leading-tight mt-3">
+              Xin chào{user?.name ? `, ${user.name}` : ""}!
+            </h1>
+            <p className="text-white/85 text-[15px] mt-1.5 max-w-lg leading-relaxed">
+              Theo dõi việc học của con, duyệt kết bạn để giữ an toàn cho bé, và khám phá các trò chơi bé đang học.
+            </p>
+          </div>
+          <div className="flex gap-2.5">
+            <div className="rounded-2xl bg-white/15 px-4 py-3 text-center">
+              <p className="font-display text-2xl leading-none">{children.length}</p>
+              <p className="text-[11px] font-bold uppercase tracking-wide text-white/80 mt-1">Con đã liên kết</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <form onSubmit={handleLink} className={`${cardCls} p-5 mb-2`}>
+        <label className="flex items-center gap-2 text-[15px] font-bold text-[#1E293B] mb-2">
+          <Link2 className="w-5 h-5 text-[#3B82F6]" /> Liên kết với con bằng mã
         </label>
-        <div className="flex gap-2">
+        <div className="flex flex-col sm:flex-row gap-2.5">
           <input
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
             placeholder="Mã 6 số con đưa"
             inputMode="numeric"
-            className={inputCls}
+            className={`${inputCls} sm:flex-1 text-center sm:text-left tracking-[0.2em] font-bold`}
           />
-          <button type="submit" disabled={linkBusy || code.length !== 6} className={btnTeal}>
+          <button type="submit" disabled={linkBusy || code.length !== 6} className={btnPrimary}>
             {linkBusy ? "Đang gắn..." : "Liên kết"}
           </button>
         </div>
-        <p className="text-xs text-[#8A7C63] mt-2">Con đăng nhập bằng tài khoản học sinh, mở trang Phụ huynh này → mục "Mã liên kết của em" để tạo mã, hoặc nhờ giáo viên tạo hộ.</p>
+        <p className="text-xs text-[#64748B] mt-2.5">Con đăng nhập bằng tài khoản học sinh, mở trang Phụ huynh này → mục "Mã liên kết của em" để tạo mã, hoặc nhờ giáo viên tạo hộ.</p>
         {linkError && <p className="mt-2 px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold">{linkError}</p>}
       </form>
 
@@ -499,7 +707,7 @@ function ParentHome({ showToast }) {
 
       {!loading && !error && children.length === 0 && (
         <EmptyState
-          icon={<Users className="w-10 h-10 text-purple-400" />}
+          icon={<Users className="w-10 h-10 text-[#8B5CF6]" />}
           title="Chưa liên kết với con nào"
           subtitle="Nhập mã liên kết của con ở trên để bắt đầu xem báo cáo."
         />
@@ -507,20 +715,20 @@ function ParentHome({ showToast }) {
 
       {!loading && children.length > 0 && (
         <>
-          <SectionTitle icon={<Users className="w-5 h-5 text-[#1B998B]" />}>Con của bạn · {children.length}</SectionTitle>
-          <div className="space-y-2">
+          <SectionTitle icon={<GraduationCap className="w-5 h-5 text-[#3B82F6]" />}>Con của bạn · {children.length}</SectionTitle>
+          <div className="grid md:grid-cols-2 gap-3.5">
             {children.map((child) => {
               const ctl = friendCtl[child.id] || {};
               const pending = ctl.pending || [];
               return (
-                <div key={child.id} className="p-3 bg-white rounded-2xl border border-[#E7D9BE]">
+                <div key={child.id} className={`${cardCls} p-5`}>
                   <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-full bg-purple-500 text-white flex items-center justify-center font-bold text-lg shrink-0">
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#8B5CF6] to-[#3B82F6] text-white flex items-center justify-center font-display text-xl shrink-0">
                       {(child.name || "?").charAt(0).toUpperCase()}
                     </div>
                     <button onClick={() => openReport(child)} className="flex-1 min-w-0 text-left">
-                      <p className="font-semibold text-sm text-[#20283A] truncate">{child.name}</p>
-                      <p className="text-xs text-[#8A7C63] truncate">
+                      <p className="font-bold text-base text-[#1E293B] truncate">{child.name}</p>
+                      <p className="text-xs text-[#64748B] truncate">
                         @{child.username}{child.className ? ` · Lớp ${child.className}` : ""} — bấm để xem báo cáo
                       </p>
                     </button>
@@ -528,12 +736,12 @@ function ParentHome({ showToast }) {
                   </div>
 
                   {/* Duyệt kết bạn: công tắc theo từng con, mặc định tắt */}
-                  <div className="mt-3 pt-3 border-t border-[#F1EAD8]">
+                  <div className="mt-4 pt-4 border-t border-slate-100">
                     <div className="flex items-center gap-3">
-                      <ShieldCheck className={`w-5 h-5 shrink-0 ${child.friendApprovalRequired ? "text-[#1B998B]" : "text-[#8A7C63]"}`} />
+                      <ShieldCheck className={`w-5 h-5 shrink-0 ${child.friendApprovalRequired ? "text-[#059669]" : "text-[#94A3B8]"}`} />
                       <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-sm text-[#20283A]">Duyệt kết bạn</p>
-                        <p className="text-xs text-[#8A7C63]">
+                        <p className="font-semibold text-sm text-[#1E293B]">Duyệt kết bạn</p>
+                        <p className="text-xs text-[#64748B]">
                           {child.friendApprovalRequired
                             ? "Lời mời kết bạn của con (gửi đi và nhận về) phải chờ bạn duyệt."
                             : "Con tự kết bạn như bình thường."}
@@ -546,7 +754,7 @@ function ParentHome({ showToast }) {
                         aria-label={`Duyệt kết bạn cho ${child.name}`}
                         onClick={() => toggleApproval(child)}
                         disabled={!!ctl.busyToggle}
-                        className={`relative w-11 h-6 rounded-full transition-colors shrink-0 disabled:opacity-60 ${child.friendApprovalRequired ? "bg-[#1B998B]" : "bg-[#E7D9BE]"}`}
+                        className={`relative w-11 h-6 rounded-full transition-colors shrink-0 disabled:opacity-60 ${child.friendApprovalRequired ? "bg-[#10B981]" : "bg-slate-200"}`}
                       >
                         <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${child.friendApprovalRequired ? "left-[22px]" : "left-0.5"}`} />
                       </button>
@@ -554,17 +762,17 @@ function ParentHome({ showToast }) {
 
                     {pending.length > 0 && (
                       <div className="mt-3 space-y-2">
-                        <p className="text-xs font-bold text-[#8A7C63] uppercase tracking-wide">
+                        <p className="text-xs font-bold text-[#64748B] uppercase tracking-wide">
                           Lời mời đang chờ duyệt · {pending.length}
                         </p>
                         {pending.map((req) => (
-                          <div key={req.id} className="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#FAF3E3] border border-[#E7D9BE]">
-                            <div className="w-9 h-9 rounded-full bg-purple-400 text-white flex items-center justify-center font-bold text-sm shrink-0">
+                          <div key={req.id} className="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#FEF3C7] border border-amber-200">
+                            <div className="w-9 h-9 rounded-full bg-[#8B5CF6] text-white flex items-center justify-center font-bold text-sm shrink-0">
                               {(req.user?.name || "?").charAt(0).toUpperCase()}
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className="font-semibold text-[13px] text-[#20283A] truncate">{req.user?.name}</p>
-                              <p className="text-[11px] text-[#8A7C63] truncate">
+                              <p className="font-semibold text-[13px] text-[#1E293B] truncate">{req.user?.name}</p>
+                              <p className="text-[11px] text-[#64748B] truncate">
                                 {req.direction === "outgoing"
                                   ? `Con muốn kết bạn với bạn này · @${req.user?.username}`
                                   : `Bạn này muốn kết bạn với con · @${req.user?.username}`}
@@ -573,7 +781,7 @@ function ParentHome({ showToast }) {
                             <button
                               onClick={() => decideRequest(child, req, true)}
                               disabled={ctl.busyReq === req.id}
-                              className={btnTealSm}
+                              className={btnPrimarySm}
                             >
                               <Check className="w-3.5 h-3.5" /> Duyệt
                             </button>
@@ -596,6 +804,14 @@ function ParentHome({ showToast }) {
           </div>
         </>
       )}
+
+      {/* Khám phá trò chơi — chỉ xem, chơi phải có mã mời của bé */}
+      <GamesBrowser />
+
+      <p className="flex items-start gap-2 text-xs text-[#64748B] mt-8 leading-relaxed">
+        <BookOpen className="w-4 h-4 shrink-0 mt-0.5" />
+        Mẹo: phụ huynh có thể mở bài học và trò chơi để xem trước nội dung bé sắp học. Khi bé muốn chơi cùng, bé sẽ đưa mã game để bố/mẹ nhập vào.
+      </p>
     </div>
   );
 }
@@ -668,10 +884,10 @@ function StudentLink() {
   }
 
   return (
-    <div className="max-w-lg mx-auto px-4 py-5 w-full">
+    <div className="max-w-2xl mx-auto px-4 py-6 w-full">
       <ConfirmModal {...confirmProps} />
-      <h1 className="font-display text-xl text-ink mb-1">Phụ huynh của em</h1>
-      <p className="text-sm text-[#8A7C63] mb-4">
+      <h1 className="font-display text-2xl text-[#1E293B] mb-1">Phụ huynh của em</h1>
+      <p className="text-[15px] text-[#64748B] mb-5">
         Đưa MÃ LIÊN KẾT này cho bố/mẹ để bố/mẹ xem được báo cáo học tập của em.
       </p>
 
@@ -680,37 +896,37 @@ function StudentLink() {
 
       {!loading && (
         <>
-          <div className="bg-white rounded-2xl border border-[#E7D9BE] p-4 text-center">
-            <p className="flex items-center justify-center gap-2 text-sm font-semibold text-[#20283A] mb-2">
-              <KeyRound className="w-4 h-4 text-[#1B998B]" /> Mã liên kết của em
+          <div className={`${cardCls} p-6 text-center`}>
+            <p className="flex items-center justify-center gap-2 text-sm font-bold text-[#1E293B] mb-2">
+              <KeyRound className="w-4 h-4 text-[#3B82F6]" /> Mã liên kết của em
             </p>
             {code ? (
-              <p className="font-display text-4xl tracking-[0.3em] text-ink py-2">{code}</p>
+              <p className="font-display text-5xl tracking-[0.3em] text-[#1E293B] py-3">{code}</p>
             ) : (
-              <p className="text-sm text-[#8A7C63] py-2">Em chưa có mã liên kết.</p>
+              <p className="text-sm text-[#64748B] py-3">Em chưa có mã liên kết.</p>
             )}
             <PrimaryButton onClick={handleGenerateClick} disabled={busy}>
               {busy ? "Đang tạo..." : code ? "Tạo mã mới" : "Tạo mã liên kết"}
             </PrimaryButton>
           </div>
 
-          <SectionTitle icon={<Users className="w-5 h-5 text-[#1B998B]" />}>Phụ huynh đã liên kết · {parents.length}</SectionTitle>
+          <SectionTitle icon={<Users className="w-5 h-5 text-[#3B82F6]" />}>Phụ huynh đã liên kết · {parents.length}</SectionTitle>
           {parents.length === 0 ? (
             <EmptyState
-              icon={<Users className="w-10 h-10 text-purple-400" />}
+              icon={<Users className="w-10 h-10 text-[#8B5CF6]" />}
               title="Chưa có phụ huynh nào liên kết"
               subtitle="Khi bố/mẹ nhập mã của em, tên sẽ hiện ở đây."
             />
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {parents.map((p) => (
-                <div key={p.id} className="flex items-center gap-3 p-3 bg-white rounded-2xl border border-[#E7D9BE]">
-                  <div className="w-11 h-11 rounded-full bg-purple-500 text-white flex items-center justify-center font-bold text-lg shrink-0">
+                <div key={p.id} className={`flex items-center gap-3 p-4 ${cardCls}`}>
+                  <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#8B5CF6] to-[#3B82F6] text-white flex items-center justify-center font-display text-lg shrink-0">
                     {(p.name || "?").charAt(0).toUpperCase()}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-sm text-[#20283A] truncate">{p.name}</p>
-                    <p className="text-xs text-[#8A7C63] truncate">@{p.username}</p>
+                    <p className="font-semibold text-sm text-[#1E293B] truncate">{p.name}</p>
+                    <p className="text-xs text-[#64748B] truncate">@{p.username}</p>
                   </div>
                   <button onClick={() => handleUnlinkParent(p)} className={btnGhostSm}>Gỡ</button>
                 </div>
@@ -730,16 +946,16 @@ export default function ParentPage({ userAuth, onLogin, onUserLogin, showToast }
     return <ParentRegister onLogin={onLogin} onUserLogin={onUserLogin} showToast={showToast} />;
   }
   if (user.role === "parent") {
-    return <ParentHome showToast={showToast} />;
+    return <ParentHome user={user} showToast={showToast} />;
   }
   if (user.role === "student") {
     return <StudentLink />;
   }
   return (
-    <div className="max-w-lg mx-auto px-4 py-10 w-full text-center">
-      <div className="mb-4 flex justify-center text-purple-500"><Users className="w-14 h-14" /></div>
-      <h2 className="font-display text-xl text-ink mb-2">Trang dành cho phụ huynh và học sinh</h2>
-      <p className="text-sm text-[#8A7C63] mb-4">
+    <div className="max-w-2xl mx-auto px-4 py-10 w-full text-center">
+      <div className="mb-4 flex justify-center text-[#8B5CF6]"><Users className="w-14 h-14" /></div>
+      <h2 className="font-display text-2xl text-[#1E293B] mb-2">Trang dành cho phụ huynh và học sinh</h2>
+      <p className="text-[15px] text-[#64748B] mb-5 leading-relaxed">
         Giáo viên có thể tạo mã liên kết hộ học sinh trong lớp qua API khi cần. Phụ huynh đăng ký tài khoản riêng rồi nhập mã của con để xem báo cáo.
       </p>
       <PrimaryButton onClick={() => navigate("/")}>← Về trang chủ</PrimaryButton>
