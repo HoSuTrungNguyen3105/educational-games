@@ -11,7 +11,7 @@ import { SOCKET_EVENTS } from '../../socket/socket.events.js'
 import { useSocketEvent, useSocketConnected } from '../../socket/socket.listeners.js'
 import { useGameStore } from '../../stores/game.store.js'
 import { useChatStore } from '../../stores/chat.store.js'
-import { Clapperboard, Gamepad2, KeyRound, PartyPopper, Rocket, Trophy, User } from 'lucide-react'
+import { Clapperboard, Gamepad2, KeyRound, Lock, PartyPopper, Rocket, Trophy, User } from 'lucide-react'
 
 const GamePlayRouter = lazy(() => import('../../games/_shared/GamePlayRouter.jsx'));
 
@@ -27,6 +27,26 @@ export default function StudentApp({ initialGame, coopSession, onExit, toast, us
   const [leaderboard, setLeaderboard] = useState(null);
   const [pendingInvite, setPendingInvite] = useState(null);
   const [activeCoopSession, setActiveCoopSession] = useState(coopSession || null);
+
+  // ── Cổng phụ huynh: tài khoản role "parent" chỉ XEM giới thiệu game,
+  // không tự vào chơi. Chỉ mở khoá khi có HỌC SINH MỜI: (a) nhập đúng mã
+  // game ở "Nhập mã vé" / màn hình khoá, (b) chấp nhận lời mời qua socket
+  // từ học sinh, (c) nhập mã ở trang Góc phụ huynh (sessionStorage
+  // edu_parent_invite). Khoá theo từng game.
+  const isParent = userAuth?.user?.role === "parent";
+  const [inviteGameId, setInviteGameId] = useState(() => {
+    try { return sessionStorage.getItem("edu_parent_invite") || null; } catch { return null; }
+  });
+  const unlockByInvite = (g) => {
+    const id = g?._id?.toString() || g?.id;
+    if (!id) return;
+    setInviteGameId(String(id));
+    try { sessionStorage.setItem("edu_parent_invite", String(id)); } catch { /* ignore */ }
+  };
+  const currentGameId = game?._id?.toString() || game?.id;
+  const parentLocked = Boolean(
+    isParent && game && currentGameId && String(inviteGameId || "") !== String(currentGameId)
+  );
 
   const resetStore = () => useGameStore.getState().resetGame();
 
@@ -121,6 +141,7 @@ export default function StudentApp({ initialGame, coopSession, onExit, toast, us
     }
     gameService.get(pendingInvite.gameId).then(g => {
       if (g) {
+        unlockByInvite(g);
         setGame(g);
         setQuestions([]);
         setScreen("waiting");
@@ -285,8 +306,8 @@ export default function StudentApp({ initialGame, coopSession, onExit, toast, us
     <div className="min-h-screen bg-paper flex flex-col">
       <StudentTopBar onExit={goHome} userAuth={userAuth} pendingInvite={pendingInvite} onAcceptInvite={handleAcceptInvite} onDeclineInvite={handleDeclineInvite} />
       <main className="flex-1 flex flex-col">
-        {screen === "join" && <JoinGameScreen onFound={handleFound} />}
-        {screen === "name" && game && (
+        {screen === "join" && <JoinGameScreen onFound={handleFound} onFoundViaCode={unlockByInvite} />}
+        {screen === "name" && game && !parentLocked && (
           <EnterNameScreen
             game={game}
             onBack={initialGame ? goHome : restart}
@@ -297,14 +318,30 @@ export default function StudentApp({ initialGame, coopSession, onExit, toast, us
             userAuth={userAuth}
           />
         )}
-        {screen === "waiting" && game && (
+        {screen === "waiting" && game && !parentLocked && (
           <WaitingRoomScreen game={game} playerName={playerName}
             onStart={handleStart} userAuth={userAuth} onUserLogin={onUserLogin} onUserLogout={onUserLogout} />
         )}
-        {screen === "play" && game && (isPlayToWin || game?.gameMode === "custom" || questions.length > 0) && (
+        {screen === "play" && game && !parentLocked && (isPlayToWin || game?.gameMode === "custom" || questions.length > 0) && (
           <Suspense fallback={<div className="flex-1 flex items-center justify-center py-16"><Loader label="Đang tải trò chơi..." /></div>}>
             <GamePlayRouter game={game} questions={questions} players={players} playerName={playerName} onQuit={restart} onFinish={handleFinish} onStateUpdate={handleStateUpdate} template={template} userAuth={userAuth} coopSession={activeCoopSession} />
           </Suspense>
+        )}
+        {parentLocked && game && screen !== "join" && (
+          <ParentLockScreen
+            game={game}
+            template={template}
+            onUnlock={(g) => {
+              unlockByInvite(g);
+              const nid = g?._id?.toString() || g?.id;
+              if (String(nid) !== String(currentGameId)) {
+                setGame(g);
+                setQuestions([]);
+                setScreen(userAuth?.user ? "waiting" : "name");
+              }
+            }}
+            onExit={goHome}
+          />
         )}
         {screen === "result" && finalResult && (
           <ResultScreen result={finalResult} onSeeLeaderboard={async () => { const r = await resultService.listByGame(gameGid); setLeaderboard(r); setScreen("leaderboard"); }} />
@@ -346,7 +383,7 @@ export function StudentTopBar({ onExit, userAuth, pendingInvite, onAcceptInvite,
   );
 }
 
-function JoinGameScreen({ onFound }) {
+function JoinGameScreen({ onFound, onFoundViaCode }) {
   const [games, setGames] = useState(null);
   const [error, setError] = useState(null);
   const [showCodeModal, setShowCodeModal] = useState(false);
@@ -413,7 +450,51 @@ function JoinGameScreen({ onFound }) {
       </div>
 
       {/* Modal nhập mã vé */}
-      <EnterCodeModal open={showCodeModal} onClose={() => setShowCodeModal(false)} onFound={onFound} />
+      <EnterCodeModal open={showCodeModal} onClose={() => setShowCodeModal(false)} onFound={(g) => { onFoundViaCode?.(g); onFound(g); }} />
+    </div>
+  );
+}
+
+// Màn hình khoá cho phụ huynh: chỉ xem giới thiệu game, muốn chơi phải
+// nhập MÃ GAME do học sinh đưa (đúng yêu cầu "học sinh mời mới được chơi").
+function ParentLockScreen({ game, template, onUnlock, onExit }) {
+  const [showCodeModal, setShowCodeModal] = useState(false);
+  const gameId = game?._id?.toString() || game?.id;
+  return (
+    <div className="flex-1 px-4 py-8 md:py-12">
+      <div className="max-w-3xl mx-auto note-card p-5 md:p-7 anim-pop">
+        <div className="flex flex-col sm:flex-row gap-5">
+          <div className="shrink-0 mx-auto sm:mx-0">
+            <TemplateThumb thumbnail={gameThumbnail(gameId, game.name) || template?.thumbnail} name={template?.name || game.name} ring={template ? template.ring : "#1D2E4A"} size={168} />
+          </div>
+          <div className="flex-1 min-w-0 text-center sm:text-left">
+            <h1 className="font-display text-2xl text-ink">{game.name}</h1>
+            <p className="text-sm text-ink/50 mt-0.5">
+              {[game.subject, game.topic].filter(Boolean).join(" · ") || "Trò chơi học tập"}
+            </p>
+            <p className="text-sm text-ink/70 mt-3 leading-relaxed">
+              {game.description || "Trò chơi học tập trên EduPlay — bé chọn trò chơi, trả lời câu hỏi và nhận xu thưởng khi làm đúng."}
+            </p>
+            <p className="text-xs text-ink/45 mt-3">
+              {game.questionsCount || 0} câu hỏi · {game.playMode === "classroom" ? "Chơi theo lớp" : "Chơi một mình"} · {(game.playersCount || 0).toLocaleString()} lượt chơi
+            </p>
+          </div>
+        </div>
+        <div className="mt-6 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3.5 flex items-start gap-3">
+          <Lock className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+          <p className="text-sm text-amber-800 leading-relaxed">
+            Tài khoản <b>phụ huynh</b> chỉ xem giới thiệu, không tự vào chơi được.
+            Muốn chơi cùng bé, hãy nhờ bé đưa <b>mã game</b> rồi nhập mã tại đây — có mã mời của bé là vào chơi ngay.
+          </p>
+        </div>
+        <div className="mt-5 flex flex-wrap gap-2.5 justify-center sm:justify-start">
+          <PrimaryButton onClick={() => setShowCodeModal(true)}>
+            <span className="flex items-center gap-2"><KeyRound className="w-4 h-4" /> Nhập mã game từ bé</span>
+          </PrimaryButton>
+          <GhostButton onClick={onExit}>← Thoát ra</GhostButton>
+        </div>
+      </div>
+      <EnterCodeModal open={showCodeModal} onClose={() => setShowCodeModal(false)} onFound={onUnlock} />
     </div>
   );
 }
