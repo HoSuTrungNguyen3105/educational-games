@@ -183,7 +183,7 @@ export function presentationJsonToModel(json) {
     subject: str(json.subject),
     grade: gradeOf(json.grade),
     ...(themeOf(json.theme) ? { theme: themeOf(json.theme) } : {}),
-    slides: (Array.isArray(json.slides) ? json.slides : []).map((s) => {
+    slides: (Array.isArray(json.slides) ? json.slides : Array.isArray(json.pages) ? json.pages : []).map((s) => {
       const notes = str(s.notes);
       switch (s.type) {
         case "title": return { type: "title", title: str(s.title), subtitle: str(s.subtitle), ...(notes ? { notes } : {}) };

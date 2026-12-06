@@ -182,7 +182,7 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
   const [applied, setApplied] = useState(null);
   const [appliedSource, setAppliedSource] = useState(null); // mã nguồn đã sinh ra `applied`
   const [applyErrors, setApplyErrors] = useState([]);
-  // const [notice, setNotice] = useState(""); // Not used currently — LƯU Ý: setNotice vẫn còn 6 call site sống trong file này (chuyển chế độ/nạp mẫu/nhập file) mà định nghĩa bị comment → lỗi tiềm ẩn CÓ SẴN trên main, chờ quyết định riêng (khôi phục state hay xoá call site); đợt dọn này giữ nguyên dòng này.
+  const [notice, setNotice] = useState(""); // Thanh thông báo nhẹ trong editor (chuyển chế độ / nạp mẫu / nhập file) — hiển thị ngay dưới header.
   const [savedSnapshot, setSavedSnapshot] = useState("");
   const [saving, setSaving] = useState(false);
   const [lastSaved, setLastSaved] = useState(null); // { auto, at } — lần lưu thành công gần nhất
@@ -381,8 +381,18 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
         if (res.ok) {
           setApplied(buildApplied(doc.mode, doc.docType, res));
           setAppliedSource(doc.source || "");
+          // PowerPoint không có dòng trạng thái "mã nguồn hợp lệ" như Word:
+          // tài liệu có dữ liệu mà đọc ra 0 slide thì phải báo rõ, tránh
+          // giáo viên tưởng tài liệu trống và xoá nhầm.
+          if (doc.docType === "powerpoint" && (doc.source || "").length > 200) {
+            const slideCount = Array.isArray(res.model?.slides) ? res.model.slides.length : 0;
+            if (slideCount === 0) {
+              showToast?.("Tài liệu có dữ liệu nhưng không đọc được slide nào — file có thể được tạo từ phiên bản cũ. Hãy kiểm tra lại trước khi xoá.", "error");
+            }
+          }
         } else {
           setApplyErrors(res.errors);
+          showToast?.("Không đọc được nội dung tài liệu — mã nguồn đang có lỗi. Nội dung chi tiết lỗi hiển thị ở khung soạn.", "error");
         }
         setSavedSnapshot(snapshotOf({ name: (doc.name || "").trim(), docType: doc.docType, mode: doc.mode, source: doc.source || "" }));
         // Tỷ lệ slide do luồng nhập .pptx từ trang danh sách gửi qua
@@ -1789,6 +1799,15 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
           </button>
         </div>
       </header>
+
+      {notice && (
+        <div className="mx-3 mt-2 flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-[13px] text-sky-900" role="status">
+          <span className="flex-1">{notice}</span>
+          <button type="button" className="shrink-0" onClick={() => setNotice("")} aria-label="Đóng thông báo">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
 
       <div className="docstudio-body">
         {/* ── Workspace: rail | công cụ | soạn thảo | xem trước ──────── */}
