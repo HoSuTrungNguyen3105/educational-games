@@ -303,7 +303,7 @@ export default function CategoryPage({ onSelectGame, userAuth, hideBottomNav = f
                       key={game._id || game.id || i}
                       name={game.name}
                       icon={t?.icon}
-                      thumb={t?.thumbnail || gameThumbnail(t?.slug || t?.id || t?._id, game.name)}
+                      thumb={gameThumbnail("", game.name) || t?.thumbnail || gameThumbnail(t?.slug || t?.id || t?._id, game.name)}
                       tint={tintFor(game.name || String(i))}
                       badge={meta.kind === "learn" ? "Học" : "Chơi"}
                       age={meta.age}
