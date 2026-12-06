@@ -51,13 +51,16 @@ import { clientIp as clientIpOf } from "../utils/clientIp.js";
 // "groq" với phần còn lại (ollama-cloud). Mọi nghiệp vụ phía dưới (prompt,
 // ngữ cảnh, validate, rate limit) dùng chung — đổi nhà cung cấp không đổi
 // hành vi nghiệp vụ.
-const llmComplete = (system, messages) =>
-  config.ollama.provider === "groq" ? groqComplete(system, messages) : ollamaComplete(system, messages);
-/** Như llmComplete nhưng kèm options cho gateway (hiện chỉ temperature — Kiểm thử Gia sư AI dùng để thử cấu hình nháp). */
+// `purpose` = tính năng đang gọi (tutor/lesson/quiz/admin) để gateway Groq
+// chọn model RIÊNG theo tính năng ở trang Quản lý AI (xem aiModelConfig
+// .getEffectiveGroqModelFor); đường Ollama bỏ qua purpose như ai.model.
+const llmComplete = (system, messages, purpose) =>
+  config.ollama.provider === "groq" ? groqComplete(system, messages, { purpose }) : ollamaComplete(system, messages);
+/** Như llmComplete nhưng kèm options cho gateway (temperature — Kiểm thử Gia sư AI dùng để thử cấu hình nháp; purpose đi kèm trong options). */
 const llmCompleteWithOptions = (system, messages, options) =>
   config.ollama.provider === "groq" ? groqComplete(system, messages, options) : ollamaComplete(system, messages, options);
-const llmCompleteJson = (system, messages) =>
-  config.ollama.provider === "groq" ? groqCompleteJson(system, messages) : ollamaCompleteJson(system, messages);
+const llmCompleteJson = (system, messages, purpose) =>
+  config.ollama.provider === "groq" ? groqCompleteJson(system, messages, { purpose }) : ollamaCompleteJson(system, messages);
 
 // ─────────────────────── Rate limit (port AiRateLimiter) ───────────────────────
 // Cửa sổ trượt 60 giây trong bộ nhớ, theo người dùng (hoặc IP nếu chưa rõ danh
@@ -320,9 +323,9 @@ async function directChat(body, req) {
       level: levelLabelForKey(tutorResolved.level),
       subject: chatSubject || tutorResolved.subject || null,
     }, context.materials);
-    answer = await llmCompleteWithOptions(system, messages, { temperature: tutorEntry.temperature });
+    answer = await llmCompleteWithOptions(system, messages, { temperature: tutorEntry.temperature, purpose: "tutor" });
   } else {
-    answer = await llmComplete(system, messages);
+    answer = await llmComplete(system, messages, "tutor");
   }
 
   let cleaned = stripLeadingQuotes(String(answer).trim());
@@ -672,7 +675,7 @@ async function directPlaygroundChat(body, req) {
     + playgroundConfigSection(cfg, materials);
   const messages = chatMessages(history, message);
   const answer = await llmCompleteWithOptions(system, messages,
-    cfg.temperature != null ? { temperature: cfg.temperature } : {});
+    { purpose: "tutor", ...(cfg.temperature != null ? { temperature: cfg.temperature } : {}) });
 
   let cleaned = stripLeadingQuotes(String(answer).trim());
   let truncated = false;
@@ -794,7 +797,7 @@ async function generateQuizPipeline(body, { validateRequest }) {
 
   let qn = null;
   for (let attempt = 0; attempt <= QUIZ_LIMITS.jsonRetryAttempts; attempt++) {
-    const raw = await llmCompleteJson(quizSystem(), [{ role: "user", content: userPrompt }]);
+    const raw = await llmCompleteJson(quizSystem(), [{ role: "user", content: userPrompt }], "quiz");
     const root = extractJsonPayload(raw);
     qn = questionsNode(root);
     if (qn != null) break;
@@ -884,7 +887,7 @@ async function directExplain(body) {
         { role: "user", content: followUpMessage(followUp) },
       ];
 
-  const answer = await llmComplete(explainSystem(), messages);
+  const answer = await llmComplete(explainSystem(), messages, "tutor");
   let cleaned = answer == null ? "" : String(answer).trim();
   if (cleaned === "") {
     throw new AiBackendError("AI không trả lời được. Vui lòng thử lại.", { httpCode: 502, kind: "badResponse" });
@@ -1626,7 +1629,7 @@ async function fetchLessonRoot(userPrompt) {
       raw = await llmCompleteJson(system, [{
         role: "user",
         content: attempt === 0 ? userPrompt : userPrompt + LESSON_FORMAT_REMINDER,
-      }]);
+      }], "lesson");
     } catch (e) {
       if (isProviderRateLimit(e)) throw e;
       gatewayError = e;
@@ -1652,7 +1655,7 @@ async function fetchLessonRoot(userPrompt) {
       raw = await llmComplete(system, [{
         role: "user",
         content: userPrompt + LESSON_JSON_ONLY_SUFFIX + (parseFailed || attempt > 0 ? LESSON_FORMAT_REMINDER : ""),
-      }]);
+      }], "lesson");
     } catch (e) {
       if (isProviderRateLimit(e)) throw e;
       lastFallbackError = e;
@@ -1821,7 +1824,7 @@ async function narrateAnalysis(metrics, sufficient) {
 
   for (let attempt = 0; attempt <= 1; attempt++) {
     try {
-      const raw = await llmCompleteJson(analysisSystem(), [{ role: "user", content: userPrompt }]);
+      const raw = await llmCompleteJson(analysisSystem(), [{ role: "user", content: userPrompt }], "admin");
       const root = extractJsonPayload(raw);
       if (root != null && typeof root === "object" && !Array.isArray(root)) {
         const n = narrativeFromModel(root, metrics, sufficient);

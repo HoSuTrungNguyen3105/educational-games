@@ -84,6 +84,7 @@ const ROUTES = [
   { name: "admin-chat", pattern: "/dashboard/chat" },
   { name: "admin-ai-analysis", pattern: "/dashboard/ai-analysis" },
   { name: "admin-ai-history", pattern: "/dashboard/ai-history" },
+  { name: "admin-ai-manage", pattern: "/dashboard/ai-manage" },
   { name: "admin-reminders", pattern: "/dashboard/reminders" },
   { name: "admin-profile", pattern: "/dashboard/profile" },
 

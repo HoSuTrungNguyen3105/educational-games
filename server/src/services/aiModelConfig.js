@@ -74,6 +74,70 @@ export async function getGroqDailyLimits() {
   return { tokensPerDay, requestsPerDay };
 }
 
+/**
+ * Model RIÊNG theo tính năng (trang Quản lý AI): mỗi tính năng có một khoá
+ * cấu hình riêng trong system_config; để trống = dùng model chung
+ * (`ai.model` → GROQ_MODEL của env). Chỉ áp dụng đường Groq, giống
+ * `ai.model`. Danh sách khoá phải khớp DEFAULTS + coerce() trong
+ * systemConfigService và các call-site gắn `purpose` trong
+ * aiDirectService/aiToolUseService.
+ */
+export const AI_MODEL_PURPOSE_KEYS = {
+  tutor: "ai.modelTutor",   // AI Bạn Học (chat học sinh + giải thích bài)
+  lesson: "ai.modelLesson", // AI tạo bài học (AI Lesson Creator)
+  quiz: "ai.modelQuiz",     // AI tạo câu hỏi / bộ đề
+  admin: "ai.modelAdmin",   // Tra cứu AI của admin (tool-use)
+};
+
+/**
+ * Model hiệu lực cho MỘT tính năng: ưu tiên model riêng của tính năng đó;
+ * chưa đặt/không hợp lệ → model chung (getEffectiveGroqModel). `purpose`
+ * lạ/không có → model chung.
+ */
+export async function getEffectiveGroqModelFor(purpose) {
+  const key = AI_MODEL_PURPOSE_KEYS[purpose];
+  if (key) {
+    try {
+      const chosen = String((await getConfigValue(key, { fresh: true })) || "").trim();
+      if (chosen && isGroqModelAllowed(chosen)) return chosen;
+    } catch {
+      // đọc cấu hình lỗi → lùi về model chung, AI vẫn chạy
+    }
+  }
+  return getEffectiveGroqModel();
+}
+
+/**
+ * Toàn cảnh cấu hình model cho trang Quản lý AI: model đã đặt (configured,
+ * "" = chưa đặt) + model hiệu lực (effective) của model chung và từng tính
+ * năng, kèm danh sách model được phép chọn.
+ */
+export async function getAiModelSettings() {
+  const globalEffective = await getEffectiveGroqModel();
+  const read = async (key) => {
+    try {
+      const v = String((await getConfigValue(key, { fresh: true })) || "").trim();
+      return isGroqModelAllowed(v) ? v : "";
+    } catch {
+      return "";
+    }
+  };
+  const purposes = {};
+  for (const [purpose, key] of Object.entries(AI_MODEL_PURPOSE_KEYS)) {
+    const configured = await read(key);
+    purposes[purpose] = {
+      configured,
+      effective: configured || globalEffective,
+    };
+  }
+  return {
+    options: getGroqModelOptions(),
+    envDefault: config.groq.model || "",
+    global: { configured: await read("ai.model"), effective: globalEffective },
+    purposes,
+  };
+}
+
 /** true nếu id nằm trong danh sách được phép chọn. */
 export function isGroqModelAllowed(id) {
   return GROQ_MODELS.some((m) => m.id === id);

@@ -63,6 +63,13 @@ export const DEFAULTS = {
     // Chỉ nhận đúng các id trong GROQ_MODELS (xem aiModelConfig.js) — ép
     // kiểu ở coerce() bên dưới, giá trị lạ bị đưa về "".
     model: "",
+    // Model RIÊNG theo tính năng (trang Quản lý AI) — rỗng = dùng model
+    // chung ở trên. Cùng whitelist GROQ_MODELS như ai.model (coerce bên
+    // dưới). Xem aiModelConfig.AI_MODEL_PURPOSE_KEYS.
+    modelTutor: "",
+    modelLesson: "",
+    modelQuiz: "",
+    modelAdmin: "",
     // Ngưỡng "điểm kiểm tra thấp" (thang 100) cho tra cứu AI của admin
     // (update_features.md §3.2). null = CHƯA CẤU HÌNH → AI phải HỎI LẠI
     // admin muốn lấy ngưỡng bao nhiêu, TUYỆT ĐỐI không tự đặt số. Ép kiểu
@@ -90,6 +97,13 @@ export const DEFAULTS = {
   // khoản giáo viên/quản trị. "" = chưa đặt → dashboard dùng màu mặc định
   // theo chế độ Sáng/Tối của từng máy. Ép kiểu ở coerce(): chỉ nhận "" hoặc
   // mã hex #RRGGBB, giá trị lạ bị đưa về "" (không cho nhét CSS tuỳ ý).
+  // Tự động hoá n8n (trang Quản lý AI): địa chỉ n8n của máy nhà qua
+  // Tailscale Funnel. API key của n8n KHÔNG lưu ở đây (secret → biến môi
+  // trường N8N_API_KEY trên server, xem n8nService).
+  automation: {
+    n8nUrl: "https://desktop-pnqioet.tail3bc25f.ts.net",
+  },
+
   appearance: {
     headerColor: "",
     sidebarColor: "",
@@ -175,9 +189,14 @@ function coerce(path, value) {
   // Model AI: CHỈ nhận đúng id trong danh sách cấu hình sẵn (aiModelConfig)
   // hoặc rỗng (= dùng GROQ_MODEL của env). Giá trị lạ → "" để không ai nhét
   // được tên model tuỳ ý qua API cấu hình.
-  if (path === "ai.model") {
+  if (path === "ai.model" || path === "ai.modelTutor" || path === "ai.modelLesson" || path === "ai.modelQuiz" || path === "ai.modelAdmin") {
     const s = value == null ? "" : String(value).trim();
     return s === "" || isGroqModelAllowed(s) ? s : "";
+  }
+  // URL n8n: chỉ http(s), cắt ở 300 ký tự, bỏ "/" cuối; giá trị lạ → mặc định.
+  if (path === "automation.n8nUrl") {
+    const s = value == null ? "" : String(value).trim().replace(/\/+$/, "").slice(0, 300);
+    return /^https?:\/\/[^\s]+$/.test(s) ? s : "https://desktop-pnqioet.tail3bc25f.ts.net";
   }
   // Ngưỡng điểm thấp: null/rỗng/không phải số = CHƯA CẤU HÌNH (giữ null để
   // tầng tra cứu AI biết phải hỏi lại admin). Số hợp lệ bị kẹp trong 0–100.
