@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Gamepad2, RotateCcw, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Gamepad2, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
 import LessonCanvas from "./LessonCanvas.jsx";
 import LessonElementView from "./LessonElementView.jsx";
+import { speakVi, speechSupported, stopSpeak } from "../../lib/speech.js";
 
 // LessonPlayer — khung HỌC một bài học (trang/phần tử JSON), dùng chung:
 //   • Đợt 2: chế độ "Xem trước như học sinh" trong Studio (giáo viên).
@@ -38,6 +39,56 @@ import LessonElementView from "./LessonElementView.jsx";
 //     Không truyền = không gắn handler, hành vi cũ nguyên vẹn.
 
 const LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"];
+
+/** Văn bản đọc to cho một câu hỏi: câu hỏi + các lựa chọn (trắc nghiệm). */
+function questionSpeechText(p) {
+  const parts = [`Câu hỏi: ${p.prompt || ""}`];
+  if (p.qtype === "single" && Array.isArray(p.options)) {
+    p.options.forEach((opt, i) => parts.push(`${LETTERS[i] || i + 1}: ${opt.content}`));
+  }
+  return parts.join(". ");
+}
+
+/** Văn bản đọc to cho một phần tử thường (tiêu đề / đoạn văn / ghi chú). */
+function elementSpeechText(el) {
+  const p = el.props || {};
+  if (el.type === "title" || el.type === "text" || el.type === "note") return p.text || "";
+  return "";
+}
+
+/**
+ * Nút loa nhỏ "bấm là nghe đọc" — tự giữ trạng thái đang đọc, bấm lần
+ * nữa (hoặc khi đoạn đọc bị ngắt bởi nút khác) thì về trạng thái nghỉ.
+ * Không hỗ trợ speechSynthesis / không có chữ → không render gì.
+ */
+function SpeakButton({ text, className = "", iconSize = 16 }) {
+  const [speaking, setSpeaking] = useState(false);
+  if (!speechSupported() || !text || !String(text).trim()) return null;
+  const toggle = (e) => {
+    e.stopPropagation();
+    if (speaking) {
+      stopSpeak();
+      setSpeaking(false);
+      return;
+    }
+    setSpeaking(true);
+    speakVi(text, { onEnd: () => setSpeaking(false) });
+  };
+  return (
+    <button type="button" onClick={toggle}
+      aria-label={speaking ? "Dừng đọc" : "Nghe đọc"}
+      title={speaking ? "Dừng đọc" : "Nghe đọc"}
+      className={`inline-flex items-center justify-center rounded-full shadow transition hover:scale-105 ${className}`}
+      style={{
+        width: 30, height: 30, flexShrink: 0, zIndex: 5,
+        background: speaking ? "#E4572E" : "rgba(255,255,255,0.92)",
+        color: speaking ? "#fff" : "#B4551F",
+        border: "1.5px solid #F0C48C",
+      }}>
+      {speaking ? <VolumeX style={{ width: iconSize, height: iconSize }} /> : <Volume2 style={{ width: iconSize, height: iconSize }} />}
+    </button>
+  );
+}
 
 /** Kết quả chấm có thể là boolean (xem trước) hoặc object (server). */
 const resultIsCorrect = (result) =>
@@ -82,8 +133,11 @@ function QuestionPlay({ el, state, onChange, checkAnswer }) {
   return (
     <div className="w-full h-full flex flex-col rounded-2xl overflow-hidden"
       style={{ background: "#FFFFFF", border: "2px solid #E3D9C6", boxShadow: "0 4px 14px rgba(29,46,74,0.08)" }}>
-      <div className="px-4 pt-3.5 pb-1 font-semibold" style={{ fontSize: 23, color: "#1D2E4A", whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
-        {p.prompt || ""}
+      <div className="px-4 pt-3.5 pb-1 flex items-start gap-2">
+        <div className="flex-1 font-semibold" style={{ fontSize: 23, color: "#1D2E4A", whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
+          {p.prompt || ""}
+        </div>
+        <SpeakButton text={questionSpeechText(p)} />
       </div>
 
       <div className="px-4 py-2 flex-1 overflow-auto">
@@ -212,6 +266,15 @@ export function LessonPageView({
         </div>
       );
     }
+    const speechText = elementSpeechText(el);
+    if (speechText && speechText.trim()) {
+      return (
+        <div className="relative w-full h-full">
+          <LessonElementView el={el} game={gameById[el.props?.gameId] || null} />
+          <SpeakButton text={speechText} className="absolute right-1.5 top-1.5" />
+        </div>
+      );
+    }
     return <LessonElementView el={el} game={gameById[el.props?.gameId] || null} />;
   };
 
@@ -228,6 +291,7 @@ export default function LessonPlayer({
 }) {
   const pages = useMemo(() => (Array.isArray(lesson?.pages) ? lesson.pages : []), [lesson]);
   const [pageIdx, setPageIdx] = useState(0);
+  const [reading, setReading] = useState(false);
   const [answers, setAnswers] = useState(() => initialAnswers || {});
   const safeIdx = Math.min(pageIdx, Math.max(0, pages.length - 1));
   const page = pages[safeIdx] || null;
@@ -256,6 +320,43 @@ export default function LessonPlayer({
   useEffect(() => {
     if (pages.length > 0) onPageChange?.(safeIdx, pages.length);
   }, [safeIdx, pages.length, onPageChange]);
+
+  // Giọng đọc cả trang: gom chữ của trang hiện tại theo thứ tự phần tử
+  // (trang đầu đọc thêm tiêu đề bài). Đổi trang / đóng player thì dừng.
+  const pageSpeechText = useMemo(() => {
+    if (!page) return "";
+    const parts = [];
+    if (safeIdx === 0 && lesson?.title) parts.push(lesson.title);
+    for (const el of page.elements || []) {
+      const p = el.props || {};
+      const t = elementSpeechText(el);
+      if (t && t.trim()) parts.push(t);
+      else if (el.type === "question") parts.push(questionSpeechText(p));
+      else if (el.type === "simulation") {
+        if (p.title) parts.push(p.title);
+        (Array.isArray(p.steps) ? p.steps : []).forEach((st) => { if (st) parts.push(st); });
+      }
+    }
+    return parts.join(". ");
+  }, [page, safeIdx, lesson]);
+
+  useEffect(() => {
+    stopSpeak();
+    setReading(false);
+  }, [safeIdx]);
+
+  useEffect(() => () => stopSpeak(), []);
+
+  const toggleReadPage = () => {
+    if (reading) {
+      stopSpeak();
+      setReading(false);
+      return;
+    }
+    if (!pageSpeechText) return;
+    setReading(true);
+    speakVi(pageSpeechText, { onEnd: () => setReading(false) });
+  };
 
   const onAnswerChange = (elId, next) => {
     setAnswers((prev) => ({ ...prev, [elId]: next }));
@@ -288,6 +389,15 @@ export default function LessonPlayer({
           <span className="hidden sm:inline-flex rounded-full px-3 py-1 text-xs font-semibold text-white" style={{ background: "#8B5CF6" }}>
             Xem trước như học sinh
           </span>
+        )}
+        {speechSupported() && pageSpeechText && (
+          <button type="button" onClick={toggleReadPage}
+            aria-pressed={reading}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-semibold text-white shrink-0"
+            style={{ background: reading ? "#E4572E" : "#F08A24" }}>
+            {reading ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+            {reading ? "Dừng đọc" : "Nghe đọc"}
+          </button>
         )}
         {headerExtra}
         {onExit && (
