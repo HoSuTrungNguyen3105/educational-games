@@ -1,6 +1,14 @@
 import { getCollection } from "../db.js";
 
 import { uid } from "../utils/id.js";
+/** Bỏ `_id` khỏi response: lớp học chỉ còn MỘT định danh `id` (trước đây doc
+ *  mang 2 uid khác nhau ở `_id` và `id` — cùng lỗi đã sửa ở assignments). */
+function publicClass(doc) {
+  if (!doc) return doc;
+  const { _id: _mongoId, ...rest } = doc;
+  return rest;
+}
+
 
 // ── Class CRUD ──
 
@@ -9,7 +17,6 @@ export async function createClass({ name, code, schoolYear }) {
   if (existing) throw new Error("Mã lớp đã tồn tại");
   const now = new Date().toISOString();
   const doc = {
-    _id: uid("cls"),
     id: uid("cls"),
     name,
     code,
@@ -19,7 +26,7 @@ export async function createClass({ name, code, schoolYear }) {
     updatedAt: now,
   };
   await getCollection("classes").insertOne(doc);
-  return doc;
+  return publicClass(doc);
 }
 
 /**
@@ -66,7 +73,7 @@ async function enrichClasses(docs) {
   }
 
   return docs.map((c) => ({
-    ...c,
+    ...publicClass(c),
     studentCount: countByClass.get(c.id) || 0,
     teacherName: nameByTeacherId.get(firstTeacherByClass.get(c.id)) || null,
   }));
@@ -80,7 +87,7 @@ export async function getClassById(id) {
 }
 
 export async function getClassByCode(code) {
-  return getCollection("classes").findOne({ code });
+  return publicClass(await getCollection("classes").findOne({ code }));
 }
 
 export async function listClasses({ status, limit = 100 } = {}) {
@@ -108,17 +115,16 @@ export async function deleteClass(id) {
 
 export async function assignTeacher(teacherId, classId) {
   const existing = await getCollection("teacher_classes").findOne({ teacherId, classId });
-  if (existing) return existing;
+  if (existing) return publicClass(existing);
   const now = new Date().toISOString();
   const doc = {
-    _id: uid("tc"),
     id: uid("tc"),
     teacherId,
     classId,
     createdAt: now,
   };
   await getCollection("teacher_classes").insertOne(doc);
-  return doc;
+  return publicClass(doc);
 }
 
 export async function getTeacherClasses(teacherId) {
@@ -140,7 +146,7 @@ export async function getClassStudents(classId) {
 export async function getStudentClass(studentId) {
   const user = await getCollection("users").findOne({ id: studentId });
   if (!user?.classId) return null;
-  return getCollection("classes").findOne({ id: user.classId });
+  return publicClass(await getCollection("classes").findOne({ id: user.classId }));
 }
 
 export async function setStudentClass(studentId, classId) {

@@ -50,6 +50,14 @@ export async function approvalRequired(userId) {
 }
 
 /** Thông tin hiển thị tối thiểu của một người dùng — không lộ email/mật khẩu. */
+/** Bỏ `_id` khỏi response: quan hệ bạn bè chỉ còn MỘT định danh `id` (trước đây doc
+ *  mang 2 uid khác nhau ở `_id` và `id` — cùng lỗi đã sửa ở assignments). */
+function publicFriendship(doc) {
+  if (!doc) return doc;
+  const { _id: _mongoId, ...rest } = doc;
+  return rest;
+}
+
 export function friendSummary(user) {
   if (!user) return null;
   return {
@@ -143,7 +151,6 @@ export async function sendRequest(fromId, toId) {
 
   const now = new Date().toISOString();
   const doc = {
-    _id: uid("frd"),
     id: uid("frd"),
     requesterId: fromId,
     addresseeId: toId,
@@ -305,10 +312,10 @@ async function advanceGate(doc) {
   const now = new Date().toISOString();
   if (doc.gate === "sender" && (await approvalRequired(doc.addresseeId))) {
     await col.updateOne({ _id: doc._id }, { $set: { gate: "receiver", updatedAt: now } });
-    return { stage: "receiver", request: { ...doc, gate: "receiver", updatedAt: now } };
+    return { stage: "receiver", request: { ...publicFriendship(doc), gate: "receiver", updatedAt: now } };
   }
   await col.updateOne({ _id: doc._id }, { $set: { gate: null, updatedAt: now } });
-  return { stage: "visible", request: { ...doc, gate: null, updatedAt: now } };
+  return { stage: "visible", request: { ...publicFriendship(doc), gate: null, updatedAt: now } };
 }
 
 /** Danh sách lời mời đang chờ phụ huynh của `studentId` duyệt (cả 2 chiều). */

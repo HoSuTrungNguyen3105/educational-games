@@ -73,7 +73,6 @@ export async function createEntry(user, data = {}) {
 
   const now = new Date().toISOString();
   const doc = {
-    _id: uid("sch"),
     id: uid("sch"),
     ownerId: user.sub,
     scope,
@@ -96,7 +95,10 @@ async function annotate(user, entry, classNameMap, teacherIds) {
       className = cls?.name || null;
     }
   }
-  return { ...entry, className, canEdit: await canEdit(user, entry, teacherIds) };
+  // Bỏ `_id` khỏi response: buổi học chỉ còn MỘT định danh `id` (trước
+  // đây doc mang 2 uid khác nhau ở `_id` và `id` — cùng lỗi ở assignments).
+  const { _id: _mongoId, ...pub } = entry;
+  return { ...pub, className, canEdit: await canEdit(user, entry, teacherIds) };
 }
 
 /**
