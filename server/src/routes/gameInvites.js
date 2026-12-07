@@ -2,6 +2,7 @@ import { Router } from "express";
 import { authenticate } from "../middleware/auth.js";
 import * as notificationService from "../services/notificationService.js";
 import * as gameSessionService from "../services/gameSessionService.js";
+import * as parentService from "../services/parentService.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 
 // Helper to generate code like socket.js
@@ -106,6 +107,93 @@ router.post("/", authenticate, async (req, res, next) => {
     }
 
     sendSuccess(res, { ok: true, sessionId, gameCode, notificationId: notif?.id }, "Đã gửi lời mời");
+  } catch (e) {
+    next(e);
+  }
+});
+
+// ── Vào phòng bằng MÃ PHÒNG do học sinh tạo ─────────────────────────────
+// Học sinh tạo lời mời (POST / ở trên) → nhận MÃ PHÒNG 6 ký tự đưa cho
+// phụ huynh. Phụ huynh nhập mã này ở "Nhập mã game từ bé": tra cứu ở đây
+// trước, nếu không phải mã phòng thì client mới lùi về mã vé của giáo viên.
+// An toàn trẻ em: phụ huynh chỉ vào được phòng của bé ĐÃ LIÊN KẾT với mình.
+const INVITE_TTL_MS = 24 * 60 * 60 * 1000; // mã phòng sống 24 giờ
+
+async function loadSessionForJoin(code, user) {
+  const clean = String(code || "").trim().toUpperCase();
+  if (!clean) return { error: "Thiếu mã phòng", status: 400 };
+  const session = await gameSessionService.findSessionByCode(clean);
+  if (!session || session.status === "finished") {
+    return { error: "Không tìm thấy phòng chơi với mã này. Kiểm tra lại mã bé đưa nhé!", status: 404 };
+  }
+  const age = Date.now() - new Date(session.createdAt).getTime();
+  if (Number.isFinite(age) && age > INVITE_TTL_MS) {
+    return { error: "Mã phòng đã hết hạn (quá 24 giờ). Nhờ bé tạo mã mới nhé!", status: 404 };
+  }
+  if (session.hostUserId !== user.sub && user.role === "parent") {
+    const linked = await parentService.isLinked(user.sub, session.hostUserId).catch(() => false);
+    if (!linked) {
+      return {
+        error: "Bố/mẹ chưa liên kết với bé chủ phòng. Hãy liên kết bằng mã liên kết 6 số của bé ở Góc phụ huynh trước, rồi quay lại nhập mã phòng nhé!",
+        status: 403,
+      };
+    }
+  }
+  return { session };
+}
+
+function publicSession(session) {
+  return {
+    sessionId: session.id,
+    gameId: session.gameId,
+    gameName: session.gameName,
+    gameCode: session.gameCode,
+    hostUserId: session.hostUserId,
+    hostName: session.hostName,
+    status: session.status,
+  };
+}
+
+// GET /api/game-invites/by-code/:code — tra cứu phòng theo mã (chưa vào)
+router.get("/by-code/:code", authenticate, async (req, res, next) => {
+  try {
+    const { session, error, status } = await loadSessionForJoin(req.params.code, req.user);
+    if (error) return sendError(res, error, status);
+    sendSuccess(res, publicSession(session));
+  } catch (e) {
+    next(e);
+  }
+});
+
+// POST /api/game-invites/join-by-code — vào phòng theo mã + báo host realtime
+router.post("/join-by-code", authenticate, async (req, res, next) => {
+  try {
+    const { session, error, status } = await loadSessionForJoin(req.body?.code, req.user);
+    if (error) return sendError(res, error, status);
+
+    let joined = session;
+    if (session.status === "waiting") {
+      joined = (await gameSessionService.joinSession(session.id, {
+        guestUserId: req.user.sub,
+        guestName: req.user.name || req.user.username || "Phụ huynh",
+      })) || session;
+    } else if (session.hostUserId !== req.user.sub && session.guestUserId && session.guestUserId !== req.user.sub) {
+      return sendError(res, "Phòng này đã có người khác vào rồi.", 409);
+    }
+
+    if (ioRef && session.hostUserId !== req.user.sub) {
+      const hostSocket = findSocketByUserId(ioRef, session.hostUserId);
+      if (hostSocket) {
+        hostSocket.emit(EVENTS.GAME_INVITE_ACCEPTED, {
+          acceptedBy: req.user.sub,
+          acceptedByName: req.user.name || req.user.username || "Phụ huynh",
+          gameId: session.gameId,
+          sessionId: session.id,
+        });
+      }
+    }
+
+    sendSuccess(res, publicSession(joined), "Đã vào phòng chơi cùng bé");
   } catch (e) {
     next(e);
   }

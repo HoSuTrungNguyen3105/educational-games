@@ -8,6 +8,7 @@ import * as chatService from "./services/chatService.js";
 import * as notificationService from "./services/notificationService.js";
 import * as gameSessionService from "./services/gameSessionService.js";
 import * as friendService from "./services/friendService.js";
+import * as parentService from "./services/parentService.js";
 import * as conversationService from "./services/conversationService.js";
 import { isBlockedBetween } from "./services/blockService.js";
 
@@ -569,12 +570,28 @@ export function initSocket(httpServer) {
       const { code } = data;
       if (!code) return socket.emit(EVENTS.GAME_JOINED, { ok: false, error: "Thiếu mã phòng" });
 
-      const entry = gameCodes.get(code);
+      let entry = gameCodes.get(code);
+      if (!entry) {
+        // Mã tạo qua HTTP API (POST /api/game-invites) nằm trong DB chứ
+        // không ở map nhớ tạm của socket — tra DB để mã nào cũng vào được.
+        try {
+          const sDoc = await gameSessionService.getSessionByCode(code);
+          if (sDoc) entry = { gameId: sDoc.gameId, hostUserId: sDoc.hostUserId, sessionId: sDoc.id };
+        } catch (_) { /* ignore */ }
+      }
       if (!entry) return socket.emit(EVENTS.GAME_JOINED, { ok: false, error: "Mã phòng không hợp lệ hoặc đã hết hạn" });
 
       const { gameId, hostUserId, sessionId } = entry;
       const joinerName = socket.data.user?.name || socket.data.playerId || "Ẩn danh";
       const joinerId = socket.data.user?.sub || socket.data.playerId;
+
+      // An toàn trẻ em: phụ huynh chỉ vào phòng của bé đã liên kết với mình.
+      if (socket.data.user?.role === "parent" && hostUserId !== joinerId) {
+        const linked = await parentService.isLinked(joinerId, hostUserId).catch(() => false);
+        if (!linked) {
+          return socket.emit(EVENTS.GAME_JOINED, { ok: false, error: "Bố/mẹ cần liên kết với bé chủ phòng trước khi vào chơi cùng." });
+        }
+      }
 
       // Join game session in DB
       if (sessionId) {

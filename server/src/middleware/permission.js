@@ -97,6 +97,9 @@ const RULES = [
   { re: /^\/game-attempts/, perms: [PLAY] },
   { re: /^\/game-plays/, perms: [PLAY, "coins.edit"] },
   { re: /^\/game-events/, perms: [PLAY] },
+  // Vào phòng của bé bằng mã: phụ huynh không có games.play, chỉ có
+  // games.playOffline — hai endpoint này mở cho cả hai quyền.
+  { re: /^\/game-invites\/(by-code|join-by-code)/, perms: [PLAY, "games.playOffline"] },
   { re: /^\/game-invites/, perms: [PLAY] },
   { m: "DELETE", re: /^\/mini\/users\//, feature: "games" },
   { re: /^\/mini\//, perms: [PLAY, "reports.view"] },
