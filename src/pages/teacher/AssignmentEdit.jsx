@@ -11,6 +11,7 @@ const TIME_OPTIONS = [
   { value: 30, label: '30 phút' },
   { value: 45, label: '45 phút' },
   { value: 60, label: '60 phút' },
+  { value: 90, label: '1 tiếng rưỡi' },
 ];
 
 const ATTEMPT_OPTIONS = [
@@ -251,7 +252,7 @@ export default function AssignmentEdit({ assignmentId }) {
 
           <div>
             <label className="block text-sm font-body text-ink/60 mb-2">Thời gian làm bài *</label>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {TIME_OPTIONS.map(opt => (
                 <button key={opt.value} type="button"
                   onClick={() => setForm({ ...form, examDuration: opt.value })}

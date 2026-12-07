@@ -180,7 +180,7 @@ export default function AssignmentDetail({ assignmentId }) {
         <InfoCard label="Mã bài giao" accent>
           <button
             onClick={copyCode}
-            className="font-mono text-lg font-bold text-gold flex items-center gap-1.5 hover:opacity-70 transition"
+            className="font-mono text-lg font-bold text-gold flex items-center justify-center w-full gap-1.5 hover:opacity-70 transition"
           >
             {assignment.code}
             {copiedKey === 'code' ? <IconCheck className="w-3.5 h-3.5 text-green-600" /> : <Copy className="w-3.5 h-3.5" />}
@@ -189,7 +189,7 @@ export default function AssignmentDetail({ assignmentId }) {
         <InfoCard label="Link bài tập" accent>
           <button
             onClick={copyLink}
-            className="text-xs font-body font-semibold text-gold flex items-center gap-1.5 hover:opacity-70 transition truncate max-w-[160px]"
+            className="text-xs font-body font-semibold text-gold flex items-center justify-center w-full gap-1.5 hover:opacity-70 transition"
           >
             <Link2 className="w-3.5 h-3.5 shrink-0" />
             {copiedKey === 'link' ? 'Đã copy!' : 'Copy link'}
@@ -427,7 +427,7 @@ function StudentAvatar({ student, fallbackId, size = 32 }) {
 
 function InfoCard({ label, children, accent }) {
   return (
-    <div className={`note-card p-3.5 text-center ${accent ? 'ring-1 ring-gold/20' : ''}`}>
+    <div className={`note-card p-3.5 text-center flex flex-col items-center justify-center ${accent ? 'ring-1 ring-gold/20' : ''}`}>
       <p className="text-[11px] font-body text-ink/40 mb-1">{label}</p>
       {children}
     </div>

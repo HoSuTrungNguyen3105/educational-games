@@ -44,6 +44,12 @@
   flex-direction: column;
 }
 
+/* Các bản in phụ (bản thứ 2 trở đi của mỗi loại): ẩn trên màn hình xem
+   trước, chỉ xuất hiện khi in thật */
+.ws-copy-extra {
+  display: none;
+}
+
 /* Nhãn phân biệt giáo viên / học sinh */
 .ws-ribbon {
   display: inline-block;
@@ -262,6 +268,20 @@
   .ws-sheet-teacher {
     break-after: page;
     page-break-after: always;
+  }
+  /* Mọi bản (giáo viên lẫn học sinh, bản đầu lẫn bản phụ) đều bắt đầu ở
+     một tờ A4 mới; bản cuối cùng không chừa trang trắng phía sau */
+  .ws-grid > .ws-sheet {
+    break-after: page;
+    page-break-after: always;
+  }
+  .ws-grid > .ws-sheet:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+  /* Ban phu: khi in thi hien lai (tren man hinh dang an) */
+  .ws-copy-extra {
+    display: flex;
   }
   .ws-ribbon {
     display: none;
