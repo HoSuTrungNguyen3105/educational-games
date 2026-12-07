@@ -6,7 +6,7 @@
 // (ut_bulk_rows_v1) nên tắt trang mở lại vẫn còn; dữ liệu của công cụ cũ
 // (ut3) được tự nhập sang lần đầu.
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { parsePost, buildSubject, buildBody } from "./recruitUtils.js";
+import { parsePost, buildSubject, buildBody, extractPositionsWithAi } from "./recruitUtils.js";
 
 const ROWS_KEY = "ut_bulk_rows_v1";
 const LEGACY_KEY = "ut3";
@@ -43,6 +43,7 @@ export default function BulkApply({ profile, cv, requestSend }) {
   const [rows, setRows] = useState(loadRows);
   const [openId, setOpenId] = useState("");
   const [note, setNote] = useState("");
+  const [adding, setAdding] = useState(false);
 
   useEffect(() => {
     try { localStorage.setItem(ROWS_KEY, JSON.stringify(rows)); } catch { /* ignore */ }
@@ -54,29 +55,46 @@ export default function BulkApply({ profile, cv, requestSend }) {
     pending: rows.filter((r) => r.status === "new" || r.status === "error").length,
   }), [rows]);
 
-  const addPosts = () => {
+  const addPosts = async () => {
     const t = paste.trim();
-    if (!t) return;
-    const parts = t.split(/\n\s*-{3,}\s*\n/).filter((x) => x.trim().length > 20);
-    const chunks = parts.length ? parts : [t];
-    const now = Date.now();
-    const added = chunks.map((raw, i) => {
-      const info = parsePost(raw);
-      return {
-        id: "r" + now.toString(36) + i,
-        company: info.company || "",
-        position: info.position || "",
-        to: info.emails[0] || "",
-        subject: buildSubject(info, profile.name),
-        body: buildBody(info, profile),
-        status: "new",
-        sentAt: "",
-        error: "",
-      };
-    });
-    setRows((prev) => [...prev, ...added]);
-    setPaste("");
-    setNote("Đã thêm " + added.length + " hàng vào bảng. Kiểm tra email nhận rồi bấm Gửi ở từng hàng.");
+    if (!t || adding) return;
+    setAdding(true);
+    setNote("");
+    try {
+      const parts = t.split(/\n\s*-{3,}\s*\n/).filter((x) => x.trim().length > 20);
+      const chunks = parts.length ? parts : [t];
+      const now = Date.now();
+      const added = [];
+      for (let i = 0; i < chunks.length; i++) {
+        const raw = chunks[i];
+        const info = parsePost(raw);
+        // AI tách các vị trí trong tin: một tin đăng nhiều roles thì mỗi
+        // role thành MỘT hàng riêng (cùng email nhận). AI lỗi/không thấy
+        // thì lùi về vị trí regex bắt được.
+        let positions = [];
+        try { positions = await extractPositionsWithAi(raw); } catch { positions = []; }
+        const list = positions.length ? positions : [info.position || ""];
+        list.forEach((p, j) => {
+          const eff = { ...info, position: p };
+          added.push({
+            id: "r" + now.toString(36) + i + "-" + j,
+            company: info.company || "",
+            position: p || "",
+            to: info.emails[0] || "",
+            subject: buildSubject(eff, profile.name),
+            body: buildBody(eff, profile),
+            status: "new",
+            sentAt: "",
+            error: "",
+          });
+        });
+      }
+      setRows((prev) => [...prev, ...added]);
+      setPaste("");
+      setNote("Đã thêm " + added.length + " hàng vào bảng. Kiểm tra email nhận rồi bấm Gửi ở từng hàng.");
+    } finally {
+      setAdding(false);
+    }
   };
 
   const patchRow = (id, patch) =>
@@ -88,7 +106,7 @@ export default function BulkApply({ profile, cv, requestSend }) {
 
   const onSendRow = (row) => {
     if (!row.to.trim()) { patchRow(row.id, { status: "error", error: "Thiếu email nhận — sửa ở cột Email trước." }); return; }
-    if (!cv) { patchRow(row.id, { status: "error", error: "Chưa chọn CV — sang tab Ứng tuyển đơn, mục 3, chọn CV trước." }); return; }
+    if (!cv) { patchRow(row.id, { status: "error", error: "Chưa chọn CV — sang tab Ứng tuyển đơn, mục 2, chọn CV trước." }); return; }
     patchRow(row.id, { status: "sending", error: "" });
     requestSend({
       to: row.to.trim(),
@@ -112,12 +130,14 @@ export default function BulkApply({ profile, cv, requestSend }) {
         <label className="td-label" htmlFor="td-bulk-paste">Dán tin tuyển dụng (nhiều tin cùng lúc thì ngăn cách bằng một dòng chỉ có ---)</label>
         <textarea id="td-bulk-paste" className="td-input td-ta" placeholder="Dán một hoặc nhiều tin tuyển dụng vào đây…" value={paste} onChange={(e) => setPaste(e.target.value)} />
         <div className="td-btns">
-          <button type="button" className="td-btn td-p" onClick={addPosts}>Thêm vào bảng</button>
+          <button type="button" className="td-btn td-p" onClick={addPosts} disabled={adding}>
+            {adding ? "AI đang nhận diện vị trí…" : "Thêm vào bảng"}
+          </button>
         </div>
         {note && <div className="td-note td-ok">{note}</div>}
         <div className="td-note">
-          Thư của mỗi hàng được soạn sẵn từ thông tin của bạn ở tab Ứng tuyển đơn (tên, SĐT, giới thiệu).
-          File đính kèm: {cv ? <b>{cv.name}</b> : <b>chưa chọn CV — sang tab Ứng tuyển đơn, mục 3, chọn CV trước khi gửi.</b>}
+          Thư của mỗi hàng được soạn sẵn từ thông tin ở tab 👤 Thông tin của bạn (tên, SĐT, giới thiệu). Một tin đăng nhiều vị trí thì AI tách mỗi vị trí thành một hàng riêng.
+          File đính kèm: {cv ? <b>{cv.name}</b> : <b>chưa chọn CV — sang tab Ứng tuyển đơn, mục 2, chọn CV trước khi gửi.</b>}
         </div>
       </div>
 
