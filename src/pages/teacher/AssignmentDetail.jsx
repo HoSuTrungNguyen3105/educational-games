@@ -133,6 +133,11 @@ export default function AssignmentDetail({ assignmentId }) {
             <div className="flex items-center gap-2.5 flex-wrap">
               <h1 className="font-display text-2xl sm:text-3xl text-ink">{assignment.title}</h1>
               <StatusPill active={assignment.status === 'ACTIVE'} />
+          {assignment.subject && (
+            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-body font-medium bg-gold/10 text-gold">
+              {assignment.subject}
+            </span>
+          )}
             </div>
             {assignment.description && (
               <p className="text-sm font-body text-ink/50 mt-1.5 max-w-2xl">{assignment.description}</p>

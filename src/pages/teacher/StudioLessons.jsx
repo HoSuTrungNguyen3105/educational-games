@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { BarChart3, Copy, Link2, Pencil, Sparkles, Trash2 } from "lucide-react";
 import { navigate } from "../../lib/router.js";
 import { lessonService } from "../../services/lessonService.js";
+import { useSubjectOptions } from "../../lib/hooks.js";
 import { useConfirm } from "../../hooks/useConfirm.js";
 import {
   ConfirmModal, FormModal, GridCard, IconButton, ManagementHeader, ManagementTable, PrimaryButton,
@@ -26,7 +27,7 @@ const PER_PAGE = 10;
 
 const CREATE_FIELDS = [
   { name: "title", label: "Tên bài học", placeholder: "VD: Bảng nhân 4 — Toán lớp 3" },
-  { name: "subject", label: "Môn học", placeholder: "VD: Toán" },
+  { name: "subjectId", label: "Môn học", type: "select", options: [{ value: "", label: "— Chọn môn học —" }] },
   {
     name: "grade", label: "Lớp", type: "select",
     options: [
@@ -59,12 +60,18 @@ export default function StudioLessons({ showToast }) {
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [createOpen, setCreateOpen] = useState(false);
-  const [form, setForm] = useState({ title: "", subject: "", grade: "" });
+  const [form, setForm] = useState({ title: "", subjectId: "", grade: "" });
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState("");
   const [busyId, setBusyId] = useState(null);
   const [progressLesson, setProgressLesson] = useState(null);
   const { askConfirm, confirmProps } = useConfirm();
+  // Môn học lấy từ API /subjects — select chọn theo _id (subjectId),
+  // gửi kèm tên môn để server chuẩn hoá cặp subjectId + subject.
+  const subjectOptions = useSubjectOptions();
+  const createFields = CREATE_FIELDS.map((f) => (f.name === "subjectId"
+    ? { ...f, options: [{ value: "", label: "— Chọn môn học —" }, ...subjectOptions.map((s) => ({ value: s.id, label: s.name }))] }
+    : f));
   const pager = useRangePager(total, PER_PAGE);
 
   // Link học sinh vào thẳng bài (#/lessons/:id) — chỉ có ý nghĩa khi bài
@@ -123,14 +130,16 @@ export default function StudioLessons({ showToast }) {
     setCreating(true);
     setCreateError("");
     try {
+      const pickedSubject = subjectOptions.find((s) => s.id === form.subjectId);
       const lesson = await lessonService.create({
         title: form.title.trim(),
-        subject: form.subject.trim(),
+        subjectId: pickedSubject ? pickedSubject.id : null,
+        subject: pickedSubject ? pickedSubject.name : "",
         grade: form.grade === "" ? null : Number(form.grade),
         pages: [{ id: `page-${Math.random().toString(36).slice(2, 9)}`, title: "Trang 1", elements: [] }],
       });
       setCreateOpen(false);
-      setForm({ title: "", subject: "", grade: "" });
+      setForm({ title: "", subjectId: "", grade: "" });
       showToast?.("Đã tạo bài học", "success");
       navigate(`/dashboard/ai-lesson-creator/${lesson.id}`);
     } catch (e) {
@@ -145,6 +154,7 @@ export default function StudioLessons({ showToast }) {
       const created = await lessonService.create({
         title: `${full.title || "Bài học"} (bản sao)`.slice(0, 200),
         subject: full.subject || "",
+        subjectId: full.subjectId || subjectOptions.find((s) => s.name === full.subject)?.id || null,
         grade: full.grade ?? null,
         description: full.description || "",
         objectives: full.objectives || "",
@@ -254,7 +264,7 @@ export default function StudioLessons({ showToast }) {
       <FormModal
         open={createOpen}
         title="bài học"
-        fields={CREATE_FIELDS}
+        fields={createFields}
         values={form}
         onChange={(name, value) => setForm((f) => ({ ...f, [name]: value }))}
         onSubmit={submitCreate}

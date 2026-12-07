@@ -6,6 +6,7 @@ import { navigate } from '../../lib/router.js';
 import { CircleAlert, Clock, SquareCheck, Square, Search} from 'lucide-react';
 import TemplatePicker from '../../components/exam/TemplatePicker.jsx';
 import { templateLabel } from '../../components/exam/templateLabel.js';
+import { useSubjectOptions } from '../../lib/hooks.js';
 
 const TIME_OPTIONS = [
   { value: 30, label: '30 phút' },
@@ -33,10 +34,16 @@ export default function AssignmentEdit({ assignmentId }) {
     description: '',
     isExam: true,
     templateId: null,
+    subjectId: '',
+    subject: '',
     examDuration: 30,
     deadline: '',
     maxAttempts: 1,
   });
+  // Môn học từ API /subjects: select theo _id (subjectId), gửi kèm tên.
+  const subjectOptions = useSubjectOptions();
+  const pickedSubject = subjectOptions.find(s => s.id === form.subjectId)
+    || subjectOptions.find(s => s.name === form.subject);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -67,6 +74,8 @@ export default function AssignmentEdit({ assignmentId }) {
         description: a.description || '',
         isExam: !!a.isExam,
         templateId: a.templateId || null,
+        subjectId: a.subjectId || '',
+        subject: a.subject || '',
         examDuration: a.examDuration || 30,
         deadline: a.deadline ? new Date(a.deadline).toISOString().slice(0, 16) : '',
         maxAttempts: a.maxAttempts != null ? a.maxAttempts : 1,
@@ -126,6 +135,8 @@ export default function AssignmentEdit({ assignmentId }) {
         deadline: form.deadline || null,
         questionIds: Array.from(selectedQuestions),
         maxAttempts: form.maxAttempts,
+        subjectId: pickedSubject ? pickedSubject.id : null,
+        subject: pickedSubject ? pickedSubject.name : null,
       };
       await assignmentService.update(assignmentId, data);
       navigate(`/dashboard/assignments/${assignmentId}`);
@@ -249,6 +260,17 @@ export default function AssignmentEdit({ assignmentId }) {
           </div>
 
           <TemplatePicker value={form.templateId} onChange={templateId => setForm({ ...form, templateId })} />
+          <div>
+            <label className="block text-sm font-body text-ink/60 mb-1">Môn học</label>
+            <select value={form.subjectId || subjectOptions.find(s => s.name === form.subject)?.id || ''} onChange={e => {
+              const opt = subjectOptions.find(s => s.id === e.target.value);
+              setForm({ ...form, subjectId: e.target.value, subject: opt ? opt.name : form.subject });
+            }}
+              className="w-full px-3 py-2.5 rounded-xl border border-ink/10 bg-white text-ink font-body focus:outline-none focus:ring-2 focus:ring-gold/40">
+              <option value="">— Chọn môn học —</option>
+              {subjectOptions.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </select>
+          </div>
 
           <div>
             <label className="block text-sm font-body text-ink/60 mb-2">Thời gian làm bài *</label>

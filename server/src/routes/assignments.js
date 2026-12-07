@@ -32,7 +32,7 @@ function requireTeacher(req, res, next) {
 // Create assignment (teacher) → notify all students in class
 r.post("/", auth, requireTeacher, async (req, res) => {
   try {
-    const { templateId, title, description, classId, isExam, examDuration, deadline, questionIds, maxAttempts } = req.body;
+    const { templateId, title, description, classId, isExam, examDuration, deadline, questionIds, maxAttempts, subjectId, subject } = req.body;
     if (!title || !classId) {
       return sendError(res, "title, classId là bắt buộc", 400);
     }
@@ -40,7 +40,7 @@ r.post("/", auth, requireTeacher, async (req, res) => {
       return sendError(res, "Cần chọn ít nhất 1 câu hỏi", 400);
     }
     const assignment = await assignmentService.createAssignment({
-      teacherId: req.user.sub, templateId, title, description, classId, isExam, examDuration, deadline, questionIds, maxAttempts,
+      teacherId: req.user.sub, templateId, title, description, classId, isExam, examDuration, deadline, questionIds, maxAttempts, subjectId, subject,
     });
 
     // Notify all students in class
@@ -298,7 +298,7 @@ r.put("/:id", auth, requireTeacher, async (req, res) => {
     if (!existing) return sendError(res, "Không tìm thấy bài giao", 404);
     if (existing.status !== "ACTIVE") return sendError(res, "Bài giao đã đóng, không thể chỉnh sửa", 400);
 
-    const { title, description, classId, isExam, examDuration, deadline, questionIds, templateId, maxAttempts } = req.body;
+    const { title, description, classId, isExam, examDuration, deadline, questionIds, templateId, maxAttempts, subjectId, subject } = req.body;
     const updateData = {};
     if (title !== undefined) updateData.title = title;
     if (description !== undefined) updateData.description = description;
@@ -309,6 +309,8 @@ r.put("/:id", auth, requireTeacher, async (req, res) => {
     if (questionIds !== undefined) updateData.questionIds = questionIds;
     if (templateId !== undefined) updateData.templateId = templateId || null;
     if (maxAttempts !== undefined) updateData.maxAttempts = maxAttempts;
+    if (subjectId !== undefined) updateData.subjectId = subjectId;
+    if (subject !== undefined) updateData.subject = subject;
 
     const updated = await assignmentService.updateAssignment(req.params.id, updateData);
     sendSuccess(res, updated);
