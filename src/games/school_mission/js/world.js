@@ -24,10 +24,8 @@ function ZN(){
   {id:"can-out",x:600,y:700,w:200,h:100,f:()=>go("out",390,1680)}];
  if(sc=="hall")return[
   {id:"out",x:0,y:195,w:70,h:210,f:()=>go("out",1600,640)},
-  ...KS.map(k=>({id:"d_"+k,x:DX[k]-55,y:195,w:160,h:60,f:()=>go("room",500,505,k)})),
-  {id:"stairs",x:1560,y:195,w:140,h:210,f:climbUp}];
+  ...KS.map(k=>({id:"d_"+k,x:DX[k]-55,y:195,w:160,h:60,f:()=>go("room",500,505,k)}))];
  if(sc=="hall2")return[
-  {id:"down",x:1560,y:195,w:140,h:210,f:climbDown},
   {id:"d_lib",x:DX.lib-55,y:195,w:160,h:60,f:()=>go("room",500,505,"lib")}];
  if(sc=="room"){const ex={id:"exit",x:415,y:545,w:170,h:55,f:()=>go(rk=="lib"?"hall2":"hall",(DX[rk]||520)+25,300)};
   return rk=="lib"
@@ -39,12 +37,29 @@ function ZN(){
 /* Ngồi vào bàn: đứng trong khoảng giữa hai hàng bàn, cạnh một bàn bất kỳ */
 function seatAt(){return desks.find(d=>Math.abs(me.x-(d[0]+45))<58&&me.y>d[1]+50&&me.y<d[1]+108)||null}
 
-/* ── CẦU THANG: khoá điều khiển, bé tự "bước" lên từng bậc rồi đổi tầng ── */
-function climbUp(){if(climb)return;climb={dir:1,t:0};toast("🪜 Đi lên tầng 2…")}
-function climbDown(){if(climb)return;climb={dir:-1,t:0};toast("🪜 Đi xuống tầng 1…")}
+/* ── CẦU THANG ĐI BỘ TỰ NHIÊN ──────────────────────────────────────────
+   Không còn "tự trượt lên rồi đổi tầng": bé tự ĐI BỘ lên cầu thang ở cuối
+   hành lang (x 1560–1700). Khi ở trong ô cầu thang, độ cao me.h tăng dần
+   theo từng bậc (y càng nhỏ = càng lên cao); lên tới đỉnh thì sang tầng 2
+   ngay tại cầu thang, đi xuống hết bậc thì về tầng 1. Hai bên có lan can
+   nên chỉ vào cầu thang từ chân (tầng 1, phía nam) hoặc từ chiếu nghỉ
+   (tầng 2, phía bắc) — không bước ngang qua lan can vào giữa cầu thang. */
+const STAIR={x0:1560,x1:1700,yBot:398,yTop:208};
+let stair=false; // đang ở trên cầu thang hay không
+function inStairRect(x,y){return x>=STAIR.x0-2&&x<=STAIR.x1+2&&y>=198&&y<=404}
 
 function blocked(x,y){
- if(sc=="hall"||sc=="hall2")return y<195;
+ if(sc=="hall"||sc=="hall2"){
+  if(y<195)return true;
+  /* Ô cầu thang: chưa ở trên cầu thang thì không bước ngang qua lan can —
+     tầng 1 chỉ vào từ chân cầu thang (y≥385), tầng 2 chỉ vào từ chiếu
+     nghỉ (y≤235). Đang leo thì upd() tự kẹp vị trí trong ô. */
+  if(!stair&&x>1555){
+   if(sc=="hall"&&y<385)return true;
+   if(sc=="hall2"&&y>235)return true;
+  }
+  return false;
+ }
  if(sc=="can")return x<70||x>1330||y<195;
  if(sc=="room")return x<60||x>940||y<280||desks.some(d=>x>d[0]-8&&x<d[0]+98&&y>d[1]+8&&y<d[1]+52);
  return(x>1120&&x<2080&&y>120&&y<430)||P.some(p=>p.b?x>p.x+5&&x<p.x+p.w-5&&y>p.y+60&&y<p.y+p.h-10:(p.lv&&S.lv<p.lv&&x>p.x&&x<p.x+p.w&&y>p.y&&y<p.y+p.h))}
@@ -53,10 +68,23 @@ let last=performance.now();
 function upd(dt){tt+=dt;if(fade>0)fade=Math.max(0,fade-dt*2.5);
  if(_pendCd>0)_pendCd-=dt;
 
- /* Leo cầu thang: khoá điều khiển, di chuyển lên đến khi hết bậc thì đổi cảnh */
- if(climb){climb.t+=dt;me.y-=150*dt;me.mv=1;me.t+=dt*12;me.dx=0;me.dy=-1;
-  if(climb.t>=1.05){const d=climb.dir;climb=null;if(d>0)go("hall2",120,320);else go("hall",DX.math,300)}
-  tickSchedule();return}
+ /* Cầu thang: đang leo thì kẹp trong ô cầu thang + tính độ cao theo bậc;
+    lên đỉnh → sang tầng 2 ngay tại cầu thang; xuống hết bậc → về tầng 1;
+    ở tầng 2 bước ngang ra khỏi chiếu nghỉ → ra hành lang tầng 2. */
+ if(sc=="hall"||sc=="hall2"){
+  if(!stair&&inStairRect(me.x,me.y)){stair=true;if(sc=="hall2")fade=Math.max(fade,.7)}
+  if(stair){
+   if(sc=="hall2"&&me.y<=230&&me.dx<-.4){stair=false;me.h=0;me.x=1546;fade=Math.max(fade,.8)}
+   else if(sc=="hall"&&me.y<=STAIR.yTop+2){go("hall2",me.x,226);me.h=1}
+   else if(sc=="hall2"&&me.y>=STAIR.yBot+1){stair=false;me.h=0;go("hall",me.x,412)}
+   else if(sc=="hall"&&me.y>=STAIR.yBot+1){stair=false;me.h=0}
+   if(stair){
+    me.x=Math.max(STAIR.x0+6,Math.min(STAIR.x1-6,me.x));
+    me.y=Math.max(STAIR.yTop,Math.min(402,me.y));
+    me.h=Math.max(0,Math.min(1,(STAIR.yBot-me.y)/(STAIR.yBot-STAIR.yTop)));
+   }
+  } else me.h=0;
+ } else {stair=false;me.h=0}
 
  const[WW,WH]=D[sc];
  if(!open_&&fade<.6){let dx=jx+((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0),dy=jy+((keys.s||keys.arrowdown)?1:0)-((keys.w||keys.arrowup)?1:0);const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}

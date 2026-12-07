@@ -721,32 +721,36 @@ function startW3() {
     function buildHall(level) {
         scene.background = new THREE.Color(0xe9f1fb);
         scene.fog = null;
-        openField("#ddcba8", "#e9f1fb");
+        openField("#e6dcc4", "#e9f1fb");
         const yWall = 195, hi = 3.4;
         const doors = level === 1
             ? KS.map(k => ({ x: DX[k] + 25, w: 160, hex: hexOf(RM[k].c) }))
             : [{ x: DX.lib + 25, w: 160, hex: hexOf(RM.lib.c) }];
 
+        // Sàn sảnh: gạch bóng màu kem + ô điểm xanh xám như sảnh trường thật
         ground((cx, S) => {
             const gr = cx.createLinearGradient(0, uY(420, S), 0, uY(170, S));
-            gr.addColorStop(0, "#d9c7a4"); gr.addColorStop(1, "#ecdfc6");
+            gr.addColorStop(0, "#ddd2b8"); gr.addColorStop(1, "#f4ecd9");
             cx.fillStyle = gr; cx.fillRect(0, 0, S, S);
-            cx.fillStyle = "rgba(0,0,0,.05)";
             for (let i = 0; i < 29; i++) for (let j = 0; j < 5; j++) {
-                if ((i + j) % 2) cx.fillRect(uX(i * 60, S), uY(170 + (j + 1) * 60, S), 60 / WW * S, 60 / WH * S);
+                if ((i * 7 + j * 3) % 5 === 0) { cx.fillStyle = "rgba(140,165,210,.35)"; cx.fillRect(uX(i * 60, S), uY(170 + (j + 1) * 60, S), 60 / WW * S, 60 / WH * S); }
+                cx.fillStyle = "rgba(120,100,70,.10)";
+                cx.fillRect(uX(i * 60, S), uY(170 + (j + 1) * 60, S), 60 / WW * S, 2);
+                cx.fillRect(uX(i * 60, S), uY(170 + (j + 1) * 60, S), 2, 60 / WH * S);
             }
+            cx.fillStyle = "rgba(255,255,255,.20)"; cx.fillRect(0, uY(300, S), S, 26 / WH * S);
             wrect(cx, 0, 166, WW, 8, "#8b6b4a", S);
-            wrect(cx, 0, 210, WW, 26, "#ffd6e4", S);
-            wrect(cx, 0, 236, WW, 54, "#bfe3ff", S);
-            wrect(cx, 0, 290, WW, 26, "#ffd6e4", S);
+            wrect(cx, 0, 210, WW, 26, "#d7e6f7", S);
+            wrect(cx, 0, 236, WW, 54, "#fdf6e3", S);
+            wrect(cx, 0, 290, WW, 26, "#d7e6f7", S);
         }, 2048);
 
-        cube(WW / W3PX, hi, yWall / W3PX, 0xf3d9b8, 0, hi / 2, zOf(yWall / 2));
-        cube(.3, hi, (WH - yWall) / W3PX, 0xe7d3ac, xOf(WW - 6), hi / 2, zOf((WH + yWall) / 2));
+        cube(WW / W3PX, hi, yWall / W3PX, 0xf3e3c2, 0, hi / 2, zOf(yWall / 2));
+        cube(.3, hi, (WH - yWall) / W3PX, 0xe9d9b8, xOf(WW - 6), hi / 2, zOf((WH + yWall) / 2));
         const wx = xOf(4);
-        cube(.34, hi, (250 - yWall) / W3PX, 0xf6e7c8, wx, hi / 2, zOf((yWall + 250) / 2));
-        cube(.34, hi, (WH - 350) / W3PX, 0xf6e7c8, wx, hi / 2, zOf((350 + WH) / 2));
-        cube(.34, hi - 2.4, 100 / W3PX, 0xf6e7c8, wx, hi - (hi - 2.4) / 2, zOf(300));
+        cube(.34, hi, (250 - yWall) / W3PX, 0xf8ecd2, wx, hi / 2, zOf((yWall + 250) / 2));
+        cube(.34, hi, (WH - 350) / W3PX, 0xf8ecd2, wx, hi / 2, zOf((350 + WH) / 2));
+        cube(.34, hi - 2.4, 100 / W3PX, 0xf8ecd2, wx, hi - (hi - 2.4) / 2, zOf(300));
         cube(.3, 2.4, 100 / W3PX, 0x9fd8ff, wx + .04, 1.2, zOf(300));
         cube(WW / W3PX, .85, .12, 0xcfe0f5, 0, .42, zOf(WH - 8));
         cube(WW / W3PX, .16, .1, 0xd9b98a, 0, .08, zOf(yWall) + .06);
@@ -754,19 +758,56 @@ function startW3() {
         let cur = 0;
         doors.forEach((d) => {
             const a = d.x - d.w / 2, b = d.x + d.w / 2;
-            if (a > cur) cube((a - cur) / W3PX, hi, .34, 0xf6e7c8, xOf((cur + a) / 2), hi / 2, zOf(yWall));
+            if (a > cur) cube((a - cur) / W3PX, hi, .34, 0xf8ecd2, xOf((cur + a) / 2), hi / 2, zOf(yWall));
             const px = xOf(d.x), pz = zOf(yWall), half = d.w / W3PX / 2;
-            cube(d.w / W3PX, hi - 2.4, .34, 0xf6e7c8, px, hi - (hi - 2.4) / 2, pz);
+            cube(d.w / W3PX, hi - 2.4, .34, 0xf8ecd2, px, hi - (hi - 2.4) / 2, pz);
             cube(.22, 2.4, .42, d.hex, px - half, 1.2, pz);
             cube(.22, 2.4, .42, d.hex, px + half, 1.2, pz);
             cube(d.w / W3PX * .8, .12, .5, d.hex, px, .06, pz + .35);
             cur = b;
         });
-        if (cur < WW) cube((WW - cur) / W3PX, hi, .34, 0xf6e7c8, xOf((cur + WW) / 2), hi / 2, zOf(yWall));
+        if (cur < WW) cube((WW - cur) / W3PX, hi, .34, 0xf8ecd2, xOf((cur + WW) / 2), hi / 2, zOf(yWall));
+
+        // ── Băng rôn lớn giữa sảnh như ảnh mẫu ──
+        const bannerTex = tex(1024, 256, (cx, w, h) => {
+            cx.fillStyle = "#fff8ea"; cx.fillRect(0, 0, w, h);
+            cx.strokeStyle = "#7fb2e5"; cx.lineWidth = 12;
+            cx.strokeRect(14, 14, w - 28, h - 28);
+            cx.fillStyle = "#ffd166"; cx.font = "44px serif"; cx.textAlign = "center";
+            cx.fillText("⭐", 70, 66); cx.fillText("⭐", w - 70, 66);
+            cx.fillStyle = "#2f5aa8"; cx.font = "800 84px 'Quicksand', system-ui, sans-serif";
+            cx.fillText("🎓 TRƯỜNG TIỂU HỌC", w / 2, 118);
+            cx.fillStyle = "#5b7fb8"; cx.font = "italic 600 46px 'Quicksand', system-ui, sans-serif";
+            cx.fillText("Học tốt · Rèn luyện tốt · Vươn tới tương lai", w / 2, 196);
+        });
+        const banner = new THREE.Mesh(new THREE.PlaneGeometry(9.4, 2.35),
+            new THREE.MeshBasicMaterial({ map: bannerTex, transparent: true }));
+        banner.position.set(xOf(700), 2.62, zOf(yWall) + .26);
+        props.add(banner);
+
+        // ── Bảng tin bên trái sảnh ──
+        const boardTex = tex(512, 288, (cx, w, h) => {
+            cx.fillStyle = "#7fb2e5"; cx.fillRect(0, 0, w, h);
+            cx.fillStyle = "#fdfdf5"; cx.fillRect(14, 58, w - 28, h - 72);
+            cx.fillStyle = "#20507e"; cx.font = "800 40px 'Quicksand', system-ui, sans-serif";
+            cx.textAlign = "center"; cx.fillText("📌 BẢNG TIN", w / 2, 44);
+            const cols = ["#e17055", "#74b9ff", "#55b36a", "#f59a1e"];
+            for (let i = 0; i < 4; i++) {
+                const px = 30 + i * 118, py = 78 + (i % 2) * 92;
+                cx.fillStyle = "#ffffff"; cx.fillRect(px, py, 100, 78);
+                cx.fillStyle = cols[i]; cx.fillRect(px, py, 100, 18);
+                cx.fillStyle = "rgba(40,50,70,.45)";
+                for (let r2 = 0; r2 < 3; r2++) cx.fillRect(px + 10, py + 30 + r2 * 14, 80, 5);
+            }
+        });
+        const board = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.9),
+            new THREE.MeshBasicMaterial({ map: boardTex, transparent: true }));
+        board.position.set(xOf(1330), 1.78, zOf(yWall) + .26);
+        props.add(board);
 
         if (level === 2) {
-            [140, 340, 1290, 1490].forEach(wx => {
-                const w = 130 / W3PX, x = xOf(wx + 65);
+            [140, 340, 1290, 1490].forEach(wx2 => {
+                const w = 130 / W3PX, x = xOf(wx2 + 65);
                 cube(w + .2, 2, .2, 0xffffff, x, 2.1, zOf(yWall) - .02);
                 cube(w, 1.6, .3, 0x9fd8ff, x, 2.1, zOf(yWall) - .12);
             });
@@ -778,10 +819,22 @@ function startW3() {
             });
         }
 
-        [170, 500, 820, 1180, 1500].forEach(x => {
+        [170, 500, 1180].forEach(x => {
             const s = emojiSprite("🪴", .8);
             s.position.set(xOf(x), .45, zOf(208)); props.add(s);
         });
+
+        // ── Bồn hoa giữa sảnh + bảng "Cùng nhau học tập thật tốt!" ──
+        const planX = xOf(850), planZ = zOf(345);
+        cube(5.2, .5, 1.25, 0xe3dac6, planX, .25, planZ);
+        cube(5.0, .18, 1.05, 0x77b06a, planX, .56, planZ);
+        [[-1.9, "🌷"], [-.9, "🌼"], [.1, "🌸"], [1.1, "🌻"], [2.0, "🌷"]].forEach(([o, e]) => {
+            const s = emojiSprite(e, .62);
+            s.position.set(planX + o, .95, planZ); props.add(s);
+        });
+        const motto = sign("💖 Cùng nhau học tập thật tốt!", "#fff6d6", 40, 640, 110, .8);
+        motto.position.set(planX, 1.62, planZ + .1);
+        props.add(motto);
 
         [[420, 560], [1100, 1240]].forEach(([a, b]) => {
             const w = (b - a) / W3PX, cx0 = xOf((a + b) / 2), cz0 = zOf(yWall) + .32;
@@ -791,10 +844,28 @@ function startW3() {
                 cube(.05, 1.35, .02, 0xffffff, xOf(a + (b - a) * k / 4), .78, cz0 + .26);
         });
 
-        const sx = xOf(1630), sz = zOf(300);
-        for (let i = 0; i < 9; i++)
-            cube(3, .26, .6, i % 2 ? 0xd9c49a : 0xe8d5ae, sx, .13 + i * .26, sz + 2 - i * .55);
-        cube(3.2, 2.6, .3, 0xb99a6b, sx, 1.3, sz + 2.6);
+        // ── CẦU THANG cuối sảnh: 10 bậc đặc + chiếu nghỉ + lan can ──
+        // Khớp logic js/world.js: ô x 1560–1700, chân ở y≈398, đỉnh y≈208,
+        // tổng cao 2.34 — bé đi bộ lên từng bậc, không còn tự trượt/đổi cảnh.
+        const sx = xOf(1630), steps = 10, rise = 2.34 / steps, runPx = (398 - 208) / steps;
+        for (let i = 0; i < steps; i++) {
+            const topY = (i + 1) * rise;
+            cube(3.1, topY, runPx / W3PX + .06, i % 2 ? 0xdcc7a2 : 0xe9dab9,
+                sx, topY / 2, zOf(398 - i * runPx - runPx / 2));
+            cube(3.14, .07, .1, 0x9db8dd, sx, topY - .035, zOf(398 - i * runPx - 2));
+        }
+        // Chiếu nghỉ trên đỉnh (sát tường)
+        cube(3.1, 2.34, (208 - 192) / W3PX + .1, 0xe9dab9, sx, 1.17, zOf(200));
+        // Lan can phía tây: trụ + tay vịn chạy dốc theo bậc
+        for (let i = 0; i < steps; i++) {
+            const topY = (i + 1) * rise, zz = zOf(398 - i * runPx - runPx / 2);
+            if (i % 2 === 0) cube(.09, .8, .09, 0x8fb6dd, sx - 1.6, topY + .4, zz);
+            cube(.11, .11, runPx / W3PX + .1, 0x6ea8d8, sx - 1.6, topY + .82, zz);
+        }
+        cube(.09, .8, .09, 0x8fb6dd, sx - 1.6, 3.1, zOf(200));
+        const stairSign = sign("🪜 Cầu thang", "#fff6d6", 40, 512, 120, .68);
+        stairSign.position.set(sx, 3.62, zOf(300));
+        props.add(stairSign);
     }
 
     /* ══════ LỚP HỌC ══════ */
@@ -1107,6 +1178,8 @@ function startW3() {
         const spd = Math.hypot(vx, vy);
         if (spd > .04) player.face = Math.atan2(-vx, -vy);
         place(player, me.x, me.y, player.face);
+        // Đang leo cầu thang: nâng nhân vật theo từng bậc (khớp 9 bậc 3D)
+        player.root.position.y = (me.h ? Math.round(me.h * 9) / 9 : 0) * 2.34;
         pose(player, me.t * 1.4 + tt * 4, me.mv);
 
         if (sc === "out") {
