@@ -438,7 +438,10 @@ async function loadScopedResults({ userId, gameId, from, to }) {
     }
   }
 
-  return getCollection("results")
+  // Nguyên chốt 07/12: KHÔNG chọn ngày nào hết = thống kê TOÀN BỘ dữ liệu
+  // → không áp trần nào cả. Chỉ khi có chọn khoảng ngày mới giữ trần 2000
+  // lượt mới nhất làm van an toàn cho truy vấn có giới hạn.
+  let cursor = getCollection("results")
     .find(query, {
       projection: {
         _id: 0, id: 1, userId: 1, gameId: 1, score: 1, correctAnswers: 1,
@@ -446,9 +449,9 @@ async function loadScopedResults({ userId, gameId, from, to }) {
         verified: 1, createdAt: 1,
       },
     })
-    .sort({ createdAt: -1 })
-    .limit(2000)
-    .toArray();
+    .sort({ createdAt: -1 });
+  if (from || to) cursor = cursor.limit(2000);
+  return cursor.toArray();
 }
 
 /** Danh sách game liên quan, chỉ 4 trường AI cần để đổi gameId thành tên/môn/chủ đề. */
@@ -520,6 +523,8 @@ router.post("/learning-analysis", authenticate, requireAiEnabled, handleLearning
 // AI Service nên KHÔNG gắn requireAiEnabled: tắt AI vẫn xem được số liệu.
 router.get("/class-overview", authenticate, requireRoles("teacher", "admin"), async (req, res, next) => {
   try {
+    // Tổng quan lớp không có bộ lọc ngày → luôn thống kê TOÀN BỘ dữ liệu
+    // (Nguyên chốt 07/12), không áp trần lượt mới nhất.
     const results = await getCollection("results")
       .find({ verified: true }, {
         projection: {
@@ -529,7 +534,6 @@ router.get("/class-overview", authenticate, requireRoles("teacher", "admin"), as
         },
       })
       .sort({ createdAt: -1 })
-      .limit(5000)
       .toArray();
 
     const games = await loadGamesFor(results.map((r) => r.gameId));
