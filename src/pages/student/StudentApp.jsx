@@ -437,7 +437,7 @@ function JoinGameScreen({ onFound, onFoundViaCode }) {
                     <p className="text-sm text-[#8A7C63] mt-1 clamp-2">{g.description}</p>
                   </div>
                   <div className="flex items-center gap-2 text-xs text-[#8A7C63] font-mono flex-wrap">
-                    <span>{g.subject}</span><span>·</span><span>{g.questionsCount} câu hỏi</span><span>·</span><span>{g.playersCount} lượt chơi</span>
+                    <span>{g.subject}</span><span>·</span>{g.questionsCount > 0 && (<><span>{g.questionsCount} câu hỏi</span><span>·</span></>)}<span>{g.playersCount} lượt chơi</span>
                   </div>
                   <div className="mt-auto pt-2">
                     <span className="inline-block text-sm font-semibold text-teal group-hover:translate-x-1 transition">Chơi ngay →</span>
@@ -476,7 +476,7 @@ function ParentLockScreen({ game, template, onUnlock, onExit }) {
               {game.description || "Trò chơi học tập trên EduPlay — bé chọn trò chơi, trả lời câu hỏi và nhận xu thưởng khi làm đúng."}
             </p>
             <p className="text-xs text-ink/45 mt-3">
-              {game.questionsCount || 0} câu hỏi · {game.playMode === "classroom" ? "Chơi theo lớp" : "Chơi một mình"} · {(game.playersCount || 0).toLocaleString()} lượt chơi
+              {game.questionsCount > 0 ? `${game.questionsCount} câu hỏi · ` : ""}{game.playMode === "classroom" ? "Chơi theo lớp" : "Chơi một mình"} · {(game.playersCount || 0).toLocaleString()} lượt chơi
             </p>
           </div>
         </div>
@@ -569,7 +569,7 @@ function WaitingRoomScreen({ game, playerName, onStart, userAuth, onUserLogin, o
               <h1 className="font-display text-2xl md:text-3xl text-ink mb-2">{game.name}</h1>
               <p className="text-sm text-[#8A7C63] mb-3">{game.subject} · {game.topic}</p>
               <p className="text-[15px] text-ink/80 leading-relaxed mb-4">{game.description || "Trò chơi học tập dành cho bé — bấm Vào chơi ngay để bắt đầu nhé!"}</p>
-              <p className="text-xs font-mono text-[#8A7C63] mb-6">{game.questionsCount} câu hỏi · Chơi một mình · {game.playersCount} lượt chơi</p>
+              <p className="text-xs font-mono text-[#8A7C63] mb-6">{game.questionsCount > 0 ? `${game.questionsCount} câu hỏi · ` : ""}Chơi một mình · {game.playersCount} lượt chơi</p>
               <PrimaryButton onClick={onStart} className="inline-flex items-center justify-center gap-1.5">Vào chơi ngay <Rocket className="w-4 h-4" /></PrimaryButton>
             </div>
           </div>

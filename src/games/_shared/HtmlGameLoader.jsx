@@ -210,7 +210,7 @@ export default function HtmlGameLoader({
           gameMode: game?.gameMode || "quiz",
           // Tiến độ đã lưu → game render đúng màn đang chơi dở
           savedProgress,
-          loggedIn: !!userAuth?.token,
+          loggedIn: !!userAuth?.user,
         }
       },
       "*"
@@ -346,7 +346,7 @@ export default function HtmlGameLoader({
         // Game báo "đang ở màn nào" → lưu để vào lại render đúng màn.
         // payload: { level, progress, state, experience?, gamesPlayedDelta? }
         const d = msg.data || {};
-        if (!gameId || !userAuth?.token) {
+        if (!gameId || !userAuth?.user) {
           postToIframe({ type: "progress-saved", data: { ok: false, reason: "not-logged-in" } });
         } else {
           const patch = {};
@@ -363,7 +363,7 @@ export default function HtmlGameLoader({
         }
       } else if (msg.type === "get-progress") {
         // Game chủ động hỏi lại tiến độ (dùng khi chuyển màn)
-        if (!gameId || !userAuth?.token) {
+        if (!gameId || !userAuth?.user) {
           postToIframe({ type: "progress", data: null });
         } else {
           gameProgressService.getGame(gameId)
@@ -375,7 +375,7 @@ export default function HtmlGameLoader({
         }
       } else if (msg.type === "add-coins") {
         const amount = msg.data?.amount || 0;
-        if (amount > 0 && userAuth?.token) {
+        if (amount > 0 && userAuth?.user) {
           // Qua endpoint có trần/ngày — iframe không thể spam vô hạn.
           gamePlayService.rewardCoins(amount).then(res => {
             postToIframe({ type: "coins-added", data: { success: true, coins: res?.coins ?? 0 } });
@@ -389,7 +389,7 @@ export default function HtmlGameLoader({
           });
         }
       } else if (msg.type === "spin-wheel") {
-        if (userAuth?.token) {
+        if (userAuth?.user) {
           trackTaskEvent("SPIN", {}).then(res => {
             const spinTask = res?.completedTasks?.find(t => t.code === "SPIN_WHEEL");
             const newSpinsLeft = spinTask ? Math.max(0, 3 - (spinTask.progress || 0)) : undefined;
@@ -399,7 +399,7 @@ export default function HtmlGameLoader({
           });
         }
       } else if (msg.type === "exchange-stars") {
-        if (userAuth?.token) {
+        if (userAuth?.user) {
           walletService.exchange("starToCoin")
             .then(d => {
               postToIframe({ type: "exchange-stars-result", data: { success: true, coins: d.coins || 0, stars: d.stars || 0, exchanged: d.gained || 0 } });
@@ -411,7 +411,7 @@ export default function HtmlGameLoader({
         }
       } else if (msg.type === "save-loadout") {
         const loadoutData = msg.data?.loadout;
-        if (loadoutData && gameId && userAuth?.token) {
+        if (loadoutData && gameId && userAuth?.user) {
           gameProgressService.upsertGame(gameId, { loadout: loadoutData }).catch(() => {});
         }
       } else if (msg.type === "outfit-save") {
@@ -419,7 +419,7 @@ export default function HtmlGameLoader({
         // bộ đồ vào máy, xin đẩy lên hồ sơ. Token nằm ở frame cha nên iframe
         // không cần tự gọi API.
         const d = msg.data || {};
-        if (!userAuth?.token) {
+        if (!userAuth?.user) {
           postToIframe({ type: "outfit-saved", data: { ok: false, scope: d.scope, reason: "not-logged-in" } });
         } else {
           const scope = d.scope === "pet" ? "pet" : "avatar";
@@ -459,7 +459,7 @@ export default function HtmlGameLoader({
         );
 
         // Ticket reward: cộng 1 vé khi thắng (accuracy >= 80%)
-        if (userAuth?.token && total > 0 && accuracy >= 80) {
+        if (userAuth?.user && total > 0 && accuracy >= 80) {
           ticketService.add(1).catch(e => console.error("[Ticket] Failed to add ticket:", e));
         }
 

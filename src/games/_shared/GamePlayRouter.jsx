@@ -66,9 +66,11 @@ export function GamePlayRouter({ game, questions, players, playerName, onFinish,
 
   if (htmlContent && htmlContent.trim() !== "") {
     return (
+      <div className="relative flex-1 flex flex-col min-h-0">
       <Suspense fallback={<div className="flex-1 flex items-center justify-center bg-paper py-16"><Loader label="Đang tải trò chơi..." /></div>}>
         <HtmlGameLoader htmlContent={htmlContent} game={game} questions={questions} players={players} playerName={playerName} playMode={coopSession ? "multiplayer" : (tpl.playMode || "solo")} onFinish={onFinish} onQuit={onQuit} onStateUpdate={onStateUpdate} userAuth={userAuth} coopSessionId={coopSession?.sessionId} coopOpponent={coopSession ? { acceptedBy: coopSession.fromUserId, acceptedByName: coopSession.fromName } : null} gameKey={gameKey} gameConfig={gameConfig} />
       </Suspense>
+      </div>
     );
   }
 

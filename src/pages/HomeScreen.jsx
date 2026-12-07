@@ -266,7 +266,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   const kidSettings = useKidSettings();
   const [notifications, setNotifications] = useState([]);
   const templates = useTemplates();
-  const { dueReminder, dismissDue } = useReminderCheck(userAuth?.token);
+  const { dueReminder, dismissDue } = useReminderCheck(userAuth?.user?.id || null);
 
   const toggleSound = () => {
     setSoundOn((v) => {
@@ -825,7 +825,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   // ── sao + quà hằng ngày ──────────────────────────────────────────────
   // Server tự chặn nhận trùng trong ngày nên gọi mỗi lần vào cũng an toàn.
   useEffect(() => {
-    if (!userAuth?.token) return;
+    if (!userAuth?.user) return;
     let cancelled = false;
     (async () => {
       try {
@@ -868,7 +868,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
       } catch { /* ignore */ }
     })();
     return () => { cancelled = true; };
-  }, [userAuth?.token]);
+  }, [userAuth?.user?.id]);
 
   // Bảo đảm dữ liệu nạp được ngay khi mở sheet (nếu chưa từng nạp).
   const openMenu = () => {
