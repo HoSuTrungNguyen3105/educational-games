@@ -233,7 +233,28 @@ router.delete("/:id", async (req, res) => {
 // chạy trong bộ nhớ của server — server ngủ/khởi động lại giữa chừng thì
 // lượt chạy dừng, chạy lại sẽ nối tiếp (chương trùng URL được bỏ qua).
 
-async function runRangeJob(jobId, novelId, startUrl, total, tocUrls) {
+/** Suy danh sách URL chương bằng cách thay SỐ CUỐI trong đường dẫn URL
+ *  (vd .../chuong/1 → .../chuong/2 ... .../chuong/100). Trả null nếu URL
+ *  không chứa số nào trong đường dẫn. */
+function buildNumberedUrls(startUrl, from, to) {
+  let u;
+  try { u = new URL(startUrl); } catch { return null; }
+  const m = u.pathname.match(/^(.*?)(\d+)([^\d/]*)$/);
+  if (!m) return null;
+  const urls = [];
+  for (let n = from; n <= to; n++) {
+    const c = new URL(u.toString());
+    c.pathname = m[1] + String(n) + m[3];
+    c.search = "";
+    c.hash = "";
+    urls.push(c.toString());
+  }
+  return urls;
+}
+
+async function runRangeJob(jobId, novelId, plan) {
+  const { startUrl, tocUrls } = plan;
+  const total = plan.urls ? plan.urls.length : plan.total;
   const jobs = getCollection("novel_jobs");
   const chaptersCol = getCollection("chapters");
   const setJob = (patch) => jobs.updateOne({ id: jobId }, { $set: { ...patch, updatedAt: new Date() } });
@@ -242,11 +263,11 @@ async function runRangeJob(jobId, novelId, startUrl, total, tocUrls) {
   try {
     let currentUrl = startUrl;
     for (let step = 0; step < total; step++) {
-      const url = tocUrls ? tocUrls[step] : currentUrl;
+      const url = plan.urls ? plan.urls[step] : (tocUrls ? tocUrls[step] : currentUrl);
       if (!url) { await setJob({ status: "stopped", note: "Không còn link chương tiếp theo." }); break; }
       let ch = await chaptersCol.findOne({ novelId, url });
       if (!ch) {
-        const idx = await chaptersCol.countDocuments({ novelId });
+        const idx = plan.urls ? (plan.indexBase + step) : await chaptersCol.countDocuments({ novelId });
         ch = { id: makeId(`ch${idx}`), novelId, index: idx, title: `Chương ${idx + 1}`, url, status: "pending" };
         await chaptersCol.insertOne(ch);
       }
@@ -284,11 +305,27 @@ async function runRangeJob(jobId, novelId, startUrl, total, tocUrls) {
 
 router.post("/import-range", async (req, res) => {
   try {
-    const { startUrl, count, sourceId } = req.body || {};
+    const { startUrl, count, fromNumber, toNumber, sourceId } = req.body || {};
     if (!startUrl) return sendError(res, "Thiếu URL chương bắt đầu.", 400);
-    const total = Math.min(Math.max(1, Number(count) || 0), 200);
-    if (!Number(count)) return sendError(res, "Hãy nhập số chương cần chuyển.", 400);
     const url = String(startUrl).trim();
+    // Che do theo KHOANG SO (uu tien): thay so cuoi URL tu fromNumber den
+    // toNumber — dung mo hinh Nguyen yeu cau (dan .../chuong/1, nhap 1 -> 100).
+    let urls = null;
+    let indexBase = 0;
+    let total;
+    if (Number(fromNumber) && Number(toNumber)) {
+      const from = Math.max(1, Number(fromNumber));
+      const to = Number(toNumber);
+      if (to < from) return sendError(res, "Số chương đến phải >= số chương bắt đầu.", 400);
+      if (to - from + 1 > 200) return sendError(res, "Mỗi lượt chuyển tối đa 200 chương.", 400);
+      urls = buildNumberedUrls(url, from, to);
+      if (!urls) return sendError(res, "URL không có số trong đường dẫn để suy ra các chương (cần dạng .../chuong/1).", 400);
+      total = urls.length;
+      indexBase = from - 1;
+    } else {
+      total = Math.min(Math.max(1, Number(count) || 0), 200);
+      if (!Number(count)) return sendError(res, "Hãy nhập số chương cần chuyển, hoặc khoảng Từ chương → Đến chương.", 400);
+    }
     // Phân loại URL đầu (best effort): mục lục → có sẵn danh sách chương;
     // trang chương → lấy tên truyện từ breadcrumb. Lỗi tải ở bước này không
     // chặn — vòng lặp nền sẽ thử lại và ghi lỗi vào job.
@@ -326,7 +363,7 @@ router.post("/import-range", async (req, res) => {
       currentTitle: "", currentUrl: url, errors: [], createdAt: new Date(), updatedAt: new Date(),
     };
     await getCollection("novel_jobs").insertOne(job);
-    setImmediate(() => { runRangeJob(job.id, novel.id, url, total, tocUrls).catch(() => {}); });
+    setImmediate(() => { runRangeJob(job.id, novel.id, { urls, indexBase, startUrl: url, total, tocUrls }).catch(() => {}); });
     sendCreated(res, { jobId: job.id, novelId: novel.id, title: novel.title, total }, "Đang chuyển các chương ở nền.");
   } catch (e) { fail(res, e, "nhập khoảng chương"); }
 });

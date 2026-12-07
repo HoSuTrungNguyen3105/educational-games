@@ -312,9 +312,11 @@ export default function NovelReaderPage({ showToast }) {
   const [importUrl, setImportUrl] = useState("");
   const [importSourceId, setImportSourceId] = useState("");
   const [rangeUrl, setRangeUrl] = useState("");
-  const [rangeCount, setRangeCount] = useState(50);
+  const [rangeFrom, setRangeFrom] = useState(1);
+  const [rangeTo, setRangeTo] = useState(100);
   const [rangeJob, setRangeJob] = useState(null);
   const [genNote, setGenNote] = useState("");
+  const genStopRef = useRef(false);
 
   // Studio
   const [studioNovelId, setStudioNovelId] = useState("");
@@ -354,9 +356,26 @@ export default function NovelReaderPage({ showToast }) {
         setRangeJob(job);
         if (job.status !== "running") {
           loadNovels();
-          showToast(job.status === "done"
-            ? `Đã chuyển xong ${job.done}/${job.total} chương.`
-            : `Vòng lặp đã dừng: ${job.note || `mới chuyển ${job.done}/${job.total} chương`}.`);
+          if (job.done > 0 && job.novelId) {
+            // Dung y Nguyen: chuyen xong la QUA TAB AI AUDIO STUDIO voi
+            // toan bo chuong cua truyen san sang de tao giong doc.
+            try {
+              const d = await novelApi.getNovel(job.novelId);
+              setStudioNovelId(job.novelId);
+              setStudioChapters(d?.chapters || []);
+              const next = {};
+              (d?.chapters || []).filter((c) => !c.hasAudio).slice(0, 200).forEach((c) => { next[c.id] = true; });
+              setPicked(next);
+              setTab("studio");
+              showToast(`Đã chuyển ${job.done}/${job.total} chương — đã mở sẵn ở tab AI Audio Studio và tick chọn ${Object.keys(next).length} chương chưa có MP3. Bấm "Tạo MP3 cả chương đã chọn" để tạo giọng đọc.`);
+            } catch {
+              showToast(`Đã chuyển ${job.done}/${job.total} chương. Mở tab AI Audio Studio để tạo giọng đọc.`);
+            }
+          } else {
+            showToast(job.status === "done"
+              ? `Đã chuyển xong ${job.done}/${job.total} chương.`
+              : `Vòng lặp đã dừng: ${job.note || `mới chuyển ${job.done}/${job.total} chương`}.`);
+          }
         }
       } catch { /* bo qua 1 nhip tham do */ }
     }, 2000);
@@ -364,13 +383,16 @@ export default function NovelReaderPage({ showToast }) {
   }, [rangeJob?.id, rangeJob?.status, loadNovels, showToast]);
 
   const startRange = async () => {
-    if (!rangeUrl.trim()) { showToast("Hãy dán URL chương bắt đầu."); return; }
-    if (!Number(rangeCount)) { showToast("Hãy nhập số chương cần chuyển."); return; }
+    if (!rangeUrl.trim()) { showToast("Hãy dán URL chương (có số ở cuối, vd .../chuong/1)."); return; }
+    const from = Number(rangeFrom);
+    const to = Number(rangeTo);
+    if (!from || !to || to < from) { showToast("Khoảng chương chưa đúng: số Đến phải >= số Từ."); return; }
+    if (to - from + 1 > 200) { showToast("Mỗi lượt chuyển tối đa 200 chương."); return; }
     setBusy("range");
     try {
-      const out = await novelApi.importRange({ startUrl: rangeUrl.trim(), count: Number(rangeCount), sourceId: importSourceId || undefined });
+      const out = await novelApi.importRange({ startUrl: rangeUrl.trim(), fromNumber: from, toNumber: to, sourceId: importSourceId || undefined });
       setRangeJob({ id: out.jobId, novelId: out.novelId, total: out.total, done: 0, failed: 0, status: "running", currentTitle: "" });
-      showToast(`Đang chuyển ${out.total} chương của "${out.title}" ở nền — cứ để máy chạy, xem tiến độ bên dưới.`);
+      showToast(`Đang chuyển chương ${from} → ${to} của "${out.title}" ở nền. Xong sẽ tự mở tab AI Audio Studio.`);
     } catch (e) { showToast(e.message || "Không bắt đầu được vòng lặp."); } finally { setBusy(""); }
   };
 
@@ -421,13 +443,15 @@ export default function NovelReaderPage({ showToast }) {
   const doGenerate = async (scope) => {
     const ids = Object.keys(picked).filter((k) => picked[k]);
     if (!ids.length) { showToast("Hãy tick chọn ít nhất 1 chương."); return; }
-    if (ids.length > 50) { showToast("Mỗi lượt tạo tối đa 50 chương — hãy bỏ chọn bớt."); return; }
+    if (ids.length > 200) { showToast("Mỗi lượt tạo tối đa 200 chương — hãy bỏ chọn bớt."); return; }
     setGenerating(true);
+    genStopRef.current = false;
     let made = 0;
     let errRounds = 0;
     try {
       // Tao theo dot 5 chuong de tranh 1 request qua dai + thay tien do.
       for (let i = 0; i < ids.length; i += 5) {
+        if (genStopRef.current) { showToast(`Đã dừng theo yêu cầu — mới tạo ${made} file audio.`); break; }
         const chunk = ids.slice(i, i + 5);
         setGenNote(`Đang tạo đợt ${Math.floor(i / 5) + 1}/${Math.ceil(ids.length / 5)} (${chunk.length} chương)...`);
         try {
@@ -435,7 +459,9 @@ export default function NovelReaderPage({ showToast }) {
           made += Array.isArray(out) ? out.length : 1;
         } catch { errRounds += 1; }
       }
-      showToast(`Đã tạo ${made} file audio${errRounds ? `, ${errRounds} đợt bị lỗi` : ""}. Xem ở tab Thư viện audio.`);
+      if (!genStopRef.current) {
+        showToast(`Đã tạo ${made} file audio${errRounds ? `, ${errRounds} đợt bị lỗi` : ""}. Xem ở tab Thư viện audio.`);
+      }
       loadAudios();
     } finally { setGenerating(false); setGenNote(""); }
   };
@@ -580,12 +606,14 @@ export default function NovelReaderPage({ showToast }) {
               <p className="text-xs text-slate-400">Chỉ nhập nội dung được phép (phạm vi công cộng hoặc có quyền sử dụng). Hệ thống không vượt paywall, CAPTCHA hay cơ chế chống bot, và chỉ tải khi quản trị viên yêu cầu.</p>
             </div>
             <div className="border-t border-[#EEF2F7] pt-3 space-y-2">
-              <h4 className="text-sm font-bold text-slate-700">🔁 Chuyển cả khoảng chương — vòng lặp tự qua trang</h4>
-              <p className="text-xs text-slate-400">Dán URL chương bắt đầu và số chương cần chuyển: server tự tải chương đó, rồi lần theo nút "chương sau" để chuyển tiếp các chương còn lại ở nền. Sau đó mở truyện, bấm Nghe — trình đọc tự chạy hết trang/chương này sang chương khác.</p>
-              <input className={inputCls} placeholder="URL chương bắt đầu (vd: https://.../chuong/1)" value={rangeUrl} onChange={(e) => setRangeUrl(e.target.value)} />
+              <h4 className="text-sm font-bold text-slate-700">🔁 Chuyển cả khoảng chương theo số — tự qua tab AI Audio Studio</h4>
+              <p className="text-xs text-slate-400">Dán URL có số chương ở cuối (vd .../chuong/1), nhập <b>Từ chương</b> và <b>Đến chương</b>: hệ thống tự thay số cuối URL (1 → 2 → ... → 100) và chuyển hết các chương đó ở nền. Chuyển xong sẽ <b>tự mở tab AI Audio Studio</b> với toàn bộ chương đã tick sẵn để tạo giọng đọc.</p>
+              <input className={inputCls} placeholder="URL chương (vd: https://.../chuong/1)" value={rangeUrl} onChange={(e) => setRangeUrl(e.target.value)} />
               <div className="flex items-center gap-2">
-                <label className="text-xs text-slate-500 whitespace-nowrap">Số chương cần chuyển</label>
-                <input type="number" min={1} max={200} className={inputCls} value={rangeCount} onChange={(e) => setRangeCount(e.target.value)} />
+                <label className="text-xs text-slate-500 whitespace-nowrap">Từ chương</label>
+                <input type="number" min={1} max={9999} className={inputCls} value={rangeFrom} onChange={(e) => setRangeFrom(e.target.value)} />
+                <label className="text-xs text-slate-500 whitespace-nowrap">Đến chương</label>
+                <input type="number" min={1} max={9999} className={inputCls} value={rangeTo} onChange={(e) => setRangeTo(e.target.value)} />
                 <button className={btnCls} disabled={busy === "range" || rangeJob?.status === "running"} onClick={startRange}>{busy === "range" ? "Đang bắt đầu..." : "Chuyển hết"}</button>
               </div>
               {rangeJob && (
@@ -657,14 +685,15 @@ export default function NovelReaderPage({ showToast }) {
             <button className={ghostCls} disabled={busy === "preview"} onClick={doPreview}>{busy === "preview" ? "Đang tạo giọng thử..." : "▶ Nghe thử giọng"}</button>
             <button className={btnCls} disabled={generating} onClick={() => doGenerate("chapter")}>{generating ? (genNote || "Đang tạo MP3...") : "Tạo MP3 cả chương đã chọn"}</button>
             <button className={ghostCls} disabled={generating} onClick={() => doGenerate("page")}>Tạo MP3 trang 1</button>
+            {generating && <button className={ghostCls} onClick={() => { genStopRef.current = true; }}>⏹ Dừng tạo</button>}
           </div>
           {studioChapters.length > 0 && (
             <div className="flex flex-wrap gap-2">
               <button className={ghostCls} onClick={() => {
                 const next = {};
-                studioChapters.filter((c) => !c.hasAudio).slice(0, 50).forEach((c) => { next[c.id] = true; });
+                studioChapters.filter((c) => !c.hasAudio).slice(0, 200).forEach((c) => { next[c.id] = true; });
                 setPicked(next);
-              }}>Chọn tất cả chương chưa có MP3 (tối đa 50)</button>
+              }}>Chọn tất cả chương chưa có MP3 (tối đa 200)</button>
               <button className={ghostCls} onClick={() => setPicked({})}>Bỏ chọn hết</button>
               <span className="text-xs text-slate-400 self-center">Đã chọn {Object.keys(picked).filter((k) => picked[k]).length} chương</span>
             </div>
