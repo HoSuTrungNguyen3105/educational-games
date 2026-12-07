@@ -43,6 +43,16 @@ function rateLimited(userId) {
 
 const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/;
 
+// Trang tuyển dụng hỏi endpoint này để hiện hộp xem trước: thư sẽ gửi TỪ
+// Gmail nào + server đã cấu hình gửi hay chưa (chưa thì báo trung thực).
+router.get("/config", (_req, res) => {
+  const configured = isMailConfigured();
+  sendSuccess(res, {
+    configured,
+    from: configured ? process.env.EMAIL_USER || null : null,
+  });
+});
+
 router.post("/send-application", uploadCv, async (req, res) => {
   try {
     if (!isMailConfigured()) {

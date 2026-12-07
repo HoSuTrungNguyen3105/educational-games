@@ -1,65 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { chat, AiServiceError } from "../services/aiApi.js";
-import { apiFetch } from "../services/api.js";
 import { saveCv, listCvs, getCvBlob, deleteCv } from "../lib/cvStore.js";
 import { extractCvText } from "../lib/cvText.js";
 import "./tuyen-dung.css";
-import bulkHtml from "./tuyen-dung/bulk-apply.html?raw";
+import { parsePost, buildSubject, buildBody, formatSize, fetchMailConfig, sendApplication } from "./tuyen-dung/recruitUtils.js";
+import BulkApply from "./tuyen-dung/BulkApply.jsx";
+import SendPreview from "./tuyen-dung/SendPreview.jsx";
 
 const ME_KEY = "ut_me";
 const CV_KEY = "ut_cv_id";
 const DRAFT_KEY = "ut_draft";
 
-function clean(s) {
-  return String(s || "").replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\uFE0F]/gu, "").trim();
-}
-function titleCase(s) {
-  return String(s || "").toLowerCase().replace(/(^|\s|\/|\[)(\S)/g, (m, a, b) => a + b.toUpperCase());
-}
 function esc(s) {
   return String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-}
-
-function parsePost(t) {
-  const r = { emails: [], subject: "", position: "", company: "", phone: "" };
-  const em = String(t || "").match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+/g) || [];
-  em.forEach((e) => {
-    e = e.toLowerCase().replace(/[.]+$/, "");
-    if (r.emails.indexOf(e) < 0) r.emails.push(e);
-  });
-  const lines = String(t || "").split(/\r?\n/);
-  for (let i = 0; i < lines.length; i++) {
-    const l = clean(lines[i]);
-    const m = l.match(/(?:ti[êe]u\s*đ[ềe]\s*(?:email|mail)|subject|title)\s*[:：\-]\s*(.+)$/i);
-    if (m) { r.subject = m[1].trim(); break; }
-  }
-  const first = lines.map(clean).filter(Boolean)[0] || "";
-  const m2 = first.match(/^(.+?)\s+(?:TUYỂN DỤNG|TUYEN DUNG|tuyển dụng|tuyển|hiring|recruit(?:s|ing)?)\s+(.+)$/i);
-  if (m2) {
-    r.company = m2[1].replace(/^[^\p{L}\p{N}]+/u, "").trim();
-    r.position = m2[2].trim();
-  }
-  if (!r.position && r.subject) {
-    const b = r.subject.match(/\[([^\]]+)\]/);
-    if (b) r.position = b[1].trim();
-  }
-  if (!r.position) {
-    const p = String(t || "").match(/(?:v[ịi]\s*tr[íi]|position)\s*[:：]\s*(.+)/i);
-    if (p) r.position = clean(p[1]);
-  }
-  if (!r.company && r.emails[0]) {
-    r.company = r.emails[0].split("@")[1].split(".")[0];
-  }
-  const ph = String(t || "").match(/(?:\+?84|0)[\s.]?\d{2,3}[\s.]?\d{3}[\s.]?\d{3,4}/);
-  if (ph) r.phone = ph[0];
-  return r;
-}
-
-function formatSize(bytes) {
-  if (!bytes) return "";
-  if (bytes < 1024) return bytes + " B";
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
-  return (bytes / (1024 * 1024)).toFixed(1) + " MB";
 }
 
 export default function TuyenDungPage() {
@@ -83,9 +36,14 @@ export default function TuyenDungPage() {
   const [draftSavedAt, setDraftSavedAt] = useState("");
   const fileRef = useRef(null);
   const [mode, setMode] = useState("single");
-  const [bulkOpened, setBulkOpened] = useState(false);
-  const bulkFrameRef = useRef(null);
   const dirty = useRef({ subj: false, body: false, to: false });
+  // Cấu hình email gửi trên server (đã đặt EMAIL_USER/EMAIL_PASS chưa + gửi từ
+  // Gmail nào) — nạp một lần để hộp xem trước hiện đúng địa chỉ gửi.
+  const [mailCfg, setMailCfg] = useState(null);
+  // Hộp xem trước trước khi gửi: { data, onDone } — dùng chung cho tab đơn
+  // (onDone trống) và tab hàng loạt (onDone cập nhật trạng thái của hàng).
+  const [preview, setPreview] = useState(null);
+  const [previewError, setPreviewError] = useState("");
 
   const info = useMemo(() => parsePost(post), [post]);
 
@@ -114,31 +72,9 @@ export default function TuyenDungPage() {
       }
     } catch { /* ignore */ }
     listCvs().then(setCvs).catch(() => setCvs([]));
-  }, []);
-
-  // Cầu nối AI cho chế độ hàng loạt: iframe gửi {type:"bulk-ai", id,
-  // prompt}, trang này gọi AI của EduPlay rồi trả JSON đã parse về.
-  useEffect(() => {
-    const onMsg = async (e) => {
-      const frame = bulkFrameRef.current;
-      if (!frame || e.source !== frame.contentWindow) return;
-      const d = e.data || {};
-      if (d.type !== "bulk-ai" || typeof d.prompt !== "string") return;
-      const reply = (payload) => {
-        try { frame.contentWindow.postMessage({ type: "bulk-ai-result", id: d.id, ...payload }, "*"); } catch { /* iframe đã đóng */ }
-      };
-      try {
-        const res = await chat({ message: d.prompt + "\n\nChỉ trả về DUY NHẤT một JSON hợp lệ theo đúng dạng đã yêu cầu, không thêm chữ nào khác, không dùng markdown." });
-        let txt = String(res?.answer || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
-        const a = txt.indexOf("{"), b = txt.lastIndexOf("}");
-        if (a >= 0 && b > a) txt = txt.slice(a, b + 1);
-        reply({ ok: true, data: JSON.parse(txt) });
-      } catch (err) {
-        reply({ ok: false, error: err?.message || "AI không phản hồi" });
-      }
-    };
-    window.addEventListener("message", onMsg);
-    return () => window.removeEventListener("message", onMsg);
+    fetchMailConfig()
+      .then((cfg) => setMailCfg({ configured: Boolean(cfg?.configured), from: cfg?.from || "" }))
+      .catch(() => setMailCfg(null));
   }, []);
 
   // Lưu thông tin cá nhân (được nhớ cho lần sau)
@@ -168,31 +104,12 @@ export default function TuyenDungPage() {
     }
   }, [post, to, subj, body, name, phone, intro, selectedCv, saveMe]);
 
-  const makeSubject = useCallback(() => {
-    const n = name.trim() || "HỌ VÀ TÊN";
-    let s = info.subject;
-    if (!s) return info.position ? "[Ứng tuyển] " + info.position + " - " + n : "";
-    s = s
-      .replace(/HỌ\s*(VÀ|&|VA)?\s*TÊN(\s*(CỦA\s*)?(BẠN|ỨNG VIÊN))?/i, n)
-      .replace(/\[?\s*(TÊN|NAME)\s*(CỦA BẠN|ỨNG VIÊN)?\s*\]?/i, (m) => (m.length > 3 ? n : m));
-    return s;
-  }, [name, info]);
+  const makeSubject = useCallback(() => buildSubject(info, name), [name, info]);
 
-  const makeBody = useCallback(() => {
-    const n = name.trim() || "[Họ và tên]";
-    const ph = phone.trim() || "[Số điện thoại]";
-    const pos = info.position ? titleCase(info.position) : "[Vị trí ứng tuyển]";
-    const co = info.company || "quý công ty";
-    const introTxt = intro.trim() || "Em rất quan tâm đến vị trí này và mong muốn có cơ hội học hỏi, đóng góp cùng đội ngũ.";
-    return (
-      "Kính gửi Anh/Chị bộ phận Nhân sự " + co + ",\n\n" +
-      "Em tên là " + n + ", em đã xem thông tin tuyển dụng và xin gửi CV ứng tuyển vị trí " + pos + " tại " + co + ".\n\n" +
-      introTxt + "\n\n" +
-      "Em xin gửi kèm CV trong email này. Rất mong nhận được phản hồi và có cơ hội trao đổi trực tiếp với Anh/Chị.\n\n" +
-      "Em xin chân thành cảm ơn!\n\n" +
-      "Trân trọng,\n" + n + "\nSĐT/Zalo: " + ph
-    );
-  }, [name, phone, info, intro]);
+  const makeBody = useCallback(
+    () => buildBody(info, { name, phone, intro }),
+    [name, phone, info, intro]
+  );
 
   const fill = useCallback(() => {
     if (!dirty.current.to) setTo(info.emails[0] || "");
@@ -224,36 +141,77 @@ export default function TuyenDungPage() {
     return "mailto:" + to.trim() + "?subject=" + s + "&body=" + b;
   }, [to, subj, body]);
 
-  // Gửi email kèm CV THẬT qua server (POST /api/recruitment/send-application).
-  // Đây là đường duy nhất đính kèm được file — link Gmail/mailto ở trên chỉ
-  // soạn sẵn tiêu đề + nội dung, trình duyệt không mang theo file được.
-  // _retries: 0 để tránh gửi trùng hai thư khi mạng chập chờn.
-  const sendViaServer = async () => {
+  // Gửi email kèm CV THẬT qua server (POST /api/recruitment/send-application)
+  // — đường duy nhất đính kèm được file; link Gmail/mailto ở trên chỉ soạn
+  // sẵn tiêu đề + nội dung, trình duyệt không mang theo file được.
+  // Luồng: bấm Gửi → hiện hộp XEM TRƯỚC (gửi từ Gmail nào, đến đâu, file gì)
+  // → bấm "OK — Gửi ngay" mới thật sự gửi. Dùng chung cho cả tab hàng loạt.
+  const openPreview = ({ to: pTo, subject, body: pBody, onDone }) => {
     setSendError("");
+    setPreviewError("");
+    const meta = cvs.find((c) => c.id === selectedCv) || null;
+    setPreview({
+      onDone: onDone || null,
+      data: {
+        from: mailCfg?.from || "",
+        to: pTo,
+        subject,
+        body: pBody,
+        files: meta ? [{ name: meta.name, size: meta.size }] : [],
+      },
+    });
+  };
+
+  const openSinglePreview = () => {
     setSendOk("");
     if (!to.trim()) { setSendError("Chưa có email người nhận."); return; }
     if (!subj.trim()) { setSendError("Chưa có tiêu đề email."); return; }
     if (!body.trim()) { setSendError("Chưa có nội dung email."); return; }
     if (!selectedCv) { setSendError("Hãy tải lên và chọn CV để đính kèm trước khi gửi."); return; }
+    openPreview({ to: to.trim(), subject: subj, body });
+  };
+
+  const confirmSend = async () => {
+    if (!preview) return;
     const blob = await getCvBlob(selectedCv);
-    if (!blob) { setSendError("Không đọc được file CV đã lưu. Hãy tải CV lên lại."); return; }
-    const cvName = (cvs.find((c) => c.id === selectedCv) || {}).name || "CV.pdf";
+    if (!blob) { setPreviewError("Không đọc được file CV đã lưu. Hãy tải CV lên lại."); return; }
+    const meta = cvs.find((c) => c.id === selectedCv) || {};
     setSending(true);
+    setPreviewError("");
     try {
-      const fd = new FormData();
-      fd.append("to", to.trim());
-      fd.append("subject", subj);
-      fd.append("body", body);
-      fd.append("name", name.trim());
-      fd.append("cv", blob, cvName);
-      await apiFetch("/recruitment/send-application", { method: "POST", body: fd, _retries: 0 });
-      setSendOk("Đã gửi email tới " + to.trim() + " kèm CV \"" + cvName + "\". Kiểm tra hộp thư đã gửi của bạn để xác nhận.");
-      setMsg("Đã gửi email kèm CV thành công.");
+      await sendApplication({
+        to: preview.data.to,
+        subject: preview.data.subject,
+        body: preview.data.body,
+        name: name.trim(),
+        cvBlob: blob,
+        cvName: meta.name || "CV.pdf",
+      });
+      const done = preview.onDone;
+      setPreview(null);
+      if (done) done(true);
+      else {
+        setSendOk("Đã gửi email tới " + preview.data.to + " kèm CV \"" + (meta.name || "CV") + "\". Kiểm tra hộp thư đã gửi của bạn để xác nhận.");
+        setMsg("Đã gửi email kèm CV thành công.");
+      }
     } catch (e) {
-      setSendError(e?.message || "Gửi email thất bại. Hãy thử lại.");
+      const message = e?.message || "Gửi email thất bại. Hãy thử lại.";
+      setPreviewError(message);
+      if (preview.onDone) preview.onDone(false, message);
     } finally {
       setSending(false);
     }
+  };
+
+  const cancelPreview = () => {
+    if (preview?.onDone) preview.onDone(false, "", true);
+    setPreview(null);
+    setPreviewError("");
+  };
+
+  // Tab hàng loạt gọi hàm này khi bấm Gửi ở một hàng.
+  const requestBulkSend = ({ to: bTo, subject, body: bBody, onDone }) => {
+    openPreview({ to: bTo, subject, body: bBody, onDone });
   };
 
   const onName = (v) => { setName(v); saveMe({ name: v }); };
@@ -392,7 +350,7 @@ export default function TuyenDungPage() {
         </button>
         <button type="button" role="tab" aria-selected={mode === "bulk"}
           className={"td-tab" + (mode === "bulk" ? " on" : "")}
-          onClick={() => { setMode("bulk"); setBulkOpened(true); }}>
+          onClick={() => setMode("bulk")}>
           📬 Ứng tuyển hàng loạt
         </button>
       </div>
@@ -472,18 +430,24 @@ export default function TuyenDungPage() {
         <label className="td-label" htmlFor="td-body">Nội dung</label>
         <textarea id="td-body" className="td-input td-ta-lg" value={body} onChange={(e) => { dirty.current.body = true; setBody(e.target.value); }} />
         <div className="td-btns">
-          <button className="td-btn td-p" type="button" onClick={sendViaServer} disabled={sending}>
-            {sending ? "Đang gửi…" : "📧 Gửi email kèm CV"}
+          <button className="td-btn td-p" type="button" onClick={openSinglePreview} disabled={sending}>
+            📧 Gửi email kèm CV
           </button>
           <a className="td-btn" href={gmailHref} target="_blank" rel="noopener">Mở trong Gmail</a>
           <a className="td-btn" href={mailtoHref}>Mở ứng dụng Mail</a>
           <button className="td-btn" type="button" onClick={copyBody}>Sao chép nội dung</button>
           <button className="td-btn td-save" type="button" onClick={saveDraft}>💾 Lưu thông tin & bản nháp</button>
         </div>
+        {mailCfg && !mailCfg.configured && (
+          <div className="td-err">Server chưa cấu hình Gmail gửi (EMAIL_USER/EMAIL_PASS trên Render) — nút gửi sẽ báo lỗi cho tới khi cấu hình xong.</div>
+        )}
+        {mailCfg?.from && (
+          <div className="td-note">Thư sẽ gửi từ Gmail: <b>{mailCfg.from}</b> — gửi ngay tại trang này, không cần qua trang Gmail.</div>
+        )}
         {sendOk && <div className="td-note td-ok">{sendOk}</div>}
         {sendError && <div className="td-err">{sendError}</div>}
         {selectedCvMeta && (
-          <div className="td-note td-ok">CV đính kèm: {esc(selectedCvMeta.name)} — bấm "Gửi email kèm CV" là file được đính kèm tự động; nếu mở Gmail/Mail thì phải tự chọn file này.</div>
+          <div className="td-note td-ok">CV đính kèm: {esc(selectedCvMeta.name)} — bấm "Gửi email kèm CV" sẽ hiện xem trước (file + nơi nhận), OK mới gửi thật; nếu mở Gmail/Mail thì phải tự chọn file này.</div>
         )}
         {draftSavedAt && (
           <div className="td-note td-ok">Đã lưu bản nháp lúc {new Date(draftSavedAt).toLocaleString("vi-VN")}.</div>
@@ -492,14 +456,17 @@ export default function TuyenDungPage() {
       </div>
       </>)}
 
-      {bulkOpened && (
-        <div style={{ display: mode === "bulk" ? "block" : "none" }}>
-          <iframe
-            ref={bulkFrameRef}
-            title="Trợ lý ứng tuyển hàng loạt"
-            srcDoc={bulkHtml}
-            className="td-frame"
-          />
+      {mode === "bulk" && (
+        <BulkApply
+          profile={{ name, phone, intro }}
+          cv={selectedCvMeta}
+          requestSend={requestBulkSend}
+        />
+      )}
+
+      {preview && (
+        <div className="td-card">
+          <SendPreview data={preview.data} sending={sending} error={previewError} onConfirm={confirmSend} onCancel={cancelPreview} />
         </div>
       )}
     </main>
