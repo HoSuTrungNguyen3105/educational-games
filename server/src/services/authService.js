@@ -12,6 +12,21 @@ import { uid } from "../utils/id.js";
 
 const COLLECTION = "users";
 
+// ── Mã học sinh (studentCode) ─────────────────────────────────────────────
+// Mã định danh ổn định của riêng học sinh, dạng "HS" + 6 chữ số (vd
+// "HS483920"). KHÁC mã liên kết phụ huynh (parentLinkCode): mã đó là mã bí
+// mật để phụ huynh liên kết và bị thay mỗi lần tạo lại, còn studentCode sinh
+// một lần lúc tạo tài khoản và không bao giờ đổi. Chỉ học sinh mới có.
+export async function generateStudentCode() {
+  const col = getCollection(COLLECTION);
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const code = "HS" + String(crypto.randomInt(100000, 1000000));
+    const clash = await col.findOne({ studentCode: code }, { projection: { id: 1 } });
+    if (!clash) return code;
+  }
+  throw new Error("Không tạo được mã học sinh duy nhất, thử lại sau");
+}
+
 export async function findByUsername(username) {
   return getCollection(COLLECTION).findOne({ username: username.trim().toLowerCase() });
 }
@@ -66,6 +81,8 @@ export function publicUser(user) {
      */
     ageCode: user.ageCode || null,
     gender: user.gender || null,
+    // Mã học sinh — chỉ tài khoản student mới có field này trong response.
+    ...(user.role === "student" ? { studentCode: user.studentCode || null } : {}),
   };
 }
 
@@ -98,6 +115,7 @@ export async function createUser({ username, email, password, name, role, genera
     email: eml || null,
     name: displayName,
     role: normalizeRole(role),
+    ...(normalizeRole(role) === "student" ? { studentCode: await generateStudentCode() } : {}),
     passwordHash: bcrypt.hashSync(pwd, 10),
     ...(generated && generated === pwd ? { generatedPassword: generated } : {}),
     ageCode: normalizeAgeCode(ageCode),
@@ -120,6 +138,33 @@ export async function registerUser({ username, email, password, name, generatedP
 
 export async function listUsers() {
   const docs = await getCollection(COLLECTION).find({}).sort({ createdAt: 1 }).toArray();
+  // Backfill mã học sinh cho học sinh cũ (tài khoản tạo trước khi có field
+  // này): sinh mã duy nhất rồi ghi lại DB ngay trong lượt liệt kê của admin,
+  // để mã ổn định từ lần sau. Chỉ ghi khi field chưa tồn tại — hai lượt liệt
+  // kê chạy đồng thời thì lượt ghi trước thắng, lượt sau đọc lại mã đã ghi.
+  const takenCodes = new Set(docs.map((d) => d.studentCode).filter(Boolean));
+  for (const doc of docs) {
+    if (doc.role !== "student" || doc.studentCode) continue;
+    let code = null;
+    for (let attempt = 0; attempt < 20 && !code; attempt++) {
+      const candidate = "HS" + String(crypto.randomInt(100000, 1000000));
+      if (!takenCodes.has(candidate)) code = candidate;
+    }
+    if (!code) continue;
+    takenCodes.add(code);
+    doc.studentCode = code;
+    const written = await getCollection(COLLECTION).updateOne(
+      { id: doc.id, studentCode: { $exists: false } },
+      { $set: { studentCode: code } }
+    );
+    if (!written.matchedCount) {
+      const fresh = await getCollection(COLLECTION).findOne(
+        { id: doc.id },
+        { projection: { studentCode: 1 } }
+      );
+      if (fresh?.studentCode) doc.studentCode = fresh.studentCode;
+    }
+  }
   const { getCollection: gc } = await import("../db.js");
   const classes = await gc("classes").find({}).toArray();
   const classMap = new Map(classes.map(c => [c.id, c]));
@@ -408,8 +453,13 @@ export async function updateUserRole(userId, newRole) {
   const user = await getCollection(COLLECTION).findOne({ id: userId });
   if (!user) throw new Error("Không tìm thấy người dùng");
   if (user.id === "user-001") throw new Error("Không thể thay đổi vai trò tài khoản quản trị mặc định");
-  await getCollection(COLLECTION).updateOne({ id: userId }, { $set: { role } });
-  return publicUser({ ...user, role });
+  const roleSet = { role };
+  // Đổi sang học sinh mà chưa có mã thì cấp luôn, để response có studentCode.
+  if (role === "student" && !user.studentCode) {
+    roleSet.studentCode = await generateStudentCode();
+  }
+  await getCollection(COLLECTION).updateOne({ id: userId }, { $set: roleSet });
+  return publicUser({ ...user, ...roleSet });
 }
 
 export async function updateUser(userId, { name, email, role }) {
@@ -428,6 +478,9 @@ export async function updateUser(userId, { name, email, role }) {
   }
   if (role && user.id !== "user-001") {
     updates.role = normalizeRole(role);
+    if (updates.role === "student" && !user.studentCode) {
+      updates.studentCode = await generateStudentCode();
+    }
   }
 
   if (Object.keys(updates).length === 0) throw new Error("Không có gì để cập nhật");
