@@ -26,6 +26,7 @@ import { getCollection } from "../db.js";
 import { getClassStudents, isClassTeacher } from "./classService.js";
 import { subjectLabelOf } from "./heatmapService.js";
 import { createAssignment } from "./assignmentService.js";
+import { create as createBankQuestion } from "./questionBankService.js";
 import { createNotification } from "./notificationService.js";
 import { createReminder } from "./reminderService.js";
 import { httpError } from "../utils/httpError.js";
@@ -87,7 +88,78 @@ export function remindDatePlusDays(days, from = new Date()) {
 }
 
 /**
- * Xem trước gói: đếm + liệt kê các câu cơ bản cùng chủ đề sẽ được trích.
+ * Trích các câu TRẮC NGHIỆM dùng được cho gói ôn tập từ một bài học:
+ * element type "question", qtype "single" (hoặc trống), 2–4 đáp án hợp
+ * lệ và correctAnswer nằm trong các đáp án — đúng luật ngân hàng câu
+ * hỏi (questionBankService.checkQuestion). Câu điền từ / câu lỗi cấu
+ * trúc bị bỏ qua.
+ */
+export function extractLessonQuestions(lesson) {
+  const out = [];
+  for (const page of lesson?.pages || []) {
+    for (const el of page?.elements || []) {
+      if (el?.type !== "question" || !el.props) continue;
+      const pr = el.props;
+      const qtype = pr.qtype == null || pr.qtype === "" ? "single" : String(pr.qtype);
+      if (qtype !== "single") continue;
+      const options = (Array.isArray(pr.options) ? pr.options : [])
+        .map((o) => ({ id: String(o?.id || ""), content: String(o?.content || "").trim() }))
+        .filter((o) => o.id && o.content);
+      if (options.length < 2 || options.length > 4) continue;
+      if (new Set(options.map((o) => o.content.toLowerCase())).size !== options.length) continue;
+      const correctAnswer = String(pr.correctAnswer || "");
+      if (!options.some((o) => o.id === correctAnswer)) continue;
+      const content = String(pr.prompt || "").trim();
+      if (!content) continue;
+      out.push({ content, options, correctAnswer, explanation: String(pr.explanation || "").trim() });
+    }
+  }
+  return out;
+}
+
+/**
+ * Bài học đã xuất bản để giáo viên CHỌN trong modal tạo gói (Nguyên yêu
+ * cầu: chủ đề không có câu ngân hàng thì chọn bài học cho học sinh ôn
+ * lại). Bài LIÊN QUAN chủ đề xếp lên đầu: tiêu đề chứa chủ đề, hoặc
+ * cùng môn với chủ đề (nhãn môn của các câu ngân hàng thuộc chủ đề —
+ * chủ đề cũng có thể chính là nhãn môn). Mỗi bài kèm số câu trắc
+ * nghiệm trích được để giáo viên biết bài nào tạo gói được.
+ */
+export async function listPackLessons(topic) {
+  const t = String(topic || "").trim();
+  const subjects = new Set();
+  if (t) {
+    subjects.add(t);
+    const qs = await getCollection("question_banks")
+      .find({ $or: [{ category: t }, { category: "" }, { category: null }, { category: { $exists: false } }] })
+      .toArray();
+    for (const q of qs) {
+      if (questionBelongsToTopic(q, t)) {
+        const lbl = subjectLabelOf(q?.subject);
+        if (lbl) subjects.add(lbl);
+      }
+    }
+  }
+  const lessons = await getCollection("lessons").find({ status: "published" }).toArray();
+  const tl = t.toLowerCase();
+  return lessons
+    .map((l) => ({
+      id: l.id,
+      title: l.title || "",
+      subject: l.subject || "",
+      grade: l.grade ?? null,
+      questionCount: extractLessonQuestions(l).length,
+      relevant: !!t && (String(l.title || "").toLowerCase().includes(tl) || subjects.has(String(l.subject || ""))),
+    }))
+    .sort((a, b) =>
+      Number(b.relevant) - Number(a.relevant) ||
+      b.questionCount - a.questionCount ||
+      String(a.title).localeCompare(String(b.title), "vi"));
+}
+
+/**
+ * Xem trước gói: đếm + liệt kê các câu cơ bản cùng chủ đề sẽ được trích,
+ * KÈM danh sách bài học để giáo viên chọn khi ngân hàng trống/chưa đủ.
  * Giáo viên thấy TRƯỚC khi tạo — kể cả 0 câu (để biết vì sao không tạo được).
  */
 export async function getRemediationPreview({ classId, topic, requester }) {
@@ -101,6 +173,7 @@ export async function getRemediationPreview({ classId, topic, requester }) {
     totalFound: found.length,
     willUse: picked.length,
     questions: picked.map((q) => ({ id: q.id, content: String(q.content || "").slice(0, 160) })),
+    lessons: await listPackLessons(t),
   };
 }
 
@@ -111,7 +184,7 @@ export async function getRemediationPreview({ classId, topic, requester }) {
  * được tạo, response kèm `warnings` + số đếm thật đã gửi/tạo được — không
  * lặng lẽ nuốt lỗi.
  */
-export async function createRemediationPack({ classId, topic, studentIds, requester }) {
+export async function createRemediationPack({ classId, topic, studentIds, lessonId, requester }) {
   const { requesterId } = await assertClassScope({ classId, requester });
   const t = String(topic || "").trim();
   if (!t) throw httpError("Thiếu chủ đề (topic)", 400);
@@ -127,21 +200,68 @@ export async function createRemediationPack({ classId, topic, studentIds, reques
     throw httpError("Không có học sinh nào đã chọn thuộc lớp này", 400);
   }
 
-  const found = await findTopicEasyQuestions(t);
-  if (!found.length) {
-    throw httpError(
-      `Chưa có câu hỏi cơ bản (độ khó dễ) nào cho chủ đề "${t}" trong ngân hàng — không tạo gói rỗng`,
-      400,
-    );
+  // Nguồn câu hỏi của gói: bài học giáo viên chọn (nếu có) hoặc ngân
+  // hàng. Từ bài học: trích câu trắc nghiệm của bài → đưa vào ngân hàng
+  // với category = chủ đề + độ khó dễ (câu trùng nội dung + đáp án +
+  // category thì DÙNG LẠI, không nhân bản mỗi lần tạo gói) → gói dùng
+  // các id đó như thường. Nhờ vậy lần sau chủ đề có luôn câu ngân hàng.
+  let pickedIds = null;
+  let sourceLesson = null;
+  if (lessonId) {
+    const lesson = await getCollection("lessons").findOne({ id: String(lessonId) });
+    if (!lesson) throw httpError("Không tìm thấy bài học đã chọn", 404);
+    const extracted = extractLessonQuestions(lesson).slice(0, MAX_PACK_QUESTIONS);
+    if (!extracted.length) {
+      throw httpError(
+        `Bài học "${lesson.title || ""}" chưa có câu hỏi trắc nghiệm hợp lệ nào để tạo gói ôn tập`,
+        400,
+      );
+    }
+    pickedIds = [];
+    for (const q of extracted) {
+      const existing = await getCollection("question_banks").findOne({
+        content: q.content, correctAnswer: q.correctAnswer, category: t,
+      });
+      if (existing) { pickedIds.push(existing.id); continue; }
+      try {
+        const created = await createBankQuestion({
+          content: q.content,
+          options: q.options,
+          correctAnswer: q.correctAnswer,
+          difficulty: "easy",
+          category: t,
+          subject: String(lesson.subject || ""),
+          explanation: q.explanation,
+        });
+        pickedIds.push(created.id);
+      } catch { /* câu lỗi luật ngân hàng → bỏ qua, các câu khác vẫn vào gói */ }
+    }
+    if (!pickedIds.length) {
+      throw httpError(
+        `Không trích được câu hỏi hợp lệ nào từ bài học "${lesson.title || ""}"`,
+        400,
+      );
+    }
+    sourceLesson = { id: lesson.id, title: lesson.title || "" };
+  } else {
+    const found = await findTopicEasyQuestions(t);
+    if (!found.length) {
+      throw httpError(
+        `Chưa có câu hỏi cơ bản (độ khó dễ) nào cho chủ đề "${t}" trong ngân hàng — hãy chọn một bài học để tạo gói từ câu hỏi của bài học`,
+        400,
+      );
+    }
+    pickedIds = found.slice(0, MAX_PACK_QUESTIONS).map((q) => q.id);
   }
-  const picked = found.slice(0, MAX_PACK_QUESTIONS);
 
   const assignment = await createAssignment({
     teacherId: requesterId,
     title: `Ôn tập bổ trợ: ${t}`,
-    description: `Gói ôn tập tự động từ Bản đồ nhiệt điểm mù cho chủ đề "${t}".`,
+    description: sourceLesson
+      ? `Gói ôn tập từ bài học "${sourceLesson.title}" (Bản đồ nhiệt điểm mù, chủ đề "${t}").`
+      : `Gói ôn tập tự động từ Bản đồ nhiệt điểm mù cho chủ đề "${t}".`,
     classId,
-    questionIds: picked.map((q) => q.id),
+    questionIds: pickedIds,
     maxAttempts: 0, // ôn tập = làm lại tự do
     deadline: null,
     targetStudentIds: validIds,
@@ -197,7 +317,8 @@ export async function createRemediationPack({ classId, topic, studentIds, reques
   return {
     assignmentId: assignment.id,
     code: assignment.code,
-    questionCount: picked.length,
+    questionCount: pickedIds.length,
+    sourceLesson,
     studentCount: validIds.length,
     skippedStudentIds,
     notificationsSent,

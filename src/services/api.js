@@ -754,7 +754,7 @@ export const heatmapService = {
 
 export const remediationService = {
   async preview(classId, topic) { return apiFetch(`/api/remediation/preview?classId=${encodeURIComponent(classId)}&topic=${encodeURIComponent(topic)}`); },
-  async createPack({ classId, topic, studentIds }) { return apiFetch("/api/remediation/packs", { method: "POST", body: { classId, topic, studentIds } }); },
+  async createPack({ classId, topic, studentIds, lessonId }) { return apiFetch("/api/remediation/packs", { method: "POST", body: { classId, topic, studentIds, ...(lessonId ? { lessonId } : {}) } }); },
 };
 
 export const eventService = {
