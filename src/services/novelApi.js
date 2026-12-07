@@ -12,6 +12,8 @@ export const novelApi = {
   // Thư viện
   listNovels: () => apiFetch("/novels"),
   importNovel: (body) => apiFetch("/novels/import", { method: "POST", body }),
+  importRange: (body) => apiFetch("/novels/import-range", { method: "POST", body }),
+  getJob: (id) => apiFetch(`/novels/jobs/${id}`),
   getNovel: (id) => apiFetch(`/novels/${id}`),
   deleteNovel: (id) => apiFetch(`/novels/${id}`, { method: "DELETE" }),
 

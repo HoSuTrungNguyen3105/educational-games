@@ -71,6 +71,7 @@ async function loadChapterContent(chapter, fresh = false) {
     chapterId: chapter.id,
     novelId: chapter.novelId,
     chapterTitle: data.chapterTitle || chapter.title,
+    novelTitle: data.novelTitle || "",
     paragraphs: data.paragraphs,
     contentChars: data.contentChars,
     nextChapterUrl: data.nextChapterUrl || "",
@@ -221,6 +222,119 @@ router.delete("/:id", async (req, res) => {
     await getCollection("novels").deleteOne({ id: novelId });
     sendSuccess(res, { ok: true }, "Đã xoá truyện khỏi thư viện.");
   } catch (e) { fail(res, e, "xoá truyện"); }
+});
+
+// ---------------- Nhập cả khoảng chương (vòng lặp tự chuyển trang) ----------------
+//
+// Admin dán URL chương bắt đầu + số chương cần chuyển → server chạy vòng
+// lặp Ở NỀN: tải chương → bóc tách → lưu cache → đi tiếp theo link chương
+// sau (hoặc danh sách mục lục nếu URL đầu là trang mục lục). Tiến độ ghi
+// vào novel_jobs để frontend thăm dò. Giới hạn 200 chương/lượt; tiến trình
+// chạy trong bộ nhớ của server — server ngủ/khởi động lại giữa chừng thì
+// lượt chạy dừng, chạy lại sẽ nối tiếp (chương trùng URL được bỏ qua).
+
+async function runRangeJob(jobId, novelId, startUrl, total, tocUrls) {
+  const jobs = getCollection("novel_jobs");
+  const chaptersCol = getCollection("chapters");
+  const setJob = (patch) => jobs.updateOne({ id: jobId }, { $set: { ...patch, updatedAt: new Date() } });
+  let done = 0;
+  let failed = 0;
+  try {
+    let currentUrl = startUrl;
+    for (let step = 0; step < total; step++) {
+      const url = tocUrls ? tocUrls[step] : currentUrl;
+      if (!url) { await setJob({ status: "stopped", note: "Không còn link chương tiếp theo." }); break; }
+      let ch = await chaptersCol.findOne({ novelId, url });
+      if (!ch) {
+        const idx = await chaptersCol.countDocuments({ novelId });
+        ch = { id: makeId(`ch${idx}`), novelId, index: idx, title: `Chương ${idx + 1}`, url, status: "pending" };
+        await chaptersCol.insertOne(ch);
+      }
+      await setJob({ currentTitle: ch.title, currentUrl: url });
+      try {
+        const content = await loadChapterContent(ch);
+        if (content.chapterTitle) {
+          await chaptersCol.updateOne({ id: ch.id }, { $set: { title: content.chapterTitle } });
+        }
+        if (content.novelTitle) {
+          const nv = await getCollection("novels").findOne({ id: novelId });
+          if (nv && nv.title === "Truyện đang nhập...") {
+            await getCollection("novels").updateOne({ id: novelId }, { $set: { title: content.novelTitle } });
+          }
+        }
+        done += 1;
+        currentUrl = content.nextChapterUrl || "";
+      } catch (e) {
+        failed += 1;
+        await jobs.updateOne({ id: jobId }, { $push: { errors: { url, message: e?.message || String(e) } } });
+        await setJob({ status: "stopped", note: "Dừng vì 1 chương tải lỗi (xem errors).", done, failed });
+        break;
+      }
+      await setJob({ done, failed });
+      await new Promise((r) => setTimeout(r, 300));
+    }
+    const totalChapters = await chaptersCol.countDocuments({ novelId });
+    await getCollection("novels").updateOne({ id: novelId }, { $set: { chapterCount: totalChapters, updatedAt: new Date() } });
+    const job = await jobs.findOne({ id: jobId });
+    if (job && job.status === "running") await setJob({ status: "done", done, failed });
+  } catch (e) {
+    await setJob({ status: "error", note: e?.message || String(e), done, failed });
+  }
+}
+
+router.post("/import-range", async (req, res) => {
+  try {
+    const { startUrl, count, sourceId } = req.body || {};
+    if (!startUrl) return sendError(res, "Thiếu URL chương bắt đầu.", 400);
+    const total = Math.min(Math.max(1, Number(count) || 0), 200);
+    if (!Number(count)) return sendError(res, "Hãy nhập số chương cần chuyển.", 400);
+    const url = String(startUrl).trim();
+    // Phân loại URL đầu (best effort): mục lục → có sẵn danh sách chương;
+    // trang chương → lấy tên truyện từ breadcrumb. Lỗi tải ở bước này không
+    // chặn — vòng lặp nền sẽ thử lại và ghi lỗi vào job.
+    let tocUrls = null;
+    let firstTitle = "";
+    let coverUrl = "";
+    try {
+      const { html, finalUrl } = await fetchHtml(url);
+      const toc = extractTocPage(html, finalUrl);
+      const chap = extractChapterPage(html, finalUrl);
+      if (toc.chapters.length >= 2 && chap.paragraphs.length < 5) {
+        tocUrls = toc.chapters.map((c) => c.url);
+        firstTitle = toc.title || "";
+        coverUrl = toc.coverUrl || "";
+      } else {
+        firstTitle = chap.novelTitle || toc.title || "";
+      }
+    } catch { /* bỏ qua — job nền sẽ báo lỗi cụ thể */ }
+    // Nối tiếp truyện đã có (trùng URL nguồn hoặc trùng chương đầu) — không tạo trùng.
+    let novel = await getCollection("novels").findOne({ sourceUrl: url });
+    if (!novel) {
+      const ch0 = await getCollection("chapters").findOne({ url });
+      if (ch0) novel = await getCollection("novels").findOne({ id: ch0.novelId });
+    }
+    if (!novel) {
+      const now = new Date();
+      novel = {
+        id: makeId("novel"), title: firstTitle || "Truyện đang nhập...", sourceUrl: url,
+        sourceId: sourceId || "", coverUrl, chapterCount: 0, createdAt: now, updatedAt: now,
+      };
+      await getCollection("novels").insertOne(novel);
+    }
+    const job = {
+      id: makeId("job"), novelId: novel.id, total, done: 0, failed: 0, status: "running",
+      currentTitle: "", currentUrl: url, errors: [], createdAt: new Date(), updatedAt: new Date(),
+    };
+    await getCollection("novel_jobs").insertOne(job);
+    setImmediate(() => { runRangeJob(job.id, novel.id, url, total, tocUrls).catch(() => {}); });
+    sendCreated(res, { jobId: job.id, novelId: novel.id, title: novel.title, total }, "Đang chuyển các chương ở nền.");
+  } catch (e) { fail(res, e, "nhập khoảng chương"); }
+});
+
+router.get("/jobs/:id", async (req, res) => {
+  const job = await getCollection("novel_jobs").findOne({ id: req.params.id });
+  if (!job) return sendError(res, "Không tìm thấy lượt chạy.", 404);
+  sendSuccess(res, job);
 });
 
 // ---------------- Đọc chương ----------------
