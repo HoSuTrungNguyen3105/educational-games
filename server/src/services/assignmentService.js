@@ -20,11 +20,47 @@ function withoutGame(doc) {
 
 // ── Assignment CRUD ──
 
-export async function createAssignment({ teacherId, templateId, questionIds, title, description, classId, isExam, examDuration, deadline, maxAttempts, targetStudentIds, source, topicKey }) {
+// ── Nối môn học bằng subjectId (cùng quy ước với games, PR #94) ──────
+// Collection `subjects` là nguồn tên chuẩn: bản ghi giữ subjectId + bản
+// sao tên (subject). Đổi tên môn ở subjects thì tên hiển thị theo tên mới
+// khi resolve ở các đường đọc có áp dụng; ở đây chuẩn hoá lúc GHI.
+async function loadSubjectMaps() {
+  const docs = await getCollection("subjects").find({}).toArray();
+  const byId = new Map();
+  const byName = new Map();
+  for (const d of docs) {
+    const id = d._id.toString();
+    byId.set(id, d.name);
+    if (d.name && !byName.has(d.name)) byName.set(d.name, id);
+  }
+  return { byId, byName };
+}
+
+// - subjectId hợp lệ → subject = tên HIỆN TẠI của môn đó
+// - chưa có subjectId mà tên khớp một môn → suy ra subjectId từ tên
+// - không khớp gì → giữ nguyên subject cũ, subjectId = null
+function resolveSubjectFields(source, maps) {
+  const rawId = source.subjectId ? String(source.subjectId) : "";
+  if (rawId && maps.byId.has(rawId)) {
+    return { subjectId: rawId, subject: maps.byId.get(rawId) };
+  }
+  const name = typeof source.subject === "string" ? source.subject : "";
+  if (name && maps.byName.has(name)) {
+    return { subjectId: maps.byName.get(name), subject: name };
+  }
+  return { subjectId: null, subject: name };
+}
+
+async function resolveSubjectPair(source = {}) {
+  return resolveSubjectFields(source, await loadSubjectMaps());
+}
+
+export async function createAssignment({ teacherId, templateId, questionIds, title, description, classId, isExam, examDuration, deadline, maxAttempts, targetStudentIds, source, topicKey, subjectId, subject }) {
   if (!teacherId || !title || !classId) {
     throw new Error("teacherId, title, classId là bắt buộc");
   }
   const now = new Date().toISOString();
+  const subjectPair = await resolveSubjectPair({ subjectId, subject });
   const doc = {
     _id: uid("asgn"),
     id: uid("asgn"),
@@ -35,6 +71,10 @@ export async function createAssignment({ teacherId, templateId, questionIds, tit
     title,
     description: description || null,
     classId,
+    // Môn học nối bằng subjectId (collection subjects là nguồn chuẩn)
+    // + bản sao tên — cùng quy ước với games (PR #94) và lessons.
+    subjectId: subjectPair.subjectId,
+    subject: subjectPair.subject || null,
     code: generateCode(),
     isExam: !!isExam,
     examDuration: isExam ? (examDuration || 60) : null,
@@ -76,6 +116,13 @@ export async function listAssignments({ classId, teacherId, templateId, status }
 }
 
 export async function updateAssignment(id, data = {}) {
+  // Đổi môn: chuẩn hoá cặp subject/subjectId trên nền bản ghi hiện tại.
+  if ("subjectId" in data || "subject" in data) {
+    const current = await getCollection("assignments").findOne({ id });
+    const merged = { subject: current?.subject, subjectId: current?.subjectId, ...data };
+    const pair = await resolveSubjectPair(merged);
+    data = { ...data, subjectId: pair.subjectId, subject: pair.subject || null };
+  }
   const now = new Date().toISOString();
   const update = { $set: { ...data, updatedAt: now } };
   // Sửa bài = chuyển sang dùng template → xóa hẳn field cũ của docs trước đây.

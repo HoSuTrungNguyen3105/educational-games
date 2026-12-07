@@ -6,6 +6,7 @@ import { CircleAlert, Clock, SquareCheck, Square, Search, ChevronDown } from 'lu
 import TemplatePicker from '../../components/exam/TemplatePicker.jsx';
 import { templateLabel } from '../../components/exam/templateLabel.js';
 import { rangeAll } from '../../lib/rangePagination.js';
+import { useSubjectOptions } from '../../lib/hooks.js';
 
 const TIME_OPTIONS = [
   { value: 30, label: '30 phút' },
@@ -37,10 +38,16 @@ export default function AssignmentCreate() {
     description: '',
     isExam: true,
     templateId: null,
+    subjectId: '',
+    subject: '',
     examDuration: 30,
     deadline: '',
     maxAttempts: 1,
   });
+  // Môn học từ API /subjects: select theo _id (subjectId), gửi kèm tên.
+  const subjectOptions = useSubjectOptions();
+  const pickedSubject = subjectOptions.find(s => s.id === form.subjectId)
+    || subjectOptions.find(s => s.name === form.subject);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -151,6 +158,8 @@ export default function AssignmentCreate() {
         ...form,
         questionIds: Array.from(selectedQuestions),
       };
+      data.subjectId = pickedSubject ? pickedSubject.id : null;
+      data.subject = pickedSubject ? pickedSubject.name : null;
       if (!data.deadline) delete data.deadline;
       const assignment = await assignmentService.create(data);
       navigate(`/dashboard/assignments/${assignment.id}`);
@@ -315,6 +324,17 @@ export default function AssignmentCreate() {
           </div>
 
           <TemplatePicker value={form.templateId} onChange={templateId => setForm({ ...form, templateId })} />
+          <div>
+            <label className="block text-sm font-body text-ink/60 mb-1">Môn học</label>
+            <select value={form.subjectId} onChange={e => {
+              const opt = subjectOptions.find(s => s.id === e.target.value);
+              setForm({ ...form, subjectId: e.target.value, subject: opt ? opt.name : form.subject });
+            }}
+              className="w-full px-3 py-2.5 rounded-xl border border-ink/10 bg-white text-ink font-body focus:outline-none focus:ring-2 focus:ring-gold/40">
+              <option value="">— Chọn môn học —</option>
+              {subjectOptions.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </select>
+          </div>
 
           <div>
             <label className="block text-sm font-body text-ink/60 mb-2">Thời gian làm bài *</label>
@@ -359,7 +379,7 @@ export default function AssignmentCreate() {
         {selectedQuestions.size > 0 && (
           <div className="p-4 bg-green-50 border border-green-100 rounded-xl">
             <p className="text-sm font-body text-green-700">
-              <span className="font-semibold">Tóm tắt:</span> {form.title || '(chưa nhập tiêu đề)'} — {selectedQuestions.size} câu hỏi, {form.templateId ? `mẫu ${templateLabel(form.templateId)}` : 'danh sách câu hỏi'}, {form.examDuration} phút, {form.maxAttempts === 0 ? 'không giới hạn' : `${form.maxAttempts} lần`} làm bài
+              <span className="font-semibold">Tóm tắt:</span> {form.title || '(chưa nhập tiêu đề)'} — {selectedQuestions.size} câu hỏi, {form.templateId ? `mẫu ${templateLabel(form.templateId)}` : 'danh sách câu hỏi'}, {pickedSubject ? `môn ${pickedSubject.name}, ` : ''}{form.examDuration} phút, {form.maxAttempts === 0 ? 'không giới hạn' : `${form.maxAttempts} lần`} làm bài
             </p>
           </div>
         )}

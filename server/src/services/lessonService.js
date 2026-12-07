@@ -320,6 +320,41 @@ function normalizeMeta(data = {}) {
     coverImage: normText(data.coverImage, 2048).trim(),
   };
 }
+// ── Nối môn học bằng subjectId (cùng quy ước với games, PR #94) ──────
+// Collection `subjects` là nguồn tên chuẩn: bản ghi giữ subjectId + bản
+// sao tên (subject). Đổi tên môn ở subjects thì tên hiển thị theo tên mới
+// khi resolve ở các đường đọc có áp dụng; ở đây chuẩn hoá lúc GHI.
+async function loadSubjectMaps() {
+  const docs = await getCollection("subjects").find({}).toArray();
+  const byId = new Map();
+  const byName = new Map();
+  for (const d of docs) {
+    const id = d._id.toString();
+    byId.set(id, d.name);
+    if (d.name && !byName.has(d.name)) byName.set(d.name, id);
+  }
+  return { byId, byName };
+}
+
+// - subjectId hợp lệ → subject = tên HIỆN TẠI của môn đó
+// - chưa có subjectId mà tên khớp một môn → suy ra subjectId từ tên
+// - không khớp gì → giữ nguyên subject cũ, subjectId = null
+function resolveSubjectFields(source, maps) {
+  const rawId = source.subjectId ? String(source.subjectId) : "";
+  if (rawId && maps.byId.has(rawId)) {
+    return { subjectId: rawId, subject: maps.byId.get(rawId) };
+  }
+  const name = typeof source.subject === "string" ? source.subject : "";
+  if (name && maps.byName.has(name)) {
+    return { subjectId: maps.byName.get(name), subject: name };
+  }
+  return { subjectId: null, subject: name };
+}
+
+async function resolveSubjectPair(source = {}) {
+  return resolveSubjectFields(source, await loadSubjectMaps());
+}
+
 
 // ── Tra cứu game (cho phần tử game) ──────────────────────────────────────
 // Hệ thống tra được ở phía server là collection `games` (game online) qua
@@ -358,6 +393,7 @@ function serializeMeta(doc) {
     id: doc.id,
     title: doc.title || "",
     subject: doc.subject || "",
+    subjectId: doc.subjectId ?? null,
     grade: doc.grade ?? null,
     description: doc.description || "",
     objectives: doc.objectives || "",
@@ -404,6 +440,9 @@ async function loadOwnedLesson(id, actor) {
 // ── API giáo viên ────────────────────────────────────────────────────────
 export async function createLesson(ownerId, data = {}) {
   const meta = normalizeMeta(data);
+  const pair = await resolveSubjectPair(data);
+  meta.subject = pair.subject;
+  meta.subjectId = pair.subjectId;
   const pages = normalizePages(data.pages);
   await assertSavedGamesExist(pages);
   const now = new Date().toISOString();
@@ -471,9 +510,14 @@ export async function updateLesson(id, actor, data = {}) {
   const coll = getCollection(LESSONS_COLLECTION);
   const current = await loadOwnedLesson(id, actor);
   const set = { updatedAt: new Date().toISOString() };
-  if (data.title !== undefined || data.subject !== undefined || data.grade !== undefined
+  if (data.title !== undefined || data.subject !== undefined || data.subjectId !== undefined || data.grade !== undefined
     || data.description !== undefined || data.objectives !== undefined || data.coverImage !== undefined) {
-    Object.assign(set, normalizeMeta({ ...current, ...data }));
+    const merged = { ...current, ...data };
+    const meta = normalizeMeta(merged);
+    const pair = await resolveSubjectPair(merged);
+    meta.subject = pair.subject;
+    meta.subjectId = pair.subjectId;
+    Object.assign(set, meta);
   }
   if (data.pages !== undefined) {
     set.pages = normalizePages(data.pages);
