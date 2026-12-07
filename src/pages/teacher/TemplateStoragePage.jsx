@@ -33,7 +33,7 @@ function ThumbCard({ tpl, broken, onBroken }) {
   return (
     <div className={`overflow-hidden rounded-2xl border bg-white shadow-sm ${broken ? "border-rose-300 ring-1 ring-rose-200" : "border-slate-200"}`}>
       {tpl.thumbnail ? (
-        <img
+        <img loading="lazy"
           src={tpl.thumbnail}
           alt={tpl.name}
           loading="lazy"

@@ -71,7 +71,7 @@ export default function SpinWheel({ userAuth, onBack, showToast }) {
   );
 
   const load = useCallback(async () => {
-    if (!userAuth?.token) { setLoading(false); return; }
+    if (!userAuth?.user) { setLoading(false); return; }
     try {
       const [taskData, coinData] = await Promise.all([
         taskService.getTasks("DAILY").catch(() => ({ tasks: [] })),

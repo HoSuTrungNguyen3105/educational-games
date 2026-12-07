@@ -41,10 +41,9 @@ export default function ConversationListScreen({ userAuth, onLogout }) {
   const [userCache, setUserCache] = useState({});
   const [refreshing, setRefreshing] = useState(false);
   const loadingRef = useRef(false);
-  const token = userAuth?.token;
 
   const loadConversations = useCallback(async () => {
-    if (!userAuth?.user || !token) return;
+    if (!userAuth?.user) return;
     if (loadingRef.current) return;
     loadingRef.current = true;
     setRefreshing(true);
@@ -72,7 +71,7 @@ export default function ConversationListScreen({ userAuth, onLogout }) {
       loadingRef.current = false;
       setRefreshing(false);
     }
-  }, [userAuth, token]);
+  }, [userAuth]);
 
   useEffect(() => {
     loadConversations();
@@ -83,7 +82,7 @@ export default function ConversationListScreen({ userAuth, onLogout }) {
 
   // Realtime: refresh list when a chat message arrives (socket)
   useEffect(() => {
-    if (!token) return;
+    if (!userAuth?.user) return;
     let t;
     const scheduleRefresh = () => {
       clearTimeout(t);
@@ -96,7 +95,7 @@ export default function ConversationListScreen({ userAuth, onLogout }) {
       socket.off(SOCKET_EVENTS.CHAT_MESSAGE, scheduleRefresh);
       socket.off(SOCKET_EVENTS.NOTIFICATION_NEW, scheduleRefresh);
     };
-  }, [token, loadConversations]);
+  }, [userAuth, loadConversations]);
 
   // Fetch other user info for each conversation.
   // Đối tác DM đã có sẵn trong DTO (`conv.partner`, được nạp vào userCache
