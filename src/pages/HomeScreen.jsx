@@ -24,7 +24,6 @@ import SeasonalEventBlock from '../components/home/SeasonalEventBlock.jsx'
 import HomeCharacter from '../components/home/HomeCharacter.jsx'
 import { useCheckin } from '../hooks/useCheckin.js'
 import { useKidSettings, ageBandLabel } from '../lib/kidSettings.js'
-import { useScrollLock } from '../hooks/useScrollLock.js'
 import { requestNotificationPermission, onForegroundMessage, getPushSupportStatus } from '../firebase/messaging.js'
 import useReminderCheck from '../hooks/useReminderCheck.js'
 import { useSiteConfig } from '../hooks/useSiteConfig.js'
@@ -413,7 +412,6 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
 
   // Sheet menu đang mở thì khoá cuộn trang nền (chuẩn chung của app;
   // hộp quà tự khoá trong DailyGiftModal, modal nhập mã qua Modal dùng chung).
-  useScrollLock(menuOpen);
 
   const loadGames = async () => {
     setGames(null); setError(null);
@@ -878,6 +876,21 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
     loadTasks();
   };
 
+  // Menu dang POPOVER duoi header (Nguyen yeu cau 2026-12-07): re chuot
+  // vao nut Menu tren header la popover bu hien ngay ben duoi; chuot roi
+  // ca nut lan popover thi dong sau 250ms (kip cho chuot chay qua khe ho
+  // giua header va popover). Thiet bi cam ung van bam de bat/tat nhu cu.
+  const menuCloseTimer = useRef(null);
+  const cancelMenuClose = () => {
+    if (menuCloseTimer.current) { clearTimeout(menuCloseTimer.current); menuCloseTimer.current = null; }
+  };
+  const scheduleMenuClose = () => {
+    cancelMenuClose();
+    menuCloseTimer.current = setTimeout(() => setMenuOpen(false), 250);
+  };
+  const openMenuHover = () => { cancelMenuClose(); openMenu(); };
+  const toggleMenu = () => { if (menuOpen) { cancelMenuClose(); setMenuOpen(false); } else openMenu(); };
+
   /* Bảng màu ô tròn trong dải card: băm theo tên để giữ ổn định giữa các lần
      render (không đổi màu mỗi lần F5). */
 
@@ -1117,7 +1130,9 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
               <ThemeToggle className="gq-miconbtn" />
               <button
                 className="gq-miconbtn"
-                onClick={openMenu}
+                onClick={toggleMenu}
+                onMouseEnter={openMenuHover}
+                onMouseLeave={scheduleMenuClose}
                 aria-label="Menu"
                 aria-expanded={menuOpen}
               >
@@ -1244,7 +1259,9 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
               <ThemeToggle className="gq-iconbtn" />
               <button
                 className="gq-iconbtn"
-                onClick={openMenu}
+                onClick={toggleMenu}
+                onMouseEnter={openMenuHover}
+                onMouseLeave={scheduleMenuClose}
                 aria-label="Menu"
                 aria-expanded={menuOpen}
               >
@@ -1623,7 +1640,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
       {/* ─────────── SHEET MENU ⚙️ ─────────── */}
       {menuOpen && (
         <div className="gq-scrim" onClick={() => setMenuOpen(false)}>
-          <div className="gq-sheet" role="dialog" aria-modal="true" aria-label="Menu" onClick={(e) => e.stopPropagation()}>
+          <div className="gq-sheet" role="dialog" aria-modal="true" aria-label="Menu" onClick={(e) => e.stopPropagation()} onMouseEnter={cancelMenuClose} onMouseLeave={scheduleMenuClose}>
             <div className="gq-sheet__head">
               <div>
                 <span className="gq-sheet__t">Menu</span>
@@ -1646,7 +1663,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
               <p className="px-3 pt-2 pb-1 text-[11px] font-extrabold uppercase tracking-wide text-slate-400">
                 Khám phá
               </p>
-              <div className="grid grid-cols-4 gap-1 px-2 pb-1">
+              <div className="grid grid-cols-4 sm:grid-cols-6 gap-1 px-2 pb-1">
                 {sheetNav.map((item) => {
                   const Icon = item.icon;
                   return (
