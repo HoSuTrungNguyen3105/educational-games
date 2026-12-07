@@ -814,6 +814,15 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
     return () => window.removeEventListener('keydown', onKey);
   }, [menuOpen]);
 
+  // Popover khong con lop phu bat click nua nen dong bang listener ngoai:
+  // mousedown ngoai vung .gq-menu-root (nut Menu + chinh popover) thi dong.
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onDown = (e) => { if (!e.target.closest('.gq-menu-root')) setMenuOpen(false); };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [menuOpen]);
+
   /* ══════════════════════════════════════════════════════════════════════
      GIAO DIỆN MỚI — theo bản mẫu: header nhẹ, banner PWA, hàng nút tròn +
      nút "Chơi ngẫu nhiên", rồi các dải game cuộn ngang theo chủ đề.
@@ -889,7 +898,13 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
     menuCloseTimer.current = setTimeout(() => setMenuOpen(false), 250);
   };
   const openMenuHover = () => { cancelMenuClose(); openMenu(); };
-  const toggleMenu = () => { if (menuOpen) { cancelMenuClose(); setMenuOpen(false); } else openMenu(); };
+  // FIX 2026-12-07 (lan 2): ban #224 con lop phu .gq-scrim phu toan man
+  // hinh - vua mo popover, scrim da de len nut Menu nen trinh duyet ban
+  // mouseleave gia vao nut -> dong ngay sau 250ms (ca hover lan click).
+  // Nay BO HAN lop phu: popover la panel fixed doc lap, dong bang
+  // mouseleave that cua nut/panel, click ra ngoai (effect duoi), Esc
+  // hoac bam vao mot muc. Click vao nut chi MO (khong toggle) de cham
+  // cam ung (vua mouseenter vua click) khong bi tat ngay.
 
   /* Bảng màu ô tròn trong dải card: băm theo tên để giữ ổn định giữa các lần
      render (không đổi màu mỗi lần F5). */
@@ -1129,8 +1144,8 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
             <div className="gq-mhead__actions">
               <ThemeToggle className="gq-miconbtn" />
               <button
-                className="gq-miconbtn"
-                onClick={toggleMenu}
+                className="gq-miconbtn gq-menu-root"
+                onClick={openMenu}
                 onMouseEnter={openMenuHover}
                 onMouseLeave={scheduleMenuClose}
                 aria-label="Menu"
@@ -1258,8 +1273,8 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
                   trang chủ lẫn khu quản trị. */}
               <ThemeToggle className="gq-iconbtn" />
               <button
-                className="gq-iconbtn"
-                onClick={toggleMenu}
+                className="gq-iconbtn gq-menu-root"
+                onClick={openMenu}
                 onMouseEnter={openMenuHover}
                 onMouseLeave={scheduleMenuClose}
                 aria-label="Menu"
@@ -1639,8 +1654,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
 
       {/* ─────────── SHEET MENU ⚙️ ─────────── */}
       {menuOpen && (
-        <div className="gq-scrim" onClick={() => setMenuOpen(false)}>
-          <div className="gq-sheet" role="dialog" aria-modal="true" aria-label="Menu" onClick={(e) => e.stopPropagation()} onMouseEnter={cancelMenuClose} onMouseLeave={scheduleMenuClose}>
+        <div className="gq-sheet gq-menu-root" role="dialog" aria-label="Menu" onMouseEnter={cancelMenuClose} onMouseLeave={scheduleMenuClose}>
             <div className="gq-sheet__head">
               <div>
                 <span className="gq-sheet__t">Menu</span>
@@ -1788,7 +1802,6 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
                 </>
               )}
             </div>
-          </div>
         </div>
       )}
 
