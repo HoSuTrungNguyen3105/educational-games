@@ -13,10 +13,18 @@ async function proxyMiddleware(req, res, next) {
   const sessionId = req.cookies?.[config.sessionCookieName] || req.headers["x-bff-session"];
   
   if (sessionId) {
-    const session = await getSession(sessionId);
-    if (session && !session.revoked) {
-      req.bffAccessToken = session.accessToken;
-      req.bffSession = session;
+    // Bọc try/catch: middleware async không có chốt này thì bất kỳ lỗi nào
+    // từ session store cũng thành unhandled rejection → sập cả tiến trình
+    // API. Store lỗi thì đi tiếp như chưa đăng nhập (đúng thiết kế
+    // "BFF login sẽ lỗi, API vẫn chạy").
+    try {
+      const session = await getSession(sessionId);
+      if (session && !session.revoked) {
+        req.bffAccessToken = session.accessToken;
+        req.bffSession = session;
+      }
+    } catch {
+      /* session store đang lỗi — bỏ qua phiên, không chặn request */
     }
   }
   
