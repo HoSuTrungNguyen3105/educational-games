@@ -719,13 +719,14 @@ function startW3() {
 
     /* ══════ HÀNH LANG ══════ */
     function buildHall(level) {
-        /* ═══ SẢNH TRƯỜNG ISOMETRIC TOÀN CẢNH (Nguyên chốt 07/12 theo ảnh mẫu):
-           dựng CẢ HAI TẦNG trong cùng một khung hình — tầng 1 (sảnh, các lớp,
-           bảng tin, bồn hoa) + ban công tầng 2 chạy dọc tường bắc (thư viện,
-           Lớp 2A, Lớp 1B) + HAI cầu thang ở hai đầu. Mặt nam để mở (không
-           tường che) như mô hình diorama; camera isometric cố định nằm ở
-           frame(). Logic/phòng/zones không đổi: cửa thật ở tầng 1 là các lớp
-           KS, tầng 2 là thư viện; Lớp 2A/1B là cửa trang trí trên tường. ═══ */
+        /* ═══ SẢNH TRƯỜNG LỚN 2500×560 (Nguyên chốt 07/12 đợt 2): dựng CẢ HAI
+           TẦNG trong cùng một khung hình — tầng 1 (sảnh dài, 4 lớp KS ở tường
+           bắc + 2 phòng năng khiếu KSS ở mặt nam, bảng tin, bồn hoa, CỔNG
+           CHÍNH ở giữa mặt nam) + ban công tầng 2 chạy dọc tường bắc (thư
+           viện, Lớp 2A, Lớp 1B) + HAI cầu thang ở hai đầu. Mặt nam là tường
+           thấp kiểu diorama + khung cửa cao để không che tầm nhìn; camera
+           isometric BÁM THEO bé nằm ở frame(). Cửa thật: tầng 1 = KS (bắc)
+           + KSS (nam), tầng 2 = thư viện; Lớp 2A/1B là cửa trang trí. ═══ */
         scene.background = new THREE.Color(0xf3e9d2);
         scene.fog = null;
         openField("#e9dfc9", "#f3e9d2");
@@ -736,7 +737,7 @@ function startW3() {
             const gr = cx.createLinearGradient(0, uY(420, S), 0, uY(170, S));
             gr.addColorStop(0, "#ddd2b8"); gr.addColorStop(1, "#f4ecd9");
             cx.fillStyle = gr; cx.fillRect(0, 0, S, S);
-            for (let i = 0; i < 29; i++) for (let j = 0; j < 5; j++) {
+            for (let i = 0; i < Math.ceil(WW / 60) + 1; i++) for (let j = 0; j < Math.ceil(WH / 60) + 1; j++) {
                 if ((i * 7 + j * 3) % 5 === 0) { cx.fillStyle = "rgba(140,165,210,.35)"; cx.fillRect(uX(i * 60, S), uY(170 + (j + 1) * 60, S), 60 / WW * S, 60 / WH * S); }
                 cx.fillStyle = "rgba(120,100,70,.10)";
                 cx.fillRect(uX(i * 60, S), uY(170 + (j + 1) * 60, S), 60 / WW * S, 2);
@@ -771,11 +772,11 @@ function startW3() {
         if (cur < WW) cube((WW - cur) / W3PX, F2, .34, 0xf8ecd2, xOf((cur + WW) / 2), F2 / 2, zOf(yWall));
 
         // ── Sàn BAN CÔNG tầng 2 + cột đỡ + lan can dọc mép nam ──
-        const slabW = (1560 - 235) / W3PX, slabCx = xOf((235 + 1560) / 2);
+        const slabW = (2360 - 235) / W3PX, slabCx = xOf((235 + 2360) / 2);
         cube(slabW, .28, (BALC - yWall) / W3PX, 0xead9b8, slabCx, F2 - .14, zOf((yWall + BALC) / 2));
         cube(slabW, .36, .12, 0xd9b98a, slabCx, F2 - .18, zOf(BALC) + .05);
-        [300, 640, 980, 1320].forEach(x => cube(.24, F2, .24, 0xf3e3c2, xOf(x), F2 / 2, zOf(BALC) - .12));
-        for (let x = 250; x <= 1545; x += 65) cube(.07, .78, .07, 0x8fb6dd, xOf(x), F2 + .39, zOf(BALC));
+        [340, 765, 1190, 1615, 2040].forEach(x => cube(.24, F2, .24, 0xf3e3c2, xOf(x), F2 / 2, zOf(BALC) - .12));
+        for (let x = 250; x <= 2345; x += 65) cube(.07, .78, .07, 0x8fb6dd, xOf(x), F2 + .39, zOf(BALC));
         cube(slabW, .09, .13, 0x6ea8d8, slabCx, F2 + .8, zOf(BALC));
         cube(slabW, .06, .09, 0x8fb6dd, slabCx, F2 + .42, zOf(BALC));
 
@@ -791,9 +792,9 @@ function startW3() {
             s.position.set(px, F2 + 2.82, pz + .12); props.add(s);
         }
         surfaceDoor(DX.lib + 25, hexOf(RM.lib.c), "📚 Thư viện");
-        surfaceDoor(300, 0x74b9ff, "Lớp 2A");
-        surfaceDoor(1300, 0x55b36a, "Lớp 1B");
-        [120, 1150, 1520].forEach(x => {
+        surfaceDoor(550, 0x74b9ff, "Lớp 2A");
+        surfaceDoor(1950, 0x55b36a, "Lớp 1B");
+        [200, 800, 1700, 2300].forEach(x => {
             cube(2.2, 1.7, .14, 0xffffff, xOf(x), F2 + 1.85, zOf(yWall) + .17);
             cube(2.0, 1.5, .18, 0x9fd8ff, xOf(x), F2 + 1.85, zOf(yWall) + .18);
         });
@@ -812,7 +813,7 @@ function startW3() {
         });
         const banner = new THREE.Mesh(new THREE.PlaneGeometry(9.4, 2.35),
             new THREE.MeshBasicMaterial({ map: bannerTex, transparent: true }));
-        banner.position.set(xOf(850), F2 + 1.3, zOf(BALC) + .2);
+        banner.position.set(xOf(1250), F2 + 1.3, zOf(BALC) + .2);
         props.add(banner);
 
         // ── Bảng tin đứng tự do ở góc tây tầng 1 ──
@@ -832,15 +833,15 @@ function startW3() {
         });
         const board = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.9),
             new THREE.MeshBasicMaterial({ map: boardTex, transparent: true }));
-        board.position.set(xOf(300), 1.25, zOf(368));
+        board.position.set(xOf(420), 1.25, zOf(452));
         props.add(board);
-        cube(.12, 1.2, .12, 0x8b6b4a, xOf(300) - 1.4, .6, zOf(368));
-        cube(.12, 1.2, .12, 0x8b6b4a, xOf(300) + 1.4, .6, zOf(368));
+        cube(.12, 1.2, .12, 0x8b6b4a, xOf(420) - 1.4, .6, zOf(452));
+        cube(.12, 1.2, .12, 0x8b6b4a, xOf(420) + 1.4, .6, zOf(452));
         const boardSign = sign("📌 Bảng tin", "#fff6d6", 40, 512, 110, .66);
-        boardSign.position.set(xOf(300), 2.5, zOf(368)); props.add(boardSign);
+        boardSign.position.set(xOf(420), 2.5, zOf(452)); props.add(boardSign);
 
         // ── Bồn hoa giữa sảnh + biển khẩu hiệu ──
-        const planX = xOf(850), planZ = zOf(368);
+        const planX = xOf(1250), planZ = zOf(452);
         cube(5.2, .5, 1.25, 0xe3dac6, planX, .25, planZ);
         cube(5.0, .18, 1.05, 0x77b06a, planX, .56, planZ);
         [[-1.9, "🌷"], [-.9, "🌼"], [.1, "🌸"], [1.1, "🌻"], [2.0, "🌷"]].forEach(([o, e]) => {
@@ -852,18 +853,18 @@ function startW3() {
         props.add(motto);
 
         // ── Ghế băng dưới ban công + cây xanh hai tầng ──
-        [[420, 560], [1100, 1240]].forEach(([a, b]) => {
+        [[480, 800], [1700, 2020]].forEach(([a, b]) => {
             const w = (b - a) / W3PX, cx0 = xOf((a + b) / 2), cz0 = zOf(yWall) + .32;
             cube(w, 1.55, .5, 0x8fc7e8, cx0, .78, cz0);
             cube(w + .08, .12, .56, 0xd6ecfb, cx0, 1.6, cz0);
             for (let k = 1; k < 4; k++)
                 cube(.05, 1.35, .02, 0xffffff, xOf(a + (b - a) * k / 4), .78, cz0 + .26);
         });
-        [170, 500, 1180].forEach(x => {
+        [220, 700, 1250, 1800, 2350].forEach(x => {
             const s = emojiSprite("🪴", .8);
             s.position.set(xOf(x), .45, zOf(208)); props.add(s);
         });
-        [[380, 222], [1210, 222]].forEach(([x, y]) => {
+        [[500, 222], [2000, 222]].forEach(([x, y]) => {
             const s = emojiSprite("🪴", .75);
             s.position.set(xOf(x), F2 + .5, zOf(y)); props.add(s);
         });
@@ -875,12 +876,41 @@ function startW3() {
         cube(.34, TOP, (WH - 350) / W3PX, 0xf8ecd2, wx, TOP / 2, zOf((350 + WH) / 2));
         cube(.34, TOP - 2.4, 100 / W3PX, 0xf8ecd2, wx, (TOP + 2.4) / 2, zOf(300));
         cube(.3, 2.4, 100 / W3PX, 0x9fd8ff, wx + .04, 1.2, zOf(300));
-        // Viền thấp phía nam (mặt mở của diorama) + gờ chân tường bắc
-        cube(WW / W3PX, .85, .12, 0xcfe0f5, 0, .42, zOf(WH - 8));
+        // ── Mặt NAM: tường thấp kiểu diorama (không che tầm nhìn) + 2 cửa
+        //    lớp năng khiếu (Âm nhạc, Mỹ thuật) + CỔNG CHÍNH ở giữa ──
+        const yS = WH - 10;
+        [[0, 495], [655, 1130], [1370, 1895], [2055, WW]].forEach(([a, b]) => {
+            const wpx = (b - a) / W3PX, cxp = xOf((a + b) / 2);
+            cube(wpx, 1.05, .14, 0xf3e3c2, cxp, .52, zOf(yS));
+            cube(wpx, .09, .2, 0xd9b98a, cxp, 1.09, zOf(yS));
+        });
+        function southDoor(cxPx, hex, label) {
+            const px = xOf(cxPx), pz = zOf(yS);
+            cube(.22, 2.3, .3, hex, px - 1.85, 1.15, pz);
+            cube(.22, 2.3, .3, hex, px + 1.85, 1.15, pz);
+            cube(3.95, .24, .3, hex, px, 2.42, pz);
+            cube(3.3, 1.95, .16, hex, px, .98, pz);
+            cube(.07, 1.95, .18, 0xffffff, px, .98, pz + .01);
+            const sd = sign(label, "#fff6d6", 40, 512, 110, .72);
+            sd.position.set(px, 2.85, pz - .3); sd.rotation.y = Math.PI; props.add(sd);
+        }
+        southDoor(DXS.mus + 25, hexOf(RM.mus.c), RM.mus.e + " " + RM.mus.n);
+        southDoor(DXS.art + 25, hexOf(RM.art.c), RM.art.e + " " + RM.art.n);
+        const ePx = xOf(1250), ePz = zOf(yS);
+        cube(.34, 2.9, .4, 0xf8ecd2, ePx - 2.9, 1.45, ePz);
+        cube(.34, 2.9, .4, 0xf8ecd2, ePx + 2.9, 1.45, ePz);
+        cube(6.1, .34, .42, 0xd9b98a, ePx, 3.05, ePz);
+        const eSign = sign("🚪 Cổng chính · Ra sân trường", "#fff3c4", 36, 640, 110, .8);
+        eSign.position.set(ePx, 2.5, ePz - .3); eSign.rotation.y = Math.PI; props.add(eSign);
+        cube(4.6, .05, 1.5, 0xd96a5a, ePx, .03, zOf(505));
+        [1080, 1420].forEach(x => {
+            const s2 = emojiSprite("🪴", .85);
+            s2.position.set(xOf(x), .5, zOf(520)); props.add(s2);
+        });
         cube(WW / W3PX, .16, .1, 0xd9b98a, 0, .08, zOf(yWall) + .06);
 
         // ── HAI CẦU THANG hai đầu sảnh: 10 bậc đặc + chiếu nghỉ + lan can.
-        // Khớp logic js/world.js: ô đông x 1560–1700, ô tây x 95–235, chân
+        // Khớp logic js/world.js: ô đông x 2360–2500, ô tây x 95–235, chân
         // y≈398, đỉnh y≈208, tổng cao 2.34 — bé tự đi bộ lên từng bậc. ──
         function buildStairs(cxPx, railSides) {
             const sx = xOf(cxPx), steps = 10, rise = F2 / steps, runPx = (398 - 208) / steps;
@@ -903,7 +933,7 @@ function startW3() {
             s.position.set(sx, F2 + 1.3, zOf(300));
             props.add(s);
         }
-        buildStairs(1630, [-1]);    // đông: phía đông là tường nên chỉ lan can phía tây
+        buildStairs(2430, [-1]);    // đông: phía đông là tường nên chỉ lan can phía tây
         buildStairs(165, [-1, 1]);  // tây: lan can hai bên
     }
 
@@ -1268,10 +1298,14 @@ function startW3() {
         return Math.max(depthFit, widthFit) * 1.08;
     }
 
-    /* ═══ CAMERA ISOMETRIC TOÀN CẢNH cho sảnh trường (hall/hall2):
-       góc chéo cố định từ trên cao như ảnh mẫu — thấy cả 2 tầng cùng lúc,
-       không bám sau vai, không xoay theo hướng đi. Điều khiển vẫn khớp màn
-       hình vì world.js xoay input theo W3.yaw() = ISO_YAW ở hai cảnh này. */
+    /* ═══ CAMERA ISOMETRIC BÁM THEO BÉ cho sảnh trường (hall/hall2):
+       góc chéo từ trên cao như ảnh mẫu, thấy cả 2 tầng cùng lúc — nhưng
+       tâm máy BÁM THEO bé + nhìn trước theo hướng đi (đi xuống là thấy
+       phía dưới, đi lên là thấy phía trên). Bé KÉO CHUỘT: ngang = xoay
+       quanh sảnh, dọc = nghiêng máy (kéo lên → nhìn trực diện tầng dưới,
+       kéo xuống → nhìn từ trên cao). Điều khiển vẫn khớp màn hình vì
+       world.js xoay input theo
+       W3.yaw() — nay trả góc yaw THẬT (mặc định ISO_YAW khi vào sảnh). */
     const ISO_YAW = -0.42, ISO_PIT = 0.60;
     function isoFit() {
         const aspect = (typeof W !== "undefined" && H > 0) ? W / H : 1.7;
@@ -1289,18 +1323,21 @@ function startW3() {
         can:   { zoom: 19.0, pit: .34, ty: 1.00 },
     };
 
-    let yaw = 0, yawT = 0, pit = .12, drag = 0, dragId = null, dragX = 0, settled = false;
+    let yaw = 0, yawT = 0, pit = .12, pitT = .12, drag = 0, dragId = null, dragX = 0, dragY = 0, settled = false;
     let camTy0 = 1.35;
 
     stage.addEventListener("pointerdown", (e) => {
         if (open_ || e.button) return;
-        dragId = e.pointerId; dragX = e.clientX;
+        dragId = e.pointerId; dragX = e.clientX; dragY = e.clientY;
         try { stage.setPointerCapture(dragId); } catch (err) { }
     });
     stage.addEventListener("pointermove", (e) => {
-        if (sc === "hall" || sc === "hall2") return; // isometric cố định — không xoay
         if (e.pointerId !== dragId) return;
         yawT -= (e.clientX - dragX) * .006; dragX = e.clientX; drag = 1.2;
+        // Sảnh: kéo DỌC = nghiêng máy — kéo LÊN: hạ máy xuống nhìn TRỰC DIỆN
+        // tầng dưới; kéo XUỐNG: nâng máy nhìn từ trên cao xuống.
+        if (sc === "hall" || sc === "hall2") pitT = Math.max(.08, Math.min(1.35, pitT + (e.clientY - dragY) * .005));
+        dragY = e.clientY;
     });
     const endDrag = (e) => { if (e.pointerId === dragId) dragId = null; };
     stage.addEventListener("pointerup", endDrag);
@@ -1346,6 +1383,7 @@ function startW3() {
         teacherObj._kid = null;
         flowers.forEach(f => { f._s = null; });
         settled = false; yawT = yaw;
+        if (sc === "hall" || sc === "hall2") { yaw = yawT = ISO_YAW; pitT = ISO_PIT; }
         syncKids(true);
     }
 
@@ -1359,8 +1397,8 @@ function startW3() {
 
         const iso = sc === "hall" || sc === "hall2";
         const spd = Math.hypot(me.dx || 0, me.dy || 0);
-        if (iso) yawT = ISO_YAW;
-        else if (spd > .08 && !dragId) yawT = Math.atan2(-(me.dx || 0), -(me.dy || 0));
+        // Sảnh: KHÔNG tự xoay theo hướng đi — giữ góc bé đã chọn (kéo chuột).
+        if (!iso && spd > .08 && !dragId) yawT = Math.atan2(-(me.dx || 0), -(me.dy || 0));
         drag = Math.max(0, drag - dt);
         const ease = drag || dragId ? 10 : (spd > .08 ? 3.2 : 1.1);
         yaw += Math.atan2(Math.sin(yawT - yaw), Math.cos(yawT - yaw)) * Math.min(1, dt * ease);
@@ -1372,7 +1410,9 @@ function startW3() {
         // để phòng to/nhỏ tuỳ kích thước bản đồ, không bị bóp cố định.
         let targetZoom = view.zoom;
         if (iso) {
-            targetZoom = isoFit(); // toàn cảnh: KHÔNG clamp 26 như camera bám theo
+            // Bám theo bé: zoom GẦN hơn fit toàn cảnh để thấy rõ xung quanh
+            // + phía trước hướng đi; màn hình nhỏ thì không vượt fit toàn cảnh.
+            targetZoom = Math.min(isoFit(), 19.5);
         } else if (sc !== "out") {
             targetZoom = autoFitInterior();
             // Clamp trong khoảng hợp lý: nhân vật không nhỏ quá 5% màn hình,
@@ -1382,11 +1422,23 @@ function startW3() {
 
         const easeCam = settled ? Math.min(1, dt * 3.4) : 1;
         orthoH += (targetZoom - orthoH) * easeCam;
-        pit    += ((iso ? ISO_PIT : view.pit) - pit)   * easeCam;
+        pit    += ((iso ? pitT : view.pit) - pit)   * easeCam;
         camTy0 += ((iso ? 1.5 : view.ty)     - camTy0) * easeCam;
         updateFrustum();
 
-        if (iso) camTarget.set(0, camTy0, 0); // tâm sảnh — camera đứng yên ngắm toàn cảnh
+        if (iso) {
+            // Tâm máy = vị trí bé + nhìn trước theo hướng di chuyển, kẹp
+            // trong biên sảnh (chừa nửa khung hình) để không lộ ra ngoài.
+            const asp = Math.max(1, innerWidth) / Math.max(1, innerHeight);
+            const hw = orthoH * asp / 2, hh2 = orthoH / 2;
+            const mx = WW / W3PX / 2, mz = WH / W3PX / 2;
+            const lx = px + (me.dx || 0) * 2.4, lz = pz + (me.dy || 0) * 2.4;
+            camTarget.set(
+                hw >= mx ? 0 : Math.max(-mx + hw, Math.min(mx - hw, lx)),
+                camTy0,
+                hh2 >= mz ? 0 : Math.max(-mz + hh2, Math.min(mz - hh2, lz))
+            );
+        }
         else camTarget.set(px, camTy0, pz);
         const cp = Math.cos(pit) * CAM_D;
         camWant.set(
@@ -1466,5 +1518,5 @@ function startW3() {
         get player() { return player; }, get yaw() { return yaw; }, get pit() { return pit; },
         get orthoH() { return orthoH; }, get world() { return [WW, WH]; }, xOf, zOf,
     };
-    return { yaw: () => (sc === "hall" || sc === "hall2") ? ISO_YAW : yaw, frame, overlay, enter, get ok() { return true; } };
+    return { yaw: () => yaw, frame, overlay, enter, get ok() { return true; } };
 }

@@ -114,7 +114,7 @@ window.addEventListener("message", function (e) {
     if (typeof updateGardenWalletHUD === "function") updateGardenWalletHUD();
   }
 });
-const D={out:[3200,2000],hall:[1700,420],hall2:[1700,420],room:[1000,600],can:[1400,800]};
+const D={out:[3200,2000],hall:[2500,560],hall2:[2500,560],room:[1000,600],can:[1400,800]};
 let sc="out",rk="math",fade=0,open_=false,tt=0,ft=[],flowers=[],ftime=0;
 const me={x:1600,y:900,mv:0,t:0,h:0};
 // Tên dán trên đầu nhân vật của bé — do app gửi vào (window.__SCHOOL_INIT__.playerName)
