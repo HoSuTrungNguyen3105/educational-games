@@ -479,18 +479,18 @@ function drawOut() {
 }
 
 function drawHall(f = 1) {
-    const w = 1700;
+    const w = 2500;
 
     // Sàn nhà
-    const fl = g.createLinearGradient(0, 170, 0, 420);
+    const fl = g.createLinearGradient(0, 170, 0, 560);
     fl.addColorStop(0, "#ecdfc6");
     fl.addColorStop(1, "#d9c7a4");
     g.fillStyle = fl;
-    g.fillRect(0, 170, w, 250);
+    g.fillRect(0, 170, w, 390);
 
     g.fillStyle = "rgba(0,0,0,.05)";
-    for (let i = 0; i < 29; i++) {
-        for (let j = 0; j < 5; j++) {
+    for (let i = 0; i < 42; i++) {
+        for (let j = 0; j < 7; j++) {
             if ((i + j) % 2) g.fillRect(i * 60, 170 + j * 60, 60, 60);
         }
     }
@@ -510,7 +510,7 @@ function drawHall(f = 1) {
 
     // Tầng 2: cửa sổ lớn nhìn ra sân trường
     if (f == 2) {
-        [140, 340, 1290, 1490].forEach(wx => {
+        [200, 700, 1800, 2300].forEach(wx => {
             rr(wx, 36, 130, 72, 8, "#fff");
             rr(wx + 8, 44, 114, 56, 5, "#9fd8ff");
             g.fillStyle = "#fff";
@@ -544,19 +544,21 @@ function drawHall(f = 1) {
         tx(r.e + " " + r.n, dx, 23, 14, "#fff");
     });
 
-    tx(f == 1 ? "Chào mừng đến Trường Vui Vẻ 🎒" : "Góc Thư Viện — Tầng 2 📚", 850, 62, 22, f == 1 ? "#c0504d" : "#8e5a1e");
+    tx(f == 1 ? "Chào mừng đến Trường Vui Vẻ 🎒" : "Góc Thư Viện — Tầng 2 📚", 1250, 62, 22, f == 1 ? "#c0504d" : "#8e5a1e");
 
     // Chậu cây cảnh
     g.font = "40px serif";
-    [170, 500, 820, 1180, 1500].forEach(x => g.fillText("🪴", x, 170));
+    [220, 700, 1250, 1800, 2350].forEach(x => g.fillText("🪴", x, 170));
 
-    // Cầu thang ở cuối hành lang
-    g.fillStyle = "rgba(0,0,0,.1)";
-    g.fillRect(1560, 170, 140, 250);
-    for (let i = 0; i < 6; i++) {
-        rg(1566 + i * 9, 176 + i * 26, 128 - i * 18, 24, 4, i % 2 ? "#b98a55" : "#a5763f");
-    }
-    tx(f == 1 ? "▲ Lên Tầng 2" : "▼ Xuống Tầng 1", 1630, 152, 12, "#fff");
+    // Cầu thang ở HAI đầu hành lang
+    [95, 2360].forEach(sx0 => {
+        g.fillStyle = "rgba(0,0,0,.1)";
+        g.fillRect(sx0, 170, 140, 250);
+        for (let i = 0; i < 6; i++) {
+            rg(sx0 + 6 + i * 9, 176 + i * 26, 128 - i * 18, 24, 4, i % 2 ? "#b98a55" : "#a5763f");
+        }
+        tx(f == 1 ? "▲ Lên Tầng 2" : "▼ Xuống Tầng 1", sx0 + 70, 152, 12, "#fff");
+    });
 
     // Cửa ra sân (chỉ tầng 1)
     if (f == 1) {
@@ -564,6 +566,19 @@ function drawHall(f = 1) {
         g.fillStyle = "#fff8";
         g.fillRect(4, 200, 5, 190);
         tx("Ra sân", 50, 180, 12, "#223");
+    }
+
+    // Cửa các phòng phía NAM + cổng chính ở mép dưới sảnh (chỉ tầng 1)
+    if (f == 1) {
+        KSS.forEach((k) => {
+            const dx = DXS[k], r = RM[k];
+            rg(dx - 55, 452, 160, 108, 6, "#9a6236");
+            rr(dx - 55, 452, 160, 30, 6, "#2c3e66");
+            tx(r.e + " " + r.n, dx + 25, 472, 13, "#fff");
+        });
+        rg(1170, 446, 160, 114, 6, "#7a4a2a");
+        rr(1170, 446, 160, 30, 6, "#2c3e66");
+        tx("🚪 Cổng chính", 1250, 466, 13, "#fff");
     }
 
     // Ánh sáng chiếu vào

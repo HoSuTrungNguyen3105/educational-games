@@ -58,8 +58,8 @@ function questWaypoint(){
   if(cd.sc==sc)return{x:cd.x,y:cd.y,label:cd.label};
   if(sc=="out")return{x:1600,y:505,label:"Vào cổng trường"};
   if(sc=="can")return{x:700,y:750,label:"Ra sân trường"};
-  if(sc=="hall"&&cd.sc=="hall2")return{x:1630,y:300,label:"Lên cầu thang · Tầng 2"};
-  if(sc=="hall2")return{x:1630,y:300,label:"Xuống cầu thang · Tầng 1"};
+  if(sc=="hall"&&cd.sc=="hall2")return{x:2430,y:300,label:"Lên cầu thang · Tầng 2"};
+  if(sc=="hall2")return{x:2430,y:300,label:"Xuống cầu thang · Tầng 1"};
   return null;
  }
  // ƯU TIÊN 2 — nhiệm vụ ngày đang làm dở.
@@ -72,9 +72,9 @@ function questWaypoint(){
  if(d.sc==sc)return{x:d.x,y:d.y,label:d.label};
  if(sc=="out")return{x:1600,y:505,label:"Vào cổng trường"};
  if(sc=="can")return{x:700,y:750,label:"Ra sân trường"};
- if(sc=="hall"&&d.sc=="hall2")return{x:1630,y:300,label:"Lên cầu thang · Tầng 2"};
+ if(sc=="hall"&&d.sc=="hall2")return{x:2430,y:300,label:"Lên cầu thang · Tầng 2"};
  if(sc=="hall"&&d.sc=="out")return{x:35,y:300,label:"Ra sân trường"};
- if(sc=="hall2")return{x:1630,y:300,label:"Xuống cầu thang · Tầng 1"};
+ if(sc=="hall2")return{x:2430,y:300,label:"Xuống cầu thang · Tầng 1"};
  return null;
 }
 
