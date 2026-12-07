@@ -26,9 +26,9 @@ router.get("/preview", authenticate, requireRoles("teacher", "admin"), async (re
 // assignments.edit.
 router.post("/packs", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
   try {
-    const { classId, topic, studentIds } = req.body || {};
+    const { classId, topic, studentIds, lessonId } = req.body || {};
     if (!classId || !topic) return sendError(res, "classId và topic là bắt buộc", 400);
-    const data = await createRemediationPack({ classId, topic, studentIds, requester: req.user });
+    const data = await createRemediationPack({ classId, topic, studentIds, lessonId, requester: req.user });
     return sendCreated(res, data);
   } catch (e) {
     return sendError(res, e.message || "Không tạo được gói ôn tập", e.status || 500);

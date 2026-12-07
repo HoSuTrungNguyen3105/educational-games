@@ -226,6 +226,95 @@ check("Start: submission thuộc đúng học sinh", startS1.body?.data?.student
 const startNormalS3 = await req("/api/assignments/asg-rm-normal/start", tokS3, { method: "POST", body: {} });
 check("Bài cả lớp cũ: HS bất kỳ trong lớp vẫn start được → 200", startNormalS3.status, 200);
 
+// ── Gói từ BÀI HỌC (modal hiện bài học để giáo viên chọn) ─────────────
+// Chủ đề "Phép cộng và phép trừ" KHÔNG có câu easy nào trong ngân hàng
+// (đúng ca Nguyên gặp trên production): preview totalFound 0 nhưng có
+// danh sách bài học; tạo gói bằng lessonId trích câu trắc nghiệm của
+// bài vào ngân hàng rồi giao bài như thường.
+const qEl = (prompt, extra = {}) => ({
+  type: "question",
+  props: {
+    prompt, qtype: "single",
+    options: [{ id: "a", content: "Đáp án A" }, { id: "b", content: "Đáp án B" }],
+    correctAnswer: "a", ...extra,
+  },
+});
+await getCollection("lessons").insertMany([
+  {
+    id: "lesson-rm-1", title: "Phép cộng và phép trừ trong phạm vi 100", subject: "Toán", grade: 2, status: "published",
+    pages: [{ id: "pg1", elements: [
+      { type: "text", props: { content: "Nội dung bài" } },
+      qEl("12 + 8 = ?"),
+      qEl("25 - 9 = ?"),
+      qEl("Câu điền từ bị bỏ qua", { qtype: "fill", options: [], correctAnswer: "20" }),
+      qEl("Câu 5 đáp án bị bỏ qua", { options: [1, 2, 3, 4, 5].map((i) => ({ id: "o" + i, content: "Đáp án " + i })), correctAnswer: "o1" }),
+      qEl("7 + 6 = ?"),
+    ] }],
+  },
+  { id: "lesson-rm-2", title: "Đọc hiểu: Cây tre", subject: "Tiếng Việt", grade: 2, status: "published",
+    pages: [{ id: "pg1", elements: [{ type: "text", props: { content: "Bài đọc" } }] }] },
+  { id: "lesson-rm-3", title: "Bản nháp phép cộng", subject: "Toán", grade: 2, status: "draft",
+    pages: [{ id: "pg1", elements: [qEl("1 + 1 = ?")] }] },
+]);
+
+const TOPIC_NONE = "Phép cộng và phép trừ";
+const pvLesson = await req("/api/remediation/preview?classId=cls-rm-1&topic=" + encodeURIComponent(TOPIC_NONE), tokT1);
+check("Preview chủ đề trống ngân hàng: totalFound 0", pvLesson.body?.data?.totalFound, 0);
+const pvLessons = pvLesson.body?.data?.lessons || [];
+const pvL1 = pvLessons.find((l) => l.id === "lesson-rm-1");
+checkTrue("Preview lessons: có bài liên quan, trích được 3 câu (bỏ fill + 5 đáp án)",
+  !!pvL1 && pvL1.questionCount === 3 && pvL1.relevant === true, JSON.stringify(pvL1));
+checkTrue("Preview lessons: bài đọc không câu hỏi → questionCount 0",
+  (pvLessons.find((l) => l.id === "lesson-rm-2") || {}).questionCount === 0);
+checkTrue("Preview lessons: bài NHÁP không xuất hiện",
+  !pvLessons.some((l) => l.id === "lesson-rm-3"));
+
+const packLesson = await req("/api/remediation/packs", tokT1, {
+  method: "POST",
+  body: { classId: "cls-rm-1", topic: TOPIC_NONE, studentIds: [S1], lessonId: "lesson-rm-1" },
+});
+check("Tạo gói từ bài học → 201", packLesson.status, 201);
+check("Gói từ bài học: questionCount 3", packLesson.body?.data?.questionCount, 3);
+check("Gói từ bài học: sourceLesson đúng bài", packLesson.body?.data?.sourceLesson?.id, "lesson-rm-1");
+const asgLesson = await getCollection("assignments").findOne({ id: packLesson.body?.data?.assignmentId });
+check("Bài của gói: 3 questionIds", (asgLesson?.questionIds || []).length, 3);
+check("Bài của gói: vẫn đích danh S1", asgLesson?.targetStudentIds, [S1]);
+const bankFromLesson = await getCollection("question_banks").find({ category: TOPIC_NONE }).toArray();
+check("Câu trích từ bài đã vào ngân hàng theo chủ đề (easy)", bankFromLesson.length, 3);
+checkTrue("Câu ngân hàng từ bài: đủ nội dung 3 câu",
+  bankFromLesson.map((q) => q.content).sort().join("|") === "12 + 8 = ?|25 - 9 = ?|7 + 6 = ?",
+  JSON.stringify(bankFromLesson.map((q) => q.content)));
+
+const packLesson2 = await req("/api/remediation/packs", tokT1, {
+  method: "POST",
+  body: { classId: "cls-rm-1", topic: TOPIC_NONE, studentIds: [S2], lessonId: "lesson-rm-1" },
+});
+check("Tạo gói lần 2 từ cùng bài → 201", packLesson2.status, 201);
+const bankAfter2 = await getCollection("question_banks").find({ category: TOPIC_NONE }).toArray();
+check("Tạo lại không nhân bản câu ngân hàng (vẫn 3)", bankAfter2.length, 3);
+check("Gói lần 2 dùng lại đúng 3 id câu cũ",
+  (packLesson2.body?.data?.questionCount), 3);
+
+const packNoQ = await req("/api/remediation/packs", tokT1, {
+  method: "POST",
+  body: { classId: "cls-rm-1", topic: TOPIC_NONE, studentIds: [S1], lessonId: "lesson-rm-2" },
+});
+check("Bài học 0 câu trắc nghiệm → 400", packNoQ.status, 400);
+const packBogus = await req("/api/remediation/packs", tokT1, {
+  method: "POST",
+  body: { classId: "cls-rm-1", topic: TOPIC_NONE, studentIds: [S1], lessonId: "lesson-khong-co" },
+});
+check("lessonId không tồn tại → 404", packBogus.status, 404);
+
+// Sau khi đã trích từ bài học, chủ đề có câu ngân hàng → gói không
+// lessonId cũng tạo được (đúng hành vi nối tiếp mong đợi).
+const packBankAfter = await req("/api/remediation/packs", tokT1, {
+  method: "POST",
+  body: { classId: "cls-rm-1", topic: TOPIC_NONE, studentIds: [S1] },
+});
+check("Sau khi trích từ bài: gói qua ngân hàng cũng tạo được → 201", packBankAfter.status, 201);
+check("Gói qua ngân hàng sau trích: questionCount 3", packBankAfter.body?.data?.questionCount, 3);
+
 // ── Hồi quy nhẹ: heatmap vẫn chạy ───────────────────────────────────────
 const hm = await req("/api/heatmap/class/cls-rm-1", tokT1);
 check("Hồi quy: GET heatmap lớp → 200", hm.status, 200);
