@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
-import { CircleHelp, Gamepad2, WifiOff } from "lucide-react";
+import { CircleHelp, Gamepad2, WifiOff, Lock } from "lucide-react";
 import { navigate } from "../lib/router.js";
 import { findOfflineGame, makeFallbackMeta, resolveOfflineId } from "../games/offline/games-src/manifest.js";
 import { useGameVersion } from "../hooks/useGameVersion.js";
@@ -9,6 +9,7 @@ import { startGameSync, endGameSync, noteGameStorageKey } from "../lib/offlineGa
 import { gameDataService } from "../services/gameDataService.js";
 import { API_BASE } from "../services/api.js";
 import { Loader } from "../components/ui";
+import { hasUserPermission } from "../config/roles.js";
 import TOKENS_CSS from "../games/offline/lib/tokens.css?raw";
 
 /**
@@ -130,7 +131,7 @@ function injectGameUi(html) {
 
 
 /** Trang chơi 1 game offline — dùng chung cho mọi game trong thư mục offline. */
-export default function OfflineGamePage({ gameId: rawGameId }) {
+export default function OfflineGamePage({ gameId: rawGameId, userAuth }) {
   const iframeRef = useRef(null);
   // id cũ (Excel, GenshinUIReplica, COIPhongLinh…) → id hiện tại của file HTML.
   const gameId = resolveOfflineId(rawGameId);
@@ -382,6 +383,32 @@ export default function OfflineGamePage({ gameId: rawGameId }) {
     setShowUpdateNotification(false);
     window.location.reload();
   };
+
+  // Cổng phụ huynh: game offline là nhóm game DUY NHẤT phụ huynh được tự
+  // chơi (game học tập phải có lời mời của con — cổng ở StudentApp). Quyền
+  // gói trong permission `games.playOffline` (trang Phân quyền): phụ huynh
+  // không có quyền này thì chặn tại đây, khớp với danh sách ở Góc phụ huynh.
+  const parentUser = userAuth?.user;
+  if (parentUser?.role === "parent" && !hasUserPermission(parentUser, "games.playOffline")) {
+    return (
+      <div className="fixed inset-0 grid place-items-center bg-paper">
+        <div className="text-center max-w-md px-5">
+          <div className="flex justify-center text-ink/25"><Lock className="w-12 h-12" /></div>
+          <p className="mt-3 font-display text-lg font-bold text-ink">Game offline đang khoá</p>
+          <p className="mt-1 text-sm text-ink/60">
+            Tài khoản phụ huynh hiện chưa được cấp quyền chơi game offline. Bố/mẹ vẫn xem được
+            báo cáo học tập của con ở Góc phụ huynh; game học tập chỉ vào được khi bé mời chơi cùng.
+          </p>
+          <button
+            onClick={() => navigate("/parent")}
+            className="mt-4 rounded-full border-2 border-ink/10 bg-paper2 px-4 py-2 text-sm font-extrabold text-ink/70 shadow-sm hover:bg-ink/5"
+          >
+            ← Về Góc phụ huynh
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (isSchoolMissionRedirect) {
     return (
