@@ -11,10 +11,21 @@ function generateCode() {
 /**
  * Bài giao chọn template, không còn gắn với game. Docs cũ vẫn còn field
  * `gameId` trong DB → bỏ khỏi mọi response để client chỉ thấy templateId.
+ * Bỏ luôn `_id`: trước đây doc mang HAI id khác nhau (`_id: uid(...)` và
+ * `id: uid(...)` là 2 lần gọi uid riêng) khiến API trả 2 định danh cho
+ * cùng một bài. Nay `id` là định danh DUY NHẤT (mọi truy vấn đều theo
+ * `id`); `_id` của Mongo chỉ còn là việc nội bộ của DB.
  */
 function withoutGame(doc) {
   if (!doc) return doc;
-  const { gameId: _gameId, ...rest } = doc;
+  const { gameId: _gameId, _id: _mongoId, ...rest } = doc;
+  return rest;
+}
+
+/** Bài nộp cũng chỉ còn MỘT định danh `id` — bỏ `_id` khỏi response. */
+function publicSubmission(doc) {
+  if (!doc) return doc;
+  const { _id: _mongoId, ...rest } = doc;
   return rest;
 }
 
@@ -62,7 +73,6 @@ export async function createAssignment({ teacherId, templateId, questionIds, tit
   const now = new Date().toISOString();
   const subjectPair = await resolveSubjectPair({ subjectId, subject });
   const doc = {
-    _id: uid("asgn"),
     id: uid("asgn"),
     teacherId,
     // Mẫu đề thi (thithap, thithap-3d…) — bài giao không còn gắn với game.
@@ -94,7 +104,7 @@ export async function createAssignment({ teacherId, templateId, questionIds, tit
     updatedAt: now,
   };
   await getCollection("assignments").insertOne(doc);
-  return doc;
+  return withoutGame(doc);
 }
 
 export async function getAssignmentById(id) {
@@ -183,7 +193,7 @@ export async function startSubmission({ assignmentId, studentId }) {
   const inProgress = await getCollection("submissions").findOne({
     assignmentId, studentId, status: "IN_PROGRESS",
   });
-  if (inProgress) return inProgress;
+  if (inProgress) return publicSubmission(inProgress);
 
   const maxAttempts = assignment.maxAttempts ?? 1;
 
@@ -197,7 +207,6 @@ export async function startSubmission({ assignmentId, studentId }) {
     // Create a NEW submission document for each attempt (keep all history)
     const now = new Date().toISOString();
     const doc = {
-      _id: uid("sub"),
       id: uid("sub"),
       assignmentId,
       studentId,
@@ -214,7 +223,7 @@ export async function startSubmission({ assignmentId, studentId }) {
       updatedAt: now,
     };
     await getCollection("submissions").insertOne(doc);
-    return doc;
+    return publicSubmission(doc);
   }
 
   // No attempts left — return the last SUBMITTED submission (read-only) so student can view result
@@ -288,7 +297,7 @@ export async function submitAnswers({ submissionId, studentId, answers }) {
     } },
   );
 
-  return { ...sub, answers: answerList, score, correctCount, wrongCount, totalQuestions, status: "SUBMITTED", timeUsedSec, overtimeSec };
+  return { ...publicSubmission(sub), answers: answerList, score, correctCount, wrongCount, totalQuestions, status: "SUBMITTED", timeUsedSec, overtimeSec };
 }
 
 /**
@@ -323,7 +332,7 @@ export async function listSubmissions({ assignmentId, studentId } = {}) {
   if (assignmentId) query.assignmentId = assignmentId;
   if (studentId) query.studentId = studentId;
   const subs = await getCollection("submissions").find(query).sort({ submittedAt: -1 }).toArray();
-  return attachStudents(subs);
+  return attachStudents(subs.map(publicSubmission));
 }
 
 /**
@@ -404,13 +413,13 @@ export async function getAssignmentResult(assignmentId, studentId, { showCorrect
 
   // Build all submissions with details
   const submissions = allSubs.map(sub => ({
-    submission: sub,
+    submission: publicSubmission(sub),
     detail: buildDetail(sub),
   }));
 
   return {
     submissions,
-    submission: latestSub,
+    submission: publicSubmission(latestSub),
     detail: buildDetail(latestSub),
     assignment,
     submittedCount: allSubs.length,
@@ -452,7 +461,7 @@ export async function getStudentCompletedAssignments(studentId) {
       .sort((a, b) => (b.score || 0) - (a.score || 0))[0];
     result.push({
       assignment,
-      submission: bestSub,
+      submission: publicSubmission(bestSub),
       attemptCount: submissions.filter(s => s.assignmentId === sub.assignmentId).length,
       maxAttempts: assignment.maxAttempts ?? 1,
     });
