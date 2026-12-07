@@ -284,7 +284,7 @@ export async function createRemediationPack({ classId, topic, studentIds, lesson
         type: "ASSIGNMENT",
         title: "📝 Bài ôn tập bổ trợ mới",
         message: `Bạn có bài ôn tập bổ trợ chủ đề "${t}": ${assignment.title}`,
-        link: `educational-games/#/assignment/${assignment.code}`,
+        link: `#/assignment/${assignment.code}`,
         data: { assignmentId: assignment.id, code: assignment.code },
       });
       if (notif) notificationsSent += 1;

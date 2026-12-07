@@ -241,6 +241,20 @@ const SIDEBAR_ITEMS = (userAuth) => ([
 // dùng chung src/components/BottomNav.jsx (BOTTOM_NAV_ITEMS) — trang Danh
 // mục (/categories) dùng cùng một bản, không khai báo lại ở đây nữa.
 
+// Đích điều hướng trong app trích từ field `link` của thông báo.
+// Server lưu link dạng "educational-games/#/assignment/<code>" (bản cũ)
+// hoặc "#/assignment/<code>"; phần sau dấu # là path cho router. Link
+// đã là path "/..." thì dùng thẳng. Không có link hợp lệ → null (bấm
+// vào chỉ đánh dấu đã đọc như trước).
+function notifDest(n) {
+  const raw = n?.link || n?.data?.link || "";
+  if (!raw) return null;
+  const str = String(raw);
+  const i = str.indexOf("#");
+  if (i >= 0) return str.slice(i + 1) || null;
+  return str.startsWith("/") ? str : null;
+}
+
 export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUserRegister, onUserLogout }) {
   // ─── STATE / LOGIC (giữ nguyên từ bản cũ) ───
   // Tên trang + logo admin cấu hình ở trang Cài đặt; để trống thì dùng chữ cũ.
@@ -1732,7 +1746,11 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
                       {notifications.slice(0, 5).map((n) => (
                         <button
                           key={n.id}
-                          onClick={() => { if (!n.read) handleMarkAsRead(n.id); }}
+                          onClick={() => {
+                            if (!n.read) handleMarkAsRead(n.id);
+                            const dest = notifDest(n);
+                            if (dest) goTo(dest);
+                          }}
                           className="gq-link"
                           style={n.read ? { opacity: 0.55 } : undefined}
                         >
