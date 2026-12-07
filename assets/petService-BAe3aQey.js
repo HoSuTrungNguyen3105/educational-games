@@ -1,1 +1,0 @@
-import{z as e}from"./index-CCbEP-d5.js";async function t(t){return e(t)}export{t};
