@@ -9,6 +9,10 @@ let QG=null; // điểm chỉ đường của nhiệm vụ hiện tại (js/ui.j
 
 function go(s,x,y,r){sc=s;me.x=x;me.y=y;if(r)rk=r;fade=1;zin={};npcClose();if(s=="room")toast("Chào mừng đến "+RM[rk].n+"!");if(s=="can")toast("🍔 Chào mừng đến Nhà ăn! Đến quầy để gọi món nhé!");if(W3)W3.enter()}
 
+/* Hoạt động vui cho 2 phòng năng khiếu phía nam (chưa có bộ câu hỏi riêng
+   nên không dùng quiz() — vào vùng dạy là hát/vẽ + nhận thưởng nhỏ). */
+function roomFun(k){if(k=="mus"){toast("🎵 Bé hát vang một bài trong Phòng Âm nhạc!");gain(5,3)}else{toast("🎨 Bé vẽ một bức tranh thật đẹp trong Phòng Mỹ thuật!");gain(5,3)}}
+
 /* Vùng TỰ KÍCH HOẠT: đi vào vùng là chạy ngay — KHÔNG có nút bấm.
    Vào cửa trường/cửa lớp/cầu thang hay bước vào nhà đều tự mở. */
 function ZN(){
@@ -24,10 +28,13 @@ function ZN(){
   {id:"can-out",x:600,y:700,w:200,h:100,f:()=>go("out",390,1680)}];
  if(sc=="hall")return[
   {id:"out",x:0,y:195,w:70,h:210,f:()=>go("out",1600,640)},
-  ...KS.map(k=>({id:"d_"+k,x:DX[k]-55,y:195,w:160,h:60,f:()=>go("room",500,505,k)}))];
+  {id:"out-main",x:1130,y:496,w:240,h:64,f:()=>go("out",1600,640)},
+  ...KS.map(k=>({id:"d_"+k,x:DX[k]-55,y:195,w:160,h:60,f:()=>go("room",500,505,k)})),
+  ...KSS.map(k=>({id:"d_"+k,x:DXS[k]-55,y:496,w:160,h:64,f:()=>go("room",500,505,k)}))];
  if(sc=="hall2")return[
   {id:"d_lib",x:DX.lib-55,y:195,w:160,h:60,f:()=>go("room",500,505,"lib")}];
- if(sc=="room"){const ex={id:"exit",x:415,y:545,w:170,h:55,f:()=>go(rk=="lib"?"hall2":"hall",(DX[rk]||520)+25,300)};
+ if(sc=="room"){const south=DXS[rk];const ex={id:"exit",x:415,y:545,w:170,h:55,f:()=>south?go("hall",south+25,470):go(rk=="lib"?"hall2":"hall",(DX[rk]||520)+25,300)};
+  if(south)return[{id:"teach",x:360,y:150,w:280,h:170,f:()=>roomFun(rk)},ex];
   return rk=="lib"
    ?[{id:"teach",x:360,y:150,w:280,h:170,f:readBook},ex]
    :[{id:"teach",x:360,y:150,w:280,h:170,f:()=>quiz(rk)},ex];}
@@ -44,12 +51,12 @@ function seatAt(){return desks.find(d=>Math.abs(me.x-(d[0]+45))<58&&me.y>d[1]+50
    ngay tại cầu thang, đi xuống hết bậc thì về tầng 1. Hai bên có lan can
    nên chỉ vào cầu thang từ chân (tầng 1, phía nam) hoặc từ chiếu nghỉ
    (tầng 2, phía bắc) — không bước ngang qua lan can vào giữa cầu thang. */
-const STAIR={x0:1560,x1:1700,yBot:398,yTop:208};
-/* HAI cầu thang ở hai đầu sảnh (giống ảnh mẫu isometric): đông x 1560–1700
+const STAIR={x0:2360,x1:2500,yBot:398,yTop:208};
+/* HAI cầu thang ở hai đầu sảnh (giống ảnh mẫu isometric): đông x 2360–2500
    và tây x 95–235. exitX/exitDir: chỗ bước ra ban công tầng 2 khi lên tới
    đỉnh (đông → bước sang tây, tây → bước sang đông). */
 const STAIRS=[
- {x0:1560,x1:1700,exitX:1546,exitDir:-1},
+ {x0:2360,x1:2500,exitX:2346,exitDir:-1},
  {x0:95,x1:235,exitX:249,exitDir:1},
 ];
 let stair=null; // cầu thang đang leo (object trong STAIRS) hoặc null
