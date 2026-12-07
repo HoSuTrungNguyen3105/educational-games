@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback } from "react";
 import {
   Users, Coins, Star, Sparkles, Gamepad2, ClipboardList, KeyRound,
   ArrowLeft, Link2, BarChart3, ListChecks, History, ShieldCheck, Check, X,
-  Target, Ban, Lock, BookOpen, Heart, GraduationCap, Ticket,
+  Target, Ban, Lock, BookOpen, Heart, GraduationCap, Ticket, LogOut,
 } from "lucide-react";
 import { parentApi } from "../../services/parentApi.js";
 import { gameThumbnail } from "../../lib/gameThumbnail.js";
@@ -485,7 +485,7 @@ function OfflineGamesBrowser({ user }) {
 }
 
 // ── Góc phụ huynh đã đăng nhập ────────────────────────────────────────────
-function ParentHome({ user, showToast }) {
+function ParentHome({ user, showToast, onLogout }) {
   const [children, setChildren] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -636,14 +636,21 @@ function ParentHome({ user, showToast }) {
               Xin chào{user?.name ? `, ${user.name}` : ""}!
             </h1>
             <p className="text-white/85 text-[15px] mt-1.5 max-w-lg leading-relaxed">
-              Theo dõi việc học của con, duyệt kết bạn để giữ an toàn cho bé, và khám phá các trò chơi bé đang học.
+              Theo dõi việc học của con, duyệt kết bạn để giữ an toàn cho bé, và chơi game offline thư giãn cùng bé.
             </p>
           </div>
-          <div className="flex gap-2.5">
+          <div className="flex flex-col gap-2.5">
             <div className="rounded-2xl bg-white/15 px-4 py-3 text-center">
               <p className="font-display text-2xl leading-none">{children.length}</p>
               <p className="text-[11px] font-bold uppercase tracking-wide text-white/80 mt-1">Con đã liên kết</p>
             </div>
+            <button
+              type="button"
+              onClick={onLogout}
+              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-white/20 hover:bg-white/30 transition-colors px-4 py-2 text-xs font-bold"
+            >
+              <LogOut className="w-3.5 h-3.5" /> Đăng xuất
+            </button>
           </div>
         </div>
       </div>
@@ -906,14 +913,14 @@ function StudentLink() {
   );
 }
 
-export default function ParentPage({ userAuth, onLogin, onUserLogin, showToast }) {
+export default function ParentPage({ userAuth, onLogin, onLogout, onUserLogin, showToast }) {
   const user = userAuth?.user || null;
 
   if (!user) {
     return <ParentRegister onLogin={onLogin} onUserLogin={onUserLogin} showToast={showToast} />;
   }
   if (user.role === "parent") {
-    return <ParentHome user={user} showToast={showToast} />;
+    return <ParentHome user={user} showToast={showToast} onLogout={onLogout} />;
   }
   if (user.role === "student") {
     return <StudentLink />;

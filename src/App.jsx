@@ -294,7 +294,7 @@ function App() {
     ),
     parent: () => (
       <RouteShell toast={toast} showBack={false}>
-        <ParentPage userAuth={userAuth} onLogin={handleLogin} onUserLogin={() => setShowUserLogin(true)} showToast={showToast} />
+        <ParentPage userAuth={userAuth} onLogin={handleLogin} onLogout={handleLogout} onUserLogin={() => setShowUserLogin(true)} showToast={showToast} />
       </RouteShell>
     ),
     "my-coins": () => (
