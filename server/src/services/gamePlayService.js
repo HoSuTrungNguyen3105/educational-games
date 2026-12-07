@@ -87,7 +87,7 @@ async function completedToday(userId, gameId) {
 export async function completePlay(p) {
   const {
     userId, playerName, gameId, playId, answers,
-    questionIds, clientScore, timeUsed, gameType, playMode,
+    questionIds, clientScore, clientCorrectAnswers, timeUsed, gameType, playMode,
   } = p;
 
   if (!userId) throw Object.assign(new Error("Cần đăng nhập"), { status: 401 });
@@ -169,6 +169,14 @@ export async function completePlay(p) {
     if (playedToday < XP_DAILY_CAP_PER_GAME) xpGained = rawXp;
   }
 
+  // Ván KHÔNG được server chấm (verified=false — game HTML không gửi đáp án
+  // từng câu): giữ số câu đúng do GAME TỰ BÁO ở field riêng, KHÔNG ghi vào
+  // correctAnswers (XP/báo cáo chỉ tin số server chấm). Bản đồ nhiệt dùng
+  // field này ở mức chủ đề để chơi tự do cũng lên số (Nguyên chốt 07/12).
+  const reportedCorrect = verified
+    ? undefined
+    : Math.max(0, Math.min(graded.totalQuestions || 0, Math.floor(Number(clientCorrectAnswers) || 0)));
+
   const doc = {
     id: uid("result"),
     userId,
@@ -186,6 +194,7 @@ export async function completePlay(p) {
     xpGained,
     coinGained: 0,
     verified,
+    ...(reportedCorrect !== undefined ? { clientCorrectAnswers: reportedCorrect } : {}),
     source: "html-game",
     ...(breakdown ? { breakdown } : {}),
     createdAt: new Date().toISOString(),
