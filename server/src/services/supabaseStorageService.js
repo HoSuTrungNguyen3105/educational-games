@@ -92,6 +92,11 @@ export async function saveThumbnailToSupabase(dataUrl) {
 }
 
 /** Xóa object theo đường dẫn (best-effort). */
+/** Lưu file MP3 sách nói. objectPath ví dụ `audiobooks/<ten-truyen>/chapter-001.mp3`. */
+export async function saveAudioToSupabase(buffer, objectPath) {
+  return upload(objectPath, buffer, "audio/mpeg");
+}
+
 export async function removeObject(objectPath) {
   if (!isSupabaseConfigured() || !objectPath) return false;
   try {
