@@ -164,8 +164,11 @@ export async function apiFetch(path, options = {}) {
   
   const { signal, timer, detach } = buildSignal(options);
   
+  // FormData (vd gửi CV ở trang Tuyển dụng) phải để trình duyệt tự đặt
+  // Content-Type multipart kèm boundary — ép application/json là hỏng file.
+  const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
   const headers = {
-    "Content-Type": "application/json",
+    ...(isFormData ? {} : { "Content-Type": "application/json" }),
     ...(options.headers || {}),
   };
 
@@ -189,7 +192,7 @@ export async function apiFetch(path, options = {}) {
     headers,
     credentials: "include", // Sempre gửi cookies HttpOnly
     signal,
-    body: options.body ? JSON.stringify(options.body) : undefined,
+    body: options.body ? (isFormData ? options.body : JSON.stringify(options.body)) : undefined,
   };
   
   delete init._retries;

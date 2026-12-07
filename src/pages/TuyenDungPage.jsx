@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { chat, AiServiceError } from "../services/aiApi.js";
+import { apiFetch } from "../services/api.js";
 import { saveCv, listCvs, getCvBlob, deleteCv } from "../lib/cvStore.js";
 import { extractCvText } from "../lib/cvText.js";
 import "./tuyen-dung.css";
@@ -72,6 +73,9 @@ export default function TuyenDungPage() {
   const [msg, setMsg] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState("");
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
+  const [sendOk, setSendOk] = useState("");
   const [cvs, setCvs] = useState([]);
   const [selectedCv, setSelectedCv] = useState("");
   const [cvLoading, setCvLoading] = useState(false);
@@ -203,7 +207,7 @@ export default function TuyenDungPage() {
     if (info.emails.length > 1) {
       setMsg("Có " + info.emails.length + " email trong bài: " + info.emails.join(", ") + ". Đang chọn email đầu tiên, bạn có thể sửa ở ô Gửi đến.");
     } else {
-      setMsg("Nhớ đính kèm CV trước khi bấm gửi. Trình duyệt không thể tự đính kèm file hay tự bấm gửi thay bạn.");
+      setMsg("Bấm \"Gửi email kèm CV\" để server gửi thư với file CV đính kèm thật. Mở Gmail/Mail thì trình duyệt không tự đính kèm file được.");
     }
   }, [info, fill]);
 
@@ -219,6 +223,38 @@ export default function TuyenDungPage() {
     const b = encodeURIComponent(body);
     return "mailto:" + to.trim() + "?subject=" + s + "&body=" + b;
   }, [to, subj, body]);
+
+  // Gửi email kèm CV THẬT qua server (POST /api/recruitment/send-application).
+  // Đây là đường duy nhất đính kèm được file — link Gmail/mailto ở trên chỉ
+  // soạn sẵn tiêu đề + nội dung, trình duyệt không mang theo file được.
+  // _retries: 0 để tránh gửi trùng hai thư khi mạng chập chờn.
+  const sendViaServer = async () => {
+    setSendError("");
+    setSendOk("");
+    if (!to.trim()) { setSendError("Chưa có email người nhận."); return; }
+    if (!subj.trim()) { setSendError("Chưa có tiêu đề email."); return; }
+    if (!body.trim()) { setSendError("Chưa có nội dung email."); return; }
+    if (!selectedCv) { setSendError("Hãy tải lên và chọn CV để đính kèm trước khi gửi."); return; }
+    const blob = await getCvBlob(selectedCv);
+    if (!blob) { setSendError("Không đọc được file CV đã lưu. Hãy tải CV lên lại."); return; }
+    const cvName = (cvs.find((c) => c.id === selectedCv) || {}).name || "CV.pdf";
+    setSending(true);
+    try {
+      const fd = new FormData();
+      fd.append("to", to.trim());
+      fd.append("subject", subj);
+      fd.append("body", body);
+      fd.append("name", name.trim());
+      fd.append("cv", blob, cvName);
+      await apiFetch("/recruitment/send-application", { method: "POST", body: fd, _retries: 0 });
+      setSendOk("Đã gửi email tới " + to.trim() + " kèm CV \"" + cvName + "\". Kiểm tra hộp thư đã gửi của bạn để xác nhận.");
+      setMsg("Đã gửi email kèm CV thành công.");
+    } catch (e) {
+      setSendError(e?.message || "Gửi email thất bại. Hãy thử lại.");
+    } finally {
+      setSending(false);
+    }
+  };
 
   const onName = (v) => { setName(v); saveMe({ name: v }); };
   const onPhone = (v) => { setPhone(v); saveMe({ phone: v }); };
@@ -436,13 +472,18 @@ export default function TuyenDungPage() {
         <label className="td-label" htmlFor="td-body">Nội dung</label>
         <textarea id="td-body" className="td-input td-ta-lg" value={body} onChange={(e) => { dirty.current.body = true; setBody(e.target.value); }} />
         <div className="td-btns">
-          <a className="td-btn td-p" href={gmailHref} target="_blank" rel="noopener">Mở trong Gmail</a>
+          <button className="td-btn td-p" type="button" onClick={sendViaServer} disabled={sending}>
+            {sending ? "Đang gửi…" : "📧 Gửi email kèm CV"}
+          </button>
+          <a className="td-btn" href={gmailHref} target="_blank" rel="noopener">Mở trong Gmail</a>
           <a className="td-btn" href={mailtoHref}>Mở ứng dụng Mail</a>
           <button className="td-btn" type="button" onClick={copyBody}>Sao chép nội dung</button>
           <button className="td-btn td-save" type="button" onClick={saveDraft}>💾 Lưu thông tin & bản nháp</button>
         </div>
+        {sendOk && <div className="td-note td-ok">{sendOk}</div>}
+        {sendError && <div className="td-err">{sendError}</div>}
         {selectedCvMeta && (
-          <div className="td-note td-ok">CV đính kèm: {esc(selectedCvMeta.name)} — nhớ chọn file này khi mở Gmail/Mail.</div>
+          <div className="td-note td-ok">CV đính kèm: {esc(selectedCvMeta.name)} — bấm "Gửi email kèm CV" là file được đính kèm tự động; nếu mở Gmail/Mail thì phải tự chọn file này.</div>
         )}
         {draftSavedAt && (
           <div className="td-note td-ok">Đã lưu bản nháp lúc {new Date(draftSavedAt).toLocaleString("vi-VN")}.</div>

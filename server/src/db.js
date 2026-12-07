@@ -226,6 +226,8 @@ async function _runHeavyInit(database) {
           // Server không lưu tuổi thật — bảng giải mã ở client src/lib/ageCodes.js.
           ageCode: { enum: ["kid-sprout", "kid-blossom", "kid-breeze", "kid-river", "kid-summit", null] },
           gender: { enum: ["boy", "girl", null] },
+          // Mã học sinh ổn định (vd "HS483920") — chỉ role student mới có.
+          studentCode: { bsonType: ["string", "null"] },
           // Field mới — XP/Level tích luỹ (optional, user cũ không có vẫn OK)
           xp: { bsonType: ["int", "double", "long"] },
           // Hai loại tiền của ví (/api/auth/me/wallet): coin nhỏ, sao lớn.
@@ -928,6 +930,7 @@ async function _runHeavyInit(database) {
     ["results", { userId: 1, gameId: 1, createdAt: -1 }],
     ["users", { id: 1 }, { unique: true }],
     ["users", { username: 1 }, { unique: true }],
+    ["users", { studentCode: 1 }, { unique: true, partialFilterExpression: { studentCode: { $type: "string" } } }],
     ["users", { name: 1 }],
     ["messages", { conversationId: 1, createdAt: -1, id: -1 }],
     ["messages", { clientMessageId: 1 }, { unique: true, sparse: true }],
