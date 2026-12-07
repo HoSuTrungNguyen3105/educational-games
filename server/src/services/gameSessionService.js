@@ -40,6 +40,15 @@ export async function getSessionByCode(gameCode) {
   return getCollection(COLLECTION).findOne({ gameCode, status: "waiting" });
 }
 
+export async function findSessionByCode(gameCode) {
+  const rows = await getCollection(COLLECTION)
+    .find({ gameCode })
+    .sort({ createdAt: -1 })
+    .limit(1)
+    .toArray();
+  return rows[0] || null;
+}
+
 export async function endSession(sessionId) {
   const now = new Date().toISOString();
   return getCollection(COLLECTION).findOneAndUpdate(
