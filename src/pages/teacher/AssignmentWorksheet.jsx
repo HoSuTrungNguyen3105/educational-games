@@ -1,6 +1,13 @@
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Printer, X } from 'lucide-react';
 import './worksheet-print.css';
+
+/** So ban in hop le: 0..200, khong phai so thi coi nhu 0. */
+function clampCopies(v) {
+  const n = Math.floor(Number(v));
+  return Number.isFinite(n) ? Math.min(200, Math.max(0, n)) : 0;
+}
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 
@@ -67,6 +74,12 @@ function resolveCorrectAnswer(q) {
  */
 export default function AssignmentWorksheet({ assignment, questions, totalQuestions, loadError, onClose }) {
   const missing = (totalQuestions ?? questions.length) - questions.length;
+  // So ban in: hoc sinh (khong dap an) va giao vien (co dap an) — Nguyen chon
+  // ngay tren thanh cong cu truoc khi bam In. Xem truoc chi hien 1 ban mau
+  // moi loai; cac ban con lai chi xuat hien khi in (class ws-copy-extra).
+  const [studentCopies, setStudentCopies] = useState(1);
+  const [teacherCopies, setTeacherCopies] = useState(1);
+  const totalCopies = clampCopies(studentCopies) + clampCopies(teacherCopies);
 
   return createPortal(
     <div className="ws-overlay fixed inset-0 z-50 overflow-y-auto bg-black/60">
@@ -75,7 +88,7 @@ export default function AssignmentWorksheet({ assignment, questions, totalQuesti
         <div className="min-w-0">
           <p className="font-display text-base text-ink truncate">Phiếu bài tập — {assignment.title}</p>
           <p className="text-xs font-body text-ink/50">
-            Hiển thị 2 trang cạnh nhau: bên trái cho giáo viên (có đáp án), bên phải cho học sinh (không đáp án). Chọn máy in hoặc "Lưu thành PDF" trong hộp thoại in.
+            Nhập số bản cần in cho học sinh và cho giáo viên (bản của giáo viên có kèm đáp án). Bên dưới chỉ là 1 bản mẫu xem trước của mỗi loại — khi in sẽ ra đủ số bản đã nhập.
           </p>
           {missing > 0 && (
             <p className="text-xs font-body text-red-600 mt-0.5">
@@ -83,13 +96,29 @@ export default function AssignmentWorksheet({ assignment, questions, totalQuesti
             </p>
           )}
         </div>
-        <div className="flex gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <label className="flex items-center gap-1.5 text-xs font-body text-ink/60">
+            Bản cho học sinh
+            <input
+              type="number" min={0} max={200} value={studentCopies}
+              onChange={(e) => setStudentCopies(e.target.value)}
+              className="w-16 px-2 py-2 rounded-xl border border-ink/15 text-sm font-body text-ink text-center focus:outline-none focus:ring-2 focus:ring-gold/40"
+            />
+          </label>
+          <label className="flex items-center gap-1.5 text-xs font-body text-ink/60">
+            Bản cho tôi (có đáp án)
+            <input
+              type="number" min={0} max={200} value={teacherCopies}
+              onChange={(e) => setTeacherCopies(e.target.value)}
+              className="w-16 px-2 py-2 rounded-xl border border-ink/15 text-sm font-body text-ink text-center focus:outline-none focus:ring-2 focus:ring-gold/40"
+            />
+          </label>
           <button
             onClick={() => window.print()}
-            disabled={loadError || questions.length === 0}
+            disabled={loadError || questions.length === 0 || totalCopies === 0}
             className="px-4 py-2 bg-ink text-white rounded-xl text-sm font-body font-semibold hover:opacity-85 transition flex items-center gap-1.5 disabled:opacity-40"
           >
-            <Printer className="w-4 h-4" /> In phiếu
+            <Printer className="w-4 h-4" /> In phiếu ({totalCopies} bản)
           </button>
           <button
             onClick={onClose}
@@ -108,19 +137,31 @@ export default function AssignmentWorksheet({ assignment, questions, totalQuesti
           <p className="ws-empty">Bài tập này chưa có câu hỏi nào để in.</p>
         ) : (
           <>
-            {/* TRANG GIÁO VIÊN — có đáp án */}
-            <WorksheetSheet
-              variant="teacher"
-              assignment={assignment}
-              questions={questions}
-            />
+            {/* BẢN GIÁO VIÊN — có đáp án: ban mau hien tren man hinh, cac ban
+                con lai (ws-copy-extra) chi hien khi in */}
+            {Array.from({ length: clampCopies(teacherCopies) }).map((_, i) => (
+              <WorksheetSheet
+                key={`teacher-${i}`}
+                variant="teacher"
+                assignment={assignment}
+                questions={questions}
+                extraClass={i > 0 ? 'ws-copy-extra' : ''}
+              />
+            ))}
 
-            {/* TRANG HỌC SINH — không có đáp án */}
-            <WorksheetSheet
-              variant="student"
-              assignment={assignment}
-              questions={questions}
-            />
+            {/* BẢN HỌC SINH — không có đáp án */}
+            {Array.from({ length: clampCopies(studentCopies) }).map((_, i) => (
+              <WorksheetSheet
+                key={`student-${i}`}
+                variant="student"
+                assignment={assignment}
+                questions={questions}
+                extraClass={i > 0 ? 'ws-copy-extra' : ''}
+              />
+            ))}
+            {totalCopies === 0 && (
+              <p className="ws-empty">Đang chọn 0 bản cho cả hai loại — hãy nhập số bản cần in ở thanh công cụ phía trên.</p>
+            )}
           </>
         )}
       </div>
@@ -129,11 +170,11 @@ export default function AssignmentWorksheet({ assignment, questions, totalQuesti
   );
 }
 
-function WorksheetSheet({ variant, assignment, questions }) {
+function WorksheetSheet({ variant, assignment, questions, extraClass = '' }) {
   const showAnswers = variant === 'teacher';
 
   return (
-    <section className={showAnswers ? 'ws-sheet ws-sheet-teacher' : 'ws-sheet ws-sheet-student'}>
+    <section className={`${showAnswers ? 'ws-sheet ws-sheet-teacher' : 'ws-sheet ws-sheet-student'} ${extraClass}`.trim()}>
       <div className="ws-ribbon">
         {showAnswers ? 'GIÁO VIÊN — CÓ ĐÁP ÁN' : 'HỌC SINH — KHÔNG ĐÁP ÁN'}
       </div>
