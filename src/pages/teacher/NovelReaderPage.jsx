@@ -311,6 +311,10 @@ export default function NovelReaderPage({ showToast }) {
   const [testResult, setTestResult] = useState(null);
   const [importUrl, setImportUrl] = useState("");
   const [importSourceId, setImportSourceId] = useState("");
+  const [rangeUrl, setRangeUrl] = useState("");
+  const [rangeCount, setRangeCount] = useState(50);
+  const [rangeJob, setRangeJob] = useState(null);
+  const [genNote, setGenNote] = useState("");
 
   // Studio
   const [studioNovelId, setStudioNovelId] = useState("");
@@ -339,6 +343,36 @@ export default function NovelReaderPage({ showToast }) {
     }).catch(() => setSettings({}));
     loadNovels(); loadSources(); loadAudios(); loadProgress();
   }, [loadNovels, loadSources, loadAudios, loadProgress]);
+
+  // Tham do tien do vong lap chuyen chuong o nen.
+  useEffect(() => {
+    if (!rangeJob || rangeJob.status !== "running") return;
+    const t = setInterval(async () => {
+      try {
+        const job = await novelApi.getJob(rangeJob.id);
+        if (!job) return;
+        setRangeJob(job);
+        if (job.status !== "running") {
+          loadNovels();
+          showToast(job.status === "done"
+            ? `Đã chuyển xong ${job.done}/${job.total} chương.`
+            : `Vòng lặp đã dừng: ${job.note || `mới chuyển ${job.done}/${job.total} chương`}.`);
+        }
+      } catch { /* bo qua 1 nhip tham do */ }
+    }, 2000);
+    return () => clearInterval(t);
+  }, [rangeJob?.id, rangeJob?.status, loadNovels, showToast]);
+
+  const startRange = async () => {
+    if (!rangeUrl.trim()) { showToast("Hãy dán URL chương bắt đầu."); return; }
+    if (!Number(rangeCount)) { showToast("Hãy nhập số chương cần chuyển."); return; }
+    setBusy("range");
+    try {
+      const out = await novelApi.importRange({ startUrl: rangeUrl.trim(), count: Number(rangeCount), sourceId: importSourceId || undefined });
+      setRangeJob({ id: out.jobId, novelId: out.novelId, total: out.total, done: 0, failed: 0, status: "running", currentTitle: "" });
+      showToast(`Đang chuyển ${out.total} chương của "${out.title}" ở nền — cứ để máy chạy, xem tiến độ bên dưới.`);
+    } catch (e) { showToast(e.message || "Không bắt đầu được vòng lặp."); } finally { setBusy(""); }
+  };
 
   const openNovel = async (id) => {
     setBusy("detail");
@@ -387,12 +421,23 @@ export default function NovelReaderPage({ showToast }) {
   const doGenerate = async (scope) => {
     const ids = Object.keys(picked).filter((k) => picked[k]);
     if (!ids.length) { showToast("Hãy tick chọn ít nhất 1 chương."); return; }
+    if (ids.length > 50) { showToast("Mỗi lượt tạo tối đa 50 chương — hãy bỏ chọn bớt."); return; }
     setGenerating(true);
+    let made = 0;
+    let errRounds = 0;
     try {
-      const out = await novelApi.generateAudio({ chapterIds: ids, scope, page: 1, ...voiceForm });
-      showToast(`Đã tạo ${Array.isArray(out) ? out.length : 1} file audio. Xem ở tab Thư viện audio.`);
+      // Tao theo dot 5 chuong de tranh 1 request qua dai + thay tien do.
+      for (let i = 0; i < ids.length; i += 5) {
+        const chunk = ids.slice(i, i + 5);
+        setGenNote(`Đang tạo đợt ${Math.floor(i / 5) + 1}/${Math.ceil(ids.length / 5)} (${chunk.length} chương)...`);
+        try {
+          const out = await novelApi.generateAudio({ chapterIds: chunk, scope, page: 1, ...voiceForm });
+          made += Array.isArray(out) ? out.length : 1;
+        } catch { errRounds += 1; }
+      }
+      showToast(`Đã tạo ${made} file audio${errRounds ? `, ${errRounds} đợt bị lỗi` : ""}. Xem ở tab Thư viện audio.`);
       loadAudios();
-    } catch (e) { showToast(e.message || "Tạo audio thất bại."); } finally { setGenerating(false); }
+    } finally { setGenerating(false); setGenNote(""); }
   };
 
   const downloadZip = async () => {
@@ -534,6 +579,32 @@ export default function NovelReaderPage({ showToast }) {
               <button className={btnCls} disabled={busy === "import"} onClick={() => doImport()}>Nhập truyện vào thư viện</button>
               <p className="text-xs text-slate-400">Chỉ nhập nội dung được phép (phạm vi công cộng hoặc có quyền sử dụng). Hệ thống không vượt paywall, CAPTCHA hay cơ chế chống bot, và chỉ tải khi quản trị viên yêu cầu.</p>
             </div>
+            <div className="border-t border-[#EEF2F7] pt-3 space-y-2">
+              <h4 className="text-sm font-bold text-slate-700">🔁 Chuyển cả khoảng chương — vòng lặp tự qua trang</h4>
+              <p className="text-xs text-slate-400">Dán URL chương bắt đầu và số chương cần chuyển: server tự tải chương đó, rồi lần theo nút "chương sau" để chuyển tiếp các chương còn lại ở nền. Sau đó mở truyện, bấm Nghe — trình đọc tự chạy hết trang/chương này sang chương khác.</p>
+              <input className={inputCls} placeholder="URL chương bắt đầu (vd: https://.../chuong/1)" value={rangeUrl} onChange={(e) => setRangeUrl(e.target.value)} />
+              <div className="flex items-center gap-2">
+                <label className="text-xs text-slate-500 whitespace-nowrap">Số chương cần chuyển</label>
+                <input type="number" min={1} max={200} className={inputCls} value={rangeCount} onChange={(e) => setRangeCount(e.target.value)} />
+                <button className={btnCls} disabled={busy === "range" || rangeJob?.status === "running"} onClick={startRange}>{busy === "range" ? "Đang bắt đầu..." : "Chuyển hết"}</button>
+              </div>
+              {rangeJob && (
+                <div className="rounded-xl bg-slate-50 border border-[#E8EDF3] p-3 space-y-1.5">
+                  <div className="h-2 rounded-full bg-slate-200 overflow-hidden">
+                    <div className="h-full bg-blue-600 transition-all" style={{ width: `${rangeJob.total ? Math.round(((rangeJob.done || 0) / rangeJob.total) * 100) : 0}%` }} />
+                  </div>
+                  <p className="text-xs text-slate-600">
+                    Đã chuyển <b>{rangeJob.done || 0}/{rangeJob.total}</b> chương
+                    {rangeJob.status === "running" && rangeJob.currentTitle ? ` · Đang xử lý: ${rangeJob.currentTitle}` : ""}
+                    {rangeJob.failed ? ` · Lỗi ${rangeJob.failed}` : ""}
+                    {rangeJob.status !== "running" ? ` · Trạng thái: ${rangeJob.status}${rangeJob.note ? ` — ${rangeJob.note}` : ""}` : ""}
+                  </p>
+                  {(rangeJob.errors || []).slice(0, 3).map((er, i) => (
+                    <p key={i} className="text-[11px] text-rose-500 break-all">{er.url}: {er.message}</p>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="rounded-2xl border border-[#E8EDF3] bg-white p-5 space-y-3">
@@ -584,9 +655,20 @@ export default function NovelReaderPage({ showToast }) {
           </div>
           <div className="flex flex-wrap gap-2">
             <button className={ghostCls} disabled={busy === "preview"} onClick={doPreview}>{busy === "preview" ? "Đang tạo giọng thử..." : "▶ Nghe thử giọng"}</button>
-            <button className={btnCls} disabled={generating} onClick={() => doGenerate("chapter")}>{generating ? "Đang tạo MP3 (có thể vài phút)..." : "Tạo MP3 cả chương đã chọn"}</button>
+            <button className={btnCls} disabled={generating} onClick={() => doGenerate("chapter")}>{generating ? (genNote || "Đang tạo MP3...") : "Tạo MP3 cả chương đã chọn"}</button>
             <button className={ghostCls} disabled={generating} onClick={() => doGenerate("page")}>Tạo MP3 trang 1</button>
           </div>
+          {studioChapters.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              <button className={ghostCls} onClick={() => {
+                const next = {};
+                studioChapters.filter((c) => !c.hasAudio).slice(0, 50).forEach((c) => { next[c.id] = true; });
+                setPicked(next);
+              }}>Chọn tất cả chương chưa có MP3 (tối đa 50)</button>
+              <button className={ghostCls} onClick={() => setPicked({})}>Bỏ chọn hết</button>
+              <span className="text-xs text-slate-400 self-center">Đã chọn {Object.keys(picked).filter((k) => picked[k]).length} chương</span>
+            </div>
+          )}
           {studioChapters.length > 0 && (
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 max-h-[380px] overflow-auto pr-1">
               {studioChapters.map((c) => (

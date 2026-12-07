@@ -262,15 +262,46 @@ export function extractChapterPage(html, pageUrl) {
     const hit = links.find((l) => res.some((r) => r.test(l.text)));
     return hit ? hit.url : "";
   };
+  // Du phong: URL danh so (vd .../chuong/1 -> .../chuong/2) — nhieu site nut
+  // chuyen chuong chi la mui ten, khong co chu de khop.
+  const numberedSibling = (delta) => {
+    const m = pageUrl.match(/^(.*?)(\d+)([^\d]*)$/);
+    if (!m) return "";
+    const target = m[1] + String(Number(m[2]) + delta) + m[3];
+    const hit = links.find((l) => l.url === target || l.url === target + "/");
+    return hit ? hit.url : "";
+  };
   const h1 = clean.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
   const h2 = clean.match(/<h2[^>]*>([\s\S]*?)<\/h2>/i);
+  // Ten truyen: link tro ve trang cha cua chuong (breadcrumb) thuong mang
+  // ten truyen day du — chinh xac hon <title> (hay bi dinh ten site).
+  let novelTitle = "";
+  try {
+    const u = new URL(pageUrl);
+    // Thu ca trang cha (bo 1 doan cuoi) lan trang ong (bo 2 doan — vd
+    // /truyen/<slug>/chuong/1 thi trang truyen o 2 cap tren).
+    for (let depth = 1; depth <= 2 && !novelTitle; depth++) {
+      let parentPath = u.pathname;
+      for (let i = 0; i < depth; i++) parentPath = parentPath.replace(/\/[^/]+\/?$/, "");
+      if (!parentPath || parentPath === "/") break;
+      const crumb = links.find((l) => {
+        try {
+          const lu = new URL(l.url);
+          return lu.origin === u.origin && lu.pathname.replace(/\/$/, "") === parentPath.replace(/\/$/, "")
+            && l.text.length >= 4 && l.text.length <= 120
+            && !/^(mục lục|trang chủ|home|danh sách chương)$/i.test(l.text);
+        } catch { return false; }
+      });
+      if (crumb) novelTitle = crumb.text;
+    }
+  } catch { /* bo qua */ }
   return {
     chapterTitle: (h1 ? stripTags(h1[1]) : "") || (h2 ? stripTags(h2[1]) : "") || extractPageTitle(clean),
-    novelTitle: extractPageTitle(clean),
+    novelTitle: novelTitle || extractPageTitle(clean),
     paragraphs,
     contentChars: paragraphs.reduce((s, p) => s + p.length, 0),
-    nextChapterUrl: findByText([/chương\s*(sau|tiếp|tới)/i, /chap\s*(sau|tiếp)/i, /next\s*chapter/i, />>/]),
-    prevChapterUrl: findByText([/chương\s*(trước|cũ)/i, /chap\s*trước/i, /prev/i, /<</]),
+    nextChapterUrl: findByText([/chương\s*(sau|tiếp|tới)/i, /chap\s*(sau|tiếp)/i, /next\s*chapter/i, /^(sau|tiếp|tới|next)\s*(→|>|»|›)?$/i, /^(→|»|›|>>)$/]) || numberedSibling(1),
+    prevChapterUrl: findByText([/chương\s*(trước|cũ)/i, /chap\s*trước/i, /prev(ious)?\s*chapter/i, /^(trước|prev)\s*(←|<|«|‹)?$/i, /^(←|«|‹|<<)$/]) || numberedSibling(-1),
     nextPageUrl: findByText([/trang\s*(sau|tiếp)/i, /next\s*page/i]),
   };
 }
