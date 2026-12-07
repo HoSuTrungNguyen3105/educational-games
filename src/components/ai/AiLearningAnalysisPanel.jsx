@@ -117,6 +117,11 @@ export default function AiLearningAnalysisPanel({ studentId, studentLabel }) {
             </GhostButton>
           )}
         </div>
+        <p className="text-xs text-[#8A7C63] mt-3">
+          {from || to
+            ? "Đang lọc theo khoảng ngày đã chọn."
+            : "Chưa chọn ngày — sẽ thống kê toàn bộ dữ liệu từ trước tới nay."}
+        </p>
       </div>
 
       {ai.showNotice && (
