@@ -107,6 +107,7 @@ export const BASE_PERMISSION_META = {
 // đây chúng chỉ tồn tại ngầm trong mảng quyền hiệu lực, không có bản ghi).
 export const LEGACY_PERMISSION_META = {
   "games.play": { name_vi: "Trò chơi - Chơi game", name_en: "Games - Play", module: "games" },
+  "games.playOffline": { name_vi: "Trò chơi - Chơi game offline", name_en: "Games - Play offline games", module: "games" },
   "games.manage": { name_vi: "Trò chơi - Quản lý", name_en: "Games - Manage", module: "games" },
   "game-config.manage": { name_vi: "Cấu hình game - Quản lý", name_en: "Game config - Manage", module: "game_config" },
   "questions.manage": { name_vi: "Câu hỏi - Quản lý", name_en: "Questions - Manage", module: "questions" },
@@ -242,7 +243,18 @@ export const ALL_PERMISSIONS = [...new Set([...Object.keys(CELL_BY_PERMISSION), 
 // v7: phụ huynh có thêm `games.view` để XEM danh sách/giới thiệu trò chơi ở
 // trang Góc phụ huynh (kèm alias games.play theo matrixToPermissions); việc
 // chơi vẫn bị cổng khoá ở giao diện chặn — chỉ mở khi học sinh mời bằng mã game.
-export const ROLES_SEED_VERSION = 7;
+// v8: phụ huynh có thêm `games.playOffline` — tự chơi GAME OFFLINE ở Góc
+// phụ huynh (trang landing sau đăng nhập); game học tập KHÔNG còn hiện
+// trong Góc phụ huynh, chỉ vào được khi con mời chơi chung (mã game).
+export const ROLES_SEED_VERSION = 8;
+
+// Quyền ĐỘC LẬP không có ô ma trận (không thuộc view/edit/delete của
+// feature nào): sống ở extraPermissions của role doc và ở collection
+// `role_permissions` sau migration — trang Phân quyền bật/tắt theo từng
+// slug như mọi quyền khác. `games.playOffline`: phụ huynh được tự chơi
+// GAME OFFLINE (thư giãn) ở Góc phụ huynh; game học tập vẫn phải có lời
+// mời của con (cổng ở StudentApp), không gói trong quyền này.
+export const STANDALONE_PERMISSIONS = ["games.playOffline"];
 
 export const ROLES = {
   admin: {
@@ -340,7 +352,8 @@ export const ROLES = {
     permissions: ["games.play", "chat", "profile", "friends", "coins.view", "daily-tasks"],
   },
   // Phụ huynh: KHÔNG vào dashboard — xem báo cáo học tập của con đã liên kết
-  // bằng mã (xem /api/parents) và XEM giới thiệu trò chơi (games.view, từ v7).
+  // bằng mã (xem /api/parents), chơi game OFFLINE tự do (games.playOffline,
+  // từ v8) và XEM giới thiệu trò chơi (games.view, từ v7).
   // Quyền chơi (games.play đi kèm games.view qua alias) chỉ để luồng được mời
   // chạy được; giao diện chặn phụ huynh tự chơi — chỉ vào chơi khi học sinh
   // mời bằng mã game (cổng khoá ở StudentApp). Quyền tĩnh ở đây là phương án
@@ -351,7 +364,7 @@ export const ROLES = {
     name_en: "Parent",
     description: "Xem báo cáo học tập của con",
     dashboardAccess: false,
-    permissions: ["profile", "chat", "games.view"],
+    permissions: ["profile", "chat", "games.view", "games.playOffline"],
   },
 };
 

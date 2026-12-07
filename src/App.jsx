@@ -218,6 +218,14 @@ function App() {
    * render → gọi /me → setKidSettings → … */
   const userAuth = useMemo(() => (user ? { user } : null), [user]);
 
+  /* Phụ huynh đăng nhập xong về thẳng Góc phụ huynh (trang landing theo
+   * landingpage_home.html) thay vì trang chủ của học sinh. Chỉ chuyển khi
+   * đang ở trang chủ — link mời /play/<id> và game offline /offline/<id>
+   * vẫn mở thẳng như thường. */
+  useEffect(() => {
+    if (user?.role === "parent" && route.name === "home") navigate("/parent");
+  }, [user, route.name]);
+
   const renderStudent = () => {
     if (loadingGame) {
       return (
@@ -462,7 +470,7 @@ function App() {
     "pet-wardrobe": () => <PetWardrobePage />,
     attendance: () => <AttendancePage userAuth={userAuth} />,
     // Game offline thư giãn — mỗi game 1 file HTML riêng
-    "offline-game": () => <OfflineGamePage gameId={route.params?.gameId} />,
+    "offline-game": () => <OfflineGamePage gameId={route.params?.gameId} userAuth={userAuth} />,
     // Trang sinh nhật riêng toàn màn hình (không RouteShell) — nội dung HTML
     // lấy từ API /pages, hiển thị tràn màn hình như các trang trình diễn khác.
     birthday: () => <BirthdayPage userAuth={userAuth} showToast={showToast} />,

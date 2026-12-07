@@ -3,16 +3,16 @@ import { useState, useEffect, useCallback } from "react";
 import {
   Users, Coins, Star, Sparkles, Gamepad2, ClipboardList, KeyRound,
   ArrowLeft, Link2, BarChart3, ListChecks, History, ShieldCheck, Check, X,
-  Target, Ban, Eye, Lock, BookOpen, Heart, GraduationCap, Ticket,
+  Target, Ban, Lock, BookOpen, Heart, GraduationCap, Ticket,
 } from "lucide-react";
 import { parentApi } from "../../services/parentApi.js";
-import { gameService } from "../../services/api.js";
-import { useTemplates } from "../../lib/hooks.js";
 import { gameThumbnail } from "../../lib/gameThumbnail.js";
 import { EnterCodeModal } from "../../components/EnterCodeModal.jsx";
-import { Loader, EmptyState, ErrorState, PrimaryButton, ConfirmModal, Modal, TemplateThumb } from "../../components/ui";
+import { Loader, EmptyState, ErrorState, PrimaryButton, ConfirmModal, Modal } from "../../components/ui";
 import { useConfirm } from "../../hooks/useConfirm.js";
 import { navigate } from "../../lib/router.js";
+import { OFFLINE_GAME_MANIFEST } from "../../games/offline/games-src/manifest.js";
+import { hasUserPermission } from "../../config/roles.js";
 
 // Trang Phụ huynh — làm lại theo phong cách landingpage_home.html (nền kem,
 // thẻ bo 20px, bóng mềm, xanh dương chủ đạo, chữ to rõ) để phụ huynh dễ nhìn
@@ -20,10 +20,12 @@ import { navigate } from "../../lib/router.js";
 // - Chưa đăng nhập → giới thiệu + form đăng ký tài khoản phụ huynh (role
 //   `parent`), có thể nhập luôn mã liên kết của con.
 // - Phụ huynh → hero chào, liên kết con bằng mã 6 số, thẻ từng con (báo cáo
-//   học tập, duyệt kết bạn, đặt lại mật khẩu), và mục KHÁM PHÁ TRÒ CHƠI chỉ
-//   để XEM giới thiệu — phụ huynh không tự chơi được; muốn chơi phải nhập
-//   MÃ GAME do học sinh đưa (cổng khoá nằm ở StudentApp + sessionStorage
-//   edu_parent_invite ghi tại đây khi nhập mã đúng).
+//   học tập, duyệt kết bạn, đặt lại mật khẩu), và mục GAME OFFLINE chơi tự
+//   do (quyền `games.playOffline`). GAME HỌC TẬP không hiện ở đây — chỉ
+//   vào được khi con MỜI chơi chung bằng MÃ GAME (cổng khoá nằm ở
+//   StudentApp + sessionStorage edu_parent_invite ghi tại đây khi nhập
+//   mã đúng). Đăng nhập xong phụ huynh được đưa thẳng về trang này
+//   (redirect ở App.jsx).
 // - Học sinh → tạo/xem MÃ LIÊN KẾT 6 số của mình + xem/gỡ phụ huynh đã liên
 //   kết. Giáo viên/admin tạo mã hộ qua API (POST /api/parents/link-code).
 
@@ -392,32 +394,14 @@ function ChildReport({ report, onBack, showToast }) {
   );
 }
 
-// ── Khám phá trò chơi: phụ huynh chỉ XEM giới thiệu, không chơi ──────────
-function GamesBrowser() {
-  const [games, setGames] = useState(null);
-  const [error, setError] = useState("");
-  const [view, setView] = useState(null);
+// ── Game offline: nhóm game DUY NHẤT phụ huynh xem + chơi tự do ─────────
+// Game học tập (online) KHÔNG hiện ở Góc phụ huynh — chỉ vào được khi con
+// MỜI chơi chung bằng mã game (ô nhập mã ngay dưới danh sách). Quyền chơi
+// offline gói trong permission `games.playOffline` (trang Phân quyền):
+// thiếu quyền thì thẻ game khoá và route /offline/:id cũng chặn.
+function OfflineGamesBrowser({ user }) {
   const [codeOpen, setCodeOpen] = useState(false);
-  const templates = useTemplates();
-
-  useEffect(() => {
-    let alive = true;
-    gameService.list({ status: "published" })
-      .then((list) => { if (alive) setGames(Array.isArray(list) ? list : []); })
-      .catch((e) => { if (alive) setError(e.message || "Không tải được danh sách trò chơi."); });
-    return () => { alive = false; };
-  }, []);
-
-  const tplOf = (g) => {
-    const tid = typeof g?.templateId === "string" ? g.templateId : g?.templateId?.$oid || (g?.templateId ? String(g.templateId) : null);
-    return templates.find((t) => String(t._id) === String(tid)) || null;
-  };
-  // Ảnh riêng của game (file trong public/) thắng ảnh template — cùng thứ
-  // tự ưu tiên với thẻ game ở trang chủ.
-  const thumbFor = (g) => {
-    const t = tplOf(g);
-    return gameThumbnail("", g.name) || t?.thumbnail || gameThumbnail(t?.slug || t?.id || t?._id, g.name);
-  };
+  const canPlay = hasUserPermission(user, "games.playOffline");
 
   function handleInviteFound(g) {
     const gid = g?._id?.toString() || g?.id;
@@ -432,86 +416,69 @@ function GamesBrowser() {
     <div>
       <SectionTitle
         icon={<Gamepad2 className="w-5 h-5 text-[#3B82F6]" />}
-        sub="Bấm vào trò chơi để xem giới thiệu. Phụ huynh không tự chơi được — muốn chơi cùng, hãy nhập mã game do bé đưa."
+        sub="Game offline chơi thư giãn, không cần mạng — phụ huynh chơi tự do. Game học tập chỉ vào được khi bé mời chơi cùng bằng mã game."
       >
-        Khám phá trò chơi của bé
+        Game offline — chơi thư giãn
       </SectionTitle>
 
-      {games === null && !error && <div className="flex justify-center py-6"><Loader label="Đang tải trò chơi..." /></div>}
-      {error && <p className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold">{error}</p>}
-      {games && games.length === 0 && <p className="text-sm text-[#64748B]">Chưa có trò chơi nào.</p>}
+      {!canPlay && (
+        <p className="flex items-start gap-2 px-3 py-2.5 mb-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold leading-relaxed">
+          <Lock className="w-4 h-4 shrink-0 mt-0.5" />
+          Tài khoản phụ huynh hiện chưa được cấp quyền “Chơi game offline” nên các game dưới đây đang khoá. Bố/mẹ vẫn xem được báo cáo học tập của con bình thường.
+        </p>
+      )}
 
-      {games && games.length > 0 && (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-          {games.map((g) => {
-            const t = tplOf(g);
-            const thumb = thumbFor(g);
-            return (
-              <button
-                key={g._id || g.id}
-                onClick={() => setView(g)}
-                className={`${cardCls} overflow-hidden text-left hover:-translate-y-0.5 hover:shadow-[0_2px_4px_rgba(0,0,0,0.05),0_16px_32px_-12px_rgba(0,0,0,0.22)] transition-all`}
-              >
-                <div className="h-36 bg-[#F8FAFC] flex items-center justify-center overflow-hidden">
-                  {thumb ? (
-                    <img src={thumb} alt={g.name} className="w-full h-full object-cover" loading="lazy" />
-                  ) : (
-                    <TemplateThumb thumbnail={t?.thumbnail} name={t?.name || g.name} ring={t ? t.ring : "#1D2E4A"} size={104} />
-                  )}
-                </div>
-                <div className="p-3.5">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="font-bold text-[15px] text-[#1E293B] leading-snug">{g.name}</p>
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#DBEAFE] text-[#2563EB] text-[10px] font-bold uppercase tracking-wide shrink-0">
-                      <Eye className="w-3 h-3" /> Chỉ xem
-                    </span>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        {OFFLINE_GAME_MANIFEST.map((g) => {
+          const thumb = gameThumbnail(g.id, g.name);
+          return (
+            <div key={g.id} className={`${cardCls} overflow-hidden`}>
+              <div className="h-36 bg-[#F8FAFC] flex items-center justify-center overflow-hidden">
+                {thumb ? (
+                  <img src={thumb} alt={g.name} className="w-full h-full object-cover" loading="lazy" />
+                ) : (
+                  <div className={`w-full h-full bg-gradient-to-br ${g.grad || "from-sky-400 to-blue-500"} flex items-center justify-center text-5xl`} aria-hidden>
+                    {g.icon || "🎮"}
                   </div>
-                  <p className="text-xs text-[#64748B] mt-1">
-                    {[g.subject, g.topic].filter(Boolean).join(" · ") || "Trò chơi học tập"} · {g.questionsCount || 0} câu hỏi
-                  </p>
+                )}
+              </div>
+              <div className="p-3.5">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="font-bold text-[15px] text-[#1E293B] leading-snug">{g.name}</p>
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] text-[10px] font-bold uppercase tracking-wide shrink-0">
+                    Offline
+                  </span>
                 </div>
-              </button>
-            );
-          })}
-        </div>
-      )}
+                <p className="text-xs text-[#64748B] mt-1">
+                  {g.tag || "Thư giãn"}{g.id === "fieldrunner" ? " · 💰 Dùng xu tài khoản" : ""}
+                </p>
+                <button
+                  type="button"
+                  disabled={!canPlay}
+                  onClick={() => navigate(`/offline/${g.id}`)}
+                  className={`${btnPrimarySm} mt-3 !py-2.5 !px-4 !text-[13px] disabled:opacity-60`}
+                >
+                  {canPlay ? (
+                    <><Gamepad2 className="w-4 h-4" /> Chơi ngay</>
+                  ) : (
+                    <><Lock className="w-4 h-4" /> Đang khoá</>
+                  )}
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
 
-      {view && (
-        <Modal onClose={() => setView(null)}>
-          <div className="flex flex-col sm:flex-row gap-5">
-            <div className="shrink-0 mx-auto sm:mx-0">
-              <TemplateThumb thumbnail={thumbFor(view) || tplOf(view)?.thumbnail} name={tplOf(view)?.name || view.name} ring={tplOf(view) ? tplOf(view).ring : "#1D2E4A"} size={168} />
-            </div>
-            <div className="flex-1 min-w-0">
-              <h2 className="font-display text-2xl text-[#1E293B] leading-tight">{view.name}</h2>
-              <p className="text-sm text-[#64748B] mt-0.5">
-                {[view.subject, view.topic].filter(Boolean).join(" · ") || "Trò chơi học tập"}
-              </p>
-              <p className="text-[15px] text-[#334155] mt-3 leading-relaxed">
-                {view.description || "Trò chơi học tập trên EduPlay — bé chọn trò chơi, trả lời câu hỏi và nhận xu thưởng khi làm đúng."}
-              </p>
-              <p className="text-xs text-[#64748B] mt-3">
-                {view.questionsCount || 0} câu hỏi · {view.playMode === "classroom" ? "Chơi theo lớp" : "Chơi một mình"} · {(view.playersCount || 0).toLocaleString()} lượt chơi
-              </p>
-            </div>
-          </div>
-          <div className="mt-5 rounded-2xl bg-[#FEF3C7] border border-amber-200 px-4 py-3.5 flex items-start gap-3">
-            <Lock className="w-5 h-5 text-[#D97706] shrink-0 mt-0.5" />
-            <p className="text-sm text-amber-800 leading-relaxed">
-              Tài khoản <b>phụ huynh</b> chỉ xem giới thiệu, không tự vào chơi được.
-              Muốn chơi cùng bé, hãy nhờ bé đưa <b>mã game</b> rồi nhập mã tại đây.
-            </p>
-          </div>
-          <div className="mt-4 flex flex-wrap gap-2.5">
-            <button type="button" onClick={() => setCodeOpen(true)} className={btnPrimary}>
-              <Ticket className="w-4 h-4" /> Nhập mã game từ bé
-            </button>
-            <button type="button" onClick={() => setView(null)} className={`${btnGhostSm} !py-3 !px-5 !text-sm`}>
-              Đóng
-            </button>
-          </div>
-        </Modal>
-      )}
+      <div className="mt-5 rounded-2xl bg-[#FEF3C7] border border-amber-200 px-4 py-3.5 flex flex-wrap items-center gap-3">
+        <Lock className="w-5 h-5 text-[#D97706] shrink-0" />
+        <p className="text-sm text-amber-800 leading-relaxed flex-1 min-w-[220px]">
+          <b>Game học tập</b> không mở tự do cho phụ huynh — khi bé muốn chơi cùng, bé sẽ đưa <b>mã game</b>, bố/mẹ nhập mã tại đây để vào chơi chung.
+        </p>
+        <button type="button" onClick={() => setCodeOpen(true)} className={btnPrimary}>
+          <Ticket className="w-4 h-4" /> Nhập mã game từ bé
+        </button>
+      </div>
       <EnterCodeModal open={codeOpen} onClose={() => setCodeOpen(false)} onFound={handleInviteFound} />
     </div>
   );
@@ -805,12 +772,12 @@ function ParentHome({ user, showToast }) {
         </>
       )}
 
-      {/* Khám phá trò chơi — chỉ xem, chơi phải có mã mời của bé */}
-      <GamesBrowser />
+      {/* Game offline chơi tự do; game học tập phải có mã mời của bé */}
+      <OfflineGamesBrowser user={user} />
 
       <p className="flex items-start gap-2 text-xs text-[#64748B] mt-8 leading-relaxed">
         <BookOpen className="w-4 h-4 shrink-0 mt-0.5" />
-        Mẹo: phụ huynh có thể mở bài học và trò chơi để xem trước nội dung bé sắp học. Khi bé muốn chơi cùng, bé sẽ đưa mã game để bố/mẹ nhập vào.
+        Mẹo: phụ huynh chơi tự do các game offline ở trên để thư giãn cùng bé. Riêng game học tập, khi bé muốn chơi cùng, bé sẽ đưa mã game để bố/mẹ nhập vào.
       </p>
     </div>
   );

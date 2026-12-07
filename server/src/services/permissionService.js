@@ -6,6 +6,7 @@ import {
   ROLES_SEED_VERSION,
   ROLE_KEYS,
   ALL_ACCESS_PERMISSIONS,
+  STANDALONE_PERMISSIONS,
   BASE_PERMISSIONS,
   getRoleIdentity as getStaticRoleIdentity,
   permissionsToMatrix,
@@ -31,8 +32,11 @@ export const BUILTIN_ROLES = Object.entries(ROLES).map(([key, role]) => ({
   isBuiltIn: true,
   dashboardAccess: !!role.dashboardAccess,
   matrix: permissionsToMatrix(role.permissions),
-  // Quyền `_all` không có ô ma trận → lưu riêng, merge vào `permissions` khi đọc.
-  extraPermissions: role.permissions.filter((p) => ALL_ACCESS_PERMISSIONS.includes(p)),
+  // Quyền không có ô ma trận (toàn quyền `_all` + quyền độc lập kiểu
+  // `games.playOffline`) → lưu riêng, merge vào `permissions` khi đọc.
+  extraPermissions: role.permissions.filter(
+    (p) => ALL_ACCESS_PERMISSIONS.includes(p) || STANDALONE_PERMISSIONS.includes(p)
+  ),
   seedVersion: ROLES_SEED_VERSION,
 }));
 
@@ -95,10 +99,17 @@ function mergePermissions(matrixPerms, extra) {
   return [...new Set([...(matrixPerms || []), ...(Array.isArray(extra) ? extra : [])])];
 }
 
-/** Chỉ nhận các slug `_all` hợp lệ từ client (chống nhét quyền lạ qua API). */
+/** Chỉ nhận các slug hợp lệ từ client: toàn quyền `_all` + quyền độc lập
+ *  (STANDALONE_PERMISSIONS) — chống nhét quyền lạ qua API. */
 function sanitizeExtraPermissions(list) {
   if (!Array.isArray(list)) return [];
-  return [...new Set(list.filter((p) => ALL_ACCESS_PERMISSIONS.includes(p)))];
+  return [
+    ...new Set(
+      list.filter(
+        (p) => ALL_ACCESS_PERMISSIONS.includes(p) || STANDALONE_PERMISSIONS.includes(p)
+      )
+    ),
+  ];
 }
 
 function roleIdentity(role) {
