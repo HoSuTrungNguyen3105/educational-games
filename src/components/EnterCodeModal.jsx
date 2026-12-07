@@ -1,9 +1,9 @@
 import { useState, useRef, useEffect } from 'react'
-import { gameService } from '../services/api.js'
+import { gameService, apiFetch } from '../services/api.js'
 import { Modal, PrimaryButton } from './ui'
 import { Ticket, KeyRound, ArrowRight } from 'lucide-react'
 
-export function EnterCodeModal({ open, onClose, onFound }) {
+export function EnterCodeModal({ open, onClose, onFound, onInviteFound }) {
     const [code, setCode] = useState("");
     const [error, setError] = useState(null);
     const [loading, setLoading] = useState(false);
@@ -25,6 +25,33 @@ export function EnterCodeModal({ open, onClose, onFound }) {
         if (!trimmedCode) return;
         setLoading(true);
         setError(null);
+        // 1) Ưu tiên MÃ PHÒNG do bé mời (phiên chơi học sinh tạo cho phụ
+        //    huynh/người chơi khác). Không phải mã phòng thì lùi về mã vé.
+        if (onInviteFound) {
+            try {
+                const probe = await apiFetch(`/game-invites/by-code/${encodeURIComponent(trimmedCode.toUpperCase())}`);
+                if (probe && probe.sessionId) {
+                    const joined = await apiFetch("/game-invites/join-by-code", {
+                        method: "POST",
+                        body: { code: trimmedCode.toUpperCase() },
+                    });
+                    setLoading(false);
+                    setCode("");
+                    setError(null);
+                    onClose();
+                    onInviteFound(joined || probe);
+                    return;
+                }
+            } catch (err) {
+                if (err && (err.status === 403 || err.status === 409)) {
+                    setLoading(false);
+                    setError(err.message || "Chưa vào được phòng này.");
+                    return;
+                }
+                // Lỗi khác (404/mạng) → thử tiếp bằng mã vé bên dưới.
+            }
+        }
+        // 2) Mã vé của giáo viên (đường cũ)
         try {
             const game = await gameService.getByCode(trimmedCode);
             setLoading(false);
@@ -62,7 +89,7 @@ export function EnterCodeModal({ open, onClose, onFound }) {
                 
                 <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink mb-2">Nhập mã vé trò chơi</h2>
                 <p className="text-sm sm:text-base text-ink/70 mb-6">
-                    Nhập mã vé do giáo viên cung cấp để tham gia trò chơi ngay
+                    Nhập mã vé do giáo viên cung cấp, hoặc mã phòng bé mời chơi cùng, để tham gia trò chơi ngay
                 </p>
 
                 <form onSubmit={submitCode}>
