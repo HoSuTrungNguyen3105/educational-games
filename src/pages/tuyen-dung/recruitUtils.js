@@ -4,6 +4,7 @@
 // và trong file HTML của tab hàng loạt (bản sao chép lệch nhau) — nay gom
 // về một chỗ để hai tab không bao giờ lệch.
 import { apiFetch } from "../../services/api.js";
+import { chat } from "../../services/aiApi.js";
 
 export function clean(s) {
   return String(s || "").replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\uFE0F]/gu, "").trim();
@@ -82,6 +83,37 @@ export function buildBody(info, { name, phone, intro }) {
     "Em xin chân thành cảm ơn!\n\n" +
     "Trân trọng,\n" + n + "\nSĐT/Zalo: " + ph
   );
+}
+
+/** Bóc mảng vị trí từ câu trả lời của AI (JSON thuần, JSON trong ``` hoặc lẫn chữ đều được). */
+export function parsePositionsJson(text) {
+  let txt = String(text || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+  const a = txt.indexOf("["), b = txt.lastIndexOf("]");
+  if (a >= 0 && b > a) txt = txt.slice(a, b + 1);
+  try {
+    const arr = JSON.parse(txt);
+    if (!Array.isArray(arr)) return [];
+    return [...new Set(arr.map((x) => String(x || "").trim()).filter(Boolean))].slice(0, 20);
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Nhờ AI của EduPlay trích TẤT CẢ vị trí đang tuyển trong tin (một tin đăng
+ * nhiều roles cùng lúc là trường hợp chính). Lỗi AI → trả [] để nơi gọi tự
+ * lùi về nhận diện bằng biểu thức thường.
+ */
+export async function extractPositionsWithAi(text) {
+  const post = String(text || "").trim();
+  if (post.length < 40) return [];
+  const res = await chat({
+    message:
+      "Đọc tin tuyển dụng sau và trích xuất TẤT CẢ các vị trí/công việc đang tuyển (mỗi vị trí một mục, giữ nguyên tên vị trí như trong tin, gồm cả công nghệ/ngôn ngữ trong ngoặc nếu có).\n" +
+      "Chỉ trả về DUY NHẤT một JSON dạng mảng chuỗi, ví dụ: [\"Fullstack Developer (PHP)\", \"Drupal Developer\"]. Không thêm chữ nào khác, không dùng markdown.\n\nTIN TUYỂN DỤNG:\n" +
+      post.slice(0, 6000),
+  });
+  return parsePositionsJson(res?.answer || "");
 }
 
 /** Hỏi server: email gửi đã cấu hình chưa + địa chỉ Gmail gửi (để xem trước). */

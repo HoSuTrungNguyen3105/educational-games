@@ -3,7 +3,7 @@ import { chat, AiServiceError } from "../services/aiApi.js";
 import { saveCv, listCvs, getCvBlob, deleteCv } from "../lib/cvStore.js";
 import { extractCvText } from "../lib/cvText.js";
 import "./tuyen-dung.css";
-import { parsePost, buildSubject, buildBody, formatSize, fetchMailConfig, sendApplication } from "./tuyen-dung/recruitUtils.js";
+import { parsePost, buildSubject, buildBody, formatSize, fetchMailConfig, sendApplication, extractPositionsWithAi } from "./tuyen-dung/recruitUtils.js";
 import BulkApply from "./tuyen-dung/BulkApply.jsx";
 import SendPreview from "./tuyen-dung/SendPreview.jsx";
 
@@ -46,6 +46,37 @@ export default function TuyenDungPage() {
   const [previewError, setPreviewError] = useState("");
 
   const info = useMemo(() => parsePost(post), [post]);
+  // AI nhận diện vị trí: một tin có thể đăng NHIỀU roles cùng lúc (regex chỉ
+  // bắt được một). AI trả danh sách → hiện ô chọn; vị trí đang chọn ghi đè
+  // vị trí regex bắt được khi dựng tiêu đề/nội dung thư.
+  const [positions, setPositions] = useState([]);
+  const [positionSel, setPositionSel] = useState("");
+  const [posLoading, setPosLoading] = useState(false);
+  const [posError, setPosError] = useState("");
+  const effInfo = useMemo(
+    () => (positionSel ? { ...info, position: positionSel } : info),
+    [info, positionSel]
+  );
+
+  const runAiPositions = async (text) => {
+    const t = String(text ?? post).trim();
+    if (t.length < 40) { setPosError("Tin quá ngắn để AI nhận diện vị trí."); return; }
+    setPosLoading(true);
+    setPosError("");
+    try {
+      const list = await extractPositionsWithAi(t);
+      setPositions(list);
+      if (list.length) {
+        setPositionSel((prev) => (prev && list.includes(prev) ? prev : list[0]));
+      } else {
+        setPosError("AI không tìm thấy vị trí nào trong tin — trang vẫn dùng vị trí nhận diện tự động (nếu có).");
+      }
+    } catch (e) {
+      setPosError(e?.message || "AI không chạy được — trang vẫn dùng nhận diện tự động.");
+    } finally {
+      setPosLoading(false);
+    }
+  };
 
   // Nạp thông tin đã lưu + danh sách CV + bản nháp
   useEffect(() => {
@@ -104,29 +135,29 @@ export default function TuyenDungPage() {
     }
   }, [post, to, subj, body, name, phone, intro, selectedCv, saveMe]);
 
-  const makeSubject = useCallback(() => buildSubject(info, name), [name, info]);
+  const makeSubject = useCallback(() => buildSubject(effInfo, name), [name, effInfo]);
 
   const makeBody = useCallback(
-    () => buildBody(info, { name, phone, intro }),
-    [name, phone, info, intro]
+    () => buildBody(effInfo, { name, phone, intro }),
+    [name, phone, effInfo, intro]
   );
 
   const fill = useCallback(() => {
-    if (!dirty.current.to) setTo(info.emails[0] || "");
+    if (!dirty.current.to) setTo(effInfo.emails[0] || "");
     if (!dirty.current.subj) setSubj(makeSubject());
     if (!dirty.current.body) setBody(makeBody());
-  }, [info, makeSubject, makeBody]);
+  }, [effInfo, makeSubject, makeBody]);
 
   // Khi dán tin → parse lại + điền email/tiêu đề/nội dung
   useEffect(() => {
     dirty.current = { subj: false, body: false, to: false };
     fill();
-    if (info.emails.length > 1) {
-      setMsg("Có " + info.emails.length + " email trong bài: " + info.emails.join(", ") + ". Đang chọn email đầu tiên, bạn có thể sửa ở ô Gửi đến.");
+    if (effInfo.emails.length > 1) {
+      setMsg("Có " + effInfo.emails.length + " email trong bài: " + effInfo.emails.join(", ") + ". Đang chọn email đầu tiên, bạn có thể sửa ở ô Gửi đến.");
     } else {
       setMsg("Bấm \"Gửi email kèm CV\" để server gửi thư với file CV đính kèm thật. Mở Gmail/Mail thì trình duyệt không tự đính kèm file được.");
     }
-  }, [info, fill]);
+  }, [effInfo, fill]);
 
   // Giữ liên kết mailto/gmail cập nhật
   const gmailHref = useMemo(() => {
@@ -236,8 +267,8 @@ export default function TuyenDungPage() {
         (cvText
           ? "Dựa trên nội dung CV sau để tóm tắt kinh nghiệm/kỹ năng nổi bật nhất: \"" + cvText.slice(0, 1500) + "\". "
           : "Thông tin ứng viên: " + base + ". ") +
-        (info.position ? "Vị trí ứng tuyển: " + info.position + ". " : "") +
-        (info.company ? "Công ty: " + info.company + ". " : "") +
+        (effInfo.position ? "Vị trí ứng tuyển: " + effInfo.position + ". " : "") +
+        (effInfo.company ? "Công ty: " + effInfo.company + ". " : "") +
         "Chỉ trả về đoạn văn, không thêm tiêu đề, không giải thích.";
       const res = await chat({ message: prompt });
       const text = String(res?.answer || "").trim();
@@ -330,10 +361,10 @@ export default function TuyenDungPage() {
   };
 
   const tags = [];
-  if (info.emails.length) tags.push({ k: "Email", v: info.emails.join(", ") });
-  if (info.position) tags.push({ k: "Vị trí", v: info.position });
-  if (info.company) tags.push({ k: "Công ty", v: info.company });
-  if (info.subject) tags.push({ k: "Tiêu đề", v: info.subject });
+  if (effInfo.emails.length) tags.push({ k: "Email", v: effInfo.emails.join(", ") });
+  if (effInfo.position) tags.push({ k: "Vị trí", v: effInfo.position });
+  if (effInfo.company) tags.push({ k: "Công ty", v: effInfo.company });
+  if (effInfo.subject) tags.push({ k: "Tiêu đề", v: effInfo.subject });
 
   const selectedCvMeta = cvs.find((c) => c.id === selectedCv) || null;
 
@@ -353,21 +384,16 @@ export default function TuyenDungPage() {
           onClick={() => setMode("bulk")}>
           📬 Ứng tuyển hàng loạt
         </button>
+        <button type="button" role="tab" aria-selected={mode === "profile"}
+          className={"td-tab" + (mode === "profile" ? " on" : "")}
+          onClick={() => setMode("profile")}>
+          👤 Thông tin của bạn
+        </button>
       </div>
 
-      {mode === "single" && (<>
+      {mode === "profile" && (
       <div className="td-card">
-        <label className="td-label" htmlFor="td-post">1. Dán nội dung tin tuyển dụng</label>
-        <textarea id="td-post" className="td-input td-ta" placeholder="Dán toàn bộ bài đăng tuyển dụng vào đây…" value={post} onChange={(e) => setPost(e.target.value)} />
-        <div className="td-tags">
-          {tags.length
-            ? tags.map((t, i) => <span className="td-tag" key={i}>{t.k}: <b>{esc(t.v)}</b></span>)
-            : <span className="td-note">Chưa nhận diện được gì. Hãy dán nội dung tin tuyển dụng.</span>}
-        </div>
-      </div>
-
-      <div className="td-card">
-        <label className="td-label">2. Thông tin của bạn (được nhớ cho lần sau)</label>
+        <label className="td-label">Thông tin của bạn (được nhớ cho lần sau — dùng chung cho cả tab Ứng tuyển đơn và Ứng tuyển hàng loạt)</label>
         <div className="td-row">
           <div>
             <label className="td-label" htmlFor="td-name">Họ và tên</label>
@@ -387,9 +413,39 @@ export default function TuyenDungPage() {
         </div>
         {aiError && <div className="td-err">{aiError}</div>}
       </div>
+      )}
+
+      {mode === "single" && (<>
+      <div className="td-card">
+        <label className="td-label" htmlFor="td-post">1. Dán nội dung tin tuyển dụng</label>
+        <textarea id="td-post" className="td-input td-ta" placeholder="Dán toàn bộ bài đăng tuyển dụng vào đây…"
+          value={post}
+          onChange={(e) => { setPost(e.target.value); setPositions([]); setPositionSel(""); }}
+          onPaste={() => { setTimeout(() => { const el = document.getElementById("td-post"); if (el && el.value.trim().length >= 40) runAiPositions(el.value); }, 60); }}
+        />
+        <div className="td-tags">
+          {tags.length
+            ? tags.map((t, i) => <span className="td-tag" key={i}>{t.k}: <b>{esc(t.v)}</b></span>)
+            : <span className="td-note">Chưa nhận diện được gì. Hãy dán nội dung tin tuyển dụng.</span>}
+        </div>
+        <div className="td-btns">
+          <button type="button" className="td-btn" onClick={() => runAiPositions()} disabled={posLoading || !post.trim()}>
+            {posLoading ? "AI đang nhận diện…" : "🤖 AI tìm vị trí trong tin"}
+          </button>
+        </div>
+        {posError && <div className="td-err">{posError}</div>}
+        {positions.length > 0 && (
+          <div>
+            <label className="td-label" htmlFor="td-pos">Vị trí ứng tuyển — AI tìm thấy {positions.length} vị trí trong tin, chọn vị trí bạn muốn ứng tuyển</label>
+            <select id="td-pos" className="td-input" value={positionSel} onChange={(e) => setPositionSel(e.target.value)}>
+              {positions.map((p) => <option key={p} value={p}>{p}</option>)}
+            </select>
+          </div>
+        )}
+      </div>
 
       <div className="td-card">
-        <label className="td-label">3. CV của bạn (lưu lại để lần sau không phải tải lại)</label>
+        <label className="td-label">2. CV của bạn (lưu lại để lần sau không phải tải lại)</label>
         {cvs.length === 0 && !cvLoading && (
           <p className="td-note">Chưa có CV nào. Tải lên CV (PDF/ảnh, tối đa 10MB) để lưu lại.</p>
         )}
@@ -420,7 +476,7 @@ export default function TuyenDungPage() {
       </div>
 
       <div className="td-card">
-        <label className="td-label">4. Email sẽ gửi</label>
+        <label className="td-label">3. Email sẽ gửi</label>
         <div id="td-toWrap">
           <label className="td-label" htmlFor="td-to">Gửi đến</label>
           <input id="td-to" className="td-input" placeholder="email@congty.vn" value={to} onChange={(e) => { dirty.current.to = true; setTo(e.target.value); }} />
