@@ -1263,22 +1263,23 @@
 /* ═══════════════════════════════════════════════════════════════════
    MODAL / SHEET
    ═══════════════════════════════════════════════════════════════════ */
+/* Menu popover (2026-12-07): lop phu trong suot chi de bat click ra
+   ngoai dong popover - khong con nen toi/mo nhu modal cu. Popover neo
+   ngay duoi header va mo khi re chuot vao nut Menu. */
 .gq-scrim {
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(20, 30, 55, 0.42);
-  backdrop-filter: blur(2px);
+  background: transparent;
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding: 60px 16px 16px;
+  padding: 76px 16px 16px;
   overflow-y: auto;
-  animation: gqFade 0.18s ease;
 }
 .gq-sheet {
   width: 100%;
-  max-width: 420px;
+  max-width: 860px;
   background: #fff;
   border-radius: 22px;
   box-shadow: 0 18px 50px rgba(20, 30, 55, 0.25);
@@ -1297,7 +1298,7 @@
   border-bottom: 1px solid var(--gq-line);
 }
 .gq-sheet__t { font-size: 15px; font-weight: 800; }
-.gq-sheet__body { padding: 8px; max-height: 70vh; overflow-y: auto; }
+.gq-sheet__body { padding: 8px; max-height: calc(100vh - 190px); overflow-y: auto; }
 .gq-link {
   width: 100%;
   display: flex;
