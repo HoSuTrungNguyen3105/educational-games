@@ -231,6 +231,10 @@ export default function StudentApp({ initialGame, coopSession, onExit, toast, us
           answers: sessionResult.answers || [],
           questionIds: sessionResult.questionIds || null,
           clientScore: sessionResult.score,
+          // Số câu đúng game tự đếm — server chỉ lưu ở field riêng khi ván
+          // không chấm lại được (game HTML không gửi đáp án), cho bản đồ
+          // nhiệt điểm mù tính ở mức chủ đề.
+          clientCorrectAnswers: correct,
           timeUsed: sessionResult.timeUsed,
           gameType: isPlayToWin ? "play-to-win" : "play-to-learn",
           playMode: activeCoopSession ? "multiplayer" : (game?.playMode || "solo"),
