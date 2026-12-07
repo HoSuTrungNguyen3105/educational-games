@@ -1301,8 +1301,10 @@ function startW3() {
     /* ═══ CAMERA ISOMETRIC BÁM THEO BÉ cho sảnh trường (hall/hall2):
        góc chéo từ trên cao như ảnh mẫu, thấy cả 2 tầng cùng lúc — nhưng
        tâm máy BÁM THEO bé + nhìn trước theo hướng đi (đi xuống là thấy
-       phía dưới, đi lên là thấy phía trên) và bé KÉO CHUỘT XOAY được mọi
-       góc. Điều khiển vẫn khớp màn hình vì world.js xoay input theo
+       phía dưới, đi lên là thấy phía trên). Bé KÉO CHUỘT: ngang = xoay
+       quanh sảnh, dọc = nghiêng máy (kéo lên → nhìn trực diện tầng dưới,
+       kéo xuống → nhìn từ trên cao). Điều khiển vẫn khớp màn hình vì
+       world.js xoay input theo
        W3.yaw() — nay trả góc yaw THẬT (mặc định ISO_YAW khi vào sảnh). */
     const ISO_YAW = -0.42, ISO_PIT = 0.60;
     function isoFit() {
@@ -1321,17 +1323,21 @@ function startW3() {
         can:   { zoom: 19.0, pit: .34, ty: 1.00 },
     };
 
-    let yaw = 0, yawT = 0, pit = .12, drag = 0, dragId = null, dragX = 0, settled = false;
+    let yaw = 0, yawT = 0, pit = .12, pitT = .12, drag = 0, dragId = null, dragX = 0, dragY = 0, settled = false;
     let camTy0 = 1.35;
 
     stage.addEventListener("pointerdown", (e) => {
         if (open_ || e.button) return;
-        dragId = e.pointerId; dragX = e.clientX;
+        dragId = e.pointerId; dragX = e.clientX; dragY = e.clientY;
         try { stage.setPointerCapture(dragId); } catch (err) { }
     });
     stage.addEventListener("pointermove", (e) => {
         if (e.pointerId !== dragId) return;
         yawT -= (e.clientX - dragX) * .006; dragX = e.clientX; drag = 1.2;
+        // Sảnh: kéo DỌC = nghiêng máy — kéo LÊN: hạ máy xuống nhìn TRỰC DIỆN
+        // tầng dưới; kéo XUỐNG: nâng máy nhìn từ trên cao xuống.
+        if (sc === "hall" || sc === "hall2") pitT = Math.max(.08, Math.min(1.35, pitT + (e.clientY - dragY) * .005));
+        dragY = e.clientY;
     });
     const endDrag = (e) => { if (e.pointerId === dragId) dragId = null; };
     stage.addEventListener("pointerup", endDrag);
@@ -1377,7 +1383,7 @@ function startW3() {
         teacherObj._kid = null;
         flowers.forEach(f => { f._s = null; });
         settled = false; yawT = yaw;
-        if (sc === "hall" || sc === "hall2") { yaw = yawT = ISO_YAW; }
+        if (sc === "hall" || sc === "hall2") { yaw = yawT = ISO_YAW; pitT = ISO_PIT; }
         syncKids(true);
     }
 
@@ -1416,7 +1422,7 @@ function startW3() {
 
         const easeCam = settled ? Math.min(1, dt * 3.4) : 1;
         orthoH += (targetZoom - orthoH) * easeCam;
-        pit    += ((iso ? ISO_PIT : view.pit) - pit)   * easeCam;
+        pit    += ((iso ? pitT : view.pit) - pit)   * easeCam;
         camTy0 += ((iso ? 1.5 : view.ty)     - camTy0) * easeCam;
         updateFrustum();
 
