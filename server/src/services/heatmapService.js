@@ -10,10 +10,11 @@
 //      KHÔNG được lưu trước đợt này. Từ đợt này `completePlay` lưu thêm
 //      `breakdown` [{ questionId, isCorrect, timeSpent? }] nên ván MỚI dần
 //      có thống kê từng câu; ván cũ chỉ đóng góp ở mức game/chủ đề.
-//      Bỏ qua result `verified === false` (điểm client tự khai, server không
-//      chấm — gồm cả đường fallback của completePlay vốn ghi correctAnswers=0
-//      dù học sinh không hề sai) và result `source === "assignment"` (đã tính
-//      qua submissions, tránh đếm trùng).
+//      Result `verified === false` (game không gửi đáp án từng câu, server
+//      không chấm lại được) vẫn được tính ở MỨC CHỦ ĐỀ bằng số câu đúng game
+//      tự báo (Nguyên chốt 07/12/2026) — không thống kê từng câu. Result
+//      `source === "assignment"` bỏ qua (đã tính qua submissions, tránh
+//      đếm trùng).
 //
 // Trục "Chủ đề / Kỹ năng" lấy từ taxonomy THẬT, theo thứ tự ưu tiên:
 //   category của câu ngân hàng → nhãn môn của câu ngân hàng →
@@ -227,13 +228,30 @@ export async function getClassHeatmap({ classId, requester }) {
     for (const r of results) {
       if (!studentSet.has(r.userId)) continue;
       if (r.source === "assignment") continue; // đã tính qua submissions
-      if (r.verified === false) continue; // điểm client tự khai — không chấm thật
       if (!r.gameId) continue;
       const g = gameByAnyId.get(String(r.gameId));
       const label = g ? gameTopicLabel(g) : "Trò chơi";
       ensureTopic(label);
       const cell = cellFor(r.userId, label);
       const total = Number(r.totalQuestions) || 0;
+      if (r.verified === false) {
+        // Ván chơi tự do game KHÔNG gửi đáp án từng câu → server không chấm
+        // lại được. Nguyên chốt 07/12: vẫn tính vào bản đồ nhiệt ở MỨC CHỦ
+        // ĐỀ bằng số câu đúng game tự báo (clientCorrectAnswers; các dòng
+        // offline-sync dùng correctAnswers client đã khai) — KHÔNG thống
+        // kê từng câu, KHÔNG tính là dữ liệu đã xác thực ở nơi khác.
+        // Dòng fallback CŨ (chưa có clientCorrectAnswers, correctAnswers đã
+        // bị ghi 0) thì bỏ qua: không có số đáng tin, tính vào sẽ oan 0%.
+        const hasReported = r.clientCorrectAnswers != null || r.source === "offline-sync";
+        if (!hasReported) continue;
+        const reported = Number(r.clientCorrectAnswers ?? r.correctAnswers) || 0;
+        cell.answered += total;
+        cell.correct += Math.max(0, Math.min(total, reported));
+        cell.sessions += 1;
+        cell.unverifiedSessions = (cell.unverifiedSessions || 0) + 1;
+        if (Number(r.completionTime) > 0 && total > 0) addTiming(cell, Number(r.completionTime), total);
+        continue;
+      }
       const correct = Number(r.correctAnswers) || 0;
       cell.answered += total;
       cell.correct += correct;
@@ -275,6 +293,7 @@ export async function getClassHeatmap({ classId, requester }) {
       correct: cell.correct,
       accuracy,
       sessions: cell.sessions,
+      unverifiedSessions: cell.unverifiedSessions || 0,
       avgResponseSec,
       level: levelFor({ answered: cell.answered, accuracy, avgResponseSec, classAvgResponseSec }),
     };
