@@ -84,7 +84,6 @@ export async function registerParent({ username, email, password, name, linkCode
   const pub = await createUser({ username, email, password, name, role: "parent" });
   if (student) {
     await getCollection(LINKS).insertOne({
-      _id: uid("plink"),
       id: uid("plink"),
       parentId: pub.id,
       studentId: student.id,
@@ -105,7 +104,6 @@ export async function linkByCode(parentId, code) {
   const existing = await col.findOne({ parentId, studentId: student.id });
   if (existing) throw httpError("Bạn đã liên kết với học sinh này rồi", 409);
   const doc = {
-    _id: uid("plink"),
     id: uid("plink"),
     parentId,
     studentId: student.id,

@@ -15,6 +15,14 @@ import * as friendService from "./friendService.js";
 const COLLECTION = "userBlocks";
 
 import { uid } from "../utils/id.js";
+/** Bỏ `_id` khỏi response: bản ghi chặn chỉ còn MỘT định danh `id` (trước đây doc
+ *  mang 2 uid khác nhau ở `_id` và `id` — cùng lỗi đã sửa ở assignments). */
+function publicBlock(doc) {
+  if (!doc) return doc;
+  const { _id: _mongoId, ...rest } = doc;
+  return rest;
+}
+
 
 /** Có ai trong hai người đã chặn người kia không? (dùng cho chat + kết bạn) */
 export async function isBlockedBetween(a, b) {
@@ -31,7 +39,7 @@ export async function isBlockedBetween(a, b) {
 /** Bản ghi chặn do CHÍNH meId tạo với otherId (null nếu chưa chặn). */
 export async function getOwnBlock(meId, otherId) {
   if (!otherId || meId === otherId) return null;
-  return getCollection(COLLECTION).findOne({ blockerId: meId, blockedId: otherId });
+  return publicBlock(await getCollection(COLLECTION).findOne({ blockerId: meId, blockedId: otherId }));
 }
 
 /**
@@ -61,7 +69,6 @@ export async function blockUser(meId, otherId) {
   }
 
   const doc = {
-    _id: uid("blk"),
     id: uid("blk"),
     blockerId: meId,
     blockedId: otherId,
