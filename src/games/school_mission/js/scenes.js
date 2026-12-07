@@ -479,18 +479,18 @@ function drawOut() {
 }
 
 function drawHall(f = 1) {
-    const w = 2500;
+    const w = 3400;
 
     // Sàn nhà
-    const fl = g.createLinearGradient(0, 170, 0, 560);
+    const fl = g.createLinearGradient(0, 170, 0, 1100);
     fl.addColorStop(0, "#ecdfc6");
     fl.addColorStop(1, "#d9c7a4");
     g.fillStyle = fl;
-    g.fillRect(0, 170, w, 390);
+    g.fillRect(0, 170, w, 930);
 
     g.fillStyle = "rgba(0,0,0,.05)";
-    for (let i = 0; i < 42; i++) {
-        for (let j = 0; j < 7; j++) {
+    for (let i = 0; i < 57; i++) {
+        for (let j = 0; j < 16; j++) {
             if ((i + j) % 2) g.fillRect(i * 60, 170 + j * 60, 60, 60);
         }
     }
@@ -510,7 +510,7 @@ function drawHall(f = 1) {
 
     // Tầng 2: cửa sổ lớn nhìn ra sân trường
     if (f == 2) {
-        [200, 700, 1800, 2300].forEach(wx => {
+        [250, 1200, 2200, 3100].forEach(wx => {
             rr(wx, 36, 130, 72, 8, "#fff");
             rr(wx + 8, 44, 114, 56, 5, "#9fd8ff");
             g.fillStyle = "#fff";
@@ -544,14 +544,14 @@ function drawHall(f = 1) {
         tx(r.e + " " + r.n, dx, 23, 14, "#fff");
     });
 
-    tx(f == 1 ? "Chào mừng đến Trường Vui Vẻ 🎒" : "Góc Thư Viện — Tầng 2 📚", 1250, 62, 22, f == 1 ? "#c0504d" : "#8e5a1e");
+    tx(f == 1 ? "Chào mừng đến Trường Vui Vẻ 🎒" : "Góc Thư Viện — Tầng 2 📚", 1700, 62, 22, f == 1 ? "#c0504d" : "#8e5a1e");
 
     // Chậu cây cảnh
     g.font = "40px serif";
-    [220, 700, 1250, 1800, 2350].forEach(x => g.fillText("🪴", x, 170));
+    [250, 900, 1700, 2500, 3250].forEach(x => g.fillText("🪴", x, 170));
 
     // Cầu thang ở HAI đầu hành lang
-    [95, 2360].forEach(sx0 => {
+    [95, 3165].forEach(sx0 => {
         g.fillStyle = "rgba(0,0,0,.1)";
         g.fillRect(sx0, 170, 140, 250);
         for (let i = 0; i < 6; i++) {
@@ -572,20 +572,20 @@ function drawHall(f = 1) {
     if (f == 1) {
         KSS.forEach((k) => {
             const dx = DXS[k], r = RM[k];
-            rg(dx - 55, 452, 160, 108, 6, "#9a6236");
-            rr(dx - 55, 452, 160, 30, 6, "#2c3e66");
-            tx(r.e + " " + r.n, dx + 25, 472, 13, "#fff");
+            rg(dx - 55, 992, 160, 108, 6, "#9a6236");
+            rr(dx - 55, 992, 160, 30, 6, "#2c3e66");
+            tx(r.e + " " + r.n, dx + 25, 1012, 13, "#fff");
         });
-        rg(1170, 446, 160, 114, 6, "#7a4a2a");
-        rr(1170, 446, 160, 30, 6, "#2c3e66");
-        tx("🚪 Cổng chính", 1250, 466, 13, "#fff");
+        rg(1560, 986, 280, 114, 6, "#7a4a2a");
+        rr(1560, 986, 280, 30, 6, "#2c3e66");
+        tx("🚪 Cổng chính", 1700, 1006, 13, "#fff");
     }
 
     // Ánh sáng chiếu vào
     for (let i = 0; i < 7; i++) {
         g.fillStyle = "rgba(255,240,170,.35)";
         g.beginPath();
-        g.ellipse(100 + i * 250, 300, 90, 30, 0, 0, 7);
+        g.ellipse(150 + i * 500, 320, 90, 30, 0, 0, 7);
         g.fill();
     }
 }

@@ -719,20 +719,21 @@ function startW3() {
 
     /* ══════ HÀNH LANG ══════ */
     function buildHall(level) {
-        /* ═══ SẢNH TRƯỜNG LỚN 2500×560 (Nguyên chốt 07/12 đợt 2): dựng CẢ HAI
-           TẦNG trong cùng một khung hình — tầng 1 (sảnh dài, 4 lớp KS ở tường
-           bắc + 2 phòng năng khiếu KSS ở mặt nam, bảng tin, bồn hoa, CỔNG
-           CHÍNH ở giữa mặt nam) + ban công tầng 2 chạy dọc tường bắc (thư
-           viện, Lớp 2A, Lớp 1B) + HAI cầu thang ở hai đầu. Mặt nam là tường
-           thấp kiểu diorama + khung cửa cao để không che tầm nhìn; camera
-           isometric BÁM THEO bé nằm ở frame(). Cửa thật: tầng 1 = KS (bắc)
-           + KSS (nam), tầng 2 = thư viện; Lớp 2A/1B là cửa trang trí. ═══ */
+        /* ═══ SẢNH THÔNG TẦNG KIỂU TRƯỜNG THẬT (Nguyên chốt 07/12 đợt 3, theo
+           ảnh mẫu trường học): sảnh 3400×1100 — giữa là khoảng sân trong
+           rộng, HAI DÃY PHÒNG ở cả hai phía: dãy BẮC (4 lớp KS tầng 1 + thư
+           viện và Lớp 2A/1B tầng 2) và dãy NAM (Âm nhạc, Tin học, Mỹ thuật,
+           Phòng Giáo viên tầng 1 + Lớp 3A/3B tầng 2); BAN CÔNG tầng 2 chạy
+           dọc CẢ HAI dãy nhìn xuống sảnh; BỐN CẦU THANG ở hai đầu × hai
+           dãy; CỔNG CHÍNH ở giữa mặt nam + cửa tây ra sân; vườn hoa dài
+           giữa sảnh. Camera bám theo bé + kéo ngang xoay, kéo dọc nghiêng
+           (trực diện tầng dưới / từ trên cao) ở frame(). ═══ */
         scene.background = new THREE.Color(0xf3e9d2);
         scene.fog = null;
         openField("#e9dfc9", "#f3e9d2");
-        const yWall = 195, F2 = 2.34, TOP = 5.5, BALC = 330;
+        const yWall = 195, yWallS = WH - 195, F2 = 2.34, TOP = 5.5, BALC = 330, BALCS = WH - 330;
 
-        // Sàn sảnh tầng 1: gạch bóng màu kem + ô điểm xanh xám (giữ như cũ)
+        // Sàn sảnh: gạch bóng màu kem + ô điểm xanh xám + dải chân tường hai phía
         ground((cx, S) => {
             const gr = cx.createLinearGradient(0, uY(420, S), 0, uY(170, S));
             gr.addColorStop(0, "#ddd2b8"); gr.addColorStop(1, "#f4ecd9");
@@ -748,12 +749,20 @@ function startW3() {
             wrect(cx, 0, 210, WW, 26, "#d7e6f7", S);
             wrect(cx, 0, 236, WW, 54, "#fdf6e3", S);
             wrect(cx, 0, 290, WW, 26, "#d7e6f7", S);
+            wrect(cx, 0, WH - 316, WW, 26, "#d7e6f7", S);
+            wrect(cx, 0, WH - 290, WW, 54, "#fdf6e3", S);
+            wrect(cx, 0, WH - 236, WW, 26, "#d7e6f7", S);
+            wrect(cx, 0, WH - 174, WW, 8, "#8b6b4a", S);
+            wrect(cx, 1100, 600, 1200, 90, "#e6d9bd", S);
         }, 2048);
 
-        // Khối thân trường phía sau tường bắc (2 tầng) + mái viền trên cùng
+        // Khối thân trường phía sau tường bắc + phía sau tường nam + mái viền
         cube(WW / W3PX, TOP, yWall / W3PX, 0xf3e3c2, 0, TOP / 2, zOf(yWall / 2));
         cube(WW / W3PX, .2, yWall / W3PX + .8, 0xd9b98a, 0, TOP + .1, zOf(yWall / 2));
         cube(WW / W3PX, .34, .55, 0xd9b98a, 0, TOP + .3, zOf(yWall) + .1);
+        // (Phía nam KHÔNG dựng khối thân trường: camera mặc định ở phía
+        // nam — khối đặc cao 5.5 sẽ che hết nội thất, đúng bài học diorama
+        // "phía gần để thấp/mở, phía xa mới dựng khối".)
 
         // ── Tường bắc TẦNG 1: các đoạn tường + cửa thật của 4 lớp (KS) ──
         const doors1 = KS.map(k => ({ x: DX[k] + 25, w: 160, hex: hexOf(RM[k].c), label: RM[k].e + " " + RM[k].n }));
@@ -771,17 +780,16 @@ function startW3() {
         });
         if (cur < WW) cube((WW - cur) / W3PX, F2, .34, 0xf8ecd2, xOf((cur + WW) / 2), F2 / 2, zOf(yWall));
 
-        // ── Sàn BAN CÔNG tầng 2 + cột đỡ + lan can dọc mép nam ──
-        const slabW = (2360 - 235) / W3PX, slabCx = xOf((235 + 2360) / 2);
+        // ── Ban công BẮC tầng 2: sàn + cột đỡ + lan can dọc mép nam ──
+        const slabW = (3165 - 235) / W3PX, slabCx = xOf(1700);
         cube(slabW, .28, (BALC - yWall) / W3PX, 0xead9b8, slabCx, F2 - .14, zOf((yWall + BALC) / 2));
         cube(slabW, .36, .12, 0xd9b98a, slabCx, F2 - .18, zOf(BALC) + .05);
-        [340, 765, 1190, 1615, 2040].forEach(x => cube(.24, F2, .24, 0xf3e3c2, xOf(x), F2 / 2, zOf(BALC) - .12));
-        for (let x = 250; x <= 2345; x += 65) cube(.07, .78, .07, 0x8fb6dd, xOf(x), F2 + .39, zOf(BALC));
+        [360, 850, 1340, 1830, 2320, 2810].forEach(x => cube(.24, F2, .24, 0xf3e3c2, xOf(x), F2 / 2, zOf(BALC) - .12));
+        for (let x = 250; x <= 3150; x += 65) cube(.07, .78, .07, 0x8fb6dd, xOf(x), F2 + .39, zOf(BALC));
         cube(slabW, .09, .13, 0x6ea8d8, slabCx, F2 + .8, zOf(BALC));
         cube(slabW, .06, .09, 0x8fb6dd, slabCx, F2 + .42, zOf(BALC));
 
-        // ── Tường bắc TẦNG 2: tường liền + cửa thư viện (thật) + 2 cửa lớp
-        //    trang trí + cửa sổ — tất cả áp trên mặt tường ──
+        // ── Tường bắc TẦNG 2: cửa thư viện (thật) + Lớp 2A/1B + cửa sổ ──
         cube(WW / W3PX, TOP - F2, .3, 0xf8ecd2, 0, (F2 + TOP) / 2, zOf(yWall));
         function surfaceDoor(x, hex, label) {
             const px = xOf(x), pz = zOf(yWall) + .22;
@@ -792,14 +800,42 @@ function startW3() {
             s.position.set(px, F2 + 2.82, pz + .12); props.add(s);
         }
         surfaceDoor(DX.lib + 25, hexOf(RM.lib.c), "📚 Thư viện");
-        surfaceDoor(550, 0x74b9ff, "Lớp 2A");
-        surfaceDoor(1950, 0x55b36a, "Lớp 1B");
-        [200, 800, 1700, 2300].forEach(x => {
+        surfaceDoor(700, 0x74b9ff, "Lớp 2A");
+        surfaceDoor(2700, 0x55b36a, "Lớp 1B");
+        [250, 1200, 2200, 3100].forEach(x => {
             cube(2.2, 1.7, .14, 0xffffff, xOf(x), F2 + 1.85, zOf(yWall) + .17);
             cube(2.0, 1.5, .18, 0x9fd8ff, xOf(x), F2 + 1.85, zOf(yWall) + .18);
         });
 
-        // ── Băng rôn lớn treo ở mặt trước ban công, giữa sảnh ──
+        // ── Ban công NAM tầng 2 (gương của ban công bắc qua tâm sảnh) ──
+        cube(slabW, .28, (845 - BALCS) / W3PX, 0xead9b8, slabCx, F2 - .14, zOf((BALCS + 845) / 2));
+        cube(slabW, .36, .12, 0xd9b98a, slabCx, F2 - .18, zOf(BALCS) - .05);
+        [360, 850, 1340, 1830, 2320, 2810].forEach(x => cube(.24, F2, .24, 0xf3e3c2, xOf(x), F2 / 2, zOf(BALCS) + .12));
+        for (let x = 250; x <= 3150; x += 65) cube(.07, .78, .07, 0x8fb6dd, xOf(x), F2 + .39, zOf(BALCS));
+        cube(slabW, .09, .13, 0x6ea8d8, slabCx, F2 + .8, zOf(BALCS));
+        cube(slabW, .06, .09, 0x8fb6dd, slabCx, F2 + .42, zOf(BALCS));
+
+        // ── Mép nam TẦNG 2: lan can thấp + khung cửa Lớp 3A/3B dựng trên
+        // ban công + ô cửa sổ mảnh — KHÔNG tường đặc (sẽ che tầng 1 dãy
+        // nam khỏi camera phía nam, xem ghi chú ở khối thân trường). ──
+        cube(WW / W3PX, .4, .24, 0xf8ecd2, 0, F2 + .2, zOf(845));
+        function balconyDoorS(x, hex, label) {
+            const px = xOf(x), pz = zOf(838);
+            cube(.2, 2.3, .26, hex, px - 1.85, F2 + 1.15, pz);
+            cube(.2, 2.3, .26, hex, px + 1.85, F2 + 1.15, pz);
+            cube(3.9, .22, .26, hex, px, F2 + 2.4, pz);
+            cube(3.3, 2.3, .12, hex, px, F2 + 1.15, pz);
+            const sd = sign(label, "#fff6d6", 40, 512, 110, .8);
+            sd.position.set(px, F2 + 2.85, pz - .3); props.add(sd);
+        }
+        balconyDoorS(900, 0xff9f43, "Lớp 3A");
+        balconyDoorS(2500, 0xa55eea, "Lớp 3B");
+        [400, 1500, 2000, 3000].forEach(x => {
+            cube(1.7, 1.4, .1, 0xffffff, xOf(x), F2 + 1.8, zOf(838));
+            cube(1.5, 1.2, .12, 0x9fd8ff, xOf(x), F2 + 1.8, zOf(838) - .01);
+        });
+
+        // ── Băng rôn lớn treo ở mặt trước CẢ HAI ban công, giữa sảnh ──
         const bannerTex = tex(1024, 256, (cx, w, h) => {
             cx.fillStyle = "#fff8ea"; cx.fillRect(0, 0, w, h);
             cx.strokeStyle = "#7fb2e5"; cx.lineWidth = 12;
@@ -813,10 +849,15 @@ function startW3() {
         });
         const banner = new THREE.Mesh(new THREE.PlaneGeometry(9.4, 2.35),
             new THREE.MeshBasicMaterial({ map: bannerTex, transparent: true }));
-        banner.position.set(xOf(1250), F2 + 1.3, zOf(BALC) + .2);
+        banner.position.set(xOf(1700), F2 + 1.3, zOf(BALC) + .2);
         props.add(banner);
+        const banner2 = new THREE.Mesh(new THREE.PlaneGeometry(9.4, 2.35),
+            new THREE.MeshBasicMaterial({ map: bannerTex, transparent: true }));
+        banner2.position.set(xOf(1700), F2 + 1.3, zOf(BALCS) - .2);
+        banner2.rotation.y = Math.PI;
+        props.add(banner2);
 
-        // ── Bảng tin đứng tự do ở góc tây tầng 1 ──
+        // ── Bảng tin đứng tự do ở phía tây sảnh ──
         const boardTex = tex(512, 288, (cx, w, h) => {
             cx.fillStyle = "#7fb2e5"; cx.fillRect(0, 0, w, h);
             cx.fillStyle = "#fdfdf5"; cx.fillRect(14, 58, w - 28, h - 72);
@@ -833,38 +874,45 @@ function startW3() {
         });
         const board = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.9),
             new THREE.MeshBasicMaterial({ map: boardTex, transparent: true }));
-        board.position.set(xOf(420), 1.25, zOf(452));
+        board.position.set(xOf(420), 1.25, zOf(500));
         props.add(board);
-        cube(.12, 1.2, .12, 0x8b6b4a, xOf(420) - 1.4, .6, zOf(452));
-        cube(.12, 1.2, .12, 0x8b6b4a, xOf(420) + 1.4, .6, zOf(452));
+        cube(.12, 1.2, .12, 0x8b6b4a, xOf(420) - 1.4, .6, zOf(500));
+        cube(.12, 1.2, .12, 0x8b6b4a, xOf(420) + 1.4, .6, zOf(500));
         const boardSign = sign("📌 Bảng tin", "#fff6d6", 40, 512, 110, .66);
-        boardSign.position.set(xOf(420), 2.5, zOf(452)); props.add(boardSign);
+        boardSign.position.set(xOf(420), 2.5, zOf(500)); props.add(boardSign);
 
-        // ── Bồn hoa giữa sảnh + biển khẩu hiệu ──
-        const planX = xOf(1250), planZ = zOf(452);
-        cube(5.2, .5, 1.25, 0xe3dac6, planX, .25, planZ);
-        cube(5.0, .18, 1.05, 0x77b06a, planX, .56, planZ);
-        [[-1.9, "🌷"], [-.9, "🌼"], [.1, "🌸"], [1.1, "🌻"], [2.0, "🌷"]].forEach(([o, e]) => {
-            const s = emojiSprite(e, .62);
-            s.position.set(planX + o, .95, planZ); props.add(s);
+        // ── Vườn hoa dài giữa sảnh (3 bồn nối nhau) + cây + khẩu hiệu ──
+        [1150, 1550, 1950].forEach((gx) => {
+            const planX = xOf(gx + 175), planZ = zOf(640);
+            cube(7.8, .5, 1.25, 0xe3dac6, planX, .25, planZ);
+            cube(7.6, .18, 1.05, 0x77b06a, planX, .56, planZ);
+        });
+        [[1250, "🌷", .62, .95], [1500, "🌼", .62, .95], [1700, "🌳", 1.5, 1.5], [1900, "🌻", .62, .95], [2150, "🌷", .62, .95]].forEach(([x, e, sz, sy]) => {
+            const s = emojiSprite(e, sz);
+            s.position.set(xOf(x), sy, zOf(640)); props.add(s);
         });
         const motto = sign("💖 Cùng nhau học tập thật tốt!", "#fff6d6", 40, 640, 110, .8);
-        motto.position.set(planX, 1.62, planZ + .1);
+        motto.position.set(xOf(1700), 1.62, zOf(640) + .1);
         props.add(motto);
 
-        // ── Ghế băng dưới ban công + cây xanh hai tầng ──
-        [[480, 800], [1700, 2020]].forEach(([a, b]) => {
-            const w = (b - a) / W3PX, cx0 = xOf((a + b) / 2), cz0 = zOf(yWall) + .32;
+        // ── Ghế băng + cây xanh ở cả hai dãy, cả hai tầng ──
+        [[480, 800, zOf(yWall) + .32], [2580, 2900, zOf(yWall) + .32],
+         [480, 800, zOf(yWallS) - .32], [2580, 2900, zOf(yWallS) - .32]].forEach(([a, b, cz0]) => {
+            const w = (b - a) / W3PX, cx0 = xOf((a + b) / 2);
             cube(w, 1.55, .5, 0x8fc7e8, cx0, .78, cz0);
             cube(w + .08, .12, .56, 0xd6ecfb, cx0, 1.6, cz0);
             for (let k = 1; k < 4; k++)
-                cube(.05, 1.35, .02, 0xffffff, xOf(a + (b - a) * k / 4), .78, cz0 + .26);
+                cube(.05, 1.35, .02, 0xffffff, xOf(a + (b - a) * k / 4), .78, cz0 + (cz0 < 0 ? .26 : -.26));
         });
-        [220, 700, 1250, 1800, 2350].forEach(x => {
+        [250, 900, 1700, 2500, 3250].forEach(x => {
             const s = emojiSprite("🪴", .8);
             s.position.set(xOf(x), .45, zOf(208)); props.add(s);
         });
-        [[500, 222], [2000, 222]].forEach(([x, y]) => {
+        [250, 900, 2600, 3250].forEach(x => {
+            const s = emojiSprite("🪴", .8);
+            s.position.set(xOf(x), .45, zOf(892)); props.add(s);
+        });
+        [[600, 222], [2800, 222], [600, 878], [2800, 878]].forEach(([x, y]) => {
             const s = emojiSprite("🪴", .75);
             s.position.set(xOf(x), F2 + .5, zOf(y)); props.add(s);
         });
@@ -876,10 +924,11 @@ function startW3() {
         cube(.34, TOP, (WH - 350) / W3PX, 0xf8ecd2, wx, TOP / 2, zOf((350 + WH) / 2));
         cube(.34, TOP - 2.4, 100 / W3PX, 0xf8ecd2, wx, (TOP + 2.4) / 2, zOf(300));
         cube(.3, 2.4, 100 / W3PX, 0x9fd8ff, wx + .04, 1.2, zOf(300));
-        // ── Mặt NAM: tường thấp kiểu diorama (không che tầm nhìn) + 2 cửa
-        //    lớp năng khiếu (Âm nhạc, Mỹ thuật) + CỔNG CHÍNH ở giữa ──
-        const yS = WH - 10;
-        [[0, 495], [655, 1130], [1370, 1895], [2055, WW]].forEach(([a, b]) => {
+
+        // ── Mặt NAM tầng 1: tường thấp kiểu diorama + 4 cửa phòng (KSS:
+        //    Âm nhạc, Tin học, Mỹ thuật, Giáo viên) + CỔNG CHÍNH ở giữa ──
+        const yS = yWallS;
+        [[0, 545], [705, 1095], [1255, 1560], [1840, 2195], [2355, 2745], [2905, WW]].forEach(([a, b]) => {
             const wpx = (b - a) / W3PX, cxp = xOf((a + b) / 2);
             cube(wpx, 1.05, .14, 0xf3e3c2, cxp, .52, zOf(yS));
             cube(wpx, .09, .2, 0xd9b98a, cxp, 1.09, zOf(yS));
@@ -894,47 +943,50 @@ function startW3() {
             const sd = sign(label, "#fff6d6", 40, 512, 110, .72);
             sd.position.set(px, 2.85, pz - .3); sd.rotation.y = Math.PI; props.add(sd);
         }
-        southDoor(DXS.mus + 25, hexOf(RM.mus.c), RM.mus.e + " " + RM.mus.n);
-        southDoor(DXS.art + 25, hexOf(RM.art.c), RM.art.e + " " + RM.art.n);
-        const ePx = xOf(1250), ePz = zOf(yS);
+        KSS.forEach(k => southDoor(DXS[k] + 25, hexOf(RM[k].c), RM[k].e + " " + RM[k].n));
+        const ePx = xOf(1700), ePz = zOf(yS);
         cube(.34, 2.9, .4, 0xf8ecd2, ePx - 2.9, 1.45, ePz);
         cube(.34, 2.9, .4, 0xf8ecd2, ePx + 2.9, 1.45, ePz);
         cube(6.1, .34, .42, 0xd9b98a, ePx, 3.05, ePz);
         const eSign = sign("🚪 Cổng chính · Ra sân trường", "#fff3c4", 36, 640, 110, .8);
         eSign.position.set(ePx, 2.5, ePz - .3); eSign.rotation.y = Math.PI; props.add(eSign);
-        cube(4.6, .05, 1.5, 0xd96a5a, ePx, .03, zOf(505));
-        [1080, 1420].forEach(x => {
+        cube(4.6, .05, 1.5, 0xd96a5a, ePx, .03, zOf(855));
+        [1520, 1880].forEach(x => {
             const s2 = emojiSprite("🪴", .85);
-            s2.position.set(xOf(x), .5, zOf(520)); props.add(s2);
+            s2.position.set(xOf(x), .5, zOf(880)); props.add(s2);
         });
         cube(WW / W3PX, .16, .1, 0xd9b98a, 0, .08, zOf(yWall) + .06);
+        cube(WW / W3PX, .16, .1, 0xd9b98a, 0, .08, zOf(yWallS) - .06);
 
-        // ── HAI CẦU THANG hai đầu sảnh: 10 bậc đặc + chiếu nghỉ + lan can.
-        // Khớp logic js/world.js: ô đông x 2360–2500, ô tây x 95–235, chân
-        // y≈398, đỉnh y≈208, tổng cao 2.34 — bé tự đi bộ lên từng bậc. ──
-        function buildStairs(cxPx, railSides) {
+        // ── BỐN CẦU THANG ở hai đầu × hai dãy. dir=1: dãy BẮC (chân y≈398,
+        // đỉnh y≈208); dir=-1: dãy NAM (chân y≈702, đỉnh y≈892) — gương qua
+        // tâm sảnh. Khớp logic js/world.js (STAIRS). ──
+        function buildStairs(cxPx, railSides, dir) {
             const sx = xOf(cxPx), steps = 10, rise = F2 / steps, runPx = (398 - 208) / steps;
+            const zy = (i) => dir > 0 ? 398 - i * runPx - runPx / 2 : 702 + i * runPx + runPx / 2;
             for (let i = 0; i < steps; i++) {
                 const topY = (i + 1) * rise;
                 cube(3.1, topY, runPx / W3PX + .06, i % 2 ? 0xdcc7a2 : 0xe9dab9,
-                    sx, topY / 2, zOf(398 - i * runPx - runPx / 2));
-                cube(3.14, .07, .1, 0x9db8dd, sx, topY - .035, zOf(398 - i * runPx - 2));
+                    sx, topY / 2, zOf(zy(i)));
+                cube(3.14, .07, .1, 0x9db8dd, sx, topY - .035, zOf(dir > 0 ? 398 - i * runPx - 2 : 702 + i * runPx + 2));
             }
-            cube(3.1, F2, (208 - 192) / W3PX + .1, 0xe9dab9, sx, F2 / 2, zOf(200));
+            cube(3.1, F2, (208 - 192) / W3PX + .1, 0xe9dab9, sx, F2 / 2, zOf(dir > 0 ? 200 : 900));
             railSides.forEach(side => {
                 for (let i = 0; i < steps; i++) {
-                    const topY = (i + 1) * rise, zz = zOf(398 - i * runPx - runPx / 2);
-                    if (i % 2 === 0) cube(.09, .8, .09, 0x8fb6dd, sx + side * 1.6, topY + .4, zz);
-                    cube(.11, .11, runPx / W3PX + .1, 0x6ea8d8, sx + side * 1.6, topY + .82, zz);
+                    const topY = (i + 1) * rise;
+                    if (i % 2 === 0) cube(.09, .8, .09, 0x8fb6dd, sx + side * 1.6, topY + .4, zOf(zy(i)));
+                    cube(.11, .11, runPx / W3PX + .1, 0x6ea8d8, sx + side * 1.6, topY + .82, zOf(zy(i)));
                 }
-                cube(.09, .8, .09, 0x8fb6dd, sx + side * 1.6, F2 + .76, zOf(200));
+                cube(.09, .8, .09, 0x8fb6dd, sx + side * 1.6, F2 + .76, zOf(dir > 0 ? 200 : 900));
             });
             const s = sign("🪜 Cầu thang", "#fff6d6", 40, 512, 120, .68);
-            s.position.set(sx, F2 + 1.3, zOf(300));
+            s.position.set(sx, F2 + 1.3, zOf(dir > 0 ? 300 : 800));
             props.add(s);
         }
-        buildStairs(2430, [-1]);    // đông: phía đông là tường nên chỉ lan can phía tây
-        buildStairs(165, [-1, 1]);  // tây: lan can hai bên
+        buildStairs(165, [-1, 1], 1);   // tây → ban công bắc
+        buildStairs(3235, [-1], 1);     // đông → ban công bắc (phía đông là tường)
+        buildStairs(165, [-1, 1], -1);  // tây → ban công nam
+        buildStairs(3235, [-1], -1);    // đông → ban công nam
     }
 
     /* ══════ LỚP HỌC ══════ */
@@ -1430,7 +1482,10 @@ function startW3() {
             // Tâm máy = vị trí bé + nhìn trước theo hướng di chuyển, kẹp
             // trong biên sảnh (chừa nửa khung hình) để không lộ ra ngoài.
             const asp = Math.max(1, innerWidth) / Math.max(1, innerHeight);
-            const hw = orthoH * asp / 2, hh2 = orthoH / 2;
+            // Biên kẹp MỀM (62% nửa khung): sảnh sâu 1100 nên nếu kẹp
+            // cứng theo nửa khung hình thì bé xuống dãy nam sẽ văng khỏi
+            // khung; nới biên để máy vẫn bám sát bé ở cả hai đầu sảnh.
+            const hw = orthoH * asp / 2 * .62, hh2 = orthoH / 2 * .62;
             const mx = WW / W3PX / 2, mz = WH / W3PX / 2;
             const lx = px + (me.dx || 0) * 2.4, lz = pz + (me.dy || 0) * 2.4;
             camTarget.set(
