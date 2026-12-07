@@ -35,7 +35,7 @@ function questDest(q){
  if(k=="exam"){
   const p=(typeof findCurrentPeriod=="function"&&(findCurrentPeriod()||findNextPeriod()))||null;
   if(p&&RM[p.subject])return{sc:"hall",x:DX[p.subject]+25,y:225,label:RM[p.subject].n+" · Vào lớp làm bài"};
-  return{sc:"hall",x:860,y:225,label:"Một lớp học · Hành lang tầng 1"};
+  return{sc:"hall",x:1700,y:225,label:"Một lớp học · Hành lang tầng 1"};
  }
  if(k=="flower")return{sc:"out",x:1020,y:1290,label:"Vườn trường"};
  if(k=="pet")return{sc:"out",x:2110,y:1290,label:"Vườn thú cưng"};
@@ -58,8 +58,8 @@ function questWaypoint(){
   if(cd.sc==sc)return{x:cd.x,y:cd.y,label:cd.label};
   if(sc=="out")return{x:1600,y:505,label:"Vào cổng trường"};
   if(sc=="can")return{x:700,y:750,label:"Ra sân trường"};
-  if(sc=="hall"&&cd.sc=="hall2")return{x:2430,y:300,label:"Lên cầu thang · Tầng 2"};
-  if(sc=="hall2")return{x:2430,y:300,label:"Xuống cầu thang · Tầng 1"};
+  if(sc=="hall"&&cd.sc=="hall2")return{x:3235,y:300,label:"Lên cầu thang · Tầng 2"};
+  if(sc=="hall2")return{x:3235,y:300,label:"Xuống cầu thang · Tầng 1"};
   return null;
  }
  // ƯU TIÊN 2 — nhiệm vụ ngày đang làm dở.
@@ -72,9 +72,9 @@ function questWaypoint(){
  if(d.sc==sc)return{x:d.x,y:d.y,label:d.label};
  if(sc=="out")return{x:1600,y:505,label:"Vào cổng trường"};
  if(sc=="can")return{x:700,y:750,label:"Ra sân trường"};
- if(sc=="hall"&&d.sc=="hall2")return{x:2430,y:300,label:"Lên cầu thang · Tầng 2"};
+ if(sc=="hall"&&d.sc=="hall2")return{x:3235,y:300,label:"Lên cầu thang · Tầng 2"};
  if(sc=="hall"&&d.sc=="out")return{x:35,y:300,label:"Ra sân trường"};
- if(sc=="hall2")return{x:2430,y:300,label:"Xuống cầu thang · Tầng 1"};
+ if(sc=="hall2")return{x:3235,y:300,label:"Xuống cầu thang · Tầng 1"};
  return null;
 }
 

@@ -11,7 +11,7 @@ function go(s,x,y,r){sc=s;me.x=x;me.y=y;if(r)rk=r;fade=1;zin={};npcClose();if(s=
 
 /* Hoạt động vui cho 2 phòng năng khiếu phía nam (chưa có bộ câu hỏi riêng
    nên không dùng quiz() — vào vùng dạy là hát/vẽ + nhận thưởng nhỏ). */
-function roomFun(k){if(k=="mus"){toast("🎵 Bé hát vang một bài trong Phòng Âm nhạc!");gain(5,3)}else{toast("🎨 Bé vẽ một bức tranh thật đẹp trong Phòng Mỹ thuật!");gain(5,3)}}
+function roomFun(k){toast(RM[k].e+" Bé tham gia hoạt động ở "+RM[k].n+" cùng "+RM[k].t+"!");gain(5,3)}
 
 /* Vùng TỰ KÍCH HOẠT: đi vào vùng là chạy ngay — KHÔNG có nút bấm.
    Vào cửa trường/cửa lớp/cầu thang hay bước vào nhà đều tự mở. */
@@ -28,12 +28,12 @@ function ZN(){
   {id:"can-out",x:600,y:700,w:200,h:100,f:()=>go("out",390,1680)}];
  if(sc=="hall")return[
   {id:"out",x:0,y:195,w:70,h:210,f:()=>go("out",1600,640)},
-  {id:"out-main",x:1130,y:496,w:240,h:64,f:()=>go("out",1600,640)},
+  {id:"out-main",x:1560,y:850,w:280,h:55,f:()=>go("out",1600,640)},
   ...KS.map(k=>({id:"d_"+k,x:DX[k]-55,y:195,w:160,h:60,f:()=>go("room",500,505,k)})),
-  ...KSS.map(k=>({id:"d_"+k,x:DXS[k]-55,y:496,w:160,h:64,f:()=>go("room",500,505,k)}))];
+  ...KSS.map(k=>({id:"d_"+k,x:DXS[k]-55,y:850,w:160,h:55,f:()=>go("room",500,505,k)}))];
  if(sc=="hall2")return[
   {id:"d_lib",x:DX.lib-55,y:195,w:160,h:60,f:()=>go("room",500,505,"lib")}];
- if(sc=="room"){const south=DXS[rk];const ex={id:"exit",x:415,y:545,w:170,h:55,f:()=>south?go("hall",south+25,470):go(rk=="lib"?"hall2":"hall",(DX[rk]||520)+25,300)};
+ if(sc=="room"){const south=DXS[rk];const ex={id:"exit",x:415,y:545,w:170,h:55,f:()=>south?go("hall",south+25,800):go(rk=="lib"?"hall2":"hall",(DX[rk]||520)+25,300)};
   if(south)return[{id:"teach",x:360,y:150,w:280,h:170,f:()=>roomFun(rk)},ex];
   return rk=="lib"
    ?[{id:"teach",x:360,y:150,w:280,h:170,f:readBook},ex]
@@ -46,22 +46,24 @@ function seatAt(){return desks.find(d=>Math.abs(me.x-(d[0]+45))<58&&me.y>d[1]+50
 
 /* ── CẦU THANG ĐI BỘ TỰ NHIÊN ──────────────────────────────────────────
    Không còn "tự trượt lên rồi đổi tầng": bé tự ĐI BỘ lên cầu thang ở cuối
-   hành lang (x 1560–1700). Khi ở trong ô cầu thang, độ cao me.h tăng dần
+   sảnh. Khi ở trong ô cầu thang, độ cao me.h tăng dần
    theo từng bậc (y càng nhỏ = càng lên cao); lên tới đỉnh thì sang tầng 2
    ngay tại cầu thang, đi xuống hết bậc thì về tầng 1. Hai bên có lan can
    nên chỉ vào cầu thang từ chân (tầng 1, phía nam) hoặc từ chiếu nghỉ
    (tầng 2, phía bắc) — không bước ngang qua lan can vào giữa cầu thang. */
-const STAIR={x0:2360,x1:2500,yBot:398,yTop:208};
-/* HAI cầu thang ở hai đầu sảnh (giống ảnh mẫu isometric): đông x 2360–2500
-   và tây x 95–235. exitX/exitDir: chỗ bước ra ban công tầng 2 khi lên tới
-   đỉnh (đông → bước sang tây, tây → bước sang đông). */
+/* BỐN cầu thang: hai đầu sảnh × hai dãy (bắc + nam), mỗi cầu thang nối
+   tầng 1 với ban công cùng phía. yFoot = chân cầu thang (phía sảnh), yTop =
+   đỉnh (phía ban công): dãy bắc leo về phía bắc (y giảm), dãy nam leo về
+   phía nam (y tăng). landY/backY = điểm đáp khi sang tầng 2 / về tầng 1;
+   exitX/exitDir = chỗ bước ngang ra khỏi chiếu nghỉ lên ban công. */
 const STAIRS=[
- {x0:2360,x1:2500,exitX:2346,exitDir:-1},
- {x0:95,x1:235,exitX:249,exitDir:1},
+ {x0:95,x1:235,yFoot:398,yTop:208,exitX:249,exitDir:1,landY:226,backY:412},
+ {x0:3165,x1:3305,yFoot:398,yTop:208,exitX:3151,exitDir:-1,landY:226,backY:412},
+ {x0:95,x1:235,yFoot:702,yTop:892,exitX:249,exitDir:1,landY:830,backY:688},
+ {x0:3165,x1:3305,yFoot:702,yTop:892,exitX:3151,exitDir:-1,landY:830,backY:688},
 ];
 let stair=null; // cầu thang đang leo (object trong STAIRS) hoặc null
-function inStairRect(x,y){return x>=STAIR.x0-2&&x<=STAIR.x1+2&&y>=198&&y<=404}
-function stairAt(x,y){return STAIRS.find(s2=>x>=s2.x0-2&&x<=s2.x1+2&&y>=198&&y<=404)||null}
+function stairAt(x,y){return STAIRS.find(s2=>x>=s2.x0-2&&x<=s2.x1+2&&y>=Math.min(s2.yFoot,s2.yTop)-10&&y<=Math.max(s2.yFoot,s2.yTop)+10)||null}
 
 function blocked(x,y){
  if(sc=="hall"||sc=="hall2"){
@@ -69,14 +71,20 @@ function blocked(x,y){
   /* Ô cầu thang: chưa ở trên cầu thang thì không bước ngang qua lan can —
      tầng 1 chỉ vào từ chân cầu thang (y≥385), tầng 2 chỉ vào từ chiếu
      nghỉ (y≤235). Đang leo thì upd() tự kẹp vị trí trong ô. */
-  const stR=STAIRS.find(s2=>x>s2.x0-5&&x<s2.x1+5);
+  if(y>905)return true;
+  const stR=STAIRS.find(s2=>x>s2.x0-5&&x<s2.x1+5&&y>Math.min(s2.yFoot,s2.yTop)-20&&y<Math.max(s2.yFoot,s2.yTop)+20);
   if(!stair&&stR){
-   if(sc=="hall"&&y<385)return true;
-   if(sc=="hall2"&&y>235)return true;
+   const north=stR.yTop<stR.yFoot;
+   if(sc=="hall"&&(north?y<stR.yFoot-13:y>stR.yFoot+13))return true;
+   if(sc=="hall2"&&(north?y>stR.yTop+27:y<stR.yTop-27))return true;
   }
-  /* Lan can ban công tầng 2 (mép y=330): ở tầng 2 không bước qua lan can
-     xuống sảnh — chỉ xuống bằng hai cầu thang (đang leo thì miễn). */
-  if(sc=="hall2"&&y>332&&!stair)return true;
+  /* Khoảng thông tầng giữa hai ban công (y 332–768): ở tầng 2 chỉ đi lại
+     trên hai dải ban công, không bước qua lan can rơi xuống sảnh — xuống
+     tầng 1 bằng cầu thang (đang leo thì miễn). */
+  if(sc=="hall2"&&y>332&&y<768&&!stair)return true;
+  /* Ban công nam chỉ sâu tới y=845 (phần sàn dựng 3D): quá đó là khoảng
+     mở phía trên dãy cửa tầng 1 — không đi ra (trừ lúc đang leo thang). */
+  if(sc=="hall2"&&y>848&&!stair)return true;
   return false;
  }
  if(sc=="can")return x<70||x>1330||y<195;
@@ -93,15 +101,16 @@ function upd(dt){tt+=dt;if(fade>0)fade=Math.max(0,fade-dt*2.5);
  if(sc=="hall"||sc=="hall2"){
   if(!stair){const s0=stairAt(me.x,me.y);if(s0){stair=s0;if(sc=="hall2")fade=Math.max(fade,.7)}}
   if(stair){
-   const st=stair;
-   if(sc=="hall2"&&me.y<=230&&((st.exitDir<0&&me.dx<-.4)||(st.exitDir>0&&me.dx>.4))){stair=null;me.h=1;me.x=st.exitX;fade=Math.max(fade,.8)}
-   else if(sc=="hall"&&me.y<=STAIR.yTop+2){go("hall2",me.x,226);me.h=1}
-   else if(sc=="hall2"&&me.y>=STAIR.yBot+1){stair=null;me.h=0;go("hall",me.x,412)}
-   else if(sc=="hall"&&me.y>=STAIR.yBot+1){stair=null;me.h=0}
+   const st=stair,north=st.yTop<st.yFoot;
+   const atLanding=north?me.y<=st.yTop+22:me.y>=st.yTop-22;
+   if(sc=="hall2"&&atLanding&&((st.exitDir<0&&me.dx<-.4)||(st.exitDir>0&&me.dx>.4))){stair=null;me.h=1;me.x=st.exitX;fade=Math.max(fade,.8)}
+   else if(sc=="hall"&&(north?me.y<=st.yTop+2:me.y>=st.yTop-2)){go("hall2",me.x,st.landY);me.h=1}
+   else if(sc=="hall2"&&(north?me.y>=st.yFoot-1:me.y<=st.yFoot+1)){stair=null;me.h=0;go("hall",me.x,st.backY)}
+   else if(sc=="hall"&&(north?me.y>=st.yFoot-1:me.y<=st.yFoot+1)){stair=null;me.h=0}
    if(stair){
     me.x=Math.max(st.x0+6,Math.min(st.x1-6,me.x));
-    me.y=Math.max(STAIR.yTop,Math.min(402,me.y));
-    me.h=Math.max(0,Math.min(1,(STAIR.yBot-me.y)/(STAIR.yBot-STAIR.yTop)));
+    me.y=Math.max(Math.min(st.yTop,st.yFoot),Math.min(Math.max(st.yTop,st.yFoot)+4,me.y));
+    me.h=Math.max(0,Math.min(1,north?(st.yFoot-me.y)/(st.yFoot-st.yTop):(me.y-st.yFoot)/(st.yTop-st.yFoot)));
    }
   } else me.h=(sc=="hall2")?1:0;
  } else {stair=null;me.h=0}
