@@ -50,6 +50,7 @@ const ReminderManagement = lazy(() => import('./ReminderManagement.jsx'));
 const AiStudentAnalysisPage = lazy(() => import('./AiStudentAnalysisPage.jsx'));
 const AiChatHistoryPage = lazy(() => import('./AiChatHistoryPage.jsx'));
 const AiManagementPage = lazy(() => import('./AiManagementPage.jsx'));
+const NovelReaderPage = lazy(() => import('./NovelReaderPage.jsx'));
 const VthConfigManagement = lazy(() => import('./VthConfigManagement.jsx'));
 const AdminSettings = lazy(() => import('./AdminSettings.jsx'));
 const SupportTicketManagement = lazy(() => import('./SupportTicketManagement.jsx'));
@@ -161,6 +162,7 @@ export default function TeacherApp({ user, route, onLogout, showToast, toast }) 
         {page === "admin-ai-analysis" && <AiStudentAnalysisPage />}
         {page === "admin-ai-history" && <AiChatHistoryPage showToast={showToast} />}
         {page === "admin-ai-manage" && <AiManagementPage showToast={showToast} />}
+        {page === "admin-novel-reader" && <NovelReaderPage showToast={showToast} />}
         {page === "admin-support" && <SupportTicketManagement user={user} showToast={showToast} />}
         {page === "admin-teacher-support" && <TeacherSupportTickets user={user} showToast={showToast} />}
     </Suspense>

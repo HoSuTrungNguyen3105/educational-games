@@ -78,6 +78,7 @@ const SECTIONS = [
     items : [
             { id: "admin-ai-studio", label: "AI Studio", icon: Sparkles, route: "/dashboard/ai-studio", permission: null },
             { id: "admin-ai-manage", label: "Quản lý AI", icon: Bot, route: "/dashboard/ai-manage", permission: "reports.delete" },
+            { id: "admin-novel-reader", label: "Đọc truyện AI", icon: BookOpen, route: "/dashboard/novel-reader", permission: "reports.delete" },
             { id: "admin-ai-analysis", label: "Phân tích AI", icon: Sparkles, route: "/dashboard/ai-analysis", permission: "reports.view" },
             // Lịch sử hỏi AI chỉ ADMIN xem (API chốt requireRoles admin).
             // reports.delete là quyền giáo viên KHÔNG có trong bảng tĩnh —
