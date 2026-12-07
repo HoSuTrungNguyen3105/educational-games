@@ -403,6 +403,17 @@ function OfflineGamesBrowser({ user }) {
   const [codeOpen, setCodeOpen] = useState(false);
   const canPlay = hasUserPermission(user, "games.playOffline");
 
+  function handleInviteRoomFound(session) {
+    if (!session?.gameId) return;
+    // Vào PHÒNG của bé bằng mã phòng: ghi phiên coop + mở khoá game này,
+    // StudentApp ở /play sẽ nhận phiên và cho hai bố con/mẹ con chơi cùng.
+    try {
+      sessionStorage.setItem("edu_parent_invite", String(session.gameId));
+      sessionStorage.setItem("edu_coop_session", JSON.stringify(session));
+    } catch { /* ignore */ }
+    navigate(`/play/${session.gameId}`);
+  }
+
   function handleInviteFound(g) {
     const gid = g?._id?.toString() || g?.id;
     if (!gid) return;
@@ -479,7 +490,7 @@ function OfflineGamesBrowser({ user }) {
           <Ticket className="w-4 h-4" /> Nhập mã game từ bé
         </button>
       </div>
-      <EnterCodeModal open={codeOpen} onClose={() => setCodeOpen(false)} onFound={handleInviteFound} />
+      <EnterCodeModal open={codeOpen} onClose={() => setCodeOpen(false)} onFound={handleInviteFound} onInviteFound={handleInviteRoomFound} />
     </div>
   );
 }
