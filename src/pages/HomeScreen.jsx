@@ -1525,19 +1525,32 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
           </section>
         )}
 
+        {/* ─────────── GAME NHẬP VAI TRƯỜNG HỌC — BANNER LỚN ───────────
+            Nguyên chốt 07/12: đưa mục này LÊN TRƯỚC Game thư giãn và hiển
+            thị BỰ như banner mẫu (banner ngang full chiều ngang, tiêu đề
+            lớn, nút Vào trường ngay) thay cho thẻ nhỏ trong rail trước đây. */}
+        <section className="gq-sect" id="rpg-section">
+          <HomeSectionHead icon={<School className="w-5 h-5 text-emerald-600" />} title="Game nhập vai trường học" sub="Khám phá trường · học từng lớp · làm bài thi" onSeeAll={() => goTo("/categories")} />
+          <button type="button" className="gq-rpg-banner" onClick={schoolRpgCard.play} aria-label="Vào chơi game nhập vai Trường Vui Vẻ">
+            {schoolRpgCard.thumb && (
+              <img className="gq-rpg-banner__img" src={schoolRpgCard.thumb} alt="" aria-hidden="true"
+                onError={(e) => { e.currentTarget.style.display = "none"; }} />
+            )}
+            <span className="gq-rpg-banner__shade" aria-hidden="true" />
+            <span className="gq-rpg-banner__body">
+              <span className="gq-rpg-banner__badge">🏫 Nhập vai · Khám phá trường học</span>
+              <span className="gq-rpg-banner__title">Trường Vui Vẻ</span>
+              <span className="gq-rpg-banner__sub">Vào vai học sinh, dạo quanh sân trường, lên cầu thang vào từng lớp, học bài và làm bài thi cùng bạn bè!</span>
+            </span>
+            <span className="gq-rpg-banner__cta">Vào trường ngay →</span>
+          </button>
+        </section>
+
         {/* ─────────── 2. GAME THƯ GIÃN (OFFLINE) ─────────── */}
         <section className="gq-sect" id="offline-section">
           <HomeSectionHead icon={<Gamepad2 className="w-5 h-5 text-violet-500" />} title="Game thư giãn" count={offlineCards.length} sub="Chơi không cần mạng · tiến độ lưu trên máy" onSeeAll={() => goTo("/categories")} />
           <HomeRail dataRail="offline">
             {offlineCards.map(({ key, ...card }) => <HomeGameCard key={key} {...card} />)}
-          </HomeRail>
-        </section>
-
-        {/* ─────────── 3. GAME NHẬP VAI TRƯỜNG HỌC ─────────── */}
-        <section className="gq-sect gq-sect--green" id="rpg-section">
-          <HomeSectionHead icon={<School className="w-5 h-5 text-emerald-600" />} title="Game nhập vai trường học" sub="Khám phá trường · học từng lớp · làm bài thi" onSeeAll={() => goTo("/categories")} />
-          <HomeRail dataRail="school">
-            <HomeGameCard {...schoolRpgCard} />
           </HomeRail>
         </section>
 
