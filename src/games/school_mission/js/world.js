@@ -45,8 +45,16 @@ function seatAt(){return desks.find(d=>Math.abs(me.x-(d[0]+45))<58&&me.y>d[1]+50
    nên chỉ vào cầu thang từ chân (tầng 1, phía nam) hoặc từ chiếu nghỉ
    (tầng 2, phía bắc) — không bước ngang qua lan can vào giữa cầu thang. */
 const STAIR={x0:1560,x1:1700,yBot:398,yTop:208};
-let stair=false; // đang ở trên cầu thang hay không
+/* HAI cầu thang ở hai đầu sảnh (giống ảnh mẫu isometric): đông x 1560–1700
+   và tây x 95–235. exitX/exitDir: chỗ bước ra ban công tầng 2 khi lên tới
+   đỉnh (đông → bước sang tây, tây → bước sang đông). */
+const STAIRS=[
+ {x0:1560,x1:1700,exitX:1546,exitDir:-1},
+ {x0:95,x1:235,exitX:249,exitDir:1},
+];
+let stair=null; // cầu thang đang leo (object trong STAIRS) hoặc null
 function inStairRect(x,y){return x>=STAIR.x0-2&&x<=STAIR.x1+2&&y>=198&&y<=404}
+function stairAt(x,y){return STAIRS.find(s2=>x>=s2.x0-2&&x<=s2.x1+2&&y>=198&&y<=404)||null}
 
 function blocked(x,y){
  if(sc=="hall"||sc=="hall2"){
@@ -54,10 +62,14 @@ function blocked(x,y){
   /* Ô cầu thang: chưa ở trên cầu thang thì không bước ngang qua lan can —
      tầng 1 chỉ vào từ chân cầu thang (y≥385), tầng 2 chỉ vào từ chiếu
      nghỉ (y≤235). Đang leo thì upd() tự kẹp vị trí trong ô. */
-  if(!stair&&x>1555){
+  const stR=STAIRS.find(s2=>x>s2.x0-5&&x<s2.x1+5);
+  if(!stair&&stR){
    if(sc=="hall"&&y<385)return true;
    if(sc=="hall2"&&y>235)return true;
   }
+  /* Lan can ban công tầng 2 (mép y=330): ở tầng 2 không bước qua lan can
+     xuống sảnh — chỉ xuống bằng hai cầu thang (đang leo thì miễn). */
+  if(sc=="hall2"&&y>332&&!stair)return true;
   return false;
  }
  if(sc=="can")return x<70||x>1330||y<195;
@@ -72,19 +84,20 @@ function upd(dt){tt+=dt;if(fade>0)fade=Math.max(0,fade-dt*2.5);
     lên đỉnh → sang tầng 2 ngay tại cầu thang; xuống hết bậc → về tầng 1;
     ở tầng 2 bước ngang ra khỏi chiếu nghỉ → ra hành lang tầng 2. */
  if(sc=="hall"||sc=="hall2"){
-  if(!stair&&inStairRect(me.x,me.y)){stair=true;if(sc=="hall2")fade=Math.max(fade,.7)}
+  if(!stair){const s0=stairAt(me.x,me.y);if(s0){stair=s0;if(sc=="hall2")fade=Math.max(fade,.7)}}
   if(stair){
-   if(sc=="hall2"&&me.y<=230&&me.dx<-.4){stair=false;me.h=0;me.x=1546;fade=Math.max(fade,.8)}
+   const st=stair;
+   if(sc=="hall2"&&me.y<=230&&((st.exitDir<0&&me.dx<-.4)||(st.exitDir>0&&me.dx>.4))){stair=null;me.h=1;me.x=st.exitX;fade=Math.max(fade,.8)}
    else if(sc=="hall"&&me.y<=STAIR.yTop+2){go("hall2",me.x,226);me.h=1}
-   else if(sc=="hall2"&&me.y>=STAIR.yBot+1){stair=false;me.h=0;go("hall",me.x,412)}
-   else if(sc=="hall"&&me.y>=STAIR.yBot+1){stair=false;me.h=0}
+   else if(sc=="hall2"&&me.y>=STAIR.yBot+1){stair=null;me.h=0;go("hall",me.x,412)}
+   else if(sc=="hall"&&me.y>=STAIR.yBot+1){stair=null;me.h=0}
    if(stair){
-    me.x=Math.max(STAIR.x0+6,Math.min(STAIR.x1-6,me.x));
+    me.x=Math.max(st.x0+6,Math.min(st.x1-6,me.x));
     me.y=Math.max(STAIR.yTop,Math.min(402,me.y));
     me.h=Math.max(0,Math.min(1,(STAIR.yBot-me.y)/(STAIR.yBot-STAIR.yTop)));
    }
-  } else me.h=0;
- } else {stair=false;me.h=0}
+  } else me.h=(sc=="hall2")?1:0;
+ } else {stair=null;me.h=0}
 
  const[WW,WH]=D[sc];
  if(!open_&&fade<.6){let dx=jx+((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0),dy=jy+((keys.s||keys.arrowdown)?1:0)-((keys.w||keys.arrowup)?1:0);const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
