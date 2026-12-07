@@ -394,7 +394,6 @@ export default function AssignmentTake({ code: codeOrId }) {
     setError('');
     try {
       const sub = await assignmentService.start(assignmentId, { guestName });
-      if (sub && !sub.id && sub._id) sub.id = sub._id;
       setSubmission(sub);
 
       if (sub?.status === 'SUBMITTED') {
@@ -450,7 +449,7 @@ export default function AssignmentTake({ code: codeOrId }) {
     try {
       const answerList = Object.entries(answers).map(([questionId, value]) => ({ questionId, value }));
       const sub = submission;
-      const submissionId = sub?.id || sub?._id;
+      const submissionId = sub?.id;
       if (!submissionId) { setError('Không tìm thấy submission'); setSubmitted(false); return; }
       await assignmentService.submit(assignment.id, submissionId, answerList, { guestName });
       const full = await assignmentService.getResult(assignment.id, { guestName, showCorrectAnswer: true });
@@ -472,7 +471,7 @@ export default function AssignmentTake({ code: codeOrId }) {
     examSubmittingRef.current = true;
     if (timerRef) clearInterval(timerRef);
     try {
-      const submissionId = submission?.id || submission?._id;
+      const submissionId = submission?.id;
       if (!submissionId) throw new Error('Không tìm thấy submission');
 
       const graded = await assignmentService.submit(assignment.id, submissionId, answers, { guestName });
@@ -617,7 +616,7 @@ export default function AssignmentTake({ code: codeOrId }) {
         />
         <div className="flex-1 flex flex-col min-h-0">
           <ExamPlayer
-            key={`${templateId}-${submission?.id || submission?._id || ''}`}
+            key={`${templateId}-${submission?.id || ''}`}
             ref={examRef}
             templateId={templateId}
             questions={questions}
