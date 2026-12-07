@@ -6,12 +6,13 @@ import { gameThumbnail } from '../../lib/gameThumbnail.js'
 import { rankMedal } from '../../lib/utils.js'
 import { PrimaryButton, GhostButton, StampToken, TemplateThumb, Loader, ErrorState, EmptyState, Toast } from '../../components/ui'
 import { EnterCodeModal } from '../../components/EnterCodeModal.jsx'
+import ParentInviteModal from '../../components/ParentInviteModal.jsx'
 import { socket } from '../../socket/socket.js'
 import { SOCKET_EVENTS } from '../../socket/socket.events.js'
 import { useSocketEvent, useSocketConnected } from '../../socket/socket.listeners.js'
 import { useGameStore } from '../../stores/game.store.js'
 import { useChatStore } from '../../stores/chat.store.js'
-import { Clapperboard, Gamepad2, KeyRound, Lock, PartyPopper, Rocket, Trophy, User } from 'lucide-react'
+import { Clapperboard, Gamepad2, KeyRound, Lock, PartyPopper, Rocket, Trophy, User, Users } from 'lucide-react'
 
 const GamePlayRouter = lazy(() => import('../../games/_shared/GamePlayRouter.jsx'));
 
@@ -149,6 +150,47 @@ export default function StudentApp({ initialGame, coopSession, onExit, toast, us
     }).catch(() => { });
     setPendingInvite(null);
   };
+
+  // Vào phòng bằng MÃ PHÒNG (nhập ở EnterCodeModal): server đã ghi nhận
+  // guest + báo cho chủ phòng — ở đây chỉ nhận phiên, mở khoá phụ huynh
+  // (nếu là phụ huynh) và sang phòng chờ.
+  const handleJoinInviteByCode = (session) => {
+    if (!session?.gameId) return;
+    setActiveCoopSession({
+      sessionId: session.sessionId,
+      fromUserId: session.hostUserId,
+      fromName: session.hostName,
+      gameCode: session.gameCode,
+    });
+    gameService.get(session.gameId).then(g => {
+      if (g) {
+        unlockByInvite(g);
+        setGame(g);
+        setQuestions([]);
+        setScreen("waiting");
+      }
+    }).catch(() => { });
+  };
+
+  // Phụ huynh vào phòng từ Góc phụ huynh: ParentPage nhét phiên vào
+  // sessionStorage trước khi chuyển sang /play/:id → nhận phiên ở đây.
+  useEffect(() => {
+    if (!game || activeCoopSession) return;
+    try {
+      const raw = sessionStorage.getItem("edu_coop_session");
+      if (!raw) return;
+      const stored = JSON.parse(raw);
+      if (stored && String(stored.gameId) === String(currentGameId)) {
+        setActiveCoopSession({
+          sessionId: stored.sessionId,
+          fromUserId: stored.hostUserId,
+          fromName: stored.hostName,
+          gameCode: stored.gameCode,
+        });
+        sessionStorage.removeItem("edu_coop_session");
+      }
+    } catch { /* ignore */ }
+  }, [game, currentGameId, activeCoopSession]);
 
   const handleDeclineInvite = () => {
     if (!pendingInvite) return;
@@ -306,7 +348,7 @@ export default function StudentApp({ initialGame, coopSession, onExit, toast, us
     <div className="min-h-screen bg-paper flex flex-col">
       <StudentTopBar onExit={goHome} userAuth={userAuth} pendingInvite={pendingInvite} onAcceptInvite={handleAcceptInvite} onDeclineInvite={handleDeclineInvite} />
       <main className="flex-1 flex flex-col">
-        {screen === "join" && <JoinGameScreen onFound={handleFound} onFoundViaCode={unlockByInvite} />}
+        {screen === "join" && <JoinGameScreen onFound={handleFound} onFoundViaCode={unlockByInvite} onInviteFound={handleJoinInviteByCode} />}
         {screen === "name" && game && !parentLocked && (
           <EnterNameScreen
             game={game}
@@ -331,6 +373,7 @@ export default function StudentApp({ initialGame, coopSession, onExit, toast, us
           <ParentLockScreen
             game={game}
             template={template}
+            onInvite={handleJoinInviteByCode}
             onUnlock={(g) => {
               unlockByInvite(g);
               const nid = g?._id?.toString() || g?.id;
@@ -383,7 +426,7 @@ export function StudentTopBar({ onExit, userAuth, pendingInvite, onAcceptInvite,
   );
 }
 
-function JoinGameScreen({ onFound, onFoundViaCode }) {
+function JoinGameScreen({ onFound, onFoundViaCode, onInviteFound }) {
   const [games, setGames] = useState(null);
   const [error, setError] = useState(null);
   const [showCodeModal, setShowCodeModal] = useState(false);
@@ -450,14 +493,14 @@ function JoinGameScreen({ onFound, onFoundViaCode }) {
       </div>
 
       {/* Modal nhập mã vé */}
-      <EnterCodeModal open={showCodeModal} onClose={() => setShowCodeModal(false)} onFound={(g) => { onFoundViaCode?.(g); onFound(g); }} />
+      <EnterCodeModal open={showCodeModal} onClose={() => setShowCodeModal(false)} onFound={(g) => { onFoundViaCode?.(g); onFound(g); }} onInviteFound={onInviteFound} />
     </div>
   );
 }
 
 // Màn hình khoá cho phụ huynh: chỉ xem giới thiệu game, muốn chơi phải
 // nhập MÃ GAME do học sinh đưa (đúng yêu cầu "học sinh mời mới được chơi").
-function ParentLockScreen({ game, template, onUnlock, onExit }) {
+function ParentLockScreen({ game, template, onUnlock, onExit, onInvite }) {
   const [showCodeModal, setShowCodeModal] = useState(false);
   const gameId = game?._id?.toString() || game?.id;
   return (
@@ -494,7 +537,7 @@ function ParentLockScreen({ game, template, onUnlock, onExit }) {
           <GhostButton onClick={onExit}>← Thoát ra</GhostButton>
         </div>
       </div>
-      <EnterCodeModal open={showCodeModal} onClose={() => setShowCodeModal(false)} onFound={onUnlock} />
+      <EnterCodeModal open={showCodeModal} onClose={() => setShowCodeModal(false)} onFound={onUnlock} onInviteFound={onInvite} />
     </div>
   );
 }
@@ -527,6 +570,7 @@ function EnterNameScreen({ game, onBack, onSubmit, userAuth }) {
 }
 
 function WaitingRoomScreen({ game, playerName, onStart, userAuth, onUserLogin, onUserLogout }) {
+  const [showInvite, setShowInvite] = useState(false);
   const tpl = useTemplate(game);
   const connected = useSocketConnected();
   const players = useGameStore(s => s.players);
@@ -556,6 +600,15 @@ function WaitingRoomScreen({ game, playerName, onStart, userAuth, onUserLogin, o
   /* Solo: KHÔNG vào phòng chờ — hiện trang giới thiệu game (ảnh trái, mô tả
      phải, nút Vào chơi ngay). Số người tham gia chỉ thuộc về coop/lớp học. */
   const isSolo = (game?.playMode || "solo") === "solo";
+  const inviteBtn = userAuth?.user?.role === "student" ? (
+    <button type="button" onClick={() => setShowInvite(true)}
+      className="mt-3 inline-flex items-center justify-center gap-1.5 text-sm font-semibold text-teal hover:underline">
+      <Users className="w-4 h-4" /> Mời bố/mẹ chơi cùng
+    </button>
+  ) : null;
+  const inviteModal = showInvite ? (
+    <ParentInviteModal game={game} onClose={() => setShowInvite(false)} />
+  ) : null;
   const ownThumb = gameThumbnail(gameGid, game?.name) || tpl?.thumbnail;
   if (isSolo) {
     return (
@@ -571,9 +624,11 @@ function WaitingRoomScreen({ game, playerName, onStart, userAuth, onUserLogin, o
               <p className="text-[15px] text-ink/80 leading-relaxed mb-4">{game.description || "Trò chơi học tập dành cho bé — bấm Vào chơi ngay để bắt đầu nhé!"}</p>
               <p className="text-xs font-mono text-[#8A7C63] mb-6">{game.questionsCount > 0 ? `${game.questionsCount} câu hỏi · ` : ""}Chơi một mình · {game.playersCount} lượt chơi</p>
               <PrimaryButton onClick={onStart} className="inline-flex items-center justify-center gap-1.5">Vào chơi ngay <Rocket className="w-4 h-4" /></PrimaryButton>
+              <div>{inviteBtn}</div>
             </div>
           </div>
         </div>
+        {inviteModal}
       </div>
     );
   }
@@ -594,6 +649,8 @@ function WaitingRoomScreen({ game, playerName, onStart, userAuth, onUserLogin, o
             </div>
           </div>
           {!started && <PrimaryButton onClick={onStart} className="w-full inline-flex items-center justify-center gap-1.5">Vào chơi <Rocket className="w-4 h-4" /></PrimaryButton>}
+          <div className="text-center">{inviteBtn}</div>
+          {inviteModal}
           {started && <p className="text-xs text-[#8A7C63] font-mono inline-flex items-center gap-1">Giáo viên đã bắt đầu — đang vào trò chơi... <Clapperboard className="w-3 h-3" /></p>}
         </div>
       </div>
