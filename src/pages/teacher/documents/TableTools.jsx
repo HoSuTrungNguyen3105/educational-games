@@ -152,7 +152,7 @@ export function TableToolsDisabled() {
         <ListOrdered className="w-4 h-4" /> <span>Cột STT</span>
       </ToolButton>
       <span className="docstudio-tabletools-count">
-        Thống kê, sắp xếp và các thao tác bảng dùng ở chế độ Normal — ở Beautiful, chèn bảng HTML vẫn hoạt động bình thường.
+        Thống kê, sắp xếp và các thao tác bảng dùng ở chế độ Normal — ở HTML/CSS, chèn bảng HTML vẫn hoạt động bình thường.
       </span>
     </div>
   );

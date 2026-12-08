@@ -588,6 +588,18 @@
   color: #1d2e4a;
 }
 .docstudio-comp-na { font-size: 10px; color: #94a3b8; }
+.docstudio-comp-card.is-existing { border-color: #86efac; background: #f0fdf4; }
+.docstudio-comp-action {
+  align-self: flex-start;
+  font-family: "Be Vietnam Pro", sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+.docstudio-comp-action.is-create { background: #e0e7ff; color: #4338ca; }
+.docstudio-comp-action.is-update { background: #16a34a; color: #fff; }
 .docstudio-comp-custom { margin-top: 14px; border-top: 1px dashed #e2e8f0; }
 .docstudio-comp-custom-btns { display: flex; flex-direction: column; gap: 6px; }
 .docstudio-comp-custom-btn {

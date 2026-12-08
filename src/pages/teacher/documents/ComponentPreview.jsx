@@ -5,19 +5,29 @@
 // ComponentCard là nút thẻ mẫu hoàn chỉnh (icon + tên + xem trước),
 // nhận handler chèn qua prop như các nút chèn sẵn có của editor.
 
-export function ComponentCard({ comp, available, onInsert }) {
+export function ComponentCard({ comp, available, exists, onInsert }) {
   const Icon = comp.icon;
   return (
     <button type="button"
-      className="docstudio-comp-card"
+      className={`docstudio-comp-card ${exists ? "is-existing" : ""}`}
       disabled={!available}
-      title={available ? `Chèn “${comp.name}” vào tài liệu` : "Thành phần này chỉ dùng cho tài liệu Word"}
+      title={!available
+        ? "Thành phần này chỉ dùng cho tài liệu Word"
+        : exists
+          ? `“${comp.name}” đã có trong tài liệu — bấm để cập nhật đúng phần tử đó tại chỗ`
+          : `Chèn “${comp.name}” vào tài liệu`}
       onClick={() => onInsert(comp)}>
       <span className="docstudio-comp-card-head">
         <Icon className="w-4 h-4" /> <b>{comp.name}</b>
       </span>
       <ComponentPreview preview={comp.preview} />
-      {!available && <small className="docstudio-comp-na">Chỉ cho Word</small>}
+      {available
+        ? (
+          <span className={`docstudio-comp-action ${exists ? "is-update" : "is-create"}`}>
+            {exists ? "↻ Update" : "+ Tạo mới"}
+          </span>
+        )
+        : <small className="docstudio-comp-na">Chỉ cho Word</small>}
     </button>
   );
 }

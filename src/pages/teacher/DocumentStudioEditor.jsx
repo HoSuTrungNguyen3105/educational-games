@@ -46,6 +46,9 @@ import { templatesFor } from "../../lib/documents/templates.js";
 import {
   COMPONENT_GROUPS, COMPONENTS, CUSTOM_FORM_KINDS, componentAvailable, tableHtmlFromRows,
 } from "../../lib/documents/componentLibrary.js";
+import {
+  findComponentInBlocks, findComponentInHtml, findComponentInSlides,
+} from "../../lib/documents/componentMatch.js";
 import { exportWordDocx } from "../../lib/documents/wordExporter.js";
 import { exportPresentationPptx } from "../../lib/documents/pptxExporter.js";
 import { validateDocumentJson } from "../../lib/documents/schemas.js";
@@ -140,7 +143,7 @@ const APPLY_DEBOUNCE_MS = 600;
 // Tên hiển thị của hai chế độ soạn (REFACTOR_EDITOR §1): giá trị nội bộ
 // vẫn là "json" / "html" như cũ, chỉ nhãn cho giáo viên đổi — Normal =
 // JSON có cấu trúc, Beautiful = HTML/CSS tự do.
-const modeName = (m) => (m === "json" ? "Normal" : "Beautiful");
+const modeName = (m) => (m === "json" ? "Normal" : "HTML/CSS");
 
 const escAttr = (value) => String(value ?? "")
   .replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -944,7 +947,7 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
       }
       const replacement = wrapHtmlSelection(draft, sel.from, sel.to, op);
       if (replacement == null) {
-        showToast?.("Thao tác này chưa áp dụng được ở chế độ Beautiful — căn lề/danh sách sửa trực tiếp trong mã HTML.", "error");
+        showToast?.("Thao tác này chưa áp dụng được ở chế độ HTML/CSS — căn lề/danh sách sửa trực tiếp trong mã HTML.", "error");
         return;
       }
       editorRef.current?.replaceRange(sel.from, sel.to, replacement);
@@ -1218,7 +1221,7 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
     return true;
   };
 
-  const appendJsonItem = (mutate, label, { stay = false } = {}) => {
+  const appendJsonItem = (mutate, label, { stay = false, message = null, jumpIndex = null } = {}) => {
     let obj;
     try {
       obj = JSON.parse(draft);
@@ -1230,14 +1233,73 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
     const src = JSON.stringify(obj, null, 2);
     setDrafts((d) => ({ ...d, json: src }));
     doApply(src, "json", docType);
-    if (docType === "powerpoint" && Array.isArray(obj.slides)) setSlideIndex(obj.slides.length - 1);
+    if (docType === "powerpoint" && Array.isArray(obj.slides)) {
+      setSlideIndex(jumpIndex ?? obj.slides.length - 1);
+    }
     if (!stay) setTool("content");
-    showToast?.(`Đã thêm ${label} — bấm Lưu để ghi lại.`, "success");
+    showToast?.(message ?? `Đã thêm ${label} — bấm Lưu để ghi lại.`, "success");
   };
 
-  // ── Thư viện Thành phần: chèn một mẫu dựng sẵn qua ĐÚNG các đường
-  // chèn hiện có (snippet HTML tại con trỏ / thêm khối Word / thêm slide).
+  // ── Thư viện Thành phần: mẫu nào ĐÃ CÓ trong tài liệu hiện tại
+  // (nhận diện bằng componentMatch theo đúng nội dung mẫu) thì thẻ hiện
+  // nút "Update" và bấm vào sẽ thay đúng phần tử đó tại chỗ; mẫu chưa
+  // có hiện nút "Tạo mới" và chèn qua các đường chèn hiện có (snippet
+  // HTML tại con trỏ / thêm khối Word / thêm slide).
+  const componentPresence = useMemo(() => {
+    const map = new Map();
+    if (mode === "html") {
+      for (const comp of COMPONENTS) map.set(comp.id, !!findComponentInHtml(draft, comp));
+      return map;
+    }
+    let doc = null;
+    try { doc = JSON.parse(draft); } catch { /* JSON đang sai cú pháp: coi như chưa có gì */ }
+    for (const comp of COMPONENTS) {
+      map.set(comp.id, docType === "word"
+        ? findComponentInBlocks(doc?.blocks, comp) >= 0
+        : findComponentInSlides(doc?.slides, comp) >= 0);
+    }
+    return map;
+  }, [draft, mode, docType]);
+
   const handleInsertComponent = (comp) => {
+    if (componentPresence.get(comp.id)) {
+      // ── Update: thay đúng phần tử đã có tại chỗ ──
+      if (mode === "html") {
+        const src = editorRef.current?.getValue?.() ?? draft;
+        const span = findComponentInHtml(src, comp);
+        if (span && editorRef.current?.replaceRange(span.from, span.to, comp.html())) {
+          showToast?.(`Đã cập nhật thành phần “${comp.name}” tại chỗ trong tài liệu.`, "success");
+        } else {
+          showToast?.("Không tìm lại được phần tử để cập nhật — bấm vào khung mã nguồn rồi thử lại.", "error");
+        }
+        return;
+      }
+      if (docType === "word") {
+        appendJsonItem((o) => {
+          const idx = findComponentInBlocks(o.blocks || [], comp);
+          if (idx >= 0) o.blocks.splice(idx, comp.word().length, ...comp.word());
+        }, `thành phần “${comp.name}”`, {
+          stay: true,
+          message: `Đã cập nhật thành phần “${comp.name}” tại chỗ — bấm Lưu để ghi lại.`,
+        });
+        return;
+      }
+      if (typeof comp.ppt === "function") {
+        let parsed = null;
+        try { parsed = JSON.parse(draft); } catch { /* JSON lỗi: appendJsonItem sẽ báo */ }
+        const slideIdx = findComponentInSlides(parsed?.slides, comp);
+        appendJsonItem((o) => {
+          const idx = findComponentInSlides(o.slides || [], comp);
+          if (idx >= 0) o.slides.splice(idx, 1, comp.ppt());
+        }, `slide “${comp.name}”`, {
+          stay: true,
+          jumpIndex: slideIdx >= 0 ? slideIdx : null,
+          message: `Đã cập nhật slide “${comp.name}” tại chỗ — bấm Lưu để ghi lại.`,
+        });
+        return;
+      }
+    }
+    // ── Tạo mới: các đường chèn hiện có ──
     if (mode === "html") {
       insertSnippet(comp.html(), { stay: true });
       return;
@@ -1566,7 +1628,7 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
 
             <p className="docstudio-flyout-hint mt-2 text-xs">
               {docType === "word"
-                ? <>AI sẽ tạo nội dung phù hợp với chế độ <strong>{mode === "html" ? "Beautiful" : "Normal"}</strong> và loại tài liệu <strong>Word</strong>.</>
+                ? <>AI sẽ tạo nội dung phù hợp với chế độ <strong>{mode === "html" ? "HTML/CSS" : "Normal"}</strong> và loại tài liệu <strong>Word</strong>.</>
                 : <>AI sẽ tạo nội dung cho <strong>PowerPoint</strong> với các slide được thiết kế sẵn.</>}
             </p>
           </div>
@@ -1701,7 +1763,7 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
               : docType === "word"
                 ? "Bấm vào một mẫu để thêm vào cuối tài liệu."
                 : "Bấm vào một mẫu để thêm thành slide mới ở cuối bài."}
-            {" "}Nội dung chèn xong sửa lại như nội dung thường.
+            {" "}Mẫu đã có trong tài liệu hiện nút <strong>Update</strong> — bấm để cập nhật đúng phần tử đó tại chỗ, không chèn thêm bản nữa; mẫu chưa có hiện nút <strong>Tạo mới</strong>. Nội dung chèn xong sửa lại như nội dung thường.
           </p>
           <label className="docstudio-template-search">
             <Search className="w-3.5 h-3.5" />
@@ -1725,6 +1787,7 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
                   {g.items.map((comp) => (
                     <ComponentCard key={comp.id} comp={comp}
                       available={componentAvailable(comp, mode, docType)}
+                      exists={!!componentPresence.get(comp.id)}
                       onInsert={handleInsertComponent} />
                   ))}
                 </div>
@@ -1841,7 +1904,7 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
                   <>
                     <div className="docstudio-tabs" role="tablist" aria-label="Chế độ soạn"
                       style={{ "--seg-pos": mode === "json" ? 0 : 1 }}>
-                      {[["json", "{ } Normal"], ["html", "<> Beautiful"]].map(([m, label]) => (
+                      {[["json", "{ } Normal"], ["html", "<> HTML/CSS"]].map(([m, label]) => (
                         <button key={m} type="button" role="tab" aria-selected={mode === m}
                           className={`docstudio-tab ${mode === m ? "is-active" : ""}`}
                           onClick={() => switchMode(m)}>
