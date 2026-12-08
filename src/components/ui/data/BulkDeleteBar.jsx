@@ -19,9 +19,15 @@ import { ConfirmModal } from "../overlay/ConfirmModal.jsx";
  *
  * Trang cha tự gọi API, reload danh sách, clear selection và showToast kết
  * quả trong các handler; component này chỉ lo hiển thị + xác nhận.
+ *
+ * `actions` (tuỳ chọn): các hành động CẬP NHẬT hàng loạt ngoài xoá —
+ * [{ key, label, confirmTitle?, confirmMessage?, onAction }] — mỗi hành
+ * động là một nút riêng, bấm thì hỏi xác nhận rồi gọi onAction. Dùng cho
+ * các thao tác kiểu "Xuất bản", "Đóng", "Chuyển trạng thái" trên các mục
+ * đã chọn.
  */
-export function BulkDeleteBar({ count, onDeleteSelected, onDeleteAll, onClear, deleting = false, itemLabel = "mục" }) {
-  const [confirmKind, setConfirmKind] = useState(null); // 'selected' | 'all'
+export function BulkDeleteBar({ count, onDeleteSelected, onDeleteAll, onClear, deleting = false, itemLabel = "mục", actions = [] }) {
+  const [confirmKind, setConfirmKind] = useState(null); // 'selected' | 'all' | key của action
 
   if (!count) return null;
 
@@ -30,6 +36,17 @@ export function BulkDeleteBar({ count, onDeleteSelected, onDeleteAll, onClear, d
   return (
     <div className="note-card p-2.5 bg-amber-50 border-amber-200 flex flex-wrap items-center gap-2 text-sm">
       <span className="font-semibold text-amber-800">Đã chọn {count} {itemLabel}</span>
+      {actions.map((a) => (
+        <button
+          key={a.key}
+          type="button"
+          disabled={deleting}
+          onClick={() => setConfirmKind(a.key)}
+          className={`${btnBase} bg-white text-ink border-ink/15 hover:bg-ink/5`}
+        >
+          {a.label}
+        </button>
+      ))}
       <button
         type="button"
         disabled={deleting}
@@ -65,6 +82,17 @@ export function BulkDeleteBar({ count, onDeleteSelected, onDeleteAll, onClear, d
         onConfirm={() => { setConfirmKind(null); onDeleteSelected?.(); }}
         onClose={() => setConfirmKind(null)}
       />
+      {actions.map((a) => (
+        <ConfirmModal
+          key={a.key}
+          open={confirmKind === a.key}
+          title={a.confirmTitle || `${a.label} ${count} ${itemLabel} đã chọn`}
+          message={a.confirmMessage || `${a.label} ${count} ${itemLabel} đã chọn?`}
+          confirmLabel={a.label}
+          onConfirm={() => { setConfirmKind(null); a.onAction?.(); }}
+          onClose={() => setConfirmKind(null)}
+        />
+      ))}
       <ConfirmModal
         open={confirmKind === "all"}
         title={`Xóa tất cả ${itemLabel}`}

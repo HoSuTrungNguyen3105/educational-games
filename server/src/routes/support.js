@@ -16,6 +16,7 @@
  * quyền cơ bản `profile`.
  */
 import { Router } from "express";
+import { parseBulkUpdate, runBulkUpdate, bulkUpdatePayload } from "../utils/bulkUpdate.js";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 import {
   createTicket,
@@ -98,6 +99,17 @@ router.get("/admin/tickets", authenticate, requireRoles("admin"), async (req, re
     const data = await listTickets();
     if (respondWithRange(req, res, data)) return;
     sendSuccess(res, data);
+  } catch (e) { next(e); }
+});
+
+// Cập nhật HÀNG LOẠT ticket — chỉ field status, validate nằm trong
+// updateTicket như thao tác đơn lẻ. Body: { ids, patch }. TRƯỚC "/:id".
+router.patch("/admin/tickets/bulk", authenticate, requireRoles("admin"), async (req, res, next) => {
+  try {
+    const parsed = parseBulkUpdate(req.body, ["status"]);
+    if (parsed.error) return sendError(res, parsed.error, 400);
+    const result = await runBulkUpdate(parsed.ids, parsed.patch, (id, p) => updateTicket(id, { status: p.status }));
+    sendSuccess(res, bulkUpdatePayload(result), "Đã xử lý cập nhật hàng loạt");
   } catch (e) { next(e); }
 });
 

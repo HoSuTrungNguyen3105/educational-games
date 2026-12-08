@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 import * as bankService from "../services/questionBankService.js";
 import * as setService from "../services/questionSetService.js";
 import { authenticate, requireRoles } from "../middleware/auth.js";
@@ -138,6 +139,16 @@ router.delete("/", authenticate, requireRoles("teacher", "admin"), async (req, r
   try {
     const count = await bankService.removeAll();
     sendSuccess(res, { deleted: count }, `Đã xóa ${count} câu hỏi`);
+  } catch (e) { next(e); }
+});
+
+// Xóa HÀNG LOẠT câu hỏi ngân hàng — TRƯỚC "/:id". Body: { ids: [] }.
+router.delete("/bulk", authenticate, requireRoles("teacher", "admin"), async (req, res, next) => {
+  try {
+    const parsed = parseBulkIds(req.body);
+    if (parsed.error) return sendError(res, parsed.error, 400);
+    const result = await runBulkDelete(parsed.ids, (id) => bankService.remove(id));
+    sendSuccess(res, bulkResultPayload(result), "Đã xử lý xóa hàng loạt");
   } catch (e) { next(e); }
 });
 

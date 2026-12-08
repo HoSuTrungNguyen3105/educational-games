@@ -6,6 +6,7 @@ import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendCreated, sendNoContent, sendError, buildPagination } from "../utils/response.js";
 import { parseRange, sliceRange, sendRangedList } from "../utils/rangeList.js";
 import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
+import { parseBulkUpdate, runBulkUpdate, bulkUpdatePayload } from "../utils/bulkUpdate.js";
 import { record as audit, AUDIT } from "../services/auditService.js";
 
 const router = Router();
@@ -201,6 +202,17 @@ router.delete("/", authenticate, requireRoles("teacher", "admin"), async (req, r
 // Xóa HÀNG LOẠT trò chơi theo danh sách id — PHẢI khai báo TRƯỚC "/:id"
 // để "bulk" không bị nuốt thành một id. Body: { ids: string[] } (tối đa
 // BULK_DELETE_MAX_IDS). Từng id độc lập; ghi audit MỘT bản ghi/batch.
+// Cập nhật HÀNG LOẠT trò chơi — chỉ field status. Body: { ids, patch }.
+router.patch("/bulk", authenticate, requireRoles("teacher", "admin"), async (req, res, next) => {
+  try {
+    const parsed = parseBulkUpdate(req.body, ["status"], (p) =>
+      ["draft", "published", "inactive"].includes(p.status) ? null : 'status phải là "draft", "published" hoặc "inactive"');
+    if (parsed.error) return sendError(res, parsed.error, 400);
+    const result = await runBulkUpdate(parsed.ids, parsed.patch, (id, p) => gameService.update(id, { status: p.status }));
+    sendSuccess(res, bulkUpdatePayload(result), "Đã xử lý cập nhật hàng loạt");
+  } catch (e) { next(e); }
+});
+
 router.delete("/bulk", authenticate, requireRoles("teacher", "admin"), async (req, res, next) => {
   try {
     const parsed = parseBulkIds(req.body);

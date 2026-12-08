@@ -4,8 +4,9 @@ import { navigate } from "../../lib/router.js";
 import { documentService } from "../../services/documentService.js";
 import { templateSourceFor } from "../../lib/documents/templates.js";
 import { useConfirm } from "../../hooks/useConfirm.js";
+import { useBulkSelection, bulkInChunks } from "../../lib/hooks.js";
 import {
-  ConfirmModal, FormModal, GridCard, IconButton, ManagementHeader, ManagementTable,
+  BulkDeleteBar, Checkbox, ConfirmModal, FormModal, GridCard, IconButton, ManagementHeader, ManagementTable,
 } from "../../components/ui";
 import DocumentUploadModal from "./documents/DocumentUploadModal.jsx";
 import { useRangePager } from "../../hooks/useRangePager.js";
@@ -172,6 +173,23 @@ export default function DocumentStudio({ showToast }) {
     } finally { setBusyId(null); }
   };
 
+  // Chọn nhiều để xóa hàng loạt (endpoint DELETE /documents/bulk).
+  const sel = useBulkSelection();
+  const [bulkDeleting, setBulkDeleting] = useState(false);
+  const doBulkRemove = async () => {
+    if (!sel.count) return;
+    setBulkDeleting(true);
+    try {
+      const r = await bulkInChunks(sel.selected, (ids) => documentService.bulkRemove(ids));
+      const parts = [];
+      if (r.deleted.length) parts.push(`Đã xóa ${r.deleted.length} tài liệu`);
+      if (r.failed.length) parts.push(`${r.failed.length} không xóa được`);
+      showToast?.(parts.join("; ") || "Không có gì thay đổi", r.failed.length && !r.deleted.length ? "error" : undefined);
+      sel.clear(); load();
+    } catch (e) { showToast?.(e?.message || "Không thể xóa hàng loạt", "error"); }
+    finally { setBulkDeleting(false); }
+  };
+
   const askRemove = (item) => {
     askConfirm({
       title: "Xoá tài liệu",
@@ -207,6 +225,9 @@ export default function DocumentStudio({ showToast }) {
         </select>
       </ManagementHeader>
 
+      <BulkDeleteBar count={sel.count} itemLabel="tài liệu" deleting={bulkDeleting}
+        onDeleteSelected={doBulkRemove} onClear={sel.clear} />
+
       <ManagementTable
         viewKey="teacher-documents"
         data={docs}
@@ -219,7 +240,7 @@ export default function DocumentStudio({ showToast }) {
         onCreate={() => { setCreateError(""); setCreateOpen(true); }}
         addLabel="Tài liệu mới"
         search={{ value: query, onChange: setQuery, placeholder: "Tìm tài liệu…" }}
-        headers={["Tên tài liệu", "Loại", "Chế độ", "Kích thước", "Cập nhật", ""]}
+        headers={[<Checkbox key="sel-all" checked={sel.allSelected((docs ?? []).map((d) => d.id))} onChange={() => sel.toggleAll((docs ?? []).map((d) => d.id))} />, "Tên tài liệu", "Loại", "Chế độ", "Kích thước", "Cập nhật", ""]}
         renderGridCard={(doc) => (
           <GridCard
             key={doc.id}
@@ -229,6 +250,7 @@ export default function DocumentStudio({ showToast }) {
               : { label: "Word", tone: "blue" }}
             mono={modeLabel(doc.mode)}
             meta={`${fmtSize(doc.sourceBytes)} · Cập nhật ${fmtDate(doc.updatedAt)}`}
+            extra={<Checkbox checked={sel.isSelected(doc.id)} onChange={() => sel.toggle(doc.id)} label="Chọn để xóa" />}
             footerActions={[
               { label: "Soạn thảo", icon: <Pencil />, onClick: () => navigate(`/dashboard/documents/${doc.id}`), tone: "blue" },
               { label: busyId === doc.id ? "Đang sao…" : "Nhân bản", icon: <Copy />, onClick: () => duplicate(doc), tone: "muted" },
@@ -238,6 +260,9 @@ export default function DocumentStudio({ showToast }) {
         )}
         renderRow={(doc) => (
           <tr key={doc.id} className="border-b border-ink/5 last:border-0">
+            <td className="px-5 py-3">
+              <Checkbox checked={sel.isSelected(doc.id)} onChange={() => sel.toggle(doc.id)} />
+            </td>
             <td className="px-5 py-3 font-body font-semibold text-ink">
               <span className="inline-flex items-center gap-2">
                 {doc.docType === "powerpoint" ? <Presentation className="w-4 h-4 text-ink/50" /> : <FileText className="w-4 h-4 text-ink/50" />}

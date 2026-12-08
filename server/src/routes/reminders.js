@@ -4,6 +4,8 @@ import { verifyToken } from "../services/authService.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 import { respondWithRange } from "../utils/rangeList.js";
 import { foldText } from "../utils/textFold.js";
+import { parseBulkUpdate, runBulkUpdate, bulkUpdatePayload } from "../utils/bulkUpdate.js";
+import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 
 const r = Router();
 
@@ -117,6 +119,35 @@ r.post("/:id/trigger", auth, async (req, res) => {
 });
 
 // Delete reminder
+// Xóa HÀNG LOẠT nhắc nhở — TRƯỚC "/:id". Giữ đúng luật sở hữu như xóa
+// đơn lẻ (chỉ chủ sở hữu), admin được xóa mọi nhắc nhở. Body: { ids: [] }.
+r.delete("/bulk", auth, async (req, res) => {
+  const parsed = parseBulkIds(req.body);
+  if (parsed.error) return sendError(res, parsed.error, 400);
+  const result = await runBulkDelete(parsed.ids, async (id) => {
+    const existing = await reminderService.getReminderById(id);
+    if (!existing) throw new Error("Không tìm thấy nhắc nhở");
+    if (existing.userId !== req.user.sub && req.user.role !== "admin") throw new Error("Forbidden");
+    await reminderService.deleteReminder(id);
+  });
+  sendSuccess(res, bulkResultPayload(result), "Đã xử lý xóa hàng loạt");
+});
+
+// Cập nhật HÀNG LOẠT nhắc nhở — chỉ field isActive (Bật/Tắt), cùng luật
+// sở hữu như xóa. Body: { ids, patch: { isActive } }.
+r.patch("/bulk", auth, async (req, res) => {
+  const parsed = parseBulkUpdate(req.body, ["isActive"], (p) =>
+    typeof p.isActive === "boolean" ? null : "isActive phải là true/false");
+  if (parsed.error) return sendError(res, parsed.error, 400);
+  const result = await runBulkUpdate(parsed.ids, parsed.patch, async (id, p) => {
+    const existing = await reminderService.getReminderById(id);
+    if (!existing) throw new Error("Không tìm thấy nhắc nhở");
+    if (existing.userId !== req.user.sub && req.user.role !== "admin") throw new Error("Forbidden");
+    await reminderService.updateReminder(id, { isActive: p.isActive });
+  });
+  sendSuccess(res, bulkUpdatePayload(result), "Đã xử lý cập nhật hàng loạt");
+});
+
 r.delete("/:id", auth, async (req, res) => {
   try {
     const existing = await reminderService.getReminderById(req.params.id);

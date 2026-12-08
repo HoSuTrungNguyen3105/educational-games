@@ -8,6 +8,8 @@ import { sendSuccess, sendCreated, sendNoContent, sendError, buildPagination } f
 import { respondWithRange } from "../utils/rangeList.js";
 import { matchesFolded } from "../utils/textFold.js";
 import { record as audit, AUDIT } from "../services/auditService.js";
+import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
+import { parseBulkUpdate, runBulkUpdate, bulkUpdatePayload } from "../utils/bulkUpdate.js";
 
 const router = Router();
 
@@ -204,6 +206,23 @@ router.put("/admin/pet-catalog/:kind/:id", ...petCatalogAdmin, async (req, res, 
   } catch (e) { next(e); }
 });
 
+// Xóa HÀNG LOẠT mục danh mục pet — TRƯỚC "/:kind/:id".
+// Body: { kind: "species"|"color"|"outfit", ids: [] }.
+router.delete("/admin/pet-catalog/bulk", ...petCatalogAdmin, async (req, res, next) => {
+  try {
+    const { kind } = req.body || {};
+    if (!petCatalog.KINDS.includes(kind)) return sendError(res, `kind phải là một trong: ${petCatalog.KINDS.join(", ")}`, 400);
+    const parsed = parseBulkIds(req.body);
+    if (parsed.error) return sendError(res, parsed.error, 400);
+    const result = await runBulkDelete(parsed.ids, async (id) => {
+      const r = await petCatalog.deleteItem(kind, id);
+      if (!r.ok) throw new Error(r.errors?.join("; ") || "Không xoá được");
+      return r;
+    });
+    sendSuccess(res, bulkResultPayload(result), "Đã xử lý xóa hàng loạt");
+  } catch (e) { next(e); }
+});
+
 router.delete("/admin/pet-catalog/:kind/:id", ...petCatalogAdmin, async (req, res, next) => {
   try {
     const result = await petCatalog.deleteItem(req.params.kind, req.params.id);
@@ -259,6 +278,16 @@ router.patch("/:id/role", requireRoles("admin"), async (req, res, next) => {
   } catch (e) {
     sendError(res, e.message, 400);
   }
+});
+
+// Cập nhật HÀNG LOẠT người dùng — chỉ field role (admin). Body: { ids, patch }.
+router.patch("/bulk", requireRoles("admin"), async (req, res, next) => {
+  try {
+    const parsed = parseBulkUpdate(req.body, ["role"]);
+    if (parsed.error) return sendError(res, parsed.error, 400);
+    const result = await runBulkUpdate(parsed.ids, parsed.patch, (id, p) => updateUserRole(id, p.role));
+    sendSuccess(res, bulkUpdatePayload(result), "Đã xử lý cập nhật hàng loạt");
+  } catch (e) { next(e); }
 });
 
 router.patch("/:id", requireRoles("admin"), async (req, res, next) => {

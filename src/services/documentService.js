@@ -32,4 +32,5 @@ export const documentService = {
   async remove(id) {
     return apiFetch(`/documents/${encodeURIComponent(id)}`, { method: "DELETE" });
   },
+  async bulkRemove(ids) { return apiFetch("/documents/bulk", { method: "DELETE", body: { ids } }); },
 };

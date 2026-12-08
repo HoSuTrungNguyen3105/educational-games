@@ -33,7 +33,8 @@ import {
   listCorrections, createCorrection, updateCorrection, deleteCorrection,
 } from "../services/aiCorrectionService.js";
 import { callAiBackend, aiBackendHealth, AiBackendError, getAiInferenceStatus, aiProviderKind } from "../services/aiBackendService.js";
-import { listChatLogs, deleteChatLogs } from "../services/aiChatLogService.js";
+import { listChatLogs, deleteChatLogs, deleteChatLogsByIds } from "../services/aiChatLogService.js";
+import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 import { computeLearningMetrics, topicDisplayName, MIN_QUESTIONS_PER_TOPIC } from "../services/aiLearningMetrics.js";
 import { getAiCreditStatus } from "../services/aiUsageService.js";
 import { getAiModelSettings } from "../services/aiModelConfig.js";
@@ -625,6 +626,14 @@ router.get("/chat-logs", authenticate, requireRoles("admin"), async (req, res) =
  * thì 400, tránh xóa trắng toàn bộ lịch sử vì một request thiếu tham số.
  * Xóa xong ghi audit (meta chỉ gồm điều kiện + số đã xóa).
  */
+// Xóa HÀNG LOẠT lịch sử hỏi AI theo danh sách id — Body: { ids: [] }.
+router.delete("/chat-logs/bulk", authenticate, requireRoles("admin"), async (req, res) => {
+  const parsed = parseBulkIds(req.body);
+  if (parsed.error) return sendError(res, parsed.error, 400);
+  const deletedCount = await deleteChatLogsByIds(parsed.ids);
+  sendSuccess(res, { deleted: parsed.ids.slice(0, deletedCount), failed: [], counts: { deleted: deletedCount, failed: 0 }, deletedCount, failedCount: 0 }, "Đã xử lý xóa hàng loạt");
+});
+
 router.delete("/chat-logs", authenticate, requireRoles("admin"), async (req, res) => {
   try {
     const src = { ...(req.body || {}), ...(req.query || {}) };

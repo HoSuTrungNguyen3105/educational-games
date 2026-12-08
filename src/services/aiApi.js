@@ -575,6 +575,18 @@ export async function deleteChatLogs(p = {}) {
 }
 
 /**
+ * Xóa HÀNG LOẠT lịch sử hỏi AI theo danh sách id đã chọn ở trang quản lý.
+ * Trả payload bulk chuẩn { deleted, failed, counts, deletedCount, failedCount }.
+ */
+export async function bulkDeleteChatLogs(ids) {
+  const json = await aiFetch("/api/ai/chat-logs/bulk", { method: "DELETE", body: { ids } });
+  if (!json || typeof json.deletedCount !== "number") {
+    throw new AiServiceError("Không xóa được lịch sử hỏi AI.", { kind: "badResponse" });
+  }
+  return json;
+}
+
+/**
  * Trạng thái "credit AI còn lại hôm nay" cho khung chat AI Bạn Học
  * (GET /api/ai/credit-status — cần đăng nhập). Server tính từ bộ đếm
  * nội bộ theo ngày UTC + hạn mức cấu hình của model hiệu lực; số là

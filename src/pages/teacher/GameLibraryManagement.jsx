@@ -267,6 +267,21 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
     finally { setBulkDeleting(false); }
   };
 
+  const doBulkStatusGames = (status) => async () => {
+    if (!sel.count) return;
+    setBulkDeleting(true);
+    try {
+      const r = await bulkInChunks(sel.selected, (ids) => gameService.bulkUpdate(ids, { status }));
+      if (r.failed.length) {
+        showToast(`Đã cập nhật ${r.updated.length} trò chơi, ${r.failed.length} không thực hiện được`, r.updated.length ? "info" : "error");
+      } else {
+        showToast(`Đã ${status === "published" ? "xuất bản" : "chuyển về nháp"} ${r.updated.length} trò chơi`, "success");
+      }
+      sel.clear(); onChanged(); load(); loadStats();
+    } catch (e) { showToast(e?.message || "Không cập nhật được hàng loạt", "error"); }
+    finally { setBulkDeleting(false); }
+  };
+
   const doRemoveAllGames = async () => {
     setBulkDeleting(true);
     try {
@@ -394,7 +409,11 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
       </div>
 
       <BulkDeleteBar count={sel.count} itemLabel="trò chơi" deleting={bulkDeleting}
-        onDeleteSelected={doBulkRemoveGames} onDeleteAll={doRemoveAllGames} onClear={sel.clear} />
+        onDeleteSelected={doBulkRemoveGames} onDeleteAll={doRemoveAllGames} onClear={sel.clear}
+        actions={[
+          { key: "publish", label: "Xuất bản", onAction: doBulkStatusGames("published") },
+          { key: "draft", label: "Về nháp", onAction: doBulkStatusGames("draft") },
+        ]} />
 
       {error && <ErrorState subtitle="Không thể tải thư viện trò chơi." onRetry={load} />}
       {!error && !games && <Loader label="Đang tìm trò chơi..." />}

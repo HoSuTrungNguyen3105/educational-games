@@ -35,6 +35,8 @@ export const lessonService = {
   async remove(id) {
     return apiFetch(`/lessons/${encodeURIComponent(id)}`, { method: "DELETE" });
   },
+  async bulkRemove(ids) { return apiFetch("/lessons/bulk", { method: "DELETE", body: { ids } }); },
+  async bulkUpdate(ids, patch) { return apiFetch("/lessons/bulk", { method: "PATCH", body: { ids, patch } }); },
   async publish(id) {
     return apiFetch(`/lessons/${encodeURIComponent(id)}/publish`, { method: "POST" });
   },

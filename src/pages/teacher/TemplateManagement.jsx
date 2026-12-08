@@ -111,6 +111,20 @@ export default function TemplateManagement({ showToast }) {
     finally { setBulkDeleting(false); }
   };
 
+  const doBulkStatus = (status, label) => async () => {
+    if (!sel.count) return;
+    setBulkDeleting(true);
+    try {
+      const r = await bulkInChunks(sel.selected, (ids) => templateService.bulkUpdate(ids, { status }));
+      const parts = [];
+      if (r.updated.length) parts.push(`Đã ${label} ${r.updated.length} template`);
+      if (r.failed.length) parts.push(`${r.failed.length} không thực hiện được`);
+      showToast(parts.join("; ") || "Không có gì thay đổi", r.failed.length && !r.updated.length ? "error" : undefined);
+      sel.clear(); load();
+    } catch (err) { showToast(err.message || "Không thể cập nhật hàng loạt", "error"); }
+    finally { setBulkDeleting(false); }
+  };
+
   const doRemoveAll = async () => {
     setBulkDeleting(true);
     try {
@@ -127,7 +141,12 @@ export default function TemplateManagement({ showToast }) {
 
       <div className="mb-4">
         <BulkDeleteBar count={sel.count} itemLabel="template" deleting={bulkDeleting}
-          onDeleteSelected={doBulkRemove} onDeleteAll={doRemoveAll} onClear={sel.clear} />
+          onDeleteSelected={doBulkRemove} onDeleteAll={doRemoveAll} onClear={sel.clear}
+          actions={[
+            { key: "publish", label: "Xuất bản", onAction: doBulkStatus("published", "xuất bản") },
+            { key: "draft", label: "Về nháp", onAction: doBulkStatus("draft", "chuyển về nháp") },
+            { key: "inactive", label: "Ngừng dùng", onAction: doBulkStatus("inactive", "ngừng dùng") },
+          ]} />
       </div>
 
       <div className="flex flex-wrap gap-3 mb-4">

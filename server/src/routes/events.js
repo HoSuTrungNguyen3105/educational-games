@@ -2,6 +2,8 @@ import { Router } from "express";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendCreated, sendError } from "../utils/response.js";
 import { respondWithRange } from "../utils/rangeList.js";
+import { parseBulkUpdate, runBulkUpdate, bulkUpdatePayload } from "../utils/bulkUpdate.js";
+import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 import {
   listEvents,
   createEvent,
@@ -77,6 +79,24 @@ router.patch("/admin/:id/enabled", authenticate, requireRoles("admin"), async (r
 });
 
 // DELETE /api/events/admin/:id — xoá sự kiện + sổ thưởng của nó.
+// Xóa HÀNG LOẠT sự kiện — TRƯỚC "/admin/:id". Body: { ids: [] }.
+router.delete("/admin/bulk", authenticate, requireRoles("admin"), async (req, res) => {
+  const parsed = parseBulkIds(req.body);
+  if (parsed.error) return sendError(res, parsed.error, 400);
+  const result = await runBulkDelete(parsed.ids, (id) => deleteEvent(id));
+  sendSuccess(res, bulkResultPayload(result), "Đã xử lý xóa hàng loạt");
+});
+
+// Cập nhật HÀNG LOẠT sự kiện — chỉ field enabled (Bật/Tắt), đi qua đúng
+// setEventEnabled như thao tác đơn lẻ. Body: { ids, patch: { enabled } }.
+router.patch("/admin/bulk", authenticate, requireRoles("admin"), async (req, res) => {
+  const parsed = parseBulkUpdate(req.body, ["enabled"], (p) =>
+    typeof p.enabled === "boolean" ? null : "enabled phải là true/false");
+  if (parsed.error) return sendError(res, parsed.error, 400);
+  const result = await runBulkUpdate(parsed.ids, parsed.patch, (id, p) => setEventEnabled(id, p.enabled));
+  sendSuccess(res, bulkUpdatePayload(result), "Đã xử lý cập nhật hàng loạt");
+});
+
 router.delete("/admin/:id", authenticate, requireRoles("admin"), async (req, res) => {
   try {
     const data = await deleteEvent(req.params.id);

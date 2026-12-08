@@ -148,6 +148,23 @@ export default function UserManagement({ user, showToast }) {
     finally { setBulkDeleting(false); }
   };
 
+  // Đổi vai trò HÀNG LOẠT qua PATCH /users/bulk (chỉ admin; cố ý KHÔNG
+  // có lựa chọn Quản trị để tránh phong admin hàng loạt nhầm tay).
+  const doBulkRole = (role, label) => async () => {
+    if (!sel.count) return;
+    setBulkDeleting(true);
+    try {
+      const r = await bulkInChunks(sel.selected, (ids) => userService.bulkUpdate(ids, { role }), 100);
+      if (r.failed.length) {
+        showToast(`Đã đổi ${r.updated.length} tài khoản sang ${label}, ${r.failed.length} không đổi được`, r.updated.length ? "info" : "error");
+      } else {
+        showToast(`Đã đổi ${r.updated.length} tài khoản sang vai trò ${label}`);
+      }
+      sel.clear(); load();
+    } catch (err) { showToast(err.message || "Không thể đổi vai trò hàng loạt", "error"); }
+    finally { setBulkDeleting(false); }
+  };
+
   const confirmRemove = (u) => setConfirm({ open: true, item: u });
   const doRemove = async () => {
     try {
@@ -223,7 +240,12 @@ export default function UserManagement({ user, showToast }) {
       {canBulk && (
         <div className="mb-4">
           <BulkDeleteBar count={sel.count} itemLabel="tài khoản" deleting={bulkDeleting}
-            onDeleteSelected={doBulkRemove} onClear={sel.clear} />
+            onDeleteSelected={doBulkRemove} onClear={sel.clear}
+            actions={canBulk ? [
+              { key: "role-student", label: "Sang Học sinh", onAction: doBulkRole("student", "Học sinh") },
+              { key: "role-teacher", label: "Sang Giáo viên", onAction: doBulkRole("teacher", "Giáo viên") },
+              { key: "role-parent", label: "Sang Phụ huynh", onAction: doBulkRole("parent", "Phụ huynh") },
+            ] : []} />
         </div>
       )}
 

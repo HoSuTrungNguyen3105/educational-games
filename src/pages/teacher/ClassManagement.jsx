@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { classService } from '../../services/api.js';
 import { navigate } from '../../lib/router.js';
 import { Copy, School } from 'lucide-react';
-import { ConfirmModal, EmptyState, FormModal, GridCard, GridToolbar, IconAdd, IconCheck, IconClose, IconEdit, IconTrash, IconUsers, Loader, Modal, PrimaryButton, useViewMode } from '../../components/ui';
+import { BulkDeleteBar, Checkbox, ConfirmModal, EmptyState, FormModal, GridCard, GridToolbar, IconAdd, IconCheck, IconClose, IconEdit, IconTrash, IconUsers, Loader, Modal, PrimaryButton, useViewMode } from '../../components/ui';
+import { useBulkSelection, bulkInChunks } from '../../lib/hooks.js';
 import { useConfirm } from '../../hooks/useConfirm.js';
 import { useCopy } from '../../hooks/useCopy.js';
 import { rangeForPage } from '../../lib/rangePagination.js';
@@ -46,6 +47,23 @@ export default function ClassManagement({ showToast } = {}) {
   const [editError, setEditError] = useState('');
   const [editSaving, setEditSaving] = useState(false);
   const { askConfirm, confirmProps } = useConfirm();
+
+  // Chọn nhiều để xóa hàng loạt (endpoint DELETE /classes/bulk).
+  const sel = useBulkSelection();
+  const [bulkDeleting, setBulkDeleting] = useState(false);
+  const doBulkRemove = async () => {
+    if (!sel.count) return;
+    setBulkDeleting(true);
+    try {
+      const r = await bulkInChunks(sel.selected, (ids) => classService.bulkRemove(ids));
+      const parts = [];
+      if (r.deleted.length) parts.push(`Đã xóa ${r.deleted.length} lớp`);
+      if (r.failed.length) parts.push(`${r.failed.length} không xóa được`);
+      showToast?.(parts.join("; ") || "Không có gì thay đổi", r.failed.length && !r.deleted.length ? "error" : undefined);
+      sel.clear(); await loadClasses();
+    } catch (err) { showToast?.(err.message || "Không thể xóa hàng loạt", "error"); }
+    finally { setBulkDeleting(false); }
+  };
   const [copiedKey, copy] = useCopy();
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
@@ -209,6 +227,14 @@ export default function ClassManagement({ showToast } = {}) {
             onModeChange={setMode}
             rangePager={pager.props}
           />
+          <BulkDeleteBar count={sel.count} itemLabel="lớp" deleting={bulkDeleting}
+            onDeleteSelected={doBulkRemove} onClear={sel.clear} />
+          {classes.length > 0 && (
+            <label className="flex items-center gap-2 text-sm font-body text-ink/70 cursor-pointer">
+              <Checkbox checked={sel.allSelected(classes.map((c) => c.id))} onChange={() => sel.toggleAll(classes.map((c) => c.id))} />
+              Chọn tất cả lớp ở trang này
+            </label>
+          )}
           {classes.length === 0 ? (
             <div className="note-card edu-empty">Không tìm thấy lớp nào khớp tìm kiếm.</div>
           ) : mode === "grid" ? (
@@ -225,11 +251,14 @@ export default function ClassManagement({ showToast } = {}) {
                     cls.status === 'INACTIVE' ? 'Đã đóng' : null,
                   ].filter(Boolean).join(' · ') || undefined}
                   extra={(
-                    <button onClick={() => copy(cls.code, cls.code)}
+                    <div className="flex items-center gap-2">
+                      <Checkbox checked={sel.isSelected(cls.id)} onChange={() => sel.toggle(cls.id)} label="Chọn để xóa" />
+                      <button onClick={() => copy(cls.code, cls.code)}
                       className="self-start flex items-center gap-1 px-2 py-1 rounded-lg bg-gold/10 text-gold text-xs font-mono hover:bg-gold/20 transition">
                       {copiedKey === cls.code ? <IconCheck className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                      {copiedKey === cls.code ? "Đã sao chép mã" : "Sao chép mã"}
-                    </button>
+                        {copiedKey === cls.code ? "Đã sao chép mã" : "Sao chép mã"}
+                      </button>
+                    </div>
                   )}
                   footerActions={[
                     { label: "Sửa", icon: <IconEdit />, onClick: () => openEdit(cls), tone: "muted" },
@@ -244,6 +273,7 @@ export default function ClassManagement({ showToast } = {}) {
               <table>
                 <thead>
                   <tr>
+                    <th></th>
                     <th>Tên lớp</th>
                     <th>Mã lớp</th>
                     <th>Năm học</th>
@@ -256,6 +286,9 @@ export default function ClassManagement({ showToast } = {}) {
                 <tbody>
                   {classes.map(cls => (
                     <tr key={cls.id}>
+                      <td>
+                        <Checkbox checked={sel.isSelected(cls.id)} onChange={() => sel.toggle(cls.id)} />
+                      </td>
                       <td className="font-semibold">{cls.name}</td>
                       <td>
                         <button onClick={() => copy(cls.code, cls.code)}

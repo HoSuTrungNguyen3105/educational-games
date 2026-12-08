@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { apiFetch } from '../../services/api.js';
 import { useConfirm } from '../../hooks/useConfirm.js';
-import { ConfirmModal, ErrorState, Field, GhostButton, GridCard, IconClose, Loader, ManagementHeader, ManagementTable, Modal, PrimaryButton, StatGrid } from '../../components/ui';
+import { BulkDeleteBar, Checkbox, ConfirmModal, ErrorState, Field, GhostButton, GridCard, IconClose, Loader, ManagementHeader, ManagementTable, Modal, PrimaryButton, StatGrid } from '../../components/ui';
+import { useBulkSelection, bulkInChunks } from '../../lib/hooks.js';
 import { matchesQuery } from '../../lib/searchText.js';
 import PetRenderer, { OutfitPreview } from '../../components/pet/PetRenderer.jsx';
 import { getOutfitAsset } from '../../pet/petAssets.js';
@@ -201,13 +202,37 @@ export default function PetCatalogManagement({ showToast }) {
     { icon: <Gift />, value: rows.filter(r => (r.minLevel || 1) === 1).length, label: 'Mở khoá cấp 1' },
   ] : [];
 
-  const headers = ['Xem trước', 'Tên', 'ID', ...(tab === 'outfit' ? ['Ô'] : []), 'Mở khoá', 'Đang dùng', ''];
+  // Chọn nhiều để xóa hàng loạt trong TAB hiện tại (endpoint
+  // DELETE /users/admin/pet-catalog/bulk { kind, ids }) — đổi tab thì
+  // bỏ chọn vì id chỉ có nghĩa trong kind của tab đó.
+  const sel = useBulkSelection();
+  const [bulkDeleting, setBulkDeleting] = useState(false);
+  useEffect(() => { sel.clear(); }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
+  const doBulkRemove = async () => {
+    if (!sel.count) return;
+    setBulkDeleting(true);
+    try {
+      const r = await bulkInChunks(sel.selected, (ids) =>
+        apiFetch('/users/admin/pet-catalog/bulk', { method: 'DELETE', body: { kind: tab, ids } }));
+      const parts = [];
+      if (r.deleted.length) parts.push(`Đã xóa ${r.deleted.length} mục`);
+      if (r.failed.length) parts.push(`${r.failed.length} không xóa được`);
+      showToast(parts.join("; ") || "Không có gì thay đổi", r.failed.length && !r.deleted.length ? "error" : undefined);
+      sel.clear(); load();
+    } catch (e) { showToast(e.message || "Không thể xóa hàng loạt", "error"); }
+    finally { setBulkDeleting(false); }
+  };
+
+  const headers = [<Checkbox key="sel-all" checked={sel.allSelected(filteredRows.map((e) => e.id))} onChange={() => sel.toggleAll(filteredRows.map((e) => e.id))} />, 'Xem trước', 'Tên', 'ID', ...(tab === 'outfit' ? ['Ô'] : []), 'Mở khoá', 'Đang dùng', ''];
 
   const renderRow = (entry) => {
     const used = usageOf(entry);
     const noArt = tab === 'outfit' && !getOutfitAsset(entry.id);
     return (
       <tr key={entry.id} className="border-b border-ink/5 last:border-0 align-middle">
+        <td className="px-4 py-2">
+          <Checkbox checked={sel.isSelected(entry.id)} onChange={() => sel.toggle(entry.id)} />
+        </td>
         <td className="px-4 py-2">
           {tab === 'outfit' ? (
             // Chỉ món đồ, KHÔNG vẽ con pet — mặt pet giữa lúc chỉnh sửa gây rối
@@ -287,6 +312,9 @@ export default function PetCatalogManagement({ showToast }) {
             </button>
           </div>
 
+          <BulkDeleteBar count={sel.count} itemLabel="mục" deleting={bulkDeleting}
+            onDeleteSelected={doBulkRemove} onClear={sel.clear} />
+
           <ManagementTable
             title={`Danh sách ${TABS.find(t => t.kind === tab).label.toLowerCase()}`}
             count={filteredRows.length}
@@ -318,7 +346,12 @@ export default function PetCatalogManagement({ showToast }) {
                     : tab === 'outfit'
                       ? (data.slotLabels?.[entry.slot] || entry.slot)
                       : [entry.body, entry.accent].filter(Boolean).join(' · ') || undefined}
-                  extra={noArt ? <p className="text-[11px] font-bold text-amber-700">Chưa có hình vẽ</p> : undefined}
+                  extra={(
+                    <div className="flex flex-col items-start gap-1">
+                      <Checkbox checked={sel.isSelected(entry.id)} onChange={() => sel.toggle(entry.id)} label="Chọn để xóa" />
+                      {noArt && <p className="text-[11px] font-bold text-amber-700">Chưa có hình vẽ</p>}
+                    </div>
+                  )}
                   meta={`${used} đang dùng`}
                   onEdit={() => openEdit(entry)}
                   onRemove={() => handleDelete(entry)}

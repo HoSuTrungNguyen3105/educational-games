@@ -19,7 +19,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { CalendarRange, Flag, Pencil, Plus, Power, Trash2, Trophy } from "lucide-react";
-import { ConfirmModal, Loader, Modal } from "../../components/ui";
+import { BulkDeleteBar, Checkbox, ConfirmModal, Loader, Modal } from "../../components/ui";
+import { useBulkSelection, bulkInChunks } from "../../lib/hooks.js";
 import RangePagination from "../../components/RangePagination.jsx";
 import { useRangePager } from "../../hooks/useRangePager.js";
 import { eventService, gardenService } from "../../services/api.js";
@@ -135,6 +136,36 @@ export default function EventManagement({ showToast }) {
   const [formError, setFormError] = useState("");
 
   const [deleteTarget, setDeleteTarget] = useState(null);
+
+  // Chọn nhiều: xóa hàng loạt + Bật/Tắt hàng loạt (bulk /events/admin).
+  const sel = useBulkSelection();
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const reportBulk = (r, okLabel, okKey) => {
+    const parts = [];
+    if (r[okKey]?.length) parts.push(`${okLabel} ${r[okKey].length} sự kiện`);
+    if (r.failed.length) parts.push(`${r.failed.length} không thực hiện được`);
+    showToast?.(parts.join("; ") || "Không có gì thay đổi", r.failed.length && !r[okKey]?.length ? "error" : undefined);
+  };
+  const doBulkRemove = async () => {
+    if (!sel.count) return;
+    setBulkBusy(true);
+    try {
+      const r = await bulkInChunks(sel.selected, (ids) => eventService.bulkRemove(ids));
+      reportBulk(r, "Đã xoá", "deleted");
+      sel.clear(); refresh();
+    } catch (e) { showToast?.(e.message || "Không thể xóa hàng loạt", "error"); }
+    finally { setBulkBusy(false); }
+  };
+  const doBulkEnabled = (enabled) => async () => {
+    if (!sel.count) return;
+    setBulkBusy(true);
+    try {
+      const r = await bulkInChunks(sel.selected, (ids) => eventService.bulkUpdate(ids, { enabled }));
+      reportBulk(r, enabled ? "Đã bật" : "Đã tắt", "updated");
+      sel.clear(); refresh();
+    } catch (e) { showToast?.(e.message || "Không thể cập nhật hàng loạt", "error"); }
+    finally { setBulkBusy(false); }
+  };
   const [finalizeTarget, setFinalizeTarget] = useState(null);
   const [board, setBoard] = useState(null); // { event, leaderboard } | null
   const [nowMs] = useState(() => Date.now());
@@ -278,12 +309,23 @@ export default function EventManagement({ showToast }) {
         </div>
       ) : (
         <div className="space-y-3">
+          <BulkDeleteBar count={sel.count} itemLabel="sự kiện" deleting={bulkBusy}
+            onDeleteSelected={doBulkRemove} onClear={sel.clear}
+            actions={[
+              { key: "on", label: "Bật", onAction: doBulkEnabled(true) },
+              { key: "off", label: "Tắt", onAction: doBulkEnabled(false) },
+            ]} />
+          <label className="flex items-center gap-2 text-sm font-body text-ink/70 cursor-pointer">
+            <Checkbox checked={sel.allSelected(items.map((e) => e.id))} onChange={() => sel.toggleAll(items.map((e) => e.id))} />
+            Chọn tất cả sự kiện đang hiển thị
+          </label>
           {items.map((ev) => {
             const st = eventStatus(ev, nowMs);
             return (
               <div key={ev.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
+                  <Checkbox checked={sel.isSelected(ev.id)} onChange={() => sel.toggle(ev.id)} />
+                  <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="font-bold text-ink">{ev.name}</h2>
                       <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${st.cls}`}>{st.label}</span>

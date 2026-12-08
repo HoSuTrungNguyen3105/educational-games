@@ -101,6 +101,21 @@ export default function AssignmentList({ showToast }) {
     finally { setBulkDeleting(false); }
   }
 
+  async function doBulkStatusAssignments(status) {
+    if (!sel.count) return;
+    setBulkDeleting(true);
+    try {
+      const r = await bulkInChunks(sel.selected, (ids) => assignmentService.bulkUpdate(ids, { status }));
+      if (r.failed.length) {
+        showToast?.(`Đã ${status === "CLOSED" ? "đóng" : "mở lại"} ${r.updated.length} bài tập, ${r.failed.length} không thực hiện được`, r.updated.length ? 'info' : 'error');
+      } else {
+        showToast?.(`Đã ${status === "CLOSED" ? "đóng" : "mở lại"} ${r.updated.length} bài tập`);
+      }
+      sel.clear(); load();
+    } catch (e) { showToast?.(e.message || 'Lỗi cập nhật hàng loạt', 'error'); }
+    finally { setBulkDeleting(false); }
+  }
+
   async function doRemoveAllAssignments() {
     const ids = (assignments || []).map((a) => a.id);
     if (!ids.length) return;
@@ -176,7 +191,11 @@ export default function AssignmentList({ showToast }) {
             pager={pager}
           />
           <BulkDeleteBar count={sel.count} itemLabel="bài tập" deleting={bulkDeleting}
-            onDeleteSelected={doBulkRemoveAssignments} onDeleteAll={doRemoveAllAssignments} onClear={sel.clear} />
+            onDeleteSelected={doBulkRemoveAssignments} onDeleteAll={doRemoveAllAssignments} onClear={sel.clear}
+            actions={[
+              { key: "close", label: "Đóng bài", onAction: () => doBulkStatusAssignments("CLOSED") },
+              { key: "reopen", label: "Mở lại", onAction: () => doBulkStatusAssignments("ACTIVE") },
+            ]} />
           {filtered.length === 0 ? (
             <div className="note-card edu-empty">Không tìm thấy bài tập nào khớp tìm kiếm.</div>
           ) : mode === "grid" ? (

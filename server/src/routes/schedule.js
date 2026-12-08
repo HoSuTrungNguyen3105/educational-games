@@ -2,6 +2,7 @@ import { Router } from "express";
 import { authenticate } from "../middleware/auth.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 import * as scheduleService from "../services/scheduleService.js";
+import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 
 // ── Lịch học: /api/schedule ───────────────────────────────────────────────
 // GET    /        lịch tuần: của mình + của lớp mình học/dạy
@@ -40,6 +41,15 @@ router.put("/:id", async (req, res) => {
   } catch (e) {
     return fail(res, e);
   }
+});
+
+// Xóa HÀNG LOẠT buổi học — TRƯỚC "/:id". deleteEntry tự kiểm quyền
+// (chủ lịch / giáo viên của lớp / admin) cho từng buổi. Body: { ids: [] }.
+router.delete("/bulk", async (req, res) => {
+  const parsed = parseBulkIds(req.body);
+  if (parsed.error) return sendError(res, parsed.error, 400);
+  const result = await runBulkDelete(parsed.ids, (id) => scheduleService.deleteEntry(req.user, id));
+  sendSuccess(res, bulkResultPayload(result), "Đã xử lý xóa hàng loạt");
 });
 
 router.delete("/:id", async (req, res) => {
