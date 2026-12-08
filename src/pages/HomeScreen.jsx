@@ -16,7 +16,7 @@ import { EmptyState, ErrorState, IconFile, IconLogout, IconTrash, IconUser, Load
 import { EnterCodeModal } from '../components/EnterCodeModal.jsx'
 import AiChatWidget from '../components/ai/AiChatWidget.jsx'
 import SupportRequestWidget from '../components/support/SupportRequestWidget.jsx'
-import PixelSprite from '../components/avatar/PixelSprite.jsx'
+import SpriteCharacter from '../components/avatar/SpriteCharacter.jsx'
 import { PetAvatar } from '../components/PetAvatar.jsx'
 import { usePet, moodLabel } from '../pet/petApi.js'
 import DailyGiftModal from '../components/home/DailyGiftModal.jsx'
@@ -262,10 +262,10 @@ function notifDest(n) {
   return str.startsWith("/") ? str : null;
 }
 
-/* Mascot Sao Vàng dạng PIXEL (agent-sprite-forge): chạy clip idle,
+/* Mascot Sao Vàng dạng sprite 2D (agent-sprite-forge): chạy clip idle,
  * bấm vào là nhảy (clip jump) rồi tự về idle. Sprite chưa nạp được thì
  * tự rơi về ảnh mascot tĩnh cũ — hero không bao giờ trống. */
-function HeroPixelMascot() {
+function HeroSpriteMascot() {
   const [clip, setClip] = useState("idle");
   return (
     <span
@@ -274,7 +274,7 @@ function HeroPixelMascot() {
       onClick={() => setClip("jump")}
       title="Sao Vàng — bấm để nhảy!"
     >
-      <PixelSprite
+      <SpriteCharacter
         character="star_mascot"
         clip={clip}
         fluid
@@ -1190,7 +1190,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
         <div className="gq-mhome">
           <div className="gq-mhead">
             <span className="gq-mhead__ava" aria-hidden="true">
-              <PixelSprite character="star_mascot" clip="idle" height={44} fallback={<img src={`${import.meta.env.BASE_URL}bb4eaaa0-bcdf-4e8e-a002-e70ec5601c7f.png`} alt="" />} />
+              <SpriteCharacter character="star_mascot" clip="idle" height={44} fallback={<img src={`${import.meta.env.BASE_URL}bb4eaaa0-bcdf-4e8e-a002-e70ec5601c7f.png`} alt="" />} />
             </span>
             <div className="gq-mhead__txt gq-mhead__hello">
               <span className="gq-mhead__hi">Xin chào,</span>
@@ -1346,7 +1346,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
         {/* ─────────── HERO CHÀO BÉ ─────────── */}
         <section className="gq-hero" aria-label="Lời chào của Đô">
           <div className="gq-hero__art" aria-hidden="true">
-            <HeroPixelMascot />
+            <HeroSpriteMascot />
             <span className="gq-spark gq-spark--1">★</span>
             <span className="gq-spark gq-spark--2">★</span>
             <span className="gq-spark gq-spark--3">★</span>
