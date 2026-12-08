@@ -3,7 +3,8 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { CalendarDays, Plus, Pencil, Trash2, Clock } from "lucide-react";
 import { classService } from "../../services/api.js";
 import { scheduleApi } from "../../services/scheduleApi.js";
-import { Loader, EmptyState, ErrorState, PrimaryButton, Modal, ConfirmModal } from "../../components/ui";
+import { BulkDeleteBar, Checkbox, Loader, EmptyState, ErrorState, PrimaryButton, Modal, ConfirmModal } from "../../components/ui";
+import { useBulkSelection, bulkInChunks } from "../../lib/hooks.js";
 import { useConfirm } from "../../hooks/useConfirm.js";
 import { useSubjectOptions } from "../../lib/hooks.js";
 
@@ -170,6 +171,27 @@ export default function ClassScheduleManagement({ showToast }) {
     }
   }
 
+  // Chọn nhiều buổi để xóa hàng loạt (endpoint DELETE /schedule/bulk) —
+  // chỉ các buổi mình sửa được (canEdit) mới hiện ô chọn; đổi lớp thì
+  // bỏ chọn vì buổi thuộc lớp khác.
+  const sel = useBulkSelection();
+  const [bulkDeleting, setBulkDeleting] = useState(false);
+  useEffect(() => { sel.clear(); }, [classId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const editableEntries = classEntries.filter((e) => e.canEdit);
+  const doBulkRemove = async () => {
+    if (!sel.count) return;
+    setBulkDeleting(true);
+    try {
+      const r = await bulkInChunks(sel.selected, (ids) => scheduleApi.bulkRemove(ids));
+      const parts = [];
+      if (r.deleted.length) parts.push(`Đã xóa ${r.deleted.length} buổi học`);
+      if (r.failed.length) parts.push(`${r.failed.length} không xóa được`);
+      showToast?.(parts.join("; ") || "Không có gì thay đổi", r.failed.length && !r.deleted.length ? "error" : undefined);
+      sel.clear(); load();
+    } catch (e) { showToast?.(e.message || "Không thể xóa hàng loạt", "error"); }
+    finally { setBulkDeleting(false); }
+  };
+
   function handleDelete(entry) {
     askConfirm({
       title: "Xóa buổi học",
@@ -231,6 +253,15 @@ export default function ClassScheduleManagement({ showToast }) {
       )}
 
       {!loading && !error && classEntries.length > 0 && (
+        <>
+          <BulkDeleteBar count={sel.count} itemLabel="buổi học" deleting={bulkDeleting}
+            onDeleteSelected={doBulkRemove} onClear={sel.clear} />
+          {editableEntries.length > 0 && (
+            <label className="flex items-center gap-2 text-sm font-body text-ink/70 cursor-pointer mb-3">
+              <Checkbox checked={sel.allSelected(editableEntries.map((e) => e.id))} onChange={() => sel.toggleAll(editableEntries.map((e) => e.id))} />
+              Chọn tất cả buổi học của lớp này
+            </label>
+          )}
         <div className="overflow-x-auto pb-2">
           <div className="grid grid-cols-7 gap-2 min-w-[880px]">
             {WEEKDAYS.map((w) => {
@@ -245,6 +276,9 @@ export default function ClassScheduleManagement({ showToast }) {
                     {dayEntries.map((entry) => (
                       <div key={entry.id} className="rounded-xl p-2.5 border bg-violet-50 border-violet-200">
                         <p className="flex items-center gap-1 text-[11px] font-bold text-[#20283A]">
+                          {entry.canEdit && (
+                            <Checkbox checked={sel.isSelected(entry.id)} onChange={() => sel.toggle(entry.id)} />
+                          )}
                           <Clock className="w-3 h-3" /> {entry.startTime}–{entry.endTime}
                         </p>
                         <p className="text-xs font-semibold text-[#20283A] mt-1 leading-snug">{entry.title}</p>
@@ -288,6 +322,7 @@ export default function ClassScheduleManagement({ showToast }) {
             })}
           </div>
         </div>
+        </>
       )}
 
       {formState && (
