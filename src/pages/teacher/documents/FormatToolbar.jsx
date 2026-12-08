@@ -111,7 +111,7 @@ function SpacingSelect({ state, onFormat, htmlMode, wide = false }) {
     <select className={`ds-fmt-fontsize ds-fmt-spacing ${wide ? "ds-fmt-select-wide" : ""}`}
       aria-label="Khoảng cách sau đoạn"
       title={htmlMode
-        ? "Khoảng cách sau đoạn — ở chế độ Beautiful hãy sửa trực tiếp trong mã HTML"
+        ? "Khoảng cách sau đoạn — ở chế độ HTML/CSS hãy sửa trực tiếp trong mã HTML"
         : "Khoảng cách sau đoạn (pt) cho khối đang chọn"}
       disabled={htmlMode || !state?.canBlock}
       value={state?.spacingAfter ?? ""}
@@ -385,7 +385,7 @@ export function FormatControls({
         )}
         {htmlMode && (
           <p className="ds-fmt-hint">
-            Ở chế độ Beautiful, căn lề và danh sách sửa trực tiếp trong mã HTML;
+            Ở chế độ HTML/CSS, căn lề và danh sách sửa trực tiếp trong mã HTML;
             các nút chữ ở trên bọc thẻ quanh đoạn đang bôi đen trong khung soạn.
           </p>
         )}
