@@ -12,10 +12,14 @@ async function loadPdfJs() {
   if (!workerSrcPromise) {
     workerSrcPromise = import("pdfjs-dist/build/pdf.worker.min.mjs?url").then((m) => m.default);
   }
-  const [{ default: lib }, workerUrl] = await Promise.all([
+  const [mod, workerUrl] = await Promise.all([
     import("pdfjs-dist"),
     workerSrcPromise,
   ]);
+  // pdfjs-dist bản ESM thuần (v5+/v6) KHÔNG có default export — module
+  // namespace chính là thư viện; bản cũ qua lớp tương thích CJS thì nằm ở
+  // .default. Nhận diện theo chính GlobalWorkerOptions (giống pdfLoader).
+  const lib = mod?.GlobalWorkerOptions ? mod : mod?.default;
   lib.GlobalWorkerOptions.workerSrc = workerUrl;
   pdfjsLib = lib;
   return pdfjsLib;
