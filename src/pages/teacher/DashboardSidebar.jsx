@@ -102,9 +102,6 @@ const SECTIONS = [
       { id: "admin-documents", label: "Soạn tài liệu", icon: FileText, route: "/dashboard/documents", permission: null },
       { id: "admin-pdf-editor", label: "Chỉnh sửa PDF", icon: FilePenLine, route: "/dashboard/pdf-editor", permission: null },
       { id: "admin-document-templates", label: "Thư viện mẫu", icon: LayoutTemplate, route: "/dashboard/documents/templates", permission: null },
-      { id: "admin-game-config", label: "Cấu hình game", icon: IconSettings, route: "/dashboard/game-config", permission: "games.manage" },
-      { id: "admin-vth-config", label: "Cấu hình Vườn Thủ Hộ", icon: Sprout, route: "/dashboard/vth-config", permission: "games.manage" },
-      { id: "admin-upload-items", label: "Trích xuất Items", icon: Scissors, route: "/dashboard/upload-items", permission: null },
     ],
   },
   {
@@ -114,6 +111,9 @@ const SECTIONS = [
       { id: "admin-avatar-items", label: "Avatar", icon: Shirt, route: "/dashboard/avatar-items", permission: null },
       { id: "admin-pet-catalog", label: "Danh mục Pet", icon: PawPrint, route: "/dashboard/pet-catalog", permission: null },
       { id: "admin-plant-types", label: "Loại cây (Garden)", icon: Move, route: "/dashboard/plant-types", permission: null },
+      { id: "admin-game-config", label: "Cấu hình game", icon: IconSettings, route: "/dashboard/game-config", permission: "games.manage" },
+      { id: "admin-vth-config", label: "Cấu hình Vườn Thủ Hộ", icon: Sprout, route: "/dashboard/vth-config", permission: "games.manage" },
+      { id: "admin-upload-items", label: "Trích xuất Items", icon: Scissors, route: "/dashboard/upload-items", permission: null },
     ],
   },
 ];

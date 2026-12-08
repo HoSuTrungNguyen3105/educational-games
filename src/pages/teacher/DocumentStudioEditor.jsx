@@ -1799,7 +1799,7 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
           </button>
         </div>
       </header>
-
+{/* 
       {notice && (
         <div className="mx-3 mt-2 flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-[13px] text-sky-900" role="status">
           <span className="flex-1">{notice}</span>
@@ -1807,7 +1807,7 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
             <X className="h-4 w-4" />
           </button>
         </div>
-      )}
+      )} */}
 
       <div className="docstudio-body">
         {/* ── Workspace: rail | công cụ | soạn thảo | xem trước ──────── */}

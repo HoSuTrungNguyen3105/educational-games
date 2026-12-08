@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, BookOpen, Check, Clock, FileText, Search } from "lucide-react";
 import { ErrorState, Loader, PrimaryButton } from "../../components/ui";
 import { lessonService } from "../../services/lessonService.js";
