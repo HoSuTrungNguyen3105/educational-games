@@ -280,6 +280,21 @@ export default function SupportTicketManagement({ user, showToast }) {
     finally { setBulkDeleting(false); }
   };
 
+  const doBulkStatusTickets = (status) => async () => {
+    if (!sel.count) return;
+    setBulkDeleting(true);
+    try {
+      const r = await bulkInChunks(sel.selected, (ids) => supportService.bulkUpdateTickets(ids, { status }));
+      if (r.failed.length) {
+        showToast?.(`Đã cập nhật ${r.updated.length} ticket, ${r.failed.length} không thực hiện được`, r.updated.length ? "info" : "error");
+      } else {
+        showToast?.(`Đã chuyển ${r.updated.length} ticket sang “${statusLabel(status)}”`, "success");
+      }
+      sel.clear(); load();
+    } catch (e) { showToast?.(e.message || "Lỗi cập nhật hàng loạt", "error"); }
+    finally { setBulkDeleting(false); }
+  };
+
   const doRemoveAllTickets = async () => {
     const ids = (tickets || []).map((t) => t.id);
     if (!ids.length) return;
@@ -409,7 +424,12 @@ export default function SupportTicketManagement({ user, showToast }) {
       ) : (
         <>
           <BulkDeleteBar count={sel.count} itemLabel="ticket" deleting={bulkDeleting}
-            onDeleteSelected={doBulkRemoveTickets} onDeleteAll={doRemoveAllTickets} onClear={sel.clear} />
+            onDeleteSelected={doBulkRemoveTickets} onDeleteAll={doRemoveAllTickets} onClear={sel.clear}
+            actions={[
+              { key: "processing", label: "Đang xử lý", onAction: doBulkStatusTickets("processing") },
+              { key: "done", label: "Hoàn thành", onAction: doBulkStatusTickets("done") },
+              { key: "closed", label: "Đóng", onAction: doBulkStatusTickets("closed") },
+            ]} />
           {/* Dạng bảng (desktop) */}
           <div className={`note-card overflow-x-auto ${tableWrapClass(mode)}`}>
             <table className="w-full min-w-[1160px]">

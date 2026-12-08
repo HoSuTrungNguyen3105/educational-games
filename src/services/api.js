@@ -486,6 +486,7 @@ export const gameService = {
   },
   async remove(id) { return apiFetch(`/api/games/${id}`, { method: "DELETE" }); },
   async bulkRemove(ids) { return apiFetch("/api/games/bulk", { method: "DELETE", body: { ids } }); },
+  async bulkUpdate(ids, patch) { return apiFetch("/api/games/bulk", { method: "PATCH", body: { ids, patch } }); },
   async removeAll() { return apiFetch("/api/games", { method: "DELETE" }); },
   async duplicate(id) { return apiFetch(`/api/games/${id}/duplicate`, { method: "POST" }); },
   async publish(id) { return apiFetch(`/api/games/${id}/publish`, { method: "POST" }); },
@@ -546,6 +547,7 @@ export const questionBankService = {
   async linkToGame(bankId, gameId) { return apiFetch(`/api/question-banks/${encodeURIComponent(bankId)}/link/${encodeURIComponent(gameId)}`, { method: "POST" }); },
   async bulkLink(bankIds, gameId) { return apiFetch("/api/question-banks/bulk-link", { method: "POST", body: { bankIds, gameId } }); },
   async sync(id) { return apiFetch(`/api/question-banks/${encodeURIComponent(id)}/sync`, { method: "POST" }); },
+  async bulkRemove(ids) { return apiFetch("/api/question-banks/bulk", { method: "DELETE", body: { ids } }); },
 };
 
 export const resultService = {
@@ -574,6 +576,7 @@ export const userService = {
   async create(data) { return apiFetch("/api/users", { method: "POST", body: data }); },
   async remove(id) { return apiFetch(`/api/users/${encodeURIComponent(id)}`, { method: "DELETE" }); },
   async bulkRemove(ids) { return apiFetch("/api/users/bulk", { method: "DELETE", body: { ids } }); },
+  async bulkUpdate(ids, patch) { return apiFetch("/api/users/bulk", { method: "PATCH", body: { ids, patch } }); },
   async getById(id, opts) { return apiFetch(`/api/users/${encodeURIComponent(id)}`, typeof opts === "string" ? {} : (opts || {})); },
   async search(query, opts) { return apiFetch(`/api/users/search?q=${encodeURIComponent(query)}`, typeof opts === "string" ? {} : (opts || {})) || []; },
   async searchDirectory(query, opts) { return apiFetch(`/api/users/directory?q=${encodeURIComponent(query)}`, typeof opts === "string" ? {} : (opts || {})) || []; },
@@ -609,6 +612,7 @@ export const templateService = {
   async update(id, data) { return apiFetch(`/api/templates/${encodeURIComponent(id)}`, { method: "PUT", body: data }); },
   async remove(id) { return apiFetch(`/api/templates/${encodeURIComponent(id)}`, { method: "DELETE" }); },
   async bulkRemove(ids) { return apiFetch("/api/templates/bulk", { method: "DELETE", body: { ids } }); },
+  async bulkUpdate(ids, patch) { return apiFetch("/api/templates/bulk", { method: "PATCH", body: { ids, patch } }); },
   async removeAll() { return apiFetch("/api/templates", { method: "DELETE" }); },
 };
 
@@ -743,6 +747,7 @@ export const classService = {
   async create(data) { return apiFetch("/api/classes", { method: "POST", body: data }); },
   async update(id, data) { return apiFetch(`/api/classes/${id}`, { method: "PUT", body: data }); },
   async delete_(id) { return apiFetch(`/api/classes/${id}`, { method: "DELETE" }); },
+  async bulkRemove(ids) { return apiFetch("/api/classes/bulk", { method: "DELETE", body: { ids } }); },
   async join(code) { return apiFetch("/api/classes/join", { method: "POST", body: { code } }); },
   async getStudents(id, range) { if (hasRange(range)) return fetchRangedList(`/api/classes/${id}/students`, range); return apiFetch(`/api/classes/${id}/students`) || []; },
   async removeStudent(classId, studentId) { return apiFetch(`/api/classes/${classId}/students/${studentId}`, { method: "DELETE" }); },
@@ -764,6 +769,8 @@ export const eventService = {
   async update(id, data) { return apiFetch(`/api/events/admin/${id}`, { method: "PUT", body: data }); },
   async setEnabled(id, enabled) { return apiFetch(`/api/events/admin/${id}/enabled`, { method: "PATCH", body: { enabled } }); },
   async remove(id) { return apiFetch(`/api/events/admin/${id}`, { method: "DELETE" }); },
+  async bulkRemove(ids) { return apiFetch("/api/events/admin/bulk", { method: "DELETE", body: { ids } }); },
+  async bulkUpdate(ids, patch) { return apiFetch("/api/events/admin/bulk", { method: "PATCH", body: { ids, patch } }); },
   async leaderboard(id) { return apiFetch(`/api/events/admin/${id}/leaderboard`); },
   async finalize(id) { return apiFetch(`/api/events/admin/${id}/finalize`, { method: "POST", body: {} }); },
   async active() { return apiFetch("/api/events/active") || []; },
@@ -787,11 +794,13 @@ export const assignmentService = {
   async update(id, data) { return apiFetch(`/api/assignments/${id}`, { method: "PUT", body: data }); },
   async delete_(id) { return apiFetch(`/api/assignments/${id}`, { method: "DELETE" }); },
   async bulkRemove(ids) { return apiFetch("/api/assignments/bulk", { method: "DELETE", body: { ids } }); },
+  async bulkUpdate(ids, patch) { return apiFetch("/api/assignments/bulk", { method: "PATCH", body: { ids, patch } }); },
 };
 
 export const gardenService = {
   async get() { return apiFetch("/api/garden"); },
   async getPlantTypes() { return apiFetch("/api/plant-types"); },
+  async bulkRemovePlantTypes(ids) { return apiFetch("/api/plant-types/bulk", { method: "DELETE", body: { ids } }); },
   async plant(slotIndex, plantType) { return apiFetch("/api/garden/plant", { method: "POST", body: { slotIndex, plantType } }); },
   async harvest(slotIndex) { return apiFetch("/api/garden/harvest", { method: "POST", body: { slotIndex } }); },
   async water(slotIndex) { return apiFetch("/api/garden/water", { method: "POST", body: { slotIndex } }); },
@@ -816,6 +825,8 @@ export const reminderService = {
   },
   async getDue() { return apiFetch("/api/reminders/due") || []; },
   async getUpcoming(minutes) { return apiFetch(`/api/reminders/upcoming?minutes=${minutes || 60}`) || []; },
+  async bulkRemove(ids) { return apiFetch("/api/reminders/bulk", { method: "DELETE", body: { ids } }); },
+  async bulkUpdate(ids, patch) { return apiFetch("/api/reminders/bulk", { method: "PATCH", body: { ids, patch } }); },
 };
 
 export const supportService = {
@@ -833,6 +844,7 @@ export const supportService = {
   async update(id, data) { return apiFetch(`/api/support/admin/tickets/${encodeURIComponent(id)}`, { method: "PATCH", body: data }); },
   async remove(id) { return apiFetch(`/api/support/admin/tickets/${encodeURIComponent(id)}`, { method: "DELETE" }); },
   async bulkRemoveTickets(ids) { return apiFetch("/api/support/admin/tickets/bulk", { method: "DELETE", body: { ids } }); },
+  async bulkUpdateTickets(ids, patch) { return apiFetch("/api/support/admin/tickets/bulk", { method: "PATCH", body: { ids, patch } }); },
   async createReport(data) { return apiFetch("/api/support/reports", { method: "POST", body: data }); },
   async listReports(range) {
     if (hasRange(range)) return fetchRangedList("/api/support/admin/reports", range);
