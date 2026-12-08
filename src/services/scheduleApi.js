@@ -16,4 +16,5 @@ export const scheduleApi = {
   async remove(id) {
     return apiFetch(`/schedule/${id}`, { method: "DELETE" });
   },
+  async bulkRemove(ids) { return apiFetch("/schedule/bulk", { method: "DELETE", body: { ids } }); },
 };
