@@ -43,7 +43,7 @@ const NEW_PAGE = () => ({
 
 const docOf = (lesson) => ({
   title: lesson?.title || "",
-  subject: lesson?.subject || "",
+  subjectId: lesson?.subjectId || "",
   grade: lesson?.grade ?? null,
   description: lesson?.description || "",
   objectives: lesson?.objectives || "",

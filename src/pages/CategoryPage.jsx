@@ -182,7 +182,9 @@ export default function CategoryPage({ onSelectGame, userAuth, hideBottomNav = f
         const items = Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : [];
         const map = new Map();
         for (const l of items) {
-          const s = subjectLabel(l.subject);
+          // Bài học chỉ còn subjectId — tra tên môn trong danh sách môn.
+          const found = (apiSubjects || []).find((x) => String(x?._id ?? x?.id ?? "") === String(l.subjectId ?? ""));
+          const s = subjectLabel(found?.name);
           map.set(s, (map.get(s) || 0) + 1);
         }
         setLessonsBySubject(map);

@@ -66,8 +66,8 @@ export default function StudioLessons({ showToast }) {
   const [busyId, setBusyId] = useState(null);
   const [progressLesson, setProgressLesson] = useState(null);
   const { askConfirm, confirmProps } = useConfirm();
-  // Môn học lấy từ API /subjects — select chọn theo _id (subjectId),
-  // gửi kèm tên môn để server chuẩn hoá cặp subjectId + subject.
+  // Môn học lấy từ API /subjects — select chọn theo _id (subjectId);
+  // bài học chỉ lưu subjectId, tên môn tra từ id khi hiển thị.
   const subjectOptions = useSubjectOptions();
   const createFields = CREATE_FIELDS.map((f) => (f.name === "subjectId"
     ? { ...f, options: [{ value: "", label: "— Chọn môn học —" }, ...subjectOptions.map((s) => ({ value: s.id, label: s.name }))] }
@@ -134,7 +134,6 @@ export default function StudioLessons({ showToast }) {
       const lesson = await lessonService.create({
         title: form.title.trim(),
         subjectId: pickedSubject ? pickedSubject.id : null,
-        subject: pickedSubject ? pickedSubject.name : "",
         grade: form.grade === "" ? null : Number(form.grade),
         pages: [{ id: `page-${Math.random().toString(36).slice(2, 9)}`, title: "Trang 1", elements: [] }],
       });
@@ -153,8 +152,7 @@ export default function StudioLessons({ showToast }) {
       const full = await lessonService.get(item.id);
       const created = await lessonService.create({
         title: `${full.title || "Bài học"} (bản sao)`.slice(0, 200),
-        subject: full.subject || "",
-        subjectId: full.subjectId || subjectOptions.find((s) => s.name === full.subject)?.id || null,
+        subjectId: full.subjectId || null,
         grade: full.grade ?? null,
         description: full.description || "",
         objectives: full.objectives || "",
@@ -218,7 +216,7 @@ export default function StudioLessons({ showToast }) {
             badge={lesson.status === "published"
               ? { label: "Đã xuất bản", tone: "mint" }
               : { label: "Nháp", tone: "gold" }}
-            mono={lesson.subject || undefined}
+            mono={subjectOptions.find((s) => s.id === lesson.subjectId)?.name || undefined}
             description={lesson.description || undefined}
             media={lesson.coverImage
               ? <img src={lesson.coverImage} alt="" className="w-11 h-11 rounded-lg object-cover shrink-0 border border-ink/10" />
@@ -241,7 +239,7 @@ export default function StudioLessons({ showToast }) {
         renderRow={(lesson) => (
           <tr key={lesson.id} className="border-b border-ink/5 last:border-0">
             <td className="px-5 py-3 font-body font-semibold text-ink">{lesson.title || "(Chưa có tên)"}</td>
-            <td className="px-5 py-3 font-body text-ink">{lesson.subject || "—"}</td>
+            <td className="px-5 py-3 font-body text-ink">{subjectOptions.find((s) => s.id === lesson.subjectId)?.name || "—"}</td>
             <td className="px-5 py-3 font-body text-ink">{lesson.grade ? `Lớp ${lesson.grade}` : "—"}</td>
             <td className="px-5 py-3"><StatusBadge status={lesson.status} /></td>
             <td className="px-5 py-3 font-body text-ink">{lesson.pageCount}</td>

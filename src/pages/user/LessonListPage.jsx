@@ -74,10 +74,16 @@ export default function LessonListPage({ userAuth, onBack }) {
 
   // Gom bài theo môn: thứ tự ưu tiên theo danh sách môn của API, môn lạ
   // (có bài nhưng API chưa có) nối phía sau. Chỉ môn có bài mới hiện.
+  // Bài học chỉ còn subjectId — tên môn tra từ danh sách /subjects.
+  const subjectNameOf = useCallback((l) => {
+    const found = (apiSubjects || []).find((s) => String(s?._id ?? s?.id ?? "") === String(l?.subjectId ?? ""));
+    return (found?.name || "").trim() || "Chưa phân môn";
+  }, [apiSubjects]);
+
   const subjectGroups = useMemo(() => {
     const byName = new Map();
     for (const l of lessons || []) {
-      const name = (l.subject || "").trim() || "Chưa phân môn";
+      const name = subjectNameOf(l);
       if (!byName.has(name)) byName.set(name, []);
       byName.get(name).push(l);
     }
@@ -97,17 +103,17 @@ export default function LessonListPage({ userAuth, onBack }) {
       ...g,
       completed: g.lessons.filter((l) => progressByLesson[l.id]?.completed).length,
     }));
-  }, [lessons, apiSubjects, progressByLesson]);
+  }, [lessons, apiSubjects, progressByLesson, subjectNameOf]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return (lessons || []).filter((l) => {
-      if (activeSubject && l.subject !== activeSubject) return false;
+      if (activeSubject && subjectNameOf(l) !== activeSubject) return false;
       if (grade && String(l.grade ?? "") !== grade) return false;
-      if (q && !`${l.title} ${l.subject}`.toLowerCase().includes(q)) return false;
+      if (q && !`${l.title} ${subjectNameOf(l)}`.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [lessons, query, activeSubject, grade]);
+  }, [lessons, query, activeSubject, grade, subjectNameOf]);
 
   if (!userAuth?.user) {
     return (
