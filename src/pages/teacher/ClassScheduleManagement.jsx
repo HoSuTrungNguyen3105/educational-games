@@ -5,6 +5,7 @@ import { classService } from "../../services/api.js";
 import { scheduleApi } from "../../services/scheduleApi.js";
 import { Loader, EmptyState, ErrorState, PrimaryButton, Modal, ConfirmModal } from "../../components/ui";
 import { useConfirm } from "../../hooks/useConfirm.js";
+import { useSubjectOptions } from "../../lib/hooks.js";
 
 // Trang quản lý Lịch học tuần của LỚP (phía giáo viên/admin):
 // Nguyên chốt 08/12 — lịch học do GIÁO VIÊN đặt cho lớp, học sinh thuộc
@@ -31,6 +32,14 @@ const EMPTY_FORM = { title: "", subject: "", weekday: todayIso, startTime: "07:0
 
 function EntryFormModal({ initial, className, busy, error, onClose, onSave }) {
   const [form, setForm] = useState(initial);
+  const subjectOptions = useSubjectOptions();
+  // Tên môn lấy từ API /subjects (không gõ tay nữa). Giá trị cũ gõ tay
+  // (nếu có) vẫn được giữ làm một lựa chọn để sửa buổi cũ không mất môn.
+  const subjectNames = useMemo(() => {
+    const names = subjectOptions.map((s) => s.name).filter(Boolean);
+    return form.subject && !names.includes(form.subject) ? [form.subject, ...names] : names;
+  }, [subjectOptions, form.subject]);
+
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   function submit(e) {
@@ -58,7 +67,10 @@ function EntryFormModal({ initial, className, busy, error, onClose, onSave }) {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className={labelCls}>Môn học</label>
-              <input value={form.subject} onChange={set("subject")} placeholder="VD: Toán" className={inputCls} />
+              <select value={form.subject} onChange={set("subject")} className={inputCls}>
+                <option value="">— Không chọn môn —</option>
+                {subjectNames.map((name) => <option key={name} value={name}>{name}</option>)}
+              </select>
             </div>
             <div>
               <label className={labelCls}>Thứ *</label>
