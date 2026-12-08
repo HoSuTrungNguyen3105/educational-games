@@ -255,11 +255,11 @@ export default function ServerWakeBanner({
                         <p className="wake-loading" aria-label="Loading">
                             Loading<span className="wake-dots"><span>.</span><span>.</span><span>.</span></span>
                         </p>
-                        <p className="wake-hint">
+                        {/* <p className="wake-hint">
                             {status === "waking"
                                 ? "Máy chủ đang khởi động… có thể mất tới 1 phút ở lần mở đầu tiên."
                                 : "Đang chuẩn bị lớp học cho bé…"}
-                        </p>
+                        </p> */}
                     </>
                 )}
                 <div
@@ -286,13 +286,13 @@ export default function ServerWakeBanner({
                             Thử lại
                         </button>
                     )}
-                    <button
+                    {/* <button
                         type="button"
                         className="wake-btn"
                         onClick={() => setDismissed(true)}
                     >
                         Chơi offline trong lúc chờ
-                    </button>
+                    </button> */}
                 </div>
             </div>
         </div>
