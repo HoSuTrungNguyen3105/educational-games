@@ -3,6 +3,7 @@ import SandboxFrame from "./SandboxFrame.jsx";
 import { buildWordPreviewSrcDoc } from "../../../lib/documents/modelRender.js";
 import { fitScale, useContainerWidth } from "./useContainerWidth.js";
 import { useFrameReveal } from "./frameReveal.js";
+import { useFramePlacer } from "./framePlacer.js";
 
 // WordPreview — xem trước tài liệu Word trên trang giấy A4 (794px ≈
 // 210mm, lề 72px) nền trắng đặt trên nền xám của app. Nguồn preview là
@@ -21,7 +22,7 @@ import { useFrameReveal } from "./frameReveal.js";
 // tự cuộn (SandboxFrame scrolling="no" + tự giãn đủ chiều cao).
 const PAGE_W = 794;
 
-export default function WordPreview({ bodyHtml, cssText = "", zoom = 1, reveal = null }) {
+export default function WordPreview({ bodyHtml, cssText = "", zoom = 1, reveal = null, placing = false, placeSnippetHtml = "", onPlace = null }) {
   const srcDoc = buildWordPreviewSrcDoc({ bodyHtml: bodyHtml || "", cssText });
   const boxRef = useRef(null);
   const frameRef = useRef(null);
@@ -35,6 +36,7 @@ export default function WordPreview({ bodyHtml, cssText = "", zoom = 1, reveal =
   const boxWidth = useContainerWidth(boxRef);
   const effectiveZoom = zoom * fitScale(boxWidth, PAGE_W, 24);
   useFrameReveal(scrollRef, frameRef, reveal);
+  useFramePlacer(frameRef, { active: placing, snippetHtml: placeSnippetHtml, onPlace });
   return (
     <div ref={boxRef} className="min-h-full w-full bg-[#cfc9bb] p-3">
       <SandboxFrame ref={frameRef} srcDoc={srcDoc} width={PAGE_W} minHeight={1123} zoom={effectiveZoom} />

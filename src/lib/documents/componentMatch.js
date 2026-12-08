@@ -123,6 +123,54 @@ export function findComponentInHtml(source, comp) {
   return null;
 }
 
+const SKIP_TOPLEVEL = new Set(["html", "head", "title", "meta", "link", "style", "script"]);
+
+/** Các phần tử cấp 1 (gốc) trong một vùng mã HTML, bỏ qua thẻ khung/head. */
+function collectTopLevel(region) {
+  const spans = [];
+  const re = /<!--[\s\S]*?-->|<\/?([a-zA-Z][a-zA-Z0-9]*)\b[^>]*>/g;
+  let m;
+  while ((m = re.exec(region))) {
+    const full = m[0];
+    if (full.startsWith("<!--") || full.startsWith("</")) continue;
+    const tag = m[1].toLowerCase();
+    const span = elementSpan(region, tag, m.index);
+    if (!span) break;
+    if (!SKIP_TOPLEVEL.has(tag)) spans.push({ tag, from: span.from, to: span.to });
+    re.lastIndex = span.to;
+  }
+  return spans;
+}
+
+/**
+ * Danh sách khoảng [from, to) của các phần tử cấp 1 trong PHẦN THÂN của
+ * tài liệu HTML — khớp 1-1 theo thứ tự với các phần tử con của .doc-page
+ * trong khung Xem trước. Phục vụ chế độ đặt phần tử: giáo viên bấm vào
+ * khoảng giữa hai phần tử trong preview → suy ra vị trí chèn trong mã.
+ * Tài liệu đã có khung .doc-page bọc ngoài thì đi vào trong khung.
+ */
+export function htmlTopLevelSpans(source) {
+  const src = String(source || "");
+  let start = 0;
+  let end = src.length;
+  const bodyOpen = /<body\b[^>]*>/i.exec(src);
+  if (bodyOpen) {
+    start = bodyOpen.index + bodyOpen[0].length;
+    const closeIdx = src.toLowerCase().indexOf("</body>", start);
+    if (closeIdx >= 0) end = closeIdx;
+  }
+  const base = collectTopLevel(src.slice(start, end))
+    .map((s) => ({ tag: s.tag, from: s.from + start, to: s.to + start }));
+  if (base.length === 1 && base[0].tag === "div") {
+    const openTagEnd = src.indexOf(">", base[0].from) + 1;
+    if (/class=["'][^"']*\bdoc-page\b/.test(src.slice(base[0].from, openTagEnd))) {
+      return collectTopLevel(src.slice(openTagEnd, base[0].to))
+        .map((s) => ({ tag: s.tag, from: s.from + openTagEnd, to: s.to + openTagEnd }));
+    }
+  }
+  return base;
+}
+
 // ── Chế độ Normal — tài liệu Word (khối JSON) ────────────────────────
 
 function blockSignature(block) {

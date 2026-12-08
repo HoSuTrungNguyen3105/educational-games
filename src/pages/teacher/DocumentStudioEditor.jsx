@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft, ArrowLeftRight, BookOpen, Check, Copy, Download, Expand, Eye,
   FileText, FileWarning, FolderOpen, Image as ImageIcon, LayoutGrid, LayoutTemplate,
-  Play, Presentation, Printer, Save, Search, Settings, Sparkles, Upload, UserRound,
+  MousePointerClick, Play, Presentation, Printer, Save, Search, Settings, Sparkles, Upload, UserRound,
   Wand2, X, ZoomIn, ZoomOut,
 } from "lucide-react";
 import { navigate } from "../../lib/router.js";
@@ -47,7 +47,7 @@ import {
   COMPONENT_GROUPS, COMPONENTS, CUSTOM_FORM_KINDS, componentAvailable, tableHtmlFromRows,
 } from "../../lib/documents/componentLibrary.js";
 import {
-  findComponentInBlocks, findComponentInHtml, findComponentInSlides,
+  findComponentInBlocks, findComponentInHtml, findComponentInSlides, htmlTopLevelSpans,
 } from "../../lib/documents/componentMatch.js";
 import { exportWordDocx } from "../../lib/documents/wordExporter.js";
 import { exportPresentationPptx } from "../../lib/documents/pptxExporter.js";
@@ -238,6 +238,9 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
   const [componentQuery, setComponentQuery] = useState("");
   const [componentGroup, setComponentGroup] = useState("all");
   const [customKind, setCustomKind] = useState(null); // form tuỳ chỉnh cũ trong mục Thành phần
+  // Chế độ đặt phần tử: mẫu thư viện đang chờ giáo viên bấm vị trí trong
+  // khung Xem trước (null = không đặt). Xem framePlacer.js.
+  const [pendingPlace, setPendingPlace] = useState(null);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const [toolForm, setToolForm] = useState({
@@ -1245,6 +1248,14 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
   // nút "Update" và bấm vào sẽ thay đúng phần tử đó tại chỗ; mẫu chưa
   // có hiện nút "Tạo mới" và chèn qua các đường chèn hiện có (snippet
   // HTML tại con trỏ / thêm khối Word / thêm slide).
+  useEffect(() => { setPendingPlace(null); }, [mode, docType]);
+  useEffect(() => {
+    if (!pendingPlace) return undefined;
+    const onKey = (e) => { if (e.key === "Escape") setPendingPlace(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [pendingPlace]);
+
   const componentPresence = useMemo(() => {
     const map = new Map();
     if (mode === "html") {
@@ -1299,7 +1310,15 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
         return;
       }
     }
-    // ── Tạo mới: các đường chèn hiện có ──
+    // ── Tạo mới ở tài liệu Word (desktop): vào chế độ đặt — phần tử
+    // hiện dạng bóng mờ trong khung Xem trước, giáo viên di chuột tới
+    // vị trí muốn chèn rồi bấm để đặt (xem handlePlaceComponent).
+    if (docType === "word" && !interactivePreview) {
+      setPendingPlace({ comp });
+      openPreview();
+      showToast?.(`Di chuột trong khung Xem trước tới vị trí muốn chèn “${comp.name}” rồi bấm để đặt — Esc để huỷ.`, "success");
+      return;
+    }
     if (mode === "html") {
       insertSnippet(comp.html(), { stay: true });
       return;
@@ -1317,6 +1336,44 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
     } else {
       showToast?.(`Thành phần “${comp.name}” chỉ dùng cho tài liệu Word.`, "error");
     }
+  };
+
+  // Chốt vị trí đặt: childIndex là chỉ số phần tử cấp 1 trong preview
+  // (0 = trước phần tử đầu, n = sau phần tử cuối) do framePlacer báo.
+  const handlePlaceComponent = (childIndex) => {
+    const comp = pendingPlace?.comp;
+    if (!comp) return;
+    if (mode === "html") {
+      const src = editorRef.current?.getValue?.() ?? draft;
+      const spans = htmlTopLevelSpans(src);
+      let offset;
+      if (!spans.length) {
+        const bodyTag = /<body\b[^>]*>/i.exec(src);
+        offset = bodyTag ? bodyTag.index + bodyTag[0].length : src.length;
+      } else if (childIndex <= 0) {
+        offset = spans[0].from;
+      } else if (childIndex >= spans.length) {
+        offset = spans[spans.length - 1].to;
+      } else {
+        offset = spans[childIndex].from;
+      }
+      if (editorRef.current?.replaceRange(offset, offset, `\n${comp.html()}\n`)) {
+        showToast?.(`Đã đặt “${comp.name}” vào vị trí đã chọn.`, "success");
+        setPendingPlace(null);
+      } else {
+        showToast?.("Chưa đặt được — bấm vào khung mã nguồn rồi thử lại.", "error");
+      }
+      return;
+    }
+    appendJsonItem((o) => {
+      if (!Array.isArray(o.blocks)) o.blocks = [];
+      const idx = Math.max(0, Math.min(childIndex, o.blocks.length));
+      o.blocks.splice(idx, 0, ...comp.word());
+    }, `thành phần “${comp.name}”`, {
+      stay: true,
+      message: `Đã đặt “${comp.name}” vào vị trí đã chọn — bấm Lưu để ghi lại.`,
+    });
+    setPendingPlace(null);
   };
 
   const parseTableText = (text) => String(text || "")
@@ -1763,7 +1820,7 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
               : docType === "word"
                 ? "Bấm vào một mẫu để thêm vào cuối tài liệu."
                 : "Bấm vào một mẫu để thêm thành slide mới ở cuối bài."}
-            {" "}Mẫu đã có trong tài liệu hiện nút <strong>Update</strong> — bấm để cập nhật đúng phần tử đó tại chỗ, không chèn thêm bản nữa; mẫu chưa có hiện nút <strong>Tạo mới</strong>. Nội dung chèn xong sửa lại như nội dung thường.
+            {" "}Mẫu đã có trong tài liệu hiện nút <strong>Update</strong> — bấm để cập nhật đúng phần tử đó tại chỗ, không chèn thêm bản nữa; mẫu chưa có hiện nút <strong>Tạo mới</strong> — bấm rồi di chuột trong khung Xem trước tới vị trí muốn chèn và bấm để đặt. Nội dung chèn xong sửa lại như nội dung thường.
           </p>
           <label className="docstudio-template-search">
             <Search className="w-3.5 h-3.5" />
@@ -1862,8 +1919,19 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
           </button>
         </div>
       </header>
-{/* 
-      {notice && (
+
+      {pendingPlace && (
+        <div className="docstudio-placebar" role="status">
+          <MousePointerClick className="w-4 h-4" />
+          <span>
+            Đang đặt: <strong>{pendingPlace.comp.name}</strong> — di chuột trong khung
+            Xem trước tới vị trí muốn chèn rồi bấm để đặt phần tử vào đó.
+          </span>
+          <button type="button" onClick={() => setPendingPlace(null)}>Huỷ (Esc)</button>
+        </div>
+      )}
+
+      {/* {notice && (
         <div className="mx-3 mt-2 flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-[13px] text-sky-900" role="status">
           <span className="flex-1">{notice}</span>
           <button type="button" className="shrink-0" onClick={() => setNotice("")} aria-label="Đóng thông báo">
@@ -2031,7 +2099,10 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
                     <WordPreview
                       bodyHtml={previewBodyHtml}
                       cssText={validApplied?.cssText || ""}
-                      zoom={zoom} reveal={reveal} />
+                      zoom={zoom} reveal={reveal}
+                      placing={!!pendingPlace}
+                      placeSnippetHtml={pendingPlace?.comp?.html?.() || ""}
+                      onPlace={handlePlaceComponent} />
                   )
                 ) : (
                   docType === "powerpoint" ? (
