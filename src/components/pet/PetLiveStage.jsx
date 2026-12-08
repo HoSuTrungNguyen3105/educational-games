@@ -65,6 +65,7 @@ export default function PetLiveStage({ pet, action = "idle", line, size = 200 })
                             state={pet?.look ?? null}
                             size={size}
                             label={pet?.name || "Thú cưng"}
+                            animation={celebrating ? "jump" : act === "idle" ? "walk" : "idle"}
                         />
                     </div>
                 </div>

@@ -401,6 +401,12 @@
   };
 
   /** [key, label, map, viewBox] — key null nghĩa là dùng map trong options. */
+  /* Nhân vật PIXEL (agent-sprite-forge, codeart2d PixelSpec): id hợp lệ
+   * cho field `pixelCharacter` dùng chung avatar + pet. Thêm nhân vật
+   * mới thì thêm id vào đây VÀ `server/src/lib/outfitCatalog.js` VÀ
+   * registry `src/lib/pixelCharacters.js` — thiếu một chỗ là không lưu được. */
+  var PIXEL_CHARACTER_IDS = ['star_mascot'];
+
   var PET_TABS = [
     { k: 'tint', l: '🎨 Màu', vb: '' },
     { k: 'shirt', l: '👕 Áo', vb: '' },
@@ -409,7 +415,7 @@
     { k: 'neck', l: '🎀 Cổ', vb: '60 112 80 70' }
   ];
 
-  var PET_DEFAULTS = { animal: 'nebula', tint: null, shirt: null, glasses: null, hat: null, neck: null };
+  var PET_DEFAULTS = { animal: 'nebula', tint: null, shirt: null, glasses: null, hat: null, neck: null, pixelCharacter: null };
 
   var PET_TINT_DOTS = {};
   Object.keys(PET_TINTS).forEach(function (k) { PET_TINT_DOTS[k] = PET_TINTS[k].dot; });
@@ -470,6 +476,7 @@
       var v = o[k];
       out[k] = (v && Object.prototype.hasOwnProperty.call(PET_OPTS[k].map, v)) ? v : null;
     });
+    out.pixelCharacter = PIXEL_CHARACTER_IDS.indexOf(o.pixelCharacter) >= 0 ? o.pixelCharacter : null;
     return out;
   }
 
@@ -4270,7 +4277,7 @@
   var KID_DEFAULTS = {
     body: 'body_01', skin: 's1', hairColor: 'nâu', face: 'face_01', hair: 'hair_01',
     shirt: 'white', dress: null, pants: 'jeans', shoes: 'white',
-    glasses: null, hat: null, acc: null
+    glasses: null, hat: null, acc: null, pixelCharacter: null
   };
 
   /* Mã body của hệ avatar CŨ (src/data/avatarBodies.js + /api/avatar/categories)
@@ -4351,7 +4358,8 @@
     shoes: Object.keys(SHOE_OPTIONS).concat(Object.keys(SHOE_STYLES), [null]),
     glasses: Object.keys(GLASSES).concat([null]),
     hat: Object.keys(HATS).concat([null]),
-    acc: Object.keys(ACCS).concat([null])
+    acc: Object.keys(ACCS).concat([null]),
+    pixelCharacter: [null].concat(PIXEL_CHARACTER_IDS)
   };
 
   /* Bản "trống" của bé gái: thân + váy + tóc theo bảng BODY_LOOKS. Đặt SAU
@@ -4540,7 +4548,7 @@
      * về null, lớp bắt buộc (da/mặt/tóc) về mặc định để hồ sơ sạch */
     var slots = bodySlots(out.body);
     Object.keys(KID_FIELD_IDS).forEach(function (k) {
-      if (k === 'body' || slots.indexOf(k) >= 0) return;
+      if (k === 'body' || k === 'pixelCharacter' || slots.indexOf(k) >= 0) return;
       out[k] = KID_FIELD_IDS[k].indexOf(null) >= 0 ? null : KID_DEFAULTS[k];
     });
     /* mặc váy thì không có quần — giữ state sạch để profile và server khớp */

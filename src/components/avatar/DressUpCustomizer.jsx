@@ -20,6 +20,8 @@ import CharacterStage from "../character/CharacterStage.jsx";
 import MovableSvgAvatar from "./MovableSvgAvatar.jsx";
 import MovableBean3D from "../character/MovableBean3D.jsx";
 import { characterPublicUrl } from "../../config/characterBodies.js";
+import PixelSprite from "./PixelSprite.jsx";
+import { PIXEL_CHARACTERS } from "../../lib/pixelCharacters.js";
 import { CHARACTERS_3D, glbSlugForBodyId } from "../../config/character3d.js";
 
 /* Mô hình bé trai 3D (body/boy-character.glb) — nạp lười, chỉ tải khi
@@ -31,17 +33,18 @@ const SCOPES = {
     title: "Tùy chỉnh Avatar",
     defaultState: () => kidDefaultOutfit(),
     sanitize: (v) => sanitizeFor("avatar", v),
-    tabs: (st) => getDressUp().kidTabs(st),
-    cfg: (k, st) => getDressUp().kidTabCfg(k, st),
+    tabs: (st) => [...getDressUp().kidTabs(st), { k: "pixel", l: "⭐ Pixel" }],
+    cfg: (k, st) => (k === "pixel" ? { kind: "pixel", ids: [], nullable: true } : getDressUp().kidTabCfg(k, st)),
   },
   pet: {
     title: "Tùy chỉnh Thú cưng",
     defaultState: () => getDressUp().pet.defaults,
     sanitize: (v) => sanitizeFor("pet", v),
-    tabs: () => [{ k: "animal", l: "Loài" }, ...getDressUp().pet.tabs],
+    tabs: () => [{ k: "animal", l: "Loài" }, ...getDressUp().pet.tabs, { k: "pixel", l: "⭐ Pixel" }],
     // `pet.opts[k]` là { map, ids, colors?, vb } → chuẩn hoá về cùng shape với
     // `kidTabCfg()` để phần render dùng chung một nhánh.
     cfg: (k) => {
+      if (k === "pixel") return { kind: "pixel", ids: [], nullable: true };
       if (k === "animal") {
         const api = getDressUp();
         return {
@@ -168,11 +171,19 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
     if (kind === "avatar") setJumpKey((k) => k + 1);
   }
 
+  /* Chọn nhân vật pixel (tab ⭐ Pixel): ghi vào field `pixelCharacter`
+   * — sanitize ở cả client (dressUpAvatarData) lẫn server
+   * (outfitCatalog) đều đã cho phép field này. */
+  function setPixel(id) {
+    setDraft(cfg.sanitize({ ...draft, pixelCharacter: id || null }));
+    if (kind === "avatar") setJumpKey((k) => k + 1);
+  }
+
   function randomize() {
     const keep = IDENTITY_FIELDS[kind];
     const next = { ...draft };
     for (const t of cfg.tabs(draft)) {
-      if (keep.includes(t.k)) continue;
+      if (keep.includes(t.k) || t.k === "pixel") continue;
       const c = cfg.cfg(t.k, draft);
       next[t.k] = pickOne(c.nullable ? [null, ...c.ids] : c.ids);
     }
@@ -242,7 +253,11 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
                   trên sân khấu này; CharacterStage vẫn giữ nguyên wave
                   khi mở, celebrate khi đổi Thân và xoay kéo/nút. Cụm nút
                   di chuyển nằm góc phải dưới, nút xoay #160 ở góc trái. */}
-              {stageMode === "3d" ? (
+              {draft.pixelCharacter ? (
+                <div className="h-full w-full flex items-center justify-center">
+                  <PixelSprite character={draft.pixelCharacter} clip="idle" height={210} />
+                </div>
+              ) : stageMode === "3d" ? (
                 <MovableBean3D
                   key={slug3d}
                   Bean={BoyCharacter3D}
@@ -276,7 +291,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
                 aria-label="Xoay nhân vật"
                 aria-pressed={stageMode === "3d" ? Math.round(rotY3d / Math.PI) % 2 !== 0 : turnX !== 0}
                 title="Xoay nhân vật (hoặc kéo ngang trên nhân vật)"
-                className="absolute left-3 bottom-3 w-11 h-11 rounded-2xl grid place-items-center text-white shadow-lg transition active:scale-95"
+                className={"absolute left-3 bottom-3 w-11 h-11 rounded-2xl grid place-items-center text-white shadow-lg transition active:scale-95" + (draft.pixelCharacter ? " hidden" : "")}
                 style={{ background: "rgba(29,43,82,0.85)" }}
               >
                 <Rotate3d className="w-5 h-5" />
@@ -287,7 +302,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
                 aria-label={stageMode === "3d" ? "Xem nhân vật 2D" : "Xem nhân vật 3D"}
                 aria-pressed={stageMode === "3d"}
                 title={stageMode === "3d" ? "Xem nhân vật 2D" : "Xem nhân vật 3D"}
-                className="absolute right-3 top-3 z-20 h-11 rounded-2xl px-3.5 grid place-items-center text-white text-sm font-extrabold shadow-lg transition active:scale-95"
+                className={"absolute right-3 top-3 z-20 h-11 rounded-2xl px-3.5 grid place-items-center text-white text-sm font-extrabold shadow-lg transition active:scale-95" + (draft.pixelCharacter ? " hidden" : "")}
                 style={{ background: "rgba(29,43,82,0.85)" }}
               >
                 {stageMode === "3d" ? "🎨 2D" : "🧊 3D"}
@@ -298,12 +313,16 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
               className="shrink-0 h-[30vh] sm:h-[36vh] md:h-auto md:w-[44%] md:max-w-md flex items-center justify-center p-3 md:p-5 md:border-r md:border-black/10"
               style={{ background: "var(--bg)", borderBottom: "1px solid var(--line)" }}
             >
-              <div
-                className="eg-du w-full h-full"
-                role="img"
-                aria-label={cfg.title}
-                dangerouslySetInnerHTML={{ __html: svg }}
-              />
+              {draft.pixelCharacter ? (
+                <PixelSprite character={draft.pixelCharacter} clip="idle" height={210} />
+              ) : (
+                <div
+                  className="eg-du w-full h-full"
+                  role="img"
+                  aria-label={cfg.title}
+                  dangerouslySetInnerHTML={{ __html: svg }}
+                />
+              )}
             </div>
           )}
 
@@ -364,6 +383,61 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
 
             {/* lựa chọn */}
             <div className="flex-1 min-h-0 overflow-y-auto px-3 py-3" style={{ background: "var(--card)" }}>
+              {field === "pixel" ? (
+                <div>
+                  <div className="grid grid-cols-3 min-[420px]:grid-cols-4 lg:grid-cols-5 gap-2">
+                    <button
+                      onClick={() => setPixel(null)}
+                      aria-pressed={!draft.pixelCharacter}
+                      className="du-card"
+                      style={{
+                        background: "var(--stage)",
+                        borderColor: !draft.pixelCharacter ? "var(--accent)" : "var(--line)",
+                        boxShadow: !draft.pixelCharacter ? "0 0 0 2px var(--accent)" : "0 1px 2px rgba(30,20,10,.08)",
+                      }}
+                      title="Không dùng nhân vật pixel"
+                    >
+                      <span className="du-card__pv">
+                        <Ban className="w-6 h-6 text-ink/35" />
+                      </span>
+                      <span className="du-card__name">Không dùng</span>
+                      {!draft.pixelCharacter && (
+                        <span className="du-card__badge"><Check className="w-3 h-3" /></span>
+                      )}
+                    </button>
+                    {PIXEL_CHARACTERS.map((c) => {
+                      const selected = draft.pixelCharacter === c.id;
+                      return (
+                        <button
+                          key={c.id}
+                          onClick={() => setPixel(c.id)}
+                          aria-pressed={selected}
+                          title={c.name}
+                          className="du-card"
+                          style={{
+                            background: "var(--stage)",
+                            borderColor: selected ? "var(--accent)" : "var(--line)",
+                            boxShadow: selected ? "0 0 0 2px var(--accent)" : "0 1px 2px rgba(30,20,10,.08)",
+                          }}
+                        >
+                          <span className="du-card__pv">
+                            <PixelSprite character={c.id} clip="idle" height={56} fallback={<span className="text-2xl">⭐</span>} />
+                          </span>
+                          <span className="du-card__name">{c.name}</span>
+                          {selected && (
+                            <span className="du-card__badge"><Check className="w-3 h-3" /></span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="text-xs text-ink/50 mt-3 leading-relaxed">
+                    Nhân vật pixel do agent-sprite-forge vẽ bằng code (code-drawn, no image model).
+                    Khi chọn, nhân vật sẽ hiện dạng pixel ở trang chủ, hồ sơ và trang thú cưng;
+                    bấm “Không dùng” là quay về hình thường.
+                  </p>
+                </div>
+              ) : (
               <div className="grid grid-cols-3 min-[420px]:grid-cols-4 lg:grid-cols-5 gap-2">
                 {activeCfg?.nullable && (
                   <button
@@ -419,6 +493,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
                   );
                 })}
               </div>
+              )}
             </div>
 
               </>
