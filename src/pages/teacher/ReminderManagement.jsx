@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { Bell, Smartphone } from "lucide-react";
 import { reminderService } from "../../services/api.js";
-import { ConfirmModal, EmptyState, GridCard, GridToolbar, IconAdd, IconBell, IconCheckCircle, IconEdit, IconTrash, Loader, ToggleSwitch, useViewMode } from '../../components/ui';
+import { BulkDeleteBar, Checkbox, ConfirmModal, EmptyState, GridCard, GridToolbar, IconAdd, IconBell, IconCheckCircle, IconEdit, IconTrash, Loader, ToggleSwitch, useViewMode } from '../../components/ui';
+import { useBulkSelection, bulkInChunks } from '../../lib/hooks.js';
 import RangePagination from "../../components/RangePagination.jsx";
 import { rangeForPage, rangeTotal } from "../../lib/rangePagination.js";
 import { useConfirm } from "../../hooks/useConfirm.js";
@@ -103,6 +104,37 @@ export default function ReminderManagement({ showToast }) {
     setPastItems(items);
     setPastTotal(total);
   }, [loadSection, pastPage]);
+
+  // Chọn nhiều: xóa hàng loạt + Bật/Tắt hàng loạt (PATCH /reminders/bulk).
+  const sel = useBulkSelection();
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const reportBulk = (r, okLabel, okKey) => {
+    const parts = [];
+    if (r[okKey]?.length) parts.push(`${okLabel} ${r[okKey].length} nhắc nhở`);
+    if (r.failed.length) parts.push(`${r.failed.length} không thực hiện được`);
+    showToast?.(parts.join("; ") || "Không có gì thay đổi", r.failed.length && !r[okKey]?.length ? "error" : undefined);
+  };
+  const doBulkRemove = async () => {
+    if (!sel.count) return;
+    setBulkBusy(true);
+    try {
+      const r = await bulkInChunks(sel.selected, (ids) => reminderService.bulkRemove(ids));
+      reportBulk(r, "Đã xóa", "deleted");
+      sel.clear(); load();
+    } catch (e) { showToast?.(e.message || "Không thể xóa hàng loạt", "error"); }
+    finally { setBulkBusy(false); }
+  };
+  const doBulkActive = (isActive) => async () => {
+    if (!sel.count) return;
+    setBulkBusy(true);
+    try {
+      const r = await bulkInChunks(sel.selected, (ids) => reminderService.bulkUpdate(ids, { isActive }));
+      reportBulk(r, isActive ? "Đã bật" : "Đã tắt", "updated");
+      sel.clear(); load();
+    } catch (e) { showToast?.(e.message || "Không thể cập nhật hàng loạt", "error"); }
+    finally { setBulkBusy(false); }
+  };
+  const allVisibleIds = [...activeItems, ...pastItems].map((r) => r.id);
 
   const load = useCallback(async () => {
     try {
@@ -330,6 +362,18 @@ export default function ReminderManagement({ showToast }) {
           onModeChange={setMode}
         />
       )}
+      <BulkDeleteBar count={sel.count} itemLabel="nhắc nhở" deleting={bulkBusy}
+        onDeleteSelected={doBulkRemove} onClear={sel.clear}
+        actions={[
+          { key: "on", label: "Bật", onAction: doBulkActive(true) },
+          { key: "off", label: "Tắt", onAction: doBulkActive(false) },
+        ]} />
+      {hasReminders && (
+        <label className="flex items-center gap-2 text-sm font-body text-ink/70 cursor-pointer">
+          <Checkbox checked={sel.allSelected(allVisibleIds)} onChange={() => sel.toggleAll(allVisibleIds)} />
+          Chọn tất cả nhắc nhở đang hiển thị
+        </label>
+      )}
       {query && activeReminders.length === 0 && pastReminders.length === 0 && (
         <div className="note-card edu-empty">Không tìm thấy nhắc nhở nào khớp tìm kiếm.</div>
       )}
@@ -410,6 +454,7 @@ export default function ReminderManagement({ showToast }) {
                     meta={`${formatDateTime(r.remindAt)} · ${getRepeatLabel(r.repeat)}`}
                     extra={(
                       <div className="flex items-center justify-between gap-2">
+                        <Checkbox checked={sel.isSelected(r.id)} onChange={() => sel.toggle(r.id)} />
                         <span className="flex items-center gap-1.5 text-ink/40">
                           {r.vibrate !== false && <Smartphone className="w-3.5 h-3.5" />}
                           {r.sound !== false && <Bell className="w-3.5 h-3.5" />}
@@ -432,6 +477,7 @@ export default function ReminderManagement({ showToast }) {
               const StatusIcon = status.icon;
               return (
                 <div key={r.id} className={`flex items-center gap-3 bg-white border border-ink/5 rounded-xl p-4 hover:border-ink/10 transition ${r.isActive === false ? "opacity-60" : ""}`}>
+                  <Checkbox checked={sel.isSelected(r.id)} onChange={() => sel.toggle(r.id)} />
                   <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${status.color}`}>
                     <StatusIcon className="w-5 h-5" />
                   </div>
@@ -479,7 +525,12 @@ export default function ReminderManagement({ showToast }) {
                   badge={{ label: "Đã nhắc", tone: "mint" }}
                   description={r.message || undefined}
                   meta={`${formatDateTime(r.remindAt)} · ${getRepeatLabel(r.repeat)}`}
-                  extra={renderActiveToggle(r)}
+                  extra={(
+                    <div className="flex items-center justify-between gap-2">
+                      <Checkbox checked={sel.isSelected(r.id)} onChange={() => sel.toggle(r.id)} />
+                      {renderActiveToggle(r)}
+                    </div>
+                  )}
                   footerActions={[
                     { label: "Xoá", icon: <IconTrash />, onClick: () => handleDelete(r.id, r.title), tone: "red" },
                   ]}
@@ -490,6 +541,7 @@ export default function ReminderManagement({ showToast }) {
           <div className="space-y-2">
             {pastReminders.map((r) => (
               <div key={r.id} className="flex items-center gap-3 bg-gray-50 border border-ink/5 rounded-xl p-4 opacity-60">
+                <Checkbox checked={sel.isSelected(r.id)} onChange={() => sel.toggle(r.id)} />
                 <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 bg-green-50 text-green-600">
                   <IconCheckCircle className="w-5 h-5" />
                 </div>
