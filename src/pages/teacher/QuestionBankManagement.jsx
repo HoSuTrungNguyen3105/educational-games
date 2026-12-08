@@ -379,21 +379,14 @@ export default function QuestionBankManagement({ showToast }) {
     catch (e) { showToast?.(e.message || 'Lỗi xóa', 'error') }
   }
   // Xoá hàng loạt theo bộ dùng chung (useBulkSelection + bulkInChunks +
-  // BulkDeleteBar) như các trang quản lý khác. Server CHƯA có endpoint bulk
-  // cho question-banks nên adapter dưới đây gọi remove từng câu TRONG lô —
-  // khi server có endpoint bulk chỉ cần thay thân adapter này.
+  // BulkDeleteBar) như các trang quản lý khác — gọi thẳng endpoint
+  // DELETE /question-banks/bulk { ids } phía server.
   const doBulkRemove = async () => {
     if (!sel.count) return
     const total = sel.count
     setBulkDeleting(true)
     try {
-      const r = await bulkInChunks(sel.selected, async (ids) => {
-        const deleted = [], failed = []
-        for (const id of ids) {
-          try { await questionBankService.remove(id); deleted.push(id) } catch { failed.push({ id }) }
-        }
-        return { deleted, failed }
-      })
+      const r = await bulkInChunks(sel.selected, (ids) => questionBankService.bulkRemove(ids))
       if (r.failed.length) {
         showToast?.(`Đã xóa ${r.deleted.length}/${total} câu hỏi — ${r.failed.length} câu không xóa được`, r.deleted.length ? 'info' : 'error')
       } else {
