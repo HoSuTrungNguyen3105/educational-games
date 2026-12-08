@@ -7,6 +7,7 @@ import { getCollection } from "../db.js";
 import { sendSuccess, sendCreated, sendError } from "../utils/response.js";
 import { respondWithRange } from "../utils/rangeList.js";
 import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
+import { parseBulkUpdate, runBulkUpdate, bulkUpdatePayload } from "../utils/bulkUpdate.js";
 
 const r = Router();
 
@@ -320,6 +321,16 @@ r.put("/:id", auth, requireTeacher, async (req, res) => {
 // Xóa HÀNG LOẠT bài tập — PHẢI khai báo TRƯỚC "/:id" để "bulk" không bị
 // nuốt thành một id. Body: { ids: string[] } (tối đa BULK_DELETE_MAX_IDS),
 // từng id độc lập (xóa bài kèm submissions như đường xóa đơn lẻ).
+// Cập nhật HÀNG LOẠT bài tập — chỉ field status (ACTIVE/CLOSED), đi qua
+// đúng updateAssignment như thao tác đơn lẻ. Body: { ids, patch }.
+r.patch("/bulk", auth, requireTeacher, async (req, res) => {
+  const parsed = parseBulkUpdate(req.body, ["status"], (p) =>
+    ["ACTIVE", "CLOSED"].includes(p.status) ? null : 'status phải là "ACTIVE" hoặc "CLOSED"');
+  if (parsed.error) return sendError(res, parsed.error, 400);
+  const result = await runBulkUpdate(parsed.ids, parsed.patch, (id, p) => assignmentService.updateAssignment(id, { status: p.status }));
+  sendSuccess(res, bulkUpdatePayload(result), "Đã xử lý cập nhật hàng loạt");
+});
+
 r.delete("/bulk", auth, requireTeacher, async (req, res) => {
   try {
     const parsed = parseBulkIds(req.body);

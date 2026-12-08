@@ -17,10 +17,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { GraduationCap, History, RefreshCw, Search, Trash2 } from "lucide-react";
 import {
-  ConfirmModal, EmptyState, GhostButton, Input, Loader, Modal, PrimaryButton, Select,
+  BulkDeleteBar, Checkbox, ConfirmModal, EmptyState, GhostButton, Input, Loader, Modal, PrimaryButton, Select,
 } from "../../components/ui";
+import { useBulkSelection, bulkInChunks } from "../../lib/hooks.js";
 import AiMarkdown from "../../components/ai/AiMarkdown.jsx";
-import { deleteChatLogs, listChatLogs } from "../../services/aiApi.js";
+import { bulkDeleteChatLogs, deleteChatLogs, listChatLogs } from "../../services/aiApi.js";
 import { getRoleLabel } from "../../config/roles.js";
 import { navigate } from "../../lib/router.js";
 
@@ -110,6 +111,28 @@ export default function AiChatHistoryPage({ showToast }) {
   const deleteHint = canDelete
     ? `Xóa toàn bộ lịch sử khớp bộ lọc hiện tại${applied.from ? ` từ ${applied.from}` : ""}${applied.to ? ` đến ${applied.to}` : ""}.`
     : "Chọn ít nhất Từ ngày hoặc Đến ngày trong bộ lọc rồi bấm Tìm để bật nút xóa (tránh xóa nhầm toàn bộ).";
+
+  // Chọn nhiều để xóa từng bản ghi đã chọn (endpoint bulk theo ids) —
+  // khác với nút xóa theo bộ lọc ở trên.
+  const sel = useBulkSelection();
+  const [bulkDeleting, setBulkDeleting] = useState(false);
+  const doBulkRemove = async () => {
+    if (!sel.count) return;
+    setBulkDeleting(true);
+    try {
+      const r = await bulkInChunks(sel.selected, (ids) => bulkDeleteChatLogs(ids));
+      const parts = [];
+      if (r.deleted.length) parts.push(`Đã xóa ${r.deleted.length} bản ghi`);
+      if (r.failed.length) parts.push(`${r.failed.length} không xóa được`);
+      showToast?.(parts.join("; ") || "Không có gì thay đổi", r.failed.length && !r.deleted.length ? "error" : undefined);
+      sel.clear();
+      await load(page, applied);
+    } catch (e) {
+      showToast?.(e?.message || "Không xóa được lịch sử hỏi AI", "error");
+    } finally {
+      setBulkDeleting(false);
+    }
+  };
 
   async function doDelete() {
     setDeleting(true);
@@ -204,9 +227,16 @@ export default function AiChatHistoryPage({ showToast }) {
             />
           ) : (
             <>
+              <BulkDeleteBar count={sel.count} itemLabel="bản ghi" deleting={bulkDeleting}
+                onDeleteSelected={doBulkRemove} onClear={sel.clear} />
+              <label className="flex items-center gap-2 text-sm font-body text-ink/70 cursor-pointer mt-2">
+                <Checkbox checked={sel.allSelected(data.items.map((r) => r.id))} onChange={() => sel.toggleAll(data.items.map((r) => r.id))} />
+                Chọn tất cả bản ghi ở trang này
+              </label>
               <ul className="divide-y divide-ink/10">
                 {data.items.map((r) => (
-                  <li key={r.id}>
+                  <li key={r.id} className="flex items-center gap-1">
+                    <Checkbox checked={sel.isSelected(r.id)} onChange={() => sel.toggle(r.id)} />
                     <button
                       type="button"
                       onClick={() => setSelected(r)}

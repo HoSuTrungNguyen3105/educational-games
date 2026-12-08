@@ -2,10 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import { BarChart3, Copy, Link2, Pencil, Sparkles, Trash2 } from "lucide-react";
 import { navigate } from "../../lib/router.js";
 import { lessonService } from "../../services/lessonService.js";
-import { useSubjectOptions } from "../../lib/hooks.js";
+import { useSubjectOptions, useBulkSelection, bulkInChunks } from "../../lib/hooks.js";
 import { useConfirm } from "../../hooks/useConfirm.js";
 import {
-  ConfirmModal, FormModal, GridCard, IconButton, ManagementHeader, ManagementTable, PrimaryButton,
+  BulkDeleteBar, Checkbox, ConfirmModal, FormModal, GridCard, IconButton, ManagementHeader, ManagementTable, PrimaryButton,
 } from "../../components/ui";
 import LessonProgressModal from "./studio/LessonProgressModal.jsx";
 import "./studio/studio.css";
@@ -66,6 +66,37 @@ export default function StudioLessons({ showToast }) {
   const [busyId, setBusyId] = useState(null);
   const [progressLesson, setProgressLesson] = useState(null);
   const { askConfirm, confirmProps } = useConfirm();
+
+  // Chọn nhiều: xóa hàng loạt + Xuất bản/Gỡ xuất bản hàng loạt
+  // (PATCH /lessons/bulk — server đi qua đúng publish/unpublish đơn lẻ).
+  const sel = useBulkSelection();
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const reportBulk = (r, okLabel, okKey) => {
+    const parts = [];
+    if (r[okKey]?.length) parts.push(`${okLabel} ${r[okKey].length} bài học`);
+    if (r.failed.length) parts.push(`${r.failed.length} không thực hiện được`);
+    showToast?.(parts.join("; ") || "Không có gì thay đổi", r.failed.length && !r[okKey]?.length ? "error" : undefined);
+  };
+  const doBulkRemove = async () => {
+    if (!sel.count) return;
+    setBulkBusy(true);
+    try {
+      const r = await bulkInChunks(sel.selected, (ids) => lessonService.bulkRemove(ids));
+      reportBulk(r, "Đã xóa", "deleted");
+      sel.clear(); load();
+    } catch (e) { showToast?.(e?.message || "Không thể xóa hàng loạt", "error"); }
+    finally { setBulkBusy(false); }
+  };
+  const doBulkStatus = (status) => async () => {
+    if (!sel.count) return;
+    setBulkBusy(true);
+    try {
+      const r = await bulkInChunks(sel.selected, (ids) => lessonService.bulkUpdate(ids, { status }));
+      reportBulk(r, status === "published" ? "Đã xuất bản" : "Đã gỡ xuất bản", "updated");
+      sel.clear(); load();
+    } catch (e) { showToast?.(e?.message || "Không thể cập nhật hàng loạt", "error"); }
+    finally { setBulkBusy(false); }
+  };
   // Môn học lấy từ API /subjects — select chọn theo _id (subjectId);
   // bài học chỉ lưu subjectId, tên môn tra từ id khi hiển thị.
   const subjectOptions = useSubjectOptions();
@@ -196,6 +227,13 @@ export default function StudioLessons({ showToast }) {
         </select>
       </ManagementHeader>
 
+      <BulkDeleteBar count={sel.count} itemLabel="bài học" deleting={bulkBusy}
+        onDeleteSelected={doBulkRemove} onClear={sel.clear}
+        actions={[
+          { key: "publish", label: "Xuất bản", onAction: doBulkStatus("published") },
+          { key: "unpublish", label: "Gỡ xuất bản", onAction: doBulkStatus("draft") },
+        ]} />
+
       <ManagementTable
         viewKey="studio-lessons"
         data={lessons}
@@ -208,7 +246,7 @@ export default function StudioLessons({ showToast }) {
         onCreate={() => { setCreateError(""); setCreateOpen(true); }}
         addLabel="Bài học mới"
         search={{ value: query, onChange: setQuery, placeholder: "Tìm bài học, môn học…" }}
-        headers={["Tên bài học", "Môn", "Lớp", "Trạng thái", "Trang", "Cập nhật", ""]}
+        headers={[<Checkbox key="sel-all" checked={sel.allSelected((lessons ?? []).map((l) => l.id))} onChange={() => sel.toggleAll((lessons ?? []).map((l) => l.id))} />, "Tên bài học", "Môn", "Lớp", "Trạng thái", "Trang", "Cập nhật", ""]}
         renderGridCard={(lesson) => (
           <GridCard
             key={lesson.id}
@@ -221,12 +259,17 @@ export default function StudioLessons({ showToast }) {
             media={lesson.coverImage
               ? <img src={lesson.coverImage} alt="" className="w-11 h-11 rounded-lg object-cover shrink-0 border border-ink/10" />
               : undefined}
-            extra={lesson.status === "published" ? (
-              <button type="button" onClick={() => copyLink(lesson)}
-                className="mt-1 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#2F6FED] hover:underline">
-                <Link2 className="w-3.5 h-3.5" /> Sao chép link cho học sinh
-              </button>
-            ) : undefined}
+            extra={(
+              <div className="flex flex-col items-start gap-1">
+                <Checkbox checked={sel.isSelected(lesson.id)} onChange={() => sel.toggle(lesson.id)} label="Chọn để xóa / cập nhật" />
+                {lesson.status === "published" && (
+                  <button type="button" onClick={() => copyLink(lesson)}
+                    className="mt-1 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#2F6FED] hover:underline">
+                    <Link2 className="w-3.5 h-3.5" /> Sao chép link cho học sinh
+                  </button>
+                )}
+              </div>
+            )}
             meta={`${lesson.pageCount} trang · ${lesson.elementCount} phần tử · Cập nhật ${fmtDate(lesson.updatedAt)}`}
             footerActions={[
               { label: "Soạn bài", icon: <Pencil />, onClick: () => navigate(`/dashboard/ai-lesson-creator/${lesson.id}`), tone: "blue" },
@@ -238,6 +281,9 @@ export default function StudioLessons({ showToast }) {
         )}
         renderRow={(lesson) => (
           <tr key={lesson.id} className="border-b border-ink/5 last:border-0">
+            <td className="px-5 py-3">
+              <Checkbox checked={sel.isSelected(lesson.id)} onChange={() => sel.toggle(lesson.id)} />
+            </td>
             <td className="px-5 py-3 font-body font-semibold text-ink">{lesson.title || "(Chưa có tên)"}</td>
             <td className="px-5 py-3 font-body text-ink">{subjectOptions.find((s) => s.id === lesson.subjectId)?.name || "—"}</td>
             <td className="px-5 py-3 font-body text-ink">{lesson.grade ? `Lớp ${lesson.grade}` : "—"}</td>
