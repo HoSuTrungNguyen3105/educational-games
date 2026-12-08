@@ -3,6 +3,7 @@ import * as documentService from "../services/documentService.js";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendCreated, sendError, buildPagination } from "../utils/response.js";
 import { respondWithPagedRange } from "../utils/rangeList.js";
+import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 
 // Tài liệu giáo viên — Teacher Document Studio (collection `documents`).
 // Chỉ có MỘT bề mặt: giáo viên/admin, chỉ chủ sở hữu (service kiểm tra
@@ -48,6 +49,14 @@ router.put("/:id", authenticate, requireRoles("teacher", "admin"), async (req, r
     const doc = await documentService.updateDocument(req.params.id, actorOf(req), req.body || {});
     sendSuccess(res, doc, "Đã cập nhật tài liệu");
   } catch (e) { handleError(res, e); }
+});
+
+// Xóa HÀNG LOẠT tài liệu — TRƯỚC "/:id". Body: { ids: [] }.
+router.delete("/bulk", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
+  const parsed = parseBulkIds(req.body);
+  if (parsed.error) return sendError(res, parsed.error, 400);
+  const result = await runBulkDelete(parsed.ids, (id) => documentService.deleteDocument(id, actorOf(req)));
+  sendSuccess(res, bulkResultPayload(result), "Đã xử lý xóa hàng loạt");
 });
 
 router.delete("/:id", authenticate, requireRoles("teacher", "admin"), async (req, res) => {

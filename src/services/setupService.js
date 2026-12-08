@@ -61,6 +61,11 @@ export const setupService = {
     await apiFetch(`/categories/${id}`, { method: "DELETE" });
     clearCache("categories");
   },
+  async bulkRemoveCategories(ids) {
+    const result = await apiFetch("/categories/bulk", { method: "DELETE", body: { ids } });
+    clearCache("categories");
+    return result;
+  },
   async removeAllCategories() {
     const result = await apiFetch("/categories", { method: "DELETE" });
     clearCache("categories");
@@ -86,6 +91,11 @@ export const setupService = {
   },
   async removeSubject(name) {
     const result = await apiFetch(`/subjects/${encodeURIComponent(name)}`, { method: "DELETE" });
+    clearCache("subjects");
+    return result;
+  },
+  async bulkRemoveSubjects(names) {
+    const result = await apiFetch("/subjects/bulk", { method: "DELETE", body: { ids: names } });
     clearCache("subjects");
     return result;
   },

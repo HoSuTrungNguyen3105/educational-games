@@ -3,6 +3,7 @@ import * as classService from "../services/classService.js";
 import { verifyToken } from "../services/authService.js";
 import { sendSuccess, sendCreated, sendError } from "../utils/response.js";
 import { respondWithRange } from "../utils/rangeList.js";
+import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 import { matchesFolded } from "../utils/textFold.js";
 
 const r = Router();
@@ -110,6 +111,14 @@ r.put("/:id", auth, requireTeacher, async (req, res) => {
 });
 
 // Delete class (teacher)
+// Xóa HÀNG LOẠT lớp — khai báo TRƯỚC "/:id". Body: { ids: [] }.
+r.delete("/bulk", auth, requireTeacher, async (req, res) => {
+  const parsed = parseBulkIds(req.body);
+  if (parsed.error) return sendError(res, parsed.error, 400);
+  const result = await runBulkDelete(parsed.ids, (id) => classService.deleteClass(id));
+  sendSuccess(res, bulkResultPayload(result), "Đã xử lý xóa hàng loạt");
+});
+
 r.delete("/:id", auth, requireTeacher, async (req, res) => {
   try {
     await classService.deleteClass(req.params.id);

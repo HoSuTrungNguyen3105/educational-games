@@ -3,6 +3,8 @@ import * as lessonService from "../services/lessonService.js";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendCreated, sendError, buildPagination } from "../utils/response.js";
 import { respondWithPagedRange } from "../utils/rangeList.js";
+import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
+import { parseBulkUpdate, runBulkUpdate, bulkUpdatePayload } from "../utils/bulkUpdate.js";
 
 // Bài học EduPlay AI Studio (collection `lessons`, model trang/phần tử JSON).
 // Hai bề mặt tách bạch:
@@ -126,6 +128,27 @@ router.put("/:id", authenticate, requireRoles("teacher", "admin"), async (req, r
     const lesson = await lessonService.updateLesson(req.params.id, actorOf(req), req.body || {});
     sendSuccess(res, lesson, "Đã cập nhật bài học");
   } catch (e) { handleError(res, e); }
+});
+
+// Xóa HÀNG LOẠT bài học — TRƯỚC "/:id". Body: { ids: [] }.
+router.delete("/bulk", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
+  const parsed = parseBulkIds(req.body);
+  if (parsed.error) return sendError(res, parsed.error, 400);
+  const result = await runBulkDelete(parsed.ids, (id) => lessonService.deleteLesson(id, actorOf(req)));
+  sendSuccess(res, bulkResultPayload(result), "Đã xử lý xóa hàng loạt");
+});
+
+// Cập nhật HÀNG LOẠT bài học — chỉ field status (Xuất bản / Gỡ xuất bản),
+// đi qua đúng publishLesson/unpublishLesson như thao tác đơn lẻ.
+router.patch("/bulk", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
+  const parsed = parseBulkUpdate(req.body, ["status"], (p) =>
+    ["published", "draft"].includes(p.status) ? null : 'status phải là "published" hoặc "draft"');
+  if (parsed.error) return sendError(res, parsed.error, 400);
+  const result = await runBulkUpdate(parsed.ids, parsed.patch, (id, p) =>
+    p.status === "published"
+      ? lessonService.publishLesson(id, actorOf(req))
+      : lessonService.unpublishLesson(id, actorOf(req)));
+  sendSuccess(res, bulkUpdatePayload(result), "Đã xử lý cập nhật hàng loạt");
 });
 
 router.delete("/:id", authenticate, requireRoles("teacher", "admin"), async (req, res) => {

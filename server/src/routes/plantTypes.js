@@ -3,6 +3,7 @@ import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 import { respondWithRange } from "../utils/rangeList.js";
 import * as plantTypeService from "../services/plantTypeService.js";
+import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 
 const router = Router();
 
@@ -42,6 +43,14 @@ router.put("/:id", authenticate, requireRoles("admin"), async (req, res, next) =
     const result = await plantTypeService.updatePlantType(req.params.id, req.body);
     sendSuccess(res, result);
   } catch (e) { sendError(res, e.message, 400); }
+});
+
+// Xóa HÀNG LOẠT loại cây — TRƯỚC "/:id". Body: { ids: [] }.
+router.delete("/bulk", authenticate, requireRoles("admin"), async (req, res, next) => {
+  const parsed = parseBulkIds(req.body);
+  if (parsed.error) return sendError(res, parsed.error, 400);
+  const result = await runBulkDelete(parsed.ids, (id) => plantTypeService.deletePlantType(id));
+  sendSuccess(res, bulkResultPayload(result), "Đã xử lý xóa hàng loạt");
 });
 
 router.delete("/:id", authenticate, requireRoles("admin"), async (req, res, next) => {
