@@ -2,8 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { apiFetch } from "../../services/api.js";
 import { useConfirm } from "../../hooks/useConfirm.js";
 import { matchesQuery } from "../../lib/searchText.js";
+import { useBulkSelection, bulkInChunks } from "../../lib/hooks.js";
+import { gardenService } from "../../services/api.js";
 import { rangeAll } from "../../lib/rangePagination.js";
 import {
+  BulkDeleteBar, Checkbox,
   GridCard,
   ManagementHeader, ManagementTable, Modal, ConfirmModal,
   PrimaryButton, GhostButton, Field, Loader, ErrorState,
@@ -128,12 +131,32 @@ export default function PlantTypeManagement({ showToast }) {
   const setF = (key, val) => setForm(f => ({ ...f, [key]: val }));
   const inputCls = "w-full note-card px-3 py-2 mt-0.5 border-ink/10 focus:border-ticket text-sm disabled:opacity-50";
 
-  const headers = ["ID", "Tên", "Loại", "Giai đoạn", "Thời gian", "Giá hạt", "Thu hoạch", "Độ hiếm", ""];
+  // Chọn nhiều để xóa hàng loạt (endpoint DELETE /plant-types/bulk).
+  const sel = useBulkSelection();
+  const [bulkDeleting, setBulkDeleting] = useState(false);
+  const doBulkRemove = async () => {
+    if (!sel.count) return;
+    setBulkDeleting(true);
+    try {
+      const r = await bulkInChunks(sel.selected, (ids) => gardenService.bulkRemovePlantTypes(ids));
+      const parts = [];
+      if (r.deleted.length) parts.push(`Đã xóa ${r.deleted.length} loại cây`);
+      if (r.failed.length) parts.push(`${r.failed.length} không xóa được`);
+      showToast(parts.join("; ") || "Không có gì thay đổi", r.failed.length && !r.deleted.length ? "error" : undefined);
+      sel.clear(); load();
+    } catch (e) { showToast(e.message || "Không thể xóa hàng loạt", "error"); }
+    finally { setBulkDeleting(false); }
+  };
+
+  const headers = [<Checkbox key="sel-all" checked={sel.allSelected(filtered.map((t) => t.id))} onChange={() => sel.toggleAll(filtered.map((t) => t.id))} />, "ID", "Tên", "Loại", "Giai đoạn", "Thời gian", "Giá hạt", "Thu hoạch", "Độ hiếm", ""];
 
   const renderRow = (t) => {
     const rc = RARITY_COLORS[t.rarity] || RARITY_COLORS.common;
     return (
       <tr key={t.id} className="border-b border-ink/5 last:border-0">
+        <td className="px-5 py-3">
+          <Checkbox checked={sel.isSelected(t.id)} onChange={() => sel.toggle(t.id)} />
+        </td>
         <td className="px-5 py-3 font-mono text-xs text-ink/50">{t.id}</td>
         <td className="px-5 py-3 font-semibold text-ink text-sm">{t.name}</td>
         <td className="px-5 py-3 text-ink/60 text-sm">{t.kind || "bloom"}</td>
@@ -159,6 +182,9 @@ export default function PlantTypeManagement({ showToast }) {
   return (
     <div className="space-y-4">
       <ManagementHeader subtitle="Khu vườn" title="Loại cây" />
+
+      <BulkDeleteBar count={sel.count} itemLabel="loại cây" deleting={bulkDeleting}
+        onDeleteSelected={doBulkRemove} onClear={sel.clear} />
 
       {error && !types && <ErrorState subtitle={error} onRetry={load} />}
       {!error && !types && <Loader label="Đang tải loại cây..." />}
@@ -187,6 +213,7 @@ export default function PlantTypeManagement({ showToast }) {
                 meta={`Giá hạt: ${t.seedPrice} · Thu hoạch: +${t.harvestCoin}`}
                 onEdit={() => openEdit(t)}
                 onRemove={() => handleDelete(t)}
+                extra={<Checkbox checked={sel.isSelected(t.id)} onChange={() => sel.toggle(t.id)} label="Chọn để xóa" />}
               />
             );
           }}

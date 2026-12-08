@@ -6,6 +6,7 @@ import { sendSuccess, sendCreated, sendNoContent, sendError, buildPagination } f
 import { respondWithRange } from "../utils/rangeList.js";
 import { matchesFolded } from "../utils/textFold.js";
 import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
+import { parseBulkUpdate, runBulkUpdate, bulkUpdatePayload } from "../utils/bulkUpdate.js";
 import { record as audit, AUDIT } from "../services/auditService.js";
 
 const router = Router();
@@ -122,6 +123,17 @@ router.delete("/templates/bulk", authenticate, requireRoles("teacher", "admin"),
   }
 });
 
+// Cập nhật HÀNG LOẠT template — chỉ field status. Body: { ids, patch }.
+router.patch("/templates/bulk", authenticate, requireRoles("teacher", "admin"), async (req, res, next) => {
+  try {
+    const parsed = parseBulkUpdate(req.body, ["status"], (p) =>
+      ["published", "draft", "inactive"].includes(p.status) ? null : 'status phải là "published", "draft" hoặc "inactive"');
+    if (parsed.error) return sendError(res, parsed.error, 400);
+    const result = await runBulkUpdate(parsed.ids, parsed.patch, (id, p) => setupService.updateTemplate(id, { status: p.status }));
+    sendSuccess(res, bulkUpdatePayload(result), "Đã xử lý cập nhật hàng loạt");
+  } catch (e) { next(e); }
+});
+
 router.delete("/templates/:id", authenticate, requireRoles("teacher", "admin"), async (req, res, next) => {
   try {
     const result = await setupService.removeTemplate(req.params.id);
@@ -170,6 +182,16 @@ router.put("/categories/:id", authenticate, requireRoles("teacher", "admin"), as
   } catch (e) {
     next(e);
   }
+});
+
+// Xóa HÀNG LOẠT chủ đề câu hỏi — TRƯỚC "/categories/:id". Body: { ids: [] }.
+router.delete("/categories/bulk", authenticate, requireRoles("teacher", "admin"), async (req, res, next) => {
+  try {
+    const parsed = parseBulkIds(req.body);
+    if (parsed.error) return sendError(res, parsed.error, 400);
+    const result = await runBulkDelete(parsed.ids, (id) => setupService.removeCategory(id));
+    sendSuccess(res, bulkResultPayload(result), "Đã xử lý xóa hàng loạt");
+  } catch (e) { next(e); }
 });
 
 router.delete("/categories/:id", authenticate, requireRoles("teacher", "admin"), async (req, res, next) => {
@@ -239,6 +261,17 @@ router.put("/subjects/:name", authenticate, requireRoles("teacher", "admin"), as
   } catch (e) {
     next(e);
   }
+});
+
+// Xóa HÀNG LOẠT môn học — TRƯỚC "/subjects/:name". Môn học xóa theo TÊN
+// nên "ids" ở đây là danh sách tên môn. Body: { ids: [tên môn] }.
+router.delete("/subjects/bulk", authenticate, requireRoles("teacher", "admin"), async (req, res, next) => {
+  try {
+    const parsed = parseBulkIds(req.body);
+    if (parsed.error) return sendError(res, parsed.error, 400);
+    const result = await runBulkDelete(parsed.ids, (name) => setupService.removeSubject(name));
+    sendSuccess(res, bulkResultPayload(result), "Đã xử lý xóa hàng loạt");
+  } catch (e) { next(e); }
 });
 
 router.delete("/subjects/:name", authenticate, requireRoles("teacher", "admin"), async (req, res, next) => {

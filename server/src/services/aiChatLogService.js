@@ -206,6 +206,13 @@ export async function listChatLogs(q = {}) {
  * kiểm tra có ít nhất một điều kiện trước khi gọi hàm này.
  * @returns {Promise<number>} số bản ghi đã xóa
  */
+export async function deleteChatLogsByIds(ids) {
+  const list = Array.isArray(ids) ? ids.filter((x) => typeof x === "string" && x) : [];
+  if (!list.length) return 0;
+  const res = await getCollection(COLLECTION).deleteMany({ id: { $in: list } });
+  return res.deletedCount || 0;
+}
+
 export async function deleteChatLogs(f = {}) {
   const filter = buildChatLogFilter(f);
   const res = await getCollection(COLLECTION).deleteMany(filter);

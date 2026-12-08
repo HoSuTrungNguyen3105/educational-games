@@ -217,13 +217,14 @@ export function useBulkSelection() {
  * endpoint removeAll riêng (Nhiệm vụ, Ticket, Bài tập).
  */
 export async function bulkInChunks(ids, bulkFn, chunkSize = 200) {
-  const merged = { deleted: [], deactivated: [], failed: [] };
+  const merged = { deleted: [], deactivated: [], failed: [], updated: [] };
   const list = [...(ids || [])];
   for (let i = 0; i < list.length; i += chunkSize) {
     const r = await bulkFn(list.slice(i, i + chunkSize));
     if (Array.isArray(r?.deleted)) merged.deleted.push(...r.deleted);
     if (Array.isArray(r?.deactivated)) merged.deactivated.push(...r.deactivated);
     if (Array.isArray(r?.failed)) merged.failed.push(...r.failed);
+    if (Array.isArray(r?.updated)) merged.updated.push(...r.updated);
   }
   return merged;
 }
