@@ -600,6 +600,33 @@
 }
 .docstudio-comp-action.is-create { background: #e0e7ff; color: #4338ca; }
 .docstudio-comp-action.is-update { background: #16a34a; color: #fff; }
+.docstudio-placebar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 12px 0;
+  padding: 8px 12px;
+  border: 1.5px dashed #2563eb;
+  border-radius: 11px;
+  background: #eff6ff;
+  color: #1e3a8a;
+  font-family: "Be Vietnam Pro", sans-serif;
+  font-size: 12.5px;
+}
+.docstudio-placebar button {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid #2563eb;
+  background: #fff;
+  color: #1d4ed8;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.docstudio-placebar button:hover { background: #dbeafe; }
 .docstudio-comp-custom { margin-top: 14px; border-top: 1px dashed #e2e8f0; }
 .docstudio-comp-custom-btns { display: flex; flex-direction: column; gap: 6px; }
 .docstudio-comp-custom-btn {
