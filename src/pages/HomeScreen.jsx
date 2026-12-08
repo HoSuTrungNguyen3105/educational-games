@@ -248,7 +248,13 @@ const SIDEBAR_ITEMS = (userAuth) => ([
 // vào chỉ đánh dấu đã đọc như trước).
 function notifDest(n) {
   const raw = n?.link || n?.data?.link || "";
-  if (!raw) return null;
+  if (!raw) {
+    // Thông báo nhắc hết hạn tạo TRƯỚC khi có field link chỉ lưu
+    // data.assignmentId — trang bài tập resolve được cả id lẫn mã nên
+    // vẫn mở thẳng được bài, không đứng yên như trước.
+    const aid = n?.data?.assignmentId;
+    return aid ? `/assignment/${aid}` : null;
+  }
   const str = String(raw);
   const i = str.indexOf("#");
   if (i >= 0) return str.slice(i + 1) || null;
@@ -847,14 +853,19 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   // Server tự chặn nhận trùng trong ngày nên gọi mỗi lần vào cũng an toàn.
   useEffect(() => {
     if (!userAuth?.user) return;
+    // Admin không có hộp quà hằng ngày (server cũng trả claimed=true cho
+    // admin — chốt ở cả hai lớp cho chắc).
+    if (userAuth.user.role === "admin") return;
     let cancelled = false;
     (async () => {
       try {
         const res = await walletService.claimDailyGift();
         if (cancelled) return;
-        // Nếu API trả về claimed = true, hiển thị modal quà
-        if (res?.claimed) {
-          setUserStars(res.stars || 0);
+        if (typeof res?.stars === "number") setUserStars(res.stars);
+        // API chốt bằng biến `claimed`: claimed=true = đã nhận hôm nay
+        // (hoặc admin) → KHÔNG hiện hộp quà. Chỉ claimed=false (vừa nhận
+        // xong, kèm amount) mới mở modal.
+        if (res?.claimed === false && Number(res?.amount) > 0) {
           // Random loại quà: sao, xu, hoặc vé
           const rewardTypes = ['stars', 'coins', 'tickets'];
           const randomType = rewardTypes[Math.floor(Math.random() * rewardTypes.length)];

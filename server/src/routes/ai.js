@@ -500,6 +500,7 @@ async function handleLearningAnalysis(req, res) {
     const games = await loadGamesFor(results.map((r) => r.gameId));
 
     const data = await callAiBackend("/api/ai/learning-analysis", {
+      targetUserId,
       from: fromDate ? String(from).trim() : undefined,
       to: toDate ? String(to).trim() : undefined,
       gameId: gameId ? String(gameId).slice(0, 64) : undefined,
