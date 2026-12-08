@@ -1843,10 +1843,20 @@ async function narrateAnalysis(metrics, sufficient) {
 }
 
 async function directLearningAnalysis(body, req) {
-  const targetUserId = req?.user?.sub;
-  if (!targetUserId) {
+  const callerId = req?.user?.sub != null ? String(req.user.sub) : null;
+  if (!callerId) {
     throw new AiBackendError("Bạn cần đăng nhập để xem phân tích học tập.", { httpCode: 401, kind: "upstream" });
   }
+  // Người dùng đích do ROUTE quyết sau khi phân quyền (giáo viên/admin
+  // được xem học sinh của mình). Trước đây hàm này luôn lấy người GỌI làm
+  // đích rồi lọc lại kết quả theo người gọi → admin/giáo viên phân tích
+  // học sinh luôn ra rỗng ("Chưa có lượt chơi nào") dù học sinh có dữ
+  // liệu thật. Chỉ người gọi là giáo viên/admin mới được nhận đích khác
+  // mình; học sinh xin xem người khác thì giữ nguyên đích = chính mình.
+  const wanted = body?.targetUserId != null && String(body.targetUserId).trim() !== ""
+    ? String(body.targetUserId) : null;
+  const callerIsStaff = req?.user?.role === "teacher" || req?.user?.role === "admin";
+  const targetUserId = wanted && wanted !== callerId && callerIsStaff ? wanted : callerId;
   const from = body.from ?? null;
   const to = body.to ?? null;
   validatePeriod(from, to);

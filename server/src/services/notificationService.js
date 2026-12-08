@@ -183,6 +183,7 @@ export async function checkDeadlineReminders() {
         title: "⏰ Bài tập sắp hết hạn",
         message: `Bài tập "${assignment.title}" sẽ hết hạn trong ${timeText}. Nhanh tay nộp bài nhé!`,
         data: { assignmentId: assignment.id },
+        link: `#/assignment/${assignment.code}`,
       });
     }
   }

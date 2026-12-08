@@ -702,8 +702,16 @@ export async function claimDailyStarGift(userId) {
   if (!user) throw new Error("Không tìm thấy người dùng");
 
   const date = todayKey();
+  // Nguyên chốt 08/12: biến `claimed` là công tắc hiện hộp quà ở client —
+  // claimed=true nghĩa là KHÔNG hiện hộp quà (admin không nhận quà hằng
+  // ngày, hoặc đã nhận hôm nay rồi); claimed=false kèm `amount` là vừa
+  // nhận xong, client mới mở modal. Admin: không cộng sao, không ghi
+  // lastStarGiftOn.
+  if (user.role === "admin") {
+    return { claimed: true, reason: "admin", stars: user.stars || 0, date };
+  }
   if (user.lastStarGiftOn === date) {
-    return { claimed: false, alreadyClaimed: true, stars: user.stars || 0, date };
+    return { claimed: true, alreadyClaimed: true, stars: user.stars || 0, date };
   }
 
   const amount = DAILY_GIFT_MIN + Math.floor(Math.random() * (DAILY_GIFT_MAX - DAILY_GIFT_MIN + 1));
@@ -715,11 +723,11 @@ export async function claimDailyStarGift(userId) {
   if (res.modifiedCount === 0) {
     // Request song song đã " giành" quà trước → coi như đã nhận.
     const after = await col.findOne({ id: userId });
-    return { claimed: false, alreadyClaimed: true, stars: after?.stars || 0, date };
+    return { claimed: true, alreadyClaimed: true, stars: after?.stars || 0, date };
   }
 
   const after = await col.findOne({ id: userId });
-  return { claimed: true, amount, stars: after?.stars || 0, date };
+  return { claimed: false, amount, stars: after?.stars || 0, date };
 }
 
 /**
