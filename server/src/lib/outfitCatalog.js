@@ -54,6 +54,9 @@ export const AVATAR_FIELDS = {
   glasses: ["glasses_01", "glasses_02", "glasses_03", "glasses_04", "glasses_05", "glasses_06", "glasses_07", "glasses_08", null],
   hat: ["hat_01", "hat_02", "hat_03", "hat_04", "hat_05", "hat_06", "hat_07", "hat_08", "hat_09", "hat_10", "hat_11", "hat_12", null],
   acc: ["acc_01", "acc_02", "acc_03", "acc_04", "acc_05", "acc_06", "acc_07", "acc_08", "acc_09", "acc_10", "acc_11", "acc_12", "acc_13", null],
+  /* Nhân vật pixel của agent-sprite-forge — khớp PIXEL_CHARACTER_IDS
+   * trong dressUpAvatarData.js và registry src/lib/pixelCharacters.js. */
+  pixelCharacter: [null, "star_mascot"],
 };
 
 /** Bộ đồ mặc định khi hồ sơ chưa có gì (khớp với EG_DRESSUP.kid.defaults). */
@@ -70,6 +73,7 @@ export const AVATAR_DEFAULT = {
   glasses: null,
   hat: null,
   acc: null,
+  pixelCharacter: null,
 };
 
 /**
@@ -157,6 +161,7 @@ export const PET_FIELDS = {
   glasses: ["round", "square", "sun", "heart", null],
   hat: ["party", "crown", "beanie", "chef", "flower", null],
   neck: ["bow", "scarf", "bell", null],
+  pixelCharacter: [null, "star_mascot"],
 };
 
 export const PET_DEFAULT = {
@@ -166,6 +171,7 @@ export const PET_DEFAULT = {
   glasses: null,
   hat: null,
   neck: null,
+  pixelCharacter: null,
 };
 
 function cleanByFields(src, fields, defaults, withAvatar) {
@@ -183,7 +189,7 @@ function cleanByFields(src, fields, defaults, withAvatar) {
    * lớp bắt buộc (da/mặt/tóc) về mặc định — khớp `sanitizeKid` của frontend. */
   const slots = AVATAR_BODY_SLOTS[out.body] || [];
   for (const key of Object.keys(out)) {
-    if (key === "body" || slots.includes(key)) continue;
+    if (key === "body" || key === "pixelCharacter" || slots.includes(key)) continue;
     out[key] = fields[key].includes(null) ? null : defaults[key];
   }
   /* Mặc váy thì không có quần. */

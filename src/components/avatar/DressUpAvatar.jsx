@@ -11,6 +11,7 @@
 
 import { useMemo } from "react";
 import { renderDressUpSvg, outfitAspect, ensureDressUpCss } from "../../lib/dressUpAvatar.js";
+import PixelSprite from "./PixelSprite.jsx";
 
 export default function DressUpAvatar({
   kind = "avatar",
@@ -19,6 +20,7 @@ export default function DressUpAvatar({
   className = "",
   label,
   style,
+  animation = "idle",
 }) {
   const svg = useMemo(() => renderDressUpSvg(kind, state), [kind, state]);
   const aspect = outfitAspect(kind);
@@ -26,7 +28,7 @@ export default function DressUpAvatar({
   if (!svg) return null;
   ensureDressUpCss();
 
-  return (
+  const svgNode = (
     <div
       className={`eg-du shrink-0 ${className}`}
       style={{ width: size, height: Math.round(size * aspect), lineHeight: 0, ...style }}
@@ -35,6 +37,37 @@ export default function DressUpAvatar({
       dangerouslySetInnerHTML={{ __html: svg }}
     />
   );
+
+  /* Nhân vật pixel (agent-sprite-forge): hồ sơ có `pixelCharacter` thì
+   * hiện sprite pixel thay cho SVG ở MỌI nơi dùng component này (trang
+   * chủ, hồ sơ, trang thú cưng…); nạp sprite lỗi thì tự rơi về SVG. */
+  if (state?.pixelCharacter) {
+    return (
+      <div
+        className={`shrink-0 ${className}`}
+        style={{
+          width: size,
+          height: Math.round(size * aspect),
+          lineHeight: 0,
+          display: "flex",
+          alignItems: "flex-end",
+          justifyContent: "center",
+          ...style,
+        }}
+        role="img"
+        aria-label={label}
+      >
+        <PixelSprite
+          character={state.pixelCharacter}
+          clip={animation}
+          height={Math.round(size * aspect)}
+          fallback={svgNode}
+        />
+      </div>
+    );
+  }
+
+  return svgNode;
 }
 
 /** Avatar nhỏ dạng tròn, vừa khung — dùng ở header profile. */
