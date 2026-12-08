@@ -37,6 +37,12 @@ const CodeEditor = forwardRef(function CodeEditor({ value, onChange, language, o
   const lastEmittedRef = useRef(value);
 
   useImperativeHandle(ref, () => ({
+    // Toàn bộ mã nguồn hiện tại trong khung soạn (nguồn sự thật cho
+    // các thao tác cần vị trí chính xác, vd cập nhật phần tử tại chỗ).
+    getValue() {
+      const view = viewRef.current;
+      return view ? view.state.doc.toString() : null;
+    },
     format() {
       const view = viewRef.current;
       if (!view) return { ok: false };

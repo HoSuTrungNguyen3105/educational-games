@@ -177,7 +177,7 @@ export default function DocumentUploadModal({
                 <div>
                   <strong>Phân tích thành công</strong>
                   <span>
-                    {TYPE_LABEL[result.docType]} · {result.mode === "json" ? "Normal" : "Beautiful"} ·{" "}
+                    {TYPE_LABEL[result.docType]} · {result.mode === "json" ? "Normal" : "HTML/CSS"} ·{" "}
                     {result.itemCount} {result.docType === "powerpoint" ? "slide" : "khối nội dung"}
                   </span>
                 </div>
