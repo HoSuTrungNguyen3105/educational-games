@@ -64,6 +64,9 @@ const ROUTES = [
   // localStorage máy giáo viên, không qua API.
   { name: "admin-class-tools", pattern: "/dashboard/class-tools" },
   { name: "admin-heatmap", pattern: "/dashboard/heatmap" },
+  // Lịch học tuần của lớp: giáo viên đặt lịch cho lớp ở Dashboard,
+  // học sinh thuộc lớp chỉ xem ở trang #/schedule của mình.
+  { name: "admin-schedule", pattern: "/dashboard/schedule" },
   // Sự kiện & thử thách theo mùa (Đợt 3): quản trị chiến dịch cho admin
   { name: "admin-events", pattern: "/dashboard/events" },
   { name: "admin-class-students", pattern: "/dashboard/classes/:classId/students" },

@@ -204,12 +204,19 @@ export default function SchedulePage({ userAuth, showToast }) {
       <ConfirmModal {...confirmProps} />
       <div className="flex items-center justify-between gap-3 mb-1">
         <h1 className="font-display text-xl text-ink">Lịch học tuần</h1>
-        <PrimaryButton onClick={() => { setFormError(""); setFormState({ ...EMPTY_FORM }); }}>
-          <span className="flex items-center gap-1.5"><Plus className="w-4 h-4" /> Thêm buổi học</span>
-        </PrimaryButton>
+        {isStaff && (
+          <PrimaryButton onClick={() => {
+            setFormError("");
+            // Giáo viên mở form là mặc định đặt cho LỚP đầu tiên mình dạy
+            // (lịch tuần là lịch lớp — xem thêm trang Lịch học ở Dashboard).
+            setFormState({ ...EMPTY_FORM, target: classes.length > 0 ? classes[0].id : "personal" });
+          }}>
+            <span className="flex items-center gap-1.5"><Plus className="w-4 h-4" /> Thêm buổi học</span>
+          </PrimaryButton>
+        )}
       </div>
       <p className="text-sm text-[#8A7C63] mb-4">
-        Buổi học lặp lại mỗi tuần.{isStaff ? " Giáo viên đặt lịch cho cả lớp ở ô Phạm vi khi thêm buổi." : " Lịch lớp do giáo viên đặt sẽ hiện cùng lịch cá nhân của em."}
+        Buổi học lặp lại mỗi tuần.{isStaff ? " Giáo viên đặt lịch cho cả lớp ở ô Phạm vi khi thêm buổi, hoặc ở mục Lịch học tuần trong Dashboard." : " Lịch học do giáo viên đặt cho lớp của em — em chỉ xem, không tự tạo buổi học."}
       </p>
 
       {loading && <div className="flex justify-center py-10"><Loader label="Đang tải lịch..." /></div>}
@@ -219,7 +226,9 @@ export default function SchedulePage({ userAuth, showToast }) {
         <EmptyState
           icon={<CalendarDays className="w-10 h-10 text-purple-400" />}
           title="Chưa có buổi học nào"
-          subtitle={'Bấm "Thêm buổi học" để xếp lịch học đầu tiên của tuần.'}
+          subtitle={isStaff
+            ? 'Bấm "Thêm buổi học" để xếp lịch học đầu tiên của tuần.'
+            : "Giáo viên chưa đặt lịch cho lớp của em. Khi giáo viên xếp lịch, các buổi học sẽ hiện ở đây."}
         />
       )}
 
@@ -251,7 +260,7 @@ export default function SchedulePage({ userAuth, showToast }) {
                           </p>
                         )}
                         {entry.note && <p className="text-[11px] text-[#8A7C63] mt-1 leading-snug">{entry.note}</p>}
-                        {entry.canEdit && (
+                        {entry.canEdit && isStaff && (
                           <div className="flex gap-1.5 mt-2">
                             <button
                               onClick={() => {

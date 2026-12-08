@@ -57,6 +57,11 @@ async function teacherClassIdSet(user) {
 }
 
 export async function createEntry(user, data = {}) {
+  // Nguyên chốt 08/12: lịch học tuần do GIÁO VIÊN đặt cho lớp, học sinh
+  // chỉ xem — chặn tạo mới ngay ở service, không chỉ ẩn nút ở client.
+  if (user.role === "student") {
+    throw httpError("Lịch học do giáo viên đặt cho lớp — học sinh chỉ xem lịch, không tự tạo buổi học.", 403);
+  }
   const fields = cleanEntry(data);
   const scope = data.classId ? "class" : "personal";
 
