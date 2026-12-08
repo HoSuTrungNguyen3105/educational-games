@@ -311,7 +311,6 @@ function normalizePages(rawPages) {
 function normalizeMeta(data = {}) {
   return {
     title: normText(data.title, 200).trim(),
-    subject: normText(data.subject, 100).trim(),
     grade: normGrade(data.grade),
     description: normText(data.description, 2000),
     objectives: normObjectives(data.objectives),
@@ -320,10 +319,11 @@ function normalizeMeta(data = {}) {
     coverImage: normText(data.coverImage, 2048).trim(),
   };
 }
-// ── Nối môn học bằng subjectId (cùng quy ước với games, PR #94) ──────
-// Collection `subjects` là nguồn tên chuẩn: bản ghi giữ subjectId + bản
-// sao tên (subject). Đổi tên môn ở subjects thì tên hiển thị theo tên mới
-// khi resolve ở các đường đọc có áp dụng; ở đây chuẩn hoá lúc GHI.
+// ── Môn học của bài: CHỈ giữ subjectId (Nguyên chốt 08/12) ───────────
+// Collection `subjects` là nguồn sự thật duy nhất: bài học chỉ lưu
+// subjectId (theo `_id` của môn), field `subject` (tên môn dạng chữ) đã
+// bỏ hẳn — nơi hiển thị tự tra tên từ subjectId. Lúc GHI vẫn chấp nhận
+// `subject` dạng tên từ client cũ để suy ra id, nhưng không lưu tên nữa.
 async function loadSubjectMaps() {
   const docs = await getCollection("subjects").find({}).toArray();
   const byId = new Map();
@@ -336,23 +336,19 @@ async function loadSubjectMaps() {
   return { byId, byName };
 }
 
-// - subjectId hợp lệ → subject = tên HIỆN TẠI của môn đó
-// - chưa có subjectId mà tên khớp một môn → suy ra subjectId từ tên
-// - không khớp gì → giữ nguyên subject cũ, subjectId = null
-function resolveSubjectFields(source, maps) {
+// - subjectId hợp lệ → dùng luôn
+// - chưa có subjectId mà tên (client cũ gửi) khớp một môn → suy ra id
+// - không khớp gì → null (bài chưa phân môn)
+function resolveSubjectId(source, maps) {
   const rawId = source.subjectId ? String(source.subjectId) : "";
-  if (rawId && maps.byId.has(rawId)) {
-    return { subjectId: rawId, subject: maps.byId.get(rawId) };
-  }
+  if (rawId && maps.byId.has(rawId)) return rawId;
   const name = typeof source.subject === "string" ? source.subject : "";
-  if (name && maps.byName.has(name)) {
-    return { subjectId: maps.byName.get(name), subject: name };
-  }
-  return { subjectId: null, subject: name };
+  if (name && maps.byName.has(name)) return maps.byName.get(name);
+  return null;
 }
 
-async function resolveSubjectPair(source = {}) {
-  return resolveSubjectFields(source, await loadSubjectMaps());
+async function resolveSubjectIdAsync(source = {}) {
+  return resolveSubjectId(source, await loadSubjectMaps());
 }
 
 
@@ -382,7 +378,9 @@ async function assertSavedGamesExist(pages) {
 // ── Serialize ────────────────────────────────────────────────────────────
 function serialize(doc) {
   if (!doc) return null;
-  const { _id, ...rest } = doc;
+  // `subject` (tên môn dạng chữ) đã bỏ hẳn khỏi API: bản ghi cũ trong DB
+  // còn field này thì cũng không trả ra nữa — chỉ còn subjectId.
+  const { _id, subject, ...rest } = doc;
   return rest;
 }
 
@@ -392,7 +390,6 @@ function serializeMeta(doc) {
   return {
     id: doc.id,
     title: doc.title || "",
-    subject: doc.subject || "",
     subjectId: doc.subjectId ?? null,
     grade: doc.grade ?? null,
     description: doc.description || "",
@@ -440,9 +437,7 @@ async function loadOwnedLesson(id, actor) {
 // ── API giáo viên ────────────────────────────────────────────────────────
 export async function createLesson(ownerId, data = {}) {
   const meta = normalizeMeta(data);
-  const pair = await resolveSubjectPair(data);
-  meta.subject = pair.subject;
-  meta.subjectId = pair.subjectId;
+  meta.subjectId = await resolveSubjectIdAsync(data);
   const pages = normalizePages(data.pages);
   await assertSavedGamesExist(pages);
   const now = new Date().toISOString();
@@ -464,7 +459,7 @@ function searchFilter(search) {
   const s = String(search || "").trim();
   if (!s) return null;
   const rx = new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
-  return { $or: [{ title: rx }, { subject: rx }] };
+  return { title: rx };
 }
 
 export async function listMyLessons(ownerId, { search, status, page = 1, perPage = 20 } = {}) {
@@ -481,7 +476,8 @@ export async function listMyLessons(ownerId, { search, status, page = 1, perPage
     // trước khi trang chuyển phân trang xuống server. Regex cũ
     // (searchFilter) không gập dấu nên gõ không dấu sẽ hụt bài có dấu.
     const docs = await coll.find(filter).sort({ updatedAt: -1 }).toArray();
-    const matched = docs.filter((d) => matchesFolded(s, d.title, d.subject));
+    const maps = await loadSubjectMaps();
+    const matched = docs.filter((d) => matchesFolded(s, d.title, maps.byId.get(String(d.subjectId || "")) || ""));
     return {
       items: matched.slice((p - 1) * pp, p * pp).map(serializeMeta),
       total: matched.length,
@@ -514,9 +510,7 @@ export async function updateLesson(id, actor, data = {}) {
     || data.description !== undefined || data.objectives !== undefined || data.coverImage !== undefined) {
     const merged = { ...current, ...data };
     const meta = normalizeMeta(merged);
-    const pair = await resolveSubjectPair(merged);
-    meta.subject = pair.subject;
-    meta.subjectId = pair.subjectId;
+    meta.subjectId = await resolveSubjectIdAsync(merged);
     Object.assign(set, meta);
   }
   if (data.pages !== undefined) {
@@ -524,7 +518,10 @@ export async function updateLesson(id, actor, data = {}) {
     await assertSavedGamesExist(set.pages);
   }
   const updated = await coll.findOneAndUpdate(
-    { id: current.id }, { $set: set }, { returnDocument: "after" },
+    { id: current.id },
+    // $unset subject: dọn field tên môn cũ khỏi bản ghi mỗi lần sửa.
+    { $set: set, $unset: { subject: "" } },
+    { returnDocument: "after" },
   );
   return serialize(updated);
 }
@@ -613,14 +610,24 @@ export async function unpublishLesson(id, actor) {
 }
 
 // ── API học sinh (mọi role đã đăng nhập đọc được) ────────────────────────
-export async function listPublishedLessons({ search, subject, grade, page = 1, perPage = 20 } = {}) {
+export async function listPublishedLessons({ search, subject, subjectId, grade, page = 1, perPage = 20 } = {}) {
   const coll = getCollection(LESSONS_COLLECTION);
   const filter = { status: "published" };
-  if (subject) filter.subject = subject;
+  // Lọc môn theo subjectId; tham số `subject` (tên môn) của client cũ vẫn
+  // nhận nhưng được dịch sang id — không còn lọc theo field tên nữa.
+  const maps = await loadSubjectMaps();
+  const wantedId = subjectId ? String(subjectId) : (subject ? maps.byName.get(String(subject)) : undefined);
+  if (wantedId !== undefined) filter.subjectId = wantedId ?? "__no_match__";
   const g = normGrade(grade);
   if (grade !== undefined && grade !== null && grade !== "" && g !== null) filter.grade = g;
   const sf = searchFilter(search);
-  if (sf) Object.assign(filter, sf);
+  if (sf) {
+    // Tìm kiếm khớp cả TÊN MÔN (tra từ subjectId) lẫn tiêu đề.
+    const hitIds = [...maps.byId.entries()]
+      .filter(([, name]) => matchesFolded(search, name))
+      .map(([id]) => id);
+    filter.$or = [{ title: sf.title }, { subjectId: { $in: hitIds } }];
+  }
   const p = Math.max(1, Number(page) || 1);
   const pp = Math.min(100, Math.max(1, Number(perPage) || 20));
   const total = await coll.countDocuments(filter);

@@ -141,16 +141,24 @@ export async function listPackLessons(topic) {
     }
   }
   const lessons = await getCollection("lessons").find({ status: "published" }).toArray();
+  // Tên môn của bài tra từ collection subjects theo subjectId (bài học
+  // không còn field `subject` nữa) — trả kèm subjectName cho client hiện.
+  const subjectDocs = await getCollection("subjects").find({}).toArray();
+  const nameBySubjectId = new Map(subjectDocs.map((d) => [String(d._id), d.name || ""]));
   const tl = t.toLowerCase();
   return lessons
-    .map((l) => ({
-      id: l.id,
-      title: l.title || "",
-      subject: l.subject || "",
-      grade: l.grade ?? null,
-      questionCount: extractLessonQuestions(l).length,
-      relevant: !!t && (String(l.title || "").toLowerCase().includes(tl) || subjects.has(String(l.subject || ""))),
-    }))
+    .map((l) => {
+      const subjectName = nameBySubjectId.get(String(l.subjectId || "")) || "";
+      return {
+        id: l.id,
+        title: l.title || "",
+        subjectId: l.subjectId ?? null,
+        subjectName,
+        grade: l.grade ?? null,
+        questionCount: extractLessonQuestions(l).length,
+        relevant: !!t && (String(l.title || "").toLowerCase().includes(tl) || subjects.has(subjectName)),
+      };
+    })
     .sort((a, b) =>
       Number(b.relevant) - Number(a.relevant) ||
       b.questionCount - a.questionCount ||

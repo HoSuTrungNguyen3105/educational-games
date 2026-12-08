@@ -31,8 +31,8 @@ function handleError(res, e) {
 // Khai báo TRƯỚC /:id để "published"/"mine" không bị nuốt vào :id.
 router.get("/published", authenticate, async (req, res) => {
   try {
-    const { search, subject, grade, page, perPage } = req.query;
-    const { items, total } = await lessonService.listPublishedLessons({ search, subject, grade, page, perPage });
+    const { search, subject, subjectId, grade, page, perPage } = req.query;
+    const { items, total } = await lessonService.listPublishedLessons({ search, subject, subjectId, grade, page, perPage });
     sendSuccess(res, items, "success",
       buildPagination({ page, perPage, total, keyword: search || "" }));
   } catch (e) { handleError(res, e); }

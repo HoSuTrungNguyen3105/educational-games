@@ -331,15 +331,15 @@ function LessonMetaFields({ ed, subjects, onPickCover }) {
         onChange={(e) => ed.setMeta({ title: e.target.value }, true)}
         onBlur={() => ed.endTransient()} placeholder="VD: Bảng nhân 4 — Toán lớp 3" />
       <span className="studio-field-label">Môn học</span>
-      <input className="studio-field" value={doc.subject} list="studio-subject-list"
-        onChange={(e) => ed.setMeta({ subject: e.target.value }, true)}
-        onBlur={() => ed.endTransient()} placeholder="VD: Toán" />
-      <datalist id="studio-subject-list">
+      <select className="studio-field" value={doc.subjectId || ""}
+        onChange={(e) => ed.setMeta({ subjectId: e.target.value || null })}>
+        <option value="">— Chưa phân môn —</option>
         {(subjects || []).map((s) => {
-          const label = s.name || s.label || s.id;
-          return label ? <option key={s.id || label} value={label} /> : null;
+          const id = s._id ?? s.id;
+          const label = s.name || s.label || id;
+          return id ? <option key={id} value={id}>{label}</option> : null;
         })}
-      </datalist>
+      </select>
       <span className="studio-field-label">Lớp</span>
       <select className="studio-field" value={doc.grade ?? ""}
         onChange={(e) => ed.setMeta({ grade: e.target.value === "" ? null : Number(e.target.value) })}>

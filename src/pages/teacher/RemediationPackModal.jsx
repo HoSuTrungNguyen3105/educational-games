@@ -41,7 +41,7 @@ export default function RemediationPackModal({ classId, topic, students, onClose
     if (!q) return lessons;
     return lessons.filter((l) =>
       String(l.title || "").toLowerCase().includes(q) ||
-      String(l.subject || "").toLowerCase().includes(q));
+      String(l.subjectName || "").toLowerCase().includes(q));
   }, [lessons, lessonQuery]);
   const selectedLesson = lessons.find((l) => l.id === lessonId) || null;
 
@@ -154,7 +154,7 @@ export default function RemediationPackModal({ classId, topic, students, onClose
                     )}
                   </span>
                   <span className="block text-xs text-ink-soft mt-0.5">
-                    {[l.subject, l.grade != null ? `Lớp ${l.grade}` : null].filter(Boolean).join(" · ")}
+                    {[l.subjectName, l.grade != null ? `Lớp ${l.grade}` : null].filter(Boolean).join(" · ")}
                     {" · "}
                     {l.questionCount > 0
                       ? `${l.questionCount} câu trắc nghiệm`

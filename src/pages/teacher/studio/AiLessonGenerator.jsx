@@ -156,7 +156,7 @@ function buildSavePayload(draft, bindings) {
     .filter((page) => (page.elements || []).length > 0);
   return {
     title: payload.title,
-    subject: payload.subject,
+    subjectId: payload.subjectId || null,
     grade: payload.grade,
     description: payload.description || "",
     objectives: payload.objectives || "",
@@ -234,12 +234,12 @@ export default function AiLessonGenerator({ showToast }) {
     setupService.listSubjects()
       .then((list) => {
         if (!alive) return;
-        const names = (Array.isArray(list) ? list : [])
-          .map((s) => s?.name || s?.label || s?.id)
-          .filter(Boolean);
-        setSubjects(names);
-        if (names.length > 0) {
-          setForm((f) => (f.subject ? f : { ...f, subject: names[0] }));
+        const opts = (Array.isArray(list) ? list : [])
+          .map((s) => ({ id: s?._id ?? s?.id ?? s?.name, name: s?.name || s?.label || s?.id }))
+          .filter((s) => s.id && s.name);
+        setSubjects(opts);
+        if (opts.length > 0) {
+          setForm((f) => (f.subject ? f : { ...f, subject: opts[0].name }));
         }
       })
       .catch(() => { /* danh mục lỗi → giáo viên tự nhập môn ở ô text */ });
@@ -330,7 +330,11 @@ export default function AiLessonGenerator({ showToast }) {
       const { lesson, meta: m } = await generateLesson({
         prompt: form.prompt, subject: form.subject, gradeLevel: form.grade, length: form.length,
       });
-      setDraft(lesson);
+      // Bản nháp AI trả kèm `subject` dạng TÊN (đầu vào soạn bài) — đổi
+      // ngay sang subjectId theo danh mục môn, bài học chỉ lưu id.
+      const picked = subjects.find((s) => s.name === (lesson.subject || form.subject));
+      const { subject: _dropSubject, ...restLesson } = lesson;
+      setDraft({ ...restLesson, subjectId: picked?.id || null });
       setMeta(m);
       setDirty(false);
       setSelectedElId(null);
@@ -438,7 +442,7 @@ export default function AiLessonGenerator({ showToast }) {
                 <Select
                   value={form.subject}
                   onChange={(v) => setForm((f) => ({ ...f, subject: v }))}
-                  options={subjects.map((name) => ({ value: name, label: name }))}
+                  options={subjects.map((s) => ({ value: s.name, label: s.name }))}
                 />
               ) : (
                 <input className="studio-field" value={form.subject}
@@ -510,8 +514,11 @@ export default function AiLessonGenerator({ showToast }) {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <span className="studio-field-label">Môn học</span>
-                  <input className="studio-field" value={draft.subject || ""}
-                    onChange={(e) => setMetaField("subject", e.target.value)} maxLength={100} />
+                  <select className="studio-field" value={draft.subjectId || ""}
+                    onChange={(e) => setMetaField("subjectId", e.target.value || null)}>
+                    <option value="">— Chưa phân môn —</option>
+                    {subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                  </select>
                 </div>
                 <div>
                   <span className="studio-field-label">Lớp</span>
