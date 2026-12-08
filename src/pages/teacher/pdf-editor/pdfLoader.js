@@ -21,10 +21,15 @@ async function loadPdfJs() {
     // Worker URL được resolve bởi Vite tại build-time (?url suffix)
     workerSrcPromise = import("pdfjs-dist/build/pdf.worker.min.mjs?url").then((m) => m.default);
   }
-  const [{ default: lib }, workerUrl] = await Promise.all([
+  const [mod, workerUrl] = await Promise.all([
     import("pdfjs-dist"),
     workerSrcPromise,
   ]);
+  // pdfjs-dist bản ESM thuần (v5+/v6) KHÔNG có default export — module
+  // namespace chính là thư viện (mod.default === undefined → lib undefined →
+  // lỗi "reading 'GlobalWorkerOptions'"). Bản cũ qua lớp tương thích CJS thì
+  // thư viện nằm ở .default. Nhận diện theo chính GlobalWorkerOptions.
+  const lib = mod?.GlobalWorkerOptions ? mod : mod?.default;
   lib.GlobalWorkerOptions.workerSrc = workerUrl;
   pdfjsLib = lib;
   return pdfjsLib;
