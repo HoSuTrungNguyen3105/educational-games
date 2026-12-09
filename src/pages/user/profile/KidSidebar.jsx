@@ -9,7 +9,9 @@
 // không lệch nhau.
 import { IconLogout } from "../../../components/ui/index.js";
 import { PANELS, SHORTCUTS, SHORTCUT_ICONS, exploreId } from "../kid/kidNav.js";
-import { AvatarWithBadge } from "./ProfileSections.jsx";
+import { LevelBadge } from "./ProfileSections.jsx";
+import DressUpAvatar from "../../../components/avatar/DressUpAvatar.jsx";
+import { outfitName } from "../../../lib/dressUpAvatar.js";
 
 const GROUP_LABEL = "text-[11px] font-extrabold uppercase tracking-wide text-ink/35 px-2.5 mb-1";
 
@@ -25,7 +27,25 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
     >
       {/* ── Danh tính bé ── */}
       <div className="flex flex-col items-center text-center">
-        <AvatarWithBadge vm={vm} size={72} />
+        {/* Avatar sidebar: vòng tròn TO ở giữa, nhân vật vẽ lớn rồi cắt
+          * bằng overflow-hidden canh từ đỉnh xuống → zoom vào phần mặt
+          * (Nguyên chốt 2026-12-09). */}
+        <div className="relative shrink-0">
+          <div
+            className="overflow-hidden rounded-full"
+            style={{ width: 136, height: 136, border: "3px solid var(--accent)", background: "var(--stage, var(--bg))" }}
+          >
+            <div className="flex justify-center" style={{ transform: "translateY(-4px)" }}>
+              <DressUpAvatar
+                kind="avatar"
+                state={vm.outfit.avatar.value}
+                size={184}
+                label={`Avatar ${outfitName("avatar", vm.outfit.avatar.value)}`}
+              />
+            </div>
+          </div>
+          <LevelBadge lv={lv} />
+        </div>
         <h2 className="mt-2 font-display text-base text-ink truncate max-w-full">
           {user.name || "Bé yêu"}
         </h2>

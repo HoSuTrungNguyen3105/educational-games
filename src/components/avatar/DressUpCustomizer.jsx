@@ -82,7 +82,7 @@ const pickOne = (arr) => arr[Math.floor(Math.random() * arr.length)];
  * nút Trái/Phải (đi từng bước), Nhảy, và Tự đi dạo (đi qua lại tự
  * động, chạm mép là quay đầu) — như trang index của gói
  * sprites-overnight. Thuần trình diễn, không đụng vào draft. */
-function SpriteStage({ character, height = 300 }) {
+function SpriteStage({ character }) {
   const [clip, setClip] = useState("idle");
   const [dir, setDir] = useState(1);
   const [x, setX] = useState(0);
@@ -130,11 +130,13 @@ function SpriteStage({ character, height = 300 }) {
   return (
     <div className="relative h-full w-full overflow-hidden">
       <div className="absolute inset-0 flex items-center justify-center">
-        <div style={{ transform: `translateX(${x}px) scaleX(${dir})`, transition: "transform 60ms linear" }}>
+        <div className="w-full px-1" style={{ transform: `translateX(${x}px) scaleX(${dir})`, transition: "transform 60ms linear" }}>
+          {/* fluid: sprite nở theo bề ngang sân khấu → nhân vật full
+            * khung, to hết cỡ thay vì cao cố định 300px như trước. */}
           <PixelSprite
             character={character}
             clip={clip}
-            height={height}
+            fluid
             onEnd={() => setClip(auto ? "walk" : "idle")}
           />
         </div>
@@ -349,7 +351,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
                   khi mở, celebrate khi đổi Thân và xoay kéo/nút. Cụm nút
                   di chuyển nằm góc phải dưới, nút xoay #160 ở góc trái. */}
               {mode === "v3" ? (
-                <SpriteStage character={draft.pixelCharacter || "base_boy"} height={300} />
+                <SpriteStage character={draft.pixelCharacter || "base_boy"} />
               ) : mode === "3d" ? (
                 <MovableBean3D
                   key={slug3d}
@@ -401,7 +403,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
               style={{ background: "var(--bg)", borderBottom: "1px solid var(--line)" }}
             >
               {mode === "v3" || draft.pixelCharacter ? (
-                <SpriteStage character={draft.pixelCharacter || "cat"} height={280} />
+                <SpriteStage character={draft.pixelCharacter || "cat"} />
               ) : (
                 <div
                   className="eg-du w-full h-full"
@@ -488,7 +490,9 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
               </>
             ) : (
               <>
-            {/* tab */}
+            {/* Hàng tab LINH KIỆN chỉ thuộc chế độ 2D hiện tại — ở 2D
+              * Bản 3 ẩn hẳn (Bản 3 không có linh kiện), cả avatar lẫn pet. */}
+            {mode === "svg" && (
             <div className="flex gap-1.5 px-3 py-2 overflow-x-auto shrink-0" style={{ background: "var(--card)", borderBottom: "1px solid var(--line)" }}>
               {svgTabs.map((t) => (
                 <button
@@ -503,6 +507,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
                 </button>
               ))}
             </div>
+            )}
 
             {/* lựa chọn */}
             <div className="flex-1 min-h-0 overflow-y-auto px-3 py-3" style={{ background: "var(--card)" }}>
@@ -524,7 +529,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
                       </span>
                       <span className="du-card__name">2D thường</span>
                     </button>
-                    {PIXEL_CHARACTERS.filter((c) => !c.kind || c.kind === kind).map((c) => {
+                    {PIXEL_CHARACTERS.filter((c) => c.kind === kind).map((c) => {
                       const selected = draft.pixelCharacter === c.id;
                       return (
                         <button

@@ -64,8 +64,6 @@ export default function KidHomePanel({ vm, kid, onClaimed, onExplore }) {
     }
   }, [claiming, loadTasks, onClaimed]);
 
-  const greeting = `Chào ${user.name || "bé"}${className ? `, ${className}` : ""}! Hôm nay bé học gì nào?`;
-
   const pending = (tasks || []).filter((t) => t.completed && !t.claimed).length;
 
   return (
@@ -89,12 +87,6 @@ export default function KidHomePanel({ vm, kid, onClaimed, onExplore }) {
               <span className="rounded-full bg-white/25 px-3 py-1 backdrop-blur">⭐ {stars.toLocaleString()} sao</span>
             </div>
           </div>
-          <button
-            onClick={() => speak(greeting)}
-            className="inline-flex items-center gap-2 rounded-full bg-white/95 px-4 py-2.5 text-sm font-extrabold text-sky-700 shadow active:scale-95 transition"
-          >
-            <Volume2 className="w-4 h-4" /> Đọc to
-          </button>
         </div>
       </section>
 
