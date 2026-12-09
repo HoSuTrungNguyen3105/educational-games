@@ -22,7 +22,7 @@ import dragonSource from "../games/_shared/lib/dressUpDragon.js?raw";
 import rawSource from "../games/_shared/lib/dressUpAvatarData.js?raw";
 import { useUserAuthStore } from "../stores/userAuth.store.js";
 import { getKidSettings } from "./kidSettings.js";
-import { PIXEL_CHARACTER_IDS } from "./pixelCharacters.js";
+import { PIXEL_CHARACTER_IDS, decodeSelection } from "./pixelCharacters.js";
 
 const SCOPE_AVATAR = "avatar";
 const SCOPE_PET = "pet";
@@ -76,31 +76,22 @@ export function sanitizeFor(scope, value) {
   const api = getDressUp();
   try {
     const clean = scope === SCOPE_PET ? api.sanitizePet(value) : api.sanitizeKid(value);
-    /* Danh sách `PIXEL_CHARACTER_IDS` trong dressUpAvatarData.js mới có
-     * star_mascot — file data đó quá lớn, không sửa qua đợt này được.
-     * Mọi đường sanitize của app đều qua hàm này, nên khôi phục ở đây:
-     * id nhân vật 2D nào có trong registry `pixelCharacters.js` thì giữ
-     * lại sau khi data sanitize, khớp allowlist phía server
-     * (outfitCatalog.js). */
-    if (
-      clean &&
-      value &&
-      typeof value === "object" &&
-      PIXEL_CHARACTER_IDS.includes(value.pixelCharacter)
-    ) {
-      clean.pixelCharacter = value.pixelCharacter;
-    }
-    /* `characterMode` (chế độ nhân vật bé chọn: "svg" | "v3") cũng bị
-     * data sanitize bỏ vì file data chưa có field này — khôi phục cùng
-     * chỗ với pixelCharacter, khớp phía server (outfitCatalog.js):
-     * giá trị gửi lên hợp lệ thì giữ đúng; không có thì suy từ
-     * pixelCharacter. Mode "svg" = gỡ nhân vật Bản 3. */
+    /* Lựa chọn nhân vật 2D bị data sanitize bỏ vì file data chưa có các
+     * field này — khôi phục ở đây (mọi đường sanitize của app đều qua
+     * hàm này). Nguồn vào có thể là dạng MÃ SỐ của API ({ c, m }) hoặc
+     * dạng chữ nội bộ/đời cũ ({ pixelCharacter, characterMode }):
+     * `decodeSelection` đọc cả hai, field chữ được ưu tiên hơn. Khớp
+     * phía server (outfitCatalog.js): mode "svg" = gỡ nhân vật Bản 3;
+     * thiếu mode thì suy từ nhân vật. */
     if (clean && value && typeof value === "object") {
-      const sent = value.characterMode === "svg" || value.characterMode === "v3" ? value.characterMode : null;
-      if (sent === "svg") {
+      const sel = decodeSelection(value);
+      if (sel.pixelCharacter && PIXEL_CHARACTER_IDS.includes(sel.pixelCharacter)) {
+        clean.pixelCharacter = sel.pixelCharacter;
+      }
+      if (sel.characterMode === "svg") {
         clean.characterMode = "svg";
         clean.pixelCharacter = null;
-      } else if (sent === "v3") {
+      } else if (sel.characterMode === "v3") {
         clean.characterMode = "v3";
       } else {
         clean.characterMode = clean.pixelCharacter ? "v3" : "svg";
