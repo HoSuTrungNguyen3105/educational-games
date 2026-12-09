@@ -12,6 +12,7 @@ import { PANELS, SHORTCUTS, SHORTCUT_ICONS, exploreId } from "../kid/kidNav.js";
 import { LevelBadge } from "./ProfileSections.jsx";
 import DressUpAvatar from "../../../components/avatar/DressUpAvatar.jsx";
 import PixelSprite from "../../../components/avatar/PixelSprite.jsx";
+import { PIXEL_FACE_Y } from "../../../lib/pixelCharacters.js";
 import { outfitName } from "../../../lib/dressUpAvatar.js";
 
 const GROUP_LABEL = "text-[11px] font-extrabold uppercase tracking-wide text-ink/35 px-2.5 mb-1";
@@ -24,6 +25,13 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
   const avatarState = vm.outfit.avatar.value;
   const sidebarSpriteId = avatarState?.pixelCharacter
     || (String(avatarState?.body || "").includes("girl") ? "girl_v3" : "01_v3");
+  /* Tâm mặt của ĐÚNG nhân vật đang chọn (bảng PIXEL_FACE_Y đo từ
+   * frame thật): đầu Alien to nên tâm mặt ở giữa khung (0.50), người
+   * thường khoảng 0.34–0.40 — dùng một số chung cho mọi nhân vật là
+   * gốc vụ "chọn Alien thì đầu bị che nửa" Nguyên bắt lỗi 2026-12-09. */
+  const sidebarFaceY = PIXEL_FACE_Y[sidebarSpriteId] ?? 0.36;
+  const SIDEBAR_SPRITE_W = 300;
+  const sidebarSpriteTop = Math.round(68 - sidebarFaceY * SIDEBAR_SPRITE_W);
 
   return (
     <aside
@@ -40,11 +48,13 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
           * Bản 3 thì hiện đúng nhân vật đó; chưa chọn thì hiện Người
           * Gốc mặc định (bé gái theo thân đã lưu, còn lại bé trai).
           * Khung sprite là hình vuông 900×900, nhân vật đứng giữa
-          * khung (tâm ngang 450) và mặt ở ~34% chiều cao khung (đo từ
-          * base-box của Người Gốc: thân y 216–835, tâm mặt ≈ y 306) →
-          * phóng khung lên 195% vòng tròn (265px) và đặt tuyệt đối:
-          * left 50% + translateX(−50%) cho tâm ngang trùng nhau, top
-          * = 68 − 0.34×265 ≈ −22 cho tâm mặt rơi đúng tâm vòng tròn.
+          * khung (tâm ngang 450). Phóng khung lên 220% vòng tròn
+          * (300px) cho ảnh bự, đặt tuyệt đối: left 50% +
+          * translateX(−50%) cho tâm ngang trùng nhau, top =
+          * 68 − PIXEL_FACE_Y×300 để TÂM MẶT của đúng nhân vật đang
+          * chọn rơi đúng tâm vòng tròn (mỗi nhân vật một số đo riêng
+          * trong bảng PIXEL_FACE_Y — Alien 0.50 khác hẳn người
+          * thường 0.34).
           * Ảnh ở đây phải TĨNH (playing=false) và bự — Nguyên chốt
           * 2026-12-09: avatar sidebar không chuyển động. */}
         <div className="relative shrink-0">
@@ -57,7 +67,7 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
               clip="idle"
               fluid
               playing={false}
-              style={{ position: "absolute", width: 265, maxWidth: "none", left: "50%", top: -22, transform: "translateX(-50%)" }}
+              style={{ position: "absolute", width: SIDEBAR_SPRITE_W, maxWidth: "none", left: "50%", top: sidebarSpriteTop, transform: "translateX(-50%)" }}
               label={`Avatar ${outfitName("avatar", vm.outfit.avatar.value)}`}
             />
             {/* SVG body cũ — COMMENT theo yêu cầu của Nguyên 2026-12-09,
