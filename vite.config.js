@@ -286,6 +286,19 @@ proxy: {
             },
           },
           {
+            // ── HỒ SƠ/PHIÊN THEO TÀI KHOẢN — KHÔNG CACHE ─────────────────
+            // Lỗi thật 2026-12-09: rule /api/* bên dưới dùng NetworkFirst
+            // với networkTimeoutSeconds 5s. Backend Render free thức dậy
+            // mất 18–25s nên request /api/auth/me lần đầu sau khi đổi tài
+            // khoản quá 5s → service worker trả bản cache của NGƯỜI TRƯỚC
+            // (URL giống nhau cho mọi tài khoản) → hồ sơ hiện avatar/pet
+            // của người khác. /api/auth/* và /api/users/* không bao giờ
+            // được qua cache; khai trước rule /api/* vì Workbox dừng ở
+            // rule khớp đầu tiên.
+            urlPattern: /\/api\/(auth|users)\/.*/i,
+            handler: 'NetworkOnly',
+          },
+          {
             urlPattern: /\/api\/.*/i,
             handler: 'NetworkFirst',
             options: {
@@ -294,9 +307,10 @@ proxy: {
               // để trang chủ và trang cấu hình không bị kẹt dữ liệu cũ.
               expiration: { maxEntries: 60, maxAgeSeconds: 60 * 10 },
               cacheableResponse: { statuses: [0, 200] },
-              // 15s là quá dài: người dùng sẽ nhận dữ liệu cũ khi mạng chậm.
-              // 5s đủ để đọc, quá ngưỡng thì fallback cache cho chịu mạng yếu.
-              networkTimeoutSeconds: 5,
+              // 5s quá ngắn: backend Render free thức dậy mất 18–25s,
+              // quá ngưỡng là fallback cache cũ. 30s đủ để đọc trong lúc
+              // backend lạnh, vẫn fallback cache khi mất mạng hẳn.
+              networkTimeoutSeconds: 30,
             },
           },
         ],
