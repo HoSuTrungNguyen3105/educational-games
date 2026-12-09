@@ -29,7 +29,7 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
    * frame thật): đầu Alien to nên tâm mặt ở giữa khung (0.50), người
    * thường khoảng 0.34–0.40 — dùng một số chung cho mọi nhân vật là
    * gốc vụ "chọn Alien thì đầu bị che nửa" Nguyên bắt lỗi 2026-12-09. */
-  const sidebarFaceY = PIXEL_FACE_Y[sidebarSpriteId] ?? 0.34;
+  const sidebarFaceY = PIXEL_FACE_Y[sidebarSpriteId] ?? 0.36;
   const SIDEBAR_SPRITE_W = 300;
   const sidebarSpriteTop = Math.round(68 - sidebarFaceY * SIDEBAR_SPRITE_W);
 

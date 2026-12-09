@@ -120,23 +120,24 @@ export const PIXEL_CHARACTERS = [
 export const PIXEL_CHARACTER_IDS = PIXEL_CHARACTERS.map((c) => c.id);
 
 /* ── TÂM MẶT của từng nhân vật (cho ảnh đại diện cắt tròn) ───────────
- * Vị trí tâm mặt theo tỉ lệ chiều cao khung 900×900, ĐO THẬT từ
- * frame idle_0 của từng bundle (vùng mắt/tâm khối tối của mặt) rồi
- * đối chiếu bằng ảnh mô phỏng cắt tròn — nhân vật nào đầu to (Alien
- * 0.50, Người Tuyết 0.51) thì tâm mặt nằm giữa khung, người thường
- * khoảng 0.34–0.40. Vòng tròn sidebar dùng số này để đưa đúng mặt
- * vào tâm; nhân vật không có trong bảng thì dùng 0.34. */
+ * Vị trí ĐƯỜNG MẮT theo tỉ lệ chiều cao khung 900×900, đọc trực tiếp
+ * trên frame idle_0 của từng bundle (kê thước 0.30–0.55 lên ảnh mà
+ * đọc) — chuẩn khung là Bé Trai (mắt 0.358): vòng tròn sidebar đưa
+ * đúng đường mắt này vào tâm vòng tròn thì đầu vừa đủ, mặt ở giữa.
+ * KHÔNG đo bằng khối tối tự động: mũ/nón/râu/khăn kéo số lệch hẳn
+ * (Alien mắt thật 0.415 mà khối tối cho 0.50, Prince 0.385 mà cho
+ * 0.496). Nhân vật không có trong bảng thì dùng 0.36. */
 export const PIXEL_FACE_Y = {
-  "01_v3": 0.358, girl_v3: 0.363, alien_v3: 0.501, artist_v3: 0.402,
-  astronaut_v3: 0.358, ballerina_v3: 0.322, chef_v3: 0.419, cowboy_v3: 0.358,
-  cyborg_v3: 0.375, dino_v3: 0.434, doctor_v3: 0.35, dragon_v3: 0.414,
-  elf_v3: 0.37, fairy_v3: 0.362, firefighter_v3: 0.475, genie_v3: 0.365,
-  ghost_v3: 0.424, ghost_halloween_v3: 0.34, kaiju_v3: 0.486, knight_v3: 0.44,
-  mermaid_v3: 0.381, pilot_v3: 0.385, pirate_v3: 0.342, police_v3: 0.467,
-  popstar_v3: 0.424, prince_v3: 0.496, princess_v3: 0.368, rider_v3: 0.37,
-  robot_v3: 0.476, samurai_v3: 0.383, santa_v3: 0.45, scientist_v3: 0.329,
-  skeleton_v3: 0.406, snowman_v3: 0.36, superman_v3: 0.318, teacher_v3: 0.34,
-  vampire_v3: 0.465, werewolf_v3: 0.405, witch_v3: 0.423,
+  "01_v3": 0.358, girl_v3: 0.37, alien_v3: 0.415, artist_v3: 0.375,
+  astronaut_v3: 0.37, ballerina_v3: 0.385, chef_v3: 0.385, cowboy_v3: 0.37,
+  cyborg_v3: 0.375, dino_v3: 0.40, doctor_v3: 0.375, dragon_v3: 0.39,
+  elf_v3: 0.37, fairy_v3: 0.38, firefighter_v3: 0.375, genie_v3: 0.385,
+  ghost_v3: 0.39, ghost_halloween_v3: 0.375, kaiju_v3: 0.395, knight_v3: 0.40,
+  mermaid_v3: 0.38, pilot_v3: 0.385, pirate_v3: 0.385, police_v3: 0.385,
+  popstar_v3: 0.375, prince_v3: 0.385, princess_v3: 0.37, rider_v3: 0.37,
+  robot_v3: 0.375, samurai_v3: 0.38, santa_v3: 0.375, scientist_v3: 0.375,
+  skeleton_v3: 0.375, snowman_v3: 0.36, superman_v3: 0.39, teacher_v3: 0.385,
+  vampire_v3: 0.375, werewolf_v3: 0.405, witch_v3: 0.40,
 };
 
 /* ── MÃ SỐ NHÂN VẬT cho API hồ sơ ─────────────────────────────────────
