@@ -42,9 +42,11 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
           * Khung sprite là hình vuông 900×900, nhân vật đứng giữa
           * khung (tâm ngang 450) và mặt ở ~34% chiều cao khung (đo từ
           * base-box của Người Gốc: thân y 216–835, tâm mặt ≈ y 306) →
-          * phóng khung lên 170% vòng tròn (231px) và đặt tuyệt đối:
+          * phóng khung lên 195% vòng tròn (265px) và đặt tuyệt đối:
           * left 50% + translateX(−50%) cho tâm ngang trùng nhau, top
-          * = 68 − 0.34×231 ≈ −10 cho tâm mặt rơi đúng tâm vòng tròn. */}
+          * = 68 − 0.34×265 ≈ −22 cho tâm mặt rơi đúng tâm vòng tròn.
+          * Ảnh ở đây phải TĨNH (playing=false) và bự — Nguyên chốt
+          * 2026-12-09: avatar sidebar không chuyển động. */}
         <div className="relative shrink-0">
           <div
             className="relative overflow-hidden rounded-full"
@@ -54,7 +56,8 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
               character={sidebarSpriteId}
               clip="idle"
               fluid
-              style={{ position: "absolute", width: 231, maxWidth: "none", left: "50%", top: -10, transform: "translateX(-50%)" }}
+              playing={false}
+              style={{ position: "absolute", width: 265, maxWidth: "none", left: "50%", top: -22, transform: "translateX(-50%)" }}
               label={`Avatar ${outfitName("avatar", vm.outfit.avatar.value)}`}
             />
             {/* SVG body cũ — COMMENT theo yêu cầu của Nguyên 2026-12-09,
