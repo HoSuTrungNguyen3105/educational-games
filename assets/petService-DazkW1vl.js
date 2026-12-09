@@ -1,1 +1,0 @@
-import{z as e}from"./index-QEGt5R5t.js";async function t(t){return e(t)}export{t};
