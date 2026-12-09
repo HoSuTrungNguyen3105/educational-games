@@ -63,8 +63,6 @@ export const PIXEL_CHARACTERS = [
     fallbackBase:
       "https://raw.githubusercontent.com/HoSuTrungNguyen3105/agent-sprite-forge_clone/main/output/characters/test-character/",
   },
-  sprite2d("base_boy", "Người Gốc · Bé Trai", "avatar"),
-  sprite2d("base_girl", "Người Gốc · Bé Gái", "avatar"),
   sprite2d("01_v3", "Bé Trai", "avatar"),
   sprite2d("girl_v3", "Bé Gái", "avatar"),
   sprite2d("alien_v3", "Alien", "avatar"),
@@ -132,7 +130,7 @@ export const PIXEL_CHARACTER_IDS = PIXEL_CHARACTERS.map((c) => c.id);
  * outfitCatalog.js) phải khớp từng dòng với bảng này. */
 export const PIXEL_CHARACTER_CODES = {
   star_mascot: 1,
-  base_boy: 101, base_girl: 102, "01_v3": 103, girl_v3: 104,
+  "01_v3": 103, girl_v3: 104,
   alien_v3: 105, artist_v3: 106, astronaut_v3: 107, ballerina_v3: 108,
   chef_v3: 109, cowboy_v3: 110, cyborg_v3: 111, dino_v3: 112,
   doctor_v3: 113, dragon_v3: 114, elf_v3: 115, fairy_v3: 116,
@@ -159,8 +157,16 @@ export function codeOfCharacter(id) {
 
 /** Id nhân vật từ mã số API (null nếu mã lạ). */
 export function characterIdByCode(code) {
-  return PIXEL_CODE_TO_ID[code] ?? null;
+  return PIXEL_CODE_TO_ID[code] ?? PIXEL_LEGACY_CODE_ALIASES[code] ?? null;
 }
+
+/* Nhân vật ĐÃ XOÁ khỏi registry (Nguyên chốt xoá Người Gốc
+ * 2026-12-09): hồ sơ nào đã lưu lựa chọn cũ — bằng mã số hay bằng
+ * tên chữ — thì tự chuyển sang nhân vật tương đương còn lại, không
+ * rơi về SVG: Người Gốc · Bé Trai → Bé Trai, Người Gốc · Bé Gái →
+ * Bé Gái. Bảng phía server có bản sao của hai ánh xạ này. */
+export const PIXEL_LEGACY_ID_ALIASES = { base_boy: "01_v3", base_girl: "girl_v3" };
+export const PIXEL_LEGACY_CODE_ALIASES = { 101: "01_v3", 102: "girl_v3" };
 
 /**
  * Đọc lựa chọn nhân vật từ MỌI dạng dữ liệu: dạng mã số của API
@@ -171,6 +177,9 @@ export function characterIdByCode(code) {
 export function decodeSelection(obj) {
   if (!obj || typeof obj !== "object") return { pixelCharacter: null, characterMode: null };
   let pixelCharacter = typeof obj.pixelCharacter === "string" ? obj.pixelCharacter : null;
+  if (pixelCharacter && PIXEL_LEGACY_ID_ALIASES[pixelCharacter]) {
+    pixelCharacter = PIXEL_LEGACY_ID_ALIASES[pixelCharacter];
+  }
   if (pixelCharacter == null && obj.c != null) pixelCharacter = characterIdByCode(obj.c);
   let characterMode = obj.characterMode === "svg" || obj.characterMode === "v3" ? obj.characterMode : null;
   if (characterMode == null && (obj.m === 0 || obj.m === 1)) characterMode = obj.m === 1 ? "v3" : "svg";
