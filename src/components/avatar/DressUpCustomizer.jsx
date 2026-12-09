@@ -19,10 +19,9 @@ import { Ban, Check, Dices, Rotate3d, RotateCcw, Save, X } from "lucide-react";
 import CharacterStage from "../character/CharacterStage.jsx";
 import MovableSvgAvatar from "./MovableSvgAvatar.jsx";
 import MovableBean3D from "../character/MovableBean3D.jsx";
-import { characterPublicUrl } from "../../config/characterBodies.js";
 import PixelSprite from "./PixelSprite.jsx";
 import { PIXEL_CHARACTERS } from "../../lib/pixelCharacters.js";
-import { CHARACTERS_3D, glbSlugForBodyId } from "../../config/character3d.js";
+import { glbSlugForBodyId } from "../../config/character3d.js";
 
 /* Mô hình bé trai 3D (body/boy-character.glb) — nạp lười, chỉ tải khi
  * bé bấm nút 3D trên sân khấu. */
@@ -92,8 +91,11 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
    * idle; chọn Thân mới thì nhảy ăn mừng một nhịp; xoay giả 3D bằng
    * nút xoay hoặc kéo ngang trên nhân vật (nhả ra là tự về chính diện). ── */
   const [stageMood, setStageMood] = useState("wave");
-  /* Xem sân khấu dạng 2D (SVG) hay 3D (mô hình bé trai GLB). */
-  const [stageMode, setStageMode] = useState("2d"); // 2d | 3d
+  /* Chế độ nhân vật (Nguyên chốt 2026-12-09): "svg" = 2D hiện tại (SVG,
+   * chọn + lưu được), "v3" = 2D Bản 3 sprites-overnight (chọn + lưu
+   * được), "3d" = 3D BETA DEMO (chỉ xem thử, KHÔNG chọn/lưu). Đổi giữa
+   * svg và v3 thì trang chủ/hồ sơ đổi theo sau khi Lưu. */
+  const [mode, setMode] = useState(() => (draft.pixelCharacter ? "v3" : "svg")); // svg | v3 | 3d
   const [turnX, setTurnX] = useState(0);
   /* Góc xoay RIÊNG cho chế độ 3D (radian, không tự về 0 khi nhả tay —
    * bé kéo tới đâu nhân vật đứng yên tới đó để xem được mặt sau). */
@@ -114,13 +116,13 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
      * setPointerCapture sẽ chiếm luôn pointerup về phía sân khấu, nút
      * không bao giờ nhận được click → bấm mà không có tác dụng. */
     if (e.target.closest("button")) return;
-    dragRef.current = { x: e.clientX, turn: stageMode === "3d" ? rotY3d : turnX };
+    dragRef.current = { x: e.clientX, turn: mode === "3d" ? rotY3d : turnX };
     e.currentTarget.setPointerCapture?.(e.pointerId);
   }
   function stagePointerMove(e) {
     const d = dragRef.current;
     if (!d) return;
-    if (stageMode === "3d") {
+    if (mode === "3d") {
       setRotY3d(d.turn + (e.clientX - d.x) * 0.012);
       return;
     }
@@ -131,7 +133,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
     dragRef.current = null;
     /* 2D: nhả tay là về chính diện (giả lập 3D). 3D: giữ nguyên góc
      * đang xoay để bé ngắm mặt sau bao lâu tùy thích. */
-    if (stageMode !== "3d") setTurnX(0);
+    if (mode !== "3d") setTurnX(0);
   }
 
   /* Modal vẽ SVG trực tiếp (không qua DressUpAvatar) → tự nạp CSS .eg-du svg. */
@@ -143,20 +145,26 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
   }, [onClose]);
 
   const tabs = useMemo(() => cfg.tabs(draft), [cfg, draft]);
+  /* Hàng tab của chế độ 2D hiện tại — tab 🎨 2D đã thành chế độ riêng. */
+  const svgTabs = useMemo(() => tabs.filter((t) => t.k !== "pixel"), [tabs]);
+
+  /* Đổi chế độ: sang "svg" thì xoá pixelCharacter (Lưu xong là về avatar
+   * thường ở mọi nơi); sang "v3" thì panel hiện lưới nhân vật Bản 3;
+   * "3d" chỉ xem, không đụng vào draft. */
+  function switchMode(next) {
+    setMode(next);
+    if (next === "svg") {
+      if (draft.pixelCharacter) setDraft(cfg.sanitize({ ...draft, pixelCharacter: null }));
+      if (tab === "pixel") setTab(svgTabs[0]?.k);
+    }
+  }
   // Tab đang chọn có thể biến mất (đổi sang rồng, mặc váy…) → rơi về tab đầu.
-  const activeTab = tabs.find((t) => t.k === tab) || tabs[0];
+  const activeTab = svgTabs.find((t) => t.k === tab) || svgTabs[0];
   const field = activeTab?.k;
   const activeCfg = field ? cfg.cfg(field, draft) : null;
 
   // Nhân vật 3D của sân khấu = chính body đang chọn (slug suy từ body id).
   const slug3d = kind === "avatar" ? glbSlugForBodyId(draft.body) : "body";
-
-  /* Chọn nhân vật ở panel 3D = chọn Thân ở tab 2D (kèm "diện" chuẩn của
-   * thân đó qua applyBody) để 2D và 3D luôn là cùng một nhân vật. */
-  function pickBody3d(bodyId) {
-    setDraft(getDressUp().applyBody(draft, bodyId));
-    setCelebrateKey((k) => k + 1);
-  }
 
   function pick(id) {
     if (!field) return;
@@ -253,18 +261,18 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
                   trên sân khấu này; CharacterStage vẫn giữ nguyên wave
                   khi mở, celebrate khi đổi Thân và xoay kéo/nút. Cụm nút
                   di chuyển nằm góc phải dưới, nút xoay #160 ở góc trái. */}
-              {draft.pixelCharacter ? (
+              {mode === "v3" ? (
                 <div className="h-full w-full flex items-center justify-center">
-                  <PixelSprite character={draft.pixelCharacter} clip="idle" height={210} />
+                  <PixelSprite character={draft.pixelCharacter || "base_boy"} clip="idle" height={210} />
                 </div>
-              ) : stageMode === "3d" ? (
+              ) : mode === "3d" ? (
                 <MovableBean3D
                   key={slug3d}
                   Bean={BoyCharacter3D}
                   slug={slug3d}
                   rotY={rotY3d}
                   jumpSignal={jumpKey + celebrateKey}
-                  onError={() => setStageMode("2d")}
+                  onError={() => switchMode("svg")}
                 />
               ) : (
                 <MovableSvgAvatar className="du-stage-movable h-full w-full" jumpSignal={jumpKey}>
@@ -278,10 +286,15 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
                   />
                 </MovableSvgAvatar>
               )}
+              {mode === "3d" && (
+                <span className="absolute left-3 top-3 z-20 rounded-full px-3 py-1 text-[11px] font-extrabold text-white shadow" style={{ background: "#e8590c" }}>
+                  3D · BETA DEMO
+                </span>
+              )}
               <button
                 type="button"
                 onClick={() => {
-                  if (stageMode === "3d") {
+                  if (mode === "3d") {
                     /* Mỗi lần bấm: quay thêm nửa vòng (trước ↔ sau). */
                     setRotY3d((t) => Math.round(t / Math.PI) * Math.PI + Math.PI);
                   } else {
@@ -289,23 +302,12 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
                   }
                 }}
                 aria-label="Xoay nhân vật"
-                aria-pressed={stageMode === "3d" ? Math.round(rotY3d / Math.PI) % 2 !== 0 : turnX !== 0}
+                aria-pressed={mode === "3d" ? Math.round(rotY3d / Math.PI) % 2 !== 0 : turnX !== 0}
                 title="Xoay nhân vật (hoặc kéo ngang trên nhân vật)"
-                className={"absolute left-3 bottom-3 w-11 h-11 rounded-2xl grid place-items-center text-white shadow-lg transition active:scale-95" + (draft.pixelCharacter ? " hidden" : "")}
+                className={"absolute left-3 bottom-3 w-11 h-11 rounded-2xl grid place-items-center text-white shadow-lg transition active:scale-95" + (mode === "v3" ? " hidden" : "")}
                 style={{ background: "rgba(29,43,82,0.85)" }}
               >
                 <Rotate3d className="w-5 h-5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setStageMode(stageMode === "3d" ? "2d" : "3d")}
-                aria-label={stageMode === "3d" ? "Xem nhân vật 2D" : "Xem nhân vật 3D"}
-                aria-pressed={stageMode === "3d"}
-                title={stageMode === "3d" ? "Xem nhân vật 2D" : "Xem nhân vật 3D"}
-                className={"absolute right-3 top-3 z-20 h-11 rounded-2xl px-3.5 grid place-items-center text-white text-sm font-extrabold shadow-lg transition active:scale-95" + (draft.pixelCharacter ? " hidden" : "")}
-                style={{ background: "rgba(29,43,82,0.85)" }}
-              >
-                {stageMode === "3d" ? "🎨 2D" : "🧊 3D"}
               </button>
             </div>
           ) : (
@@ -313,8 +315,8 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
               className="shrink-0 h-[30vh] sm:h-[36vh] md:h-auto md:w-[44%] md:max-w-md flex items-center justify-center p-3 md:p-5 md:border-r md:border-black/10"
               style={{ background: "var(--bg)", borderBottom: "1px solid var(--line)" }}
             >
-              {draft.pixelCharacter ? (
-                <PixelSprite character={draft.pixelCharacter} clip="idle" height={210} />
+              {mode === "v3" || draft.pixelCharacter ? (
+                <PixelSprite character={draft.pixelCharacter || "cat"} clip="idle" height={210} />
               ) : (
                 <div
                   className="eg-du w-full h-full"
@@ -327,47 +329,42 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
           )}
 
           <div className="flex-1 min-h-0 flex flex-col">
-            {stageMode === "3d" && kind === "avatar" ? (
+            {/* Bộ chọn 3 chế độ nhân vật: 2D hiện tại | 2D Bản 3 | 3D BETA */}
+            <div className="flex gap-1.5 px-3 py-2 shrink-0" style={{ background: "var(--card)", borderBottom: "1px solid var(--line)" }}>
+              {[{ k: "svg", l: "🎨 2D hiện tại" }, { k: "v3", l: "🖼️ 2D · Bản 3" }, { k: "3d", l: "🧊 3D · BETA" }].map((m) => (
+                <button
+                  key={m.k}
+                  type="button"
+                  onClick={() => switchMode(m.k)}
+                  aria-pressed={mode === m.k}
+                  className={`flex-1 rounded-full px-2 py-1.5 text-[13px] font-bold transition ${mode === m.k ? "text-white" : "text-ink/60 hover:text-ink"}`}
+                  style={mode === m.k ? { background: "var(--accent)" } : { background: "var(--bg)" }}
+                >
+                  {m.l}
+                </button>
+              ))}
+            </div>
+            {mode === "3d" ? (
               <>
                 <div className="px-3 py-2 shrink-0" style={{ background: "var(--card)", borderBottom: "1px solid var(--line)" }}>
-                  <p className="text-sm font-bold text-ink">Chọn nhân vật 3D</p>
-                  <p className="text-xs text-ink/50">Chọn ở đây cũng đổi luôn thân nhân vật 2D của bé.</p>
+                  <p className="text-sm font-bold text-ink">🧊 Nhân vật 3D — BETA DEMO</p>
+                  <p className="text-xs text-ink/50">Bản thử nghiệm: chỉ xem thử, chưa chọn và lưu được.</p>
                 </div>
-                <div className="flex-1 min-h-0 overflow-y-auto px-3 py-3" style={{ background: "var(--card)" }}>
-                  <div className="grid grid-cols-3 min-[420px]:grid-cols-4 lg:grid-cols-5 gap-2">
-                    {CHARACTERS_3D.map((c) => {
-                      const selected = draft.body === c.bodyId;
-                      return (
-                        <button
-                          key={c.bodyId}
-                          onClick={() => pickBody3d(c.bodyId)}
-                          aria-pressed={selected}
-                          title={c.name}
-                          className="du-card"
-                          style={{
-                            background: "var(--stage)",
-                            borderColor: selected ? "var(--accent)" : "var(--line)",
-                            boxShadow: selected ? "0 0 0 2px var(--accent)" : "0 1px 2px rgba(30,20,10,.08)",
-                          }}
-                        >
-                          <span className="du-card__pv">
-                            <img src={characterPublicUrl(c.thumb)} alt={c.name} className="h-full w-full object-contain" draggable={false} />
-                          </span>
-                          <span className="du-card__name">{c.name}</span>
-                          {selected && (
-                            <span className="du-card__badge"><Check className="w-3 h-3" /></span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
+                <div className="flex-1 min-h-0 overflow-y-auto px-4 py-6 flex flex-col items-center justify-center text-center gap-2" style={{ background: "var(--card)" }}>
+                  <p className="text-4xl">🧊</p>
+                  <p className="text-sm font-bold text-ink">Chế độ 3D đang thử nghiệm</p>
+                  <p className="text-xs text-ink/50 leading-relaxed" style={{ maxWidth: 280 }}>
+                    Kéo ngang trên nhân vật để xoay xem các phía. Khi nào 3D hoàn thiện
+                    mới chọn và lưu được — giờ quay lại một trong hai chế độ 2D để thay
+                    nhân vật nhé.
+                  </p>
                 </div>
               </>
             ) : (
               <>
             {/* tab */}
             <div className="flex gap-1.5 px-3 py-2 overflow-x-auto shrink-0" style={{ background: "var(--card)", borderBottom: "1px solid var(--line)" }}>
-              {tabs.map((t) => (
+              {svgTabs.map((t) => (
                 <button
                   key={t.k}
                   onClick={() => setTab(t.k)}
@@ -383,27 +380,23 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
 
             {/* lựa chọn */}
             <div className="flex-1 min-h-0 overflow-y-auto px-3 py-3" style={{ background: "var(--card)" }}>
-              {field === "pixel" ? (
+              {mode === "v3" ? (
                 <div>
                   <div className="grid grid-cols-3 min-[420px]:grid-cols-4 lg:grid-cols-5 gap-2">
                     <button
-                      onClick={() => setPixel(null)}
-                      aria-pressed={!draft.pixelCharacter}
+                      onClick={() => switchMode("svg")}
                       className="du-card"
                       style={{
                         background: "var(--stage)",
-                        borderColor: !draft.pixelCharacter ? "var(--accent)" : "var(--line)",
-                        boxShadow: !draft.pixelCharacter ? "0 0 0 2px var(--accent)" : "0 1px 2px rgba(30,20,10,.08)",
+                        borderColor: "var(--line)",
+                        boxShadow: "0 1px 2px rgba(30,20,10,.08)",
                       }}
-                      title="Không dùng nhân vật 2D"
+                      title="Quay về avatar 2D hiện tại"
                     >
                       <span className="du-card__pv">
                         <Ban className="w-6 h-6 text-ink/35" />
                       </span>
-                      <span className="du-card__name">Không dùng</span>
-                      {!draft.pixelCharacter && (
-                        <span className="du-card__badge"><Check className="w-3 h-3" /></span>
-                      )}
+                      <span className="du-card__name">2D thường</span>
                     </button>
                     {PIXEL_CHARACTERS.filter((c) => !c.kind || c.kind === kind).map((c) => {
                       const selected = draft.pixelCharacter === c.id;
@@ -432,10 +425,10 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
                     })}
                   </div>
                   <p className="text-xs text-ink/50 mt-3 leading-relaxed">
-                    Nhân vật 2D bản 3 do agent-sprite-forge tạo (gói sprites-overnight).
-                    Khi chọn, nhân vật hiện dạng 2D ở trang chủ, hồ sơ và trang thú cưng —
-                    tạm thời không thay trang phục cho nhân vật 2D;
-                    bấm “Không dùng” là quay về hình thường.
+                    Chế độ 2D · Bản 3 (gói sprites-overnight): chọn nhân vật ở đây rồi
+                    bấm Lưu — nhân vật hiện ở trang chủ, hồ sơ và trang thú cưng.
+                    Tạm thời không thay trang phục cho nhân vật Bản 3;
+                    muốn về avatar thường thì chọn thẻ “2D thường” hoặc chế độ 2D hiện tại.
                   </p>
                 </div>
               ) : (
@@ -505,11 +498,14 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
               {message && (
                 <p className={`text-center text-xs font-semibold ${message.ok ? "text-green-600" : "text-red-500"}`}>{message.text}</p>
               )}
+              {mode === "3d" && (
+                <p className="text-center text-xs font-semibold text-ink/50">Đang xem thử 3D (BETA DEMO) — chọn một chế độ 2D để thay và lưu nhân vật.</p>
+              )}
               <div className="flex gap-2">
-                <GhostButton onClick={randomize} className="flex-1 inline-flex items-center justify-center gap-1.5"><Dices className="w-4 h-4" /> Ngẫu nhiên</GhostButton>
-                <GhostButton onClick={reset} className="flex-1 inline-flex items-center justify-center gap-1.5"><RotateCcw className="w-4 h-4" /> Mặc lại</GhostButton>
+                <GhostButton onClick={randomize} disabled={mode !== "svg"} className="flex-1 inline-flex items-center justify-center gap-1.5"><Dices className="w-4 h-4" /> Ngẫu nhiên</GhostButton>
+                <GhostButton onClick={reset} disabled={mode !== "svg"} className="flex-1 inline-flex items-center justify-center gap-1.5"><RotateCcw className="w-4 h-4" /> Mặc lại</GhostButton>
               </div>
-              <PrimaryButton onClick={save} disabled={saving} className="w-full justify-center inline-flex items-center gap-1.5">
+              <PrimaryButton onClick={save} disabled={saving || mode === "3d"} className="w-full justify-center inline-flex items-center gap-1.5">
                 {saving ? "Đang lưu..." : <><Save className="w-4 h-4" /> Lưu vào hồ sơ</>}
               </PrimaryButton>
               <style>{`
