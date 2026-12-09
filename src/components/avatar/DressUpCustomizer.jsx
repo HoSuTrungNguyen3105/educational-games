@@ -15,13 +15,14 @@ import {
   itemLabel, outfitKey, ensureDressUpCss, kidDefaultOutfit,
 } from "../../lib/dressUpAvatar.js";
 import { PrimaryButton, GhostButton } from "../ui";
-import { Ban, Check, Dices, Rotate3d, RotateCcw, Save, X } from "lucide-react";
+import { Ban, Check, Dices, Eye, Rotate3d, RotateCcw, Save, X } from "lucide-react";
 import CharacterStage from "../character/CharacterStage.jsx";
 import MovableSvgAvatar from "./MovableSvgAvatar.jsx";
 import MovableBean3D from "../character/MovableBean3D.jsx";
 import PixelSprite from "./PixelSprite.jsx";
 import { PIXEL_CHARACTERS } from "../../lib/pixelCharacters.js";
-import { glbSlugForBodyId } from "../../config/character3d.js";
+import { CHARACTERS_3D, glbSlugForBodyId } from "../../config/character3d.js";
+import { characterPublicUrl } from "../../config/characterBodies.js";
 
 /* Mô hình bé trai 3D (body/boy-character.glb) — nạp lười, chỉ tải khi
  * bé bấm nút 3D trên sân khấu. */
@@ -77,6 +78,77 @@ const IDENTITY_FIELDS = {
 
 const pickOne = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
+/* Sân khấu nhân vật Bản 3: chạy clip idle/walk/jump của sprite +
+ * nút Trái/Phải (đi từng bước), Nhảy, và Tự đi dạo (đi qua lại tự
+ * động, chạm mép là quay đầu) — như trang index của gói
+ * sprites-overnight. Thuần trình diễn, không đụng vào draft. */
+function SpriteStage({ character, height = 300 }) {
+  const [clip, setClip] = useState("idle");
+  const [dir, setDir] = useState(1);
+  const [x, setX] = useState(0);
+  const [auto, setAuto] = useState(false);
+  const walkTimer = useRef(null);
+
+  useEffect(() => {
+    setClip("idle");
+    setDir(1);
+    setX(0);
+    setAuto(false);
+  }, [character]);
+
+  useEffect(() => {
+    if (!auto) return undefined;
+    const t = setInterval(() => {
+      setX((prev) => {
+        const next = prev + dir * 4;
+        if (next > 120) { setDir(-1); return 120; }
+        if (next < -120) { setDir(1); return -120; }
+        return next;
+      });
+    }, 50);
+    return () => clearInterval(t);
+  }, [auto, dir]);
+
+  function step(d) {
+    setAuto(false);
+    setDir(d);
+    setX((prev) => Math.max(-130, Math.min(130, prev + d * 28)));
+    setClip("walk");
+    clearTimeout(walkTimer.current);
+    walkTimer.current = setTimeout(() => setClip("idle"), 650);
+  }
+  function jump() {
+    setClip("jump");
+  }
+  function toggleAuto() {
+    setAuto((a) => !a);
+    setClip(auto ? "idle" : "walk");
+  }
+
+  const btn = "h-9 rounded-full px-3 grid place-items-center text-white text-xs font-extrabold shadow-lg transition active:scale-95";
+  const btnStyle = { background: "rgba(29,43,82,0.85)" };
+  return (
+    <div className="relative h-full w-full overflow-hidden">
+      <div className="absolute inset-0 flex items-center justify-center">
+        <div style={{ transform: `translateX(${x}px) scaleX(${dir})`, transition: "transform 60ms linear" }}>
+          <PixelSprite
+            character={character}
+            clip={clip}
+            height={height}
+            onEnd={() => setClip(auto ? "walk" : "idle")}
+          />
+        </div>
+      </div>
+      <div className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 gap-1.5">
+        <button type="button" className={btn} style={btnStyle} onClick={() => step(-1)} title="Đi sang trái">⬅ Đi</button>
+        <button type="button" className={btn} style={btnStyle} onClick={() => step(1)} title="Đi sang phải">Đi ➡</button>
+        <button type="button" className={btn} style={btnStyle} onClick={jump} title="Nhảy lên">⬆ Nhảy</button>
+        <button type="button" className={btn} style={{ ...btnStyle, ...(auto ? { background: "var(--accent)" } : {}) }} onClick={toggleAuto} aria-pressed={auto} title="Tự đi dạo qua lại">🚶 Đi dạo</button>
+      </div>
+    </div>
+  );
+}
+
 export default function DressUpCustomizer({ kind = "avatar", initial, onClose, onSave }) {
   const cfg = SCOPES[kind];
   const [draft, setDraft] = useState(() => cfg.sanitize(initial) || cfg.defaultState());
@@ -96,6 +168,9 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
    * được), "3d" = 3D BETA DEMO (chỉ xem thử, KHÔNG chọn/lưu). Đổi giữa
    * svg và v3 thì trang chủ/hồ sơ đổi theo sau khi Lưu. */
   const [mode, setMode] = useState(() => (draft.characterMode === "v3" || draft.pixelCharacter ? "v3" : "svg")); // svg | v3 | 3d
+  /* Thân 3D đang XEM THỬ ở chế độ BETA (null = thân hiện tại của bé).
+   * Chỉ đổi hình trên sân khấu, không ghi vào draft, không lưu. */
+  const [previewBodyId, setPreviewBodyId] = useState(null);
   const [turnX, setTurnX] = useState(0);
   /* Góc xoay RIÊNG cho chế độ 3D (radian, không tự về 0 khi nhả tay —
    * bé kéo tới đâu nhân vật đứng yên tới đó để xem được mặt sau). */
@@ -168,8 +243,9 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
   const field = activeTab?.k;
   const activeCfg = field ? cfg.cfg(field, draft) : null;
 
-  // Nhân vật 3D của sân khấu = chính body đang chọn (slug suy từ body id).
-  const slug3d = kind === "avatar" ? glbSlugForBodyId(draft.body) : "body";
+  // Nhân vật 3D của sân khấu: ở BETA thì là thân đang xem thử (mặc định
+  // thân hiện tại của bé), slug suy từ body id.
+  const slug3d = kind === "avatar" ? glbSlugForBodyId(previewBodyId || draft.body) : "body";
 
   function pick(id) {
     if (!field) return;
@@ -267,9 +343,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
                   khi mở, celebrate khi đổi Thân và xoay kéo/nút. Cụm nút
                   di chuyển nằm góc phải dưới, nút xoay #160 ở góc trái. */}
               {mode === "v3" ? (
-                <div className="h-full w-full flex items-center justify-center">
-                  <PixelSprite character={draft.pixelCharacter || "base_boy"} clip="idle" height={210} />
-                </div>
+                <SpriteStage character={draft.pixelCharacter || "base_boy"} height={300} />
               ) : mode === "3d" ? (
                 <MovableBean3D
                   key={slug3d}
@@ -321,7 +395,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
               style={{ background: "var(--bg)", borderBottom: "1px solid var(--line)" }}
             >
               {mode === "v3" || draft.pixelCharacter ? (
-                <PixelSprite character={draft.pixelCharacter || "cat"} clip="idle" height={210} />
+                <SpriteStage character={draft.pixelCharacter || "cat"} height={280} />
               ) : (
                 <div
                   className="eg-du w-full h-full"
@@ -353,17 +427,55 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
               <>
                 <div className="px-3 py-2 shrink-0" style={{ background: "var(--card)", borderBottom: "1px solid var(--line)" }}>
                   <p className="text-sm font-bold text-ink">🧊 Nhân vật 3D — BETA DEMO</p>
-                  <p className="text-xs text-ink/50">Bản thử nghiệm: chỉ xem thử, chưa chọn và lưu được.</p>
+                  <p className="text-xs text-ink/50">Bấm vào một nhân vật để XEM THỬ trên sân khấu — bản thử nghiệm, chưa chọn và lưu được.</p>
                 </div>
-                <div className="flex-1 min-h-0 overflow-y-auto px-4 py-6 flex flex-col items-center justify-center text-center gap-2" style={{ background: "var(--card)" }}>
-                  <p className="text-4xl">🧊</p>
-                  <p className="text-sm font-bold text-ink">Chế độ 3D đang thử nghiệm</p>
-                  <p className="text-xs text-ink/50 leading-relaxed" style={{ maxWidth: 280 }}>
-                    Kéo ngang trên nhân vật để xoay xem các phía. Khi nào 3D hoàn thiện
-                    mới chọn và lưu được — giờ quay lại một trong hai chế độ 2D để thay
-                    nhân vật nhé.
-                  </p>
-                </div>
+                {kind === "avatar" ? (
+                  <div className="flex-1 min-h-0 overflow-y-auto px-3 py-3" style={{ background: "var(--card)" }}>
+                    <div className="grid grid-cols-3 min-[420px]:grid-cols-4 lg:grid-cols-5 gap-2">
+                      {CHARACTERS_3D.map((c) => {
+                        const viewing = (previewBodyId || draft.body) === c.bodyId;
+                        return (
+                          <button
+                            key={c.bodyId}
+                            type="button"
+                            onClick={() => setPreviewBodyId(c.bodyId)}
+                            aria-pressed={viewing}
+                            title={`Xem thử ${c.name} (không lưu)`}
+                            className="du-card"
+                            style={{
+                              background: "var(--stage)",
+                              borderColor: viewing ? "#e8590c" : "var(--line)",
+                              borderStyle: viewing ? "dashed" : "solid",
+                              boxShadow: viewing ? "0 0 0 2px #e8590c" : "0 1px 2px rgba(30,20,10,.08)",
+                            }}
+                          >
+                            <span className="du-card__pv">
+                              <img src={characterPublicUrl(c.thumb)} alt={c.name} className="h-full w-full object-contain" draggable={false} />
+                            </span>
+                            <span className="du-card__name">{c.name}</span>
+                            {viewing && (
+                              <span className="du-card__badge" style={{ background: "#e8590c" }}><Eye className="w-3 h-3" /></span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <p className="text-xs text-ink/50 mt-3 leading-relaxed">
+                      Đang xem thử 3D (BETA DEMO): kéo ngang trên nhân vật để xoay.
+                      Lựa chọn ở đây không được lưu — muốn đổi nhân vật thật thì
+                      quay lại một trong hai chế độ 2D.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="flex-1 min-h-0 overflow-y-auto px-4 py-6 flex flex-col items-center justify-center text-center gap-2" style={{ background: "var(--card)" }}>
+                    <p className="text-4xl">🧊</p>
+                    <p className="text-sm font-bold text-ink">Thú cưng 3D đang thử nghiệm</p>
+                    <p className="text-xs text-ink/50 leading-relaxed" style={{ maxWidth: 280 }}>
+                      Chưa có mô hình 3D cho thú cưng — quay lại một trong hai
+                      chế độ 2D để thay thú cưng nhé.
+                    </p>
+                  </div>
+                )}
               </>
             ) : (
               <>
@@ -419,7 +531,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
                           }}
                         >
                           <span className="du-card__pv">
-                            <PixelSprite character={c.id} clip="idle" height={56} fallback={<span className="text-2xl">⭐</span>} />
+                            <PixelSprite character={c.id} clip="idle" height={104} fallback={<span className="text-2xl">⭐</span>} />
                           </span>
                           <span className="du-card__name">{c.name}</span>
                           {selected && (
