@@ -11,7 +11,7 @@
 
 import { useMemo } from "react";
 import { renderDressUpSvg, outfitAspect, ensureDressUpCss } from "../../lib/dressUpAvatar.js";
-import PixelSprite from "./PixelSprite.jsx";
+import SpriteCharacter from "./SpriteCharacter.jsx";
 
 export default function DressUpAvatar({
   kind = "avatar",
@@ -38,10 +38,10 @@ export default function DressUpAvatar({
     />
   );
 
-  /* Nhân vật pixel (agent-sprite-forge): hồ sơ có `pixelCharacter` thì
-   * hiện sprite pixel thay cho SVG ở MỌI nơi dùng component này (trang
+  /* Nhân vật sprite (agent-sprite-forge): hồ sơ có `spriteCharacter` thì
+   * hiện sprite 2D thay cho SVG ở MỌI nơi dùng component này (trang
    * chủ, hồ sơ, trang thú cưng…); nạp sprite lỗi thì tự rơi về SVG. */
-  if (state?.pixelCharacter) {
+  if (state?.spriteCharacter) {
     return (
       <div
         className={`shrink-0 ${className}`}
@@ -57,8 +57,8 @@ export default function DressUpAvatar({
         role="img"
         aria-label={label}
       >
-        <PixelSprite
-          character={state.pixelCharacter}
+        <SpriteCharacter
+          character={state.spriteCharacter}
           clip={animation}
           height={Math.round(size * aspect)}
           fallback={svgNode}

@@ -26,6 +26,35 @@
 
 const BASE = (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.BASE_URL) || "/";
 
+/* Nhân vật 2D BẢN 3 (gói sprites-overnight do Nguyên đẩy vào
+ * `body/sprites-overnight/` ở gốc repo): file tải thẳng từ GitHub như
+ * cách GLB 3D đã chạy (raw trước, jsDelivr dự phòng). Đây là ảnh HD
+ * vẽ mượt nên `rendering: "auto"` (không pixelated như pixel thật),
+ * và chỉ có nhân vật + chuyển động — tạm thời KHÔNG có thay trang
+ * phục cho nhân vật 2D. `kind` để tab 2D của avatar chỉ hiện nhân
+ * vật avatar, tab 2D của pet chỉ hiện pet. */
+const SPRITE2D_BASES = {
+  avatar: [
+    "https://raw.githubusercontent.com/HoSuTrungNguyen3105/educational-games/main/body/sprites-overnight/characters",
+    "https://cdn.jsdelivr.net/gh/HoSuTrungNguyen3105/educational-games@main/body/sprites-overnight/characters",
+  ],
+  pet: [
+    "https://raw.githubusercontent.com/HoSuTrungNguyen3105/educational-games/main/body/sprites-overnight/pets",
+    "https://cdn.jsdelivr.net/gh/HoSuTrungNguyen3105/educational-games@main/body/sprites-overnight/pets",
+  ],
+};
+
+function sprite2d(id, name, kind) {
+  return {
+    id,
+    name,
+    dir: id,
+    kind,
+    rendering: "auto",
+    bases: SPRITE2D_BASES[kind].map((b) => `${b}/${id}/`),
+  };
+}
+
 export const PIXEL_CHARACTERS = [
   {
     id: "star_mascot",
@@ -34,6 +63,60 @@ export const PIXEL_CHARACTERS = [
     fallbackBase:
       "https://raw.githubusercontent.com/HoSuTrungNguyen3105/agent-sprite-forge_clone/main/output/characters/test-character/",
   },
+  sprite2d("base_boy", "Người Gốc · Bé Trai", "avatar"),
+  sprite2d("base_girl", "Người Gốc · Bé Gái", "avatar"),
+  sprite2d("01_v3", "Bé Trai", "avatar"),
+  sprite2d("girl_v3", "Bé Gái", "avatar"),
+  sprite2d("alien_v3", "Alien", "avatar"),
+  sprite2d("artist_v3", "Artist", "avatar"),
+  sprite2d("astronaut_v3", "Astronaut", "avatar"),
+  sprite2d("ballerina_v3", "Ballerina", "avatar"),
+  sprite2d("chef_v3", "Chef", "avatar"),
+  sprite2d("cowboy_v3", "Cowboy", "avatar"),
+  sprite2d("cyborg_v3", "Cyborg", "avatar"),
+  sprite2d("dino_v3", "Dino", "avatar"),
+  sprite2d("doctor_v3", "Doctor", "avatar"),
+  sprite2d("dragon_v3", "Rồng", "avatar"),
+  sprite2d("elf_v3", "Elf", "avatar"),
+  sprite2d("fairy_v3", "Fairy", "avatar"),
+  sprite2d("firefighter_v3", "Firefighter", "avatar"),
+  sprite2d("genie_v3", "Genie", "avatar"),
+  sprite2d("ghost_v3", "Ghost", "avatar"),
+  sprite2d("ghost_halloween_v3", "Ma Halloween", "avatar"),
+  sprite2d("kaiju_v3", "Kaiju", "avatar"),
+  sprite2d("knight_v3", "Knight", "avatar"),
+  sprite2d("mermaid_v3", "Mermaid", "avatar"),
+  sprite2d("pilot_v3", "Pilot", "avatar"),
+  sprite2d("pirate_v3", "Pirate", "avatar"),
+  sprite2d("police_v3", "Police", "avatar"),
+  sprite2d("popstar_v3", "Popstar", "avatar"),
+  sprite2d("prince_v3", "Prince", "avatar"),
+  sprite2d("princess_v3", "Princess", "avatar"),
+  sprite2d("rider_v3", "Rider", "avatar"),
+  sprite2d("robot_v3", "Robot", "avatar"),
+  sprite2d("samurai_v3", "Samurai", "avatar"),
+  sprite2d("santa_v3", "Santa", "avatar"),
+  sprite2d("scientist_v3", "Scientist", "avatar"),
+  sprite2d("skeleton_v3", "Skeleton", "avatar"),
+  sprite2d("snowman_v3", "Snowman", "avatar"),
+  sprite2d("superman_v3", "Superman", "avatar"),
+  sprite2d("teacher_v3", "Teacher", "avatar"),
+  sprite2d("vampire_v3", "Vampire", "avatar"),
+  sprite2d("werewolf_v3", "Werewolf", "avatar"),
+  sprite2d("witch_v3", "Witch", "avatar"),
+  sprite2d("astrobun", "Thỏ Vũ Trụ", "pet"),
+  sprite2d("cat", "Mèo", "pet"),
+  sprite2d("dog", "Chó", "pet"),
+  sprite2d("dracat", "Mèo Rồng", "pet"),
+  sprite2d("dragon", "Rồng", "pet"),
+  sprite2d("fox", "Cáo", "pet"),
+  sprite2d("hamster", "Hamster", "pet"),
+  sprite2d("jelly", "Sứa", "pet"),
+  sprite2d("kitsune", "Kitsune", "pet"),
+  sprite2d("nebula", "Nebula", "pet"),
+  sprite2d("panda", "Gấu Trúc", "pet"),
+  sprite2d("rabbit", "Thỏ", "pet"),
+  sprite2d("slime", "Slime", "pet"),
 ];
 
 export const PIXEL_CHARACTER_IDS = PIXEL_CHARACTERS.map((c) => c.id);
@@ -100,7 +183,9 @@ export function loadPixelCharacter(id) {
 async function load(id) {
   const entry = pixelCharacterById(id);
   if (!entry) return null;
-  const bases = [`${BASE}sprites/characters/${entry.dir}/`, entry.fallbackBase].filter(Boolean);
+  const bases = entry.bases && entry.bases.length
+    ? entry.bases
+    : [`${BASE}sprites/characters/${entry.dir}/`, entry.fallbackBase].filter(Boolean);
   for (const base of bases) {
     try {
       const res = await fetch(base + "metadata.json");

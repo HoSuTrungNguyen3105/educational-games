@@ -33,14 +33,14 @@ const SCOPES = {
     title: "Tùy chỉnh Avatar",
     defaultState: () => kidDefaultOutfit(),
     sanitize: (v) => sanitizeFor("avatar", v),
-    tabs: (st) => [...getDressUp().kidTabs(st), { k: "pixel", l: "⭐ Pixel" }],
+    tabs: (st) => [...getDressUp().kidTabs(st), { k: "pixel", l: "🎨 2D" }],
     cfg: (k, st) => (k === "pixel" ? { kind: "pixel", ids: [], nullable: true } : getDressUp().kidTabCfg(k, st)),
   },
   pet: {
     title: "Tùy chỉnh Thú cưng",
     defaultState: () => getDressUp().pet.defaults,
     sanitize: (v) => sanitizeFor("pet", v),
-    tabs: () => [{ k: "animal", l: "Loài" }, ...getDressUp().pet.tabs, { k: "pixel", l: "⭐ Pixel" }],
+    tabs: () => [{ k: "animal", l: "Loài" }, ...getDressUp().pet.tabs, { k: "pixel", l: "🎨 2D" }],
     // `pet.opts[k]` là { map, ids, colors?, vb } → chuẩn hoá về cùng shape với
     // `kidTabCfg()` để phần render dùng chung một nhánh.
     cfg: (k) => {
@@ -395,7 +395,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
                         borderColor: !draft.pixelCharacter ? "var(--accent)" : "var(--line)",
                         boxShadow: !draft.pixelCharacter ? "0 0 0 2px var(--accent)" : "0 1px 2px rgba(30,20,10,.08)",
                       }}
-                      title="Không dùng nhân vật pixel"
+                      title="Không dùng nhân vật 2D"
                     >
                       <span className="du-card__pv">
                         <Ban className="w-6 h-6 text-ink/35" />
@@ -405,7 +405,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
                         <span className="du-card__badge"><Check className="w-3 h-3" /></span>
                       )}
                     </button>
-                    {PIXEL_CHARACTERS.map((c) => {
+                    {PIXEL_CHARACTERS.filter((c) => !c.kind || c.kind === kind).map((c) => {
                       const selected = draft.pixelCharacter === c.id;
                       return (
                         <button
@@ -432,8 +432,9 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
                     })}
                   </div>
                   <p className="text-xs text-ink/50 mt-3 leading-relaxed">
-                    Nhân vật pixel do agent-sprite-forge vẽ bằng code (code-drawn, no image model).
-                    Khi chọn, nhân vật sẽ hiện dạng pixel ở trang chủ, hồ sơ và trang thú cưng;
+                    Nhân vật 2D bản 3 do agent-sprite-forge tạo (gói sprites-overnight).
+                    Khi chọn, nhân vật hiện dạng 2D ở trang chủ, hồ sơ và trang thú cưng —
+                    tạm thời không thay trang phục cho nhân vật 2D;
                     bấm “Không dùng” là quay về hình thường.
                   </p>
                 </div>

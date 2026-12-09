@@ -143,7 +143,9 @@ export default function PixelSprite({
           height: "100%",
           backgroundImage: `url("${clipData.sheetUrl}")`,
           backgroundRepeat: "no-repeat",
-          imageRendering: "pixelated",
+          /* Pixel thật phóng bằng pixelated cho sắc nét; nhân vật 2D
+           * HD (bản 3) khai rendering "auto" để ảnh mượt. */
+          imageRendering: meta.rendering === "auto" ? "auto" : "pixelated",
           ...bgStyle,
         }}
       />
