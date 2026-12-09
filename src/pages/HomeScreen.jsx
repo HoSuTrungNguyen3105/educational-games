@@ -16,7 +16,6 @@ import { EmptyState, ErrorState, IconFile, IconLogout, IconTrash, IconUser, Load
 import { EnterCodeModal } from '../components/EnterCodeModal.jsx'
 import AiChatWidget from '../components/ai/AiChatWidget.jsx'
 import SupportRequestWidget from '../components/support/SupportRequestWidget.jsx'
-import SpriteCharacter from '../components/avatar/SpriteCharacter.jsx'
 import { PetAvatar } from '../components/PetAvatar.jsx'
 import { usePet, moodLabel } from '../pet/petApi.js'
 import DailyGiftModal from '../components/home/DailyGiftModal.jsx'
@@ -262,30 +261,15 @@ function notifDest(n) {
   return str.startsWith("/") ? str : null;
 }
 
-/* Mascot Sao Vàng dạng sprite 2D (agent-sprite-forge): chạy clip idle,
- * bấm vào là nhảy (clip jump) rồi tự về idle. Sprite chưa nạp được thì
- * tự rơi về ảnh mascot tĩnh cũ — hero không bao giờ trống. */
+/* Mascot Sao Vàng ở hero trang chủ: Nguyên chốt 2026-12-09 dùng lại
+ * ảnh tĩnh cũ (mặt trời vàng), không dùng sprite/pixel nữa. */
 function HeroSpriteMascot() {
-  const [clip, setClip] = useState("idle");
   return (
-    <span
-      className="gq-hero__mascot"
-      style={{ display: "inline-block", cursor: "pointer" }}
-      onClick={() => setClip("jump")}
-      title="Sao Vàng — bấm để nhảy!"
-    >
-      <SpriteCharacter
-        character="star_mascot"
-        clip={clip}
-        fluid
-        onEnd={() => setClip("idle")}
-        fallback={
-          <img
-            src={`${import.meta.env.BASE_URL}bb4eaaa0-bcdf-4e8e-a002-e70ec5601c7f.png`}
-            alt=""
-            style={{ width: "100%" }}
-          />
-        }
+    <span className="gq-hero__mascot" style={{ display: "inline-block" }}>
+      <img
+        src={`${import.meta.env.BASE_URL}bb4eaaa0-bcdf-4e8e-a002-e70ec5601c7f.png`}
+        alt=""
+        style={{ width: "100%" }}
       />
     </span>
   );
@@ -1190,7 +1174,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
         <div className="gq-mhome">
           <div className="gq-mhead">
             <span className="gq-mhead__ava" aria-hidden="true">
-              <SpriteCharacter character="star_mascot" clip="idle" height={44} fallback={<img src={`${import.meta.env.BASE_URL}bb4eaaa0-bcdf-4e8e-a002-e70ec5601c7f.png`} alt="" />} />
+              <img src={`${import.meta.env.BASE_URL}bb4eaaa0-bcdf-4e8e-a002-e70ec5601c7f.png`} alt="" style={{ height: 44 }} />
             </span>
             <div className="gq-mhead__txt gq-mhead__hello">
               <span className="gq-mhead__hi">Xin chào,</span>
