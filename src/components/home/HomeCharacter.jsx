@@ -2,9 +2,11 @@
  * HomeCharacter.jsx — nhân vật của chính học sinh trong khu vực chào
  * (hero) của trang chủ.
  *
- * Vẽ bằng CharacterStage với body + phụ kiện lấy từ bộ đồ đã lưu của bé
- * (resolveOutfit — cùng nguồn với trang Hồ sơ: hồ sơ server + cache máy,
- * chưa từng chọn thì là bộ đồ mặc định theo giới tính). Vào trang thì
+ * Vẽ bằng CharacterStage nhưng CHỈ hiện DẠNG BODY BAN ĐẦU: thân bé đã
+ * chọn (resolveOutfit — cùng nguồn với trang Hồ sơ) qua `applyBody` để
+ * về "diện chuẩn" của thân đó — KHÔNG kèm phụ kiện/trang phục bé đã
+ * phối trong hồ sơ (Nguyên chốt 2026-12-09: hero trang chủ để body
+ * nguyên bản cho gọn). Vào trang thì
  * vẫy chào (wave) rồi về idle; bấm vào nhân vật thì nhân vật NHẢY lên,
  * hai tay giơ cao (mood "celebrate" — keyframes nhảy trong
  * svgAvatarMotion.css) kèm bong bóng thoại "Xin chào bé!"; nhận
@@ -16,15 +18,23 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import CharacterStage from "../character/CharacterStage.jsx";
-import { resolveOutfit, outfitName } from "../../lib/dressUpAvatar.js";
+import { resolveOutfit, outfitName, getDressUp, kidDefaultOutfit } from "../../lib/dressUpAvatar.js";
 
 export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
   const user = userAuth?.user || null;
 
-  const outfit = useMemo(
-    () => (user ? resolveOutfit(user.avatar, user.pet).avatar.value : null),
-    [user]
-  );
+  const outfit = useMemo(() => {
+    if (!user) return null;
+    const saved = resolveOutfit(user.avatar, user.pet).avatar.value;
+    /* Dạng body ban đầu: giữ đúng THÂN bé đã chọn, phần mặc về diện
+     * chuẩn của thân (applyBody như lúc mới chọn thân trong modal),
+     * gạt hết phụ kiện bé đã phối thêm. */
+    try {
+      return getDressUp().applyBody(kidDefaultOutfit(), saved.body);
+    } catch {
+      return saved;
+    }
+  }, [user]);
 
   const [mood, setMood] = useState("wave");
   const [greeting, setGreeting] = useState(false);
