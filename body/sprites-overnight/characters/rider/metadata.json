@@ -1,0 +1,178 @@
+{
+  "schema": "rider.character_bundle.v1",
+  "name": "rider",
+  "art_source": "host_image",
+  "disclosure": "AI image model frames, packaged procedurally (no video route)",
+  "canvas": [
+    900,
+    900
+  ],
+  "anchor_px": [
+    450,
+    836
+  ],
+  "clips": {
+    "idle": {
+      "sheet": "sheets/idle_sheet.png",
+      "sheet_size": [
+        3600,
+        900
+      ],
+      "frame_size": [
+        900,
+        900
+      ],
+      "frame_count": 4,
+      "loop": true,
+      "frames": [
+        {
+          "name": "idle_0",
+          "file": "frames/idle/idle_0.png",
+          "x": 0,
+          "y": 0,
+          "w": 900,
+          "h": 900,
+          "duration_ms": 200
+        },
+        {
+          "name": "idle_1",
+          "file": "frames/idle/idle_1.png",
+          "x": 900,
+          "y": 0,
+          "w": 900,
+          "h": 900,
+          "duration_ms": 180
+        },
+        {
+          "name": "idle_2",
+          "file": "frames/idle/idle_2.png",
+          "x": 1800,
+          "y": 0,
+          "w": 900,
+          "h": 900,
+          "duration_ms": 150
+        },
+        {
+          "name": "idle_3",
+          "file": "frames/idle/idle_3.png",
+          "x": 2700,
+          "y": 0,
+          "w": 900,
+          "h": 900,
+          "duration_ms": 180
+        }
+      ]
+    },
+    "walk": {
+      "sheet": "sheets/walk_sheet.png",
+      "sheet_size": [
+        3600,
+        900
+      ],
+      "frame_size": [
+        900,
+        900
+      ],
+      "frame_count": 4,
+      "loop": true,
+      "frames": [
+        {
+          "name": "walk_0",
+          "file": "frames/walk/walk_0.png",
+          "x": 0,
+          "y": 0,
+          "w": 900,
+          "h": 900,
+          "duration_ms": 150
+        },
+        {
+          "name": "walk_1",
+          "file": "frames/walk/walk_1.png",
+          "x": 900,
+          "y": 0,
+          "w": 900,
+          "h": 900,
+          "duration_ms": 140
+        },
+        {
+          "name": "walk_2",
+          "file": "frames/walk/walk_2.png",
+          "x": 1800,
+          "y": 0,
+          "w": 900,
+          "h": 900,
+          "duration_ms": 150
+        },
+        {
+          "name": "walk_3",
+          "file": "frames/walk/walk_3.png",
+          "x": 2700,
+          "y": 0,
+          "w": 900,
+          "h": 900,
+          "duration_ms": 140
+        }
+      ]
+    },
+    "jump": {
+      "sheet": "sheets/jump_sheet.png",
+      "sheet_size": [
+        4500,
+        900
+      ],
+      "frame_size": [
+        900,
+        900
+      ],
+      "frame_count": 5,
+      "loop": false,
+      "frames": [
+        {
+          "name": "jump_0",
+          "file": "frames/jump/jump_0.png",
+          "x": 0,
+          "y": 0,
+          "w": 900,
+          "h": 900,
+          "duration_ms": 120
+        },
+        {
+          "name": "jump_1",
+          "file": "frames/jump/jump_1.png",
+          "x": 900,
+          "y": 0,
+          "w": 900,
+          "h": 900,
+          "duration_ms": 150
+        },
+        {
+          "name": "jump_2",
+          "file": "frames/jump/jump_2.png",
+          "x": 1800,
+          "y": 0,
+          "w": 900,
+          "h": 900,
+          "duration_ms": 190
+        },
+        {
+          "name": "jump_3",
+          "file": "frames/jump/jump_3.png",
+          "x": 2700,
+          "y": 0,
+          "w": 900,
+          "h": 900,
+          "duration_ms": 140
+        },
+        {
+          "name": "jump_4",
+          "file": "frames/jump/jump_4.png",
+          "x": 3600,
+          "y": 0,
+          "w": 900,
+          "h": 900,
+          "duration_ms": 120
+        }
+      ]
+    }
+  }
+}

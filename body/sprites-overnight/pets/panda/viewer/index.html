@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panda — 2D Sprite Viewer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="title-group">
+        <h1>Panda <span class="badge">2D HD</span></h1>
+        <p class="subtitle">
+          Canvas: <span id="meta-canvas">900×900</span> px · Anchor: <span id="meta-anchor">450, 836</span> ·
+          <span class="disclosure">AI image model · đóng gói cho EduPlay</span>
+        </p>
+      </div>
+      <div class="bg-switcher" role="group" aria-label="Nền xem trước">
+        <span class="label">Nền:</span>
+        <button class="chip active" data-bg="checker">Caro</button>
+        <button class="chip" data-bg="light">Sáng</button>
+        <button class="chip" data-bg="dark">Tối</button>
+        <button class="chip" data-bg="sky">Xanh</button>
+        <button class="chip" id="toggle-anchor" title="Hiện/ẩn điểm neo chân">Anchor</button>
+      </div>
+    </header>
+
+    <main class="main-layout">
+      <section class="stage-card">
+        <div class="stage-hud">
+          <span class="hud-pill" id="hud-anim">Idle</span>
+          <span class="hud-pill" id="hud-frame">Frame 1 / 4 (idle_0)</span>
+          <span class="hud-pill" id="hud-duration">200 ms</span>
+          <span class="hud-pill" id="hud-state">Playing</span>
+        </div>
+
+        <div class="stage bg-checker" id="stage">
+          <div class="sprite-wrap" id="sprite-wrap">
+            <img id="preview-img" class="smooth" alt="Panda Preview" />
+            <div class="anchor-marker" id="anchor-marker" hidden></div>
+          </div>
+          <div class="empty-notice" id="empty-notice" hidden></div>
+        </div>
+
+        <div class="controls">
+          <div class="control-group">
+            <span class="label">Animation:</span>
+            <button class="btn anim-btn active" data-anim="idle">Idle</button>
+            <button class="btn anim-btn" data-anim="walk">Walk</button>
+            <button class="btn anim-btn" data-anim="jump">Jump</button>
+          </div>
+
+          <div class="control-group">
+            <button class="btn primary" id="btn-play-pause">Pause</button>
+            <button class="btn" id="btn-prev" title="Frame trước">◀</button>
+            <button class="btn" id="btn-next" title="Frame tiếp">▶</button>
+          </div>
+
+          <div class="control-group">
+            <span class="label">Tốc độ:</span>
+            <button class="btn speed-btn" data-speed="0.5">0.5x</button>
+            <button class="btn speed-btn active" data-speed="1">1x</button>
+            <button class="btn speed-btn" data-speed="1.5">1.5x</button>
+            <button class="btn speed-btn" data-speed="2">2x</button>
+          </div>
+
+          <div class="control-group">
+            <span class="label">Zoom:</span>
+            <button class="btn" id="btn-zoom-out">−</button>
+            <span class="zoom-readout" id="zoom-readout">4x</span>
+            <button class="btn" id="btn-zoom-in">+</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="inspector-card">
+        <div class="inspector-header">
+          <div class="tabs" role="tablist">
+            <button class="tab active" data-tab="frames" role="tab">Từng Frame PNG</button>
+            <button class="tab" data-tab="sheet" role="tab">Sprite Sheet</button>
+          </div>
+          <span class="inspector-meta" id="inspector-meta"></span>
+        </div>
+
+        <div class="inspector-body" id="panel-frames">
+          <div class="frames-grid" id="frames-grid"></div>
+        </div>
+
+        <div class="inspector-body" id="panel-sheet" hidden>
+          <div class="sheet-wrap bg-checker" id="sheet-wrap">
+            <div class="sheet-inner" id="sheet-inner">
+              <img id="sheet-img" class="smooth" alt="Animation Sprite Sheet" />
+              <div class="sheet-highlight" id="sheet-highlight"></div>
+            </div>
+          </div>
+          <p class="sheet-caption" id="sheet-caption"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
