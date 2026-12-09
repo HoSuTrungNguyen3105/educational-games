@@ -1,3 +1,5 @@
+import { encodeSelection } from "../lib/pixelCharacters.js";
+
 // ĐỊA CHỈ BFF (Backend for Frontend) — cùng origin với frontend
 //   1. window.BFF_BASE_URL (override lúc runtime)
 //   2. VITE_BFF_BASE (đặt trong .env nếu cần trỏ thẳng tới một BFF khác)
@@ -580,7 +582,14 @@ export const userService = {
   async getById(id, opts) { return apiFetch(`/api/users/${encodeURIComponent(id)}`, typeof opts === "string" ? {} : (opts || {})); },
   async search(query, opts) { return apiFetch(`/api/users/search?q=${encodeURIComponent(query)}`, typeof opts === "string" ? {} : (opts || {})) || []; },
   async searchDirectory(query, opts) { return apiFetch(`/api/users/directory?q=${encodeURIComponent(query)}`, typeof opts === "string" ? {} : (opts || {})) || []; },
-  async updateProfile(data) { return apiFetch("/api/auth/me", { method: "PUT", body: data }); },
+  async updateProfile(data) {
+    // Lựa chọn nhân vật 2D trong avatar/pet đi lên API bằng MÃ SỐ
+    // (`c`/`m`) thay cho field chữ — xem lib/pixelCharacters.js.
+    const body = { ...data };
+    if (body.avatar) body.avatar = encodeSelection(body.avatar);
+    if (body.pet) body.pet = encodeSelection(body.pet);
+    return apiFetch("/api/auth/me", { method: "PUT", body });
+  },
   async resetPassword(id, newPassword) { return apiFetch(`/api/users/${encodeURIComponent(id)}/reset-password`, { method: "PATCH", body: { newPassword } }); },
   async updateRole(id, role) { return apiFetch(`/api/users/${encodeURIComponent(id)}/role`, { method: "PATCH", body: { role } }); },
   async update(id, data) { return apiFetch(`/api/users/${encodeURIComponent(id)}`, { method: "PATCH", body: data }); },
