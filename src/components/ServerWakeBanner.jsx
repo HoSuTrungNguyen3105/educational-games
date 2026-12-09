@@ -50,51 +50,6 @@ async function ping(requestTimeoutMs = REQUEST_TIMEOUT_MS) {
     }
 }
 
-/** Nhân vật Sao vàng đang chạy — SVG thuần + CSS animation (xem index.css). */
-function RunningStar() {
-    return (
-        <svg className="wake-star" viewBox="0 0 200 170" aria-hidden="true" focusable="false">
-            {/* vệt trang trí bay quanh, kiểu các dấu nhỏ trong ảnh mẫu */}
-            <circle cx="34" cy="52" r="5" fill="none" stroke="#38e1c6" strokeWidth="3" />
-            <circle cx="168" cy="30" r="6" fill="none" stroke="#ffd23e" strokeWidth="3" />
-            <path d="M172 96 l10 10 M182 96 l-10 10" stroke="#ff6f91" strokeWidth="3" strokeLinecap="round" />
-            <path d="M18 108 q6 -6 12 0" fill="none" stroke="#8ea2ff" strokeWidth="3" strokeLinecap="round" />
-            <g className="wake-star__body">
-                {/* chân sau + tay sau (mờ hơn, ở lớp dưới) */}
-                <g className="wake-limb wake-limb--back-l">
-                    <path d="M92 118 l-16 22" stroke="#e8a13a" strokeWidth="9" strokeLinecap="round" />
-                </g>
-                <g className="wake-limb wake-limb--back-r">
-                    <path d="M64 84 l-24 10" stroke="#e8a13a" strokeWidth="8" strokeLinecap="round" />
-                </g>
-                {/* thân sao */}
-                <path
-                    d="M100 22 l13.5 27.4 30.2 4.4 -21.9 21.3 5.2 30.1 -27 -14.2 -27 14.2 5.2 -30.1 -21.9 -21.3 30.2 -4.4 Z"
-                    fill="#ffd23e"
-                    stroke="#f5a623"
-                    strokeWidth="3"
-                    strokeLinejoin="round"
-                />
-                {/* mặt cười */}
-                <circle cx="90" cy="66" r="4" fill="#26324d" />
-                <circle cx="112" cy="66" r="4" fill="#26324d" />
-                <path d="M92 80 q9 8 18 0" fill="none" stroke="#26324d" strokeWidth="3.5" strokeLinecap="round" />
-                <circle cx="80" cy="76" r="4.5" fill="#ffb3c1" opacity="0.8" />
-                <circle cx="122" cy="76" r="4.5" fill="#ffb3c1" opacity="0.8" />
-                {/* chân trước + tay trước */}
-                <g className="wake-limb wake-limb--front-l">
-                    <path d="M108 118 l18 20" stroke="#f5a623" strokeWidth="9" strokeLinecap="round" />
-                </g>
-                <g className="wake-limb wake-limb--front-r">
-                    <path d="M128 82 l24 -8" stroke="#f5a623" strokeWidth="8" strokeLinecap="round" />
-                </g>
-            </g>
-            {/* bóng dưới chân */}
-            <ellipse className="wake-star__shadow" cx="100" cy="156" rx="42" ry="6" fill="#000" opacity="0.35" />
-        </svg>
-    );
-}
-
 /** Vòng tròn tiến trình % — kiểu vòng ở cuối ảnh mẫu. */
 function ProgressRing({ progress, failed }) {
     const R = 40;
@@ -242,8 +197,10 @@ export default function ServerWakeBanner({
         >
             <div className="wake-card">
                 {/* Nhân vật pixel Sao Vàng (star_mascot của agent-sprite-forge)
-                  * chạy clip walk — nạp lỗi thì rơi về SVG vẽ tay bên dưới. */}
-                <PixelSprite character="star_mascot" clip="walk" height={140} fallback={<RunningStar />} />
+                  * chạy clip walk. CHỈ hiện pixel — không fallback SVG vẽ
+                  * tay nữa (Nguyên chốt 2026-12-09): lúc sprite chưa nạp
+                  * xong thì chỗ này để trống. */}
+                <PixelSprite character="star_mascot" clip="walk" height={140} />
                 {failed ? (
                     <>
                         <p className="wake-quote">Chưa kết nối được máy chủ.</p>
