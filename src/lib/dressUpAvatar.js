@@ -22,6 +22,7 @@ import dragonSource from "../games/_shared/lib/dressUpDragon.js?raw";
 import rawSource from "../games/_shared/lib/dressUpAvatarData.js?raw";
 import { useUserAuthStore } from "../stores/userAuth.store.js";
 import { getKidSettings } from "./kidSettings.js";
+import { PIXEL_CHARACTER_IDS } from "./pixelCharacters.js";
 
 const SCOPE_AVATAR = "avatar";
 const SCOPE_PET = "pet";
@@ -74,7 +75,22 @@ export function currentOwner() {
 export function sanitizeFor(scope, value) {
   const api = getDressUp();
   try {
-    return scope === SCOPE_PET ? api.sanitizePet(value) : api.sanitizeKid(value);
+    const clean = scope === SCOPE_PET ? api.sanitizePet(value) : api.sanitizeKid(value);
+    /* Danh sách `PIXEL_CHARACTER_IDS` trong dressUpAvatarData.js mới có
+     * star_mascot — file data đó quá lớn, không sửa qua đợt này được.
+     * Mọi đường sanitize của app đều qua hàm này, nên khôi phục ở đây:
+     * id nhân vật 2D nào có trong registry `pixelCharacters.js` thì giữ
+     * lại sau khi data sanitize, khớp allowlist phía server
+     * (outfitCatalog.js). */
+    if (
+      clean &&
+      value &&
+      typeof value === "object" &&
+      PIXEL_CHARACTER_IDS.includes(value.pixelCharacter)
+    ) {
+      clean.pixelCharacter = value.pixelCharacter;
+    }
+    return clean;
   } catch {
     return null;
   }
