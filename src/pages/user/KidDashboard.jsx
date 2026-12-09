@@ -16,7 +16,6 @@
 //
 // Breakpoint: ≥1024px (lg) hiện sidebar, ẩn BottomNav — khớp nhau tuyệt đối
 // nên không bao giờ có hai thanh điều hướng cùng lúc.
-import { useEffect } from "react";
 import { Apple, ArrowLeft, CircleX, Home, Share2, Wallet, Bell } from "lucide-react";
 import { navigate } from "../../lib/router.js";
 import { useKidSettings } from "../../lib/kidSettings.js";
@@ -24,7 +23,6 @@ import BottomNav from "../../components/BottomNav.jsx";
 import useChatUnread from "../../hooks/useChatUnread.js";
 import useHashParam from "../../hooks/useHashParam.js";
 import DressUpCustomizer from "../../components/avatar/DressUpCustomizer.jsx";
-import { speak } from "../../lib/speech.js";
 import useProfileVm from "./profile/useProfileVm.jsx";
 import KidSidebar from "./profile/KidSidebar.jsx";
 import KidHomePanel from "./kid/KidHomePanel.jsx";
@@ -72,12 +70,9 @@ export default function KidDashboard({ userAuth, onLogout, onUserLogin, showToas
   const openExplore = (key) => setActiveId(exploreId(key));
   const backFromExplore = () => setActiveId("home");
 
-  // Đọc lời chào một lần khi vào trang (chỉ khi bé đã đăng nhập).
-  const userName = vm.user.name;
-  useEffect(() => {
-    if (!userName || showLoading) return;
-    speak(`Chào ${userName}, hôm nay bé học gì nào?`);
-  }, [userName, showLoading]);
+  // (Đã bỏ lời chào bằng giọng nói khi vào trang — Nguyên chốt tắt
+  // 2026-12-09: mỗi lần mở #/profile là voice chào phát lại rất phiền.
+  // Muốn đọc thì các nút Đọc to trong bài học vẫn còn nguyên.)
 
   const activeItem = PANELS.find((p) => p.id === activeId) || PANELS[0];
   const HeaderIcon = exploreMeta ? SHORTCUT_ICONS[exploreMeta.key] : activeItem.Icon;
