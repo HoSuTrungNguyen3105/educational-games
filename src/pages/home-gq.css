@@ -1921,8 +1921,10 @@
   z-index: 2;
   flex-shrink: 0;
   align-self: flex-end;
-  width: 148px;
-  height: 218px;
+  /* Bự ngang mascot Sao bên trái (.gq-hero__mascot 330px) — Nguyên
+   * chốt 2026-12-09: nhân vật của bé không được nhỏ hơn ngôi sao. */
+  width: 300px;
+  height: 352px;
   margin: 0 0 4px -24px;
   cursor: pointer;
   outline: none;
@@ -1932,10 +1934,10 @@
 .gq-hero__char:active { transform: scale(0.97); }
 .gq-hero__char:focus-visible { filter: drop-shadow(0 0 8px rgba(255, 194, 31, 0.85)); }
 @media (min-width: 1400px) {
-  .gq-hero__char { width: 162px; height: 238px; }
+  .gq-hero__char { width: 330px; height: 388px; }
 }
 @media (min-width: 641px) and (max-width: 1100px) {
-  .gq-hero__char { width: 106px; height: 156px; margin-left: -16px; }
+  .gq-hero__char { width: 200px; height: 240px; margin-left: -16px; }
 }
 
 /* ── Banner lớn Game nhập vai trường học (Nguyên chốt 07/12: lên trước

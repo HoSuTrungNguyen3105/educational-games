@@ -27,22 +27,39 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
     >
       {/* ── Danh tính bé ── */}
       <div className="flex flex-col items-center text-center">
-        {/* Avatar sidebar: vòng tròn TO ở giữa, nhân vật vẽ lớn rồi cắt
-          * bằng overflow-hidden canh từ đỉnh xuống → zoom vào phần mặt
-          * (Nguyên chốt 2026-12-09). */}
+        {/* Avatar sidebar: vòng tròn TO ở giữa, cắt đúng TÂM MẶT của
+          * nhân vật (Nguyên chốt 2026-12-09: bản trước mặt bị lệch hẳn
+          * xuống góc phải-dưới). Sân khấu SVG của bé là 512×700 và MỌI
+          * thân người đều có mắt tại (224/288, 210) — đã đo đủ 40 thân —
+          * nên tâm mặt là (256, 210): vẽ sân khấu ở size 320 (tỉ lệ
+          * 0.625) rồi đặt tuyệt đối sao cho tâm mặt trùng tâm vòng tròn
+          * 136px: left = 68 − 256×0.625 = −92, top = 68 − 210×0.625 ≈
+          * −63. Sprite Bản 3 giữ khung đã kiểm chứng (size 184, canh
+          * giữa tuyệt đối left −24, top −4). */}
         <div className="relative shrink-0">
           <div
-            className="overflow-hidden rounded-full"
+            className="relative overflow-hidden rounded-full"
             style={{ width: 136, height: 136, border: "3px solid var(--accent)", background: "var(--stage, var(--bg))" }}
           >
-            <div className="flex justify-center" style={{ transform: "translateY(-4px)" }}>
-              <DressUpAvatar
-                kind="avatar"
-                state={vm.outfit.avatar.value}
-                size={184}
-                label={`Avatar ${outfitName("avatar", vm.outfit.avatar.value)}`}
-              />
-            </div>
+            {vm.outfit.avatar.value?.pixelCharacter ? (
+              <div className="absolute" style={{ left: -24, top: -4 }}>
+                <DressUpAvatar
+                  kind="avatar"
+                  state={vm.outfit.avatar.value}
+                  size={184}
+                  label={`Avatar ${outfitName("avatar", vm.outfit.avatar.value)}`}
+                />
+              </div>
+            ) : (
+              <div className="absolute" style={{ left: -92, top: -63 }}>
+                <DressUpAvatar
+                  kind="avatar"
+                  state={vm.outfit.avatar.value}
+                  size={320}
+                  label={`Avatar ${outfitName("avatar", vm.outfit.avatar.value)}`}
+                />
+              </div>
+            )}
           </div>
           <LevelBadge lv={lv} />
         </div>
