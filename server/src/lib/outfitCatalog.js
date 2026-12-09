@@ -57,6 +57,10 @@ export const AVATAR_FIELDS = {
   /* Nhân vật pixel của agent-sprite-forge — khớp PIXEL_CHARACTER_IDS
    * trong dressUpAvatarData.js và registry src/lib/pixelCharacters.js. */
   pixelCharacter: [null, "star_mascot", "base_boy", "base_girl", "01_v3", "girl_v3", "alien_v3", "artist_v3", "astronaut_v3", "ballerina_v3", "chef_v3", "cowboy_v3", "cyborg_v3", "dino_v3", "doctor_v3", "dragon_v3", "elf_v3", "fairy_v3", "firefighter_v3", "genie_v3", "ghost_v3", "ghost_halloween_v3", "kaiju_v3", "knight_v3", "mermaid_v3", "pilot_v3", "pirate_v3", "police_v3", "popstar_v3", "prince_v3", "princess_v3", "rider_v3", "robot_v3", "samurai_v3", "santa_v3", "scientist_v3", "skeleton_v3", "snowman_v3", "superman_v3", "teacher_v3", "vampire_v3", "werewolf_v3", "witch_v3", "astrobun", "cat", "dog", "dracat", "dragon", "fox", "hamster", "jelly", "kitsune", "nebula", "panda", "rabbit", "slime"],
+  /* Chế độ nhân vật bé đã chọn ở Tùy chỉnh Avatar: "svg" = 2D hiện tại,
+   * "v3" = 2D Bản 3. API lưu lại để vào lại nhận đúng chế độ đã chọn;
+   * 3D là BETA DEMO chỉ xem nên không lưu. */
+  characterMode: ["svg", "v3"],
 };
 
 /** Bộ đồ mặc định khi hồ sơ chưa có gì (khớp với EG_DRESSUP.kid.defaults). */
@@ -74,6 +78,7 @@ export const AVATAR_DEFAULT = {
   hat: null,
   acc: null,
   pixelCharacter: null,
+  characterMode: "svg",
 };
 
 /**
@@ -162,6 +167,8 @@ export const PET_FIELDS = {
   hat: ["party", "crown", "beanie", "chef", "flower", null],
   neck: ["bow", "scarf", "bell", null],
   pixelCharacter: [null, "star_mascot", "base_boy", "base_girl", "01_v3", "girl_v3", "alien_v3", "artist_v3", "astronaut_v3", "ballerina_v3", "chef_v3", "cowboy_v3", "cyborg_v3", "dino_v3", "doctor_v3", "dragon_v3", "elf_v3", "fairy_v3", "firefighter_v3", "genie_v3", "ghost_v3", "ghost_halloween_v3", "kaiju_v3", "knight_v3", "mermaid_v3", "pilot_v3", "pirate_v3", "police_v3", "popstar_v3", "prince_v3", "princess_v3", "rider_v3", "robot_v3", "samurai_v3", "santa_v3", "scientist_v3", "skeleton_v3", "snowman_v3", "superman_v3", "teacher_v3", "vampire_v3", "werewolf_v3", "witch_v3", "astrobun", "cat", "dog", "dracat", "dragon", "fox", "hamster", "jelly", "kitsune", "nebula", "panda", "rabbit", "slime"],
+  /* Chế độ nhân vật như avatar: "svg" | "v3" (3D BETA không lưu). */
+  characterMode: ["svg", "v3"],
 };
 
 export const PET_DEFAULT = {
@@ -172,6 +179,7 @@ export const PET_DEFAULT = {
   hat: null,
   neck: null,
   pixelCharacter: null,
+  characterMode: "svg",
 };
 
 function cleanByFields(src, fields, defaults, withAvatar) {
@@ -189,7 +197,7 @@ function cleanByFields(src, fields, defaults, withAvatar) {
    * lớp bắt buộc (da/mặt/tóc) về mặc định — khớp `sanitizeKid` của frontend. */
   const slots = AVATAR_BODY_SLOTS[out.body] || [];
   for (const key of Object.keys(out)) {
-    if (key === "body" || key === "pixelCharacter" || slots.includes(key)) continue;
+    if (key === "body" || key === "pixelCharacter" || key === "characterMode" || slots.includes(key)) continue;
     out[key] = fields[key].includes(null) ? null : defaults[key];
   }
   /* Mặc váy thì không có quần. */
@@ -212,11 +220,29 @@ function cleanByFields(src, fields, defaults, withAvatar) {
  */
 export function sanitizeAvatar(src) {
   if (!src || typeof src !== "object" || Array.isArray(src)) return null;
-  return cleanByFields(src, AVATAR_FIELDS, AVATAR_DEFAULT, true);
+  return syncCharacterMode(cleanByFields(src, AVATAR_FIELDS, AVATAR_DEFAULT, true), src);
 }
 
 /** Lọc `pet` từ client. Trả về null nếu không phải object. */
 export function sanitizePet(src) {
   if (!src || typeof src !== "object" || Array.isArray(src)) return null;
-  return cleanByFields(src, PET_FIELDS, PET_DEFAULT, false);
+  return syncCharacterMode(cleanByFields(src, PET_FIELDS, PET_DEFAULT, false), src);
+}
+
+/* Giữ `characterMode` khớp với `pixelCharacter` trong bản đã lưu:
+ * client gửi kèm characterMode thì theo đúng mode đó (mode "svg" là
+ * gỡ nhân vật Bản 3); client cũ không gửi thì suy từ pixelCharacter —
+ * có nhân vật Bản 3 là "v3", không có là "svg". Nhờ vậy vào lại luôn
+ * nhận đúng model đã chọn, kể cả từ client đời cũ. */
+function syncCharacterMode(out, src) {
+  const sent = src && (src.characterMode === "svg" || src.characterMode === "v3") ? src.characterMode : null;
+  if (sent === "svg") {
+    out.characterMode = "svg";
+    out.pixelCharacter = null;
+  } else if (sent === "v3") {
+    out.characterMode = "v3";
+  } else {
+    out.characterMode = out.pixelCharacter ? "v3" : "svg";
+  }
+  return out;
 }

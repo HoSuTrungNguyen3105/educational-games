@@ -90,6 +90,22 @@ export function sanitizeFor(scope, value) {
     ) {
       clean.pixelCharacter = value.pixelCharacter;
     }
+    /* `characterMode` (chế độ nhân vật bé chọn: "svg" | "v3") cũng bị
+     * data sanitize bỏ vì file data chưa có field này — khôi phục cùng
+     * chỗ với pixelCharacter, khớp phía server (outfitCatalog.js):
+     * giá trị gửi lên hợp lệ thì giữ đúng; không có thì suy từ
+     * pixelCharacter. Mode "svg" = gỡ nhân vật Bản 3. */
+    if (clean && value && typeof value === "object") {
+      const sent = value.characterMode === "svg" || value.characterMode === "v3" ? value.characterMode : null;
+      if (sent === "svg") {
+        clean.characterMode = "svg";
+        clean.pixelCharacter = null;
+      } else if (sent === "v3") {
+        clean.characterMode = "v3";
+      } else {
+        clean.characterMode = clean.pixelCharacter ? "v3" : "svg";
+      }
+    }
     return clean;
   } catch {
     return null;

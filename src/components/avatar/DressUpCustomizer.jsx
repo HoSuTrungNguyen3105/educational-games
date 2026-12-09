@@ -95,7 +95,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
    * chọn + lưu được), "v3" = 2D Bản 3 sprites-overnight (chọn + lưu
    * được), "3d" = 3D BETA DEMO (chỉ xem thử, KHÔNG chọn/lưu). Đổi giữa
    * svg và v3 thì trang chủ/hồ sơ đổi theo sau khi Lưu. */
-  const [mode, setMode] = useState(() => (draft.pixelCharacter ? "v3" : "svg")); // svg | v3 | 3d
+  const [mode, setMode] = useState(() => (draft.characterMode === "v3" || draft.pixelCharacter ? "v3" : "svg")); // svg | v3 | 3d
   const [turnX, setTurnX] = useState(0);
   /* Góc xoay RIÊNG cho chế độ 3D (radian, không tự về 0 khi nhả tay —
    * bé kéo tới đâu nhân vật đứng yên tới đó để xem được mặt sau). */
@@ -153,9 +153,14 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
    * "3d" chỉ xem, không đụng vào draft. */
   function switchMode(next) {
     setMode(next);
+    /* Ghi `characterMode` vào draft để khi Lưu, API (PUT /auth/me) lưu
+     * lại đúng chế độ đã chọn — vào lại là nhận đúng model đó. Chế độ
+     * 3d BETA chỉ xem nên không ghi. */
     if (next === "svg") {
-      if (draft.pixelCharacter) setDraft(cfg.sanitize({ ...draft, pixelCharacter: null }));
+      setDraft(cfg.sanitize({ ...draft, pixelCharacter: null, characterMode: "svg" }));
       if (tab === "pixel") setTab(svgTabs[0]?.k);
+    } else if (next === "v3") {
+      setDraft(cfg.sanitize({ ...draft, characterMode: "v3" }));
     }
   }
   // Tab đang chọn có thể biến mất (đổi sang rồng, mặc váy…) → rơi về tab đầu.
@@ -183,7 +188,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
    * — sanitize ở cả client (dressUpAvatarData) lẫn server
    * (outfitCatalog) đều đã cho phép field này. */
   function setPixel(id) {
-    setDraft(cfg.sanitize({ ...draft, pixelCharacter: id || null }));
+    setDraft(cfg.sanitize({ ...draft, pixelCharacter: id || null, characterMode: "v3" }));
     if (kind === "avatar") setJumpKey((k) => k + 1);
   }
 
