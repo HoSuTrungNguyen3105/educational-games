@@ -74,7 +74,10 @@ export function publicUser(user) {
     avatarLoadout: user.avatarLoadout || null, inventory: user.inventory || [],
     // Bộ đồ avatar + thú cưng chọn trong game "Tiệm thời trang cho Bé" /
     // "Tiệm thay đồ thú cưng". Client cũng cache bản này ở localStorage.
-    avatar: user.avatar || null, pet: user.pet || null,
+    // Qua sanitize để lựa chọn nhân vật 2D luôn ra đúng dạng MÃ SỐ
+    // (`c`/`m`) kể cả khi bản ghi trong DB còn dạng chữ đời cũ.
+    avatar: user.avatar ? sanitizeAvatar(user.avatar) : null,
+    pet: user.pet ? sanitizePet(user.pet) : null,
     /**
      * Hồ sơ của bé. Server không biết tuổi — chỉ giữ `ageCode` (mã opaque như
      * "kid-breeze"), bảng giải mã mã → tuổi nằm ở client `src/lib/ageCodes.js`.
