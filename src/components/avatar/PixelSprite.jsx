@@ -29,6 +29,7 @@ export default function PixelSprite({
   style,
   onClick,
   onEnd,
+  onFail,
   label,
 }) {
   const [meta, setMeta] = useState(null);
@@ -37,6 +38,8 @@ export default function PixelSprite({
   const [frame, setFrame] = useState(0);
   const onEndRef = useRef(onEnd);
   onEndRef.current = onEnd;
+  const onFailRef = useRef(onFail);
+  onFailRef.current = onFail;
   /* Khung hình đã hiện gần nhất — khi chuyển clip (idle→walk→jump) mà
    * sheet mới chưa tải xong thì GIỮ khung này, nhân vật không được
    * biến mất khỏi sân khấu (Nguyên bắt lỗi 2026-12-09: bấm nút Đi/
@@ -52,8 +55,10 @@ export default function PixelSprite({
     lastShownRef.current = null;
     loadPixelCharacter(character).then((m) => {
       if (!alive) return;
-      if (!m) setFailed(true);
-      else setMeta(m);
+      if (!m) {
+        setFailed(true);
+        onFailRef.current?.();
+      } else setMeta(m);
     });
     return () => {
       alive = false;
@@ -70,7 +75,10 @@ export default function PixelSprite({
     if (!clipData || readyUrl === clipData.sheetUrl) return undefined;
     const img = new Image();
     img.onload = () => setReadyUrl(clipData.sheetUrl);
-    img.onerror = () => setFailed(true);
+    img.onerror = () => {
+      setFailed(true);
+      onFailRef.current?.();
+    };
     img.src = clipData.sheetUrl;
     return () => {
       img.onload = null;

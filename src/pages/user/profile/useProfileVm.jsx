@@ -46,7 +46,13 @@ export function apiErrorMessage(err) {
 }
 
 export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) {
-  const [profile, setProfile] = useState(null);
+  // Hồ sơ KHỞI TẠO từ chính user của phiên đăng nhập: response login
+  // (và bản lưu của auth store) đã kèm avatar/pet dạng mã số `c`/`m`
+  // do server đóng dấu — dùng ngay từ khung hình đầu tiên để trang
+  // hiện ĐÚNG nhân vật bé đã chọn, không chớp qua bộ SVG mặc định
+  // trong lúc chờ /auth/me (Nguyên bắt lỗi 2026-12-09). Effect nạp
+  // /auth/me bên dưới vẫn chạy ngay sau đó để làm tươi số liệu.
+  const [profile, setProfile] = useState(() => userAuth?.user ?? null);
   const [walletStars, setWalletStars] = useState(null);
   const [error, setError] = useState(null);
   const patchUser = useUserAuthStore((s) => s.patchUser);
@@ -58,12 +64,14 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
   // gốc vụ "cứ gọi refresh/me/wallet/games là trang load lại".
   const userId = userAuth?.user?.id ?? null;
 
-  // Đổi tài khoản → xoá hồ sơ + lỗi của tài khoản cũ NGAY trong render
-  // (mẫu React khuyến nghị cho "reset state khi prop đổi").
+  // Đổi tài khoản → thay hồ sơ bằng user của tài khoản mới NGAY trong
+  // render (mẫu React khuyến nghị cho "reset state khi prop đổi") —
+  // không để lọt bộ đồ/dữ liệu của tài khoản cũ, cũng không quay về
+  // null (về null là trang lại chớp hình mặc định một nhịp).
   const [prevUserId, setPrevUserId] = useState(userId);
   if (prevUserId !== userId) {
     setPrevUserId(userId);
-    setProfile(null);
+    setProfile(userAuth?.user ?? null);
     setError(null);
   }
 
