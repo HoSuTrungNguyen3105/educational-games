@@ -63,7 +63,7 @@ export const PIXEL_CHARACTERS = [
     fallbackBase:
       "https://raw.githubusercontent.com/HoSuTrungNguyen3105/agent-sprite-forge_clone/main/output/characters/test-character/",
   },
-  sprite2d("01_v3", "Bé Trai", "avatar"),
+  sprite2d("boy_v3", "Bé Trai", "avatar"),
   sprite2d("girl_v3", "Bé Gái", "avatar"),
   sprite2d("alien_v3", "Alien", "avatar"),
   sprite2d("artist_v3", "Artist", "avatar"),
@@ -130,7 +130,7 @@ export const PIXEL_CHARACTER_IDS = PIXEL_CHARACTERS.map((c) => c.id);
  * outfitCatalog.js) phải khớp từng dòng với bảng này. */
 export const PIXEL_CHARACTER_CODES = {
   star_mascot: 1,
-  "01_v3": 103, girl_v3: 104,
+  boy_v3: 103, girl_v3: 104,
   alien_v3: 105, artist_v3: 106, astronaut_v3: 107, ballerina_v3: 108,
   chef_v3: 109, cowboy_v3: 110, cyborg_v3: 111, dino_v3: 112,
   doctor_v3: 113, dragon_v3: 114, elf_v3: 115, fairy_v3: 116,
@@ -165,8 +165,8 @@ export function characterIdByCode(code) {
  * tên chữ — thì tự chuyển sang nhân vật tương đương còn lại, không
  * rơi về SVG: Người Gốc · Bé Trai → Bé Trai, Người Gốc · Bé Gái →
  * Bé Gái. Bảng phía server có bản sao của hai ánh xạ này. */
-export const PIXEL_LEGACY_ID_ALIASES = { base_boy: "01_v3", base_girl: "girl_v3" };
-export const PIXEL_LEGACY_CODE_ALIASES = { 101: "01_v3", 102: "girl_v3" };
+export const PIXEL_LEGACY_ID_ALIASES = { base_boy: "boy_v3", base_girl: "girl_v3", "01_v3": "boy_v3" };
+export const PIXEL_LEGACY_CODE_ALIASES = { 101: "boy_v3", 102: "girl_v3" };
 
 /**
  * Đọc lựa chọn nhân vật từ MỌI dạng dữ liệu: dạng mã số của API

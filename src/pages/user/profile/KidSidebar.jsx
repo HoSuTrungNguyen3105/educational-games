@@ -23,7 +23,7 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
    * Người Gốc mặc định (bé gái nếu thân đã lưu là thân nữ). */
   const avatarState = vm.outfit.avatar.value;
   const sidebarSpriteId = avatarState?.pixelCharacter
-    || (String(avatarState?.body || "").includes("girl") ? "girl_v3" : "01_v3");
+    || (String(avatarState?.body || "").includes("girl") ? "girl_v3" : "boy_v3");
 
   return (
     <aside
