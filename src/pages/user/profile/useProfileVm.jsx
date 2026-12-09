@@ -82,7 +82,30 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
   const [joinError, setJoinError] = useState("");
   const [joining, setJoining] = useState(false);
   const [copied, setCopied] = useState(null);
-  const [customizer, setCustomizer] = useState(null); // null | "avatar" | "pet"
+  // null | "avatar" | "pet" — modal Tùy chỉnh Thú cưng có thêm param
+  // `pet=1` trên URL (#/profile?panel=sec-outfit&pet=1) để phân biệt
+  // với Tùy chỉnh Avatar (#/profile?panel=sec-outfit): mở modal pet là
+  // gắn param, đóng/đổi sang avatar là gỡ; mở trang bằng link có sẵn
+  // param thì tự mở đúng modal pet.
+  const [customizer, setCustomizerState] = useState(() => {
+    try {
+      const q = (window.location.hash.split("?")[1] || "");
+      return new URLSearchParams(q).get("pet") === "1" ? "pet" : null;
+    } catch { return null; }
+  });
+  const setCustomizer = useCallback((kind) => {
+    setCustomizerState(kind);
+    try {
+      const raw = (window.location.hash || "").replace(/^#/, "");
+      const [path, query = ""] = raw.split("?");
+      const q = new URLSearchParams(query);
+      if (kind === "pet") q.set("pet", "1");
+      else q.delete("pet");
+      const qs = q.toString();
+      const target = `#${path}${qs ? `?${qs}` : ""}`;
+      if (window.location.hash !== target) window.history.replaceState(null, "", target);
+    } catch { /* URL không sửa được — modal vẫn chạy */ }
+  }, []);
   // Bản đang hiển thị — sửa tức thì khi modal lưu xong, không cần tải lại.
   const [outfitPatch, setOutfitPatch] = useState({});
 
