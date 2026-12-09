@@ -23,6 +23,7 @@ export default function PixelSprite({
   height = 120,
   fluid = false,
   playing = true,
+  prefetchClips = false,
   fallback = null,
   className = "",
   style,
@@ -32,17 +33,23 @@ export default function PixelSprite({
 }) {
   const [meta, setMeta] = useState(null);
   const [failed, setFailed] = useState(false);
-  const [sheetReady, setSheetReady] = useState(false);
+  const [readyUrl, setReadyUrl] = useState(null);
   const [frame, setFrame] = useState(0);
   const onEndRef = useRef(onEnd);
   onEndRef.current = onEnd;
+  /* Khung hình đã hiện gần nhất — khi chuyển clip (idle→walk→jump) mà
+   * sheet mới chưa tải xong thì GIỮ khung này, nhân vật không được
+   * biến mất khỏi sân khấu (Nguyên bắt lỗi 2026-12-09: bấm nút Đi/
+   * Nhảy là nhân vật mất một lúc mới hiện lại). */
+  const lastShownRef = useRef(null);
 
   useEffect(() => {
     let alive = true;
     setMeta(null);
     setFailed(false);
-    setSheetReady(false);
+    setReadyUrl(null);
     setFrame(0);
+    lastShownRef.current = null;
     loadPixelCharacter(character).then((m) => {
       if (!alive) return;
       if (!m) setFailed(true);
@@ -57,12 +64,12 @@ export default function PixelSprite({
     ? meta.clips[clip] || meta.clips.idle || Object.values(meta.clips)[0]
     : null;
 
-  /* Chờ sheet tải xong mới hiện — tránh khung trống/nhấp nháy lúc đầu. */
+  /* Nạp sheet của clip hiện tại; tải xong mới ghi readyUrl. Trong lúc
+   * chờ, phần render ở dưới vẫn vẽ khung hình cũ nên không nhấp nháy. */
   useEffect(() => {
-    if (!clipData) return undefined;
-    setSheetReady(false);
+    if (!clipData || readyUrl === clipData.sheetUrl) return undefined;
     const img = new Image();
-    img.onload = () => setSheetReady(true);
+    img.onload = () => setReadyUrl(clipData.sheetUrl);
     img.onerror = () => setFailed(true);
     img.src = clipData.sheetUrl;
     return () => {
@@ -71,10 +78,29 @@ export default function PixelSprite({
     };
   }, [clipData?.sheetUrl]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* Máy chạy frame: mỗi frame đứng đúng duration_ms của nó; clip không
-   * loop thì dừng ở frame cuối và báo onEnd một lần. */
+  /* Nạp trước mọi sheet của nhân vật (nơi gọi bật prefetchClips, vd
+   * sân khấu Tùy chỉnh) để bấm chuyển clip là hiện ngay lập tức. */
   useEffect(() => {
-    if (!clipData || !playing) return undefined;
+    if (!meta || !prefetchClips) return undefined;
+    const imgs = Object.values(meta.clips).map((c) => {
+      const i = new Image();
+      i.src = c.sheetUrl;
+      return i;
+    });
+    return () => {
+      imgs.forEach((i) => {
+        i.onload = null;
+        i.onerror = null;
+      });
+    };
+  }, [meta, prefetchClips]);
+
+  /* Máy chạy frame: mỗi frame đứng đúng duration_ms của nó; clip không
+   * loop thì dừng ở frame cuối và báo onEnd một lần. Chỉ chạy khi
+   * sheet của clip đã sẵn sàng — không chạy "mù" trong lúc đang tải,
+   * kẻo clip ngắn (nhảy) chạy hết trước khi hình kịp hiện. */
+  useEffect(() => {
+    if (!clipData || !playing || readyUrl !== clipData.sheetUrl) return undefined;
     setFrame(0);
     if (clipData.count <= 1) return undefined;
     let i = 0;
@@ -104,26 +130,35 @@ export default function PixelSprite({
       stopped = true;
       if (timer) clearTimeout(timer);
     };
-  }, [clipData, playing, clip]);
+  }, [clipData, playing, clip, readyUrl]);
 
-  if (failed || !meta || !clipData || !sheetReady) return fallback;
+  const currentReady = !!clipData && readyUrl === clipData.sheetUrl;
+  if (currentReady) lastShownRef.current = { character, clipData, frame };
+  const shown = currentReady
+    ? { clipData, frame }
+    : lastShownRef.current && lastShownRef.current.character === character
+      ? { clipData: lastShownRef.current.clipData, frame: lastShownRef.current.frame }
+      : null;
 
-  const f = clipData.frames[frame] || clipData.frames[0];
+  if (failed || !meta || !shown) return fallback;
+
+  const cd = shown.clipData;
+  const f = cd.frames[shown.frame] || cd.frames[0];
   let boxStyle;
   let bgStyle;
   if (fluid) {
-    const px = clipData.sheetW === f.w ? 0 : (f.x / (clipData.sheetW - f.w)) * 100;
-    const py = clipData.sheetH === f.h ? 0 : (f.y / (clipData.sheetH - f.h)) * 100;
+    const px = cd.sheetW === f.w ? 0 : (f.x / (cd.sheetW - f.w)) * 100;
+    const py = cd.sheetH === f.h ? 0 : (f.y / (cd.sheetH - f.h)) * 100;
     boxStyle = { width: "100%", aspectRatio: `${f.w} / ${f.h}` };
     bgStyle = {
-      backgroundSize: `${(clipData.sheetW / f.w) * 100}% ${(clipData.sheetH / f.h) * 100}%`,
+      backgroundSize: `${(cd.sheetW / f.w) * 100}% ${(cd.sheetH / f.h) * 100}%`,
       backgroundPosition: `${px}% ${py}%`,
     };
   } else {
     const scale = height / f.h;
     boxStyle = { width: Math.round(f.w * scale), height: Math.round(f.h * scale) };
     bgStyle = {
-      backgroundSize: `${Math.round(clipData.sheetW * scale)}px ${Math.round(clipData.sheetH * scale)}px`,
+      backgroundSize: `${Math.round(cd.sheetW * scale)}px ${Math.round(cd.sheetH * scale)}px`,
       backgroundPosition: `-${Math.round(f.x * scale)}px -${Math.round(f.y * scale)}px`,
     };
   }
@@ -141,7 +176,7 @@ export default function PixelSprite({
         style={{
           width: "100%",
           height: "100%",
-          backgroundImage: `url("${clipData.sheetUrl}")`,
+          backgroundImage: `url("${cd.sheetUrl}")`,
           backgroundRepeat: "no-repeat",
           /* Pixel thật phóng bằng pixelated cho sắc nét; nhân vật 2D
            * HD (bản 3) khai rendering "auto" để ảnh mượt. */
