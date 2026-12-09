@@ -119,6 +119,26 @@ export const PIXEL_CHARACTERS = [
 
 export const PIXEL_CHARACTER_IDS = PIXEL_CHARACTERS.map((c) => c.id);
 
+/* ── TÂM MẶT của từng nhân vật (cho ảnh đại diện cắt tròn) ───────────
+ * Vị trí tâm mặt theo tỉ lệ chiều cao khung 900×900, ĐO THẬT từ
+ * frame idle_0 của từng bundle (vùng mắt/tâm khối tối của mặt) rồi
+ * đối chiếu bằng ảnh mô phỏng cắt tròn — nhân vật nào đầu to (Alien
+ * 0.50, Người Tuyết 0.51) thì tâm mặt nằm giữa khung, người thường
+ * khoảng 0.34–0.40. Vòng tròn sidebar dùng số này để đưa đúng mặt
+ * vào tâm; nhân vật không có trong bảng thì dùng 0.34. */
+export const PIXEL_FACE_Y = {
+  "01_v3": 0.358, girl_v3: 0.363, alien_v3: 0.501, artist_v3: 0.402,
+  astronaut_v3: 0.358, ballerina_v3: 0.322, chef_v3: 0.419, cowboy_v3: 0.358,
+  cyborg_v3: 0.375, dino_v3: 0.434, doctor_v3: 0.35, dragon_v3: 0.414,
+  elf_v3: 0.474, fairy_v3: 0.362, firefighter_v3: 0.475, genie_v3: 0.365,
+  ghost_v3: 0.424, ghost_halloween_v3: 0.34, kaiju_v3: 0.486, knight_v3: 0.44,
+  mermaid_v3: 0.381, pilot_v3: 0.461, pirate_v3: 0.342, police_v3: 0.467,
+  popstar_v3: 0.424, prince_v3: 0.496, princess_v3: 0.368, rider_v3: 0.5,
+  robot_v3: 0.476, samurai_v3: 0.383, santa_v3: 0.45, scientist_v3: 0.329,
+  skeleton_v3: 0.406, snowman_v3: 0.509, superman_v3: 0.318, teacher_v3: 0.34,
+  vampire_v3: 0.465, werewolf_v3: 0.457, witch_v3: 0.423,
+};
+
 /* ── MÃ SỐ NHÂN VẬT cho API hồ sơ ─────────────────────────────────────
  * Trên API (PUT/GET /api/auth/me), lựa chọn nhân vật KHÔNG đi bằng tên
  * chữ ("alien_v3", "v3") mà bằng mã số: `c` = mã nhân vật, `m` = mã chế

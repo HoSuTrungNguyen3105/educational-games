@@ -22,7 +22,7 @@ import dragonSource from "../games/_shared/lib/dressUpDragon.js?raw";
 import rawSource from "../games/_shared/lib/dressUpAvatarData.js?raw";
 import { useUserAuthStore } from "../stores/userAuth.store.js";
 import { getKidSettings } from "./kidSettings.js";
-import { PIXEL_CHARACTER_IDS, decodeSelection } from "./pixelCharacters.js";
+import { PIXEL_CHARACTER_IDS, decodeSelection, pixelCharacterById } from "./pixelCharacters.js";
 
 const SCOPE_AVATAR = "avatar";
 const SCOPE_PET = "pet";
@@ -212,19 +212,26 @@ export function itemLabel(kind, field, id) {
   return item.n || id;
 }
 
-/** Tên hiển thị: "Bé gái" / "Cáo con". */
+/** Tên hiển thị: "Bé gái" / "Cáo con". Đang chọn nhân vật 2D Bản 3
+ * thì tên là tên của nhân vật đó trong registry — API chỉ trả mã số
+ * `c`, client tự tra tên này (trước đây hàm này cứ lấy tên thân SVG
+ * nên chọn Alien mà thẻ vẫn ghi "Bé trai"). */
 export function outfitName(kind, state) {
   const api = getDressUp();
   const clean = sanitizeFor(kind, state);
   if (!clean) return "";
+  if (clean.pixelCharacter) return pixelCharacterById(clean.pixelCharacter)?.name || "";
   if (kind === SCOPE_PET) return api.pet.animals[clean.animal]?.n || "";
   return api.kid.bodies[clean.body]?.n || "";
 }
 
-/** Các món đang mặc, dùng làm dòng mô tả nhỏ dưới tên. */
+/** Các món đang mặc, dùng làm dòng mô tả nhỏ dưới tên. Nhân vật 2D
+ * Bản 3 không có linh kiện SVG nên mô tả là nhãn của chế độ đó, thay
+ * cho danh sách món của bộ đồ SVG (vốn không còn ý nghĩa). */
 export function describeOutfit(kind, state) {
   const clean = sanitizeFor(kind, state);
   if (!clean) return [];
+  if (clean.pixelCharacter) return ["Nhân vật 2D · Bản 3"];
   if (kind === SCOPE_PET) {
     return [
       clean.shirt && "Áo",
