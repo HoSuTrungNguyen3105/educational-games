@@ -54,9 +54,9 @@ export const AVATAR_FIELDS = {
   glasses: ["glasses_01", "glasses_02", "glasses_03", "glasses_04", "glasses_05", "glasses_06", "glasses_07", "glasses_08", null],
   hat: ["hat_01", "hat_02", "hat_03", "hat_04", "hat_05", "hat_06", "hat_07", "hat_08", "hat_09", "hat_10", "hat_11", "hat_12", null],
   acc: ["acc_01", "acc_02", "acc_03", "acc_04", "acc_05", "acc_06", "acc_07", "acc_08", "acc_09", "acc_10", "acc_11", "acc_12", "acc_13", null],
-  /* Nhân vật sprite của agent-sprite-forge — khớp SPRITE_CHARACTER_IDS
-   * trong dressUpAvatarData.js và registry src/lib/spriteCharacters.js. */
-  spriteCharacter: [null, "star_mascot"],
+  /* Nhân vật pixel của agent-sprite-forge — khớp PIXEL_CHARACTER_IDS
+   * trong dressUpAvatarData.js và registry src/lib/pixelCharacters.js. */
+  pixelCharacter: [null, "star_mascot", "base_boy", "base_girl", "01_v3", "girl_v3", "alien_v3", "artist_v3", "astronaut_v3", "ballerina_v3", "chef_v3", "cowboy_v3", "cyborg_v3", "dino_v3", "doctor_v3", "dragon_v3", "elf_v3", "fairy_v3", "firefighter_v3", "genie_v3", "ghost_v3", "ghost_halloween_v3", "kaiju_v3", "knight_v3", "mermaid_v3", "pilot_v3", "pirate_v3", "police_v3", "popstar_v3", "prince_v3", "princess_v3", "rider_v3", "robot_v3", "samurai_v3", "santa_v3", "scientist_v3", "skeleton_v3", "snowman_v3", "superman_v3", "teacher_v3", "vampire_v3", "werewolf_v3", "witch_v3", "astrobun", "cat", "dog", "dracat", "dragon", "fox", "hamster", "jelly", "kitsune", "nebula", "panda", "rabbit", "slime"],
 };
 
 /** Bộ đồ mặc định khi hồ sơ chưa có gì (khớp với EG_DRESSUP.kid.defaults). */
@@ -73,7 +73,7 @@ export const AVATAR_DEFAULT = {
   glasses: null,
   hat: null,
   acc: null,
-  spriteCharacter: null,
+  pixelCharacter: null,
 };
 
 /**
@@ -161,7 +161,7 @@ export const PET_FIELDS = {
   glasses: ["round", "square", "sun", "heart", null],
   hat: ["party", "crown", "beanie", "chef", "flower", null],
   neck: ["bow", "scarf", "bell", null],
-  spriteCharacter: [null, "star_mascot"],
+  pixelCharacter: [null, "star_mascot", "base_boy", "base_girl", "01_v3", "girl_v3", "alien_v3", "artist_v3", "astronaut_v3", "ballerina_v3", "chef_v3", "cowboy_v3", "cyborg_v3", "dino_v3", "doctor_v3", "dragon_v3", "elf_v3", "fairy_v3", "firefighter_v3", "genie_v3", "ghost_v3", "ghost_halloween_v3", "kaiju_v3", "knight_v3", "mermaid_v3", "pilot_v3", "pirate_v3", "police_v3", "popstar_v3", "prince_v3", "princess_v3", "rider_v3", "robot_v3", "samurai_v3", "santa_v3", "scientist_v3", "skeleton_v3", "snowman_v3", "superman_v3", "teacher_v3", "vampire_v3", "werewolf_v3", "witch_v3", "astrobun", "cat", "dog", "dracat", "dragon", "fox", "hamster", "jelly", "kitsune", "nebula", "panda", "rabbit", "slime"],
 };
 
 export const PET_DEFAULT = {
@@ -171,7 +171,7 @@ export const PET_DEFAULT = {
   glasses: null,
   hat: null,
   neck: null,
-  spriteCharacter: null,
+  pixelCharacter: null,
 };
 
 function cleanByFields(src, fields, defaults, withAvatar) {
@@ -189,7 +189,7 @@ function cleanByFields(src, fields, defaults, withAvatar) {
    * lớp bắt buộc (da/mặt/tóc) về mặc định — khớp `sanitizeKid` của frontend. */
   const slots = AVATAR_BODY_SLOTS[out.body] || [];
   for (const key of Object.keys(out)) {
-    if (key === "body" || key === "spriteCharacter" || slots.includes(key)) continue;
+    if (key === "body" || key === "pixelCharacter" || slots.includes(key)) continue;
     out[key] = fields[key].includes(null) ? null : defaults[key];
   }
   /* Mặc váy thì không có quần. */
