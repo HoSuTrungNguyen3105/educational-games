@@ -230,7 +230,7 @@ export function sanitizePet(src) {
  *   1 = Sao Vàng · 101–141 = avatar Bản 3 · 201–213 = pet Bản 3. */
 export const CHARACTER_CODES = {
   star_mascot: 1,
-  base_boy: 101, base_girl: 102, "01_v3": 103, girl_v3: 104,
+  "01_v3": 103, girl_v3: 104,
   alien_v3: 105, artist_v3: 106, astronaut_v3: 107, ballerina_v3: 108,
   chef_v3: 109, cowboy_v3: 110, cyborg_v3: 111, dino_v3: 112,
   doctor_v3: 113, dragon_v3: 114, elf_v3: 115, fairy_v3: 116,
@@ -250,6 +250,13 @@ const CODE_TO_CHARACTER = Object.fromEntries(
   Object.entries(CHARACTER_CODES).map(([id, code]) => [code, id])
 );
 
+/* Nhân vật ĐÃ XOÁ (Người Gốc, xoá 2026-12-09): lựa chọn cũ đã lưu
+ * bằng mã 101/102 hay tên chữ base_boy/base_girl tự chuyển sang
+ * nhân vật tương đương còn lại (Bé Trai/Bé Gái) khi chuẩn hoá —
+ * khớp với PIXEL_LEGACY_*_ALIASES phía client. */
+const LEGACY_CODE_ALIASES = { 101: "01_v3", 102: "girl_v3" };
+const LEGACY_ID_ALIASES = { base_boy: "01_v3", base_girl: "girl_v3" };
+
 /* Chuẩn hoá lựa chọn nhân vật về đúng cặp { c, m }:
  * - Nhận cả dạng mã số mới ({ c, m }) lẫn dạng chữ đời cũ
  *   ({ pixelCharacter, characterMode }) — hồ sơ cũ và client cũ vẫn
@@ -260,8 +267,12 @@ const CODE_TO_CHARACTER = Object.fromEntries(
 function syncSelection(out, src) {
   let code = null;
   if (typeof src?.c === "number" && CODE_TO_CHARACTER[src.c]) code = src.c;
-  else if (typeof src?.pixelCharacter === "string" && CHARACTER_CODES[src.pixelCharacter]) {
+  else if (typeof src?.c === "number" && LEGACY_CODE_ALIASES[src.c]) {
+    code = CHARACTER_CODES[LEGACY_CODE_ALIASES[src.c]];
+  } else if (typeof src?.pixelCharacter === "string" && CHARACTER_CODES[src.pixelCharacter]) {
     code = CHARACTER_CODES[src.pixelCharacter];
+  } else if (typeof src?.pixelCharacter === "string" && LEGACY_ID_ALIASES[src.pixelCharacter]) {
+    code = CHARACTER_CODES[LEGACY_ID_ALIASES[src.pixelCharacter]];
   }
   let m = null;
   if (src?.m === 0 || src?.m === 1) m = src.m;
