@@ -1,1 +1,0 @@
-import{r as e}from"./api-BRsq6zgv.js";var t={async list(){return e(`/schedule`)||[]},async create(t){return e(`/schedule`,{method:`POST`,body:t})},async update(t,n){return e(`/schedule/${t}`,{method:`PUT`,body:n})},async remove(t){return e(`/schedule/${t}`,{method:`DELETE`})},async bulkRemove(t){return e(`/schedule/bulk`,{method:`DELETE`,body:{ids:t}})}};export{t};
