@@ -2,15 +2,20 @@
  * HomeCharacter.jsx — nhân vật của chính học sinh trong khu vực chào
  * (hero) của trang chủ.
  *
- * Vẽ bằng CharacterStage nhưng CHỈ hiện DẠNG BODY BAN ĐẦU: thân bé đã
- * chọn (resolveOutfit — cùng nguồn với trang Hồ sơ) qua `applyBody` để
- * về "diện chuẩn" của thân đó — KHÔNG kèm phụ kiện/trang phục bé đã
- * phối trong hồ sơ (Nguyên chốt 2026-12-09: hero trang chủ để body
- * nguyên bản cho gọn). Vào trang thì
- * vẫy chào (wave) rồi về idle; bấm vào nhân vật thì nhân vật NHẢY lên,
- * hai tay giơ cao (mood "celebrate" — keyframes nhảy trong
- * svgAvatarMotion.css) kèm bong bóng thoại "Xin chào bé!"; nhận
- * `celebrateKey` từ trang chủ để nhảy ăn mừng khi bé điểm danh xong.
+ * Hero trang chủ có luật hiện RIÊNG, tách khỏi mọi bề mặt khác (Nguyên
+ * chốt 2026-12-09): chỉ hiện DẠNG NGUYÊN BẢN của nhân vật bé đã chọn,
+ * KHÔNG kèm phụ kiện/trang phục bé đã phối trong hồ sơ:
+ *   · Bé chọn 2D · Bản 3 → hiện đúng sprite Bản 3 đó (sprite vốn là hình
+ *     nguyên bản, không có lớp phụ kiện nào để gỡ).
+ *   · Bé chọn 2D hiện tại (SVG) → hiện thân bé đã chọn qua `applyBody`
+ *     về "diện chuẩn" của thân, gạt hết phụ kiện đã phối.
+ * Các phần khác (Hồ sơ, Tùy chỉnh, sân khấu pet…) KHÔNG qua file này —
+ * vẫn hiện đúng lựa chọn đã lưu như thường.
+ *
+ * Vào trang thì vẫy chào (wave, chỉ ở bản SVG) rồi về idle; bấm vào nhân
+ * vật thì nhân vật NHẢY lên kèm bong bóng thoại "Xin chào bé!" (SVG dùng
+ * mood "celebrate", sprite chạy clip jump); nhận `celebrateKey` từ
+ * trang chủ để nhảy ăn mừng khi bé điểm danh xong.
  *
  * Chỉ hiện khi đã đăng nhập — khách giữ nguyên hero như cũ. Trên mobile
  * (≤820px) hero desktop ẩn theo layout ảnh mẫu riêng nên khối này cũng
@@ -18,14 +23,22 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import CharacterStage from "../character/CharacterStage.jsx";
+import PixelSprite from "../avatar/PixelSprite.jsx";
+import { pixelCharacterById } from "../../lib/pixelCharacters.js";
 import { resolveOutfit, outfitName, getDressUp, kidDefaultOutfit } from "../../lib/dressUpAvatar.js";
 
 export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
   const user = userAuth?.user || null;
 
+  const saved = useMemo(
+    () => (user ? resolveOutfit(user.avatar, user.pet).avatar.value : null),
+    [user],
+  );
+  /* Nhân vật Bản 3 đã chọn (nếu có): hero hiện sprite nguyên bản. */
+  const spriteId = saved?.pixelCharacter || null;
+
   const outfit = useMemo(() => {
-    if (!user) return null;
-    const saved = resolveOutfit(user.avatar, user.pet).avatar.value;
+    if (!saved || spriteId) return null;
     /* Dạng body ban đầu: giữ đúng THÂN bé đã chọn, phần mặc về diện
      * chuẩn của thân (applyBody như lúc mới chọn thân trong modal),
      * gạt hết phụ kiện bé đã phối thêm. */
@@ -34,9 +47,10 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
     } catch {
       return saved;
     }
-  }, [user]);
+  }, [saved, spriteId]);
 
   const [mood, setMood] = useState("wave");
+  const [clip, setClip] = useState("idle");
   const [greeting, setGreeting] = useState(false);
   const idleTimer = useRef(null);
   useEffect(() => {
@@ -45,13 +59,22 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
     return () => clearTimeout(idleTimer.current);
   }, [user]);
 
-  if (!user || !outfit) return null;
-  const name = outfitName("avatar", outfit) || "Nhân vật của bé";
+  /* Điểm danh xong (trang chủ tăng celebrateKey): sprite cũng nhảy ăn
+   * mừng một lần như bản SVG. */
+  useEffect(() => {
+    if (celebrateKey && spriteId) setClip("jump");
+  }, [celebrateKey, spriteId]);
 
-  // Bấm vào nhân vật: nhảy lên + giơ hai tay (mood celebrate) và nói
-  // "Xin chào bé!" trong bong bóng thoại, ~1,5 giây rồi về idle.
+  if (!user || !saved || (!spriteId && !outfit)) return null;
+  const name = spriteId
+    ? pixelCharacterById(spriteId)?.name || "Nhân vật của bé"
+    : outfitName("avatar", outfit) || "Nhân vật của bé";
+
+  // Bấm vào nhân vật: nhảy lên (celebrate/jump) và nói "Xin chào bé!"
+  // trong bong bóng thoại, ~1,5 giây rồi về idle.
   const greet = () => {
-    setMood("celebrate");
+    if (spriteId) setClip("jump");
+    else setMood("celebrate");
     setGreeting(true);
     clearTimeout(idleTimer.current);
     idleTimer.current = setTimeout(() => {
@@ -84,13 +107,25 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
           <span className="absolute -bottom-[7px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b-2 border-r-2 border-amber-200 bg-white" aria-hidden="true" />
         </div>
       )}
-      <CharacterStage
-        bodyId={outfit.body}
-        accessories={outfit}
-        mood={mood}
-        celebrateKey={celebrateKey}
-        label={name}
-      />
+      {spriteId ? (
+        <div className="flex h-full w-full items-end justify-center">
+          <PixelSprite
+            character={spriteId}
+            clip={clip}
+            fluid
+            onEnd={() => setClip("idle")}
+            label={name}
+          />
+        </div>
+      ) : (
+        <CharacterStage
+          bodyId={outfit.body}
+          accessories={outfit}
+          mood={mood}
+          celebrateKey={celebrateKey}
+          label={name}
+        />
+      )}
     </div>
   );
 }
