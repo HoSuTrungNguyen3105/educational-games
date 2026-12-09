@@ -298,7 +298,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
        * xem trước nhân vật mặc định) → Lưu là chốt luôn nhân vật mặc
        * định đó, để hồ sơ khớp đúng hình bé vừa thấy. */
       const finalDraft = mode === "v3" && !draft.pixelCharacter
-        ? cfg.sanitize({ ...draft, pixelCharacter: kind === "pet" ? "cat" : "boy_v3", characterMode: "v3" })
+        ? cfg.sanitize({ ...draft, pixelCharacter: kind === "pet" ? "cat" : "01_v3", characterMode: "v3" })
         : draft;
       // 1) ghi cache máy trước → mở app khi offline vẫn thấy bộ đồ mới
       try {
@@ -355,7 +355,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
                   khi mở, celebrate khi đổi Thân và xoay kéo/nút. Cụm nút
                   di chuyển nằm góc phải dưới, nút xoay #160 ở góc trái. */}
               {mode === "v3" ? (
-                <SpriteStage character={draft.pixelCharacter || "boy_v3"} />
+                <SpriteStage character={draft.pixelCharacter || "01_v3"} />
               ) : mode === "3d" ? (
                 <MovableBean3D
                   key={slug3d}
