@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { API_BASE } from "../services/api";
+import PixelSprite from "./avatar/PixelSprite.jsx";
 
 /**
  * ServerWakeBanner — màn hình Loading TOÀN MÀN HÌNH lúc mở app, theo mẫu
@@ -240,7 +241,9 @@ export default function ServerWakeBanner({
             aria-live="polite"
         >
             <div className="wake-card">
-                <RunningStar />
+                {/* Nhân vật pixel Sao Vàng (star_mascot của agent-sprite-forge)
+                  * chạy clip walk — nạp lỗi thì rơi về SVG vẽ tay bên dưới. */}
+                <PixelSprite character="star_mascot" clip="walk" height={140} fallback={<RunningStar />} />
                 {failed ? (
                     <>
                         <p className="wake-quote">Chưa kết nối được máy chủ.</p>

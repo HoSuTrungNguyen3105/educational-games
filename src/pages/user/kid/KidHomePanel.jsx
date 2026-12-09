@@ -75,11 +75,7 @@ export default function KidHomePanel({ vm, kid, onClaimed, onExplore }) {
         className="relative overflow-hidden rounded-3xl p-4 shadow-lg text-white sm:p-5"
         style={{ background: "linear-gradient(135deg, #38bdf8 0%, #34d399 55%, #fbbf24 100%)" }}
       >
-        <div className="absolute -right-6 -top-8 text-[110px] leading-none opacity-20 select-none" aria-hidden>
-          {kid?.gender === "female" ? "🦋" : "🦉"}
-        </div>
         <div className="relative flex flex-wrap items-start gap-3">
-          <span className="text-5xl drop-shadow" aria-hidden>{kid?.gender === "female" ? "🦋" : "🦉"}</span>
           <div className="flex-1 min-w-[150px]">
             <h1 className="font-display text-[22px] leading-tight drop-shadow-sm sm:text-2xl">
               Chào {user.name || "bé"}!
