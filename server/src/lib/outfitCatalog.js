@@ -54,13 +54,9 @@ export const AVATAR_FIELDS = {
   glasses: ["glasses_01", "glasses_02", "glasses_03", "glasses_04", "glasses_05", "glasses_06", "glasses_07", "glasses_08", null],
   hat: ["hat_01", "hat_02", "hat_03", "hat_04", "hat_05", "hat_06", "hat_07", "hat_08", "hat_09", "hat_10", "hat_11", "hat_12", null],
   acc: ["acc_01", "acc_02", "acc_03", "acc_04", "acc_05", "acc_06", "acc_07", "acc_08", "acc_09", "acc_10", "acc_11", "acc_12", "acc_13", null],
-  /* Nhân vật pixel của agent-sprite-forge — khớp PIXEL_CHARACTER_IDS
-   * trong dressUpAvatarData.js và registry src/lib/pixelCharacters.js. */
-  pixelCharacter: [null, "star_mascot", "base_boy", "base_girl", "01_v3", "girl_v3", "alien_v3", "artist_v3", "astronaut_v3", "ballerina_v3", "chef_v3", "cowboy_v3", "cyborg_v3", "dino_v3", "doctor_v3", "dragon_v3", "elf_v3", "fairy_v3", "firefighter_v3", "genie_v3", "ghost_v3", "ghost_halloween_v3", "kaiju_v3", "knight_v3", "mermaid_v3", "pilot_v3", "pirate_v3", "police_v3", "popstar_v3", "prince_v3", "princess_v3", "rider_v3", "robot_v3", "samurai_v3", "santa_v3", "scientist_v3", "skeleton_v3", "snowman_v3", "superman_v3", "teacher_v3", "vampire_v3", "werewolf_v3", "witch_v3", "astrobun", "cat", "dog", "dracat", "dragon", "fox", "hamster", "jelly", "kitsune", "nebula", "panda", "rabbit", "slime"],
-  /* Chế độ nhân vật bé đã chọn ở Tùy chỉnh Avatar: "svg" = 2D hiện tại,
-   * "v3" = 2D Bản 3. API lưu lại để vào lại nhận đúng chế độ đã chọn;
-   * 3D là BETA DEMO chỉ xem nên không lưu. */
-  characterMode: ["svg", "v3"],
+  /* Lựa chọn nhân vật 2D KHÔNG còn là field chữ trong bảng này: nó đi
+   * bằng MÃ SỐ `c`/`m` (xem CHARACTER_CODES + syncSelection ở cuối
+   * file) để payload API gọn và chỉ dev tra bảng mới hiểu. */
 };
 
 /** Bộ đồ mặc định khi hồ sơ chưa có gì (khớp với EG_DRESSUP.kid.defaults). */
@@ -77,8 +73,6 @@ export const AVATAR_DEFAULT = {
   glasses: null,
   hat: null,
   acc: null,
-  pixelCharacter: null,
-  characterMode: "svg",
 };
 
 /**
@@ -166,9 +160,6 @@ export const PET_FIELDS = {
   glasses: ["round", "square", "sun", "heart", null],
   hat: ["party", "crown", "beanie", "chef", "flower", null],
   neck: ["bow", "scarf", "bell", null],
-  pixelCharacter: [null, "star_mascot", "base_boy", "base_girl", "01_v3", "girl_v3", "alien_v3", "artist_v3", "astronaut_v3", "ballerina_v3", "chef_v3", "cowboy_v3", "cyborg_v3", "dino_v3", "doctor_v3", "dragon_v3", "elf_v3", "fairy_v3", "firefighter_v3", "genie_v3", "ghost_v3", "ghost_halloween_v3", "kaiju_v3", "knight_v3", "mermaid_v3", "pilot_v3", "pirate_v3", "police_v3", "popstar_v3", "prince_v3", "princess_v3", "rider_v3", "robot_v3", "samurai_v3", "santa_v3", "scientist_v3", "skeleton_v3", "snowman_v3", "superman_v3", "teacher_v3", "vampire_v3", "werewolf_v3", "witch_v3", "astrobun", "cat", "dog", "dracat", "dragon", "fox", "hamster", "jelly", "kitsune", "nebula", "panda", "rabbit", "slime"],
-  /* Chế độ nhân vật như avatar: "svg" | "v3" (3D BETA không lưu). */
-  characterMode: ["svg", "v3"],
 };
 
 export const PET_DEFAULT = {
@@ -178,8 +169,6 @@ export const PET_DEFAULT = {
   glasses: null,
   hat: null,
   neck: null,
-  pixelCharacter: null,
-  characterMode: "svg",
 };
 
 function cleanByFields(src, fields, defaults, withAvatar) {
@@ -197,7 +186,7 @@ function cleanByFields(src, fields, defaults, withAvatar) {
    * lớp bắt buộc (da/mặt/tóc) về mặc định — khớp `sanitizeKid` của frontend. */
   const slots = AVATAR_BODY_SLOTS[out.body] || [];
   for (const key of Object.keys(out)) {
-    if (key === "body" || key === "pixelCharacter" || key === "characterMode" || slots.includes(key)) continue;
+    if (key === "body" || slots.includes(key)) continue;
     out[key] = fields[key].includes(null) ? null : defaults[key];
   }
   /* Mặc váy thì không có quần. */
@@ -220,29 +209,67 @@ function cleanByFields(src, fields, defaults, withAvatar) {
  */
 export function sanitizeAvatar(src) {
   if (!src || typeof src !== "object" || Array.isArray(src)) return null;
-  return syncCharacterMode(cleanByFields(src, AVATAR_FIELDS, AVATAR_DEFAULT, true), src);
+  return syncSelection(cleanByFields(src, AVATAR_FIELDS, AVATAR_DEFAULT, true), src);
 }
 
 /** Lọc `pet` từ client. Trả về null nếu không phải object. */
 export function sanitizePet(src) {
   if (!src || typeof src !== "object" || Array.isArray(src)) return null;
-  return syncCharacterMode(cleanByFields(src, PET_FIELDS, PET_DEFAULT, false), src);
+  return syncSelection(cleanByFields(src, PET_FIELDS, PET_DEFAULT, false), src);
 }
 
-/* Giữ `characterMode` khớp với `pixelCharacter` trong bản đã lưu:
- * client gửi kèm characterMode thì theo đúng mode đó (mode "svg" là
- * gỡ nhân vật Bản 3); client cũ không gửi thì suy từ pixelCharacter —
- * có nhân vật Bản 3 là "v3", không có là "svg". Nhờ vậy vào lại luôn
- * nhận đúng model đã chọn, kể cả từ client đời cũ. */
-function syncCharacterMode(out, src) {
-  const sent = src && (src.characterMode === "svg" || src.characterMode === "v3") ? src.characterMode : null;
-  if (sent === "svg") {
-    out.characterMode = "svg";
-    out.pixelCharacter = null;
-  } else if (sent === "v3") {
-    out.characterMode = "v3";
-  } else {
-    out.characterMode = out.pixelCharacter ? "v3" : "svg";
+/* ── Lựa chọn nhân vật 2D bằng MÃ SỐ ──────────────────────────────────
+ * Trên API, lựa chọn nhân vật của avatar/pet chỉ còn hai field số:
+ *   `c` — mã nhân vật (null = không dùng nhân vật 2D riêng)
+ *   `m` — mã chế độ: 0 = 2D hiện tại (SVG), 1 = 2D Bản 3
+ * (3D là BETA DEMO chỉ xem nên không có mã, không lưu.)
+ * Payload gọn, người dùng mở API chỉ thấy số; bảng mã nằm ở đây và ở
+ * `PIXEL_CHARACTER_CODES` phía client (src/lib/pixelCharacters.js) —
+ * hai bảng phải khớp từng dòng. Mã gán cố định theo nhân vật, thêm
+ * nhân vật mới thì cấp mã tiếp theo của dải, không đổi mã cũ:
+ *   1 = Sao Vàng · 101–141 = avatar Bản 3 · 201–213 = pet Bản 3. */
+export const CHARACTER_CODES = {
+  star_mascot: 1,
+  base_boy: 101, base_girl: 102, "01_v3": 103, girl_v3: 104,
+  alien_v3: 105, artist_v3: 106, astronaut_v3: 107, ballerina_v3: 108,
+  chef_v3: 109, cowboy_v3: 110, cyborg_v3: 111, dino_v3: 112,
+  doctor_v3: 113, dragon_v3: 114, elf_v3: 115, fairy_v3: 116,
+  firefighter_v3: 117, genie_v3: 118, ghost_v3: 119, ghost_halloween_v3: 120,
+  kaiju_v3: 121, knight_v3: 122, mermaid_v3: 123, pilot_v3: 124,
+  pirate_v3: 125, police_v3: 126, popstar_v3: 127, prince_v3: 128,
+  princess_v3: 129, rider_v3: 130, robot_v3: 131, samurai_v3: 132,
+  santa_v3: 133, scientist_v3: 134, skeleton_v3: 135, snowman_v3: 136,
+  superman_v3: 137, teacher_v3: 138, vampire_v3: 139, werewolf_v3: 140,
+  witch_v3: 141,
+  astrobun: 201, cat: 202, dog: 203, dracat: 204, dragon: 205,
+  fox: 206, hamster: 207, jelly: 208, kitsune: 209, nebula: 210,
+  panda: 211, rabbit: 212, slime: 213,
+};
+
+const CODE_TO_CHARACTER = Object.fromEntries(
+  Object.entries(CHARACTER_CODES).map(([id, code]) => [code, id])
+);
+
+/* Chuẩn hoá lựa chọn nhân vật về đúng cặp { c, m }:
+ * - Nhận cả dạng mã số mới ({ c, m }) lẫn dạng chữ đời cũ
+ *   ({ pixelCharacter, characterMode }) — hồ sơ cũ và client cũ vẫn
+ *   đọc/ghi được, bản lưu ra luôn là mã số.
+ * - m = 0 (2D hiện tại) thì c luôn null (gỡ nhân vật Bản 3).
+ * - Thiếu m thì suy từ c: có nhân vật là 1, không có là 0 — vào lại
+ *   luôn nhận đúng chế độ đã chọn. */
+function syncSelection(out, src) {
+  let code = null;
+  if (typeof src?.c === "number" && CODE_TO_CHARACTER[src.c]) code = src.c;
+  else if (typeof src?.pixelCharacter === "string" && CHARACTER_CODES[src.pixelCharacter]) {
+    code = CHARACTER_CODES[src.pixelCharacter];
   }
+  let m = null;
+  if (src?.m === 0 || src?.m === 1) m = src.m;
+  else if (src?.characterMode === "svg") m = 0;
+  else if (src?.characterMode === "v3") m = 1;
+  if (m === 0) code = null;
+  else if (m == null) m = code ? 1 : 0;
+  out.c = code;
+  out.m = m;
   return out;
 }

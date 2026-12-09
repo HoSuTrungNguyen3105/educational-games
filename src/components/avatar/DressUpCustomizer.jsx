@@ -288,15 +288,21 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
     setSaving(true);
     setMessage(null);
     try {
+      /* Đang ở 2D Bản 3 mà chưa bấm chọn nhân vật nào (sân khấu đang
+       * xem trước nhân vật mặc định) → Lưu là chốt luôn nhân vật mặc
+       * định đó, để hồ sơ khớp đúng hình bé vừa thấy. */
+      const finalDraft = mode === "v3" && !draft.pixelCharacter
+        ? cfg.sanitize({ ...draft, pixelCharacter: kind === "pet" ? "cat" : "base_boy", characterMode: "v3" })
+        : draft;
       // 1) ghi cache máy trước → mở app khi offline vẫn thấy bộ đồ mới
       try {
         localStorage.setItem(
           outfitKey(kind),
-          JSON.stringify({ v: 1, value: draft, updatedAt: new Date().toISOString() })
+          JSON.stringify({ v: 1, value: finalDraft, updatedAt: new Date().toISOString() })
         );
       } catch { /* localStorage bị chặn */ }
       // 2) đẩy lên hồ sơ
-      await onSave(kind, draft);
+      await onSave(kind, finalDraft);
       setSaving(false);
       if (kind === "avatar") setJumpKey((k) => k + 1);
       setMessage({ ok: true, text: "Đã lưu vào hồ sơ" });
@@ -410,7 +416,10 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
           <div className="flex-1 min-h-0 flex flex-col">
             {/* Bộ chọn 3 chế độ nhân vật: 2D hiện tại | 2D Bản 3 | 3D BETA */}
             <div className="flex gap-1.5 px-3 py-2 shrink-0" style={{ background: "var(--card)", borderBottom: "1px solid var(--line)" }}>
-              {[{ k: "svg", l: "🎨 2D hiện tại" }, { k: "v3", l: "🖼️ 2D · Bản 3" }, { k: "3d", l: "🧊 3D · BETA" }].map((m) => (
+              {/* Thú cưng KHÔNG có 3D BETA (chưa có mô hình 3D cho pet) — chỉ 2 chế độ 2D. */}
+              {(kind === "pet"
+                ? [{ k: "svg", l: "🎨 2D hiện tại" }, { k: "v3", l: "🖼️ 2D · Bản 3" }]
+                : [{ k: "svg", l: "🎨 2D hiện tại" }, { k: "v3", l: "🖼️ 2D · Bản 3" }, { k: "3d", l: "🧊 3D · BETA" }]).map((m) => (
                 <button
                   key={m.k}
                   type="button"
@@ -618,10 +627,15 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
               {mode === "3d" && (
                 <p className="text-center text-xs font-semibold text-ink/50">Đang xem thử 3D (BETA DEMO) — chọn một chế độ 2D để thay và lưu nhân vật.</p>
               )}
-              <div className="flex gap-2">
-                <GhostButton onClick={randomize} disabled={mode !== "svg"} className="flex-1 inline-flex items-center justify-center gap-1.5"><Dices className="w-4 h-4" /> Ngẫu nhiên</GhostButton>
-                <GhostButton onClick={reset} disabled={mode !== "svg"} className="flex-1 inline-flex items-center justify-center gap-1.5"><RotateCcw className="w-4 h-4" /> Mặc lại</GhostButton>
-              </div>
+              {/* Ngẫu nhiên / Mặc lại là thao tác LINH KIỆN (áo mũ tóc…) —
+                * 2D Bản 3 không có linh kiện nên ẩn hẳn hai nút này ngoài
+                * chế độ 2D hiện tại, ở cả avatar lẫn thú cưng. */}
+              {mode === "svg" && (
+                <div className="flex gap-2">
+                  <GhostButton onClick={randomize} className="flex-1 inline-flex items-center justify-center gap-1.5"><Dices className="w-4 h-4" /> Ngẫu nhiên</GhostButton>
+                  <GhostButton onClick={reset} className="flex-1 inline-flex items-center justify-center gap-1.5"><RotateCcw className="w-4 h-4" /> Mặc lại</GhostButton>
+                </div>
+              )}
               <PrimaryButton onClick={save} disabled={saving || mode === "3d"} className="w-full justify-center inline-flex items-center gap-1.5">
                 {saving ? "Đang lưu..." : <><Save className="w-4 h-4" /> Lưu vào hồ sơ</>}
               </PrimaryButton>

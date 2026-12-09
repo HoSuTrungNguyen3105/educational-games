@@ -11,7 +11,7 @@
 
 import { useMemo } from "react";
 import { renderDressUpSvg, outfitAspect, ensureDressUpCss } from "../../lib/dressUpAvatar.js";
-import SpriteCharacter from "./SpriteCharacter.jsx";
+import PixelSprite from "./PixelSprite.jsx";
 
 export default function DressUpAvatar({
   kind = "avatar",
@@ -38,10 +38,14 @@ export default function DressUpAvatar({
     />
   );
 
-  /* Nhân vật sprite (agent-sprite-forge): hồ sơ có `spriteCharacter` thì
-   * hiện sprite 2D thay cho SVG ở MỌI nơi dùng component này (trang
-   * chủ, hồ sơ, trang thú cưng…); nạp sprite lỗi thì tự rơi về SVG. */
-  if (state?.spriteCharacter) {
+  /* Nhân vật 2D Bản 3 (agent-sprite-forge): hồ sơ có `pixelCharacter`
+   * (đã chuẩn hoá qua sanitizeFor — API trả mã số `c`/`m`, tới đây là
+   * id chữ) thì hiện sprite 2D thay cho SVG ở MỌI nơi dùng component
+   * này (trang chủ, hồ sơ, trang thú cưng…); nạp sprite lỗi thì tự
+   * rơi về SVG. BẢN CŨ đọc field `spriteCharacter` không tồn tại nên
+   * sprite không bao giờ hiện ngoài modal — đó là gốc vụ "lưu pet
+   * xong ra ngoài không thấy đúng con đã chọn". */
+  if (state?.pixelCharacter) {
     return (
       <div
         className={`shrink-0 ${className}`}
@@ -57,8 +61,8 @@ export default function DressUpAvatar({
         role="img"
         aria-label={label}
       >
-        <SpriteCharacter
-          character={state.spriteCharacter}
+        <PixelSprite
+          character={state.pixelCharacter}
           clip={animation}
           height={Math.round(size * aspect)}
           fallback={svgNode}

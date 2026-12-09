@@ -121,6 +121,80 @@ export const PIXEL_CHARACTERS = [
 
 export const PIXEL_CHARACTER_IDS = PIXEL_CHARACTERS.map((c) => c.id);
 
+/* ── MÃ SỐ NHÂN VẬT cho API hồ sơ ─────────────────────────────────────
+ * Trên API (PUT/GET /api/auth/me), lựa chọn nhân vật KHÔNG đi bằng tên
+ * chữ ("alien_v3", "v3") mà bằng mã số: `c` = mã nhân vật, `m` = mã chế
+ * độ (0 = 2D hiện tại, 1 = 2D Bản 3). Người dùng mở API ra chỉ thấy số,
+ * chỉ dev tra bảng này mới hiểu. Mã gán CỐ ĐỊNH theo nhân vật — thêm
+ * nhân vật mới thì cấp mã tiếp theo của dải, TUYỆT ĐỐI không đổi mã cũ:
+ *   1 = Sao Vàng · 101–141 = avatar Bản 3 · 201–213 = pet Bản 3.
+ * Bảng phía server (`CHARACTER_CODES` trong server/src/lib/
+ * outfitCatalog.js) phải khớp từng dòng với bảng này. */
+export const PIXEL_CHARACTER_CODES = {
+  star_mascot: 1,
+  base_boy: 101, base_girl: 102, "01_v3": 103, girl_v3: 104,
+  alien_v3: 105, artist_v3: 106, astronaut_v3: 107, ballerina_v3: 108,
+  chef_v3: 109, cowboy_v3: 110, cyborg_v3: 111, dino_v3: 112,
+  doctor_v3: 113, dragon_v3: 114, elf_v3: 115, fairy_v3: 116,
+  firefighter_v3: 117, genie_v3: 118, ghost_v3: 119, ghost_halloween_v3: 120,
+  kaiju_v3: 121, knight_v3: 122, mermaid_v3: 123, pilot_v3: 124,
+  pirate_v3: 125, police_v3: 126, popstar_v3: 127, prince_v3: 128,
+  princess_v3: 129, rider_v3: 130, robot_v3: 131, samurai_v3: 132,
+  santa_v3: 133, scientist_v3: 134, skeleton_v3: 135, snowman_v3: 136,
+  superman_v3: 137, teacher_v3: 138, vampire_v3: 139, werewolf_v3: 140,
+  witch_v3: 141,
+  astrobun: 201, cat: 202, dog: 203, dracat: 204, dragon: 205,
+  fox: 206, hamster: 207, jelly: 208, kitsune: 209, nebula: 210,
+  panda: 211, rabbit: 212, slime: 213,
+};
+
+export const PIXEL_CODE_TO_ID = Object.fromEntries(
+  Object.entries(PIXEL_CHARACTER_CODES).map(([id, code]) => [code, id])
+);
+
+/** Mã số của một nhân vật (null nếu id lạ). */
+export function codeOfCharacter(id) {
+  return PIXEL_CHARACTER_CODES[id] ?? null;
+}
+
+/** Id nhân vật từ mã số API (null nếu mã lạ). */
+export function characterIdByCode(code) {
+  return PIXEL_CODE_TO_ID[code] ?? null;
+}
+
+/**
+ * Đọc lựa chọn nhân vật từ MỌI dạng dữ liệu: dạng mã số của API
+ * ({ c, m }) lẫn dạng chữ nội bộ/đời cũ ({ pixelCharacter,
+ * characterMode }). Field chữ (nếu có) được ưu tiên hơn mã số.
+ * Trả { pixelCharacter, characterMode } — mỗi field có thể null.
+ */
+export function decodeSelection(obj) {
+  if (!obj || typeof obj !== "object") return { pixelCharacter: null, characterMode: null };
+  let pixelCharacter = typeof obj.pixelCharacter === "string" ? obj.pixelCharacter : null;
+  if (pixelCharacter == null && obj.c != null) pixelCharacter = characterIdByCode(obj.c);
+  let characterMode = obj.characterMode === "svg" || obj.characterMode === "v3" ? obj.characterMode : null;
+  if (characterMode == null && (obj.m === 0 || obj.m === 1)) characterMode = obj.m === 1 ? "v3" : "svg";
+  return { pixelCharacter, characterMode };
+}
+
+/**
+ * Đóng gói một bộ đồ (avatar/pet) để GỬI lên API: bỏ hai field chữ
+ * `pixelCharacter`/`characterMode`, thay bằng mã số `c`/`m`. Các field
+ * còn lại giữ nguyên. Mode "svg" (hoặc không có mode mà cũng không có
+ * nhân vật) → c = null, m = 0.
+ */
+export function encodeSelection(obj) {
+  if (!obj || typeof obj !== "object") return obj;
+  const { pixelCharacter, characterMode } = decodeSelection(obj);
+  const m = characterMode === "v3" || (characterMode == null && pixelCharacter) ? 1 : 0;
+  const out = { ...obj };
+  delete out.pixelCharacter;
+  delete out.characterMode;
+  out.c = m === 1 ? codeOfCharacter(pixelCharacter) : null;
+  out.m = m;
+  return out;
+}
+
 export function pixelCharacterById(id) {
   return PIXEL_CHARACTERS.find((c) => c.id === id) || null;
 }
