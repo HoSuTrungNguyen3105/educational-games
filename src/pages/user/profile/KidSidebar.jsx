@@ -11,6 +11,7 @@ import { IconLogout } from "../../../components/ui/index.js";
 import { PANELS, SHORTCUTS, SHORTCUT_ICONS, exploreId } from "../kid/kidNav.js";
 import { LevelBadge } from "./ProfileSections.jsx";
 import DressUpAvatar from "../../../components/avatar/DressUpAvatar.jsx";
+import PixelSprite from "../../../components/avatar/PixelSprite.jsx";
 import { outfitName } from "../../../lib/dressUpAvatar.js";
 
 const GROUP_LABEL = "text-[11px] font-extrabold uppercase tracking-wide text-ink/35 px-2.5 mb-1";
@@ -18,6 +19,11 @@ const GROUP_LABEL = "text-[11px] font-extrabold uppercase tracking-wide text-ink
 export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onLogout }) {
   const { user, lv, coins, stars } = vm;
   const className = vm.className || (kid?.grade ? `Lớp ${kid.grade}` : "");
+  /* Nhân vật cho vòng tròn sidebar: sprite Bản 3 đã chọn, chưa chọn thì
+   * Người Gốc mặc định (bé gái nếu thân đã lưu là thân nữ). */
+  const avatarState = vm.outfit.avatar.value;
+  const sidebarSpriteId = avatarState?.pixelCharacter
+    || (String(avatarState?.body || "").includes("girl") ? "base_girl" : "base_boy");
 
   return (
     <aside
@@ -27,39 +33,43 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
     >
       {/* ── Danh tính bé ── */}
       <div className="flex flex-col items-center text-center">
-        {/* Avatar sidebar: vòng tròn TO ở giữa, cắt đúng TÂM MẶT của
-          * nhân vật (Nguyên chốt 2026-12-09: bản trước mặt bị lệch hẳn
-          * xuống góc phải-dưới). Sân khấu SVG của bé là 512×700 và MỌI
-          * thân người đều có mắt tại (224/288, 210) — đã đo đủ 40 thân —
-          * nên tâm mặt là (256, 210): vẽ sân khấu ở size 320 (tỉ lệ
-          * 0.625) rồi đặt tuyệt đối sao cho tâm mặt trùng tâm vòng tròn
-          * 136px: left = 68 − 256×0.625 = −92, top = 68 − 210×0.625 ≈
-          * −63. Sprite Bản 3 giữ khung đã kiểm chứng (size 184, canh
-          * giữa tuyệt đối left −24, top −4). */}
+        {/* Avatar sidebar: vòng tròn TO ở giữa, CHỈ hiện nhân vật 2D
+          * Bản 3 (sprite) — Nguyên chốt 2026-12-09: phần SVG body cũ
+          * đã COMMENT lại ở dưới, không hiện ở sidebar nữa (lúc load
+          * trang nó cứ hiện mặt SVG cũ, lại còn lệch tâm). Bé đã chọn
+          * Bản 3 thì hiện đúng nhân vật đó; chưa chọn thì hiện Người
+          * Gốc mặc định (bé gái theo thân đã lưu, còn lại bé trai).
+          * Khung sprite là hình vuông 900×900, nhân vật đứng giữa
+          * khung (tâm ngang 450) và mặt ở ~34% chiều cao khung (đo từ
+          * base-box của Người Gốc: thân y 216–835, tâm mặt ≈ y 306) →
+          * phóng khung lên 170% vòng tròn (231px) và đặt tuyệt đối:
+          * left 50% + translateX(−50%) cho tâm ngang trùng nhau, top
+          * = 68 − 0.34×231 ≈ −10 cho tâm mặt rơi đúng tâm vòng tròn. */}
         <div className="relative shrink-0">
           <div
             className="relative overflow-hidden rounded-full"
             style={{ width: 136, height: 136, border: "3px solid var(--accent)", background: "var(--stage, var(--bg))" }}
           >
+            <PixelSprite
+              character={sidebarSpriteId}
+              clip="idle"
+              fluid
+              style={{ position: "absolute", width: 231, maxWidth: "none", left: "50%", top: -10, transform: "translateX(-50%)" }}
+              label={`Avatar ${outfitName("avatar", vm.outfit.avatar.value)}`}
+            />
+            {/* SVG body cũ — COMMENT theo yêu cầu của Nguyên 2026-12-09,
+              * muốn dùng lại thì bỏ comment khối này (và xoá khối sprite
+              * ở trên):
             {vm.outfit.avatar.value?.pixelCharacter ? (
               <div className="absolute" style={{ left: -24, top: -4 }}>
-                <DressUpAvatar
-                  kind="avatar"
-                  state={vm.outfit.avatar.value}
-                  size={184}
-                  label={`Avatar ${outfitName("avatar", vm.outfit.avatar.value)}`}
-                />
+                <DressUpAvatar kind="avatar" state={vm.outfit.avatar.value} size={184} />
               </div>
             ) : (
               <div className="absolute" style={{ left: -92, top: -63 }}>
-                <DressUpAvatar
-                  kind="avatar"
-                  state={vm.outfit.avatar.value}
-                  size={320}
-                  label={`Avatar ${outfitName("avatar", vm.outfit.avatar.value)}`}
-                />
+                <DressUpAvatar kind="avatar" state={vm.outfit.avatar.value} size={320} />
               </div>
             )}
+            */}
           </div>
           <LevelBadge lv={lv} />
         </div>
