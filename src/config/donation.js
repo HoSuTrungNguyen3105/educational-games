@@ -16,6 +16,9 @@ export const DONATION = {
   bank: "Cake by VPBank",
   holder: "HO SU TRUNG NGUYEN",
   accountNo: "0905413169",
+  /** Số câu đố toán phải giải đúng trước khi hiện QR (cổng chống bấm
+   * nhầm của bản modal gốc — Nguyên chốt giữ lại 2026-12-09). */
+  questionCount: 2,
   /** Lời nhắn hiện dưới cùng của modal. */
   note: "Cảm ơn bạn! Mọi khoản ủng hộ đều giúp EduPlay có thêm trò chơi và bài học mới cho các bé.",
   /** Các mức ủng hộ — `content` là nội dung chuyển khoản (không dấu,
