@@ -4,23 +4,25 @@
  *
  *   Bước 1  Giải câu đố phép tính — sai thì báo và không qua được
  *           (Nguyên chốt giữ lại bước này 2026-12-09).
- *   Bước 2  Giải đúng hết → modal Donate theo mẫu Nguyên gửi: nền
- *           tối, cột trái 4 mức ủng hộ chọn một, cột phải mã QR
- *           trong thẻ trắng, dưới là bảng thông tin ngân hàng có
- *           nút sao chép. Chọn mức nào QR đổi sang mã VietQR động
- *           của mức đó (nhúng sẵn số tiền + nội dung).
+ *   Bước 2  Giải đúng hết → modal Donate: 4 mức ủng hộ chọn một ở
+ *           cột trái, mã QR trong thẻ trắng ở cột phải, dưới là
+ *           bảng thông tin ngân hàng có nút sao chép. Chọn mức nào
+ *           QR đổi sang mã VietQR động của mức đó (nhúng sẵn số
+ *           tiền + nội dung). Bố cục theo modal mẫu Nguyên gửi,
+ *           THEME HỒNG TRẮNG giống thẻ câu đố (Nguyên chốt 2026-12-09).
  *
  * Thông tin tài khoản + các mức nằm ở `src/config/donation.js`, ảnh
  * QR ở `src/assets/donate/`.
  *
- * Căn giữa: modal TỰ dựng lớp phủ của nó (fixed inset-0 + flex
- * items/justify-center). Trước đây nó mượn class `gq-scrim` nhưng
- * class đó KHÔNG có rule CSS nền ở đâu cả (chỉ được nhắc trong khối
- * reduced-motion của home-gq.css) nên modal hiện thành một khối
- * thường trong trang chứ không nổi giữa màn hình — Nguyên bắt lỗi
- * 2026-12-09.
+ * Căn giữa + phủ kín màn hình: modal render qua createPortal ra
+ * document.body và tự dựng lớp phủ fixed inset-0. Trước đây nó mượn
+ * class `gq-scrim` (không có rule CSS nền ở đâu cả) nên hiện thành
+ * khối thường trong trang; bản fixed đầu tiên vẫn bị một khoảng
+ * trắng ở mép trên vì trang Hồ sơ có khung bọc tạo containing block
+ * cho phần tử fixed — portal ra body thoát hẳn khung đó.
  */
 
+import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
 import { Check, Coffee, Copy, Heart, Soup, UtensilsCrossed, X } from "lucide-react";
 import { DONATION, formatVnd } from "../../config/donation.js";
@@ -55,9 +57,9 @@ export default function DonateModal({ onClose }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+      className="fixed inset-0 z-[120] flex items-center justify-center p-4"
       style={{ background: "rgba(12,12,18,.62)", backdropFilter: "blur(3px)" }}
       onClick={onClose}
     >
@@ -66,7 +68,8 @@ export default function DonateModal({ onClose }) {
       ) : (
         <DonateCard onClose={onClose} />
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -153,7 +156,7 @@ function QuizCard({ onSolved, onClose }) {
   );
 }
 
-/* ── Bước 2: modal Donate theo mẫu (tối, mức + QR + thông tin) ────── */
+/* ── Bước 2: modal Donate (theme HỒNG TRẮNG như thẻ câu đố) ──────── */
 function DonateCard({ onClose }) {
   const [tierId, setTierId] = useState(DONATION.tiers[0].id);
   const [copied, setCopied] = useState("");
@@ -172,83 +175,91 @@ function DonateCard({ onClose }) {
       onClick={(e) => e.stopPropagation()}
       role="dialog"
       aria-label="Ủng hộ cho web"
-      className="w-full max-w-[680px] rounded-[28px] p-6 shadow-2xl max-h-[92vh] overflow-y-auto"
-      style={{ background: "#17171c", color: "#f4f4f5", border: "1px solid rgba(255,255,255,.08)" }}
+      className="w-full max-w-[680px] rounded-3xl bg-white shadow-2xl overflow-hidden max-h-[92vh] overflow-y-auto"
+      style={{ color: "var(--ink)" }}
     >
-      {/* đầu */}
-      <div className="flex items-center justify-between mb-5">
-        <p className="font-display text-xl font-extrabold">Donate</p>
+      {/* đầu — dải hồng như thẻ câu đố */}
+      <div className="flex items-center justify-between px-5 py-4"
+        style={{ background: "linear-gradient(120deg,#ff6fb5,#ff9ec7)" }}>
+        <div className="flex items-center gap-2 text-white">
+          <Heart className="w-5 h-5" fill="currentColor" />
+          <div>
+            <p className="font-display font-extrabold leading-tight">Donate</p>
+            <p className="text-[11px] opacity-90">Cảm ơn bạn đã ủng hộ EduPlay!</p>
+          </div>
+        </div>
         <button onClick={onClose} aria-label="Đóng"
-          className="rounded-full p-1.5 text-white/50 hover:text-white hover:bg-white/10 transition">
-          <X className="w-5 h-5" />
-        </button>
+          className="text-white/90 hover:text-white"><X className="w-5 h-5" /></button>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-[1fr_232px]">
-        {/* các mức ủng hộ */}
-        <div className="space-y-2.5" role="radiogroup" aria-label="Mức ủng hộ">
-          {DONATION.tiers.map((t) => {
-            const Icon = TIER_ICONS[t.id] || Soup;
-            const active = t.id === tierId;
-            return (
-              <button
-                key={t.id}
-                role="radio"
-                aria-checked={active}
-                onClick={() => setTierId(t.id)}
-                className="w-full flex items-center gap-3 rounded-2xl px-4 py-3.5 text-left transition active:scale-[.99]"
-                style={{
-                  border: `1.5px solid ${active ? "#8b5cf6" : "rgba(255,255,255,.09)"}`,
-                  background: active ? "rgba(139,92,246,.13)" : "rgba(255,255,255,.02)",
-                }}
-              >
-                <Icon className="w-5 h-5 shrink-0" style={{ color: active ? "#a78bfa" : "rgba(255,255,255,.45)" }} />
-                <span className="flex-1 min-w-0 font-bold text-[15px]">{t.label}</span>
-                <span className="shrink-0 text-sm font-semibold" style={{ color: "rgba(255,255,255,.55)" }}>
-                  {formatVnd(t.amount)}
-                </span>
-                <span
-                  className="shrink-0 grid place-items-center w-[22px] h-[22px] rounded-full"
+      <div className="p-5">
+        <div className="grid gap-5 sm:grid-cols-[1fr_232px]">
+          {/* các mức ủng hộ */}
+          <div className="space-y-2.5" role="radiogroup" aria-label="Mức ủng hộ">
+            {DONATION.tiers.map((t) => {
+              const Icon = TIER_ICONS[t.id] || Soup;
+              const active = t.id === tierId;
+              return (
+                <button
+                  key={t.id}
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => setTierId(t.id)}
+                  className="w-full flex items-center gap-3 rounded-2xl px-4 py-3.5 text-left transition active:scale-[.99]"
                   style={{
-                    border: `2px solid ${active ? "#8b5cf6" : "rgba(255,255,255,.25)"}`,
-                    background: active ? "#8b5cf6" : "transparent",
+                    border: `1.5px solid ${active ? "#ff6fb5" : "var(--line)"}`,
+                    background: active ? "#fff0f6" : "#fff",
                   }}
                 >
-                  {active && <Check className="w-3.5 h-3.5 text-white" strokeWidth={3.5} />}
-                </span>
-              </button>
-            );
-          })}
+                  <Icon className="w-5 h-5 shrink-0" style={{ color: active ? "#f43f8e" : "rgba(30,27,40,.38)" }} />
+                  <span className="flex-1 min-w-0 font-bold text-[15px]">{t.label}</span>
+                  <span className="shrink-0 text-sm font-semibold text-ink/50">
+                    {formatVnd(t.amount)}
+                  </span>
+                  <span
+                    className="shrink-0 grid place-items-center w-[22px] h-[22px] rounded-full"
+                    style={{
+                      border: `2px solid ${active ? "#ff6fb5" : "rgba(30,27,40,.25)"}`,
+                      background: active ? "#ff6fb5" : "transparent",
+                    }}
+                  >
+                    {active && <Check className="w-3.5 h-3.5 text-white" strokeWidth={3.5} />}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* QR của mức đang chọn */}
+          <div className="relative self-start rounded-3xl bg-white p-3.5"
+            style={{ border: "2px solid var(--line)" }}>
+            <img
+              src={TIER_QR[tier.id]}
+              alt={`Mã QR ủng hộ ${formatVnd(tier.amount)}`}
+              className="w-full h-auto block"
+              draggable={false}
+            />
+            <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 grid place-items-center w-9 h-9 rounded-full bg-white shadow-md">
+              <Heart className="w-5 h-5" style={{ color: "#ff4d6d" }} fill="currentColor" />
+            </span>
+          </div>
         </div>
 
-        {/* QR của mức đang chọn */}
-        <div className="relative self-start rounded-3xl bg-white p-3.5 shadow-lg">
-          <img
-            src={TIER_QR[tier.id]}
-            alt={`Mã QR ủng hộ ${formatVnd(tier.amount)}`}
-            className="w-full h-auto block"
-            draggable={false}
-          />
-          <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 grid place-items-center w-9 h-9 rounded-full bg-white shadow-md">
-            <Heart className="w-5 h-5" style={{ color: "#ff4d6d" }} fill="currentColor" />
-          </span>
-        </div>
+        {/* thông tin chuyển khoản */}
+        <dl
+          className="mt-5 rounded-2xl overflow-hidden"
+          style={{ border: "1px solid var(--line)", background: "var(--bg)" }}
+        >
+          <Row first label="Ngân hàng" value={DONATION.bank} />
+          <Row label="Số tài khoản" value={DONATION.accountNo} onCopy={copy} copyKey="stk" copied={copied} />
+          <Row label="Chủ tài khoản" value={DONATION.holder} />
+          <Row label="Nội dung" value={tier.content} onCopy={copy} copyKey="nd" copied={copied} />
+        </dl>
+
+        <p className="mt-4 text-xs leading-relaxed text-ink/55">
+          {DONATION.note}
+        </p>
       </div>
-
-      {/* thông tin chuyển khoản */}
-      <dl
-        className="mt-5 rounded-2xl overflow-hidden"
-        style={{ border: "1px solid rgba(255,255,255,.09)", background: "rgba(255,255,255,.02)" }}
-      >
-        <Row first label="Ngân hàng" value={DONATION.bank} />
-        <Row label="Số tài khoản" value={DONATION.accountNo} onCopy={copy} copyKey="stk" copied={copied} />
-        <Row label="Chủ tài khoản" value={DONATION.holder} />
-        <Row label="Nội dung" value={tier.content} onCopy={copy} copyKey="nd" copied={copied} />
-      </dl>
-
-      <p className="mt-4 text-xs leading-relaxed" style={{ color: "rgba(255,255,255,.4)" }}>
-        {DONATION.note}
-      </p>
     </div>
   );
 }
@@ -257,16 +268,16 @@ function Row({ label, value, onCopy, copyKey, copied, first }) {
   return (
     <div
       className="flex items-center gap-3 px-4 py-3"
-      style={first ? undefined : { borderTop: "1px solid rgba(255,255,255,.06)" }}
+      style={first ? undefined : { borderTop: "1px solid var(--line)" }}
     >
-      <dt className="w-28 shrink-0 text-[13px]" style={{ color: "rgba(255,255,255,.45)" }}>{label}</dt>
+      <dt className="w-28 shrink-0 text-[13px] font-bold text-ink/50">{label}</dt>
       <dd className="flex-1 min-w-0 font-bold text-[15px] break-all">{value}</dd>
       {onCopy && (
         <button
           onClick={() => onCopy(value, copyKey)}
           aria-label={`Sao chép ${label}`}
-          className="shrink-0 rounded-lg p-1.5 transition hover:bg-white/10"
-          style={{ color: copied === copyKey ? "#34d399" : "rgba(255,255,255,.4)" }}
+          className="shrink-0 rounded-lg p-1.5 transition hover:bg-ink/5"
+          style={{ color: copied === copyKey ? "#059669" : "rgba(30,27,40,.4)" }}
         >
           {copied === copyKey ? <IconCheck className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
         </button>
