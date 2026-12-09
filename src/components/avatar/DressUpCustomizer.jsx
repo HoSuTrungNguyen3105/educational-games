@@ -130,13 +130,17 @@ function SpriteStage({ character }) {
   return (
     <div className="relative h-full w-full overflow-hidden">
       <div className="absolute inset-0 flex items-center justify-center">
-        <div className="w-full px-1" style={{ transform: `translateX(${x}px) scaleX(${dir})`, transition: "transform 60ms linear" }}>
-          {/* fluid: sprite nở theo bề ngang sân khấu → nhân vật full
-            * khung, to hết cỡ thay vì cao cố định 300px như trước. */}
+        <div className="w-full px-1" style={{ transform: `translateX(${x}px) scaleX(${dir}) scale(1.15)`, transition: "transform 60ms linear" }}>
+          {/* fluid: sprite nở theo bề ngang sân khấu; scale 1.15 phóng
+            * thêm một cỡ cho nhân vật bự (Nguyên chốt 2026-12-09) —
+            * nhân với scaleX(dir) nên lật hướng vẫn đều hai trục.
+            * prefetchClips: nạp sẵn sheet walk/jump để bấm nút là chạy
+            * ngay, không chờ tải. */}
           <PixelSprite
             character={character}
             clip={clip}
             fluid
+            prefetchClips
             onEnd={() => setClip(auto ? "walk" : "idle")}
           />
         </div>
@@ -339,7 +343,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
               thú cưng giữ cách vẽ SVG trực tiếp như cũ. */}
           {kind === "avatar" ? (
             <div
-              className="relative shrink-0 h-[30vh] sm:h-[36vh] md:h-auto md:w-[44%] md:max-w-md p-3 md:p-5 md:border-r md:border-black/10 select-none"
+              className="relative shrink-0 h-[30vh] sm:h-[36vh] md:h-auto md:w-[48%] md:max-w-lg p-3 md:p-5 md:border-r md:border-black/10 select-none"
               style={{ background: "var(--bg)", borderBottom: "1px solid var(--line)", touchAction: "pan-y" }}
               onPointerDown={stagePointerDown}
               onPointerMove={stagePointerMove}
@@ -399,7 +403,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
             </div>
           ) : (
             <div
-              className="shrink-0 h-[30vh] sm:h-[36vh] md:h-auto md:w-[44%] md:max-w-md flex items-center justify-center p-3 md:p-5 md:border-r md:border-black/10"
+              className="shrink-0 h-[30vh] sm:h-[36vh] md:h-auto md:w-[48%] md:max-w-lg flex items-center justify-center p-3 md:p-5 md:border-r md:border-black/10"
               style={{ background: "var(--bg)", borderBottom: "1px solid var(--line)" }}
             >
               {mode === "v3" || draft.pixelCharacter ? (
