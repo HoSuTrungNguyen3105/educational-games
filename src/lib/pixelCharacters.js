@@ -227,7 +227,9 @@ export function normalizePixelMeta(meta, base) {
       });
     }
     clips[name] = {
-      sheetUrl: base + c.sheet,
+      // Sheet có thể là URL tuyệt đối (vd metadata đặt ngay trong app
+      // nhưng ảnh vẫn ở repo forge) — khi đó dùng thẳng, không cộng base.
+      sheetUrl: /^https?:\/\//i.test(c.sheet) ? c.sheet : base + c.sheet,
       sheetW: Number(sheetSize[0]) || fw * count,
       sheetH: Number(sheetSize[1]) || fh,
       frameW: fw,

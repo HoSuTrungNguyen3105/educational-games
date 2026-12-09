@@ -197,10 +197,25 @@ export default function ServerWakeBanner({
         >
             <div className="wake-card">
                 {/* Nhân vật pixel Sao Vàng (star_mascot của agent-sprite-forge)
-                  * chạy clip walk. CHỈ hiện pixel — không fallback SVG vẽ
-                  * tay nữa (Nguyên chốt 2026-12-09): lúc sprite chưa nạp
-                  * xong thì chỗ này để trống. */}
-                <PixelSprite character="star_mascot" clip="walk" height={140} />
+                  * chạy clip walk. metadata.json nay nằm ngay trong app
+                  * (public/sprites/characters/star_mascot/) và index.html
+                  * preload sẵn cả metadata lẫn sheet nên hiện gần như tức
+                  * thì; trong tích tắc chờ sheet thì hiện KHUNG HÌNH PIXEL
+                  * THẬT đầu tiên của clip walk làm fallback — vẫn là ảnh
+                  * pixel, không phải SVG vẽ tay (bản SVG cũ đã bỏ hẳn ở
+                  * #262). */}
+                <PixelSprite
+                    character="star_mascot"
+                    clip="walk"
+                    height={140}
+                    fallback={(
+                        <img
+                            src="https://raw.githubusercontent.com/HoSuTrungNguyen3105/agent-sprite-forge_clone/main/output/characters/test-character/frames/walk/walk_0.png"
+                            alt=""
+                            style={{ height: 140, width: "auto", imageRendering: "pixelated" }}
+                        />
+                    )}
+                />
                 {failed ? (
                     <>
                         <p className="wake-quote">Chưa kết nối được máy chủ.</p>
