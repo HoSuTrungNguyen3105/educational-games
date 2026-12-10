@@ -64,7 +64,7 @@ function maybeClearRefreshCookie(res, req) {
 
 router.post("/login", async (req, res, next) => {
   try {
-    const { username, password, identifier } = req.body || {};
+    const { username, password, identifier, portal } = req.body || {};
     const id = identifier || username;
     if (!id || !password) {
       return sendError(res, "Vui lòng nhập tên đăng nhập/email và mật khẩu", 400);
@@ -74,6 +74,27 @@ router.post("/login", async (req, res, next) => {
       // Đăng nhập thất bại cũng ghi lại (không có mật khẩu trong log) để truy vết dò tài khoản.
       audit({ req, action: AUDIT.LOGIN_FAIL, target: String(id).slice(0, 60), result: "fail", message: "Sai tên đăng nhập hoặc mật khẩu" }).catch(() => {});
       return sendError(res, "Sai tên đăng nhập hoặc mật khẩu", 401);
+    }
+
+    // Cổng đăng nhập theo vai trò (Nguyên chốt 2026-12-11): ngoài trang
+    // chủ chỉ học sinh đăng nhập được; phụ huynh qua trang Phụ huynh
+    // (/parent); quản trị + giáo viên qua trang Quản trị (/admin-login).
+    // Client gửi `portal` theo trang đang đứng; không gửi (client cũ/API
+    // trực tiếp) thì giữ hành vi cũ. Sai cổng → 403, KHÔNG cấp token.
+    const PORTAL_ROLES = {
+      student: ["student"],
+      parent: ["parent"],
+      admin: ["admin", "teacher"],
+    };
+    if (portal && PORTAL_ROLES[portal] && !PORTAL_ROLES[portal].includes(user.role)) {
+      const guide = {
+        parent: "Tài khoản phụ huynh vui lòng đăng nhập tại trang Phụ huynh",
+        admin: "Tài khoản quản trị/giáo viên vui lòng đăng nhập tại trang Quản trị",
+        teacher: "Tài khoản quản trị/giáo viên vui lòng đăng nhập tại trang Quản trị",
+        student: "Tài khoản học sinh vui lòng đăng nhập tại trang chủ",
+      }[user.role] || "Tài khoản không thuộc cổng đăng nhập này";
+      audit({ req, action: AUDIT.LOGIN_FAIL, target: String(id).slice(0, 60), result: "fail", message: `Sai cổng đăng nhập: role=${user.role} portal=${portal}` }).catch(() => {});
+      return sendError(res, guide, 403);
     }
 
     const token = signToken(user);

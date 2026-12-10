@@ -154,8 +154,8 @@ function App() {
 
   const { playGame, loadingGame, selectGame, coopSession } = useGameLoader(route);
 
-  const handleLogin = async (identifier, password) => {
-    const u = await login(identifier, password);
+  const handleLogin = async (identifier, password, portal) => {
+    const u = await login(identifier, password, portal);
     setShowUserLogin(false);
     setShowUserRegister(false);
     return u;
@@ -226,6 +226,12 @@ function App() {
     if (user?.role === "parent" && route.name === "home") navigate("/parent");
   }, [user, route.name]);
 
+  /* Đã đăng nhập quản trị/giáo viên mà vào lại trang đăng nhập quản trị
+   * thì đi thẳng dashboard. */
+  useEffect(() => {
+    if (user && canAccessDashboard(user.role) && route.name === "login-admin") navigate("/dashboard");
+  }, [user, route.name]);
+
   const renderStudent = () => {
     if (loadingGame) {
       return (
@@ -294,8 +300,11 @@ function App() {
     ),
     parent: () => (
       <RouteShell toast={toast} showBack={false}>
-        <ParentPage userAuth={userAuth} onLogin={handleLogin} onLogout={handleLogout} onUserLogin={() => setShowUserLogin(true)} showToast={showToast} />
+        <ParentPage userAuth={userAuth} onLogin={handleLogin} onLogout={handleLogout} showToast={showToast} />
       </RouteShell>
+    ),
+    "login-admin": () => (
+      <LoginScreen onBack={() => navigate("/")} onLogin={handleLogin} showToast={showToast} />
     ),
     "my-coins": () => (
       <RouteShell toast={toast} showBack={false}>
@@ -347,9 +356,16 @@ function App() {
     // Trang phân tích học tập bằng AI — yêu cầu đăng nhập vì AI Service xác thực token.
     "ai-learning": () => {
       if (!userAuth) {
+        // Trang của học sinh → đăng nhập qua cổng học sinh ở trang chủ.
         return (
           <RouteShell toast={toast}>
-            <LoginScreen onBack={() => navigate("/")} onLogin={handleLogin} showToast={showToast} />
+            <div className="max-w-md mx-auto px-4 py-16 text-center">
+              <h2 className="font-display text-2xl text-ink mb-2">Đăng nhập để xem phân tích học tập</h2>
+              <p className="text-sm text-[#8A7C63] mb-5">Trang này dành cho học sinh đã đăng nhập.</p>
+              <button onClick={() => setShowUserLogin(true)} className="px-5 py-2.5 rounded-full bg-teal text-white font-semibold">
+                Đăng nhập học sinh
+              </button>
+            </div>
           </RouteShell>
         );
       }

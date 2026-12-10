@@ -71,11 +71,28 @@ function SectionTitle({ icon, children, sub }) {
 }
 
 // ── Chưa đăng nhập: giới thiệu + đăng ký phụ huynh ────────────────────────
-function ParentRegister({ onLogin, onUserLogin, showToast }) {
+function ParentRegister({ onLogin, showToast }) {
+  const [tab, setTab] = useState("login");
   const [form, setForm] = useState({ name: "", username: "", password: "", linkCode: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  // Cổng phụ huynh (Nguyên chốt 2026-12-11): phụ huynh chỉ đăng nhập
+  // tại trang này; backend chặn tài khoản khác vai trò ở cổng parent.
+  async function submitLogin(e) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await onLogin(form.username.trim(), form.password, "parent");
+      if (showToast) showToast("Đăng nhập thành công", "success");
+    } catch (err) {
+      setError(err.message || "Đăng nhập thất bại, vui lòng thử lại.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function submit(e) {
     e.preventDefault();
@@ -90,7 +107,7 @@ function ParentRegister({ onLogin, onUserLogin, showToast }) {
       });
       if (showToast) showToast("Đăng ký phụ huynh thành công", "success");
       // Đăng nhập ngay bằng chính thông tin vừa đăng ký.
-      if (onLogin) await onLogin(form.username.trim(), form.password);
+      if (onLogin) await onLogin(form.username.trim(), form.password, "parent");
     } catch (err) {
       setError(err.message || "Đăng ký thất bại, vui lòng thử lại.");
     } finally {
@@ -134,20 +151,56 @@ function ParentRegister({ onLogin, onUserLogin, showToast }) {
           </div>
         </div>
 
-        <form onSubmit={submit} className={`${cardCls} p-5 md:p-6 space-y-3 self-start w-full`}>
-          <h2 className="font-display text-xl text-[#1E293B]">Đăng ký tài khoản phụ huynh</h2>
-          <input value={form.name} onChange={set("name")} placeholder="Họ tên phụ huynh" className={inputCls} required />
-          <input value={form.username} onChange={set("username")} placeholder="Tên đăng nhập" className={inputCls} required autoComplete="username" />
-          <input value={form.password} onChange={set("password")} placeholder="Mật khẩu (ít nhất 6 ký tự)" type="password" className={inputCls} required autoComplete="new-password" />
-          <input value={form.linkCode} onChange={set("linkCode")} placeholder="Mã liên kết của con (6 số, không bắt buộc)" inputMode="numeric" maxLength={6} className={inputCls} />
-          {error && <p className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold">{error}</p>}
-          <button type="submit" disabled={busy} className={`${btnPrimary} w-full`}>
-            {busy ? "Đang đăng ký..." : "Đăng ký tài khoản phụ huynh"}
-          </button>
-          <button type="button" onClick={onUserLogin} className="w-full text-center text-sm font-semibold text-[#3B82F6]">
-            Đã có tài khoản? Đăng nhập
-          </button>
-        </form>
+        <div className={`${cardCls} p-5 md:p-6 self-start w-full`}>
+          <div className="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-slate-100 mb-4" role="tablist" aria-label="Đăng nhập hoặc đăng ký phụ huynh">
+            {[
+              { key: "login", label: "Đăng nhập" },
+              { key: "register", label: "Đăng ký" },
+            ].map(({ key, label }) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={tab === key}
+                onClick={() => { setTab(key); setError(""); }}
+                className={`py-2 rounded-xl text-sm font-bold transition ${tab === key ? "bg-white text-[#1E293B] shadow" : "text-[#64748B]"}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {tab === "login" ? (
+            <form onSubmit={submitLogin} className="space-y-3">
+              <h2 className="font-display text-xl text-[#1E293B]">Đăng nhập phụ huynh</h2>
+              <input value={form.username} onChange={set("username")} placeholder="Tên đăng nhập" className={inputCls} required autoComplete="username" />
+              <input value={form.password} onChange={set("password")} placeholder="Mật khẩu" type="password" className={inputCls} required autoComplete="current-password" />
+              {error && <p className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold">{error}</p>}
+              <button type="submit" disabled={busy} className={`${btnPrimary} w-full`}>
+                {busy ? "Đang đăng nhập..." : "Đăng nhập"}
+              </button>
+              <p className="text-center text-sm text-[#64748B]">
+                Chưa có tài khoản?{" "}
+                <button type="button" onClick={() => { setTab("register"); setError(""); }} className="font-semibold text-[#3B82F6]">Đăng ký ngay</button>
+              </p>
+            </form>
+          ) : (
+            <form onSubmit={submit} className="space-y-3">
+              <h2 className="font-display text-xl text-[#1E293B]">Đăng ký tài khoản phụ huynh</h2>
+              <input value={form.name} onChange={set("name")} placeholder="Họ tên phụ huynh" className={inputCls} required />
+              <input value={form.username} onChange={set("username")} placeholder="Tên đăng nhập" className={inputCls} required autoComplete="username" />
+              <input value={form.password} onChange={set("password")} placeholder="Mật khẩu (ít nhất 6 ký tự)" type="password" className={inputCls} required autoComplete="new-password" />
+              <input value={form.linkCode} onChange={set("linkCode")} placeholder="Mã liên kết của con (6 số, không bắt buộc)" inputMode="numeric" maxLength={6} className={inputCls} />
+              {error && <p className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold">{error}</p>}
+              <button type="submit" disabled={busy} className={`${btnPrimary} w-full`}>
+                {busy ? "Đang đăng ký..." : "Đăng ký tài khoản phụ huynh"}
+              </button>
+              <p className="text-center text-sm text-[#64748B]">
+                Đã có tài khoản?{" "}
+                <button type="button" onClick={() => { setTab("login"); setError(""); }} className="font-semibold text-[#3B82F6]">Đăng nhập</button>
+              </p>
+            </form>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -924,11 +977,11 @@ function StudentLink() {
   );
 }
 
-export default function ParentPage({ userAuth, onLogin, onLogout, onUserLogin, showToast }) {
+export default function ParentPage({ userAuth, onLogin, onLogout, showToast }) {
   const user = userAuth?.user || null;
 
   if (!user) {
-    return <ParentRegister onLogin={onLogin} onUserLogin={onUserLogin} showToast={showToast} />;
+    return <ParentRegister onLogin={onLogin} showToast={showToast} />;
   }
   if (user.role === "parent") {
     return <ParentHome user={user} showToast={showToast} onLogout={onLogout} />;

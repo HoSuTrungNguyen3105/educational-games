@@ -77,10 +77,10 @@ export const useUserAuthStore = create((set, get) => ({
     }
   },
 
-  login: async (identifier, password) => {
+  login: async (identifier, password, portal) => {
     set({ isLoading: true, error: null });
     try {
-      const result = await authService.login(identifier, password);
+      const result = await authService.login(identifier, password, portal);
       if (result?.user) {
         const user = result.user;
         set({ user, isLoading: false });

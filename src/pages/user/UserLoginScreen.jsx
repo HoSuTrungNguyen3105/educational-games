@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { PasswordInput, PrimaryButton } from "../../components/ui";
+import { navigate } from "../../lib/router.js";
 
 export default function UserLoginScreen({ onBack, onLogin, onGoRegister, showToast }) {
   const [identifier, setIdentifier] = useState("");
@@ -16,7 +17,10 @@ export default function UserLoginScreen({ onBack, onLogin, onGoRegister, showToa
     setLoading(true);
     setError(null);
     try {
-      await onLogin(identifier.trim(), password);
+      // Cổng học sinh (Nguyên chốt 2026-12-11): ngoài trang chủ chỉ học
+      // sinh đăng nhập được; phụ huynh/quản trị bị backend chặn kèm
+      // hướng dẫn về đúng trang của mình.
+      await onLogin(identifier.trim(), password, "student");
       showToast(`Đăng nhập thành công!`);
     } catch (err) {
       setError(err.message || "Đăng nhập thất bại");
@@ -67,6 +71,20 @@ export default function UserLoginScreen({ onBack, onLogin, onGoRegister, showToa
                 Đăng ký ngay
               </button>
             </p>
+          </div>
+          <div className="mt-5 pt-4 border-t border-ink/10 flex items-center justify-between text-sm">
+            <button
+              onClick={() => { onBack(); navigate("/parent"); }}
+              className="text-teal font-semibold hover:underline"
+            >
+              Phụ huynh đăng nhập
+            </button>
+            <button
+              onClick={() => { onBack(); navigate("/admin-login"); }}
+              className="text-teal font-semibold hover:underline"
+            >
+              Quản trị đăng nhập
+            </button>
           </div>
         </div>
       </div>

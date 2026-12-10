@@ -133,17 +133,18 @@ async function callBackend(path, options = {}) {
  */
 router.post("/login", async (req, res) => {
   try {
-    const { username, password, identifier } = req.body || {};
+    const { username, password, identifier, portal } = req.body || {};
     const id = identifier || username;
     
     if (!id || !password) {
       return sendError(res, "Vui lòng nhập tên đăng nhập/email và mật khẩu", 400);
     }
     
-    // Call backend login
+    // Call backend login — kèm `portal` để backend chặn sai cổng vai trò
+    // (học sinh / phụ huynh / quản trị, xem routes/auth.js phía API).
     const { status, data } = await callBackend("/auth/login", {
       method: "POST",
-      body: { username: id, password },
+      body: { username: id, password, ...(portal ? { portal } : {}) },
     });
     
 const backendData = data?.data || data;
