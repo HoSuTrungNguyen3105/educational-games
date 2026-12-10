@@ -91,6 +91,11 @@ const ROUTES = [
   { name: "admin-ai-manage", pattern: "/dashboard/ai-manage" },
   { name: "admin-novel-reader", pattern: "/dashboard/novel-reader" },
   { name: "admin-reminders", pattern: "/dashboard/reminders" },
+  // Trung tâm gửi thông báo + cảnh báo học sinh + điểm danh lớp
+  // (Nguyên giao 2026-12-11, 3 mục ưu tiên phía admin).
+  { name: "admin-notifications", pattern: "/dashboard/notifications" },
+  { name: "admin-student-alerts", pattern: "/dashboard/student-alerts" },
+  { name: "admin-attendance", pattern: "/dashboard/attendance" },
   { name: "admin-profile", pattern: "/dashboard/profile" },
 
   // ── User / Social ──

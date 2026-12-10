@@ -1,8 +1,21 @@
 import { Router } from "express";
 import * as statsService from "../services/statsService.js";
+import { getStudentAlerts } from "../services/studentAlertService.js";
+import { sendSuccess, sendError } from "../utils/response.js";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 
 const router = Router();
+
+// GET /api/stats/student-alerts — học sinh cần chú ý (không hoạt động,
+// nhiều bài quá hạn, độ chính xác tụt mạnh). Admin mọi lớp, giáo viên
+// chỉ lớp mình phụ trách.
+router.get("/student-alerts", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
+  try {
+    sendSuccess(res, await getStudentAlerts(req.user));
+  } catch (e) {
+    return sendError(res, e.message || "Không tải được cảnh báo học sinh", e.status || 400);
+  }
+});
 
 router.get("/", authenticate, requireRoles("teacher", "admin"), async (req, res, next) => {
   try {
