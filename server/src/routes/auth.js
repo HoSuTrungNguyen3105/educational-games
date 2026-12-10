@@ -1,5 +1,6 @@
 import { Router } from "express";
-import { verifyCredentials, signToken, publicUser, registerUser, updateProfile, changePassword, getCoins, getWallet, adjustWallet, exchangeWallet, redeemAchievement, getXp, claimDailyStarGift, getTickets, addTickets, useTicket } from "../services/authService.js";
+import { verifyCredentials, signToken, publicUser, registerUser, updateProfile, changePassword, getCoins, getWallet, adjustWallet, exchangeWallet, redeemAchievement, getXp, claimDailyStarGift, getTickets, addTickets, useTicket, levelFromXp } from "../services/authService.js";
+import { sanitizeAvatar, sanitizePet, compactOutfit } from "../lib/outfitCatalog.js";
 import { authenticate, requireBff } from "../middleware/auth.js";
 import { sendSuccess, sendCreated, sendError } from "../utils/response.js";
 import { getByUser, XP_LEDGER_GAME_ID } from "../services/gameProgressService.js";
@@ -243,6 +244,9 @@ router.get("/me", authenticate, async (req, res) => {
     // addXp ghi vào. Mọi nơi hiển thị XP (Hồ sơ, Thành tựu qua /auth/me/xp,
     // danh sách người dùng) đều lấy đúng tổng này — xem getXp trong authService.
     const totalXP = games.reduce((s, g) => s + (g.experience || 0), 0);
+    // Cùng cấu trúc nền với publicUser (đăng nhập/PUT /me) rồi thêm phần
+    // chỉ GET /me có: roles/permissions/lớp/stats. Nguyên chốt
+    // 2026-12-10: JSON ngắn gọn, dễ nhìn — không còn field hệ cũ.
     sendSuccess(res, {
       id: req.user.sub,
       username: req.user.username,
@@ -255,26 +259,30 @@ router.get("/me", authenticate, async (req, res) => {
       // admin tạo trong trang Phân quyền) + quyền cơ bản:
       // ["games.view", "games.manage", "question_bank.edit", "chat", "profile", ...].
       permissions,
+      ...(req.user.role === "student" ? { studentCode: userDoc?.studentCode || null } : {}),
       coins,
       // Sao + XP (chuẩn) nằm ngay trên response — bản cũ thiếu `stars` khiến
       // trang Hồ sơ hiện 0 sao dù ví có sao (đã vá tạm ở frontend đợt 2, nay
       // backend trả đủ để client khỏi gọi thêm /me/wallet).
       stars: userDoc?.stars || 0,
       xp: totalXP,
-      createdAt: userDoc?.createdAt || null,
+      level: levelFromXp(totalXP),
       classId: userDoc?.classId || null,
       className: classInfo?.name || null,
       classCode: classInfo?.code || null,
-      // Bộ đồ avatar do game tạo avatar lưu (không phải avatarLoadout).
-      avatar: userDoc?.avatar || null,
-      // Thú cưng: `pet` = BỘ ĐỒ DressUp (look trong users.pet) — cùng
-      // kiểu với `avatar` ở trên, client đọc một kiểu duy nhất. Trạng
-      // thái nuôi pet (cấp/EXP/tên) ở GET /api/users/me/pet. Lỗi đọc
-      // look thì lùi về bộ đồ thô trong hồ sơ (client tự chuẩn hoá).
-      pet: petLook ?? (userDoc?.pet || null),
+      // Bộ đồ avatar/thú cưng bản gọn (c/m lên đầu, bỏ lớp null) — qua
+      // sanitize như publicUser để lựa chọn nhân vật luôn ra mã số.
+      avatar: compactOutfit(sanitizeAvatar(userDoc?.avatar), userDoc?.avatar?.updatedAt),
+      // Thú cưng: bộ đồ DressUp (`look` trong users.pet) — cùng kiểu với
+      // `avatar`. Trạng thái nuôi pet (cấp/EXP/tên) ở GET /api/users/me/pet.
+      // Lỗi đọc look thì lùi về bộ đồ thô trong hồ sơ (vẫn sanitize).
+      pet: petLook
+        ? compactOutfit(petLook, petLook.updatedAt)
+        : compactOutfit(sanitizePet(userDoc?.pet), userDoc?.pet?.updatedAt),
       // Lớp + giới tính của bé. `ageCode` là mã opaque, tuổi thật chỉ client biết.
       ageCode: userDoc?.ageCode || null,
       gender: userDoc?.gender || null,
+      createdAt: userDoc?.createdAt || null,
       stats: {
         totalPlays,
         totalXP,
@@ -284,7 +292,7 @@ router.get("/me", authenticate, async (req, res) => {
       // game đã có GET /api/users/me/games (trang Hồ sơ gọi riêng endpoint đó).
     });
   } catch {
-    sendSuccess(res, { id: req.user.sub, username: req.user.username, name: req.user.name, email: null, role: req.user.role, roles: [], permissions: [], coins: 0, stars: 0, xp: 0, createdAt: null, classId: null, className: null, classCode: null, avatar: null, pet: null, ageCode: null, gender: null, stats: { totalPlays: 0, totalXP: 0, gamesPlayed: 0 } });
+    sendSuccess(res, { id: req.user.sub, username: req.user.username, name: req.user.name, email: null, role: req.user.role, roles: [], permissions: [], coins: 0, stars: 0, xp: 0, level: 1, classId: null, className: null, classCode: null, avatar: null, pet: null, ageCode: null, gender: null, createdAt: null, stats: { totalPlays: 0, totalXP: 0, gamesPlayed: 0 } });
   }
 });
 

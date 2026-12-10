@@ -6,7 +6,7 @@ import { incrementExperience, getTotalExperience, XP_LEDGER_GAME_ID } from "./ga
 import { config } from "../config.js";
 import { REDEEM_ACHIEVEMENTS, findRedeemAchievement } from "../config/redeemCatalog.js";
 import { normalizeAgeCode, normalizeGender } from "../config/ageCodes.js";
-import { sanitizeAvatar, sanitizePet } from "../lib/outfitCatalog.js";
+import { sanitizeAvatar, sanitizePet, compactOutfit } from "../lib/outfitCatalog.js";
 
 import { uid } from "../utils/id.js";
 
@@ -66,26 +66,39 @@ export function verifyToken(token) {
   return payload;
 }
 
+/**
+ * Hình dạng user trả cho client — MỘT cấu trúc duy nhất cho đăng nhập /
+ * đăng ký / PUT /auth/me / đổi mật khẩu; GET /auth/me dùng cùng các field
+ * này rồi thêm roles/permissions/lớp/stats (xem routes/auth.js).
+ * Nguyên chốt 2026-12-10: ngắn gọn, dễ nhìn — đã bỏ `avatarLoadout` +
+ * `inventory` (hệ avatar cũ, endpoint /avatar/buy|save|inventory đã gỡ,
+ * client không còn đọc), bộ đồ trả bản gọn `compactOutfit`.
+ */
 export function publicUser(user) {
   return {
-    id: user.id, username: user.username, email: user.email || null,
-    name: user.name, role: user.role, coins: user.coins || 0, stars: user.stars || 0,
-    xp: user.xp || 0, level: levelFromXp(user.xp || 0),
-    avatarLoadout: user.avatarLoadout || null, inventory: user.inventory || [],
-    // Bộ đồ avatar + thú cưng chọn trong game "Tiệm thời trang cho Bé" /
-    // "Tiệm thay đồ thú cưng". Client cũng cache bản này ở localStorage.
-    // Qua sanitize để lựa chọn nhân vật 2D luôn ra đúng dạng MÃ SỐ
-    // (`c`/`m`) kể cả khi bản ghi trong DB còn dạng chữ đời cũ.
-    avatar: user.avatar ? sanitizeAvatar(user.avatar) : null,
-    pet: user.pet ? sanitizePet(user.pet) : null,
+    id: user.id,
+    username: user.username,
+    name: user.name,
+    email: user.email || null,
+    role: user.role,
+    // Mã học sinh — chỉ tài khoản student mới có field này trong response.
+    ...(user.role === "student" ? { studentCode: user.studentCode || null } : {}),
+    coins: user.coins || 0,
+    stars: user.stars || 0,
+    xp: user.xp || 0,
+    level: levelFromXp(user.xp || 0),
+    // Bộ đồ avatar + thú cưng (modal Tùy chỉnh ở Hồ sơ). Qua sanitize để
+    // lựa chọn nhân vật 2D luôn ra đúng dạng MÃ SỐ (`c`/`m`) kể cả khi
+    // bản ghi trong DB còn dạng chữ đời cũ; `updatedAt` để client gộp
+    // với bản localStorage theo bản mới hơn.
+    avatar: compactOutfit(sanitizeAvatar(user.avatar), user.avatar?.updatedAt),
+    pet: compactOutfit(sanitizePet(user.pet), user.pet?.updatedAt),
     /**
      * Hồ sơ của bé. Server không biết tuổi — chỉ giữ `ageCode` (mã opaque như
      * "kid-breeze"), bảng giải mã mã → tuổi nằm ở client `src/lib/ageCodes.js`.
      */
     ageCode: user.ageCode || null,
     gender: user.gender || null,
-    // Mã học sinh — chỉ tài khoản student mới có field này trong response.
-    ...(user.role === "student" ? { studentCode: user.studentCode || null } : {}),
   };
 }
 
@@ -228,7 +241,7 @@ export async function listLeaderboard(limit = 50) {
   }));
 }
 
-export async function updateProfile(userId, { name, email, password, currentPassword, avatarLoadout, avatar, pet, ageCode, gender }) {
+export async function updateProfile(userId, { name, email, password, currentPassword, avatar, pet, ageCode, gender }) {
   const user = await getCollection(COLLECTION).findOne({ id: userId });
   if (!user) throw new Error("Không tìm thấy người dùng");
 
@@ -256,9 +269,6 @@ export async function updateProfile(userId, { name, email, password, currentPass
     if (!ok) throw new Error("Mật khẩu hiện tại không đúng");
     updates.passwordHash = bcrypt.hashSync(password, 10);
     updates.generatedPassword = null;
-  }
-  if (avatarLoadout && typeof avatarLoadout === "object") {
-    updates.avatarLoadout = avatarLoadout;
   }
   // Bộ đồ avatar / thú cưng: chỉ nhận id hợp lệ, `updatedAt` do server đóng dấu.
   const now = new Date().toISOString();
