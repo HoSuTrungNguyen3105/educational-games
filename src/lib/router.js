@@ -96,7 +96,14 @@ const ROUTES = [
   // ── User / Social ──
   { name: "chat",         pattern: "/chat" },
   { name: "profile",      pattern: "/profile" },
+  // Panel của trang Bé nằm ngay trên đường dẫn: /profile/{tên panel}
+  // (Nguyên chốt 2026-12-10, bỏ ?panel=); đuôi /pet = modal Tùy chỉnh
+  // Thú cưng. Cùng tên route → App render cùng KidDashboard.
+  { name: "profile",      pattern: "/profile/:panel" },
+  { name: "profile",      pattern: "/profile/:panel/:sub" },
   { name: "kid-dashboard", pattern: "/kid-dashboard" },
+  { name: "kid-dashboard", pattern: "/kid-dashboard/:panel" },
+  { name: "kid-dashboard", pattern: "/kid-dashboard/:panel/:sub" },
   { name: "pet",          pattern: "/pet" },
   { name: "pet-wardrobe", pattern: "/pet-wardrobe" },
   { name: "find-friends", pattern: "/find-friends" },

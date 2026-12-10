@@ -165,6 +165,21 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState(null);
 
+  /* Modal toàn màn hình (fixed inset-0): khoá cuộn trang nền /profile
+   * trong lúc mở — không khoá thì thanh cuộn của trang nền vẫn hiện ở
+   * mép phải cạnh thanh cuộn của lưới nhân vật (2 thanh cuộn, Nguyên
+   * báo 2026-12-10) và lăn chuột trên modal còn cuộn cả nền phía sau. */
+  useEffect(() => {
+    const prevBody = document.body.style.overflow;
+    const prevHtml = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevBody;
+      document.documentElement.style.overflow = prevHtml;
+    };
+  }, []);
+
   /* ── Sân khấu nhân vật (chỉ avatar): mở modal thì vẫy chào rồi về
    * idle; chọn Thân mới thì nhảy ăn mừng một nhịp; xoay giả 3D bằng
    * nút xoay hoặc kéo ngang trên nhân vật (nhả ra là tự về chính diện). ── */
@@ -549,7 +564,11 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
                           }}
                         >
                           <span className="du-card__pv">
-                            <PixelSprite character={c.id} clip="idle" height={104} fallback={<span className="text-2xl">⭐</span>} />
+                            {/* fluid: nhân vật lấp đầy ô vuông xem trước
+                                (frame 900×900) — trước đây height cố định
+                                104px nên nhân vật bé tí giữa ô to, Nguyên
+                                yêu cầu bự gần bung ra khỏi ô 2026-12-10. */}
+                            <PixelSprite character={c.id} clip="idle" fluid fallback={<span className="text-6xl">⭐</span>} />
                           </span>
                           <span className="du-card__name">{c.name}</span>
                           {selected && (

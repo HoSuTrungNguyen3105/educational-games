@@ -10,9 +10,10 @@
 //     ProfileSections nhận `vm` như cũ → không nhân bản logic.
 //   • KidSidebar / hàng chip — điều hướng, danh sách từ kid/kidNav.js.
 //   • Panel nội dung: KidHomePanel (Hôm nay) + các section của trang Hồ sơ.
-//   • Mục đang mở đồng bộ lên URL qua ?panel=<id> (hooks/useHashParam) —
-//     F5/dán link quay lại đúng mục. Khám phá nhanh (id "x-<key>") mở
-//     trang đích NHÚNG trong cột nội dung, sidebar trái không biến mất.
+//   • Mục đang mở đồng bộ lên URL theo đường dẫn /#/profile/{tên panel}
+//     (hooks/useHashPanel) — F5/dán link quay lại đúng mục. Khám phá
+//     nhanh (id "x-<key>") mở trang đích NHÚNG trong cột nội dung,
+//     sidebar trái không biến mất.
 //
 // Breakpoint: ≥1024px (lg) hiện sidebar, ẩn BottomNav — khớp nhau tuyệt đối
 // nên không bao giờ có hai thanh điều hướng cùng lúc.
@@ -21,7 +22,7 @@ import { navigate } from "../../lib/router.js";
 import { useKidSettings } from "../../lib/kidSettings.js";
 import BottomNav from "../../components/BottomNav.jsx";
 import useChatUnread from "../../hooks/useChatUnread.js";
-import useHashParam from "../../hooks/useHashParam.js";
+import useHashPanel from "../../hooks/useHashPanel.js";
 import DressUpCustomizer from "../../components/avatar/DressUpCustomizer.jsx";
 import useProfileVm from "./profile/useProfileVm.jsx";
 import KidSidebar from "./profile/KidSidebar.jsx";
@@ -55,13 +56,13 @@ export default function KidDashboard({ userAuth, onLogout, onUserLogin, showToas
     customizer, setCustomizer, outfit, handleSaveOutfit,
   } = useProfileVm({ userAuth, showToast, onLogout, onBack: () => navigate("/") });
 
-  // Panel đang chọn — mặc định "Hôm nay", ĐỒNG BỘ với ?panel= trên URL
-  // (theo mẫu ?tab= của AvatarManagement): bấm mục ở sidebar/chip thì
-  // URL mang theo ?panel=<id> bằng replaceState, tải lại trang (F5) hay
-  // dán link là quay lại đúng mục đang mở; ?panel= lạ → về "home".
+  // Panel đang chọn — mặc định "Hôm nay", ĐỒNG BỘ với đường dẫn URL
+  // /#/profile/{tên panel} (Nguyên chốt 2026-12-10, bỏ ?panel=): bấm mục
+  // ở sidebar/chip thì URL đổi theo bằng replaceState, tải lại trang (F5)
+  // hay dán link là quay lại đúng mục đang mở; panel lạ → về "home".
   // Đổi panel chỉ ẩn/hiện (giữ trạng thái trong section: danh sách game
   // đang mở, tab cài đặt push…).
-  const [activeId, setActiveId] = useHashParam("panel", PANEL_IDS, "home");
+  const [activeId, setActiveId] = useHashPanel(PANEL_IDS, "home");
 
   // Khám phá nhanh: id dạng "x-<key>" = trang đích mở NHÚNG trong cột
   // nội dung này (xem EXPLORE_VIEWS bên dưới) — sidebar trái không mất.
