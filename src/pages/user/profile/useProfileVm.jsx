@@ -21,7 +21,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   API_BASE, apiFetch, authService, classService, gameProgressService,
-  notificationService, userService, walletService,
+  myPetService, notificationService, userService, walletService,
 } from "../../../services/api.js";
 import { useUserAuthStore } from "../../../stores/userAuth.store.js";
 import { getLevelProgress } from "../../../lib/utils.js";
@@ -148,22 +148,30 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
   const [pushMessage, setPushMessage] = useState("");
   const [fgToast, setFgToast] = useState(null);
 
-  // Avatar + thú cưng lấy thẳng từ hồ sơ (/api/auth/me). `outfitPatch` là
-  // bản vừa sửa ở modal — chỉ ghi đè phần tương ứng. `kidGender` là phần
+  // Avatar lấy thẳng từ hồ sơ (/api/auth/me); diện mạo thú cưng đọc ở
+  // API riêng GET /api/users/me/pet (field `look`) vì /auth/me không còn
+  // kèm `pet` (Nguyên chốt 2026-12-10) — nạp trong effect tải hồ sơ,
+  // trước đó resolveOutfit lùi về bản cache máy. `outfitPatch` là bản
+  // vừa sửa ở modal — chỉ ghi đè phần tương ứng. `kidGender` là phần
   // DEP: hồ sơ chưa có bộ đồ nào thì avatar là bộ đồ mở màn THEO GIỚI TÍNH.
+  const [petLook, setPetLook] = useState(null);
   const kidGender = useKidSettings().gender;
   const outfit = useMemo(() => {
-    const base = resolveOutfit(profile?.avatar, profile?.pet);
+    const base = resolveOutfit(profile?.avatar, petLook);
     return { avatar: outfitPatch.avatar ?? base.avatar, pet: outfitPatch.pet ?? base.pet };
-  }, [outfitPatch, profile?.avatar, profile?.pet, kidGender]);
+  }, [outfitPatch, profile?.avatar, petLook, kidGender]);
 
   /** Modal tùy chỉnh gửi lên hồ sơ rồi cập nhật ngay phần hiển thị. */
   const handleSaveOutfit = useCallback(async (kind, value) => {
     const updated = await userService.updateProfile({ [kind]: value });
+    const updatedAt = updated?.[kind]?.updatedAt ?? new Date().toISOString();
     setOutfitPatch((prev) => ({
       ...prev,
-      [kind]: { value, updatedAt: updated?.[kind]?.updatedAt ?? new Date().toISOString() },
+      [kind]: { value, updatedAt },
     }));
+    // Response PUT /me không còn kèm `pet` — giữ bản vừa lưu làm look
+    // hiện hành để thẻ thú cưng khớp ngay, khỏi chờ nạp lại /me/pet.
+    if (kind === "pet") setPetLook({ ...value, updatedAt });
     setProfile((prev) => (prev ? { ...prev, [kind]: updated?.[kind] ?? value } : prev));
   }, []);
 
@@ -216,6 +224,10 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
       })
       // Lỗi nạp: chỉ thành màn hình lỗi khi CHƯA có hồ sơ nào để hiện.
       .catch((e) => { if (alive) setError(e.message || "Lỗi tải profile"); });
+    // Diện mạo thú cưng ở API riêng — lỗi thì giữ bản cache máy.
+    myPetService.get()
+      .then((pet) => { if (alive && pet?.look) setPetLook(pet.look); })
+      .catch(() => {});
     return () => { alive = false; };
   }, [userId]);
 

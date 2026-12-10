@@ -32,7 +32,7 @@ async function removePushToken() {
  */
 const USER_IDENTITY_FIELDS = [
   "id", "username", "name", "email", "role", "ageCode", "gender",
-  "coins", "stars", "avatarLoadout", "avatar", "pet",
+  "coins", "stars", "avatar",
 ];
 function sameUserIdentity(a, b) {
   if (a === b) return true;

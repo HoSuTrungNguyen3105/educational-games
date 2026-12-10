@@ -676,6 +676,12 @@ export const ticketService = {
   async use(ticketId) { return apiFetch(`/api/auth/me/tickets/${encodeURIComponent(ticketId)}/use`, { method: "POST" }); },
 };
 
+// Thú cưng đọc ở API riêng (Nguyên chốt 2026-12-10: /auth/me không còn
+// kèm `pet`). Response gồm trạng thái nuôi + `look` = bộ đồ DressUp.
+export const myPetService = {
+  async get() { return apiFetch("/api/users/me/pet"); },
+};
+
 export const imageService = {
   async upload(file, folder = "edu-game") {
     const form = new FormData();

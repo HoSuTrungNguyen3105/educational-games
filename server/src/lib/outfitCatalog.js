@@ -218,6 +218,27 @@ export function sanitizePet(src) {
   return syncSelection(cleanByFields(src, PET_FIELDS, PET_DEFAULT, false), src);
 }
 
+/**
+ * Bản gọn của bộ đồ để TRẢ API (Nguyên chốt 2026-12-10: JSON /auth/me
+ * ngắn gọn, dễ nhìn): mã lựa chọn `c`/`m` lên đầu, bỏ field đang null
+ * (lớp không mặc), `updatedAt` ở cuối cho client so bản mới/cũ khi gộp
+ * với localStorage. Client sanitize lại khi đọc nên field thiếu tự về
+ * mặc định/null — không mất thông tin. Chỉ dùng cho response; bản lưu
+ * DB giữ nguyên dạng đầy đủ của sanitizeAvatar/sanitizePet.
+ */
+export function compactOutfit(clean, updatedAt) {
+  if (!clean) return null;
+  const out = {};
+  if (clean.c != null) out.c = clean.c;
+  out.m = clean.m ?? 0;
+  for (const [key, value] of Object.entries(clean)) {
+    if (key === "c" || key === "m" || value == null) continue;
+    out[key] = value;
+  }
+  if (updatedAt) out.updatedAt = updatedAt;
+  return out;
+}
+
 /* ── Lựa chọn nhân vật 2D bằng MÃ SỐ ──────────────────────────────────
  * Trên API, lựa chọn nhân vật của avatar/pet chỉ còn hai field số:
  *   `c` — mã nhân vật (null = không dùng nhân vật 2D riêng)
