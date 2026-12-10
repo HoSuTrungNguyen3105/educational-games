@@ -8,6 +8,7 @@ import { useSocketManager } from "./hooks/useSocketManager.js";
 import { useScrollLock } from "./hooks/useScrollLock.js";
 import { useGameLoader } from "./hooks/useGameLoader.js";
 import RouteShell from "./components/RouteShell.jsx";
+import PlayGate from "./components/PlayGate.jsx";
 import HomeScreen from "./pages/HomeScreen.jsx";
 import OnboardingScreen from "./pages/OnboardingScreen.jsx";
 import { useKidSettings, completeOnboarding } from "./lib/kidSettings.js";
@@ -241,6 +242,7 @@ function App() {
       );
     }
     return (
+      <PlayGate user={user}>
       <StudentApp
         initialGame={playGame}
         coopSession={coopSession}
@@ -251,6 +253,7 @@ function App() {
         onUserLogin={() => setShowUserLogin(true)}
         onUserLogout={handleLogout}
       />
+      </PlayGate>
     );
   };
 
@@ -486,7 +489,7 @@ function App() {
     "pet-wardrobe": () => <PetWardrobePage />,
     attendance: () => <AttendancePage userAuth={userAuth} />,
     // Game offline thư giãn — mỗi game 1 file HTML riêng
-    "offline-game": () => <OfflineGamePage gameId={route.params?.gameId} userAuth={userAuth} />,
+    "offline-game": () => (<PlayGate user={user}><OfflineGamePage gameId={route.params?.gameId} userAuth={userAuth} /></PlayGate>),
     // Trang sinh nhật riêng toàn màn hình (không RouteShell) — nội dung HTML
     // lấy từ API /pages, hiển thị tràn màn hình như các trang trình diễn khác.
     birthday: () => <BirthdayPage userAuth={userAuth} showToast={showToast} />,

@@ -238,6 +238,20 @@ export async function processTaskEvent(userId, { eventId, type, gameId, metadata
     }
   }
 
+  // Con vừa hoàn thành nhiệm vụ NGÀY và nay đã xong TOÀN BỘ nhiệm vụ ngày
+  // → báo phụ huynh đã liên kết (chống trùng theo ngày ở parentNotifyService).
+  // Fire-and-forget + dynamic import để không tạo vòng import với service
+  // thông báo; lỗi gửi không làm hỏng việc ghi tiến độ.
+  if (completedTasks.some((t) => matchingTasks.find((m) => m._id.toString() === t.taskId)?.scope === "DAILY")) {
+    (async () => {
+      const daily = await getUserTaskProgress(userId, "DAILY");
+      if (daily.length && daily.every((t) => t.completed)) {
+        const { notifyParentsDailyTasksDone } = await import("./parentNotifyService.js");
+        await notifyParentsDailyTasksDone(userId);
+      }
+    })().catch((e) => console.error("[parent-notify] daily tasks done failed:", e.message));
+  }
+
   return { processed: true, updated, completedTasks };
 }
 

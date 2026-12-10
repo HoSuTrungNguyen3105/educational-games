@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback, lazy, Suspense } from "react";
 import {
   LayoutDashboard, Users, Flame, Image as ImageIcon, CalendarDays,
   ClipboardList, ListChecks, Bell, Gamepad2, Settings, House, LogOut,
-  Check, Clock, AlertTriangle, KeyRound,
+  Check, Clock, AlertTriangle, KeyRound, BarChart3, MoonStar,
 } from "lucide-react";
 import { parentApi } from "../../services/parentApi.js";
 import { notificationService, authService } from "../../services/api.js";
@@ -25,12 +25,14 @@ const ImageLibrary = lazy(() => import("../teacher/ImageLibrary.jsx"));
 
 const SECTIONS = [
   { id: "overview", label: "Tổng quan của con", icon: LayoutDashboard, childScoped: true },
+  { id: "weekly-report", label: "Báo cáo tuần", icon: BarChart3, childScoped: true },
   { id: "children", label: "Quản lí con", icon: Users },
   { id: "heatmap", label: "Bản đồ nhiệt điểm mù", icon: Flame, childScoped: true },
   { id: "images", label: "Thư viện ảnh", icon: ImageIcon },
   { id: "schedule", label: "Lịch học tuần", icon: CalendarDays, childScoped: true },
   { id: "assignments", label: "Bài tập đã giao", icon: ClipboardList, childScoped: true },
   { id: "daily-tasks", label: "Nhiệm vụ ngày", icon: ListChecks, childScoped: true },
+  { id: "controls", label: "Giới hạn giờ chơi", icon: MoonStar, childScoped: true },
   { id: "notifications", label: "Thông báo", icon: Bell },
   { id: "play", label: "Chơi cùng con", icon: Gamepad2 },
   { id: "settings", label: "Cài đặt tài khoản", icon: Settings },
@@ -528,6 +530,231 @@ function SettingsSection({ user, showToast }) {
   );
 }
 
+
+// ── Báo cáo tuần của con ──────────────────────────────────────────────────
+function DeltaChip({ current, prev, suffix = "", invert = false }) {
+  if (current == null || prev == null) return null;
+  const diff = current - prev;
+  if (diff === 0) return <span className="text-[11px] font-semibold text-slate-400">bằng tuần trước</span>;
+  const good = invert ? diff < 0 : diff > 0;
+  return (
+    <span className={`text-[11px] font-bold ${good ? "text-emerald-600" : "text-red-500"}`}>
+      {diff > 0 ? "▲" : "▼"} {Math.abs(diff)}{suffix} so với tuần trước
+    </span>
+  );
+}
+
+function WeeklyReportSection({ child }) {
+  const { data, loading, error, reload } = useChildData(child.id, parentApi.childWeeklyReport);
+  return (
+    <SectionState loading={loading} error={error} onRetry={reload}>
+      {data && (
+        <div className="space-y-4">
+          <div>
+            <h1 className="text-xl font-bold text-[#1E293B]">Báo cáo tuần của {child.name}</h1>
+            <p className="text-sm text-[#64748B] mt-0.5">7 ngày gần nhất, so với 7 ngày trước đó.</p>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            {[
+              { label: "Ván game đã chơi", value: data.thisWeek.plays, delta: <DeltaChip current={data.thisWeek.plays} prev={data.prevWeek.plays} /> },
+              { label: "Độ chính xác", value: data.thisWeek.accuracy != null ? `${data.thisWeek.accuracy}%` : "—", delta: <DeltaChip current={data.thisWeek.accuracy} prev={data.prevWeek.accuracy} suffix="%" /> },
+              { label: "Phút chơi game", value: data.thisWeek.playMinutes, delta: <DeltaChip current={data.thisWeek.playMinutes} prev={data.prevWeek.playMinutes} suffix=" phút" invert /> },
+              { label: "XP nhận được", value: data.thisWeek.xpGained, delta: <DeltaChip current={data.thisWeek.xpGained} prev={data.prevWeek.xpGained} /> },
+              { label: "Bài tập đã nộp", value: data.thisWeek.assignmentsSubmitted, delta: <DeltaChip current={data.thisWeek.assignmentsSubmitted} prev={data.prevWeek.assignmentsSubmitted} /> },
+              { label: "Điểm bài tập TB", value: data.thisWeek.avgScore != null ? data.thisWeek.avgScore : "—", delta: <DeltaChip current={data.thisWeek.avgScore} prev={data.prevWeek.avgScore} /> },
+              { label: "Bài tới hạn đã nộp", value: `${data.thisWeek.assignmentsDone}/${data.thisWeek.assignmentsDue}`, delta: null },
+              { label: "Nhiệm vụ đã nhận thưởng", value: data.thisWeek.tasksClaimed, delta: <DeltaChip current={data.thisWeek.tasksClaimed} prev={data.prevWeek.tasksClaimed} /> },
+            ].map((c) => (
+              <div key={c.label} className={`${cardCls} p-4`}>
+                <p className="text-[11px] font-bold uppercase tracking-wide text-[#64748B]">{c.label}</p>
+                <p className="font-display text-3xl text-[#1E293B] mt-1">{c.value}</p>
+                <div className="mt-1 min-h-[16px]">{c.delta}</div>
+              </div>
+            ))}
+          </div>
+
+          <div className={`${cardCls} p-5`}>
+            <h2 className="font-bold text-[#1E293B] mb-3">Hoạt động từng ngày</h2>
+            <div className="flex items-end gap-2 h-32">
+              {data.daily.map((d) => {
+                const max = Math.max(1, ...data.daily.map((x) => x.plays));
+                const weekday = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"][new Date(`${d.date}T00:00:00Z`).getUTCDay()];
+                return (
+                  <div key={d.date} className="flex-1 flex flex-col items-center gap-1.5 min-w-0">
+                    <span className="text-[11px] font-bold text-[#1E293B]">{d.plays || ""}</span>
+                    <div
+                      className="w-full max-w-[44px] rounded-t-lg bg-[#3B82F6] transition-all"
+                      style={{ height: `${Math.max(4, (d.plays / max) * 84)}px`, opacity: d.plays ? 1 : 0.15 }}
+                      title={`${d.date}: ${d.plays} ván, ${d.playMinutes} phút`}
+                    />
+                    <span className="text-[11px] font-semibold text-[#64748B]">{weekday}</span>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="text-[11px] text-slate-400 mt-2">Số ván game mỗi ngày trong 7 ngày gần nhất.</p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-3">
+            <div className={`${cardCls} p-5`}>
+              <h2 className="font-bold text-[#1E293B] mb-3">Chủ đề cần ôn thêm</h2>
+              {data.weakest.length === 0 && <p className="text-sm text-[#64748B]">Chưa đủ dữ liệu làm bài để kết luận.</p>}
+              <div className="space-y-2">
+                {data.weakest.map((t) => (
+                  <div key={t.label} className="flex items-center gap-2.5 text-sm">
+                    <span className="flex-1 min-w-0 truncate font-semibold text-[#1E293B]">{t.label}</span>
+                    <span className="text-xs text-[#64748B]">{t.answered} câu</span>
+                    <span className="font-bold text-red-500 w-12 text-right">{t.accuracy}%</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className={`${cardCls} p-5`}>
+              <h2 className="font-bold text-[#1E293B] mb-3">Chủ đề con làm tốt nhất</h2>
+              {data.strongest.length === 0 && <p className="text-sm text-[#64748B]">Chưa đủ dữ liệu làm bài để kết luận.</p>}
+              <div className="space-y-2">
+                {data.strongest.map((t) => (
+                  <div key={t.label} className="flex items-center gap-2.5 text-sm">
+                    <span className="flex-1 min-w-0 truncate font-semibold text-[#1E293B]">{t.label}</span>
+                    <span className="text-xs text-[#64748B]">{t.answered} câu</span>
+                    <span className="font-bold text-emerald-600 w-12 text-right">{t.accuracy}%</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </SectionState>
+  );
+}
+
+// ── Giới hạn giờ chơi của con ─────────────────────────────────────────────
+function ControlsSection({ child, showToast }) {
+  const { data, loading, error, reload } = useChildData(child.id, parentApi.childControls);
+  const [form, setForm] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [saveError, setSaveError] = useState("");
+
+  useEffect(() => { if (data) setForm(data); }, [data]);
+
+  async function submit(e) {
+    e.preventDefault();
+    if (!form) return;
+    setBusy(true);
+    setSaveError("");
+    try {
+      const saved = await parentApi.setChildControls(child.id, {
+        curfewEnabled: form.curfewEnabled,
+        curfewStart: form.curfewStart,
+        curfewEnd: form.curfewEnd,
+        dailyLimitMinutes: Number(form.dailyLimitMinutes) || 0,
+      });
+      setForm(saved);
+      if (showToast) showToast(`Đã lưu giới hạn giờ chơi cho ${child.name}`, "success");
+    } catch (err) {
+      setSaveError(err.message || "Lưu thất bại, vui lòng thử lại.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <SectionState loading={loading} error={error} onRetry={reload}>
+      {form && (
+        <form onSubmit={submit} className="space-y-4 max-w-2xl">
+          <div>
+            <h1 className="text-xl font-bold text-[#1E293B]">Giới hạn giờ chơi của {child.name}</h1>
+            <p className="text-sm text-[#64748B] mt-0.5">
+              Áp dụng cho game học tập và game offline. Bài tập cô giáo giao vẫn làm được bình thường,
+              kể cả trong giờ giới nghiêm.
+            </p>
+          </div>
+
+          <div className={`${cardCls} p-5`}>
+            <div className="flex items-center gap-3">
+              <MoonStar className={`w-5 h-5 shrink-0 ${form.curfewEnabled ? "text-[#6366F1]" : "text-[#94A3B8]"}`} />
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold text-sm text-[#1E293B]">Giờ giới nghiêm</p>
+                <p className="text-xs text-[#64748B]">Trong khung giờ này con không vào được game.</p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={!!form.curfewEnabled}
+                aria-label="Bật giờ giới nghiêm"
+                onClick={() => setForm({ ...form, curfewEnabled: !form.curfewEnabled })}
+                className={`relative w-11 h-6 rounded-full transition-colors shrink-0 ${form.curfewEnabled ? "bg-[#6366F1]" : "bg-slate-200"}`}
+              >
+                <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${form.curfewEnabled ? "left-[22px]" : "left-0.5"}`} />
+              </button>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5 mt-4">
+              <label className="text-sm text-[#64748B]">Từ</label>
+              <input
+                type="time"
+                value={form.curfewStart}
+                disabled={!form.curfewEnabled}
+                onChange={(e) => setForm({ ...form, curfewStart: e.target.value })}
+                className="px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold disabled:opacity-50"
+              />
+              <label className="text-sm text-[#64748B]">đến</label>
+              <input
+                type="time"
+                value={form.curfewEnd}
+                disabled={!form.curfewEnabled}
+                onChange={(e) => setForm({ ...form, curfewEnd: e.target.value })}
+                className="px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold disabled:opacity-50"
+              />
+              <span className="text-xs text-slate-400">(qua nửa đêm được, vd 21:00–06:00)</span>
+            </div>
+          </div>
+
+          <div className={`${cardCls} p-5`}>
+            <p className="font-semibold text-sm text-[#1E293B]">Giới hạn phút chơi mỗi ngày</p>
+            <p className="text-xs text-[#64748B] mt-0.5">
+              Cộng thời gian các ván game trong ngày; đủ hạn mức con không vào được ván mới.
+              Để 0 là không giới hạn.
+            </p>
+            <div className="flex items-center gap-2.5 mt-3">
+              <input
+                type="number"
+                min="0"
+                max="1440"
+                step="5"
+                value={form.dailyLimitMinutes}
+                onChange={(e) => setForm({ ...form, dailyLimitMinutes: e.target.value })}
+                className="w-28 px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold"
+              />
+              <span className="text-sm text-[#64748B]">phút/ngày</span>
+              {[30, 60, 90, 120].map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setForm({ ...form, dailyLimitMinutes: m })}
+                  className={`px-3 py-1.5 rounded-full text-xs font-bold border ${
+                    Number(form.dailyLimitMinutes) === m
+                      ? "bg-[#3B82F6] text-white border-[#3B82F6]"
+                      : "bg-white text-[#1E293B] border-slate-200"
+                  }`}
+                >
+                  {m} phút
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {saveError && <p className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold">{saveError}</p>}
+          <button type="submit" disabled={busy} className={btnPrimary}>
+            {busy ? "Đang lưu..." : "Lưu giới hạn"}
+          </button>
+        </form>
+      )}
+    </SectionState>
+  );
+}
+
 // ── Khung trang phụ huynh style admin ─────────────────────────────────────
 export default function ParentDashboard({ user, section, onLogout, showToast }) {
   const active = SECTIONS.some((s) => s.id === section) ? section : "overview";
@@ -685,6 +912,8 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
             ) : (
               <>
                 {active === "overview" && <OverviewSection child={child} showToast={showToast} go={go} />}
+                {active === "weekly-report" && <WeeklyReportSection child={child} />}
+                {active === "controls" && <ControlsSection child={child} showToast={showToast} />}
                 {active === "heatmap" && <HeatmapSection child={child} />}
                 {active === "schedule" && <ScheduleSection child={child} />}
                 {active === "assignments" && <AssignmentsSection child={child} />}

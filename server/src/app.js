@@ -60,6 +60,7 @@ import documentsRouter from "./routes/documents.js";
 import systemRouter, { publicRouter as publicConfigRouter } from "./routes/system.js";
 import * as reminderService from "./services/reminderService.js";
 import * as eventService from "./services/eventService.js";
+import * as parentNotifyService from "./services/parentNotifyService.js";
 import * as petService from "./services/petService.js";
 import { config } from "./config.js";
 import { createBffApp, connectBffSessions, config as bffConfig } from "../bff/index.js";
@@ -290,3 +291,19 @@ setInterval(() => {
   });
 }, 60000);
 console.log("[EventScheduler] Started — checking every 60s");
+
+// ── Background scheduler: nhắc phụ huynh bài tập của con sắp hết hạn ──
+// Quét mỗi 10 phút: bài ACTIVE tới hạn trong 24 giờ mà con chưa nộp →
+// thông báo cho phụ huynh đã liên kết (chống trùng bằng dedupeKey nên
+// quét lặp không spam). Chạy một lượt ngay sau khi khởi động 30 giây.
+setInterval(() => {
+  parentNotifyService.processParentDeadlineReminders().catch((e) => {
+    console.error("[ParentDeadlineScheduler] Error:", e.message);
+  });
+}, 10 * 60 * 1000);
+setTimeout(() => {
+  parentNotifyService.processParentDeadlineReminders().catch((e) => {
+    console.error("[ParentDeadlineScheduler] Error:", e.message);
+  });
+}, 30000);
+console.log("[ParentDeadlineScheduler] Started — checking every 10m");
