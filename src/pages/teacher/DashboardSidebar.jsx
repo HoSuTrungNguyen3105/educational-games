@@ -35,6 +35,9 @@ import {
   FilePenLine,
   LayoutTemplate,
   KeyRound,
+  BellRing,
+  TriangleAlert,
+  CalendarCheck,
 } from 'lucide-react'
 import {
   IconAdd, IconBell, IconClose, IconFile, IconLogout, IconSettings, IconUser, IconUsers,
@@ -69,6 +72,9 @@ const SECTIONS = [
       { id: "admin-coins", label: "Coin & Progress", icon: Coins, route: "/dashboard/coins", permission: "coins.manage" },
       { id: "admin-daily-tasks", label: "Nhiệm vụ ngày", icon: ClipboardList, route: "/dashboard/daily-tasks", permission: "daily-tasks.manage" },
       { id: "admin-reminders", label: "Nhắc nhở", icon: IconBell, route: "/dashboard/reminders", permission: null },
+      { id: "admin-notifications", label: "Gửi thông báo", icon: BellRing, route: "/dashboard/notifications", permission: null },
+      { id: "admin-student-alerts", label: "Học sinh cần chú ý", icon: TriangleAlert, route: "/dashboard/student-alerts", permission: "reports.view" },
+      { id: "admin-attendance", label: "Điểm danh lớp", icon: CalendarCheck, route: "/dashboard/attendance", permission: null },
       { id: "admin-chat", label: "Tin nhắn", icon: MessageCircle, route: "/dashboard/chat", permission: "chat" },
       { id: "admin-teacher-support", label: "Hỗ trợ lớp", icon: LifeBuoy, route: "/teacher-support", permission: "support.view" },
       { id: "admin-support", label: "Quản lý hỗ trợ", icon: LifeBuoy, route: "/dashboard/support", permission: "support_all" },

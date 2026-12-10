@@ -48,6 +48,9 @@ const UploadItems = lazy(() => import('./UploadItems.jsx'));
 const PlantTypeManagement = lazy(() => import('./PlantTypeManagement.jsx'));
 const ImageLibrary = lazy(() => import('./ImageLibrary.jsx'));
 const ReminderManagement = lazy(() => import('./ReminderManagement.jsx'));
+const NotificationCenterPage = lazy(() => import('./NotificationCenterPage.jsx'));
+const StudentAlertsPage = lazy(() => import('./StudentAlertsPage.jsx'));
+const AttendanceManagement = lazy(() => import('./AttendanceManagement.jsx'));
 const AiStudentAnalysisPage = lazy(() => import('./AiStudentAnalysisPage.jsx'));
 const AiChatHistoryPage = lazy(() => import('./AiChatHistoryPage.jsx'));
 const AiManagementPage = lazy(() => import('./AiManagementPage.jsx'));
@@ -161,6 +164,9 @@ export default function TeacherApp({ user, route, onLogout, showToast, toast }) 
         {page === "admin-images" && <ImageLibrary user={user} showToast={showToast} />}
         {page === "admin-upload-items" && <UploadItems showToast={showToast} />}
         {page === "admin-reminders" && <ReminderManagement showToast={showToast} />}
+        {page === "admin-notifications" && <NotificationCenterPage showToast={showToast} />}
+        {page === "admin-student-alerts" && <StudentAlertsPage showToast={showToast} />}
+        {page === "admin-attendance" && <AttendanceManagement showToast={showToast} />}
         {page === "admin-ai-analysis" && <AiStudentAnalysisPage />}
         {page === "admin-ai-history" && <AiChatHistoryPage showToast={showToast} />}
         {page === "admin-ai-manage" && <AiManagementPage showToast={showToast} />}

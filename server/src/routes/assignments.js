@@ -64,6 +64,21 @@ r.post("/", auth, requireTeacher, async (req, res) => {
       console.error("Failed to send assignment notifications:", notifyErr);
     }
 
+    // Báo phụ huynh đã liên kết của học sinh trong lớp (thông báo chủ động
+    // cho phụ huynh, Nguyên giao 2026-12-11) — lỗi không làm hỏng việc giao bài.
+    try {
+      const students = await classService.getClassStudents(classId);
+      const fromUser = await getCollection("users").findOne({ id: req.user.sub });
+      const { notifyParentsNewAssignment } = await import("../services/parentNotifyService.js");
+      await notifyParentsNewAssignment({
+        assignment,
+        students,
+        teacherName: fromUser?.name || "",
+      });
+    } catch (notifyErr) {
+      console.error("Failed to send parent assignment notifications:", notifyErr);
+    }
+
     sendCreated(res, assignment);
   } catch (e) { sendError(res, e.message, 400); }
 });

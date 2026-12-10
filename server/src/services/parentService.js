@@ -526,3 +526,108 @@ export async function getChildDailyTasks(parentId, studentId) {
     totalCount: tasks.length,
   };
 }
+
+/**
+ * Báo cáo tuần của con (Nguyên giao 2026-12-11): 7 ngày gần nhất so với
+ * 7 ngày trước đó — ván game, độ chính xác, thời gian chơi, bài tập nộp,
+ * nhiệm vụ đã nhận thưởng, hoạt động từng ngày, chủ đề mạnh/yếu nhất.
+ * Toàn bộ từ dữ liệu thật (results/submissions/assignments/task progress).
+ */
+export async function getChildWeeklyReport(parentId, studentId) {
+  const student = await requireLinkedStudent(parentId, studentId);
+  const now = Date.now();
+  const DAY = 24 * 3600 * 1000;
+  const thisStart = new Date(now - 7 * DAY).toISOString();
+  const prevStart = new Date(now - 14 * DAY).toISOString();
+
+  const [results, subs, heatmap] = await Promise.all([
+    getCollection("results").find({ userId: studentId, createdAt: { $gte: prevStart } }).toArray(),
+    getCollection("submissions").find({ studentId, status: "SUBMITTED", submittedAt: { $gte: prevStart } }).toArray(),
+    getStudentHeatmap(studentId).catch(() => null),
+  ]);
+  const taskProgress = await getCollection("user_task_progress")
+    .find({ userId: studentId, claimedAt: { $gte: prevStart } })
+    .toArray()
+    .catch(() => []);
+
+  const summarize = (fromIso, toIso) => {
+    const inWindow = (iso) => iso && iso >= fromIso && (!toIso || iso < toIso);
+    const rs = results.filter((r) => inWindow(r.createdAt));
+    const ss = subs.filter((s) => inWindow(s.submittedAt));
+    const correct = rs.reduce((sum, r) => sum + (Number(r.correctAnswers) || 0), 0);
+    const total = rs.reduce((sum, r) => sum + (Number(r.totalQuestions) || 0), 0);
+    return {
+      plays: rs.length,
+      accuracy: total > 0 ? Math.round((correct / total) * 100) : null,
+      playMinutes: Math.round(rs.reduce((sum, r) => sum + (Number(r.completionTime) || 0), 0) / 60),
+      xpGained: rs.reduce((sum, r) => sum + (Number(r.xpGained) || 0), 0),
+      assignmentsSubmitted: ss.length,
+      avgScore: ss.length
+        ? Math.round(ss.reduce((sum, s) => sum + (Number(s.score) || 0), 0) / ss.length)
+        : null,
+      tasksClaimed: taskProgress.filter((t) => inWindow(t.claimedAt)).length,
+    };
+  };
+
+  // Bài tập tới hạn trong tuần này (lớp của con) + đã nộp hay chưa.
+  let assignmentsDue = 0;
+  let assignmentsDone = 0;
+  if (student.classId) {
+    const due = await getCollection("assignments")
+      .find({ classId: student.classId, deadline: { $gte: thisStart, $lte: new Date(now).toISOString() } })
+      .toArray();
+    const visible = due.filter(
+      (a) => !a.targetStudentIds?.length || a.targetStudentIds.includes(studentId)
+    );
+    assignmentsDue = visible.length;
+    if (visible.length) {
+      const doneSubs = await getCollection("submissions")
+        .find({ studentId, status: "SUBMITTED", assignmentId: { $in: visible.map((a) => a.id) } })
+        .toArray();
+      assignmentsDone = new Set(doneSubs.map((s) => s.assignmentId)).size;
+    }
+  }
+
+  // Hoạt động từng ngày trong 7 ngày gần nhất (ngày theo giờ Việt Nam).
+  const daily = [];
+  for (let i = 6; i >= 0; i--) {
+    const vn = new Date(now - i * DAY + 7 * 3600 * 1000);
+    const dayKey = vn.toISOString().slice(0, 10);
+    const dayResults = results.filter((r) => {
+      if (!r.createdAt) return false;
+      const rvn = new Date(new Date(r.createdAt).getTime() + 7 * 3600 * 1000);
+      return rvn.toISOString().slice(0, 10) === dayKey;
+    });
+    daily.push({
+      date: dayKey,
+      plays: dayResults.length,
+      playMinutes: Math.round(dayResults.reduce((sum, r) => sum + (Number(r.completionTime) || 0), 0) / 60),
+    });
+  }
+
+  const cells = (heatmap?.cells || []).filter((c) => c.studentId === studentId && c.answered > 0);
+  const topicLabel = new Map((heatmap?.topics || []).map((t) => [t.key, t.label]));
+  const byAccuracy = [...cells].sort((a, b) => a.accuracy - b.accuracy);
+  const weakest = byAccuracy.slice(0, 3).map((c) => ({
+    label: topicLabel.get(c.topicKey) || c.topicKey,
+    accuracy: c.accuracy,
+    answered: c.answered,
+    level: c.level,
+  }));
+  const strongest = byAccuracy.slice(-3).reverse().map((c) => ({
+    label: topicLabel.get(c.topicKey) || c.topicKey,
+    accuracy: c.accuracy,
+    answered: c.answered,
+    level: c.level,
+  }));
+
+  return {
+    student: await studentSummary(student),
+    range: { from: thisStart, to: new Date(now).toISOString() },
+    thisWeek: { ...summarize(thisStart, null), assignmentsDue, assignmentsDone },
+    prevWeek: summarize(prevStart, thisStart),
+    daily,
+    weakest,
+    strongest,
+  };
+}

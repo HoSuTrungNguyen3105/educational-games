@@ -3,6 +3,7 @@ import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendCreated, sendError } from "../utils/response.js";
 import { getCollection } from "../db.js";
 import * as parentService from "../services/parentService.js";
+import * as parentControlService from "../services/parentControlService.js";
 import * as notificationService from "../services/notificationService.js";
 import {
   issueRefreshToken, setRefreshCookie,
@@ -339,6 +340,50 @@ router.get("/children/:studentId/assignments", authenticate, requireRoles("paren
 router.get("/children/:studentId/daily-tasks", authenticate, requireRoles("parent"), async (req, res) => {
   try {
     sendSuccess(res, await parentService.getChildDailyTasks(req.user.sub, req.params.studentId));
+  } catch (e) {
+    return fail(res, e);
+  }
+});
+
+// ── Báo cáo tuần + giới hạn giờ chơi (Nguyên giao 2026-12-11) ───────────
+
+// GET /api/parents/children/:studentId/weekly-report — báo cáo 7 ngày của con.
+router.get("/children/:studentId/weekly-report", authenticate, requireRoles("parent"), async (req, res) => {
+  try {
+    sendSuccess(res, await parentService.getChildWeeklyReport(req.user.sub, req.params.studentId));
+  } catch (e) {
+    return fail(res, e);
+  }
+});
+
+// GET /api/parents/children/:studentId/controls — giới hạn giờ chơi của con.
+router.get("/children/:studentId/controls", authenticate, requireRoles("parent"), async (req, res) => {
+  try {
+    sendSuccess(res, await parentControlService.getChildControls(req.user.sub, req.params.studentId));
+  } catch (e) {
+    return fail(res, e);
+  }
+});
+
+// PUT /api/parents/children/:studentId/controls — phụ huynh đặt giới hạn.
+// Body: { curfewEnabled, curfewStart, curfewEnd, dailyLimitMinutes }.
+router.put("/children/:studentId/controls", authenticate, requireRoles("parent"), async (req, res) => {
+  try {
+    sendSuccess(
+      res,
+      await parentControlService.setChildControls(req.user.sub, req.params.studentId, req.body || {}),
+      "Đã lưu giới hạn giờ chơi cho con"
+    );
+  } catch (e) {
+    return fail(res, e);
+  }
+});
+
+// GET /api/parents/my-controls — HỌC SINH tự hỏi cổng chơi game của mình
+// (client kiểm tra trước khi mở game; bài tập không qua cổng này).
+router.get("/my-controls", authenticate, requireRoles("student"), async (req, res) => {
+  try {
+    sendSuccess(res, await parentControlService.getPlayGate(req.user.sub));
   } catch (e) {
     return fail(res, e);
   }

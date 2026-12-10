@@ -1,6 +1,7 @@
 import { Router } from "express";
-import { authenticate } from "../middleware/auth.js";
+import { authenticate, requireRoles } from "../middleware/auth.js";
 import * as notificationService from "../services/notificationService.js";
+import * as broadcastService from "../services/broadcastService.js";
 import * as userDeviceService from "../services/userDeviceService.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 
@@ -115,6 +116,28 @@ router.post("/test-push", authenticate, async (req, res, next) => {
   } catch (e) {
     console.error("[API] test-push error:", e);
     next(e);
+  }
+});
+
+// ── Trung tâm gửi thông báo (admin/giáo viên, Nguyên giao 2026-12-11) ────
+// POST /api/notifications/broadcast — gửi tới nhóm người nhận; giáo viên chỉ
+// gửi cho lớp mình phụ trách, toàn trường chỉ admin (broadcastService chặn).
+router.post("/broadcast", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
+  try {
+    const record = await broadcastService.sendBroadcast(req.user, req.body || {});
+    sendSuccess(res, record, `Đã gửi thông báo tới ${record.sentCount} người`);
+  } catch (e) {
+    return sendError(res, e.message || "Gửi thông báo thất bại", e.status || 400);
+  }
+});
+
+// GET /api/notifications/broadcasts — lịch sử đã gửi (admin thấy tất cả,
+// giáo viên chỉ thấy lượt của mình).
+router.get("/broadcasts", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
+  try {
+    sendSuccess(res, await broadcastService.listBroadcasts(req.user, { limit: req.query.limit }));
+  } catch (e) {
+    return sendError(res, e.message || "Không tải được lịch sử gửi", e.status || 400);
   }
 });
 

@@ -57,6 +57,21 @@ export const parentApi = {
   async childDailyTasks(studentId) {
     return apiFetch(`/parents/children/${studentId}/daily-tasks`);
   },
+  /** Báo cáo tuần của con: 7 ngày gần nhất so với 7 ngày trước. */
+  async childWeeklyReport(studentId) {
+    return apiFetch(`/parents/children/${studentId}/weekly-report`);
+  },
+  /** Giới hạn giờ chơi phụ huynh đã đặt cho con. */
+  async childControls(studentId) {
+    return apiFetch(`/parents/children/${studentId}/controls`);
+  },
+  async setChildControls(studentId, data) {
+    return apiFetch(`/parents/children/${studentId}/controls`, { method: "PUT", body: data });
+  },
+  /** Học sinh tự hỏi cổng chơi game (giới nghiêm/giới hạn phút) của mình. */
+  async myPlayGate() {
+    return apiFetch("/parents/my-controls");
+  },
   /** Đặt lại mật khẩu cho con đã liên kết (backend kiểm tra liên kết → 403 nếu chưa). */
   async resetChildPassword(studentId, password) {
     return apiFetch(`/parents/children/${studentId}/reset-password`, { method: "POST", body: { password } });
