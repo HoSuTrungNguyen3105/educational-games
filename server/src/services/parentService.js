@@ -2,7 +2,8 @@ import { getCollection } from "../db.js";
 import { createUser, findByUsername, signToken, getXp, resetPassword } from "./authService.js";
 import { revokeAllForUser } from "./refreshTokenService.js";
 import { getByUser as getProgressByUser } from "./gameProgressService.js";
-import { getUserAllTaskStatus, STUDENT_TASK_SCOPES } from "./taskEngineService.js";
+import { getUserAllTaskStatus, getUserTaskProgress, STUDENT_TASK_SCOPES } from "./taskEngineService.js";
+import { getStudentHeatmap } from "./heatmapService.js";
 import { getClassById, getTeacherClasses, getClassStudents } from "./classService.js";
 import * as friendService from "./friendService.js";
 import * as blockService from "./blockService.js";
@@ -409,5 +410,119 @@ export async function getChildReport(parentId, studentId) {
       totalQuestions: s.totalQuestions || 0,
       submittedAt: s.submittedAt,
     })),
+  };
+}
+
+// ── Trang phụ huynh style admin (Nguyên giao 2026-12-11) ─────────────────
+// Bốn mục đọc dữ liệu CỦA CON đã liên kết: bản đồ nhiệt, lịch học tuần của
+// lớp con, bài tập cô giáo đã giao, nhiệm vụ ngày. Mọi hàm đều qua
+// requireLinkedStudent trước — chưa liên kết là 403, không lộ học sinh khác.
+
+/** Bản đồ nhiệt điểm mù của riêng con (không gồm bạn cùng lớp). */
+export async function getChildHeatmap(parentId, studentId) {
+  await requireLinkedStudent(parentId, studentId);
+  return getStudentHeatmap(studentId);
+}
+
+/** Lịch học tuần của lớp con đang học (chỉ đọc). Chưa vào lớp → entries rỗng. */
+export async function getChildSchedule(parentId, studentId) {
+  const student = await requireLinkedStudent(parentId, studentId);
+  const classId = student.classId || null;
+  if (!classId) return { class: null, entries: [] };
+  const cls = await getClassById(classId).catch(() => null);
+  const docs = await getCollection("scheduleEntries")
+    .find({ scope: "class", classId })
+    .toArray();
+  const entries = docs
+    .map((d) => ({
+      id: d.id,
+      title: d.title,
+      subject: d.subject || null,
+      weekday: d.weekday,
+      startTime: d.startTime,
+      endTime: d.endTime,
+      note: d.note || null,
+    }))
+    .sort((a, b) => a.weekday - b.weekday || String(a.startTime).localeCompare(String(b.startTime)));
+  return {
+    class: cls ? { id: cls.id, name: cls.name, code: cls.code || "" } : { id: classId, name: null, code: "" },
+    entries,
+  };
+}
+
+/**
+ * Bài tập cô giáo đã giao cho lớp của con (kể cả bài đích danh giao riêng
+ * cho con), kèm trạng thái nộp + điểm của con. Bài đích danh giao cho học
+ * sinh khác không hiện — cùng luật với danh sách bài tập phía học sinh.
+ */
+export async function getChildAssignments(parentId, studentId) {
+  const student = await requireLinkedStudent(parentId, studentId);
+  const classId = student.classId || null;
+  if (!classId) return { class: null, assignments: [] };
+  const cls = await getClassById(classId).catch(() => null);
+  const docs = await getCollection("assignments")
+    .find({ classId })
+    .sort({ createdAt: -1 })
+    .limit(100)
+    .toArray();
+  const visible = docs.filter(
+    (a) => !a.targetStudentIds?.length || a.targetStudentIds.includes(studentId)
+  );
+  const ids = visible.map((a) => a.id);
+  const subs = ids.length
+    ? await getCollection("submissions")
+        .find({ assignmentId: { $in: ids }, studentId })
+        .sort({ submittedAt: -1 })
+        .toArray()
+    : [];
+  const subByAssignment = new Map();
+  for (const sub of subs) {
+    const cur = subByAssignment.get(sub.assignmentId) || { attempts: 0, latest: null };
+    cur.attempts += 1;
+    if (!cur.latest && sub.status === "SUBMITTED") cur.latest = sub;
+    subByAssignment.set(sub.assignmentId, cur);
+  }
+  const now = Date.now();
+  const assignments = visible.map((a) => {
+    const sub = subByAssignment.get(a.id);
+    const latest = sub?.latest || null;
+    return {
+      id: a.id,
+      title: a.title,
+      description: a.description || "",
+      subject: a.subject || null,
+      status: a.status || "ACTIVE",
+      isExam: !!a.isExam,
+      deadline: a.deadline || null,
+      overdue: !latest && a.deadline ? new Date(a.deadline).getTime() < now : false,
+      questionCount: (a.questionIds || []).length,
+      createdAt: a.createdAt || null,
+      submission: latest
+        ? {
+            status: latest.status,
+            score: latest.score ?? null,
+            correctCount: latest.correctCount || 0,
+            totalQuestions: latest.totalQuestions || 0,
+            submittedAt: latest.submittedAt || null,
+            attempts: sub.attempts,
+          }
+        : null,
+    };
+  });
+  return {
+    class: cls ? { id: cls.id, name: cls.name, code: cls.code || "" } : { id: classId, name: null, code: "" },
+    assignments,
+  };
+}
+
+/** Nhiệm vụ ngày của con — cùng tập + hình dạng học sinh thấy ở /tasks/me. */
+export async function getChildDailyTasks(parentId, studentId) {
+  await requireLinkedStudent(parentId, studentId);
+  const tasks = await getUserTaskProgress(studentId, "DAILY");
+  return {
+    scope: "DAILY",
+    tasks,
+    completedCount: tasks.filter((t) => t.completed).length,
+    totalCount: tasks.length,
   };
 }

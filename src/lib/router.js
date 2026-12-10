@@ -108,6 +108,14 @@ const ROUTES = [
   { name: "pet-wardrobe", pattern: "/pet-wardrobe" },
   { name: "find-friends", pattern: "/find-friends" },
   { name: "parent",       pattern: "/parent" },
+  { name: "parent",       pattern: "/parent-login" },
+  // Trang phụ huynh style admin: mục con theo đường dẫn /parent/{mục}
+  // (overview/children/heatmap/images/schedule/assignments/daily-tasks/
+  // notifications/play/settings) — không dùng query params.
+  { name: "parent",       pattern: "/parent/:section" },
+  // Trang đăng nhập quản trị riêng (Nguyên chốt 2026-12-11). Tên route
+  // KHÔNG bắt đầu bằng "admin-" để không rơi vào nhánh dashboard ở App.
+  { name: "login-admin",  pattern: "/admin-login" },
   { name: "my-coins",     pattern: "/my-coins" },
   { name: "daily-tasks",  pattern: "/daily-tasks" },
   // /missions là đường dẫn nhiệm vụ được nhắc tới trong menu/audit — dùng

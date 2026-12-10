@@ -40,6 +40,23 @@ export const parentApi = {
   async childBlockedUsers(studentId) {
     return apiFetch(`/parents/children/${studentId}/blocked-users`) || [];
   },
+  // ── Trang phụ huynh style admin: dữ liệu của con đã liên kết ──
+  /** Bản đồ nhiệt điểm mù của riêng con { class, students, topics, cells, alerts, questionStats, hasData }. */
+  async childHeatmap(studentId) {
+    return apiFetch(`/parents/children/${studentId}/heatmap`);
+  },
+  /** Lịch học tuần của lớp con { class, entries } (chỉ đọc). */
+  async childSchedule(studentId) {
+    return apiFetch(`/parents/children/${studentId}/schedule`);
+  },
+  /** Bài tập cô giáo đã giao + trạng thái nộp của con { class, assignments }. */
+  async childAssignments(studentId) {
+    return apiFetch(`/parents/children/${studentId}/assignments`);
+  },
+  /** Nhiệm vụ ngày của con { scope, tasks, completedCount, totalCount }. */
+  async childDailyTasks(studentId) {
+    return apiFetch(`/parents/children/${studentId}/daily-tasks`);
+  },
   /** Đặt lại mật khẩu cho con đã liên kết (backend kiểm tra liên kết → 403 nếu chưa). */
   async resetChildPassword(studentId, password) {
     return apiFetch(`/parents/children/${studentId}/reset-password`, { method: "POST", body: { password } });

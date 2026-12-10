@@ -295,10 +295,12 @@ export async function checkAuth() {
 /**
  * Login via BFF
  */
-export async function login(username, password) {
+export async function login(username, password, portal) {
   const res = await apiFetch("/auth/login", {
     method: "POST",
-    body: { username, password },
+    // `portal`: cổng đăng nhập theo vai trò (student/parent/admin) —
+    // backend chặn tài khoản đăng nhập sai cổng.
+    body: { username, password, ...(portal ? { portal } : {}) },
     _retries: 0,
   });
   if (res?.user) {
@@ -399,8 +401,8 @@ export async function getGameToken() {
 // ── Auth Service (compat) ────────────────────────────────────────────────────
 
 export const authService = {
-  async login(username, password) {
-    return login(username, password);
+  async login(username, password, portal) {
+    return login(username, password, portal);
   },
   async register(data) {
     return register(data);

@@ -13,6 +13,7 @@ import { useConfirm } from "../../hooks/useConfirm.js";
 import { navigate } from "../../lib/router.js";
 import { OFFLINE_GAME_MANIFEST } from "../../games/offline/games-src/manifest.js";
 import { hasUserPermission } from "../../config/roles.js";
+import ParentDashboard from "./ParentDashboard.jsx";
 
 // Trang Phụ huynh — làm lại theo phong cách landingpage_home.html (nền kem,
 // thẻ bo 20px, bóng mềm, xanh dương chủ đạo, chữ to rõ) để phụ huynh dễ nhìn
@@ -71,11 +72,28 @@ function SectionTitle({ icon, children, sub }) {
 }
 
 // ── Chưa đăng nhập: giới thiệu + đăng ký phụ huynh ────────────────────────
-function ParentRegister({ onLogin, onUserLogin, showToast }) {
+function ParentRegister({ onLogin, showToast }) {
+  const [tab, setTab] = useState("login");
   const [form, setForm] = useState({ name: "", username: "", password: "", linkCode: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  // Cổng phụ huynh (Nguyên chốt 2026-12-11): phụ huynh chỉ đăng nhập
+  // tại trang này; backend chặn tài khoản khác vai trò ở cổng parent.
+  async function submitLogin(e) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await onLogin(form.username.trim(), form.password, "parent");
+      if (showToast) showToast("Đăng nhập thành công", "success");
+    } catch (err) {
+      setError(err.message || "Đăng nhập thất bại, vui lòng thử lại.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function submit(e) {
     e.preventDefault();
@@ -90,7 +108,7 @@ function ParentRegister({ onLogin, onUserLogin, showToast }) {
       });
       if (showToast) showToast("Đăng ký phụ huynh thành công", "success");
       // Đăng nhập ngay bằng chính thông tin vừa đăng ký.
-      if (onLogin) await onLogin(form.username.trim(), form.password);
+      if (onLogin) await onLogin(form.username.trim(), form.password, "parent");
     } catch (err) {
       setError(err.message || "Đăng ký thất bại, vui lòng thử lại.");
     } finally {
@@ -134,27 +152,63 @@ function ParentRegister({ onLogin, onUserLogin, showToast }) {
           </div>
         </div>
 
-        <form onSubmit={submit} className={`${cardCls} p-5 md:p-6 space-y-3 self-start w-full`}>
-          <h2 className="font-display text-xl text-[#1E293B]">Đăng ký tài khoản phụ huynh</h2>
-          <input value={form.name} onChange={set("name")} placeholder="Họ tên phụ huynh" className={inputCls} required />
-          <input value={form.username} onChange={set("username")} placeholder="Tên đăng nhập" className={inputCls} required autoComplete="username" />
-          <input value={form.password} onChange={set("password")} placeholder="Mật khẩu (ít nhất 6 ký tự)" type="password" className={inputCls} required autoComplete="new-password" />
-          <input value={form.linkCode} onChange={set("linkCode")} placeholder="Mã liên kết của con (6 số, không bắt buộc)" inputMode="numeric" maxLength={6} className={inputCls} />
-          {error && <p className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold">{error}</p>}
-          <button type="submit" disabled={busy} className={`${btnPrimary} w-full`}>
-            {busy ? "Đang đăng ký..." : "Đăng ký tài khoản phụ huynh"}
-          </button>
-          <button type="button" onClick={onUserLogin} className="w-full text-center text-sm font-semibold text-[#3B82F6]">
-            Đã có tài khoản? Đăng nhập
-          </button>
-        </form>
+        <div className={`${cardCls} p-5 md:p-6 self-start w-full`}>
+          <div className="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-slate-100 mb-4" role="tablist" aria-label="Đăng nhập hoặc đăng ký phụ huynh">
+            {[
+              { key: "login", label: "Đăng nhập" },
+              { key: "register", label: "Đăng ký" },
+            ].map(({ key, label }) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={tab === key}
+                onClick={() => { setTab(key); setError(""); }}
+                className={`py-2 rounded-xl text-sm font-bold transition ${tab === key ? "bg-white text-[#1E293B] shadow" : "text-[#64748B]"}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {tab === "login" ? (
+            <form onSubmit={submitLogin} className="space-y-3">
+              <h2 className="font-display text-xl text-[#1E293B]">Đăng nhập phụ huynh</h2>
+              <input value={form.username} onChange={set("username")} placeholder="Tên đăng nhập" className={inputCls} required autoComplete="username" />
+              <input value={form.password} onChange={set("password")} placeholder="Mật khẩu" type="password" className={inputCls} required autoComplete="current-password" />
+              {error && <p className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold">{error}</p>}
+              <button type="submit" disabled={busy} className={`${btnPrimary} w-full`}>
+                {busy ? "Đang đăng nhập..." : "Đăng nhập"}
+              </button>
+              <p className="text-center text-sm text-[#64748B]">
+                Chưa có tài khoản?{" "}
+                <button type="button" onClick={() => { setTab("register"); setError(""); }} className="font-semibold text-[#3B82F6]">Đăng ký ngay</button>
+              </p>
+            </form>
+          ) : (
+            <form onSubmit={submit} className="space-y-3">
+              <h2 className="font-display text-xl text-[#1E293B]">Đăng ký tài khoản phụ huynh</h2>
+              <input value={form.name} onChange={set("name")} placeholder="Họ tên phụ huynh" className={inputCls} required />
+              <input value={form.username} onChange={set("username")} placeholder="Tên đăng nhập" className={inputCls} required autoComplete="username" />
+              <input value={form.password} onChange={set("password")} placeholder="Mật khẩu (ít nhất 6 ký tự)" type="password" className={inputCls} required autoComplete="new-password" />
+              <input value={form.linkCode} onChange={set("linkCode")} placeholder="Mã liên kết của con (6 số, không bắt buộc)" inputMode="numeric" maxLength={6} className={inputCls} />
+              {error && <p className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold">{error}</p>}
+              <button type="submit" disabled={busy} className={`${btnPrimary} w-full`}>
+                {busy ? "Đang đăng ký..." : "Đăng ký tài khoản phụ huynh"}
+              </button>
+              <p className="text-center text-sm text-[#64748B]">
+                Đã có tài khoản?{" "}
+                <button type="button" onClick={() => { setTab("login"); setError(""); }} className="font-semibold text-[#3B82F6]">Đăng nhập</button>
+              </p>
+            </form>
+          )}
+        </div>
       </div>
     </div>
   );
 }
 
 // ── Báo cáo học tập của một người con ─────────────────────────────────────
-function ChildReport({ report, onBack, showToast }) {
+export function ChildReport({ report, onBack, showToast }) {
   const s = report.student;
   const o = report.overview;
   // Tiến độ XP trong cấp hiện tại (server đã trả trong báo cáo).
@@ -399,7 +453,7 @@ function ChildReport({ report, onBack, showToast }) {
 // MỜI chơi chung bằng mã game (ô nhập mã ngay dưới danh sách). Quyền chơi
 // offline gói trong permission `games.playOffline` (trang Phân quyền):
 // thiếu quyền thì thẻ game khoá và route /offline/:id cũng chặn.
-function OfflineGamesBrowser({ user }) {
+export function OfflineGamesBrowser({ user }) {
   const [codeOpen, setCodeOpen] = useState(false);
   const canPlay = hasUserPermission(user, "games.playOffline");
 
@@ -496,7 +550,7 @@ function OfflineGamesBrowser({ user }) {
 }
 
 // ── Góc phụ huynh đã đăng nhập ────────────────────────────────────────────
-function ParentHome({ user, showToast, onLogout }) {
+export function ParentHome({ user, showToast, onLogout, embedded = false }) {
   const [children, setChildren] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -623,7 +677,7 @@ function ParentHome({ user, showToast, onLogout }) {
 
   if (report) {
     return (
-      <div className="max-w-5xl mx-auto px-4 py-6 w-full">
+      <div className={embedded ? "w-full" : "max-w-5xl mx-auto px-4 py-6 w-full"}>
         <ConfirmModal {...confirmProps} />
         <ChildReport report={report} onBack={() => setReport(null)} showToast={showToast} />
       </div>
@@ -631,10 +685,13 @@ function ParentHome({ user, showToast, onLogout }) {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-6 w-full">
+    <div className={embedded ? "w-full" : "max-w-5xl mx-auto px-4 py-6 w-full"}>
       <ConfirmModal {...confirmProps} />
 
-      {/* Hero chào phụ huynh — nhận diện riêng, khác hẳn trang của bé */}
+      {/* Hero chào phụ huynh — nhận diện riêng, khác hẳn trang của bé.
+          Trong trang phụ huynh style admin (embedded) thì ẩn hero: khung
+          admin đã có thanh trên + sidebar, mục này chỉ còn quản lí con. */}
+      {!embedded && (
       <div className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-[#3B82F6] to-[#8B5CF6] text-white p-6 md:p-7 mb-5">
         <div className="absolute -top-12 -right-8 w-48 h-48 rounded-full bg-white/10" />
         <div className="absolute -bottom-16 right-32 w-40 h-40 rounded-full bg-white/10" />
@@ -665,6 +722,7 @@ function ParentHome({ user, showToast, onLogout }) {
           </div>
         </div>
       </div>
+      )}
 
       <form onSubmit={handleLink} className={`${cardCls} p-5 mb-2`}>
         <label className="flex items-center gap-2 text-[15px] font-bold text-[#1E293B] mb-2">
@@ -924,14 +982,17 @@ function StudentLink() {
   );
 }
 
-export default function ParentPage({ userAuth, onLogin, onLogout, onUserLogin, showToast }) {
+export default function ParentPage({ userAuth, onLogin, onLogout, showToast, section }) {
   const user = userAuth?.user || null;
 
   if (!user) {
-    return <ParentRegister onLogin={onLogin} onUserLogin={onUserLogin} showToast={showToast} />;
+    return <ParentRegister onLogin={onLogin} showToast={showToast} />;
   }
   if (user.role === "parent") {
-    return <ParentHome user={user} showToast={showToast} onLogout={onLogout} />;
+    // Đã đăng nhập phụ huynh → trang riêng style admin (Nguyên giao
+    // 2026-12-11); các khối cũ (quản lí con, báo cáo, chơi cùng con)
+    // nằm trong các mục của ParentDashboard.
+    return <ParentDashboard user={user} section={section} onLogout={onLogout} showToast={showToast} />;
   }
   if (user.role === "student") {
     return <StudentLink />;

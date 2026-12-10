@@ -246,7 +246,7 @@ export const ALL_PERMISSIONS = [...new Set([...Object.keys(CELL_BY_PERMISSION), 
 // v8: phụ huynh có thêm `games.playOffline` — tự chơi GAME OFFLINE ở Góc
 // phụ huynh (trang landing sau đăng nhập); game học tập KHÔNG còn hiện
 // trong Góc phụ huynh, chỉ vào được khi con mời chơi chung (mã game).
-export const ROLES_SEED_VERSION = 8;
+export const ROLES_SEED_VERSION = 9;
 
 // Quyền ĐỘC LẬP không có ô ma trận (không thuộc view/edit/delete của
 // feature nào): sống ở extraPermissions của role doc và ở collection
@@ -351,7 +351,9 @@ export const ROLES = {
     dashboardAccess: false,
     permissions: ["games.play", "chat", "profile", "friends", "coins.view", "daily-tasks"],
   },
-  // Phụ huynh: KHÔNG vào dashboard — xem báo cáo học tập của con đã liên kết
+  // Phụ huynh: KHÔNG vào dashboard quản trị — có trang riêng style admin
+  // (/parent) xem báo cáo học tập của con đã liên kết + thư viện ảnh của
+  // chính mình (images.* từ v9, ảnh lọc theo chủ sở hữu ở backend).
   // bằng mã (xem /api/parents), chơi game OFFLINE tự do (games.playOffline,
   // từ v8) và XEM giới thiệu trò chơi (games.view, từ v7).
   // Quyền chơi (games.play đi kèm games.view qua alias) chỉ để luồng được mời
@@ -364,7 +366,7 @@ export const ROLES = {
     name_en: "Parent",
     description: "Xem báo cáo học tập của con",
     dashboardAccess: false,
-    permissions: ["profile", "chat", "games.view", "games.playOffline"],
+    permissions: ["profile", "chat", "games.view", "games.playOffline", "images.view", "images.edit", "images.delete"],
   },
 };
 
