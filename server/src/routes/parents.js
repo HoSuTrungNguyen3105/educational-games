@@ -305,4 +305,43 @@ router.post("/children/:studentId/friend-requests/:requestId/reject", authentica
   }
 });
 
+// ── Trang phụ huynh style admin: dữ liệu của con đã liên kết ────────────
+// Service kiểm tra liên kết ở từng hàm (chưa liên kết → 403).
+
+// GET /api/parents/children/:studentId/heatmap — bản đồ nhiệt của riêng con.
+router.get("/children/:studentId/heatmap", authenticate, requireRoles("parent"), async (req, res) => {
+  try {
+    sendSuccess(res, await parentService.getChildHeatmap(req.user.sub, req.params.studentId));
+  } catch (e) {
+    return fail(res, e);
+  }
+});
+
+// GET /api/parents/children/:studentId/schedule — lịch học tuần lớp của con.
+router.get("/children/:studentId/schedule", authenticate, requireRoles("parent"), async (req, res) => {
+  try {
+    sendSuccess(res, await parentService.getChildSchedule(req.user.sub, req.params.studentId));
+  } catch (e) {
+    return fail(res, e);
+  }
+});
+
+// GET /api/parents/children/:studentId/assignments — bài tập đã giao + nộp của con.
+router.get("/children/:studentId/assignments", authenticate, requireRoles("parent"), async (req, res) => {
+  try {
+    sendSuccess(res, await parentService.getChildAssignments(req.user.sub, req.params.studentId));
+  } catch (e) {
+    return fail(res, e);
+  }
+});
+
+// GET /api/parents/children/:studentId/daily-tasks — nhiệm vụ ngày của con.
+router.get("/children/:studentId/daily-tasks", authenticate, requireRoles("parent"), async (req, res) => {
+  try {
+    sendSuccess(res, await parentService.getChildDailyTasks(req.user.sub, req.params.studentId));
+  } catch (e) {
+    return fail(res, e);
+  }
+});
+
 export default router;

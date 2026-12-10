@@ -300,7 +300,7 @@ function App() {
     ),
     parent: () => (
       <RouteShell toast={toast} showBack={false}>
-        <ParentPage userAuth={userAuth} onLogin={handleLogin} onLogout={handleLogout} showToast={showToast} />
+        <ParentPage userAuth={userAuth} onLogin={handleLogin} onLogout={handleLogout} showToast={showToast} section={route.params?.section} />
       </RouteShell>
     ),
     "login-admin": () => (

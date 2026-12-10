@@ -13,6 +13,7 @@ import { useConfirm } from "../../hooks/useConfirm.js";
 import { navigate } from "../../lib/router.js";
 import { OFFLINE_GAME_MANIFEST } from "../../games/offline/games-src/manifest.js";
 import { hasUserPermission } from "../../config/roles.js";
+import ParentDashboard from "./ParentDashboard.jsx";
 
 // Trang Phụ huynh — làm lại theo phong cách landingpage_home.html (nền kem,
 // thẻ bo 20px, bóng mềm, xanh dương chủ đạo, chữ to rõ) để phụ huynh dễ nhìn
@@ -207,7 +208,7 @@ function ParentRegister({ onLogin, showToast }) {
 }
 
 // ── Báo cáo học tập của một người con ─────────────────────────────────────
-function ChildReport({ report, onBack, showToast }) {
+export function ChildReport({ report, onBack, showToast }) {
   const s = report.student;
   const o = report.overview;
   // Tiến độ XP trong cấp hiện tại (server đã trả trong báo cáo).
@@ -452,7 +453,7 @@ function ChildReport({ report, onBack, showToast }) {
 // MỜI chơi chung bằng mã game (ô nhập mã ngay dưới danh sách). Quyền chơi
 // offline gói trong permission `games.playOffline` (trang Phân quyền):
 // thiếu quyền thì thẻ game khoá và route /offline/:id cũng chặn.
-function OfflineGamesBrowser({ user }) {
+export function OfflineGamesBrowser({ user }) {
   const [codeOpen, setCodeOpen] = useState(false);
   const canPlay = hasUserPermission(user, "games.playOffline");
 
@@ -549,7 +550,7 @@ function OfflineGamesBrowser({ user }) {
 }
 
 // ── Góc phụ huynh đã đăng nhập ────────────────────────────────────────────
-function ParentHome({ user, showToast, onLogout }) {
+export function ParentHome({ user, showToast, onLogout, embedded = false }) {
   const [children, setChildren] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -676,7 +677,7 @@ function ParentHome({ user, showToast, onLogout }) {
 
   if (report) {
     return (
-      <div className="max-w-5xl mx-auto px-4 py-6 w-full">
+      <div className={embedded ? "w-full" : "max-w-5xl mx-auto px-4 py-6 w-full"}>
         <ConfirmModal {...confirmProps} />
         <ChildReport report={report} onBack={() => setReport(null)} showToast={showToast} />
       </div>
@@ -684,10 +685,13 @@ function ParentHome({ user, showToast, onLogout }) {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-6 w-full">
+    <div className={embedded ? "w-full" : "max-w-5xl mx-auto px-4 py-6 w-full"}>
       <ConfirmModal {...confirmProps} />
 
-      {/* Hero chào phụ huynh — nhận diện riêng, khác hẳn trang của bé */}
+      {/* Hero chào phụ huynh — nhận diện riêng, khác hẳn trang của bé.
+          Trong trang phụ huynh style admin (embedded) thì ẩn hero: khung
+          admin đã có thanh trên + sidebar, mục này chỉ còn quản lí con. */}
+      {!embedded && (
       <div className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-[#3B82F6] to-[#8B5CF6] text-white p-6 md:p-7 mb-5">
         <div className="absolute -top-12 -right-8 w-48 h-48 rounded-full bg-white/10" />
         <div className="absolute -bottom-16 right-32 w-40 h-40 rounded-full bg-white/10" />
@@ -718,6 +722,7 @@ function ParentHome({ user, showToast, onLogout }) {
           </div>
         </div>
       </div>
+      )}
 
       <form onSubmit={handleLink} className={`${cardCls} p-5 mb-2`}>
         <label className="flex items-center gap-2 text-[15px] font-bold text-[#1E293B] mb-2">
@@ -977,14 +982,17 @@ function StudentLink() {
   );
 }
 
-export default function ParentPage({ userAuth, onLogin, onLogout, showToast }) {
+export default function ParentPage({ userAuth, onLogin, onLogout, showToast, section }) {
   const user = userAuth?.user || null;
 
   if (!user) {
     return <ParentRegister onLogin={onLogin} showToast={showToast} />;
   }
   if (user.role === "parent") {
-    return <ParentHome user={user} showToast={showToast} onLogout={onLogout} />;
+    // Đã đăng nhập phụ huynh → trang riêng style admin (Nguyên giao
+    // 2026-12-11); các khối cũ (quản lí con, báo cáo, chơi cùng con)
+    // nằm trong các mục của ParentDashboard.
+    return <ParentDashboard user={user} section={section} onLogout={onLogout} showToast={showToast} />;
   }
   if (user.role === "student") {
     return <StudentLink />;

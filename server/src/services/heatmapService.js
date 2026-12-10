@@ -92,6 +92,30 @@ export async function getClassHeatmap({ classId, requester }) {
 
   const studentDocs = await getClassStudents(classId);
   const students = studentDocs.map((s) => ({ id: s.id, name: s.name || s.username || s.id, username: s.username || "" }));
+  return buildHeatmap({ students, classId, classInfo: { id: cls.id, name: cls.name, code: cls.code || "" } });
+}
+
+/**
+ * Bản đồ nhiệt của MỘT học sinh (phụ huynh xem con đã liên kết — route
+ * /parents tự kiểm tra liên kết trước khi gọi). Cùng lõi tổng hợp với bản
+ * lớp nhưng chỉ gồm dữ liệu của chính học sinh đó: không lộ bạn cùng lớp.
+ * Học sinh chưa vào lớp nào vẫn xem được phần ván game (bài tập giao theo
+ * lớp thì trống).
+ */
+export async function getStudentHeatmap(studentId) {
+  const student = await getCollection("users").findOne({ id: studentId });
+  if (!student) throw httpError("Không tìm thấy học sinh", 404);
+  const classId = student.classId || null;
+  let classInfo = null;
+  if (classId) {
+    const cls = await getCollection("classes").findOne({ id: classId }).catch(() => null);
+    if (cls) classInfo = { id: cls.id, name: cls.name, code: cls.code || "" };
+  }
+  const students = [{ id: student.id, name: student.name || student.username || student.id, username: student.username || "" }];
+  return buildHeatmap({ students, classId, classInfo, singleStudent: true });
+}
+
+async function buildHeatmap({ students, classId, classInfo, singleStudent = false }) {
   const studentIds = students.map((s) => s.id);
   const studentSet = new Set(studentIds);
 
@@ -149,7 +173,7 @@ export async function getClassHeatmap({ classId, requester }) {
   const gameTopicLabel = (g) => String(g?.topic || g?.subject || g?.name || "Trò chơi");
 
   // ── Nguồn 1: bài tập được giao (submissions đã nộp) ────────────────────
-  const assignments = await getCollection("assignments").find({ classId }).toArray();
+  const assignments = classId ? await getCollection("assignments").find({ classId }).toArray() : [];
   const assignmentIds = assignments.map((a) => a.id);
   let submissions = [];
   if (assignmentIds.length && studentIds.length) {
@@ -317,9 +341,11 @@ export async function getClassHeatmap({ classId, requester }) {
         redCount,
         yellowCount,
         totalStudents: students.length,
-        text: `Có ${redCount}/${students.length} học sinh đang gặp khó khăn ở kỹ năng ${topic.label}`,
+        text: singleStudent
+          ? `Con đang gặp khó khăn ở kỹ năng ${topic.label}`
+          : `Có ${redCount}/${students.length} học sinh đang gặp khó khăn ở kỹ năng ${topic.label}`,
       });
-    } else if (yellowCount >= 2) {
+    } else if (yellowCount >= 2 || (singleStudent && yellowCount >= 1)) {
       alerts.push({
         type: "yellow",
         topicKey: topic.key,
@@ -327,7 +353,9 @@ export async function getClassHeatmap({ classId, requester }) {
         redCount,
         yellowCount,
         totalStudents: students.length,
-        text: `Có ${yellowCount}/${students.length} học sinh cần lưu ý ở kỹ năng ${topic.label}`,
+        text: singleStudent
+          ? `Con cần lưu ý ở kỹ năng ${topic.label}`
+          : `Có ${yellowCount}/${students.length} học sinh cần lưu ý ở kỹ năng ${topic.label}`,
       });
     }
   }
@@ -351,7 +379,7 @@ export async function getClassHeatmap({ classId, requester }) {
   const topicList = [...topics.values()].sort((a, b) => b.answered - a.answered);
 
   return {
-    class: { id: cls.id, name: cls.name, code: cls.code || "" },
+    class: classInfo,
     students,
     topics: topicList,
     cells: cellList,
