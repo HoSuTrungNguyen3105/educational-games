@@ -87,12 +87,13 @@ export function publicUser(user) {
     stars: user.stars || 0,
     xp: user.xp || 0,
     level: levelFromXp(user.xp || 0),
-    // Bộ đồ avatar + thú cưng (modal Tùy chỉnh ở Hồ sơ). Qua sanitize để
-    // lựa chọn nhân vật 2D luôn ra đúng dạng MÃ SỐ (`c`/`m`) kể cả khi
-    // bản ghi trong DB còn dạng chữ đời cũ; `updatedAt` để client gộp
-    // với bản localStorage theo bản mới hơn.
+    // Bộ đồ avatar (modal Tùy chỉnh ở Hồ sơ). Qua sanitize để lựa chọn
+    // nhân vật 2D luôn ra đúng dạng MÃ SỐ (`c`/`m`) kể cả khi bản ghi
+    // trong DB còn dạng chữ đời cũ; `updatedAt` để client gộp với bản
+    // localStorage theo bản mới hơn. Thú cưng KHÔNG nằm ở đây nữa
+    // (Nguyên chốt 2026-12-10) — diện mạo + trạng thái nuôi pet đọc ở
+    // API riêng GET /api/users/me/pet (field `look`).
     avatar: compactOutfit(sanitizeAvatar(user.avatar), user.avatar?.updatedAt),
-    pet: compactOutfit(sanitizePet(user.pet), user.pet?.updatedAt),
     /**
      * Hồ sơ của bé. Server không biết tuổi — chỉ giữ `ageCode` (mã opaque như
      * "kid-breeze"), bảng giải mã mã → tuổi nằm ở client `src/lib/ageCodes.js`.
