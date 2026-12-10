@@ -29,9 +29,12 @@ export const PROFILE_PANELS = [
 export const PANELS = [HOME_PANEL, ...PROFILE_PANELS];
 
 /** Lối tắt một chạm — đúng 4 mục chuẩn Tiểu học trong đề bài
- *  (Góc Học Tập, Khu Vườn, Kho Báu Huy Hiệu, Bảng Vàng) + Nhiệm vụ, Cửa hàng. */
+ *  (Góc Học Tập, Khu Vườn, Kho Báu Huy Hiệu, Bảng Vàng) + Nhiệm vụ, Cửa hàng.
+ *  `sidebar: false` = không hiện ở nhóm Khám phá nhanh của sidebar
+ *  (Nguyên chốt 2026-12-10 bỏ Góc học tập khỏi sidebar; thẻ lối tắt ở
+ *  panel Hôm nay vẫn giữ). */
 export const SHORTCUTS = [
-  { key: "categories", icon: "📚", label: "Góc học tập", path: "/categories", tint: "from-sky-400 to-blue-500" },
+  { key: "categories", icon: "📚", label: "Góc học tập", path: "/categories", tint: "from-sky-400 to-blue-500", sidebar: false },
   { key: "tasks", icon: "🎯", label: "Nhiệm vụ", path: "/daily-tasks", tint: "from-amber-400 to-orange-500" },
   { key: "garden", icon: "🌳", label: "Khu vườn", path: "/garden", tint: "from-emerald-400 to-teal-500" },
   { key: "achievements", icon: "🏆", label: "Kho báu", path: "/achievements", tint: "from-violet-400 to-purple-500" },
@@ -53,8 +56,9 @@ export const SHORTCUT_ICONS = {
  * Bấm lối tắt KHÔNG điều hướng ra route riêng nữa (mất sidebar trái) mà
  * mở trang đích ngay trong cột nội dung của trang Bé — sidebar + khung
  * trang giữ nguyên. Mỗi lối tắt thành một "panel mở rộng" có id dạng
- * `x-<key>` để dùng chung cơ chế chọn panel + đồng bộ ?panel= lên URL
- * với các panel thường (xem KidDashboard + hooks/useHashParam). */
+ * `x-<key>` để dùng chung cơ chế chọn panel + đồng bộ đường dẫn
+ * /#/profile/{panel} với các panel thường (xem KidDashboard +
+ * hooks/useHashPanel). */
 export const EXPLORE_PREFIX = "x-";
 export const exploreId = (key) => `${EXPLORE_PREFIX}${key}`;
 export const shortcutByKey = (key) => SHORTCUTS.find((s) => s.key === key) || null;
@@ -67,7 +71,7 @@ export const isExploreId = (panelId) => {
   return !!key && !!shortcutByKey(key);
 };
 
-/** Mọi giá trị ?panel= hợp lệ: panel thường + panel khám phá. */
+/** Mọi panel hợp lệ trên đường dẫn /#/profile/{panel}: panel thường + khám phá. */
 export const PANEL_IDS = [
   ...PANELS.map((p) => p.id),
   ...SHORTCUTS.map((s) => exploreId(s.key)),

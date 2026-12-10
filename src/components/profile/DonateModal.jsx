@@ -1,6 +1,6 @@
 /**
  * DonateModal.jsx — modal Ủng hộ cho web, mở từ thẻ "Ủng hộ cho web"
- * trong Cài đặt hồ sơ (#/profile?panel=sec-settings).
+ * trong Cài đặt hồ sơ (#/profile/sec-settings).
  *
  *   Bước 1  Giải câu đố phép tính — sai thì báo và không qua được
  *           (Nguyên chốt giữ lại bước này 2026-12-09).

@@ -133,7 +133,9 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
           (sidebar trái vẫn hiện) thay vì điều hướng ra route riêng. ── */}
       <nav className="flex flex-col gap-0.5" aria-label="Lối tắt">
         <p className={GROUP_LABEL}>Khám phá nhanh</p>
-        {SHORTCUTS.map(({ key, label }) => {
+        {/* sidebar:false (Góc học tập) không hiện ở sidebar — thẻ lối tắt
+            ở panel Hôm nay vẫn giữ, xem kidNav.js. */}
+        {SHORTCUTS.filter((s) => s.sidebar !== false).map(({ key, label }) => {
           const Icon = SHORTCUT_ICONS[key];
           // Thiếu icon cho một lối tắt thì BỎ QUA lối tắt đó — đừng để
           // <Icon> undefined làm sập cả trang (đã dính thật 2026-11-29:

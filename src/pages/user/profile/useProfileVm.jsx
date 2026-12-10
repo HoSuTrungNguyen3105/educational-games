@@ -90,15 +90,19 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
   const [joinError, setJoinError] = useState("");
   const [joining, setJoining] = useState(false);
   const [copied, setCopied] = useState(null);
-  // null | "avatar" | "pet" — modal Tùy chỉnh Thú cưng có thêm param
-  // `pet=1` trên URL (#/profile?panel=sec-outfit&pet=1) để phân biệt
-  // với Tùy chỉnh Avatar (#/profile?panel=sec-outfit): mở modal pet là
-  // gắn param, đóng/đổi sang avatar là gỡ; mở trang bằng link có sẵn
-  // param thì tự mở đúng modal pet.
+  // null | "avatar" | "pet" — modal Tùy chỉnh Thú cưng có đuôi /pet trên
+  // đường dẫn (#/profile/sec-outfit/pet) để phân biệt với Tùy chỉnh
+  // Avatar (#/profile/sec-outfit): mở modal pet là gắn đuôi, đóng/đổi
+  // sang avatar là gỡ; mở trang bằng link có sẵn đuôi (hoặc link cũ
+  // ?pet=1) thì tự mở đúng modal pet. Nguyên chốt 2026-12-10: URL theo
+  // đường dẫn, không truyền query param nữa.
   const [customizer, setCustomizerState] = useState(() => {
     try {
-      const q = (window.location.hash.split("?")[1] || "");
-      return new URLSearchParams(q).get("pet") === "1" ? "pet" : null;
+      const raw = (window.location.hash || "").replace(/^#/, "");
+      const [path, query = ""] = raw.split("?");
+      const segs = path.split("/").filter(Boolean);
+      if (segs[2] === "pet") return "pet";
+      return new URLSearchParams(query).get("pet") === "1" ? "pet" : null;
     } catch { return null; }
   });
   const setCustomizer = useCallback((kind) => {
@@ -106,11 +110,14 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
     try {
       const raw = (window.location.hash || "").replace(/^#/, "");
       const [path, query = ""] = raw.split("?");
+      const segs = path.split("/").filter(Boolean);
+      // Đuôi /pet chỉ đứng sau panel sec-outfit; panel khác thì gỡ hẳn.
+      const base = segs.slice(0, 2);
+      if (kind === "pet" && base[1] === "sec-outfit") base.push("pet");
       const q = new URLSearchParams(query);
-      if (kind === "pet") q.set("pet", "1");
-      else q.delete("pet");
+      q.delete("pet");
       const qs = q.toString();
-      const target = `#${path}${qs ? `?${qs}` : ""}`;
+      const target = `#/${base.join("/")}${qs ? `?${qs}` : ""}`;
       if (window.location.hash !== target) window.history.replaceState(null, "", target);
     } catch { /* URL không sửa được — modal vẫn chạy */ }
   }, []);
