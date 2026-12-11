@@ -1,7 +1,7 @@
 import { useEffect, useRef, useCallback, useState, useMemo } from "react";
 import { API_BASE, apiFetch, authService, myPetService, walletService, userService, gameProgressService, classService, gamePlayService, ticketService, uid } from "../../services/api.js";
 import { trackTaskEvent, taskService } from "../../services/taskService.js";
-import { socket } from "../../socket/socket.js";
+import { socket, joinCoopRoom } from "../../socket/socket.js";
 import { SOCKET_EVENTS } from "../../socket/socket.events.js";
 import { addPetExp } from "../../pet/petApi.js";
 import CoopInvitePanel from "../../components/CoopInvitePanel.jsx";
@@ -515,6 +515,16 @@ export default function HtmlGameLoader({
 
   useEffect(() => {
     const onOpponentMove = (data) => {
+      // Ack vào room coop: server xác nhận mình thật sự trong room; nếu
+      // đồng đội đã bắt đầu trước khi mình vào, startMove là nước start
+      // phát lại — đưa vào iframe để tự vào ván ngay (khách vào muộn).
+      if (data?.kind === "coop-joined") {
+        if (data.started && data.startMove) {
+          postToIframe({ type: "opponent-move", data: { ...data.startMove, sessionId: data.sessionId, replayed: true } });
+        }
+        return;
+      }
+      if (data?.kind === "coop-join-denied") return; // socket.js tự phục hồi + vào lại
       postToIframe({ type: "opponent-move", data });
     };
 
@@ -597,10 +607,9 @@ export default function HtmlGameLoader({
     // ready=true: đã ở lobby trong game — phòng chờ của đồng đội hiện
     // "✅ sẵn sàng" qua game:presence, không còn cảnh chủ phòng thấy
     // "1 người" trong khi đồng đội đã chờ ở lobby.
-    const joinCoop = () => { if (!socket.connected) socket.connect(); socket.emit(SOCKET_EVENTS.COOP_JOIN, { sessionId, ready: true }); };
-    joinCoop();
-    socket.on("connect", joinCoop);
-    return () => socket.off("connect", joinCoop);
+    // joinCoopRoom: có ack, tự đăng ký lại khi reconnect và tự nối lại
+    // với phiên BFF mới nếu server từ chối (danh tính socket cũ/ẩn danh).
+    joinCoopRoom(sessionId, true);
   }, [pendingOpponent, coopSessionId]);
 
   useEffect(() => {

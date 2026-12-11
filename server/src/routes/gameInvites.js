@@ -172,7 +172,7 @@ router.post("/join-by-code", authenticate, async (req, res, next) => {
     if (error) return sendError(res, error, status);
 
     let joined = session;
-    if (session.status === "waiting") {
+    if (session.status === "waiting" || !session.guestUserId) {
       joined = (await gameSessionService.joinSession(session.id, {
         guestUserId: req.user.sub,
         guestName: req.user.name || req.user.username || "Phụ huynh",
