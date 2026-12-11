@@ -16,6 +16,13 @@ import countCoopHtml from "./count-coop/CountCoop.html?raw";
 import pictureCoopHtml from "./picture-coop/PictureCoop.html?raw";
 import sequenceCoopHtml from "./sequence-coop/SequenceCoop.html?raw";
 
+import drawCoopHtml from "./draw-coop/DrawCoop.html?raw";
+import tangramCoopHtml from "./tangram-coop/TangramCoop.html?raw";
+import treasureCoopHtml from "./treasure-coop/TreasureCoop.html?raw";
+import rhythmCoopHtml from "./rhythm-coop/RhythmCoop.html?raw";
+import towerCoopHtml from "./tower-coop/TowerCoop.html?raw";
+import cipherCoopHtml from "./cipher-coop/CipherCoop.html?raw";
+
 const COOP_HTML_BY_FILE = {
   "coop/math-coop.html": mathCoopHtml,
   "coop/memory-team.html": memoryTeamHtml,
@@ -25,6 +32,12 @@ const COOP_HTML_BY_FILE = {
   "coop/count-coop.html": countCoopHtml,
   "coop/picture-coop.html": pictureCoopHtml,
   "coop/sequence-coop.html": sequenceCoopHtml,
+  "coop/draw-coop.html": drawCoopHtml,
+  "coop/tangram-coop.html": tangramCoopHtml,
+  "coop/treasure-coop.html": treasureCoopHtml,
+  "coop/rhythm-coop.html": rhythmCoopHtml,
+  "coop/tower-coop.html": towerCoopHtml,
+  "coop/cipher-coop.html": cipherCoopHtml,
 };
 
 /** HTML của game coop theo fileName của template, hoặc null nếu không phải. */
