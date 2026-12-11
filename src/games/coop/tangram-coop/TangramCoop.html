@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Xếp Hình Đồng Đội</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --accent:#0284c7; --accent2:#16a34a; --success:#16a34a; --danger:#dc2626;
+      --warning:#d97706; --ink:#1e293b; --dim:#64748b; --card:#fff; --gold:#f59e0b; }
+    html,body { min-height:100%; background:linear-gradient(160deg,#e0f2fe 0%,#fef9c3 55%,#fce7f3 100%);
+      color:var(--ink); font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+      -webkit-tap-highlight-color:transparent; user-select:none; }
+    #root { min-height:100vh; display:flex; flex-direction:column; }
+    button { font-family:inherit; cursor:pointer; border:none; background:none; touch-action:manipulation; }
+    @keyframes popIn { from{opacity:0;transform:scale(.85)} to{opacity:1;transform:scale(1)} }
+    @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+    @keyframes pulse { from{opacity:1} to{opacity:.45} }
+    .header { display:flex; align-items:center; justify-content:space-between; gap:8px;
+      padding:10px 16px; background:rgba(255,255,255,.85); border-bottom:3px solid var(--accent); }
+    .header .title { font-size:1rem; font-weight:800; color:var(--accent); }
+    .header .team-score { font-size:1rem; font-weight:800; }
+    .header .team-score .score-num { color:var(--gold); font-size:1.2rem; }
+    .header .timer { font-size:1.15rem; font-weight:800; color:var(--accent); min-width:54px; text-align:right; }
+    .header .timer.danger { color:var(--danger); animation:pulse .5s infinite alternate; }
+    .player-bar { display:flex; justify-content:center; gap:14px; padding:10px 12px 2px; flex-wrap:wrap; }
+    .player-card { display:flex; align-items:center; gap:10px; padding:8px 16px; border-radius:999px;
+      background:var(--card); border:3px solid #e2e8f0; min-width:150px; }
+    .player-card.turn { border-color:var(--gold); box-shadow:0 0 0 3px #fde68a; }
+    .player-card .avatar { width:36px; height:36px; border-radius:50%; color:#fff; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center; font-weight:800; }
+    .player-card .name { font-size:.9rem; font-weight:700; }
+    .player-card .pts { font-size:.78rem; color:var(--gold); font-weight:800; }
+    .player-card .status-icon { font-size:1.1rem; margin-left:auto; }
+    .progress-bar { display:flex; align-items:center; gap:8px; padding:10px 16px 0; }
+    .progress-bar .track { flex:1; height:10px; border-radius:999px; background:rgba(255,255,255,.8); overflow:hidden; }
+    .progress-bar .fill { height:100%; border-radius:999px; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .4s; }
+    .progress-bar .label { font-size:.8rem; font-weight:700; color:var(--dim); white-space:nowrap; }
+    .stage { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+      padding:14px 16px 22px; animation:popIn .25s ease; }
+    .badge { padding:4px 16px; border-radius:999px; background:var(--accent); color:#fff;
+      font-size:.82rem; font-weight:800; margin-bottom:12px; }
+    .big-text { font-size:1.35rem; font-weight:800; text-align:center; line-height:1.45; margin-bottom:14px; max-width:560px; }
+    .feedback { margin-top:12px; font-size:1rem; font-weight:800; text-align:center; min-height:1.4em; }
+    .status-line { margin-top:8px; font-size:.92rem; font-weight:700; color:var(--dim); text-align:center; }
+    .options-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; width:100%; max-width:520px; }
+    .option-btn { padding:16px 14px; border-radius:18px; background:var(--card); border:3px solid #e2e8f0;
+      color:var(--ink); font-size:1.08rem; font-weight:800; text-align:center; transition:all .15s; box-shadow:0 4px 0 #e2e8f0; }
+    .option-btn:hover:not(:disabled){ border-color:var(--accent); transform:translateY(-2px); }
+    .option-btn.correct{ border-color:var(--success); background:#dcfce7; color:var(--success); }
+    .option-btn.wrong{ border-color:var(--danger); background:#fee2e2; color:var(--danger); opacity:.65; }
+    .option-btn:disabled{ cursor:default; }
+    .lobby,.result-screen { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+      padding:24px; text-align:center; animation:popIn .3s ease; }
+    .lobby-icon,.result-icon { font-size:4.2rem; margin-bottom:12px; animation:bounce 1.6s ease-in-out infinite; }
+    .lobby-title,.result-title { font-size:1.7rem; font-weight:900; color:var(--accent); margin-bottom:8px; }
+    .lobby-subtitle,.result-subtitle { font-size:.98rem; color:var(--dim); font-weight:600; margin-bottom:22px; line-height:1.55; }
+    .lobby-players { display:flex; gap:22px; margin-bottom:22px; flex-wrap:wrap; justify-content:center; }
+    .lobby-player { width:92px; }
+    .lobby-player .avatar-lg { width:60px; height:60px; border-radius:50%; color:#fff; font-size:1.5rem; font-weight:800;
+      display:flex; align-items:center; justify-content:center; margin:0 auto 8px; border:3px solid #fff; box-shadow:0 4px 14px rgba(0,0,0,.15); }
+    .lobby-player .pname { font-size:.85rem; font-weight:800; word-break:break-word; }
+    .lobby-player .pstatus { font-size:.72rem; color:var(--dim); font-weight:700; }
+    .big-btn { padding:15px 42px; border-radius:999px; font-size:1.05rem; font-weight:900; color:#fff;
+      background:linear-gradient(135deg,var(--accent),var(--accent2)); box-shadow:0 6px 0 rgba(0,0,0,.18); }
+    .big-btn:active{ transform:scale(.97); }
+    .result-stats { display:flex; gap:14px; margin-bottom:28px; flex-wrap:wrap; justify-content:center; }
+    .result-stat { padding:16px 20px; border-radius:20px; background:var(--card); border:3px solid #e2e8f0; min-width:104px; }
+    .result-stat .num { font-size:1.8rem; font-weight:900; }
+    .result-stat .label { font-size:.75rem; color:var(--dim); font-weight:700; margin-top:4px; }
+    .result-buttons { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+    .result-btn { padding:13px 30px; border-radius:999px; font-size:.98rem; font-weight:900; }
+    .result-btn.primary{ background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; box-shadow:0 5px 0 rgba(0,0,0,.18); }
+    .result-btn.secondary{ background:var(--card); color:var(--ink); border:3px solid #e2e8f0; }
+    .toast { position:fixed; top:16px; left:50%; z-index:999; transform:translateX(-50%) translateY(-70px);
+      transition:transform .3s ease; padding:11px 22px; border-radius:999px; background:var(--ink); color:#fff;
+      font-size:.9rem; font-weight:800; box-shadow:0 8px 24px rgba(0,0,0,.3); max-width:92vw; text-align:center; }
+    .toast.show{ transform:translateX(-50%) translateY(0); }
+    
+    .board { display:grid; grid-template-columns:repeat(6,44px); gap:4px; justify-content:center; }
+    .cell { width:44px; height:44px; border-radius:10px; background:rgba(255,255,255,.45);
+      border:2px dashed #cbd5e1; font-size:1.2rem; }
+    .cell.target { background:#fef3c7; border:2px solid var(--gold); }
+    .cell.filled { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .cell.preview-ok { outline:3px solid var(--success); }
+    .cell.preview-bad { outline:3px solid var(--danger); }
+    .tray { display:flex; gap:14px; margin-top:16px; flex-wrap:wrap; justify-content:center; }
+    .piece { padding:10px; border-radius:16px; background:var(--card); border:3px solid #e2e8f0; }
+    .piece.sel { border-color:var(--accent); box-shadow:0 0 0 3px #bae6fd; }
+    .piece-grid { display:grid; gap:2px; }
+    .piece-cell { width:20px; height:20px; border-radius:5px; }
+    .tool-row { display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; justify-content:center; }
+    .tool-btn { padding:10px 20px; border-radius:999px; background:var(--card); border:3px solid #e2e8f0; font-weight:900; }
+    @media (max-width:480px){ .board{grid-template-columns:repeat(6,40px)} .cell{width:40px;height:40px} }
+
+    @media (max-width:480px){ .big-text{font-size:1.15rem} .player-card{min-width:132px;padding:7px 12px} }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <div class="toast" id="toast"></div>
+  <script>
+    (function() {
+      'use strict';
+
+      var root = document.getElementById('root');
+      var state = {
+        screen:'lobby', teamScore:0, gameOver:false, coopMode:false, aiActive:true,
+        player1:{ name:'Bạn', score:0, color:'#3b82f6' },
+        player2:{ name:'AI Bot', score:0, color:'#ec4899' },
+        _userId:null, _isHost:null, pendingMoves:[]
+      };
+      function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+      function toast(msg){ var t=document.getElementById('toast'); if(!t) return;
+        t.textContent=msg; t.classList.add('show');
+        setTimeout(function(){ t.classList.remove('show'); },2200); }
+      function postToParent(type,data){ try{ window.parent.postMessage({type:type,data:data||{}},'*'); }catch(e){} }
+
+      // Coop 2 máy: seed chung theo sessionId (FNV+mulberry32) để hai máy
+      // sinh nội dung giống hệt; nước đi qua bridge trang cha
+      // ('game-move' -> socket room coop -> 'opponent-move').
+      var _coopSeed=null,_coopRng=null,_remoteStart=false;
+      function coopRandom(){ if(!_coopRng) return Math.random();
+        _coopRng|=0; _coopRng=(_coopRng+0x6D2B79F5)|0;
+        var t=Math.imul(_coopRng^(_coopRng>>>15),1|_coopRng);
+        t=(t+Math.imul(t^(t>>>7),61|t))^t;
+        return ((t^(t>>>14))>>>0)/4294967296; }
+      function resetCoopRng(){ _coopRng=_coopSeed; }
+      function shuffleCoop(arr){ var a=arr.slice();
+        for(var i=a.length-1;i>0;i--){ var j=Math.floor(coopRandom()*(i+1));
+          var tmp=a[i]; a[i]=a[j]; a[j]=tmp; } return a; }
+      function randIntCoop(min,max){ return min+Math.floor(coopRandom()*(max-min+1)); }
+      function applyCoopInit(d){ if(!d) return;
+        if(d.sessionId){ var h=2166136261,s=String(d.sessionId);
+          for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); }
+          _coopSeed=h|0; }
+        if(d.playMode==='multiplayer'||d.opponent){ state.coopMode=true; state.aiActive=false;
+          var n=d.opponent&&(d.opponent.acceptedByName||d.opponent.name);
+          if(n) state.player2.name=n; } }
+      function emitCoopMove(move){ if(state.coopMode) postToParent('game-move',move); }
+      function emitCoopStart(){ resetCoopRng();
+        if(!_remoteStart) emitCoopMove({kind:'start'});
+        _remoteStart=false; }
+      // Lượt đầu thuộc chủ phòng; chưa biết vai (chơi một mình) thì mình đi trước.
+      function iAmFirst(){ return state._isHost!==false; }
+      function updateScores(){ state.teamScore=state.player1.score+state.player2.score;
+        var team=document.getElementById('team-score'); if(team) team.textContent=state.teamScore;
+        var s1=document.getElementById('p1-score'); if(s1) s1.textContent='⭐ '+state.player1.score;
+        var s2=document.getElementById('p2-score'); if(s2) s2.textContent='⭐ '+state.player2.score; }
+      function playerCard(p,num,isTurn,icon){
+        return '<div class="player-card'+(isTurn?' turn':'')+'">'+
+        '<div class="avatar" style="background:'+p.color+';">'+esc((p.name||'?')[0])+'</div>'+
+        '<div><div class="name" id="p'+num+'-name">'+esc(p.name)+'</div>'+
+        '<div class="pts" id="p'+num+'-score">⭐ '+p.score+'</div></div>'+
+        '<div class="status-icon" id="p'+num+'-icon">'+icon+'</div></div>'; }
+      function headerHtml(icon,title,timerText){
+        return '<div class="header"><div class="title">'+icon+' '+title+'</div>'+
+        '<div class="team-score">🏆 Đội: <span class="score-num" id="team-score">'+state.teamScore+'</span></div>'+
+        '<div class="timer" id="timer-display">'+(timerText||'')+'</div></div>'; }
+      function renderLobby(icon,title,subtitle,meta){
+        var p2Status=state.coopMode?'✅ Đồng đội sẵn sàng':'🤖 Chơi cùng AI Bot';
+        root.innerHTML='<div class="lobby"><div class="lobby-icon">'+icon+'</div>'+
+        '<div class="lobby-title">'+title+'</div>'+
+        '<div class="lobby-subtitle">'+subtitle+'</div>'+
+        '<div class="lobby-players">'+
+        '<div class="lobby-player"><div class="avatar-lg" style="background:linear-gradient(135deg,#60a5fa,#3b82f6);">'+esc((state.player1.name||'?')[0])+'</div>'+
+        '<div class="pname">'+esc(state.player1.name)+'</div><div class="pstatus">✅ Sẵn sàng</div></div>'+
+        '<div class="lobby-player"><div class="avatar-lg" style="background:linear-gradient(135deg,#f472b6,#ec4899);">'+esc((state.player2.name||'?')[0])+'</div>'+
+        '<div class="pname" id="p2-name">'+esc(state.player2.name)+'</div><div class="pstatus">'+p2Status+'</div></div></div>'+
+        '<div style="font-size:.85rem;color:var(--dim);font-weight:700;margin-bottom:18px;">🎮 '+
+        (state.coopMode?'Chế độ: Đồng đội 2 người':'Chế độ: Chơi một mình với AI Bot')+' • '+meta+'</div>'+
+        '<button class="big-btn" id="btn-start">▶ BẮT ĐẦU</button></div>';
+        document.getElementById('btn-start').onclick=function(){ startGame(false); }; }
+      function renderResult(icon,subtitle,stats){
+        root.innerHTML='<div class="result-screen"><div class="result-icon">'+icon+'</div>'+
+        '<div class="result-title">Kết thúc!</div>'+
+        '<div class="result-subtitle">'+subtitle+'</div>'+
+        '<div class="result-stats">'+stats.map(function(s){
+          return '<div class="result-stat"><div class="num" style="color:'+s[2]+';">'+s[0]+
+          '</div><div class="label">'+s[1]+'</div></div>'; }).join('')+'</div>'+
+        '<div class="result-buttons"><button class="result-btn secondary" id="btn-home">🏠 Menu</button>'+
+        '<button class="result-btn primary" id="btn-replay">🔄 Chơi lại</button></div></div>';
+        document.getElementById('btn-home').onclick=function(){ state.screen='lobby'; render(); };
+        document.getElementById('btn-replay').onclick=function(){ startGame(false); }; }
+      function finishGame(correct,total){
+        state.screen='result'; updateScores();
+        if(!state.gameOver){ state.gameOver=true;
+          postToParent('game-over',{ score:state.teamScore, correct:correct||0,
+            totalQuestions:total||0, timeUsed:0,
+            coinReward:Math.floor(state.teamScore/10) }); }
+        render(); }
+      function nameOf(v){ if(!v) return ''; if(typeof v==='string') return v;
+        return v.acceptedByName||v.name||v.playerName||''; }
+      function setPartner(name){ state.coopMode=true; state.aiActive=false;
+        if(name) state.player2.name=name;
+        var el=document.getElementById('p2-name'); if(el) el.textContent=state.player2.name;
+        if(state.screen==='lobby') render(); else render(); }
+      // Game đăng ký handler nước đi đồng đội qua biến này.
+      var onPartnerMove=null;
+      window.addEventListener('message',function(e){
+        if(!e.data||typeof e.data!=='object') return;
+        var d=e.data.data||{};
+        if(e.data.type==='init'){
+          state._userId=d.userId||null;
+          if(d.playerName) state.player1.name=d.playerName;
+          if(d.players&&d.players.length>=2){ var pn=nameOf(d.players[1]);
+            if(pn&&pn!==state.player1.name){ state.player2.name=pn;
+              state.coopMode=true; state.aiActive=false; } }
+          applyCoopInit(d); render();
+        } else if(e.data.type==='multiplayer-start'||e.data.type==='invite-accepted'){
+          applyCoopInit({sessionId:d.sessionId,opponent:d.opponent,playMode:'multiplayer'});
+          setPartner(nameOf(d.opponent));
+        } else if(e.data.type==='opponent-move'){
+          var om=d;
+          if(om.kind==='coop-role'){ state._isHost=om.isHost; render(); return; }
+          if(om.playerId&&state._userId&&String(om.playerId)===String(state._userId)) return;
+          if(om.kind==='partner-joined'){ setPartner(om.playerName||om.name||om.partnerName||''); return; }
+          state.coopMode=true; state.aiActive=false;
+          if(om.playerName) state.player2.name=om.playerName;
+          if(om.kind==='start'){ if(state.screen!=='playing') startGame(true); return; }
+          if(onPartnerMove) onPartnerMove(om);
+        } });
+
+
+      var N=6;
+      var SHAPES=[ [[0,0],[1,0]], [[0,0],[0,1]], [[0,0],[1,0],[2,0]], [[0,0],[0,1],[0,2]],
+        [[0,0],[1,0],[0,1]], [[0,0],[1,0],[1,1]], [[0,0],[1,0],[2,0],[1,1]],
+        [[0,0],[1,0],[0,1],[1,1]], [[0,0],[1,0],[2,0],[3,0]] ];
+      var TARGETS=[
+        [7,8,9,10,13,14,15,16,19,20,21,22,25,26,27,28],
+        [8,9,14,15,16,20,21,22,26,27,28,32],
+        [7,8,13,14,15,19,20,21,25,26,31,32],
+        [9,10,14,15,16,17,20,21,22,23,27,28]];
+      var g={ target:{}, filled:{}, targetCount:0, filledCount:0, tray:[], seq:[], seqIdx:0,
+        sel:-1, rot:0, myTurn:true, moves:0, feedback:'', aiTimeout:null, done:false };
+      function render(){
+        if(state.screen==='lobby') renderLobby('🧩','Xếp Hình Đồng Đội',
+          'Cùng nhau xếp các mảnh vào hình mẫu!<br>Hai bạn thay phiên đặt mảnh, lấp đầy hình để thắng.','Theo lượt • Không giới hạn giờ');
+        else if(state.screen==='playing') renderPlaying();
+        else renderResult('🧩','Đội đã lấp đầy hình mẫu trong '+g.moves+' nước đặt!',
+          [[state.teamScore,'Điểm đội','var(--gold)'],[g.moves,'Nước đặt','var(--accent)'],
+           [g.filledCount+'/'+g.targetCount,'Ô đã lấp','var(--success)'],
+           [Math.floor(state.teamScore/10),'Xu nhận được','var(--accent)']]);
+      }
+      function startGame(remote){ _remoteStart=!!remote; emitCoopStart();
+        var t=TARGETS[randIntCoop(0,TARGETS.length-1)];
+        g.target={}; t.forEach(function(c){ g.target[c]=true; });
+        g.targetCount=t.length; g.filled={}; g.filledCount=0; g.moves=0;
+        g.seq=[]; for(var i=0;i<60;i++) g.seq.push(randIntCoop(0,SHAPES.length-1));
+        g.seqIdx=0; g.tray=[nextPiece(),nextPiece(),nextPiece()];
+        g.sel=-1; g.rot=0; g.done=false; g.feedback='';
+        g.myTurn=iAmFirst();
+        state.player1.score=0; state.player2.score=0; state.gameOver=false;
+        state.screen='playing'; render(); scheduleBot(); }
+      function nextPiece(){ return g.seq[g.seqIdx++%g.seq.length]; }
+      function rotated(shape,rot){ var cells=shape.map(function(c){return c.slice();});
+        for(var r=0;r<rot;r++){ cells=cells.map(function(c){return [c[1],-c[0]];});
+          var minX=Math.min.apply(null,cells.map(function(c){return c[0];}));
+          var minY=Math.min.apply(null,cells.map(function(c){return c[1];}));
+          cells=cells.map(function(c){return [c[0]-minX,c[1]-minY];}); }
+        return cells; }
+      function placementCells(shapeIdx,rot,origin){ var ox=origin%N, oy=Math.floor(origin/N);
+        return rotated(SHAPES[shapeIdx],rot).map(function(c){
+          var x=ox+c[0],y=oy+c[1]; return (x<0||x>=N||y<0||y>=N)?-1:y*N+x; }); }
+      function canPlace(cells){ return cells.every(function(c){
+        return c>=0&&g.target[c]&&!g.filled[c]; }); }
+      function applyPlace(trayIdx,origin,rot,fromPartner){
+        if(g.done||trayIdx<0||trayIdx>=g.tray.length) return false;
+        var cells=placementCells(g.tray[trayIdx],rot,origin);
+        if(!canPlace(cells)) return false;
+        cells.forEach(function(c){ g.filled[c]=true; });
+        g.filledCount+=cells.length; g.moves++;
+        var pts=cells.length*20;
+        if(fromPartner) state.player2.score+=pts; else state.player1.score+=pts;
+        g.tray[trayIdx]=nextPiece(); g.sel=-1; g.rot=0;
+        g.myTurn=fromPartner; // người vừa đặt xong thì tới lượt người kia
+        g.feedback='🧩 Đặt đẹp! +'+pts+' điểm';
+        if(g.filledCount>=g.targetCount){ g.done=true;
+          state.player1.score+=100; state.player2.score+=100;
+          render(); toast('🎉 Lấp đầy hình mẫu!');
+          setTimeout(function(){ finishGame(g.targetCount,g.targetCount); },1800);
+          return true; }
+        render(); scheduleBot(); return true; }
+      function handleCell(origin){ if(!g.myTurn||g.done) return;
+        if(g.sel<0){ toast('Chọn một mảnh ở dưới trước nhé!'); return; }
+        var cells=placementCells(g.tray[g.sel],g.rot,origin);
+        if(!canPlace(cells)){ toast('Mảnh không vừa ở đây, thử xoay hoặc chọn chỗ khác!'); return; }
+        emitCoopMove({kind:'place',trayIdx:g.sel,origin:origin,rot:g.rot});
+        applyPlace(g.sel,origin,g.rot,false); }
+      function scheduleBot(){ clearTimeout(g.aiTimeout);
+        if(state.coopMode||!state.aiActive||g.myTurn||g.done) return;
+        g.aiTimeout=setTimeout(function(){ if(state.screen!=='playing'||g.myTurn||g.done) return;
+          for(var ti=0;ti<g.tray.length;ti++) for(var rot=0;rot<4;rot++)
+            for(var o=0;o<N*N;o++){ var cells=placementCells(g.tray[ti],rot,o);
+              if(canPlace(cells)){ applyPlace(ti,o,rot,true); return; } }
+          // Không mảnh nào vừa: bot bỏ lượt, đổi khay mới.
+          g.tray=[nextPiece(),nextPiece(),nextPiece()]; g.myTurn=true;
+          g.feedback='🤖 AI Bot đổi mảnh mới, tới lượt bạn!'; render();
+        },1200); }
+      onPartnerMove=function(om){
+        if(om.kind==='place'){ applyPlace(om.trayIdx,om.origin,om.rot||0,true); }
+        else if(om.kind==='skip'){ g.tray=[nextPiece(),nextPiece(),nextPiece()];
+          g.myTurn=true; g.feedback='🔄 Đồng đội đổi mảnh, tới lượt bạn!'; render(); } };
+      function pieceHtml(shapeIdx,sel,idx){ var cells=rotated(SHAPES[shapeIdx],idx===g.sel?g.rot:0);
+        var maxX=Math.max.apply(null,cells.map(function(c){return c[0];}))+1;
+        var maxY=Math.max.apply(null,cells.map(function(c){return c[1];}))+1;
+        var set={}; cells.forEach(function(c){ set[c[1]*10+c[0]]=true; });
+        var html='<button class="piece'+(sel?' sel':'')+'" data-tray="'+idx+'">'+
+          '<span class="piece-grid" style="grid-template-columns:repeat('+maxX+',20px)">';
+        for(var y=0;y<maxY;y++) for(var x=0;x<maxX;x++)
+          html+='<span class="piece-cell" style="background:'+(set[y*10+x]?'var(--accent)':'transparent')+'"></span>';
+        return html+'</span></button>'; }
+      function renderPlaying(){
+        var cellsHtml='';
+        for(var i=0;i<N*N;i++){ var cls='cell'+(g.filled[i]?' filled':(g.target[i]?' target':''));
+          cellsHtml+='<button class="'+cls+'" data-cell="'+i+'">'+(g.filled[i]?'⭐':'')+'</button>'; }
+        root.innerHTML=headerHtml('🧩','Xếp Hình Đồng Đội','')+
+        '<div class="player-bar">'+playerCard(state.player1,1,g.myTurn,g.myTurn?'🧩':'⏳')+
+        playerCard(state.player2,2,!g.myTurn,!g.myTurn?'🧩':'⏳')+'</div>'+
+        '<div class="progress-bar"><div class="track"><div class="fill" style="width:'+
+          Math.round(g.filledCount/g.targetCount*100)+'%"></div></div>'+
+        '<div class="label">'+g.filledCount+'/'+g.targetCount+' ô</div></div>'+
+        '<div class="stage"><div class="badge">'+(g.myTurn?'🧩 Lượt của bạn':'⏳ Lượt của '+esc(state.player2.name))+'</div>'+
+        '<div class="board">'+cellsHtml+'</div>'+
+        '<div class="tray">'+g.tray.map(function(s,i){ return pieceHtml(s,i===g.sel,i); }).join('')+'</div>'+
+        '<div class="tool-row"><button class="tool-btn" id="btn-rot">🔄 Xoay mảnh</button>'+
+        '<button class="tool-btn" id="btn-skip">⏭️ Đổi mảnh / bỏ lượt</button></div>'+
+        '<div class="feedback">'+esc(g.feedback)+'</div>'+
+        '<div class="status-line">Chọn mảnh, bấm ô vàng để đặt. Lấp đầy hình mẫu là thắng!</div></div>';
+        document.querySelectorAll('[data-cell]').forEach(function(b){
+          b.onclick=function(){ handleCell(parseInt(b.dataset.cell,10)); }; });
+        document.querySelectorAll('[data-tray]').forEach(function(b){
+          b.onclick=function(){ g.sel=parseInt(b.dataset.tray,10); render(); }; });
+        document.getElementById('btn-rot').onclick=function(){ g.rot=(g.rot+1)%4; render(); };
+        document.getElementById('btn-skip').onclick=function(){ if(!g.myTurn||g.done) return;
+          emitCoopMove({kind:'skip'});
+          g.tray=[nextPiece(),nextPiece(),nextPiece()]; g.sel=-1; g.myTurn=false;
+          g.feedback='🔄 Đã đổi mảnh, tới lượt đồng đội!'; render(); scheduleBot(); };
+        updateScores(); }
+      window.__coopTest={state:state,g:g,startGame:startGame,handleCell:handleCell,applyPlace:applyPlace,canPlace:canPlace,placementCells:placementCells};
+
+      postToParent('ready');
+      render();
+    })();
+  </script>
+</body>
+</html>

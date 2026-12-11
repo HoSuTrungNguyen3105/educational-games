@@ -262,12 +262,12 @@
 
       // ---- LOCAL QUESTION GENERATORS ----
       function genLevel1() {
-        var a = randInt(10, 99), b = randInt(1, 50), op = Math.random() > 0.5 ? '+' : '-';
+        var a = randInt(10, 99), b = randInt(1, 50), op = coopRandom() > 0.5 ? '+' : '-';
         if (op === '-' && a < b) { var t = a; a = b; b = t; }
         return { text: a + ' ' + op + ' ' + b + ' = ?', answer: String(op === '+' ? a + b : a - b), hint: 'Phép ' + (op === '+' ? 'cộng' : 'trừ') };
       }
       function genLevel2() {
-        var a = randInt(2, 12), b = randInt(2, 12), op = Math.random() > 0.5 ? '×' : '÷';
+        var a = randInt(2, 12), b = randInt(2, 12), op = coopRandom() > 0.5 ? '×' : '÷';
         if (op === '×') return { text: a + ' × ' + b + ' = ?', answer: String(a * b), hint: 'Phép nhân' };
         var product = a * b;
         return { text: product + ' ÷ ' + a + ' = ?', answer: String(b), hint: 'Phép chia' };
@@ -351,6 +351,11 @@
         state.timer = TIME_PER_Q;
         render();
         startTimer();
+        if (state._pendingPartner && state._pendingPartner.questionIdx === state.questionIdx) {
+          var pp = state._pendingPartner; state._pendingPartner = null;
+          state.player2.solved = true; state.player2.answer = pp.answer || null; state.player2.isCorrect = pp.isCorrect || false;
+          render(); checkBothSolved();
+        }
       }
 
       function startTimer() {
@@ -726,10 +731,12 @@
               if (state.screen !== 'playing') { _remoteStart = true; startGame(); }
               return;
             }
-            if (om.questionIdx != null && om.questionIdx !== state.questionIdx) return;
+            if (om.questionIdx != null && om.questionIdx > state.questionIdx) { state._pendingPartner = om; return; }
+            if (om.questionIdx != null && om.questionIdx < state.questionIdx) return;
             state.player2.solved = true;
             state.player2.answer = om.answer || null;
             state.player2.isCorrect = om.isCorrect || false;
+            render();
             checkBothSolved();
           }
         }

@@ -489,7 +489,7 @@
 
       var SAMPLE_QUESTIONS = {
         math: [
-          { q: '15 × 6 = ?', opts: ['80', '90', '96', '85'], correct: 2 },
+          { q: '15 × 6 = ?', opts: ['80', '90', '96', '85'], correct: 1 },
           { q: '25 × 4 = ?', opts: ['100', '90', '110', '80'], correct: 0 },
           { q: '36 ÷ 9 = ?', opts: ['3', '4', '5', '6'], correct: 1 },
           { q: '125 + 275 = ?', opts: ['380', '400', '420', '450'], correct: 1 },
@@ -521,7 +521,7 @@
           { q: 'Trái Đất mất bao lâu để quay 1 vòng?', opts: ['24 giờ', '365 ngày', '30 ngày', '7 ngày'], correct: 0 },
           { q: 'Nước được tạo từ...', opts: ['C + O', 'H + O', 'N + H', 'C + H'], correct: 1 },
           { q: 'Mặt Trăng tự...', opts: ['Phát sáng', 'Phản chiếu ánh sáng', 'Tạo nhiệt', 'Tạo điện'], correct: 1 },
-          { q: 'Chất nào dẫn điện tốt nhất?', opts: ['Gỗ', 'Sắt', 'Cao su', 'Glasses'], correct: 1 },
+          { q: 'Chất nào dẫn điện tốt nhất?', opts: ['Gỗ', 'Đồng', 'Cao su', 'Thủy tinh'], correct: 1 },
           { q: 'Nguyên tố nào chiếm nhiều nhất trong không khí?', opts: ['O₂', 'CO₂', 'N₂', 'Ar'], correct: 2 },
         ],
         history: [
@@ -537,7 +537,7 @@
           { q: 'Năm 1975 miền Nam hoàn toàn giải phóng ngày?', opts: ['30/4', '2/9', '19/8', '1/5'], correct: 0 },
         ],
         general: [
-          { q: '3 + 5 × 2 = ?', opts: ['16', '13', '18', '21'], correct: 0 },
+          { q: '3 + 5 × 2 = ?', opts: ['16', '13', '18', '21'], correct: 1 },
           { q: 'Thủ đô của Việt Nam?', opts: ['HCM', 'Hà Nội', 'Đà Nẵng', 'Hải Phòng'], correct: 1 },
           { q: 'Màu của bầu trời?', opts: ['Xanh lá', 'Xanh dương', 'Đỏ', 'Tím'], correct: 1 },
           { q: 'Con vật nào biết nói?', opts: ['Vẹt', 'Chó', 'Mèo', 'Cá'], correct: 0 },
@@ -702,6 +702,18 @@
         };
       }
 
+      function applyPartnerAnswer(om) {
+        if (state.player2.answered) return;
+        state.player2.answered = true;
+        state.player2.answerIdx = om.answerIdx != null ? om.answerIdx : -1;
+        var q = currentQ();
+        if (q && state.player2.answerIdx === q.correct) state.player2.score += CORRECT_PTS;
+        renderPlayerStatus();
+        var bar = document.querySelector('.player-bar');
+        if (bar) bar.innerHTML = renderPlayerCard(state.player1, 1) + renderPlayerCard(state.player2, 2);
+        if (q) checkBothAnswered(q.correct);
+      }
+
       function startQuestion() {
         state.player1.answered = false;
         state.player1.answerIdx = -1;
@@ -710,6 +722,9 @@
         state.timer = TIMER_PER_Q;
         render();
         startTimer();
+        if (state._pendingPartner && state._pendingPartner.questionIdx === state.questionIdx) {
+          var pp = state._pendingPartner; state._pendingPartner = null; applyPartnerAnswer(pp);
+        }
         if (state.aiActive) scheduleAIAnswer();
       }
 
@@ -731,8 +746,12 @@
 
       function timeUp() {
         if (state.player1.answered && state.player2.answered) return;
-        state.streak = 0;
-        state.totalWrong++;
+        // Một người đã trả lời đúng mà đồng đội chưa kịp: tính nửa điểm,
+        // không ghi cả câu là sai.
+        var q0 = currentQ();
+        var anyCorrect = q0 && ((state.player1.answered && state.player1.answerIdx === q0.correct) || (state.player2.answered && state.player2.answerIdx === q0.correct));
+        if (anyCorrect) { state.teamScore += CORRECT_PTS / 2; state.totalCorrect++; }
+        else { state.streak = 0; state.totalWrong++; }
         var q = currentQ();
         var correctIdx = q ? q.correct : 0;
         showTimeUpFeedback(correctIdx);
@@ -770,7 +789,7 @@
             state.teamScore += CORRECT_PTS;
           }
           renderPlayerStatus();
-          checkBothAnswered(correctIdx);
+          checkBothAnswered(q.correct);
         }, delay);
       }
 
@@ -815,6 +834,7 @@
         }
 
         renderPlayerStatus();
+        var ts = document.getElementById('team-score'); if (ts) ts.textContent = state.teamScore;
         clearInterval(state.timerInterval);
         setTimeout(nextQuestion, 1200);
       }
@@ -957,6 +977,7 @@
           render();
         };
         document.getElementById('btn-replay').onclick = function() {
+          emitCoopStart({ subject: state.selectedSubject });
           state.questions = getQuestions(state.selectedSubject);
           state.screen = 'playing';
           state.questionIdx = 0;
@@ -1004,12 +1025,9 @@
               if (sb) sb.click(); else { _remoteStart = false; }
               return;
             }
-            if (om.questionIdx != null && om.questionIdx !== state.questionIdx) return;
-            state.player2.answered = true;
-            state.player2.answerIdx = om.answerIdx != null ? om.answerIdx : -1;
-            renderPlayerStatus();
-            var q = currentQ();
-            if (q) checkBothAnswered(q.correct);
+            if (om.questionIdx != null && om.questionIdx > state.questionIdx) { state._pendingPartner = om; return; }
+            if (om.questionIdx != null && om.questionIdx < state.questionIdx) return;
+            applyPartnerAnswer(om);
           }
         }
       });

@@ -1,5 +1,5 @@
 /**
- * Seed 4 game coop (học sinh + phụ huynh chơi cùng nhau trên 2 máy).
+ * Seed game coop (học sinh + phụ huynh chơi cùng nhau trên 2 máy).
  *
  * Trước đây 4 file HTML trong src/games/coop/ không được nối vào hệ
  * thống: không template, không game trong DB nên không xuất hiện ở
@@ -50,6 +50,96 @@ const COOP_GAMES = [
     topic: "Từ vựng",
     category: "language",
     ring: "#F4B942",
+  },
+  {
+    slug: "english-coop",
+    name: "Đố Vui Tiếng Anh Cùng Nhau",
+    description: "Hai người cùng trả lời câu hỏi tiếng Anh, tích điểm cho đội. Mời bố/mẹ chơi cùng trên máy khác hoặc chơi với AI Bot.",
+    subject: "Tiếng Anh",
+    topic: "Từ vựng cùng nhau",
+    category: "quiz",
+    ring: "#3A86FF",
+  },
+  {
+    slug: "count-coop",
+    name: "Đếm Số Đồng Đội",
+    description: "Cùng nhau đếm đồ vật thật nhanh và đúng, tích điểm cho đội. Mời bố/mẹ chơi cùng trên máy khác hoặc chơi với AI Bot.",
+    subject: "Toán",
+    topic: "Đếm số",
+    category: "math",
+    ring: "#06D6A0",
+  },
+  {
+    slug: "picture-coop",
+    name: "Đoán Hình Cùng Nhau",
+    description: "Nhìn hình và cùng đoán đó là gì, tích điểm cho đội. Mời bố/mẹ chơi cùng trên máy khác hoặc chơi với AI Bot.",
+    subject: "Tổng hợp",
+    topic: "Đoán hình",
+    category: "quiz",
+    ring: "#FF70A6",
+  },
+  {
+    slug: "sequence-coop",
+    name: "Nối Dãy Đồng Đội",
+    description: "Tìm số tiếp theo của dãy số cùng đồng đội, tích điểm cho đội. Mời bố/mẹ chơi cùng trên máy khác hoặc chơi với AI Bot.",
+    subject: "Toán",
+    topic: "Quy luật dãy số",
+    category: "math",
+    ring: "#8338EC",
+  },
+  {
+    slug: "draw-coop",
+    name: "Vẽ Đoán Đồng Đội",
+    description: "Một bạn vẽ, một bạn đoán, đổi vai mỗi vòng. Mời bố/mẹ chơi cùng trên máy khác hoặc chơi với AI Bot.",
+    subject: "Tổng hợp",
+    topic: "Vẽ và đoán",
+    category: "drawing",
+    ring: "#DB2777",
+  },
+  {
+    slug: "tangram-coop",
+    name: "Xếp Hình Đồng Đội",
+    description: "Thay phiên xếp mảnh lấp đầy hình mẫu cùng đồng đội. Mời bố/mẹ chơi cùng trên máy khác hoặc chơi với AI Bot.",
+    subject: "Toán",
+    topic: "Hình học",
+    category: "puzzle",
+    ring: "#0284C7",
+  },
+  {
+    slug: "treasure-coop",
+    name: "Săn Kho Báu Đồng Đội",
+    description: "Thay phiên đào tìm 3 kho báu, nghe gợi ý nóng lạnh. Mời bố/mẹ chơi cùng trên máy khác hoặc chơi với AI Bot.",
+    subject: "Tổng hợp",
+    topic: "Khám phá",
+    category: "adventure",
+    ring: "#B45309",
+  },
+  {
+    slug: "rhythm-coop",
+    name: "Nhịp Điệu Đồng Đội",
+    description: "Nhớ chuỗi âm thanh và thay phiên bấm lại cùng đồng đội. Mời bố/mẹ chơi cùng trên máy khác hoặc chơi với AI Bot.",
+    subject: "Tổng hợp",
+    topic: "Âm nhạc và trí nhớ",
+    category: "music",
+    ring: "#7C3AED",
+  },
+  {
+    slug: "tower-coop",
+    name: "Xây Tháp Đồng Đội",
+    description: "Thay phiên thả khối xây tháp 10 tầng cùng đồng đội. Mời bố/mẹ chơi cùng trên máy khác hoặc chơi với AI Bot.",
+    subject: "Tổng hợp",
+    topic: "Khéo léo",
+    category: "arcade",
+    ring: "#EA580C",
+  },
+  {
+    slug: "cipher-coop",
+    name: "Giải Mã Mật Thư",
+    description: "Mỗi bạn giữ một nửa manh mối, ghép lại để phá mã từ tiếng Anh. Mời bố/mẹ chơi cùng trên máy khác hoặc chơi với AI Bot.",
+    subject: "Tiếng Anh",
+    topic: "Giải mã từ vựng",
+    category: "language",
+    ring: "#334155",
   },
 ];
 

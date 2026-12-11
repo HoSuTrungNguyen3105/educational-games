@@ -366,7 +366,7 @@ export default function StudentApp({ initialGame, coopSession, onExit, toast, us
         )}
         {screen === "waiting" && game && !parentLocked && (
           <WaitingRoomScreen game={game} playerName={playerName}
-            onStart={handleStart} userAuth={userAuth} onUserLogin={onUserLogin} onUserLogout={onUserLogout} />
+            onStart={handleStart} userAuth={userAuth} onUserLogin={onUserLogin} onUserLogout={onUserLogout} onCoopSession={setActiveCoopSession} />
         )}
         {screen === "play" && game && !parentLocked && (isPlayToWin || game?.gameMode === "custom" || questions.length > 0) && (
           <Suspense fallback={<div className="flex-1 flex items-center justify-center py-16"><Loader label="Đang tải trò chơi..." /></div>}>
@@ -573,7 +573,7 @@ function EnterNameScreen({ game, onBack, onSubmit, userAuth }) {
   );
 }
 
-function WaitingRoomScreen({ game, playerName, onStart, userAuth, onUserLogin, onUserLogout }) {
+function WaitingRoomScreen({ game, playerName, onStart, userAuth, onUserLogin, onUserLogout, onCoopSession }) {
   const [showInvite, setShowInvite] = useState(false);
   const tpl = useTemplate(game);
   const connected = useSocketConnected();
@@ -589,7 +589,7 @@ function WaitingRoomScreen({ game, playerName, onStart, userAuth, onUserLogin, o
   // Tham gia trò chơi qua socket khi vào phòng chờ
   useEffect(() => {
     if (!connected) {
-      socket.auth = {};
+      /* giữ nguyên auth callback (phiên BFF) */
       socket.connect();
     }
     socket.emit(SOCKET_EVENTS.JOIN_GAME, { gameId: gameGid, playerName });
@@ -617,7 +617,7 @@ function WaitingRoomScreen({ game, playerName, onStart, userAuth, onUserLogin, o
     </button>
   ) : null;
   const inviteModal = showInvite ? (
-    <ParentInviteModal game={game} onClose={() => setShowInvite(false)} />
+    <ParentInviteModal game={game} onClose={() => setShowInvite(false)} onCreated={onCoopSession} />
   ) : null;
   const ownThumb = gameThumbnail(gameGid, game?.name) || tpl?.thumbnail;
   if (isSolo) {

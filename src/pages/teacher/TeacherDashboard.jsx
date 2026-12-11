@@ -84,7 +84,7 @@ export default function TeacherDashboard({ user, onOpenLibrary, onCreate, onEdit
     // Socket autoConnect=false và dashboard không tự nối: chỉ báo từng
     // đứng "Chưa kết nối" dù phòng game nối được (kiểm chứng 2026-12-11).
     // Tự nối khi mở dashboard; lỗi auth cũ thì xoá auth rồi nối lại.
-    const onError = () => { socket.auth = {}; socket.connect(); };
+    const onError = () => { /* giữ nguyên auth callback (phiên BFF) */ socket.connect(); };
     socket.on("connect", on);
     socket.on("disconnect", off);
     socket.on("connect_error", onError);
