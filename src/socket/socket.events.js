@@ -49,6 +49,11 @@ export const SOCKET_EVENTS = {
   GAME_JOIN_BY_CODE: "game:join-by-code",
   GAME_JOINED: "game:joined",
 
+  // Coop 2 máy (học sinh + phụ huynh) — bridge chung cho game coop HTML:
+  // client vào room theo sessionId của lời mời, nước đi relay cho người kia.
+  COOP_JOIN: "game:coop:join",
+  COOP_MOVE: "game:coop:move",
+
   // XO (Caro) — giao thức realtime có server xác thực nước đi/thắng thua
   XO_MOVE: "game:xo:move",
   XO_MOVE_RESULT: "game:xo:move-result",
