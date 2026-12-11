@@ -266,14 +266,14 @@ function api_overlays(clean) {
  *
  * @returns {{ avatar: { value: object, updatedAt: string|null }, pet: { value: object, updatedAt: string|null } }}
  */
-export function resolveOutfit(serverAvatar, serverPet) {
+export function resolveOutfit(serverAvatar, serverPet, opts = {}) {
   return {
-    avatar: pickScope(SCOPE_AVATAR, serverAvatar),
-    pet: pickScope(SCOPE_PET, serverPet),
+    avatar: pickScope(SCOPE_AVATAR, serverAvatar, opts.serverIsTruth),
+    pet: pickScope(SCOPE_PET, serverPet, opts.serverIsTruth),
   };
 }
 
-function pickScope(scope, server) {
+function pickScope(scope, server, serverIsTruth = false) {
   const uid = currentOwner();
   const fallback = { value: sanitizeFor(scope, defaultsFor(scope)), updatedAt: null };
   const local = readLocalOutfit(scope, uid);
@@ -289,7 +289,11 @@ function pickScope(scope, server) {
   // Trước đây so timestamp nên cache localStorage mới hơn (vd vừa thử
   // avatar SVG ở localhost) đè mất nhân vật Bản 3 trên server, làm thẻ
   // avatar hiện SVG trong khi thẻ pet hiện Bản 3 (Nguyên bắt 2026-12-11).
-  if (uid) return remote;
+  // serverIsTruth: nơi gọi đã chắc chắn dữ liệu lấy từ API của tài khoản
+  // đang đăng nhập (Hồ sơ/Home/avatar/pet/game) — không phụ thuộc store
+  // auth đã nạp xong hay chưa, API thắng tuyệt đối để mọi trang đồng nhất:
+  // bên trái Bản 3 thì bên phải cũng Bản 3, SVG thì cả hai SVG.
+  if (uid || serverIsTruth) return remote;
   const localTs = Date.parse(local.updatedAt || "") || 0;
   const remoteTs = Date.parse(remote.updatedAt || "") || 0;
   return remoteTs >= localTs ? remote : local;

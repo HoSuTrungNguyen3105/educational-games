@@ -32,7 +32,7 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
 
   const saved = useMemo(
     // Hero chỉ cần avatar; thú cưng đọc ở API riêng /users/me/pet.
-    () => (user ? resolveOutfit(user.avatar, null).avatar.value : null),
+    () => (user ? resolveOutfit(user.avatar, null, { serverIsTruth: true }).avatar.value : null),
     [user],
   );
   /* Nhân vật Bản 3 đã chọn (nếu có): hero hiện sprite nguyên bản. */
