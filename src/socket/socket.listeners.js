@@ -29,6 +29,12 @@ export function registerSocketListeners() {
     }
   };
 
+  // Ack của game:join cũng mang danh sách người chơi — trước đây client
+  // không nghe nên người vào sau phải chờ broadcast mới thấy đủ người.
+  const onJoinGameAck = ({ ok, players } = {}) => {
+    if (ok && Array.isArray(players)) game().setPlayers(players);
+  };
+
   const onPlayerJoined = ({ players } = {}) => {
     if (Array.isArray(players)) game().setPlayers(players);
   };
@@ -43,6 +49,7 @@ export function registerSocketListeners() {
   socket.on(SOCKET_EVENTS.QUESTION_STARTED, onQuestionStarted);
   socket.on(SOCKET_EVENTS.SCORE_UPDATED, onScoreUpdated);
   socket.on(SOCKET_EVENTS.LEADERBOARD_UPDATED, onLeaderboardUpdated);
+  socket.on(SOCKET_EVENTS.JOIN_GAME, onJoinGameAck);
   socket.on(SOCKET_EVENTS.PLAYER_JOINED, onPlayerJoined);
   socket.on(SOCKET_EVENTS.PLAYER_LEFT, onPlayerLeft);
   socket.on(SOCKET_EVENTS.GAME_FINISHED, onFinished);
@@ -52,6 +59,7 @@ export function registerSocketListeners() {
     socket.off(SOCKET_EVENTS.QUESTION_STARTED, onQuestionStarted);
     socket.off(SOCKET_EVENTS.SCORE_UPDATED, onScoreUpdated);
     socket.off(SOCKET_EVENTS.LEADERBOARD_UPDATED, onLeaderboardUpdated);
+    socket.off(SOCKET_EVENTS.JOIN_GAME, onJoinGameAck);
     socket.off(SOCKET_EVENTS.PLAYER_JOINED, onPlayerJoined);
     socket.off(SOCKET_EVENTS.PLAYER_LEFT, onPlayerLeft);
     socket.off(SOCKET_EVENTS.GAME_FINISHED, onFinished);

@@ -53,6 +53,11 @@ export const SOCKET_EVENTS = {
   // client vào room theo sessionId của lời mời, nước đi relay cho người kia.
   COOP_JOIN: "game:coop:join",
   COOP_MOVE: "game:coop:move",
+  COOP_LEAVE: "game:coop:leave",
+  // Hiện diện phòng chờ/lobby theo session coop — server phát danh sách
+  // host+guest (tên, vai, sẵn sàng) mỗi khi vào/ra; phòng chờ hiển thị
+  // theo đây thay vì đếm theo room gameId gắn với mount màn hình.
+  SESSION_PRESENCE: "game:presence",
 
   // XO (Caro) — giao thức realtime có server xác thực nước đi/thắng thua
   XO_MOVE: "game:xo:move",

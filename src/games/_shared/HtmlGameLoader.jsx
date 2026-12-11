@@ -537,6 +537,22 @@ export default function HtmlGameLoader({
       }
     };
 
+    // Presence theo session: đồng đội thật xuất hiện (kể cả khi vào sau
+    // lúc mình đã ở lobby) → thay AI Bot bằng tên thật trong iframe.
+    const onPresence = (data) => {
+      if (coopSessionId && data?.sessionId !== coopSessionId) return; // session cũ
+      const partner = data?.players?.find(p => p.name && p.name !== playerName);
+      if (!partner) return;
+      setPendingOpponent(prev => {
+        if (prev?.acceptedByName === partner.name) return prev;
+        const next = { ...(prev || {}), acceptedBy: partner.userId, acceptedByName: partner.name, sessionId: data.sessionId };
+        postToIframe({ type: "invite-accepted", data: next });
+        return next;
+      });
+      setCoopMode("multiplayer");
+    };
+
+    socket.on(SOCKET_EVENTS.SESSION_PRESENCE, onPresence);
     socket.on(SOCKET_EVENTS.GAME_MOVE, onOpponentMove);
     socket.on(SOCKET_EVENTS.COOP_MOVE, onOpponentMove);
     socket.on(SOCKET_EVENTS.GAME_INVITE_ACCEPTED, onInviteAccepted);
@@ -550,6 +566,7 @@ export default function HtmlGameLoader({
     socket.on(SOCKET_EVENTS.XO_RESULT, onXoResult);
 
     return () => {
+      socket.off(SOCKET_EVENTS.SESSION_PRESENCE, onPresence);
       socket.off(SOCKET_EVENTS.GAME_MOVE, onOpponentMove);
       socket.off(SOCKET_EVENTS.COOP_MOVE, onOpponentMove);
       socket.off(SOCKET_EVENTS.GAME_INVITE_ACCEPTED, onInviteAccepted);
@@ -558,7 +575,7 @@ export default function HtmlGameLoader({
       socket.off(SOCKET_EVENTS.XO_MOVE_RESULT, onXoMoveResult);
       socket.off(SOCKET_EVENTS.XO_RESULT, onXoResult);
     };
-  }, [postToIframe, gameId, playerName, gameName, gameCode]);
+  }, [postToIframe, gameId, playerName, gameName, gameCode, coopSessionId]);
 
   // Xin đồng bộ lại bàn cờ XO từ server khi vừa vào trận và mỗi khi socket
   // reconnect (mất mạng / tải lại) — tránh ván đấu bị "mất trắng" phía
@@ -577,7 +594,10 @@ export default function HtmlGameLoader({
   useEffect(() => {
     const sessionId = pendingOpponent?.sessionId || coopSessionId;
     if (!sessionId) return;
-    const joinCoop = () => { if (!socket.connected) socket.connect(); socket.emit(SOCKET_EVENTS.COOP_JOIN, { sessionId }); };
+    // ready=true: đã ở lobby trong game — phòng chờ của đồng đội hiện
+    // "✅ sẵn sàng" qua game:presence, không còn cảnh chủ phòng thấy
+    // "1 người" trong khi đồng đội đã chờ ở lobby.
+    const joinCoop = () => { if (!socket.connected) socket.connect(); socket.emit(SOCKET_EVENTS.COOP_JOIN, { sessionId, ready: true }); };
     joinCoop();
     socket.on("connect", joinCoop);
     return () => socket.off("connect", joinCoop);
