@@ -584,6 +584,11 @@ export const userService = {
   async getById(id, opts) { return apiFetch(`/api/users/${encodeURIComponent(id)}`, typeof opts === "string" ? {} : (opts || {})); },
   async search(query, opts) { return apiFetch(`/api/users/search?q=${encodeURIComponent(query)}`, typeof opts === "string" ? {} : (opts || {})) || []; },
   async searchDirectory(query, opts) { return apiFetch(`/api/users/directory?q=${encodeURIComponent(query)}`, typeof opts === "string" ? {} : (opts || {})) || []; },
+  // Hồ sơ THẬT từ API backend. KHÁC authService.me(): cái đó là phiên BFF
+  // (chỉ id/username/name/role/email, KHÔNG có avatar/coins/gender) — dùng
+  // nó cho trang Hồ sơ là gốc vụ avatar rơi về SVG mặc định + Xu 0
+  // (kiểm chứng production 2026-12-11).
+  async getProfile() { return apiFetch("/api/auth/me"); },
   async updateProfile(data) {
     // Lựa chọn nhân vật 2D trong avatar/pet đi lên API bằng MÃ SỐ
     // (`c`/`m`) thay cho field chữ — xem lib/pixelCharacters.js.

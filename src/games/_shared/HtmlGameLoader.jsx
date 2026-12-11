@@ -160,7 +160,8 @@ export default function HtmlGameLoader({
           if (spinTask) spinsLeft = taskData.spinsLeft ?? Math.max(0, spinTask.target - (spinTask.progress || 0));
         } catch { /* ignore */ }
         try {
-          const me = await authService.me();
+          // Hồ sơ thật từ API — authService.me() là phiên BFF không có avatar.
+          const me = await userService.getProfile();
           profileAvatar = me?.avatar || null;
           // /auth/me không còn kèm pet (#278) — diện mạo thú cưng đọc ở
           // API riêng, cùng nguồn với trang Hồ sơ để game hiện đồng nhất.

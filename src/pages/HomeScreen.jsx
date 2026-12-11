@@ -1666,6 +1666,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
                   thumb={gameThumbnail("", game.name) || t?.thumbnail || gameThumbnail(t?.slug || t?.id || t?._id, game.name)}
                   tint={tint}
                   badge={meta.kind === "learn" ? "Học" : "Chơi"}
+                  mode={gamePlayMode(game, t)}
                   age={meta.age}
                   play={() => onSelectGame(game)}
                 />

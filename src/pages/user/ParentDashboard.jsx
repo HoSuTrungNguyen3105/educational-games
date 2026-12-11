@@ -512,18 +512,35 @@ function PlayTogetherSection({ user, showToast }) {
   const [invites, setInvites] = useState([]);
   const [thumbs, setThumbs] = useState({});
   const [joining, setJoining] = useState("");
+  const [loaded, setLoaded] = useState(false);
 
   const load = useCallback(async () => {
     try {
       const res = await apiFetch("/game-invites/pending");
       setInvites(res?.data?.invites || res?.invites || []);
-    } catch { /* giữ danh sách cũ */ }
+      setLoaded(true);
+      return true;
+    } catch { return false; /* giữ danh sách cũ, chưa đánh dấu đã tải */ }
   }, []);
 
   useEffect(() => {
-    load();
+    // Lần mở đầu tiên từng hiện rỗng dù con đang mời (kiểm chứng
+    // 2026-12-11), tải lại trang mới thấy: thử lại vài nhịp đầu + nạp
+    // lại khi quay lại tab, ngoài nhịp 15 giây sẵn có.
+    let alive = true;
+    load().then((ok) => { if (alive && !ok) setTimeout(load, 2000); });
+    const retry = setTimeout(load, 3000);
     const t = setInterval(load, 15000);
-    return () => clearInterval(t);
+    const onFocus = () => load();
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onFocus);
+    return () => {
+      alive = false;
+      clearTimeout(retry);
+      clearInterval(t);
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onFocus);
+    };
   }, [load]);
 
   useEffect(() => {
@@ -562,7 +579,9 @@ function PlayTogetherSection({ user, showToast }) {
         </p>
         {invites.length === 0 ? (
           <div className={`${cardCls} p-5 mt-3 text-sm text-[#64748B]`}>
-            Chưa có lời mời nào đang chờ. Khi con bấm mời chơi cùng, game sẽ hiện tại đây.
+            {loaded
+              ? "Chưa có lời mời nào đang chờ. Khi con bấm mời chơi cùng, game sẽ hiện tại đây."
+              : "Đang kiểm tra lời mời của con..."}
           </div>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5 mt-3">
