@@ -81,9 +81,20 @@ export default function TeacherDashboard({ user, onOpenLibrary, onCreate, onEdit
   useEffect(() => {
     const on = () => setLive(true);
     const off = () => setLive(false);
+    // Socket autoConnect=false và dashboard không tự nối: chỉ báo từng
+    // đứng "Chưa kết nối" dù phòng game nối được (kiểm chứng 2026-12-11).
+    // Tự nối khi mở dashboard; lỗi auth cũ thì xoá auth rồi nối lại.
+    const onError = () => { socket.auth = {}; socket.connect(); };
     socket.on("connect", on);
     socket.on("disconnect", off);
-    return () => { socket.off("connect", on); socket.off("disconnect", off); };
+    socket.on("connect_error", onError);
+    if (socket.connected) setLive(true);
+    else socket.connect();
+    return () => {
+      socket.off("connect", on);
+      socket.off("disconnect", off);
+      socket.off("connect_error", onError);
+    };
   }, []);
 
   const load = useCallback(() => {

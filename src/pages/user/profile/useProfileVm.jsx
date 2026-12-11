@@ -54,6 +54,7 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
   // /auth/me bên dưới vẫn chạy ngay sau đó để làm tươi số liệu.
   const [profile, setProfile] = useState(() => userAuth?.user ?? null);
   const [walletStars, setWalletStars] = useState(null);
+  const [walletCoins, setWalletCoins] = useState(null);
   const [error, setError] = useState(null);
   const patchUser = useUserAuthStore((s) => s.patchUser);
 
@@ -155,6 +156,14 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
   // vừa sửa ở modal — chỉ ghi đè phần tương ứng. `kidGender` là phần
   // DEP: hồ sơ chưa có bộ đồ nào thì avatar là bộ đồ mở màn THEO GIỚI TÍNH.
   const [petLook, setPetLook] = useState(null);
+  const [petLookFailed, setPetLookFailed] = useState(false);
+  // Chưa nạp xong diện mạo từ API thì thẻ hiện skeleton, KHÔNG vẽ nhân vật
+  // cache/mặc định (chớp sai nhân vật — kiểm chứng 2026-12-11: pet chớp
+  // "Bé Quái Ngân Hà" rồi mới về Cáo). Lỗi nạp thì mới lùi về cache máy.
+  const outfitReady = {
+    avatar: Boolean(profile?.avatar) || Boolean(outfitPatch.avatar),
+    pet: petLook != null || petLookFailed || Boolean(outfitPatch.pet),
+  };
   const kidGender = useKidSettings().gender;
   const outfit = useMemo(() => {
     const base = resolveOutfit(profile?.avatar, petLook, { serverIsTruth: Boolean(profile) });
@@ -180,8 +189,8 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
   const refreshProfile = useCallback(async () => {
     if (!userId) return;
     try {
-      const updated = await authService.me();
-      setProfile(updated);
+      const updated = await userService.getProfile();
+      if (updated) setProfile((prev) => ({ ...prev, ...updated }));
       syncKidFromAccount(updated);
     } catch { /* giữ bản cũ — số liệu phụ */ }
   }, [userId]);
@@ -214,10 +223,10 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
   useEffect(() => {
     if (!userId) return;
     let alive = true;
-    authService.me()
+    userService.getProfile()
       .then((userData) => {
-        if (!alive) return;
-        setProfile(userData);
+        if (!alive || !userData) return;
+        setProfile((prev) => ({ ...prev, ...userData }));
         // Hồ sơ server quyết định lớp + giới tính của bé → điền vào cài đặt máy.
         syncKidFromAccount(userData);
         setError(null);
@@ -226,8 +235,8 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
       .catch((e) => { if (alive) setError(e.message || "Lỗi tải profile"); });
     // Diện mạo thú cưng ở API riêng — lỗi thì giữ bản cache máy.
     myPetService.get()
-      .then((pet) => { if (alive && pet?.look) setPetLook(pet.look); })
-      .catch(() => {});
+      .then((pet) => { if (!alive) return; if (pet?.look) setPetLook(pet.look); else setPetLookFailed(true); })
+      .catch(() => { if (alive) setPetLookFailed(true); });
     return () => { alive = false; };
   }, [userId]);
 
@@ -237,8 +246,12 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
     if (!userId) return;
     let alive = true;
     walletService.get()
-      .then((w) => { if (alive) setWalletStars(typeof w?.stars === "number" ? w.stars : null); })
-      .catch(() => { if (alive) setWalletStars(null); });
+      .then((w) => {
+        if (!alive) return;
+        setWalletStars(typeof w?.stars === "number" ? w.stars : null);
+        setWalletCoins(typeof w?.coins === "number" ? w.coins : null);
+      })
+      .catch(() => { if (alive) { setWalletStars(null); setWalletCoins(null); } });
     return () => { alive = false; };
   }, [userId]);
 
@@ -342,8 +355,8 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
         setJoining(false);
         return;
       }
-      const updated = await authService.me();
-      setProfile(updated);
+      const updated = await userService.getProfile();
+      if (updated) setProfile((prev) => ({ ...prev, ...updated }));
       setJoinCode("");
     } catch (err) {
       setJoinError(apiErrorMessage(err));
@@ -457,7 +470,7 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
   const className = user.className || null;
   // Số dư dạng SỐ cho trang bé (hiện badge 🪙 ⭐, so sánh được) — mảng
   // `wallet` bên dưới là bản đã format chuỗi cho các hàng của ProfileSections.
-  const coins = user.coins || 0;
+  const coins = walletCoins ?? user.coins ?? 0;
   const stars = walletStars ?? user.stars ?? 0;
 
   const wallet = [
@@ -470,7 +483,7 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
   // View-model dùng chung cho mọi khối ProfileSections: mọi state/handler/
   // dữ liệu của trang gói vào một chỗ, các khung trình bày chỉ lo markup.
   const vm = {
-    user, stats, className, wallet, coins, stars, lv, outfit, userAuth,
+    user, stats, className, wallet, coins, stars, lv, outfit, outfitReady, userAuth,
     handleUpdateProfile, refreshProfile, apiErrorMessage,
     games, showGames, setShowGames,
     joinCode, setJoinCode, joinError, joining, handleJoinClass, copied, copyCode,

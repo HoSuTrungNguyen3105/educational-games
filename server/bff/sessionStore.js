@@ -66,6 +66,10 @@ export async function createSession(user, accessToken, encryptedRefreshToken, me
     name: user.name,
     role: user.role,
     email: user.email || null,
+    // Avatar (mã c/m) + giới tính: SPA cần ngay khung hình đầu để vẽ đúng
+    // nhân vật; thiếu là profile/home rơi về SVG mặc định.
+    avatar: user.avatar || null,
+    gender: user.gender || null,
     accessToken,
     refreshToken: encryptedRefreshToken, // Store encrypted refresh token
     meta: {

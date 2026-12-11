@@ -186,7 +186,8 @@ const user = backendData.user;
         name: user.name,
         email: user.email,
         role: user.role,
-        pet: user.pet,
+        avatar: user.avatar || null,
+        gender: user.gender || null,
       },
       sessionToken: sessionId,
       csrfToken, // Also return CSRF token in body for SPA to use in header
@@ -248,7 +249,8 @@ const user = backendData.user;
         name: user.name,
         email: user.email,
         role: user.role,
-        pet: user.pet,
+        avatar: user.avatar || null,
+        gender: user.gender || null,
       },
       sessionToken: sessionId, // See login — header fallback for iOS
       csrfToken,
@@ -479,6 +481,8 @@ function sessionUser(session) {
     name: session.name,
     role: session.role,
     email: session.email,
+    avatar: session.avatar || null,
+    gender: session.gender || null,
   };
 }
 

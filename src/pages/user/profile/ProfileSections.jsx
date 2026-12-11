@@ -249,7 +249,7 @@ export function PersonalInfoCard({ vm }) {
 }
 
 export function OutfitSection({ vm }) {
-  const { outfit, setCustomizer } = vm;
+  const { outfit, outfitReady, setCustomizer } = vm;
   return (
     <>
     {/* Avatar & thú cưng */}
@@ -266,17 +266,24 @@ export function OutfitSection({ vm }) {
         ].map(({ kind, icon, title, btn }) => {
           const state = outfit[kind].value;
           const parts = describeOutfit(kind, state);
+          // Chưa nạp xong diện mạo từ API: skeleton, không vẽ nhân vật
+          // cache/mặc định kẻo chớp sai nhân vật rồi mới đổi.
+          const ready = !outfitReady || outfitReady[kind];
           return (
             <div key={kind} className="rounded-lg p-2.5 flex flex-col items-center gap-1.5" style={{ background: "var(--bg)" }}>
               <div className="w-full flex-1 grid place-items-center py-1">
-                <DressUpAvatar kind={kind} state={state} size={132}
-                  label={`${outfitName(kind, state)} — ${title}`} />
+                {ready ? (
+                  <DressUpAvatar kind={kind} state={state} size={132}
+                    label={`${outfitName(kind, state)} — ${title}`} />
+                ) : (
+                  <div aria-hidden className="animate-pulse rounded-2xl bg-ink/10" style={{ width: 132, height: 132 }} />
+                )}
               </div>
               <p className="font-display text-sm text-ink text-center leading-tight inline-flex items-center gap-1">
-                {icon} {outfitName(kind, state) || title}
+                {icon} {ready ? (outfitName(kind, state) || title) : title}
               </p>
               <p className="text-[11px] text-ink/45 text-center leading-tight min-h-[28px] px-1">
-                {parts.length ? parts.join(" · ") : "Chưa mặc gì"}
+                {ready ? (parts.length ? parts.join(" · ") : "Chưa mặc gì") : "Đang tải..."}
               </p>
               <button
                 onClick={() => setCustomizer(kind)}
