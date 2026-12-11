@@ -56,12 +56,41 @@ export function useCategories(refreshKey) {
   return categories;
 }
 
-export function useTemplates(refreshKey) {
-  const [templates, setTemplates] = useState([]);
+/* Cache template dùng chung toàn app: trang chủ seed từ API gộp /api/home
+ * (seedTemplates) nên các trang sau (Danh mục, vào game) khỏi gọi lại
+ * /templates. Chỉ nạp mạng khi cache trống, khi nơi gọi truyền refreshKey
+ * (trang quản trị cần bản mới), hoặc fetchTemplates() được gọi tường minh
+ * (trang chủ dự phòng khi /api/home lỗi). */
+let templatesCache = null;
+let templatesInflight = null;
+const templatesListeners = new Set();
+
+export function seedTemplates(list) {
+  if (!Array.isArray(list)) return;
+  templatesCache = list;
+  templatesListeners.forEach((fn) => fn(list));
+}
+
+export function fetchTemplates() {
+  if (!templatesInflight) {
+    templatesInflight = setupService.listTemplates()
+      .then((list) => { seedTemplates(Array.isArray(list) ? list : []); return templatesCache; })
+      .finally(() => { templatesInflight = null; });
+  }
+  return templatesInflight;
+}
+
+export function useTemplates(refreshKey, opts = {}) {
+  const [templates, setTemplates] = useState(() => templatesCache || []);
   useEffect(() => {
-    let active = true;
-    setupService.listTemplates().then((list) => { if (active) setTemplates(list); });
-    return () => { active = false; };
+    templatesListeners.add(setTemplates);
+    if (templatesCache) setTemplates(templatesCache);
+    // defer: trang chủ chờ seed từ /api/home, không tự gọi /templates.
+    if (!opts.defer && (refreshKey !== undefined || !templatesCache)) {
+      fetchTemplates().catch(() => {});
+    }
+    return () => { templatesListeners.delete(setTemplates); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [refreshKey]);
   return templates;
 }

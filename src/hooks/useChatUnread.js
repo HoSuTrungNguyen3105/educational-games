@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { conversationApi } from "../services/conversationApi.js";
 import { socket } from "../socket/socket.js";
 import { SOCKET_EVENTS } from "../socket/socket.events.js";
@@ -18,7 +18,9 @@ import { SOCKET_EVENTS } from "../socket/socket.events.js";
  *
  * Trả về { chatUnread, resetChatUnread }.
  */
-export default function useChatUnread(userAuth) {
+export default function useChatUnread(userAuth, seedCount) {
+  // seedCount !== undefined: số chưa đọc đã có từ API gộp /api/home →
+  // bỏ lượt nạp đầu; tin mới qua socket vẫn nạp lại như cũ.
   const [chatUnread, setChatUnread] = useState(0);
 
   const loadChatUnread = useCallback(async () => {
@@ -29,7 +31,14 @@ export default function useChatUnread(userAuth) {
     } catch { /* giữ số cũ — huy hiệu là thông tin phụ */ }
   }, [userAuth?.user]);
 
-  useEffect(() => { loadChatUnread(); }, [loadChatUnread]);
+  const seededRef = useRef(seedCount !== undefined);
+  useEffect(() => {
+    if (typeof seedCount === "number") setChatUnread(seedCount);
+  }, [seedCount]);
+  useEffect(() => {
+    if (seededRef.current) { seededRef.current = false; return; }
+    loadChatUnread();
+  }, [loadChatUnread]);
 
   useEffect(() => {
     if (!userAuth?.user) return;

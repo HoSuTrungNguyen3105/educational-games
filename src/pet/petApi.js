@@ -262,7 +262,27 @@ function rebindOwner(uid) {
   _uid = next;
   state = readCache();
   emit();
-  if (_uid) loadPet();
+  if (_uid) {
+    // Ở trang chủ, pet nằm trong API gộp /api/home và được seed qua
+    // seedPet() — hoãn lượt gọi /users/me/pet riêng; quá 4 giây chưa
+    // thấy seed (API gộp lỗi/backend cũ) thì tự nạp như cũ.
+    const onHome = typeof window !== "undefined" && ["", "#", "#/"].includes(window.location.hash);
+    if (onHome) {
+      clearTimeout(_petSeedTimer);
+      _petSeedTimer = setTimeout(() => loadPet(), 4000);
+    } else {
+      loadPet();
+    }
+  }
+}
+
+let _petSeedTimer = null;
+
+/** Seed pet từ API gộp /api/home — huỷ lượt nạp riêng đang hoãn. */
+export function seedPet(remote) {
+  clearTimeout(_petSeedTimer);
+  if (remote) setState(remote);
+  return state;
 }
 
 if (typeof window !== "undefined") {

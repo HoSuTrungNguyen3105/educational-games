@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { gameService, walletService, notificationService, ticketService, gameProgressService } from '../services/api.js'
+import { gameService, walletService, notificationService, ticketService, gameProgressService, homeService } from '../services/api.js'
 import { taskService } from '../services/taskService.js'
 import { socket } from '../socket/socket.js'
 import { SOCKET_EVENTS } from '../socket/socket.events.js'
@@ -8,7 +8,8 @@ import { matchesQuery } from '../lib/searchText.js'
 import { hashString, metaForSubject, subjectLabel, tintFor } from '../lib/subjectMeta.js'
 import BottomNav, { peekHomeScrollIntent, takeHomeScrollIntent } from '../components/BottomNav.jsx'
 import useChatUnread from '../hooks/useChatUnread.js'
-import { useTemplates } from '../lib/hooks.js'
+import { useTemplates, seedTemplates, fetchTemplates } from '../lib/hooks.js'
+import { gamePlayMode, GAME_MODE_LABEL } from '../lib/gameMode.js'
 import { navigate } from '../lib/router.js'
 import { canAccessDashboard, hasUserPermission } from '../config/roles.js'
 import './home-gq.css'
@@ -17,7 +18,7 @@ import { EnterCodeModal } from '../components/EnterCodeModal.jsx'
 import AiChatWidget from '../components/ai/AiChatWidget.jsx'
 import SupportRequestWidget from '../components/support/SupportRequestWidget.jsx'
 import { PetAvatar } from '../components/PetAvatar.jsx'
-import { usePet, moodLabel } from '../pet/petApi.js'
+import { usePet, moodLabel, seedPet } from '../pet/petApi.js'
 import DailyGiftModal from '../components/home/DailyGiftModal.jsx'
 import CheckinCard from '../components/home/CheckinCard.jsx'
 import SeasonalEventBlock from '../components/home/SeasonalEventBlock.jsx'
@@ -298,8 +299,16 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   // Tuổi/lớp do phụ huynh đặt ở trang hồ sơ → tự đồng bộ sang trang này.
   const kidSettings = useKidSettings();
   const [notifications, setNotifications] = useState([]);
-  const templates = useTemplates();
-  const { dueReminder, dismissDue } = useReminderCheck(userAuth?.user?.id || null);
+  // Dữ liệu gộp trang chủ (/api/home): null = đang tải (các hook con nhận
+  // seed "__pending__" để chờ, không gọi API riêng), false = API gộp lỗi
+  // (backend cũ) → quay về gọi lẻ từng mục như trước.
+  const [homeData, setHomeData] = useState(null);
+  const homeSeed = (value) => (homeData === null ? "__pending__" : homeData === false ? undefined : value);
+  const templates = useTemplates(undefined, { defer: true });
+  const { dueReminder, dismissDue } = useReminderCheck(
+    userAuth?.user?.id || null,
+    userAuth?.user ? homeSeed(homeData?.dueReminders) : undefined
+  );
 
   const toggleSound = () => {
     setSoundOn((v) => {
@@ -426,7 +435,10 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   // Điểm danh mỗi ngày: chỉ học sinh mới tải trạng thái + thấy thẻ (server
   // cho mọi tài khoản đăng nhập, nhưng UI chốt cho học sinh). Lỗi tải thì
   // hook giữ status=null và CheckinCard tự ẩn.
-  const checkinState = useCheckin(userAuth?.user?.role === "student");
+  const checkinState = useCheckin(
+    userAuth?.user?.role === "student",
+    userAuth?.user ? homeSeed(homeData?.checkin ?? null) : undefined
+  );
   // Điểm danh xong server trả số xu MỚI → cập nhật luôn pill ví trên header.
   const handleCheckedIn = useCallback((result) => {
     if (typeof result?.coins === "number") {
@@ -473,10 +485,59 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
     } catch { setDailyTasks([]); }
   };
 
+  // ── Dữ liệu gộp trang chủ: MỘT lượt GET /api/home cho templates, thông
+  // báo, nhiệm vụ ngày, ví + quà ngày, tiến độ, sự kiện, pet, điểm danh,
+  // tin chưa đọc, nhắc việc (Nguyên chốt 2026-12-11: trang chủ chỉ còn
+  // games riêng + /home + /auth/me tầng app). API gộp lỗi (backend cũ
+  // chưa có route) → homeData=false, mọi mục quay về gọi lẻ như trước.
+  const applyDailyGift = async (res) => {
+    if (typeof res?.stars === "number") setUserStars(res.stars);
+    // claimed=true = đã nhận hôm nay (hoặc admin) → KHÔNG hiện hộp quà.
+    // claimed=false kèm amount = vừa nhận xong → mở modal.
+    if (res?.claimed === false && Number(res?.amount) > 0) {
+      const rewardTypes = ['stars', 'coins', 'tickets'];
+      const randomType = rewardTypes[Math.floor(Math.random() * rewardTypes.length)];
+      const rewardAmounts = {
+        stars: res.amount || 5,
+        coins: Math.floor(Math.random() * 20) + 10,
+        tickets: 1,
+      };
+      if (randomType === 'coins') {
+        try {
+          const w = await walletService.addCoins(rewardAmounts.coins);
+          setUserCoins(w?.coins || 0);
+        } catch (e) {
+          console.error("[DailyGift] Failed to add coins:", e);
+        }
+      } else if (randomType === 'tickets') {
+        try {
+          await ticketService.add(rewardAmounts.tickets);
+        } catch (e) {
+          console.error("[DailyGift] Failed to add tickets:", e);
+        }
+      }
+      setGift({ type: randomType, amount: rewardAmounts[randomType], total: res.stars || 0 });
+    }
+  };
+
   useEffect(() => {
-    loadNotifications();
-    loadTasks();
+    let cancelled = false;
+    setHomeData(null);
     if (!userAuth?.user) {
+      setDailyTasks([]);
+      // Khách vẫn gọi /home một lượt để lấy templates công khai (seed
+      // cache dùng chung), không gọi lẻ /templates nữa.
+      homeService.get()
+        .then((data) => {
+          if (cancelled) return;
+          seedTemplates(data?.templates);
+          setHomeData(data || {});
+        })
+        .catch(() => {
+          if (cancelled) return;
+          setHomeData(false);
+          fetchTemplates().catch(() => {});
+        });
       // Khách / vừa đăng xuất: xoá số ví của tài khoản trước khỏi state.
       // Trước đây nhánh này bỏ trống nên header vẫn hiện Xu/Sao của người
       // vừa đăng xuất (badge ở header chỉ xét userCoins > 0 chứ không xét
@@ -485,10 +546,39 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
       setUserCoins(0);
       setUserStars(0);
       setWalletLoaded(false);
-      return;
+      return () => { cancelled = true; };
     }
     setWalletLoaded(false);
-    walletService.get().then(w => { setUserCoins(w?.coins || 0); setUserStars(w?.stars || 0); setWalletLoaded(true); }).catch(() => setWalletLoaded(true));
+    homeService.get()
+      .then((data) => {
+        if (cancelled) return;
+        seedTemplates(data?.templates);
+        seedPet(data?.pet);
+        setNotifications(Array.isArray(data?.notifications) ? data.notifications : []);
+        setDailyTasks(data?.dailyTasks?.tasks || []);
+        setUserCoins(data?.wallet?.coins || 0);
+        setUserStars(data?.wallet?.stars || 0);
+        setWalletLoaded(true);
+        setRecentProgress(Array.isArray(data?.recentProgress) ? data.recentProgress : null);
+        setHomeData(data || {});
+        // Quà hằng ngày server đã nhận luôn trong /api/home.
+        if (data?.dailyGift) applyDailyGift(data.dailyGift);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        // Dự phòng backend cũ: gọi lẻ từng mục như trước đây.
+        setHomeData(false);
+        fetchTemplates().catch(() => {});
+        loadNotifications();
+        loadTasks();
+        walletService.get().then(w => { setUserCoins(w?.coins || 0); setUserStars(w?.stars || 0); setWalletLoaded(true); }).catch(() => setWalletLoaded(true));
+        gameProgressService.listGames()
+          .then((list) => { if (!cancelled) setRecentProgress(Array.isArray(list) ? list : []); })
+          .catch(() => { if (!cancelled) setRecentProgress(null); });
+        if (userAuth.user.role !== "admin") {
+          walletService.claimDailyGift().then((res) => { if (!cancelled) applyDailyGift(res); }).catch(() => {});
+        }
+      });
 
     // Register FCM token if permission is already granted
     if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
@@ -496,6 +586,8 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
         if (token) notificationService.registerDevice(token, "WEB").catch(() => { });
       }).catch(() => { });
     }
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userAuth?.user]);
 
   // Số xu đổi khi chơi game offline (ví ở src/lib/coinWallet.js) → trang chủ
@@ -508,19 +600,8 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
     return subscribeWallet((w) => { setUserCoins(w.coins); setWalletLoaded(true); });
   }, [userAuth?.user]);
 
-  // Nạp tiến độ chơi cho rail "Chơi tiếp" — cùng endpoint trang Hồ sơ
-  // đang dùng (gameProgressService.listGames). Khách chưa đăng nhập thì
-  // không gọi; lỗi thì giữ null để rail ẩn hẳn thay vì hiện khung trống.
-  // Đăng xuất không cần xoá state tại đây: continueCards tự đóng cổng
-  // theo userAuth nên dữ liệu cũ không bao giờ hiện cho khách.
-  useEffect(() => {
-    if (!userAuth?.user) return;
-    let alive = true;
-    gameProgressService.listGames()
-      .then((list) => { if (alive) setRecentProgress(Array.isArray(list) ? list : []); })
-      .catch(() => { if (alive) setRecentProgress(null); });
-    return () => { alive = false; };
-  }, [userAuth?.user]);
+  // Tiến độ chơi cho rail "Chơi tiếp" nằm trong /api/home (recentProgress);
+  // đăng xuất không cần xoá state: continueCards tự đóng cổng theo userAuth.
 
   const [pushStatus, setPushStatus] = useState(() => getPushSupportStatus());
   const [testingPush, setTestingPush] = useState(false);
@@ -707,7 +788,10 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   // menu): logic nạp/socket đã tách sang hook dùng chung useChatUnread —
   // trang Danh mục dùng cùng hook này cho thanh điều hướng của nó.
   // Mở mục Tin nhắn thì huy hiệu về 0 (resetChatUnread trong handleNavClick).
-  const { chatUnread, resetChatUnread } = useChatUnread(userAuth);
+  const { chatUnread, resetChatUnread } = useChatUnread(
+    userAuth,
+    userAuth?.user ? homeSeed(homeData?.chatUnread ?? 0) : undefined
+  );
 
   const handleMarkAsRead = async (id) => {
     try {
@@ -863,58 +947,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
      Toàn bộ menu cũ + nhiệm vụ + thú cưng + thành tựu chuyển vào sheet ⚙️.
      ══════════════════════════════════════════════════════════════════════ */
 
-  // ── sao + quà hằng ngày ──────────────────────────────────────────────
-  // Server tự chặn nhận trùng trong ngày nên gọi mỗi lần vào cũng an toàn.
-  useEffect(() => {
-    if (!userAuth?.user) return;
-    // Admin không có hộp quà hằng ngày (server cũng trả claimed=true cho
-    // admin — chốt ở cả hai lớp cho chắc).
-    if (userAuth.user.role === "admin") return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await walletService.claimDailyGift();
-        if (cancelled) return;
-        if (typeof res?.stars === "number") setUserStars(res.stars);
-        // API chốt bằng biến `claimed`: claimed=true = đã nhận hôm nay
-        // (hoặc admin) → KHÔNG hiện hộp quà. Chỉ claimed=false (vừa nhận
-        // xong, kèm amount) mới mở modal.
-        if (res?.claimed === false && Number(res?.amount) > 0) {
-          // Random loại quà: sao, xu, hoặc vé
-          const rewardTypes = ['stars', 'coins', 'tickets'];
-          const randomType = rewardTypes[Math.floor(Math.random() * rewardTypes.length)];
-          const rewardAmounts = {
-            stars: res.amount || 5,
-            coins: Math.floor(Math.random() * 20) + 10, // 10-30 xu
-            tickets: 1 // 1 vé
-          };
-
-          // Nếu random ra xu hoặc vé, gọi API để cộng thêm
-          if (randomType === 'coins') {
-            try {
-              const w = await walletService.addCoins(rewardAmounts.coins);
-              setUserCoins(w?.coins || 0);
-            } catch (e) {
-              console.error("[DailyGift] Failed to add coins:", e);
-            }
-          } else if (randomType === 'tickets') {
-            try {
-              await ticketService.add(rewardAmounts.tickets);
-            } catch (e) {
-              console.error("[DailyGift] Failed to add tickets:", e);
-            }
-          }
-
-          setGift({
-            type: randomType,
-            amount: rewardAmounts[randomType],
-            total: res.stars || 0
-          });
-        }
-      } catch { /* ignore */ }
-    })();
-    return () => { cancelled = true; };
-  }, [userAuth?.user?.id]);
+  // Quà hằng ngày: server nhận luôn trong /api/home, applyDailyGift ở trên.
 
   // Bảo đảm dữ liệu nạp được ngay khi mở sheet (nếu chưa từng nạp).
   const openMenu = () => {
@@ -962,6 +995,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
         thumb: gameThumbnail("", game.name) || t?.thumbnail || gameThumbnail(t?.slug || t?.id || t?._id, game.name),
         tint: tintFor(game.name || String(i)),
         badge: meta.kind === "learn" ? "Học" : "Chơi",
+        mode: gamePlayMode(game, t),
         age: meta.age,
         play: () => onSelectGame(game),
       };
@@ -980,6 +1014,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
           thumb: gameThumbnail("", game.name) || t?.thumbnail || gameThumbnail(t?.slug || t?.id || t?._id, game.name),
           tint: tintFor(game.name || `m${i}`),
           badge: "Học",
+          mode: gamePlayMode(game, t),
           age: metaForSubject(subjectLabel(game.subject)).age,
           play: () => onSelectGame(game),
         };
@@ -994,6 +1029,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
       thumb: g.thumb,
       tint: g.tint,
       badge: "Offline",
+      mode: "solo",
       age: g.tag || "Mọi lứa tuổi",
       // FieldRunner là game offline duy nhất tiêu/cộng XU TÀI KHOẢN thật —
       // gắn nhãn ngay ở thẻ game để phụ huynh thấy trước khi con vào chơi.
@@ -1010,6 +1046,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
       thumb: gameThumbnail(SCHOOL_RPG_GAME.key, SCHOOL_RPG_GAME.name),
       tint: SCHOOL_RPG_GAME.tint,
       badge: "Nhập vai",
+      mode: "solo",
       age: SCHOOL_RPG_GAME.tag,
       play: () => navigate(SCHOOL_RPG_GAME.path),
     }),
@@ -1030,6 +1067,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
       thumb: gameThumbnail("", game.name) || t?.thumbnail || gameThumbnail(t?.slug || t?.id || t?._id, game.name),
       tint: tintFor(game.name || String(index)),
       badge: meta.kind === "learn" ? "Học" : "Chơi",
+      mode: gamePlayMode(game, t),
       age: meta.age,
       haystack: `${game.name || ""} ${subject}`,
       play: () => onSelectGame(game),
@@ -1215,7 +1253,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
 
           {/* Sự kiện theo mùa (Đợt 3) — bản mobile, nằm trong .gq-mhome
               như CheckinCard mobile. Tự ẩn khi không có sự kiện đang chạy. */}
-          <SeasonalEventBlock userAuth={userAuth} />
+          <SeasonalEventBlock userAuth={userAuth} seedViews={homeSeed(homeData?.events)} seedPlantTypes={homeSeed(homeData?.plantTypes)} />
 
         </div>
 
@@ -1515,7 +1553,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
             Ngay dưới khối điểm danh, chỉ hiện khi có sự kiện đang chạy
             thuộc phạm vi của bé (component tự ẩn khi không có). Bản
             mobile nằm trong .gq-mhome; bản này ẩn ở ≤820px (CSS). */}
-        <SeasonalEventBlock userAuth={userAuth} className="gq-event--desktop" />
+        <SeasonalEventBlock userAuth={userAuth} className="gq-event--desktop" seedViews={homeSeed(homeData?.events)} seedPlantTypes={homeSeed(homeData?.plantTypes)} />
 
         {/* ─────────── HÔM NAY CỦA BÉ ─────────── */}
         <section className="gq-sect">
@@ -1884,7 +1922,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
  *  phách, còn lại tím. Thiếu ảnh bìa thì nền tint + icon/chữ cái đầu tên
  *  game. `ariaLabel` ghi đè nhãn mặc định "Chơi {name}" (thẻ Môn học
  *  không phải game để "chơi"). */
-function HomeGameCard({ icon, name, tint, badge, age, note, thumb, play, ariaLabel }) {
+function HomeGameCard({ icon, name, tint, badge, age, note, thumb, play, ariaLabel, mode }) {
   return (
     <button
       onClick={play}
@@ -1905,7 +1943,12 @@ function HomeGameCard({ icon, name, tint, badge, age, note, thumb, play, ariaLab
         )}
       </span>
       <span className="gq-hcard__name">{name}</span>
-      {age && <span className="gq-hcard__age">{age}</span>}
+      {(age || mode) && (
+        <span className="gq-hcard__pills">
+          {age && <span className="gq-hcard__age">{age}</span>}
+          {mode && <span className={`gq-hcard__mode gq-hcard__mode--${mode}`}>{GAME_MODE_LABEL[mode]}</span>}
+        </span>
+      )}
       {note && <span className="gq-hcard__note">{note}</span>}
     </button>
   );

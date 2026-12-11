@@ -14,6 +14,7 @@ import { navigate } from "../lib/router.js";
 import { gameThumbnail } from "../lib/gameThumbnail.js";
 import { hashString, metaForSubject, subjectLabel, tintFor, topicBaseName } from "../lib/subjectMeta.js";
 import GqGameCard from "../components/GqGameCard.jsx";
+import { gamePlayMode } from "../lib/gameMode.js";
 import BottomNav from "../components/BottomNav.jsx";
 import useChatUnread from "../hooks/useChatUnread.js";
 import { EmptyState, ErrorState, Loader } from "../components/ui";
@@ -308,6 +309,7 @@ export default function CategoryPage({ onSelectGame, userAuth, hideBottomNav = f
                       thumb={gameThumbnail("", game.name) || t?.thumbnail || gameThumbnail(t?.slug || t?.id || t?._id, game.name)}
                       tint={tintFor(game.name || String(i))}
                       badge={meta.kind === "learn" ? "Học" : "Chơi"}
+                      mode={gamePlayMode(game, t)}
                       age={meta.age}
                       play={() => onSelectGame(game)}
                     />
