@@ -585,8 +585,14 @@ function PlayTogetherSection({ user, showToast }) {
           </div>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5 mt-3">
-            {invites.map((inv) => (
-              <div key={inv.sessionId} className={`${cardCls} overflow-hidden`}>
+            {invites.map((inv) => {
+              // Server là nguồn sự thật về hạn phòng (joinable/expiresAt);
+              // phòng hết hạn không hiện nút vào (server pending đã lọc,
+              // đây là lớp phòng thủ khi danh sách cũ còn nằm trên màn hình).
+              const expired = inv.joinable === false
+                || (inv.expiresAt && new Date(inv.expiresAt).getTime() <= Date.now());
+              return (
+              <div key={inv.sessionId} className={`${cardCls} overflow-hidden ${expired ? "opacity-60" : ""}`}>
                 <div className="h-36 bg-[#F8FAFC] flex items-center justify-center overflow-hidden">
                   {thumbs[inv.gameId] ? (
                     <img src={thumbs[inv.gameId]} alt={inv.gameName || "Game"} className="w-full h-full object-cover" loading="lazy" />
@@ -598,24 +604,29 @@ function PlayTogetherSection({ user, showToast }) {
                   <div className="flex items-start justify-between gap-2">
                     <p className="font-bold text-[15px] text-[#1E293B] leading-snug">{inv.gameName || "Game cùng con"}</p>
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#B45309] text-[10px] font-bold uppercase tracking-wide shrink-0">
-                      {inv.status === "active" ? "Đang chơi" : "Đang đợi bố/mẹ"}
+                      {expired ? "Đã hết hạn" : inv.status === "active" ? "Đang chơi" : "Đang đợi bố/mẹ"}
                     </span>
                   </div>
                   <p className="text-xs text-[#64748B] mt-1">
                     {inv.hostName || "Con"} đã tạo phòng · {fmtDateTime(inv.createdAt)}
                   </p>
-                  <button
-                    type="button"
-                    disabled={joining === inv.sessionId}
-                    onClick={() => join(inv)}
-                    className="mt-3 w-full py-2.5 px-4 rounded-full bg-[#3B82F6] text-white text-[13px] font-bold inline-flex items-center justify-center gap-1.5 hover:bg-[#2563EB] transition-colors disabled:opacity-60"
-                  >
-                    <Gamepad2 className="w-4 h-4" />
-                    {joining === inv.sessionId ? "Đang vào phòng..." : "Vào chơi cùng con"}
-                  </button>
+                  {expired ? (
+                    <p className="mt-3 text-xs text-[#64748B]">Phòng này đã hết hạn — nhờ con tạo phòng mới nhé.</p>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={joining === inv.sessionId}
+                      onClick={() => join(inv)}
+                      className="mt-3 w-full py-2.5 px-4 rounded-full bg-[#3B82F6] text-white text-[13px] font-bold inline-flex items-center justify-center gap-1.5 hover:bg-[#2563EB] transition-colors disabled:opacity-60"
+                    >
+                      <Gamepad2 className="w-4 h-4" />
+                      {joining === inv.sessionId ? "Đang vào phòng..." : "Vào chơi cùng con"}
+                    </button>
+                  )}
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

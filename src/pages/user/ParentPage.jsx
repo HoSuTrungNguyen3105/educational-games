@@ -325,7 +325,7 @@ export function ChildReport({ report, onBack, showToast }) {
         <StatCard icon={<Sparkles className="w-4 h-4" />} label="XP" value={(s.xp || 0).toLocaleString()} tone="blue" />
         <StatCard icon={<Gamepad2 className="w-4 h-4" />} label="Lượt chơi" value={(o.totalPlays || 0).toLocaleString()} tone="green" />
         <StatCard icon={<BarChart3 className="w-4 h-4" />} label="Game đã chơi" value={o.gamesPlayed || 0} tone="blue" />
-        <StatCard icon={<ListChecks className="w-4 h-4" />} label="Nhiệm vụ xong" value={`${o.tasksCompleted || 0}/${o.tasksTotal || 0}`} tone="green" />
+        <StatCard icon={<ListChecks className="w-4 h-4" />} label="Nhiệm vụ ngày xong" value={`${o.tasksCompleted || 0}/${o.tasksTotal || 0}`} tone="green" />
         <StatCard icon={<Target className="w-4 h-4" />} label="Nhiệm vụ trong game" value={(o.questsCompleted || 0).toLocaleString()} tone="rose" />
       </div>
 

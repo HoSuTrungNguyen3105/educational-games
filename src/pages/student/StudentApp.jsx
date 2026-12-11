@@ -685,6 +685,10 @@ function WaitingRoomScreen({ game, playerName, onStart, userAuth, onUserLogin, o
   // (Nguyên chốt 2026-12-11).
   const isCoopGame = game?.playMode === "classroom"
     || ["coop", "multiplayer", "classroom"].includes(tpl?.playMode);
+  // Game coop đồng đội (vd Giải Mã Mật Thư): không có giáo viên bắt đầu hộ —
+  // chữ phòng chờ phải theo lối đồng đội/AI Bot như lobby trong game,
+  // chỉ game theo lớp (classroom) mới "chờ giáo viên".
+  const isCoopTemplate = ["coop", "multiplayer"].includes(tpl?.playMode);
   const inviteBtn = userAuth?.user?.role === "student" && isCoopGame ? (
     <button type="button" onClick={() => setShowInvite(true)}
       className="mt-3 inline-flex items-center justify-center gap-1.5 text-sm font-semibold text-teal hover:underline">
@@ -725,7 +729,9 @@ function WaitingRoomScreen({ game, playerName, onStart, userAuth, onUserLogin, o
         <div className="max-w-md w-full text-center anim-pop">
           <TemplateThumb thumbnail={ownThumb} name={tpl?.name || game.name} ring={tpl ? tpl.ring : "#F4B942"} size={80} className="mx-auto mb-5 float-slow" />
           <h1 className="font-display text-2xl text-ink mb-1">Phòng chờ</h1>
-          <p className="text-sm text-[#8A7C63] mb-6">Chờ giáo viên bắt đầu trò chơi "{game.name}"</p>
+          <p className="text-sm text-[#8A7C63] mb-6">{isCoopTemplate
+            ? <>Chơi cùng đồng đội hoặc AI Bot trong "{game.name}" — bấm Vào chơi khi sẵn sàng nhé!</>
+            : <>Chờ giáo viên bắt đầu trò chơi "{game.name}"</>}</p>
           <div className="note-card p-5 mb-6">
             <p className="text-xs font-mono text-[#8A7C63] uppercase mb-3">{presencePlayers ? presencePlayers.length : others.length + 1} người đã tham gia{connected && <span className="ml-2 text-teal">● realtime</span>}</p>
             <div className="flex flex-wrap gap-2 justify-center">
@@ -743,7 +749,7 @@ function WaitingRoomScreen({ game, playerName, onStart, userAuth, onUserLogin, o
           {!started && <PrimaryButton onClick={onStart} className="w-full inline-flex items-center justify-center gap-1.5">Vào chơi <Rocket className="w-4 h-4" /></PrimaryButton>}
           <div className="text-center">{inviteBtn}</div>
           {inviteModal}
-          {started && <p className="text-xs text-[#8A7C63] font-mono inline-flex items-center gap-1">Giáo viên đã bắt đầu — đang vào trò chơi... <Clapperboard className="w-3 h-3" /></p>}
+          {started && <p className="text-xs text-[#8A7C63] font-mono inline-flex items-center gap-1">{isCoopTemplate ? "Đồng đội đã bắt đầu — đang vào trò chơi..." : "Giáo viên đã bắt đầu — đang vào trò chơi..."} <Clapperboard className="w-3 h-3" /></p>}
         </div>
       </div>
 

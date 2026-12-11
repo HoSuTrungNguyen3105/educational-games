@@ -18,7 +18,7 @@ import { EnterCodeModal } from '../components/EnterCodeModal.jsx'
 import AiChatWidget from '../components/ai/AiChatWidget.jsx'
 import SupportRequestWidget from '../components/support/SupportRequestWidget.jsx'
 import { PetAvatar } from '../components/PetAvatar.jsx'
-import { usePet, moodLabel, seedPet } from '../pet/petApi.js'
+import { usePet, moodLabel, petDisplayName, seedPet } from '../pet/petApi.js'
 import DailyGiftModal from '../components/home/DailyGiftModal.jsx'
 import CheckinCard from '../components/home/CheckinCard.jsx'
 import SeasonalEventBlock from '../components/home/SeasonalEventBlock.jsx'
@@ -431,6 +431,9 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   // phủ của sheet → bấm xong không thấy phản hồi gì, nhất là với khách.
   const [cacheMsg, setCacheMsg] = useState("");
   const pet = usePet();
+  // Tên hiển thị theo catalog diện mạo (c=206 → "Cáo"), khớp Hồ sơ —
+  // không dùng pet.name mặc định "Cún của tôi" khi đã đổi loài.
+  const petName = petDisplayName(pet);
 
   // Điểm danh mỗi ngày: chỉ học sinh mới tải trạng thái + thấy thẻ (server
   // cho mọi tài khoản đăng nhập, nhưng UI chốt cho học sinh). Lỗi tải thì
@@ -1069,7 +1072,10 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
       badge: meta.kind === "learn" ? "Học" : "Chơi",
       mode: gamePlayMode(game, t),
       age: meta.age,
-      haystack: `${game.name || ""} ${subject}`,
+      // Game coop gắn thêm alias chế độ chơi để tìm "đồng đội"/"cùng
+      // nhau"/"coop" ra đúng nhóm này (tên thẻ vd "Giải Mã Mật Thư"
+      // không chứa các từ đó).
+      haystack: `${game.name || ""} ${subject}${gamePlayMode(game, t) === "coop" ? " đồng đội cùng nhau coop" : ""}`,
       play: () => onSelectGame(game),
     };
   }), [learningGamesAll, onSelectGame]);
@@ -1292,10 +1298,10 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
                 điều hướng danh mục ở trang /categories + sheet ⚙️ +
                 BottomNav, không mất điểm đến nào. */}
             {userAuth?.user && (
-              <button className="gq-petchip" onClick={() => goTo("/pet")} title={`${pet.name} · cấp ${pet.level}`}>
+              <button className="gq-petchip" onClick={() => goTo("/pet")} title={`${petName} · cấp ${pet.level}`}>
                 <PetAvatar size={30} ring={false} />
                 <span className="gq-petchip__txt">
-                  <span className="gq-petchip__name">{pet.name}</span>
+                  <span className="gq-petchip__name">{petName}</span>
                   <span className="gq-petchip__sub">Cấp {pet.level} · {moodLabel(pet.mood)}</span>
                 </span>
                 <ChevronDown className="w-4 h-4 gq-petchip__chev" aria-hidden="true" />
@@ -1387,7 +1393,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
               {userAuth?.user ? (
                 <p className="gq-hero__ribbon">
                   <span aria-hidden="true">🐾</span>{" "}
-                  <span><b>{pet.name}</b> đang chờ bé cùng học đó!</span>
+                  <span><b>{petName}</b> đang chờ bé cùng học đó!</span>
                 </p>
               ) : (
                 <p className="gq-hero__ribbon">

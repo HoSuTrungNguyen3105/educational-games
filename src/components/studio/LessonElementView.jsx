@@ -21,6 +21,11 @@ const baseTextStyle = (el, fallbackSize, fallbackColor) => ({
   textAlign: el.props?.align || "left",
   whiteSpace: "pre-wrap",
   wordBreak: "break-word",
+  overflowWrap: "anywhere",
+  // border-box + đệm phải: chữ sát mép phải không bị overflow:hidden
+  // cắt mất nét cuối (vd "đếm tất c…") khi phần tử chạm biên canvas.
+  boxSizing: "border-box",
+  paddingRight: 6,
   overflow: "hidden",
   lineHeight: 1.25,
   width: "100%",

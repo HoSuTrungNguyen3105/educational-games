@@ -1,8 +1,9 @@
+import { ObjectId } from "mongodb";
 import { getCollection } from "../db.js";
 import { createUser, findByUsername, signToken, getXp, resetPassword } from "./authService.js";
 import { revokeAllForUser } from "./refreshTokenService.js";
-import { getByUser as getProgressByUser } from "./gameProgressService.js";
-import { getUserAllTaskStatus, getUserTaskProgress, STUDENT_TASK_SCOPES } from "./taskEngineService.js";
+import { getByUser as getProgressByUser, XP_LEDGER_GAME_ID } from "./gameProgressService.js";
+import { getUserTaskProgress } from "./taskEngineService.js";
 import { getStudentHeatmap } from "./heatmapService.js";
 import { getClassById, getTeacherClasses, getClassStudents } from "./classService.js";
 import * as friendService from "./friendService.js";
@@ -319,36 +320,107 @@ export async function getChildReport(parentId, studentId) {
   const student = await getCollection(USERS).findOne({ id: studentId });
   if (!student) throw httpError("Không tìm thấy học sinh", 404);
 
-  const [summary, xpInfo, progress, taskStatus] = await Promise.all([
+  const [summary, xpInfo, progress, dailyTasks, recentResults, resultCounts] = await Promise.all([
     studentSummary(student),
     getXp(studentId).catch(() => ({ xp: 0, level: 1, xpIntoLevel: 0, xpPerLevel: 120 })),
     getProgressByUser(studentId).catch(() => []),
-    getUserAllTaskStatus(studentId).catch(() => []),
+    // Nhiệm vụ ở Tổng quan = ĐÚNG tập nhiệm vụ ngày (cùng nguồn với mục
+    // "Nhiệm vụ ngày" / getChildDailyTasks) — trước đây đếm mọi scope
+    // DAILY+WEEKLY+TOTAL nên hiện 2/14 trong khi Nhiệm vụ ngày là 2/10.
+    getUserTaskProgress(studentId, "DAILY").catch(() => []),
+    getCollection("results")
+      .find({ userId: studentId })
+      .sort({ createdAt: -1 })
+      .limit(10)
+      .toArray()
+      .catch(() => []),
+    // Lượt chơi theo game từ `results` — CÙNG nguồn báo cáo tuần đang đếm.
+    // Ván online được server chấm chỉ ghi `results`, không tăng
+    // userGameProgress.gamesPlayed, nên đếm riêng progress cho ra
+    // "Lượt chơi 0 / Game đã chơi 0" dù có hoạt động + báo cáo tuần có ván.
+    getCollection("results")
+      .aggregate([
+        { $match: { userId: studentId, gameId: { $ne: null } } },
+        { $group: { _id: "$gameId", plays: { $sum: 1 }, lastPlayedAt: { $max: "$createdAt" } } },
+      ])
+      .toArray()
+      .catch(() => []),
   ]);
 
-  // Tên game để báo cáo dễ đọc (bỏ qua game đã bị xóa).
-  const gameIds = [...new Set(progress.map((p) => p.gameId).filter(Boolean))];
-  const games = gameIds.length
-    ? await getCollection("games").find({ id: { $in: gameIds } }).toArray()
-    : [];
-  const gameName = new Map(games.map((g) => [g.id, g.name || g.title || g.id]));
+  // Gộp hai nguồn theo gameId, lấy MAX mỗi game (không cộng dồn — một ván
+  // có thể vừa có result vừa tăng progress, cộng sẽ đếm đôi; game offline
+  // chỉ có progress, game online chấm ở server chỉ có results).
+  const playsByGame = new Map();
+  for (const p of progress) {
+    if (!p.gameId || p.gameId === XP_LEDGER_GAME_ID) continue;
+    playsByGame.set(String(p.gameId), {
+      gameId: p.gameId,
+      gamesPlayed: p.gamesPlayed || 0,
+      experience: p.experience || 0,
+      questsCompleted: p.questsCompleted || 0,
+      lastPlayedAt: p.lastPlayedAt || null,
+      storedName: p.gameName || null,
+    });
+  }
+  for (const r of resultCounts) {
+    if (!r._id) continue;
+    const key = String(r._id);
+    const entry = playsByGame.get(key) || {
+      gameId: r._id, gamesPlayed: 0, experience: 0, questsCompleted: 0,
+      lastPlayedAt: null, storedName: null,
+    };
+    entry.gamesPlayed = Math.max(entry.gamesPlayed, r.plays || 0);
+    if (r.lastPlayedAt && (!entry.lastPlayedAt || r.lastPlayedAt > entry.lastPlayedAt)) {
+      entry.lastPlayedAt = r.lastPlayedAt;
+    }
+    playsByGame.set(key, entry);
+  }
+  const playedGames = [...playsByGame.values()].filter((g) => g.gamesPlayed > 0);
 
-  const perGame = [...progress]
-    .sort((a, b) => (b.gamesPlayed || 0) - (a.gamesPlayed || 0))
+  // Tên game: game online nằm ở `games._id` (ObjectId) — trước đây tra
+  // `{ id: { $in } }` nên không bao giờ khớp và rơi xuống gameId thô
+  // (chuỗi hash "6b1c0d…" ở Hoạt động gần đây); gameId trong recentResults
+  // cũng chưa từng được đưa vào danh sách tra. Tra cả _id/id/code cho mọi
+  // gameId xuất hiện (progress + results + hoạt động gần đây), cùng cách
+  // GET /users/me/games đang làm.
+  const gameIds = [...new Set([
+    ...playsByGame.keys(),
+    ...recentResults.map((r) => (r.gameId ? String(r.gameId) : null)).filter(Boolean),
+  ])];
+  const oids = gameIds
+    .filter((id) => /^[0-9a-f]{24}$/i.test(id))
+    .map((id) => new ObjectId(id));
+  const games = gameIds.length
+    ? await getCollection("games")
+        .find({ $or: [{ _id: { $in: oids } }, { id: { $in: gameIds } }, { code: { $in: gameIds } }] })
+        .toArray()
+        .catch(() => [])
+    : [];
+  const gameName = new Map();
+  for (const g of games) {
+    const name = g.name || g.title;
+    if (!name) continue;
+    if (g._id) gameName.set(String(g._id).toLowerCase(), name);
+    if (g.id) gameName.set(String(g.id), name);
+    if (g.code) gameName.set(String(g.code), name);
+  }
+  // Không bao giờ in gameId thô dạng hash ra màn hình phụ huynh.
+  const displayGameName = (gameId, storedName) =>
+    gameName.get(String(gameId || "").toLowerCase()) ||
+    gameName.get(String(gameId || "")) ||
+    storedName ||
+    (/^[0-9a-f]{24}$/i.test(String(gameId || "")) ? "Trò chơi đã gỡ" : gameId || "Hoạt động học tập");
+
+  const perGame = [...playedGames]
+    .sort((a, b) => b.gamesPlayed - a.gamesPlayed)
     .slice(0, 5)
     .map((p) => ({
       gameId: p.gameId,
-      gameName: gameName.get(p.gameId) || p.gameId,
-      gamesPlayed: p.gamesPlayed || 0,
-      experience: p.experience || 0,
-      lastPlayedAt: p.lastPlayedAt || null,
+      gameName: displayGameName(p.gameId, p.storedName),
+      gamesPlayed: p.gamesPlayed,
+      experience: p.experience,
+      lastPlayedAt: p.lastPlayedAt,
     }));
-
-  const recentResults = await getCollection("results")
-    .find({ userId: studentId })
-    .sort({ createdAt: -1 })
-    .limit(10)
-    .toArray();
 
   const recentSubs = await getCollection("submissions")
     .find({ studentId, status: "SUBMITTED" })
@@ -361,15 +433,8 @@ export async function getChildReport(parentId, studentId) {
     : [];
   const asgnTitle = new Map(asgns.map((a) => [a.id, a.title]));
 
-  // Đếm CÙNG tập nhiệm vụ học sinh nhìn thấy trên trang Nhiệm vụ
-  // (STUDENT_TASK_SCOPES — 3 tab Hàng ngày/Hàng tuần/Tổng cộng).
-  // getUserAllTaskStatus trả MỌI nhiệm vụ đang bật, gồm cả scope EVENT
-  // không hề xuất hiện trên trang Nhiệm vụ → trước đây tổng số phía phụ
-  // huynh (14 trên production) luôn lớn hơn tập học sinh thấy (tab mặc
-  // định Hàng ngày là 10) dù tiến độ không sai. tasksCompleted/tasksClaimed
-  // ở dưới lọc trên cùng tập `tasks` này nên tự khớp theo.
-  const tasks = (Array.isArray(taskStatus) ? taskStatus : [])
-    .filter((t) => STUDENT_TASK_SCOPES.includes(t.scope));
+  // `dailyTasks` ở trên là đúng tập DAILY của mục Nhiệm vụ ngày.
+  const tasks = Array.isArray(dailyTasks) ? dailyTasks : [];
 
   return {
     student: {
@@ -382,9 +447,9 @@ export async function getChildReport(parentId, studentId) {
       xpPerLevel: xpInfo.xpPerLevel,
     },
     overview: {
-      totalPlays: progress.reduce((s, p) => s + (p.gamesPlayed || 0), 0),
-      gamesPlayed: progress.length,
-      questsCompleted: progress.reduce((s, p) => s + (p.questsCompleted || 0), 0),
+      totalPlays: playedGames.reduce((s, g) => s + g.gamesPlayed, 0),
+      gamesPlayed: playedGames.length,
+      questsCompleted: [...playsByGame.values()].reduce((s, g) => s + (g.questsCompleted || 0), 0),
       tasksTotal: tasks.length,
       tasksCompleted: tasks.filter((t) => t.completed).length,
       tasksClaimed: tasks.filter((t) => t.claimed).length,
@@ -393,7 +458,7 @@ export async function getChildReport(parentId, studentId) {
     recentResults: recentResults.map((r) => ({
       id: r.id,
       gameId: r.gameId,
-      gameName: gameName.get(r.gameId) || r.gameName || r.gameId,
+      gameName: displayGameName(r.gameId, r.gameName),
       score: r.score ?? null,
       correctAnswers: r.correctAnswers ?? null,
       totalQuestions: r.totalQuestions ?? null,

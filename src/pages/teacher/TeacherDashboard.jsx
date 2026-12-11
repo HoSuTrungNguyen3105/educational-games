@@ -3,6 +3,7 @@ import { gameService, statsService, templateService, seedService } from '../../s
 import { useTemplates } from '../../lib/hooks.js'
 import { EmptyState, ErrorState, GhostButton, IconAdd, IconButton, IconCheckCircle, IconEdit, IconTrash, IconUsers, Loader, Modal, PrimaryButton, TemplateThumb, StatusBadge, TicketStub, IconChart, IconCast } from '../../components/ui';
 import { socket } from '../../socket/socket.js'
+import { useSocketConnectionState } from '../../socket/socket.listeners.js'
 import { SOCKET_EVENTS } from '../../socket/socket.events.js'
 import {
   Gamepad2,
@@ -76,26 +77,12 @@ export default function TeacherDashboard({ user, onOpenLibrary, onCreate, onEdit
   const [confirmReset, setConfirmReset] = useState(null);
   const [resetting, setResetting] = useState(false);
   const [seeding, setSeeding] = useState(false);
-  const [live, setLive] = useState(socket.connected);
-
-  useEffect(() => {
-    const on = () => setLive(true);
-    const off = () => setLive(false);
-    // Socket autoConnect=false và dashboard không tự nối: chỉ báo từng
-    // đứng "Chưa kết nối" dù phòng game nối được (kiểm chứng 2026-12-11).
-    // Tự nối khi mở dashboard; lỗi auth cũ thì xoá auth rồi nối lại.
-    const onError = () => { /* giữ nguyên auth callback (phiên BFF) */ socket.connect(); };
-    socket.on("connect", on);
-    socket.on("disconnect", off);
-    socket.on("connect_error", onError);
-    if (socket.connected) setLive(true);
-    else socket.connect();
-    return () => {
-      socket.off("connect", on);
-      socket.off("disconnect", off);
-      socket.off("connect_error", onError);
-    };
-  }, []);
+  // Nhãn Realtime đọc trạng thái socket thật qua hook dùng chung: tự nối
+  // khi mở dashboard (phiên BFF mới nhất ở handshake), đổi tài khoản thì
+  // nối lại, connect_error để manager nối lại theo backoff — không tự
+  // socket.connect() giành nhịp như bản vá trước.
+  const realtimeState = useSocketConnectionState({ ensureConnected: true, userId: user?.id || null });
+  const live = realtimeState === "connected";
 
   const load = useCallback(() => {
     setGames(null); setStats(null); setError(null);
@@ -294,6 +281,10 @@ export default function TeacherDashboard({ user, onOpenLibrary, onCreate, onEdit
                 {live ? (
                   <span className="flex items-center gap-1.5 font-mono text-[#059669]">
                     <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" /> Đã kết nối
+                  </span>
+                ) : realtimeState === "connecting" ? (
+                  <span className="flex items-center gap-1.5 font-mono text-amber-600">
+                    <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" /> Đang kết nối…
                   </span>
                 ) : (
                   <span className="flex items-center gap-1.5 font-mono text-red-500">

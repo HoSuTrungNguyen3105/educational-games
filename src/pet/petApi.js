@@ -23,7 +23,7 @@
 import { useSyncExternalStore } from "react";
 import { API_BASE, userService, getStoredSessionToken } from "../services/api.js";
 import { useUserAuthStore } from "../stores/userAuth.store.js";
-import { resolveOutfit, sanitizeFor, writeLocalOutfit } from "../lib/dressUpAvatar.js";
+import { outfitName, resolveOutfit, sanitizeFor, writeLocalOutfit } from "../lib/dressUpAvatar.js";
 
 const KEY = "edu_pet_v2";
 const OUTFIT_SLOTS = ["hat", "scarf", "glasses", "shirt", "bow", "cape", "backpack"];
@@ -352,6 +352,29 @@ export function randomPetTip() {
 
 export function moodLabel(mood = state.mood) {
   return CATALOG_FALLBACK.moods[mood]?.label || MOOD_LABELS[mood] || "Đang vui";
+}
+
+/**
+ * Tên thú cưng để HIỂN THỊ (chip trang chủ, lời chào) — một nguồn duy
+ * nhất với trang Hồ sơ: tên trong catalog theo diện mạo đang chọn
+ * (`outfitName`, vd mã c=206 → "Cáo").
+ *
+ * `pet.name` là tên phần nurture, mặc định "Cún của tôi" bất kể bé đã
+ * đổi diện mạo sang cáo/mèo/... nên trang chủ từng hiện "Cún của tôi"
+ * cạnh hình cáo trong khi Hồ sơ ghi "Cáo". Chỉ khi bé tự đặt tên riêng
+ * (khác tên mặc định cũ/mới) mới ưu tiên tên đó; chưa đặt thì lấy tên
+ * catalog của con đang hiển thị.
+ */
+export function petDisplayName(pet = state) {
+  const custom = typeof pet?.name === "string" ? pet.name.trim() : "";
+  if (custom && custom !== PET_DEFAULT.name && custom !== LEGACY_DEFAULT_NAME) {
+    return custom;
+  }
+  try {
+    return outfitName("pet", pet?.look || pet?.lookRemote) || custom || PET_DEFAULT.name;
+  } catch {
+    return custom || PET_DEFAULT.name;
+  }
 }
 
 /**

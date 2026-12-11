@@ -24,7 +24,7 @@ export default function KidHomePanel({ vm, kid, onClaimed, onExplore }) {
     if (onExplore) onExplore(key);
     else navigate(path);
   };
-  const { user, coins, stars, lv } = vm;
+  const { user, coins, stars, walletLoading, lv } = vm;
   const className = vm.className || (kid?.grade ? `Lớp ${kid.grade}` : "");
 
   // ── Nhiệm vụ hôm nay (API thật) ──
@@ -83,8 +83,8 @@ export default function KidHomePanel({ vm, kid, onClaimed, onExplore }) {
               {kid?.age ? ` • ${kid.age} tuổi` : ""} • Level {lv.level}
             </p>
             <div className="mt-2 flex flex-wrap gap-2 text-sm font-bold">
-              <span className="rounded-full bg-white/25 px-3 py-1 backdrop-blur">🪙 {coins.toLocaleString()} xu</span>
-              <span className="rounded-full bg-white/25 px-3 py-1 backdrop-blur">⭐ {stars.toLocaleString()} sao</span>
+              <span className="rounded-full bg-white/25 px-3 py-1 backdrop-blur">🪙 {walletLoading ? "…" : coins.toLocaleString()} xu</span>
+              <span className="rounded-full bg-white/25 px-3 py-1 backdrop-blur">⭐ {walletLoading ? "…" : stars.toLocaleString()} sao</span>
             </div>
           </div>
         </div>

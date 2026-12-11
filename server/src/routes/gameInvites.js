@@ -117,8 +117,8 @@ router.post("/", authenticate, async (req, res, next) => {
 // phụ huynh. Phụ huynh nhập mã này ở "Nhập mã game từ bé": tra cứu ở đây
 // trước, nếu không phải mã phòng thì client mới lùi về mã vé của giáo viên.
 // An toàn trẻ em: phụ huynh chỉ vào được phòng của bé ĐÃ LIÊN KẾT với mình.
-const INVITE_TTL_MS = 24 * 60 * 60 * 1000; // mã phòng sống 24 giờ
-
+// Độ tươi phòng (waiting 24h / active 2h) do gameSessionService định nghĩa
+// dùng chung — pending và join-by-code không tự đặt hạn riêng nữa.
 async function loadSessionForJoin(code, user) {
   const clean = String(code || "").trim().toUpperCase();
   if (!clean) return { error: "Thiếu mã phòng", status: 400 };
@@ -126,9 +126,11 @@ async function loadSessionForJoin(code, user) {
   if (!session || session.status === "finished") {
     return { error: "Không tìm thấy phòng chơi với mã này. Kiểm tra lại mã bé đưa nhé!", status: 404 };
   }
-  const age = Date.now() - new Date(session.createdAt).getTime();
-  if (Number.isFinite(age) && age > INVITE_TTL_MS) {
-    return { error: "Mã phòng đã hết hạn (quá 24 giờ). Nhờ bé tạo mã mới nhé!", status: 404 };
+  if (!gameSessionService.isSessionJoinable(session)) {
+    // Phòng cũ bỏ dở (đặc biệt active hàng giờ) — đóng luôn để không còn
+    // hiện ở lưới Chơi cùng con, và báo hết hạn thay vì cho vào phòng trống.
+    gameSessionService.expireStaleSessions([session]).catch(() => {});
+    return { error: "Phòng chơi này đã hết hạn. Nhờ bé tạo phòng mới nhé!", status: 404 };
   }
   if (session.hostUserId !== user.sub && user.role === "parent") {
     const linked = await parentService.isLinked(user.sub, session.hostUserId).catch(() => false);
@@ -151,6 +153,15 @@ function publicSession(session) {
     hostUserId: session.hostUserId,
     hostName: session.hostName,
     status: session.status,
+    createdAt: session.createdAt || null,
+    updatedAt: session.updatedAt || null,
+    // Client dựa vào hai field này để ẩn nút vào phòng khi hết hạn,
+    // không tự tính lại hạn ở phía trình duyệt.
+    joinable: gameSessionService.isSessionJoinable(session),
+    expiresAt: (() => {
+      const t = gameSessionService.sessionExpiresAt(session);
+      return t ? new Date(t).toISOString() : null;
+    })(),
   };
 }
 
@@ -200,8 +211,11 @@ router.post("/join-by-code", authenticate, async (req, res, next) => {
 });
 
 // GET /api/game-invites/pending — lời mời đang chờ của các con đã liên kết
-// (trang Chơi cùng con của phụ huynh): phòng waiting/active chưa quá 24h
-// do con làm chủ, mới nhất trước. Phụ huynh bấm vào là join-by-code.
+// (trang Chơi cùng con của phụ huynh): chỉ phòng CÒN TƯƠI do con làm chủ
+// (waiting ≤24h, active ≤2h kể từ cập nhật cuối — gameSessionService),
+// mới nhất trước, mỗi (con, game) một phòng mới nhất. Phòng quá hạn bị
+// đóng lười thành finished và không còn hiện kèm nút vào phòng nữa —
+// trước đây mọi phòng active trong 24h đều hiện "Đang chơi" dù cũ hàng giờ.
 router.get("/pending", authenticate, async (req, res, next) => {
   try {
     const children = req.user.role === "parent"
@@ -211,17 +225,27 @@ router.get("/pending", authenticate, async (req, res, next) => {
       .map((c) => c.id || c.studentId).filter(Boolean);
     if (!childIds.length) return sendSuccess(res, { invites: [] });
     const { getCollection } = await import("../db.js");
-    const since = new Date(Date.now() - INVITE_TTL_MS).toISOString();
+    const now = Date.now();
+    const since = new Date(now - gameSessionService.WAITING_TTL_MS).toISOString();
     const rows = await getCollection("gameSessions")
       .find({ hostUserId: { $in: childIds }, status: { $in: ["waiting", "active"] }, createdAt: { $gte: since } })
-      .sort({ createdAt: -1 }).limit(20).toArray();
-    sendSuccess(res, {
-      invites: rows.map((r) => ({
-        ...publicSession(r),
-        createdAt: r.createdAt,
-        guestUserId: r.guestUserId || null,
-      })),
-    });
+      .sort({ createdAt: -1 }).limit(50).toArray();
+    const fresh = rows.filter((r) => gameSessionService.isSessionJoinable(r, now));
+    if (fresh.length < rows.length) {
+      gameSessionService.expireStaleSessions(rows, now).catch(() => {});
+    }
+    // Con bấm mời nhiều lần cùng một game → nhiều phòng waiting trùng;
+    // chỉ giữ phòng mới nhất của mỗi (con, game).
+    const seen = new Set();
+    const invites = [];
+    for (const r of fresh) {
+      const key = `${r.hostUserId}:${r.gameId}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      invites.push({ ...publicSession(r), guestUserId: r.guestUserId || null });
+      if (invites.length >= 20) break;
+    }
+    sendSuccess(res, { invites });
   } catch (e) { next(e); }
 });
 

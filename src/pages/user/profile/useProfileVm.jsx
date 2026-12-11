@@ -55,6 +55,9 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
   const [profile, setProfile] = useState(() => userAuth?.user ?? null);
   const [walletStars, setWalletStars] = useState(null);
   const [walletCoins, setWalletCoins] = useState(null);
+  // Ví đang tải lần đầu: hiện skeleton/"…" thay vì chớp xu/sao 0/0
+  // (user.coins/stars trong phiên thường trống/0 trước khi ví về).
+  const [walletLoading, setWalletLoading] = useState(true);
   const [error, setError] = useState(null);
   const patchUser = useUserAuthStore((s) => s.patchUser);
 
@@ -73,6 +76,9 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
   if (prevUserId !== userId) {
     setPrevUserId(userId);
     setProfile(userAuth?.user ?? null);
+    setWalletStars(null);
+    setWalletCoins(null);
+    setWalletLoading(true);
     setError(null);
   }
 
@@ -243,7 +249,7 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
   // Số sao PHẢI lấy từ ví (/auth/me/wallet) — cùng nguồn sự thật với header
   // trang chủ và Cửa hàng sao. Chỉ fallback về user.stars khi ví tải lỗi.
   useEffect(() => {
-    if (!userId) return;
+    if (!userId) { setWalletLoading(false); return; }
     let alive = true;
     walletService.get()
       .then((w) => {
@@ -251,7 +257,8 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
         setWalletStars(typeof w?.stars === "number" ? w.stars : null);
         setWalletCoins(typeof w?.coins === "number" ? w.coins : null);
       })
-      .catch(() => { if (alive) { setWalletStars(null); setWalletCoins(null); } });
+      .catch(() => { if (alive) { setWalletStars(null); setWalletCoins(null); } })
+      .finally(() => { if (alive) setWalletLoading(false); });
     return () => { alive = false; };
   }, [userId]);
 
@@ -474,8 +481,8 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
   const stars = walletStars ?? user.stars ?? 0;
 
   const wallet = [
-    { icon: <Coins className="w-3.5 h-3.5" />, label: "Xu", value: coins.toLocaleString() },
-    { icon: <Star className="w-3.5 h-3.5" />, label: "Sao", value: stars.toLocaleString() },
+    { icon: <Coins className="w-3.5 h-3.5" />, label: "Xu", value: walletLoading ? "…" : coins.toLocaleString(), loading: walletLoading },
+    { icon: <Star className="w-3.5 h-3.5" />, label: "Sao", value: walletLoading ? "…" : stars.toLocaleString(), loading: walletLoading },
     { icon: <Gamepad2 className="w-3.5 h-3.5" />, label: "Lượt chơi", value: stats.totalPlays },
     { icon: <Sparkles className="w-3.5 h-3.5" />, label: "Điểm kinh nghiệm", value: (stats.totalXP || 0).toLocaleString() },
   ];
@@ -483,7 +490,7 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
   // View-model dùng chung cho mọi khối ProfileSections: mọi state/handler/
   // dữ liệu của trang gói vào một chỗ, các khung trình bày chỉ lo markup.
   const vm = {
-    user, stats, className, wallet, coins, stars, lv, outfit, outfitReady, userAuth,
+    user, stats, className, wallet, coins, stars, walletLoading, lv, outfit, outfitReady, userAuth,
     handleUpdateProfile, refreshProfile, apiErrorMessage,
     games, showGames, setShowGames,
     joinCode, setJoinCode, joinError, joining, handleJoinClass, copied, copyCode,

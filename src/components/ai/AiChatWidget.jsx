@@ -217,6 +217,7 @@ export default function AiChatWidget({ subject, topic, title = "Trợ lý AI" })
   const abortRef = useRef(null);
   const bottomRef = useRef(null);
   const inputRef = useRef(null);
+  const panelRef = useRef(null);
 
   // Trạng thái AI dùng chung cho mọi tính năng. Hook này KHÔNG gọi API: ô nhập luôn
   // dùng được, và chỉ khi bấm gửi mới có một request thật.
@@ -246,6 +247,22 @@ export default function AiChatWidget({ subject, topic, title = "Trợ lý AI" })
     // Trì hoãn một nhịp để layout fullscreen ổn định rồi mới focus.
     const t = setTimeout(() => inputRef.current?.focus(), 120);
     return () => clearTimeout(t);
+  }, [open]);
+
+  // Escape / bấm ra ngoài panel thì đóng (desktop panel nổi góc phải;
+  // mobile fullscreen không có "ngoài" nên chỉ Escape/nút ✕).
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => { if (e.key === "Escape") setOpen(false); };
+    const onPointerDown = (e) => {
+      if (panelRef.current && !panelRef.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
   }, [open]);
 
   // Khoá cuộn nền khi overlay đang mở trên mobile.
@@ -373,11 +390,19 @@ export default function AiChatWidget({ subject, topic, title = "Trợ lý AI" })
 
       {open && (
         <div
+          ref={panelRef}
           role="dialog"
           aria-modal="true"
           aria-label={title}
-          className="fixed inset-0 z-50 flex flex-col bg-paper2 anim-fade
-                     lg:inset-auto lg:bottom-24 lg:right-6 lg:w-96 lg:h-[34rem]
+          /* Chiều cao bị chặn theo viewport: bản cũ lg:h-[34rem] + bottom-24
+             = 640px, màn cao ~551px thì header/nút ✕ bị đẩy khỏi mép trên.
+             Nay cao tối đa 100dvh-7.5rem (chừa bottom-24 + khoảng thở trên),
+             danh sách tin flex-1 min-h-0 cuộn bên trong, header shrink-0
+             luôn thấy. */
+          className="fixed inset-0 z-50 flex flex-col bg-paper2 anim-fade overflow-hidden
+                     max-h-[100dvh]
+                     lg:inset-auto lg:bottom-24 lg:right-6 lg:w-96
+                     lg:h-[min(34rem,calc(100dvh-7.5rem))] lg:max-h-[calc(100dvh-7.5rem)]
                      lg:rounded-3xl lg:border-2 lg:border-ink/15 lg:shadow-2xl lg:anim-pop"
         >
           {/* Header: cao tối thiểu 44px cho touch target */}

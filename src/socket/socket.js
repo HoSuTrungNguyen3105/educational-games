@@ -1,20 +1,61 @@
 import { io } from "socket.io-client";
-import { API_BASE, getStoredSessionToken } from "../services/api.js";
+import { APP_BASE, getStoredSessionToken } from "../services/api.js";
 
-// URL mặc định: lấy origin từ API_BASE (backend đã deploy) nếu chưa cấu hình VITE_SOCKET_URL
-export const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || API_BASE.replace(/\/api\/?$/, "");
+// URL mặc định: ORIGIN của backend suy từ APP_BASE nếu chưa cấu hình
+// VITE_SOCKET_URL. Trước đây suy từ API_BASE (= BFF_BASE, đuôi "/bff") bằng
+// replace(/\/api\/?$/) không khớp gì cả, nên socket nối tới
+// ".../educational-games/bff" — Socket.IO hiểu đường đó là NAMESPACE,
+// server chỉ có namespace "/" → connect_error vĩnh viễn, nhãn Realtime ở
+// dashboard admin đứng đỏ "Chưa kết nối" dù API HTTP vẫn chạy (API đi qua
+// APP_BASE nên không lộ lỗi này). APP_BASE tương đối (dev qua Vite proxy)
+// → cùng origin, để rỗng.
+function defaultSocketUrl() {
+  try {
+    return new URL(APP_BASE).origin;
+  } catch {
+    return "";
+  }
+}
+export const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || defaultSocketUrl();
 
 // Một instance Socket.IO duy nhất dùng chung toàn frontend.
 // Không gọi io() trong component; connect/disconnect do app điều khiển.
 export const socket = io(SOCKET_URL, {
   autoConnect: false,
   withCredentials: true,
+  // Backend free ngủ dậy chậm: giữ nhịp nối lại vô hạn với backoff của
+  // manager thay vì bỏ cuộc sau vài lần (nhãn trạng thái đọc từ sự kiện
+  // connect/disconnect/connect_error nên luôn khớp thực tế).
+  reconnection: true,
+  reconnectionAttempts: Infinity,
+  timeout: 20000,
   // Server socket xác thực bằng phiên BFF: gửi session token (cùng giá trị
   // header x-bff-session) trong handshake. Thiếu nó, socket là ẩn danh —
   // server từ chối vào room coop theo session (host/guest check) nên nước
   // đi 2 máy không bao giờ relay được (lỗi test live 11/12/2026).
   auth: (cb) => cb({ bffSession: getStoredSessionToken() }),
 });
+
+// ── Nối socket dùng chung ─────────────────────────────────────────────────
+// Mọi nơi cần realtime (dashboard admin, phòng game...) gọi hai hàm này
+// thay vì tự socket.connect() rải rác. Auth callback ở trên đọc phiên BFF
+// MỚI NHẤT tại thời điểm handshake, nên "nối lại" là đủ để đổi danh tính
+// sau khi đăng nhập/đổi tài khoản — không cần gán socket.auth thủ công.
+export function ensureSocketConnected() {
+  if (!socket.connected) {
+    try { socket.connect(); } catch { /* manager tự nối lại theo backoff */ }
+  }
+  return socket.connected;
+}
+
+export function reconnectSocketWithFreshAuth() {
+  try {
+    if (socket.connected) socket.disconnect();
+  } catch { /* ignore */ }
+  // Nhịp ngắn để disconnect xong hẳn rồi mới handshake lại với phiên mới
+  // (cùng cách coop-join recovery ở dưới đang làm).
+  setTimeout(ensureSocketConnected, 300);
+}
 
 // ── Vào room coop theo session, có ack + tự phục hồi danh tính ─────────
 // Server trả "coop-joined" khi vào được room, "coop-join-denied" khi bị

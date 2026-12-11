@@ -2,6 +2,7 @@ import { MongoClient, ObjectId } from "mongodb";
 import { config } from "./config.js";
 import { buildDefaultTasks } from "./services/taskDefaults.js";
 import { ensureCoopGames } from "./services/coopGameSeed.js";
+import { fixMismatchedGameTemplates } from "./services/gameTemplateFixSeed.js";
 
 let client = null;
 let db = null;
@@ -1149,6 +1150,16 @@ async function _runHeavyInit(database) {
 
   // Migrate existing templates: add new fields, remove old
   await migrateTemplates(database);
+
+  // Sửa 2 game bị gắn nhầm template ("Khám Phá Vũ Trụ" mở TÌM SỐ,
+  // "Rung Chuông Vàng" mở Bé Chọn Đúng) — chạy SAU migrateGames để
+  // field `template` cũ không gắn lại template sai (idempotent, xem
+  // services/gameTemplateFixSeed.js).
+  const templateFixed = await fixMismatchedGameTemplates(database).catch((e) => {
+    console.error("[db] Sửa game gắn nhầm template lỗi:", e.message);
+    return 0;
+  });
+  if (templateFixed > 0) seeded.push(`game template fixes (${templateFixed})`);
 
   // (đã tắt seed mock data: categories/players/results/users/subjects)
 
