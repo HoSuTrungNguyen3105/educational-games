@@ -10,7 +10,7 @@ import { Users, KeyRound, PartyPopper, Loader2 } from "lucide-react";
  * thông báo + tin nhắn cho phụ huynh). Phụ huynh nhập mã phòng ở
  * "Nhập mã game từ bé" là vào đúng phòng của bé.
  */
-export default function ParentInviteModal({ game, onClose }) {
+export default function ParentInviteModal({ game, onClose, onCreated }) {
   const gameId = game?._id?.toString() || game?.id;
   const gameName = game?.name || "trò chơi";
   const [parents, setParents] = useState(null); // null = đang tải
@@ -38,6 +38,9 @@ export default function ParentInviteModal({ game, onClose }) {
       });
       if (!res?.gameCode) throw new Error("Chưa tạo được mã phòng, thử lại nhé!");
       setCreated({ gameCode: res.gameCode, parentName: parent.name || parent.username });
+      // Chủ phòng phải giữ sessionId ngay từ lúc tạo lời mời — thiếu nó,
+      // iframe game không có seed chung và nước đi không vào room coop.
+      if (res.sessionId) onCreated?.({ sessionId: res.sessionId, fromUserId: parent.id, fromName: parent.name || parent.username, gameCode: res.gameCode });
     } catch (e) {
       setError(e?.message || "Chưa gửi được lời mời, thử lại nhé!");
     } finally {

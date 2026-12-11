@@ -11,6 +11,7 @@ import * as friendService from "./services/friendService.js";
 import * as parentService from "./services/parentService.js";
 import * as conversationService from "./services/conversationService.js";
 import { isBlockedBetween } from "./services/blockService.js";
+import { getSession as getBffSession } from "../bff/sessionStore.js";
 
 // Event names — PHẢI khớp với frontend src/socket/socket.events.js
 export const EVENTS = {
@@ -242,16 +243,37 @@ export function initSocket(httpServer) {
     },
   });
 
-  // Xác thực tùy chọn: có token (teacher/admin) thì gán user; học sinh không cần token.
-  io.use((socket, next) => {
+  // Xác thực tùy chọn: JWT trực tiếp, hoặc phiên BFF (handshake.auth.bffSession
+  // — SPA gửi cùng session token của header x-bff-session, hoặc cookie
+  // bff_session). BẮT BUỘC có danh tính cho room coop/invite theo user:
+  // trước đây client không gửi gì, socket ẩn danh nên COOP_JOIN bị host/guest
+  // check từ chối lặng và nước đi 2 máy không relay (test live 11/12/2026).
+  io.use(async (socket, next) => {
     const token = socket.handshake.auth?.token;
-    if (!token) return next();
-    try {
-      socket.data.user = verifyToken(token);
-      next();
-    } catch {
-      next(new Error("Phiên đăng nhập hết hạn"));
+    if (token) {
+      try {
+        socket.data.user = verifyToken(token);
+        return next();
+      } catch {
+        return next(new Error("Phiên đăng nhập hết hạn"));
+      }
     }
+    const cookieSession = /(?:^|;\s*)bff_session=([^;]+)/.exec(socket.handshake.headers?.cookie || "")?.[1];
+    const bffSessionId = socket.handshake.auth?.bffSession || (cookieSession && decodeURIComponent(cookieSession));
+    if (bffSessionId) {
+      try {
+        const sess = await getBffSession(bffSessionId);
+        if (sess?.userId && (!sess.expiresAt || new Date(sess.expiresAt) > new Date())) {
+          socket.data.user = {
+            sub: sess.userId,
+            name: sess.name || sess.username || "Bạn",
+            username: sess.username || "",
+            role: sess.role || "student",
+          };
+        }
+      } catch { /* store chưa sẵn sàng → socket ẩn danh như cũ */ }
+    }
+    next();
   });
 
   io.on("connection", (socket) => {

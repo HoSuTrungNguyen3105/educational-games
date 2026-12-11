@@ -272,6 +272,7 @@ export default function HtmlGameLoader({
     // giữ đường cũ theo gameId (game đối kháng lớp học).
     const sessionId = pendingOpponent?.sessionId || coopSessionId;
     if (sessionId) {
+      if (!socket.connected) socket.connect();
       socket.emit(SOCKET_EVENTS.COOP_MOVE, { sessionId, move: data });
     } else {
       socket.emit(SOCKET_EVENTS.GAME_MOVE, { gameId, ...data });
@@ -576,7 +577,7 @@ export default function HtmlGameLoader({
   useEffect(() => {
     const sessionId = pendingOpponent?.sessionId || coopSessionId;
     if (!sessionId) return;
-    const joinCoop = () => socket.emit(SOCKET_EVENTS.COOP_JOIN, { sessionId });
+    const joinCoop = () => { if (!socket.connected) socket.connect(); socket.emit(SOCKET_EVENTS.COOP_JOIN, { sessionId }); };
     joinCoop();
     socket.on("connect", joinCoop);
     return () => socket.off("connect", joinCoop);
@@ -588,6 +589,9 @@ export default function HtmlGameLoader({
       setCoopMode("multiplayer");
       postToIframe({ type: "invite-accepted", data: coopOpponent });
       postToIframe({ type: "multiplayer-start", data: { opponent: coopOpponent, sessionId: coopSessionId } });
+      // Init lại kèm sessionId: iframe có thể đã render lobby (AI Bot) từ
+      // init đầu chưa có session — init này chốt seed chung + tên đồng đội.
+      postToIframe({ type: "init", data: { gameId, playerName: playerName || "Player", playMode: "multiplayer", gameName, gameCode, sessionId: coopSessionId, opponent: coopOpponent } });
     }
   }, [coopSessionId, coopOpponent]);
 
