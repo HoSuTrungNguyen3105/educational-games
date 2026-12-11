@@ -604,7 +604,13 @@ function WaitingRoomScreen({ game, playerName, onStart, userAuth, onUserLogin, o
   /* Solo: KHÔNG vào phòng chờ — hiện trang giới thiệu game (ảnh trái, mô tả
      phải, nút Vào chơi ngay). Số người tham gia chỉ thuộc về coop/lớp học. */
   const isSolo = (game?.playMode || "solo") === "solo";
-  const inviteBtn = userAuth?.user?.role === "student" ? (
+  // Chỉ game CHƠI CÙNG NHAU mới hiện "Mời bố/mẹ chơi cùng": bản đối kháng
+  // (playMode classroom — Thi đấu cùng bạn) hoặc template coop/multiplayer
+  // (vd Cờ XO). Game solo mời cũng không vào chung phòng được nên ẩn hẳn
+  // (Nguyên chốt 2026-12-11).
+  const isCoopGame = game?.playMode === "classroom"
+    || ["coop", "multiplayer", "classroom"].includes(tpl?.playMode);
+  const inviteBtn = userAuth?.user?.role === "student" && isCoopGame ? (
     <button type="button" onClick={() => setShowInvite(true)}
       className="mt-3 inline-flex items-center justify-center gap-1.5 text-sm font-semibold text-teal hover:underline">
       <Users className="w-4 h-4" /> Mời bố/mẹ chơi cùng
