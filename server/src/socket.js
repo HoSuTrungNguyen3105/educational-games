@@ -61,6 +61,14 @@ export const EVENTS = {
   // client vào room theo sessionId của lời mời, nước đi relay cho người kia.
   COOP_JOIN: "game:coop:join",
   COOP_MOVE: "game:coop:move",
+  COOP_LEAVE: "game:coop:leave",
+  // Hiện diện phòng chờ/lobby theo SESSION coop (host+guest) — server là
+  // nguồn sự thật, phát cho cả room coop:<sessionId> mỗi khi vào/ra/đổi
+  // trạng thái sẵn sàng. Trước đây phòng chờ đếm theo room gameId gắn với
+  // mount màn hình: phụ huynh bấm "Vào chơi" (unmount phòng chờ) là bị
+  // xoá khỏi danh sách → chủ phòng thấy "1 người" dù đồng đội đã ở lobby
+  // (test live 11/12/2026 22:30).
+  SESSION_PRESENCE: "game:presence",
 
   // XO (Caro) — giao thức realtime có server xác thực nước đi/thắng thua
   XO_MOVE: "game:xo:move",
@@ -174,6 +182,73 @@ const gameCodes = new Map(); // code -> { gameId, hostUserId, createdAt }
 const xoMatches = new Map(); // sessionId -> { grid, turn, players:{X,O}, scores:{X,O}, over, lastActivityAt }
 const xoRoomName = (sessionId) => `xo:${sessionId}`;
 const xoCellKey = (row, col) => `${row},${col}`;
+
+// ===== Hiện diện session coop (phòng chờ + lobby) =====
+// sessionId -> Map(userId -> { userId, name, role, ready, sockets:Set })
+const coopPresence = new Map();
+const coopRoomName = (sessionId) => `coop:${sessionId}`;
+
+function coopPresencePayload(sessionId) {
+  const members = coopPresence.get(sessionId);
+  const players = members
+    ? [...members.values()].map(({ userId, name, role, ready }) => ({ userId, name, role, ready: !!ready }))
+    : [];
+  // Chủ phòng trước, khách sau — thứ tự ổn định cho UI.
+  players.sort((a, b) => (a.role === "host" ? 0 : 1) - (b.role === "host" ? 0 : 1));
+  return { sessionId, players, count: players.length };
+}
+
+function emitCoopPresence(io, sessionId) {
+  io.to(coopRoomName(sessionId)).emit(EVENTS.SESSION_PRESENCE, coopPresencePayload(sessionId));
+}
+
+// Ghi nhận socket thuộc session + phát presence cho cả room (kể cả người
+// vừa vào — đó là "ack" để người vào sau cũng thấy đủ 2 người).
+function registerCoopPresence(io, socket, session, ready) {
+  const sessionId = session.id || session.sessionId;
+  const userId = socket.data.user?.sub || socket.data.playerId;
+  if (!sessionId || !userId) return;
+  socket.join(coopRoomName(sessionId));
+  if (!socket.data.coopSessions) socket.data.coopSessions = new Set();
+  socket.data.coopSessions.add(sessionId);
+  let members = coopPresence.get(sessionId);
+  if (!members) { members = new Map(); coopPresence.set(sessionId, members); }
+  const isHost = session.hostUserId === userId;
+  const existing = members.get(userId);
+  if (existing) {
+    existing.sockets.add(socket.id);
+    existing.name = socket.data.user?.name || existing.name;
+    existing.role = isHost ? "host" : "guest";
+    if (ready) existing.ready = true; // đã vào lobby thì không tụt xuống chưa sẵn sàng
+  } else {
+    members.set(userId, {
+      userId,
+      name: socket.data.user?.name || (isHost ? session.hostName : session.guestName) || "Bạn",
+      role: isHost ? "host" : "guest",
+      ready: !!ready,
+      sockets: new Set([socket.id]),
+    });
+  }
+  emitCoopPresence(io, sessionId);
+}
+
+// Socket ngắt/rời session: chỉ xoá người chơi khi không còn socket nào
+// (nhiều tab OK), rồi phát presence mới cho người còn lại.
+function unregisterCoopPresence(io, socket, sessionId) {
+  const members = coopPresence.get(sessionId);
+  socket.data.coopSessions?.delete(sessionId);
+  socket.leave(coopRoomName(sessionId));
+  if (!members) return;
+  let changed = false;
+  for (const [userId, m] of members) {
+    if (m.sockets.delete(socket.id) && m.sockets.size === 0) {
+      members.delete(userId);
+      changed = true;
+    }
+  }
+  if (members.size === 0) coopPresence.delete(sessionId);
+  if (changed) emitCoopPresence(io, sessionId);
+}
 
 function checkXoWin(grid, row, col, player) {
   const directions = [[1, 0], [0, 1], [1, 1], [1, -1]];
@@ -567,6 +642,14 @@ export function initSocket(httpServer) {
         inviterSocket.data.gameId = gameId;
       }
 
+      // Presence session: khách vừa chấp nhận → chủ phòng thấy ngay ở
+      // phòng chờ qua socket, không chờ khách mount màn hình nào.
+      if (sessionId) {
+        const sess = { id: sessionId, hostUserId: fromUserId, guestUserId: acceptedBy, guestName: acceptedByName };
+        registerCoopPresence(io, socket, sess, false);
+        if (inviterSocket) registerCoopPresence(io, inviterSocket, sess, false);
+      }
+
       // Khởi tạo trận XO chuẩn (nếu game này dùng giao thức XO) — vô hại
       // với các game khác vì chỉ được tra cứu khi có sự kiện game:xo:*.
       if (sessionId) {
@@ -648,6 +731,9 @@ export function initSocket(httpServer) {
       }
 
       if (sessionId) {
+        const sess = { id: sessionId, hostUserId, guestUserId: joinerId, guestName: joinerName };
+        registerCoopPresence(io, socket, sess, false);
+        if (hostSocket) registerCoopPresence(io, hostSocket, sess, false);
         socket.join(xoRoomName(sessionId));
         if (hostSocket) hostSocket.join(xoRoomName(sessionId));
         const match = startXoMatch(sessionId, hostUserId, joinerId);
@@ -670,9 +756,10 @@ export function initSocket(httpServer) {
         const session = await gameSessionService.getSession(sessionId);
         if (!session || session.status === "finished") return;
         if (session.hostUserId !== userId && session.guestUserId !== userId) return;
-        socket.join(`coop:${sessionId}`);
-        if (!socket.data.coopSessions) socket.data.coopSessions = new Set();
-        socket.data.coopSessions.add(sessionId);
+        // Presence theo session: phòng chờ (ready=false) và lobby trong
+        // game (ready=true) dùng chung một đăng ký, không mất khi chuyển
+        // màn hình. Phát game:presence cho cả room + ack cho người vừa vào.
+        registerCoopPresence(io, socket, session, data.ready === true);
         socket.emit(EVENTS.COOP_MOVE, {
           sessionId, kind: "coop-role", isHost: session.hostUserId === userId,
         });
@@ -696,6 +783,11 @@ export function initSocket(httpServer) {
         playerId: socket.data.user?.sub || socket.data.playerId,
         playerName: socket.data.user?.name || socket.data.playerId || "Bạn",
       });
+    });
+
+    // Rời session coop tường minh (thoát hẳn khỏi phòng/ván).
+    socket.on(EVENTS.COOP_LEAVE, (data = {}) => {
+      if (data.sessionId) unregisterCoopPresence(io, socket, data.sessionId);
     });
 
     // Multiplayer game move sync (for board games like XO)
@@ -801,6 +893,10 @@ export function initSocket(httpServer) {
       }
       const gameId = socket.data.gameId;
       if (gameId) removePlayer(io, socket, gameId);
+      // Hiện diện session coop: báo cho đồng đội còn lại ngay khi ngắt.
+      if (socket.data.coopSessions) {
+        for (const sid of [...socket.data.coopSessions]) unregisterCoopPresence(io, socket, sid);
+      }
     });
   });
 

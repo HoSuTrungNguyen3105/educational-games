@@ -365,7 +365,7 @@ export default function StudentApp({ initialGame, coopSession, onExit, toast, us
           />
         )}
         {screen === "waiting" && game && !parentLocked && (
-          <WaitingRoomScreen game={game} playerName={playerName}
+          <WaitingRoomScreen game={game} playerName={playerName} coopSession={activeCoopSession}
             onStart={handleStart} userAuth={userAuth} onUserLogin={onUserLogin} onUserLogout={onUserLogout} onCoopSession={setActiveCoopSession} />
         )}
         {screen === "play" && game && !parentLocked && (isPlayToWin || game?.gameMode === "custom" || questions.length > 0) && (
@@ -573,30 +573,73 @@ function EnterNameScreen({ game, onBack, onSubmit, userAuth }) {
   );
 }
 
-function WaitingRoomScreen({ game, playerName, onStart, userAuth, onUserLogin, onUserLogout, onCoopSession }) {
+function WaitingRoomScreen({ game, playerName, onStart, userAuth, onUserLogin, onUserLogout, onCoopSession, coopSession }) {
   const [showInvite, setShowInvite] = useState(false);
   const tpl = useTemplate(game);
   const connected = useSocketConnected();
   const players = useGameStore(s => s.players);
   const gameStatus = useGameStore(s => s.gameStatus);
-  const joined = players.length > 0 && connected;
-  const others = joined
-    ? players.filter(p => p.name !== playerName).map(p => p.name).slice(0, 6)
-    : [];
   const started = gameStatus === "playing";
   const gameGid = game?._id?.toString() || game?.id;
+  const coopSessionId = coopSession?.sessionId || null;
+  const myUserId = userAuth?.user?.id || null;
 
-  // Tham gia trò chơi qua socket khi vào phòng chờ
+  // Hiện diện theo SESSION coop qua socket (game:presence): server giữ
+  // danh sách host+guest, phát lại mỗi khi đồng đội vào phòng chờ, vào
+  // lobby (sẵn sàng) hoặc ngắt kết nối. Không phụ thuộc mount màn hình
+  // phòng chờ của máy kia — trước đây phụ huynh bấm "Vào chơi" là chủ
+  // phòng tụt về "1 người" dù đồng đội đã ở lobby (test live 11/12).
+  const [presence, setPresence] = useState(null); // { sessionId, players, count }
   useEffect(() => {
-    if (!connected) {
-      /* giữ nguyên auth callback (phiên BFF) */
-      socket.connect();
-    }
-    socket.emit(SOCKET_EVENTS.JOIN_GAME, { gameId: gameGid, playerName });
+    if (!coopSessionId) { setPresence(null); return; }
+    const joinCoop = () => {
+      if (!socket.connected) socket.connect();
+      socket.emit(SOCKET_EVENTS.COOP_JOIN, { sessionId: coopSessionId, ready: false });
+    };
+    const onPresence = (data) => {
+      if (data?.sessionId === coopSessionId && Array.isArray(data.players)) setPresence(data);
+    };
+    joinCoop();
+    socket.on("connect", joinCoop);
+    socket.on(SOCKET_EVENTS.SESSION_PRESENCE, onPresence);
     return () => {
+      socket.off("connect", joinCoop);
+      socket.off(SOCKET_EVENTS.SESSION_PRESENCE, onPresence);
+      // KHÔNG rời session khi unmount phòng chờ: bấm "Vào chơi" chuyển
+      // sang lobby vẫn là cùng một người trong session (HtmlGameLoader
+      // đăng ký tiếp với ready=true). Chỉ ngắt kết nối mới rời.
+    };
+  }, [coopSessionId]);
+
+  const presencePlayers = presence?.sessionId === coopSessionId ? presence.players : null;
+  const presenceOthers = presencePlayers
+    ? presencePlayers.filter(p => p.userId !== myUserId && p.name !== playerName)
+    : null;
+  // Ưu tiên presence theo session; chưa có session (chưa mời ai / chơi
+  // lớp) thì dùng danh sách room gameId như cũ.
+  const joined = players.length > 0 && connected;
+  const others = presenceOthers
+    ? presenceOthers.map(p => p.name).slice(0, 6)
+    : joined
+      ? players.filter(p => p.name !== playerName).map(p => p.name).slice(0, 6)
+      : [];
+  const partnerReady = !!presenceOthers?.some(p => p.ready);
+
+  // Tham gia trò chơi qua socket khi vào phòng chờ. Cleanup chỉ chạy khi
+  // rời hẳn phòng chờ — trước đây effect phụ thuộc `connected` nên mỗi
+  // lần socket nối lại là emit LEAVE rồi JOIN, làm danh sách chớp/xoá.
+  useEffect(() => {
+    const joinGame = () => {
+      if (!socket.connected) socket.connect(); /* giữ nguyên auth callback (phiên BFF) */
+      socket.emit(SOCKET_EVENTS.JOIN_GAME, { gameId: gameGid, playerName });
+    };
+    joinGame();
+    socket.on("connect", joinGame);
+    return () => {
+      socket.off("connect", joinGame);
       socket.emit(SOCKET_EVENTS.LEAVE_CLASSROOM, { gameId: gameGid });
     };
-  }, [connected, gameGid, playerName]);
+  }, [gameGid, playerName]);
 
   // Backend gửi game:started → tự động vào chơi
   useSocketEvent(SOCKET_EVENTS.GAME_STARTED, () => onStart());
@@ -652,11 +695,18 @@ function WaitingRoomScreen({ game, playerName, onStart, userAuth, onUserLogin, o
           <h1 className="font-display text-2xl text-ink mb-1">Phòng chờ</h1>
           <p className="text-sm text-[#8A7C63] mb-6">Chờ giáo viên bắt đầu trò chơi "{game.name}"</p>
           <div className="note-card p-5 mb-6">
-            <p className="text-xs font-mono text-[#8A7C63] uppercase mb-3">{others.length + 1} người đã tham gia{connected && <span className="ml-2 text-teal">● realtime</span>}</p>
+            <p className="text-xs font-mono text-[#8A7C63] uppercase mb-3">{presencePlayers ? presencePlayers.length : others.length + 1} người đã tham gia{connected && <span className="ml-2 text-teal">● realtime</span>}</p>
             <div className="flex flex-wrap gap-2 justify-center">
               <span className="px-3 py-1.5 rounded-full bg-ticket/10 text-ticket text-sm font-semibold">{playerName} (bạn)</span>
-              {others.map(n => <span key={n} className="px-3 py-1.5 rounded-full bg-ink/5 text-ink text-sm anim-pop">{n}</span>)}
+              {presenceOthers
+                ? presenceOthers.map(p => (
+                  <span key={p.userId} className="px-3 py-1.5 rounded-full bg-teal/10 text-teal text-sm font-semibold anim-pop">
+                    {p.name}{p.ready ? " ✅ sẵn sàng" : " đã vào phòng"}
+                  </span>
+                ))
+                : others.map(n => <span key={n} className="px-3 py-1.5 rounded-full bg-ink/5 text-ink text-sm anim-pop">{n}</span>)}
             </div>
+            {partnerReady && <p className="text-xs text-teal font-semibold mt-3">Đồng đội đã vào game và sẵn sàng — bấm Vào chơi nhé!</p>}
           </div>
           {!started && <PrimaryButton onClick={onStart} className="w-full inline-flex items-center justify-center gap-1.5">Vào chơi <Rocket className="w-4 h-4" /></PrimaryButton>}
           <div className="text-center">{inviteBtn}</div>
