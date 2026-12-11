@@ -128,10 +128,17 @@ export async function getPlayGate(studentId) {
     : null;
 
   if (inCurfew(controls, minutes)) {
+    // Câu "mai chơi tiếp" chỉ đúng khi khung qua nửa đêm và đang buổi tối;
+    // khung kết thúc trong ngày (vd 14:00–14:35) phải nói giờ mở lại hôm nay.
+    const start = toMinutes(controls.curfewStart);
+    const end = toMinutes(controls.curfewEnd);
+    const reopen = start > end && minutes >= start
+      ? `sáng mai ${controls.curfewEnd} mình chơi tiếp nhé`
+      : `đến ${controls.curfewEnd} mình chơi tiếp nhé`;
     return {
       blocked: true,
       reason: "curfew",
-      message: `Bố/mẹ đã đặt giờ giới nghiêm ${controls.curfewStart}–${controls.curfewEnd}. Giờ này mình nghỉ ngơi nhé, mai chơi tiếp! Bài tập cô giáo giao vẫn làm được bình thường.`,
+      message: `Bố/mẹ đã đặt giờ giới nghiêm ${controls.curfewStart}–${controls.curfewEnd}. Giờ này mình nghỉ ngơi nhé, ${reopen}! Bài tập cô giáo giao vẫn làm được bình thường.`,
       controls,
       playedMinutesToday,
       remainingMinutes,

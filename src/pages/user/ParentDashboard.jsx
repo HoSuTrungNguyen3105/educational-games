@@ -709,6 +709,13 @@ function ControlsSection({ child, showToast }) {
               />
               <span className="text-xs text-slate-400">(qua nửa đêm được, vd 21:00–06:00)</span>
             </div>
+            {form.curfewEnabled && form.curfewStart && form.curfewEnd && form.curfewStart !== form.curfewEnd && (
+              <p className="mt-3 px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-100 text-xs font-semibold text-indigo-700">
+                Con sẽ không vào được game từ {form.curfewStart} đến {form.curfewEnd}
+                {form.curfewStart > form.curfewEnd ? " sáng hôm sau" : " cùng ngày"}.
+                Muốn con chơi tới giờ nào rồi mới tắt thì đặt ô "Từ" là giờ đó.
+              </p>
+            )}
           </div>
 
           <div className={`${cardCls} p-5`}>
