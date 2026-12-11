@@ -725,7 +725,7 @@
         if (state._pendingPartner && state._pendingPartner.questionIdx === state.questionIdx) {
           var pp = state._pendingPartner; state._pendingPartner = null; applyPartnerAnswer(pp);
         }
-        if (state.aiActive) scheduleAIAnswer();
+        if (state.aiActive && !state.coopMode) scheduleAIAnswer();
       }
 
       function startTimer() {
@@ -771,6 +771,9 @@
       function scheduleAIAnswer() {
         var delay = 1500 + Math.random() * 3000;
         setTimeout(function() {
+          // Đồng đội thật vào giữa chừng (coopMode bật sau khi đã hẹn bot)
+          // thì bot phải huỷ — không đội tên đồng đội trả lời thay.
+          if (state.coopMode || !state.aiActive) return;
           if (state.screen !== 'playing' || state.player2.answered) return;
           var q = currentQ();
           if (!q) return;

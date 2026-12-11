@@ -186,6 +186,11 @@ const xoCellKey = (row, col) => `${row},${col}`;
 // ===== Hiện diện session coop (phòng chờ + lobby) =====
 // sessionId -> Map(userId -> { userId, name, role, ready, sockets:Set })
 const coopPresence = new Map();
+// Trạng thái "đã bắt đầu" theo session: host bấm BẮT ĐẦU trước khi khách
+// kịp vào room (hoặc khách tải lại trang) thì COOP_JOIN phải phát lại
+// start cho khách vào ván ngay — trước đây start là fire-and-forget,
+// khách chờ ở lobby mãi không tự vào (test live 11/12 22:30-22:46).
+const coopStarted = new Map(); // sessionId -> { move, by, at }
 const coopRoomName = (sessionId) => `coop:${sessionId}`;
 
 function coopPresencePayload(sessionId) {
@@ -246,7 +251,7 @@ function unregisterCoopPresence(io, socket, sessionId) {
       changed = true;
     }
   }
-  if (members.size === 0) coopPresence.delete(sessionId);
+  if (members.size === 0) { coopPresence.delete(sessionId); coopStarted.delete(sessionId); }
   if (changed) emitCoopPresence(io, sessionId);
 }
 
@@ -751,18 +756,41 @@ export function initSocket(httpServer) {
     socket.on(EVENTS.COOP_JOIN, async (data = {}) => {
       const sessionId = data.sessionId;
       const userId = socket.data.user?.sub || socket.data.playerId;
-      if (!sessionId || !userId) return;
+      // KHÔNG từ chối lặng: client cần ack để biết mình có thật sự trong
+      // room hay không (danh tính socket cũ/ẩn danh, guest chưa được ghi
+      // nhận...) rồi tự nối lại với phiên mới và thử lại. Từ chối lặng
+      // là gốc cảnh khách đứng lobby, host chơi với bot mang tên khách.
+      const deny = (reason) => socket.emit(EVENTS.COOP_MOVE, {
+        sessionId: sessionId || null, kind: "coop-join-denied", reason,
+      });
+      if (!sessionId) return deny("missing-session");
+      if (!userId) return deny("anonymous");
       try {
         const session = await gameSessionService.getSession(sessionId);
-        if (!session || session.status === "finished") return;
-        if (session.hostUserId !== userId && session.guestUserId !== userId) return;
+        if (!session || session.status === "finished") return deny("session-not-found");
+        if (session.hostUserId !== userId && session.guestUserId !== userId) return deny("not-a-member");
         // Presence theo session: phòng chờ (ready=false) và lobby trong
         // game (ready=true) dùng chung một đăng ký, không mất khi chuyển
         // màn hình. Phát game:presence cho cả room + ack cho người vừa vào.
         registerCoopPresence(io, socket, session, data.ready === true);
+        const started = coopStarted.get(sessionId) || null;
+        socket.emit(EVENTS.COOP_MOVE, {
+          sessionId, kind: "coop-joined",
+          isHost: session.hostUserId === userId,
+          started: !!started,
+          startMove: started?.move || null,
+        });
         socket.emit(EVENTS.COOP_MOVE, {
           sessionId, kind: "coop-role", isHost: session.hostUserId === userId,
         });
+        // Vào muộn sau khi đồng đội đã bắt đầu → phát lại start cho riêng
+        // người vừa vào để tự vào ván (cùng seed/chủ đề), không chờ nữa.
+        if (started && started.by !== userId) {
+          socket.emit(EVENTS.COOP_MOVE, {
+            ...started.move, sessionId, replayed: true,
+            playerId: started.by, playerName: started.byName || "Bạn",
+          });
+        }
         socket.to(`coop:${sessionId}`).emit(EVENTS.COOP_MOVE, {
           sessionId, kind: "partner-joined",
           playerId: userId,
@@ -770,6 +798,7 @@ export function initSocket(httpServer) {
         });
       } catch (e) {
         console.error("[socket] coop join failed:", e.message);
+        deny("server-error");
       }
     });
 
@@ -777,6 +806,13 @@ export function initSocket(httpServer) {
       const { sessionId, move } = data;
       if (!sessionId || !move || typeof move !== "object") return;
       if (!socket.data.coopSessions?.has(sessionId)) return;
+      // Ghi nhớ start để phát lại cho đồng đội vào muộn (xem COOP_JOIN).
+      if (move.kind === "start") {
+        coopStarted.set(sessionId, {
+          move, by: socket.data.user?.sub || socket.data.playerId,
+          byName: socket.data.user?.name || "Bạn", at: Date.now(),
+        });
+      }
       socket.to(`coop:${sessionId}`).emit(EVENTS.COOP_MOVE, {
         ...move,
         sessionId,

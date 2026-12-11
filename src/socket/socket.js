@@ -15,3 +15,49 @@ export const socket = io(SOCKET_URL, {
   // đi 2 máy không bao giờ relay được (lỗi test live 11/12/2026).
   auth: (cb) => cb({ bffSession: getStoredSessionToken() }),
 });
+
+// ── Vào room coop theo session, có ack + tự phục hồi danh tính ─────────
+// Server trả "coop-joined" khi vào được room, "coop-join-denied" khi bị
+// từ chối (socket ẩn danh/danh tính cũ, guest chưa ghi nhận...). Bị từ
+// chối thì nối lại socket để handshake đọc phiên BFF mới nhất rồi vào lại
+// (tối đa 2 lần/session) — trước đây từ chối lặng nên khách đứng lobby
+// mãi, host tưởng đồng đội đã vào và chơi với bot mang tên khách.
+const desiredCoopJoins = new Map(); // sessionId -> { ready, retries }
+let coopJoinWired = false;
+function wireCoopJoinRecovery() {
+  if (coopJoinWired) return;
+  coopJoinWired = true;
+  socket.on("game:coop:move", (data) => {
+    if (!data?.sessionId) return;
+    const want = desiredCoopJoins.get(data.sessionId);
+    if (!want) return;
+    if (data.kind === "coop-joined") { want.retries = 0; return; }
+    if (data.kind === "coop-join-denied" && want.retries < 2) {
+      want.retries += 1;
+      // Danh tính socket có thể là phiên cũ (kết nối trước khi đăng nhập
+      // / đổi tài khoản) → ngắt và nối lại, auth callback đọc token mới.
+      try { socket.disconnect(); } catch { /* ignore */ }
+      setTimeout(() => { try { socket.connect(); } catch { /* ignore */ } }, 300);
+    }
+  });
+  // Mỗi lần (nối lại) đều đăng ký lại mọi session đang muốn vào — gồm cả
+  // sau khi tự phục hồi danh tính ở trên.
+  socket.on("connect", () => {
+    for (const [sessionId, want] of desiredCoopJoins) {
+      socket.emit("game:coop:join", { sessionId, ready: want.ready });
+    }
+  });
+}
+export function joinCoopRoom(sessionId, ready) {
+  if (!sessionId) return;
+  wireCoopJoinRecovery();
+  const prev = desiredCoopJoins.get(sessionId);
+  desiredCoopJoins.set(sessionId, { ready: !!ready || !!prev?.ready, retries: prev?.retries || 0 });
+  if (!socket.connected) socket.connect();
+  else socket.emit("game:coop:join", { sessionId, ready: !!ready });
+}
+export function leaveCoopRoom(sessionId) {
+  if (!sessionId) return;
+  desiredCoopJoins.delete(sessionId);
+  if (socket.connected) socket.emit("game:coop:leave", { sessionId });
+}

@@ -25,7 +25,10 @@ export async function createSession({ gameId, gameName, gameCode, hostUserId, ho
 export async function joinSession(sessionId, { guestUserId, guestName }) {
   const now = new Date().toISOString();
   const result = await getCollection(COLLECTION).findOneAndUpdate(
-    { id: sessionId, status: "waiting" },
+    // waiting, hoặc active mà guest còn trống (khách vào sau khi phòng đã
+    // chuyển active vì lý do khác) — vẫn ghi nhận guest, nếu không
+    // COOP_JOIN sẽ từ chối khách thật vì guestUserId rỗng.
+    { id: sessionId, $or: [{ status: "waiting" }, { status: "active", guestUserId: null }] },
     { $set: { guestUserId, guestName, status: "active", updatedAt: now } },
     { returnDocument: "after" }
   );

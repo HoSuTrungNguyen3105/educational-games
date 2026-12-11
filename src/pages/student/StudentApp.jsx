@@ -7,7 +7,7 @@ import { rankMedal } from '../../lib/utils.js'
 import { PrimaryButton, GhostButton, StampToken, TemplateThumb, Loader, ErrorState, EmptyState, Toast } from '../../components/ui'
 import { EnterCodeModal } from '../../components/EnterCodeModal.jsx'
 import ParentInviteModal from '../../components/ParentInviteModal.jsx'
-import { socket } from '../../socket/socket.js'
+import { socket, joinCoopRoom } from '../../socket/socket.js'
 import { SOCKET_EVENTS } from '../../socket/socket.events.js'
 import { useSocketEvent, useSocketConnected } from '../../socket/socket.listeners.js'
 import { useGameStore } from '../../stores/game.store.js'
@@ -27,7 +27,42 @@ export default function StudentApp({ initialGame, coopSession, onExit, toast, us
   const [finalResult, setFinalResult] = useState(null);
   const [leaderboard, setLeaderboard] = useState(null);
   const [pendingInvite, setPendingInvite] = useState(null);
-  const [activeCoopSession, setActiveCoopSession] = useState(coopSession || null);
+  // Nhận phiên coop ngay từ lần render đầu (khách: ParentPage/ParentDashboard
+  // ghi edu_coop_session trước khi sang /play) — không chờ effect, và
+  // KHÔNG xoá sessionStorage sau khi đọc: StudentApp remount (đổi route/
+  // tải lại) vẫn giữ đúng sessionId, nếu không khách rơi về chơi một mình
+  // với bot trong khi chủ phòng chờ ở room thật (test live 11/12).
+  const [activeCoopSession, setActiveCoopSessionState] = useState(() => {
+    if (coopSession?.sessionId) return coopSession;
+    try {
+      const stored = JSON.parse(sessionStorage.getItem("edu_coop_session") || "null");
+      const gid = initialGame?._id?.toString() || initialGame?.id;
+      if (stored?.sessionId && (!gid || String(stored.gameId) === String(gid))) {
+        return {
+          sessionId: stored.sessionId,
+          fromUserId: stored.hostUserId || stored.fromUserId,
+          fromName: stored.hostName || stored.fromName,
+          gameCode: stored.gameCode,
+        };
+      }
+    } catch { /* ignore */ }
+    return coopSession || null;
+  });
+  const setActiveCoopSession = (next) => {
+    setActiveCoopSessionState(next);
+    try {
+      if (next?.sessionId) {
+        const gid = game?._id?.toString() || game?.id || initialGame?._id?.toString() || initialGame?.id;
+        sessionStorage.setItem("edu_coop_session", JSON.stringify({
+          sessionId: next.sessionId, gameId: gid,
+          hostUserId: next.fromUserId, hostName: next.fromName,
+          gameCode: next.gameCode,
+        }));
+      } else {
+        sessionStorage.removeItem("edu_coop_session");
+      }
+    } catch { /* ignore */ }
+  };
 
   // ── Cổng phụ huynh: tài khoản role "parent" chỉ XEM giới thiệu game,
   // không tự vào chơi. Chỉ mở khoá khi có HỌC SINH MỜI: (a) nhập đúng mã
@@ -65,7 +100,7 @@ export default function StudentApp({ initialGame, coopSession, onExit, toast, us
     setScreen(initialGame && userAuth?.user ? "waiting" : initialGame ? "name" : "join");
     setGame(initialGame || null); setQuestions([]); setPlayerName(userAuth?.user?.name || ""); setFinalResult(null); setLeaderboard(null);
   };
-  const goHome = () => { resetStore(); setGame(null); setQuestions([]); setFinalResult(null); setLeaderboard(null); onExit(); };
+  const goHome = () => { resetStore(); setActiveCoopSession(null); setGame(null); setQuestions([]); setFinalResult(null); setLeaderboard(null); onExit(); };
 
   const initChat = useChatStore((s) => s.init);
   const resetChat = useChatStore((s) => s.reset);
@@ -187,7 +222,7 @@ export default function StudentApp({ initialGame, coopSession, onExit, toast, us
           fromName: stored.hostName,
           gameCode: stored.gameCode,
         });
-        sessionStorage.removeItem("edu_coop_session");
+        // Không xoá edu_coop_session: remount/tải lại vẫn cần sessionId.
       }
     } catch { /* ignore */ }
   }, [game, currentGameId, activeCoopSession]);
@@ -592,10 +627,7 @@ function WaitingRoomScreen({ game, playerName, onStart, userAuth, onUserLogin, o
   const [presence, setPresence] = useState(null); // { sessionId, players, count }
   useEffect(() => {
     if (!coopSessionId) { setPresence(null); return; }
-    const joinCoop = () => {
-      if (!socket.connected) socket.connect();
-      socket.emit(SOCKET_EVENTS.COOP_JOIN, { sessionId: coopSessionId, ready: false });
-    };
+    const joinCoop = () => joinCoopRoom(coopSessionId, false);
     const onPresence = (data) => {
       if (data?.sessionId === coopSessionId && Array.isArray(data.players)) setPresence(data);
     };

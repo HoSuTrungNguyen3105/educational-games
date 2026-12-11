@@ -43,7 +43,11 @@ function sameUserIdentity(a, b) {
 /** Nối lại Socket.IO — với BFF, token nằm trong HttpOnly cookie, không cần truyền. */
 function bindSocket() {
   try {
-    if (!socket.connected) socket.connect();
+    // Đã nối từ trước (ẩn danh hoặc tài khoản cũ) thì danh tính socket
+    // không tự cập nhật khi đăng nhập/đổi tài khoản → server từ chối vào
+    // room coop theo host/guest. Nối lại để handshake đọc phiên BFF mới.
+    if (socket.connected) socket.disconnect();
+    socket.connect();
   } catch { /* socket chưa sẵn sàng — request HTTP vẫn chạy */ }
 }
 
