@@ -6,7 +6,7 @@ import {
   Check, Clock, AlertTriangle, KeyRound, BarChart3, MoonStar,
 } from "lucide-react";
 import { parentApi } from "../../services/parentApi.js";
-import { notificationService, authService } from "../../services/api.js";
+import { notificationService, authService, apiFetch } from "../../services/api.js";
 import { Loader, EmptyState, ErrorState, ThemeToggle } from "../../components/ui";
 import { navigate } from "../../lib/router.js";
 import { ChildReport, OfflineGamesBrowser, ParentHome } from "./ParentPage.jsx";
@@ -397,6 +397,23 @@ function DailyTasksSection({ child }) {
   );
 }
 
+// Vào phòng chơi cùng con bằng mã phòng (dùng chung: bấm thông báo lời
+// mời + thẻ game ở Chơi cùng con). Ghi phiên coop rồi mở game — StudentApp
+// ở /play nhận phiên này để hai bố con/mẹ con chơi cùng.
+async function joinInviteRoom(gameCode) {
+  const joined = await apiFetch("/game-invites/join-by-code", {
+    method: "POST",
+    body: { code: gameCode },
+  });
+  const session = joined?.data || joined;
+  if (!session?.gameId) throw new Error("Không vào được phòng chơi của bé.");
+  try {
+    sessionStorage.setItem("edu_parent_invite", String(session.gameId));
+    sessionStorage.setItem("edu_coop_session", JSON.stringify(session));
+  } catch { /* ignore */ }
+  navigate(`/play/${session.gameId}`);
+}
+
 // ── Thông báo của phụ huynh ───────────────────────────────────────────────
 function NotificationsSection({ showToast }) {
   const [items, setItems] = useState([]);
@@ -421,6 +438,19 @@ function NotificationsSection({ showToast }) {
     if (!n.read) {
       setItems((prev) => prev.map((x) => (x.id === n.id ? { ...x, read: true } : x)));
       notificationService.markRead(n.id).catch(() => {});
+    }
+    // Lời mời chơi của con: bấm là vào thẳng phòng game con đang đợi,
+    // không chỉ đánh dấu đã đọc (Nguyên bắt 2026-12-11). Phòng hết hạn/
+    // đã đóng thì sang trang Chơi cùng con để xem lời mời còn hiệu lực.
+    if (n.type === "game_invite" && n.data?.gameCode) {
+      try {
+        await joinInviteRoom(n.data.gameCode);
+        return;
+      } catch (e) {
+        if (showToast) showToast(e.message || "Phòng chơi đã hết hạn, nhờ bé mời lại nhé!", "error");
+        navigate("/parent/play");
+        return;
+      }
     }
     const link = n.data?.link || n.link;
     if (link) navigate(link.replace(/^#/, ""));
@@ -474,6 +504,104 @@ function NotificationsSection({ showToast }) {
         </div>
       </div>
     </SectionState>
+  );
+}
+
+// ── Chơi cùng con: lời mời đang chờ của con + game offline ───────────────
+function PlayTogetherSection({ user, showToast }) {
+  const [invites, setInvites] = useState([]);
+  const [thumbs, setThumbs] = useState({});
+  const [joining, setJoining] = useState("");
+
+  const load = useCallback(async () => {
+    try {
+      const res = await apiFetch("/game-invites/pending");
+      setInvites(res?.data?.invites || res?.invites || []);
+    } catch { /* giữ danh sách cũ */ }
+  }, []);
+
+  useEffect(() => {
+    load();
+    const t = setInterval(load, 15000);
+    return () => clearInterval(t);
+  }, [load]);
+
+  useEffect(() => {
+    if (!invites.length) return;
+    apiFetch("/games?status=published")
+      .then((res) => {
+        const rows = res?.data?.games || res?.data || res?.games || [];
+        const map = {};
+        for (const g of Array.isArray(rows) ? rows : []) {
+          const id = g._id?.toString() || g.id;
+          if (id && (g.thumbnail || g.image)) map[id] = g.thumbnail || g.image;
+        }
+        setThumbs(map);
+      })
+      .catch(() => {});
+  }, [invites.length]);
+
+  async function join(inv) {
+    setJoining(inv.sessionId);
+    try {
+      await joinInviteRoom(inv.gameCode);
+    } catch (e) {
+      if (showToast) showToast(e.message || "Không vào được phòng chơi của bé.", "error");
+      load();
+    } finally {
+      setJoining("");
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-xl font-bold text-[#1E293B]">Con đang mời chơi cùng</h1>
+        <p className="text-sm text-[#64748B] mt-0.5">
+          Game con đã tạo phòng và đang đợi bố/mẹ vào. Bấm vào thẻ để chơi cùng con ngay.
+        </p>
+        {invites.length === 0 ? (
+          <div className={`${cardCls} p-5 mt-3 text-sm text-[#64748B]`}>
+            Chưa có lời mời nào đang chờ. Khi con bấm mời chơi cùng, game sẽ hiện tại đây.
+          </div>
+        ) : (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5 mt-3">
+            {invites.map((inv) => (
+              <div key={inv.sessionId} className={`${cardCls} overflow-hidden`}>
+                <div className="h-36 bg-[#F8FAFC] flex items-center justify-center overflow-hidden">
+                  {thumbs[inv.gameId] ? (
+                    <img src={thumbs[inv.gameId]} alt={inv.gameName || "Game"} className="w-full h-full object-cover" loading="lazy" />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-violet-400 to-indigo-500 flex items-center justify-center text-5xl" aria-hidden>🎮</div>
+                  )}
+                </div>
+                <div className="p-3.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="font-bold text-[15px] text-[#1E293B] leading-snug">{inv.gameName || "Game cùng con"}</p>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#B45309] text-[10px] font-bold uppercase tracking-wide shrink-0">
+                      {inv.status === "active" ? "Đang chơi" : "Đang đợi bố/mẹ"}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#64748B] mt-1">
+                    {inv.hostName || "Con"} đã tạo phòng · {fmtDateTime(inv.createdAt)}
+                  </p>
+                  <button
+                    type="button"
+                    disabled={joining === inv.sessionId}
+                    onClick={() => join(inv)}
+                    className="mt-3 w-full py-2.5 px-4 rounded-full bg-[#3B82F6] text-white text-[13px] font-bold inline-flex items-center justify-center gap-1.5 hover:bg-[#2563EB] transition-colors disabled:opacity-60"
+                  >
+                    <Gamepad2 className="w-4 h-4" />
+                    {joining === inv.sessionId ? "Đang vào phòng..." : "Vào chơi cùng con"}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+      <OfflineGamesBrowser user={user} />
+    </div>
   );
 }
 
@@ -903,7 +1031,7 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
             </Suspense>
           )}
           {active === "notifications" && <NotificationsSection showToast={showToast} />}
-          {active === "play" && <OfflineGamesBrowser user={user} />}
+          {active === "play" && <PlayTogetherSection user={user} showToast={showToast} />}
           {active === "settings" && <SettingsSection user={user} showToast={showToast} />}
 
           {activeMeta?.childScoped && (

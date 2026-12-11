@@ -285,6 +285,11 @@ function pickScope(scope, server) {
   // này, các tài khoản khác đăng nhập sau không dùng chung được nữa.
   if (!local.owner && uid) claimLocalOutfit(scope, uid);
   if (!remote) return local;
+  // ĐÃ ĐĂNG NHẬP + server có dữ liệu: API là nguồn sự thật duy nhất.
+  // Trước đây so timestamp nên cache localStorage mới hơn (vd vừa thử
+  // avatar SVG ở localhost) đè mất nhân vật Bản 3 trên server, làm thẻ
+  // avatar hiện SVG trong khi thẻ pet hiện Bản 3 (Nguyên bắt 2026-12-11).
+  if (uid) return remote;
   const localTs = Date.parse(local.updatedAt || "") || 0;
   const remoteTs = Date.parse(remote.updatedAt || "") || 0;
   return remoteTs >= localTs ? remote : local;
