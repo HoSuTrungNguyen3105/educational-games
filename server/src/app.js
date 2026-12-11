@@ -57,6 +57,7 @@ import parentsRouter from "./routes/parents.js";
 import pagesRouter from "./routes/pages.js";
 import lessonsRouter from "./routes/lessons.js";
 import documentsRouter from "./routes/documents.js";
+import homeRouter from "./routes/home.js";
 import systemRouter, { publicRouter as publicConfigRouter } from "./routes/system.js";
 import * as reminderService from "./services/reminderService.js";
 import * as eventService from "./services/eventService.js";
@@ -211,6 +212,8 @@ app.use("/api/lessons", lessonsRouter);
 // Tài liệu giáo viên (Teacher Document Studio): CRUD theo chủ sở hữu —
 // xem routes/documents.js.
 app.use("/api/documents", documentsRouter);
+// Dữ liệu gộp trang chủ: 1 request thay ~13 request rời (xem routes/home.js).
+app.use("/api/home", homeRouter);
 // ── Trang Cài đặt quản trị ────────────────────────────────────────────────
 // /api/system/* cần đăng nhập + quyền settings.* (xem middleware/permission.js).
 // /api/public-config KHÔNG cần đăng nhập: app học sinh đọc banner bảo trì, tên site.

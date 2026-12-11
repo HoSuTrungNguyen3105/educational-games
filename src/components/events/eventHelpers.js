@@ -9,13 +9,23 @@ import { useEffect, useState } from "react";
 import { gardenService } from "../../services/api.js";
 
 /** Map id → plantType từ danh mục cây thật (cho nhãn thưởng hạt giống). */
-export function usePlantTypes() {
+export function usePlantTypes(seedList) {
   const [map, setMap] = useState({});
   useEffect(() => {
+    // seedList !== undefined: danh mục cây đã có từ API gộp /api/home.
+    if (seedList === "__pending__") return undefined;
+    if (seedList !== undefined) {
+      const m = {};
+      for (const p of seedList || []) m[p.id] = p;
+      setMap(m);
+      return undefined;
+    }
     let cancelled = false;
     gardenService
       .getPlantTypes()
-      .then((list) => {
+      .then((res) => {
+        // Endpoint trả { types: [...] } (apiFetch đã bóc envelope).
+        const list = Array.isArray(res) ? res : res?.types;
         if (cancelled || !Array.isArray(list)) return;
         const m = {};
         for (const p of list) m[p.id] = p;
@@ -23,7 +33,7 @@ export function usePlantTypes() {
       })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, []);
+  }, [seedList]);
   return map;
 }
 

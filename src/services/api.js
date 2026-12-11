@@ -663,6 +663,13 @@ export const examResultService = {
   async mine() { return apiFetch("/api/users/me/exam-results") || []; },
 };
 
+/** Dữ liệu gộp trang chủ: 1 request thay ~13 request rời (templates,
+ *  thông báo, nhiệm vụ, ví + quà ngày, tiến độ, sự kiện, pet, điểm danh,
+ *  tin chưa đọc, nhắc việc). Games vẫn gọi riêng, hồ sơ /auth/me tầng app. */
+export const homeService = {
+  async get() { return apiFetch("/api/home"); },
+};
+
 export const walletService = {
   async get() { return apiFetch("/api/auth/me/wallet"); },
   async addCoins(amount) { return apiFetch("/api/auth/me/wallet", { method: "POST", body: { coins: amount } }); },

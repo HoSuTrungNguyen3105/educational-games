@@ -48,6 +48,7 @@ const RULES = [
   { re: /^\/avatar\/categories$/, perms: [] },
 
   // ── Tài khoản của chính mình ─────────────────────────────────────────
+  { re: /^\/home$/, m: "GET", perms: [PROFILE] }, // dữ liệu gộp trang chủ — mọi vai đăng nhập; khách không token đi qua, route tự lọc phần công khai
   { re: /^\/auth\/me/, perms: [PROFILE] },                 // /me, /me/wallet, /me/xp, change-password
   { re: /^\/users\/me$/, perms: [PROFILE] },
   { re: /^\/users\/me\/games/, perms: [PLAY, "games.view"] },   // tiến độ game của bản thân

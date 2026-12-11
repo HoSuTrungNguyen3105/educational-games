@@ -11,20 +11,27 @@ import { checkinService } from "../services/checkinService.js";
  * - `checkIn()` trả kết quả POST (gồm reward + coins mới) để nơi gọi hiện
  *   toast và cập nhật ví; status được hợp nhất luôn từ kết quả đó.
  */
-export function useCheckin(enabled) {
+export function useCheckin(enabled, seed) {
+  // seed !== undefined: trạng thái đã có từ API gộp /api/home (có thể null
+  // khi mục điểm danh lỗi) → không gọi /users/me/check-in riêng nữa.
   const [fetched, setFetched] = useState(null);
   const [checkingIn, setCheckingIn] = useState(false);
   const aliveRef = useRef(true);
 
   useEffect(() => {
     aliveRef.current = true;
+    if (seed === "__pending__") return () => { aliveRef.current = false; };
+    if (seed !== undefined) {
+      setFetched(seed || null);
+      return () => { aliveRef.current = false; };
+    }
     if (!enabled) return () => { aliveRef.current = false; };
     checkinService
       .getStatus()
       .then((s) => { if (aliveRef.current) setFetched(s || null); })
       .catch(() => { if (aliveRef.current) setFetched(null); });
     return () => { aliveRef.current = false; };
-  }, [enabled]);
+  }, [enabled, seed]);
 
   const checkIn = useCallback(async () => {
     setCheckingIn(true);

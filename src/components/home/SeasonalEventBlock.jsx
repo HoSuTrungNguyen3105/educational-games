@@ -13,12 +13,18 @@ import { eventService } from "../../services/api.js";
 import { QuestProgressList } from "../events/EventViews.jsx";
 import { timeLeftText, usePlantTypes } from "../events/eventHelpers.js";
 
-export default function SeasonalEventBlock({ userAuth, className = "" }) {
+export default function SeasonalEventBlock({ userAuth, className = "", seedViews, seedPlantTypes }) {
   const [views, setViews] = useState([]);
-  const plantTypes = usePlantTypes();
+  const plantTypes = usePlantTypes(seedPlantTypes);
   const isStudent = userAuth?.user?.role === "student";
 
   useEffect(() => {
+    // seedViews !== undefined: sự kiện đã có từ API gộp /api/home.
+    if (seedViews === "__pending__") return undefined;
+    if (seedViews !== undefined) {
+      setViews(Array.isArray(seedViews) ? seedViews : []);
+      return undefined;
+    }
     if (!isStudent) return undefined;
     let cancelled = false;
     eventService
@@ -26,7 +32,7 @@ export default function SeasonalEventBlock({ userAuth, className = "" }) {
       .then((list) => { if (!cancelled) setViews(Array.isArray(list) ? list : []); })
       .catch(() => { if (!cancelled) setViews([]); });
     return () => { cancelled = true; };
-  }, [isStudent]);
+  }, [isStudent, seedViews]);
 
   if (!isStudent || views.length === 0) return null;
 
