@@ -134,7 +134,7 @@ function QuestionPlay({ el, state, onChange, checkAnswer }) {
     <div className="w-full h-full flex flex-col rounded-2xl overflow-hidden"
       style={{ background: "#FFFFFF", border: "2px solid #E3D9C6", boxShadow: "0 4px 14px rgba(29,46,74,0.08)" }}>
       <div className="px-4 pt-3.5 pb-1 flex items-start gap-2">
-        <div className="flex-1 font-semibold" style={{ fontSize: 23, color: "#1D2E4A", whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
+        <div className="flex-1 min-w-0 font-semibold" style={{ fontSize: 23, color: "#1D2E4A", whiteSpace: "pre-wrap", wordBreak: "break-word", overflowWrap: "anywhere", boxSizing: "border-box", paddingRight: 4 }}>
           {p.prompt || ""}
         </div>
         <SpeakButton text={questionSpeechText(p)} />
@@ -269,8 +269,13 @@ export function LessonPageView({
     const speechText = elementSpeechText(el);
     if (speechText && speechText.trim()) {
       return (
-        <div className="relative w-full h-full">
-          <LessonElementView el={el} game={gameById[el.props?.gameId] || null} />
+        <div className="relative w-full h-full" style={{ boxSizing: "border-box" }}>
+          {/* Chừa 42px bên phải cho nút loa (30px + lề): trước đây chữ
+              chạy hết chiều rộng nên nút loa đè lên chữ và mép phải bị
+              cắt ("đếm tất c…"). */}
+          <div className="w-full h-full" style={{ boxSizing: "border-box", paddingRight: 42 }}>
+            <LessonElementView el={el} game={gameById[el.props?.gameId] || null} />
+          </div>
           <SpeakButton text={speechText} className="absolute right-1.5 top-1.5" />
         </div>
       );

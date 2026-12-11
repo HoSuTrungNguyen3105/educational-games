@@ -84,6 +84,48 @@
     .bot-emoji { font-size:7rem; text-align:center; line-height:1.3; transition:opacity 1s; }
 
     @media (max-width:480px){ .big-text{font-size:1.15rem} .player-card{min-width:132px;padding:7px 12px} }
+
+    /* Màn thấp (~550px): nén header/player/stage/lobby theo chiều cao để
+       nút chính (BẮT ĐẦU / đáp án / thả khối / canvas) nằm trong khung,
+       không phải cuộn. Chỉ áp khi iframe thấp, màn thường giữ nguyên. */
+    @media (max-height:640px){
+      .header{padding:6px 12px}
+      .header .title{font-size:.9rem}
+      .header .team-score{font-size:.88rem}
+      .header .timer{font-size:1rem;min-width:44px}
+      .player-bar{padding:6px 8px 0;gap:8px}
+      .player-card{min-width:0;padding:4px 11px;gap:7px;border-width:2px}
+      .player-card .avatar{width:26px;height:26px;font-size:.8rem}
+      .player-card .name{font-size:.8rem}
+      .player-card .pts{font-size:.68rem}
+      .progress-bar{padding:6px 12px 0}
+      .stage{padding:8px 12px 10px;justify-content:flex-start}
+      .badge{padding:3px 12px;margin-bottom:7px;font-size:.76rem}
+      .big-text{font-size:1.02rem;margin-bottom:8px;line-height:1.35}
+      .options-grid{gap:8px}
+      .option-btn{padding:10px;font-size:.98rem;border-radius:14px}
+      .feedback{margin-top:6px;font-size:.92rem}
+      .status-line{margin-top:5px;font-size:.84rem}
+      .lobby,.result-screen{padding:12px 16px;justify-content:flex-start}
+      .lobby-icon,.result-icon{font-size:2.5rem;margin-bottom:5px}
+      .lobby-title,.result-title{font-size:1.32rem;margin-bottom:4px}
+      .lobby-subtitle,.result-subtitle{font-size:.88rem;margin-bottom:11px;line-height:1.4}
+      .lobby-players{gap:16px;margin-bottom:11px}
+      .lobby-player .avatar-lg{width:44px;height:44px;font-size:1.1rem;margin-bottom:4px}
+      .big-btn{padding:12px 38px;font-size:1rem}
+      .result-stats{gap:9px;margin-bottom:14px}
+      .result-stat{padding:10px 14px;min-width:88px}
+      .result-stat .num{font-size:1.35rem}
+    }
+
+    @media (max-height:640px){
+      .draw-wrap{padding:6px;width:min(92vw,440px)}
+      #draw-canvas{height:min(300px,36dvh)}
+      .bot-emoji{font-size:3.6rem;line-height:1.15}
+      .draw-tools{margin:6px 0}
+      .tool-btn{padding:7px 16px}
+      .options-grid{margin-top:8px !important}
+    }
   </style>
 </head>
 <body>
@@ -150,16 +192,29 @@
         '<div class="timer" id="timer-display">'+(timerText||'')+'</div></div>'; }
       function renderLobby(icon,title,subtitle,meta){
         var p2Status=state.coopMode?'✅ Đồng đội sẵn sàng':'🤖 Chơi cùng AI Bot';
+        var modeText=(state.coopMode?'Chế độ: Đồng đội 2 người':'Chế độ: Chơi một mình với AI Bot')+' • '+meta;
+        // Lobby đã hiện thì CHỈ cập nhật chữ tại chỗ, không thay DOM:
+        // init/coop-role/partner-joined đến muộn (handleInit cha bất đồng bộ)
+        // mà render lại sẽ thay node nút BẮT ĐẦU giữa mousedown/mouseup,
+        // click đầu tiên rơi mất (no-op), phải bấm lần hai mới vào ván.
+        if(document.getElementById('btn-start')&&document.querySelector('.lobby')){
+          var setT=function(id,v){ var el=document.getElementById(id); if(el) el.textContent=v; };
+          setT('p1-avatar-lobby',(state.player1.name||'?')[0]);
+          setT('p1-name-lobby',state.player1.name);
+          setT('p2-avatar-lobby',(state.player2.name||'?')[0]);
+          setT('p2-name',state.player2.name);
+          setT('p2-status-lobby',p2Status);
+          setT('lobby-mode','🎮 '+modeText);
+          return; }
         root.innerHTML='<div class="lobby"><div class="lobby-icon">'+icon+'</div>'+
         '<div class="lobby-title">'+title+'</div>'+
         '<div class="lobby-subtitle">'+subtitle+'</div>'+
         '<div class="lobby-players">'+
-        '<div class="lobby-player"><div class="avatar-lg" style="background:linear-gradient(135deg,#60a5fa,#3b82f6);">'+esc((state.player1.name||'?')[0])+'</div>'+
-        '<div class="pname">'+esc(state.player1.name)+'</div><div class="pstatus">✅ Sẵn sàng</div></div>'+
-        '<div class="lobby-player"><div class="avatar-lg" style="background:linear-gradient(135deg,#f472b6,#ec4899);">'+esc((state.player2.name||'?')[0])+'</div>'+
-        '<div class="pname" id="p2-name">'+esc(state.player2.name)+'</div><div class="pstatus">'+p2Status+'</div></div></div>'+
-        '<div style="font-size:.85rem;color:var(--dim);font-weight:700;margin-bottom:18px;">🎮 '+
-        (state.coopMode?'Chế độ: Đồng đội 2 người':'Chế độ: Chơi một mình với AI Bot')+' • '+meta+'</div>'+
+        '<div class="lobby-player"><div class="avatar-lg" id="p1-avatar-lobby" style="background:linear-gradient(135deg,#60a5fa,#3b82f6);">'+esc((state.player1.name||'?')[0])+'</div>'+
+        '<div class="pname" id="p1-name-lobby">'+esc(state.player1.name)+'</div><div class="pstatus">✅ Sẵn sàng</div></div>'+
+        '<div class="lobby-player"><div class="avatar-lg" id="p2-avatar-lobby" style="background:linear-gradient(135deg,#f472b6,#ec4899);">'+esc((state.player2.name||'?')[0])+'</div>'+
+        '<div class="pname" id="p2-name">'+esc(state.player2.name)+'</div><div class="pstatus" id="p2-status-lobby">'+p2Status+'</div></div></div>'+
+        '<div id="lobby-mode" style="font-size:.85rem;color:var(--dim);font-weight:700;margin-bottom:18px;">🎮 '+modeText+'</div>'+
         '<button class="big-btn" id="btn-start">▶ BẮT ĐẦU</button></div>';
         document.getElementById('btn-start').onclick=function(){ startGame(false); }; }
       function renderResult(icon,subtitle,stats){
@@ -203,7 +258,8 @@
           setPartner(nameOf(d.opponent));
         } else if(e.data.type==='opponent-move'){
           var om=d;
-          if(om.kind==='coop-role'){ state._isHost=om.isHost; render(); return; }
+          if(om.kind==='coop-role'){ state._isHost=om.isHost;
+            if(state.screen==='playing') render(); return; }
           if(om.playerId&&state._userId&&String(om.playerId)===String(state._userId)) return;
           if(om.kind==='partner-joined'){ setPartner(om.playerName||om.name||om.partnerName||''); return; }
           state.coopMode=true; state.aiActive=false;
@@ -241,7 +297,8 @@
           var opts=shuffleCoop([item.w,others[0].w,others[1].w,others[2].w]);
           out.push({word:item.w,emoji:item.e,opts:opts,correct:opts.indexOf(item.w)}); }
         return out; }
-      function startGame(remote){ _remoteStart=!!remote; emitCoopStart();
+      function startGame(remote){ if(state.screen==='playing') return;
+        _remoteStart=!!remote; emitCoopStart();
         g.rounds=buildRounds(); g.round=0; g.correctCount=0;
         state.player1.score=0; state.player2.score=0; state.gameOver=false;
         state.screen='playing'; startRound(); }
@@ -300,7 +357,7 @@
         var pts=g.strokeBuf; g.strokeBuf=[]; g.strokes.push(pts);
         emitCoopMove({kind:'stroke',round:g.round,pts:pts}); }
       function bindCanvas(){ var cv=canvasEl(); if(!cv) return;
-        cv.width=cv.clientWidth||440; cv.height=300; drawStrokes();
+        cv.width=cv.clientWidth||440; cv.height=cv.clientHeight||300; drawStrokes();
         if(!iDraw()||g.guessed) return;
         function pt(e){ var r=cv.getBoundingClientRect();
           var x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
@@ -348,8 +405,8 @@
         updateScores(); }
       window.__coopTest={state:state,g:g,startGame:startGame,handleGuess:handleGuess,iDraw:iDraw};
 
-      postToParent('ready');
       render();
+      postToParent('ready');
     })();
   </script>
 </body>

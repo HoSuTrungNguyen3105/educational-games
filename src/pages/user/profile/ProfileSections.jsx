@@ -95,7 +95,11 @@ export function WalletRows({ wallet }) {
             </span>
             {w.label}
           </dt>
-          <dd className="font-bold font-mono text-sm text-ink">{w.value}</dd>
+          <dd className="font-bold font-mono text-sm text-ink" aria-label={w.loading ? `Đang tải ${w.label.toLowerCase()}` : undefined}>
+            {w.loading
+              ? <span aria-hidden="true" className="inline-block h-3.5 w-10 rounded bg-ink/10 animate-pulse align-middle" />
+              : w.value}
+          </dd>
         </div>
       ))}
     </dl>

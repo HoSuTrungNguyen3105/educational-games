@@ -53,7 +53,11 @@ export default function HtmlGameLoader({
   const [showCoopPanel, setShowCoopPanel] = useState(false);
   const [coopMode, setCoopMode] = useState(playMode || "solo");
   const [pendingOpponent, setPendingOpponent] = useState(coopOpponent || null);
-  const [hudCoins, setHudCoins] = useState(0);
+  // null = chưa biết số xu (ví đang tải) → GameHud hiện "…" thay vì 0.
+  // Có sẵn số xu trong phiên đăng nhập thì dùng ngay làm giá trị đầu.
+  const [hudCoins, setHudCoins] = useState(
+    () => (typeof userAuth?.user?.coins === "number" ? userAuth.user.coins : userAuth?.user ? null : 0)
+  );
   const [petMessage, setPetMessage] = useState("Chúc bạn chơi vui vẻ!");
   // Game tự render header (stats/pet) thì tắt HUD nổi của app để không trùng lặp
   const [hudHidden, setHudHidden] = useState(false);
@@ -115,8 +119,9 @@ export default function HtmlGameLoader({
     setAiQuestion(null);
     const playerNames = (players || []).map(p => (typeof p === "string" ? p : p?.name)).filter(Boolean);
 
-    let userCoins = 0;
-    let userStars = 0;
+    // Giá trị đầu từ phiên đăng nhập (nếu có); ví thật nạp ở dưới sẽ ghi đè.
+    let userCoins = typeof userAuth?.user?.coins === "number" ? userAuth.user.coins : 0;
+    let userStars = typeof userAuth?.user?.stars === "number" ? userAuth.user.stars : 0;
     let spinsLeft = 3;
     let authToken = null;
     let userId = null;
@@ -145,15 +150,20 @@ export default function HtmlGameLoader({
     } catch { /* ignore */ }
 
     if (userAuth?.user) {
+      // Token game và ví nạp ĐỘC LẬP: trước đây chung một try nên
+      // getGameToken lỗi là ví không bao giờ được gọi → game nhận
+      // xu/sao 0/0 dù tài khoản có số dư thật.
       try {
         // Get short-lived token for game iframe from BFF
         const gameTokenRes = await authService.getGameToken();
         authToken = gameTokenRes?.token || null;
         userId = gameTokenRes?.userId || userAuth.user?.id;
+      } catch { /* ignore */ }
+      try {
         const wallet = await walletService.get();
-        userCoins = wallet?.coins || 0;
+        if (typeof wallet?.coins === "number") userCoins = wallet.coins;
+        if (typeof wallet?.stars === "number") userStars = wallet.stars;
         setHudCoins(userCoins);
-        userStars = wallet?.stars || 0;
         try {
           const taskData = await taskService.getTasks("DAILY");
           const spinTask = (taskData?.tasks || []).find(t => t.code === "SPIN_WHEEL");
@@ -177,7 +187,10 @@ export default function HtmlGameLoader({
             .replace(/<\/svg>$/, "");
           if (inner) avatarSvg = inner;
         } catch { /* ignore */ }
-      } catch { /* ignore */ }
+      } catch {
+        // Ví tải lỗi: chốt HUD về giá trị phiên (hoặc 0) thay vì "…" mãi.
+        setHudCoins(userCoins);
+      }
     }
 
     const effectivePlayMode = coopMode || playMode || "solo";
@@ -667,6 +680,18 @@ export default function HtmlGameLoader({
 
   return (
     <div className="absolute inset-0 flex flex-col bg-paper">
+      {/* Thanh trạng thái nằm TRONG flow phía trên iframe (không phủ nổi):
+          bản cũ absolute đè lên tiêu đề/header của game trong iframe
+          (Vẽ Đoán/Xây Tháp/Săn Kho Báu...). Iframe flex-1 min-h-0 nhận
+          phần chiều cao còn lại. */}
+      {!hudHidden && (
+        <GameHud
+          coins={hudCoins}
+          gameName={gameName}
+          petMessage={petMessage}
+          onQuit={onQuit}
+        />
+      )}
       <iframe
         ref={iframeRef}
         srcDoc={injectedHtml}
@@ -681,17 +706,9 @@ export default function HtmlGameLoader({
            allow-same-origin + allow-scripts là combo nguy hiểm với nội dung
            không tin cậy — không dùng 2 điều này cho template tải từ bên thứ ba. */
         sandbox="allow-scripts allow-same-origin allow-modals allow-pointer-lock"
-        className="flex-1 w-full h-full border-0"
+        className="flex-1 min-h-0 w-full border-0"
         title={game?.title || "Game"}
       />
-      {!hudHidden && (
-        <GameHud
-          coins={hudCoins}
-          gameName={gameName}
-          petMessage={petMessage}
-          onQuit={onQuit}
-        />
-      )}
       <CoopInvitePanel
         gameId={gameId}
         gameName={gameName}
