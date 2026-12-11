@@ -66,7 +66,7 @@ router.post("/", authenticate, async (req, res, next) => {
         type: "game_invite",
         title: `👥 ${fromName} mời chơi`,
         message: gameName ? `${fromName} mời bạn chơi "${gameName}"` : `${fromName} mời bạn chơi cùng`,
-        data: { sessionId, gameCode },
+        data: { sessionId, gameCode, link: "#/parent/play" },
       });
     } catch (e) {
       console.error("[game-invites] createNotification error:", e.message);
@@ -197,6 +197,32 @@ router.post("/join-by-code", authenticate, async (req, res, next) => {
   } catch (e) {
     next(e);
   }
+});
+
+// GET /api/game-invites/pending — lời mời đang chờ của các con đã liên kết
+// (trang Chơi cùng con của phụ huynh): phòng waiting/active chưa quá 24h
+// do con làm chủ, mới nhất trước. Phụ huynh bấm vào là join-by-code.
+router.get("/pending", authenticate, async (req, res, next) => {
+  try {
+    const children = req.user.role === "parent"
+      ? await parentService.listChildren(req.user.sub).catch(() => [])
+      : [];
+    const childIds = (Array.isArray(children) ? children : children?.children || [])
+      .map((c) => c.id || c.studentId).filter(Boolean);
+    if (!childIds.length) return sendSuccess(res, { invites: [] });
+    const { getCollection } = await import("../db.js");
+    const since = new Date(Date.now() - INVITE_TTL_MS).toISOString();
+    const rows = await getCollection("gameSessions")
+      .find({ hostUserId: { $in: childIds }, status: { $in: ["waiting", "active"] }, createdAt: { $gte: since } })
+      .sort({ createdAt: -1 }).limit(20).toArray();
+    sendSuccess(res, {
+      invites: rows.map((r) => ({
+        ...publicSession(r),
+        createdAt: r.createdAt,
+        guestUserId: r.guestUserId || null,
+      })),
+    });
+  } catch (e) { next(e); }
 });
 
 export default router;

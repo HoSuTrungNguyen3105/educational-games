@@ -483,7 +483,7 @@ export function initSocket(httpServer) {
           type: "game_invite",
           title: `👥 ${fromName} mời chơi`,
           message: gameName || "Tham gia trò chơi",
-          data: { sessionId },
+          data: { sessionId, gameCode, link: "#/parent/play" },
         });
       } catch (e) {
         console.error("[socket] Failed to create invite notification:", e.message);
