@@ -1,1 +1,0 @@
-import{r as e}from"./api-khKvEFfd.js";var t={async sendBroadcast(t){return e(`/notifications/broadcast`,{method:`POST`,body:t})},async listBroadcasts(){return e(`/notifications/broadcasts`)||[]},async studentAlerts(){return e(`/stats/student-alerts`)}};export{t};
