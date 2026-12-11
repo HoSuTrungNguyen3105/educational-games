@@ -199,7 +199,7 @@ function readCache() {
  */
 function resolveLook(remote) {
   try {
-    return resolveOutfit(null, remote).pet.value;
+    return resolveOutfit(null, remote, { serverIsTruth: Boolean(remote) }).pet.value;
   } catch {
     // Chưa nạp được data SVG → để null, chỗ vẽ tự về bộ mặc định.
     return null;

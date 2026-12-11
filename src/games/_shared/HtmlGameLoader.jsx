@@ -1,5 +1,5 @@
 import { useEffect, useRef, useCallback, useState, useMemo } from "react";
-import { API_BASE, apiFetch, authService, walletService, userService, gameProgressService, classService, gamePlayService, ticketService, uid } from "../../services/api.js";
+import { API_BASE, apiFetch, authService, myPetService, walletService, userService, gameProgressService, classService, gamePlayService, ticketService, uid } from "../../services/api.js";
 import { trackTaskEvent, taskService } from "../../services/taskService.js";
 import { socket } from "../../socket/socket.js";
 import { SOCKET_EVENTS } from "../../socket/socket.events.js";
@@ -162,12 +162,15 @@ export default function HtmlGameLoader({
         try {
           const me = await authService.me();
           profileAvatar = me?.avatar || null;
-          profilePet = me?.pet || null;
+          // /auth/me không còn kèm pet (#278) — diện mạo thú cưng đọc ở
+          // API riêng, cùng nguồn với trang Hồ sơ để game hiện đồng nhất.
+          const myPet = await myPetService.get().catch(() => null);
+          profilePet = myPet?.look || null;
         } catch { /* ignore */ }
         // Avatar gửi cho game = SVG bộ đồ trong hồ sơ, KHÔNG gọi /api/avatar/*.
         // Bỏ vỏ <svg> để game bọc lại bằng viewBox 512×700 như trước.
         try {
-          const outfit = resolveOutfit(profileAvatar, profilePet);
+          const outfit = resolveOutfit(profileAvatar, profilePet, { serverIsTruth: true });
           const inner = renderDressUpSvg("avatar", outfit.avatar.value)
             .replace(/^<svg[^>]*>/, "")
             .replace(/<\/svg>$/, "");

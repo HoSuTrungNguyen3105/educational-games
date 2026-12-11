@@ -30,7 +30,7 @@ export default function AnimatedUserAvatar({ size = 120, className = "" }) {
   // với trang Profile nhờ dùng chung resolveOutfit().
   const avatarState = useMemo(() => {
     try {
-      return resolveOutfit(user?.avatar || null, null).avatar.value;
+      return resolveOutfit(user?.avatar || null, null, { serverIsTruth: Boolean(user) }).avatar.value;
     } catch {
       return null; // chưa nạp được data SVG → DressUpAvatar tự về mặc định
     }

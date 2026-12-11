@@ -157,7 +157,7 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
   const [petLook, setPetLook] = useState(null);
   const kidGender = useKidSettings().gender;
   const outfit = useMemo(() => {
-    const base = resolveOutfit(profile?.avatar, petLook);
+    const base = resolveOutfit(profile?.avatar, petLook, { serverIsTruth: Boolean(profile) });
     return { avatar: outfitPatch.avatar ?? base.avatar, pet: outfitPatch.pet ?? base.pet };
   }, [outfitPatch, profile?.avatar, petLook, kidGender]);
 
