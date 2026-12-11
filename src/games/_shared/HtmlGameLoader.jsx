@@ -267,11 +267,16 @@ export default function HtmlGameLoader({
 
   const handleGameMove = useCallback((data) => {
     if (!data) return;
-    socket.emit(SOCKET_EVENTS.GAME_MOVE, {
-      gameId,
-      ...data,
-    });
-  }, [gameId]);
+    // Coop 2 máy: có session của lời mời → gửi qua bridge coop (room riêng
+    // theo sessionId, server kiểm tra host/guest). Không có session thì
+    // giữ đường cũ theo gameId (game đối kháng lớp học).
+    const sessionId = pendingOpponent?.sessionId || coopSessionId;
+    if (sessionId) {
+      socket.emit(SOCKET_EVENTS.COOP_MOVE, { sessionId, move: data });
+    } else {
+      socket.emit(SOCKET_EVENTS.GAME_MOVE, { gameId, ...data });
+    }
+  }, [gameId, pendingOpponent, coopSessionId]);
 
   const handleXoMove = useCallback((data) => {
     if (!data) return;
@@ -532,6 +537,7 @@ export default function HtmlGameLoader({
     };
 
     socket.on(SOCKET_EVENTS.GAME_MOVE, onOpponentMove);
+    socket.on(SOCKET_EVENTS.COOP_MOVE, onOpponentMove);
     socket.on(SOCKET_EVENTS.GAME_INVITE_ACCEPTED, onInviteAccepted);
     socket.on(SOCKET_EVENTS.GAME_JOINED, onGameJoined);
 
@@ -544,6 +550,7 @@ export default function HtmlGameLoader({
 
     return () => {
       socket.off(SOCKET_EVENTS.GAME_MOVE, onOpponentMove);
+      socket.off(SOCKET_EVENTS.COOP_MOVE, onOpponentMove);
       socket.off(SOCKET_EVENTS.GAME_INVITE_ACCEPTED, onInviteAccepted);
       socket.off(SOCKET_EVENTS.GAME_JOINED, onGameJoined);
       socket.off(SOCKET_EVENTS.XO_SYNC, onXoSync);
@@ -562,6 +569,17 @@ export default function HtmlGameLoader({
     requestSync();
     socket.on("connect", requestSync);
     return () => socket.off("connect", requestSync);
+  }, [pendingOpponent, coopSessionId]);
+
+  // Vào room coop của session (bridge 2 máy) ngay khi biết sessionId và
+  // mỗi khi socket reconnect — server chỉ nhận host/guest của session.
+  useEffect(() => {
+    const sessionId = pendingOpponent?.sessionId || coopSessionId;
+    if (!sessionId) return;
+    const joinCoop = () => socket.emit(SOCKET_EVENTS.COOP_JOIN, { sessionId });
+    joinCoop();
+    socket.on("connect", joinCoop);
+    return () => socket.off("connect", joinCoop);
   }, [pendingOpponent, coopSessionId]);
 
   useEffect(() => {

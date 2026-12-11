@@ -56,6 +56,11 @@ export const EVENTS = {
   GAME_JOIN_BY_CODE: "game:join-by-code",
   GAME_JOINED: "game:joined",
 
+  // Coop 2 máy (học sinh + phụ huynh) — bridge chung cho game coop HTML:
+  // client vào room theo sessionId của lời mời, nước đi relay cho người kia.
+  COOP_JOIN: "game:coop:join",
+  COOP_MOVE: "game:coop:move",
+
   // XO (Caro) — giao thức realtime có server xác thực nước đi/thắng thua
   XO_MOVE: "game:xo:move",
   XO_MOVE_RESULT: "game:xo:move-result",
@@ -629,6 +634,46 @@ export function initSocket(httpServer) {
       }
 
       socket.emit(EVENTS.GAME_JOINED, { ok: true, gameId, hostUserId, sessionId });
+    });
+
+    // ===== Coop 2 máy — bridge chung cho 4 game coop HTML =====
+    // Room riêng theo sessionId của lời mời (gameSessions), KHÔNG dùng
+    // room theo gameId (mọi người chơi cùng game sẽ lẫn nước đi).
+    // Chỉ host/guest của session mới vào được room và gửi nước đi.
+    socket.on(EVENTS.COOP_JOIN, async (data = {}) => {
+      const sessionId = data.sessionId;
+      const userId = socket.data.user?.sub || socket.data.playerId;
+      if (!sessionId || !userId) return;
+      try {
+        const session = await gameSessionService.getSession(sessionId);
+        if (!session || session.status === "finished") return;
+        if (session.hostUserId !== userId && session.guestUserId !== userId) return;
+        socket.join(`coop:${sessionId}`);
+        if (!socket.data.coopSessions) socket.data.coopSessions = new Set();
+        socket.data.coopSessions.add(sessionId);
+        socket.emit(EVENTS.COOP_MOVE, {
+          sessionId, kind: "coop-role", isHost: session.hostUserId === userId,
+        });
+        socket.to(`coop:${sessionId}`).emit(EVENTS.COOP_MOVE, {
+          sessionId, kind: "partner-joined",
+          playerId: userId,
+          playerName: socket.data.user?.name || "Bạn",
+        });
+      } catch (e) {
+        console.error("[socket] coop join failed:", e.message);
+      }
+    });
+
+    socket.on(EVENTS.COOP_MOVE, (data = {}) => {
+      const { sessionId, move } = data;
+      if (!sessionId || !move || typeof move !== "object") return;
+      if (!socket.data.coopSessions?.has(sessionId)) return;
+      socket.to(`coop:${sessionId}`).emit(EVENTS.COOP_MOVE, {
+        ...move,
+        sessionId,
+        playerId: socket.data.user?.sub || socket.data.playerId,
+        playerName: socket.data.user?.name || socket.data.playerId || "Bạn",
+      });
     });
 
     // Multiplayer game move sync (for board games like XO)

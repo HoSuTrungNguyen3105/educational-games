@@ -3,6 +3,7 @@ import { gameService, templateService } from '../../services/api.js'
 import { Loader } from '../../components/ui'
 import { resolveGameKey } from './gameConfigSchema.js'
 import { useTemplateHtml } from '../../lib/hooks.js'
+import { coopHtmlForTemplate } from '../coop/index.js'
 
 const PlayGameScreen = lazy(() => import('./PlayGameScreen.jsx'));
 const HtmlGameLoader = lazy(() => import('./HtmlGameLoader.jsx'));
@@ -53,8 +54,13 @@ export function GamePlayRouter({ game, questions, players, playerName, onFinish,
     return () => { active = false; };
   }, [requestKey, gameId, gameKey]);
 
-  // htmlUrl là link file HTML trên Supabase (hoặc HTML thô nếu chưa migration)
-  const { html: htmlContent, loading: htmlLoading } = useTemplateHtml(tpl);
+  // htmlUrl là link file HTML trên Supabase (hoặc HTML thô nếu chưa migration).
+  // Riêng 4 game coop: HTML đóng gói cùng frontend (src/games/coop) nên lấy
+  // từ registry theo fileName của template, không tải qua mạng.
+  const { html: fetchedHtml, loading: fetchedLoading } = useTemplateHtml(tpl);
+  const coopHtml = coopHtmlForTemplate(tpl);
+  const htmlContent = coopHtml || fetchedHtml;
+  const htmlLoading = coopHtml ? false : fetchedLoading;
 
   if (loading || configLoading || htmlLoading) {
     return (

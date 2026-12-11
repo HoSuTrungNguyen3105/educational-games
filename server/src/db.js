@@ -1,6 +1,7 @@
 import { MongoClient, ObjectId } from "mongodb";
 import { config } from "./config.js";
 import { buildDefaultTasks } from "./services/taskDefaults.js";
+import { ensureCoopGames } from "./services/coopGameSeed.js";
 
 let client = null;
 let db = null;
@@ -1134,6 +1135,14 @@ async function _runHeavyInit(database) {
     await tasksColl.insertMany(defaultTasks, { ordered: false });
     seeded.push(`tasks (${defaultTasks.length})`);
   }
+
+  // 4 game coop học sinh + phụ huynh: upsert template + game nếu chưa có
+  // (idempotent — xem services/coopGameSeed.js).
+  const coopCreated = await ensureCoopGames(database).catch((e) => {
+    console.error("[db] Seed game coop lỗi:", e.message);
+    return 0;
+  });
+  if (coopCreated > 0) seeded.push(`coop games (${coopCreated})`);
 
   // Migrate existing games: add templateId from slug, rename title→name
   await migrateGames(database);
