@@ -26,7 +26,7 @@ export const config = {
   // ── Refresh token ────────────────────────────────────────────────────────
   // Access token: giới hạn ngắn (mặc định giữ "7d" = JWT_EXPIRES_IN cũ để KHÔNG
   // làm hỏng các phiên đang chạy; muốn ngắn lại thì đặt JWT_EXPIRES_IN=15m —
-  // cơ chế silent refresh phía client đã sẵn, xem src/lib/authToken.js).
+  // cơ chế silent refresh phía client đã sẵn ở src/services/api.js).
   // Refresh token: sống dài hơn, chỉ nằm trong cookie HttpOnly + bản hash trong DB.
   refreshSecret: process.env.REFRESH_SECRET || process.env.JWT_SECRET || "edu-games-dev-secret-change-me",
   refreshExpiresIn: process.env.REFRESH_TOKEN_EXPIRES_IN || "30d",
