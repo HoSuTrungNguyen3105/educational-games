@@ -570,6 +570,9 @@ export default function HtmlGameLoader({
         if (prev?.acceptedByName === partner.name) return prev;
         const next = { ...(prev || {}), acceptedBy: partner.userId, acceptedByName: partner.name, sessionId: data.sessionId };
         postToIframe({ type: "invite-accepted", data: next });
+        // Nhiều game chỉ bật coopMode ở multiplayer-start/init; thiếu nó
+        // lobby kẹt "vs AI Bot" và emitCoopMove nuốt start (test 12/12).
+        postToIframe({ type: "multiplayer-start", data: { opponent: next, sessionId: data.sessionId } });
         return next;
       });
       setCoopMode("multiplayer");

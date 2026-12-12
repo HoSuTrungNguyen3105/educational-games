@@ -18,7 +18,7 @@ import { outfitName } from "../../../lib/dressUpAvatar.js";
 const GROUP_LABEL = "text-[11px] font-extrabold uppercase tracking-wide text-ink/35 px-2.5 mb-1";
 
 export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onLogout }) {
-  const { user, lv, coins, stars } = vm;
+  const { user, lv, coins, stars, walletLoading } = vm;
   const className = vm.className || (kid?.grade ? `Lớp ${kid.grade}` : "");
   /* Nhân vật cho vòng tròn sidebar: sprite Bản 3 đã chọn, chưa chọn thì
    * Người Gốc mặc định (bé gái nếu thân đã lưu là thân nữ). */
@@ -95,10 +95,10 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
         </p>
         <div className="mt-2 flex items-center gap-2">
           <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-600 border border-amber-200">
-            🪙 {coins.toLocaleString()}
+            🪙 {walletLoading ? "…" : coins.toLocaleString()}
           </span>
           <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-1 text-xs font-bold text-sky-600 border border-sky-200">
-            ⭐ {stars.toLocaleString()}
+            ⭐ {walletLoading ? "…" : stars.toLocaleString()}
           </span>
         </div>
         {/* Thanh cấp độ — dùng chung LevelBar với trang Hồ sơ */}

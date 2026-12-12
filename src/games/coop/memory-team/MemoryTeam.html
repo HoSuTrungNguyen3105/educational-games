@@ -420,7 +420,7 @@
           for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
           _coopSeed = h | 0;
         }
-        if (d.playMode === 'multiplayer' || d.opponent) {
+        if (d.playMode === 'multiplayer' || d.opponent || d.sessionId) {
           state.coopMode = true;
           if ('aiActive' in state) state.aiActive = false;
           var n = d.opponent && (d.opponent.acceptedByName || d.opponent.name);
@@ -742,6 +742,13 @@
           }
           applyCoopInit(d);
           render();
+        } else if ((e.data.type === 'invite-accepted' || e.data.type === 'multiplayer-start') && e.data.data) {
+          // Đồng đội thật xuất hiện sau khi đã ở lobby (presence/invite):
+          // bật coopMode + tên thật, tắt bot — thiếu handler này lobby kẹt
+          // "vs AI Bot" và start bị emitCoopMove nuốt (test live 12/12).
+          var dd = e.data.data;
+          applyCoopInit({ sessionId: dd.sessionId, opponent: dd.opponent || dd, playMode: 'multiplayer' });
+          if (state.screen === 'lobby') render();
         } else if (e.data.type === 'opponent-move' && e.data.data) {
           var om = e.data.data;
           if (om.kind === 'coop-role') { state._isHost = om.isHost; return; }

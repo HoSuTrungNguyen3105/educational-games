@@ -73,6 +73,13 @@ function wireCoopJoinRecovery() {
     const want = desiredCoopJoins.get(data.sessionId);
     if (!want) return;
     if (data.kind === "coop-joined") { want.retries = 0; return; }
+    if (data.kind === "coop-join-denied" && want.retries >= 2) {
+      // Hết lượt tự phục hồi: bỏ ý định vào session này, nếu không mỗi lần
+      // socket nối lại (đổi tài khoản/admin) lại join → denied → ngắt/nối
+      // vòng lặp, nhãn Realtime admin kẹt "Đang kết nối…" (test 12/12).
+      desiredCoopJoins.delete(data.sessionId);
+      return;
+    }
     if (data.kind === "coop-join-denied" && want.retries < 2) {
       want.retries += 1;
       // Danh tính socket có thể là phiên cũ (kết nối trước khi đăng nhập
@@ -101,4 +108,15 @@ export function leaveCoopRoom(sessionId) {
   if (!sessionId) return;
   desiredCoopJoins.delete(sessionId);
   if (socket.connected) socket.emit("game:coop:leave", { sessionId });
+}
+
+// Đăng xuất / phiên hết hạn / đổi tài khoản: bỏ mọi ý định vào room coop
+// của tài khoản cũ và ngắt socket — giữ lại thì socket danh tính mới cứ
+// xin vào session của người cũ, bị denied và tự ngắt/nối lặp (admin kẹt
+// "Đang kết nối…", coop của tài khoản sau dính session tài khoản trước).
+if (typeof window !== "undefined") {
+  window.addEventListener("edu-auth-expired", () => {
+    desiredCoopJoins.clear();
+    try { socket.disconnect(); } catch { /* ignore */ }
+  });
 }
