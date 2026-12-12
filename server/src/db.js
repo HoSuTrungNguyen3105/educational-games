@@ -2,6 +2,7 @@ import { MongoClient, ObjectId } from "mongodb";
 import { config } from "./config.js";
 import { buildDefaultTasks } from "./services/taskDefaults.js";
 import { ensureCoopGames } from "./services/coopGameSeed.js";
+import { ensureLearningGames } from "./services/learningGameSeed.js";
 import { fixMismatchedGameTemplates } from "./services/gameTemplateFixSeed.js";
 
 let client = null;
@@ -1144,6 +1145,14 @@ async function _runHeavyInit(database) {
     return 0;
   });
   if (coopCreated > 0) seeded.push(`coop games (${coopCreated})`);
+
+  // 10 game học tập solo: upsert template + game nếu chưa có
+  // (idempotent — xem services/learningGameSeed.js).
+  const learningCreated = await ensureLearningGames(database).catch((e) => {
+    console.error("[db] Seed game học tập lỗi:", e.message);
+    return 0;
+  });
+  if (learningCreated > 0) seeded.push(`learning games (${learningCreated})`);
 
   // Migrate existing games: add templateId from slug, rename title→name
   await migrateGames(database);

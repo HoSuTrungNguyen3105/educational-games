@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Anh Hùng Nhí Lịch Sử</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --accent:#b45309; --accent2:#dc2626; --success:#16a34a; --danger:#dc2626;
+      --ink:#1e293b; --dim:#64748b; --card:#fff; --gold:#f59e0b; }
+    html,body { min-height:100%; background:linear-gradient(160deg,#e0f2fe 0%,#fef9c3 55%,#fce7f3 100%);
+      color:var(--ink); font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+      -webkit-tap-highlight-color:transparent; user-select:none; }
+    #root { min-height:100vh; display:flex; flex-direction:column; }
+    button { font-family:inherit; cursor:pointer; border:none; background:none; touch-action:manipulation; }
+    @keyframes popIn { from{opacity:0;transform:scale(.85)} to{opacity:1;transform:scale(1)} }
+    @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+    @keyframes pulse { from{opacity:1} to{opacity:.45} }
+    @keyframes wiggle { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-4deg)} 75%{transform:rotate(4deg)} }
+    .header { display:flex; align-items:center; justify-content:space-between; gap:8px;
+      padding:10px 16px; background:rgba(255,255,255,.85); border-bottom:3px solid var(--accent); }
+    .header .title { font-size:1rem; font-weight:800; color:var(--accent); }
+    .header .score-box { font-size:1rem; font-weight:800; white-space:nowrap; }
+    .header .score-num { color:var(--gold); font-size:1.2rem; }
+    .header .timer { font-size:1.15rem; font-weight:800; color:var(--accent); min-width:54px; text-align:right; }
+    .header .timer.danger { color:var(--danger); animation:pulse .5s infinite alternate; }
+    .progress-bar { display:flex; align-items:center; gap:8px; padding:10px 16px 0; }
+    .progress-bar .track { flex:1; height:10px; border-radius:999px; background:rgba(255,255,255,.8); overflow:hidden; }
+    .progress-bar .fill { height:100%; border-radius:999px; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .4s; }
+    .progress-bar .label { font-size:.8rem; font-weight:700; color:var(--dim); white-space:nowrap; }
+    .stage { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+      padding:14px 16px 18px; animation:popIn .25s ease; }
+    .badge { padding:4px 16px; border-radius:999px; background:var(--accent); color:#fff;
+      font-size:.82rem; font-weight:800; margin-bottom:12px; text-align:center; }
+    .big-text { font-size:1.3rem; font-weight:800; text-align:center; line-height:1.45; margin-bottom:14px; max-width:580px; }
+    .sub-text { font-size:.95rem; font-weight:700; color:var(--dim); text-align:center; margin-bottom:12px; line-height:1.5; max-width:540px; }
+    .options-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; width:100%; max-width:540px; }
+    .option-btn { padding:15px 12px; border-radius:18px; background:var(--card); border:3px solid #e2e8f0;
+      color:var(--ink); font-size:1.05rem; font-weight:800; text-align:center; transition:all .15s; box-shadow:0 4px 0 #e2e8f0; line-height:1.35; }
+    .option-btn:hover:not(:disabled){ border-color:var(--accent); transform:translateY(-2px); }
+    .option-btn.correct{ border-color:var(--success); background:#dcfce7; color:var(--success); }
+    .option-btn.wrong{ border-color:var(--danger); background:#fee2e2; color:var(--danger); opacity:.7; animation:wiggle .3s; }
+    .option-btn:disabled{ cursor:default; }
+    .feedback-box { display:none; width:100%; max-width:560px; margin-top:14px; padding:13px 16px;
+      border-radius:18px; background:#fff; border:3px solid var(--gold); font-size:.98rem;
+      font-weight:700; line-height:1.55; text-align:center; animation:popIn .25s ease; }
+    .feedback-box.show{ display:block; }
+    .feedback-box.good{ border-color:var(--success); background:#f0fdf4; }
+    .feedback-box.bad{ border-color:var(--danger); background:#fef2f2; }
+    .next-btn { display:none; margin-top:12px; padding:13px 38px; border-radius:999px; font-size:1rem;
+      font-weight:900; color:#fff; background:linear-gradient(135deg,var(--accent),var(--accent2));
+      box-shadow:0 5px 0 rgba(0,0,0,.18); }
+    .next-btn.show{ display:block; }
+    .next-btn:active{ transform:scale(.97); }
+    .locked { pointer-events:none; opacity:.92; }
+    .lobby,.result-screen { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+      padding:24px; text-align:center; animation:popIn .3s ease; }
+    .lobby-icon,.result-icon { font-size:4.2rem; margin-bottom:12px; animation:bounce 1.6s ease-in-out infinite; }
+    .lobby-title,.result-title { font-size:1.7rem; font-weight:900; color:var(--accent); margin-bottom:8px; }
+    .lobby-subtitle,.result-subtitle { font-size:.98rem; color:var(--dim); font-weight:600; margin-bottom:18px; line-height:1.6; max-width:520px; }
+    .lobby-player { display:flex; align-items:center; gap:10px; padding:8px 18px 8px 8px; border-radius:999px;
+      background:var(--card); border:3px solid #e2e8f0; margin-bottom:14px; }
+    .lobby-player .avatar { width:38px; height:38px; border-radius:50%; color:#fff; font-weight:800;
+      display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,var(--accent),var(--accent2)); }
+    .lobby-player .pname { font-size:.95rem; font-weight:800; }
+    .lobby-meta { font-size:.85rem; color:var(--dim); font-weight:700; margin-bottom:18px; }
+    .big-btn { padding:15px 42px; border-radius:999px; font-size:1.05rem; font-weight:900; color:#fff;
+      background:linear-gradient(135deg,var(--accent),var(--accent2)); box-shadow:0 6px 0 rgba(0,0,0,.18); }
+    .big-btn:active{ transform:scale(.97); }
+    .result-stats { display:flex; gap:14px; margin-bottom:28px; flex-wrap:wrap; justify-content:center; }
+    .result-stat { padding:16px 20px; border-radius:20px; background:var(--card); border:3px solid #e2e8f0; min-width:104px; }
+    .result-stat .num { font-size:1.8rem; font-weight:900; }
+    .result-stat .label { font-size:.75rem; color:var(--dim); font-weight:700; margin-top:4px; }
+    .result-buttons { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+    .result-btn { padding:13px 30px; border-radius:999px; font-size:.98rem; font-weight:900; }
+    .result-btn.primary{ background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; box-shadow:0 5px 0 rgba(0,0,0,.18); }
+    .result-btn.secondary{ background:var(--card); color:var(--ink); border:3px solid #e2e8f0; }
+    .toast { position:fixed; top:16px; left:50%; z-index:999; transform:translateX(-50%) translateY(-70px);
+      transition:transform .3s ease; padding:11px 22px; border-radius:999px; background:var(--ink); color:#fff;
+      font-size:.9rem; font-weight:800; box-shadow:0 8px 24px rgba(0,0,0,.3); max-width:92vw; text-align:center; }
+    .toast.show{ transform:translateX(-50%) translateY(0); }
+    .action-btn { padding:11px 24px; border-radius:999px; font-size:.95rem; font-weight:900; color:#fff;
+      background:linear-gradient(135deg,var(--accent),var(--accent2)); box-shadow:0 4px 0 rgba(0,0,0,.18); }
+    .action-btn:disabled{ opacity:.45; cursor:default; }
+    .ghost-btn { padding:11px 22px; border-radius:999px; font-size:.95rem; font-weight:900;
+      background:var(--card); color:var(--ink); border:3px solid #e2e8f0; }
+    .btn-row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:14px; }
+    @media (max-width:480px){ .big-text{font-size:1.12rem} .option-btn{font-size:.98rem;padding:13px 8px} }
+    /* Màn thấp (~550px): nén theo chiều cao để nút chính nằm trong khung, không phải cuộn. */
+    @media (max-height:640px){
+      .header{padding:6px 12px}
+      .header .title{font-size:.9rem}
+      .header .score-box{font-size:.88rem}
+      .header .timer{font-size:1rem;min-width:44px}
+      .progress-bar{padding:6px 12px 0}
+      .stage{padding:8px 12px 10px;justify-content:flex-start}
+      .badge{padding:3px 12px;margin-bottom:7px;font-size:.76rem}
+      .big-text{font-size:1.02rem;margin-bottom:8px;line-height:1.35}
+      .sub-text{font-size:.85rem;margin-bottom:8px}
+      .options-grid{gap:8px}
+      .option-btn{padding:10px 8px;font-size:.95rem;border-radius:14px}
+      .feedback-box{margin-top:8px;padding:9px 12px;font-size:.88rem}
+      .next-btn{margin-top:8px;padding:10px 32px}
+      .lobby,.result-screen{padding:12px 16px;justify-content:flex-start}
+      .lobby-icon,.result-icon{font-size:2.5rem;margin-bottom:5px}
+      .lobby-title,.result-title{font-size:1.32rem;margin-bottom:4px}
+      .lobby-subtitle,.result-subtitle{font-size:.88rem;margin-bottom:10px;line-height:1.45}
+      .lobby-player{margin-bottom:9px;padding:5px 14px 5px 5px}
+      .lobby-player .avatar{width:30px;height:30px}
+      .lobby-meta{margin-bottom:10px}
+      .big-btn{padding:12px 38px;font-size:1rem}
+      .result-stats{gap:9px;margin-bottom:14px}
+      .result-stat{padding:10px 14px;min-width:88px}
+      .result-stat .num{font-size:1.35rem}
+      .btn-row{margin-top:9px}
+    }
+
+    .hero-cards { display:flex; flex-direction:column; gap:10px; width:100%; max-width:500px; }
+    .hero-card { display:flex; align-items:center; gap:12px; padding:13px 16px; border-radius:18px;
+      background:#fff; border:3px solid #e2e8f0; text-align:left; box-shadow:0 4px 0 #e2e8f0; transition:all .15s; }
+    .hero-card:hover:not(:disabled){ border-color:var(--accent); transform:translateY(-2px); }
+    .hero-card .h-icon{ font-size:1.7rem; }
+    .hero-card .h-name{ font-size:1.05rem; font-weight:900; }
+    .hero-card .h-desc{ font-size:.82rem; color:var(--dim); font-weight:700; line-height:1.4; }
+    .hero-card .h-order{ margin-left:auto; width:34px; height:34px; border-radius:50%; flex-shrink:0;
+      border:3px dashed #cbd5e1; display:flex; align-items:center; justify-content:center;
+      font-weight:900; color:var(--dim); }
+    .hero-card.picked{ border-color:var(--success); background:#f0fdf4; }
+    .hero-card.picked .h-order{ border-style:solid; border-color:var(--success); background:var(--success); color:#fff; }
+    .hero-card.shake{ animation:wiggle .3s; border-color:var(--danger); }
+    @media (max-height:640px){ .hero-card{padding:9px 13px} .hero-cards{gap:7px} }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <div class="toast" id="toast"></div>
+  <script>
+    (function() {
+      'use strict';
+var GAME={icon:'🦸',title:'Anh Hùng Nhí Lịch Sử',subtitle:'Các anh hùng Việt Nam sống ở những thời kỳ khác nhau!<br>Chạm vào thẻ theo thứ tự từ <b>xưa nhất đến gần nhất</b> nhé.',meta:'8 vòng • 45 giây/vòng',subject:'Lịch sử'};
+
+      var root = document.getElementById('root');
+      var state = { screen:'lobby', score:0, gameOver:false, playerName:'Bạn' };
+      var g = { round:0, rounds:[], correct:0, answered:false, timer:0, timerInt:null, startedAt:0 };
+      function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+      function toast(msg){ var t=document.getElementById('toast'); if(!t) return;
+        t.textContent=msg; t.classList.add('show');
+        setTimeout(function(){ t.classList.remove('show'); },2200); }
+      function postToParent(type,data){ try{ window.parent.postMessage({type:type,data:data||{}},'*'); }catch(e){} }
+      function shuffle(arr){ var a=arr.slice();
+        for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1));
+          var tmp=a[i]; a[i]=a[j]; a[j]=tmp; } return a; }
+      function pick(arr,n){ return shuffle(arr).slice(0,n); }
+      function cur(){ return g.rounds[g.round]||null; }
+      window.addEventListener('message',function(e){
+        if(!e.data||typeof e.data!=='object') return;
+        var d=e.data.data||{};
+        if(e.data.type==='init'){
+          var name=d.playerName||(d.players&&d.players[0]&&(d.players[0].name||d.players[0].playerName));
+          if(name){ state.playerName=name;
+            // Cập nhật tại chỗ, không render lại lobby (tránh thay node nút BẮT ĐẦU giữa click).
+            var pn=document.getElementById('player-name'); if(pn) pn.textContent=name;
+            var av=document.getElementById('player-avatar'); if(av) av.textContent=name[0]; }
+        } });
+      function renderLobby(){
+        root.innerHTML='<div class="lobby"><div class="lobby-icon">'+GAME.icon+'</div>'+
+        '<div class="lobby-title">'+GAME.title+'</div>'+
+        '<div class="lobby-subtitle">'+GAME.subtitle+'</div>'+
+        '<div class="lobby-player"><div class="avatar" id="player-avatar">'+esc((state.playerName||'?')[0])+'</div>'+
+        '<div class="pname" id="player-name">'+esc(state.playerName)+'</div></div>'+
+        '<div class="lobby-meta">🎮 Chơi một mình • '+GAME.meta+'</div>'+
+        '<button class="big-btn" id="btn-start">▶ BẮT ĐẦU</button></div>';
+        document.getElementById('btn-start').onclick=function(){ startGame(); }; }
+      function renderResult(){
+        var total=g.rounds.length;
+        var msg = g.correct>=total*0.8 ? 'Xuất sắc! Bạn là ngôi sao của môn '+GAME.subject+'! 🌟'
+          : g.correct>=total*0.5 ? 'Giỏi lắm! Cố thêm chút nữa là đạt điểm tuyệt đối nhé! 💪'
+          : 'Đừng nản nhé! Chơi lại để nhớ bài tốt hơn nào! 🌱';
+        root.innerHTML='<div class="result-screen"><div class="result-icon">'+GAME.icon+'</div>'+
+        '<div class="result-title">Kết thúc!</div>'+
+        '<div class="result-subtitle">Bạn trả lời đúng '+g.correct+'/'+total+' câu. '+msg+'</div>'+
+        '<div class="result-stats">'+
+        '<div class="result-stat"><div class="num" style="color:var(--gold)">'+state.score+'</div><div class="label">Điểm</div></div>'+
+        '<div class="result-stat"><div class="num" style="color:var(--success)">'+g.correct+'</div><div class="label">Câu đúng</div></div>'+
+        '<div class="result-stat"><div class="num" style="color:var(--danger)">'+(total-g.correct)+'</div><div class="label">Câu chưa đúng</div></div>'+
+        '<div class="result-stat"><div class="num" style="color:var(--accent)">'+Math.floor(state.score/10)+'</div><div class="label">Xu nhận được</div></div>'+
+        '</div><div class="result-buttons"><button class="result-btn secondary" id="btn-home">🏠 Menu</button>'+
+        '<button class="result-btn primary" id="btn-replay">🔄 Chơi lại</button></div></div>';
+        document.getElementById('btn-home').onclick=function(){ state.screen='lobby'; renderLobby(); };
+        document.getElementById('btn-replay').onclick=function(){ startGame(); }; }
+      function startGame(){
+        g.rounds=buildRounds(); g.round=0; g.correct=0;
+        state.score=0; state.gameOver=false; state.screen='playing';
+        g.startedAt=Date.now(); startRound(); }
+      function startRound(){
+        g.answered=false; g.timer=ROUND_TIME;
+        if(typeof onRoundStart==='function') onRoundStart(cur());
+        renderPlaying(); startTimer();
+        if(typeof afterRender==='function') afterRender(cur()); }
+      function startTimer(){ clearInterval(g.timerInt);
+        g.timerInt=setInterval(function(){ g.timer=Math.max(0,g.timer-0.25);
+          var el=document.getElementById('timer-display');
+          if(el){ el.textContent=Math.ceil(g.timer)+'s';
+            el.className='timer'+(g.timer<=10?' danger':''); }
+          if(g.timer<=0){ clearInterval(g.timerInt); onTimeout(); } },250); }
+      function onTimeout(){ if(g.answered||state.screen!=='playing') return;
+        var c=cur();
+        if(typeof handleTimeout==='function'){ handleTimeout(c); return; }
+        answer(false,'⏱️ Hết giờ rồi! '+((c&&c.explain)||'')); }
+      // Chấm một vòng: hiện giải thích để học, bấm Tiếp theo mới qua vòng sau.
+      function answer(ok,explain,points){
+        if(g.answered||state.screen!=='playing') return;
+        g.answered=true; clearInterval(g.timerInt);
+        if(ok){ g.correct++; state.score+=(points||100); }
+        var sc=document.getElementById('score-num'); if(sc) sc.textContent=state.score;
+        var body=document.getElementById('stage-body'); if(body) body.classList.add('locked');
+        var fb=document.getElementById('feedback');
+        if(fb){ fb.innerHTML=(ok?'🎉 <b>Đúng rồi!</b> ':'💡 <b>Cùng học nhé!</b> ')+explain;
+          fb.className='feedback-box show '+(ok?'good':'bad'); }
+        var nb=document.getElementById('btn-next');
+        if(nb){ nb.textContent=(g.round>=g.rounds.length-1)?'🏁 Xem kết quả':'Tiếp theo ➜';
+          nb.classList.add('show'); nb.focus(); } }
+      function nextRound(){ g.round++;
+        if(g.round>=g.rounds.length) finishGame(); else startRound(); }
+      function finishGame(){
+        state.screen='result'; clearInterval(g.timerInt);
+        if(!state.gameOver){ state.gameOver=true;
+          postToParent('game-over',{ score:state.score, correct:g.correct,
+            totalQuestions:g.rounds.length,
+            timeUsed:Math.round((Date.now()-g.startedAt)/1000),
+            coinReward:Math.floor(state.score/10) }); }
+        renderResult(); }
+      function renderPlaying(){
+        var c=cur(); if(!c){ finishGame(); return; }
+        root.innerHTML=
+        '<div class="header"><div class="title">'+GAME.icon+' '+GAME.title+'</div>'+
+        '<div class="score-box">⭐ <span class="score-num" id="score-num">'+state.score+'</span></div>'+
+        '<div class="timer" id="timer-display">'+Math.ceil(g.timer)+'s</div></div>'+
+        '<div class="progress-bar"><div class="track"><div class="fill" style="width:'+
+          Math.round((g.round+1)/g.rounds.length*100)+'%"></div></div>'+
+        '<div class="label">Câu '+(g.round+1)+'/'+g.rounds.length+'</div></div>'+
+        '<div class="stage"><div id="stage-body" style="display:flex;flex-direction:column;align-items:center;width:100%">'+
+        renderStage(c)+'</div>'+
+        '<div class="feedback-box" id="feedback"></div>'+
+        '<button class="next-btn" id="btn-next">Tiếp theo ➜</button></div>';
+        document.getElementById('btn-next').onclick=function(){ nextRound(); };
+        if(typeof bindStage==='function') bindStage(c); }
+      // Lưới đáp án 4 lựa chọn dùng chung cho các vòng trắc nghiệm.
+      function optionsHtml(opts){
+        return '<div class="options-grid">'+opts.map(function(o,i){
+          return '<button class="option-btn" data-i="'+i+'">'+o+'</button>'; }).join('')+'</div>'; }
+      function bindOptions(c){
+        document.querySelectorAll('.option-btn').forEach(function(btn){
+          btn.onclick=function(){ if(g.answered) return;
+            var i=parseInt(btn.dataset.i,10);
+            document.querySelectorAll('.option-btn').forEach(function(b,j){
+              b.disabled=true;
+              if(j===c.correct) b.classList.add('correct');
+              else if(j===i) b.classList.add('wrong'); });
+            answer(i===c.correct,c.explain); }; }); }
+
+
+      var ROUND_TIME=45;
+      // Mỗi vòng: 3 thẻ, chạm theo thứ tự thời gian tăng dần.
+      var SETS=[
+        {cards:[
+          {name:'Hai Bà Trưng',icon:'🐘',year:40,label:'Năm 40',desc:'Khởi nghĩa chống quân Đông Hán, xưng vương ở Mê Linh'},
+          {name:'Bà Triệu',icon:'⚔️',year:248,label:'Năm 248',desc:'Khởi nghĩa chống quân Đông Ngô ở Thanh Hóa'},
+          {name:'Ngô Quyền',icon:'🛶',year:938,label:'Năm 938',desc:'Đánh thắng quân Nam Hán trên sông Bạch Đằng'}],
+         explain:'Hai Bà Trưng (năm 40) → Bà Triệu (248) → Ngô Quyền (938). Ngô Quyền thắng trận Bạch Đằng, mở ra thời kỳ độc lập lâu dài.'},
+        {cards:[
+          {name:'Lý Thường Kiệt',icon:'📜',year:1077,label:'Năm 1077',desc:'Đánh thắng quân Tống bên sông Như Nguyệt, bài thơ Nam quốc sơn hà'},
+          {name:'Trần Hưng Đạo',icon:'🌊',year:1288,label:'Năm 1288',desc:'Ba lần đánh thắng quân Nguyên – Mông, trận Bạch Đằng 1288'},
+          {name:'Lê Lợi',icon:'🗡️',year:1427,label:'Năm 1427',desc:'Khởi nghĩa Lam Sơn thắng quân Minh, lập nhà Lê'}],
+         explain:'Lý Thường Kiệt (1077) → Trần Hưng Đạo (1288) → Lê Lợi (1427).'},
+        {cards:[
+          {name:'Ngô Quyền',icon:'🛶',year:938,label:'Năm 938',desc:'Trận Bạch Đằng đánh thắng quân Nam Hán'},
+          {name:'Đinh Bộ Lĩnh',icon:'👑',year:968,label:'Năm 968',desc:'Dẹp loạn 12 sứ quân, lên ngôi hoàng đế, đặt tên nước Đại Cồ Việt'},
+          {name:'Lý Thái Tổ',icon:'🏯',year:1010,label:'Năm 1010',desc:'Dời đô về Thăng Long (Hà Nội ngày nay)'}],
+         explain:'Ngô Quyền (938) → Đinh Bộ Lĩnh (968) → Lý Thái Tổ dời đô về Thăng Long (1010).'},
+        {cards:[
+          {name:'Quang Trung',icon:'🐎',year:1789,label:'Năm 1789',desc:'Đại phá quân Thanh trong trận Ngọc Hồi – Đống Đa'},
+          {name:'Kim Đồng',icon:'📬',year:1943,label:'Năm 1943',desc:'Đội viên nhỏ tuổi dũng cảm hy sinh khi làm liên lạc'},
+          {name:'Võ Thị Sáu',icon:'🌺',year:1952,label:'Năm 1952',desc:'Nữ anh hùng trẻ tuổi hy sinh ở Côn Đảo'}],
+         explain:'Quang Trung (1789) → Kim Đồng (1943) → Võ Thị Sáu (1952).'},
+        {cards:[
+          {name:'Trần Hưng Đạo',icon:'🌊',year:1288,label:'Năm 1288',desc:'Chiến thắng Bạch Đằng trước quân Nguyên – Mông'},
+          {name:'Lê Lợi',icon:'🗡️',year:1427,label:'Năm 1427',desc:'Khởi nghĩa Lam Sơn thắng lợi'},
+          {name:'Nguyễn Trãi',icon:'✍️',year:1428,label:'Năm 1428',desc:'Viết Bình Ngô đại cáo sau khi thắng quân Minh'}],
+         explain:'Trần Hưng Đạo (1288) → Lê Lợi thắng quân Minh (1427) → Nguyễn Trãi viết Bình Ngô đại cáo (1428).'},
+        {cards:[
+          {name:'Hai Bà Trưng',icon:'🐘',year:40,label:'Năm 40',desc:'Hai chị em Trưng Trắc, Trưng Nhị khởi nghĩa'},
+          {name:'Lý Thái Tổ',icon:'🏯',year:1010,label:'Năm 1010',desc:'Dời đô về Thăng Long'},
+          {name:'Quang Trung',icon:'🐎',year:1789,label:'Năm 1789',desc:'Đại phá quân Thanh dịp Tết Kỷ Dậu'}],
+         explain:'Hai Bà Trưng (năm 40) → Lý Thái Tổ (1010) → Quang Trung (1789).'},
+        {cards:[
+          {name:'Kim Đồng',icon:'📬',year:1943,label:'Năm 1943',desc:'Anh hùng nhỏ tuổi của Đội Thiếu niên Tiền phong'},
+          {name:'Võ Thị Sáu',icon:'🌺',year:1952,label:'Năm 1952',desc:'Hy sinh ở Côn Đảo khi mới 19 tuổi'},
+          {name:'Nguyễn Văn Trỗi',icon:'🔥',year:1964,label:'Năm 1964',desc:'Anh hùng trẻ tuổi hy sinh ở Sài Gòn'}],
+         explain:'Kim Đồng (1943) → Võ Thị Sáu (1952) → Nguyễn Văn Trỗi (1964).'},
+        {cards:[
+          {name:'Bà Triệu',icon:'⚔️',year:248,label:'Năm 248',desc:'Nữ tướng cưỡi voi đánh giặc Đông Ngô'},
+          {name:'Lý Thường Kiệt',icon:'📜',year:1077,label:'Năm 1077',desc:'Phòng tuyến sông Như Nguyệt chống quân Tống'},
+          {name:'Đinh Bộ Lĩnh',icon:'👑',year:968,label:'Năm 968',desc:'Thống nhất đất nước, lập nhà Đinh'}],
+         explain:'Bà Triệu (248) → Đinh Bộ Lĩnh (968) → Lý Thường Kiệt (1077).'}];
+      var pickState={next:0,mistakes:0};
+      function buildRounds(){ return shuffle(SETS).map(function(s){
+        return {cards:shuffle(s.cards),explain:s.explain,
+          order:s.cards.slice().sort(function(a,b){return a.year-b.year;}).map(function(x){return x.name;})}; }); }
+      function onRoundStart(){ pickState={next:0,mistakes:0}; }
+      function renderStage(c){
+        return '<div class="badge">⏳ Dòng thời gian lịch sử</div>'+
+        '<div class="big-text">Chạm theo thứ tự: xưa nhất → gần nhất</div>'+
+        '<div class="hero-cards">'+c.cards.map(function(h,i){
+          return '<button class="hero-card" data-i="'+i+'"><span class="h-icon">'+h.icon+'</span>'+
+          '<span><span class="h-name">'+esc(h.name)+'</span><br><span class="h-desc">'+esc(h.desc)+'</span></span>'+
+          '<span class="h-order" id="ord-'+i+'">?</span></button>'; }).join('')+'</div>'; }
+      function bindStage(c){
+        document.querySelectorAll('.hero-card').forEach(function(btn){
+          btn.onclick=function(){ if(g.answered||btn.disabled) return;
+            var h=c.cards[parseInt(btn.dataset.i,10)];
+            if(h.name===c.order[pickState.next]){
+              pickState.next++; btn.disabled=true; btn.classList.add('picked');
+              document.getElementById('ord-'+btn.dataset.i).textContent=pickState.next;
+              if(pickState.next>=3){
+                var pts=pickState.mistakes===0?100:(pickState.mistakes===1?70:40);
+                answer(true,c.explain+' Bạn sắp xếp đúng thứ tự: <b>'+c.order.join(' → ')+'</b>.',pts); }
+            } else {
+              pickState.mistakes++;
+              btn.classList.add('shake');
+              setTimeout(function(){ btn.classList.remove('shake'); },350);
+              toast('Chưa đúng thứ tự, thử thẻ khác nhé! 💪');
+              if(pickState.mistakes>=3)
+                answer(false,'Thứ tự đúng là: <b>'+c.order.join(' → ')+'</b>. '+c.explain,0);
+            } }; }); }
+      function handleTimeout(c){
+        answer(false,'⏱️ Hết giờ! Thứ tự đúng là: <b>'+c.order.join(' → ')+'</b>. '+c.explain,0); }
+
+      renderLobby();
+      postToParent('ready');
+    })();
+  </script>
+</body>
+</html>

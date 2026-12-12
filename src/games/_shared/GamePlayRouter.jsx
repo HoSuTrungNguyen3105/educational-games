@@ -4,6 +4,7 @@ import { Loader } from '../../components/ui'
 import { resolveGameKey } from './gameConfigSchema.js'
 import { useTemplateHtml } from '../../lib/hooks.js'
 import { coopHtmlForTemplate } from '../coop/index.js'
+import { learningHtmlForTemplate } from '../learning/index.js'
 
 const PlayGameScreen = lazy(() => import('./PlayGameScreen.jsx'));
 const HtmlGameLoader = lazy(() => import('./HtmlGameLoader.jsx'));
@@ -59,8 +60,9 @@ export function GamePlayRouter({ game, questions, players, playerName, onFinish,
   // từ registry theo fileName của template, không tải qua mạng.
   const { html: fetchedHtml, loading: fetchedLoading } = useTemplateHtml(tpl);
   const coopHtml = coopHtmlForTemplate(tpl);
-  const htmlContent = coopHtml || fetchedHtml;
-  const htmlLoading = coopHtml ? false : fetchedLoading;
+  const learningHtml = learningHtmlForTemplate(tpl);
+  const htmlContent = coopHtml || learningHtml || fetchedHtml;
+  const htmlLoading = (coopHtml || learningHtml) ? false : fetchedLoading;
 
   if (loading || configLoading || htmlLoading) {
     return (

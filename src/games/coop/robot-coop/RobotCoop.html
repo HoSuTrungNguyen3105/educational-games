@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Kỹ Sư Robot</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --accent:#0369a1; --accent2:#0891b2; --success:#16a34a; --danger:#dc2626;
+      --warning:#d97706; --ink:#1e293b; --dim:#64748b; --card:#fff; --gold:#f59e0b; }
+    html,body { min-height:100%; background:linear-gradient(160deg,#e0f2fe 0%,#fef9c3 55%,#fce7f3 100%);
+      color:var(--ink); font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+      -webkit-tap-highlight-color:transparent; user-select:none; }
+    #root { min-height:100vh; display:flex; flex-direction:column; }
+    button { font-family:inherit; cursor:pointer; border:none; background:none; touch-action:manipulation; }
+    @keyframes popIn { from{opacity:0;transform:scale(.85)} to{opacity:1;transform:scale(1)} }
+    @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+    @keyframes pulse { from{opacity:1} to{opacity:.45} }
+    .header { display:flex; align-items:center; justify-content:space-between; gap:8px;
+      padding:10px 16px; background:rgba(255,255,255,.85); border-bottom:3px solid var(--accent); }
+    .header .title { font-size:1rem; font-weight:800; color:var(--accent); }
+    .header .team-score { font-size:1rem; font-weight:800; }
+    .header .team-score .score-num { color:var(--gold); font-size:1.2rem; }
+    .header .timer { font-size:1.15rem; font-weight:800; color:var(--accent); min-width:54px; text-align:right; }
+    .header .timer.danger { color:var(--danger); animation:pulse .5s infinite alternate; }
+    .player-bar { display:flex; justify-content:center; gap:14px; padding:10px 12px 2px; flex-wrap:wrap; }
+    .player-card { display:flex; align-items:center; gap:10px; padding:8px 16px; border-radius:999px;
+      background:var(--card); border:3px solid #e2e8f0; min-width:150px; }
+    .player-card.turn { border-color:var(--gold); box-shadow:0 0 0 3px #fde68a; }
+    .player-card .avatar { width:36px; height:36px; border-radius:50%; color:#fff; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center; font-weight:800; }
+    .player-card .name { font-size:.9rem; font-weight:700; }
+    .player-card .pts { font-size:.78rem; color:var(--gold); font-weight:800; }
+    .player-card .status-icon { font-size:1.1rem; margin-left:auto; }
+    .progress-bar { display:flex; align-items:center; gap:8px; padding:10px 16px 0; }
+    .progress-bar .track { flex:1; height:10px; border-radius:999px; background:rgba(255,255,255,.8); overflow:hidden; }
+    .progress-bar .fill { height:100%; border-radius:999px; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .4s; }
+    .progress-bar .label { font-size:.8rem; font-weight:700; color:var(--dim); white-space:nowrap; }
+    .stage { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+      padding:14px 16px 22px; animation:popIn .25s ease; }
+    .badge { padding:4px 16px; border-radius:999px; background:var(--accent); color:#fff;
+      font-size:.82rem; font-weight:800; margin-bottom:12px; }
+    .big-text { font-size:1.35rem; font-weight:800; text-align:center; line-height:1.45; margin-bottom:14px; max-width:560px; }
+    .feedback { margin-top:12px; font-size:1rem; font-weight:800; text-align:center; min-height:1.4em; max-width:560px; }
+    .status-line { margin-top:8px; font-size:.92rem; font-weight:700; color:var(--dim); text-align:center; }
+    .options-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; width:100%; max-width:520px; }
+    .option-btn { padding:16px 14px; border-radius:18px; background:var(--card); border:3px solid #e2e8f0;
+      color:var(--ink); font-size:1.08rem; font-weight:800; text-align:center; transition:all .15s; box-shadow:0 4px 0 #e2e8f0; }
+    .option-btn:hover:not(:disabled){ border-color:var(--accent); transform:translateY(-2px); }
+    .option-btn.correct{ border-color:var(--success); background:#dcfce7; color:var(--success); }
+    .option-btn.wrong{ border-color:var(--danger); background:#fee2e2; color:var(--danger); opacity:.65; }
+    .option-btn:disabled{ cursor:default; }
+    .lobby,.result-screen { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+      padding:24px; text-align:center; animation:popIn .3s ease; }
+    .lobby-icon,.result-icon { font-size:4.2rem; margin-bottom:12px; animation:bounce 1.6s ease-in-out infinite; }
+    .lobby-title,.result-title { font-size:1.7rem; font-weight:900; color:var(--accent); margin-bottom:8px; }
+    .lobby-subtitle,.result-subtitle { font-size:.98rem; color:var(--dim); font-weight:600; margin-bottom:22px; line-height:1.55; }
+    .lobby-players { display:flex; gap:22px; margin-bottom:22px; flex-wrap:wrap; justify-content:center; }
+    .lobby-player { width:92px; }
+    .lobby-player .avatar-lg { width:60px; height:60px; border-radius:50%; color:#fff; font-size:1.5rem; font-weight:800;
+      display:flex; align-items:center; justify-content:center; margin:0 auto 8px; border:3px solid #fff; box-shadow:0 4px 14px rgba(0,0,0,.15); }
+    .lobby-player .pname { font-size:.85rem; font-weight:800; word-break:break-word; }
+    .lobby-player .pstatus { font-size:.72rem; color:var(--dim); font-weight:700; }
+    .big-btn { padding:15px 42px; border-radius:999px; font-size:1.05rem; font-weight:900; color:#fff;
+      background:linear-gradient(135deg,var(--accent),var(--accent2)); box-shadow:0 6px 0 rgba(0,0,0,.18); }
+    .big-btn:active{ transform:scale(.97); }
+    .result-stats { display:flex; gap:14px; margin-bottom:28px; flex-wrap:wrap; justify-content:center; }
+    .result-stat { padding:16px 20px; border-radius:20px; background:var(--card); border:3px solid #e2e8f0; min-width:104px; }
+    .result-stat .num { font-size:1.8rem; font-weight:900; }
+    .result-stat .label { font-size:.75rem; color:var(--dim); font-weight:700; margin-top:4px; }
+    .result-buttons { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+    .result-btn { padding:13px 30px; border-radius:999px; font-size:.98rem; font-weight:900; }
+    .result-btn.primary{ background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; box-shadow:0 5px 0 rgba(0,0,0,.18); }
+    .result-btn.secondary{ background:var(--card); color:var(--ink); border:3px solid #e2e8f0; }
+    .toast { position:fixed; top:16px; left:50%; z-index:999; transform:translateX(-50%) translateY(-70px);
+      transition:transform .3s ease; padding:11px 22px; border-radius:999px; background:var(--ink); color:#fff;
+      font-size:.9rem; font-weight:800; box-shadow:0 8px 24px rgba(0,0,0,.3); max-width:92vw; text-align:center; }
+    .toast.show{ transform:translateX(-50%) translateY(0); }
+    .clue-card { background:var(--card); border:3px solid var(--accent); border-radius:24px;
+      padding:18px 22px; text-align:center; max-width:540px; width:100%;
+      box-shadow:0 10px 24px rgba(0,0,0,.12); margin-bottom:14px; }
+    .clue-emoji { font-size:2.6rem; line-height:1.15; }
+    .clue-main { font-size:1.18rem; font-weight:800; line-height:1.5; margin-top:6px; }
+    .clue-sub { margin-top:8px; font-size:.95rem; font-weight:700; color:var(--dim); line-height:1.55; }
+
+    .grid-board { display:grid; grid-template-columns:repeat(5,54px); gap:5px;
+      margin-bottom:12px; }
+    .cell { width:54px; height:54px; border-radius:12px; background:rgba(255,255,255,.85);
+      border:2px solid #bae6fd; display:flex; align-items:center; justify-content:center;
+      font-size:1.7rem; }
+    .cell.target { background:#fef3c7; border-color:var(--gold); }
+    .cmd-btns { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+    .cmd-btn { width:66px; height:60px; border-radius:16px; background:var(--card);
+      border:3px solid var(--accent); font-size:1.5rem; font-weight:900; color:var(--ink);
+      box-shadow:0 4px 0 var(--accent); }
+    .cmd-btn:hover:not(:disabled){ transform:translateY(-2px); }
+    .cmd-btn:disabled{ opacity:.45; cursor:default; }
+
+    @media (max-width:480px){ .big-text{font-size:1.15rem} .player-card{min-width:132px;padding:7px 12px} }
+
+    /* Màn thấp (~550px): nén header/player/stage/lobby theo chiều cao để
+       nút chính (BẮT ĐẦU / đáp án) nằm trong khung, không phải cuộn.
+       Chỉ áp khi iframe thấp, màn thường giữ nguyên. */
+    @media (max-height:640px){
+      .header{padding:6px 12px}
+      .header .title{font-size:.9rem}
+      .header .team-score{font-size:.88rem}
+      .header .timer{font-size:1rem;min-width:44px}
+      .player-bar{padding:6px 8px 0;gap:8px}
+      .player-card{min-width:0;padding:4px 11px;gap:7px;border-width:2px}
+      .player-card .avatar{width:26px;height:26px;font-size:.8rem}
+      .player-card .name{font-size:.8rem}
+      .player-card .pts{font-size:.68rem}
+      .progress-bar{padding:6px 12px 0}
+      .stage{padding:8px 12px 10px;justify-content:flex-start}
+      .badge{padding:3px 12px;margin-bottom:7px;font-size:.76rem}
+      .big-text{font-size:1.02rem;margin-bottom:8px;line-height:1.35}
+      .options-grid{gap:8px}
+      .option-btn{padding:10px;font-size:.98rem;border-radius:14px}
+      .feedback{margin-top:6px;font-size:.92rem}
+      .status-line{margin-top:5px;font-size:.84rem}
+      .clue-card{padding:10px 14px;border-radius:18px;margin-bottom:8px}
+      .clue-emoji{font-size:1.8rem}
+      .clue-main{font-size:1rem;margin-top:3px;line-height:1.35}
+      .clue-sub{margin-top:4px;font-size:.84rem;line-height:1.4}
+      .lobby,.result-screen{padding:12px 16px;justify-content:flex-start}
+      .lobby-icon,.result-icon{font-size:2.5rem;margin-bottom:5px}
+      .lobby-title,.result-title{font-size:1.32rem;margin-bottom:4px}
+      .lobby-subtitle,.result-subtitle{font-size:.88rem;margin-bottom:11px;line-height:1.4}
+      .lobby-players{gap:16px;margin-bottom:11px}
+      .lobby-player .avatar-lg{width:44px;height:44px;font-size:1.1rem;margin-bottom:4px}
+      .big-btn{padding:12px 38px;font-size:1rem}
+      .result-stats{gap:9px;margin-bottom:14px}
+      .result-stat{padding:10px 14px;min-width:88px}
+      .result-stat .num{font-size:1.35rem}
+    }
+
+    @media (max-height:640px){
+      .grid-board{grid-template-columns:repeat(5,42px);gap:4px;margin-bottom:7px}
+      .cell{width:42px;height:42px;font-size:1.3rem;border-radius:9px}
+      .cmd-btn{width:56px;height:48px;font-size:1.25rem}
+    }
+
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <div class="toast" id="toast"></div>
+  <script>
+    (function() {
+      'use strict';
+
+      var root = document.getElementById('root');
+      var state = {
+        screen:'lobby', teamScore:0, gameOver:false, coopMode:false, aiActive:true,
+        player1:{ name:'Bạn', score:0, color:'#3b82f6' },
+        player2:{ name:'AI Bot', score:0, color:'#ec4899' },
+        _userId:null, _isHost:null, pendingMoves:[]
+      };
+      function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+      function toast(msg){ var t=document.getElementById('toast'); if(!t) return;
+        t.textContent=msg; t.classList.add('show');
+        setTimeout(function(){ t.classList.remove('show'); },2200); }
+      function postToParent(type,data){ try{ window.parent.postMessage({type:type,data:data||{}},'*'); }catch(e){} }
+
+      // Coop 2 máy: seed chung theo sessionId (FNV+mulberry32) để hai máy
+      // sinh nội dung giống hệt; nước đi qua bridge trang cha
+      // ('game-move' -> socket room coop -> 'opponent-move').
+      var _coopSeed=null,_coopRng=null,_remoteStart=false;
+      function coopRandom(){ if(!_coopRng) return Math.random();
+        _coopRng|=0; _coopRng=(_coopRng+0x6D2B79F5)|0;
+        var t=Math.imul(_coopRng^(_coopRng>>>15),1|_coopRng);
+        t=(t+Math.imul(t^(t>>>7),61|t))^t;
+        return ((t^(t>>>14))>>>0)/4294967296; }
+      function resetCoopRng(){ _coopRng=_coopSeed; }
+      function shuffleCoop(arr){ var a=arr.slice();
+        for(var i=a.length-1;i>0;i--){ var j=Math.floor(coopRandom()*(i+1));
+          var tmp=a[i]; a[i]=a[j]; a[j]=tmp; } return a; }
+      function randIntCoop(min,max){ return min+Math.floor(coopRandom()*(max-min+1)); }
+      function applyCoopInit(d){ if(!d) return;
+        if(d.sessionId){ var h=2166136261,s=String(d.sessionId);
+          for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); }
+          _coopSeed=h|0; }
+        if(d.playMode==='multiplayer'||d.opponent){ state.coopMode=true; state.aiActive=false;
+          var n=d.opponent&&(d.opponent.acceptedByName||d.opponent.name);
+          if(n) state.player2.name=n; } }
+      function emitCoopMove(move){ if(state.coopMode) postToParent('game-move',move); }
+      function emitCoopStart(){ resetCoopRng();
+        if(!_remoteStart) emitCoopMove({kind:'start'});
+        _remoteStart=false; }
+      // Lượt đầu thuộc chủ phòng; chưa biết vai (chơi một mình) thì mình đi trước.
+      function iAmFirst(){ return state._isHost!==false; }
+      function updateScores(){ state.teamScore=state.player1.score+state.player2.score;
+        var team=document.getElementById('team-score'); if(team) team.textContent=state.teamScore;
+        var s1=document.getElementById('p1-score'); if(s1) s1.textContent='⭐ '+state.player1.score;
+        var s2=document.getElementById('p2-score'); if(s2) s2.textContent='⭐ '+state.player2.score; }
+      function playerCard(p,num,isTurn,icon){
+        return '<div class="player-card'+(isTurn?' turn':'')+'">'+
+        '<div class="avatar" style="background:'+p.color+';">'+esc((p.name||'?')[0])+'</div>'+
+        '<div><div class="name" id="p'+num+'-name">'+esc(p.name)+'</div>'+
+        '<div class="pts" id="p'+num+'-score">⭐ '+p.score+'</div></div>'+
+        '<div class="status-icon" id="p'+num+'-icon">'+icon+'</div></div>'; }
+      function headerHtml(icon,title,timerText){
+        return '<div class="header"><div class="title">'+icon+' '+title+'</div>'+
+        '<div class="team-score">🏆 Đội: <span class="score-num" id="team-score">'+state.teamScore+'</span></div>'+
+        '<div class="timer" id="timer-display">'+(timerText||'')+'</div></div>'; }
+      function renderLobby(icon,title,subtitle,meta){
+        var p2Status=state.coopMode?'✅ Đồng đội sẵn sàng':'🤖 Chơi cùng AI Bot';
+        var modeText=(state.coopMode?'Chế độ: Đồng đội 2 người':'Chế độ: Chơi một mình với AI Bot')+' • '+meta;
+        // Lobby đã hiện thì CHỈ cập nhật chữ tại chỗ, không thay DOM:
+        // init/coop-role/partner-joined đến muộn (handleInit cha bất đồng bộ)
+        // mà render lại sẽ thay node nút BẮT ĐẦU giữa mousedown/mouseup,
+        // click đầu tiên rơi mất (no-op), phải bấm lần hai mới vào ván.
+        if(document.getElementById('btn-start')&&document.querySelector('.lobby')){
+          var setT=function(id,v){ var el=document.getElementById(id); if(el) el.textContent=v; };
+          setT('p1-avatar-lobby',(state.player1.name||'?')[0]);
+          setT('p1-name-lobby',state.player1.name);
+          setT('p2-avatar-lobby',(state.player2.name||'?')[0]);
+          setT('p2-name',state.player2.name);
+          setT('p2-status-lobby',p2Status);
+          setT('lobby-mode','🎮 '+modeText);
+          return; }
+        root.innerHTML='<div class="lobby"><div class="lobby-icon">'+icon+'</div>'+
+        '<div class="lobby-title">'+title+'</div>'+
+        '<div class="lobby-subtitle">'+subtitle+'</div>'+
+        '<div class="lobby-players">'+
+        '<div class="lobby-player"><div class="avatar-lg" id="p1-avatar-lobby" style="background:linear-gradient(135deg,#60a5fa,#3b82f6);">'+esc((state.player1.name||'?')[0])+'</div>'+
+        '<div class="pname" id="p1-name-lobby">'+esc(state.player1.name)+'</div><div class="pstatus">✅ Sẵn sàng</div></div>'+
+        '<div class="lobby-player"><div class="avatar-lg" id="p2-avatar-lobby" style="background:linear-gradient(135deg,#f472b6,#ec4899);">'+esc((state.player2.name||'?')[0])+'</div>'+
+        '<div class="pname" id="p2-name">'+esc(state.player2.name)+'</div><div class="pstatus" id="p2-status-lobby">'+p2Status+'</div></div></div>'+
+        '<div id="lobby-mode" style="font-size:.85rem;color:var(--dim);font-weight:700;margin-bottom:18px;">🎮 '+modeText+'</div>'+
+        '<button class="big-btn" id="btn-start">▶ BẮT ĐẦU</button></div>';
+        document.getElementById('btn-start').onclick=function(){ startGame(false); }; }
+      function renderResult(icon,subtitle,stats){
+        root.innerHTML='<div class="result-screen"><div class="result-icon">'+icon+'</div>'+
+        '<div class="result-title">Kết thúc!</div>'+
+        '<div class="result-subtitle">'+subtitle+'</div>'+
+        '<div class="result-stats">'+stats.map(function(s){
+          return '<div class="result-stat"><div class="num" style="color:'+s[2]+';">'+s[0]+
+          '</div><div class="label">'+s[1]+'</div></div>'; }).join('')+'</div>'+
+        '<div class="result-buttons"><button class="result-btn secondary" id="btn-home">🏠 Menu</button>'+
+        '<button class="result-btn primary" id="btn-replay">🔄 Chơi lại</button></div></div>';
+        document.getElementById('btn-home').onclick=function(){ state.screen='lobby'; render(); };
+        document.getElementById('btn-replay').onclick=function(){ startGame(false); }; }
+      function finishGame(correct,total){
+        state.screen='result'; updateScores();
+        if(!state.gameOver){ state.gameOver=true;
+          postToParent('game-over',{ score:state.teamScore, correct:correct||0,
+            totalQuestions:total||0, timeUsed:0,
+            coinReward:Math.floor(state.teamScore/10) }); }
+        render(); }
+      function nameOf(v){ if(!v) return ''; if(typeof v==='string') return v;
+        return v.acceptedByName||v.name||v.playerName||''; }
+      function setPartner(name){ state.coopMode=true; state.aiActive=false;
+        if(name) state.player2.name=name;
+        var el=document.getElementById('p2-name'); if(el) el.textContent=state.player2.name;
+        if(state.screen==='lobby') render(); else render(); }
+      // Game đăng ký handler nước đi đồng đội qua biến này.
+      var onPartnerMove=null;
+      window.addEventListener('message',function(e){
+        if(!e.data||typeof e.data!=='object') return;
+        var d=e.data.data||{};
+        if(e.data.type==='init'){
+          state._userId=d.userId||null;
+          if(d.playerName) state.player1.name=d.playerName;
+          if(d.players&&d.players.length>=2){ var pn=nameOf(d.players[1]);
+            if(pn&&pn!==state.player1.name){ state.player2.name=pn;
+              state.coopMode=true; state.aiActive=false; } }
+          applyCoopInit(d); render();
+        } else if(e.data.type==='multiplayer-start'||e.data.type==='invite-accepted'){
+          applyCoopInit({sessionId:d.sessionId,opponent:d.opponent,playMode:'multiplayer'});
+          setPartner(nameOf(d.opponent));
+        } else if(e.data.type==='opponent-move'){
+          var om=d;
+          if(om.kind==='coop-role'){ state._isHost=om.isHost;
+            if(state.screen==='playing') render(); return; }
+          if(om.playerId&&state._userId&&String(om.playerId)===String(state._userId)) return;
+          if(om.kind==='partner-joined'){ setPartner(om.playerName||om.name||om.partnerName||''); return; }
+          state.coopMode=true; state.aiActive=false;
+          if(om.playerName) state.player2.name=om.playerName;
+          if(om.kind==='start'){ if(state.screen!=='playing') startGame(true); return; }
+          if(onPartnerMove) onPartnerMove(om);
+        } });
+
+      var ROUNDS=6, ROUND_TIME=90;
+
+      // Lưới 5x5: robot 🤖 đến ngôi sao ⭐, tránh đá 🪨.
+      // Bản đồ sinh bằng coopRandom + kiểm tra có đường đi (BFS) nên
+      // hai máy luôn giống hệt và luôn giải được.
+      var SIZE=5, MAX_MOVES=24;
+      var DIRS={up:[0,-1,'⬆️','lên'],down:[0,1,'⬇️','xuống'],
+        left:[-1,0,'⬅️','trái'],right:[1,0,'➡️','phải']};
+      var rs={ x:0, y:0 };
+      function key(x,y){ return x+','+y; }
+      function hasPath(start,target,rocks){
+        var seen={}, queue=[start]; seen[key(start[0],start[1])]=1;
+        while(queue.length){ var cur2=queue.shift();
+          if(cur2[0]===target[0]&&cur2[1]===target[1]) return true;
+          for(var d in DIRS){ var nx=cur2[0]+DIRS[d][0], ny=cur2[1]+DIRS[d][1];
+            if(nx<0||ny<0||nx>=SIZE||ny>=SIZE) continue;
+            if(seen[key(nx,ny)]||rocks[key(nx,ny)]) continue;
+            seen[key(nx,ny)]=1; queue.push([nx,ny]); } }
+        return false; }
+      function buildRounds(){ var out=[];
+        for(var r=0;r<ROUNDS;r++){ var map=null, guard=0;
+          while(!map&&guard++<200){
+            var start=[randIntCoop(0,SIZE-1),randIntCoop(0,SIZE-1)];
+            var target=[randIntCoop(0,SIZE-1),randIntCoop(0,SIZE-1)];
+            var dist=Math.abs(start[0]-target[0])+Math.abs(start[1]-target[1]);
+            if(dist<4) continue;
+            var rocks={}, nRock=randIntCoop(3,5), tries=0;
+            while(Object.keys(rocks).length<nRock&&tries++<40){
+              var rx=randIntCoop(0,SIZE-1), ry=randIntCoop(0,SIZE-1);
+              if((rx===start[0]&&ry===start[1])||(rx===target[0]&&ry===target[1])) continue;
+              rocks[key(rx,ry)]=1; }
+            if(hasPath(start,target,rocks))
+              map={start:start,target:target,rocks:Object.keys(rocks)}; }
+          out.push(map); }
+        return out; }
+      function initRoundState(){ var c=cur(); rs={ x:c.start[0], y:c.start[1] }; }
+      function timeoutMsg(){ return '⏱️ Hết giờ! Robot chưa tới ngôi sao. '+
+        'Hãy lên kế hoạch đường đi trước khi ra lệnh nhé!'; }
+      function gameApply(payload,isMine){ var c=cur(), d=DIRS[payload.dir];
+        var nx=rs.x+d[0], ny=rs.y+d[1];
+        var rocks={}; c.rocks.forEach(function(k){ rocks[k]=1; });
+        if(nx<0||ny<0||nx>=SIZE||ny>=SIZE){
+          g.feedback='🧱 Robot đụng tường phía '+d[3]+'! Mất lượt, thử hướng khác nhé.';
+        } else if(rocks[key(nx,ny)]){
+          g.feedback='🪨 Phía '+d[3]+' có đá chắn! Robot không qua được, mất lượt.';
+        } else { rs.x=nx; rs.y=ny; addScore(isMine,20);
+          if(nx===c.target[0]&&ny===c.target[1]){ addScore(isMine,150);
+            state.player1.score+=50; state.player2.score+=50; updateScores();
+            endRound(true,'🎉 Robot đã tới ngôi sao! Hai kỹ sư lập trình thật ăn ý.');
+            return; }
+          var dist=Math.abs(nx-c.target[0])+Math.abs(ny-c.target[1]);
+          g.feedback='🤖 Robot đi '+d[3]+'. Còn cách ngôi sao '+dist+' ô nữa.'; }
+        if(g.moveIdx+1>=MAX_MOVES)
+          endRound(false,'🔋 Robot hết pin sau '+MAX_MOVES+' lệnh! Lần sau đi đường ngắn hơn nhé.'); }
+      function gameBotPayload(){ var c=cur();
+        var rocks={}; c.rocks.forEach(function(k){ rocks[k]=1; });
+        // BFS tìm bước đi ngắn nhất tới đích.
+        var prev={}, queue=[[rs.x,rs.y]]; prev[key(rs.x,rs.y)]=null;
+        while(queue.length){ var cur2=queue.shift();
+          if(cur2[0]===c.target[0]&&cur2[1]===c.target[1]) break;
+          for(var d in DIRS){ var nx=cur2[0]+DIRS[d][0], ny=cur2[1]+DIRS[d][1];
+            if(nx<0||ny<0||nx>=SIZE||ny>=SIZE) continue;
+            if(prev[key(nx,ny)]!==undefined||rocks[key(nx,ny)]) continue;
+            prev[key(nx,ny)]={from:key(cur2[0],cur2[1]),dir:d}; queue.push([nx,ny]); } }
+        var node=key(c.target[0],c.target[1]), firstDir=null, guard=0;
+        while(prev[node]&&guard++<50){ firstDir=prev[node].dir; node=prev[node].from; }
+        if(firstDir&&Math.random()<0.85) return {dir:firstDir};
+        var dirs=Object.keys(DIRS);
+        return {dir:dirs[Math.floor(Math.random()*dirs.length)]}; }
+      function renderPlaying(){ var c=cur(); if(!c){ finishGame(g.correctCount,ROUNDS); return; }
+        var rocks={}; c.rocks.forEach(function(k){ rocks[k]=1; });
+        var cells='';
+        for(var y=0;y<SIZE;y++) for(var x=0;x<SIZE;x++){
+          var content='', cls='cell';
+          if(x===rs.x&&y===rs.y) content='🤖';
+          else if(x===c.target[0]&&y===c.target[1]){ content='⭐'; cls+=' target'; }
+          else if(rocks[key(x,y)]) content='🪨';
+          cells+='<div class="'+cls+'">'+content+'</div>'; }
+        var btns=Object.keys(DIRS).map(function(d){
+          return '<button class="cmd-btn" data-dir="'+d+'" title="Đi '+DIRS[d][3]+'"'+
+            ((myTurn()&&!g.evaluated)?'':' disabled')+'>'+DIRS[d][2]+'</button>'; }).join('');
+        var html='<div class="grid-board">'+cells+'</div>'+
+          '<div class="cmd-btns">'+btns+'</div>';
+        root.innerHTML=turnChrome('🤖 Ra lệnh cho robot',html);
+        document.querySelectorAll('.cmd-btn').forEach(function(btn){
+          btn.onclick=function(){ doMove({dir:btn.dataset.dir}); }; });
+        updateScores(); }
+
+      var g={ round:0, rounds:[], timer:ROUND_TIME, timerInt:null, aiTimeout:null,
+        moveIdx:0, evaluated:false, correctCount:0, feedback:'', graceUsed:false };
+      function render(){
+        if(state.screen==='lobby') renderLobby('🤖','Kỹ Sư Robot',
+          'Hai kỹ sư thay phiên ra lệnh!<br>Điều khiển robot tránh đá, đến đích ngôi sao.','6 bản đồ • 90 giây/bản đồ');
+        else if(state.screen==='playing') renderPlaying();
+        else renderResult('🤖','Đội đưa robot về đích {c}/{t} bản đồ!'.replace('{c}',g.correctCount).replace('{t}',ROUNDS),
+          [[state.teamScore,'Điểm đội','var(--gold)'],[g.correctCount,'Bản đồ đã về đích','var(--success)'],
+           [ROUNDS-g.correctCount,'Bản đồ chưa xong','var(--danger)'],
+           [Math.floor(state.teamScore/10),'Xu nhận được','var(--accent)']]);
+      }
+      function cur(){ return g.rounds[g.round]||null; }
+      // Lượt chẵn thuộc chủ phòng, lượt lẻ thuộc khách; một mình thì
+      // mình đi lượt chẵn, AI Bot đi lượt lẻ.
+      function myTurn(){ if(g.evaluated) return false;
+        return ((g.moveIdx%2)===0)===iAmFirst(); }
+      function addScore(isMine,pts){ if(isMine) state.player1.score+=pts;
+        else state.player2.score+=pts; updateScores(); }
+      function startGame(remote){ if(state.screen==='playing') return;
+        _remoteStart=!!remote; emitCoopStart();
+        g.rounds=buildRounds(); g.round=0; g.correctCount=0;
+        state.player1.score=0; state.player2.score=0; state.gameOver=false;
+        state.pendingMoves=[];
+        state.screen='playing'; startRound(); }
+      function startRound(){ g.moveIdx=0; g.evaluated=false; g.feedback='';
+        g.graceUsed=false; g.timer=ROUND_TIME; initRoundState(); render();
+        startTimer(); scheduleBot(); drainPending(); }
+      function startTimer(){ clearInterval(g.timerInt);
+        g.timerInt=setInterval(function(){ g.timer=Math.max(0,g.timer-0.25);
+          var el=document.getElementById('timer-display');
+          if(el){ el.textContent=Math.ceil(g.timer)+'s';
+            el.className='timer'+(g.timer<=10?' danger':''); }
+          if(g.timer<=0) onTimeout(); },250); }
+      function onTimeout(){ if(g.evaluated||state.screen!=='playing') return;
+        // Chỉ máy của người đang tới lượt (hoặc chơi một mình) mới phát
+        // tín hiệu hết giờ để hai máy kết thúc vòng giống nhau; máy kia
+        // chờ thêm 5 giây phòng khi tín hiệu đến chậm.
+        if(!state.coopMode||myTurn()||g.graceUsed){
+          clearInterval(g.timerInt);
+          emitCoopMove({kind:'timeout',round:g.round});
+          endRound(false,timeoutMsg());
+        } else { g.graceUsed=true; g.timer=5; } }
+      function scheduleBot(){ clearTimeout(g.aiTimeout);
+        if(state.coopMode||!state.aiActive||g.evaluated||myTurn()) return;
+        g.aiTimeout=setTimeout(function(){ if(state.screen!=='playing'||g.evaluated||myTurn()) return;
+          var p=gameBotPayload(); if(p) applyMove(p,false); },1400+Math.random()*1600); }
+      function doMove(payload){ if(!myTurn()||state.screen!=='playing') return;
+        var move={kind:'move',round:g.round,move:g.moveIdx};
+        for(var k in payload) move[k]=payload[k];
+        emitCoopMove(move);
+        applyMove(payload,true); }
+      function applyMove(payload,isMine){ if(g.evaluated) return;
+        gameApply(payload,isMine);
+        if(!g.evaluated){ g.moveIdx++; render(); scheduleBot(); drainPending(); } }
+      function drainPending(){ var again=true;
+        while(again&&!g.evaluated){ again=false;
+          for(var i=0;i<state.pendingMoves.length;i++){ var m=state.pendingMoves[i];
+            if(m.round===g.round&&m.move===g.moveIdx){
+              state.pendingMoves.splice(i,1); applyMove(m,false); again=true; break; } } } }
+      function endRound(success,feedback){ if(g.evaluated) return;
+        g.evaluated=true; clearInterval(g.timerInt); clearTimeout(g.aiTimeout);
+        if(success) g.correctCount++;
+        g.feedback=feedback; render(); toast(feedback);
+        setTimeout(function(){ g.round++;
+          if(g.round>=ROUNDS) finishGame(g.correctCount,ROUNDS); else startRound(); },3200); }
+      onPartnerMove=function(om){
+        if(om.kind==='timeout'){ if(om.round===g.round&&!g.evaluated){
+          clearInterval(g.timerInt); endRound(false,timeoutMsg()); } return; }
+        if(om.kind!=='move') return;
+        if(om.round===g.round&&om.move===g.moveIdx) applyMove(om,false);
+        else if(om.round>g.round||(om.round===g.round&&om.move>g.moveIdx))
+          state.pendingMoves.push(om); };
+      function turnChrome(badge,stageHtml){
+        return headerHtml('🤖','Kỹ Sư Robot',Math.ceil(g.timer)+'s')+
+        '<div class="player-bar">'+playerCard(state.player1,1,myTurn(),myTurn()?'🎯':'⏳')+
+        playerCard(state.player2,2,!myTurn()&&!g.evaluated,(!myTurn()&&!g.evaluated)?'🎯':'⏳')+'</div>'+
+        '<div class="progress-bar"><div class="track"><div class="fill" style="width:'+
+          Math.round((g.round+1)/ROUNDS*100)+'%"></div></div>'+
+        '<div class="label">Bản đồ '+(g.round+1)+'/'+ROUNDS+'</div></div>'+
+        '<div class="stage"><div class="badge">'+badge+'</div>'+stageHtml+
+        '<div class="status-line">'+(g.evaluated?'':(myTurn()?'🎯 Lượt của bạn!':
+          '⏳ Lượt của '+esc(state.player2.name)+'...'))+'</div>'+
+        '<div class="feedback">'+esc(g.feedback)+'</div></div>'; }
+      window.__coopTest={state:state,g:g,startGame:startGame,doMove:doMove,
+        applyPartnerMove:function(om){ if(onPartnerMove) onPartnerMove(om); },myTurn:myTurn};
+
+      render();
+      postToParent('ready');
+    })();
+  </script>
+</body>
+</html>
