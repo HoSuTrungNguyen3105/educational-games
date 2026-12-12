@@ -1,0 +1,1 @@
+import{z as e}from"./index-CMHLBtOD.js";async function t(t){return e(t)}export{t};
