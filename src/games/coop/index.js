@@ -23,6 +23,17 @@ import rhythmCoopHtml from "./rhythm-coop/RhythmCoop.html?raw";
 import towerCoopHtml from "./tower-coop/TowerCoop.html?raw";
 import cipherCoopHtml from "./cipher-coop/CipherCoop.html?raw";
 
+import labCoopHtml from "./lab-coop/LabCoop.html?raw";
+import vietnamMapCoopHtml from "./vietnam-map-coop/VietnamMapCoop.html?raw";
+import astroCoopHtml from "./astro-coop/AstroCoop.html?raw";
+import plantDoctorCoopHtml from "./plant-doctor-coop/PlantDoctorCoop.html?raw";
+import fractionChefCoopHtml from "./fraction-chef-coop/FractionChefCoop.html?raw";
+import animalRescueCoopHtml from "./animal-rescue-coop/AnimalRescueCoop.html?raw";
+import letterDetectiveCoopHtml from "./letter-detective-coop/LetterDetectiveCoop.html?raw";
+import bridgeCoopHtml from "./bridge-coop/BridgeCoop.html?raw";
+import duetCoopHtml from "./duet-coop/DuetCoop.html?raw";
+import robotCoopHtml from "./robot-coop/RobotCoop.html?raw";
+
 const COOP_HTML_BY_FILE = {
   "coop/math-coop.html": mathCoopHtml,
   "coop/memory-team.html": memoryTeamHtml,
@@ -38,6 +49,16 @@ const COOP_HTML_BY_FILE = {
   "coop/rhythm-coop.html": rhythmCoopHtml,
   "coop/tower-coop.html": towerCoopHtml,
   "coop/cipher-coop.html": cipherCoopHtml,
+  "coop/lab-coop.html": labCoopHtml,
+  "coop/vietnam-map-coop.html": vietnamMapCoopHtml,
+  "coop/astro-coop.html": astroCoopHtml,
+  "coop/plant-doctor-coop.html": plantDoctorCoopHtml,
+  "coop/fraction-chef-coop.html": fractionChefCoopHtml,
+  "coop/animal-rescue-coop.html": animalRescueCoopHtml,
+  "coop/letter-detective-coop.html": letterDetectiveCoopHtml,
+  "coop/bridge-coop.html": bridgeCoopHtml,
+  "coop/duet-coop.html": duetCoopHtml,
+  "coop/robot-coop.html": robotCoopHtml,
 };
 
 /** HTML của game coop theo fileName của template, hoặc null nếu không phải. */

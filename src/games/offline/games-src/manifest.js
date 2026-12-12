@@ -81,6 +81,20 @@ export const OFFLINE_GAME_MANIFEST = [
   // lái xe leo đèo dốc, giữ thăng bằng và về đích càng xa càng tốt.
   { id: 'dua-xe-deo-doc', name: 'Đua Xe Đèo Dốc', tag: 'Đua xe', grad: 'from-red-400 to-orange-500', engine: 'standalone', thumbnail: 'dua-xe-deo-doc.png', file: 'src/games/offline/dua-xe-deo-doc.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
 
+  // Thêm 2026-12-12: 10 game offline mới (hứng sao, né thiên thạch,
+  // ghép bóng, đua thuyền giấy, trồng cây, bắt bướm, xếp gạch màu,
+  // câu cá số, leo núi chữ, vườn thú mini).
+  { id: 'star-catcher', name: "Hứng Sao", tag: "Phản xạ", grad: 'from-indigo-400 to-purple-600', engine: 'standalone', file: 'src/games/offline/star-catcher.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'meteor-dodge', name: "Né Thiên Thạch", tag: "Phản xạ", grad: 'from-indigo-500 to-slate-800', engine: 'standalone', file: 'src/games/offline/meteor-dodge.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'shadow-match', name: "Ghép Bóng", tag: "Quan sát", grad: 'from-violet-400 to-purple-600', engine: 'standalone', file: 'src/games/offline/shadow-match.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'paper-boat-race', name: "Đua Thuyền Giấy", tag: "Đua tốc độ", grad: 'from-sky-400 to-blue-600', engine: 'standalone', file: 'src/games/offline/paper-boat-race.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'tree-grower', name: "Trồng Cây Xanh", tag: "Thiên nhiên", grad: 'from-green-400 to-emerald-600', engine: 'standalone', file: 'src/games/offline/tree-grower.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'butterfly-net', name: "Bắt Bướm Vườn Hoa", tag: "Phản xạ", grad: 'from-pink-400 to-rose-500', engine: 'standalone', file: 'src/games/offline/butterfly-net.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'color-bricks', name: "Xếp Gạch Màu", tag: "Màu sắc", grad: 'from-orange-400 to-red-500', engine: 'standalone', file: 'src/games/offline/color-bricks.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'number-fishing', name: "Câu Cá Số", tag: "Tính nhẩm", grad: 'from-cyan-400 to-teal-600', engine: 'standalone', file: 'src/games/offline/number-fishing.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'letter-climb', name: "Leo Núi Chữ", tag: "Chữ cái", grad: 'from-amber-400 to-orange-600', engine: 'standalone', file: 'src/games/offline/letter-climb.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'mini-zoo', name: "Vườn Thú Mini", tag: "Động vật", grad: 'from-lime-400 to-green-600', engine: 'standalone', file: 'src/games/offline/mini-zoo.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+
   // School_mission KHÔNG thuộc offline — xem route /school-mission và src/games/school_mission/
 ];
 
