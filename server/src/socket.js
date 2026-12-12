@@ -802,10 +802,25 @@ export function initSocket(httpServer) {
       }
     });
 
-    socket.on(EVENTS.COOP_MOVE, (data = {}) => {
+    socket.on(EVENTS.COOP_MOVE, async (data = {}) => {
       const { sessionId, move } = data;
       if (!sessionId || !move || typeof move !== "object") return;
-      if (!socket.data.coopSessions?.has(sessionId)) return;
+      if (!socket.data.coopSessions?.has(sessionId)) {
+        // Nước đi tới TRƯỚC COOP_JOIN: socket vừa nối lại (tự phục hồi danh
+        // tính) mà client đã bấm BẮT ĐẦU trong lúc ngắt — emit bị đệm và
+        // xả trước khi join kịp xử lý. Trước đây bỏ lặng nên start không
+        // bao giờ tới đồng đội, khách đứng lobby mãi (test live 12/12:
+        // phụ huynh thấy đủ 2 người, học sinh chơi một mình). Tự đăng ký
+        // lại nếu đúng host/guest của session rồi relay như thường.
+        const userId = socket.data.user?.sub || socket.data.playerId;
+        if (!userId) return;
+        try {
+          const session = await gameSessionService.getSession(sessionId);
+          if (!session || session.status === "finished") return;
+          if (session.hostUserId !== userId && session.guestUserId !== userId) return;
+          registerCoopPresence(io, socket, session, true);
+        } catch { return; }
+      }
       // Ghi nhớ start để phát lại cho đồng đội vào muộn (xem COOP_JOIN).
       if (move.kind === "start") {
         coopStarted.set(sessionId, {

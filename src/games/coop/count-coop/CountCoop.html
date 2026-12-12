@@ -228,7 +228,7 @@
           for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
           _coopSeed = h | 0;
         }
-        if (d.playMode === 'multiplayer' || d.opponent) {
+        if (d.playMode === 'multiplayer' || d.opponent || d.sessionId) {
           state.coopMode = true;
           state.aiActive = false;
           var n = d.opponent && (d.opponent.acceptedByName || d.opponent.name);

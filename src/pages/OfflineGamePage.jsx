@@ -67,7 +67,7 @@ const HTML_LOADERS_BY_ID = Object.fromEntries(
  * Mở file .html trực tiếp (không có iframe) thì không có class → game giữ
  * nguyên nút riêng của nó.
  */
-const EMBEDDED_SNIPPET = `<style>html.gq-embedded #homeBackBtn,html.gq-embedded .bar>.back{display:none!important}html.gq-embedded #app{padding-top:56px!important}html.gq-embedded .sq#back{top:64px!important}</style><script>try{if(window.parent&&window.parent!==window)document.documentElement.classList.add("gq-embedded")}catch(e){}</script>`;
+const EMBEDDED_SNIPPET = `<style>html.gq-embedded #homeBackBtn,html.gq-embedded .bar>.back{display:none!important}html.gq-embedded body{padding-top:56px!important;box-sizing:border-box}html.gq-embedded #app{padding-top:8px!important}html.gq-embedded .sq#back{top:64px!important}</style><script>try{if(window.parent&&window.parent!==window)document.documentElement.classList.add("gq-embedded")}catch(e){}</script>`;
 
 /**
  * Cầu "ghi tiến độ NGAY" từ app xuống game.

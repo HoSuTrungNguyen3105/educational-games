@@ -218,10 +218,13 @@ export async function apiFetch(path, options = {}) {
         return apiFetch(path, { ...options, _retried401: true });
       }
     }
-    // Refresh failed - clear user and notify
-    clearStoredSessionToken();
-    clearCurrentUser();
-    window.dispatchEvent(new Event("edu-auth-expired"));
+    // Refresh thất bại vì phiên thật sự hết hạn (refreshAuth đã xoá user
+    // khi 401/403) mới dọn token + báo hết phiên; lỗi tạm thời thì giữ
+    // nguyên, request này lỗi nhưng phiên không mất.
+    if (!getCurrentUser()) {
+      clearStoredSessionToken();
+      window.dispatchEvent(new Event("edu-auth-expired"));
+    }
   }
   
   if (res.status === 204) return true;
@@ -279,7 +282,10 @@ export async function checkAuth() {
         return res.user;
       }
     } catch (e) {
-      // Not authenticated
+      // Chỉ 401/403 mới là chưa đăng nhập; lỗi mạng/5xx giữ user hiện tại
+      // thay vì đá về khách giữa chừng.
+      if (e?.status === 401 || e?.status === 403) clearCurrentUser();
+      return getCurrentUser();
     }
     clearCurrentUser();
     return null;
@@ -353,16 +359,31 @@ export async function logout() {
 /**
  * Refresh auth via BFF
  */
+let refreshPromise = null;
 export async function refreshAuth() {
-  try {
-    const res = await apiFetch("/auth/refresh", { method: "POST", _retries: 0 });
-    if (res?.user) {
-      setCurrentUser(res.user);
-      return true;
+  // Gộp mọi lượt refresh đồng thời thành MỘT: nhiều request 401 cùng lúc
+  // (thoát game → trang chủ gọi loạt API) trước đây refresh song song,
+  // lượt sau dùng refresh token đã bị lượt trước xoay → 401 → xoá phiên,
+  // học sinh thành khách 0/0, tải lại nhảy sang tài khoản khác còn cookie
+  // (test live 12/12). Chỉ xoá user khi server khẳng định 401/403; lỗi
+  // mạng/5xx là tạm thời, giữ nguyên phiên.
+  if (refreshPromise) return refreshPromise;
+  refreshPromise = (async () => {
+    try {
+      const res = await apiFetch("/auth/refresh", { method: "POST", _retries: 0 });
+      if (res?.user) {
+        setCurrentUser(res.user);
+        return true;
+      }
+      return false;
+    } catch (e) {
+      if (e?.status === 401 || e?.status === 403) clearCurrentUser();
+      return false;
+    } finally {
+      refreshPromise = null;
     }
-  } catch { /* ignore */ }
-  clearCurrentUser();
-  return false;
+  })();
+  return refreshPromise;
 }
 
 /**

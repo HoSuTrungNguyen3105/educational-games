@@ -94,13 +94,13 @@ router.post("/", authenticate, async (req, res, next) => {
 
     // 3. Try realtime delivery via socket nếu target đang online
     if (ioRef) {
-      const targetSocket = findSocketByUserId(ioRef, toUserId);
-      if (targetSocket) {
-        targetSocket.emit(EVENTS.GAME_INVITE_RECEIVED, {
+      // Phát cho MỌI socket của user (room user:<id>), không chỉ socket
+      // đầu tiên tìm thấy — socket cũ/tab khác giữ danh tính cũ sẽ nuốt
+      // mất lời mời nếu chọn trúng nó (họ lỗi chuyển tài khoản 12/12).
+      ioRef.to(`user:${toUserId}`).emit(EVENTS.GAME_INVITE_RECEIVED, {
           fromUserId, fromUsername, fromName,
           gameId, gameName, gameCode, sessionId,
         });
-      }
       // Register code for join-by-code on this io instance (mirror socket.js gameCodes)
       if (!ioRef._gameCodes) ioRef._gameCodes = new Map();
       if (gameCode) ioRef._gameCodes.set(gameCode, { gameId, hostUserId: fromUserId, sessionId, createdAt: Date.now() });
@@ -193,15 +193,12 @@ router.post("/join-by-code", authenticate, async (req, res, next) => {
     }
 
     if (ioRef && session.hostUserId !== req.user.sub) {
-      const hostSocket = findSocketByUserId(ioRef, session.hostUserId);
-      if (hostSocket) {
-        hostSocket.emit(EVENTS.GAME_INVITE_ACCEPTED, {
+      ioRef.to(`user:${session.hostUserId}`).emit(EVENTS.GAME_INVITE_ACCEPTED, {
           acceptedBy: req.user.sub,
           acceptedByName: req.user.name || req.user.username || "Phụ huynh",
           gameId: session.gameId,
           sessionId: session.id,
         });
-      }
     }
 
     sendSuccess(res, publicSession(joined), "Đã vào phòng chơi cùng bé");

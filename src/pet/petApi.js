@@ -371,7 +371,10 @@ export function petDisplayName(pet = state) {
     return custom;
   }
   try {
-    return outfitName("pet", pet?.look || pet?.lookRemote) || custom || PET_DEFAULT.name;
+    // Khách chưa có look trên hồ sơ nhưng icon vẽ từ cache diện mạo máy
+    // (vd cáo) — tên phải theo đúng con đang vẽ, không rơi về "Cún".
+    const shown = resolveOutfit(null, pet?.look || pet?.lookRemote).pet.value;
+    return outfitName("pet", shown) || custom || PET_DEFAULT.name;
   } catch {
     return custom || PET_DEFAULT.name;
   }

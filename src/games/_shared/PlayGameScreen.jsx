@@ -3,12 +3,13 @@ import { useTemplate } from '../../lib/hooks.js'
 import { TemplateThumb } from '../../components/ui'
 import AiExplainTrigger from '../../components/ai/AiExplainTrigger.jsx'
 import { AnswerExplain } from './shared.jsx'
-import { uid } from '../../services/api.js'
+import { uid, gameService } from '../../services/api.js'
 
 export default function PlayGameScreen({ game, questions, onFinish }) {
   const [idx, setIdx] = useState(0);
   const q = questions[idx];
-  const [timeLeft, setTimeLeft] = useState(q.timeLimit);
+  const [timeLeft, setTimeLeft] = useState(q?.timeLimit || 30);
+  const [correctAnswer, setCorrectAnswer] = useState(null);
   const [selected, setSelected] = useState(null);
   const [revealed, setRevealed] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
@@ -25,7 +26,7 @@ export default function PlayGameScreen({ game, questions, onFinish }) {
 
   if (playIdRef.current === null) playIdRef.current = uid('play');
 
-  useEffect(() => { setTimeLeft(q.timeLimit); setSelected(null); setRevealed(false); setAiOpen(false); }, [idx]);
+  useEffect(() => { setTimeLeft(q?.timeLimit || 30); setSelected(null); setRevealed(false); setAiOpen(false); setCorrectAnswer(null); }, [idx]);
 
   useEffect(() => {
     if (revealed || aiOpen) return;
@@ -50,9 +51,22 @@ export default function PlayGameScreen({ game, questions, onFinish }) {
     }, delayMs);
   }
 
-  function handleAnswer(optionId) {
-    if (revealed) return;
-    const isCorrect = optionId === q.correctAnswer;
+  async function handleAnswer(optionId) {
+    if (revealed || !q) return;
+    // Câu hỏi phía học sinh bị strip correctAnswer (chống lộ đáp án) nên
+    // chấm qua server POST /games/answer; chỉ dùng đáp án local khi có
+    // sẵn (admin/giáo viên). Trước đây so với undefined → đúng cũng sai
+    // (Quả táo Rung Chuông Vàng, test 12/12).
+    let isCorrect = q.correctAnswer != null && optionId === q.correctAnswer;
+    let revealedCorrect = q.correctAnswer ?? null;
+    if (optionId != null && q.correctAnswer == null) {
+      try {
+        const res = await gameService.answer(q.id, optionId);
+        isCorrect = !!res?.correct;
+        revealedCorrect = res?.correctAnswer ?? null;
+      } catch { /* mạng lỗi: giữ chấm local, server chấm lại khi nộp */ }
+    }
+    setCorrectAnswer(revealedCorrect);
     // Ghi lại đáp án để server chấm lại (không tin điểm phía client).
     answersRef.current.push({
       questionId: q.id,
@@ -101,13 +115,21 @@ export default function PlayGameScreen({ game, questions, onFinish }) {
     }
   }
 
+  if (!q) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center px-5 py-16 text-center">
+        <p className="font-display text-xl text-ink mb-2">{game?.name || "Trò chơi"}</p>
+        <p className="text-sm text-[#8A7C63]">Game này chưa có câu hỏi nào. Bé quay lại sau nhé!</p>
+      </div>
+    );
+  }
   const pct = (timeLeft / q.timeLimit) * 100;
   const progressColor = pct > 50 ? "#1B998B" : pct > 20 ? "#F4B942" : "#E4572E";
 
   return (
     <div className="flex-1 flex flex-col px-5 md:px-8 py-6 max-w-2xl mx-auto w-full">
       <div className="flex items-center justify-between mb-6">
-        <span className="font-mono text-xs text-[#8A7C63]">Câu {idx + 1}/{questions.length}</span>
+        <span className="font-mono text-xs text-[#8A7C63]">{game?.name ? `${game.name} · ` : ""}Câu {idx + 1}/{questions.length}</span>
         <span className="flex items-center gap-2">
           <TemplateThumb thumbnail={tpl?.thumbnail} name={tpl?.name} ring={tpl ? tpl.ring : "#F4B942"} size={30} />
           <span className="font-display text-ink">{score} điểm</span>
@@ -125,7 +147,7 @@ export default function PlayGameScreen({ game, questions, onFinish }) {
           {q.options.map((o, i) => {
             let stateCls = "border-ink/12 hover:border-ticket/50";
             if (revealed) {
-              if (o.id === q.correctAnswer) stateCls = "border-teal bg-teal/10";
+              if (o.id === correctAnswer) stateCls = "border-teal bg-teal/10";
               else if (o.id === selected) stateCls = "border-ticket bg-ticket/10";
               else stateCls = "border-ink/10 opacity-50";
             } else if (o.id === selected) stateCls = "border-ticket bg-ticket/10";
@@ -134,7 +156,7 @@ export default function PlayGameScreen({ game, questions, onFinish }) {
                 className={`text-left px-5 py-4 rounded-2xl border-2 transition font-body text-base flex items-center gap-3 ${stateCls}`}>
                 <span className="w-7 h-7 rounded-full border-2 border-current flex items-center justify-center text-xs font-mono flex-shrink-0">{String.fromCharCode(65 + i)}</span>
                 <span className="flex-1">{o.content}</span>
-                {revealed && o.id === q.correctAnswer && <span>✅</span>}
+                {revealed && o.id === correctAnswer && <span>✅</span>}
                 {revealed && o.id === selected && o.id !== q.correctAnswer && <span>❌</span>}
               </button>
             );
@@ -142,8 +164,8 @@ export default function PlayGameScreen({ game, questions, onFinish }) {
         </div>
         {revealed && (
           <>
-          <p className={`text-center mt-5 font-display text-lg ${selected === q.correctAnswer ? "text-teal" : "text-ticket"}`}>
-            {selected === q.correctAnswer ? "Chính xác! 🎉" : selected === null ? "Hết giờ! ⏰" : "Chưa đúng rồi 😅"}
+          <p className={`text-center mt-5 font-display text-lg ${selected === correctAnswer ? "text-teal" : "text-ticket"}`}>
+            {selected === correctAnswer ? "Chính xác! 🎉" : selected === null ? "Hết giờ! ⏰" : "Chưa đúng rồi 😅"}
           </p>
           <AnswerExplain q={q} />
           <div className="mt-4 flex justify-center">
