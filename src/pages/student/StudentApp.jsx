@@ -790,7 +790,7 @@ function WaitingRoomScreen({ game, playerName, onStart, userAuth, onUserLogin, o
             ? <>Chơi cùng đồng đội hoặc AI Bot trong "{game.name}" — bấm Vào chơi khi sẵn sàng nhé!</>
             : <>Chờ giáo viên bắt đầu trò chơi "{game.name}"</>}</p>
           <div className="note-card p-5 mb-6">
-            <p className="text-xs font-mono text-[#8A7C63] uppercase mb-3">{presencePlayers ? presencePlayers.length : others.length + 1} người đã tham gia{connected && <span className="ml-2 text-teal">● realtime</span>}</p>
+            <p className="text-xs font-mono text-[#8A7C63] uppercase mb-3">{Math.max(presencePlayers?.length || 0, others.length + 1)} người đã tham gia{connected && <span className="ml-2 text-teal">● realtime</span>}</p>
             <div className="flex flex-wrap gap-2 justify-center">
               <span className="px-3 py-1.5 rounded-full bg-ticket/10 text-ticket text-sm font-semibold">{playerName} (bạn)</span>
               {presenceOthers

@@ -200,7 +200,18 @@ function coopPresencePayload(sessionId) {
     : [];
   // Chủ phòng trước, khách sau — thứ tự ổn định cho UI.
   players.sort((a, b) => (a.role === "host" ? 0 : 1) - (b.role === "host" ? 0 : 1));
-  return { sessionId, players, count: players.length };
+  const started = coopStarted.get(sessionId) || null;
+  return {
+    sessionId, players, count: players.length,
+    // Trạng thái đã bắt đầu đi kèm presence: guest đang ở sảnh mà lỡ
+    // nước start relay (test live Render 13/12 phòng 9MRSYJ: presence
+    // đủ 2 người, host vào câu 1, guest kẹt sảnh) vẫn nhận được start
+    // qua presence kế tiếp và tự vào ván.
+    started: !!started,
+    startMove: started?.move || null,
+    startedBy: started?.by || null,
+    startedByName: started?.byName || null,
+  };
 }
 
 function emitCoopPresence(io, sessionId) {
@@ -834,12 +845,21 @@ export function initSocket(httpServer) {
           byName: socket.data.user?.name || "Bạn", at: Date.now(),
         });
       }
-      socket.to(`coop:${sessionId}`).emit(EVENTS.COOP_MOVE, {
+      const payload = {
         ...move,
         sessionId,
         playerId: socket.data.user?.sub || socket.data.playerId,
         playerName: socket.data.user?.name || socket.data.playerId || "Bạn",
-      });
+      };
+      if (move.kind === "start") {
+        // Phát cho CẢ room (kể cả người gửi — game phía host đã ở màn
+        // playing nên tự bỏ qua) + presence kèm started: hai đường độc
+        // lập đưa guest vào ván, một đường lỡ vẫn còn đường kia.
+        io.to(`coop:${sessionId}`).emit(EVENTS.COOP_MOVE, payload);
+        emitCoopPresence(io, sessionId);
+      } else {
+        socket.to(`coop:${sessionId}`).emit(EVENTS.COOP_MOVE, payload);
+      }
     });
 
     // Rời session coop tường minh (thoát hẳn khỏi phòng/ván).
