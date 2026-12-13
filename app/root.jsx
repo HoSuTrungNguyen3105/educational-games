@@ -49,6 +49,7 @@ export const links = () => [
 // để không nháy sáng, (3) cấu hình Tailwind CDN (màu qua CSS var để chế
 // độ Tối chỉ đổi biến).
 const HEAD_SCRIPTS = `
+(function(){if(location.hostname!=='hosutrungnguyen3105.github.io')return;try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}}catch(e){}location.replace('https://educational-games-lp4z.onrender.com/educational-games/'+location.search+location.hash);})();
 (function(){var vp=document.querySelector('meta[name="viewport"]');if(!vp)return;var isIOS=/iPhone|iPad|iPod/.test(navigator.platform)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));if(isIOS&&/Macintosh/.test(navigator.userAgent)){vp.setAttribute('content','width=1024, initial-scale=0.33');}})();
 (function(){try{if(window.localStorage.getItem('eduplay-theme')==='dark'){document.documentElement.dataset.theme='dark';}}catch(e){}})();
 `;
