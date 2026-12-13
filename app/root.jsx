@@ -3,20 +3,59 @@ import AppErrorBoundary from "../src/components/AppErrorBoundary.jsx";
 import indexCss from "../src/index.css?url";
 import adminCss from "../src/styles/admin.css?url";
 
+// <head> của bản SSR phải khớp index.html (bản vite SPA/Pages): Tailwind
+// CDN + config, font, script theme/iOS chạy TRƯỚC khi trang vẽ. Thiếu
+// Tailwind CDN là toàn bộ class utility mất tác dụng (app chưa build
+// Tailwind tĩnh — rủi ro đã ghi từ đợt 1). Đường dẫn asset dùng tiền tố
+// basename /educational-games để khớp vite base + BFF_BASE_PATH.
+const BASE = "/educational-games";
+
 export const meta = () => [
   { charset: "utf-8" },
   { title: "Lớp Học Vui — Hội Chợ Trò Chơi Học Tập" },
   { name: "description", content: "Nền tảng trò chơi giáo dục tương tác cho học sinh - Học mà chơi, chơi mà giỏi!" },
   { name: "viewport", content: "width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content" },
   { name: "theme-color", content: "#6C3BF5" },
+  { name: "mobile-web-app-capable", content: "yes" },
+  { name: "apple-mobile-web-app-capable", content: "yes" },
+  { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
+  { name: "apple-mobile-web-app-title", content: "EduGames" },
+  { name: "application-name", content: "EduGames" },
 ];
 
 export const links = () => [
-  { rel: "icon", type: "image/svg+xml", href: "/eduplay-icon.svg" },
-  { rel: "apple-touch-icon", href: "/eduplay-icon.svg" },
+  { rel: "icon", type: "image/svg+xml", href: `${BASE}/eduplay-icon.svg` },
+  { rel: "icon", type: "image/png", sizes: "192x192", href: `${BASE}/eduplay-icon-192x192.png` },
+  { rel: "apple-touch-icon", href: `${BASE}/eduplay-icon.svg` },
+  { rel: "manifest", href: `${BASE}/manifest.webmanifest` },
   { rel: "stylesheet", href: indexCss },
   { rel: "stylesheet", href: adminCss },
+  { rel: "preconnect", href: "https://fonts.googleapis.com" },
+  { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+  {
+    rel: "stylesheet",
+    href: "https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Fredoka:wght@500;600;700&family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap",
+  },
+  {
+    rel: "preload",
+    as: "fetch",
+    crossOrigin: "anonymous",
+    href: `${BASE}/sprites/characters/star_mascot/metadata.json`,
+  },
 ];
+
+// Script inline chạy trước khi React hydrate — giữ nguyên văn index.html:
+// (1) sửa viewport iOS "Request Desktop Website", (2) áp theme Tối đã lưu
+// để không nháy sáng, (3) cấu hình Tailwind CDN (màu qua CSS var để chế
+// độ Tối chỉ đổi biến).
+const HEAD_SCRIPTS = `
+(function(){var vp=document.querySelector('meta[name="viewport"]');if(!vp)return;var isIOS=/iPhone|iPad|iPod/.test(navigator.platform)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));if(isIOS&&/Macintosh/.test(navigator.userAgent)){vp.setAttribute('content','width=1024, initial-scale=0.33');}})();
+(function(){try{if(window.localStorage.getItem('eduplay-theme')==='dark'){document.documentElement.dataset.theme='dark';}}catch(e){}})();
+`;
+
+const TAILWIND_CONFIG = `
+tailwind.config={theme:{extend:{fontFamily:{display:['"Fredoka"','sans-serif'],body:['"Be Vietnam Pro"','sans-serif'],mono:['"JetBrains Mono"','monospace']},colors:{ink:'rgb(var(--rgb-ink) / <alpha-value>)',ink2:'rgb(var(--rgb-ink2) / <alpha-value>)',paper:'rgb(var(--rgb-paper) / <alpha-value>)',paper2:'rgb(var(--rgb-paper2) / <alpha-value>)',ticket:'#E4572E',gold:'#F4B942',teal:'#1B998B',pink:'#FF6F91'}}}};
+`;
 
 export function Layout({ children }) {
   return (
@@ -24,6 +63,9 @@ export function Layout({ children }) {
       <head>
         <Meta />
         <Links />
+        <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPTS }} />
+        <script src="https://cdn.tailwindcss.com" />
+        <script dangerouslySetInnerHTML={{ __html: TAILWIND_CONFIG }} />
       </head>
       <body>
         {children}
@@ -35,8 +77,8 @@ export function Layout({ children }) {
 }
 
 export default function App() {
-  // Boundary ngoai cung nhu src/main.jsx hien tai: app khong bao gio
-  // trang trang ke ca khi render lan dau loi.
+  // Boundary ngoài cùng như src/main.jsx: app không bao giờ trắng trang
+  // kể cả khi render lần đầu lỗi (kể cả phía server SSR).
   return (
     <AppErrorBoundary>
       <Outlet />

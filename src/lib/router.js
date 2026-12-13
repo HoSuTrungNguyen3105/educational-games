@@ -204,6 +204,9 @@ const COMPILED_ROUTES = ROUTES.map(({ name, pattern }) => ({
 
 // ─── Parse Route ───────────────────────────────────────────────
 export function parseRoute() {
+  // SSR (Render): server không có window/hash — render trang chủ, client
+  // hydrate xong useEffect đọc hash thật và chuyển đúng route.
+  if (typeof window === "undefined") return { name: "home", params: {} };
   const hash = (window.location.hash || "").replace(/^#/, "") || "/";
   let path = hash.split("?")[0].split("#")[0]; // bỏ query/hash nếu có
 
@@ -240,6 +243,7 @@ export function parseRoute() {
 
 // ─── Navigate ──────────────────────────────────────────────────
 export function navigate(path) {
+  if (typeof window === "undefined") return;
   const target = String(path).startsWith("#") ? String(path) : `#${String(path).replace(/^\/?/, "/")}`;
   if (window.location.hash !== target) window.location.hash = target;
   window.scrollTo({ top: 0, behavior: 'instant' });

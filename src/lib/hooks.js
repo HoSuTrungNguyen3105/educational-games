@@ -194,7 +194,8 @@ export function useMediaQuery(query) {
     return () => mql.removeEventListener("change", onChange);
   }, [query]);
   const getSnapshot = useCallback(() => window.matchMedia(query).matches, [query]);
-  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  // Server snapshot = false (SSR không có matchMedia); client hydrate rồi cập nhật.
+  return useSyncExternalStore(subscribe, getSnapshot, () => false);
 }
 
 /**

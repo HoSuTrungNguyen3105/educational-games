@@ -13,6 +13,8 @@ package-lock.json
 package.json
 dist
 dist-ssr
+# React Router SSR build (build/client + build/server) — sinh lúc deploy
+build
 *.local
 .env
 .env.*

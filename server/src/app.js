@@ -68,6 +68,7 @@ import { createBffApp, connectBffSessions, config as bffConfig } from "../bff/in
 import { verifyToken } from "./services/authService.js";
 import { getRoleIdentity } from "./services/permissionService.js";
 import { isAllowedOrigin } from "./services/refreshTokenService.js";
+import { mountSsr } from "./ssr.js";
 
 const app = express();
 
@@ -262,6 +263,11 @@ app.use(createBffApp({ embedded: true }));
 connectBffSessions().catch((e) => {
   console.error("[BFF] Không kết nối được session store (BFF login sẽ lỗi, API vẫn chạy):", e.message);
 });
+
+// SSR React Router (đợt 4): gắn SAU /api + BFF, TRƯỚC 404 handler.
+// Không có build SSR thì mountSsr trả false và frontend dist SPA của BFF
+// (ở trên) phục vụ như cũ — rollback không cần sửa code.
+await mountSsr(app, bffConfig.basePath || "/educational-games");
 
 app.use((req, res) => {
   sendError(res, `Không tìm thấy endpoint: ${req.method} ${req.path}`, 404);
