@@ -2,10 +2,12 @@ import { useState, useEffect } from "react";
 import { Smartphone } from "lucide-react";
 
 function getIsInstalled() {
+  if (typeof window === "undefined") return false; // SSR
   return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
 }
 
 function getWasDismissed() {
+  if (typeof localStorage === "undefined") return false; // SSR
   return localStorage.getItem("pwa-install-dismissed") === "1";
 }
 

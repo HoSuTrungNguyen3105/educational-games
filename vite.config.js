@@ -1,6 +1,17 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { reactRouter } from '@react-router/dev/vite'
 import { VitePWA } from 'vite-plugin-pwa'
+
+// Một vite.config.js phục vụ HAI đường build:
+//   - `vite build` (GitHub Pages / dist SPA — đường rollback, giữ nguyên)
+//   - `react-router build` (Render SSR, đợt 2–4 migration): CLI React
+//     Router tự nạp config này và đòi plugin reactRouter() trong plugins.
+// Nhận diện theo argv của tiến trình CLI thay vì biến môi trường để
+// Windows (dev:rr) và Render (build:rr) chạy giống nhau, không cần
+// cross-env. Khi build RR thì KHÔNG gắn @vitejs/plugin-react riêng —
+// reactRouter() đã tự lo React (gắn cả hai gây cảnh báo/trùng transform).
+const IS_REACT_ROUTER = process.argv.some((a) => /react-router/.test(a))
 import fs from 'fs'
 import path from 'path'
 import { execSync } from 'child_process'
@@ -70,7 +81,7 @@ proxy: {
     },
   },
   plugins: [
-    react(),
+    ...(IS_REACT_ROUTER ? [reactRouter()] : [react()]),
     {
       name: 'build-version-file',
       generateBundle() {
@@ -115,6 +126,10 @@ proxy: {
       }
     },
     VitePWA({
+      // Build RR xuất client vào build/client (không phải dist) — không
+      // khai outDir thì SW sinh vào dist/ rỗng, precache 0 file và
+      // /educational-games/sw.js 404 trên Render.
+      outDir: IS_REACT_ROUTER ? 'build/client' : 'dist',
       registerType: 'autoUpdate',
       // Đăng ký SW thủ công trong src/main.jsx để kiểm soát chặt chẽ.
       // Mặc định 'auto' tự chèn thêm 1 script vào index.html -> đăng ký 2 lần.

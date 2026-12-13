@@ -4,9 +4,12 @@ services:
     runtime: node
     rootDir: server
     plan: free
-    # Build cả frontend vào dist ở gốc repo: service này phục vụ luôn
-    # frontend qua BFF embedded (xem service edu-games-bff cũ — đã gộp).
-    buildCommand: npm install && cd .. && npm install && npm run build
+    # Đợt 2–4 migration (13/12/2026): build frontend React Router SSR
+    # (build/client + build/server ở gốc repo); server/src/ssr.js gắn SSR
+    # vào cùng tiến trình API/BFF/socket — một origin duy nhất, bỏ Pages.
+    # ROLLBACK: đổi buildCommand về `npm run build` (vite SPA dist) và
+    # đặt SSR_ENABLED=0 → BFF phục vụ dist như cũ, Pages vẫn chạy.
+    buildCommand: npm install && cd .. && npm install && npm run build:rr
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
@@ -19,6 +22,10 @@ services:
       # (chéo origin — Lax sẽ bị trình duyệt chặn không gửi cookie).
       - key: BFF_BASE_PATH
         value: /educational-games
+      # SSR React Router: 1 = bật (mặc định khi có build), 0 = tắt khẩn
+      # cấp quay về dist SPA mà không cần deploy lại code.
+      - key: SSR_ENABLED
+        value: "1"
       - key: BFF_COOKIE_SAMESITE
         value: none
       - key: SOCKET_CORS_ORIGINS

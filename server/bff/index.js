@@ -100,6 +100,10 @@ function registerRoutes(app, prefix) {
  * Máy local chưa build thì không có dist → bỏ qua, dev vẫn chạy qua Vite.
  */
 function serveFrontend(app, basePrefix) {
+  // Có build SSR React Router thì SSR (server/src/ssr.js) sở hữu frontend;
+  // dist SPA chỉ còn là fallback rollback khi chưa build SSR/SSR tắt.
+  const ssrBuild = path.resolve(__dirname, "../../build/server/index.js");
+  if (process.env.SSR_ENABLED !== "0" && fs.existsSync(ssrBuild)) return false;
   const distDir = path.resolve(__dirname, "../../dist");
   if (!fs.existsSync(path.join(distDir, "index.html"))) return false;
 

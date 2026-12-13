@@ -1,9 +1,12 @@
-import { type RouteConfig, route } from "@react-router/dev/routes";
+import { type RouteConfig, index, route } from "@react-router/dev/routes";
 
-// Đơt 1: mot route catch-all duy nhat render nguyen App cu (src/App.jsx)
-// voi router hash tu che o ben trong — app chay y het hien tai.
-// Cac đơt sau tach dan tung nhom route trong src/lib/router.js thanh
-// route that cua React Router (them route moi TRUOC catch-all nay).
+// Đợt 2–4 migration SSR: vẫn một App cũ (src/App.jsx) với router hash tự
+// chế bên trong, nhưng nay render phía server trên Render. Cần CẢ index
+// lẫn catch-all: route "*" không khớp path rỗng sau basename
+// (/educational-games/ → "/") nên trang chủ SSR ra body trống — đã tái
+// hiện local 13/12/2026. Các đợt sau tách dần từng nhóm route trong
+// src/lib/router.js thành route thật (thêm TRƯỚC catch-all này).
 export default [
-  route("*", "routes/legacy.jsx"),
+  index("routes/legacy.jsx", { id: "legacy-index" }),
+  route("*", "routes/legacy.jsx", { id: "legacy-catchall" }),
 ] satisfies RouteConfig;

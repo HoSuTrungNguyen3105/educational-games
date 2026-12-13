@@ -8,7 +8,7 @@ import { encodeSelection } from "../lib/pixelCharacters.js";
 //      trong API server, xem vite.config.js); khi deploy Pages, .env.production
 //      trỏ thẳng về BFF trên Render.
 export const BFF_BASE =
-  window.BFF_BASE_URL ||
+  (typeof window !== "undefined" && window.BFF_BASE_URL) ||
   import.meta.env.VITE_BFF_BASE ||
   "/educational-games/bff";
 
