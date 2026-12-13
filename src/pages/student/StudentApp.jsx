@@ -1,5 +1,5 @@
 import { useEffect, useState, lazy, Suspense } from 'react'
-import { uid, resultService, questionService, gameService, gameProgressService, gamePlayService, walletService, gameEventService, ticketService } from '../../services/api.js'
+import { uid, apiFetch, resultService, questionService, gameService, gameProgressService, gamePlayService, walletService, gameEventService, ticketService } from '../../services/api.js'
 import { gameResultService } from '../../services/gameResultService.js'
 import { useTemplate, useTemplates } from '../../lib/hooks.js'
 import { gameThumbnail } from '../../lib/gameThumbnail.js'
@@ -7,6 +7,7 @@ import { rankMedal } from '../../lib/utils.js'
 import { PrimaryButton, GhostButton, StampToken, TemplateThumb, Loader, ErrorState, EmptyState, Toast } from '../../components/ui'
 import { EnterCodeModal } from '../../components/EnterCodeModal.jsx'
 import ParentInviteModal from '../../components/ParentInviteModal.jsx'
+import CoopRoomInvite from '../../components/CoopRoomInvite.jsx'
 import { socket, joinCoopRoom } from '../../socket/socket.js'
 import { SOCKET_EVENTS } from '../../socket/socket.events.js'
 import { useSocketEvent, useSocketConnected } from '../../socket/socket.listeners.js'
@@ -207,6 +208,48 @@ export default function StudentApp({ initialGame, coopSession, onExit, toast, us
     }).catch(() => { });
   };
 
+  // Link mời coop (#/play/<gameId>?coop=<mã>): người nhận mở link là tự
+  // vào đúng phòng. Chưa đăng nhập thì giữ mã, hiện nút đăng nhập; đăng
+  // nhập xong effect này chạy lại và join luôn, không phải nhập mã tay.
+  const [pendingCoopCode, setPendingCoopCode] = useState(() => {
+    try {
+      const hash = window.location.hash || "";
+      const m = hash.match(/[?&]coop=([A-Za-z0-9]{4,10})/);
+      if (m) {
+        sessionStorage.setItem("edu_pending_coop_code", m[1].toUpperCase());
+        return m[1].toUpperCase();
+      }
+      return sessionStorage.getItem("edu_pending_coop_code") || null;
+    } catch { return null; }
+  });
+  const [coopJoinState, setCoopJoinState] = useState(""); // joining | error text
+  useEffect(() => {
+    if (!pendingCoopCode || !userAuth?.user) return;
+    let cancelled = false;
+    setCoopJoinState("joining");
+    apiFetch("/game-invites/join-by-code", { method: "POST", body: { code: pendingCoopCode } })
+      .then((joined) => {
+        if (cancelled) return;
+        try {
+          sessionStorage.removeItem("edu_pending_coop_code");
+          const clean = (window.location.hash || "").replace(/([?&])coop=[A-Za-z0-9]+&?/, "$1").replace(/[?&]$/, "");
+          window.history.replaceState(null, "", clean || "#/");
+        } catch { /* ignore */ }
+        setPendingCoopCode(null);
+        setCoopJoinState("");
+        handleJoinInviteByCode(joined);
+      })
+      .catch((e) => {
+        if (cancelled) return;
+        try { sessionStorage.removeItem("edu_pending_coop_code"); } catch { /* ignore */ }
+        setPendingCoopCode(null);
+        setCoopJoinState(e?.message || "Chưa vào được phòng mời này.");
+      });
+    return () => { cancelled = true; };
+    // handleJoinInviteByCode ổn định theo game hiện tại; chỉ chạy khi mã/user đổi
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingCoopCode, userAuth?.user?.id]);
+
   // Phụ huynh vào phòng từ Góc phụ huynh: ParentPage nhét phiên vào
   // sessionStorage trước khi chuyển sang /play/:id → nhận phiên ở đây.
   useEffect(() => {
@@ -389,6 +432,18 @@ export default function StudentApp({ initialGame, coopSession, onExit, toast, us
     <div className="min-h-screen bg-paper flex flex-col">
       <StudentTopBar onExit={goHome} userAuth={userAuth} pendingInvite={pendingInvite} onAcceptInvite={handleAcceptInvite} onDeclineInvite={handleDeclineInvite} />
       <main className="flex-1 flex flex-col">
+        {pendingCoopCode && !userAuth?.user && (
+          <div className="mx-4 mt-4 rounded-2xl bg-teal/10 border border-teal/30 px-4 py-3 flex flex-wrap items-center gap-3 justify-center text-center">
+            <p className="text-sm text-ink">Bạn được mời vào phòng chơi cùng nhau (mã <b className="font-mono tracking-widest">{pendingCoopCode}</b>). Đăng nhập để vào phòng nhé!</p>
+            <PrimaryButton onClick={onUserLogin}>Đăng nhập vào phòng</PrimaryButton>
+          </div>
+        )}
+        {coopJoinState === "joining" && (
+          <p className="mx-4 mt-4 text-center text-sm text-teal font-semibold">Đang vào phòng chơi cùng nhau…</p>
+        )}
+        {coopJoinState && coopJoinState !== "joining" && (
+          <p className="mx-4 mt-4 text-center text-sm text-red-600">{coopJoinState}</p>
+        )}
         {screen === "join" && <JoinGameScreen onFound={handleFound} onFoundViaCode={unlockByInvite} onInviteFound={handleJoinInviteByCode} />}
         {screen === "name" && game && !parentLocked && (
           <EnterNameScreen
@@ -749,6 +804,9 @@ function WaitingRoomScreen({ game, playerName, onStart, userAuth, onUserLogin, o
             {partnerReady && <p className="text-xs text-teal font-semibold mt-3">Đồng đội đã vào game và sẵn sàng — bấm Vào chơi nhé!</p>}
           </div>
           {!started && <PrimaryButton onClick={onStart} className="w-full inline-flex items-center justify-center gap-1.5">Vào chơi <Rocket className="w-4 h-4" /></PrimaryButton>}
+          {isCoopGame && userAuth?.user && (
+            <CoopRoomInvite game={game} coopSession={coopSession} onCoopSession={onCoopSession} />
+          )}
           <div className="text-center">{inviteBtn}</div>
           {inviteModal}
           {started && <p className="text-xs text-[#8A7C63] font-mono inline-flex items-center gap-1">{isCoopTemplate ? "Đồng đội đã bắt đầu — đang vào trò chơi..." : "Giáo viên đã bắt đầu — đang vào trò chơi..."} <Clapperboard className="w-3 h-3" /></p>}

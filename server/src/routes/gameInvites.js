@@ -112,6 +112,31 @@ router.post("/", authenticate, async (req, res, next) => {
   }
 });
 
+// POST /api/game-invites/room — tạo phòng coop + MÃ PHÒNG cho BẤT KỲ vai
+// trò nào (học sinh/phụ huynh/giáo viên/admin) để mời người khác bằng mã
+// hoặc link, không cần chọn người nhận trước. Trước đây phòng chỉ được
+// tạo khi học sinh mời phụ huynh đã liên kết, nên admin vào phòng chờ
+// không có mã/link mời ai được (Nguyên báo 13/12/2026).
+router.post("/room", authenticate, async (req, res, next) => {
+  try {
+    const { gameId, gameName } = req.body || {};
+    if (!gameId) return sendError(res, "gameId là bắt buộc", 400);
+    const gameCode = generateGameCode();
+    const session = await gameSessionService.createSession({
+      gameId, gameName, gameCode,
+      hostUserId: req.user.sub,
+      hostName: req.user.name || req.user.username || "Chủ phòng",
+    });
+    if (ioRef) {
+      if (!ioRef._gameCodes) ioRef._gameCodes = new Map();
+      ioRef._gameCodes.set(gameCode, { gameId, hostUserId: req.user.sub, sessionId: session.id, createdAt: Date.now() });
+    }
+    sendSuccess(res, publicSession(session), "Đã tạo phòng chơi cùng nhau");
+  } catch (e) {
+    next(e);
+  }
+});
+
 // ── Vào phòng bằng MÃ PHÒNG do học sinh tạo ─────────────────────────────
 // Học sinh tạo lời mời (POST / ở trên) → nhận MÃ PHÒNG 6 ký tự đưa cho
 // phụ huynh. Phụ huynh nhập mã này ở "Nhập mã game từ bé": tra cứu ở đây
@@ -133,7 +158,18 @@ async function loadSessionForJoin(code, user) {
     return { error: "Phòng chơi này đã hết hạn. Nhờ bé tạo phòng mới nhé!", status: 404 };
   }
   if (session.hostUserId !== user.sub && user.role === "parent") {
-    const linked = await parentService.isLinked(user.sub, session.hostUserId).catch(() => false);
+    // Chỉ bắt liên kết khi chủ phòng là HỌC SINH (an toàn trẻ em). Phòng
+    // do giáo viên/admin/phụ huynh tạo và gửi mã/link mời tường minh thì
+    // phụ huynh vào được bằng chính mã đó.
+    let hostRole = null;
+    try {
+      const { getCollection } = await import("../db.js");
+      const host = await getCollection("users").findOne({ id: session.hostUserId }, { projection: { role: 1 } });
+      hostRole = host?.role || null;
+    } catch { /* không tra được → giữ kiểm tra liên kết như cũ */ }
+    const linked = hostRole && hostRole !== "student"
+      ? true
+      : await parentService.isLinked(user.sub, session.hostUserId).catch(() => false);
     if (!linked) {
       return {
         error: "Bố/mẹ chưa liên kết với bé chủ phòng. Hãy liên kết bằng mã liên kết 6 số của bé ở Góc phụ huynh trước, rồi quay lại nhập mã phòng nhé!",
