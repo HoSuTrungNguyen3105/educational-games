@@ -723,7 +723,7 @@
         else if (e.data.type === 'opponent-move' && e.data.data) {
           var om = e.data.data;
           if (om.kind === 'coop-role') { state._isHost = om.isHost; return; }
-          if (om.playerId && om.playerId !== (state._userId || '')) {
+          if (!om.playerId || String(om.playerId) !== String(state._userId || '')) { // start phát lại qua ack/presence có thể thiếu playerId — vẫn phải vào ván (test live 13/12 guest kẹt sảnh)
             state.coopMode = true;
             state.player2.name = om.playerName || state.player2.name;
             if (om.kind === 'partner-joined') { if (state.screen === 'lobby') render(); return; }

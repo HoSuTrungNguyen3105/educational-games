@@ -63,6 +63,9 @@ export default function HtmlGameLoader({
   const [hudHidden, setHudHidden] = useState(false);
   // Câu trả lời game HTML báo lên (EG_ANSWER). Server sẽ chấm lại từ đây.
   const answersRef = useRef([]);
+  // Nước start gần nhất của đồng đội: iframe tải lại / lỡ nhịp postMessage
+  // thì phát lại sau init và mỗi nhịp hỏi trạng thái, guest không kẹt sảnh.
+  const lastStartRef = useRef(null);
   // playId: khóa idempotency để double-submit không cộng XP hai lần.
   // Gán lại mỗi lần game nạp (xem handleInit).
   const playIdRef = useRef(null);
@@ -232,6 +235,14 @@ export default function HtmlGameLoader({
       },
       "*"
     );
+    // Iframe vừa (tải) lại mà đồng đội đã bắt đầu: phát lại start ngay
+    // sau init, không chờ nhịp hỏi trạng thái kế tiếp.
+    if (lastStartRef.current) {
+      iframe.contentWindow.postMessage(
+        { type: "opponent-move", data: { ...lastStartRef.current, replayed: true } },
+        "*"
+      );
+    }
   }, [game, playerName, questions, players, playMode, userAuth, coopMode, coopSessionId, pendingOpponent, gameKey, gameConfig]);
 
   const postToIframe = useCallback((msg) => {
@@ -533,11 +544,16 @@ export default function HtmlGameLoader({
       // phát lại — đưa vào iframe để tự vào ván ngay (khách vào muộn).
       if (data?.kind === "coop-joined") {
         if (data.started && data.startMove) {
-          postToIframe({ type: "opponent-move", data: { ...data.startMove, sessionId: data.sessionId, replayed: true } });
+          // PHẢI kèm playerId: thiếu nó iframe Quiz/Math/Memory/Nối Từ
+          // lọc bỏ start phát lại, guest kẹt sảnh (test live 13/12).
+          const start = { ...data.startMove, sessionId: data.sessionId, playerId: data.startedBy || undefined, playerName: data.startedByName || "Bạn", replayed: true };
+          lastStartRef.current = start;
+          postToIframe({ type: "opponent-move", data: start });
         }
         return;
       }
       if (data?.kind === "coop-join-denied") return; // socket.js tự phục hồi + vào lại
+      if (data?.kind === "start") lastStartRef.current = data;
       postToIframe({ type: "opponent-move", data });
     };
 
@@ -569,7 +585,9 @@ export default function HtmlGameLoader({
       // dù presence đủ 2 người, test live Render 13/12). Game tự bỏ
       // qua nếu đã playing hoặc start là của chính mình.
       if (data?.started && data?.startMove) {
-        postToIframe({ type: "opponent-move", data: { ...data.startMove, sessionId: data.sessionId, playerId: data.startedBy, playerName: data.startedByName || "Bạn", replayed: true } });
+        const start = { ...data.startMove, sessionId: data.sessionId, playerId: data.startedBy, playerName: data.startedByName || "Bạn", replayed: true };
+        lastStartRef.current = start;
+        postToIframe({ type: "opponent-move", data: start });
       }
       const partner = data?.players?.find(p => p.name && p.name !== playerName);
       if (!partner) return;
@@ -633,7 +651,21 @@ export default function HtmlGameLoader({
     // joinCoopRoom: có ack, tự đăng ký lại khi reconnect và tự nối lại
     // với phiên BFF mới nếu server từ chối (danh tính socket cũ/ẩn danh).
     joinCoopRoom(sessionId, true);
-  }, [pendingOpponent, coopSessionId]);
+    // Tự phục hồi chủ động: start là push một chiều, lỡ một nhịp (tab bị
+    // treo, socket rớt đúng lúc host bấm, iframe tải lại) là guest kẹt
+    // sảnh mãi dù presence đủ 2 người (test live 13/12 phòng JKGUDW).
+    // Hỏi lại trạng thái mỗi 3 giây: server ack coop-joined kèm
+    // started/startMove, loader chuyển vào iframe; đồng thời phát lại
+    // start đã nhớ phòng iframe vừa tải lại mất listener. Game tự bỏ
+    // qua khi đã playing nên nhịp này vô hại trong ván.
+    const timer = setInterval(() => {
+      joinCoopRoom(sessionId, true);
+      if (lastStartRef.current) {
+        postToIframe({ type: "opponent-move", data: { ...lastStartRef.current, replayed: true } });
+      }
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [pendingOpponent, coopSessionId, postToIframe]);
 
   useEffect(() => {
     if (coopSessionId && coopOpponent) {
