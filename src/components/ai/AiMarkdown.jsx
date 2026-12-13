@@ -48,10 +48,32 @@ const components = {
   td: ({ children }) => <td className="border border-ink/15 px-1.5 py-1">{children}</td>,
 };
 
+// Model hay trả LaTeX thô "(3 \times 4)", "\(x^2\)" — học sinh đọc không
+// hiểu. Chuyển các lệnh toán phổ biến thành ký hiệu thường trước khi render
+// (không thêm thư viện KaTeX nặng cho bong bóng chat).
+const LATEX_SYMBOLS = {
+  times: "×", cdot: "·", div: "÷", pm: "±", leq: "≤", geq: "≥", neq: "≠",
+  approx: "≈", pi: "π", alpha: "α", beta: "β", theta: "θ", sqrt: "√",
+  infty: "∞", rightarrow: "→", leftarrow: "←", Rightarrow: "⇒",
+};
+export function latexToText(text) {
+  return String(text ?? "")
+    .replace(/\\\[([\s\S]*?)\\\]/g, "$1")
+    .replace(/\\\(([\s\S]*?)\\\)/g, "$1")
+    .replace(/\$\$([\s\S]*?)\$\$/g, "$1")
+    .replace(/\$([^$\n]+)\$/g, "$1")
+    .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "$1/$2")
+    .replace(/\\sqrt\{([^{}]+)\}/g, "√($1)")
+    .replace(/\\(times|cdot|div|pm|leq|geq|neq|approx|pi|alpha|beta|theta|infty|rightarrow|leftarrow|Rightarrow)\b/g,
+      (_, name) => LATEX_SYMBOLS[name] || name)
+    .replace(/\\[,;:! ]/g, " ")
+    .replace(/\\(left|right)\b/g, "");
+}
+
 export default function AiMarkdown({ children }) {
   return (
     <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
-      {String(children ?? "")}
+      {latexToText(children)}
     </ReactMarkdown>
   );
 }

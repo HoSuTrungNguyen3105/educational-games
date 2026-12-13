@@ -14,18 +14,23 @@ export default function ParentInviteModal({ game, onClose, onCreated }) {
   const gameId = game?._id?.toString() || game?.id;
   const gameName = game?.name || "trò chơi";
   const [parents, setParents] = useState(null); // null = đang tải
+  const [loadError, setLoadError] = useState(false);
   const [busyId, setBusyId] = useState(null);
   const [created, setCreated] = useState(null); // { gameCode, parentName }
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    let alive = true;
+  const loadParents = () => {
+    setParents(null);
+    setLoadError(false);
     parentApi
       .myParents()
-      .then((list) => { if (alive) setParents(Array.isArray(list) ? list : []); })
-      .catch(() => { if (alive) setParents([]); });
-    return () => { alive = false; };
-  }, []);
+      .then((list) => setParents(Array.isArray(list?.parents) ? list.parents : Array.isArray(list) ? list : []))
+      // Lỗi tải KHÔNG được nuốt thành "chưa liên kết" — bé đã liên kết mà
+      // hộp mời báo chưa liên kết (test live tối 12/12), tải lại mới đúng.
+      .catch(() => { setParents(null); setLoadError(true); });
+  };
+
+  useEffect(loadParents, []);
 
   const invite = async (parent) => {
     if (!gameId || busyId) return;
@@ -76,6 +81,14 @@ export default function ParentInviteModal({ game, onClose, onCreated }) {
             <PrimaryButton onClick={onClose} className="w-full inline-flex items-center justify-center gap-2">
               <PartyPopper className="w-4 h-4" /> Xong, chờ bố/mẹ vào phòng
             </PrimaryButton>
+          </>
+        ) : loadError ? (
+          <>
+            <p className="text-sm text-ink/70 leading-relaxed mb-5">
+              Chưa tải được danh sách phụ huynh của bé. Kiểm tra mạng rồi thử lại nhé!
+            </p>
+            <PrimaryButton onClick={loadParents} className="w-full mb-2">Thử lại</PrimaryButton>
+            <GhostButton onClick={onClose} className="w-full">Để sau</GhostButton>
           </>
         ) : parents === null ? (
           <p className="text-sm text-ink/50 py-6 inline-flex items-center gap-2">

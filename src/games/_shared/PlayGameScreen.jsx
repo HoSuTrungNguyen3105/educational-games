@@ -157,7 +157,7 @@ export default function PlayGameScreen({ game, questions, onFinish }) {
                 <span className="w-7 h-7 rounded-full border-2 border-current flex items-center justify-center text-xs font-mono flex-shrink-0">{String.fromCharCode(65 + i)}</span>
                 <span className="flex-1">{o.content}</span>
                 {revealed && o.id === correctAnswer && <span>✅</span>}
-                {revealed && o.id === selected && o.id !== q.correctAnswer && <span>❌</span>}
+                {revealed && o.id === selected && correctAnswer != null && o.id !== correctAnswer && <span>❌</span>}
               </button>
             );
           })}

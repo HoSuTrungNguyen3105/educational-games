@@ -320,6 +320,12 @@ export function initSocket(httpServer) {
     cors: {
       origin: config.socketCorsOrigins.length > 0 ? config.socketCorsOrigins : true,
       methods: ["GET", "POST"],
+      // Client bật withCredentials (cookie phiên BFF chéo origin github.io
+      // → onrender.com): thiếu credentials:true, response polling không có
+      // Access-Control-Allow-Credentials nên trình duyệt chặn handshake —
+      // socket không bao giờ nối, coop không relay start, Realtime admin
+      // kẹt "Đang kết nối…" dù API HTTP chạy (test live tối 12/12/2026).
+      credentials: true,
     },
   });
 
