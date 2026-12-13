@@ -564,6 +564,13 @@ export default function HtmlGameLoader({
     // lúc mình đã ở lobby) → thay AI Bot bằng tên thật trong iframe.
     const onPresence = (data) => {
       if (coopSessionId && data?.sessionId !== coopSessionId) return; // session cũ
+      // Host đã bắt đầu: chuyển start vào iframe qua đường presence
+      // (đường dự phòng nếu nước start relay bị lỡ — guest kẹt sảnh
+      // dù presence đủ 2 người, test live Render 13/12). Game tự bỏ
+      // qua nếu đã playing hoặc start là của chính mình.
+      if (data?.started && data?.startMove) {
+        postToIframe({ type: "opponent-move", data: { ...data.startMove, sessionId: data.sessionId, playerId: data.startedBy, playerName: data.startedByName || "Bạn", replayed: true } });
+      }
       const partner = data?.players?.find(p => p.name && p.name !== playerName);
       if (!partner) return;
       setPendingOpponent(prev => {

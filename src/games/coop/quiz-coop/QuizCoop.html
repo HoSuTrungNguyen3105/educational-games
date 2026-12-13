@@ -557,8 +557,8 @@
         questionIdx: 0,
         timer: TIMER_PER_Q,
         timerInterval: null,
-        player1: { name: 'Bạn 1', score: 0, color: '#60a5fa', answered: false, answerIdx: -1 },
-        player2: { name: 'Bạn 2', score: 0, color: '#f472b6', answered: false, answerIdx: -1 },
+        player1: { name: 'Bạn', score: 0, color: '#60a5fa', answered: false, answerIdx: -1 },
+        player2: { name: 'Đồng đội', score: 0, color: '#f472b6', answered: false, answerIdx: -1 },
         questions: [],
         streak: 0,
         totalCorrect: 0,
@@ -686,20 +686,26 @@
           };
         });
 
-        document.getElementById('btn-start').onclick = function() {
-          emitCoopStart({ subject: state.selectedSubject });
-          state.questions = getQuestions(state.selectedSubject);
-          state.screen = 'playing';
-          state.questionIdx = 0;
-          state.teamScore = 0;
-          state.streak = 0;
-          state.totalCorrect = 0;
-          state.totalWrong = 0;
-          state.player1.score = 0;
-          state.player2.score = 0;
-          state.gameOver = false;
-          startQuestion();
-        };
+        document.getElementById('btn-start').onclick = function() { beginGame(); };
+      }
+
+      // Vào ván trực tiếp, không qua click nút BẮT ĐẦU: guest nhận start
+      // từ host mà nút đã bị render lại/thay node thì click giả không
+      // ăn, guest kẹt sảnh (test live Render 13/12).
+      function beginGame() {
+        if (state.screen === 'playing') return;
+        emitCoopStart({ subject: state.selectedSubject });
+        state.questions = getQuestions(state.selectedSubject);
+        state.screen = 'playing';
+        state.questionIdx = 0;
+        state.teamScore = 0;
+        state.streak = 0;
+        state.totalCorrect = 0;
+        state.totalWrong = 0;
+        state.player1.score = 0;
+        state.player2.score = 0;
+        state.gameOver = false;
+        startQuestion();
       }
 
       function applyPartnerAnswer(om) {
@@ -1017,8 +1023,11 @@
           // bật coopMode + tên thật, tắt bot — thiếu handler này lobby kẹt
           // "vs AI Bot" và start bị emitCoopMove nuốt (test live 12/12).
           var dd = e.data.data;
+          var wasCoop = state.coopMode, prevName = state.player2.name;
           applyCoopInit({ sessionId: dd.sessionId, opponent: dd.opponent || dd, playMode: 'multiplayer' });
-          if (state.screen === 'lobby') render();
+          // Chỉ render lại khi thật sự đổi: render thừa thay node nút
+          // BẮT ĐẦU giữa mousedown/mouseup làm mất cú bấm đầu tiên.
+          if (state.screen === 'lobby' && (!wasCoop || prevName !== state.player2.name)) render();
         } else if (e.data.type === 'opponent-move' && e.data.data) {
           var om = e.data.data;
           if (om.kind === 'coop-role') { state._isHost = om.isHost; return; }
@@ -1031,8 +1040,7 @@
               if (state.screen === 'playing') return;
               if (om.subject) state.selectedSubject = om.subject;
               _remoteStart = true;
-              var sb = document.getElementById('btn-start');
-              if (sb) sb.click(); else { _remoteStart = false; }
+              beginGame();
               return;
             }
             if (om.questionIdx != null && om.questionIdx > state.questionIdx) { state._pendingPartner = om; return; }
