@@ -164,7 +164,10 @@ function App() {
 
   const skipOnboarding =
     typeof window !== "undefined" &&
-    new URLSearchParams(window.location.search).has("skipOnboarding");
+    (new URLSearchParams(window.location.search).has("skipOnboarding") ||
+      // Mở link mời coop khi chưa đăng nhập: vào thẳng trang game để
+      // đăng nhập rồi tự join phòng, không chặn bởi onboarding.
+      /[?&]coop=[A-Za-z0-9]{4,10}/.test(window.location.hash || ""));
   const needOnboarding = !user && !kidSettings.onboarded && !skipOnboarding;
 
   const handleRegister = async (data) => {
