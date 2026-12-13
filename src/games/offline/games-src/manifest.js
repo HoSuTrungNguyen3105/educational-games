@@ -108,13 +108,13 @@ export const OFFLINE_GAME_ALIASES = {
   // Tên file gốc trước đây
   COIPhongLinh: 'spirit-realm',
   GenshinUIReplica: 'windland',
-  Excel: 'kids-spreadsheet',
+  // Excel: 'kids-spreadsheet',
   FindNumber: 'find-the-number',
   Labyrinth: 'labyrinth',
   MergeBlast: 'merge-and-blast',
   TempleRun2D: 'temple-run-2d',
   // Tên tiếng Việt trước đây
-  'bang-tinh': 'kids-spreadsheet',
+  // 'bang-tinh': 'kids-spreadsheet',
   'chem-trai-cay': 'fruit-slash',
   'hu-trai-cay': 'fruit-jar',
   'xep-khoi': 'color-blocks',

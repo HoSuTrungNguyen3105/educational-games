@@ -128,7 +128,7 @@ const TILE_COLORS = Object.fromEntries(
       "bug-smash": "#E5533D", "garden-pairs": "#EE7FA6", "apple-worm": "#F2B632",
       "parkour-3d-pro": "#2A9D8F", "plantvsanimal": "#7AC74F", "night-strike": "#C0392B",
       "windland": "#7C5CE0", "spirit-realm": "#4A72B8", "first-person-parkour": "#2AA8C8",
-      "happy-farm": "#7AC74F", "fieldrunner": "#8BC34A", "cargo": "#F2A03D", "kids-spreadsheet": "#3FA97A",
+      "happy-farm": "#7AC74F", "fieldrunner": "#8BC34A", "cargo": "#F2A03D",
       "find-the-number": "#3D6FD8", "labyrinth": "#7C5CE0", "merge-and-blast": "#F2B632", "temple-run-2d": "#2AA8C8",
     })[g.id] || "#F2B632",
   ])
