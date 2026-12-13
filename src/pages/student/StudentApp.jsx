@@ -1,4 +1,4 @@
-import { useEffect, useState, lazy, Suspense } from 'react'
+import { useEffect, useRef, useState, lazy, Suspense } from 'react'
 import { uid, apiFetch, resultService, questionService, gameService, gameProgressService, gamePlayService, walletService, gameEventService, ticketService } from '../../services/api.js'
 import { gameResultService } from '../../services/gameResultService.js'
 import { useTemplate, useTemplates } from '../../lib/hooks.js'
@@ -682,18 +682,37 @@ function WaitingRoomScreen({ game, playerName, onStart, userAuth, onUserLogin, o
   // phòng chờ của máy kia — trước đây phụ huynh bấm "Vào chơi" là chủ
   // phòng tụt về "1 người" dù đồng đội đã ở lobby (test live 11/12).
   const [presence, setPresence] = useState(null); // { sessionId, players, count }
+  const autoEnteredRef = useRef(false);
   useEffect(() => {
     if (!coopSessionId) { setPresence(null); return; }
     const joinCoop = () => joinCoopRoom(coopSessionId, false);
     const onPresence = (data) => {
       if (data?.sessionId === coopSessionId && Array.isArray(data.players)) setPresence(data);
+      // Đồng đội đã bấm BẮT ĐẦU trong lobby mà mình còn ở phòng chờ:
+      // tự vào game luôn, loader sẽ nhận start phát lại qua ack
+      // coop-joined. Trước đây guest đứng phòng chờ mãi không ai kéo vào.
+      if (data?.sessionId === coopSessionId && data.started && data.startedBy && data.startedBy !== myUserId && !autoEnteredRef.current) {
+        autoEnteredRef.current = true;
+        onStart();
+      }
+    };
+    // Ack hỏi-trạng-thái cũng mang started: lỡ presence push vẫn tự vào.
+    const onCoopAck = (data) => {
+      if (data?.sessionId === coopSessionId && data.kind === "coop-joined" && data.started && data.startedBy && data.startedBy !== myUserId && !autoEnteredRef.current) {
+        autoEnteredRef.current = true;
+        onStart();
+      }
     };
     joinCoop();
     socket.on("connect", joinCoop);
     socket.on(SOCKET_EVENTS.SESSION_PRESENCE, onPresence);
+    socket.on(SOCKET_EVENTS.COOP_MOVE, onCoopAck);
+    const timer = setInterval(joinCoop, 3000);
     return () => {
+      clearInterval(timer);
       socket.off("connect", joinCoop);
       socket.off(SOCKET_EVENTS.SESSION_PRESENCE, onPresence);
+      socket.off(SOCKET_EVENTS.COOP_MOVE, onCoopAck);
       // KHÔNG rời session khi unmount phòng chờ: bấm "Vào chơi" chuyển
       // sang lobby vẫn là cùng một người trong session (HtmlGameLoader
       // đăng ký tiếp với ready=true). Chỉ ngắt kết nối mới rời.

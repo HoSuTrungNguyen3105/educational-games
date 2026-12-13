@@ -231,12 +231,19 @@ function registerCoopPresence(io, socket, session, ready) {
   if (!members) { members = new Map(); coopPresence.set(sessionId, members); }
   const isHost = session.hostUserId === userId;
   const existing = members.get(userId);
+  // Chỉ phát presence khi thật sự đổi: client nay hỏi lại trạng thái mỗi
+  // 3 giây (tự phục hồi khi lỡ nước start), phát presence mỗi lần hỏi sẽ
+  // làm cả hai máy render lại liên tục.
+  let changed = false;
   if (existing) {
+    if (!existing.sockets.has(socket.id)) changed = true;
     existing.sockets.add(socket.id);
-    existing.name = socket.data.user?.name || existing.name;
+    const name = socket.data.user?.name || existing.name;
+    if (name !== existing.name) { existing.name = name; changed = true; }
     existing.role = isHost ? "host" : "guest";
-    if (ready) existing.ready = true; // đã vào lobby thì không tụt xuống chưa sẵn sàng
+    if (ready && !existing.ready) { existing.ready = true; changed = true; } // đã vào lobby thì không tụt xuống chưa sẵn sàng
   } else {
+    changed = true;
     members.set(userId, {
       userId,
       name: socket.data.user?.name || (isHost ? session.hostName : session.guestName) || "Bạn",
@@ -245,7 +252,7 @@ function registerCoopPresence(io, socket, session, ready) {
       sockets: new Set([socket.id]),
     });
   }
-  emitCoopPresence(io, sessionId);
+  if (changed) emitCoopPresence(io, sessionId);
 }
 
 // Socket ngắt/rời session: chỉ xoá người chơi khi không còn socket nào
@@ -789,6 +796,7 @@ export function initSocket(httpServer) {
         // Presence theo session: phòng chờ (ready=false) và lobby trong
         // game (ready=true) dùng chung một đăng ký, không mất khi chuyển
         // màn hình. Phát game:presence cho cả room + ack cho người vừa vào.
+        const wasInRoom = !!socket.data.coopSessions?.has(sessionId);
         registerCoopPresence(io, socket, session, data.ready === true);
         const started = coopStarted.get(sessionId) || null;
         socket.emit(EVENTS.COOP_MOVE, {
@@ -796,6 +804,11 @@ export function initSocket(httpServer) {
           isHost: session.hostUserId === userId,
           started: !!started,
           startMove: started?.move || null,
+          // Kèm người bắt đầu: loader chuyển start vào iframe cần playerId,
+          // thiếu nó game Quiz/Math/Memory/Nối Từ lọc bỏ start phát lại
+          // (guest kẹt sảnh dù server đã ghi nhận ván bắt đầu).
+          startedBy: started?.by || null,
+          startedByName: started?.byName || null,
         });
         socket.emit(EVENTS.COOP_MOVE, {
           sessionId, kind: "coop-role", isHost: session.hostUserId === userId,
@@ -808,11 +821,15 @@ export function initSocket(httpServer) {
             playerId: started.by, playerName: started.byName || "Bạn",
           });
         }
-        socket.to(`coop:${sessionId}`).emit(EVENTS.COOP_MOVE, {
-          sessionId, kind: "partner-joined",
-          playerId: userId,
-          playerName: socket.data.user?.name || "Bạn",
-        });
+        // Chỉ báo khi socket này mới vào room — client hỏi lại trạng
+        // thái mỗi 3 giây, báo mỗi lần sẽ làm lobby đồng đội render lại.
+        if (!wasInRoom) {
+          socket.to(`coop:${sessionId}`).emit(EVENTS.COOP_MOVE, {
+            sessionId, kind: "partner-joined",
+            playerId: userId,
+            playerName: socket.data.user?.name || "Bạn",
+          });
+        }
       } catch (e) {
         console.error("[socket] coop join failed:", e.message);
         deny("server-error");
