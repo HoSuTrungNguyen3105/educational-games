@@ -23,6 +23,7 @@ import DailyGiftModal from '../components/home/DailyGiftModal.jsx'
 import CheckinCard from '../components/home/CheckinCard.jsx'
 import SeasonalEventBlock from '../components/home/SeasonalEventBlock.jsx'
 import HomeCharacter from '../components/home/HomeCharacter.jsx'
+import HomeNotificationStrip from '../components/HomeNotificationStrip.jsx'
 import { useCheckin } from '../hooks/useCheckin.js'
 import { useKidSettings, ageBandLabel } from '../lib/kidSettings.js'
 import { requestNotificationPermission, onForegroundMessage, getPushSupportStatus } from '../firebase/messaging.js'
@@ -299,6 +300,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   // Tuổi/lớp do phụ huynh đặt ở trang hồ sơ → tự đồng bộ sang trang này.
   const kidSettings = useKidSettings();
   const [notifications, setNotifications] = useState([]);
+  const [dismissedNotifs, setDismissedNotifs] = useState(() => new Set());
   // Dữ liệu gộp trang chủ (/api/home): null = đang tải (các hook con nhận
   // seed "__pending__" để chờ, không gọi API riêng), false = API gộp lỗi
   // (backend cũ) → quay về gọi lẻ từng mục như trước.
@@ -689,6 +691,10 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
     }
   };
 
+  // Vào home là tải thông báo ngay để dải dưới header hiện lập tức,
+  // không chờ /api/home xong hay bấm menu/chuông (Nguyên 2026-12-14).
+  useEffect(() => { if (userAuth?.user) loadNotifications(); }, [userAuth?.user?.id]);
+
   // Refresh notifications when receiving game invite or any new notification via socket (realtime)
   useEffect(() => {
     if (!userAuth?.user) return;
@@ -803,19 +809,6 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
     } catch { /* ignore */ }
   };
 
-  const handleMarkAllAsRead = async () => {
-    try {
-      await notificationService.markAllRead();
-      loadNotifications();
-    } catch { /* ignore */ }
-  };
-
-  const handleDeleteAll = async () => {
-    try {
-      await notificationService.deleteAll();
-      setNotifications([]);
-    } catch { /* ignore */ }
-  };
 
   const lv = getLevelProgress(userCoins);
 
@@ -1240,6 +1233,15 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
             </div>
           </div>
 
+          {userAuth?.user && (
+            <HomeNotificationStrip
+              notifications={notifications}
+              dismissed={dismissedNotifs}
+              onDismiss={(id) => setDismissedNotifs((prev) => new Set(prev).add(id))}
+              onMarkRead={handleMarkAsRead}
+              onOpen={(n) => { if (!n.read) handleMarkAsRead(n.id); const dest = notifDest(n); if (dest) goTo(dest); }}
+            />
+          )}
           <div className="gq-mquick">
             {mobileQuickItems.map((item) => (
               <button key={item.key} className="gq-mquick__item" onClick={item.onPress}>
@@ -1370,7 +1372,16 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
           </div>
 
         </header>
-
+        {userAuth?.user && (
+            <HomeNotificationStrip
+              notifications={notifications}
+              dismissed={dismissedNotifs}
+              onDismiss={(id) => setDismissedNotifs((prev) => new Set(prev).add(id))}
+              onMarkRead={handleMarkAsRead}
+              onOpen={(n) => { if (!n.read) handleMarkAsRead(n.id); const dest = notifDest(n); if (dest) goTo(dest); }}
+            />
+          )}
+          
         {/* ─────────── HERO CHÀO BÉ ─────────── */}
         <section className="gq-hero" aria-label="Lời chào của Đô">
           <div className="gq-hero__art" aria-hidden="true">
@@ -1802,43 +1813,6 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
                 })}
               </div>
               <div className="gq-sheet__sep" />
-
-              {/* Thông báo */}
-              {userAuth?.user && (
-                <>
-                  <p className="px-3 pb-1 text-[11px] font-extrabold uppercase tracking-wide text-slate-400">
-                    Thông báo{unreadCount ? ` · ${unreadCount} chưa đọc` : ""}
-                  </p>
-                  {notifications.length === 0 ? (
-                    <p className="px-3 py-2 text-xs text-slate-400">Chưa có thông báo</p>
-                  ) : (
-                    <>
-                      {notifications.slice(0, 5).map((n) => (
-                        <button
-                          key={n.id}
-                          onClick={() => {
-                            if (!n.read) handleMarkAsRead(n.id);
-                            const dest = notifDest(n);
-                            if (dest) goTo(dest);
-                          }}
-                          className="gq-link"
-                          style={n.read ? { opacity: 0.55 } : undefined}
-                        >
-                          <span className="gq-link__ico"><Bell className="w-4 h-4" /></span>
-                          <span className="flex-1 min-w-0">
-                            <span className="block truncate">{n.title}</span>
-                            {/* API /notifications trả field "message" (không có "body") */}
-                            <span className="block text-[11px] font-semibold text-slate-400 truncate">{n.message || n.body || ""}</span>
-                          </span>
-                        </button>
-                      ))}
-                      <button onClick={handleMarkAllAsRead} className="gq-link text-xs text-slate-500">Đánh dấu đã đọc tất cả</button>
-                      <button onClick={handleDeleteAll} className="gq-link text-xs text-rose-500">Xoá tất cả thông báo</button>
-                    </>
-                  )}
-                  <div className="gq-sheet__sep" />
-                </>
-              )}
 
               {(userAuth?.user?.role === "admin" || userAuth?.user?.role === "teacher") && (
                 <button onClick={() => goTo("/dashboard")} className="gq-link">
