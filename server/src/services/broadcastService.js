@@ -69,9 +69,15 @@ export async function sendBroadcast(sender, { audience, classId, title, message,
   }
 
   const senderDoc = await getCollection("users").findOne({ id: sender.sub });
+  // Người gửi thuộc nhóm nhận (vd giáo viên gửi "everyone"/"all-teachers")
+  // thì nhận như mọi người, không loại ra. Người gửi NGOÀI nhóm nhận
+  // (vd admin gửi "everyone" = HS + phụ huynh + GV, không gồm admin)
+  // nhận một bản xem trước ở home để tự kiểm tra banner — bản này không
+  // tính vào recipientCount/sentCount và không đẩy push. Trước đây admin
+  // gửi xong về home không thấy banner nào (Nguyên báo 2026-12-14).
   const recipients = (await resolveRecipients({ audience, classId }))
-    .filter((u) => u.id !== sender.sub)
     .slice(0, MAX_RECIPIENTS);
+  const senderInAudience = recipients.some((u) => u.id === sender.sub);
 
   let sent = 0;
   for (const user of recipients) {
@@ -87,6 +93,20 @@ export async function sendBroadcast(sender, { audience, classId, title, message,
       data: { audience, ...(classId ? { classId } : {}) },
     });
     if (doc) sent += 1;
+  }
+  if (!senderInAudience) {
+    await createNotification({
+      toUserId: sender.sub,
+      fromUserId: sender.sub,
+      fromUsername: senderDoc?.username || "",
+      fromName: senderDoc?.name || "",
+      type: "BROADCAST",
+      title: cleanTitle,
+      message: cleanMessage,
+      link: String(link || "").trim() || undefined,
+      data: { audience, ...(classId ? { classId } : {}), selfPreview: true },
+      skipPush: true,
+    });
   }
 
   const record = {

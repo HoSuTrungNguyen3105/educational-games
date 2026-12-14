@@ -14,7 +14,7 @@ export default function HomeNotificationStrip({ notifications, onOpen, onMarkRea
   const safeIndex = Math.min(index, unread.length - 1);
   const n = unread[safeIndex];
   const move = (delta) => setIndex((safeIndex + delta + unread.length) % unread.length);
-  const text = [n.title || "Thông báo", n.message || n.body || ""].filter(Boolean).join(" — ");
+  const text = [n.data?.selfPreview ? "(Bản xem trước)" : "", n.title || "Thông báo", n.message || n.body || ""].filter(Boolean).join(" — ");
   return (
     <div
       role="status"
