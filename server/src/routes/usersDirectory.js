@@ -2,6 +2,7 @@ import { Router } from "express";
 import { authenticate } from "../middleware/auth.js";
 import { getCollection } from "../db.js";
 import { sendSuccess, buildPagination } from "../utils/response.js";
+import { listParentsOf } from "../services/parentService.js";
 
 // ── Thư mục người dùng tối thiểu: GET /api/users/directory?q= ─────────────
 // Cho các màn hình PHÍA NGƯỜI DÙNG (Tìm bạn, mời bạn chơi cùng…) tìm người
@@ -27,11 +28,21 @@ router.get("/directory", authenticate, async (req, res, next) => {
       { id: { $ne: currentUserId } },
       { $or: [{ name: regex }, { username: regex }] },
     ];
-    // Học sinh chỉ tìm thấy học sinh/giáo viên (an toàn trẻ em — mời bố/mẹ
-    // đi đường liên kết riêng). Phụ huynh/giáo viên/admin tìm được mọi vai
-    // trò để mời chơi coop trực tiếp từ phòng chờ.
+    // Học sinh chỉ tìm thấy học sinh/giáo viên + phụ huynh ĐÃ LIÊN KẾT với
+    // chính mình (parentLinks, tra mọi dạng ID qua listParentsOf) để mời
+    // bố/mẹ chơi coop từ phòng chờ — không mở phụ huynh lạ (an toàn trẻ
+    // em). Phụ huynh/giáo viên/admin tìm được mọi vai trò.
     if (req.user.role === "student") {
-      conditions.push({ role: { $in: ["student", "teacher"] } });
+      const linkedParents = await listParentsOf(currentUserId).catch(() => []);
+      const linkedParentIds = linkedParents.map((p) => p.id).filter(Boolean);
+      conditions.push({
+        $or: [
+          { role: { $in: ["student", "teacher"] } },
+          ...(linkedParentIds.length
+            ? [{ id: { $in: linkedParentIds }, role: "parent" }]
+            : []),
+        ],
+      });
     }
     const users = await getCollection("users")
       .find({ $and: conditions })
