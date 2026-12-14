@@ -11,7 +11,6 @@ import * as friendService from "./services/friendService.js";
 import * as parentService from "./services/parentService.js";
 import * as conversationService from "./services/conversationService.js";
 import { isBlockedBetween } from "./services/blockService.js";
-import { canInviteToPlay, NOT_FRIENDS_MESSAGE } from "./services/coopInviteGate.js";
 import { getSession as getBffSession } from "../bff/sessionStore.js";
 
 // Event names — PHẢI khớp với frontend src/socket/socket.events.js
@@ -599,12 +598,7 @@ export function initSocket(httpServer) {
       const fromUsername = socket.data.user?.username || "";
       const fromName = socket.data.user?.name || socket.data.playerId || "Ẩn danh";
       if (!toUserId || !gameId) return;
-      // Cổng kết bạn như HTTP /api/game-invites: chưa kết bạn (và không
-      // phải phụ huynh↔con đã liên kết) thì không gửi lời mời chơi.
-      if (!(await canInviteToPlay(socket.data.user?.sub, String(toUserId)).catch(() => false))) {
-        socket.emit(EVENTS.GAME_INVITE_SEND, { ok: false, toUserId, error: NOT_FRIENDS_MESSAGE, code: "NOT_FRIENDS" });
-        return;
-      }
+      // Chưa kết bạn vẫn mời chơi được như HTTP /api/game-invites.
 
       // Create game session
       let session = null;

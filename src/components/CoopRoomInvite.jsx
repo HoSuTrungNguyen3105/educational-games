@@ -123,8 +123,8 @@ export default function CoopRoomInvite({ game, coopSession, onCoopSession }) {
           {results.map((u) => {
             const done = invited.some((x) => x.id === u.id);
             const status = gate.statusFor(u);
-            const inviteable = gate.canInvite(u);
             const waiting = status === "pending_out" || status === "pending_parent";
+            const showFriendBtn = status !== "friends" && !u.linkedFamily;
             return (
               <div key={u.id} className="flex items-center gap-2.5 rounded-xl border border-ink/10 px-3 py-2">
                 <span className="w-8 h-8 rounded-full bg-teal/10 text-teal flex items-center justify-center font-display font-bold text-sm shrink-0">
@@ -136,23 +136,35 @@ export default function CoopRoomInvite({ game, coopSession, onCoopSession }) {
                     @{u.username}{u.role ? ` · ${ROLE_LABELS[u.role] || u.role}` : ""}
                   </span>
                 </span>
+                {showFriendBtn && (
+                  <button
+                    type="button"
+                    disabled={waiting || gate.busyId === u.id}
+                    onClick={() => gate.act(u)}
+                    className="shrink-0 rounded-lg text-xs font-bold px-3 py-1.5 disabled:opacity-50 inline-flex items-center gap-1 bg-ink/5 text-ink border border-ink/15"
+                  >
+                    {gate.busyId === u.id
+                      ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      : INVITE_BUTTON_LABELS[status] || "Kết bạn"}
+                  </button>
+                )}
                 <button
                   type="button"
-                  disabled={Boolean(invitingId) || done || waiting || gate.busyId === u.id}
-                  onClick={() => gate.act(u, inviteUser)}
-                  className={`shrink-0 rounded-lg text-xs font-bold px-3 py-1.5 disabled:opacity-50 inline-flex items-center gap-1 ${inviteable ? "bg-teal text-white" : "bg-ink/5 text-ink border border-ink/15"}`}
+                  disabled={Boolean(invitingId) || done}
+                  onClick={() => inviteUser(u)}
+                  className="shrink-0 rounded-lg text-xs font-bold px-3 py-1.5 disabled:opacity-50 inline-flex items-center gap-1 bg-teal text-white"
                 >
-                  {invitingId === u.id || gate.busyId === u.id
+                  {invitingId === u.id
                     ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     : done ? <><Check className="w-3.5 h-3.5" /> Đã mời</>
-                    : inviteable ? "Mời chơi" : INVITE_BUTTON_LABELS[status] || "Kết bạn"}
+                    : "Mời chơi"}
                 </button>
               </div>
             );
           })}
         </div>
       )}
-      <p className="text-xs text-ink/50 mt-2">Chỉ mời chơi trực tiếp được người đã kết bạn — chưa là bạn thì bấm Kết bạn trước nhé. Mã/link phòng vẫn gửi ngoài được như cũ.</p>
+      <p className="text-xs text-ink/50 mt-2">Chưa kết bạn vẫn mời chơi được — bấm Kết bạn nếu muốn kết bạn thêm. Mã/link phòng vẫn gửi ngoài được như cũ.</p>
       {gate.notice && <p className="text-xs text-teal font-semibold mt-2">{gate.notice}</p>}
       {invited.length > 0 && (
         <p className="text-xs text-teal font-semibold mt-2">

@@ -52,8 +52,8 @@ router.get("/directory", authenticate, async (req, res, next) => {
       .toArray();
     // Gắn trạng thái kết bạn + quyền mời chơi trực tiếp: chỉ bạn bè
     // (ACCEPTED) hoặc phụ huynh↔con đã liên kết mới mời chơi được ngay;
-    // còn lại giao diện hiện nút Kết bạn/Đã gửi/Chấp nhận (Nguyên chốt
-    // 14/12/2026). Backend game-invites chặn thật, đây chỉ để vẽ nút.
+    // còn lại giao diện hiện nút Kết bạn/Đã gửi/Chấp nhận song song nút
+    // Mời chơi luôn bấm được (Nguyên đổi luật 14/12/2026).
     const [relations, linkedIds] = await Promise.all([
       getRelationsMap(currentUserId, found.map((u) => u.id)).catch(() => new Map()),
       (async () => {
@@ -67,7 +67,7 @@ router.get("/directory", authenticate, async (req, res, next) => {
     const users = found.map((u) => {
       const friendStatus = relations.get(u.id) || "none";
       const linkedFamily = linkedIds.has(u.id);
-      return { ...u, friendStatus, linkedFamily, canInvite: friendStatus === "friends" || linkedFamily };
+      return { ...u, friendStatus, linkedFamily, canInvite: true };
     });
     const pagination = buildPagination({ total: users.length, keyword: q });
     sendSuccess(res, users, "success", pagination);
