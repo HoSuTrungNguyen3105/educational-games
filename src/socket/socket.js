@@ -141,3 +141,15 @@ if (typeof window !== "undefined") {
     try { socket.disconnect(); } catch { /* ignore */ }
   });
 }
+
+// Phòng chờ đủ người: một bên bấm "Bắt đầu vào chơi" thì gửi tín hiệu
+// enter để bên còn lại tự vào game luôn (server first-enter-wins +
+// presence entered làm đường dự phòng khi lỡ push).
+export function sendCoopEnter(sessionId, playerName) {
+  if (!sessionId) return;
+  ensureSocketConnected();
+  socket.emit("game:coop:move", {
+    sessionId,
+    move: { kind: "enter", instanceId: getCoopInstanceId(), playerName: playerName || undefined },
+  });
+}
