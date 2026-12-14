@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { apiFetch } from "../services/api.js";
 import { useUserSearch, ROLE_LABELS } from "../hooks/useUserSearch.js";
+import { useInviteFriendGate, INVITE_BUTTON_LABELS } from "../hooks/useInviteFriendGate.js";
 import { Copy, Check, KeyRound, Loader2, Search, UserPlus, Users } from "lucide-react";
 
 /**
@@ -27,6 +28,7 @@ export default function CoopRoomInvite({ game, coopSession, onCoopSession }) {
   const [invitingId, setInvitingId] = useState(null);
   const [invited, setInvited] = useState([]); // [{ id, name }]
   const { query, results, searching, onQueryChange } = useUserSearch();
+  const gate = useInviteFriendGate();
   const gameCode = coopSession?.gameCode || null;
 
   const createRoom = async () => {
@@ -92,7 +94,7 @@ export default function CoopRoomInvite({ game, coopSession, onCoopSession }) {
   };
 
   return (
-    <div className="note-card p-4 mt-4 text-left">
+    <div className="note-card p-4 text-left w-full">
       <p className="text-xs font-semibold uppercase tracking-wide text-[#8A7C63] mb-2 inline-flex items-center gap-1.5">
         <UserPlus className="w-3.5 h-3.5" /> Mời người chơi cùng
       </p>
@@ -120,6 +122,9 @@ export default function CoopRoomInvite({ game, coopSession, onCoopSession }) {
         <div className="mt-2 flex flex-col gap-1.5 max-h-56 overflow-y-auto">
           {results.map((u) => {
             const done = invited.some((x) => x.id === u.id);
+            const status = gate.statusFor(u);
+            const inviteable = gate.canInvite(u);
+            const waiting = status === "pending_out" || status === "pending_parent";
             return (
               <div key={u.id} className="flex items-center gap-2.5 rounded-xl border border-ink/10 px-3 py-2">
                 <span className="w-8 h-8 rounded-full bg-teal/10 text-teal flex items-center justify-center font-display font-bold text-sm shrink-0">
@@ -133,19 +138,22 @@ export default function CoopRoomInvite({ game, coopSession, onCoopSession }) {
                 </span>
                 <button
                   type="button"
-                  disabled={Boolean(invitingId) || done}
-                  onClick={() => inviteUser(u)}
-                  className="shrink-0 rounded-lg bg-teal text-white text-xs font-bold px-3 py-1.5 disabled:opacity-50 inline-flex items-center gap-1"
+                  disabled={Boolean(invitingId) || done || waiting || gate.busyId === u.id}
+                  onClick={() => gate.act(u, inviteUser)}
+                  className={`shrink-0 rounded-lg text-xs font-bold px-3 py-1.5 disabled:opacity-50 inline-flex items-center gap-1 ${inviteable ? "bg-teal text-white" : "bg-ink/5 text-ink border border-ink/15"}`}
                 >
-                  {invitingId === u.id
+                  {invitingId === u.id || gate.busyId === u.id
                     ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    : done ? <><Check className="w-3.5 h-3.5" /> Đã mời</> : "Mời chơi"}
+                    : done ? <><Check className="w-3.5 h-3.5" /> Đã mời</>
+                    : inviteable ? "Mời chơi" : INVITE_BUTTON_LABELS[status] || "Kết bạn"}
                 </button>
               </div>
             );
           })}
         </div>
       )}
+      <p className="text-xs text-ink/50 mt-2">Chỉ mời chơi trực tiếp được người đã kết bạn — chưa là bạn thì bấm Kết bạn trước nhé. Mã/link phòng vẫn gửi ngoài được như cũ.</p>
+      {gate.notice && <p className="text-xs text-teal font-semibold mt-2">{gate.notice}</p>}
       {invited.length > 0 && (
         <p className="text-xs text-teal font-semibold mt-2">
           Đã gửi lời mời tới {invited.map((u) => u.name).join(", ")} — bạn ấy bấm vào thông báo là vào đúng phòng này.

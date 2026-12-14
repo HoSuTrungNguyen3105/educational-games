@@ -2,7 +2,8 @@ import { Router } from "express";
 import { authenticate } from "../middleware/auth.js";
 import { getCollection } from "../db.js";
 import { sendSuccess, buildPagination } from "../utils/response.js";
-import { listParentsOf } from "../services/parentService.js";
+import { listParentsOf, listChildren } from "../services/parentService.js";
+import { getRelationsMap } from "../services/friendService.js";
 
 // ── Thư mục người dùng tối thiểu: GET /api/users/directory?q= ─────────────
 // Cho các màn hình PHÍA NGƯỜI DÙNG (Tìm bạn, mời bạn chơi cùng…) tìm người
@@ -44,11 +45,30 @@ router.get("/directory", authenticate, async (req, res, next) => {
         ],
       });
     }
-    const users = await getCollection("users")
+    const found = await getCollection("users")
       .find({ $and: conditions })
       .project({ _id: 0, id: 1, username: 1, name: 1, role: 1, avatarLoadout: 1 })
       .limit(10)
       .toArray();
+    // Gắn trạng thái kết bạn + quyền mời chơi trực tiếp: chỉ bạn bè
+    // (ACCEPTED) hoặc phụ huynh↔con đã liên kết mới mời chơi được ngay;
+    // còn lại giao diện hiện nút Kết bạn/Đã gửi/Chấp nhận (Nguyên chốt
+    // 14/12/2026). Backend game-invites chặn thật, đây chỉ để vẽ nút.
+    const [relations, linkedIds] = await Promise.all([
+      getRelationsMap(currentUserId, found.map((u) => u.id)).catch(() => new Map()),
+      (async () => {
+        try {
+          if (req.user.role === "student") return new Set((await listParentsOf(currentUserId)).map((x) => x.id));
+          if (req.user.role === "parent") return new Set((await listChildren(currentUserId)).map((x) => x.id));
+        } catch { /* tra lỗi → không có ngoại lệ liên kết */ }
+        return new Set();
+      })(),
+    ]);
+    const users = found.map((u) => {
+      const friendStatus = relations.get(u.id) || "none";
+      const linkedFamily = linkedIds.has(u.id);
+      return { ...u, friendStatus, linkedFamily, canInvite: friendStatus === "friends" || linkedFamily };
+    });
     const pagination = buildPagination({ total: users.length, keyword: q });
     sendSuccess(res, users, "success", pagination);
   } catch (e) {

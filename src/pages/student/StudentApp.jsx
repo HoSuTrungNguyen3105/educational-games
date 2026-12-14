@@ -798,17 +798,20 @@ function WaitingRoomScreen({ game, playerName, onStart, userAuth, onUserLogin, o
     );
   }
 
+  const showInvitePanel = isCoopGame && !!userAuth?.user;
   return (
-    <div className="flex-1 flex min-h-0">
-      {/* Game area */}
-      <div className="flex-1 flex items-center justify-center px-6 py-10 min-w-0">
-        <div className="max-w-md w-full text-center anim-pop">
-          <TemplateThumb thumbnail={ownThumb} name={tpl?.name || game.name} ring={tpl ? tpl.ring : "#F4B942"} size={80} className="mx-auto mb-5 float-slow" />
+    <div className="flex-1 flex min-h-0 overflow-y-auto">
+      {/* Phòng chờ trái + Mời người chơi cùng phải (desktop một trang,
+          không cuộn; mobile xếp dọc) — Nguyên chốt 14/12/2026. */}
+      <div className="flex-1 flex items-start lg:items-center justify-center px-4 sm:px-6 py-5 lg:py-6 min-w-0">
+        <div className={`w-full anim-pop grid gap-5 items-start ${showInvitePanel ? "max-w-5xl lg:grid-cols-[minmax(0,1fr)_380px]" : "max-w-md"}`}>
+        <div className="text-center min-w-0">
+          <TemplateThumb thumbnail={ownThumb} name={tpl?.name || game.name} ring={tpl ? tpl.ring : "#F4B942"} size={64} className="mx-auto mb-3 float-slow" />
           <h1 className="font-display text-2xl text-ink mb-1">Phòng chờ</h1>
-          <p className="text-sm text-[#8A7C63] mb-6">{isCoopTemplate
+          <p className="text-sm text-[#8A7C63] mb-4">{isCoopTemplate
             ? <>Chơi cùng đồng đội hoặc AI Bot trong "{game.name}" — bấm Vào chơi khi sẵn sàng nhé!</>
             : <>Chờ giáo viên bắt đầu trò chơi "{game.name}"</>}</p>
-          <div className="note-card p-5 mb-6">
+          <div className="note-card p-4 mb-4">
             <p className="text-xs font-mono text-[#8A7C63] uppercase mb-3">{Math.max(presencePlayers?.length || 0, others.length + 1)} người đã tham gia{connected && <span className="ml-2 text-teal">● realtime</span>}</p>
             <div className="flex flex-wrap gap-2 justify-center">
               <span className="px-3 py-1.5 rounded-full bg-ticket/10 text-ticket text-sm font-semibold">{playerName} (bạn)</span>
@@ -823,12 +826,15 @@ function WaitingRoomScreen({ game, playerName, onStart, userAuth, onUserLogin, o
             {partnerReady && <p className="text-xs text-teal font-semibold mt-3">Đồng đội đã vào game và sẵn sàng — bấm Vào chơi nhé!</p>}
           </div>
           {!started && <PrimaryButton onClick={onStart} className="w-full inline-flex items-center justify-center gap-1.5">Vào chơi <Rocket className="w-4 h-4" /></PrimaryButton>}
-          {isCoopGame && userAuth?.user && (
-            <CoopRoomInvite game={game} coopSession={coopSession} onCoopSession={onCoopSession} />
-          )}
           <div className="text-center">{inviteBtn}</div>
           {inviteModal}
           {started && <p className="text-xs text-[#8A7C63] font-mono inline-flex items-center gap-1">{isCoopTemplate ? "Đồng đội đã bắt đầu — đang vào trò chơi..." : "Giáo viên đã bắt đầu — đang vào trò chơi..."} <Clapperboard className="w-3 h-3" /></p>}
+        </div>
+        {showInvitePanel && (
+          <div className="min-w-0 lg:sticky lg:top-0">
+            <CoopRoomInvite game={game} coopSession={coopSession} onCoopSession={onCoopSession} />
+          </div>
+        )}
         </div>
       </div>
 

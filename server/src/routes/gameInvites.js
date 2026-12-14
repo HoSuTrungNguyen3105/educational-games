@@ -4,6 +4,7 @@ import * as notificationService from "../services/notificationService.js";
 import * as gameSessionService from "../services/gameSessionService.js";
 import * as parentService from "../services/parentService.js";
 import { sendSuccess, sendError } from "../utils/response.js";
+import { canInviteToPlay, NOT_FRIENDS_MESSAGE } from "../services/coopInviteGate.js";
 
 // Helper to generate code like socket.js
 function generateGameCode() {
@@ -40,6 +41,11 @@ router.post("/", authenticate, async (req, res, next) => {
 
     const fromUserId = req.user.sub;
     if (String(toUserId) === String(fromUserId)) return sendError(res, "Không thể tự mời chính mình", 400);
+    // Cổng kết bạn: mời trực tiếp theo tên chỉ khi đã kết bạn (hoặc
+    // phụ huynh↔con đã liên kết). Mã/link phòng không qua đường này.
+    if (!(await canInviteToPlay(fromUserId, String(toUserId)))) {
+      return sendError(res, NOT_FRIENDS_MESSAGE, 403, { code: "NOT_FRIENDS" });
+    }
     const fromUsername = req.user.username || "";
     const fromName = req.user.name || fromUsername || "Ẩn danh";
 

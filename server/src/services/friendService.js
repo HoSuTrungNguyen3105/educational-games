@@ -99,6 +99,32 @@ export async function getRelation(meId, otherId) {
 }
 
 /**
+ * Quan hệ của `meId` với NHIỀU người trong một truy vấn — thư mục tìm
+ * người (usersDirectory) gắn friendStatus cho từng kết quả để giao diện
+ * vẽ nút Kết bạn / Đã gửi / Chấp nhận / Mời chơi. Trả Map userId → status
+ * cùng hệ giá trị với getRelation; người không có trong Map = "none".
+ */
+export async function getRelationsMap(meId, otherIds) {
+  const ids = [...new Set((otherIds || []).filter((id) => id && id !== meId))];
+  const map = new Map();
+  if (!meId || !ids.length) return map;
+  const docs = await getCollection(COLLECTION).find({
+    $or: [
+      { requesterId: meId, addresseeId: { $in: ids } },
+      { requesterId: { $in: ids }, addresseeId: meId },
+    ],
+  }).toArray();
+  for (const doc of docs) {
+    const otherId = doc.requesterId === meId ? doc.addresseeId : doc.requesterId;
+    if (doc.status === "ACCEPTED") map.set(otherId, "friends");
+    else if (doc.requesterId === meId) map.set(otherId, doc.gate === "sender" ? "pending_parent" : "pending_out");
+    else if (!doc.gate) map.set(otherId, "pending_in");
+    // Lời mời đến đang bị giữ ở cổng phụ huynh → coi như "none" (không lộ).
+  }
+  return map;
+}
+
+/**
  * Gửi lời mời kết bạn. Nếu phía bên kia ĐÃ gửi lời mời cho mình trước đó thì
  * lời mời này được hiểu là đồng ý → hai người thành bạn bè ngay (auto-accept),
  * tránh tình trạng hai lời mời chéo nhau kẹt ở PENDING mãi mãi.
