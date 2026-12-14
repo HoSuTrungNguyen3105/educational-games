@@ -250,13 +250,32 @@ router.get("/me", authenticate, async (req, res) => {
     // Bản ghi sổ XP server thưởng (XP_LEDGER_GAME_ID) không phải một game thật
     // → không tính vào số game đã chơi / tổng lượt chơi.
     const realGames = games.filter((g) => g.gameId !== XP_LEDGER_GAME_ID);
-    const totalPlays = realGames.reduce((s, g) => s + (g.gamesPlayed || 0), 0);
+    // Lượt chơi gộp cả `results` (ván online server chấm chỉ ghi results,
+    // không tăng userGameProgress.gamesPlayed) — lấy MAX theo từng game
+    // như báo cáo phụ huynh, tránh Hồ sơ hiện Lượt chơi 0 dù đã chơi.
+    const resultCounts = await getCollection("results")
+      .aggregate([
+        { $match: { userId: req.user.sub, gameId: { $ne: null } } },
+        { $group: { _id: "$gameId", plays: { $sum: 1 } } },
+      ])
+      .toArray()
+      .catch(() => []);
+    const playsByGame = new Map(realGames.map((g) => [String(g.gameId), g.gamesPlayed || 0]));
+    for (const r of resultCounts) {
+      const key = String(r._id);
+      playsByGame.set(key, Math.max(playsByGame.get(key) || 0, r.plays || 0));
+    }
+    const totalPlays = [...playsByGame.values()].reduce((s, n) => s + n, 0);
+    const gamesPlayedCount = [...playsByGame.values()].filter((n) => n > 0).length;
     // XP CHUẨN của hệ thống là `stats.totalXP` (Nguyên chốt 2026-11-02) = tổng
     // `experience` trên MỌI bản ghi tiến độ: experience theo từng game (do
     // client báo qua PUT /users/me/games) CỘNG bản ghi sổ XP server thưởng mà
     // addXp ghi vào. Mọi nơi hiển thị XP (Hồ sơ, Thành tựu qua /auth/me/xp,
     // danh sách người dùng) đều lấy đúng tổng này — xem getXp trong authService.
-    const totalXP = games.reduce((s, g) => s + (g.experience || 0), 0);
+    const totalXP = Math.max(
+      games.reduce((s, g) => s + (g.experience || 0), 0),
+      userDoc?.xp || 0,
+    );
     // Cùng cấu trúc nền với publicUser (đăng nhập/PUT /me) rồi thêm phần
     // chỉ GET /me có: roles/permissions/lớp/stats. Nguyên chốt
     // 2026-12-10: JSON ngắn gọn, dễ nhìn — không còn field hệ cũ.
@@ -294,7 +313,7 @@ router.get("/me", authenticate, async (req, res) => {
       stats: {
         totalPlays,
         totalXP,
-        gamesPlayed: realGames.length,
+        gamesPlayed: gamesPlayedCount,
       },
       // Không còn trả danh sách game: hồ sơ chỉ cần `stats`, còn tiến độ từng
       // game đã có GET /api/users/me/games (trang Hồ sơ gọi riêng endpoint đó).

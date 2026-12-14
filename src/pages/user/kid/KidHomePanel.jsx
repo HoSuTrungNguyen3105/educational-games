@@ -65,6 +65,14 @@ export default function KidHomePanel({ vm, kid, onClaimed, onExplore }) {
   }, [claiming, loadTasks, onClaimed]);
 
   const pending = (tasks || []).filter((t) => t.completed && !t.claimed).length;
+  const doneCount = (tasks || []).filter((t) => t.completed || t.claimed).length;
+  // Ưu tiên nhiệm vụ chờ nhận/đã xong lên đầu danh sách rút gọn 4 thẻ —
+  // cắt 4 thẻ đầu theo thứ tự API khiến nhiệm vụ đã hoàn thành (vd đăng
+  // nhập) không hiện, bé tưởng chưa xong nhiệm vụ nào.
+  const visibleTasks = [...(tasks || [])]
+    .sort((a, b) => Number(b.completed && !b.claimed) - Number(a.completed && !a.claimed)
+      || Number(b.completed || b.claimed) - Number(a.completed || a.claimed))
+    .slice(0, MAX_TASKS);
 
   return (
     <div className="flex flex-col gap-4">
@@ -99,7 +107,7 @@ export default function KidHomePanel({ vm, kid, onClaimed, onExplore }) {
           <span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-100 text-emerald-600">
             <PartyPopper className="w-5 h-5" />
           </span>
-          <h2 className="flex-1 font-display text-lg text-ink">Nhiệm vụ hôm nay</h2>
+          <h2 className="flex-1 font-display text-lg text-ink">Nhiệm vụ hôm nay{tasks?.length ? ` · ${doneCount}/${tasks.length} hoàn thành` : ""}</h2>
           {pending > 0 && (
             <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-extrabold text-amber-600">
               {pending} phần thưởng chờ nhận
@@ -132,7 +140,7 @@ export default function KidHomePanel({ vm, kid, onClaimed, onExplore }) {
           </p>
         ) : (
           <ul className="flex flex-col gap-2.5">
-            {tasks.slice(0, MAX_TASKS).map((t) => (
+            {visibleTasks.map((t) => (
               <TaskCard
                 key={t.id}
                 task={t}

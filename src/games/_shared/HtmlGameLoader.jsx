@@ -543,7 +543,9 @@ export default function HtmlGameLoader({
       // đồng đội đã bắt đầu trước khi mình vào, startMove là nước start
       // phát lại — đưa vào iframe để tự vào ván ngay (khách vào muộn).
       if (data?.kind === "coop-joined") {
-        if (data.started && data.startMove) {
+        // Chỉ phát lại start của ĐỒNG ĐỘI: start của chính mình phát lại
+        // khiến game ghi tên mình đè tên đồng đội (trùng tên 2 phía).
+        if (data.started && data.startMove && String(data.startedBy || "") !== String(userAuth?.user?.id || "")) {
           // PHẢI kèm playerId: thiếu nó iframe Quiz/Math/Memory/Nối Từ
           // lọc bỏ start phát lại, guest kẹt sảnh (test live 13/12).
           const start = { ...data.startMove, sessionId: data.sessionId, playerId: data.startedBy || undefined, playerName: data.startedByName || "Bạn", replayed: true };
@@ -562,7 +564,7 @@ export default function HtmlGameLoader({
       setCoopMode("multiplayer");
       postToIframe({ type: "invite-accepted", data });
       postToIframe({ type: "multiplayer-start", data: { opponent: data, sessionId: data.sessionId } });
-      postToIframe({ type: "init", data: { gameId, playerName: playerName || "Player", playMode: "multiplayer", gameName, gameCode, sessionId: data.sessionId, opponent: data } });
+      postToIframe({ type: "init", data: { gameId, userId: userAuth?.user?.id, playerName: playerName || "Player", playMode: "multiplayer", gameName, gameCode, sessionId: data.sessionId, opponent: data } });
     };
 
     const onGameJoined = (data) => {
@@ -570,7 +572,7 @@ export default function HtmlGameLoader({
         setPendingOpponent({ acceptedByName: data.hostUserId });
         setCoopMode("multiplayer");
         postToIframe({ type: "game-joined", data });
-        postToIframe({ type: "init", data: { gameId: data.gameId || gameId, playerName: playerName || "Player", playMode: "multiplayer", gameName, gameCode, sessionId: data.sessionId, opponent: { acceptedBy: data.hostUserId } } });
+        postToIframe({ type: "init", data: { gameId: data.gameId || gameId, userId: userAuth?.user?.id, playerName: playerName || "Player", playMode: "multiplayer", gameName, gameCode, sessionId: data.sessionId, opponent: { acceptedBy: data.hostUserId } } });
       } else {
         postToIframe({ type: "game-joined", data });
       }
@@ -584,12 +586,12 @@ export default function HtmlGameLoader({
       // (đường dự phòng nếu nước start relay bị lỡ — guest kẹt sảnh
       // dù presence đủ 2 người, test live Render 13/12). Game tự bỏ
       // qua nếu đã playing hoặc start là của chính mình.
-      if (data?.started && data?.startMove) {
+      if (data?.started && data?.startMove && String(data.startedBy || "") !== String(userAuth?.user?.id || "")) {
         const start = { ...data.startMove, sessionId: data.sessionId, playerId: data.startedBy, playerName: data.startedByName || "Bạn", replayed: true };
         lastStartRef.current = start;
         postToIframe({ type: "opponent-move", data: start });
       }
-      const partner = data?.players?.find(p => p.name && p.name !== playerName);
+      const partner = data?.players?.find(p => p.name && String(p.userId || '') !== String(userAuth?.user?.id || ''));
       if (!partner) return;
       setPendingOpponent(prev => {
         if (prev?.acceptedByName === partner.name) return prev;
@@ -626,7 +628,7 @@ export default function HtmlGameLoader({
       socket.off(SOCKET_EVENTS.XO_MOVE_RESULT, onXoMoveResult);
       socket.off(SOCKET_EVENTS.XO_RESULT, onXoResult);
     };
-  }, [postToIframe, gameId, playerName, gameName, gameCode, coopSessionId]);
+  }, [postToIframe, gameId, playerName, gameName, gameCode, coopSessionId, userAuth?.user?.id]);
 
   // Xin đồng bộ lại bàn cờ XO từ server khi vừa vào trận và mỗi khi socket
   // reconnect (mất mạng / tải lại) — tránh ván đấu bị "mất trắng" phía
@@ -675,7 +677,7 @@ export default function HtmlGameLoader({
       postToIframe({ type: "multiplayer-start", data: { opponent: coopOpponent, sessionId: coopSessionId } });
       // Init lại kèm sessionId: iframe có thể đã render lobby (AI Bot) từ
       // init đầu chưa có session — init này chốt seed chung + tên đồng đội.
-      postToIframe({ type: "init", data: { gameId, playerName: playerName || "Player", playMode: "multiplayer", gameName, gameCode, sessionId: coopSessionId, opponent: coopOpponent } });
+      postToIframe({ type: "init", data: { gameId, userId: userAuth?.user?.id, playerName: playerName || "Player", playMode: "multiplayer", gameName, gameCode, sessionId: coopSessionId, opponent: coopOpponent } });
     }
   }, [coopSessionId, coopOpponent]);
 

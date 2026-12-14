@@ -617,8 +617,11 @@
         if (d.playMode === 'multiplayer' || d.opponent || d.sessionId) {
           state.coopMode = true;
           if ('aiActive' in state) state.aiActive = false;
+          var oppId = d.opponent && (d.opponent.acceptedBy || d.opponent.userId || d.opponent.id);
           var n = d.opponent && (d.opponent.acceptedByName || d.opponent.name);
-          if (n) state.player2.name = n;
+          // Không bao giờ lấy tên của chính mình làm tên đồng đội (presence/
+          // start phát lại mang tên người bắt đầu — trùng tên 2 phía).
+          if (n && !(oppId && state._userId && String(oppId) === String(state._userId))) state.player2.name = n;
         }
       }
       function emitCoopMove(move) {
@@ -692,10 +695,21 @@
       // Vào ván trực tiếp, không qua click nút BẮT ĐẦU: guest nhận start
       // từ host mà nút đã bị render lại/thay node thì click giả không
       // ăn, guest kẹt sảnh (test live Render 13/12).
-      function beginGame() {
+      function beginGame(remoteStart) {
         if (state.screen === 'playing') return;
-        emitCoopStart({ subject: state.selectedSubject });
-        state.questions = getQuestions(state.selectedSubject);
+        // Bộ câu hỏi đi kèm nước start (qOrder = chỉ số trong pool chủ đề):
+        // hai máy dùng ĐÚNG một bộ, không phụ thuộc seed/sessionId có tới
+        // kịp hay không — trước đây mỗi máy tự xáo nên câu/đáp án nhiễu lệch.
+        var pool = SAMPLE_QUESTIONS[state.selectedSubject] || SAMPLE_QUESTIONS.general;
+        if (remoteStart && Array.isArray(remoteStart.qOrder) && remoteStart.qOrder.length) {
+          state.questions = remoteStart.qOrder.map(function(i) { return pool[i]; }).filter(Boolean);
+        } else {
+          state.questions = getQuestions(state.selectedSubject);
+        }
+        emitCoopStart({
+          subject: state.selectedSubject,
+          qOrder: state.questions.map(function(q) { return pool.indexOf(q); }),
+        });
         state.screen = 'playing';
         state.questionIdx = 0;
         state.teamScore = 0;
@@ -1009,7 +1023,7 @@
           _apiBase = d.apiBase || '';
           _authToken = d.authToken || null;
           _gameId = d.gameId || null;
-          state._userId = d.userId || null;
+          if (d.userId) state._userId = d.userId; // re-init thiếu userId không được xoá id đã biết
           if (d.playerName) state.player1.name = d.playerName;
           if (d.players && d.players.length >= 2) {
             state.player2.name = d.players[1];
@@ -1031,16 +1045,19 @@
         } else if (e.data.type === 'opponent-move' && e.data.data) {
           var om = e.data.data;
           if (om.kind === 'coop-role') { state._isHost = om.isHost; return; }
-          if (!om.playerId || String(om.playerId) !== String(state._userId || '')) { // start phát lại qua ack/presence có thể thiếu playerId — vẫn phải vào ván (test live 13/12 guest kẹt sảnh)
+          // Nước của chính mình (start phát cả room + phát lại mỗi 3s) bỏ qua
+          // hoàn toàn — trước đây nó ghi tên mình đè tên đồng đội.
+          if (om.playerId && state._userId && String(om.playerId) === String(state._userId)) return;
+          {
             state.coopMode = true;
             state.aiActive = false;
-            state.player2.name = om.playerName || 'Bạn';
+            if (om.playerName) state.player2.name = om.playerName;
             if (om.kind === 'partner-joined') { if (state.screen === 'lobby') render(); return; }
             if (om.kind === 'start') {
               if (state.screen === 'playing') return;
               if (om.subject) state.selectedSubject = om.subject;
               _remoteStart = true;
-              beginGame();
+              beginGame(om);
               return;
             }
             if (om.questionIdx != null && om.questionIdx > state.questionIdx) { state._pendingPartner = om; return; }

@@ -143,8 +143,37 @@ export async function unlinkAndCleanup(parentId, studentId) {
   return { ok: true, released };
 }
 
+/**
+ * Mọi dạng định danh của cùng một tài khoản: `users.id` (chuỗi user-…) và
+ * `_id` ObjectId dạng chuỗi. Bản ghi parentLinks tạo ở các đợt cũ có thể lưu
+ * một trong hai dạng, trong khi token luôn mang `users.id` — tra khớp tuyệt
+ * đối một dạng khiến phía học sinh thấy phụ huynh đã liên kết còn phía phụ
+ * huynh báo "chưa liên kết con". Tra cả hai dạng của cả hai phía.
+ */
+async function userIdVariants(id) {
+  const raw = String(id || "");
+  const variants = new Set([raw]);
+  try {
+    const or = [{ id: raw }];
+    if (/^[0-9a-f]{24}$/i.test(raw)) or.push({ _id: new ObjectId(raw) });
+    const user = await getCollection(USERS).findOne({ $or: or });
+    if (user) {
+      if (user.id) variants.add(String(user.id));
+      if (user._id) variants.add(String(user._id));
+    }
+  } catch { /* tra lỗi thì giữ dạng gốc */ }
+  return [...variants];
+}
+
 export async function isLinked(parentId, studentId) {
-  const doc = await getCollection(LINKS).findOne({ parentId, studentId });
+  const [parentIds, studentIds] = await Promise.all([
+    userIdVariants(parentId),
+    userIdVariants(studentId),
+  ]);
+  const doc = await getCollection(LINKS).findOne({
+    parentId: { $in: parentIds },
+    studentId: { $in: studentIds },
+  });
   return !!doc;
 }
 
@@ -267,13 +296,27 @@ function parentSummary(parent) {
   return { id: parent.id, username: parent.username, name: parent.name };
 }
 
+/** Tìm user theo bất kỳ dạng định danh nào đã lưu trong parentLinks. */
+async function findUserByAnyId(id) {
+  const raw = String(id || "");
+  const or = [{ id: raw }];
+  if (/^[0-9a-f]{24}$/i.test(raw)) or.push({ _id: new ObjectId(raw) });
+  return getCollection(USERS).findOne({ $or: or });
+}
+
 /** Danh sách con của một phụ huynh. */
 export async function listChildren(parentId) {
-  const links = await getCollection(LINKS).find({ parentId }).sort({ createdAt: 1 }).toArray();
+  const parentIds = await userIdVariants(parentId);
+  const links = await getCollection(LINKS)
+    .find({ parentId: { $in: parentIds } })
+    .sort({ createdAt: 1 })
+    .toArray();
   const out = [];
+  const seen = new Set();
   for (const link of links) {
-    const student = await getCollection(USERS).findOne({ id: link.studentId });
-    if (!student) continue;
+    const student = await findUserByAnyId(link.studentId);
+    if (!student || seen.has(student.id)) continue;
+    seen.add(student.id);
     out.push({ ...(await studentSummary(student)), linkedAt: link.createdAt });
   }
   return out;
@@ -281,11 +324,17 @@ export async function listChildren(parentId) {
 
 /** Danh sách phụ huynh đã liên kết với một học sinh (học sinh tự xem/gỡ). */
 export async function listParentsOf(studentId) {
-  const links = await getCollection(LINKS).find({ studentId }).sort({ createdAt: 1 }).toArray();
+  const studentIds = await userIdVariants(studentId);
+  const links = await getCollection(LINKS)
+    .find({ studentId: { $in: studentIds } })
+    .sort({ createdAt: 1 })
+    .toArray();
   const out = [];
+  const seen = new Set();
   for (const link of links) {
-    const parent = await getCollection(USERS).findOne({ id: link.parentId });
-    if (!parent) continue;
+    const parent = await findUserByAnyId(link.parentId);
+    if (!parent || seen.has(parent.id)) continue;
+    seen.add(parent.id);
     out.push({ ...parentSummary(parent), linkedAt: link.createdAt });
   }
   return out;
