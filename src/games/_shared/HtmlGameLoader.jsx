@@ -1,7 +1,7 @@
 import { useEffect, useRef, useCallback, useState, useMemo } from "react";
 import { API_BASE, apiFetch, authService, myPetService, walletService, userService, gameProgressService, classService, gamePlayService, ticketService, uid } from "../../services/api.js";
 import { trackTaskEvent, taskService } from "../../services/taskService.js";
-import { socket, joinCoopRoom } from "../../socket/socket.js";
+import { socket, joinCoopRoom, getCoopInstanceId } from "../../socket/socket.js";
 import { SOCKET_EVENTS } from "../../socket/socket.events.js";
 import { addPetExp } from "../../pet/petApi.js";
 import CoopInvitePanel from "../../components/CoopInvitePanel.jsx";
@@ -223,6 +223,7 @@ export default function HtmlGameLoader({
           gameName,
           gameCode,
           sessionId: coopSessionId || null,
+          instanceId: getCoopInstanceId(),
           opponent: pendingOpponent || null,
           gameKey: gameKey || null,
           gameConfig: gameConfig || null,
@@ -297,11 +298,11 @@ export default function HtmlGameLoader({
     const sessionId = pendingOpponent?.sessionId || coopSessionId;
     if (sessionId) {
       if (!socket.connected) socket.connect();
-      socket.emit(SOCKET_EVENTS.COOP_MOVE, { sessionId, move: data });
+      socket.emit(SOCKET_EVENTS.COOP_MOVE, { sessionId, move: { ...data, instanceId: getCoopInstanceId(), playerName: data.playerName || playerName || undefined } });
     } else {
       socket.emit(SOCKET_EVENTS.GAME_MOVE, { gameId, ...data });
     }
-  }, [gameId, pendingOpponent, coopSessionId]);
+  }, [gameId, pendingOpponent, coopSessionId, playerName]);
 
   const handleXoMove = useCallback((data) => {
     if (!data) return;
@@ -545,10 +546,10 @@ export default function HtmlGameLoader({
       if (data?.kind === "coop-joined") {
         // Chỉ phát lại start của ĐỒNG ĐỘI: start của chính mình phát lại
         // khiến game ghi tên mình đè tên đồng đội (trùng tên 2 phía).
-        if (data.started && data.startMove && String(data.startedBy || "") !== String(userAuth?.user?.id || "")) {
+        if (data.started && data.startMove && (data.startedByInstance ? data.startedByInstance !== getCoopInstanceId() : String(data.startedBy || "") !== String(userAuth?.user?.id || ""))) {
           // PHẢI kèm playerId: thiếu nó iframe Quiz/Math/Memory/Nối Từ
           // lọc bỏ start phát lại, guest kẹt sảnh (test live 13/12).
-          const start = { ...data.startMove, sessionId: data.sessionId, playerId: data.startedBy || undefined, playerName: data.startedByName || "Bạn", replayed: true };
+          const start = { ...data.startMove, sessionId: data.sessionId, playerId: data.startedByInstance || data.startedBy || undefined, instanceId: data.startedByInstance || undefined, playerName: data.startedByName || "Bạn", replayed: true };
           lastStartRef.current = start;
           postToIframe({ type: "opponent-move", data: start });
         }
@@ -564,7 +565,7 @@ export default function HtmlGameLoader({
       setCoopMode("multiplayer");
       postToIframe({ type: "invite-accepted", data });
       postToIframe({ type: "multiplayer-start", data: { opponent: data, sessionId: data.sessionId } });
-      postToIframe({ type: "init", data: { gameId, userId: userAuth?.user?.id, playerName: playerName || "Player", playMode: "multiplayer", gameName, gameCode, sessionId: data.sessionId, opponent: data } });
+      postToIframe({ type: "init", data: { gameId, userId: userAuth?.user?.id, instanceId: getCoopInstanceId(), playerName: playerName || "Player", playMode: "multiplayer", gameName, gameCode, sessionId: data.sessionId, opponent: data } });
     };
 
     const onGameJoined = (data) => {
@@ -572,7 +573,7 @@ export default function HtmlGameLoader({
         setPendingOpponent({ acceptedByName: data.hostUserId });
         setCoopMode("multiplayer");
         postToIframe({ type: "game-joined", data });
-        postToIframe({ type: "init", data: { gameId: data.gameId || gameId, userId: userAuth?.user?.id, playerName: playerName || "Player", playMode: "multiplayer", gameName, gameCode, sessionId: data.sessionId, opponent: { acceptedBy: data.hostUserId } } });
+        postToIframe({ type: "init", data: { gameId: data.gameId || gameId, userId: userAuth?.user?.id, instanceId: getCoopInstanceId(), playerName: playerName || "Player", playMode: "multiplayer", gameName, gameCode, sessionId: data.sessionId, opponent: { acceptedBy: data.hostUserId } } });
       } else {
         postToIframe({ type: "game-joined", data });
       }
@@ -586,12 +587,12 @@ export default function HtmlGameLoader({
       // (đường dự phòng nếu nước start relay bị lỡ — guest kẹt sảnh
       // dù presence đủ 2 người, test live Render 13/12). Game tự bỏ
       // qua nếu đã playing hoặc start là của chính mình.
-      if (data?.started && data?.startMove && String(data.startedBy || "") !== String(userAuth?.user?.id || "")) {
-        const start = { ...data.startMove, sessionId: data.sessionId, playerId: data.startedBy, playerName: data.startedByName || "Bạn", replayed: true };
+      if (data?.started && data?.startMove && (data.startedByInstance ? data.startedByInstance !== getCoopInstanceId() : String(data.startedBy || "") !== String(userAuth?.user?.id || ""))) {
+        const start = { ...data.startMove, sessionId: data.sessionId, playerId: data.startedByInstance || data.startedBy, instanceId: data.startedByInstance || undefined, playerName: data.startedByName || "Bạn", replayed: true };
         lastStartRef.current = start;
         postToIframe({ type: "opponent-move", data: start });
       }
-      const partner = data?.players?.find(p => p.name && String(p.userId || '') !== String(userAuth?.user?.id || ''));
+      const partner = data?.players?.find(p => p.name && (p.instanceId ? p.instanceId !== getCoopInstanceId() : String(p.userId || '') !== String(userAuth?.user?.id || '')));
       if (!partner) return;
       setPendingOpponent(prev => {
         if (prev?.acceptedByName === partner.name) return prev;
@@ -652,7 +653,7 @@ export default function HtmlGameLoader({
     // "1 người" trong khi đồng đội đã chờ ở lobby.
     // joinCoopRoom: có ack, tự đăng ký lại khi reconnect và tự nối lại
     // với phiên BFF mới nếu server từ chối (danh tính socket cũ/ẩn danh).
-    joinCoopRoom(sessionId, true);
+    joinCoopRoom(sessionId, true, playerName);
     // Tự phục hồi chủ động: start là push một chiều, lỡ một nhịp (tab bị
     // treo, socket rớt đúng lúc host bấm, iframe tải lại) là guest kẹt
     // sảnh mãi dù presence đủ 2 người (test live 13/12 phòng JKGUDW).
@@ -661,13 +662,13 @@ export default function HtmlGameLoader({
     // start đã nhớ phòng iframe vừa tải lại mất listener. Game tự bỏ
     // qua khi đã playing nên nhịp này vô hại trong ván.
     const timer = setInterval(() => {
-      joinCoopRoom(sessionId, true);
+      joinCoopRoom(sessionId, true, playerName);
       if (lastStartRef.current) {
         postToIframe({ type: "opponent-move", data: { ...lastStartRef.current, replayed: true } });
       }
     }, 3000);
     return () => clearInterval(timer);
-  }, [pendingOpponent, coopSessionId, postToIframe]);
+  }, [pendingOpponent, coopSessionId, postToIframe, playerName]);
 
   useEffect(() => {
     if (coopSessionId && coopOpponent) {
@@ -677,7 +678,7 @@ export default function HtmlGameLoader({
       postToIframe({ type: "multiplayer-start", data: { opponent: coopOpponent, sessionId: coopSessionId } });
       // Init lại kèm sessionId: iframe có thể đã render lobby (AI Bot) từ
       // init đầu chưa có session — init này chốt seed chung + tên đồng đội.
-      postToIframe({ type: "init", data: { gameId, userId: userAuth?.user?.id, playerName: playerName || "Player", playMode: "multiplayer", gameName, gameCode, sessionId: coopSessionId, opponent: coopOpponent } });
+      postToIframe({ type: "init", data: { gameId, userId: userAuth?.user?.id, instanceId: getCoopInstanceId(), playerName: playerName || "Player", playMode: "multiplayer", gameName, gameCode, sessionId: coopSessionId, opponent: coopOpponent } });
     }
   }, [coopSessionId, coopOpponent]);
 

@@ -1,5 +1,6 @@
-import { useState, useEffect, useRef, useCallback } from "react";
-import { userService, apiFetch } from "../services/api.js";
+import { useState, useEffect, useRef } from "react";
+import { apiFetch } from "../services/api.js";
+import { useUserSearch } from "../hooks/useUserSearch.js";
 import { socket } from "../socket/socket.js";
 import { SOCKET_EVENTS } from "../socket/socket.events.js";
 import { Input } from "./ui";
@@ -24,16 +25,13 @@ export default function CoopInvitePanel({
   onClose,
 }) {
   const [screen, setScreen] = useState("mode");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState([]);
-  const [searching, setSearching] = useState(false);
+  const { query: searchQuery, results: searchResults, searching, onQueryChange: handleSearchInput, reset: resetSearch } = useUserSearch();
   const [inviteStatus, setInviteStatus] = useState(null);
   const [invitedUser, setInvitedUser] = useState(null);
   const [gameCode, setGameCode] = useState(initialGameCode || "");
   const [joinCode, setJoinCode] = useState("");
   const [joinError, setJoinError] = useState("");
   const [opponentInfo, setOpponentInfo] = useState(null);
-  const searchTimeout = useRef(null);
   const inputRef = useRef(null);
 
   useEffect(() => {
@@ -51,8 +49,7 @@ export default function CoopInvitePanel({
   useEffect(() => {
     if (!visible) {
       setScreen("mode");
-      setSearchQuery("");
-      setSearchResults([]);
+      resetSearch();
       setInviteStatus(null);
       setInvitedUser(null);
       setJoinError("");
@@ -86,32 +83,6 @@ export default function CoopInvitePanel({
       socket.off(SOCKET_EVENTS.GAME_JOINED, onGameJoined);
     };
   }, [visible, onInviteAccepted, onGameJoined]);
-
-  const handleSearch = useCallback(async (query) => {
-    if (!query || query.length < 2) {
-      setSearchResults([]);
-      return;
-    }
-    setSearching(true);
-    try {
-      const results = await userService.searchDirectory(query);
-      setSearchResults(results || []);
-    } catch {
-      setSearchResults([]);
-    } finally {
-      setSearching(false);
-    }
-  }, []);
-
-  const handleSearchInput = (val) => {
-    setSearchQuery(val);
-    clearTimeout(searchTimeout.current);
-    if (val.length < 2) {
-      setSearchResults([]);
-      return;
-    }
-    searchTimeout.current = setTimeout(() => handleSearch(val), 300);
-  };
 
   const handleInvite = async (user) => {
     const code = gameCode || generateGameCode();
@@ -242,7 +213,7 @@ export default function CoopInvitePanel({
               ))}
             </div>
             <button
-              onClick={() => { setScreen("mode"); setSearchQuery(""); setSearchResults([]); }}
+              onClick={() => { setScreen("mode"); resetSearch(); }}
               className="py-2 px-4 rounded-lg border border-white/20 bg-transparent text-white/70 cursor-pointer text-[0.85rem] hover:text-white hover:border-white/40 transition"
             >
               ← Quay lại

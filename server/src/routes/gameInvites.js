@@ -35,25 +35,37 @@ const router = Router();
 // POST /api/game-invites — gửi lời mời chơi (HTTP, đảm bảo notification + push ngay cả khi socket chưa connect)
 router.post("/", authenticate, async (req, res, next) => {
   try {
-    const { toUserId, gameId, gameName, gameCode: clientCode } = req.body || {};
+    const { toUserId, gameId, gameName, gameCode: clientCode, sessionId: clientSessionId } = req.body || {};
     if (!toUserId || !gameId) return sendError(res, "toUserId và gameId là bắt buộc", 400);
 
     const fromUserId = req.user.sub;
+    if (String(toUserId) === String(fromUserId)) return sendError(res, "Không thể tự mời chính mình", 400);
     const fromUsername = req.user.username || "";
     const fromName = req.user.name || fromUsername || "Ẩn danh";
 
-    const gameCode = clientCode || generateGameCode();
-
-    // 1. Create game session (để join by code / sync sau)
+    // 1. Phiên chơi: chủ phòng đang ở phòng chờ sẵn (đã tạo mã/link) thì
+    // mời thêm người vào ĐÚNG phòng đó — trước đây mỗi lời mời tạo một
+    // session mới nên người được mời vào phòng khác với phòng chủ đang chờ.
     let session = null;
-    try {
-      session = await gameSessionService.createSession({
-        gameId, gameName, gameCode,
-        hostUserId: fromUserId,
-        hostName: fromName,
-      });
-    } catch (e) {
-      console.error("[game-invites] createSession error:", e.message);
+    if (clientSessionId) {
+      const existing = await gameSessionService.getSession(clientSessionId).catch(() => null);
+      if (existing && existing.hostUserId === fromUserId
+        && String(existing.gameId) === String(gameId)
+        && gameSessionService.isSessionJoinable(existing)) {
+        session = existing;
+      }
+    }
+    const gameCode = session?.gameCode || clientCode || generateGameCode();
+    if (!session) {
+      try {
+        session = await gameSessionService.createSession({
+          gameId, gameName, gameCode,
+          hostUserId: fromUserId,
+          hostName: fromName,
+        });
+      } catch (e) {
+        console.error("[game-invites] createSession error:", e.message);
+      }
     }
     const sessionId = session?.id || null;
 
@@ -66,7 +78,9 @@ router.post("/", authenticate, async (req, res, next) => {
         type: "game_invite",
         title: `👥 ${fromName} mời chơi`,
         message: gameName ? `${fromName} mời bạn chơi "${gameName}"` : `${fromName} mời bạn chơi cùng`,
-        data: { sessionId, gameCode, link: "#/parent/play" },
+        // Link mở thẳng game + mã phòng: người nhận (mọi vai trò) bấm vào
+        // là tự join đúng phòng chờ của chủ phòng, không phải nhập mã tay.
+        data: { sessionId, gameCode, link: `#/play/${gameId}?coop=${gameCode}` },
       });
     } catch (e) {
       console.error("[game-invites] createNotification error:", e.message);

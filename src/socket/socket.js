@@ -63,7 +63,27 @@ export function reconnectSocketWithFreshAuth() {
 // chối thì nối lại socket để handshake đọc phiên BFF mới nhất rồi vào lại
 // (tối đa 2 lần/session) — trước đây từ chối lặng nên khách đứng lobby
 // mãi, host tưởng đồng đội đã vào và chơi với bot mang tên khách.
-const desiredCoopJoins = new Map(); // sessionId -> { ready, retries }
+const desiredCoopJoins = new Map(); // sessionId -> { ready, retries, displayName }
+
+// Danh tính theo TAB cho coop: hai tab cùng trình duyệt chung phiên đăng
+// nhập (localStorage/cookie) nên userId hai phía có thể TRÙNG nhau —
+// presence gộp thành 1 người, guard "start của mình" chặn luôn start của
+// đồng đội, guest kẹt sảnh (test live 14/12 phòng JRQT7H/STM476).
+// sessionStorage riêng theo tab: mỗi tab một instance ổn định qua reload.
+let coopInstanceId = null;
+export function getCoopInstanceId() {
+  if (coopInstanceId) return coopInstanceId;
+  try {
+    coopInstanceId = sessionStorage.getItem("edu_coop_instance");
+    if (!coopInstanceId) {
+      coopInstanceId = `tab-${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`;
+      sessionStorage.setItem("edu_coop_instance", coopInstanceId);
+    }
+  } catch {
+    coopInstanceId = `tab-${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`;
+  }
+  return coopInstanceId;
+}
 let coopJoinWired = false;
 function wireCoopJoinRecovery() {
   if (coopJoinWired) return;
@@ -92,17 +112,18 @@ function wireCoopJoinRecovery() {
   // sau khi tự phục hồi danh tính ở trên.
   socket.on("connect", () => {
     for (const [sessionId, want] of desiredCoopJoins) {
-      socket.emit("game:coop:join", { sessionId, ready: want.ready });
+      socket.emit("game:coop:join", { sessionId, ready: want.ready, instanceId: getCoopInstanceId(), displayName: want.displayName || undefined });
     }
   });
 }
-export function joinCoopRoom(sessionId, ready) {
+export function joinCoopRoom(sessionId, ready, displayName) {
   if (!sessionId) return;
   wireCoopJoinRecovery();
   const prev = desiredCoopJoins.get(sessionId);
-  desiredCoopJoins.set(sessionId, { ready: !!ready || !!prev?.ready, retries: prev?.retries || 0 });
+  const name = displayName || prev?.displayName || null;
+  desiredCoopJoins.set(sessionId, { ready: !!ready || !!prev?.ready, retries: prev?.retries || 0, displayName: name });
   if (!socket.connected) socket.connect();
-  else socket.emit("game:coop:join", { sessionId, ready: !!ready });
+  else socket.emit("game:coop:join", { sessionId, ready: !!ready, instanceId: getCoopInstanceId(), displayName: name || undefined });
 }
 export function leaveCoopRoom(sessionId) {
   if (!sessionId) return;
