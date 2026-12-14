@@ -369,7 +369,15 @@ export async function getRolePermissions(roleKey) {
       const rows = await getCollection(ROLE_PERMISSIONS_COLLECTION)
         .find({ role_id: doc.id }, { projection: { permission_slug: 1 } })
         .toArray();
-      return [...new Set(rows.map((r) => r.permission_slug).filter(Boolean))];
+      const slugs = [...new Set(rows.map((r) => r.permission_slug).filter(Boolean))];
+      // Bất biến hệ thống: MỌI vai trò đều có BASE_PERMISSIONS (setRolePermissions
+      // luôn giữ chúng) — nhưng bản ghi role_permissions trên DB cũ có thể thiếu
+      // (migration dở / seed lệch phiên bản), khiến phụ huynh mất `profile` và
+      // toàn bộ /api/parents bị 403 dù đã liên kết con. Gộp quyền cơ bản khi đọc
+      // để bất biến đúng cả với dữ liệu cũ; vai trò built-in mà bảng gán rỗng
+      // hẳn thì rơi về cấu hình tĩnh thay vì trả mảng rỗng.
+      if (!slugs.length && ROLES[key]) return [...new Set([...ROLES[key].permissions, ...BASE_PERMISSIONS])];
+      return [...new Set([...slugs, ...BASE_PERMISSIONS])];
     }
   } catch {
     /* DB lỗi/collections trống → dùng cấu hình tĩnh bên dưới */

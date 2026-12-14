@@ -856,6 +856,9 @@ export function initSocket(httpServer) {
         } catch { return; }
       }
       // Ghi nhớ start để phát lại cho đồng đội vào muộn (xem COOP_JOIN).
+      // First-start-wins: start thứ hai (máy kia cũng bấm, chủ đề khác)
+      // không được ghi đè bộ câu hỏi/chủ đề của ván đang chạy.
+      if (move.kind === "start" && coopStarted.has(sessionId)) return;
       if (move.kind === "start") {
         coopStarted.set(sessionId, {
           move, by: socket.data.user?.sub || socket.data.playerId,
@@ -872,7 +875,7 @@ export function initSocket(httpServer) {
         // Phát cho CẢ room (kể cả người gửi — game phía host đã ở màn
         // playing nên tự bỏ qua) + presence kèm started: hai đường độc
         // lập đưa guest vào ván, một đường lỡ vẫn còn đường kia.
-        io.to(`coop:${sessionId}`).emit(EVENTS.COOP_MOVE, payload);
+        socket.to(`coop:${sessionId}`).emit(EVENTS.COOP_MOVE, payload);
         emitCoopPresence(io, sessionId);
       } else {
         socket.to(`coop:${sessionId}`).emit(EVENTS.COOP_MOVE, payload);

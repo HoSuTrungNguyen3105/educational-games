@@ -927,6 +927,7 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
 
   const [children, setChildren] = useState([]);
   const [childrenLoading, setChildrenLoading] = useState(true);
+  const [childrenError, setChildrenError] = useState("");
   const [childId, setChildId] = useState(() => {
     try { return localStorage.getItem("edu_parent_child") || ""; } catch { return ""; }
   });
@@ -935,9 +936,14 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
     try {
       const kids = await parentApi.children();
       setChildren(kids);
+      setChildrenError("");
       setChildId((prev) => (kids.some((k) => k.id === prev) ? prev : kids[0]?.id || ""));
-    } catch {
+    } catch (e) {
+      // Lỗi API (403 quyền/phiên…) KHÔNG được nuốt thành "chưa liên kết con":
+      // phụ huynh đã liên kết mà mọi mục đều báo chưa liên kết là sai lệch
+      // khó truy. Giữ lỗi thật để hiện kèm nút Thử lại.
       setChildren([]);
+      setChildrenError(e.message || "Không tải được danh sách con.");
     } finally {
       setChildrenLoading(false);
     }
@@ -1067,6 +1073,8 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
           {activeMeta?.childScoped && (
             childrenLoading ? (
               <div className="flex justify-center py-10"><Loader label="Đang tải danh sách con..." /></div>
+            ) : childrenError ? (
+              <ErrorState title="Không tải được danh sách con" subtitle={childrenError} onRetry={loadChildren} />
             ) : !child ? (
               <div className="space-y-3">
                 {noChildYet}

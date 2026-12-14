@@ -65,7 +65,9 @@ export default function DailyTasksPage({ userAuth, onBack }) {
   }
 
   const lv = getLevelProgress(coins);
-  const completedCount = tasks ? tasks.filter((t) => t.claimed).length : 0;
+  // Hoàn thành = đã xong (kể cả chưa nhận thưởng) — đếm riêng claimed khiến
+  // nhiệm vụ đăng nhập 1/1 vẫn hiện tổng 0/10.
+  const completedCount = tasks ? tasks.filter((t) => t.completed || t.claimed).length : 0;
   const totalReward = tasks ? tasks.reduce((s, t) => s + (t.claimed ? t.rewardCoin : 0), 0) : 0;
 
   const scopes = [

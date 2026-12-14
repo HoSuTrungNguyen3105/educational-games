@@ -45,21 +45,25 @@ export default function LessonListPage({ userAuth, onBack }) {
     setLessons(null);
     setError("");
     (async () => {
-      try {
-        const res = await lessonService.listPublished({ perPage: 100 });
-        if (!alive) return;
+      // Nạp bài học + danh sách môn SONG SONG và đặt state cùng lúc: nạp
+      // tuần tự khiến lưới môn chớp "Chưa phân môn — 36 bài" (apiSubjects
+      // còn rỗng) rồi mới nhảy thành 10 môn khi /subjects về sau.
+      const [lessonsRes, subsRes] = await Promise.allSettled([
+        lessonService.listPublished({ perPage: 100 }),
+        apiFetch("/subjects"),
+      ]);
+      if (!alive) return;
+      if (subsRes.status === "fulfilled") {
+        setApiSubjects(Array.isArray(subsRes.value) ? subsRes.value : []);
+      }
+      if (lessonsRes.status === "fulfilled") {
+        const res = lessonsRes.value;
         // listPublished dùng _withPagination → apiFetch trả envelope
         // { data, pagination } (như listMine ở StudioLessons).
         setLessons(Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : []);
-      } catch (e) {
-        if (alive) setError(e?.message || "Không tải được danh sách bài học");
+      } else {
+        setError(lessonsRes.reason?.message || "Không tải được danh sách bài học");
       }
-      // Danh sách môn từ API /subjects — lỗi thì rơi về môn suy từ bài học.
-      try {
-        const subs = await apiFetch("/subjects");
-        if (!alive) return;
-        setApiSubjects(Array.isArray(subs) ? subs : []);
-      } catch { /* bỏ qua — dùng môn từ bài học */ }
       // Tiến độ lỗi thì chỉ mất badge trạng thái — không chặn danh sách.
       try {
         const mine = await lessonService.listMyProgress();

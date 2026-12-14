@@ -142,6 +142,22 @@ export function PersonalInfoCard({ vm }) {
     setDraft(profileDraftFrom(user));
     setFormError("");
   }
+  // Hồ sơ khởi tạo từ user đăng nhập (thường thiếu ageCode/gender), rồi
+  // /auth/me về sau mới có đủ — draft đóng băng từ khung đầu khiến form
+  // hiện "Chưa chọn" dù sidebar đã hiện Lớp/Bé trai. Đồng bộ từng trường
+  // khi server đổi giá trị VÀ bé chưa sửa trường đó (draft còn bằng giá
+  // trị server cũ) — không ghi đè bản nháp đang sửa dở.
+  const [prevUser, setPrevUser] = useState(user);
+  if (prevUser !== user) {
+    const prev = profileDraftFrom(prevUser);
+    const next = profileDraftFrom(user);
+    setPrevUser(user);
+    setDraft((d) => {
+      const merged = { ...d };
+      for (const k of Object.keys(next)) if (d[k] === prev[k]) merged[k] = next[k];
+      return merged;
+    });
+  }
 
   const dirty =
     draft.name !== (user.name || "") ||

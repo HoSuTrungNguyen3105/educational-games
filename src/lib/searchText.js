@@ -25,19 +25,31 @@ function tokensOf(s) {
   return foldText(s).split(/[^a-z0-9]+/).filter(Boolean);
 }
 
-// Hậu tố chế độ chơi 2 người — các cách gọi tương đương của cùng một ý.
-const COOP_ALIAS_TOKENS = new Set(["dong", "doi", "cung", "nhau", "coop", "co", "op", "team"]);
-
 export function matchesQuery(query, ...texts) {
   const qTokens = tokensOf(query);
   if (qTokens.length === 0) return true;
   // Gộp mọi trường đem so khớp thành một haystack: từ khoá có thể nằm
   // rải ở tên + môn + mô tả, không nhất thiết cùng một trường.
-  const haystack = tokensOf(texts.join(" ")).join(" ");
-  if (!haystack) return false;
-  const allPresent = (tokens) => tokens.every((t) => haystack.includes(t));
+  const hayTokens = tokensOf(texts.join(" "));
+  if (!hayTokens.length) return false;
+  const haySet = new Set(hayTokens);
+  // Khớp theo TỪ NGUYÊN VẸN, không khớp chuỗi con: trước đây
+  // haystack.includes("me") đúng với mọi thẻ chứa "game"/"mẹ…" nên tìm
+  // "mê cung" ra cả game không chứa cụm đó. Từ dài (>=4) cho khớp tiền tố
+  // để bé gõ dở ("kham pha" / "kha") vẫn ra, từ ngắn bắt buộc nguyên vẹn.
+  const tokenPresent = (t) =>
+    haySet.has(t) || (t.length >= 4 && hayTokens.some((h) => h.startsWith(t)));
+  const allPresent = (tokens) => tokens.every(tokenPresent);
   if (allPresent(qTokens)) return true;
-  // Bỏ hậu tố alias coop rồi khớp lại phần lõi (vd "... Đồng Đội").
-  const core = qTokens.filter((t) => !COOP_ALIAS_TOKENS.has(t));
-  return core.length > 0 && core.length < qTokens.length && allPresent(core);
+  // Bỏ hậu tố alias coop rồi khớp lại phần lõi (vd "... Đồng Đội"). Chỉ bỏ
+  // CỤM alias ("đồng đội", "cùng nhau") hoặc từ alias đứng riêng
+  // (coop/team) — không bỏ từng từ lẻ: "cung" trong "mê cung" là từ thật,
+  // bỏ nó khiến mọi thẻ chứa "mẹ" đều khớp tìm kiếm "mê cung".
+  const core = [...qTokens];
+  for (const phrase of [["dong", "doi"], ["cung", "nhau"], ["co", "op"]]) {
+    const i = core.findIndex((t, j) => t === phrase[0] && core[j + 1] === phrase[1]);
+    if (i >= 0) core.splice(i, 2);
+  }
+  const core2 = core.filter((t) => t !== "coop" && t !== "team");
+  return core2.length > 0 && core2.length < qTokens.length && allPresent(core2);
 }

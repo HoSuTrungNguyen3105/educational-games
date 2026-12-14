@@ -70,6 +70,7 @@ export async function createSession(user, accessToken, encryptedRefreshToken, me
     // nhân vật; thiếu là profile/home rơi về SVG mặc định.
     avatar: user.avatar || null,
     gender: user.gender || null,
+    ageCode: user.ageCode || null,
     accessToken,
     refreshToken: encryptedRefreshToken, // Store encrypted refresh token
     meta: {

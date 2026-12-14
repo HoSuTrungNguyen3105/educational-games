@@ -8,7 +8,7 @@ import { PrimaryButton, GhostButton, StampToken, TemplateThumb, Loader, ErrorSta
 import { EnterCodeModal } from '../../components/EnterCodeModal.jsx'
 import ParentInviteModal from '../../components/ParentInviteModal.jsx'
 import CoopRoomInvite from '../../components/CoopRoomInvite.jsx'
-import { socket, joinCoopRoom } from '../../socket/socket.js'
+import { socket, joinCoopRoom, leaveCoopRoom } from '../../socket/socket.js'
 import { SOCKET_EVENTS } from '../../socket/socket.events.js'
 import { useSocketEvent, useSocketConnected } from '../../socket/socket.listeners.js'
 import { useGameStore } from '../../stores/game.store.js'
@@ -101,7 +101,7 @@ export default function StudentApp({ initialGame, coopSession, onExit, toast, us
     setScreen(initialGame && userAuth?.user ? "waiting" : initialGame ? "name" : "join");
     setGame(initialGame || null); setQuestions([]); setPlayerName(userAuth?.user?.name || ""); setFinalResult(null); setLeaderboard(null);
   };
-  const goHome = () => { resetStore(); setActiveCoopSession(null); setGame(null); setQuestions([]); setFinalResult(null); setLeaderboard(null); onExit(); };
+  const goHome = () => { leaveCoopRoom(activeCoopSession?.sessionId); resetStore(); setActiveCoopSession(null); setGame(null); setQuestions([]); setFinalResult(null); setLeaderboard(null); onExit(); };
 
   const initChat = useChatStore((s) => s.init);
   const resetChat = useChatStore((s) => s.reset);
@@ -462,7 +462,7 @@ export default function StudentApp({ initialGame, coopSession, onExit, toast, us
         )}
         {screen === "play" && game && !parentLocked && (isPlayToWin || game?.gameMode === "custom" || questions.length > 0) && (
           <Suspense fallback={<div className="flex-1 flex items-center justify-center py-16"><Loader label="Đang tải trò chơi..." /></div>}>
-            <GamePlayRouter game={game} questions={questions} players={players} playerName={playerName} onQuit={restart} onFinish={handleFinish} onStateUpdate={handleStateUpdate} template={template} userAuth={userAuth} coopSession={activeCoopSession} />
+            <GamePlayRouter game={game} questions={questions} players={players} playerName={playerName} onQuit={goHome} onFinish={handleFinish} onStateUpdate={handleStateUpdate} template={template} userAuth={userAuth} coopSession={activeCoopSession} />
           </Suspense>
         )}
         {parentLocked && game && screen !== "join" && (
