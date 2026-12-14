@@ -154,7 +154,7 @@ function buildSignal(options) {
 // ── Core API Fetch ───────────────────────────────────────────────────────────
 // Tất cả request đi qua BFF với credentials: "include" để gửi HttpOnly cookies
 
-export async function apiFetch(path, options = {}) {
+async function apiFetchRaw(path, options = {}) {
   // Auto-prefix with /api/ if not already prefixed
   if (!path.startsWith("/api/") && !path.startsWith("/auth/")) {
     path = `/api${path.startsWith("/") ? "" : "/"}${path}`;
@@ -215,7 +215,7 @@ export async function apiFetch(path, options = {}) {
     if (!options._retried401) {
       const refreshed = await refreshAuth();
       if (refreshed) {
-        return apiFetch(path, { ...options, _retried401: true });
+        return apiFetchRaw(path, { ...options, _retried401: true });
       }
     }
     // Refresh thất bại vì phiên thật sự hết hạn (refreshAuth đã xoá user
@@ -252,6 +252,60 @@ export async function apiFetch(path, options = {}) {
     return json.data;
   }
   return json;
+}
+
+
+// ── Cache GET ngắn hạn + dedupe + stale-while-revalidate ────────────────────
+// Chuyển mục admin trước đây mount lại trang -> fetch lại từ đầu -> nháy
+// "Đang tải dữ liệu..." vài giây dù vừa xem xong. Nay GET (trừ /auth/) được
+// cache trong bộ nhớ: còn tươi (<15s) trả ngay; cũ hơn nhưng <60s trả bản cũ
+// ngay + tải ngầm cập nhật cho lần sau; request trùng đang bay dùng chung
+// một promise. Mọi mutation (POST/PUT/PATCH/DELETE) xoá cache để không đọc
+// dữ liệu cũ sau khi sửa. Cần dữ liệu tươi tuyệt đối: truyền { _noCache: true }.
+const GET_CACHE = new Map(); // key -> { at, value }
+const GET_INFLIGHT = new Map(); // key -> Promise
+const GET_FRESH_MS = 15_000;
+const GET_STALE_MS = 60_000;
+
+export function invalidateApiCache() {
+  GET_CACHE.clear();
+}
+
+export async function apiFetch(path, options = {}) {
+  const method = (options.method || "GET").toUpperCase();
+  if (method !== "GET") {
+    const result = await apiFetchRaw(path, options);
+    invalidateApiCache();
+    return result;
+  }
+  if (options._noCache || options.signal || path.startsWith("/auth/")) {
+    return apiFetchRaw(path, options);
+  }
+  const key = `${path}|${options._withPagination ? "pg" : ""}`;
+  const hit = GET_CACHE.get(key);
+  const age = hit ? Date.now() - hit.at : Infinity;
+  if (hit && age < GET_FRESH_MS) return hit.value;
+  let inflight = GET_INFLIGHT.get(key);
+  if (!inflight) {
+    inflight = apiFetchRaw(path, options)
+      .then((value) => {
+        GET_CACHE.set(key, { at: Date.now(), value });
+        return value;
+      })
+      .finally(() => GET_INFLIGHT.delete(key));
+    GET_INFLIGHT.set(key, inflight);
+  }
+  // Stale-while-revalidate: có bản cũ thì trả ngay, bản mới về cập nhật cache.
+  if (hit && age < GET_STALE_MS) {
+    inflight.catch(() => {});
+    return hit.value;
+  }
+  return inflight;
+}
+
+// Prefetch một GET vào cache (hover/idle sidebar) — lỗi thì bỏ qua lặng.
+export function prefetchApi(path) {
+  return apiFetch(path).catch(() => null);
 }
 
 // ── CSRF Token Management ────────────────────────────────────────────────────
