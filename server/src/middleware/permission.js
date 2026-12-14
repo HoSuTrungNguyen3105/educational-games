@@ -117,6 +117,7 @@ const RULES = [
   { re: /^\/assignments\/[^/]+\/(stats|submissions)$/, perms: ["assignments.view", "reports.view"] },
   { re: /^\/assignments/, m: "GET", perms: [PROFILE, "assignments.view"] },
   { re: /^\/assignments/, feature: "assignments" },
+  { re: /^\/branching-novels(\/|$)/, perms: ["reports.view"] }, // tiểu thuyết phân nhánh AI — admin/giáo viên (route còn chặn requireRoles + chủ sở hữu)
   { re: /^\/heatmap\//, perms: ["reports.view"] },                       // bản đồ nhiệt điểm mù — giáo viên/admin (route còn chặn requireRoles + phạm vi lớp)
   { re: /^\/recruitment\//, perms: ["tuyen-dung", PROFILE] },            // trang Tuyển dụng gửi email kèm CV — quyền tuyen-dung là quyền cơ bản mọi vai trò đều có; route còn bắt đăng nhập
   { m: "GET", re: /^\/remediation\//, perms: ["reports.view"] },         // gói can thiệp 1 chạm: xem trước câu cơ bản cùng chủ đề
