@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { navigate } from '../../lib/router.js'
+import { prefetchAdminPage } from './adminPages.js'
 import { hasPermission, getRoleLabel } from '../../config/roles.js'
 import {
   LayoutDashboard,
@@ -188,7 +189,7 @@ export default function DashboardSidebar({ screen, user, onLogout }) {
               const Icon = t.icon;
               const active = activeId === t.id;
               return (
-                <button key={t.id} onClick={() => navigate(t.route)}
+                <button key={t.id} onClick={() => navigate(t.route)} onMouseEnter={() => prefetchAdminPage(t.id)} onFocus={() => prefetchAdminPage(t.id)}
                   className={`edu-menu-item ${active ? "is-active" : ""}`}
                   data-menu-id={t.id}>
                   <Icon />
@@ -275,7 +276,7 @@ export default function DashboardSidebar({ screen, user, onLogout }) {
                   {s.items.map(m => {
                     const Icon = m.icon;
                     return (
-                      <button key={m.id} onClick={() => { navigate(m.route); setMoreOpen(false); }}
+                      <button key={m.id} onClick={() => { navigate(m.route); setMoreOpen(false); }} onTouchStart={() => prefetchAdminPage(m.id)}
                         className={`edu-more-tile ${activeId === m.id ? "is-active" : ""}`}>
                         <Icon />
                         <span className="leading-tight line-clamp-2">{m.label}</span>

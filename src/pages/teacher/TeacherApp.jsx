@@ -1,64 +1,65 @@
 import { useEffect, useState, lazy, Suspense } from 'react'
 import { navigate } from '../../lib/router.js'
 import TeacherLayout from './TeacherLayout.jsx'
-import { Loader, Toast } from '../../components/ui'
+import { Toast } from '../../components/ui'
+import { ADMIN_PAGE_IMPORTERS, ADMIN_IDLE_PREFETCH, prefetchAdminPage } from './adminPages.js'
 
 // Lazy-loaded teacher subpages & tools
-const TeacherDashboard = lazy(() => import('./TeacherDashboard.jsx'));
-const CreateGameFlow = lazy(() => import('./CreateGameFlow.jsx'));
-const TeacherResults = lazy(() => import('./TeacherResults.jsx'));
-const UserManagement = lazy(() => import('./UserManagement.jsx'));
-const RoleListManagement = lazy(() => import('./RoleListManagement.jsx'));
-const PermissionManagement = lazy(() => import('./PermissionManagement.jsx'));
-const TemplateManagement = lazy(() => import('./TemplateManagement.jsx'));
-const TemplateStoragePage = lazy(() => import('./TemplateStoragePage.jsx'));
-const TemplateFormPage = lazy(() => import('./TemplateFormPage.jsx'));
-const BirthdayPageManagement = lazy(() => import('./BirthdayPageManagement.jsx'));
-const StudioLessons = lazy(() => import('./StudioLessons.jsx'));
-const AiLessonGenerator = lazy(() => import('./studio/AiLessonGenerator.jsx'));
-const StudioEditor = lazy(() => import('./StudioEditor.jsx'));
-const AiStudioPage = lazy(() => import('./AiStudioPage.jsx'));
-const DocumentStudio = lazy(() => import('./DocumentStudio.jsx'));
-const DocumentTemplates = lazy(() => import('./DocumentTemplates.jsx'));
-const DocumentStudioEditor = lazy(() => import('./DocumentStudioEditor.jsx'));
+const TeacherDashboard = lazy(ADMIN_PAGE_IMPORTERS['admin-dashboard']);
+const CreateGameFlow = lazy(ADMIN_PAGE_IMPORTERS['admin-create']);
+const TeacherResults = lazy(ADMIN_PAGE_IMPORTERS['admin-results']);
+const UserManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-users']);
+const RoleListManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-roles']);
+const PermissionManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-permissions']);
+const TemplateManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-templates']);
+const TemplateStoragePage = lazy(ADMIN_PAGE_IMPORTERS['admin-template-storage']);
+const TemplateFormPage = lazy(ADMIN_PAGE_IMPORTERS['admin-template-form']);
+const BirthdayPageManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-birthday']);
+const StudioLessons = lazy(ADMIN_PAGE_IMPORTERS['admin-lesson-creator']);
+const AiLessonGenerator = lazy(ADMIN_PAGE_IMPORTERS['admin-lesson-generate']);
+const StudioEditor = lazy(ADMIN_PAGE_IMPORTERS['admin-lesson-edit']);
+const AiStudioPage = lazy(ADMIN_PAGE_IMPORTERS['admin-ai-studio']);
+const DocumentStudio = lazy(ADMIN_PAGE_IMPORTERS['admin-documents']);
+const DocumentTemplates = lazy(ADMIN_PAGE_IMPORTERS['admin-document-templates']);
+const DocumentStudioEditor = lazy(ADMIN_PAGE_IMPORTERS['admin-document-edit']);
 
-const PdfEditorPage = lazy(() => import('./pdf-editor/PdfEditorPage.jsx'));
-const GameConfigEditor = lazy(() => import('./GameConfigEditor.jsx'));
-const CategoryManagement = lazy(() => import('./CategoryManagement.jsx'));
-const SubjectManagement = lazy(() => import('./SubjectManagement.jsx'));
-const QuestionBankManagement = lazy(() => import('./QuestionBankManagement.jsx'));
-const GameLibraryManagement = lazy(() => import('./GameLibraryManagement.jsx'));
-const CoinManagement = lazy(() => import('./CoinManagement.jsx'));
-const DailyTaskManagement = lazy(() => import('./DailyTaskManagement.jsx'));
-const TeacherChat = lazy(() => import('./TeacherChat.jsx'));
-const TeacherProfile = lazy(() => import('./TeacherProfile.jsx'));
-const ClassManagement = lazy(() => import('./ClassManagement.jsx'));
-const ClassToolsPage = lazy(() => import('./class-tools/ClassToolsPage.jsx'));
-const KnowledgeHeatmapPage = lazy(() => import('./KnowledgeHeatmapPage.jsx'));
-const ClassScheduleManagement = lazy(() => import('./ClassScheduleManagement.jsx'));
-const EventManagement = lazy(() => import('./EventManagement.jsx'));
-const ClassStudents = lazy(() => import('./ClassStudents.jsx'));
-const AssignmentCreate = lazy(() => import('./AssignmentCreate.jsx'));
-const AssignmentEdit = lazy(() => import('./AssignmentEdit.jsx'));
-const AssignmentDetail = lazy(() => import('./AssignmentDetail.jsx'));
-const AssignmentList = lazy(() => import('./AssignmentList.jsx'));
-const AvatarManagement = lazy(() => import('./AvatarManagement.jsx'));
-const PetCatalogManagement = lazy(() => import('./PetCatalogManagement.jsx'));
-const UploadItems = lazy(() => import('./UploadItems.jsx'));
-const PlantTypeManagement = lazy(() => import('./PlantTypeManagement.jsx'));
-const ImageLibrary = lazy(() => import('./ImageLibrary.jsx'));
-const ReminderManagement = lazy(() => import('./ReminderManagement.jsx'));
-const NotificationCenterPage = lazy(() => import('./NotificationCenterPage.jsx'));
-const StudentAlertsPage = lazy(() => import('./StudentAlertsPage.jsx'));
-const AttendanceManagement = lazy(() => import('./AttendanceManagement.jsx'));
-const AiStudentAnalysisPage = lazy(() => import('./AiStudentAnalysisPage.jsx'));
-const AiChatHistoryPage = lazy(() => import('./AiChatHistoryPage.jsx'));
-const AiManagementPage = lazy(() => import('./AiManagementPage.jsx'));
-const NovelReaderPage = lazy(() => import('./NovelReaderPage.jsx'));
-const VthConfigManagement = lazy(() => import('./VthConfigManagement.jsx'));
-const AdminSettings = lazy(() => import('./AdminSettings.jsx'));
-const SupportTicketManagement = lazy(() => import('./SupportTicketManagement.jsx'));
-const TeacherSupportTickets = lazy(() => import('./TeacherSupportTickets.jsx'));
+const PdfEditorPage = lazy(ADMIN_PAGE_IMPORTERS['admin-pdf-editor']);
+const GameConfigEditor = lazy(ADMIN_PAGE_IMPORTERS['admin-game-config']);
+const CategoryManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-categories']);
+const SubjectManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-subjects']);
+const QuestionBankManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-question-bank']);
+const GameLibraryManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-library']);
+const CoinManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-coins']);
+const DailyTaskManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-daily-tasks']);
+const TeacherChat = lazy(ADMIN_PAGE_IMPORTERS['admin-chat']);
+const TeacherProfile = lazy(ADMIN_PAGE_IMPORTERS['admin-profile']);
+const ClassManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-classes']);
+const ClassToolsPage = lazy(ADMIN_PAGE_IMPORTERS['admin-class-tools']);
+const KnowledgeHeatmapPage = lazy(ADMIN_PAGE_IMPORTERS['admin-heatmap']);
+const ClassScheduleManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-schedule']);
+const EventManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-events']);
+const ClassStudents = lazy(ADMIN_PAGE_IMPORTERS['admin-class-students']);
+const AssignmentCreate = lazy(ADMIN_PAGE_IMPORTERS['admin-assignment-new']);
+const AssignmentEdit = lazy(ADMIN_PAGE_IMPORTERS['admin-assignment-edit']);
+const AssignmentDetail = lazy(ADMIN_PAGE_IMPORTERS['admin-assignment-detail']);
+const AssignmentList = lazy(ADMIN_PAGE_IMPORTERS['admin-assignments']);
+const AvatarManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-avatar-items']);
+const PetCatalogManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-pet-catalog']);
+const UploadItems = lazy(ADMIN_PAGE_IMPORTERS['admin-upload-items']);
+const PlantTypeManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-plant-types']);
+const ImageLibrary = lazy(ADMIN_PAGE_IMPORTERS['admin-images']);
+const ReminderManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-reminders']);
+const NotificationCenterPage = lazy(ADMIN_PAGE_IMPORTERS['admin-notifications']);
+const StudentAlertsPage = lazy(ADMIN_PAGE_IMPORTERS['admin-student-alerts']);
+const AttendanceManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-attendance']);
+const AiStudentAnalysisPage = lazy(ADMIN_PAGE_IMPORTERS['admin-ai-analysis']);
+const AiChatHistoryPage = lazy(ADMIN_PAGE_IMPORTERS['admin-ai-history']);
+const AiManagementPage = lazy(ADMIN_PAGE_IMPORTERS['admin-ai-manage']);
+const NovelReaderPage = lazy(ADMIN_PAGE_IMPORTERS['admin-novel-reader']);
+const VthConfigManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-vth-config']);
+const AdminSettings = lazy(ADMIN_PAGE_IMPORTERS['admin-settings']);
+const SupportTicketManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-support']);
+const TeacherSupportTickets = lazy(ADMIN_PAGE_IMPORTERS['admin-teacher-support']);
 
 /* Hai trang EDITOR được render toàn màn hình, KHÔNG có sidebar quản trị:
  *   • /dashboard/ai-lesson-creator/:lessonId — Tạo bài học AI (soạn bài học)
@@ -71,6 +72,22 @@ const STANDALONE_EDITORS = new Set(["admin-lesson-creator-edit", "admin-studio-e
 export default function TeacherApp({ user, route, onLogout, showToast, toast }) {
   const [refreshFlag, setRefreshFlag] = useState(0);
   const bump = () => setRefreshFlag(f => f + 1);
+
+  // Prefetch chunk các mục hay dùng khi trình duyệt rảnh (so le 150ms,
+  // không tranh băng thông với trang đang xem).
+  useEffect(() => {
+    let timer;
+    const run = () => {
+      ADMIN_IDLE_PREFETCH.forEach((id, i) => {
+        timer = setTimeout(() => prefetchAdminPage(id), i * 150);
+      });
+    };
+    const idle = window.requestIdleCallback ? window.requestIdleCallback(run, { timeout: 3000 }) : setTimeout(run, 800);
+    return () => {
+      if (window.cancelIdleCallback && typeof idle === 'number') window.cancelIdleCallback(idle);
+      clearTimeout(timer);
+    };
+  }, []);
 
   const goCreate = () => navigate("/dashboard/create");
   const goLibrary = () => navigate("/dashboard/library");
@@ -107,7 +124,15 @@ export default function TeacherApp({ user, route, onLogout, showToast, toast }) 
   }, [page, legacyLessonId]);
 
   const content = (
-    <Suspense fallback={<div className="p-12 flex items-center justify-center"><Loader label="Đang tải dữ liệu..." /></div>}>
+    <Suspense fallback={(
+      <div className="p-4 sm:p-6 space-y-4 animate-pulse" aria-label="Đang tải dữ liệu">
+        <div className="h-8 w-56 rounded bg-black/10" />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {[0,1,2,3].map(i => <div key={i} className="h-24 rounded-xl bg-black/10" />)}
+        </div>
+        <div className="h-64 rounded-xl bg-black/10" />
+      </div>
+    )}>
         {page === "admin-dashboard" && <TeacherDashboard key={refreshFlag} user={user} onLogout={onLogout} onOpenLibrary={goLibrary} onCreate={goCreate} onEdit={(id) => navigate(`/dashboard/edit/${id}`)} onResults={(id) => navigate(`/dashboard/results/${id}`)} showToast={showToast} />}
         {page === "admin-library" && <GameLibraryManagement key={refreshFlag} onCreate={goCreate} onEdit={(id) => navigate(`/dashboard/edit/${id}`)} onResults={(id) => navigate(`/dashboard/results/${id}`)} showToast={showToast} onChanged={bump} />}
         {page === "admin-create" && <CreateGameFlow key="create" gameId={null} showToast={showToast} onDone={() => { bump(); goLibrary(); }} onCancel={goLibrary} />}
