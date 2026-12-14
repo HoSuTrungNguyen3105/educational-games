@@ -22,7 +22,7 @@ const TYPE_GATE = {
   DEADLINE_REMINDER: "notifications.deadlineReminders",
 };
 
-export async function createNotification({ fromUserId, fromUsername, fromName, toUserId, gameId, gameName, gameCode, type = "SYSTEM", title, message, data, ...rest }) {
+export async function createNotification({ fromUserId, fromUsername, fromName, toUserId, gameId, gameName, gameCode, type = "SYSTEM", title, message, data, skipPush = false, ...rest }) {
   // Cấu hình thông báo ở trang Cài đặt — tắt là KHÔNG tạo bản ghi, KHÔNG đẩy đi.
   const gate = TYPE_GATE[type];
   if (gate && !(await isOn(gate))) {
@@ -50,8 +50,10 @@ export async function createNotification({ fromUserId, fromUsername, fromName, t
   };
   await getCollection(COLLECTION).insertOne(doc);
 
-  // Send push notification in background (don't block)
-  if (await isOn("notifications.push")) {
+  // Send push notification in background (don't block).
+  // skipPush: bản xem trước cho chính người gửi broadcast — chỉ hiện
+  // banner ở home, không đẩy push về máy người gửi.
+  if (!skipPush && (await isOn("notifications.push"))) {
     sendPushToUser(toUserId, { title: doc.title, body: doc.message, type, data })
       .then((r) => {
         if (!r?.sent) console.log(`[notif] push not delivered (to=${toUserId}):`, JSON.stringify(r));
