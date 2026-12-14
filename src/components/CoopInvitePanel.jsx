@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { apiFetch } from "../services/api.js";
 import { useUserSearch } from "../hooks/useUserSearch.js";
+import { useInviteFriendGate, INVITE_BUTTON_LABELS } from "../hooks/useInviteFriendGate.js";
 import { socket } from "../socket/socket.js";
 import { SOCKET_EVENTS } from "../socket/socket.events.js";
 import { Input } from "./ui";
@@ -33,6 +34,7 @@ export default function CoopInvitePanel({
   const [joinError, setJoinError] = useState("");
   const [opponentInfo, setOpponentInfo] = useState(null);
   const inputRef = useRef(null);
+  const gate = useInviteFriendGate();
 
   useEffect(() => {
     if (visible && screen === "mode") {
@@ -204,14 +206,16 @@ export default function CoopInvitePanel({
                     <div className="text-[0.75rem] opacity-50">@{u.username || ""}</div>
                   </div>
                   <button
-                    onClick={(e) => { e.stopPropagation(); handleInvite(u); }}
-                    className="py-1.5 px-3.5 rounded-lg border-none bg-[#4ecdc4] text-[#1a1a2e] font-bold text-[0.8rem] cursor-pointer shrink-0 hover:brightness-110"
+                    onClick={(e) => { e.stopPropagation(); gate.act(u, handleInvite); }}
+                    disabled={gate.busyId === u.id || ["pending_out", "pending_parent"].includes(gate.statusFor(u))}
+                    className="py-1.5 px-3.5 rounded-lg border-none bg-[#4ecdc4] text-[#1a1a2e] font-bold text-[0.8rem] cursor-pointer shrink-0 hover:brightness-110 disabled:opacity-50"
                   >
-                    Mời chơi
+                    {gate.canInvite(u) ? "Mời chơi" : INVITE_BUTTON_LABELS[gate.statusFor(u)] || "Kết bạn"}
                   </button>
                 </div>
               ))}
             </div>
+            {gate.notice && <div className="text-[0.8rem] opacity-80 mb-3">{gate.notice}</div>}
             <button
               onClick={() => { setScreen("mode"); resetSearch(); }}
               className="py-2 px-4 rounded-lg border border-white/20 bg-transparent text-white/70 cursor-pointer text-[0.85rem] hover:text-white hover:border-white/40 transition"

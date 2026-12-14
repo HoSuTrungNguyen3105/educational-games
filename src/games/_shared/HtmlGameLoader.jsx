@@ -272,11 +272,15 @@ export default function HtmlGameLoader({
       gameName: gName || gameName,
       gameCode: gCode || gameCode,
     };
-    // HTTP API trước để tạo notification + push (kể cả khi target offline / socket chưa connect)
+    // HTTP API trước để tạo notification + push (kể cả khi target offline / socket chưa connect).
+    // API chặn chưa-kết-bạn (403 NOT_FRIENDS) thì DỪNG, không emit socket
+    // vòng qua cổng và không báo "đã gửi" giả cho game.
     try {
       await apiFetch("/game-invites", { method: "POST", body: payload });
     } catch (e) {
       console.error("[HtmlGameLoader] game-invites API error:", e.message);
+      postToIframe({ type: "invite-sent", data: { ok: false, toUserId, error: e.message } });
+      return;
     }
     // Socket realtime cho target đang online
     if (socket.connected) {
