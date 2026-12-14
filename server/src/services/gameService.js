@@ -186,14 +186,19 @@ export async function list(filters = {}) {
 
   const total = result.length;
   // Đường dashboard lấy đoạn ?from=&to= tùy ý: route cần TOÀN BỘ danh sách
-  // đã lọc để tự cắt theo hợp đồng rangeList (trần 50 + clamp dưới đây là
-  // hành vi mặc định cho client không truyền from/to, giữ nguyên).
+  // đã lọc để tự cắt theo hợp đồng rangeList. Client không truyền from/to
+  // (trang chủ/danh mục học sinh) cần TOÀN BỘ game đã xuất bản để đếm và
+  // hiện đúng tổng — trần cũ 50 làm home đếm thiếu khi thư viện vượt 50
+  // game online (Trốn Tìm Cùng Nhau là game thứ 51, home vẫn đếm 110 thay
+  // vì 111, test live 15/12/2026). Nâng trần mặc định lên 500, vẫn chặn
+  // payload vô hạn.
   if (filters.rangeAll) return { items: result, total, from: 1, to: total };
+  const MAX_WINDOW = 500;
   let from = Math.max(1, parseInt(filters.from) || 1);
-  let to = parseInt(filters.to) || Math.min(from + 49, total);
+  let to = parseInt(filters.to) || Math.min(from + MAX_WINDOW - 1, total);
   to = Math.min(to, total);
-  if (to < from) to = Math.min(from + 49, total);
-  if (to - from + 1 > 50) to = from + 49;
+  if (to < from) to = Math.min(from + MAX_WINDOW - 1, total);
+  if (to - from + 1 > MAX_WINDOW) to = from + MAX_WINDOW - 1;
   const sliced = result.slice(from - 1, to);
 
   return { items: sliced, total, from, to };

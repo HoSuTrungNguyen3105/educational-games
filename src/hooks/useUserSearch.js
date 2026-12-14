@@ -42,6 +42,9 @@ export function useUserSearch() {
       setSearching(false);
       return;
     }
+    // Bật trạng thái đang tìm NGAY khi gõ (trước debounce) để panel không
+    // hiện "Không tìm thấy" trong lúc chờ rồi mới ra danh sách.
+    setSearching(true);
     timerRef.current = setTimeout(() => search(val), 300);
   }, [search]);
 

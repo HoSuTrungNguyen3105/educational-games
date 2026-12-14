@@ -19,6 +19,35 @@ export function shortUrl(url) {
   return str.length > 42 ? `${str.slice(0, 42)}…` : str;
 }
 
+/* Nhãn link đẹp thay URL thô (test live 15/12/2026: banner kết bạn hiện
+ * chữ thô "educational-games/#/find-friends"). Link nội bộ hiện tên màn
+ * hình, link ngoài hiện tên miền; URL đầy đủ giữ ở title để rê chuột xem. */
+const INTERNAL_LINK_LABELS = [
+  ["find-friends", "Tìm bạn bè"],
+  ["assignments", "Bài tập"],
+  ["lessons", "Bài học"],
+  ["daily-tasks", "Nhiệm vụ ngày"],
+  ["categories", "Danh mục trò chơi"],
+  ["parent", "Trang phụ huynh"],
+  ["dashboard", "Trang quản trị"],
+];
+
+export function prettyLinkLabel(url) {
+  const str = String(url || "").trim();
+  if (!str) return "";
+  const hashPart = str.includes("#/") ? str.slice(str.indexOf("#/") + 2) : "";
+  const pathPart = hashPart || (str.startsWith("/") ? str.slice(1) : "");
+  if (pathPart) {
+    const hit = INTERNAL_LINK_LABELS.find(([key]) => pathPart.startsWith(key));
+    return `${hit ? hit[1] : "Xem ngay"} →`;
+  }
+  try {
+    return `${new URL(str).hostname.replace(/^www\./, "")} →`;
+  } catch {
+    return "Xem ngay →";
+  }
+}
+
 export default function HomeNotificationStrip({ notifications, onOpen }) {
   const [index, setIndex] = useState(0);
   const list = notifications || [];
@@ -56,7 +85,7 @@ export default function HomeNotificationStrip({ notifications, onOpen }) {
               title={url}
               className="break-all font-extrabold text-white underline decoration-2 underline-offset-2 hover:text-amber-200"
             >
-              {shortUrl(url)}
+              {prettyLinkLabel(url)}
             </button>
           </>
         )}
