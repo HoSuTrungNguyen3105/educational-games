@@ -300,7 +300,6 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   // Tuổi/lớp do phụ huynh đặt ở trang hồ sơ → tự đồng bộ sang trang này.
   const kidSettings = useKidSettings();
   const [notifications, setNotifications] = useState([]);
-  const [dismissedNotifs, setDismissedNotifs] = useState(() => new Set());
   // Dữ liệu gộp trang chủ (/api/home): null = đang tải (các hook con nhận
   // seed "__pending__" để chờ, không gọi API riêng), false = API gộp lỗi
   // (backend cũ) → quay về gọi lẻ từng mục như trước.
@@ -1182,14 +1181,11 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   return (
     <div className="gq-home">
       {/* Banner thông báo ngang trên cùng kiểu GitHub (trên header):
-          vào home có thông báo chưa đọc là hiện luôn. */}
+          vào home có thông báo là hiện luôn, đã đọc vẫn hiện không mất. */}
       {userAuth?.user && (
         <HomeNotificationStrip
           notifications={notifications}
-          dismissed={dismissedNotifs}
-          onDismiss={(id) => setDismissedNotifs((prev) => new Set(prev).add(id))}
-          onMarkRead={handleMarkAsRead}
-          onOpen={(n) => { if (!n.read) handleMarkAsRead(n.id); const dest = notifDest(n); if (dest) goTo(dest); }}
+          onOpen={(n) => { if (!n.read) handleMarkAsRead(n.id); const dest = notifDest(n); if (dest) goTo(dest); else if (/^https?:\/\//i.test(n.link || n.data?.link || "")) window.open(n.link || n.data.link, "_blank", "noopener"); }}
         />
       )}
       <Confetti />
