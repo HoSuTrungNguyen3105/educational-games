@@ -53,6 +53,7 @@ import supportRouter from "./routes/support.js";
 import aiRouter from "./routes/ai.js";
 import automationRouter from "./routes/automation.js";
 import novelsRouter from "./routes/novels.js";
+import branchingNovelsRouter from "./routes/branchingNovels.js";
 import parentsRouter from "./routes/parents.js";
 import pagesRouter from "./routes/pages.js";
 import lessonsRouter from "./routes/lessons.js";
@@ -202,6 +203,7 @@ app.use("/api/leaderboard", leaderboardRouter);
 app.use("/api/ai", aiRouter);
 app.use("/api/automation", automationRouter);
 app.use("/api/novels", novelsRouter);
+app.use("/api/branching-novels", branchingNovelsRouter);
 // Phụ huynh: đăng ký tài khoản parent, liên kết con bằng mã, báo cáo học tập.
 app.use("/api/parents", parentsRouter);
 // Trang HTML tĩnh (vd trang chúc mừng sinh nhật): đọc công khai theo slug,

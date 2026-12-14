@@ -507,6 +507,7 @@ export default function NovelReaderPage({ showToast }) {
     <div className="space-y-5">
       <div>
         <h2 className="text-xl font-bold text-slate-800">📚 Đọc Truyện &amp; Sách Nói AI</h2>
+        <a href="#/dashboard/novel-reader/branching" className="mt-2 inline-block rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700">🌿 Tạo tiểu thuyết phân nhánh AI</a>
         <p className="text-sm text-slate-500 mt-1">Nhập truyện từ web ngoài, đọc tại trang hoặc tạo file MP3 nghe offline. Chỉ quản trị viên dùng; server tự chặn địa chỉ nội bộ và không vượt paywall/CAPTCHA.</p>
       </div>
 

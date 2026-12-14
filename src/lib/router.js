@@ -90,6 +90,7 @@ const ROUTES = [
   { name: "admin-ai-history", pattern: "/dashboard/ai-history" },
   { name: "admin-ai-manage", pattern: "/dashboard/ai-manage" },
   { name: "admin-novel-reader", pattern: "/dashboard/novel-reader" },
+  { name: "admin-branching-novel", pattern: "/dashboard/novel-reader/branching" },
   { name: "admin-reminders", pattern: "/dashboard/reminders" },
   // Trung tâm gửi thông báo + cảnh báo học sinh + điểm danh lớp
   // (Nguyên giao 2026-12-11, 3 mục ưu tiên phía admin).
