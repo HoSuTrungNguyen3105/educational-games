@@ -8,7 +8,7 @@ import { PrimaryButton, GhostButton, StampToken, TemplateThumb, Loader, ErrorSta
 import { EnterCodeModal } from '../../components/EnterCodeModal.jsx'
 import ParentInviteModal from '../../components/ParentInviteModal.jsx'
 import CoopRoomInvite from '../../components/CoopRoomInvite.jsx'
-import { socket, joinCoopRoom, leaveCoopRoom, getCoopInstanceId } from '../../socket/socket.js'
+import { socket, joinCoopRoom, leaveCoopRoom, getCoopInstanceId, sendCoopEnter } from '../../socket/socket.js'
 import { SOCKET_EVENTS } from '../../socket/socket.events.js'
 import { useSocketEvent, useSocketConnected } from '../../socket/socket.listeners.js'
 import { useGameStore } from '../../stores/game.store.js'
@@ -686,8 +686,18 @@ function WaitingRoomScreen({ game, playerName, onStart, userAuth, onUserLogin, o
   useEffect(() => {
     if (!coopSessionId) { setPresence(null); return; }
     const joinCoop = () => joinCoopRoom(coopSessionId, false, playerName);
+    const autoEnter = () => {
+      if (autoEnteredRef.current) return;
+      autoEnteredRef.current = true;
+      onStart();
+    };
+    const isPartner = (byInstance, by) => byInstance
+      ? byInstance !== getCoopInstanceId()
+      : by && by !== myUserId;
     const onPresence = (data) => {
       if (data?.sessionId === coopSessionId && Array.isArray(data.players)) setPresence(data);
+      // Đồng đội bấm "Bắt đầu vào chơi" ở phòng chờ: tự vào game luôn.
+      if (data?.sessionId === coopSessionId && data.entered && isPartner(data.enteredByInstance, data.enteredBy)) autoEnter();
       // Đồng đội đã bấm BẮT ĐẦU trong lobby mà mình còn ở phòng chờ:
       // tự vào game luôn, loader sẽ nhận start phát lại qua ack
       // coop-joined. Trước đây guest đứng phòng chờ mãi không ai kéo vào.
@@ -702,6 +712,10 @@ function WaitingRoomScreen({ game, playerName, onStart, userAuth, onUserLogin, o
         autoEnteredRef.current = true;
         onStart();
       }
+      // Ack hỏi-trạng-thái mang entered: lỡ push enter vẫn tự vào game.
+      if (data?.sessionId === coopSessionId && data.kind === "coop-joined" && data.entered && isPartner(data.enteredByInstance, data.enteredBy)) autoEnter();
+      // Tín hiệu enter trực tiếp từ đồng đội ở phòng chờ.
+      if (data?.sessionId === coopSessionId && data.kind === "enter" && isPartner(data.instanceId, data.userId)) autoEnter();
     };
     joinCoop();
     socket.on("connect", joinCoop);
@@ -732,6 +746,15 @@ function WaitingRoomScreen({ game, playerName, onStart, userAuth, onUserLogin, o
       ? players.filter(p => p.name !== playerName).map(p => p.name).slice(0, 6)
       : [];
   const partnerReady = !!presenceOthers?.some(p => p.ready);
+  // Đủ người thật trong phòng (presence theo instance): cả học sinh lẫn
+  // phụ huynh/guest đều bấm được "Bắt đầu vào chơi", ai bấm trước thì
+  // bên còn lại tự vào game qua tín hiệu enter (Nguyên 14/12).
+  const enoughPlayers = (presencePlayers?.length || 0) >= 2 && (presenceOthers?.length || 0) >= 1;
+  const startTogether = () => {
+    if (coopSessionId) sendCoopEnter(coopSessionId, playerName);
+    autoEnteredRef.current = true;
+    onStart();
+  };
 
   // Tham gia trò chơi qua socket khi vào phòng chờ. Cleanup chỉ chạy khi
   // rời hẳn phòng chờ — trước đây effect phụ thuộc `connected` nên mỗi
@@ -825,7 +848,21 @@ function WaitingRoomScreen({ game, playerName, onStart, userAuth, onUserLogin, o
             </div>
             {partnerReady && <p className="text-xs text-teal font-semibold mt-3">Đồng đội đã vào game và sẵn sàng — bấm Vào chơi nhé!</p>}
           </div>
-          {!started && <PrimaryButton onClick={onStart} className="w-full inline-flex items-center justify-center gap-1.5">Vào chơi <Rocket className="w-4 h-4" /></PrimaryButton>}
+          {!started && (coopSessionId && isCoopTemplate ? (
+            enoughPlayers ? (
+              <>
+                <PrimaryButton onClick={startTogether} className="w-full inline-flex items-center justify-center gap-1.5">Bắt đầu vào chơi <Rocket className="w-4 h-4" /></PrimaryButton>
+                <p className="text-xs text-teal font-semibold mt-2">Đủ người rồi — một trong hai bấm Bắt đầu là cả hai cùng vào game!</p>
+              </>
+            ) : (
+              <>
+                <PrimaryButton disabled className="w-full inline-flex items-center justify-center gap-1.5">Chờ đồng đội vào phòng…</PrimaryButton>
+                <button type="button" onClick={onStart} className="mt-2 text-sm font-semibold text-teal hover:underline">Vào chơi một mình với AI Bot</button>
+              </>
+            )
+          ) : (
+            <PrimaryButton onClick={onStart} className="w-full inline-flex items-center justify-center gap-1.5">Vào chơi <Rocket className="w-4 h-4" /></PrimaryButton>
+          ))}
           <div className="text-center">{inviteBtn}</div>
           {inviteModal}
           {started && <p className="text-xs text-[#8A7C63] font-mono inline-flex items-center gap-1">{isCoopTemplate ? "Đồng đội đã bắt đầu — đang vào trò chơi..." : "Giáo viên đã bắt đầu — đang vào trò chơi..."} <Clapperboard className="w-3 h-3" /></p>}
