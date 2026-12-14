@@ -273,8 +273,7 @@ export default function HtmlGameLoader({
       gameCode: gCode || gameCode,
     };
     // HTTP API trước để tạo notification + push (kể cả khi target offline / socket chưa connect).
-    // API chặn chưa-kết-bạn (403 NOT_FRIENDS) thì DỪNG, không emit socket
-    // vòng qua cổng và không báo "đã gửi" giả cho game.
+    // API lỗi thì DỪNG, không emit socket và không báo "đã gửi" giả.
     try {
       await apiFetch("/game-invites", { method: "POST", body: payload });
     } catch (e) {

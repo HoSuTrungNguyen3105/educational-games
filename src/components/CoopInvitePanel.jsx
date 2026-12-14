@@ -205,12 +205,20 @@ export default function CoopInvitePanel({
                     <div className="text-[0.9rem] font-semibold truncate">{u.name || u.username}</div>
                     <div className="text-[0.75rem] opacity-50">@{u.username || ""}</div>
                   </div>
+                  {gate.statusFor(u) !== "friends" && !u.linkedFamily && (
+                    <button
+                      onClick={(e) => { e.stopPropagation(); gate.act(u); }}
+                      disabled={gate.busyId === u.id || ["pending_out", "pending_parent"].includes(gate.statusFor(u))}
+                      className="py-1.5 px-3 rounded-lg border border-white/25 bg-transparent text-white font-bold text-[0.8rem] cursor-pointer shrink-0 hover:bg-white/10 disabled:opacity-50"
+                    >
+                      {INVITE_BUTTON_LABELS[gate.statusFor(u)] || "Kết bạn"}
+                    </button>
+                  )}
                   <button
-                    onClick={(e) => { e.stopPropagation(); gate.act(u, handleInvite); }}
-                    disabled={gate.busyId === u.id || ["pending_out", "pending_parent"].includes(gate.statusFor(u))}
+                    onClick={(e) => { e.stopPropagation(); handleInvite(u); }}
                     className="py-1.5 px-3.5 rounded-lg border-none bg-[#4ecdc4] text-[#1a1a2e] font-bold text-[0.8rem] cursor-pointer shrink-0 hover:brightness-110 disabled:opacity-50"
                   >
-                    {gate.canInvite(u) ? "Mời chơi" : INVITE_BUTTON_LABELS[gate.statusFor(u)] || "Kết bạn"}
+                    Mời chơi
                   </button>
                 </div>
               ))}
