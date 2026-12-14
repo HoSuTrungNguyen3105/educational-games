@@ -1181,6 +1181,17 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
 
   return (
     <div className="gq-home">
+      {/* Banner thông báo ngang trên cùng kiểu GitHub (trên header):
+          vào home có thông báo chưa đọc là hiện luôn. */}
+      {userAuth?.user && (
+        <HomeNotificationStrip
+          notifications={notifications}
+          dismissed={dismissedNotifs}
+          onDismiss={(id) => setDismissedNotifs((prev) => new Set(prev).add(id))}
+          onMarkRead={handleMarkAsRead}
+          onOpen={(n) => { if (!n.read) handleMarkAsRead(n.id); const dest = notifDest(n); if (dest) goTo(dest); }}
+        />
+      )}
       <Confetti />
 
       {dueReminder && (
@@ -1233,15 +1244,6 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
             </div>
           </div>
 
-          {userAuth?.user && (
-            <HomeNotificationStrip
-              notifications={notifications}
-              dismissed={dismissedNotifs}
-              onDismiss={(id) => setDismissedNotifs((prev) => new Set(prev).add(id))}
-              onMarkRead={handleMarkAsRead}
-              onOpen={(n) => { if (!n.read) handleMarkAsRead(n.id); const dest = notifDest(n); if (dest) goTo(dest); }}
-            />
-          )}
           <div className="gq-mquick">
             {mobileQuickItems.map((item) => (
               <button key={item.key} className="gq-mquick__item" onClick={item.onPress}>
@@ -1372,15 +1374,6 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
           </div>
 
         </header>
-        {userAuth?.user && (
-            <HomeNotificationStrip
-              notifications={notifications}
-              dismissed={dismissedNotifs}
-              onDismiss={(id) => setDismissedNotifs((prev) => new Set(prev).add(id))}
-              onMarkRead={handleMarkAsRead}
-              onOpen={(n) => { if (!n.read) handleMarkAsRead(n.id); const dest = notifDest(n); if (dest) goTo(dest); }}
-            />
-          )}
           
         {/* ─────────── HERO CHÀO BÉ ─────────── */}
         <section className="gq-hero" aria-label="Lời chào của Đô">

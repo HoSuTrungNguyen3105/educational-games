@@ -1,64 +1,60 @@
 import { useState } from "react";
-import { Bell, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
-/* Dải thông báo nhỏ ngay dưới header trang chủ (Nguyên yêu cầu
- * 2026-12-14): vào home là thấy thông báo chưa đọc luôn, không phải
- * bấm chuông/menu/tin nhắn nữa. Nhiều thông báo thì lướt qua lại
- * trong cùng một dải gọn; bấm vào mở đích + đánh dấu đã đọc, nút X
- * chỉ ẩn trong phiên này, nút "Đã đọc" đánh dấu thật. */
+/* Banner thông báo ngang trên cùng trang chủ, kiểu thanh thông báo
+ * GitHub (Nguyên yêu cầu 2026-12-14, thay dải nhỏ dưới header của
+ * PR #304): nền tối full-width trên header, chữ thông báo ở giữa +
+ * link "Xem chi tiết" + nút X đóng. Vào home có thông báo chưa đọc
+ * là hiện luôn; nhiều thông báo lướt x/y gọn trong thanh; X chỉ ẩn
+ * trong phiên, "Đã đọc" đánh dấu thật. */
 export default function HomeNotificationStrip({ notifications, onOpen, onMarkRead, dismissed, onDismiss }) {
   const [index, setIndex] = useState(0);
-  const [expanded, setExpanded] = useState(false);
   const unread = (notifications || []).filter((n) => !n.read && !dismissed?.has(n.id));
   if (!unread.length) return null;
   const safeIndex = Math.min(index, unread.length - 1);
   const n = unread[safeIndex];
-  const move = (delta) => {
-    setExpanded(false);
-    setIndex((safeIndex + delta + unread.length) % unread.length);
-  };
+  const move = (delta) => setIndex((safeIndex + delta + unread.length) % unread.length);
+  const text = [n.title || "Thông báo", n.message || n.body || ""].filter(Boolean).join(" — ");
   return (
     <div
       role="status"
       aria-label={`Thông báo chưa đọc ${safeIndex + 1} trên ${unread.length}`}
-      className="mx-auto mt-2 flex w-full max-w-3xl items-center gap-2 rounded-2xl border border-amber-200 bg-amber-50/95 px-3 py-2 text-left shadow-sm"
-      style={{ maxWidth: "min(48rem, calc(100% - 1rem))" }}
+      className="relative z-[2] flex w-full items-center justify-center gap-2 bg-slate-900 px-10 py-2.5 text-center text-white sm:px-12"
     >
-      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-amber-100 text-amber-700">
-        <Bell className="h-4 w-4" aria-hidden="true" />
-      </span>
-      <button
-        type="button"
-        className="min-w-0 flex-1 text-left"
-        onClick={() => (expanded ? onOpen(n) : setExpanded(true))}
-        title="Bấm để xem chi tiết, bấm nữa để mở"
-      >
-        <span className="block truncate text-sm font-extrabold text-slate-800">
-          {n.title || "Thông báo"}
-          {unread.length > 1 ? <span className="ml-2 text-[11px] font-bold text-amber-700">{safeIndex + 1}/{unread.length} chưa đọc</span> : null}
-        </span>
-        <span className={`block text-xs font-semibold text-slate-500 ${expanded ? "" : "truncate"}`}>
-          {n.message || n.body || ""}
-        </span>
-      </button>
       {unread.length > 1 && (
-        <>
-          <button type="button" aria-label="Thông báo trước" onClick={() => move(-1)} className="shrink-0 rounded-full p-1 text-slate-500 hover:bg-amber-100">
+        <span className="flex shrink-0 items-center gap-0.5 text-slate-300">
+          <button type="button" aria-label="Thông báo trước" onClick={() => move(-1)} className="rounded-full p-0.5 hover:bg-white/10 hover:text-white">
             <ChevronLeft className="h-4 w-4" />
           </button>
-          <button type="button" aria-label="Thông báo tiếp" onClick={() => move(1)} className="shrink-0 rounded-full p-1 text-slate-500 hover:bg-amber-100">
+          <span className="text-[11px] font-bold tabular-nums">{safeIndex + 1}/{unread.length}</span>
+          <button type="button" aria-label="Thông báo tiếp" onClick={() => move(1)} className="rounded-full p-0.5 hover:bg-white/10 hover:text-white">
             <ChevronRight className="h-4 w-4" />
           </button>
-        </>
+        </span>
       )}
+      <p className="min-w-0 text-[13px] font-semibold leading-snug sm:text-sm">
+        <span className="break-words">{text}</span>{" "}
+        <button
+          type="button"
+          onClick={() => onOpen(n)}
+          className="whitespace-nowrap font-extrabold text-white underline decoration-2 underline-offset-2 hover:text-amber-200"
+        >
+          Xem chi tiết
+        </button>{" "}
+        <button
+          type="button"
+          onClick={() => onMarkRead(n.id)}
+          className="whitespace-nowrap text-[12px] font-bold text-slate-300 underline underline-offset-2 hover:text-white"
+        >
+          Đã đọc
+        </button>
+      </p>
       <button
         type="button"
-        onClick={() => onMarkRead(n.id)}
-        className="shrink-0 rounded-full bg-amber-500 px-2.5 py-1 text-[11px] font-extrabold text-white hover:bg-amber-600"
+        aria-label="Ẩn thông báo này"
+        onClick={() => onDismiss(n.id)}
+        className="absolute right-2 top-1/2 shrink-0 -translate-y-1/2 rounded-full p-1 text-slate-300 hover:bg-white/10 hover:text-white sm:right-3"
       >
-        Đã đọc
-      </button>
-      <button type="button" aria-label="Ẩn thông báo này" onClick={() => onDismiss(n.id)} className="shrink-0 rounded-full p-1 text-slate-400 hover:bg-amber-100">
         <X className="h-4 w-4" />
       </button>
     </div>
