@@ -184,7 +184,10 @@ const xoRoomName = (sessionId) => `xo:${sessionId}`;
 const xoCellKey = (row, col) => `${row},${col}`;
 
 // ===== Hiện diện session coop (phòng chờ + lobby) =====
-// sessionId -> Map(userId -> { userId, name, role, ready, sockets:Set })
+// sessionId -> Map(instanceId -> { instanceId, userId, name, role, ready, sockets:Set })
+// Khoá theo INSTANCE (tab), không theo userId: hai tab cùng trình duyệt
+// chung phiên đăng nhập thì userId trùng nhau — khoá userId gộp hai người
+// thành một, guest thấy 1 người và start bị guard chặn (test 14/12).
 const coopPresence = new Map();
 // Trạng thái "đã bắt đầu" theo session: host bấm BẮT ĐẦU trước khi khách
 // kịp vào room (hoặc khách tải lại trang) thì COOP_JOIN phải phát lại
@@ -196,7 +199,7 @@ const coopRoomName = (sessionId) => `coop:${sessionId}`;
 function coopPresencePayload(sessionId) {
   const members = coopPresence.get(sessionId);
   const players = members
-    ? [...members.values()].map(({ userId, name, role, ready }) => ({ userId, name, role, ready: !!ready }))
+    ? [...members.values()].map(({ instanceId, userId, name, role, ready }) => ({ instanceId, userId, name, role, ready: !!ready }))
     : [];
   // Chủ phòng trước, khách sau — thứ tự ổn định cho UI.
   players.sort((a, b) => (a.role === "host" ? 0 : 1) - (b.role === "host" ? 0 : 1));
@@ -211,6 +214,7 @@ function coopPresencePayload(sessionId) {
     startMove: started?.move || null,
     startedBy: started?.by || null,
     startedByName: started?.byName || null,
+    startedByInstance: started?.byInstance || null,
   };
 }
 
@@ -220,17 +224,20 @@ function emitCoopPresence(io, sessionId) {
 
 // Ghi nhận socket thuộc session + phát presence cho cả room (kể cả người
 // vừa vào — đó là "ack" để người vào sau cũng thấy đủ 2 người).
-function registerCoopPresence(io, socket, session, ready) {
+function registerCoopPresence(io, socket, session, ready, meta = {}) {
   const sessionId = session.id || session.sessionId;
   const userId = socket.data.user?.sub || socket.data.playerId;
   if (!sessionId || !userId) return;
+  const instanceId = meta.instanceId || socket.id;
   socket.join(coopRoomName(sessionId));
   if (!socket.data.coopSessions) socket.data.coopSessions = new Set();
   socket.data.coopSessions.add(sessionId);
   let members = coopPresence.get(sessionId);
   if (!members) { members = new Map(); coopPresence.set(sessionId, members); }
-  const isHost = session.hostUserId === userId;
-  const existing = members.get(userId);
+  const displayName = typeof meta.displayName === "string" && meta.displayName.trim() ? meta.displayName.trim().slice(0, 60) : null;
+  const isHost = session.hostUserId === userId
+    || (!!displayName && session.hostName === displayName && session.guestName !== displayName);
+  const existing = members.get(instanceId);
   // Chỉ phát presence khi thật sự đổi: client nay hỏi lại trạng thái mỗi
   // 3 giây (tự phục hồi khi lỡ nước start), phát presence mỗi lần hỏi sẽ
   // làm cả hai máy render lại liên tục.
@@ -238,15 +245,16 @@ function registerCoopPresence(io, socket, session, ready) {
   if (existing) {
     if (!existing.sockets.has(socket.id)) changed = true;
     existing.sockets.add(socket.id);
-    const name = socket.data.user?.name || existing.name;
+    const name = displayName || socket.data.user?.name || existing.name;
     if (name !== existing.name) { existing.name = name; changed = true; }
     existing.role = isHost ? "host" : "guest";
     if (ready && !existing.ready) { existing.ready = true; changed = true; } // đã vào lobby thì không tụt xuống chưa sẵn sàng
   } else {
     changed = true;
-    members.set(userId, {
+    members.set(instanceId, {
+      instanceId,
       userId,
-      name: socket.data.user?.name || (isHost ? session.hostName : session.guestName) || "Bạn",
+      name: displayName || socket.data.user?.name || (isHost ? session.hostName : session.guestName) || "Bạn",
       role: isHost ? "host" : "guest",
       ready: !!ready,
       sockets: new Set([socket.id]),
@@ -797,7 +805,7 @@ export function initSocket(httpServer) {
         // game (ready=true) dùng chung một đăng ký, không mất khi chuyển
         // màn hình. Phát game:presence cho cả room + ack cho người vừa vào.
         const wasInRoom = !!socket.data.coopSessions?.has(sessionId);
-        registerCoopPresence(io, socket, session, data.ready === true);
+        registerCoopPresence(io, socket, session, data.ready === true, { instanceId: data.instanceId, displayName: data.displayName });
         const started = coopStarted.get(sessionId) || null;
         socket.emit(EVENTS.COOP_MOVE, {
           sessionId, kind: "coop-joined",
@@ -809,16 +817,19 @@ export function initSocket(httpServer) {
           // (guest kẹt sảnh dù server đã ghi nhận ván bắt đầu).
           startedBy: started?.by || null,
           startedByName: started?.byName || null,
+          startedByInstance: started?.byInstance || null,
         });
         socket.emit(EVENTS.COOP_MOVE, {
           sessionId, kind: "coop-role", isHost: session.hostUserId === userId,
         });
         // Vào muộn sau khi đồng đội đã bắt đầu → phát lại start cho riêng
         // người vừa vào để tự vào ván (cùng seed/chủ đề), không chờ nữa.
-        if (started && started.by !== userId) {
+        const myInstance = data.instanceId || socket.id;
+        if (started && (started.byInstance ? started.byInstance !== myInstance : started.by !== userId)) {
           socket.emit(EVENTS.COOP_MOVE, {
             ...started.move, sessionId, replayed: true,
-            playerId: started.by, playerName: started.byName || "Bạn",
+            playerId: started.byInstance || started.by, userId: started.by,
+            instanceId: started.byInstance || undefined, playerName: started.byName || "Bạn",
           });
         }
         // Chỉ báo khi socket này mới vào room — client hỏi lại trạng
@@ -826,8 +837,9 @@ export function initSocket(httpServer) {
         if (!wasInRoom) {
           socket.to(`coop:${sessionId}`).emit(EVENTS.COOP_MOVE, {
             sessionId, kind: "partner-joined",
-            playerId: userId,
-            playerName: socket.data.user?.name || "Bạn",
+            playerId: data.instanceId || userId, userId,
+            instanceId: data.instanceId || undefined,
+            playerName: data.displayName || socket.data.user?.name || "Bạn",
           });
         }
       } catch (e) {
@@ -852,24 +864,43 @@ export function initSocket(httpServer) {
           const session = await gameSessionService.getSession(sessionId);
           if (!session || session.status === "finished") return;
           if (session.hostUserId !== userId && session.guestUserId !== userId) return;
-          registerCoopPresence(io, socket, session, true);
+          registerCoopPresence(io, socket, session, true, { instanceId: move.instanceId, displayName: move.playerName });
         } catch { return; }
       }
       // Ghi nhớ start để phát lại cho đồng đội vào muộn (xem COOP_JOIN).
       // First-start-wins: start thứ hai (máy kia cũng bấm, chủ đề khác)
       // không được ghi đè bộ câu hỏi/chủ đề của ván đang chạy.
-      if (move.kind === "start" && coopStarted.has(sessionId)) return;
+      const myInstance = move.instanceId || socket.id;
+      if (move.kind === "start" && coopStarted.has(sessionId)) {
+        // Start thứ hai không ghi đè ván — nhưng phải trả start GỐC cho
+        // riêng người vừa bấm để máy đó vào đúng bộ câu qOrder của host.
+        // Trước đây bỏ lặng: guest bấm tay vào ván khác câu, điểm lệch.
+        const started = coopStarted.get(sessionId);
+        if (started.byInstance !== myInstance) {
+          socket.emit(EVENTS.COOP_MOVE, {
+            ...started.move, sessionId, replayed: true,
+            playerId: started.byInstance || started.by, userId: started.by,
+            instanceId: started.byInstance || undefined, playerName: started.byName || "Bạn",
+          });
+        }
+        return;
+      }
       if (move.kind === "start") {
         coopStarted.set(sessionId, {
           move, by: socket.data.user?.sub || socket.data.playerId,
-          byName: socket.data.user?.name || "Bạn", at: Date.now(),
+          byName: move.playerName || socket.data.user?.name || "Bạn",
+          byInstance: myInstance, at: Date.now(),
         });
       }
       const payload = {
         ...move,
         sessionId,
-        playerId: socket.data.user?.sub || socket.data.playerId,
-        playerName: socket.data.user?.name || socket.data.playerId || "Bạn",
+        // playerId = instance của tab gửi: game lọc "nước của mình" theo
+        // playerId, mà userId hai tab chung phiên có thể trùng nhau.
+        playerId: myInstance,
+        userId: socket.data.user?.sub || socket.data.playerId,
+        instanceId: myInstance,
+        playerName: move.playerName || socket.data.user?.name || socket.data.playerId || "Bạn",
       };
       if (move.kind === "start") {
         // Phát cho CẢ room (kể cả người gửi — game phía host đã ở màn

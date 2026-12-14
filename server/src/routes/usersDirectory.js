@@ -22,18 +22,20 @@ router.get("/directory", authenticate, async (req, res, next) => {
       return sendSuccess(res, []);
     }
     const currentUserId = req.user.sub;
-    const isAdmin = req.user.role === "admin";
     const regex = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
     const conditions = [
       { id: { $ne: currentUserId } },
       { $or: [{ name: regex }, { username: regex }] },
     ];
-    if (!isAdmin) {
+    // Học sinh chỉ tìm thấy học sinh/giáo viên (an toàn trẻ em — mời bố/mẹ
+    // đi đường liên kết riêng). Phụ huynh/giáo viên/admin tìm được mọi vai
+    // trò để mời chơi coop trực tiếp từ phòng chờ.
+    if (req.user.role === "student") {
       conditions.push({ role: { $in: ["student", "teacher"] } });
     }
     const users = await getCollection("users")
       .find({ $and: conditions })
-      .project({ _id: 0, id: 1, username: 1, name: 1, avatarLoadout: 1 })
+      .project({ _id: 0, id: 1, username: 1, name: 1, role: 1, avatarLoadout: 1 })
       .limit(10)
       .toArray();
     const pagination = buildPagination({ total: users.length, keyword: q });

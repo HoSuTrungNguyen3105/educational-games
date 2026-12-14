@@ -8,7 +8,7 @@ import { PrimaryButton, GhostButton, StampToken, TemplateThumb, Loader, ErrorSta
 import { EnterCodeModal } from '../../components/EnterCodeModal.jsx'
 import ParentInviteModal from '../../components/ParentInviteModal.jsx'
 import CoopRoomInvite from '../../components/CoopRoomInvite.jsx'
-import { socket, joinCoopRoom, leaveCoopRoom } from '../../socket/socket.js'
+import { socket, joinCoopRoom, leaveCoopRoom, getCoopInstanceId } from '../../socket/socket.js'
 import { SOCKET_EVENTS } from '../../socket/socket.events.js'
 import { useSocketEvent, useSocketConnected } from '../../socket/socket.listeners.js'
 import { useGameStore } from '../../stores/game.store.js'
@@ -685,20 +685,20 @@ function WaitingRoomScreen({ game, playerName, onStart, userAuth, onUserLogin, o
   const autoEnteredRef = useRef(false);
   useEffect(() => {
     if (!coopSessionId) { setPresence(null); return; }
-    const joinCoop = () => joinCoopRoom(coopSessionId, false);
+    const joinCoop = () => joinCoopRoom(coopSessionId, false, playerName);
     const onPresence = (data) => {
       if (data?.sessionId === coopSessionId && Array.isArray(data.players)) setPresence(data);
       // Đồng đội đã bấm BẮT ĐẦU trong lobby mà mình còn ở phòng chờ:
       // tự vào game luôn, loader sẽ nhận start phát lại qua ack
       // coop-joined. Trước đây guest đứng phòng chờ mãi không ai kéo vào.
-      if (data?.sessionId === coopSessionId && data.started && data.startedBy && data.startedBy !== myUserId && !autoEnteredRef.current) {
+      if (data?.sessionId === coopSessionId && data.started && (data.startedByInstance ? data.startedByInstance !== getCoopInstanceId() : data.startedBy && data.startedBy !== myUserId) && !autoEnteredRef.current) {
         autoEnteredRef.current = true;
         onStart();
       }
     };
     // Ack hỏi-trạng-thái cũng mang started: lỡ presence push vẫn tự vào.
     const onCoopAck = (data) => {
-      if (data?.sessionId === coopSessionId && data.kind === "coop-joined" && data.started && data.startedBy && data.startedBy !== myUserId && !autoEnteredRef.current) {
+      if (data?.sessionId === coopSessionId && data.kind === "coop-joined" && data.started && (data.startedByInstance ? data.startedByInstance !== getCoopInstanceId() : data.startedBy && data.startedBy !== myUserId) && !autoEnteredRef.current) {
         autoEnteredRef.current = true;
         onStart();
       }
@@ -721,7 +721,7 @@ function WaitingRoomScreen({ game, playerName, onStart, userAuth, onUserLogin, o
 
   const presencePlayers = presence?.sessionId === coopSessionId ? presence.players : null;
   const presenceOthers = presencePlayers
-    ? presencePlayers.filter(p => p.userId !== myUserId && p.name !== playerName)
+    ? presencePlayers.filter(p => (p.instanceId ? p.instanceId !== getCoopInstanceId() : p.userId !== myUserId && p.name !== playerName))
     : null;
   // Ưu tiên presence theo session; chưa có session (chưa mời ai / chơi
   // lớp) thì dùng danh sách room gameId như cũ.

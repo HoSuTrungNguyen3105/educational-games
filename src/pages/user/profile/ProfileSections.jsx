@@ -13,8 +13,8 @@ import DressUpAvatar, { DressUpAvatarSmall } from "../../../components/avatar/Dr
 import KidSettingsCard from "../../../components/profile/KidSettingsCard.jsx";
 import { getRoleLabel } from "../../../config/roles.js";
 import { getLevelProgress } from "../../../lib/utils.js";
-import { AGE_CODES, gradeForAgeCode } from "../../../lib/ageCodes.js";
-import { gradeLabel, ageForGrade } from "../../../lib/kidSettings.js";
+import { AGE_CODES, gradeForAgeCode, ageCodeForGrade } from "../../../lib/ageCodes.js";
+import { gradeLabel, ageForGrade, useKidSettings } from "../../../lib/kidSettings.js";
 import { getPushSupportStatus } from "../../../firebase/messaging.js";
 import { outfitName, describeOutfit } from "../../../lib/dressUpAvatar.js";
 
@@ -106,13 +106,18 @@ export function WalletRows({ wallet }) {
   );
 }
 
-/** Bản nháp form hồ sơ từ user hiện tại (null ở server ↔ "" trong form). */
-function profileDraftFrom(user) {
+/** Bản nháp form hồ sơ từ user hiện tại (null ở server ↔ "" trong form).
+ *  Server trống ageCode/gender (tài khoản tạo trước khi có hai trường này,
+ *  bé chỉ chọn ở màn chào trên máy) thì lấy cài đặt bé trên máy — cùng
+ *  nguồn sidebar đang hiện Lớp/Bé trai — thay vì "Chưa chọn" lệch nhau.
+ *  Lưu form sẽ ghi hai giá trị này lên server, từ đó server là nguồn thật. */
+function profileDraftFrom(user, kid) {
+  const kidGender = kid?.gender === "female" ? "girl" : kid?.gender === "male" ? "boy" : kid?.gender;
   return {
     name: user?.name || "",
     email: user?.email || "",
-    ageCode: user?.ageCode || "",
-    gender: user?.gender || "",
+    ageCode: user?.ageCode || (kid?.grade ? ageCodeForGrade(kid.grade) || "" : ""),
+    gender: user?.gender || (kidGender === "boy" || kidGender === "girl" ? kidGender : ""),
   };
 }
 
@@ -128,7 +133,8 @@ const PROFILE_LABEL_CLS = "block text-[11px] font-bold text-ink/50 mb-1";
  */
 export function PersonalInfoCard({ vm }) {
   const { user, lv, handleUpdateProfile, apiErrorMessage } = vm;
-  const [draft, setDraft] = useState(() => profileDraftFrom(user));
+  const kid = useKidSettings();
+  const [draft, setDraft] = useState(() => profileDraftFrom(user, kid));
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
 
@@ -139,7 +145,7 @@ export function PersonalInfoCard({ vm }) {
   const [draftForId, setDraftForId] = useState(user.id);
   if (draftForId !== user.id) {
     setDraftForId(user.id);
-    setDraft(profileDraftFrom(user));
+    setDraft(profileDraftFrom(user, kid));
     setFormError("");
   }
   // Hồ sơ khởi tạo từ user đăng nhập (thường thiếu ageCode/gender), rồi
@@ -148,10 +154,12 @@ export function PersonalInfoCard({ vm }) {
   // khi server đổi giá trị VÀ bé chưa sửa trường đó (draft còn bằng giá
   // trị server cũ) — không ghi đè bản nháp đang sửa dở.
   const [prevUser, setPrevUser] = useState(user);
-  if (prevUser !== user) {
-    const prev = profileDraftFrom(prevUser);
-    const next = profileDraftFrom(user);
+  const [prevKid, setPrevKid] = useState(kid);
+  if (prevUser !== user || prevKid !== kid) {
+    const prev = profileDraftFrom(prevUser, prevKid);
+    const next = profileDraftFrom(user, kid);
     setPrevUser(user);
+    setPrevKid(kid);
     setDraft((d) => {
       const merged = { ...d };
       for (const k of Object.keys(next)) if (d[k] === prev[k]) merged[k] = next[k];
@@ -159,11 +167,12 @@ export function PersonalInfoCard({ vm }) {
     });
   }
 
+  const baseline = profileDraftFrom(user, kid);
   const dirty =
-    draft.name !== (user.name || "") ||
-    draft.email !== (user.email || "") ||
-    draft.ageCode !== (user.ageCode || "") ||
-    draft.gender !== (user.gender || "");
+    draft.name !== baseline.name ||
+    draft.email !== baseline.email ||
+    draft.ageCode !== baseline.ageCode ||
+    draft.gender !== baseline.gender;
 
   const setField = (field) => (e) => {
     setDraft((d) => ({ ...d, [field]: e.target.value }));
@@ -192,7 +201,7 @@ export function PersonalInfoCard({ vm }) {
       };
       if (email) payload.email = email;
       const updated = await handleUpdateProfile(payload);
-      setDraft(profileDraftFrom(updated));
+      setDraft(profileDraftFrom(updated, kid));
     } catch (err) {
       // Form giữ nguyên nội dung đang sửa + hiện lỗi tại chỗ (toast lỗi
       // đã bắn ở container) — không đóng form, không mất bản nháp.

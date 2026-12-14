@@ -565,6 +565,7 @@
         totalWrong: 0,
         gameOver: false,
         _userId: null,
+        _instanceId: null,
         currentPlayer: 1,
         coopMode: false,
         ready: false,
@@ -621,7 +622,8 @@
           var n = d.opponent && (d.opponent.acceptedByName || d.opponent.name);
           // Không bao giờ lấy tên của chính mình làm tên đồng đội (presence/
           // start phát lại mang tên người bắt đầu — trùng tên 2 phía).
-          if (n && !(oppId && state._userId && String(oppId) === String(state._userId))) state.player2.name = n;
+          var oppInst = d.opponent && d.opponent.instanceId;
+          if (n && !(oppInst && state._instanceId && String(oppInst) === String(state._instanceId)) && !(oppId && state._userId && String(oppId) === String(state._userId) && !oppInst)) state.player2.name = n;
         }
       }
       function emitCoopMove(move) {
@@ -1024,6 +1026,7 @@
           _authToken = d.authToken || null;
           _gameId = d.gameId || null;
           if (d.userId) state._userId = d.userId; // re-init thiếu userId không được xoá id đã biết
+          if (d.instanceId) state._instanceId = d.instanceId;
           if (d.playerName) state.player1.name = d.playerName;
           if (d.players && d.players.length >= 2) {
             state.player2.name = d.players[1];
@@ -1047,7 +1050,10 @@
           if (om.kind === 'coop-role') { state._isHost = om.isHost; return; }
           // Nước của chính mình (start phát cả room + phát lại mỗi 3s) bỏ qua
           // hoàn toàn — trước đây nó ghi tên mình đè tên đồng đội.
-          if (om.playerId && state._userId && String(om.playerId) === String(state._userId)) return;
+          // Ưu tiên instance theo tab: hai tab chung phiên thì userId trùng,
+          // lọc theo userId sẽ nuốt cả nước của đồng đội (điểm không đồng bộ).
+          if (om.instanceId && state._instanceId) { if (String(om.instanceId) === String(state._instanceId)) return; }
+          else if (om.playerId && state._userId && String(om.playerId) === String(state._userId)) return;
           {
             state.coopMode = true;
             state.aiActive = false;
