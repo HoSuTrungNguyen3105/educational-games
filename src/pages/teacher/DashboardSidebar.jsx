@@ -55,6 +55,7 @@ const SECTIONS = [
       { id: "admin-create", label: "Tạo trò chơi", icon: IconAdd, route: "/dashboard/create", permission: "games.manage" },
       { id: "admin-settings", label: "Cài đặt", icon: Settings2, route: "/dashboard/settings", permission: null },
       { id: "admin-images", label: "Thư viện ảnh", icon: Image, route: "/dashboard/images", permission: null },
+      { id: "admin-support", label: "Quản lý hỗ trợ", icon: LifeBuoy, route: "/dashboard/support", permission: "support_all" },
     ],
   },
   {
@@ -78,7 +79,6 @@ const SECTIONS = [
       { id: "admin-attendance", label: "Điểm danh lớp", icon: CalendarCheck, route: "/dashboard/attendance", permission: null },
       { id: "admin-chat", label: "Tin nhắn", icon: MessageCircle, route: "/dashboard/chat", permission: "chat" },
       { id: "admin-teacher-support", label: "Hỗ trợ lớp", icon: LifeBuoy, route: "/teacher-support", permission: "support.view" },
-      { id: "admin-support", label: "Quản lý hỗ trợ", icon: LifeBuoy, route: "/dashboard/support", permission: "support_all" },
     ],
   },
   {

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Sokoban 2.5D</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #eef2f5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow: hidden;
+  }
+  #game-container {
+    background: #1a2a40;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    position: relative;
+  }
+  canvas {
+    border-radius: 10px;
+    display: block;
+  }
+  #ui {
+    position: absolute;
+    top: -50px;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    color: #1a2a40;
+    font-weight: bold;
+    font-size: 18px;
+  }
+  #win-msg {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0,0,0,0.8);
+    color: #4afaba;
+    padding: 20px 40px;
+    border-radius: 10px;
+    font-size: 32px;
+    font-weight: bold;
+    display: none;
+    text-align: center;
+    border: 3px solid #4afaba;
+    box-shadow: 0 0 20px #4afaba;
+  }
+</style>
+</head>
+<body>
+
+<div id="game-container">
+  <div id="ui">Dùng Mũi tên / WASD để di chuyển • Nhấn R để chơi lại</div>
+  <canvas id="game" width="600" height="600"></canvas>
+  <div id="win-msg">CHIẾN THẮNG!<br><span style="font-size:16px;color:#fff;display:block;margin-top:10px;">Nhấn R để chơi lại</span></div>
+</div>
+
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const TILE = 90; // 6x6 grid * 90px = 540px + viền
+const OFFSET_X = 30;
+const OFFSET_Y = 30;
+
+// Bản đồ nền: 0 = Sàn nhà, 1 = Tường (khối xanh có dấu -), 2 = Mục tiêu
+const baseMap = [
+    [1, 1, 1, 1, 1, 1],
+    [1, 0, 0, 1, 0, 1],
+    [1, 0, 0, 0, 0, 1],
+    [1, 1, 0, 1, 1, 1],
+    [1, 0, 0, 0, 2, 1],
+    [1, 1, 1, 1, 1, 1]
+];
+
+// Thực thể: 0 = Trống, 1 = Hộp gỗ (có thể đẩy), 2 = Người chơi
+let entities = [
+    [0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0],
+    [0, 1, 2, 0, 0, 0], // Hộp gỗ ở (2,4), Người chơi ở (3,4)
+    [0, 0, 0, 0, 0, 0]
+];
+
+let player = { x: 3, y: 4 };
+let hasWon = false;
+let bounceTime = 0;
+
+// Hàm vẽ khối 3D (2.5D)
+function drawBlock(x, y, topColor, sideColor, height, detail) {
+    const px = OFFSET_X + x * TILE;
+    const py = OFFSET_Y + y * TILE;
+    
+    // Vẽ bóng đổ
+    ctx.fillStyle = 'rgba(0,0,0,0.15)';
+    ctx.fillRect(px + 5, py + 5, TILE, TILE);
+
+    // Mặt trước (Front face)
+    ctx.fillStyle = sideColor;
+    ctx.fillRect(px, py + TILE - height, TILE, height + 10);
+
+    // Mặt trên (Top face)
+    ctx.fillStyle = topColor;
+    ctx.fillRect(px, py, TILE, TILE - height);
+
+    // Chi tiết (Dấu gạch ngang hoặc đường kẻ)
+    if (detail === 'dash') {
+        ctx.fillStyle = '#526A85';
+        ctx.fillRect(px + TILE/2 - 12, py + TILE/2 - height/2 - 3, 24, 6);
+        ctx.fillStyle = '#6B87A3'; // Highlight
+        ctx.fillRect(px + TILE/2 - 12, py + TILE/2 - height/2 - 4, 24, 2);
+    } else if (detail === 'wood') {
+        ctx.fillStyle = '#8E4F1B';
+        for(let i=1; i<=3; i++) {
+            ctx.fillRect(px + 10, py + (i * (TILE-height)/4), TILE - 20, 4);
+        }
+        // Thêm viền hộp gỗ
+        ctx.strokeStyle = '#6B3711';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(px + 4, py + 4, TILE - 8, TILE - height - 8);
+    }
+}
+
+function drawFloor(x, y) {
+    const px = OFFSET_X + x * TILE;
+    const py = OFFSET_Y + y * TILE;
+    
+    // Nền xanh đậm
+    ctx.fillStyle = '#233245';
+    ctx.fillRect(px, py, TILE, TILE);
+    
+    // Viền lưới
+    ctx.strokeStyle = '#1a2a40';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(px, py, TILE, TILE);
+}
+
+function drawTarget(x, y) {
+    drawFloor(x, y);
+    const px = OFFSET_X + x * TILE;
+    const py = OFFSET_Y + y * TILE;
+    
+    // Vòng tròn mục tiêu
+    ctx.strokeStyle = '#2AF5A6';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.arc(px + TILE/2, py + TILE/2, 20, 0, Math.PI * 2);
+    ctx.stroke();
+    
+    // Chấm tròn giữa
+    ctx.fillStyle = '#2AF5A6';
+    ctx.beginPath();
+    ctx.arc(px + TILE/2, py + TILE/2, 6, 0, Math.PI * 2);
+    ctx.fill();
+}
+
+function drawPlayer(x, y) {
+    const px = OFFSET_X + x * TILE + TILE/2;
+    let py = OFFSET_Y + y * TILE + TILE/2;
+    
+    // Hiệu ứng nhún nhảy khi di chuyển
+    if (bounceTime > 0) {
+        py -= Math.sin(bounceTime * Math.PI) * 8;
+        bounceTime -= 0.1;
+    }
+
+    // Bóng đổ
+    ctx.fillStyle = 'rgba(0,0,0,0.4)';
+    ctx.beginPath();
+    ctx.ellipse(px, py + 25, 22, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Thân (Áo giáp)
+    ctx.fillStyle = '#2B3A4D';
+    ctx.beginPath();
+    ctx.roundRect(px - 18, py - 5, 36, 30, 10);
+    ctx.fill();
+
+    // Mũ bảo hiểm (Helmet)
+    ctx.fillStyle = '#F2E5C4';
+    ctx.beginPath();
+    ctx.arc(px, py - 15, 22, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Kính (Visor)
+    ctx.fillStyle = '#14F0F0';
+    ctx.beginPath();
+    ctx.roundRect(px - 15, py - 22, 30, 16, 8);
+    ctx.fill();
+
+    // Điểm sáng kính
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    ctx.beginPath();
+    ctx.roundRect(px - 10, py - 20, 8, 4, 2);
+    ctx.fill();
+
+    // Mắt (Eyes) trên kính
+    ctx.fillStyle = '#000';
+    ctx.beginPath();
+    ctx.arc(px - 6, py - 14, 2, 0, Math.PI * 2);
+    ctx.arc(px + 6, py - 14, 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Ăng-ten
+    ctx.strokeStyle = '#F2E5C4';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(px, py - 37);
+    ctx.lineTo(px, py - 45);
+    ctx.stroke();
+    ctx.fillStyle = '#E89E3A';
+    ctx.beginPath();
+    ctx.arc(px, py - 48, 5, 0, Math.PI * 2);
+    ctx.fill();
+}
+
+// Vẽ toàn bộ màn hình
+function render() {
+    // Xóa nền
+    ctx.fillStyle = '#1C2B3E';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Khung viền bàn cờ
+    ctx.fillStyle = '#162333';
+    ctx.fillRect(OFFSET_X - 10, OFFSET_Y - 10, 6*TILE + 20, 6*TILE + 20);
+
+    // 1. Vẽ sàn và mục tiêu
+    for (let y = 0; y < 6; y++) {
+        for (let x = 0; x < 6; x++) {
+            if (baseMap[y][x] === 1) {
+                drawBlock(x, y, '#A4BFD8', '#829BB6', 15, 'dash');
+            } else if (baseMap[y][x] === 2) {
+                drawTarget(x, y);
+            } else {
+                drawFloor(x, y);
+            }
+        }
+    }
+
+    // 2. Vẽ thực thể (Hộp gỗ)
+    for (let y = 0; y < 6; y++) {
+        for (let x = 0; x < 6; x++) {
+            if (entities[y][x] === 1) {
+                drawBlock(x, y, '#D38C4A', '#B36E30', 18, 'wood');
+            }
+        }
+    }
+
+    // 3. Vẽ người chơi
+    drawPlayer(player.x, player.y);
+}
+
+// Xử lý di chuyển
+function move(dx, dy) {
+    if (hasWon) return;
+
+    let nx = player.x + dx;
+    let ny = player.y + dy;
+
+    // Kiểm tra biên
+    if (nx < 0 || nx >= 6 || ny < 0 || ny >= 6) return;
+
+    // Nếu đụng tường
+    if (baseMap[ny][nx] === 1) return;
+
+    // Nếu đụng hộp
+    if (entities[ny][nx] === 1) {
+        let bx = nx + dx;
+        let by = ny + dy;
+        
+        // Kiểm tra xem hộp có thể đẩy đi được không
+        if (bx < 0 || bx >= 6 || by < 0 || by >= 6) return;
+        if (baseMap[by][bx] === 1 || entities[by][bx] === 1) return; // Bị chặn
+
+        // Đẩy hộp
+        entities[by][bx] = 1;
+        entities[ny][nx] = 0;
+    }
+
+    // Di chuyển người chơi
+    player.x = nx;
+    player.y = ny;
+    bounceTime = 1.0;
+
+    checkWin();
+}
+
+function checkWin() {
+    if (entities[4][4] === 1) { // Hộp ở tọa độ (4,4) trùng với mục tiêu
+        hasWon = true;
+        document.getElementById('win-msg').style.display = 'block';
+    }
+}
+
+function resetGame() {
+    entities = [
+        [0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0],
+        [0, 1, 2, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0]
+    ];
+    player = { x: 3, y: 4 };
+    hasWon = false;
+    document.getElementById('win-msg').style.display = 'none';
+    render();
+}
+
+// Lắng nghe sự kiện bàn phím
+window.addEventListener('keydown', (e) => {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd', 'W', 'A', 'S', 'D'].includes(e.key)) {
+        e.preventDefault();
+    }
+    
+    switch(e.key) {
+        case 'ArrowUp': case 'w': case 'W': move(0, -1); break;
+        case 'ArrowDown': case 's': case 'S': move(0, 1); break;
+        case 'ArrowLeft': case 'a': case 'A': move(-1, 0); break;
+        case 'ArrowRight': case 'd': case 'D': move(1, 0); break;
+        case 'r': case 'R': resetGame(); break;
+    }
+});
+
+// Vòng lặp render liên tục (để chạy hiệu ứng nhún nhảy)
+function gameLoop() {
+    render();
+    requestAnimationFrame(gameLoop);
+}
+
+// Bắt đầu game
+gameLoop();
+</script>
+</body>
+</html>
