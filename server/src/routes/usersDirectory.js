@@ -17,6 +17,11 @@ import { getRelationsMap } from "../services/friendService.js";
 // tới được; các path khác không khớp sẽ rơi qua như cũ.
 const router = Router();
 
+// Chuẩn hoá bỏ dấu để khớp "phu huynh"/"Phụ huynh"/"parent" và tên có dấu
+// khi gõ không dấu.
+const norm = (s) =>
+  String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").trim();
+
 router.get("/directory", authenticate, async (req, res, next) => {
   try {
     const q = String(req.query.q || "").trim();
@@ -33,8 +38,9 @@ router.get("/directory", authenticate, async (req, res, next) => {
     // chính mình (parentLinks, tra mọi dạng ID qua listParentsOf) để mời
     // bố/mẹ chơi coop từ phòng chờ — không mở phụ huynh lạ (an toàn trẻ
     // em). Phụ huynh/giáo viên/admin tìm được mọi vai trò.
+    let linkedParents = [];
     if (req.user.role === "student") {
-      const linkedParents = await listParentsOf(currentUserId).catch(() => []);
+      linkedParents = await listParentsOf(currentUserId).catch(() => []);
       const linkedParentIds = linkedParents.map((p) => p.id).filter(Boolean);
       conditions.push({
         $or: [
@@ -45,11 +51,37 @@ router.get("/directory", authenticate, async (req, res, next) => {
         ],
       });
     }
-    const found = await getCollection("users")
+    const foundRaw = await getCollection("users")
       .find({ $and: conditions })
       .project({ _id: 0, id: 1, username: 1, name: 1, role: 1, avatarLoadout: 1 })
       .limit(10)
       .toArray();
+    // Phụ huynh ĐÃ LIÊN KẾT phải luôn tìm thấy (test live 15/12/2026: học
+    // sinh tìm parenttest2026/Phụ huynh không ra Parent Test). Bản ghi
+    // phụ huynh cũ có thể thiếu field `id` (chỉ có _id) khiến điều kiện
+    // {id:{$in:linkedParentIds}} ở trên không khớp, và gõ nhãn vai trò
+    // "Phụ huynh" cũng không khớp name/username. Gộp trực tiếp từ
+    // listParentsOf (đã tra mọi dạng ID) khi khớp tên/username bỏ dấu
+    // hoặc nhãn vai trò, ghim lên đầu để không bị trần 10 kết quả đẩy ra.
+    const nq = norm(q);
+    const matchedLinked = linkedParents
+      .filter((p) =>
+        norm(p.name).includes(nq) ||
+        norm(p.username).includes(nq) ||
+        "phu huynh".includes(nq) ||
+        "parent".includes(nq))
+      .map((p) => ({
+        id: p.id || p.username,
+        username: p.username,
+        name: p.name,
+        role: "parent",
+      }))
+      .filter((p) => p.id && p.id !== currentUserId);
+    const seenKeys = new Set(matchedLinked.map((p) => p.username || p.id));
+    const found = [
+      ...matchedLinked,
+      ...foundRaw.filter((u) => !seenKeys.has(u.username || u.id)),
+    ].slice(0, 10);
     // Gắn trạng thái kết bạn + quyền mời chơi trực tiếp: chỉ bạn bè
     // (ACCEPTED) hoặc phụ huynh↔con đã liên kết mới mời chơi được ngay;
     // còn lại giao diện hiện nút Kết bạn/Đã gửi/Chấp nhận song song nút
@@ -66,7 +98,7 @@ router.get("/directory", authenticate, async (req, res, next) => {
     ]);
     const users = found.map((u) => {
       const friendStatus = relations.get(u.id) || "none";
-      const linkedFamily = linkedIds.has(u.id);
+      const linkedFamily = linkedIds.has(u.id) || matchedLinked.some((p) => (p.username || p.id) === (u.username || u.id));
       return { ...u, friendStatus, linkedFamily, canInvite: true };
     });
     const pagination = buildPagination({ total: users.length, keyword: q });
