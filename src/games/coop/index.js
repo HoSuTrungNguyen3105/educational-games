@@ -33,6 +33,7 @@ import letterDetectiveCoopHtml from "./letter-detective-coop/LetterDetectiveCoop
 import bridgeCoopHtml from "./bridge-coop/BridgeCoop.html?raw";
 import duetCoopHtml from "./duet-coop/DuetCoop.html?raw";
 import robotCoopHtml from "./robot-coop/RobotCoop.html?raw";
+import hideAndSeekCoopHtml from "./hideandseek/HideAndSeekCoop.html?raw";
 
 const COOP_HTML_BY_FILE = {
   "coop/math-coop.html": mathCoopHtml,
@@ -59,6 +60,7 @@ const COOP_HTML_BY_FILE = {
   "coop/bridge-coop.html": bridgeCoopHtml,
   "coop/duet-coop.html": duetCoopHtml,
   "coop/robot-coop.html": robotCoopHtml,
+  "coop/hideandseek-coop.html": hideAndSeekCoopHtml,
 };
 
 /** HTML của game coop theo fileName của template, hoặc null nếu không phải. */

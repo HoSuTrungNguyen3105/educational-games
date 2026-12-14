@@ -231,6 +231,15 @@ const COOP_GAMES = [
     category: "coding",
     ring: "#0369A1",
   },
+  {
+    slug: "hideandseek-coop",
+    name: "Trốn Tìm Cùng Nhau",
+    description: "Một bạn trốn trong 12 chỗ, bạn kia tìm trong 3 lượt với gợi ý nóng ấm lạnh, đổi vai mỗi vòng. Mời bố/mẹ chơi cùng trên máy khác hoặc chơi với AI Bot.",
+    subject: "Tổng hợp",
+    topic: "Trốn tìm suy luận",
+    category: "puzzle",
+    ring: "#0F766E",
+  },
 ];
 
 export async function ensureCoopGames(database) {
