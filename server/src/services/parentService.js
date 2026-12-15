@@ -287,6 +287,10 @@ async function studentSummary(student) {
     name: student.name,
     classId: student.classId || null,
     className,
+    // Khối lớp hồ sơ (Lớp 1-5) mã hoá ageCode — khác lớp học cụ thể
+    // (classId). Phụ huynh hiện "Lớp 2" khớp hồ sơ học sinh kể cả khi
+    // con chưa được xếp vào lớp học nào.
+    ageCode: student.ageCode || null,
     friendApprovalRequired: !!student.friendApprovalRequired,
   };
 }
@@ -572,10 +576,10 @@ export async function getChildSchedule(parentId, studentId) {
 export async function getChildAssignments(parentId, studentId) {
   const student = await requireLinkedStudent(parentId, studentId);
   const classId = student.classId || null;
-  if (!classId) return { class: null, assignments: [] };
-  const cls = await getClassById(classId).catch(() => null);
+  const cls = classId ? await getClassById(classId).catch(() => null) : null;
+  // Bài đích danh giao riêng cho con vẫn hiện kể cả khi con chưa xếp lớp.
   const docs = await getCollection("assignments")
-    .find({ classId })
+    .find(classId ? { $or: [{ classId }, { targetStudentIds: studentId }] } : { targetStudentIds: studentId })
     .sort({ createdAt: -1 })
     .limit(100)
     .toArray();

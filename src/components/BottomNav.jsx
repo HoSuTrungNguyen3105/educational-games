@@ -81,7 +81,7 @@ export default function BottomNav({ userAuth, activeKey, chatUnread = 0, onItemC
       style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
       aria-label="Điều hướng chính"
     >
-      <div className="flex justify-around items-center gap-1 px-2 h-[68px]">
+      <div className="flex justify-around items-center gap-1 px-2 h-[60px]">
         {BOTTOM_NAV_ITEMS(userAuth).filter((i) => i.show).map((item) => {
           const Icon = item.icon;
           const isActive = item.key === activeKey;
@@ -90,14 +90,14 @@ export default function BottomNav({ userAuth, activeKey, chatUnread = 0, onItemC
               key={item.key}
               onClick={() => handleClick(item)}
               aria-current={isActive ? "page" : undefined}
-              className="flex flex-1 min-w-0 flex-col items-center gap-1 px-1 py-2.5 rounded-2xl transition-colors"
+              className="flex flex-1 min-w-0 flex-col items-center gap-1 px-1 py-2 rounded-2xl transition-colors"
               style={{
                 color: isActive ? "#ef7d18" : "#7d89ab",
                 background: isActive ? "rgba(247, 171, 46, 0.14)" : "transparent",
               }}
             >
               <span className="relative">
-                <Icon className="w-6 h-6" strokeWidth={isActive ? 2.6 : 2} />
+                <Icon className="w-[22px] h-[22px]" strokeWidth={isActive ? 2.6 : 2} />
                 {item.key === "chat" && chatUnread > 0 && (
                   <span className="absolute -top-1.5 -right-2.5 min-w-4 h-4 px-0.5 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">
                     {chatUnread > 99 ? "99+" : chatUnread}

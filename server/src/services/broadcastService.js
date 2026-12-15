@@ -13,6 +13,8 @@ import { httpError } from "../utils/httpError.js";
 //   class-parents   phụ huynh đã liên kết với học sinh của một lớp
 //   all-students / all-parents / all-teachers   toàn trường (chỉ admin)
 //   everyone        học sinh + phụ huynh + giáo viên (chỉ admin)
+//   user            từng người cụ thể, chọn theo tên (admin mọi người;
+//                   giáo viên chỉ HS lớp mình + phụ huynh đã liên kết của HS đó)
 
 const COLLECTION = "broadcasts";
 const MAX_RECIPIENTS = 2000;
@@ -24,10 +26,18 @@ export const BROADCAST_AUDIENCES = [
   "all-parents",
   "all-teachers",
   "everyone",
+  "user",
 ];
 
-async function resolveRecipients({ audience, classId }) {
+async function resolveRecipients({ audience, classId, recipientUserIds }) {
   const users = getCollection("users");
+  if (audience === "user") {
+    const ids = [...new Set((recipientUserIds || []).map((x) => String(x || "").trim()).filter(Boolean))].slice(0, 50);
+    if (!ids.length) return [];
+    const found = await users.find({ id: { $in: ids } }).toArray();
+    const byId = new Map(found.map((u) => [u.id, u]));
+    return ids.map((id) => byId.get(id)).filter(Boolean);
+  }
   if (audience === "class-students") {
     return users.find({ role: "student", classId }).toArray();
   }
@@ -47,7 +57,7 @@ async function resolveRecipients({ audience, classId }) {
   return users.find({ role: { $in: ["student", "parent", "teacher"] } }).toArray();
 }
 
-export async function sendBroadcast(sender, { audience, classId, title, message, link } = {}) {
+export async function sendBroadcast(sender, { audience, classId, recipientUserIds, title, message, link } = {}) {
   const cleanTitle = String(title || "").trim();
   const cleanMessage = String(message || "").trim();
   if (!cleanTitle) throw httpError("Tiêu đề thông báo là bắt buộc", 400);
@@ -64,8 +74,13 @@ export async function sendBroadcast(sender, { audience, classId, title, message,
     if (sender.role !== "admin" && !(await isClassTeacher(sender.sub, classId))) {
       throw httpError("Bạn không phụ trách lớp này", 403);
     }
-  } else if (sender.role !== "admin") {
+  } else if (audience !== "user" && sender.role !== "admin") {
     throw httpError("Chỉ quản trị viên mới gửi thông báo toàn trường được", 403);
+  }
+  if (audience === "user") {
+    const ids = [...new Set((recipientUserIds || []).map((x) => String(x || "").trim()).filter(Boolean))];
+    if (!ids.length) throw httpError("Hãy tìm và chọn ít nhất một người nhận", 400);
+    if (ids.length > 50) throw httpError("Mỗi lượt gửi cá nhân tối đa 50 người", 400);
   }
 
   const senderDoc = await getCollection("users").findOne({ id: sender.sub });
@@ -75,8 +90,28 @@ export async function sendBroadcast(sender, { audience, classId, title, message,
   // nhận một bản xem trước ở home để tự kiểm tra banner — bản này không
   // tính vào recipientCount/sentCount và không đẩy push. Trước đây admin
   // gửi xong về home không thấy banner nào (Nguyên báo 2026-12-14).
-  const recipients = (await resolveRecipients({ audience, classId }))
+  const recipients = (await resolveRecipients({ audience, classId, recipientUserIds }))
     .slice(0, MAX_RECIPIENTS);
+  if (audience === "user") {
+    const wanted = new Set((recipientUserIds || []).map((x) => String(x || "").trim()).filter(Boolean));
+    if (recipients.length !== wanted.size) throw httpError("Có người nhận không còn tồn tại, hãy chọn lại", 404);
+    if (sender.role !== "admin") {
+      // Giáo viên gửi cá nhân chỉ trong phạm vi lớp mình phụ trách:
+      // học sinh của lớp đó, hoặc phụ huynh đã liên kết với học sinh đó.
+      const mappings = await getCollection("teacher_classes").find({ teacherId: sender.sub }).toArray();
+      const myClassIds = new Set(mappings.map((m) => m.classId));
+      const students = await getCollection("users")
+        .find({ role: "student", classId: { $in: [...myClassIds] } }).toArray();
+      const studentIds = new Set(students.map((s) => s.id));
+      const links = studentIds.size
+        ? await getCollection("parentLinks").find({ studentId: { $in: [...studentIds] } }).toArray()
+        : [];
+      const allowed = new Set([...studentIds, ...links.map((l) => l.parentId), sender.sub]);
+      if (recipients.some((u) => !allowed.has(u.id))) {
+        throw httpError("Giáo viên chỉ gửi cá nhân cho học sinh lớp mình và phụ huynh của các em", 403);
+      }
+    }
+  }
   const senderInAudience = recipients.some((u) => u.id === sender.sub);
 
   let sent = 0;
@@ -116,6 +151,10 @@ export async function sendBroadcast(sender, { audience, classId, title, message,
     audience,
     classId: isClassAudience ? classId : null,
     className,
+    recipientUserIds: audience === "user" ? recipients.map((u) => u.id) : null,
+    recipientLabel: audience === "user"
+      ? recipients.map((u) => u.name || u.username || u.id).join(", ")
+      : null,
     title: cleanTitle,
     message: cleanMessage,
     link: String(link || "").trim() || null,
