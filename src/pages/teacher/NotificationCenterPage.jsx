@@ -1,6 +1,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useCallback } from "react";
-import { BellRing, Send, History } from "lucide-react";
+import { BellRing, Send, History, Search, X } from "lucide-react";
+import { useUserSearch, ROLE_LABELS } from "../../hooks/useUserSearch.js";
 import { classService } from "../../services/api.js";
 import { adminNotifyApi } from "../../services/adminNotifyApi.js";
 import { useUserAuthStore } from "../../stores/userAuth.store.js";
@@ -12,6 +13,7 @@ import { Loader, EmptyState, ErrorState } from "../../components/ui";
 // mình phụ trách, toàn trường chỉ admin.
 
 const AUDIENCES = [
+  { id: "user", label: "Cá nhân (chọn từng người)", needsUser: true },
   { id: "class-students", label: "Học sinh của lớp", needsClass: true },
   { id: "class-parents", label: "Phụ huynh của lớp", needsClass: true },
   { id: "all-students", label: "Tất cả học sinh", adminOnly: true },
@@ -34,6 +36,8 @@ export default function NotificationCenterPage({ showToast }) {
   const [error, setError] = useState("");
   const [form, setForm] = useState({ audience: "class-students", classId: "", title: "", message: "", link: "" });
   const [busy, setBusy] = useState(false);
+  const [recipients, setRecipients] = useState([]);
+  const userSearch = useUserSearch();
   const [formError, setFormError] = useState("");
 
   const load = useCallback(async () => {
@@ -67,12 +71,15 @@ export default function NotificationCenterPage({ showToast }) {
       const record = await adminNotifyApi.sendBroadcast({
         audience: form.audience,
         classId: audience?.needsClass ? form.classId : undefined,
+        recipientUserIds: audience?.needsUser ? recipients.map((u) => u.id) : undefined,
         title: form.title.trim(),
         message: form.message.trim(),
         link: form.link.trim() || undefined,
       });
       if (showToast) showToast(`Đã gửi thông báo tới ${record.sentCount} người`, "success");
       setForm((f) => ({ ...f, title: "", message: "", link: "" }));
+      setRecipients([]);
+      userSearch.reset();
       setHistory((h) => [record, ...h]);
     } catch (err) {
       setFormError(err.message || "Gửi thông báo thất bại.");
@@ -110,6 +117,59 @@ export default function NotificationCenterPage({ showToast }) {
               ))}
             </select>
           </div>
+          {audience?.needsUser && (
+            <div>
+              <label className={labelCls}>Người nhận (tìm theo tên)</label>
+              <div className="relative">
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  value={userSearch.query}
+                  onChange={(e) => userSearch.onQueryChange(e.target.value)}
+                  placeholder="Nhập tên hoặc tên đăng nhập…"
+                  className={`${inputCls} pl-9`}
+                />
+              </div>
+              {recipients.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {recipients.map((u) => (
+                    <span key={u.id} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">
+                      {u.name || u.username} · {ROLE_LABELS[u.role] || u.role}
+                      <button type="button" aria-label={`Bỏ ${u.name || u.username}`} onClick={() => setRecipients(recipients.filter((x) => x.id !== u.id))}>
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+              {userSearch.query.trim().length >= 2 && (
+                <div className="mt-2 rounded-xl border border-slate-200 divide-y divide-slate-100 max-h-56 overflow-y-auto">
+                  {userSearch.searching && <p className="px-3 py-2.5 text-sm text-slate-400">Đang tìm…</p>}
+                  {!userSearch.searching && userSearch.results.length === 0 && (
+                    <p className="px-3 py-2.5 text-sm text-slate-400">Không tìm thấy người nào khớp.</p>
+                  )}
+                  {userSearch.results.map((u) => {
+                    const picked = recipients.some((x) => x.id === u.id);
+                    return (
+                      <button
+                        key={u.id}
+                        type="button"
+                        disabled={picked}
+                        onClick={() => { setRecipients([...recipients, u]); userSearch.reset(); }}
+                        className="w-full flex items-center gap-2 px-3 py-2.5 text-left text-sm hover:bg-slate-50 disabled:opacity-50"
+                      >
+                        <span className="font-semibold text-[#1E293B]">{u.name || u.username}</span>
+                        <span className="text-xs text-slate-400">@{u.username} · {ROLE_LABELS[u.role] || u.role}</span>
+                        <span className="ml-auto text-xs font-bold text-[#3B82F6]">{picked ? "Đã chọn" : "Chọn"}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+              <p className="text-xs text-slate-400 mt-1.5">
+                {isAdmin ? "Gửi riêng cho từng học sinh/phụ huynh/giáo viên đã chọn." : "Giáo viên gửi riêng cho học sinh lớp mình và phụ huynh của các em."}
+              </p>
+            </div>
+          )}
           {audience?.needsClass && (
             <div>
               <label className={labelCls}>Lớp</label>
@@ -165,7 +225,7 @@ export default function NotificationCenterPage({ showToast }) {
         )}
         <button
           type="submit"
-          disabled={busy || (audience?.needsClass && !form.classId)}
+          disabled={busy || (audience?.needsClass && !form.classId) || (audience?.needsUser && recipients.length === 0)}
           className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#3B82F6] text-white text-sm font-bold rounded-full hover:bg-[#2563EB] transition-colors disabled:opacity-50"
         >
           <Send className="w-4 h-4" /> {busy ? "Đang gửi..." : "Gửi thông báo"}
@@ -185,7 +245,7 @@ export default function NotificationCenterPage({ showToast }) {
               <div className="flex flex-wrap items-center gap-2">
                 <p className="font-semibold text-sm text-[#1E293B]">{h.title}</p>
                 <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">
-                  {AUDIENCE_LABEL[h.audience] || h.audience}{h.className ? ` · ${h.className}` : ""}
+                  {AUDIENCE_LABEL[h.audience] || h.audience}{h.className ? ` · ${h.className}` : ""}{h.recipientLabel ? ` · ${h.recipientLabel}` : ""}
                 </span>
                 <span className="text-[11px] font-semibold text-slate-400">
                   {h.sentCount} người nhận · {new Date(h.createdAt).toLocaleString("vi-VN")}

@@ -10,6 +10,18 @@ import { notificationService, authService, apiFetch } from "../../services/api.j
 import { Loader, EmptyState, ErrorState, ThemeToggle } from "../../components/ui";
 import { navigate } from "../../lib/router.js";
 import { ChildReport, OfflineGamesBrowser, ParentHome } from "./ParentPage.jsx";
+import HomeNotificationStrip from "../../components/HomeNotificationStrip.jsx";
+import { gradeForAgeCode } from "../../lib/ageCodes.js";
+
+/** Nhãn lớp khớp hồ sơ học sinh: khối lớp (Lớp 2) + lớp học cụ thể nếu có. */
+function childClassLabel(child) {
+  const grade = gradeForAgeCode(child?.ageCode);
+  const parts = [];
+  if (grade) parts.push(`Lớp ${grade}`);
+  if (child?.className) parts.push(`lớp ${child.className}`);
+  else if (grade) parts.push("chưa xếp lớp học cụ thể");
+  return parts.join(" · ");
+}
 
 // Trang phụ huynh style admin (Nguyên giao 2026-12-11): khung quản trị
 // (thanh trên tối + sidebar tối + nội dung xám, dùng chung class .edu-admin*
@@ -224,8 +236,8 @@ function ScheduleSection({ child }) {
           {!data.class && (
             <EmptyState
               icon={<CalendarDays className="w-10 h-10 text-[#3B82F6]" />}
-              title="Con chưa vào lớp nào"
-              subtitle="Khi con được xếp vào lớp, lịch học tuần của lớp sẽ hiện tại đây."
+              title={gradeForAgeCode(child.ageCode) ? `Con đang học Lớp ${gradeForAgeCode(child.ageCode)}, chưa xếp lớp học cụ thể` : "Con chưa vào lớp nào"}
+              subtitle="Lịch học tuần theo lớp học cụ thể — khi con được xếp lớp, lịch sẽ hiện tại đây."
             />
           )}
           {data.class && data.entries.length === 0 && (
@@ -286,11 +298,11 @@ function AssignmentsSection({ child }) {
               Bài cô giáo giao cho lớp{data.class?.name ? ` ${data.class.name}` : ""} và trạng thái nộp của con.
             </p>
           </div>
-          {!data.class && (
+          {!data.class && data.assignments.length === 0 && (
             <EmptyState
               icon={<ClipboardList className="w-10 h-10 text-[#3B82F6]" />}
-              title="Con chưa vào lớp nào"
-              subtitle="Bài tập được giao theo lớp — khi con vào lớp, danh sách bài sẽ hiện tại đây."
+              title={gradeForAgeCode(child.ageCode) ? `Con đang học Lớp ${gradeForAgeCode(child.ageCode)}, chưa xếp lớp học cụ thể` : "Con chưa vào lớp nào"}
+              subtitle="Bài tập giao theo lớp học cụ thể sẽ hiện khi con được xếp lớp; bài giao riêng cho con vẫn hiện ở dưới."
             />
           )}
           {data.class && data.assignments.length === 0 && (
@@ -925,6 +937,7 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
   const active = SECTIONS.some((s) => s.id === section) ? section : "overview";
   const go = useCallback((id) => navigate(id === "overview" ? "/parent" : `/parent/${id}`), []);
 
+  const [bannerNotifs, setBannerNotifs] = useState([]);
   const [children, setChildren] = useState([]);
   const [childrenLoading, setChildrenLoading] = useState(true);
   const [childrenError, setChildrenError] = useState("");
@@ -950,6 +963,21 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
   }, []);
 
   useEffect(() => { loadChildren(); }, [loadChildren]);
+  // Banner thông báo trên cùng khung phụ huynh (như home học sinh):
+  // phụ huynh vào home bị chuyển #/parent nên banner phải hiện tại đây.
+  useEffect(() => {
+    let alive = true;
+    notificationService.list()
+      .then((items) => { if (alive) setBannerNotifs(Array.isArray(items) ? items : []); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  function openBannerNotif(n) {
+    const link = n?.data?.link || n?.link;
+    if (!link) return;
+    if (/^https?:\/\//.test(link)) window.open(link, "_blank", "noopener");
+    else navigate(link.replace(/^#/, ""));
+  }
   // Vào mục Quản lí con rồi quay lại: danh sách con có thể đã đổi (liên kết
   // thêm/gỡ) nên tải lại khi rời mục đó.
   useEffect(() => { if (active !== "children") loadChildren(); }, [active, loadChildren]);
@@ -972,6 +1000,7 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
 
   return (
     <div className="edu-admin min-h-screen flex flex-col">
+      <HomeNotificationStrip notifications={bannerNotifs} onOpen={openBannerNotif} />
       <header className="edu-admin-bar">
         <div className="flex items-center gap-2 min-w-0">
           <span className="font-semibold whitespace-nowrap">EduPlay</span>
@@ -1051,7 +1080,7 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
               >
                 {children.map((k) => (
                   <option key={k.id} value={k.id}>
-                    {k.name}{k.className ? ` · Lớp ${k.className}` : ""}
+                    {k.name}{childClassLabel(k) ? ` · ${childClassLabel(k)}` : ""}
                   </option>
                 ))}
               </select>
