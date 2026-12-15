@@ -205,7 +205,7 @@ export default function CoopInvitePanel({
                     <div className="text-[0.9rem] font-semibold truncate">{u.name || u.username}</div>
                     <div className="text-[0.75rem] opacity-50">@{u.username || ""}</div>
                   </div>
-                  {gate.statusFor(u) !== "friends" && !u.linkedFamily && (
+                  {gate.statusFor(u) !== "friends" && (
                     <button
                       onClick={(e) => { e.stopPropagation(); gate.act(u); }}
                       disabled={gate.busyId === u.id || ["pending_out", "pending_parent"].includes(gate.statusFor(u))}

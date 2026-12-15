@@ -21,7 +21,7 @@ export function useInviteFriendGate() {
   const act = useCallback(async (user) => {
     if (busyId) return;
     const status = overrides[user.id] || user.friendStatus || "none";
-    if (status === "friends" || user.linkedFamily) return;
+    if (status === "friends") return; // phụ huynh đã liên kết vẫn kết bạn được (Nguyên chốt 15/12)
     if (status === "pending_out" || status === "pending_parent") return;
     setBusyId(user.id);
     setNotice("");
