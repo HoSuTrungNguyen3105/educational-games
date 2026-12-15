@@ -124,7 +124,7 @@ export default function CoopRoomInvite({ game, coopSession, onCoopSession }) {
             const done = invited.some((x) => x.id === u.id);
             const status = gate.statusFor(u);
             const waiting = status === "pending_out" || status === "pending_parent";
-            const showFriendBtn = status !== "friends" && !u.linkedFamily;
+            const showFriendBtn = status !== "friends"; // kể cả phụ huynh đã liên kết
             return (
               <div key={u.id} className="flex items-center gap-2.5 rounded-xl border border-ink/10 px-3 py-2">
                 <span className="w-8 h-8 rounded-full bg-teal/10 text-teal flex items-center justify-center font-display font-bold text-sm shrink-0">
