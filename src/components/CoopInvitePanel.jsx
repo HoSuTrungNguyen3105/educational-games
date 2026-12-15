@@ -205,7 +205,10 @@ export default function CoopInvitePanel({
                     <div className="text-[0.9rem] font-semibold truncate">{u.name || u.username}</div>
                     <div className="text-[0.75rem] opacity-50">@{u.username || ""}</div>
                   </div>
-                  {gate.statusFor(u) !== "friends" && (
+                  {gate.statusFor(u) === "friends" ? (
+                    <span className="py-1.5 px-3 rounded-lg border border-[#4ecdc4]/50 text-[#4ecdc4] font-bold text-[0.8rem] shrink-0">Bạn bè</span>
+                  ) : (
+
                     <button
                       onClick={(e) => { e.stopPropagation(); gate.act(u); }}
                       disabled={gate.busyId === u.id || ["pending_out", "pending_parent"].includes(gate.statusFor(u))}
@@ -297,3 +300,4 @@ export default function CoopInvitePanel({
     </div>
   );
 }
+
