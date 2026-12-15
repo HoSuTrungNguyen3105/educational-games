@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { isReady } from "./db.js";
@@ -106,7 +107,21 @@ app.use(
 );
 
 app.get("/api/health", (_req, res) => {
-  sendSuccess(res, { ok: true, ts: new Date().toISOString() });
+  // Lộ dấu bản build đang phục vụ để kiểm chứng deploy từ ngoài:
+  // commit Render đang chạy + buildId trong build/client/version.json.
+  // Lệch nhau/ cũ hơn main = deploy chưa lên, không phải cache trình duyệt.
+  let buildId = null;
+  try {
+    const versionPath = path.join(__dirname, "../../build/client/version.json");
+    buildId = JSON.parse(fs.readFileSync(versionPath, "utf8"))?.buildId || null;
+  } catch { /* local chưa build frontend */ }
+  res.setHeader("Cache-Control", "no-store");
+  sendSuccess(res, {
+    ok: true,
+    ts: new Date().toISOString(),
+    commit: process.env.RENDER_GIT_COMMIT || null,
+    buildId,
+  });
 });
 
 // Trong lúc DB đang khởi động (cold start) → trả 503 để client retry nhanh
@@ -318,3 +333,4 @@ setTimeout(() => {
   });
 }, 30000);
 console.log("[ParentDeadlineScheduler] Started — checking every 10m");
+

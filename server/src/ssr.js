@@ -100,7 +100,11 @@ export async function mountSsr(app, basePath) {
     try {
       const response = await handler(toFetchRequest(req));
       res.status(response.status);
+      // HTML SSR chứa hash bundle của bản build hiện tại: tuyệt đối không
+      // để trình duyệt/proxy giữ HTML cũ sau deploy (kẹt bundle cũ dù
+      // server đã lên bản mới — sự cố kiểm chứng #312 ngày 15/12).
       response.headers.forEach((value, key) => res.setHeader(key, value));
+      res.setHeader("Cache-Control", "no-cache");
       if (!response.body) return res.end();
       // Stream HTML về client theo từng chunk (renderToReadableStream).
       const reader = response.body.getReader();
@@ -120,3 +124,4 @@ export async function mountSsr(app, basePath) {
   console.log(`[SSR] React Router SSR phục vụ tại ${basePath}/ (build/client + build/server)`);
   return true;
 }
+

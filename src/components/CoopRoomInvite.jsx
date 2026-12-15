@@ -136,7 +136,9 @@ export default function CoopRoomInvite({ game, coopSession, onCoopSession }) {
                     @{u.username}{u.role ? ` · ${ROLE_LABELS[u.role] || u.role}` : ""}
                   </span>
                 </span>
-                {showFriendBtn && (
+                {status === "friends" ? (
+                  <span className="shrink-0 rounded-lg text-xs font-bold px-3 py-1.5 bg-teal/10 text-teal border border-teal/25">Bạn bè</span>
+                ) : showFriendBtn && (
                   <button
                     type="button"
                     disabled={waiting || gate.busyId === u.id}
@@ -201,3 +203,4 @@ export default function CoopRoomInvite({ game, coopSession, onCoopSession }) {
     </div>
   );
 }
+
