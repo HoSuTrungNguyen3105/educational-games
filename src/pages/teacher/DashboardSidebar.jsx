@@ -55,6 +55,7 @@ const SECTIONS = [
       { id: "admin-create", label: "Tạo trò chơi", icon: IconAdd, route: "/dashboard/create", permission: "games.manage" },
       { id: "admin-settings", label: "Cài đặt", icon: Settings2, route: "/dashboard/settings", permission: null },
       { id: "admin-images", label: "Thư viện ảnh", icon: Image, route: "/dashboard/images", permission: null },
+      { id: "admin-support", label: "Quản lý hỗ trợ", icon: LifeBuoy, route: "/dashboard/support", permission: "support_all" },
     ],
   },
   {
@@ -78,7 +79,6 @@ const SECTIONS = [
       { id: "admin-attendance", label: "Điểm danh lớp", icon: CalendarCheck, route: "/dashboard/attendance", permission: null },
       { id: "admin-chat", label: "Tin nhắn", icon: MessageCircle, route: "/dashboard/chat", permission: "chat" },
       { id: "admin-teacher-support", label: "Hỗ trợ lớp", icon: LifeBuoy, route: "/teacher-support", permission: "support.view" },
-      { id: "admin-support", label: "Quản lý hỗ trợ", icon: LifeBuoy, route: "/dashboard/support", permission: "support_all" },
     ],
   },
   {
@@ -102,9 +102,9 @@ const SECTIONS = [
     items: [
       { id: "admin-question-bank", label: "Ngân hàng câu hỏi", icon: Database, route: "/dashboard/question-bank", permission: "questions.manage" },
       { id: "admin-subjects", label: "Môn học", icon: BookOpen, route: "/dashboard/subjects", permission: "subjects.manage" },
-      { id: "admin-categories", label: "Categories", icon: Tag, route: "/dashboard/categories", permission: "categories.manage" },
-      { id: "admin-templates", label: "Templates", icon: Palette, route: "/dashboard/templates", permission: "templates.manage" },
-      { id: "admin-template-storage", label: "Kho template", icon: Database, route: "/dashboard/template-storage", permission: "templates.manage" },
+      { id: "admin-categories", label: "Danh mục", icon: Tag, route: "/dashboard/categories", permission: "categories.manage" },
+      { id: "admin-templates", label: "Mẫu trò chơi", icon: Palette, route: "/dashboard/templates", permission: "templates.manage" },
+      { id: "admin-template-storage", label: "Kho mẫu trò chơi", icon: Database, route: "/dashboard/template-storage", permission: "templates.manage" },
       { id: "admin-birthday", label: "Trang sinh nhật", icon: Cake, route: "/dashboard/birthday", permission: "templates.edit" },
       { id: "admin-lesson-creator", label: "Tạo bài học", icon: PenLine, route: "/dashboard/ai-lesson-creator", permission: null },
       { id: "admin-documents", label: "Soạn tài liệu", icon: FileText, route: "/dashboard/documents", permission: null },
@@ -118,10 +118,10 @@ const SECTIONS = [
     items: [
       { id: "admin-avatar-items", label: "Avatar", icon: Shirt, route: "/dashboard/avatar-items", permission: null },
       { id: "admin-pet-catalog", label: "Danh mục Pet", icon: PawPrint, route: "/dashboard/pet-catalog", permission: null },
-      { id: "admin-plant-types", label: "Loại cây (Garden)", icon: Move, route: "/dashboard/plant-types", permission: null },
+      { id: "admin-plant-types", label: "Loại cây", icon: Move, route: "/dashboard/plant-types", permission: null },
       { id: "admin-game-config", label: "Cấu hình game", icon: IconSettings, route: "/dashboard/game-config", permission: "games.manage" },
       { id: "admin-vth-config", label: "Cấu hình Vườn Thủ Hộ", icon: Sprout, route: "/dashboard/vth-config", permission: "games.manage" },
-      { id: "admin-upload-items", label: "Trích xuất Items", icon: Scissors, route: "/dashboard/upload-items", permission: null },
+      { id: "admin-upload-items", label: "Trích xuất vật phẩm", icon: Scissors, route: "/dashboard/upload-items", permission: null },
     ],
   },
 ];

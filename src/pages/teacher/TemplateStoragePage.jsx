@@ -167,8 +167,8 @@ export default function TemplateStoragePage({ showToast }) {
         </button>
       </div>
       <p className="mt-1 text-[13px] text-slate-500">
-        Toàn bộ nơi lưu trữ của template: ảnh thumbnail và file HTML game. Template cũ lưu ảnh trên Supabase,
-        template mới lưu trên Cloudinary — trang này gom lại để kiểm tra, ảnh/link hỏng sẽ hiện dấu đỏ.
+        Toàn bộ nơi lưu trữ của mẫu trò chơi: ảnh thumbnail và file HTML game. Mẫu cũ lưu ảnh trên Supabase,
+        mẫu mới lưu trên Cloudinary — trang này gom lại để kiểm tra, ảnh/link hỏng sẽ hiện dấu đỏ.
       </p>
 
       {loadError ? (
@@ -176,11 +176,11 @@ export default function TemplateStoragePage({ showToast }) {
           {loadError}
         </div>
       ) : items.length === 0 ? (
-        <EmptyState title="Chưa có template nào" />
+        <EmptyState title="Chưa có mẫu trò chơi nào" />
       ) : (
         <>
           <div className="mt-4 flex flex-wrap gap-2">
-            <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[12.5px] shadow-sm">Tổng template: <b>{items.length}</b></span>
+            <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[12.5px] shadow-sm">Tổng mẫu: <b>{items.length}</b></span>
             <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[12.5px] shadow-sm">Thumbnail trên Supabase: <b>{groups.supabase.length}</b></span>
             <span className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-[12.5px] shadow-sm">Thumbnail trên Cloudinary: <b>{groups.cloudinary.length}</b></span>
             <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[12.5px] shadow-sm">File HTML trên Supabase: <b>{htmlCount}</b></span>
