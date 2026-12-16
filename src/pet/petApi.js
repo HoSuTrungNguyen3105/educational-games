@@ -28,7 +28,7 @@ import { outfitName, resolveOutfit, sanitizeFor, writeLocalOutfit } from "../lib
 const KEY = "edu_pet_v2";
 const OUTFIT_SLOTS = ["hat", "scarf", "glasses", "shirt", "bow", "cape", "backpack"];
 /** Tên mặc định cũ (trước 2026-11) — coi như "chưa đặt tên" để nâng lên tên mới. */
-const LEGACY_DEFAULT_NAME = "Bồng";
+const LEGACY_DEFAULT_NAME = "Cún của tôi";
 
 const emptyOutfits = () => Object.fromEntries(OUTFIT_SLOTS.map((s) => [s, null]));
 
