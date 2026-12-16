@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useCallback } from "react";
-import { BellRing, Send, History, Search, X } from "lucide-react";
+import { BellRing, Send, History, Search, X, Trash2 } from "lucide-react";
 import { useUserSearch, ROLE_LABELS } from "../../hooks/useUserSearch.js";
 import { classService } from "../../services/api.js";
 import { adminNotifyApi } from "../../services/adminNotifyApi.js";
@@ -39,6 +39,8 @@ export default function NotificationCenterPage({ showToast }) {
   const [recipients, setRecipients] = useState([]);
   const userSearch = useUserSearch();
   const [formError, setFormError] = useState("");
+  const [selectedIds, setSelectedIds] = useState(() => new Set());
+  const [deleting, setDeleting] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -62,6 +64,35 @@ export default function NotificationCenterPage({ showToast }) {
   useEffect(() => { load(); }, [load]);
 
   const audience = AUDIENCES.find((a) => a.id === form.audience);
+
+  const toggleSelected = (id) => setSelectedIds((prev) => {
+    const next = new Set(prev);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
+  const allSelected = history.length > 0 && history.every((h) => selectedIds.has(h.id));
+  const toggleSelectAll = () => setSelectedIds(allSelected ? new Set() : new Set(history.map((h) => h.id)));
+
+  async function deleteBroadcasts(ids) {
+    if (!ids.length || deleting) return;
+    const ok = window.confirm(
+      ids.length === 1
+        ? "Xoá thông báo này khỏi lịch sử và hộp thư người nhận?"
+        : `Xoá ${ids.length} thông báo đã chọn khỏi lịch sử và hộp thư người nhận?`,
+    );
+    if (!ok) return;
+    setDeleting(true);
+    try {
+      const result = await adminNotifyApi.deleteBroadcasts(ids);
+      setHistory((h) => h.filter((x) => !ids.includes(x.id)));
+      setSelectedIds(new Set());
+      if (showToast) showToast(`Đã xoá ${result?.deletedBroadcasts ?? ids.length} thông báo`, "success");
+    } catch (err) {
+      if (showToast) showToast(err.message || "Xoá thông báo thất bại", "error");
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   async function submit(e) {
     e.preventDefault();
@@ -233,15 +264,41 @@ export default function NotificationCenterPage({ showToast }) {
       </form>
 
       <div className={`${cardCls} p-5`}>
-        <h2 className="font-bold text-[#1E293B] flex items-center gap-2 mb-3">
-          <History className="w-4 h-4 text-slate-400" /> Lịch sử đã gửi
-        </h2>
+        <div className="flex flex-wrap items-center gap-2 mb-3">
+          <h2 className="font-bold text-[#1E293B] flex items-center gap-2">
+            <History className="w-4 h-4 text-slate-400" /> Lịch sử đã gửi
+          </h2>
+          {history.length > 0 && (
+            <div className="ml-auto flex items-center gap-2">
+              <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 cursor-pointer">
+                <input type="checkbox" checked={allSelected} onChange={toggleSelectAll} className="w-4 h-4 accent-[#3B82F6]" />
+                Chọn tất cả
+              </label>
+              <button
+                type="button"
+                disabled={selectedIds.size === 0 || deleting}
+                onClick={() => deleteBroadcasts([...selectedIds])}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100 disabled:opacity-40"
+              >
+                <Trash2 className="w-3.5 h-3.5" /> {deleting ? "Đang xoá..." : `Xoá đã chọn (${selectedIds.size})`}
+              </button>
+            </div>
+          )}
+        </div>
         {history.length === 0 && (
           <EmptyState title="Chưa gửi thông báo nào" subtitle="Các lượt gửi sẽ hiện ở đây kèm số người đã nhận." />
         )}
         <div className="divide-y divide-slate-100">
           {history.map((h) => (
-            <div key={h.id} className="py-3">
+            <div key={h.id} className="py-3 flex gap-3">
+              <input
+                type="checkbox"
+                aria-label={`Chọn thông báo ${h.title}`}
+                checked={selectedIds.has(h.id)}
+                onChange={() => toggleSelected(h.id)}
+                className="w-4 h-4 mt-1 shrink-0 accent-[#3B82F6]"
+              />
+              <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="font-semibold text-sm text-[#1E293B]">{h.title}</p>
                 <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">
@@ -253,6 +310,16 @@ export default function NotificationCenterPage({ showToast }) {
                 </span>
               </div>
               <p className="text-sm text-slate-500 mt-0.5 whitespace-pre-wrap">{h.message}</p>
+              </div>
+              <button
+                type="button"
+                aria-label={`Xoá thông báo ${h.title}`}
+                disabled={deleting}
+                onClick={() => deleteBroadcasts([h.id])}
+                className="shrink-0 self-start p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 disabled:opacity-40"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
             </div>
           ))}
         </div>

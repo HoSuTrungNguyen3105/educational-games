@@ -83,6 +83,16 @@ router.get("/:id/version", async (req, res, next) => {
   }
 });
 
+// Phiên bản của nhiều game một lượt — thay hàng loạt GET /:id/version
+// khi thư viện game liệt kê card.
+router.post("/versions/bulk", async (req, res, next) => {
+  try {
+    sendSuccess(res, await gameVersionService.getInfoBulk(req.body?.ids));
+  } catch (e) {
+    next(e);
+  }
+});
+
 // Dữ liệu chơi được (config + questions, đã strip correctAnswer) — công khai
 // cho học sinh load/cache offline (GĐ3). Ưu tiên bản publish, chưa có thì bản live.
 router.get("/:id/data", async (req, res, next) => {

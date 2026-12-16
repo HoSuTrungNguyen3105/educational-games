@@ -113,6 +113,7 @@ export async function sendBroadcast(sender, { audience, classId, recipientUserId
     }
   }
   const senderInAudience = recipients.some((u) => u.id === sender.sub);
+  const broadcastId = uid("bcast");
 
   let sent = 0;
   for (const user of recipients) {
@@ -126,7 +127,7 @@ export async function sendBroadcast(sender, { audience, classId, recipientUserId
       message: cleanMessage,
       link: String(link || "").trim() || undefined,
       source: "admin-broadcast",
-      data: { source: "admin-broadcast", audience, ...(classId ? { classId } : {}) },
+      data: { source: "admin-broadcast", broadcastId, audience, ...(classId ? { classId } : {}) },
     });
     if (doc) sent += 1;
   }
@@ -141,13 +142,13 @@ export async function sendBroadcast(sender, { audience, classId, recipientUserId
       message: cleanMessage,
       link: String(link || "").trim() || undefined,
       source: "admin-broadcast",
-      data: { source: "admin-broadcast", audience, ...(classId ? { classId } : {}), selfPreview: true },
+      data: { source: "admin-broadcast", broadcastId, audience, ...(classId ? { classId } : {}), selfPreview: true },
       skipPush: true,
     });
   }
 
   const record = {
-    id: uid("bcast"),
+    id: broadcastId,
     fromUserId: sender.sub,
     fromName: senderDoc?.name || "",
     audience,
@@ -175,4 +176,47 @@ export async function listBroadcasts(requester, { limit = 50 } = {}) {
     .sort({ createdAt: -1 })
     .limit(Math.min(Math.max(Number(limit) || 50, 1), 200))
     .toArray();
+}
+
+/**
+ * Xoá các lượt gửi thông báo khỏi lịch sử + bản người nhận tương ứng
+ * (Nguyên yêu cầu 2026-12-16: xoá từng thông báo / chọn nhiều để xoá).
+ * Quyền: admin xoá mọi lượt; giáo viên chỉ xoá lượt của chính mình.
+ * Bản người nhận nhận diện bằng data.broadcastId (lượt mới); lượt cũ
+ * chưa có broadcastId thì khớp type/from/title/message/audience trong
+ * cửa sổ thời gian quanh lúc gửi — nhưng nếu có lượt khác trùng hệt
+ * trong cửa sổ mà không nằm trong danh sách xoá thì bỏ qua khớp cũ để
+ * không xoá nhầm lượt kia.
+ */
+export async function deleteBroadcasts(requester, ids) {
+  const cleanIds = [...new Set((Array.isArray(ids) ? ids : []).map((x) => String(x || "").trim()).filter(Boolean))].slice(0, 100);
+  if (!cleanIds.length) throw httpError("Hãy chọn ít nhất một thông báo để xoá", 400);
+  const records = await getCollection(COLLECTION).find({ id: { $in: cleanIds } }).toArray();
+  const allowed = records.filter((r) => requester.role === "admin" || r.fromUserId === requester.sub);
+  if (!allowed.length) throw httpError("Không có thông báo nào bạn được quyền xoá", 403);
+  const allowedIds = allowed.map((r) => r.id);
+  const or = [{ "data.broadcastId": { $in: allowedIds } }];
+  for (const r of allowed) {
+    const at = new Date(r.createdAt).getTime();
+    if (!Number.isFinite(at)) continue;
+    const from = new Date(at - 30 * 60 * 1000).toISOString();
+    const to = new Date(at + 60 * 1000).toISOString();
+    const twin = await getCollection(COLLECTION).findOne({
+      id: { $nin: allowedIds }, fromUserId: r.fromUserId, title: r.title,
+      message: r.message, audience: r.audience,
+      createdAt: { $gte: from, $lte: to },
+    });
+    if (twin) continue;
+    or.push({
+      type: "BROADCAST", fromUserId: r.fromUserId, title: r.title, message: r.message,
+      "data.audience": r.audience, createdAt: { $gte: from, $lte: to },
+    });
+  }
+  const notifResult = await getCollection("notifications").deleteMany({ $or: or });
+  const recordResult = await getCollection(COLLECTION).deleteMany({ id: { $in: allowedIds } });
+  return {
+    deletedBroadcasts: recordResult.deletedCount,
+    deletedNotifications: notifResult.deletedCount,
+    skipped: cleanIds.length - allowed.length,
+  };
 }
