@@ -185,16 +185,9 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
   useEffect(() => {
     if (!games || games.length === 0) return;
     let cancelled = false;
-    Promise.all(
-      games.map(g => {
-        const gid = g._id?.toString() || g.id;
-        return gameDataService.getVersion(gid)
-          .then(info => [gid, info?.version || 0])
-          .catch(() => [gid, 0]);
-      })
-    ).then(pairs => {
-      if (!cancelled) setPublishedVersions(Object.fromEntries(pairs));
-    });
+    // Một request gộp cho cả trang card, không gọi /version từng game.
+    gameDataService.getVersions(games.map(g => g._id?.toString() || g.id))
+      .then(versions => { if (!cancelled) setPublishedVersions(versions || {}); });
     return () => { cancelled = true; };
   }, [games]);
 

@@ -145,4 +145,15 @@ router.get("/broadcasts", authenticate, requireRoles("teacher", "admin"), async 
   }
 });
 
+// DELETE /api/notifications/broadcasts — xoá lịch sử + bản người nhận
+// (chọn nhiều). Admin xoá mọi lượt, giáo viên chỉ lượt của mình.
+router.delete("/broadcasts", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
+  try {
+    const result = await broadcastService.deleteBroadcasts(req.user, req.body?.ids);
+    sendSuccess(res, result, `Đã xoá ${result.deletedBroadcasts} thông báo`);
+  } catch (e) {
+    return sendError(res, e.message || "Xoá thông báo thất bại", e.status || 400);
+  }
+});
+
 export default router;

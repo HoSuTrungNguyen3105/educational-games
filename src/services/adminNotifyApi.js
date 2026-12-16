@@ -10,6 +10,9 @@ export const adminNotifyApi = {
   async listBroadcasts() {
     return apiFetch("/notifications/broadcasts") || [];
   },
+  async deleteBroadcasts(ids) {
+    return apiFetch("/notifications/broadcasts", { method: "DELETE", body: { ids } });
+  },
   async studentAlerts() {
     return apiFetch("/stats/student-alerts");
   },

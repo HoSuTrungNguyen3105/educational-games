@@ -223,25 +223,81 @@ function Stepper({ steps, activeIdx, onJump }) {
   );
 }
 
+const CATEGORY_LABELS = {
+  all: "Tất cả", adventure: "Phiêu lưu", history: "Lịch sử", science: "Khoa học",
+  quiz: "Trắc nghiệm", language: "Ngôn ngữ", logic: "Tư duy", memory: "Trí nhớ",
+  reflex: "Phản xạ", team: "Theo nhóm", festival: "Lễ hội", math: "Toán học",
+  english: "Tiếng Anh", vietnamese: "Tiếng Việt", geography: "Địa lí",
+  music: "Âm nhạc", art: "Mĩ thuật", life: "Kĩ năng sống",
+};
+const categoryLabel = (c) => CATEGORY_LABELS[c?.id] || c?.label || c?.id || "";
+
+// Game có sẵn mới thêm (offline/coop) không nằm trong mẫu DB — để lối
+// router thẳng từ trang Tạo để giáo viên mở chơi/kiểm tra ngay.
+const READY_GAMES = [
+  { name: "Mưa Phố Cổ", desc: "Truyện trinh thám phá án", route: "/offline/mua-pho-co" },
+  { name: "Đảo Cá Đỏ", desc: "Câu cá · Kinh doanh", route: "/offline/dao-ca-do" },
+  { name: "Trốn Tìm Cùng Nhau", desc: "Game coop trốn tìm 2 người", route: "/categories" },
+  { name: "Tất cả game", desc: "Mở danh mục game học sinh đang thấy", route: "/categories" },
+];
+
 function StepTemplate({ form, setForm, templates, categories }) {
   const [filter, setFilter] = useState("all");
-  const list = filter === "all" ? templates : templates.filter(t => t.category === filter);
+  const [query, setQuery] = useState("");
+  // Bỏ mẫu trùng (cùng slug hoặc cùng tên + nhóm) khỏi danh sách chọn —
+  // dữ liệu seed cũ từng sinh bản trùng hiện hai thẻ giống hệt nhau.
+  const uniqueTemplates = useMemo(() => {
+    const seen = new Set();
+    return templates.filter((t) => {
+      const key = (t.slug || `${t.name}|${t.category}`).toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }, [templates]);
+  const q = query.trim().toLowerCase();
+  const list = uniqueTemplates.filter(t =>
+    (filter === "all" || t.category === filter) &&
+    (!q || `${t.name} ${t.description || ""}`.toLowerCase().includes(q)));
+  const orderedCategories = [...categories].sort((a, b) =>
+    (a.id === "all" ? -1 : b.id === "all" ? 1 : 0));
   return (
     <div>
       <h2 className="font-display text-xl text-ink mb-1">Chọn mẫu trò chơi</h2>
       <p className="text-sm text-[#8A7C63] mb-4">Mỗi mẫu mang một cách chơi khác nhau — chọn mẫu phù hợp với nội dung ôn tập của bạn.</p>
+      <div className="mb-5">
+        <p className="text-xs font-bold text-[#8A7C63] uppercase tracking-wide mb-2">Game có sẵn mới — mở chơi ngay</p>
+        <div className="grid sm:grid-cols-2 gap-3">
+          {READY_GAMES.map(g => (
+            <button key={g.name} type="button" onClick={() => navigate(g.route)}
+              className="text-left px-4 py-3 rounded-2xl border border-teal/30 bg-teal/5 hover:border-teal/60 transition">
+              <span className="font-display text-sm text-ink">{g.name}</span>
+              <span className="block text-xs text-[#8A7C63] mt-0.5">{g.desc} →</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <input
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Tìm mẫu trò chơi theo tên…"
+        className="w-full note-card px-4 py-2.5 text-sm border-ink/10 focus:border-ticket mb-4"
+      />
       {templates.length === 0 ? (
         <div className="py-10 text-center text-sm text-[#8A7C63]">Đang tải mẫu trò chơi...</div>
       ) : (
         <>
       <div className="flex flex-wrap gap-2 mb-6">
-        {categories.map(c => (
+        {orderedCategories.map(c => (
           <button key={c.id} onClick={() => setFilter(c.id)}
             className={`px-3.5 py-1.5 rounded-full text-xs font-body border transition ${filter === c.id ? "bg-ink text-paper border-ink" : "border-ink/15 text-ink/70 hover:border-ink/35"}`}>
-            {c.label}
+            {categoryLabel(c)}
           </button>
         ))}
       </div>
+      {list.length === 0 && (
+        <div className="py-10 text-center text-sm text-[#8A7C63]">Không có mẫu nào khớp — thử xoá từ khoá hoặc chọn nhóm khác.</div>
+      )}
       <div className="grid sm:grid-cols-2 gap-4">
         {list.map(t => {
           const tplConfig = matchGameDef({ template: t });
@@ -261,7 +317,7 @@ function StepTemplate({ form, setForm, templates, categories }) {
               <h3 className="font-display text-base text-ink">{t.name}</h3>
               <p className="text-sm text-[#8A7C63] mt-1">{t.description}</p>
               <div className="flex flex-wrap items-center gap-2 mt-2">
-                <span className="inline-block text-[10px] font-mono uppercase text-[#B7A987]">{t.category}</span>
+                <span className="inline-block text-[10px] font-semibold text-[#B7A987]">{CATEGORY_LABELS[t.category] || t.category}</span>
                 {statusLabel && (
                   <span className={`inline-flex items-center text-[10px] font-mono px-1.5 py-0.5 rounded ${t.status === "inactive" ? "bg-ink/10 text-ink/50" : "bg-gold/15 text-[#8a6a10]"}`}>
                     {statusLabel}
@@ -274,7 +330,7 @@ function StepTemplate({ form, setForm, templates, categories }) {
                 )}
               </div>
               {isCurrent && t.status !== "published" && (
-                <p className="text-[11px] text-[#8a6a10] mt-1.5">Template hiện tại (đã tắt/chưa xuất bản) — giữ nguyên cho game này</p>
+                <p className="text-[11px] text-[#8a6a10] mt-1.5">Mẫu hiện tại (đã tắt/chưa xuất bản) — giữ nguyên cho game này</p>
               )}
             </div>
           </button>
@@ -305,7 +361,7 @@ function StepInfo({ form, setForm, subjectOptions, templates, configKey, onConfi
 
       {templates.length > 0 && (
         <div className="mb-6">
-          <Field label="Mẫu trò chơi" hint="Đổi mẫu sẽ thay đổi cách chơi — HTML template sẽ được tải từ API theo templateId">
+          <Field label="Mẫu trò chơi" hint="Đổi mẫu sẽ thay đổi cách chơi của trò chơi này">
             <select
               className={inputCls}
               value={form.templateId || ""}
@@ -320,7 +376,7 @@ function StepInfo({ form, setForm, subjectOptions, templates, configKey, onConfi
             </select>
           </Field>
           {currentTpl?.htmlUrl && (
-            <p className="text-xs text-teal mt-1.5 inline-flex items-center gap-1"><Check className="w-3.5 h-3.5" /> Mẫu này có HTML template riêng (v{currentTpl.version || 1})</p>
+            <p className="text-xs text-teal mt-1.5 inline-flex items-center gap-1"><Check className="w-3.5 h-3.5" /> Mẫu này có giao diện chơi riêng (v{currentTpl.version || 1})</p>
           )}
           {currentTpl?.playMode === "classroom" && (
             <p className="text-xs text-ticket mt-1.5 font-semibold inline-flex items-center gap-1"><GraduationCap className="w-3.5 h-3.5" /> Chế độ lớp học — giáo viên điều khiển, học sinh lên chơi</p>
@@ -359,14 +415,14 @@ function StepInfo({ form, setForm, subjectOptions, templates, configKey, onConfi
 
           {!configDef && (
             <p className="text-xs text-[#8A7C63] -mt-2">
-              Template này chưa có cấu hình riêng — game sẽ chạy theo mặc định nằm trong file HTML.
+              Mẫu này chưa có cấu hình riêng — game sẽ chạy theo mặc định của mẫu.
             </p>
           )}
 
           {configDef && (
             <>
               <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#8A7C63]">
-                <span className="px-1.5 py-0.5 rounded bg-ink/10">key: {configDef.key}</span>
+                
                 <span>{settingCount} luật chơi</span>
                 <span>{listCount} danh sách</span>
                 <span className={`inline-flex items-center gap-1 ${configErrorCount ? "text-ticket" : "text-teal"}`}>

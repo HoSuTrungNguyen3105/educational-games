@@ -60,6 +60,22 @@ export async function getInfo(gameId) {
   };
 }
 
+/** Phiên bản mới nhất của NHIỀU game trong một truy vấn — thư viện game
+ * trước đây gọi /:id/version cho từng card (hàng loạt request "version"
+ * trong Network, Nguyên báo 2026-12-16). Trả map gameId -> version. */
+export async function getInfoBulk(gameIds) {
+  const ids = [...new Set((Array.isArray(gameIds) ? gameIds : []).map((x) => String(x || "")).filter(Boolean))].slice(0, 200);
+  const versions = Object.fromEntries(ids.map((id) => [id, 0]));
+  if (!ids.length) return versions;
+  const rows = await getCollection(COLLECTION)
+    .find({ gameId: { $in: ids } }, { projection: { gameId: 1, version: 1 } })
+    .toArray();
+  for (const row of rows) {
+    if (row.version > (versions[row.gameId] || 0)) versions[row.gameId] = row.version;
+  }
+  return versions;
+}
+
 /** GET /:id/data — dữ liệu chơi được (config + questions), ưu tiên bản đã publish. */
 export async function getData(gameId) {
   let game = null;
