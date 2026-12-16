@@ -13,6 +13,7 @@ export const OFFLINE_GAME_MANIFEST = [
   // nằm ở src/games/offline/<slug>.html để route /offline/<slug>, thẻ home
   // và đếm game dùng chung hệ offline. File gốc _shared giữ nguyên.
   // Mưa Phố Cổ = truyện trinh thám phá án; Đảo Cá Đỏ = idle tycoon câu cá.
+  { id: 'tin-nhan-2359', name: 'Tin nhắn 23:59', tag: 'Visual novel kinh dị', grad: 'from-zinc-900 to-red-900', engine: 'standalone', file: 'src/games/offline/tin-nhan-2359.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
   { id: 'mua-pho-co', name: 'Mưa Phố Cổ', tag: 'Truyện trinh thám', grad: 'from-slate-700 to-indigo-900', engine: 'standalone', file: 'src/games/offline/mua-pho-co.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
   { id: 'dao-ca-do', name: 'Đảo Cá Đỏ', tag: 'Câu cá · Kinh doanh', grad: 'from-sky-400 to-teal-500', engine: 'standalone', file: 'src/games/offline/dao-ca-do.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
   // `thumbnail`: tên file ảnh nằm trong public/. Client tự ghép base URL
