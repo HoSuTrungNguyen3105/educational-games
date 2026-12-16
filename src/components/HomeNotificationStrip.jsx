@@ -62,9 +62,28 @@ export function prettyLinkLabel(url) {
   }
 }
 
+const BROADCAST_AUDIENCES = new Set([
+  "class-students", "class-parents", "all-students", "all-parents",
+  "all-teachers", "everyone", "user",
+]);
+
+/* Banner chỉ hiện thông báo Trung tâm (#/dashboard/notifications) gửi:
+ * toàn web / lớp / cá nhân. Kết bạn, mời chơi, tin nhắn, bài tập... không
+ * lên banner kể cả khi caller lỡ truyền danh sách chung (Nguyên 2026-12-16).
+ * Server listBanner gắn source="admin-broadcast" cho cả tin cũ khớp lịch
+ * sử broadcasts; ở đây nhận diện thêm type/audience/selfPreview cũ. */
+export function isAdminBroadcastNotification(n) {
+  if (!n) return false;
+  if (n.source === "admin-broadcast" || n.data?.source === "admin-broadcast") return true;
+  if (n.type === "BROADCAST") return true;
+  if (BROADCAST_AUDIENCES.has(n.data?.audience)) return true;
+  if (n.data?.selfPreview) return true;
+  return false;
+}
+
 export default function HomeNotificationStrip({ notifications, onOpen, onMarkAll }) {
   const [index, setIndex] = useState(0);
-  const list = notifications || [];
+  const list = (notifications || []).filter(isAdminBroadcastNotification);
   if (!list.length) return null;
   const safeIndex = Math.min(index, list.length - 1);
   const n = list[safeIndex];

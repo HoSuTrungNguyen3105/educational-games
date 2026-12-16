@@ -300,6 +300,9 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   // Tuổi/lớp do phụ huynh đặt ở trang hồ sơ → tự đồng bộ sang trang này.
   const kidSettings = useKidSettings();
   const [notifications, setNotifications] = useState([]);
+  // Banner trên cùng CHỈ thông báo Trung tâm admin gửi (toàn web/lớp/cá
+  // nhân) — tách khỏi danh sách chung của chuông (kết bạn/mời chơi/tin nhắn).
+  const [bannerNotifications, setBannerNotifications] = useState([]);
   // Dữ liệu gộp trang chủ (/api/home): null = đang tải (các hook con nhận
   // seed "__pending__" để chờ, không gọi API riêng), false = API gộp lỗi
   // (backend cũ) → quay về gọi lẻ từng mục như trước.
@@ -479,8 +482,12 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   const loadNotifications = async () => {
     if (!userAuth?.user) return;
     try {
-      const all = await notificationService.list();
+      const [all, banner] = await Promise.all([
+        notificationService.list(),
+        notificationService.listBanner().catch(() => []),
+      ]);
       setNotifications(all);
+      setBannerNotifications(Array.isArray(banner) ? banner : []);
     } catch { /* ignore */ }
   };
 
@@ -562,6 +569,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
         seedTemplates(data?.templates);
         seedPet(data?.pet);
         setNotifications(Array.isArray(data?.notifications) ? data.notifications : []);
+        notificationService.listBanner().then((b) => setBannerNotifications(Array.isArray(b) ? b : [])).catch(() => {});
         setDailyTasks(data?.dailyTasks?.tasks || []);
         setUserCoins(data?.wallet?.coins || 0);
         setUserStars(data?.wallet?.stars || 0);
@@ -1187,9 +1195,9 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
           vào home có thông báo là hiện luôn, đã đọc vẫn hiện không mất. */}
       {userAuth?.user && (
         <HomeNotificationStrip
-          notifications={notifications}
+          notifications={bannerNotifications}
           onOpen={(n) => { if (!n.read) handleMarkAsRead(n.id); const dest = notifDest(n); if (dest) goTo(dest); else if (/^https?:\/\//i.test(n.link || n.data?.link || "")) window.open(n.link || n.data.link, "_blank", "noopener"); }}
-          onMarkAll={async () => { try { await notificationService.markAllRead(); setNotifications((prev) => (prev || []).map((x) => ({ ...x, read: true }))); } catch { /* giữ nguyên */ } }}
+          onMarkAll={async () => { try { await notificationService.markAllBannerRead(); setBannerNotifications((prev) => (prev || []).map((x) => ({ ...x, read: true }))); } catch { /* giữ nguyên */ } }}
         />
       )}
       <Confetti />

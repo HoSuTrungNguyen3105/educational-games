@@ -117,6 +117,42 @@ function getDefaultTitle(type) {
   return titles[type] || "🔔 Thông báo";
 }
 
+// Banner trên cùng home/phụ huynh CHỈ lấy thông báo admin/giáo viên gửi từ
+// Trung tâm (#/dashboard/notifications): toàn web / lớp / cá nhân. Kết bạn,
+// mời chơi, tin nhắn, bài tập... vẫn ở chuông/trang riêng, không lên banner
+// (Nguyên làm rõ 2026-12-16). Bản mới gắn source="admin-broadcast"; bản cũ
+// nhận diện qua type BROADCAST, data.audience/selfPreview, hoặc khớp bản ghi
+// lịch sử `broadcasts` (tiêu đề + nội dung + người gửi) để không mất tin cũ
+// như "mai nghỉ" / thông báo riêng đã gửi trước khi có dấu nguồn.
+export const BROADCAST_AUDIENCE_SET = new Set([
+  "class-students", "class-parents", "all-students", "all-parents",
+  "all-teachers", "everyone", "user",
+]);
+export function isAdminBroadcastNotification(n, broadcastKeys = null) {
+  if (!n) return false;
+  if (n.source === "admin-broadcast" || n.data?.source === "admin-broadcast") return true;
+  if (n.type === "BROADCAST") return true;
+  if (BROADCAST_AUDIENCE_SET.has(n.data?.audience)) return true;
+  if (n.data?.selfPreview) return true;
+  if (broadcastKeys) {
+    const key = [n.fromUserId || "", n.title || "", n.message || ""].join("\u0000");
+    if (broadcastKeys.has(key)) return true;
+  }
+  return false;
+}
+
+export async function listBannerByUser(userId, { limit = 50 } = {}) {
+  const [items, broadcasts] = await Promise.all([
+    getCollection(COLLECTION).find({ toUserId: userId }).sort({ createdAt: -1 }).limit(300).toArray(),
+    getCollection("broadcasts").find({}).sort({ createdAt: -1 }).limit(300).toArray().catch(() => []),
+  ]);
+  const keys = new Set(broadcasts.map((b) => [b.fromUserId || "", b.title || "", b.message || ""].join("\u0000")));
+  return items
+    .filter((n) => isAdminBroadcastNotification(n, keys))
+    .slice(0, limit)
+    .map((n) => ({ ...n, source: "admin-broadcast", data: { ...(n.data || {}), source: "admin-broadcast" } }));
+}
+
 export async function listByUser(userId, { unreadOnly = false, limit = 50 } = {}) {
   const query = { toUserId: userId };
   if (unreadOnly) query.read = false;
@@ -135,7 +171,20 @@ export async function markRead(notificationId, userId) {
   return true;
 }
 
-export async function markAllRead(userId) {
+export async function markAllRead(userId, { bannerOnly = false } = {}) {
+  if (bannerOnly) {
+    // Nút "Đã đọc tất cả" trên banner chỉ đánh dấu thông báo Trung tâm,
+    // không nuốt trạng thái chưa đọc của kết bạn/mời chơi/tin nhắn.
+    const banner = await listBannerByUser(userId, { limit: 300 });
+    const ids = banner.filter((n) => !n.read).map((n) => n.id);
+    if (ids.length) {
+      await getCollection(COLLECTION).updateMany(
+        { toUserId: userId, id: { $in: ids } },
+        { $set: { read: true } }
+      );
+    }
+    return true;
+  }
   await getCollection(COLLECTION).updateMany(
     { toUserId: userId, read: false },
     { $set: { read: true } }

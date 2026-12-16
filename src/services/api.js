@@ -829,9 +829,13 @@ export const dailyTaskService = {
 
 export const notificationService = {
   async list(unreadOnly = false) { return apiFetch(`/api/notifications${unreadOnly ? "?unread=true" : ""}`) || []; },
+  // Banner trên cùng: CHỈ thông báo Trung tâm admin/giáo viên gửi
+  // (toàn web/lớp/cá nhân), không gồm kết bạn/mời chơi/tin nhắn.
+  async listBanner() { return apiFetch("/api/notifications?source=broadcast") || []; },
   async unreadCount() { return apiFetch("/api/notifications/unread-count"); },
   async markRead(id) { return apiFetch(`/api/notifications/${id}/read`, { method: "POST" }); },
   async markAllRead() { return apiFetch("/api/notifications/read-all", { method: "POST" }); },
+  async markAllBannerRead() { return apiFetch("/api/notifications/read-all?source=broadcast", { method: "POST" }); },
   async registerDevice(token, deviceType = "WEB") { return apiFetch("/api/notifications/device-token", { method: "POST", body: { token, deviceType } }); },
   async removeDevice(token) { return apiFetch("/api/notifications/device-token", { method: "DELETE", body: { token } }); },
   async testPush() { return apiFetch("/api/notifications/test-push", { method: "POST" }); },
