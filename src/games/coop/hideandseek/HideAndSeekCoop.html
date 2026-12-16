@@ -150,6 +150,7 @@
       var root = document.getElementById('root');
       var state = {
         screen:'lobby', teamScore:0, gameOver:false, coopMode:false, aiActive:true,
+        partnerSeen:false, botTakeover:false,
         player1:{ name:'Bạn', score:0, color:'#3b82f6' },
         player2:{ name:'AI Bot', score:0, color:'#ec4899' },
         _userId:null, _isHost:null, pendingMoves:[]
@@ -203,7 +204,7 @@
         '<div class="team-score">🏆 Đội: <span class="score-num" id="team-score">'+state.teamScore+'</span></div>'+
         '<div class="timer" id="timer-display">'+(timerText||'')+'</div></div>'; }
       function renderLobby(icon,title,subtitle,meta){
-        var p2Status=state.coopMode?'✅ Đồng đội sẵn sàng':'🤖 Chơi cùng AI Bot';
+        var p2Status=state.coopMode?(state.partnerSeen?'✅ Đồng đội sẵn sàng':'⏳ Đang chờ đồng đội vào… chưa vào sẽ chơi cùng AI Bot'):'🤖 Chơi cùng AI Bot';
         var modeText=(state.coopMode?'Chế độ: Đồng đội 2 người':'Chế độ: Chơi một mình với AI Bot')+' • '+meta;
         // Lobby đã hiện thì CHỈ cập nhật chữ tại chỗ, không thay DOM:
         // init/coop-role/partner-joined đến muộn (handleInit cha bất đồng bộ)
@@ -249,7 +250,8 @@
         render(); }
       function nameOf(v){ if(!v) return ''; if(typeof v==='string') return v;
         return v.acceptedByName||v.name||v.playerName||''; }
-      function setPartner(name){ state.coopMode=true; state.aiActive=false;
+      function setPartner(name,seen){ if(state.botTakeover) return;
+        state.coopMode=true; state.aiActive=false; if(seen) state.partnerSeen=true;
         if(name) state.player2.name=name;
         var el=document.getElementById('p2-name'); if(el) el.textContent=state.player2.name;
         if(state.screen==='lobby') render(); else render(); }
@@ -273,8 +275,9 @@
           if(om.kind==='coop-role'){ state._isHost=om.isHost;
             if(state.screen==='playing') render(); return; }
           if(om.playerId&&state._userId&&String(om.playerId)===String(state._userId)) return;
-          if(om.kind==='partner-joined'){ setPartner(om.playerName||om.name||om.partnerName||''); return; }
-          state.coopMode=true; state.aiActive=false;
+          if(om.kind==='partner-joined'){ setPartner(om.playerName||om.name||om.partnerName||'',true); return; }
+          if(state.botTakeover) return;
+          state.coopMode=true; state.aiActive=false; state.partnerSeen=true;
           if(om.playerName) state.player2.name=om.playerName;
           if(om.kind==='start'){ if(state.screen!=='playing') startGame(true); return; }
           if(onPartnerMove) onPartnerMove(om);
@@ -322,11 +325,11 @@
         _remoteStart=!!remote; emitCoopStart();
         g.rounds=buildRounds(); g.round=0; g.foundCount=0;
         state.player1.score=0; state.player2.score=0; state.gameOver=false;
-        state.pendingMoves=[];
+        state.pendingMoves=[]; state.botTakeover=false;
         state.screen='playing'; startRound(); }
       function startRound(){ g.phase='hide'; g.hidden=null; g.pick=null;
         g.checked={}; g.hints=[]; g.tries=TRIES; g.found=false; g.feedback='';
-        g.timer=HIDE_TIME; render(); startTimer(); scheduleBotHide();
+        g.timer=HIDE_TIME; render(); startTimer(); scheduleBotHide(); armPartnerWatchdog();
         var early=state.pendingMoves.filter(function(m){ return m.round===g.round; });
         state.pendingMoves=state.pendingMoves.filter(function(m){ return m.round>g.round; });
         early.forEach(function(m){ applyPartnerMove(m); }); }
@@ -340,11 +343,27 @@
         if(g.phase==='hide'){
           // Hết giờ trốn: người trốn tự chọn ngẫu nhiên (đồng bộ cho bạn tìm).
           if(amHider()) confirmHide(g.pick===null?randIntCoop(0,11):g.pick);
-          else { g.timer=10; startTimer(); } // chờ nước trốn từ đồng đội
+          else if(!state.partnerSeen) switchToBot(); else { g.timer=10; startTimer(); } // chờ nước trốn từ đồng đội
         } else if(g.phase==='seek'){
           if(!amHider()){ emitCoopMove({kind:'timeout',round:g.round}); applyTimeout(); }
-          else { g.timer=10; startTimer(); } // chờ đồng đội báo hết giờ
+          else if(!state.partnerSeen) switchToBot(); else { g.timer=10; startTimer(); } // chờ đồng đội báo hết giờ
         } }
+      // Partner được mời nhưng ngoại tuyến/chưa vào phòng: presence không
+      // báo partner-joined và không có nước đi nào — chờ 12s ở lượt của
+      // partner rồi AI Bot thay, không kẹt chờ vô hạn (test đêm 16/12:
+      // Parent Test ngoại tuyến, >1 phút không lượt tìm).
+      var partnerWatchdog=null;
+      function partnerTurn(){ return (g.phase==='hide'&&!amHider())||(g.phase==='seek'&&amHider()); }
+      function armPartnerWatchdog(){ clearTimeout(partnerWatchdog);
+        if(!state.coopMode||state.partnerSeen||state.botTakeover||!partnerTurn()) return;
+        partnerWatchdog=setTimeout(function(){
+          if(state.screen==='playing'&&!state.partnerSeen&&partnerTurn()) switchToBot();
+        },12000); }
+      function switchToBot(){ if(state.botTakeover) return;
+        state.botTakeover=true; state.coopMode=false; state.aiActive=true;
+        state.player2.name='AI Bot';
+        g.feedback='🤖 Đồng đội chưa vào phòng — AI Bot chơi thay nhé!';
+        toast(g.feedback); render(); scheduleBotHide(); scheduleBotSeek(); }
       function scheduleBotHide(){ clearTimeout(g.aiTimeout);
         if(state.coopMode||!state.aiActive||amHider()) return;
         g.aiTimeout=setTimeout(function(){
@@ -354,7 +373,7 @@
         emitCoopMove({kind:'hide',round:g.round,idx:idx}); applyHide(idx); }
       function applyHide(idx){ if(g.phase!=='hide') return;
         g.hidden=idx; g.phase='seek'; g.timer=SEEK_TIME;
-        render(); startTimer(); scheduleBotSeek(); }
+        render(); startTimer(); scheduleBotSeek(); armPartnerWatchdog(); }
       function scheduleBotSeek(){ clearTimeout(g.aiTimeout);
         if(state.coopMode||!state.aiActive||!amHider()||g.phase!=='seek') return;
         g.aiTimeout=setTimeout(function(){
@@ -401,7 +420,7 @@
         if(om.kind==='hide') applyHide(om.idx);
         else if(om.kind==='guess') applyGuess(om.idx);
         else if(om.kind==='timeout') applyTimeout(); }
-      onPartnerMove=function(om){
+      onPartnerMove=function(om){ if(state.botTakeover) return;
         if(om.round===g.round) applyPartnerMove(om);
         else if(om.round>g.round) state.pendingMoves.push(om); };
       function spotsHtml(){ return '<div class="spots-grid">'+spots().map(function(s,i){

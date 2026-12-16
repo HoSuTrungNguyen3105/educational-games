@@ -10,7 +10,7 @@ import { notificationService, authService, apiFetch } from "../../services/api.j
 import { Loader, EmptyState, ErrorState, ThemeToggle } from "../../components/ui";
 import { navigate } from "../../lib/router.js";
 import { ChildReport, OfflineGamesBrowser, ParentHome } from "./ParentPage.jsx";
-import HomeNotificationStrip from "../../components/HomeNotificationStrip.jsx";
+import HomeNotificationStrip, { normalizeNotifDest } from "../../components/HomeNotificationStrip.jsx";
 import { gradeForAgeCode } from "../../lib/ageCodes.js";
 
 /** Nhãn lớp khớp hồ sơ học sinh: khối lớp (Lớp 2) + lớp học cụ thể nếu có. */
@@ -973,10 +973,10 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
     return () => { alive = false; };
   }, []);
   function openBannerNotif(n) {
-    const link = n?.data?.link || n?.link;
-    if (!link) return;
-    if (/^https?:\/\//.test(link)) window.open(link, "_blank", "noopener");
-    else navigate(link.replace(/^#/, ""));
+    const dest = normalizeNotifDest(n?.data?.link || n?.link);
+    if (!dest) return;
+    if (/^https?:\/\//.test(dest)) window.open(dest, "_blank", "noopener");
+    else navigate(dest);
   }
   // Vào mục Quản lí con rồi quay lại: danh sách con có thể đã đổi (liên kết
   // thêm/gỡ) nên tải lại khi rời mục đó.
@@ -1067,6 +1067,11 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
             ))}
           </div>
 
+          {activeMeta?.childScoped && child && children.length === 1 && childClassLabel(child) && (
+            <p className="mb-4 inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white border border-slate-200 text-sm font-semibold text-[#1E293B]">
+              {child.name} · {childClassLabel(child)}
+            </p>
+          )}
           {activeMeta?.childScoped && children.length > 1 && (
             <div className="flex items-center gap-2.5 mb-4">
               <label htmlFor="parent-child-picker" className="text-sm font-semibold text-[#1E293B] shrink-0">

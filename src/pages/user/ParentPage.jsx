@@ -11,6 +11,7 @@ import { EnterCodeModal } from "../../components/EnterCodeModal.jsx";
 import { Loader, EmptyState, ErrorState, PrimaryButton, ConfirmModal, Modal } from "../../components/ui";
 import { useConfirm } from "../../hooks/useConfirm.js";
 import { navigate } from "../../lib/router.js";
+import { gradeForAgeCode } from "../../lib/ageCodes.js";
 import { OFFLINE_GAME_MANIFEST } from "../../games/offline/games-src/manifest.js";
 import { hasUserPermission } from "../../config/roles.js";
 import ParentDashboard from "./ParentDashboard.jsx";
@@ -29,6 +30,16 @@ import ParentDashboard from "./ParentDashboard.jsx";
 //   (redirect ở App.jsx).
 // - Học sinh → tạo/xem MÃ LIÊN KẾT 6 số của mình + xem/gỡ phụ huynh đã liên
 //   kết. Giáo viên/admin tạo mã hộ qua API (POST /api/parents/link-code).
+
+/** Nhãn khối lớp từ ageCode (Lớp 2) + lớp học cụ thể nếu có. */
+function childClassLabel(child) {
+  const grade = gradeForAgeCode(child?.ageCode);
+  const parts = [];
+  if (grade) parts.push(`Lớp ${grade}`);
+  if (child?.className) parts.push(`lớp ${child.className}`);
+  else if (grade) parts.push("chưa xếp lớp học cụ thể");
+  return parts.join(" · ");
+}
 
 const cardCls = "bg-white rounded-[20px] border border-[#E8EDF3] shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-10px_rgba(0,0,0,0.15)]";
 const inputCls = "w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white text-[15px] outline-none focus:border-[#3B82F6] focus:ring-2 focus:ring-[#DBEAFE] transition";
@@ -274,7 +285,7 @@ export function ChildReport({ report, onBack, showToast }) {
         <div className="flex-1 min-w-[180px]">
           <h1 className="font-display text-2xl text-[#1E293B] leading-tight">{s.name}</h1>
           <p className="text-sm text-[#64748B]">
-            @{s.username}{s.className ? ` · Lớp ${s.className}` : ""} · Cấp {s.level}
+            @{s.username}{childClassLabel(s) ? ` · ${childClassLabel(s)}` : ""} · Cấp {s.level}
           </p>
         </div>
         <button onClick={openReset} className={btnGhostSm}>
@@ -772,7 +783,7 @@ export function ParentHome({ user, showToast, onLogout, embedded = false }) {
                     <button onClick={() => openReport(child)} className="flex-1 min-w-0 text-left">
                       <p className="font-bold text-base text-[#1E293B] truncate">{child.name}</p>
                       <p className="text-xs text-[#64748B] truncate">
-                        @{child.username}{child.className ? ` · Lớp ${child.className}` : ""} — bấm để xem báo cáo
+                        @{child.username}{childClassLabel(child) ? ` · ${childClassLabel(child)}` : ""} — bấm để xem báo cáo
                       </p>
                     </button>
                     <button onClick={() => handleUnlink(child)} className={btnGhostSm}>Gỡ</button>
