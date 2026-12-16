@@ -120,7 +120,7 @@ const TILE_COLORS = Object.fromEntries(
   OFFLINE_GAME_MANIFEST.map((g) => [
     g.id,
     ({
-      "math": "#F2B632", "memory": "#3D6FD8", "scramble": "#EE7FA6", "quiz": "#7C5CE0", "snake": "#2A9D8F",
+      "mua-pho-co": "#334155", "dao-ca-do": "#0EA5E9", "math": "#F2B632", "memory": "#3D6FD8", "scramble": "#EE7FA6", "quiz": "#7C5CE0", "snake": "#2A9D8F",
       "flap": "#F2B632", "g2048": "#7C5CE0", "chem": "#2A9D8F", "clock": "#E5533D", "pattern": "#3D6FD8",
       "simon": "#EE7FA6", "anagram": "#F2B632", "stroop": "#7C5CE0", "sumseq": "#3D6FD8", "compare": "#2A9D8F",
       "riddle": "#E5533D", "shapecount": "#EE7FA6",
@@ -1629,6 +1629,23 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
               <span className="gq-rpg-banner__sub">Vào vai học sinh, dạo quanh sân trường, lên cầu thang vào từng lớp, học bài và làm bài thi cùng bạn bè!</span>
             </span>
             <span className="gq-rpg-banner__cta">Vào trường ngay →</span>
+          </button>
+        </section>
+
+        {/* ─────────── TRUYỆN TRINH THÁM — BANNER ROUTER TỪ HOME ───────────
+            Nguyên add Mưa Phố Cổ (trinh thám) + Đảo Cá Đỏ vào _shared
+            16/12: banner bấm là router thẳng /offline/mua-pho-co, thẻ
+            Đảo Cá Đỏ nằm đầu rail Game thư giãn bên dưới. */}
+        <section className="gq-sect" id="detective-section">
+          <HomeSectionHead icon={<Search className="w-5 h-5 text-slate-600" />} title="Truyện trinh thám" sub="Phá án · hỏi cung · thu thập manh mối" />
+          <button type="button" className="gq-rpg-banner" style={{ background: "linear-gradient(120deg,#1e293b,#334155 55%,#475569)" }} onClick={() => navigate("/offline/mua-pho-co")} aria-label="Vào chơi truyện trinh thám Mưa Phố Cổ">
+            <span className="gq-rpg-banner__shade" aria-hidden="true" />
+            <span className="gq-rpg-banner__body">
+              <span className="gq-rpg-banner__badge">🔍 Trinh thám · Hà Nội 1936</span>
+              <span className="gq-rpg-banner__title">Mưa Phố Cổ</span>
+              <span className="gq-rpg-banner__sub">Dạo phố cổ trong mưa, hỏi cung nghi phạm, gom manh mối vào hồ sơ rồi buộc tội hung thủ!</span>
+            </span>
+            <span className="gq-rpg-banner__cta" style={{ color: "#1e293b" }}>Phá án ngay →</span>
           </button>
         </section>
 
