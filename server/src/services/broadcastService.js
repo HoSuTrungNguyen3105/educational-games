@@ -125,7 +125,8 @@ export async function sendBroadcast(sender, { audience, classId, recipientUserId
       title: cleanTitle,
       message: cleanMessage,
       link: String(link || "").trim() || undefined,
-      data: { audience, ...(classId ? { classId } : {}) },
+      source: "admin-broadcast",
+      data: { source: "admin-broadcast", audience, ...(classId ? { classId } : {}) },
     });
     if (doc) sent += 1;
   }
@@ -139,7 +140,8 @@ export async function sendBroadcast(sender, { audience, classId, recipientUserId
       title: cleanTitle,
       message: cleanMessage,
       link: String(link || "").trim() || undefined,
-      data: { audience, ...(classId ? { classId } : {}), selfPreview: true },
+      source: "admin-broadcast",
+      data: { source: "admin-broadcast", audience, ...(classId ? { classId } : {}), selfPreview: true },
       skipPush: true,
     });
   }

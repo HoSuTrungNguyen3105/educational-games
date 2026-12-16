@@ -48,7 +48,11 @@ router.delete("/devices/reset", authenticate, async (req, res, next) => {
 router.get("/", authenticate, async (req, res, next) => {
   try {
     const unreadOnly = req.query.unread === "true";
-    const notifications = await notificationService.listByUser(req.user.sub, { unreadOnly });
+    // Banner home/phụ huynh gọi ?source=broadcast để chỉ lấy thông báo
+    // Trung tâm gửi; danh sách chung (chuông) giữ nguyên mọi loại.
+    const notifications = req.query.source === "broadcast"
+      ? await notificationService.listBannerByUser(req.user.sub, {})
+      : await notificationService.listByUser(req.user.sub, { unreadOnly });
     sendSuccess(res, notifications);
   } catch (e) {
     next(e);
@@ -78,7 +82,7 @@ router.post("/:id/read", authenticate, async (req, res, next) => {
 // POST /api/notifications/read-all
 router.post("/read-all", authenticate, async (req, res, next) => {
   try {
-    await notificationService.markAllRead(req.user.sub);
+    await notificationService.markAllRead(req.user.sub, { bannerOnly: req.query.source === "broadcast" });
     sendSuccess(res, { ok: true });
   } catch (e) {
     next(e);
