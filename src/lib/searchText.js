@@ -37,8 +37,25 @@ export function matchesQuery(query, ...texts) {
   // haystack.includes("me") đúng với mọi thẻ chứa "game"/"mẹ…" nên tìm
   // "mê cung" ra cả game không chứa cụm đó. Từ dài (>=4) cho khớp tiền tố
   // để bé gõ dở ("kham pha" / "kha") vẫn ra, từ ngắn bắt buộc nguyên vẹn.
+  // Sai chính tả 1 ký tự (thêm/thiếu/thay/đảo) cho từ dài: "timm"→"tim",
+  // "tron" gõ "tronn" vẫn ra Trốn Tìm. Chỉ khoảng cách sửa = 1, không
+  // nới lỏng hơn để tránh khớp bừa.
+  const near = (a, b) => {
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0, j = 0, diff = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++diff > 1) return false;
+      if (a.length > b.length) i++;
+      else if (b.length > a.length) j++;
+      else { i++; j++; }
+    }
+    return diff + (a.length - i) + (b.length - j) <= 1;
+  };
   const tokenPresent = (t) =>
-    haySet.has(t) || (t.length >= 4 && hayTokens.some((h) => h.startsWith(t)));
+    haySet.has(t) ||
+    (t.length >= 4 && hayTokens.some((h) => h.startsWith(t))) ||
+    (t.length >= 4 && hayTokens.some((h) => near(t, h)));
   const allPresent = (tokens) => tokens.every(tokenPresent);
   if (allPresent(qTokens)) return true;
   // Bỏ hậu tố alias coop rồi khớp lại phần lõi (vd "... Đồng Đội"). Chỉ bỏ

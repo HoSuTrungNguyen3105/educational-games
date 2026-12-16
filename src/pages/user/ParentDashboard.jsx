@@ -1000,7 +1000,7 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
 
   return (
     <div className="edu-admin min-h-screen flex flex-col">
-      <HomeNotificationStrip notifications={bannerNotifs} onOpen={openBannerNotif} />
+      <HomeNotificationStrip notifications={bannerNotifs} onOpen={openBannerNotif} onMarkAll={async () => { try { await notificationService.markAllRead(); setBannerNotifs((prev) => prev.map((x) => ({ ...x, read: true }))); } catch { /* giữ nguyên */ } }} />
       <header className="edu-admin-bar">
         <div className="flex items-center gap-2 min-w-0">
           <span className="font-semibold whitespace-nowrap">EduPlay</span>

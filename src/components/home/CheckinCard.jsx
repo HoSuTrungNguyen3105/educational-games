@@ -47,10 +47,16 @@ export default function CheckinCard({ state, onCheckedIn, className = "" }) {
           <Flame className="w-7 h-7" fill="currentColor" />
         </span>
         <div className="gq-checkin__main">
-          <p className="gq-checkin__title">Điểm danh mỗi ngày</p>
+          <p className="gq-checkin__title">
+            Điểm danh mỗi ngày
+            <span className={`gq-checkin__today${status.checkedInToday ? " is-done" : ""}`}>
+              {status.checkedInToday ? "Hôm nay đã xong ✓" : "Hôm nay chưa điểm danh"}
+            </span>
+          </p>
           <p className="gq-checkin__sub">
             Chuỗi <b>{status.streak} ngày</b> liên tiếp
             {status.longestStreak > 0 && <> · Kỷ lục {status.longestStreak} ngày</>}
+            {!status.checkedInToday && status.rewardToday > 0 && <> · Nhận <b>+{status.rewardToday} xu</b> khi điểm danh</>}
           </p>
           <div className="gq-checkin__week">
             {(status.week || []).map((d) => (

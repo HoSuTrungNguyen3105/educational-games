@@ -449,7 +449,7 @@ export default function SpinWheel({ userAuth, onBack, showToast }) {
             </div>
           )}
           <div className="text-xs" style={{ color: "rgba(255,255,255,0.3)" }}>
-            <Trophy className="mr-1 inline h-3.5 w-3.5" /> PLAY_23 — Thắng lớn +100 xu (cực hiếm!)
+            <Trophy className="mr-1 inline h-3.5 w-3.5" /> Ô may mắn — Thắng lớn +100 xu (cực hiếm!)
           </div>
         </div>
 

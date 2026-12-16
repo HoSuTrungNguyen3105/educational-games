@@ -23,5 +23,11 @@ export function foldText(s) {
 export function matchesFolded(query, ...texts) {
   const q = foldText(query).trim();
   if (!q) return true;
-  return texts.some((t) => foldText(t).includes(q));
+  const hay = texts.map((t) => foldText(t)).join(" ");
+  if (hay.includes(q)) return true;
+  // Khớp theo từng từ (không bắt buộc thứ tự/cụm liên tục) như client
+  // matchesQuery: tìm "0912 hs" hay "test parent" vẫn lọc đúng, trước đây
+  // nguyên cụm không xuất hiện nên admin tưởng tìm kiếm không lọc.
+  const tokens = q.split(/[^a-z0-9]+/).filter(Boolean);
+  return tokens.length > 1 && tokens.every((t) => hay.includes(t));
 }

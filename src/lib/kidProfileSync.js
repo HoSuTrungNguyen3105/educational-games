@@ -28,10 +28,13 @@ async function pushProfile() {
   const user = state?.user;
   if (!user?.id) return;
 
-  const payload = profileOf(getKidSettings());
+  const settings = getKidSettings();
+  const payload = profileOf(settings);
   // Hồ sơ trên tài khoản đã đúng thì không gọi API (đây cũng là lần "vọng"
   // ngược lại sau khi syncKidFromAccount điền cài đặt).
-  if (same(payload, profileOf(user))) return;
+  // LƯU Ý: user mang sẵn ageCode, không có grade — so trực tiếp, đừng qua
+  // profileOf(user) (nó suy ageCode từ grade không tồn tại → luôn null).
+  if (same(payload, { ageCode: user.ageCode || null, gender: user.gender || null })) return;
   if (sending && same(payload, sending)) return;
 
   sending = payload;
@@ -62,4 +65,14 @@ export function startKidProfileSync() {
   if (started || typeof window === "undefined") return;
   started = true;
   onKidSettingsChange(() => { pushProfile(); });
+  // Backfill một lần cho HỌC SINH đã qua màn chào (onboarded) mà server
+  // chưa có ageCode: lớp bé đã chọn thật ở màn chào nhưng tài khoản tạo
+  // trước tính năng này nên phụ huynh không thấy "Lớp 2". Chỉ học sinh +
+  // onboarded mới đẩy — không ghi mã mặc định cho giáo viên/admin/khách.
+  const backfill = () => {
+    const user = useUserAuthStore.getState()?.user;
+    if (user?.role === "student" && !user.ageCode && getKidSettings().onboarded) pushProfile();
+  };
+  backfill();
+  useUserAuthStore.subscribe?.(backfill);
 }

@@ -7,6 +7,8 @@ import { gameCache } from "../lib/gameCache.js";
 import { addCoins, loadWallet, readWallet, subscribeWallet } from "../lib/coinWallet.js";
 import { startGameSync, endGameSync, noteGameStorageKey } from "../lib/offlineGameSync.js";
 import { gameDataService } from "../services/gameDataService.js";
+import { trackTaskEvent } from "../services/taskService.js";
+import { gameProgressService } from "../services/api.js";
 import { API_BASE } from "../services/api.js";
 import { Loader } from "../components/ui";
 import { hasUserPermission } from "../config/roles.js";
@@ -253,6 +255,17 @@ export default function OfflineGamePage({ gameId: rawGameId, userAuth }) {
 
   // Chỉ render iframe khi save của game này đã sync xong VÀ HTML đã tải về.
   const saveReady = syncedFor === gameId;
+
+  // Ghi lượt chơi offline vào nhiệm vụ/báo cáo phụ huynh: trước đây game
+  // offline chỉ lưu localStorage nên chơi xong báo cáo hôm nay vẫn 0.
+  // Một lần cho mỗi lần mở game (ref theo gameId), chỉ khi đã đăng nhập.
+  const recordedPlayRef = useRef(null);
+  useEffect(() => {
+    if (!htmlReady || !userAuth?.user || recordedPlayRef.current === gameId) return;
+    recordedPlayRef.current = gameId;
+    trackTaskEvent("GAME_PLAYED", { gameId }).catch(() => {});
+    gameProgressService.incrementPlay(gameId).catch(() => {});
+  }, [htmlReady, gameId, userAuth?.user]);
   const gameReady = saveReady && htmlReady;
 
   // So sánh version server với bản đang cache (không phải meta tĩnh) để
