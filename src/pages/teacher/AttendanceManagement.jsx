@@ -1,7 +1,8 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { CalendarCheck, Check, X, Clock, FileSpreadsheet, Users } from "lucide-react";
-import { classService } from "../../services/api.js";
+import { classService, userService } from "../../services/api.js";
+import { gradeForAgeCode } from "../../lib/ageCodes.js";
 import { attendanceService } from "../../services/attendanceService.js";
 import { Loader, EmptyState, ErrorState } from "../../components/ui";
 
@@ -40,10 +41,27 @@ export default function AttendanceManagement({ showToast }) {
 
   const loadClasses = useCallback(async () => {
     try {
-      const cls = await classService.list().catch(() => []);
+      const [cls, users] = await Promise.all([
+        classService.list().catch(() => []),
+        userService.list().catch(() => []),
+      ]);
       const list = Array.isArray(cls) ? cls : cls?.items || [];
-      setClasses(list);
-      setClassId((cur) => cur || list[0]?.id || "");
+      // Nhóm ảo theo khối lớp cho học sinh chưa xếp lớp học cụ thể
+      // (chỉ có ageCode Lớp 2…) + nhóm chưa rõ khối: điểm danh được
+      // như lớp thật, không em nào bị mất khỏi danh sách.
+      const allUsers = Array.isArray(users) ? users : users?.items || [];
+      const unassigned = allUsers.filter((u) => u.role === "student" && !u.classId);
+      const byGrade = new Map();
+      for (const u of unassigned) {
+        const grade = gradeForAgeCode(u.ageCode);
+        const key = grade ? `grade:${u.ageCode}` : "unassigned";
+        if (!byGrade.has(key)) byGrade.set(key, { id: key, name: grade ? `Chưa xếp lớp · Lớp ${grade}` : "Chưa xếp lớp · chưa rõ khối", virtual: true, students: [] });
+        byGrade.get(key).students.push(u);
+      }
+      const virtual = [...byGrade.values()].sort((a, b) => a.name.localeCompare(b.name, "vi"));
+      const merged = [...list, ...virtual];
+      setClasses(merged);
+      setClassId((cur) => cur || merged[0]?.id || "");
     } catch (e) {
       setError(e.message || "Không tải được danh sách lớp.");
     }
@@ -54,8 +72,9 @@ export default function AttendanceManagement({ showToast }) {
     setLoading(true);
     setError("");
     try {
+      const virtual = classes.find((c) => c.id === classId && c.virtual);
       const [roster, history] = await Promise.all([
-        classService.getStudents(classId).catch(() => []),
+        virtual ? Promise.resolve(virtual.students) : classService.getStudents(classId).catch(() => []),
         attendanceService.getClassHistory(classId, { month }).catch(() => []),
       ]);
       setStudents(Array.isArray(roster) ? roster : roster?.items || []);
@@ -65,7 +84,7 @@ export default function AttendanceManagement({ showToast }) {
     } finally {
       setLoading(false);
     }
-  }, [classId, month]);
+  }, [classId, month, classes]);
 
   useEffect(() => { loadClasses(); }, [loadClasses]);
   useEffect(() => { loadClass(); }, [loadClass]);

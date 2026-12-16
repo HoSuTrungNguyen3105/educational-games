@@ -597,6 +597,10 @@ export default function HtmlGameLoader({
       }
       const partner = data?.players?.find(p => p.name && (p.instanceId ? p.instanceId !== getCoopInstanceId() : String(p.userId || '') !== String(userAuth?.user?.id || '')));
       if (!partner) return;
+      // Tín hiệu đồng đội THẬT đang trong phòng (presence), tách khỏi
+      // invite-accepted (chỉ biết đã mời ai): game dùng để biết partner
+      // ngoại tuyến/chưa vào mà cho AI Bot thay thay vì chờ vô hạn.
+      postToIframe({ type: "opponent-move", data: { kind: "partner-joined", playerName: partner.name, sessionId: data.sessionId } });
       setPendingOpponent(prev => {
         if (prev?.acceptedByName === partner.name) return prev;
         const next = { ...(prev || {}), acceptedBy: partner.userId, acceptedByName: partner.name, sessionId: data.sessionId };

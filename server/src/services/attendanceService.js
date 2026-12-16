@@ -129,8 +129,17 @@ export async function listByUser(userId, { month, year } = {}) {
 
 /** Lịch chấm công của cả lớp trong một tháng (kèm tên học sinh để UI hiển thị). */
 export async function listByClass(classId, { month, year } = {}) {
+  // Nhóm ảo cho học sinh CHƯA xếp lớp học cụ thể (chỉ có khối lớp
+  // ageCode, vd Lớp 2): "grade:<ageCode>" theo khối, "unassigned" chưa
+  // rõ khối — không để các em biến mất khỏi điểm danh (test đêm 16/12).
+  const noClass = { $or: [{ classId: null }, { classId: { $exists: false } }, { classId: "" }] };
+  const filter = String(classId).startsWith("grade:")
+    ? { role: "student", ageCode: String(classId).slice(6), ...noClass }
+    : classId === "unassigned"
+      ? { role: "student", $and: [noClass, { $or: [{ ageCode: null }, { ageCode: { $exists: false } }, { ageCode: "" }] }] }
+      : { classId, role: "student" };
   const students = await getCollection("users")
-    .find({ classId, role: "student" })
+    .find(filter)
     .project({ _id: 0, id: 1, name: 1, username: 1 })
     .toArray();
   if (students.length === 0) return [];

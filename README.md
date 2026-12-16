@@ -163,9 +163,3 @@ Chỉ liệt kê tên biến — **giá trị thật không bao giờ commit lê
 - File `.env.example` chỉ chứa giá trị mẫu; key thật chỉ nằm ở biến môi trường local/Render.
 - Key từng lỡ dán vào chat/commit cũ phải **thu hồi và cấp lại** — xoá khỏi file hiện tại không xoá được lịch sử git.
 - Private key của chat E2EE chỉ tồn tại trong localStorage của trình duyệt người dùng; đổi thiết bị/xoá dữ liệu trình duyệt sẽ không đọc lại được tin mã hoá cũ (chưa có cơ chế sao lưu khoá).
-
----
-
-## Trạng thái dự án
-
-Dự án đang được phát triển tích cực cho gia đình sử dụng thật: học sinh là con của tác giả, giáo viên là vợ của tác giả. Mọi tính năng đều nối dữ liệu thật — không dùng dữ liệu giả lập; chức năng chưa sẵn sàng sẽ hiển thị trạng thái trung thực thay vì giả vờ hoạt động.
