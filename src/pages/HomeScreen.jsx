@@ -1189,6 +1189,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
         <HomeNotificationStrip
           notifications={notifications}
           onOpen={(n) => { if (!n.read) handleMarkAsRead(n.id); const dest = notifDest(n); if (dest) goTo(dest); else if (/^https?:\/\//i.test(n.link || n.data?.link || "")) window.open(n.link || n.data.link, "_blank", "noopener"); }}
+          onMarkAll={async () => { try { await notificationService.markAllRead(); setNotifications((prev) => (prev || []).map((x) => ({ ...x, read: true }))); } catch { /* giữ nguyên */ } }}
         />
       )}
       <Confetti />
@@ -1243,6 +1244,13 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
             </div>
           </div>
 
+          {/* Điểm danh mỗi ngày lên ĐẦU home mobile, ngay dưới header
+              (Nguyên 16/12) — trạng thái hôm nay + chuỗi + nút nhận quà
+              thấy ngay khi vào, trước lưới chức năng nhanh. */}
+          {userAuth?.user?.role === "student" && (
+            <CheckinCard state={checkinState} onCheckedIn={handleCheckedInCheer} className="gq-checkin--mobile gq-checkin--top" />
+          )}
+
           <div className="gq-mquick">
             {mobileQuickItems.map((item) => (
               <button key={item.key} className="gq-mquick__item" onClick={item.onPress}>
@@ -1253,12 +1261,6 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
               </button>
             ))}
           </div>
-
-          {/* Điểm danh mỗi ngày — bản mobile (bản desktop nằm dưới playbar,
-              dùng chung state checkinState). Chỉ học sinh. */}
-          {userAuth?.user?.role === "student" && (
-            <CheckinCard state={checkinState} onCheckedIn={handleCheckedInCheer} className="gq-checkin--mobile" />
-          )}
 
           {/* Sự kiện theo mùa (Đợt 3) — bản mobile, nằm trong .gq-mhome
               như CheckinCard mobile. Tự ẩn khi không có sự kiện đang chạy. */}
@@ -1438,6 +1440,15 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
 
         </div>{/* hết .gq-scene */}
 
+        {/* ─────────── ĐIỂM DANH MỖI NGÀY — LÊN ĐẦU HOME ───────────
+            Nguyên 16/12: hiện nổi bật trên cùng ngay dưới banner/header
+            + hero, trước hàng nút tắt, để bé thấy trạng thái hôm nay,
+            chuỗi ngày và nút điểm danh/nhận quà ngay khi vào. Chỉ học
+            sinh; bản mobile nằm đầu .gq-mhome, bản này ẩn ở ≤820px. */}
+        {userAuth?.user?.role === "student" && (
+          <CheckinCard state={checkinState} onCheckedIn={handleCheckedInCheer} className="gq-checkin--desktop gq-checkin--top" />
+        )}
+
         {/* ─────────── HÀNG NÚT TẮT LỚN + CHƠI NGAY ───────────
             Chồng lên mép dưới khung cảnh (margin âm trong CSS). */}
         <div className="gq-playbar">
@@ -1549,13 +1560,6 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
               ))}
             </HomeRail>
           </section>
-        )}
-
-        {/* ─────────── ĐIỂM DANH MỖI NGÀY ───────────
-            Ngay dưới khối hero/playbar, chỉ học sinh đã đăng nhập. Bản
-            mobile nằm trong .gq-mhome; bản này ẩn ở ≤820px (CSS). */}
-        {userAuth?.user?.role === "student" && (
-          <CheckinCard state={checkinState} onCheckedIn={handleCheckedInCheer} className="gq-checkin--desktop" />
         )}
 
         {/* ─────────── SỰ KIỆN THEO MÙA ───────────
@@ -1920,6 +1924,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
  *  game. `ariaLabel` ghi đè nhãn mặc định "Chơi {name}" (thẻ Môn học
  *  không phải game để "chơi"). */
 function HomeGameCard({ icon, name, tint, badge, age, note, thumb, play, ariaLabel, mode }) {
+  const [thumbBroken, setThumbBroken] = useState(false);
   return (
     <button
       onClick={play}
@@ -1928,8 +1933,8 @@ function HomeGameCard({ icon, name, tint, badge, age, note, thumb, play, ariaLab
       className="gq-hcard"
     >
       <span className="gq-hcard__media" style={{ backgroundColor: tint }} aria-hidden="true">
-        {thumb ? (
-          <img src={thumb} alt="" loading="lazy" />
+        {thumb && !thumbBroken ? (
+          <img src={thumb} alt="" loading="lazy" onError={() => setThumbBroken(true)} />
         ) : (
           <span className="gq-hcard__glyph">{icon || String(name || " ").trim().charAt(0).toUpperCase()}</span>
         )}

@@ -483,6 +483,12 @@ export default function HtmlGameLoader({
         }
       } else if (msg.type === "game-over") {
         const data = msg.data || {};
+        // Tính nhiệm vụ/báo cáo ngay tại loader (một lần mỗi ván): ván coop
+        // kết thúc mà onFinish lỗi/không chạy thì tiến độ vẫn được ghi.
+        if (userAuth?.user && gameId && lastStartRef.current?.__countedPlayId !== playIdRef.current) {
+          if (lastStartRef.current) lastStartRef.current.__countedPlayId = playIdRef.current;
+          trackTaskEvent("GAME_PLAYED", { gameId, score: data.score || 0 }).catch(() => {});
+        }
         // Game có thể gửi kèm answers; nếu không thì lấy những gì EG_ANSWER đã ghi.
         const answers = Array.isArray(data.answers) && data.answers.length > 0
           ? data.answers

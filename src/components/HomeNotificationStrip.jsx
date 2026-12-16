@@ -62,7 +62,7 @@ export function prettyLinkLabel(url) {
   }
 }
 
-export default function HomeNotificationStrip({ notifications, onOpen }) {
+export default function HomeNotificationStrip({ notifications, onOpen, onMarkAll }) {
   const [index, setIndex] = useState(0);
   const list = notifications || [];
   if (!list.length) return null;
@@ -104,6 +104,12 @@ export default function HomeNotificationStrip({ notifications, onOpen }) {
           </>
         )}
       </p>
+      {onMarkAll && list.some((x) => !x.read) && (
+        <button type="button" onClick={onMarkAll}
+          className="shrink-0 rounded-full border border-white/30 px-2.5 py-1 text-[11px] font-bold text-white/90 hover:bg-white/10">
+          Đã đọc tất cả
+        </button>
+      )}
     </div>
   );
 }

@@ -76,7 +76,7 @@ export function LevelBar({ lv }) {
       {/* Ngưỡng cấp của getLevelProgress tính theo XU (số xu tích lũy),
           không phải XP — trước đây ghi "XP" khiến người dùng tưởng mâu
           thuẫn với "Điểm kinh nghiệm" (stats.totalXP) ở dưới. */}
-      <p className="text-[10px] font-mono text-ink/40 mt-1">{lv.current}/{lv.next} xu</p>
+      <p className="text-[10px] font-mono text-ink/40 mt-1">{lv.earned}/{lv.needed} xu</p>
     </div>
   );
 }
@@ -336,6 +336,8 @@ export function OutfitSection({ vm }) {
 
 export function ClassSection({ vm }) {
   const { user, className, copied, copyCode, joinCode, setJoinCode, joinError, joining, handleJoinClass } = vm;
+  const kid = useKidSettings();
+  const grade = gradeForAgeCode(user?.ageCode) || kid?.grade || null;
   return (
     <>
     {/* Lớp học (khối Chấm công bên cạnh đã tạm tắt — xem ghi chú dưới) */}
@@ -346,6 +348,11 @@ export function ClassSection({ vm }) {
           <span className="font-display text-sm text-ink">Lớp học</span>
         </div>
 
+        {grade && (
+          <p className="text-xs font-semibold text-ink/60 mb-2">
+            Khối lớp: Lớp {grade}{className ? "" : " · chưa xếp lớp học cụ thể"}
+          </p>
+        )}
         {className ? (
           <div className="flex items-center gap-2 p-2.5 rounded-lg bg-green-50 border border-green-100">
             <School className="w-5 h-5 text-green-600" />

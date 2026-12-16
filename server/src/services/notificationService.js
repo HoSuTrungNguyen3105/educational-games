@@ -29,6 +29,24 @@ export async function createNotification({ fromUserId, fromUsername, fromName, t
     console.log(`[notif] Bỏ qua ${type}: "${gate}" đang tắt trong Cấu hình hệ thống`);
     return null;
   }
+  // Chống trùng lời mời coop: cùng người mời + người nhận + game, còn
+  // chưa đọc trong 10 phút → cập nhật bản cũ thay vì tạo thêm (bấm mời
+  // nhiều lần / HTTP + socket cùng gửi từng sinh nhiều thông báo trùng).
+  if ((type === "game_invite" || type === "COOP_INVITATION") && toUserId && fromUserId) {
+    const since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+    const existing = await getCollection(COLLECTION).findOne({
+      toUserId, fromUserId, type, read: false,
+      gameId: gameId || null, createdAt: { $gte: since },
+    }).catch(() => null);
+    if (existing) {
+      const nowIso = new Date().toISOString();
+      await getCollection(COLLECTION).updateOne(
+        { id: existing.id },
+        { $set: { message: message || existing.message, data: data || existing.data, gameCode: gameCode || existing.gameCode, sentAt: nowIso, updatedAt: nowIso } }
+      ).catch(() => {});
+      return { ...existing, message: message || existing.message, data: data || existing.data, deduped: true };
+    }
+  }
   const now = new Date().toISOString();
   const doc = {
     id: uid("notif"),

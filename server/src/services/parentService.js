@@ -658,10 +658,13 @@ export async function getChildWeeklyReport(parentId, studentId) {
   const thisStart = new Date(now - 7 * DAY).toISOString();
   const prevStart = new Date(now - 14 * DAY).toISOString();
 
-  const [results, subs, heatmap] = await Promise.all([
+  const [results, subs, heatmap, playEvents] = await Promise.all([
     getCollection("results").find({ userId: studentId, createdAt: { $gte: prevStart } }).toArray(),
     getCollection("submissions").find({ studentId, status: "SUBMITTED", submittedAt: { $gte: prevStart } }).toArray(),
     getStudentHeatmap(studentId).catch(() => null),
+    // Lượt coop/offline ghi task_events GAME_PLAYED nhưng ván dở không có
+    // results — gộp vào báo cáo để "hôm nay chơi 3 game" không còn 0.
+    getCollection("task_events").find({ userId: studentId, type: "GAME_PLAYED", createdAt: { $gte: prevStart } }).toArray().catch(() => []),
   ]);
   const taskProgress = await getCollection("user_task_progress")
     .find({ userId: studentId, claimedAt: { $gte: prevStart } })
@@ -675,7 +678,7 @@ export async function getChildWeeklyReport(parentId, studentId) {
     const correct = rs.reduce((sum, r) => sum + (Number(r.correctAnswers) || 0), 0);
     const total = rs.reduce((sum, r) => sum + (Number(r.totalQuestions) || 0), 0);
     return {
-      plays: rs.length,
+      plays: Math.max(rs.length, playEvents.filter((e) => inWindow(e.createdAt)).length),
       accuracy: total > 0 ? Math.round((correct / total) * 100) : null,
       playMinutes: Math.round(rs.reduce((sum, r) => sum + (Number(r.completionTime) || 0), 0) / 60),
       xpGained: rs.reduce((sum, r) => sum + (Number(r.xpGained) || 0), 0),
@@ -718,7 +721,7 @@ export async function getChildWeeklyReport(parentId, studentId) {
     });
     daily.push({
       date: dayKey,
-      plays: dayResults.length,
+      plays: Math.max(dayResults.length, playEvents.filter((e) => e.createdAt && new Date(new Date(e.createdAt).getTime() + 7 * 3600 * 1000).toISOString().slice(0, 10) === dayKey).length),
       playMinutes: Math.round(dayResults.reduce((sum, r) => sum + (Number(r.completionTime) || 0), 0) / 60),
     });
   }
