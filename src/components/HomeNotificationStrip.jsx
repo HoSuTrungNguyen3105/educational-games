@@ -14,6 +14,20 @@ export function notifUrl(n) {
   return str || null;
 }
 
+/* Chuẩn hoá đích link thông báo: server cũ lưu
+ * "educational-games/#/find-friends", mới lưu "#/find-friends" hoặc
+ * "/find-friends" — mọi dạng đều về path router "/find-friends".
+ * Trước đây khung phụ huynh navigate nguyên chuỗi cũ thành
+ * "#/educational-games/#/find-friends" → 404 (test đêm 16/12). */
+export function normalizeNotifDest(url) {
+  const str = String(url || "").trim();
+  if (!str) return null;
+  if (/^https?:\/\//.test(str)) return str;
+  const i = str.indexOf("#");
+  if (i >= 0) return str.slice(i + 1) || null;
+  return str.startsWith("/") ? str : `/${str}`;
+}
+
 export function shortUrl(url) {
   const str = String(url || "");
   return str.length > 42 ? `${str.slice(0, 42)}…` : str;

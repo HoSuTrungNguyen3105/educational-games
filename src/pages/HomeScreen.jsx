@@ -423,6 +423,9 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   // null = chưa tải xong hoặc tải lỗi → ẩn rail, không vỡ trang.
   const [recentProgress, setRecentProgress] = useState(null);
   const [showAllGames, setShowAllGames] = useState(false);
+  // Game thư giãn: xem trước gọn như game học tập, bấm Xem tất cả mới
+  // liệt kê đủ (59 game dựng hết làm home dài/nặng — test đêm 16/12).
+  const [showAllOffline, setShowAllOffline] = useState(false);
   // Môn đang lọc ở khu Game học tập — đặt khi bấm vào thẻ môn ở bảng Môn học.
   const [subjectFilter, setSubjectFilter] = useState(null);
   const [resettingCache, setResettingCache] = useState(false);
@@ -1631,10 +1634,17 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
 
         {/* ─────────── 2. GAME THƯ GIÃN (OFFLINE) ─────────── */}
         <section className="gq-sect" id="offline-section">
-          <HomeSectionHead icon={<Gamepad2 className="w-5 h-5 text-violet-500" />} title="Game thư giãn" count={offlineCards.length} sub="Chơi không cần mạng · tiến độ lưu trên máy" onSeeAll={() => goTo("/categories")} />
+          <HomeSectionHead icon={<Gamepad2 className="w-5 h-5 text-violet-500" />} title="Game thư giãn" count={offlineCards.length} sub={showAllOffline ? "Chơi không cần mạng · tiến độ lưu trên máy" : `Xem trước ${PREVIEW_GAMES} game · chơi không cần mạng`} onSeeAll={() => goTo("/categories")} />
           <HomeRail dataRail="offline">
-            {offlineCards.map(({ key, ...card }) => <HomeGameCard key={key} {...card} />)}
+            {(showAllOffline ? offlineCards : offlineCards.slice(0, PREVIEW_GAMES)).map(({ key, ...card }) => <HomeGameCard key={key} {...card} />)}
           </HomeRail>
+          {offlineCards.length > PREVIEW_GAMES && (
+            <div className="flex justify-center mt-3">
+              <button onClick={() => setShowAllOffline((v) => !v)} className="gq-more">
+                {showAllOffline ? "Thu gọn ▲" : `Xem tất cả ${offlineCards.length} game thư giãn ▼`}
+              </button>
+            </div>
+          )}
         </section>
 
         {/* ─────────── 1. GAME HỌC TẬP (API) ─────────── */}

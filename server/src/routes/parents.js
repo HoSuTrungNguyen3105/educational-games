@@ -21,8 +21,8 @@ function fail(res, e) {
 
 // ── Thông báo cho luồng duyệt kết bạn ────────────────────────────────────
 // Lỗi gửi thông báo không làm hỏng thao tác chính (giống routes/friends).
-const FRIENDS_LINK = "educational-games/#/find-friends";
-const PARENT_LINK = "educational-games/#/parent";
+const FRIENDS_LINK = "#/find-friends";
+const PARENT_LINK = "#/parent";
 
 async function userById(id) {
   return getCollection("users").findOne({ id });
