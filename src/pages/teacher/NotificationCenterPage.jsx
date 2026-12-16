@@ -5,7 +5,7 @@ import { useUserSearch, ROLE_LABELS } from "../../hooks/useUserSearch.js";
 import { classService } from "../../services/api.js";
 import { adminNotifyApi } from "../../services/adminNotifyApi.js";
 import { useUserAuthStore } from "../../stores/userAuth.store.js";
-import { Loader, EmptyState, ErrorState } from "../../components/ui";
+import { Loader, EmptyState, ErrorState, ConfirmModal } from "../../components/ui";
 
 // Trung tâm gửi thông báo (Nguyên giao 2026-12-11): admin/giáo viên gửi
 // thông báo tới học sinh/phụ huynh của một lớp hoặc toàn trường; lịch sử
@@ -41,6 +41,8 @@ export default function NotificationCenterPage({ showToast }) {
   const [formError, setFormError] = useState("");
   const [selectedIds, setSelectedIds] = useState(() => new Set());
   const [deleting, setDeleting] = useState(false);
+  const [pendingDeleteIds, setPendingDeleteIds] = useState([]);
+  const [deleteError, setDeleteError] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -73,22 +75,29 @@ export default function NotificationCenterPage({ showToast }) {
   const allSelected = history.length > 0 && history.every((h) => selectedIds.has(h.id));
   const toggleSelectAll = () => setSelectedIds(allSelected ? new Set() : new Set(history.map((h) => h.id)));
 
-  async function deleteBroadcasts(ids) {
+  function askDeleteBroadcasts(ids) {
     if (!ids.length || deleting) return;
-    const ok = window.confirm(
-      ids.length === 1
-        ? "Xoá thông báo này khỏi lịch sử và hộp thư người nhận?"
-        : `Xoá ${ids.length} thông báo đã chọn khỏi lịch sử và hộp thư người nhận?`,
-    );
-    if (!ok) return;
+    setDeleteError("");
+    setPendingDeleteIds(ids);
+  }
+
+  async function deleteBroadcasts() {
+    const ids = pendingDeleteIds;
+    if (!ids.length || deleting) return;
     setDeleting(true);
+    setDeleteError("");
     try {
       const result = await adminNotifyApi.deleteBroadcasts(ids);
+      const deleted = result?.deletedBroadcasts ?? 0;
+      if (!deleted) throw new Error("Máy chủ chưa xoá được thông báo nào. Hãy tải lại trang rồi thử lại.");
       setHistory((h) => h.filter((x) => !ids.includes(x.id)));
       setSelectedIds(new Set());
-      if (showToast) showToast(`Đã xoá ${result?.deletedBroadcasts ?? ids.length} thông báo`, "success");
+      setPendingDeleteIds([]);
+      if (showToast) showToast(`Đã xoá ${deleted} thông báo`, "success");
     } catch (err) {
-      if (showToast) showToast(err.message || "Xoá thông báo thất bại", "error");
+      const msg = err.message || "Xoá thông báo thất bại";
+      setDeleteError(msg);
+      if (showToast) showToast(msg, "error");
     } finally {
       setDeleting(false);
     }
@@ -277,7 +286,7 @@ export default function NotificationCenterPage({ showToast }) {
               <button
                 type="button"
                 disabled={selectedIds.size === 0 || deleting}
-                onClick={() => deleteBroadcasts([...selectedIds])}
+                onClick={() => askDeleteBroadcasts([...selectedIds])}
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100 disabled:opacity-40"
               >
                 <Trash2 className="w-3.5 h-3.5" /> {deleting ? "Đang xoá..." : `Xoá đã chọn (${selectedIds.size})`}
@@ -315,7 +324,7 @@ export default function NotificationCenterPage({ showToast }) {
                 type="button"
                 aria-label={`Xoá thông báo ${h.title}`}
                 disabled={deleting}
-                onClick={() => deleteBroadcasts([h.id])}
+                onClick={() => askDeleteBroadcasts([h.id])}
                 className="shrink-0 self-start p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 disabled:opacity-40"
               >
                 <Trash2 className="w-4 h-4" />
@@ -324,6 +333,16 @@ export default function NotificationCenterPage({ showToast }) {
           ))}
         </div>
       </div>
+      <ConfirmModal
+        open={pendingDeleteIds.length > 0}
+        title={pendingDeleteIds.length === 1 ? "Xoá thông báo" : `Xoá ${pendingDeleteIds.length} thông báo`}
+        message={deleteError || (pendingDeleteIds.length === 1
+          ? "Xoá thông báo này khỏi lịch sử và hộp thư người nhận?"
+          : `Xoá ${pendingDeleteIds.length} thông báo đã chọn khỏi lịch sử và hộp thư người nhận?`)}
+        confirmLabel={deleting ? "Đang xoá..." : "Xoá"}
+        onConfirm={deleteBroadcasts}
+        onClose={() => { if (!deleting) { setPendingDeleteIds([]); setDeleteError(""); } }}
+      />
     </div>
   );
 }

@@ -229,6 +229,8 @@ const CATEGORY_LABELS = {
   reflex: "Phản xạ", team: "Theo nhóm", festival: "Lễ hội", math: "Toán học",
   english: "Tiếng Anh", vietnamese: "Tiếng Việt", geography: "Địa lí",
   music: "Âm nhạc", art: "Mĩ thuật", life: "Kĩ năng sống",
+  strategy: "Chiến thuật", puzzle: "Ghép hình", coding: "Lập trình",
+  arcade: "Trò chơi điện tử", group: "Theo nhóm", seasonal: "Lễ hội",
 };
 const categoryLabel = (c) => CATEGORY_LABELS[c?.id] || c?.label || c?.id || "";
 
@@ -887,7 +889,7 @@ function StepPreview({ form, questions, templates, isPlayToWin, configKey, confi
 
         {!hasHtml && (
           <div className="mb-6 p-4 rounded-2xl bg-ink/5 text-sm text-[#8A7C63]">
-            Template này chưa có HTML. Hãy cập nhật HTML trong trang quản lý template.
+            Mẫu này chưa có HTML. Hãy cập nhật HTML trong trang quản lý mẫu trò chơi.
           </div>
         )}
 

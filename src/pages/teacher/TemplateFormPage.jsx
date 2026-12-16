@@ -12,8 +12,8 @@ const CATEGORY_OPTIONS = [
   { value: "quiz", label: "Trắc nghiệm" }, { value: "reflex", label: "Phản xạ" },
   { value: "science", label: "Khoa học" }, { value: "language", label: "Ngôn ngữ" },
   { value: "math", label: "Toán học" }, { value: "geography", label: "Địa lý" },
-  { value: "history", label: "Lịch sử" }, { value: "puzzle", label: "Puzzle" },
-  { value: "strategy", label: "Chiến thuật" }, { value: "arcade", label: "Arcade" },
+  { value: "history", label: "Lịch sử" }, { value: "puzzle", label: "Ghép hình" },
+  { value: "strategy", label: "Chiến thuật" }, { value: "arcade", label: "Trò chơi điện tử" },
   { value: "group", label: "Theo nhóm" }, { value: "seasonal", label: "Lễ hội" },
   { value: "memory", label: "Trí nhớ" }, { value: "logic", label: "Tư duy" },
   { value: "adventure", label: "Phiêu lưu" },
@@ -159,7 +159,7 @@ export default function TemplateFormPage({ showToast, route }) {
   return (
     <div className="max-w-6xl mx-auto">
       <div className="flex items-center justify-between mb-4">
-        <h1 className="font-display text-xl text-ink">{isEdit ? "Sửa Template" : "Thêm Template"}</h1>
+        <h1 className="font-display text-xl text-ink">{isEdit ? "Sửa mẫu trò chơi" : "Thêm mẫu trò chơi"}</h1>
         <GhostButton onClick={() => navigate("/dashboard/templates")}>← Quay lại</GhostButton>
       </div>
 

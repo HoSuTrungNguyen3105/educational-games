@@ -81,7 +81,7 @@ export default function TemplateManagement({ showToast }) {
   const doRemove = async () => {
     try {
       const result = await templateService.remove(confirm.item._id);
-      showToast(result?.deactivated ? `Template đang được ${result.gamesCount} game dùng, đã chuyển inactive` : "Đã xóa template");
+      showToast(result?.deactivated ? `Template đang được ${result.gamesCount} game dùng, đã chuyển inactive` : "Đã xóa mẫu trò chơi");
       setConfirm({ open: false, item: null }); load();
     } catch (err) { showToast(err.message || "Không thể xóa", "error"); }
   };
@@ -137,7 +137,7 @@ export default function TemplateManagement({ showToast }) {
 
   return (
     <div>
-      <ManagementHeader subtitle="Quản lý template trò chơi" title="Templates" />
+      <ManagementHeader subtitle="Quản lý mẫu trò chơi" title="Mẫu trò chơi" />
 
       <div className="mb-4">
         <BulkDeleteBar count={sel.count} itemLabel="template" deleting={bulkDeleting}
@@ -255,7 +255,7 @@ export default function TemplateManagement({ showToast }) {
         )}
       />
 
-      <ConfirmModal open={confirm.open} title="Xóa template"
+      <ConfirmModal open={confirm.open} title="Xóa mẫu trò chơi"
         message={confirm.item
           ? (confirm.item.gamesCount > 0
             ? `Template "${confirm.item.name}" đang được ${confirm.item.gamesCount} game sử dụng. Xóa sẽ chuyển template sang trạng thái inactive (đã tắt) và KHÔNG xóa các game liên quan.`
@@ -265,7 +265,7 @@ export default function TemplateManagement({ showToast }) {
 
       {gamesTpl && (
         <Modal onClose={() => setGamesTpl(null)}>
-          <h3 className="font-display text-xl text-ink mb-1">Game đang dùng template</h3>
+          <h3 className="font-display text-xl text-ink mb-1">Game đang dùng mẫu</h3>
           <p className="text-sm text-[#8A7C63] mb-4">"{gamesTpl.name}" — {gamesTpl.gamesCount || 0} game</p>
           {gamesState.loading && <p className="text-sm text-[#8A7C63] py-4">Đang tải danh sách game...</p>}
           {!gamesState.loading && gamesState.error && (

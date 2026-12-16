@@ -97,7 +97,7 @@ export default function CategoryManagement({ showToast }) {
 
   return (
     <div>
-      <ManagementHeader subtitle="Quản lý danh mục" title="Categories" />
+      <ManagementHeader subtitle="Quản lý danh mục" title="Danh mục" />
 
       <BulkDeleteBar count={sel.count} itemLabel="category" deleting={bulkDeleting}
         onDeleteSelected={doBulkRemove} onClear={sel.clear} />
