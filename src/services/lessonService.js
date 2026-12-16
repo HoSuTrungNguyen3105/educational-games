@@ -29,6 +29,11 @@ export const lessonService = {
   async create(data) {
     return apiFetch("/lessons", { method: "POST", body: data });
   },
+  /** Seed bài học từ file seed trong code vào DB (chỉ admin).
+   *  Trả { created, skipped, total } — idempotent, bấm lại không nhân bản. */
+  async seedFromFile() {
+    return apiFetch("/lessons/seed-from-file", { method: "POST" });
+  },
   async update(id, data) {
     return apiFetch(`/lessons/${encodeURIComponent(id)}`, { method: "PUT", body: data });
   },

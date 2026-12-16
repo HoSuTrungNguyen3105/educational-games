@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { BarChart3, Copy, Link2, Pencil, Sparkles, Trash2 } from "lucide-react";
+import { BarChart3, Copy, Database, Link2, Pencil, Sparkles, Trash2 } from "lucide-react";
 import { navigate } from "../../lib/router.js";
 import { lessonService } from "../../services/lessonService.js";
 import { useSubjectOptions, useBulkSelection, bulkInChunks } from "../../lib/hooks.js";
@@ -64,6 +64,7 @@ export default function StudioLessons({ showToast }) {
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState("");
   const [busyId, setBusyId] = useState(null);
+  const [seeding, setSeeding] = useState(false);
   const [progressLesson, setProgressLesson] = useState(null);
   const { askConfirm, confirmProps } = useConfirm();
 
@@ -197,6 +198,29 @@ export default function StudioLessons({ showToast }) {
     } finally { setBusyId(null); }
   };
 
+  // Seed bài học từ file seed.js trong code vào DB (chỉ admin; server
+  // idempotent theo seedKey + tiêu đề nên bấm lại không nhân bản).
+  const askSeedFromFile = () => {
+    askConfirm({
+      title: "Seed bài học từ seed.js",
+      message: "Nạp các bài học có sẵn trong file seed của code vào cơ sở dữ liệu? Bài đã có sẽ được bỏ qua, bài đã sửa không bị ghi đè.",
+      confirmLabel: "Seed ngay",
+      onConfirm: async () => {
+        setSeeding(true);
+        try {
+          const r = await lessonService.seedFromFile();
+          showToast?.(
+            `Đã seed từ seed.js: thêm mới ${r?.created ?? 0} bài, bỏ qua ${r?.skipped ?? 0} bài đã có`,
+            "success",
+          );
+          load();
+        } catch (e) {
+          showToast?.(e?.message || "Seed bài học thất bại", "error");
+        } finally { setSeeding(false); }
+      },
+    });
+  };
+
   const askRemove = (item) => {
     askConfirm({
       title: "Xoá bài học",
@@ -218,6 +242,9 @@ export default function StudioLessons({ showToast }) {
       <ManagementHeader title="Tạo bài học" subtitle="Soạn bài học tương tác: trang, câu hỏi và game — xuất bản cho học sinh học ngay trong EduPlay">
         <PrimaryButton className="inline-flex items-center gap-2" onClick={() => navigate("/dashboard/ai-lesson-creator/generate")}>
           <Sparkles className="w-4 h-4" /> Tạo bài học với AI
+        </PrimaryButton>
+        <PrimaryButton className="inline-flex items-center gap-2" onClick={askSeedFromFile} disabled={seeding}>
+          <Database className="w-4 h-4" /> {seeding ? "Đang seed…" : "Seed bài học từ seed.js"}
         </PrimaryButton>
         <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); pager.setPage(1); }}
           className="note-card px-3 py-2 text-sm border-ink/10 bg-paper2">

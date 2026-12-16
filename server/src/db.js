@@ -1155,8 +1155,9 @@ async function _runHeavyInit(database) {
   });
   if (learningCreated > 0) seeded.push(`learning games (${learningCreated})`);
 
-  // 27 bài học Toán/Tiếng Việt/Tiếng Anh lớp 1–3: seed idempotent theo
-  // seedKey/tiêu đề, xuất bản sẵn (xem services/lessonSeed.js).
+  // 27 bài học Toán/Tiếng Việt/Tiếng Anh lớp 1–3: tự seed ĐÚNG MỘT LẦN
+  // theo cờ seed_flags (Nguyên chốt 16/12/2026); nạp lại bằng nút
+  // "Seed bài học từ seed.js" ở trang Tạo bài học (services/lessonSeed.js).
   const lessonsCreated = await ensureCoreLessons(database).catch((e) => {
     console.error("[db] Seed bài học lớp 1–3 lỗi:", e.message);
     return 0;

@@ -1,7 +1,12 @@
 // Seed 27 bài học Toán/Tiếng Việt/Tiếng Anh lớp 1–3 (Nguyên yêu cầu 16/12/2026).
-// Chạy trong heavy-init của db.js, idempotent theo seedKey + tiêu đề: deploy
-// lại không nhân bản, không ghi đè bài giáo viên đã sửa. Bài xuất bản sẵn,
-// chủ sở hữu là tài khoản admin đầu tiên; chưa có admin/môn thì bỏ qua êm.
+// Nguyên chốt 16/12/2026: tự động seed ĐÚNG MỘT LẦN cho mỗi phiên bản seed
+// (cờ `seed_flags` trong DB, heavy-init thấy cờ thì bỏ qua hẳn, không quét
+// lại mỗi lần deploy). Muốn nạp lại/thêm bài mới trong file này thì admin
+// bấm nút "Seed bài học từ seed.js" ở trang Tạo bài học
+// (POST /api/lessons/seed-from-file). Cả hai đường đều idempotent theo
+// seedKey + tiêu đề: không nhân bản, không ghi đè bài giáo viên đã sửa.
+// Bài xuất bản sẵn; chưa có admin/môn thì bỏ qua êm và KHÔNG ghi cờ để
+// lần khởi động sau thử lại.
 const CORE_LESSONS = [
  [
   "math1-count-compare",
@@ -1279,19 +1284,48 @@ export function buildCoreLessonDocs({ownerId,subjectIdByName,now}){
   publishedAt:now,createdAt:now,updatedAt:now}));
 }
 export { CORE_LESSONS };
-export async function ensureCoreLessons(database){
- const admin=await database.collection("users").findOne({role:"admin"});
- if(!admin?.id)return 0;
- const subjects=await database.collection("subjects").find({}).toArray();
- const subjectIdByName=new Map(subjects.map(s=>[s.name,s._id.toString()]));
- const coll=database.collection("lessons");
- const existing=await coll.find({},{projection:{seedKey:1,title:1}}).toArray();
- const seenKeys=new Set(existing.map(d=>d.seedKey).filter(Boolean));
- const seenTitles=new Set(existing.map(d=>String(d.title||"").trim().toLowerCase()));
- const now=new Date().toISOString();
- const docs=buildCoreLessonDocs({ownerId:admin.id,subjectIdByName,now})
-  .filter(d=>!seenKeys.has(d.seedKey)&&!seenTitles.has(d.title.trim().toLowerCase()));
- if(!docs.length)return 0;
- const r=await coll.insertMany(docs,{ordered:false});
- return r.insertedCount;
+// Phiên bản đợt seed này. Thêm bài mới vào file thì tăng số này để
+// heavy-init tự seed thêm đúng một lần nữa; không tăng thì chỉ nút bấm
+// thủ công mới nạp bài mới.
+export const CORE_LESSON_SEED_VERSION = 1;
+const seedFlagId = () => `core-lessons-v${CORE_LESSON_SEED_VERSION}`;
+
+// Nạp bài từ file seed vào DB. Trả { created, skipped, total }:
+// skipped = bài đã có (trùng seedKey/tiêu đề) hoặc thiếu môn tương ứng.
+export async function seedCoreLessons(database, { ownerId } = {}) {
+ const owner = ownerId
+  || (await database.collection("users").findOne({ role: "admin" }))?.id;
+ if (!owner) return { created: 0, skipped: CORE_LESSONS.length, total: CORE_LESSONS.length, ready: false };
+ const subjects = await database.collection("subjects").find({}).toArray();
+ const subjectIdByName = new Map(subjects.map((x) => [x.name, x._id.toString()]));
+ const coll = database.collection("lessons");
+ const existing = await coll.find({}, { projection: { seedKey: 1, title: 1 } }).toArray();
+ const seenKeys = new Set(existing.map((d) => d.seedKey).filter(Boolean));
+ const seenTitles = new Set(existing.map((d) => String(d.title || "").trim().toLowerCase()));
+ const now = new Date().toISOString();
+ const built = buildCoreLessonDocs({ ownerId: owner, subjectIdByName, now });
+ const docs = built.filter((d) => !seenKeys.has(d.seedKey) && !seenTitles.has(d.title.trim().toLowerCase()));
+ let created = 0;
+ if (docs.length) {
+  const r = await coll.insertMany(docs, { ordered: false });
+  created = r.insertedCount;
+ }
+ // ready=false khi còn môn chưa có trong DB: chưa ghi cờ, lần sau thử lại.
+ const ready = built.length === CORE_LESSONS.length;
+ if (ready) {
+  await database.collection("seed_flags").updateOne(
+   { _id: seedFlagId() },
+   { $set: { version: CORE_LESSON_SEED_VERSION, ranAt: now, created } },
+   { upsert: true },
+  );
+ }
+ return { created, skipped: CORE_LESSONS.length - created, total: CORE_LESSONS.length, ready };
+}
+
+// Đường tự động lúc khởi động: cờ đã ghi thì bỏ qua hẳn (seed 1 lần thôi).
+export async function ensureCoreLessons(database) {
+ const flag = await database.collection("seed_flags").findOne({ _id: seedFlagId() });
+ if (flag) return 0;
+ const { created } = await seedCoreLessons(database);
+ return created;
 }

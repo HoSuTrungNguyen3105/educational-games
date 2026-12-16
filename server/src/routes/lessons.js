@@ -5,6 +5,8 @@ import { sendSuccess, sendCreated, sendError, buildPagination } from "../utils/r
 import { respondWithPagedRange } from "../utils/rangeList.js";
 import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 import { parseBulkUpdate, runBulkUpdate, bulkUpdatePayload } from "../utils/bulkUpdate.js";
+import { getDb } from "../db.js";
+import { seedCoreLessons } from "../services/lessonSeed.js";
 
 // Bài học EduPlay AI Studio (collection `lessons`, model trang/phần tử JSON).
 // Hai bề mặt tách bạch:
@@ -106,6 +108,18 @@ router.get("/mine", authenticate, requireRoles("teacher", "admin"), async (req, 
     const { items, total } = await lessonService.listMyLessons(req.user.sub, { search, status, page, perPage });
     sendSuccess(res, items, "success",
       buildPagination({ page, perPage, total, keyword: search || "" }));
+  } catch (e) { handleError(res, e); }
+});
+
+// Seed bài học từ file seed trong code (services/lessonSeed.js) vào DB —
+// nút "Seed bài học từ seed.js" ở trang Tạo bài học. Chỉ admin; idempotent
+// theo seedKey + tiêu đề nên bấm nhiều lần không nhân bản, không ghi đè
+// bài đã sửa. Trả { created, skipped, total } để giao diện báo rõ.
+router.post("/seed-from-file", authenticate, requireRoles("admin"), async (req, res) => {
+  try {
+    const result = await seedCoreLessons(getDb(), { ownerId: req.user.sub });
+    sendSuccess(res, result,
+      `Đã seed từ seed.js: thêm mới ${result.created} bài, bỏ qua ${result.skipped} bài đã có`);
   } catch (e) { handleError(res, e); }
 });
 
