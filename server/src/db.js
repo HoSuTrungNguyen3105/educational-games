@@ -3,6 +3,7 @@ import { config } from "./config.js";
 import { buildDefaultTasks } from "./services/taskDefaults.js";
 import { ensureCoopGames } from "./services/coopGameSeed.js";
 import { ensureLearningGames } from "./services/learningGameSeed.js";
+import { ensureCoreLessons } from "./services/lessonSeed.js";
 import { fixMismatchedGameTemplates } from "./services/gameTemplateFixSeed.js";
 
 let client = null;
@@ -1153,6 +1154,14 @@ async function _runHeavyInit(database) {
     return 0;
   });
   if (learningCreated > 0) seeded.push(`learning games (${learningCreated})`);
+
+  // 27 bài học Toán/Tiếng Việt/Tiếng Anh lớp 1–3: seed idempotent theo
+  // seedKey/tiêu đề, xuất bản sẵn (xem services/lessonSeed.js).
+  const lessonsCreated = await ensureCoreLessons(database).catch((e) => {
+    console.error("[db] Seed bài học lớp 1–3 lỗi:", e.message);
+    return 0;
+  });
+  if (lessonsCreated > 0) seeded.push(`core lessons (${lessonsCreated})`);
 
   // Migrate existing games: add templateId from slug, rename title→name
   await migrateGames(database);
