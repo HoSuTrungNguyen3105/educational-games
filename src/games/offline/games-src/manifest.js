@@ -9,6 +9,12 @@
 // metadata ngay trong danh mục này — thêm/sửa tên là làm thủ công tại đây.
 
 export const OFFLINE_GAME_MANIFEST = [
+  // Thêm 2026-12-16: Nguyên add HTML vào src/games/_shared/ — bản chơi
+  // nằm ở src/games/offline/<slug>.html để route /offline/<slug>, thẻ home
+  // và đếm game dùng chung hệ offline. File gốc _shared giữ nguyên.
+  // Mưa Phố Cổ = truyện trinh thám phá án; Đảo Cá Đỏ = idle tycoon câu cá.
+  { id: 'mua-pho-co', name: 'Mưa Phố Cổ', tag: 'Truyện trinh thám', grad: 'from-slate-700 to-indigo-900', engine: 'standalone', file: 'src/games/offline/mua-pho-co.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'dao-ca-do', name: 'Đảo Cá Đỏ', tag: 'Câu cá · Kinh doanh', grad: 'from-sky-400 to-teal-500', engine: 'standalone', file: 'src/games/offline/dao-ca-do.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
   // `thumbnail`: tên file ảnh nằm trong public/. Client tự ghép base URL
   // (xem src/lib/gameThumbnail.js) nên không hard-code /educational-games/.
   { id: 'math', name: 'Săn Trái Cây', tag: 'Tính nhẩm', grad: 'from-orange-400 to-amber-500', engine: 'single', thumbnail: 'san-trai-cay.png', file: 'src/games/offline/math.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
@@ -108,13 +114,13 @@ export const OFFLINE_GAME_ALIASES = {
   // Tên file gốc trước đây
   COIPhongLinh: 'spirit-realm',
   GenshinUIReplica: 'windland',
-  Excel: 'kids-spreadsheet',
+  // Excel: 'kids-spreadsheet',
   FindNumber: 'find-the-number',
   Labyrinth: 'labyrinth',
   MergeBlast: 'merge-and-blast',
   TempleRun2D: 'temple-run-2d',
   // Tên tiếng Việt trước đây
-  'bang-tinh': 'kids-spreadsheet',
+  // 'bang-tinh': 'kids-spreadsheet',
   'chem-trai-cay': 'fruit-slash',
   'hu-trai-cay': 'fruit-jar',
   'xep-khoi': 'color-blocks',

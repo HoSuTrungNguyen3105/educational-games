@@ -1,0 +1,569 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Mưa Phố Cổ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Game trinh thám phá án phong cách visual novel, bối cảnh Hà Nội năm 1936 trong mưa. Người chơi đi lại tự do trên bản đồ phố cổ, bước vào các địa điểm, hỏi cung nghi phạm bằng các lựa chọn hội thoại, thu thập manh mối vào hồ sơ rồi buộc tội hung thủ. Giao diện noir tối, hợp cho điện thoại và máy tính.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* Layout: full-screen top-down street map (canvas) with slim HUD; entering a place opens a visual-novel layer (illustrated backdrop, portrait, dialogue box with choices); case file and accusation are modal sheets. Committed noir look, single theme. */
+:root{
+  --bg:#0e1217;--panel:#161c24;--panel2:#202833;--line:#34404e;
+  --ink:#e6dfcd;--mute:#8d99a6;--brass:#d4aa55;--rain:#5f8cab;--blood:#b8433a;--ok:#6fae7e;
+  --serif:'Playfair Display',Georgia,serif;--sans:'Be Vietnam Pro',system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button{font-family:inherit}
+#app{position:relative;width:100%;height:100%;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#hud{position:absolute;left:0;right:0;top:0;padding-block:10px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between;pointer-events:none}
+.pill{background:rgba(14,18,23,.82);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.35;min-width:0}
+#obj{max-width:min(62vw,420px)}
+#obj b{display:block;font:700 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--brass);margin-bottom:4px}
+.hb{display:flex;gap:6px;pointer-events:auto}
+.btn{white-space:nowrap;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 13px;font:600 13px/1 var(--sans);cursor:pointer}
+.btn:hover{border-color:var(--brass)}
+.btn:focus-visible,.ch:focus-visible,.card:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.btn.pri{background:var(--brass);color:#1b1608;border-color:var(--brass)}
+.btn[disabled]{opacity:.4;cursor:default}
+#act{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(28px + env(safe-area-inset-bottom,0px));background:var(--brass);color:#1b1608;border:0;border-radius:999px;padding:14px 24px;font:700 15px/1 var(--sans);box-shadow:0 6px 24px rgba(0,0,0,.5);cursor:pointer;max-width:90vw}
+[hidden]{display:none!important}
+/* visual novel */
+#vn{position:absolute;inset:0;background:#000}
+#bg{position:absolute;inset:0}
+#bg svg{width:100%;height:100%;display:block}
+#bg::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(104deg,transparent 0 14px,rgba(170,200,225,.07) 14px 15px);animation:rain .5s linear infinite;pointer-events:none}
+#bg.dry::after{display:none}
+@keyframes rain{to{background-position:-30px 60px}}
+#bg::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 35%,transparent 40%,rgba(0,0,0,.6));z-index:1;pointer-events:none}
+#port{position:absolute;left:50%;bottom:0;width:min(46vh,300px);transform:translateX(-50%);height:min(68vh,460px);z-index:2;pointer-events:none;transition:opacity .25s}
+#port svg{width:100%;height:100%;filter:drop-shadow(0 8px 18px rgba(0,0,0,.6))}
+#box{position:absolute;left:0;right:0;bottom:0;z-index:3;padding-top:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,rgba(8,10,13,.97) 70%,rgba(8,10,13,0))}
+#boxin{max-width:760px;margin:0 auto}
+#nm{font:900 18px/1 var(--serif);color:var(--brass);margin-bottom:8px;min-height:18px}
+#tx{margin:0;font-size:16px;line-height:1.6;min-height:52px}
+#tx.nar{font-style:italic;color:#cfd6dc}
+#more{position:absolute;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));color:var(--brass);animation:bob 1s infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+#ch{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.ch{text-align:left;background:rgba(32,40,51,.96);color:var(--ink);border:1px solid var(--line);border-left:3px solid var(--brass);border-radius:10px;padding:11px 14px;font:500 14.5px/1.4 var(--sans);cursor:pointer}
+.ch:hover{background:#2a3543}
+.ch.done{opacity:.55;border-left-color:var(--mute)}
+.ch.done::after{content:" ✓";color:var(--ok)}
+#toast{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:6;background:var(--brass);color:#1b1608;border-radius:999px;padding:9px 18px;font:700 13px/1.2 var(--sans);box-shadow:0 6px 20px rgba(0,0,0,.5);max-width:88vw;text-align:center}
+.vtop{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));z-index:4;display:flex;gap:6px}
+/* sheets */
+.sheet{position:absolute;inset:0;z-index:8;background:rgba(6,8,11,.86);display:flex;align-items:center;justify-content:center;padding:12px 0}
+.sh{background:var(--panel);border:1px solid var(--line);border-radius:18px;width:min(640px,calc(100% - 24px));max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+.sh header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.sh h2{margin:0;font:900 22px/1.1 var(--serif)}
+.tabs{display:flex;gap:6px;padding:10px 16px 0}
+.tab{background:transparent;border:0;border-bottom:2px solid transparent;color:var(--mute);padding:8px 4px;margin-right:12px;font:700 13px/1 var(--sans);cursor:pointer}
+.tab.on{color:var(--brass);border-color:var(--brass)}
+.body{padding:14px 16px 18px;overflow:auto;min-height:0}
+.item{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:9px}
+.item h4{margin:0 0 4px;font:700 14px/1.3 var(--sans)}
+.item p{margin:0;font-size:13.5px;line-height:1.5;color:#c4ccd4}
+.empty{color:var(--mute);font-size:14px;line-height:1.5}
+.tag{display:inline-block;font:700 10px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;border-radius:6px;padding:3px 6px;margin-right:6px;background:#2d3a48;color:#9fc3dd}
+.card{display:block;width:100%;text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:9px;color:var(--ink);cursor:pointer;font:inherit}
+.card.on{border-color:var(--brass);background:#2b2a1e}
+.card b{display:block;font:700 14px/1.3 var(--sans)}
+.card span{font-size:13px;color:#b4bec8;line-height:1.45}
+.sub{font:700 12px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--brass);margin:6px 0 10px}
+.foot{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;align-items:center}
+.foot small{margin-right:auto;color:var(--mute);font-size:12.5px}
+/* title/end */
+#title,#end{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 20%,#1c2a38,#080a0d 70%);text-align:center;padding:20px max(20px,env(safe-area-inset-right,0px)) 20px max(20px,env(safe-area-inset-left,0px));overflow:auto}
+#title .in,#end .in{max-width:460px;width:100%}
+.kick{font:700 12px/1 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--rain)}
+h1{font:900 clamp(44px,12vw,72px)/1 var(--serif);margin:14px 0 12px;color:var(--ink);text-wrap:balance}
+.lead{color:#b4bec8;line-height:1.6;font-size:15px;margin:0 0 22px}
+.col{display:flex;flex-direction:column;gap:10px}
+.how{margin:18px 0 0;font-size:12.5px;color:var(--mute);line-height:1.55}
+#end h2{font:900 34px/1.1 var(--serif);margin:10px 0 10px}
+.score{display:flex;gap:10px;justify-content:center;margin:16px 0 20px}
+.score div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px}
+.score b{display:block;font:900 24px/1 var(--serif);color:var(--brass)}
+.score span{font-size:12px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){#bg::after,#more{animation:none}}
+@media (min-width:700px){#port{height:min(78vh,520px)}}
+</style>
+
+<div id="app">
+  <canvas id="world" aria-label="Bản đồ phố cổ"></canvas>
+  <div id="hud" class="gut">
+    <div class="pill" id="obj"><b>Mục tiêu</b><span id="objt"></span></div>
+    <div class="hb"><button class="btn" id="bBook" type="button">Hồ sơ</button><button class="btn" id="bMenu" type="button">Menu</button></div>
+  </div>
+  <button id="act" type="button" hidden></button>
+
+  <section id="vn" hidden>
+    <div id="bg"></div>
+    <div id="port"></div>
+    <div class="vtop"><button class="btn" id="vBook" type="button">Hồ sơ</button></div>
+    <div id="box" class="gut"><div id="boxin">
+      <div id="nm"></div><p id="tx"></p><div id="ch"></div>
+    </div><span id="more" hidden>▾</span></div>
+  </section>
+
+  <div id="toast" hidden></div>
+
+  <section id="book" class="sheet" hidden>
+    <div class="sh"><header><h2>Hồ sơ vụ án</h2><button class="btn" id="bkClose" type="button">Đóng</button></header>
+      <div class="tabs"><button class="tab on" data-t="clues" type="button">Manh mối</button><button class="tab" data-t="sus" type="button">Nghi phạm</button></div>
+      <div class="body" id="bkBody"></div></div>
+  </section>
+
+  <section id="acc" class="sheet" hidden>
+    <div class="sh"><header><h2>Buộc tội</h2><button class="btn" id="acClose" type="button">Quay lại</button></header>
+      <div class="body" id="acBody"></div>
+      <div class="foot"><small id="acHint"></small><button class="btn pri" id="acGo" type="button" disabled>Gửi hồ sơ</button></div></div>
+  </section>
+
+  <section id="end" hidden><div class="in"><div class="kick" id="enK"></div><h2 id="enT"></h2><p class="lead" id="enP"></p>
+    <div class="score"><div><b id="enC">0</b><span>manh mối</span></div><div><b id="enS">0</b><span>chứng cứ then chốt</span></div></div>
+    <div class="col"><button class="btn pri" id="enBack" type="button">Quay lại điều tra</button><button class="btn" id="enNew" type="button">Chơi lại từ đầu</button></div></div></section>
+
+  <section id="title"><div class="in">
+    <div class="kick">Hà Nội · 1936</div><h1>Mưa Phố Cổ</h1>
+    <p class="lead">Một thương gia cổ vật chết trong phòng làm việc giữa đêm bão. Ba người có động cơ, một người nói dối. Hãy đi khắp phố, hỏi đúng câu và chọn đúng người.</p>
+    <div class="col"><button class="btn pri" id="tNew" type="button">Bắt đầu vụ án</button><button class="btn" id="tCont" type="button" hidden>Tiếp tục</button></div>
+    <p class="how">Di chuyển: kéo ngón tay trên màn hình, hoặc phím WASD / mũi tên. Tương tác: nút ở dưới màn hình hoặc phím E. Trong hội thoại: bấm để đọc tiếp, chọn câu hỏi bằng chuột hoặc phím 1 đến 5.</p>
+  </div></section>
+</div>
+<script>
+(()=>{'use strict';
+/* ===== DATA ===== */
+const NAMES={bao:'Cảnh sát trưởng Bảo',khai:'Trần Minh Khải',diep:'Diệp Lan',hau:'Bác sĩ Tống Văn Hậu',tu:'Bà Tư',lam:'Pháp y Lâm',thu:'Y tá Thu',sau:'Ông lái đò Sáu',ngo:'Thợ khắc Ngô',ly:'Anh soát vé Lý',ban:'Bà bán bánh',be:'Cậu bé bán báo',xe:'Bác phu xe'};
+const KEY=['note','jade','clay','poison','carver','ferry','nurse','bottle'];
+const CL={
+ body:{t:'Thi thể ông Thịnh',d:'Không thương tích. Móng tay tím, có vết nôn: dấu hiệu ngộ độc. Chết khoảng 22h đến 24h.',who:[]},
+ cups:{t:'Hai chiếc cốc trà',d:'Một cốc còn cặn trà, một cốc đã rửa sạch úp trên khay. Có người uống cùng ông Thịnh rồi rửa cốc của mình.',who:[]},
+ note:{t:'Tờ giấy ép dấu chữ',d:'Dấu hằn trên giấy: "Hậu. Ngọc ấn là giả. Tối nay nói thẳng."',who:['hau']},
+ jade:{t:'Ngọc ấn Tây Sơn là đồ giả',d:'Ngọc đục như thủy tinh, đáy khắc hai chữ nhỏ "N.K". Bản thật đã bị đánh tráo từ lâu.',who:['hau']},
+ clay:{t:'Đất sét đỏ ở cửa sổ sau',d:'Then cửa sổ sau bị bẻ gãy từ ngoài, dưới bệ có dấu giày nam dính đất sét đỏ.',who:['hau']},
+ key:{t:'Chìa khóa két sắt',d:'Chìa đồng nhỏ trong túi áo gilê của nạn nhân.',who:[]},
+ friend:{t:'Ông Thịnh hẹn "bạn cũ" lúc 22h',d:'Khải và Diệp Lan đều nói ông Thịnh đang đợi một người bạn cũ vào lúc mười giờ tối.',who:['hau']},
+ khai_alibi:{t:'Ngoại phạm của Khải',d:'Bà Tư xác nhận Khải ngồi phòng sau quán trà từ 21h đến 3h sáng.',who:['khai']},
+ diep_alibi:{t:'Ngoại phạm của Diệp Lan',d:'Cô cãi nhau với ông Thịnh lúc 21h, rời đi 21h20, về rạp 21h45 và ở lại đến nửa đêm.',who:['diep']},
+ hau_visit:{t:'Hậu nói sẽ thăm "bạn cũ"',d:'Chiều trước, bác sĩ Hậu báo với bà Tư tối sẽ ghé thăm bạn cũ và mượn ô.',who:['hau']},
+ umbrella:{t:'Người cầm ô đen',d:'Bà bán bánh thấy một người cầm ô đen đi về phía tiệm Lê Gia sau chín giờ, không thấy mặt.',who:[]},
+ poison:{t:'Kết quả pháp y: độc trúc đào',d:'Trà chứa chất chiết từ lá trúc đào, đủ liều ngừng tim. Loại này phải chiết xuất, không phải ai cũng làm được.',who:['hau']},
+ nurse:{t:'Lời khai y tá Thu',d:'Bác sĩ Hậu rời phòng khám 22h15, không mang cặp thuốc. Gần 1h sáng mới về, giày dính bùn đỏ và dặn đừng kể.',who:['hau']},
+ bottle:{t:'Chai chiết trúc đào hao hụt',d:'Sổ kho: ba lạng chiết trúc đào bị lấy hôm qua, không ghi người nhận.',who:['hau']},
+ ferry:{t:'Lời khai lái đò Sáu',d:'Khoảng 23h40 bác sĩ Hậu ra đò sang Bến Nứa, tay run, giày dính đất đỏ. Khoảng cách từ phòng khám đến bến chỉ mười phút.',who:['hau']},
+ carver:{t:'Lời khai thợ khắc Ngô',d:'Ba tháng trước một ông thầy thuốc đặt làm bản sao ngọc ấn Tây Sơn, trả bằng vàng lá, dặn im lặng.',who:['hau']}
+};
+const SUS={
+ khai:{n:'Trần Minh Khải',r:'Cháu ông Thịnh, nợ cờ bạc 300 đồng.',c:'khai'},
+ diep:{n:'Diệp Lan',r:'Chủ nhà hát, đối thủ mua bán cổ vật, từng muốn mua ngọc ấn.',c:'diep'},
+ hau:{n:'Bác sĩ Tống Văn Hậu',r:'Bạn cờ ba mươi năm của nạn nhân, chủ phòng khám Tống.',c:'hau'}
+};
+const N={};
+const n=(id,o)=>{N[id]=o};
+/* intro */
+n('intro1',{bg:'hq',t:'Hà Nội, tháng Mười năm 1936. Mưa đã rả rích ba ngày, và sáng nay thành phố có thêm một cái xác.',nx:'intro2'});
+n('intro2',{bg:'hq',w:'bao',t:'Thám tử, ông Lê Văn Thịnh, chủ Tiệm Cổ Vật Lê Gia, được người làm phát hiện chết trong phòng làm việc sáng nay. Chưa thấy vết thương nào.',c:[{t:'Có ai vào được phòng đó không?',go:'intro3'},{t:'Ông Thịnh có những ai quanh mình?',go:'intro4'},{t:'Tôi sẽ tự đi xem.',go:'intro5'}]});
+n('intro3',{bg:'hq',w:'bao',t:'Cửa chính khóa trái từ bên trong. Còn cửa sổ sau thì chưa ai kiểm tra. Đừng để lính giẫm lên hiện trường.',nx:'intro2'});
+n('intro4',{bg:'hq',w:'bao',t:'Cháu trai Khải, nợ cờ bạc ngập đầu. Cô Diệp Lan chủ nhà hát, tranh mua đồ cổ với ông ta. Và bác sĩ Hậu, bạn cờ ba mươi năm. Cậu cứ hỏi, nhưng nhẹ tay với ông Hậu, ông ấy là người đàng hoàng.',nx:'intro2'});
+n('intro5',{bg:'hq',w:'bao',t:'Giấy phép đi lại đây. Tiệm Lê Gia ở phố phía trên. Chỗ nào cần, ghé Sở, tôi cho pháp y giúp. Nhớ: buộc tội phải đủ ba chứng cứ chắc, đừng bắt người oan.',nx:'MAP'});
+/* locations */
+const first=(id,a,b)=>()=>V[id]?b:a;
+n('loc_shop',{bg:'shop',t:first('loc_shop','Phòng làm việc nồng mùi gỗ trầm và mùi chết chóc. Ông Thịnh gục bên bàn trà. Hai cảnh sát canh ngoài hành lang, cậu Khải ngồi co ro trong góc.','Bạn đứng giữa phòng làm việc. Mưa vẫn gõ đều trên mái ngói.'),c:[
+ {t:'Khám thi thể',go:'s_body'},{t:'Xem bộ ấm trà',go:'s_cups'},{t:'Xem bàn làm việc',go:'s_desk'},{t:'Mở két sắt',go:()=>F.key?'s_safe_open':'s_safe_locked'},{t:'Kiểm tra cửa sổ sau',go:'s_window'},{t:'Hỏi chuyện cậu Khải',go:'s_khai'},{t:'Rời hiện trường',go:'MAP'}]});
+n('s_body',{bg:'shop',t:'Không vết thương, không máu. Móng tay tím sẫm, có vết nôn khô ở khuỷu tay áo. Theo độ cứng của xác, ông chết khoảng mười giờ đêm đến nửa đêm.',clue:'body',c:[{t:'Lục túi áo gilê',go:'s_key'},{t:'Đứng dậy',go:'loc_shop'}]});
+n('s_key',{bg:'shop',t:'Trong túi áo có một chiếc chìa đồng nhỏ. Chìa két sắt.',clue:'key',set:'key',nx:'loc_shop'});
+n('s_cups',{bg:'shop',t:'Trên bàn trà có hai chiếc cốc sứ men lam. Một cốc còn nửa nước trà xám đục. Cốc kia khô ráo, úp trên khay, hơi nước còn đọng ở vành. Ai đó đã uống cùng ông, rồi rửa cốc của mình.',clue:'cups',c:[{t:'Rót trà còn lại vào lọ, gửi pháp y',go:'s_cup',if:()=>!F.cup},{t:'Quay lại',go:'loc_shop'}]});
+n('s_cup',{bg:'shop',t:'Bạn rót phần trà vào lọ thủy tinh, dán nhãn, cất vào túi áo. Mang về Sở là có kết quả.',set:'cup',nx:'loc_shop'});
+n('s_desk',{bg:'shop',t:'Mặt bàn có sổ cái, ống bút và một tờ giấy trắng gần như trống. Nhưng mặt giấy có vết hằn từ trang trước đã bị xé đi.',c:[{t:'Tô chì lên vết hằn',go:'s_note'},{t:'Soi tờ giấy dưới đèn',go:'s_note_bad'},{t:'Quay lại',go:'loc_shop'}]});
+n('s_note_bad',{bg:'shop',t:'Bạn nghiêng tờ giấy dưới đèn. Chỉ thấy vài đường mờ, không đọc nổi. Phải có cách chắc chắn hơn.',nx:'s_desk'});
+n('s_note',{bg:'shop',t:'Bạn tô nhẹ bằng đầu chì. Từng nét nổi lên màu trắng: "Hậu. Ngọc ấn là giả. Tối nay nói thẳng."',clue:'note',nx:'loc_shop'});
+n('s_safe_locked',{bg:'shop',t:'Két sắt Tây khóa kín. Chìa khóa hẳn còn ở trên người nạn nhân.',nx:'loc_shop'});
+n('s_safe_open',{bg:'shop',t:'Trong két có hợp đồng, vài thỏi bạc và một hộp nhung đựng ngọc ấn Tây Sơn, vật quý nhất của ông Thịnh.',c:[{t:'Xem kỹ đáy ấn dưới đèn',go:'s_jade'},{t:'Đóng két',go:'loc_shop'}]});
+n('s_jade',{bg:'shop',t:'Ngọc quá đục, sáng đều như thủy tinh. Đáy khắc hai chữ rất nhỏ: "N.K". Đây là bản sao tinh xảo. Bản thật đã bị đánh tráo từ lâu.',clue:'jade',nx:'loc_shop'});
+n('s_window',{bg:'shop',t:'Cửa sổ sau mở hé, then cài gãy từ bên ngoài. Dưới bệ, nền sân in rõ dấu giày nam cỡ lớn, dính thứ đất sét đỏ sẫm.',clue:'clay',nx:'loc_shop'});
+n('s_khai',{bg:'shop',w:'khai',t:'Tôi không giết cậu tôi! Tối qua ông mắng tôi chuyện nợ nần, tôi bỏ đi lúc tám giờ. Ông còn bảo mười giờ có người bạn cũ đến chơi.',clue:'friend',c:[{t:'Cậu ở đâu sau tám giờ?',go:'s_khai2'},{t:'Cậu nợ bao nhiêu?',go:'s_khai3'},{t:'Tạm đủ rồi.',go:'loc_shop'}]});
+n('s_khai2',{bg:'shop',w:'khai',t:'Quán trà Vọng Nguyệt, phòng sau, đánh bài đến gần ba giờ sáng. Bà Tư chủ quán biết tôi. Anh cứ hỏi!',nx:'s_khai'});
+n('s_khai3',{bg:'shop',w:'khai',t:'Ba trăm đồng. Mà cậu tôi đang cho tôi vay. Giết ông thì ai cho tôi vay nữa?',nx:'s_khai'});
+n('loc_tea',{bg:'tea',t:first('loc_tea','Quán trà Vọng Nguyệt ấm mùi chè sen và than hồng. Bà Tư đang lau chiếc ấm đất. Khách lơ thơ, ai cũng thì thào về vụ án.','Hơi trà bốc lên giữa tiếng mưa rơi ngoài hiên.'),w:'tu',c:[{t:'Hỏi bà về đêm qua',go:'t_night'},{t:'Nhờ bà kể về những người quanh ông Thịnh',go:'t_gossip'},{t:'Hỏi bà nghĩ gì về bác sĩ Hậu',go:'t_hau'},{t:'Ra khỏi quán',go:'MAP'}]});
+n('t_night',{bg:'tea',w:'tu',t:'Cậu Khải ngồi phòng sau từ chín giờ đến ba giờ. Tôi mang trà, thu tiền, thấy rõ mặt. Cậu thua ba ván liền, khóc hu hu.',clue:'khai_alibi',nx:'loc_tea'});
+n('t_gossip',{bg:'tea',w:'tu',t:'Cô Diệp bên nhà hát từng muốn mua ngọc ấn của ông Thịnh, trả giá cao lắm mà ông không bán. Hai người cãi nhau ngoài hiên hôm kia.',nx:'loc_tea'});
+n('t_hau',{bg:'tea',w:'tu',t:'Bác sĩ Hậu hiền lắm, chiều nào cũng uống trà sen. Chiều qua ông bảo tối nay ghé thăm bạn cũ, mượn tôi cái ô đen.',clue:'hau_visit',c:[{t:'Bạn cũ đó là ai?',go:'t_hau2'},{t:'Cảm ơn bà.',go:'loc_tea'}]});
+n('t_hau2',{bg:'tea',w:'tu',t:'Ông chỉ cười. Tôi đoán là ông Thịnh, hai người đánh cờ cả đời. Mà sáng nay ông Hậu chưa ghé trả ô.',nx:'loc_tea'});
+n('loc_theatre',{bg:'theatre',t:first('loc_theatre','Nhà hát vắng khách ban ngày, chỉ có mùi nhung cũ và phấn hồng. Cô Diệp Lan kiểm sổ ở quầy vé.','Bạn đứng giữa hàng ghế nhung đỏ.'),w:'diep',c:[{t:'Hỏi Diệp Lan về đêm qua',go:'th_diep'},{t:'Hỏi anh soát vé Lý',go:'th_ly'},{t:'Rời nhà hát',go:'MAP'}]});
+n('th_diep',{bg:'theatre',w:'diep',t:'Thám tử hỏi tôi trước cả họ hàng của ông ta cơ à? Phải, tôi ghét ông ta. Nhưng chưa đến mức ấy.',c:[{t:'Có người thấy cô cãi nhau với ông Thịnh.',go:'th_diep2'},{t:'Từ chín giờ tối cô ở đâu?',go:'th_diep3'},{t:'Thôi, cảm ơn.',go:'loc_theatre'}]});
+n('th_diep2',{bg:'theatre',w:'diep',t:'Tôi đến tiệm lúc chín giờ đòi mua ngọc ấn. Ông lắc đầu, bảo thứ ấy đang có chuyện. Tôi bực, bỏ về lúc chín giờ hai mươi.',nx:'th_diep'});
+n('th_diep3',{bg:'theatre',w:'diep',t:'Về rạp xem màn cuối. Hỏi anh Lý đi. À, ông Thịnh có nói đang đợi người bạn cũ lúc mười giờ, nên tôi mới đi.',clue:'friend',nx:'th_diep'});
+n('th_ly',{bg:'theatre',w:'ly',t:'Cô chủ về rạp lúc chín giờ bốn lăm, cổ áo còn ướt mưa. Cả đêm cô không rời rạp. Tôi khóa cửa cùng cô lúc nửa đêm.',clue:'diep_alibi',nx:'loc_theatre'});
+n('loc_clinic',{bg:'clinic',t:first('loc_clinic','Phòng khám Tống treo biển gỗ đen chữ vàng, thơm mùi cồn và dược thảo. Bác sĩ Hậu pha thuốc sau quầy, y tá Thu xếp hồ sơ bên cạnh.','Mùi cồn và dược thảo phảng phất trong phòng khám.'),w:'hau',c:[{t:'Nói chuyện với bác sĩ Hậu',go:'c_hau'},{t:'Nói chuyện với y tá Thu',go:'c_thu'},{t:'Xem kho thuốc',go:()=>V.c_thu_back?'c_cab_ok':'c_cab_no'},{t:'Rời phòng khám',go:'MAP'}]});
+n('c_hau',{bg:'clinic',w:'hau',t:'Thịnh... ba mươi năm bạn cờ. Tin sáng nay làm tôi đứng không vững.',c:[{t:'Đêm qua ông ở đâu?',go:'c_hau_alibi'},{t:'Ông Thịnh có hẹn ai lúc mười giờ không?',go:'c_hau_friend'},{t:'Ông biết gì về ngọc ấn?',go:'c_hau_jade'},{t:'Tạm thế.',go:'loc_clinic'}]});
+n('c_hau_alibi',{bg:'clinic',w:'hau',t:'Mười giờ rưỡi, người nhà bệnh nhân ở Bến Nứa gọi gấp, đứa bé sốt cao. Tôi qua sông, ở đó đến nửa đêm rồi về nghỉ. Thám tử cứ hỏi Bến Nứa.',nx:'c_hau'});
+n('c_hau_friend',{bg:'clinic',w:'hau',t:'Tôi không biết. Thịnh thân với nhiều người. Cậu Khải, cô Diệp, họ có lý do hơn tôi nhiều.',nx:'c_hau'});
+n('c_hau_jade',{bg:'clinic',w:'hau',t:'Ngọc ấn là báu vật của nó. Tôi từng khuyên nó đừng giữ tài sản trong nhà. Còn chuyện thật giả, tôi chẳng hiểu.',c:[{t:'Ông Thịnh vừa phát hiện ngọc ấn là đồ giả.',go:'c_hau_react',if:()=>C.jade},{t:'Vâng.',go:'c_hau'}]});
+n('c_hau_react',{bg:'clinic',t:'Bàn tay ông Hậu khựng lại giữa chừng khi đang rót thuốc. Chỉ một giây, rồi ông lại cười hiền: "Ai làm chuyện bất lương ấy, Trời không tha."',nx:'c_hau'});
+n('c_thu',{bg:'clinic',w:'thu',t:'Em chỉ là y tá thôi ạ... bác sĩ có việc ra ngoài đêm qua.',c:[{t:'Bác sĩ rời phòng khám lúc nào?',go:'c_thu_time'},{t:'Lúc trở về, ông ấy thế nào?',go:'c_thu_back'},{t:'Thôi.',go:'loc_clinic'}]});
+n('c_thu_time',{bg:'clinic',w:'thu',t:'Mười giờ mười lăm ạ, em nhớ vì chuông nhà thờ. Bác sĩ bảo đi khám bệnh, nhưng không mang cặp thuốc.',clue:'nurse',nx:'c_thu'});
+n('c_thu_back',{bg:'clinic',w:'thu',t:'Gần một giờ sáng ạ. Giày bác sĩ dính bùn đất đỏ, ông tự rửa rồi dặn em đừng kể với ai. Em thấy lạ lắm.',clue:'nurse',nx:'c_thu'});
+n('c_cab_no',{bg:'clinic',w:'hau',t:'Kho thuốc độc cần có lệnh khám, thám tử ạ. Hôm nay tôi không tiện. Có lẽ cô Thu giúp được gì thì hỏi cô ấy trước.',nx:'loc_clinic'});
+n('c_cab_ok',{bg:'clinic',t:'Lúc ông Hậu bận với bệnh nhân phòng bên, y tá Thu lặng lẽ đưa bạn chìa kho. Trên kệ có chai chiết lá trúc đào. Sổ xuất thuốc ghi ba lạng bị lấy hôm qua, không ghi tên người nhận.',clue:'bottle',nx:'loc_clinic'});
+n('loc_dock',{bg:'dock',t:first('loc_dock','Bến đò Hạ Lưu mù sương. Thuyền gỗ dập dềnh. Ông lái đò Sáu hút thuốc lào dưới mái hiên, cạnh quầy khắc dấu của thợ Ngô.','Gió sông lạnh buốt, mưa tạt ngang bến.'),w:'sau',c:[{t:'Hỏi ông lái đò Sáu',go:'d_sau'},{t:'Hỏi thợ khắc Ngô',go:'d_ngo'},{t:'Xem nền bãi đò',go:'d_mud'},{t:'Rời bến đò',go:'MAP'}]});
+n('d_mud',{bg:'dock',t:'Bãi đò toàn đất sét đỏ sẫm, nhão dưới mưa. Giống hệt thứ đất bạn thấy ở cửa sổ sau tiệm cổ vật.',nx:'loc_dock'});
+n('d_sau',{bg:'dock',w:'sau',t:'Đêm qua mưa to, ít chuyến. Nhưng chuyến muộn tôi nhớ lắm, một ông thầy thuốc.',c:[{t:'Ông kể rõ hơn đi.',go:'d_sau2'},{t:'Ông có chắc không?',go:'d_sau3'},{t:'Thôi.',go:'loc_dock'}]});
+n('d_sau2',{bg:'dock',w:'sau',t:'Khoảng mười một giờ bốn mươi ông ấy ra đò đi Bến Nứa, đầu tóc rối, tay run, giày dính đất đỏ. Tôi chở sang, ông ngồi im.',clue:'ferry',nx:'d_sau'});
+n('d_sau3',{bg:'dock',w:'sau',t:'Chở đò ba mươi năm, quên người chứ không quên cái ô đen và đôi giày. Từ phòng khám ra bến mất mười phút chứ mấy.',nx:'d_sau'});
+n('d_ngo',{bg:'dock',w:'ngo',t:'Tôi khắc dấu, làm đồ cổ thôi, không dính chuyện phi pháp nhé.',c:[{t:'Chữ N.K dưới đáy ngọc ấn là của ông.',go:'d_ngo_yes',if:()=>C.jade},{t:'Nói thật, tôi bảo đảm ông không bị bắt.',go:()=>C.jade?'d_ngo_yes':'d_ngo_no'},{t:'Dọa bắt giam nếu không khai.',go:'d_ngo_hard'},{t:'Thôi.',go:'loc_dock'}]});
+n('d_ngo_hard',{bg:'dock',w:'ngo',t:'Tôi không biết gì hết! Ông có bắt thì tôi cũng không biết!',nx:'d_ngo'});
+n('d_ngo_no',{bg:'dock',w:'ngo',t:'Ông có bằng chứng gì không? Không thì tôi không biết. Có lẽ bạn cần một thứ gì đó cầm trong tay.',nx:'d_ngo'});
+n('d_ngo_yes',{bg:'dock',w:'ngo',t:'...Thôi được. Ba tháng trước một ông thầy thuốc đeo kính tròn đặt tôi làm bản sao ngọc ấn Tây Sơn, trả bằng vàng lá, dặn đừng hé răng. Tôi không biết ông ấy dùng vào việc gì.',clue:'carver',nx:'d_ngo'});
+n('loc_hq',{bg:'hq',t:first('loc_hq','Sở Cảnh Sát sáng mưa vẫn ồn ã. Cảnh sát trưởng Bảo ngồi bên bản đồ phố cổ cắm ghim đỏ.','Bạn quay lại Sở, áo mưa còn nhỏ nước.'),w:'bao',c:[{t:'Gửi mẫu trà cho pháp y Lâm',go:()=>C.poison?'h_lab_done':(F.cup?'h_lab':'h_lab_no')},{t:'Hỏi thanh tra Bảo về tiến độ',go:'h_bao'},{t:'Xem lại hồ sơ vụ án',go:'BOOK'},{t:'Buộc tội',go:'ACCUSE'},{t:'Rời Sở',go:'MAP'}]});
+n('h_lab_no',{bg:'hq',w:'lam',t:'Cậu chưa đưa mẫu nào cho tôi. Mẫu trà ở hiện trường thì sao?',nx:'loc_hq'});
+n('h_lab',{bg:'hq',w:'lam',t:'Cho tôi mười phút... Xong rồi. Trà có chất độc từ lá trúc đào, đủ liều ngừng tim trong hai, ba giờ. Nó được bỏ vào cốc, không phải thức ăn. Loại chiết xuất thế này cần người hiểu thuốc.',clue:'poison',nx:'loc_hq'});
+n('h_lab_done',{bg:'hq',w:'lam',t:'Tôi đã nói rồi: trúc đào chiết xuất. Ai đó biết bào chế thuốc.',nx:'loc_hq'});
+n('h_bao',{bg:'hq',w:'bao',t:'Báo chí đang hỏi, cấp trên đang hối. Cứ điều tra cho kỹ. Khi buộc tội, tôi cần ít nhất ba chứng cứ chắc chắn. Đừng bắt người oan.',nx:'loc_hq'});
+/* street talk */
+n('amb_ban',{bg:'street',w:'ban',t:'Nghe nói ông Thịnh bị ma ám. Tôi thì tin cái ô. Hơn chín giờ tối qua tôi dọn hàng, thấy người cầm ô đen đi về phía tiệm Lê Gia. Mặt khuất cả.',clue:'umbrella',nx:'MAP'});
+n('amb_be',{bg:'street',w:'be',t:'Báo, báo đây! Cậu Khải nợ như chúa chổm, chắc chắn là kẻ giết người! ...Thật ra em cũng chẳng biết.',nx:'MAP'});
+n('amb_xe',{bg:'street',w:'xe',t:'Cậu đi hỏi nhà hát, quán trà, phòng khám với bến đò đi, mỗi chỗ một câu chuyện. Ai nói thật, ai nói dối, mưa này rửa trôi dấu vết hết rồi.',nx:'MAP'});
+/* accusation outcomes */
+n('acc_insuff',{bg:'hq',w:'bao',t:'Tôi tin cậu, nhưng ba chứng cứ này không đủ để ký lệnh bắt ông Hậu. Luật sư của ông ấy sẽ cười vào mặt chúng ta. Đi tìm thêm.',nx:'loc_hq'});
+n('e_true1',{bg:'clinic',t:'Bạn đặt ba chứng cứ lên bàn trước mặt bác sĩ Hậu. Ông nhìn rất lâu rồi thôi không chối nữa.',nx:'e_true2'});
+n('e_true2',{bg:'clinic',w:'hau',t:'Ba mươi năm... Tôi đánh tráo ngọc ấn để trả nợ cho đứa con ở Sài Gòn. Thịnh phát hiện, nói sẽ nói thẳng. Tôi chỉ muốn nó ngủ yên cho tôi có thời gian chuộc lại. Trà sen, tôi vẫn pha cho nó mỗi tối.',nx:'e_true3'});
+n('e_true3',{bg:'clinic',t:'Cảnh sát đến lúc trời tạnh mưa. Ông Hậu không phản kháng, chỉ xin được mang theo bộ cờ tướng.',nx:'e_true4'});
+n('e_true4',{bg:'hq',t:'Vụ án khép lại. Khải được trả tự do, ngọc ấn thật được tìm thấy ở một nhà buôn Hải Phòng. Bạn đứng nhìn mưa tạnh và nghĩ về giá của một người bạn cũ.',end:'true'});
+n('e_khai1',{bg:'hq',w:'bao',t:'Tốt, có người để ký lệnh. Ba ngày nữa tòa xử.',nx:'e_khai2'});
+n('e_khai2',{bg:'hq',t:'Khải khóc kêu oan suốt buổi. Quán trà Vọng Nguyệt đã khai ngoại phạm của cậu, nhưng không ai chịu nghe. Còn ở phố bên kia, một ông thầy thuốc vẫn pha trà sen mỗi chiều.',end:'bad'});
+n('e_diep1',{bg:'hq',w:'bao',t:'Cô chủ nhà hát? Thôi được, tôi cho người bắt.',nx:'e_diep2'});
+n('e_diep2',{bg:'hq',t:'Anh soát vé Lý đã làm chứng cho cô Diệp, nhưng lời anh không được ghi lại. Kẻ thật sự đã rời thành phố trên chuyến tàu đêm.',end:'bad'});
+/* ===== ENGINE ===== */
+const $=id=>document.getElementById(id);
+const KEYS='mua-pho-co-v1';
+let S,C,F,V;
+const fresh=()=>({C:{},F:{},V:{},px:330,py:560});
+function bind(){C=S.C;F=S.F;V=S.V}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEYS)||'null');if(j&&j.C&&j.F&&j.V)return j}catch(e){}return null}
+function save(){try{S.px=P.x;S.py=P.y;localStorage.setItem(KEYS,JSON.stringify(S))}catch(e){}}
+S=load()||fresh();bind();
+
+/* ---------- illustrated backdrops ---------- */
+const svg=b=>'<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="gl"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".7"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22313d"/><stop offset="1" stop-color="#5a7385"/></linearGradient></defs>'+b+'</svg>';
+const vase=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="22" ry="30" fill="${c}"/><rect x="-8" y="-46" width="16" height="20" fill="${c}"/><ellipse cx="0" cy="-8" rx="22" ry="5" fill="rgba(255,255,255,.12)"/></g>`;
+const BG={
+ shop:()=>svg('<rect width="800" height="500" fill="#2b1f18"/><rect y="360" width="800" height="140" fill="#17100c"/>'+[80,200,320,440].map((x,i)=>`<rect x="${x}" y="${150+i%2*40}" width="100" height="8" fill="#6b4a2a"/>`+vase(x+30,140+i%2*40,.9,['#7b4b2a','#2f5d73','#8c6a2f','#5a2b3a'][i])+vase(x+72,150+i%2*40,.6,'#a58b5a')).join('')+'<rect x="590" y="50" width="150" height="190" rx="4" fill="#1c3040"/><path d="M590 145H740M665 50V240" stroke="#0c1620" stroke-width="5"/><rect x="140" y="330" width="360" height="26" fill="#4a2f1b"/><rect x="170" y="356" width="14" height="120" fill="#3a2414"/><rect x="456" y="356" width="14" height="120" fill="#3a2414"/><circle cx="470" cy="290" r="110" fill="url(#gl)"/><rect x="462" y="300" width="16" height="30" fill="#c9a24b"/><ellipse cx="470" cy="296" rx="26" ry="14" fill="#e8b85c"/>'),
+ tea:()=>svg('<rect width="800" height="500" fill="#3a1d1a"/><rect y="370" width="800" height="130" fill="#1f110e"/>'+[120,400,680].map(x=>`<line x1="${x}" y1="0" x2="${x}" y2="70" stroke="#222"/><circle cx="${x}" cy="100" r="90" fill="url(#gl)"/><ellipse cx="${x}" cy="90" rx="22" ry="28" fill="#b8352a"/>`).join('')+'<rect x="80" y="330" width="260" height="16" fill="#5a3a22"/><rect x="480" y="330" width="260" height="16" fill="#5a3a22"/><rect x="100" y="346" width="12" height="100" fill="#42291a"/><rect x="310" y="346" width="12" height="100" fill="#42291a"/><rect x="500" y="346" width="12" height="100" fill="#42291a"/><rect x="710" y="346" width="12" height="100" fill="#42291a"/><ellipse cx="200" cy="308" rx="34" ry="24" fill="#8a5f3a"/><rect x="190" y="276" width="20" height="10" fill="#8a5f3a"/><path d="M234 300q30-6 18-26" stroke="#8a5f3a" stroke-width="7" fill="none"/>'),
+ theatre:()=>svg('<rect width="800" height="500" fill="#1b0f12"/><path d="M0 0H260Q180 250 150 500H0Z" fill="#7a1f26"/><path d="M800 0H540Q620 250 650 500H800Z" fill="#7a1f26"/><rect x="200" y="300" width="400" height="60" fill="#3a2418"/><path d="M400 0L260 300H540Z" fill="rgba(255,230,170,.1)"/>'+[0,1,2,3,4,5].map(i=>`<rect x="${20+i*130}" y="${400+i%2*18}" width="100" height="100" rx="30" fill="#2a0e14"/>`).join('')),
+ clinic:()=>svg('<rect width="800" height="500" fill="#26362f"/><rect y="380" width="800" height="120" fill="#141c19"/><rect x="60" y="90" width="300" height="260" fill="#1a2621"/>'+[0,1,2].map(r=>`<rect x="70" y="${130+r*76}" width="280" height="6" fill="#4a5a52"/>`+[0,1,2,3,4,5].map(i=>`<rect x="${86+i*44}" y="${96+r*76}" width="22" height="34" rx="4" fill="${['#8fb8a0','#c9a24b','#7a9ec2'][(i+r)%3]}" opacity=".8"/>`).join('')).join('')+'<rect x="480" y="60" width="200" height="14" fill="#2f7a55"/><rect x="570" y="40" width="20" height="60" fill="#2f7a55"/><rect x="450" y="320" width="300" height="24" fill="#5a4a38"/><circle cx="600" cy="240" r="120" fill="url(#gl)"/>'),
+ dock:()=>svg('<rect width="800" height="500" fill="url(#sk)"/><rect y="300" width="800" height="200" fill="#16303f"/>'+[0,1,2,3,4].map(i=>`<path d="M${i*180-40} ${330+i*30}q40-10 80 0t80 0" stroke="rgba(255,255,255,.12)" fill="none" stroke-width="3"/>`).join('')+'<rect x="0" y="380" width="520" height="22" fill="#5a3f26"/>'+[40,160,280,400].map(x=>`<rect x="${x}" y="380" width="14" height="90" fill="#3a2716"/>`).join('')+'<path d="M560 340h170l-26 36H586Z" fill="#3a2a1c"/><rect x="640" y="250" width="5" height="90" fill="#2a1d12"/><path d="M645 252l60 70h-60Z" fill="#8a7a5a"/><ellipse cx="400" cy="300" rx="460" ry="30" fill="rgba(200,220,235,.14)"/>'),
+ hq:()=>svg('<rect width="800" height="500" fill="#1f2b3a"/><rect y="390" width="800" height="110" fill="#111820"/><rect x="90" y="70" width="330" height="230" fill="#2e3b4a" stroke="#0e141b" stroke-width="6"/>'+[[130,120],[210,200],[300,150],[360,240],[180,260]].map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="7" fill="#c23a30"/>`).join('')+'<path d="M137 124L205 196L298 154L358 238M205 196L184 256" stroke="#c23a30" stroke-width="1.6" fill="none"/><rect x="460" y="330" width="280" height="26" fill="#4a3a2a"/><circle cx="560" cy="280" r="110" fill="url(#gl)"/><rect x="556" y="290" width="10" height="40" fill="#caa75a"/><ellipse cx="561" cy="288" rx="24" ry="12" fill="#e8b85c"/>'),
+ street:()=>svg('<rect width="800" height="500" fill="url(#sk)"/>'+[[0,120,150],[170,80,200],[400,140,170],[600,100,210]].map(b=>`<rect x="${b[0]}" y="${500-b[2]-70}" width="${b[1]+60}" height="${b[2]+70}" fill="#121a22"/>`).join('')+'<rect y="430" width="800" height="70" fill="#0d1319"/><circle cx="650" cy="250" r="140" fill="url(#gl)"/><rect x="646" y="250" width="8" height="190" fill="#222"/>')
+};
+const DRY={tea:1,theatre:1,clinic:1,hq:1};
+/* ---------- portraits ---------- */
+const PRT={
+ bao:{skin:'#dcae86',hair:'#1c1c1c',cloth:'#27384d',hat:'cap',st:1,coll:'#d9d6c8'},
+ khai:{skin:'#e3b98f',hair:'#2a1b14',cloth:'#3a3030',hat:'short',coll:'#cfc7b4'},
+ diep:{skin:'#efc9a4',hair:'#171212',cloth:'#2d5a4a',hat:'bob',lip:'#a52a35',coll:'#e8dcc0'},
+ hau:{skin:'#d9ab84',hair:'#8d8d90',cloth:'#222a33',hat:'short',gl:1,st:1,coll:'#e8e4d8'},
+ tu:{skin:'#d4a47e',hair:'#4a4a4c',cloth:'#6a4a32',hat:'bun'},
+ lam:{skin:'#e0b48c',hair:'#3a2a20',cloth:'#dfe4e6',hat:'short',gl:1,coll:'#cfd6d8'},
+ thu:{skin:'#efc9a4',hair:'#1a1414',cloth:'#e6ebea',hat:'nurse',coll:'#bcd0cc'},
+ sau:{skin:'#b98660',hair:'#222',cloth:'#5a4a36',hat:'non'},
+ ngo:{skin:'#d4a47e',hair:'#222',cloth:'#4a4034',hat:'beret',gl:1},
+ ly:{skin:'#e3b98f',hair:'#1c1c1c',cloth:'#7a2630',hat:'cap2',coll:'#d9d6c8'},
+ ban:{skin:'#d2a07a',hair:'#555',cloth:'#7a5a3a',hat:'bun'},
+ be:{skin:'#e0b48c',hair:'#2a1b14',cloth:'#5a6a74',hat:'beret'},
+ xe:{skin:'#b98660',hair:'#222',cloth:'#4a4a3a',hat:'non'}
+};
+function portrait(k){
+  const p=PRT[k];if(!p)return'';
+  let s='<svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">';
+  s+=`<path d="M6 300C6 232 50 212 100 212S194 232 194 300Z" fill="${p.cloth}"/>`;
+  if(p.coll)s+=`<path d="M78 214L100 248L122 214Z" fill="${p.coll}"/>`;
+  s+=`<rect x="87" y="186" width="26" height="34" fill="${p.skin}"/><ellipse cx="100" cy="150" rx="38" ry="46" fill="${p.skin}"/>`;
+  const h=p.hair;
+  if(p.hat==='short'||p.hat==='bun')s+=`<path d="M60 146C54 92 146 92 140 146C132 120 68 120 60 146Z" fill="${h}"/>`+(p.hat==='bun'?`<circle cx="100" cy="92" r="15" fill="${h}"/>`:'');
+  if(p.hat==='bob')s+=`<path d="M56 190C48 100 152 100 144 190L130 190C132 140 126 124 100 122C74 124 68 140 70 190Z" fill="${h}"/>`;
+  if(p.hat==='cap'||p.hat==='cap2')s+=`<path d="M58 124C62 78 138 78 142 124Z" fill="${p.hat==='cap'?'#1e2c3e':'#4a1a20'}"/><rect x="54" y="118" width="92" height="10" rx="3" fill="#10161e"/><circle cx="100" cy="104" r="6" fill="#d4aa55"/>`;
+  if(p.hat==='non')s+=`<path d="M26 128L100 48L174 128Z" fill="#c9b27a"/><path d="M26 128Q100 142 174 128" stroke="#8a7648" stroke-width="3" fill="none"/>`;
+  if(p.hat==='nurse')s+=`<path d="M64 118C68 90 132 90 136 118Z" fill="#f2f4f3"/><rect x="94" y="96" width="12" height="4" fill="#c23a30"/><rect x="98" y="92" width="4" height="12" fill="#c23a30"/>`;
+  if(p.hat==='beret')s+=`<ellipse cx="104" cy="106" rx="46" ry="16" fill="#3a3a44"/>`;
+  s+=`<circle cx="85" cy="152" r="3.2" fill="#1b1512"/><circle cx="115" cy="152" r="3.2" fill="#1b1512"/><path d="M76 142Q85 138 94 142M106 142Q115 138 124 142" stroke="#1b1512" stroke-width="2.4" fill="none"/>`;
+  if(p.gl)s+=`<circle cx="85" cy="152" r="12" fill="rgba(180,210,230,.12)" stroke="#2a2a2a" stroke-width="2.4"/><circle cx="115" cy="152" r="12" fill="rgba(180,210,230,.12)" stroke="#2a2a2a" stroke-width="2.4"/><path d="M97 152h6" stroke="#2a2a2a" stroke-width="2.4"/>`;
+  if(p.st)s+=`<path d="M82 172Q100 164 118 172Q100 178 82 172Z" fill="${h}"/>`;
+  s+=`<path d="M90 182Q100 188 110 182" stroke="${p.lip||'#7a3a2c'}" stroke-width="${p.lip?4:2.6}" fill="none" stroke-linecap="round"/></svg>`;
+  return s;
+}
+/* ---------- visual novel ---------- */
+let cur=null,tyT=null,tyI=0,typing=false,vnOn=false;
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>{t.hidden=true},2600)}
+function giveClue(id){if(!C[id]){C[id]=true;toast('Manh mối mới: '+CL[id].t)}}
+function go(id){
+  if(typeof id==='function')id=id();
+  if(id==='MAP')return toMap();
+  if(id==='BOOK')return openBook();
+  if(id==='ACCUSE')return openAcc();
+  const nd=N[id];if(!nd)return toMap();
+  cur=nd;vnOn=true;$('vn').hidden=false;
+  const text=typeof nd.t==='function'?nd.t():nd.t;
+  V[id]=true;
+  if(nd.clue)giveClue(nd.clue);
+  if(nd.set)F[nd.set]=true;
+  save();
+  const bgk=nd.bg||'street';
+  $('bg').innerHTML=BG[bgk]();$('bg').className=DRY[bgk]?'dry':'';
+  $('port').innerHTML=nd.w?portrait(nd.w):'';
+  $('nm').textContent=nd.w?NAMES[nd.w]:'';
+  $('tx').className=nd.w?'':'nar';
+  $('ch').innerHTML='';$('more').hidden=true;
+  startType(text);
+}
+function startType(s){
+  clearInterval(tyT);tyI=0;typing=true;const el=$('tx');el.textContent='';
+  tyT=setInterval(()=>{tyI+=2;el.textContent=s.slice(0,tyI);if(tyI>=s.length){finishType(s)}},16);
+  cur._s=s;
+}
+function finishType(s){
+  clearInterval(tyT);typing=false;$('tx').textContent=s;
+  const nd=cur;
+  if(nd.c){
+    const box=$('ch');box.innerHTML='';
+    nd.c.filter(o=>!o.if||o.if()).forEach((o,i)=>{
+      const b=document.createElement('button');b.type='button';b.className='ch';
+      const tg=typeof o.go==='function'?null:o.go;
+      if(tg&&V[tg]&&!/^(MAP|BOOK|ACCUSE|loc_)/.test(tg))b.className+=' done';
+      b.textContent=(i+1)+'. '+o.t;
+      b.addEventListener('click',e=>{e.stopPropagation();go(o.go)});
+      box.appendChild(b);
+    });
+  }else $('more').hidden=false;
+}
+function advance(){
+  if(!vnOn||!cur)return;
+  if(typing){finishType(cur._s);return}
+  if(cur.c)return;
+  if(cur.end)return showEnd(cur.end);
+  if(cur.nx)go(cur.nx);
+}
+$('vn').addEventListener('click',advance);
+$('vBook').addEventListener('click',e=>{e.stopPropagation();openBook()});
+
+/* ---------- case file ---------- */
+let tab='clues';
+function openBook(){$('book').hidden=false;renderBook()}
+function renderBook(){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  const el=$('bkBody');let h='';
+  if(tab==='clues'){
+    const ids=Object.keys(CL).filter(k=>C[k]);
+    h=ids.length?ids.map(k=>`<div class="item"><h4>${CL[k].t}</h4><p>${CL[k].d}</p></div>`).join(''):'<p class="empty">Chưa có manh mối nào. Hãy đến tiệm cổ vật ở phố phía trên để bắt đầu.</p>';
+  }else{
+    h=Object.keys(SUS).map(k=>{
+      const s=SUS[k],ls=Object.keys(CL).filter(c=>C[c]&&CL[c].who.includes(k));
+      return `<div class="item"><h4>${s.n}</h4><p>${s.r}</p>`+(ls.length?'<p style="margin-top:8px">'+ls.map(c=>`<span class="tag">${CL[c].t}</span>`).join(' ')+'</p>':'<p class="empty" style="margin-top:6px">Chưa có manh mối liên quan.</p>')+'</div>';
+    }).join('');
+  }
+  el.innerHTML=h;
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.t;renderBook()}));
+$('bkClose').addEventListener('click',()=>{$('book').hidden=true});
+$('bBook').addEventListener('click',openBook);
+
+/* ---------- accusation ---------- */
+let aSus=null,aSel=new Set();
+function openAcc(){aSus=null;aSel=new Set();$('acc').hidden=false;renderAcc()}
+function renderAcc(){
+  let h='<div class="sub">Ai là hung thủ?</div>'+Object.keys(SUS).map(k=>`<button type="button" class="card${aSus===k?' on':''}" data-s="${k}"><b>${SUS[k].n}</b><span>${SUS[k].r}</span></button>`).join('');
+  h+='<div class="sub" style="margin-top:16px">Chọn đúng 3 chứng cứ</div>';
+  const ids=Object.keys(CL).filter(k=>C[k]);
+  h+=ids.length?ids.map(k=>`<button type="button" class="card${aSel.has(k)?' on':''}" data-c="${k}"><b>${CL[k].t}</b><span>${CL[k].d}</span></button>`).join(''):'<p class="empty">Bạn chưa có chứng cứ nào.</p>';
+  $('acBody').innerHTML=h;
+  $('acHint').textContent='Đã chọn '+aSel.size+'/3 chứng cứ'+(aSus?'':' · chưa chọn nghi phạm');
+  $('acGo').disabled=!(aSus&&aSel.size===3);
+}
+$('acBody').addEventListener('click',e=>{
+  const b=e.target.closest('.card');if(!b)return;
+  if(b.dataset.s)aSus=b.dataset.s;
+  else{const k=b.dataset.c;if(aSel.has(k))aSel.delete(k);else if(aSel.size<3)aSel.add(k)}
+  renderAcc();
+});
+$('acClose').addEventListener('click',()=>{$('acc').hidden=true});
+$('acGo').addEventListener('click',()=>{
+  $('acc').hidden=true;
+  if(aSus==='hau'){
+    const n=[...aSel].filter(k=>KEY.includes(k)).length;
+    go(n>=3?'e_true1':'acc_insuff');
+  }else go(aSus==='khai'?'e_khai1':'e_diep1');
+});
+
+/* ---------- end ---------- */
+function showEnd(kind){
+  const ok=kind==='true';
+  $('enK').textContent=ok?'Vụ án đã khép':'Án oan';
+  $('enT').textContent=ok?'Công lý được thực thi':'Bạn đã buộc tội sai người';
+  $('enP').textContent=ok?'Bạn lần ra đúng hung thủ bằng những mảnh ghép rời rạc: độc dược, ngọc giả và đôi giày dính đất đỏ.':'Hung thủ thật vẫn ngoài kia. Hãy quay lại, hỏi kỹ hơn và đối chiếu lời khai trước khi buộc tội.';
+  $('enC').textContent=Object.keys(C).length+'/'+Object.keys(CL).length;
+  $('enS').textContent=KEY.filter(k=>C[k]).length+'/'+KEY.length;
+  $('enBack').hidden=ok;$('end').hidden=false;
+}
+$('enBack').addEventListener('click',()=>{$('end').hidden=true;go('loc_hq')});
+$('enNew').addEventListener('click',()=>{$('end').hidden=true;newGame()});
+
+/* ---------- world ---------- */
+const WW=1800,WH=1050;
+const cv=$('world'),ctx=cv.getContext('2d');
+let cw=0,ch=0,dpr=1,zoom=1,paused=true,T=0;
+const BLD=[
+ {x:120,y:130,w:260,h:210,c:'#3b4a5e',r:'#1d2733',d:[250,340],n:'Sở Cảnh Sát',go:'loc_hq'},
+ {x:520,y:150,w:250,h:190,c:'#5a4030',r:'#2d1f17',d:[645,340],n:'Tiệm Cổ Vật Lê Gia',go:'loc_shop'},
+ {x:900,y:150,w:240,h:180,c:'#6a3a30',r:'#331a16',d:[1020,330],n:'Quán trà Vọng Nguyệt',go:'loc_tea'},
+ {x:1300,y:120,w:300,h:220,c:'#5a2a38',r:'#2b121b',d:[1450,340],n:'Nhà hát',go:'loc_theatre'},
+ {x:480,y:730,w:260,h:150,c:'#3a5248',r:'#1b2924',d:[610,730],n:'Phòng khám Tống',go:'loc_clinic'},
+ {x:1200,y:730,w:240,h:130,c:'#5a4a36',r:'#2c2318',d:[1320,730],n:'Bến đò Hạ Lưu',go:'loc_dock'}
+];
+const NPC=[
+ {x:780,y:560,n:'Bà bán bánh',go:'amb_ban',c:'#8a5a3a',ph:0},
+ {x:1180,y:545,n:'Cậu bé bán báo',go:'amb_be',c:'#5a7a8a',ph:2},
+ {x:880,y:610,n:'Bác phu xe',go:'amb_xe',c:'#6a6a4a',ph:4}
+];
+const P={x:S.px,y:S.py,dir:1,ph:0,mv:false};
+const rain=[];for(let i=0;i<150;i++)rain.push({x:Math.random(),y:Math.random(),s:.6+Math.random()*.6});
+const puddles=[];for(let i=0;i<26;i++)puddles.push({x:60+Math.random()*1700,y:350+Math.random()*380,r:14+Math.random()*26});
+const lamps=[];for(let x=140;x<WW;x+=240){lamps.push([x,462]);lamps.push([x+110,660])}
+const cam={x:0,y:0,i:false};
+function resize(){const r=cv.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);cw=r.width;ch=r.height;cv.width=Math.max(1,Math.round(cw*dpr));cv.height=Math.max(1,Math.round(ch*dpr));zoom=Math.max(.6,Math.min(1.5,cw/560))}
+addEventListener('resize',resize);
+const keys={};
+addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(vnOn&&$('book').hidden&&$('acc').hidden&&$('end').hidden&&$('title').hidden){
+    if(k===' '||k==='enter'){e.preventDefault();advance();return}
+    if(/^[1-5]$/.test(k)){const b=$('ch').children[+k-1];if(b)b.click();return}
+  }
+  keys[k]=true;
+  if((k==='e'||k==='enter'||k===' ')&&!paused&&near)interact();
+  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)&&!paused)e.preventDefault();
+});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+const joy={on:false,id:null,ox:0,oy:0,x:0,y:0};
+cv.addEventListener('pointerdown',e=>{if(paused)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}const r=cv.getBoundingClientRect();joy.on=true;joy.id=e.pointerId;joy.ox=joy.x=e.clientX-r.left;joy.oy=joy.y=e.clientY-r.top});
+cv.addEventListener('pointermove',e=>{if(!joy.on||e.pointerId!==joy.id)return;const r=cv.getBoundingClientRect();joy.x=e.clientX-r.left;joy.y=e.clientY-r.top});
+const endJ=e=>{if(joy.on&&e.pointerId===joy.id)joy.on=false};
+cv.addEventListener('pointerup',endJ);cv.addEventListener('pointercancel',endJ);
+let near=null;
+function interact(){if(!near)return;const g=near.go;joy.on=false;paused=true;$('act').hidden=true;go(g)}
+$('act').addEventListener('click',interact);
+function toMap(){vnOn=false;cur=null;$('vn').hidden=true;paused=false;joy.on=false;P.y=Math.max(P.y,0);save()}
+function solid(o,r){
+  for(const b of BLD){
+    const l=b.x-r,rt=b.x+b.w+r,tp=b.y-r,bt=b.y+b.h+r;
+    if(o.x>l&&o.x<rt&&o.y>tp&&o.y<bt){const dl=o.x-l,dr=rt-o.x,dt=o.y-tp,db=bt-o.y,m=Math.min(dl,dr,dt,db);if(m===dl)o.x=l;else if(m===dr)o.x=rt;else if(m===dt)o.y=tp;else o.y=bt}
+  }
+}
+function objective(){
+  if(!V.loc_shop)return 'Đến Tiệm Cổ Vật Lê Gia ở phố phía trên để khám hiện trường.';
+  if(F.cup&&!C.poison)return 'Mang mẫu trà tới Sở Cảnh Sát cho pháp y Lâm.';
+  const left=BLD.filter(b=>!V[b.go]&&b.go!=='loc_hq').map(b=>b.n);
+  if(left.length)return 'Điều tra thêm: '+left.join(', ')+'.';
+  return 'Khi đã đủ chứng cứ, tới Sở Cảnh Sát để buộc tội.';
+}
+let lastObj='';
+function update(dt){
+  T+=dt;
+  if(!paused){
+    let ix=0,iy=0;
+    if(keys.a||keys.arrowleft)ix--;if(keys.d||keys.arrowright)ix++;if(keys.w||keys.arrowup)iy--;if(keys.s||keys.arrowdown)iy++;
+    let mag=1;
+    if(joy.on){const dx=joy.x-joy.ox,dy=joy.y-joy.oy,l=Math.hypot(dx,dy);if(l>6){ix=dx/l;iy=dy/l;mag=Math.min(1,l/50)}}
+    const L=Math.hypot(ix,iy);
+    if(L>0){P.x+=ix/L*mag*190*dt;P.y+=iy/L*mag*190*dt;if(Math.abs(ix)>.1)P.dir=ix>0?1:-1;P.ph+=dt*11*mag;P.mv=true}else P.mv=false;
+    P.x=Math.max(20,Math.min(WW-20,P.x));P.y=Math.max(40,Math.min(880,P.y));
+    solid(P,10);
+    let best=null,bd=82;
+    for(const b of BLD){const d=Math.hypot(P.x-b.d[0],P.y-b.d[1]);if(d<bd){bd=d;best={go:b.go,l:'Vào: '+b.n}}}
+    for(const q of NPC){const d=Math.hypot(P.x-q.x,P.y-q.y);if(d<bd){bd=d;best={go:q.go,l:'Nói chuyện: '+q.n}}}
+    near=best;
+    $('act').hidden=!best;if(best)$('act').textContent=best.l;
+  }else near=null;
+  const vw=cw/zoom,vh=ch/zoom;
+  const tx=vw>=WW?(WW-vw)/2:Math.max(0,Math.min(WW-vw,P.x-vw/2));
+  const ty=vh>=WH?(WH-vh)/2:Math.max(0,Math.min(WH-vh,P.y-vh/2));
+  if(!cam.i){cam.x=tx;cam.y=ty;cam.i=true}
+  cam.x+=(tx-cam.x)*Math.min(1,dt*7);cam.y+=(ty-cam.y)*Math.min(1,dt*7);
+  const o=paused?lastObj:objective();if(o!==lastObj){lastObj=o;$('objt').textContent=o}
+}
+function human(x,y,col,hat,dir,ph,mv,coat){
+  const b=mv?Math.sin(ph)*2:0;
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y+2,11,4,0,0,6.283);ctx.fill();
+  ctx.fillStyle=coat;ctx.beginPath();ctx.moveTo(x-9,y-4);ctx.lineTo(x-7,y-26+b);ctx.lineTo(x+7,y-26+b);ctx.lineTo(x+9,y-4);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#e3b98f';ctx.beginPath();ctx.arc(x,y-32+b,6.5,0,6.283);ctx.fill();
+  ctx.fillStyle=hat;ctx.beginPath();ctx.ellipse(x,y-36+b,10,3,0,0,6.283);ctx.fill();ctx.fillRect(x-6,y-43+b,12,7);
+  ctx.fillStyle=col;ctx.fillRect(x-6,y-37+b,12,2);
+}
+function txt(s,x,y,sz,fill){ctx.font='700 '+sz+'px "Be Vietnam Pro",system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.strokeStyle='rgba(8,10,14,.9)';ctx.lineJoin='round';ctx.strokeText(s,x,y);ctx.fillStyle=fill;ctx.fillText(s,x,y)}
+function draw(){
+  const s=dpr*zoom;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#0b0f14';ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.setTransform(s,0,0,s,-cam.x*s,-cam.y*s);
+  ctx.fillStyle='#161d25';ctx.fillRect(0,0,WW,WH);
+  ctx.fillStyle='#1d2630';ctx.fillRect(0,330,WW,410);
+  ctx.fillStyle='#0f1318';ctx.fillRect(0,470,WW,180);
+  ctx.fillStyle='rgba(212,170,85,.5)';for(let x=20;x<WW;x+=90)ctx.fillRect(x,556,46,4);
+  ctx.fillStyle='rgba(95,140,171,.12)';for(const p of puddles){ctx.beginPath();ctx.ellipse(p.x,p.y,p.r*1.6,p.r*.5,0,0,6.283);ctx.fill()}
+  ctx.fillStyle='#13303f';ctx.fillRect(0,900,WW,WH-900);
+  ctx.strokeStyle='rgba(150,190,215,.16)';ctx.lineWidth=2;
+  for(let r=0;r<4;r++){ctx.beginPath();for(let x=0;x<=WW;x+=30){const y=930+r*35+Math.sin(x*.03+T*1.2+r)*4;x?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
+  ctx.fillStyle='#4a3622';ctx.fillRect(1180,860,280,20);ctx.fillStyle='#33261a';for(let x=1190;x<1460;x+=50)ctx.fillRect(x,880,10,50);
+  ctx.fillStyle='#0b0f14';ctx.fillRect(0,880,WW,20);
+  /* buildings */
+  for(const b of BLD){
+    ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(b.x+8,b.y+b.h,b.w,10);
+    ctx.fillStyle=b.c;ctx.fillRect(b.x,b.y,b.w,b.h);
+    ctx.fillStyle=b.r;ctx.fillRect(b.x-8,b.y-14,b.w+16,34);
+    const cols=Math.max(2,Math.floor(b.w/80));
+    for(let i=0;i<cols;i++){const wx=b.x+16+i*(b.w-32)/cols+8,lit=(Math.sin(T*.7+i+b.x)>-.7);ctx.fillStyle=lit?'#f0c872':'#2a3340';ctx.fillRect(wx,b.y+46,34,38);ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(wx+16,b.y+46,2,38)}
+    ctx.fillStyle='#10151b';ctx.fillRect(b.d[0]-22,b.d[1]-60,44,60);ctx.fillStyle='#f0c872';ctx.fillRect(b.d[0]-18,b.d[1]-56,36,6);
+    txt(b.n,b.x+b.w/2,b.y+10,13,'#d4aa55');
+    if(b.go==='loc_shop'){ctx.strokeStyle='#e8c83a';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(b.x+60,b.y+b.h+12);ctx.lineTo(b.x+b.w-60,b.y+b.h+12);ctx.stroke();ctx.setLineDash([])}
+  }
+  /* lamps */
+  for(const l of lamps){const g=ctx.createRadialGradient(l[0],l[1]-34,2,l[0],l[1]-34,70);g.addColorStop(0,'rgba(255,205,120,.4)');g.addColorStop(1,'rgba(255,205,120,0)');ctx.fillStyle=g;ctx.fillRect(l[0]-70,l[1]-104,140,140);ctx.fillStyle='#2a2f36';ctx.fillRect(l[0]-2,l[1]-34,4,34);ctx.fillStyle='#ffd88a';ctx.beginPath();ctx.arc(l[0],l[1]-36,5,0,6.283);ctx.fill()}
+  /* people */
+  const list=[{y:P.y,f:()=>human(P.x,P.y,'#d4aa55','#2a2018',P.dir,P.ph,P.mv,'#6a4a30')}];
+  for(const q of NPC)list.push({y:q.y,f:()=>{human(q.x,q.y,'#8d99a6','#2a2a2a',1,T*2+q.ph,false,q.c);if(near&&near.go===q.go)txt(q.n,q.x,q.y-58,12,'#e6dfcd')}});
+  list.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
+  if(near&&!paused){const t=BLD.find(b=>b.go===near.go);if(t){ctx.fillStyle='#d4aa55';const y=t.d[1]-74+Math.sin(T*6)*4;ctx.beginPath();ctx.moveTo(t.d[0]-9,y-10);ctx.lineTo(t.d[0]+9,y-10);ctx.lineTo(t.d[0],y+4);ctx.fill()}}
+  /* rain + vignette (screen space) */
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.strokeStyle='rgba(170,200,225,.28)';ctx.lineWidth=1;ctx.beginPath();
+  for(const r of rain){r.y+=r.s*.012;r.x-=.002;if(r.y>1){r.y=0;r.x=Math.random()*1.2}const x=r.x*cw,y=r.y*ch;ctx.moveTo(x,y);ctx.lineTo(x-3,y+14)}
+  ctx.stroke();
+  const g=ctx.createRadialGradient(cw/2,ch/2,Math.min(cw,ch)*.3,cw/2,ch/2,Math.max(cw,ch)*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.55)');ctx.fillStyle=g;ctx.fillRect(0,0,cw,ch);
+  if(joy.on){const dx=joy.x-joy.ox,dy=joy.y-joy.oy,l=Math.hypot(dx,dy)||1,k=Math.min(1,44/l);ctx.fillStyle='rgba(255,255,255,.1)';ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(joy.ox,joy.oy,44,0,6.283);ctx.fill();ctx.stroke();ctx.fillStyle='rgba(212,170,85,.75)';ctx.beginPath();ctx.arc(joy.ox+dx*k,joy.oy+dy*k,19,0,6.283);ctx.fill()}
+}
+/* ---------- menu & flow ---------- */
+function newGame(){
+  S=fresh();bind();P.x=S.px;P.y=S.py;cam.i=false;$('title').hidden=true;$('book').hidden=true;$('acc').hidden=true;save();go('intro1');
+}
+let armed=false;
+$('tNew').addEventListener('click',()=>{
+  const b=$('tNew');
+  if(V.intro1&&!armed){armed=true;b.textContent='Bấm lần nữa để xóa tiến trình';setTimeout(()=>{armed=false;b.textContent='Bắt đầu vụ án mới'},3000);return}
+  armed=false;newGame();
+});
+$('tCont').addEventListener('click',()=>{$('title').hidden=true;if(vnOn){/* resume dialogue */}else paused=false});
+$('bMenu').addEventListener('click',()=>{paused=true;joy.on=false;save();showTitle()});
+function showTitle(){const has=!!V.intro1;$('tCont').hidden=!has;$('tNew').textContent=has?'Bắt đầu vụ án mới':'Bắt đầu vụ án';$('title').hidden=false}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+addEventListener('pagehide',save);
+resize();if('ResizeObserver' in window)new ResizeObserver(resize).observe(cv);
+showTitle();
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>
