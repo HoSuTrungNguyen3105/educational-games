@@ -73,9 +73,55 @@ export function pdfOpenError(err) {
 }
 
 /**
+ * Góc xoay bổ sung (delta) để chữ trên trang hiện thẳng đứng.
+ * `angles`: [{ deg, weight }] hướng dòng chữ trong không gian trang chưa
+ * xoay (deg = atan2(b, a) của transform, trục y hướng lên). Sau /Rotate
+ * (xoay thuận chiều kim đồng hồ) hướng chữ trên màn hình lệch đi; delta
+ * bù lại đúng phần lệch đó. Chỉ kết luận khi một hướng chính chiếm đa số
+ * rõ rệt — trang scan/ảnh không có lớp chữ thì delta = 0 (giữ /Rotate,
+ * người dùng vẫn bấm Xoay trang thủ công được).
+ */
+export function uprightDelta(rotate, angles) {
+  const buckets = { 0: 0, 90: 0, 180: 0, 270: 0 };
+  let total = 0;
+  for (const { deg, weight } of angles || []) {
+    if (!Number.isFinite(deg) || !(weight > 0)) continue;
+    const norm = ((deg % 360) + 360) % 360;
+    const snapped = (Math.round(norm / 90) * 90) % 360;
+    const diff = Math.min(Math.abs(norm - snapped), 360 - Math.abs(norm - snapped));
+    if (diff > 25) continue; // chữ chéo (watermark…) không tính
+    buckets[snapped] += weight;
+    total += weight;
+  }
+  if (!total) return 0;
+  const [domDeg, domWeight] = Object.entries(buckets)
+    .map(([d, w]) => [Number(d), w])
+    .sort((a, b) => b[1] - a[1])[0];
+  if (domWeight / total < 0.55) return 0;
+  return (((domDeg - (rotate || 0)) % 360) + 360) % 360;
+}
+
+async function pageAutoDelta(page, rotate) {
+  try {
+    const content = await page.getTextContent();
+    const angles = [];
+    for (const item of (content.items || []).slice(0, 600)) {
+      const text = typeof item?.str === "string" ? item.str.trim() : "";
+      if (!text) continue;
+      const [a, b] = item.transform || [1, 0];
+      angles.push({ deg: (Math.atan2(b, a) * 180) / Math.PI, weight: text.length });
+    }
+    return uprightDelta(rotate, angles);
+  } catch {
+    return 0;
+  }
+}
+
+/**
  * Mở bytes PDF → { pdfDoc, pages }.
- * `pages[i]`: { index, width, height, rotate } — width/height theo trang KHÔNG
- * xoay (đơn vị pt), rotate là góc xoay cố định sẵn có của trang (/Rotate).
+ * `pages[i]`: { index, width, height, rotate, autoDelta } — width/height theo
+ * trang KHÔNG xoay (đơn vị pt), rotate là /Rotate sẵn có, autoDelta là góc
+ * bù để nội dung hiện thẳng đứng ngay từ đầu (xem uprightDelta).
  */
 export async function openPdf(bytes) {
   const lib = await loadPdfJs();
@@ -90,11 +136,13 @@ export async function openPdf(bytes) {
   for (let i = 0; i < pdfDoc.numPages; i += 1) {
     const page = await pdfDoc.getPage(i + 1);
     const vp = page.getViewport({ scale: 1, rotation: 0 });
+    const rotate = page.rotate || 0;
     pages.push({
       index: i,
       width: vp.width,
       height: vp.height,
-      rotate: page.rotate || 0,
+      rotate,
+      autoDelta: await pageAutoDelta(page, rotate),
     });
   }
   return { pdfDoc, pages };

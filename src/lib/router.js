@@ -39,6 +39,7 @@ const ROUTES = [
   // Công cụ Chỉnh sửa PDF (xử lý 100% phía client): xem theo trang, thêm đối
   // tượng, rồi xuất file mới hậu tố -edited (file gốc không bị ghi đè).
   { name: "admin-pdf-editor", pattern: "/dashboard/pdf-editor" },
+  { name: "admin-pdf-editor-edit", pattern: "/dashboard/pdf-editor/edit/:fileId" },
   { name: "admin-game-config", pattern: "/dashboard/game-config" },
   // Cấu hình JSON riêng của game offline Vườn Thủ Hộ (plantvsanimal.html)
   { name: "admin-vth-config", pattern: "/dashboard/vth-config" },

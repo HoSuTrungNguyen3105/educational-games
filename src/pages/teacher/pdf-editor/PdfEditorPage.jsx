@@ -13,6 +13,7 @@
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowLeft,
   Bold,
   ChevronDown,
   ChevronLeft,
@@ -21,6 +22,7 @@ import {
   CircleQuestionMark,
   Eraser,
   FileDown,
+  FileText,
   Files,
   Highlighter,
   Image as ImageIcon,
@@ -88,6 +90,17 @@ import {
   withTextMetrics,
 } from "./model.js";
 import PageStage from "./PageStage.jsx";
+import { navigate } from "../../../lib/router.js";
+import {
+  fileFromEntry,
+  getPdfEntry,
+  handleFromDrop,
+  listPdfLibrary,
+  pickPdfWithHandle,
+  removePdfEntry,
+  savePdfToLibrary,
+  touchPdfEntry,
+} from "./pdfLibrary.js";
 import "./pdfEditor.css";
 
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
@@ -134,7 +147,7 @@ function PropRow({ label, children }) {
   );
 }
 
-export default function PdfEditorPage({ showToast }) {
+export default function PdfEditorPage({ showToast, fileId = null }) {
   const {
     doc, dirty, load, commit, live, snapshot, undo, redo, reset,
     markExported, canUndo, canRedo,
@@ -165,6 +178,8 @@ export default function PdfEditorPage({ showToast }) {
   // font PDF. Nằm NGOÀI doc snapshot để lịch sử undo không phình theo bytes font.
   const [srcFonts, setSrcFonts] = useState(null);
   const [exporting, setExporting] = useState(false);
+  const [library, setLibrary] = useState([]);
+  const [needPermEntry, setNeedPermEntry] = useState(null);
   const [helpOpen, setHelpOpen] = useState(false);
 
   const pdfRef = useRef(null);
@@ -283,9 +298,17 @@ export default function PdfEditorPage({ showToast }) {
         fileName: file.name,
         pages,
         order: pages.map((p) => p.index),
-        deltas: {},
+        // Trang nằm ngang/ngược: bù góc theo hướng chữ ngay từ đầu.
+        deltas: Object.fromEntries(
+          pages.filter((pg) => pg.autoDelta).map((pg) => [pg.index, pg.autoDelta]),
+        ),
         objects: [],
       });
+      const autoRotated = pages.filter((pg) => pg.autoDelta).length;
+      if (autoRotated) {
+        showToast(`Đã tự xoay ${autoRotated} trang về đúng chiều thẳng.`, "info");
+      }
+      if (fileId) touchPdfEntry(fileId, { pageCount: pages.length }).catch(() => {});
       setPageIndex(0);
       setPageInput("1");
       setSelectedId(null);
@@ -306,17 +329,121 @@ export default function PdfEditorPage({ showToast }) {
     }
   };
 
+  /* Import: lưu vào thư viện trên máy rồi sang URL editor riêng
+   * (#/dashboard/pdf-editor/edit/:id) — lần sau bấm card là mở lại. */
+  const importAndOpen = async (file, handle = null) => {
+    if (!file) return;
+    if (
+      dirty &&
+      !window.confirm("Bạn có thay đổi chưa xuất. Mở file khác sẽ bỏ các thao tác này. Tiếp tục?")
+    ) {
+      return;
+    }
+    const invalid = validatePdfFile(file);
+    if (invalid) {
+      setStatus("error");
+      setError(invalid);
+      return;
+    }
+    try {
+      const entry = await savePdfToLibrary(file, handle);
+      navigate(`/dashboard/pdf-editor/edit/${entry.id}`);
+    } catch {
+      showToast("Không lưu được vào thư viện trên máy — mở trực tiếp file này.", "info");
+      openFile(file);
+    }
+  };
+
+  const pickPdf = async () => {
+    try {
+      const picked = await pickPdfWithHandle();
+      if (picked) {
+        importAndOpen(picked.file, picked.handle);
+        return;
+      }
+    } catch (err) {
+      if (err?.name === "AbortError") return; // người dùng huỷ chọn
+    }
+    pdfInputRef.current?.click();
+  };
+
   const handlePdfInput = (e) => {
     const file = e.target.files?.[0];
     e.target.value = "";
-    if (file) openFile(file);
+    if (file) importAndOpen(file);
   };
 
-  const handleDrop = (e) => {
+  const handleDrop = async (e) => {
     e.preventDefault();
     setDragOver(false);
     const file = e.dataTransfer?.files?.[0];
-    if (file) openFile(file);
+    if (!file) return;
+    importAndOpen(file, await handleFromDrop(e.dataTransfer));
+  };
+
+  /* Thư viện file đã import (trang import) */
+  const refreshLibrary = () => {
+    listPdfLibrary().then(setLibrary).catch(() => setLibrary([]));
+  };
+  useEffect(() => {
+    if (!fileId) refreshLibrary();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fileId]);
+
+  const deleteLibraryEntry = (entry) => {
+    askConfirm({
+      title: "Xoá khỏi thư viện",
+      message: `Bỏ “${entry.name}” khỏi danh sách đã import? File gốc trên máy không bị xoá.`,
+      confirmLabel: "Xoá khỏi thư viện",
+      onConfirm: async () => {
+        await removePdfEntry(entry.id).catch(() => {});
+        refreshLibrary();
+        showToast("Đã bỏ file khỏi thư viện.", "success");
+      },
+    });
+  };
+
+  /* URL editor: nạp file từ thư viện theo :fileId */
+  useEffect(() => {
+    if (!fileId) return undefined;
+    let cancelled = false;
+    (async () => {
+      setStatus("loading");
+      const entry = await getPdfEntry(fileId).catch(() => null);
+      if (cancelled) return;
+      if (!entry) {
+        setStatus("error");
+        setError("Không tìm thấy file này trong thư viện trên máy. Hãy import lại từ trang Chỉnh sửa PDF.");
+        return;
+      }
+      const got = await fileFromEntry(entry);
+      if (cancelled) return;
+      if (got.needPermission) {
+        setNeedPermEntry(entry);
+        setStatus("idle");
+        return;
+      }
+      if (got.missing || !got.file) {
+        setStatus("error");
+        setError(`Không mở được “${entry.name}” — file trên máy có thể đã bị xoá hoặc di chuyển. Hãy import lại.`);
+        return;
+      }
+      openFile(got.file);
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fileId]);
+
+  const grantAndOpen = async () => {
+    if (!needPermEntry) return;
+    const got = await fileFromEntry(needPermEntry, { requestPermission: true });
+    if (got.file) {
+      setNeedPermEntry(null);
+      openFile(got.file);
+    } else {
+      setStatus("error");
+      setError(`Chưa được cấp quyền đọc “${needPermEntry.name}” trên máy.`);
+    }
   };
 
   // Đóng tài liệu khi rời trang (giải phóng worker + canvas).
@@ -927,7 +1054,22 @@ export default function PdfEditorPage({ showToast }) {
     />
   );
 
-  const header = (
+  const header = fileId ? (
+    <div className="edu-pdf-fullhead">
+      <button type="button" className="edu-pdf-btn" onClick={() => navigate("/dashboard/pdf-editor")}>
+        <ArrowLeft /><span>Thư viện PDF</span>
+      </button>
+      <span className="edu-pdf-fullhead-name" title={fileName}>{fileName || "Chỉnh sửa PDF"}</span>
+      <button type="button" className="edu-pdf-btn" onClick={() => setHelpOpen(true)}>
+        <CircleQuestionMark /><span>Hướng dẫn</span>
+      </button>
+      {status === "ready" && (
+        <button type="button" className="edu-pdf-btn edu-pdf-btn--primary" onClick={handleExport} disabled={exporting}>
+          <FileDown /><span>{exporting ? "Đang xuất..." : "Xuất PDF"}</span>
+        </button>
+      )}
+    </div>
+  ) : (
     <ManagementHeader
       title="Chỉnh sửa PDF"
       subtitle="Tải tài liệu lên, sửa chữ hoặc thêm đối tượng rồi xuất file PDF mới — file gốc không bị thay đổi."
@@ -950,7 +1092,7 @@ export default function PdfEditorPage({ showToast }) {
     </ManagementHeader>
   );
 
-  if (status === "idle" || status === "error") {
+  if (!fileId && (status === "idle" || status === "error")) {
     return (
       <>
         {header}
@@ -981,12 +1123,46 @@ export default function PdfEditorPage({ showToast }) {
           <button
             type="button"
             className="edu-pdf-btn edu-pdf-btn--primary"
-            onClick={() => pdfInputRef.current?.click()}
+            onClick={pickPdf}
           >
             Chọn file PDF
           </button>
           {pdfInput}
         </div>
+        {library.length > 0 && (
+          <section className="edu-pdf-library">
+            <h3 className="edu-pdf-library-title">File đã import trên máy này</h3>
+            <p className="edu-pdf-library-sub">
+              Bấm vào file để mở lại ngay — trình duyệt giữ quyền truy cập file trên máy
+              (không tải lên server). File gốc không bị thay đổi.
+            </p>
+            <div className="edu-pdf-library-grid">
+              {library.map((entry) => (
+                <article key={entry.id} className="edu-pdf-filecard"
+                  onClick={() => navigate(`/dashboard/pdf-editor/edit/${entry.id}`)}
+                  title={`Mở ${entry.name}`}>
+                  <FileText className="edu-pdf-filecard-icon" />
+                  <div className="edu-pdf-filecard-main">
+                    <p className="edu-pdf-filecard-name">{entry.name}</p>
+                    <p className="edu-pdf-filecard-meta">
+                      {formatSize(entry.size)}
+                      {entry.pageCount ? ` · ${entry.pageCount} trang` : ""}
+                      {" · "}{new Date(entry.lastOpenedAt || entry.addedAt).toLocaleDateString("vi-VN")}
+                    </p>
+                    <p className="edu-pdf-filecard-src">
+                      {entry.handle ? "File trên máy tính này" : "Bản sao lưu trong trình duyệt"}
+                    </p>
+                  </div>
+                  <button type="button" className="edu-pdf-filecard-del" title="Bỏ khỏi thư viện"
+                    aria-label={`Bỏ ${entry.name} khỏi thư viện`}
+                    onClick={(e) => { e.stopPropagation(); deleteLibraryEntry(entry); }}>
+                    <Trash2 />
+                  </button>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
         <div className="edu-pdf-quickhelp">
           <p>
             <Info /> Công cụ cho phép <b>bôi đen chữ gốc</b> ngay trên trang (như trình xem PDF
@@ -995,18 +1171,40 @@ export default function PdfEditorPage({ showToast }) {
             xoá / sắp xếp trang; rồi xuất file PDF mới. File gốc trên máy bạn không bị thay đổi.
           </p>
         </div>
+        <ConfirmModal {...confirmProps} />
       </>
     );
   }
 
-  if (status === "loading") {
+  if (status !== "ready") {
     return (
-      <>
+      <div className="edu-admin edu-pdf-fullwrap">
         {header}
         <div className="edu-pdf-center">
-          <Loader label="Đang mở tài liệu PDF..." />
+          {needPermEntry ? (
+            <div className="edu-pdf-perm">
+              <FileText />
+              <p>Trình duyệt cần bạn cấp lại quyền đọc <b>{needPermEntry.name}</b> trên máy để mở file này.</p>
+              <button type="button" className="edu-pdf-btn edu-pdf-btn--primary" onClick={grantAndOpen}>
+                Cấp quyền và mở file
+              </button>
+            </div>
+          ) : status === "error" ? (
+            <div className="edu-pdf-alert" role="alert">
+              <TriangleAlert />
+              <div className="min-w-0">
+                <p className="edu-pdf-alert-title">Không mở được tài liệu</p>
+                <p className="edu-pdf-alert-text">{error}</p>
+              </div>
+              <button type="button" className="edu-pdf-btn" onClick={() => navigate("/dashboard/pdf-editor")}>
+                Về thư viện PDF
+              </button>
+            </div>
+          ) : (
+            <Loader label="Đang mở tài liệu PDF..." />
+          )}
         </div>
-      </>
+      </div>
     );
   }
 
@@ -1017,10 +1215,9 @@ export default function PdfEditorPage({ showToast }) {
   ];
 
   return (
-    <>
+    <div className="edu-admin edu-pdf-fullwrap">
       {header}
-
-      <div className="edu-pdf-editor">
+      <div className="edu-pdf-editor edu-pdf-editor--full">
         {/* ── Thanh công cụ ─────────────────────────────────────────────── */}
         <div className="edu-pdf-toolbar">
           <div className="edu-pdf-toolgroup">
@@ -1041,7 +1238,7 @@ export default function PdfEditorPage({ showToast }) {
               Icon={Upload}
               label="Mở file khác"
               title="Chọn một file PDF khác (các thay đổi chưa xuất sẽ bị bỏ)"
-              onClick={() => pdfInputRef.current?.click()}
+              onClick={pickPdf}
             />
             <span className="edu-pdf-sep" />
             <ToolButton Icon={Undo2} label="Hoàn tác" title="Ctrl+Z" onClick={undo} disabled={!canUndo} />
@@ -1288,7 +1485,7 @@ export default function PdfEditorPage({ showToast }) {
       )}
 
       <ConfirmModal {...confirmProps} />
-    </>
+    </div>
   );
 
   /* ── Panel bên phải ──────────────────────────────────────────────────── */

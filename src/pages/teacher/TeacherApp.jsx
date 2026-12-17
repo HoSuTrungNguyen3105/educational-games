@@ -68,7 +68,7 @@ const TeacherSupportTickets = lazy(ADMIN_PAGE_IMPORTERS['admin-teacher-support']
  * Danh sách (…/ai-lesson-creator, …/documents) vẫn nằm trong TeacherLayout
  * như cũ. "admin-studio-edit" là route cũ của editor — giữ trong set để
  * link cũ mở vào không nháy layout trước khi effect bên dưới thay URL. */
-const STANDALONE_EDITORS = new Set(["admin-lesson-creator-edit", "admin-studio-edit", "admin-document-edit"]);
+const STANDALONE_EDITORS = new Set(["admin-lesson-creator-edit", "admin-studio-edit", "admin-document-edit", "admin-pdf-editor-edit"]);
 
 export default function TeacherApp({ user, route, onLogout, showToast, toast }) {
   const [refreshFlag, setRefreshFlag] = useState(0);
@@ -161,6 +161,7 @@ export default function TeacherApp({ user, route, onLogout, showToast, toast }) 
         {page === "admin-document-templates" && <DocumentTemplates showToast={showToast} />}
         {page === "admin-document-edit" && <DocumentStudioEditor key={route.params.documentId} documentId={route.params.documentId} showToast={showToast} />}
         {page === "admin-pdf-editor" && <PdfEditorPage showToast={showToast} />}
+        {page === "admin-pdf-editor-edit" && <PdfEditorPage key={route.params.fileId} fileId={route.params.fileId} showToast={showToast} />}
         {page === "admin-game-config" && <GameConfigEditor key={refreshFlag} showToast={showToast} />}
         {page === "admin-vth-config" && <VthConfigManagement showToast={showToast} />}
         {page === "admin-settings" && <AdminSettings user={user} showToast={showToast} />}
