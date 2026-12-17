@@ -801,3 +801,56 @@
   .edu-pdf-zoom { min-width: 40px; }
   .edu-pdf-btn { padding: 6px 9px; font-size: 12.5px; }
 }
+
+/* ── Thư viện file đã import (trang import) ────────────────────────────── */
+.edu-pdf-library { margin-top: 14px; }
+.edu-pdf-library-title { margin: 0 0 2px; font-size: 15px; font-weight: 700; color: var(--edu-text); }
+.edu-pdf-library-sub { margin: 0 0 10px; font-size: 12.5px; color: var(--edu-muted); }
+.edu-pdf-library-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+.edu-pdf-filecard {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px; cursor: pointer;
+  background: var(--edu-panel); border: 1px solid var(--edu-line); border-radius: 6px;
+}
+.edu-pdf-filecard:hover { border-color: var(--edu-blue); }
+.edu-pdf-filecard-icon { width: 28px; height: 28px; flex: 0 0 28px; color: #b32d2e; }
+.edu-pdf-filecard-main { flex: 1 1 auto; min-width: 0; }
+.edu-pdf-filecard-name {
+  margin: 0; font-size: 13px; font-weight: 600; color: var(--edu-text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.edu-pdf-filecard-meta { margin: 2px 0 0; font-size: 12px; color: var(--edu-muted); }
+.edu-pdf-filecard-src { margin: 2px 0 0; font-size: 11.5px; color: var(--edu-blue); }
+.edu-pdf-filecard-del {
+  flex: 0 0 auto; padding: 4px; background: transparent; border: 0;
+  border-radius: 4px; color: var(--edu-muted); cursor: pointer;
+}
+.edu-pdf-filecard-del svg { width: 15px; height: 15px; display: block; }
+.edu-pdf-filecard-del:hover { color: #b32d2e; background: var(--edu-canvas); }
+
+/* ── Editor full trang (route /edit/:fileId, không sidebar) ────────────── */
+.edu-pdf-fullwrap {
+  display: flex; flex-direction: column; gap: 10px;
+  height: 100dvh; min-height: 0; padding: 10px 12px; box-sizing: border-box;
+}
+.edu-pdf-fullhead { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.edu-pdf-fullhead-name {
+  flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 700; color: var(--edu-text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.edu-pdf-editor--full { flex: 1 1 auto; min-height: 0; }
+.edu-pdf-editor--full .edu-pdf-body { flex: 1 1 auto; min-height: 0; }
+.edu-pdf-editor--full .edu-pdf-stage { max-height: none; min-height: 0; }
+.edu-pdf-editor--full .edu-pdf-side { min-height: 0; }
+.edu-pdf-editor--full .edu-pdf-panel { flex: 1 1 auto; max-height: none; min-height: 0; }
+.edu-pdf-fullwrap .edu-pdf-center { flex: 1 1 auto; min-height: 0; }
+.edu-pdf-perm {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  max-width: 440px; text-align: center; font-size: 13px; color: var(--edu-text);
+}
+.edu-pdf-perm svg { width: 36px; height: 36px; color: #b32d2e; }
+.edu-pdf-perm p { margin: 0; line-height: 1.55; }
