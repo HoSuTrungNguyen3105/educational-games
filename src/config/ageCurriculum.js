@@ -25,7 +25,7 @@ export const CURRICULUM_BY_GRADE = {
   2: {
     focus: "Cộng trừ trong 100, ghi nhớ có chủ đích, tập đọc hiểu câu ngắn.",
     topics: [
-      { icon: "➕", name: "Cộng trừ trong 100", sub: "Toán", gameId: "kids-spreadsheet" },
+      { icon: "➕", name: "Cộng trừ trong 100", sub: "Toán", gameId: "math" },
       { icon: "🃏", name: "Ghép cặp hình", sub: "Trí nhớ", gameId: "memory" },
       { icon: "🌱", name: "Tìm cặp theo chủ đề", sub: "Quan sát", gameId: "garden-pairs" },
     ],

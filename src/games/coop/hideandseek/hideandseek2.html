@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Trốn tìm mê cung</title>
+<meta name="claude:search" content="Game trốn tìm trong mê cung nhìn từ trên xuống, ba nhân vật P1, P2, P3 luân phiên làm người tìm. Mê cung, xu vàng và vật phẩm tàng hình được tạo ngẫu nhiên mỗi vòng. Chơi với máy hoặc 2 người, có điều khiển cảm ứng. Giao diện tường xanh lá nổi khối trên nền băng xanh, giống các game party như Stumble Guys.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--sky1:#8cf0ee;--sky2:#35b6d6;--cry:rgba(255,255,255,.2);--ink:#fff;--stroke:#1b6a80;--panel:#ffffff;--panel-ink:#173a44;--btn:#ffb800;--btn-ink:#3a2600;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky1:#1c5c78;--sky2:#0b2a44;--cry:rgba(160,220,255,.1);--stroke:#06121f;--panel:#12303d;--panel-ink:#e6f6fb}}
+:root[data-theme="dark"]{--sky1:#1c5c78;--sky2:#0b2a44;--cry:rgba(160,220,255,.1);--stroke:#06121f;--panel:#12303d;--panel-ink:#e6f6fb}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:800 20px/1.15 "Baloo 2",system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(160deg,var(--sky1),var(--sky2));overflow-x:hidden;user-select:none;-webkit-user-select:none}
+.cry{position:fixed;background:var(--cry);pointer-events:none}
+.c1{left:-5%;top:8%;width:38vw;height:40vh;clip-path:polygon(0 30%,60% 0,100% 55%,40% 100%)}
+.c2{right:-6%;top:30%;width:34vw;height:46vh;clip-path:polygon(30% 0,100% 40%,70% 100%,0 60%)}
+.c3{left:6%;bottom:-6%;width:30vw;height:34vh;clip-path:polygon(0 40%,70% 0,100% 70%,30% 100%)}
+.c4{right:12%;top:-6%;width:26vw;height:26vh;clip-path:polygon(0 60%,50% 0,100% 50%,60% 100%)}
+.wrap{position:relative;max-width:600px;margin:0 auto;padding:10px 10px 18px}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.hud.bot{margin-top:4px}
+.pl,.mid{-webkit-text-stroke:5px var(--stroke);paint-order:stroke fill;display:flex;align-items:center;gap:6px;font-size:1.5rem}
+.pl.r{flex-direction:row-reverse}
+.pl.seek::after{content:"🔎";-webkit-text-stroke:0;font-size:1.1rem}
+.mid{font-size:1.2rem;text-align:center;line-height:1}
+.mid .clk{font-size:2.2rem;-webkit-text-stroke:0}
+.coin{display:inline-block;width:1.1em;height:1.1em;border-radius:50%;background:radial-gradient(circle,#ffe36b 50%,#f0b400 55%);border:3px solid #c88400;-webkit-text-stroke:0}
+.stage{position:relative}
+canvas{display:block;width:100%;height:auto;touch-action:none;filter:drop-shadow(0 10px 14px rgba(0,40,70,.3))}
+#bn{position:absolute;left:0;right:0;top:44%;text-align:center;font-size:1.8rem;-webkit-text-stroke:6px var(--stroke);paint-order:stroke fill;pointer-events:none}
+#ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(10,50,70,.45);border-radius:14px}
+#ov[hidden]{display:none}
+.card{background:var(--panel);color:var(--panel-ink);border-radius:26px;padding:20px 18px;width:100%;max-width:360px;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.2)}
+.card h1{margin:0 0 6px;font-size:2.2rem;line-height:1}
+.card p{margin:4px 0 10px;font-size:.9rem;font-weight:600;opacity:.8}
+.btn{font:inherit;font-size:1.1rem;border:0;border-radius:16px;padding:10px 18px;margin:4px;background:var(--btn);color:var(--btn-ink);cursor:pointer;box-shadow:0 4px 0 #b57d00}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b57d00}
+.btn.alt{background:transparent;color:var(--panel-ink);border:3px solid currentColor;box-shadow:none;opacity:.55}
+.btn.alt.on{opacity:1;border-color:var(--btn)}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.rank{display:flex;justify-content:space-between;align-items:center;font-size:1.1rem;padding:4px 10px;margin:4px 0;border-radius:12px;background:rgba(127,127,127,.15)}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="cry c1"></div><div class="cry c2"></div><div class="cry c3"></div><div class="cry c4"></div>
+<div class="wrap">
+  <div class="hud">
+    <div class="pl" id="h0">P1 <i class="coin"></i><b>0</b></div>
+    <div class="mid"><span class="clk">⏱️</span><div>VÒNG <span id="rd">1</span><br><span id="tm">0:45</span></div></div>
+    <div class="pl r" id="h1">P2 <i class="coin"></i><b>0</b></div>
+  </div>
+  <div class="stage">
+    <canvas id="cv"></canvas>
+    <div id="bn"></div>
+    <div id="ov"></div>
+  </div>
+  <div class="hud bot"><div class="pl" id="h2">P3 <i class="coin"></i><b>0</b></div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
+const N=8,CS=64,OFF=26,T=10,R=11,SZ=580,AR=N*CS,COL=["#3d9bff","#ff4558","#a463ff"];
+const cv=$("cv"),cx=cv.getContext("2d");cv.width=cv.height=SZ;
+let open,walls,coins,pups,seeker,phase="menu",timer=45,freeze=0,round=0,mode="cpu",last=0,tv=[0,0],t0=null;
+const P=[0,1,2].map(i=>({i,coins:0,x:0,y:0,h:-1}));
+const keys={};
+addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=1;if(e.key.startsWith("Arrow"))e.preventDefault()});
+addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=0});
+cv.addEventListener("pointerdown",e=>{t0=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",e=>{if(!t0)return;const dx=e.clientX-t0[0],dy=e.clientY-t0[1],l=Math.hypot(dx,dy);tv=l>8?[dx/l,dy/l]:[0,0]});
+const up=()=>{t0=null;tv=[0,0]};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+
+const nbrs=c=>{const x=c%N,y=c/N|0,a=[];if(x>0)a.push(c-1);if(x<N-1)a.push(c+1);if(y>0)a.push(c-N);if(y<N-1)a.push(c+N);return a};
+const cc=c=>[OFF+(c%N)*CS+CS/2,OFF+(c/N|0)*CS+CS/2];
+const cell=e=>Math.min(N-1,Math.max(0,((e.x-OFF)/CS)|0))+N*Math.min(N-1,Math.max(0,((e.y-OFF)/CS)|0));
+function gen(){
+  const o=Array.from({length:N*N},()=>[]),seen=new Set([0]),st=[0];
+  while(st.length){const c=st[st.length-1],nb=nbrs(c).filter(n=>!seen.has(n));
+    if(!nb.length){st.pop();continue}
+    const n=nb[rnd(nb.length)];o[c].push(n);o[n].push(c);seen.add(n);st.push(n)}
+  for(let k=0;k<16;k++){const c=rnd(N*N),nb=nbrs(c),n=nb[rnd(nb.length)];if(!o[c].includes(n)){o[c].push(n);o[n].push(c)}}
+  return o}
+function build(){
+  walls=[];
+  for(let c=0;c<N*N;c++){const x=c%N,y=c/N|0;
+    if(x<N-1&&!open[c].includes(c+1))walls.push({x:OFF+(x+1)*CS-T/2,y:OFF+y*CS-T/2,w:T,h:CS+T});
+    if(y<N-1&&!open[c].includes(c+N))walls.push({x:OFF+x*CS-T/2,y:OFF+(y+1)*CS-T/2,w:CS+T,h:T})}
+  walls.push({x:OFF-16,y:OFF-16,w:AR+32,h:16},{x:OFF-16,y:OFF+AR,w:AR+32,h:16},{x:OFF-16,y:OFF-16,w:16,h:AR+32},{x:OFF+AR,y:OFF-16,w:16,h:AR+32});
+}
+function bfs(s){const d=new Array(N*N).fill(99);d[s]=0;const q=[s];
+  for(let i=0;i<q.length;i++){const c=q[i];for(const n of open[c])if(d[n]>d[c]+1){d[n]=d[c]+1;q.push(n)}}return d}
+function step(f,t){if(f===t)return t;const d=bfs(t);return open[f].reduce((a,b)=>d[b]<d[a]?b:a)}
+function hit(x,y){for(const w of walls){const nx=Math.max(w.x,Math.min(x,w.x+w.w)),ny=Math.max(w.y,Math.min(y,w.y+w.h));if((x-nx)**2+(y-ny)**2<R*R)return 1}return 0}
+function move(e,dx,dy){if(!hit(e.x+dx,e.y))e.x+=dx;if(!hit(e.x,e.y+dy))e.y+=dy}
+const d2=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2;
+
+function startRound(){
+  open=gen();build();
+  seeker=P[[2,0,1][round%3]];
+  const mid=(N/2-1)*N+N/2,[sx,sy]=cc(mid);seeker.x=sx;seeker.y=sy;
+  const d=bfs(mid),far=[...Array(N*N).keys()].filter(c=>d[c]>=4);
+  P.forEach(p=>{if(p!==seeker){const c=far.splice(rnd(far.length),1)[0],[x,y]=cc(c);p.x=x;p.y=y}
+    Object.assign(p,{caged:false,invis:0,imm:0,think:0,goal:null,next:null,tgt:null,aim:null})});
+  const sp=()=>{const c=rnd(N*N);return{x:OFF+(c%N)*CS+14+rnd(CS-28),y:OFF+(c/N|0)*CS+14+rnd(CS-28)}};
+  coins=Array.from({length:16},sp);pups=Array.from({length:2},sp);
+  timer=45;freeze=3;
+}
+function input(h){
+  let x=0,y=0;
+  const k=(a,b)=>keys[a]||keys[b];
+  if(h===0){x=(k("d",mode==="cpu"?"arrowright":"d")?1:0)-(k("a",mode==="cpu"?"arrowleft":"a")?1:0);
+    y=(k("s",mode==="cpu"?"arrowdown":"s")?1:0)-(k("w",mode==="cpu"?"arrowup":"w")?1:0);
+    if(!x&&!y)return tv}
+  else{x=(keys.arrowright?1:0)-(keys.arrowleft?1:0);y=(keys.arrowdown?1:0)-(keys.arrowup?1:0)}
+  const l=Math.hypot(x,y)||1;return[x/l,y/l]}
+function ai(e,dt){
+  e.think-=dt;
+  if(e.think<=0){e.think=.25;const c=cell(e);e.aim=null;
+    if(e===seeker){
+      const vis=P.filter(p=>p!==e&&!p.caged&&(p.invis<=0||Math.abs(cell(p)%N-c%N)+Math.abs((cell(p)/N|0)-(c/N|0))<=1));
+      if(vis.length){const d=bfs(c);vis.sort((a,b)=>d[cell(a)]-d[cell(b)]);e.tgt=vis[0];e.goal=cell(vis[0])}
+      else{e.tgt=null;if(e.goal==null||c===e.goal)e.goal=rnd(N*N)}
+      e.next=e.tgt&&cell(e.tgt)===c?null:step(c,e.goal);
+    }else{
+      const sd=bfs(cell(seeker));
+      if(sd[c]<=3){e.next=open[c].concat([c]).reduce((a,b)=>sd[b]>sd[a]?b:a)}
+      else{
+        const mate=P.find(p=>p!==e&&p!==seeker&&p.caged);let goal=null;
+        if(mate&&sd[cell(mate)]>3){goal=cell(mate);if(goal===c)e.aim=mate}
+        else{const d=bfs(c);let best=99;
+          [...coins,...pups].forEach(k=>{const kc=cell(k);if(d[kc]<best){best=d[kc];goal=kc;if(kc===c)e.aim=k}})}
+        e.next=goal==null?c:step(c,goal)}}}
+  let tx,ty;
+  if(e===seeker&&e.tgt&&e.next==null){tx=e.tgt.x;ty=e.tgt.y}
+  else if(e.aim){tx=e.aim.x;ty=e.aim.y}
+  else if(e.next!=null)[tx,ty]=cc(e.next);else return[0,0];
+  const dx=tx-e.x,dy=ty-e.y,l=Math.hypot(dx,dy);return l<2?[0,0]:[dx/l,dy/l]}
+
+function update(dt){
+  if(freeze>0)freeze-=dt;
+  timer-=dt;
+  for(const e of P){
+    e.invis=Math.max(0,e.invis-dt);e.imm=Math.max(0,e.imm-dt);
+    if(e.caged||(e===seeker&&freeze>0))continue;
+    const v=e.h>=0?input(e.h):ai(e,dt),sp=e===seeker?(e.h>=0?130:116):122;
+    move(e,v[0]*sp*dt,v[1]*sp*dt);
+  }
+  for(const e of P){
+    if(e===seeker||e.caged)continue;
+    coins=coins.filter(k=>d2(e,k)<324?(e.coins++,false):true);
+    pups=pups.filter(k=>d2(e,k)<324?(e.invis=6,false):true);
+    if(freeze<=0&&e.imm<=0&&d2(e,seeker)<(R*2)**2){e.caged=true;seeker.coins+=3}
+    for(const m of P)if(m!==e&&m!==seeker&&m.caged&&d2(e,m)<676){m.caged=false;m.imm=2;e.coins+=2}
+  }
+  const hid=P.filter(p=>p!==seeker);
+  if(hid.every(p=>p.caged)){seeker.coins+=5;endRound(`P${seeker.i+1} bắt hết cả hai! +5 xu`)}
+  else if(timer<=0){hid.forEach(p=>{if(!p.caged)p.coins+=5});endRound("Hết giờ! Người trốn còn tự do được +5 xu")}
+}
+function rankHtml(){return [...P].sort((a,b)=>b.coins-a.coins).map(p=>`<div class="rank"><span><i class="dot" style="background:${COL[p.i]}"></i>P${p.i+1}${p.h<0?" (máy)":""}</span><span>${p.coins} xu</span></div>`).join("")}
+function endRound(msg){
+  phase="between";const last=round>=2;
+  ov(`<div class="card"><h1>${last?"Kết thúc!":`Hết vòng ${round+1}`}</h1><p>${msg}</p>${rankHtml()}
+  <button class="btn" data-a="${last?"menu":"next"}">${last?"Chơi lại":"Vòng tiếp theo"}</button></div>`);
+}
+function ov(h){const o=$("ov");o.innerHTML=h;o.hidden=!h}
+function menu(){
+  phase="menu";
+  ov(`<div class="card"><h1>🙈 Trốn tìm</h1><p>Mỗi vòng một người đi tìm, hai người trốn. Nhặt xu, nhặt 👁️ để tàng hình, chạm vào bạn bị nhốt để cứu.</p>
+  <button class="btn alt ${mode==="cpu"?"on":""}" data-a="cpu">🤖 Chơi với máy</button>
+  <button class="btn alt ${mode==="two"?"on":""}" data-a="two">👥 Chơi 2 người</button>
+  <p>${mode==="cpu"?"P1: WASD hoặc phím mũi tên, hoặc kéo ngón tay trên màn hình. P2, P3 là máy.":"P1: WASD. P2: phím mũi tên. P3 là máy."}</p>
+  <button class="btn" data-a="start">Bắt đầu</button></div>`);
+}
+$("ov").addEventListener("click",e=>{
+  const a=e.target.dataset&&e.target.dataset.a;if(!a)return;
+  if(a==="cpu"||a==="two"){mode=a;menu()}
+  else if(a==="start"){P.forEach(p=>{p.coins=0;p.h=-1});P[0].h=0;if(mode==="two")P[1].h=1;round=0;startRound();ov("");phase="play"}
+  else if(a==="next"){round++;startRound();ov("");phase="play"}
+  else if(a==="menu"){round=0;startRound();menu()}
+});
+
+function ball(e){
+  const a=e.invis>0?.3:(e.imm>0&&(Date.now()/120|0)%2?.5:1);
+  cx.globalAlpha=a;
+  cx.fillStyle="rgba(0,0,0,.22)";cx.beginPath();cx.ellipse(e.x,e.y+R-1,R,R*.45,0,0,7);cx.fill();
+  const col=e===seeker?"#3b4252":COL[e.i],g=cx.createRadialGradient(e.x-4,e.y-5,2,e.x,e.y,R+2);
+  g.addColorStop(0,"#fff");g.addColorStop(.25,col);g.addColorStop(1,col);
+  cx.fillStyle=g;cx.beginPath();cx.arc(e.x,e.y-3,R,0,7);cx.fill();
+  cx.fillStyle="#fff";cx.beginPath();cx.arc(e.x-4,e.y-5,2.6,0,7);cx.arc(e.x+4,e.y-5,2.6,0,7);cx.fill();
+  cx.fillStyle="#111";cx.beginPath();cx.arc(e.x-4,e.y-5,1.2,0,7);cx.arc(e.x+4,e.y-5,1.2,0,7);cx.fill();
+  cx.globalAlpha=1;
+  cx.font="800 11px 'Baloo 2',sans-serif";cx.textAlign="center";cx.lineWidth=3;cx.strokeStyle="#1b6a80";cx.fillStyle="#fff";
+  cx.strokeText("P"+(e.i+1),e.x,e.y-R-8);cx.fillText("P"+(e.i+1),e.x,e.y-R-8);
+  if(e===seeker&&freeze<=0&&e.tgt){cx.font="800 20px sans-serif";cx.fillStyle="#ff2d2d";cx.fillText("❗",e.x,e.y-R-16)}
+}
+function cage(e){
+  cx.strokeStyle="#4b5563";cx.lineWidth=2.5;cx.beginPath();
+  for(let k=-2;k<=2;k++){cx.moveTo(e.x+k*5,e.y-R-5);cx.lineTo(e.x+k*5,e.y+R)}
+  cx.moveTo(e.x-12,e.y-R-5);cx.quadraticCurveTo(e.x,e.y-R-16,e.x+12,e.y-R-5);cx.stroke();
+  cx.fillStyle="#fff";cx.beginPath();cx.roundRect(e.x-26,e.y-R-38,52,18,9);cx.fill();
+  cx.fillStyle="#222";cx.font="700 11px 'Baloo 2',sans-serif";cx.fillText("Help me",e.x,e.y-R-25);
+}
+function draw(){
+  cx.clearRect(0,0,SZ,SZ);
+  cx.fillStyle="#c9a37c";cx.fillRect(OFF,OFF,AR,AR);
+  cx.fillStyle="rgba(110,70,30,.12)";
+  for(let i=0;i<N*N;i++)if((i%N+(i/N|0))%2)cx.fillRect(OFF+(i%N)*CS,OFF+(i/N|0)*CS,CS,CS);
+  cx.fillStyle="#4aa862";walls.forEach(w=>cx.fillRect(w.x,w.y+9,w.w,w.h));
+  const bob=Math.sin(Date.now()/200)*1.5;
+  coins.forEach(k=>{cx.fillStyle="#c88400";cx.beginPath();cx.arc(k.x,k.y+bob,7,0,7);cx.fill();cx.fillStyle="#ffd93b";cx.beginPath();cx.arc(k.x,k.y+bob-1,5.5,0,7);cx.fill()});
+  pups.forEach(k=>{cx.fillStyle="rgba(190,90,255,.35)";cx.beginPath();cx.arc(k.x,k.y,17+bob,0,7);cx.fill();
+    cx.fillStyle="#a43bff";cx.beginPath();cx.arc(k.x,k.y,12,0,7);cx.fill();cx.font="14px sans-serif";cx.textAlign="center";cx.fillText("👁️",k.x,k.y+5)});
+  [...P].sort((a,b)=>a.y-b.y).forEach(ball);
+  cx.fillStyle="#a9f0b3";walls.forEach(w=>cx.fillRect(w.x,w.y,w.w,w.h));
+  cx.fillStyle="rgba(255,255,255,.4)";walls.forEach(w=>cx.fillRect(w.x,w.y,w.w,2));
+  P.forEach(e=>{if(e.caged)cage(e)});
+}
+function hud(){
+  P.forEach((p,i)=>{const h=$("h"+i);h.querySelector("b").textContent=p.coins;h.classList.toggle("seek",p===seeker)});
+  $("rd").textContent=Math.min(round+1,3);
+  const t=Math.max(0,Math.ceil(timer));$("tm").textContent=`${t/60|0}:${String(t%60).padStart(2,"0")}`;
+  $("bn").textContent=phase==="play"&&freeze>0?`P${seeker.i+1} đi tìm. Trốn đi! ${Math.ceil(freeze)}`:"";
+}
+function loop(t){
+  const dt=Math.min(.05,(t-last)/1000||0);last=t;
+  if(phase==="play")update(dt);
+  draw();hud();requestAnimationFrame(loop);
+}
+startRound();menu();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

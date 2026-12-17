@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Chrono-Link: Echoes of Us</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #050510;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    font-family: 'Courier New', monospace;
+    overflow: hidden;
+  }
+  canvas {
+    border: 3px solid #2a2a4a;
+    border-radius: 10px;
+    box-shadow: 0 0 60px rgba(100, 100, 255, 0.4);
+    max-width: 98vw;
+    max-height: 95vh;
+  }
+</style>
+</head>
+<body>
+<canvas id="game" width="1400" height="620"></canvas>
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const W = 1400, H = 620;
+const GROUND_Y = 460;
+const MID_X = 700;
+
+const CHASM = { x: 320, w: 140 };
+const TREE = { x: 500 };
+const TEMPLE = { x: 50, w: 140 };
+const RIFT_LOCAL = { x: 590, y: 280 };
+
+const state = {
+  playerA: { x: 560, stones: 0, hasSpecial: false, facing: 1, walkPhase: 0 },
+  playerB: { x: 1240, hasSpecial: false, facing: -1, walkPhase: 0 },
+  treeChopped: false,
+  treeAnim: 0,
+  stonesPlaced: 0,
+  gateOpen: 0,
+  stonesA: [
+    { x: 600, taken: false },
+    { x: 640, taken: false },
+    { x: 680, taken: false },
+  ],
+  specialStoneB: { x: 1270, taken: false },
+  specialStoneA: { x: 250, y: -100, landed: false, falling: false, active: false },
+  echoes: [],
+  particles: [],
+  msg: '',
+  msgTimer: 0,
+  won: false,
+  time: 0,
+  interactA: false,
+  interactB: false,
+  keys: {},
+};
+
+window.addEventListener('keydown', e => {
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
+  state.keys[e.key.toLowerCase()] = true;
+  if (e.key.toLowerCase() === 'e') state.interactA = true;
+  if (e.key === 'ArrowUp') state.interactB = true;
+});
+window.addEventListener('keyup', e => { state.keys[e.key.toLowerCase()] = false; });
+
+function setMsg(t, f=200) { state.msg = t; state.msgTimer = f; }
+function addEcho(timeline, x, y, type, color='#ffff88') {
+  state.echoes.push({ timeline, x, y, type, ttl: 90, color });
+}
+function addParticles(x, y, color, count, timeline) {
+  for (let i = 0; i < count; i++) {
+    state.particles.push({
+      x, y,
+      vx: (Math.random()-0.5)*6,
+      vy: -Math.random()*5-2,
+      color, ttl: 40 + Math.random()*20, timeline,
+    });
+  }
+}
+
+function update(dt) {
+  state.time += dt;
+  if (state.won) return;
+
+  // Movement A
+  const spd = 3.5;
+  let ax = state.playerA.x;
+  if (state.keys['a']) { ax -= spd*dt; state.playerA.facing = -1; state.playerA.walkPhase += dt*0.3; }
+  if (state.keys['d']) { ax += spd*dt; state.playerA.facing = 1; state.playerA.walkPhase += dt*0.3; }
+  ax = Math.max(20, Math.min(680, ax));
+  if (!state.treeChopped && ax > CHASM.x-10 && ax < CHASM.x+CHASM.w+10) {
+    if (state.playerA.x < CHASM.x) ax = CHASM.x-10;
+    else ax = CHASM.x+CHASM.w+10;
+  }
+  state.playerA.x = ax;
+
+  // Movement B
+  let bx = state.playerB.x;
+  if (state.keys['arrowleft']) { bx -= spd*dt; state.playerB.facing = -1; state.playerB.walkPhase += dt*0.3; }
+  if (state.keys['arrowright']) { bx += spd*dt; state.playerB.facing = 1; state.playerB.walkPhase += dt*0.3; }
+  bx = Math.max(720, Math.min(1380, bx));
+  const cp = CHASM.x + 700;
+  if (!state.treeChopped && bx > cp-10 && bx < cp+CHASM.w+10) {
+    if (state.playerB.x < cp) bx = cp-10;
+    else bx = cp+CHASM.w+10;
+  }
+  state.playerB.x = bx;
+
+  if (state.interactA) { state.interactA = false; handleAInteract(); }
+  if (state.interactB) { state.interactB = false; handleBInteract(); }
+
+  if (state.treeChopped && state.treeAnim < 1) state.treeAnim = Math.min(1, state.treeAnim + dt*0.05);
+
+  const targetGate = state.stonesPlaced / 4;
+  if (state.gateOpen < targetGate) state.gateOpen = Math.min(targetGate, state.gateOpen + dt*0.03);
+
+  if (state.specialStoneA.falling && !state.specialStoneA.landed) {
+    state.specialStoneA.y += dt*8;
+    if (state.specialStoneA.y >= GROUND_Y-15) {
+      state.specialStoneA.y = GROUND_Y-15;
+      state.specialStoneA.landed = true;
+      state.specialStoneA.falling = false;
+      addParticles(state.specialStoneA.x, GROUND_Y-15, '#aaddff', 15, 'past');
+    }
+  }
+
+  for (let i = state.echoes.length-1; i >= 0; i--) {
+    state.echoes[i].ttl -= dt;
+    if (state.echoes[i].ttl <= 0) state.echoes.splice(i,1);
+  }
+  for (let i = state.particles.length-1; i >= 0; i--) {
+    const p = state.particles[i];
+    p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 0.3*dt; p.ttl -= dt;
+    if (p.ttl <= 0) state.particles.splice(i,1);
+  }
+  if (state.msgTimer > 0) state.msgTimer -= dt;
+
+  if (state.gateOpen >= 1) {
+    if (state.playerA.x < TEMPLE.x+TEMPLE.w-20 && state.playerB.x < TEMPLE.x+700+TEMPLE.w-20) {
+      state.won = true;
+    }
+  }
+}
+
+function handleAInteract() {
+  const p = state.playerA;
+  const d = (x) => Math.abs(p.x - x);
+
+  if (!state.treeChopped && d(TREE.x) < 55) {
+    state.treeChopped = true;
+    state.treeAnim = 0;
+    addEcho('present', TREE.x+700, GROUND_Y-100, 'tree_fall', '#88ff88');
+    addParticles(TREE.x, GROUND_Y-100, '#88ff88', 20, 'past');
+    setMsg('A đã chặt cây! Cây đổ tạo cầu qua hẻm núi.', 240);
+    return;
+  }
+
+  for (const s of state.stonesA) {
+    if (!s.taken && d(s.x) < 40) {
+      s.taken = true;
+      p.stones++;
+      addEcho('present', s.x+700, GROUND_Y-20, 'pickup', '#ffff88');
+      addParticles(s.x, GROUND_Y-15, '#dddddd', 8, 'past');
+      setMsg(`Nhặt đá! (${p.stones}/3 trong túi)`, 150);
+      return;
+    }
+  }
+
+  if (state.specialStoneA.active && state.specialStoneA.landed && !p.hasSpecial) {
+    if (d(state.specialStoneA.x) < 40) {
+      p.hasSpecial = true;
+      state.specialStoneA.active = false;
+      addParticles(state.specialStoneA.x, GROUND_Y-15, '#aaddff', 15, 'past');
+      setMsg('Nhặt Hòn Đá Thời Gian! Đem đến cổng đền.', 200);
+      return;
+    }
+  }
+
+  if (p.x < TEMPLE.x+TEMPLE.w+40 && p.x > TEMPLE.x-40) {
+    if (p.hasSpecial && state.stonesPlaced === 3) {
+      p.hasSpecial = false;
+      state.stonesPlaced = 4;
+      addEcho('present', TEMPLE.x+700+TEMPLE.w/2, GROUND_Y-100, 'gate', '#ffaa00');
+      addParticles(TEMPLE.x+TEMPLE.w/2, GROUND_Y-80, '#ffaa00', 30, 'past');
+      setMsg('⚡ CỔNG CHRONO ĐÃ MỞ! Cả hai bước vào đền!', 360);
+      return;
+    }
+    if (p.stones > 0 && state.stonesPlaced < 3) {
+      p.stones--;
+      state.stonesPlaced++;
+      addEcho('present', TEMPLE.x+700+TEMPLE.w/2, GROUND_Y-100, 'gate', '#88aaff');
+      addParticles(TEMPLE.x+TEMPLE.w/2, GROUND_Y-50, '#88aaff', 10, 'past');
+      if (state.stonesPlaced === 3)
+        setMsg(`Đặt ${state.stonesPlaced}/4. Cần Hòn Đá Thời Gian từ B!`, 300);
+      else
+        setMsg(`Đặt đá vào cổng! (${state.stonesPlaced}/4)`, 150);
+      return;
+    }
+  }
+  setMsg('Không có gì để tương tác ở đây.', 90);
+}
+
+function handleBInteract() {
+  const p = state.playerB;
+  const d = (x) => Math.abs(p.x - x);
+
+  if (!state.specialStoneB.taken && !p.hasSpecial && d(state.specialStoneB.x) < 40) {
+    state.specialStoneB.taken = true;
+    p.hasSpecial = true;
+    addParticles(state.specialStoneB.x, GROUND_Y-15, '#aaddff', 12, 'present');
+    setMsg('Nhặt Hòn Đá Thời Gian! Thả vào Khe Thời Gian (bên phải).', 240);
+    return;
+  }
+
+  const riftX = RIFT_LOCAL.x + 700;
+  if (p.hasSpecial && d(riftX) < 60) {
+    p.hasSpecial = false;
+    state.specialStoneA.active = true;
+    state.specialStoneA.y = -100;
+    state.specialStoneA.falling = true;
+    state.specialStoneA.landed = false;
+    addEcho('past', state.specialStoneA.x, 100, 'falling', '#aaddff');
+    addParticles(riftX, RIFT_LOCAL.y, '#aaddff', 20, 'present');
+    setMsg('B đã gửi Hòn Đá Thời Gian về quá khứ!', 240);
+    return;
+  }
+  setMsg('Không có gì để tương tác ở đây.', 90);
+}
+
+function drawCloud(x, y, r) {
+  ctx.beginPath();
+  ctx.arc(x, y, r*0.6, 0, Math.PI*2);
+  ctx.arc(x+r*0.6, y-5, r*0.5, 0, Math.PI*2);
+  ctx.arc(x-r*0.5, y+5, r*0.4, 0, Math.PI*2);
+  ctx.fill();
+}
+
+function drawTreePast(offsetX) {
+  const baseX = offsetX + TREE.x, baseY = GROUND_Y;
+  if (state.treeChopped) {
+    ctx.fillStyle = '#6a4a2a';
+    ctx.fillRect(baseX-20, baseY-30, 40, 30);
+    ctx.fillStyle = '#8a6a3a';
+    ctx.beginPath(); ctx.ellipse(baseX, baseY-30, 20, 8, 0, 0, Math.PI*2); ctx.fill();
+    const a = state.treeAnim * Math.PI/2;
+    ctx.save(); ctx.translate(baseX, baseY-30); ctx.rotate(-a);
+    ctx.fillStyle = '#6a4a2a';
+    ctx.fillRect(-200, -15, 200, 30);
+    ctx.fillStyle = '#8a6a3a';
+    ctx.fillRect(-200, -15, 200, 5);
+    ctx.fillStyle = '#2a8a2a';
+    for (let i = 0; i < 5; i++) {
+      ctx.beginPath();
+      ctx.arc(-180+i*30, -15-Math.sin(i)*10, 20, 0, Math.PI*2);
+      ctx.fill();
+    }
+    ctx.restore();
+  } else {
+    ctx.fillStyle = '#6a4a2a';
+    ctx.fillRect(baseX-15, baseY-150, 30, 150);
+    ctx.fillStyle = '#2a8a2a';
+    for (const [dx,dy,r] of [[0,-180,70],[-50,-160,55],[50,-160,55],[-80,-120,45],[80,-120,45],[0,-110,60]]) {
+      ctx.beginPath(); ctx.arc(baseX+dx, baseY+dy, r, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.fillStyle = '#3aaa3a';
+    for (const [dx,dy,r] of [[0,-180,70],[-50,-160,55],[50,-160,55],[-80,-120,45],[80,-120,45],[0,-110,60]]) {
+      ctx.beginPath(); ctx.arc(baseX+dx-5, baseY+dy-5, r*0.7, 0, Math.PI*2); ctx.fill();
+    }
+  }
+}
+
+function drawTreePresent(offsetX) {
+  const baseX = offsetX + TREE.x, baseY = GROUND_Y;
+  if (state.treeChopped) {
+    ctx.fillStyle = '#4a3a2a';
+    ctx.fillRect(baseX-20, baseY-20, 40, 20);
+    ctx.fillStyle = '#6a5a4a';
+    ctx.beginPath(); ctx.ellipse(baseX, baseY-20, 20, 6, 0, 0, Math.PI*2); ctx.fill();
+    const a = state.treeAnim * Math.PI/2;
+    ctx.save(); ctx.translate(baseX, baseY-20); ctx.rotate(-a);
+    ctx.fillStyle = '#5a4a3a';
+    ctx.fillRect(-200, -12, 200, 24);
+    ctx.fillStyle = '#7a6a5a';
+    ctx.fillRect(-200, -12, 200, 4);
+    ctx.restore();
+  } else {
+    ctx.fillStyle = '#5a4a3a';
+    ctx.fillRect(baseX-12, baseY-130, 24, 130);
+    ctx.strokeStyle = '#5a4a3a';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(baseX, baseY-100); ctx.lineTo(baseX-40, baseY-140);
+    ctx.moveTo(baseX, baseY-80); ctx.lineTo(baseX+50, baseY-120);
+    ctx.moveTo(baseX, baseY-120); ctx.lineTo(baseX+20, baseY-160);
+    ctx.stroke();
+  }
+}
+
+function drawTemple(offsetX, isPast) {
+  const x = offsetX + TEMPLE.x, y = GROUND_Y, w = TEMPLE.w;
+  ctx.fillStyle = isPast ? '#8a7a5a' : '#7a6a4a';
+  ctx.fillRect(x, y-180, w, 180);
+  ctx.fillStyle = isPast ? '#a89a6a' : '#8a7a5a';
+  ctx.fillRect(x+10, y-160, 20, 160);
+  ctx.fillRect(x+w-30, y-160, 20, 160);
+  ctx.fillStyle = isPast ? '#6a5a3a' : '#5a4a2a';
+  ctx.beginPath();
+  ctx.moveTo(x-15, y-180); ctx.lineTo(x+w/2, y-230); ctx.lineTo(x+w+15, y-180);
+  ctx.closePath(); ctx.fill();
+
+  const doorW = 60, doorX = x + (w-doorW)/2, doorH = 100;
+  if (state.gateOpen > 0.1) {
+    const g = state.gateOpen;
+    ctx.fillStyle = `rgba(255,220,80,${0.2 + g*0.5})`;
+    ctx.fillRect(doorX, y-doorH, doorW, doorH);
+    const grad = ctx.createRadialGradient(doorX+doorW/2, y-doorH/2, 5, doorX+doorW/2, y-doorH/2, doorW);
+    grad.addColorStop(0, `rgba(255,255,220,${g})`);
+    grad.addColorStop(1, 'rgba(255,200,50,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(doorX, y-doorH, doorW, doorH);
+  } else {
+    ctx.fillStyle = '#2a1a0a';
+    ctx.fillRect(doorX, y-doorH, doorW, doorH);
+  }
+  const slotY = y-130;
+  for (let i = 0; i < 4; i++) {
+    const sx = doorX+15+i*10, filled = i < state.stonesPlaced;
+    ctx.fillStyle = filled ? '#aaddff' : '#2a2a1a';
+    ctx.beginPath(); ctx.arc(sx, slotY, 5, 0, Math.PI*2); ctx.fill();
+    if (filled) {
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke();
+    }
+  }
+}
+
+function drawStone(x, y, r, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.ellipse(x, y, r, r*0.8, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.3)';
+  ctx.beginPath(); ctx.ellipse(x-r*0.3, y-r*0.3, r*0.4, r*0.3, 0, 0, Math.PI*2); ctx.fill();
+}
+
+function drawSpecialStone(x, y) {
+  const grad = ctx.createRadialGradient(x, y, 3, x, y, 30);
+  grad.addColorStop(0, 'rgba(170,221,255,0.8)');
+  grad.addColorStop(1, 'rgba(170,221,255,0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath(); ctx.arc(x, y, 30, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#aaddff';
+  ctx.beginPath(); ctx.ellipse(x, y, 10, 8, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.ellipse(x-3, y-3, 4, 3, 0, 0, Math.PI*2); ctx.fill();
+}
+
+function drawTimeRift(x, y) {
+  const t = state.time;
+  const grad = ctx.createRadialGradient(x, y, 5, x, y, 70);
+  grad.addColorStop(0, 'rgba(150,100,255,0.7)');
+  grad.addColorStop(0.5, 'rgba(100,150,255,0.35)');
+  grad.addColorStop(1, 'rgba(100,150,255,0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath(); ctx.arc(x, y, 70, 0, Math.PI*2); ctx.fill();
+  ctx.save(); ctx.translate(x, y); ctx.rotate(t*0.02);
+  for (let i = 0; i < 3; i++) {
+    ctx.strokeStyle = `rgba(200,150,255,${0.8-i*0.2})`;
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(0, 0, 28-i*5, 9+i*3, i*0.8, 0, Math.PI*2); ctx.stroke();
+  }
+  ctx.restore();
+  for (let i = 0; i < 6; i++) {
+    const a = t*0.03 + i*1.05, r = 20 + Math.sin(t*0.05+i)*12;
+    ctx.fillStyle = `rgba(200,180,255,${0.5+Math.sin(t*0.1+i)*0.3})`;
+    ctx.beginPath(); ctx.arc(x+Math.cos(a)*r, y+Math.sin(a)*r*0.5, 2.5, 0, Math.PI*2); ctx.fill();
+  }
+}
+
+function drawEcho(x, y, alpha, color, type) {
+  ctx.save();
+  ctx.globalAlpha = alpha*0.85;
+  ctx.strokeStyle = color; ctx.lineWidth = 2.5;
+  if (type === 'tree_fall') {
+    ctx.beginPath(); ctx.arc(x, y, 45+Math.sin(state.time*0.1)*5, 0, Math.PI*2); ctx.stroke();
+  } else if (type === 'pickup') {
+    ctx.beginPath(); ctx.arc(x, y, 22, 0, Math.PI*2); ctx.stroke();
+  } else if (type === 'gate') {
+    ctx.beginPath(); ctx.arc(x, y, 32+(1-alpha)*25, 0, Math.PI*2); ctx.stroke();
+  } else if (type === 'falling') {
+    ctx.beginPath(); ctx.arc(x, y, 18, 0, Math.PI*2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x-14, y); ctx.lineTo(x+14, y);
+    ctx.moveTo(x, y-14); ctx.lineTo(x, y+14);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = alpha*0.4;
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.ellipse(x, y+25, 12, 22, 0, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+function drawPlayer(x, gy, color, dark, facing, phase, label) {
+  const bob = Math.sin(phase*2)*2;
+  const y = gy + bob;
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath(); ctx.ellipse(x, gy+2, 18, 6, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = dark;
+  const lo = Math.sin(phase*3)*5;
+  ctx.fillRect(x-10, y-30, 8, 30+lo);
+  ctx.fillRect(x+2, y-30, 8, 30-lo);
+  ctx.fillStyle = color;
+  ctx.fillRect(x-12, y-60, 24, 32);
+  ctx.fillStyle = '#ffddbb';
+  ctx.beginPath(); ctx.arc(x, y-72, 12, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#222';
+  ctx.beginPath(); ctx.arc(x+facing*3, y-74, 2, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = color;
+  ctx.font = 'bold 15px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(label, x, y-92);
+  const p = label === 'A' ? state.playerA : state.playerB;
+  if (p.stones > 0 || p.hasSpecial) {
+    ctx.font = 'bold 11px monospace';
+    let txt = '';
+    if (p.stones > 0) txt += `💎×${p.stones} `;
+    if (p.hasSpecial) txt += '✨';
+    ctx.fillStyle = '#ffff88';
+    ctx.fillText(txt, x, y-108);
+  }
+}
+
+function drawScene(timeline) {
+  const isPast = timeline === 'past';
+  const ox = isPast ? 0 : 700;
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(ox, 0, 700, H); ctx.clip();
+
+  const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+  if (isPast) { sky.addColorStop(0, '#4a90d9'); sky.addColorStop(1, '#a8d8a8'); }
+  else { sky.addColorStop(0, '#c9a870'); sky.addColorStop(1, '#e8d4a0'); }
+  ctx.fillStyle = sky;
+  ctx.fillRect(ox, 0, 700, GROUND_Y);
+
+  ctx.fillStyle = isPast ? '#ffffcc' : '#ffddaa';
+  ctx.beginPath(); ctx.arc(ox + (isPast ? 550 : 150), 80, 40, 0, Math.PI*2); ctx.fill();
+
+  ctx.fillStyle = isPast ? 'rgba(255,255,255,0.7)' : 'rgba(255,220,180,0.5)';
+  drawCloud(ox+100, 100, 60);
+  drawCloud(ox+350, 70, 80);
+
+  const grd = ctx.createLinearGradient(0, GROUND_Y, 0, H);
+  if (isPast) { grd.addColorStop(0, '#5a9a3a'); grd.addColorStop(1, '#3a6a2a'); }
+  else { grd.addColorStop(0, '#8a7a4a'); grd.addColorStop(1, '#5a4a2a'); }
+  ctx.fillStyle = grd;
+
+  const chX = ox + CHASM.x, chW = CHASM.w;
+  ctx.fillRect(ox, GROUND_Y, chX-ox, H-GROUND_Y);
+  ctx.fillRect(chX+chW, GROUND_Y, ox+700-(chX+chW), H-GROUND_Y);
+  ctx.fillStyle = '#0a0a15';
+  ctx.fillRect(chX, GROUND_Y, chW, H-GROUND_Y);
+  ctx.fillStyle = isPast ? '#2a4a2a' : '#3a2a1a';
+  ctx.fillRect(chX, GROUND_Y, chW, 5);
+
+  if (!isPast && state.treeChopped) {
+    ctx.fillStyle = '#6a5a4a';
+    ctx.fillRect(chX-10, GROUND_Y-8, chW+20, 16);
+    ctx.fillStyle = '#8a7a5a';
+    for (let i = 0; i < chW; i += 20) ctx.fillRect(chX+i, GROUND_Y-8, 15, 16);
+  }
+
+  if (isPast) drawTreePast(ox);
+  else drawTreePresent(ox);
+
+  drawTemple(ox, isPast);
+
+  if (isPast) {
+    for (const s of state.stonesA) if (!s.taken) drawStone(ox+s.x, GROUND_Y-8, 8, '#aaaaaa');
+    if (state.specialStoneA.active) drawSpecialStone(ox+state.specialStoneA.x, state.specialStoneA.y);
+  } else {
+    if (!state.specialStoneB.taken) drawSpecialStone(ox+(state.specialStoneB.x-700), GROUND_Y-15);
+    drawTimeRift(ox+RIFT_LOCAL.x, RIFT_LOCAL.y);
+  }
+
+  for (const e of state.echoes) {
+    if (e.timeline !== timeline) continue;
+    const ex = isPast ? ox+e.x : ox+(e.x-700);
+    drawEcho(ex, e.y, e.ttl/90, e.color, e.type);
+  }
+
+  for (const p of state.particles) {
+    if (p.timeline !== timeline) continue;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, p.ttl/40);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  if (isPast) drawPlayer(ox+state.playerA.x, GROUND_Y, '#44dd44', '#226622', state.playerA.facing, state.playerA.walkPhase, 'A');
+  else drawPlayer(ox+(state.playerB.x-700), GROUND_Y, '#44aaff', '#2266aa', state.playerB.facing, state.playerB.walkPhase, 'B');
+
+  ctx.restore();
+
+  ctx.save();
+  ctx.fillStyle = isPast ? '#88ff88' : '#ffcc88';
+  ctx.font = 'bold 17px monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText(isPast ? '⏰ QUÁ KHỨ (-10 năm)' : '⏰ HIỆN TẠI', ox+15, 30);
+  ctx.restore();
+}
+
+function drawHUD() {
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,0.75)';
+  ctx.fillRect(10, H-100, W-20, 90);
+  ctx.strokeStyle = '#4a4a6a';
+  ctx.strokeRect(10, H-100, W-20, 90);
+
+  ctx.font = 'bold 14px monospace';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#44dd44';
+  ctx.fillText('A (Quá khứ):', 25, H-75);
+  ctx.fillStyle = '#dddddd';
+  ctx.font = '12px monospace';
+  ctx.fillText('A / D = di chuyển  |  E = tương tác', 25, H-55);
+
+  ctx.fillStyle = '#44aaff';
+  ctx.font = 'bold 14px monospace';
+  ctx.fillText('B (Hiện tại):', 25, H-32);
+  ctx.fillStyle = '#dddddd';
+  ctx.font = '12px monospace';
+  ctx.fillText('← / → = di chuyển  |  ↑ = tương tác', 25, H-12);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 14px monospace';
+  ctx.fillText(`Đá: ${state.stonesPlaced}/4`, 420, H-75);
+  ctx.fillStyle = '#2a2a3a';
+  ctx.fillRect(420, H-65, 200, 14);
+  ctx.fillStyle = state.stonesPlaced >= 4 ? '#ffcc00' : '#66aaff';
+  ctx.fillRect(420, H-65, 200*(state.stonesPlaced/4), 14);
+  ctx.strokeStyle = '#6666aa';
+  ctx.strokeRect(420, H-65, 200, 14);
+
+  ctx.fillStyle = state.treeChopped ? '#88ff88' : '#ff8888';
+  ctx.font = '12px monospace';
+  ctx.fillText(state.treeChopped ? '✓ Cầu đã hình thành' : '✗ Chặt cây để tạo cầu (A)', 420, H-32);
+  ctx.fillStyle = '#aaddff';
+  ctx.fillText(state.specialStoneA.active ? '✨ Đá TG đã rơi ở quá khứ!' : '', 420, H-12);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 14px monospace';
+  ctx.fillText(`Túi A: ${state.playerA.stones}💎 ${state.playerA.hasSpecial?'+ ✨':''}`, 680, H-75);
+  const bTxt = state.playerB.hasSpecial ? '✨ Đang giữ → thả vào khe' : 'Chưa có đá TG';
+  ctx.fillStyle = state.playerB.hasSpecial ? '#aaddff' : '#888';
+  ctx.font = '12px monospace';
+  ctx.fillText(bTxt, 680, H-52);
+
+  ctx.fillStyle = '#ffcc00';
+  ctx.font = 'bold 13px monospace';
+  ctx.fillText('🎯 MỤC TIÊU: Đặt 4 viên đá + Cả 2 vào đền', 680, H-25);
+
+  ctx.fillStyle = '#666';
+  ctx.font = '11px monospace';
+  ctx.fillText('Gợi ý: A chặt cây + nhặt 3 đá → B gửi đá thời gian', 950, H-75);
+  ctx.fillText('A đặt 3 đá vào cổng → B gửi đá thứ 4 → A đặt → WIN', 950, H-58);
+  ctx.fillText('B cần đi qua cầu để đến đền sau khi cổng mở', 950, H-41);
+  ctx.restore();
+
+  if (state.msgTimer > 0) {
+    const a = Math.min(1, state.msgTimer/30);
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.font = 'bold 15px monospace';
+    const mw = ctx.measureText(state.msg).width + 40;
+    ctx.fillStyle = 'rgba(0,0,0,0.9)';
+    ctx.fillRect(W/2-mw/2, 70, mw, 42);
+    ctx.strokeStyle = '#ffcc00';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(W/2-mw/2, 70, mw, 42);
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.fillText(state.msg, W/2, 97);
+    ctx.restore();
+  }
+
+  if (state.won) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(5,5,20,0.92)';
+    ctx.fillRect(0, 0, W, H);
+    const t = state.time*0.02;
+    for (let i = 0; i < 30; i++) {
+      const px = (i*137 + t*50) % W;
+      const py = (i*211 + Math.sin(t+i)*100) % H;
+      ctx.fillStyle = `rgba(${100+i*5},${200+i*2},255,${0.3+Math.sin(t+i)*0.2})`;
+      ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffcc00';
+    ctx.font = 'bold 60px monospace';
+    ctx.fillText('🎉 CHIẾN THẮNG! 🎉', W/2, H/2-40);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 26px monospace';
+    ctx.fillText('Cả hai dòng thời gian đã hòa làm một!', W/2, H/2+20);
+    ctx.font = '18px monospace';
+    ctx.fillStyle = '#aaddff';
+    ctx.fillText('Chrono-Link: Echoes of Us', W/2, H/2+70);
+    ctx.fillStyle = '#888';
+    ctx.font = '14px monospace';
+    ctx.fillText('Tải lại trang để chơi lại', W/2, H/2+110);
+    ctx.restore();
+  }
+}
+
+function render() {
+  ctx.fillStyle = '#050510';
+  ctx.fillRect(0, 0, W, H);
+  drawScene('past');
+  drawScene('present');
+  ctx.fillStyle = '#2a2a4a';
+  ctx.fillRect(MID_X-2, 0, 4, H);
+  ctx.fillStyle = '#6666aa';
+  ctx.font = 'bold 16px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('⏳', MID_X, H/2);
+  drawHUD();
+}
+
+setMsg('A chặt cây (E) tạo cầu + nhặt đá. B tìm đá thời gian ở khe bên phải!', 500);
+
+let lastTime = performance.now();
+function loop(t) {
+  const dt = Math.min((t - lastTime)/16.67, 3);
+  lastTime = t;
+  update(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

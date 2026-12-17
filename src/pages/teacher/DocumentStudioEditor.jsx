@@ -1919,6 +1919,7 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
           </button>
         </div>
       </header>
+
       {pendingPlace && (
         <div className="docstudio-placebar" role="status">
           <MousePointerClick className="w-4 h-4" />
@@ -1930,14 +1931,14 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
         </div>
       )}
 
-      {notice && (
+      {/* {notice && (
         <div className="mx-3 mt-2 flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-[13px] text-sky-900" role="status">
           <span className="flex-1">{notice}</span>
           <button type="button" className="shrink-0" onClick={() => setNotice("")} aria-label="Đóng thông báo">
             <X className="h-4 w-4" />
           </button>
         </div>
-      )}
+      )} */}
 
       <div className="docstudio-body">
         {/* ── Workspace: rail | công cụ | soạn thảo | xem trước ──────── */}
@@ -2040,18 +2041,18 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
                     {applyStatus === "error" && <span className="docstudio-stale">• Chưa áp dụng được — lỗi cú pháp</span>}
                     {applyStatus === "pending" && <span className="docstudio-stale">• Đang áp dụng…</span>}
                     {applyStatus === "applied" && <span className="docstudio-applied">• Đã áp dụng</span>}
-                    {docStats && (
+                    {/* {docStats && (
                       <span className="docstudio-stats">
                         {docStats.kind === "presentation" ? `${docStats.count} slide` : `${docStats.count} khối`}
                         {` · ≈ ${docStats.words} từ · nháp ${draftKb >= 100 ? Math.round(draftKb) : draftKb.toFixed(1)} KB`}
                       </span>
-                    )}
+                    )} */}
                     <span className="flex-1" />
-                    <button type="button" className="docstudio-convert-btn" onClick={convertIntoCurrent}
+                    {/* <button type="button" className="docstudio-convert-btn" onClick={convertIntoCurrent}
                       title={`Chuyển đổi nội dung từ ${modeName(mode === "html" ? "json" : "html")} sang chế độ hiện tại`}>
                       <ArrowLeftRight className="w-3.5 h-3.5" />
                       <span className="hidden xl:inline">Chuyển đổi</span>
-                    </button>
+                    </button> */}
                   </div>
                 </>
               ) : null /* PowerPoint: không hiển thị thông báo chỉnh sửa, slide sửa trực tiếp trên Preview bên phải */}

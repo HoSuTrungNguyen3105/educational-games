@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mini Visual Novel Corpse Party style</title>
+<style>
+  body {
+    margin: 0; background: #111; color: #eee; font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    user-select: none;
+    overflow: hidden;
+  }
+  #game {
+    position: relative;
+    width: 480px; height: 320px;
+    margin: 20px auto;
+    background: url('https://i.imgur.com/KDJh1Hs.png') no-repeat center / cover;
+    border: 3px solid #555;
+    box-shadow: 0 0 20px #220000;
+  }
+  #player {
+    position: absolute;
+    width: 32px; height: 48px;
+    background: url('https://i.imgur.com/91jWmDf.png') no-repeat 0 0;
+    background-size: 128px 192px;
+    top: 240px; left: 220px;
+    z-index: 10;
+    transition: background-position 0.2s steps(4);
+  }
+  /* Animations for moving sprite */
+  #player.down { background-position: 0 0; }
+  #player.down.step1 { background-position: -32px 0; }
+  #player.down.step2 { background-position: -64px 0; }
+  #player.down.step3 { background-position: -96px 0; }
+
+  #player.up { background-position: 0 -144px; }
+  #player.up.step1 { background-position: -32px -144px; }
+  #player.up.step2 { background-position: -64px -144px; }
+  #player.up.step3 { background-position: -96px -144px; }
+
+  #player.left { background-position: 0 -48px; }
+  #player.left.step1 { background-position: -32px -48px; }
+  #player.left.step2 { background-position: -64px -48px; }
+  #player.left.step3 { background-position: -96px -48px; }
+
+  #player.right { background-position: 0 -96px; }
+  #player.right.step1 { background-position: -32px -96px; }
+  #player.right.step2 { background-position: -64px -96px; }
+  #player.right.step3 { background-position: -96px -96px; }
+
+  #dialog {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    background: rgba(0,0,0,0.85);
+    color: #eee;
+    padding: 12px 15px;
+    font-size: 14px;
+    line-height: 1.4;
+    border-top: 2px solid #660000;
+    height: 80px;
+    box-sizing: border-box;
+    display: none;
+  }
+  #dialog #name {
+    font-weight: bold;
+    color: #ff7f7f;
+    margin-bottom: 5px;
+  }
+  #clues {
+    position: absolute;
+    top: 5px; right: 5px;
+    background: rgba(0,0,0,0.7);
+    color: #ff6666;
+    padding: 6px 10px;
+    font-size: 13px;
+    max-width: 160px;
+    border-radius: 4px;
+  }
+  #instructions {
+    text-align:center;
+    color: #aa8888;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+  <div id="instructions">
+    Dùng mũi tên để di chuyển, nhấn phím X để tương tác với vật thể.
+  </div>
+  <div id="game">
+    <div id="player" class="down"></div>
+    <div id="dialog">
+      <div id="name"></div>
+      <div id="text"></div>
+    </div>
+    <div id="clues"><b>Manh mối:</b><br><ul id="clue-list"></ul></div>
+  </div>
+
+<script>
+  // Bối cảnh đơn giản - vùng di chuyển (phòng học)
+  // Bản đồ 15x10 ô, mỗi ô 32x32 pixel
+  const MAP_WIDTH = 480;
+  const MAP_HEIGHT = 320;
+  const TILE_SIZE = 32;
+
+  // Vị trí player start
+  let playerX = 7 * TILE_SIZE;
+  let playerY = 7 * TILE_SIZE;
+
+  // Player hướng, frame animation bước chân
+  let playerDir = 'down';
+  let stepFrame = 0;
+
+  // Địa điểm có thể tương tác để lấy manh mối (tạo mã giả)
+  // Các vùng tương tác là hình chữ nhật nhỏ với text thoại, manh mối
+  const clues = [
+    {
+      id: 1,
+      rect: {x: 5*TILE_SIZE, y: 2*TILE_SIZE, w: 2*TILE_SIZE, h: TILE_SIZE},
+      dialog: {
+        name: 'Naomi',
+        text: 'Có gì đó bất thường ở bàn này...',
+        clue: 'Một mảnh giấy rách dính trên bàn.'
+      },
+      found: false
+    },
+    {
+      id: 2,
+      rect: {x: 10*TILE_SIZE, y: 3*TILE_SIZE, w: TILE_SIZE, h: TILE_SIZE},
+      dialog: {
+        name: 'Naomi',
+        text: 'Cánh cửa cũ kĩ này có vẻ bị khóa rồi.',
+        clue: 'Khóa cửa bị gỉ sét, không dễ mở.'
+      },
+      found: false
+    },
+    {
+      id: 3,
+      rect: {x: 3*TILE_SIZE, y: 6*TILE_SIZE, w: 2*TILE_SIZE, h: TILE_SIZE},
+      dialog: {
+        name: 'Naomi',
+        text: 'Một vết máu khô nằm trên sàn.',
+        clue: 'Vết máu khô, không rõ đã lâu chưa.'
+      },
+      found: false
+    }
+  ];
+
+  const gameEl = document.getElementById('game');
+  const playerEl = document.getElementById('player');
+  const dialogEl = document.getElementById('dialog');
+  const nameEl = document.getElementById('name');
+  const textEl = document.getElementById('text');
+  const clueListEl = document.getElementById('clue-list');
+
+  // Di chuyển player + animation bước chân
+  let keys = {};
+  document.addEventListener('keydown', (e) => {
+    keys[e.key.toLowerCase()] = true;
+
+    if(e.key.toLowerCase() === 'x') {
+      checkInteraction();
+    }
+  });
+  document.addEventListener('keyup', (e) => {
+    keys[e.key.toLowerCase()] = false;
+    stepFrame = 0;
+    updatePlayerSprite();
+  });
+
+  // Kiểm tra vị trí player có vùng tương tác không
+  function checkInteraction() {
+    for(let clue of clues) {
+      if(
+        playerX + TILE_SIZE/2 > clue.rect.x &&
+        playerX + TILE_SIZE/2 < clue.rect.x + clue.rect.w &&
+        playerY + TILE_SIZE > clue.rect.y &&
+        playerY < clue.rect.y + clue.rect.h
+      ) {
+        showDialog(clue.dialog.name, clue.dialog.text);
+        if(!clue.found) {
+          clue.found = true;
+          addClue(clue.dialog.clue);
+        }
+        return;
+      }
+    }
+    hideDialog();
+  }
+
+  // Hiện dialog
+  function showDialog(name, text) {
+    nameEl.textContent = name;
+    textEl.textContent = text;
+    dialogEl.style.display = 'block';
+  }
+  function hideDialog() {
+    dialogEl.style.display = 'none';
+  }
+
+  // Thêm manh mối vào danh sách
+  function addClue(text) {
+    const li = document.createElement('li');
+    li.textContent = text;
+    clueListEl.appendChild(li);
+  }
+
+  // Cập nhật hiển thị player (hướng và frame bước chân)
+  function updatePlayerSprite() {
+    playerEl.className = playerDir + (stepFrame > 0 ? ' step' + stepFrame : '');
+    playerEl.style.left = playerX + 'px';
+    playerEl.style.top = playerY + 'px';
+  }
+
+  // Cập nhật vị trí player, xử lý di chuyển theo phím mũi tên
+  function gameLoop() {
+    let moved = false;
+
+    if(keys['arrowup']) {
+      playerY = Math.max(0, playerY - 2);
+      playerDir = 'up';
+      moved = true;
+    }
+    else if(keys['arrowdown']) {
+      playerY = Math.min(MAP_HEIGHT - TILE_SIZE, playerY + 2);
+      playerDir = 'down';
+      moved = true;
+    }
+    if(keys['arrowleft']) {
+      playerX = Math.max(0, playerX - 2);
+      playerDir = 'left';
+      moved = true;
+    }
+    else if(keys['arrowright']) {
+      playerX = Math.min(MAP_WIDTH - TILE_SIZE, playerX + 2);
+      playerDir = 'right';
+      moved = true;
+    }
+
+    if(moved) {
+      stepFrame = (stepFrame + 1) % 4;
+      updatePlayerSprite();
+      hideDialog();
+    } else {
+      stepFrame = 0;
+      updatePlayerSprite();
+    }
+    requestAnimationFrame(gameLoop);
+  }
+
+  updatePlayerSprite();
+  requestAnimationFrame(gameLoop);
+</script>
+</body>
+</html>

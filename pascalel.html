@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trang Chủ | Pascalia Group</title>
+<meta name="description" content="Pascalia Group là một công ty phần mềm độc lập được xây dựng trên nền tảng ổn định 35 năm.">
+<link rel="icon" href="https://pascalia.co.jp/wp-content/uploads/2023/02/cropped-pavicon_pascalia-270x270.png">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0a2a6c;--blue:#1a5fd0;--light:#e8f1fb;--text:#222;--muted:#555;--w:1120px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Noto Sans',system-ui,sans-serif;color:var(--text);line-height:1.9;font-size:15px;background:#fff;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+ul{list-style:none}
+.wrap{max-width:var(--w);margin:0 auto;padding:0 24px}
+h2{font-family:'Montserrat',sans-serif;font-weight:700;color:var(--navy);font-size:clamp(22px,3vw,34px);line-height:1.4;margin-bottom:24px}
+.label{font-family:'Montserrat',sans-serif;font-weight:600;font-size:14px;letter-spacing:.15em;text-transform:uppercase;color:var(--blue);display:block;margin-bottom:10px}
+.label::before{content:"";display:inline-block;width:28px;height:2px;background:var(--blue);vertical-align:middle;margin-right:10px}
+section{padding:96px 0;position:relative}
+p+p{margin-top:1.2em}
+
+/* header */
+header{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);box-shadow:0 1px 8px rgba(0,0,0,.06)}
+.hd{display:flex;align-items:center;justify-content:space-between;height:72px;padding:0 32px}
+.hd img{height:34px}
+nav ul{display:flex;gap:28px;align-items:center}
+nav a{font-family:'Montserrat','Noto Sans',sans-serif;font-weight:600;font-size:14px;color:var(--navy);padding:8px 0;border-bottom:2px solid transparent;transition:.2s}
+nav a:hover{border-color:var(--blue);color:var(--blue)}
+.lang{border:1px solid var(--navy);border-radius:20px;padding:4px 14px!important;font-size:13px}
+.burger{display:none;background:none;border:0;width:32px;height:24px;position:relative;cursor:pointer}
+.burger span,.burger::before,.burger::after{content:"";position:absolute;left:0;width:100%;height:2px;background:var(--navy)}
+.burger::before{top:0}.burger span{top:11px}.burger::after{bottom:0}
+
+/* hero */
+.hero{height:100vh;min-height:560px;padding:0;position:relative;display:flex;align-items:flex-end;color:#fff;background:url(https://pascalia.co.jp/wp-content/uploads/2023/03/Rectangle-71.jpg) center/cover}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,42,108,.15),rgba(10,42,108,.55))}
+.hero .circle{position:absolute;right:-120px;top:90px;width:520px;opacity:.9}
+.hero .wrap{position:relative;padding-bottom:64px;width:100%}
+.hero h1{font-family:'Montserrat',sans-serif;font-size:clamp(32px,6vw,72px);line-height:1.2;max-width:760px}
+.scroll{position:absolute;right:40px;bottom:40px;writing-mode:vertical-rl;font-family:'Montserrat',sans-serif;font-size:12px;letter-spacing:.2em}
+.scroll::after{content:"";display:block;width:1px;height:60px;background:#fff;margin:12px auto 0;animation:ln 2s infinite}
+@keyframes ln{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* about */
+.about .cols{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;align-items:start}
+.about .img img{border-radius:6px;width:100%}
+.video{margin-top:56px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000}
+.video iframe{width:100%;height:100%;border:0}
+.expert{margin-top:72px}
+.expert h3{font-family:'Montserrat',sans-serif;color:var(--navy);margin:40px 0 4px;font-size:20px}
+.expert small{color:var(--blue);font-weight:700;letter-spacing:.1em}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px;margin-top:20px}
+.icons div{text-align:center;font-size:13px;line-height:1.5;padding:16px 8px;background:var(--light);border-radius:8px}
+.icons img{width:56px;height:56px;margin:0 auto 10px;object-fit:contain}
+
+/* news */
+.news{background:var(--light)}
+.news li{background:#fff;border-radius:6px;margin-bottom:12px}
+.news li a{display:block;padding:18px 24px;transition:.2s}
+.news li a:hover{color:var(--blue);transform:translateX(6px)}
+.news time{font-family:'Montserrat',sans-serif;font-weight:600;color:var(--blue);margin-right:16px}
+.btn{display:inline-block;margin-top:32px;font-family:'Montserrat',sans-serif;font-weight:600;color:var(--navy);border:1.5px solid var(--navy);border-radius:40px;padding:12px 40px;transition:.25s}
+.btn:hover{background:var(--navy);color:#fff}
+.btn.solid{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.solid:hover{background:var(--navy);border-color:var(--navy)}
+
+/* culture / purpose */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.split img{border-radius:6px;width:100%}
+.purpose{background:linear-gradient(180deg,#fff,var(--light))}
+
+/* work */
+.work{overflow:hidden}
+.work .bg{position:absolute;left:-200px;top:40px;width:480px;opacity:.5;pointer-events:none}
+.work .hero-img{border-radius:6px;margin:32px 0;width:100%}
+.work ol{margin:12px 0 12px 1.4em}
+.tabs{display:flex;gap:8px;margin:56px 0 24px}
+.tabs button{font-family:'Montserrat',sans-serif;font-weight:600;border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:40px;padding:10px 32px;cursor:pointer;transition:.2s}
+.tabs button.on{background:var(--navy);color:#fff}
+.panel{display:none;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px}
+.panel.on{display:grid}
+.panel div{background:var(--light);border-radius:8px;padding:28px 16px;text-align:center}
+.panel img{width:72px;height:72px;margin:0 auto 14px;object-fit:contain}
+.panel h4{font-size:15px;color:var(--navy);line-height:1.5}
+
+/* locations */
+.loc{background:var(--navy);color:#fff}
+.loc h2,.loc .label{color:#fff}.loc .label::before{background:#fff}
+.loc ol{margin:12px 0 24px 1.4em}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:48px}
+.grid3 figure{position:relative;border-radius:6px;overflow:hidden}
+.grid3 img{width:100%;aspect-ratio:4/3;object-fit:cover;transition:.4s}
+.grid3 figure:hover img{transform:scale(1.06)}
+.grid3 figcaption{position:absolute;left:0;right:0;bottom:0;padding:24px 16px 12px;font-family:'Montserrat',sans-serif;font-weight:600;background:linear-gradient(transparent,rgba(0,0,0,.65))}
+
+/* recruitment */
+.links{display:flex;flex-wrap:wrap;gap:16px;margin-top:32px}
+.links a{flex:1 1 260px;text-align:center;padding:22px 16px;border-radius:8px;background:var(--light);color:var(--navy);font-weight:700;transition:.2s}
+.links a:hover{background:var(--blue);color:#fff}
+.cta{background:linear-gradient(120deg,var(--blue),var(--navy));color:#fff;text-align:center;padding:96px 0}
+.cta h2{color:#fff;max-width:820px;margin:0 auto 12px}
+.cta .btn{border-color:#fff;color:#fff}.cta .btn:hover{background:#fff;color:var(--navy)}
+
+/* footer */
+footer{background:#0b1f4d;color:#cdd8ee;padding:64px 0 24px;font-size:13px;line-height:2}
+.fgrid{display:grid;grid-template-columns:1.2fr repeat(4,1fr);gap:32px}
+footer h4{color:#fff;margin-bottom:8px;font-family:'Montserrat',sans-serif}
+footer a:hover{color:#fff;text-decoration:underline}
+.flogo img{height:36px;margin-bottom:16px}
+.cert{display:flex;gap:16px;align-items:center;margin:12px 0}.cert img{height:44px;background:#fff;border-radius:4px;padding:4px}
+.copy{text-align:center;margin-top:40px;padding-top:20px;border-top:1px solid rgba(255,255,255,.15)}
+
+@media(max-width:900px){
+ section{padding:64px 0}
+ nav{position:fixed;inset:72px 0 auto 0;background:#fff;padding:16px 24px;display:none;box-shadow:0 8px 16px rgba(0,0,0,.1)}
+ nav.open{display:block}
+ nav ul{flex-direction:column;align-items:flex-start;gap:8px}
+ .burger{display:block}
+ .about .cols,.split,.fgrid{grid-template-columns:1fr}
+ .grid3{grid-template-columns:1fr 1fr}
+ .hero .circle{width:300px}
+ .hd{padding:0 20px}
+}
+@media(max-width:520px){.grid3{grid-template-columns:1fr}.scroll{display:none}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="hd">
+  <a href="#"><img src="https://pascalia.co.jp/wp-content/uploads/2023/02/cropped-Group-5.png" alt="Pascalia"></a>
+  <button class="burger" aria-label="Menu" onclick="document.getElementById('nav').classList.toggle('open')"><span></span></button>
+  <nav id="nav"><ul>
+   <li><a href="#">Trang Chủ</a></li>
+   <li><a href="https://pascalia.co.jp/vi/about-us/">Về chúng tôi</a></li>
+   <li><a href="https://pascalia.co.jp/vi/dich-vu/">Dịch Vụ</a></li>
+   <li><a href="https://pascalia.co.jp/vi/locations/">Văn phòng</a></li>
+   <li><a href="https://pascalia.co.jp/vi/tuyen-dung/">Tuyển dụng</a></li>
+   <li><a href="https://pascalia.co.jp/vi/contact/">Liên hệ</a></li>
+   <li><a class="lang" href="#">VI</a></li>
+  </ul></nav>
+ </div>
+</header>
+
+<section class="hero">
+ <img class="circle" src="https://pascalia.co.jp/wp-content/themes/pascalia/images/banner/circle-_dark_blue.svg" alt="">
+ <div class="wrap"><h1>Behind technology is Human Being</h1></div>
+ <a class="scroll" href="#about">Scroll to read more</a>
+</section>
+
+<section class="about" id="about">
+ <div class="wrap">
+  <div class="cols">
+   <div>
+    <span class="label">Pascalia Group</span>
+    <h2>Behind technology is Human Being</h2>
+    <p>Pascalia Group là một công ty phần mềm độc lập được xây dựng trên nền tảng ổn định 35 năm kể từ khi thành lập, với công nghệ mới nhất cùng cơ hội và môi trường để đương đầu với những thách thức toàn cầu.</p>
+    <p>Dựa trên khái niệm quản lý thuận cả hai tay, Pascalia, thành lập năm 1988 và Pascalia Asia, thành lập năm 2015, vận hành các doanh nghiệp và tổ chức trên bốn trục: “kinh doanh hiện tại”, “kinh doanh mới”, “trong nước” và “ở nước ngoài”.</p>
+    <p>Với văn hóa doanh nghiệp đồng cảm và thân thiện, công ty tạo ra một cơ cấu tổ chức phẳng không có hệ thống phân cấp chặt chẽ, nuôi dưỡng bầu không khí thân thiện giữa các nhân viên. Thay vì nhắm đến việc niêm yết trên thị trường chứng khoán hoặc mở rộng quy mô thông qua việc ra quyết định từ trên xuống, điểm khởi đầu của công ty là hỗ trợ từng kỹ sư, cho phép họ dành thời gian làm giàu. Thực hiện quản lý theo mục tiêu, Pascalia tập trung giải quyết những thách thức của khách hàng và tiếp tục mang lại giá trị mới cho xã hội.</p>
+   </div>
+   <div class="img"><img src="https://pascalia.co.jp/wp-content/uploads/2023/04/Group-596.jpg" alt="Behind technology is Human Being"></div>
+  </div>
+  <div class="video"><iframe src="https://www.youtube.com/embed/-W6_i5pMXS0?iv_load_policy=3&modestbranding=1&playsinline=1&rel=0" allowfullscreen title="Pascalia"></iframe></div>
+
+  <div class="expert">
+   <span class="label">Pascalia</span><h2>Kiến thức chuyên môn</h2>
+   <div class="icons">
+    <div><img src="https://pascalia.co.jp/wp-content/uploads/2023/05/01.svg" alt="">Financial area</div>
+    <div><img src="https://pascalia.co.jp/wp-content/uploads/2023/05/02.svg" alt="">Government offices and research institutes</div>
+    <div><img src="https://pascalia.co.jp/wp-content/uploads/2023/05/03.svg" alt="">Data management</div>
+    <div><img src="https://pascalia.co.jp/wp-content/uploads/2023/05/04.svg" alt="">Cloud security</div>
+    <div><img src="https://pascalia.co.jp/wp-content/uploads/2023/05/05.svg" alt="">Business analysis</div>
+    <div><img src="https://pascalia.co.jp/wp-content/uploads/2023/05/06.svg" alt="">Internal business web system/support tools</div>
+   </div>
+   <h3>Pascalia Asia</h3>
+   <div class="icons">
+    <div><img src="https://pascalia.co.jp/wp-content/uploads/2023/05/08.svg" alt="">Enterprise area</div>
+    <div><img src="https://pascalia.co.jp/wp-content/uploads/2023/05/09.svg" alt="">Retail tech area</div>
+    <div><img src="https://pascalia.co.jp/wp-content/uploads/2023/05/10.svg" alt="">IT solution vendor selection</div>
+    <div><img src="https://pascalia.co.jp/wp-content/uploads/2023/05/12.svg" alt="">Project planning and PMO work</div>
+    <div><img src="https://pascalia.co.jp/wp-content/uploads/2023/05/13.svg" alt="">AWS introduction/transfer plan</div>
+    <div><img src="https://pascalia.co.jp/wp-content/uploads/2023/05/17.svg" alt="">Web service development for SaaS/B2B/B2C</div>
+   </div>
+   <h3>Pascalia Asia Vietnam</h3>
+   <div class="icons">
+    <div><img src="https://pascalia.co.jp/wp-content/uploads/2023/05/18.svg" alt="">Retail tech area</div>
+    <div><img src="https://pascalia.co.jp/wp-content/uploads/2023/05/19.svg" alt="">Enterprise area</div>
+    <div><img src="https://pascalia.co.jp/wp-content/uploads/2023/05/20.svg" alt="">Offshore development</div>
+    <div><img src="https://pascalia.co.jp/wp-content/uploads/2023/05/21.svg" alt="">Advanced interactive web application</div>
+    <div><img src="https://pascalia.co.jp/wp-content/uploads/2023/05/22.svg" alt="">Fast multi-platform mobile app</div>
+   </div>
+   <h3>Pascalia Asia Laos</h3>
+   <div class="icons">
+    <div><img src="https://pascalia.co.jp/wp-content/uploads/2023/05/23-1.svg" alt="">Retail tech area</div>
+    <div><img src="https://pascalia.co.jp/wp-content/uploads/2023/05/24.svg" alt="">Offshore development</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="news" id="news">
+ <div class="wrap">
+  <span class="label">News</span><h2>News</h2>
+  <ul>
+   <li><a href="https://cafef.vn/pascalia-group-noi-lam-viec-tot-nhat-chau-a-2023-do-hr-asia-binh-chon-188240108165855969.chn"><time>09/01/2024</time>Bản tin CafeF: Pascalia Group: Nơi làm việc tốt nhất châu Á 2023 do HR Asia bình chọn</a></li>
+   <li><a href="https://www.youtube.com/watch?v=ujmcSi3T0Yw"><time>26/08/2023</time>Phúc lợi Hè 2023: Du lịch công ty tại đảo Bali (Indonesia)</a></li>
+   <li><a href="https://kokoshift.jp/article/eventreport-230822-gc"><time>22/08/2023</time>Đào tạo nhân sự: Sự phát triển cá nhân, Người quản lý định hình sự phát triển của nhân viên – Câu chuyện của Ông Segawa So, CEO của Pascalia Group</a></li>
+   <li><a href="https://hr.asia/awards/2023-event/vietnam2023/pascalia-group-vn-2023/"><time>09/08/2023</time>Giải thưởng HR Asia: Pascalia Group vinh dự giành giải thưởng HR Asia 2023</a></li>
+   <li><a href="#"><time>01/12/2022</time>Phát Triển Thị Trường: Để mở rộng thị trường ra Bắc Mỹ, công ty cử nhân viên sang Vancouver (Canada) để sinh sống và làm việc</a></li>
+   <li><a href="https://sme100.asia/winner-2021-vn.php"><time>01/12/2021</time>Giải thưởng SME100 Asia: Pascalia Group vinh dự nhận giải thưởng SME100 2021</a></li>
+  </ul>
+  <a class="btn" href="https://pascalia.co.jp/vi/news">Read more</a>
+ </div>
+</section>
+
+<section id="culture">
+ <div class="wrap split">
+  <div class="img"><img src="https://pascalia.co.jp/wp-content/uploads/2023/04/sdw-1.png" alt="Culture"></div>
+  <div>
+   <span class="label">Culture</span>
+   <h2>Restructuring the company from zero, with putting people at the center</h2>
+   <p>Chiến lược của Tập đoàn Pascalia không phải là việc xây dựng kế hoạch kinh doanh dựa trên con số mà là việc xây dựng một tổ chức nơi mà nhân viên cảm thấy hứng thú và tham gia tích cực. ‘Ở phía sau công nghệ là con người.’ Đây là một giá trị cốt lõi được trân trọng từ khi thành lập, thể hiện ý tưởng ‘tư duy tập trung vào con người.’ Dưới góc nhìn này, chúng tôi đảm bảo an toàn tinh thần để mọi người dễ dàng hành động, học từ những thất bại chất lượng và tận hưởng quá trình phát triển cá nhân liên tục, tạo nên một văn hóa và môi trường như vậy.</p>
+  </div>
+ </div>
+</section>
+
+<section class="purpose" id="purpose">
+ <div class="wrap split">
+  <div>
+   <span class="label">Purpose</span>
+   <h2>Bet on passion about what you and your organization want to be</h2>
+   <p>Công ty tồn tại không chỉ vì mục đích lợi nhuận mà còn để tạo ra một môi trường nơi nhân viên có những trải nghiệm đáng quý và hạnh phúc. Với tầm nhìn xây dựng các cơ sở hoạt động và phát triển trên khắp Nhật Bản và thế giới, công ty đã giới thiệu hệ thống “Địa điểm tự do/Linh hoạt”, cho phép nhân viên làm việc từ bất kỳ địa điểm nào, không phụ thuộc vào quốc tịch, giới tính hoặc tuổi tác.</p>
+   <p>Thay vì nhắm đến hệ thống vốn chỉ tập trung vào việc liên tục tăng giá cổ phiếu, công ty đang xây dựng một hệ thống vốn tư tưởng kinh doanh lành mạnh kết hợp giữa truyền thống và giá trị mới. Ví dụ, công ty đặt ra các tiêu chuẩn thu nhập (tối đa 30 triệu yên/năm cho các cấp quản lý và nhân viên, tối thiểu 5 triệu yên) và thực hành quản trị dựa trên mục tiêu bằng cách không đặt ra mục tiêu số liệu cụ thể.</p>
+   <p>Pascalia Group mong muốn xây dựng một xã hội hoà bình và đạt được giải “Nobel Hoà Bình Thế Giới”.</p>
+  </div>
+  <div class="img"><img src="https://pascalia.co.jp/wp-content/uploads/2023/04/sdw-2.png" alt="Purpose"></div>
+ </div>
+</section>
+
+<section class="work" id="work">
+ <img class="bg" src="https://pascalia.co.jp/wp-content/themes/pascalia/images/artsen/circle_light_blue_right.svg" alt="">
+ <div class="wrap" style="position:relative">
+  <span class="label">Work</span>
+  <h2>With the stable of 35 years establishment, enjoy to take new challenges in technology and globalization</h2>
+  <img class="hero-img" src="https://pascalia.co.jp/wp-content/uploads/2023/03/work-01.jpg" alt="Work">
+  <p>Các loại hình kinh doanh và dự án mà công ty đang triển khai bao gồm:</p>
+  <ol><li>Tư vấn IT và kinh doanh</li><li>Hệ thống tích hợp</li><li>Di cư đám mây, xây dựng và bảo mật</li><li>Thiết kế, xây dựng và vận hành cơ sở hạ tầng</li><li>Gia công và Phát triển phần mềm</li><li>Hỗ trợ Dịch chuyển Kỹ thuật số (DX)</li><li>Dịch vụ của công ty</li></ol>
+  <p>Trong các lĩnh vực cụ thể, chúng tôi tập trung vào:</p>
+  <ol><li>Tài chính và Công nghệ Tài chính (Fintech)</li><li>Cơ quan chính phủ, Đại học và Viện nghiên cứu</li><li>Hệ thống bán lẻ</li><li>Doanh nghiệp</li></ol>
+  <p>Thay vì chỉ theo đuổi lợi nhuận cho khách hàng và kỹ sư Nhật Bản, chúng tôi nhắm đến việc tạo ra một mối quan hệ WIN-WIN-WIN, bao gồm cả kỹ sư ở nước ngoài, và tạo ra giá trị mới cho xã hội. Một đặc điểm độc đáo là khả năng tạo ra các nhóm với ba biến thể: “Chỉ có người Nhật,” “Người Nhật + Người nước ngoài,” và “Chỉ có người nước ngoài.”</p>
+  <img class="hero-img" src="https://pascalia.co.jp/wp-content/uploads/2023/03/work-02.jpg" alt="Work">
+
+  <div class="tabs"><button class="on" data-t="b">Business</button><button data-t="s">Sector</button></div>
+  <div class="panel on" id="b">
+   <div><img src="https://pascalia.co.jp/wp-content/uploads/2023/03/IT-1.svg" alt=""><h4>IT・Business Consulting</h4></div>
+   <div><img src="https://pascalia.co.jp/wp-content/uploads/2023/03/Offshore-1.svg" alt=""><h4>Offshore</h4></div>
+   <div><img src="https://pascalia.co.jp/wp-content/uploads/2023/03/DX-1.svg" alt=""><h4>DX Promotion Support Services</h4></div>
+   <div><img src="https://pascalia.co.jp/wp-content/uploads/2023/03/System-1.svg" alt=""><h4>System Integration</h4></div>
+   <div><img src="https://pascalia.co.jp/wp-content/uploads/2023/03/Service-1.svg" alt=""><h4>Our Services</h4></div>
+  </div>
+  <div class="panel" id="s">
+   <div><img src="https://pascalia.co.jp/wp-content/uploads/2023/03/Finance-1.svg" alt=""><h4>Finance</h4></div>
+   <div><img src="https://pascalia.co.jp/wp-content/uploads/2023/03/Goverment-1.svg" alt=""><h4>Government Offices/Research Institutions</h4></div>
+   <div><img src="https://pascalia.co.jp/wp-content/uploads/2023/03/Retail-1.svg" alt=""><h4>Retail Tech</h4></div>
+   <div><img src="https://pascalia.co.jp/wp-content/uploads/2023/03/Enterprise-1.svg" alt=""><h4>Enterprise</h4></div>
+  </div>
+ </div>
+</section>
+
+<section class="loc" id="location">
+ <div class="wrap">
+  <span class="label">Locations</span>
+  <h2>Together build relationships (business associates) around the world and create the new opportunities!</h2>
+  <p>Mỗi năm, số lượng các địa điểm và địa điểm làm việc ở nước ngoài tăng lên. Hiện tại, nhân viên của Tập đoàn Pascalia đang làm việc tại 6 địa điểm trên 9 địa điểm cả trong nước và quốc tế.</p>
+  <ol><li>Tokyo, Kanda</li><li>Tsukuba</li><li>TP. Hồ Chí Minh</li><li>Đà Nẵng</li><li>Hải Phòng</li><li>Lào, Viêng chăn</li><li>Lào, Pakse</li><li>Canada, Vancouver</li><li>New Zealand, Auckland</li></ol>
+  <p>Là một trong những thành tựu của sự mở rộng toàn cầu của chúng tôi, chúng tôi đã nhận được các giải thưởng như ‘Giải thưởng SME100’ và ‘Giải thưởng HR Asia’ cho công ty tốt nhất để làm việc tại châu Á. Pascalia Group mong muốn những thành viên có thể tiếp nhận thêm nhiều kiến thức mới, mở rộng thế giới quan, gắn kết với nhau, thúc đẩy sự phát triển và tăng trưởng hiệu quả.</p>
+  <div class="grid3">
+   <figure><img src="https://pascalia.co.jp/wp-content/uploads/2023/04/Rectangle-127.jpg" alt=""><figcaption>Tokyo</figcaption></figure>
+   <figure><img src="https://pascalia.co.jp/wp-content/uploads/2023/04/Rectangle-128-1.jpg" alt=""><figcaption>Tsukuba</figcaption></figure>
+   <figure><img src="https://pascalia.co.jp/wp-content/uploads/2023/03/Rectangle-48.jpg" alt=""><figcaption>Ho Chi Minh City</figcaption></figure>
+   <figure><img src="https://pascalia.co.jp/wp-content/uploads/2023/04/Rectangle-129.jpg" alt=""><figcaption>Đà Nẵng</figcaption></figure>
+   <figure><img src="https://pascalia.co.jp/wp-content/uploads/2023/04/Rectangle-130.jpg" alt=""><figcaption>Hai Phong City</figcaption></figure>
+   <figure><img src="https://pascalia.co.jp/wp-content/uploads/2023/04/Rectangle-131.jpg" alt=""><figcaption>Vientiane</figcaption></figure>
+   <figure><img src="https://pascalia.co.jp/wp-content/uploads/2023/03/Rectangle-49.jpg" alt=""><figcaption>Free Location</figcaption></figure>
+   <figure><img src="https://pascalia.co.jp/wp-content/uploads/2023/03/Rectangle-47.jpg" alt=""><figcaption>Vancouver</figcaption></figure>
+   <figure><img src="https://pascalia.co.jp/wp-content/uploads/2023/04/free-location-05.jpg" alt=""><figcaption>Free Location</figcaption></figure>
+  </div>
+ </div>
+</section>
+
+<section id="recruitment">
+ <div class="wrap">
+  <span class="label">Recruitment</span>
+  <h2>With an altruistic spirit, everyone will be happy!</h2>
+  <p>Quan điểm kiên định đầu tư vào thành viên, từ dự án đến con người, phát triển nguồn nhân lực là giá trị cốt lõi của Pascalia Group. Bạn có muốn mở ra một tương lai tốt đẹp hơn cùng Pascalia Group?</p>
+  <div class="links">
+   <a href="https://pascalia.co.jp/recruitment">Tuyển Fresher-Intern (Chương trình cơ bản đến nâng cao)</a>
+   <a href="https://pascalia.co.jp/recruitment/?section=mid-career">Tuyển dụng trung cấp</a>
+   <a href="https://pascalia.co.jp/recruitment/?section=work-environment-link">Nơi làm việc</a>
+  </div>
+ </div>
+</section>
+
+<div class="cta">
+ <div class="wrap">
+  <span class="label" style="color:#fff">Tuyển dụng:</span>
+  <h2>Hãy tiếp tục tạo ra giá trị mới trên toàn thế giới! Chúng tôi đang tìm kiếm những cuộc gặp gỡ mới!</h2>
+  <a class="btn" href="https://pascalia.co.jp/vi/tuyen-dung/">Kiểm tra vị trí mở</a>
+ </div>
+</div>
+
+<footer>
+ <div class="wrap">
+  <div class="fgrid">
+   <div class="flogo">
+    <a href="https://pascalia.co.jp"><img src="https://pascalia.co.jp/wp-content/uploads/2023/03/footer-logo.png" alt="Pascalia"></a>
+    <p>Pascalia Asia<br><a href="https://www.facebook.com/pascaliaasia">Facebook</a></p>
+   </div>
+   <div><h4>Trang chủ</h4><ul><li><a href="#about">Về Tập đoàn Pascalia</a></li><li><a href="#culture">Văn hoá</a></li><li><a href="#purpose">Mục tiêu</a></li><li><a href="#work">Công việc</a></li><li><a href="#location">Văn phòng</a></li><li><a href="#recruitment">Tuyển dụng</a></li></ul></div>
+   <div><h4>Về chúng tôi</h4><ul><li><a href="https://pascalia.co.jp/vi/about-us/?section=organization">Về tổ chức</a></li><li><a href="https://pascalia.co.jp/vi/about-us/?section=welfare">Phúc lợi</a></li><li><a href="https://pascalia.co.jp/vi/about-us/?section=history">Lịch sử</a></li><li><a href="https://pascalia.co.jp/vi/about-us/?section=achievement">Thành tích</a></li><li><a href="https://pascalia.co.jp/vi/about-us/?section=message">Lời nhắn của CEO</a></li></ul></div>
+   <div><h4>Dịch vụ</h4><ul><li><a href="https://pascalia.co.jp/vi/dich-vu/?section=overview">Dịch vụ</a></li><li><a href="https://pascalia.co.jp/vi/dich-vu/?section=business-details">Kinh doanh</a></li><li><a href="https://pascalia.co.jp/vi/dich-vu/?section=ihs">Sản phẩm</a></li></ul>
+    <h4 style="margin-top:16px">Tuyển dụng</h4><ul><li><a href="https://pascalia.co.jp/vi/tuyen-dung/">Sinh viên mới ra trường và thực tập sinh</a></li><li><a href="https://pascalia.co.jp/vi/tuyen-dung/?section=mid-career">Nhân sự có kinh nghiệm</a></li></ul></div>
+   <div><h4>Công ty liên kết</h4><ul><li>Pascalia Inc.</li><li>Pascalia Asia Inc.</li><li>Pascalia Asia Vietnam Co., Ltd.</li><li>Pascalia Asia Laos Co., Ltd.</li></ul>
+    <h4 style="margin-top:16px">Quản lý quyền riêng tư</h4><ul><li><a href="https://pascalia.co.jp/vi/chinh-sach-co-ban-bao-ve-thong-tin-ca-nhan/">Chính sách bảo vệ thông tin cá nhân</a></li><li><a href="https://pascalia.co.jp/vi/chinh-sach-co-ban-bao-mat-thong-tin/">Chính sách bảo mật thông tin</a></li></ul></div>
+  </div>
+  <div class="cert"><img src="https://pascalia.co.jp/wp-content/uploads/2023/03/QA.png" alt="JIC"><img src="https://pascalia.co.jp/wp-content/uploads/2023/03/isms.png" alt="ISMS-AC"><a href="https://sme100.asia/winner-2021-vn.php">SME100</a><a href="https://hr.asia/awards/vietnam-2023/">HRAA</a><a href="https://www.green-japan.com/company/7733">Green</a><a href="https://itviec.com/companies/pascalia-asia-vietnam">itviec</a></div>
+  <p class="copy">© 2026 Pascalia Group Co., Ltd. All rights reserved.</p>
+ </div>
+</footer>
+
+<script>
+document.querySelectorAll('.tabs button').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('.tabs button,.panel').forEach(function(e){e.classList.remove('on')});
+    b.classList.add('on');
+    document.getElementById(b.dataset.t).classList.add('on');
+  });
+});
+</script>
+</body>
+</html>

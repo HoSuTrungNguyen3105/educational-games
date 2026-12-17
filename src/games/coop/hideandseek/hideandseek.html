@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Trốn tìm</title>
+<meta name="claude:search" content="Game trốn tìm chơi trên trình duyệt. Chọn chơi với máy hoặc 2 người trên cùng một thiết bị. Chỗ trốn trong nhà được xếp ngẫu nhiên mỗi vòng, người tìm có 3 lượt đoán và nhận gợi ý nóng, ấm, lạnh. Giao diện ban đêm với các thẻ đồ vật. Tương tự các game đoán vị trí hay Battleship phiên bản đơn giản.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9f1ee;--surface:#ffffff;--ink:#14302b;--muted:#5d7872;--line:#c9d9d4;
+  --accent:#f0a500;--accent-ink:#2b1d00;--hot:#d6452f;--warm:#c98300;--cold:#2d6fa8;--ok:#1f8a5b;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1c19;--surface:#172b27;--ink:#e6f1ee;--muted:#8fb0a8;--line:#27433d;
+  --accent:#ffbf2e;--accent-ink:#2b1d00;--hot:#ff7a62;--warm:#ffc04d;--cold:#74b4ee;--ok:#5fd4a0}}
+:root[data-theme="dark"]{
+  --bg:#0f1c19;--surface:#172b27;--ink:#e6f1ee;--muted:#8fb0a8;--line:#27433d;
+  --accent:#ffbf2e;--accent-ink:#2b1d00;--hot:#ff7a62;--warm:#ffc04d;--cold:#74b4ee;--ok:#5fd4a0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 "Baloo 2",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+main{max-width:520px;margin:0 auto;padding:16px 14px 28px}
+h1{font-size:2.4rem;line-height:1.05;margin:8px 0 4px;font-weight:700}
+h2{font-size:1.35rem;margin:0 0 4px;font-weight:700}
+p{margin:0 0 10px;color:var(--muted)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.score{flex:1;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:6px 12px;display:flex;justify-content:space-between;align-items:center}
+.score.on{border-color:var(--accent)}
+.score b{font-size:1.5rem}
+.round{color:var(--muted);font-size:.85rem;text-align:center;min-width:54px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.spot{position:relative;aspect-ratio:1/1.05;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;font:inherit;cursor:pointer;transition:transform .12s,border-color .12s,background .12s}
+.spot:not(:disabled):hover{transform:translateY(-2px);border-color:var(--accent)}
+.spot:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.spot:disabled{cursor:default}
+.e{font-size:2rem;line-height:1}
+.l{font-size:.68rem;line-height:1.1;text-align:center;color:var(--muted)}
+.spot.checked{opacity:.55;background:transparent}
+.spot.picked{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 22%,var(--surface))}
+.spot.mine{border-style:dashed;border-color:var(--accent)}
+.spot.found{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 22%,var(--surface));animation:pop .45s}
+.spot.lost{border-color:var(--hot)}
+.badge{position:absolute;top:-8px;right:-4px;font-size:.7rem;font-weight:700;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:0 6px}
+.badge.hot{color:var(--hot);border-color:var(--hot)}.badge.warm{color:var(--warm);border-color:var(--warm)}.badge.cold{color:var(--cold);border-color:var(--cold)}
+.kid{position:absolute;bottom:-6px;left:-4px;font-size:1.3rem}
+.btn{font:700 1rem "Baloo 2",system-ui,sans-serif;border:0;border-radius:16px;padding:11px 18px;cursor:pointer;background:var(--accent);color:var(--accent-ink);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>.btn{flex:1}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 14px}
+.seg .btn{box-shadow:none;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
+.seg .btn.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 25%,var(--surface))}
+label{display:block;font-size:.85rem;color:var(--muted);margin:8px 0 3px}
+input{width:100%;font:inherit;padding:9px 12px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
+.status{min-height:2.7em;font-weight:700}
+.msg{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin:8px 0}
+.hand{text-align:center;padding:40px 8px}
+.hand .big{font-size:4rem}
+.win{font-size:3.2rem;text-align:center;margin:8px 0}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const POOL=[["🛏️","Gầm giường"],["🚪","Tủ áo"],["🪴","Chậu cây"],["📦","Thùng giấy"],["🛋️","Sofa"],["🧺","Giỏ đồ"],["🌳","Bụi cây"],["🪟","Rèm cửa"],["🛁","Bồn tắm"],["🗄️","Tủ hồ sơ"],["🧊","Tủ lạnh"],["🎹","Đàn piano"],["🪜","Gầm thang"],["🏺","Chum lớn"],["🧸","Đống gấu bông"],["🛶","Thuyền"]];
+const COLS=4,N=12,TRIES=3;
+const HINT={hot:"🔥 Nóng",warm:"😏 Ấm",cold:"🥶 Lạnh"};
+const S={screen:"menu",mode:"cpu",rounds:4,names:["Người 1","Người 2"],scores:[0,0],round:0,spots:[],hidden:null,checked:{},tries:TRIES,hints:[],pick:null,msg:"",found:false,token:0};
+
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const hider=()=>S.round%2, seeker=()=>1-hider();
+const isCpu=i=>S.mode==="cpu"&&i===1;
+const nm=i=>S.mode==="cpu"?(i===0?"Bạn":"Máy"):S.names[i];
+const dist=(a,b)=>Math.abs(Math.floor(a/COLS)-Math.floor(b/COLS))+Math.abs(a%COLS-b%COLS);
+const cat=d=>d<=1?"hot":d===2?"warm":"cold";
+const spotName=i=>S.spots[i][1];
+
+function startRound(){
+  S.token++;S.spots=shuffle(POOL).slice(0,N);S.checked={};S.tries=TRIES;S.hints=[];S.pick=null;S.hidden=null;S.found=false;
+  const h=hider();
+  if(isCpu(h)){S.hidden=rnd(N);beginSeek()}
+  else S.screen=S.mode==="two"?"handHide":"hide";
+  render();
+}
+function beginSeek(){
+  const s=seeker();
+  if(S.mode==="two"&&!isCpu(s)){S.screen="handSeek";return}
+  S.screen="seek";cpuLoop();
+}
+function cpuLoop(){
+  if(!isCpu(seeker()))return;
+  const t=S.token;
+  setTimeout(()=>{if(t!==S.token||S.screen!=="seek")return;guess(cpuPick())},1000);
+}
+function cpuPick(){
+  const c=[];for(let i=0;i<N;i++)if(!(i in S.checked))c.push(i);
+  const w=c.map(i=>{let x=1;S.hints.forEach(h=>{if(Math.random()<.7)x*=cat(dist(i,h.i))===h.cat?1:.08});return x});
+  let r=Math.random()*w.reduce((a,b)=>a+b,0);
+  for(let k=0;k<c.length;k++){r-=w[k];if(r<=0)return c[k]}
+  return c[c.length-1];
+}
+function guess(i){
+  if(S.screen!=="seek"||i in S.checked)return;
+  const s=seeker(),h=hider();
+  if(i===S.hidden){
+    const pts=S.tries;S.scores[s]+=pts;S.found=true;S.checked[i]="found";
+    S.msg=`${nm(s)} tìm thấy ${nm(h)} ở ${spotName(i)}! +${pts} điểm cho ${nm(s)}.`;
+    S.screen="result";
+  }else{
+    const c=cat(dist(i,S.hidden));S.checked[i]=c;S.hints.push({i,cat:c});S.tries--;
+    if(S.tries===0){
+      S.scores[h]+=2;
+      S.msg=`${nm(s)} hết lượt. ${nm(h)} trốn ở ${spotName(S.hidden)} và được +2 điểm.`;
+      S.screen="result";
+    }else cpuLoop();
+  }
+  render();
+}
+
+function scoreBar(){
+  const h=S.screen==="menu"?-1:hider();
+  const box=i=>`<div class="score ${i===h?"on":""}"><span>${i===h?"🙈 ":"🔎 "}${nm(i)}</span><b>${S.scores[i]}</b></div>`;
+  return `<div class="bar">${box(0)}<div class="round">Vòng<br>${Math.min(S.round+1,S.rounds)}/${S.rounds}</div>${box(1)}</div>`;
+}
+function grid(mode){
+  return `<div class="grid">${S.spots.map((s,i)=>{
+    const ck=S.checked[i];let cls="",dis="",badge="",kid="",act="";
+    if(mode==="hide"){act=`data-act="pick" data-i="${i}"`;if(S.pick===i)cls="picked"}
+    else if(mode==="seek"){
+      const human=!isCpu(seeker());
+      if(ck){cls="checked";dis="disabled";badge=`<span class="badge ${ck}">${HINT[ck]}</span>`}
+      else if(human)act=`data-act="guess" data-i="${i}"`;else dis="disabled";
+      if(!isCpu(hider())||S.mode!=="cpu"){}else if(false){}
+      if(S.mode==="cpu"&&hider()===0&&i===S.hidden){cls+=" mine";kid=`<span class="kid">🧒</span>`}
+    }else{ // result
+      dis="disabled";
+      if(i===S.hidden){cls=S.found?"found":"lost";kid=`<span class="kid">🧒</span>`}
+      else if(ck){cls="checked";badge=`<span class="badge ${ck}">${HINT[ck]}</span>`}
+    }
+    return `<button class="spot ${cls}" ${act} ${dis}><span class="e">${s[0]}</span><span class="l">${s[1]}</span>${badge}${kid}</button>`;
+  }).join("")}</div>`;
+}
+
+const V={
+menu(){return `
+  <h1>🙈 Trốn tìm</h1>
+  <p>Chỗ trốn được xếp ngẫu nhiên mỗi vòng. Người tìm có ${TRIES} lượt và được gợi ý nóng, ấm, lạnh.</p>
+  <label>Chế độ chơi</label>
+  <div class="seg">
+    <button class="btn ${S.mode==="cpu"?"on":""}" data-act="mode" data-v="cpu">🤖 Chơi với máy</button>
+    <button class="btn ${S.mode==="two"?"on":""}" data-act="mode" data-v="two">👥 Chơi 2 người</button>
+  </div>
+  ${S.mode==="two"?`<label for="n0">Tên người 1</label><input id="n0" data-name="0" value="${S.names[0]}" maxlength="14">
+  <label for="n1">Tên người 2</label><input id="n1" data-name="1" value="${S.names[1]}" maxlength="14">`:""}
+  <label>Số vòng (mỗi người trốn và tìm luân phiên)</label>
+  <div class="seg" style="grid-template-columns:repeat(3,1fr)">
+    ${[2,4,6].map(n=>`<button class="btn ${S.rounds===n?"on":""}" data-act="rounds" data-v="${n}">${n} vòng</button>`).join("")}
+  </div>
+  <button class="btn" style="width:100%" data-act="start">Bắt đầu chơi</button>`},
+handHide(){return scoreBar()+`<div class="hand"><div class="big">🙈</div>
+  <h2>${nm(seeker())} quay đi chỗ khác</h2>
+  <p>${nm(hider())} cầm máy để chọn chỗ trốn.</p>
+  <button class="btn" data-act="readyHide">${nm(hider())} sẵn sàng trốn</button></div>`},
+hide(){return scoreBar()+`<h2>${nm(hider())}, chọn chỗ trốn</h2>
+  <p>${S.mode==="two"?`${nm(seeker())} đừng nhìn nhé!`:"Máy sẽ cố tìm bạn trong 3 lượt."}</p>
+  ${grid("hide")}
+  <div class="row"><button class="btn ghost" data-act="randomPick">🎲 Trốn ngẫu nhiên</button>
+  <button class="btn" data-act="confirmHide" ${S.pick===null?"disabled":""}>Trốn ở đây</button></div>`},
+handSeek(){return scoreBar()+`<div class="hand"><div class="big">🔎</div>
+  <h2>Đưa máy cho ${nm(seeker())}</h2>
+  <p>${nm(hider())} đã trốn xong. ${nm(seeker())} có ${TRIES} lượt để tìm.</p>
+  <button class="btn" data-act="readySeek">${nm(seeker())} bắt đầu tìm</button></div>`},
+seek(){
+  const last=S.hints[S.hints.length-1];
+  const st=isCpu(seeker())?`🤖 Máy đang tìm bạn…`:`${nm(seeker())}, chạm vào chỗ bạn nghĩ là có người trốn.`;
+  return scoreBar()+`<div class="status">${st}${last?`<br>Lượt trước: ${HINT[last.cat]}`:""}</div>
+  <p>Còn <b style="color:var(--ink)">${S.tries}</b> lượt tìm</p>${grid("seek")}`},
+result(){
+  const last=S.round+1>=S.rounds;
+  return scoreBar()+`<div class="msg">${S.found?"🎉":"😼"} ${S.msg}</div>${grid("result")}
+  <button class="btn" style="width:100%" data-act="next">${last?"Xem kết quả":"Vòng tiếp theo"}</button>`},
+final(){
+  const [a,b]=S.scores;const w=a===b?null:(a>b?0:1);
+  return `<h1>Kết thúc!</h1><div class="win">${w===null?"🤝":"🏆"}</div>
+  <h2 style="text-align:center">${w===null?"Hoà nhau":`${nm(w)} thắng`}</h2>
+  <div class="bar" style="margin-top:14px"><div class="score"><span>${nm(0)}</span><b>${a}</b></div><div class="score"><span>${nm(1)}</span><b>${b}</b></div></div>
+  <div class="row"><button class="btn ghost" data-act="menu">Đổi chế độ</button><button class="btn" data-act="again">Chơi lại</button></div>`}
+};
+function render(){$("app").innerHTML=V[S.screen]()}
+
+function reset(){S.scores=[0,0];S.round=0;S.token++}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-act]");if(!t||t.disabled)return;
+  const a=t.dataset.act,v=t.dataset.v,i=+t.dataset.i;
+  if(a==="mode"){S.mode=v}
+  else if(a==="rounds"){S.rounds=+v}
+  else if(a==="start"||a==="again"){reset();startRound();return}
+  else if(a==="menu"){reset();S.screen="menu"}
+  else if(a==="pick"){S.pick=i}
+  else if(a==="randomPick"){S.pick=rnd(N)}
+  else if(a==="readyHide"){S.screen="hide"}
+  else if(a==="confirmHide"){S.hidden=S.pick;beginSeek()}
+  else if(a==="readySeek"){S.screen="seek"}
+  else if(a==="guess"){guess(i);return}
+  else if(a==="next"){S.round++;if(S.round>=S.rounds){S.screen="final"}else{startRound();return}}
+  render();
+});
+document.addEventListener("input",e=>{
+  const n=e.target.dataset&&e.target.dataset.name;
+  if(n!==undefined)S.names[+n]=e.target.value.trim()||("Người "+(+n+1));
+});
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Kamikaze Noen: Soul Harvest - Prototype v0.1</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { overflow:hidden; background:#000; font-family:'Courier New', monospace; color:#fff; user-select:none; }
+  canvas { display:block; }
+  #hud { position:fixed; top:16px; left:16px; pointer-events:none; z-index:10; }
+  .bar { width:220px; height:14px; background:rgba(0,0,0,0.6); border:1px solid rgba(255,255,255,0.3); margin:6px 0; position:relative; }
+  .bar .fill { height:100%; transition: width 0.08s linear; }
+  .bar .label { position:absolute; left:8px; top:-1px; font-size:10px; color:#fff; text-shadow:1px 1px 0 #000; line-height:14px; }
+  #hp .fill { background:linear-gradient(90deg,#7a0000,#e02020); }
+  #stam .fill { background:linear-gradient(90deg,#7a5500,#e0b020); }
+  #energy .fill { background:linear-gradient(90deg,#004a7a,#20a0e0); }
+  #crosshair { position:fixed; top:50%; left:50%; width:10px; height:10px; margin:-5px; border:1.5px solid rgba(255,255,255,0.85); border-radius:50%; z-index:10; pointer-events:none; }
+  #crosshair.hit { border-color:#ff3030; box-shadow:0 0 8px #ff3030; }
+  #msg { position:fixed; top:20%; left:50%; transform:translateX(-50%); color:#ffd700; font-size:20px; font-weight:bold; text-shadow:0 0 8px #000, 0 0 4px #ff8800; pointer-events:none; z-index:10; opacity:0; transition:opacity 0.2s; }
+  #msg.show { opacity:1; }
+  #info { position:fixed; bottom:12px; left:12px; font-size:11px; color:rgba(255,255,255,0.6); line-height:1.6; z-index:10; pointer-events:none; }
+  #stats { position:fixed; top:16px; right:16px; font-size:12px; color:#ffd700; text-align:right; z-index:10; pointer-events:none; text-shadow:1px 1px 0 #000; }
+  #lockScreen { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.85); z-index:100; flex-direction:column; cursor:pointer; }
+  #lockScreen h1 { font-size:32px; color:#ffd700; text-shadow:0 0 20px #ff5500; margin-bottom:12px; letter-spacing:4px; }
+  #lockScreen h2 { font-size:14px; color:#c00; margin-bottom:24px; letter-spacing:2px; }
+  #lockScreen p { color:#aaa; font-size:13px; margin-bottom:6px; }
+  #lockScreen .keys { margin-top:24px; color:#888; font-size:11px; line-height:2; text-align:center; }
+  #lockScreen .keys b { color:#ffd700; }
+  #lockScreen.hidden { display:none; }
+</style>
+</head>
+<body>
+
+<div id="hud">
+  <div id="hp" class="bar"><div class="fill" style="width:100%"></div><div class="label">SINH KHÍ</div></div>
+  <div id="stam" class="bar"><div class="fill" style="width:100%"></div><div class="label">THỂ LỰC</div></div>
+  <div id="energy" class="bar"><div class="fill" style="width:0%"></div><div class="label">NĂNG LƯỢNG KHÍ</div></div>
+</div>
+<div id="crosshair"></div>
+<div id="msg"></div>
+<div id="stats"></div>
+<div id="info">
+  <b style="color:#ffd700">WASD</b> di chuyển &nbsp;|&nbsp; <b style="color:#ffd700">Shift</b> chạy &nbsp;|&nbsp; <b style="color:#ffd700">Space</b> nhảy<br>
+  <b style="color:#ffd700">Chuột trái</b> đánh thường &nbsp;|&nbsp; <b style="color:#ff5500">E</b> Cú Đá Rơm (Hỏa) &nbsp;|&nbsp; <b style="color:#20a0e0">Q</b> Vũ Điệu Kamikaze<br>
+  <b style="color:#44ff88">F</b> trồng lúa &nbsp;|&nbsp; <b style="color:#ffd700">Esc</b> thoát chuột
+</div>
+
+<div id="lockScreen">
+  <h1>KAMIKAZE NOEN</h1>
+  <h2>神風農園 · SOUL HARVEST</h2>
+  <p>Prototype v0.1 — Core Loop</p>
+  <div class="keys">
+    <b>WASD</b> di chuyển · <b>Shift</b> chạy · <b>Space</b> nhảy<br>
+    <b>Chuột trái</b> đánh · <b>E</b> Hỏa Kỹ · <b>Q</b> Tuyệt Kỹ · <b>F</b> trồng lúa<br>
+    <b style="color:#ff8800">━━━ Click để bắt đầu ━━━</b>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+// ═══════════════════════════════════════════════════════════
+// SETUP
+// ═══════════════════════════════════════════════════════════
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1a1512);
+scene.fog = new THREE.FogExp2(0x1a1512, 0.012);
+
+const camera = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.1, 500);
+camera.rotation.order = 'YXZ';
+camera.position.set(0, 1.7, 5);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+
+// Ánh sáng Nhật Bản hoàng hôn u ám
+scene.add(new THREE.HemisphereLight(0x8899bb, 0x221100, 0.7));
+const sun = new THREE.DirectionalLight(0xff9966, 1.1);
+sun.position.set(30, 50, 20);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.camera.left = -80; sun.shadow.camera.right = 80;
+sun.shadow.camera.top = 80; sun.shadow.camera.bottom = -80;
+scene.add(sun);
+
+// ═══════════════════════════════════════════════════════════
+// MẶT ĐẤT (Ruộng Bản Nguyệt - Tanohara)
+// ═══════════════════════════════════════════════════════════
+const groundMat = new THREE.MeshStandardMaterial({ color: 0x2a3a1a, roughness: 1 });
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), groundMat);
+ground.rotation.x = -Math.PI/2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// Mương nước (đơn giản: dải xanh dương)
+const waterMat = new THREE.MeshStandardMaterial({ color: 0x1a4a6a, roughness: 0.2, metalness: 0.4 });
+for (let i = 0; i < 4; i++) {
+  const canal = new THREE.Mesh(new THREE.PlaneGeometry(2, 60), waterMat);
+  canal.rotation.x = -Math.PI/2;
+  canal.position.set(-15 + i*10, 0.02, 0);
+  scene.add(canal);
+}
+
+// ═══════════════════════════════════════════════════════════
+// TORII GATE + ĐỀN NHỎ (không khí Nhật)
+// ═══════════════════════════════════════════════════════════
+const woodMat = new THREE.MeshStandardMaterial({ color: 0x8b1a1a, roughness: 0.8 });
+const blackMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.6 });
+
+function buildTorii(x, z) {
+  const g = new THREE.Group();
+  const pillarL = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.35, 6, 12), woodMat);
+  pillarL.position.set(-2.5, 3, 0); pillarL.castShadow = true;
+  const pillarR = pillarL.clone(); pillarR.position.x = 2.5;
+  const topBeam = new THREE.Mesh(new THREE.BoxGeometry(7, 0.5, 0.7), woodMat);
+  topBeam.position.y = 6; topBeam.castShadow = true;
+  const midBeam = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.35, 0.5), woodMat);
+  midBeam.position.y = 4.8; midBeam.castShadow = true;
+  g.add(pillarL, pillarR, topBeam, midBeam);
+  g.position.set(x, 0, z);
+  scene.add(g);
+}
+buildTorii(0, -10);
+
+// Đá nhỏ rải rác
+const rockMat = new THREE.MeshStandardMaterial({ color: 0x555555, roughness: 1 });
+for (let i = 0; i < 20; i++) {
+  const r = new THREE.Mesh(new THREE.DodecahedronGeometry(0.3 + Math.random()*0.5), rockMat);
+  r.position.set((Math.random()-0.5)*80, 0.2, (Math.random()-0.5)*80);
+  r.rotation.set(Math.random()*6, Math.random()*6, Math.random()*6);
+  r.castShadow = true;
+  scene.add(r);
+}
+
+// ═══════════════════════════════════════════════════════════
+// TEXTURES PROCEDURAL (Canvas)
+// ═══════════════════════════════════════════════════════════
+function makeRiceTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const grad = g.createLinearGradient(0, 64, 0, 0);
+  grad.addColorStop(0, '#2a5a1a'); grad.addColorStop(1, '#7fd04a');
+  g.strokeStyle = grad; g.lineWidth = 3; g.lineCap = 'round';
+  for (let i = 0; i < 6; i++) {
+    const x = 8 + i*10 + (Math.random()-0.5)*4;
+    g.beginPath();
+    g.moveTo(x, 64);
+    g.quadraticCurveTo(x + (Math.random()-0.5)*10, 30, x + (Math.random()-0.5)*8, 4);
+    g.stroke();
+  }
+  return new THREE.CanvasTexture(c);
+}
+
+function makeYokaiTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  // Thân
+  g.fillStyle = '#1a0a0a';
+  g.beginPath(); g.ellipse(64, 85, 42, 48, 0, 0, Math.PI*2); g.fill();
+  // Sừng
+  g.fillStyle = '#7a0000';
+  g.beginPath(); g.moveTo(38, 42); g.lineTo(24, 8); g.lineTo(52, 30); g.fill();
+  g.beginPath(); g.moveTo(90, 42); g.lineTo(104, 8); g.lineTo(76, 30); g.fill();
+  // Mắt
+  g.fillStyle = '#ff3030'; g.shadowColor = '#ff3030'; g.shadowBlur = 12;
+  g.beginPath(); g.arc(48, 72, 7, 0, Math.PI*2); g.fill();
+  g.beginPath(); g.arc(80, 72, 7, 0, Math.PI*2); g.fill();
+  g.shadowBlur = 0;
+  // Miệng
+  g.strokeStyle = '#ff6060'; g.lineWidth = 2;
+  g.beginPath(); g.arc(64, 92, 12, 0.2, Math.PI - 0.2); g.stroke();
+  return new THREE.CanvasTexture(c);
+}
+
+function makeGetaTexture() {
+  // Vũ khí geta (đôi guốc gỗ) hiện ở góc màn hình
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#8b5a2b';
+  g.beginPath(); g.roundRect(30, 150, 180, 60, 8); g.fill();
+  g.fillStyle = '#4a2a10';
+  g.fillRect(60, 210, 20, 30);
+  g.fillRect(160, 210, 20, 30);
+  g.fillStyle = '#d4a020';
+  g.fillRect(40, 160, 160, 8);
+  return new THREE.CanvasTexture(c);
+}
+
+const riceTex = makeRiceTexture();
+const yokaiTex = makeYokaiTexture();
+
+// ═══════════════════════════════════════════════════════════
+// PLAYER STATE
+// ═══════════════════════════════════════════════════════════
+const player = {
+  vel: new THREE.Vector3(),
+  vy: 0,
+  hp: 100, maxHp: 100,
+  stamina: 100, maxStamina: 100,
+  energy: 0, maxEnergy: 100,
+  grounded: true,
+  attackCd: 0,
+  skillCd: 0,
+  burstCd: 0,
+};
+let yaw = 0, pitch = 0;
+let kills = 0;
+let ricePlanted = 0;
+
+// ═══════════════════════════════════════════════════════════
+// SPRITES: LÚA & YOKAI
+// ═══════════════════════════════════════════════════════════
+const ricePlants = [];
+function spawnRice(x, z) {
+  const mat = new THREE.SpriteMaterial({ map: riceTex, color: 0xccffcc, transparent: true });
+  const s = new THREE.Sprite(mat);
+  s.position.set(x, 0.6, z);
+  s.scale.set(1.4, 1.4, 1);
+  scene.add(s);
+  ricePlants.push(s);
+  ricePlanted++;
+  return s;
+}
+
+// Trồng sẵn vài khóm để thấy
+for (let i = 0; i < 12; i++) spawnRice(-15 + Math.random()*30, -5 + Math.random()*20);
+
+const yokais = [];
+function spawnYokai(x, z) {
+  const mat = new THREE.SpriteMaterial({ map: yokaiTex, transparent: true, depthTest: true });
+  const s = new THREE.Sprite(mat);
+  s.position.set(x, 1.3, z);
+  s.scale.set(2.5, 2.5, 1);
+  s.userData = {
+    hp: 50, maxHp: 50,
+    speed: 2.5,
+    aggro: false,
+    attackCd: 0,
+    hitFlash: 0,
+  };
+  scene.add(s);
+  yokais.push(s);
+  return s;
+}
+// Spawn yokai ban đầu
+for (let i = 0; i < 6; i++) {
+  const angle = Math.random() * Math.PI * 2;
+  const r = 20 + Math.random() * 20;
+  spawnYokai(Math.cos(angle)*r, Math.sin(angle)*r);
+}
+
+// ═══════════════════════════════════════════════════════════
+// EFFECTS (Hỏa Kỹ, Burst)
+// ═══════════════════════════════════════════════════════════
+const effects = [];
+function spawnFireRing(pos, radius, damage, color) {
+  const geo = new THREE.RingGeometry(0.3, 1.0, 32);
+  const mat = new THREE.MeshBasicMaterial({
+    color: color || 0xff5500,
+    side: THREE.DoubleSide,
+    transparent: true,
+    opacity: 0.85,
+    blending: THREE.AdditiveBlending,
+  });
+  const ring = new THREE.Mesh(geo, mat);
+  ring.rotation.x = -Math.PI/2;
+  ring.position.set(pos.x, 0.15, pos.z);
+  scene.add(ring);
+  effects.push({ mesh: ring, t: 0, dur: 0.6, maxRadius: radius });
+  // Damage tất cả yokai trong bán kính
+  for (const y of yokais) {
+    if (y.userData.hp <= 0) continue;
+    const d = y.position.clone().sub(pos);
+    d.y = 0;
+    if (d.length() <= radius) damageYokai(y, damage);
+  }
+}
+
+function spawnHitFlash(sprite) {
+  sprite.material.color.setHex(0xff6666);
+  setTimeout(() => sprite.material.color.setHex(0xffffff), 100);
+}
+
+// ═══════════════════════════════════════════════════════════
+// COMBAT
+// ═══════════════════════════════════════════════════════════
+function damageYokai(y, amount) {
+  if (y.userData.hp <= 0) return;
+  y.userData.hp -= amount;
+  spawnHitFlash(y);
+  // Năng lượng khi đánh trúng
+  player.energy = Math.min(player.maxEnergy, player.energy + amount * 0.5);
+  if (y.userData.hp <= 0) {
+    scene.remove(y);
+    kills++;
+    showMsg('☠ Yokai bị thanh tẩy!');
+    // Hạt năng lượng rơi ra
+    player.energy = Math.min(player.maxEnergy, player.energy + 15);
+    // Respawn sau 4 giây
+    setTimeout(() => {
+      const idx = yokais.indexOf(y);
+      if (idx >= 0) yokais.splice(idx, 1);
+      const angle = Math.random() * Math.PI * 2;
+      const r = 25 + Math.random() * 20;
+      spawnYokai(Math.cos(angle)*r, Math.sin(angle)*r);
+    }, 4000);
+  }
+}
+
+function meleeAttack() {
+  if (player.attackCd > 0) return;
+  player.attackCd = 0.35;
+  const forward = new THREE.Vector3();
+  camera.getWorldDirection(forward);
+  forward.y = 0; forward.normalize();
+  const origin = camera.position;
+  let hit = false;
+  for (const y of yokais) {
+    if (y.userData.hp <= 0) continue;
+    const d = y.position.clone().sub(origin);
+    d.y = 0;
+    const dist = d.length();
+    if (dist < 2.8) {
+      const dot = d.normalize().dot(forward);
+      if (dot > 0.5) {
+        damageYokai(y, 18);
+        hit = true;
+      }
+    }
+  }
+  if (hit) showCrosshairHit();
+}
+
+function fireSkill() {
+  if (player.skillCd > 0 || player.energy < 15) return;
+  player.skillCd = 1.2;
+  player.energy -= 15;
+  spawnFireRing(camera.position, 6, 35, 0xff5500);
+  showMsg('🔥 Cú Đá Rơm!');
+}
+
+function burstSkill() {
+  if (player.burstCd > 0 || player.energy < 50) return;
+  player.burstCd = 3;
+  player.energy -= 50;
+  spawnFireRing(camera.position, 12, 80, 0xffaa00);
+  // Thêm ring thứ 2 cho đẹp
+  setTimeout(() => spawnFireRing(camera.position, 12, 40, 0xffdd00), 100);
+  showMsg('💥 VŨ ĐIỆU KAMIKAZE!');
+}
+
+// ═══════════════════════════════════════════════════════════
+// UI HELPERS
+// ═══════════════════════════════════════════════════════════
+const msgEl = document.getElementById('msg');
+let msgTimer = 0;
+function showMsg(text) {
+  msgEl.textContent = text;
+  msgEl.classList.add('show');
+  clearTimeout(msgTimer);
+  msgTimer = setTimeout(() => msgEl.classList.remove('show'), 900);
+}
+
+const crosshair = document.getElementById('crosshair');
+let crossTimer = 0;
+function showCrosshairHit() {
+  crosshair.classList.add('hit');
+  clearTimeout(crossTimer);
+  crossTimer = setTimeout(() => crosshair.classList.remove('hit'), 120);
+}
+
+// ═══════════════════════════════════════════════════════════
+// INPUT
+// ═══════════════════════════════════════════════════════════
+const keys = {};
+addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (e.code === 'KeyE') fireSkill();
+  if (e.code === 'KeyQ') burstSkill();
+  if (e.code === 'KeyF') plantRice();
+  if (e.code === 'Space') e.preventDefault();
+});
+addEventListener('keyup', e => keys[e.code] = false);
+
+addEventListener('mousemove', e => {
+  if (document.pointerLockElement !== renderer.domElement) return;
+  yaw -= e.movementX * 0.0022;
+  pitch -= e.movementY * 0.0022;
+  pitch = Math.max(-Math.PI/2 + 0.01, Math.min(Math.PI/2 - 0.01, pitch));
+  camera.rotation.set(pitch, yaw, 0, 'YXZ');
+});
+
+const lockScreen = document.getElementById('lockScreen');
+lockScreen.addEventListener('click', () => {
+  renderer.domElement.requestPointerLock();
+});
+renderer.domElement.addEventListener('click', () => {
+  if (document.pointerLockElement === renderer.domElement) {
+    meleeAttack();
+  }
+});
+document.addEventListener('pointerlockchange', () => {
+  if (document.pointerLockElement === renderer.domElement) {
+    lockScreen.classList.add('hidden');
+  } else {
+    lockScreen.classList.remove('hidden');
+  }
+});
+
+function plantRice() {
+  const forward = new THREE.Vector3();
+  camera.getWorldDirection(forward);
+  forward.y = 0; forward.normalize();
+  const pos = camera.position.clone().add(forward.multiplyScalar(2));
+  // Kiểm tra gần ruộng để plant
+  if (Math.abs(pos.x) < 30 && Math.abs(pos.z) < 30) {
+    spawnRice(pos.x, pos.z);
+    showMsg('🌾 Trồng lúa!');
+    player.energy = Math.min(player.maxEnergy, player.energy + 5);
+  } else {
+    showMsg('❌ Quá xa ruộng!');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// UPDATE LOOP
+// ═══════════════════════════════════════════════════════════
+const clock = new THREE.Clock();
+const tmpVec = new THREE.Vector3();
+
+function updateYokai(dt) {
+  const pp = camera.position;
+  for (const y of yokais) {
+    if (y.userData.hp <= 0) continue;
+    const dx = pp.x - y.position.x;
+    const dz = pp.z - y.position.z;
+    const dist = Math.hypot(dx, dz);
+
+    if (dist < 25) y.userData.aggro = true;
+    if (!y.userData.aggro) {
+      // Lang thang chậm
+      y.position.x += Math.sin(performance.now()*0.0005 + y.id) * 0.3 * dt;
+      y.position.z += Math.cos(performance.now()*0.0005 + y.id) * 0.3 * dt;
+      continue;
+    }
+
+    if (dist > 1.8) {
+      y.position.x += (dx/dist) * y.userData.speed * dt;
+      y.position.z += (dz/dist) * y.userData.speed * dt;
+    } else {
+      y.userData.attackCd -= dt;
+      if (y.userData.attackCd <= 0) {
+        player.hp -= 6;
+        y.userData.attackCd = 1.4;
+        showCrosshairHit();
+        if (player.hp <= 0) {
+          player.hp = 100;
+          showMsg('💀 Bạn đã gục ngã — hồi sinh!');
+        }
+      }
+    }
+  }
+}
+
+function updateEffects(dt) {
+  for (let i = effects.length - 1; i >= 0; i--) {
+    const e = effects[i];
+    e.t += dt;
+    const k = e.t / e.dur;
+    if (k >= 1) {
+      scene.remove(e.mesh);
+      e.mesh.geometry.dispose();
+      e.mesh.material.dispose();
+      effects.splice(i, 1);
+      continue;
+    }
+    const radius = e.maxRadius * (0.2 + k * 0.8);
+    e.mesh.scale.setScalar(radius);
+    e.mesh.material.opacity = 0.85 * (1 - k);
+  }
+}
+
+function updateHUD() {
+  document.querySelector('#hp .fill').style.width = Math.max(0, player.hp) + '%';
+  document.querySelector('#stam .fill').style.width = player.stamina + '%';
+  document.querySelector('#energy .fill').style.width = player.energy + '%';
+  document.getElementById('stats').innerHTML =
+    `Yokai thanh tẩy: <b>${kills}</b><br>Lúa đã trồng: <b>${ricePlanted}</b>`;
+}
+
+function update(dt) {
+  // Hồi phục cooldown
+  player.attackCd = Math.max(0, player.attackCd - dt);
+  player.skillCd = Math.max(0, player.skillCd - dt);
+  player.burstCd = Math.max(0, player.burstCd - dt);
+  player.energy = Math.min(player.maxEnergy, player.energy + dt * 2);
+
+  // Di chuyển
+  const forward = new THREE.Vector3();
+  camera.getWorldDirection(forward);
+  forward.y = 0; forward.normalize();
+  const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0,1,0)).normalize();
+
+  const move = new THREE.Vector3();
+  if (keys['KeyW']) move.add(forward);
+  if (keys['KeyS']) move.sub(forward);
+  if (keys['KeyD']) move.add(right);
+  if (keys['KeyA']) move.sub(right);
+
+  const isMoving = move.lengthSq() > 0;
+  if (isMoving) move.normalize();
+
+  const isSprinting = keys['ShiftLeft'] && isMoving && player.stamina > 0;
+  const speed = isSprinting ? 8 : 4;
+  camera.position.x += move.x * speed * dt;
+  camera.position.z += move.z * speed * dt;
+
+  // Stamina
+  if (isSprinting) {
+    player.stamina = Math.max(0, player.stamina - 25 * dt);
+  } else {
+    player.stamina = Math.min(player.maxStamina, player.stamina + 18 * dt);
+  }
+
+  // Nhảy & trọng lực
+  if (keys['Space'] && player.grounded) {
+    player.vy = 6;
+    player.grounded = false;
+  }
+  player.vy -= 18 * dt;
+  camera.position.y += player.vy * dt;
+  if (camera.position.y <= 1.7) {
+    camera.position.y = 1.7;
+    player.vy = 0;
+    player.grounded = true;
+  }
+
+  // Giới hạn bản đồ
+  camera.position.x = Math.max(-140, Math.min(140, camera.position.x));
+  camera.position.z = Math.max(-140, Math.min(140, camera.position.z));
+
+  updateYokai(dt);
+  updateEffects(dt);
+  updateHUD();
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  update(dt);
+  renderer.render(scene, camera);
+}
+animate();
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>

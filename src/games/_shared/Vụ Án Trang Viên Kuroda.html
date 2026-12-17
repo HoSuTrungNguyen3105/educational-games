@@ -1,0 +1,927 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Vụ Án Trang Viên Kuroda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Layout concept: a desk-lamp-lit case file. A typewriter masthead opens
+     the folder; suspects and evidence sit in two interrogation racks that
+     feed a scrolling case-notes column, and a deduction ledger at the
+     bottom cross-strikes names as testimony rules them out — building to
+     one high-stakes accusation. */
+  :root{
+    --bg-top:#2a2420; --bg-bottom:#120f0d;
+    --card:#211c18; --card-border:#3a322a;
+    --paper:#ece2cc; --paper-ink:#2c241a;
+    --ink:#f0e6d4; --ink-dim:#a9977e;
+    --chip:#2f2822;
+    --accent:#d99a3f; --accent-deep:#a96f22;
+    --danger:#d8543f;
+    --good:#4cc97a;
+    --cleared:#6b5c48;
+    color-scheme: dark;
+  }
+  :root[data-theme="light"]{
+    --bg-top:#f1e6d2; --bg-bottom:#e0cfa8;
+    --card:#fffaf0; --card-border:#e7d8b4;
+    --paper:#fbf4e2; --paper-ink:#2c241a;
+    --ink:#352a1c; --ink-dim:#8a7555;
+    --chip:#f2e7cc;
+    color-scheme: light;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0; min-height:100%;
+    background:radial-gradient(120% 90% at 50% -8%, var(--bg-top), var(--bg-bottom));
+    font-family:"Nunito",system-ui,sans-serif; color:var(--ink);
+    display:flex; justify-content:center; padding-block:26px 44px;
+  }
+  .page{
+    width:100%; max-width:560px;
+    padding-left:max(16px, env(safe-area-inset-left,0px));
+    padding-right:max(16px, env(safe-area-inset-right,0px));
+    display:flex; flex-direction:column; align-items:center; gap:16px;
+  }
+  header.top{ text-align:center; display:flex; flex-direction:column; gap:4px; }
+  h1{ margin:0; font-family:"Special Elite",monospace; font-weight:400; font-size:clamp(21px,5.6vw,27px); text-wrap:balance; letter-spacing:.3px; }
+  header.top p{ margin:0; color:var(--ink-dim); font-weight:600; font-size:13px; }
+
+  .card{
+    width:100%; background:var(--card); border:1px solid var(--card-border);
+    border-radius:22px; padding:18px; box-shadow:0 18px 40px -24px rgba(0,0,0,.55);
+    display:flex; flex-direction:column; gap:16px;
+  }
+
+  /* --- start screen --- */
+  .intro{
+    background:var(--paper); color:var(--paper-ink);
+    border-radius:14px; padding:14px 16px;
+    font-family:"Special Elite",monospace; font-size:13px; line-height:1.7;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);
+    white-space:pre-line;
+  }
+  .prolog-chapter{
+    font-family:"Special Elite",monospace; font-size:11.5px; color:var(--accent);
+    letter-spacing:.5px; text-transform:uppercase;
+  }
+  .prolog-nav{ display:flex; flex-direction:column; gap:8px; }
+  .ghost-link{
+    border:none; background:transparent; color:var(--ink-dim);
+    font-family:"Nunito",sans-serif; font-weight:700; font-size:12.5px;
+    cursor:pointer; text-decoration:underline; padding:4px;
+  }
+
+  .diff-list{ display:flex; flex-direction:column; gap:10px; }
+  .diff-card{
+    border:2px solid var(--card-border); background:var(--chip); border-radius:14px;
+    padding:12px 14px; display:flex; align-items:center; justify-content:space-between;
+    cursor:pointer; color:var(--ink); text-align:left;
+  }
+  .diff-card .d-name{ font-family:"Special Elite",monospace; font-size:15px; }
+  .diff-card .d-desc{ font-size:11.5px; color:var(--ink-dim); font-weight:600; margin-top:2px; }
+  .diff-card .d-dot{ width:14px; height:14px; border-radius:50%; border:2px solid var(--ink-dim); flex-shrink:0; }
+  .diff-card.active{ border-color:var(--accent); background:color-mix(in srgb, var(--accent) 20%, var(--chip)); }
+  .diff-card.active .d-dot{ border-color:var(--accent); background:var(--accent); }
+
+  button.cta{
+    border:none; border-radius:16px; padding:14px; width:100%;
+    font-family:"Special Elite",monospace; font-weight:400; font-size:16px;
+    background:var(--accent); color:#1c1208; cursor:pointer; letter-spacing:.4px;
+  }
+  button.cta:active{ transform:scale(.98); }
+
+  /* --- game screen --- */
+  .case-header{
+    background:var(--paper); color:var(--paper-ink); border-radius:14px; padding:12px 14px;
+    font-family:"Special Elite",monospace; font-size:12.5px; line-height:1.55;
+  }
+  .case-header b{ display:block; font-size:14px; margin-bottom:2px; }
+
+  .hud{ display:flex; gap:8px; }
+  .stat{ flex:1; background:var(--chip); border-radius:12px; padding:7px 4px; text-align:center; min-width:0; }
+  .stat b{ font-family:"Special Elite",monospace; font-size:15px; display:block; font-variant-numeric:tabular-nums; }
+  .stat span{ font-size:9.5px; font-weight:700; color:var(--ink-dim); text-transform:uppercase; }
+  .budget-track{ height:7px; border-radius:99px; background:var(--chip); overflow:hidden; }
+  .budget-fill{ height:100%; background:linear-gradient(90deg, var(--accent), var(--danger)); transition:width .3s ease; }
+
+  .section-title{ margin:0 0 10px; font-family:"Special Elite",monospace; font-size:13px; color:var(--ink-dim); }
+
+  .tabbar{ display:flex; gap:6px; }
+  .tab-btn{
+    flex:1; border:none; border-radius:12px; padding:9px 2px;
+    font-family:"Special Elite",monospace; font-size:11.5px; color:var(--ink-dim);
+    background:var(--chip); cursor:pointer; white-space:nowrap;
+  }
+  .tab-btn.active{ background:var(--accent); color:#1c1208; }
+  .tab-panel{ display:flex; flex-direction:column; gap:10px; }
+
+  .rack{ display:flex; flex-wrap:wrap; gap:8px; }
+  .person{
+    flex:1 1 calc(33.333% - 6px); min-width:84px;
+    background:var(--chip); border:2px solid var(--card-border); border-radius:12px;
+    padding:8px 6px; text-align:center; cursor:pointer; color:var(--ink);
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+  }
+  .person .pic{
+    width:36px; height:36px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:"Special Elite",monospace; font-size:14px; color:#fff;
+  }
+  .person .nm{ font-size:11.5px; font-weight:700; line-height:1.2; }
+  .person.used{ opacity:.55; cursor:default; }
+  .person.cleared{ text-decoration:line-through; opacity:.4; }
+  .person.culprit-hint{ border-color:var(--danger); }
+  .person:disabled, .person.disabled{ opacity:.3; cursor:not-allowed; }
+  .qcount{ font-size:9px; color:var(--accent); font-weight:700; display:block; margin-top:1px; }
+  .tag.cleared{ pointer-events:none; }
+
+  .vn-modal{
+    background:var(--card); border:1px solid var(--card-border); border-radius:20px; padding:16px;
+    max-width:460px; width:100%; max-height:86vh; display:flex; flex-direction:column; gap:12px;
+    transform:scale(.85); transition:transform .3s cubic-bezier(.3,1.4,.5,1);
+  }
+  .overlay.show .vn-modal{ transform:scale(1); }
+  .vn-top{ display:flex; align-items:center; gap:10px; }
+  .vn-portrait{
+    width:50px; height:50px; border-radius:50%; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-family:"Special Elite",monospace; font-size:19px; color:#fff;
+  }
+  .vn-who{ flex:1; min-width:0; display:flex; flex-direction:column; }
+  .vn-who b{ font-family:"Special Elite",monospace; font-size:16px; }
+  .vn-who span{ font-size:11.5px; color:var(--ink-dim); font-weight:600; }
+  .vn-count{ font-size:11px; font-weight:700; color:var(--accent); background:var(--chip); padding:5px 9px; border-radius:99px; white-space:nowrap; }
+  .vn-transcript{
+    background:var(--paper); color:var(--paper-ink); border-radius:14px; padding:12px 14px;
+    max-height:220px; overflow-y:auto;
+    font-family:"Special Elite",monospace; font-size:12.5px; line-height:1.6;
+    display:flex; flex-direction:column; gap:6px;
+  }
+  .vn-q{ font-weight:700; margin-top:6px; }
+  .vn-q:first-child{ margin-top:0; }
+  .vn-a{ padding-left:10px; border-left:3px solid var(--accent-deep); opacity:.9; }
+  .vn-empty{ color:#8a7a5c; font-style:italic; }
+  .vn-questions{ display:flex; flex-direction:column; gap:8px; }
+  .vn-q-btn{
+    border:2px solid var(--card-border); background:var(--chip); color:var(--ink);
+    border-radius:12px; padding:10px 12px; font-size:13px; font-weight:700; text-align:left; cursor:pointer;
+  }
+  .vn-q-btn:disabled{ opacity:.35; cursor:not-allowed; text-decoration:line-through; }
+  .vn-q-btn:active:not(:disabled){ transform:scale(.98); }
+  #btnLeaveScene{
+    border:none; border-radius:14px; padding:12px;
+    font-family:"Special Elite",monospace; font-size:14px;
+    background:var(--chip); color:var(--ink); cursor:pointer;
+  }
+
+  .log{
+    background:var(--paper); color:var(--paper-ink); border-radius:14px; padding:12px 14px;
+    max-height:170px; overflow-y:auto;
+    font-family:"Special Elite",monospace; font-size:12.5px; line-height:1.55;
+    display:flex; flex-direction:column; gap:8px;
+  }
+  .log-empty{ color:#8a7a5c; font-style:italic; }
+  .log-entry{ border-bottom:1px dashed rgba(0,0,0,.15); padding-bottom:7px; }
+  .log-entry:last-child{ border-bottom:none; padding-bottom:0; }
+  .log-entry .src{ font-weight:700; }
+  .log-entry.flavor{ color:#8a7a5c; font-style:italic; }
+
+  .ledger{ display:flex; flex-direction:column; gap:10px; }
+  .ledger-col b{ font-family:"Special Elite",monospace; font-size:12.5px; color:var(--ink-dim); display:block; margin-bottom:6px; }
+  .ledger-row{ display:flex; flex-wrap:wrap; gap:6px; }
+  .tag{
+    font-size:11.5px; font-weight:700; padding:5px 9px; border-radius:99px;
+    background:var(--chip); color:var(--ink);
+  }
+  .tag.cleared{ text-decoration:line-through; color:var(--cleared); background:transparent; border:1px solid var(--card-border); }
+  .tag.selected{ background:var(--accent); color:#1c1208; }
+
+  .accuse-box{ display:flex; flex-direction:column; gap:10px; }
+  button#btnAccuse{
+    border:none; border-radius:16px; padding:14px;
+    font-family:"Special Elite",monospace; font-weight:400; font-size:16px; letter-spacing:.4px;
+    background:var(--danger); color:#1c0b08; cursor:pointer;
+  }
+  button#btnAccuse:disabled{ opacity:.4; cursor:not-allowed; }
+
+  footer.tip{ text-align:center; font-size:11.5px; color:var(--ink-dim); font-weight:600; padding:0 6px; }
+
+  .overlay{
+    position:fixed; inset:0; background:rgba(5,4,3,.65);
+    display:flex; align-items:center; justify-content:center; padding:24px;
+    z-index:30; opacity:0; pointer-events:none; transition:opacity .25s ease;
+  }
+  .overlay.show{ opacity:1; pointer-events:auto; }
+  .modal{
+    background:var(--card); border-radius:22px; padding:24px 20px; max-width:320px; width:100%;
+    text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px;
+    transform:scale(.85); transition:transform .3s cubic-bezier(.3,1.4,.5,1);
+    border:1px solid var(--card-border);
+  }
+  .overlay.show .modal{ transform:scale(1); }
+  .modal h2{ margin:0; font-family:"Special Elite",monospace; font-weight:400; font-size:21px; }
+  .modal p{ margin:0; color:var(--ink-dim); font-weight:600; font-size:13px; line-height:1.5; }
+  .modal .reveal{
+    background:var(--paper); color:var(--paper-ink); border-radius:12px; padding:10px 12px;
+    font-family:"Special Elite",monospace; font-size:12.5px; line-height:1.6; text-align:left; width:100%;
+  }
+  .modal .stack{ width:100%; display:flex; flex-direction:column; gap:8px; margin-top:4px; }
+  .modal button{
+    width:100%; border:none; border-radius:14px; padding:13px;
+    font-family:"Special Elite",monospace; font-weight:400; font-size:15px; cursor:pointer;
+  }
+  .modal button.primary{ background:var(--accent); color:#1c1208; }
+  .modal button.ghost{ background:var(--chip); color:var(--ink); }
+
+  .toast{
+    position:fixed; left:50%; bottom:28px; transform:translateX(-50%) translateY(10px);
+    background:var(--danger); color:#fff; font-weight:700; font-size:13px;
+    padding:10px 18px; border-radius:99px; z-index:40; opacity:0; transition:opacity .2s ease, transform .2s ease;
+    pointer-events:none; max-width:86vw; text-align:center;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  canvas#fx{ position:fixed; inset:0; pointer-events:none; z-index:31; }
+  [hidden]{ display:none !important; }
+  @media (prefers-reduced-motion: reduce){ .overlay, .modal, .vn-modal, .toast, .budget-fill{ transition:none !important; } }
+
+  @keyframes shake{ 10%,90%{transform:translateX(-1px);} 20%,80%{transform:translateX(2px);} 30%,50%,70%{transform:translateX(-4px);} 40%,60%{transform:translateX(4px);} }
+  .shake{ animation:shake .4s ease; }
+</style>
+
+<div class="page">
+  <header class="top">
+    <h1>Vụ Án Trang Viên Kuroda</h1>
+    <p>Thẩm vấn nhân chứng, lục soát hiện trường, dồn hung thủ vào chân tường giữa núi tuyết Nagano</p>
+  </header>
+
+  <!-- ===== PROLOGUE SCREEN ===== -->
+  <div class="card" id="screenProlog">
+    <div class="prolog-chapter" id="prologChapter">Chương 1/6</div>
+    <div class="intro" id="prologText"></div>
+    <div class="prolog-nav">
+      <button class="ghost-link" id="btnSkipProlog">Bỏ qua dẫn truyện</button>
+      <button class="cta" id="btnNextProlog">Tiếp theo ▸</button>
+    </div>
+  </div>
+
+  <!-- ===== START SCREEN ===== -->
+  <div class="card" id="screenStart" hidden>
+    <div class="intro">Trang viên Kuroda nằm sâu trong núi tuyết Nagano vừa chứng kiến cái chết của chủ nhân, giữa trận bão lớn nhất thập kỷ cô lập hoàn toàn ngọn núi. Là tân binh vừa tốt nghiệp, đây là hồ sơ đầu tiên cậu được giao — hãy chứng minh mình xứng đáng trước khi cơn bão tan và hung thủ kịp xóa sạch dấu vết.</div>
+    <div class="diff-list" id="diffList"></div>
+    <button class="cta" id="btnStart">Mở hồ sơ vụ án</button>
+  </div>
+
+  <!-- ===== GAME SCREEN ===== -->
+  <div class="card" id="screenGame" hidden>
+    <div class="case-header" id="caseHeader"></div>
+
+    <div class="hud">
+      <div class="stat"><b id="statBudget">0</b><span>Lượt điều tra</span></div>
+      <div class="stat"><b id="statStrikes">0</b><span>Lần buộc tội</span></div>
+      <div class="stat"><b id="statCleared">0</b><span>Đã loại trừ</span></div>
+    </div>
+    <div class="budget-track"><div class="budget-fill" id="budgetFill"></div></div>
+
+    <div class="tabbar" id="tabbar">
+      <button class="tab-btn active" data-tab="suspects">🕵️ Nhân chứng</button>
+      <button class="tab-btn" data-tab="evidence">🔍 Hiện trường</button>
+      <button class="tab-btn" data-tab="log">📓 Nhật ký</button>
+      <button class="tab-btn" data-tab="accuse">⚖️ Buộc tội</button>
+    </div>
+
+    <div class="tab-panel" id="panelSuspects">
+      <p class="section-title">Chạm vào một nhân chứng để bắt đầu thẩm vấn</p>
+      <div class="rack" id="suspectRack"></div>
+    </div>
+
+    <div class="tab-panel" id="panelEvidence" hidden>
+      <p class="section-title">Chạm để lục soát, tìm manh mối loại trừ hung khí</p>
+      <div class="rack" id="evidenceRack"></div>
+      <p class="section-title" style="margin-top:2px">Trạng thái hung khí</p>
+      <div class="ledger-row" id="weaponStatusList"></div>
+    </div>
+
+    <div class="tab-panel" id="panelLog" hidden>
+      <p class="section-title">Mọi lời khai và manh mối đã thu thập</p>
+      <div class="log" id="log"><div class="log-empty">Chưa có manh mối nào. Hãy bắt đầu thẩm vấn hoặc lục soát.</div></div>
+    </div>
+
+    <div class="tab-panel" id="panelAccuse" hidden>
+      <p class="section-title">Chọn nghi phạm (người đã bị loại sẽ không chọn được)</p>
+      <div class="ledger-row" id="pickSuspect"></div>
+      <p class="section-title" style="margin-top:2px">Chọn hung khí</p>
+      <div class="ledger-row" id="pickWeapon"></div>
+      <button id="btnAccuse" disabled>⚠ Buộc tội ngay</button>
+    </div>
+  </div>
+
+  <footer class="tip">Chạm vào nhân chứng để chọn câu hỏi — mỗi người chỉ cho phép hỏi một số câu nhất định (ngẫu nhiên 1, 2 hoặc 3). Dùng 4 thẻ phía trên để chuyển giữa Nhân chứng, Hiện trường, Nhật ký và Buộc tội.</footer>
+</div>
+
+<div class="overlay" id="winOverlay">
+  <div class="modal">
+    <h2>Phá án thành công! 🔦</h2>
+    <p id="winDesc"></p>
+    <div class="reveal" id="winReveal"></div>
+    <div class="stack">
+      <button class="primary" id="btnNextCase">Vụ án tiếp theo</button>
+      <button class="ghost" id="btnWinMenu">Về menu</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="loseOverlay">
+  <div class="modal">
+    <h2>Hung thủ đã tẩu thoát 🌨️</h2>
+    <p>Bạn đã hết số lần buộc tội cho phép. Thanh tra Saeki lặng lẽ gấp hồ sơ lại — vụ án tạm thời đóng lại, chờ cơn bão tan.</p>
+    <div class="reveal" id="loseReveal"></div>
+    <div class="stack">
+      <button class="primary" id="btnRetryCase">Điều tra lại</button>
+      <button class="ghost" id="btnLoseMenu">Về menu</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="suspectScene">
+  <div class="vn-modal">
+    <div class="vn-top">
+      <div class="vn-portrait" id="scenePortrait"></div>
+      <div class="vn-who">
+        <b id="sceneName"></b>
+        <span id="sceneRole"></span>
+      </div>
+      <div class="vn-count" id="sceneCount"></div>
+    </div>
+    <div class="vn-transcript" id="sceneTranscript"></div>
+    <div class="vn-questions" id="sceneQuestions"></div>
+    <button id="btnLeaveScene">Rời đi</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<canvas id="fx"></canvas>
+
+<script>
+(function(){
+  "use strict";
+
+  var SUSPECT_POOL = [
+    {name:'Ông Sato', role:'Quản gia trung thành', color:'#5a6bf0', bio:'Phục vụ gia tộc Kuroda hơn ba mươi năm, thuộc lòng từng hành lang trong trang viên.'},
+    {name:'Bà Yuki', role:'Người giúp việc', color:'#ea63a6', bio:'Mới vào làm chưa đầy một năm, luôn cúi thấp mắt mỗi khi bị hỏi chuyện.'},
+    {name:'Luật sư Tanaka', role:'Cố vấn pháp lý gia tộc', color:'#3f7fe0', bio:'Người duy nhất biết rõ nội dung bản di chúc mới mà ông Kuroda chưa kịp công bố.'},
+    {name:'Cô Hana', role:'Thư ký riêng', color:'#45b45e', bio:'Luôn mang theo cuốn sổ tay, kể cả khi đang bị thẩm vấn.'},
+    {name:'Anh Kenji', role:'Người làm vườn', color:'#f3b63d', bio:'Người duy nhất còn ở ngoài sân khi trận bão tuyết ập tới.'},
+    {name:'Bà Michiko', role:'Chị gái nạn nhân', color:'#9169e0', bio:'Từ lâu đã bất hòa với em trai về quyền thừa kế trang viên.'}
+  ];
+  var WEAPON_POOL = ['Đoản kiếm tanto cổ','Dây đai obi','Rượu sake tẩm độc','Đèn lồng đồng cổ','Búa gỗ nhỏ','Dao rọc giấy washi'];
+  var ROOM_POOL = ['thư phòng','phòng trà đạo','khu vườn Nhật phủ tuyết','phòng ngủ chính','hầm rượu sake','phòng làm việc'];
+  var EVIDENCE_POOL = ['Mảnh vải kimono rách','Dấu giày in trên tuyết','Dấu tay mờ trên khung cửa','Mùi trầm hương lạ','Vết trầy trên sàn gỗ sồi','Bức thư viết bằng mực tàu'];
+  var TIME_PHRASES = ['ngay trước khi cơn bão tuyết ập tới','suốt buổi tối hôm đó trong phòng trà đạo','lúc đèn lồng hành lang phía đông phụt tắt','chỉ vài phút trước khi có tiếng động từ thư phòng'];
+  var EVASIVE_PHRASES = [
+    'Tôi... không nhớ rõ mình đã ở đâu lúc đó.',
+    'Chuyện đó không liên quan gì đến tôi cả, thám tử à.',
+    'Xin thám tử đừng hỏi thêm, tôi mệt rồi.',
+    'Tôi cần thời gian suy nghĩ trước khi trả lời câu này.'
+  ];
+  var DEADEND_PHRASES = [
+    'Dấu vết đã bị tuyết phủ kín, không thể xác định.',
+    'Mẫu vật lẫn quá nhiều bụi gỗ cũ, phòng xét nghiệm bó tay.',
+    'Có quá nhiều người qua lại hành lang này nên manh mối vô giá trị.'
+  ];
+  var VICTIM = 'ông Kuroda Genzo, chủ nhân trang viên';
+  var ALIBI_QUESTION = 'Lúc án mạng xảy ra, anh/chị ở đâu?';
+  var FLAVOR_QA = [
+    {q:'Anh/chị biết gì về mối quan hệ giữa ông Kuroda và người thân trong nhà?', a:'Gia tộc này... có nhiều chuyện không nói ra thì hơn, thám tử à.'},
+    {q:'Đêm đó, trang viên có gì khác thường không?', a:'Tuyết rơi dày hơn mọi khi, và đèn hành lang phía đông cứ chập chờn.'},
+    {q:'Anh/chị nghĩ ai được lợi nhất từ cái chết của ông Kuroda?', a:'Tôi không tiện nói, nhưng nghe đâu di chúc sắp được công bố lại.'},
+    {q:'Anh/chị có nghe thấy âm thanh gì bất thường không?', a:'Hình như có tiếng bước chân trên hành lang gỗ, nhưng tôi tưởng đó là gió.'},
+    {q:'Cảm giác của anh/chị khi nghe tin dữ là gì?', a:'Lạnh toát người. Giống như tuyết ngoài kia vậy.'},
+    {q:'Anh/chị có mâu thuẫn gì với ông Kuroda gần đây không?', a:'Chuyện đó... không liên quan đến vụ án đâu, thám tử à.'},
+    {q:'Anh/chị có thấy ai rời khỏi phòng mình đêm đó không?', a:'Trang viên này rộng lắm, tôi không để ý hết được.'},
+    {q:'Trước khi mất, ông Kuroda có vẻ lo lắng điều gì không?', a:'Ông ấy có nhận vài cuộc gọi lạ trong tuần qua, tôi chỉ biết vậy thôi.'}
+  ];
+
+  var PROLOG = [
+    'Mùa đông, năm hai mươi hai tuổi.\n\nCậu vừa tốt nghiệp Khoa Tội phạm học của Đại học Tổng hợp Tokyo với tấm bằng loại ưu, mang theo trong ba lô một cuốn sổ tay còn thơm mùi giấy mới và một niềm tin ngây ngô rằng công lý luôn có lời giải.',
+    'Buổi sáng đầu tiên ở Sở Cảnh sát Quận Nagano, cậu được xếp vào phòng của Thanh tra Saeki Ren — người đàn ông trầm lặng với vết sẹo mờ nơi thái dương, chưa từng để lọt một vụ án nào trong hai mươi năm công tác.\n\n"Tân binh," ông ta nói, không ngẩng đầu khỏi tách trà, "hồ sơ đầu tiên của cậu đang đợi trên bàn."',
+    'Đó là một cuộc gọi khẩn từ vùng núi: Trang viên Kuroda — dinh thự cổ của một trong những gia tộc giàu có và bí ẩn nhất Nagano — vừa báo mất liên lạc ngay giữa trận bão tuyết lớn nhất thập kỷ.\n\nChủ nhân trang viên, ông Kuroda Genzo, được tìm thấy đã chết ngay trong chính ngôi nhà của mình.',
+    'Tuyết đã chặn mọi con đường xuống núi. Không xe nào vào được, không ai rời đi được. Tất cả những người có mặt trong trang viên đêm hôm trước — giờ đều là nghi phạm.\n\n"Một vụ án kín trên núi tuyết," Saeki nói, kéo cao cổ áo khoác. "Đúng kiểu cậu học trong sách, phải không?"',
+    'Cậu bước vào trang viên Kuroda lúc trời vừa tắt nắng. Đèn lồng giấy washi hắt bóng run rẩy lên những hành lang gỗ sồi cũ kỹ. Đâu đó trong ngôi nhà này, có một người vẫn đang mỉm cười như chưa từng có chuyện gì xảy ra.\n\nSaeki đặt tay lên vai cậu. "Tôi sẽ không can thiệp. Đây là hồ sơ của cậu, tân binh. Chứng minh cho tôi thấy tấm bằng đó không chỉ để trưng bày."',
+    'Trước khi bước vào, cậu lật lại hồ sơ vụ án một lần cuối.\n\nĐộ phức tạp của nó sẽ quyết định cậu phải thận trọng đến mức nào trong từng câu hỏi, từng lượt lục soát — vì ngoài kia, tuyết vẫn đang rơi, và hung thủ chỉ còn chờ cơn bão tan.'
+  ];
+
+  var DIFFS = [
+    {id:'easy',   label:'Dễ',        n:4, strikes:4, budgetAdj:0,  desc:'4 nghi phạm · thong thả điều tra'},
+    {id:'medium', label:'Trung bình',n:5, strikes:3, budgetAdj:-1, desc:'5 nghi phạm · phải tính toán'},
+    {id:'hard',   label:'Khó',       n:6, strikes:2, budgetAdj:-2, desc:'6 nghi phạm · không được phí một lượt nào'}
+  ];
+
+  var state = null;
+
+  var screenProlog = document.getElementById('screenProlog');
+  var prologChapter = document.getElementById('prologChapter');
+  var prologText = document.getElementById('prologText');
+  var btnNextProlog = document.getElementById('btnNextProlog');
+  var btnSkipProlog = document.getElementById('btnSkipProlog');
+  var screenStart = document.getElementById('screenStart');
+  var screenGame = document.getElementById('screenGame');
+  var diffList = document.getElementById('diffList');
+  var btnStart = document.getElementById('btnStart');
+  var caseHeader = document.getElementById('caseHeader');
+  var suspectRack = document.getElementById('suspectRack');
+  var evidenceRack = document.getElementById('evidenceRack');
+  var logEl = document.getElementById('log');
+  var weaponStatusList = document.getElementById('weaponStatusList');
+  var pickSuspect = document.getElementById('pickSuspect');
+  var pickWeapon = document.getElementById('pickWeapon');
+  var btnAccuse = document.getElementById('btnAccuse');
+  var statBudget = document.getElementById('statBudget');
+  var statStrikes = document.getElementById('statStrikes');
+  var statCleared = document.getElementById('statCleared');
+  var budgetFill = document.getElementById('budgetFill');
+  var winOverlay = document.getElementById('winOverlay');
+  var loseOverlay = document.getElementById('loseOverlay');
+  var toastEl = document.getElementById('toast');
+
+  var diffChoice = DIFFS[0];
+
+  var prologIdx = 0;
+  function renderProlog(){
+    prologChapter.textContent = 'Chương '+(prologIdx+1)+'/'+PROLOG.length;
+    prologText.textContent = PROLOG[prologIdx];
+    btnNextProlog.textContent = (prologIdx===PROLOG.length-1) ? 'Bước vào Trang Viên Kuroda ▸' : 'Tiếp theo ▸';
+  }
+  function finishProlog(){
+    screenProlog.hidden = true;
+    screenStart.hidden = false;
+  }
+  btnNextProlog.addEventListener('click', function(){
+    if(prologIdx < PROLOG.length-1){ prologIdx++; renderProlog(); }
+    else { finishProlog(); }
+  });
+  btnSkipProlog.addEventListener('click', finishProlog);
+  renderProlog();
+
+  function buildDiffList(){
+    diffList.innerHTML='';
+    DIFFS.forEach(function(d){
+      var el = document.createElement('div');
+      el.className = 'diff-card'+(d===diffChoice?' active':'');
+      el.innerHTML = '<div><div class="d-name">'+d.label+'</div><div class="d-desc">'+d.desc+'</div></div><div class="d-dot"></div>';
+      el.addEventListener('click', function(){ diffChoice = d; buildDiffList(); });
+      diffList.appendChild(el);
+    });
+  }
+  buildDiffList();
+
+  function rand(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+  function pick(arr){ return arr[rand(0,arr.length-1)]; }
+  function shuffle(arr){
+    var a = arr.slice();
+    for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+    return a;
+  }
+  function derangement(n){
+    // returns permutation array perm of [0..n-1] with perm[i] !== i
+    if(n<2) return [0];
+    for(var attempt=0; attempt<300; attempt++){
+      var idx = shuffle(Array.from({length:n}, function(_,i){return i;}));
+      var ok = idx.every(function(v,i){ return v!==i; });
+      if(ok) return idx;
+    }
+    return Array.from({length:n}, function(_,i){ return (i+1)%n; });
+  }
+
+  function pickAllowedCount(diff){
+    var pools = {
+      easy:   [2,2,3,3,3],
+      medium: [1,2,2,3],
+      hard:   [1,1,2,3]
+    };
+    var arr = pools[diff.id] || [1,2,3];
+    return pick(arr);
+  }
+
+  function buildCase(diff){
+    var n = diff.n;
+    var suspects = shuffle(SUSPECT_POOL).slice(0,n);
+    var weapons = shuffle(WEAPON_POOL).slice(0,n);
+    var evidence = shuffle(EVIDENCE_POOL).slice(0,n);
+    var room = pick(ROOM_POOL);
+    var victim = VICTIM;
+
+    var culpritIdx = rand(0,n-1);
+    var weaponIdx = rand(0,n-1);
+
+    // suspect clues: non-culprit suspects form a derangement amongst themselves
+    var nonCulprit = [];
+    for(var i=0;i<n;i++) if(i!==culpritIdx) nonCulprit.push(i);
+    var perm = derangement(nonCulprit.length);
+    var suspectClueBySource = {}; // sourceIdx -> {type:'clear', targetIdx} or {type:'flavor'}
+    nonCulprit.forEach(function(sourceIdx, pos){
+      var targetIdx = nonCulprit[perm[pos]];
+      suspectClueBySource[sourceIdx] = { type:'clear', targetIdx: targetIdx };
+    });
+    suspectClueBySource[culpritIdx] = { type:'flavor' };
+
+    // weapon clues: one evidence source is a dead end, rest map 1:1 to the n-1 wrong weapons
+    var deadEndEvidence = rand(0,n-1);
+    var wrongWeapons = [];
+    for(var w=0; w<n; w++) if(w!==weaponIdx) wrongWeapons.push(w);
+    var wrongShuffled = shuffle(wrongWeapons);
+    var evidenceClueBySource = {};
+    var wi = 0;
+    for(var e=0; e<n; e++){
+      if(e===deadEndEvidence){ evidenceClueBySource[e] = { type:'flavor' }; }
+      else { evidenceClueBySource[e] = { type:'eliminate', weaponIdx: wrongShuffled[wi] }; wi++; }
+    }
+
+    var budget = Math.max(n, 2*n + diff.budgetAdj);
+
+    // per-suspect visual-novel question sets: 1 fixed alibi question + 2 random flavor ones
+    var suspectAllowed = [];
+    var suspectQuestions = [];
+    var suspectAsked = [];
+    for(var si=0; si<n; si++){
+      suspectAllowed.push(pickAllowedCount(diff));
+      var flavorPicks = shuffle(FLAVOR_QA).slice(0,2);
+      var qs = [{type:'alibi'}, {type:'flavor', qa:flavorPicks[0]}, {type:'flavor', qa:flavorPicks[1]}];
+      qs = shuffle(qs);
+      suspectQuestions.push(qs);
+      suspectAsked.push([false,false,false]);
+    }
+
+    return {
+      diff: diff, n:n, suspects:suspects, weapons:weapons, evidence:evidence, room:room, victim:victim,
+      culpritIdx:culpritIdx, weaponIdx:weaponIdx,
+      suspectClueBySource:suspectClueBySource, evidenceClueBySource:evidenceClueBySource,
+      budget: budget, budgetLeft: budget, strikes: diff.strikes,
+      suspectStatus: new Array(n).fill('unknown'),
+      weaponStatus: new Array(n).fill('unknown'),
+      usedSuspects: new Array(n).fill(false),
+      usedEvidence: new Array(n).fill(false),
+      suspectAllowed: suspectAllowed, suspectQuestions: suspectQuestions, suspectAsked: suspectAsked,
+      currentScene: null,
+      logs: [],
+      pickedSuspect: null, pickedWeapon: null,
+      over: false
+    };
+  }
+
+  var TAB_NAMES = ['suspects','evidence','log','accuse'];
+  function capitalize(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+  function switchTab(name){
+    TAB_NAMES.forEach(function(t){
+      var panel = document.getElementById('panel'+capitalize(t));
+      if(panel) panel.hidden = (t!==name);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.tab-btn'), function(btn){
+      btn.classList.toggle('active', btn.dataset.tab===name);
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.tab-btn'), function(btn){
+    btn.addEventListener('click', function(){ switchTab(btn.dataset.tab); });
+  });
+
+  function startCase(){
+    state = buildCase(diffChoice);
+    renderCaseHeader();
+    renderAll();
+    switchTab('suspects');
+    winOverlay.classList.remove('show');
+    loseOverlay.classList.remove('show');
+  }
+
+  function renderCaseHeader(){
+    caseHeader.innerHTML =
+      '<b>HỒ SƠ VỤ ÁN — TRANG VIÊN KURODA</b>'+
+      'Nạn nhân: '+state.victim+'.<br>'+
+      'Hiện trường: thi thể được phát hiện trong <b style="display:inline">'+state.room+'</b>, giữa lúc bão tuyết cô lập hoàn toàn ngọn núi.<br>'+
+      'Thanh tra Saeki đứng ngoài hiên, khoanh tay: "Tân binh, đây là bài kiểm tra đầu tiên của cậu."<br>'+
+      'Nhiệm vụ: xác định đúng NGHI PHẠM và HUNG KHÍ trước khi lượt điều tra cạn kiệt.';
+  }
+
+  function initialsOf(name){
+    var parts = name.split(' ');
+    return parts[parts.length-1].charAt(0);
+  }
+
+  function renderAll(){
+    renderRacks();
+    renderLog();
+    renderWeaponStatus();
+    renderPickers();
+    renderHud();
+  }
+
+  function renderHud(){
+    statBudget.textContent = state.budgetLeft;
+    statStrikes.textContent = state.strikes;
+    var clearedCount = state.suspectStatus.filter(function(s){return s==='cleared';}).length +
+                        state.weaponStatus.filter(function(s){return s==='cleared';}).length;
+    statCleared.textContent = clearedCount;
+    budgetFill.style.width = Math.max(0, (state.budgetLeft/state.budget*100))+'%';
+  }
+
+  function renderRacks(){
+    suspectRack.innerHTML='';
+    state.suspects.forEach(function(s, idx){
+      var el = document.createElement('div');
+      el.className = 'person'+(state.usedSuspects[idx]?' used':'')+(state.suspectStatus[idx]==='cleared'?' cleared':'');
+      el.innerHTML = '<div class="pic" style="background:'+s.color+'">'+initialsOf(s.name)+'</div><div class="nm">'+s.name+'<br><span style="opacity:.65;font-weight:600">'+s.role+'</span><span class="qcount">Tối đa '+state.suspectAllowed[idx]+' câu</span></div>';
+      if(state.budgetLeft<=0 || state.usedSuspects[idx] || state.over){
+        el.classList.add('disabled');
+      } else {
+        el.addEventListener('click', function(){ openSuspectScene(idx); });
+      }
+      suspectRack.appendChild(el);
+    });
+
+    evidenceRack.innerHTML='';
+    state.evidence.forEach(function(name, idx){
+      var el = document.createElement('div');
+      el.className = 'person'+(state.usedEvidence[idx]?' used':'');
+      el.innerHTML = '<div class="pic" style="background:var(--accent-deep)">🔍</div><div class="nm">'+name+'</div>';
+      if(state.budgetLeft<=0 || state.usedEvidence[idx] || state.over){
+        el.classList.add('disabled');
+      } else {
+        el.addEventListener('click', function(){ examine(idx); });
+      }
+      evidenceRack.appendChild(el);
+    });
+  }
+
+  function addLog(source, text, flavor){
+    state.logs.unshift({source:source, text:text, flavor:!!flavor});
+    renderLog();
+  }
+  function renderLog(){
+    if(!state.logs.length){
+      logEl.innerHTML = '<div class="log-empty">Chưa có manh mối nào. Hãy bắt đầu thẩm vấn hoặc lục soát.</div>';
+      return;
+    }
+    logEl.innerHTML = state.logs.map(function(l){
+      return '<div class="log-entry'+(l.flavor?' flavor':'')+'"><span class="src">'+l.source+':</span> '+l.text+'</div>';
+    }).join('');
+  }
+
+  // ---------- visual-novel interrogation scene ----------
+  var sceneOverlay = document.getElementById('suspectScene');
+  var scenePortrait = document.getElementById('scenePortrait');
+  var sceneName = document.getElementById('sceneName');
+  var sceneRole = document.getElementById('sceneRole');
+  var sceneCount = document.getElementById('sceneCount');
+  var sceneTranscript = document.getElementById('sceneTranscript');
+  var sceneQuestions = document.getElementById('sceneQuestions');
+  var btnLeaveScene = document.getElementById('btnLeaveScene');
+
+  function openSuspectScene(idx){
+    state.currentScene = idx;
+    renderScene();
+    sceneOverlay.classList.add('show');
+  }
+
+  function questionLabel(q){
+    return q.type==='alibi' ? ALIBI_QUESTION : q.qa.q;
+  }
+  function questionAnswerText(idx, q){
+    if(q.type==='alibi'){
+      var clue = state.suspectClueBySource[idx];
+      if(clue.type==='flavor') return pick(EVASIVE_PHRASES);
+      var target = state.suspects[clue.targetIdx];
+      return '"Tôi thấy '+target.name+' ở nơi khác '+pick(TIME_PHRASES)+', không thể là hung thủ."';
+    }
+    return q.qa.a;
+  }
+
+  function renderScene(){
+    var idx = state.currentScene;
+    if(idx===null) return;
+    var s = state.suspects[idx];
+    var qs = state.suspectQuestions[idx];
+    var asked = state.suspectAsked[idx];
+    var askedCount = asked.filter(Boolean).length;
+    var allowedLeft = state.suspectAllowed[idx] - askedCount;
+
+    scenePortrait.style.background = s.color;
+    scenePortrait.textContent = initialsOf(s.name);
+    sceneName.textContent = s.name;
+    sceneRole.textContent = s.role;
+    sceneCount.textContent = 'Còn hỏi '+Math.max(0,allowedLeft)+' câu';
+
+    if(askedCount===0){
+      sceneTranscript.innerHTML =
+        '<div class="vn-empty">'+(s.bio||'')+'</div>'+
+        '<div class="vn-empty">"Anh/chị muốn hỏi gì?" — '+s.name+' nói, ánh mắt dè chừng giữa tiếng gió tuyết ngoài song cửa.</div>';
+    } else {
+      var html = '';
+      qs.forEach(function(q, k){
+        if(!asked[k]) return;
+        html += '<div class="vn-q">'+questionLabel(q)+'</div><div class="vn-a">'+questionAnswerText(idx,q)+'</div>';
+      });
+      sceneTranscript.innerHTML = html;
+      sceneTranscript.scrollTop = sceneTranscript.scrollHeight;
+    }
+
+    sceneQuestions.innerHTML='';
+    qs.forEach(function(q, k){
+      var btn = document.createElement('button');
+      btn.className = 'vn-q-btn';
+      btn.textContent = questionLabel(q);
+      var alreadyAsked = asked[k];
+      var blocked = alreadyAsked || allowedLeft<=0 || state.budgetLeft<=0;
+      btn.disabled = blocked;
+      if(!blocked){ btn.addEventListener('click', function(){ askQuestion(idx, k); }); }
+      sceneQuestions.appendChild(btn);
+    });
+  }
+
+  function askQuestion(idx, k){
+    var asked = state.suspectAsked[idx];
+    if(asked[k]) return;
+    var askedCount = asked.filter(Boolean).length;
+    var allowedLeft = state.suspectAllowed[idx] - askedCount;
+    if(allowedLeft<=0 || state.budgetLeft<=0) return;
+
+    asked[k] = true;
+    state.budgetLeft--;
+    var q = state.suspectQuestions[idx][k];
+    var s = state.suspects[idx];
+    var answer = questionAnswerText(idx, q);
+    var isFlavorAnswer = q.type!=='alibi' || state.suspectClueBySource[idx].type==='flavor';
+    addLog(s.name, answer, isFlavorAnswer);
+
+    if(q.type==='alibi'){
+      var clue = state.suspectClueBySource[idx];
+      if(clue.type!=='flavor' && state.suspectStatus[clue.targetIdx]==='unknown'){
+        state.suspectStatus[clue.targetIdx]='cleared';
+      }
+    }
+
+    renderScene();
+    renderAll();
+  }
+
+  function closeScene(){
+    var idx = state.currentScene;
+    if(idx!==null){
+      var askedCount = state.suspectAsked[idx].filter(Boolean).length;
+      if(askedCount>0) state.usedSuspects[idx] = true;
+    }
+    state.currentScene = null;
+    sceneOverlay.classList.remove('show');
+    renderAll();
+  }
+  btnLeaveScene.addEventListener('click', closeScene);
+
+  function examine(idx){
+    if(state.budgetLeft<=0 || state.usedEvidence[idx]) return;
+    state.usedEvidence[idx] = true;
+    state.budgetLeft--;
+    var clue = state.evidenceClueBySource[idx];
+    var name = state.evidence[idx];
+    if(clue.type==='flavor'){
+      addLog(name, pick(DEADEND_PHRASES), true);
+    } else {
+      var w = state.weapons[clue.weaponIdx];
+      addLog(name, 'Pháp y xác nhận vết thương không khớp với "'+w+'".');
+      if(state.weaponStatus[clue.weaponIdx]==='unknown'){ state.weaponStatus[clue.weaponIdx]='cleared'; }
+    }
+    renderAll();
+  }
+
+  function renderWeaponStatus(){
+    weaponStatusList.innerHTML = state.weapons.map(function(w, idx){
+      var cls = state.weaponStatus[idx]==='cleared' ? 'tag cleared' : 'tag';
+      return '<div class="'+cls+'">'+w+'</div>';
+    }).join('');
+  }
+
+  function renderPickers(){
+    pickSuspect.innerHTML = state.suspects.map(function(s, idx){
+      var disabledCls = state.suspectStatus[idx]==='cleared' ? ' cleared' : '';
+      var selCls = state.pickedSuspect===idx ? ' selected' : '';
+      return '<div class="tag'+disabledCls+selCls+'" data-idx="'+idx+'">'+s.name+'</div>';
+    }).join('');
+    Array.prototype.forEach.call(pickSuspect.children, function(el){
+      var idx = parseInt(el.dataset.idx,10);
+      if(state.suspectStatus[idx]==='cleared') return;
+      el.addEventListener('click', function(){
+        state.pickedSuspect = idx;
+        renderPickers();
+      });
+    });
+
+    pickWeapon.innerHTML = state.weapons.map(function(w, idx){
+      var disabledCls = state.weaponStatus[idx]==='cleared' ? ' cleared' : '';
+      var selCls = state.pickedWeapon===idx ? ' selected' : '';
+      return '<div class="tag'+disabledCls+selCls+'" data-idx="'+idx+'">'+w+'</div>';
+    }).join('');
+    Array.prototype.forEach.call(pickWeapon.children, function(el){
+      var idx = parseInt(el.dataset.idx,10);
+      if(state.weaponStatus[idx]==='cleared') return;
+      el.addEventListener('click', function(){
+        state.pickedWeapon = idx;
+        renderPickers();
+      });
+    });
+
+    btnAccuse.disabled = state.pickedSuspect===null || state.pickedWeapon===null || state.over;
+  }
+
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function(){ toastEl.classList.remove('show'); }, 2200);
+  }
+
+  btnAccuse.addEventListener('click', function(){
+    if(state.over) return;
+    var correct = state.pickedSuspect===state.culpritIdx && state.pickedWeapon===state.weaponIdx;
+    if(correct){
+      declareWin();
+    } else {
+      state.strikes--;
+      var card = btnAccuse.closest('.card');
+      card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+      showToast('Buộc tội sai! Còn '+state.strikes+' lần.');
+      if(state.strikes<=0){
+        declareLose();
+      } else {
+        renderHud();
+      }
+    }
+  });
+
+  function revealText(){
+    var s = state.suspects[state.culpritIdx];
+    var w = state.weapons[state.weaponIdx];
+    return 'Hung thủ thực sự: <b style="display:inline">'+s.name+'</b> ('+s.role+').<br>Hung khí: <b style="display:inline">'+w+'</b>.<br>Hiện trường: '+state.room+'.';
+  }
+
+  function declareWin(){
+    state.over = true;
+    document.getElementById('winDesc').textContent = 'Saeki gật đầu khe khẽ: "Không tệ cho một tân binh." Bạn đã lần ra sự thật trước khi cơn bão tan.';
+    document.getElementById('winReveal').innerHTML = revealText();
+    winOverlay.classList.add('show');
+    launchConfetti();
+  }
+  function declareLose(){
+    state.over = true;
+    document.getElementById('loseReveal').innerHTML = revealText();
+    setTimeout(function(){ loseOverlay.classList.add('show'); }, 250);
+  }
+
+  btnStart.addEventListener('click', function(){
+    screenStart.hidden = true; screenGame.hidden = false;
+    startCase();
+  });
+  document.getElementById('btnNextCase').addEventListener('click', function(){ startCase(); });
+  document.getElementById('btnRetryCase').addEventListener('click', function(){ startCase(); });
+  document.getElementById('btnWinMenu').addEventListener('click', function(){
+    winOverlay.classList.remove('show'); screenGame.hidden = true; screenStart.hidden = false;
+  });
+  document.getElementById('btnLoseMenu').addEventListener('click', function(){
+    loseOverlay.classList.remove('show'); screenGame.hidden = true; screenStart.hidden = false;
+  });
+
+  // ---------- confetti ----------
+  var fxCanvas = document.getElementById('fx');
+  var fxCtx = fxCanvas.getContext('2d');
+  function launchConfetti(){
+    fxCanvas.width = window.innerWidth; fxCanvas.height = window.innerHeight;
+    var colors = ['#d99a3f','#4cc97a','#5a6bf0','#ea63a6','#f3b63d'];
+    var parts = [];
+    for(var i=0;i<130;i++){
+      parts.push({
+        x: Math.random()*fxCanvas.width, y: -20-Math.random()*fxCanvas.height*0.4,
+        vx:(Math.random()-0.5)*2.2, vy:2+Math.random()*3.2,
+        size:4+Math.random()*5, rot:Math.random()*Math.PI*2, vr:(Math.random()-0.5)*0.3,
+        color: colors[rand(0,colors.length-1)]
+      });
+    }
+    var frames=0;
+    (function tick(){
+      frames++;
+      fxCtx.clearRect(0,0,fxCanvas.width,fxCanvas.height);
+      var alive=false;
+      parts.forEach(function(p){
+        p.x+=p.vx; p.y+=p.vy; p.vy+=0.02; p.rot+=p.vr;
+        if(p.y<fxCanvas.height+20) alive=true;
+        fxCtx.save(); fxCtx.translate(p.x,p.y); fxCtx.rotate(p.rot);
+        fxCtx.fillStyle=p.color; fxCtx.fillRect(-p.size/2,-p.size/3,p.size,p.size*0.66);
+        fxCtx.restore();
+      });
+      if(alive && frames<260) requestAnimationFrame(tick);
+      else fxCtx.clearRect(0,0,fxCanvas.width,fxCanvas.height);
+    })();
+  }
+  window.addEventListener('resize', function(){ fxCanvas.width=window.innerWidth; fxCanvas.height=window.innerHeight; });
+})();
+</script>
+
+</body></html>
