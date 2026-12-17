@@ -5,7 +5,7 @@ import {
   Settings2, LifeBuoy, FileText, FilePenLine, LayoutTemplate, KeyRound, BellRing, TriangleAlert,
   CalendarCheck,
 } from 'lucide-react'
-import { IconAdd, IconBell, IconFile, IconSettings, IconUsers } from '../../components/ui/index.js'
+import { IconAdd, IconBell, IconFile, IconSettings, IconUsers } from '../components/ui/index.js'
 
 /**
  * Factory rút gọn: m(id, label, icon, permission?, route?)

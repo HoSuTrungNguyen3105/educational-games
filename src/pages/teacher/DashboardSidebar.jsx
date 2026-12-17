@@ -4,8 +4,7 @@ import { navigate } from '../../lib/router.js'
 import { prefetchAdminPage } from './adminPages.js'
 import { hasPermission, getRoleLabel } from '../../config/roles.js'
 import { IconAdd, IconClose, IconLogout, IconUser } from '../../components/ui/index.js'
-import { SECTIONS , MOBILE_MAIN} from '@/lib/sidebarMenu.js'
-// import { SECTIONS , MOBILE_MAIN} from '@/lib/sidebarMenu.js'
+import { SECTIONS, MOBILE_MAIN } from '../../lib/sidebarMenu.js'
 
 /* ---------- helpers ---------- */
 const initialsOf = (name) => {
