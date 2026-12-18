@@ -20,21 +20,15 @@ import {
   ChevronRight,
   ChevronUp,
   CircleQuestionMark,
-  Eraser,
   FileDown,
   FileText,
   Files,
-  Highlighter,
   Image as ImageIcon,
   Info,
   Italic,
   Maximize,
-  Minus,
   MousePointer2,
-  RefreshCw,
   RotateCw,
-  ScanLine,
-  Square,
   TextAlignCenter,
   TextAlignEnd,
   TextAlignStart,
@@ -109,13 +103,9 @@ const DEFAULT_ZOOM = { mode: "fit-page", scale: 1 };
 
 const TOOLS = [
   { id: "select", label: "Chọn", Icon: MousePointer2, hint: "Chọn / kéo di chuyển đối tượng" },
-  { id: "edit-text", label: "Chọn chữ", Icon: TextCursorInput, hint: "Kéo bôi đen chữ gốc trong PDF rồi bấm “Sửa chữ đã chọn” (Ctrl+C để sao chép)" },
+  { id: "edit-text", label: "Chọn chữ", Icon: TextCursorInput, hint: "Nhấp vào chữ gốc để sửa ngay, nội dung hiện ở panel phải" },
   { id: "text", label: "Văn bản", Icon: Type, hint: "Nhấp lên trang để đặt chữ" },
   { id: "image", label: "Hình ảnh", Icon: ImageIcon, hint: "Chèn ảnh từ thiết bị" },
-  { id: "rect", label: "Chữ nhật", Icon: Square, hint: "Kéo để vẽ khung" },
-  { id: "line", label: "Đường kẻ", Icon: Minus, hint: "Kéo để vẽ đường" },
-  { id: "highlight", label: "Highlight", Icon: Highlighter, hint: "Kéo để đánh dấu" },
-  { id: "redact", label: "Vùng che", Icon: Eraser, hint: "Kéo để che nội dung cũ" },
 ];
 
 const TEXT_ALIGN = [
@@ -173,8 +163,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
   const [selectedId, setSelectedId] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [editSelection, setEditSelection] = useState(null);
-  const [sideTab, setSideTab] = useState("object"); // object | pages | text
-  const [analysis, setAnalysis] = useState(null);
+  const [sideTab, setSideTab] = useState("object"); // object | pages
   const [editTargets, setEditTargets] = useState(null);
   // Registry font nhúng gốc của tài liệu (collectSrcFonts) — chữ sửa giữ đúng
   // font PDF. Nằm NGOÀI doc snapshot để lịch sử undo không phình theo bytes font.
@@ -966,49 +955,6 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
 
   const moveCurrentPage = (dir) => movePageAt(safeIndex, dir);
 
-  const restoreOriginal = () => {
-    askConfirm({
-      title: "Khôi phục file gốc",
-      message:
-        "Mọi thao tác chỉnh sửa trong phiên này sẽ bị bỏ, trả tài liệu về trạng thái vừa mở. File trên máy bạn không bị đụng tới.",
-      confirmLabel: "Khôi phục",
-      onConfirm: () => {
-        reset();
-        setPageIndex(0);
-        setSelectedId(null);
-        setEditingId(null);
-        setAnalysis(null);
-        setEditTargets(null);
-        setTool("select");
-        setZoom(DEFAULT_ZOOM);
-        showToast("Đã khôi phục tài liệu gốc.", "success");
-      },
-    });
-  };
-
-  /* ── Phân tích chữ gốc + vùng che ────────────────────────────────────── */
-  const runAnalysis = async () => {
-    if (!pdfRef.current || !pageMeta) return;
-    setAnalysis({ pageId, loading: true });
-    try {
-      const page = await pdfRef.current.getPage(pageId + 1);
-      const map = await loadSrcFonts(page);
-      const items = await extractEditableText(page, map);
-      setAnalysis({ pageId, loading: false, boxes: buildTextLines(items), count: items.length });
-    } catch (err) {
-      console.warn("[pdf-editor] phân tích chữ lỗi:", err);
-      setAnalysis({ pageId, loading: false, error: "Không đọc được lớp chữ của trang này." });
-    }
-  };
-
-  const coverTextLines = () => {
-    if (!analysis?.boxes?.length) return;
-    const added = analysis.boxes.map((b) => createRedact(pageId, b.box.x, b.box.y, b.box.w, b.box.h));
-    commit({ ...doc, objects: [...doc.objects, ...added] });
-    setSideTab("object");
-    showToast(`Đã thêm ${added.length} vùng che — giờ thêm chữ mới lên trên.`, "success");
-  };
-
   /* ── Xuất file ───────────────────────────────────────────────────────── */
   const handleExport = async () => {
     if (exporting || !doc) return;
@@ -1168,9 +1114,8 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
         <div className="edu-pdf-quickhelp">
           <p>
             <Info /> Công cụ cho phép <b>bôi đen chữ gốc</b> ngay trên trang (như trình xem PDF
-            thường) rồi bấm “Sửa chữ đã chọn” để thay nội dung — chữ mới giữ đúng font, cỡ chữ,
-            màu và độ đậm của dòng gốc; thêm văn bản, hình ảnh, khung, đường kẻ, vùng che; xoay /
-            xoá / sắp xếp trang; rồi xuất file PDF mới. File gốc trên máy bạn không bị thay đổi.
+            thường) là sửa được ngay, nội dung hiện ở panel phải — chữ mới giữ đúng font, cỡ chữ,
+            màu và độ đậm của dòng gốc; thêm văn bản, hình ảnh; xoay trang; rồi xuất file PDF mới. File gốc trên máy bạn không bị thay đổi.
           </p>
         </div>
         <ConfirmModal {...confirmProps} />
@@ -1213,7 +1158,6 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
   const tabDefs = [
     { id: "object", label: "Đối tượng", Icon: MousePointer2 },
     { id: "pages", label: "Trang", Icon: Files },
-    { id: "text", label: "Chữ gốc", Icon: ScanLine },
   ];
 
   return (
@@ -1247,28 +1191,6 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
             <ToolButton Icon={Redo2} label="Làm lại" title="Ctrl+Y" onClick={redo} disabled={!canRedo} />
             <span className="edu-pdf-sep" />
             <ToolButton Icon={RotateCw} label="Xoay trang" title="Xoay trang 90°" onClick={rotateCurrentPage} />
-            <ToolButton
-              Icon={Trash2}
-              label="Xoá trang"
-              onClick={deleteCurrentPage}
-              disabled={order.length <= 1}
-            />
-            <ToolButton
-              Icon={ChevronUp}
-              label="Lên"
-              title="Đưa trang lên trước"
-              onClick={() => moveCurrentPage(-1)}
-              disabled={safeIndex <= 0}
-            />
-            <ToolButton
-              Icon={ChevronDown}
-              label="Xuống"
-              title="Đưa trang xuống sau"
-              onClick={() => moveCurrentPage(1)}
-              disabled={safeIndex >= order.length - 1}
-            />
-            <span className="edu-pdf-sep" />
-            <ToolButton Icon={RefreshCw} label="Khôi phục gốc" onClick={restoreOriginal} />
           </div>
         </div>
 
@@ -1323,10 +1245,10 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
                   {editTargets?.key !== targetsKey || editTargets?.loading
                     ? "Đang đọc lớp chữ của trang..."
                     : editTargets?.error
-                      ? "Không đọc được lớp chữ của trang này (PDF scan/ảnh?). Dùng Vùng che + Văn bản để thay nội dung."
+                      ? "Không đọc được lớp chữ của trang này (PDF scan/ảnh?). Dùng Văn bản để chèn chữ mới."
                       : editTargets.lines.length === 0
-                        ? "Trang này không có lớp chữ (có thể là bản scan/ảnh) nên không bôi đen hay sửa chữ gốc được. Dùng Vùng che + Văn bản để thay nội dung."
-                        : "Kéo bôi đen chữ gốc trong trang rồi bấm “Sửa chữ đã chọn”. Ctrl+C để sao chép chữ."}
+                        ? "Trang này không có lớp chữ (có thể là bản scan/ảnh) nên không bôi đen hay sửa chữ gốc được. Dùng Văn bản để chèn chữ mới."
+                        : "Nhấp vào chữ gốc để sửa ngay — nội dung hiện ở panel phải."}
                 </div>
               )}
             </div>
@@ -1415,7 +1337,6 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
             <div className="edu-pdf-panel">
               {sideTab === "object" && renderObjectPanel()}
               {sideTab === "pages" && renderPagesPanel()}
-              {sideTab === "text" && renderTextPanel()}
             </div>
           </aside>
         </div>
@@ -1439,14 +1360,13 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
             <li><b>Tải lên:</b> kéo-thả file PDF vào khung hoặc bấm “Chọn file PDF” (tối đa 30 MB).</li>
             <li><b>Xem tài liệu:</b> điều hướng trang trước/sau, nhập số trang, phóng to/thu nhỏ, “Vừa ngang” / “Vừa trang”.</li>
             <li>
-              <b>Sửa chữ gốc:</b> kéo <b>bôi đen chữ ngay trên trang</b> (lớp chữ thật của PDF —
-              hover thấy cursor chữ, Ctrl+C sao chép được), rồi bấm <b>“Sửa chữ đã chọn”</b> hiện
-              phía trên vùng chọn; hoặc bấm nút Sửa từng dòng trong tab <b>Chữ gốc</b>. Dòng chữ
+              <b>Sửa chữ gốc:</b> nhấp trực tiếp vào <b>chữ ngay trên trang</b> (hoặc kéo bôi đen)
+              là dòng chữ chuyển thành chữ sửa được, nội dung hiện ở <b>panel phải</b> để sửa. Dòng chữ
               cũ được che tự động và thay bằng chữ mới đúng vị trí, cỡ chữ, màu chữ, font và độ
               đậm — phần bôi đen được chọn sẵn trong ô sửa để gõ đè lên. Xoá chữ sửa sẽ khôi
               phục dòng chữ gốc.
             </li>
-            <li><b>Thêm đối tượng:</b> chọn công cụ rồi nhấp/kéo trên trang — Văn bản, Hình ảnh, Chữ nhật, Đường kẻ, Highlight, Vùng che.</li>
+            <li><b>Thêm đối tượng:</b> chọn Văn bản hoặc Hình ảnh rồi nhấp trên trang.</li>
             <li><b>Sửa đối tượng:</b> nhấp để chọn, kéo để di chuyển, kéo tay nắm để đổi cỡ, nhấp đúp vào chữ để sửa tại chỗ, phím Delete để xoá.</li>
             <li><b>Trang:</b> xoay 90°, xoá trang, đưa trang lên/xuống (hoặc thao tác ngay trong tab “Trang”).</li>
             <li><b>Undo / Redo:</b> Ctrl+Z (hoàn tác), Ctrl+Y hoặc Ctrl+Shift+Z (làm lại).</li>
@@ -1473,7 +1393,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
 
           <h4 className="edu-pdf-help-h">Mẹo</h4>
           <ul className="edu-pdf-help-list">
-            <li>Mọi thao tác đều Undo được; bấm “Khôi phục gốc” để về trạng thái vừa mở file.</li>
+            <li>Mọi thao tác đều Undo được.</li>
             <li>Có thay đổi chưa xuất mà rời trang sẽ có hộp thoại nhắc bạn.</li>
             <li>Chữ sửa giữ font gốc của PDF; chữ thêm mới dùng font DejaVu nhúng kèm web — hiển thị trên mọi máy giống hệt file xuất ra.</li>
           </ul>
@@ -1498,8 +1418,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
           <MousePointer2 />
           <p>Chọn một đối tượng trên trang để chỉnh sửa nội dung, màu sắc, cỡ chữ…</p>
           <p className="edu-pdf-hint-sub">
-            Mẹo: nhấp đúp vào văn bản để sửa ngay tại chỗ; chọn công cụ rồi kéo trên trang để
-            vẽ khung / đường kẻ / vùng che.
+            Mẹo: nhấp đúp vào văn bản để sửa ngay tại chỗ; nhấp vào chữ gốc để sửa ngay ở panel phải.
           </p>
         </div>
       );
@@ -1875,80 +1794,6 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
             </div>
           </div>
         ))}
-      </div>
-    );
-  }
-
-  function renderTextPanel() {
-    const samePage = analysis && analysis.pageId === pageId;
-    return (
-      <div className="edu-pdf-textpanel">
-        <div className="edu-pdf-note">
-          Muốn thay chữ cũ: <b>kéo bôi đen chữ ngay trên trang</b> rồi bấm “Sửa chữ đã chọn”,
-          hoặc phân tích bên dưới rồi bấm <b>Sửa</b> từng dòng. Chữ cũ được che tự động, chữ mới
-          giữ đúng font, cỡ chữ, màu và độ đậm của dòng gốc — các phần còn lại không bị ảnh hưởng.
-        </div>
-
-        <button
-          type="button"
-          className="edu-pdf-btn edu-pdf-btn--block"
-          onClick={runAnalysis}
-          disabled={analysis?.loading}
-        >
-          <ScanLine />
-          {analysis?.loading ? "Đang phân tích..." : `Phân tích chữ trang ${safeIndex + 1}`}
-        </button>
-
-        {samePage && analysis.error && (
-          <div className="edu-pdf-alert edu-pdf-alert--sm" role="alert">
-            <TriangleAlert />
-            <p className="edu-pdf-alert-text">{analysis.error}</p>
-          </div>
-        )}
-
-        {samePage && analysis.boxes && !analysis.error && (
-          <div className="edu-pdf-analysis">
-            {analysis.boxes.length === 0 ? (
-              <p>
-                Không tìm thấy lớp chữ trên trang này — nhiều khả năng là <b>PDF scan / ảnh</b>.
-                Nhận diện chữ (OCR) chưa được tích hợp; bạn vẫn có thể che vùng cần thay rồi chèn
-                chữ mới.
-              </p>
-            ) : (
-              <>
-                <p>
-                  Trang có <b>{analysis.boxes.length}</b> dòng chữ gốc. Bấm <b>Sửa</b> để thay nội
-                  dung từng dòng, hoặc che tất cả rồi tự thêm chữ mới.
-                </p>
-                <div className="edu-pdf-linelist">
-                  {analysis.boxes.map((b, i) => (
-                    <div key={b.key || i} className="edu-pdf-lineitem">
-                      <span className="edu-pdf-lineitem-text" title={b.text || ""}>
-                        {b.text || "…"}
-                      </span>
-                      <button
-                        type="button"
-                        className="edu-pdf-mini edu-pdf-lineitem-edit"
-                        title="Sửa dòng chữ này"
-                        onClick={() => handleEditOriginal(b)}
-                      >
-                        <TextCursorInput />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  className="edu-pdf-btn edu-pdf-btn--block"
-                  onClick={coverTextLines}
-                >
-                  <Eraser />
-                  Thêm vùng che cho {analysis.boxes.length} dòng chữ
-                </button>
-              </>
-            )}
-          </div>
-        )}
       </div>
     );
   }
