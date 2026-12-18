@@ -18,8 +18,9 @@
 // ở mọi lần seed nên idempotent theo tên đăng nhập). Lớp 10–12 không có mã
 // tuổi (ageCode chỉ phủ khối 1–5) nên để trống.
 
-import { createUser } from "./authService.js";
-import { createClass, getClassByCode, setStudentClass } from "./classService.js";
+import { getCollection } from "../db.js";
+import { createUser, removeUser } from "./authService.js";
+import { createClass, deleteClass, getClassByCode, setStudentClass } from "./classService.js";
 
 export const SAMPLE_STUDENT_PASSWORD = "123456";
 export const STUDENTS_PER_CLASS = 30;
@@ -124,4 +125,70 @@ export async function seedSampleStudents() {
   }
 
   return { created, skipped, total: SAMPLE_STUDENTS.length, classesCreated, errors };
+}
+
+// ── Dọn dữ liệu mẫu của bản seed đầu (PR #331) ─────────────────────────
+// Bản đầu seed vào 5 lớp mẫu khối 1–5 với 25 học sinh hsmau01–hsmau25.
+// Nguyên yêu cầu 18/12/2026 xoá sạch phần đó, chỉ giữ học sinh ở 3 lớp
+// hiện tại (11N2/12A1/10a5), KHÔNG xoá user cũ. Phạm vi xoá khoá chặt:
+//   · Lớp: chỉ đúng 5 mã lớp mẫu MAU1A–MAU5A.
+//   · Học sinh: chỉ đúng 25 tên đăng nhập hsmau01–hsmau25 VÀ đang không ở
+//     lớp thật nào (ở lớp mẫu, chưa có lớp, hoặc lớp đã bị xoá). Tài khoản
+//     trùng tên nhưng đang học lớp thật thì giữ nguyên, báo ở `kept`.
+//   · User khác (kể cả đang ngồi trong lớp mẫu) không bị xoá; lớp mẫu bị
+//     xoá thì gỡ classId về null cho họ thay vì để trỏ vào lớp không còn.
+export const LEGACY_SAMPLE_CLASS_CODES = ["MAU1A", "MAU2A", "MAU3A", "MAU4A", "MAU5A"];
+export const LEGACY_SAMPLE_USERNAMES = Array.from(
+  { length: 25 },
+  (_, i) => `hsmau${String(i + 1).padStart(2, "0")}`,
+);
+
+/**
+ * Xoá 5 lớp mẫu + học sinh mẫu của bản seed đầu. Trả
+ * { deletedStudents, deletedClasses, unassigned, kept }.
+ */
+export async function cleanupSampleData() {
+  const classesCol = getCollection("classes");
+  const usersCol = getCollection("users");
+
+  const sampleClasses = await classesCol
+    .find({ code: { $in: LEGACY_SAMPLE_CLASS_CODES } })
+    .toArray();
+  const sampleClassIds = new Set(sampleClasses.map((c) => c.id));
+  const allClasses = await classesCol.find({}).project({ id: 1 }).toArray();
+  const realClassIds = new Set(
+    allClasses.map((c) => c.id).filter((id) => !sampleClassIds.has(id)),
+  );
+
+  const candidates = await usersCol
+    .find({ username: { $in: LEGACY_SAMPLE_USERNAMES } })
+    .toArray();
+  let deletedStudents = 0;
+  const kept = [];
+  for (const user of candidates) {
+    if (user.classId && realClassIds.has(user.classId)) {
+      kept.push(user.username);
+      continue;
+    }
+    await removeUser(user.id);
+    deletedStudents += 1;
+  }
+
+  // User còn lại trong lớp mẫu (không phải học sinh mẫu) — gỡ lớp, giữ user.
+  let unassigned = 0;
+  if (sampleClassIds.size > 0) {
+    const res = await usersCol.updateMany(
+      { classId: { $in: [...sampleClassIds] } },
+      { $set: { classId: null } },
+    );
+    unassigned = res.modifiedCount || 0;
+  }
+
+  let deletedClasses = 0;
+  for (const cls of sampleClasses) {
+    await deleteClass(cls.id);
+    deletedClasses += 1;
+  }
+
+  return { deletedStudents, deletedClasses, unassigned, kept };
 }
