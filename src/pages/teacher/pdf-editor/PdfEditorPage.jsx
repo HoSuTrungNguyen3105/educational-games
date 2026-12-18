@@ -104,6 +104,8 @@ import {
 import "./pdfEditor.css";
 
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+// Mở/reload editor: Vừa trang để thấy toàn trang (fit-width phóng trang nhỏ tới ~249%).
+const DEFAULT_ZOOM = { mode: "fit-page", scale: 1 };
 
 const TOOLS = [
   { id: "select", label: "Chọn", Icon: MousePointer2, hint: "Chọn / kéo di chuyển đối tượng" },
@@ -164,7 +166,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
   const [pageIndex, setPageIndex] = useState(0);
   const [pageInput, setPageInput] = useState("1");
   const [pageCache, setPageCache] = useState({ key: null, page: null, error: false });
-  const [zoom, setZoom] = useState({ mode: "fit-width", scale: 1 });
+  const [zoom, setZoom] = useState(DEFAULT_ZOOM);
   const [stageSize, setStageSize] = useState({ w: 0, h: 0 });
 
   const [tool, setTool] = useState("select");
@@ -318,7 +320,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
       setSrcFonts(null);
       srcFontsRef.current = null;
       setTool("select");
-      setZoom({ mode: "fit-width", scale: 1 });
+      setZoom(DEFAULT_ZOOM);
       setDocVersion((v) => v + 1);
       setStatus("ready");
     } catch (err) {
@@ -978,7 +980,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
         setAnalysis(null);
         setEditTargets(null);
         setTool("select");
-        setZoom({ mode: "fit-width", scale: 1 });
+        setZoom(DEFAULT_ZOOM);
         showToast("Đã khôi phục tài liệu gốc.", "success");
       },
     });
