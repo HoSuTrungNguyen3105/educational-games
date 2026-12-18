@@ -324,6 +324,7 @@ export default function AdminSettings({ user, showToast }) {
   const [cfgError, setCfgError] = useState(null)
   const logoFileRef = useRef(null)
   const faviconFileRef = useRef(null)
+  const bannerFileRef = useRef(null)
 
   const loadConfig = useCallback(async () => {
     setCfgLoading(true); setCfgError(null)
@@ -378,14 +379,15 @@ export default function AdminSettings({ user, showToast }) {
     return ok
   }
 
-  /** Chọn ảnh từ máy → data-URL; server đổi thành link Supabase khi lưu. */
-  const pickImage = (file, apply) => {
+  /** Chọn ảnh từ máy → data-URL; server đổi thành link Supabase khi lưu.
+   *  Logo/favicon tối đa 1 MB; banner trang chủ cho tới 3 MB (ảnh ngang lớn). */
+  const pickImage = (file, apply, maxMb = 1) => {
     if (!file) return
     if (!/^image\/(png|jpeg|jpg|webp|gif)$/i.test(file.type)) {
       showToast?.('Chỉ nhận ảnh PNG/JPG/WebP/GIF', 'error'); return
     }
-    if (file.size > 1024 * 1024) {
-      showToast?.('Ảnh quá lớn, tối đa 1 MB', 'error'); return
+    if (file.size > maxMb * 1024 * 1024) {
+      showToast?.(`Ảnh quá lớn, tối đa ${maxMb} MB`, 'error'); return
     }
     const fr = new FileReader()
     fr.onload = () => apply(String(fr.result))
@@ -992,6 +994,81 @@ export default function AdminSettings({ user, showToast }) {
                     </label>
                   </div>
                 )}
+              </div>
+
+              {/* Banner trang chủ học sinh (Nguyên yêu cầu 18/12/2026) */}
+              <div className="border-t border-ink/10 pt-3">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <div className="text-sm text-ink font-medium">Banner trang chủ</div>
+                    <div className="text-[11px] text-[#8A7C63] leading-snug max-w-md">
+                      Ảnh ngang lớn hiện dưới phần chào ở trang chủ học sinh (sự kiện, khai giảng, thông báo…). Tắt thì trang chủ giữ nguyên như cũ.
+                    </div>
+                  </div>
+                  <ToggleSwitch checked={Boolean(cfg.site.bannerEnabled)} disabled={!canEdit || cfgSaving}
+                    onChange={(v) => patchCfg((c) => { c.site.bannerEnabled = v; return c })} />
+                </div>
+                {cfg.site.bannerEnabled && (
+                  <div className="space-y-3 mt-3">
+                    {/* Xem trước đúng tỉ lệ banner thật */}
+                    <div className="relative w-full overflow-hidden rounded-2xl border border-ink/10 aspect-[21/6] bg-ink/5">
+                      {cfg.site.bannerImageUrl
+                        ? <img src={cfg.site.bannerImageUrl} alt="Xem trước banner" className="absolute inset-0 h-full w-full object-cover" />
+                        : <span className="absolute inset-0 bg-gradient-to-r from-teal-500 via-sky-500 to-indigo-500" />}
+                      {(cfg.site.bannerTitle || cfg.site.bannerSubtitle) && (
+                        <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 via-black/25 to-transparent px-4 pb-3 pt-8">
+                          {cfg.site.bannerTitle && <span className="block font-display text-lg leading-tight text-white">{cfg.site.bannerTitle}</span>}
+                          {cfg.site.bannerSubtitle && <span className="mt-0.5 block text-xs text-white/90">{cfg.site.bannerSubtitle}</span>}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <GhostButton onClick={() => bannerFileRef.current?.click()} disabled={!canEdit} className="!px-3 !py-1.5 text-xs rounded-lg">
+                        Chọn ảnh banner
+                      </GhostButton>
+                      {cfg.site.bannerImageUrl && (
+                        <button onClick={() => patchCfg((c) => { c.site.bannerImageUrl = ''; return c })} disabled={!canEdit}
+                          className="px-3 py-1.5 rounded-lg border border-red-200 text-red-600 text-xs font-display font-semibold hover:bg-red-50 transition">
+                          <Trash2 className="w-3.5 h-3.5 inline mr-1" />Bỏ ảnh
+                        </button>
+                      )}
+                      <span className="text-[10px] text-[#B7A987]">Ảnh ngang (vd 1600×450), nhỏ hơn 3 MB. Khi lưu, server đẩy lên Supabase và chỉ giữ link. Không có ảnh thì hiện nền màu + chữ.</span>
+                      <input ref={bannerFileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden"
+                        onChange={(e) => { const f = e.target.files?.[0]; pickImage(f, (dataUrl) => patchCfg((c) => { c.site.bannerImageUrl = dataUrl; return c }), 3); e.target.value = '' }} />
+                    </div>
+                    <div className="grid sm:grid-cols-2 gap-3">
+                      <label>
+                        <span className={label}>Tiêu đề banner</span>
+                        <Input value={cfg.site.bannerTitle || ''} disabled={!canEdit} placeholder="vd: Chào năm học mới!"
+                          onChange={(v) => patchCfg((c) => { c.site.bannerTitle = v; return c })} maxLength={120} />
+                      </label>
+                      <label>
+                        <span className={label}>Mô tả ngắn</span>
+                        <Input value={cfg.site.bannerSubtitle || ''} disabled={!canEdit} placeholder="vd: Tham gia sự kiện nhận quà mỗi ngày"
+                          onChange={(v) => patchCfg((c) => { c.site.bannerSubtitle = v; return c })} maxLength={200} />
+                      </label>
+                    </div>
+                    <label className="block">
+                      <span className={label}>Link khi bấm vào banner (để trống = không bấm được)</span>
+                      <Input value={cfg.site.bannerLinkUrl || ''} disabled={!canEdit} placeholder="vd: #/categories hoặc https://…"
+                        onChange={(v) => patchCfg((c) => { c.site.bannerLinkUrl = v; return c })} maxLength={500} />
+                    </label>
+                  </div>
+                )}
+              </div>
+
+              {/* Khóa/mở đăng ký tài khoản mới */}
+              <div className="border-t border-ink/10 pt-3">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <div className="text-sm text-ink font-medium">Cho phép đăng ký tài khoản mới</div>
+                    <div className="text-[11px] text-[#8A7C63] leading-snug max-w-md">
+                      Tắt thì học sinh không tự đăng ký được nữa (màn hình đăng ký hiện thông báo tạm khóa, server cũng chặn). Admin vẫn tạo tài khoản tay ở trang Người dùng bình thường.
+                    </div>
+                  </div>
+                  <ToggleSwitch checked={cfg.site.registrationOpen !== false} disabled={!canEdit || cfgSaving}
+                    onChange={(v) => patchCfg((c) => { c.site.registrationOpen = v; return c })} />
+                </div>
               </div>
             </div>
           )}

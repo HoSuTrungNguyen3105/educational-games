@@ -15,7 +15,11 @@ import { systemService } from "../services/api.js";
 
 /** Cấu hình đang dùng — trùng với mặc định của server để app hiển thị y như cũ. */
 const FALLBACK = {
-  site: { name: "", logoUrl: "", faviconUrl: "" },
+  site: {
+    name: "", logoUrl: "", faviconUrl: "",
+    bannerEnabled: false, bannerImageUrl: "", bannerTitle: "",
+    bannerSubtitle: "", bannerLinkUrl: "", registrationOpen: true,
+  },
   maintenance: { enabled: false, message: "", until: "" },
 };
 
@@ -37,6 +41,14 @@ function normalize(cfg) {
       name: String(site.name || "").trim(),
       logoUrl: String(site.logoUrl || "").trim(),
       faviconUrl: String(site.faviconUrl || "").trim(),
+      // Banner trang chủ do admin đổi ở trang Cài đặt (xem SiteBanner).
+      bannerEnabled: site.bannerEnabled === true,
+      bannerImageUrl: String(site.bannerImageUrl || "").trim(),
+      bannerTitle: String(site.bannerTitle || "").trim(),
+      bannerSubtitle: String(site.bannerSubtitle || "").trim(),
+      bannerLinkUrl: String(site.bannerLinkUrl || "").trim(),
+      // Mặc định MỞ — chỉ khóa khi server trả đúng false.
+      registrationOpen: site.registrationOpen !== false,
     },
     maintenance: {
       enabled: mt.enabled === true,

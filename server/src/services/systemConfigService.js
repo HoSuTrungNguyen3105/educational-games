@@ -31,6 +31,22 @@ export const DEFAULTS = {
     logoUrl: "",
     faviconUrl: "",
     supportContact: "",
+    // Banner trang chủ học sinh do admin tự đổi (Nguyên yêu cầu 18/12/2026):
+    // ảnh + tiêu đề + mô tả + link bấm vào, hiện dưới hero khi bật. Tắt
+    // hoặc chưa có ảnh/tiêu đề thì trang chủ giữ nguyên như cũ. Ảnh gửi
+    // dạng data-URL được routes/system.js đổi thành link Supabase khi lưu
+    // (giống logo/favicon); bannerLinkUrl chỉ nhận http(s) hoặc đường dẫn
+    // nội bộ "#/..." (ép ở coerce).
+    bannerEnabled: false,
+    bannerImageUrl: "",
+    bannerTitle: "",
+    bannerSubtitle: "",
+    bannerLinkUrl: "",
+    // Khóa/mở đăng ký tài khoản mới (Nguyên yêu cầu 18/12/2026): mặc định
+    // MỞ như hành vi cũ; admin tắt thì POST /api/auth/register bị chặn và
+    // màn hình đăng ký hiện thông báo tạm khóa. Tài khoản admin tạo tay ở
+    // trang Người dùng không bị ảnh hưởng.
+    registrationOpen: true,
   },
   maintenance: {
     enabled: false,
@@ -223,6 +239,13 @@ function coerce(path, value) {
     const cap = path === "ai.dailyTokenLimit" ? 100_000_000 : 10_000_000;
     return Math.min(cap, Math.round(n));
   }
+  // Link banner trang chủ: chỉ http(s) (mở tab mới) hoặc đường dẫn nội bộ
+  // "#/..." của app; dạng khác (javascript:, data:…) bị đưa về "" để link
+  // đi thẳng vào href ở frontend mà không thành lỗ hổng.
+  if (path === "site.bannerLinkUrl") {
+    const s = value == null ? "" : String(value).trim().slice(0, 500);
+    return /^https?:\/\/[^\s]+$/.test(s) || /^#\/[^\s]*$/.test(s) ? s : "";
+  }
   const def = pick(DEFAULTS, path);
   if (typeof def === "boolean") {
     if (value === true || value === "true" || value === 1) return true;
@@ -231,8 +254,11 @@ function coerce(path, value) {
   }
   if (typeof def === "string") {
     const s = value == null ? "" : String(value).trim();
-    // Logo/favicon là link ảnh (data-URL đã đổi thành URL Supabase trước khi tới đây).
-    const max = path.endsWith("Url") ? 500 : path === "maintenance.message" ? 300 : 120;
+    // Logo/favicon/banner là link ảnh (data-URL đã đổi thành URL Supabase trước khi tới đây).
+    const max = path.endsWith("Url") ? 500
+      : path === "maintenance.message" ? 300
+      : path === "site.bannerSubtitle" ? 200
+      : 120;
     return s.slice(0, max);
   }
   return value;
@@ -361,7 +387,17 @@ export async function updateConfig(patch, actor = null) {
 export async function getPublicConfig() {
   const c = await getConfig();
   return {
-    site: { name: c.site.name, logoUrl: c.site.logoUrl, faviconUrl: c.site.faviconUrl },
+    site: {
+      name: c.site.name,
+      logoUrl: c.site.logoUrl,
+      faviconUrl: c.site.faviconUrl,
+      bannerEnabled: c.site.bannerEnabled === true,
+      bannerImageUrl: c.site.bannerImageUrl || "",
+      bannerTitle: c.site.bannerTitle || "",
+      bannerSubtitle: c.site.bannerSubtitle || "",
+      bannerLinkUrl: c.site.bannerLinkUrl || "",
+      registrationOpen: c.site.registrationOpen !== false,
+    },
     maintenance: c.maintenance,
   };
 }

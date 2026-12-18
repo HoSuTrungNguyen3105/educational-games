@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Database, Dices, KeyRound, Pencil, RefreshCw, Trash2 } from 'lucide-react'
+import { Database, Dices, Download, KeyRound, Pencil, RefreshCw, Trash2 } from 'lucide-react'
 import { userService } from '../../services/api.js'
 import { hasPermission, getRoleLabel, ROLES } from '../../config/roles.js'
 import { BulkDeleteBar, Checkbox, GhostButton, GridCard, IconButton, ManagementHeader, ManagementTable, ConfirmModal, FormModal, Modal, PrimaryButton } from '../../components/ui'
@@ -157,6 +157,36 @@ export default function UserManagement({ user, showToast }) {
     });
   };
 
+  // Xuất CSV toàn bộ người dùng khớp từ khóa tìm kiếm hiện tại (không chỉ
+  // trang đang xem) để giáo viên in danh sách lớp / lưu hồ sơ. File có BOM
+  // UTF-8 để Excel đọc đúng tiếng Việt. Không xuất mật khẩu.
+  const [exporting, setExporting] = useState(false);
+  const exportCsv = async () => {
+    setExporting(true);
+    try {
+      const res = await userService.list({ from: 1, to: 100000 }, { q: debouncedQuery });
+      const rows = res?.items || [];
+      if (!rows.length) { showToast("Không có người dùng nào để xuất", "info"); return; }
+      const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const header = ["Họ tên", "Tên đăng nhập", "Vai trò", "Lớp", "Mã học sinh", "Giới tính", "Email", "Ngày tạo"];
+      const lines = rows.map((u) => [
+        u.name, u.username, getRoleLabel(u.role), u.className || "",
+        u.studentCode || "", u.gender === "boy" ? "Nam" : u.gender === "girl" ? "Nữ" : "",
+        u.email || "", u.createdAt ? new Date(u.createdAt).toLocaleDateString("vi-VN") : "",
+      ].map(esc).join(","));
+      const blob = new Blob(["\uFEFF" + [header.map(esc).join(","), ...lines].join("\r\n")], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `danh-sach-nguoi-dung-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Đã xuất ${rows.length} người dùng ra CSV`, "success");
+    } catch (e) {
+      showToast(e?.message || "Xuất CSV thất bại", "error");
+    } finally { setExporting(false); }
+  };
+
   const openCreate = () => { setForm({ username: "", password: "", name: "", email: "", role: "student" }); setError(null); setModalOpen(true); };
   const closeModal = () => { setModalOpen(false); setError(null); };
   const onChange = (name, val) => { setForm(f => ({ ...f, [name]: val })); setError(null); };
@@ -302,6 +332,9 @@ export default function UserManagement({ user, showToast }) {
             <Trash2 className="w-4 h-4" /> {cleaning ? "Đang xóa…" : "Xóa lớp mẫu + học sinh mẫu"}
           </GhostButton>
         )}
+        <GhostButton className="inline-flex items-center gap-2 !px-4 !py-2.5 text-sm" onClick={exportCsv} disabled={exporting}>
+          <Download className="w-4 h-4" /> {exporting ? "Đang xuất…" : "Xuất CSV"}
+        </GhostButton>
       </ManagementHeader>
 
       {canBulk && (
