@@ -211,6 +211,47 @@
   .edu-admin-content { padding: 16px 22px 48px; }
 }
 
+/* ── Khung phụ huynh có banner thông báo trên header ──────────
+   Banner (role="status") nằm trong luồng trên thanh header. Khung
+   admin gốc tính chiều cao body/sidebar theo 100vh trừ riêng header
+   nên banner đẩy toàn trang xuống, đáy sidebar (thẻ người dùng) và
+   phần cuối nội dung bị cắt khỏi màn hình. Khung phụ huynh khóa
+   đúng 100dvh: banner + header cố định ở trên (không co), phần
+   body chiếm phần còn lại, sidebar và nội dung tự cuộn bên trong
+   nên không phần nào bị đẩy/cắt, desktop lẫn mobile. */
+.edu-parent-shell {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.edu-parent-shell .edu-admin-bar {
+  position: relative;
+  top: auto;
+  flex: 0 0 auto;
+}
+
+.edu-parent-shell .edu-admin-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  align-items: stretch;
+}
+
+.edu-parent-shell .edu-admin-sidebar {
+  position: relative;
+  top: auto;
+  height: auto;
+  min-height: 0;
+}
+
+.edu-parent-shell .edu-admin-content {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
 /* ── Tiêu đề trang kiểu WP ─────────────────────────────────── */
 .edu-page-title {
   display: flex;
