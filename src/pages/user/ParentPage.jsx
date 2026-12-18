@@ -136,7 +136,7 @@ function ParentRegister({ onLogin, showToast }) {
   return (
     <div className="max-w-5xl mx-auto px-4 py-6 w-full">
       <div className="grid lg:grid-cols-[1.05fr_1fr] gap-5 items-stretch">
-        <div className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-[#3B82F6] to-[#8B5CF6] text-white p-6 md:p-8">
+        <div className="hidden lg:block relative overflow-hidden rounded-[24px] bg-gradient-to-br from-[#3B82F6] to-[#8B5CF6] text-white p-6 md:p-8">
           <div className="absolute -top-10 -right-10 w-44 h-44 rounded-full bg-white/10" />
           <div className="absolute -bottom-14 -left-8 w-52 h-52 rounded-full bg-white/10" />
           <div className="relative">

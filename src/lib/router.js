@@ -115,7 +115,10 @@ const ROUTES = [
   { name: "pet-wardrobe", pattern: "/pet-wardrobe" },
   { name: "find-friends", pattern: "/find-friends" },
   { name: "parent",       pattern: "/parent" },
-  { name: "parent",       pattern: "/parent-login" },
+  // Đăng nhập phụ huynh có router riêng để phân biệt với khu quản lí
+  // /parent và /parent/{mục}; /parent-login giữ làm bí danh cũ.
+  { name: "parent-login", pattern: "/parent/login" },
+  { name: "parent-login", pattern: "/parent-login" },
   // Trang phụ huynh style admin: mục con theo đường dẫn /parent/{mục}
   // (overview/children/heatmap/images/schedule/assignments/daily-tasks/
   // notifications/play/settings) — không dùng query params.
