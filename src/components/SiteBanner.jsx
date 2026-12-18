@@ -9,9 +9,15 @@ import { useSiteConfig } from "../hooks/useSiteConfig.js";
  * Link nội bộ "#/..." đi trong app; link http(s) mở tab mới. Server đã
  * lọc bannerLinkUrl (chỉ 2 dạng trên) ở systemConfigService.coerce.
  */
-export default function SiteBanner({ className = "" }) {
+export default function SiteBanner({ className = "", variant = "student" }) {
   const { site } = useSiteConfig();
-  const { bannerEnabled, bannerImageUrl, bannerTitle, bannerSubtitle, bannerLinkUrl } = site || {};
+  // variant "parent" đọc bộ khóa parentBanner* riêng cho trang phụ huynh.
+  const p = variant === "parent" ? "parentBanner" : "banner";
+  const bannerEnabled = site?.[`${p}Enabled`];
+  const bannerImageUrl = site?.[`${p}ImageUrl`];
+  const bannerTitle = site?.[`${p}Title`];
+  const bannerSubtitle = site?.[`${p}Subtitle`];
+  const bannerLinkUrl = site?.[`${p}LinkUrl`];
   if (!bannerEnabled || (!bannerImageUrl && !bannerTitle)) return null;
 
   const external = /^https?:\/\//i.test(bannerLinkUrl || "");

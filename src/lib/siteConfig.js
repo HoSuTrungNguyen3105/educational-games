@@ -18,7 +18,9 @@ const FALLBACK = {
   site: {
     name: "", logoUrl: "", faviconUrl: "",
     bannerEnabled: false, bannerImageUrl: "", bannerTitle: "",
-    bannerSubtitle: "", bannerLinkUrl: "", registrationOpen: true,
+    bannerSubtitle: "", bannerLinkUrl: "",
+    parentBannerEnabled: false, parentBannerImageUrl: "", parentBannerTitle: "",
+    parentBannerSubtitle: "", parentBannerLinkUrl: "", registrationOpen: true,
   },
   maintenance: { enabled: false, message: "", until: "" },
 };
@@ -47,6 +49,12 @@ function normalize(cfg) {
       bannerTitle: String(site.bannerTitle || "").trim(),
       bannerSubtitle: String(site.bannerSubtitle || "").trim(),
       bannerLinkUrl: String(site.bannerLinkUrl || "").trim(),
+      // Banner riêng trang phụ huynh (SiteBanner variant="parent").
+      parentBannerEnabled: site.parentBannerEnabled === true,
+      parentBannerImageUrl: String(site.parentBannerImageUrl || "").trim(),
+      parentBannerTitle: String(site.parentBannerTitle || "").trim(),
+      parentBannerSubtitle: String(site.parentBannerSubtitle || "").trim(),
+      parentBannerLinkUrl: String(site.parentBannerLinkUrl || "").trim(),
       // Mặc định MỞ — chỉ khóa khi server trả đúng false.
       registrationOpen: site.registrationOpen !== false,
     },

@@ -42,6 +42,14 @@ export const DEFAULTS = {
     bannerTitle: "",
     bannerSubtitle: "",
     bannerLinkUrl: "",
+    // Banner RIÊNG cho trang phụ huynh (Nguyên yêu cầu 18/12/2026) — thông
+    // báo cho phụ huynh thường khác nội dung cho học sinh (họp phụ huynh,
+    // học phí…) nên cấu hình tách hẳn, cùng cơ chế với banner trang chủ.
+    parentBannerEnabled: false,
+    parentBannerImageUrl: "",
+    parentBannerTitle: "",
+    parentBannerSubtitle: "",
+    parentBannerLinkUrl: "",
     // Khóa/mở đăng ký tài khoản mới (Nguyên yêu cầu 18/12/2026): mặc định
     // MỞ như hành vi cũ; admin tắt thì POST /api/auth/register bị chặn và
     // màn hình đăng ký hiện thông báo tạm khóa. Tài khoản admin tạo tay ở
@@ -242,7 +250,7 @@ function coerce(path, value) {
   // Link banner trang chủ: chỉ http(s) (mở tab mới) hoặc đường dẫn nội bộ
   // "#/..." của app; dạng khác (javascript:, data:…) bị đưa về "" để link
   // đi thẳng vào href ở frontend mà không thành lỗ hổng.
-  if (path === "site.bannerLinkUrl") {
+  if (path === "site.bannerLinkUrl" || path === "site.parentBannerLinkUrl") {
     const s = value == null ? "" : String(value).trim().slice(0, 500);
     return /^https?:\/\/[^\s]+$/.test(s) || /^#\/[^\s]*$/.test(s) ? s : "";
   }
@@ -257,7 +265,7 @@ function coerce(path, value) {
     // Logo/favicon/banner là link ảnh (data-URL đã đổi thành URL Supabase trước khi tới đây).
     const max = path.endsWith("Url") ? 500
       : path === "maintenance.message" ? 300
-      : path === "site.bannerSubtitle" ? 200
+      : path === "site.bannerSubtitle" || path === "site.parentBannerSubtitle" ? 200
       : 120;
     return s.slice(0, max);
   }
@@ -396,6 +404,11 @@ export async function getPublicConfig() {
       bannerTitle: c.site.bannerTitle || "",
       bannerSubtitle: c.site.bannerSubtitle || "",
       bannerLinkUrl: c.site.bannerLinkUrl || "",
+      parentBannerEnabled: c.site.parentBannerEnabled === true,
+      parentBannerImageUrl: c.site.parentBannerImageUrl || "",
+      parentBannerTitle: c.site.parentBannerTitle || "",
+      parentBannerSubtitle: c.site.parentBannerSubtitle || "",
+      parentBannerLinkUrl: c.site.parentBannerLinkUrl || "",
       registrationOpen: c.site.registrationOpen !== false,
     },
     maintenance: c.maintenance,

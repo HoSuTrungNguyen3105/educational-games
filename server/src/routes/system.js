@@ -81,7 +81,7 @@ router.put("/config", async (req, res, next) => {
     const clean = JSON.parse(JSON.stringify(patch));
 
     // Logo/favicon/banner gửi lên dạng ảnh (data-URL) → đổi thành link Supabase trước khi ghi DB.
-    for (const key of ["logoUrl", "faviconUrl", "bannerImageUrl"]) {
+    for (const key of ["logoUrl", "faviconUrl", "bannerImageUrl", "parentBannerImageUrl"]) {
       const v = clean?.site?.[key];
       if (typeof v === "string" && v.startsWith("data:")) {
         clean.site[key] = await resolveImageUrl(v);

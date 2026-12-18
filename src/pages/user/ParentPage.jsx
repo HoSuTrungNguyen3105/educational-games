@@ -15,6 +15,7 @@ import { gradeForAgeCode } from "../../lib/ageCodes.js";
 import { OFFLINE_GAME_MANIFEST } from "../../games/offline/games-src/manifest.js";
 import { hasUserPermission } from "../../config/roles.js";
 import ParentDashboard from "./ParentDashboard.jsx";
+import SiteBanner from "../../components/SiteBanner.jsx";
 
 // Trang Phụ huynh — làm lại theo phong cách landingpage_home.html (nền kem,
 // thẻ bo 20px, bóng mềm, xanh dương chủ đạo, chữ to rõ) để phụ huynh dễ nhìn
@@ -741,6 +742,11 @@ export function ParentHome({ user, showToast, onLogout, embedded = false }) {
         </div>
       </div>
       )}
+
+      {/* Banner trang phụ huynh do admin tự đổi ở trang Cài đặt (nội dung
+          riêng cho phụ huynh, tách khỏi banner trang chủ học sinh) — tự
+          ẩn khi admin tắt/chưa cấu hình; bản embedded quản lí không hiện. */}
+      {!embedded && <SiteBanner variant="parent" className="mb-5" />}
 
       <form onSubmit={handleLink} className={`${cardCls} p-5 mb-2`}>
         <label className="flex items-center gap-2 text-[15px] font-bold text-[#1E293B] mb-2">
