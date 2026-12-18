@@ -865,6 +865,9 @@ export const classService = {
   async join(code) { return apiFetch("/api/classes/join", { method: "POST", body: { code } }); },
   async getStudents(id, range) { if (hasRange(range)) return fetchRangedList(`/api/classes/${id}/students`, range); return apiFetch(`/api/classes/${id}/students`) || []; },
   async removeStudent(classId, studentId) { return apiFetch(`/api/classes/${classId}/students/${studentId}`, { method: "DELETE" }); },
+  /** Đặt lại mật khẩu toàn bộ học sinh của lớp. payload { mode: "shared"|"random", password? }.
+   *  Trả { count, students: [{ username, name, password }] }. */
+  async resetStudentPasswords(id, payload) { return apiFetch(`/api/classes/${id}/reset-student-passwords`, { method: "POST", body: payload }); },
 };
 
 export const heatmapService = {
