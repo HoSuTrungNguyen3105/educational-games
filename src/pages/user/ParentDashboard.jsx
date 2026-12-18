@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from "react";
 import {
   LayoutDashboard, Users, Flame, Image as ImageIcon, CalendarDays,
-  ClipboardList, ListChecks, Bell, Gamepad2, Settings, House, LogOut,
+  ClipboardList, ListChecks, Bell, Gamepad2, Settings, LogOut, Plus, X,
   Check, Clock, AlertTriangle, KeyRound, BarChart3, MoonStar,
 } from "lucide-react";
 import { parentApi } from "../../services/parentApi.js";
@@ -800,6 +800,83 @@ function WeeklyReportSection({ child }) {
   );
 }
 
+// ── Ô giờ 12h + switch gạt Sáng/Chiều (lưu backend vẫn 24h "HH:MM") ─────
+// Không dùng <input type="time"> vì trình duyệt hiện SA/CH (AM/PM) theo locale.
+export function to12h(value) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(value || "");
+  if (!m) return { hour: 9, minute: 0, period: "sang" };
+  const h24 = Number(m[1]) % 24;
+  return {
+    hour: h24 % 12 === 0 ? 12 : h24 % 12,
+    minute: Number(m[2]),
+    period: h24 >= 12 ? "chieu" : "sang",
+  };
+}
+
+export function to24h({ hour, minute, period }) {
+  const h12 = ((Number(hour) + 11) % 12) + 1;
+  const h24 = period === "chieu" ? (h12 % 12) + 12 : h12 % 12;
+  return `${String(h24).padStart(2, "0")}:${String(Number(minute) || 0).padStart(2, "0")}`;
+}
+
+function Time12Field({ value, disabled, onChange, label }) {
+  const { hour, minute, period } = to12h(value);
+  const isChieu = period === "chieu";
+  const selectCls =
+    "px-2 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-white disabled:opacity-50";
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <select
+        aria-label={`${label} — giờ`}
+        value={hour}
+        disabled={disabled}
+        onChange={(e) => onChange(to24h({ hour: e.target.value, minute, period }))}
+        className={selectCls}
+      >
+        {Array.from({ length: 12 }, (_, i) => i + 1).map((h) => (
+          <option key={h} value={h}>{String(h).padStart(2, "0")}</option>
+        ))}
+      </select>
+      <span className="font-bold text-[#64748B]">:</span>
+      <select
+        aria-label={`${label} — phút`}
+        value={minute}
+        disabled={disabled}
+        onChange={(e) => onChange(to24h({ hour, minute: e.target.value, period }))}
+        className={selectCls}
+      >
+        {Array.from({ length: 60 }, (_, i) => i).map((mi) => (
+          <option key={mi} value={mi}>{String(mi).padStart(2, "0")}</option>
+        ))}
+      </select>
+      {/* Switch gạt Sáng ⇄ Chiều */}
+      <button
+        type="button"
+        role="switch"
+        aria-checked={isChieu}
+        aria-label={`${label} — buổi ${isChieu ? "chiều" : "sáng"}, gạt để đổi`}
+        disabled={disabled}
+        onClick={() => onChange(to24h({ hour, minute, period: isChieu ? "sang" : "chieu" }))}
+        className={`relative w-[84px] h-9 rounded-full transition-colors shrink-0 disabled:opacity-50 ${
+          isChieu ? "bg-[#6366F1]" : "bg-amber-200"
+        }`}
+      >
+        <span className={`absolute inset-y-0 left-2.5 flex items-center text-[11px] font-bold ${isChieu ? "text-white/70" : "text-amber-800"}`}>
+          Sáng
+        </span>
+        <span className={`absolute inset-y-0 right-2 flex items-center text-[11px] font-bold ${isChieu ? "text-white" : "text-amber-800/50"}`}>
+          Chiều
+        </span>
+        <span
+          className={`absolute top-1 w-7 h-7 rounded-full bg-white shadow transition-all ${
+            isChieu ? "left-[52px]" : "left-1"
+          }`}
+        />
+      </button>
+    </span>
+  );
+}
+
 // ── Giới hạn giờ chơi của con ─────────────────────────────────────────────
 function ControlsSection({ child, showToast }) {
   const { data, loading, error, reload } = useChildData(child.id, parentApi.childControls);
@@ -862,22 +939,20 @@ function ControlsSection({ child, showToast }) {
             </div>
             <div className="flex flex-wrap items-center gap-2.5 mt-4">
               <label className="text-sm text-[#64748B]">Từ</label>
-              <input
-                type="time"
+              <Time12Field
+                label="Từ"
                 value={form.curfewStart}
                 disabled={!form.curfewEnabled}
-                onChange={(e) => setForm({ ...form, curfewStart: e.target.value })}
-                className="px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold disabled:opacity-50"
+                onChange={(v) => setForm({ ...form, curfewStart: v })}
               />
               <label className="text-sm text-[#64748B]">đến</label>
-              <input
-                type="time"
+              <Time12Field
+                label="Đến"
                 value={form.curfewEnd}
                 disabled={!form.curfewEnabled}
-                onChange={(e) => setForm({ ...form, curfewEnd: e.target.value })}
-                className="px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold disabled:opacity-50"
+                onChange={(v) => setForm({ ...form, curfewEnd: v })}
               />
-              <span className="text-xs text-slate-400">(qua nửa đêm được, vd 21:00–06:00)</span>
+              <span className="text-xs text-slate-400">(gạt switch Sáng/Chiều; qua nửa đêm được, vd 09:00 Chiều–06:00 Sáng)</span>
             </div>
             {form.curfewEnabled && form.curfewStart && form.curfewEnd && form.curfewStart !== form.curfewEnd && (
               <p className="mt-3 px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-100 text-xs font-semibold text-indigo-700">
@@ -938,6 +1013,7 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
   const go = useCallback((id) => navigate(id === "overview" ? "/parent" : `/parent/${id}`), []);
 
   const [bannerNotifs, setBannerNotifs] = useState([]);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [children, setChildren] = useState([]);
   const [childrenLoading, setChildrenLoading] = useState(true);
   const [childrenError, setChildrenError] = useState("");
@@ -999,7 +1075,7 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
   );
 
   return (
-    <div className="edu-admin min-h-screen flex flex-col">
+    <div className="edu-admin edu-parent-shell flex flex-col">
       <HomeNotificationStrip notifications={bannerNotifs} onOpen={openBannerNotif} onMarkAll={async () => { try { await notificationService.markAllBannerRead(); setBannerNotifs((prev) => prev.map((x) => ({ ...x, read: true }))); } catch { /* giữ nguyên */ } }} />
       <header className="edu-admin-bar">
         <div className="flex items-center gap-2 min-w-0">
@@ -1007,10 +1083,6 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
           <span className="hidden sm:inline text-[#a7aaad] text-xs">Phụ huynh</span>
         </div>
         <div className="ml-auto flex items-center gap-0.5 sm:gap-1 min-w-0">
-          <button onClick={() => navigate("/")} title="Về trang chủ" className="edu-bar-btn">
-            <House />
-            <span className="hidden md:inline">Về trang chủ</span>
-          </button>
           <span className="hidden lg:inline text-[#a7aaad] px-1">|</span>
           <span className="hidden lg:inline edu-bar-user">
             Xin chào, <b>{user?.name || "bạn"}</b>
@@ -1050,22 +1122,6 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
         </aside>
 
         <main className="edu-admin-content">
-          {/* Tab ngang cho mobile (sidebar ẩn dưới 640px như dashboard admin) */}
-          <div className="sm:hidden flex gap-1.5 overflow-x-auto pb-3 -mx-1 px-1">
-            {SECTIONS.map((s) => (
-              <button
-                key={s.id}
-                onClick={() => go(s.id)}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold whitespace-nowrap shrink-0 border ${
-                  active === s.id
-                    ? "bg-[#2271b1] text-white border-[#2271b1]"
-                    : "bg-white text-[#1E293B] border-slate-200"
-                }`}
-              >
-                <s.icon className="w-3.5 h-3.5" /> {s.label}
-              </button>
-            ))}
-          </div>
 
           {activeMeta?.childScoped && child && children.length === 1 && childClassLabel(child) && (
             <p className="mb-4 inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white border border-slate-200 text-sm font-semibold text-[#1E293B]">
@@ -1130,6 +1186,53 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
           )}
         </main>
       </div>
+      {/* Bottom nav mobile như dashboard admin: mục chính + nút "+"
+          mở panel toàn màn hình chứa đủ mọi mục phụ huynh. */}
+      <nav className="sm:hidden edu-mobile-nav" aria-label="Điều hướng phụ huynh">
+        <div className="flex items-center justify-around h-16 px-2">
+          {SECTIONS.slice(0, 2).map((s) => (
+            <button key={s.id} onClick={() => go(s.id)} aria-current={active === s.id ? "page" : undefined}
+              className={`edu-mobile-nav-btn ${active === s.id ? "is-active" : ""}`}>
+              <s.icon /><span className="leading-tight">{s.label}</span>
+            </button>
+          ))}
+          <div className="relative flex items-center justify-center">
+            <button onClick={() => setMoreOpen((v) => !v)} aria-label="Mở bảng quản lí phụ huynh"
+              className={`edu-mobile-plus ${moreOpen ? "is-open" : ""}`}><Plus /></button>
+          </div>
+          {SECTIONS.slice(2, 4).map((s) => (
+            <button key={s.id} onClick={() => go(s.id)} aria-current={active === s.id ? "page" : undefined}
+              className={`edu-mobile-nav-btn ${active === s.id ? "is-active" : ""}`}>
+              <s.icon /><span className="leading-tight">{s.label}</span>
+            </button>
+          ))}
+        </div>
+      </nav>
+      {moreOpen && (
+        <div className="sm:hidden fixed inset-0 z-[60] edu-more-panel flex flex-col anim-pop"
+          style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
+          <header className="shrink-0 flex items-center gap-3 px-3 h-12 edu-more-head">
+            <button onClick={() => setMoreOpen(false)} aria-label="Đóng" className="w-8 h-8 rounded grid place-items-center bg-white/10 hover:bg-white/20 transition"><X className="w-4 h-4" /></button>
+            <div className="flex-1 min-w-0">
+              <p className="edu-more-title">Quản lí phụ huynh</p>
+              <p className="edu-more-sub">{SECTIONS.length} mục</p>
+            </div>
+          </header>
+          <div className="flex-1 overflow-y-auto overscroll-contain p-3">
+            <div className="grid grid-cols-3 gap-2">
+              {SECTIONS.map((s) => (
+                <button key={s.id} onClick={() => { go(s.id); setMoreOpen(false); }}
+                  className={`edu-more-tile ${active === s.id ? "is-active" : ""}`}>
+                  <s.icon /><span className="leading-tight line-clamp-2">{s.label}</span>
+                </button>
+              ))}
+              <button onClick={() => { setMoreOpen(false); onLogout?.(); }} className="edu-more-tile" style={{ color: "#d63638" }}>
+                <LogOut /><span className="leading-tight">Đăng xuất</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
