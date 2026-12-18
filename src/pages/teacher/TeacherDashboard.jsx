@@ -172,6 +172,9 @@ export default function TeacherDashboard({ user, onOpenLibrary, onCreate, onEdit
               </button>
             </div>
 
+            {/* Thống kê tổng quan hệ thống */}
+            <AdminOverview />
+
             {/* Phân tích lớp học */}
             <TeacherAnalytics stats={stats} days={days} onDays={setDays} onResults={onResults} onLive={handleLive} />
 
@@ -420,6 +423,95 @@ function RangePicker({ days, onChange }) {
           {r.label}
         </button>
       ))}
+    </div>
+  );
+}
+
+/**
+ * AdminOverview — thống kê tổng quan hệ thống ở đầu Dashboard (Nguyên yêu
+ * cầu 18/12/2026): quy mô người dùng/lớp/bài học, hoạt động hôm nay, việc
+ * cần chú ý, sĩ số các lớp đông nhất và đăng ký mới 14 ngày. Tự tải riêng
+ * từ /api/stats/overview; lỗi thì tự ẩn để không chặn phần phân tích dưới.
+ */
+function AdminOverview() {
+  const [ov, setOv] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    statsService.overview().then((d) => { if (alive) setOv(d); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  if (!ov) return null;
+
+  const tiles = [
+    { label: "Học sinh", value: ov.users.byRole.student, hint: `+${ov.users.newLast7Days} tài khoản mới 7 ngày` },
+    { label: "Giáo viên", value: ov.users.byRole.teacher, hint: `${ov.users.byRole.parent} phụ huynh · ${ov.parentLinks} liên kết` },
+    { label: "Lớp học", value: ov.classes.total, hint: `${ov.classes.active} đang hoạt động` },
+    { label: "Bài học", value: ov.content.lessons, hint: `${ov.users.total} tài khoản toàn hệ thống` },
+    { label: "Điểm danh hôm nay", value: ov.today.checkins, hint: `${ov.today.submissions} bài đã nộp hôm nay` },
+    {
+      label: "Cần chú ý",
+      value: ov.attention.openSupportTickets + ov.attention.studentsWithoutClass,
+      hint: `${ov.attention.openSupportTickets} ticket hỗ trợ mở · ${ov.attention.studentsWithoutClass} học sinh chưa có lớp`,
+      alert: ov.attention.openSupportTickets + ov.attention.studentsWithoutClass > 0,
+    },
+  ];
+  const maxClass = Math.max(1, ...ov.classes.topBySize.map((c) => c.studentCount));
+  const maxSignup = Math.max(1, ...ov.signups14d.map((d) => d.count));
+
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
+        {tiles.map((t) => (
+          <div key={t.label} className={`note-card p-3 sm:p-4 ${t.alert ? "border-l-4 border-l-gold" : ""}`}>
+            <span className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wide text-[#8A7C63]">{t.label}</span>
+            <div className="font-display text-xl sm:text-2xl text-ink leading-none mt-1">{t.value ?? 0}</div>
+            <p className="text-[9px] sm:text-[10px] font-mono text-[#B7A987] leading-tight mt-1">{t.hint}</p>
+          </div>
+        ))}
+      </div>
+      <div className="grid lg:grid-cols-2 gap-3">
+        <div className="note-card p-3 sm:p-4">
+          <p className="text-xs font-semibold text-ink mb-2">Sĩ số lớp đông nhất</p>
+          {ov.classes.topBySize.length === 0 ? (
+            <p className="text-xs text-[#8A7C63]">Chưa có lớp học nào.</p>
+          ) : (
+            <ul className="space-y-1.5">
+              {ov.classes.topBySize.map((c) => (
+                <li key={c.code} className="flex items-center gap-2 text-xs">
+                  <span className="w-24 shrink-0 truncate font-semibold text-ink/80">{c.name}</span>
+                  <span className="flex-1 h-2.5 rounded-full bg-ink/[0.06] overflow-hidden">
+                    <span className="block h-full rounded-full bg-teal-500" style={{ width: `${Math.round((c.studentCount / maxClass) * 100)}%` }} />
+                  </span>
+                  <span className="w-10 shrink-0 text-right font-mono text-[#8A7C63]">{c.studentCount} em</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div className="note-card p-3 sm:p-4">
+          <p className="text-xs font-semibold text-ink mb-2">
+            Tài khoản mới 14 ngày <span className="font-mono font-normal text-[#B7A987]">(+{ov.users.newLast30Days} trong 30 ngày)</span>
+          </p>
+          <div className="flex items-end gap-1 h-16">
+            {ov.signups14d.map((d) => (
+              <div key={d.date} className="flex-1 flex flex-col items-center justify-end gap-1 h-full" title={`${d.label}: ${d.count} tài khoản`}>
+                <span className="text-[9px] font-mono text-[#8A7C63]">{d.count || ""}</span>
+                <span
+                  className={`w-full rounded-t ${d.count ? "bg-gold" : "bg-ink/[0.06]"}`}
+                  style={{ height: `${Math.max(6, Math.round((d.count / maxSignup) * 70))}%` }}
+                />
+              </div>
+            ))}
+          </div>
+          <div className="flex gap-1 mt-1">
+            {ov.signups14d.map((d, i) => (
+              <span key={d.date} className="flex-1 text-center text-[8px] font-mono text-[#B7A987]">
+                {i % 2 === 0 ? d.label : ""}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

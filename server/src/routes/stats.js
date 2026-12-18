@@ -17,6 +17,17 @@ router.get("/student-alerts", authenticate, requireRoles("teacher", "admin"), as
   }
 });
 
+// GET /api/stats/overview — thống kê tổng quan hệ thống (người dùng theo
+// vai trò, lớp + sĩ số, bài học, đăng ký mới, điểm danh/nộp bài hôm nay,
+// việc cần chú ý) cho khối tổng quan đầu Dashboard.
+router.get("/overview", authenticate, requireRoles("teacher", "admin"), async (req, res, next) => {
+  try {
+    sendSuccess(res, await statsService.getOverview());
+  } catch (e) {
+    next(e);
+  }
+});
+
 router.get("/", authenticate, requireRoles("teacher", "admin"), async (req, res, next) => {
   try {
     // ?days=7|14|30|90|180 — cửa sổ biểu đồ; statsService tự chặn về khoảng hợp lệ.

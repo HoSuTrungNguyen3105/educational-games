@@ -458,3 +458,79 @@ export async function getStats({ days = DEFAULT_DAYS } = {}) {
     attention: { drafts, neverPlayed },
   };
 }
+
+/**
+ * Thống kê TỔNG QUAN hệ thống cho admin/giáo viên (Nguyên yêu cầu
+ * 18/12/2026) — phần getStats ở trên thiên về nhịp chơi/bài nộp, ở đây là
+ * quy mô hệ thống: người dùng theo vai trò, lớp + sĩ số, bài học, đăng ký
+ * mới, điểm danh/nộp bài hôm nay và việc cần chú ý (ticket hỗ trợ đang
+ * mở, học sinh chưa có lớp). Ngày tính theo giờ VN như phần còn lại.
+ */
+export async function getOverview() {
+  const today = dayKey(new Date());
+  const vnMidnightInstant = new Date(localDay(0).getTime() - TZ_OFFSET_MS).toISOString();
+  const [users, classes, lessons, openTickets, parentLinks, submissionsToday] = await Promise.all([
+    getCollection("users")
+      .find({})
+      .project({ role: 1, classId: 1, createdAt: 1, dailyCheckin: 1 })
+      .toArray()
+      .catch(() => []),
+    getCollection("classes").find({}).project({ id: 1, name: 1, code: 1, status: 1 }).toArray().catch(() => []),
+    getCollection("lessons").countDocuments({}).catch(() => 0),
+    getCollection("support_tickets").countDocuments({ status: "open" }).catch(() => 0),
+    getCollection("parentLinks").countDocuments({}).catch(() => 0),
+    getCollection("submissions")
+      .countDocuments({ submittedAt: { $gte: vnMidnightInstant } })
+      .catch(() => 0),
+  ]);
+
+  const byRole = { student: 0, teacher: 0, parent: 0, admin: 0 };
+  const sizeByClass = new Map();
+  let studentsWithoutClass = 0;
+  let checkinsToday = 0;
+  let newLast7Days = 0;
+  let newLast30Days = 0;
+  const signupByDay = new Map();
+  for (const u of users) {
+    if (byRole[u.role] != null) byRole[u.role] += 1;
+    if (u.role === "student") {
+      if (u.classId) sizeByClass.set(u.classId, (sizeByClass.get(u.classId) || 0) + 1);
+      else studentsWithoutClass += 1;
+      if (u.dailyCheckin?.lastDate === today) checkinsToday += 1;
+    }
+    const created = dayKey(u.createdAt);
+    if (created) {
+      const ageDays = Math.round((localDay(0) - new Date(`${created}T00:00:00Z`)) / 86400_000);
+      if (ageDays >= 0 && ageDays < 7) newLast7Days += 1;
+      if (ageDays >= 0 && ageDays < 30) newLast30Days += 1;
+      if (ageDays >= 0 && ageDays < 14) signupByDay.set(created, (signupByDay.get(created) || 0) + 1);
+    }
+  }
+
+  const signups14d = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = localDay(-i);
+    const key = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+    signups14d.push({ date: key, label: `${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}`, count: signupByDay.get(key) || 0 });
+  }
+
+  const classSizes = classes
+    .map((c) => ({ name: c.name, code: c.code, status: c.status || "ACTIVE", studentCount: sizeByClass.get(c.id) || 0 }))
+    .sort((a, b) => b.studentCount - a.studentCount);
+
+  return {
+    generatedAt: new Date().toISOString(),
+    users: { total: users.length, byRole, newLast7Days, newLast30Days },
+    classes: {
+      total: classes.length,
+      active: classes.filter((c) => (c.status || "ACTIVE") === "ACTIVE").length,
+      topBySize: classSizes.slice(0, 6),
+      studentsWithoutClass,
+    },
+    content: { lessons },
+    today: { checkins: checkinsToday, submissions: submissionsToday },
+    attention: { openSupportTickets: openTickets, studentsWithoutClass },
+    parentLinks,
+    signups14d,
+  };
+}

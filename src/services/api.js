@@ -689,6 +689,8 @@ export const leaderboardService = {
 
 export const statsService = {
   async get(days) { const q = days ? `?days=${encodeURIComponent(days)}` : ""; return apiFetch(`/api/stats${q}`); },
+  /** Thống kê tổng quan hệ thống cho đầu Dashboard (người dùng/lớp/bài học/hôm nay). */
+  async overview() { return apiFetch("/api/stats/overview"); },
 };
 
 export const templateService = {
