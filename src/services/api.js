@@ -653,6 +653,9 @@ export const userService = {
     return apiFetch("/api/users") || [];
   },
   async create(data) { return apiFetch("/api/users", { method: "POST", body: data }); },
+  /** Seed 25 học sinh mẫu từ file seed trong code vào DB (chỉ admin).
+   *  Trả { created, skipped, total, classesCreated, errors }. */
+  async seedStudents() { return apiFetch("/api/users/seed-students", { method: "POST" }); },
   async remove(id) { return apiFetch(`/api/users/${encodeURIComponent(id)}`, { method: "DELETE" }); },
   async bulkRemove(ids) { return apiFetch("/api/users/bulk", { method: "DELETE", body: { ids } }); },
   async bulkUpdate(ids, patch) { return apiFetch("/api/users/bulk", { method: "PATCH", body: { ids, patch } }); },

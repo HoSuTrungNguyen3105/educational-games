@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 import { createUser, listUsers, removeUser, removeUsersBulk, BULK_DELETE_MAX_IDS, resetPassword, updateUserRole, updateUser } from "../services/authService.js";
+import { seedSampleStudents } from "../services/studentSeed.js";
 import { getCheckinStatus, performCheckin } from "../services/checkinService.js";
 import * as petService from "../services/petService.js";
 import * as petCatalog from "../services/petCatalog.js";
@@ -264,6 +265,26 @@ router.post("/", requireRoles("teacher", "admin"), async (req, res, next) => {
     sendCreated(res, user);
   } catch (e) {
     audit({ req, action: AUDIT.USER_CREATE, target: req.body?.username || "", result: "fail", message: e.message }).catch(() => {});
+    sendError(res, e.message, 400);
+  }
+});
+
+// Seed học sinh mẫu từ file seed trong code (services/studentSeed.js) vào
+// DB — nút "Seed học sinh mẫu" ở trang Người dùng. Chỉ admin; idempotent
+// theo tên đăng nhập/email nên bấm nhiều lần không nhân bản, không ghi đè
+// tài khoản đã có. Trả { created, skipped, total, classesCreated, errors }
+// để giao diện báo rõ.
+router.post("/seed-students", requireRoles("admin"), async (req, res) => {
+  try {
+    const result = await seedSampleStudents();
+    audit({
+      req, action: AUDIT.SEED_RUN, target: "users/seed-students",
+      message: `Seed học sinh mẫu: thêm mới ${result.created}, bỏ qua ${result.skipped}, lỗi ${result.errors.length}`,
+    }).catch(() => {});
+    sendSuccess(res, result,
+      `Đã seed học sinh mẫu: thêm mới ${result.created} học sinh, bỏ qua ${result.skipped} tài khoản đã có`);
+  } catch (e) {
+    audit({ req, action: AUDIT.SEED_RUN, target: "users/seed-students", result: "fail", message: e.message }).catch(() => {});
     sendError(res, e.message, 400);
   }
 });

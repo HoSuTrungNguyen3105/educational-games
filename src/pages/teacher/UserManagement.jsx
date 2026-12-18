@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Dices, KeyRound, Pencil, RefreshCw, Trash2 } from 'lucide-react'
+import { Database, Dices, KeyRound, Pencil, RefreshCw, Trash2 } from 'lucide-react'
 import { userService } from '../../services/api.js'
 import { hasPermission, getRoleLabel, ROLES } from '../../config/roles.js'
-import { BulkDeleteBar, Checkbox, GridCard, IconButton, ManagementHeader, ManagementTable, ConfirmModal, FormModal, Modal } from '../../components/ui'
+import { BulkDeleteBar, Checkbox, GridCard, IconButton, ManagementHeader, ManagementTable, ConfirmModal, FormModal, Modal, PrimaryButton } from '../../components/ui'
+import { useConfirm } from '../../hooks/useConfirm.js'
 import { useBulkSelection, bulkInChunks } from '../../lib/hooks.js'
 import { useRangePager } from '../../hooks/useRangePager.js'
 
@@ -56,6 +57,11 @@ export default function UserManagement({ user, showToast }) {
   const canBulk = user?.role === "admin";
   const sel = useBulkSelection();
   const [bulkDeleting, setBulkDeleting] = useState(false);
+  // Seed học sinh mẫu: API chỉ cho admin (giống seed bài học) nên nút cũng
+  // chỉ hiện với admin.
+  const canSeed = user?.role === "admin";
+  const [seeding, setSeeding] = useState(false);
+  const { askConfirm, confirmProps } = useConfirm();
 
   const ROLE_OPTIONS = Object.entries(ROLES).map(([value, r]) => ({ value, label: r.label }));
 
@@ -100,6 +106,30 @@ export default function UserManagement({ user, showToast }) {
     if (total > 0 && pager.page > pager.totalPages) pager.setPage(pager.totalPages);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [total]);
+
+  // Seed học sinh mẫu từ file seed trong code vào DB (chỉ admin; server
+  // idempotent theo tên đăng nhập nên bấm lại không nhân bản).
+  const askSeedStudents = () => {
+    askConfirm({
+      title: "Seed học sinh mẫu",
+      message: "Nạp 25 học sinh mẫu (hsmau01–hsmau25, mật khẩu 123456) vào 5 lớp mẫu khối 1–5? Tài khoản đã có sẽ được bỏ qua, không ghi đè.",
+      confirmLabel: "Seed ngay",
+      onConfirm: async () => {
+        setSeeding(true);
+        try {
+          const r = await userService.seedStudents();
+          const errCount = r?.errors?.length ?? 0;
+          showToast(
+            `Đã seed học sinh mẫu: thêm mới ${r?.created ?? 0} học sinh, bỏ qua ${r?.skipped ?? 0} tài khoản đã có${errCount ? `, ${errCount} lỗi` : ""}`,
+            errCount ? "info" : "success",
+          );
+          load();
+        } catch (e) {
+          showToast(e?.message || "Seed học sinh mẫu thất bại", "error");
+        } finally { setSeeding(false); }
+      },
+    });
+  };
 
   const openCreate = () => { setForm({ username: "", password: "", name: "", email: "", role: "student" }); setError(null); setModalOpen(true); };
   const closeModal = () => { setModalOpen(false); setError(null); };
@@ -235,7 +265,13 @@ export default function UserManagement({ user, showToast }) {
 
   return (
     <div>
-      <ManagementHeader subtitle="Quản lý tài khoản" title="Người dùng" />
+      <ManagementHeader subtitle="Quản lý tài khoản" title="Người dùng">
+        {canSeed && (
+          <PrimaryButton className="inline-flex items-center gap-2" onClick={askSeedStudents} disabled={seeding}>
+            <Database className="w-4 h-4" /> {seeding ? "Đang seed…" : "Seed học sinh mẫu"}
+          </PrimaryButton>
+        )}
+      </ManagementHeader>
 
       {canBulk && (
         <div className="mb-4">
@@ -362,6 +398,8 @@ export default function UserManagement({ user, showToast }) {
       <ConfirmModal open={confirm.open} title="Xóa tài khoản"
         message={confirm.item ? `Xóa "${confirm.item.name}" (${confirm.item.username})?` : ""}
         onConfirm={doRemove} onClose={() => setConfirm({ open: false, item: null })} />
+
+      <ConfirmModal {...confirmProps} />
 
       {resetTarget && (
         <Modal onClose={closeReset}>
