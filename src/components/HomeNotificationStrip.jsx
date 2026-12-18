@@ -94,7 +94,7 @@ export default function HomeNotificationStrip({ notifications, onOpen, onMarkAll
     <div
       role="status"
       aria-label={`Thông báo ${safeIndex + 1} trên ${list.length}`}
-      className="relative z-[2] flex w-full items-center justify-center gap-2 bg-slate-900 px-4 py-2.5 text-center text-white sm:px-12"
+      className="relative z-[2] flex w-full shrink-0 items-center justify-center gap-2 bg-slate-900 px-4 py-2.5 text-center text-white sm:px-12"
     >
       {list.length > 1 && (
         <span className="flex shrink-0 items-center gap-0.5 text-slate-300">
