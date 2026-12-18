@@ -3,10 +3,10 @@ import { useState, useEffect, useCallback, lazy, Suspense } from "react";
 import {
   LayoutDashboard, Users, Flame, Image as ImageIcon, CalendarDays,
   ClipboardList, ListChecks, Bell, Gamepad2, Settings, LogOut, Plus, X,
-  Check, Clock, AlertTriangle, KeyRound, BarChart3, MoonStar,
+  Check, Clock, AlertTriangle, KeyRound, BarChart3, MoonStar, Trash2,
 } from "lucide-react";
 import { parentApi } from "../../services/parentApi.js";
-import { notificationService, authService, apiFetch } from "../../services/api.js";
+import { notificationService, authService, apiFetch, userService } from "../../services/api.js";
 import { Loader, EmptyState, ErrorState, ThemeToggle } from "../../components/ui";
 import { navigate } from "../../lib/router.js";
 import { ChildReport, OfflineGamesBrowser, ParentHome } from "./ParentPage.jsx";
@@ -288,6 +288,15 @@ function ScheduleSection({ child }) {
 // ── Bài tập cô giáo đã giao cho con ───────────────────────────────────────
 function AssignmentsSection({ child }) {
   const { data, loading, error, reload } = useChildData(child.id, parentApi.childAssignments);
+  const [filter, setFilter] = useState("all");
+  const rows = data?.assignments || [];
+  const counts = {
+    all: rows.length,
+    todo: rows.filter((a) => !a.submission && !a.overdue && a.status !== "CLOSED").length,
+    overdue: rows.filter((a) => !a.submission && a.overdue).length,
+    done: rows.filter((a) => a.submission).length,
+  };
+  const visible = rows.filter((a) => filter === "all" || (filter === "done" ? a.submission : filter === "overdue" ? (!a.submission && a.overdue) : (!a.submission && !a.overdue && a.status !== "CLOSED")));
   return (
     <SectionState loading={loading} error={error} onRetry={reload}>
       {data && (
@@ -312,8 +321,19 @@ function AssignmentsSection({ child }) {
               subtitle="Khi cô giáo giao bài cho lớp, bài sẽ hiện tại đây kèm hạn nộp."
             />
           )}
+          {rows.length > 0 && (
+            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Lọc bài tập">
+              {[["all","Tất cả"],["todo","Chưa nộp"],["overdue","Quá hạn"],["done","Đã nộp"]].map(([id,label]) => (
+                <button key={id} onClick={() => setFilter(id)} aria-pressed={filter===id}
+                  className={`px-3.5 py-2 rounded-full text-xs font-bold border ${filter===id ? "bg-[#3B82F6] text-white border-[#3B82F6]" : "bg-white text-[#1E293B] border-slate-200"}`}>
+                  {label} ({counts[id]})
+                </button>
+              ))}
+            </div>
+          )}
+          {rows.length > 0 && visible.length === 0 && <p className="text-sm text-[#64748B]">Không có bài tập nào ở mục này.</p>}
           <div className="space-y-2.5">
-            {data.assignments.map((a) => {
+            {visible.map((a) => {
               const sub = a.submission;
               const chip = sub
                 ? { label: `Đã nộp · ${sub.score ?? "—"} điểm`, cls: "bg-emerald-100 text-emerald-700" }
@@ -431,6 +451,8 @@ function NotificationsSection({ showToast }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [filter, setFilter] = useState("all");
+  const [confirmClear, setConfirmClear] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -478,7 +500,16 @@ function NotificationsSection({ showToast }) {
     }
   }
 
+  async function clearAll() {
+    if (!confirmClear) { setConfirmClear(true); return; }
+    try {
+      await notificationService.deleteAll();
+      setItems([]); setConfirmClear(false);
+      if (showToast) showToast("Đã xoá tất cả thông báo", "success");
+    } catch (e) { setError(e.message || "Xoá thông báo thất bại."); }
+  }
   const unread = items.filter((n) => !n.read).length;
+  const visibleItems = filter === "unread" ? items.filter((n) => !n.read) : items;
   return (
     <SectionState loading={loading} error={error} onRetry={load}>
       <div className="space-y-4">
@@ -490,6 +521,11 @@ function NotificationsSection({ showToast }) {
             </p>
           </div>
           {unread > 0 && <button onClick={markAll} className={btnGhostSm}>Đánh dấu đã đọc tất cả</button>}
+          {items.length > 0 && (
+            <button onClick={clearAll} className={`${btnGhostSm} ${confirmClear ? "!bg-red-600 !text-white !border-red-600" : ""}`}>
+              <Trash2 className="w-3.5 h-3.5" />{confirmClear ? "Bấm nữa để xoá hết" : "Xoá tất cả"}
+            </button>
+          )}
         </div>
         {items.length === 0 && (
           <EmptyState
@@ -498,8 +534,17 @@ function NotificationsSection({ showToast }) {
             subtitle="Thông báo về bài tập, lời mời chơi cùng con và hoạt động của con sẽ hiện tại đây."
           />
         )}
+        {items.length > 0 && (
+          <div className="flex gap-2">
+            {[["all",`Tất cả (${items.length})`],["unread",`Chưa đọc (${unread})`]].map(([id,label]) => (
+              <button key={id} onClick={() => setFilter(id)} aria-pressed={filter===id}
+                className={`px-3.5 py-2 rounded-full text-xs font-bold border ${filter===id ? "bg-[#3B82F6] text-white border-[#3B82F6]" : "bg-white text-[#1E293B] border-slate-200"}`}>{label}</button>
+            ))}
+          </div>
+        )}
+        {items.length > 0 && visibleItems.length === 0 && <p className="text-sm text-[#64748B]">Không còn thông báo chưa đọc.</p>}
         <div className="space-y-2.5">
-          {items.map((n) => (
+          {visibleItems.map((n) => (
             <button
               key={n.id}
               onClick={() => openItem(n)}
@@ -649,6 +694,20 @@ function PlayTogetherSection({ user, showToast }) {
 
 // ── Cài đặt tài khoản ─────────────────────────────────────────────────────
 function SettingsSection({ user, showToast }) {
+  const [name, setName] = useState(user?.name || "");
+  const [email, setEmail] = useState(user?.email || "");
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [profileError, setProfileError] = useState("");
+  async function saveProfile(e) {
+    e.preventDefault();
+    if (!name.trim()) { setProfileError("Họ tên không được để trống."); return; }
+    setSavingProfile(true); setProfileError("");
+    try {
+      await userService.updateProfile({ name: name.trim(), email: email.trim() });
+      if (showToast) showToast("Đã cập nhật thông tin tài khoản", "success");
+    } catch (err) { setProfileError(err.message || "Cập nhật thất bại, vui lòng thử lại."); }
+    finally { setSavingProfile(false); }
+  }
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [next2, setNext2] = useState("");
@@ -684,6 +743,17 @@ function SettingsSection({ user, showToast }) {
         {user?.email && <p><span className="text-[#64748B]">Email:</span> <b className="text-[#1E293B]">{user.email}</b></p>}
         <p><span className="text-[#64748B]">Vai trò:</span> <b className="text-[#1E293B]">Phụ huynh</b></p>
       </div>
+      <form onSubmit={saveProfile} className={`${cardCls} p-5 space-y-3`}>
+        <h2 className="font-bold text-[#1E293B]">Thông tin cá nhân</h2>
+        <label className="block text-xs font-bold text-[#64748B]">Họ tên
+          <input value={name} onChange={(e) => setName(e.target.value)} className={`${inputCls} mt-1`} autoComplete="name" required />
+        </label>
+        <label className="block text-xs font-bold text-[#64748B]">Email
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={`${inputCls} mt-1`} autoComplete="email" placeholder="email@vidu.vn" />
+        </label>
+        {profileError && <p className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold">{profileError}</p>}
+        <button type="submit" disabled={savingProfile} className={btnPrimary}>{savingProfile ? "Đang lưu..." : "Lưu thông tin"}</button>
+      </form>
       <form onSubmit={submit} className={`${cardCls} p-5 space-y-3`}>
         <h2 className="font-bold text-[#1E293B] flex items-center gap-2">
           <KeyRound className="w-4 h-4 text-[#3B82F6]" /> Đổi mật khẩu
@@ -1013,6 +1083,14 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
   const go = useCallback((id) => navigate(id === "overview" ? "/parent" : `/parent/${id}`), []);
 
   const [bannerNotifs, setBannerNotifs] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    notificationService.unreadCount()
+      .then((r) => { if (alive) setUnreadCount(Number(r?.count ?? r?.unread ?? r ?? 0) || 0); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [section]);
   const [moreOpen, setMoreOpen] = useState(false);
   const [children, setChildren] = useState([]);
   const [childrenLoading, setChildrenLoading] = useState(true);
@@ -1108,6 +1186,9 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
                 >
                   <s.icon />
                   <span>{s.label}</span>
+                  {s.id === "notifications" && unreadCount > 0 && (
+                    <span className="ml-auto px-2 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-bold">{unreadCount > 99 ? "99+" : unreadCount}</span>
+                  )}
                 </button>
               ))}
             </div>
