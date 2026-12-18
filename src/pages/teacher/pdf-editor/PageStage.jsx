@@ -7,7 +7,6 @@
  * bằng `scale` — nhờ vậy zoom chỉ là nhân số, không phải tính lại toạ độ.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { TextCursorInput } from "lucide-react";
 import { renderPageToCanvas, renderTextLayer, sampleTextColors } from "./pdfLoader.js";
 import {
   createLine,
@@ -72,7 +71,6 @@ export default function PageStage({
   const draftRef = useRef(null);
   const [draft, setDraft] = useState(null);
   const [renderError, setRenderError] = useState("");
-  const [selBox, setSelBox] = useState(null);
 
   /* ── Render trang bằng PDF.js ─────────────────────────────────────────── */
   useEffect(() => {
@@ -144,30 +142,6 @@ export default function PageStage({
     };
   }, [pdfPage, scale, rotation]);
 
-  /* Theo dõi vùng bôi đen trong lớp chữ → đặt bubble "Sửa chữ đã chọn". */
-  const refreshSelBox = useCallback(() => {
-    const el = textLayerRef.current;
-    const page = pageRef.current;
-    const sel = window.getSelection();
-    if (!el || !page || !sel || sel.isCollapsed || sel.rangeCount === 0) {
-      setSelBox(null);
-      return;
-    }
-    const range = sel.getRangeAt(0);
-    if (!el.contains(range.commonAncestorContainer)) { setSelBox(null); return; }
-    const r = range.getBoundingClientRect();
-    if (r.width < 2 && r.height < 2) { setSelBox(null); return; }
-    const pr = page.getBoundingClientRect();
-    setSelBox({ left: r.left - pr.left, top: r.top - pr.top, width: r.width, height: r.height });
-  }, []);
-
-  useEffect(() => {
-    let raf = 0;
-    const onSel = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(refreshSelBox); };
-    document.addEventListener("selectionchange", onSel);
-    return () => { cancelAnimationFrame(raf); document.removeEventListener("selectionchange", onSel); };
-  }, [refreshSelBox]);
-
   /* Vùng bôi đen → danh sách span chữ gốc (kèm khoảng ký tự được chọn). */
   const readSelectionSpans = () => {
     const sel = window.getSelection();
@@ -191,9 +165,27 @@ export default function PageStage({
     return spans;
   };
 
-  const convertSelection = () => {
-    const spans = readSelectionSpans();
-    setSelBox(null);
+  // Nhấp/bôi đen chữ gốc là chuyển ngay thành chữ sửa được (panel phải hiện
+  // nội dung) — không cần nút trung gian. Nhấp một điểm: lấy span chữ dưới
+  // con trỏ; kéo bôi đen: lấy đúng khoảng đã chọn.
+  const convertAtPoint = (clientX, clientY) => {
+    if (tool !== "select" && tool !== "edit-text") return;
+    let spans = readSelectionSpans();
+    if (!spans.length) {
+      const divs = layerRef.current?.textDivs || [];
+      let best = -1;
+      let bestArea = Infinity;
+      divs.forEach((div, i) => {
+        if (!div || !(div.textContent || "").trim()) return;
+        const r = div.getBoundingClientRect();
+        if (clientX < r.left || clientX > r.right || clientY < r.top || clientY > r.bottom) return;
+        const area = r.width * r.height;
+        if (area < bestArea) { bestArea = area; best = i; }
+      });
+      if (best >= 0) {
+        spans = [{ index: best, start: 0, end: (divs[best].textContent || "").length }];
+      }
+    }
     window.getSelection()?.removeAllRanges();
     if (spans.length) onConvertSelection(spans);
   };
@@ -379,8 +371,8 @@ export default function PageStage({
         ref={textLayerRef}
         className="edu-pdf-textlayer textLayer"
         onPointerDown={(e) => { e.currentTarget.classList.add("selecting"); }}
-        onPointerUp={(e) => { e.currentTarget.classList.remove("selecting"); refreshSelBox(); }}
-        onPointerCancel={(e) => { e.currentTarget.classList.remove("selecting"); refreshSelBox(); }}
+        onPointerUp={(e) => { e.currentTarget.classList.remove("selecting"); const { clientX, clientY } = e; requestAnimationFrame(() => convertAtPoint(clientX, clientY)); }}
+        onPointerCancel={(e) => { e.currentTarget.classList.remove("selecting"); }}
       />
 
       <div className="edu-pdf-overlay" style={{ width: cssW, height: cssH }}>
@@ -410,22 +402,6 @@ export default function PageStage({
         {draftBox && <div className="edu-pdf-draft" style={draftBox} />}
       </div>
 
-      {selBox && (tool === "select" || tool === "edit-text") && (
-        <div
-          className="edu-pdf-selbubble"
-          style={{
-            left: Math.min(Math.max(selBox.left + selBox.width / 2, 110), Math.max(110, cssW - 110)),
-            top: selBox.top > 44 ? selBox.top - 40 : selBox.top + selBox.height + 8,
-          }}
-          onPointerDown={(e) => e.preventDefault()}
-        >
-          <button type="button" onClick={convertSelection}>
-            <TextCursorInput />
-            <span>Sửa chữ đã chọn</span>
-          </button>
-          <span className="edu-pdf-selbubble-hint">Ctrl+C: sao chép</span>
-        </div>
-      )}
     </div>
   );
 }
