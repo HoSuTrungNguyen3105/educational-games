@@ -112,7 +112,7 @@ export default function UserManagement({ user, showToast }) {
   const askSeedStudents = () => {
     askConfirm({
       title: "Seed học sinh mẫu",
-      message: "Nạp 25 học sinh mẫu (hsmau01–hsmau25, mật khẩu 123456) vào 5 lớp mẫu khối 1–5? Tài khoản đã có sẽ được bỏ qua, không ghi đè.",
+      message: "Nạp 90 học sinh mẫu (30 em/lớp, mật khẩu 123456) vào 3 lớp 11N2, 12A1 và 10a5? Tài khoản đã có sẽ được bỏ qua, không ghi đè.",
       confirmLabel: "Seed ngay",
       onConfirm: async () => {
         setSeeding(true);
