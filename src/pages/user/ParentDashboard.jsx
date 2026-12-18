@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from "react";
 import {
   LayoutDashboard, Users, Flame, Image as ImageIcon, CalendarDays,
-  ClipboardList, ListChecks, Bell, Gamepad2, Settings, House, LogOut,
+  ClipboardList, ListChecks, Bell, Gamepad2, Settings, LogOut, Plus, X,
   Check, Clock, AlertTriangle, KeyRound, BarChart3, MoonStar,
 } from "lucide-react";
 import { parentApi } from "../../services/parentApi.js";
@@ -1013,6 +1013,7 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
   const go = useCallback((id) => navigate(id === "overview" ? "/parent" : `/parent/${id}`), []);
 
   const [bannerNotifs, setBannerNotifs] = useState([]);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [children, setChildren] = useState([]);
   const [childrenLoading, setChildrenLoading] = useState(true);
   const [childrenError, setChildrenError] = useState("");
@@ -1082,10 +1083,6 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
           <span className="hidden sm:inline text-[#a7aaad] text-xs">Phụ huynh</span>
         </div>
         <div className="ml-auto flex items-center gap-0.5 sm:gap-1 min-w-0">
-          <button onClick={() => navigate("/")} title="Về trang chủ" className="edu-bar-btn">
-            <House />
-            <span className="hidden md:inline">Về trang chủ</span>
-          </button>
           <span className="hidden lg:inline text-[#a7aaad] px-1">|</span>
           <span className="hidden lg:inline edu-bar-user">
             Xin chào, <b>{user?.name || "bạn"}</b>
@@ -1125,22 +1122,6 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
         </aside>
 
         <main className="edu-admin-content">
-          {/* Tab ngang cho mobile (sidebar ẩn dưới 640px như dashboard admin) */}
-          <div className="sm:hidden flex gap-1.5 overflow-x-auto pb-3 -mx-1 px-1">
-            {SECTIONS.map((s) => (
-              <button
-                key={s.id}
-                onClick={() => go(s.id)}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold whitespace-nowrap shrink-0 border ${
-                  active === s.id
-                    ? "bg-[#2271b1] text-white border-[#2271b1]"
-                    : "bg-white text-[#1E293B] border-slate-200"
-                }`}
-              >
-                <s.icon className="w-3.5 h-3.5" /> {s.label}
-              </button>
-            ))}
-          </div>
 
           {activeMeta?.childScoped && child && children.length === 1 && childClassLabel(child) && (
             <p className="mb-4 inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white border border-slate-200 text-sm font-semibold text-[#1E293B]">
@@ -1205,6 +1186,53 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
           )}
         </main>
       </div>
+      {/* Bottom nav mobile như dashboard admin: mục chính + nút "+"
+          mở panel toàn màn hình chứa đủ mọi mục phụ huynh. */}
+      <nav className="sm:hidden edu-mobile-nav" aria-label="Điều hướng phụ huynh">
+        <div className="flex items-center justify-around h-16 px-2">
+          {SECTIONS.slice(0, 2).map((s) => (
+            <button key={s.id} onClick={() => go(s.id)} aria-current={active === s.id ? "page" : undefined}
+              className={`edu-mobile-nav-btn ${active === s.id ? "is-active" : ""}`}>
+              <s.icon /><span className="leading-tight">{s.label}</span>
+            </button>
+          ))}
+          <div className="relative flex items-center justify-center">
+            <button onClick={() => setMoreOpen((v) => !v)} aria-label="Mở bảng quản lí phụ huynh"
+              className={`edu-mobile-plus ${moreOpen ? "is-open" : ""}`}><Plus /></button>
+          </div>
+          {SECTIONS.slice(2, 4).map((s) => (
+            <button key={s.id} onClick={() => go(s.id)} aria-current={active === s.id ? "page" : undefined}
+              className={`edu-mobile-nav-btn ${active === s.id ? "is-active" : ""}`}>
+              <s.icon /><span className="leading-tight">{s.label}</span>
+            </button>
+          ))}
+        </div>
+      </nav>
+      {moreOpen && (
+        <div className="sm:hidden fixed inset-0 z-[60] edu-more-panel flex flex-col anim-pop"
+          style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
+          <header className="shrink-0 flex items-center gap-3 px-3 h-12 edu-more-head">
+            <button onClick={() => setMoreOpen(false)} aria-label="Đóng" className="w-8 h-8 rounded grid place-items-center bg-white/10 hover:bg-white/20 transition"><X className="w-4 h-4" /></button>
+            <div className="flex-1 min-w-0">
+              <p className="edu-more-title">Quản lí phụ huynh</p>
+              <p className="edu-more-sub">{SECTIONS.length} mục</p>
+            </div>
+          </header>
+          <div className="flex-1 overflow-y-auto overscroll-contain p-3">
+            <div className="grid grid-cols-3 gap-2">
+              {SECTIONS.map((s) => (
+                <button key={s.id} onClick={() => { go(s.id); setMoreOpen(false); }}
+                  className={`edu-more-tile ${active === s.id ? "is-active" : ""}`}>
+                  <s.icon /><span className="leading-tight line-clamp-2">{s.label}</span>
+                </button>
+              ))}
+              <button onClick={() => { setMoreOpen(false); onLogout?.(); }} className="edu-more-tile" style={{ color: "#d63638" }}>
+                <LogOut /><span className="leading-tight">Đăng xuất</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

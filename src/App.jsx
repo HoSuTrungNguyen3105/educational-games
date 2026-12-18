@@ -207,12 +207,16 @@ function App() {
   };
 
   const handleLogout = async () => {
+    // Chốt vai TRƯỚC khi xoá phiên: đăng xuất xong về đúng cổng đăng
+    // nhập của vai đó (phụ huynh → /parent/login, quản trị/giáo viên
+    // → /admin-login, học sinh → trang chủ).
+    const role = user?.role;
     await logout();
     setShowUserLogin(false);
     setShowUserRegister(false);
-    /* Đăng xuất là phải rời trang đang ở (profile/chat/admin) về trang chủ —
-     * ở lại sẽ kẹt trên màn hình "chưa đăng nhập" vì dữ liệu đã bị xoá. */
-    navigate("/");
+    if (role === "parent") navigate("/parent/login");
+    else if (canAccessDashboard(role)) navigate("/admin-login");
+    else navigate("/");
   };
 
   /* `userAuth` phải là một object ÔN ĐỊNH. Nhiều trang (Profile, SpinWheel,
@@ -234,6 +238,12 @@ function App() {
    * thì đi thẳng dashboard. */
   useEffect(() => {
     if (user && canAccessDashboard(user.role) && route.name === "login-admin") navigate("/dashboard");
+  }, [user, route.name]);
+
+  /* Đã đăng nhập phụ huynh mà vào lại trang đăng nhập phụ huynh
+   * (/parent/login) thì đi thẳng khu quản lí /parent. */
+  useEffect(() => {
+    if (user?.role === "parent" && route.name === "parent-login") navigate("/parent");
   }, [user, route.name]);
 
   const renderStudent = () => {
@@ -307,6 +317,11 @@ function App() {
     parent: () => (
       <RouteShell toast={toast} showBack={false}>
         <ParentPage userAuth={userAuth} onLogin={handleLogin} onLogout={handleLogout} showToast={showToast} section={route.params?.section} />
+      </RouteShell>
+    ),
+    "parent-login": () => (
+      <RouteShell toast={toast} showBack={false}>
+        <ParentPage userAuth={userAuth} onLogin={handleLogin} onLogout={handleLogout} showToast={showToast} />
       </RouteShell>
     ),
     "login-admin": () => (
