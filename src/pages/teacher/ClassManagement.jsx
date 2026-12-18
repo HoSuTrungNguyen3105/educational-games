@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { classService } from '../../services/api.js';
 import { navigate } from '../../lib/router.js';
-import { Copy, School } from 'lucide-react';
+import { Copy, Download, KeyRound, School } from 'lucide-react';
 import { BulkDeleteBar, Checkbox, ConfirmModal, EmptyState, FormModal, GridCard, GridToolbar, IconAdd, IconCheck, IconClose, IconEdit, IconTrash, IconUsers, Loader, Modal, PrimaryButton, useViewMode } from '../../components/ui';
 import { useBulkSelection, bulkInChunks } from '../../lib/hooks.js';
 import { useConfirm } from '../../hooks/useConfirm.js';
@@ -145,6 +145,57 @@ export default function ClassManagement({ showToast } = {}) {
     finally { setEditSaving(false); }
   }
 
+  // Đặt lại mật khẩu theo lớp (Nguyên yêu cầu 18/12/2026): modal chọn chế
+  // độ chung/riêng, xong hiện danh sách mật khẩu mới để sao chép/tải CSV
+  // phát cho học sinh. Mật khẩu cũng hiện ở cột Mật khẩu trang Người dùng.
+  const [resetCls, setResetCls] = useState(null);
+  const [resetMode, setResetMode] = useState('random');
+  const [resetPassword, setResetPassword] = useState('');
+  const [resetError, setResetError] = useState('');
+  const [resetting, setResetting] = useState(false);
+  const [resetResult, setResetResult] = useState(null);
+
+  function openReset(cls) {
+    setResetCls(cls);
+    setResetMode('random');
+    setResetPassword('');
+    setResetError('');
+    setResetResult(null);
+  }
+
+  async function handleResetSubmit() {
+    if (!resetCls) return;
+    if (resetMode === 'shared' && resetPassword.trim().length < 6) {
+      setResetError('Mật khẩu chung phải có ít nhất 6 ký tự');
+      return;
+    }
+    setResetError('');
+    setResetting(true);
+    try {
+      const r = await classService.resetStudentPasswords(resetCls.id, {
+        mode: resetMode,
+        ...(resetMode === 'shared' ? { password: resetPassword.trim() } : {}),
+      });
+      setResetResult(r);
+      showToast?.(`Đã đặt lại mật khẩu cho ${r?.count ?? 0} học sinh lớp ${resetCls.name}`, 'success');
+    } catch (err) {
+      setResetError(err.message || 'Đặt lại mật khẩu thất bại');
+    } finally { setResetting(false); }
+  }
+
+  function downloadResetCsv() {
+    if (!resetResult?.students?.length) return;
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const lines = resetResult.students.map((s) => [s.name, s.username, s.password].map(esc).join(','));
+    const blob = new Blob(['\uFEFF' + [['Họ tên', 'Tên đăng nhập', 'Mật khẩu mới'].map(esc).join(','), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `mat-khau-lop-${resetCls?.code || resetCls?.name || ''}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   function handleDelete(cls) {
     askConfirm({
       title: 'Xóa lớp học',
@@ -263,6 +314,7 @@ export default function ClassManagement({ showToast } = {}) {
                   footerActions={[
                     { label: "Sửa", icon: <IconEdit />, onClick: () => openEdit(cls), tone: "muted" },
                     { label: "Xem học sinh", icon: <IconUsers />, onClick: () => navigate(`/dashboard/classes/${cls.id}/students`), tone: "blue" },
+                    { label: "Đặt lại mật khẩu", icon: <KeyRound className="w-4 h-4" />, onClick: () => openReset(cls), tone: "muted" },
                     { label: "Xoá", icon: <IconTrash />, onClick: () => handleDelete(cls), tone: "red" },
                   ]}
                 />
@@ -311,6 +363,10 @@ export default function ClassManagement({ showToast } = {}) {
                             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2271b1] hover:underline">
                             <IconUsers className="w-4 h-4" /> Xem học sinh
                           </button>
+                          <button onClick={() => openReset(cls)}
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink/60 hover:underline">
+                            <KeyRound className="w-4 h-4" /> Đặt lại mật khẩu
+                          </button>
                           <button onClick={() => handleDelete(cls)} className="text-ink/30 hover:text-red-500 transition" title="Xóa lớp">
                             <IconTrash className="w-4 h-4" />
                           </button>
@@ -337,6 +393,100 @@ export default function ClassManagement({ showToast } = {}) {
         saving={editSaving}
         editId={editingCls?.id}
       />
+
+      {resetCls && (
+        <Modal onClose={() => !resetting && setResetCls(null)} wide>
+          <div className="p-5 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="font-display text-xl text-ink">Đặt lại mật khẩu lớp {resetCls.name}</h2>
+                <p className="text-sm text-[#8A7C63] mt-1">
+                  {resetResult
+                    ? `Đã đặt lại cho ${resetResult.count} học sinh. Lưu lại danh sách này để phát cho các em — mật khẩu cũng xem được ở cột Mật khẩu trang Người dùng.`
+                    : `Toàn bộ học sinh của lớp${resetCls.studentCount != null ? ` (${resetCls.studentCount} em)` : ''} sẽ có mật khẩu mới, mật khẩu cũ hết hiệu lực ngay.`}
+                </p>
+              </div>
+              <button onClick={() => !resetting && setResetCls(null)} aria-label="Đóng"><IconClose className="w-5 h-5 text-ink/40" /></button>
+            </div>
+
+            {!resetResult ? (
+              <>
+                <div className="space-y-2">
+                  <label className="flex items-start gap-2.5 rounded-2xl border border-ink/10 p-3 cursor-pointer hover:bg-ink/[0.02]">
+                    <input type="radio" name="reset-mode" className="mt-1" checked={resetMode === 'random'} onChange={() => setResetMode('random')} />
+                    <span>
+                      <span className="block text-sm font-semibold text-ink">Mật khẩu riêng từng em (tự sinh)</span>
+                      <span className="block text-xs text-[#8A7C63]">Mỗi em một mật khẩu 6 chữ số khác nhau, dễ gõ, an toàn hơn mật khẩu chung.</span>
+                    </span>
+                  </label>
+                  <label className="flex items-start gap-2.5 rounded-2xl border border-ink/10 p-3 cursor-pointer hover:bg-ink/[0.02]">
+                    <input type="radio" name="reset-mode" className="mt-1" checked={resetMode === 'shared'} onChange={() => setResetMode('shared')} />
+                    <span>
+                      <span className="block text-sm font-semibold text-ink">Mật khẩu chung cho cả lớp</span>
+                      <span className="block text-xs text-[#8A7C63]">Cả lớp dùng một mật khẩu do thầy/cô đặt, đọc một lần cho cả lớp.</span>
+                    </span>
+                  </label>
+                </div>
+                {resetMode === 'shared' && (
+                  <input
+                    value={resetPassword}
+                    onChange={(e) => { setResetPassword(e.target.value); setResetError(''); }}
+                    placeholder="Mật khẩu chung (ít nhất 6 ký tự), vd: lop11n2"
+                    className={inputCls}
+                    autoFocus
+                  />
+                )}
+                {resetError && <p className="text-sm text-red-600">{resetError}</p>}
+                <div className="flex justify-end gap-2">
+                  <button onClick={() => setResetCls(null)} disabled={resetting}
+                    className="px-4 py-2 rounded-xl border border-ink/15 text-sm font-semibold text-ink/70 hover:bg-ink/5 transition">
+                    Hủy
+                  </button>
+                  <PrimaryButton onClick={handleResetSubmit} disabled={resetting} className="!px-4 !py-2 !text-sm">
+                    {resetting ? 'Đang đặt lại…' : 'Đặt lại mật khẩu'}
+                  </PrimaryButton>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="max-h-72 overflow-y-auto rounded-2xl border border-ink/10">
+                  <table className="w-full text-sm">
+                    <thead className="bg-ink/[0.03] sticky top-0">
+                      <tr>
+                        <th className="text-left px-3 py-2 font-semibold text-ink/70">Họ tên</th>
+                        <th className="text-left px-3 py-2 font-semibold text-ink/70">Tên đăng nhập</th>
+                        <th className="text-left px-3 py-2 font-semibold text-ink/70">Mật khẩu mới</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {resetResult.students.map((s) => (
+                        <tr key={s.username} className="border-t border-ink/5">
+                          <td className="px-3 py-1.5">{s.name}</td>
+                          <td className="px-3 py-1.5 font-mono text-xs">{s.username}</td>
+                          <td className="px-3 py-1.5 font-mono font-semibold">{s.password}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="flex flex-wrap justify-end gap-2">
+                  <button
+                    onClick={() => copy(resetResult.students.map((s) => `${s.name}\t${s.username}\t${s.password}`).join('\n'), 'reset-list')}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-ink/15 text-sm font-semibold text-ink/70 hover:bg-ink/5 transition">
+                    {copiedKey === 'reset-list' ? <IconCheck className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                    {copiedKey === 'reset-list' ? 'Đã sao chép' : 'Sao chép danh sách'}
+                  </button>
+                  <button onClick={downloadResetCsv}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-ink/15 text-sm font-semibold text-ink/70 hover:bg-ink/5 transition">
+                    <Download className="w-4 h-4" /> Tải CSV
+                  </button>
+                  <PrimaryButton onClick={() => setResetCls(null)} className="!px-4 !py-2 !text-sm">Xong</PrimaryButton>
+                </div>
+              </>
+            )}
+          </div>
+        </Modal>
+      )}
 
       <ConfirmModal {...confirmProps} />
     </div>

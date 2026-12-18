@@ -15,6 +15,7 @@ import {
   listSessions, revokeOtherSessions, revokeAllForUserCount,
 } from "../services/refreshTokenService.js";
 import { record as audit, AUDIT } from "../services/auditService.js";
+import { get as getConfigValue } from "../services/systemConfigService.js";
 
 const router = Router();
 
@@ -204,6 +205,14 @@ router.post("/logout", async (req, res) => {
 
 router.post("/register", async (req, res, next) => {
   try {
+    // Admin khóa đăng ký ở trang Cài đặt (site.registrationOpen) thì chặn
+    // ngay tại server — ẩn form ở frontend thôi chưa đủ. Đọc fresh để khóa
+    // có hiệu lực ngay khi lưu. Lỗi đọc cấu hình thì cho qua (mặc định mở)
+    // để không tự khóa oan khi DB chập chờn.
+    const registrationOpen = await getConfigValue("site.registrationOpen", { fresh: true }).catch(() => true);
+    if (registrationOpen === false) {
+      return sendError(res, "Đăng ký tài khoản mới đang tạm khóa. Vui lòng liên hệ giáo viên hoặc quản trị viên để được cấp tài khoản.", 403);
+    }
     const { username, email, password, name, generatedPassword, ageCode, gender } = req.body || {};
     if (!username || !password || !name) {
       return sendError(res, "Vui lòng nhập đầy đủ thông tin", 400);

@@ -422,6 +422,54 @@ export async function resetPassword(userId, newPassword) {
 }
 
 /**
+ * Đặt lại mật khẩu cho TOÀN BỘ học sinh của một lớp (Nguyên yêu cầu
+ * 18/12/2026) — đầu năm học / khi cả lớp quên mật khẩu, giáo viên không
+ * phải reset từng em. Hai chế độ:
+ *   mode "shared": cả lớp dùng chung một mật khẩu giáo viên tự đặt (≥6 ký tự).
+ *   mode "random": mỗi em một mật khẩu riêng 6 chữ số tự sinh (dễ gõ cho
+ *                  học sinh nhỏ, không trùng trong lớp).
+ * Khác resetPassword đơn lẻ (generatedPassword = null): ở đây ghi
+ * generatedPassword = mật khẩu mới để giáo viên xem lại ở cột Mật khẩu
+ * trang Người dùng và phát cho học sinh — cùng cơ chế seed học sinh mẫu.
+ * Chỉ đụng tài khoản role "student" đang thuộc lớp; trả
+ * { count, students: [{ username, name, password }] } sắp theo họ tên.
+ */
+export async function resetClassStudentPasswords(classId, { mode = "random", password = "" } = {}) {
+  const shared = mode === "shared";
+  const sharedPwd = String(password || "").trim();
+  if (shared && sharedPwd.length < 6) {
+    throw new Error("Mật khẩu chung phải có ít nhất 6 ký tự");
+  }
+  const students = await getCollection(COLLECTION)
+    .find({ role: "student", classId })
+    .sort({ name: 1 })
+    .toArray();
+  if (!students.length) throw new Error("Lớp chưa có học sinh nào");
+
+  const used = new Set();
+  const nextRandom = () => {
+    let pwd;
+    do { pwd = String(crypto.randomInt(100000, 1000000)); } while (used.has(pwd));
+    used.add(pwd);
+    return pwd;
+  };
+  // Mật khẩu chung: băm một lần dùng cho cả lớp (cùng mật khẩu nên cùng
+  // hash không lộ thêm thông tin gì ngoài việc chúng vốn đã giống nhau).
+  const sharedHash = shared ? bcrypt.hashSync(sharedPwd, 10) : null;
+
+  const result = [];
+  for (const student of students) {
+    const pwd = shared ? sharedPwd : nextRandom();
+    await getCollection(COLLECTION).updateOne(
+      { id: student.id },
+      { $set: { passwordHash: shared ? sharedHash : bcrypt.hashSync(pwd, 10), generatedPassword: pwd } },
+    );
+    result.push({ username: student.username, name: student.name, password: pwd });
+  }
+  return { count: result.length, students: result };
+}
+
+/**
  * Đổi mật khẩu của CHÍNH tài khoản đang đăng nhập — khác resetPassword (admin ép
  * mật khẩu mới không cần mật khẩu cũ). Người dùng phải chứng minh mật khẩu hiện
  * tại, nên đây là chỗ thay cho "Mã PIN" mà trang quản trị cũ chỉ giữ trong

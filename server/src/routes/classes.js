@@ -1,6 +1,7 @@
 import { Router } from "express";
 import * as classService from "../services/classService.js";
-import { verifyToken } from "../services/authService.js";
+import { verifyToken, resetClassStudentPasswords } from "../services/authService.js";
+import { record as audit, AUDIT } from "../services/auditService.js";
 import { sendSuccess, sendCreated, sendError } from "../utils/response.js";
 import { respondWithRange } from "../utils/rangeList.js";
 import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
@@ -87,6 +88,36 @@ r.delete("/:id/students/:studentId", auth, requireTeacher, async (req, res) => {
     await classService.removeStudentFromClass(req.params.studentId, req.params.id);
     sendSuccess(res, { ok: true });
   } catch (e) { sendError(res, e.message, 400); }
+});
+
+// Đặt lại mật khẩu cho toàn bộ học sinh của lớp (Nguyên yêu cầu
+// 18/12/2026). Body: { mode: "shared"|"random", password? } — "shared"
+// cả lớp chung một mật khẩu giáo viên đặt, "random" mỗi em một mật khẩu
+// 6 số tự sinh. Admin mọi lớp; giáo viên chỉ lớp mình phụ trách (cùng
+// luật gỡ học sinh ở trên). Trả { count, students: [{username, name,
+// password}] } để giáo viên phát cho học sinh; mật khẩu KHÔNG ghi nhật ký.
+r.post("/:id/reset-student-passwords", auth, requireTeacher, async (req, res) => {
+  try {
+    const cls = await classService.getClassById(req.params.id);
+    if (!cls) return sendError(res, "Không tìm thấy lớp", 404);
+    if (req.user.role !== "admin") {
+      const own = await classService.isClassTeacher(req.user.sub, req.params.id);
+      if (!own) return sendError(res, "Chỉ giáo viên của lớp mới đặt lại mật khẩu cho lớp này", 403);
+    }
+    const { mode, password } = req.body || {};
+    const result = await resetClassStudentPasswords(req.params.id, {
+      mode: mode === "shared" ? "shared" : "random",
+      password,
+    });
+    audit({
+      req, action: AUDIT.USER_RESET_PASSWORD, target: `class:${cls.id}`,
+      message: `Đặt lại mật khẩu cho ${result.count} học sinh lớp ${cls.name} (${mode === "shared" ? "mật khẩu chung" : "mật khẩu riêng từng em"})`,
+    }).catch(() => {});
+    sendSuccess(res, result, `Đã đặt lại mật khẩu cho ${result.count} học sinh lớp ${cls.name}`);
+  } catch (e) {
+    audit({ req, action: AUDIT.USER_RESET_PASSWORD, target: `class:${req.params.id}`, result: "fail", message: e.message }).catch(() => {});
+    sendError(res, e.message, 400);
+  }
 });
 
 // Join class by code (student)

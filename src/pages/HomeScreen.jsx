@@ -24,6 +24,7 @@ import CheckinCard from '../components/home/CheckinCard.jsx'
 import SeasonalEventBlock from '../components/home/SeasonalEventBlock.jsx'
 import HomeCharacter from '../components/home/HomeCharacter.jsx'
 import HomeNotificationStrip from '../components/HomeNotificationStrip.jsx'
+import SiteBanner from '../components/SiteBanner.jsx'
 import { useCheckin } from '../hooks/useCheckin.js'
 import { useKidSettings, ageBandLabel } from '../lib/kidSettings.js'
 import { requestNotificationPermission, onForegroundMessage, getPushSupportStatus } from '../firebase/messaging.js'
@@ -1447,6 +1448,12 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
         )}
 
         </div>{/* hết .gq-scene */}
+
+        {/* Banner trang chủ do admin tự đổi ở trang Cài đặt (ảnh/tiêu đề/
+            link) — tự ẩn khi admin tắt hoặc chưa cấu hình. Một bản dùng
+            chung: desktop nằm dưới hero, mobile nằm dưới lưới chức năng
+            nhanh (scene/hero ẩn ở mobile). */}
+        <SiteBanner className="mb-4" />
 
         {/* ─────────── ĐIỂM DANH MỖI NGÀY — LÊN ĐẦU HOME ───────────
             Nguyên 16/12: hiện nổi bật trên cùng ngay dưới banner/header

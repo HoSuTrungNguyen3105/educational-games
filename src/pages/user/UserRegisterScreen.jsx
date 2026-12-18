@@ -1,7 +1,12 @@
 import { useState } from "react";
 import { PasswordInput, PrimaryButton } from "../../components/ui";
+import { useSiteConfig } from "../../hooks/useSiteConfig.js";
 
 export default function UserRegisterScreen({ onBack, onRegistered, onGoLogin, showToast }) {
+  // Admin khóa đăng ký ở trang Cài đặt → hiện thông báo + khóa form.
+  // Server cũng chặn POST /api/auth/register, đây chỉ là lớp hiển thị.
+  const { site } = useSiteConfig();
+  const registrationOpen = site?.registrationOpen !== false;
   const [form, setForm] = useState({ username: "", email: "", password: "", confirmPassword: "", name: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -50,6 +55,11 @@ export default function UserRegisterScreen({ onBack, onRegistered, onGoLogin, sh
             <h1 className="font-display text-2xl text-ink">Đăng ký tài khoản</h1>
             <p className="text-sm text-[#8A7C63] mt-1">Tạo tài khoản để sử dụng tính năng chat</p>
           </div>
+          {!registrationOpen && (
+            <p className="mt-4 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800">
+              Đăng ký tài khoản mới đang tạm khóa. Vui lòng liên hệ giáo viên hoặc quản trị viên để được cấp tài khoản.
+            </p>
+          )}
           <form onSubmit={submit} className="mt-6 space-y-3">
             <div>
               <label className="text-xs font-mono uppercase text-[#8A7C63]">Họ tên *</label>
@@ -98,8 +108,8 @@ export default function UserRegisterScreen({ onBack, onRegistered, onGoLogin, sh
               />
             </div>
             {error && <p className="text-ticket text-sm">{error}</p>}
-            <PrimaryButton type="submit" className="w-full" disabled={loading}>
-              {loading ? "Đang đăng ký..." : "Đăng ký →"}
+            <PrimaryButton type="submit" className="w-full" disabled={loading || !registrationOpen}>
+              {loading ? "Đang đăng ký..." : registrationOpen ? "Đăng ký →" : "Đăng ký đang tạm khóa"}
             </PrimaryButton>
           </form>
           <div className="mt-4 text-center">
