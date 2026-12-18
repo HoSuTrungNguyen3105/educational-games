@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Database, Dices, KeyRound, Pencil, RefreshCw, Trash2 } from 'lucide-react'
 import { userService } from '../../services/api.js'
 import { hasPermission, getRoleLabel, ROLES } from '../../config/roles.js'
-import { BulkDeleteBar, Checkbox, GridCard, IconButton, ManagementHeader, ManagementTable, ConfirmModal, FormModal, Modal, PrimaryButton } from '../../components/ui'
+import { BulkDeleteBar, Checkbox, GhostButton, GridCard, IconButton, ManagementHeader, ManagementTable, ConfirmModal, FormModal, Modal, PrimaryButton } from '../../components/ui'
 import { useConfirm } from '../../hooks/useConfirm.js'
 import { useBulkSelection, bulkInChunks } from '../../lib/hooks.js'
 import { useRangePager } from '../../hooks/useRangePager.js'
@@ -61,6 +61,7 @@ export default function UserManagement({ user, showToast }) {
   // chỉ hiện với admin.
   const canSeed = user?.role === "admin";
   const [seeding, setSeeding] = useState(false);
+  const [cleaning, setCleaning] = useState(false);
   const { askConfirm, confirmProps } = useConfirm();
 
   const ROLE_OPTIONS = Object.entries(ROLES).map(([value, r]) => ({ value, label: r.label }));
@@ -127,6 +128,31 @@ export default function UserManagement({ user, showToast }) {
         } catch (e) {
           showToast(e?.message || "Seed học sinh mẫu thất bại", "error");
         } finally { setSeeding(false); }
+      },
+    });
+  };
+
+  // Xóa dữ liệu mẫu của bản seed đầu: 5 lớp mẫu + 25 học sinh hsmau01–25.
+  // Server khoá chặt phạm vi (chỉ đúng mã lớp mẫu + đúng tên đăng nhập mẫu
+  // đang không ở lớp thật) nên user cũ và học sinh 3 lớp hiện tại không bị đụng.
+  const askCleanupSample = () => {
+    askConfirm({
+      title: "Xóa lớp mẫu + học sinh mẫu",
+      message: "Xóa 5 lớp mẫu (Lớp 1A–5A (mẫu)) và 25 học sinh mẫu hsmau01–hsmau25 của lần seed trước? Học sinh ở 3 lớp hiện tại (11N2, 12A1, 10a5) và các user cũ không bị xóa.",
+      confirmLabel: "Xóa ngay",
+      onConfirm: async () => {
+        setCleaning(true);
+        try {
+          const r = await userService.cleanupSampleStudents();
+          const keptCount = r?.kept?.length ?? 0;
+          showToast(
+            `Đã xóa ${r?.deletedStudents ?? 0} học sinh mẫu và ${r?.deletedClasses ?? 0} lớp mẫu${keptCount ? `, giữ ${keptCount} tài khoản đang ở lớp thật` : ""}`,
+            "success",
+          );
+          load();
+        } catch (e) {
+          showToast(e?.message || "Xóa dữ liệu mẫu thất bại", "error");
+        } finally { setCleaning(false); }
       },
     });
   };
@@ -270,6 +296,11 @@ export default function UserManagement({ user, showToast }) {
           <PrimaryButton className="inline-flex items-center gap-2" onClick={askSeedStudents} disabled={seeding}>
             <Database className="w-4 h-4" /> {seeding ? "Đang seed…" : "Seed học sinh mẫu"}
           </PrimaryButton>
+        )}
+        {canSeed && (
+          <GhostButton className="inline-flex items-center gap-2 !px-4 !py-2.5 text-sm" onClick={askCleanupSample} disabled={cleaning}>
+            <Trash2 className="w-4 h-4" /> {cleaning ? "Đang xóa…" : "Xóa lớp mẫu + học sinh mẫu"}
+          </GhostButton>
         )}
       </ManagementHeader>
 
