@@ -720,6 +720,16 @@
 @media (min-width: 1280px) { .edu-grid { grid-template-columns: repeat(3, 1fr); } }
 @media (min-width: 1600px) { .edu-grid { grid-template-columns: repeat(4, 1fr); } }
 
+/* Dạng bảng (mode "list") trên desktop: ẩn lưới thẻ. Các trang Quyền hạn /
+   Vai trò / Hỗ trợ gắn thêm class md:hidden của Tailwind vào .edu-grid,
+   nhưng admin.css nạp sau index.css nên display:grid ở trên thắng
+   md:hidden (cùng độ ưu tiên, file sau thắng) — lưới vẫn hiện dưới bảng.
+   Khai báo lại tại đây với độ ưu tiên cao hơn để ẩn đúng. Mobile (<768px)
+   không đổi: vẫn hiện thẻ, bảng bị ẩn bởi tableWrapClass. */
+@media (min-width: 768px) {
+  .edu-grid.md\:hidden { display: none; }
+}
+
 .edu-grid-card {
   display: flex;
   flex-direction: column;
