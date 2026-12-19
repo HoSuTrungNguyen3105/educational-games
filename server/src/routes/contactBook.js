@@ -1,0 +1,93 @@
+import { Router } from "express";
+import { authenticate, requireRoles } from "../middleware/auth.js";
+import { sendSuccess, sendCreated, sendError } from "../utils/response.js";
+import * as contactBook from "../services/contactBookService.js";
+
+// ── Sổ liên lạc điện tử: /api/contact-book (Nguyên giao 2026-12-20) ──────
+// Điểm danh của con, đơn xin nghỉ, nhận xét giáo viên, tin nhắn
+// phụ huynh ↔ giáo viên chủ nhiệm. Kiểm tra liên kết/lớp ở service.
+
+const router = Router();
+
+function fail(res, e) {
+  return sendError(res, e.message || "Thao tác thất bại", e.status || 400);
+}
+
+// Điểm danh của con (phụ huynh)
+router.get("/children/:studentId/attendance", authenticate, requireRoles("parent"), async (req, res) => {
+  try {
+    sendSuccess(res, await contactBook.getChildAttendance(req.user.sub, req.params.studentId, { month: req.query.month }));
+  } catch (e) { return fail(res, e); }
+});
+
+// Đơn xin nghỉ học
+router.post("/children/:studentId/leave-requests", authenticate, requireRoles("parent"), async (req, res) => {
+  try {
+    sendCreated(res, await contactBook.createLeaveRequest(req.user, req.params.studentId, req.body || {}));
+  } catch (e) { return fail(res, e); }
+});
+
+router.get("/leave-requests", authenticate, requireRoles("parent", "teacher", "admin"), async (req, res) => {
+  try {
+    sendSuccess(res, await contactBook.listLeaveRequests(req.user));
+  } catch (e) { return fail(res, e); }
+});
+
+router.patch("/leave-requests/:id/decide", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
+  try {
+    const result = await contactBook.decideLeaveRequest(req.user, req.params.id, !!req.body?.approve);
+    sendSuccess(res, result, req.body?.approve ? "Đã duyệt đơn xin nghỉ" : "Đã từ chối đơn xin nghỉ");
+  } catch (e) { return fail(res, e); }
+});
+
+// Nhận xét của giáo viên
+router.post("/students/:studentId/comments", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
+  try {
+    sendCreated(res, await contactBook.createTeacherComment(req.user, req.params.studentId, req.body || {}));
+  } catch (e) { return fail(res, e); }
+});
+
+router.get("/students/:studentId/comments", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
+  try {
+    sendSuccess(res, await contactBook.listTeacherComments(req.user, req.params.studentId));
+  } catch (e) { return fail(res, e); }
+});
+
+router.get("/children/:studentId/comments", authenticate, requireRoles("parent"), async (req, res) => {
+  try {
+    sendSuccess(res, await contactBook.listTeacherComments(req.user, req.params.studentId));
+  } catch (e) { return fail(res, e); }
+});
+
+// Tin nhắn phụ huynh ↔ giáo viên
+router.post("/children/:studentId/messages", authenticate, requireRoles("parent"), async (req, res) => {
+  try {
+    sendCreated(res, await contactBook.sendContactMessage(req.user, req.params.studentId, req.body || {}));
+  } catch (e) { return fail(res, e); }
+});
+
+router.get("/children/:studentId/messages", authenticate, requireRoles("parent"), async (req, res) => {
+  try {
+    sendSuccess(res, await contactBook.listContactMessages(req.user, req.params.studentId));
+  } catch (e) { return fail(res, e); }
+});
+
+router.post("/students/:studentId/messages", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
+  try {
+    sendCreated(res, await contactBook.sendContactMessage(req.user, req.params.studentId, req.body || {}));
+  } catch (e) { return fail(res, e); }
+});
+
+router.get("/students/:studentId/messages", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
+  try {
+    sendSuccess(res, await contactBook.listContactMessages(req.user, req.params.studentId));
+  } catch (e) { return fail(res, e); }
+});
+
+router.get("/inbox", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
+  try {
+    sendSuccess(res, await contactBook.teacherInbox(req.user));
+  } catch (e) { return fail(res, e); }
+});
+
+export default router;

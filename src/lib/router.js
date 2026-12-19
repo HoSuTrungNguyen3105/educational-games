@@ -98,6 +98,7 @@ const ROUTES = [
   { name: "admin-notifications", pattern: "/dashboard/notifications" },
   { name: "admin-student-alerts", pattern: "/dashboard/student-alerts" },
   { name: "admin-attendance", pattern: "/dashboard/attendance" },
+  { name: "admin-contact-book", pattern: "/dashboard/contact-book" },
   { name: "admin-profile", pattern: "/dashboard/profile" },
 
   // ── User / Social ──

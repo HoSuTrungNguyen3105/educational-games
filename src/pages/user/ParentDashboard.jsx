@@ -4,6 +4,7 @@ import {
   LayoutDashboard, Users, Flame, Image as ImageIcon, CalendarDays,
   ClipboardList, ListChecks, Bell, Gamepad2, Settings, LogOut, Plus, X,
   Check, Clock, AlertTriangle, KeyRound, BarChart3, MoonStar, Trash2,
+  CalendarCheck, FileText, MessageCircle, Send, NotebookPen,
 } from "lucide-react";
 import { parentApi } from "../../services/parentApi.js";
 import { notificationService, authService, apiFetch, userService } from "../../services/api.js";
@@ -45,6 +46,10 @@ const SECTIONS = [
   { id: "assignments", label: "Bài tập đã giao", icon: ClipboardList, childScoped: true },
   { id: "daily-tasks", label: "Nhiệm vụ ngày", icon: ListChecks, childScoped: true },
   { id: "controls", label: "Giới hạn giờ chơi", icon: MoonStar, childScoped: true },
+  { id: "attendance", label: "Điểm danh của con", icon: CalendarCheck, childScoped: true },
+  { id: "leave", label: "Xin nghỉ học", icon: FileText, childScoped: true },
+  { id: "comments", label: "Nhận xét giáo viên", icon: NotebookPen, childScoped: true },
+  { id: "messages", label: "Nhắn giáo viên", icon: MessageCircle, childScoped: true },
   { id: "notifications", label: "Thông báo", icon: Bell },
   { id: "play", label: "Chơi cùng con", icon: Gamepad2 },
   { id: "settings", label: "Cài đặt tài khoản", icon: Settings },
@@ -1078,6 +1083,227 @@ function ControlsSection({ child, showToast }) {
 }
 
 // ── Khung trang phụ huynh style admin ─────────────────────────────────────
+
+// ── Sổ liên lạc điện tử (Nguyên giao 2026-12-20) ─────────────────────────
+const ATT_META = {
+  present: { label: "Có mặt", cls: "bg-emerald-100 text-emerald-700" },
+  absent: { label: "Vắng", cls: "bg-red-100 text-red-700" },
+  late: { label: "Đi muộn", cls: "bg-amber-100 text-amber-700" },
+};
+
+function AttendanceSection({ child }) {
+  const now = new Date();
+  const [month, setMonth] = useState(
+    `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`,
+  );
+  const { data, loading, error, reload } = useChildData(
+    `${child.id}:${month}`,
+    () => parentApi.childAttendance(child.id, month),
+  );
+  const records = data?.records || [];
+  const stats = data?.stats || { present: 0, absent: 0, late: 0 };
+  return (
+    <div className="space-y-4 max-w-3xl">
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="text-xl font-bold text-[#1E293B]">Điểm danh của con</h1>
+        <input type="month" value={month} onChange={(e) => setMonth(e.target.value)}
+          className="ml-auto px-3.5 py-2 rounded-full border border-slate-200 bg-white text-sm font-semibold outline-none focus:border-[#3B82F6]" />
+      </div>
+      <div className="grid grid-cols-3 gap-3">
+        {Object.entries(ATT_META).map(([key, meta]) => (
+          <div key={key} className={`${cardCls} p-4 text-center`}>
+            <p className="text-2xl font-bold text-[#1E293B]">{stats[key] || 0}</p>
+            <span className={`inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${meta.cls}`}>{meta.label}</span>
+          </div>
+        ))}
+      </div>
+      <SectionState loading={loading} error={error} onRetry={reload}>
+        <div className={`${cardCls} p-5`}>
+          {records.length === 0 ? (
+            <EmptyState title="Chưa có điểm danh tháng này" subtitle="Khi giáo viên điểm danh lớp, kết quả của con sẽ hiện ở đây." />
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {records.map((r) => (
+                <div key={r.id} className="py-2.5 flex items-center gap-3">
+                  <span className="font-semibold text-sm text-[#1E293B]">
+                    {new Date(`${r.date}T00:00:00`).toLocaleDateString("vi-VN", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" })}
+                  </span>
+                  <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${ATT_META[r.status]?.cls || "bg-slate-100 text-slate-600"}`}>
+                    {ATT_META[r.status]?.label || r.status}
+                  </span>
+                  {r.notes && <span className="text-sm text-slate-500 truncate">{typeof r.notes === "string" ? r.notes : ""}</span>}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </SectionState>
+    </div>
+  );
+}
+
+const LEAVE_META = {
+  pending: { label: "Chờ duyệt", cls: "bg-amber-100 text-amber-700" },
+  approved: { label: "Đã duyệt", cls: "bg-emerald-100 text-emerald-700" },
+  rejected: { label: "Từ chối", cls: "bg-red-100 text-red-700" },
+};
+
+function LeaveSection({ child, showToast }) {
+  const today = new Date().toISOString().slice(0, 10);
+  const [form, setForm] = useState({ dateFrom: today, dateTo: today, reason: "" });
+  const [busy, setBusy] = useState(false);
+  const [formError, setFormError] = useState("");
+  const { data, loading, error, reload } = useChildData(child.id, () => parentApi.myLeaveRequests());
+  const mine = (data || []).filter((r) => r.studentId === child.id);
+  async function submit(e) {
+    e.preventDefault();
+    setBusy(true); setFormError("");
+    try {
+      await parentApi.createLeaveRequest(child.id, form);
+      showToast?.("Đã gửi đơn xin nghỉ tới giáo viên", "success");
+      setForm({ dateFrom: today, dateTo: today, reason: "" });
+      reload();
+    } catch (err) {
+      setFormError(err.message || "Gửi đơn thất bại");
+    } finally { setBusy(false); }
+  }
+  return (
+    <div className="space-y-4 max-w-3xl">
+      <h1 className="text-xl font-bold text-[#1E293B]">Xin nghỉ học cho con</h1>
+      <form onSubmit={submit} className={`${cardCls} p-5 space-y-4`}>
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">Từ ngày</label>
+            <input type="date" required value={form.dateFrom}
+              onChange={(e) => setForm({ ...form, dateFrom: e.target.value, dateTo: form.dateTo < e.target.value ? e.target.value : form.dateTo })}
+              className={inputCls} />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">Đến ngày</label>
+            <input type="date" required value={form.dateTo} min={form.dateFrom}
+              onChange={(e) => setForm({ ...form, dateTo: e.target.value })} className={inputCls} />
+          </div>
+        </div>
+        <div>
+          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">Lý do</label>
+          <textarea required rows={3} maxLength={500} value={form.reason}
+            onChange={(e) => setForm({ ...form, reason: e.target.value })}
+            placeholder="Ví dụ: Con bị sốt, gia đình xin cho con nghỉ 1 ngày..."
+            className={`${inputCls} resize-y`} />
+        </div>
+        {formError && <p className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold">{formError}</p>}
+        <button type="submit" disabled={busy} className={btnPrimary}>
+          <Send className="w-4 h-4" /> {busy ? "Đang gửi..." : "Gửi đơn xin nghỉ"}
+        </button>
+      </form>
+      <SectionState loading={loading} error={error} onRetry={reload}>
+        <div className={`${cardCls} p-5`}>
+          <h2 className="font-bold text-[#1E293B] mb-3">Đơn đã gửi</h2>
+          {mine.length === 0 ? (
+            <EmptyState title="Chưa gửi đơn nào" subtitle="Đơn xin nghỉ của con sẽ hiện ở đây kèm kết quả duyệt của giáo viên." />
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {mine.map((r) => (
+                <div key={r.id} className="py-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-semibold text-sm text-[#1E293B]">
+                      {r.dateFrom === r.dateTo ? r.dateFrom : `${r.dateFrom} → ${r.dateTo}`}
+                    </span>
+                    <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${LEAVE_META[r.status]?.cls}`}>
+                      {LEAVE_META[r.status]?.label || r.status}
+                    </span>
+                    {r.decidedByName && <span className="text-xs text-slate-400">bởi {r.decidedByName}</span>}
+                  </div>
+                  <p className="text-sm text-slate-500 mt-0.5">{r.reason}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </SectionState>
+    </div>
+  );
+}
+
+function CommentsSection({ child }) {
+  const { data, loading, error, reload } = useChildData(child.id, (id) => parentApi.childComments(id));
+  return (
+    <div className="space-y-4 max-w-3xl">
+      <h1 className="text-xl font-bold text-[#1E293B]">Nhận xét của giáo viên</h1>
+      <SectionState loading={loading} error={error} onRetry={reload}>
+        <div className={`${cardCls} p-5`}>
+          {!data?.length ? (
+            <EmptyState title="Chưa có nhận xét nào" subtitle="Nhận xét định kỳ của giáo viên về con sẽ hiện ở đây." />
+          ) : (
+            <div className="space-y-3">
+              {data.map((c) => (
+                <div key={c.id} className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
+                  <p className="text-sm text-[#1E293B] whitespace-pre-wrap">{c.content}</p>
+                  <p className="text-xs text-slate-400 mt-2">
+                    {c.teacherName || "Giáo viên"} · {new Date(c.createdAt).toLocaleString("vi-VN")}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </SectionState>
+    </div>
+  );
+}
+
+function MessagesSection({ child, showToast }) {
+  const { data, loading, error, reload } = useChildData(child.id, (id) => parentApi.childMessages(id));
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function submit(e) {
+    e.preventDefault();
+    if (!text.trim()) return;
+    setBusy(true);
+    try {
+      await parentApi.sendChildMessage(child.id, text.trim());
+      setText("");
+      reload();
+    } catch (err) {
+      showToast?.(err.message || "Gửi tin nhắn thất bại", "error");
+    } finally { setBusy(false); }
+  }
+  return (
+    <div className="space-y-4 max-w-3xl">
+      <div>
+        <h1 className="text-xl font-bold text-[#1E293B]">Nhắn giáo viên chủ nhiệm</h1>
+        <p className="text-sm text-slate-500 mt-0.5">Trao đổi trực tiếp với giáo viên phụ trách lớp của {child.name}.</p>
+      </div>
+      <SectionState loading={loading} error={error} onRetry={reload}>
+        <div className={`${cardCls} p-5`}>
+          <div className="space-y-3 max-h-[50vh] overflow-y-auto pr-1">
+            {!data?.length && (
+              <EmptyState title="Chưa có tin nhắn nào" subtitle="Gửi lời nhắn đầu tiên tới giáo viên của con ở ô bên dưới." />
+            )}
+            {(data || []).map((m) => (
+              <div key={m.id} className={`flex ${m.fromRole === "parent" ? "justify-end" : "justify-start"}`}>
+                <div className={`max-w-[80%] rounded-2xl px-4 py-2.5 ${m.fromRole === "parent" ? "bg-[#3B82F6] text-white" : "bg-slate-100 text-[#1E293B]"}`}>
+                  <p className="text-sm whitespace-pre-wrap">{m.content}</p>
+                  <p className={`text-[11px] mt-1 ${m.fromRole === "parent" ? "text-white/70" : "text-slate-400"}`}>
+                    {m.fromRole === "parent" ? "Bạn" : m.fromName || "Giáo viên"} · {new Date(m.createdAt).toLocaleString("vi-VN")}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <form onSubmit={submit} className="flex gap-2 mt-4">
+            <input value={text} onChange={(e) => setText(e.target.value)} maxLength={1000}
+              placeholder="Nhập tin nhắn tới giáo viên..." className={inputCls} />
+            <button type="submit" disabled={busy || !text.trim()} className={`${btnPrimary} shrink-0`}>
+              <Send className="w-4 h-4" /> Gửi
+            </button>
+          </form>
+        </div>
+      </SectionState>
+    </div>
+  );
+}
+
 export default function ParentDashboard({ user, section, onLogout, showToast }) {
   const active = SECTIONS.some((s) => s.id === section) ? section : "overview";
   const go = useCallback((id) => navigate(id === "overview" ? "/parent" : `/parent/${id}`), []);
@@ -1262,6 +1488,10 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
                 {active === "schedule" && <ScheduleSection child={child} />}
                 {active === "assignments" && <AssignmentsSection child={child} />}
                 {active === "daily-tasks" && <DailyTasksSection child={child} />}
+                {active === "attendance" && <AttendanceSection child={child} />}
+                {active === "leave" && <LeaveSection child={child} showToast={showToast} />}
+                {active === "comments" && <CommentsSection child={child} />}
+                {active === "messages" && <MessagesSection child={child} showToast={showToast} />}
               </>
             )
           )}
