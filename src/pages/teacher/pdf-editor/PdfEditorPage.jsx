@@ -609,22 +609,144 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
   const deleteObject = (id) => {
     if (!id) return;
     const target = doc.objects.find((o) => o.id === id);
-    const ids = new Set([id]);
-    // Cặp "vùng che + chữ thay thế": xoá một nửa là xoá cả cặp → chữ gốc hiện lại.
+    // Cặp "vùng che + chữ thay thế" của một dòng chữ gốc: xoá là xoá HẲN
+    // dòng đó và đẩy nội dung phía dưới lên lấp chỗ (Nguyên yêu cầu
+    // 20/12/2026) — xem deletePairWithReflow. Đối tượng tự thêm (chữ/ảnh/
+    // hình/vùng che lẻ) thì chỉ bỏ chính nó như cũ.
     if (target?.pairId) {
-      doc.objects.forEach((o) => { if (o.pairId === target.pairId) ids.add(o.id); });
+      deletePairWithReflow(target);
+      return;
     }
-    commit({ ...doc, objects: doc.objects.filter((o) => !ids.has(o.id)) });
-    if (ids.has(selectedId)) setSelectedId(null);
-    if (ids.has(editingId)) setEditingId(null);
-    if (target?.pairId) showToast("Đã bỏ chữ sửa — chữ gốc hiển thị lại.", "info");
+    commit({ ...doc, objects: doc.objects.filter((o) => o.id !== id) });
+    if (selectedId === id) setSelectedId(null);
+    if (editingId === id) setEditingId(null);
+  };
+
+  /* Đọc dòng chữ gốc của trang hiện tại (dùng chung cho bôi đen + xoá dòng). */
+  const ensureLines = async () => {
+    if (editTargets?.key === targetsKey && editTargets.lines) return editTargets.lines;
+    const page = await pdfRef.current.getPage(pageId + 1);
+    const map = await loadSrcFonts(page);
+    const items = await extractEditableText(page, map);
+    const lines = buildTextLines(items);
+    setEditTargets({ key: targetsKey, loading: false, lines });
+    return lines;
+  };
+
+  /**
+   * Xoá một dòng chữ gốc + đẩy nội dung phía dưới lên (như xoá một dòng
+   * trong Word): vùng che của dòng bị xoá ở lại để chữ gốc không hiện lại;
+   * mỗi dòng chữ gốc phía dưới (cùng cột) được chuyển thành cặp che + chữ
+   * sửa đặt cao hơn đúng một nhịp dòng, dòng đã sửa trước đó thì chỉ dịch
+   * chữ sửa lên; đối tượng tự thêm phía dưới cũng dịch lên theo. Dừng ở
+   * khoảng trống lớn (hết đoạn/chân trang) và chỉ trong trang hiện tại —
+   * trang sau không kéo lên. Một commit duy nhất nên Ctrl+Z hoàn tác trọn.
+   */
+  const deletePairWithReflow = async (target) => {
+    const pairObjs = doc.objects.filter((o) => o.pairId === target.pairId);
+    const cover = pairObjs.find((o) => o.type === "redact");
+    const textObj = pairObjs.find((o) => o.type === "text");
+    const plainDelete = () => {
+      const ids = new Set(pairObjs.map((o) => o.id));
+      commit({ ...doc, objects: doc.objects.filter((o) => !ids.has(o.id)) });
+      setSelectedId(null);
+      setEditingId(null);
+    };
+    if (!cover || !textObj) { plainDelete(); return; }
+
+    let lines = null;
+    try { lines = await ensureLines(); } catch { lines = null; }
+    if (!lines?.length) {
+      plainDelete();
+      showToast("Đã bỏ chữ sửa — chữ gốc hiển thị lại (không đọc được lớp chữ để đẩy nội dung lên).", "info");
+      return;
+    }
+
+    const del = { x: cover.x, y: cover.y, w: cover.w, h: cover.h };
+    const overlapX = (a, b) => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+    const centerIn = (box, outer) => {
+      const cx = box.x + box.w / 2;
+      const cy = box.y + box.h / 2;
+      return cx >= outer.x && cx <= outer.x + outer.w && cy >= outer.y && cy <= outer.y + outer.h;
+    };
+    const below = lines
+      .filter((l) => l.box.y > del.y + del.h / 2 && overlapX(l.box, del) > 8)
+      .sort((a, b) => a.box.y - b.box.y);
+    const deletedLine = lines.find((l) => centerIn(l.box, del));
+    const pitch = below.length && deletedLine
+      ? below[0].baselineY - deletedLine.baselineY
+      : del.h;
+    let dy = pitch > 4 ? pitch : del.h;
+    if (textObj.h > dy + 2) dy = textObj.h;
+
+    // Chỉ đẩy đoạn liên tục ngay dưới dòng bị xoá; gặp khoảng trống lớn
+    // (hết đoạn, chân trang/số trang) thì dừng để không kéo lệch phần xa.
+    const seq = [];
+    let prevBottom = del.y + del.h;
+    for (const line of below) {
+      if (seq.length && line.box.y - prevBottom > dy * 3) break;
+      seq.push(line);
+      prevBottom = line.box.y + line.box.h;
+    }
+
+    const pageObjs = doc.objects.filter((o) => o.page === pageId);
+    const pairCovers = pageObjs.filter((o) => o.type === "redact" && o.pairId && o.pairId !== target.pairId);
+    const loneRedacts = pageObjs.filter((o) => o.type === "redact" && !o.pairId);
+    const shiftIds = new Set();
+    const newPairs = [];
+    for (const line of seq) {
+      const existing = pairCovers.find((c) => centerIn(line.box, c));
+      if (existing) {
+        // Dòng đã sửa trước đó: chỉ dịch chữ sửa lên, vùng che giữ nguyên.
+        doc.objects.forEach((o) => {
+          if (o.pairId === existing.pairId && o.type === "text") shiftIds.add(o.id);
+        });
+      } else if (loneRedacts.some((r) => centerIn(line.box, r))) {
+        // Dòng đã bị xoá trước đó (chỉ còn vùng che) — không dựng lại chữ.
+        continue;
+      } else {
+        newPairs.push(await buildPair(line, -dy));
+      }
+    }
+    // Đối tượng tự thêm phía dưới (cùng cột) dịch lên theo nội dung.
+    for (const o of pageObjs) {
+      if (o.pairId) continue;
+      if (o.y > del.y + del.h / 2 && overlapX(o, del) > 8) shiftIds.add(o.id);
+    }
+
+    const objects = [];
+    for (const o of doc.objects) {
+      if (o.id === textObj.id) continue;
+      if (o.id === cover.id) {
+        const { pairId, ...rest } = o;
+        objects.push(rest);
+      } else if (shiftIds.has(o.id)) {
+        objects.push({ ...o, y: o.y - dy });
+      } else {
+        objects.push(o);
+      }
+    }
+    for (const pair of newPairs) objects.push(pair.cover, pair.textObj);
+    commit({ ...doc, objects });
+    setSelectedId(null);
+    setEditingId(null);
+    showToast(
+      seq.length
+        ? `Đã xoá dòng và đẩy ${seq.length} dòng phía dưới lên. Ctrl+Z để hoàn tác.`
+        : "Đã xoá dòng. Ctrl+Z để hoàn tác.",
+      "success",
+    );
   };
 
   /* ── Sửa chữ gốc: che dòng cũ + dựng chữ mới sửa được tại chỗ ─────────── */
   // selRange: khoảng ký tự được bôi đen trong dòng (chọn sẵn trong ô sửa chữ).
   // baseDoc: cho phép chuyển nhiều dòng liên tiếp trong một lượt bôi đen.
-  const handleEditOriginal = async (line, selRange = null, opts = {}, baseDoc = doc) => {
-    if (!baseDoc || !pageMeta || !line?.box) return baseDoc;
+  /**
+   * Dựng cặp "vùng che + chữ sửa" cho một dòng chữ gốc. shiftY < 0 đặt chữ
+   * sửa cao hơn dòng gốc (xoá dòng phía trên rồi đẩy nội dung lên) trong
+   * khi vùng che vẫn phủ đúng dòng gốc.
+   */
+  const buildPair = async (line, shiftY = 0) => {
     const colors =
       (await stageApiRef.current?.sampleColors(line.box)) || { bg: "#ffffff", fg: "#1d2327" };
     // Font gốc nhúng của dòng chữ — dùng lại được thì giữ nguyên nét chữ/độ đậm.
@@ -642,7 +764,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
     // Đặt khung chữ sao cho BASELINE dòng mới trùng baseline dòng gốc.
     const lh = fontSize * DEFAULT_LINE_HEIGHT;
     const halfLeading = (lh - fontSize * (FONT_ASCENT + FONT_DESCENT)) / 2;
-    const y = line.baselineY - halfLeading - fontSize * FONT_ASCENT;
+    const y = line.baselineY - halfLeading - fontSize * FONT_ASCENT + shiftY;
     const pairId = nextId();
     try {
       if (useSrc) await entry.ready;
@@ -674,13 +796,23 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
       bold,
       italic,
       color: colors.fg,
-      // Khung đủ rộng để nguyên dòng gốc không bị xuống dòng.
-      w: Math.max(60, line.box.w + 16, naturalW + 8),
+      // Khung đủ rộng để nguyên dòng gốc không bị xuống dòng, nhưng không
+      // vượt mép phải trang (khung tràn trang làm stage cuộn ngang).
+      w: Math.min(
+        Math.max(60, line.box.w + 16, naturalW + 8),
+        Math.max(40, display.w - (line.box.x + 1) - 2),
+      ),
       pairId,
       srcFontKey: useSrc ? line.fontKey : null,
       useSrcFont: true,
     });
     textObj = withTextMetrics(textObj, measureFor(textObj));
+    return { cover, textObj };
+  };
+
+  const handleEditOriginal = async (line, selRange = null, opts = {}, baseDoc = doc) => {
+    if (!baseDoc || !pageMeta || !line?.box) return baseDoc;
+    const { cover, textObj } = await buildPair(line);
     const nextDoc = { ...baseDoc, objects: [...baseDoc.objects, cover, textObj] };
     commit(nextDoc);
     if (opts.edit !== false) {
@@ -697,19 +829,13 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
   /* ── Vùng bôi đen trên lớp chữ thật → chuyển thành chữ sửa được ───────── */
   const handleConvertSelection = async (spans) => {
     if (!spans?.length || !doc || pageId === undefined) return;
-    let lines = editTargets?.key === targetsKey ? editTargets.lines : null;
-    if (!lines) {
-      try {
-        const page = await pdfRef.current.getPage(pageId + 1);
-        const map = await loadSrcFonts(page);
-        const items = await extractEditableText(page, map);
-        lines = buildTextLines(items);
-        setEditTargets({ key: targetsKey, loading: false, lines });
-      } catch (err) {
-        console.warn("[pdf-editor] đọc chữ gốc lỗi:", err);
-        showToast("Không đọc được lớp chữ của trang này.", "error");
-        return;
-      }
+    let lines = null;
+    try {
+      lines = await ensureLines();
+    } catch (err) {
+      console.warn("[pdf-editor] đọc chữ gốc lỗi:", err);
+      showToast("Không đọc được lớp chữ của trang này.", "error");
+      return;
     }
     // Mỗi dòng chứa span bị bôi đen → một cặp "che + chữ sửa"; khoảng ký tự
     // bôi đen được chọn sẵn trong ô sửa của dòng đầu tiên.
@@ -1448,8 +1574,8 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
         {selected.pairId && (
           <div className="edu-pdf-note">
             {selected.type === "text"
-              ? "Chữ này thay cho một dòng chữ gốc — font, cỡ chữ, màu và độ đậm được giữ theo dòng gốc; dòng cũ đã được che bên dưới. Xoá đối tượng sẽ bỏ luôn vùng che và khôi phục chữ gốc."
-              : "Vùng che đi kèm chữ sửa của một dòng chữ gốc. Xoá vùng che sẽ xoá luôn chữ mới và khôi phục chữ gốc."}
+              ? "Chữ này thay cho một dòng chữ gốc — font, cỡ chữ, màu và độ đậm được giữ theo dòng gốc; dòng cũ đã được che bên dưới. Xoá đối tượng sẽ xoá hẳn dòng này và đẩy nội dung phía dưới lên lấp chỗ (Ctrl+Z để hoàn tác)."
+              : "Vùng che đi kèm chữ sửa của một dòng chữ gốc. Xoá đối tượng sẽ xoá hẳn dòng này và đẩy nội dung phía dưới lên lấp chỗ (Ctrl+Z để hoàn tác)."}
           </div>
         )}
 

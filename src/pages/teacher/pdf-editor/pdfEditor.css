@@ -173,6 +173,9 @@
   position: relative;
   flex: 0 0 auto;
   margin: auto;
+  /* Đối tượng/tay nắm tràn mép trang không được nới vùng cuộn của stage
+     (bấm vào chữ gần mép phải từng làm xuất hiện cuộn ngang). */
+  overflow: hidden;
   background: #fff;
   box-shadow: 0 2px 14px rgba(0, 0, 0, 0.22);
   cursor: default;
@@ -283,7 +286,7 @@
   width: 100%;
   height: 100%;
   white-space: pre;
-  overflow: visible;
+  overflow: hidden;
   word-break: normal;
 }
 .edu-pdf-obj-image {
@@ -312,14 +315,17 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  overflow: auto;
+  /* Không cuộn ngang trong ô sửa: dòng dài tự xuống dòng theo khung. */
+  overflow-x: hidden;
+  overflow-y: auto;
   resize: none;
   outline: none;
   border: 1px dashed var(--edu-blue);
   border-radius: 0;
   background: rgba(255, 255, 255, 0.94);
   color: #1d2327;
-  white-space: pre;
+  white-space: pre-wrap;
+  word-break: break-word;
   user-select: text;
   -webkit-user-select: text;
   pointer-events: auto;
