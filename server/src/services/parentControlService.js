@@ -23,6 +23,7 @@ export const DEFAULT_CONTROLS = {
   curfewStart: "21:00",
   curfewEnd: "06:00",
   dailyLimitMinutes: 0,
+  blockedSubjects: [],
 };
 
 async function requireLinked(parentId, studentId) {
@@ -37,6 +38,7 @@ function publicControls(doc) {
     curfewStart: doc.curfewStart || DEFAULT_CONTROLS.curfewStart,
     curfewEnd: doc.curfewEnd || DEFAULT_CONTROLS.curfewEnd,
     dailyLimitMinutes: Number(doc.dailyLimitMinutes) || 0,
+    blockedSubjects: Array.isArray(doc.blockedSubjects) ? doc.blockedSubjects : [],
     updatedAt: doc.updatedAt || null,
   };
 }
@@ -62,6 +64,9 @@ export async function setChildControls(parentId, studentId, data = {}) {
   if (dailyLimitMinutes < 0) dailyLimitMinutes = 0;
   if (dailyLimitMinutes > 24 * 60) dailyLimitMinutes = 24 * 60;
 
+  const blockedSubjects = Array.isArray(data.blockedSubjects)
+    ? [...new Set(data.blockedSubjects.map((x) => String(x || "").trim()).filter(Boolean))].slice(0, 50)
+    : [];
   const now = new Date().toISOString();
   const existing = await getCollection(COLLECTION).findOne({ studentId });
   const doc = {
@@ -72,6 +77,7 @@ export async function setChildControls(parentId, studentId, data = {}) {
     curfewStart,
     curfewEnd,
     dailyLimitMinutes,
+    blockedSubjects,
     updatedAt: now,
   };
   await getCollection(COLLECTION).updateOne(
@@ -155,4 +161,10 @@ export async function getPlayGate(studentId) {
     };
   }
   return { blocked: false, reason: null, message: "", controls, playedMinutesToday, remainingMinutes };
+}
+
+/** Danh mục môn học phụ huynh đã chặn cho học sinh (lọc danh sách game). */
+export async function getBlockedSubjects(studentId) {
+  const doc = await getCollection(COLLECTION).findOne({ studentId });
+  return Array.isArray(doc?.blockedSubjects) ? doc.blockedSubjects : [];
 }

@@ -1,6 +1,8 @@
 import { Router } from "express";
 import { authenticate, requireRoles } from "../middleware/auth.js";
-import { createUser, listUsers, removeUser, removeUsersBulk, BULK_DELETE_MAX_IDS, resetPassword, updateUserRole, updateUser } from "../services/authService.js";
+import { createUser, listUsers, removeUser, removeUsersBulk, BULK_DELETE_MAX_IDS, resetPassword, updateUserRole, updateUser, setUserSuspended } from "../services/authService.js";
+import { importUsers } from "../services/userImportService.js";
+import { revokeAllForUser } from "../services/refreshTokenService.js";
 import { seedSampleStudents, cleanupSampleData } from "../services/studentSeed.js";
 import { getCheckinStatus, performCheckin } from "../services/checkinService.js";
 import * as petService from "../services/petService.js";
@@ -305,6 +307,44 @@ router.post("/cleanup-sample-students", requireRoles("admin"), async (req, res) 
       `Đã xóa ${result.deletedStudents} học sinh mẫu và ${result.deletedClasses} lớp mẫu`);
   } catch (e) {
     audit({ req, action: AUDIT.SEED_RUN, target: "users/cleanup-sample-students", result: "fail", message: e.message }).catch(() => {});
+    sendError(res, e.message, 400);
+  }
+});
+
+// Nhập người dùng hàng loạt từ CSV (client đã đọc file thành mảng dòng).
+// Chỉ admin. Trả { created: [{name, username, password, role, className}],
+// errors: [{line, name, message}], total } để giao diện hiện bảng tài khoản
+// vừa tạo cho giáo viên phát. Audit chỉ ghi số đếm, không ghi mật khẩu.
+router.post("/import", requireRoles("admin"), async (req, res) => {
+  try {
+    const result = await importUsers(req.body?.rows, {
+      defaultPassword: String(req.body?.defaultPassword || "123456"),
+    });
+    audit({
+      req, action: AUDIT.USER_CREATE, target: "users/import",
+      message: `Nhập CSV: tạo ${result.created.length}/${result.total} tài khoản, ${result.errors.length} dòng lỗi/cảnh báo`,
+    }).catch(() => {});
+    sendSuccess(res, result, `Đã nhập ${result.created.length}/${result.total} tài khoản`);
+  } catch (e) {
+    sendError(res, e.message, e.status || 400);
+  }
+});
+
+// Khoá/mở tài khoản tạm thời. Admin khoá được mọi tài khoản (trừ chính
+// mình); giáo viên chỉ khoá học sinh. Khoá xong thu hồi mọi phiên đăng
+// nhập để tài khoản đang online cũng bị đăng xuất ở lần refresh kế.
+router.patch("/:id/suspend", requireRoles("teacher", "admin"), async (req, res) => {
+  try {
+    if (req.params.id === req.user.sub) return sendError(res, "Không thể tự khoá tài khoản của mình", 400);
+    const suspended = !!req.body?.suspended;
+    const result = await setUserSuspended(req.params.id, suspended, req.body?.reason);
+    if (suspended) await revokeAllForUser(req.params.id).catch(() => {});
+    audit({
+      req, action: AUDIT.USER_UPDATE, target: result.username || req.params.id,
+      message: suspended ? "Khoá tài khoản tạm thời" : "Mở khoá tài khoản",
+    }).catch(() => {});
+    sendSuccess(res, result, suspended ? "Đã khoá tài khoản" : "Đã mở khoá tài khoản");
+  } catch (e) {
     sendError(res, e.message, 400);
   }
 });

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Database, Dices, Download, KeyRound, Pencil, RefreshCw, Trash2 } from 'lucide-react'
+import { Ban, Database, Dices, Download, KeyRound, Pencil, RefreshCw, Trash2, Unlock, Upload } from 'lucide-react'
 import { userService } from '../../services/api.js'
 import { hasPermission, getRoleLabel, ROLES } from '../../config/roles.js'
 import { BulkDeleteBar, Checkbox, GhostButton, GridCard, IconButton, ManagementHeader, ManagementTable, ConfirmModal, FormModal, Modal, PrimaryButton } from '../../components/ui'
@@ -31,6 +31,57 @@ const rolePillCls = (role) =>
   role === "admin" ? "bg-pink/15 text-pink border-pink/30"
     : role === "teacher" ? "bg-ticket/15 text-ticket border-ticket/30"
       : "bg-teal/15 text-teal border-teal/30";
+
+// ── Nhập CSV: đọc file ở client (Excel lưu dạng CSV), khớp cột theo tên
+// tiêu đề tiếng Việt/Anh, gửi mảng dòng lên server tạo tài khoản.
+const CSV_COLUMNS = {
+  name: ["họ tên", "ho ten", "họ và tên", "name", "tên"],
+  username: ["tên đăng nhập", "ten dang nhap", "username", "tài khoản"],
+  email: ["email"],
+  password: ["mật khẩu", "mat khau", "password"],
+  role: ["vai trò", "vai tro", "role"],
+  classCode: ["lớp", "lop", "mã lớp", "ma lop", "class", "classcode"],
+  gender: ["giới tính", "gioi tinh", "gender"],
+};
+const ROLE_ALIASES = { "học sinh": "student", "hoc sinh": "student", "giáo viên": "teacher", "giao vien": "teacher", "phụ huynh": "parent", "phu huynh": "parent", "quản trị": "admin", "quan tri": "admin" };
+
+function parseCsv(text) {
+  const clean = text.replace(/^\uFEFF/, "");
+  const firstLine = clean.split(/\r?\n/)[0] || "";
+  const delim = (firstLine.match(/;/g) || []).length > (firstLine.match(/,/g) || []).length ? ";" : ",";
+  const rows = [];
+  let row = [], cell = "", quoted = false;
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean[i];
+    if (quoted) {
+      if (ch === '"') { if (clean[i + 1] === '"') { cell += '"'; i++; } else quoted = false; }
+      else cell += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === delim) { row.push(cell); cell = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && clean[i + 1] === "\n") i++;
+      row.push(cell); cell = "";
+      if (row.some((c) => c.trim())) rows.push(row);
+      row = [];
+    } else cell += ch;
+  }
+  row.push(cell);
+  if (row.some((c) => c.trim())) rows.push(row);
+  if (rows.length < 2) return [];
+  const headers = rows[0].map((h) => h.trim().toLowerCase());
+  const colIndex = {};
+  for (const [field, aliases] of Object.entries(CSV_COLUMNS)) {
+    const idx = headers.findIndex((h) => aliases.includes(h));
+    if (idx >= 0) colIndex[field] = idx;
+  }
+  if (colIndex.name === undefined) return null;
+  return rows.slice(1).map((r) => {
+    const out = {};
+    for (const [field, idx] of Object.entries(colIndex)) out[field] = (r[idx] || "").trim();
+    if (out.role) out.role = ROLE_ALIASES[out.role.toLowerCase()] || out.role.toLowerCase();
+    return out;
+  }).filter((r) => r.name);
+}
 
 export default function UserManagement({ user, showToast }) {
   const [users, setUsers] = useState(null);
@@ -187,6 +238,77 @@ export default function UserManagement({ user, showToast }) {
     } finally { setExporting(false); }
   };
 
+  // Nhập CSV hàng loạt (chỉ admin): chọn file → xem trước số dòng → nhập →
+  // hiện bảng tài khoản vừa tạo kèm mật khẩu để phát cho học sinh.
+  const [importOpen, setImportOpen] = useState(false);
+  const [importRows, setImportRows] = useState(null);
+  const [importFileName, setImportFileName] = useState("");
+  const [importing, setImporting] = useState(false);
+  const [importResult, setImportResult] = useState(null);
+  const [importError, setImportError] = useState("");
+  const onImportFile = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setImportError(""); setImportResult(null);
+    try {
+      const rows = parseCsv(await file.text());
+      if (rows === null) { setImportError("File thiếu cột Họ tên. Tải file mẫu để xem đúng định dạng."); return; }
+      if (!rows.length) { setImportError("File không có dòng dữ liệu nào."); return; }
+      setImportRows(rows);
+      setImportFileName(file.name);
+    } catch {
+      setImportError("Không đọc được file. Hãy lưu Excel dạng CSV (UTF-8) rồi thử lại.");
+    }
+  };
+  const doImport = async () => {
+    if (!importRows?.length) return;
+    setImporting(true); setImportError("");
+    try {
+      const r = await userService.importUsers(importRows, "123456");
+      setImportResult(r);
+      setImportRows(null);
+      load();
+    } catch (err) {
+      setImportError(err.message || "Nhập CSV thất bại");
+    } finally { setImporting(false); }
+  };
+  const downloadImportTemplate = () => {
+    const csv = "\uFEFFHọ tên,Tên đăng nhập,Email,Mật khẩu,Vai trò,Lớp,Giới tính\r\nNguyễn Văn An,,,,Học sinh,11N2,Nam\r\nTrần Thị Bình,,,,Học sinh,11N2,Nữ\r\n";
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = "mau-nhap-hoc-sinh.csv"; a.click();
+    URL.revokeObjectURL(url);
+  };
+  const copyImportResult = () => {
+    const lines = (importResult?.created || []).map((u) => `${u.name}\t${u.username}\t${u.password}\t${u.className || ""}`);
+    navigator.clipboard?.writeText(lines.join("\n")).then(
+      () => showToast("Đã sao chép danh sách tài khoản", "success"),
+      () => showToast("Không sao chép được, hãy chọn và copy thủ công", "error"),
+    );
+  };
+
+  // Khoá/mở tài khoản tạm thời.
+  const askToggleSuspend = (u) => {
+    const suspended = !u.suspendedAt;
+    askConfirm({
+      title: suspended ? "Khoá tài khoản" : "Mở khoá tài khoản",
+      message: suspended
+        ? `Khoá tạm thời "${u.name}" (${u.username})? Tài khoản sẽ không đăng nhập được và bị đăng xuất khỏi mọi thiết bị. Dữ liệu vẫn giữ nguyên, mở khoá là dùng lại bình thường.`
+        : `Mở khoá cho "${u.name}" (${u.username}) để đăng nhập lại bình thường?`,
+      confirmLabel: suspended ? "Khoá ngay" : "Mở khoá",
+      onConfirm: async () => {
+        try {
+          await userService.setSuspended(u.id, suspended);
+          showToast(suspended ? `Đã khoá ${u.username}` : `Đã mở khoá ${u.username}`, "success");
+          load();
+        } catch (err) {
+          showToast(err.message || "Thao tác thất bại", "error");
+        }
+      },
+    });
+  };
+
   const openCreate = () => { setForm({ username: "", password: "", name: "", email: "", role: "student" }); setError(null); setModalOpen(true); };
   const closeModal = () => { setModalOpen(false); setError(null); };
   const onChange = (name, val) => { setForm(f => ({ ...f, [name]: val })); setError(null); };
@@ -332,6 +454,11 @@ export default function UserManagement({ user, showToast }) {
             <Trash2 className="w-4 h-4" /> {cleaning ? "Đang xóa…" : "Xóa lớp mẫu + học sinh mẫu"}
           </GhostButton>
         )}
+        {canSeed && (
+          <GhostButton className="inline-flex items-center gap-2 !px-4 !py-2.5 text-sm" onClick={() => { setImportOpen(true); setImportResult(null); setImportRows(null); setImportError(""); }}>
+            <Upload className="w-4 h-4" /> Nhập CSV
+          </GhostButton>
+        )}
         <GhostButton className="inline-flex items-center gap-2 !px-4 !py-2.5 text-sm" onClick={exportCsv} disabled={exporting}>
           <Download className="w-4 h-4" /> {exporting ? "Đang xuất…" : "Xuất CSV"}
         </GhostButton>
@@ -367,13 +494,14 @@ export default function UserManagement({ user, showToast }) {
             if (isAdmin && u.id !== "user-001") actions.push({ label: "Sửa", icon: <Pencil />, onClick: () => openEdit(u), tone: "blue" });
             if (isAdmin && u.id !== "user-001") actions.push({ label: "Vai trò", icon: <RefreshCw />, onClick: () => openRoleChange(u), tone: "muted" });
             actions.push({ label: "Mật khẩu", icon: <KeyRound />, onClick: () => openReset(u), tone: "muted" });
+            if (u.id !== "user-001") actions.push({ label: u.suspendedAt ? "Mở khoá" : "Khoá", icon: u.suspendedAt ? <Unlock /> : <Ban />, onClick: () => askToggleSuspend(u), tone: u.suspendedAt ? "blue" : "red" });
             if (isAdmin || u.role !== "admin") actions.push({ label: "Xoá", icon: <Trash2 />, onClick: () => confirmRemove(u), tone: "red" });
           }
           return (
             <GridCard
               key={u.id}
               title={u.name}
-              badge={{ label: getRoleLabel(u.role), tone }}
+              badge={{ label: u.suspendedAt ? `${getRoleLabel(u.role)} · Đã khoá` : getRoleLabel(u.role), tone: u.suspendedAt ? "red" : tone }}
               mono={u.username}
               description={u.email || undefined}
               media={(
@@ -397,7 +525,9 @@ export default function UserManagement({ user, showToast }) {
                 <Checkbox checked={sel.isSelected(u.id)} onChange={() => sel.toggle(u.id)} />
               </td>
             )}
-            <td className="px-5 py-3 font-body text-ink">{u.name}</td>
+            <td className="px-5 py-3 font-body text-ink">{u.name}
+              {u.suspendedAt && <span className="ml-2 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200">Đã khoá</span>}
+            </td>
             <td className="px-5 py-3">
               {u.generatedPassword ? (
                 <code
@@ -440,6 +570,9 @@ export default function UserManagement({ user, showToast }) {
                     <IconButton title="Đổi vai trò" onClick={() => openRoleChange(u)}><RefreshCw /></IconButton>
                   )}
                   <IconButton title="Đổi mật khẩu" onClick={() => openReset(u)}><KeyRound /></IconButton>
+                  {u.id !== "user-001" && (
+                    <IconButton title={u.suspendedAt ? "Mở khoá tài khoản" : "Khoá tài khoản tạm thời"} tone={u.suspendedAt ? undefined : "danger"} onClick={() => askToggleSuspend(u)}>{u.suspendedAt ? <Unlock /> : <Ban />}</IconButton>
+                  )}
                   {(isAdmin || u.role !== "admin") && (
                     <IconButton title="Xóa tài khoản" tone="danger" onClick={() => confirmRemove(u)}><Trash2 /></IconButton>
                   )}
@@ -572,6 +705,91 @@ export default function UserManagement({ user, showToast }) {
                 className="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-violet-500 text-white text-sm font-semibold shadow hover:shadow-md transition disabled:opacity-50">
                 {editSaving ? "Đang lưu..." : "Lưu"}
               </button>
+            </div>
+          </div>
+        </Modal>
+      )}
+      {importOpen && (
+        <Modal onClose={() => setImportOpen(false)}>
+          <div className="note-card p-6 w-full max-w-2xl mx-auto anim-pop bg-paper2 max-h-[85vh] overflow-y-auto">
+            <h3 className="font-display text-lg text-ink mb-1">Nhập người dùng từ CSV</h3>
+            <p className="text-sm text-[#8A7C63] mb-4">
+              File CSV (Excel: Lưu dạng CSV UTF-8) có cột <b>Họ tên</b> bắt buộc; các cột Tên đăng nhập, Email,
+              Mật khẩu, Vai trò, Lớp, Giới tính tuỳ chọn. Để trống tên đăng nhập sẽ tự sinh từ họ tên,
+              mật khẩu trống mặc định <b>123456</b>, lớp khớp theo mã hoặc tên lớp.
+            </p>
+            {!importResult && (
+              <div className="flex flex-wrap items-center gap-3 mb-4">
+                <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-violet-500 text-white text-sm font-semibold cursor-pointer">
+                  <Upload className="w-4 h-4" /> Chọn file CSV
+                  <input type="file" accept=".csv,text/csv" className="hidden" onChange={onImportFile} />
+                </label>
+                <button onClick={downloadImportTemplate} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-ink/10 text-sm text-[#8A7C63] hover:bg-ink/5 transition">
+                  <Download className="w-4 h-4" /> Tải file mẫu
+                </button>
+                {importRows && <span className="text-sm text-ink">{importFileName}: <b>{importRows.length} dòng</b> sẵn sàng nhập</span>}
+              </div>
+            )}
+            {importRows && !importResult && (
+              <div className="max-h-48 overflow-y-auto border border-ink/10 rounded-2xl mb-4">
+                <table className="w-full text-sm">
+                  <thead><tr className="text-left text-[#8A7C63] border-b border-ink/10">
+                    <th className="px-3 py-2">Họ tên</th><th className="px-3 py-2">Tên đăng nhập</th><th className="px-3 py-2">Lớp</th><th className="px-3 py-2">Vai trò</th>
+                  </tr></thead>
+                  <tbody>
+                    {importRows.slice(0, 50).map((r, i) => (
+                      <tr key={i} className="border-b border-ink/5 last:border-0">
+                        <td className="px-3 py-1.5">{r.name}</td>
+                        <td className="px-3 py-1.5 font-mono text-xs">{r.username || "(tự sinh)"}</td>
+                        <td className="px-3 py-1.5">{r.classCode || "—"}</td>
+                        <td className="px-3 py-1.5">{getRoleLabel(r.role || "student")}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {importRows.length > 50 && <p className="px-3 py-2 text-xs text-[#8A7C63]">…và {importRows.length - 50} dòng nữa</p>}
+              </div>
+            )}
+            {importResult && (
+              <div className="mb-4">
+                <p className="text-sm text-ink mb-2">Đã tạo <b>{importResult.created.length}/{importResult.total}</b> tài khoản{importResult.errors.length ? `, ${importResult.errors.length} dòng lỗi/cảnh báo` : ""}.</p>
+                {importResult.created.length > 0 && (
+                  <>
+                    <div className="max-h-56 overflow-y-auto border border-ink/10 rounded-2xl mb-2">
+                      <table className="w-full text-sm">
+                        <thead><tr className="text-left text-[#8A7C63] border-b border-ink/10">
+                          <th className="px-3 py-2">Họ tên</th><th className="px-3 py-2">Tên đăng nhập</th><th className="px-3 py-2">Mật khẩu</th><th className="px-3 py-2">Lớp</th>
+                        </tr></thead>
+                        <tbody>
+                          {importResult.created.map((u, i) => (
+                            <tr key={i} className="border-b border-ink/5 last:border-0">
+                              <td className="px-3 py-1.5">{u.name}</td>
+                              <td className="px-3 py-1.5 font-mono text-xs">{u.username}</td>
+                              <td className="px-3 py-1.5 font-mono text-xs">{u.password}</td>
+                              <td className="px-3 py-1.5">{u.className || "—"}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <button onClick={copyImportResult} className="text-sm font-semibold text-ticket hover:underline">Sao chép danh sách tài khoản</button>
+                  </>
+                )}
+                {importResult.errors.length > 0 && (
+                  <ul className="mt-3 space-y-1 text-sm text-red-600 max-h-32 overflow-y-auto">
+                    {importResult.errors.map((e, i) => <li key={i}>Dòng {e.line}{e.name ? ` (${e.name})` : ""}: {e.message}</li>)}
+                  </ul>
+                )}
+              </div>
+            )}
+            {importError && <p className="text-sm text-red-500 mb-3">{importError}</p>}
+            <div className="flex gap-3">
+              <button onClick={() => setImportOpen(false)} className="flex-1 px-4 py-2.5 rounded-2xl border border-ink/10 text-sm text-[#8A7C63] hover:bg-ink/5 transition">Đóng</button>
+              {!importResult && (
+                <button onClick={doImport} disabled={importing || !importRows?.length} className="flex-1 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-violet-500 text-white text-sm font-semibold shadow disabled:opacity-50">
+                  {importing ? "Đang nhập..." : `Nhập ${importRows?.length || 0} tài khoản`}
+                </button>
+              )}
             </div>
           </div>
         </Modal>

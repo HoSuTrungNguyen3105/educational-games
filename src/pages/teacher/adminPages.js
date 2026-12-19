@@ -48,6 +48,7 @@ export const ADMIN_PAGE_IMPORTERS = {
   'admin-notifications': () => import('./NotificationCenterPage.jsx'),
   'admin-student-alerts': () => import('./StudentAlertsPage.jsx'),
   'admin-attendance': () => import('./AttendanceManagement.jsx'),
+  'admin-contact-book': () => import('./ContactBookPage.jsx'),
   'admin-ai-analysis': () => import('./AiStudentAnalysisPage.jsx'),
   'admin-ai-history': () => import('./AiChatHistoryPage.jsx'),
   'admin-ai-manage': () => import('./AiManagementPage.jsx'),

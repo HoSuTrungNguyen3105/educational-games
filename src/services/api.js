@@ -681,6 +681,10 @@ export const userService = {
   async resetPassword(id, newPassword) { return apiFetch(`/api/users/${encodeURIComponent(id)}/reset-password`, { method: "PATCH", body: { newPassword } }); },
   async updateRole(id, role) { return apiFetch(`/api/users/${encodeURIComponent(id)}/role`, { method: "PATCH", body: { role } }); },
   async update(id, data) { return apiFetch(`/api/users/${encodeURIComponent(id)}`, { method: "PATCH", body: data }); },
+  /** Nhập hàng loạt từ CSV (chỉ admin): rows đã đọc ở client. */
+  async importUsers(rows, defaultPassword) { return apiFetch("/api/users/import", { method: "POST", body: { rows, defaultPassword } }); },
+  /** Khoá/mở tài khoản tạm thời. */
+  async setSuspended(id, suspended, reason) { return apiFetch(`/api/users/${encodeURIComponent(id)}/suspend`, { method: "PATCH", body: { suspended, reason } }); },
 };
 
 export const leaderboardService = {
@@ -870,6 +874,10 @@ export const classService = {
   /** Đặt lại mật khẩu toàn bộ học sinh của lớp. payload { mode: "shared"|"random", password? }.
    *  Trả { count, students: [{ username, name, password }] }. */
   async resetStudentPasswords(id, payload) { return apiFetch(`/api/classes/${id}/reset-student-passwords`, { method: "POST", body: payload }); },
+  /** Chuyển năm học: tạo lớp mới + chuyển toàn bộ học sinh + lưu trữ lớp cũ. */
+  async promote(id, payload) { return apiFetch(`/api/classes/${id}/promote`, { method: "POST", body: payload }); },
+  /** Báo cáo tổng hợp lớp (điểm bài tập + điểm danh) để xuất Excel. */
+  async report(id) { return apiFetch(`/api/classes/${id}/report`); },
 };
 
 export const heatmapService = {

@@ -56,12 +56,14 @@ import automationRouter from "./routes/automation.js";
 import novelsRouter from "./routes/novels.js";
 import branchingNovelsRouter from "./routes/branchingNovels.js";
 import parentsRouter from "./routes/parents.js";
+import contactBookRouter from "./routes/contactBook.js";
 import pagesRouter from "./routes/pages.js";
 import lessonsRouter from "./routes/lessons.js";
 import documentsRouter from "./routes/documents.js";
 import homeRouter from "./routes/home.js";
 import systemRouter, { publicRouter as publicConfigRouter } from "./routes/system.js";
 import * as reminderService from "./services/reminderService.js";
+import * as scheduledBroadcastService from "./services/scheduledBroadcastService.js";
 import * as eventService from "./services/eventService.js";
 import * as parentNotifyService from "./services/parentNotifyService.js";
 import * as petService from "./services/petService.js";
@@ -221,6 +223,7 @@ app.use("/api/novels", novelsRouter);
 app.use("/api/branching-novels", branchingNovelsRouter);
 // Phụ huynh: đăng ký tài khoản parent, liên kết con bằng mã, báo cáo học tập.
 app.use("/api/parents", parentsRouter);
+app.use("/api/contact-book", contactBookRouter);
 // Trang HTML tĩnh (vd trang chúc mừng sinh nhật): đọc công khai theo slug,
 // ghi chỉ giáo viên/admin — nội dung HTML lưu ở storage, Mongo giữ htmlUrl.
 app.use("/api/pages", pagesRouter);
@@ -317,6 +320,16 @@ setInterval(() => {
   });
 }, 60000);
 console.log("[EventScheduler] Started — checking every 60s");
+
+// ── Background scheduler: hẹn giờ gửi thông báo ──
+// Quét mỗi 30 giây các lượt hẹn đã tới giờ (scheduledBroadcastService tự
+// chiếm lượt trước khi gửi để không gửi trùng; lặp hằng tuần tự dời lịch).
+setInterval(() => {
+  scheduledBroadcastService.processDueScheduledBroadcasts().catch((e) => {
+    console.error("[ScheduledBroadcastScheduler] Error:", e.message);
+  });
+}, 30000);
+console.log("[ScheduledBroadcastScheduler] Started — checking every 30s");
 
 // ── Background scheduler: nhắc phụ huynh bài tập của con sắp hết hạn ──
 // Quét mỗi 10 phút: bài ACTIVE tới hạn trong 24 giờ mà con chưa nộp →

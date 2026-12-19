@@ -355,6 +355,22 @@ export async function cleanupUserRelatedData(id) {
   }
 }
 
+/**
+ * Khoá/mở tài khoản tạm thời (Nguyên giao 2026-12-20): khoá thì đăng nhập
+ * bị chặn 403 và mọi refresh token bị thu hồi ở route; dữ liệu giữ nguyên,
+ * mở khoá là dùng lại bình thường. Không khoá tài khoản quản trị mặc định.
+ */
+export async function setUserSuspended(userId, suspended, reason = "") {
+  const user = await getCollection(COLLECTION).findOne({ id: userId });
+  if (!user) throw new Error("Không tìm thấy người dùng");
+  if (suspended && user.id === "user-001") throw new Error("Không thể khoá tài khoản quản trị mặc định");
+  const updates = suspended
+    ? { suspendedAt: new Date().toISOString(), suspendedReason: String(reason || "").slice(0, 200) }
+    : { suspendedAt: null, suspendedReason: null };
+  await getCollection(COLLECTION).updateOne({ id: userId }, { $set: updates });
+  return { id: userId, username: user.username, suspended: !!suspended };
+}
+
 export async function removeUser(id) {
   if (id === "user-001") throw new Error("Không thể xóa tài khoản quản trị mặc định");
   await cleanupUserRelatedData(id);

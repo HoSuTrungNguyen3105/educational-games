@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useCallback } from "react";
-import { BellRing, Send, History, Search, X, Trash2 } from "lucide-react";
+import { BellRing, Send, History, Search, X, Trash2, Clock } from "lucide-react";
 import { useUserSearch, ROLE_LABELS } from "../../hooks/useUserSearch.js";
 import { classService } from "../../services/api.js";
 import { adminNotifyApi } from "../../services/adminNotifyApi.js";
@@ -34,7 +34,8 @@ export default function NotificationCenterPage({ showToast }) {
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [form, setForm] = useState({ audience: "class-students", classId: "", title: "", message: "", link: "" });
+  const [form, setForm] = useState({ audience: "class-students", classId: "", title: "", message: "", link: "", scheduleAt: "", repeat: "none" });
+  const [scheduled, setScheduled] = useState([]);
   const [busy, setBusy] = useState(false);
   const [recipients, setRecipients] = useState([]);
   const userSearch = useUserSearch();
@@ -48,10 +49,12 @@ export default function NotificationCenterPage({ showToast }) {
     setLoading(true);
     setError("");
     try {
-      const [cls, hist] = await Promise.all([
+      const [cls, hist, sched] = await Promise.all([
         classService.list().catch(() => []),
         adminNotifyApi.listBroadcasts(),
+        adminNotifyApi.listScheduled().catch(() => []),
       ]);
+      setScheduled(Array.isArray(sched) ? sched : []);
       const list = Array.isArray(cls) ? cls : cls?.items || [];
       setClasses(list);
       setHistory(Array.isArray(hist) ? hist : []);
@@ -103,24 +106,45 @@ export default function NotificationCenterPage({ showToast }) {
     }
   }
 
+  async function cancelScheduled(item) {
+    try {
+      await adminNotifyApi.cancelScheduled(item.id);
+      setScheduled((list) => list.filter((x) => x.id !== item.id));
+      if (showToast) showToast("Đã huỷ lịch gửi", "success");
+    } catch (err) {
+      if (showToast) showToast(err.message || "Huỷ lịch gửi thất bại", "error");
+    }
+  }
+
   async function submit(e) {
     e.preventDefault();
     setBusy(true);
     setFormError("");
     try {
-      const record = await adminNotifyApi.sendBroadcast({
+      const payload = {
         audience: form.audience,
         classId: audience?.needsClass ? form.classId : undefined,
         recipientUserIds: audience?.needsUser ? recipients.map((u) => u.id) : undefined,
         title: form.title.trim(),
         message: form.message.trim(),
         link: form.link.trim() || undefined,
-      });
-      if (showToast) showToast(`Đã gửi thông báo tới ${record.sentCount} người`, "success");
-      setForm((f) => ({ ...f, title: "", message: "", link: "" }));
+      };
+      if (form.scheduleAt) {
+        const item = await adminNotifyApi.scheduleBroadcast({
+          ...payload,
+          sendAt: new Date(form.scheduleAt).toISOString(),
+          repeat: form.repeat,
+        });
+        if (showToast) showToast(`Đã hẹn gửi lúc ${new Date(item.sendAt).toLocaleString("vi-VN")}${item.repeat === "weekly" ? " (lặp hằng tuần)" : ""}`, "success");
+        setScheduled((list) => [...list, item].sort((a, b) => a.sendAt.localeCompare(b.sendAt)));
+      } else {
+        const record = await adminNotifyApi.sendBroadcast(payload);
+        if (showToast) showToast(`Đã gửi thông báo tới ${record.sentCount} người`, "success");
+        setHistory((h) => [record, ...h]);
+      }
+      setForm((f) => ({ ...f, title: "", message: "", link: "", scheduleAt: "", repeat: "none" }));
       setRecipients([]);
       userSearch.reset();
-      setHistory((h) => [record, ...h]);
     } catch (err) {
       setFormError(err.message || "Gửi thông báo thất bại.");
     } finally {
@@ -260,6 +284,30 @@ export default function NotificationCenterPage({ showToast }) {
           />
         </div>
 
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label className={labelCls}>Hẹn giờ gửi (để trống = gửi ngay)</label>
+            <input
+              type="datetime-local"
+              value={form.scheduleAt}
+              onChange={(e) => setForm({ ...form, scheduleAt: e.target.value })}
+              className={inputCls}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Lặp lại</label>
+            <select
+              value={form.repeat}
+              onChange={(e) => setForm({ ...form, repeat: e.target.value })}
+              disabled={!form.scheduleAt}
+              className={inputCls}
+            >
+              <option value="none">Không lặp</option>
+              <option value="weekly">Hằng tuần (cùng giờ, cùng thứ)</option>
+            </select>
+          </div>
+        </div>
+
         {formError && (
           <p className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold">{formError}</p>
         )}
@@ -268,9 +316,42 @@ export default function NotificationCenterPage({ showToast }) {
           disabled={busy || (audience?.needsClass && !form.classId) || (audience?.needsUser && recipients.length === 0)}
           className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#3B82F6] text-white text-sm font-bold rounded-full hover:bg-[#2563EB] transition-colors disabled:opacity-50"
         >
-          <Send className="w-4 h-4" /> {busy ? "Đang gửi..." : "Gửi thông báo"}
+          <Send className="w-4 h-4" /> {busy ? "Đang xử lý..." : form.scheduleAt ? "Hẹn giờ gửi" : "Gửi thông báo"}
         </button>
       </form>
+
+      {scheduled.length > 0 && (
+        <div className={`${cardCls} p-5`}>
+          <h2 className="font-bold text-[#1E293B] flex items-center gap-2 mb-3">
+            <Clock className="w-4 h-4 text-slate-400" /> Đang hẹn giờ ({scheduled.length})
+          </h2>
+          <div className="divide-y divide-slate-100">
+            {scheduled.map((item) => (
+              <div key={item.id} className="py-3 flex gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-semibold text-sm text-[#1E293B]">{item.payload?.title}</p>
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">
+                      {AUDIENCE_LABEL[item.payload?.audience] || item.payload?.audience}
+                    </span>
+                    <span className="text-[11px] font-semibold text-slate-400">
+                      Gửi lúc {new Date(item.sendAt).toLocaleString("vi-VN")}{item.repeat === "weekly" ? " · lặp hằng tuần" : ""}
+                    </span>
+                  </div>
+                  <p className="text-sm text-slate-500 mt-0.5 whitespace-pre-wrap">{item.payload?.message}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => cancelScheduled(item)}
+                  className="shrink-0 self-start px-3 py-1.5 rounded-full bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100"
+                >
+                  Huỷ lịch
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className={`${cardCls} p-5`}>
         <div className="flex flex-wrap items-center gap-2 mb-3">

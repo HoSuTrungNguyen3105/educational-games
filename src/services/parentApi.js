@@ -93,7 +93,59 @@ export const parentApi = {
   async approveFriendRequest(studentId, requestId) {
     return apiFetch(`/parents/children/${studentId}/friend-requests/${requestId}/approve`, { method: "POST" });
   },
+  // ── Sổ liên lạc điện tử (đợt 20/12/2026) ──
+  async childAttendance(studentId, month) {
+    const q = month ? `?month=${encodeURIComponent(month)}` : "";
+    return apiFetch(`/contact-book/children/${studentId}/attendance${q}`);
+  },
+  async createLeaveRequest(studentId, data) {
+    return apiFetch(`/contact-book/children/${studentId}/leave-requests`, { method: "POST", body: data });
+  },
+  async myLeaveRequests() {
+    return apiFetch("/contact-book/leave-requests") || [];
+  },
+  async childComments(studentId) {
+    return apiFetch(`/contact-book/children/${studentId}/comments`) || [];
+  },
+  async childMessages(studentId) {
+    return apiFetch(`/contact-book/children/${studentId}/messages`) || [];
+  },
+  async childGoals(studentId) {
+    return apiFetch(`/contact-book/children/${studentId}/goals`) || [];
+  },
+  async createGoal(studentId, data) {
+    return apiFetch(`/contact-book/children/${studentId}/goals`, { method: "POST", body: data });
+  },
+  async deleteGoal(goalId) {
+    return apiFetch(`/contact-book/goals/${encodeURIComponent(goalId)}`, { method: "DELETE" });
+  },
+  async childLoginHistory(studentId) {
+    return apiFetch(`/contact-book/children/${studentId}/login-history`) || [];
+  },
+  async revokeChildSessions(studentId) {
+    return apiFetch(`/contact-book/children/${studentId}/revoke-sessions`, { method: "POST", body: {} });
+  },
+  async sendChildMessage(studentId, content) {
+    return apiFetch(`/contact-book/children/${studentId}/messages`, { method: "POST", body: { content } });
+  },
   async rejectFriendRequest(studentId, requestId) {
     return apiFetch(`/parents/children/${studentId}/friend-requests/${requestId}/reject`, { method: "POST" });
+  },
+};
+
+// Phía giáo viên/admin của sổ liên lạc.
+export const contactBookApi = {
+  async leaveRequests() { return apiFetch("/contact-book/leave-requests") || []; },
+  async decideLeave(id, approve) {
+    return apiFetch(`/contact-book/leave-requests/${encodeURIComponent(id)}/decide`, { method: "PATCH", body: { approve } });
+  },
+  async inbox() { return apiFetch("/contact-book/inbox") || []; },
+  async studentMessages(studentId) { return apiFetch(`/contact-book/students/${studentId}/messages`) || []; },
+  async sendStudentMessage(studentId, content) {
+    return apiFetch(`/contact-book/students/${studentId}/messages`, { method: "POST", body: { content } });
+  },
+  async studentComments(studentId) { return apiFetch(`/contact-book/students/${studentId}/comments`) || []; },
+  async createComment(studentId, content) {
+    return apiFetch(`/contact-book/students/${studentId}/comments`, { method: "POST", body: { content } });
   },
 };

@@ -82,6 +82,13 @@ router.post("/login", async (req, res, next) => {
     // (/parent); quản trị + giáo viên qua trang Quản trị (/admin-login).
     // Client gửi `portal` theo trang đang đứng; không gửi (client cũ/API
     // trực tiếp) thì giữ hành vi cũ. Sai cổng → 403, KHÔNG cấp token.
+    // Tài khoản bị khoá tạm thời (admin/giáo viên khoá ở trang Người dùng):
+    // chặn cấp token dù mật khẩu đúng.
+    if (user.suspendedAt) {
+      audit({ req, action: AUDIT.LOGIN_FAIL, target: String(id).slice(0, 60), result: "fail", message: "Tài khoản đang bị khoá" }).catch(() => {});
+      return sendError(res, "Tài khoản của bạn đang bị khoá tạm thời. Vui lòng liên hệ giáo viên hoặc quản trị viên.", 403);
+    }
+
     const PORTAL_ROLES = {
       student: ["student"],
       parent: ["parent"],
@@ -107,6 +114,15 @@ router.post("/login", async (req, res, next) => {
     // Cho BFF: không set cookie, BFF tự quản lý session và cookie
     const refreshRaw = await issueRefreshToken(user, { meta: sessionMeta(req) });
     maybeSetRefreshCookie(res, refreshRaw, req);
+    // Lịch sử đăng nhập để phụ huynh xem con đăng nhập lúc nào/thiết bị nào
+    // (Nguyên giao 2026-12-20). Best-effort, không chặn đăng nhập.
+    getCollection("login_history").insertOne({
+      userId: user.id,
+      username: user.username,
+      at: new Date().toISOString(),
+      ip: req.ip || "",
+      ua: String(req.headers["user-agent"] || "").slice(0, 300),
+    }).catch(() => {});
     trackAction(user.id, "login", 1).catch(() => {});
     processTaskEvent(user.id, { type: "LOGIN" }).catch(() => {});
     audit({

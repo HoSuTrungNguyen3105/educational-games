@@ -13,6 +13,15 @@ export const adminNotifyApi = {
   async deleteBroadcasts(ids) {
     return apiFetch("/notifications/broadcasts", { method: "DELETE", body: { ids } });
   },
+  async scheduleBroadcast(data) {
+    return apiFetch("/notifications/scheduled", { method: "POST", body: data });
+  },
+  async listScheduled() {
+    return apiFetch("/notifications/scheduled") || [];
+  },
+  async cancelScheduled(id) {
+    return apiFetch(`/notifications/scheduled/${encodeURIComponent(id)}`, { method: "DELETE" });
+  },
   async studentAlerts() {
     return apiFetch("/stats/student-alerts");
   },

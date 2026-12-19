@@ -2,6 +2,7 @@ import { Router } from "express";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 import * as notificationService from "../services/notificationService.js";
 import * as broadcastService from "../services/broadcastService.js";
+import * as scheduledBroadcastService from "../services/scheduledBroadcastService.js";
 import * as userDeviceService from "../services/userDeviceService.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 
@@ -153,6 +154,32 @@ router.delete("/broadcasts", authenticate, requireRoles("teacher", "admin"), asy
     sendSuccess(res, result, `Đã xoá ${result.deletedBroadcasts} thông báo`);
   } catch (e) {
     return sendError(res, e.message || "Xoá thông báo thất bại", e.status || 400);
+  }
+});
+
+// ── Hẹn giờ gửi thông báo (Nguyên giao 2026-12-20) ──────────────────────
+router.post("/scheduled", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
+  try {
+    const item = await scheduledBroadcastService.scheduleBroadcast(req.user, req.body || {});
+    sendSuccess(res, item, "Đã hẹn giờ gửi thông báo");
+  } catch (e) {
+    return sendError(res, e.message || "Hẹn giờ thất bại", e.status || 400);
+  }
+});
+
+router.get("/scheduled", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
+  try {
+    sendSuccess(res, await scheduledBroadcastService.listScheduledBroadcasts(req.user));
+  } catch (e) {
+    return sendError(res, e.message || "Không tải được lịch gửi", e.status || 400);
+  }
+});
+
+router.delete("/scheduled/:id", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
+  try {
+    sendSuccess(res, await scheduledBroadcastService.cancelScheduledBroadcast(req.user, req.params.id), "Đã huỷ lịch gửi");
+  } catch (e) {
+    return sendError(res, e.message || "Huỷ lịch gửi thất bại", e.status || 400);
   }
 });
 

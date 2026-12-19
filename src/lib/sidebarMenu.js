@@ -3,7 +3,7 @@ import {
   House, MessageCircle, GraduationCap, Dices, Flame, CalendarRange, CalendarDays, Shirt, Scissors,
   Leaf, Image, Lock, PenLine, Sparkles, BrainCircuit, GitBranch, History, Cake, PawPrint, Sprout,
   Settings2, LifeBuoy, FileText, FilePenLine, LayoutTemplate, KeyRound, BellRing, TriangleAlert,
-  CalendarCheck,
+  CalendarCheck, NotebookPen,
 } from 'lucide-react'
 import { IconAdd, IconBell, IconFile, IconSettings, IconUsers } from '../components/ui/index.js'
 
@@ -53,6 +53,7 @@ export const SECTIONS = [
       m('notifications', 'Gửi thông báo', BellRing),
       m('student-alerts', 'Học sinh cần chú ý', TriangleAlert, 'reports.view'),
       m('attendance', 'Điểm danh lớp', CalendarCheck),
+      m('contact-book', 'Sổ liên lạc', NotebookPen),
       m('chat', 'Tin nhắn', MessageCircle, 'chat'),
       m('teacher-support', 'Hỗ trợ lớp', LifeBuoy, 'support.view', '/teacher-support'),
     ],
