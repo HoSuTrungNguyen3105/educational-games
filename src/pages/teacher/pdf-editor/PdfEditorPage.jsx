@@ -254,7 +254,6 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
     setPageIndex(0);
     setSelectedId(null);
     setEditingId(null);
-    setAnalysis(null);
     setEditTargets(null);
     setSrcFonts(null);
     srcFontsRef.current = null;
@@ -304,7 +303,6 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
       setPageInput("1");
       setSelectedId(null);
       setEditingId(null);
-      setAnalysis(null);
       setEditTargets(null);
       setSrcFonts(null);
       srcFontsRef.current = null;
