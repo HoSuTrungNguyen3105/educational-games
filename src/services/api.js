@@ -681,6 +681,10 @@ export const userService = {
   async resetPassword(id, newPassword) { return apiFetch(`/api/users/${encodeURIComponent(id)}/reset-password`, { method: "PATCH", body: { newPassword } }); },
   async updateRole(id, role) { return apiFetch(`/api/users/${encodeURIComponent(id)}/role`, { method: "PATCH", body: { role } }); },
   async update(id, data) { return apiFetch(`/api/users/${encodeURIComponent(id)}`, { method: "PATCH", body: data }); },
+  /** Nhập hàng loạt từ CSV (chỉ admin): rows đã đọc ở client. */
+  async importUsers(rows, defaultPassword) { return apiFetch("/api/users/import", { method: "POST", body: { rows, defaultPassword } }); },
+  /** Khoá/mở tài khoản tạm thời. */
+  async setSuspended(id, suspended, reason) { return apiFetch(`/api/users/${encodeURIComponent(id)}/suspend`, { method: "PATCH", body: { suspended, reason } }); },
 };
 
 export const leaderboardService = {

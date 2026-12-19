@@ -82,6 +82,13 @@ router.post("/login", async (req, res, next) => {
     // (/parent); quản trị + giáo viên qua trang Quản trị (/admin-login).
     // Client gửi `portal` theo trang đang đứng; không gửi (client cũ/API
     // trực tiếp) thì giữ hành vi cũ. Sai cổng → 403, KHÔNG cấp token.
+    // Tài khoản bị khoá tạm thời (admin/giáo viên khoá ở trang Người dùng):
+    // chặn cấp token dù mật khẩu đúng.
+    if (user.suspendedAt) {
+      audit({ req, action: AUDIT.LOGIN_FAIL, target: String(id).slice(0, 60), result: "fail", message: "Tài khoản đang bị khoá" }).catch(() => {});
+      return sendError(res, "Tài khoản của bạn đang bị khoá tạm thời. Vui lòng liên hệ giáo viên hoặc quản trị viên.", 403);
+    }
+
     const PORTAL_ROLES = {
       student: ["student"],
       parent: ["parent"],
