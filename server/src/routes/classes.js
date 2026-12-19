@@ -120,6 +120,32 @@ r.post("/:id/reset-student-passwords", auth, requireTeacher, async (req, res) =>
   }
 });
 
+// Chuyển năm học: tạo lớp mới + chuyển toàn bộ học sinh sang + lưu trữ lớp
+// cũ. Admin mọi lớp; giáo viên chỉ lớp mình phụ trách.
+r.post("/:id/promote", auth, requireTeacher, async (req, res) => {
+  try {
+    if (req.user.role !== "admin" && !(await classService.isClassTeacher(req.user.sub, req.params.id))) {
+      return sendError(res, "Chỉ giáo viên của lớp mới chuyển năm học cho lớp này", 403);
+    }
+    const result = await classService.promoteClass(req.params.id, req.body || {});
+    audit({
+      req, action: AUDIT.USER_UPDATE, target: `class:${req.params.id}`,
+      message: `Chuyển năm học: ${result.movedStudents} học sinh từ ${result.fromClass.name} sang ${result.toClass.name}${result.archivedOld ? ", lớp cũ đã lưu trữ" : ""}`,
+    }).catch(() => {});
+    sendSuccess(res, result, `Đã chuyển ${result.movedStudents} học sinh sang lớp ${result.toClass.name}`);
+  } catch (e) { sendError(res, e.message, 400); }
+});
+
+// Báo cáo tổng hợp lớp để xuất Excel (CSV phía client).
+r.get("/:id/report", auth, requireTeacher, async (req, res) => {
+  try {
+    if (req.user.role !== "admin" && !(await classService.isClassTeacher(req.user.sub, req.params.id))) {
+      return sendError(res, "Chỉ giáo viên của lớp mới xem được báo cáo lớp này", 403);
+    }
+    sendSuccess(res, await classService.classReport(req.params.id));
+  } catch (e) { sendError(res, e.message, 400); }
+});
+
 // Join class by code (student)
 r.post("/join", auth, async (req, res) => {
   try {

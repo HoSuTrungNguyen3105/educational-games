@@ -91,8 +91,8 @@ export async function getClassByCode(code) {
 }
 
 export async function listClasses({ status, limit = 100 } = {}) {
-  const query = {};
-  if (status) query.status = status;
+  // Lớp đã lưu trữ sau chuyển năm học ẩn khỏi danh sách thường.
+  const query = status ? { status } : { status: { $ne: "ARCHIVED" } };
   const docs = await getCollection("classes").find(query).sort({ createdAt: -1 }).limit(limit).toArray();
   return enrichClasses(docs);
 }
@@ -131,7 +131,7 @@ export async function getTeacherClasses(teacherId) {
   const mappings = await getCollection("teacher_classes").find({ teacherId }).toArray();
   if (mappings.length === 0) return [];
   const classIds = mappings.map(m => m.classId);
-  const docs = await getCollection("classes").find({ id: { $in: classIds } }).toArray();
+  const docs = await getCollection("classes").find({ id: { $in: classIds }, status: { $ne: "ARCHIVED" } }).toArray();
   // Cùng trang ClassManagement với nhánh admin (listClasses) — gắn cùng
   // studentCount/teacherName để GV xem lớp của mình cũng thấy sĩ số.
   return enrichClasses(docs);
@@ -173,4 +173,104 @@ export async function removeStudentFromClass(studentId, classId) {
   if (user.classId !== classId) throw new Error("Học sinh không thuộc lớp này");
   await getCollection("users").updateOne({ id: studentId }, { $set: { classId: null } });
   return true;
+}
+
+/**
+ * Chuyển năm học hàng loạt (Nguyên giao 2026-12-20): tạo lớp mới (hoặc dùng
+ * lớp đã có cùng mã) rồi chuyển TOÀN BỘ học sinh của lớp cũ sang, gắn cùng
+ * giáo viên phụ trách; lớp cũ tuỳ chọn chuyển trạng thái ARCHIVED (ẩn khỏi
+ * danh sách lớp thường, học sinh không vào bằng mã lớp cũ được nữa).
+ */
+export async function promoteClass(classId, { name, code, schoolYear, archiveOld = true } = {}) {
+  const old = await getCollection("classes").findOne({ id: classId });
+  if (!old) throw new Error("Không tìm thấy lớp");
+  if (!String(name || "").trim() || !String(code || "").trim()) {
+    throw new Error("Tên lớp mới và mã lớp mới là bắt buộc");
+  }
+  let target = await getCollection("classes").findOne({ code: String(code).trim() });
+  if (target && target.id === classId) throw new Error("Mã lớp mới trùng lớp hiện tại");
+  if (!target) {
+    target = await createClass({
+      name: String(name).trim(),
+      code: String(code).trim(),
+      schoolYear: schoolYear || null,
+    });
+  }
+  const moved = await getCollection("users").updateMany(
+    { classId, role: "student" },
+    { $set: { classId: target.id } },
+  );
+  const mappings = await getCollection("teacher_classes").find({ classId }).toArray();
+  for (const m of mappings) await assignTeacher(m.teacherId, target.id);
+  if (archiveOld) {
+    await getCollection("classes").updateOne(
+      { id: classId },
+      { $set: { status: "ARCHIVED", updatedAt: new Date().toISOString() } },
+    );
+  }
+  return {
+    fromClass: publicClass(old),
+    toClass: await getClassById(target.id),
+    movedStudents: moved.modifiedCount,
+    archivedOld: !!archiveOld,
+  };
+}
+
+/**
+ * Báo cáo tổng hợp một lớp để xuất Excel (CSV): mỗi học sinh một dòng gồm
+ * số bài tập đã giao cho lớp, số bài đã nộp, điểm trung bình, số buổi
+ * có mặt/vắng/muộn và XP. Điểm lấy bài nộp SUBMITTED mới nhất của từng bài.
+ */
+export async function classReport(classId) {
+  const cls = await getCollection("classes").findOne({ id: classId });
+  if (!cls) throw new Error("Không tìm thấy lớp");
+  const students = await getCollection("users")
+    .find({ classId, role: "student" })
+    .project({ passwordHash: 0 })
+    .toArray();
+  const assignments = await getCollection("assignments").find({ classId }).toArray();
+  const assignmentIds = assignments.map((a) => a.id);
+  const submissions = assignmentIds.length
+    ? await getCollection("submissions")
+        .find({ assignmentId: { $in: assignmentIds }, status: "SUBMITTED" })
+        .sort({ submittedAt: 1, createdAt: 1 })
+        .toArray()
+    : [];
+  const latestScore = new Map(); // `${studentId}|${assignmentId}` -> score
+  for (const s of submissions) {
+    if (typeof s.score === "number") latestScore.set(`${s.studentId}|${s.assignmentId}`, s.score);
+  }
+  const studentIds = students.map((s) => s.id);
+  const attendance = studentIds.length
+    ? await getCollection("attendance").find({ userId: { $in: studentIds } }).toArray().catch(() => [])
+    : [];
+  const attByUser = new Map();
+  for (const a of attendance) {
+    const cur = attByUser.get(a.userId) || { present: 0, absent: 0, late: 0 };
+    if (cur[a.status] !== undefined) cur[a.status] += 1;
+    attByUser.set(a.userId, cur);
+  }
+  const rows = students
+    .map((s) => {
+      const scores = assignmentIds
+        .map((aid) => latestScore.get(`${s.id}|${aid}`))
+        .filter((v) => typeof v === "number");
+      const att = attByUser.get(s.id) || { present: 0, absent: 0, late: 0 };
+      return {
+        name: s.name,
+        username: s.username,
+        studentCode: s.studentCode || "",
+        assignmentsTotal: assignmentIds.length,
+        assignmentsSubmitted: scores.length,
+        averageScore: scores.length
+          ? Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10
+          : null,
+        present: att.present,
+        absent: att.absent,
+        late: att.late,
+        coins: s.coins || 0,
+      };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name, "vi"));
+  return { class: publicClass(cls), rows };
 }

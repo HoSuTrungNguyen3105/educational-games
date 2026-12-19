@@ -874,6 +874,10 @@ export const classService = {
   /** Đặt lại mật khẩu toàn bộ học sinh của lớp. payload { mode: "shared"|"random", password? }.
    *  Trả { count, students: [{ username, name, password }] }. */
   async resetStudentPasswords(id, payload) { return apiFetch(`/api/classes/${id}/reset-student-passwords`, { method: "POST", body: payload }); },
+  /** Chuyển năm học: tạo lớp mới + chuyển toàn bộ học sinh + lưu trữ lớp cũ. */
+  async promote(id, payload) { return apiFetch(`/api/classes/${id}/promote`, { method: "POST", body: payload }); },
+  /** Báo cáo tổng hợp lớp (điểm bài tập + điểm danh) để xuất Excel. */
+  async report(id) { return apiFetch(`/api/classes/${id}/report`); },
 };
 
 export const heatmapService = {

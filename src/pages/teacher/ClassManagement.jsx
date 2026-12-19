@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { classService } from '../../services/api.js';
 import { navigate } from '../../lib/router.js';
-import { Copy, Download, KeyRound, School } from 'lucide-react';
+import { ArrowUpCircle, Copy, Download, FileSpreadsheet, KeyRound, School } from 'lucide-react';
 import { BulkDeleteBar, Checkbox, ConfirmModal, EmptyState, FormModal, GridCard, GridToolbar, IconAdd, IconCheck, IconClose, IconEdit, IconTrash, IconUsers, Loader, Modal, PrimaryButton, useViewMode } from '../../components/ui';
 import { useBulkSelection, bulkInChunks } from '../../lib/hooks.js';
 import { useConfirm } from '../../hooks/useConfirm.js';
@@ -196,6 +196,60 @@ export default function ClassManagement({ showToast } = {}) {
     URL.revokeObjectURL(url);
   }
 
+  // Chuyển năm học hàng loạt: lớp mới + chuyển toàn bộ học sinh + lưu trữ
+  // lớp cũ (ẩn khỏi danh sách). Báo cáo lớp: tải CSV mở bằng Excel gồm
+  // điểm bài tập + điểm danh từng học sinh.
+  const [promoteCls, setPromoteCls] = useState(null);
+  const [promoteForm, setPromoteForm] = useState({ name: '', code: '', schoolYear: '', archiveOld: true });
+  const [promoteError, setPromoteError] = useState('');
+  const [promoting, setPromoting] = useState(false);
+  function openPromote(cls) {
+    setPromoteCls(cls);
+    setPromoteForm({ name: '', code: '', schoolYear: '', archiveOld: true });
+    setPromoteError('');
+  }
+  async function handlePromote() {
+    if (!promoteForm.name.trim() || !promoteForm.code.trim()) {
+      setPromoteError('Nhập tên lớp mới và mã lớp mới');
+      return;
+    }
+    setPromoting(true); setPromoteError('');
+    try {
+      const r = await classService.promote(promoteCls.id, {
+        name: promoteForm.name.trim(),
+        code: promoteForm.code.trim(),
+        schoolYear: promoteForm.schoolYear.trim() || undefined,
+        archiveOld: promoteForm.archiveOld,
+      });
+      showToast?.(`Đã chuyển ${r?.movedStudents ?? 0} học sinh sang lớp ${r?.toClass?.name || promoteForm.name}`, 'success');
+      setPromoteCls(null);
+      await loadClasses();
+    } catch (err) {
+      setPromoteError(err.message || 'Chuyển năm học thất bại');
+    } finally { setPromoting(false); }
+  }
+  async function downloadReport(cls) {
+    try {
+      const r = await classService.report(cls.id);
+      const rows = r?.rows || [];
+      if (!rows.length) { showToast?.('Lớp chưa có học sinh để xuất báo cáo', 'info'); return; }
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const header = ['Họ tên', 'Tên đăng nhập', 'Mã học sinh', 'Bài tập đã giao', 'Bài đã nộp', 'Điểm trung bình', 'Có mặt', 'Vắng', 'Đi muộn', 'Xu'];
+      const lines = rows.map((x) => [x.name, x.username, x.studentCode, x.assignmentsTotal, x.assignmentsSubmitted,
+        x.averageScore ?? '', x.present, x.absent, x.late, x.coins].map(esc).join(','));
+      const blob = new Blob(['\uFEFF' + [header.map(esc).join(','), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `bao-cao-lop-${cls.code || cls.name}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast?.(`Đã xuất báo cáo lớp ${cls.name} (${rows.length} học sinh)`, 'success');
+    } catch (err) {
+      showToast?.(err.message || 'Xuất báo cáo thất bại', 'error');
+    }
+  }
+
   function handleDelete(cls) {
     askConfirm({
       title: 'Xóa lớp học',
@@ -315,6 +369,8 @@ export default function ClassManagement({ showToast } = {}) {
                     { label: "Sửa", icon: <IconEdit />, onClick: () => openEdit(cls), tone: "muted" },
                     { label: "Xem học sinh", icon: <IconUsers />, onClick: () => navigate(`/dashboard/classes/${cls.id}/students`), tone: "blue" },
                     { label: "Đặt lại mật khẩu", icon: <KeyRound className="w-4 h-4" />, onClick: () => openReset(cls), tone: "muted" },
+                    { label: "Báo cáo Excel", icon: <FileSpreadsheet className="w-4 h-4" />, onClick: () => downloadReport(cls), tone: "muted" },
+                    { label: "Chuyển năm học", icon: <ArrowUpCircle className="w-4 h-4" />, onClick: () => openPromote(cls), tone: "blue" },
                     { label: "Xoá", icon: <IconTrash />, onClick: () => handleDelete(cls), tone: "red" },
                   ]}
                 />
@@ -367,6 +423,14 @@ export default function ClassManagement({ showToast } = {}) {
                             className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink/60 hover:underline">
                             <KeyRound className="w-4 h-4" /> Đặt lại mật khẩu
                           </button>
+                          <button onClick={() => downloadReport(cls)}
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink/60 hover:underline">
+                            <FileSpreadsheet className="w-4 h-4" /> Báo cáo Excel
+                          </button>
+                          <button onClick={() => openPromote(cls)}
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2271b1] hover:underline">
+                            <ArrowUpCircle className="w-4 h-4" /> Chuyển năm học
+                          </button>
                           <button onClick={() => handleDelete(cls)} className="text-ink/30 hover:text-red-500 transition" title="Xóa lớp">
                             <IconTrash className="w-4 h-4" />
                           </button>
@@ -393,6 +457,48 @@ export default function ClassManagement({ showToast } = {}) {
         saving={editSaving}
         editId={editingCls?.id}
       />
+
+      {promoteCls && (
+        <Modal onClose={() => !promoting && setPromoteCls(null)}>
+          <div className="p-5 space-y-4">
+            <h2 className="font-display text-xl text-ink">Chuyển năm học — lớp {promoteCls.name}</h2>
+            <p className="text-sm text-ink/60">
+              Toàn bộ {promoteCls.studentCount ?? ''} học sinh của lớp {promoteCls.name} sẽ chuyển sang lớp mới,
+              giáo viên phụ trách giữ nguyên. Lớp cũ được lưu trữ (ẩn khỏi danh sách, mã lớp cũ không vào được nữa).
+            </p>
+            {promoteError && <p className="text-sm text-red-500">{promoteError}</p>}
+            <div className="space-y-3">
+              <div>
+                <label className="block text-sm font-body text-ink/60 mb-1">Tên lớp mới</label>
+                <input value={promoteForm.name} onChange={(e) => setPromoteForm({ ...promoteForm, name: e.target.value })}
+                  className={inputCls} placeholder="VD: 12N2" />
+              </div>
+              <div>
+                <label className="block text-sm font-body text-ink/60 mb-1">Mã lớp mới</label>
+                <input value={promoteForm.code} onChange={(e) => setPromoteForm({ ...promoteForm, code: e.target.value })}
+                  className={inputCls} placeholder="VD: 12N2" />
+              </div>
+              <div>
+                <label className="block text-sm font-body text-ink/60 mb-1">Năm học mới</label>
+                <input value={promoteForm.schoolYear} onChange={(e) => setPromoteForm({ ...promoteForm, schoolYear: e.target.value })}
+                  className={inputCls} placeholder="VD: 2026-2027" />
+              </div>
+              <label className="flex items-center gap-2 text-sm font-body text-ink/70 cursor-pointer">
+                <Checkbox checked={promoteForm.archiveOld} onChange={() => setPromoteForm({ ...promoteForm, archiveOld: !promoteForm.archiveOld })} />
+                Lưu trữ lớp cũ sau khi chuyển
+              </label>
+            </div>
+            <div className="flex gap-3">
+              <button onClick={() => setPromoteCls(null)} disabled={promoting}
+                className="flex-1 px-4 py-2.5 rounded-2xl border border-ink/10 text-sm text-ink/60 hover:bg-ink/5 transition">Hủy</button>
+              <button onClick={handlePromote} disabled={promoting}
+                className="flex-1 px-4 py-2.5 rounded-2xl bg-gold text-white text-sm font-semibold shadow disabled:opacity-50">
+                {promoting ? 'Đang chuyển…' : 'Chuyển năm học'}
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
 
       {resetCls && (
         <Modal onClose={() => !resetting && setResetCls(null)} wide>
