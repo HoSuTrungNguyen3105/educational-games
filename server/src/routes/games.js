@@ -2,7 +2,8 @@ import { Router } from "express";
 import * as gameService from "../services/gameService.js";
 import * as questionService from "../services/questionService.js";
 import * as gameVersionService from "../services/gameVersionService.js";
-import { authenticate, requireRoles } from "../middleware/auth.js";
+import { authenticate, optionalAuth, requireRoles } from "../middleware/auth.js";
+import { getBlockedSubjects } from "../services/parentControlService.js";
 import { sendSuccess, sendCreated, sendNoContent, sendError, buildPagination } from "../utils/response.js";
 import { parseRange, sliceRange, sendRangedList } from "../utils/rangeList.js";
 import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
@@ -28,7 +29,18 @@ router.post("/answer", async (req, res, next) => {
   }
 });
 
-router.get("/", async (req, res, next) => {
+// Phụ huynh chặn môn học nào thì học sinh không thấy game của môn đó trong
+// danh sách (Nguyên giao 2026-12-20). Chỉ áp cho tài khoản học sinh đã
+// đăng nhập; khách/giáo viên/admin thấy đủ.
+async function filterBlockedSubjects(req, items) {
+  if (req.user?.role !== "student" || !Array.isArray(items)) return items;
+  const blocked = await getBlockedSubjects(req.user.sub).catch(() => []);
+  if (!blocked.length) return items;
+  const blockedSet = new Set(blocked);
+  return items.filter((g) => !blockedSet.has(g.subject));
+}
+
+router.get("/", optionalAuth, async (req, res, next) => {
   try {
     // ?from=&to= theo hợp đồng rangeList (dashboard quản lí game): tham số
     // không hợp lệ → 400; hợp lệ → cắt đúng đoạn trên toàn bộ danh sách đã
@@ -36,10 +48,16 @@ router.get("/", async (req, res, next) => {
     const range = parseRange(req.query);
     if (range.present) {
       if (range.error) return sendError(res, range.error, 400);
-      const { items, total } = await gameService.list({ ...req.query, rangeAll: true });
-      return sendRangedList(res, sliceRange(items, range), range, total);
+      const listed = await gameService.list({ ...req.query, rangeAll: true });
+      const items = await filterBlockedSubjects(req, listed.items);
+      return sendRangedList(res, sliceRange(items, range), range, items.length);
     }
-    const { items, total, from, to } = await gameService.list(req.query);
+    const listed = await gameService.list({ ...req.query, rangeAll: true });
+    const visible = await filterBlockedSubjects(req, listed.items);
+    const total = visible.length;
+    const from = Math.max(1, parseInt(req.query.from) || 1);
+    const to = Math.min(parseInt(req.query.to) || Math.min(from + 499, total), total);
+    const items = visible.slice(from - 1, to);
     const pagination = buildPagination({
       page: req.query.page, perPage: req.query.per_page, total,
       keyword: req.query.query || "", sortBy: req.query.sort_by || "",

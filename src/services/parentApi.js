@@ -110,6 +110,21 @@ export const parentApi = {
   async childMessages(studentId) {
     return apiFetch(`/contact-book/children/${studentId}/messages`) || [];
   },
+  async childGoals(studentId) {
+    return apiFetch(`/contact-book/children/${studentId}/goals`) || [];
+  },
+  async createGoal(studentId, data) {
+    return apiFetch(`/contact-book/children/${studentId}/goals`, { method: "POST", body: data });
+  },
+  async deleteGoal(goalId) {
+    return apiFetch(`/contact-book/goals/${encodeURIComponent(goalId)}`, { method: "DELETE" });
+  },
+  async childLoginHistory(studentId) {
+    return apiFetch(`/contact-book/children/${studentId}/login-history`) || [];
+  },
+  async revokeChildSessions(studentId) {
+    return apiFetch(`/contact-book/children/${studentId}/revoke-sessions`, { method: "POST", body: {} });
+  },
   async sendChildMessage(studentId, content) {
     return apiFetch(`/contact-book/children/${studentId}/messages`, { method: "POST", body: { content } });
   },

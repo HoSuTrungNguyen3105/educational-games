@@ -4,9 +4,10 @@ import {
   LayoutDashboard, Users, Flame, Image as ImageIcon, CalendarDays,
   ClipboardList, ListChecks, Bell, Gamepad2, Settings, LogOut, Plus, X,
   Check, Clock, AlertTriangle, KeyRound, BarChart3, MoonStar, Trash2,
-  CalendarCheck, FileText, MessageCircle, Send, NotebookPen,
+  CalendarCheck, FileText, MessageCircle, Send, NotebookPen, Target, History, Ban,
 } from "lucide-react";
 import { parentApi } from "../../services/parentApi.js";
+import { setupService } from "../../services/setupService.js";
 import { notificationService, authService, apiFetch, userService } from "../../services/api.js";
 import { Loader, EmptyState, ErrorState, ThemeToggle } from "../../components/ui";
 import { navigate } from "../../lib/router.js";
@@ -50,6 +51,8 @@ const SECTIONS = [
   { id: "leave", label: "Xin nghỉ học", icon: FileText, childScoped: true },
   { id: "comments", label: "Nhận xét giáo viên", icon: NotebookPen, childScoped: true },
   { id: "messages", label: "Nhắn giáo viên", icon: MessageCircle, childScoped: true },
+  { id: "goals", label: "Mục tiêu & thưởng", icon: Target, childScoped: true },
+  { id: "login-history", label: "Lịch sử đăng nhập", icon: History, childScoped: true },
   { id: "notifications", label: "Thông báo", icon: Bell },
   { id: "play", label: "Chơi cùng con", icon: Gamepad2 },
   { id: "settings", label: "Cài đặt tài khoản", icon: Settings },
@@ -958,8 +961,14 @@ function ControlsSection({ child, showToast }) {
   const [form, setForm] = useState(null);
   const [busy, setBusy] = useState(false);
   const [saveError, setSaveError] = useState("");
+  const [subjects, setSubjects] = useState([]);
 
-  useEffect(() => { if (data) setForm(data); }, [data]);
+  useEffect(() => { if (data) setForm({ blockedSubjects: [], ...data }); }, [data]);
+  useEffect(() => {
+    setupService.listSubjects()
+      .then((list) => setSubjects((Array.isArray(list) ? list : list?.items || []).map((x) => x.name || x).filter(Boolean)))
+      .catch(() => setSubjects([]));
+  }, []);
 
   async function submit(e) {
     e.preventDefault();
@@ -972,6 +981,7 @@ function ControlsSection({ child, showToast }) {
         curfewStart: form.curfewStart,
         curfewEnd: form.curfewEnd,
         dailyLimitMinutes: Number(form.dailyLimitMinutes) || 0,
+        blockedSubjects: form.blockedSubjects || [],
       });
       setForm(saved);
       if (showToast) showToast(`Đã lưu giới hạn giờ chơi cho ${child.name}`, "success");
@@ -1070,6 +1080,39 @@ function ControlsSection({ child, showToast }) {
                 </button>
               ))}
             </div>
+          </div>
+
+          <div className={`${cardCls} p-5`}>
+            <p className="font-semibold text-sm text-[#1E293B] flex items-center gap-2">
+              <Ban className="w-4 h-4 text-red-500" /> Chặn game theo môn học
+            </p>
+            <p className="text-xs text-[#64748B] mt-0.5">
+              Môn bị chặn sẽ không hiện trong danh sách game của con. Bài tập giáo viên giao vẫn làm bình thường.
+            </p>
+            {subjects.length === 0 ? (
+              <p className="text-sm text-slate-400 mt-3">Chưa tải được danh sách môn học.</p>
+            ) : (
+              <div className="flex flex-wrap gap-2 mt-3">
+                {subjects.map((name) => {
+                  const blocked = (form.blockedSubjects || []).includes(name);
+                  return (
+                    <button
+                      key={name}
+                      type="button"
+                      onClick={() => setForm({
+                        ...form,
+                        blockedSubjects: blocked
+                          ? form.blockedSubjects.filter((x) => x !== name)
+                          : [...(form.blockedSubjects || []), name],
+                      })}
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition-colors ${blocked ? "bg-red-600 text-white border-red-600" : "bg-white text-[#1E293B] border-slate-200 hover:bg-slate-50"}`}
+                    >
+                      {blocked ? `Đã chặn: ${name}` : name}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {saveError && <p className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold">{saveError}</p>}
@@ -1304,6 +1347,155 @@ function MessagesSection({ child, showToast }) {
   );
 }
 
+
+const GOAL_META = {
+  active: { label: "Đang thực hiện", cls: "bg-blue-100 text-blue-700" },
+  achieved: { label: "Đã đạt 🎉", cls: "bg-emerald-100 text-emerald-700" },
+  expired: { label: "Hết tuần", cls: "bg-slate-100 text-slate-500" },
+};
+
+function GoalsSection({ child, showToast }) {
+  const { data, loading, error, reload } = useChildData(child.id, (id) => parentApi.childGoals(id));
+  const [form, setForm] = useState({ metric: "assignments", target: 5, rewardCoins: 100 });
+  const [busy, setBusy] = useState(false);
+  const [formError, setFormError] = useState("");
+  async function submit(e) {
+    e.preventDefault();
+    setBusy(true); setFormError("");
+    try {
+      await parentApi.createGoal(child.id, {
+        metric: form.metric,
+        target: Number(form.target),
+        rewardCoins: Number(form.rewardCoins),
+      });
+      showToast?.("Đã đặt mục tiêu tuần cho con", "success");
+      reload();
+    } catch (err) {
+      setFormError(err.message || "Đặt mục tiêu thất bại");
+    } finally { setBusy(false); }
+  }
+  async function remove(goal) {
+    try {
+      await parentApi.deleteGoal(goal.id);
+      reload();
+    } catch (err) {
+      showToast?.(err.message || "Xoá mục tiêu thất bại", "error");
+    }
+  }
+  return (
+    <div className="space-y-4 max-w-3xl">
+      <div>
+        <h1 className="text-xl font-bold text-[#1E293B]">Mục tiêu & thưởng của con</h1>
+        <p className="text-sm text-slate-500 mt-0.5">
+          Đặt mục tiêu cho tuần này (thứ 2 đến chủ nhật); con đạt mục tiêu sẽ tự nhận xu thưởng.
+        </p>
+      </div>
+      <form onSubmit={submit} className={`${cardCls} p-5 space-y-4`}>
+        <div className="grid sm:grid-cols-3 gap-4">
+          <div>
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">Loại mục tiêu</label>
+            <select value={form.metric} onChange={(e) => setForm({ ...form, metric: e.target.value })} className={inputCls}>
+              <option value="assignments">Bài tập làm xong</option>
+              <option value="games">Ván game đã chơi</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">Số lượng cần đạt</label>
+            <input type="number" min="1" max="200" required value={form.target}
+              onChange={(e) => setForm({ ...form, target: e.target.value })} className={inputCls} />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">Thưởng (xu)</label>
+            <input type="number" min="0" max="100000" step="10" required value={form.rewardCoins}
+              onChange={(e) => setForm({ ...form, rewardCoins: e.target.value })} className={inputCls} />
+          </div>
+        </div>
+        {formError && <p className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold">{formError}</p>}
+        <button type="submit" disabled={busy} className={btnPrimary}>
+          <Target className="w-4 h-4" /> {busy ? "Đang đặt..." : "Đặt mục tiêu tuần này"}
+        </button>
+      </form>
+      <SectionState loading={loading} error={error} onRetry={reload}>
+        <div className={`${cardCls} p-5`}>
+          {!data?.length ? (
+            <EmptyState title="Chưa có mục tiêu nào" subtitle="Đặt mục tiêu đầu tiên cho con ở form bên trên." />
+          ) : (
+            <div className="space-y-3">
+              {data.map((g) => {
+                const pct = Math.min(100, Math.round(((g.progress || 0) / g.target) * 100));
+                return (
+                  <div key={g.id} className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold text-sm text-[#1E293B]">
+                        {g.metric === "assignments" ? `Làm xong ${g.target} bài tập` : `Chơi ${g.target} ván game`}
+                      </span>
+                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${GOAL_META[g.status]?.cls}`}>
+                        {GOAL_META[g.status]?.label || g.status}
+                      </span>
+                      <span className="text-xs font-bold text-amber-600">Thưởng {g.rewardCoins} xu</span>
+                      <button onClick={() => remove(g)} aria-label="Xoá mục tiêu"
+                        className="ml-auto p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50">
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <div className="h-2.5 rounded-full bg-slate-200 mt-3 overflow-hidden">
+                      <div className="h-full rounded-full bg-[#3B82F6] transition-all" style={{ width: `${pct}%` }} />
+                    </div>
+                    <p className="text-xs text-slate-500 mt-1.5">
+                      Đã đạt {Math.min(g.progress || 0, g.target)}/{g.target} · tuần {new Date(g.weekStart).toLocaleDateString("vi-VN")} – {new Date(g.weekEnd).toLocaleDateString("vi-VN")}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </SectionState>
+    </div>
+  );
+}
+
+function LoginHistorySection({ child, showToast }) {
+  const { data, loading, error, reload } = useChildData(child.id, (id) => parentApi.childLoginHistory(id));
+  const [busy, setBusy] = useState(false);
+  async function revoke() {
+    setBusy(true);
+    try {
+      await parentApi.revokeChildSessions(child.id);
+      showToast?.(`Đã đăng xuất ${child.name} khỏi mọi thiết bị`, "success");
+    } catch (err) {
+      showToast?.(err.message || "Đăng xuất từ xa thất bại", "error");
+    } finally { setBusy(false); }
+  }
+  return (
+    <div className="space-y-4 max-w-3xl">
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="text-xl font-bold text-[#1E293B]">Lịch sử đăng nhập của con</h1>
+        <button onClick={revoke} disabled={busy}
+          className="ml-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-red-50 text-red-600 text-sm font-bold hover:bg-red-100 disabled:opacity-50">
+          <LogOut className="w-4 h-4" /> {busy ? "Đang xử lý..." : "Đăng xuất mọi thiết bị"}
+        </button>
+      </div>
+      <SectionState loading={loading} error={error} onRetry={reload}>
+        <div className={`${cardCls} p-5`}>
+          {!data?.length ? (
+            <EmptyState title="Chưa có lịch sử đăng nhập" subtitle="Từ lần đăng nhập tiếp theo, thời gian và thiết bị của con sẽ hiện ở đây." />
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {data.map((r, i) => (
+                <div key={r.id || i} className="py-2.5">
+                  <p className="font-semibold text-sm text-[#1E293B]">{new Date(r.at).toLocaleString("vi-VN")}</p>
+                  <p className="text-xs text-slate-400 truncate">{r.ua || "Thiết bị không rõ"}{r.ip ? ` · IP ${r.ip}` : ""}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </SectionState>
+    </div>
+  );
+}
+
 export default function ParentDashboard({ user, section, onLogout, showToast }) {
   const active = SECTIONS.some((s) => s.id === section) ? section : "overview";
   const go = useCallback((id) => navigate(id === "overview" ? "/parent" : `/parent/${id}`), []);
@@ -1492,6 +1684,8 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
                 {active === "leave" && <LeaveSection child={child} showToast={showToast} />}
                 {active === "comments" && <CommentsSection child={child} />}
                 {active === "messages" && <MessagesSection child={child} showToast={showToast} />}
+                {active === "goals" && <GoalsSection child={child} showToast={showToast} />}
+                {active === "login-history" && <LoginHistorySection child={child} showToast={showToast} />}
               </>
             )
           )}

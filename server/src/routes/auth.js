@@ -114,6 +114,15 @@ router.post("/login", async (req, res, next) => {
     // Cho BFF: không set cookie, BFF tự quản lý session và cookie
     const refreshRaw = await issueRefreshToken(user, { meta: sessionMeta(req) });
     maybeSetRefreshCookie(res, refreshRaw, req);
+    // Lịch sử đăng nhập để phụ huynh xem con đăng nhập lúc nào/thiết bị nào
+    // (Nguyên giao 2026-12-20). Best-effort, không chặn đăng nhập.
+    getCollection("login_history").insertOne({
+      userId: user.id,
+      username: user.username,
+      at: new Date().toISOString(),
+      ip: req.ip || "",
+      ua: String(req.headers["user-agent"] || "").slice(0, 300),
+    }).catch(() => {});
     trackAction(user.id, "login", 1).catch(() => {});
     processTaskEvent(user.id, { type: "LOGIN" }).catch(() => {});
     audit({

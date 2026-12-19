@@ -293,3 +293,115 @@ export async function teacherInbox(teacher) {
   }
   return [...byStudent.values()];
 }
+
+// ── Mục tiêu học tập + thưởng xu (phụ huynh đặt cho con) ─────────────────
+// Mục tiêu theo TUẦN hiện tại (thứ 2 → chủ nhật, giờ Việt Nam): làm xong
+// X bài tập hoặc chơi X ván game thì con được thưởng xu tự động. Đánh giá
+// mỗi lần phụ huynh/con mở danh sách mục tiêu; đạt là cộng xu một lần duy
+// nhất (chuyển trạng thái achieved trước khi cộng để không cộng trùng).
+function vietnamWeekStart(now = new Date()) {
+  const vn = new Date(now.getTime() + 7 * 3600 * 1000);
+  const day = vn.getUTCDay(); // 0 = chủ nhật
+  const diffToMonday = (day + 6) % 7;
+  const mondayUtc = Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth(), vn.getUTCDate() - diffToMonday);
+  return new Date(mondayUtc - 7 * 3600 * 1000);
+}
+
+async function goalProgress(goal) {
+  const since = goal.weekStart;
+  if (goal.metric === "assignments") {
+    return getCollection("submissions").countDocuments({
+      studentId: goal.studentId,
+      status: "SUBMITTED",
+      submittedAt: { $gte: since },
+    }).catch(() => 0);
+  }
+  return getCollection("results").countDocuments({
+    userId: goal.studentId,
+    createdAt: { $gte: since },
+  }).catch(() => 0);
+}
+
+export async function createParentGoal(parent, studentId, { metric, target, rewardCoins } = {}) {
+  await requireLinkedParent(parent.sub, studentId);
+  const student = await studentOr404(studentId);
+  const m = metric === "games" ? "games" : "assignments";
+  const t = Math.round(Number(target) || 0);
+  const reward = Math.round(Number(rewardCoins) || 0);
+  if (t < 1 || t > 200) throw httpError("Mục tiêu phải từ 1 đến 200", 400);
+  if (reward < 0 || reward > 100000) throw httpError("Thưởng xu phải từ 0 đến 100.000", 400);
+  const weekStart = vietnamWeekStart();
+  const doc = {
+    id: uid("goal"),
+    parentId: parent.sub,
+    studentId,
+    studentName: student.name,
+    metric: m,
+    target: t,
+    rewardCoins: reward,
+    weekStart: weekStart.toISOString(),
+    weekEnd: new Date(weekStart.getTime() + 7 * 24 * 3600 * 1000).toISOString(),
+    status: "active",
+    achievedAt: null,
+    createdAt: new Date().toISOString(),
+  };
+  await getCollection("parent_goals").insertOne(doc);
+  await notify(studentId, parent, "Mục tiêu tuần mới từ bố/mẹ",
+    m === "assignments"
+      ? `Làm xong ${t} bài tập tuần này để nhận ${reward} xu thưởng nhé!`
+      : `Chơi ${t} ván game tuần này để nhận ${reward} xu thưởng nhé!`,
+    "#/");
+  return { ...clean(doc), progress: await goalProgress(doc) };
+}
+
+export async function listParentGoals(parent, studentId) {
+  await requireLinkedParent(parent.sub, studentId);
+  const docs = await getCollection("parent_goals")
+    .find({ studentId }).sort({ createdAt: -1 }).limit(50).toArray();
+  const out = [];
+  for (const doc of docs) {
+    let current = doc;
+    const progress = await goalProgress(doc);
+    if (doc.status === "active" && progress >= doc.target) {
+      const claimed = await getCollection("parent_goals").updateOne(
+        { id: doc.id, status: "active" },
+        { $set: { status: "achieved", achievedAt: new Date().toISOString() } },
+      );
+      if (claimed.matchedCount) {
+        if (doc.rewardCoins > 0) {
+          await getCollection("users").updateOne(
+            { id: studentId },
+            { $inc: { coins: doc.rewardCoins } },
+          );
+        }
+        await notify(studentId, parent, "Đạt mục tiêu tuần!",
+          `Con đã đạt mục tiêu và nhận ${doc.rewardCoins} xu thưởng từ bố/mẹ. Giỏi lắm!`, "#/");
+        current = { ...doc, status: "achieved", achievedAt: new Date().toISOString() };
+      }
+    } else if (doc.status === "active" && new Date(doc.weekEnd).getTime() < Date.now()) {
+      await getCollection("parent_goals").updateOne(
+        { id: doc.id, status: "active" },
+        { $set: { status: "expired" } },
+      );
+      current = { ...doc, status: "expired" };
+    }
+    out.push({ ...clean(current), progress });
+  }
+  return out;
+}
+
+export async function deleteParentGoal(parent, goalId) {
+  const doc = await getCollection("parent_goals").findOne({ id: goalId });
+  if (!doc) throw httpError("Không tìm thấy mục tiêu", 404);
+  await requireLinkedParent(parent.sub, doc.studentId);
+  await getCollection("parent_goals").deleteOne({ id: goalId });
+  return { ok: true };
+}
+
+// ── Lịch sử đăng nhập của con ────────────────────────────────────────────
+export async function getChildLoginHistory(parentId, studentId) {
+  await requireLinkedParent(parentId, studentId);
+  const docs = await getCollection("login_history")
+    .find({ userId: studentId }).sort({ at: -1 }).limit(50).toArray();
+  return docs.map(clean);
+}

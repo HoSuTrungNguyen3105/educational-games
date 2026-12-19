@@ -2,6 +2,7 @@ import { Router } from "express";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendCreated, sendError } from "../utils/response.js";
 import * as contactBook from "../services/contactBookService.js";
+import { revokeAllForUser } from "../services/refreshTokenService.js";
 
 // ── Sổ liên lạc điện tử: /api/contact-book (Nguyên giao 2026-12-20) ──────
 // Điểm danh của con, đơn xin nghỉ, nhận xét giáo viên, tin nhắn
@@ -87,6 +88,41 @@ router.get("/students/:studentId/messages", authenticate, requireRoles("teacher"
 router.get("/inbox", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
   try {
     sendSuccess(res, await contactBook.teacherInbox(req.user));
+  } catch (e) { return fail(res, e); }
+});
+
+// Mục tiêu học tập + thưởng xu
+router.post("/children/:studentId/goals", authenticate, requireRoles("parent"), async (req, res) => {
+  try {
+    sendCreated(res, await contactBook.createParentGoal(req.user, req.params.studentId, req.body || {}));
+  } catch (e) { return fail(res, e); }
+});
+
+router.get("/children/:studentId/goals", authenticate, requireRoles("parent"), async (req, res) => {
+  try {
+    sendSuccess(res, await contactBook.listParentGoals(req.user, req.params.studentId));
+  } catch (e) { return fail(res, e); }
+});
+
+router.delete("/goals/:id", authenticate, requireRoles("parent"), async (req, res) => {
+  try {
+    sendSuccess(res, await contactBook.deleteParentGoal(req.user, req.params.id), "Đã xoá mục tiêu");
+  } catch (e) { return fail(res, e); }
+});
+
+// Lịch sử đăng nhập của con + đăng xuất mọi thiết bị của con
+router.get("/children/:studentId/login-history", authenticate, requireRoles("parent"), async (req, res) => {
+  try {
+    sendSuccess(res, await contactBook.getChildLoginHistory(req.user.sub, req.params.studentId));
+  } catch (e) { return fail(res, e); }
+});
+
+router.post("/children/:studentId/revoke-sessions", authenticate, requireRoles("parent"), async (req, res) => {
+  try {
+    // Kiểm tra liên kết qua chính hàm lịch sử đăng nhập (ném 403 nếu chưa).
+    await contactBook.getChildLoginHistory(req.user.sub, req.params.studentId);
+    await revokeAllForUser(req.params.studentId);
+    sendSuccess(res, { ok: true }, "Đã đăng xuất con khỏi mọi thiết bị");
   } catch (e) { return fail(res, e); }
 });
 
