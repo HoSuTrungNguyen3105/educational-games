@@ -65,16 +65,20 @@ export function gameThumbnail(id, name = "") {
 
 /**
  * Ghép base URL của app (Vite BASE_URL) với tên file trong public/.
- * Manifest offline lưu tên file trần (`san-trai-cay.png`) để không hard-code
+ * Manifest offline lưu tên file trần (`san-trai-cay.png`) hoặc URL đầy đủ
+ * (ảnh Thư viện ảnh) để không hard-code
  * `/educational-games/`; hàm này dùng khi hiển thị.
  *
  * @param {string} [file] tên file ảnh trong public/
  * @returns {string} URL đầy đủ, hoặc "" nếu không có file
  */
 export function publicImage(file = "") {
-  const name = String(file).trim().replace(/^\/+/, "");
+  const name = String(file).trim();
   if (!name) return "";
-  return `${base}${name}`;
+  // URL đầy đủ (vd ảnh Thư viện ảnh/Cloudinary dán vào manifest offline)
+  // dùng nguyên văn, không ghép base của app vào trước.
+  if (/^(https?:)?\/\//i.test(name) || name.startsWith("data:") || name.startsWith("blob:")) return name;
+  return `${base}${name.replace(/^\/+/, "")}`;
 }
 
 /**
