@@ -13,13 +13,14 @@ export const OFFLINE_GAME_MANIFEST = [
   // nằm ở src/games/offline/<slug>.html để route /offline/<slug>, thẻ home
   // và đếm game dùng chung hệ offline. File gốc _shared giữ nguyên.
   // Mưa Phố Cổ = truyện trinh thám phá án; Đảo Cá Đỏ = idle tycoon câu cá.
-  { id: 'tin-nhan-2359', name: 'Tin nhắn 23:59', tag: 'Visual novel kinh dị', grad: 'from-zinc-900 to-red-900', engine: 'standalone', file: 'src/games/offline/tin-nhan-2359.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
-  { id: 'mua-pho-co', name: 'Mưa Phố Cổ', tag: 'Truyện trinh thám', grad: 'from-slate-700 to-indigo-900', engine: 'standalone', file: 'src/games/offline/mua-pho-co.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'tin-nhan-2359', name: 'Tin nhắn 23:59', tag: 'Visual novel kinh dị', grad: 'from-zinc-900 to-red-900', engine: 'standalone', thumbnail: 'https://res.cloudinary.com/rngywa06/image/upload/edu-game/mpbvala52ym8dpdjrjxm.png', file: 'src/games/offline/tin-nhan-2359.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'mua-pho-co', name: 'Mưa Phố Cổ', tag: 'Truyện trinh thám', grad: 'from-slate-700 to-indigo-900', engine: 'standalone', thumbnail: 'https://res.cloudinary.com/rngywa06/image/upload/edu-game/tgxs1crv0b6iyt1hc4li.png', file: 'src/games/offline/mua-pho-co.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
   { id: 'mua-pho-co-2', name: 'Mưa Phố Cổ 2', tag: 'Truyện trinh thám', grad: 'from-slate-800 to-violet-900', engine: 'standalone', file: 'src/games/offline/mua-pho-co-2.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
   { id: 'vu-an-trang-vien-kuroda', name: 'Vụ Án Trang Viên Kuroda', tag: 'Truyện trinh thám', grad: 'from-zinc-800 to-slate-900', engine: 'standalone', file: 'src/games/offline/vu-an-trang-vien-kuroda.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
-  { id: 'dao-ca-do', name: 'Đảo Cá Đỏ', tag: 'Câu cá · Kinh doanh', grad: 'from-sky-400 to-teal-500', engine: 'standalone', file: 'src/games/offline/dao-ca-do.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
-  // `thumbnail`: tên file ảnh nằm trong public/. Client tự ghép base URL
-  // (xem src/lib/gameThumbnail.js) nên không hard-code /educational-games/.
+  { id: 'dao-ca-do', name: 'Đảo Cá Đỏ', tag: 'Câu cá · Kinh doanh', grad: 'from-sky-400 to-teal-500', engine: 'standalone', thumbnail: 'https://res.cloudinary.com/rngywa06/image/upload/edu-game/ehaloyeka34zxiadpwc8.png', file: 'src/games/offline/dao-ca-do.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  // `thumbnail`: tên file ảnh nằm trong public/ (client tự ghép base URL)
+  // hoặc URL đầy đủ từ Thư viện ảnh (dùng nguyên văn) — xem
+  // src/lib/gameThumbnail.js, không hard-code /educational-games/.
   { id: 'math', name: 'Săn Trái Cây', tag: 'Tính nhẩm', grad: 'from-orange-400 to-amber-500', engine: 'single', thumbnail: 'san-trai-cay.png', file: 'src/games/offline/math.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
   { id: 'memory', name: 'Ghép Cặp Hình', tag: 'Trí nhớ', grad: 'from-sky-400 to-blue-500', engine: 'single', thumbnail: 'ghep-cap-hinh.png', file: 'src/games/offline/memory.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
   { id: 'scramble', name: 'Săn Kho Báu', tag: 'Từ vựng', grad: 'from-rose-400 to-pink-500', engine: 'single', thumbnail: 'san-kho-bau.png', file: 'src/games/offline/scramble.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
@@ -93,16 +94,16 @@ export const OFFLINE_GAME_MANIFEST = [
   // Thêm 2026-12-12: 10 game offline mới (hứng sao, né thiên thạch,
   // ghép bóng, đua thuyền giấy, trồng cây, bắt bướm, xếp gạch màu,
   // câu cá số, leo núi chữ, vườn thú mini).
-  { id: 'star-catcher', name: "Hứng Sao", tag: "Phản xạ", grad: 'from-indigo-400 to-purple-600', engine: 'standalone', file: 'src/games/offline/star-catcher.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
-  { id: 'meteor-dodge', name: "Né Thiên Thạch", tag: "Phản xạ", grad: 'from-indigo-500 to-slate-800', engine: 'standalone', file: 'src/games/offline/meteor-dodge.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
-  { id: 'shadow-match', name: "Ghép Bóng", tag: "Quan sát", grad: 'from-violet-400 to-purple-600', engine: 'standalone', file: 'src/games/offline/shadow-match.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
-  { id: 'paper-boat-race', name: "Đua Thuyền Giấy", tag: "Đua tốc độ", grad: 'from-sky-400 to-blue-600', engine: 'standalone', file: 'src/games/offline/paper-boat-race.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
-  { id: 'tree-grower', name: "Trồng Cây Xanh", tag: "Thiên nhiên", grad: 'from-green-400 to-emerald-600', engine: 'standalone', file: 'src/games/offline/tree-grower.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
-  { id: 'butterfly-net', name: "Bắt Bướm Vườn Hoa", tag: "Phản xạ", grad: 'from-pink-400 to-rose-500', engine: 'standalone', file: 'src/games/offline/butterfly-net.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
-  { id: 'color-bricks', name: "Xếp Gạch Màu", tag: "Màu sắc", grad: 'from-orange-400 to-red-500', engine: 'standalone', file: 'src/games/offline/color-bricks.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
-  { id: 'number-fishing', name: "Câu Cá Số", tag: "Tính nhẩm", grad: 'from-cyan-400 to-teal-600', engine: 'standalone', file: 'src/games/offline/number-fishing.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
-  { id: 'letter-climb', name: "Leo Núi Chữ", tag: "Chữ cái", grad: 'from-amber-400 to-orange-600', engine: 'standalone', file: 'src/games/offline/letter-climb.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
-  { id: 'mini-zoo', name: "Vườn Thú Mini", tag: "Động vật", grad: 'from-lime-400 to-green-600', engine: 'standalone', file: 'src/games/offline/mini-zoo.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'star-catcher', name: "Hứng Sao", tag: "Phản xạ", grad: 'from-indigo-400 to-purple-600', engine: 'standalone', thumbnail: 'https://res.cloudinary.com/rngywa06/image/upload/edu-game/nc2le9lchhwl5boilvd0.png', file: 'src/games/offline/star-catcher.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'meteor-dodge', name: "Né Thiên Thạch", tag: "Phản xạ", grad: 'from-indigo-500 to-slate-800', engine: 'standalone', thumbnail: 'https://res.cloudinary.com/rngywa06/image/upload/edu-game/vybkrjmkbpcgq3jg2bcv.png', file: 'src/games/offline/meteor-dodge.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'shadow-match', name: "Ghép Bóng", tag: "Quan sát", grad: 'from-violet-400 to-purple-600', engine: 'standalone', thumbnail: 'https://res.cloudinary.com/rngywa06/image/upload/edu-game/i8w70qcsfe3wpd5yhnh9.png', file: 'src/games/offline/shadow-match.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'paper-boat-race', name: "Đua Thuyền Giấy", tag: "Đua tốc độ", grad: 'from-sky-400 to-blue-600', engine: 'standalone', thumbnail: 'https://res.cloudinary.com/rngywa06/image/upload/edu-game/fcfhtbxd2lf5dsdvx5da.png', file: 'src/games/offline/paper-boat-race.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'tree-grower', name: "Trồng Cây Xanh", tag: "Thiên nhiên", grad: 'from-green-400 to-emerald-600', engine: 'standalone', thumbnail: 'https://res.cloudinary.com/rngywa06/image/upload/edu-game/fc9qs0hiqbzjizjgsqqs.png', file: 'src/games/offline/tree-grower.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'butterfly-net', name: "Bắt Bướm Vườn Hoa", tag: "Phản xạ", grad: 'from-pink-400 to-rose-500', engine: 'standalone', thumbnail: 'https://res.cloudinary.com/rngywa06/image/upload/edu-game/dt3nld209jb3e2l7rth3.png', file: 'src/games/offline/butterfly-net.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'color-bricks', name: "Xếp Gạch Màu", tag: "Màu sắc", grad: 'from-orange-400 to-red-500', engine: 'standalone', thumbnail: 'https://res.cloudinary.com/rngywa06/image/upload/edu-game/mqmoymz3rzwmimajpwic.png', file: 'src/games/offline/color-bricks.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'number-fishing', name: "Câu Cá Số", tag: "Tính nhẩm", grad: 'from-cyan-400 to-teal-600', engine: 'standalone', thumbnail: 'https://res.cloudinary.com/rngywa06/image/upload/edu-game/y1oqzwmujy7olhuycotb.png', file: 'src/games/offline/number-fishing.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'letter-climb', name: "Leo Núi Chữ", tag: "Chữ cái", grad: 'from-amber-400 to-orange-600', engine: 'standalone', thumbnail: 'https://res.cloudinary.com/rngywa06/image/upload/edu-game/vp3g9k4lb52z1pcmfdkl.png', file: 'src/games/offline/letter-climb.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'mini-zoo', name: "Vườn Thú Mini", tag: "Động vật", grad: 'from-lime-400 to-green-600', engine: 'standalone', thumbnail: 'https://res.cloudinary.com/rngywa06/image/upload/edu-game/icyl06jlcumsnacn0enj.png', file: 'src/games/offline/mini-zoo.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
 
   // School_mission KHÔNG thuộc offline — xem route /school-mission và src/games/school_mission/
 ];

@@ -21,6 +21,23 @@ function formatDate(d) {
   catch { return d; }
 }
 
+// Hàng URL hiện ngay ngoài lưới/danh sách (Nguyên yêu cầu 2026-12-20):
+// nhìn thấy URL ảnh để copy dán vào thumbnail game, không phải mở chi tiết.
+// Hiển thị rút gọn bằng truncate, copy luôn nguyên URL đầy đủ.
+function UrlRow({ url, onCopy, dark = false }) {
+  if (!url) return null;
+  return (
+    <div className={`flex items-center gap-1.5 min-w-0 ${dark ? "text-white/85" : "text-ink/55"}`}
+      onClick={e => e.stopPropagation()}>
+      <span className="font-mono text-[10px] truncate flex-1 min-w-0" title={url}>{url}</span>
+      <button onClick={() => onCopy(url)} title="Copy URL ảnh" aria-label="Copy URL ảnh"
+        className={`shrink-0 w-6 h-6 rounded grid place-items-center transition ${dark ? "bg-white/20 hover:bg-white/40 text-white" : "bg-ink/5 hover:bg-ink/10 text-ink/60"}`}>
+        <Copy className="w-3 h-3" />
+      </button>
+    </div>
+  );
+}
+
 export default function ImageLibrary({ user, showToast }) {
   const isAdmin = user?.role === "admin";
   const [images, setImages] = useState([]);
@@ -275,19 +292,16 @@ export default function ImageLibrary({ user, showToast }) {
                   Chưa có chủ
                 </span>
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
-                <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between">
-                  <span className="text-[10px] text-white/80 truncate max-w-[60%]">{img.format} · {formatBytes(img.bytes)}</span>
-                  <div className="flex gap-1">
-                    <button onClick={e => { e.stopPropagation(); copyUrl(img.url); }}
-                      className="w-6 h-6 rounded bg-white/20 hover:bg-white/40 flex items-center justify-center text-white transition">
-                      <Copy className="w-3 h-3" />
-                    </button>
-                    <button onClick={e => { e.stopPropagation(); handleDelete(img); }}
-                      className="w-6 h-6 rounded bg-red-500/60 hover:bg-red-500/80 flex items-center justify-center text-white transition">
-                      <IconTrash className="w-3 h-3" />
-                    </button>
-                  </div>
+              {/* URL hiện sẵn dưới ảnh (không cần hover/mở chi tiết) để copy
+                  dán vào thumbnail game; nút xóa hiện khi hover như cũ. */}
+              <div className="px-2 py-1.5 bg-ink/[0.03] border-t border-ink/10">
+                <UrlRow url={img.url} onCopy={copyUrl} />
+                <div className="flex items-center justify-between mt-0.5">
+                  <span className="text-[10px] text-ink/45">{img.format} · {formatBytes(img.bytes)} · {img.width}×{img.height}</span>
+                  <button onClick={e => { e.stopPropagation(); handleDelete(img); }} title="Xóa ảnh" aria-label="Xóa ảnh"
+                    className="w-6 h-6 rounded bg-red-50 hover:bg-red-100 flex items-center justify-center text-red-500 transition opacity-0 group-hover:opacity-100">
+                    <IconTrash className="w-3 h-3" />
+                  </button>
                 </div>
               </div>
             </div>
@@ -308,6 +322,7 @@ export default function ImageLibrary({ user, showToast }) {
                 <div className="flex-1 min-w-0">
                   <p className="font-mono text-xs text-ink truncate">{img.format} · {formatBytes(img.bytes)} · {img.width}×{img.height}</p>
                   <p className="font-mono text-[10px] text-ink/45 truncate">{img.publicId}</p>
+                  <UrlRow url={img.url} onCopy={copyUrl} />
                   {img.ownerId == null && <p className="text-[10px] font-semibold text-amber-600">Chưa có chủ</p>}
                   <p className="text-[10px] text-ink/40">{formatDate(img.createdAt)}</p>
                 </div>
@@ -336,6 +351,7 @@ export default function ImageLibrary({ user, showToast }) {
                 <th className="px-3 py-2">File</th>
                 <th className="px-3 py-2">Kích thước</th>
                 <th className="px-3 py-2">Public ID</th>
+                <th className="px-3 py-2">URL ảnh</th>
                 <th className="px-3 py-2">Ngày tạo</th>
                 <th className="px-3 py-2">Thao tác</th>
               </tr>
@@ -357,6 +373,7 @@ export default function ImageLibrary({ user, showToast }) {
                     {img.publicId}
                     {img.ownerId == null && <span className="block font-sans font-semibold text-amber-600">Chưa có chủ</span>}
                   </td>
+                  <td className="px-3 py-2 max-w-[260px]"><UrlRow url={img.url} onCopy={copyUrl} /></td>
                   <td className="px-3 py-2 text-ink/50 text-xs">{formatDate(img.createdAt)}</td>
                   <td className="px-3 py-2" onClick={e => e.stopPropagation()}>
                     <div className="flex gap-1">
@@ -410,6 +427,10 @@ export default function ImageLibrary({ user, showToast }) {
                 <div className="flex justify-between"><span>Dung lượng</span><span className="font-mono">{formatBytes(preview.bytes)}</span></div>
                 <div className="flex justify-between"><span>Ngày tạo</span><span className="font-mono">{formatDate(preview.createdAt)}</span></div>
                 <div className="flex justify-between"><span>Chủ sở hữu</span><span className="font-mono">{preview.ownerId == null ? "Chưa có chủ" : "Của bạn"}</span></div>
+              </div>
+              <div className="rounded-xl bg-ink/[0.04] border border-ink/10 px-2.5 py-2">
+                <p className="text-[10px] font-semibold text-ink/45 mb-1">URL ảnh</p>
+                <p className="font-mono text-[11px] text-ink/70 break-all select-all">{preview.url}</p>
               </div>
               <div className="pt-2 space-y-2">
                 <button onClick={() => copyUrl(preview.url)}
