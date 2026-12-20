@@ -1354,7 +1354,10 @@
   padding: 6px 10px 4px;
 }
 @media (min-width: 720px) {
-  .gq-menu-groups { grid-template-columns: 1fr 1.35fr; }
+  /* Hai bên bằng nhau: Học tập | Vui chơi mỗi bên 8 mục lưới 4x2,
+     Cộng đồng & cá nhân hàng dưới 8 mục 1 hàng — ô hai bên cùng bề
+     rộng, không còn tỉ lệ lệch 1fr/1.35fr của bản đầu. */
+  .gq-menu-groups { grid-template-columns: 1fr 1fr; }
   .gq-menu-group--social { grid-column: 1 / -1; }
 }
 .gq-menu-group { padding: 6px 2px 8px; }
@@ -1376,17 +1379,20 @@
   gap: 4px;
 }
 @media (min-width: 720px) {
-  .gq-menu-group--learn .gq-menu-grid { grid-template-columns: repeat(3, 1fr); }
-  .gq-menu-group--play .gq-menu-grid { grid-template-columns: repeat(5, 1fr); }
-  .gq-menu-group--social .gq-menu-grid { grid-template-columns: repeat(7, 1fr); }
+  .gq-menu-group--learn .gq-menu-grid,
+  .gq-menu-group--play .gq-menu-grid { grid-template-columns: repeat(4, 1fr); }
+  .gq-menu-group--social .gq-menu-grid { grid-template-columns: repeat(8, 1fr); }
 }
 .gq-menu-item {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-start;
   gap: 6px;
-  min-height: 72px;
-  padding: 8px 2px 7px;
+  /* Mọi button cùng một kích thước: chiều cao cố định, nhãn dành sẵn
+     2 dòng nên ô nhãn 1 dòng và 2 dòng vẫn cao bằng nhau. */
+  height: 92px;
+  padding: 9px 2px 7px;
   border: 0;
   border-radius: 18px;
   background: none;
@@ -1401,9 +1407,9 @@
 .gq-menu-item:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
 .gq-menu-item__ico {
   position: relative;
-  width: 46px;
-  height: 46px;
-  border-radius: 15px;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -1425,12 +1431,17 @@
   justify-content: center;
   box-shadow: 0 0 0 2px #fff;
 }
+.gq-menu-item__svg { width: 24px; height: 24px; flex-shrink: 0; }
 .gq-menu-item__label {
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.25;
   text-align: center;
   color: #334155;
+  min-height: 29px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
 }
 @media (prefers-reduced-motion: reduce) {
   .gq-menu-item { transition: none; }
@@ -1443,6 +1454,202 @@
 }
 [data-theme="dark"] .gq-menu-item:active { background: rgba(233, 238, 246, 0.12); }
 [data-theme="dark"] .gq-menu-item__badge { box-shadow: 0 0 0 2px var(--card); }
+
+/* ── Đầu Menu: chuông thông báo ở góc riêng nhỏ + nút đóng đồng bộ ── */
+.gq-sheet__head-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.gq-sheet__iconbtn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 12px;
+  background: #eef3fc;
+  color: #475569;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+@media (hover: hover) { .gq-sheet__iconbtn:hover { background: #e2eaf8; } }
+.gq-sheet__iconbtn:active { transform: scale(0.94); }
+.gq-sheet__iconbtn--on { background: #ffedd5; color: #ea580c; }
+.gq-sheet__iconbtn-n {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/* Panel thông báo nhỏ ngay dưới đầu Menu (bấm chuông mới mở) */
+.gq-menu-notifs {
+  margin: 4px 10px 8px;
+  padding: 10px 12px 8px;
+  border: 1px solid var(--gq-line);
+  border-radius: 16px;
+  background: #f8fafc;
+}
+.gq-menu-notifs__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.gq-menu-notifs__t { font-size: 12.5px; font-weight: 800; color: #334155; }
+.gq-menu-notifs__all {
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  color: #2563eb;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 8px;
+}
+.gq-menu-notifs__empty { font-size: 12.5px; font-weight: 600; color: #7c8aa5; padding: 4px 2px 6px; }
+.gq-menu-notifs__list { display: flex; flex-direction: column; max-height: 264px; overflow-y: auto; }
+.gq-menu-notif {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  padding: 8px 6px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+@media (hover: hover) { .gq-menu-notif:hover { background: #eef3fc; } }
+.gq-menu-notif__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  margin-top: 6px;
+  flex-shrink: 0;
+  background: transparent;
+}
+.gq-menu-notif--unread .gq-menu-notif__dot { background: #ef4444; }
+.gq-menu-notif__txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.gq-menu-notif__title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gq-menu-notif--unread .gq-menu-notif__title { font-weight: 800; color: #1e293b; }
+.gq-menu-notif__body {
+  font-size: 12px;
+  font-weight: 600;
+  color: #7c8aa5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.gq-menu-notif__time { font-size: 11px; font-weight: 700; color: #94a3b8; flex-shrink: 0; margin-top: 2px; }
+
+/* Hàng tiện ích dưới lưới: cùng hệ button (ô pastel + nhãn giữa),
+   mọi ô cùng chiều cao; Admin Dashboard nổi bật bằng viền chàm nhẹ. */
+.gq-menu-utils {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  padding: 6px 10px 8px;
+}
+@media (min-width: 720px) {
+  .gq-menu-utils { grid-template-columns: repeat(4, 1fr); }
+}
+.gq-menu-util {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 54px;
+  padding: 6px 10px;
+  border: 1px solid var(--gq-line);
+  border-radius: 16px;
+  background: #f8fafc;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+@media (hover: hover) {
+  .gq-menu-util:hover { background: #eef3fc; transform: translateY(-1px); }
+}
+.gq-menu-util:active { transform: none; }
+.gq-menu-util:disabled { opacity: 0.6; cursor: default; transform: none; }
+.gq-menu-util:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+.gq-menu-util--admin { border-color: rgba(67, 56, 202, 0.35); background: #eef2ff; }
+.gq-menu-util--danger .gq-menu-util__label { color: #dc2626; }
+.gq-menu-util__ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.gq-menu-util__svg { width: 19px; height: 19px; flex-shrink: 0; }
+.gq-menu-util__label {
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+  color: #334155;
+}
+.gq-menu-utils__msg {
+  padding: 0 14px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #7c8aa5;
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gq-sheet__iconbtn, .gq-menu-util { transition: none; }
+  .gq-menu-util:hover { transform: none; }
+}
+
+/* Dark mode cho chuông/panel/hàng tiện ích */
+[data-theme="dark"] .gq-sheet__iconbtn { background: #24334F; color: #b9c6da; }
+@media (hover: hover) {
+  [data-theme="dark"] .gq-sheet__iconbtn:hover { background: #2c3f61; }
+}
+[data-theme="dark"] .gq-sheet__iconbtn--on { background: rgba(234, 88, 12, 0.22); color: #fdba74; }
+[data-theme="dark"] .gq-sheet__iconbtn-n { box-shadow: 0 0 0 2px var(--card); }
+[data-theme="dark"] .gq-menu-notifs { background: rgba(233, 238, 246, 0.04); }
+[data-theme="dark"] .gq-menu-notifs__t,
+[data-theme="dark"] .gq-menu-notif__title,
+[data-theme="dark"] .gq-menu-util__label { color: #dbe4f3; }
+[data-theme="dark"] .gq-menu-notif--unread .gq-menu-notif__title { color: #f1f5fb; }
+[data-theme="dark"] .gq-menu-notif__body,
+[data-theme="dark"] .gq-menu-notifs__empty,
+[data-theme="dark"] .gq-menu-utils__msg { color: #93a5c4; }
+@media (hover: hover) {
+  [data-theme="dark"] .gq-menu-notif:hover { background: rgba(233, 238, 246, 0.07); }
+}
+[data-theme="dark"] .gq-menu-util { background: rgba(233, 238, 246, 0.04); }
+@media (hover: hover) {
+  [data-theme="dark"] .gq-menu-util:hover { background: rgba(233, 238, 246, 0.09); }
+}
+[data-theme="dark"] .gq-menu-util--admin { background: rgba(99, 102, 241, 0.16); border-color: rgba(129, 140, 248, 0.4); }
+[data-theme="dark"] .gq-menu-util--danger .gq-menu-util__label { color: #fca5a5; }
+
 
 /* ═══════════════════════════════════════════════════════════════════
    GIFT MODAL

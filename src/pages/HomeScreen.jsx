@@ -217,10 +217,10 @@ const MORE_ITEMS = (userAuth) => ([
 const SIDEBAR_ITEMS = (userAuth) => ([
   { key: "home", icon: House, label: "Trang chủ", type: "path", path: "/", show: true },
   { key: "categories", icon: LayoutGrid, label: "Danh mục", type: "path", path: "/categories", show: true },
-  { key: "games", icon: Gamepad2, label: "Game học tập", type: "scroll", target: "games-section", show: true },
-  { key: "offline", icon: Sparkles, label: "Thư giãn", type: "scroll", target: "offline-section", show: true },
-  { key: "rpg", icon: GraduationCap, label: "Nhập vai", type: "scroll", target: "rpg-section", show: true },
-  { key: "subjects", icon: BookOpen, label: "Môn học", type: "scroll", target: "subjects-section", show: true },
+  { key: "games", icon: Gamepad2, label: "Game học tập", type: "path", path: "/categories?tab=games", show: true },
+  { key: "offline", icon: Sparkles, label: "Thư giãn", type: "path", path: "/categories?tab=relax", show: true },
+  { key: "rpg", icon: GraduationCap, label: "Nhập vai", type: "path", path: "/school-mission", show: true },
+  { key: "subjects", icon: BookOpen, label: "Môn học", type: "path", path: "/categories?tab=subjects", show: true },
   { key: "tasks", icon: ClipboardList, label: "Nhiệm vụ", type: "path", path: "/daily-tasks", show: true, badge: true },
   { key: "reminders", icon: Bell, label: "Nhắc nhở", type: "path", path: "/reminders", show: !!userAuth?.user },
   { key: "schedule", icon: CalendarDays, label: "Lịch học", type: "path", path: "/schedule", show: !!userAuth?.user },
@@ -243,10 +243,16 @@ const SIDEBAR_ITEMS = (userAuth) => ([
 // Nhóm + màu pastel cho modal Menu (Nguyên giao 20/12/2026: chia 2 bên,
 // icon có ô màu riêng thay lưới xám phẳng). Desktop: Học tập trái,
 // Vui chơi & khám phá phải, Cộng đồng & cá nhân hàng dưới; mobile xếp dọc.
+// Cân lại 8-8-8 (Nguyên 20/12 tối): desktop Học tập | Vui chơi mỗi bên
+// lưới 4 cột x 2 hàng, Cộng đồng & cá nhân hàng dưới 8 cột x 1 hàng —
+// không còn hàng lẻ 1 ô (Nhiệm vụ) hay cột lệch 3/5/7 như bản đầu.
+// Mọi mục trong Menu đều là "path" (vào hẳn một trang): Game học tập /
+// Môn học / Thư giãn mở trang Danh mục đúng tab qua ?tab=, Nhập vai vào
+// /school-mission — không còn mục nào chỉ cuộn xuống section ở home.
 const MENU_GROUPS = [
-  { key: "learn", label: "Học tập", color: "#2563EB", keys: ["lessons", "assignment", "question-sets", "english-b1", "schedule", "reminders", "tasks"] },
-  { key: "play", label: "Vui chơi & khám phá", color: "#DB2777", keys: ["home", "categories", "games", "offline", "rpg", "subjects", "spin", "garden", "shop", "store"] },
-  { key: "social", label: "Cộng đồng & cá nhân", color: "#7C3AED", keys: ["leaderboard", "friends", "chat", "profile", "notes", "parent", "tuyen-dung"] },
+  { key: "learn", label: "Học tập", color: "#2563EB", keys: ["lessons", "assignment", "question-sets", "english-b1", "subjects", "schedule", "reminders", "tasks"] },
+  { key: "play", label: "Vui chơi & khám phá", color: "#DB2777", keys: ["home", "categories", "games", "offline", "rpg", "spin", "garden", "store"] },
+  { key: "social", label: "Cộng đồng & cá nhân", color: "#7C3AED", keys: ["shop", "leaderboard", "friends", "chat", "profile", "notes", "parent", "tuyen-dung"] },
 ];
 const MENU_TINTS = {
   lessons: ["#DBEAFE", "#2563EB"], assignment: ["#E0E7FF", "#4F46E5"],
@@ -287,6 +293,19 @@ function notifDest(n) {
   return str.startsWith("/") ? str : null;
 }
 
+// Giờ ngắn cho danh sách thông báo trong góc Menu: hôm nay hiện giờ,
+// cũ hơn hiện ngày/tháng — đủ để bé/anh biết thông báo mới hay cũ.
+function fmtNotifTime(n) {
+  const raw = n?.createdAt || n?.sentAt || n?.updatedAt;
+  const d = raw ? new Date(raw) : null;
+  if (!d || Number.isNaN(d.getTime())) return "";
+  const now = new Date();
+  const sameDay = d.toDateString() === now.toDateString();
+  return sameDay
+    ? d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })
+    : d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
+}
+
 /* Mascot Sao Vàng ở hero trang chủ: Nguyên chốt 2026-12-09 dùng lại
  * ảnh tĩnh cũ (mặt trời vàng), không dùng sprite/pixel nữa. */
 function HeroSpriteMascot() {
@@ -315,6 +334,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   const [walletLoaded, setWalletLoaded] = useState(false);
   const [gift, setGift] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuNotifOpen, setMenuNotifOpen] = useState(false);
   const [soundOn, setSoundOn] = useState(() => {
     try { return localStorage.getItem('gq_sound') !== '0'; } catch { return true; }
   });
@@ -843,6 +863,27 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
     } catch { /* ignore */ }
   };
 
+  // Bấm một thông báo ở góc Menu: đánh dấu đã đọc ngay (badge giảm liền)
+  // rồi đi tới đích của thông báo nếu có, như banner trên cùng.
+  const openMenuNotif = (n) => {
+    if (!n.read) {
+      setNotifications((prev) => (prev || []).map((x) => (x.id === n.id ? { ...x, read: true } : x)));
+      notificationService.markRead(n.id).catch(() => {});
+    }
+    const dest = notifDest(n);
+    if (dest) { setMenuNotifOpen(false); goTo(dest); }
+    else if (/^https?:\/\//i.test(n.link || n.data?.link || "")) {
+      setMenuNotifOpen(false);
+      setMenuOpen(false);
+      window.open(n.link || n.data.link, "_blank", "noopener");
+    }
+  };
+
+  const markAllMenuNotifsRead = async () => {
+    setNotifications((prev) => (prev || []).map((x) => ({ ...x, read: true })));
+    try { await notificationService.markAllRead(); } catch { /* giữ nguyên */ }
+  };
+
 
   const lv = getLevelProgress(userCoins);
 
@@ -991,6 +1032,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   // Bảo đảm dữ liệu nạp được ngay khi mở sheet (nếu chưa từng nạp).
   const openMenu = () => {
     setMenuOpen(true);
+    setMenuNotifOpen(false);
     if (!userAuth?.user) return;
     loadNotifications();
     loadTasks();
@@ -1841,14 +1883,58 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
                   </span>
                 )}
               </div>
-              <button onClick={() => setMenuOpen(false)} className="text-slate-400" aria-label="Đóng"><X className="w-5 h-5" /></button>
+              <div className="gq-sheet__head-actions">
+                {/* Thông báo ở một góc riêng nhỏ (Nguyên 20/12 tối): chuông
+                    cạnh nút đóng kèm badge chưa đọc, bấm mở panel nhỏ ngay
+                    dưới đầu Menu — không chiếm khối lớn dưới lưới nữa. */}
+                {userAuth?.user && (
+                  <button
+                    type="button"
+                    className={`gq-sheet__iconbtn${menuNotifOpen ? " gq-sheet__iconbtn--on" : ""}`}
+                    onClick={() => { setMenuNotifOpen((v) => !v); loadNotifications(); }}
+                    aria-label={unreadCount > 0 ? `Thông báo, ${unreadCount} chưa đọc` : "Thông báo"}
+                    aria-expanded={menuNotifOpen}
+                    title="Thông báo"
+                  >
+                    <Bell className="w-5 h-5" aria-hidden="true" />
+                    {unreadCount > 0 && <span className="gq-sheet__iconbtn-n">{unreadCount > 99 ? "99+" : unreadCount}</span>}
+                  </button>
+                )}
+                <button type="button" onClick={() => setMenuOpen(false)} className="gq-sheet__iconbtn" aria-label="Đóng"><X className="w-5 h-5" /></button>
+              </div>
             </div>
             <div className="gq-sheet__body">
+              {menuNotifOpen && userAuth?.user && (
+                <section className="gq-menu-notifs" aria-label="Thông báo">
+                  <div className="gq-menu-notifs__head">
+                    <span className="gq-menu-notifs__t">Thông báo{unreadCount > 0 ? ` · ${unreadCount} chưa đọc` : ""}</span>
+                    {unreadCount > 0 && (
+                      <button type="button" className="gq-menu-notifs__all" onClick={markAllMenuNotifsRead}>Đọc hết</button>
+                    )}
+                  </div>
+                  {notifications.length === 0 ? (
+                    <p className="gq-menu-notifs__empty">Chưa có thông báo nào.</p>
+                  ) : (
+                    <div className="gq-menu-notifs__list">
+                      {notifications.slice(0, 8).map((n) => (
+                        <button key={n.id} type="button" className={`gq-menu-notif${n.read ? "" : " gq-menu-notif--unread"}`} onClick={() => openMenuNotif(n)}>
+                          <span className="gq-menu-notif__dot" aria-hidden="true" />
+                          <span className="gq-menu-notif__txt">
+                            <span className="gq-menu-notif__title">{n.title || "Thông báo"}</span>
+                            {(n.message || n.body) && <span className="gq-menu-notif__body">{n.message || n.body}</span>}
+                          </span>
+                          <span className="gq-menu-notif__time">{fmtNotifTime(n)}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              )}
               {/* Khám phá — TOÀN BỘ điểm đến điều hướng. Hàng tab ngang trên
                   header đã bỏ (2026-11-09) nên danh sách này là nơi giữ mọi
                   mục của hàng tab cũ + popover "Thêm": không mất điểm đến
-                  nào khi dọn header. Bấm mục dạng scroll thì đóng sheet rồi
-                  cuộn tới section ngay trên trang chủ (handleNavClick). */}
+                  nào khi dọn header. Mọi mục đều vào hẳn một trang riêng
+                  (Nguyên 20/12 tối: không cuộn xuống section ở home nữa). */}
               <div className="gq-menu-groups">
                 {sheetGroups.map((group) => (
                   <section key={group.key} className={`gq-menu-group gq-menu-group--${group.key}`} aria-label={group.label}>
@@ -1867,7 +1953,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
                             className="gq-menu-item"
                           >
                             <span className="gq-menu-item__ico" style={{ background: tintBg, color: tintFg }}>
-                              <Icon className="w-6 h-6" aria-hidden="true" />
+                              <Icon className="gq-menu-item__svg" strokeWidth={2.1} aria-hidden="true" />
                               {item.badge && pendingTaskCount > 0 && (
                                 <span className="gq-menu-item__badge">{pendingTaskCount}</span>
                               )}
@@ -1885,67 +1971,60 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
               </div>
               <div className="gq-sheet__sep" />
 
-              {(userAuth?.user?.role === "admin" || userAuth?.user?.role === "teacher") && (
-                <button onClick={() => goTo("/dashboard")} className="gq-link">
-                  <span className="gq-link__ico"><GraduationCap className="w-4 h-4" /></span>
-                  <span className="flex-1">Admin Dashboard</span>
+              {/* Hàng tiện ích đồng bộ cùng hệ button với lưới trên
+                  (Nguyên 20/12 tối): Admin Dashboard / thông báo đẩy /
+                  xóa cache / tài khoản đều là ô cùng chiều cao, icon trong
+                  ô pastel, nhãn căn giữa — không còn khối tiêu đề lớn
+                  THÔNG BÁO ĐẨY / CÀI ĐẶT chiếm chỗ dưới lưới. */}
+              <div className="gq-menu-utils">
+                {(userAuth?.user?.role === "admin" || userAuth?.user?.role === "teacher") && (
+                  <button type="button" onClick={() => goTo("/dashboard")} className="gq-menu-util gq-menu-util--admin">
+                    <span className="gq-menu-util__ico" style={{ background: "#E0E7FF", color: "#4338CA" }}><GraduationCap className="gq-menu-util__svg" strokeWidth={2.1} aria-hidden="true" /></span>
+                    <span className="gq-menu-util__label">Admin Dashboard</span>
+                  </button>
+                )}
+                {userAuth?.user && (
+                  <button type="button" onClick={handleEnablePush} disabled={testingPush} className="gq-menu-util">
+                    <span className="gq-menu-util__ico" style={{ background: "#FFEDD5", color: "#EA580C" }}><Bell className="gq-menu-util__svg" strokeWidth={2.1} aria-hidden="true" /></span>
+                    <span className="gq-menu-util__label">{testingPush ? "Đang bật..." : pushStatus.permission === "granted" ? "Đã bật thông báo đẩy" : "Bật thông báo đẩy"}</span>
+                  </button>
+                )}
+                {userAuth?.user && pushStatus.permission === "granted" && (
+                  <>
+                    <button type="button" onClick={handleTestPush} disabled={testingPush} className="gq-menu-util">
+                      <span className="gq-menu-util__ico" style={{ background: "#DBEAFE", color: "#2563EB" }}><Send className="gq-menu-util__svg" strokeWidth={2.1} aria-hidden="true" /></span>
+                      <span className="gq-menu-util__label">{testingPush ? "Đang gửi..." : "Gửi thử thông báo"}</span>
+                    </button>
+                    <button type="button" onClick={handleResetDevices} disabled={testingPush} className="gq-menu-util">
+                      <span className="gq-menu-util__ico" style={{ background: "#FFE4E6", color: "#E11D48" }}><IconTrash className="gq-menu-util__svg" aria-hidden="true" /></span>
+                      <span className="gq-menu-util__label">Reset thiết bị</span>
+                    </button>
+                  </>
+                )}
+                <button type="button" onClick={handleResetCache} disabled={resettingCache} className="gq-menu-util">
+                  <span className="gq-menu-util__ico" style={{ background: "#CCFBF1", color: "#0F766E" }}><RefreshCw className={`gq-menu-util__svg ${resettingCache ? "animate-spin" : ""}`} strokeWidth={2.1} aria-hidden="true" /></span>
+                  <span className="gq-menu-util__label">{resettingCache ? "Đang xóa cache..." : "Xóa cache"}</span>
                 </button>
-              )}
-
-              {/* Bật thông báo đẩy */}
-              {userAuth?.user && (
-                <>
-                  <div className="gq-sheet__sep" />
-                  <p className="px-3 pb-1 text-[11px] font-extrabold uppercase tracking-wide text-slate-400">Thông báo đẩy</p>
-                  <button onClick={handleEnablePush} disabled={testingPush} className="gq-link">
-                    <span className="gq-link__ico"><Bell className="w-4 h-4" /></span>
-                    <span className="flex-1">
-                      {testingPush ? "Đang bật..." : pushStatus.permission === "granted" ? "Đã bật thông báo" : "Bật thông báo"}
-                    </span>
+                {userAuth?.user ? (
+                  <button type="button" onClick={() => { onUserLogout(); setMenuOpen(false); }} className="gq-menu-util gq-menu-util--danger">
+                    <span className="gq-menu-util__ico" style={{ background: "#FFE4E6", color: "#E11D48" }}><IconLogout className="gq-menu-util__svg" aria-hidden="true" /></span>
+                    <span className="gq-menu-util__label">Đăng xuất</span>
                   </button>
-                  {pushStatus.permission === "granted" && (
-                    <>
-                      <button onClick={handleTestPush} disabled={testingPush} className="gq-link">
-                        <span className="gq-link__ico"><Send className="w-4 h-4" /></span>
-                        <span className="flex-1">{testingPush ? "Đang gửi..." : "Gửi thử"}</span>
-                      </button>
-                      <button onClick={handleResetDevices} disabled={testingPush} className="gq-link">
-                        <span className="gq-link__ico"><IconTrash className="w-4 h-4" /></span>
-                        <span className="flex-1">Reset thiết bị</span>
-                      </button>
-                    </>
-                  )}
-                  {pushMessage && <p className="px-3 pb-2 text-[11px] text-slate-500">{pushMessage}</p>}
-                  <div className="gq-sheet__sep" />
-                </>
-              )}
-
-              {/* Cài đặt */}
-              <div className="gq-sheet__sep" />
-              <p className="px-3 pb-1 text-[11px] font-extrabold uppercase tracking-wide text-slate-400">Cài đặt</p>
-              <button onClick={handleResetCache} disabled={resettingCache} className="gq-link">
-                <span className="gq-link__ico"><RefreshCw className={`w-4 h-4 ${resettingCache ? 'animate-spin' : ''}`} /></span>
-                <span className="flex-1">{resettingCache ? "Đang xóa cache..." : "Xóa cache"}</span>
-              </button>
-              {cacheMsg && <p className="px-3 pt-1 pb-2 text-[11px] font-semibold text-slate-500">{cacheMsg}</p>}
-
-              {/* Tài khoản */}
-              {userAuth?.user ? (
-                <button onClick={() => { onUserLogout(); setMenuOpen(false); }} className="gq-link gq-link--danger">
-                  <span className="gq-link__ico"><IconLogout className="w-4 h-4" /></span>
-                  <span className="flex-1">Đăng xuất</span>
-                </button>
-              ) : (
-                <>
-                  <button onClick={() => { setMenuOpen(false); onUserLogin(); }} className="gq-link">
-                    <span className="gq-link__ico"><KeyRound className="w-4 h-4" /></span>
-                    <span className="flex-1">Đăng nhập</span>
-                  </button>
-                  <button onClick={() => { setMenuOpen(false); onUserRegister(); }} className="gq-link">
-                    <span className="gq-link__ico"><Sparkles className="w-4 h-4" /></span>
-                    <span className="flex-1">Đăng ký</span>
-                  </button>
-                </>
+                ) : (
+                  <>
+                    <button type="button" onClick={() => { setMenuOpen(false); onUserLogin(); }} className="gq-menu-util">
+                      <span className="gq-menu-util__ico" style={{ background: "#DBEAFE", color: "#2563EB" }}><KeyRound className="gq-menu-util__svg" strokeWidth={2.1} aria-hidden="true" /></span>
+                      <span className="gq-menu-util__label">Đăng nhập</span>
+                    </button>
+                    <button type="button" onClick={() => { setMenuOpen(false); onUserRegister(); }} className="gq-menu-util">
+                      <span className="gq-menu-util__ico" style={{ background: "#FEF9C3", color: "#A16207" }}><Sparkles className="gq-menu-util__svg" strokeWidth={2.1} aria-hidden="true" /></span>
+                      <span className="gq-menu-util__label">Đăng ký</span>
+                    </button>
+                  </>
+                )}
+              </div>
+              {(pushMessage || cacheMsg) && (
+                <p className="gq-menu-utils__msg">{pushMessage || cacheMsg}</p>
               )}
             </div>
         </div>
