@@ -204,7 +204,7 @@ const MORE_ITEMS = (userAuth) => ([
   { key: "store", icon: Star, label: "Cửa hàng sao", type: "path", path: "/store", show: !!userAuth?.user },
   { key: "leaderboard", icon: Crown, label: "Bảng xếp hạng", type: "path", path: "/leaderboard", show: !!userAuth?.user },
   { key: "friends", icon: Search, label: "Tìm bạn", type: "path", path: "/find-friends", show: !!userAuth?.user },
-  { key: "parent", icon: Users, label: "Phụ huynh", type: "path", path: "/parent", show: true },
+  { key: "parent", icon: Users, label: "Phụ huynh", type: "path", path: "/parent", show: !userAuth?.user || userAuth.user.role !== "student" },
   { key: "assignment", icon: IconFile, label: "Bài tập", type: "path", path: "/assignment", show: !!userAuth?.user },
   { key: "lessons", icon: BookOpen, label: "Bài học", type: "path", path: "/lessons", show: !!userAuth?.user },
   { key: "question-sets", icon: Layers, label: "Bộ đề luyện tập", type: "path", path: "/question-sets", show: !!userAuth?.user },
@@ -231,7 +231,7 @@ const SIDEBAR_ITEMS = (userAuth) => ([
   { key: "profile", icon: IconUser, label: "Hồ sơ", type: "path", path: "/profile", show: !!userAuth?.user },
   { key: "chat", icon: MessageCircle, label: "Tin nhắn", type: "path", path: "/chat", show: !!userAuth?.user },
   { key: "friends", icon: Search, label: "Tìm bạn", type: "path", path: "/find-friends", show: !!userAuth?.user },
-  { key: "parent", icon: Users, label: "Phụ huynh", type: "path", path: "/parent", show: true },
+  { key: "parent", icon: Users, label: "Phụ huynh", type: "path", path: "/parent", show: !userAuth?.user || userAuth.user.role !== "student" },
   { key: "assignment", icon: IconFile, label: "Bài tập", type: "path", path: "/assignment", show: !!userAuth?.user },
   { key: "lessons", icon: BookOpen, label: "Bài học", type: "path", path: "/lessons", show: !!userAuth?.user },
   { key: "question-sets", icon: Layers, label: "Bộ đề luyện tập", type: "path", path: "/question-sets", show: !!userAuth?.user },
@@ -239,6 +239,29 @@ const SIDEBAR_ITEMS = (userAuth) => ([
   { key: "spin", icon: ShipWheel, label: "Vòng quay", type: "path", path: "/spin-wheel", show: !!userAuth?.user },
   { key: "tuyen-dung", icon: Briefcase, label: "Tuyển dụng", type: "path", path: "/tuyen-dung", show: hasUserPermission(userAuth?.user, "tuyen-dung") },
 ]);
+
+// Nhóm + màu pastel cho modal Menu (Nguyên giao 20/12/2026: chia 2 bên,
+// icon có ô màu riêng thay lưới xám phẳng). Desktop: Học tập trái,
+// Vui chơi & khám phá phải, Cộng đồng & cá nhân hàng dưới; mobile xếp dọc.
+const MENU_GROUPS = [
+  { key: "learn", label: "Học tập", color: "#2563EB", keys: ["lessons", "assignment", "question-sets", "english-b1", "schedule", "reminders", "tasks"] },
+  { key: "play", label: "Vui chơi & khám phá", color: "#DB2777", keys: ["home", "categories", "games", "offline", "rpg", "subjects", "spin", "garden", "shop", "store"] },
+  { key: "social", label: "Cộng đồng & cá nhân", color: "#7C3AED", keys: ["leaderboard", "friends", "chat", "profile", "notes", "parent", "tuyen-dung"] },
+];
+const MENU_TINTS = {
+  lessons: ["#DBEAFE", "#2563EB"], assignment: ["#E0E7FF", "#4F46E5"],
+  "question-sets": ["#EDE9FE", "#7C3AED"], "english-b1": ["#FFE4E6", "#E11D48"],
+  schedule: ["#FEF3C7", "#D97706"], reminders: ["#FFEDD5", "#EA580C"],
+  tasks: ["#D1FAE5", "#059669"], home: ["#DBEAFE", "#0284C7"],
+  categories: ["#E0E7FF", "#6366F1"], games: ["#FCE7F3", "#DB2777"],
+  offline: ["#FEF9C3", "#CA8A04"], rpg: ["#D1FAE5", "#059669"],
+  subjects: ["#CCFBF1", "#0D9488"], spin: ["#F3E8FF", "#9333EA"],
+  garden: ["#DCFCE7", "#16A34A"], shop: ["#FFE4E6", "#F43F5E"],
+  store: ["#FEF3C7", "#F59E0B"], leaderboard: ["#FEF3C7", "#D97706"],
+  friends: ["#DBEAFE", "#2563EB"], chat: ["#E0E7FF", "#4F46E5"],
+  profile: ["#FCE7F3", "#DB2777"], notes: ["#FEF9C3", "#A16207"],
+  parent: ["#CCFBF1", "#0F766E"], "tuyen-dung": ["#E2E8F0", "#475569"],
+};
 
 // Danh sách mục của thanh điều hướng dưới cùng đã chuyển sang component
 // dùng chung src/components/BottomNav.jsx (BOTTOM_NAV_ITEMS) — trang Danh
@@ -929,6 +952,15 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
     seenNavKeys.add(item.key);
     return true;
   });
+  const sheetGroups = MENU_GROUPS.map((group) => ({
+    ...group,
+    items: group.keys.map((k) => sheetNav.find((i) => i.key === k)).filter(Boolean),
+  })).filter((group) => group.items.length > 0);
+  const groupedKeys = new Set(MENU_GROUPS.flatMap((g) => g.keys));
+  const ungroupedNav = sheetNav.filter((i) => !groupedKeys.has(i.key));
+  if (ungroupedNav.length && sheetGroups.length) {
+    sheetGroups[sheetGroups.length - 1].items.push(...ungroupedNav);
+  }
 
   // Sheet menu ⚙️ đóng bằng ESC như các modal khác của app (trước đây chỉ
   // đóng được bằng nút X hoặc bấm ra ngoài nền).
@@ -1817,35 +1849,39 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
                   mục của hàng tab cũ + popover "Thêm": không mất điểm đến
                   nào khi dọn header. Bấm mục dạng scroll thì đóng sheet rồi
                   cuộn tới section ngay trên trang chủ (handleNavClick). */}
-              <p className="px-3 pt-2 pb-1 text-[11px] font-extrabold uppercase tracking-wide text-slate-400">
-                Khám phá
-              </p>
-              <div className="grid grid-cols-4 sm:grid-cols-6 gap-1 px-2 pb-1">
-                {sheetNav.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <button
-                      key={item.key}
-                      onClick={() => handleNavClick(item)}
-                      className="relative flex flex-col items-center gap-1 px-1 py-2 rounded-2xl text-slate-600 transition-colors hover:bg-slate-50 active:bg-slate-100"
-                    >
-                      <span className="relative">
-                        <Icon className="w-6 h-6" aria-hidden="true" />
-                        {item.badge && pendingTaskCount > 0 && (
-                          <span className="absolute -top-1.5 -right-2.5 min-w-4 h-4 px-0.5 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">
-                            {pendingTaskCount}
-                          </span>
-                        )}
-                        {item.key === "chat" && chatUnread > 0 && (
-                          <span className="absolute -top-1.5 -right-2.5 min-w-4 h-4 px-0.5 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">
-                            {chatUnread > 99 ? "99+" : chatUnread}
-                          </span>
-                        )}
-                      </span>
-                      <span className="text-[10px] font-bold leading-tight text-center">{item.label}</span>
-                    </button>
-                  );
-                })}
+              <div className="gq-menu-groups">
+                {sheetGroups.map((group) => (
+                  <section key={group.key} className={`gq-menu-group gq-menu-group--${group.key}`} aria-label={group.label}>
+                    <p className="gq-menu-group__t">
+                      <span className="gq-menu-group__dot" style={{ background: group.color }} aria-hidden="true" />
+                      {group.label}
+                    </p>
+                    <div className="gq-menu-grid">
+                      {group.items.map((item) => {
+                        const Icon = item.icon;
+                        const [tintBg, tintFg] = MENU_TINTS[item.key] || ["#EEF3FC", "#475569"];
+                        return (
+                          <button
+                            key={item.key}
+                            onClick={() => handleNavClick(item)}
+                            className="gq-menu-item"
+                          >
+                            <span className="gq-menu-item__ico" style={{ background: tintBg, color: tintFg }}>
+                              <Icon className="w-6 h-6" aria-hidden="true" />
+                              {item.badge && pendingTaskCount > 0 && (
+                                <span className="gq-menu-item__badge">{pendingTaskCount}</span>
+                              )}
+                              {item.key === "chat" && chatUnread > 0 && (
+                                <span className="gq-menu-item__badge">{chatUnread > 99 ? "99+" : chatUnread}</span>
+                              )}
+                            </span>
+                            <span className="gq-menu-item__label">{item.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
+                ))}
               </div>
               <div className="gq-sheet__sep" />
 

@@ -1343,6 +1343,107 @@
 .gq-link--danger { color: #e8443c; }
 .gq-sheet__sep { height: 1px; background: var(--gq-line); margin: 6px 12px; }
 
+/* Modal Menu chia nhóm (Nguyên giao 20/12/2026): desktop 2 cột
+   Học tập | Vui chơi & khám phá, Cộng đồng & cá nhân hàng dưới trọn
+   chiều ngang; mobile xếp dọc từng nhóm. Icon nằm trong ô pastel riêng
+   (màu đặt inline theo mục), vùng chạm ≥44px. */
+.gq-menu-groups {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px 20px;
+  padding: 6px 10px 4px;
+}
+@media (min-width: 720px) {
+  .gq-menu-groups { grid-template-columns: 1fr 1.35fr; }
+  .gq-menu-group--social { grid-column: 1 / -1; }
+}
+.gq-menu-group { padding: 6px 2px 8px; }
+.gq-menu-group__t {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 4px 8px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7c8aa5;
+}
+.gq-menu-group__dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
+.gq-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+@media (min-width: 720px) {
+  .gq-menu-group--learn .gq-menu-grid { grid-template-columns: repeat(3, 1fr); }
+  .gq-menu-group--play .gq-menu-grid { grid-template-columns: repeat(5, 1fr); }
+  .gq-menu-group--social .gq-menu-grid { grid-template-columns: repeat(7, 1fr); }
+}
+.gq-menu-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 72px;
+  padding: 8px 2px 7px;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+@media (hover: hover) {
+  .gq-menu-item:hover { background: #f3f6fc; transform: translateY(-1px); }
+}
+.gq-menu-item:active { background: #e8eef9; transform: none; }
+.gq-menu-item:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+.gq-menu-item__ico {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.gq-menu-item__badge {
+  position: absolute;
+  top: -5px;
+  right: -7px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 2px #fff;
+}
+.gq-menu-item__label {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  color: #334155;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gq-menu-item { transition: none; }
+  .gq-menu-item:hover { transform: none; }
+}
+[data-theme="dark"] .gq-menu-group__t { color: #93a5c4; }
+[data-theme="dark"] .gq-menu-item__label { color: #dbe4f3; }
+@media (hover: hover) {
+  [data-theme="dark"] .gq-menu-item:hover { background: rgba(233, 238, 246, 0.07); }
+}
+[data-theme="dark"] .gq-menu-item:active { background: rgba(233, 238, 246, 0.12); }
+[data-theme="dark"] .gq-menu-item__badge { box-shadow: 0 0 0 2px var(--card); }
+
 /* ═══════════════════════════════════════════════════════════════════
    GIFT MODAL
    ═══════════════════════════════════════════════════════════════════ */
@@ -2238,4 +2339,171 @@
   .gq-sect { margin-bottom: 20px; }
   .gq-mquick { border-radius: 24px; padding: 12px 6px 10px; }
   .gq-mquick__ico { width: 46px; height: 46px; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   TINH CHỈNH THỊ GIÁC (Nguyên 20/12): home đẹp hơn, KHÔNG phá layout.
+   Chỉ lớp override cuối file như đợt 15/12 — không đổi cấu trúc/thứ tự
+   section, không đổi grid/rail, không đổi tên class, không xoá rule cũ.
+   Trọng tâm: tương phản chữ phụ, thẻ có viền định hình + bóng mềm nhất
+   quán, pill/badge đồng bộ pastel, focus bàn phím rõ và đúng bo góc,
+   dark mode đủ bề mặt (điểm danh trước đây sót nền trắng ở dark).
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Token: chữ phụ đậm hơn một nấc (#5f7699 ≈4.6:1 trên trắng, nhạt dần
+   trên nền pastel/board) → #4c6488 ≈5.9:1; viền rõ hơn một chút.
+   Dark mode có token riêng ở khối [data-theme="dark"] phía trên. */
+.gq-home {
+  --gq-mute: #4c6488;
+  --gq-line: #cfdff2;
+}
+.gq-home ::selection { background: #ffd45e; color: #16305e; }
+
+/* Tiêu đề/chữ chính: cân dòng, giãn chữ nhẹ cho dễ đọc */
+.gq-hero__hi, .gq-woodsign__t, .gq-checkin__title, .gq-footer__name {
+  text-wrap: balance;
+}
+.gq-hero__ask { color: #2563b8; }
+.gq-todayhead__sub { line-height: 1.45; }
+.gq-footer__desc, .gq-footer__safe { line-height: 1.55; }
+
+/* Board: viền sáng mảnh + highlight mép trên để tách khỏi nền tranh,
+   bóng mềm giữ nguyên nhịp cũ */
+.gq-board {
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), var(--gq-shadow-soft);
+}
+[data-theme="dark"] .gq-board {
+  border-color: rgba(233, 238, 246, 0.08);
+  box-shadow: inset 0 1px 0 rgba(233, 238, 246, 0.06), var(--gq-shadow-soft);
+}
+
+/* Thẻ game: viền định hình rất nhẹ trên nền sáng (trước đây thẻ trắng
+   trên board trắng chỉ tách bằng bóng, màn hình rẻ nhìn bệt), tên thẻ
+   cân dòng. Hover/nâng giữ nguyên mức đợt 15/12. */
+.gq-hcard { border: 1px solid rgba(22, 48, 94, 0.07); }
+.gq-card { border: 1px solid rgba(22, 48, 94, 0.05); }
+.gq-hcard__name, .gq-card__name { text-wrap: balance; letter-spacing: 0.005em; }
+.gq-hcard__media { box-shadow: inset 0 0 0 1px rgba(22, 48, 94, 0.05); }
+[data-theme="dark"] .gq-hcard { border-color: rgba(233, 238, 246, 0.09); }
+[data-theme="dark"] .gq-card { border-color: rgba(233, 238, 246, 0.07); }
+[data-theme="dark"] .gq-hcard__media { box-shadow: inset 0 0 0 1px rgba(233, 238, 246, 0.08); }
+
+/* Pill/badge: cùng một nhịp chữ + tương phản đạt đọc rõ.
+   note #8a6d1f trên #ffe9a8 chỉ ≈4.1:1 → #7a5c14; solo đậm hơn một nấc. */
+.gq-card__age, .gq-hcard__age,
+.gq-card__mode, .gq-hcard__mode,
+.gq-card__note, .gq-hcard__note {
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+.gq-card__mode--solo, .gq-hcard__mode--solo { color: #4c5d75; }
+.gq-card__note, .gq-hcard__note { color: #7a5c14; }
+.gq-card__badge, .gq-hcard__badge { letter-spacing: 0.02em; line-height: 1.35; }
+/* Dark: pill pastel sáng chói trên thẻ tối → bản trong suốt cùng tông */
+[data-theme="dark"] .gq-card__mode--solo,
+[data-theme="dark"] .gq-hcard__mode--solo { background: rgba(233, 238, 246, 0.12); color: #b9c6da; }
+[data-theme="dark"] .gq-card__mode--coop,
+[data-theme="dark"] .gq-hcard__mode--coop { background: rgba(34, 197, 94, 0.18); color: #6ee7a8; }
+[data-theme="dark"] .gq-card__note,
+[data-theme="dark"] .gq-hcard__note { background: rgba(255, 212, 94, 0.18); color: #ffd45e; }
+
+/* Nút chính: chữ có bóng đổ rất nhẹ trên nền màu để nổi mà không gắt */
+.gq-play--learn .gq-play__lbl,
+.gq-play--code .gq-play__lbl,
+.gq-play--go .gq-play__lbl { text-shadow: 0 1px 0 rgba(22, 48, 94, 0.18); }
+.gq-play__lbl { letter-spacing: 0.01em; }
+
+/* Tìm kiếm: placeholder đậm hơn (#a7b3c6 ≈2.1:1 quá nhạt);
+   dark: viền trắng của đợt 16/12 quá sáng trên thẻ tối */
+.gq-search input::placeholder { color: #7c8dab; }
+[data-theme="dark"] .gq-search { border-color: rgba(233, 238, 246, 0.08); }
+
+/* Điểm danh: chữ phụ + nhãn thứ trong tuần đậm hơn (#94a3b8 ≈2.6:1) */
+.gq-checkin__sub { color: #55677f; line-height: 1.45; }
+.gq-checkin__dotlbl { color: #71809a; }
+.gq-checkin__day.is-today .gq-checkin__dotlbl { color: #c2410c; font-weight: 800; }
+/* Dark: điểm danh trước đây không nằm trong danh sách bề mặt tối nên
+   giữ nền trắng + tiêu đề #1d2e4a — nay theo thẻ tối như các khối khác */
+[data-theme="dark"] .gq-checkin {
+  background: var(--card);
+  color: var(--gq-ink);
+}
+[data-theme="dark"] .gq-checkin--top {
+  background: linear-gradient(120deg, rgba(249, 115, 22, 0.16) 0%, var(--card) 55%, rgba(255, 212, 94, 0.1) 130%);
+  border-color: rgba(249, 115, 22, 0.45);
+}
+[data-theme="dark"] .gq-checkin__title { color: var(--gq-ink); }
+[data-theme="dark"] .gq-checkin__sub { color: var(--gq-mute); }
+[data-theme="dark"] .gq-checkin__dot { background: rgba(233, 238, 246, 0.12); }
+[data-theme="dark"] .gq-checkin__day.is-done .gq-checkin__dot { background: #f97316; }
+[data-theme="dark"] .gq-checkin__day.is-today:not(.is-done) .gq-checkin__dot { background: rgba(249, 115, 22, 0.25); }
+[data-theme="dark"] .gq-checkin__dotlbl { color: var(--gq-mute); }
+[data-theme="dark"] .gq-checkin__day.is-today .gq-checkin__dotlbl { color: #ffb03a; }
+[data-theme="dark"] .gq-checkin__today { color: #ffb03a; background: rgba(249, 115, 22, 0.18); border-color: rgba(249, 115, 22, 0.4); }
+[data-theme="dark"] .gq-checkin__today.is-done { color: #5eead4; background: rgba(20, 184, 166, 0.18); border-color: rgba(20, 184, 166, 0.4); }
+[data-theme="dark"] .gq-checkin__done { color: #5eead4; background: rgba(20, 184, 166, 0.16); }
+
+/* Nút phụ (Xem tất cả / Xem thêm / link footer): hover có bóng nhẹ,
+   đồng bộ cảm giác "nâng" với thẻ game */
+@media (hover: hover) {
+  .gq-seeall:hover, .gq-more:hover, .gq-footer__links button:hover {
+    box-shadow: var(--gq-shadow-lift);
+  }
+}
+.gq-seeall, .gq-more, .gq-footer__links button {
+  transition: transform 0.15s var(--gq-ease-out), background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* Mobile quick grid: icon có viền sáng trong, nhãn rõ hơn */
+.gq-mquick__ico { box-shadow: inset 0 0 0 1px rgba(22, 48, 94, 0.05); }
+.gq-mquick__lbl { letter-spacing: 0.005em; }
+[data-theme="dark"] .gq-mquick__ico { box-shadow: inset 0 0 0 1px rgba(233, 238, 246, 0.08); }
+
+/* Focus bàn phím: vòng amber giữ nguyên, nhưng bo góc theo đúng hình
+   phần tử (rule cũ ép border-radius:12px khiến nút pill bị vuông góc
+   lúc focus) + thẻ game nổi bóng như hover để thấy rõ vị trí */
+.gq-home .gq-play:focus-visible { border-radius: 22px; }
+.gq-home .gq-seeall:focus-visible,
+.gq-home .gq-more:focus-visible,
+.gq-home .gq-railmore:focus-visible,
+.gq-home .gq-search:focus-visible,
+.gq-home .gq-iconbtn:focus-visible,
+.gq-home .gq-wallet:focus-visible,
+.gq-home .gq-kidchip:focus-visible,
+.gq-home .gq-petchip:focus-visible,
+.gq-home .gq-adminbtn:focus-visible,
+.gq-home .gq-checkin__btn:focus-visible,
+.gq-home .gq-footer__links button:focus-visible { border-radius: 999px; }
+.gq-home .gq-hcard:focus-visible { border-radius: 20px; box-shadow: var(--gq-shadow-lift); }
+.gq-home .gq-card:focus-visible { border-radius: 15px; box-shadow: var(--gq-shadow-lift); }
+.gq-home .gq-rpg-banner:focus-visible { border-radius: 24px; }
+
+/* Desktop giữ viền dày 2px của đợt 15/12 (lớp trên chỉ thêm màu viền) */
+@media (min-width: 821px) {
+  .gq-board { border-width: 2px; }
+  .gq-hcard { border-width: 2px; }
+}
+
+/* Scrollbar: hover đậm hơn để biết kéo được */
+.gq-home *::-webkit-scrollbar-thumb:hover { background: #7fb0ef; }
+[data-theme="dark"] .gq-home *::-webkit-scrollbar-thumb { background: #2a3a55; }
+[data-theme="dark"] .gq-home *::-webkit-scrollbar-thumb:hover { background: #3b507a; }
+
+/* Reduced motion: bổ sung các chuyển động rule cũ chưa phủ
+   (wiggle khi hover thẻ, pulse lửa điểm danh, sao hộp quà, nút phụ) */
+@media (prefers-reduced-motion: reduce) {
+  .gq-card:hover .gq-card__ring,
+  .gq-hcard:hover .gq-hcard__glyph svg,
+  .gq-checkin--top .gq-checkin__flame,
+  .gq-gift__badge,
+  .gq-gift__ministar {
+    animation: none !important;
+  }
+  .gq-seeall, .gq-more, .gq-footer__links button,
+  .gq-checkin__btn, .gq-rpg-banner, .gq-search__x,
+  .gq-mquick__item, .gq-mquick__ico, .gq-mhead__ava, .gq-miconbtn {
+    transition: none !important;
+  }
+  .gq-card:hover, .gq-hcard:hover, .gq-rpg-banner:hover { transform: none !important; }
 }
