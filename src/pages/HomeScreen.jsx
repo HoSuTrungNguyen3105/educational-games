@@ -25,6 +25,7 @@ import SeasonalEventBlock from '../components/home/SeasonalEventBlock.jsx'
 import HomeCharacter from '../components/home/HomeCharacter.jsx'
 import HomeNotificationStrip from '../components/HomeNotificationStrip.jsx'
 import SiteBanner from '../components/SiteBanner.jsx'
+import DonateModal from '../components/profile/DonateModal.jsx'
 import { useCheckin } from '../hooks/useCheckin.js'
 import { useKidSettings, ageBandLabel } from '../lib/kidSettings.js'
 import { requestNotificationPermission, onForegroundMessage, getPushSupportStatus } from '../firebase/messaging.js'
@@ -33,7 +34,6 @@ import { useSiteConfig } from '../hooks/useSiteConfig.js'
 import { playVibration, playReminderSound, stopVibrationLoop } from '../lib/reminderUtils.js'
 import {
   House,
-  ClipboardList,
   MessageCircle,
   Search,
   Gamepad2,
@@ -42,11 +42,9 @@ import {
   Trophy,
   KeyRound,
   Sparkles,
-  Sprout,
   PartyPopper,
   Gift,
   ShipWheel,
-  Crown,
   Star,
   Send,
   RefreshCw,
@@ -77,6 +75,7 @@ import {
   NotebookPen,
   Bell,
   Briefcase,
+  Heart,
 } from 'lucide-react'
 
 
@@ -199,10 +198,6 @@ const MORE_ITEMS = (userAuth) => ([
   { key: "schedule", icon: CalendarDays, label: "Lịch học", type: "path", path: "/schedule", show: !!userAuth?.user },
   { key: "notes", icon: NotebookPen, label: "Ghi chú", type: "path", path: "/ghi-chu", show: true },
   { key: "tuyen-dung", icon: Briefcase, label: "Tuyển dụng", type: "path", path: "/tuyen-dung", show: hasUserPermission(userAuth?.user, "tuyen-dung") },
-  { key: "shop", icon: Gift, label: "Kho đồ", type: "path", path: "/inventory", show: !!userAuth?.user },
-  { key: "garden", icon: Sprout, label: "Khu vườn", type: "path", path: "/garden", show: !!userAuth?.user },
-  { key: "store", icon: Star, label: "Cửa hàng sao", type: "path", path: "/store", show: !!userAuth?.user },
-  { key: "leaderboard", icon: Crown, label: "Bảng xếp hạng", type: "path", path: "/leaderboard", show: !!userAuth?.user },
   { key: "friends", icon: Search, label: "Tìm bạn", type: "path", path: "/find-friends", show: !!userAuth?.user },
   { key: "parent", icon: Users, label: "Phụ huynh", type: "path", path: "/parent", show: !userAuth?.user || userAuth.user.role !== "student" },
   { key: "assignment", icon: IconFile, label: "Bài tập", type: "path", path: "/assignment", show: !!userAuth?.user },
@@ -210,7 +205,6 @@ const MORE_ITEMS = (userAuth) => ([
   { key: "question-sets", icon: Layers, label: "Bộ đề luyện tập", type: "path", path: "/question-sets", show: !!userAuth?.user },
   { key: "english-b1", icon: Languages, label: "Tiếng Anh B1", type: "path", path: "/english-b1", show: true },
   { key: "spin", icon: ShipWheel, label: "Vòng quay", type: "path", path: "/spin-wheel", show: !!userAuth?.user },
-  { key: "profile", icon: IconUser, label: "Hồ sơ", type: "path", path: "/profile", show: !!userAuth?.user },
 ]);
 
 // Menu đầy đủ (dùng cho mục "Khám phá" trong sheet menu ⚙️)
@@ -221,14 +215,8 @@ const SIDEBAR_ITEMS = (userAuth) => ([
   { key: "offline", icon: Sparkles, label: "Thư giãn", type: "path", path: "/categories?tab=relax", show: true },
   { key: "rpg", icon: GraduationCap, label: "Nhập vai", type: "path", path: "/school-mission", show: true },
   { key: "subjects", icon: BookOpen, label: "Môn học", type: "path", path: "/categories?tab=subjects", show: true },
-  { key: "tasks", icon: ClipboardList, label: "Nhiệm vụ", type: "path", path: "/daily-tasks", show: true, badge: true },
   { key: "reminders", icon: Bell, label: "Nhắc nhở", type: "path", path: "/reminders", show: !!userAuth?.user },
   { key: "schedule", icon: CalendarDays, label: "Lịch học", type: "path", path: "/schedule", show: !!userAuth?.user },
-  { key: "shop", icon: Gift, label: "Kho đồ", type: "path", path: "/inventory", show: !!userAuth?.user },
-  { key: "garden", icon: Sprout, label: "Khu vườn", type: "path", path: "/garden", show: !!userAuth?.user },
-  { key: "store", icon: Star, label: "Cửa hàng sao", type: "path", path: "/store", show: !!userAuth?.user },
-  { key: "leaderboard", icon: Crown, label: "Bảng xếp hạng", type: "path", path: "/leaderboard", show: !!userAuth?.user },
-  { key: "profile", icon: IconUser, label: "Hồ sơ", type: "path", path: "/profile", show: !!userAuth?.user },
   { key: "chat", icon: MessageCircle, label: "Tin nhắn", type: "path", path: "/chat", show: !!userAuth?.user },
   { key: "friends", icon: Search, label: "Tìm bạn", type: "path", path: "/find-friends", show: !!userAuth?.user },
   { key: "parent", icon: Users, label: "Phụ huynh", type: "path", path: "/parent", show: !userAuth?.user || userAuth.user.role !== "student" },
@@ -241,18 +229,18 @@ const SIDEBAR_ITEMS = (userAuth) => ([
 ]);
 
 // Nhóm + màu pastel cho modal Menu (Nguyên giao 20/12/2026: chia 2 bên,
-// icon có ô màu riêng thay lưới xám phẳng). Desktop: Học tập trái,
-// Vui chơi & khám phá phải, Cộng đồng & cá nhân hàng dưới; mobile xếp dọc.
-// Cân lại 8-8-8 (Nguyên 20/12 tối): desktop Học tập | Vui chơi mỗi bên
-// lưới 4 cột x 2 hàng, Cộng đồng & cá nhân hàng dưới 8 cột x 1 hàng —
-// không còn hàng lẻ 1 ô (Nhiệm vụ) hay cột lệch 3/5/7 như bản đầu.
+// icon có ô màu riêng thay lưới xám phẳng).
+// Dọn trùng với trang Hồ sơ (Nguyên 20/12 tối): bỏ Nhiệm vụ, Khu vườn,
+// Kho đồ, Cửa hàng sao, Bảng xếp hạng, Hồ sơ khỏi Menu vì sidebar/thẻ
+// lối tắt ở #/profile/home đã có — còn 2 nhóm Học tập | Vui chơi &
+// cộng đồng, học sinh thấy 8-8 (lưới 4x2 mỗi bên), admin thêm Phụ
+// huynh + Tuyển dụng ở nhóm phải (8-10), khách 3-6. Mobile xếp dọc.
 // Mọi mục trong Menu đều là "path" (vào hẳn một trang): Game học tập /
 // Môn học / Thư giãn mở trang Danh mục đúng tab qua ?tab=, Nhập vai vào
 // /school-mission — không còn mục nào chỉ cuộn xuống section ở home.
 const MENU_GROUPS = [
-  { key: "learn", label: "Học tập", color: "#2563EB", keys: ["lessons", "assignment", "question-sets", "english-b1", "subjects", "schedule", "reminders", "tasks"] },
-  { key: "play", label: "Vui chơi & khám phá", color: "#DB2777", keys: ["home", "categories", "games", "offline", "rpg", "spin", "garden", "store"] },
-  { key: "social", label: "Cộng đồng & cá nhân", color: "#7C3AED", keys: ["shop", "leaderboard", "friends", "chat", "profile", "notes", "parent", "tuyen-dung"] },
+  { key: "learn", label: "Học tập", color: "#2563EB", keys: ["lessons", "assignment", "question-sets", "english-b1", "subjects", "schedule", "reminders", "notes"] },
+  { key: "play", label: "Vui chơi & cộng đồng", color: "#DB2777", keys: ["home", "categories", "games", "offline", "rpg", "spin", "friends", "chat", "parent", "tuyen-dung"] },
 ];
 const MENU_TINTS = {
   lessons: ["#DBEAFE", "#2563EB"], assignment: ["#E0E7FF", "#4F46E5"],
@@ -334,6 +322,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   const [walletLoaded, setWalletLoaded] = useState(false);
   const [gift, setGift] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showDonate, setShowDonate] = useState(false);
   const [menuNotifOpen, setMenuNotifOpen] = useState(false);
   const [soundOn, setSoundOn] = useState(() => {
     try { return localStorage.getItem('gq_sound') !== '0'; } catch { return true; }
@@ -1857,6 +1846,19 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
             <ShieldCheck className="w-4 h-4" aria-hidden="true" />
             <span>Môi trường học tập an toàn cho trẻ em: không quảng cáo, không liên kết lạ. Ba mẹ có thể theo dõi tiến độ của bé ở trang Phụ huynh. Cần giúp đỡ thì bấm nút <b>Hỗ trợ</b> ở góc trang nhé!</span>
           </p>
+          {/* Ủng hộ cho web — chuyển từ trang Cài đặt của bé xuống đây
+              (2026-12-20), màu theo tông home (kem/vàng), mở DonateModal cũ. */}
+          <div className="gq-footer__donate">
+            <img className="gq-footer__donate-mark" src={`${import.meta.env.BASE_URL}edu_character.png`}
+              alt="" loading="lazy" decoding="async" />
+            <p className="gq-footer__donate-text">
+              <b>Ủng hộ cho web</b>
+              <span>Mọi trò chơi đều miễn phí. Ủng hộ để web có thêm trò mới cho bé!</span>
+            </p>
+            <button type="button" className="gq-footer__donate-btn" onClick={() => setShowDonate(true)}>
+              <Heart className="w-4 h-4" fill="currentColor" aria-hidden="true" /> Ủng hộ cho web
+            </button>
+          </div>
         </footer>
       </div>
 
@@ -1866,6 +1868,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
       <BottomNav userAuth={userAuth} activeKey="home" chatUnread={chatUnread} onItemClick={handleNavClick} />
 
       <EnterCodeModal open={showCodeModal} onClose={() => setShowCodeModal(false)} onFound={onSelectGame} />
+      {showDonate && <DonateModal onClose={() => setShowDonate(false)} />}
       <SupportRequestWidget userAuth={userAuth} onRequireLogin={onUserLogin} />
       <AiChatWidget title="AI Bạn Học" />
 

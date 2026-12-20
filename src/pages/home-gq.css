@@ -1197,6 +1197,74 @@
 }
 .gq-footer__safe svg { flex: 0 0 auto; margin-top: 1px; color: #16a34a; }
 
+/* Ủng hộ cho web ở cuối footer — tông kem/vàng của home (nút vàng
+   #ffd45e chữ nâu như nút Đăng ký), bỏ hồng chói của banner cũ. */
+.gq-footer__donate {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: linear-gradient(120deg, #fff6df, #ffedb8);
+  border: 1px solid #f3dd9e;
+  border-radius: 16px;
+  padding: 12px 16px;
+}
+.gq-footer__donate-mark {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  flex: 0 0 auto;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 12px;
+  padding: 3px;
+}
+.gq-footer__donate-text { flex: 1 1 auto; min-width: 0; margin: 0; }
+.gq-footer__donate-text b {
+  display: block;
+  font-family: "Fredoka", "Be Vietnam Pro", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gq-ink);
+}
+.gq-footer__donate-text span {
+  display: block;
+  margin-top: 1px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #7a5c14;
+}
+.gq-footer__donate-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: #ffd45e;
+  color: #6b4a00;
+  font: inherit;
+  font-family: "Fredoka", "Be Vietnam Pro", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 11px 20px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #e5b83c, var(--gq-shadow-soft);
+  transition: transform 0.15s var(--gq-ease-out), filter 0.15s ease;
+}
+@media (hover: hover) {
+  .gq-footer__donate-btn:hover { filter: brightness(1.04); transform: translateY(-1px); }
+}
+.gq-footer__donate-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 #e5b83c; }
+@media (max-width: 560px) {
+  .gq-footer__donate { flex-wrap: wrap; }
+  .gq-footer__donate-btn { width: 100%; justify-content: center; }
+}
+[data-theme="dark"] .gq-footer__donate {
+  background: linear-gradient(120deg, #2b2a1e, #3a341f);
+  border-color: #5c522c;
+}
+[data-theme="dark"] .gq-footer__donate-text span { color: #e3cf8f; }
+
 /* ═══════════════════════════════════════════════════════════════════
    MORE BUTTON + RAILMORE
    ═══════════════════════════════════════════════════════════════════ */
@@ -1344,9 +1412,9 @@
 .gq-sheet__sep { height: 1px; background: var(--gq-line); margin: 6px 12px; }
 
 /* Modal Menu chia nhóm (Nguyên giao 20/12/2026): desktop 2 cột
-   Học tập | Vui chơi & khám phá, Cộng đồng & cá nhân hàng dưới trọn
-   chiều ngang; mobile xếp dọc từng nhóm. Icon nằm trong ô pastel riêng
-   (màu đặt inline theo mục), vùng chạm ≥44px. */
+   Học tập | Vui chơi & cộng đồng (đã bỏ các mục trùng trang Hồ sơ
+   tối 20/12, còn 2 nhóm); mobile xếp dọc từng nhóm. Icon nằm trong
+   ô pastel riêng (màu đặt inline theo mục), vùng chạm ≥44px. */
 .gq-menu-groups {
   display: grid;
   grid-template-columns: 1fr;
@@ -1354,11 +1422,9 @@
   padding: 6px 10px 4px;
 }
 @media (min-width: 720px) {
-  /* Hai bên bằng nhau: Học tập | Vui chơi mỗi bên 8 mục lưới 4x2,
-     Cộng đồng & cá nhân hàng dưới 8 mục 1 hàng — ô hai bên cùng bề
-     rộng, không còn tỉ lệ lệch 1fr/1.35fr của bản đầu. */
+  /* Hai bên bằng nhau: học sinh Học tập | Vui chơi & cộng đồng mỗi
+     bên 8 mục lưới 4x2 — ô hai bên cùng bề rộng. */
   .gq-menu-groups { grid-template-columns: 1fr 1fr; }
-  .gq-menu-group--social { grid-column: 1 / -1; }
 }
 .gq-menu-group { padding: 6px 2px 8px; }
 .gq-menu-group__t {
@@ -1381,7 +1447,6 @@
 @media (min-width: 720px) {
   .gq-menu-group--learn .gq-menu-grid,
   .gq-menu-group--play .gq-menu-grid { grid-template-columns: repeat(4, 1fr); }
-  .gq-menu-group--social .gq-menu-grid { grid-template-columns: repeat(8, 1fr); }
 }
 .gq-menu-item {
   display: flex;

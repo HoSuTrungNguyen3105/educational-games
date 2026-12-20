@@ -28,7 +28,7 @@ import useProfileVm from "./profile/useProfileVm.jsx";
 import KidSidebar from "./profile/KidSidebar.jsx";
 import KidHomePanel from "./kid/KidHomePanel.jsx";
 import {
-  PANELS, PANEL_IDS, SHORTCUT_ICONS,
+  PANELS, PANEL_IDS, PANEL_ALIASES, SHORTCUT_ICONS,
   exploreId, exploreKeyOf, shortcutByKey,
 } from "./kid/kidNav.js";
 import {
@@ -39,8 +39,6 @@ import CategoryPage from "../CategoryPage.jsx";
 import DailyTasksPage from "./DailyTasksPage.jsx";
 import GardenPage from "./GardenPage.jsx";
 import AchievementsPage from "./AchievementsPage.jsx";
-import LeaderboardPage from "./LeaderboardPage.jsx";
-import StorePage from "./StorePage.jsx";
 
 const CARD_STYLE = { background: "var(--card)", border: "1px solid var(--line)" };
 const panelCls = (activeId, id) => (activeId === id ? undefined : "hidden");
@@ -62,7 +60,7 @@ export default function KidDashboard({ userAuth, onLogout, onUserLogin, showToas
   // hay dán link là quay lại đúng mục đang mở; panel lạ → về "home".
   // Đổi panel chỉ ẩn/hiện (giữ trạng thái trong section: danh sách game
   // đang mở, tab cài đặt push…).
-  const [activeId, setActiveId] = useHashPanel(PANEL_IDS, "home");
+  const [activeId, setActiveId] = useHashPanel(PANEL_IDS, "home", PANEL_ALIASES);
 
   // Khám phá nhanh: id dạng "x-<key>" = trang đích mở NHÚNG trong cột
   // nội dung này (xem EXPLORE_VIEWS bên dưới) — sidebar trái không mất.
@@ -245,16 +243,6 @@ export default function KidDashboard({ userAuth, onLogout, onUserLogin, showToas
             {exploreKey === "achievements" && (
               <div data-explore="achievements">
                 <AchievementsPage userAuth={userAuth} onBack={backFromExplore} />
-              </div>
-            )}
-            {exploreKey === "leaderboard" && (
-              <div data-explore="leaderboard">
-                <LeaderboardPage userAuth={userAuth} onBack={backFromExplore} />
-              </div>
-            )}
-            {exploreKey === "store" && (
-              <div data-explore="store">
-                <StorePage userAuth={userAuth} onBack={backFromExplore} showToast={showToast} />
               </div>
             )}
             {exploreMeta && (

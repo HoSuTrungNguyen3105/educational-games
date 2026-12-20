@@ -1,7 +1,6 @@
 /**
  * KidSettingsCard.jsx — khối "Cài đặt · Dành cho phụ huynh" trong trang hồ sơ.
  *
- *   · Thẻ Ủng hộ cho web (mở modal mã QR)
  *   · Thanh chọn tuổi của bé (áp dụng từ màn chơi tiếp theo) + chủ đề NÊN HỌC
  *     ở tuổi đó, lấy từ `src/config/ageCurriculum.js`
  *   · Giới tính của bé — avatar vẽ theo đây
@@ -20,9 +19,8 @@ import {
   curriculumFor, curriculumSummary, CURRICULUM_GRADES,
 } from "../../config/ageCurriculum.js";
 import { navigate } from "../../lib/router.js";
-import DonateModal from "./DonateModal.jsx";
 import { ToggleSwitch } from "../ui";
-import { Baby, Cake, Heart } from "lucide-react";
+import { Baby, Cake } from "lucide-react";
 
 /** Giống bảng giới tính ở màn chào (`OnboardingScreen.jsx`). */
 const GENDERS = [
@@ -43,32 +41,12 @@ export default function KidSettingsCard({ accountName } = {}) {
   // nên mới được syncKidFromAccount đồng bộ.
   const displayName = String(accountName || "").trim() || String(s.name || "").trim();
   const course = curriculumFor(s.grade);
-  const [showDonate, setShowDonate] = useState(false);
   const [showAllGrades, setShowAllGrades] = useState(false);
 
   return (
     <section className="space-y-3" aria-label="Cài đặt dành cho phụ huynh">
-      {/* ─────────── Ủng hộ cho web ─────────── */}
-      <div className="rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center gap-3"
-        style={{ background: "#FF6F91", color: "#fff" }}>
-        <img src="/educational-games/edu_character.png" width="92" height="92"
-          alt="Nhân vật Gạo" loading="lazy" decoding="async"
-          className="shrink-0 w-[92px] h-[92px] object-contain rounded-lg bg-white/95 p-1" />
-        <div className="flex-1 min-w-0">
-          <h3 className="font-display text-lg font-extrabold leading-tight">Ủng hộ cho web</h3>
-          <p className="text-sm opacity-95 mt-0.5">
-            Mọi trò chơi đều miễn phí. Ủng hộ để web có thêm trò mới cho bé!
-          </p>
-        </div>
-        <button
-          onClick={() => setShowDonate(true)}
-          className="shrink-0 rounded-full bg-white text-[#e8448f] px-5 py-2.5 font-display font-extrabold text-sm shadow hover:brightness-105 active:scale-95 transition inline-flex items-center gap-1.5"
-        >
-          <Heart className="w-4 h-4" fill="currentColor" /> Ủng hộ cho web
-        </button>
-      </div>
-
-      {showDonate && <DonateModal onClose={() => setShowDonate(false)} />}
+      {/* Banner "Ủng hộ cho web" đã chuyển xuống footer trang chủ
+          (yêu cầu 2026-12-20) — điểm mở DonateModal nay ở HomeScreen. */}
 
       {/* ─────────── Tuổi của bé + chương trình theo tuổi ─────────── */}
       <div className="rounded-xl p-3.5" style={{ background: "var(--card)", border: "1px solid var(--line)" }}>

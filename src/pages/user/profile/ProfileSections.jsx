@@ -364,6 +364,10 @@ function ClassInfoBlocks() {
   const [assignments, setAssignments] = useState(undefined);
   const [notices, setNotices] = useState(undefined);
   const [rankBoard, setRankBoard] = useState(undefined);
+  // Bảng vàng toàn trường gộp vào khối xếp hạng này thành tab thứ hai
+  // (Nguyên 20/12/2026 tối: xóa mục Bảng vàng riêng ở sidebar Hồ sơ).
+  const [rankTab, setRankTab] = useState("class"); // "class" | "school"
+  const [schoolBoard, setSchoolBoard] = useState(undefined); // undefined = chưa tải
 
   useEffect(() => {
     let alive = true;
@@ -412,6 +416,21 @@ function ClassInfoBlocks() {
       .catch(() => { if (alive) setRankBoard(null); });
     return () => { alive = false; };
   }, []);
+
+  // Tab Bảng vàng toàn trường: chỉ tải khi bé bấm sang lần đầu.
+  useEffect(() => {
+    if (rankTab !== "school" || schoolBoard !== undefined) return;
+    let alive = true;
+    leaderboardService.list()
+      .then((list) => {
+        if (!alive) return;
+        const arr = Array.isArray(list) ? list : list?.users || list?.data || [];
+        // Bảng vàng cũ xếp theo xu giảm dần — giữ nguyên thứ tự đó.
+        setSchoolBoard([...arr].sort((a, b) => (Number(b?.coins) || 0) - (Number(a?.coins) || 0)));
+      })
+      .catch(() => { if (alive) setSchoolBoard(null); });
+    return () => { alive = false; };
+  }, [rankTab, schoolBoard]);
 
   const cardCls = "rounded-2xl p-4 shadow-sm";
   const cardStyle = { background: "var(--card)", border: "1px solid var(--line)" };
@@ -525,18 +544,34 @@ function ClassInfoBlocks() {
           </div>
         )}
 
-        {rankBoard !== null && (
-          <div className={cardCls} style={cardStyle}>
-            <div className="flex items-center gap-2 mb-3">
-              <Trophy className="w-4 h-4 text-gold" />
-              <span className="font-display text-sm text-ink">Bảng xếp hạng lớp</span>
-              {rankBoard?.me && (
-                <span className="ml-auto px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">
-                  Em hạng #{rankBoard.me.rank} · {rankBoard.me.rankPoints} điểm
-                </span>
-              )}
-            </div>
-            {rankBoard === undefined ? skeleton : (
+        <div className={cardCls} style={cardStyle}>
+          <div className="flex items-center gap-2 mb-3">
+            <Trophy className="w-4 h-4 text-gold" />
+            <span className="font-display text-sm text-ink">Bảng xếp hạng</span>
+            {rankTab === "class" && rankBoard?.me && (
+              <span className="ml-auto px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">
+                Em hạng #{rankBoard.me.rank} · {rankBoard.me.rankPoints} điểm
+              </span>
+            )}
+          </div>
+          {/* Hai bảng gộp một khối: rank lớp (điểm rank) + Bảng vàng toàn
+              trường (xu) — mục Bảng vàng riêng ở sidebar đã xóa. */}
+          <div className="flex gap-1.5 mb-3" role="tablist" aria-label="Phạm vi xếp hạng">
+            {[
+              { key: "class", label: "Lớp của em" },
+              { key: "school", label: "Bảng vàng toàn trường" },
+            ].map((t) => (
+              <button key={t.key} role="tab" aria-selected={rankTab === t.key}
+                onClick={() => setRankTab(t.key)}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${rankTab === t.key ? "bg-amber-400 text-white" : "bg-ink/5 text-ink/55 hover:text-ink"}`}>
+                {t.label}
+              </button>
+            ))}
+          </div>
+          {rankTab === "class" ? (
+            rankBoard === undefined ? skeleton : rankBoard === null ? (
+              <p className="text-sm text-ink/45 py-2">Chưa có dữ liệu xếp hạng lớp.</p>
+            ) : (
               <div className="space-y-1.5">
                 {rankBoard.students.slice(0, 10).map((r) => {
                   const isMe = rankBoard.me?.id === r.id;
@@ -574,9 +609,65 @@ function ClassInfoBlocks() {
                   Chơi game học tập thắng và làm bài kiểm tra điểm cao để leo hạng nhé!
                 </p>
               </div>
-            )}
-          </div>
-        )}
+            )
+          ) : schoolBoard === undefined ? skeleton : schoolBoard === null || schoolBoard.length === 0 ? (
+            <p className="text-sm text-ink/45 py-2">Chưa có dữ liệu Bảng vàng.</p>
+          ) : (
+            <div className="space-y-1.5">
+              {schoolBoard.slice(0, 10).map((u, i) => {
+                const rank = i + 1;
+                const isMe = rankBoard?.me?.id != null && String(u.id) === String(rankBoard.me.id);
+                const medal = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : null;
+                const lv = getLevelProgress(u?.coins || 0);
+                return (
+                  <div key={u.id ?? u.username ?? rank}
+                    className={`flex items-center gap-3 rounded-xl px-3 py-2 ${isMe ? "bg-amber-50 border border-amber-200" : ""}`}
+                    style={isMe ? undefined : { border: "1px solid var(--line)" }}>
+                    <span className="w-8 text-center font-display text-sm shrink-0">{medal || `#${rank}`}</span>
+                    <div className="flex-1 min-w-0">
+                      <p className={`text-sm truncate ${isMe ? "font-bold text-ink" : "font-semibold text-ink"}`}>
+                        {u.name || u.username || "Người chơi"}{isMe ? " (em)" : ""}
+                      </p>
+                      <p className="text-[11px] text-ink/45">
+                        Lv.{lv.level} · 🪙 {(Number(u?.coins) || 0).toLocaleString()} xu
+                        {u.rankPoints != null ? ` · ${u.rankPoints} điểm rank` : ""}
+                      </p>
+                    </div>
+                    <span className="font-display text-base text-gold shrink-0">
+                      {(Number(u?.coins) || 0).toLocaleString()}
+                    </span>
+                  </div>
+                );
+              })}
+              {(() => {
+                const myIdx = rankBoard?.me?.id != null
+                  ? schoolBoard.findIndex((u) => String(u.id) === String(rankBoard.me.id))
+                  : -1;
+                if (myIdx < 10) return null;
+                const u = schoolBoard[myIdx];
+                const lv = getLevelProgress(u?.coins || 0);
+                return (
+                  <div className="flex items-center gap-3 rounded-xl px-3 py-2 bg-amber-50 border border-amber-200">
+                    <span className="w-8 text-center font-display text-sm shrink-0">#{myIdx + 1}</span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-bold text-ink truncate">{u.name || u.username} (em)</p>
+                      <p className="text-[11px] text-ink/45">
+                        Lv.{lv.level} · 🪙 {(Number(u?.coins) || 0).toLocaleString()} xu
+                        {u.rankPoints != null ? ` · ${u.rankPoints} điểm rank` : ""}
+                      </p>
+                    </div>
+                    <span className="font-display text-base text-gold shrink-0">
+                      {(Number(u?.coins) || 0).toLocaleString()}
+                    </span>
+                  </div>
+                );
+              })()}
+              <p className="text-[11px] text-ink/40 pt-1">
+                Bảng vàng toàn trường xếp theo xu tích lũy.
+              </p>
+            </div>
+          )}
+        </div>
       </div>
     </>
   );

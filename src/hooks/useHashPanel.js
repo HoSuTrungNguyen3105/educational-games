@@ -29,7 +29,7 @@ function parseHash() {
   };
 }
 
-export function useHashPanel(validValues, fallback) {
+export function useHashPanel(validValues, fallback, aliases = {}) {
   // Nối danh sách hợp lệ thành một khoá ổn định để callback đọc URL không
   // phải tạo lại mỗi render dù caller truyền mảng mới.
   const validKey = validValues.join("|");
@@ -37,14 +37,19 @@ export function useHashPanel(validValues, fallback) {
     (v) => !!v && validKey.split("|").includes(v),
     [validKey],
   );
+  // Panel cũ đã gỡ (vd x-leaderboard) → panel thay thế, link cũ không vỡ.
+  const aliasKey = JSON.stringify(aliases);
 
   const read = useCallback(() => {
     const { panel, query } = parseHash();
+    const aliasMap = JSON.parse(aliasKey);
     if (isValid(panel)) return panel;
+    if (isValid(aliasMap[panel])) return aliasMap[panel];
     const legacy = query.get("panel"); // link cũ ?panel=<id>
     if (isValid(legacy)) return legacy;
+    if (isValid(aliasMap[legacy])) return aliasMap[legacy];
     return fallback;
-  }, [isValid, fallback]);
+  }, [isValid, fallback, aliasKey]);
 
   const [value, setValueState] = useState(read);
 
