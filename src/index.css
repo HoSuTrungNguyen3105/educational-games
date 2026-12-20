@@ -6,8 +6,10 @@
   --rgb-ink2: 22 35 58;
   --rgb-paper: 255 246 231;
   --rgb-paper2: 255 251 242;
-  --line:#E7D9BE;
-  --muted:#8A7C63;
+  --line:#E2D2B2;
+  /* Chữ phụ: #8A7C63 chỉ ≈4.0:1 trên thẻ kem → #71634C ≈5.6:1, dễ đọc hơn
+     cho bé + phụ huynh mà vẫn giữ tông nâu ấm. Dark có --muted riêng. */
+  --muted:#71634C;
   --text-dark:#20283A;
   /* Bảng màu trang web (khớp `tailwind.config` trong index.html) dạng CSS var,
    * để các trang dùng `style={{ background: "var(--card)" }}` — profile,
@@ -420,4 +422,53 @@ textarea {
 [data-theme="dark"] [style*="color:#ffffff"]:not([style*="background"]):not(button):not([role="button"]),
 [data-theme="dark"] [style*="color: white"]:not([style*="background"]):not(button):not([role="button"]) {
   color: #111827 !important;
+}
+
+/* ============================================================
+   TINH CHỈNH THỊ GIÁC DÙNG CHUNG (Nguyên 20/12)
+   Áp cho mọi trang học sinh (Bài học/Bài tập/Nhiệm vụ/Bảng xếp
+   hạng/Hồ sơ/Tìm bạn…) qua token + class dùng chung — không sửa
+   từng trang JSX, không đổi layout. Trang quản trị có admin.css
+   riêng, các rule dưới đây không đụng cấu trúc của nó.
+   ============================================================ */
+
+/* Focus bàn phím: rule `input:focus, button:focus…` phía trên tô
+   viền hồng cho cả click chuột và thắng :focus-visible về độ ưu
+   tiên, nên điều hướng bàn phím bị viền hồng nhạt khó thấy. Nay:
+   bàn phím/remote → vòng amber rõ như home; click chuột vào nút/
+   link → không viền (ô nhập liệu giữ nguyên viền hồng khi focus). */
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible{
+  outline: 3px solid #f7ab2e; outline-offset: 2px;
+}
+button:focus:not(:focus-visible), a:focus:not(:focus-visible){ outline: none; }
+
+/* Thẻ ghi chú dùng chung: bo góc lớn hơn + bóng mềm như thẻ home */
+.note-card{
+  border-radius: 20px;
+  box-shadow: 0 1px 3px rgba(29,46,74,.05), 0 8px 18px rgba(29,46,74,.07);
+}
+[data-theme="dark"] .note-card{
+  box-shadow: 0 1px 3px rgba(0,0,0,.25), 0 8px 18px rgba(0,0,0,.3);
+}
+
+/* Vé/token: bóng mềm thay bóng cứng 2px */
+.stamp-token{ box-shadow: 0 2px 6px rgba(29,46,74,.1); }
+.ticket-stub{ box-shadow: 0 1px 3px rgba(29,46,74,.05), 0 8px 18px rgba(29,46,74,.07); }
+[data-theme="dark"] .ticket-stub{
+  box-shadow: 0 1px 3px rgba(0,0,0,.25), 0 8px 18px rgba(0,0,0,.3);
+}
+
+/* Tiêu đề hiển thị cân dòng (không đổi line-height toàn cục để
+   tránh xô lệch chiều cao các trang/game đang chạy ổn) */
+.font-display{ text-wrap: balance; }
+
+/* Scrollbar toàn cục: hover đậm hơn để biết kéo được */
+::-webkit-scrollbar-thumb:hover{ background: #d8c49a; }
+[data-theme="dark"] ::-webkit-scrollbar-thumb{ background: #2A3A55; }
+[data-theme="dark"] ::-webkit-scrollbar-thumb:hover{ background: #3B507A; }
+
+/* Reduced motion: bổ sung animation rule cũ chưa phủ */
+@media (prefers-reduced-motion: reduce){
+  .animate-pulse-glow, .animate-slide-up{ animation: none !important; }
 }
