@@ -11,7 +11,8 @@ import { setupService } from "../services/setupService.js";
 import { lessonService } from "../services/lessonService.js";
 import { useTemplates } from "../lib/hooks.js";
 import { navigate } from "../lib/router.js";
-import { gameThumbnail } from "../lib/gameThumbnail.js";
+import { gameThumbnail, thumbnailForGame } from "../lib/gameThumbnail.js";
+import { OFFLINE_GAME_MANIFEST } from "../games/offline/games-src/manifest.js";
 import { hashString, metaForSubject, subjectLabel, tintFor, topicBaseName } from "../lib/subjectMeta.js";
 import GqGameCard from "../components/GqGameCard.jsx";
 import { gamePlayMode } from "../lib/gameMode.js";
@@ -46,6 +47,25 @@ import "./category-gq.css";
 
 const ALL_SUBJECTS = "Tất cả";
 const NO_TOPIC_LABEL = "Chưa phân chủ đề";
+
+/* Tab của trang Danh mục (Nguyên 20/12 tối): modal Menu bấm "Game học
+ * tập / Môn học / Thư giãn" phải vào hẳn một trang đúng phần, không
+ * cuộn xuống section ở home nữa → /categories?tab=games|subjects|relax.
+ * Không có ?tab= (mọi link /categories cũ) giữ nguyên hành vi cũ:
+ * cột môn + lưới chủ đề, tức tab "subjects". Router hash giữ nguyên
+ * query trong location.hash (parseRoute chỉ bỏ query khi khớp route)
+ * nên đọc thẳng từ hash tại đây. */
+const CATEGORY_TABS = [
+  { key: "subjects", label: "Môn học" },
+  { key: "games", label: "Game học tập" },
+  { key: "relax", label: "Thư giãn" },
+];
+function readCategoryTab() {
+  if (typeof window === "undefined") return "subjects";
+  const q = (window.location.hash || "").split("?")[1] || "";
+  const tab = new URLSearchParams(q).get("tab");
+  return CATEGORY_TABS.some((t) => t.key === tab) ? tab : "subjects";
+}
 
 const slugify = (s = "") =>
   s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");
@@ -143,6 +163,7 @@ export default function CategoryPage({ onSelectGame, userAuth, hideBottomNav = f
   const [apiSubjects, setApiSubjects] = useState([]);
   const [error, setError] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [tab, setTab] = useState(readCategoryTab);
   const [subject, setSubject] = useState(ALL_SUBJECTS);
   const [query, setQuery] = useState("");
   const [activeTopic, setActiveTopic] = useState(null); // topic object | null
@@ -194,6 +215,21 @@ export default function CategoryPage({ onSelectGame, userAuth, hideBottomNav = f
     return () => { alive = false; };
   }, [userAuth?.user]);
 
+  // Chỉ đồng bộ tab từ hash ở route độc lập /categories; bản nhúng trong
+  // trang Bé (hideBottomNav) giữ tab tại chỗ, không điều hướng ra ngoài.
+  useEffect(() => {
+    if (hideBottomNav) return undefined;
+    const onHash = () => { setTab(readCategoryTab()); setActiveTopic(null); };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, [hideBottomNav]);
+
+  const pickTab = (key) => {
+    setTab(key);
+    setActiveTopic(null);
+    if (!hideBottomNav) navigate(`/categories?tab=${key}`);
+  };
+
   const catalog = useMemo(() => buildCatalog(games || [], apiSubjects), [games, apiSubjects]);
 
   const railSubjects = useMemo(() => [ALL_SUBJECTS, ...catalog.subjects], [catalog]);
@@ -229,6 +265,26 @@ export default function CategoryPage({ onSelectGame, userAuth, hideBottomNav = f
     return lessonsBySubject.get(subject) || 0;
   }, [lessonsBySubject, subject]);
 
+  // Tab Game học tập: toàn bộ game đã xuất bản, tìm theo tên/môn.
+  const learningGamesForTab = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = [...(games || [])].sort((a, b) => (a.name || "").localeCompare(b.name || "", "vi"));
+    if (!q) return list;
+    return list.filter((g) =>
+      (g.name || "").toLowerCase().includes(q) ||
+      subjectLabel(g.subject).toLowerCase().includes(q) ||
+      (g.topic || "").toLowerCase().includes(q));
+  }, [games, query]);
+
+  // Tab Thư giãn: game offline từ manifest dùng chung với home,
+  // bấm thẻ vào thẳng /offline/<id> như ở trang chủ.
+  const relaxGamesForTab = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return OFFLINE_GAME_MANIFEST;
+    return OFFLINE_GAME_MANIFEST.filter((g) =>
+      (g.name || "").toLowerCase().includes(q) || (g.tag || "").toLowerCase().includes(q));
+  }, [query]);
+
   const pickSubject = (name) => {
     setSubject(name);
     setActiveTopic(null);
@@ -256,16 +312,39 @@ export default function CategoryPage({ onSelectGame, userAuth, hideBottomNav = f
           </button>
         )}
         <header className="cat-head">
-          <h1 className="cat-title">Khám phá danh mục 📚</h1>
-          <p className="cat-sub">Chọn môn học mà bé yêu thích nhé!</p>
+          <h1 className="cat-title">
+            {tab === "games" ? "Game học tập 🎮" : tab === "relax" ? "Game thư giãn 🌿" : "Khám phá danh mục 📚"}
+          </h1>
+          <p className="cat-sub">
+            {tab === "games"
+              ? "Tất cả trò chơi học tập đang chờ bé!"
+              : tab === "relax"
+                ? "Chơi không cần mạng · tiến độ lưu trên máy"
+                : "Chọn môn học mà bé yêu thích nhé!"}
+          </p>
         </header>
+
+        <div className="cat-tabs" role="tablist" aria-label="Danh mục">
+          {CATEGORY_TABS.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.key}
+              className={`cat-tab${tab === t.key ? " cat-tab--on" : ""}`}
+              onClick={() => pickTab(t.key)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
 
         <label className="cat-search">
           <Search className="w-5 h-5" aria-hidden="true" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={activeTopic ? "Tìm trò chơi trong chủ đề..." : "Tìm môn học, chủ đề..."}
+            placeholder={tab === "relax" ? "Tìm game thư giãn..." : tab === "games" ? "Tìm game học tập..." : activeTopic ? "Tìm trò chơi trong chủ đề..." : "Tìm môn học, chủ đề..."}
             aria-label="Tìm kiếm trong danh mục"
           />
           {query && (
@@ -275,10 +354,69 @@ export default function CategoryPage({ onSelectGame, userAuth, hideBottomNav = f
           )}
         </label>
 
-        {error ? (
+        {tab === "relax" ? (
+          /* ─────────── TAB THƯ GIÃN: GAME OFFLINE ─────────── */
+          <section aria-label="Game thư giãn">
+            <h2 className="cat-main__title">Game thư giãn · {relaxGamesForTab.length} trò chơi</h2>
+            {relaxGamesForTab.length === 0 ? (
+              <EmptyState
+                icon={<Search className="w-10 h-10 text-gray-400" />}
+                title="Không tìm thấy game nào"
+                subtitle="Thử từ khoá khác nhé!"
+              />
+            ) : (
+              <div className="gq-grid cat-games">
+                {relaxGamesForTab.map((g) => (
+                  <GqGameCard
+                    key={g.id}
+                    name={g.name}
+                    icon={g.icon}
+                    thumb={thumbnailForGame(g)}
+                    tint={tintFor(g.name || g.id)}
+                    badge="Offline"
+                    note={g.tag}
+                    play={() => navigate(`/offline/${g.id}`)}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+        ) : error ? (
           <ErrorState title="Không tải được danh mục" subtitle={error} onRetry={() => setReloadKey((k) => k + 1)} />
         ) : games === null ? (
           <Loader label="Đang tải danh mục..." />
+        ) : tab === "games" ? (
+          /* ─────────── TAB GAME HỌC TẬP: TOÀN BỘ GAME ĐÃ XUẤT BẢN ─────────── */
+          <section aria-label="Game học tập">
+            <h2 className="cat-main__title">Game học tập · {learningGamesForTab.length} trò chơi</h2>
+            {learningGamesForTab.length === 0 ? (
+              <EmptyState
+                icon={<Search className="w-10 h-10 text-gray-400" />}
+                title={query ? "Không tìm thấy trò chơi nào" : "Chưa có trò chơi nào"}
+                subtitle={query ? "Thử từ khoá khác nhé!" : "Thầy cô thêm game vào nhé!"}
+              />
+            ) : (
+              <div className="gq-grid cat-games">
+                {learningGamesForTab.map((game, i) => {
+                  const t = templateOf(game);
+                  const meta = metaForSubject(subjectLabel(game.subject));
+                  return (
+                    <GqGameCard
+                      key={game._id || game.id || i}
+                      name={game.name}
+                      icon={t?.icon}
+                      thumb={gameThumbnail("", game.name) || t?.thumbnail || gameThumbnail(t?.slug || t?.id || t?._id, game.name)}
+                      tint={tintFor(game.name || String(i))}
+                      badge={meta.kind === "learn" ? "Học" : "Chơi"}
+                      mode={gamePlayMode(game, t)}
+                      age={meta.age}
+                      play={() => onSelectGame(game)}
+                    />
+                  );
+                })}
+              </div>
+            )}
+          </section>
         ) : activeTopic ? (
           /* ─────────── MÀN CON: TRÒ CHƠI CỦA MỘT CHỦ ĐỀ ─────────── */
           <section aria-label={`Trò chơi chủ đề ${activeTopic.name}`}>
