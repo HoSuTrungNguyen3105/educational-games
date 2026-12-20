@@ -647,8 +647,11 @@ export const xpService = {
 export const userService = {
   async list(range, filters = {}) {
     if (hasRange(range)) {
-      const q = filters.q ? `?q=${encodeURIComponent(filters.q)}` : "";
-      return fetchRangedList(`/api/users${q}`, range);
+      const p = new URLSearchParams();
+      if (filters.q) p.set("q", filters.q);
+      if (filters.role && filters.role !== "all") p.set("role", filters.role);
+      const qs = p.toString();
+      return fetchRangedList(`/api/users${qs ? `?${qs}` : ""}`, range);
     }
     return apiFetch("/api/users") || [];
   },
