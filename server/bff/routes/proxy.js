@@ -41,20 +41,30 @@ router.all("/*", proxyMiddleware, async (req, res) => {
     const url = `${config.backendUrl}${apiPath}${req.url.includes("?") ? req.url.substring(req.path.length) : ""}`;
     
     const method = req.method;
-const headers = {
-  "Content-Type": "application/json",
-  "x-bff-internal-token": config.backendInternalToken,
-};
-if (req.bffAccessToken) {
-  headers["Authorization"] = `Bearer ${req.bffAccessToken}`;
-}
-    
+    const headers = {
+      "x-bff-internal-token": config.backendInternalToken,
+    };
+    if (req.bffAccessToken) {
+      headers["Authorization"] = `Bearer ${req.bffAccessToken}`;
+    }
+
     // Forward query string
     const queryString = req.url.includes("?") ? req.url.substring(req.url.indexOf("?")) : "";
     const fullUrl = `${config.backendUrl}${apiPath}${queryString}`;
-    
+
     let body;
-    if (["POST", "PUT", "PATCH", "DELETE"].includes(method) && req.body && Object.keys(req.body).length > 0) {
+    const contentType = req.headers["content-type"] || "";
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(method) && contentType.includes("multipart/form-data")) {
+      // Upload file (thư viện ảnh...): chuyển nguyên body multipart kèm
+      // boundary gốc. Trước đây proxy ép Content-Type application/json và
+      // chỉ gửi req.body JSON nên file bị rơi, backend báo "Thiếu file"
+      // (Nguyên gặp 20/12/2026 khi upload thumbnail game).
+      headers["Content-Type"] = contentType;
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      body = Buffer.concat(chunks);
+    } else if (["POST", "PUT", "PATCH", "DELETE"].includes(method) && req.body && Object.keys(req.body).length > 0) {
+      headers["Content-Type"] = "application/json";
       body = JSON.stringify(req.body);
     }
     
