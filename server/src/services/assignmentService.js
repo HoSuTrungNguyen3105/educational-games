@@ -1,6 +1,7 @@
 import { getCollection } from "../db.js";
 import { isAnswerCorrect } from "../lib/gradeAnswer.js";
 import { getClassStudents } from "./classService.js";
+import { awardExamRank, ensureRankBackfill, getClassRankOf } from "./rankService.js";
 
 import { uid } from "../utils/id.js";
 
@@ -297,7 +298,32 @@ export async function submitAnswers({ submissionId, studentId, answers }) {
     } },
   );
 
-  return { ...publicSubmission(sub), answers: answerList, score, correctCount, wrongCount, totalQuestions, status: "SUBMITTED", timeUsedSec, overtimeSec };
+  // Điểm rank lớp cho bài giao/bài kiểm tra (xem rankService): bài kiểm
+  // tra nhân 2, nộp lại chỉ cộng phần điểm cao hơn lần tốt nhất trước.
+  let rank = { rankPointsGained: 0, rankTotal: null, classRank: null, classSize: null };
+  try {
+    const me = await getCollection("users").findOne({ id: studentId });
+    if (me) {
+      await ensureRankBackfill(me);
+      const awarded = await awardExamRank({
+        userId: studentId, classId: me.classId || null,
+        assignmentId: sub.assignmentId, submissionId,
+        score, isExam: !!assignment.isExam,
+      });
+      const standing = await getClassRankOf(studentId);
+      const fresh = await getCollection("users").findOne({ id: studentId });
+      rank = {
+        rankPointsGained: awarded.awarded,
+        rankTotal: standing?.rankTotal ?? fresh?.rankPoints ?? 0,
+        classRank: standing?.classRank ?? null,
+        classSize: standing?.classSize ?? null,
+      };
+    }
+  } catch (e) {
+    console.error("[assignment] awardExamRank failed:", e.message);
+  }
+
+  return { ...publicSubmission(sub), answers: answerList, score, correctCount, wrongCount, totalQuestions, status: "SUBMITTED", timeUsedSec, overtimeSec, ...rank };
 }
 
 /**

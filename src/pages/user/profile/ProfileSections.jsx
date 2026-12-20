@@ -7,10 +7,10 @@
 // (xem ghi chú ở ClassSection), bật lại attendance thì khôi phục cả 4.
 import { useEffect, useState } from "react";
 import { IconCheck, IconChevronDown, IconDownload, IconBell, IconCheckCircle, IconTrash } from '../../../components/ui/index.js';
-import { GraduationCap, ChevronUp, ChevronRight, Copy, Palette, Smartphone, Monitor, Apple, BellRing, BellOff, TriangleAlert, Send, RefreshCw, Info, Share2, SquarePlus, EllipsisVertical, Gamepad2, Settings, Pencil, Shirt, PawPrint, Crown, Star, Sprout, Target, School, User, Save, Loader2, ClipboardList, Megaphone, Users
+import { GraduationCap, ChevronUp, ChevronRight, Copy, Palette, Smartphone, Monitor, Apple, BellRing, BellOff, TriangleAlert, Send, RefreshCw, Info, Share2, SquarePlus, EllipsisVertical, Gamepad2, Settings, Pencil, Shirt, PawPrint, Crown, Star, Sprout, Target, School, User, Save, Loader2, ClipboardList, Megaphone, Users, Trophy
 } from "lucide-react";
 import { navigate } from "../../../lib/router.js";
-import { assignmentService, classService, notificationService } from "../../../services/api.js";
+import { assignmentService, classService, notificationService, leaderboardService } from "../../../services/api.js";
 import DressUpAvatar, { DressUpAvatarSmall } from "../../../components/avatar/DressUpAvatar.jsx";
 import KidSettingsCard from "../../../components/profile/KidSettingsCard.jsx";
 import { getRoleLabel } from "../../../config/roles.js";
@@ -363,6 +363,7 @@ function ClassInfoBlocks() {
   const [cls, setCls] = useState(undefined); // undefined = đang tải, null = lỗi/không có
   const [assignments, setAssignments] = useState(undefined);
   const [notices, setNotices] = useState(undefined);
+  const [rankBoard, setRankBoard] = useState(undefined);
 
   useEffect(() => {
     let alive = true;
@@ -403,6 +404,14 @@ function ClassInfoBlocks() {
       .catch(() => { if (alive) setNotices(null); });
     return () => { alive = false; };
   }, [cls]);
+
+  useEffect(() => {
+    let alive = true;
+    leaderboardService.classRank()
+      .then((data) => { if (alive) setRankBoard(data?.students?.length ? data : null); })
+      .catch(() => { if (alive) setRankBoard(null); });
+    return () => { alive = false; };
+  }, []);
 
   const cardCls = "rounded-2xl p-4 shadow-sm";
   const cardStyle = { background: "var(--card)", border: "1px solid var(--line)" };
@@ -511,6 +520,59 @@ function ClassInfoBlocks() {
                     <div key={n.id} className="rounded-xl p-3" style={{ border: "1px solid var(--line)" }}>{inner}</div>
                   );
                 })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {rankBoard !== null && (
+          <div className={cardCls} style={cardStyle}>
+            <div className="flex items-center gap-2 mb-3">
+              <Trophy className="w-4 h-4 text-gold" />
+              <span className="font-display text-sm text-ink">Bảng xếp hạng lớp</span>
+              {rankBoard?.me && (
+                <span className="ml-auto px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">
+                  Em hạng #{rankBoard.me.rank} · {rankBoard.me.rankPoints} điểm
+                </span>
+              )}
+            </div>
+            {rankBoard === undefined ? skeleton : (
+              <div className="space-y-1.5">
+                {rankBoard.students.slice(0, 10).map((r) => {
+                  const isMe = rankBoard.me?.id === r.id;
+                  const medal = r.rank === 1 ? "🥇" : r.rank === 2 ? "🥈" : r.rank === 3 ? "🥉" : null;
+                  return (
+                    <div key={r.id}
+                      className={`flex items-center gap-3 rounded-xl px-3 py-2 ${isMe ? "bg-amber-50 border border-amber-200" : ""}`}
+                      style={isMe ? undefined : { border: "1px solid var(--line)" }}>
+                      <span className="w-8 text-center font-display text-sm shrink-0">{medal || `#${r.rank}`}</span>
+                      <div className="flex-1 min-w-0">
+                        <p className={`text-sm truncate ${isMe ? "font-bold text-ink" : "font-semibold text-ink"}`}>
+                          {r.name}{isMe ? " (em)" : ""}
+                        </p>
+                        <p className="text-[11px] text-ink/45">
+                          Game {r.rankGamePoints} · Kiểm tra {r.rankExamPoints} · {r.rankWins} trận thắng
+                        </p>
+                      </div>
+                      <span className="font-display text-base text-gold shrink-0">{r.rankPoints}</span>
+                    </div>
+                  );
+                })}
+                {rankBoard.me && rankBoard.me.rank > 10 && (
+                  <div className="flex items-center gap-3 rounded-xl px-3 py-2 bg-amber-50 border border-amber-200">
+                    <span className="w-8 text-center font-display text-sm shrink-0">#{rankBoard.me.rank}</span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-bold text-ink truncate">{rankBoard.me.name} (em)</p>
+                      <p className="text-[11px] text-ink/45">
+                        Game {rankBoard.me.rankGamePoints} · Kiểm tra {rankBoard.me.rankExamPoints} · {rankBoard.me.rankWins} trận thắng
+                      </p>
+                    </div>
+                    <span className="font-display text-base text-gold shrink-0">{rankBoard.me.rankPoints}</span>
+                  </div>
+                )}
+                <p className="text-[11px] text-ink/40 pt-1">
+                  Chơi game học tập thắng và làm bài kiểm tra điểm cao để leo hạng nhé!
+                </p>
               </div>
             )}
           </div>

@@ -1,6 +1,7 @@
 import { getCollection } from "../db.js";
 import { gradeAnswers } from "../lib/gradeAnswer.js";
 import { addXp, addCoins, XP_PER_LEVEL } from "./authService.js";
+import { calcGameRank, awardRank, ensureRankBackfill, getClassRankOf } from "./rankService.js";
 
 /**
  * gamePlayService — chốt kết quả một ván chơi.
@@ -217,8 +218,36 @@ export async function completePlay(p) {
     await getCollection("games").updateOne({ id: gameId }, { $inc: { playersCount: 1 } });
   }
 
+  // Điểm rank lớp: chỉ ván game học tập được server chấm thật mới cộng
+  // (xem rankService). Backfill lịch sử cũ trước để tổng/hạng đúng.
+  let rank = { rankPointsGained: 0, rankWin: false, rankCapped: false, rankTotal: null, classRank: null, classSize: null };
+  try {
+    const me = await getCollection("users").findOne({ id: userId });
+    if (me) {
+      await ensureRankBackfill(me);
+      const calc = calcGameRank({ verified, accuracy, totalQuestions: graded.totalQuestions });
+      const awarded = await awardRank({
+        userId, classId: me.classId || null, source: "game", refId: doc.id,
+        points: calc.points, win: calc.win, score: accuracy,
+      });
+      const standing = await getClassRankOf(userId);
+      const fresh = await getCollection("users").findOne({ id: userId });
+      rank = {
+        rankPointsGained: awarded.awarded,
+        rankWin: awarded.win,
+        rankCapped: awarded.capped,
+        rankTotal: standing?.rankTotal ?? fresh?.rankPoints ?? 0,
+        classRank: standing?.classRank ?? null,
+        classSize: standing?.classSize ?? null,
+      };
+    }
+  } catch (e) {
+    console.error("[gamePlay] awardRank failed:", e.message);
+  }
+
   return {
     ...doc,
+    ...rank,
     xpGained,
     profile: profile
       ? { xp: profile.xp, level: profile.level, xpIntoLevel: profile.xpIntoLevel, xpPerLevel: XP_PER_LEVEL, leveledUp: profile.leveledUp }
