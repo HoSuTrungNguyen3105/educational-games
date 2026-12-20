@@ -134,9 +134,15 @@ export default function TemplateFormPage({ showToast, route }) {
         : await templateService.create(payload);
       const stored = saved?.htmlUrl;
       const savedAsFile = typeof stored === "string" && (isHtmlUrl(stored) || /^\/uploads\//.test(stored));
+      // Game đóng gói sẵn (coop/learning) không có file HTML trên server —
+      // htmlUrl trống là đúng thiết kế, không phải lỗi lưu.
+      const builtIn = !stored && String(saved?.fileName || "").includes("/");
+      const noHtmlSubmitted = htmlUnchanged && !originalHtml.trim();
       showToast(
         (markers.length > 0 ? `Auto-inject: ${markers.join(", ")} · ` : "") +
-        (savedAsFile ? "Đã lưu HTML + thumbnail lên Supabase" : "Đã lưu nhưng server chưa tạo được file HTML")
+        (savedAsFile ? "Đã lưu HTML + thumbnail lên Supabase"
+          : (builtIn || noHtmlSubmitted) ? "Đã lưu"
+          : "Đã lưu nhưng server chưa tạo được file HTML")
       );
       navigate("/dashboard/templates");
     } catch (err) {

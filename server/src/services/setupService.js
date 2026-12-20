@@ -173,8 +173,16 @@ export async function updateTemplate(id, data) {
     if (v && v === oldHtmlRef) {
       // gửi lại đúng link → giữ nguyên file + URL, không upload lại
     } else if (!v) {
-      rest.htmlUrl = "";
-      rest.fileName = "";
+      // Game đóng gói sẵn (coop/learning): htmlUrl trống theo thiết kế,
+      // fileName "coop/<slug>.html" là khóa tra HTML nhúng trong frontend.
+      // Form sửa chỉ gửi htmlUrl rỗng khi sửa metadata/thumbnail — tuyệt đối
+      // không xóa fileName, xóa là game không mở được nữa (sự cố 20/12:
+      // gắn thumbnail cho 35 game đã xóa fileName của cả 35).
+      const builtIn = !oldHtmlRef && String(current.fileName || "").includes("/");
+      if (!builtIn) {
+        rest.htmlUrl = "";
+        rest.fileName = "";
+      }
     } else if (storage.isHtmlRef(v)) {
       rest.htmlUrl = v; // client gửi sẵn link/đường dẫn tĩnh → ghi trực tiếp
     } else {
