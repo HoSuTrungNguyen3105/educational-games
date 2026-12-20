@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { authenticate } from "../middleware/auth.js";
 import { listLeaderboard } from "../services/authService.js";
+import { getClassLeaderboard } from "../services/rankService.js";
 import { sendSuccess, buildPagination } from "../utils/response.js";
 
 // ── Bảng xếp hạng: /api/leaderboard ───────────────────────────────────────
@@ -17,6 +18,18 @@ router.get("/", async (_req, res, next) => {
     const data = await listLeaderboard(50);
     sendSuccess(res, data, "success", buildPagination({ total: data.length }));
   } catch (e) {
+    next(e);
+  }
+});
+
+// GET /api/leaderboard/class — xếp hạng điểm rank trong lớp của học sinh
+// (giáo viên: ?classId= lớp mình phụ trách; admin: bất kỳ lớp).
+router.get("/class", async (req, res, next) => {
+  try {
+    const data = await getClassLeaderboard(req.user, req.query.classId || null);
+    sendSuccess(res, data);
+  } catch (e) {
+    if (e.status) return res.status(e.status).json({ status: false, code: e.status, msg: e.message, data: null });
     next(e);
   }
 });

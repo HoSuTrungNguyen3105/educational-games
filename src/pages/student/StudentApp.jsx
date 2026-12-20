@@ -901,6 +901,18 @@ export function ResultScreen({ result, onSeeLeaderboard }) {
           )}
           <div className="note-card p-4"><div className="font-display text-2xl text-ticket">{result.completionTime}s</div><div className="text-xs text-[#8A7C63] font-mono uppercase mt-1">Thời gian</div></div>
         </div>
+        {(result.rankPointsGained > 0 || result.classRank) && (
+          <div className="note-card p-4 mb-8">
+            <p className="font-display text-xl text-amber-600">
+              🏅 +{result.rankPointsGained || 0} điểm rank{result.rankWin ? " · Thắng!" : ""}
+            </p>
+            <p className="text-xs text-[#8A7C63] font-mono mt-1">
+              Tổng {result.rankTotal ?? 0} điểm
+              {result.classRank ? ` · Hạng #${result.classRank}${result.classSize ? `/${result.classSize}` : ""} trong lớp` : ""}
+              {result.rankCapped ? " · Đã đạt trần điểm game hôm nay" : ""}
+            </p>
+          </div>
+        )}
         {(xpGained > 0 || profile) && (
           <div className="note-card p-4 mb-8">
             <p className="font-display text-xl text-ticket">+{xpGained} XP</p>
