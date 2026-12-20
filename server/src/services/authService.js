@@ -216,7 +216,7 @@ export async function listUsers() {
 export async function listLeaderboard(limit = 50) {
   const docs = await getCollection(COLLECTION)
     .find({ role: "student" })
-    .project({ id: 1, username: 1, name: 1, coins: 1, stars: 1, avatarLoadout: 1 })
+    .project({ id: 1, username: 1, name: 1, coins: 1, stars: 1, avatarLoadout: 1, rankPoints: 1, rankWins: 1 })
     .sort({ coins: -1, createdAt: 1 })
     .limit(limit)
     .toArray();
@@ -238,6 +238,10 @@ export async function listLeaderboard(limit = 50) {
     coins: d.coins || 0,
     stars: d.stars || 0,
     xp: xpMap.get(d.id) || 0,
+    // Điểm rank lớp (PR #341) hiện kèm ở tab Bảng vàng gộp trong Hồ sơ;
+    // chưa backfill thì 0 — thứ tự Bảng vàng vẫn theo xu như cũ.
+    rankPoints: d.rankPoints || 0,
+    rankWins: d.rankWins || 0,
     avatarLoadout: d.avatarLoadout || null,
   }));
 }

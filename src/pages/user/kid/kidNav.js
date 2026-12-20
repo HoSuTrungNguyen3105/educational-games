@@ -8,7 +8,7 @@
 // - SHORTCUTS: lối tắt ra trang riêng (Góc học tập, Khu vườn, Kho báu…).
 import {
   BookOpen, ClipboardList, Gamepad2, GraduationCap, Home, LayoutDashboard,
-  Medal, Palette, Settings, ShoppingBag, Smartphone, Sprout, Trophy,
+  Palette, Settings, Smartphone, Sprout, Trophy,
 } from "lucide-react";
 
 /** Panel "Hôm nay" — luôn là mục đầu tiên và là mặc định khi mở trang. */
@@ -28,18 +28,20 @@ export const PROFILE_PANELS = [
 /** Toàn bộ panel của trang (sidebar + hàng chip mobile dùng chung). */
 export const PANELS = [HOME_PANEL, ...PROFILE_PANELS];
 
-/** Lối tắt một chạm — đúng 4 mục chuẩn Tiểu học trong đề bài
- *  (Góc Học Tập, Khu Vườn, Kho Báu Huy Hiệu, Bảng Vàng) + Nhiệm vụ, Cửa hàng.
+/** Lối tắt một chạm — Góc Học Tập, Nhiệm vụ, Khu Vườn, Kho Báu Huy Hiệu.
  *  `sidebar: false` = không hiện ở nhóm Khám phá nhanh của sidebar
  *  (Nguyên chốt 2026-12-10 bỏ Góc học tập khỏi sidebar; thẻ lối tắt ở
- *  panel Hôm nay vẫn giữ). */
+ *  panel Hôm nay vẫn giữ).
+ *  Bảng vàng + Cửa hàng đã gỡ khỏi trang Bé (Nguyên 20/12/2026 tối):
+ *  Bảng vàng gộp thành tab trong khối Bảng xếp hạng ở mục Lớp học,
+ *  Cửa hàng vẫn vào được từ trang chủ (nút sao/footer). Link cũ
+ *  #/profile/x-leaderboard / x-store được chuyển hướng ở KidDashboard
+ *  (PANEL_ALIASES) nên không vỡ. */
 export const SHORTCUTS = [
   { key: "categories", icon: "📚", label: "Góc học tập", path: "/categories", tint: "from-sky-400 to-blue-500", sidebar: false },
   { key: "tasks", icon: "🎯", label: "Nhiệm vụ", path: "/daily-tasks", tint: "from-amber-400 to-orange-500" },
   { key: "garden", icon: "🌳", label: "Khu vườn", path: "/garden", tint: "from-emerald-400 to-teal-500" },
   { key: "achievements", icon: "🏆", label: "Kho báu", path: "/achievements", tint: "from-violet-400 to-purple-500" },
-  { key: "leaderboard", icon: "🥇", label: "Bảng vàng", path: "/leaderboard", tint: "from-yellow-400 to-amber-500" },
-  { key: "store", icon: "🛒", label: "Cửa hàng", path: "/store", tint: "from-pink-400 to-rose-500" },
 ];
 
 /** Icon lucide cho nhóm lối tắt ở sidebar (emoji chỉ dùng cho thẻ lớn). */
@@ -48,8 +50,6 @@ export const SHORTCUT_ICONS = {
   tasks: ClipboardList,
   garden: Sprout,
   achievements: Trophy,
-  leaderboard: Medal,
-  store: ShoppingBag,
 };
 
 /* ── Khám phá nhanh NHÚNG trong trang Bé ────────────────────────────────
@@ -76,3 +76,11 @@ export const PANEL_IDS = [
   ...PANELS.map((p) => p.id),
   ...SHORTCUTS.map((s) => exploreId(s.key)),
 ];
+
+/** Link panel cũ đã gỡ → panel thay thế (useHashPanel đọc bảng này):
+ *  Bảng vàng nay là tab trong khối xếp hạng ở mục Lớp học, Cửa hàng
+ *  không còn ở trang Bé nên về panel Hôm nay. */
+export const PANEL_ALIASES = {
+  "x-leaderboard": "sec-class",
+  "x-store": "home",
+};

@@ -1412,9 +1412,9 @@
 .gq-sheet__sep { height: 1px; background: var(--gq-line); margin: 6px 12px; }
 
 /* Modal Menu chia nhóm (Nguyên giao 20/12/2026): desktop 2 cột
-   Học tập | Vui chơi & khám phá, Cộng đồng & cá nhân hàng dưới trọn
-   chiều ngang; mobile xếp dọc từng nhóm. Icon nằm trong ô pastel riêng
-   (màu đặt inline theo mục), vùng chạm ≥44px. */
+   Học tập | Vui chơi & cộng đồng (đã bỏ các mục trùng trang Hồ sơ
+   tối 20/12, còn 2 nhóm); mobile xếp dọc từng nhóm. Icon nằm trong
+   ô pastel riêng (màu đặt inline theo mục), vùng chạm ≥44px. */
 .gq-menu-groups {
   display: grid;
   grid-template-columns: 1fr;
@@ -1422,11 +1422,9 @@
   padding: 6px 10px 4px;
 }
 @media (min-width: 720px) {
-  /* Hai bên bằng nhau: Học tập | Vui chơi mỗi bên 8 mục lưới 4x2,
-     Cộng đồng & cá nhân hàng dưới 8 mục 1 hàng — ô hai bên cùng bề
-     rộng, không còn tỉ lệ lệch 1fr/1.35fr của bản đầu. */
+  /* Hai bên bằng nhau: học sinh Học tập | Vui chơi & cộng đồng mỗi
+     bên 8 mục lưới 4x2 — ô hai bên cùng bề rộng. */
   .gq-menu-groups { grid-template-columns: 1fr 1fr; }
-  .gq-menu-group--social { grid-column: 1 / -1; }
 }
 .gq-menu-group { padding: 6px 2px 8px; }
 .gq-menu-group__t {
@@ -1449,7 +1447,6 @@
 @media (min-width: 720px) {
   .gq-menu-group--learn .gq-menu-grid,
   .gq-menu-group--play .gq-menu-grid { grid-template-columns: repeat(4, 1fr); }
-  .gq-menu-group--social .gq-menu-grid { grid-template-columns: repeat(8, 1fr); }
 }
 .gq-menu-item {
   display: flex;

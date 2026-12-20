@@ -175,7 +175,7 @@ export default function KidHomePanel({ vm, kid, onClaimed, onExplore }) {
       {/* ── Lối tắt một chạm ── */}
       <section>
         <h2 className="mb-2 px-1 font-display text-lg text-ink">Khám phá nhanh</h2>
-        <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {SHORTCUTS.map(({ key, icon, label, path, tint }) => (
             <button
               key={key}
