@@ -25,6 +25,7 @@ import SeasonalEventBlock from '../components/home/SeasonalEventBlock.jsx'
 import HomeCharacter from '../components/home/HomeCharacter.jsx'
 import HomeNotificationStrip from '../components/HomeNotificationStrip.jsx'
 import SiteBanner from '../components/SiteBanner.jsx'
+import DonateModal from '../components/profile/DonateModal.jsx'
 import { useCheckin } from '../hooks/useCheckin.js'
 import { useKidSettings, ageBandLabel } from '../lib/kidSettings.js'
 import { requestNotificationPermission, onForegroundMessage, getPushSupportStatus } from '../firebase/messaging.js'
@@ -77,6 +78,7 @@ import {
   NotebookPen,
   Bell,
   Briefcase,
+  Heart,
 } from 'lucide-react'
 
 
@@ -334,6 +336,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   const [walletLoaded, setWalletLoaded] = useState(false);
   const [gift, setGift] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showDonate, setShowDonate] = useState(false);
   const [menuNotifOpen, setMenuNotifOpen] = useState(false);
   const [soundOn, setSoundOn] = useState(() => {
     try { return localStorage.getItem('gq_sound') !== '0'; } catch { return true; }
@@ -1857,6 +1860,19 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
             <ShieldCheck className="w-4 h-4" aria-hidden="true" />
             <span>Môi trường học tập an toàn cho trẻ em: không quảng cáo, không liên kết lạ. Ba mẹ có thể theo dõi tiến độ của bé ở trang Phụ huynh. Cần giúp đỡ thì bấm nút <b>Hỗ trợ</b> ở góc trang nhé!</span>
           </p>
+          {/* Ủng hộ cho web — chuyển từ trang Cài đặt của bé xuống đây
+              (2026-12-20), màu theo tông home (kem/vàng), mở DonateModal cũ. */}
+          <div className="gq-footer__donate">
+            <img className="gq-footer__donate-mark" src={`${import.meta.env.BASE_URL}edu_character.png`}
+              alt="" loading="lazy" decoding="async" />
+            <p className="gq-footer__donate-text">
+              <b>Ủng hộ cho web</b>
+              <span>Mọi trò chơi đều miễn phí. Ủng hộ để web có thêm trò mới cho bé!</span>
+            </p>
+            <button type="button" className="gq-footer__donate-btn" onClick={() => setShowDonate(true)}>
+              <Heart className="w-4 h-4" fill="currentColor" aria-hidden="true" /> Ủng hộ cho web
+            </button>
+          </div>
         </footer>
       </div>
 
@@ -1866,6 +1882,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
       <BottomNav userAuth={userAuth} activeKey="home" chatUnread={chatUnread} onItemClick={handleNavClick} />
 
       <EnterCodeModal open={showCodeModal} onClose={() => setShowCodeModal(false)} onFound={onSelectGame} />
+      {showDonate && <DonateModal onClose={() => setShowDonate(false)} />}
       <SupportRequestWidget userAuth={userAuth} onRequireLogin={onUserLogin} />
       <AiChatWidget title="AI Bạn Học" />
 
