@@ -5,10 +5,12 @@
 // hasUserPermission (roles) và navigate (router) đã gỡ khỏi file này vì
 // chỉ khối "Chấm công" ở ClassSection dùng — khối đó đang comment-out
 // (xem ghi chú ở ClassSection), bật lại attendance thì khôi phục cả 4.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { IconCheck, IconChevronDown, IconDownload, IconBell, IconCheckCircle, IconTrash } from '../../../components/ui/index.js';
-import { GraduationCap, ChevronUp, Copy, Palette, Smartphone, Monitor, Apple, BellRing, BellOff, TriangleAlert, Send, RefreshCw, Info, Share2, SquarePlus, EllipsisVertical, Gamepad2, Settings, Pencil, Shirt, PawPrint, Crown, Star, Sprout, Target, School, User, Save, Loader2
+import { GraduationCap, ChevronUp, ChevronRight, Copy, Palette, Smartphone, Monitor, Apple, BellRing, BellOff, TriangleAlert, Send, RefreshCw, Info, Share2, SquarePlus, EllipsisVertical, Gamepad2, Settings, Pencil, Shirt, PawPrint, Crown, Star, Sprout, Target, School, User, Save, Loader2, ClipboardList, Megaphone, Users
 } from "lucide-react";
+import { navigate } from "../../../lib/router.js";
+import { assignmentService, classService, notificationService } from "../../../services/api.js";
 import DressUpAvatar, { DressUpAvatarSmall } from "../../../components/avatar/DressUpAvatar.jsx";
 import KidSettingsCard from "../../../components/profile/KidSettingsCard.jsx";
 import { getRoleLabel } from "../../../config/roles.js";
@@ -334,6 +336,190 @@ export function OutfitSection({ vm }) {
   );
 }
 
+
+/* ── Thông tin lớp (Nguyên giao 20/12/2026): dưới thẻ lớp hiện giáo viên
+ * phụ trách/sĩ số/năm học, bài tập & bài kiểm tra của lớp sắp đến hạn,
+ * và thông báo giáo viên/admin gửi cho lớp. Dùng API sẵn có, tất cả đều
+ * tự giới hạn theo lớp của học sinh ở server:
+ *  - classService.list(): học sinh chỉ nhận lớp của mình (kèm teacherName,
+ *    studentCount, schoolYear đã enrich phía server).
+ *  - assignmentService.list(): học sinh chỉ nhận bài ACTIVE của lớp mình;
+ *    getMyCompleted() cho biết bài đã nộp + điểm.
+ *  - notificationService.listBanner(): thông báo broadcast em nhận được;
+ *    lọc data.classId trùng lớp mình mới hiện (không lộ lớp khác).
+ * Khối nào lỗi API thì ẩn khối đó, không vỡ trang Hồ sơ. */
+function deadlineLabel(deadline) {
+  if (!deadline) return { text: "Không có hạn nộp", tone: "text-ink/45" };
+  const ms = new Date(deadline).getTime() - Date.now();
+  const when = new Date(deadline).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  if (Number.isNaN(ms)) return { text: `Hạn nộp: ${when}`, tone: "text-ink/45" };
+  if (ms < 0) return { text: `Quá hạn ${when}`, tone: "text-red-500 font-semibold" };
+  const hours = Math.floor(ms / 3600000);
+  const left = hours >= 48 ? `còn ${Math.ceil(hours / 24)} ngày` : hours >= 1 ? `còn ${hours} giờ` : "còn dưới 1 giờ";
+  return { text: `Hạn nộp ${when} · ${left}`, tone: hours < 24 ? "text-amber-600 font-semibold" : "text-ink/45" };
+}
+
+function ClassInfoBlocks() {
+  const [cls, setCls] = useState(undefined); // undefined = đang tải, null = lỗi/không có
+  const [assignments, setAssignments] = useState(undefined);
+  const [notices, setNotices] = useState(undefined);
+
+  useEffect(() => {
+    let alive = true;
+    classService.list()
+      .then((list) => { if (alive) setCls(Array.isArray(list) ? list[0] || null : null); })
+      .catch(() => { if (alive) setCls(null); });
+    Promise.all([
+      assignmentService.list().catch(() => null),
+      assignmentService.getMyCompleted().catch(() => []),
+    ]).then(([list, completed]) => {
+      if (!alive) return;
+      if (!Array.isArray(list)) { setAssignments(null); return; }
+      const doneById = new Map((completed || []).map((c) => [c.assignment?.id, c]));
+      const now = Date.now();
+      const sorted = [...list].sort((a, b) => {
+        const da = a.deadline ? new Date(a.deadline).getTime() : Infinity;
+        const db = b.deadline ? new Date(b.deadline).getTime() : Infinity;
+        const aPast = da < now, bPast = db < now;
+        if (aPast !== bPast) return aPast ? 1 : -1; // sắp đến hạn trước, quá hạn xuống cuối
+        return da - db;
+      });
+      setAssignments(sorted.slice(0, 5).map((a) => ({ ...a, done: doneById.get(a.id) || null })));
+    });
+    return () => { alive = false; };
+  }, []);
+
+  useEffect(() => {
+    if (cls === undefined) return;
+    if (!cls?.id) { setNotices(null); return; }
+    let alive = true;
+    notificationService.listBanner()
+      .then((list) => {
+        if (!alive) return;
+        const mine = (Array.isArray(list) ? list : [])
+          .filter((n) => n.data?.classId && String(n.data.classId) === String(cls.id));
+        setNotices(mine.slice(0, 5));
+      })
+      .catch(() => { if (alive) setNotices(null); });
+    return () => { alive = false; };
+  }, [cls]);
+
+  const cardCls = "rounded-2xl p-4 shadow-sm";
+  const cardStyle = { background: "var(--card)", border: "1px solid var(--line)" };
+  const skeleton = (
+    <div className="space-y-2" aria-hidden>
+      {[0, 1, 2].map((i) => <div key={i} className="animate-pulse rounded-lg bg-ink/10 h-10" />)}
+    </div>
+  );
+
+  return (
+    <>
+      {cls && (cls.teacherName || cls.studentCount > 0 || cls.schoolYear) && (
+        <div className="flex flex-wrap gap-2">
+          {cls.teacherName && (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-ink/70" style={cardStyle}>
+              <User className="w-3.5 h-3.5 text-gold" /> Giáo viên: {cls.teacherName}
+            </span>
+          )}
+          {cls.studentCount > 0 && (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-ink/70" style={cardStyle}>
+              <Users className="w-3.5 h-3.5 text-gold" /> Sĩ số: {cls.studentCount} bạn
+            </span>
+          )}
+          {cls.schoolYear && (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-ink/70" style={cardStyle}>
+              <GraduationCap className="w-3.5 h-3.5 text-gold" /> Năm học {cls.schoolYear}
+            </span>
+          )}
+        </div>
+      )}
+
+      <div className="grid gap-3 xl:grid-cols-2 items-start">
+        {assignments !== null && (
+          <div className={cardCls} style={cardStyle}>
+            <div className="flex items-center gap-2 mb-3">
+              <ClipboardList className="w-4 h-4 text-gold" />
+              <span className="font-display text-sm text-ink">Bài tập & bài kiểm tra của lớp</span>
+              <button onClick={() => navigate("/assignment")}
+                className="ml-auto inline-flex items-center gap-0.5 text-xs font-semibold text-ink/50 hover:text-ink">
+                Xem tất cả <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            {assignments === undefined ? skeleton : assignments.length === 0 ? (
+              <p className="text-sm text-ink/45 py-2">Chưa có bài kiểm tra nào sắp tới. 🎉</p>
+            ) : (
+              <div className="space-y-2">
+                {assignments.map((a) => {
+                  const dl = deadlineLabel(a.deadline);
+                  return (
+                    <button key={a.id} onClick={() => navigate(`/assignment/${a.code || a.id}`)}
+                      className="w-full text-left rounded-xl p-3 flex items-center gap-3 hover:bg-ink/3 transition"
+                      style={{ border: "1px solid var(--line)" }}>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-semibold text-ink truncate">
+                          {a.isExam ? "📝 " : ""}{a.title}
+                        </p>
+                        <p className={`text-xs mt-0.5 ${dl.tone}`}>
+                          {a.subject ? `${a.subject} · ` : ""}{dl.text}
+                        </p>
+                      </div>
+                      {a.done ? (
+                        <span className="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">
+                          Đã nộp{a.done.submission?.score != null ? ` · ${a.done.submission.score} điểm` : ""}
+                        </span>
+                      ) : (
+                        <span className="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">Chưa nộp</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {notices !== null && (
+          <div className={cardCls} style={cardStyle}>
+            <div className="flex items-center gap-2 mb-3">
+              <Megaphone className="w-4 h-4 text-gold" />
+              <span className="font-display text-sm text-ink">Thông báo của lớp</span>
+            </div>
+            {notices === undefined ? skeleton : notices.length === 0 ? (
+              <p className="text-sm text-ink/45 py-2">Lớp chưa có thông báo mới.</p>
+            ) : (
+              <div className="space-y-2">
+                {notices.map((n) => {
+                  const dest = typeof n.link === "string" && n.link.includes("#")
+                    ? n.link.slice(n.link.indexOf("#") + 1)
+                    : (typeof n.link === "string" && n.link.startsWith("/") ? n.link : null);
+                  const inner = (
+                    <>
+                      <p className="text-sm font-semibold text-ink">{n.title}</p>
+                      {n.message && <p className="text-xs text-ink/55 mt-0.5 line-clamp-2">{n.message}</p>}
+                      <p className="text-[11px] text-ink/40 mt-1">
+                        {n.fromName ? `${n.fromName} · ` : ""}
+                        {n.createdAt ? new Date(n.createdAt).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""}
+                      </p>
+                    </>
+                  );
+                  return dest ? (
+                    <button key={n.id} onClick={() => navigate(dest)}
+                      className="w-full text-left rounded-xl p-3 hover:bg-ink/3 transition" style={{ border: "1px solid var(--line)" }}>
+                      {inner}
+                    </button>
+                  ) : (
+                    <div key={n.id} className="rounded-xl p-3" style={{ border: "1px solid var(--line)" }}>{inner}</div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
 export function ClassSection({ vm }) {
   const { user, className, copied, copyCode, joinCode, setJoinCode, joinError, joining, handleJoinClass } = vm;
   const kid = useKidSettings();
@@ -380,6 +566,8 @@ export function ClassSection({ vm }) {
         )}
         {joinError && <p className="text-xs text-red-500 mt-1.5">{joinError}</p>}
       </div>
+
+      {className && <ClassInfoBlocks />}
 
       {/* ── TẠM TẮT ATTENDANCE (chấm công) theo yêu cầu 2026-11-18 — hiện
           không dùng. Bật lại bằng cách bỏ comment khối dưới + khôi phục
