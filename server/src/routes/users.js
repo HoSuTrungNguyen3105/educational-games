@@ -247,8 +247,18 @@ router.get("/", requireRoles("teacher", "admin"), async (req, res, next) => {
       data = data.filter((u) => matchesFolded(req.query.q,
         u.name, u.username, u.email, u.className, ROLE_LABELS[u.role] || u.role));
     }
+    // Lọc vai trò ?role=student|teacher|parent|admin (trang Người dùng,
+    // chip Tất cả/Học sinh/Giáo viên/Phụ huynh/Quản trị): lọc ở server
+    // TRƯỚC khi cắt from/to như ?q=. roleCounts tính trên tập đã khớp ?q=
+    // (chưa lọc role) để chip hiện số lượng từng nhóm theo tìm kiếm hiện tại.
+    const roleCounts = { all: data.length, student: 0, teacher: 0, parent: 0, admin: 0 };
+    for (const u of data) if (u.role in roleCounts) roleCounts[u.role] += 1;
+    if (req.query.role && req.query.role !== "all") {
+      if (!(req.query.role in ROLE_LABELS)) return sendError(res, "Vai trò lọc không hợp lệ", 400);
+      data = data.filter((u) => u.role === req.query.role);
+    }
     // ?from=&to= (phân đoạn bản ghi cho dashboard) — không có thì giữ nguyên.
-    if (respondWithRange(req, res, data)) return;
+    if (respondWithRange(req, res, data, "success", { roleCounts })) return;
     const pagination = buildPagination({ total: data.length });
     sendSuccess(res, data, "success", pagination);
   } catch (e) {

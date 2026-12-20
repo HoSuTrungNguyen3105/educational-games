@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Expand, History, Shrink, Sparkles } from "lucide-react";
+import { Expand, History, Shrink, Sparkles, Star } from "lucide-react";
 import { Checkbox } from "../../../components/ui";
 import { SERIES_COLORS } from "../../../components/charts/palette.js";
 import RosterPanel from "./RosterPanel.jsx";
@@ -7,7 +7,6 @@ import DiceRoller from "./DiceRoller.jsx";
 import CoinFlip from "./CoinFlip.jsx";
 import NumberDraw from "./NumberDraw.jsx";
 import { computeTargetRotation, pickOne, pickRandom } from "./randomUtils.js";
-import { shortNameOf } from "./shared.js";
 
 /**
  * NamePickerTab — tab "Gọi tên" của trang Công cụ lớp học.
@@ -42,17 +41,18 @@ function slicePath(cx, cy, r, a0, a1) {
   return `M ${cx} ${cy} L ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z`;
 }
 
-const shortName = shortNameOf;
-
 const DARK_TEXT_ON = new Set(["#F4B942", "#38BDF8"]);
 
-function SpinWheel({ pool, rotation, spinning }) {
+function SpinWheel({ pool, rotation, spinning, numberById }) {
   const size = 320;
   const c = size / 2;
   const r = c - 4;
   const n = pool.length;
   const seg = 360 / n;
-  const fontSize = n <= 10 ? 13 : n <= 16 ? 11 : n <= 24 ? 9.5 : 8;
+  // Ô vòng quay chỉ hiện SỐ THỨ TỰ gốc trong danh sách lớp (tên dài chồng
+  // chữ không đọc được khi lớp đông) — tên tra ở bảng bên cạnh. Số giữ
+  // nguyên theo danh sách lớp kể cả khi phạm vi quay là "Chỉ đặc biệt".
+  const fontSize = n <= 10 ? 21 : n <= 16 ? 18 : n <= 24 ? 15.5 : n <= 36 ? 13.5 : 11.5;
 
   return (
     <div
@@ -73,14 +73,16 @@ function SpinWheel({ pool, rotation, spinning }) {
         )}
         {pool.map((s, i) => {
           const mid = i * seg + seg / 2;
-          const [tx, ty] = polar(c, c, r * 0.64, mid);
+          const [tx, ty] = polar(c, c, r * 0.68, mid);
           const color = SERIES_COLORS[i % SERIES_COLORS.length];
           return (
             <text key={s.id} x={tx} y={ty} textAnchor="middle" dominantBaseline="middle"
               transform={`rotate(${mid} ${tx} ${ty})`}
-              fontSize={fontSize} fontWeight="700"
-              fill={DARK_TEXT_ON.has(color) ? "#1D2E4A" : "#FFFFFF"}>
-              {shortName(s.name)}
+              fontSize={fontSize} fontWeight="800"
+              fill={DARK_TEXT_ON.has(color) ? "#1D2E4A" : "#FFFFFF"}
+              stroke={DARK_TEXT_ON.has(color) ? "rgba(255,255,255,0.55)" : "rgba(29,46,74,0.35)"}
+              strokeWidth="0.6" paintOrder="stroke">
+              {numberById.get(s.id) ?? "?"}
             </text>
           );
         })}
@@ -108,7 +110,18 @@ export default function NamePickerTab({ roster, showToast }) {
   const [drawDisplay, setDrawDisplay] = useState(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const zoneRef = useRef(null);
+  const tableRowRefs = useRef(new Map());
   const timersRef = useRef([]);
+
+  // Số thứ tự gốc theo danh sách lớp (1..N như panel bên trái đánh số).
+  const numberById = useMemo(
+    () => new Map(students.map((s, i) => [s.id, i + 1])),
+    [students],
+  );
+  const numberLabel = useCallback(
+    (s) => `Số ${numberById.get(s.id) ?? "?"} — ${s.name}`,
+    [numberById],
+  );
 
   const classId = activeClass?.id;
   const calledIds = useMemo(() => calledByClass[classId] || [], [calledByClass, classId]);
@@ -177,7 +190,7 @@ export default function NamePickerTab({ roster, showToast }) {
       setSpinning(true);
       const interval = setInterval(() => {
         const one = pickOne(eligiblePool);
-        if (one) setDrawDisplay(one.name);
+        if (one) setDrawDisplay(numberLabel(one));
       }, 65);
       timersRef.current.push(interval);
       later(() => {
@@ -185,7 +198,7 @@ export default function NamePickerTab({ roster, showToast }) {
         finalize(picked);
       }, DRAW_MS);
     }
-  }, [spinning, eligiblePool, count, mode, finalize, later]);
+  }, [spinning, eligiblePool, count, mode, finalize, later, numberLabel]);
 
   // Phím tắt R: quay/bốc khi không đang gõ trong ô nhập liệu.
   useEffect(() => {
@@ -212,9 +225,58 @@ export default function NamePickerTab({ roster, showToast }) {
     setSpinPool(null);
   };
 
+  // Quay/bốc xong: bảng số -> tên tự cuộn tới dòng người trúng đầu tiên.
+  useEffect(() => {
+    if (spinning || !winners.length) return;
+    const row = tableRowRefs.current.get(winners[0].id);
+    row?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [winners, spinning]);
+
   const calledStudents = calledIds
     .map((id) => students.find((s) => s.id === id))
     .filter(Boolean);
+
+  const winnerIds = new Set(winners.map((w) => w.id));
+  const numberTable = (
+    <aside className="rounded-2xl border border-ink/10 bg-paper2/50 overflow-hidden flex flex-col min-h-0">
+      <p className="px-3 py-2.5 text-xs font-display font-bold text-ink/70 border-b border-ink/10 bg-white/70">
+        Bảng số thứ tự ({students.length} học sinh)
+      </p>
+      <div className="overflow-y-auto max-h-[320px] lg:max-h-[440px]">
+        {students.map((s, i) => {
+          const isWinner = winnerIds.has(s.id) && !spinning;
+          const wasCalled = calledIds.includes(s.id);
+          const inScope = scope === "all" || s.star;
+          return (
+            <div key={s.id}
+              ref={(el) => {
+                if (el) tableRowRefs.current.set(s.id, el);
+                else tableRowRefs.current.delete(s.id);
+              }}
+              className={`flex items-center gap-2.5 px-3 py-1.5 text-sm border-b border-ink/5 last:border-0 transition ${
+                isWinner ? "bg-emerald-100 font-bold text-ink" : inScope ? "text-ink/80" : "text-ink/35"
+              }`}>
+              <span className={`shrink-0 w-8 h-6 grid place-items-center rounded-md text-xs font-display font-extrabold ${
+                isWinner ? "bg-emerald-600 text-white" : "bg-white border border-ink/10 text-ink/60"
+              }`}>
+                {i + 1}
+              </span>
+              <span className="flex-1 min-w-0 truncate">{s.name}</span>
+              {s.star && <Star className="w-3.5 h-3.5 shrink-0 text-amber-500 fill-amber-400" aria-label="Đặc biệt" />}
+              {s.gender && (
+                <span className="shrink-0 text-[10px] font-semibold text-ink/40">
+                  {s.gender === "female" ? "Nữ" : "Nam"}
+                </span>
+              )}
+              {wasCalled && !isWinner && (
+                <span className="shrink-0 text-[10px] font-semibold text-ink/35">đã gọi</span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </aside>
+  );
 
   return (
     <div>
@@ -291,16 +353,20 @@ export default function NamePickerTab({ roster, showToast }) {
                 <p className="text-sm text-ink/55 mt-1">Đánh dấu sao “đặc biệt” cho học sinh ở panel danh sách, hoặc chuyển phạm vi về “Tất cả”.</p>
               </div>
             ) : (
-            <div className="relative mx-auto w-full max-w-[440px] aspect-square">
-              <div className="absolute left-1/2 -translate-x-1/2 -top-1 z-10 pointer-events-none">
-                <svg width="34" height="30" viewBox="0 0 34 30">
-                  <polygon points="17,28 3,4 31,4" fill="#E4572E" stroke="#fff" strokeWidth="2" />
-                </svg>
+            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_250px] items-start">
+              <div className="relative mx-auto w-full max-w-[440px] aspect-square">
+                <div className="absolute left-1/2 -translate-x-1/2 -top-1 z-10 pointer-events-none">
+                  <svg width="34" height="30" viewBox="0 0 34 30">
+                    <polygon points="17,28 3,4 31,4" fill="#E4572E" stroke="#fff" strokeWidth="2" />
+                  </svg>
+                </div>
+                <SpinWheel pool={wheelPool} rotation={rotation} spinning={spinning} numberById={numberById} />
               </div>
-              <SpinWheel pool={wheelPool} rotation={rotation} spinning={spinning} />
+              {numberTable}
             </div>
             )
           ) : (
+            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_250px] items-start">
             <div className="rounded-2xl bg-gradient-to-br from-emerald-700 to-emerald-900 min-h-[300px] flex flex-col items-center justify-center px-4 py-10 text-center">
               {spinning && drawDisplay ? (
                 <p className="font-display font-bold text-4xl sm:text-5xl text-white/90">{drawDisplay}</p>
@@ -308,12 +374,14 @@ export default function NamePickerTab({ roster, showToast }) {
                 <>
                   <p className="text-emerald-100/80 text-sm font-semibold mb-2">Học sinh được bốc trúng</p>
                   <p className="font-display font-bold text-4xl sm:text-5xl text-white leading-tight">
-                    {winners.map((w) => w.name).join("  •  ")}
+                    {winners.map((w) => numberLabel(w)).join("  •  ")}
                   </p>
                 </>
               ) : (
                 <p className="font-display font-bold text-3xl text-white/70">Bấm “BỐC THĂM NGAY” để bắt đầu</p>
               )}
+            </div>
+            {numberTable}
             </div>
           )}
 
@@ -332,7 +400,7 @@ export default function NamePickerTab({ roster, showToast }) {
                 <Sparkles className="w-4 h-4" /> Học sinh được gọi
               </p>
               <p className="font-display font-bold text-2xl text-ink mt-1">
-                {winners.map((w) => w.name).join("  •  ")}
+                {winners.map((w) => numberLabel(w)).join("  •  ")}
               </p>
             </div>
           )}
@@ -354,7 +422,7 @@ export default function NamePickerTab({ roster, showToast }) {
               <div className="flex gap-1.5 flex-wrap mt-2">
                 {[...calledStudents].reverse().slice(0, 15).map((s, i) => (
                   <span key={`${s.id}-${i}`} className="text-xs font-semibold bg-paper2 border border-ink/10 text-ink/70 rounded-full px-2.5 py-1">
-                    {s.name}
+                    {numberById.get(s.id) ?? "?"} · {s.name}
                   </span>
                 ))}
                 {calledStudents.length > 15 && (

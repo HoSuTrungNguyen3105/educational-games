@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Ban, Database, Dices, Download, KeyRound, Pencil, RefreshCw, Trash2, Unlock, Upload } from 'lucide-react'
 import { userService } from '../../services/api.js'
 import { hasPermission, getRoleLabel, ROLES } from '../../config/roles.js'
-import { BulkDeleteBar, Checkbox, GhostButton, GridCard, IconButton, ManagementHeader, ManagementTable, ConfirmModal, FormModal, Modal, PrimaryButton } from '../../components/ui'
+import { BulkDeleteBar, Checkbox, GhostButton, GridCard, RowActions, ManagementHeader, ManagementTable, ConfirmModal, FormModal, Modal, PrimaryButton } from '../../components/ui'
 import { useConfirm } from '../../hooks/useConfirm.js'
 import { useBulkSelection, bulkInChunks } from '../../lib/hooks.js'
 import { useRangePager } from '../../hooks/useRangePager.js'
@@ -31,6 +31,17 @@ const rolePillCls = (role) =>
   role === "admin" ? "bg-pink/15 text-pink border-pink/30"
     : role === "teacher" ? "bg-ticket/15 text-ticket border-ticket/30"
       : "bg-teal/15 text-teal border-teal/30";
+
+// Chip lọc vai trò (Nguyên giao 21/12/2026: lọc hs/gv/ph; thêm Quản trị
+// cho đủ nhóm vì trang có cả tài khoản admin). Lọc ở server qua ?role=
+// (routes/users.js) kết hợp ?q= tìm kiếm, trước khi cắt phân trang.
+const ROLE_FILTERS = [
+  { key: "all", label: "Tất cả" },
+  { key: "student", label: "Học sinh" },
+  { key: "teacher", label: "Giáo viên" },
+  { key: "parent", label: "Phụ huynh" },
+  { key: "admin", label: "Quản trị" },
+];
 
 // ── Nhập CSV: đọc file ở client (Excel lưu dạng CSV), khớp cột theo tên
 // tiêu đề tiếng Việt/Anh, gửi mảng dòng lên server tạo tài khoản.
@@ -132,15 +143,23 @@ export default function UserManagement({ user, showToast }) {
   const pager = useRangePager(total, PER_PAGE);
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [roleFilter, setRoleFilter] = useState("all");
+  const [roleCounts, setRoleCounts] = useState(null);
 
   const load = useCallback(() => {
     setError(null);
-    userService.list(pager.range, { q: debouncedQuery })
-      .then((res) => { setUsers(res.items); setTotal(res.total); })
+    userService.list(pager.range, { q: debouncedQuery, role: roleFilter })
+      .then((res) => {
+        setUsers(res.items); setTotal(res.total);
+        if (res.pagination?.roleCounts) setRoleCounts(res.pagination.roleCounts);
+      })
       .catch(e => setError(e.message));
     // pager.range suy ra từ page hiện tại — load chạy lại khi trang đổi.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pager.range.from, pager.range.to, debouncedQuery]);
+  }, [pager.range.from, pager.range.to, debouncedQuery, roleFilter]);
+
+  // Đổi chip lọc vai trò: về trang 1 (tổng kết quả đổi theo nhóm).
+  const pickRoleFilter = (key) => { setRoleFilter(key); pager.setPage(1); };
   useEffect(() => { load(); }, [load]);
 
   // Gõ tìm kiếm: chờ 350ms rồi về trang 1 với từ khoá mới (mẫu Permissions).
@@ -208,14 +227,14 @@ export default function UserManagement({ user, showToast }) {
     });
   };
 
-  // Xuất CSV toàn bộ người dùng khớp từ khóa tìm kiếm hiện tại (không chỉ
+  // Xuất CSV toàn bộ người dùng khớp tìm kiếm + lọc vai trò hiện tại (không chỉ
   // trang đang xem) để giáo viên in danh sách lớp / lưu hồ sơ. File có BOM
   // UTF-8 để Excel đọc đúng tiếng Việt. Không xuất mật khẩu.
   const [exporting, setExporting] = useState(false);
   const exportCsv = async () => {
     setExporting(true);
     try {
-      const res = await userService.list({ from: 1, to: 100000 }, { q: debouncedQuery });
+      const res = await userService.list({ from: 1, to: 100000 }, { q: debouncedQuery, role: roleFilter });
       const rows = res?.items || [];
       if (!rows.length) { showToast("Không có người dùng nào để xuất", "info"); return; }
       const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
@@ -476,13 +495,32 @@ export default function UserManagement({ user, showToast }) {
         </div>
       )}
 
+      <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap mb-4" role="tablist" aria-label="Lọc theo vai trò">
+        {ROLE_FILTERS.map((f) => {
+          const active = roleFilter === f.key;
+          const count = roleCounts?.[f.key];
+          return (
+            <button key={f.key} type="button" role="tab" aria-selected={active}
+              onClick={() => pickRoleFilter(f.key)}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition ${active
+                ? "bg-teal text-white border-teal shadow-sm"
+                : "bg-white/70 text-ink/70 border-ink/15 hover:border-teal/50 hover:text-teal"}`}>
+              {f.label}
+              {typeof count === "number" && (
+                <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded-full ${active ? "bg-white/25 text-white" : "bg-ink/5 text-ink/50"}`}>{count}</span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
       <ManagementTable
         viewKey="users"
         data={users}
         serverPager={pager.props}
         error={error && !users ? error : null}
         onRetry={load}
-        emptyLabel={query ? "Không tìm thấy tài khoản nào khớp tìm kiếm." : "Chưa có tài khoản nào."}
+        emptyLabel={query || roleFilter !== "all" ? "Không tìm thấy tài khoản nào khớp bộ lọc." : "Chưa có tài khoản nào."}
         onCreate={openCreate}
         search={{ value: query, onChange: setQuery, placeholder: "Tìm người dùng" }}
         headers={[...(canBulk ? [<Checkbox key="sel-all" checked={sel.allSelected((users ?? []).map((u) => u.id))} onChange={() => sel.toggleAll((users ?? []).map((u) => u.id))} />] : []), "Họ tên", "Mật khẩu", "Tên đăng nhập", "Email", "Lớp", "Vai trò", "Ngày tạo", ""]}
@@ -562,21 +600,13 @@ export default function UserManagement({ user, showToast }) {
             </td>
             <td className="px-5 py-3 text-right">
               {u.username !== (user && user.username) && (
-                <div className="flex items-center justify-end gap-1">
-                  {isAdmin && u.id !== "user-001" && (
-                    <IconButton title="Chỉnh sửa" onClick={() => openEdit(u)}><Pencil /></IconButton>
-                  )}
-                  {isAdmin && u.id !== "user-001" && (
-                    <IconButton title="Đổi vai trò" onClick={() => openRoleChange(u)}><RefreshCw /></IconButton>
-                  )}
-                  <IconButton title="Đổi mật khẩu" onClick={() => openReset(u)}><KeyRound /></IconButton>
-                  {u.id !== "user-001" && (
-                    <IconButton title={u.suspendedAt ? "Mở khoá tài khoản" : "Khoá tài khoản tạm thời"} tone={u.suspendedAt ? undefined : "danger"} onClick={() => askToggleSuspend(u)}>{u.suspendedAt ? <Unlock /> : <Ban />}</IconButton>
-                  )}
-                  {(isAdmin || u.role !== "admin") && (
-                    <IconButton title="Xóa tài khoản" tone="danger" onClick={() => confirmRemove(u)}><Trash2 /></IconButton>
-                  )}
-                </div>
+                <RowActions variant="icon" actions={[
+                  ...(isAdmin && u.id !== "user-001" ? [{ label: "Chỉnh sửa", icon: <Pencil />, onClick: () => openEdit(u), tone: "muted" }] : []),
+                  ...(isAdmin && u.id !== "user-001" ? [{ label: "Đổi vai trò", icon: <RefreshCw />, onClick: () => openRoleChange(u), tone: "muted" }] : []),
+                  { label: "Đổi mật khẩu", icon: <KeyRound />, onClick: () => openReset(u), tone: "muted" },
+                  ...(u.id !== "user-001" ? [{ label: u.suspendedAt ? "Mở khoá tài khoản" : "Khoá tài khoản tạm thời", icon: u.suspendedAt ? <Unlock /> : <Ban />, onClick: () => askToggleSuspend(u), tone: u.suspendedAt ? "blue" : "red" }] : []),
+                  ...((isAdmin || u.role !== "admin") ? [{ label: "Xóa tài khoản", icon: <Trash2 />, onClick: () => confirmRemove(u), tone: "red" }] : []),
+                ]} />
               )}
             </td>
           </tr>

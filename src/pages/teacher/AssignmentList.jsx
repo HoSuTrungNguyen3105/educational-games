@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { assignmentService, classService } from '../../services/api.js';
 import { navigate } from '../../lib/router.js';
 import { Clock, Users, CircleX, Eye, Link2, ClipboardList, Trash2, Download } from 'lucide-react';
-import { BulkDeleteBar, Checkbox, ConfirmModal, EmptyState, GridCard, GridToolbar, IconAdd, IconCheckCircle, Loader, ManagementHeader, PrimaryButton, useViewMode } from '../../components/ui';
+import { BulkDeleteBar, Checkbox, ConfirmModal, EmptyState, GridCard, GridToolbar, RowActions, IconAdd, IconCheckCircle, Loader, ManagementHeader, PrimaryButton, useViewMode } from '../../components/ui';
 import { useBulkSelection, bulkInChunks } from '../../lib/hooks.js';
 import { useConfirm } from '../../hooks/useConfirm.js';
 import { useCopy } from '../../hooks/useCopy.js';
@@ -262,45 +262,12 @@ export default function AssignmentList({ showToast }) {
                 </span>
               )}
 
-              <button
-                onClick={() => copyLink(a)}
-                className={`p-2 rounded-lg hover:bg-ink/5 transition ${
-                  copiedKey === a.id
-                    ? 'text-green-500'
-                    : 'text-ink/40 hover:text-gold'
-                }`}
-                title="Copy link bài tập"
-              >
-                {copiedKey === a.id
-                  ? <IconCheckCircle className="w-4 h-4" />
-                  : <Link2 className="w-4 h-4" />}
-              </button>
-
-              <button
-                onClick={() => navigate(`/dashboard/assignments/${a.id}`)}
-                className="p-2 rounded-lg hover:bg-ink/5 transition text-ink/40 hover:text-gold"
-                title="Xem bài tập"
-              >
-                <Eye className="w-4 h-4" />
-              </button>
-
-              {a.status === 'ACTIVE' && (
-                <button
-                  onClick={() => handleClose(a)}
-                  className="p-2 rounded-lg hover:bg-red-50 transition text-ink/30 hover:text-red-500"
-                  title="Đóng bài tập"
-                >
-                  <CircleX className="w-4 h-4" />
-                </button>
-              )}
-
-              <button
-                onClick={() => handleDelete(a)}
-                className="p-2 rounded-lg hover:bg-red-50 transition text-ink/30 hover:text-red-500"
-                title="Xóa bài tập"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
+              <RowActions variant="icon" actions={[
+                { label: copiedKey === a.id ? "Đã copy" : "Copy link bài tập", icon: copiedKey === a.id ? <IconCheckCircle className="w-4 h-4" /> : <Link2 className="w-4 h-4" />, onClick: () => copyLink(a), tone: "muted" },
+                { label: "Xem bài tập", icon: <Eye className="w-4 h-4" />, onClick: () => navigate(`/dashboard/assignments/${a.id}`), tone: "muted" },
+                ...(a.status === 'ACTIVE' ? [{ label: "Đóng bài tập", icon: <CircleX className="w-4 h-4" />, onClick: () => handleClose(a), tone: "red" }] : []),
+                { label: "Xóa bài tập", icon: <Trash2 className="w-4 h-4" />, onClick: () => handleDelete(a), tone: "red" },
+              ]} />
             </div>
           </div>
           ))}

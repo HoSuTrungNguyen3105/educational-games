@@ -1,7 +1,7 @@
 import { Pencil, Trash2 } from "lucide-react";
+import { RowActions } from "./RowActions.jsx";
 
 const BADGE_TONES = ["mint", "gray", "gold", "red", "blue"];
-const FOOT_TONES = ["blue", "red", "muted"];
 
 /**
  * GridCard — thẻ lưới dùng chung cho các trang quản lý trong khu dashboard,
@@ -51,21 +51,9 @@ export function GridCard({
         {extra}
         {meta && <p className="edu-grid-card-meta">{meta}</p>}
       </div>
-      {actions.length > 0 && (
-        <div className="edu-grid-card-foot">
-          {actions.map((a, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={a.onClick}
-              className={`edu-grid-foot--${FOOT_TONES.includes(a.tone) ? a.tone : "muted"}`}
-            >
-              {a.icon}
-              <span>{a.label}</span>
-            </button>
-          ))}
-        </div>
-      )}
+      {/* Chân thẻ: >3 nút thì 2 nút đầu + nút ⋮ mở menu các option còn lại
+          (mẫu RowActions); ≤3 nút giữ nguyên. */}
+      <RowActions actions={actions} variant="foot" />
     </div>
   );
 }

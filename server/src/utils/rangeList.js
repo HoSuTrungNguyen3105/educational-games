@@ -75,7 +75,7 @@ export function sliceRange(items, range) {
  * không lặp ở cấp đầu để response khỏi dư field).
  * `data` phải là đoạn ĐÃ cắt; `total` là tổng số bản ghi trước khi cắt.
  */
-export function sendRangedList(res, data, range, total, msg = "success") {
+export function sendRangedList(res, data, range, total, msg = "success", extraPagination = null) {
   const size = Math.max(1, range.to - range.from + 1);
   const pagination = buildPagination({
     page: Math.floor((range.from - 1) / size) + 1,
@@ -84,6 +84,7 @@ export function sendRangedList(res, data, range, total, msg = "success") {
   });
   pagination.from = range.from;
   pagination.to = range.to;
+  if (extraPagination) Object.assign(pagination, extraPagination);
   return res.json({
     status: true,
     code: 200,
@@ -100,14 +101,14 @@ export function sendRangedList(res, data, range, total, msg = "success") {
  * Trả true khi đã gửi response (đoạn from/to hoặc lỗi 400); false khi
  * request không có from/to và route nên đi tiếp như cũ.
  */
-export function respondWithRange(req, res, items, msg = "success") {
+export function respondWithRange(req, res, items, msg = "success", extraPagination = null) {
   const range = parseRange(req.query);
   if (!range.present) return false;
   if (range.error) {
     sendError(res, range.error, 400);
     return true;
   }
-  sendRangedList(res, sliceRange(items, range), range, items.length, msg);
+  sendRangedList(res, sliceRange(items, range), range, items.length, msg, extraPagination);
   return true;
 }
 

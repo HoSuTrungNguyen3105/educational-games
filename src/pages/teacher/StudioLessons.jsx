@@ -5,7 +5,7 @@ import { lessonService } from "../../services/lessonService.js";
 import { useSubjectOptions, useBulkSelection, bulkInChunks } from "../../lib/hooks.js";
 import { useConfirm } from "../../hooks/useConfirm.js";
 import {
-  BulkDeleteBar, Checkbox, ConfirmModal, FormModal, GridCard, IconButton, ManagementHeader, ManagementTable, PrimaryButton,
+  BulkDeleteBar, Checkbox, ConfirmModal, FormModal, GridCard, RowActions, ManagementHeader, ManagementTable, PrimaryButton,
 } from "../../components/ui";
 import LessonProgressModal from "./studio/LessonProgressModal.jsx";
 import "./studio/studio.css";
@@ -318,15 +318,13 @@ export default function StudioLessons({ showToast }) {
             <td className="px-5 py-3 font-body text-ink">{lesson.pageCount}</td>
             <td className="px-5 py-3 font-body text-ink">{fmtDate(lesson.updatedAt)}</td>
             <td className="px-5 py-3">
-              <div className="flex items-center justify-end gap-2">
-                <IconButton title="Soạn bài" onClick={() => navigate(`/dashboard/ai-lesson-creator/${lesson.id}`)}><Pencil /></IconButton>
-                <IconButton title="Tiến độ học sinh" onClick={() => setProgressLesson(lesson)}><BarChart3 /></IconButton>
-                {lesson.status === "published" && (
-                  <IconButton title="Sao chép link cho học sinh" onClick={() => copyLink(lesson)}><Link2 /></IconButton>
-                )}
-                <IconButton title="Nhân bản" onClick={() => duplicate(lesson)}><Copy /></IconButton>
-                <IconButton title="Xoá" tone="danger" onClick={() => askRemove(lesson)}><Trash2 /></IconButton>
-              </div>
+              <RowActions variant="icon" actions={[
+                { label: "Soạn bài", icon: <Pencil />, onClick: () => navigate(`/dashboard/ai-lesson-creator/${lesson.id}`), tone: "muted" },
+                { label: "Tiến độ học sinh", icon: <BarChart3 />, onClick: () => setProgressLesson(lesson), tone: "muted" },
+                ...(lesson.status === "published" ? [{ label: "Sao chép link cho học sinh", icon: <Link2 />, onClick: () => copyLink(lesson), tone: "muted" }] : []),
+                { label: "Nhân bản", icon: <Copy />, onClick: () => duplicate(lesson), tone: "muted" },
+                { label: "Xoá", icon: <Trash2 />, onClick: () => askRemove(lesson), tone: "red" },
+              ]} />
             </td>
           </tr>
         )}
