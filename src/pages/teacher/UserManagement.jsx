@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Ban, Database, Dices, Download, KeyRound, Pencil, RefreshCw, Trash2, Unlock, Upload } from 'lucide-react'
 import { userService } from '../../services/api.js'
 import { hasPermission, getRoleLabel, ROLES } from '../../config/roles.js'
-import { BulkDeleteBar, Checkbox, GhostButton, GridCard, IconButton, ManagementHeader, ManagementTable, ConfirmModal, FormModal, Modal, PrimaryButton } from '../../components/ui'
+import { BulkDeleteBar, Checkbox, GhostButton, GridCard, RowActions, ManagementHeader, ManagementTable, ConfirmModal, FormModal, Modal, PrimaryButton } from '../../components/ui'
 import { useConfirm } from '../../hooks/useConfirm.js'
 import { useBulkSelection, bulkInChunks } from '../../lib/hooks.js'
 import { useRangePager } from '../../hooks/useRangePager.js'
@@ -600,21 +600,13 @@ export default function UserManagement({ user, showToast }) {
             </td>
             <td className="px-5 py-3 text-right">
               {u.username !== (user && user.username) && (
-                <div className="flex items-center justify-end gap-1">
-                  {isAdmin && u.id !== "user-001" && (
-                    <IconButton title="Chỉnh sửa" onClick={() => openEdit(u)}><Pencil /></IconButton>
-                  )}
-                  {isAdmin && u.id !== "user-001" && (
-                    <IconButton title="Đổi vai trò" onClick={() => openRoleChange(u)}><RefreshCw /></IconButton>
-                  )}
-                  <IconButton title="Đổi mật khẩu" onClick={() => openReset(u)}><KeyRound /></IconButton>
-                  {u.id !== "user-001" && (
-                    <IconButton title={u.suspendedAt ? "Mở khoá tài khoản" : "Khoá tài khoản tạm thời"} tone={u.suspendedAt ? undefined : "danger"} onClick={() => askToggleSuspend(u)}>{u.suspendedAt ? <Unlock /> : <Ban />}</IconButton>
-                  )}
-                  {(isAdmin || u.role !== "admin") && (
-                    <IconButton title="Xóa tài khoản" tone="danger" onClick={() => confirmRemove(u)}><Trash2 /></IconButton>
-                  )}
-                </div>
+                <RowActions variant="icon" actions={[
+                  ...(isAdmin && u.id !== "user-001" ? [{ label: "Chỉnh sửa", icon: <Pencil />, onClick: () => openEdit(u), tone: "muted" }] : []),
+                  ...(isAdmin && u.id !== "user-001" ? [{ label: "Đổi vai trò", icon: <RefreshCw />, onClick: () => openRoleChange(u), tone: "muted" }] : []),
+                  { label: "Đổi mật khẩu", icon: <KeyRound />, onClick: () => openReset(u), tone: "muted" },
+                  ...(u.id !== "user-001" ? [{ label: u.suspendedAt ? "Mở khoá tài khoản" : "Khoá tài khoản tạm thời", icon: u.suspendedAt ? <Unlock /> : <Ban />, onClick: () => askToggleSuspend(u), tone: u.suspendedAt ? "blue" : "red" }] : []),
+                  ...((isAdmin || u.role !== "admin") ? [{ label: "Xóa tài khoản", icon: <Trash2 />, onClick: () => confirmRemove(u), tone: "red" }] : []),
+                ]} />
               )}
             </td>
           </tr>

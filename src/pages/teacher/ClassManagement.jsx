@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { classService } from '../../services/api.js';
 import { navigate } from '../../lib/router.js';
 import { ArrowUpCircle, Copy, Download, FileSpreadsheet, KeyRound, School } from 'lucide-react';
-import { BulkDeleteBar, Checkbox, ConfirmModal, EmptyState, FormModal, GridCard, GridToolbar, IconAdd, IconCheck, IconClose, IconEdit, IconTrash, IconUsers, Loader, Modal, PrimaryButton, useViewMode } from '../../components/ui';
+import { BulkDeleteBar, Checkbox, ConfirmModal, EmptyState, FormModal, GridCard, GridToolbar, RowActions, IconAdd, IconCheck, IconClose, IconEdit, IconTrash, IconUsers, Loader, Modal, PrimaryButton, useViewMode } from '../../components/ui';
 import { useBulkSelection, bulkInChunks } from '../../lib/hooks.js';
 import { useConfirm } from '../../hooks/useConfirm.js';
 import { useCopy } from '../../hooks/useCopy.js';
@@ -410,31 +410,14 @@ export default function ClassManagement({ showToast } = {}) {
                       <td>{cls.teacherName || "—"}</td>
                       <td>{cls.status === 'INACTIVE' ? 'Đã đóng' : 'Đang hoạt động'}</td>
                       <td>
-                        <div className="flex items-center justify-end gap-3">
-                          <button onClick={() => openEdit(cls)}
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink/60 hover:underline">
-                            <IconEdit className="w-4 h-4" /> Sửa
-                          </button>
-                          <button onClick={() => navigate(`/dashboard/classes/${cls.id}/students`)}
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2271b1] hover:underline">
-                            <IconUsers className="w-4 h-4" /> Xem học sinh
-                          </button>
-                          <button onClick={() => openReset(cls)}
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink/60 hover:underline">
-                            <KeyRound className="w-4 h-4" /> Đặt lại mật khẩu
-                          </button>
-                          <button onClick={() => downloadReport(cls)}
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink/60 hover:underline">
-                            <FileSpreadsheet className="w-4 h-4" /> Báo cáo Excel
-                          </button>
-                          <button onClick={() => openPromote(cls)}
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2271b1] hover:underline">
-                            <ArrowUpCircle className="w-4 h-4" /> Chuyển năm học
-                          </button>
-                          <button onClick={() => handleDelete(cls)} className="text-ink/30 hover:text-red-500 transition" title="Xóa lớp">
-                            <IconTrash className="w-4 h-4" />
-                          </button>
-                        </div>
+                        <RowActions variant="row" actions={[
+                          { label: "Sửa", icon: <IconEdit className="w-4 h-4" />, onClick: () => openEdit(cls), tone: "muted" },
+                          { label: "Xem học sinh", icon: <IconUsers className="w-4 h-4" />, onClick: () => navigate(`/dashboard/classes/${cls.id}/students`), tone: "blue" },
+                          { label: "Đặt lại mật khẩu", icon: <KeyRound className="w-4 h-4" />, onClick: () => openReset(cls), tone: "muted" },
+                          { label: "Báo cáo Excel", icon: <FileSpreadsheet className="w-4 h-4" />, onClick: () => downloadReport(cls), tone: "muted" },
+                          { label: "Chuyển năm học", icon: <ArrowUpCircle className="w-4 h-4" />, onClick: () => openPromote(cls), tone: "blue" },
+                          { label: "Xoá", icon: <IconTrash className="w-4 h-4" />, onClick: () => handleDelete(cls), tone: "red" },
+                        ]} />
                       </td>
                     </tr>
                   ))}

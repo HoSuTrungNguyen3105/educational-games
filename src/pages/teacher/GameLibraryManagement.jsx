@@ -3,7 +3,7 @@ import { gameService, statsService } from '../../services/api.js'
 import { navigate } from '../../lib/router.js'
 import { gameDataService } from '../../services/gameDataService.js'
 import { useSubjects, useCategories, useTemplates } from '../../lib/hooks.js'
-import { BulkDeleteBar, Checkbox, EmptyState, ErrorState, GhostButton, IconButton, IconCast, IconEdit, IconPlay, IconTrash, Loader, ManagementHeader, Modal, PrimaryButton, TemplateThumb, StatusBadge, TicketStub, useViewMode, ViewToggle } from '../../components/ui';
+import { BulkDeleteBar, Checkbox, EmptyState, ErrorState, GhostButton, RowActions, IconCast, IconEdit, IconPlay, IconTrash, Loader, ManagementHeader, Modal, PrimaryButton, TemplateThumb, StatusBadge, TicketStub, useViewMode, ViewToggle } from '../../components/ui';
 import { useBulkSelection, bulkInChunks } from '../../lib/hooks.js';
 import { socket } from '../../socket/socket.js'
 import { SOCKET_EVENTS } from '../../socket/socket.events.js'
@@ -94,16 +94,14 @@ function ManagementGameCard({ game, templates, publishedVersion, onEdit, onResul
       </div>
       <hr className="dash-rule my-1" />
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-1.5">
-          <IconButton title="Chỉnh sửa" onClick={onEdit}><IconEdit className="w-5 h-5" /></IconButton>
-          <IconButton title="Nhân bản" onClick={onDuplicate}><Copy className="w-5 h-5" /></IconButton>
-          <IconButton title="Xuất bản phiên bản mới" onClick={onPublish}><Rocket className="w-5 h-5" /></IconButton>
-          <IconButton title="Lịch sử phiên bản" onClick={onVersions}><ClockFading className="w-5 h-5" /></IconButton>
-          {onShare && game.status === "published" && (
-            <IconButton title="Chia sẻ" onClick={onShare}><Ticket className="w-5 h-5" /></IconButton>
-          )}
-          <IconButton title="Xóa" onClick={onDelete}><IconTrash className="w-5 h-5" /></IconButton>
-        </div>
+        <RowActions variant="icon" actions={[
+          { label: "Chỉnh sửa", icon: <IconEdit className="w-5 h-5" />, onClick: onEdit, tone: "muted" },
+          { label: "Nhân bản", icon: <Copy className="w-5 h-5" />, onClick: onDuplicate, tone: "muted" },
+          { label: "Xuất bản phiên bản mới", icon: <Rocket className="w-5 h-5" />, onClick: onPublish, tone: "muted" },
+          { label: "Lịch sử phiên bản", icon: <ClockFading className="w-5 h-5" />, onClick: onVersions, tone: "muted" },
+          ...(onShare && game.status === "published" ? [{ label: "Chia sẻ", icon: <Ticket className="w-5 h-5" />, onClick: onShare, tone: "muted" }] : []),
+          { label: "Xóa", icon: <IconTrash className="w-5 h-5" />, onClick: onDelete, tone: "red" },
+        ]} />
         <button onClick={onResults} className="text-xs sm:text-sm font-semibold text-ticket hover:underline whitespace-nowrap">
           Kết quả →
         </button>

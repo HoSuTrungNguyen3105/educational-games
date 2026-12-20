@@ -43,6 +43,7 @@ export { StatCard } from "./data/StatCard.jsx";
 export { StatGrid } from "./data/StatGrid.jsx";
 export { ManagementTable } from "./data/ManagementTable.jsx";
 export { GridCard } from "./data/GridCard.jsx";
+export { RowActions } from "./data/RowActions.jsx";
 export { GridPager } from "./data/GridPager.jsx";
 export { GridToolbar } from "./data/GridToolbar.jsx";
 export { BulkDeleteBar } from "./data/BulkDeleteBar.jsx";
