@@ -109,8 +109,10 @@ export async function ensureLearningGames(database) {
 
   for (const g of LEARNING_GAMES) {
     const fileName = `learning/${g.slug}.html`;
+    // Khớp cả bản ghi đã bị xóa fileName (sự cố gắn thumbnail 20/12) theo
+    // tên + htmlUrl trống để tự khôi phục, không tạo template trùng.
     const tpl = await templates.findOneAndUpdate(
-      { fileName },
+      { $or: [{ fileName }, { name: g.name, htmlUrl: "", fileName: "" }] },
       {
         $set: {
           name: g.name,
@@ -120,11 +122,11 @@ export async function ensureLearningGames(database) {
           ring: g.ring,
           fileName,
           htmlUrl: "",
-          thumbnail: "",
+          // KHÔNG $set thumbnail: ảnh admin đã gắn phải sống qua restart.
           playMode: "solo",
           updatedAt: now,
         },
-        $setOnInsert: { version: 1, status: "published", createdAt: now },
+        $setOnInsert: { version: 1, status: "published", thumbnail: "", createdAt: now },
       },
       { upsert: true, returnDocument: "after" }
     );
