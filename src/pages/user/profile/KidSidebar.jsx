@@ -12,7 +12,7 @@ import { PANELS, SHORTCUTS, SHORTCUT_ICONS, exploreId } from "../kid/kidNav.js";
 import { LevelBadge } from "./ProfileSections.jsx";
 import DressUpAvatar from "../../../components/avatar/DressUpAvatar.jsx";
 import PixelSprite from "../../../components/avatar/PixelSprite.jsx";
-import { PIXEL_FACE_Y } from "../../../lib/pixelCharacters.js";
+import { PIXEL_FACE_X, PIXEL_FACE_Y } from "../../../lib/pixelCharacters.js";
 import { outfitName } from "../../../lib/dressUpAvatar.js";
 
 const GROUP_LABEL = "text-[11px] font-extrabold uppercase tracking-wide text-ink/35 px-2.5 mb-1";
@@ -29,9 +29,11 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
    * frame thật): đầu Alien to nên tâm mặt ở giữa khung (0.50), người
    * thường khoảng 0.34–0.40 — dùng một số chung cho mọi nhân vật là
    * gốc vụ "chọn Alien thì đầu bị che nửa" Nguyên bắt lỗi 2026-12-09. */
-  const sidebarFaceY = PIXEL_FACE_Y[sidebarSpriteId] ?? 0.36;
+  const sidebarFaceY = PIXEL_FACE_Y[sidebarSpriteId] ?? 0.42;
+  const sidebarFaceX = PIXEL_FACE_X[sidebarSpriteId] ?? 0.5;
   const SIDEBAR_SPRITE_W = 300;
   const sidebarSpriteTop = Math.round(68 - sidebarFaceY * SIDEBAR_SPRITE_W);
+  const sidebarSpriteLeft = Math.round(68 - sidebarFaceX * SIDEBAR_SPRITE_W);
 
   return (
     <aside
@@ -67,7 +69,7 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
               clip="idle"
               fluid
               playing={false}
-              style={{ position: "absolute", width: SIDEBAR_SPRITE_W, maxWidth: "none", left: "50%", top: sidebarSpriteTop, transform: "translateX(-50%)" }}
+              style={{ position: "absolute", width: SIDEBAR_SPRITE_W, maxWidth: "none", left: sidebarSpriteLeft, top: sidebarSpriteTop }}
               label={`Avatar ${outfitName("avatar", vm.outfit.avatar.value)}`}
             />
             {/* SVG body cũ — COMMENT theo yêu cầu của Nguyên 2026-12-09,

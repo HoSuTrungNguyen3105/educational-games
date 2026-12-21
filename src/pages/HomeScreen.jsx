@@ -1128,8 +1128,8 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   // thay 4 thẻ truyện, bấm vào mở hộp chọn truyện. Tìm kiếm/Chơi tiếp
   // vẫn dùng offlineCards đầy đủ nên từng truyện vẫn tìm/chơi tiếp được.
   const [storyPickerOpen, setStoryPickerOpen] = useState(false);
-  // Ảnh nền trang chủ do admin chọn ở Cài đặt hệ thống (mặc định hills).
-  const [homeBg, setHomeBg] = useState("hills");
+  // Ảnh nền trang chủ do admin chọn ở Cài đặt hệ thống (mặc định school — Trường học cầu vồng).
+  const [homeBg, setHomeBg] = useState("school");
   useEffect(() => {
     let alive = true;
     systemService.publicConfig()
@@ -1139,6 +1139,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   }, []);
   const homeBgUrl = homeBg === "none" ? null
     : /^https:\/\//.test(homeBg) ? homeBg
+    : homeBg === "school" ? `${import.meta.env.BASE_URL}cd961dc9-a056-4831-9e6a-cb62ccbada3f.png`
     : `${import.meta.env.BASE_URL}home-bg/${["forest","hills","rainbow","night","sunmoon","island","volcano","alien","snow","desert","undersea","waterfall"].includes(homeBg) ? homeBg : "hills"}.svg`;
   const offlineDisplayCards = useMemo(() => {
     const firstStory = offlineCards.find((c) => STORY_GAMES.some((g) => g.id === c.key));

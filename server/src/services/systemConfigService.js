@@ -56,9 +56,15 @@ export const DEFAULTS = {
     // trang Người dùng không bị ảnh hưởng.
     registrationOpen: true,
     // Ảnh nền trang chủ (Nguyên yêu cầu 21/12/2026): id preset
-    // forest/hills/rainbow/night/sunmoon/island/volcano/alien/snow/desert/undersea/waterfall, "none" = không nền, hoặc URL ảnh
-    // http(s) tuỳ chỉnh admin nhập. Ép ở coerce.
-    homeBackground: "hills",
+    // school (Trường học cầu vồng — MẶC ĐỊNH, ảnh PNG sáng rõ
+    // public/cd961dc9-…png)/forest/hills/rainbow/night/sunmoon/island/
+    // volcano/alien/snow/desert/undersea/waterfall, "none" = không nền,
+    // hoặc URL ảnh http(s) tuỳ chỉnh admin nhập. Ép ở coerce.
+    homeBackground: "school",
+    // Phiên bản mặc định ảnh nền: DB cũ chưa có khoá này (0) thì
+    // getConfig chuyển nền đang lưu sang "school" đúng MỘT lần rồi
+    // ghi 1 — sau đó admin chọn nền khác vẫn giữ nguyên lựa chọn.
+    homeBackgroundVersion: 1,
   },
   maintenance: {
     enabled: false,
@@ -254,10 +260,14 @@ function coerce(path, value) {
   // Link banner trang chủ: chỉ http(s) (mở tab mới) hoặc đường dẫn nội bộ
   // "#/..." của app; dạng khác (javascript:, data:…) bị đưa về "" để link
   // đi thẳng vào href ở frontend mà không thành lỗ hổng.
+  if (path === "site.homeBackgroundVersion") {
+    const n = Number(value);
+    return Number.isFinite(n) ? Math.max(0, Math.min(99, Math.round(n))) : 1;
+  }
   if (path === "site.homeBackground") {
     const s = value == null ? "" : String(value).trim().slice(0, 500);
-    if (["forest", "hills", "rainbow", "night", "sunmoon", "island", "volcano", "alien", "snow", "desert", "undersea", "waterfall", "none"].includes(s)) return s;
-    return /^https:\/\/[^\s]+$/.test(s) ? s : "hills";
+    if (["school", "forest", "hills", "rainbow", "night", "sunmoon", "island", "volcano", "alien", "snow", "desert", "undersea", "waterfall", "none"].includes(s)) return s;
+    return /^https:\/\/[^\s]+$/.test(s) ? s : "school";
   }
   if (path === "site.bannerLinkUrl" || path === "site.parentBannerLinkUrl") {
     const s = value == null ? "" : String(value).trim().slice(0, 500);
@@ -334,6 +344,25 @@ export async function getConfig({ fresh = false } = {}) {
   const merged = { ...clone(DEFAULTS), ...(doc || {}) };
   for (const p of LEAF_PATHS) {
     if (pick(merged, p) === undefined) project(merged, p, pick(DEFAULTS, p));
+  }
+  // Chuyển mặc định ảnh nền sang "school" đúng một lần cho DB cũ
+  // (chưa có homeBackgroundVersion): chỉ đổi khi nền đang lưu là
+  // preset cũ; URL tuỳ chỉnh/"none" của admin giữ nguyên. Ghi lại
+  // version=1 để lần sau không ép nữa — admin đổi nền thoải mái.
+  if (doc && !(Number(doc.site?.homeBackgroundVersion) >= 1)) {
+    const cur = merged.site?.homeBackground;
+    if (["forest", "hills", "rainbow", "night", "sunmoon", "island", "volcano", "alien", "snow", "desert", "undersea", "waterfall"].includes(cur)) {
+      merged.site.homeBackground = "school";
+    }
+    merged.site.homeBackgroundVersion = 1;
+    try {
+      await getCollection(COLLECTION).updateOne(
+        { key: DOC_KEY },
+        { $set: { "site.homeBackground": merged.site.homeBackground, "site.homeBackgroundVersion": 1 } },
+      );
+    } catch (e) {
+      console.warn("[systemConfig] Không ghi được mốc ảnh nền mặc định:", e.message);
+    }
   }
   // Danh sách model AI là hằng số phía server (aiModelConfig.js) — gắn vào
   // bản trả về để trang Cài đặt hiển thị, KHÔNG lấy từ DB và KHÔNG ghi được
@@ -419,7 +448,7 @@ export async function getPublicConfig() {
       parentBannerSubtitle: c.site.parentBannerSubtitle || "",
       parentBannerLinkUrl: c.site.parentBannerLinkUrl || "",
       registrationOpen: c.site.registrationOpen !== false,
-      homeBackground: c.site.homeBackground || "hills",
+      homeBackground: c.site.homeBackground || "school",
     },
     maintenance: c.maintenance,
   };
