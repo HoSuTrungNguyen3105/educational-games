@@ -8,15 +8,27 @@
 // nội dung nằm trong games-src/<id>.js; các game còn lại viết tay và giữ
 // metadata ngay trong danh mục này — thêm/sửa tên là làm thủ công tại đây.
 
+// Mục riêng gom 4 truyện tương tác (Nguyên chốt 21/12): trang chủ/Danh mục
+// hiện MỘT thẻ "Truyện tương tác", bấm vào mở hộp chọn từng truyện.
+// Game trong mục đánh dấu collection ở manifest dưới; route /offline/<id>
+// và tìm kiếm vẫn theo từng game như cũ.
+export const STORY_COLLECTION = {
+  id: 'truyen-tuong-tac',
+  name: 'Truyện tương tác',
+  tag: '4 truyện · chọn truyện để đọc',
+  icon: '📖',
+  tint: '#334155',
+};
+
 export const OFFLINE_GAME_MANIFEST = [
   // Thêm 2026-12-16: Nguyên add HTML vào src/games/_shared/ — bản chơi
   // nằm ở src/games/offline/<slug>.html để route /offline/<slug>, thẻ home
   // và đếm game dùng chung hệ offline. File gốc _shared giữ nguyên.
   // Mưa Phố Cổ = truyện trinh thám phá án; Đảo Cá Đỏ = idle tycoon câu cá.
-  { id: 'tin-nhan-2359', name: 'Tin nhắn 23:59', tag: 'Visual novel kinh dị', grad: 'from-zinc-900 to-red-900', engine: 'standalone', thumbnail: 'https://res.cloudinary.com/rngywa06/image/upload/edu-game/mpbvala52ym8dpdjrjxm.png', file: 'src/games/offline/tin-nhan-2359.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
-  { id: 'mua-pho-co', name: 'Mưa Phố Cổ', tag: 'Truyện trinh thám', grad: 'from-slate-700 to-indigo-900', engine: 'standalone', thumbnail: 'https://res.cloudinary.com/rngywa06/image/upload/edu-game/tgxs1crv0b6iyt1hc4li.png', file: 'src/games/offline/mua-pho-co.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
-  { id: 'mua-pho-co-2', name: 'Mưa Phố Cổ 2', tag: 'Truyện trinh thám', grad: 'from-slate-800 to-violet-900', engine: 'standalone', file: 'src/games/offline/mua-pho-co-2.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
-  { id: 'vu-an-trang-vien-kuroda', name: 'Vụ Án Trang Viên Kuroda', tag: 'Truyện trinh thám', grad: 'from-zinc-800 to-slate-900', engine: 'standalone', file: 'src/games/offline/vu-an-trang-vien-kuroda.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'tin-nhan-2359', collection: 'truyen-tuong-tac', name: 'Tin nhắn 23:59', tag: 'Visual novel kinh dị', grad: 'from-zinc-900 to-red-900', engine: 'standalone', thumbnail: 'https://res.cloudinary.com/rngywa06/image/upload/edu-game/mpbvala52ym8dpdjrjxm.png', file: 'src/games/offline/tin-nhan-2359.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'mua-pho-co', collection: 'truyen-tuong-tac', name: 'Mưa Phố Cổ', tag: 'Truyện trinh thám', grad: 'from-slate-700 to-indigo-900', engine: 'standalone', thumbnail: 'https://res.cloudinary.com/rngywa06/image/upload/edu-game/tgxs1crv0b6iyt1hc4li.png', file: 'src/games/offline/mua-pho-co.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'mua-pho-co-2', collection: 'truyen-tuong-tac', name: 'Mưa Phố Cổ 2', tag: 'Truyện trinh thám', grad: 'from-slate-800 to-violet-900', engine: 'standalone', thumbnail: 'mua-pho-co-2.png', file: 'src/games/offline/mua-pho-co-2.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'vu-an-trang-vien-kuroda', collection: 'truyen-tuong-tac', name: 'Vụ Án Trang Viên Kuroda', tag: 'Truyện trinh thám', grad: 'from-zinc-800 to-slate-900', engine: 'standalone', thumbnail: 'vu-an-trang-vien-kuroda.png', file: 'src/games/offline/vu-an-trang-vien-kuroda.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
   { id: 'dao-ca-do', name: 'Đảo Cá Đỏ', tag: 'Câu cá · Kinh doanh', grad: 'from-sky-400 to-teal-500', engine: 'standalone', thumbnail: 'https://res.cloudinary.com/rngywa06/image/upload/edu-game/ehaloyeka34zxiadpwc8.png', file: 'src/games/offline/dao-ca-do.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
   // `thumbnail`: tên file ảnh nằm trong public/ (client tự ghép base URL)
   // hoặc URL đầy đủ từ Thư viện ảnh (dùng nguyên văn) — xem

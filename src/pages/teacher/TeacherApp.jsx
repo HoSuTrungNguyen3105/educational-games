@@ -59,6 +59,7 @@ const AiManagementPage = lazy(ADMIN_PAGE_IMPORTERS['admin-ai-manage']);
 const NovelReaderPage = lazy(ADMIN_PAGE_IMPORTERS['admin-novel-reader']);
 const BranchingNovelPage = lazy(ADMIN_PAGE_IMPORTERS['admin-branching-novel']);
 const VthConfigManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-vth-config']);
+const KurodaStoryManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-kuroda-stories']);
 const AdminSettings = lazy(ADMIN_PAGE_IMPORTERS['admin-settings']);
 const SupportTicketManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-support']);
 const TeacherSupportTickets = lazy(ADMIN_PAGE_IMPORTERS['admin-teacher-support']);
@@ -165,6 +166,7 @@ export default function TeacherApp({ user, route, onLogout, showToast, toast }) 
         {page === "admin-pdf-editor-edit" && <PdfEditorPage key={route.params.fileId} fileId={route.params.fileId} showToast={showToast} />}
         {page === "admin-game-config" && <GameConfigEditor key={refreshFlag} showToast={showToast} />}
         {page === "admin-vth-config" && <VthConfigManagement showToast={showToast} />}
+        {page === "admin-kuroda-stories" && <KurodaStoryManagement showToast={showToast} />}
         {page === "admin-settings" && <AdminSettings user={user} showToast={showToast} />}
         {page === "admin-categories" && <CategoryManagement showToast={showToast} />}
         {page === "admin-subjects" && <SubjectManagement showToast={showToast} />}

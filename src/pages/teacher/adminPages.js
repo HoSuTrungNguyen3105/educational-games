@@ -55,6 +55,7 @@ export const ADMIN_PAGE_IMPORTERS = {
   'admin-novel-reader': () => import('./NovelReaderPage.jsx'),
   'admin-branching-novel': () => import('./BranchingNovelPage.jsx'),
   'admin-vth-config': () => import('./VthConfigManagement.jsx'),
+  'admin-kuroda-stories': () => import('./KurodaStoryManagement.jsx'),
   'admin-settings': () => import('./AdminSettings.jsx'),
   'admin-support': () => import('./SupportTicketManagement.jsx'),
   'admin-teacher-support': () => import('./TeacherSupportTickets.jsx'),

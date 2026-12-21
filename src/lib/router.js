@@ -43,6 +43,8 @@ const ROUTES = [
   { name: "admin-game-config", pattern: "/dashboard/game-config" },
   // Cấu hình JSON riêng của game offline Vườn Thủ Hộ (plantvsanimal.html)
   { name: "admin-vth-config", pattern: "/dashboard/vth-config" },
+  // Cốt truyện JSON của game Vụ Án Trang Viên Kuroda (admin sửa/thêm)
+  { name: "admin-kuroda-stories", pattern: "/dashboard/kuroda-stories" },
   // Cài đặt khu quản trị: đổi mật khẩu thật qua API + dữ liệu cục bộ
   { name: "admin-settings", pattern: "/dashboard/settings" },
   // Ticket hỗ trợ người dùng (nút "Hỗ trợ" ở trang chủ gửi vào đây)

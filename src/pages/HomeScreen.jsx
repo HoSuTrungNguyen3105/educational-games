@@ -95,7 +95,8 @@ const FEATURED_GAME = {
 };
 
 
-import { OFFLINE_GAME_MANIFEST } from "../games/offline/games-src/manifest.js";
+import { OFFLINE_GAME_MANIFEST, STORY_COLLECTION } from "../games/offline/games-src/manifest.js";
+import { StoryCollectionPicker, STORY_GAMES } from "../components/StoryCollectionPicker.jsx";
 import { gameThumbnail, thumbnailForGame } from "../lib/gameThumbnail.js";
 import { subscribeWallet } from "../lib/coinWallet.js";
 import { clearAppCaches } from "../lib/appUpdate.js";
@@ -144,6 +145,7 @@ const OFFLINE_GAMES = OFFLINE_GAME_MANIFEST.map((g) => ({
   tag: g.tag,
   description: g.tag,
   icon: g.icon,
+  collection: g.collection,
   tint: TILE_COLORS[g.id] || "#F2B632",
   thumb: thumbnailForGame(g),
 }));
@@ -1109,6 +1111,26 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
     []
   );
 
+  // Mục riêng "Truyện tương tác": rail Game thư giãn hiện MỘT thẻ chung
+  // thay 4 thẻ truyện, bấm vào mở hộp chọn truyện. Tìm kiếm/Chơi tiếp
+  // vẫn dùng offlineCards đầy đủ nên từng truyện vẫn tìm/chơi tiếp được.
+  const [storyPickerOpen, setStoryPickerOpen] = useState(false);
+  const offlineDisplayCards = useMemo(() => {
+    const firstStory = offlineCards.find((c) => STORY_GAMES.some((g) => g.id === c.key));
+    const collectionCard = {
+      key: STORY_COLLECTION.id,
+      name: STORY_COLLECTION.name,
+      icon: STORY_COLLECTION.icon,
+      thumb: firstStory?.thumb,
+      tint: STORY_COLLECTION.tint,
+      badge: "Offline",
+      mode: "solo",
+      age: STORY_COLLECTION.tag,
+      play: () => setStoryPickerOpen(true),
+    };
+    return [collectionCard, ...offlineCards.filter((c) => !STORY_GAMES.some((g) => g.id === c.key))];
+  }, [offlineCards]);
+
   const schoolRpgCard = useMemo(
     () => ({
       name: SCHOOL_RPG_GAME.name,
@@ -1735,7 +1757,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
         <section className="gq-sect" id="offline-section">
           <HomeSectionHead icon={<Gamepad2 className="w-5 h-5 text-violet-500" />} title="Game thư giãn" count={offlineCards.length} sub={showAllOffline ? "Chơi không cần mạng · tiến độ lưu trên máy" : `Xem trước ${PREVIEW_GAMES} game · chơi không cần mạng`} onSeeAll={() => goTo("/categories")} />
           <HomeRail dataRail="offline">
-            {(showAllOffline ? offlineCards : offlineCards.slice(0, PREVIEW_GAMES)).map(({ key, ...card }) => <HomeGameCard key={key} {...card} />)}
+            {(showAllOffline ? offlineDisplayCards : offlineDisplayCards.slice(0, PREVIEW_GAMES)).map(({ key, ...card }) => <HomeGameCard key={key} {...card} />)}
           </HomeRail>
           {offlineCards.length > PREVIEW_GAMES && (
             <div className="flex justify-center mt-3">
@@ -1745,6 +1767,8 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
             </div>
           )}
         </section>
+
+        <StoryCollectionPicker open={storyPickerOpen} onClose={() => setStoryPickerOpen(false)} />
 
         {/* ─────────── 1. GAME HỌC TẬP (API) ─────────── */}
         <section className="gq-sect" id="games-section">
