@@ -2,7 +2,8 @@
 // AI thật qua /api/branching-novels (Groq/Ollama phía server). Mọi nội dung
 // sửa tay được; khi gọi AI, bản sửa mới nhất được gửi kèm làm ngữ cảnh.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Loader } from "../../components/ui";
+import { ConfirmModal, Loader } from "../../components/ui";
+import { useConfirm } from "../../hooks/useConfirm.js";
 import { branchingNovelApi } from "../../services/branchingNovelApi.js";
 
 const inputCls = "w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-sm outline-none focus:border-blue-400";
@@ -47,14 +48,23 @@ export default function BranchingNovelPage({ showToast }) {
   const [error, setError] = useState("");
   const [dirty, setDirty] = useState(false);
   const retryRef = useRef(null);
+  const { askConfirm, confirmProps } = useConfirm();
 
   const loadList = useCallback(async () => {
     try { setList(await branchingNovelApi.list()); } catch (e) { setError(e.message); }
   }, []);
   useEffect(() => { loadList(); }, [loadList]);
 
-  const open = async (id) => {
-    if (dirty && !window.confirm("Có thay đổi chưa lưu. Mở truyện khác và bỏ thay đổi?")) return;
+  const open = async (id, force = false) => {
+    if (dirty && !force) {
+      askConfirm({
+        title: "Bỏ thay đổi chưa lưu?",
+        message: "Có thay đổi chưa lưu. Mở truyện khác và bỏ thay đổi?",
+        confirmLabel: "Mở truyện khác",
+        onConfirm: () => open(id, true),
+      });
+      return;
+    }
     setBusy("load"); setError("");
     try {
       const d = await branchingNovelApi.get(id);
@@ -113,8 +123,16 @@ export default function BranchingNovelPage({ showToast }) {
     setTimeout(() => setSelectedId(child.id), 0);
     return s;
   });
-  const deleteChoice = (choice) => {
-    if (choice.childNodeId && !window.confirm("Lựa chọn này đã có nhánh truyện. Xoá lựa chọn và toàn bộ nhánh con?")) return;
+  const deleteChoice = (choice, force = false) => {
+    if (choice.childNodeId && !force) {
+      askConfirm({
+        title: "Xoá lựa chọn?",
+        message: "Lựa chọn này đã có nhánh truyện. Xoá lựa chọn và toàn bộ nhánh con?",
+        confirmLabel: "Xoá",
+        onConfirm: () => deleteChoice(choice, true),
+      });
+      return;
+    }
     patch((s) => {
       const drop = new Set(); const queue = choice.childNodeId ? [choice.childNodeId] : [];
       while (queue.length) {
@@ -126,8 +144,17 @@ export default function BranchingNovelPage({ showToast }) {
       return s;
     });
   };
-  const deleteStory = async () => {
-    if (!story || !window.confirm(`Xoá hẳn truyện “${story.title}”? Không khôi phục được.`)) return;
+  const deleteStory = async (force = false) => {
+    if (!story) return;
+    if (!force) {
+      askConfirm({
+        title: "Xoá truyện?",
+        message: `Xoá hẳn truyện “${story.title}”? Không khôi phục được.`,
+        confirmLabel: "Xoá hẳn",
+        onConfirm: () => deleteStory(true),
+      });
+      return;
+    }
     try { await branchingNovelApi.remove(story.id); setStory(null); setDirty(false); loadList(); showToast?.("Đã xoá truyện."); }
     catch (e) { setError(e.message); }
   };
@@ -284,6 +311,7 @@ export default function BranchingNovelPage({ showToast }) {
           )}
         </div>
       </div>
+      <ConfirmModal {...confirmProps} />
     </div>
   );
 }

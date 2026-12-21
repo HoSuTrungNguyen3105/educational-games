@@ -99,6 +99,7 @@ const AssignmentJoin = lazy(() => import("./pages/user/AssignmentJoin.jsx"));
 const AssignmentTake = lazy(() => import("./pages/user/AssignmentTake.jsx"));
 const LoginScreen = lazy(() => import("./pages/LoginScreen.jsx"));
 const UserLoginScreen = lazy(() => import("./pages/user/UserLoginScreen.jsx"));
+const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage.jsx"));
 const UserRegisterScreen = lazy(() => import("./pages/user/UserRegisterScreen.jsx"));
 const CategoryPage = lazy(() => import("./pages/CategoryPage.jsx"));
 const LessonListPage = lazy(() => import("./pages/user/LessonListPage.jsx"));
@@ -324,6 +325,7 @@ function App() {
         <ParentPage userAuth={userAuth} onLogin={handleLogin} onLogout={handleLogout} showToast={showToast} />
       </RouteShell>
     ),
+    "reset-password": () => <ResetPasswordPage />,
     "login-admin": () => (
       <LoginScreen onBack={() => navigate("/")} onLogin={handleLogin} showToast={showToast} />
     ),

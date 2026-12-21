@@ -16,6 +16,7 @@ import { OFFLINE_GAME_MANIFEST } from "../../games/offline/games-src/manifest.js
 import { hasUserPermission } from "../../config/roles.js";
 import ParentDashboard from "./ParentDashboard.jsx";
 import SiteBanner from "../../components/SiteBanner.jsx";
+import ForgotPasswordLink from "../../components/ForgotPasswordLink.jsx";
 
 // Trang Phụ huynh — làm lại theo phong cách landingpage_home.html (nền kem,
 // thẻ bo 20px, bóng mềm, xanh dương chủ đạo, chữ to rõ) để phụ huynh dễ nhìn
@@ -198,6 +199,7 @@ function ParentRegister({ onLogin, showToast }) {
               <button type="submit" disabled={busy} className={`${btnPrimary} w-full`}>
                 {busy ? "Đang đăng nhập..." : "Đăng nhập"}
               </button>
+              <div className="text-center"><ForgotPasswordLink identifier={form.username} /></div>
               <p className="text-center text-sm text-[#64748B]">
                 Chưa có tài khoản?{" "}
                 <button type="button" onClick={() => { setTab("register"); setError(""); }} className="font-semibold text-[#3B82F6]">Đăng ký ngay</button>

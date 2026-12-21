@@ -57,6 +57,7 @@ export const ADMIN_PAGE_IMPORTERS = {
   'admin-vth-config': () => import('./VthConfigManagement.jsx'),
   'admin-kuroda-stories': () => import('./KurodaStoryManagement.jsx'),
   'admin-curriculum': () => import('./CurriculumManagement.jsx'),
+  'admin-client-errors': () => import('./ClientErrorsPage.jsx'),
   'admin-settings': () => import('./AdminSettings.jsx'),
   'admin-support': () => import('./SupportTicketManagement.jsx'),
   'admin-teacher-support': () => import('./TeacherSupportTickets.jsx'),

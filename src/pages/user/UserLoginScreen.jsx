@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { PasswordInput, PrimaryButton } from "../../components/ui";
 import { navigate } from "../../lib/router.js";
+import ForgotPasswordLink from "../../components/ForgotPasswordLink.jsx";
 
 export default function UserLoginScreen({ onBack, onLogin, onGoRegister, showToast }) {
   const [identifier, setIdentifier] = useState("");
@@ -64,6 +65,9 @@ export default function UserLoginScreen({ onBack, onLogin, onGoRegister, showToa
               {loading ? "Đang đăng nhập..." : "Đăng nhập →"}
             </PrimaryButton>
           </form>
+          <div className="mt-3 text-center">
+            <ForgotPasswordLink identifier={identifier} />
+          </div>
           <div className="mt-4 text-center">
             <p className="text-sm text-[#8A7C63]">
               Chưa có tài khoản?{" "}
