@@ -15,10 +15,10 @@ export const STORY_GAMES = OFFLINE_GAME_MANIFEST.filter(
 export function StoryCollectionPicker({ open, onClose }) {
   if (!open) return null;
   return (
-    <Modal onClose={onClose} wide>
+    <Modal onClose={onClose}>
       <h3 className="font-display text-xl text-ink mb-1">📖 {STORY_COLLECTION.name}</h3>
       <p className="text-sm text-[#8A7C63] mb-4">Chọn một truyện để bắt đầu đọc và phá án nhé!</p>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-2.5 max-w-md mx-auto">
         {STORY_GAMES.map((g) => {
           const thumb = thumbnailForGame(g);
           return (

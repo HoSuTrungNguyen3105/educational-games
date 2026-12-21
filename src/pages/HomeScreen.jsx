@@ -1791,23 +1791,6 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
           </button>
         </section>
 
-        {/* ─────────── TRUYỆN TRINH THÁM — BANNER ROUTER TỪ HOME ───────────
-            Nguyên add Mưa Phố Cổ (trinh thám) + Đảo Cá Đỏ vào _shared
-            16/12: banner bấm là router thẳng /offline/mua-pho-co, thẻ
-            Đảo Cá Đỏ nằm đầu rail Game thư giãn bên dưới. */}
-        <section className="gq-sect" id="detective-section">
-          <HomeSectionHead icon={<Search className="w-5 h-5 text-slate-600" />} title="Truyện trinh thám" sub="Phá án · hỏi cung · thu thập manh mối" />
-          <button type="button" className="gq-rpg-banner" style={{ background: "linear-gradient(120deg,#1e293b,#334155 55%,#475569)" }} onClick={() => navigate("/offline/mua-pho-co")} aria-label="Vào chơi truyện trinh thám Mưa Phố Cổ">
-            <span className="gq-rpg-banner__shade" aria-hidden="true" />
-            <span className="gq-rpg-banner__body">
-              <span className="gq-rpg-banner__badge">🔍 Trinh thám · Hà Nội 1936</span>
-              <span className="gq-rpg-banner__title">Mưa Phố Cổ</span>
-              <span className="gq-rpg-banner__sub">Dạo phố cổ trong mưa, hỏi cung nghi phạm, gom manh mối vào hồ sơ rồi buộc tội hung thủ!</span>
-            </span>
-            <span className="gq-rpg-banner__cta" style={{ color: "#1e293b" }}>Phá án ngay →</span>
-          </button>
-        </section>
-
         {/* ─────────── TRUYỆN TƯƠNG TÁC — MỤC RIÊNG ───────────
             Nguyên chốt 21/12: tách hẳn khỏi Game thư giãn, mục riêng
             như Game nhập vai/Truyện trinh thám nhưng kiểu khác: banner
