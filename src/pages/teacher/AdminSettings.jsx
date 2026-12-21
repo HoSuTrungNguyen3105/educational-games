@@ -1084,6 +1084,37 @@ export default function AdminSettings({ user, showToast }) {
                 subtitlePlaceholder="vd: 8h sáng Chủ nhật tại hội trường"
               />
 
+              {/* Ảnh nền trang chủ (Nguyên yêu cầu 21/12/2026) */}
+              <div className="border-t border-ink/10 pt-3">
+                <div className="text-sm text-ink font-medium">Ảnh nền trang chủ</div>
+                <div className="text-[11px] text-[#8A7C63] leading-snug max-w-md mb-2">
+                  Chọn ảnh thiên nhiên/chủ đề làm nền trang chủ học sinh, dán link ảnh riêng, hoặc tắt nền. Bấm Lưu cấu hình ở trên để áp dụng.
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {[["forest","Rừng cổ tích"],["hills","Đồi cỏ nắng"],["rainbow","Vườn cầu vồng"],["night","Đêm sao"]].map(([id,name]) => (
+                    <button key={id} type="button" disabled={!canEdit || cfgSaving}
+                      onClick={() => patchCfg((c) => { c.site.homeBackground = id; return c })}
+                      className={`rounded-xl overflow-hidden border-2 text-left transition ${cfg.site.homeBackground === id ? "border-emerald-500 ring-2 ring-emerald-200" : "border-ink/10 hover:border-gold/60"}`}>
+                      <img src={`${import.meta.env.BASE_URL}home-bg/${id}.svg`} alt={name} className="w-full aspect-video object-cover" loading="lazy" />
+                      <span className="block px-2 py-1 text-xs text-ink">{name}{cfg.site.homeBackground === id ? " ✓ đang dùng" : ""}</span>
+                    </button>
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-end gap-2 mt-2">
+                  <label className="flex-1 min-w-[220px]">
+                    <span className={label}>Hoặc link ảnh tuỳ chỉnh (https://…)</span>
+                    <Input value={/^https:\/\//.test(cfg.site.homeBackground || "") ? cfg.site.homeBackground : ""} disabled={!canEdit}
+                      placeholder="https://…/anh-nen.jpg"
+                      onChange={(v) => patchCfg((c) => { c.site.homeBackground = v.trim() || "hills"; return c })} maxLength={500} />
+                  </label>
+                  <button type="button" disabled={!canEdit || cfgSaving}
+                    onClick={() => patchCfg((c) => { c.site.homeBackground = "none"; return c })}
+                    className={`px-3 py-2 rounded-lg border text-sm ${cfg.site.homeBackground === "none" ? "border-emerald-500 text-emerald-700 bg-emerald-50" : "border-ink/15 text-ink"}`}>
+                    Không nền{cfg.site.homeBackground === "none" ? " ✓" : ""}
+                  </button>
+                </div>
+              </div>
+
               {/* Khóa/mở đăng ký tài khoản mới */}
               <div className="border-t border-ink/10 pt-3">
                 <div className="flex items-start justify-between gap-4">
