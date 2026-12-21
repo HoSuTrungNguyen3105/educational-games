@@ -330,6 +330,76 @@ r.get("/:id/submissions", auth, requireTeacher, async (req, res) => {
   } catch (e) { sendError(res, e.message, 500); }
 });
 
+// Nhân bản bài tập sang lớp khác (teacher/admin): mỗi lớp đích nhận một
+// bản sao độc lập (mã bài mới, trạng thái ACTIVE, không kèm bài nộp).
+// Bài đích danh nhân bản thành bài cả lớp (bỏ targetStudentIds vì học
+// sinh đích danh thuộc lớp gốc). Hạn nộp: body.deadline nếu truyền,
+// không thì giữ hạn của bài gốc.
+r.post("/:id/duplicate", auth, requireTeacher, async (req, res) => {
+  try {
+    const source = await assignmentService.getAssignmentById(req.params.id);
+    if (!source) return sendError(res, "Không tìm thấy bài giao", 404);
+    const classIds = [...new Set((Array.isArray(req.body?.classIds) ? req.body.classIds : [])
+      .map((c) => String(c || "").trim()).filter(Boolean))];
+    if (!classIds.length) return sendError(res, "Chọn ít nhất 1 lớp đích", 400);
+    if (classIds.length > 30) return sendError(res, "Nhân bản tối đa 30 lớp mỗi lần", 400);
+    const deadline = req.body?.deadline !== undefined ? (req.body.deadline || null) : source.deadline;
+    if (deadline && Number.isNaN(new Date(deadline).getTime())) {
+      return sendError(res, "Hạn nộp không hợp lệ", 400);
+    }
+    const fromUser = await getCollection("users").findOne({ id: req.user.sub });
+    const created = [];
+    const failed = [];
+    for (const classId of classIds) {
+      try {
+        const cls = await classService.getClassById(classId);
+        if (!cls) throw new Error("Lớp không tồn tại");
+        const copy = await assignmentService.createAssignment({
+          teacherId: req.user.sub,
+          templateId: source.templateId,
+          questionIds: source.questionIds || [],
+          title: source.title,
+          description: source.description,
+          classId,
+          isExam: source.isExam,
+          examDuration: source.examDuration,
+          deadline,
+          maxAttempts: source.maxAttempts,
+          subjectId: source.subjectId,
+          subject: source.subject,
+        });
+        created.push({ ...copy, className: cls.name || classId });
+        // Báo học sinh + phụ huynh lớp đích như khi giao bài mới (best-effort).
+        try {
+          const students = await classService.getClassStudents(classId);
+          for (const student of students) {
+            await notificationService.createNotification({
+              toUserId: student.id,
+              fromUserId: req.user.sub,
+              fromUsername: fromUser?.username || "",
+              fromName: fromUser?.name || "",
+              type: "ASSIGNMENT",
+              title: "📝 Bài tập mới",
+              message: `Bạn có bài tập mới: ${copy.title} từ ${fromUser?.name || "giáo viên"}`,
+              link: `#/assignment/${copy.code}`,
+            });
+          }
+          const { notifyParentsNewAssignment } = await import("../services/parentNotifyService.js");
+          await notifyParentsNewAssignment({ assignment: copy, students, teacherName: fromUser?.name || "" });
+        } catch (notifyErr) {
+          console.error("Failed to send duplicate assignment notifications:", notifyErr);
+        }
+      } catch (e) {
+        failed.push({ classId, error: e.message || "Không nhân bản được" });
+      }
+    }
+    if (!created.length) {
+      return sendError(res, failed[0]?.error || "Không nhân bản được bài tập", 400);
+    }
+    sendCreated(res, { created, failed, total: created.length });
+  } catch (e) { sendError(res, e.message, 500); }
+});
+
 // Close assignment (teacher)
 r.put("/:id/close", auth, requireTeacher, async (req, res) => {
   try {

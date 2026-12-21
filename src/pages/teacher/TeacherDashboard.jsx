@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { gameService, statsService, templateService, seedService } from '../../services/api.js'
+import { apiFetch, gameService, statsService, templateService, seedService } from '../../services/api.js'
+import { navigate } from '../../lib/router.js'
 import { useTemplates } from '../../lib/hooks.js'
 import { EmptyState, ErrorState, GhostButton, IconAdd, IconButton, IconCheckCircle, IconEdit, IconTrash, IconUsers, Loader, Modal, PrimaryButton, TemplateThumb, StatusBadge, TicketStub, IconChart, IconCast } from '../../components/ui';
 import { socket } from '../../socket/socket.js'
@@ -77,6 +78,14 @@ export default function TeacherDashboard({ user, onOpenLibrary, onCreate, onEdit
   const [confirmReset, setConfirmReset] = useState(null);
   const [resetting, setResetting] = useState(false);
   const [seeding, setSeeding] = useState(false);
+  const [alerts, setAlerts] = useState(null); // null=đang tải, false=lỗi
+  useEffect(() => {
+    let alive = true;
+    apiFetch('/api/dashboard/alerts', { _noCache: true })
+      .then((r) => { if (alive) setAlerts(r || {}); })
+      .catch(() => { if (alive) setAlerts(false); });
+    return () => { alive = false; };
+  }, []);
   // Nhãn Realtime đọc trạng thái socket thật qua hook dùng chung: tự nối
   // khi mở dashboard (phiên BFF mới nhất ở handshake), đổi tài khoản thì
   // nối lại, connect_error để manager nối lại theo backoff — không tự
@@ -219,6 +228,8 @@ export default function TeacherDashboard({ user, onOpenLibrary, onCreate, onEdit
 
           {/* Panel phải — trên mobile đưa lên đầu để thấy việc cần làm ngay */}
           <aside className="w-full xl:w-[300px] shrink-0 space-y-4 order-first xl:order-last xl:sticky xl:top-12">
+            {/* Cảnh báo cần chú ý */}
+            <DashboardAlerts alerts={alerts} />
             {/* Việc cần làm */}
             <section className="note-card p-4 space-y-3">
               <div className="flex items-center justify-between">
@@ -764,5 +775,80 @@ function TopGameActions({ games, onResults, onLive }) {
         </div>
       ))}
     </div>
+  );
+}
+
+/** Khối cảnh báo Dashboard: học sinh lâu không hoạt động, bài sắp hết
+ * hạn còn nhiều em chưa nộp, điểm thấp liên tục. Bấm vào từng nhóm để
+ * tới trang xử lí. */
+function DashboardAlerts({ alerts }) {
+  if (alerts === null) {
+    return (
+      <section className="note-card p-4">
+        <h3 className="font-display text-base text-ink"><TriangleAlert className="w-4 h-4 inline mr-1.5 text-amber-500" /> Cảnh báo</h3>
+        <p className="mt-2 text-sm text-[#8A7C63] animate-pulse">Đang kiểm tra lớp học…</p>
+      </section>
+    );
+  }
+  if (alerts === false) return null;
+  const groups = [
+    {
+      key: 'inactive', icon: Clock, tone: 'text-amber-600 bg-amber-50',
+      title: 'Lâu không hoạt động',
+      items: alerts.inactiveStudents || [],
+      line: (s) => `${s.name}${s.className ? ` · ${s.className}` : ''} — ${s.inactiveDays == null ? 'chưa hoạt động lần nào' : `${s.inactiveDays} ngày`}`,
+      go: () => navigate('/dashboard/student-alerts'),
+    },
+    {
+      key: 'due', icon: CalendarCheck, tone: 'text-red-600 bg-red-50',
+      title: 'Bài sắp hết hạn (48h)',
+      items: alerts.dueSoonAssignments || [],
+      line: (a) => `${a.title} — còn ${a.missingCount}/${a.totalStudents} em chưa nộp`,
+      go: (a) => navigate(`/dashboard/assignments/${a.id}`),
+    },
+    {
+      key: 'low', icon: TrendingUp, tone: 'text-violet-600 bg-violet-50',
+      title: 'Điểm thấp liên tục',
+      items: alerts.lowScoreStudents || [],
+      line: (s) => `${s.name}${s.className ? ` · ${s.className}` : ''} — ${s.recentScores.join(', ')} điểm`,
+      go: () => navigate('/dashboard/student-alerts'),
+    },
+  ].filter((g) => g.items.length > 0);
+  const total = groups.reduce((n, g) => n + g.items.length, 0);
+  return (
+    <section className="note-card p-4 space-y-3">
+      <div className="flex items-center justify-between">
+        <h3 className="font-display text-base text-ink">
+          <TriangleAlert className="w-4 h-4 inline mr-1.5 text-amber-500" /> Cảnh báo
+        </h3>
+        {total > 0 && (
+          <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">{total}</span>
+        )}
+      </div>
+      {total === 0 ? (
+        <p className="text-sm text-emerald-600 font-semibold">✅ Lớp học ổn định — không có cảnh báo nào.</p>
+      ) : groups.map((g) => (
+        <div key={g.key}>
+          <h4 className="text-[10px] font-mono uppercase tracking-wider text-[#8A7C63] mb-1.5">
+            <g.icon className="w-3 h-3 inline mr-1" /> {g.title} ({g.items.length})
+          </h4>
+          <ul className="space-y-1.5">
+            {g.items.slice(0, 4).map((item, i) => (
+              <li key={item.id || i}>
+                <button
+                  onClick={() => g.go(item)}
+                  className={`w-full rounded-xl px-3 py-2 text-left text-[13px] font-semibold hover:brightness-95 transition ${g.tone}`}
+                >
+                  {g.line(item)}
+                </button>
+              </li>
+            ))}
+          </ul>
+          {g.items.length > 4 && (
+            <p className="text-[10px] font-mono text-[#B7A987] mt-1">+{g.items.length - 4} mục khác</p>
+          )}
+        </div>
+      ))}
+    </section>
   );
 }
