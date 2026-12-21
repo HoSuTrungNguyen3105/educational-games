@@ -2325,9 +2325,9 @@
   align-self: flex-end;
   /* Bự ngang mascot Sao bên trái (.gq-hero__mascot 330px) — Nguyên
    * chốt 2026-12-09: nhân vật của bé không được nhỏ hơn ngôi sao. */
-  width: 300px;
-  height: 330px;
-  margin: 0 0 0 -24px;
+  width: 252px;
+  height: 278px;
+  margin: 0 0 0 -18px;
   cursor: pointer;
   outline: none;
   -webkit-tap-highlight-color: transparent;
@@ -2336,7 +2336,7 @@
 .gq-hero__char:active { transform: scale(0.97); }
 .gq-hero__char:focus-visible { filter: drop-shadow(0 0 8px rgba(255, 194, 31, 0.85)); }
 @media (min-width: 1400px) {
-  .gq-hero__char { width: 330px; height: 388px; }
+  .gq-hero__char { width: 272px; height: 300px; }
 }
 @media (min-width: 641px) and (max-width: 1100px) {
   .gq-hero__char { width: 200px; height: 240px; margin-left: -16px; }
@@ -2393,7 +2393,7 @@
 /* Hero: thấp hơn, bong bóng gọn, nhân vật ngang mascot */
 .gq-hero{min-height:205px;margin:2px 0 0}
 .gq-hero__mascot{width:270px;margin-right:-24px}
-.gq-hero__char{width:270px;height:317px;margin-left:-20px}
+.gq-hero__char{width:238px;height:262px;margin-left:-16px}
 .gq-hero__bubble{flex-basis:600px;border-radius:36px;padding:19px 26px 17px 34px}
 .gq-hero__bubble::before{width:88px;height:88px;top:-27px}
 .gq-hero__bubble::after{width:60px;height:60px;top:-19px}
