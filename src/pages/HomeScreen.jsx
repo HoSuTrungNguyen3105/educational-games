@@ -1321,8 +1321,8 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
 
   return (
     <div className="gq-home" style={homeBgUrl ? {
-      backgroundImage: `linear-gradient(rgba(255,251,240,.72),rgba(255,251,240,.82)), url(${homeBgUrl})`,
-      backgroundSize: "cover", backgroundPosition: "center top", backgroundAttachment: "fixed",
+      backgroundImage: `linear-gradient(rgba(255,251,240,.15),rgba(255,251,240,.30)), url(${homeBgUrl})`,
+      backgroundSize: "cover", backgroundPosition: "center top", backgroundAttachment: "scroll",
     } : undefined}>
       {/* Banner thông báo ngang trên cùng kiểu GitHub (trên header):
           vào home có thông báo là hiện luôn, đã đọc vẫn hiện không mất. */}
