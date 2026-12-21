@@ -159,7 +159,7 @@ export const PIXEL_FACE_Y = {
   robot_v3: 0.375, samurai_v3: 0.38, santa_v3: 0.375, scientist_v3: 0.375,
   skeleton_v3: 0.375, snowman_v3: 0.36, superman_v3: 0.39, teacher_v3: 0.385,
   vampire_v3: 0.375, werewolf_v3: 0.405, witch_v3: 0.40,
-  ninja_v3: 0.36, wizard_v3: 0.36, explorer_v3: 0.36, soccer_v3: 0.36,
+  ninja_v3: 0.41, wizard_v3: 0.455, explorer_v3: 0.425, soccer_v3: 0.415,
 };
 
 /* ── MÃ SỐ NHÂN VẬT cho API hồ sơ ─────────────────────────────────────
@@ -317,7 +317,7 @@ async function load(id) {
     : [`${BASE}sprites/characters/${entry.dir}/`, entry.fallbackBase].filter(Boolean);
   for (const base of bases) {
     try {
-      const res = await fetch(base + "metadata.json");
+      const res = await fetch(base + "metadata.json", { cache: "no-cache" });
       if (!res.ok) continue;
       const meta = await res.json();
       const norm = normalizePixelMeta(meta, base);
