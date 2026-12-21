@@ -1137,7 +1137,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
       age: STORY_COLLECTION.tag,
       play: () => setStoryPickerOpen(true),
     };
-    return [collectionCard, ...offlineCards.filter((c) => !STORY_GAMES.some((g) => g.id === c.key))];
+    return offlineCards.filter((c) => !STORY_GAMES.some((g) => g.id === c.key));
   }, [offlineCards]);
 
   const schoolRpgCard = useMemo(
@@ -1805,6 +1805,23 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
               <span className="gq-rpg-banner__sub">Dạo phố cổ trong mưa, hỏi cung nghi phạm, gom manh mối vào hồ sơ rồi buộc tội hung thủ!</span>
             </span>
             <span className="gq-rpg-banner__cta" style={{ color: "#1e293b" }}>Phá án ngay →</span>
+          </button>
+        </section>
+
+        {/* ─────────── TRUYỆN TƯƠNG TÁC — MỤC RIÊNG ───────────
+            Nguyên chốt 21/12: tách hẳn khỏi Game thư giãn, mục riêng
+            như Game nhập vai/Truyện trinh thám nhưng kiểu khác: banner
+            tím + bìa 4 truyện, bấm mở hộp chọn truyện. */}
+        <section className="gq-sect" id="story-section">
+          <HomeSectionHead icon={<BookOpen className="w-5 h-5 text-purple-600" />} title="Truyện tương tác" count={STORY_GAMES.length} sub="Đọc truyện · lựa chọn của bé quyết định kết thúc" />
+          <button type="button" className="gq-rpg-banner" style={{ background: "linear-gradient(120deg,#4c1d95,#7c3aed 55%,#a855f7)" }} onClick={() => setStoryPickerOpen(true)} aria-label="Mở hộp chọn truyện tương tác">
+            <span className="gq-rpg-banner__shade" aria-hidden="true" />
+            <span className="gq-rpg-banner__body">
+              <span className="gq-rpg-banner__badge">📖 4 truyện · chọn truyện để đọc</span>
+              <span className="gq-rpg-banner__title">Truyện Tương Tác</span>
+              <span className="gq-rpg-banner__sub">Tin nhắn 23:59 · Mưa Phố Cổ · Mưa Phố Cổ 2 · Vụ Án Trang Viên Kuroda — mỗi lựa chọn mở ra một kết thúc khác!</span>
+            </span>
+            <span className="gq-rpg-banner__cta" style={{ color: "#4c1d95" }}>Chọn truyện →</span>
           </button>
         </section>
 

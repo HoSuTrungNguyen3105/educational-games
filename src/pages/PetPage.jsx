@@ -8,7 +8,9 @@
 //            3 nút to Cho ăn / Vuốt cằm / Vuốt lưng, bé chủ nhân
 //            (AnimatedUserAvatar, to hơn pet) đứng cạnh pet.
 //   • Phải : "Nhiệm vụ hằng ngày", "Kho thức ăn" (cuộn nội bộ desktop).
-//   • Dưới : chu trình chăm sóc 4 mốc Sáng/Trưa/Chiều/Tối.
+//            chu trình chăm sóc 4 mốc Sáng/Trưa/Chiều/Tối nằm ngay
+//            dưới hàng nút trong cột giữa (không để dưới cùng trang
+//            vì bố cục 1 màn hình không cuộn xuống xem được).
 // Chỉ số chăm sóc (care) + kho + nhiệm vụ ngày lấy từ pet.care trong store
 // pet (petApi) — cho ăn/vuốt/mua đều gọi feedPet/cuddlePet/buyPetFood và
 // UI cập nhật từ state server trả về. Nhiệm vụ ngày chỉ HIỂN THỊ tiến độ
@@ -246,7 +248,7 @@ export default function PetPage() {
           </div>
 
           {/* ── Giữa: sân khấu ───────────────────────────────────── */}
-          <section className="rounded-3xl bg-white p-3 shadow-[0_6px_18px_rgba(15,60,120,.08)]">
+          <section className="rounded-3xl bg-white p-3 shadow-[0_6px_18px_rgba(15,60,120,.08)] lg:min-h-0 lg:overflow-y-auto">
             <div className="relative">
               <PetLiveStage pet={pet} action={action} />
               <div className="absolute bottom-1 left-1 z-10 w-[40%] max-w-[205px]">
@@ -284,18 +286,39 @@ export default function PetPage() {
               <button
                 onClick={() => doCuddle("chin")}
                 disabled={busy}
-                className="rounded-2xl bg-pink-500 px-3 py-2.5 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.25)] font-extrabold text-white shadow-sm hover:bg-pink-300 disabled:opacity-40"
+                className="rounded-2xl bg-pink-600 px-3 py-2.5 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.35)] font-extrabold text-white shadow-sm hover:bg-pink-700 disabled:opacity-40"
               >
                 🐱 Vuốt cằm
               </button>
               <button
                 onClick={() => doCuddle("back")}
                 disabled={busy}
-                className="rounded-2xl bg-violet-500 px-3 py-2.5 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.25)] font-extrabold text-white shadow-sm hover:bg-violet-300 disabled:opacity-40"
+                className="rounded-2xl bg-violet-500 px-3 py-2.5 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.25)] font-extrabold text-white shadow-sm hover:bg-violet-600 disabled:opacity-40"
               >
                 🖐️ Vuốt lưng
               </button>
             </div>
+
+          {/* ── Chu trình chăm sóc theo mốc trong ngày ───────────── */}
+          <section className="mt-3 rounded-2xl bg-amber-50/60 p-3">
+            <h2 className="font-display text-sm font-extrabold text-ink">📅 Chu trình chăm sóc hằng ngày</h2>
+            <ol className="relative mt-2 grid grid-cols-2 gap-2 xl:grid-cols-4">
+              <span aria-hidden="true" className="absolute left-[12%] right-[12%] top-5 hidden h-1 rounded-full bg-white xl:block" />
+              {timeline.map((s) => (
+                <li key={s.time} className={`relative rounded-2xl px-3 py-2.5 ${s.done ? "bg-emerald-50" : "bg-white"}`}>
+                  <span className={`relative z-10 grid h-10 w-10 place-items-center rounded-full text-lg shadow-sm ${s.done ? "bg-emerald-500" : "bg-white"}`}>
+                    {s.done ? "✓" : s.icon}
+                  </span>
+                  <span className="mt-1.5 block text-[11px] font-extrabold uppercase tracking-wide text-slate-400">{s.time}</span>
+                  <span className="block text-[13.5px] font-extrabold text-ink">{s.label}</span>
+                  <span className="block text-[11.5px] text-slate-500">{s.sub}</span>
+                  <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-extrabold ${s.done ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
+                    {s.done ? "Đã làm ✓" : `Chưa làm · ${s.hint}`}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </section>
           </section>
 
           {/* ── Cột phải ─────────────────────────────────────────── */}
@@ -355,27 +378,6 @@ export default function PetPage() {
             </section>
           </div>
         </div>
-
-        {/* ── Chu trình chăm sóc theo mốc trong ngày ───────────── */}
-        <section className="mt-2.5 rounded-3xl bg-white p-3.5 shadow-[0_6px_18px_rgba(15,60,120,.08)]">
-          <h2 className="font-display text-sm font-extrabold text-ink">📅 Chu trình chăm sóc hằng ngày</h2>
-          <ol className="relative mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
-            <span aria-hidden="true" className="absolute left-[12%] right-[12%] top-5 hidden h-1 rounded-full bg-slate-100 lg:block" />
-            {timeline.map((s) => (
-              <li key={s.time} className={`relative rounded-2xl px-3 py-2.5 ${s.done ? "bg-emerald-50" : "bg-slate-50"}`}>
-                <span className={`relative z-10 grid h-10 w-10 place-items-center rounded-full text-lg shadow-sm ${s.done ? "bg-emerald-500" : "bg-white"}`}>
-                  {s.done ? "✓" : s.icon}
-                </span>
-                <span className="mt-1.5 block text-[11px] font-extrabold uppercase tracking-wide text-slate-400">{s.time}</span>
-                <span className="block text-[13.5px] font-extrabold text-ink">{s.label}</span>
-                <span className="block text-[11.5px] text-slate-500">{s.sub}</span>
-                <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-extrabold ${s.done ? "bg-emerald-100 text-emerald-700" : "bg-white text-slate-500"}`}>
-                  {s.done ? "Đã làm ✓" : `Chưa làm · ${s.hint}`}
-                </span>
-              </li>
-            ))}
-          </ol>
-        </section>
 
         {msg && (
           <div className={`mt-3 rounded-2xl px-4 py-2.5 text-sm font-bold ${
