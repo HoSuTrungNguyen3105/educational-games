@@ -734,7 +734,7 @@ export const systemService = {
   async getConfig() { return apiFetch("/api/system/config"); },
   async saveConfig(patch) { return apiFetch("/api/system/config", { method: "PUT", body: patch }); },
   async logs(q = {}) { const p = new URLSearchParams(); for (const [k, v] of Object.entries(q)) if (v !== "" && v != null && v !== "all") p.set(k, v); return apiFetch(`/api/system/logs?${p}`, { _withPagination: true }); },
-  async publicConfig() { return apiFetch("/api/public-config"); },
+  async publicConfig({ fresh = false } = {}) { return apiFetch("/api/public-config", fresh ? { _noCache: true } : {}); },
 };
 
 export const gameProgressService = {

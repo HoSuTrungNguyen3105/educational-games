@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { gameService, walletService, notificationService, ticketService, gameProgressService, homeService, systemService } from '../services/api.js'
+import { gameService, walletService, notificationService, ticketService, gameProgressService, homeService } from '../services/api.js'
 import { taskService } from '../services/taskService.js'
 import { socket } from '../socket/socket.js'
 import { SOCKET_EVENTS } from '../socket/socket.events.js'
@@ -31,6 +31,7 @@ import { useKidSettings, ageBandLabel } from '../lib/kidSettings.js'
 import { requestNotificationPermission, onForegroundMessage, getPushSupportStatus } from '../firebase/messaging.js'
 import useReminderCheck from '../hooks/useReminderCheck.js'
 import { useSiteConfig } from '../hooks/useSiteConfig.js'
+import { loadSiteConfig } from '../lib/siteConfig.js'
 import { playVibration, playReminderSound, stopVibrationLoop } from '../lib/reminderUtils.js'
 import {
   House,
@@ -1129,14 +1130,11 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   // vẫn dùng offlineCards đầy đủ nên từng truyện vẫn tìm/chơi tiếp được.
   const [storyPickerOpen, setStoryPickerOpen] = useState(false);
   // Ảnh nền trang chủ do admin chọn ở Cài đặt hệ thống (mặc định school — Trường học cầu vồng).
-  const [homeBg, setHomeBg] = useState("school");
-  useEffect(() => {
-    let alive = true;
-    systemService.publicConfig()
-      .then((cfg) => { if (alive && cfg?.site?.homeBackground) setHomeBg(cfg.site.homeBackground); })
-      .catch(() => {});
-    return () => { alive = false; };
-  }, []);
+  // Đọc nền từ siteConfig dùng chung (admin lưu xong loadSiteConfig force
+  // phát bản mới) + mỗi lần vào home tải tươi bỏ cache GET, nên đổi nền ở
+  // Cài đặt là home nhận ngay, không kẹt bản cũ 15–60 giây.
+  const homeBg = site.homeBackground || "school";
+  useEffect(() => { loadSiteConfig({ force: true }); }, []);
   const homeBgUrl = homeBg === "none" ? null
     : /^https:\/\//.test(homeBg) ? homeBg
     : homeBg === "school" ? `${import.meta.env.BASE_URL}cd961dc9-a056-4831-9e6a-cb62ccbada3f.png`

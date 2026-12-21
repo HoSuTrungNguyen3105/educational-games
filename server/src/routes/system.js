@@ -139,6 +139,8 @@ export default router;
 export const publicRouter = Router();
 publicRouter.get("/", async (_req, res, next) => {
   try {
+    // Admin đổi nền/banner xong home phải nhận ngay — cấm HTTP cache giữ bản cũ.
+    res.set("Cache-Control", "no-store");
     sendSuccess(res, await systemConfig.getPublicConfig());
   } catch (e) { next(e); }
 });
