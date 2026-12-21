@@ -49,6 +49,7 @@ const ROUTES = [
   { name: "admin-gradebook", pattern: "/dashboard/gradebook" },
   { name: "admin-client-errors", pattern: "/dashboard/client-errors" },
   { name: "admin-audit-logs", pattern: "/dashboard/audit-logs" },
+  { name: "admin-system-status", pattern: "/dashboard/system-status" },
   // Cài đặt khu quản trị: đổi mật khẩu thật qua API + dữ liệu cục bộ
   { name: "admin-settings", pattern: "/dashboard/settings" },
   // Ticket hỗ trợ người dùng (nút "Hỗ trợ" ở trang chủ gửi vào đây)

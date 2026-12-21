@@ -60,6 +60,7 @@ export const ADMIN_PAGE_IMPORTERS = {
   'admin-gradebook': () => import('./GradebookPage.jsx'),
   'admin-client-errors': () => import('./ClientErrorsPage.jsx'),
   'admin-audit-logs': () => import('./AuditLogPage.jsx'),
+  'admin-system-status': () => import('./SystemStatusPage.jsx'),
   'admin-settings': () => import('./AdminSettings.jsx'),
   'admin-support': () => import('./SupportTicketManagement.jsx'),
   'admin-teacher-support': () => import('./TeacherSupportTickets.jsx'),

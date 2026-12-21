@@ -1228,7 +1228,6 @@
     renderPetModal();
   };
 
-  console.log("✔ Đã nạp thành công hệ thống Vườn trường và Vườn thú cưng vào School Mission!");
 })();
 
 /* ============================================================

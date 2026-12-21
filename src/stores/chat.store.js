@@ -22,7 +22,6 @@ export const useChatStore = create((set, get) => ({
 
   // Actions
   init: (gameId, playerId, playerName) => {
-    console.log("[chat] init:", { gameId, playerId, playerName });
     set({ gameId, playerId, playerName, messages: [], hasMore: true, unreadCount: 0 });
     get().loadInitial();
     get().listenSocket();
@@ -61,11 +60,9 @@ export const useChatStore = create((set, get) => ({
   loadInitial: async () => {
     const { gameId } = get();
     if (!gameId || get().isLoading) return;
-    console.log("[chat] loadInitial for gameId:", gameId);
     set({ isLoading: true });
     try {
       const res = await chatApi.listMessages(gameId, { limit: 30 });
-      console.log("[chat] loadInitial result:", res);
       set({ messages: res.items || [], hasMore: res.hasMore, isLoading: false });
     } catch (e) {
       console.error("[chat] loadInitial error:", e);
@@ -95,10 +92,8 @@ export const useChatStore = create((set, get) => ({
   send: async (content) => {
     const { gameId, playerId, playerName } = get();
     if (!content?.trim() || !gameId || !playerId) {
-      console.log("[chat] send blocked:", { gameId, playerId, content });
       return;
     }
-    console.log("[chat] send:", { gameId, playerId, content: content.trim() });
     const clientMessageId = `client-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     const optimistic = {
       id: clientMessageId,

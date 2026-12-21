@@ -64,6 +64,7 @@ const CurriculumManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-curriculum']);
 const GradebookPage = lazy(ADMIN_PAGE_IMPORTERS['admin-gradebook']);
 const ClientErrorsPage = lazy(ADMIN_PAGE_IMPORTERS['admin-client-errors']);
 const AuditLogPage = lazy(ADMIN_PAGE_IMPORTERS['admin-audit-logs']);
+const SystemStatusPage = lazy(ADMIN_PAGE_IMPORTERS['admin-system-status']);
 const AdminSettings = lazy(ADMIN_PAGE_IMPORTERS['admin-settings']);
 const SupportTicketManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-support']);
 const TeacherSupportTickets = lazy(ADMIN_PAGE_IMPORTERS['admin-teacher-support']);
@@ -175,6 +176,7 @@ export default function TeacherApp({ user, route, onLogout, showToast, toast }) 
         {page === "admin-gradebook" && <GradebookPage showToast={showToast} />}
         {page === "admin-client-errors" && <ClientErrorsPage showToast={showToast} />}
         {page === "admin-audit-logs" && <AuditLogPage showToast={showToast} />}
+        {page === "admin-system-status" && <SystemStatusPage />}
         {page === "admin-settings" && <AdminSettings user={user} showToast={showToast} />}
         {page === "admin-categories" && <CategoryManagement showToast={showToast} />}
         {page === "admin-subjects" && <SubjectManagement showToast={showToast} />}

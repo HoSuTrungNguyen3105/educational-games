@@ -85,7 +85,6 @@ class GameCache {
       const request = store.put(record);
 
       request.onsuccess = () => {
-        console.log(`[gameCache] Đã cache game ${templateId} (version ${version})`);
         resolve();
       };
 
@@ -117,7 +116,6 @@ class GameCache {
       request.onsuccess = () => {
         const record = request.result;
         if (record) {
-          console.log(`[gameCache] Đã lấy game ${templateId} từ cache (version ${record.version})`);
           resolve(record.data);
         } else {
           resolve(null);
@@ -179,7 +177,6 @@ class GameCache {
       const request = store.delete(templateId);
 
       request.onsuccess = () => {
-        console.log(`[gameCache] Đã xóa game ${templateId} khỏi cache`);
         resolve();
       };
 
@@ -203,7 +200,6 @@ class GameCache {
       const request = store.clear();
 
       request.onsuccess = () => {
-        console.log('[gameCache] Đã xóa toàn bộ cache');
         resolve();
       };
 
@@ -254,7 +250,6 @@ class GameCache {
     const size = await this.getSize();
 
     if (size > MAX_CACHE_SIZE) {
-      console.log(`[gameCache] Cache quá lớn (${(size / 1024 / 1024).toFixed(2)}MB), đang dọn dẹp...`);
 
       const records = await this.list();
 
@@ -272,7 +267,6 @@ class GameCache {
         currentSize -= record.size || 0;
       }
 
-      console.log(`[gameCache] Đã dọn dẹp cache, còn ${(currentSize / 1024 / 1024).toFixed(2)}MB`);
     }
   }
 
@@ -296,7 +290,6 @@ class GameCache {
     }
 
     if (deletedCount > 0) {
-      console.log(`[gameCache] Đã xóa ${deletedCount} game cũ`);
     }
 
     return deletedCount;

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Sprout, Droplets, Coins, RefreshCw, Trash2, Wheat, X } from "lucide-react";
 import { gardenService, walletService } from "../../services/api.js";
 import { Loader, PrimaryButton, ConfirmModal } from "../../components/ui";
+import PlantIcon from "../../components/garden/PlantIcon.jsx";
 import { useConfirm } from "../../hooks/useConfirm.js";
 
 // Thời gian lớn của cây (ms) → chữ thân thiện cho bé: "5 phút", "1 giờ 30 phút".
@@ -182,7 +183,7 @@ export default function GardenPage({ userAuth, onBack, embedded = false }) {
                     onClick={() => handlePlant(t)}
                     className="flex items-center gap-3 p-3 rounded-2xl border border-emerald-100 bg-emerald-50/50 hover:bg-emerald-50 transition text-left disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    <span className="text-3xl" aria-hidden="true">{t.icon || "🌱"}</span>
+                    <PlantIcon icon={t.icon || t.id} palette={t.palette} size={44} className="shrink-0" />
                     <span className="flex-1 min-w-0">
                       <span className="block font-bold text-ink truncate">{t.name}</span>
                       <span className="block text-xs text-[#8A7C63]">
@@ -232,7 +233,7 @@ export default function GardenPage({ userAuth, onBack, embedded = false }) {
             return (
               <div key={slot.index} className="note-card p-3 flex flex-col min-h-[140px]">
                 <div className="flex items-start justify-between">
-                  <span className="text-4xl" aria-hidden="true">{type?.icon || "🌱"}</span>
+                  <PlantIcon icon={type?.icon || type?.id} palette={type?.palette} size={52} />
                   {slot.plant.isReady ? (
                     <span className="text-[10px] font-extrabold uppercase bg-emerald-500 text-white px-2 py-0.5 rounded-full">Thu hoạch được!</span>
                   ) : (
