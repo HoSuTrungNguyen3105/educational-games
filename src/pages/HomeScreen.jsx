@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { gameService, walletService, notificationService, ticketService, gameProgressService, homeService } from '../services/api.js'
+import { gameService, walletService, notificationService, ticketService, gameProgressService, homeService, systemService } from '../services/api.js'
 import { taskService } from '../services/taskService.js'
 import { socket } from '../socket/socket.js'
 import { SOCKET_EVENTS } from '../socket/socket.events.js'
@@ -521,7 +521,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
       setError(e.message);
     }
   };
-  useEffect(() => { loadGames(); }, []);
+  // games lấy từ /api/home (gộp), chỉ gọi riêng khi API gộp lỗi/thiếu.
 
   const loadNotifications = async () => {
     if (!userAuth?.user) return;
@@ -589,11 +589,13 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
         .then((data) => {
           if (cancelled) return;
           seedTemplates(data?.templates);
+          if (Array.isArray(data?.games)) setGames(data.games); else loadGames();
           setHomeData(data || {});
         })
         .catch(() => {
           if (cancelled) return;
           setHomeData(false);
+          loadGames();
           fetchTemplates().catch(() => {});
         });
       // Khách / vừa đăng xuất: xoá số ví của tài khoản trước khỏi state.
@@ -611,6 +613,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
       .then((data) => {
         if (cancelled) return;
         seedTemplates(data?.templates);
+        if (Array.isArray(data?.games)) setGames(data.games); else loadGames();
         seedPet(data?.pet);
         setNotifications(Array.isArray(data?.notifications) ? data.notifications : []);
         notificationService.listBanner().then((b) => setBannerNotifications(Array.isArray(b) ? b : [])).catch(() => {});
@@ -627,6 +630,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
         if (cancelled) return;
         // Dự phòng backend cũ: gọi lẻ từng mục như trước đây.
         setHomeData(false);
+        loadGames();
         fetchTemplates().catch(() => {});
         loadNotifications();
         loadTasks();
@@ -1124,6 +1128,18 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   // thay 4 thẻ truyện, bấm vào mở hộp chọn truyện. Tìm kiếm/Chơi tiếp
   // vẫn dùng offlineCards đầy đủ nên từng truyện vẫn tìm/chơi tiếp được.
   const [storyPickerOpen, setStoryPickerOpen] = useState(false);
+  // Ảnh nền trang chủ do admin chọn ở Cài đặt hệ thống (mặc định hills).
+  const [homeBg, setHomeBg] = useState("hills");
+  useEffect(() => {
+    let alive = true;
+    systemService.publicConfig()
+      .then((cfg) => { if (alive && cfg?.site?.homeBackground) setHomeBg(cfg.site.homeBackground); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  const homeBgUrl = homeBg === "none" ? null
+    : /^https:\/\//.test(homeBg) ? homeBg
+    : `${import.meta.env.BASE_URL}home-bg/${["forest","hills","rainbow","night"].includes(homeBg) ? homeBg : "hills"}.svg`;
   const offlineDisplayCards = useMemo(() => {
     const firstStory = offlineCards.find((c) => STORY_GAMES.some((g) => g.id === c.key));
     const collectionCard = {
@@ -1304,7 +1320,10 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
       ];
 
   return (
-    <div className="gq-home">
+    <div className="gq-home" style={homeBgUrl ? {
+      backgroundImage: `linear-gradient(rgba(255,251,240,.72),rgba(255,251,240,.82)), url(${homeBgUrl})`,
+      backgroundSize: "cover", backgroundPosition: "center top", backgroundAttachment: "fixed",
+    } : undefined}>
       {/* Banner thông báo ngang trên cùng kiểu GitHub (trên header):
           vào home có thông báo là hiện luôn, đã đọc vẫn hiện không mất. */}
       {userAuth?.user && (

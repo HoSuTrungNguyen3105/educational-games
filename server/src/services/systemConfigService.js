@@ -55,6 +55,10 @@ export const DEFAULTS = {
     // màn hình đăng ký hiện thông báo tạm khóa. Tài khoản admin tạo tay ở
     // trang Người dùng không bị ảnh hưởng.
     registrationOpen: true,
+    // Ảnh nền trang chủ (Nguyên yêu cầu 21/12/2026): id preset
+    // forest/hills/rainbow/night, "none" = không nền, hoặc URL ảnh
+    // http(s) tuỳ chỉnh admin nhập. Ép ở coerce.
+    homeBackground: "hills",
   },
   maintenance: {
     enabled: false,
@@ -250,6 +254,11 @@ function coerce(path, value) {
   // Link banner trang chủ: chỉ http(s) (mở tab mới) hoặc đường dẫn nội bộ
   // "#/..." của app; dạng khác (javascript:, data:…) bị đưa về "" để link
   // đi thẳng vào href ở frontend mà không thành lỗ hổng.
+  if (path === "site.homeBackground") {
+    const s = value == null ? "" : String(value).trim().slice(0, 500);
+    if (["forest", "hills", "rainbow", "night", "none"].includes(s)) return s;
+    return /^https:\/\/[^\s]+$/.test(s) ? s : "hills";
+  }
   if (path === "site.bannerLinkUrl" || path === "site.parentBannerLinkUrl") {
     const s = value == null ? "" : String(value).trim().slice(0, 500);
     return /^https?:\/\/[^\s]+$/.test(s) || /^#\/[^\s]*$/.test(s) ? s : "";
@@ -410,6 +419,7 @@ export async function getPublicConfig() {
       parentBannerSubtitle: c.site.parentBannerSubtitle || "",
       parentBannerLinkUrl: c.site.parentBannerLinkUrl || "",
       registrationOpen: c.site.registrationOpen !== false,
+      homeBackground: c.site.homeBackground || "hills",
     },
     maintenance: c.maintenance,
   };
