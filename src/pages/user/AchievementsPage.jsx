@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { Check, Coins, Trophy } from "lucide-react";
 import useAchievements from "../../hooks/useAchievements.js";
 import { PrimaryButton, Loader, ErrorState } from "../../components/ui";
 
-export default function AchievementsPage({ userAuth, onBack }) {
+export default function AchievementsPage({ userAuth, onBack, embedded = false }) {
   const { items, error, reload } = useAchievements(userAuth);
+  const [filter, setFilter] = useState("all"); // all | unlocked | locked
 
   if (!userAuth?.user) {
     return (
@@ -21,21 +23,39 @@ export default function AchievementsPage({ userAuth, onBack }) {
   const unlockedCount = items ? items.filter((a) => a.unlocked).length : 0;
 
   return (
-    <div className="flex-1 px-4 sm:px-6 py-6 sm:py-10 w-full w-full">
-      <button onClick={onBack} className="text-sm text-[#8A7C63] hover:text-ink transition inline-flex items-center gap-1 mb-6">
-        ← Về trang chủ
-      </button>
-
-      <div className="mb-6 flex items-start justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl sm:text-3xl text-ink flex items-center gap-2">
-            <Trophy className="w-7 h-7 text-amber-500" /> Thành tựu
-          </h1>
-          <p className="text-sm text-[#8A7C63] mt-1">
-            {items === null ? "Đang tải..." : `Đã đạt ${unlockedCount}/${items.length} thành tựu`}
-          </p>
+    <div className={embedded ? "w-full" : "flex-1 px-4 sm:px-6 py-6 sm:py-10 w-full"}>
+      {!embedded && (
+        <>
+          <button onClick={onBack} className="text-sm text-[#8A7C63] hover:text-ink transition inline-flex items-center gap-1 mb-6">
+            ← Về trang chủ
+          </button>
+          <div className="mb-4">
+            <h1 className="font-display text-2xl sm:text-3xl text-ink flex items-center gap-2">
+              <Trophy className="w-7 h-7 text-amber-500" /> Kho báu thành tựu
+            </h1>
+          </div>
+        </>
+      )}
+      {items !== null && !error && (
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <span className="rounded-full bg-amber-100 px-3 py-1.5 text-xs font-extrabold text-amber-700">
+            🏆 Đã đạt {unlockedCount}/{items.length}
+          </span>
+          {[
+            { key: "all", label: "Tất cả" },
+            { key: "unlocked", label: "Đã đạt" },
+            { key: "locked", label: "Chưa đạt" },
+          ].map((f) => (
+            <button
+              key={f.key}
+              onClick={() => setFilter(f.key)}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-extrabold transition ${filter === f.key ? "bg-amber-500 text-white shadow" : "bg-white text-ink/60 border border-ink/10 hover:border-amber-300"}`}
+            >
+              {f.label}
+            </button>
+          ))}
         </div>
-      </div>
+      )}
 
       {items === null ? (
         <div className="flex justify-center py-10"><Loader label="Đang tải thành tựu..." /></div>
@@ -57,8 +77,8 @@ export default function AchievementsPage({ userAuth, onBack }) {
               </div>
             </div>
           )}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {items.map((a) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+            {items.filter((a) => filter === "all" || (filter === "unlocked") === !!a.unlocked).map((a) => (
               <div
                 key={a.id}
                 className={`nb-card p-4 flex items-start gap-3 ${a.unlocked ? "" : "opacity-90"}`}
@@ -105,8 +125,8 @@ export default function AchievementsPage({ userAuth, onBack }) {
               </div>
             ))}
           </div>
-          <p className="text-[11px] text-[#8A7C63] mt-6 text-center">
-            Tiến trình thành tựu được tính từ dữ liệu thật: số xu, XP, số trò chơi đã chơi và nhiệm vụ đã hoàn thành.
+          <p className="text-[11px] text-[#8A7C63] mt-4 text-center">
+            Tiến trình tính từ dữ liệu thật: xu, XP, số trò chơi đã chơi và nhiệm vụ đã hoàn thành.
           </p>
         </>
       )}

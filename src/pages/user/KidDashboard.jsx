@@ -232,17 +232,17 @@ export default function KidDashboard({ userAuth, onLogout, onUserLogin, showToas
             )}
             {exploreKey === "tasks" && (
               <div data-explore="tasks">
-                <DailyTasksPage userAuth={userAuth} onBack={backFromExplore} />
+                <DailyTasksPage userAuth={userAuth} onBack={backFromExplore} embedded />
               </div>
             )}
             {exploreKey === "garden" && (
               <div data-explore="garden">
-                <GardenPage userAuth={userAuth} onBack={backFromExplore} showToast={showToast} />
+                <GardenPage userAuth={userAuth} onBack={backFromExplore} showToast={showToast} embedded />
               </div>
             )}
             {exploreKey === "achievements" && (
               <div data-explore="achievements">
-                <AchievementsPage userAuth={userAuth} onBack={backFromExplore} />
+                <AchievementsPage userAuth={userAuth} onBack={backFromExplore} embedded />
               </div>
             )}
             {exploreMeta && (
