@@ -188,7 +188,10 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
     // hiện hành để thẻ thú cưng khớp ngay, khỏi chờ nạp lại /me/pet.
     if (kind === "pet") setPetLook({ ...value, updatedAt });
     setProfile((prev) => (prev ? { ...prev, [kind]: updated?.[kind] ?? value } : prev));
-  }, []);
+    // Đồng bộ auth store: trang chủ đọc avatar từ userAuth.user — không
+    // patch thì đổi Rider xong về home vẫn hiện nhân vật cũ (Alien).
+    if (kind === "avatar") patchUser({ avatar: updated?.avatar ?? value });
+  }, [patchUser]);
 
   /** Nạp lại hồ sơ (/auth/me) — ví dụ bé nhận thưởng nhiệm vụ thì số xu
    *  ở sidebar/greeting cập nhật ngay mà không cần tải lại trang. */

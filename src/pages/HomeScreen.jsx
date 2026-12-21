@@ -521,7 +521,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
       setError(e.message);
     }
   };
-  useEffect(() => { loadGames(); }, []);
+  // games lấy từ /api/home (gộp), chỉ gọi riêng khi API gộp lỗi/thiếu.
 
   const loadNotifications = async () => {
     if (!userAuth?.user) return;
@@ -589,11 +589,13 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
         .then((data) => {
           if (cancelled) return;
           seedTemplates(data?.templates);
+          if (Array.isArray(data?.games)) setGames(data.games); else loadGames();
           setHomeData(data || {});
         })
         .catch(() => {
           if (cancelled) return;
           setHomeData(false);
+          loadGames();
           fetchTemplates().catch(() => {});
         });
       // Khách / vừa đăng xuất: xoá số ví của tài khoản trước khỏi state.
@@ -611,6 +613,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
       .then((data) => {
         if (cancelled) return;
         seedTemplates(data?.templates);
+        if (Array.isArray(data?.games)) setGames(data.games); else loadGames();
         seedPet(data?.pet);
         setNotifications(Array.isArray(data?.notifications) ? data.notifications : []);
         notificationService.listBanner().then((b) => setBannerNotifications(Array.isArray(b) ? b : [])).catch(() => {});
@@ -627,6 +630,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
         if (cancelled) return;
         // Dự phòng backend cũ: gọi lẻ từng mục như trước đây.
         setHomeData(false);
+        loadGames();
         fetchTemplates().catch(() => {});
         loadNotifications();
         loadTasks();

@@ -14,6 +14,8 @@ import { getActiveEventsForStudent } from "../services/eventService.js";
 import { getCheckinStatus } from "../services/checkinService.js";
 import { getDueReminders } from "../services/reminderService.js";
 import { getAllPlantTypes } from "../services/plantTypeService.js";
+import * as gameService from "../services/gameService.js";
+import { getBlockedSubjects } from "../services/parentControlService.js";
 
 const router = Router();
 
@@ -59,6 +61,18 @@ router.get("/", optionalAuth, async (req, res, next) => {
         return list.map(({ description, createdAt, updatedAt, gamesCount, ...slim }) => slim);
       },
       plantTypes: () => getAllPlantTypes(),
+      // Game học tập đã xuất bản — gộp vào /home để trang chủ khỏi gọi
+      // riêng games?status=published (Nguyên yêu cầu 21/12). Học sinh bị
+      // phụ huynh chặn môn nào thì lọc như route /games.
+      games: async () => {
+        const listed = await gameService.list({ status: "published", rangeAll: true });
+        let items = listed.items || [];
+        if (role === "student" && userId) {
+          const blocked = await getBlockedSubjects(userId).catch(() => []);
+          if (blocked.length) items = items.filter((g) => !blocked.includes(g.subject));
+        }
+        return items;
+      },
       wallet: userId ? () => getWallet(userId) : null,
       notifications: userId ? () => notificationService.listByUser(userId, {}) : null,
       dailyTasks: userId
@@ -104,7 +118,7 @@ router.get("/", optionalAuth, async (req, res, next) => {
       data[k] = settled[i].status === "fulfilled" ? settled[i].value : null;
     });
     // Chuẩn hoá rỗng cho các mục danh sách để client khỏi tự phòng thủ.
-    for (const k of ["templates", "plantTypes", "notifications", "recentProgress", "events", "dueReminders"]) {
+    for (const k of ["templates", "plantTypes", "games", "notifications", "recentProgress", "events", "dueReminders"]) {
       if (!Array.isArray(data[k])) data[k] = [];
     }
     if (typeof data.chatUnread !== "number") data.chatUnread = 0;
