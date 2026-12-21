@@ -39,7 +39,16 @@ const BASE = (typeof import.meta !== "undefined" && import.meta.env && import.me
  * vẽ mượt nên `rendering: "auto"` (không pixelated như pixel thật),
  * và chỉ có nhân vật + chuyển động — tạm thời KHÔNG có thay trang
  * phục cho nhân vật 2D. `kind` để tab 2D của avatar chỉ hiện nhân
- * vật avatar, tab 2D của pet chỉ hiện pet. */
+ * vật avatar, tab 2D của pet chỉ hiện pet.
+ *
+ * LƯU Ý khi kiểm tra link: 4 URL dưới đây là TIỀN TỐ THƯ MỤC, không
+ * phải trang/file mở trực tiếp — mở nguyên base sẽ trả 404 vì raw
+ * GitHub/jsDelivr không liệt kê thư mục. Link thật app gọi luôn có
+ * thêm `/<id>/metadata.json` (rồi `sheets/<clip>_sheet.png`), ví dụ
+ * `.../characters/01_v3/metadata.json` và `.../pets/cat/metadata.json`
+ * — đã kiểm chứng 21/12/2026 cả raw lẫn jsDelivr đều tải được các
+ * file mẫu này, nên KHÔNG xoá base nào: raw là nguồn chính, jsDelivr
+ * là dự phòng khi raw lỗi. */
 const SPRITE2D_BASES = {
   avatar: [
     "https://raw.githubusercontent.com/HoSuTrungNguyen3105/educational-games/main/body/sprites-overnight/characters",
