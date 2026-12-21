@@ -1139,7 +1139,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   }, []);
   const homeBgUrl = homeBg === "none" ? null
     : /^https:\/\//.test(homeBg) ? homeBg
-    : `${import.meta.env.BASE_URL}home-bg/${["forest","hills","rainbow","night"].includes(homeBg) ? homeBg : "hills"}.svg`;
+    : `${import.meta.env.BASE_URL}home-bg/${["forest","hills","rainbow","night","sunmoon","island","volcano","alien","snow","desert","undersea","waterfall"].includes(homeBg) ? homeBg : "hills"}.svg`;
   const offlineDisplayCards = useMemo(() => {
     const firstStory = offlineCards.find((c) => STORY_GAMES.some((g) => g.id === c.key));
     const collectionCard = {
@@ -1321,8 +1321,8 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
 
   return (
     <div className="gq-home" style={homeBgUrl ? {
-      backgroundImage: `linear-gradient(rgba(255,251,240,.72),rgba(255,251,240,.82)), url(${homeBgUrl})`,
-      backgroundSize: "cover", backgroundPosition: "center top", backgroundAttachment: "fixed",
+      backgroundImage: `linear-gradient(rgba(255,251,240,.15),rgba(255,251,240,.30)), url(${homeBgUrl})`,
+      backgroundSize: "cover", backgroundPosition: "center top", backgroundAttachment: "scroll",
     } : undefined}>
       {/* Banner thông báo ngang trên cùng kiểu GitHub (trên header):
           vào home có thông báo là hiện luôn, đã đọc vẫn hiện không mất. */}
