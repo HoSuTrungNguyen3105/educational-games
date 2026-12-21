@@ -121,6 +121,8 @@ export const PIXEL_CHARACTERS = [
   sprite2d("witch_v3", "Witch", "avatar"),
   localSprite2d("ninja_v3", "Ninja", "avatar"),
   localSprite2d("wizard_v3", "Pháp sư", "avatar"),
+  localSprite2d("explorer_v3", "Thám hiểm", "avatar"),
+  localSprite2d("soccer_v3", "Cầu thủ", "avatar"),
   sprite2d("astrobun", "Thỏ Vũ Trụ", "pet"),
   sprite2d("cat", "Mèo", "pet"),
   sprite2d("dog", "Chó", "pet"),
@@ -157,7 +159,7 @@ export const PIXEL_FACE_Y = {
   robot_v3: 0.375, samurai_v3: 0.38, santa_v3: 0.375, scientist_v3: 0.375,
   skeleton_v3: 0.375, snowman_v3: 0.36, superman_v3: 0.39, teacher_v3: 0.385,
   vampire_v3: 0.375, werewolf_v3: 0.405, witch_v3: 0.40,
-  ninja_v3: 0.36, wizard_v3: 0.36,
+  ninja_v3: 0.36, wizard_v3: 0.36, explorer_v3: 0.36, soccer_v3: 0.36,
 };
 
 /* ── MÃ SỐ NHÂN VẬT cho API hồ sơ ─────────────────────────────────────
@@ -182,7 +184,7 @@ export const PIXEL_CHARACTER_CODES = {
   santa_v3: 133, scientist_v3: 134, skeleton_v3: 135, snowman_v3: 136,
   superman_v3: 137, teacher_v3: 138, vampire_v3: 139, werewolf_v3: 140,
   witch_v3: 141,
-  ninja_v3: 142, wizard_v3: 143,
+  ninja_v3: 142, wizard_v3: 143, explorer_v3: 144, soccer_v3: 145,
   astrobun: 201, cat: 202, dog: 203, dracat: 204, dragon: 205,
   fox: 206, hamster: 207, jelly: 208, kitsune: 209, nebula: 210,
   panda: 211, rabbit: 212, slime: 213,
