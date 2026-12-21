@@ -6,6 +6,7 @@ import GroupsTab from "./GroupsTab.jsx";
 import ScoreTab from "./ScoreTab.jsx";
 import SeatingTab from "./SeatingTab.jsx";
 import RoutinesTab from "./RoutinesTab.jsx";
+import SpriteCharacterStudio from "../SpriteCharacterStudio.jsx";
 
 /**
  * ClassToolsPage — trang "Công cụ lớp học" ở /dashboard/class-tools
@@ -29,6 +30,7 @@ const TABS = [
   { key: "score", label: "Bảng điểm" },
   { key: "seating", label: "Chỗ ngồi" },
   { key: "routines", label: "Nề nếp" },
+  { key: "sprite", label: "Nhân vật" },
 ];
 
 export default function ClassToolsPage({ showToast }) {
@@ -45,7 +47,7 @@ export default function ClassToolsPage({ showToast }) {
           Công cụ lớp học
         </h1>
         <p className="text-sm text-ink/55 mt-1.5 max-w-2xl">
-          Gọi tên ngẫu nhiên, chia nhóm, xếp chỗ ngồi, cộng điểm thi đua và các tiện ích nề nếp dùng ngay trên lớp.
+          Gọi tên ngẫu nhiên, chia nhóm, xếp chỗ ngồi, cộng điểm thi đua, tiện ích nề nếp và sân khấu nhân vật 2D trình chiếu trên lớp.
           Danh sách lớp được lưu trên máy này — nạp một lần bằng cách dán danh sách hoặc nhập file Excel,
           các buổi sau mở lên dùng tiếp.
         </p>
@@ -65,6 +67,7 @@ export default function ClassToolsPage({ showToast }) {
       {tab === "score" && <ScoreTab roster={roster} showToast={showToast} />}
       {tab === "seating" && <SeatingTab roster={roster} showToast={showToast} />}
       {tab === "routines" && <RoutinesTab roster={roster} showToast={showToast} />}
+      {tab === "sprite" && <SpriteCharacterStudio showToast={showToast} variant="class" />}
     </div>
   );
 }

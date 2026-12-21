@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ManagementHeader } from '../../components/ui';
-import { LayoutTemplate, PersonStanding, Shirt } from 'lucide-react';
+import { LayoutTemplate, PersonStanding, Shirt, Sparkles } from 'lucide-react';
 import AvatarItemManagement from './AvatarItemManagement.jsx';
 import AvatarTemplateEditor from './AvatarTemplateEditor.jsx';
 import BodyCustomImport from './BodyCustomImport.jsx';
+import SpriteCharacterStudio from './SpriteCharacterStudio.jsx';
 
 /* Trang Avatar gộp: 3 trang cũ (Avatar Items / Avatar Template / Thân Avatar)
  * cùng một luồng nghiệp vụ DressUp, chỉ khác góc nhìn, nên nay là 3 tab của
@@ -16,6 +17,7 @@ const TABS = [
   { key: 'items', label: 'Vật phẩm', icon: Shirt },
   { key: 'template', label: 'Mẫu Avatar', icon: LayoutTemplate },
   { key: 'body', label: 'Thân Avatar', icon: PersonStanding },
+  { key: 'studio', label: 'Mô phỏng & kiểm tra', icon: Sparkles },
 ];
 const TAB_KEYS = TABS.map((t) => t.key);
 
@@ -52,7 +54,7 @@ export default function AvatarManagement({ showToast, defaultTab = 'items' }) {
     <div className="space-y-4">
       <ManagementHeader
         title="Avatar"
-        subtitle="Vật phẩm, mẫu và thân của hệ DressUp — dùng chung với modal Tùy chỉnh Avatar ở #/profile"
+        subtitle="Vật phẩm, mẫu, thân DressUp và sân khấu mô phỏng/kiểm tra nhân vật 2D (sprite forge)"
       />
 
       <div className="flex gap-1 p-1 rounded-2xl bg-ink/5 w-fit max-w-full overflow-x-auto" role="tablist" aria-label="Nhóm quản lí Avatar">
@@ -76,6 +78,7 @@ export default function AvatarManagement({ showToast, defaultTab = 'items' }) {
       {tab === 'items' && <AvatarItemManagement showToast={showToast} onSwitchTab={switchTab} />}
       {tab === 'template' && <AvatarTemplateEditor onSwitchTab={switchTab} />}
       {tab === 'body' && <BodyCustomImport showToast={showToast} onSwitchTab={switchTab} />}
+      {tab === 'studio' && <SpriteCharacterStudio showToast={showToast} />}
     </div>
   );
 }

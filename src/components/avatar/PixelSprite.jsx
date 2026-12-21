@@ -23,6 +23,8 @@ export default function PixelSprite({
   height = 120,
   fluid = false,
   playing = true,
+  speed = 1,
+  flip = false,
   prefetchClips = false,
   fallback = null,
   className = "",
@@ -131,14 +133,14 @@ export default function PixelSprite({
           setFrame(i);
           tick();
         }
-      }, clipData.frames[i]?.duration || 160);
+      }, (clipData.frames[i]?.duration || 160) / Math.min(4, Math.max(0.25, speed || 1)));
     };
     tick();
     return () => {
       stopped = true;
       if (timer) clearTimeout(timer);
     };
-  }, [clipData, playing, clip, readyUrl]);
+  }, [clipData, playing, clip, readyUrl, speed]);
 
   const currentReady = !!clipData && readyUrl === clipData.sheetUrl;
   if (currentReady) lastShownRef.current = { character, clipData, frame };
@@ -174,7 +176,7 @@ export default function PixelSprite({
   return (
     <div
       className={className}
-      style={{ lineHeight: 0, ...boxStyle, ...style }}
+      style={{ lineHeight: 0, transform: flip ? "scaleX(-1)" : undefined, ...boxStyle, ...style }}
       role="img"
       aria-label={label}
       onClick={onClick}
