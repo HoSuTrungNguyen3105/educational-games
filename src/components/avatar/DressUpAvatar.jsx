@@ -12,6 +12,7 @@
 import { useMemo, useState } from "react";
 import { renderDressUpSvg, outfitAspect, ensureDressUpCss } from "../../lib/dressUpAvatar.js";
 import PixelSprite from "./PixelSprite.jsx";
+import { PIXEL_FACE_X, PIXEL_FACE_Y } from "../../lib/pixelCharacters.js";
 
 export default function DressUpAvatar({
   kind = "avatar",
@@ -83,10 +84,43 @@ export default function DressUpAvatar({
   return svgNode;
 }
 
-/** Avatar nhỏ dạng tròn, vừa khung — dùng ở header profile. */
+/** Avatar nhỏ dạng tròn — mặt đúng giữa khuôn tròn.
+ * Nhân vật Bản 3: phóng khung sprite 900×900 lên 2,2× vòng tròn rồi
+ * dịch bằng JS theo tâm mặt riêng từng nhân vật (PIXEL_FACE_X/Y) —
+ * cùng công thức với vòng tròn lớn ở KidSidebar, dùng chung mọi nơi
+ * (header hồ sơ, danh sách bài nộp…). Trước đây co cả thân vào tròn
+ * nên mặt dính mép trên. SVG thường giữ cách co vừa khung cũ. */
 export function DressUpAvatarSmall({ kind = "avatar", state, size = 40, className = "", label, style }) {
   const aspect = outfitAspect(kind);
-  // Nhân vật cao hơn rộng → co theo chiều cao cho vừa tròn.
+  const spriteId = state?.pixelCharacter || null;
+  if (spriteId) {
+    const spriteW = Math.round(size * 2.2);
+    const faceX = PIXEL_FACE_X[spriteId] ?? 0.5;
+    const faceY = PIXEL_FACE_Y[spriteId] ?? 0.42;
+    return (
+      <div
+        className={`relative overflow-hidden rounded-full shrink-0 ${className}`}
+        style={{ width: size, height: size, background: "var(--bg)", ...style }}
+        role="img"
+        aria-label={label}
+      >
+        <PixelSprite
+          character={spriteId}
+          clip="idle"
+          fluid
+          playing={false}
+          style={{
+            position: "absolute",
+            width: spriteW,
+            maxWidth: "none",
+            left: Math.round(size / 2 - faceX * spriteW),
+            top: Math.round(size / 2 - faceY * spriteW),
+          }}
+          label={label}
+        />
+      </div>
+    );
+  }
   const boxH = Math.round(size * 0.94);
   const boxW = Math.round(boxH / aspect);
   return (
