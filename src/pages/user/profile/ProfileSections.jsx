@@ -7,10 +7,10 @@
 // (xem ghi chú ở ClassSection), bật lại attendance thì khôi phục cả 4.
 import { useEffect, useState } from "react";
 import { IconCheck, IconChevronDown, IconDownload, IconBell, IconCheckCircle, IconTrash } from '../../../components/ui/index.js';
-import { GraduationCap, ChevronUp, ChevronRight, Copy, Palette, Smartphone, Monitor, Apple, BellRing, BellOff, TriangleAlert, Send, RefreshCw, Info, Share2, SquarePlus, EllipsisVertical, Gamepad2, Settings, Pencil, Shirt, PawPrint, Crown, Star, Sprout, Target, School, User, Save, Loader2, ClipboardList, Megaphone, Users, Trophy
+import { GraduationCap, ChevronUp, ChevronRight, Copy, Palette, Smartphone, Monitor, Apple, BellRing, BellOff, TriangleAlert, Send, RefreshCw, Info, Share2, SquarePlus, EllipsisVertical, Gamepad2, Settings, Pencil, Shirt, PawPrint, Crown, Star, Sprout, Target, School, User, Save, Loader2, ClipboardList, Megaphone, Users, Trophy, KeyRound
 } from "lucide-react";
 import { navigate } from "../../../lib/router.js";
-import { assignmentService, classService, notificationService, leaderboardService } from "../../../services/api.js";
+import { assignmentService, classService, notificationService, leaderboardService, authService } from "../../../services/api.js";
 import DressUpAvatar, { DressUpAvatarSmall } from "../../../components/avatar/DressUpAvatar.jsx";
 import KidSettingsCard from "../../../components/profile/KidSettingsCard.jsx";
 import { getRoleLabel } from "../../../config/roles.js";
@@ -788,6 +788,61 @@ export function GamesSection({ vm }) {
   );
 }
 
+
+/** Đổi mật khẩu cho học sinh — trước đây chỉ phụ huynh có (ParentDashboard),
+ *  học sinh muốn đổi phải nhờ giáo viên/admin đặt lại. Dùng chung endpoint
+ *  authService.changePassword, kiểm tra mật khẩu hiện tại ở server. */
+export function ChangePasswordCard() {
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [next2, setNext2] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
+
+  async function submit(e) {
+    e.preventDefault();
+    setDone(false);
+    if (next.length < 6) { setError("Mật khẩu mới phải có ít nhất 6 ký tự."); return; }
+    if (next !== next2) { setError("Mật khẩu nhập lại chưa khớp."); return; }
+    setBusy(true);
+    setError("");
+    try {
+      await authService.changePassword(current, next);
+      setCurrent(""); setNext(""); setNext2("");
+      setDone(true);
+    } catch (err) {
+      setError(err.message || "Đổi mật khẩu thất bại, vui lòng thử lại.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const inputCls = "w-full rounded-xl px-3.5 py-2.5 text-sm text-ink outline-none focus:ring-2";
+  const inputStyle = { background: "var(--bg)", border: "1px solid var(--line)" };
+  return (
+    <form onSubmit={submit} className="rounded-2xl p-4 shadow-sm space-y-3" style={{ background: "var(--card)", border: "1px solid var(--line)" }}>
+      <div className="flex items-center gap-2">
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg" style={{ background: "var(--accent-bg)" }}>
+          <KeyRound className="w-4 h-4" style={{ color: "var(--accent)" }} />
+        </span>
+        <div>
+          <h3 className="font-display text-sm text-ink">Đổi mật khẩu</h3>
+          <p className="text-[11px] text-ink/40">Đổi mật khẩu đăng nhập của bé</p>
+        </div>
+      </div>
+      <input type="password" value={current} onChange={(e) => setCurrent(e.target.value)} placeholder="Mật khẩu hiện tại" className={inputCls} style={inputStyle} autoComplete="current-password" required />
+      <input type="password" value={next} onChange={(e) => setNext(e.target.value)} placeholder="Mật khẩu mới (ít nhất 6 ký tự)" className={inputCls} style={inputStyle} autoComplete="new-password" required />
+      <input type="password" value={next2} onChange={(e) => setNext2(e.target.value)} placeholder="Nhập lại mật khẩu mới" className={inputCls} style={inputStyle} autoComplete="new-password" required />
+      {error && <p className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold">{error}</p>}
+      {done && <p className="px-3 py-2 rounded-xl bg-green-50 border border-green-200 text-green-700 text-xs font-semibold">Đã đổi mật khẩu thành công.</p>}
+      <button type="submit" disabled={busy} className="w-full rounded-xl py-2.5 text-sm font-bold text-white transition hover:opacity-90 active:scale-[0.98] disabled:opacity-60" style={{ background: "var(--accent)" }}>
+        {busy ? "Đang đổi..." : "Đổi mật khẩu"}
+      </button>
+    </form>
+  );
+}
+
 export function KidSettingsSection({ vm }) {
   const { user, userAuth } = vm;
   return (
@@ -802,6 +857,9 @@ export function KidSettingsSection({ vm }) {
       </div>
 
       <KidSettingsCard accountName={user.name || userAuth?.user?.name} />
+      <div className="mt-4">
+        <ChangePasswordCard />
+      </div>
     </section>
     </>
   );

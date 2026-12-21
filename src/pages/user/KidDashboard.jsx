@@ -255,7 +255,8 @@ export default function KidDashboard({ userAuth, onLogout, onUserLogin, showToas
               </button>
             )}
 
-            {/* ── PANEL: Tổng quan (Thông tin cá nhân + Ví của bé) ── */}
+            {/* ── PANEL: Hồ sơ của bé (Thông tin cá nhân + Ví + Avatar
+                & thú cưng gộp một mục — Nguyên 21/12/2026) ── */}
             <div id="sec-overview" className={panelCls(activeId, "sec-overview")}>
               <div className="grid items-start gap-4 lg:grid-cols-2">
                 <PersonalInfoCard vm={vm} />
@@ -272,23 +273,24 @@ export default function KidDashboard({ userAuth, onLogout, onUserLogin, showToas
                   <WalletRows wallet={vm.wallet} />
                 </section>
               </div>
+              <div className="mt-4">
+                <OutfitSection vm={vm} />
+              </div>
             </div>
 
             {/* ── Các panel còn lại — dùng chung khối ProfileSections ── */}
-            <div className={panelCls(activeId, "sec-outfit")}>
-              <OutfitSection vm={vm} />
-            </div>
             <div className={panelCls(activeId, "sec-class")}>
               <ClassSection vm={vm} />
             </div>
             <div className={panelCls(activeId, "sec-games")}>
               <GamesSection vm={vm} />
             </div>
+            {/* Cài đặt = cài đặt của bé + ứng dụng/thông báo gộp một mục */}
             <div className={panelCls(activeId, "sec-settings")}>
               <KidSettingsSection vm={vm} />
-            </div>
-            <div className={panelCls(activeId, "sec-app")}>
-              <AppSection vm={vm} />
+              <div className="mt-4">
+                <AppSection vm={vm} />
+              </div>
             </div>
           </main>
         </div>

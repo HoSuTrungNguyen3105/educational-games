@@ -19,7 +19,7 @@
  * script đó cũng kiểm tra catalog không trôi khỏi dữ liệu body thật).
  *
  * Nhóm: human = người/nghề nghiệp/cổ tích (27), creature = sinh vật/
- * quái vật dễ thương (11), mech = cơ khí (2). Tổng 40 body.
+ * quái vật dễ thương (11), mech = cơ khí (2). Tổng 44 body (thêm Thợ xây/Nông dân/Vận động viên/Nhạc sĩ 21/12/2026).
  */
 
 export const CHARACTER_BODIES = [
@@ -340,6 +340,38 @@ export const CHARACTER_BODIES = [
     riveFile: "/animations/characters/body_ballerina_01.riv",
     artboard: "CharacterArtboard", stateMachine: "MainStateMachine",
     fallbackImg: "/avatars/bodies/body_ballerina_01.svg",
+    supportsTurn: true,
+    compatibleSlots: ["skin", "face", "hair", "hairColor", "shirt", "dress", "pants", "shoes", "glasses", "hat", "acc"],
+  },
+  {
+    id: "body_builder_01", name: "Thợ xây", group: "human",
+    riveFile: "/animations/characters/body_builder_01.riv",
+    artboard: "CharacterArtboard", stateMachine: "MainStateMachine",
+    fallbackImg: "/avatars/bodies/body_builder_01.svg",
+    supportsTurn: true,
+    compatibleSlots: ["skin", "face", "hair", "hairColor", "shirt", "dress", "pants", "shoes", "glasses", "hat", "acc"],
+  },
+  {
+    id: "body_farmer_01", name: "Nông dân", group: "human",
+    riveFile: "/animations/characters/body_farmer_01.riv",
+    artboard: "CharacterArtboard", stateMachine: "MainStateMachine",
+    fallbackImg: "/avatars/bodies/body_farmer_01.svg",
+    supportsTurn: true,
+    compatibleSlots: ["skin", "face", "hair", "hairColor", "shirt", "dress", "pants", "shoes", "glasses", "hat", "acc"],
+  },
+  {
+    id: "body_athlete_01", name: "Vận động viên", group: "human",
+    riveFile: "/animations/characters/body_athlete_01.riv",
+    artboard: "CharacterArtboard", stateMachine: "MainStateMachine",
+    fallbackImg: "/avatars/bodies/body_athlete_01.svg",
+    supportsTurn: true,
+    compatibleSlots: ["skin", "face", "hair", "hairColor", "shirt", "dress", "pants", "shoes", "glasses", "hat", "acc"],
+  },
+  {
+    id: "body_musician_01", name: "Nhạc sĩ", group: "human",
+    riveFile: "/animations/characters/body_musician_01.riv",
+    artboard: "CharacterArtboard", stateMachine: "MainStateMachine",
+    fallbackImg: "/avatars/bodies/body_musician_01.svg",
     supportsTurn: true,
     compatibleSlots: ["skin", "face", "hair", "hairColor", "shirt", "dress", "pants", "shoes", "glasses", "hat", "acc"],
   },

@@ -729,6 +729,23 @@
     body_ballerina_01: {
       n: 'Vũ công ballet', overlays: true, slug: 'ballerina', selfClothed: true, slots: HUMAN_SLOTS,
       hint: 'Leotard hồng, váy tutu xếp lớp, tất và giày ballet có ruy băng. Tóc búi mặc định cho nữ, đổi được.'
+    },
+    /* 4 thân nghề nghiệp bổ sung 21/12/2026 */
+    body_builder_01: {
+      n: 'Thợ xây', overlays: true, slug: 'builder', selfClothed: true, slots: HUMAN_SLOTS,
+      hint: 'Mũ bảo hộ vàng, áo phản quang cam, quần jean và bốt da. Tóc ngắn mặc định, đổi được.'
+    },
+    body_farmer_01: {
+      n: 'Nông dân', overlays: true, slug: 'farmer', selfClothed: true, slots: HUMAN_SLOTS,
+      hint: 'Nón lá, áo bà ba xanh lá, quần nâu và dép. Tóc dài mặc định cho nữ, đổi được.'
+    },
+    body_athlete_01: {
+      n: 'Vận động viên', overlays: true, slug: 'athlete', selfClothed: true, slots: HUMAN_SLOTS,
+      hint: 'Áo thi đấu xanh số 7, quần đùi trắng, giày chạy đỏ. Tóc đuôi ngựa mặc định, đổi được.'
+    },
+    body_musician_01: {
+      n: 'Nhạc sĩ', overlays: true, slug: 'musician', selfClothed: true, slots: HUMAN_SLOTS,
+      hint: 'Áo tím, nốt nhạc vàng trên ngực, quần đen và giày trắng. Tóc dài mặc định, đổi được.'
     }
   };
 
@@ -3562,6 +3579,79 @@
   }
 
   /** 3 móc vẽ bộ đồ, tra theo mã thân. `null` = thân người thường. */
+
+  /* ---- 4 thân nghề nghiệp bổ sung 21/12/2026 (clone khung teacher/doctor) ---- */
+  var BUILD = { vest: '#F2762E', vestDark: '#C85A1D', stripe: '#F5D24A', shirt: '#3E6FB0', pants: '#35507A', boot: '#4A3428', helmet: '#F5C63C', helmetDark: '#D9A41F' };
+  function builderBody(sv) {
+    return costumeFrame(sv, {
+      torso: BUILD.vest, arm: BUILD.shirt, neck: BUILD.shirt, leg: BUILD.pants, foot: BUILD.boot,
+      armDetail: '<path d="M158 424 L204 418 M308 418 L354 424" stroke="' + BUILD.vestDark + '" stroke-width="7" stroke-linecap="round"/>',
+      torsoDetail: '<path d="M214 328 L256 400 L298 328 L302 350 L256 434 L210 350 Z" fill="' + BUILD.shirt + '"/>'
+        + '<path d="M196 392 L316 392" stroke="' + BUILD.stripe + '" stroke-width="14"/>'
+        + '<path d="M188 448 L324 448" stroke="' + BUILD.stripe + '" stroke-width="14"/>'
+        + '<rect x="228" y="462" width="56" height="34" rx="7" fill="' + BUILD.vestDark + '"/>'
+    });
+  }
+  function builderTop() {
+    return '<g>'
+      + '<path d="M176 150 C176 100 212 72 256 72 C300 72 336 100 336 150 Z" fill="' + BUILD.helmet + '" filter="url(#kidShadow)"/>'
+      + '<rect x="240" y="66" width="32" height="26" rx="9" fill="' + BUILD.helmetDark + '"/>'
+      + '<path d="M160 148 L352 148 L344 170 L168 170 Z" fill="' + BUILD.helmetDark + '"/>'
+      + '</g>';
+  }
+
+  var FARM = { shirt: '#5E9C4F', shirtDark: '#43743A', pants: '#6B4F3A', shoe: '#8A6A45', hat: '#E8C97A', hatDark: '#C9A44E' };
+  function farmerBody(sv) {
+    return costumeFrame(sv, {
+      torso: FARM.shirt, arm: FARM.shirt, neck: FARM.shirtDark, leg: FARM.pants, foot: FARM.shoe,
+      armDetail: '<path d="M158 424 L204 418 M308 418 L354 424" stroke="' + FARM.shirtDark + '" stroke-width="7" stroke-linecap="round"/>',
+      torsoDetail: '<path d="M232 328 L256 376 L280 328" fill="' + FARM.shirtDark + '" opacity=".55"/>'
+        + '<g fill="#FFFFFF"><circle cx="256" cy="404" r="6"/><circle cx="256" cy="440" r="6"/><circle cx="256" cy="476" r="6"/></g>'
+        + '<rect x="276" y="420" width="34" height="28" rx="6" fill="' + FARM.shirtDark + '" opacity=".7"/>'
+    });
+  }
+  function farmerTop() {
+    return '<g>'
+      + '<path d="M256 62 L392 168 C330 192 182 192 120 168 Z" fill="' + FARM.hat + '" filter="url(#kidShadow)"/>'
+      + '<path d="M256 62 L330 176 M256 62 L182 176 M256 62 L256 184" stroke="' + FARM.hatDark + '" stroke-width="4" fill="none" opacity=".7"/>'
+      + '</g>';
+  }
+
+  var ATH = { jersey: '#2E7FD9', jerseyDark: '#1F5FA8', shorts: '#F7FAFE', shoe: '#E8453C', white: '#FFFFFF' };
+  function athleteBody(sv) {
+    return costumeFrame(sv, {
+      torso: ATH.jersey, arm: ATH.jersey, neck: ATH.white, leg: ATH.shorts, foot: ATH.shoe,
+      armDetail: '<path d="M156 410 L206 404 M306 404 L356 410" stroke="' + ATH.white + '" stroke-width="10" stroke-linecap="round"/>',
+      torsoDetail: '<path d="M196 356 L316 356" stroke="' + ATH.white + '" stroke-width="8" opacity=".85"/>'
+        + '<text x="256" y="452" text-anchor="middle" font-size="72" font-weight="900" fill="' + ATH.white + '">7</text>'
+        + '<path d="M188 486 L324 486" stroke="' + ATH.jerseyDark + '" stroke-width="10"/>'
+    });
+  }
+  function athleteTop() {
+    return '<g>'
+      + '<path d="M182 138 C220 112 292 112 330 138 L330 160 C292 138 220 138 182 160 Z" fill="' + ATH.shoe + '"/>'
+      + '</g>';
+  }
+
+  var MUS = { shirt: '#7B4FA6', shirtDark: '#5C3880', pants: '#2E2A3A', shoe: '#F7FAFE', gold: '#F5C63C' };
+  function musicianBody(sv) {
+    return costumeFrame(sv, {
+      torso: MUS.shirt, arm: MUS.shirt, neck: MUS.shirtDark, leg: MUS.pants, foot: MUS.shoe,
+      armDetail: '<path d="M158 424 L204 418 M308 418 L354 424" stroke="' + MUS.shirtDark + '" stroke-width="7" stroke-linecap="round"/>',
+      torsoDetail: '<path d="M232 328 L256 376 L280 328" fill="' + MUS.shirtDark + '" opacity=".6"/>'
+        + '<path d="M188 486 L324 486" stroke="' + MUS.gold + '" stroke-width="8"/>'
+    });
+  }
+  function musicianTop() {
+    return '<g fill="' + MUS.gold + '">'
+      + '<ellipse cx="238" cy="448" rx="15" ry="11" transform="rotate(-18 238 448)"/>'
+      + '<rect x="249" y="386" width="7" height="64" rx="3"/>'
+      + '<path d="M249 386 C268 390 280 402 282 420 C272 406 262 400 249 398 Z"/>'
+      + '<ellipse cx="292" cy="470" rx="12" ry="9" transform="rotate(-18 292 470)"/>'
+      + '<rect x="301" y="420" width="6" height="52" rx="3"/>'
+      + '</g>';
+  }
+
   var HERO_SUITS = {
     body_rider_01: { body: riderBody, back: riderBack, top: riderTop },
     body_superman_01: { body: supermanBody, back: supermanBack, top: supermanTop },
@@ -3601,7 +3691,12 @@
     body_cowboy_01: { body: cowboyBody, back: noBack, top: cowboyTop },
     body_artist_01: { body: artistBody, back: noBack, top: artistTop },
     body_scientist_01: { body: scientistBody, back: noBack, top: scientistTop },
-    body_ballerina_01: { body: ballerinaBody, back: noBack, top: ballerinaTop }
+    body_ballerina_01: { body: ballerinaBody, back: noBack, top: ballerinaTop },
+    /* 4 thân nghề nghiệp bổ sung 21/12/2026 */
+    body_builder_01: { body: builderBody, back: noBack, top: builderTop },
+    body_farmer_01: { body: farmerBody, back: noBack, top: farmerTop },
+    body_athlete_01: { body: athleteBody, back: noBack, top: athleteTop },
+    body_musician_01: { body: musicianBody, back: noBack, top: musicianTop }
   };
 
   /** Thân không có lớp vẽ sau lưng — giữ móc rỗng để renderKid không phải rẽ nhánh. */
@@ -4337,7 +4432,11 @@
     body_cowboy_01: { hair: 'hair_01', hairColor: 'nâu', shirt: null, dress: null, pants: null, shoes: null },
     body_artist_01: { hair: 'hair_02', hairColor: 'nâu', shirt: null, dress: null, pants: null, shoes: null },
     body_scientist_01: { hair: 'hair_03', hairColor: 'đen', shirt: null, dress: null, pants: null, shoes: null },
-    body_ballerina_01: { hair: 'hair_04', hairColor: 'nâu', shirt: null, dress: null, pants: null, shoes: null }
+    body_ballerina_01: { hair: 'hair_04', hairColor: 'nâu', shirt: null, dress: null, pants: null, shoes: null },
+    body_builder_01: { hair: 'hair_01', hairColor: 'đen', shirt: null, dress: null, pants: null, shoes: null },
+    body_farmer_01: { hair: 'hair_02', hairColor: 'đen', shirt: null, dress: null, pants: null, shoes: null },
+    body_athlete_01: { hair: 'hair_03', hairColor: 'nâu', shirt: null, dress: null, pants: null, shoes: null },
+    body_musician_01: { hair: 'hair_02', hairColor: 'tím', shirt: null, dress: null, pants: null, shoes: null }
   };
 
   /** Gán thân + "diện" của thân đó, giữ da/màu tóc/kính/mũ/phụ kiện đang chọn. */

@@ -54,12 +54,12 @@ export function useHashPanel(validValues, fallback, aliases = {}) {
   const [value, setValueState] = useState(read);
 
   // Viết URL chuẩn dạng đường dẫn cho panel `next`. Đuôi /pet chỉ giữ khi
-  // panel là sec-outfit (modal thú cưng đang mở) — kể cả link cũ ?pet=1
+  // panel là sec-overview (modal thú cưng đang mở; link cũ sec-outfit cũng giữ đuôi) — kể cả link cũ ?pet=1
   // được chuyển thành đuôi /pet; param panel/pet cũ bị gỡ khỏi query.
   const writeUrl = useCallback((next) => {
     const { base, sub, query } = parseHash();
     const keepPet =
-      next === "sec-outfit" && (sub === "pet" || query.get("pet") === "1");
+      (next === "sec-overview" || next === "sec-outfit") && (sub === "pet" || query.get("pet") === "1");
     query.delete("panel");
     query.delete("pet");
     const qs = query.toString();

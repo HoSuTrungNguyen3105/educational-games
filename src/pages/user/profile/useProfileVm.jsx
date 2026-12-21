@@ -120,7 +120,7 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
       const segs = path.split("/").filter(Boolean);
       // Đuôi /pet chỉ đứng sau panel sec-outfit; panel khác thì gỡ hẳn.
       const base = segs.slice(0, 2);
-      if (kind === "pet" && base[1] === "sec-outfit") base.push("pet");
+      if (kind === "pet" && (base[1] === "sec-overview" || base[1] === "sec-outfit")) base.push("pet");
       const q = new URLSearchParams(query);
       q.delete("pet");
       const qs = q.toString();
