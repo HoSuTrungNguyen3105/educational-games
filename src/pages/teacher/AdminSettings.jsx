@@ -1091,7 +1091,7 @@ export default function AdminSettings({ user, showToast }) {
                   Chọn ảnh thiên nhiên/chủ đề làm nền trang chủ học sinh, dán link ảnh riêng, hoặc tắt nền. Bấm Lưu cấu hình ở trên để áp dụng.
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {[["forest","Rừng cổ tích"],["hills","Đồi cỏ nắng"],["rainbow","Vườn cầu vồng"],["night","Đêm sao"]].map(([id,name]) => (
+                  {[["forest","Rừng cổ tích"],["hills","Đồi cỏ nắng"],["rainbow","Vườn cầu vồng"],["night","Đêm sao"],["sunmoon","Mặt trời & Mặt trăng"],["island","Đảo biển"],["volcano","Hoàng hôn núi lửa"],["alien","Hành tinh lạ"],["snow","Đồng tuyết"],["desert","Sa mạc ốc đảo"],["undersea","Đáy biển"],["waterfall","Thác nước"]].map(([id,name]) => (
                     <button key={id} type="button" disabled={!canEdit || cfgSaving}
                       onClick={() => patchCfg((c) => { c.site.homeBackground = id; return c })}
                       className={`rounded-xl overflow-hidden border-2 text-left transition ${cfg.site.homeBackground === id ? "border-emerald-500 ring-2 ring-emerald-200" : "border-ink/10 hover:border-gold/60"}`}>

@@ -56,7 +56,7 @@ export const DEFAULTS = {
     // trang Người dùng không bị ảnh hưởng.
     registrationOpen: true,
     // Ảnh nền trang chủ (Nguyên yêu cầu 21/12/2026): id preset
-    // forest/hills/rainbow/night, "none" = không nền, hoặc URL ảnh
+    // forest/hills/rainbow/night/sunmoon/island/volcano/alien/snow/desert/undersea/waterfall, "none" = không nền, hoặc URL ảnh
     // http(s) tuỳ chỉnh admin nhập. Ép ở coerce.
     homeBackground: "hills",
   },
@@ -256,7 +256,7 @@ function coerce(path, value) {
   // đi thẳng vào href ở frontend mà không thành lỗ hổng.
   if (path === "site.homeBackground") {
     const s = value == null ? "" : String(value).trim().slice(0, 500);
-    if (["forest", "hills", "rainbow", "night", "none"].includes(s)) return s;
+    if (["forest", "hills", "rainbow", "night", "sunmoon", "island", "volcano", "alien", "snow", "desert", "undersea", "waterfall", "none"].includes(s)) return s;
     return /^https:\/\/[^\s]+$/.test(s) ? s : "hills";
   }
   if (path === "site.bannerLinkUrl" || path === "site.parentBannerLinkUrl") {

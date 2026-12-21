@@ -1139,7 +1139,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   }, []);
   const homeBgUrl = homeBg === "none" ? null
     : /^https:\/\//.test(homeBg) ? homeBg
-    : `${import.meta.env.BASE_URL}home-bg/${["forest","hills","rainbow","night"].includes(homeBg) ? homeBg : "hills"}.svg`;
+    : `${import.meta.env.BASE_URL}home-bg/${["forest","hills","rainbow","night","sunmoon","island","volcano","alien","snow","desert","undersea","waterfall"].includes(homeBg) ? homeBg : "hills"}.svg`;
   const offlineDisplayCards = useMemo(() => {
     const firstStory = offlineCards.find((c) => STORY_GAMES.some((g) => g.id === c.key));
     const collectionCard = {
