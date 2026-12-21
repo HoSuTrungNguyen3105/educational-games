@@ -8,7 +8,7 @@
 // - SHORTCUTS: lối tắt ra trang riêng (Góc học tập, Khu vườn, Kho báu…).
 import {
   BookOpen, ClipboardList, Gamepad2, GraduationCap, Home, LayoutDashboard,
-  Palette, Settings, Smartphone, Sprout, Trophy,
+  Settings, Sprout, Trophy,
 } from "lucide-react";
 
 /** Panel "Hôm nay" — luôn là mục đầu tiên và là mặc định khi mở trang. */
@@ -16,13 +16,16 @@ export const HOME_PANEL = { id: "home", label: "Hôm nay", Icon: Home };
 
 /** Các panel nội dung lấy từ trang Hồ sơ cũ (/profile) — dùng chung khối
  *  ProfileSections nên logic/dữ liệu không đổi, chỉ đổi khung trình bày. */
+/* Nguyên 21/12/2026: sidebar thừa mục — gộp "Tổng quan" + "Avatar &
+ * thú cưng" thành MỘT mục "Hồ sơ của bé" (thông tin cá nhân + ví ở trên,
+ * avatar/thú cưng ngay dưới), gộp "Cài đặt của bé" + "Ứng dụng & thông
+ * báo" thành MỘT mục "Cài đặt". Link cũ sec-outfit/sec-app chuyển hướng
+ * qua PANEL_ALIASES nên không vỡ. */
 export const PROFILE_PANELS = [
-  { id: "sec-overview", label: "Tổng quan", Icon: LayoutDashboard },
-  { id: "sec-outfit", label: "Avatar & thú cưng", Icon: Palette },
+  { id: "sec-overview", label: "Hồ sơ của bé", Icon: LayoutDashboard },
   { id: "sec-class", label: "Lớp học", Icon: GraduationCap },
   { id: "sec-games", label: "Trò chơi", Icon: Gamepad2 },
-  { id: "sec-settings", label: "Cài đặt của bé", Icon: Settings },
-  { id: "sec-app", label: "Ứng dụng & thông báo", Icon: Smartphone },
+  { id: "sec-settings", label: "Cài đặt", Icon: Settings },
 ];
 
 /** Toàn bộ panel của trang (sidebar + hàng chip mobile dùng chung). */
@@ -83,4 +86,8 @@ export const PANEL_IDS = [
 export const PANEL_ALIASES = {
   "x-leaderboard": "sec-class",
   "x-store": "home",
+  // Gộp mục 21/12/2026: Avatar & thú cưng nằm trong Hồ sơ của bé,
+  // Ứng dụng & thông báo nằm trong Cài đặt.
+  "sec-outfit": "sec-overview",
+  "sec-app": "sec-settings",
 };
