@@ -51,6 +51,7 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
   }, [saved, spriteId]);
 
   const [mood, setMood] = useState("wave");
+  const [heroImgOk, setHeroImgOk] = useState(true);
   const [clip, setClip] = useState("idle");
   const [greeting, setGreeting] = useState(false);
   const idleTimer = useRef(null);
@@ -108,7 +109,21 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
           <span className="absolute -bottom-[7px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b-2 border-r-2 border-amber-200 bg-white" aria-hidden="true" />
         </div>
       )}
-      {spriteId ? (
+      {spriteId && heroImgOk ? (
+        /* Ảnh hero 3D giơ tay chào (Nguyên duyệt 2026-12-21) ở
+           public/avatars/avatar_home/<id>.png — đối xứng Sao Vàng.
+           Lỗi tải thì rơi về sprite như cũ. */
+        <div className="flex h-full w-full items-end justify-center">
+          <img
+            src={`${import.meta.env.BASE_URL}avatars/avatar_home/${spriteId}.png`}
+            alt={name}
+            draggable={false}
+            onError={() => setHeroImgOk(false)}
+            className="max-h-full w-auto select-none object-contain"
+            style={{ filter: "drop-shadow(0 14px 22px rgba(22,48,94,.22))" }}
+          />
+        </div>
+      ) : spriteId ? (
         <div className="flex h-full w-full items-end justify-center">
           <PixelSprite
             character={spriteId}
