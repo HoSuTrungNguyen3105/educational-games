@@ -197,8 +197,10 @@ export default function ServerWakeBanner({
         >
             <div className="wake-card">
                 {/* Nhân vật pixel Sao Vàng (star_mascot của agent-sprite-forge)
-                  * chạy clip walk. metadata.json nay nằm ngay trong app
-                  * (public/sprites/characters/star_mascot/) và index.html
+                  * chạy clip walk. metadata.json + sheet nay nằm ngay trong app
+                  * (public/sprites/characters/star_mascot/) — repo forge
+                  * là private nên link raw GitHub bị chặn, nhân vật biến
+                  * mất khỏi màn hình loading (Nguyên bắt lỗi 21/12); index.html
                   * preload sẵn cả metadata lẫn sheet nên hiện gần như tức
                   * thì; trong tích tắc chờ sheet thì hiện KHUNG HÌNH PIXEL
                   * THẬT đầu tiên của clip walk làm fallback — vẫn là ảnh
@@ -210,7 +212,7 @@ export default function ServerWakeBanner({
                     height={140}
                     fallback={(
                         <img
-                            src="https://raw.githubusercontent.com/HoSuTrungNguyen3105/agent-sprite-forge_clone/main/output/characters/test-character/frames/walk/walk_0.png"
+                            src={`${import.meta.env.BASE_URL}sprites/characters/star_mascot/frames/walk/walk_0.svg`}
                             alt=""
                             style={{ height: 140, width: "auto", imageRendering: "pixelated" }}
                         />

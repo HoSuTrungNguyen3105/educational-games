@@ -12,7 +12,7 @@
  ],
  "clips": {
   "idle": {
-   "sheet": "https://raw.githubusercontent.com/HoSuTrungNguyen3105/agent-sprite-forge_clone/main/output/characters/test-character/sheets/idle_sheet.png",
+   "sheet": "sheets/idle_sheet.svg",
    "sheet_size": [
     272,
     76
@@ -63,7 +63,7 @@
    ]
   },
   "walk": {
-   "sheet": "https://raw.githubusercontent.com/HoSuTrungNguyen3105/agent-sprite-forge_clone/main/output/characters/test-character/sheets/walk_sheet.png",
+   "sheet": "sheets/walk_sheet.svg",
    "sheet_size": [
     272,
     76
@@ -114,7 +114,7 @@
    ]
   },
   "jump": {
-   "sheet": "https://raw.githubusercontent.com/HoSuTrungNguyen3105/agent-sprite-forge_clone/main/output/characters/test-character/sheets/jump_sheet.png",
+   "sheet": "sheets/jump_sheet.svg",
    "sheet_size": [
     272,
     76
