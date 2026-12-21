@@ -69,7 +69,6 @@ import {
   Users,
   CalendarDays,
   History,
-  ShieldCheck,
   Layers,
   Languages,
   NotebookPen,
@@ -403,14 +402,24 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
         if (Math.abs(el.scrollLeft - want) <= 2) restored += 1;
       });
       const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      const wantY = Math.min(saved?.y || 0, maxY);
+      const savedY = saved?.y || 0;
+      const wantY = Math.min(savedY, maxY);
       if (wantY - window.scrollY > 2) window.scrollTo(0, wantY);
-      // Hàng chưa kịp render (đang tải game/ảnh) thì còn chờ; sau ~1 giây thì
-      // bỏ qua, kẻo khóa luôn việc ghi nhớ cuộn của lần kế tiếp.
+      // Nội dung trang chủ tải bất đồng bộ (game/ảnh) nên lúc mới quay lại
+      // trang còn ngắn: KHÔNG chốt vị trí theo chiều cao hiện tại (kẹp
+      // wantY rồi ghi đè bộ nhớ làm mất chỗ cũ). Chờ trang dài đủ để cuộn
+      // tới đúng savedY, tối đa ~9 giây; người dùng chạm/cuộn là dừng chờ
+      // ngay (onInput). Hết lượt chờ mà trang vẫn ngắn hơn thì giữ nguyên
+      // bộ nhớ cũ, không ghi đè bằng vị trí bị kẹp.
       const waiting = targets.filter(([key]) => present.has(key) || tries < 7);
-      const pending = restored < waiting.length || wantY - window.scrollY > 2;
-      if (!pending || tries >= 20) {
+      const pending = restored < waiting.length || savedY - window.scrollY > 2;
+      if (!pending) {
         finish();
+        return;
+      }
+      if (tries >= 60) {
+        finished = true;
+        restoring = false;
         return;
       }
       timer = window.setTimeout(apply, 150);
@@ -1842,48 +1851,6 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
             </button>
           </div>
         )}
-        {/* ─────────── CHÂN TRANG ───────────
-            Chỉ link tới route CÓ THẬT trong router (đã đối chiếu
-            src/lib/router.js): /, /categories, /lessons, /ghi-chu,
-            /leaderboard, /parent, /profile. "Hỗ trợ" phía học sinh không có route
-            riêng (là widget nổi trên trang) nên nhắc bằng chữ, không
-            gắn link chết. Mục Hồ sơ chỉ hiện khi đã đăng nhập như
-            mọi điểm đến cá nhân khác của trang. */}
-        <footer className="gq-footer">
-          <div className="gq-footer__brand">
-            <img className="gq-footer__mark" src={site.logoUrl || `${import.meta.env.BASE_URL}logo.svg`} alt="" />
-            <div>
-              <p className="gq-footer__name">{site.name || "EduPlay"}</p>
-              <p className="gq-footer__desc">Học mà chơi, chơi mà học — trò chơi và bài học vui nhộn cho bé mỗi ngày.</p>
-            </div>
-          </div>
-          <nav className="gq-footer__links" aria-label="Liên kết nhanh">
-            <button onClick={() => goTo("/")}>Trang chủ</button>
-            <button onClick={() => goTo("/categories")}>Danh mục</button>
-            <button onClick={() => goTo("/lessons")}>Bài học</button>
-            <button onClick={() => goTo("/ghi-chu")}>Ghi chú</button>
-            <button onClick={() => goTo("/leaderboard")}>Bảng xếp hạng</button>
-            <button onClick={() => goTo("/parent")}>Phụ huynh</button>
-            {userAuth?.user && <button onClick={() => goTo("/profile")}>Hồ sơ</button>}
-          </nav>
-          <p className="gq-footer__safe">
-            <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-            <span>Môi trường học tập an toàn cho trẻ em: không quảng cáo, không liên kết lạ. Ba mẹ có thể theo dõi tiến độ của bé ở trang Phụ huynh. Cần giúp đỡ thì bấm nút <b>Hỗ trợ</b> ở góc trang nhé!</span>
-          </p>
-          {/* Ủng hộ cho web — chuyển từ trang Cài đặt của bé xuống đây
-              (2026-12-20), màu theo tông home (kem/vàng), mở DonateModal cũ. */}
-          <div className="gq-footer__donate">
-            <img className="gq-footer__donate-mark" src={`${import.meta.env.BASE_URL}edu_character.png`}
-              alt="" loading="lazy" decoding="async" />
-            <p className="gq-footer__donate-text">
-              <b>Ủng hộ cho web</b>
-              <span>Mọi trò chơi đều miễn phí. Ủng hộ để web có thêm trò mới cho bé!</span>
-            </p>
-            <button type="button" className="gq-footer__donate-btn" onClick={() => setShowDonate(true)}>
-              <Heart className="w-4 h-4" fill="currentColor" aria-hidden="true" /> Ủng hộ cho web
-            </button>
-          </div>
-        </footer>
       </div>
 
       {/* ─────────── BOTTOM NAV (mobile) — component dùng chung với trang
@@ -1893,6 +1860,18 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
 
       <EnterCodeModal open={showCodeModal} onClose={() => setShowCodeModal(false)} onFound={onSelectGame} />
       {showDonate && <DonateModal onClose={() => setShowDonate(false)} />}
+      {/* Ủng hộ cho web: nút tròn nổi phía trên cụm Hỗ trợ/AI bên phải
+          (AI bottom-24/lg:bottom-6, Hỗ trợ bottom-[150px]/lg:bottom-[84px],
+          mỗi nút cao 48px) — thay khối footer cũ đã bỏ 21/12. */}
+      <button
+        type="button"
+        onClick={() => setShowDonate(true)}
+        aria-label="Ủng hộ cho web"
+        title="Ủng hộ cho web"
+        className="fixed bottom-[204px] right-4 lg:bottom-[138px] lg:right-6 z-40 w-12 h-12 rounded-full bg-[#ffd45e] text-[#6b4a00] shadow-lg flex items-center justify-center hover:opacity-90 transition"
+      >
+        <Heart className="w-5 h-5" fill="currentColor" aria-hidden="true" />
+      </button>
       <SupportRequestWidget userAuth={userAuth} onRequireLogin={onUserLogin} />
       <AiChatWidget title="AI Bạn Học" />
 
