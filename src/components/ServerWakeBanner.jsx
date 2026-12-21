@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { API_BASE } from "../services/api";
-import PixelSprite from "./avatar/PixelSprite.jsx";
 
 /**
  * ServerWakeBanner — màn hình Loading TOÀN MÀN HÌNH lúc mở app, theo mẫu
@@ -206,17 +205,15 @@ export default function ServerWakeBanner({
                   * THẬT đầu tiên của clip walk làm fallback — vẫn là ảnh
                   * pixel, không phải SVG vẽ tay (bản SVG cũ đã bỏ hẳn ở
                   * #262). */}
-                <PixelSprite
-                    character="star_mascot"
-                    clip="walk"
-                    height={140}
-                    fallback={(
-                        <img
-                            src={`${import.meta.env.BASE_URL}sprites/characters/star_mascot/frames/walk/walk_0.svg`}
-                            alt=""
-                            style={{ height: 140, width: "auto", imageRendering: "pixelated" }}
-                        />
-                    )}
+                {/* Chạy bằng CSS steps() ngay từ khung đầu tiên — bản cũ
+                    chờ nạp metadata + sheet rồi mới chuyển động nên nhân
+                    vật đứng yên một lúc (Nguyên bắt lỗi 21/12). Sheet nội
+                    bộ đã preload trong index.html. */}
+                <div
+                    className="wake-mascot"
+                    role="img"
+                    aria-label="Sao Vàng đang chạy"
+                    style={{ backgroundImage: `url(${import.meta.env.BASE_URL}sprites/characters/star_mascot/sheets/walk_sheet.svg)` }}
                 />
                 {failed ? (
                     <>

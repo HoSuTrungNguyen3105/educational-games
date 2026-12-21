@@ -14,7 +14,7 @@ function formatGrowth(ms) {
   return m ? `${h} giờ ${m} phút` : `${h} giờ`;
 }
 
-export default function GardenPage({ userAuth, onBack }) {
+export default function GardenPage({ userAuth, onBack, embedded = false }) {
   const [garden, setGarden] = useState(null);
   const [plantTypes, setPlantTypes] = useState([]);
   const [coins, setCoins] = useState(0);
@@ -105,18 +105,25 @@ export default function GardenPage({ userAuth, onBack }) {
   };
 
   return (
-    <div className="flex-1 px-4 sm:px-6 py-6 sm:py-10 w-full">
-      <button onClick={onBack} className="text-sm text-[#8A7C63] hover:text-ink transition inline-flex items-center gap-1 mb-6">
-        ← Về trang chủ
-      </button>
-
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="flex items-center gap-2 font-display text-2xl sm:text-3xl text-ink">
-            <Sprout className="w-7 h-7 text-emerald-500" /> Khu vườn
-          </h1>
-          <p className="text-sm text-[#8A7C63] mt-1">Trồng cây, tưới nước và thu hoạch xu thưởng!</p>
-        </div>
+    <div className={embedded ? "w-full" : "flex-1 px-4 sm:px-6 py-6 sm:py-10 w-full"}>
+      {!embedded && (
+        <button onClick={onBack} className="text-sm text-[#8A7C63] hover:text-ink transition inline-flex items-center gap-1 mb-6">
+          ← Về trang chủ
+        </button>
+      )}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        {!embedded ? (
+          <div>
+            <h1 className="flex items-center gap-2 font-display text-2xl sm:text-3xl text-ink">
+              <Sprout className="w-7 h-7 text-emerald-500" /> Khu vườn
+            </h1>
+            <p className="text-sm text-[#8A7C63] mt-1">Trồng cây, tưới nước và thu hoạch xu thưởng!</p>
+          </div>
+        ) : (
+          <p className="text-sm font-semibold text-[#8A7C63]">
+            {readyCount > 0 ? `🌾 ${readyCount} cây thu hoạch được!` : "Trồng cây · tưới nước · thu hoạch xu"}
+          </p>
+        )}
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 bg-sky-50 border border-sky-200 text-sky-700 text-sm font-bold px-3 py-1.5 rounded-full">
             <Droplets className="w-4 h-4" /> {waterDrops} giọt nước
@@ -151,12 +158,6 @@ export default function GardenPage({ userAuth, onBack }) {
         <div className="mb-4 px-4 py-3 rounded-2xl text-sm font-semibold text-center bg-ticket/10 text-ticket border border-ticket/20">
           {error}
         </div>
-      )}
-
-      {readyCount > 0 && (
-        <p className="mb-4 text-sm font-semibold text-emerald-600">
-          🌾 Có {readyCount} cây đã trưởng thành — bấm "Thu hoạch" để nhận xu nhé!
-        </p>
       )}
 
       {/* Bảng chọn hạt giống khi bấm vào ô trống */}
@@ -212,7 +213,7 @@ export default function GardenPage({ userAuth, onBack }) {
               return (
                 <div
                   key={slot.index}
-                  className="rounded-3xl border-2 border-dashed border-emerald-200 bg-emerald-50/30 p-4 flex flex-col items-center justify-center text-center min-h-[168px]"
+                  className="rounded-3xl border-2 border-dashed border-emerald-200 bg-emerald-50/30 p-3 flex flex-col items-center justify-center text-center min-h-[140px]"
                 >
                   <Sprout className="w-8 h-8 text-emerald-300 mb-2" />
                   <p className="text-sm font-semibold text-[#8A7C63] mb-3">Ô đất trống {slot.index + 1}</p>
@@ -229,7 +230,7 @@ export default function GardenPage({ userAuth, onBack }) {
             const type = typeById[slot.plant.plantType];
             const progress = Math.max(0, Math.min(100, slot.plant.progress ?? 0));
             return (
-              <div key={slot.index} className="note-card p-4 flex flex-col min-h-[168px]">
+              <div key={slot.index} className="note-card p-3 flex flex-col min-h-[140px]">
                 <div className="flex items-start justify-between">
                   <span className="text-4xl" aria-hidden="true">{type?.icon || "🌱"}</span>
                   {slot.plant.isReady ? (
@@ -284,11 +285,9 @@ export default function GardenPage({ userAuth, onBack }) {
         </div>
       )}
 
-      <div className="mt-8 text-center">
-        <p className="text-xs text-[#8A7C63]">
-          Cây lớn dần theo thời gian. Giọt nước tự hồi lại sau mỗi 5 phút (tối đa 50 giọt).
-        </p>
-      </div>
+      <p className="mt-4 text-center text-xs text-[#8A7C63]">
+        Cây lớn dần theo thời gian · giọt nước tự hồi sau mỗi 5 phút (tối đa 50 giọt).
+      </p>
 
       <ConfirmModal {...confirmProps} />
     </div>

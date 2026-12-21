@@ -5,6 +5,9 @@ import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 import { respondWithRange } from "../utils/rangeList.js";
 import { record as audit, AUDIT } from "../services/auditService.js";
+import {
+  AGE_CURRICULUM_KEY, DEFAULT_AGE_CURRICULUM, validateAgeCurriculum,
+} from "../lib/ageCurriculum.js";
 
 const router = Router();
 
@@ -40,7 +43,18 @@ router.get("/:key", async (req, res, next) => {
     if (fromGame?.config) return sendSuccess(res, fromGame);
 
     const stored = await configStore.get(key);
-    if (!stored) return sendSuccess(res, fromGame);
+    if (!stored) {
+      // Chương trình theo lớp: chưa lưu bản nào thì trả bản mặc định
+      // của backend để client luôn hiển thị đúng, không phụ thuộc bản
+      // cứng trong frontend.
+      if (key === AGE_CURRICULUM_KEY) {
+        return sendSuccess(res, {
+          key, gameId: null, source: "default", gamesCount: 0,
+          config: { key, values: DEFAULT_AGE_CURRICULUM, updatedAt: null },
+        });
+      }
+      return sendSuccess(res, fromGame);
+    }
     sendSuccess(res, {
       key,
       gameId: null,
@@ -68,8 +82,13 @@ router.put("/:key", authenticate, requireRoles("teacher", "admin"), async (req, 
     const key = String(req.params.key || "").trim();
     if (!key) return sendError(res, "Thiếu key cấu hình", 400);
     const body = req.body || {};
-    const values = body.values !== undefined ? body.values : (body.config && body.config.values);
+    let values = body.values !== undefined ? body.values : (body.config && body.config.values);
     if (values === undefined) return sendError(res, "Thiếu `values` là JSON cấu hình", 400);
+    if (key === AGE_CURRICULUM_KEY) {
+      const { errors, value } = validateAgeCurriculum(values);
+      if (errors.length) return sendError(res, errors.join("; "), 400);
+      values = value;
+    }
     const saved = await configStore.set(key, values, req.user);
     // Chỉ ghi key + độ lớn JSON, không ghi nội dung cấu hình vào nhật ký.
     audit({ req, action: AUDIT.GAME_CONFIG_WRITE, target: key, message: `Lưu cấu hình game (${JSON.stringify(values).length} ký tự)` }).catch(() => {});
