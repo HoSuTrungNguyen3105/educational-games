@@ -17,7 +17,7 @@
 //
 // Breakpoint: ≥1024px (lg) hiện sidebar, ẩn BottomNav — khớp nhau tuyệt đối
 // nên không bao giờ có hai thanh điều hướng cùng lúc.
-import { Apple, ArrowLeft, CircleX, Home, Share2, Wallet, Bell } from "lucide-react";
+import { Apple, ArrowLeft, CircleX, Home, Share2, Activity, Bell } from "lucide-react";
 import { navigate } from "../../lib/router.js";
 import { useKidSettings } from "../../lib/kidSettings.js";
 import BottomNav from "../../components/BottomNav.jsx";
@@ -261,7 +261,7 @@ export default function KidDashboard({ userAuth, onLogout, onUserLogin, showToas
               </button>
             )}
 
-            {/* ── PANEL: Hồ sơ của bé (Thông tin cá nhân + Ví + Avatar
+            {/* ── PANEL: Hồ sơ của bé (Thông tin cá nhân + Hoạt động + Avatar
                 & thú cưng gộp một mục — Nguyên 21/12/2026) ── */}
             <div id="sec-overview" className={panelCls(activeId, "sec-overview")}>
               <div className="grid items-start gap-4 lg:grid-cols-2">
@@ -272,11 +272,11 @@ export default function KidDashboard({ userAuth, onLogout, onUserLogin, showToas
                       className="grid h-8 w-8 shrink-0 place-items-center rounded-lg"
                       style={{ background: "var(--accent-bg)" }}
                     >
-                      <Wallet className="w-4 h-4" style={{ color: "var(--accent)" }} />
+                      <Activity className="w-4 h-4" style={{ color: "var(--accent)" }} />
                     </span>
-                    <span className="font-display text-sm text-ink">Ví của bé</span>
+                    <span className="font-display text-sm text-ink">Hoạt động của bé</span>
                   </div>
-                  <WalletRows wallet={vm.wallet} />
+                  <WalletRows wallet={vm.wallet.filter((w) => w.label !== "Xu" && w.label !== "Sao")} />
                 </section>
               </div>
               <div className="mt-4">

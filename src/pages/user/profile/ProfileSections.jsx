@@ -128,7 +128,8 @@ const PROFILE_LABEL_CLS = "block text-[11px] font-bold text-ink/50 mb-1";
 
 /**
  * Thẻ "Thông tin cá nhân" — dùng chung desktop (tab Tổng quan) và mobile:
- * tóm tắt danh tính + thanh cấp độ + FORM sửa tên hiển thị / email / lớp /
+ * FORM sửa tên hiển thị / email / lớp / (danh tính + cấp độ chỉ hiện
+ * mobile, desktop đã có ở cột trái — tránh lặp, Nguyên 21/12/2026)
  * giới tính, lưu qua `vm.handleUpdateProfile` (PUT /auth/me ở container).
  * Email để trống nghĩa là giữ nguyên email hiện tại (đúng ngữ nghĩa của
  * server: field email rỗng thì không cập nhật) — chỉ gửi khi có nhập.
@@ -220,11 +221,26 @@ export function PersonalInfoCard({ vm }) {
           <User className="w-4 h-4" style={{ color: "var(--accent)" }} />
         </span>
         <span className="font-display text-sm text-ink">Thông tin cá nhân</span>
+        {/* @username + vai trò: cột trái desktop chưa có hai thông tin
+            này nên giữ gọn cạnh tiêu đề thẻ (Nguyên 21/12/2026: bỏ
+            lặp avatar/tên/Lv/xu đã có ở cột trái). */}
+        <span className="ml-auto flex min-w-0 items-center gap-1.5">
+          <span className="truncate text-[11px] font-mono text-ink/40">@{user.username}</span>
+          <span className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold"
+            style={{ background: "var(--accent-bg, #dbeafe)", color: "var(--accent)" }}>
+            {getRoleLabel(user.role)}
+          </span>
+        </span>
       </div>
 
-      <IdentitySummary vm={vm} />
-      <div className="mt-3">
-        <LevelBar lv={lv} />
+      {/* Danh tính + cấp độ chỉ hiện trên mobile (không có cột trái);
+          desktop cột trái đã hiện avatar/tên/xu/sao/Lv nên ẩn để
+          không lặp nội dung. */}
+      <div className="lg:hidden">
+        <IdentitySummary vm={vm} />
+        <div className="mt-3">
+          <LevelBar lv={lv} />
+        </div>
       </div>
 
       <form onSubmit={handleSave} className="mt-4 pt-4 space-y-3" style={{ borderTop: "1px solid var(--line)" }}>
