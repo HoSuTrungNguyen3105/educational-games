@@ -268,7 +268,7 @@ export const CHARACTER_CODES = {
   santa_v3: 133, scientist_v3: 134, skeleton_v3: 135, snowman_v3: 136,
   superman_v3: 137, teacher_v3: 138, vampire_v3: 139, werewolf_v3: 140,
   witch_v3: 141,
-  ninja_v3: 142, wizard_v3: 143,
+  ninja_v3: 142, wizard_v3: 143, explorer_v3: 144, soccer_v3: 145,
   astrobun: 201, cat: 202, dog: 203, dracat: 204, dragon: 205,
   fox: 206, hamster: 207, jelly: 208, kitsune: 209, nebula: 210,
   panda: 211, rabbit: 212, slime: 213,
