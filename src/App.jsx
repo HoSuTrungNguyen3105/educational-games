@@ -84,6 +84,7 @@ const InventoryPage = lazy(() => import("./pages/user/InventoryPage.jsx"));
 const StorePage = lazy(() => import("./pages/user/StorePage.jsx"));
 const LeaderboardPage = lazy(() => import("./pages/user/LeaderboardPage.jsx"));
 const AchievementsPage = lazy(() => import("./pages/user/AchievementsPage.jsx"));
+const WrongAnswersPage = lazy(() => import("./pages/user/WrongAnswersPage.jsx"));
 const RemindersPage = lazy(() => import("./pages/user/RemindersPage.jsx"));
 const AiLearningAnalysisPage = lazy(() => import("./pages/user/AiLearningAnalysisPage.jsx"));
 const KidDashboard = lazy(() => import("./pages/user/KidDashboard.jsx"));
@@ -364,6 +365,11 @@ function App() {
     achievements: () => (
       <RouteShell toast={toast} showBack={false}>
         <AchievementsPage userAuth={userAuth} onBack={() => navigate("/")} />
+      </RouteShell>
+    ),
+    "wrong-answers": () => (
+      <RouteShell toast={toast} showBack={false}>
+        <WrongAnswersPage userAuth={userAuth} onBack={() => navigate("/")} />
       </RouteShell>
     ),
     reminders: () => (

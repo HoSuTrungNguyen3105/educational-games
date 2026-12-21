@@ -238,6 +238,37 @@ r.post("/:id/submit", optionalAuth, async (req, res) => {
       studentId,
       answers: answers || [],
     });
+    // Sổ câu sai: học sinh đăng nhập nộp bài → câu sai tự vào sổ để ôn.
+    // Best-effort, không chặn kết quả nộp bài.
+    if (req.user?.sub) {
+      try {
+        const full = await assignmentService.getAssignmentResult(req.params.id, studentId, { showCorrectAnswer: true });
+        const detail = full?.detail || full?.submissions?.at(-1)?.detail || [];
+        const assignment = await assignmentService.getAssignmentById(req.params.id).catch(() => null);
+        const col = getCollection("wrong_answers");
+        for (const d of detail) {
+          if (d.isCorrect || !d.question || !d.correctAnswer) continue;
+          const question = String(d.question).slice(0, 1000);
+          const correctAnswer = String(d.correctAnswer).slice(0, 500);
+          const existing = await col.findOne({ userId: studentId, question, correctAnswer });
+          if (existing) {
+            await col.updateOne({ id: existing.id }, {
+              $inc: { count: 1 },
+              $set: { lastAt: new Date(), yourAnswer: String(d.userAnswer || "").slice(0, 500) },
+            });
+          } else {
+            await col.insertOne({
+              id: `wa_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`,
+              userId: studentId, question, correctAnswer,
+              yourAnswer: String(d.userAnswer || "").slice(0, 500),
+              subject: String(assignment?.subject || "").slice(0, 80),
+              source: String(assignment?.title || "Bài tập").slice(0, 120),
+              count: 1, createdAt: new Date(), lastAt: new Date(),
+            });
+          }
+        }
+      } catch (e) { console.warn("[wrong-answers]", e.message); }
+    }
     sendSuccess(res, result);
   } catch (e) { sendError(res, e.message, 400); }
 });

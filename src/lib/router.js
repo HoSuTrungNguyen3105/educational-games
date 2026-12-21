@@ -143,6 +143,7 @@ const ROUTES = [
   { name: "store",        pattern: "/store" },
   { name: "leaderboard",  pattern: "/leaderboard" },
   { name: "achievements", pattern: "/achievements" },
+  { name: "wrong-answers", pattern: "/wrong-answers" },
   { name: "reminders",    pattern: "/reminders" },
   { name: "schedule",     pattern: "/schedule" },
   { name: "attendance",   pattern: "/attendance" },
