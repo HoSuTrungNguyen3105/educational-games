@@ -269,7 +269,8 @@
 
   <!-- ===== START SCREEN ===== -->
   <div class="card" id="screenStart" hidden>
-    <div class="intro">Trang viên Kuroda nằm sâu trong núi tuyết Nagano vừa chứng kiến cái chết của chủ nhân, giữa trận bão lớn nhất thập kỷ cô lập hoàn toàn ngọn núi. Là tân binh vừa tốt nghiệp, đây là hồ sơ đầu tiên cậu được giao — hãy chứng minh mình xứng đáng trước khi cơn bão tan và hung thủ kịp xóa sạch dấu vết.</div>
+    <div class="intro" id="storyIntro">Trang viên Kuroda nằm sâu trong núi tuyết Nagano vừa chứng kiến cái chết của chủ nhân, giữa trận bão lớn nhất thập kỷ cô lập hoàn toàn ngọn núi. Là tân binh vừa tốt nghiệp, đây là hồ sơ đầu tiên cậu được giao — hãy chứng minh mình xứng đáng trước khi cơn bão tan và hung thủ kịp xóa sạch dấu vết.</div>
+    <div class="diff-list" id="storyList"></div>
     <div class="diff-list" id="diffList"></div>
     <button class="cta" id="btnStart">Mở hồ sơ vụ án</button>
   </div>
@@ -368,56 +369,234 @@
 (function(){
   "use strict";
 
-  var SUSPECT_POOL = [
-    {name:'Ông Sato', role:'Quản gia trung thành', color:'#5a6bf0', bio:'Phục vụ gia tộc Kuroda hơn ba mươi năm, thuộc lòng từng hành lang trong trang viên.'},
-    {name:'Bà Yuki', role:'Người giúp việc', color:'#ea63a6', bio:'Mới vào làm chưa đầy một năm, luôn cúi thấp mắt mỗi khi bị hỏi chuyện.'},
-    {name:'Luật sư Tanaka', role:'Cố vấn pháp lý gia tộc', color:'#3f7fe0', bio:'Người duy nhất biết rõ nội dung bản di chúc mới mà ông Kuroda chưa kịp công bố.'},
-    {name:'Cô Hana', role:'Thư ký riêng', color:'#45b45e', bio:'Luôn mang theo cuốn sổ tay, kể cả khi đang bị thẩm vấn.'},
-    {name:'Anh Kenji', role:'Người làm vườn', color:'#f3b63d', bio:'Người duy nhất còn ở ngoài sân khi trận bão tuyết ập tới.'},
-    {name:'Bà Michiko', role:'Chị gái nạn nhân', color:'#9169e0', bio:'Từ lâu đã bất hòa với em trai về quyền thừa kế trang viên.'}
-  ];
-  var WEAPON_POOL = ['Đoản kiếm tanto cổ','Dây đai obi','Rượu sake tẩm độc','Đèn lồng đồng cổ','Búa gỗ nhỏ','Dao rọc giấy washi'];
-  var ROOM_POOL = ['thư phòng','phòng trà đạo','khu vườn Nhật phủ tuyết','phòng ngủ chính','hầm rượu sake','phòng làm việc'];
-  var EVIDENCE_POOL = ['Mảnh vải kimono rách','Dấu giày in trên tuyết','Dấu tay mờ trên khung cửa','Mùi trầm hương lạ','Vết trầy trên sàn gỗ sồi','Bức thư viết bằng mực tàu'];
-  var TIME_PHRASES = ['ngay trước khi cơn bão tuyết ập tới','suốt buổi tối hôm đó trong phòng trà đạo','lúc đèn lồng hành lang phía đông phụt tắt','chỉ vài phút trước khi có tiếng động từ thư phòng'];
-  var EVASIVE_PHRASES = [
-    'Tôi... không nhớ rõ mình đã ở đâu lúc đó.',
-    'Chuyện đó không liên quan gì đến tôi cả, thám tử à.',
-    'Xin thám tử đừng hỏi thêm, tôi mệt rồi.',
-    'Tôi cần thời gian suy nghĩ trước khi trả lời câu này.'
-  ];
-  var DEADEND_PHRASES = [
-    'Dấu vết đã bị tuyết phủ kín, không thể xác định.',
-    'Mẫu vật lẫn quá nhiều bụi gỗ cũ, phòng xét nghiệm bó tay.',
-    'Có quá nhiều người qua lại hành lang này nên manh mối vô giá trị.'
-  ];
-  var VICTIM = 'ông Kuroda Genzo, chủ nhân trang viên';
-  var ALIBI_QUESTION = 'Lúc án mạng xảy ra, anh/chị ở đâu?';
-  var FLAVOR_QA = [
-    {q:'Anh/chị biết gì về mối quan hệ giữa ông Kuroda và người thân trong nhà?', a:'Gia tộc này... có nhiều chuyện không nói ra thì hơn, thám tử à.'},
-    {q:'Đêm đó, trang viên có gì khác thường không?', a:'Tuyết rơi dày hơn mọi khi, và đèn hành lang phía đông cứ chập chờn.'},
-    {q:'Anh/chị nghĩ ai được lợi nhất từ cái chết của ông Kuroda?', a:'Tôi không tiện nói, nhưng nghe đâu di chúc sắp được công bố lại.'},
-    {q:'Anh/chị có nghe thấy âm thanh gì bất thường không?', a:'Hình như có tiếng bước chân trên hành lang gỗ, nhưng tôi tưởng đó là gió.'},
-    {q:'Cảm giác của anh/chị khi nghe tin dữ là gì?', a:'Lạnh toát người. Giống như tuyết ngoài kia vậy.'},
-    {q:'Anh/chị có mâu thuẫn gì với ông Kuroda gần đây không?', a:'Chuyện đó... không liên quan đến vụ án đâu, thám tử à.'},
-    {q:'Anh/chị có thấy ai rời khỏi phòng mình đêm đó không?', a:'Trang viên này rộng lắm, tôi không để ý hết được.'},
-    {q:'Trước khi mất, ông Kuroda có vẻ lo lắng điều gì không?', a:'Ông ấy có nhận vài cuộc gọi lạ trong tuần qua, tôi chỉ biết vậy thôi.'}
-  ];
+  /* ===== CỐT TRUYỆN DẠNG JSON =====
+     Toàn bộ nội dung vụ án nằm trong JSON dưới đây (DEFAULT_STORIES) để
+     chơi offline. Admin sửa/thêm cốt truyện ở trang quản trị
+     "Cốt truyện Kuroda" (lưu vào /api/game-configs/kuroda-stories):
+     khi có mạng game nạp bản trên máy chủ, cache vào localStorage để
+     lần sau mở offline vẫn dùng bản mới. Mỗi cốt truyện gồm:
+     { id, title, intro, victim, alibiQuestion, suspects[{name,role,color,bio}],
+       weapons[], rooms[], evidences[], timePhrases[], evasivePhrases[],
+       deadendPhrases[], flavorQA[{q,a}], prolog[], diffs[{id,label,n,strikes,budgetAdj,desc}] } */
+  var DEFAULT_STORIES = [
+  {
+    "id": "kuroda",
+    "title": "Trang Viên Kuroda",
+    "intro": "Trang viên Kuroda nằm sâu trong núi tuyết Nagano vừa chứng kiến cái chết của chủ nhân, giữa trận bão lớn nhất thập kỷ cô lập hoàn toàn ngọn núi. Là tân binh vừa tốt nghiệp, đây là hồ sơ đầu tiên cậu được giao — hãy chứng minh mình xứng đáng trước khi cơn bão tan và hung thủ kịp xóa sạch dấu vết.",
+    "victim": "ông Kuroda Genzo, chủ nhân trang viên",
+    "alibiQuestion": "Lúc án mạng xảy ra, anh/chị ở đâu?",
+    "suspects": [
+      {
+        "name": "Ông Sato",
+        "role": "Quản gia trung thành",
+        "color": "#5a6bf0",
+        "bio": "Phục vụ gia tộc Kuroda hơn ba mươi năm, thuộc lòng từng hành lang trong trang viên."
+      },
+      {
+        "name": "Bà Yuki",
+        "role": "Người giúp việc",
+        "color": "#ea63a6",
+        "bio": "Mới vào làm chưa đầy một năm, luôn cúi thấp mắt mỗi khi bị hỏi chuyện."
+      },
+      {
+        "name": "Luật sư Tanaka",
+        "role": "Cố vấn pháp lý gia tộc",
+        "color": "#3f7fe0",
+        "bio": "Người duy nhất biết rõ nội dung bản di chúc mới mà ông Kuroda chưa kịp công bố."
+      },
+      {
+        "name": "Cô Hana",
+        "role": "Thư ký riêng",
+        "color": "#45b45e",
+        "bio": "Luôn mang theo cuốn sổ tay, kể cả khi đang bị thẩm vấn."
+      },
+      {
+        "name": "Anh Kenji",
+        "role": "Người làm vườn",
+        "color": "#f3b63d",
+        "bio": "Người duy nhất còn ở ngoài sân khi trận bão tuyết ập tới."
+      },
+      {
+        "name": "Bà Michiko",
+        "role": "Chị gái nạn nhân",
+        "color": "#9169e0",
+        "bio": "Từ lâu đã bất hòa với em trai về quyền thừa kế trang viên."
+      }
+    ],
+    "weapons": [
+      "Đoản kiếm tanto cổ",
+      "Dây đai obi",
+      "Rượu sake tẩm độc",
+      "Đèn lồng đồng cổ",
+      "Búa gỗ nhỏ",
+      "Dao rọc giấy washi"
+    ],
+    "rooms": [
+      "thư phòng",
+      "phòng trà đạo",
+      "khu vườn Nhật phủ tuyết",
+      "phòng ngủ chính",
+      "hầm rượu sake",
+      "phòng làm việc"
+    ],
+    "evidences": [
+      "Mảnh vải kimono rách",
+      "Dấu giày in trên tuyết",
+      "Dấu tay mờ trên khung cửa",
+      "Mùi trầm hương lạ",
+      "Vết trầy trên sàn gỗ sồi",
+      "Bức thư viết bằng mực tàu"
+    ],
+    "timePhrases": [
+      "ngay trước khi cơn bão tuyết ập tới",
+      "suốt buổi tối hôm đó trong phòng trà đạo",
+      "lúc đèn lồng hành lang phía đông phụt tắt",
+      "chỉ vài phút trước khi có tiếng động từ thư phòng"
+    ],
+    "evasivePhrases": [
+      "Tôi... không nhớ rõ mình đã ở đâu lúc đó.",
+      "Chuyện đó không liên quan gì đến tôi cả, thám tử à.",
+      "Xin thám tử đừng hỏi thêm, tôi mệt rồi.",
+      "Tôi cần thời gian suy nghĩ trước khi trả lời câu này."
+    ],
+    "deadendPhrases": [
+      "Dấu vết đã bị tuyết phủ kín, không thể xác định.",
+      "Mẫu vật lẫn quá nhiều bụi gỗ cũ, phòng xét nghiệm bó tay.",
+      "Có quá nhiều người qua lại hành lang này nên manh mối vô giá trị."
+    ],
+    "flavorQA": [
+      {
+        "q": "Anh/chị biết gì về mối quan hệ giữa ông Kuroda và người thân trong nhà?",
+        "a": "Gia tộc này... có nhiều chuyện không nói ra thì hơn, thám tử à."
+      },
+      {
+        "q": "Đêm đó, trang viên có gì khác thường không?",
+        "a": "Tuyết rơi dày hơn mọi khi, và đèn hành lang phía đông cứ chập chờn."
+      },
+      {
+        "q": "Anh/chị nghĩ ai được lợi nhất từ cái chết của ông Kuroda?",
+        "a": "Tôi không tiện nói, nhưng nghe đâu di chúc sắp được công bố lại."
+      },
+      {
+        "q": "Anh/chị có nghe thấy âm thanh gì bất thường không?",
+        "a": "Hình như có tiếng bước chân trên hành lang gỗ, nhưng tôi tưởng đó là gió."
+      },
+      {
+        "q": "Cảm giác của anh/chị khi nghe tin dữ là gì?",
+        "a": "Lạnh toát người. Giống như tuyết ngoài kia vậy."
+      },
+      {
+        "q": "Anh/chị có mâu thuẫn gì với ông Kuroda gần đây không?",
+        "a": "Chuyện đó... không liên quan đến vụ án đâu, thám tử à."
+      },
+      {
+        "q": "Anh/chị có thấy ai rời khỏi phòng mình đêm đó không?",
+        "a": "Trang viên này rộng lắm, tôi không để ý hết được."
+      },
+      {
+        "q": "Trước khi mất, ông Kuroda có vẻ lo lắng điều gì không?",
+        "a": "Ông ấy có nhận vài cuộc gọi lạ trong tuần qua, tôi chỉ biết vậy thôi."
+      }
+    ],
+    "prolog": [
+      "Mùa đông, năm hai mươi hai tuổi.\n\nCậu vừa tốt nghiệp Khoa Tội phạm học của Đại học Tổng hợp Tokyo với tấm bằng loại ưu, mang theo trong ba lô một cuốn sổ tay còn thơm mùi giấy mới và một niềm tin ngây ngô rằng công lý luôn có lời giải.",
+      "Buổi sáng đầu tiên ở Sở Cảnh sát Quận Nagano, cậu được xếp vào phòng của Thanh tra Saeki Ren — người đàn ông trầm lặng với vết sẹo mờ nơi thái dương, chưa từng để lọt một vụ án nào trong hai mươi năm công tác.\n\n\"Tân binh,\" ông ta nói, không ngẩng đầu khỏi tách trà, \"hồ sơ đầu tiên của cậu đang đợi trên bàn.\"",
+      "Đó là một cuộc gọi khẩn từ vùng núi: Trang viên Kuroda — dinh thự cổ của một trong những gia tộc giàu có và bí ẩn nhất Nagano — vừa báo mất liên lạc ngay giữa trận bão tuyết lớn nhất thập kỷ.\n\nChủ nhân trang viên, ông Kuroda Genzo, được tìm thấy đã chết ngay trong chính ngôi nhà của mình.",
+      "Tuyết đã chặn mọi con đường xuống núi. Không xe nào vào được, không ai rời đi được. Tất cả những người có mặt trong trang viên đêm hôm trước — giờ đều là nghi phạm.\n\n\"Một vụ án kín trên núi tuyết,\" Saeki nói, kéo cao cổ áo khoác. \"Đúng kiểu cậu học trong sách, phải không?\"",
+      "Cậu bước vào trang viên Kuroda lúc trời vừa tắt nắng. Đèn lồng giấy washi hắt bóng run rẩy lên những hành lang gỗ sồi cũ kỹ. Đâu đó trong ngôi nhà này, có một người vẫn đang mỉm cười như chưa từng có chuyện gì xảy ra.\n\nSaeki đặt tay lên vai cậu. \"Tôi sẽ không can thiệp. Đây là hồ sơ của cậu, tân binh. Chứng minh cho tôi thấy tấm bằng đó không chỉ để trưng bày.\"",
+      "Trước khi bước vào, cậu lật lại hồ sơ vụ án một lần cuối.\n\nĐộ phức tạp của nó sẽ quyết định cậu phải thận trọng đến mức nào trong từng câu hỏi, từng lượt lục soát — vì ngoài kia, tuyết vẫn đang rơi, và hung thủ chỉ còn chờ cơn bão tan."
+    ],
+    "diffs": [
+      {
+        "id": "easy",
+        "label": "Dễ",
+        "n": 4,
+        "strikes": 4,
+        "budgetAdj": 0,
+        "desc": "4 nghi phạm · thong thả điều tra"
+      },
+      {
+        "id": "medium",
+        "label": "Trung bình",
+        "n": 5,
+        "strikes": 3,
+        "budgetAdj": -1,
+        "desc": "5 nghi phạm · phải tính toán"
+      },
+      {
+        "id": "hard",
+        "label": "Khó",
+        "n": 6,
+        "strikes": 2,
+        "budgetAdj": -2,
+        "desc": "6 nghi phạm · không được phí một lượt nào"
+      }
+    ]
+  }
+];
 
-  var PROLOG = [
-    'Mùa đông, năm hai mươi hai tuổi.\n\nCậu vừa tốt nghiệp Khoa Tội phạm học của Đại học Tổng hợp Tokyo với tấm bằng loại ưu, mang theo trong ba lô một cuốn sổ tay còn thơm mùi giấy mới và một niềm tin ngây ngô rằng công lý luôn có lời giải.',
-    'Buổi sáng đầu tiên ở Sở Cảnh sát Quận Nagano, cậu được xếp vào phòng của Thanh tra Saeki Ren — người đàn ông trầm lặng với vết sẹo mờ nơi thái dương, chưa từng để lọt một vụ án nào trong hai mươi năm công tác.\n\n"Tân binh," ông ta nói, không ngẩng đầu khỏi tách trà, "hồ sơ đầu tiên của cậu đang đợi trên bàn."',
-    'Đó là một cuộc gọi khẩn từ vùng núi: Trang viên Kuroda — dinh thự cổ của một trong những gia tộc giàu có và bí ẩn nhất Nagano — vừa báo mất liên lạc ngay giữa trận bão tuyết lớn nhất thập kỷ.\n\nChủ nhân trang viên, ông Kuroda Genzo, được tìm thấy đã chết ngay trong chính ngôi nhà của mình.',
-    'Tuyết đã chặn mọi con đường xuống núi. Không xe nào vào được, không ai rời đi được. Tất cả những người có mặt trong trang viên đêm hôm trước — giờ đều là nghi phạm.\n\n"Một vụ án kín trên núi tuyết," Saeki nói, kéo cao cổ áo khoác. "Đúng kiểu cậu học trong sách, phải không?"',
-    'Cậu bước vào trang viên Kuroda lúc trời vừa tắt nắng. Đèn lồng giấy washi hắt bóng run rẩy lên những hành lang gỗ sồi cũ kỹ. Đâu đó trong ngôi nhà này, có một người vẫn đang mỉm cười như chưa từng có chuyện gì xảy ra.\n\nSaeki đặt tay lên vai cậu. "Tôi sẽ không can thiệp. Đây là hồ sơ của cậu, tân binh. Chứng minh cho tôi thấy tấm bằng đó không chỉ để trưng bày."',
-    'Trước khi bước vào, cậu lật lại hồ sơ vụ án một lần cuối.\n\nĐộ phức tạp của nó sẽ quyết định cậu phải thận trọng đến mức nào trong từng câu hỏi, từng lượt lục soát — vì ngoài kia, tuyết vẫn đang rơi, và hung thủ chỉ còn chờ cơn bão tan.'
-  ];
+  var STORIES = DEFAULT_STORIES;
+  var storyIdx = 0;
+  var SUSPECT_POOL, WEAPON_POOL, ROOM_POOL, EVIDENCE_POOL, TIME_PHRASES,
+      EVASIVE_PHRASES, DEADEND_PHRASES, VICTIM, ALIBI_QUESTION, FLAVOR_QA,
+      PROLOG, DIFFS;
 
-  var DIFFS = [
-    {id:'easy',   label:'Dễ',        n:4, strikes:4, budgetAdj:0,  desc:'4 nghi phạm · thong thả điều tra'},
-    {id:'medium', label:'Trung bình',n:5, strikes:3, budgetAdj:-1, desc:'5 nghi phạm · phải tính toán'},
-    {id:'hard',   label:'Khó',       n:6, strikes:2, budgetAdj:-2, desc:'6 nghi phạm · không được phí một lượt nào'}
-  ];
+  function validStory(s){
+    return s && typeof s === 'object'
+      && Array.isArray(s.suspects) && s.suspects.length >= 2
+      && s.suspects.every(function(x){ return x && x.name; })
+      && Array.isArray(s.weapons) && s.weapons.length >= 2
+      && Array.isArray(s.rooms) && s.rooms.length >= 1
+      && Array.isArray(s.evidences) && s.evidences.length >= 1
+      && Array.isArray(s.prolog) && s.prolog.length >= 1
+      && Array.isArray(s.diffs) && s.diffs.length >= 1;
+  }
+  function validStories(list){
+    return Array.isArray(list) && list.length >= 1 && list.every(validStory);
+  }
+  function applyStory(idx){
+    storyIdx = Math.min(Math.max(0, idx || 0), STORIES.length - 1);
+    var s = STORIES[storyIdx];
+    SUSPECT_POOL = s.suspects;
+    WEAPON_POOL = s.weapons;
+    ROOM_POOL = s.rooms;
+    EVIDENCE_POOL = s.evidences;
+    TIME_PHRASES = s.timePhrases || [];
+    EVASIVE_PHRASES = s.evasivePhrases || [];
+    DEADEND_PHRASES = s.deadendPhrases || [];
+    VICTIM = s.victim || '';
+    ALIBI_QUESTION = s.alibiQuestion || 'Lúc án mạng xảy ra, anh/chị ở đâu?';
+    FLAVOR_QA = s.flavorQA || [];
+    PROLOG = s.prolog;
+    DIFFS = s.diffs;
+    var introEl = document.getElementById('storyIntro');
+    if (introEl && s.intro) introEl.textContent = s.intro;
+  }
+  applyStory(0);
+
+  /* Nạp cốt truyện admin đã lưu (nếu có mạng), cache lại cho offline. */
+  (function loadRemoteStories(){
+    var CACHE_KEY = 'kuroda:stories:v1';
+    try {
+      var cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (validStories(cached)) { STORIES = cached; applyStory(0); }
+    } catch (e) {}
+    var base = window.EG_API_BASE;
+    if (!base || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
+    fetch(base + '/game-configs/kuroda-stories', { cache: 'no-store' })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){
+        var values = j && j.data && j.data.config ? j.data.config.values : null;
+        var list = values && values.stories;
+        if (!validStories(list)) return;
+        if (JSON.stringify(list) === JSON.stringify(STORIES)) return;
+        STORIES = list;
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify(list)); } catch (e) {}
+        /* Chỉ áp dụng ngay khi chưa vào ván chơi để không đổi dữ liệu giữa chừng. */
+        if (!state) { applyStory(0); buildStoryList(); buildDiffList(); prologIdx = 0; renderProlog(); }
+      })
+      .catch(function(){});
+  })();
 
   var state = null;
 
@@ -465,6 +644,28 @@
   btnSkipProlog.addEventListener('click', finishProlog);
   renderProlog();
 
+  function buildStoryList(){
+    var list = document.getElementById('storyList');
+    if (!list) return;
+    list.innerHTML = '';
+    if (STORIES.length < 2) { list.hidden = true; return; }
+    list.hidden = false;
+    STORIES.forEach(function(s, i){
+      var el = document.createElement('div');
+      el.className = 'diff-card' + (i === storyIdx ? ' active' : '');
+      el.innerHTML = '<b></b><span></span>';
+      el.querySelector('b').textContent = '📖 ' + (s.title || ('Cốt truyện ' + (i + 1)));
+      el.querySelector('span').textContent = (s.suspects ? s.suspects.length : 0) + ' nghi phạm';
+      el.addEventListener('click', function(){
+        applyStory(i);
+        diffChoice = DIFFS[0];
+        buildStoryList();
+        buildDiffList();
+      });
+      list.appendChild(el);
+    });
+  }
+
   function buildDiffList(){
     diffList.innerHTML='';
     DIFFS.forEach(function(d){
@@ -475,6 +676,7 @@
       diffList.appendChild(el);
     });
   }
+  buildStoryList();
   buildDiffList();
 
   function rand(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }

@@ -12,7 +12,8 @@ import { lessonService } from "../services/lessonService.js";
 import { useTemplates } from "../lib/hooks.js";
 import { navigate } from "../lib/router.js";
 import { gameThumbnail, thumbnailForGame } from "../lib/gameThumbnail.js";
-import { OFFLINE_GAME_MANIFEST } from "../games/offline/games-src/manifest.js";
+import { OFFLINE_GAME_MANIFEST, STORY_COLLECTION } from "../games/offline/games-src/manifest.js";
+import { StoryCollectionPicker, STORY_GAMES } from "../components/StoryCollectionPicker.jsx";
 import { hashString, metaForSubject, subjectLabel, tintFor, topicBaseName } from "../lib/subjectMeta.js";
 import GqGameCard from "../components/GqGameCard.jsx";
 import { gamePlayMode } from "../lib/gameMode.js";
@@ -166,6 +167,7 @@ export default function CategoryPage({ onSelectGame, userAuth, hideBottomNav = f
   const [tab, setTab] = useState(readCategoryTab);
   const [subject, setSubject] = useState(ALL_SUBJECTS);
   const [query, setQuery] = useState("");
+  const [storyPickerOpen, setStoryPickerOpen] = useState(false);
   const [activeTopic, setActiveTopic] = useState(null); // topic object | null
   const [lessonsBySubject, setLessonsBySubject] = useState(null); // Map | null
   const templates = useTemplates();
@@ -366,7 +368,21 @@ export default function CategoryPage({ onSelectGame, userAuth, hideBottomNav = f
               />
             ) : (
               <div className="gq-grid cat-games">
-                {relaxGamesForTab.map((g) => (
+                {!query.trim() && (
+                  <GqGameCard
+                    key={STORY_COLLECTION.id}
+                    name={STORY_COLLECTION.name}
+                    icon={STORY_COLLECTION.icon}
+                    thumb={thumbnailForGame(STORY_GAMES[0])}
+                    tint={STORY_COLLECTION.tint}
+                    badge="Offline"
+                    note={STORY_COLLECTION.tag}
+                    play={() => setStoryPickerOpen(true)}
+                  />
+                )}
+                {relaxGamesForTab
+                  .filter((g) => query.trim() || g.collection !== STORY_COLLECTION.id)
+                  .map((g) => (
                   <GqGameCard
                     key={g.id}
                     name={g.name}
@@ -380,6 +396,7 @@ export default function CategoryPage({ onSelectGame, userAuth, hideBottomNav = f
                 ))}
               </div>
             )}
+            <StoryCollectionPicker open={storyPickerOpen} onClose={() => setStoryPickerOpen(false)} />
           </section>
         ) : error ? (
           <ErrorState title="Không tải được danh mục" subtitle={error} onRetry={() => setReloadKey((k) => k + 1)} />
