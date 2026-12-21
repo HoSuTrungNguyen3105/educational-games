@@ -1225,6 +1225,25 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   // Tổng số trò chơi đang chờ bé (học tập + thư giãn + nhập vai) cho câu chào.
   const gameCount = visibleGames.length + OFFLINE_GAMES.length + 1;
 
+  /* Game đề xuất trong bong bóng chào cho KHÁCH chưa đăng nhập: bốc 4 game
+     có ảnh bìa từ pool sẵn có, xoay theo ngày để mỗi hôm một bộ khác —
+     bấm là chơi ngay, không cần đăng nhập. Ưu tiên trộn online + offline. */
+  const guestFeatured = useMemo(() => {
+    if (userAuth?.user) return [];
+    const withThumb = searchPool.filter((c) => c.thumb && c.name);
+    if (!withThumb.length) return searchPool.slice(0, 4);
+    const daySeed = Math.floor(Date.now() / 86400000);
+    const picked = [];
+    const used = new Set();
+    for (let i = 0; picked.length < 4 && i < withThumb.length * 2; i++) {
+      const c = withThumb[(daySeed * 7 + i * 13) % withThumb.length];
+      if (used.has(c.key)) continue;
+      used.add(c.key);
+      picked.push(c);
+    }
+    return picked;
+  }, [searchPool, userAuth?.user]);
+
   /* Tên để gọi ở lời chào + chip hồ sơ: tên ĐẦY ĐỦ của tài khoản đang đăng
    * nhập. kidSettings.name nằm trong localStorage của MÁY, không đổi theo tài
    * khoản, nên chỉ dùng làm dự phòng — nếu không thì đăng nhập tài khoản B mà
@@ -1430,6 +1449,9 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
               )}
               {/* Xu/Sao: pill trắng chứa icon + giá trị dạng chữ như ảnh mẫu
                   (trước đây là nút icon + huy hiệu số nhỏ ở góc). */}
+              {/* Xu/Sao chỉ hiện khi đã đăng nhập — khách chưa có ví,
+                  hiện 0/0 chỉ gây rối (Nguyên 2026-12-21). */}
+              {userAuth?.user && (<>
               <button className="gq-wallet" onClick={() => goTo("/my-coins")} aria-label={`Xu: ${userCoins}`} title="Xu của bé">
                 <span className="gq-wallet__ico gq-wallet__ico--coin" aria-hidden="true"><Coins className="w-4 h-4" /></span>
                 <span className="gq-wallet__val">{userAuth?.user && !walletLoaded ? "…" : shortCount(userCoins)}</span>
@@ -1438,6 +1460,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
                 <span className="gq-wallet__ico gq-wallet__ico--star" aria-hidden="true"><Star className="w-4 h-4" fill="currentColor" /></span>
                 <span className="gq-wallet__val">{userAuth?.user && !walletLoaded ? "…" : shortCount(userStars)}</span>
               </button>
+              </>)}
               <button
                 className={`gq-iconbtn ${soundOn ? "" : "gq-iconbtn--on"}`}
                 onClick={toggleSound}
@@ -1492,7 +1515,9 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
             <p className="gq-hero__ask">
               {games === null
                 ? "Đô đang mời trò chơi ra đây rồi…"
-                : <>Hôm nay có <b className="gq-hero__count">{gameCount}</b> trò chơi đang chờ {userAuth?.user ? "bé đó" : "bạn"}!</>}
+                : userAuth?.user
+                  ? <>Hôm nay có <b className="gq-hero__count">{gameCount}</b> trò chơi đang chờ bé đó!</>
+                  : <><b className="gq-hero__count">{gameCount} trò chơi</b> vừa học vừa chơi đang chờ bạn khám phá!</>}
             </p>
             {/* Dải ruy-băng vàng dưới lời chào: đã đăng nhập thì gọi tên thú
                 cưng (bạn đồng hành của bé, tên đổi theo hồ sơ thú cưng);
@@ -1506,7 +1531,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
               ) : (
                 <p className="gq-hero__ribbon">
                   <span aria-hidden="true">🎓</span>{" "}
-                  <span>Cùng khám phá và học thật vui nhé!</span>
+                  <span>Chơi thử ngay không cần đăng nhập — đăng nhập để lưu xu, sao và cúp nhé!</span>
                 </p>
               )}
               {/* Chưa đăng nhập thì không chào ai cả — tên bé trong kidSettings là của
@@ -1515,6 +1540,16 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
                 <button className="gq-hero__login" onClick={onUserLogin}>Hãy đăng nhập</button>
               )}
             </div>
+            {!userAuth?.user && guestFeatured.length > 0 && (
+              <div className="gq-hero__featured" aria-label="Trò chơi đề xuất cho bạn">
+                <p className="gq-hero__featured-t">⭐ Được các bạn nhỏ yêu thích — bấm là chơi ngay:</p>
+                <div className="gq-hero__featured-grid">
+                  {guestFeatured.map(({ key, ...card }) => (
+                    <HomeGameCard key={key} {...card} />
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
           {/* Nhân vật của chính bé (body theo bộ đồ đã lưu) đứng cạnh
               bong bóng chào — chỉ hiện khi đã đăng nhập. */}
@@ -1571,12 +1606,23 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
               <span className="gq-play__chev" aria-hidden="true"><ChevronRight className="w-5 h-5" /></span>
             </button>
           )}
+          {/* Cúp cần tài khoản nên khách không thấy; thay bằng nút Đăng
+              nhập để hàng nút vẫn cân đối 3 nút (Nguyên 2026-12-21). */}
+          {!userAuth?.user && (
+            <button className="gq-play gq-play--learn" onClick={onUserLogin}>
+              <span className="gq-play__ico" aria-hidden="true"><LogIn className="w-6 h-6" /></span>
+              <span className="gq-play__lbl">Đăng nhập</span>
+              <span className="gq-play__chev" aria-hidden="true"><ChevronRight className="w-5 h-5" /></span>
+            </button>
+          )}
+          {userAuth?.user && (
           <button className="gq-play gq-play--cup" onClick={() => goTo("/achievements")}>
             <span className="gq-play__ico" aria-hidden="true"><Trophy className="w-6 h-6" /></span>
             <span className="gq-play__lbl">Cúp</span>
             {pendingTaskCount > 0 && <span className="gq-play__dot" aria-label={`${pendingTaskCount} nhiệm vụ`} />}
             <span className="gq-play__chev" aria-hidden="true"><ChevronRight className="w-5 h-5" /></span>
           </button>
+          )}
           <button className="gq-play gq-play--code" onClick={() => setShowCodeModal(true)}>
             <span className="gq-play__ico" aria-hidden="true"><Ticket className="w-6 h-6" /></span>
             <span className="gq-play__lbl">Nhập mã</span>
