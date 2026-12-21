@@ -76,6 +76,10 @@ export function ManagementTable({ title, count, data, error, onRetry, emptyLabel
               onRangeChange={serverPager.onRangeChange}
               onPrevPage={serverPager.onPrevPage}
               onNextPage={serverPager.onNextPage}
+              page={serverPager.page}
+              totalPages={serverPager.totalPages}
+              hasPrev={serverPager.hasPrev}
+              hasNext={serverPager.hasNext}
               disabled={serverPager.disabled}
             />
           )}
@@ -84,6 +88,7 @@ export function ManagementTable({ title, count, data, error, onRetry, emptyLabel
               from={pager.from} to={pager.to} total={pager.total}
               canPrev={pager.canPrev} canNext={pager.canNext}
               onPrev={pager.prev} onNext={pager.next}
+              page={pager.page} totalPages={pager.pageCount}
             />
           )}
         </div>

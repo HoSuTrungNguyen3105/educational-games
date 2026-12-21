@@ -44,6 +44,7 @@ export function useCrudList(options) {
   // phía server (trả { items, total }); fetchList trả mảng thuần (chế độ
   // cũ) → total = null và trang tự dùng items.length như trước.
   const [total, setTotal] = useState(null);
+  const [pagination, setPagination] = useState(null);
   const [error, setError] = useState(null);
   const [form, setForm] = useState({ ...options.emptyForm });
   const [editingId, setEditingId] = useState(null);
@@ -67,9 +68,13 @@ export function useCrudList(options) {
       if (Array.isArray(res)) {
         setItems(res);
         setTotal(null);
+        setPagination(null);
       } else {
         setItems(res?.items ?? []);
         setTotal(typeof res?.total === "number" ? res.total : null);
+        // Pagination theo hợp đồng chung (next/prev/số trang) nếu service
+        // trả kèm — trang dùng normalizePagination để đọc một kiểu duy nhất.
+        setPagination(res?.pagination ?? null);
       }
     } catch (e) {
       setError(e.message || "Lỗi tải dữ liệu");
@@ -174,7 +179,7 @@ export function useCrudList(options) {
   }, [askConfirm, load]);
 
   return {
-    items, total, error, load,
+    items, total, pagination, error, load,
     form, setField, editingId, saving, modalOpen,
     openCreate, openEdit, closeModal, submit,
     confirmProps, askRemove, askRemoveAll,

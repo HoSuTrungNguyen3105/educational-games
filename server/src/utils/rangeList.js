@@ -77,13 +77,15 @@ export function sliceRange(items, range) {
  */
 export function sendRangedList(res, data, range, total, msg = "success", extraPagination = null) {
   const size = Math.max(1, range.to - range.from + 1);
+  // buildPagination tự suy current_page/has_prev/has_next/prev_page/
+  // next_page/from/to/count theo hợp đồng chung (response.js).
   const pagination = buildPagination({
-    page: Math.floor((range.from - 1) / size) + 1,
     perPage: size,
     total,
+    from: range.from,
+    to: Math.min(range.to, total),
+    count: Array.isArray(data) ? data.length : undefined,
   });
-  pagination.from = range.from;
-  pagination.to = range.to;
   if (extraPagination) Object.assign(pagination, extraPagination);
   return res.json({
     status: true,

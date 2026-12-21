@@ -27,6 +27,10 @@ export function useRangePager(totalItems, pageSize = 10) {
     fromRecord: total === 0 ? 1 : range.from,
     toRecord: Math.min(range.to, total),
     totalItems: total,
+    page: safePage,
+    totalPages,
+    hasPrev: safePage > 1,
+    hasNext: safePage < totalPages,
     onRangeChange: (from) =>
       setPage(Math.max(1, Math.min(totalPages, Math.ceil((Number(from) || 1) / pageSize)))),
     onPrevPage: () => setPage((p) => Math.max(1, p - 1)),
