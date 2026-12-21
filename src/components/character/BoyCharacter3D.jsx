@@ -22,6 +22,11 @@ import { glbUrlsFor } from "../../config/character3d.js";
 // Đoạn vẫy tay bắt đầu ở frame 49/96 của clip 4 giây ≈ 2,04 giây.
 const WAVE_START = 2.0;
 
+/* Slug đã tải lỗi trong phiên này: không gọi lại nữa. Trước đây mỗi
+ * lần component mount lại thử raw + jsDelivr, file thiếu (vd
+ * body-farmer.glb) thành chuỗi 404 lặp trong Network. */
+const failedSlugs = new Set();
+
 export default function BoyCharacter3D({ slug = "body", rotY = 0, posX = 0, faceDir = 0, motion = "idle", onError }) {
   const hostRef = useRef(null);
   const actionRef = useRef(null);
@@ -87,6 +92,7 @@ export default function BoyCharacter3D({ slug = "body", rotY = 0, posX = 0, face
         posGroup.add(shadow);
         let spinGroup = null;
 
+        if (failedSlugs.has(slug)) throw new Error("Mô hình 3D này chưa tải được trong phiên này");
         const loader = new GLTFLoader();
         let gltf = null;
         let lastErr = null;
@@ -98,7 +104,10 @@ export default function BoyCharacter3D({ slug = "body", rotY = 0, posX = 0, face
             lastErr = err;
           }
         }
-        if (!gltf) throw lastErr || new Error("Không tải được mô hình 3D");
+        if (!gltf) {
+          failedSlugs.add(slug);
+          throw lastErr || new Error("Không tải được mô hình 3D");
+        }
         if (disposed) return;
 
         spinGroup = new THREE.Group();
