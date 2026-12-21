@@ -143,16 +143,16 @@ export function useCrudList(options) {
   }, []);
 
   const askRemove = useCallback((item) => {
-    const { onRemove, removeTitle, messages = {}, showToast } = optsRef.current;
+    const { onRemove, removeTitle, removeMessage, removedMessage, messages = {}, showToast } = optsRef.current;
     askConfirm({
       title: removeTitle || "Xóa",
-      message: `Xóa "${describeOf(item)}"?`,
+      message: removeMessage ? removeMessage(item) : `Xóa "${describeOf(item)}"?`,
       confirmLabel: "Xóa",
       danger: true,
       onConfirm: async () => {
         try {
-          await onRemove(item);
-          showToast?.(messages.removed || "Đã xóa", "success");
+          const result = await onRemove(item);
+          showToast?.(removedMessage ? removedMessage(item, result) : (messages.removed || "Đã xóa"), "success");
           load();
         } catch (e) {
           showToast?.(e.message || "Lỗi xóa", "error");

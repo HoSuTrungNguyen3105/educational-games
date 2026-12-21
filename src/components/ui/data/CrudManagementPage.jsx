@@ -85,6 +85,8 @@ export function CrudManagementPage({
     validate,
     describe,
     removeTitle,
+    removeMessage,
+    removedMessage,
     messages,
     showToast,
   });
@@ -133,6 +135,34 @@ export function CrudManagementPage({
     if (!onBulkRemoveAll) return;
     runBulk(() => onBulkRemoveAll());
   };
+  // Hành động hàng loạt ngoài xoá (vd đổi trạng thái): mỗi action nhận
+  // ids theo lô, kết quả báo qua formatResult riêng hoặc mặc định.
+  const bulkActionDefs = (bulkActions || []).map((a) => ({
+    key: a.key,
+    label: a.label,
+    confirmTitle: a.confirmTitle,
+    confirmMessage: a.confirmMessage,
+    onAction: () => {
+      if (!sel.count) return;
+      setBulkDeleting(true);
+      bulkInChunks(sel.selected, (ids) => a.onAction(ids))
+        .then((r) => {
+          if (a.formatResult) {
+            const out = a.formatResult(r);
+            if (out) showToast(out.message ?? out, out.type);
+          } else {
+            const parts = [];
+            if (r.updated?.length) parts.push(`Đã cập nhật ${r.updated.length} ${itemLabel}`);
+            if (r.failed?.length) parts.push(`${r.failed.length} không thực hiện được`);
+            showToast(parts.join("; ") || "Không có gì thay đổi", r.failed?.length && !r.updated?.length ? "error" : undefined);
+          }
+          sel.clear();
+          load();
+        })
+        .catch((err) => showToast(err.message || "Không thể cập nhật hàng loạt", "error"))
+        .finally(() => setBulkDeleting(false));
+    },
+  }));
 
   // Đồng bộ page/từ khoá mới nhất vào ref cho fetchList đọc (effect này
   // khai trước effect nạp lại bên dưới nên ref luôn kịp cập nhật).
@@ -160,6 +190,17 @@ export function CrudManagementPage({
     load();
   }, [clientMode, pager.page, debouncedQuery, load]);
 
+  // Bộ lọc/sắp xếp ngoài (deps) đổi → về trang 1 và nạp lại với cấu hình mới.
+  const depsFirstRef = useRef(true);
+  useEffect(() => {
+    if (!deps) return;
+    if (depsFirstRef.current) { depsFirstRef.current = false; return; }
+    pagerRef.current = { ...pagerRef.current, page: 1 };
+    pager.setPage(1);
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps || []);
+
   const pageKeys = (filtered ?? []).map(keyOf);
   const ctx = { items: filtered, total, extra, error, load, openCreate };
   const count = tableCount === "total" ? (total ?? 0)
@@ -180,7 +221,7 @@ export function CrudManagementPage({
         <BulkDeleteBar count={sel.count} itemLabel={itemLabel} deleting={bulkDeleting}
           onDeleteSelected={doBulkRemove}
           onDeleteAll={onBulkRemoveAll ? doBulkRemoveAll : undefined}
-          onClear={sel.clear} />
+          onClear={sel.clear} actions={bulkActionDefs} />
       )}
 
       <ManagementTable
@@ -193,7 +234,7 @@ export function CrudManagementPage({
         error={error && !items ? error : null}
         onRetry={load}
         emptyLabel={query ? (searchEmptyLabel || emptyLabel) : emptyLabel}
-        onCreate={hideCreateInTable ? undefined : openCreate}
+        onCreate={hideCreateInTable ? undefined : (onCreate || openCreate)}
         createLabel={createLabel}
         search={{ value: query, onChange: setQuery, placeholder: searchPlaceholder || "Tìm kiếm" }}
         onRemoveAll={onRemoveAll && items && items.length > 0
@@ -215,7 +256,7 @@ export function CrudManagementPage({
             description={cardValue(card.description, item, idx)}
             media={cardValue(card.media, item, idx)}
             meta={cardValue(card.meta, item, idx) ?? `Thứ tự: ${idx}`}
-            onEdit={() => openEdit(item)}
+            onEdit={() => (onEditItem ? onEditItem(item) : openEdit(item))}
             onRemove={() => askRemove(item)}
             extra={card.extra
               ? cardValue(card.extra, item, idx)
@@ -239,12 +280,13 @@ export function CrudManagementPage({
             <td className="px-5 py-3">
               {actions === "text" ? (
                 <div className="flex items-center justify-end gap-2">
-                  <button onClick={() => openEdit(item)} className="text-xs font-semibold text-ticket hover:underline">Sửa</button>
+                  <button onClick={() => (onEditItem ? onEditItem(item) : openEdit(item))} className="text-xs font-semibold text-ticket hover:underline">Sửa</button>
                   <button onClick={() => askRemove(item)} className="text-xs font-semibold text-red-400 hover:underline">Xóa</button>
                 </div>
               ) : (
                 <div className="flex items-center justify-end gap-2">
-                  <IconButton title="Chỉnh sửa" onClick={() => openEdit(item)}><Pencil /></IconButton>
+                  {rowActions ? rowActions(item) : null}
+                  <IconButton title="Chỉnh sửa" onClick={() => (onEditItem ? onEditItem(item) : openEdit(item))}><Pencil /></IconButton>
                   <IconButton title="Xóa" tone="danger" onClick={() => askRemove(item)}><Trash2 /></IconButton>
                 </div>
               )}
@@ -253,12 +295,14 @@ export function CrudManagementPage({
         )}
       />
 
+      {afterTable ? (typeof afterTable === "function" ? afterTable(ctx) : afterTable) : null}
+
       {renderForm
         ? (modalOpen ? renderForm({ form, setField, editingId, saving, submit, closeModal, error }) : null)
-        : (
+        : fields ? (
           <FormModal open={modalOpen} title={formTitle || title} fields={fields} values={form} onChange={setField}
             onSubmit={submit} onClose={closeModal} error={error} saving={saving} editId={editingId} />
-        )}
+        ) : null}
 
       <ConfirmModal {...confirmProps} />
     </div>
