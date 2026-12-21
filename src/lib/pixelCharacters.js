@@ -62,6 +62,16 @@ function sprite2d(id, name, kind) {
   };
 }
 
+
+/* Nhân vật mới 21/12 đóng gói local trong app (public/sprites/characters)
+ * vì push qua API chỉ nhận text — sheet bọc base64 trong .svg. */
+function localSprite2d(id, name, kind) {
+  return {
+    id, name, dir: id, kind, rendering: "auto",
+    bases: [`${import.meta.env.BASE_URL}sprites/characters/${id}/`],
+  };
+}
+
 export const PIXEL_CHARACTERS = [
   {
     id: "star_mascot",
@@ -109,6 +119,8 @@ export const PIXEL_CHARACTERS = [
   sprite2d("vampire_v3", "Vampire", "avatar"),
   sprite2d("werewolf_v3", "Werewolf", "avatar"),
   sprite2d("witch_v3", "Witch", "avatar"),
+  localSprite2d("ninja_v3", "Ninja", "avatar"),
+  localSprite2d("wizard_v3", "Pháp sư", "avatar"),
   sprite2d("astrobun", "Thỏ Vũ Trụ", "pet"),
   sprite2d("cat", "Mèo", "pet"),
   sprite2d("dog", "Chó", "pet"),
@@ -145,6 +157,7 @@ export const PIXEL_FACE_Y = {
   robot_v3: 0.375, samurai_v3: 0.38, santa_v3: 0.375, scientist_v3: 0.375,
   skeleton_v3: 0.375, snowman_v3: 0.36, superman_v3: 0.39, teacher_v3: 0.385,
   vampire_v3: 0.375, werewolf_v3: 0.405, witch_v3: 0.40,
+  ninja_v3: 0.36, wizard_v3: 0.36,
 };
 
 /* ── MÃ SỐ NHÂN VẬT cho API hồ sơ ─────────────────────────────────────
@@ -153,7 +166,7 @@ export const PIXEL_FACE_Y = {
  * độ (0 = 2D hiện tại, 1 = 2D Bản 3). Người dùng mở API ra chỉ thấy số,
  * chỉ dev tra bảng này mới hiểu. Mã gán CỐ ĐỊNH theo nhân vật — thêm
  * nhân vật mới thì cấp mã tiếp theo của dải, TUYỆT ĐỐI không đổi mã cũ:
- *   1 = Sao Vàng · 101–141 = avatar Bản 3 · 201–213 = pet Bản 3.
+ *   1 = Sao Vàng · 101–145 = avatar Bản 3 · 201–213 = pet Bản 3.
  * Bảng phía server (`CHARACTER_CODES` trong server/src/lib/
  * outfitCatalog.js) phải khớp từng dòng với bảng này. */
 export const PIXEL_CHARACTER_CODES = {
@@ -169,6 +182,7 @@ export const PIXEL_CHARACTER_CODES = {
   santa_v3: 133, scientist_v3: 134, skeleton_v3: 135, snowman_v3: 136,
   superman_v3: 137, teacher_v3: 138, vampire_v3: 139, werewolf_v3: 140,
   witch_v3: 141,
+  ninja_v3: 142, wizard_v3: 143,
   astrobun: 201, cat: 202, dog: 203, dracat: 204, dragon: 205,
   fox: 206, hamster: 207, jelly: 208, kitsune: 209, nebula: 210,
   panda: 211, rabbit: 212, slime: 213,
