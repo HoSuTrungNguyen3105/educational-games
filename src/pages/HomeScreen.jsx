@@ -1322,7 +1322,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   return (
     <div className="gq-home" style={homeBgUrl ? {
       backgroundImage: `url(${homeBgUrl})`,
-      backgroundSize: "100% auto", backgroundPosition: "center top", backgroundAttachment: "fixed", backgroundRepeat: "no-repeat",
+      backgroundSize: "cover", backgroundPosition: "center top", backgroundAttachment: "fixed", backgroundRepeat: "no-repeat",
     } : undefined}>
       {/* Banner thông báo ngang trên cùng kiểu GitHub (trên header):
           vào home có thông báo là hiện luôn, đã đọc vẫn hiện không mất. */}
