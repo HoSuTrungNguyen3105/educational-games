@@ -1810,14 +1810,14 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
 
         {/* ─────────── 2. GAME THƯ GIÃN (OFFLINE) ─────────── */}
         <section className="gq-sect" id="offline-section">
-          <HomeSectionHead icon={<Gamepad2 className="w-5 h-5 text-violet-500" />} title="Game thư giãn" count={offlineCards.length} sub={showAllOffline ? "Chơi không cần mạng · tiến độ lưu trên máy" : `Xem trước ${PREVIEW_GAMES} game · chơi không cần mạng`} onSeeAll={() => goTo("/categories")} />
+          <HomeSectionHead icon={<Gamepad2 className="w-5 h-5 text-violet-500" />} title="Game thư giãn" count={offlineDisplayCards.length} sub={showAllOffline ? "Chơi không cần mạng · tiến độ lưu trên máy" : `Xem trước ${PREVIEW_GAMES} game · chơi không cần mạng`} onSeeAll={() => goTo("/categories")} />
           <HomeRail dataRail="offline">
             {(showAllOffline ? offlineDisplayCards : offlineDisplayCards.slice(0, PREVIEW_GAMES)).map(({ key, ...card }) => <HomeGameCard key={key} {...card} />)}
           </HomeRail>
-          {offlineCards.length > PREVIEW_GAMES && (
+          {offlineDisplayCards.length > PREVIEW_GAMES && (
             <div className="flex justify-center mt-3">
               <button onClick={() => setShowAllOffline((v) => !v)} className="gq-more">
-                {showAllOffline ? "Thu gọn ▲" : `Xem tất cả ${offlineCards.length} game thư giãn ▼`}
+                {showAllOffline ? "Thu gọn ▲" : `Xem tất cả ${offlineDisplayCards.length} game thư giãn ▼`}
               </button>
             </div>
           )}

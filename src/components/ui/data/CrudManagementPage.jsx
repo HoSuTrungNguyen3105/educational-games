@@ -51,7 +51,9 @@ export function CrudManagementPage({
   mode = "server", fetchPaged, fetchAll, filterItem,
   fields, emptyForm, renderForm, onSave, onRemove,
   onRemoveAll, removeAllLabel, onBulkRemove, onBulkRemoveAll, formatBulkResult,
-  toForm, idOf, validate, describe, removeTitle, messages, actions = "icon",
+  toForm, idOf, validate, describe, removeTitle, removeMessage, removedMessage,
+  messages, actions = "icon", actionsHeader, rowClassName, rowActions,
+  onCreate, onEditItem, bulkActions, deps, afterTable,
   columns, card, emptyLabel, searchEmptyLabel,
   perPage = 10, showToast,
 }) {
