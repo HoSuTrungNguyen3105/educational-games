@@ -18,10 +18,17 @@
  *   2) `fallbackBase` của từng nhân vật (raw GitHub của repo forge) —
  *      để nhân vật hiện lên ngay cả khi chưa chép file vào EduPlay.
  *
- * Thêm nhân vật mới = thêm 1 dòng vào PIXEL_CHARACTERS ở đây + thêm id
- * vào allowlist ở `dressUpAvatarData.js` (bản client) và
- * `server/src/lib/outfitCatalog.js` (bản server) — thiếu một trong ba
- * chỗ là lựa chọn pixel không lưu được vào hồ sơ.
+ * Thêm nhân vật mới = thêm 1 dòng vào PIXEL_CHARACTERS ở đây + cấp mã
+ * số ở PIXEL_CHARACTER_CODES (dưới) và đúng mã đó ở CHARACTER_CODES
+ * trong `server/src/lib/outfitCatalog.js` — thiếu một chỗ là lựa chọn
+ * nhân vật không lưu được vào hồ sơ.
+ *
+ * Phía forge, nhân vật được quản lí bằng tầng manager của repo
+ * agent-sprite-forge_clone (`python -m manager validate/index/
+ * export-eduplay`, catalog ở `catalog/characters.index.json`).
+ * Giáo viên/admin chạy thử + kiểm tra kho nhân vật ngay trên web ở
+ * Avatar → tab "Mô phỏng & kiểm tra" (SpriteCharacterStudio), trình
+ * chiếu trên lớp ở Công cụ lớp học → tab "Nhân vật".
  */
 
 const BASE = (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.BASE_URL) || "/";
