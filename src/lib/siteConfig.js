@@ -20,7 +20,7 @@ const FALLBACK = {
     bannerEnabled: false, bannerImageUrl: "", bannerTitle: "",
     bannerSubtitle: "", bannerLinkUrl: "",
     parentBannerEnabled: false, parentBannerImageUrl: "", parentBannerTitle: "",
-    parentBannerSubtitle: "", parentBannerLinkUrl: "", registrationOpen: true,
+    parentBannerSubtitle: "", parentBannerLinkUrl: "", registrationOpen: true, homeBackground: "school",
   },
   maintenance: { enabled: false, message: "", until: "" },
 };
@@ -57,6 +57,7 @@ function normalize(cfg) {
       parentBannerLinkUrl: String(site.parentBannerLinkUrl || "").trim(),
       // Mặc định MỞ — chỉ khóa khi server trả đúng false.
       registrationOpen: site.registrationOpen !== false,
+      homeBackground: String(site.homeBackground || "school").trim() || "school",
     },
     maintenance: {
       enabled: mt.enabled === true,
@@ -112,7 +113,7 @@ export function subscribeSiteConfig(fn) {
 export function loadSiteConfig({ force = false } = {}) {
   if (inflight && !force) return inflight;
   inflight = systemService
-    .publicConfig()
+    .publicConfig({ fresh: force })
     .then((cfg) => {
       inflight = null;
       state = normalize(cfg);

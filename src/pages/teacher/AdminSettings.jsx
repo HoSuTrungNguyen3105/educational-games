@@ -425,6 +425,32 @@ export default function AdminSettings({ user, showToast }) {
   }
 
   /**
+   * Ảnh nền trang chủ: bấm chọn là gửi API lưu ngay (không chờ nút
+   * "Lưu cấu hình" ở đầu thẻ — nút đó nằm ngoài màn hình khi cuộn xuống
+   * lưới ảnh nên admin chọn xong tưởng đã áp dụng mà home không đổi).
+   * Chỉ gửi đúng 2 khoá nền để không ghi đè các ô cấu hình đang sửa dở;
+   * lỗi thì trả lại lựa chọn cũ + toast báo rõ.
+   */
+  const saveHomeBackground = async (value, label) => {
+    if (!canEdit || cfgSaving || !cfg) return
+    const prev = cfg.site.homeBackground
+    patchCfg((c) => { c.site.homeBackground = value; return c })
+    setCfgSaving(true)
+    try {
+      const r = await systemService.saveConfig({ site: { homeBackground: value, homeBackgroundVersion: 1 } })
+      const applied = r.config?.site?.homeBackground || value
+      patchCfg((c) => { c.site.homeBackground = applied; c.site.homeBackgroundVersion = 1; return c })
+      // Làm tươi cấu hình công khai (bỏ cache GET) để home nhận nền mới ngay.
+      await loadSiteConfig({ force: true })
+      showToast?.(`Đã áp dụng ảnh nền “${label}” — trang chủ nhận ngay`)
+      loadLogs(logPage)
+    } catch (e) {
+      patchCfg((c) => { c.site.homeBackground = prev; return c })
+      showToast?.(e.message || 'Không lưu được ảnh nền', 'error')
+    } finally { setCfgSaving(false) }
+  }
+
+  /**
    * Bật/tắt Trợ lý AI. Server giữ cờ này ở system_config (ai.enabled) nên mọi thiết bị
    * dùng chung; TẮT là mọi tính năng AI báo "đang được cấu hình, chưa sử dụng được".
    */
@@ -1088,12 +1114,12 @@ export default function AdminSettings({ user, showToast }) {
               <div className="border-t border-ink/10 pt-3">
                 <div className="text-sm text-ink font-medium">Ảnh nền trang chủ</div>
                 <div className="text-[11px] text-[#8A7C63] leading-snug max-w-md mb-2">
-                  Chọn ảnh thiên nhiên/chủ đề làm nền trang chủ học sinh, dán link ảnh riêng, hoặc tắt nền. Bấm Lưu cấu hình ở trên để áp dụng.
+                  Chọn ảnh thiên nhiên/chủ đề làm nền trang chủ học sinh, dán link ảnh riêng, hoặc tắt nền. Bấm vào ảnh là gửi lưu và áp dụng ngay cho trang chủ.
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[["school","Trường học cầu vồng (mặc định)"],["forest","Rừng cổ tích"],["hills","Đồi cỏ nắng"],["rainbow","Vườn cầu vồng"],["night","Đêm sao"],["sunmoon","Mặt trời & Mặt trăng"],["island","Đảo biển"],["volcano","Hoàng hôn núi lửa"],["alien","Hành tinh lạ"],["snow","Đồng tuyết"],["desert","Sa mạc ốc đảo"],["undersea","Đáy biển"],["waterfall","Thác nước"]].map(([id,name]) => (
                     <button key={id} type="button" disabled={!canEdit || cfgSaving}
-                      onClick={() => patchCfg((c) => { c.site.homeBackground = id; return c })}
+                      onClick={() => saveHomeBackground(id, name)} aria-pressed={cfg.site.homeBackground === id}
                       className={`rounded-xl overflow-hidden border-2 text-left transition ${cfg.site.homeBackground === id ? "border-emerald-500 ring-2 ring-emerald-200" : "border-ink/10 hover:border-gold/60"}`}>
                       <img src={id === "school" ? `${import.meta.env.BASE_URL}cd961dc9-a056-4831-9e6a-cb62ccbada3f.png` : `${import.meta.env.BASE_URL}home-bg/${id}.svg`} alt={name} className="w-full aspect-video object-cover" loading="lazy" />
                       <span className="block px-2 py-1 text-xs text-ink">{name}{cfg.site.homeBackground === id ? " ✓ đang dùng" : ""}</span>
@@ -1105,10 +1131,19 @@ export default function AdminSettings({ user, showToast }) {
                     <span className={label}>Hoặc link ảnh tuỳ chỉnh (https://…)</span>
                     <Input value={/^https:\/\//.test(cfg.site.homeBackground || "") ? cfg.site.homeBackground : ""} disabled={!canEdit}
                       placeholder="https://…/anh-nen.jpg"
-                      onChange={(v) => patchCfg((c) => { c.site.homeBackground = v.trim() || "school"; return c })} maxLength={500} />
+                      onChange={(v) => patchCfg((c) => { c.site.homeBackground = v; return c })} maxLength={500} />
                   </label>
                   <button type="button" disabled={!canEdit || cfgSaving}
-                    onClick={() => patchCfg((c) => { c.site.homeBackground = "none"; return c })}
+                    onClick={() => {
+                      const v = String(cfg.site.homeBackground || '').trim()
+                      if (!/^https:\/\/[^\s]+$/.test(v)) { showToast?.('Link ảnh phải bắt đầu bằng https://', 'error'); return }
+                      saveHomeBackground(v, 'link tuỳ chỉnh')
+                    }}
+                    className="px-3 py-2 rounded-lg border text-sm border-emerald-500 text-emerald-700 bg-emerald-50 disabled:opacity-50">
+                    {cfgSaving ? 'Đang lưu…' : 'Áp dụng link'}
+                  </button>
+                  <button type="button" disabled={!canEdit || cfgSaving}
+                    onClick={() => saveHomeBackground("none", "Không nền")} aria-pressed={cfg.site.homeBackground === "none"}
                     className={`px-3 py-2 rounded-lg border text-sm ${cfg.site.homeBackground === "none" ? "border-emerald-500 text-emerald-700 bg-emerald-50" : "border-ink/15 text-ink"}`}>
                     Không nền{cfg.site.homeBackground === "none" ? " ✓" : ""}
                   </button>
