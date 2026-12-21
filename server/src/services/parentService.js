@@ -8,6 +8,7 @@ import { getStudentHeatmap } from "./heatmapService.js";
 import { getClassById, getTeacherClasses, getClassStudents } from "./classService.js";
 import * as friendService from "./friendService.js";
 import * as blockService from "./blockService.js";
+import { getAssignmentResult } from "./assignmentService.js";
 
 // ── Phụ huynh ↔ Học sinh ──────────────────────────────────────────────────
 // Cơ chế liên kết bằng MÃ 6 SỐ (giống mã lớp / mã bài tập mà hệ thống đã dùng):
@@ -630,6 +631,39 @@ export async function getChildAssignments(parentId, studentId) {
   return {
     class: cls ? { id: cls.id, name: cls.name, code: cls.code || "" } : { id: classId, name: null, code: "" },
     assignments,
+  };
+}
+
+/**
+ * Chi tiết bài làm của con cho phụ huynh: từng câu hỏi, đáp án của con,
+ * đáp án đúng, đúng/sai. Chỉ con ĐÃ LIÊN KẾT (requireLinkedStudent) và
+ * chỉ bài thuộc lớp con / giao đích danh cho con; chưa nộp → 404, không
+ * lộ đáp án đúng của bài chưa làm.
+ */
+export async function getChildAssignmentDetail(parentId, studentId, assignmentId) {
+  const student = await requireLinkedStudent(parentId, studentId);
+  const assignment = await getCollection("assignments").findOne({ id: assignmentId });
+  const visible = assignment && (
+    (student.classId && assignment.classId === student.classId)
+    || (assignment.targetStudentIds || []).includes(studentId)
+  );
+  if (!visible) throw httpError("Không tìm thấy bài tập của con", 404);
+  const result = await getAssignmentResult(assignmentId, studentId, { showCorrectAnswer: true });
+  if (!result) throw httpError("Con chưa nộp bài này", 404);
+  return {
+    assignment: {
+      id: assignment.id,
+      title: assignment.title,
+      description: assignment.description || "",
+      subject: assignment.subject || null,
+      deadline: assignment.deadline || null,
+      isExam: !!assignment.isExam,
+    },
+    submission: result.submission,
+    submissions: result.submissions,
+    detail: result.detail,
+    submittedCount: result.submittedCount,
+    maxAttempts: result.maxAttempts,
   };
 }
 

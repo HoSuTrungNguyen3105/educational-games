@@ -43,7 +43,6 @@ export function useGameVersion(templateId, currentVersion = 0) {
     if (!templateId) return;
 
     const unsubscribe = gameVersionService.subscribe(templateId, (versionInfo) => {
-      console.log(`[useGameVersion] Nhận thông báo cập nhật cho ${templateId}:`, versionInfo);
       setLatestVersion(versionInfo.version);
       setHasUpdate(versionInfo.version > currentVersion);
       setLastChecked(new Date().toISOString());

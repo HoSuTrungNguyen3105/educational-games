@@ -261,12 +261,15 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
     load(null);
   };
 
-  const openFile = async (file) => {
+  const openFile = async (file, force = false) => {
     if (!file) return;
-    if (
-      dirty &&
-      !window.confirm("Bạn có thay đổi chưa xuất. Mở file khác sẽ bỏ các thao tác này. Tiếp tục?")
-    ) {
+    if (dirty && !force) {
+      askConfirm({
+        title: "Bỏ thay đổi chưa xuất?",
+        message: "Bạn có thay đổi chưa xuất. Mở file khác sẽ bỏ các thao tác này. Tiếp tục?",
+        confirmLabel: "Mở file khác",
+        onConfirm: () => openFile(file, true),
+      });
       return;
     }
     const invalid = validatePdfFile(file);
@@ -320,12 +323,15 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
 
   /* Import: lưu vào thư viện trên máy rồi sang URL editor riêng
    * (#/dashboard/pdf-editor/edit/:id) — lần sau bấm card là mở lại. */
-  const importAndOpen = async (file, handle = null) => {
+  const importAndOpen = async (file, handle = null, force = false) => {
     if (!file) return;
-    if (
-      dirty &&
-      !window.confirm("Bạn có thay đổi chưa xuất. Mở file khác sẽ bỏ các thao tác này. Tiếp tục?")
-    ) {
+    if (dirty && !force) {
+      askConfirm({
+        title: "Bỏ thay đổi chưa xuất?",
+        message: "Bạn có thay đổi chưa xuất. Mở file khác sẽ bỏ các thao tác này. Tiếp tục?",
+        confirmLabel: "Mở file khác",
+        onConfirm: () => importAndOpen(file, handle, true),
+      });
       return;
     }
     const invalid = validatePdfFile(file);
@@ -339,7 +345,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
       navigate(`/dashboard/pdf-editor/edit/${entry.id}`);
     } catch {
       showToast("Không lưu được vào thư viện trên máy — mở trực tiếp file này.", "info");
-      openFile(file);
+      openFile(file, true); // đã xác nhận bỏ thay đổi ở trên
     }
   };
 
@@ -539,12 +545,20 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
         ignoreHashRef.current = false;
         return;
       }
-      const leave = window.confirm(
-        "Bạn có thay đổi chưa xuất thành file. Rời trang bây giờ?",
-      );
-      if (leave) return;
+      // Modal xác nhận bất đồng bộ: khôi phục URL cũ ngay, người dùng
+      // bấm "Rời trang" mới điều hướng sang URL đích đã ghi nhớ.
+      const targetHash = window.location.hash;
       ignoreHashRef.current = true;
       window.location.hash = lastHash;
+      askConfirm({
+        title: "Rời trang?",
+        message: "Bạn có thay đổi chưa xuất thành file. Rời trang bây giờ?",
+        confirmLabel: "Rời trang",
+        onConfirm: () => {
+          ignoreHashRef.current = true;
+          window.location.hash = targetHash;
+        },
+      });
     };
     window.addEventListener("beforeunload", onBeforeUnload);
     window.addEventListener("hashchange", onHashChange);

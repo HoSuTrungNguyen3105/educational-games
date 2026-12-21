@@ -7,8 +7,8 @@
 //            sơ qua pet.look, tự đi dạo + có action) + bong bóng thoại,
 //            3 nút to Cho ăn / Vuốt cằm / Vuốt lưng, bé chủ nhân
 //            (AnimatedUserAvatar, to hơn pet) đứng cạnh pet.
-//   • Phải : "Học để nhận thưởng", "Nhiệm vụ hằng ngày", "Kho thức ăn".
-//   • Dưới : chu trình chăm sóc 6 bước.
+//   • Phải : "Nhiệm vụ hằng ngày", "Kho thức ăn" (cuộn nội bộ desktop).
+//   • Dưới : chu trình chăm sóc 4 mốc Sáng/Trưa/Chiều/Tối.
 // Chỉ số chăm sóc (care) + kho + nhiệm vụ ngày lấy từ pet.care trong store
 // pet (petApi) — cho ăn/vuốt/mua đều gọi feedPet/cuddlePet/buyPetFood và
 // UI cập nhật từ state server trả về. Nhiệm vụ ngày chỉ HIỂN THỊ tiến độ
@@ -127,20 +127,20 @@ export default function PetPage() {
     report(res, "Đã mua thêm thức ăn vào kho!");
   }
 
-  // Chu trình chăm sóc 6 bước — bước gắn với careDay thì có dấu tích thật,
-  // bước học tập chỉ là lối tắt ra ngoài (chưa có dữ liệu hoàn thành).
-  const cycle = [
-    { label: "Học Flashcard", sub: "Ôn từ vựng", done: false, go: "/english-b1/vocabulary" },
-    { label: "Nghe Audio", sub: "Luyện nghe", done: false, go: "/english-b1/listening" },
-    { label: "Nhận Xu", sub: "Kiếm thưởng", done: false, go: "/daily-tasks" },
-    { label: "Mua đồ", sub: "Thức ăn / Trang phục", done: false, go: null },
-    { label: `Cho ${pet.name || "pet"} ăn`, sub: "Tăng Độ no", done: (day.fed || 0) >= 1, go: null },
-    { label: "Vuốt cằm & lưng", sub: "Tăng Vui vẻ", done: (day.cuddled || 0) >= 1, go: null },
+  // Chu trình chăm sóc theo 4 mốc trong ngày — trạng thái dựa dữ liệu
+  // thật careDay (số lần cho ăn / vuốt ve hôm nay), không bịa theo giờ:
+  // mốc cho ăn sáng xong khi fed>=1, tối khi fed>=2; vuốt ve khi cuddled>=1,
+  // mốc chơi/học khi cuddled>=3 (đủ nhiệm vụ vuốt ve). Chưa đạt = hướng dẫn.
+  const timeline = [
+    { time: "Sáng", icon: "🌅", label: `Cho ${pet.name || "pet"} ăn`, sub: "Bữa sáng tăng Độ no", done: (day.fed || 0) >= 1, hint: `${Math.min(day.fed || 0, 1)}/1 lần` },
+    { time: "Trưa", icon: "☀️", label: "Vuốt ve", sub: "Vuốt cằm & lưng tăng Vui vẻ", done: (day.cuddled || 0) >= 1, hint: `${Math.min(day.cuddled || 0, 3)}/3 lần` },
+    { time: "Chiều", icon: "🎈", label: "Chơi cùng nhau", sub: "Vuốt đủ 3 lần trong ngày", done: (day.cuddled || 0) >= 3, hint: `${Math.min(day.cuddled || 0, 3)}/3 lần` },
+    { time: "Tối", icon: "🌙", label: `Cho ${pet.name || "pet"} ăn`, sub: "Bữa tối trước khi ngủ", done: (day.fed || 0) >= 2, hint: `${Math.min(day.fed || 0, 2)}/2 lần` },
   ];
 
   return (
-    <div className="min-h-full bg-paper pb-24">
-      <header className="sticky top-0 z-20 flex items-center gap-3 bg-paper/95 px-4 py-3 backdrop-blur shadow-[0_2px_10px_rgba(15,60,120,.06)]">
+    <div className="min-h-full bg-paper pb-6 lg:h-full lg:overflow-hidden lg:pb-3">
+      <header className="sticky top-0 z-20 flex items-center gap-3 bg-paper/95 px-4 py-2 backdrop-blur shadow-[0_2px_10px_rgba(15,60,120,.06)]">
         <button
           onClick={() => navigate("/")}
           className="grid h-9 w-9 place-items-center rounded-full bg-white text-slate-600 shadow-sm hover:bg-slate-100"
@@ -156,11 +156,11 @@ export default function PetPage() {
         )}
       </header>
 
-      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-        <div className="mt-3 grid gap-3 lg:grid-cols-[290px_1fr_300px]">
+      <div className="mx-auto w-full max-w-7xl px-3 sm:px-4">
+        <div className="mt-2 grid gap-2.5 lg:h-[calc(100dvh-150px)] lg:grid-cols-[280px_1fr_300px]">
           {/* ── Cột trái ─────────────────────────────────────────── */}
-          <div className="flex flex-col gap-3">
-            <section className="rounded-3xl bg-white p-4 shadow-[0_6px_18px_rgba(15,60,120,.08)]">
+          <div className="flex flex-col gap-2.5 lg:min-h-0 lg:overflow-y-auto lg:pr-0.5">
+            <section className="rounded-3xl bg-white p-3.5 shadow-[0_6px_18px_rgba(15,60,120,.08)]">
               <div className="flex items-center gap-2">
                 <p className="truncate font-display text-xl font-extrabold text-ink">{pet.name}</p>
                 <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10.5px] font-bold text-amber-700">
@@ -201,31 +201,31 @@ export default function PetPage() {
                 </p>
                 <button
                   onClick={() => navigate("/pet-wardrobe")}
-                  className="shrink-0 rounded-2xl bg-emerald-500 px-3.5 py-2 text-[13px] font-extrabold text-white shadow-sm hover:bg-emerald-400"
+                  className="flex shrink-0 items-center gap-1.5 rounded-2xl bg-emerald-600 px-3.5 py-2 text-sm font-extrabold text-white shadow-sm hover:bg-emerald-700"
                 >
                   <Shirt className="w-3.5 h-3.5" /> Thay đồ
                 </button>
               </div>
             </section>
 
-            <section className="rounded-3xl bg-white p-4 shadow-[0_6px_18px_rgba(15,60,120,.08)]">
+            <section className="rounded-3xl bg-white p-3.5 shadow-[0_6px_18px_rgba(15,60,120,.08)]">
               <h2 className="font-display text-sm font-extrabold text-ink">Trạng thái hôm nay</h2>
-              <div className="mt-3 flex flex-col gap-2.5">
+              <div className="mt-2 flex flex-col gap-2">
                 <CareBar label="🍽️ Độ no" value={care.hunger} color="#4caf50" />
                 <CareBar label="💗 Vui vẻ" value={care.happiness} color="#f472b6" />
                 <CareBar label="⚡ Năng lượng" value={care.energy} color="#f7c948" />
               </div>
-              <p className="mt-3 rounded-2xl bg-amber-50 px-3 py-2 text-[12.5px] italic text-amber-800">
+              <p className="mt-2 rounded-2xl bg-amber-50 px-3 py-1.5 text-[12.5px] italic text-amber-800">
                 “{randomPetTip()}”
               </p>
             </section>
 
-            <section className="rounded-3xl bg-white p-4 shadow-[0_6px_18px_rgba(15,60,120,.08)]">
+            <section className="rounded-3xl bg-white p-3.5 shadow-[0_6px_18px_rgba(15,60,120,.08)]">
               <h2 className="font-display text-sm font-extrabold text-ink">⚖️ Tăng trưởng cân nặng</h2>
               <div className="mt-2 flex items-end gap-4">
                 <div>
                   <p className="text-[11px] font-bold text-slate-400">Hiện tại</p>
-                  <p className="font-display text-2xl font-extrabold text-ink">{(care.weightKg ?? 0).toFixed(1)} kg</p>
+                  <p className="font-display text-xl font-extrabold text-ink">{(care.weightKg ?? 0).toFixed(1)} kg</p>
                 </div>
                 <div>
                   <p className="text-[11px] font-bold text-slate-400">Hôm qua</p>
@@ -249,8 +249,11 @@ export default function PetPage() {
           <section className="rounded-3xl bg-white p-3 shadow-[0_6px_18px_rgba(15,60,120,.08)]">
             <div className="relative">
               <PetLiveStage pet={pet} action={action} />
-              <div className="absolute bottom-1 left-1 z-10 w-[44%] max-w-[235px]">
-                <AnimatedUserAvatar size={225} />
+              <div className="absolute bottom-1 left-1 z-10 w-[40%] max-w-[205px]">
+                <div className="relative">
+                  <div aria-hidden="true" className="absolute bottom-[2%] left-1/2 h-[7%] w-[72%] -translate-x-1/2 rounded-[50%] bg-[#7a4a2b]/35 blur-[3px]" />
+                  <AnimatedUserAvatar size={200} />
+                </div>
               </div>
             </div>
 
@@ -274,21 +277,21 @@ export default function PetPage() {
               <button
                 onClick={() => setShowFoods((v) => !v)}
                 disabled={busy}
-                className="rounded-2xl bg-orange-400 px-3 py-3 font-display text-[15px] font-extrabold text-white shadow-sm hover:bg-orange-300 disabled:opacity-40"
+                className="rounded-2xl bg-orange-500 px-3 py-2.5 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.25)] font-extrabold text-white shadow-sm hover:bg-orange-600 disabled:opacity-40"
               >
                 🍽️ Cho ăn
               </button>
               <button
                 onClick={() => doCuddle("chin")}
                 disabled={busy}
-                className="rounded-2xl bg-pink-400 px-3 py-3 font-display text-[15px] font-extrabold text-white shadow-sm hover:bg-pink-300 disabled:opacity-40"
+                className="rounded-2xl bg-pink-500 px-3 py-2.5 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.25)] font-extrabold text-white shadow-sm hover:bg-pink-300 disabled:opacity-40"
               >
                 🐱 Vuốt cằm
               </button>
               <button
                 onClick={() => doCuddle("back")}
                 disabled={busy}
-                className="rounded-2xl bg-violet-400 px-3 py-3 font-display text-[15px] font-extrabold text-white shadow-sm hover:bg-violet-300 disabled:opacity-40"
+                className="rounded-2xl bg-violet-500 px-3 py-2.5 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.25)] font-extrabold text-white shadow-sm hover:bg-violet-300 disabled:opacity-40"
               >
                 🖐️ Vuốt lưng
               </button>
@@ -296,34 +299,8 @@ export default function PetPage() {
           </section>
 
           {/* ── Cột phải ─────────────────────────────────────────── */}
-          <div className="flex flex-col gap-3">
-            <section className="rounded-3xl bg-white p-4 shadow-[0_6px_18px_rgba(15,60,120,.08)]">
-              <h2 className="font-display text-sm font-extrabold text-ink">🎓 Học để nhận thưởng</h2>
-              <button
-                onClick={() => navigate("/english-b1/vocabulary")}
-                className="mt-3 flex w-full items-center gap-3 rounded-2xl bg-sky-50 px-3 py-2.5 text-left hover:bg-sky-100"
-              >
-                <span className="text-2xl">🅰️</span>
-                <span className="flex-1">
-                  <span className="block text-sm font-extrabold text-ink">Flashcard</span>
-                  <span className="block text-[12px] text-slate-500">Học từ vựng</span>
-                </span>
-                <span className="text-[12px] font-extrabold text-sky-600">Học ngay ›</span>
-              </button>
-              <button
-                onClick={() => navigate("/english-b1/listening")}
-                className="mt-2 flex w-full items-center gap-3 rounded-2xl bg-violet-50 px-3 py-2.5 text-left hover:bg-violet-100"
-              >
-                <span className="text-2xl">🎧</span>
-                <span className="flex-1">
-                  <span className="block text-sm font-extrabold text-ink">Luyện Nghe</span>
-                  <span className="block text-[12px] text-slate-500">Nghe và trả lời</span>
-                </span>
-                <span className="text-[12px] font-extrabold text-violet-600">Bắt đầu ›</span>
-              </button>
-            </section>
-
-            <section className="rounded-3xl bg-white p-4 shadow-[0_6px_18px_rgba(15,60,120,.08)]">
+          <div className="flex flex-col gap-2.5 lg:min-h-0 lg:overflow-y-auto lg:pr-0.5">
+            <section className="rounded-3xl bg-white p-3.5 shadow-[0_6px_18px_rgba(15,60,120,.08)]">
               <h2 className="font-display text-sm font-extrabold text-ink">📋 Nhiệm vụ hằng ngày</h2>
               {[
                 { key: "fed", label: `Cho ${pet.name || "pet"} ăn`, cur: Math.min(day.fed || 0, 1), max: 1 },
@@ -342,13 +319,13 @@ export default function PetPage() {
               ))}
               <button
                 onClick={() => navigate("/daily-tasks")}
-                className="mt-3 w-full rounded-2xl bg-slate-50 px-3 py-2 text-[12.5px] font-bold text-slate-600 hover:bg-slate-100"
+                className="mt-2.5 w-full rounded-2xl border border-slate-200 bg-slate-100 px-3 py-2 text-[13px] font-extrabold text-slate-700 hover:bg-slate-200"
               >
                 📚 Nhiệm vụ học tập hôm nay ›
               </button>
             </section>
 
-            <section className="rounded-3xl bg-white p-4 shadow-[0_6px_18px_rgba(15,60,120,.08)]">
+            <section className="rounded-3xl bg-white p-3.5 shadow-[0_6px_18px_rgba(15,60,120,.08)]">
               <h2 className="font-display text-sm font-extrabold text-ink">🎒 Kho thức ăn</h2>
               {FOODS.map((f) => (
                 <div key={f.id} className="mt-2.5 rounded-2xl bg-amber-50/70 px-3 py-2.5">
@@ -361,14 +338,14 @@ export default function PetPage() {
                     <button
                       onClick={() => doFeed(f.id)}
                       disabled={busy || (stock[f.id] || 0) <= 0}
-                      className="rounded-xl bg-orange-400 px-3 py-1.5 text-[12px] font-extrabold text-white hover:bg-orange-300 disabled:opacity-40"
+                      className="rounded-xl bg-orange-500 px-3 py-1.5 text-[13px] font-extrabold text-white hover:bg-orange-600 disabled:opacity-40"
                     >
                       Cho ăn
                     </button>
                     <button
                       onClick={() => doBuy(f.id)}
                       disabled={busy}
-                      className="rounded-xl bg-white px-3 py-1.5 text-[12px] font-extrabold text-amber-700 shadow-sm hover:bg-amber-100 disabled:opacity-40"
+                      className="rounded-xl border border-amber-300 bg-amber-100 px-3 py-1.5 text-[13px] font-extrabold text-amber-900 shadow-sm hover:bg-amber-200 disabled:opacity-40"
                     >
                       Mua · 🪙 {f.price} xu
                     </button>
@@ -379,24 +356,25 @@ export default function PetPage() {
           </div>
         </div>
 
-        {/* ── Chu trình chăm sóc 6 bước ─────────────────────────── */}
-        <section className="mt-3 rounded-3xl bg-white p-4 shadow-[0_6px_18px_rgba(15,60,120,.08)]">
+        {/* ── Chu trình chăm sóc theo mốc trong ngày ───────────── */}
+        <section className="mt-2.5 rounded-3xl bg-white p-3.5 shadow-[0_6px_18px_rgba(15,60,120,.08)]">
           <h2 className="font-display text-sm font-extrabold text-ink">📅 Chu trình chăm sóc hằng ngày</h2>
-          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-            {cycle.map((s, i) => (
-              <button
-                key={s.label}
-                onClick={() => s.go && navigate(s.go)}
-                className={`rounded-2xl px-3 py-2.5 text-left ${s.done ? "bg-emerald-50" : "bg-slate-50"} ${s.go ? "hover:bg-amber-50" : "cursor-default"}`}
-              >
-                <span className="flex items-center justify-between text-[12px] font-extrabold text-slate-500">
-                  {i + 1}. {s.done && <span className="text-emerald-500">✓</span>}
+          <ol className="relative mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
+            <span aria-hidden="true" className="absolute left-[12%] right-[12%] top-5 hidden h-1 rounded-full bg-slate-100 lg:block" />
+            {timeline.map((s) => (
+              <li key={s.time} className={`relative rounded-2xl px-3 py-2.5 ${s.done ? "bg-emerald-50" : "bg-slate-50"}`}>
+                <span className={`relative z-10 grid h-10 w-10 place-items-center rounded-full text-lg shadow-sm ${s.done ? "bg-emerald-500" : "bg-white"}`}>
+                  {s.done ? "✓" : s.icon}
                 </span>
-                <span className="mt-0.5 block text-[13px] font-extrabold text-ink">{s.label}</span>
-                <span className="block text-[11px] text-slate-400">{s.sub}</span>
-              </button>
+                <span className="mt-1.5 block text-[11px] font-extrabold uppercase tracking-wide text-slate-400">{s.time}</span>
+                <span className="block text-[13.5px] font-extrabold text-ink">{s.label}</span>
+                <span className="block text-[11.5px] text-slate-500">{s.sub}</span>
+                <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-extrabold ${s.done ? "bg-emerald-100 text-emerald-700" : "bg-white text-slate-500"}`}>
+                  {s.done ? "Đã làm ✓" : `Chưa làm · ${s.hint}`}
+                </span>
+              </li>
             ))}
-          </div>
+          </ol>
         </section>
 
         {msg && (
@@ -407,7 +385,7 @@ export default function PetPage() {
           </div>
         )}
 
-        <p className="mt-3 text-center text-[11px] leading-relaxed text-slate-400">
+        <p className="mt-2 text-center text-[11px] leading-relaxed text-slate-400 lg:hidden">
           Cấp, EXP, chỉ số chăm sóc và kho thức ăn lưu trên máy chủ nên đổi thiết bị vẫn giữ nguyên.
           {offline && " Đang offline nên thay đổi chỉ lưu trên máy này."}
         </p>

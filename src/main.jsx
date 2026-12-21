@@ -9,11 +9,15 @@ import { updateSW } from './lib/pwaUpdate.js'
 import { startAppUpdateWatcher } from './lib/appUpdate.js'
 import AppErrorBoundary from './components/AppErrorBoundary.jsx'
 import { installPreloadErrorHandler } from './lib/chunkRecovery.js'
+import { installClientErrorReporter } from './lib/clientErrorReporter.js'
 
 // Bắt sự kiện vite:preloadError (Vite phát khi preload của dynamic
 // import lỗi) — đi chung đường tự khôi phục của AppErrorBoundary:
 // còn lượt thì tự tải lại 1 lần, hết lượt thì lỗi ném vào boundary.
 installPreloadErrorHandler()
+
+// Báo lỗi JS production về backend để admin xem ở trang "Lỗi hệ thống".
+installClientErrorReporter()
 
 // Boundary ngoài cùng: đỡ cả lỗi phát sinh ngay khi App render lần đầu,
 // để app không bao giờ trắng trang (boundary theo route nằm trong App).

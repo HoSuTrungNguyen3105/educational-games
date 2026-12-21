@@ -104,6 +104,12 @@ router.get("/children/:studentId/goals", authenticate, requireRoles("parent"), a
   } catch (e) { return fail(res, e); }
 });
 
+router.put("/goals/:id", authenticate, requireRoles("parent"), async (req, res) => {
+  try {
+    sendSuccess(res, await contactBook.updateParentGoal(req.user, req.params.id, req.body || {}));
+  } catch (e) { return fail(res, e); }
+});
+
 router.delete("/goals/:id", authenticate, requireRoles("parent"), async (req, res) => {
   try {
     sendSuccess(res, await contactBook.deleteParentGoal(req.user, req.params.id), "Đã xoá mục tiêu");

@@ -28,7 +28,6 @@ class GameSync {
       this.stopAutoSync();
     }
 
-    console.log('[gameSync] Bắt đầu đồng bộ tự động mỗi', intervalMs, 'ms');
 
     this.syncInterval = setInterval(() => {
       this.sync();
@@ -45,7 +44,6 @@ class GameSync {
     if (this.syncInterval) {
       clearInterval(this.syncInterval);
       this.syncInterval = null;
-      console.log('[gameSync] Đã dừng đồng bộ tự động');
     }
   }
 
@@ -55,7 +53,6 @@ class GameSync {
    */
   async sync() {
     if (this.isSyncing) {
-      console.log('[gameSync] Đang đồng bộ, bỏ qua lần này');
       return { success: 0, failed: 0, total: 0 };
     }
 
@@ -65,16 +62,13 @@ class GameSync {
       const pendingCount = gameResultService.getPendingCount();
 
       if (pendingCount === 0) {
-        console.log('[gameSync] Không có kết quả đang chờ đồng bộ');
         this.currentRetryDelay = this.retryDelay; // Reset retry delay
         return { success: 0, failed: 0, total: 0 };
       }
 
-      console.log(`[gameSync] Đang đồng bộ ${pendingCount} kết quả...`);
 
       const result = await gameResultService.syncPendingResults();
 
-      console.log(`[gameSync] Đồng bộ hoàn thành: ${result.success} thành công, ${result.failed} thất bại`);
 
       // Nếu có thất bại, tăng retry delay cho lần sau
       if (result.failed > 0) {
@@ -82,7 +76,6 @@ class GameSync {
           this.currentRetryDelay * 2,
           this.maxRetryDelay
         );
-        console.log(`[gameSync] Tăng retry delay lên ${this.currentRetryDelay}ms`);
       } else {
         this.currentRetryDelay = this.retryDelay;
       }
@@ -117,7 +110,6 @@ class GameSync {
    * @returns {Promise<Object>}
    */
   async forceSync() {
-    console.log('[gameSync] Force sync');
     return this.sync();
   }
 
@@ -126,7 +118,6 @@ class GameSync {
    */
   clearPending() {
     gameResultService.clearPendingResults();
-    console.log('[gameSync] Đã xóa tất cả kết quả đang chờ');
   }
 }
 
@@ -135,6 +126,5 @@ export const gameSync = new GameSync();
 
 // Tự động đồng bộ khi có mạng (vòng lặp 30s do main.jsx khởi động)
 window.addEventListener('online', () => {
-  console.log('[gameSync] Có mạng trở lại, bắt đầu đồng bộ');
   gameSync.sync();
 });

@@ -5,6 +5,7 @@ import { getCollection } from "../db.js";
 import * as parentService from "../services/parentService.js";
 import * as parentControlService from "../services/parentControlService.js";
 import * as notificationService from "../services/notificationService.js";
+import * as weeklyDigest from "../services/weeklyReportDigestService.js";
 import {
   issueRefreshToken, setRefreshCookie,
 } from "../services/refreshTokenService.js";
@@ -336,6 +337,18 @@ router.get("/children/:studentId/assignments", authenticate, requireRoles("paren
   }
 });
 
+// GET /api/parents/children/:studentId/assignments/:assignmentId/detail —
+// chi tiết từng câu bài con đã nộp (đáp án của con + đáp án đúng).
+router.get("/children/:studentId/assignments/:assignmentId/detail", authenticate, requireRoles("parent"), async (req, res) => {
+  try {
+    sendSuccess(res, await parentService.getChildAssignmentDetail(
+      req.user.sub, req.params.studentId, req.params.assignmentId
+    ));
+  } catch (e) {
+    return fail(res, e);
+  }
+});
+
 // GET /api/parents/children/:studentId/daily-tasks — nhiệm vụ ngày của con.
 router.get("/children/:studentId/daily-tasks", authenticate, requireRoles("parent"), async (req, res) => {
   try {
@@ -353,6 +366,60 @@ router.get("/children/:studentId/weekly-report", authenticate, requireRoles("par
     sendSuccess(res, await parentService.getChildWeeklyReport(req.user.sub, req.params.studentId));
   } catch (e) {
     return fail(res, e);
+  }
+});
+
+// ── Báo cáo tuần tự động: công tắc nhận + chạy tay ────────────────────
+
+// GET /api/parents/weekly-report/preference — phụ huynh xem công tắc nhận.
+router.get("/weekly-report/preference", authenticate, requireRoles("parent"), async (req, res) => {
+  try {
+    sendSuccess(res, await weeklyDigest.getWeeklyReportPreference(req.user.sub));
+  } catch (e) {
+    return fail(res, e);
+  }
+});
+
+// PUT /api/parents/weekly-report/preference — bật/tắt nhận báo cáo tuần.
+router.put("/weekly-report/preference", authenticate, requireRoles("parent"), async (req, res) => {
+  try {
+    sendSuccess(
+      res,
+      await weeklyDigest.setWeeklyReportPreference(req.user.sub, req.body?.enabled !== false),
+      "Đã lưu lựa chọn nhận báo cáo tuần"
+    );
+  } catch (e) {
+    return fail(res, e);
+  }
+});
+
+// POST /api/parents/weekly-report/run — chạy gửi báo cáo tuần ngay.
+// Quyền: admin đăng nhập, HOẶC header x-cron-secret khớp biến môi
+// trường CRON_SECRET (cho cron ngoài). Body { force: true } bỏ qua
+// dấu đã gửi trong tuần (gửi lại). Scheduler trong app.js tự quét
+// mỗi giờ nên endpoint này chỉ để chạy tay/kiểm chứng.
+router.post("/weekly-report/run", async (req, res, next) => {
+  try {
+    const cronSecret = process.env.CRON_SECRET;
+    const byCron = !!cronSecret && req.headers["x-cron-secret"] === cronSecret;
+    if (!byCron) {
+      // Không có cron secret đúng thì bắt buộc đăng nhập admin.
+      return authenticate(req, res, () => {
+        if (req.user?.role !== "admin") {
+          return sendError(res, "Chỉ quản trị viên mới chạy được báo cáo tuần", 403);
+        }
+        weeklyDigest.processWeeklyReportDigests({ force: !!req.body?.force })
+          .then((r) => sendSuccess(res, r, "Đã chạy gửi báo cáo tuần"))
+          .catch(next);
+      });
+    }
+    sendSuccess(
+      res,
+      await weeklyDigest.processWeeklyReportDigests({ force: !!req.body?.force }),
+      "Đã chạy gửi báo cáo tuần"
+    );
+  } catch (e) {
+    next(e);
   }
 });
 

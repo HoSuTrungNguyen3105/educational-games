@@ -8,6 +8,8 @@ import { thumbnailForGame } from "../../../lib/gameThumbnail.js";
 import { matchesQuery } from "../../../lib/searchText.js";
 import { ImageLibraryGrid } from "./ImagePicker.jsx";
 import StudioAiPanel from "./StudioAiPanel.jsx";
+import { ConfirmModal } from "../../../components/ui";
+import { useConfirm } from "../../../hooks/useConfirm.js";
 import { PAGE_BACKGROUNDS } from "../../../components/studio/pageBackgrounds.jsx";
 import { DECOR_EMOJIS, PAGE_TEMPLATES } from "./pageTemplates.js";
 
@@ -44,6 +46,7 @@ const PAGE_BG_PRESETS = ["#FFFFFF", "#FFF7E0", "#FDECEC", "#E8F5E9", "#E3F2FD", 
 export default function EditorLibrary({ ed, games, gamesLoading, gamesError, onAddImage, onPickImageUrl, onPickBackground, showToast }) {
   const [tab, setTab] = useState("content");
   const [gameQuery, setGameQuery] = useState("");
+  const { askConfirm, confirmProps } = useConfirm();
 
   const filteredGames = useMemo(
     () => (games || []).filter((g) => matchesQuery(gameQuery, g.name, g.subject, g.description)),
@@ -52,11 +55,17 @@ export default function EditorLibrary({ ed, games, gamesLoading, gamesError, onA
 
   const currentBg = ed.currentPage?.background || "white";
 
-  const applyTemplate = (tpl) => {
+  const applyTemplate = (tpl, force = false) => {
     const hasContent = (ed.currentPage?.elements || []).length > 0;
-    if (hasContent && !window.confirm(
-      `Áp mẫu "${tpl.name}" sẽ thay toàn bộ nội dung trang hiện tại. Tiếp tục?`
-    )) return;
+    if (hasContent && !force) {
+      askConfirm({
+        title: "Áp mẫu trang?",
+        message: `Áp mẫu "${tpl.name}" sẽ thay toàn bộ nội dung trang hiện tại. Tiếp tục?`,
+        confirmLabel: "Áp mẫu",
+        onConfirm: () => applyTemplate(tpl, true),
+      });
+      return;
+    }
     ed.applyPageTemplate(tpl.build());
     showToast?.(`Đã áp mẫu "${tpl.name}" — bấm Lưu để giữ lại`, "success");
   };
@@ -299,6 +308,7 @@ export default function EditorLibrary({ ed, games, gamesLoading, gamesError, onA
           <StudioAiPanel ed={ed} showToast={showToast} />
         )}
       </div>
+      <ConfirmModal {...confirmProps} />
     </div>
   );
 }

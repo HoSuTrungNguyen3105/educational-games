@@ -926,6 +926,7 @@ export const assignmentService = {
   async delete_(id) { return apiFetch(`/api/assignments/${id}`, { method: "DELETE" }); },
   async bulkRemove(ids) { return apiFetch("/api/assignments/bulk", { method: "DELETE", body: { ids } }); },
   async bulkUpdate(ids, patch) { return apiFetch("/api/assignments/bulk", { method: "PATCH", body: { ids, patch } }); },
+  async duplicate(id, classIds, deadline) { return apiFetch(`/api/assignments/${id}/duplicate`, { method: "POST", body: { classIds, ...(deadline !== undefined ? { deadline } : {}) } }); },
 };
 
 export const gardenService = {
