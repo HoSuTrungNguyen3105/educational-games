@@ -4,7 +4,8 @@ import * as notificationService from "../services/notificationService.js";
 import * as broadcastService from "../services/broadcastService.js";
 import * as scheduledBroadcastService from "../services/scheduledBroadcastService.js";
 import * as userDeviceService from "../services/userDeviceService.js";
-import { sendSuccess, sendError } from "../utils/response.js";
+import { sendSuccess, sendError, buildPagination } from "../utils/response.js";
+import { respondWithRange } from "../utils/rangeList.js";
 
 const router = Router();
 
@@ -140,7 +141,9 @@ router.post("/broadcast", authenticate, requireRoles("teacher", "admin"), async 
 // giáo viên chỉ thấy lượt của mình).
 router.get("/broadcasts", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
   try {
-    sendSuccess(res, await broadcastService.listBroadcasts(req.user, { limit: req.query.limit }));
+    const items = await broadcastService.listBroadcasts(req.user, { limit: req.query.limit });
+    if (respondWithRange(req, res, items)) return;
+    sendSuccess(res, items, "success", buildPagination({ page: 1, perPage: Math.max(1, items.length), total: items.length }));
   } catch (e) {
     return sendError(res, e.message || "Không tải được lịch sử gửi", e.status || 400);
   }
@@ -169,7 +172,9 @@ router.post("/scheduled", authenticate, requireRoles("teacher", "admin"), async 
 
 router.get("/scheduled", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
   try {
-    sendSuccess(res, await scheduledBroadcastService.listScheduledBroadcasts(req.user));
+    const items = await scheduledBroadcastService.listScheduledBroadcasts(req.user);
+    if (respondWithRange(req, res, items)) return;
+    sendSuccess(res, items, "success", buildPagination({ page: 1, perPage: Math.max(1, items.length), total: items.length }));
   } catch (e) {
     return sendError(res, e.message || "Không tải được lịch gửi", e.status || 400);
   }

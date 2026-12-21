@@ -1,69 +1,37 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Eye, Pencil, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { Eye } from 'lucide-react'
 import { navigate } from '../../lib/router.js'
 import { gameService, templateService } from '../../services/api.js'
-import { BulkDeleteBar, Checkbox, GhostButton, GridCard, IconButton, ManagementHeader, ManagementTable, ConfirmModal, Modal, StatusBadge, TemplateThumb } from '../../components/ui'
-import { useBulkSelection, bulkInChunks } from '../../lib/hooks.js'
-import { useRangePager } from '../../hooks/useRangePager.js'
+import {
+  CrudManagementPage, Checkbox, GhostButton, IconButton, Modal, StatusBadge, TemplateThumb,
+} from '../../components/ui'
 
-// Phân trang PHÍA SERVER theo mẫu trang /dashboard/permissions: danh
-// sách nạp theo ?from=&to= kèm ?q=&status=&sort= (server lọc/sắp xếp
-// trước khi cắt — xem routes/setup.js), cụm RangePagination dùng chung
-// hiện qua prop serverPager của ManagementTable. Hệ quả: ô "chọn tất
-// cả" của xóa hàng loạt áp cho TRANG ĐANG HIỂN THỊ (giống trang Ảnh ở
-// PR #149); nút "Xóa tất cả" của BulkDeleteBar vẫn xóa toàn bộ qua
-// endpoint riêng như trước.
-const PER_PAGE = 10
+// Trang Mẫu trò chơi: logic danh sách/phân trang server/tìm kiếm/xoá hàng
+// loạt nằm ở CrudManagementPage dùng chung — ở đây chỉ khai cấu hình,
+// bộ lọc trạng thái/sắp xếp (deps), hành động hàng loạt đổi trạng thái
+// và modal xem game đang dùng mẫu. Thêm/sửa đi sang trang form riêng.
 
 const STATUS_BADGE = {
   published: { label: "Hoạt động", tone: "mint" },
   inactive: { label: "Đã tắt", tone: "gray" },
   draft: { label: "Bản nháp", tone: "gold" },
 };
+const statusBadge = (t) => STATUS_BADGE[t.status] || { label: t.status, tone: "gray" };
+const typeLabel = (t) => (t.type === "play-to-win" ? "Chơi để thắng (Win)" : "Học tập (Learn)");
+const updatedLabel = (t, withTime) => (t.updatedAt
+  ? new Date(t.updatedAt).toLocaleDateString("vi-VN", {
+      day: "2-digit", month: "2-digit", year: "numeric",
+      ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}),
+    })
+  : undefined);
 
 export default function TemplateManagement({ showToast }) {
-  const [templates, setTemplates] = useState(null);
-  const [total, setTotal] = useState(0);
-  const [error, setError] = useState(null);
-  const [confirm, setConfirm] = useState({ open: false, item: null });
-  const [query, setQuery] = useState("");
-  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [sortBy, setSortBy] = useState("name");
-  const pager = useRangePager(total, PER_PAGE);
 
-  const load = useCallback(() => {
-    setError(null);
-    templateService.list(pager.range, { q: debouncedQuery, status: statusFilter, sort: sortBy })
-      .then((res) => { setTemplates(res.items); setTotal(res.total); })
-      .catch(e => setError(e.message));
-    // pager.range suy ra từ page hiện tại — load chạy lại khi trang đổi.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pager.range.from, pager.range.to, debouncedQuery, statusFilter, sortBy]);
-  useEffect(() => { load(); }, [load]);
-
-  // Gõ tìm kiếm: chờ 350ms rồi về trang 1 với từ khoá mới (mẫu Permissions).
-  useEffect(() => {
-    const t = setTimeout(() => {
-      pager.setPage(1);
-      setDebouncedQuery(query.trim());
-    }, 350);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query]);
-
-  // Xoá làm tổng co lại: trang vượt quá trang cuối thì lùi về.
-  useEffect(() => {
-    if (total > 0 && pager.page > pager.totalPages) pager.setPage(pager.totalPages);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [total]);
-
-  const confirmRemove = (t) => setConfirm({ open: true, item: t });
-
-  // ── Xem danh sách game đang dùng 1 template ─────────────────────────
+  // Xem danh sách game đang dùng 1 template.
   const [gamesTpl, setGamesTpl] = useState(null);
   const [gamesState, setGamesState] = useState({ loading: false, error: null, items: [] });
-
   const openGames = async (t) => {
     setGamesTpl(t);
     setGamesState({ loading: true, error: null, items: [] });
@@ -74,196 +42,154 @@ export default function TemplateManagement({ showToast }) {
       setGamesState({ loading: false, error: e.message || "Không tải được danh sách game", items: [] });
     }
   };
-
   const openPreview = (t) => {
     if (t.htmlUrl) window.open(t.htmlUrl, "_blank", "noopener");
   };
-  const doRemove = async () => {
-    try {
-      const result = await templateService.remove(confirm.item._id);
-      showToast(result?.deactivated ? `Template đang được ${result.gamesCount} game dùng, đã chuyển inactive` : "Đã xóa mẫu trò chơi");
-      setConfirm({ open: false, item: null }); load();
-    } catch (err) { showToast(err.message || "Không thể xóa", "error"); }
-  };
 
-  // ── Xóa hàng loạt (chọn nhiều) ──────────────────────────────────────
-  // Template đang được game dùng KHÔNG bị xóa cứng — server trả chúng ở
-  // `deactivated` (đã chuyển inactive) và trang phải báo lại số này.
-  const sel = useBulkSelection();
-  const [bulkDeleting, setBulkDeleting] = useState(false);
-
-  const reportBulk = (r) => {
-    const parts = [];
-    if (r.deleted.length) parts.push(`Đã xóa ${r.deleted.length} template`);
-    if (r.deactivated?.length) parts.push(`${r.deactivated.length} template đang được game dùng, đã chuyển inactive`);
-    if (r.failed.length) parts.push(`${r.failed.length} không xóa được`);
-    showToast(parts.join("; ") || "Không có gì thay đổi", r.failed.length && !r.deleted.length && !r.deactivated?.length ? "error" : undefined);
-  };
-
-  const doBulkRemove = async () => {
-    if (!sel.count) return;
-    setBulkDeleting(true);
-    try {
-      const r = await bulkInChunks(sel.selected, (ids) => templateService.bulkRemove(ids));
-      reportBulk(r);
-      sel.clear(); load();
-    } catch (err) { showToast(err.message || "Không thể xóa hàng loạt", "error"); }
-    finally { setBulkDeleting(false); }
-  };
-
-  const doBulkStatus = (status, label) => async () => {
-    if (!sel.count) return;
-    setBulkDeleting(true);
-    try {
-      const r = await bulkInChunks(sel.selected, (ids) => templateService.bulkUpdate(ids, { status }));
+  const bulkStatus = (status, label) => ({
+    onAction: (ids) => templateService.bulkUpdate(ids, { status }),
+    formatResult: (r) => {
       const parts = [];
       if (r.updated.length) parts.push(`Đã ${label} ${r.updated.length} template`);
       if (r.failed.length) parts.push(`${r.failed.length} không thực hiện được`);
-      showToast(parts.join("; ") || "Không có gì thay đổi", r.failed.length && !r.updated.length ? "error" : undefined);
-      sel.clear(); load();
-    } catch (err) { showToast(err.message || "Không thể cập nhật hàng loạt", "error"); }
-    finally { setBulkDeleting(false); }
-  };
-
-  const doRemoveAll = async () => {
-    setBulkDeleting(true);
-    try {
-      const r = await templateService.removeAll();
-      showToast(`Đã xóa ${r?.deleted ?? "toàn bộ"} template`);
-      sel.clear(); load();
-    } catch (err) { showToast(err.message || "Không thể xóa toàn bộ template", "error"); }
-    finally { setBulkDeleting(false); }
-  };
+      return {
+        message: parts.join("; ") || "Không có gì thay đổi",
+        type: r.failed.length && !r.updated.length ? "error" : undefined,
+      };
+    },
+  });
 
   return (
-    <div>
-      <ManagementHeader subtitle="Quản lý mẫu trò chơi" title="Mẫu trò chơi" />
-
-      <div className="mb-4">
-        <BulkDeleteBar count={sel.count} itemLabel="template" deleting={bulkDeleting}
-          onDeleteSelected={doBulkRemove} onDeleteAll={doRemoveAll} onClear={sel.clear}
-          actions={[
-            { key: "publish", label: "Xuất bản", onAction: doBulkStatus("published", "xuất bản") },
-            { key: "draft", label: "Về nháp", onAction: doBulkStatus("draft", "chuyển về nháp") },
-            { key: "inactive", label: "Ngừng dùng", onAction: doBulkStatus("inactive", "ngừng dùng") },
-          ]} />
-      </div>
-
-      <div className="flex flex-wrap gap-3 mb-4">
-        <select value={statusFilter} onChange={e => { setStatusFilter(e.target.value); pager.setPage(1); }} className="note-card px-4 py-2.5 text-sm">
-          <option value="all">Tất cả trạng thái</option>
-          <option value="published">Hoạt động</option>
-          <option value="draft">Bản nháp</option>
-          <option value="inactive">Đã tắt</option>
-        </select>
-        <select value={sortBy} onChange={e => { setSortBy(e.target.value); pager.setPage(1); }} className="note-card px-4 py-2.5 text-sm">
-          <option value="name">Tên A–Z</option>
-          <option value="games">Nhiều game nhất</option>
-          <option value="updated">Mới cập nhật</option>
-        </select>
-      </div>
-
-      <ManagementTable
-        viewKey="templates"
-        count={total}
-        data={templates}
-        serverPager={pager.props}
-        error={!templates ? error : null}
-        onRetry={load}
-        emptyLabel={query ? "Không tìm thấy template nào khớp tìm kiếm." : "Chưa có template nào."}
-        onCreate={() => navigate("/dashboard/templates/new")}
-        search={{ value: query, onChange: setQuery, placeholder: "Tìm kiếm" }}
-        headers={[<Checkbox key="sel-all" checked={sel.allSelected((templates ?? []).map((t) => t._id))} onChange={() => sel.toggleAll((templates ?? []).map((t) => t._id))} />, "Ảnh", "Tên", "Loại", "Thể loại", "Trạng thái", "Game dùng", "Cập nhật", ""]}
-        renderGridCard={(t) => (
-          <GridCard
-            key={t._id}
-            media={<TemplateThumb thumbnail={t.thumbnail} name={t.name} ring={t.ring} size={40} className="shrink-0" />}
-            title={<>{t.name} <span className="text-[11px] font-mono font-normal text-[#8A7C63]">v{t.version}</span></>}
-            badge={STATUS_BADGE[t.status] || { label: t.status, tone: "gray" }}
-            mono={t.category}
-            extra={(
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs text-[#646970]">Loại: {t.type === "play-to-win" ? "Chơi để thắng (Win)" : "Học tập (Learn)"}</span>
-                  <Checkbox checked={sel.isSelected(t._id)} onChange={() => sel.toggle(t._id)} />
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  {t.gamesCount > 0 ? (
-                    <button onClick={() => openGames(t)} className="text-xs font-semibold text-ticket hover:underline">
-                      Đang dùng: {t.gamesCount} game
-                    </button>
-                  ) : (
-                    <span className="text-xs text-[#646970]">Đang dùng: 0 game</span>
-                  )}
-                  {t.htmlUrl && (
-                    <button onClick={() => openPreview(t)} className="inline-flex items-center gap-1 text-xs font-semibold text-teal hover:underline">
-                      <Eye className="w-3.5 h-3.5" /> Xem trước
-                    </button>
-                  )}
-                </div>
-              </div>
-            )}
-            meta={t.updatedAt ? `Cập nhật: ${new Date(t.updatedAt).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" })}` : undefined}
-            onEdit={() => navigate(`/dashboard/templates/${t._id}`)}
-            onRemove={() => confirmRemove(t)}
-          />
-        )}
-        renderRow={(t) => (
-          <tr key={t._id} className="border-b border-ink/5 last:border-0">
-            <td className="px-5 py-3">
+    <CrudManagementPage
+      showToast={showToast}
+      title="Mẫu trò chơi"
+      subtitle="Quản lý mẫu trò chơi"
+      viewKey="templates"
+      itemLabel="template"
+      tableCount="total"
+      deps={[statusFilter, sortBy]}
+      emptyForm={{}}
+      fetchPaged={(range, { q }) => templateService.list(range, { q, status: statusFilter, sort: sortBy })}
+      onCreate={() => navigate("/dashboard/templates/new")}
+      onEditItem={(t) => navigate(`/dashboard/templates/${t._id}`)}
+      onRemove={(t) => templateService.remove(t._id)}
+      onBulkRemove={(ids) => templateService.bulkRemove(ids)}
+      onBulkRemoveAll={() => templateService.removeAll()}
+      bulkActions={[
+        { key: "publish", label: "Xuất bản", ...bulkStatus("published", "xuất bản") },
+        { key: "draft", label: "Về nháp", ...bulkStatus("draft", "chuyển về nháp") },
+        { key: "inactive", label: "Ngừng dùng", ...bulkStatus("inactive", "ngừng dùng") },
+      ]}
+      formatBulkResult={(r) => {
+        // Xoá tất cả trả { deleted: <số> }; xoá đã chọn trả mảng + deactivated
+        // (template đang được game dùng chỉ chuyển inactive, không xoá cứng).
+        if (typeof r.deleted === "number") return { message: `Đã xóa ${r.deleted} template` };
+        const parts = [];
+        if (r.deleted.length) parts.push(`Đã xóa ${r.deleted.length} template`);
+        if (r.deactivated?.length) parts.push(`${r.deactivated.length} template đang được game dùng, đã chuyển inactive`);
+        if (r.failed.length) parts.push(`${r.failed.length} không xóa được`);
+        return {
+          message: parts.join("; ") || "Không có gì thay đổi",
+          type: r.failed.length && !r.deleted.length && !r.deactivated?.length ? "error" : undefined,
+        };
+      }}
+      idOf={(t) => t._id}
+      removeTitle="Xóa mẫu trò chơi"
+      removeMessage={(t) => (t.gamesCount > 0
+        ? `Template "${t.name}" đang được ${t.gamesCount} game sử dụng. Xóa sẽ chuyển template sang trạng thái inactive (đã tắt) và KHÔNG xóa các game liên quan.`
+        : `Xóa template "${t.name}"?`)}
+      removedMessage={(_t, result) => (result?.deactivated
+        ? `Template đang được ${result.gamesCount} game dùng, đã chuyển inactive`
+        : "Đã xóa mẫu trò chơi")}
+      emptyLabel="Chưa có template nào."
+      searchEmptyLabel="Không tìm thấy template nào khớp tìm kiếm."
+      beforeTable={() => (
+        <div className="flex flex-wrap gap-3">
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="note-card px-4 py-2.5 text-sm">
+            <option value="all">Tất cả trạng thái</option>
+            <option value="published">Hoạt động</option>
+            <option value="draft">Bản nháp</option>
+            <option value="inactive">Đã tắt</option>
+          </select>
+          <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="note-card px-4 py-2.5 text-sm">
+            <option value="name">Tên A–Z</option>
+            <option value="games">Nhiều game nhất</option>
+            <option value="updated">Mới cập nhật</option>
+          </select>
+        </div>
+      )}
+      columns={[
+        { header: "Ảnh", cell: (t) => <TemplateThumb thumbnail={t.thumbnail} name={t.name} ring={t.ring} size={36} /> },
+        {
+          header: "Tên",
+          cell: (t) => (<>{t.name}<span className="ml-2 text-[11px] font-mono text-[#8A7C63]">v{t.version}</span></>),
+        },
+        {
+          header: "Loại",
+          cell: (t) => (
+            <span className={`text-[11px] font-mono uppercase px-2.5 py-1 rounded-full border ${t.type === "play-to-win" ? "bg-teal/15 text-teal border-teal/30" : "bg-ticket/15 text-ticket border-ticket/30"}`}>
+              {t.type === "play-to-win" ? "Win" : "Learn"}
+            </span>
+          ),
+        },
+        {
+          header: "Thể loại",
+          cell: (t) => (
+            <span className="text-[11px] font-mono uppercase px-2.5 py-1 rounded-full border"
+              style={{ color: t.ring, borderColor: t.ring + "40", backgroundColor: t.ring + "15" }}>{t.category}</span>
+          ),
+        },
+        {
+          header: "Trạng thái",
+          cell: (t) => (
+            <span className={`edu-grid-badge edu-grid-badge--${statusBadge(t).tone}`}>{statusBadge(t).label}</span>
+          ),
+        },
+        {
+          header: "Game dùng",
+          cell: (t) => (t.gamesCount > 0 ? (
+            <button onClick={() => openGames(t)} className="text-sm font-semibold text-ticket hover:underline">
+              {t.gamesCount} game
+            </button>
+          ) : (
+            <span className="text-sm text-[#8A7C63]">0 game</span>
+          )),
+        },
+        { header: "Cập nhật", className: "px-5 py-3 text-sm text-[#8A7C63]", cell: (t) => updatedLabel(t, true) || "—" },
+      ]}
+      rowActions={(t) => (t.htmlUrl
+        ? <IconButton title="Xem trước" onClick={() => openPreview(t)}><Eye /></IconButton>
+        : null)}
+      card={{
+        media: (t) => <TemplateThumb thumbnail={t.thumbnail} name={t.name} ring={t.ring} size={40} className="shrink-0" />,
+        title: (t) => (<>{t.name} <span className="text-[11px] font-mono font-normal text-[#8A7C63]">v{t.version}</span></>),
+        badge: statusBadge,
+        mono: (t) => t.category,
+        meta: (t) => (t.updatedAt ? `Cập nhật: ${updatedLabel(t, false)}` : undefined),
+        extra: (t, _idx, { sel }) => (
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs text-[#646970]">Loại: {typeLabel(t)}</span>
               <Checkbox checked={sel.isSelected(t._id)} onChange={() => sel.toggle(t._id)} />
-            </td>
-            <td className="px-5 py-3"><TemplateThumb thumbnail={t.thumbnail} name={t.name} ring={t.ring} size={36} /></td>
-            <td className="px-5 py-3 font-body text-ink">
-              {t.name}
-              <span className="ml-2 text-[11px] font-mono text-[#8A7C63]">v{t.version}</span>
-            </td>
-            <td className="px-5 py-3">
-              <span className={`text-[11px] font-mono uppercase px-2.5 py-1 rounded-full border ${t.type === "play-to-win" ? "bg-teal/15 text-teal border-teal/30" : "bg-ticket/15 text-ticket border-ticket/30"}`}>
-                {t.type === "play-to-win" ? "Win" : "Learn"}
-              </span>
-            </td>
-            <td className="px-5 py-3">
-              <span className="text-[11px] font-mono uppercase px-2.5 py-1 rounded-full border"
-                style={{ color: t.ring, borderColor: t.ring + "40", backgroundColor: t.ring + "15" }}>{t.category}</span>
-            </td>
-            <td className="px-5 py-3">
-              <span className={`edu-grid-badge edu-grid-badge--${(STATUS_BADGE[t.status] || { tone: "gray" }).tone}`}>
-                {(STATUS_BADGE[t.status] || { label: t.status }).label}
-              </span>
-            </td>
-            <td className="px-5 py-3">
+            </div>
+            <div className="flex items-center justify-between gap-2">
               {t.gamesCount > 0 ? (
-                <button onClick={() => openGames(t)} className="text-sm font-semibold text-ticket hover:underline">
-                  {t.gamesCount} game
+                <button onClick={() => openGames(t)} className="text-xs font-semibold text-ticket hover:underline">
+                  Đang dùng: {t.gamesCount} game
                 </button>
               ) : (
-                <span className="text-sm text-[#8A7C63]">0 game</span>
+                <span className="text-xs text-[#646970]">Đang dùng: 0 game</span>
               )}
-            </td>
-            <td className="px-5 py-3 text-sm text-[#8A7C63]">
-              {t.updatedAt ? new Date(t.updatedAt).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—"}
-            </td>
-            <td className="px-5 py-3 text-right whitespace-nowrap">
-              <div className="flex gap-1 justify-end">
-                {t.htmlUrl && <IconButton title="Xem trước" onClick={() => openPreview(t)}><Eye /></IconButton>}
-                <IconButton title="Sửa" onClick={() => navigate(`/dashboard/templates/${t._id}`)}><Pencil /></IconButton>
-                <IconButton title="Xóa" tone="danger" onClick={() => confirmRemove(t)}><Trash2 /></IconButton>
-              </div>
-            </td>
-          </tr>
-        )}
-      />
-
-      <ConfirmModal open={confirm.open} title="Xóa mẫu trò chơi"
-        message={confirm.item
-          ? (confirm.item.gamesCount > 0
-            ? `Template "${confirm.item.name}" đang được ${confirm.item.gamesCount} game sử dụng. Xóa sẽ chuyển template sang trạng thái inactive (đã tắt) và KHÔNG xóa các game liên quan.`
-            : `Xóa template "${confirm.item.name}"?`)
-          : ""}
-        onConfirm={doRemove} onClose={() => setConfirm({ open: false, item: null })} />
-
-      {gamesTpl && (
+              {t.htmlUrl && (
+                <button onClick={() => openPreview(t)} className="inline-flex items-center gap-1 text-xs font-semibold text-teal hover:underline">
+                  <Eye className="w-3.5 h-3.5" /> Xem trước
+                </button>
+              )}
+            </div>
+          </div>
+        ),
+      }}
+      afterTable={gamesTpl ? (
         <Modal onClose={() => setGamesTpl(null)}>
           <h3 className="font-display text-xl text-ink mb-1">Game đang dùng mẫu</h3>
           <p className="text-sm text-[#8A7C63] mb-4">"{gamesTpl.name}" — {gamesTpl.gamesCount || 0} game</p>
@@ -291,7 +217,7 @@ export default function TemplateManagement({ showToast }) {
             <GhostButton onClick={() => setGamesTpl(null)}>Đóng</GhostButton>
           </div>
         </Modal>
-      )}
-    </div>
+      ) : null}
+    />
   );
 }

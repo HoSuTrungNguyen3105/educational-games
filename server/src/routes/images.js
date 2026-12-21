@@ -5,7 +5,7 @@ import dotenv from "dotenv";
 import { fileURLToPath } from "url";
 import path from "path";
 import { authenticate, requireRoles } from "../middleware/auth.js";
-import { sendSuccess, sendError } from "../utils/response.js";
+import { sendSuccess, sendError, buildPagination } from "../utils/response.js";
 import { parseRange, sliceRange, sendRangedList } from "../utils/rangeList.js";
 import {
   canAccessImage,
@@ -186,12 +186,14 @@ router.get("/", authenticate, async (req, res, next) => {
     const page = Number(req.query.page) || 1;
     const perPage = Math.min(Number(req.query.perPage) || 20, 100);
     const start = (page - 1) * perPage;
+    // Giữ shape data cũ cho client hiện tại, kèm pagination theo hợp
+    // đồng chung (next/prev/số trang/số lượng) như mọi API admin khác.
     sendSuccess(res, {
       images: visible.slice(start, start + perPage),
       totalCount: visible.length,
       page,
       perPage,
-    });
+    }, "success", buildPagination({ page, perPage, total: visible.length }));
   } catch (e) { next(e); }
 });
 
@@ -210,7 +212,7 @@ router.get("/search", authenticate, async (req, res, next) => {
     sendSuccess(res, {
       images: visible,
       totalCount: visible.length,
-    });
+    }, "success", buildPagination({ page: 1, perPage: Math.max(1, visible.length), total: visible.length }));
   } catch (e) { next(e); }
 });
 

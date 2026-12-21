@@ -42,6 +42,7 @@ export { StatusBadge } from "./data/StatusBadge.jsx";
 export { StatCard } from "./data/StatCard.jsx";
 export { StatGrid } from "./data/StatGrid.jsx";
 export { ManagementTable } from "./data/ManagementTable.jsx";
+export { CrudManagementPage } from "./data/CrudManagementPage.jsx";
 export { GridCard } from "./data/GridCard.jsx";
 export { RowActions } from "./data/RowActions.jsx";
 export { GridPager } from "./data/GridPager.jsx";

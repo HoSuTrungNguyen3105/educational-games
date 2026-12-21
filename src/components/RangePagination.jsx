@@ -20,6 +20,10 @@ const RangePagination = ({
     onRangeChange,
     onPrevPage,
     onNextPage,
+    page,
+    totalPages,
+    hasPrev,
+    hasNext,
     className,
     disabled,
 }) => {
@@ -31,6 +35,13 @@ const RangePagination = ({
     const isComposing = useRef(false);
 
     const total = Math.max(0, Number(totalItems) || 0);
+    // Số trang + trạng thái prev/next: ưu tiên prop từ useRangePager,
+    // thiếu thì tự suy từ khoảng bản ghi đang hiện.
+    const size = Math.max(1, toRecord - fromRecord + 1);
+    const pages = Math.max(1, Number(totalPages) || Math.ceil(total / size) || 1);
+    const currentPage = Math.min(pages, Math.max(1, Number(page) || Math.ceil(fromRecord / size) || 1));
+    const canPrev = hasPrev !== undefined ? hasPrev : currentPage > 1;
+    const canNext = hasNext !== undefined ? hasNext : currentPage < pages;
 
     const close = () => setIsEditing(false);
 
@@ -97,7 +108,7 @@ const RangePagination = ({
                         }
                     }}
                 >
-                    {fromRecord}-{Math.min(toRecord, total)} / {total}
+                    {fromRecord}-{Math.min(toRecord, total)} / {total} · Trang {currentPage}/{pages}
                 </span>
             ) : (
                 <div ref={containerRef} className="range-edit">
@@ -154,7 +165,9 @@ const RangePagination = ({
                     type="button"
                     className="range-btn"
                     onClick={onPrevPage}
-                    disabled={disabled}
+                    disabled={disabled || !canPrev}
+                    title="Trang trước"
+                    aria-label="Trang trước"
                 >
                     ‹
                 </button>
@@ -162,7 +175,9 @@ const RangePagination = ({
                     type="button"
                     className="range-btn"
                     onClick={onNextPage}
-                    disabled={disabled}
+                    disabled={disabled || !canNext}
+                    title="Trang sau"
+                    aria-label="Trang sau"
                 >
                     ›
                 </button>
@@ -178,6 +193,10 @@ RangePagination.propTypes = {
     onRangeChange: PropTypes.func.isRequired,
     onPrevPage: PropTypes.func.isRequired,
     onNextPage: PropTypes.func.isRequired,
+    page: PropTypes.number,
+    totalPages: PropTypes.number,
+    hasPrev: PropTypes.bool,
+    hasNext: PropTypes.bool,
     className: PropTypes.string,
     disabled: PropTypes.bool,
 };

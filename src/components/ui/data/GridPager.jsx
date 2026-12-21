@@ -5,10 +5,10 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
  * các trang quản lý. Nhận đầu ra của usePagedList (src/hooks/usePagedList.js)
  * hoặc các prop rời tương đương.
  */
-export function GridPager({ from, to, total, canPrev, canNext, onPrev, onNext }) {
+export function GridPager({ from, to, total, canPrev, canNext, onPrev, onNext, page, totalPages }) {
   return (
     <span className="edu-pager">
-      <span>{from}–{to} / {total}</span>
+      <span>{from}–{to} / {total}{page && totalPages ? ` · Trang ${page}/${totalPages}` : ""}</span>
       <button type="button" className="edu-pager-btn" onClick={onPrev} disabled={!canPrev} title="Trang trước">
         <ChevronLeft />
       </button>
