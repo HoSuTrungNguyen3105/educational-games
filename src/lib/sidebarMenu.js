@@ -97,6 +97,7 @@ export const SECTIONS = [
       m('game-config', 'Cấu hình game', IconSettings, 'games.manage'),
       m('vth-config', 'Cấu hình Vườn Thủ Hộ', Sprout, 'games.manage'),
       m('kuroda-stories', 'Cốt truyện Kuroda', BookOpen, 'games.manage'),
+      m('curriculum', 'Chương trình theo lớp', GraduationCap, 'games.manage'),
       m('upload-items', 'Trích xuất vật phẩm', Scissors),
     ],
   },

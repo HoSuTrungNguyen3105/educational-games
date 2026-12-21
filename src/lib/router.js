@@ -45,6 +45,7 @@ const ROUTES = [
   { name: "admin-vth-config", pattern: "/dashboard/vth-config" },
   // Cốt truyện JSON của game Vụ Án Trang Viên Kuroda (admin sửa/thêm)
   { name: "admin-kuroda-stories", pattern: "/dashboard/kuroda-stories" },
+  { name: "admin-curriculum", pattern: "/dashboard/curriculum" },
   // Cài đặt khu quản trị: đổi mật khẩu thật qua API + dữ liệu cục bộ
   { name: "admin-settings", pattern: "/dashboard/settings" },
   // Ticket hỗ trợ người dùng (nút "Hỗ trợ" ở trang chủ gửi vào đây)

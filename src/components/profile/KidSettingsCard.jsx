@@ -10,13 +10,14 @@
  * lên hồ sơ tài khoản theo dạng MÃ tuổi (`ageCode`) — xem `src/lib/kidProfileSync.js`.
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   useKidSettings, setKidSettings, ageBandLabel, gradeLabel,
   AGE_RANGE, BILINGUAL_SAMPLES,
 } from "../../lib/kidSettings.js";
 import {
-  curriculumFor, curriculumSummary, CURRICULUM_GRADES,
+  curriculumFrom, curriculumSummaryFrom, loadCurriculum,
+  CURRICULUM_BY_GRADE, CURRICULUM_GRADES,
 } from "../../config/ageCurriculum.js";
 import { navigate } from "../../lib/router.js";
 import { ToggleSwitch } from "../ui";
@@ -40,7 +41,15 @@ export default function KidSettingsCard({ accountName } = {}) {
   // theo máy, khác lớp/giới tính vốn có nguồn chuẩn trên server (ageCode)
   // nên mới được syncKidFromAccount đồng bộ.
   const displayName = String(accountName || "").trim() || String(s.name || "").trim();
-  const course = curriculumFor(s.grade);
+  // Chương trình theo lớp lấy từ backend (admin sửa ở trang quản trị);
+  // hiện bản mặc định ngay, nạp xong thì thay bằng bản server.
+  const [curriculum, setCurriculum] = useState(CURRICULUM_BY_GRADE);
+  useEffect(() => {
+    let alive = true;
+    loadCurriculum().then(({ grades }) => { if (alive) setCurriculum(grades); });
+    return () => { alive = false; };
+  }, []);
+  const course = curriculumFrom(curriculum, s.grade);
   const [showAllGrades, setShowAllGrades] = useState(false);
 
   return (
@@ -102,7 +111,7 @@ export default function KidSettingsCard({ accountName } = {}) {
                   <dt className="font-bold shrink-0" style={{ color: g === course.grade ? "var(--accent)" : "var(--ink, #1d2e4a)", opacity: g === course.grade ? 1 : .65 }}>
                     {gradeLabel(g)}
                   </dt>
-                  <dd className="text-ink/55 leading-snug">{curriculumSummary(g)}</dd>
+                  <dd className="text-ink/55 leading-snug">{curriculumSummaryFrom(curriculum, g)}</dd>
                 </div>
               ))}
             </dl>
