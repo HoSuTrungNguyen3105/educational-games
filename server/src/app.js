@@ -71,6 +71,7 @@ import * as reminderService from "./services/reminderService.js";
 import * as scheduledBroadcastService from "./services/scheduledBroadcastService.js";
 import * as eventService from "./services/eventService.js";
 import * as parentNotifyService from "./services/parentNotifyService.js";
+import * as weeklyReportDigestService from "./services/weeklyReportDigestService.js";
 import * as petService from "./services/petService.js";
 import { config } from "./config.js";
 import { createBffApp, connectBffSessions, config as bffConfig } from "../bff/index.js";
@@ -356,4 +357,20 @@ setTimeout(() => {
   });
 }, 30000);
 console.log("[ParentDeadlineScheduler] Started — checking every 10m");
+
+// ── Background scheduler: báo cáo tuần tự động cho phụ huynh ──
+// Quét mỗi giờ (+ một lượt 60 giây sau khởi động để gửi bù nếu server
+// tắt đúng sáng thứ Hai). Service tự chống trùng theo tuần (giờ VN),
+// chỉ gửi từ 07:00 thứ Hai, mỗi phụ huynh 1 lần/tuần.
+setInterval(() => {
+  weeklyReportDigestService.processWeeklyReportDigests().catch((e) => {
+    console.error("[WeeklyReportScheduler] Error:", e.message);
+  });
+}, 60 * 60 * 1000);
+setTimeout(() => {
+  weeklyReportDigestService.processWeeklyReportDigests().catch((e) => {
+    console.error("[WeeklyReportScheduler] Error:", e.message);
+  });
+}, 60000);
+console.log("[WeeklyReportScheduler] Started — checking every 1h");
 

@@ -297,6 +297,7 @@ function ScheduleSection({ child }) {
 function AssignmentsSection({ child }) {
   const { data, loading, error, reload } = useChildData(child.id, parentApi.childAssignments);
   const [filter, setFilter] = useState("all");
+  const [detailFor, setDetailFor] = useState(null); // bài đã nộp đang xem chi tiết
   const rows = data?.assignments || [];
   const counts = {
     all: rows.length,
@@ -364,13 +365,123 @@ function AssignmentsSection({ child }) {
                     </p>
                   </div>
                   <span className={`px-3 py-1.5 rounded-full text-xs font-bold shrink-0 ${chip.cls}`}>{chip.label}</span>
+                  {sub && (
+                    <button
+                      onClick={() => setDetailFor(a)}
+                      className="px-3.5 py-2 rounded-full text-xs font-bold bg-[#3B82F6] text-white shrink-0 hover:bg-[#2563EB] active:scale-95 transition"
+                    >
+                      Xem bài làm
+                    </button>
+                  )}
                 </div>
               );
             })}
           </div>
         </div>
       )}
+      {detailFor && (
+        <AssignmentDetailModal child={child} assignment={detailFor} onClose={() => setDetailFor(null)} />
+      )}
     </SectionState>
+  );
+}
+
+/** Modal chi tiết từng câu bài con đã nộp: câu hỏi, đáp án của con,
+ * đáp án đúng, đúng/sai. Nhiều lượt nộp thì chọn lượt để xem. */
+function AssignmentDetailModal({ child, assignment, onClose }) {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState(null);
+  const [attemptIdx, setAttemptIdx] = useState(0);
+
+  useEffect(() => {
+    let alive = true;
+    parentApi.childAssignmentDetail(child.id, assignment.id)
+      .then((r) => { if (alive) setData(r); })
+      .catch((e) => { if (alive) setError(e.message || "Không tải được bài làm của con"); });
+    return () => { alive = false; };
+  }, [child.id, assignment.id]);
+
+  const attempts = data?.submissions?.length ? data.submissions : null;
+  const current = attempts ? attempts[Math.min(attemptIdx, attempts.length - 1)] : null;
+  const detail = current?.detail || data?.detail || [];
+  const sub = current?.submission || data?.submission;
+  const correctCount = detail.filter((d) => d.isCorrect).length;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45 p-0 sm:p-4" onClick={onClose}>
+      <div
+        className="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white p-5 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Bài làm: ${assignment.title}`}
+      >
+        <div className="flex items-start gap-3">
+          <div className="flex-1 min-w-0">
+            <h2 className="font-bold text-lg text-[#1E293B] leading-snug">{assignment.title}</h2>
+            <p className="text-xs text-[#64748B] mt-0.5">
+              Bài làm của {child.name}
+              {assignment.subject ? ` · ${assignment.subject}` : ""}
+              {sub ? ` · Nộp lúc ${fmtDateTime(sub.submittedAt)} · ${sub.score ?? "—"} điểm · Đúng ${correctCount}/${detail.length} câu` : ""}
+            </p>
+          </div>
+          <button onClick={onClose} aria-label="Đóng" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-500 hover:text-slate-800">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {attempts && attempts.length > 1 && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {attempts.map((s, i) => (
+              <button
+                key={i}
+                onClick={() => setAttemptIdx(i)}
+                aria-pressed={attemptIdx === i}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold border ${attemptIdx === i ? "bg-[#3B82F6] text-white border-[#3B82F6]" : "bg-white text-[#1E293B] border-slate-200"}`}
+              >
+                Lượt {attempts.length - i} · {s.submission?.score ?? "—"} điểm
+              </button>
+            ))}
+          </div>
+        )}
+
+        {!data && !error && <p className="py-10 text-center text-sm text-[#64748B] animate-pulse">Đang tải bài làm của con…</p>}
+        {error && <p className="py-8 text-center text-sm font-semibold text-red-500">{error}</p>}
+        {data && detail.length === 0 && (
+          <p className="py-8 text-center text-sm text-[#64748B]">Bài này không có câu hỏi chi tiết để hiển thị.</p>
+        )}
+
+        <ol className="mt-4 space-y-2.5">
+          {detail.map((d, i) => (
+            <li
+              key={d.questionId || i}
+              className={`rounded-2xl border p-3.5 ${d.isCorrect ? "border-emerald-200 bg-emerald-50/60" : "border-red-200 bg-red-50/60"}`}
+            >
+              <div className="flex items-start gap-2">
+                <span className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-extrabold text-white ${d.isCorrect ? "bg-emerald-500" : "bg-red-500"}`}>
+                  {i + 1}
+                </span>
+                <p className="flex-1 font-semibold text-sm text-[#1E293B] leading-snug">{d.question || `Câu ${i + 1}`}</p>
+                <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${d.isCorrect ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"}`}>
+                  {d.isCorrect ? "Đúng" : "Sai"}
+                </span>
+              </div>
+              <div className="mt-2 pl-8 text-sm space-y-0.5">
+                <p className="text-[#334155]">
+                  <span className="font-semibold">Con trả lời:</span>{" "}
+                  {d.userAnswer != null && d.userAnswer !== "" ? String(d.userAnswer) : <em className="text-slate-400">chưa trả lời</em>}
+                </p>
+                {!d.isCorrect && d.correctAnswer != null && (
+                  <p className="text-emerald-700">
+                    <span className="font-semibold">Đáp án đúng:</span> {String(d.correctAnswer)}
+                  </p>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
   );
 }
 
@@ -792,6 +903,52 @@ function DeltaChip({ current, prev, suffix = "", invert = false }) {
   );
 }
 
+/** Công tắc nhận báo cáo tuần tự động (thông báo + email mỗi thứ Hai). */
+function WeeklyReportToggle() {
+  const [pref, setPref] = useState(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    parentApi.weeklyReportPreference()
+      .then((p) => { if (alive) setPref(p); })
+      .catch(() => { if (alive) setPref({ enabled: true, email: null }); });
+    return () => { alive = false; };
+  }, []);
+  const toggle = async () => {
+    if (!pref || busy) return;
+    setBusy(true);
+    try {
+      setPref(await parentApi.setWeeklyReportPreference(!pref.enabled));
+    } catch { /* giữ nguyên trạng thái cũ */ } finally {
+      setBusy(false);
+    }
+  };
+  if (!pref) return null;
+  return (
+    <div className={`${cardCls} flex flex-wrap items-center gap-3 p-4`}>
+      <div className="min-w-0 flex-1">
+        <p className="font-bold text-[#1E293B]">Nhận báo cáo tuần tự động</p>
+        <p className="text-xs text-[#64748B]">
+          Mỗi thứ Hai, EduPlay gửi tóm tắt tuần của con qua thông báo
+          {pref.email ? ` và email ${pref.email}` : " (thêm email ở Cài đặt tài khoản để nhận qua email)"}.
+        </p>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={pref.enabled}
+        aria-label="Nhận báo cáo tuần tự động"
+        disabled={busy}
+        onClick={toggle}
+        className={`relative h-7 w-12 shrink-0 rounded-full transition disabled:opacity-50 ${pref.enabled ? "bg-[#3B82F6]" : "bg-slate-300"}`}
+      >
+        <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${pref.enabled ? "left-[22px]" : "left-0.5"}`} />
+      </button>
+      <span className="text-sm font-bold text-[#1E293B]">{pref.enabled ? "Đang bật" : "Đã tắt"}</span>
+    </div>
+  );
+}
+
 function WeeklyReportSection({ child }) {
   const { data, loading, error, reload } = useChildData(child.id, parentApi.childWeeklyReport);
   return (
@@ -802,6 +959,8 @@ function WeeklyReportSection({ child }) {
             <h1 className="text-xl font-bold text-[#1E293B]">Báo cáo tuần của {child.name}</h1>
             <p className="text-sm text-[#64748B] mt-0.5">7 ngày gần nhất, so với 7 ngày trước đó.</p>
           </div>
+
+          <WeeklyReportToggle />
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {[
@@ -1354,29 +1513,70 @@ const GOAL_META = {
   expired: { label: "Hết tuần", cls: "bg-slate-100 text-slate-500" },
 };
 
+const GOAL_METRIC_LABEL = {
+  assignments: (g) => `Làm xong ${g.target} bài tập`,
+  games: (g) => `Chơi ${g.target} ván game`,
+  subject_assignments: (g) => `Nộp ${g.target} bài môn ${g.subject || ""}`,
+  subject_avg: (g) => `Điểm TB môn ${g.subject || ""} ≥ ${g.target}`,
+};
+
 function GoalsSection({ child, showToast }) {
   const { data, loading, error, reload } = useChildData(child.id, (id) => parentApi.childGoals(id));
-  const [form, setForm] = useState({ metric: "assignments", target: 5, rewardCoins: 100 });
+  const [form, setForm] = useState({ metric: "assignments", subject: "", target: 5, rewardCoins: 100 });
+  const [subjects, setSubjects] = useState([]);
+  const [editing, setEditing] = useState(null);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState("");
+
+  useEffect(() => {
+    setupService.listSubjects()
+      .then((list) => {
+        const names = (Array.isArray(list) ? list : list?.subjects || [])
+          .map((s) => (typeof s === "string" ? s : s?.name)).filter(Boolean);
+        setSubjects(names);
+        setForm((f) => (f.subject ? f : { ...f, subject: names[0] || "" }));
+      })
+      .catch(() => {});
+  }, []);
+
+  const isSubjectMetric = form.metric.startsWith("subject_");
   async function submit(e) {
     e.preventDefault();
     setBusy(true); setFormError("");
+    const payload = {
+      metric: form.metric,
+      target: Number(form.target),
+      rewardCoins: Number(form.rewardCoins),
+      subject: isSubjectMetric ? form.subject : null,
+    };
     try {
-      await parentApi.createGoal(child.id, {
-        metric: form.metric,
-        target: Number(form.target),
-        rewardCoins: Number(form.rewardCoins),
-      });
-      showToast?.("Đã đặt mục tiêu tuần cho con", "success");
+      if (editing) {
+        await parentApi.updateGoal(editing, payload);
+        showToast?.("Đã cập nhật mục tiêu", "success");
+        setEditing(null);
+      } else {
+        await parentApi.createGoal(child.id, payload);
+        showToast?.("Đã đặt mục tiêu tuần cho con", "success");
+      }
       reload();
     } catch (err) {
-      setFormError(err.message || "Đặt mục tiêu thất bại");
+      setFormError(err.message || "Lưu mục tiêu thất bại");
     } finally { setBusy(false); }
+  }
+  function startEdit(g) {
+    setEditing(g.id);
+    setForm({
+      metric: g.metric,
+      subject: g.subject || subjects[0] || "",
+      target: g.target,
+      rewardCoins: g.rewardCoins,
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
   async function remove(goal) {
     try {
       await parentApi.deleteGoal(goal.id);
+      if (editing === goal.id) setEditing(null);
       reload();
     } catch (err) {
       showToast?.(err.message || "Xoá mục tiêu thất bại", "error");
@@ -1387,21 +1587,35 @@ function GoalsSection({ child, showToast }) {
       <div>
         <h1 className="text-xl font-bold text-[#1E293B]">Mục tiêu & thưởng của con</h1>
         <p className="text-sm text-slate-500 mt-0.5">
-          Đặt mục tiêu cho tuần này (thứ 2 đến chủ nhật); con đạt mục tiêu sẽ tự nhận xu thưởng.
+          Đặt mục tiêu chung hoặc riêng từng môn cho tuần này (thứ 2 đến chủ nhật);
+          con đạt mục tiêu sẽ tự nhận xu thưởng. Mục tiêu điểm TB môn cần ít nhất 3 bài nộp trong tuần.
         </p>
       </div>
       <form onSubmit={submit} className={`${cardCls} p-5 space-y-4`}>
-        <div className="grid sm:grid-cols-3 gap-4">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
             <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">Loại mục tiêu</label>
             <select value={form.metric} onChange={(e) => setForm({ ...form, metric: e.target.value })} className={inputCls}>
-              <option value="assignments">Bài tập làm xong</option>
+              <option value="assignments">Bài tập làm xong (chung)</option>
               <option value="games">Ván game đã chơi</option>
+              <option value="subject_assignments">Số bài nộp theo môn</option>
+              <option value="subject_avg">Điểm trung bình theo môn</option>
             </select>
           </div>
+          {isSubjectMetric && (
+            <div>
+              <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">Môn học</label>
+              <select value={form.subject} required onChange={(e) => setForm({ ...form, subject: e.target.value })} className={inputCls}>
+                {subjects.length === 0 && <option value="">Chưa có môn nào</option>}
+                {subjects.map((s) => <option key={s} value={s}>{s}</option>)}
+              </select>
+            </div>
+          )}
           <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">Số lượng cần đạt</label>
-            <input type="number" min="1" max="200" required value={form.target}
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">
+              {form.metric === "subject_avg" ? "Điểm TB cần đạt" : "Số lượng cần đạt"}
+            </label>
+            <input type="number" min="1" max={form.metric === "subject_avg" ? 100 : 200} required value={form.target}
               onChange={(e) => setForm({ ...form, target: e.target.value })} className={inputCls} />
           </div>
           <div>
@@ -1411,9 +1625,17 @@ function GoalsSection({ child, showToast }) {
           </div>
         </div>
         {formError && <p className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold">{formError}</p>}
-        <button type="submit" disabled={busy} className={btnPrimary}>
-          <Target className="w-4 h-4" /> {busy ? "Đang đặt..." : "Đặt mục tiêu tuần này"}
-        </button>
+        <div className="flex gap-2">
+          <button type="submit" disabled={busy} className={btnPrimary}>
+            <Target className="w-4 h-4" /> {busy ? "Đang lưu..." : editing ? "Lưu mục tiêu" : "Đặt mục tiêu tuần này"}
+          </button>
+          {editing && (
+            <button type="button" onClick={() => setEditing(null)}
+              className="rounded-xl px-4 py-2 text-sm font-semibold text-slate-500 hover:text-slate-800">
+              Huỷ sửa
+            </button>
+          )}
+        </div>
       </form>
       <SectionState loading={loading} error={error} onRetry={reload}>
         <div className={`${cardCls} p-5`}>
@@ -1423,26 +1645,39 @@ function GoalsSection({ child, showToast }) {
             <div className="space-y-3">
               {data.map((g) => {
                 const pct = Math.min(100, Math.round(((g.progress || 0) / g.target) * 100));
+                const label = (GOAL_METRIC_LABEL[g.metric] || GOAL_METRIC_LABEL.assignments)(g);
                 return (
                   <div key={g.id} className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold text-sm text-[#1E293B]">
-                        {g.metric === "assignments" ? `Làm xong ${g.target} bài tập` : `Chơi ${g.target} ván game`}
-                      </span>
+                      <span className="font-semibold text-sm text-[#1E293B]">{label}</span>
+                      {g.subject && (
+                        <span className="px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 text-xs font-bold">{g.subject}</span>
+                      )}
                       <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${GOAL_META[g.status]?.cls}`}>
                         {GOAL_META[g.status]?.label || g.status}
                       </span>
                       <span className="text-xs font-bold text-amber-600">Thưởng {g.rewardCoins} xu</span>
-                      <button onClick={() => remove(g)} aria-label="Xoá mục tiêu"
-                        className="ml-auto p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50">
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      <span className="ml-auto flex gap-1">
+                        {g.status === "active" && (
+                          <button onClick={() => startEdit(g)} aria-label="Sửa mục tiêu"
+                            className="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-500 hover:text-blue-600 hover:bg-blue-50">
+                            Sửa
+                          </button>
+                        )}
+                        <button onClick={() => remove(g)} aria-label="Xoá mục tiêu"
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50">
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </span>
                     </div>
                     <div className="h-2.5 rounded-full bg-slate-200 mt-3 overflow-hidden">
-                      <div className="h-full rounded-full bg-[#3B82F6] transition-all" style={{ width: `${pct}%` }} />
+                      <div className={`h-full rounded-full transition-all ${g.status === "achieved" ? "bg-emerald-500" : "bg-[#3B82F6]"}`} style={{ width: `${pct}%` }} />
                     </div>
                     <p className="text-xs text-slate-500 mt-1.5">
-                      Đã đạt {Math.min(g.progress || 0, g.target)}/{g.target} · tuần {new Date(g.weekStart).toLocaleDateString("vi-VN")} – {new Date(g.weekEnd).toLocaleDateString("vi-VN")}
+                      {g.metric === "subject_avg"
+                        ? `Điểm TB hiện tại ${g.progress || 0}/${g.target}`
+                        : `Đã đạt ${Math.min(g.progress || 0, g.target)}/${g.target}`}
+                      {" "}· tuần {new Date(g.weekStart).toLocaleDateString("vi-VN")} – {new Date(g.weekEnd).toLocaleDateString("vi-VN")}
                     </p>
                   </div>
                 );
