@@ -84,6 +84,7 @@ const InventoryPage = lazy(() => import("./pages/user/InventoryPage.jsx"));
 const StorePage = lazy(() => import("./pages/user/StorePage.jsx"));
 const LeaderboardPage = lazy(() => import("./pages/user/LeaderboardPage.jsx"));
 const AchievementsPage = lazy(() => import("./pages/user/AchievementsPage.jsx"));
+const WrongAnswersPage = lazy(() => import("./pages/user/WrongAnswersPage.jsx"));
 const RemindersPage = lazy(() => import("./pages/user/RemindersPage.jsx"));
 const AiLearningAnalysisPage = lazy(() => import("./pages/user/AiLearningAnalysisPage.jsx"));
 const KidDashboard = lazy(() => import("./pages/user/KidDashboard.jsx"));
@@ -99,6 +100,7 @@ const AssignmentJoin = lazy(() => import("./pages/user/AssignmentJoin.jsx"));
 const AssignmentTake = lazy(() => import("./pages/user/AssignmentTake.jsx"));
 const LoginScreen = lazy(() => import("./pages/LoginScreen.jsx"));
 const UserLoginScreen = lazy(() => import("./pages/user/UserLoginScreen.jsx"));
+const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage.jsx"));
 const UserRegisterScreen = lazy(() => import("./pages/user/UserRegisterScreen.jsx"));
 const CategoryPage = lazy(() => import("./pages/CategoryPage.jsx"));
 const LessonListPage = lazy(() => import("./pages/user/LessonListPage.jsx"));
@@ -324,6 +326,7 @@ function App() {
         <ParentPage userAuth={userAuth} onLogin={handleLogin} onLogout={handleLogout} showToast={showToast} />
       </RouteShell>
     ),
+    "reset-password": () => <ResetPasswordPage />,
     "login-admin": () => (
       <LoginScreen onBack={() => navigate("/")} onLogin={handleLogin} showToast={showToast} />
     ),
@@ -362,6 +365,11 @@ function App() {
     achievements: () => (
       <RouteShell toast={toast} showBack={false}>
         <AchievementsPage userAuth={userAuth} onBack={() => navigate("/")} />
+      </RouteShell>
+    ),
+    "wrong-answers": () => (
+      <RouteShell toast={toast} showBack={false}>
+        <WrongAnswersPage userAuth={userAuth} onBack={() => navigate("/")} />
       </RouteShell>
     ),
     reminders: () => (

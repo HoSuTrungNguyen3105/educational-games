@@ -1,8 +1,8 @@
 import { useState, useEffect, useMemo } from 'react';
 import { assignmentService, classService } from '../../services/api.js';
 import { navigate } from '../../lib/router.js';
-import { Clock, Users, CircleX, Eye, Link2, ClipboardList, Trash2, Download } from 'lucide-react';
-import { BulkDeleteBar, Checkbox, ConfirmModal, EmptyState, GridCard, GridToolbar, RowActions, IconAdd, IconCheckCircle, Loader, ManagementHeader, PrimaryButton, useViewMode } from '../../components/ui';
+import { Clock, Users, CircleX, Eye, Link2, ClipboardList, Trash2, Download, Copy } from 'lucide-react';
+import { BulkDeleteBar, Checkbox, ConfirmModal, EmptyState, GridCard, GridToolbar, Modal, RowActions, IconAdd, IconCheckCircle, Loader, ManagementHeader, PrimaryButton, useViewMode } from '../../components/ui';
 import { useBulkSelection, bulkInChunks } from '../../lib/hooks.js';
 import { useConfirm } from '../../hooks/useConfirm.js';
 import { useCopy } from '../../hooks/useCopy.js';
@@ -19,6 +19,11 @@ export default function AssignmentList({ showToast }) {
   const { askConfirm, confirmProps } = useConfirm();
   const [copiedKey, copy] = useCopy();
   const [query, setQuery] = useState('');
+  // Nhân bản bài tập sang lớp khác: bài đang chọn + lớp đích + hạn mới.
+  const [dupTarget, setDupTarget] = useState(null);
+  const [dupClassIds, setDupClassIds] = useState([]);
+  const [dupDeadline, setDupDeadline] = useState('');
+  const [dupBusy, setDupBusy] = useState(false);
   const [mode, setMode] = useViewMode('assignments');
 
   const filtered = useMemo(
@@ -128,6 +133,36 @@ export default function AssignmentList({ showToast }) {
     finally { setBulkDeleting(false); }
   }
 
+  function openDuplicate(a) {
+    setDupTarget(a);
+    setDupClassIds([]);
+    setDupDeadline(a.deadline ? String(a.deadline).slice(0, 16) : '');
+  }
+
+  async function doDuplicate() {
+    if (!dupTarget || !dupClassIds.length || dupBusy) return;
+    setDupBusy(true);
+    try {
+      const r = await assignmentService.duplicate(
+        dupTarget.id,
+        dupClassIds,
+        dupDeadline ? new Date(dupDeadline).toISOString() : null,
+      );
+      const ok = r?.created?.length || 0;
+      const fail = r?.failed?.length || 0;
+      showToast?.(
+        fail ? `Đã nhân bản sang ${ok} lớp, ${fail} lớp không được` : `Đã nhân bản bài tập sang ${ok} lớp`,
+        fail ? 'info' : undefined,
+      );
+      setDupTarget(null);
+      load();
+    } catch (e) {
+      showToast?.(e.message || 'Không nhân bản được bài tập', 'error');
+    } finally {
+      setDupBusy(false);
+    }
+  }
+
   function copyLink(assignment) {
     const url = `${window.location.origin}/educational-games/#/assignment/${assignment.code || assignment.id}`;
     copy(url, assignment.id);
@@ -217,6 +252,7 @@ export default function AssignmentList({ showToast }) {
                   )}
                   footerActions={[
                     { label: 'Xem', icon: <Eye />, onClick: () => navigate(`/dashboard/assignments/${a.id}`), tone: 'blue' },
+                    { label: 'Nhân bản', icon: <Copy />, onClick: () => openDuplicate(a), tone: 'muted' },
                     { label: copiedKey === a.id ? 'Đã copy' : 'Copy link', icon: copiedKey === a.id ? <IconCheckCircle /> : <Link2 />, onClick: () => copyLink(a), tone: 'muted' },
                     ...(a.status === 'ACTIVE' ? [{ label: 'Đóng', icon: <CircleX />, onClick: () => handleClose(a), tone: 'red' }] : []),
                     { label: 'Xoá', icon: <Trash2 />, onClick: () => handleDelete(a), tone: 'red' },
@@ -265,6 +301,7 @@ export default function AssignmentList({ showToast }) {
               <RowActions variant="icon" actions={[
                 { label: copiedKey === a.id ? "Đã copy" : "Copy link bài tập", icon: copiedKey === a.id ? <IconCheckCircle className="w-4 h-4" /> : <Link2 className="w-4 h-4" />, onClick: () => copyLink(a), tone: "muted" },
                 { label: "Xem bài tập", icon: <Eye className="w-4 h-4" />, onClick: () => navigate(`/dashboard/assignments/${a.id}`), tone: "muted" },
+                { label: "Nhân bản sang lớp khác", icon: <Copy className="w-4 h-4" />, onClick: () => openDuplicate(a), tone: "muted" },
                 ...(a.status === 'ACTIVE' ? [{ label: "Đóng bài tập", icon: <CircleX className="w-4 h-4" />, onClick: () => handleClose(a), tone: "red" }] : []),
                 { label: "Xóa bài tập", icon: <Trash2 className="w-4 h-4" />, onClick: () => handleDelete(a), tone: "red" },
               ]} />
@@ -274,6 +311,56 @@ export default function AssignmentList({ showToast }) {
             </div>
           )}
         </div>
+      )}
+
+      {dupTarget && (
+        <Modal onClose={() => !dupBusy && setDupTarget(null)}>
+          <div className="w-full max-w-md rounded-3xl bg-white p-5 shadow-xl">
+            <h3 className="font-display text-lg text-ink">Nhân bản bài tập</h3>
+            <p className="mt-1 text-sm text-ink/60">
+              “{dupTarget.title}” sẽ được giao lại nguyên vẹn (câu hỏi, mẫu đề, số lượt làm)
+              cho các lớp chọn bên dưới, mã bài mới và báo cho học sinh/phụ huynh lớp đó.
+            </p>
+            <div className="mt-4 max-h-56 space-y-1.5 overflow-y-auto">
+              {Object.entries(classes)
+                .filter(([id]) => id !== dupTarget.classId)
+                .map(([id, name]) => (
+                  <label key={id} className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-ink/10 px-3 py-2 text-sm font-semibold text-ink hover:border-teal/50">
+                    <Checkbox
+                      checked={dupClassIds.includes(id)}
+                      onChange={() => setDupClassIds((prev) => prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id])}
+                    />
+                    {name}
+                  </label>
+                ))}
+              {Object.keys(classes).filter((id) => id !== dupTarget.classId).length === 0 && (
+                <p className="text-sm text-ink/50">Chưa có lớp nào khác để nhân bản sang.</p>
+              )}
+            </div>
+            <label className="mt-4 block text-xs font-extrabold uppercase tracking-wide text-ink/50">
+              Hạn nộp cho bản sao (để trống = không hạn)
+            </label>
+            <input
+              type="datetime-local"
+              value={dupDeadline}
+              onChange={(e) => setDupDeadline(e.target.value)}
+              className="mt-1.5 w-full rounded-xl border border-ink/10 px-3 py-2 text-sm text-ink outline-none focus:border-teal"
+            />
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDupTarget(null)}
+                disabled={dupBusy}
+                className="rounded-xl px-4 py-2 text-sm font-bold text-ink/60 hover:text-ink disabled:opacity-50"
+              >
+                Huỷ
+              </button>
+              <PrimaryButton onClick={doDuplicate} disabled={dupBusy || !dupClassIds.length}>
+                {dupBusy ? 'Đang nhân bản…' : `Nhân bản sang ${dupClassIds.length || ''} lớp`}
+              </PrimaryButton>
+            </div>
+          </div>
+        </Modal>
       )}
 
       <ConfirmModal {...confirmProps} />

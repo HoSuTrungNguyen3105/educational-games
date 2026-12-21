@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
 import { PasswordInput, PrimaryButton } from '../components/ui'
 import { navigate } from '../lib/router.js'
+import ForgotPasswordLink from '../components/ForgotPasswordLink.jsx'
 
 /**
  * Trang đăng nhập QUẢN TRỊ (Nguyên chốt 2026-12-11) — cổng riêng cho
@@ -57,6 +58,7 @@ export default function LoginScreen({ onBack, onLogin, showToast }) {
             {error && <p className="text-ticket text-sm">{error}</p>}
             <PrimaryButton type="submit" className="w-full" disabled={loading}>{loading ? "Đang đăng nhập..." : "Vào trang quản trị →"}</PrimaryButton>
           </form>
+          <div className="mt-3 text-center"><ForgotPasswordLink identifier={username} /></div>
           <div className="mt-5 pt-4 border-t border-ink/10 flex items-center justify-between text-sm">
             <button onClick={() => navigate("/")} className="text-teal font-semibold hover:underline">Học sinh đăng nhập</button>
             <button onClick={() => navigate("/parent")} className="text-teal font-semibold hover:underline">Phụ huynh đăng nhập</button>

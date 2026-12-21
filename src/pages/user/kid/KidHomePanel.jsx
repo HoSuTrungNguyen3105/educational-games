@@ -75,10 +75,10 @@ export default function KidHomePanel({ vm, kid, onClaimed, onExplore }) {
     .slice(0, MAX_TASKS);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       {/* ── Lời chào linh vật + đọc to ── */}
       <section
-        className="relative overflow-hidden rounded-3xl p-4 shadow-lg text-white sm:p-5"
+        className="relative overflow-hidden rounded-3xl p-3.5 shadow-lg text-white sm:px-5 sm:py-4"
         style={{ background: "linear-gradient(135deg, #38bdf8 0%, #34d399 55%, #fbbf24 100%)" }}
       >
         <div className="relative flex flex-wrap items-start gap-3">
@@ -100,7 +100,7 @@ export default function KidHomePanel({ vm, kid, onClaimed, onExplore }) {
 
       {/* ── Nhiệm vụ hôm nay ── */}
       <section
-        className="rounded-3xl p-4 shadow-lg"
+        className="rounded-3xl p-3.5 shadow-lg sm:p-4"
         style={{ background: "var(--card)", border: "1px solid var(--line)" }}
       >
         <div className="mb-3 flex items-center gap-2">
@@ -139,7 +139,7 @@ export default function KidHomePanel({ vm, kid, onClaimed, onExplore }) {
             Hôm nay bé không có nhiệm vụ nào — đi chơi thôi! 🎈
           </p>
         ) : (
-          <ul className="flex flex-col gap-2.5">
+          <ul className="grid gap-2.5 lg:grid-cols-2">
             {visibleTasks.map((t) => (
               <TaskCard
                 key={t.id}
@@ -175,16 +175,16 @@ export default function KidHomePanel({ vm, kid, onClaimed, onExplore }) {
       {/* ── Lối tắt một chạm ── */}
       <section>
         <h2 className="mb-2 px-1 font-display text-lg text-ink">Khám phá nhanh</h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-5 gap-1.5 sm:gap-3">
           {SHORTCUTS.map(({ key, icon, label, path, tint }) => (
             <button
               key={key}
               onClick={() => goShortcut(key, path)}
-              className="group flex flex-col items-center gap-1.5 rounded-2xl bg-white p-3 shadow active:scale-95 transition"
+              className="group flex flex-col items-center gap-1 rounded-2xl bg-white p-2.5 shadow active:scale-95 transition"
               style={{ border: "1px solid var(--line)" }}
             >
               <span
-                className={`grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br text-2xl text-white shadow group-hover:scale-105 transition ${tint}`}
+                className={`grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br text-xl text-white shadow group-hover:scale-105 transition ${tint}`}
                 aria-hidden
               >
                 {icon}
@@ -203,7 +203,7 @@ function TaskCard({ task, claiming, onSpeak, onClaim }) {
   const isDone = task.completed && !task.claimed;
   return (
     <li
-      className="flex items-center gap-3 rounded-2xl p-3"
+      className="flex items-center gap-2.5 rounded-2xl p-2.5"
       style={{ background: "var(--bg)", border: "1px solid var(--line)" }}
     >
       <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow">

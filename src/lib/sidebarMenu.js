@@ -3,7 +3,7 @@ import {
   House, MessageCircle, GraduationCap, Dices, Flame, CalendarRange, CalendarDays, Shirt, Scissors,
   Leaf, Image, Lock, PenLine, Sparkles, BrainCircuit, GitBranch, History, Cake, PawPrint, Sprout,
   Settings2, LifeBuoy, FileText, FilePenLine, LayoutTemplate, KeyRound, BellRing, TriangleAlert,
-  CalendarCheck, NotebookPen,
+  CalendarCheck, NotebookPen, Activity,
 } from 'lucide-react'
 import { IconAdd, IconBell, IconFile, IconSettings, IconUsers } from '../components/ui/index.js'
 
@@ -97,6 +97,11 @@ export const SECTIONS = [
       m('game-config', 'Cấu hình game', IconSettings, 'games.manage'),
       m('vth-config', 'Cấu hình Vườn Thủ Hộ', Sprout, 'games.manage'),
       m('kuroda-stories', 'Cốt truyện Kuroda', BookOpen, 'games.manage'),
+      m('curriculum', 'Chương trình theo lớp', GraduationCap, 'games.manage'),
+      m('gradebook', 'Sổ điểm', NotebookPen, 'games.manage'),
+      m('client-errors', 'Lỗi hệ thống', TriangleAlert, 'games.manage'),
+      m('audit-logs', 'Nhật ký thao tác', History, 'games.manage'),
+      m('system-status', 'Trạng thái hệ thống', Activity, 'games.manage'),
       m('upload-items', 'Trích xuất vật phẩm', Scissors),
     ],
   },

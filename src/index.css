@@ -150,6 +150,16 @@ body{ height:100%; max-width:100%; overflow-x:hidden; overflow-x:clip; backgroun
   color:#eef1ff;
 }
 .wake-star{ width:190px; max-width:60vw; height:auto; }
+/* Nhân vật Sao Vàng chạy: sheet 4 khung (68×76) chạy steps() ngay khi
+   hiện, không chờ JS nạp metadata. */
+.wake-mascot{
+  width:125px; height:140px;
+  background-repeat:no-repeat;
+  background-size:400% 100%;
+  image-rendering:pixelated;
+  animation:wake-run .58s steps(4) infinite;
+}
+@keyframes wake-run{ from{ background-position:0% 0; } to{ background-position:133.333% 0; } }
 .wake-star__body{ animation:wake-bob .44s ease-in-out infinite alternate; }
 .wake-star__shadow{ animation:wake-shadow .44s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; }
 .wake-limb{ transform-box:fill-box; }
@@ -191,7 +201,7 @@ body{ height:100%; max-width:100%; overflow-x:hidden; overflow-x:clip; backgroun
 .wake-btn--primary{ background:#ffd23e; border-color:#ffd23e; color:#26324d; }
 @media (prefers-reduced-motion: reduce){
   .wake-screen, .wake-ring__value{ transition:none !important; }
-  .wake-star__body, .wake-star__shadow, .wake-limb, .wake-dots span{ animation:none !important; }
+  .wake-star__body, .wake-star__shadow, .wake-limb, .wake-dots span, .wake-mascot{ animation:none !important; }
 }
 
 input:focus, button:focus, select:focus, textarea:focus{ outline: 3px solid #FF6F9155; outline-offset: 2px; }
@@ -471,4 +481,21 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible){ outline: none; }
 /* Reduced motion: bổ sung animation rule cũ chưa phủ */
 @media (prefers-reduced-motion: reduce){
   .animate-pulse-glow, .animate-slide-up{ animation: none !important; }
+}
+
+/* In giấy khen thành tựu: chỉ in tờ giấy khen, ẩn toàn bộ giao diện còn lại. */
+@media print {
+  body * { visibility: hidden !important; }
+  .certificate-print, .certificate-print * { visibility: visible !important; }
+  .certificate-print {
+    position: fixed !important;
+    inset: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 12mm !important;
+    background: #fff !important;
+  }
+  .certificate-print > div { width: 100% !important; max-width: 260mm !important; }
+  @page { size: A4 landscape; margin: 0; }
 }

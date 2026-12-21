@@ -6,7 +6,7 @@ import { getLevelProgress, getLevelEmoji, getLevelTitle } from "../../lib/utils.
 import { PrimaryButton, Loader, ErrorState } from "../../components/ui";
 import { TaskList } from "../../components/tasks/index.js";
 
-export default function DailyTasksPage({ userAuth, onBack }) {
+export default function DailyTasksPage({ userAuth, onBack, embedded = false }) {
   const [tasks, setTasks] = useState(null);
   const [coins, setCoins] = useState(0);
   const [error, setError] = useState(null);
@@ -77,17 +77,20 @@ export default function DailyTasksPage({ userAuth, onBack }) {
   ];
 
   return (
-    <div className="flex-1 px-4 sm:px-6 py-6 sm:py-10 w-full w-full">
-      <button onClick={onBack} className="text-sm text-[#8A7C63] hover:text-ink transition inline-flex items-center gap-1 mb-6">
-        ← Về trang chủ
-      </button>
-
-      <div className="mb-6">
-        <h1 className="flex items-center gap-2 font-display text-2xl sm:text-3xl text-ink">
-          <ClipboardList className="w-7 h-7 text-violet-500" /> Nhiệm vụ
-        </h1>
-        <p className="text-sm text-[#8A7C63] mt-1">Hoàn thành nhiệm vụ — nhận coin thưởng!</p>
-      </div>
+    <div className={embedded ? "w-full" : "flex-1 px-4 sm:px-6 py-6 sm:py-10 w-full"}>
+      {!embedded && (
+        <>
+          <button onClick={onBack} className="text-sm text-[#8A7C63] hover:text-ink transition inline-flex items-center gap-1 mb-6">
+            ← Về trang chủ
+          </button>
+          <div className="mb-6">
+            <h1 className="flex items-center gap-2 font-display text-2xl sm:text-3xl text-ink">
+              <ClipboardList className="w-7 h-7 text-violet-500" /> Nhiệm vụ
+            </h1>
+            <p className="text-sm text-[#8A7C63] mt-1">Hoàn thành nhiệm vụ — nhận xu thưởng!</p>
+          </div>
+        </>
+      )}
 
       {/* Toast */}
       {toast && (
@@ -103,8 +106,8 @@ export default function DailyTasksPage({ userAuth, onBack }) {
         </div>
       )}
 
-      {/* Scope tabs */}
-      <div className="flex gap-2 mb-4">
+      {/* Scope tabs + tổng quan gộp một hàng cho gọn */}
+      <div className="flex flex-wrap items-center gap-2 mb-3">
         {scopes.map((s) => (
           <button
             key={s.key}
@@ -120,15 +123,13 @@ export default function DailyTasksPage({ userAuth, onBack }) {
         ))}
       </div>
 
-      {/* Tổng quan */}
-      <div className="note-card p-5 sm:p-6 mb-6 bg-gradient-to-r from-violet-50 to-purple-50 border border-violet-200">
-        <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
-          <div className="text-center">
-            <div className="mb-1 flex justify-center text-violet-500"><ClipboardList className="w-12 h-12" /></div>
-            <div className="font-display text-3xl text-ink">{completedCount}/{tasks?.length || 0}</div>
-            <div className="text-xs font-mono text-violet-600 font-bold uppercase">hoàn thành</div>
+      <div className="note-card p-3.5 sm:p-4 mb-4 bg-gradient-to-r from-violet-50 to-purple-50 border border-violet-200">
+        <div className="flex items-center gap-4">
+          <div className="text-center shrink-0">
+            <div className="font-display text-2xl text-ink">{completedCount}/{tasks?.length || 0}</div>
+            <div className="text-[10px] font-mono text-violet-600 font-bold uppercase">hoàn thành</div>
           </div>
-          <div className="flex-1 w-full">
+          <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between mb-1">
               <span className="inline-flex items-center gap-1 text-sm font-body text-ink font-semibold"><Coins className="w-4 h-4 text-amber-500" /> {coins.toLocaleString()} Coin</span>
               <span className="text-xs font-mono text-[#8A7C63]">
@@ -158,12 +159,9 @@ export default function DailyTasksPage({ userAuth, onBack }) {
         <TaskList tasks={tasks} onClaim={handleClaim} claiming={claiming} />
       )}
 
-      {/* Hint */}
-      <div className="mt-8 text-center">
-        <p className="text-xs text-[#8A7C63]">
-          Nhiệm vụ sẽ được làm mới theo chu kỳ
-        </p>
-      </div>
+      <p className="mt-4 text-center text-xs text-[#8A7C63]">
+        Nhiệm vụ hàng ngày/tuần tự làm mới theo chu kỳ — nhận thưởng trước khi hết kỳ nhé!
+      </p>
     </div>
   );
 }

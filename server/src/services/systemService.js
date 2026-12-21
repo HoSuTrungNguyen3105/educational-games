@@ -14,6 +14,7 @@ import { activeProvider, providerLabel } from "./templateStorageService.js";
 import { isDiskHtmlRef } from "./htmlFileStorageService.js";
 import { get as getConfigValue } from "./systemConfigService.js";
 import { aiBackendHealth } from "./aiBackendService.js";
+import { isMailConfigured } from "./mailService.js";
 
 const PROBE_TIMEOUT_MS = 8_000;
 /** Kết quả kiểm tra trạng thái giữ trong bao lâu để không dồn tải (ms). */
@@ -187,11 +188,26 @@ export async function getSystemStatus({ force = false } = {}) {
     ai = { ...ai, state: "error", label: "Không kiểm tra được", error: e.message };
   }
 
+  // ── Số liệu tổng quan + lỗi client 24h + mail (chỉ boolean) ──
+  const since24h = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const count = (name, filter = {}) =>
+    getCollection(name).countDocuments(filter).catch(() => null);
+  const [users, games, lessons, clientErrors24h] = await Promise.all([
+    count("users"), count("games"), count("lessons"),
+    count("client_errors", { createdAt: { $gte: since24h } }),
+  ]);
+  api.commit = process.env.RENDER_GIT_COMMIT || null;
+  if (!ai.provider) ai.provider = (process.env.AI_PROVIDER || "").trim().toLowerCase() || null;
+  if (!ai.model) ai.model = await getConfigValue("ai.model").catch(() => null);
+
   lastCheckedAt = now();
   statusCache = {
     checkedAt: lastCheckedAt,
     totalMs: ms(started),
     services: { api, mongo, storage, html, ai },
+    counts: { users, games, lessons },
+    clientErrors24h,
+    mailConfigured: isMailConfigured(),
   };
   statusCacheAt = Date.now();
   return statusCache;

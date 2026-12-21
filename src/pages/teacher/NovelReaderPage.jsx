@@ -8,7 +8,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import JSZip from "jszip";
-import { Loader } from "../../components/ui";
+import { ConfirmModal, Loader } from "../../components/ui";
+import { useConfirm } from "../../hooks/useConfirm.js";
 import { novelApi } from "../../services/novelApi.js";
 import { speakVi, stopSpeak, speechSupported } from "../../lib/speech.js";
 
@@ -304,6 +305,7 @@ export default function NovelReaderPage({ showToast }) {
   const [audios, setAudios] = useState([]);
   const [progress, setProgress] = useState([]);
   const [busy, setBusy] = useState("");
+  const { askConfirm, confirmProps } = useConfirm();
 
   // Nguồn + nhập truyện
   const [srcForm, setSrcForm] = useState({ name: "", baseUrl: "", note: "" });
@@ -538,7 +540,7 @@ export default function NovelReaderPage({ showToast }) {
                       <p className="text-xs text-slate-500 mt-1">{n.chapterCount} chương · Nhập {fmtDate(n.createdAt)}</p>
                       <div className="mt-3 flex gap-2">
                         <button className={btnCls} onClick={() => openNovel(n.id)}>Mở truyện</button>
-                        <button className={ghostCls} onClick={async () => { if (window.confirm(`Xoá truyện "${n.title}" khỏi thư viện?`)) { await novelApi.deleteNovel(n.id); showToast("Đã xoá truyện."); loadNovels(); } }}>Xoá</button>
+                        <button className={ghostCls} onClick={() => askConfirm({ title: "Xoá truyện?", message: `Xoá truyện "${n.title}" khỏi thư viện?`, confirmLabel: "Xoá", onConfirm: async () => { await novelApi.deleteNovel(n.id); showToast("Đã xoá truyện."); loadNovels(); } })}>Xoá</button>
                       </div>
                     </div>
                   </div>
@@ -732,7 +734,7 @@ export default function NovelReaderPage({ showToast }) {
                   try { await novelApi.generateAudio({ chapterId: a.chapterId, scope: a.scope, page: a.page || 1, voiceId: a.voiceId, force: true }); showToast("Đã tạo lại file audio."); loadAudios(); }
                   catch (e) { showToast(e.message); }
                 }}>Tạo lại</button>
-                <button className={ghostCls} onClick={async () => { if (window.confirm("Xoá file audio này?")) { await novelApi.deleteAudio(a.id); loadAudios(); } }}>Xoá</button>
+                <button className={ghostCls} onClick={() => askConfirm({ title: "Xoá file audio?", message: "Xoá file audio này?", confirmLabel: "Xoá", onConfirm: async () => { await novelApi.deleteAudio(a.id); loadAudios(); } })}>Xoá</button>
               </div>
               <audio controls className="w-full" src={a.url} preload="none" />
             </div>
@@ -785,6 +787,7 @@ export default function NovelReaderPage({ showToast }) {
           </div>
         </div>
       )}
+      <ConfirmModal {...confirmProps} />
     </div>
   );
 }

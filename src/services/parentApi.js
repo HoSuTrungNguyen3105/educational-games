@@ -61,6 +61,16 @@ export const parentApi = {
   async childWeeklyReport(studentId) {
     return apiFetch(`/parents/children/${studentId}/weekly-report`);
   },
+  /** Công tắc nhận báo cáo tuần tự động { enabled, email, lastWeekSent }. */
+  async weeklyReportPreference() {
+    return apiFetch("/parents/weekly-report/preference");
+  },
+  async setWeeklyReportPreference(enabled) {
+    return apiFetch("/parents/weekly-report/preference", {
+      method: "PUT",
+      body: { enabled },
+    });
+  },
   /** Giới hạn giờ chơi phụ huynh đã đặt cho con. */
   async childControls(studentId) {
     return apiFetch(`/parents/children/${studentId}/controls`);
@@ -115,6 +125,9 @@ export const parentApi = {
   },
   async createGoal(studentId, data) {
     return apiFetch(`/contact-book/children/${studentId}/goals`, { method: "POST", body: data });
+  },
+  async updateGoal(goalId, data) {
+    return apiFetch(`/contact-book/goals/${encodeURIComponent(goalId)}`, { method: "PUT", body: data });
   },
   async deleteGoal(goalId) {
     return apiFetch(`/contact-book/goals/${encodeURIComponent(goalId)}`, { method: "DELETE" });

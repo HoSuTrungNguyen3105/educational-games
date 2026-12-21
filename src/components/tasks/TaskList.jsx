@@ -12,7 +12,7 @@ export default function TaskList({ tasks, onClaim, claiming = false, compact = f
   }
 
   return (
-    <div className={`flex flex-col ${compact ? "gap-2.5" : "gap-3"}`}>
+    <div className={`grid ${compact ? "gap-2.5" : "gap-3"} lg:grid-cols-2`}>
       {tasks.map((task, i) => (
         <TaskItem
           key={task.id}

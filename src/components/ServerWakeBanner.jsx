@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { API_BASE } from "../services/api";
-import PixelSprite from "./avatar/PixelSprite.jsx";
 
 /**
  * ServerWakeBanner — màn hình Loading TOÀN MÀN HÌNH lúc mở app, theo mẫu
@@ -197,24 +196,24 @@ export default function ServerWakeBanner({
         >
             <div className="wake-card">
                 {/* Nhân vật pixel Sao Vàng (star_mascot của agent-sprite-forge)
-                  * chạy clip walk. metadata.json nay nằm ngay trong app
-                  * (public/sprites/characters/star_mascot/) và index.html
+                  * chạy clip walk. metadata.json + sheet nay nằm ngay trong app
+                  * (public/sprites/characters/star_mascot/) — repo forge
+                  * là private nên link raw GitHub bị chặn, nhân vật biến
+                  * mất khỏi màn hình loading (Nguyên bắt lỗi 21/12); index.html
                   * preload sẵn cả metadata lẫn sheet nên hiện gần như tức
                   * thì; trong tích tắc chờ sheet thì hiện KHUNG HÌNH PIXEL
                   * THẬT đầu tiên của clip walk làm fallback — vẫn là ảnh
                   * pixel, không phải SVG vẽ tay (bản SVG cũ đã bỏ hẳn ở
                   * #262). */}
-                <PixelSprite
-                    character="star_mascot"
-                    clip="walk"
-                    height={140}
-                    fallback={(
-                        <img
-                            src="https://raw.githubusercontent.com/HoSuTrungNguyen3105/agent-sprite-forge_clone/main/output/characters/test-character/frames/walk/walk_0.png"
-                            alt=""
-                            style={{ height: 140, width: "auto", imageRendering: "pixelated" }}
-                        />
-                    )}
+                {/* Chạy bằng CSS steps() ngay từ khung đầu tiên — bản cũ
+                    chờ nạp metadata + sheet rồi mới chuyển động nên nhân
+                    vật đứng yên một lúc (Nguyên bắt lỗi 21/12). Sheet nội
+                    bộ đã preload trong index.html. */}
+                <div
+                    className="wake-mascot"
+                    role="img"
+                    aria-label="Sao Vàng đang chạy"
+                    style={{ backgroundImage: `url(${import.meta.env.BASE_URL}sprites/characters/star_mascot/sheets/walk_sheet.svg)` }}
                 />
                 {failed ? (
                     <>

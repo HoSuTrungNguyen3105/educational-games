@@ -307,8 +307,76 @@ function vietnamWeekStart(now = new Date()) {
   return new Date(mondayUtc - 7 * 3600 * 1000);
 }
 
+const GOAL_METRICS = ["assignments", "games", "subject_assignments", "subject_avg"];
+const SUBJECT_AVG_MIN_SUBMISSIONS = 3;
+
+function normalizeGoalInput({ metric, target, rewardCoins, subject, subjectId } = {}) {
+  const m = GOAL_METRICS.includes(metric) ? metric : "assignments";
+  const t = Math.round(Number(target) || 0);
+  const reward = Math.round(Number(rewardCoins) || 0);
+  const subj = String(subject || "").trim().slice(0, 80) || null;
+  const subjId = String(subjectId || "").trim().slice(0, 80) || null;
+  if (m.startsWith("subject_") && !subj && !subjId) {
+    throw httpError("Mục tiêu theo môn cần chọn môn học", 400);
+  }
+  if (m === "subject_avg") {
+    if (t < 1 || t > 100) throw httpError("Điểm trung bình mục tiêu phải từ 1 đến 100", 400);
+  } else if (t < 1 || t > 200) {
+    throw httpError("Mục tiêu phải từ 1 đến 200", 400);
+  }
+  if (reward < 0 || reward > 100000) throw httpError("Thưởng xu phải từ 0 đến 100.000", 400);
+  return {
+    metric: m, target: t, rewardCoins: reward,
+    subject: m.startsWith("subject_") ? subj : null,
+    subjectId: m.startsWith("subject_") ? subjId : null,
+  };
+}
+
+function goalLabel(g) {
+  if (g.metric === "subject_assignments") return `Nộp ${g.target} bài môn ${g.subject || ""} tuần này`;
+  if (g.metric === "subject_avg") return `Điểm TB môn ${g.subject || ""} đạt ${g.target} (ít nhất ${SUBJECT_AVG_MIN_SUBMISSIONS} bài)`;
+  if (g.metric === "games") return `Chơi ${g.target} ván game tuần này`;
+  return `Làm xong ${g.target} bài tập tuần này`;
+}
+
+/** Bài nộp trong tuần thuộc môn của mục tiêu (nối qua assignments.subject/subjectId). */
+async function subjectSubmissions(goal) {
+  const subs = await getCollection("submissions").find({
+    studentId: goal.studentId,
+    status: "SUBMITTED",
+    submittedAt: { $gte: goal.weekStart },
+  }).toArray().catch(() => []);
+  if (!subs.length) return [];
+  const ids = [...new Set(subs.map((s) => s.assignmentId).filter(Boolean))];
+  const assignments = await getCollection("assignments")
+    .find({ id: { $in: ids } }).toArray().catch(() => []);
+  const byId = new Map(assignments.map((a) => [a.id, a]));
+  return subs.filter((s) => {
+    const a = byId.get(s.assignmentId);
+    if (!a) return false;
+    if (goal.subjectId && a.subjectId) return String(a.subjectId) === String(goal.subjectId);
+    return String(a.subject || "").trim().toLowerCase()
+      === String(goal.subject || "").trim().toLowerCase();
+  });
+}
+
 async function goalProgress(goal) {
   const since = goal.weekStart;
+  if (goal.metric === "subject_assignments") {
+    return (await subjectSubmissions(goal)).length;
+  }
+  if (goal.metric === "subject_avg") {
+    const subs = (await subjectSubmissions(goal))
+      .filter((s) => typeof s.score === "number");
+    if (subs.length < SUBJECT_AVG_MIN_SUBMISSIONS) {
+      // Chưa đủ bài: tiến độ hiện điểm TB hiện tại nhưng chưa tính đạt
+      // (listParentGoals kiểm tra thêm số bài qua goalProgressDetail).
+      return subs.length
+        ? Math.round(subs.reduce((sum, s) => sum + s.score, 0) / subs.length)
+        : 0;
+    }
+    return Math.round(subs.reduce((sum, s) => sum + s.score, 0) / subs.length);
+  }
   if (goal.metric === "assignments") {
     return getCollection("submissions").countDocuments({
       studentId: goal.studentId,
@@ -322,23 +390,27 @@ async function goalProgress(goal) {
   }).catch(() => 0);
 }
 
-export async function createParentGoal(parent, studentId, { metric, target, rewardCoins } = {}) {
+async function goalAchieved(goal, progress) {
+  if (progress < goal.target) return false;
+  if (goal.metric === "subject_avg") {
+    const subs = (await subjectSubmissions(goal))
+      .filter((s) => typeof s.score === "number");
+    return subs.length >= SUBJECT_AVG_MIN_SUBMISSIONS;
+  }
+  return true;
+}
+
+export async function createParentGoal(parent, studentId, input = {}) {
   await requireLinkedParent(parent.sub, studentId);
   const student = await studentOr404(studentId);
-  const m = metric === "games" ? "games" : "assignments";
-  const t = Math.round(Number(target) || 0);
-  const reward = Math.round(Number(rewardCoins) || 0);
-  if (t < 1 || t > 200) throw httpError("Mục tiêu phải từ 1 đến 200", 400);
-  if (reward < 0 || reward > 100000) throw httpError("Thưởng xu phải từ 0 đến 100.000", 400);
+  const fields = normalizeGoalInput(input);
   const weekStart = vietnamWeekStart();
   const doc = {
     id: uid("goal"),
     parentId: parent.sub,
     studentId,
     studentName: student.name,
-    metric: m,
-    target: t,
-    rewardCoins: reward,
+    ...fields,
     weekStart: weekStart.toISOString(),
     weekEnd: new Date(weekStart.getTime() + 7 * 24 * 3600 * 1000).toISOString(),
     status: "active",
@@ -347,11 +419,24 @@ export async function createParentGoal(parent, studentId, { metric, target, rewa
   };
   await getCollection("parent_goals").insertOne(doc);
   await notify(studentId, parent, "Mục tiêu tuần mới từ bố/mẹ",
-    m === "assignments"
-      ? `Làm xong ${t} bài tập tuần này để nhận ${reward} xu thưởng nhé!`
-      : `Chơi ${t} ván game tuần này để nhận ${reward} xu thưởng nhé!`,
-    "#/");
+    `${goalLabel(doc)} để nhận ${doc.rewardCoins} xu thưởng nhé!`, "#/");
   return { ...clean(doc), progress: await goalProgress(doc) };
+}
+
+export async function updateParentGoal(parent, goalId, input = {}) {
+  const doc = await getCollection("parent_goals").findOne({ id: goalId });
+  if (!doc) throw httpError("Không tìm thấy mục tiêu", 404);
+  await requireLinkedParent(parent.sub, doc.studentId);
+  if (doc.status !== "active") {
+    throw httpError("Chỉ sửa được mục tiêu đang thực hiện", 400);
+  }
+  const fields = normalizeGoalInput({ ...doc, ...input });
+  const next = { ...doc, ...fields, updatedAt: new Date().toISOString() };
+  await getCollection("parent_goals").updateOne(
+    { id: goalId },
+    { $set: { ...fields, updatedAt: next.updatedAt } },
+  );
+  return { ...clean(next), progress: await goalProgress(next) };
 }
 
 export async function listParentGoals(parent, studentId) {
@@ -362,7 +447,7 @@ export async function listParentGoals(parent, studentId) {
   for (const doc of docs) {
     let current = doc;
     const progress = await goalProgress(doc);
-    if (doc.status === "active" && progress >= doc.target) {
+    if (doc.status === "active" && await goalAchieved(doc, progress)) {
       const claimed = await getCollection("parent_goals").updateOne(
         { id: doc.id, status: "active" },
         { $set: { status: "achieved", achievedAt: new Date().toISOString() } },
@@ -375,7 +460,7 @@ export async function listParentGoals(parent, studentId) {
           );
         }
         await notify(studentId, parent, "Đạt mục tiêu tuần!",
-          `Con đã đạt mục tiêu và nhận ${doc.rewardCoins} xu thưởng từ bố/mẹ. Giỏi lắm!`, "#/");
+          `Con đã đạt mục tiêu (${goalLabel(doc)}) và nhận ${doc.rewardCoins} xu thưởng từ bố/mẹ. Giỏi lắm!`, "#/");
         current = { ...doc, status: "achieved", achievedAt: new Date().toISOString() };
       }
     } else if (doc.status === "active" && new Date(doc.weekEnd).getTime() < Date.now()) {

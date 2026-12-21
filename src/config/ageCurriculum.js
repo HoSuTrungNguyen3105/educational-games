@@ -1,14 +1,10 @@
 /**
  * ageCurriculum.js — "lớp này nên học gì".
  *
- * Trước đây khối Cài đặt chỉ có 3 ô chủ đề cố định cho MỌI độ tuổi
- * (`TOPIC_SHORTCUTS` cũ trong KidSettingsCard.jsx). Giờ mỗi Lớp 1→5 khai báo
- * trọng tâm + 3 chủ đề, mỗi chủ đề trỏ tới một game có thật trong
- * `src/games/offline/games-src/manifest.js` (route `/offline/:gameId`).
- *
- * Thêm chủ đề  → thêm dòng vào `topics` của lớp đó.
- * Đổi game    → sửa `gameId`, id phải khớp manifest.
- * Xoá chủ đề  → xoá dòng (card tự co lại, không cần sửa KidSettingsCard).
+ * Nguồn chuẩn ở BACKEND (key `age-curriculum` trong kho game_configs,
+ * mặc định + validate ở server/src/lib/ageCurriculum.js; admin sửa ở
+ * trang "Chương trình theo lớp"). File này chỉ giữ bản mặc định làm
+ * dự phòng khi chưa gọi được API + hàm nạp bản mới nhất từ server.
  */
 
 import { clampGrade, gradeForAge } from "../lib/kidSettings.js";
@@ -69,3 +65,51 @@ export const curriculumSummary = (g) =>
   CURRICULUM_BY_GRADE[clampGrade(g)].topics.map((t) => t.name).join(" · ");
 
 export const CURRICULUM_GRADES = Object.keys(CURRICULUM_BY_GRADE).map(Number);
+
+export const AGE_CURRICULUM_KEY = "age-curriculum";
+
+/** Chuẩn hoá dữ liệu server trả về; sai cấu trúc → null (dùng mặc định). */
+export function normalizeCurriculum(values) {
+  const grades = values?.grades;
+  if (!grades || typeof grades !== "object") return null;
+  const out = {};
+  for (const g of [1, 2, 3, 4, 5]) {
+    const e = grades[g] ?? grades[String(g)];
+    if (!e || !Array.isArray(e.topics) || !e.topics.length) return null;
+    out[g] = {
+      focus: String(e.focus || ""),
+      topics: e.topics.map((t) => ({
+        icon: String(t?.icon || "⭐"),
+        name: String(t?.name || ""),
+        sub: String(t?.sub || ""),
+        gameId: String(t?.gameId || ""),
+      })).filter((t) => t.name && t.gameId),
+    };
+    if (!out[g].topics.length) return null;
+  }
+  return out;
+}
+
+/**
+ * Nạp chương trình từ backend (GET /api/game-configs/age-curriculum).
+ * Trả { grades, fromServer } — lỗi mạng/dữ liệu sai thì grades = bản
+ * mặc định trong file này để giao diện không bao giờ trống.
+ */
+export async function loadCurriculum() {
+  try {
+    const { gameConfigStore } = await import("../services/api.js");
+    const r = await gameConfigStore.get(AGE_CURRICULUM_KEY);
+    const grades = normalizeCurriculum(r?.config?.values);
+    if (grades) return { grades, fromServer: r?.source !== "default" };
+  } catch { /* dùng bản mặc định */ }
+  return { grades: CURRICULUM_BY_GRADE, fromServer: false };
+}
+
+export const curriculumFrom = (grades, gradeOrAge) => {
+  const g = clampGrade(gradeOrAge >= 6 ? gradeForAge(gradeOrAge) : gradeOrAge);
+  return { grade: g, ...(grades?.[g] || CURRICULUM_BY_GRADE[g]) };
+};
+
+export const curriculumSummaryFrom = (grades, g) =>
+  (grades?.[clampGrade(g)] || CURRICULUM_BY_GRADE[clampGrade(g)]).topics
+    .map((t) => t.name).join(" · ");

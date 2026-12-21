@@ -39,6 +39,7 @@ import CategoryPage from "../CategoryPage.jsx";
 import DailyTasksPage from "./DailyTasksPage.jsx";
 import GardenPage from "./GardenPage.jsx";
 import AchievementsPage from "./AchievementsPage.jsx";
+import WrongAnswersPage from "./WrongAnswersPage.jsx";
 
 const CARD_STYLE = { background: "var(--card)", border: "1px solid var(--line)" };
 const panelCls = (activeId, id) => (activeId === id ? undefined : "hidden");
@@ -232,17 +233,22 @@ export default function KidDashboard({ userAuth, onLogout, onUserLogin, showToas
             )}
             {exploreKey === "tasks" && (
               <div data-explore="tasks">
-                <DailyTasksPage userAuth={userAuth} onBack={backFromExplore} />
+                <DailyTasksPage userAuth={userAuth} onBack={backFromExplore} embedded />
               </div>
             )}
             {exploreKey === "garden" && (
               <div data-explore="garden">
-                <GardenPage userAuth={userAuth} onBack={backFromExplore} showToast={showToast} />
+                <GardenPage userAuth={userAuth} onBack={backFromExplore} showToast={showToast} embedded />
               </div>
             )}
             {exploreKey === "achievements" && (
               <div data-explore="achievements">
-                <AchievementsPage userAuth={userAuth} onBack={backFromExplore} />
+                <AchievementsPage userAuth={userAuth} onBack={backFromExplore} embedded />
+              </div>
+            )}
+            {exploreKey === "wrong-answers" && (
+              <div data-explore="wrong-answers">
+                <WrongAnswersPage userAuth={userAuth} onBack={backFromExplore} embedded />
               </div>
             )}
             {exploreMeta && (

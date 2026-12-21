@@ -16,6 +16,10 @@ import {
 } from "../services/refreshTokenService.js";
 import { record as audit, AUDIT } from "../services/auditService.js";
 import { get as getConfigValue } from "../services/systemConfigService.js";
+import { requestPasswordReset, resetPasswordWithToken } from "../services/passwordResetService.js";
+import {
+  loginAttemptGate, recordLoginFailure, clearLoginFailures, ipRateGate,
+} from "../middleware/authRateLimit.js";
 
 const router = Router();
 
@@ -70,8 +74,13 @@ router.post("/login", async (req, res, next) => {
     if (!id || !password) {
       return sendError(res, "Vui lòng nhập tên đăng nhập/email và mật khẩu", 400);
     }
+    const waitSec = loginAttemptGate(req, id);
+    if (waitSec) {
+      return sendError(res, `Đăng nhập sai quá nhiều lần. Vui lòng đợi ${Math.ceil(waitSec / 60)} phút rồi thử lại.`, 429);
+    }
     const user = await verifyCredentials(id, password);
     if (!user) {
+      recordLoginFailure(req, id);
       // Đăng nhập thất bại cũng ghi lại (không có mật khẩu trong log) để truy vết dò tài khoản.
       audit({ req, action: AUDIT.LOGIN_FAIL, target: String(id).slice(0, 60), result: "fail", message: "Sai tên đăng nhập hoặc mật khẩu" }).catch(() => {});
       return sendError(res, "Sai tên đăng nhập hoặc mật khẩu", 401);
@@ -105,6 +114,7 @@ router.post("/login", async (req, res, next) => {
       return sendError(res, guide, 403);
     }
 
+    clearLoginFailures(req, id);
     const token = signToken(user);
     // Refresh token đi qua cookie HttpOnly (đường chính) VÀ trả thêm trong
     // body (`refreshToken`) cho client iOS: WebKit chặn cookie bên thứ ba
@@ -221,6 +231,10 @@ router.post("/logout", async (req, res) => {
 
 router.post("/register", async (req, res, next) => {
   try {
+    const waitSec = ipRateGate(req, "register", 20, 60 * 60 * 1000);
+    if (waitSec) {
+      return sendError(res, "Đăng ký quá nhiều lần từ mạng này. Vui lòng thử lại sau.", 429);
+    }
     // Admin khóa đăng ký ở trang Cài đặt (site.registrationOpen) thì chặn
     // ngay tại server — ẩn form ở frontend thôi chưa đủ. Đọc fresh để khóa
     // có hiệu lực ngay khi lưu. Lỗi đọc cấu hình thì cho qua (mặc định mở)
@@ -253,6 +267,38 @@ router.post("/register", async (req, res, next) => {
   } catch (e) {
     const msg = e.message || "Đăng ký thất bại";
     if (msg.includes("tồn tại")) return sendError(res, msg, 409);
+    next(e);
+  }
+});
+
+/**
+ * Quên mật khẩu: gửi link đặt lại về email của tài khoản (nếu có).
+ * Phản hồi luôn giống nhau để không lộ tài khoản nào tồn tại/có email.
+ */
+router.post("/forgot-password", async (req, res, next) => {
+  try {
+    const waitSec = ipRateGate(req, "forgot", 10, 60 * 60 * 1000);
+    if (waitSec) {
+      return sendError(res, "Yêu cầu quá nhiều lần. Vui lòng thử lại sau.", 429);
+    }
+    const origin = req.headers.origin || `${req.protocol}://${req.get("host")}`;
+    await requestPasswordReset(req.body?.identifier, origin).catch((e) => {
+      console.warn("[forgot-password]", e.message);
+    });
+    audit({ req, action: AUDIT.LOGIN_FAIL, target: String(req.body?.identifier || "").slice(0, 60), message: "Yêu cầu đặt lại mật khẩu qua email" }).catch(() => {});
+    sendSuccess(res, {
+      message: "Nếu tài khoản có email, link đặt lại mật khẩu đã được gửi. Học sinh chưa có email hãy nhờ giáo viên/admin đặt lại trong trang Người dùng.",
+    });
+  } catch (e) { next(e); }
+});
+
+router.post("/reset-password", async (req, res, next) => {
+  try {
+    const { userId } = await resetPasswordWithToken(req.body?.token, req.body?.password);
+    audit({ req, actor: { sub: userId }, action: AUDIT.LOGIN, target: userId, message: "Đặt lại mật khẩu qua email, thu hồi mọi phiên cũ" }).catch(() => {});
+    sendSuccess(res, { message: "Đã đặt mật khẩu mới. Hãy đăng nhập lại." });
+  } catch (e) {
+    if (e.status) return sendError(res, e.message, e.status);
     next(e);
   }
 });

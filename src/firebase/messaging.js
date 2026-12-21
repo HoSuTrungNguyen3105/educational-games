@@ -29,7 +29,6 @@ async function initMessaging() {
       app = existingApps[0];
     } else {
       app = initializeApp(firebaseConfig);
-      console.log("Firebase initialized:", app.name);
     }
 
     messaging = getMessaging(app);
@@ -126,8 +125,6 @@ export async function requestNotificationPermission() {
     }
 
     // Get token
-    console.log("[FCM] VAPID:", VAPID_KEY);
-    console.log("[FCM] SW:", registration.active?.scriptURL);
 
     const { getToken } = await import("firebase/messaging");
     token = await getToken(msg, {
@@ -135,10 +132,8 @@ export async function requestNotificationPermission() {
       serviceWorkerRegistration: registration,
     });
 
-    console.log("[FCM] TOKEN:", token);
 
     if (token) {
-      console.log("[FCM] Token obtained:", token.substring(0, 20) + "...");
     } else {
       console.warn("[FCM] No token returned - check Firebase console VAPID key");
     }

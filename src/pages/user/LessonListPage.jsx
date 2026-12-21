@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, BookOpen, Check, Clock, FileText, Search } from "lucide-react";
+import { ArrowLeft, BookOpen, Check, Clock, FileText, LayoutGrid, Route, Search, Sparkles } from "lucide-react";
 import { ErrorState, Loader, PrimaryButton } from "../../components/ui";
 import { lessonService } from "../../services/lessonService.js";
 import { apiFetch } from "../../services/api.js";
@@ -35,6 +35,8 @@ export default function LessonListPage({ userAuth, onBack }) {
   const [query, setQuery] = useState("");
   const [activeSubject, setActiveSubject] = useState("");
   const [grade, setGrade] = useState("");
+  // Chế độ xem trong một môn: lưới thẻ (grid) hoặc lộ trình đường đi (path).
+  const [viewMode, setViewMode] = useState("grid");
 
   // Nạp dữ liệu khi mở trang — pattern chuẩn của codebase (như
   // StudioLessons/ImageLibrary); tắt rule set-state-in-effect cho dòng này.
@@ -119,6 +121,32 @@ export default function LessonListPage({ userAuth, onBack }) {
     });
   }, [lessons, query, activeSubject, grade, subjectNameOf]);
 
+  // Trạng thái một bài: done (đã hoàn thành) / doing (đang học dở) / todo.
+  const statusOf = useCallback((lesson) => {
+    const p = progressByLesson[lesson.id];
+    if (p?.completed) return "done";
+    if (p && (p.attempts > 0 || (p.correctElementIds?.length || 0) > 0)) return "doing";
+    return "todo";
+  }, [progressByLesson]);
+
+  // Gợi ý "Học tiếp bài này": 1) bài đang học dở → 2) bài chưa học của
+  // môn đã bắt đầu nhưng tỉ lệ hoàn thành thấp nhất → 3) bài chưa học
+  // đầu tiên. Hết bài chưa hoàn thành thì không gợi ý nữa.
+  const suggestion = useMemo(() => {
+    if (!lessons?.length) return null;
+    const doing = lessons.find((l) => statusOf(l) === "doing");
+    if (doing) return { lesson: doing, subject: subjectNameOf(doing), reason: "Em đang học dở bài này, học tiếp cho xong nhé!" };
+    const started = subjectGroups
+      .filter((g) => g.completed > 0 && g.completed < g.lessons.length)
+      .sort((a, b) => (a.completed / a.lessons.length) - (b.completed / b.lessons.length));
+    for (const g of started) {
+      const next = g.lessons.find((l) => statusOf(l) !== "done");
+      if (next) return { lesson: next, subject: g.name, reason: `Môn ${g.name} em mới xong ${g.completed}/${g.lessons.length} bài — học tiếp bài này nhé!` };
+    }
+    const first = lessons.find((l) => statusOf(l) !== "done");
+    return first ? { lesson: first, subject: subjectNameOf(first), reason: "Bài học tiếp theo đang chờ em khám phá!" } : null;
+  }, [lessons, subjectGroups, statusOf, subjectNameOf]);
+
   if (!userAuth?.user) {
     return (
       <div className="flex-1 flex items-center justify-center px-6 py-10">
@@ -167,6 +195,29 @@ export default function LessonListPage({ userAuth, onBack }) {
               : `${filtered.length} bài học đang chờ em khám phá`}
         </p>
       </div>
+
+      {suggestion && !error && (
+        <div className="mb-6 flex flex-wrap items-center gap-4 rounded-3xl border border-sky-200 bg-gradient-to-r from-sky-50 to-emerald-50 p-4 sm:p-5 shadow-sm">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-sky-500 text-white shadow">
+            <Sparkles className="h-6 w-6" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[12px] font-extrabold uppercase tracking-wide text-sky-600">Học tiếp bài này</p>
+            <h2 className="truncate font-display text-lg font-bold text-ink">{suggestion.lesson.title || "Bài học"}</h2>
+            <p className="text-[13px] text-[#8A7C63]">
+              {subjectStyle(suggestion.subject).emoji} {suggestion.subject}
+              {suggestion.lesson.grade ? ` · Lớp ${suggestion.lesson.grade}` : ""} — {suggestion.reason}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate(`/lessons/${suggestion.lesson.id}`)}
+            className="shrink-0 rounded-full bg-sky-500 px-5 py-2.5 text-sm font-extrabold text-white shadow transition hover:bg-sky-600 active:scale-95"
+          >
+            Học ngay →
+          </button>
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-2 mb-6">
         <label className="flex items-center gap-2 rounded-full border border-[#E7D9BE] bg-white px-3.5 py-2 flex-1 min-w-[200px] max-w-sm">
@@ -237,6 +288,23 @@ export default function LessonListPage({ userAuth, onBack }) {
               <h2 className="font-display text-xl text-ink flex items-center gap-2">
                 <span aria-hidden="true">{subjectStyle(activeSubject).emoji}</span> {activeSubject}
               </h2>
+              <div className="ml-auto flex rounded-full border border-[#E7D9BE] bg-white p-1" role="tablist" aria-label="Chế độ xem bài học">
+                {[
+                  { key: "grid", label: "Lưới", Icon: LayoutGrid },
+                  { key: "path", label: "Lộ trình", Icon: Route },
+                ].map(({ key, label, Icon }) => (
+                  <button
+                    key={key}
+                    type="button"
+                    role="tab"
+                    aria-selected={viewMode === key}
+                    onClick={() => setViewMode(key)}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-extrabold transition ${viewMode === key ? "bg-sky-500 text-white shadow" : "text-ink/60 hover:text-ink"}`}
+                  >
+                    <Icon className="h-4 w-4" /> {label}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
           {filtered.length === 0 ? (
@@ -244,6 +312,55 @@ export default function LessonListPage({ userAuth, onBack }) {
               <FileText className="w-12 h-12 mx-auto text-[#C9BBA0] mb-3" />
               <p className="text-[#8A7C63] text-sm">Không tìm thấy bài học phù hợp với bộ lọc.</p>
             </div>
+          ) : activeSubject && viewMode === "path" ? (
+            /* ── LỘ TRÌNH: đường đi dọc qua các bài của môn ── */
+            <ol className="relative mx-auto max-w-2xl py-2">
+              <span aria-hidden="true" className="absolute bottom-6 left-7 top-6 w-1 -translate-x-1/2 rounded-full bg-[#E7D9BE]" />
+              {filtered.map((lesson, i) => {
+                const status = statusOf(lesson);
+                const badge = badgeFor(lesson);
+                return (
+                  <li key={lesson.id} className="relative flex items-center gap-4 py-2.5">
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/lessons/${lesson.id}`)}
+                      aria-label={`${lesson.title || "Bài học"} — ${badge.text}`}
+                      className={`relative z-10 grid h-14 w-14 shrink-0 place-items-center rounded-full border-4 font-display text-lg font-extrabold shadow transition active:scale-95 ${
+                        status === "done"
+                          ? "border-emerald-200 bg-emerald-500 text-white"
+                          : status === "doing"
+                            ? "border-sky-200 bg-sky-500 text-white ring-4 ring-sky-100 scale-110"
+                            : "border-[#EFE6D2] bg-white text-[#B4A888] opacity-70 hover:opacity-100"
+                      }`}
+                    >
+                      {status === "done" ? <Check className="h-6 w-6" /> : i + 1}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/lessons/${lesson.id}`)}
+                      className={`min-w-0 flex-1 rounded-3xl border bg-white p-4 text-left shadow-sm transition hover:shadow-md ${
+                        status === "doing" ? "border-sky-300 ring-2 ring-sky-100" : "border-[#E7D9BE]"
+                      } ${status === "todo" ? "opacity-75" : ""}`}
+                    >
+                      <span className="flex flex-wrap items-center gap-2">
+                        <span className="font-display text-base font-bold text-ink">{lesson.title || "Bài học"}</span>
+                        <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ background: badge.bg, color: badge.color }}>
+                          {badge.icon}{badge.text}
+                        </span>
+                        {lesson.grade ? <span className="text-[12px] font-semibold text-[#8A7C63]">Lớp {lesson.grade}</span> : null}
+                      </span>
+                      {lesson.description && (
+                        <span className="mt-1 block truncate text-sm text-[#8A7C63]">{lesson.description}</span>
+                      )}
+                      <span className="mt-1 block text-[13px] text-[#8A7C63]">
+                        {lesson.pageCount} trang · {lesson.elementCount} nội dung
+                        {status === "doing" ? " · Bấm để học tiếp" : status === "done" ? " · Bấm để học lại" : ""}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {filtered.map((lesson) => {

@@ -45,6 +45,11 @@ const ROUTES = [
   { name: "admin-vth-config", pattern: "/dashboard/vth-config" },
   // Cốt truyện JSON của game Vụ Án Trang Viên Kuroda (admin sửa/thêm)
   { name: "admin-kuroda-stories", pattern: "/dashboard/kuroda-stories" },
+  { name: "admin-curriculum", pattern: "/dashboard/curriculum" },
+  { name: "admin-gradebook", pattern: "/dashboard/gradebook" },
+  { name: "admin-client-errors", pattern: "/dashboard/client-errors" },
+  { name: "admin-audit-logs", pattern: "/dashboard/audit-logs" },
+  { name: "admin-system-status", pattern: "/dashboard/system-status" },
   // Cài đặt khu quản trị: đổi mật khẩu thật qua API + dữ liệu cục bộ
   { name: "admin-settings", pattern: "/dashboard/settings" },
   // Ticket hỗ trợ người dùng (nút "Hỗ trợ" ở trang chủ gửi vào đây)
@@ -118,6 +123,7 @@ const ROUTES = [
   { name: "pet-wardrobe", pattern: "/pet-wardrobe" },
   { name: "find-friends", pattern: "/find-friends" },
   { name: "parent",       pattern: "/parent" },
+  { name: "reset-password", pattern: "/reset-password" },
   // Đăng nhập phụ huynh có router riêng để phân biệt với khu quản lí
   // /parent và /parent/{mục}; /parent-login giữ làm bí danh cũ.
   { name: "parent-login", pattern: "/parent/login" },
@@ -140,6 +146,7 @@ const ROUTES = [
   { name: "store",        pattern: "/store" },
   { name: "leaderboard",  pattern: "/leaderboard" },
   { name: "achievements", pattern: "/achievements" },
+  { name: "wrong-answers", pattern: "/wrong-answers" },
   { name: "reminders",    pattern: "/reminders" },
   { name: "schedule",     pattern: "/schedule" },
   { name: "attendance",   pattern: "/attendance" },

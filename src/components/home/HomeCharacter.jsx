@@ -101,7 +101,7 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
     >
       {greeting && (
         <div
-          className="absolute -top-4 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-2xl border-2 border-amber-200 bg-white px-3 py-1.5 text-[13px] font-extrabold text-slate-700 shadow-[0_4px_14px_rgba(120,80,10,.18)]"
+          className="absolute top-[6%] left-[16%] z-10 -translate-x-1/2 whitespace-nowrap rounded-2xl border-2 border-amber-200 bg-white px-3 py-1.5 text-[13px] font-extrabold text-slate-700 shadow-[0_4px_14px_rgba(120,80,10,.18)]"
           role="status"
         >
           Xin chào bé!
