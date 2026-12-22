@@ -63,6 +63,17 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8}
 .fl{animation:fl .5s}@keyframes fl{0%{opacity:.9}30%{opacity:.6;background:#b3262e}100%{opacity:0}}
 .shake{animation:sk .5s}@keyframes sk{20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(4px,5px)}}
+#castBtn{position:absolute;top:calc(34px + env(safe-area-inset-top,0px));right:12px;z-index:7;font:inherit;font-size:13px;color:var(--ink);background:rgba(10,9,12,.88);border:1px solid var(--line);padding:7px 10px;cursor:pointer}
+#castBtn:hover,#castBtn:focus-visible{border-color:var(--blood);outline:none}
+#cast{position:absolute;top:calc(74px + env(safe-area-inset-top,0px));right:12px;bottom:calc(32% + env(safe-area-inset-bottom,0px));z-index:6;width:196px;overflow-y:auto;background:rgba(10,9,12,.88);border:1px solid var(--line);padding:10px;scrollbar-width:thin}
+#cast h2{font-size:14px;margin:0 0 8px;color:#d8c9a4;letter-spacing:.04em}
+.castRow{display:flex;gap:9px;align-items:center;padding:6px;border:1px solid transparent;border-left:3px solid var(--c)}
+.castRow.on{background:rgba(179,38,46,.18);border-color:rgba(216,201,164,.45)}
+.castRow .ava{flex:none;width:42px;height:42px;overflow:hidden;border:2px solid var(--c);background:#241c1c}
+.castRow .ava svg{width:100%;height:100%;display:block}
+.castRow b{display:block;font-size:14px;line-height:1.25}
+.castRow span{display:block;font-size:11px;line-height:1.35;color:var(--dim)}
+@media (max-width:760px){#cast{display:none;width:min(230px,72vw);bottom:calc(36% + env(safe-area-inset-bottom,0px))}#cast.open{display:block}}
 @media (prefers-reduced-motion:reduce){.fl,.shake,#next{animation:none}}
 @media (pointer:coarse){#hint{display:none}[data-s=map] #pad{display:grid}}
 @media (max-width:600px){#pt{width:60px;height:60px}#obj{left:100px;right:60px;font-size:12px}#box{min-height:30%}#ch{bottom:calc(34% + env(safe-area-inset-bottom,0px))}}
@@ -76,6 +87,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family
  <div id="clock"></div><div id="obj"></div><div id="trace"></div>
  <div id="flash"></div>
  <div id="toast"><b>SỰ KIỆN</b><span id="tt"></span></div>
+ <button id="castBtn" type="button" aria-expanded="false" aria-controls="cast">Nhân vật</button><aside id="cast" aria-label="Bảng nhân vật"><h2>Nhân vật</h2><div id="castList"></div></aside>
  <div id="ch"></div>
  <div id="box" class="hide"><div id="pt" class="hide"></div><div id="bt"><div id="who"></div><div id="txt"></div></div><span id="next"></span></div>
  <div id="hint">Enter / chạm: tiếp · Ctrl: bỏ qua · Mũi tên/WASD: đi · E: tương tác</div>
@@ -104,6 +116,11 @@ function cg(){const cols=["#2d3a7a","#5a5f68","#7a3a62","#3a4a6a","#2a2f55"],sk=
  let w="";for(let i=0;i<10;i++)w+=`<rect x="0" y="${i*9}" width="160" height="9" fill="${i%2?"#6b4a33":"#5c3f2b"}"/><rect x="0" y="${i*9+8}" width="160" height=".6" fill="#2a1a10"/>`;
  return `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice">${w}${a}<g fill="#fff"><circle cx="80" cy="38" r="7"/><rect x="73" y="44" width="14" height="16"/><rect x="62" y="46" width="36" height="6"/></g><rect width="160" height="90" fill="url(#v)"/><defs><radialGradient id="v"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient></defs></svg>`}
 
+const CAST=[["minh","Nhân vật chính"],["lan","Lớp trưởng"],["hung","Kẻ pha trò"],["thao","Thích truyện ma"],["khanh","Bạn thân của nhóm"]];
+function renderCast(){$("castList").innerHTML=CAST.map(([k,r])=>`<div class="castRow" data-cast="${k}" style="--c:${C[k].u}"><div class="ava">${face(k)}</div><div><b>${C[k].n}</b><span>${r}</span></div></div>`).join("")}
+function markCast(k){document.querySelectorAll(".castRow").forEach(e=>e.classList.toggle("on",e.dataset.cast===k))}
+$("castBtn").onclick=e=>{e.stopPropagation();const open=$("cast").classList.toggle("open");$("castBtn").setAttribute("aria-expanded",open)};
+renderCast();
 let S,Q=[],qi=0,done=null,tw,full="",typing=false,busy=false,boxOn=false,phase="";
 const ok=c=>!c?true:c[0]==="!"?!S.f[c.slice(1)]:!!S.f[c];
 const TN=()=>S.taken?C[S.taken].n:"";
@@ -115,7 +132,7 @@ function evt(t){$("tt").textContent=t;$("toast").classList.add("on");setTimeout(
 function mark(t,f){if(f)S.f[f]=1;S.log.push(t);$("trace").textContent="Dấu vết: "+S.log.length;evt(t)}
 function say(L,cb){Q=L.filter(l=>ok(l[2]));qi=0;done=cb||null;boxOn=true;$("box").classList.remove("hide");show()}
 function show(){const l=Q[qi],k=byName(l[0]);$("who").textContent=l[0]==="Loa"?"Loa phát thanh":l[0];
- $("pt").classList.toggle("hide",!k);if(k)$("pt").innerHTML=face(k);
+ $("pt").classList.toggle("hide",!k);if(k)$("pt").innerHTML=face(k);markCast(k);
  $("txt").className=l[0]&&l[0]!=="Loa"?"":"nar";
  full=fill(l[1]);let i=0;typing=true;$("next").textContent="";$("txt").textContent="";clearInterval(tw);
  tw=setInterval(()=>{i++;$("txt").textContent=full.slice(0,i);if(i>=full.length)fin()},22)}
