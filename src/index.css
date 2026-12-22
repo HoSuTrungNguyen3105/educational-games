@@ -1,5 +1,9 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 :root{
-  /* Bộ ba RGB của 4 màu trung tính trong tailwind.config (index.html):
+  /* Bộ ba RGB của 4 màu trung tính trong tailwind.config.js:
      ink/ink2/paper/paper2 = rgb(var(--rgb-*) / <alpha-value>). Chế độ Tối
      ([data-theme="dark"] ở cuối file) chỉ đổi các biến này + bộ hex bên dưới. */
   --rgb-ink: 29 46 74;
@@ -11,7 +15,7 @@
      cho bé + phụ huynh mà vẫn giữ tông nâu ấm. Dark có --muted riêng. */
   --muted:#71634C;
   --text-dark:#20283A;
-  /* Bảng màu trang web (khớp `tailwind.config` trong index.html) dạng CSS var,
+  /* Bảng màu trang web (khớp `tailwind.config.js`) dạng CSS var,
    * để các trang dùng `style={{ background: "var(--card)" }}` — profile,
    * modal tuỳ chỉnh avatar, điểm danh, quyên góp — có nền thật. */
   --ink:#1D2E4A;

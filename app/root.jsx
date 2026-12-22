@@ -3,10 +3,10 @@ import AppErrorBoundary from "../src/components/AppErrorBoundary.jsx";
 import indexCss from "../src/index.css?url";
 import adminCss from "../src/styles/admin.css?url";
 
-// <head> của bản SSR phải khớp index.html (bản vite SPA/Pages): Tailwind
-// CDN + config, font, script theme/iOS chạy TRƯỚC khi trang vẽ. Thiếu
-// Tailwind CDN là toàn bộ class utility mất tác dụng (app chưa build
-// Tailwind tĩnh — rủi ro đã ghi từ đợt 1). Đường dẫn asset dùng tiền tố
+// <head> của bản SSR phải khớp index.html (bản vite SPA/Pages): font,
+// script theme/iOS chạy TRƯỚC khi trang vẽ. Tailwind build tĩnh vào
+// src/index.css (tailwind.config.js + postcss.config.js), nạp trước
+// admin.css để giữ nguyên thứ tự cascade. Đường dẫn asset dùng tiền tố
 // basename /educational-games để khớp vite base + BFF_BASE_PATH.
 const BASE = "/educational-games";
 
@@ -47,16 +47,11 @@ export const links = () => [
 
 // Script inline chạy trước khi React hydrate — giữ nguyên văn index.html:
 // (1) sửa viewport iOS "Request Desktop Website", (2) áp theme Tối đã lưu
-// để không nháy sáng, (3) cấu hình Tailwind CDN (màu qua CSS var để chế
-// độ Tối chỉ đổi biến).
+// để không nháy sáng.
 const HEAD_SCRIPTS = `
 (function(){if(location.hostname!=='hosutrungnguyen3105.github.io')return;try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}}catch(e){}location.replace('https://educational-games-lp4z.onrender.com/educational-games/'+location.search+location.hash);})();
 (function(){var vp=document.querySelector('meta[name="viewport"]');if(!vp)return;var isIOS=/iPhone|iPad|iPod/.test(navigator.platform)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));if(isIOS&&/Macintosh/.test(navigator.userAgent)){vp.setAttribute('content','width=1024, initial-scale=0.33');}})();
 (function(){try{if(window.localStorage.getItem('eduplay-theme')==='dark'){document.documentElement.dataset.theme='dark';}}catch(e){}})();
-`;
-
-const TAILWIND_CONFIG = `
-tailwind.config={theme:{extend:{fontFamily:{display:['"Fredoka"','sans-serif'],body:['"Be Vietnam Pro"','sans-serif'],mono:['"JetBrains Mono"','monospace']},colors:{ink:'rgb(var(--rgb-ink) / <alpha-value>)',ink2:'rgb(var(--rgb-ink2) / <alpha-value>)',paper:'rgb(var(--rgb-paper) / <alpha-value>)',paper2:'rgb(var(--rgb-paper2) / <alpha-value>)',ticket:'#E4572E',gold:'#F4B942',teal:'#1B998B',pink:'#FF6F91'}}}};
 `;
 
 export function Layout({ children }) {
@@ -66,8 +61,6 @@ export function Layout({ children }) {
         <Meta />
         <Links />
         <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPTS }} />
-        <script src="https://cdn.tailwindcss.com" />
-        <script dangerouslySetInnerHTML={{ __html: TAILWIND_CONFIG }} />
       </head>
       <body>
         {children}
