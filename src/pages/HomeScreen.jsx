@@ -1140,6 +1140,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   const homeBgUrl = homeBg === "none" ? null
     : /^https:\/\//.test(homeBg) ? homeBg
     : homeBg === "school" ? `${import.meta.env.BASE_URL}home-bg/school.svg`
+    : homeBg === "christmas" ? `${import.meta.env.BASE_URL}home-bg/christmas-mobile.svg`
     : `${import.meta.env.BASE_URL}home-bg/${["forest","hills","rainbow","night","sunmoon","island","volcano","alien","snow","desert","undersea","waterfall"].includes(homeBg) ? homeBg : "hills"}.svg`;
   const offlineDisplayCards = useMemo(() => {
     const firstStory = offlineCards.find((c) => STORY_GAMES.some((g) => g.id === c.key));
@@ -1343,10 +1344,12 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
             section .gq-sect bên dưới dùng chung cho cả hai layout
             (trên mobile chúng chuyển thành lưới thẻ 2 cột bằng CSS). */}
         <div className="gq-mhome">
-          {/* Header Giáng sinh mobile (22/12, theo ảnh mẫu Nguyên gửi):
-              nền tranh xanh + đèn/thông/châu, search, chào bé, thẻ
-              thông tin trắng — nội dung EduPlay thật. Desktop giữ nguyên. */}
-          <div className="gq-mxmas">
+          {/* Header mobile kiểu app điện thoại (22/12, theo ảnh mẫu Nguyên
+              gửi): search, chào bé, thẻ thông tin trắng — nội dung EduPlay
+              thật. Nền header KHÔNG ép Giáng sinh: dùng đúng ảnh nền admin
+              đã chọn ở Cài đặt hệ thống (homeBgUrl, đồng bộ desktop/mobile);
+              admin chọn preset "Giáng sinh" mới hiện tranh Giáng sinh. */}
+          <div className="gq-mxmas" style={{ "--gq-mxmas-bg": homeBgUrl ? `url(${homeBgUrl})` : "none" }}>
             <div className="gq-mxmas__top">
               <button className="gq-mxmas__iconbtn gq-menu-root" onClick={openMenu} aria-label="Menu" aria-expanded={menuOpen}>
                 <Grip className="w-5 h-5" />
