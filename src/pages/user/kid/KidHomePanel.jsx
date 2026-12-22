@@ -86,10 +86,14 @@ export default function KidHomePanel({ vm, kid, onClaimed, onExplore }) {
             <h1 className="font-display text-[22px] leading-tight drop-shadow-sm sm:text-2xl">
               Chào {user.name || "bé"}!
             </h1>
-            <p className="text-sm text-white/90 mt-0.5">
-              {className}
-              {kid?.age ? ` • ${kid.age} tuổi` : ""} • Level {lv.level}
-            </p>
+            {vm.profileReady === false ? (
+              <div aria-label="Đang tải lớp và cấp độ" className="mt-1.5 h-4 w-36 animate-pulse rounded bg-white/35" />
+            ) : (
+              <p className="text-sm text-white/90 mt-0.5">
+                {className}
+                {kid?.age ? ` • ${kid.age} tuổi` : ""} • Level {lv.level}
+              </p>
+            )}
             <div className="mt-2 flex flex-wrap gap-2 text-sm font-bold">
               <span className="rounded-full bg-white/25 px-3 py-1 backdrop-blur">🪙 {walletLoading ? "…" : coins.toLocaleString()} xu</span>
               <span className="rounded-full bg-white/25 px-3 py-1 backdrop-blur">⭐ {walletLoading ? "…" : stars.toLocaleString()} sao</span>

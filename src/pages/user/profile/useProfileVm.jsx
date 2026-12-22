@@ -53,6 +53,13 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
   // trong lúc chờ /auth/me (Nguyên bắt lỗi 2026-12-09). Effect nạp
   // /auth/me bên dưới vẫn chạy ngay sau đó để làm tươi số liệu.
   const [profile, setProfile] = useState(() => userAuth?.user ?? null);
+  // Phiên BFF thường KHÔNG kèm avatar/lớp/xu đúng hiện tại. Trước khi
+  // /auth/me trả về, giao diện phải hiện skeleton cho avatar/lớp/Lv —
+  // tuyệt đối không vẽ avatar từ cache máy (Rider cũ chớp lên rồi mới
+  // đổi đúng nhân vật, Nguyên bắt lỗi 22/12/2026). Chỉ khi API lỗi mới
+  // được lùi về dữ liệu phiên/cache.
+  const [profileLoaded, setProfileLoaded] = useState(false);
+  const [profileFailed, setProfileFailed] = useState(false);
   const [walletStars, setWalletStars] = useState(null);
   const [walletCoins, setWalletCoins] = useState(null);
   // Ví đang tải lần đầu: hiện skeleton/"…" thay vì chớp xu/sao 0/0
@@ -76,6 +83,8 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
   if (prevUserId !== userId) {
     setPrevUserId(userId);
     setProfile(userAuth?.user ?? null);
+    setProfileLoaded(false);
+    setProfileFailed(false);
     setWalletStars(null);
     setWalletCoins(null);
     setWalletLoading(true);
@@ -86,6 +95,7 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
   // chưa có lỗi = đang nạp lần đầu. Đã có hồ sơ thì mọi lần nạp lại chạy
   // nền lặng — nội dung đang xem giữ nguyên, không bao giờ che trang.
   const showLoading = !!userId && !profile && !error;
+  const profileReady = !userId || profileLoaded || profileFailed;
 
   // Trên desktop danh sách trò chơi mở sẵn để cột phải không trống.
   const [showGames, setShowGames] = useState(() => {
@@ -167,7 +177,9 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
   // cache/mặc định (chớp sai nhân vật — kiểm chứng 2026-12-11: pet chớp
   // "Bé Quái Ngân Hà" rồi mới về Cáo). Lỗi nạp thì mới lùi về cache máy.
   const outfitReady = {
-    avatar: Boolean(profile?.avatar) || Boolean(outfitPatch.avatar),
+    // Đã nạp xong (kể cả avatar trống = chưa chọn) hoặc API lỗi (fallback
+    // cache) mới được vẽ; đang chờ API thì skeleton, không chớp Rider cũ.
+    avatar: profileReady || Boolean(outfitPatch.avatar),
     pet: petLook != null || petLookFailed || Boolean(outfitPatch.pet),
   };
   const kidGender = useKidSettings().gender;
@@ -199,9 +211,9 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
     if (!userId) return;
     try {
       const updated = await userService.getProfile();
-      if (updated) setProfile((prev) => ({ ...prev, ...updated }));
+      if (updated) { setProfile((prev) => ({ ...prev, ...updated })); setProfileLoaded(true); setProfileFailed(false); }
       syncKidFromAccount(updated);
-    } catch { /* giữ bản cũ — số liệu phụ */ }
+    } catch { setProfileFailed(true); /* giữ bản cũ — số liệu phụ */ }
   }, [userId]);
 
   /**
@@ -214,6 +226,8 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
     try {
       const updated = await userService.updateProfile(values);
       setProfile(updated);
+      setProfileLoaded(true);
+      setProfileFailed(false);
       patchUser({
         name: updated.name,
         email: updated.email,
@@ -236,12 +250,14 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
       .then((userData) => {
         if (!alive || !userData) return;
         setProfile((prev) => ({ ...prev, ...userData }));
+        setProfileLoaded(true);
+        setProfileFailed(false);
         // Hồ sơ server quyết định lớp + giới tính của bé → điền vào cài đặt máy.
         syncKidFromAccount(userData);
         setError(null);
       })
       // Lỗi nạp: chỉ thành màn hình lỗi khi CHƯA có hồ sơ nào để hiện.
-      .catch((e) => { if (alive) setError(e.message || "Lỗi tải profile"); });
+      .catch((e) => { if (alive) { setProfileFailed(true); setError(e.message || "Lỗi tải profile"); } });
     // Diện mạo thú cưng ở API riêng — lỗi thì giữ bản cache máy.
     myPetService.get()
       .then((pet) => { if (!alive) return; if (pet?.look) setPetLook(pet.look); else setPetLookFailed(true); })
@@ -366,7 +382,7 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
         return;
       }
       const updated = await userService.getProfile();
-      if (updated) setProfile((prev) => ({ ...prev, ...updated }));
+      if (updated) { setProfile((prev) => ({ ...prev, ...updated })); setProfileLoaded(true); setProfileFailed(false); }
       setJoinCode("");
     } catch (err) {
       setJoinError(apiErrorMessage(err));
@@ -494,6 +510,7 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
   // dữ liệu của trang gói vào một chỗ, các khung trình bày chỉ lo markup.
   const vm = {
     user, stats, className, wallet, coins, stars, walletLoading, lv, outfit, outfitReady, userAuth,
+    profileReady, profileLoaded, profileFailed,
     handleUpdateProfile, refreshProfile, apiErrorMessage,
     games, showGames, setShowGames,
     joinCode, setJoinCode, joinError, joining, handleJoinClass, copied, copyCode,
@@ -505,7 +522,7 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
   };
 
   return {
-    vm, profile, showLoading, error,
+    vm, profile, profileReady, profileLoaded, profileFailed, showLoading, error,
     fgToast, clearFgToast: () => setFgToast(null),
     showIosGuide, setShowIosGuide,
     customizer, setCustomizer, outfit, handleSaveOutfit,

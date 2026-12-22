@@ -19,6 +19,7 @@ const GROUP_LABEL = "text-[11px] font-extrabold uppercase tracking-wide text-ink
 
 export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onLogout }) {
   const { user, lv, coins, stars, walletLoading } = vm;
+  const profileReady = vm.profileReady !== false;
   const className = vm.className || (kid?.grade ? `Lớp ${kid.grade}` : "");
   /* Nhân vật cho vòng tròn sidebar: sprite Bản 3 đã chọn, chưa chọn thì
    * Người Gốc mặc định (bé gái nếu thân đã lưu là thân nữ). */
@@ -64,14 +65,18 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
             className="relative overflow-hidden rounded-full"
             style={{ width: 136, height: 136, border: "3px solid var(--accent)", background: "var(--stage, var(--bg))" }}
           >
-            <PixelSprite
-              character={sidebarSpriteId}
-              clip="idle"
-              fluid
-              playing={false}
-              style={{ position: "absolute", width: SIDEBAR_SPRITE_W, maxWidth: "none", left: sidebarSpriteLeft, top: sidebarSpriteTop }}
-              label={`Avatar ${outfitName("avatar", vm.outfit.avatar.value)}`}
-            />
+            {profileReady ? (
+              <PixelSprite
+                character={sidebarSpriteId}
+                clip="idle"
+                fluid
+                playing={false}
+                style={{ position: "absolute", width: SIDEBAR_SPRITE_W, maxWidth: "none", left: sidebarSpriteLeft, top: sidebarSpriteTop }}
+                label={`Avatar ${outfitName("avatar", vm.outfit.avatar.value)}`}
+              />
+            ) : (
+              <div aria-label="Đang tải avatar" className="absolute inset-0 animate-pulse bg-ink/10" />
+            )}
             {/* SVG body cũ — COMMENT theo yêu cầu của Nguyên 2026-12-09,
               * muốn dùng lại thì bỏ comment khối này (và xoá khối sprite
               * ở trên):
@@ -86,15 +91,19 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
             )}
             */}
           </div>
-          <LevelBadge lv={lv} />
+          {profileReady && <LevelBadge lv={lv} />}
         </div>
         <h2 className="mt-2 font-display text-base text-ink truncate max-w-full">
           {user.name || "Bé yêu"}
         </h2>
-        <p className="text-[11px] text-ink/50 truncate max-w-full">
-          {className}
-          {kid?.gender ? ` • ${kid.gender === "female" ? "Bé gái" : "Bé trai"}` : ""}
-        </p>
+        {profileReady ? (
+          <p className="text-[11px] text-ink/50 truncate max-w-full">
+            {className}
+            {kid?.gender ? ` • ${kid.gender === "female" ? "Bé gái" : "Bé trai"}` : ""}
+          </p>
+        ) : (
+          <div aria-label="Đang tải lớp" className="mt-1 h-3 w-24 animate-pulse rounded bg-ink/10" />
+        )}
         <div className="mt-2 flex items-center gap-2">
           <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-600 border border-amber-200">
             🪙 {walletLoading ? "…" : coins.toLocaleString()}
@@ -105,7 +114,7 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
         </div>
         {/* Thanh cấp độ — dùng chung LevelBar với trang Hồ sơ */}
         <div className="mt-2 w-full text-left">
-          <LevelBarInline lv={lv} />
+          <LevelBarInline lv={lv} loading={!profileReady} />
         </div>
       </div>
 
@@ -176,18 +185,27 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
 }
 
 /** Thanh cấp độ tí hon cho sidebar — cùng dữ liệu LevelBar của ProfileSections. */
-function LevelBarInline({ lv }) {
+function LevelBarInline({ lv, loading = false }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="text-[11px] font-bold shrink-0" style={{ color: "var(--accent)" }}>
-        Lv{lv.level}
-      </span>
-      <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ background: "var(--bg)" }}>
-        <div
-          className="h-full rounded-full transition-all duration-500"
-          style={{ width: lv.percent + "%", background: "var(--accent)" }}
-        />
-      </div>
+      {loading ? (
+        <>
+          <span aria-label="Đang tải cấp độ" className="h-3 w-8 shrink-0 animate-pulse rounded bg-ink/10" />
+          <div className="h-2 flex-1 animate-pulse rounded-full bg-ink/10" />
+        </>
+      ) : (
+        <>
+          <span className="text-[11px] font-bold shrink-0" style={{ color: "var(--accent)" }}>
+            Lv{lv.level}
+          </span>
+          <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ background: "var(--bg)" }}>
+            <div
+              className="h-full rounded-full transition-all duration-500"
+              style={{ width: lv.percent + "%", background: "var(--accent)" }}
+            />
+          </div>
+        </>
+      )}
     </div>
   );
 }

@@ -32,17 +32,22 @@ export function LevelBadge({ lv }) {
 /** Avatar tròn viền accent + huy hiệu cấp — sidebar desktop và header mobile dùng chung. */
 export function AvatarWithBadge({ vm, size = 56 }) {
   const { outfit, lv } = vm;
+  const profileReady = vm.profileReady !== false;
   return (
     <div className="relative shrink-0">
       <div className="rounded-full" style={{ border: "2px solid var(--accent)", padding: 2 }}>
-        <DressUpAvatarSmall
-          kind="avatar"
-          state={outfit.avatar.value}
-          size={size}
-          label={`Avatar ${outfitName("avatar", outfit.avatar.value)}`}
-        />
+        {profileReady ? (
+          <DressUpAvatarSmall
+            kind="avatar"
+            state={outfit.avatar.value}
+            size={size}
+            label={`Avatar ${outfitName("avatar", outfit.avatar.value)}`}
+          />
+        ) : (
+          <div aria-label="Đang tải avatar" className="animate-pulse rounded-full bg-ink/10" style={{ width: size, height: size }} />
+        )}
       </div>
-      <LevelBadge lv={lv} />
+      {profileReady && <LevelBadge lv={lv} />}
     </div>
   );
 }
@@ -66,7 +71,18 @@ export function IdentitySummary({ vm }) {
 }
 
 /** Thanh tiến độ cấp độ (Lv + thanh xu tích lũy). */
-export function LevelBar({ lv }) {
+export function LevelBar({ lv, loading = false }) {
+  if (loading) {
+    return (
+      <div aria-label="Đang tải cấp độ">
+        <div className="flex items-center gap-2">
+          <span className="h-3.5 w-9 shrink-0 animate-pulse rounded bg-ink/10" />
+          <div className="h-2.5 flex-1 animate-pulse rounded-full bg-ink/10" />
+        </div>
+        <div className="mt-1.5 h-2.5 w-20 animate-pulse rounded bg-ink/10" />
+      </div>
+    );
+  }
   return (
     <div>
       <div className="flex items-center gap-2">
@@ -239,7 +255,7 @@ export function PersonalInfoCard({ vm }) {
       <div className="lg:hidden">
         <IdentitySummary vm={vm} />
         <div className="mt-3">
-          <LevelBar lv={lv} />
+          <LevelBar lv={lv} loading={vm.profileReady === false} />
         </div>
       </div>
 
