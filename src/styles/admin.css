@@ -529,6 +529,8 @@
 
 /* ── Lưới thẻ danh sách trên mobile ────────────────────────── */
 .edu-row-card {
+  min-width: 0;
+  overflow: hidden;
   background: var(--edu-panel);
   border: 1px solid var(--edu-border);
   border-radius: 4px;
@@ -556,8 +558,8 @@
 
 .edu-admin .edu-stat-icon svg { width: 18px; height: 18px; }
 
-.edu-admin .edu-stat-value { color: var(--edu-text); font-size: 22px; line-height: 1.2; }
-.edu-admin .edu-stat-label { color: var(--edu-muted); font-size: 12px; line-height: 1.3; }
+.edu-admin .edu-stat-value { color: var(--edu-text); font-size: 22px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.edu-admin .edu-stat-label { color: var(--edu-muted); font-size: 12px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ── Toggle Lưới / Bảng ────────────────────────────────────── */
 .edu-view-toggle {
@@ -712,13 +714,15 @@
    Dùng qua GridCard / GridToolbar / GridPager (components/ui/data). */
 .edu-grid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 14px;
+  /* Mobile cũng 2 thẻ/hàng ngang như Nguyên chốt 22/12/2026;
+     minmax(0,…) để cột co được, text dài cắt … thay vì đẩy vỡ lưới. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 
-@media (min-width: 640px) { .edu-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1280px) { .edu-grid { grid-template-columns: repeat(3, 1fr); } }
-@media (min-width: 1600px) { .edu-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 640px) { .edu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
+@media (min-width: 1280px) { .edu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1600px) { .edu-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* Dạng bảng (mode "list") trên desktop: ẩn lưới thẻ. Các trang Quyền hạn /
    Vai trò / Hỗ trợ gắn thêm class md:hidden của Tailwind vào .edu-grid,
@@ -733,6 +737,7 @@
 .edu-grid-card {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   background: var(--edu-panel);
   border: 1px solid var(--edu-border);
   border-radius: 8px;
@@ -747,26 +752,32 @@
   flex-direction: column;
   gap: 5px;
   flex: 1;
+  min-width: 0;
   padding: 14px 16px 12px;
 }
 
-.edu-grid-card-top { display: flex; align-items: flex-start; gap: 10px; }
+.edu-grid-card-top { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
 
 .edu-grid-card-title {
   margin: 0;
+  flex: 1;
+  min-width: 0;
   font-size: 15px;
   font-weight: 600;
   line-height: 1.35;
   color: var(--edu-text);
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .edu-grid-badge {
   margin-left: auto;
-  flex-shrink: 0;
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   padding: 2px 9px;
   border-radius: 999px;
   font-size: 11px;
@@ -783,6 +794,7 @@
 
 .edu-grid-card-mono {
   margin: 0;
+  min-width: 0;
   font-family: "JetBrains Mono", monospace;
   font-size: 12px;
   color: var(--edu-muted);
@@ -793,6 +805,8 @@
 
 .edu-grid-card-desc {
   margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 13px;
   color: #3c434a;
   display: -webkit-box;
@@ -803,9 +817,13 @@
 
 .edu-grid-card-meta {
   margin: auto 0 0;
+  min-width: 0;
   padding-top: 4px;
   font-size: 12px;
   color: var(--edu-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .edu-grid-card-foot {
@@ -816,6 +834,7 @@
 
 .edu-grid-card-foot > button {
   flex: 1;
+  min-width: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -831,7 +850,13 @@
 
 .edu-grid-card-foot > button + button { border-left: 1px solid var(--edu-line); }
 .edu-grid-card-foot > button:hover { background: #eeeeee; }
-.edu-grid-card-foot svg { width: 14px; height: 14px; }
+.edu-grid-card-foot svg { width: 14px; height: 14px; flex: 0 0 auto; }
+.edu-grid-card-foot > button > span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 .edu-grid-foot--blue { color: var(--edu-blue); }
 .edu-grid-foot--red { color: #d63638; }
@@ -839,6 +864,35 @@
 
 /* Nút ⋮ ở chân thẻ hẹp hơn hai nút chính */
 .edu-grid-card-foot > button.edu-row-more { flex: 0 0 44px; }
+
+/* Mobile: thẻ lưới 2 cột nên bóp đệm/chữ, phần extra (checkbox chọn xoá,
+   nút sao chép mã…) tự xuống hàng thay vì tràn; nút chân thẻ giữ đủ
+   thao tác, nhãn dài cắt … Desktop (>=640px) không đổi. */
+@media (max-width: 639px) {
+  .edu-grid-card-body { padding: 10px 10px 8px; gap: 4px; }
+  .edu-grid-card-top { gap: 6px; }
+  .edu-grid-card-title { font-size: 14px; }
+  .edu-grid-badge { padding: 1px 6px; font-size: 10px; max-width: 42%; }
+  .edu-grid-card-mono { font-size: 11px; }
+  .edu-grid-card-desc { font-size: 12px; }
+  .edu-grid-card-meta { font-size: 11px; }
+  .edu-grid-card-body > * { min-width: 0; max-width: 100%; }
+  .edu-grid-card-body .flex { flex-wrap: wrap; row-gap: 6px; }
+  .edu-grid-card-body label {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .edu-grid-card-body button { max-width: 100%; min-width: 0; }
+  .edu-grid-card-foot > button { padding: 8px 2px; gap: 3px; font-size: 12px; }
+  .edu-grid-card-foot svg { width: 13px; height: 13px; }
+  .edu-grid-card-foot > button.edu-row-more { flex-basis: 34px; }
+  .edu-card-grid > * { min-width: 0; }
+  .edu-row-card { padding: 8px 10px; }
+  .edu-admin .edu-stat-card { padding: 12px; }
+  .edu-admin .edu-stat-value { font-size: 18px; }
+}
 
 /* Menu dropdown của RowActions (2 nút + ⋮) — fixed nên không bị
    overflow:hidden của thẻ/bảng cắt; z-index trên modal thường */

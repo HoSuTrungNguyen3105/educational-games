@@ -101,6 +101,19 @@ body{ height:100%; max-width:100%; overflow-x:hidden; overflow-x:clip; backgroun
   background: rgba(244,185,66,0.16);
 }
 .ticket-stub-body{ flex:1; padding:14px 18px; }
+/* Modal nhập mã: bỏ viền cam/nét đứt quanh ô nhập; focus chỉ sáng nhẹ
+   bằng viền xanh ngọc mảnh + quầng mờ để bé vẫn thấy đang nhập ở đâu. */
+.ticket-stub.enter-code-field{
+  border:1px solid rgba(29,46,74,0.14);
+  box-shadow:0 1px 3px rgba(29,46,74,.05), 0 8px 18px rgba(29,46,74,.06);
+}
+.ticket-stub.enter-code-field:focus-within{
+  border-color:rgba(27,153,139,.45);
+  box-shadow:0 0 0 3px rgba(27,153,139,.14), 0 8px 18px rgba(29,46,74,.06);
+}
+.enter-code-field .ticket-stub-tab{ border-right:1px solid rgba(29,46,74,0.1); }
+.enter-code-field input:focus,
+.enter-code-field input:focus-visible{ outline:none; }
 
 ::-webkit-scrollbar{ width:8px; height:8px; }
 ::-webkit-scrollbar-thumb{ background:var(--line); border-radius:8px; }

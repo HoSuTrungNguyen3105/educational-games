@@ -2957,3 +2957,12 @@
   .gq-hero__playbar .gq-play__ico,.gq-hero__playbar .gq-play--go .gq-play__ico{width:34px;height:34px}
   .gq-hero__playbar .gq-play__lbl,.gq-hero__playbar .gq-play--go .gq-play__lbl{font-size:13.5px}
 }
+
+/* Nguyên 22/12: header đối xứng hai phía — logo/search neo mép trái,
+   cụm Admin/Xu/Sao/pet/profile/sáng tối/Menu neo mép phải. */
+.gq-top__row{justify-content:space-between}
+.gq-top__left{display:flex;align-items:center;gap:12px;flex:1 1 auto;min-width:0}
+.gq-top__left .gq-logo{flex:0 0 auto}
+.gq-top__left .gq-searchbar--head{flex:1 1 160px;min-width:0}
+.gq-actions{margin-left:auto;justify-content:flex-end}
+@media (max-width:980px){.gq-top__left{gap:8px}}

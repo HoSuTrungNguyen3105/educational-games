@@ -96,7 +96,7 @@ export function EnterCodeModal({ open, onClose, onFound, onInviteFound }) {
                     {/* Ô nhập dạng vé duy nhất ở trên - nhập trực tiếp tại đây */}
                     <div 
                         onClick={() => inputRef.current?.focus()}
-                        className="ticket-stub shadow-sm cursor-text transition-all duration-200 border-2 border-dashed border-ink/30 hover:border-ticket focus-within:border-ticket focus-within:ring-4 focus-within:ring-ticket/20 bg-[#FFFBF2]"
+                        className="ticket-stub enter-code-field shadow-sm cursor-text transition-all duration-200 bg-[#FFFBF2]"
                     >
                         <div className="ticket-stub-tab w-16 sm:w-20 bg-amber-500/10">
                             <KeyRound className="w-6 h-6 text-ink/70" />

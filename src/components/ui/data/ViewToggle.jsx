@@ -107,8 +107,9 @@ export function useViewMode(key, initial = "grid") {
 }
 
 // Mobile luôn hiện card; desktop ẩn card khi mode === "list".
-// Grid: 1 cột trên mobile, 2 cột desktop, 3 cột màn hình rất rộng.
-export const cardGridClass = (mode) => `grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-2 ${mode === "grid" ? "" : "md:hidden"}`;
+// Grid: 2 cột trên mobile + desktop, 3 cột màn hình rất rộng
+// (Nguyên chốt 22/12/2026: mobile 2 thẻ/hàng ngang, text dài cắt …).
+export const cardGridClass = (mode) => `edu-card-grid grid grid-cols-2 lg:grid-cols-2 2xl:grid-cols-3 gap-2 ${mode === "grid" ? "" : "md:hidden"}`;
 
 // Mobile luôn ẩn bảng; desktop chỉ hiện bảng khi mode === "list".
 export const tableWrapClass = (mode) => `edu-table-wrap ${mode === "list" ? "hidden md:block" : "hidden"}`;
