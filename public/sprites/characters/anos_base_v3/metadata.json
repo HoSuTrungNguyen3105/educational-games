@@ -13,7 +13,7 @@
   ],
   "clips": {
     "idle": {
-      "sheet": "sheets/idle_sheet_v4.svg",
+      "sheet": "sheets/idle_sheet_v5.svg",
       "sheet_size": [
         3600,
         900
@@ -64,7 +64,7 @@
       ]
     },
     "walk": {
-      "sheet": "sheets/walk_sheet_v4.svg",
+      "sheet": "sheets/walk_sheet_v5.svg",
       "sheet_size": [
         3600,
         900
@@ -115,7 +115,7 @@
       ]
     },
     "jump": {
-      "sheet": "sheets/jump_sheet_v4.svg",
+      "sheet": "sheets/jump_sheet_v5.svg",
       "sheet_size": [
         4500,
         900

@@ -67,9 +67,9 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
   }, [saved, spriteId]);
 
   const [mood, setMood] = useState("wave");
-  /* Anos hero làm lại 22/12: file v4 (tạo mới nguyên nhân vật, pose tay
-   * ma thuật) — đổi tên file để phá cache ảnh v3 cũ. */
-  const heroFile = { anos_base_v3: "anos_base_v5", anos_demon_v3: "anos_demon_v5" }[spriteId] || spriteId;
+  /* Anos hero 22/12 v6: 2D phẳng chibi như Sao Vàng (không 3D), pose tay
+   * ma thuật, mắt vòng ngoài đen lõi đỏ; đổi tên file để phá cache v5. */
+  const heroFile = { anos_base_v3: "anos_base_v6", anos_demon_v3: "anos_demon_v6" }[spriteId] || spriteId;
   const [heroExt, setHeroExt] = useState("png"); // png -> svg (nhân vật mới bọc svg) -> sprite
   const [clip, setClip] = useState("idle");
   const [greeting, setGreeting] = useState(false);
