@@ -1342,8 +1342,8 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
             (trên mobile chúng chuyển thành lưới thẻ 2 cột bằng CSS). */}
         <div className="gq-mhome">
           <div className="gq-mhead">
-            <span className="gq-mhead__ava" aria-hidden="true">
-              <img src={`${import.meta.env.BASE_URL}bb4eaaa0-bcdf-4e8e-a002-e70ec5601c7f.png`} alt="" style={{ height: 44 }} />
+            <span className="gq-mhead__ava gq-mhead__logo">
+              <img src={`${import.meta.env.BASE_URL}eduplay-logo.png`} alt="EduPlay" />
             </span>
             <div className="gq-mhead__txt gq-mhead__hello">
               <span className="gq-mhead__hi">Xin chào,</span>
@@ -1400,14 +1400,10 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
           <div className="gq-top__row">
             <div className="gq-logo">
               <img
-                className="gq-logo__mark"
-                src={site.logoUrl || `${import.meta.env.BASE_URL}logo.svg`}
-                alt={`${site.name || "Lớp Học Vui"} Logo`}
+                className="gq-logo__img"
+                src={`${import.meta.env.BASE_URL}eduplay-logo.png`}
+                alt="EduPlay"
               />
-              <span className="gq-logo__txt">
-                <span className="gq-logo__name">{site.name || "Lớp Học Vui"} </span>
-                <span className="gq-logo__sub">EDUGAMES</span>
-              </span>
             </div>
 
             {/* <div className="gq-age" title={`${heroName || "Bé"} · ${kidSettings.age} tuổi · ${ageBandLabel(kidSettings.age)}`}>
@@ -1418,22 +1414,31 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
               </span>
             </div> */}
 
+            {/* Tìm kiếm đưa lên header (Nguyên 22/12) — bản dưới hero chỉ
+                còn hiện ở mobile, nơi header desktop bị ẩn. */}
+            <div className="gq-searchbar gq-searchbar--head">
+              <label className="gq-search">
+                <Search className="w-5 h-5" aria-hidden="true" />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Tìm trò chơi… (ví dụ: toán, mê cung, xếp hình)"
+                  aria-label="Tìm trò chơi"
+                />
+                {query && (
+                  <button type="button" className="gq-search__x" onClick={() => setQuery("")} aria-label="Xoá tìm kiếm">
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </label>
+            </div>
+
             {/* Chip thú cưng ĐƯA LÊN hàng header (trước đây ở hàng riêng
                 .gq-navrow dưới header): pill trắng cạnh logo như ảnh mẫu.
                 Thanh tab điều hướng cuộn ngang đã bỏ hẳn từ 2026-11-09 —
                 điều hướng danh mục ở trang /categories + sheet ⚙️ +
                 BottomNav, không mất điểm đến nào. */}
-            {userAuth?.user && (
-              <button className="gq-petchip" onClick={() => goTo("/pet")} title={`${petName} · cấp ${pet.level}`}>
-                <PetAvatar size={30} ring={false} />
-                <span className="gq-petchip__txt">
-                  <span className="gq-petchip__name">{petName}</span>
-                  <span className="gq-petchip__sub">Cấp {pet.level} · {moodLabel(pet.mood)}</span>
-                </span>
-                <ChevronDown className="w-4 h-4 gq-petchip__chev" aria-hidden="true" />
-              </button>
-            )}
-
             <div className="gq-actions">
               {canAccessDashboard(userAuth?.user?.role) && (
                 <button
@@ -1499,6 +1504,62 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
             </div>
           </div>
 
+        {/* ─────────── HÀNG NÚT TẮT + CHƠI NGAY TRÊN HEADER (Nguyên 22/12) ───────────
+            Đưa từ dưới hero lên hàng 2 của header cho đỡ trống, bỏ bản
+            dưới hero để không trùng lặp; mobile dùng lưới nhanh riêng. */}
+        <div className="gq-top__playrow">
+            {userAuth?.user && (
+              <button className="gq-petchip" onClick={() => goTo("/pet")} title={`${petName} · cấp ${pet.level}`}>
+                <PetAvatar size={30} ring={false} />
+                <span className="gq-petchip__txt">
+                  <span className="gq-petchip__name">{petName}</span>
+                  <span className="gq-petchip__sub">Cấp {pet.level} · {moodLabel(pet.mood)}</span>
+                </span>
+                <ChevronDown className="w-4 h-4 gq-petchip__chev" aria-hidden="true" />
+              </button>
+            )}
+
+        <div className="gq-playbar">
+          {/* "Bài học" trước đây chỉ nằm trong dropdown "Thêm" của header nên
+              học sinh nhỏ khó tìm (kiểm chứng production 2026-11-08); đưa ra
+              hàng nút tắt ở thân trang, chỉ hiện khi đã đăng nhập như mục menu. */}
+          {userAuth?.user && (
+            <button className="gq-play gq-play--learn" onClick={() => goTo("/lessons")}>
+              <span className="gq-play__ico" aria-hidden="true"><BookOpen className="w-6 h-6" /></span>
+              <span className="gq-play__lbl">Bài học</span>
+              <span className="gq-play__chev" aria-hidden="true"><ChevronRight className="w-5 h-5" /></span>
+            </button>
+          )}
+          {/* Cúp cần tài khoản nên khách không thấy; thay bằng nút Đăng
+              nhập để hàng nút vẫn cân đối 3 nút (Nguyên 2026-12-21). */}
+          {!userAuth?.user && (
+            <button className="gq-play gq-play--learn" onClick={onUserLogin}>
+              <span className="gq-play__ico" aria-hidden="true"><LogIn className="w-6 h-6" /></span>
+              <span className="gq-play__lbl">Đăng nhập</span>
+              <span className="gq-play__chev" aria-hidden="true"><ChevronRight className="w-5 h-5" /></span>
+            </button>
+          )}
+          {userAuth?.user && (
+          <button className="gq-play gq-play--cup" onClick={() => goTo("/achievements")}>
+            <span className="gq-play__ico" aria-hidden="true"><Trophy className="w-6 h-6" /></span>
+            <span className="gq-play__lbl">Cúp</span>
+            {pendingTaskCount > 0 && <span className="gq-play__dot" aria-label={`${pendingTaskCount} nhiệm vụ`} />}
+            <span className="gq-play__chev" aria-hidden="true"><ChevronRight className="w-5 h-5" /></span>
+          </button>
+          )}
+          <button className="gq-play gq-play--code" onClick={() => setShowCodeModal(true)}>
+            <span className="gq-play__ico" aria-hidden="true"><Ticket className="w-6 h-6" /></span>
+            <span className="gq-play__lbl">Nhập mã</span>
+            <span className="gq-play__chev" aria-hidden="true"><ChevronRight className="w-5 h-5" /></span>
+          </button>
+          {/* Nhãn đổi thành "Chơi ngay" cho gọn như ảnh mẫu — hành vi vẫn là
+              bốc một game ngẫu nhiên (handleRandomPlay) như cũ. */}
+          <button className="gq-play gq-play--go" onClick={handleRandomPlay}>
+            <span className="gq-play__ico" aria-hidden="true"><Play className="w-6 h-6" fill="currentColor" /></span>
+            <span className="gq-play__lbl">Chơi ngay</span>
+          </button>
+        </div>
+        </div>
         </header>
           
         {/* ─────────── HERO CHÀO BÉ ─────────── */}
@@ -1582,54 +1643,12 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
           <CheckinCard state={checkinState} onCheckedIn={handleCheckedInCheer} className="gq-checkin--desktop gq-checkin--top" />
         )}
 
-        {/* ─────────── HÀNG NÚT TẮT LỚN + CHƠI NGAY ───────────
-            Chồng lên mép dưới khung cảnh (margin âm trong CSS). */}
-        <div className="gq-playbar">
-          {/* "Bài học" trước đây chỉ nằm trong dropdown "Thêm" của header nên
-              học sinh nhỏ khó tìm (kiểm chứng production 2026-11-08); đưa ra
-              hàng nút tắt ở thân trang, chỉ hiện khi đã đăng nhập như mục menu. */}
-          {userAuth?.user && (
-            <button className="gq-play gq-play--learn" onClick={() => goTo("/lessons")}>
-              <span className="gq-play__ico" aria-hidden="true"><BookOpen className="w-6 h-6" /></span>
-              <span className="gq-play__lbl">Bài học</span>
-              <span className="gq-play__chev" aria-hidden="true"><ChevronRight className="w-5 h-5" /></span>
-            </button>
-          )}
-          {/* Cúp cần tài khoản nên khách không thấy; thay bằng nút Đăng
-              nhập để hàng nút vẫn cân đối 3 nút (Nguyên 2026-12-21). */}
-          {!userAuth?.user && (
-            <button className="gq-play gq-play--learn" onClick={onUserLogin}>
-              <span className="gq-play__ico" aria-hidden="true"><LogIn className="w-6 h-6" /></span>
-              <span className="gq-play__lbl">Đăng nhập</span>
-              <span className="gq-play__chev" aria-hidden="true"><ChevronRight className="w-5 h-5" /></span>
-            </button>
-          )}
-          {userAuth?.user && (
-          <button className="gq-play gq-play--cup" onClick={() => goTo("/achievements")}>
-            <span className="gq-play__ico" aria-hidden="true"><Trophy className="w-6 h-6" /></span>
-            <span className="gq-play__lbl">Cúp</span>
-            {pendingTaskCount > 0 && <span className="gq-play__dot" aria-label={`${pendingTaskCount} nhiệm vụ`} />}
-            <span className="gq-play__chev" aria-hidden="true"><ChevronRight className="w-5 h-5" /></span>
-          </button>
-          )}
-          <button className="gq-play gq-play--code" onClick={() => setShowCodeModal(true)}>
-            <span className="gq-play__ico" aria-hidden="true"><Ticket className="w-6 h-6" /></span>
-            <span className="gq-play__lbl">Nhập mã</span>
-            <span className="gq-play__chev" aria-hidden="true"><ChevronRight className="w-5 h-5" /></span>
-          </button>
-          {/* Nhãn đổi thành "Chơi ngay" cho gọn như ảnh mẫu — hành vi vẫn là
-              bốc một game ngẫu nhiên (handleRandomPlay) như cũ. */}
-          <button className="gq-play gq-play--go" onClick={handleRandomPlay}>
-            <span className="gq-play__ico" aria-hidden="true"><Play className="w-6 h-6" fill="currentColor" /></span>
-            <span className="gq-play__lbl">Chơi ngay</span>
-          </button>
-        </div>
         {/* ─────────── Ô TÌM KIẾM GAME ───────────
             Nằm ngay dưới hero/lời chào (sau hàng nút tắt). Khối này
             không thuộc .gq-scene/.gq-mhome nên hiện ở cả desktop lẫn
             mobile; gõ từ khoá thì section kết quả hiện ngay bên dưới,
             xoá từ khoá là trang chủ trở lại như cũ. */}
-        <div className="gq-searchbar">
+        <div className="gq-searchbar gq-searchbar--below">
           <label className="gq-search">
             <Search className="w-5 h-5" aria-hidden="true" />
             <input
