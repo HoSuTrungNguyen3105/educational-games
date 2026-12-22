@@ -1141,7 +1141,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
     : /^https:\/\//.test(homeBg) ? homeBg
     : homeBg === "school" ? `${import.meta.env.BASE_URL}home-bg/school.svg`
     : homeBg === "christmas" ? `${import.meta.env.BASE_URL}home-bg/christmas-mobile.svg`
-    : `${import.meta.env.BASE_URL}home-bg/${["forest","hills","rainbow","night","sunmoon","island","volcano","alien","snow","desert","undersea","waterfall"].includes(homeBg) ? homeBg : "hills"}.svg`;
+    : `${import.meta.env.BASE_URL}home-bg/${["forest","hills","rainbow","night","sunmoon","island","volcano","alien","snow","desert","undersea","waterfall","demon-stairs","demon-moon","demon-academy","demon-castle","demon-library"].includes(homeBg) ? homeBg : "hills"}.svg`;
   const offlineDisplayCards = useMemo(() => {
     const firstStory = offlineCards.find((c) => STORY_GAMES.some((g) => g.id === c.key));
     const collectionCard = {

@@ -1117,7 +1117,7 @@ export default function AdminSettings({ user, showToast }) {
                   Chọn ảnh thiên nhiên/chủ đề làm nền trang chủ học sinh, dán link ảnh riêng, hoặc tắt nền. Bấm vào ảnh là gửi lưu và áp dụng ngay cho trang chủ.
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {[["school","Trường học cầu vồng (mặc định)"],["forest","Rừng cổ tích"],["hills","Đồi cỏ nắng"],["rainbow","Vườn cầu vồng"],["night","Đêm sao"],["sunmoon","Mặt trời & Mặt trăng"],["island","Đảo biển"],["volcano","Hoàng hôn núi lửa"],["alien","Hành tinh lạ"],["snow","Đồng tuyết"],["desert","Sa mạc ốc đảo"],["undersea","Đáy biển"],["waterfall","Thác nước"],["christmas","Giáng sinh"]].map(([id,name]) => (
+                  {[["school","Trường học cầu vồng (mặc định)"],["forest","Rừng cổ tích"],["hills","Đồi cỏ nắng"],["rainbow","Vườn cầu vồng"],["night","Đêm sao"],["sunmoon","Mặt trời & Mặt trăng"],["island","Đảo biển"],["volcano","Hoàng hôn núi lửa"],["alien","Hành tinh lạ"],["snow","Đồng tuyết"],["desert","Sa mạc ốc đảo"],["undersea","Đáy biển"],["waterfall","Thác nước"],["christmas","Giáng sinh"],["demon-stairs","Cầu thang học viện quỷ"],["demon-moon","Trăng pha lê"],["demon-academy","Học viện quỷ hoàng hôn"],["demon-castle","Lâu đài Ma Vương"],["demon-library","Thư viện ma thuật"]].map(([id,name]) => (
                     <button key={id} type="button" disabled={!canEdit || cfgSaving}
                       onClick={() => saveHomeBackground(id, name)} aria-pressed={cfg.site.homeBackground === id}
                       className={`rounded-xl overflow-hidden border-2 text-left transition ${cfg.site.homeBackground === id ? "border-emerald-500 ring-2 ring-emerald-200" : "border-ink/10 hover:border-gold/60"}`}>
