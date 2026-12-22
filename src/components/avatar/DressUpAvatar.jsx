@@ -94,13 +94,16 @@ export function DressUpAvatarSmall({ kind = "avatar", state, size = 40, classNam
   const aspect = outfitAspect(kind);
   const spriteId = state?.pixelCharacter || null;
   if (spriteId) {
-    const spriteW = Math.round(size * 2.2);
+    /* Anos crop 1,85× thay vì 2,2×: tay/tóc không chạm mép vòng tròn,
+     * nền trong suốt để không còn quầng/viền cắt quanh nhân vật. */
+    const isAnos = spriteId === "anos_base_v3" || spriteId === "anos_demon_v3";
+    const spriteW = Math.round(size * (isAnos ? 1.85 : 2.2));
     const faceX = PIXEL_FACE_X[spriteId] ?? 0.5;
     const faceY = PIXEL_FACE_Y[spriteId] ?? 0.42;
     return (
       <div
         className={`relative overflow-hidden rounded-full shrink-0 ${className}`}
-        style={{ width: size, height: size, background: "var(--bg)", ...style }}
+        style={{ width: size, height: size, background: isAnos ? "transparent" : "var(--bg)", ...style }}
         role="img"
         aria-label={label}
       >

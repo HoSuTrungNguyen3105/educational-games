@@ -67,8 +67,8 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
   }, [saved, spriteId]);
 
   const [mood, setMood] = useState("wave");
-  /* Anos hero 22/12 v6: 2D phẳng chibi như Sao Vàng (không 3D), pose tay
-   * ma thuật, mắt vòng ngoài đen lõi đỏ; đổi tên file để phá cache v5. */
+  /* Anos hero giữ nguyên bản chibi cũ: Base v6 / Demon King v7.
+   * Bản tall mới tách riêng v8, không ghi đè hai file cũ này. */
   const heroFile = { anos_base_v3: "anos_base_v6", anos_demon_v3: "anos_demon_v7" }[spriteId] || spriteId;
   const [heroExt, setHeroExt] = useState("png"); // png -> svg (nhân vật mới bọc svg) -> sprite
   const [clip, setClip] = useState("idle");
@@ -135,7 +135,7 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
            Lỗi tải thì rơi về sprite như cũ. */
         <div className="flex h-full w-full items-end justify-center">
           <img
-            src={`${import.meta.env.BASE_URL}avatars/avatar_home/${heroFile}.${heroExt}${heroFile !== spriteId ? "?v=20261222-clean1" : ""}`}
+            src={`${import.meta.env.BASE_URL}avatars/avatar_home/${heroFile}.${heroExt}${heroFile !== spriteId ? "?v=20261222-restore-old" : ""}`}
             alt={name}
             draggable={false}
             onError={() => setHeroExt((e) => (e === "png" ? "svg" : null))}
