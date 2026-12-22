@@ -12,12 +12,17 @@ export default function PlayGameScreen({ game, questions, onFinish }) {
   const [correctAnswer, setCorrectAnswer] = useState(null);
   const [selected, setSelected] = useState(null);
   const [revealed, setRevealed] = useState(false);
+  const [answering, setAnswering] = useState(false);
+  const [resultState, setResultState] = useState(null); // correct | wrong | timeout
   const [aiOpen, setAiOpen] = useState(false);
   const [score, setScore] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const startRef = useRef(Date.now());
   const playIdRef = useRef(null);
   const answersRef = useRef([]);
+  const answeringRef = useRef(false);
+  const scoreRef = useRef(0);
+  const correctCountRef = useRef(0);
   // Được giữ lại khi panel AI mở để câu hỏi không bị cuộn qua trước khi học sinh đọc xong.
   const advanceTimerRef = useRef(null);
   const advanceRef = useRef(null);
@@ -26,14 +31,14 @@ export default function PlayGameScreen({ game, questions, onFinish }) {
 
   if (playIdRef.current === null) playIdRef.current = uid('play');
 
-  useEffect(() => { setTimeLeft(q?.timeLimit || 30); setSelected(null); setRevealed(false); setAiOpen(false); setCorrectAnswer(null); }, [idx]);
+  useEffect(() => { setTimeLeft(q?.timeLimit || 30); setSelected(null); setRevealed(false); setAnswering(false); setResultState(null); answeringRef.current = false; setAiOpen(false); setCorrectAnswer(null); }, [idx]);
 
   useEffect(() => {
-    if (revealed || aiOpen) return;
+    if (revealed || answering || aiOpen) return;
     if (timeLeft <= 0) { handleAnswer(null); return; }
     const t = setTimeout(() => setTimeLeft(s => s - 1), 1000);
     return () => clearTimeout(t);
-  }, [timeLeft, revealed, aiOpen]);
+  }, [timeLeft, revealed, answering, aiOpen]);
 
   useEffect(() => () => clearTimeout(advanceTimerRef.current), []);
 
@@ -52,39 +57,48 @@ export default function PlayGameScreen({ game, questions, onFinish }) {
   }
 
   async function handleAnswer(optionId) {
-    if (revealed || !q) return;
-    // Câu hỏi phía học sinh bị strip correctAnswer (chống lộ đáp án) nên
-    // chấm qua server POST /games/answer; chỉ dùng đáp án local khi có
-    // sẵn (admin/giáo viên). Trước đây so với undefined → đúng cũng sai
-    // (Quả táo Rung Chuông Vàng, test 12/12).
-    let isCorrect = q.correctAnswer != null && optionId === q.correctAnswer;
+    if (!q || revealed || answeringRef.current) return;
+    // Khóa đồng bộ ngay trong cùng tick: bấm nhanh hai đáp án, hoặc bấm rồi
+    // đồng hồ hết giờ trong lúc chờ API, chỉ lượt đầu tiên được ghi điểm.
+    answeringRef.current = true;
+    setAnswering(true);
+    setSelected(optionId);
+
+    const timedOut = optionId == null;
+    let isCorrect = !timedOut && q.correctAnswer != null && optionId === q.correctAnswer;
+    // Chỉ tô đáp án đúng khi đã biết chắc: dữ liệu local của staff, hoặc chính
+    // đáp án học sinh chọn được server xác nhận đúng. Endpoint không còn trả
+    // correctAnswer nên sai/hết giờ không lộ đáp án qua API.
     let revealedCorrect = q.correctAnswer ?? null;
-    if (optionId != null && q.correctAnswer == null) {
+    if (!timedOut && q.correctAnswer == null) {
       try {
         const res = await gameService.answer(q.id, optionId);
         isCorrect = !!res?.correct;
-        revealedCorrect = res?.correctAnswer ?? null;
-      } catch { /* mạng lỗi: giữ chấm local, server chấm lại khi nộp */ }
-    }
-    setCorrectAnswer(revealedCorrect);
-    // Ghi lại đáp án để server chấm lại (không tin điểm phía client).
-    answersRef.current.push({
-      questionId: q.id,
-      value: optionId,
-      timeSpent: Math.max(0, (q.timeLimit || 0) - timeLeft),
-    });
-    setSelected(optionId);
-    setRevealed(true);
-    if (isCorrect) {
-      const bonus = Math.round((timeLeft / q.timeLimit) * 40);
-      setScore(s => s + q.points + bonus);
-      setCorrectCount(c => c + 1);
+        if (isCorrect) revealedCorrect = optionId;
+      } catch { /* mạng lỗi/khách chưa đăng nhập: server chấm lại khi nộp */ }
     }
 
-    // Chụp lại số điểm tại thời điểm trả lời: lượt chuyển câu có thể bị trì hoãn khi
-    // học sinh đang đọc phần giải thích của AI, nên không đọc được state cập nhật.
-    const finalScore = score + (isCorrect ? q.points + Math.round((timeLeft / q.timeLimit) * 40) : 0);
-    const finalCorrect = correctCount + (isCorrect ? 1 : 0);
+    if (!answersRef.current.some(a => String(a.questionId) === String(q.id))) {
+      answersRef.current.push({
+        questionId: q.id,
+        value: optionId,
+        timeSpent: Math.max(0, (q.timeLimit || 0) - timeLeft),
+      });
+    }
+    setCorrectAnswer(revealedCorrect);
+    setResultState(timedOut ? 'timeout' : isCorrect ? 'correct' : 'wrong');
+    setRevealed(true);
+    setAnswering(false);
+
+    const gained = isCorrect ? q.points + Math.round((timeLeft / q.timeLimit) * 40) : 0;
+    if (isCorrect) {
+      scoreRef.current += gained;
+      correctCountRef.current += 1;
+      setScore(scoreRef.current);
+      setCorrectCount(correctCountRef.current);
+    }
+    const finalScore = scoreRef.current;
+    const finalCorrect = correctCountRef.current;
 
     advanceRef.current = () => {
       if (idx + 1 < questions.length) { setIdx(i => i + 1); }
@@ -152,7 +166,7 @@ export default function PlayGameScreen({ game, questions, onFinish }) {
               else stateCls = "border-ink/10 opacity-50";
             } else if (o.id === selected) stateCls = "border-ticket bg-ticket/10";
             return (
-              <button key={o.id} disabled={revealed} onClick={() => handleAnswer(o.id)}
+              <button key={o.id} disabled={revealed || answering} onClick={() => handleAnswer(o.id)}
                 className={`text-left px-5 py-4 rounded-2xl border-2 transition font-body text-base flex items-center gap-3 ${stateCls}`}>
                 <span className="w-7 h-7 rounded-full border-2 border-current flex items-center justify-center text-xs font-mono flex-shrink-0">{String.fromCharCode(65 + i)}</span>
                 <span className="flex-1">{o.content}</span>
@@ -164,8 +178,8 @@ export default function PlayGameScreen({ game, questions, onFinish }) {
         </div>
         {revealed && (
           <>
-          <p className={`text-center mt-5 font-display text-lg ${selected === correctAnswer ? "text-teal" : "text-ticket"}`}>
-            {selected === correctAnswer ? "Chính xác! 🎉" : selected === null ? "Hết giờ! ⏰" : "Chưa đúng rồi 😅"}
+          <p className={`text-center mt-5 font-display text-lg ${resultState === 'correct' ? "text-teal" : "text-ticket"}`}>
+            {resultState === 'correct' ? "Chính xác! 🎉" : resultState === 'timeout' ? "Hết giờ! ⏰" : "Chưa đúng rồi 😅"}
           </p>
           <AnswerExplain q={q} />
           <div className="mt-4 flex justify-center">

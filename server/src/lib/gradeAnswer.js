@@ -93,7 +93,7 @@ export function gradeAnswers(questions, answers, { totalTimeSec = 0 } = {}) {
   const list = Array.isArray(questions) ? questions : [];
   const byId = new Map();
   for (const q of list) {
-    if (q?.id) byId.set(q.id, q);
+    if (q?.id != null) byId.set(String(q.id), q);
   }
 
   const totalQuestions = list.length;
@@ -101,9 +101,18 @@ export function gradeAnswers(questions, answers, { totalTimeSec = 0 } = {}) {
   let wrongCount = 0;
   let score = 0;
   const breakdown = [];
+  const seenQuestionIds = new Set();
 
   for (const ans of Array.isArray(answers) ? answers : []) {
-    const question = byId.get(ans?.questionId);
+    // Một câu chỉ được chấm một lần, lấy đáp án đầu tiên. Bản ghi trùng do
+    // bấm nhanh/client gửi lại không được cộng thêm điểm, số đúng hay XP;
+    // đáp án đúng gửi sau một đáp án sai cũng không thay thế lượt đầu.
+    if (ans?.questionId != null) {
+      const seenKey = String(ans.questionId);
+      if (seenQuestionIds.has(seenKey)) continue;
+      seenQuestionIds.add(seenKey);
+    }
+    const question = ans?.questionId == null ? null : byId.get(String(ans.questionId));
     if (!question) {
       wrongCount++;
       breakdown.push({ questionId: ans?.questionId ?? null, isCorrect: false, earned: 0 });
