@@ -36,6 +36,7 @@ export const links = () => [
     rel: "stylesheet",
     href: "https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Fredoka:wght@500;600;700&family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap",
   },
+  { rel: "preload", as: "image", href: `${BASE}/eduplay-logo.svg`, fetchPriority: "high" },
   {
     rel: "preload",
     as: "fetch",

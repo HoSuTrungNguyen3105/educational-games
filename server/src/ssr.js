@@ -81,6 +81,13 @@ export async function mountSsr(app, basePath) {
           res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
         } else if (/\.(html|json|webmanifest)$/i.test(filePath) || filePath.endsWith("sw.js")) {
           res.setHeader("Cache-Control", "no-cache");
+        } else if (/\.(png|jpe?g|webp|avif|gif|svg|ico|woff2?|ttf|otf|mp3|wav|ogg|mp4|webm|glb)$/i.test(filePath)) {
+          // Ảnh/font/media trong public/ không có hash trong tên nhưng ít
+          // khi đổi nội dung tại chỗ: cache 30 ngày + stale-while-revalidate
+          // thay cho mặc định express max-age=0 (trước đây logo/nền ~1,3–1,6MB
+          // tải lại mỗi lần mở trang). Đổi ảnh cùng tên thì tối đa 30 ngày
+          // mới thấy bản mới ở máy đã cache — đổi tên file khi thay ảnh lớn.
+          res.setHeader("Cache-Control", "public, max-age=2592000, stale-while-revalidate=604800");
         }
       },
     }),
