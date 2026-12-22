@@ -487,19 +487,69 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible){ outline: none; }
   .animate-pulse-glow, .animate-slide-up{ animation: none !important; }
 }
 
-/* In giấy khen thành tựu: chỉ in tờ giấy khen, ẩn toàn bộ giao diện còn lại. */
+/* In giấy khen thành tựu: chỉ in tờ giấy khen, ẩn toàn bộ giao diện còn lại.
+   Gốc lỗi bản cũ: giấy khen nằm trong Modal có animation transform +
+   overflow-y-auto nên khối position:fixed bị neo theo thẻ modal và bị cắt,
+   @page lồng trong @media print bị Chrome bỏ qua (in dọc, trắng/cắt), và
+   nền gradient không có print-color-adjust nên máy in bỏ màu. */
+@page certificate {
+  size: A4 landscape;
+  margin: 0;
+}
 @media print {
+  html, body {
+    width: 297mm !important;
+    height: 210mm !important;
+    overflow: hidden !important;
+    background: #fff !important;
+  }
   body * { visibility: hidden !important; }
-  .certificate-print, .certificate-print * { visibility: visible !important; }
+  /* Gỡ mọi thứ ở tổ tiên của giấy khen có thể neo/cắt khối fixed khi in:
+     transform/animation của Modal (anim-pop), overflow cuộn, filter/blur. */
+  body *:has(.certificate-print) {
+    transform: none !important;
+    animation: none !important;
+    overflow: visible !important;
+    max-height: none !important;
+    filter: none !important;
+    backdrop-filter: none !important;
+    contain: none !important;
+  }
+  .certificate-print, .certificate-print * {
+    visibility: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
   .certificate-print {
+    page: certificate;
     position: fixed !important;
     inset: 0 !important;
+    width: 297mm !important;
+    height: 210mm !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    padding: 12mm !important;
+    box-sizing: border-box !important;
+    padding: 10mm !important;
     background: #fff !important;
   }
-  .certificate-print > div { width: 100% !important; max-width: 260mm !important; }
-  @page { size: A4 landscape; margin: 0; }
+  /* Tờ khen vừa một trang A4 ngang, không kéo dài hết khổ giấy. */
+  .certificate-print .certificate-sheet {
+    width: 257mm !important;
+    max-width: 257mm !important;
+    min-height: 172mm !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    padding: 12mm 16mm !important;
+    box-shadow: none !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+  .certificate-print .certificate-icon { font-size: 34pt !important; line-height: 1 !important; }
+  .certificate-print .certificate-title { font-size: 30pt !important; line-height: 1.15 !important; }
+  .certificate-print .certificate-name { font-size: 24pt !important; line-height: 1.2 !important; }
+  .certificate-print .certificate-desc { font-size: 12.5pt !important; max-width: 170mm !important; }
+  .certificate-print .certificate-footer { font-size: 10.5pt !important; }
 }
