@@ -2786,3 +2786,39 @@
 .gq-hero__bubble::before,.gq-hero__bubble::after{display:none!important;content:none!important}
 @media (max-width:1100px){.gq-hero__mascot,.gq-hero__char{margin-bottom:22px}}
 
+
+/* Nguyên 22/12: logo EduPlay (public/eduplay-logo.png) ở trái header,
+   search + hàng nút Đăng nhập/Bài học/Cúp/Nhập mã/Chơi ngay đưa lên
+   header cho đỡ trống; bỏ playbar/search trùng dưới hero ở desktop. */
+.gq-logo{padding:4px 12px;border-radius:16px}
+.gq-logo__img{height:52px;width:auto;max-width:170px;object-fit:contain;display:block}
+.gq-searchbar--head{flex:1 1 220px;max-width:520px;margin:0;min-width:0}
+.gq-searchbar--head .gq-search{padding:10px 16px}
+.gq-top .gq-playbar{margin:2px 0 0;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.gq-top .gq-play{flex:0 1 auto;min-height:48px;padding:5px 8px 5px 6px;gap:8px}
+.gq-top .gq-play__ico{width:34px;height:34px}
+.gq-top .gq-play__chev{width:28px;height:28px;margin-left:2px}
+.gq-top .gq-play__lbl{font-size:15.5px}
+.gq-top .gq-play--go{flex-grow:0;padding-right:18px}
+.gq-top .gq-play--go .gq-play__ico{width:36px;height:36px}
+.gq-top .gq-play--go .gq-play__lbl{font-size:16.5px}
+.gq-hero{margin-bottom:16px}
+@media (min-width:821px){.gq-searchbar--below{display:none}}
+@media (max-width:1199px){
+  .gq-logo__img{height:44px}
+  .gq-adminbtn{width:42px;height:42px;padding:0;justify-content:center}
+  .gq-adminbtn span{display:none}
+  .gq-searchbar--head{max-width:360px}
+}
+@media (max-width:1100px){
+  .gq-top .gq-play__lbl{font-size:14px}
+  .gq-top .gq-play__chev{display:none}
+  .gq-top .gq-play{padding-right:14px}
+}
+/* Mobile: logo EduPlay thay avatar tròn ở header nổi */
+@media (max-width:820px){
+  .gq-mhead__logo{width:auto;height:52px;flex:0 0 auto;border-radius:16px;padding:3px 9px}
+  .gq-mhead__logo img{height:44px;width:auto;max-width:118px;object-fit:contain}
+}
+.gq-top__playrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gq-top__playrow .gq-playbar{margin-left:auto}
