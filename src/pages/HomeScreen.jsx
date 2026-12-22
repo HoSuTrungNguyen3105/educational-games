@@ -11,7 +11,7 @@ import useChatUnread from '../hooks/useChatUnread.js'
 import { useTemplates, seedTemplates, fetchTemplates } from '../lib/hooks.js'
 import { gamePlayMode, GAME_MODE_LABEL } from '../lib/gameMode.js'
 import { navigate } from '../lib/router.js'
-import { hasUserPermission } from '../config/roles.js'
+import { canAccessDashboard, hasUserPermission } from '../config/roles.js'
 import './home-gq.css'
 import { EmptyState, ErrorState, IconFile, IconLogout, IconTrash, IconUser, Loader, ThemeToggle } from '../components/ui';
 // Widget/modal không cần cho lần vẽ đầu: tách chunk riêng, tải sau khi
@@ -19,7 +19,8 @@ import { EmptyState, ErrorState, IconFile, IconLogout, IconTrash, IconUser, Load
 const EnterCodeModal = lazy(() => import('../components/EnterCodeModal.jsx').then((m) => ({ default: m.EnterCodeModal })))
 const AiChatWidget = lazy(() => import('../components/ai/AiChatWidget.jsx'))
 const SupportRequestWidget = lazy(() => import('../components/support/SupportRequestWidget.jsx'))
-import { usePet, petDisplayName, seedPet } from '../pet/petApi.js'
+import { PetAvatar } from '../components/PetAvatar.jsx'
+import { usePet, moodLabel, petDisplayName, seedPet } from '../pet/petApi.js'
 import DailyGiftModal from '../components/home/DailyGiftModal.jsx'
 import CheckinCard from '../components/home/CheckinCard.jsx'
 import SeasonalEventBlock from '../components/home/SeasonalEventBlock.jsx'
@@ -49,10 +50,12 @@ import {
   Star,
   Send,
   RefreshCw,
+  LayoutDashboard,
   LayoutGrid,
   Grip,
   Settings,
   Calculator,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Coins,
@@ -1435,35 +1438,39 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
               </label>
             </div>
 
-            {/* Header MỘT hàng (Nguyên 22/12): logo | search | 3 nút chính |
-                sáng/tối | Menu. Admin/xu/sao/hồ sơ/thú cưng gom vào modal
-                Menu (đã có Admin ở đó; các mục còn lại thêm ở gq-menu-utils),
-                nút âm thanh tạm comment ẩn phía dưới. */}
+            {/* Header (Nguyên 22/12 sửa lại): Admin/Xu/Sao/pet/profile trả
+                lên header; 3 nút Bài học/Nhập mã/Chơi ngay chuyển xuống
+                dưới ô chào trắng, giữa Sao Vàng và nhân vật avatar. */}
             <div className="gq-actions">
-              <div className="gq-playbar">
-                {userAuth?.user ? (
-                  <button className="gq-play gq-play--learn" onClick={() => goTo("/lessons")}>
-                    <span className="gq-play__ico" aria-hidden="true"><BookOpen className="w-6 h-6" /></span>
-                    <span className="gq-play__lbl">Bài học</span>
-                    <span className="gq-play__chev" aria-hidden="true"><ChevronRight className="w-5 h-5" /></span>
-                  </button>
-                ) : (
-                  <button className="gq-play gq-play--learn" onClick={onUserLogin}>
-                    <span className="gq-play__ico" aria-hidden="true"><LogIn className="w-6 h-6" /></span>
-                    <span className="gq-play__lbl">Đăng nhập</span>
-                    <span className="gq-play__chev" aria-hidden="true"><ChevronRight className="w-5 h-5" /></span>
-                  </button>
-                )}
-                <button className="gq-play gq-play--code" onClick={() => setShowCodeModal(true)}>
-                  <span className="gq-play__ico" aria-hidden="true"><Ticket className="w-6 h-6" /></span>
-                  <span className="gq-play__lbl">Nhập mã</span>
-                  <span className="gq-play__chev" aria-hidden="true"><ChevronRight className="w-5 h-5" /></span>
+              {canAccessDashboard(userAuth?.user?.role) && (
+                <button className="gq-adminbtn" onClick={() => goTo("/dashboard")} aria-label="Admin Dashboard" title="Admin Dashboard">
+                  <LayoutDashboard className="w-4 h-4" aria-hidden="true" />
+                  <span>Admin Dashboard</span>
                 </button>
-                <button className="gq-play gq-play--go" onClick={handleRandomPlay}>
-                  <span className="gq-play__ico" aria-hidden="true"><Play className="w-6 h-6" fill="currentColor" /></span>
-                  <span className="gq-play__lbl">Chơi ngay</span>
+              )}
+              {userAuth?.user && (<>
+                <button className="gq-wallet" onClick={() => goTo("/my-coins")} aria-label={`Xu: ${userCoins}`} title="Xu của bé">
+                  <span className="gq-wallet__ico gq-wallet__ico--coin" aria-hidden="true"><Coins className="w-4 h-4" /></span>
+                  <span className="gq-wallet__val">{!walletLoaded ? "…" : shortCount(userCoins)}</span>
                 </button>
-              </div>
+                <button className="gq-wallet" onClick={() => goTo("/store")} aria-label={`Sao: ${userStars} — mở cửa hàng sao`} title="Cửa hàng sao — đổi coin ⇄ sao">
+                  <span className="gq-wallet__ico gq-wallet__ico--star" aria-hidden="true"><Star className="w-4 h-4" fill="currentColor" /></span>
+                  <span className="gq-wallet__val">{!walletLoaded ? "…" : shortCount(userStars)}</span>
+                </button>
+                <button className="gq-petchip" onClick={() => goTo("/pet")} title={`${petName} · cấp ${pet.level}`}>
+                  <PetAvatar size={30} ring={false} />
+                  <span className="gq-petchip__txt">
+                    <span className="gq-petchip__name">{petName}</span>
+                    <span className="gq-petchip__sub">Cấp {pet.level} · {moodLabel(pet.mood)}</span>
+                  </span>
+                  <ChevronDown className="w-4 h-4 gq-petchip__chev" aria-hidden="true" />
+                </button>
+                <button className="gq-kidchip" onClick={() => goTo("/profile")} aria-label={`Hồ sơ của ${heroName}`} title="Hồ sơ của bé">
+                  <span className="gq-kidchip__ava" aria-hidden="true"><IconUser className="w-4 h-4" /></span>
+                  <span className="gq-kidchip__name">{heroName}</span>
+                  <ChevronDown className="w-3.5 h-3.5 gq-kidchip__chev" aria-hidden="true" />
+                </button>
+              </>)}
               {/* Nút âm thanh tạm ẩn — chưa cần (Nguyên 22/12). Bỏ comment
                   này + import Volume2/VolumeX là hiện lại.
               <button className="gq-iconbtn" onClick={toggleSound} aria-label="Âm thanh">
@@ -1526,6 +1533,31 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
                 <button className="gq-hero__login" onClick={onUserLogin}>Hãy đăng nhập</button>
               )}
             </div>
+          </div>
+          {/* 3 nút chính ngay dưới ô trắng, căn giữa hai nhân vật. */}
+          <div className="gq-playbar gq-hero__playbar">
+            {userAuth?.user ? (
+              <button className="gq-play gq-play--learn" onClick={() => goTo("/lessons")}>
+                <span className="gq-play__ico" aria-hidden="true"><BookOpen className="w-6 h-6" /></span>
+                <span className="gq-play__lbl">Bài học</span>
+                <span className="gq-play__chev" aria-hidden="true"><ChevronRight className="w-5 h-5" /></span>
+              </button>
+            ) : (
+              <button className="gq-play gq-play--learn" onClick={onUserLogin}>
+                <span className="gq-play__ico" aria-hidden="true"><LogIn className="w-6 h-6" /></span>
+                <span className="gq-play__lbl">Đăng nhập</span>
+                <span className="gq-play__chev" aria-hidden="true"><ChevronRight className="w-5 h-5" /></span>
+              </button>
+            )}
+            <button className="gq-play gq-play--code" onClick={() => setShowCodeModal(true)}>
+              <span className="gq-play__ico" aria-hidden="true"><Ticket className="w-6 h-6" /></span>
+              <span className="gq-play__lbl">Nhập mã</span>
+              <span className="gq-play__chev" aria-hidden="true"><ChevronRight className="w-5 h-5" /></span>
+            </button>
+            <button className="gq-play gq-play--go" onClick={handleRandomPlay}>
+              <span className="gq-play__ico" aria-hidden="true"><Play className="w-6 h-6" fill="currentColor" /></span>
+              <span className="gq-play__lbl">Chơi ngay</span>
+            </button>
           </div>
           {/* Nhân vật của chính bé (body theo bộ đồ đã lưu) đứng cạnh
               bong bóng chào — chỉ hiện khi đã đăng nhập. */}
@@ -1969,24 +2001,6 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
                     <span className="gq-menu-util__label">Admin Dashboard</span>
                   </button>
                 )}
-                {userAuth?.user && (<>
-                  <button type="button" onClick={() => goTo("/profile")} className="gq-menu-util">
-                    <span className="gq-menu-util__ico" style={{ background: "#FCE7F3", color: "#DB2777" }}><IconUser className="gq-menu-util__svg" aria-hidden="true" /></span>
-                    <span className="gq-menu-util__label">Hồ sơ · {heroName}</span>
-                  </button>
-                  <button type="button" onClick={() => goTo("/pet")} className="gq-menu-util">
-                    <span className="gq-menu-util__ico" style={{ background: "#DCFCE7", color: "#16A34A" }}><PawPrint className="gq-menu-util__svg" strokeWidth={2.1} aria-hidden="true" /></span>
-                    <span className="gq-menu-util__label">{petName} · Cấp {pet.level}</span>
-                  </button>
-                  <button type="button" onClick={() => goTo("/my-coins")} className="gq-menu-util">
-                    <span className="gq-menu-util__ico" style={{ background: "#FEF3C7", color: "#D97706" }}><Coins className="gq-menu-util__svg" strokeWidth={2.1} aria-hidden="true" /></span>
-                    <span className="gq-menu-util__label">Xu · {!walletLoaded ? "…" : shortCount(userCoins)}</span>
-                  </button>
-                  <button type="button" onClick={() => goTo("/store")} className="gq-menu-util">
-                    <span className="gq-menu-util__ico" style={{ background: "#FFEDD5", color: "#EA580C" }}><Star className="gq-menu-util__svg" strokeWidth={2.1} aria-hidden="true" /></span>
-                    <span className="gq-menu-util__label">Sao · {!walletLoaded ? "…" : shortCount(userStars)}</span>
-                  </button>
-                </>)}
                 {userAuth?.user && (
                   <button type="button" onClick={handleEnablePush} disabled={testingPush} className="gq-menu-util">
                     <span className="gq-menu-util__ico" style={{ background: "#FFEDD5", color: "#EA580C" }}><Bell className="gq-menu-util__svg" strokeWidth={2.1} aria-hidden="true" /></span>
