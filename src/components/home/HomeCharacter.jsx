@@ -67,6 +67,9 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
   }, [saved, spriteId]);
 
   const [mood, setMood] = useState("wave");
+  /* Anos hero làm lại 22/12: file v4 (tạo mới nguyên nhân vật, pose tay
+   * ma thuật) — đổi tên file để phá cache ảnh v3 cũ. */
+  const heroFile = { anos_base_v3: "anos_base_v4", anos_demon_v3: "anos_demon_v4" }[spriteId] || spriteId;
   const [heroExt, setHeroExt] = useState("png"); // png -> svg (nhân vật mới bọc svg) -> sprite
   const [clip, setClip] = useState("idle");
   const [greeting, setGreeting] = useState(false);
@@ -79,7 +82,7 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
 
   /* Điểm danh xong (trang chủ tăng celebrateKey): sprite cũng nhảy ăn
    * mừng một lần như bản SVG. */
-  useEffect(() => { setHeroExt("png"); }, [spriteId]);
+  useEffect(() => { setHeroExt(heroFile !== spriteId ? "svg" : "png"); }, [spriteId, heroFile]);
   useEffect(() => {
     if (celebrateKey && spriteId) setClip("jump");
   }, [celebrateKey, spriteId]);
@@ -132,7 +135,7 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
            Lỗi tải thì rơi về sprite như cũ. */
         <div className="flex h-full w-full items-end justify-center">
           <img
-            src={`${import.meta.env.BASE_URL}avatars/avatar_home/${spriteId}.${heroExt}`}
+            src={`${import.meta.env.BASE_URL}avatars/avatar_home/${heroFile}.${heroExt}`}
             alt={name}
             draggable={false}
             onError={() => setHeroExt((e) => (e === "png" ? "svg" : null))}
