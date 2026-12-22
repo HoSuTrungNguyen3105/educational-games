@@ -167,8 +167,8 @@ export default function OnboardingScreen({ onComplete, onLogin }) {
           background: `linear-gradient(180deg, ${s.bg[0]} 0%, ${s.bg[1]} 46%, #FFFBF2 74%)`,
         }}
       >
-        <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pb-6 pt-4">
-          <div className="flex justify-end">
+        <div className="ob-panel ob-panel--intro mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pb-6 pt-4">
+          <div className="ob-skip flex justify-end">
             <button
               type="button"
               onClick={handleSkip}
@@ -178,9 +178,9 @@ export default function OnboardingScreen({ onComplete, onLogin }) {
             </button>
           </div>
 
-          <div key={slide} className="ob-fade">
+          <div key={slide} className="ob-fade ob-intro">
             {/* Vùng minh hoạ: emoji lớn + trang trí trôi nhẹ */}
-            <div className="relative flex h-[38dvh] min-h-[230px] items-center justify-center">
+            <div className="ob-art relative flex h-[38dvh] min-h-[230px] items-center justify-center">
               {s.decor.map((d, i) => (
                 <span
                   key={i}
@@ -200,15 +200,15 @@ export default function OnboardingScreen({ onComplete, onLogin }) {
               </span>
             </div>
 
-            <h1 className="mt-1 text-center font-display text-[28px] font-bold leading-tight text-ink">
+            <h1 className="ob-title mt-1 text-center font-display text-[28px] font-bold leading-tight text-ink">
               {s.title}
             </h1>
-            <p className="mx-auto mt-3 max-w-[330px] text-center text-[15px] leading-relaxed text-[#5b6b85]">
+            <p className="ob-subtitle mx-auto mt-3 max-w-[330px] text-center text-[15px] leading-relaxed text-[#5b6b85]">
               {s.subtitle}
             </p>
           </div>
 
-          <div className="mt-auto pt-8">
+          <div className="ob-actions mt-auto pt-8">
             {/* Chấm phân trang: chấm đang chọn kéo dài thành pill */}
             <div className="mb-6 flex items-center justify-center gap-1.5">
               {SLIDES.map((_, i) => (
@@ -249,7 +249,7 @@ export default function OnboardingScreen({ onComplete, onLogin }) {
     <div className="gq-onb min-h-dvh bg-[#FFFBF2]">
       <form
         onSubmit={submit}
-        className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pb-6 pt-4"
+        className="ob-panel ob-panel--wizard mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pb-6 pt-4"
       >
         {/* Hàng trên: quay lại + thanh tiến độ */}
         <div className="flex items-center gap-3">
@@ -297,7 +297,7 @@ export default function OnboardingScreen({ onComplete, onLogin }) {
 
           <div className="mt-6">
             {step === 0 && (
-              <div className="flex flex-col gap-2.5" role="radiogroup" aria-label="Lớp của bé">
+              <div className="ob-grades flex flex-col gap-2.5" role="radiogroup" aria-label="Lớp của bé">
                 {grades.map((g) => (
                   <OptionRow
                     key={g}
@@ -366,7 +366,7 @@ export default function OnboardingScreen({ onComplete, onLogin }) {
           </p>
         )}
 
-        <div className="mt-auto pt-8">
+        <div className="ob-actions mt-auto pt-8">
           {step < STEPS.length - 1 ? (
             <button
               type="button"
