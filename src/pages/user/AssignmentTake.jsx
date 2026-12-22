@@ -302,7 +302,9 @@ export default function AssignmentTake({ code: codeOrId }) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
-  const [timerRef, setTimerRef] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const timerRef = useRef(null);
   const [resolved, setResolved] = useState(false);
   const [guestName, setGuestName] = useState(null);
   const isGuest = !user && guestName;
@@ -313,12 +315,23 @@ export default function AssignmentTake({ code: codeOrId }) {
   const [peek, setPeek] = useState(undefined);
   const [peeking, setPeeking] = useState(false);
   const startingRef = useRef(false);
+  const assignmentRef = useRef(null);
+  const answersRef = useRef({});
+  const submissionRef = useRef(null);
+  const guestNameRef = useRef(null);
+  const submittedRef = useRef(false);
+  const submittingRef = useRef(false);
+  const submittedToServerRef = useRef(false);
+  const doSubmitNowRef = useRef(null);
   const isTimedExam = !!(assignment?.isExam && assignment?.examDuration);
+
+  assignmentRef.current = assignment;
+  guestNameRef.current = guestName;
 
   useEffect(() => {
     if (!codeOrId) return;
     resolveAssignment();
-    return () => { if (timerRef) clearInterval(timerRef); };
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
   }, [codeOrId]);
 
   async function resolveAssignment() {
@@ -370,7 +383,7 @@ export default function AssignmentTake({ code: codeOrId }) {
       const p = await assignmentService.getMySubmission(assignmentId, { guestName: name }).catch(() => null);
       if (p?.status === 'SUBMITTED') {
         const existing = await assignmentService.getResult(assignmentId, { guestName: name, showCorrectAnswer: true }).catch(() => null);
-        if (existing) { setResult(existing); setSubmitted(true); setStarted(true); return; }
+        if (existing) { setResult(existing); submittedRef.current = true; setSubmitted(true); setStarted(true); return; }
         // Không nạp được kết quả (hiếm) → rơi xuống intro để học sinh chủ động.
       }
       setPeek(p || null);
@@ -393,12 +406,14 @@ export default function AssignmentTake({ code: codeOrId }) {
     setLoading(true);
     setError('');
     try {
-      const sub = await assignmentService.start(assignmentId, { guestName });
+      const sub = await assignmentService.start(assignmentId, { guestName: guestNameRef.current });
+      submissionRef.current = sub;
+      submittedToServerRef.current = sub?.status === 'SUBMITTED';
       setSubmission(sub);
 
       if (sub?.status === 'SUBMITTED') {
-        const existing = await assignmentService.getResult(assignmentId, { guestName, showCorrectAnswer: true }).catch(() => null);
-        if (existing) { setResult(existing); setSubmitted(true); return; }
+        const existing = await assignmentService.getResult(assignmentId, { guestName: guestNameRef.current, showCorrectAnswer: true }).catch(() => null);
+        if (existing) { setResult(existing); submittedRef.current = true; setSubmitted(true); return; }
       }
 
       const qIds = assignment.questionIds || [];
@@ -418,7 +433,7 @@ export default function AssignmentTake({ code: codeOrId }) {
         // Hết giờ: chế độ đề thi nộp qua iframe, ngược lại nộp form như cũ.
         const timeoutSubmit = () => {
           if (examModeRef.current) examRef.current?.forceSubmit();
-          else doSubmitNow();
+          else doSubmitNowRef.current?.();
         };
         // remaining === 0 ở đây nghĩa là submission IN_PROGRESS của lần trước đã
         // quá giờ (mở lại sau khi bỏ dở), KHÔNG phải hết giờ trong lúc làm bài.
@@ -427,6 +442,7 @@ export default function AssignmentTake({ code: codeOrId }) {
         // bài tập..." mãi, không vào được đề. Server cố tình không chặn nộp quá giờ
         // (ghi overtimeSec) nên ở đây cho học sinh làm tiếp và nộp bình thường.
         if (remaining <= 0) return;
+        if (timerRef.current) clearInterval(timerRef.current);
         const intervalId = setInterval(() => {
           setTimeLeft(prev => {
             const next = prev - 1;
@@ -434,7 +450,7 @@ export default function AssignmentTake({ code: codeOrId }) {
             return next;
           });
         }, 1000);
-        setTimerRef(intervalId);
+        timerRef.current = intervalId;
       }
     } catch (err) { setError(err.message); }
     // setLoading trong finally: các nhánh return ở trên (đã nộp / quá giờ) cũng
@@ -443,22 +459,46 @@ export default function AssignmentTake({ code: codeOrId }) {
   }
 
   const doSubmitNow = useCallback(async () => {
-    if (submitted) return;
-    setSubmitted(true);
-    if (timerRef) clearInterval(timerRef);
+    if (submittedRef.current || submittingRef.current) return false;
+    const currentAssignment = assignmentRef.current;
+    const submissionId = submissionRef.current?.id;
+    if (!currentAssignment?.id || !submissionId) {
+      setSubmitError('Chưa tìm thấy lượt làm bài để nộp. Bé bấm “Thử nộp lại” sau vài giây nhé.');
+      return false;
+    }
+
+    submittingRef.current = true;
+    setSubmitting(true);
+    setSubmitError('');
+    setConfirmSubmit(false);
+    if (timerRef.current) clearInterval(timerRef.current);
     try {
-      const answerList = Object.entries(answers).map(([questionId, value]) => ({ questionId, value }));
-      const sub = submission;
-      const submissionId = sub?.id;
-      if (!submissionId) { setError('Không tìm thấy submission'); setSubmitted(false); return; }
-      await assignmentService.submit(assignment.id, submissionId, answerList, { guestName });
-      const full = await assignmentService.getResult(assignment.id, { guestName, showCorrectAnswer: true });
+      if (!submittedToServerRef.current) {
+        const answerList = Object.entries(answersRef.current).map(([questionId, value]) => ({ questionId, value }));
+        await assignmentService.submit(currentAssignment.id, submissionId, answerList, { guestName: guestNameRef.current });
+        submittedToServerRef.current = true;
+      }
+      const full = await assignmentService.getResult(currentAssignment.id, { guestName: guestNameRef.current, showCorrectAnswer: true });
       setResult(full);
-    } catch (err) { setError(err.message); }
-  }, [assignment, submission, submitted, answers, timerRef, guestName]);
+      submittedRef.current = true;
+      setSubmitted(true);
+      return true;
+    } catch (err) {
+      setSubmitted(false);
+      setSubmitError(submittedToServerRef.current
+        ? 'Bài đã nộp nhưng chưa tải được kết quả. Bé bấm “Thử nộp lại” để tải kết quả nhé.'
+        : (err?.message || 'Chưa nộp được bài do lỗi mạng. Đáp án vẫn còn, bé bấm “Thử nộp lại” nhé.'));
+      return false;
+    } finally {
+      submittingRef.current = false;
+      setSubmitting(false);
+    }
+  }, []);
+  doSubmitNowRef.current = doSubmitNow;
 
   function setAnswer(questionId, value) {
-    setAnswers(prev => ({ ...prev, [questionId]: value }));
+    answersRef.current = { ...answersRef.current, [questionId]: value };
+    setAnswers(answersRef.current);
   }
 
   /**
@@ -469,12 +509,12 @@ export default function AssignmentTake({ code: codeOrId }) {
   const handleExamFinish = useCallback(async ({ answers, playId, timeUsed }) => {
     if (examSubmittingRef.current || submitted) throw new Error('Bài đã được nộp');
     examSubmittingRef.current = true;
-    if (timerRef) clearInterval(timerRef);
+    if (timerRef.current) clearInterval(timerRef.current);
     try {
-      const submissionId = submission?.id;
+      const submissionId = submissionRef.current?.id;
       if (!submissionId) throw new Error('Không tìm thấy submission');
 
-      const graded = await assignmentService.submit(assignment.id, submissionId, answers, { guestName });
+      const graded = await assignmentService.submit(assignmentRef.current.id, submissionId, answers, { guestName: guestNameRef.current });
 
       // Ghi result + cấp XP (chỉ khi đã đăng nhập; khách thì bỏ qua).
       if (user) {
@@ -490,15 +530,15 @@ export default function AssignmentTake({ code: codeOrId }) {
         }
       }
 
-      const full = await assignmentService.getResult(assignment.id, { guestName, showCorrectAnswer: true });
+      const full = await assignmentService.getResult(assignmentRef.current.id, { guestName: guestNameRef.current, showCorrectAnswer: true });
       setResult(full);
       return { score: graded?.correctCount ?? 0, max: graded?.totalQuestions ?? answers.length };
     } finally {
       examSubmittingRef.current = false;
     }
-  }, [assignment, submission, submitted, guestName, user]);
+  }, [submitted, user]);
 
-  const handleExamDone = useCallback(() => setSubmitted(true), []);
+  const handleExamDone = useCallback(() => { submittedRef.current = true; setSubmitted(true); }, []);
 
   const answeredCount = Object.values(answers).filter(v => v != null && v !== '').length;
 
@@ -559,7 +599,7 @@ export default function AssignmentTake({ code: codeOrId }) {
     </div>
   );
 
-  if (error) return (
+  if (error && !submission) return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50">
       <div className="text-center space-y-4">
         <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mx-auto">
@@ -580,7 +620,12 @@ export default function AssignmentTake({ code: codeOrId }) {
         result={result}
         onBack={() => { clearGuestName(); navigate('/'); }}
         onRedo={() => {
+          submittedRef.current = false;
+          submittedToServerRef.current = false;
+          submissionRef.current = null;
+          answersRef.current = {};
           setSubmitted(false);
+          setSubmitError('');
           setResult(null);
           setSubmission(null);
           setAnswers({});
@@ -660,6 +705,15 @@ export default function AssignmentTake({ code: codeOrId }) {
         {/* Main content */}
         <div className="flex-1 flex flex-col overflow-y-auto">
           <div className="flex-1 p-4 lg:p-8">
+            {submitError && (
+              <div className="max-w-2xl mx-auto mb-4 flex flex-col sm:flex-row sm:items-center gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+                <span className="flex-1">{submitError}</span>
+                <button onClick={() => doSubmitNow()} disabled={submitting}
+                  className="shrink-0 rounded-xl bg-red-500 px-4 py-2 font-semibold text-white hover:bg-red-600 disabled:opacity-50">
+                  {submitting ? 'Đang nộp...' : 'Thử nộp lại'}
+                </button>
+              </div>
+            )}
             {currentQuestion ? (
               <div className="max-w-2xl mx-auto">
                 <QuestionItem question={currentQuestion} index={currentIdx} total={questions.length} />
@@ -709,9 +763,9 @@ export default function AssignmentTake({ code: codeOrId }) {
           {confirmSubmit ? (
             <div className="flex items-center gap-3">
               <span className="text-sm font-medium text-gray-500">Xác nhận nộp?</span>
-              <button onClick={() => { setConfirmSubmit(false); doSubmitNow(); }}
-                className="px-6 py-2.5 bg-red-500 text-white rounded-xl font-semibold hover:bg-red-600 transition shadow-sm">
-                Nộp bài
+                <button onClick={() => doSubmitNow()} disabled={submitting}
+                className="px-6 py-2.5 bg-red-500 text-white rounded-xl font-semibold hover:bg-red-600 transition shadow-sm disabled:opacity-50">
+                {submitting ? 'Đang nộp...' : 'Nộp bài'}
               </button>
               <button onClick={() => setConfirmSubmit(false)}
                 className="px-4 py-2.5 bg-gray-100 text-gray-600 rounded-xl font-medium hover:bg-gray-200 transition">
@@ -719,10 +773,10 @@ export default function AssignmentTake({ code: codeOrId }) {
               </button>
             </div>
           ) : (
-            <button onClick={() => setConfirmSubmit(true)}
-              className="flex items-center gap-2 px-6 py-2.5 bg-amber-500 text-white rounded-xl font-semibold hover:bg-amber-600 transition shadow-md">
+            <button onClick={() => setConfirmSubmit(true)} disabled={submitting}
+              className="flex items-center gap-2 px-6 py-2.5 bg-amber-500 text-white rounded-xl font-semibold hover:bg-amber-600 transition shadow-md disabled:opacity-50">
               <Send className="w-4 h-4" />
-              Nộp bài ({answeredCount}/{questions.length})
+              {submitting ? 'Đang nộp...' : `Nộp bài (${answeredCount}/${questions.length})`}
             </button>
           )}
         </div>

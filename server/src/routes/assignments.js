@@ -233,10 +233,20 @@ r.post("/:id/submit", optionalAuth, async (req, res) => {
     if (!studentId) return sendError(res, "Cần đăng nhập hoặc nhập tên", 400);
 
     // Điểm chỉ do server chấm từ từng câu trả lời — không nhận điểm tự khai.
+    // Khử trùng theo questionId (lấy lượt đầu) trước khi chấm/ghi sổ câu sai:
+    // client bấm nhanh hoặc gửi lại không được nhân điểm cho cùng một câu.
+    const seenQuestionIds = new Set();
+    const uniqueAnswers = (Array.isArray(answers) ? answers : []).filter((ans) => {
+      if (ans?.questionId == null) return true;
+      const key = String(ans.questionId);
+      if (seenQuestionIds.has(key)) return false;
+      seenQuestionIds.add(key);
+      return true;
+    });
     const result = await assignmentService.submitAnswers({
       submissionId,
       studentId,
-      answers: answers || [],
+      answers: uniqueAnswers,
     });
     // Sổ câu sai: học sinh đăng nhập nộp bài → câu sai tự vào sổ để ôn.
     // Best-effort, không chặn kết quả nộp bài.

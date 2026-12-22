@@ -9,21 +9,51 @@ import { parseRange, sliceRange, sendRangedList } from "../utils/rangeList.js";
 import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 import { parseBulkUpdate, runBulkUpdate, bulkUpdatePayload } from "../utils/bulkUpdate.js";
 import { record as audit, AUDIT } from "../services/auditService.js";
+import { isAnswerCorrect } from "../lib/gradeAnswer.js";
 
 const router = Router();
 
-router.post("/answer", async (req, res, next) => {
+// Chấm nhanh một câu cho PlayGameScreen. Bắt buộc đăng nhập, giới hạn tần
+// suất theo tài khoản và KHÔNG trả correctAnswer: endpoint công khai cũ là
+// oracle tra đáp án cho bất kỳ questionId nào. Khách chưa đăng nhập vẫn chơi
+// được; client bỏ qua phản hồi nhanh và server chấm lại toàn bộ khi nộp ván.
+const answerAttempts = new Map();
+const ANSWER_WINDOW_MS = 60_000;
+const ANSWER_LIMIT_PER_MINUTE = 60;
+
+function answerRateLimited(req) {
+  const now = Date.now();
+  const key = String(req.user?.sub || req.user?.id || req.user?.email || req.ip || "unknown");
+  const recent = (answerAttempts.get(key) || []).filter((t) => now - t < ANSWER_WINDOW_MS);
+  if (recent.length >= ANSWER_LIMIT_PER_MINUTE) {
+    answerAttempts.set(key, recent);
+    return true;
+  }
+  recent.push(now);
+  answerAttempts.set(key, recent);
+  if (answerAttempts.size > 5000) {
+    for (const [k, times] of answerAttempts) {
+      if (!times.some((t) => now - t < ANSWER_WINDOW_MS)) answerAttempts.delete(k);
+    }
+  }
+  return false;
+}
+
+router.post("/answer", authenticate, async (req, res, next) => {
   try {
-    const { questionId, answerId } = req.body;
-    if (!questionId || !answerId) {
+    const { questionId, answerId } = req.body || {};
+    if (questionId == null || questionId === "" || answerId == null || answerId === "") {
       return sendError(res, "questionId và answerId là bắt buộc", 400);
     }
-    const question = await questionService.getById(questionId);
+    if (answerRateLimited(req)) {
+      return sendError(res, "Bạn trả lời quá nhanh, vui lòng thử lại sau ít phút", 429);
+    }
+    const question = await questionService.getById(String(questionId));
     if (!question) {
       return sendError(res, "Không tìm thấy câu hỏi", 404);
     }
-    const isCorrect = question.correctAnswer === answerId;
-    sendSuccess(res, { correct: isCorrect, points: isCorrect ? (question.points || 0) : 0, correctAnswer: question.correctAnswer });
+    const correct = isAnswerCorrect(question, answerId);
+    sendSuccess(res, { correct, points: correct ? (question.points || 0) : 0 });
   } catch (e) {
     next(e);
   }

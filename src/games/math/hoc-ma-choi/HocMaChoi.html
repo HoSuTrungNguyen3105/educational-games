@@ -374,145 +374,6 @@
       padding: 4px 10px
     }
 
-    /* ═══ DASHBOARD ═══════════════════════════════════════════════════
-       Bật/tắt bằng nút ⚙︎ hoặc phím D. Chỉ để test — không bắt buộc. */
-    .dash {
-      position: fixed;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      background: #14131f;
-      color: #d8dcec;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      border-top: 3px solid var(--sun);
-      z-index: 50
-    }
-
-    .dash-tab {
-      position: fixed;
-      right: 12px;
-      bottom: 12px;
-      z-index: 51;
-      background: var(--sun);
-      border: 3px solid var(--ink);
-      border-radius: 999px;
-      box-shadow: var(--shadow);
-      font-weight: 700;
-      padding: 8px 14px;
-      font-size: 13px
-    }
-
-    .dash.open .dash-tab {
-      display: none
-    }
-
-    .dash-h {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      padding: 8px 12px;
-      border-bottom: 1px solid #2a2838;
-      flex-wrap: wrap
-    }
-
-    .dash-h strong {
-      color: var(--sun)
-    }
-
-    .dash-btn {
-      background: #232135;
-      color: #d8dcec;
-      border: 1px solid #37344c;
-      border-radius: 7px;
-      padding: 4px 9px;
-      font-size: 11px;
-      cursor: pointer
-    }
-
-    .dash-btn:hover {
-      background: #2e2b42
-    }
-
-    .dash-b {
-      display: none;
-      max-height: 46vh;
-      overflow: auto;
-      padding: 10px 12px
-    }
-
-    .dash.open .dash-b {
-      display: block
-    }
-
-    .dash-cols {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px
-    }
-
-    .dash-card {
-      background: #1b1a29;
-      border: 1px solid #2a2838;
-      border-radius: 10px;
-      padding: 9px 11px
-    }
-
-    .dash-card h4 {
-      margin: 0 0 7px;
-      font-size: 11px;
-      letter-spacing: .6px;
-      text-transform: uppercase;
-      color: var(--mint)
-    }
-
-    .kv {
-      display: grid;
-      grid-template-columns: 116px 1fr;
-      gap: 3px 8px
-    }
-
-    .kv span:nth-child(odd) {
-      color: #8b93ad
-    }
-
-    .log {
-      max-height: 190px;
-      overflow: auto;
-      margin: 0;
-      white-space: pre-wrap;
-      word-break: break-all;
-      font-size: 11px;
-      line-height: 1.5
-    }
-
-    .log .t {
-      color: #6b7490
-    }
-
-    .log .in {
-      color: #63b3ff
-    }
-
-    .log .out {
-      color: #5fd39a
-    }
-
-    .log .err {
-      color: #ff8b93
-    }
-
-    .status {
-      margin-top: 8px;
-      font-size: 12px;
-      min-height: 18px;
-      color: #6b6a86
-    }
-
-    .status.err {
-      color: var(--bad)
-    }
-
     .hidden {
       display: none !important
     }
@@ -560,43 +421,6 @@
 
     <div class="modal" id="modal">
       <div class="panel" id="panel"></div>
-    </div>
-  </div>
-
-  <!-- ══════════ DASHBOARD TEST ══════════ -->
-  <button class="dash-tab" id="dashTab">⚙︎ Test</button>
-  <div class="dash" id="dash">
-    <div class="dash-h">
-      <strong>⚙︎ DASHBOARD BRIDGE</strong>
-      <span id="dashMode">standalone</span>
-      <span class="grow"></span>
-      <button class="dash-btn" data-t="init">gửi init (mô phỏng)</button>
-      <button class="dash-btn" data-t="save">save-progress</button>
-      <button class="dash-btn" data-t="progress">get-progress</button>
-      <button class="dash-btn" data-t="coin">add-coins 10</button>
-      <button class="dash-btn" data-t="over">game-over</button>
-      <button class="dash-btn" data-t="clear">xoá log</button>
-      <button class="dash-btn" data-t="close">đóng</button>
-    </div>
-    <div class="dash-b">
-      <div class="dash-cols">
-        <div class="dash-card">
-          <h4>Trạng thái game</h4>
-          <div class="kv" id="dashState"></div>
-        </div>
-        <div class="dash-card">
-          <h4>Nhận từ React</h4>
-          <div class="kv" id="dashInit"></div>
-        </div>
-        <div class="dash-card">
-          <h4>Config (EG_CONFIG)</h4>
-          <div class="kv" id="dashConfig"></div>
-        </div>
-        <div class="dash-card">
-          <h4>Bridge log</h4>
-          <pre class="log" id="dashLog"></pre>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -660,9 +484,7 @@
         post: function (type, data) {
           try {
             window.parent.postMessage({ type: type, data: data || {} }, "*");
-            dash.log("out", type, data);
           } catch (e) {
-            dash.log("err", "postMessage lỗi: " + e.message);
           }
         },
 
@@ -693,8 +515,6 @@
         },
 
         askProgress: function () { this.post("get-progress"); },
-
-        addCoins: function (amount) { this.post("add-coins", { amount: amount }); },
 
         stateUpdate: function (extra) {
           this.post("state-update", {
@@ -734,8 +554,7 @@
 
         handle: function (msg) {
           if (!msg || typeof msg !== "object") return;
-          dash.log("in", msg.type, msg.data);
-          switch (msg.type) {
+            switch (msg.type) {
             case "init":
               onInit(msg.data || {});
               break;
@@ -783,6 +602,8 @@
         timer: null,
         timeLeft: 20,
         locked: false,
+        questionDone: false,    // một câu chỉ hoàn tất/ghi điểm một lần
+        resultSent: false,      // một ván chỉ gửi game-over một lần
         resume: null            // tiến độ lúc init
       };
 
@@ -994,7 +815,11 @@
         state.lives = num(cfg.lives, 3);
         state.answers = [];
         state.timeUsed = 0;
+        state.questionDone = false;
+        state.resultSent = false;
         state.resume = null;                 // vào ván mới thì bỏ state đã lưu
+        stopTimer();
+        el("modal").classList.remove("on");
         showScreen("play");
         setStatus("");
         renderNext();
@@ -1004,6 +829,7 @@
       function renderNext() {
         var g = state.game;
         if (!g) return;
+        state.questionDone = false;
         el("explain").classList.add("hidden");
         if (g.id === "math") return nextMath();
         if (g.id === "quiz") return nextQuiz();
@@ -1028,21 +854,27 @@
           var d = ans + rnd(-4, 4) * (Math.max(2, Math.round(ans * 0.2)) || 1);
           if (d >= 0) opts.add(d);
         }
+        [1, 2, 5, 10, -1, -2].forEach(function (d) {
+          if (opts.size < 4 && ans + d >= 0) opts.add(ans + d);
+        });
         var list = shuffle(Array.from(opts)).map(String);
         askQuestion(a + " " + op + " " + b + " = ?", list, ans.toString(),
-          "Chính xác là " + ans + ".", function (correct) { scoreFor(correct, 10); });
+          "Chính xác là " + ans + ".", function (correct) { completeQuestion(correct, 10); });
       }
 
       /* ── 8.2 Đố Vui — câu hỏi LẤY TỪ CONFIG ── */
       function nextQuiz() {
-        var bank = listOf("quiz", DEFAULT_CONFIG.quiz);
+        var bank = listOf("quiz", DEFAULT_CONFIG.quiz).filter(function (item) {
+          return item && Array.isArray(item.a) && item.a.length > 1 &&
+            Number.isFinite(Number(item.c)) && Number(item.c) >= 0 && Number(item.c) < item.a.length;
+        });
         if (!bank.length) { finishRound("Không có câu hỏi nào trong cấu hình."); return; }
         var item = bank[state.levelIndex % bank.length];
-        var answers = (item.a || []).map(String);
-        var correct = answers[num(item.c, 0)];
+        var answers = item.a.map(String);
+        var correct = answers[Math.floor(Number(item.c))];
         askQuestion(item.q || "", answers, correct, item.why || "", function (ok) {
-          scoreFor(ok, 15);
-        });
+          completeQuestion(ok, 15);
+        }, item.qid || null);
       }
 
       /* ── 8.3 Chọn Nhanh ── */
@@ -1051,12 +883,14 @@
         var opts = new Set([n]);
         var guard = 0;
         while (opts.size < 4 && guard++ < 80) opts.add(rnd(2, 99));
-        askQuestion("Chọn số lớn nhất", shuffle(Array.from(opts)).map(String), String(n),
-          "Số lớn nhất là " + n + ".", function (ok) { scoreFor(ok, 10); });
+        var values = Array.from(opts);
+        var largest = Math.max.apply(null, values);
+        askQuestion("Chọn số lớn nhất", shuffle(values).map(String), String(largest),
+          "Số lớn nhất là " + largest + ".", function (ok) { completeQuestion(ok, 10); });
       }
 
       /* ── 8.4 Lật Thẻ ── */
-      var memDeck = [], memFlip = [], memLock = false;
+      var memDeck = [], memFlip = [], memLock = false, memMatched = 0, memPairs = 0;
 
       function nextMemory() {
         var words = listOf("words", DEFAULT_CONFIG.words);
@@ -1068,83 +902,159 @@
         memDeck = shuffle(memDeck);
         memFlip = [];
         memLock = false;
+        memMatched = 0;
+        memPairs = size;
 
         el("qbox").textContent = "Ghép hình với nghĩa tiếng Việt";
         el("opts").innerHTML = memDeck.map(function (c, i) {
           return '<button class="opt" data-mem="' + i + '">' + c.label + "</button>";
         }).join("");
         startTimer(function () {
-          setStatus("Hết giờ! " + memFlip.length + "/" + (memDeck.length / 2) + " cặp.", true);
-          afterAnswer(memFlip.length >= Math.ceil(memDeck.length / 2));
+          if (state.locked || state.questionDone) return;
+          lock();
+          setStatus("Hết giờ! Đã ghép " + memMatched + "/" + memPairs + " cặp.", true);
+          completeQuestion(false, 0, { alreadyScored: true });
         });
       }
 
       function onMemoryPick(idx) {
-        if (memLock || state.locked) return;
+        if (memLock || state.locked || state.questionDone) return;
         if (memFlip.indexOf(idx) >= 0) return;
-        memFlip.push(idx);
         var btns = el("opts").querySelectorAll(".opt");
+        if (!btns[idx] || btns[idx].disabled) return;
+        memFlip.push(idx);
         btns[idx].classList.add("ok");
-        var first = memFlip[0];
-        if (memFlip.length === 2) {
-          var i = memFlip[0], j = memFlip[1];
-          var match = memDeck[i].key === memDeck[j].key;
-          if (match) {
-            state.correct += 1;
-            scoreFor(true, 10);
-          } else {
-            state.lives -= 1;
-            scoreFor(false, 5);
+        if (memFlip.length !== 2) return;
+
+        var i = memFlip[0], j = memFlip[1];
+        var match = memDeck[i].key === memDeck[j].key;
+        memFlip = [];
+        if (match) {
+          memMatched += 1;
+          btns[i].disabled = true;
+          btns[j].disabled = true;
+          state.score += 10;
+          renderTopOfPlay();
+          renderTop();
+          setStatus(praise() + " Đã ghép " + memMatched + "/" + memPairs + " cặp.");
+          if (memMatched >= memPairs) {
+            lock();
+            setTimeout(function () {
+              completeQuestion(true, 0, { alreadyScored: true });
+            }, 500);
           }
-          memLock = true;
-          setTimeout(function () {
-            memFlip = [];
-            memLock = false;
-            if (!match) btns[i].classList.remove("ok"), btns[j].classList.remove("ok");
-            afterAnswer(match);
-          }, 700);
+          return;
         }
+
+        // Ghép sai chỉ trừ đúng một mạng, lật úp lại và chơi tiếp cùng bàn.
+        state.lives -= 1;
+        btns[i].classList.add("bad");
+        btns[j].classList.add("bad");
+        renderTopOfPlay();
+        setStatus(encourage() + " Còn " + Math.max(0, state.lives) + " mạng.", true);
+        memLock = true;
+        setTimeout(function () {
+          btns[i].classList.remove("ok", "bad");
+          btns[j].classList.remove("ok", "bad");
+          memLock = false;
+          if (state.lives <= 0 && !state.questionDone) {
+            lock();
+            completeQuestion(false, 0, { alreadyScored: true, skipLife: true });
+          }
+        }, 700);
       }
 
       /* ── 8.5 Xếp Chữ ── */
-      var scrWord = null;
+      var scrWord = null, scrLetters = [], scrTypedIdx = [], scrHintUsed = false;
+
+      function scrambleTarget() {
+        return String(scrWord.en || "").toUpperCase().replace(/[^A-Z]/g, "");
+      }
+
+      function renderScramble() {
+        var typed = scrTypedIdx.map(function (i) { return scrLetters[i]; }).join("");
+        el("opts").innerHTML =
+          '<div class="opt" aria-live="polite">Đáp án: <b>' + (typed || "_".repeat(scrambleTarget().length)) + "</b></div>" +
+          scrLetters.map(function (ch, i) {
+            var used = scrTypedIdx.indexOf(i) >= 0;
+            return '<button class="opt' + (used ? " dim" : "") + '" data-scr-letter="' + i + '"' +
+              (used ? " disabled" : "") + ">" + ch + "</button>";
+          }).join("") +
+          '<button class="btn alt" data-scr-action="delete">⌫ Xóa chữ</button>' +
+          '<button class="btn" data-scr-action="check">Kiểm tra</button>' +
+          '<button class="btn ghost" data-scr-action="hint">Gợi ý (-5)</button>';
+      }
 
       function nextScramble() {
-        var words = listOf("words", DEFAULT_CONFIG.words);
+        var words = listOf("words", DEFAULT_CONFIG.words).filter(function (w) {
+          return w && String(w.en || "").replace(/[^A-Za-z]/g, "").length >= 2;
+        });
         if (!words.length) { finishRound("Chưa cấu hình danh sách từ vựng."); return; }
         scrWord = pick(words);
-        var letters = shuffle(scrWord.en.toUpperCase().replace(/[^A-Z]/g, "").split(""));
+        var target = scrambleTarget();
+        scrLetters = shuffle(target.split(""));
+        if (scrLetters.join("") === target && target.length > 1) scrLetters.reverse();
+        scrTypedIdx = [];
+        scrHintUsed = false;
         el("qbox").textContent = "Xếp lại từ: " + scrWord.e + " " + scrWord.vi;
-        el("opts").innerHTML = '<button class="btn" id="btnScramble">Đáp án: <b id="scrTyped">_</b> (bấm để lộp chữ)</button>' +
-          '<button class="btn alt" id="btnHint">Gợi ý (-5)</button>';
-        el("btnScramble").onclick = function () {
-          if (state.locked) return;
-          var typed = (el("scrTyped").textContent === "_" ? "" : el("scrTyped").textContent) +
-            letters[rnd(0, letters.length - 1)];
-          el("scrTyped").textContent = typed;
-          checkScramble();
-        };
-        el("btnHint").onclick = function () {
-          if (state.locked) return;
-          el("scrTyped").textContent = scrWord.en.toUpperCase();
-          checkScramble(true);
-        };
+        renderScramble();
         startTimer(function () {
+          if (state.locked || state.questionDone) return;
+          lock();
           setStatus("Hết giờ! Đáp án là " + scrWord.en + ".", true);
-          afterAnswer(false);
+          el("explain").textContent = "Đáp án là " + scrWord.en + ".";
+          el("explain").classList.remove("hidden");
+          completeQuestion(false, 0);
         });
       }
 
-      function checkScramble(revealed) {
-        var typed = el("scrTyped").textContent;
-        var ok = typed === scrWord.en.toUpperCase();
-        if (!ok && !revealed) return;
-        lock();
-        if (ok) { state.correct += 1; scoreFor(true, 15); }
-        else { state.lives -= 1; scoreFor(false, 5); }
-        el("explain").textContent = ok ? "✅ Chính xác!" : "Đáp án là " + scrWord.en + ".";
-        el("explain").classList.remove("hidden");
-        setTimeout(function () { afterAnswer(ok); }, 900);
+      function onScrambleLetter(idx) {
+        if (state.locked || state.questionDone) return;
+        if (scrTypedIdx.indexOf(idx) >= 0 || scrTypedIdx.length >= scrambleTarget().length) return;
+        scrTypedIdx.push(idx);
+        renderScramble();
+      }
+
+      function onScrambleAction(action) {
+        if (state.locked || state.questionDone) return;
+        if (action === "delete") {
+          scrTypedIdx.pop();
+          renderScramble();
+          return;
+        }
+        if (action === "hint") {
+          scrHintUsed = true;
+          lock();
+          state.score = Math.max(0, state.score - 5);
+          el("explain").textContent = "Gợi ý: đáp án là " + scrWord.en + ". Câu này không tính đúng.";
+          el("explain").classList.remove("hidden");
+          renderTopOfPlay();
+          renderTop();
+          completeQuestion(false, 0, { skipLife: true });
+          return;
+        }
+        if (action !== "check") return;
+        var typed = scrTypedIdx.map(function (i) { return scrLetters[i]; }).join("");
+        if (typed.length < scrambleTarget().length) {
+          setStatus("Bé xếp đủ " + scrambleTarget().length + " chữ rồi bấm Kiểm tra nhé.", true);
+          return;
+        }
+        if (typed === scrambleTarget()) {
+          lock();
+          el("explain").textContent = "✅ Chính xác!";
+          el("explain").classList.remove("hidden");
+          completeQuestion(true, scrHintUsed ? 0 : 15);
+          return;
+        }
+        state.lives -= 1;
+        scrTypedIdx = [];
+        renderScramble();
+        renderTopOfPlay();
+        setStatus(encourage() + " Còn " + Math.max(0, state.lives) + " mạng.", true);
+        if (state.lives <= 0) {
+          lock();
+          completeQuestion(false, 0, { skipLife: true });
+        }
       }
 
       /* ═══════════════════════════════════════════════════════════════════
@@ -1152,34 +1062,58 @@
          ═══════════════════════════════════════════════════════════════ */
       var current = null;
 
-      function askQuestion(text, options, correct, explain, onDone) {
-        current = { correct: String(correct), onDone: onDone };
+      function recordCurrentAnswer(value) {
+        if (!current) return;
+        var qid = current.qid || (state.game
+          ? state.game.id + ":" + state.level + ":" + state.levelIndex
+          : "q:" + state.levelIndex);
+        if (!state.answers.some(function (a) { return String(a.questionId) === String(qid); })) {
+          state.answers.push({
+            questionId: qid,
+            value: value,
+            timeSpent: Math.max(0, num(cfg.timeLimit, 20) - state.timeLeft)
+          });
+        }
+        BRIDGE.answer(qid, value, Math.max(0, num(cfg.timeLimit, 20) - state.timeLeft));
+      }
+
+      function askQuestion(text, options, correct, explain, onDone, qid) {
+        current = { correct: String(correct), onDone: onDone, why: explain || "", qid: qid || null, done: false };
         el("qbox").textContent = text;
+        el("explain").classList.add("hidden");
         el("opts").innerHTML = options.map(function (o) {
           return '<button class="opt" data-opt="' + String(o).replace(/"/g, "&quot;") + '">' + o + "</button>";
         }).join("");
         startTimer(function () {
-          if (state.locked) return;
+          if (state.locked || state.questionDone || !current || current.done) return;
+          current.done = true;
           lock();
-          state.lives -= 1;
           markAnswers(null);
-          setStatus("⏰ " + encourage());
-          onDone(false);
+          recordCurrentAnswer(null);
+          setStatus("⏰ Hết giờ! " + encourage(), true);
+          if (current.why) {
+            el("explain").textContent = current.why;
+            el("explain").classList.remove("hidden");
+          }
+          var done = current.onDone;
+          setTimeout(function () { done(false); }, 900);
         });
       }
 
       function onAnswer(value) {
-        if (state.locked) return;
+        if (state.locked || state.questionDone || !current || current.done) return;
+        current.done = true;
         lock();
         var ok = String(value) === String(current.correct);
         markAnswers(value);
-        el("explain").textContent = current.why || "";
-        el("explain").classList.remove("hidden");
-        state.answered += 1;
+        if (current.why) {
+          el("explain").textContent = current.why;
+          el("explain").classList.remove("hidden");
+        }
         setStatus(ok ? praise() : encourage(), !ok);
-        BRIDGE.answer(current.qid || (state.game ? state.game.id + ":" + state.level + ":" + state.answered : "q"),
-          value, num(cfg.timeLimit, 20) - state.timeLeft);
-        setTimeout(function () { current.onDone(ok); }, 1100);
+        recordCurrentAnswer(value);
+        var done = current.onDone;
+        setTimeout(function () { done(ok); }, 1100);
       }
 
       function markAnswers(value) {
@@ -1192,35 +1126,39 @@
         }
       }
 
-      function scoreFor(correct, base) {
+      /**
+       * Hoàn tất đúng một câu: answered/correct/score/lives chỉ đổi tại đây
+       * (trừ điểm từng cặp Lật Thẻ và mạng đã trừ khi ghép/xếp sai, được báo
+       * bằng alreadyScored/skipLife để không trừ hai lần).
+       */
+      function completeQuestion(correct, base, opts) {
+        if (state.questionDone) return;
+        state.questionDone = true;
+        stopTimer();
+        opts = opts || {};
+        state.answered += 1;
         if (correct) {
-          var bonus = Math.round((state.timeLeft / Math.max(1, num(cfg.timeLimit, 20))) * 40);
-          state.score += base + bonus;
-        } else {
+          state.correct += 1;
+          if (!opts.alreadyScored) {
+            var bonus = Math.round((state.timeLeft / Math.max(1, num(cfg.timeLimit, 20))) * 40);
+            state.score += num(base, 0) + bonus;
+          }
+        } else if (!opts.skipLife) {
           state.lives -= 1;
         }
         renderTopOfPlay();
         renderTop();
+        setTimeout(afterAnswer, 500);
       }
 
-      /** Sau mỗi câu: lưu tiến độ rồi sang câu/màn kế tiếp. */
-      function afterAnswer(correct) {
+      /** Sau mỗi câu: lưu tiến độ rồi sang câu/màn kế tiếp hoặc kết thúc ván. */
+      function afterAnswer() {
         renderTop();
-        // Lưu sau mỗi câu → vào lại game vẫn đúng màn, không mất tiến độ
         BRIDGE.saveProgress();
-
         if (state.lives <= 0) return finishRound("Hết mạng!");
-        if (state.answered >= num(cfg.totalQ, 10)) return winRound();
-
-        if (state.game.id === "memory" || state.game.id === "scramble") {
-          setTimeout(function () {
-            state.levelIndex += 1;
-            renderNext();
-          }, 400);
-        } else {
-          state.levelIndex += 1;
-          renderNext();
-        }
+        if (state.answered >= Math.max(1, num(cfg.totalQ, 10))) return winRound();
+        state.levelIndex += 1;
+        renderNext();
       }
 
       function winRound() {
@@ -1265,6 +1203,10 @@
 
       function showResult(r) {
         stopTimer();
+        if (BRIDGE.embedded && !state.resultSent) {
+          state.resultSent = true;
+          BRIDGE.gameOver();
+        }
         el("panel").innerHTML =
           "<h2>" + r.title + "</h2>" +
           '<div class="big">' + r.icon + "</div>" +
@@ -1306,9 +1248,16 @@
         if (d.questions && d.questions.length) {
           // Vẫn hỗ trợ câu hỏi DB nếu có: dùng cho "Đố Vui"
           var extra = d.questions.map(function (q) {
-            var opts = (q.options || []).map(function (o) { return o.content || o.text || o.id; });
-            return { q: q.content, a: opts, c: Math.max(0, opts.indexOf(q.correctAnswer)), why: q.explanation || "" };
-          });
+            var rawOpts = q.options || [];
+            var opts = rawOpts.map(function (o) { return o.content || o.text || o.id; });
+            var correctIdx = rawOpts.findIndex(function (o) {
+              return String(o.id ?? o.key ?? "") === String(q.correctAnswer ?? "") ||
+                String(o.content ?? o.text ?? "") === String(q.correctAnswer ?? "");
+            });
+            return correctIdx < 0 ? null : {
+              q: q.content, a: opts, c: correctIdx, why: q.explanation || "", qid: q.id || null
+            };
+          }).filter(Boolean);
           cfg.quiz = extra;
         }
 
@@ -1318,7 +1267,6 @@
         setStatus(d.savedProgress
           ? "↩ Đã nạp tiến độ: màn " + state.level + (state.resume && state.resume.game ? " (" + state.resume.game + ")" : "")
           : "🆕 Bắt đầu từ màn 1");
-        dash.render();
 
         if (window.GameTaskBridge) {
           try { window.GameTaskBridge.emit("GAME_PLAYED", { gameId: state.gameId }); } catch (e) { /* ignore */ }
@@ -1334,112 +1282,23 @@
       });
 
       el("opts").addEventListener("click", function (e) {
+        var scrLetter = e.target.closest("[data-scr-letter]");
+        if (scrLetter) return onScrambleLetter(Number(scrLetter.getAttribute("data-scr-letter")));
+        var scrAction = e.target.closest("[data-scr-action]");
+        if (scrAction) return onScrambleAction(scrAction.getAttribute("data-scr-action"));
         var mem = e.target.closest("[data-mem]");
         if (mem) return onMemoryPick(Number(mem.getAttribute("data-mem")));
         var opt = e.target.closest("[data-opt]");
         if (opt) return onAnswer(opt.getAttribute("data-opt"));
       });
 
-      el("btnHome").onclick = function () { showScreen("hub"); };
+      el("btnHome").onclick = function () { stopTimer(); showScreen("hub"); };
       el("btnQuit").onclick = function () {
+        stopTimer();
         BRIDGE.saveProgress();
         BRIDGE.quit();
         showScreen("hub");
       };
-
-      document.addEventListener("keydown", function (e) {
-        if (e.key === "d" || e.key === "D") el("dash").classList.toggle("open");
-      });
-
-      /* ═══════════════════════════════════════════════════════════════════
-         12. DASHBOARD (chỉ để test)
-         ═══════════════════════════════════════════════════════════════ */
-      var dash = {
-        logs: [],
-        el: el("dash"),
-        log: function (dir, type, data) {
-          var time = new Date().toLocaleTimeString();
-          var cls = dir === "in" ? "in" : dir === "out" ? "out" : dir === "err" ? "err" : "t";
-          var brief = "";
-          try {
-            brief = data === undefined ? "" : JSON.stringify(data);
-            if (brief && brief.length > 160) brief = brief.slice(0, 160) + "…";
-          } catch (e) { brief = "(không serialize được)"; }
-          this.logs.push('<span class="' + cls + '">[' + time + "] " + dir.toUpperCase() + " " +
-            type + (brief ? " " + brief : "") + "</span>");
-          if (this.logs.length > 120) this.logs.shift();
-          this.paint();
-        },
-        paint: function () { el("dashLog").innerHTML = this.logs.join("\n"); },
-        kv: function (id, obj) {
-          el(id).innerHTML = Object.keys(obj).map(function (k) {
-            var v = obj[k];
-            return "<span>" + k + "</span><span>" + (typeof v === "object" ? JSON.stringify(v) : String(v)) + "</span>";
-          }).join("");
-        },
-        render: function () {
-          el("dashMode").textContent = BRIDGE.embedded ? "in-frame (bridge thật)" : "standalone (mở file trực tiếp)";
-          this.kv("dashState", {
-            "screen": state.screen,
-            "game": state.game ? state.game.id : "—",
-            "level": state.level,
-            "score": state.score,
-            "correct": state.correct + "/" + state.answered,
-            "lives": state.lives,
-            "coins": state.coins,
-            "gameMode": state.mode,
-            "configKey": CONFIG_KEY,
-            "đã lưu": state.resume ? "màn " + state.level : "chưa"
-          });
-          var d = BRIDGE.init || {};
-          this.kv("dashInit", {
-            "gameId": d.gameId || "—",
-            "gameMode": d.gameMode || "—",
-            "questions": d.questions ? d.questions.length : 0,
-            "config.values": d.gameConfig && d.gameConfig.values ? Object.keys(d.gameConfig.values).length + " khoá" : "—",
-            "savedProgress": d.savedProgress ? JSON.stringify(d.savedProgress).slice(0, 60) : "null",
-            "loggedIn": d.loggedIn === undefined ? "—" : d.loggedIn,
-            "coins": d.coins != null ? d.coins : "—"
-          });
-          this.kv("dashConfig", {
-            "nguồn": BRIDGE.init ? "EG_CONFIG / config từ API" : "DEFAULT_CONFIG (fallback)",
-            "totalQ": cfg.totalQ,
-            "timeLimit": cfg.timeLimit,
-            "lives": cfg.lives,
-            "levelStep": cfg.levelStep,
-            "mathMax": cfg.mathMax,
-            "words": (cfg.words || []).length,
-            "quiz (trong config)": (cfg.quiz || []).length
-          });
-        }
-      };
-
-      el("dashTab").onclick = function () { el("dash").classList.add("open"); dash.render(); };
-
-      el("dash").addEventListener("click", function (e) {
-        var t = e.target.closest("[data-t]");
-        if (!t) return;
-        var what = t.getAttribute("data-t");
-        if (what === "clear") { dash.logs = []; dash.paint(); return; }
-        if (what === "close") { el("dash").classList.remove("open"); return; }
-        if (what === "init") {
-          // Mô phỏng payload React gửi để test khi không chạy trong app
-          onInit({
-            gameId: "demo-game-id", gameName: "Học Mà Chơi (demo)", gameCode: "DEMO1",
-            playerName: "Bé Test", gameMode: "custom", questions: [],
-            coins: 120, loggedIn: true,
-            gameConfig: { key: CONFIG_KEY, values: DEFAULT_CONFIG },
-            savedProgress: { level: 2, progress: 0.4, state: { score: 250, correct: 4, answered: 6, lives: 2, unlocked: { "math:1": true }, best: 250 } }
-          });
-          dash.log("in", "init (mô phỏng)", { gameMode: "custom", savedProgress: "màn 2" });
-          dash.render();
-          return;
-        }
-        if (what === "save") { BRIDGE.saveProgress(); dash.render(); return; }
-        if (what === "progress") { BRIDGE.askProgress(); return; }
-        if (what === "coin") { BRIDGE.addCoins(10); return; }
-        if (what === "over") { BRIDGE.gameOver(); return; }
-      });
 
       /* ═══════════════════════════════════════════════════════════════════
          13. KHỞI ĐỘNG
@@ -1448,15 +1307,13 @@
       renderTop();
       renderHub();
       showScreen("hub");
-      dash.render();
 
       // Chạy trong iframe → báo ready, chờ React gửi init.
       // Mở file trực tiếp → tự dựng dữ liệu mẫu để test ngay.
       if (BRIDGE.embedded) {
         BRIDGE.ready();
       } else {
-        setStatus("⚠ Đang mở file trực tiếp — chưa có React frame. Bấm ⚙︎ Test → “gửi init” để nạp dữ liệu mẫu.");
-        dash.render();
+        setStatus("⚠ Đang mở file trực tiếp — chưa có React frame, đang dùng dữ liệu mẫu trong file.");
       }
     })();
   </script>
