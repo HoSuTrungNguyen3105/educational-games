@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<title>Đêm Tìm Mảnh Ghép – Trinh thám kinh dị</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:#07080d;color:#ece5d3;font-family:Georgia,'Times New Roman',serif}
+#game{position:relative;height:100%;max-width:1080px;margin:auto;overflow:hidden;background:#0b0d16}
+#bg{position:absolute;inset:0;transition:background 1s}
+#bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 38%,transparent 30%,rgba(0,0,0,.88) 100%)}
+.school{background:linear-gradient(#10182e,#1c2745 55%,#11131d 56%,#07080d)}
+.hall{background:repeating-linear-gradient(90deg,#171b29 0 90px,#10131f 90px 180px)}
+.lab{background:linear-gradient(#0d201e,#17322e 55%,#0a1214 56%,#050809)}
+.library{background:repeating-linear-gradient(90deg,#241812 0 54px,#17100b 54px 108px)}
+.roof{background:linear-gradient(#0a1230,#26356b 55%,#151827 56%,#080a12)}
+.dawn{background:linear-gradient(#f2b879,#f7d9a8 55%,#8a9a68 56%,#44513a)}
+#moon{position:absolute;top:34px;left:42px;width:64px;height:64px;border-radius:50%;background:#f4ecd2;box-shadow:0 0 55px #f4ecd288;z-index:1}
+#shadow{position:absolute;right:12%;bottom:31%;width:92px;height:230px;z-index:2;opacity:.0;transition:opacity 1s;filter:blur(1px)}
+#shadow i{display:block;background:#02030a;border-radius:48% 48% 12px 12px}
+#shadow i:first-child{width:58px;height:72px;margin:auto}
+#shadow i:last-child{width:92px;height:165px;margin-top:-8px}
+#shadow.on{opacity:.82}
+#hud{position:absolute;top:12px;left:14px;right:14px;z-index:8;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{background:rgba(5,7,14,.82);border:1px solid #5b536d;padding:7px 11px;border-radius:999px;font-size:13px}
+#castBtn{margin-left:auto;font:inherit;color:#ece5d3;background:rgba(5,7,14,.88);border:1px solid #8a5a6a;padding:8px 13px;border-radius:999px;cursor:pointer}
+#cast{position:absolute;top:58px;right:12px;bottom:34%;z-index:7;width:205px;overflow:auto;background:rgba(7,8,15,.9);border:1px solid #5b536d;padding:11px}
+#cast h2{font-size:14px;margin:0 0 8px;color:#f0d9a8}.row{display:flex;gap:9px;align-items:center;padding:6px;border-left:3px solid var(--c)}
+.row.on{background:rgba(160,60,80,.22)}.ava{flex:none;width:40px;height:40px;border:2px solid var(--c);border-radius:50%;display:grid;place-items:center;font-size:21px;background:#1b1e2e}
+.row b{display:block;font-size:14px}.row span{display:block;font-size:11px;color:#aaa28f;line-height:1.35}
+#box{position:absolute;left:3%;right:3%;bottom:3%;min-height:27%;z-index:5;background:rgba(7,8,15,.93);border-top:1px dashed #776f5e;border-bottom:1px dashed #776f5e;padding:14px 18px;cursor:pointer}
+#who{color:#f0d9a8;font-weight:700;margin-bottom:6px;min-height:20px}
+#txt{font-size:clamp(15px,2.2vw,18px);line-height:1.65;max-width:68ch}#txt.nar{color:#bdb6a4;font-style:italic}
+#next{position:absolute;right:16px;bottom:8px;color:#aaa28f;animation:bl 1.2s infinite}@keyframes bl{50%{opacity:.2}}
+#ch{position:absolute;left:3%;right:calc(3% + 220px);bottom:32%;z-index:6;display:flex;flex-direction:column;gap:8px;align-items:center}
+#ch button{font:inherit;color:#ece5d3;background:rgba(7,8,15,.96);border:1px solid #5b536d;padding:11px 16px;width:min(580px,100%);text-align:left;cursor:pointer}
+#ch button:hover,#ch button:focus-visible{border-color:#c65a72;outline:none;background:#1d1119}
+#ch button:disabled{color:#6d675c;cursor:not-allowed;border-style:dashed}
+#title,#end{position:absolute;inset:0;z-index:10;background:radial-gradient(ellipse at 50% 35%,#1a2140,#05060b 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px}
+#title h1{font-size:clamp(38px,8vw,74px);margin:0;text-shadow:0 0 34px rgba(150,90,200,.55)}
+#title p,#end p{color:#bdb6a4;max-width:54ch;line-height:1.7;margin:0}
+.btn{font:inherit;font-size:17px;color:#fff;background:#5b2a4a;border:1px solid #c65a72;padding:12px 34px;cursor:pointer;border-radius:999px}
+.btn:hover,.btn:focus-visible{background:#8a3555;outline:none}.hide{display:none!important}
+#log{text-align:left;color:#bdb6a4;line-height:1.7;max-width:52ch}
+@media(max-width:760px){#cast{display:none;width:min(235px,74vw);bottom:38%}#cast.open{display:block}#ch{right:3%;bottom:36%}#shadow{right:4%}}
+</style></head><body>
+<div id="game">
+ <div id="bg" class="school"></div><div id="moon"></div><div id="shadow"><i></i><i></i></div>
+ <div id="hud"><span class="pill" id="clock">21:00</span><span class="pill" id="clues">Manh mối: 0</span><span class="pill" id="courage">Can đảm: 3</span><button id="castBtn" type="button" aria-expanded="false">Nhân vật</button></div>
+ <aside id="cast" aria-label="Bảng nhân vật"><h2>Nhân vật</h2><div id="castList"></div></aside>
+ <div id="ch"></div>
+ <div id="box" class="hide"><div id="who"></div><div id="txt"></div><span id="next"></span></div>
+ <div id="title"><h1>Đêm Tìm Mảnh Ghép</h1>
+  <p>Một bức tranh lớp học bị xé thành năm mảnh trong đêm hội trường. Trước khi trời sáng, nhóm bạn phải tìm đủ mảnh ghép, giải mã những lời nhắn lạ và tránh bóng người luôn đứng ở cuối hành lang.</p>
+  <button class="btn" id="start" type="button">Bắt đầu</button>
+  <p style="font-size:13px">Truyện trinh thám kinh dị nhẹ: không máu me, tập trung suy luận, lựa chọn và lòng can đảm.</p></div>
+ <div id="end" class="hide"><h2 id="eh"></h2><p id="et"></p><ul id="log"></ul><button class="btn" id="again" type="button">Chơi lại</button></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const CAST=[
+ {k:"an",n:"An",r:"Người chơi · thích suy luận",e:"🕵️",c:"#6aa8d8"},
+ {k:"binh",n:"Bình",r:"Bạn thân · hay đùa để bớt sợ",e:"🧢",c:"#e0a458"},
+ {k:"chi",n:"Chi",r:"Thủ thư nhí · nhớ mọi ngóc ngách",e:"📚",c:"#9a7ad8"},
+ {k:"dung",n:"Dũng",r:"Đội trưởng · gan dạ",e:"🏃",c:"#62b884"},
+ {k:"ha",n:"Hà",r:"Họa sĩ của lớp · vẽ bức tranh",e:"🎨",c:"#d86a92"},
+ {k:"bong",n:"Bóng Cuối Hành Lang",r:"Không ai biết là ai",e:"🌑",c:"#555"}];
+$("castList").innerHTML=CAST.map(x=>`<div class="row" data-k="${x.k}" style="--c:${x.c}"><div class="ava">${x.e}</div><div><b>${x.n}</b><span>${x.r}</span></div></div>`).join("");
+$("castBtn").onclick=e=>{e.stopPropagation();const o=$("cast").classList.toggle("open");$("castBtn").setAttribute("aria-expanded",o)};
+let S,Q=[],qi=0,done=null,ASK=null,typing=false,full="",tw=null,boxOn=false;
+function hud(){$("clock").textContent=S.clock;$("clues").textContent="Manh mối: "+S.clues.length;$("courage").textContent="Can đảm: "+"♥".repeat(Math.max(0,S.courage))+"♡".repeat(Math.max(0,3-S.courage))}
+function scene(bg,clock,shadow){$("bg").className=bg;if(clock)S.clock=clock;$("shadow").classList.toggle("on",!!shadow);hud()}
+function clue(t){if(!S.clues.includes(t)){S.clues.push(t);S.log.push("Manh mối: "+t)}hud()}
+function brave(n){S.courage=Math.max(0,Math.min(3,S.courage+n));hud()}
+function say(lines,cb){Q=lines;qi=0;done=cb||null;boxOn=true;$("box").classList.remove("hide");show()}
+function show(){const [who,text]=Q[qi];$("who").textContent=who;$("txt").className=who?"":"nar";
+ document.querySelectorAll(".row").forEach(e=>e.classList.toggle("on",CAST.find(c=>c.n===who)?.k===e.dataset.k));
+ full=text;let i=0;typing=true;$("next").textContent="";$("txt").textContent="";clearInterval(tw);
+ tw=setInterval(()=>{i++;$("txt").textContent=full.slice(0,i);if(i>=full.length)fin()},18)}
+function fin(){clearInterval(tw);typing=false;$("txt").textContent=full;$("next").textContent="▸"}
+function adv(){if(!boxOn)return;if(typing)return fin();
+ if(qi<Q.length-1){qi++;return show()}
+ if(ASK){const a=ASK;ASK=null;return ask(a)}
+ boxOn=false;$("box").classList.add("hide");const f=done;done=null;if(f)f()}
+function ask(list){const b=$("ch");b.innerHTML="";list.forEach(([t,fn,can=true])=>{const e=document.createElement("button");e.type="button";e.textContent=t+(can?"":" (chưa đủ manh mối)");e.disabled=!can;
+ e.onclick=ev=>{ev.stopPropagation();b.innerHTML="";boxOn=false;$("box").classList.add("hide");fn()};b.appendChild(e)})}
+function sayAsk(lines,list){say(lines,null);ASK=list}
+$("box").onclick=adv;
+document.addEventListener("keydown",e=>{if((e.code==="Space"||e.code==="Enter")&&document.activeElement.tagName!=="BUTTON"){e.preventDefault();adv()}});
+
+function start(){S={clues:[],log:[],courage:3,clock:"21:00",pieces:0};ASK=null;
+ $("title").classList.add("hide");$("end").classList.add("hide");scene("school","21:00",false);
+ sayAsk([
+  ["","Đêm hội trường kết thúc lúc 21 giờ. Bức tranh 'Lớp mình dưới nắng' của Hà vừa được treo ở sảnh thì đèn vụt tắt."],
+  ["Hà","Khi đèn sáng lại... bức tranh bị xé mất năm mảnh. Chỉ còn khung trống và một dấu chân ướt."],
+  ["Chi","Mặt sau khung có dòng chữ: 'Muốn tranh nguyên vẹn, hãy tìm từng mảnh trước khi chuông sáng reo.'"],
+  ["Bình","Nghe như trò đùa của ai đó. Nhưng sao hành lang lại lạnh thế này?"],
+  ["An","Chia nhau kiểm tra. Mình bắt đầu từ đâu?"]],
+ [["Phòng mỹ thuật — nơi Hà vẽ tranh",artRoom],["Thư viện — Chi biết mọi kệ sách",library],["Hành lang tầng hai — nơi có dấu chân ướt",hallway]])}
+function piece(n){S.pieces++;S.log.push("Tìm thấy mảnh ghép "+n+" ("+S.pieces+"/5)")}
+function artRoom(){scene("library","21:40",false);
+ sayAsk([["","Phòng mỹ thuật còn mùi màu nước. Trên bàn là năm chiếc cọ, chỉ một chiếc còn ướt màu xanh biển."],
+ ["Hà","Mình không dùng màu xanh biển trong bức tranh. Ai đó đã chạm vào đây sau mình."],
+ ["An","Dưới gầm bàn có một mảnh tranh cuộn tròn, buộc bằng sợi chỉ đỏ."]],
+ [["Mở mảnh tranh ngay",()=>{piece(1);clue("Mảnh 1: góc sân trường, mép giấy còn mùi màu xanh biển");afterFirst()}],
+  ["Kiểm tra cửa sổ trước",()=>{clue("Cửa sổ khóa trong, không ai trèo vào từ ngoài");piece(1);afterFirst()}]])}
+function library(){scene("library","21:40",false);
+ sayAsk([["Chi","Kệ truyện trinh thám bị xáo trộn. Có một cuốn sách đặt ngược, gáy quay vào trong."],
+ ["","Giữa trang 59 là mảnh tranh thứ nhất và một mẩu giấy: 'Người giấu tranh sợ ánh sáng.'"],
+ ["Bình","Trang 59... hay là gợi ý cho mã khóa nào đó?"]],
+ [["Ghi nhớ số 59 rồi lấy mảnh tranh",()=>{piece(1);clue("Mảnh 1 trong sách trang 59; giấy nhắn: kẻ giấu tranh sợ ánh sáng");afterFirst()}],
+  ["Hỏi Chi ai mượn sách gần đây",()=>{clue("Sổ mượn sách bị xé mất trang hôm nay");piece(1);afterFirst()}]])}
+function hallway(){scene("hall","21:40",true);brave(-1);
+ sayAsk([["","Dấu chân ướt dẫn tới cuối hành lang. Ở đó, một bóng người cao lặng lẽ đứng quay lưng."],
+ ["Dũng","Ai đó? Đứng yên!"],
+ ["","Bóng người không chạy. Nó chỉ nghiêng đầu, rồi đèn hành lang chớp tắt. Khi sáng lại, chỉ còn mảnh tranh trên sàn."]],
+ [["Nhặt mảnh tranh và ghi lại dấu chân",()=>{piece(1);clue("Mảnh 1 ở hành lang; dấu chân chỉ có một chiếc giày");afterFirst()}],
+  ["Đuổi theo hướng bóng người biến mất",()=>{clue("Bóng người biến mất ở cầu thang không có cửa thoát");piece(1);afterFirst()}]])}
+function afterFirst(){scene("hall","22:30",false);
+ sayAsk([["An","Mảnh đầu tiên có vẽ một chiếc đồng hồ chỉ 11 giờ 5 phút. Có lẽ các mảnh còn lại giấu theo giờ."],
+ ["Chi","Phòng thí nghiệm có tủ khóa mã ba số. Hôm nay lớp mình học về các mốc giờ của trường."],
+ ["Hà","Trường mở cửa lúc 7 giờ, chuông ra chơi 9 giờ 15, tan học 11 giờ 5."]],
+ [["Đến phòng thí nghiệm mở tủ khóa",lab],["Kiểm tra phòng âm nhạc trước",music]])}
+function music(){scene("hall","23:10",true);
+ sayAsk([["","Đàn piano tự vang một nốt trầm dù không ai ngồi đó. Trên nắp đàn là mảnh tranh thứ hai."],
+ ["Bình","Tớ không thích bản nhạc này chút nào."],
+ ["Chi","Nốt vừa rồi là nốt La. Trong sổ nhạc có ghi: La là chìa khóa của phòng kho."]],
+ [["Lấy mảnh tranh, ghi nhớ nốt La",()=>{piece(2);clue("Mảnh 2 trên đàn piano; nốt La là chìa khóa phòng kho");lab()}],
+  ["Đóng nắp đàn rồi mới lấy",()=>{brave(1);piece(2);clue("Mảnh 2 trên đàn piano");lab()}]])}
+function lab(){scene("lab","23:59",false);
+ if(S.pieces<2){piece(2);clue("Mảnh 2 kẹp trong sổ thí nghiệm")}
+ sayAsk([["","Tủ kính phòng thí nghiệm khóa bằng mã ba số. Bên trong là mảnh tranh thứ ba và một chiếc đèn pin."],
+ ["An","Gợi ý trên tủ: 'Giờ tan học, bỏ dấu hai chấm.'"],
+ ["Dũng","11 giờ 5 phút... vậy mã là gì?"]],
+ [["705 — giờ mở cửa",()=>wrongCode()],["915 — giờ ra chơi",()=>wrongCode()],["1105 — giờ tan học",()=>rightCode()]])}
+function wrongCode(){brave(-1);scene("lab","00:20",true);
+ sayAsk([["","Tủ kêu bíp dài. Đèn phòng thí nghiệm chớp tắt, bóng người thoáng hiện sau cửa kính."],
+ ["Chi","Sai rồi. Nhớ lại: giờ tan học là 11 giờ 5 phút."]],
+ [["Thử 1105",rightCode]])}
+function rightCode(){piece(3);clue("Mảnh 3 trong tủ thí nghiệm; kèm đèn pin còn pin");scene("lab","00:40",false);
+ sayAsk([["","Tủ mở. Mảnh thứ ba vẽ mái trường và một chiếc chìa khóa nhỏ treo dưới ống khói."],
+ ["Hà","Mảnh thứ tư chắc ở phòng kho. Nhưng cửa kho dùng khóa chữ, không phải khóa số."],
+ ["Chi","Nốt La... hoặc tên một màu trong tranh."]],
+ [["Đến phòng kho, thử mật khẩu 'LA'",storage],["Đến sân thượng kiểm tra ống khói",roof]])}
+function roof(){scene("roof","01:30",true);
+ sayAsk([["","Gió trên sân thượng thổi mạnh. Dưới chân ống khói là mảnh tranh thứ tư và một chiếc khăn quàng màu xám."],
+ ["Dũng","Khăn này của bác bảo vệ. Nhưng bác ấy nghỉ từ chiều."],
+ ["An","Có thể ai đó mượn khăn để giả làm bóng người."]],
+ [["Lấy mảnh tranh và khăn làm bằng chứng",()=>{piece(4);clue("Mảnh 4 trên sân thượng; khăn quàng xám của bác bảo vệ");finalChoice()}],
+  ["Soi đèn pin quanh sân thượng",()=>{clue("Dấu giày trên sân thượng khớp dấu chân hành lang");piece(4);finalChoice()}]])}
+function storage(){scene("hall","01:30",false);
+ sayAsk([["","Khóa chữ của phòng kho xoay từng vòng. Bên trong tối om, mùi giấy cũ và sơn."],
+ ["Chi","Đèn pin đâu? Soi vào góc trái đi An."],
+ ["","Ánh đèn quét qua một hình người giấy cao bằng người thật, mặc áo choàng xám. Tim cả nhóm thót lại — đó chỉ là đạo cụ kịch của câu lạc bộ."],
+ ["Hà","Mảnh thứ tư dán sau lưng hình giấy! Và có bánh xe nhỏ dưới chân nó."]],
+ [["Lấy mảnh tranh, kiểm tra bánh xe",()=>{piece(4);clue("Mảnh 4 sau hình người giấy có bánh xe trong phòng kho");finalChoice()}],
+  ["Đẩy thử hình giấy",()=>{clue("Hình người giấy lăn êm, tạo bóng dài khi đèn chiếu từ phía sau");piece(4);finalChoice()}]])}
+function finalChoice(){scene("hall","03:00",true);
+ sayAsk([["An","Bốn mảnh rồi. Mảnh cuối vẽ ai? Ba mảnh đầu ghép lại cho thấy một người đứng sau khung tranh."],
+ ["Chi","Sổ mượn sách bị xé, khăn của bác bảo vệ, hình giấy có bánh xe... Ai có thể vào mọi phòng?"],
+ ["Bình","Người có chìa khóa dự phòng của câu lạc bộ kịch. Tuần trước chỉ có một người đăng ký giữ chìa khóa."]],
+ [["Kết luận: bóng người là hình giấy, người giấu tranh dùng nó để dọa",deduce],
+  ["Kết luận: trường thật sự có ma",()=>{brave(-1);deduce()}],
+  ["Chưa kết luận, tìm mảnh cuối ở sảnh trước",deduce]])}
+function deduce(){scene("school","04:30",false);
+ sayAsk([["","Ở sảnh, sau khung tranh trống là mảnh cuối cùng và một chiếc máy chiếu mini. Khi bật lên, bóng hình giấy phóng to lên tường hành lang."],
+ ["Hà","Vậy là không có ma. Ai đó chiếu bóng hình giấy và kéo nó bằng dây để dọa bọn mình."],
+ ["Chi","Trong máy chiếu còn thẻ nhớ ghi hình đêm hội. Xem ai đã đặt nó ở đây."],
+ ["","Đoạn ghi hình cho thấy một học sinh lớp trên của câu lạc bộ kịch — người từng bị loại khỏi cuộc thi vẽ — lén giấu các mảnh tranh để Hà không kịp dự thi sáng mai."]],
+ [["Báo thầy cô và mời bạn ấy nói chuyện, không làm ầm ĩ",()=>ending("good")],
+  ["Ghép tranh ngay và giữ bí mật",()=>ending("quiet")],
+  ["Đối chất trước toàn trường vào sáng mai",()=>ending("loud")]])}
+function ending(kind){piece(5);scene("dawn","05:30",false);
+ const E={
+ good:["Kết thúc: Bức tranh nguyên vẹn","Thầy cô giúp hai bên nói chuyện. Bạn lớp trên xin lỗi, cùng nhóm ghép lại bức tranh trước giờ dự thi. Bóng cuối hành lang chỉ còn là đạo cụ kịch nằm yên trong phòng kho."],
+ quiet:["Kết thúc: Bí mật lúc rạng đông","Bức tranh được ghép xong đúng lúc trời sáng. Nhóm bạn giữ bí mật, nhưng để lại một lời nhắn: 'Lần sau hãy nói thẳng, đừng giấu tranh nữa.'"],
+ loud:["Kết thúc: Sự thật trước sân trường","Sự thật được nói ra trước toàn trường. Bức tranh kịp dự thi, nhưng An vẫn băn khoăn: nếu nói chuyện riêng trước, mọi chuyện có nhẹ nhàng hơn không?"]}[kind];
+ say([["An","Năm mảnh đã đủ. Trời sắp sáng rồi."],
+      ["Hà","Cảm ơn mọi người. Bức tranh không chỉ là tranh — nó là cả lớp mình."],
+      ["","Chuông sáng reo. Hành lang lại bình thường, chỉ còn vệt nắng đầu tiên trên khung tranh."]],
+  ()=>{$("eh").textContent=E[0];$("et").textContent=E[1]+" Manh mối đã tìm: "+S.clues.length+". Can đảm còn lại: "+S.courage+"/3.";
+       $("log").innerHTML=S.log.map(x=>"<li>"+x+"</li>").join("");$("end").classList.remove("hide")})}
+$("start").onclick=start;$("again").onclick=start;
+</script></body></html>
