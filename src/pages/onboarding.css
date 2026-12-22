@@ -31,3 +31,37 @@
   .gq-onb .ob-drift,
   .gq-onb .ob-fade { animation: none; }
 }
+
+/* Desktop onboarding riêng (Nguyên 22/12): mobile giữ nguyên cột hẹp;
+   ≥821px là một trang hai cột, không kéo layout điện thoại ra rộng. */
+@media (min-width: 821px) {
+  .gq-onb { display: grid; place-items: center; padding: 32px; }
+  .gq-onb .ob-panel { min-height: min(760px, calc(100dvh - 64px)); }
+  .gq-onb .ob-panel--intro {
+    position: relative; max-width: 1120px; width: 100%;
+    display: grid; grid-template-columns: 1.05fr .95fr;
+    grid-template-rows: 1fr auto auto; column-gap: 56px;
+    align-items: center; padding: 48px 56px;
+    background: rgba(255,255,255,.72); border: 1px solid rgba(29,46,74,.08);
+    border-radius: 36px; box-shadow: 0 24px 60px rgba(29,46,74,.14);
+  }
+  .gq-onb .ob-skip { position: absolute; top: 22px; right: 28px; z-index: 2; }
+  .gq-onb .ob-intro { display: contents; }
+  .gq-onb .ob-art {
+    grid-column: 1; grid-row: 1 / 4; height: 100%; min-height: 520px;
+    border-radius: 28px; background: linear-gradient(160deg, rgba(255,255,255,.75), rgba(255,255,255,.25));
+  }
+  .gq-onb .ob-art .ob-float { font-size: 190px !important; }
+  .gq-onb .ob-title { grid-column: 2; grid-row: 1; align-self: end; text-align: left; font-size: 46px; }
+  .gq-onb .ob-subtitle { grid-column: 2; grid-row: 2; margin: 16px 0 0; max-width: 520px; text-align: left; font-size: 18px; }
+  .gq-onb .ob-panel--intro .ob-actions { grid-column: 2; grid-row: 3; margin-top: 36px; padding-top: 0; max-width: 440px; }
+  .gq-onb .ob-panel--intro .ob-actions > div { justify-content: flex-start; }
+  .gq-onb .ob-panel--wizard {
+    max-width: 920px; width: 100%; padding: 40px 48px;
+    background: #fff; border: 1px solid rgba(29,46,74,.08);
+    border-radius: 32px; box-shadow: 0 24px 60px rgba(29,46,74,.12);
+  }
+  .gq-onb .ob-panel--wizard h1 { font-size: 34px; }
+  .gq-onb .ob-grades { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+  .gq-onb .ob-panel--wizard .ob-actions { max-width: 440px; width: 100%; margin-left: auto; margin-right: auto; }
+}
