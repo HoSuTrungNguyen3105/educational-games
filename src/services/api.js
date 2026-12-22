@@ -672,7 +672,7 @@ export const userService = {
   // (chỉ id/username/name/role/email, KHÔNG có avatar/coins/gender) — dùng
   // nó cho trang Hồ sơ là gốc vụ avatar rơi về SVG mặc định + Xu 0
   // (kiểm chứng production 2026-12-11).
-  async getProfile() { return apiFetch("/api/auth/me"); },
+  async getProfile(opts = {}) { return apiFetch("/api/auth/me", opts); },
   async updateProfile(data) {
     // Lựa chọn nhân vật 2D trong avatar/pet đi lên API bằng MÃ SỐ
     // (`c`/`m`) thay cho field chữ — xem lib/pixelCharacters.js.
