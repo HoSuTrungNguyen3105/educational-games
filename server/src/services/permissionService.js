@@ -848,6 +848,79 @@ export async function listRolesPaged(query = {}) {
   return { data, total, page, perPage };
 }
 
+const PERMISSION_SLUG_RE = /^[a-z][a-z0-9_-]*(\.[a-z][a-z0-9_-]*)*$/;
+
+function permissionToApi(d) {
+  const meta = CATALOG_META_BY_SLUG.get(d.slug) || {};
+  return {
+    id: d.id, slug: d.slug, name_vi: d.name_vi, name_en: d.name_en, module: d.module,
+    module_vi: meta.module_vi || d.module,
+    module_en: meta.module_en || d.module,
+    is_base: !!meta.is_base,
+    created_at: fmtDateTime(d.createdAt), updated_at: fmtDateTime(d.updatedAt || d.createdAt),
+  };
+}
+
+function cleanPermissionInput(input = {}, { requireSlug = true } = {}) {
+  const slug = String(input.slug || "").trim().toLowerCase();
+  const name_vi = String(input.name_vi || "").trim();
+  const name_en = String(input.name_en || "").trim();
+  const module = String(input.module || "").trim().toLowerCase();
+  if (requireSlug && !PERMISSION_SLUG_RE.test(slug)) {
+    throw httpError("Slug quyền không hợp lệ (chữ thường, số, _ - và dấu chấm, vd avatar_anos.view)", 400);
+  }
+  if (slug.length > 80) throw httpError("Slug quyền tối đa 80 ký tự", 400);
+  if (!name_vi) throw httpError("Tên Việt là bắt buộc", 400);
+  if (!name_en) throw httpError("Tên Anh là bắt buộc", 400);
+  if (!module || !/^[a-z][a-z0-9_-]*$/.test(module)) {
+    throw httpError("Mô-đun không hợp lệ (chữ thường, số, _ -)", 400);
+  }
+  if (name_vi.length > 160 || name_en.length > 160 || module.length > 80) {
+    throw httpError("Tên quyền/mô-đun quá dài", 400);
+  }
+  return { slug, name_vi, name_en, module };
+}
+
+/** POST /api/permissions — admin tạo quyền mới vào catalog thật. */
+export async function createPermission(input = {}) {
+  const col = await ensurePermissionsSeeded();
+  const data = cleanPermissionInput(input);
+  const exists = await col.findOne({ slug: data.slug }, { projection: { id: 1 } });
+  if (exists) throw httpError(`Slug quyền "${data.slug}" đã tồn tại`, 409);
+  const top = await col.find({}, { projection: { id: 1 } }).sort({ id: -1 }).limit(1).toArray();
+  const now = new Date().toISOString();
+  const doc = { id: (top[0]?.id || 0) + 1, ...data, createdAt: now, updatedAt: now };
+  try {
+    await col.insertOne(doc);
+  } catch (e) {
+    if (e?.code === 11000 || /duplicate key/i.test(String(e?.message || ""))) {
+      throw httpError(`Slug quyền "${data.slug}" đã tồn tại`, 409);
+    }
+    throw e;
+  }
+  return permissionToApi(doc);
+}
+
+/**
+ * PUT/PATCH /api/permissions/:id — admin cập nhật tên/mô-đun.
+ * Slug giữ nguyên: role_permissions + code kiểm quyền đang tham chiếu slug,
+ * đổi slug sẽ làm mất quyền đã cấp/kiểm tra.
+ */
+export async function updatePermission(idOrSlug, input = {}) {
+  const col = await ensurePermissionsSeeded();
+  const key = String(idOrSlug ?? "").trim();
+  const query = /^\d+$/.test(key) ? { id: Number(key) } : { slug: key };
+  const current = await col.findOne(query);
+  if (!current) throw httpError("Không tìm thấy quyền hạn", 404);
+  const data = cleanPermissionInput({ ...input, slug: current.slug }, { requireSlug: false });
+  const now = new Date().toISOString();
+  await col.updateOne(
+    { id: current.id },
+    { $set: { name_vi: data.name_vi, name_en: data.name_en, module: data.module, updatedAt: now } }
+  );
+  return permissionToApi({ ...current, ...data, slug: current.slug, updatedAt: now });
+}
+
 /**
  * POST /api/permissions/all — tạo (seed) các quyền `_all` vào collection
  * `permissions` để API gọi ra đúng khi kiểm tra toàn quyền. Idempotent:

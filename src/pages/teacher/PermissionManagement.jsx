@@ -1,8 +1,8 @@
 // PermissionManagement.jsx — trang /dashboard/permissions "Quyền hạn" theo mẫu bảng HiWeb.
 //
 // Nguồn dữ liệu: GET /api/permissions (phân trang + keyword phía server, seed từ
-// danh mục quyền trong config/roles.js). Trang chỉ xem — thêm/bớt quyền cho vai
-// trò làm tại trang "Vai trò" (/dashboard/roles).
+// danh mục quyền trong config/roles.js). Admin tạo/cập nhật quyền tại đây;
+// cấp/thu quyền cho vai trò làm tại trang "Vai trò" (/dashboard/roles).
 //   · Bấm dòng mở modal chi tiết (?m=permDetail&perm=<slug> qua useModalParam).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { permissionService } from "../../services/api.js";
@@ -25,7 +25,7 @@ import {
 } from "../../components/ui";
 import RangePagination from "../../components/RangePagination.jsx";
 import { rangeForPage } from "../../lib/rangePagination.js";
-import { Download, Eye, Filter, Wand2 } from "lucide-react";
+import { Download, Eye, Filter, Pencil, Plus, Wand2 } from "lucide-react";
 
 const PER_PAGE = 10;
 
@@ -46,6 +46,9 @@ export default function PermissionManagement({ user, showToast }) {
   const [error, setError] = useState(null);
   const [detail, setDetail] = useState(null);
   const [seeding, setSeeding] = useState(false);
+  const [form, setForm] = useState(null); // null | { mode: "create"|"edit", id?, slug, name_vi, name_en, module }
+  const [formError, setFormError] = useState("");
+  const [savingForm, setSavingForm] = useState(false);
 
   // POST /api/permissions/all — seed các quyền `<module>_all` còn thiếu.
   const seedAll = async () => {
@@ -58,6 +61,64 @@ export default function PermissionManagement({ user, showToast }) {
       showToast?.(e.message || "Không tạo được quyền _all", "error");
     } finally {
       setSeeding(false);
+    }
+  };
+
+  const openCreate = () => {
+    setFormError("");
+    setForm({ mode: "create", slug: "", name_vi: "", name_en: "", module: "" });
+  };
+  const openEdit = (perm) => {
+    setFormError("");
+    setForm({
+      mode: "edit", id: perm.id, slug: perm.slug || "",
+      name_vi: perm.name_vi || "", name_en: perm.name_en || "", module: perm.module || "",
+    });
+  };
+  const closeForm = () => { if (!savingForm) { setForm(null); setFormError(""); } };
+  const setFormField = (key, value) => setForm((f) => (f ? { ...f, [key]: value } : f));
+
+  const submitForm = async (e) => {
+    e.preventDefault();
+    if (!form || savingForm) return;
+    const payload = {
+      slug: form.slug.trim().toLowerCase(),
+      name_vi: form.name_vi.trim(),
+      name_en: form.name_en.trim(),
+      module: form.module.trim().toLowerCase(),
+    };
+    if (form.mode === "create" && !/^[a-z][a-z0-9_-]*(\.[a-z][a-z0-9_-]*)*$/.test(payload.slug)) {
+      setFormError("Slug không hợp lệ: chữ thường, số, _ - và dấu chấm (vd avatar_anos.view).");
+      return;
+    }
+    if (!payload.name_vi || !payload.name_en) {
+      setFormError("Tên Việt và Tên Anh là bắt buộc.");
+      return;
+    }
+    if (!/^[a-z][a-z0-9_-]*$/.test(payload.module)) {
+      setFormError("Mô-đun không hợp lệ: chữ thường, số, _ - (vd avatar_anos).");
+      return;
+    }
+    setSavingForm(true);
+    setFormError("");
+    try {
+      if (form.mode === "create") {
+        const created = await permissionService.createPermission(payload);
+        showToast?.(`Đã tạo quyền ${created?.slug || payload.slug}`, "success");
+        setForm(null);
+        setKeyword(created?.slug || payload.slug);
+        setPage(1);
+      } else {
+        const updated = await permissionService.updatePermission(form.id, payload);
+        showToast?.(`Đã cập nhật quyền ${updated?.slug || payload.slug}`, "success");
+        setForm(null);
+        setDetail((d) => (d && d.id === form.id ? { ...d, ...updated } : d));
+        load();
+      }
+    } catch (err) {
+      setFormError(err?.data?.msg || err?.message || "Không lưu được quyền hạn");
+    } finally {
+      setSavingForm(false);
     }
   };
 
@@ -185,6 +246,12 @@ export default function PermissionManagement({ user, showToast }) {
       <div className="edu-page-head-row">
         <ManagementHeader subtitle="Hệ thống" title="Quyền hạn" />
         <div className="edu-page-title__actions">
+          {isAdmin && (
+            <PrimaryButton onClick={openCreate} className="!px-4 !py-2 text-sm flex items-center gap-1.5">
+              <Plus className="w-4 h-4" />
+              Tạo Quyền hạn
+            </PrimaryButton>
+          )}
           <SearchInput value={keyword} onChange={setKeyword} placeholder="Tìm quyền hạn" className="w-48" />
           {/* {isAdmin && (
             <PrimaryButton onClick={seedAll} disabled={seeding} className="!px-4 !py-2 text-sm flex items-center gap-1.5" title="Tạo các quyền <module>_all (toàn quyền, chỉ admin tổng có)">
@@ -254,6 +321,7 @@ export default function PermissionManagement({ user, showToast }) {
                   <th className="py-2.5 px-3 font-medium w-40">Mô-đun</th>
                   <th className="py-2.5 px-3 font-medium w-40">Ngày tạo</th>
                   <th className="py-2.5 px-3 font-medium w-40">Cập nhật</th>
+                  {isAdmin && <th className="py-2.5 px-3 font-medium w-28">Thao tác</th>}
                 </tr>
                 <tr className="border-b border-ink/10">
                   <td className="py-2 pl-4 pr-3">
@@ -273,6 +341,7 @@ export default function PermissionManagement({ user, showToast }) {
                   </td>
                   <td className="py-2 px-3" />
                   <td className="py-2 px-3" />
+                  {isAdmin && <td className="py-2 px-3" />}
                 </tr>
               </thead>
               <tbody>
@@ -285,6 +354,17 @@ export default function PermissionManagement({ user, showToast }) {
                     <td className="py-3 px-3 text-xs font-mono text-ink/60 truncate" title={r.module}>{r.module}</td>
                     <td className="py-3 px-3 text-xs text-[#8A7C63] font-body whitespace-nowrap">{r.created_at}</td>
                     <td className="py-3 px-3 text-xs text-[#8A7C63] font-body whitespace-nowrap">{r.updated_at}</td>
+                    {isAdmin && (
+                      <td className="py-3 px-3">
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); openEdit(r); }}
+                          className="inline-flex items-center gap-1 rounded-lg border border-ink/15 bg-paper px-2.5 py-1.5 text-xs font-semibold text-teal hover:border-teal transition"
+                        >
+                          <Pencil className="w-3.5 h-3.5" /> Cập nhật
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -302,6 +382,7 @@ export default function PermissionManagement({ user, showToast }) {
                 meta={`Cập nhật: ${r.updated_at}`}
                 footerActions={[
                   { label: "Chi tiết", icon: <Eye />, onClick: () => openDetail(r), tone: "blue" },
+                  ...(isAdmin ? [{ label: "Cập nhật", icon: <Pencil />, onClick: () => openEdit(r), tone: "green" }] : []),
                 ]}
               />
             ))}
@@ -350,7 +431,94 @@ export default function PermissionManagement({ user, showToast }) {
 
           <div className="flex items-center justify-end gap-2 mt-5">
             <GhostButton onClick={closeDetail}>Đóng</GhostButton>
+            {isAdmin && (
+              <PrimaryButton onClick={() => openEdit(detail)} className="inline-flex items-center gap-1.5">
+                <Pencil className="w-4 h-4" /> Cập nhật
+              </PrimaryButton>
+            )}
           </div>
+        </Modal>
+      )}
+
+      {form && (
+        <Modal onClose={closeForm} contentStyle={{ maxWidth: "min(560px, 95vw)" }}>
+          <form onSubmit={submitForm}>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="font-display text-xl text-ink">
+                  {form.mode === "create" ? "Tạo Quyền hạn" : "Cập nhật Quyền hạn"}
+                </h3>
+                <p className="text-xs text-[#8A7C63] font-body mt-0.5">
+                  {form.mode === "create"
+                    ? "Quyền mới vào catalog thật; cấp cho vai trò ở trang Vai trò."
+                    : "Slug giữ nguyên để không mất quyền đã cấp cho vai trò."}
+                </p>
+              </div>
+              <button type="button" onClick={closeForm} title="Đóng" className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-ink/45 hover:text-ticket hover:bg-ticket/10 transition">
+                <IconClose className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="grid gap-3 mt-4">
+              <label className="grid gap-1 text-xs font-semibold text-ink">
+                Slug quyền *
+                <input
+                  className={cellInput}
+                  value={form.slug}
+                  onChange={(e) => setFormField("slug", e.target.value)}
+                  placeholder="avatar_anos.view"
+                  disabled={form.mode === "edit"}
+                  required
+                />
+              </label>
+              <label className="grid gap-1 text-xs font-semibold text-ink">
+                Tên Việt *
+                <input
+                  className={cellInput}
+                  value={form.name_vi}
+                  onChange={(e) => setFormField("name_vi", e.target.value)}
+                  placeholder="Avatar Anos - Xem"
+                  required
+                />
+              </label>
+              <label className="grid gap-1 text-xs font-semibold text-ink">
+                Tên Anh *
+                <input
+                  className={cellInput}
+                  value={form.name_en}
+                  onChange={(e) => setFormField("name_en", e.target.value)}
+                  placeholder="Anos avatar - View"
+                  required
+                />
+              </label>
+              <label className="grid gap-1 text-xs font-semibold text-ink">
+                Mô-đun *
+                <input
+                  className={cellInput}
+                  value={form.module}
+                  onChange={(e) => setFormField("module", e.target.value)}
+                  placeholder="avatar_anos"
+                  list="permission-module-options"
+                  required
+                />
+                <datalist id="permission-module-options">
+                  {moduleOptions.filter((o) => o.value !== "all").map((o) => (
+                    <option key={o.value} value={o.value} />
+                  ))}
+                </datalist>
+              </label>
+              {formError && (
+                <p className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs font-semibold text-red-600">{formError}</p>
+              )}
+            </div>
+
+            <div className="flex items-center justify-end gap-2 mt-5">
+              <GhostButton type="button" onClick={closeForm}>Huỷ</GhostButton>
+              <PrimaryButton type="submit" disabled={savingForm}>
+                {savingForm ? "Đang lưu..." : form.mode === "create" ? "Tạo Quyền hạn" : "Cập nhật"}
+              </PrimaryButton>
+            </div>
+          </form>
         </Modal>
       )}
     </div>

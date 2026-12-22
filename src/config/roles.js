@@ -135,6 +135,20 @@ export const LEGACY_PERMISSION_META = {
   "attendance.checkin": { name_vi: "Chấm công - Điểm danh", name_en: "Attendance - Check in", module: "attendance" },
 };
 
+// Quyền độc lập avatar_anos.view: chỉ vai trò được admin cấp mới thấy/chọn
+// hai thẻ Anos Base + Anos Demon King trong Tùy chỉnh Avatar. Không nằm
+// trong BASE_PERMISSIONS nên học sinh/giáo viên/phụ huynh mặc định không có;
+// admin có qua ALL_PERMISSIONS. Server vẫn kiểm lại khi lưu avatar.
+export const STANDALONE_PERMISSION_META = {
+  "avatar_anos.view": {
+    name_vi: "Avatar Anos - Xem",
+    name_en: "Anos avatar - View",
+    module: "avatar_anos",
+    module_vi: "Avatar Anos",
+    module_en: "Anos avatar",
+  },
+};
+
 // Danh mục phẳng để API / UI hiển thị đúng cấu trúc:
 // quyền hạn · tên VI · tên EN · mô-đun. Mỗi quyền là một bản ghi riêng —
 // bộ ba xem/sửa/xóa của một mô-đun là BA bản ghi độc lập (không còn
@@ -214,6 +228,23 @@ export const PERMISSION_CATALOG = (() => {
     });
   }
 
+  for (const [slug, meta] of Object.entries(STANDALONE_PERMISSION_META)) {
+    if (items.some((item) => item.slug === slug)) continue;
+    items.push({
+      id: slug,
+      slug,
+      name_vi: meta.name_vi,
+      name_en: meta.name_en,
+      module: meta.module,
+      module_vi: meta.module_vi,
+      module_en: meta.module_en,
+      feature_key: null,
+      action: null,
+      is_base: false,
+      is_standalone: true,
+    });
+  }
+
   return items;
 })();
 
@@ -233,7 +264,7 @@ const CELL_BY_PERMISSION = (() => {
 })();
 
 // Danh sách toàn bộ quyền hợp lệ (dùng cho API validation / seed)
-export const ALL_PERMISSIONS = [...new Set([...Object.keys(CELL_BY_PERMISSION), ...BASE_PERMISSIONS, ...ALL_ACCESS_PERMISSIONS])];
+export const ALL_PERMISSIONS = [...new Set([...Object.keys(CELL_BY_PERMISSION), ...BASE_PERMISSIONS, ...ALL_ACCESS_PERMISSIONS, "avatar_anos.view"])];
 
 // Đổi khi muốn API seed lại built-in roles (xem ensureSeeded trong permissionService)
 // v4: thêm vai trò `parent` (phụ huynh) cho đợt 3.
@@ -246,7 +277,7 @@ export const ALL_PERMISSIONS = [...new Set([...Object.keys(CELL_BY_PERMISSION), 
 // v8: phụ huynh có thêm `games.playOffline` — tự chơi GAME OFFLINE ở Góc
 // phụ huynh (trang landing sau đăng nhập); game học tập KHÔNG còn hiện
 // trong Góc phụ huynh, chỉ vào được khi con mời chơi chung (mã game).
-export const ROLES_SEED_VERSION = 9;
+export const ROLES_SEED_VERSION = 10;
 
 // Quyền ĐỘC LẬP không có ô ma trận (không thuộc view/edit/delete của
 // feature nào): sống ở extraPermissions của role doc và ở collection
@@ -254,7 +285,8 @@ export const ROLES_SEED_VERSION = 9;
 // slug như mọi quyền khác. `games.playOffline`: phụ huynh được tự chơi
 // GAME OFFLINE (thư giãn) ở Góc phụ huynh; game học tập vẫn phải có lời
 // mời của con (cổng ở StudentApp), không gói trong quyền này.
-export const STANDALONE_PERMISSIONS = ["games.playOffline"];
+export const STANDALONE_PERMISSIONS = ["games.playOffline", "avatar_anos.view"];
+
 
 export const ROLES = {
   admin: {

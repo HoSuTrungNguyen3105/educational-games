@@ -1027,4 +1027,10 @@ export const permissionService = {
   async createAllPermissions() {
     return apiFetch("/api/permissions/all", { method: "POST" });
   },
+  async createPermission(data) {
+    return apiFetch("/api/permissions", { method: "POST", body: data });
+  },
+  async updatePermission(id, data) {
+    return apiFetch(`/api/permissions/${encodeURIComponent(id)}`, { method: "PUT", body: data });
+  },
 };

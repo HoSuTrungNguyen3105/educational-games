@@ -158,9 +158,19 @@ function SpriteStage({ character }) {
   );
 }
 
-export default function DressUpCustomizer({ kind = "avatar", initial, onClose, onSave }) {
+const ANOS_CHARACTER_IDS = new Set(["anos_base_v3", "anos_demon_v3"]);
+
+export default function DressUpCustomizer({ kind = "avatar", initial, onClose, onSave, canViewAnos = false }) {
   const cfg = SCOPES[kind];
-  const [draft, setDraft] = useState(() => cfg.sanitize(initial) || cfg.defaultState());
+  const [draft, setDraft] = useState(() => {
+    const clean = cfg.sanitize(initial) || cfg.defaultState();
+    // Không có avatar_anos.view thì không hiện sân khấu/thẻ Anos kể cả khi
+    // hồ sơ cũ từng lưu Anos; draft lùi về Bé Trai để vẫn lưu lựa chọn khác.
+    if (kind === "avatar" && !canViewAnos && ANOS_CHARACTER_IDS.has(clean.pixelCharacter)) {
+      return cfg.sanitize({ ...clean, pixelCharacter: "01_v3", characterMode: "v3" });
+    }
+    return clean;
+  });
   const [tab, setTab] = useState(() => {
     const list = cfg.tabs(cfg.sanitize(initial) || cfg.defaultState());
     return list[0]?.k;
@@ -288,6 +298,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
    * — sanitize ở cả client (dressUpAvatarData) lẫn server
    * (outfitCatalog) đều đã cho phép field này. */
   function setPixel(id) {
+    if (!canViewAnos && ANOS_CHARACTER_IDS.has(id)) return;
     setDraft(cfg.sanitize({ ...draft, pixelCharacter: id || null, characterMode: "v3" }));
     if (kind === "avatar") setJumpKey((k) => k + 1);
   }
@@ -551,7 +562,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
                       </span>
                       <span className="du-card__name">2D thường</span>
                     </button>
-                    {PIXEL_CHARACTERS.filter((c) => c.kind === kind).map((c) => {
+                    {PIXEL_CHARACTERS.filter((c) => c.kind === kind && (canViewAnos || !ANOS_CHARACTER_IDS.has(c.id))).map((c) => {
                       const selected = draft.pixelCharacter === c.id;
                       return (
                         <button

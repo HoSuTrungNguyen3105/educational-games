@@ -399,7 +399,7 @@ router.put("/me", authenticate, async (req, res, next) => {
     const updated = await updateProfile(req.user.sub, req.body || {});
     sendSuccess(res, updated);
   } catch (e) {
-    sendError(res, e.message, 400);
+    sendError(res, e.message, e.status || 400);
   }
 });
 
