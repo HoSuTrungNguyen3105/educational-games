@@ -134,7 +134,7 @@ proxy: {
       // Đăng ký SW thủ công trong src/main.jsx để kiểm soát chặt chẽ.
       // Mặc định 'auto' tự chèn thêm 1 script vào index.html -> đăng ký 2 lần.
       injectRegister: false,
-      includeAssets: ['favicon.svg', 'icons.svg', 'eduplay-icon.svg', 'eduplay-icon-192x192.png', 'eduplay-icon-512x512.svg', 'eduplay-logo.png', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.svg', 'icons.svg', 'eduplay-icon.svg', 'eduplay-icon-192x192.png', 'eduplay-icon-512x512.svg', 'eduplay-logo.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Educational Games - Trò chơi giáo dục',
         short_name: 'EduGames',
@@ -298,6 +298,19 @@ proxy: {
                 maxAgeSeconds: 60 * 60 * 24 * 7,
                 purgeOnQuotaError: true,
               },
+            },
+          },
+          {
+            // Ảnh tĩnh (thumbnail game, nền home, logo/mascot): CacheFirst
+            // 30 ngày — trước đây SW không cache ảnh nên mỗi lần mở lại
+            // tải qua mạng dù HTTP cache đã có. Không gồm sprite sheet
+            // .svg (đổi frame cùng tên) và HTML game ở rule trên.
+            urlPattern: /\.(?:png|webp|jpe?g)(?:\?.*)?$|\/(?:home-bg\/[^/]+|eduplay-logo|hero-mascot)\.svg(?:\?.*)?$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'static-images-cache',
+              expiration: { maxEntries: 160, maxAgeSeconds: 60 * 60 * 24 * 30, purgeOnQuotaError: true },
+              cacheableResponse: { statuses: [0, 200] },
             },
           },
           {

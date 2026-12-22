@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { gameService, walletService, notificationService, ticketService, gameProgressService, homeService } from '../services/api.js'
 import { taskService } from '../services/taskService.js'
 import { socket } from '../socket/socket.js'
@@ -14,9 +14,11 @@ import { navigate } from '../lib/router.js'
 import { canAccessDashboard, hasUserPermission } from '../config/roles.js'
 import './home-gq.css'
 import { EmptyState, ErrorState, IconFile, IconLogout, IconTrash, IconUser, Loader, ThemeToggle } from '../components/ui';
-import { EnterCodeModal } from '../components/EnterCodeModal.jsx'
-import AiChatWidget from '../components/ai/AiChatWidget.jsx'
-import SupportRequestWidget from '../components/support/SupportRequestWidget.jsx'
+// Widget/modal không cần cho lần vẽ đầu: tách chunk riêng, tải sau khi
+// home hiện (AiChat kéo theo AiMarkdown ~167KB khỏi bundle đầu trang).
+const EnterCodeModal = lazy(() => import('../components/EnterCodeModal.jsx').then((m) => ({ default: m.EnterCodeModal })))
+const AiChatWidget = lazy(() => import('../components/ai/AiChatWidget.jsx'))
+const SupportRequestWidget = lazy(() => import('../components/support/SupportRequestWidget.jsx'))
 import { PetAvatar } from '../components/PetAvatar.jsx'
 import { usePet, moodLabel, petDisplayName, seedPet } from '../pet/petApi.js'
 import DailyGiftModal from '../components/home/DailyGiftModal.jsx'
@@ -25,7 +27,7 @@ import SeasonalEventBlock from '../components/home/SeasonalEventBlock.jsx'
 import HomeCharacter from '../components/home/HomeCharacter.jsx'
 import HomeNotificationStrip from '../components/HomeNotificationStrip.jsx'
 import SiteBanner from '../components/SiteBanner.jsx'
-import DonateModal from '../components/profile/DonateModal.jsx'
+const DonateModal = lazy(() => import('../components/profile/DonateModal.jsx'))
 import { useCheckin } from '../hooks/useCheckin.js'
 import { useKidSettings, ageBandLabel } from '../lib/kidSettings.js'
 import { requestNotificationPermission, onForegroundMessage, getPushSupportStatus } from '../firebase/messaging.js'
@@ -302,7 +304,9 @@ function HeroSpriteMascot() {
   return (
     <span className="gq-hero__mascot" style={{ display: "inline-block" }}>
       <img
-        src={`${import.meta.env.BASE_URL}bb4eaaa0-bcdf-4e8e-a002-e70ec5601c7f.png`}
+        src={`${import.meta.env.BASE_URL}hero-mascot.svg`}
+        fetchPriority="high"
+        decoding="async"
         alt=""
         style={{ width: "100%" }}
       />
@@ -1134,10 +1138,10 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   // phát bản mới) + mỗi lần vào home tải tươi bỏ cache GET, nên đổi nền ở
   // Cài đặt là home nhận ngay, không kẹt bản cũ 15–60 giây.
   const homeBg = site.homeBackground || "school";
-  useEffect(() => { loadSiteConfig({ force: true }); }, []);
+  useEffect(() => { loadSiteConfig({ maxAgeMs: 60000 }); }, []);
   const homeBgUrl = homeBg === "none" ? null
     : /^https:\/\//.test(homeBg) ? homeBg
-    : homeBg === "school" ? `${import.meta.env.BASE_URL}cd961dc9-a056-4831-9e6a-cb62ccbada3f.png`
+    : homeBg === "school" ? `${import.meta.env.BASE_URL}home-bg/school.svg`
     : `${import.meta.env.BASE_URL}home-bg/${["forest","hills","rainbow","night","sunmoon","island","volcano","alien","snow","desert","undersea","waterfall"].includes(homeBg) ? homeBg : "hills"}.svg`;
   const offlineDisplayCards = useMemo(() => {
     const firstStory = offlineCards.find((c) => STORY_GAMES.some((g) => g.id === c.key));
@@ -1343,7 +1347,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
         <div className="gq-mhome">
           <div className="gq-mhead">
             <span className="gq-mhead__ava gq-mhead__logo">
-              <img src={`${import.meta.env.BASE_URL}eduplay-logo.png`} alt="EduPlay" />
+              <img src={`${import.meta.env.BASE_URL}eduplay-logo.svg`} alt="EduPlay" fetchPriority="high" decoding="async" />
             </span>
             <div className="gq-mhead__txt gq-mhead__hello">
               <span className="gq-mhead__hi">Xin chào,</span>
@@ -1401,7 +1405,9 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
             <div className="gq-logo">
               <img
                 className="gq-logo__img"
-                src={`${import.meta.env.BASE_URL}eduplay-logo.png`}
+                src={`${import.meta.env.BASE_URL}eduplay-logo.svg`}
+                fetchPriority="high"
+                decoding="async"
                 alt="EduPlay"
               />
             </div>
@@ -1786,7 +1792,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
           <HomeSectionHead icon={<School className="w-5 h-5 text-emerald-600" />} title="Game nhập vai trường học" sub="Khám phá trường · học từng lớp · làm bài thi" onSeeAll={() => goTo("/categories")} />
           <button type="button" className="gq-rpg-banner" onClick={schoolRpgCard.play} aria-label="Vào chơi game nhập vai Trường Vui Vẻ">
             {schoolRpgCard.thumb && (
-              <img className="gq-rpg-banner__img" src={schoolRpgCard.thumb} alt="" aria-hidden="true"
+              <img className="gq-rpg-banner__img" src={schoolRpgCard.thumb} alt="" aria-hidden="true" loading="lazy" decoding="async"
                 onError={(e) => { e.currentTarget.style.display = "none"; }} />
             )}
             <span className="gq-rpg-banner__shade" aria-hidden="true" />
@@ -1912,8 +1918,8 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
           (cuộn section, huy hiệu tin nhắn…) giữ nguyên 100%. ─────────── */}
       <BottomNav userAuth={userAuth} activeKey="home" chatUnread={chatUnread} onItemClick={handleNavClick} />
 
-      <EnterCodeModal open={showCodeModal} onClose={() => setShowCodeModal(false)} onFound={onSelectGame} />
-      {showDonate && <DonateModal onClose={() => setShowDonate(false)} />}
+      <Suspense fallback={null}><EnterCodeModal open={showCodeModal} onClose={() => setShowCodeModal(false)} onFound={onSelectGame} /></Suspense>
+      {showDonate && <Suspense fallback={null}><DonateModal onClose={() => setShowDonate(false)} /></Suspense>}
       {/* Ủng hộ cho web: nút tròn nổi phía trên cụm Hỗ trợ/AI bên phải
           (AI bottom-24/lg:bottom-6, Hỗ trợ bottom-[150px]/lg:bottom-[84px],
           mỗi nút cao 48px) — thay khối footer cũ đã bỏ 21/12. */}
@@ -1926,8 +1932,8 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
       >
         <Heart className="w-5 h-5" fill="currentColor" aria-hidden="true" />
       </button>
-      <SupportRequestWidget userAuth={userAuth} onRequireLogin={onUserLogin} />
-      <AiChatWidget title="AI Bạn Học" />
+      <Suspense fallback={null}><SupportRequestWidget userAuth={userAuth} onRequireLogin={onUserLogin} /></Suspense>
+      <Suspense fallback={null}><AiChatWidget title="AI Bạn Học" /></Suspense>
 
       {/* ─────────── SHEET MENU ⚙️ ─────────── */}
       {menuOpen && (
@@ -2124,7 +2130,7 @@ function HomeGameCard({ icon, name, tint, badge, age, note, thumb, play, ariaLab
     >
       <span className="gq-hcard__media" style={{ backgroundColor: tint }} aria-hidden="true">
         {thumb && !thumbBroken ? (
-          <img src={thumb} alt="" loading="lazy" onError={() => setThumbBroken(true)} />
+          <img src={thumb} alt="" loading="lazy" decoding="async" onError={() => setThumbBroken(true)} />
         ) : (
           <span className="gq-hcard__glyph">{icon || String(name || " ").trim().charAt(0).toUpperCase()}</span>
         )}

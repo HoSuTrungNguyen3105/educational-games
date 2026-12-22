@@ -110,6 +110,8 @@ app.use(
     setHeaders: (res, filePath) => {
       res.setHeader("X-Content-Type-Options", "nosniff");
       if (/\.html?$/i.test(filePath)) res.setHeader("Cache-Control", "public, max-age=86400");
+      else if (/\.(png|jpe?g|webp|avif|gif|svg|ico|woff2?|ttf|otf|mp3|wav|ogg|mp4|webm)$/i.test(filePath))
+        res.setHeader("Cache-Control", "public, max-age=2592000, stale-while-revalidate=604800");
     },
   })
 );

@@ -28,6 +28,7 @@ const FALLBACK = {
 let state = FALLBACK;
 const listeners = new Set();
 let inflight = null;
+let loadedAt = 0;
 
 /** Tên trang gốc trong index.html — giữ lại để phục hồi khi admin xoá cấu hình. */
 const DEFAULT_TITLE = typeof document !== "undefined" ? document.title : "";
@@ -110,12 +111,18 @@ export function subscribeSiteConfig(fn) {
  * Tải cấu hình công khai. Không ném lỗi ra ngoài: API chưa sẵn sàng (offline,
  * server cũ chưa có route) thì app vẫn chạy với giao diện mặc định.
  */
-export function loadSiteConfig({ force = false } = {}) {
+export function loadSiteConfig({ force = false, maxAgeMs = 0 } = {}) {
+  // Home gọi lại mỗi lần vào để nhận nền admin vừa đổi, nhưng vào/ra home
+  // liên tục trong 60 giây thì dùng bản vừa tải — bớt một lượt API trùng
+  // với lượt tải lúc mở app. Admin lưu xong vẫn force để nhận ngay.
+  if (!force && maxAgeMs > 0 && loadedAt && Date.now() - loadedAt < maxAgeMs)
+    return Promise.resolve(state);
   if (inflight && !force) return inflight;
   inflight = systemService
     .publicConfig({ fresh: force })
     .then((cfg) => {
       inflight = null;
+      loadedAt = Date.now();
       state = normalize(cfg);
       applyBranding(state);
       emit();
