@@ -187,9 +187,9 @@ export default function AssignmentList({ showToast }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="edu-page-head-row">
         <ManagementHeader subtitle="Quản lý bài tập" title="Bài tập đã giao" />
-        <div className="flex items-center gap-2">
+        <div className="edu-page-title__actions">
           <button
             type="button"
             onClick={handleExportCsv}

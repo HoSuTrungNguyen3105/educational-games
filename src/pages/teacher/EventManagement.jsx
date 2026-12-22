@@ -281,12 +281,12 @@ export default function EventManagement({ showToast }) {
 
   return (
     <div className="p-4 md:p-6 max-w-6xl mx-auto">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div>
+      <div className="edu-page-head-row mb-4">
+        <div className="edu-page-title__text">
           <h1 className="text-xl md:text-2xl font-bold text-ink flex items-center gap-2">
             <CalendarRange className="w-6 h-6 text-gold" /> Sự kiện & thử thách theo mùa
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="edu-page-subtitle text-sm text-slate-500 mt-1">
             Tạo chiến dịch giới hạn thời gian với chuỗi cột mốc nhiệm vụ — tiến độ của học sinh được tính từ
             lịch sử ván chơi thật, phần thưởng (huy hiệu / hạt giống cây quý) trao tự động khi đạt mốc và khi
             sự kiện kết thúc.

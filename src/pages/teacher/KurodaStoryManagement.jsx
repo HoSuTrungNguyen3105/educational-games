@@ -129,7 +129,9 @@ export default function KurodaStoryManagement({ showToast }) {
       <ManagementHeader
         title="Cốt truyện Kuroda"
         subtitle="Sửa/thêm cốt truyện game Vụ Án Trang Viên Kuroda dạng JSON"
-      />
+      >
+        <GhostButton onClick={addStory}><Plus className="w-4 h-4" /> Thêm cốt truyện</GhostButton>
+      </ManagementHeader>
 
       <div className="note-card p-3 text-sm text-ink/70">
         {fromStore
@@ -152,7 +154,6 @@ export default function KurodaStoryManagement({ showToast }) {
             📖 {s.title || s.id}
           </button>
         ))}
-        <GhostButton onClick={addStory}><Plus className="w-4 h-4" /> Thêm cốt truyện</GhostButton>
         <GhostButton onClick={duplicateStory}><Copy className="w-4 h-4" /> Nhân bản</GhostButton>
         {stories.length > 1 && (
           <GhostButton onClick={() => setAskDelete(true)}>

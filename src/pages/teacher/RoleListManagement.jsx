@@ -460,9 +460,9 @@ export default function RoleListManagement({ user, showToast }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="edu-page-head-row">
         <ManagementHeader subtitle="Hệ thống" title="Vai trò" />
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="edu-page-title__actions">
           <PrimaryButton onClick={openCreate} className="!px-4 !py-2 text-sm flex items-center gap-1.5">
             <Plus className="w-4 h-4" /> Thêm vai trò
           </PrimaryButton>

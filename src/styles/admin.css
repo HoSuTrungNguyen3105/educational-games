@@ -290,6 +290,84 @@
   line-height: 1.4;
 }
 
+/* Hàng đầu trang: title trái, nút Tạo/hành động phải, đối xứng hai mép.
+   Dùng chung cho ManagementHeader và các trang còn bọc header + nút riêng. */
+.edu-page-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.edu-page-head-row > .edu-page-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+.edu-page-title__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.edu-page-title__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: auto;
+}
+
+@media (max-width: 767px) {
+  /* Mobile: title + nút Tạo luôn một hàng, không xuống hàng/khoảng trống.
+     Chữ dài ở title, subtitle và nhãn nút cắt … thay vì đẩy vỡ hàng. */
+  .edu-page-title,
+  .edu-page-head-row {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .edu-page-title { margin-bottom: 8px; }
+  .edu-page-title__text h1,
+  .edu-page-title__text .edu-page-subtitle {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .edu-page-title__actions {
+    flex-wrap: nowrap;
+    gap: 6px;
+    max-width: 68%;
+  }
+  .edu-page-title__actions > * {
+    min-width: 0;
+    flex: 0 1 auto;
+  }
+  .edu-page-title__actions button,
+  .edu-page-title__actions select {
+    max-width: 100%;
+    padding: 8px 10px;
+    font-size: 13px;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .edu-page-title__actions button svg {
+    flex: 0 0 auto;
+  }
+  .edu-page-title__actions .relative {
+    flex: 1 1 72px;
+    min-width: 64px;
+  }
+  .edu-page-title__actions input {
+    min-width: 0;
+    padding-left: 30px;
+    padding-right: 8px;
+    text-overflow: ellipsis;
+  }
+}
+
 /* ── Panel / bảng danh sách ────────────────────────────────── */
 .edu-admin .note-card {
   background: var(--edu-panel);

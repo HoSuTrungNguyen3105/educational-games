@@ -324,9 +324,9 @@ export default function SupportTicketManagement({ user, showToast }) {
   return (
     <div className="space-y-4">
       {/* Thanh trên: tiêu đề + công cụ */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="edu-page-head-row">
         <ManagementHeader subtitle="Hệ thống" title="Quản lý hỗ trợ" />
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="edu-page-title__actions">
           <SearchInput value={search} onChange={setSearch} placeholder="Tìm ticket" className="w-48" />
           <PrimaryButton onClick={openCreate} className="!px-4 !py-2 text-sm flex items-center gap-1.5">
             <IconAdd className="w-4 h-4" />
