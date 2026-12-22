@@ -2822,3 +2822,67 @@
 }
 .gq-top__playrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .gq-top__playrow .gq-playbar{margin-left:auto}
+
+/* Nguyên 22/12: khối chào trắng nằm đúng giữa Sao Vàng và nhân vật của bé,
+   hai đuôi nhọn hai bên như bong bóng thoại manga (không phải 2 cục tròn
+   đã bỏ trước đó); nhân vật bên phải lắc lư cùng nhịp gqFloat với Sao Vàng. */
+@media (min-width:821px){
+  .gq-hero{
+    display:grid;
+    /* Hai cột hai bên bằng nhau nên bong bóng luôn ở tâm hero, kể cả khi
+       khách chưa đăng nhập (chưa có nhân vật bên phải). */
+    grid-template-columns:minmax(0,1fr) minmax(0,min(680px,42vw)) minmax(0,1fr);
+    align-items:center;
+    column-gap:0;
+  }
+  .gq-hero__art{justify-self:end}
+  .gq-hero__mascot{margin-right:22px}
+  .gq-hero__bubble{
+    justify-self:center;
+    width:100%;
+    padding-left:34px;
+    padding-right:34px;
+  }
+  .gq-hero__char{
+    justify-self:start;
+    margin-left:22px;
+    transform-origin:50% 88%;
+    /* Cùng keyframes/thời lượng với Sao Vàng, lệch nửa nhịp để hai bên
+       nhún so le nhau thay vì cứng một nhịp. */
+    animation:gqFloat 3.4s ease-in-out -1.7s infinite;
+  }
+  .gq-hero__bubble::before,
+  .gq-hero__bubble::after{
+    display:block!important;
+    content:""!important;
+    top:50%;
+    width:40px;
+    height:36px;
+    border-radius:0;
+    background:#fff;
+    z-index:-1;
+    filter:drop-shadow(0 10px 14px rgba(22,48,94,.14));
+  }
+  /* Đuôi trái chĩa về Sao Vàng, đuôi phải chĩa về nhân vật của bé. */
+  .gq-hero__bubble::before{
+    left:-34px;
+    clip-path:polygon(100% 0,100% 100%,0 50%);
+    transform:translateY(-50%) rotate(-4deg);
+  }
+  .gq-hero__bubble::after{
+    right:-34px;
+    clip-path:polygon(0 0,100% 50%,0 100%);
+    transform:translateY(-50%) rotate(4deg);
+  }
+}
+@media (min-width:821px) and (max-width:1100px){
+  .gq-hero__mascot{margin-right:14px}
+  .gq-hero__char{margin-left:14px}
+  .gq-hero__bubble{padding-left:28px;padding-right:28px}
+  .gq-hero__bubble::before,.gq-hero__bubble::after{width:30px;height:28px}
+  .gq-hero__bubble::before{left:-24px}
+  .gq-hero__bubble::after{right:-24px}
+}
+@media (prefers-reduced-motion:reduce){
+  .gq-hero__char{animation:none!important}
+}
