@@ -2878,3 +2878,35 @@
 @media (prefers-reduced-motion:reduce){
   .gq-hero__char{animation:none!important}
 }
+
+
+/* Nguyên 22/12: header desktop MỘT hàng duy nhất — logo | search |
+   Bài học/Đăng nhập | Nhập mã | Chơi ngay | sáng/tối | Menu.
+   Admin/xu/sao/hồ sơ/thú cưng gom vào modal Menu, âm thanh tạm ẩn.
+   Mọi nút cùng cao 48px, icon 34px, nhãn 15px cho đồng bộ. */
+.gq-top__row{flex-wrap:nowrap}
+.gq-searchbar--head{flex:1 1 180px;max-width:420px}
+.gq-actions{margin-left:0;gap:8px;flex:0 0 auto}
+.gq-top .gq-playbar{margin:0;gap:8px;flex-wrap:nowrap}
+.gq-top .gq-play{height:48px;min-height:48px;padding:5px 8px 5px 6px;gap:8px}
+.gq-top .gq-play__ico,.gq-top .gq-play--go .gq-play__ico{width:34px;height:34px}
+.gq-top .gq-play__lbl,.gq-top .gq-play--go .gq-play__lbl{font-size:15px}
+.gq-top .gq-play--go{padding-right:16px}
+.gq-top .gq-iconbtn{width:48px;height:48px;flex:0 0 auto}
+@media (max-width:1199px){
+  .gq-searchbar--head{max-width:300px}
+  .gq-top .gq-play__chev{display:none}
+  .gq-top .gq-play{padding-right:14px}
+  .gq-top .gq-play__lbl,.gq-top .gq-play--go .gq-play__lbl{font-size:14px}
+}
+@media (max-width:980px){
+  .gq-logo{padding:3px 8px}
+  .gq-logo__img{height:38px;max-width:112px}
+  .gq-searchbar--head{flex-basis:130px}
+  .gq-searchbar--head .gq-search{padding:9px 12px}
+  .gq-searchbar--head .gq-search input{font-size:13px}
+  .gq-top .gq-play{height:44px;min-height:44px;padding:4px 11px 4px 5px;gap:6px}
+  .gq-top .gq-play__ico,.gq-top .gq-play--go .gq-play__ico{width:30px;height:30px}
+  .gq-top .gq-play__lbl,.gq-top .gq-play--go .gq-play__lbl{font-size:13px}
+  .gq-top .gq-iconbtn{width:44px;height:44px}
+}
