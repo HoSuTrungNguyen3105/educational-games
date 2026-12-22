@@ -102,6 +102,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family
 </div>
 <script>
 const $=id=>document.getElementById(id),G=$("game");
+let ACT=1,mood=0;
 const C={
  minh:{n:"Minh",h:"#4a3526",u:"#2a2f55",s:"#e8c9a8"},
  lan:{n:"Lan",h:"#2a1c16",u:"#2d3a7a",s:"#e8c9a8"},
@@ -149,7 +150,6 @@ let ASK=null;
 const _adv=adv;adv=function(){if(boxOn&&!busy&&!typing&&qi>=Q.length-1&&ASK){const l=ASK;ASK=null;ask(l);return}_adv()};
 
 /* ---------- câu chuyện ---------- */
-let ACT=1,mood=0;
 function start(){S={f:{},log:[],taken:null,t:-899};ACT=1;mood=0;P={x:8,y:6};$("trace").textContent="Dấu vết: 0";$("obj").textContent="";phase="";
  $("title").classList.add("hide");$("end").classList.add("hide");stage("plain","sunny");clock();
  say(INTRO,()=>{phase="day";mapOn(true);objective("Đi quanh sân trường, nói chuyện với bạn bè. Nhấn E để tương tác.")})}

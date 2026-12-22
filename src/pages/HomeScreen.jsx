@@ -1808,7 +1808,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
           <button type="button" className="gq-rpg-banner" style={{ background: "linear-gradient(120deg,#4c1d95,#7c3aed 55%,#a855f7)" }} onClick={() => setStoryPickerOpen(true)} aria-label="Mở hộp chọn truyện tương tác">
             <span className="gq-rpg-banner__shade" aria-hidden="true" />
             <span className="gq-rpg-banner__body">
-              <span className="gq-rpg-banner__badge">📖 4 truyện · chọn truyện để đọc</span>
+              <span className="gq-rpg-banner__badge">📖 5 truyện · chọn truyện để đọc</span>
               <span className="gq-rpg-banner__title">Truyện Tương Tác</span>
               <span className="gq-rpg-banner__sub">Tin nhắn 23:59 · Mưa Phố Cổ · Mưa Phố Cổ 2 · Vụ Án Trang Viên Kuroda — mỗi lựa chọn mở ra một kết thúc khác!</span>
             </span>
