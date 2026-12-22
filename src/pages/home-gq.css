@@ -463,18 +463,6 @@
 }
 .gq-hero__ribbon b { color: #7a4d00; }
 .gq-hero__count { color: #e4572e; font-weight: 700; }
-/* Game đề xuất trong bong bóng chào (khách chưa đăng nhập) */
-.gq-hero__featured { margin-top: 14px; }
-.gq-hero__featured-t {
-  font-size: 13px; font-weight: 800; color: #b45309; margin-bottom: 8px;
-}
-.gq-hero__featured-grid {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
-}
-.gq-hero__featured-grid .gq-hcard { min-width: 0; }
-@media (max-width: 640px) {
-  .gq-hero__featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 .gq-hero__login {
   border: 0;
   border-radius: 999px;
@@ -2798,21 +2786,3 @@
 .gq-hero__bubble::before,.gq-hero__bubble::after{display:none!important;content:none!important}
 @media (max-width:1100px){.gq-hero__mascot,.gq-hero__char{margin-bottom:22px}}
 
-/* Nguyên 22/12: home khách — thẻ đề xuất phải co theo cột lưới.
-   Trước đây .gq-hcard giữ width cố định 208–218px trong cột ~125px
-   nên 4 thẻ chồng/cắt tên. Guest bubble nới rộng, mascot thu lại. */
-.gq-hero:has(.gq-hero__featured) .gq-hero__bubble{flex-basis:760px;max-width:calc(100vw - 430px)}
-.gq-hero:has(.gq-hero__featured) .gq-hero__mascot{width:300px}
-.gq-hero__featured-grid{grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
-.gq-hero__featured-grid .gq-hcard{width:auto!important;max-width:none;min-width:0;height:100%}
-.gq-hero__featured-grid .gq-hcard__name{display:block;overflow:visible;-webkit-line-clamp:unset;min-height:0;font-size:13.5px;overflow-wrap:anywhere}
-.gq-hero__featured-grid .gq-hcard__pills{flex-wrap:wrap;justify-content:center}
-@media (min-width:1400px){
-  .gq-hero:has(.gq-hero__featured) .gq-hero__bubble{flex-basis:820px}
-  .gq-hero:has(.gq-hero__featured) .gq-hero__mascot{width:340px}
-}
-@media (max-width:1100px){
-  .gq-hero:has(.gq-hero__featured) .gq-hero__bubble{max-width:calc(100vw - 250px)}
-  .gq-hero:has(.gq-hero__featured) .gq-hero__mascot{width:190px}
-  .gq-hero__featured-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-}

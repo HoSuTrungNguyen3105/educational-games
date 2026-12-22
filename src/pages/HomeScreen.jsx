@@ -1240,25 +1240,6 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   // Tổng số trò chơi đang chờ bé (học tập + thư giãn + nhập vai) cho câu chào.
   const gameCount = visibleGames.length + OFFLINE_GAMES.length + 1;
 
-  /* Game đề xuất trong bong bóng chào cho KHÁCH chưa đăng nhập: bốc 4 game
-     có ảnh bìa từ pool sẵn có, xoay theo ngày để mỗi hôm một bộ khác —
-     bấm là chơi ngay, không cần đăng nhập. Ưu tiên trộn online + offline. */
-  const guestFeatured = useMemo(() => {
-    if (userAuth?.user) return [];
-    const withThumb = searchPool.filter((c) => c.thumb && c.name);
-    if (!withThumb.length) return searchPool.slice(0, 4);
-    const daySeed = Math.floor(Date.now() / 86400000);
-    const picked = [];
-    const used = new Set();
-    for (let i = 0; picked.length < 4 && i < withThumb.length * 2; i++) {
-      const c = withThumb[(daySeed * 7 + i * 13) % withThumb.length];
-      if (used.has(c.key)) continue;
-      used.add(c.key);
-      picked.push(c);
-    }
-    return picked;
-  }, [searchPool, userAuth?.user]);
-
   /* Tên để gọi ở lời chào + chip hồ sơ: tên ĐẦY ĐỦ của tài khoản đang đăng
    * nhập. kidSettings.name nằm trong localStorage của MÁY, không đổi theo tài
    * khoản, nên chỉ dùng làm dự phòng — nếu không thì đăng nhập tài khoản B mà
@@ -1558,16 +1539,6 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
                 <button className="gq-hero__login" onClick={onUserLogin}>Hãy đăng nhập</button>
               )}
             </div>
-            {!userAuth?.user && guestFeatured.length > 0 && (
-              <div className="gq-hero__featured" aria-label="Trò chơi đề xuất cho bạn">
-                <p className="gq-hero__featured-t">⭐ Được các bạn nhỏ yêu thích — bấm là chơi ngay:</p>
-                <div className="gq-hero__featured-grid">
-                  {guestFeatured.map(({ key, ...card }) => (
-                    <HomeGameCard key={key} {...card} />
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
           {/* Nhân vật của chính bé (body theo bộ đồ đã lưu) đứng cạnh
               bong bóng chào — chỉ hiện khi đã đăng nhập. */}
