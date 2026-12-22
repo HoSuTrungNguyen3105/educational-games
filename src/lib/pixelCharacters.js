@@ -170,7 +170,7 @@ export const PIXEL_FACE_Y = {
   skeleton_v3: 0.422, snowman_v3: 0.399, superman_v3: 0.434, teacher_v3: 0.427,
   vampire_v3: 0.419, werewolf_v3: 0.462, witch_v3: 0.444,
   ninja_v3: 0.452, wizard_v3: 0.494, explorer_v3: 0.467, soccer_v3: 0.459,
-  anos_base_v3: 0.20, anos_demon_v3: 0.20,
+  anos_base_v3: 0.285, anos_demon_v3: 0.285,
 };
 
 /* Tâm mặt theo chiều NGANG (chỉ nhân vật đầu không nằm giữa khung —

@@ -746,14 +746,6 @@
     body_musician_01: {
       n: 'Nhạc sĩ', overlays: true, slug: 'musician', selfClothed: true, slots: HUMAN_SLOTS,
       hint: 'Áo tím, nốt nhạc vàng trên ngực, quần đen và giày trắng. Tóc dài mặc định, đổi được.'
-    },
-    body_anos_base_01: {
-      n: 'Anos Base', overlays: true, slug: 'anos-base', selfClothed: true, slots: HUMAN_SLOTS,
-      hint: 'Đồng phục học viện trắng, áo trong đen, huy hiệu thập tự, thắt lưng đen và dây xích kim loại. Tóc đen dài ôm mặt, mắt đen tròng đỏ.'
-    },
-    body_anos_demon_01: {
-      n: 'Anos Demon King', overlays: true, slug: 'anos-demon', selfClothed: true, slots: HUMAN_SLOTS,
-      hint: 'Áo choàng đen dài cổ cao, vai bạc, chi tiết trắng đỏ. Tóc đen dài ôm mặt, mắt đen tròng đỏ.'
     }
   };
 
@@ -828,15 +820,6 @@
         + '<path d="M256 220 Q248 241 257 243" stroke="#D99172" stroke-width="4" stroke-linecap="round"/>'
         + '<path d="M224 254 Q256 300 288 254 Z" fill="#4A1D3A"/>'
         + '<path d="M232 260 Q256 284 280 260 Z" fill="#FFFFFF"/>'
-    },
-    face_06: {
-      n: 'Ma vương mắt đỏ',
-      svg: '<path d="M204 186 Q224 174 244 184" stroke="#17131F" stroke-width="7" stroke-linecap="round"/>'
-        + '<path d="M268 184 Q288 174 308 186" stroke="#17131F" stroke-width="7" stroke-linecap="round"/>'
-        + '<ellipse cx="224" cy="210" rx="16" ry="20" fill="#09070D"/><ellipse cx="224" cy="211" rx="9" ry="13" fill="#D90429"/><circle cx="224" cy="211" r="4" fill="#12040A"/><circle cx="229" cy="203" r="3.5" fill="#FFFFFF"/>'
-        + '<ellipse cx="288" cy="210" rx="16" ry="20" fill="#09070D"/><ellipse cx="288" cy="211" rx="9" ry="13" fill="#D90429"/><circle cx="288" cy="211" r="4" fill="#12040A"/><circle cx="293" cy="203" r="3.5" fill="#FFFFFF"/>'
-        + '<path d="M256 220 Q249 241 257 243" stroke="#D99172" stroke-width="4" stroke-linecap="round"/>'
-        + '<path d="M240 264 Q256 270 272 262" stroke="#30213E" stroke-width="5" stroke-linecap="round" fill="none"/>'
     }
   };
 
@@ -978,14 +961,6 @@
         + '<path d="M171 156 L197 148 L193 210 C182 212 174 205 172 192 Z"/>'
         + '<path d="M341 156 L315 148 L319 210 C330 212 338 205 340 192 Z"/>'
         + '<path d="M206 96 C222 84 242 79 260 80" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" opacity="0.2"/>'
-    },
-    hair_15: {
-      n: 'Đen dài ôm mặt',
-      back: '<path d="M174 218 C142 184 148 112 190 88 C220 70 292 70 322 88 C364 112 370 184 338 218 C350 292 354 376 346 448 L306 420 L286 462 L256 424 L226 462 L206 420 L166 448 C158 376 162 292 174 218 Z"/>',
-      front: '<path d="M168 178 C160 112 194 72 240 64 L228 108 L258 70 L266 112 L296 72 C334 88 352 128 344 180 L326 142 L312 196 L292 148 L268 190 L248 146 L222 192 L204 146 L188 198 L178 144 Z"/>'
-        + '<path d="M176 170 L196 158 L192 330 L168 352 Z"/>'
-        + '<path d="M336 170 L316 158 L320 330 L344 352 Z"/>'
-        + '<path d="M202 102 C220 86 244 80 264 82" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" opacity="0.2" fill="none"/>'
     }
   };
 
@@ -3677,46 +3652,6 @@
       + '</g>';
   }
 
-  var ANOS = { white:'#F7F8FC', whiteDark:'#CBD3E2', black:'#15131D', black2:'#2A2636', silver:'#C9D2E2', silverDark:'#7E8CA3', red:'#C8102E', skinFoot:'#17131F' };
-  function anosBaseBody(sv) {
-    return costumeFrame(sv, {
-      torso: ANOS.white, arm: ANOS.white, neck: ANOS.black, leg: ANOS.white, foot: ANOS.black,
-      armDetail: '<path d="M158 424 L204 418 M308 418 L354 424" stroke="' + ANOS.black + '" stroke-width="10" stroke-linecap="round"/>'
-        + '<rect x="150" y="438" width="58" height="52" rx="22" fill="' + ANOS.black + '"/><rect x="304" y="438" width="58" height="52" rx="22" fill="' + ANOS.black + '"/>',
-      torsoDetail: '<path d="M214 322 L256 430 L298 322 L326 342 L302 500 L210 500 L186 342 Z" fill="' + ANOS.black + '"/>'
-        + '<path d="M186 330 L232 500 L210 500 L176 372 Z M326 330 L280 500 L302 500 L336 372 Z" fill="' + ANOS.white + '" stroke="' + ANOS.whiteDark + '" stroke-width="4"/>'
-        + '<path d="M214 322 L256 430 L298 322" stroke="' + ANOS.silverDark + '" stroke-width="6" fill="none"/>'
-        + '<path d="M188 486 L324 486" stroke="' + ANOS.black + '" stroke-width="18"/>'
-        + '<rect x="238" y="474" width="36" height="26" rx="5" fill="none" stroke="' + ANOS.silver + '" stroke-width="6"/>'
-        + '<path d="M206 500 C236 532 282 532 314 498" stroke="' + ANOS.silver + '" stroke-width="6" stroke-dasharray="8 6" fill="none"/>',
-      legDetail: '<path d="M214 512 L210 622 M298 512 L302 622" stroke="' + ANOS.whiteDark + '" stroke-width="6" opacity=".8"/>'
-    });
-  }
-  function anosBaseTop() {
-    return '<g><path d="M292 356 L292 392 M276 374 L308 374" stroke="' + ANOS.black + '" stroke-width="11" stroke-linecap="round"/>'
-      + '<circle cx="292" cy="374" r="24" fill="none" stroke="' + ANOS.silverDark + '" stroke-width="5"/></g>';
-  }
-  function anosDemonBack() {
-    return '<path d="M176 330 C130 430 126 570 142 674 L214 640 L256 680 L298 640 L370 674 C386 570 382 430 336 330 C300 300 212 300 176 330 Z" fill="' + ANOS.black + '" filter="url(#kidShadow)"/>'
-      + '<path d="M164 650 L206 420 M348 650 L306 420" stroke="' + ANOS.black2 + '" stroke-width="8" opacity=".8"/>';
-  }
-  function anosDemonBody(sv) {
-    return costumeFrame(sv, {
-      torso: ANOS.black, arm: ANOS.black, neck: ANOS.black2, leg: ANOS.black, foot: ANOS.black,
-      armDetail: '<path d="M150 350 L214 330 L204 386 L158 404 Z M362 350 L298 330 L308 386 L354 404 Z" fill="' + ANOS.silver + '" stroke="' + ANOS.silverDark + '" stroke-width="5"/>'
-        + '<rect x="150" y="438" width="58" height="52" rx="22" fill="' + ANOS.black2 + '"/><rect x="304" y="438" width="58" height="52" rx="22" fill="' + ANOS.black2 + '"/>',
-      torsoDetail: '<path d="M206 318 L176 252 L226 286 L256 250 L286 286 L336 252 L306 318 C286 336 226 336 206 318 Z" fill="' + ANOS.black + '" stroke="' + ANOS.silver + '" stroke-width="6"/>'
-        + '<path d="M238 330 L248 500 M274 330 L264 500" stroke="' + ANOS.white + '" stroke-width="9"/>'
-        + '<path d="M232 368 L280 368 M230 420 L282 420" stroke="' + ANOS.silver + '" stroke-width="7"/>'
-        + '<circle cx="256" cy="448" r="20" fill="' + ANOS.white + '" stroke="' + ANOS.silverDark + '" stroke-width="6"/>'
-        + '<path d="M190 486 L322 486" stroke="' + ANOS.red + '" stroke-width="10"/>',
-      legDetail: '<path d="M214 512 L210 622 M298 512 L302 622" stroke="' + ANOS.black2 + '" stroke-width="7"/>'
-    });
-  }
-  function anosDemonTop() {
-    return '<path d="M196 500 L180 650 L224 626 L244 500 Z M316 500 L332 650 L288 626 L268 500 Z" fill="' + ANOS.black + '" opacity=".96"/>';
-  }
-
   var HERO_SUITS = {
     body_rider_01: { body: riderBody, back: riderBack, top: riderTop },
     body_superman_01: { body: supermanBody, back: supermanBack, top: supermanTop },
@@ -3761,9 +3696,7 @@
     body_builder_01: { body: builderBody, back: noBack, top: builderTop },
     body_farmer_01: { body: farmerBody, back: noBack, top: farmerTop },
     body_athlete_01: { body: athleteBody, back: noBack, top: athleteTop },
-    body_musician_01: { body: musicianBody, back: noBack, top: musicianTop },
-    body_anos_base_01: { body: anosBaseBody, back: noBack, top: anosBaseTop },
-    body_anos_demon_01: { body: anosDemonBody, back: anosDemonBack, top: anosDemonTop }
+    body_musician_01: { body: musicianBody, back: noBack, top: musicianTop }
   };
 
   /** Thân không có lớp vẽ sau lưng — giữ móc rỗng để renderKid không phải rẽ nhánh. */
@@ -4503,9 +4436,7 @@
     body_builder_01: { hair: 'hair_01', hairColor: 'đen', shirt: null, dress: null, pants: null, shoes: null },
     body_farmer_01: { hair: 'hair_02', hairColor: 'đen', shirt: null, dress: null, pants: null, shoes: null },
     body_athlete_01: { hair: 'hair_03', hairColor: 'nâu', shirt: null, dress: null, pants: null, shoes: null },
-    body_musician_01: { hair: 'hair_02', hairColor: 'tím', shirt: null, dress: null, pants: null, shoes: null },
-    body_anos_base_01: { face: 'face_06', hair: 'hair_15', hairColor: 'đen', shirt: null, dress: null, pants: null, shoes: null },
-    body_anos_demon_01: { face: 'face_06', hair: 'hair_15', hairColor: 'đen', shirt: null, dress: null, pants: null, shoes: null }
+    body_musician_01: { hair: 'hair_02', hairColor: 'tím', shirt: null, dress: null, pants: null, shoes: null }
   };
 
   /** Gán thân + "diện" của thân đó, giữ da/màu tóc/kính/mũ/phụ kiện đang chọn. */

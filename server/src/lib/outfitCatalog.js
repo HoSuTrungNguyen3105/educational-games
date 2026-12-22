@@ -43,11 +43,10 @@ export const AVATAR_FIELDS = {
     "body_mermaid_01", "body_werewolf_01", "body_elf_01", "body_genie_01",
     "body_dino_01", "body_alien_01", "body_cyborg_01", "body_samurai_01",
     "body_cowboy_01", "body_artist_01", "body_scientist_01", "body_ballerina_01",
-    "body_builder_01", "body_farmer_01", "body_athlete_01", "body_musician_01",
-    "body_anos_base_01", "body_anos_demon_01"],
+    "body_builder_01", "body_farmer_01", "body_athlete_01", "body_musician_01"],
   skin: ["s1", "s2", "s3", "s4"],
-  face: ["face_01", "face_02", "face_03", "face_04", "face_05", "face_06"],
-  hair: ["hair_01", "hair_02", "hair_03", "hair_04", "hair_05", "hair_06", "hair_07", "hair_08", "hair_09", "hair_10", "hair_11", "hair_12", "hair_13", "hair_14", "hair_15"],
+  face: ["face_01", "face_02", "face_03", "face_04", "face_05"],
+  hair: ["hair_01", "hair_02", "hair_03", "hair_04", "hair_05", "hair_06", "hair_07", "hair_08", "hair_09", "hair_10", "hair_11", "hair_12", "hair_13", "hair_14"],
   hairColor: ["nâu", "đen", "vàng", "nâuSáng", "đỏ", "xanh", "tím", "bạc"],
   shirt: ["white", "red", "blue", "yellow", "green", "pink", "purple", "orange", "gi_orange", "uniform", "hoodie", "astro", "tee_star", "tee_dino", null],
   dress: ["pink", "red", "yellow", "blue", "purple", "mint", "princess", "sailor", "jean_dress", null],
@@ -135,8 +134,6 @@ export const AVATAR_BODY_SLOTS = {
   body_farmer_01: AVATAR_HUMAN_SLOTS,
   body_athlete_01: AVATAR_HUMAN_SLOTS,
   body_musician_01: AVATAR_HUMAN_SLOTS,
-  body_anos_base_01: AVATAR_HUMAN_SLOTS,
-  body_anos_demon_01: AVATAR_HUMAN_SLOTS,
 };
 
 /**
@@ -158,8 +155,7 @@ export const AVATAR_SELF_CLOTHED_BODIES = ["body_girl_01", "body_rider_01", "bod
   "body_mermaid_01", "body_werewolf_01", "body_elf_01", "body_genie_01",
   "body_dino_01", "body_alien_01", "body_cyborg_01", "body_samurai_01",
   "body_cowboy_01", "body_artist_01", "body_scientist_01", "body_ballerina_01",
-  "body_builder_01", "body_farmer_01", "body_athlete_01", "body_musician_01",
-  "body_anos_base_01", "body_anos_demon_01"];
+  "body_builder_01", "body_farmer_01", "body_athlete_01", "body_musician_01"];
 
 /** id hợp lệ cho từng trường của pet. */
 export const PET_FIELDS = {

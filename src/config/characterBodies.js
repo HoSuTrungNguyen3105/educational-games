@@ -18,8 +18,8 @@
  * dữ liệu EG_DRESSUP, sinh bởi `node scripts/export-character-bodies.mjs` —
  * script đó cũng kiểm tra catalog không trôi khỏi dữ liệu body thật).
  *
- * Nhóm: human = người/nghề nghiệp/cổ tích (29), creature = sinh vật/
- * quái vật dễ thương (11), mech = cơ khí (2). Tổng 46 body (thêm Anos Base/Demon King 22/12/2026).
+ * Nhóm: human = người/nghề nghiệp/cổ tích (27), creature = sinh vật/
+ * quái vật dễ thương (11), mech = cơ khí (2). Tổng 44 body. Anos Base/Demon King chỉ có ở 2D Bản 3 (Nguyên chốt 22/12/2026: bỏ SVG).
  */
 
 export const CHARACTER_BODIES = [
@@ -372,22 +372,6 @@ export const CHARACTER_BODIES = [
     riveFile: "/animations/characters/body_musician_01.riv",
     artboard: "CharacterArtboard", stateMachine: "MainStateMachine",
     fallbackImg: "/avatars/bodies/body_musician_01.svg",
-    supportsTurn: true,
-    compatibleSlots: ["skin", "face", "hair", "hairColor", "shirt", "dress", "pants", "shoes", "glasses", "hat", "acc"],
-  },
-  {
-    id: "body_anos_base_01", name: "Anos Base", group: "human",
-    riveFile: "/animations/characters/body_anos_base_01.riv",
-    artboard: "CharacterArtboard", stateMachine: "MainStateMachine",
-    fallbackImg: "/avatars/bodies/body_anos_base_01.svg",
-    supportsTurn: true,
-    compatibleSlots: ["skin", "face", "hair", "hairColor", "shirt", "dress", "pants", "shoes", "glasses", "hat", "acc"],
-  },
-  {
-    id: "body_anos_demon_01", name: "Anos Demon King", group: "human",
-    riveFile: "/animations/characters/body_anos_demon_01.riv",
-    artboard: "CharacterArtboard", stateMachine: "MainStateMachine",
-    fallbackImg: "/avatars/bodies/body_anos_demon_01.svg",
     supportsTurn: true,
     compatibleSlots: ["skin", "face", "hair", "hairColor", "shirt", "dress", "pants", "shoes", "glasses", "hat", "acc"],
   },
