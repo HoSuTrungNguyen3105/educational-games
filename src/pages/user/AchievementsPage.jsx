@@ -141,7 +141,7 @@ export default function AchievementsPage({ userAuth, onBack, embedded = false })
       )}
 
       {certificate && (
-        <Modal onClose={() => setCertificate(null)} wide>
+        <Modal onClose={() => setCertificate(null)} wide contentStyle={{ maxWidth: "880px" }}>
           <div className="certificate-print">
             <CertificateSheet
               studentName={userAuth.user.name || userAuth.user.username || "Bé ngoan"}
@@ -175,7 +175,7 @@ function CertificateSheet({ studentName, achievement }) {
   });
   return (
     <div
-      className="relative overflow-hidden rounded-2xl px-6 py-8 text-center sm:px-10"
+      className="certificate-sheet relative overflow-hidden rounded-2xl px-6 py-8 text-center sm:px-10"
       style={{
         background: "linear-gradient(160deg, #fffbeb 0%, #fef3c7 55%, #fde68a 100%)",
         border: "6px double #d97706",
@@ -186,23 +186,23 @@ function CertificateSheet({ studentName, achievement }) {
       <div aria-hidden className="absolute -left-6 -top-6 h-24 w-24 rounded-full bg-amber-300/40" />
       <div aria-hidden className="absolute -bottom-8 -right-8 h-28 w-28 rounded-full bg-orange-300/40" />
       <div className="relative">
-        <div className="text-5xl" aria-hidden>{achievement.icon || "🏆"}</div>
+        <div className="certificate-icon text-5xl" aria-hidden>{achievement.icon || "🏆"}</div>
         <p className="mt-2 text-[11px] font-extrabold uppercase tracking-[0.3em] text-amber-600">
           EduPlay · Lớp Học Vui
         </p>
-        <h2 className="font-display mt-1 text-3xl font-extrabold uppercase tracking-wide text-amber-700 sm:text-4xl">
+        <h2 className="certificate-title font-display mt-1 text-3xl font-extrabold uppercase tracking-wide text-amber-700 sm:text-4xl">
           Giấy khen
         </h2>
         <p className="mt-3 text-sm">Trao tặng bé</p>
-        <p className="font-display mt-1 text-2xl font-extrabold text-orange-700 sm:text-3xl">
+        <p className="certificate-name font-display mt-1 text-2xl font-extrabold text-orange-700 sm:text-3xl">
           {studentName}
         </p>
-        <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed">
+        <p className="certificate-desc mx-auto mt-3 max-w-md text-sm leading-relaxed">
           Đã xuất sắc đạt thành tựu{" "}
           <strong className="text-amber-800">“{achievement.title}”</strong>
           {achievement.desc ? <> — {achievement.desc}</> : null}
         </p>
-        <div className="mt-5 flex items-end justify-between text-xs">
+        <div className="certificate-footer mt-5 flex items-end justify-between text-xs">
           <span className="text-left">
             Ngày {today}
             <span className="mt-6 block border-t border-amber-500/60 pt-1 font-bold">EduPlay</span>

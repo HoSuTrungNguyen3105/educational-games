@@ -585,13 +585,6 @@
 }
 .gq-play--learn .gq-play__ico,
 .gq-play--learn .gq-play__chev { color: #2563eb; }
-.gq-play--cup {
-  background: #fff3d6;
-  color: #1d2e4a;
-  box-shadow: 0 6px 0 #eed9a4, 0 16px 28px rgba(217, 164, 32, 0.25);
-}
-.gq-play--cup .gq-play__ico { background: #ffe9a8; color: #d97706; }
-.gq-play--cup .gq-play__chev { color: #e8930c; }
 .gq-play--code {
   background: linear-gradient(180deg, #f472b6, #a855f7);
   color: #fff;
@@ -2392,7 +2385,7 @@
 .gq-hero__login{font-size:12px;padding:7px 13px}
 .gq-spark--1{font-size:21px}.gq-spark--2{font-size:29px}.gq-spark--3{font-size:17px}
 
-/* Playbar: 4 nút chính gọn, bóng đáy mỏng */
+/* Playbar: 3 nút chính gọn, bóng đáy mỏng */
 .gq-playbar{gap:10px;margin:-24px 0 18px}
 .gq-play{min-height:58px;gap:9px;padding:6px 9px 6px 10px}
 .gq-play__ico{width:36px;height:36px}
@@ -2402,7 +2395,6 @@
 .gq-play--go .gq-play__ico{width:40px;height:40px}
 .gq-play--go .gq-play__lbl{font-size:16.5px}
 .gq-play--learn{box-shadow:0 4px 0 #1d4ed8,0 12px 22px rgba(37,99,235,.28)}
-.gq-play--cup{box-shadow:0 4px 0 #eed9a4,0 12px 22px rgba(217,164,32,.2)}
 .gq-play--code{box-shadow:0 4px 0 #9333ea,0 12px 22px rgba(168,85,247,.28)}
 .gq-play--go{box-shadow:0 4px 0 #ea580c,0 14px 24px rgba(249,115,22,.32)}
 .gq-play:active{transform:translateY(2px)}

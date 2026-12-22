@@ -42,7 +42,6 @@ import {
   Gamepad2,
   GraduationCap,
   BookOpen,
-  Trophy,
   KeyRound,
   Sparkles,
   PartyPopper,
@@ -1536,22 +1535,15 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
               <span className="gq-play__chev" aria-hidden="true"><ChevronRight className="w-5 h-5" /></span>
             </button>
           )}
-          {/* Cúp cần tài khoản nên khách không thấy; thay bằng nút Đăng
-              nhập để hàng nút vẫn cân đối 3 nút (Nguyên 2026-12-21). */}
+          {/* Thành tích đã có trong Hồ sơ (#/profile/x-achievements) nên
+              home không để nút Cúp nữa (Nguyên 2026-12-22); khách thấy
+              Đăng nhập thay Bài học để hàng nút vẫn cân đối 3 nút. */}
           {!userAuth?.user && (
             <button className="gq-play gq-play--learn" onClick={onUserLogin}>
               <span className="gq-play__ico" aria-hidden="true"><LogIn className="w-6 h-6" /></span>
               <span className="gq-play__lbl">Đăng nhập</span>
               <span className="gq-play__chev" aria-hidden="true"><ChevronRight className="w-5 h-5" /></span>
             </button>
-          )}
-          {userAuth?.user && (
-          <button className="gq-play gq-play--cup" onClick={() => goTo("/achievements")}>
-            <span className="gq-play__ico" aria-hidden="true"><Trophy className="w-6 h-6" /></span>
-            <span className="gq-play__lbl">Cúp</span>
-            {pendingTaskCount > 0 && <span className="gq-play__dot" aria-label={`${pendingTaskCount} nhiệm vụ`} />}
-            <span className="gq-play__chev" aria-hidden="true"><ChevronRight className="w-5 h-5" /></span>
-          </button>
           )}
           <button className="gq-play gq-play--code" onClick={() => setShowCodeModal(true)}>
             <span className="gq-play__ico" aria-hidden="true"><Ticket className="w-6 h-6" /></span>
