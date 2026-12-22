@@ -13,16 +13,16 @@
   ],
   "clips": {
     "idle": {
-      "sheet": "sheets/idle_sheet_v5.svg",
+      "sheet": "sheets/jump_sheet_v3.svg",
       "sheet_size": [
-        3600,
+        4500,
         900
       ],
       "frame_size": [
         900,
         900
       ],
-      "frame_count": 4,
+      "frame_count": 1,
       "loop": true,
       "frames": [
         {
@@ -32,39 +32,12 @@
           "y": 0,
           "w": 900,
           "h": 900,
-          "duration_ms": 200
-        },
-        {
-          "name": "idle_1",
-          "file": "frames/idle/idle_1.png",
-          "x": 900,
-          "y": 0,
-          "w": 900,
-          "h": 900,
-          "duration_ms": 180
-        },
-        {
-          "name": "idle_2",
-          "file": "frames/idle/idle_2.png",
-          "x": 1800,
-          "y": 0,
-          "w": 900,
-          "h": 900,
-          "duration_ms": 150
-        },
-        {
-          "name": "idle_3",
-          "file": "frames/idle/idle_3.png",
-          "x": 2700,
-          "y": 0,
-          "w": 900,
-          "h": 900,
-          "duration_ms": 180
+          "duration_ms": 800
         }
       ]
     },
     "walk": {
-      "sheet": "sheets/walk_sheet_v5.svg",
+      "sheet": "sheets/walk_sheet_v3.svg",
       "sheet_size": [
         3600,
         900
@@ -115,7 +88,7 @@
       ]
     },
     "jump": {
-      "sheet": "sheets/jump_sheet_v5.svg",
+      "sheet": "sheets/jump_sheet_v3.svg",
       "sheet_size": [
         4500,
         900
