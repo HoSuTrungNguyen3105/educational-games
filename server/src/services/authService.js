@@ -7,6 +7,7 @@ import { config } from "../config.js";
 import { REDEEM_ACHIEVEMENTS, findRedeemAchievement } from "../config/redeemCatalog.js";
 import { normalizeAgeCode, normalizeGender } from "../config/ageCodes.js";
 import { sanitizeAvatar, sanitizePet, compactOutfit } from "../lib/outfitCatalog.js";
+import { getRolePermissionsCached } from "./permissionService.js";
 
 import { uid } from "../utils/id.js";
 
@@ -281,6 +282,16 @@ export async function updateProfile(userId, { name, email, password, currentPass
   const cleanPet = pet === undefined ? undefined : sanitizePet(pet);
   if (avatar !== undefined) {
     if (!cleanAvatar) throw new Error("Bộ đồ avatar không hợp lệ");
+    // Anos Base/Demon King (mã 146/147) chỉ lưu được khi vai trò có
+    // avatar_anos.view — kiểm ở server, không tin client đã ẩn thẻ.
+    if (cleanAvatar.c === 146 || cleanAvatar.c === 147) {
+      const permissions = await getRolePermissionsCached(user.role).catch(() => []);
+      if (!permissions.includes("avatar_anos.view") && !permissions.includes("*")) {
+        const err = new Error("Bạn chưa có quyền avatar_anos.view để chọn nhân vật Anos");
+        err.status = 403;
+        throw err;
+      }
+    }
     updates.avatar = { ...cleanAvatar, updatedAt: now };
   }
   if (pet !== undefined) {

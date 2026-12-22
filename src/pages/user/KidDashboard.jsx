@@ -19,6 +19,7 @@
 // nên không bao giờ có hai thanh điều hướng cùng lúc.
 import { Apple, ArrowLeft, CircleX, Home, Share2, Activity, Bell } from "lucide-react";
 import { navigate } from "../../lib/router.js";
+import { hasUserPermission } from "../../config/roles.js";
 import { useKidSettings } from "../../lib/kidSettings.js";
 import BottomNav from "../../components/BottomNav.jsx";
 import useChatUnread from "../../hooks/useChatUnread.js";
@@ -351,6 +352,10 @@ export default function KidDashboard({ userAuth, onLogout, onUserLogin, showToas
           <DressUpCustomizer
             kind={customizer}
             initial={outfit[customizer].value}
+            canViewAnos={hasUserPermission(
+              { role: profile?.role || userAuth?.user?.role, permissions: profile?.permissions || userAuth?.user?.permissions },
+              "avatar_anos.view"
+            )}
             onSave={handleSaveOutfit}
             onClose={() => setCustomizer(null)}
           />

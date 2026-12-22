@@ -74,6 +74,8 @@ export const AUDIT = {
   ROLE_UPDATE: "role.update",
   ROLE_DELETE: "role.delete",
   PERMISSION_ALL: "role.all_permissions",
+  PERMISSION_CREATE: "permission.create",
+  PERMISSION_UPDATE: "permission.update",
   ROLE_PERMISSIONS_GRANT: "role.permissions.grant",
   ROLE_PERMISSIONS_SYNC: "role.permissions.sync",
   ROLE_PERMISSIONS_REVOKE: "role.permissions.revoke",

@@ -135,7 +135,7 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
            Lỗi tải thì rơi về sprite như cũ. */
         <div className="flex h-full w-full items-end justify-center">
           <img
-            src={`${import.meta.env.BASE_URL}avatars/avatar_home/${heroFile}.${heroExt}`}
+            src={`${import.meta.env.BASE_URL}avatars/avatar_home/${heroFile}.${heroExt}${heroFile !== spriteId ? "?v=20261222-clean1" : ""}`}
             alt={name}
             draggable={false}
             onError={() => setHeroExt((e) => (e === "png" ? "svg" : null))}

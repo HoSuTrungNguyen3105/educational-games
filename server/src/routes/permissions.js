@@ -9,6 +9,8 @@ import {
   getUserCounts,
   listPermissionsPaged,
   seedAllAccessPermissions,
+  createPermission,
+  updatePermission,
 } from "../services/permissionService.js";
 import { sendSuccess, sendCreated, sendNoContent, sendError, buildPagination } from "../utils/response.js";
 import { respondWithRange, respondWithPagedRange } from "../utils/rangeList.js";
@@ -47,6 +49,32 @@ router.get("/", requireRoles("admin", "teacher"), async (req, res, next) => {
     next(e);
   }
 });
+
+// POST /api/permissions — admin tạo quyền hạn mới.
+router.post("/", requireRoles("admin"), async (req, res, next) => {
+  try {
+    const permission = await createPermission(req.body || {});
+    audit({ req, action: AUDIT.PERMISSION_CREATE, target: permission.slug, message: `Tạo quyền "${permission.name_vi}" (${permission.slug})` }).catch(() => {});
+    sendCreated(res, permission, "Đã tạo quyền hạn");
+  } catch (e) {
+    if (e.statusCode) return sendError(res, e.message, e.statusCode);
+    next(e);
+  }
+});
+
+// PUT/PATCH /api/permissions/:id — admin cập nhật tên/mô-đun (slug giữ nguyên).
+async function handleUpdatePermission(req, res, next) {
+  try {
+    const permission = await updatePermission(req.params.id, req.body || {});
+    audit({ req, action: AUDIT.PERMISSION_UPDATE, target: permission.slug, message: `Cập nhật quyền "${permission.name_vi}" (${permission.slug})` }).catch(() => {});
+    sendSuccess(res, permission, "Đã cập nhật quyền hạn");
+  } catch (e) {
+    if (e.statusCode) return sendError(res, e.message, e.statusCode);
+    next(e);
+  }
+}
+router.put("/:id", requireRoles("admin"), handleUpdatePermission);
+router.patch("/:id", requireRoles("admin"), handleUpdatePermission);
 
 // POST /api/permissions/all — admin tạo/seed các quyền `<module>_all` (toàn
 // quyền, chỉ admin tổng có) vào collection `permissions`. Chạy lại không sao cả
