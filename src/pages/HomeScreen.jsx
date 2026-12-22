@@ -1400,6 +1400,9 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
         {/* ─────────── HEADER ─────────── */}
         <header className="gq-top">
           <div className="gq-top__row">
+            {/* Trái: logo + search. Phải: cụm Admin/Xu/Sao/pet/profile/
+                sáng tối/Menu — hai phía cân đối hai mép header. */}
+            <div className="gq-top__left">
             <div className="gq-logo">
               <img
                 className="gq-logo__img"
@@ -1436,6 +1439,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
                   </button>
                 )}
               </label>
+            </div>
             </div>
 
             {/* Header (Nguyên 22/12 sửa lại): Admin/Xu/Sao/pet/profile trả
