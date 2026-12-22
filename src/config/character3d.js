@@ -7,9 +7,9 @@
  * (body_01 -> body, body_girl_01 -> body-girl,
  *  body_ghost_halloween_01 -> body-ghost-halloween).
  *
- * Catalog có 44 body nhưng thư mục body/ chỉ có 39 file GLB:
+ * Catalog có 46 body nhưng thư mục body/ chỉ có 39 file GLB:
  * Phù thủy (body_witch_01), Thợ xây (body_builder_01), Nông dân
- * (body_farmer_01), Vận động viên (body_athlete_01) và Nhạc sĩ
+ * (body_farmer_01), Vận động viên (body_athlete_01) và Nhạc sĩ, Anos Base và Anos Demon King
  * (body_musician_01) CHƯA có mô hình 3D. Trước đây code vẫn suy slug
  * cho cả 5 thân này nên trình duyệt gọi body-farmer.glb… trên cả
  * raw lẫn jsDelivr và nhận 404 lặp lại mỗi lần mở xem thử 3D.

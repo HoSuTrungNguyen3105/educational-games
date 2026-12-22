@@ -132,6 +132,8 @@ export const PIXEL_CHARACTERS = [
   localSprite2d("wizard_v3", "Pháp sư", "avatar"),
   localSprite2d("explorer_v3", "Thám hiểm", "avatar"),
   localSprite2d("soccer_v3", "Cầu thủ", "avatar"),
+  localSprite2d("anos_base_v3", "Anos Base", "avatar"),
+  localSprite2d("anos_demon_v3", "Anos Demon King", "avatar"),
   sprite2d("astrobun", "Thỏ Vũ Trụ", "pet"),
   sprite2d("cat", "Mèo", "pet"),
   sprite2d("dog", "Chó", "pet"),
@@ -168,6 +170,7 @@ export const PIXEL_FACE_Y = {
   skeleton_v3: 0.422, snowman_v3: 0.399, superman_v3: 0.434, teacher_v3: 0.427,
   vampire_v3: 0.419, werewolf_v3: 0.462, witch_v3: 0.444,
   ninja_v3: 0.452, wizard_v3: 0.494, explorer_v3: 0.467, soccer_v3: 0.459,
+  anos_base_v3: 0.20, anos_demon_v3: 0.20,
 };
 
 /* Tâm mặt theo chiều NGANG (chỉ nhân vật đầu không nằm giữa khung —
@@ -184,7 +187,7 @@ export const PIXEL_FACE_X = {
  * độ (0 = 2D hiện tại, 1 = 2D Bản 3). Người dùng mở API ra chỉ thấy số,
  * chỉ dev tra bảng này mới hiểu. Mã gán CỐ ĐỊNH theo nhân vật — thêm
  * nhân vật mới thì cấp mã tiếp theo của dải, TUYỆT ĐỐI không đổi mã cũ:
- *   1 = Sao Vàng · 101–145 = avatar Bản 3 · 201–213 = pet Bản 3.
+ *   1 = Sao Vàng · 101–147 = avatar Bản 3 · 201–213 = pet Bản 3.
  * Bảng phía server (`CHARACTER_CODES` trong server/src/lib/
  * outfitCatalog.js) phải khớp từng dòng với bảng này. */
 export const PIXEL_CHARACTER_CODES = {
@@ -201,6 +204,7 @@ export const PIXEL_CHARACTER_CODES = {
   superman_v3: 137, teacher_v3: 138, vampire_v3: 139, werewolf_v3: 140,
   witch_v3: 141,
   ninja_v3: 142, wizard_v3: 143, explorer_v3: 144, soccer_v3: 145,
+  anos_base_v3: 146, anos_demon_v3: 147,
   astrobun: 201, cat: 202, dog: 203, dracat: 204, dragon: 205,
   fox: 206, hamster: 207, jelly: 208, kitsune: 209, nebula: 210,
   panda: 211, rabbit: 212, slime: 213,

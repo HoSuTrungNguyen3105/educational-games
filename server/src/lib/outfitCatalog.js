@@ -43,10 +43,11 @@ export const AVATAR_FIELDS = {
     "body_mermaid_01", "body_werewolf_01", "body_elf_01", "body_genie_01",
     "body_dino_01", "body_alien_01", "body_cyborg_01", "body_samurai_01",
     "body_cowboy_01", "body_artist_01", "body_scientist_01", "body_ballerina_01",
-    "body_builder_01", "body_farmer_01", "body_athlete_01", "body_musician_01"],
+    "body_builder_01", "body_farmer_01", "body_athlete_01", "body_musician_01",
+    "body_anos_base_01", "body_anos_demon_01"],
   skin: ["s1", "s2", "s3", "s4"],
-  face: ["face_01", "face_02", "face_03", "face_04", "face_05"],
-  hair: ["hair_01", "hair_02", "hair_03", "hair_04", "hair_05", "hair_06", "hair_07", "hair_08", "hair_09", "hair_10", "hair_11", "hair_12", "hair_13", "hair_14"],
+  face: ["face_01", "face_02", "face_03", "face_04", "face_05", "face_06"],
+  hair: ["hair_01", "hair_02", "hair_03", "hair_04", "hair_05", "hair_06", "hair_07", "hair_08", "hair_09", "hair_10", "hair_11", "hair_12", "hair_13", "hair_14", "hair_15"],
   hairColor: ["nâu", "đen", "vàng", "nâuSáng", "đỏ", "xanh", "tím", "bạc"],
   shirt: ["white", "red", "blue", "yellow", "green", "pink", "purple", "orange", "gi_orange", "uniform", "hoodie", "astro", "tee_star", "tee_dino", null],
   dress: ["pink", "red", "yellow", "blue", "purple", "mint", "princess", "sailor", "jean_dress", null],
@@ -134,6 +135,8 @@ export const AVATAR_BODY_SLOTS = {
   body_farmer_01: AVATAR_HUMAN_SLOTS,
   body_athlete_01: AVATAR_HUMAN_SLOTS,
   body_musician_01: AVATAR_HUMAN_SLOTS,
+  body_anos_base_01: AVATAR_HUMAN_SLOTS,
+  body_anos_demon_01: AVATAR_HUMAN_SLOTS,
 };
 
 /**
@@ -155,7 +158,8 @@ export const AVATAR_SELF_CLOTHED_BODIES = ["body_girl_01", "body_rider_01", "bod
   "body_mermaid_01", "body_werewolf_01", "body_elf_01", "body_genie_01",
   "body_dino_01", "body_alien_01", "body_cyborg_01", "body_samurai_01",
   "body_cowboy_01", "body_artist_01", "body_scientist_01", "body_ballerina_01",
-  "body_builder_01", "body_farmer_01", "body_athlete_01", "body_musician_01"];
+  "body_builder_01", "body_farmer_01", "body_athlete_01", "body_musician_01",
+  "body_anos_base_01", "body_anos_demon_01"];
 
 /** id hợp lệ cho từng trường của pet. */
 export const PET_FIELDS = {
@@ -254,7 +258,7 @@ export function compactOutfit(clean, updatedAt) {
  * `PIXEL_CHARACTER_CODES` phía client (src/lib/pixelCharacters.js) —
  * hai bảng phải khớp từng dòng. Mã gán cố định theo nhân vật, thêm
  * nhân vật mới thì cấp mã tiếp theo của dải, không đổi mã cũ:
- *   1 = Sao Vàng · 101–145 = avatar Bản 3 · 201–213 = pet Bản 3. */
+ *   1 = Sao Vàng · 101–147 = avatar Bản 3 · 201–213 = pet Bản 3. */
 export const CHARACTER_CODES = {
   star_mascot: 1,
   "01_v3": 103, girl_v3: 104,
@@ -269,6 +273,7 @@ export const CHARACTER_CODES = {
   superman_v3: 137, teacher_v3: 138, vampire_v3: 139, werewolf_v3: 140,
   witch_v3: 141,
   ninja_v3: 142, wizard_v3: 143, explorer_v3: 144, soccer_v3: 145,
+  anos_base_v3: 146, anos_demon_v3: 147,
   astrobun: 201, cat: 202, dog: 203, dracat: 204, dragon: 205,
   fox: 206, hamster: 207, jelly: 208, kitsune: 209, nebula: 210,
   panda: 211, rabbit: 212, slime: 213,
