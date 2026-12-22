@@ -69,7 +69,7 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
   const [mood, setMood] = useState("wave");
   /* Anos hero làm lại 22/12: file v4 (tạo mới nguyên nhân vật, pose tay
    * ma thuật) — đổi tên file để phá cache ảnh v3 cũ. */
-  const heroFile = { anos_base_v3: "anos_base_v4", anos_demon_v3: "anos_demon_v4" }[spriteId] || spriteId;
+  const heroFile = { anos_base_v3: "anos_base_v5", anos_demon_v3: "anos_demon_v5" }[spriteId] || spriteId;
   const [heroExt, setHeroExt] = useState("png"); // png -> svg (nhân vật mới bọc svg) -> sprite
   const [clip, setClip] = useState("idle");
   const [greeting, setGreeting] = useState(false);
