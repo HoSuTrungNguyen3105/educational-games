@@ -63,7 +63,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8}
 .fl{animation:fl .5s}@keyframes fl{0%{opacity:.9}30%{opacity:.6;background:#b3262e}100%{opacity:0}}
 .shake{animation:sk .5s}@keyframes sk{20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(4px,5px)}}
-#castBtn{position:absolute;top:calc(34px + env(safe-area-inset-top,0px));right:12px;z-index:7;font:inherit;font-size:13px;color:var(--ink);background:rgba(10,9,12,.88);border:1px solid var(--line);padding:7px 10px;cursor:pointer}
+#saveBtn{position:absolute;top:calc(34px + env(safe-area-inset-top,0px));right:104px;z-index:7;font:inherit;font-size:13px;color:var(--ink);background:rgba(10,9,12,.88);border:1px solid #5b8a72;padding:7px 10px;cursor:pointer}#castBtn{position:absolute;top:calc(34px + env(safe-area-inset-top,0px));right:12px;z-index:7;font:inherit;font-size:13px;color:var(--ink);background:rgba(10,9,12,.88);border:1px solid var(--line);padding:7px 10px;cursor:pointer}
 #castBtn:hover,#castBtn:focus-visible{border-color:var(--blood);outline:none}
 #cast{position:absolute;top:calc(74px + env(safe-area-inset-top,0px));right:12px;bottom:calc(32% + env(safe-area-inset-bottom,0px));z-index:6;width:196px;overflow-y:auto;background:rgba(10,9,12,.88);border:1px solid var(--line);padding:10px;scrollbar-width:thin}
 #cast h2{font-size:14px;margin:0 0 8px;color:#d8c9a4;letter-spacing:.04em}
@@ -87,7 +87,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family
  <div id="clock"></div><div id="obj"></div><div id="trace"></div>
  <div id="flash"></div>
  <div id="toast"><b>SỰ KIỆN</b><span id="tt"></span></div>
- <button id="castBtn" type="button" aria-expanded="false" aria-controls="cast">Nhân vật</button><aside id="cast" aria-label="Bảng nhân vật"><h2>Nhân vật</h2><div id="castList"></div></aside>
+ <button id="saveBtn" type="button">💾 Save</button><button id="castBtn" type="button" aria-expanded="false" aria-controls="cast">Nhân vật</button><aside id="cast" aria-label="Bảng nhân vật"><h2>Nhân vật</h2><div id="castList"></div></aside>
  <div id="ch"></div>
  <div id="box" class="hide"><div id="pt" class="hide"></div><div id="bt"><div id="who"></div><div id="txt"></div></div><span id="next"></span></div>
  <div id="hint">Enter / chạm: tiếp · Ctrl: bỏ qua · Mũi tên/WASD: đi · E: tương tác</div>
@@ -95,7 +95,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family
  <div id="title">
   <h1>Tin nhắn 23:59</h1>
   <p>Một ngày hội cuối cấp rực nắng. Một đêm không ai quên được. Và một chiếc bình xịt chưa kịp trao.</p>
-  <button class="btn" id="start">Bắt đầu</button>
+  <button class="btn" id="start">Bắt đầu</button><button class="btn hide" id="continue">Continue — chơi tiếp chỗ đã Save</button>
   <p style="font-size:13px">Đi lại trong trường bằng mũi tên hoặc WASD, nhấn E để tương tác. Không có đáp án đúng hay sai: mỗi lựa chọn đều để lại dấu vết.</p>
  </div>
  <div id="end" class="hide"><h2 id="eh"></h2><p id="et"></p><ul id="log"></ul><button class="btn" id="again">Chơi lại và chọn khác</button></div>
@@ -150,7 +150,7 @@ let ASK=null;
 const _adv=adv;adv=function(){if(boxOn&&!busy&&!typing&&qi>=Q.length-1&&ASK){const l=ASK;ASK=null;ask(l);return}_adv()};
 
 /* ---------- câu chuyện ---------- */
-function start(){S={f:{},log:[],taken:null,t:-899};ACT=1;mood=0;P={x:8,y:6};$("trace").textContent="Dấu vết: 0";$("obj").textContent="";phase="";
+function start(){S={f:{},log:[],taken:null,t:-899};ACT=1;mood=0;P={x:8,y:6};checkpoint={name:"start",args:[]};checkpointSnap=snapSave();$("trace").textContent="Dấu vết: 0";$("obj").textContent="";phase="";
  $("title").classList.add("hide");$("end").classList.add("hide");stage("plain","sunny");clock();
  say(INTRO,()=>{phase="day";mapOn(true);objective("Đi quanh sân trường, nói chuyện với bạn bè. Nhấn E để tương tác.")})}
 const INTRO=[
@@ -267,6 +267,29 @@ document.addEventListener("keyup",e=>{if(e.key==="Control"){clearInterval(ctl);c
 function ASK_PENDING(){return !!ASK&&qi>=Q.length-1}
 let hold;document.querySelectorAll("#pad button").forEach(b=>{b.addEventListener("pointerdown",e=>{e.preventDefault();key(b.dataset.k);if(b.dataset.k!=="e")hold=setInterval(()=>key(b.dataset.k),170)});["pointerup","pointerleave","pointercancel"].forEach(t=>b.addEventListener(t,()=>clearInterval(hold)))});
 $("box").onclick=()=>adv();
+
+/* ===== Save / Continue ===== */
+const SAVE_KEY="eduplay:tin-nhan-2359:save:v1";
+let checkpoint=null,checkpointSnap=null;
+function cloneSave(x){return x?JSON.parse(JSON.stringify(x)):null}
+function snapSave(){return S?{S:cloneSave(S),ACT,mood,P:cloneSave(P),phase,obj:$("obj").textContent}:null}
+function markCheckpoint(name,args){if(S){checkpoint={name,args:args||[]};checkpointSnap=snapSave()}}
+const CHECKPOINTS={start,talk1,act1,act2,glitch,phoneScene,gateScene,hallScene,hide,act,finalScene,ending};
+for(const name of Object.keys(CHECKPOINTS)){const fn=CHECKPOINTS[name];CHECKPOINTS[name]=function(...args){if(name!=="start")markCheckpoint(name,args);return fn(...args)}}
+talk1=CHECKPOINTS.talk1;act1=CHECKPOINTS.act1;act2=CHECKPOINTS.act2;glitch=CHECKPOINTS.glitch;phoneScene=CHECKPOINTS.phoneScene;gateScene=CHECKPOINTS.gateScene;hallScene=CHECKPOINTS.hallScene;hide=CHECKPOINTS.hide;act=CHECKPOINTS.act;finalScene=CHECKPOINTS.finalScene;ending=CHECKPOINTS.ending;
+function readSave(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");return d&&d.checkpoint&&CHECKPOINTS[d.checkpoint.name]?d:null}catch(e){return null}}
+function refreshContinue(){$("continue").classList.toggle("hide",!readSave())}
+$("saveBtn").onclick=e=>{e.stopPropagation();if(!S||!checkpoint){$("saveBtn").textContent="Chưa có chỗ để Save";return}
+ const data={v:1,checkpoint,snap:cloneSave(checkpointSnap),current:snapSave(),qi,ask:!!document.querySelector("#ch button"),boxOn,mapOn:on,savedAt:Date.now()};
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify(data));$("saveBtn").textContent="Đã Save ✓";refreshContinue()}catch(err){$("saveBtn").textContent="Save lỗi"}
+ setTimeout(()=>$("saveBtn").textContent="💾 Save",1800)};
+$("continue").onclick=()=>{const d=readSave();if(!d)return refreshContinue();
+ const snap=cloneSave(d.snap);S=snap.S;ACT=snap.ACT;mood=snap.mood;P=snap.P;phase=snap.phase;ASK=null;busy=false;$("ch").innerHTML="";
+ $("title").classList.add("hide");$("end").classList.add("hide");$("trace").textContent="Dấu vết: "+S.log.length;clock();
+ CHECKPOINTS[d.checkpoint.name](...(d.checkpoint.args||[]));
+ if(d.mapOn&&!d.boxOn){const c=cloneSave(d.current);S=c.S;ACT=c.ACT;mood=c.mood;P=c.P;phase=c.phase;boxOn=false;$("box").classList.add("hide");$("ch").innerHTML="";mapOn(true);objective(c.obj||"");clock();$("trace").textContent="Dấu vết: "+S.log.length;return}
+ if(Q.length){qi=Math.max(0,Math.min(d.qi||0,Q.length-1));show();fin();if(d.ask)adv()}};
+refreshContinue();
 $("start").onclick=start;$("again").onclick=start;
 </script>
 </body>

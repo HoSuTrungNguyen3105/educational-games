@@ -2,8 +2,10 @@
 <html lang="vi"><head><meta charset="utf-8">
 <title>Đêm Tìm Mảnh Ghép – Trinh thám kinh dị</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}html,body{height:100%;margin:0;background:#07080d;color:#ece5d3;font-family:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:#07080d;color:#ece5d3;font-family:'Be Vietnam Pro',system-ui,sans-serif}
 #game{position:relative;height:100%;max-width:1080px;margin:auto;overflow:hidden;background:#0b0d16}
 #bg{position:absolute;inset:0;transition:background 1s}
 #bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 38%,transparent 30%,rgba(0,0,0,.88) 100%)}
@@ -21,7 +23,7 @@
 #shadow.on{opacity:.82}
 #hud{position:absolute;top:12px;left:14px;right:14px;z-index:8;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .pill{background:rgba(5,7,14,.82);border:1px solid #5b536d;padding:7px 11px;border-radius:999px;font-size:13px}
-#castBtn{margin-left:auto;font:inherit;color:#ece5d3;background:rgba(5,7,14,.88);border:1px solid #8a5a6a;padding:8px 13px;border-radius:999px;cursor:pointer}
+#saveBtn{margin-left:auto;font:inherit;color:#ece5d3;background:rgba(5,7,14,.88);border:1px solid #5b8a72;padding:8px 13px;border-radius:999px;cursor:pointer}#castBtn{font:inherit;color:#ece5d3;background:rgba(5,7,14,.88);border:1px solid #8a5a6a;padding:8px 13px;border-radius:999px;cursor:pointer}
 #cast{position:absolute;top:58px;right:12px;bottom:34%;z-index:7;width:205px;overflow:auto;background:rgba(7,8,15,.9);border:1px solid #5b536d;padding:11px}
 #cast h2{font-size:14px;margin:0 0 8px;color:#f0d9a8}.row{display:flex;gap:9px;align-items:center;padding:6px;border-left:3px solid var(--c)}
 .row.on{background:rgba(160,60,80,.22)}.ava{flex:none;width:40px;height:40px;border:2px solid var(--c);border-radius:50%;display:grid;place-items:center;font-size:21px;background:#1b1e2e}
@@ -35,7 +37,7 @@
 #ch button:hover,#ch button:focus-visible{border-color:#c65a72;outline:none;background:#1d1119}
 #ch button:disabled{color:#6d675c;cursor:not-allowed;border-style:dashed}
 #title,#end{position:absolute;inset:0;z-index:10;background:radial-gradient(ellipse at 50% 35%,#1a2140,#05060b 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px}
-#title h1{font-size:clamp(38px,8vw,74px);margin:0;text-shadow:0 0 34px rgba(150,90,200,.55)}
+#title h1{font-family:'Playfair Display',serif;font-size:clamp(38px,8vw,74px);margin:0;text-shadow:0 0 34px rgba(150,90,200,.55)}
 #title p,#end p{color:#bdb6a4;max-width:54ch;line-height:1.7;margin:0}
 .btn{font:inherit;font-size:17px;color:#fff;background:#5b2a4a;border:1px solid #c65a72;padding:12px 34px;cursor:pointer;border-radius:999px}
 .btn:hover,.btn:focus-visible{background:#8a3555;outline:none}.hide{display:none!important}
@@ -44,13 +46,13 @@
 </style></head><body>
 <div id="game">
  <div id="bg" class="school"></div><div id="moon"></div><div id="shadow"><i></i><i></i></div>
- <div id="hud"><span class="pill" id="clock">21:00</span><span class="pill" id="clues">Manh mối: 0</span><span class="pill" id="courage">Can đảm: 3</span><button id="castBtn" type="button" aria-expanded="false">Nhân vật</button></div>
+ <div id="hud"><span class="pill" id="clock">21:00</span><span class="pill" id="clues">Manh mối: 0</span><span class="pill" id="courage">Can đảm: 3</span><button id="saveBtn" type="button">💾 Save</button><button id="castBtn" type="button" aria-expanded="false">Nhân vật</button></div>
  <aside id="cast" aria-label="Bảng nhân vật"><h2>Nhân vật</h2><div id="castList"></div></aside>
  <div id="ch"></div>
  <div id="box" class="hide"><div id="who"></div><div id="txt"></div><span id="next"></span></div>
  <div id="title"><h1>Đêm Tìm Mảnh Ghép</h1>
   <p>Một bức tranh lớp học bị xé thành năm mảnh trong đêm hội trường. Trước khi trời sáng, nhóm bạn phải tìm đủ mảnh ghép, giải mã những lời nhắn lạ và tránh bóng người luôn đứng ở cuối hành lang.</p>
-  <button class="btn" id="start" type="button">Bắt đầu</button>
+  <button class="btn" id="start" type="button">Bắt đầu</button><button class="btn hide" id="continue" type="button">Continue — chơi tiếp chỗ đã Save</button>
   <p style="font-size:13px">Truyện trinh thám kinh dị nhẹ: không máu me, tập trung suy luận, lựa chọn và lòng can đảm.</p></div>
  <div id="end" class="hide"><h2 id="eh"></h2><p id="et"></p><ul id="log"></ul><button class="btn" id="again" type="button">Chơi lại</button></div>
 </div>
@@ -86,14 +88,23 @@ function sayAsk(lines,list){say(lines,null);ASK=list}
 $("box").onclick=adv;
 document.addEventListener("keydown",e=>{if((e.code==="Space"||e.code==="Enter")&&document.activeElement.tagName!=="BUTTON"){e.preventDefault();adv()}});
 
-function start(){S={clues:[],log:[],courage:3,clock:"21:00",pieces:0};ASK=null;
+function start(){S={clues:[],log:[],courage:3,clock:"21:00",pieces:0};ASK=null;checkpoint="start";checkpointState=cloneSave(S);
  $("title").classList.add("hide");$("end").classList.add("hide");scene("school","21:00",false);
  sayAsk([
-  ["","Đêm hội trường kết thúc lúc 21 giờ. Bức tranh 'Lớp mình dưới nắng' của Hà vừa được treo ở sảnh thì đèn vụt tắt."],
-  ["Hà","Khi đèn sáng lại... bức tranh bị xé mất năm mảnh. Chỉ còn khung trống và một dấu chân ướt."],
-  ["Chi","Mặt sau khung có dòng chữ: 'Muốn tranh nguyên vẹn, hãy tìm từng mảnh trước khi chuông sáng reo.'"],
-  ["Bình","Nghe như trò đùa của ai đó. Nhưng sao hành lang lại lạnh thế này?"],
-  ["An","Chia nhau kiểm tra. Mình bắt đầu từ đâu?"]],
+  ["","Câu chuyện bắt đầu vào buổi tối cuối năm học. Trường tổ chức đêm hội, đèn lồng treo khắp sân và mọi lớp đều trưng bày một tác phẩm của mình."],
+  ["","Nhóm bạn của An gồm năm người: An thích suy luận, Bình hay đùa, Chi nhớ mọi ngóc ngách trong thư viện, Dũng gan dạ, còn Hà là người vẽ bức tranh của lớp."],
+  ["Hà","Bức tranh 'Lớp mình dưới nắng' mình vẽ cả tháng mới xong. Sáng mai nó sẽ được gửi đi dự thi."],
+  ["An","Vậy tối nay bọn mình phải giữ nó thật cẩn thận. Treo ở sảnh xong, cả nhóm cùng chụp một tấm ảnh nhé."],
+  ["","Đúng 21 giờ, khi mọi người đang vỗ tay, toàn bộ đèn trong trường vụt tắt. Trong bóng tối chỉ còn tiếng gió và một tiếng giấy bị xé rất khẽ."],
+  ["Bình","Ai tắt đèn vậy? Đừng nói là trường chuẩn bị trò bất ngờ nhé..."],
+  ["","Ba mươi giây sau, đèn sáng trở lại. Bức tranh vẫn còn khung, nhưng phần giấy bên trong đã bị xé thành năm mảnh và biến mất."],
+  ["Hà","Không thể nào... Khi đèn tắt, mình vẫn đứng ngay cạnh bức tranh mà."],
+  ["Chi","Khoan đã. Sau khung tranh có một dòng chữ mới: 'Muốn tranh nguyên vẹn, hãy tìm đủ năm mảnh trước khi chuông sáng reo.'"],
+  ["Dũng","Vậy là có người cố ý giấu tranh. Nhưng vì sao lại hẹn trước khi trời sáng?"],
+  ["An","Bình tĩnh. Mục tiêu của bọn mình rất rõ: tìm năm mảnh tranh, ghi lại manh mối và tìm ra ai đã làm chuyện này."],
+  ["","Trên sàn, một dấu chân ướt dẫn từ sảnh về phía hành lang tầng hai. Ngoài ra, phòng mỹ thuật và thư viện đều là nơi có thể bắt đầu kiểm tra."],
+  ["Chi","Mình đề nghị chọn một nơi trước, kiểm tra thật kỹ rồi mới đi tiếp. Đừng chia nhỏ nhóm trong lúc chưa biết chuyện gì đang xảy ra."],
+  ["An","Được. Bọn mình bắt đầu từ đâu?"]],
  [["Phòng mỹ thuật — nơi Hà vẽ tranh",artRoom],["Thư viện — Chi biết mọi kệ sách",library],["Hành lang tầng hai — nơi có dấu chân ướt",hallway]])}
 function piece(n){S.pieces++;S.log.push("Tìm thấy mảnh ghép "+n+" ("+S.pieces+"/5)")}
 function artRoom(){scene("library","21:40",false);
@@ -178,5 +189,25 @@ function ending(kind){piece(5);scene("dawn","05:30",false);
       ["","Chuông sáng reo. Hành lang lại bình thường, chỉ còn vệt nắng đầu tiên trên khung tranh."]],
   ()=>{$("eh").textContent=E[0];$("et").textContent=E[1]+" Manh mối đã tìm: "+S.clues.length+". Can đảm còn lại: "+S.courage+"/3.";
        $("log").innerHTML=S.log.map(x=>"<li>"+x+"</li>").join("");$("end").classList.remove("hide")})}
+
+/* ===== Save / Continue ===== */
+const SAVE_KEY="eduplay:dem-tim-manh-ghep:save:v1";
+let checkpoint=null,checkpointState=null;
+const CHECKPOINTS={start,artRoom,library,hallway,afterFirst,music,lab,wrongCode,rightCode,roof,storage,finalChoice,deduce};
+function cloneSave(x){return x?JSON.parse(JSON.stringify(x)):null}
+function markCheckpoint(name){if(S){checkpoint=name;checkpointState=cloneSave(S)}}
+for(const name of Object.keys(CHECKPOINTS)){const fn=CHECKPOINTS[name];CHECKPOINTS[name]=function(){if(name!=="start")markCheckpoint(name);return fn()}}
+artRoom=CHECKPOINTS.artRoom;library=CHECKPOINTS.library;hallway=CHECKPOINTS.hallway;afterFirst=CHECKPOINTS.afterFirst;music=CHECKPOINTS.music;lab=CHECKPOINTS.lab;wrongCode=CHECKPOINTS.wrongCode;rightCode=CHECKPOINTS.rightCode;roof=CHECKPOINTS.roof;storage=CHECKPOINTS.storage;finalChoice=CHECKPOINTS.finalChoice;deduce=CHECKPOINTS.deduce;
+function readSave(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");return d&&d.checkpoint&&CHECKPOINTS[d.checkpoint]?d:null}catch(e){return null}}
+function refreshContinue(){$("continue").classList.toggle("hide",!readSave())}
+$("saveBtn").onclick=e=>{e.stopPropagation();if(!S||!checkpoint){$("saveBtn").textContent="Chưa có chỗ để Save";return}
+ const data={v:1,checkpoint,state:cloneSave(checkpointState||S),qi,ask:!!document.querySelector("#ch button"),savedAt:Date.now()};
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify(data));$("saveBtn").textContent="Đã Save ✓";refreshContinue()}catch(err){$("saveBtn").textContent="Save lỗi"}
+ setTimeout(()=>$("saveBtn").textContent="💾 Save",1800)};
+$("continue").onclick=()=>{const d=readSave();if(!d)return refreshContinue();
+ S=cloneSave(d.state);ASK=null;$("ch").innerHTML="";$("title").classList.add("hide");$("end").classList.add("hide");
+ CHECKPOINTS[d.checkpoint]();
+ if(Q.length){qi=Math.max(0,Math.min(d.qi||0,Q.length-1));show();fin();if(d.ask)adv()}};
+refreshContinue();
 $("start").onclick=start;$("again").onclick=start;
 </script></body></html>

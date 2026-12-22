@@ -104,14 +104,14 @@ h1{font:900 clamp(44px,12vw,72px)/1 var(--serif);margin:14px 0 12px;color:var(--
   <canvas id="world" aria-label="Bản đồ phố cổ"></canvas>
   <div id="hud" class="gut">
     <div class="pill" id="obj"><b id="objlab">Mục tiêu</b><span id="objt"></span></div>
-    <div class="hb"><button class="btn" id="bBook" type="button">Hồ sơ</button><button class="btn" id="bMenu" type="button">Menu</button></div>
+    <div class="hb"><button class="btn" id="bSave" type="button">💾 Save</button><button class="btn" id="bBook" type="button">Hồ sơ</button><button class="btn" id="bMenu" type="button">Menu</button></div>
   </div>
   <button id="act" type="button" hidden></button>
 
   <section id="vn" hidden>
     <div id="bg"></div>
     <div id="port"></div>
-    <div class="vtop"><button class="btn" id="vBack" type="button" disabled>◀ Quay lại</button><button class="btn" id="vBook" type="button">Hồ sơ</button></div>
+    <div class="vtop"><button class="btn" id="vSave" type="button">💾 Save</button><button class="btn" id="vBack" type="button" disabled>◀ Quay lại</button><button class="btn" id="vBook" type="button">Hồ sơ</button></div>
     <div id="box" class="gut"><div id="boxin">
       <div id="nm"></div><p id="tx"></p><div id="ch"></div>
     </div><span id="more" hidden>▾</span></div>
@@ -138,7 +138,7 @@ h1{font:900 clamp(44px,12vw,72px)/1 var(--serif);margin:14px 0 12px;color:var(--
   <section id="title"><div class="in">
     <div class="kick">Hà Nội · 1936</div><h1>Mưa Phố Cổ</h1>
     <p class="lead">Một thương gia cổ vật chết trong phòng làm việc giữa đêm bão. Ba người có động cơ, bốn hồi truyện, và không ai chịu nói hết sự thật. Hãy đi khắp phố, hỏi đúng câu và đừng vội kết luận.</p>
-    <div class="col"><button class="btn pri" id="tNew" type="button">Bắt đầu vụ án</button><button class="btn" id="tCont" type="button" hidden>Tiếp tục</button></div>
+    <div class="col"><button class="btn pri" id="tNew" type="button">Bắt đầu vụ án</button><button class="btn" id="tCont" type="button" hidden>Continue — Tiếp tục chỗ đã Save</button></div>
     <p class="how">Di chuyển: kéo ngón tay trên màn hình, hoặc phím WASD / mũi tên. Tương tác: nút ở dưới màn hình hoặc phím E. Trong hội thoại: bấm để đọc tiếp, chọn câu hỏi bằng chuột hoặc phím 1 đến 5.</p>
   </div></section>
 </div>
@@ -387,7 +387,7 @@ let S,C,F,V;
 const fresh=()=>({C:{},F:{act:1},V:{},met:{},px:330,py:560});
 function bind(){C=S.C;F=S.F;V=S.V}
 function load(){try{const j=JSON.parse(localStorage.getItem(KEYS)||'null');if(j&&j.C&&j.F&&j.V){j.met=j.met||{};j.F.act=j.F.act||1;return j}}catch(e){}return null}
-function save(){try{S.px=P.x;S.py=P.y;localStorage.setItem(KEYS,JSON.stringify(S))}catch(e){}}
+function save(){try{S.px=P.x;S.py=P.y;S.savedAt=Date.now();localStorage.setItem(KEYS,JSON.stringify(S));return true}catch(e){return false}}
 S=load()||fresh();bind();
 
 /* ---------- illustrated backdrops ---------- */
@@ -445,7 +445,7 @@ function portrait(k){
   return s;
 }
 /* ---------- visual novel ---------- */
-let hist=[],cur=null,tyT=null,tyI=0,typing=false,vnOn=false;
+let hist=[],cur=null,curId=null,tyT=null,tyI=0,typing=false,vnOn=false;
 function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>{t.hidden=true},2600)}
 function giveClue(id){if(!C[id]){C[id]=true;toast('Manh mối mới: '+CL[id].t);if(id==='poison'&&V.amb_xe1)giveClue('slip')}}
 function go(id){
@@ -454,7 +454,7 @@ function go(id){
   if(id==='BOOK')return openBook();
   if(id==='ACCUSE')return openAcc();
   const nd=N[id];if(!nd)return toMap();
-  cur=nd;vnOn=true;$('vn').hidden=false;
+  cur=nd;curId=id;vnOn=true;S.curNode=id;S.inDialogue=true;$('vn').hidden=false;
   if(hist[hist.length-1]!==id){hist.push(id);if(hist.length>80)hist.shift()}
   $('vBack').disabled=hist.length<2;
   const text=typeof nd.t==='function'?nd.t():nd.t;
@@ -620,7 +620,7 @@ cv.addEventListener('pointerup',endJ);cv.addEventListener('pointercancel',endJ);
 let near=null;
 function interact(){if(!near)return;const g=near.go;joy.on=false;paused=true;$('act').hidden=true;go(g)}
 $('act').addEventListener('click',interact);
-function toMap(){hist=[];vnOn=false;cur=null;$('vn').hidden=true;$('vn').classList.remove('chapmode');paused=false;joy.on=false;save();checkEvents()}
+function toMap(){hist=[];vnOn=false;cur=null;curId=null;S.curNode=null;S.inDialogue=false;$('vn').hidden=true;$('vn').classList.remove('chapmode');paused=false;joy.on=false;save();checkEvents()}
 function checkEvents(){
   const a=act();
   const evs=[
@@ -735,8 +735,11 @@ $('tNew').addEventListener('click',()=>{
   if(V.pro0&&!armed){armed=true;b.textContent='Bấm lần nữa để xóa tiến trình';setTimeout(()=>{armed=false;b.textContent='Bắt đầu vụ án mới'},3000);return}
   armed=false;newGame();
 });
-$('tCont').addEventListener('click',()=>{$('title').hidden=true;if(vnOn){/* resume dialogue */}else paused=false});
+$('tCont').addEventListener('click',()=>{$('title').hidden=true;if(S.inDialogue&&S.curNode&&N[S.curNode]){paused=true;go(S.curNode)}else if(vnOn){}else paused=false});
 $('bMenu').addEventListener('click',()=>{paused=true;joy.on=false;save();showTitle()});
+function manualSave(){const ok=save();toast(ok?'Đã Save ✓ — lần sau bấm Tiếp tục để chơi đúng chỗ này':'Save lỗi, trình duyệt không cho lưu');showTitle()}
+$('bSave').addEventListener('click',e=>{e.stopPropagation();manualSave()});
+$('vSave').addEventListener('click',e=>{e.stopPropagation();manualSave()});
 function showTitle(){const has=!!V.pro0;$('tCont').hidden=!has;$('tNew').textContent=has?'Bắt đầu vụ án mới':'Bắt đầu vụ án';$('title').hidden=false}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 addEventListener('pagehide',save);

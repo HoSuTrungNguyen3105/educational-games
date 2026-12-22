@@ -262,7 +262,7 @@
     <div class="prolog-chapter" id="prologChapter">Chương 1/6</div>
     <div class="intro" id="prologText"></div>
     <div class="prolog-nav">
-      <button class="ghost-link" id="btnSkipProlog">Bỏ qua dẫn truyện</button>
+      <button class="ghost-link" id="btnSkipProlog">Bỏ qua dẫn truyện</button><button class="cta btnContinueSave" hidden>Continue — chơi tiếp chỗ đã Save</button>
       <button class="cta" id="btnNextProlog">Tiếp theo ▸</button>
     </div>
   </div>
@@ -272,12 +272,12 @@
     <div class="intro" id="storyIntro">Trang viên Kuroda nằm sâu trong núi tuyết Nagano vừa chứng kiến cái chết của chủ nhân, giữa trận bão lớn nhất thập kỷ cô lập hoàn toàn ngọn núi. Là tân binh vừa tốt nghiệp, đây là hồ sơ đầu tiên cậu được giao — hãy chứng minh mình xứng đáng trước khi cơn bão tan và hung thủ kịp xóa sạch dấu vết.</div>
     <div class="diff-list" id="storyList"></div>
     <div class="diff-list" id="diffList"></div>
-    <button class="cta" id="btnStart">Mở hồ sơ vụ án</button>
+    <button class="cta" id="btnStart">Mở hồ sơ vụ án</button><button class="cta btnContinueSave" id="btnContinue" hidden style="margin-top:8px">Continue — chơi tiếp chỗ đã Save</button>
   </div>
 
   <!-- ===== GAME SCREEN ===== -->
   <div class="card" id="screenGame" hidden>
-    <div class="case-header" id="caseHeader"></div>
+    <div class="case-header" id="caseHeader"></div><button class="cta" id="btnSave" style="margin:8px 0">💾 Save</button>
 
     <div class="hud">
       <div class="stat"><b id="statBudget">0</b><span>Lượt điều tra</span></div>
@@ -775,7 +775,8 @@
 
   var TAB_NAMES = ['suspects','evidence','log','accuse'];
   function capitalize(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
-  function switchTab(name){
+  var currentTab='suspects';
+  function switchTab(name){ currentTab=name;
     TAB_NAMES.forEach(function(t){
       var panel = document.getElementById('panel'+capitalize(t));
       if(panel) panel.hidden = (t!==name);
@@ -1077,6 +1078,35 @@
     document.getElementById('loseReveal').innerHTML = revealText();
     setTimeout(function(){ loseOverlay.classList.add('show'); }, 250);
   }
+
+
+  /* ===== Save / Continue ===== */
+  var SAVE_KEY='eduplay:vu-an-trang-vien-kuroda:save:v1';
+  function readSave(){ try{ var d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); return d&&d.state&&d.state.suspects?d:null; }catch(e){ return null; } }
+  function refreshContinue(){ var has=!!readSave(); Array.prototype.forEach.call(document.querySelectorAll('.btnContinueSave'),function(b){b.hidden=!has;}); }
+  document.getElementById('btnSave').addEventListener('click', function(){
+    if(!state){ showToast('Chưa có vụ án để Save'); return; }
+    var data={v:1,state:state,storyIdx:storyIdx,diffId:diffChoice&&diffChoice.id,tab:currentTab,
+      sceneOpen:sceneOverlay.classList.contains('show'),transcript:sceneTranscript.innerHTML,savedAt:Date.now()};
+    try{ localStorage.setItem(SAVE_KEY,JSON.stringify(data)); showToast('Đã Save ✓ — lần sau bấm Continue để chơi đúng chỗ này'); refreshContinue(); }
+    catch(e){ showToast('Save lỗi, trình duyệt không cho lưu'); }
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.btnContinueSave'),function(btn){ btn.addEventListener('click', function(){
+    var d=readSave(); if(!d) return refreshContinue();
+    applyStory(d.storyIdx||0);
+    var diff=DIFFS.filter(function(x){return x.id===d.diffId;})[0]; if(diff) diffChoice=diff;
+    buildStoryList(); buildDiffList();
+    state=d.state;
+    screenProlog.hidden=true; screenStart.hidden=true; screenGame.hidden=false;
+    winOverlay.classList.remove('show'); loseOverlay.classList.remove('show');
+    renderCaseHeader(); renderAll(); switchTab(d.tab||'suspects');
+    if(d.sceneOpen && state.currentScene!==null && state.currentScene!==undefined){
+      renderScene(); if(d.transcript) sceneTranscript.innerHTML=d.transcript;
+      sceneOverlay.classList.add('show');
+    } else sceneOverlay.classList.remove('show');
+    showToast('Đã Continue đúng chỗ đã Save');
+  }); });
+  refreshContinue();
 
   btnStart.addEventListener('click', function(){
     screenStart.hidden = true; screenGame.hidden = false;
