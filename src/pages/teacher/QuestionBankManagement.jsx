@@ -471,7 +471,11 @@ export default function QuestionBankManagement({ showToast }) {
       <ManagementHeader
         title="Ngân hàng câu hỏi"
         subtitle="Chỉnh ở đây rồi liên kết vào game — sửa một câu, mọi bản sao đã liên kết tự cập nhật theo."
-      />
+      >
+        {tab === 'questions' && (
+          <button onClick={openCreate} className={`${toolBtn} bg-ink text-paper border-ink font-semibold`}>+ Thêm câu</button>
+        )}
+      </ManagementHeader>
 
       {/* Tab: Câu hỏi | Bộ đề (combo) | Theo game */}
       <div className="flex gap-1.5" role="tablist" aria-label="Ngân hàng câu hỏi">
@@ -490,7 +494,6 @@ export default function QuestionBankManagement({ showToast }) {
       ) : (
       <>
       <div className="flex flex-wrap gap-2">
-        <button onClick={openCreate} className={`${toolBtn} bg-ink text-paper border-ink font-semibold`}>+ Thêm câu</button>
         <button onClick={() => setAiOpen(true)} className={`${toolBtn} inline-flex items-center gap-1.5 bg-paper text-ink border-ink/15 hover:border-ink/35`}><Sparkles className="w-3.5 h-3.5" /> Tạo câu hỏi bằng AI</button>
         <button onClick={() => { setImpParsed(null); setImpOpen(true) }} className={`${toolBtn} inline-flex items-center gap-1.5 bg-paper text-ink border-ink/15 hover:border-ink/35`}><Upload className="w-3.5 h-3.5" /> Nhập CSV/JSON</button>
         <button onClick={doExportCSV} className={`${toolBtn} inline-flex items-center gap-1.5 bg-paper text-ink border-ink/15 hover:border-ink/35`}><FileDown className="w-3.5 h-3.5" /> Xuất CSV</button>

@@ -173,7 +173,9 @@ export default function QuestionManagement({ showToast, bankDocs = [], bankSubje
 
   return (
     <div>
-      <ManagementHeader subtitle="Quản lý câu hỏi" title="Câu hỏi" />
+      <ManagementHeader subtitle="Quản lý câu hỏi" title="Câu hỏi">
+        {selectedGame && <PrimaryButton onClick={openCreate}>+ Thêm câu hỏi</PrimaryButton>}
+      </ManagementHeader>
 
       {error && !games && (
         <ErrorState subtitle={error} onRetry={loadGames} />
@@ -232,7 +234,6 @@ export default function QuestionManagement({ showToast, bankDocs = [], bankSubje
               <Sparkles className="w-4 h-4 mr-1 inline-block -mt-0.5" /> Tạo câu hỏi bằng AI
             </GhostButton>
           )}
-          onCreate={openCreate}
           onImport={() => setImportOpen(true)}
           onRemoveAll={questions && questions.length > 0 ? confirmRemoveAll : null}
           headers={["#", "Nội dung", "Đáp án đúng", "Thời gian", "Điểm", ""]}

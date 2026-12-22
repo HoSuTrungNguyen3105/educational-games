@@ -182,9 +182,9 @@ export default function PermissionManagement({ user, showToast }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="edu-page-head-row">
         <ManagementHeader subtitle="Hệ thống" title="Quyền hạn" />
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="edu-page-title__actions">
           <SearchInput value={keyword} onChange={setKeyword} placeholder="Tìm quyền hạn" className="w-48" />
           {/* {isAdmin && (
             <PrimaryButton onClick={seedAll} disabled={seeding} className="!px-4 !py-2 text-sm flex items-center gap-1.5" title="Tạo các quyền <module>_all (toàn quyền, chỉ admin tổng có)">

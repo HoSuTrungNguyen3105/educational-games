@@ -277,7 +277,11 @@ export default function PetCatalogManagement({ showToast }) {
 
   return (
     <div className="space-y-4">
-      <ManagementHeader subtitle="Thú cưng" title="Danh mục Pet" />
+      <ManagementHeader subtitle="Thú cưng" title="Danh mục Pet">
+        {data && (
+          <PrimaryButton onClick={openCreate}>{`+ Thêm ${TABS.find(t => t.kind === tab).label.toLowerCase()}`}</PrimaryButton>
+        )}
+      </ManagementHeader>
 
       <StatGrid stats={stats} />
 
@@ -320,8 +324,6 @@ export default function PetCatalogManagement({ showToast }) {
             count={filteredRows.length}
             data={filteredRows}
             emptyLabel={query ? "Không tìm thấy mục nào khớp tìm kiếm." : "Chưa có mục nào."}
-            onCreate={openCreate}
-            createLabel={`+ Thêm ${TABS.find(t => t.kind === tab).label.toLowerCase()}`}
             search={{ value: query, onChange: setQuery, placeholder: "Tìm trong tab này" }}
             headers={headers}
             renderRow={renderRow}

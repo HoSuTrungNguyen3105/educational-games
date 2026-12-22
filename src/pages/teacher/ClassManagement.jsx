@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { classService } from '../../services/api.js';
 import { navigate } from '../../lib/router.js';
 import { ArrowUpCircle, Copy, Download, FileSpreadsheet, KeyRound, School } from 'lucide-react';
-import { BulkDeleteBar, Checkbox, ConfirmModal, EmptyState, FormModal, GridCard, GridToolbar, RowActions, IconAdd, IconCheck, IconClose, IconEdit, IconTrash, IconUsers, Loader, Modal, PrimaryButton, useViewMode } from '../../components/ui';
+import { BulkDeleteBar, Checkbox, ConfirmModal, EmptyState, FormModal, GridCard, GridToolbar, RowActions, IconAdd, IconCheck, IconClose, IconEdit, IconTrash, IconUsers, Loader, ManagementHeader, Modal, PrimaryButton, useViewMode } from '../../components/ui';
 import { useBulkSelection, bulkInChunks } from '../../lib/hooks.js';
 import { useConfirm } from '../../hooks/useConfirm.js';
 import { useCopy } from '../../hooks/useCopy.js';
@@ -267,15 +267,11 @@ export default function ClassManagement({ showToast } = {}) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-[#8A7C63] text-sm font-mono">Quản lý lớp học</p>
-          <h1 className="font-display text-3xl text-ink">Lớp học</h1>
-        </div>
+      <ManagementHeader subtitle="Quản lý lớp học" title="Lớp học">
         <PrimaryButton onClick={() => setShowCreate(true)} className="!bg-gold hover:!bg-gold/80 !px-4 !py-2 !text-sm flex items-center gap-2">
           <IconAdd className="w-4 h-4" /> Tạo lớp
         </PrimaryButton>
-      </div>
+      </ManagementHeader>
 
       {showCreate && (
         <Modal

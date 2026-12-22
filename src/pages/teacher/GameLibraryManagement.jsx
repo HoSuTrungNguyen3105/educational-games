@@ -344,9 +344,9 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="edu-page-head-row">
         <ManagementHeader subtitle="Quản lý nội dung" title="Trò chơi" />
-        <div className="flex items-center gap-3">
+        <div className="edu-page-title__actions">
           {/* <button
             onClick={handleSeed}
             disabled={seeding}

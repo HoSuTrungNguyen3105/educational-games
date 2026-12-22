@@ -163,9 +163,9 @@ export default function TeacherSupportTickets({ user, showToast }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="edu-page-head-row">
         <ManagementHeader subtitle="Hệ thống" title="Hỗ trợ lớp" />
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="edu-page-title__actions">
           <SearchInput value={search} onChange={setSearch} placeholder="Tìm ticket" className="w-48" />
           <button
             type="button"

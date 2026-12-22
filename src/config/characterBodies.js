@@ -19,7 +19,7 @@
  * script đó cũng kiểm tra catalog không trôi khỏi dữ liệu body thật).
  *
  * Nhóm: human = người/nghề nghiệp/cổ tích (27), creature = sinh vật/
- * quái vật dễ thương (11), mech = cơ khí (2). Tổng 44 body (thêm Thợ xây/Nông dân/Vận động viên/Nhạc sĩ 21/12/2026).
+ * quái vật dễ thương (11), mech = cơ khí (2). Tổng 44 body. Anos Base/Demon King chỉ có ở 2D Bản 3 (Nguyên chốt 22/12/2026: bỏ SVG).
  */
 
 export const CHARACTER_BODIES = [

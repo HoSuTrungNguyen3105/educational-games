@@ -6,6 +6,7 @@ import { ManagementTable } from "./ManagementTable.jsx";
 import { Checkbox } from "../forms/Checkbox.jsx";
 import { FormModal } from "../forms/FormModal.jsx";
 import { IconButton } from "../buttons/IconButton.jsx";
+import { PrimaryButton } from "../buttons/PrimaryButton.jsx";
 import { ManagementHeader } from "../layout/ManagementHeader.jsx";
 import { ConfirmModal } from "../overlay/ConfirmModal.jsx";
 import { useBulkSelection, bulkInChunks } from "../../../lib/hooks.js";
@@ -212,10 +213,11 @@ export function CrudManagementPage({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-start justify-between gap-3">
-        <ManagementHeader subtitle={subtitle} title={title} />
-        {headerActions ? headerActions(ctx) : null}
-      </div>
+      <ManagementHeader subtitle={subtitle} title={title}>
+        {headerActions ? headerActions(ctx) : (!hideCreateInTable && (
+          <PrimaryButton onClick={onCreate || openCreate}>{createLabel || "+ Thêm mới"}</PrimaryButton>
+        ))}
+      </ManagementHeader>
 
       {beforeTable ? beforeTable(ctx) : null}
 
@@ -236,7 +238,7 @@ export function CrudManagementPage({
         error={error && !items ? error : null}
         onRetry={load}
         emptyLabel={query ? (searchEmptyLabel || emptyLabel) : emptyLabel}
-        onCreate={hideCreateInTable ? undefined : (onCreate || openCreate)}
+        onCreate={undefined}
         createLabel={createLabel}
         search={{ value: query, onChange: setQuery, placeholder: searchPlaceholder || "Tìm kiếm" }}
         onRemoveAll={onRemoveAll && items && items.length > 0
