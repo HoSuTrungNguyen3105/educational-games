@@ -199,6 +199,7 @@ const SCHOOL_RPG_GAME = {
 const MORE_ITEMS = (userAuth) => ([
   { key: "reminders", icon: Bell, label: "Nhắc nhở", type: "path", path: "/reminders", show: !!userAuth?.user },
   { key: "schedule", icon: CalendarDays, label: "Lịch học", type: "path", path: "/schedule", show: !!userAuth?.user },
+  { key: "itinerary", icon: CalendarDays, label: "Lịch trình", type: "href", href: "solenlichtrinh.html", show: true },
   { key: "notes", icon: NotebookPen, label: "Ghi chú", type: "path", path: "/ghi-chu", show: true },
   { key: "tuyen-dung", icon: Briefcase, label: "Tuyển dụng", type: "path", path: "/tuyen-dung", show: hasUserPermission(userAuth?.user, "tuyen-dung") },
   { key: "friends", icon: Search, label: "Tìm bạn", type: "path", path: "/find-friends", show: !!userAuth?.user },
@@ -242,13 +243,13 @@ const SIDEBAR_ITEMS = (userAuth) => ([
 // Môn học / Thư giãn mở trang Danh mục đúng tab qua ?tab=, Nhập vai vào
 // /school-mission — không còn mục nào chỉ cuộn xuống section ở home.
 const MENU_GROUPS = [
-  { key: "learn", label: "Học tập", color: "#2563EB", keys: ["lessons", "assignment", "question-sets", "english-b1", "subjects", "schedule", "reminders", "notes"] },
+  { key: "learn", label: "Học tập", color: "#2563EB", keys: ["lessons", "assignment", "question-sets", "english-b1", "subjects", "schedule", "itinerary", "reminders", "notes"] },
   { key: "play", label: "Vui chơi & cộng đồng", color: "#DB2777", keys: ["home", "categories", "games", "offline", "rpg", "spin", "friends", "chat", "parent", "tuyen-dung"] },
 ];
 const MENU_TINTS = {
   lessons: ["#DBEAFE", "#2563EB"], assignment: ["#E0E7FF", "#4F46E5"],
   "question-sets": ["#EDE9FE", "#7C3AED"], "english-b1": ["#FFE4E6", "#E11D48"],
-  schedule: ["#FEF3C7", "#D97706"], reminders: ["#FFEDD5", "#EA580C"],
+  schedule: ["#FEF3C7", "#D97706"], itinerary: ["#CCFBF1", "#0F766E"], reminders: ["#FFEDD5", "#EA580C"],
   tasks: ["#D1FAE5", "#059669"], home: ["#DBEAFE", "#0284C7"],
   categories: ["#E0E7FF", "#6366F1"], games: ["#FCE7F3", "#DB2777"],
   offline: ["#FEF9C3", "#CA8A04"], rpg: ["#D1FAE5", "#059669"],
@@ -978,6 +979,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
     // Mở mục Tin nhắn → huy hiệu về 0 ngay (danh sách hội thoại tự đánh
     // dấu đã đọc khi mở từng cuộc trò chuyện).
     if (item.key === "chat") resetChatUnread();
+    if (item.href) { setMenuOpen(false); window.location.assign(item.href); return; }
     if (item.path) return goTo(item.path);
   };
 
