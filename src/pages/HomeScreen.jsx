@@ -34,6 +34,7 @@ import { requestNotificationPermission, onForegroundMessage, getPushSupportStatu
 import useReminderCheck from '../hooks/useReminderCheck.js'
 import { useSiteConfig } from '../hooks/useSiteConfig.js'
 import { loadSiteConfig } from '../lib/siteConfig.js'
+import { homeBackgroundAssetPath, normalizeHomeBackground } from "../lib/homeBackgrounds.js";
 import { playVibration, playReminderSound, stopVibrationLoop } from '../lib/reminderUtils.js'
 import {
   House,
@@ -1135,13 +1136,9 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   // Đọc nền từ siteConfig dùng chung (admin lưu xong loadSiteConfig force
   // phát bản mới) + mỗi lần vào home tải tươi bỏ cache GET, nên đổi nền ở
   // Cài đặt là home nhận ngay, không kẹt bản cũ 15–60 giây.
-  const homeBg = site.homeBackground || "school";
+  const homeBg = normalizeHomeBackground(site.homeBackground);
   useEffect(() => { loadSiteConfig({ maxAgeMs: 60000 }); }, []);
-  const homeBgUrl = homeBg === "none" ? null
-    : /^https:\/\//.test(homeBg) ? homeBg
-    : homeBg === "school" ? `${import.meta.env.BASE_URL}home-bg/school.svg`
-    : homeBg === "christmas" ? `${import.meta.env.BASE_URL}home-bg/christmas-mobile.svg`
-    : `${import.meta.env.BASE_URL}home-bg/${["forest","hills","rainbow","night","sunmoon","island","volcano","alien","snow","desert","undersea","waterfall","demon-stairs","demon-moon","demon-academy","demon-castle","demon-library"].includes(homeBg) ? homeBg : "hills"}.svg`;
+  const homeBgUrl = homeBackgroundAssetPath(homeBg, import.meta.env.BASE_URL);
   const offlineDisplayCards = useMemo(() => {
     const firstStory = offlineCards.find((c) => STORY_GAMES.some((g) => g.id === c.key));
     const collectionCard = {

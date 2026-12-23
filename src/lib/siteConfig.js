@@ -1,4 +1,5 @@
 import { systemService } from "../services/api.js";
+import { normalizeHomeBackground } from "./homeBackgrounds.js";
 
 /**
  * siteConfig — bộ nhớ đệm cấu hình công khai của hệ thống (tên trang, logo,
@@ -58,7 +59,7 @@ function normalize(cfg) {
       parentBannerLinkUrl: String(site.parentBannerLinkUrl || "").trim(),
       // Mặc định MỞ — chỉ khóa khi server trả đúng false.
       registrationOpen: site.registrationOpen !== false,
-      homeBackground: String(site.homeBackground || "school").trim() || "school",
+      homeBackground: normalizeHomeBackground(site.homeBackground),
     },
     maintenance: {
       enabled: mt.enabled === true,

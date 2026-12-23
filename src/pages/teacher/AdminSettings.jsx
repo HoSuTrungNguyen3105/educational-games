@@ -8,6 +8,7 @@ import { authService, systemService } from '../../services/api.js'
 import { loadSiteConfig } from '../../lib/siteConfig.js'
 import { invalidateAiAvailability } from '../../hooks/useAiAvailability.js'
 import { getRoleLabel, hasUserPermission } from '../../config/roles.js'
+import { DEMON_KING_HOME_BACKGROUNDS, homeBackgroundAssetPath, normalizeHomeBackground } from '../../lib/homeBackgrounds.js'
 import { gameCache } from '../../lib/gameCache.js'
 import { clampLowScoreThreshold } from '../../lib/aiThreshold.js'
 import {
@@ -243,6 +244,7 @@ function BannerConfigSection({ title, hint, prefix, cfg, patchCfg, canEdit, cfgS
 export default function AdminSettings({ user, showToast }) {
   const canView = hasUserPermission(user, 'settings.view')
   const canEdit = hasUserPermission(user, 'settings.edit')
+  const canViewDemonKingBackgrounds = hasUserPermission(user, 'background_home_demon_king.view')
   const { theme } = useTheme()
 
   /* ── 1. Đổi mật khẩu (giữ nguyên) ─────────────────────────────────────── */
@@ -1117,12 +1119,15 @@ export default function AdminSettings({ user, showToast }) {
                   Chọn ảnh thiên nhiên/chủ đề làm nền trang chủ học sinh, dán link ảnh riêng, hoặc tắt nền. Bấm vào ảnh là gửi lưu và áp dụng ngay cho trang chủ.
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {[["school","Trường học cầu vồng (mặc định)"],["forest","Rừng cổ tích"],["hills","Đồi cỏ nắng"],["rainbow","Vườn cầu vồng"],["night","Đêm sao"],["sunmoon","Mặt trời & Mặt trăng"],["island","Đảo biển"],["volcano","Hoàng hôn núi lửa"],["alien","Hành tinh lạ"],["snow","Đồng tuyết"],["desert","Sa mạc ốc đảo"],["undersea","Đáy biển"],["waterfall","Thác nước"],["christmas","Giáng sinh"],["demon-stairs","Cầu thang học viện quỷ"],["demon-moon","Trăng pha lê"],["demon-academy","Học viện quỷ hoàng hôn"],["demon-castle","Lâu đài Ma Vương"],["demon-library","Thư viện ma thuật"]].map(([id,name]) => (
+                  {[
+                    ["school","Trường học cầu vồng (mặc định)"],["forest","Rừng cổ tích"],["hills","Đồi cỏ nắng"],["rainbow","Vườn cầu vồng"],["night","Đêm sao"],["sunmoon","Mặt trời & Mặt trăng"],["island","Đảo biển"],["volcano","Hoàng hôn núi lửa"],["alien","Hành tinh lạ"],["snow","Đồng tuyết"],["desert","Sa mạc ốc đảo"],["undersea","Đáy biển"],["waterfall","Thác nước"],["christmas","Giáng sinh"],
+                    ...(canViewDemonKingBackgrounds ? DEMON_KING_HOME_BACKGROUNDS.map(({ id, name }) => [id, name]) : []),
+                  ].map(([id,name]) => (
                     <button key={id} type="button" disabled={!canEdit || cfgSaving}
-                      onClick={() => saveHomeBackground(id, name)} aria-pressed={cfg.site.homeBackground === id}
-                      className={`rounded-xl overflow-hidden border-2 text-left transition ${cfg.site.homeBackground === id ? "border-emerald-500 ring-2 ring-emerald-200" : "border-ink/10 hover:border-gold/60"}`}>
-                      <img src={id === "school" ? `${import.meta.env.BASE_URL}cd961dc9-a056-4831-9e6a-cb62ccbada3f.png` : id === "christmas" ? `${import.meta.env.BASE_URL}home-bg/christmas-mobile.svg` : `${import.meta.env.BASE_URL}home-bg/${id}.svg`} alt={name} className="w-full aspect-video object-cover" loading="lazy" />
-                      <span className="block px-2 py-1 text-xs text-ink">{name}{cfg.site.homeBackground === id ? " ✓ đang dùng" : ""}</span>
+                      onClick={() => saveHomeBackground(id, name)} aria-pressed={normalizeHomeBackground(cfg.site.homeBackground) === id}
+                      className={`rounded-xl overflow-hidden border-2 text-left transition ${normalizeHomeBackground(cfg.site.homeBackground) === id ? "border-emerald-500 ring-2 ring-emerald-200" : "border-ink/10 hover:border-gold/60"}`}>
+                      <img src={id === "school" ? `${import.meta.env.BASE_URL}cd961dc9-a056-4831-9e6a-cb62ccbada3f.png` : homeBackgroundAssetPath(id, import.meta.env.BASE_URL)} alt={name} className="w-full aspect-video object-cover" loading="lazy" />
+                      <span className="block px-2 py-1 text-xs text-ink">{name}{normalizeHomeBackground(cfg.site.homeBackground) === id ? " ✓ đang dùng" : ""}</span>
                     </button>
                   ))}
                 </div>
