@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Ban, Database, Dices, Download, KeyRound, Pencil, RefreshCw, Trash2, Unlock, Upload } from 'lucide-react'
+import { Ban, Dices, Download, KeyRound, Pencil, RefreshCw, Trash2, Unlock, Upload } from 'lucide-react'
 import { userService } from '../../services/api.js'
 import { hasPermission, getRoleLabel, ROLES } from '../../config/roles.js'
-import { BulkDeleteBar, Checkbox, GhostButton, GridCard, RowActions, ManagementHeader, ManagementTable, ConfirmModal, FormModal, Modal, PrimaryButton } from '../../components/ui'
+import { BulkDeleteBar, Checkbox, GhostButton, GridCard, RowActions, ManagementHeader, ManagementTable, ConfirmModal, FormModal, Modal } from '../../components/ui'
 import { useConfirm } from '../../hooks/useConfirm.js'
 import { useBulkSelection, bulkInChunks } from '../../lib/hooks.js'
 import { useRangePager } from '../../hooks/useRangePager.js'
@@ -119,11 +119,8 @@ export default function UserManagement({ user, showToast }) {
   const canBulk = user?.role === "admin";
   const sel = useBulkSelection();
   const [bulkDeleting, setBulkDeleting] = useState(false);
-  // Seed học sinh mẫu: API chỉ cho admin (giống seed bài học) nên nút cũng
-  // chỉ hiện với admin.
-  const canSeed = user?.role === "admin";
-  const [seeding, setSeeding] = useState(false);
-  const [cleaning, setCleaning] = useState(false);
+  // Nhập CSV chỉ admin (API chặn teacher).
+  const canImport = user?.role === "admin";
   const { askConfirm, confirmProps } = useConfirm();
 
   const ROLE_OPTIONS = Object.entries(ROLES).map(([value, r]) => ({ value, label: r.label }));
@@ -177,55 +174,6 @@ export default function UserManagement({ user, showToast }) {
     if (total > 0 && pager.page > pager.totalPages) pager.setPage(pager.totalPages);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [total]);
-
-  // Seed học sinh mẫu từ file seed trong code vào DB (chỉ admin; server
-  // idempotent theo tên đăng nhập nên bấm lại không nhân bản).
-  const askSeedStudents = () => {
-    askConfirm({
-      title: "Seed học sinh mẫu",
-      message: "Nạp 90 học sinh mẫu (30 em/lớp, mật khẩu 123456) vào 3 lớp 11N2, 12A1 và 10a5? Tài khoản đã có sẽ được bỏ qua, không ghi đè.",
-      confirmLabel: "Seed ngay",
-      onConfirm: async () => {
-        setSeeding(true);
-        try {
-          const r = await userService.seedStudents();
-          const errCount = r?.errors?.length ?? 0;
-          showToast(
-            `Đã seed học sinh mẫu: thêm mới ${r?.created ?? 0} học sinh, bỏ qua ${r?.skipped ?? 0} tài khoản đã có${errCount ? `, ${errCount} lỗi` : ""}`,
-            errCount ? "info" : "success",
-          );
-          load();
-        } catch (e) {
-          showToast(e?.message || "Seed học sinh mẫu thất bại", "error");
-        } finally { setSeeding(false); }
-      },
-    });
-  };
-
-  // Xóa dữ liệu mẫu của bản seed đầu: 5 lớp mẫu + 25 học sinh hsmau01–25.
-  // Server khoá chặt phạm vi (chỉ đúng mã lớp mẫu + đúng tên đăng nhập mẫu
-  // đang không ở lớp thật) nên user cũ và học sinh 3 lớp hiện tại không bị đụng.
-  const askCleanupSample = () => {
-    askConfirm({
-      title: "Xóa lớp mẫu + học sinh mẫu",
-      message: "Xóa 5 lớp mẫu (Lớp 1A–5A (mẫu)) và 25 học sinh mẫu hsmau01–hsmau25 của lần seed trước? Học sinh ở 3 lớp hiện tại (11N2, 12A1, 10a5) và các user cũ không bị xóa.",
-      confirmLabel: "Xóa ngay",
-      onConfirm: async () => {
-        setCleaning(true);
-        try {
-          const r = await userService.cleanupSampleStudents();
-          const keptCount = r?.kept?.length ?? 0;
-          showToast(
-            `Đã xóa ${r?.deletedStudents ?? 0} học sinh mẫu và ${r?.deletedClasses ?? 0} lớp mẫu${keptCount ? `, giữ ${keptCount} tài khoản đang ở lớp thật` : ""}`,
-            "success",
-          );
-          load();
-        } catch (e) {
-          showToast(e?.message || "Xóa dữ liệu mẫu thất bại", "error");
-        } finally { setCleaning(false); }
-      },
-    });
-  };
 
   // Xuất CSV toàn bộ người dùng khớp tìm kiếm + lọc vai trò hiện tại (không chỉ
   // trang đang xem) để giáo viên in danh sách lớp / lưu hồ sơ. File có BOM
@@ -463,17 +411,7 @@ export default function UserManagement({ user, showToast }) {
   return (
     <div>
       <ManagementHeader subtitle="Quản lý tài khoản" title="Người dùng">
-        {canSeed && (
-          <PrimaryButton className="inline-flex items-center gap-2" onClick={askSeedStudents} disabled={seeding}>
-            <Database className="w-4 h-4" /> {seeding ? "Đang seed…" : "Seed học sinh mẫu"}
-          </PrimaryButton>
-        )}
-        {canSeed && (
-          <GhostButton className="inline-flex items-center gap-2 !px-4 !py-2.5 text-sm" onClick={askCleanupSample} disabled={cleaning}>
-            <Trash2 className="w-4 h-4" /> {cleaning ? "Đang xóa…" : "Xóa lớp mẫu + học sinh mẫu"}
-          </GhostButton>
-        )}
-        {canSeed && (
+        {canImport && (
           <GhostButton className="inline-flex items-center gap-2 !px-4 !py-2.5 text-sm" onClick={() => { setImportOpen(true); setImportResult(null); setImportRows(null); setImportError(""); }}>
             <Upload className="w-4 h-4" /> Nhập CSV
           </GhostButton>

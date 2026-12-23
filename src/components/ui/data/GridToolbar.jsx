@@ -34,7 +34,7 @@ export function GridToolbar({ search, mode, onModeChange, onAdd, addLabel = "ThÃ
           className="w-full sm:w-64"
         />
       )}
-      <div className="flex items-center gap-2 flex-wrap ml-auto">
+      <div className="edu-list-tools flex items-center gap-2 flex-wrap ml-auto">
         {children}
         {mode !== undefined && onModeChange && <ViewToggle mode={mode} onChange={onModeChange} className="inline-flex" />}
         {onAdd && (

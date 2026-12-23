@@ -220,12 +220,7 @@ export default function QuestionManagement({ showToast, bankDocs = [], bankSubje
                 hãy thêm câu hỏi đầu tiên bằng một trong các cách:
               </p>
               <div className="flex flex-wrap justify-center gap-2">
-                <PrimaryButton onClick={openCreate}>+ Thêm câu hỏi</PrimaryButton>
-                <GhostButton onClick={() => setImportOpen(true)}>Import từ file</GhostButton>
                 <GhostButton onClick={() => setBankPickerOpen(true)}>Lấy từ ngân hàng câu hỏi</GhostButton>
-                <GhostButton onClick={() => setAiOpen(true)}>
-                  <Sparkles className="w-4 h-4 mr-1 inline-block -mt-0.5" /> Tạo câu hỏi bằng AI
-                </GhostButton>
               </div>
             </div>
           ) : "Chưa có câu hỏi nào."}
