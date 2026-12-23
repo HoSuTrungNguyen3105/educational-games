@@ -17,7 +17,7 @@ import { normalizeHomeBackground } from "./homeBackgrounds.js";
 /** Cấu hình đang dùng — trùng với mặc định của server để app hiển thị y như cũ. */
 const FALLBACK = {
   site: {
-    name: "", logoUrl: "", faviconUrl: "",
+    name: "", supportContact: "", logoUrl: "", faviconUrl: "",
     bannerEnabled: false, bannerImageUrl: "", bannerTitle: "",
     bannerSubtitle: "", bannerLinkUrl: "",
     parentBannerEnabled: false, parentBannerImageUrl: "", parentBannerTitle: "",
@@ -43,6 +43,7 @@ function normalize(cfg) {
       // "" = admin chưa đặt → mọi chỗ hiển thị tên trang tự fallback về chữ
       // đang có trong mã nguồn (title index.html, "Lớp Học Vui" ở trang chủ).
       name: String(site.name || "").trim(),
+      supportContact: String(site.supportContact || "").trim(),
       logoUrl: String(site.logoUrl || "").trim(),
       faviconUrl: String(site.faviconUrl || "").trim(),
       // Banner trang chủ do admin đổi ở trang Cài đặt (xem SiteBanner).

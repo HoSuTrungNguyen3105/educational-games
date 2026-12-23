@@ -327,6 +327,15 @@ export function useTheme() {
    module-level); lỗi/thiếu quyền → {} (TeacherLayout dùng màu mặc định). */
 let adminAppearanceCache = null;
 let adminAppearancePromise = null;
+const adminAppearanceListeners = new Set();
+
+/** Trang Cài đặt lưu màu xong gọi hàm này để khu quản trị đổi màu NGAY,
+ *  không phải chờ tải lại trang (cache nạp một lần cho cả phiên). */
+export function setAdminAppearance(appearance) {
+  adminAppearanceCache = appearance || {};
+  adminAppearancePromise = Promise.resolve(adminAppearanceCache);
+  for (const fn of adminAppearanceListeners) fn(adminAppearanceCache);
+}
 
 export function useAdminAppearance() {
   const [appearance, setAppearance] = useState(() => adminAppearanceCache || {});
@@ -338,7 +347,9 @@ export function useAdminAppearance() {
         .catch(() => ({}));
     }
     adminAppearancePromise.then((a) => { if (active) setAppearance(a || {}); });
-    return () => { active = false; };
+    const onChange = (a) => { if (active) setAppearance(a || {}); };
+    adminAppearanceListeners.add(onChange);
+    return () => { active = false; adminAppearanceListeners.delete(onChange); };
   }, []);
   return appearance;
 }

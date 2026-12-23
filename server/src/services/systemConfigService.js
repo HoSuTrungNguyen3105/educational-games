@@ -455,29 +455,18 @@ export async function updateConfig(patch, actor = null) {
   const { next, changed, ignored } = mergeConfig(current, patch);
   if (!changed.length) return { config: next, changed, ignored, updated: false };
 
+  // Ghi ĐỦ mọi lá whitelist (LEAF_PATHS) xuống DB — trước đây doc liệt kê
+  // tay từng nhóm nên ai.modelTutor/modelLesson/modelQuiz/modelAdmin và
+  // automation.n8nUrl bị rớt khỏi bản ghi: trang Quản lý AI bấm lưu báo
+  // thành công nhưng tải lại là mất, và mọi lần lưu cấu hình khác cũng xoá
+  // theo. Liệt kê theo LEAF_PATHS thì thêm khoá mới vào DEFAULTS là tự
+  // được lưu; ai.modelOptions (hằng số hiển thị, không phải lá) vẫn bị loại.
   const doc = {
     key: DOC_KEY,
-    site: next.site,
-    maintenance: next.maintenance,
-    notifications: next.notifications,
-    // Chỉ ghi các khoá ai THẬT xuống DB — modelOptions là hằng số hiển thị,
-    // không phải dữ liệu cấu hình.
-    ai: {
-      enabled: next.ai.enabled,
-      model: next.ai.model,
-      lowScoreThreshold: next.ai.lowScoreThreshold ?? null,
-      dailyTokenLimit: next.ai.dailyTokenLimit ?? 200000,
-      dailyRequestLimit: next.ai.dailyRequestLimit ?? 1000,
-      tutorConfigs: next.ai.tutorConfigs ?? {},
-    },
-    appearance: {
-      headerColor: next.appearance?.headerColor || "",
-      sidebarColor: next.appearance?.sidebarColor || "",
-      bodyColor: next.appearance?.bodyColor || "",
-    },
     updatedAt: new Date().toISOString(),
     updatedBy: actor ? { id: actor.sub || null, name: actor.name || null, role: actor.role || null } : null,
   };
+  for (const p of LEAF_PATHS) project(doc, p, pick(next, p));
   await getCollection(COLLECTION).updateOne(
     { key: DOC_KEY },
     { $set: doc, $setOnInsert: { createdAt: new Date().toISOString() } },
@@ -496,6 +485,7 @@ export async function getPublicConfig() {
   return {
     site: {
       name: c.site.name,
+      supportContact: c.site.supportContact || "",
       logoUrl: c.site.logoUrl,
       faviconUrl: c.site.faviconUrl,
       bannerEnabled: c.site.bannerEnabled === true,

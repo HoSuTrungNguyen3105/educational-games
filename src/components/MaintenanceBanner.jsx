@@ -9,7 +9,7 @@ import { useSiteConfig } from "../hooks/useSiteConfig.js";
  * sinh vẫn chơi được các game đã tải. Muốn chặn thật thì phải đổi ở server.
  */
 export default function MaintenanceBanner() {
-  const { maintenance } = useSiteConfig();
+  const { maintenance, site } = useSiteConfig();
   if (!maintenance.enabled) return null;
 
   const until = String(maintenance.until || "").trim();
@@ -40,6 +40,7 @@ export default function MaintenanceBanner() {
           <span className="font-semibold">Đang bảo trì. </span>
           {maintenance.message || "Hệ thống đang được cập nhật, một số tính năng có thể tạm gián đoạn."}
           {untilLabel ? <span className="font-medium"> · Dự kiến xong: {untilLabel}.</span> : null}
+          {site?.supportContact ? <span className="font-medium"> · Liên hệ hỗ trợ: {site.supportContact}.</span> : null}
         </p>
       </div>
     </div>
