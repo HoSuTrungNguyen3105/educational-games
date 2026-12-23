@@ -136,20 +136,26 @@ async function api(method, body){
   if(!r.ok || !j || j.status === false) throw Object.assign(Error(j?.msg || ("HTTP "+r.status)), {status:r.status});
   return j.data;
 }
-let syncTimer = 0;
+let syncTimer = 0, dirtyBeforeLoad = false, saving = false, saveAgain = false;
+async function saveApi(){
+  if(saving){ saveAgain = true; return; }
+  saving = true;
+  try{ await api("PUT", toShort(data)); setSync("✓ Đã lưu vào tài khoản."); }
+  catch(e){ setSync(e.status === 401
+    ? "Chưa đăng nhập — chỉ lưu trên máy này. Đăng nhập EduPlay để lưu vào tài khoản."
+    : "Chưa lưu được lên máy chủ ("+e.message+") — bản trên máy này vẫn còn."); }
+  saving = false;
+  if(saveAgain){ saveAgain = false; saveApi(); }
+}
 function pushApi(){
   clearTimeout(syncTimer);
-  syncTimer = setTimeout(async () => {
-    try{ await api("PUT", toShort(data)); setSync("✓ Đã lưu vào tài khoản."); }
-    catch(e){ setSync(e.status === 401
-      ? "Chưa đăng nhập — chỉ lưu trên máy này. Đăng nhập EduPlay để lưu vào tài khoản."
-      : "Chưa lưu được lên máy chủ ("+e.message+") — bản trên máy này vẫn còn."); }
-  }, 400);
+  syncTimer = setTimeout(saveApi, 400);
 }
 async function loadApi(){
   try{
     const d = await api("GET");
-    if(d){ data = fromShort(d); try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){} render(); setSync("✓ Đã tải lịch trình từ tài khoản."); }
+    if(d && !dirtyBeforeLoad){ data = fromShort(d); try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){} render(); setSync("✓ Đã tải lịch trình từ tài khoản."); }
+    else if(d) pushApi(); // đã sửa trong lúc tải: giữ bản vừa sửa, không bị bản cũ đè
     else pushApi(); // tài khoản chưa có: đẩy bản local/mẫu lên
   }catch(e){
     setSync(e.status === 401
@@ -157,7 +163,7 @@ async function loadApi(){
       : "Không tải được từ máy chủ ("+e.message+") — đang dùng bản lưu trên máy này.");
   }
 }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){} render(); pushApi(); }
+function save(){ dirtyBeforeLoad = true; try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){} render(); pushApi(); }
 
 function el(tag, cls, text){
   const e = document.createElement(tag);
@@ -251,6 +257,7 @@ function openForm(title, fields, onOk, okText){
 }
 function ask(message, onYes){ openForm(message, [], onYes, "Đồng ý"); }
 $("cancel").onclick = closeForm;
+$("dlg").addEventListener("click", e => { if(e.target === $("dlg")) closeForm(); });
 document.addEventListener("keydown", e => { if(e.key==="Escape") closeForm(); });
 const placeFields = p => [
   {key:"ten",label:"Tên",value:p.ten,required:true},

@@ -307,7 +307,7 @@ export default function PetPage() {
             </div>
 
             {msg && (
-              <div role="status" className={`pointer-events-none absolute bottom-[62px] left-1/2 z-30 w-max max-w-[92%] -translate-x-1/2 rounded-full px-3 py-1.5 text-center text-[12.5px] font-bold leading-snug shadow-md ${
+              <div role="status" className={`pointer-events-none absolute bottom-[118px] sm:bottom-[62px] left-1/2 z-30 w-max max-w-[92%] -translate-x-1/2 rounded-full px-3 py-1.5 text-center text-[12.5px] font-bold leading-snug shadow-md ${
                 msg.type === "ok" ? "bg-emerald-50/95 text-emerald-700" : "bg-rose-50/95 text-rose-700"
               }`}>
                 {msg.text}

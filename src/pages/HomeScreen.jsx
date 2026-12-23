@@ -199,7 +199,7 @@ const SCHOOL_RPG_GAME = {
 const MORE_ITEMS = (userAuth) => ([
   { key: "reminders", icon: Bell, label: "Nhắc nhở", type: "path", path: "/reminders", show: !!userAuth?.user },
   { key: "schedule", icon: CalendarDays, label: "Lịch học", type: "path", path: "/schedule", show: !!userAuth?.user },
-  { key: "itinerary", icon: CalendarDays, label: "Lịch trình", type: "href", href: "solenlichtrinh.html", show: true },
+  { key: "itinerary", icon: CalendarDays, label: "Lịch trình", type: "href", href: `${import.meta.env.BASE_URL}solenlichtrinh.html`, show: true },
   { key: "notes", icon: NotebookPen, label: "Ghi chú", type: "path", path: "/ghi-chu", show: true },
   { key: "tuyen-dung", icon: Briefcase, label: "Tuyển dụng", type: "path", path: "/tuyen-dung", show: hasUserPermission(userAuth?.user, "tuyen-dung") },
   { key: "friends", icon: Search, label: "Tìm bạn", type: "path", path: "/find-friends", show: !!userAuth?.user },

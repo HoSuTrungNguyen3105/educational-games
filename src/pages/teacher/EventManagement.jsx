@@ -515,7 +515,7 @@ export default function EventManagement({ showToast }) {
             {(board.leaderboard || []).length === 0 ? (
               <p className="text-sm text-slate-500 mt-4">Chưa có học sinh nào có hoạt động trong sự kiện này.</p>
             ) : (
-              <table className="w-full mt-3 text-sm">
+              <div className="overflow-x-auto"><table className="w-full min-w-[520px] mt-3 text-sm">
                 <thead>
                   <tr className="text-left text-slate-400">
                     <th className="py-1 pr-2">#</th><th className="py-1 pr-2">Học sinh</th>
@@ -533,7 +533,7 @@ export default function EventManagement({ showToast }) {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             )}
             <div className="mt-4 flex justify-end">
               <button type="button" onClick={() => setBoard(null)} className="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 font-semibold">Đóng</button>

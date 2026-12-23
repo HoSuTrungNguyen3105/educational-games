@@ -1372,7 +1372,7 @@
   border-bottom: 1px solid var(--gq-line);
 }
 .gq-sheet__t { font-size: 15px; font-weight: 800; }
-.gq-sheet__body { padding: 8px; max-height: calc(100vh - 190px); overflow-y: auto; }
+.gq-sheet__body { padding: 8px; max-height: calc(100dvh - 190px); overflow-y: auto; }
 .gq-link {
   width: 100%;
   display: flex;

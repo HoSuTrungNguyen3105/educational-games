@@ -163,10 +163,21 @@ function DonateCard({ onClose }) {
   const tier = DONATION.tiers.find((t) => t.id === tierId) || DONATION.tiers[0];
 
   async function copy(text, key) {
+    let ok = false;
     try {
       await navigator.clipboard.writeText(text);
-    } catch { /* trình duyệt chặn clipboard */ }
-    setCopied(key);
+      ok = true;
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { ok = document.execCommand("copy"); } catch { ok = false; }
+      ta.remove();
+    }
+    setCopied(ok ? key : `${key}-fail`);
     setTimeout(() => setCopied(""), 1600);
   }
 
@@ -279,7 +290,7 @@ function Row({ label, value, onCopy, copyKey, copied, first }) {
           className="shrink-0 rounded-lg p-1.5 transition hover:bg-ink/5"
           style={{ color: copied === copyKey ? "#059669" : "rgba(30,27,40,.4)" }}
         >
-          {copied === copyKey ? <IconCheck className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+          {copied === copyKey ? <IconCheck className="w-4 h-4" /> : copied === `${copyKey}-fail` ? <span className="text-xs font-bold text-red-500">Chưa chép được</span> : <Copy className="w-4 h-4" />}
         </button>
       )}
     </div>
