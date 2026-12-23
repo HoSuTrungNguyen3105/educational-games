@@ -1287,7 +1287,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
         { key: "store", icon: Star, label: "Cửa hàng", tint: "amber", onPress: () => goTo("/store") },
         { key: "coins", icon: Coins, label: "Xu của bé", tint: "yellow", onPress: () => goTo("/my-coins") },
         { key: "cats", icon: LayoutGrid, label: "Danh mục", tint: "teal", onPress: () => goTo("/categories") },
-        { key: "more", icon: Grip, label: "Thêm", tint: "slate", onPress: openMenu },
+        // { key: "more", icon: Grip, label: "Thêm", tint: "slate", onPress: openMenu },
       ]
     : [
         { key: "login", icon: LogIn, label: "Đăng nhập", tint: "sky", onPress: onUserLogin },
@@ -1298,7 +1298,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
         // Âm thanh tạm ẩn theo yêu cầu Nguyên 22/12.
         { key: "offline", icon: Sparkles, label: "Thư giãn", tint: "violet", onPress: () => scrollTo("offline-section") },
         { key: "subjects", icon: BookOpen, label: "Môn học", tint: "green", onPress: () => scrollTo("subjects-section") },
-        { key: "more", icon: Grip, label: "Thêm", tint: "slate", onPress: openMenu },
+        // { key: "more", icon: Grip, label: "Thêm", tint: "slate", onPress: openMenu },
       ];
 
   return (
