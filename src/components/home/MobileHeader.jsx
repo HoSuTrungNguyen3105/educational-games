@@ -1,0 +1,81 @@
+import { ChevronRight, Coins, Grip, Star } from "lucide-react";
+import { IconUser, ThemeToggle } from "../ui";
+import { logoSrc, shortCount } from "../../lib/homeUtils.js";
+import GameSearchInput from "./GameSearchInput.jsx";
+
+export default function MobileHeader({
+  userAuth, homeBgUrl, unreadCount, menuOpen, openMenu, query, onQueryChange,
+  heroName, wallet, gameCount, petName, pet, goTo, onUserLogin, onRandomPlay: handleRandomPlay,
+}) {
+  return (
+    <>
+      {/* Header mobile kiểu app điện thoại (22/12, theo ảnh mẫu Nguyên
+          gửi): search, chào bé, thẻ thông tin trắng — nội dung EduPlay
+          thật. Nền header KHÔNG ép Giáng sinh: dùng đúng ảnh nền admin
+          đã chọn ở Cài đặt hệ thống (homeBgUrl, đồng bộ desktop/mobile);
+          admin chọn preset "Giáng sinh" mới hiện tranh Giáng sinh. */}
+      <div className="gq-mxmas" style={{ "--gq-mxmas-bg": homeBgUrl ? `url(${homeBgUrl})` : "none" }}>
+        <div className="gq-mxmas__top">
+          <button className="gq-mxmas__iconbtn gq-menu-root" onClick={openMenu} aria-label="Menu" aria-expanded={menuOpen}>
+            <Grip className="w-5 h-5" />
+            {unreadCount > 0 && <span className="gq-iconbtn__n">{unreadCount}</span>}
+          </button>
+          <span className="gq-mxmas__logo">
+            <img src={logoSrc()} alt="EduPlay" fetchPriority="high" decoding="async" />
+          </span>
+          <GameSearchInput
+            value={query}
+            onChange={onQueryChange}
+            className="gq-mxmas__search"
+            iconClass="w-4 h-4"
+            type="text"
+            clearClass={null}
+            placeholder="Tìm trò chơi, bài học…"
+          />
+          <ThemeToggle className="gq-mxmas__iconbtn" />
+        </div>
+
+        <div className="gq-mxmas__hello">
+          <span className="gq-mxmas__ava" aria-hidden="true"><IconUser className="w-6 h-6" /></span>
+          <div className="gq-mxmas__hellotxt">
+            <span>Xin chào,</span>
+            <b>{userAuth?.user ? heroName : "bạn nhỏ"}</b>
+          </div>
+          <button className="gq-mxmas__info" onClick={() => goTo(userAuth?.user ? "/kid-dashboard" : "/categories")}>
+            Thông tin học tập <ChevronRight className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="gq-mxmas__balance">
+          {userAuth?.user ? (
+            <>
+              <span className="gq-mxmas__bal-lbl">Xu của bé</span>
+              <span className="gq-mxmas__bal-val"><Coins className="w-4 h-4" aria-hidden="true" /> {!wallet.loaded ? "…" : shortCount(wallet.coins)}</span>
+              <span className="gq-mxmas__bal-star"><Star className="w-4 h-4" fill="currentColor" aria-hidden="true" /> {!wallet.loaded ? "…" : shortCount(wallet.stars)} sao</span>
+            </>
+          ) : (
+            <>
+              <span className="gq-mxmas__bal-lbl">Trò chơi đang chờ bé</span>
+              <span className="gq-mxmas__bal-val">{gameCount} trò chơi</span>
+            </>
+          )}
+        </div>
+
+        <div className="gq-mxmas__card">
+          <div className="gq-mxmas__cardtxt">
+            <span>{userAuth?.user ? `${petName} · cấp ${pet.level}` : "Học mà chơi, chơi mà học"}</span>
+            <b>{userAuth?.user ? heroName : "EduPlay"}</b>
+          </div>
+          <div className="gq-mxmas__cardbtns">
+            {userAuth?.user ? (
+              <button className="gq-mxmas__btn gq-mxmas__btn--light" onClick={() => goTo("/lessons")}>Bài học</button>
+            ) : (
+              <button className="gq-mxmas__btn gq-mxmas__btn--light" onClick={onUserLogin}>Đăng nhập</button>
+            )}
+            <button className="gq-mxmas__btn gq-mxmas__btn--solid" onClick={handleRandomPlay}>Chơi ngay</button>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
