@@ -4,7 +4,7 @@ import { ConfirmModal, GhostButton, Input, Modal, Select } from "../../../compon
 import { useConfirm } from "../../../hooks/useConfirm.js";
 import { genderFromWord, parseNameLine } from "../../../hooks/useClassRoster.js";
 import { classService } from "../../../services/api.js";
-import { apiLocalClassId, buildApiClassEntry } from "./apiRosterMock.js";
+import { apiLocalClassId, buildApiClassEntry } from "./apiRoster.js";
 import { GENDER_BADGE, GENDER_LABEL } from "./shared.js";
 
 /**
@@ -23,9 +23,10 @@ import { GENDER_BADGE, GENDER_LABEL } from "./shared.js";
  * như src/services/question-import/excel.parser.js).
  *
  * Khu "Lớp từ hệ thống EduPlay": nạp danh sách lớp THẬT từ API /classes
- * (classService.list); chọn một lớp là tạo bản sao local kèm HỌC SINH MẪU
- * + sơ đồ chỗ ngồi mẫu (apiRosterMock.js) để xem trước — có banner ghi
- * rõ "Học sinh mẫu (demo)", không ghi gì lên server.
+ * (classService.list) và học sinh THẬT của lớp từ
+ * /classes/:id/students (classService.getStudents) — không dữ liệu mẫu.
+ * Lớp hệ thống đang dùng tự đồng bộ lại mỗi phiên mở trang; điểm/nhóm/
+ * chỗ ngồi vận hành tại lớp vẫn lưu trên máy này.
  */
 
 function studentToLine(s) {
@@ -93,6 +94,10 @@ async function exportRosterExcel(activeClass) {
   XLSX.writeFile(wb, `Danh-sach-${safeName}.xlsx`);
 }
 
+// Lớp hệ thống đã đồng bộ học sinh thật trong phiên này (module-level
+// để chuyển tab không nạp lại/ghi đè chỉnh sửa tại lớp của giáo viên).
+const syncedApiClasses = new Set();
+
 export default function RosterPanel({ roster, showToast }) {
   const { classes, activeClass } = roster;
   const { askConfirm, confirmProps } = useConfirm();
@@ -106,6 +111,7 @@ export default function RosterPanel({ roster, showToast }) {
   // rõ và panel vẫn dùng bình thường với các lớp lưu trên máy này.
   const [apiClasses, setApiClasses] = useState(null);
   const [apiError, setApiError] = useState("");
+  const [syncingId, setSyncingId] = useState(null);
   useEffect(() => {
     let cancelled = false;
     classService
@@ -123,6 +129,61 @@ export default function RosterPanel({ roster, showToast }) {
       cancelled = true;
     };
   }, []);
+
+  /**
+   * Đồng bộ một lớp hệ thống: lấy học sinh THẬT từ
+   * /classes/:id/students (không phân trang — lấy đủ sĩ số) rồi dựng
+   * bản sao local qua buildApiClassEntry (giữ điểm/sao/nhóm/chỗ ngồi
+   * của học sinh khớp, loại dữ liệu mẫu cũ). Lớp chưa có học sinh thì
+   * danh sách rỗng và báo rõ, không bịa. Lỗi API: giữ nguyên bản local
+   * hiện có và báo lỗi, không thay bằng dữ liệu giả.
+   */
+  const syncApiClass = async (apiCls, { silent = false } = {}) => {
+    const localId = apiLocalClassId(apiCls.id);
+    const existing = classes.find((c) => c.id === localId) || null;
+    if (!silent) setSyncingId(String(apiCls.id));
+    try {
+      const apiStudents = await classService.getStudents(apiCls.id);
+      const entry = buildApiClassEntry(apiCls, apiStudents, existing);
+      roster.upsertClass(entry);
+      syncedApiClasses.add(String(apiCls.id));
+      if (!silent) {
+        showToast?.(
+          entry.students.length
+            ? `Đã đồng bộ lớp "${apiCls.name}" — ${entry.students.length} học sinh thật từ hệ thống`
+            : `Lớp "${apiCls.name}" chưa có học sinh nào trên hệ thống`,
+        );
+      }
+      return true;
+    } catch {
+      if (!silent) {
+        showToast?.(`Không tải được học sinh của lớp "${apiCls.name}" từ hệ thống`, "error");
+      }
+      return false;
+    } finally {
+      if (!silent) setSyncingId(null);
+    }
+  };
+
+  // Lớp hệ thống đang dùng (kể cả bản sao mẫu cũ trong localStorage)
+  // tự đồng bộ học sinh thật một lần mỗi phiên mở trang.
+  const activeApiClassId = activeClass?.source === "api" ? activeClass.apiClassId : null;
+  useEffect(() => {
+    if (!activeApiClassId || syncedApiClasses.has(String(activeApiClassId))) return;
+    syncedApiClasses.add(String(activeApiClassId)); // tránh gọi trùng khi đổi tab
+    // Đồng bộ với hệ thống bên ngoài (API học sinh) — setState chỉ ở callback sau fetch.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    syncApiClass(
+      { id: activeApiClassId, name: activeClass?.name },
+      { silent: true },
+    ).then((ok) => {
+      if (!ok) {
+        syncedApiClasses.delete(String(activeApiClassId));
+        setApiError("Không đồng bộ được học sinh thật của lớp đang dùng. Bấm vào lớp ở trên để thử lại.");
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeApiClassId]);
 
   if (!activeClass) return null;
   const students = activeClass.students;
@@ -192,23 +253,6 @@ export default function RosterPanel({ roster, showToast }) {
     setClassModal(null);
   };
 
-  /**
-   * Nạp một lớp hệ thống vào roster local: tạo bản sao kèm học sinh MẪU
-   * + sơ đồ chỗ ngồi mẫu (apiRosterMock, deterministic theo id lớp) để
-   * xem trước; nạp lại chỉ đồng bộ tên/sĩ số và mở lại đúng bản sao đó —
-   * không nhân đôi, không ghi đè điểm/sơ đồ giáo viên đã chỉnh, và
-   * không ghi bất cứ thứ gì lên server.
-   */
-  const handleImportApiClass = (apiCls) => {
-    const existing = classes.find((c) => c.id === apiLocalClassId(apiCls.id)) || null;
-    roster.upsertClass(buildApiClassEntry(apiCls, existing));
-    showToast?.(
-      existing
-        ? `Đã mở lớp "${apiCls.name}" — bản mẫu lưu trên máy này`
-        : `Đã nạp lớp "${apiCls.name}" kèm học sinh mẫu để xem trước`,
-    );
-  };
-
   return (
     <section className="bg-white rounded-3xl border border-ink/10 shadow-sm p-4 flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -228,7 +272,7 @@ export default function RosterPanel({ roster, showToast }) {
             onChange={(id) => roster.setActiveClass(id)}
             options={classes.map((c, i) => {
               const base = c.name || `Lớp ${i + 1} (chưa đặt tên)`;
-              return { value: c.id, label: c.source === "api" ? `${base} — lớp hệ thống (mẫu)` : base };
+              return { value: c.id, label: c.source === "api" ? `${base} — lớp hệ thống` : base };
             })}
           />
         </div>
@@ -260,7 +304,8 @@ export default function RosterPanel({ roster, showToast }) {
                 <button
                   key={cls.id}
                   type="button"
-                  onClick={() => handleImportApiClass(cls)}
+                  onClick={() => syncApiClass(cls)}
+                  disabled={syncingId !== null}
                   className={`inline-flex items-center gap-1.5 text-xs font-semibold rounded-xl px-2.5 py-1.5 border transition active:scale-[0.98] ${
                     isActive
                       ? "bg-sky-600 text-white border-sky-600"
@@ -271,8 +316,10 @@ export default function RosterPanel({ roster, showToast }) {
                   {typeof cls.studentCount === "number" && (
                     <span className={isActive ? "text-sky-100" : "text-sky-700/70"}>· {cls.studentCount} HS</span>
                   )}
-                  {isActive ? (
-                    <span className="text-[10px] font-bold uppercase tracking-wide">Đang dùng</span>
+                  {syncingId === String(cls.id) ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : isActive ? (
+                    <span className="text-[10px] font-bold uppercase tracking-wide">Đang dùng · Đồng bộ lại</span>
                   ) : imported ? (
                     <span className="inline-flex items-center gap-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-600">
                       <Check className="w-3 h-3" /> Đã nạp
@@ -286,20 +333,20 @@ export default function RosterPanel({ roster, showToast }) {
           </div>
         )}
         <p className="text-[10px] leading-relaxed text-sky-900/55">
-          Nạp lớp chỉ tạo bản sao trên máy này kèm học sinh mẫu để xem trước — không thay đổi dữ liệu trên hệ thống.
+          Nạp lớp lấy danh sách học sinh thật của lớp trên hệ thống. Điểm, nhóm và chỗ ngồi
+          vận hành tại lớp chỉ lưu trên máy này, không ghi lên hệ thống.
         </p>
       </div>
 
       {activeClass.source === "api" && (
-        <div className="flex gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-3 py-2.5">
-          <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-          <p className="text-[11px] leading-relaxed text-amber-800">
-            <b>Học sinh mẫu (demo):</b> danh sách học sinh của lớp này là dữ liệu giả sinh tự động để xem trước,
-            không phải học sinh thật đã ghi danh
+        <div className="flex gap-2 rounded-2xl border border-sky-200 bg-sky-50 px-3 py-2.5">
+          <Info className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
+          <p className="text-[11px] leading-relaxed text-sky-800">
+            <b>Học sinh thật từ hệ thống:</b> danh sách đồng bộ từ lớp trên EduPlay
             {typeof activeClass.apiStudentCount === "number" && (
-              <> (lớp thật hiện có {activeClass.apiStudentCount} học sinh trên hệ thống)</>
+              <> ({activeClass.apiStudentCount} học sinh)</>
             )}
-            . Điểm, nhóm và chỗ ngồi của lớp mẫu chỉ lưu trên máy này.
+            . Điểm, nhóm và chỗ ngồi tại lớp chỉ lưu trên máy này.
           </p>
         </div>
       )}
@@ -360,8 +407,13 @@ export default function RosterPanel({ roster, showToast }) {
           <div className="rounded-2xl border border-dashed border-ink/20 bg-paper2/60 px-4 py-6 text-center">
             <p className="text-sm font-semibold text-ink">Lớp chưa có học sinh nào</p>
             <p className="text-xs text-ink/55 mt-1 leading-relaxed">
-              Chuyển sang thẻ <b>“Sửa danh sách”</b> để dán danh sách (mỗi dòng một tên,
-              có thể ghi thêm “- Nam” / “- Nữ” ở cuối), hoặc bấm <b>Nhập Excel</b> để nạp từ file.
+              {activeClass.source === "api" ? (
+                <>Lớp này chưa có học sinh ghi danh trên hệ thống. Khi học sinh tham gia lớp,
+                bấm <b>Đồng bộ lại</b> ở nút lớp phía trên để nạp danh sách thật.</>
+              ) : (
+                <>Chuyển sang thẻ <b>“Sửa danh sách”</b> để dán danh sách (mỗi dòng một tên,
+                có thể ghi thêm “- Nam” / “- Nữ” ở cuối), hoặc bấm <b>Nhập Excel</b> để nạp từ file.</>
+              )}
             </p>
           </div>
         ) : (
