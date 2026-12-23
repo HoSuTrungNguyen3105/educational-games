@@ -238,6 +238,13 @@ export default function AiChatWidget({ subject, topic, title = "Trợ lý AI" })
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
+  /* Thẻ "AI Gia Sư" ở khung cảnh trang chủ mở đúng widget này. */
+  useEffect(() => {
+    const openAi = () => setOpen(true);
+    window.addEventListener("eduplay:open-ai", openAi);
+    return () => window.removeEventListener("eduplay:open-ai", openAi);
+  }, []);
+
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, busy]);

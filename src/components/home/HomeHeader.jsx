@@ -1,10 +1,12 @@
-import { ChevronDown, Coins, LayoutDashboard, Settings, Star } from "lucide-react";
+import {
+  BookOpen, ChevronDown, Coins, Gamepad2, House, LayoutDashboard,
+  Settings, Star, Trophy, Users,
+} from "lucide-react";
 import { IconUser, ThemeToggle } from "../ui";
 import { canAccessDashboard } from "../../config/roles.js";
 import { moodLabel } from "../../pet/petApi.js";
 import { logoSrc, shortCount } from "../../lib/homeUtils.js";
 import { PetAvatar } from "../PetAvatar.jsx";
-import GameSearchInput from "./GameSearchInput.jsx";
 
 function WalletButton({ kind, icon, value, loaded, onClick, ariaLabel, title }) {
   return (
@@ -16,31 +18,50 @@ function WalletButton({ kind, icon, value, loaded, onClick, ariaLabel, title }) 
 }
 
 export default function HomeHeader({
-  userAuth, query, onQueryChange, wallet, pet, petName, heroName, goTo,
+  userAuth, wallet, pet, petName, heroName, goTo, onUserLogin,
   unreadCount, menuOpen, openMenu, openMenuHover, scheduleMenuClose,
 }) {
+  const user = userAuth?.user;
+  const requireLogin = (path) => () => (user ? goTo(path) : onUserLogin());
+  /* Nav pill giữa header theo ảnh mẫu học viện 23/12. Tìm kiếm chuyển
+   * xuống thanh riêng dưới khung cảnh (vẫn đủ chức năng). */
+  const nav = [
+    { key: "home", icon: House, label: "Trang chủ", active: true, onClick: () => window.scrollTo({ top: 0, behavior: "smooth" }) },
+    { key: "tasks", icon: Trophy, label: "Nhiệm vụ", onClick: requireLogin("/daily-tasks") },
+    { key: "game", icon: Gamepad2, label: "Game", onClick: () => goTo("/categories") },
+    { key: "learn", icon: BookOpen, label: "Học tập", onClick: requireLogin("/lessons") },
+    { key: "friends", icon: Users, label: "Bạn bè", onClick: requireLogin("/find-friends") },
+    { key: "settings", icon: Settings, label: "Cài đặt", onClick: openMenu },
+  ];
   return (
     <header className="gq-top">
       <div className="gq-top__row">
-        {/* Trái: logo + search. Phải: cụm Admin/Xu/Sao/pet/profile/
-            sáng tối/Menu — hai phía cân đối hai mép header. */}
         <div className="gq-top__left">
-        <div className="gq-logo">
-          <img
-            className="gq-logo__img"
-            src={logoSrc()}
-            fetchPriority="high"
-            decoding="async"
-            alt="EduPlay"
-          />
+          <div className="gq-logo">
+            <img
+              className="gq-logo__img"
+              src={logoSrc()}
+              fetchPriority="high"
+              decoding="async"
+              alt="EduPlay"
+            />
+          </div>
         </div>
 
-        {/* Tìm kiếm đưa lên header (Nguyên 22/12) — bản dưới hero chỉ
-            còn hiện ở mobile, nơi header desktop bị ẩn. */}
-        <div className="gq-searchbar gq-searchbar--head">
-          <GameSearchInput value={query} onChange={onQueryChange} />
-        </div>
-        </div>
+        <nav className="gq-topnav" aria-label="Điều hướng chính">
+          {nav.map(({ key, icon: Icon, label, active, onClick }) => (
+            <button
+              key={key}
+              type="button"
+              className={`gq-topnav__item${active ? " is-active" : ""}`}
+              aria-current={active ? "page" : undefined}
+              onClick={onClick}
+            >
+              <Icon aria-hidden="true" />
+              <span>{label}</span>
+            </button>
+          ))}
+        </nav>
 
         {/* Header (Nguyên 22/12 sửa lại): Admin/Xu/Sao/pet/profile trả
             lên header; 3 nút Bài học/Nhập mã/Chơi ngay chuyển xuống
