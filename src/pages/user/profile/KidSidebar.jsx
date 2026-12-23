@@ -32,7 +32,12 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
    * gốc vụ "chọn Alien thì đầu bị che nửa" Nguyên bắt lỗi 2026-12-09. */
   const sidebarFaceY = PIXEL_FACE_Y[sidebarSpriteId] ?? 0.42;
   const sidebarFaceX = PIXEL_FACE_X[sidebarSpriteId] ?? 0.5;
-  const SIDEBAR_SPRITE_W = 300;
+  /* Anos thân cao/tay dang rộng: crop 300px làm tay và tóc chạm vòng
+   * tròn, nhìn như viền bị cắt. Thu riêng Anos còn 252px (1,85× vòng
+   * 136px) để mặt/thân/tay nằm trọn trong khung; nhân vật khác giữ
+   * nguyên crop cũ. */
+  const isAnos = sidebarSpriteId === "anos_base_v3" || sidebarSpriteId === "anos_demon_v3";
+  const SIDEBAR_SPRITE_W = isAnos ? 252 : 300;
   const sidebarSpriteTop = Math.round(68 - sidebarFaceY * SIDEBAR_SPRITE_W);
   const sidebarSpriteLeft = Math.round(68 - sidebarFaceX * SIDEBAR_SPRITE_W);
 
@@ -63,7 +68,9 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
         <div className="relative shrink-0">
           <div
             className="relative overflow-hidden rounded-full"
-            style={{ width: 136, height: 136, border: "3px solid var(--accent)", background: "var(--stage, var(--bg))" }}
+            style={isAnos
+              ? { width: 136, height: 136, border: "3px solid transparent", background: "transparent" }
+              : { width: 136, height: 136, border: "3px solid var(--accent)", background: "var(--stage, var(--bg))" }}
           >
             {profileReady ? (
               <PixelSprite
