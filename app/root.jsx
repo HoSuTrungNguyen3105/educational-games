@@ -1,4 +1,4 @@
-import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+import { Links, Meta, Outlet, Scripts } from "react-router";
 import AppErrorBoundary from "../src/components/AppErrorBoundary.jsx";
 import indexCss from "../src/index.css?url";
 import adminCss from "../src/styles/admin.css?url";
@@ -65,7 +65,9 @@ export function Layout({ children }) {
       </head>
       <body>
         {children}
-        <ScrollRestoration />
+        {/* Không dùng ScrollRestoration: router hash tự đưa mọi trang mới
+            về đầu trang (src/lib/router.js), khôi phục vị trí cũ sẽ chống
+            lại yêu cầu đó khi quay lại/đổi route. */}
         <Scripts />
       </body>
     </html>

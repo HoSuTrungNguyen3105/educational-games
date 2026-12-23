@@ -323,6 +323,9 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
 
         {/* Khung cảnh: header + hero trên nền tranh (desktop). */}
         <div className="gq-scene">
+          {/* Lớp nền riêng để Anime Theme chỉ đổi màu tranh nền hero,
+              không lọc nút/chữ/nhân vật/asset nằm phía trên. */}
+          <div className="gq-scene__bg" aria-hidden="true" />
           <HomeHeader {...headerProps} onUserLogin={onUserLogin} openMenuHover={openMenuHover} scheduleMenuClose={scheduleMenuClose} />
           <HomeHero
             userAuth={userAuth}
