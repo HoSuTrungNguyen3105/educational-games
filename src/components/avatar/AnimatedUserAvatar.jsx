@@ -16,7 +16,7 @@
 //                     theo keyframes av-jump-arm-r) rồi tự về idle.
 // Tôn trọng prefers-reduced-motion qua chính file CSS đó.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import DressUpAvatar from "./DressUpAvatar.jsx";
 import useCurrentAvatarOutfit from "../../hooks/useCurrentAvatarOutfit.js";
 import { useUserAuthStore } from "../../stores/userAuth.store.js";
@@ -25,8 +25,9 @@ import "../../styles/svgAvatarMotion.css";
 export default function AnimatedUserAvatar({ size = 120, className = "" }) {
   const wrapRef = useRef(null);
   const [renderSize, setRenderSize] = useState(size);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = wrapRef.current?.parentElement;
+    if (el?.clientWidth > 0) setRenderSize(Math.max(120, Math.min(size, el.clientWidth)));
     if (!el || typeof ResizeObserver === "undefined") return undefined;
     const ro = new ResizeObserver(() => {
       const w = el.clientWidth;

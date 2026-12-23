@@ -22,6 +22,7 @@ function clearDismissed() {
 export default function PWAInstallPrompt({ enabled = true }) {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [showInstall, setShowInstall] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
   const enabledRef = useRef(enabled);
 
   // Popup chỉ thuộc trang chủ. Rời home là ẩn ngay; sự kiện cài đặt vẫn
@@ -74,7 +75,7 @@ export default function PWAInstallPrompt({ enabled = true }) {
   const handleInstall = async () => {
     if (!deferredPrompt) {
       // Fallback: hướng dẫn user manually install
-      alert("Vui lòng sử dụng menu trình duyệt → 'Thêm vào màn hình chính' để cài đặt ứng dụng.");
+      setShowHelp(true);
       return;
     }
     deferredPrompt.prompt();
@@ -111,7 +112,7 @@ export default function PWAInstallPrompt({ enabled = true }) {
         <div className="flex-1 min-w-0">
           <h3 className="font-display text-sm font-bold text-ink mb-0.5">Cài đặt ứng dụng</h3>
           <p className="text-xs mb-3" style={{ color: "var(--muted, #8A7C63)" }}>
-            Thêm EduGames vào màn hình chính để truy cập nhanh hơn!
+            Thêm EduPlay vào màn hình chính để truy cập nhanh hơn!
           </p>
           <div className="flex gap-2">
             <button
@@ -129,9 +130,15 @@ export default function PWAInstallPrompt({ enabled = true }) {
               Để sau
             </button>
           </div>
+          {showHelp && (
+            <p className="text-xs mt-2" role="status" style={{ color: "var(--muted, #8A7C63)" }}>
+              Mở menu trình duyệt rồi chọn “Thêm vào màn hình chính” nhé.
+            </p>
+          )}
         </div>
         <button
           onClick={handleDismiss}
+          aria-label="Đóng thông báo cài đặt"
           className="text-lg shrink-0 leading-none opacity-40 hover:opacity-100 transition"
           style={{ color: "var(--ink, #1D2E4A)" }}
         >

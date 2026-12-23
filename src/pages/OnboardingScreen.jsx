@@ -39,7 +39,7 @@ const SLIDES = [
   {
     emoji: "🎮",
     title: "Vừa học vừa chơi",
-    subtitle: "Hơn 40 trò chơi giúp bé học Toán, Tiếng Việt và Tiếng Anh thật vui.",
+    subtitle: "130 trò chơi giúp bé học Toán, Tiếng Việt và Tiếng Anh thật vui.",
     bg: ["#FFE9B8", "#FFF1CF"],
     decor: [
       { e: "⭐", pos: "left-[10%] top-[12%]", size: 30, delay: "0s" },

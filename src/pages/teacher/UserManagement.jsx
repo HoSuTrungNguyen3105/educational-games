@@ -761,8 +761,8 @@ export default function UserManagement({ user, showToast }) {
               </div>
             )}
             {importRows && !importResult && (
-              <div className="max-h-48 overflow-y-auto border border-ink/10 rounded-2xl mb-4">
-                <table className="w-full text-sm">
+              <div className="max-h-48 overflow-auto border border-ink/10 rounded-2xl mb-4">
+                <table className="w-full min-w-[560px] text-sm">
                   <thead><tr className="text-left text-[#8A7C63] border-b border-ink/10">
                     <th className="px-3 py-2">Họ tên</th><th className="px-3 py-2">Tên đăng nhập</th><th className="px-3 py-2">Lớp</th><th className="px-3 py-2">Vai trò</th>
                   </tr></thead>
@@ -785,8 +785,8 @@ export default function UserManagement({ user, showToast }) {
                 <p className="text-sm text-ink mb-2">Đã tạo <b>{importResult.created.length}/{importResult.total}</b> tài khoản{importResult.errors.length ? `, ${importResult.errors.length} dòng lỗi/cảnh báo` : ""}.</p>
                 {importResult.created.length > 0 && (
                   <>
-                    <div className="max-h-56 overflow-y-auto border border-ink/10 rounded-2xl mb-2">
-                      <table className="w-full text-sm">
+                    <div className="max-h-56 overflow-auto border border-ink/10 rounded-2xl mb-2">
+                      <table className="w-full min-w-[560px] text-sm">
                         <thead><tr className="text-left text-[#8A7C63] border-b border-ink/10">
                           <th className="px-3 py-2">Họ tên</th><th className="px-3 py-2">Tên đăng nhập</th><th className="px-3 py-2">Mật khẩu</th><th className="px-3 py-2">Lớp</th>
                         </tr></thead>
