@@ -17,9 +17,37 @@ import { config } from "../config.js";
 // DEFAULTS tham chiếu trực tiếp GROQ_MODELS sẽ thành vòng lặp khởi tạo
 // (TDZ). Danh sách model cho frontend đi qua hàm getGroqModelOptions().
 import { getGroqModelOptions, isGroqModelAllowed } from "./aiModelConfig.js";
+import { getRolePermissionsCached } from "./permissionService.js";
 
 const COLLECTION = "system_config";
 const DOC_KEY = "global";
+
+// Key nền Học viện Ma Vương chuẩn là demon-king-1..5. Key demon-* cũ chỉ
+// nhận để migrate dữ liệu/API cũ, không còn là key lưu mới.
+export const DEMON_KING_HOME_BACKGROUND_IDS = [
+  "demon-king-1", "demon-king-2", "demon-king-3", "demon-king-4", "demon-king-5",
+];
+const LEGACY_DEMON_KING_HOME_BACKGROUNDS = {
+  "demon-stairs": "demon-king-1",
+  "demon-moon": "demon-king-2",
+  "demon-academy": "demon-king-3",
+  "demon-castle": "demon-king-4",
+  "demon-library": "demon-king-5",
+};
+const HOME_BACKGROUND_PRESETS = [
+  "school", "forest", "hills", "rainbow", "night", "sunmoon", "island",
+  "volcano", "alien", "snow", "desert", "undersea", "waterfall",
+  "christmas", ...DEMON_KING_HOME_BACKGROUND_IDS, "none",
+];
+
+export function normalizeHomeBackground(value) {
+  const key = value == null ? "" : String(value).trim().slice(0, 500);
+  return LEGACY_DEMON_KING_HOME_BACKGROUNDS[key] || key;
+}
+
+export function isDemonKingHomeBackground(value) {
+  return DEMON_KING_HOME_BACKGROUND_IDS.includes(normalizeHomeBackground(value));
+}
 
 /** Giá trị mặc định — cũng là danh sách khoá hợp lệ duy nhất. */
 export const DEFAULTS = {
@@ -265,8 +293,8 @@ function coerce(path, value) {
     return Number.isFinite(n) ? Math.max(0, Math.min(99, Math.round(n))) : 1;
   }
   if (path === "site.homeBackground") {
-    const s = value == null ? "" : String(value).trim().slice(0, 500);
-    if (["school", "forest", "hills", "rainbow", "night", "sunmoon", "island", "volcano", "alien", "snow", "desert", "undersea", "waterfall", "none"].includes(s)) return s;
+    const s = normalizeHomeBackground(value);
+    if (HOME_BACKGROUND_PRESETS.includes(s)) return s;
     return /^https:\/\/[^\s]+$/.test(s) ? s : "school";
   }
   if (path === "site.bannerLinkUrl" || path === "site.parentBannerLinkUrl") {
@@ -345,6 +373,21 @@ export async function getConfig({ fresh = false } = {}) {
   for (const p of LEAF_PATHS) {
     if (pick(merged, p) === undefined) project(merged, p, pick(DEFAULTS, p));
   }
+  // Migrate key nền Ma Vương cũ trong DB sang demon-king-1..5. Ghi lại
+  // ngay để GET /api/system/config và public-config cùng trả key chuẩn;
+  // lỗi ghi DB không chặn đọc vì merged đã chuẩn hoá trong bộ nhớ/cache.
+  const normalizedHomeBackground = normalizeHomeBackground(merged.site?.homeBackground);
+  if (doc && normalizedHomeBackground !== merged.site?.homeBackground) {
+    merged.site.homeBackground = normalizedHomeBackground;
+    try {
+      await getCollection(COLLECTION).updateOne(
+        { key: DOC_KEY },
+        { $set: { "site.homeBackground": normalizedHomeBackground } },
+      );
+    } catch (e) {
+      console.warn("[systemConfig] Không migrate được key nền Ma Vương:", e.message);
+    }
+  }
   // Chuyển mặc định ảnh nền sang "school" đúng một lần cho DB cũ
   // (chưa có homeBackgroundVersion): chỉ đổi khi nền đang lưu là
   // preset cũ; URL tuỳ chỉnh/"none" của admin giữ nguyên. Ghi lại
@@ -391,6 +434,24 @@ export async function isOn(path) {
 /** Ghi cấu hình. Trả về cấu hình mới + danh sách khoá thay đổi. */
 export async function updateConfig(patch, actor = null) {
   const current = await getConfig();
+  const requestedHomeBackground = patch?.site?.homeBackground ?? patch?.["site.homeBackground"];
+  // Backend lọc quyền nền Ma Vương, không tin client đã ẩn 5 thẻ. Chỉ chặn
+  // khi actor đổi sang một key demon-king-* (kể cả gửi key cũ); lưu cấu hình
+  // khác trong lúc nền Ma Vương đang là giá trị hiện hành không bị chặn.
+  if (
+    requestedHomeBackground !== undefined
+    && isDemonKingHomeBackground(requestedHomeBackground)
+    && normalizeHomeBackground(requestedHomeBackground) !== normalizeHomeBackground(current.site?.homeBackground)
+  ) {
+    const permissions = actor?.role
+      ? await getRolePermissionsCached(actor.role).catch(() => [])
+      : [];
+    if (!permissions.includes("background_home_demon_king.view") && !permissions.includes("*")) {
+      const err = new Error("Bạn chưa có quyền background_home_demon_king.view để chọn ảnh nền Học viện Ma Vương");
+      err.status = 403;
+      throw err;
+    }
+  }
   const { next, changed, ignored } = mergeConfig(current, patch);
   if (!changed.length) return { config: next, changed, ignored, updated: false };
 
@@ -448,7 +509,7 @@ export async function getPublicConfig() {
       parentBannerSubtitle: c.site.parentBannerSubtitle || "",
       parentBannerLinkUrl: c.site.parentBannerLinkUrl || "",
       registrationOpen: c.site.registrationOpen !== false,
-      homeBackground: c.site.homeBackground || "school",
+      homeBackground: normalizeHomeBackground(c.site.homeBackground) || "school",
     },
     maintenance: c.maintenance,
   };
