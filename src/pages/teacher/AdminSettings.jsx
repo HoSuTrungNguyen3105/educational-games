@@ -5,7 +5,7 @@ import {
   Sparkles, Palette, Download,
 } from 'lucide-react'
 import { authService, systemService } from '../../services/api.js'
-import { loadSiteConfig } from '../../lib/siteConfig.js'
+import { cacheAnimeTheme, loadSiteConfig } from '../../lib/siteConfig.js'
 import { invalidateAiAvailability } from '../../hooks/useAiAvailability.js'
 import { getRoleLabel, hasUserPermission } from '../../config/roles.js'
 import { DEMON_KING_HOME_BACKGROUNDS, homeBackgroundAssetPath, normalizeHomeBackground } from '../../lib/homeBackgrounds.js'
@@ -467,7 +467,9 @@ export default function AdminSettings({ user, showToast }) {
   const loadConfig = useCallback(async () => {
     setCfgLoading(true); setCfgError(null)
     try {
-      setCfg(await systemService.getConfig())
+      const loaded = await systemService.getConfig()
+      if (loaded?.animeTheme) cacheAnimeTheme(loaded.animeTheme)
+      setCfg(loaded)
     } catch (e) {
       setCfgError(e.message || 'Không đọc được cấu hình')
     } finally { setCfgLoading(false) }
@@ -481,6 +483,7 @@ export default function AdminSettings({ user, showToast }) {
     setCfgSaving(true)
     try {
       const r = await systemService.saveConfig(patch)
+      if (patch?.animeTheme) cacheAnimeTheme(r.config?.animeTheme || patch.animeTheme)
       setCfg((c) => applySavedPatch(c, r.config, patch))
       showToast?.(r.changed?.length ? 'Đã lưu cấu hình' : 'Không có thay đổi để lưu')
       // Tên trang / logo / favicon / banner bảo trì có hiệu lực ngay trên toàn app.

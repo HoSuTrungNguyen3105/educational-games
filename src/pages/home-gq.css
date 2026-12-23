@@ -3560,14 +3560,19 @@
     flex: 1 1 auto; min-width: 0; margin-top: 0;
     border-radius: 14px 32px 32px 32px;
   }
-  /* Đuôi bong bóng chĩa sang trái, về miệng Sao Vàng. */
-  .gq-mxmas__talk .gq-mxmas__hello.gq-manga-bubble--mobile::before {
-    left: -20px; bottom: auto; top: 50%; margin-top: -11px;
-    border-width: 11px 20px 11px 0; border-top-color: transparent; border-right-color: #16305e;
-  }
+  /* Đuôi bong bóng chĩa sang trái, về miệng Sao Vàng — cùng kỹ thuật
+     SpeechBubble Anime Theme như desktop: một tam giác đặc màu viền,
+     không lớp trắng trong gây vệt cắt. */
+  .gq-mxmas__talk .gq-mxmas__hello.gq-manga-bubble--mobile::before { display: none; }
   .gq-mxmas__talk .gq-mxmas__hello.gq-manga-bubble--mobile::after {
-    left: -13px; bottom: auto; top: 50%; margin-top: -8px;
-    border-width: 8px 15px 8px 0; border-top-color: transparent; border-right-color: #fff;
+    content: ""; position: absolute; pointer-events: none;
+    left: -18px; bottom: auto; top: 50%; margin-top: -10px;
+    width: 0; height: 0;
+    border: 10px solid transparent;
+    border-width: 10px 18px 10px 0;
+    border-right-color: #16305e;
+    background: transparent;
+    clip-path: none; transform: none;
   }
   .gq-mxmas__hellotxt small { margin-top: 3px; font-size: 12.5px; font-weight: 600; line-height: 1.35; color: #49618c; }
   .gq-mxmas__balance { margin-top: 18px; }
@@ -3611,26 +3616,25 @@
   .gq-academy-quick__item b { font-size: 11.5px; }
 }
 
-/* Đuôi manga desktop: bản cũ dùng 2 tam giác border xoay 42° nên mép trắng
-   lệch khỏi mép viền, nhìn như mũi tên gãy. Thay bằng 2 lớp clip-path cùng
-   một dáng đuôi cong nhọn: lớp ngoài màu viền, lớp trong trắng nhỏ hơn và
-   lấn vào thân bong bóng để mở miệng đuôi liền mạch. */
+/* Đuôi bong bóng thoại theo đúng kỹ thuật SpeechBubble của Anime Theme
+   (typography.jsx): MỘT tam giác border đặc màu viền gắn liền thân, không
+   lớp trắng trong. Bản cũ 2 lớp clip-path/tam giác xoay làm mép trắng lệch
+   khỏi viền, nhìn như mũi tên gãy có vệt cắt ngang miệng đuôi. Góc dưới-phải
+   thu nhỏ như góc đuôi của mẫu (18px 18px 18px 4px) để đuôi bám sát thân. */
 @media (min-width: 821px) {
-  .gq-academy-hello.gq-manga-bubble::before,
-  .gq-academy-hello.gq-manga-bubble::after {
-    border: 0;
-    transform: none;
-    clip-path: polygon(0 4%, 100% 82%, 22% 96%, 6% 46%);
+  .gq-academy-hello.gq-manga-bubble {
+    border-radius: 38px 42px 14px 38px;
   }
-  .gq-academy-hello.gq-manga-bubble::before {
-    right: -34px; bottom: 6px; z-index: -1;
-    width: 44px; height: 36px;
-    background: #16305e;
-  }
+  .gq-academy-hello.gq-manga-bubble::before { display: none; }
   .gq-academy-hello.gq-manga-bubble::after {
-    right: -25px; bottom: 10px; z-index: 1;
-    width: 35px; height: 27px;
-    background: #fff;
+    content: ""; position: absolute; pointer-events: none;
+    right: -18px; bottom: 16px; z-index: 1;
+    width: 0; height: 0;
+    border: 10px solid transparent;
+    border-width: 10px 0 10px 18px;
+    border-left-color: #16305e;
+    background: transparent;
+    clip-path: none; transform: none;
   }
 }
 
