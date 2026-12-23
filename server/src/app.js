@@ -67,6 +67,7 @@ import lessonsRouter from "./routes/lessons.js";
 import documentsRouter from "./routes/documents.js";
 import homeRouter from "./routes/home.js";
 import itineraryRouter from "./routes/itinerary.js";
+import animeThemeRouter from "./routes/animeTheme.js";
 import systemRouter, { publicRouter as publicConfigRouter } from "./routes/system.js";
 import * as reminderService from "./services/reminderService.js";
 import * as scheduledBroadcastService from "./services/scheduledBroadcastService.js";
@@ -251,6 +252,8 @@ app.use("/api/documents", documentsRouter);
 app.use("/api/home", homeRouter);
 // Lịch trình 1 ngày theo tài khoản (solenlichtrinh.html).
 app.use("/api/itinerary", itineraryRouter);
+// Chốt quyền trang Anime Theme Studio (admin + anime_theme.view).
+app.use("/api/anime-theme", animeThemeRouter);
 // ── Trang Cài đặt quản trị ────────────────────────────────────────────────
 // /api/system/* cần đăng nhập + quyền settings.* (xem middleware/permission.js).
 // /api/public-config KHÔNG cần đăng nhập: app học sinh đọc banner bảo trì, tên site.

@@ -1,7 +1,7 @@
 import { useEffect, useState, lazy, Suspense } from 'react'
 import { navigate } from '../../lib/router.js'
 import TeacherLayout from './TeacherLayout.jsx'
-import { Toast } from '../../components/ui'
+import { SystemToast } from '../../components/ui'
 import { ADMIN_PAGE_IMPORTERS, ADMIN_IDLE_PREFETCH, prefetchAdminPage } from './adminPages.js'
 
 // Lazy-loaded teacher subpages & tools
@@ -66,6 +66,7 @@ const ClientErrorsPage = lazy(ADMIN_PAGE_IMPORTERS['admin-client-errors']);
 const AuditLogPage = lazy(ADMIN_PAGE_IMPORTERS['admin-audit-logs']);
 const SystemStatusPage = lazy(ADMIN_PAGE_IMPORTERS['admin-system-status']);
 const AdminSettings = lazy(ADMIN_PAGE_IMPORTERS['admin-settings']);
+const AnimeThemePage = lazy(ADMIN_PAGE_IMPORTERS['admin-anime-theme']);
 const SupportTicketManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-support']);
 const TeacherSupportTickets = lazy(ADMIN_PAGE_IMPORTERS['admin-teacher-support']);
 
@@ -178,6 +179,7 @@ export default function TeacherApp({ user, route, onLogout, showToast, toast }) 
         {page === "admin-audit-logs" && <AuditLogPage showToast={showToast} />}
         {page === "admin-system-status" && <SystemStatusPage />}
         {page === "admin-settings" && <AdminSettings user={user} showToast={showToast} />}
+        {page === "admin-anime-theme" && <AnimeThemePage user={user} />}
         {page === "admin-categories" && <CategoryManagement showToast={showToast} />}
         {page === "admin-subjects" && <SubjectManagement showToast={showToast} />}
         {/* Route cũ /dashboard/all-questions: render tạm trang đích trong
@@ -222,7 +224,7 @@ export default function TeacherApp({ user, route, onLogout, showToast, toast }) 
     return (
       <>
         {content}
-        <Toast toast={toast} />
+        <SystemToast toast={toast} />
       </>
     );
   }
@@ -232,7 +234,7 @@ export default function TeacherApp({ user, route, onLogout, showToast, toast }) 
       <TeacherLayout screen={page} user={user} onLogout={onLogout}>
         {content}
       </TeacherLayout>
-      <Toast toast={toast} />
+      <SystemToast toast={toast} />
     </>
   );
 }

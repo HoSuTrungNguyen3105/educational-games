@@ -32,6 +32,7 @@ export { Loader } from "./feedback/Loader.jsx";
 export { EmptyState } from "./feedback/EmptyState.jsx";
 export { ErrorState } from "./feedback/ErrorState.jsx";
 export { Toast } from "./feedback/Toast.jsx";
+export { SystemToast } from "./feedback/SystemToast.jsx";
 
 // ── overlay ──
 export { Modal } from "./overlay/Modal.jsx";

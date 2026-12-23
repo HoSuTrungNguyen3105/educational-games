@@ -102,6 +102,8 @@ export const SECTIONS = [
       m('client-errors', 'Lỗi hệ thống', TriangleAlert, 'games.manage'),
       m('audit-logs', 'Nhật ký thao tác', History, 'games.manage'),
       m('system-status', 'Trạng thái hệ thống', Activity, 'games.manage'),
+      // Chỉ admin + anime_theme.view (API chốt lại ở /anime-theme/access).
+      m('anime-theme', 'Anime Theme', Palette, 'anime_theme.view'),
       m('upload-items', 'Trích xuất vật phẩm', Scissors),
     ],
   },
