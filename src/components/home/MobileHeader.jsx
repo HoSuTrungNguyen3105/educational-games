@@ -35,7 +35,7 @@ export default function MobileHeader({
           <ThemeToggle className="gq-mxmas__iconbtn" />
         </div>
 
-        <div className="gq-mxmas__hello">
+        <div className="gq-mxmas__hello gq-manga-bubble gq-manga-bubble--mobile">
           <span className="gq-mxmas__ava" aria-hidden="true"><IconUser className="w-6 h-6" /></span>
           <div className="gq-mxmas__hellotxt">
             <span>Xin chào,</span>
