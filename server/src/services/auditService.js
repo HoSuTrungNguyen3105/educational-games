@@ -92,6 +92,8 @@ export const AUDIT = {
   GAME_CONFIG_WRITE: "game_config.write",
   GAME_CONFIG_DELETE: "game_config.delete",
   SCAN_RUN: "system.scan",
+  DATA_BACKUP: "data.backup",
+  DATA_DELETE: "data.delete_scope",
 };
 
 /**

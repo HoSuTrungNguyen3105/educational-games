@@ -6,6 +6,8 @@
 //   GET  /api/system/config         cấu hình hệ thống (admin)
 //   PUT  /api/system/config         lưu cấu hình (whitelist + audit log)
 //   GET  /api/system/logs           nhật ký thao tác, có tìm kiếm/lọc/phân trang
+//   POST /api/system/backup         tải JSON sao lưu (chỉ admin, không bí mật)
+//   POST /api/system/danger/delete  xoá dữ liệu theo phạm vi + gõ xác nhận (chỉ admin)
 //   GET  /api/system/public-config  banner bảo trì + tên site cho mọi client (không cần đăng nhập)
 //
 // Quyền: mọi đường dẫn /api/system/* bị middleware/permission.js gác bằng
@@ -13,12 +15,13 @@
 // Response theo envelope chung: { status, code, msg, data }.
 
 import { Router } from "express";
-import { authenticate } from "../middleware/auth.js";
+import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendError, buildPagination } from "../utils/response.js";
 import * as systemService from "../services/systemService.js";
 import * as systemConfig from "../services/systemConfigService.js";
 import * as auditService from "../services/auditService.js";
 import { storeThumbnail } from "../services/templateStorageService.js";
+import * as dataAdmin from "../services/dataAdminService.js";
 
 const router = Router();
 router.use(authenticate);
@@ -103,6 +106,43 @@ router.put("/config", async (req, res, next) => {
     sendSuccess(res, { config: result.config, changed: result.changed, ignored: result.ignored });
   } catch (e) {
     if (/phải là ảnh|link http/i.test(e.message)) return sendError(res, e.message, 400);
+    next(e);
+  }
+});
+
+// ── Vùng nguy hiểm: sao lưu + xoá dữ liệu (chỉ admin) ───────────────────
+router.post("/backup", requireRoles("admin"), async (req, res, next) => {
+  try {
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+    res.set({
+      "Content-Type": "application/json; charset=utf-8",
+      "Content-Disposition": `attachment; filename="eduplay-backup-${stamp}.json"`,
+      "Cache-Control": "no-store",
+    });
+    const result = await dataAdmin.streamBackup(res, req.user);
+    await auditService.record({
+      req, action: auditService.AUDIT.DATA_BACKUP, target: "toàn bộ dữ liệu",
+      message: `Sao lưu ${result.collections} collection`,
+      meta: { collections: result.collections, bytes: result.bytes, counts: result.counts },
+    });
+  } catch (e) {
+    if (res.headersSent) { res.destroy(e); return; }
+    next(e);
+  }
+});
+
+router.post("/danger/delete", requireRoles("admin"), async (req, res, next) => {
+  try {
+    const { scope, confirm } = req.body || {};
+    const result = await dataAdmin.deleteScope(scope, confirm, req.user);
+    await auditService.record({
+      req, action: auditService.AUDIT.DATA_DELETE, target: `scope:${result.scope}`,
+      message: `Đã xoá ${result.total} bản ghi (${result.scope})`,
+      meta: { scope: result.scope, deleted: result.deleted, total: result.total },
+    });
+    sendSuccess(res, result, `Đã xoá ${result.total} bản ghi`);
+  } catch (e) {
+    if (e.status === 400) return sendError(res, e.message, 400);
     next(e);
   }
 });

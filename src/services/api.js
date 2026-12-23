@@ -727,6 +727,25 @@ export const seedService = {
   async seed() { return apiFetch("/api/seed", { method: "POST" }); },
 };
 
+export async function downloadApiFile(path, fallbackName = "eduplay-backup.json") {
+  const headers = {};
+  const sessionToken = getStoredSessionToken();
+  if (sessionToken) headers["x-bff-session"] = sessionToken;
+  const res = await fetch(`${APP_BASE}${path}`, { credentials: "include", headers });
+  if (!res.ok) {
+    let payload = null;
+    try { payload = await res.json(); } catch { /* body không phải JSON */ }
+    throw new Error(payload?.msg || payload?.message || `Lỗi ${res.status}`);
+  }
+  const blob = await res.blob();
+  const name = res.headers.get("content-disposition")?.match(/filename="?([^";]+)"?/i)?.[1] || fallbackName;
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return { name, size: blob.size };
+}
+
 export const systemService = {
   async status(refresh = false) { return apiFetch(`/api/system/status${refresh ? "?refresh=1" : ""}`, { _retries: 0, timeoutMs: 25000 }); },
   async storage() { return apiFetch("/api/system/storage", { _retries: 0, timeoutMs: 25000 }); },
@@ -734,6 +753,8 @@ export const systemService = {
   async getConfig() { return apiFetch("/api/system/config"); },
   async saveConfig(patch) { return apiFetch("/api/system/config", { method: "PUT", body: patch }); },
   async logs(q = {}) { const p = new URLSearchParams(); for (const [k, v] of Object.entries(q)) if (v !== "" && v != null && v !== "all") p.set(k, v); return apiFetch(`/api/system/logs?${p}`, { _withPagination: true }); },
+  async backup() { return downloadApiFile("/api/system/backup"); },
+  async deleteData(scope, confirm) { return apiFetch("/api/system/danger/delete", { method: "POST", body: { scope, confirm }, _retries: 0, timeoutMs: 180000 }); },
   async publicConfig({ fresh = false } = {}) { return apiFetch("/api/public-config", fresh ? { _noCache: true } : {}); },
 };
 

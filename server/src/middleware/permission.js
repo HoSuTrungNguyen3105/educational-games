@@ -200,6 +200,7 @@ const RULES = [
   // Kiểm quyền ở SERVER — frontend có ẩn nút thì vẫn phải chặn được.
   { re: /^\/public-config$/, perms: [] },                       // banner bảo trì: mọi client
   { m: "PUT", re: /^\/system\/config$/, perms: ["settings.edit"] },
+  { m: "POST", re: /^\/system\/(backup|danger\/delete)$/, perms: ["settings.edit"] },
   { re: /^\/system\//, perms: ["settings.view"] },              // status / storage / scan / logs / config
 ];
 

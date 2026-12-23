@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Activity, Database, HardDrive, History, RefreshCw, Search, ShieldCheck,
   SlidersHorizontal, Trash2, TriangleAlert, Loader2, CheckCircle2, XCircle, MinusCircle,
-  Sparkles, Palette,
+  Sparkles, Palette, Download,
 } from 'lucide-react'
 import { authService, systemService } from '../../services/api.js'
 import { loadSiteConfig } from '../../lib/siteConfig.js'
@@ -141,6 +141,8 @@ const ACTION_LABELS = {
   'game_config.delete': 'Xóa cấu hình game',
   'support.update': 'Cập phiếu hỗ trợ',
   'system.scan': 'Quét dữ liệu game',
+  'data.backup': 'Sao lưu dữ liệu',
+  'data.delete_scope': 'Xoá dữ liệu theo phạm vi',
 }
 const actionLabel = (a) => ACTION_LABELS[a] || a
 
@@ -155,7 +157,20 @@ const GROUPS = [
   { id: 'sec-config', label: 'Cấu hình chung' },
   { id: 'sec-appearance', label: 'Giao diện' },
   { id: 'sec-local', label: 'Dữ liệu cục bộ' },
+  { id: 'sec-danger', label: 'Vùng nguy hiểm' },
   { id: 'sec-logs', label: 'Nhật ký' },
+]
+
+
+const DANGER_SCOPES = [
+  { id: 'games', title: 'Xóa tất cả trò chơi', phrase: 'XOA TRO CHOI',
+    desc: 'Trò chơi, câu hỏi trong game, kết quả chơi và lịch sử phiên bản game.' },
+  { id: 'templates', title: 'Xóa tất cả template', phrase: 'XOA TEMPLATE',
+    desc: 'Toàn bộ template game, kèm file HTML và ảnh bìa trên kho lưu trữ.' },
+  { id: 'learning', title: 'Xóa dữ liệu học tập', phrase: 'XOA DU LIEU HOC TAP',
+    desc: 'Bài học, môn/danh mục, ngân hàng câu hỏi, bài tập, bài nộp, điểm/kết quả, điểm danh và tiến độ đọc.' },
+  { id: 'all', title: 'Xóa toàn bộ dữ liệu', phrase: 'XOA TOAN BO DU LIEU',
+    desc: 'Mọi dữ liệu vận hành: người dùng, lớp, game, template, học tập, thông báo, pet/vườn, lịch trình… Chỉ giữ tài khoản admin hiện tại, vai trò/quyền, cấu hình hệ thống, nhật ký và cờ seed.' },
 ]
 
 /**
@@ -344,6 +359,35 @@ export default function AdminSettings({ user, showToast }) {
   const [sessionsLoading, setSessionsLoading] = useState(false)
   const [confirmLogoutAll, setConfirmLogoutAll] = useState(false)
   const [revoking, setRevoking] = useState(false)
+  const [backupBusy, setBackupBusy] = useState(false)
+  const [dangerScope, setDangerScope] = useState(null)
+  const [dangerText, setDangerText] = useState('')
+  const [dangerBusy, setDangerBusy] = useState(false)
+  const isAdmin = user?.role === 'admin'
+
+  const downloadBackup = async () => {
+    setBackupBusy(true)
+    try {
+      const r = await systemService.backup()
+      showToast?.(`Đã tải bản sao lưu ${r.name} (${fmtB(r.size)})`)
+      loadLogs(1)
+    } catch (e) {
+      showToast?.(e.message || 'Không sao lưu được dữ liệu', 'error')
+    } finally { setBackupBusy(false) }
+  }
+
+  const runDangerDelete = async () => {
+    if (!dangerScope || dangerText.trim() !== dangerScope.phrase) return
+    setDangerBusy(true)
+    try {
+      const r = await systemService.deleteData(dangerScope.id, dangerText.trim())
+      showToast?.(`Đã xoá ${r?.total ?? 0} bản ghi — ${dangerScope.title.toLowerCase()}`)
+      setDangerScope(null); setDangerText('')
+      loadStatus(true); loadStorage(); loadLogs(1)
+    } catch (e) {
+      showToast?.(e.message || 'Không xoá được dữ liệu', 'error')
+    } finally { setDangerBusy(false) }
+  }
 
   const loadSessions = useCallback(async () => {
     setSessionsLoading(true)
@@ -1269,6 +1313,41 @@ export default function AdminSettings({ user, showToast }) {
         )}
       </Card>
 
+      {/* ── VÙNG NGUY HIỂM ─────────────────────────────────────────────── */}
+      {canView && (
+        <Card id="sec-danger" className="scroll-mt-24 border-l-4 border-l-red-400" title="Vùng nguy hiểm" icon={TriangleAlert}
+          hint="Sao lưu trước khi xoá. Mọi thao tác ở đây chỉ tài khoản admin thực hiện được, phải gõ đúng cụm xác nhận và đều ghi nhật ký. Xoá xong không hoàn tác được.">
+          {!isAdmin ? (
+            <p className="text-sm text-[#8A7C63]">Chỉ tài khoản <b>admin</b> mới sao lưu hoặc xoá dữ liệu tại đây.</p>
+          ) : (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal/25 bg-teal/5 p-3">
+                <div className="min-w-0">
+                  <div className="text-sm font-semibold text-ink">Sao lưu toàn bộ dữ liệu</div>
+                  <p className="text-[11px] text-[#8A7C63] leading-snug">Tải file JSON gồm mọi collection dữ liệu. Không gồm mật khẩu, phiên đăng nhập, token hay khóa bí mật.</p>
+                </div>
+                <PrimaryButton onClick={downloadBackup} disabled={backupBusy || dangerBusy} className="!px-4 !py-2 text-sm rounded-lg shrink-0">
+                  {backupBusy ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <Download className="w-4 h-4 mr-1.5" />}
+                  {backupBusy ? 'Đang sao lưu…' : 'Tải bản sao lưu'}
+                </PrimaryButton>
+              </div>
+              <div className="grid sm:grid-cols-2 gap-3">
+                {DANGER_SCOPES.map((scope) => (
+                  <div key={scope.id} className="rounded-xl border border-red-200 bg-red-50/40 p-3 flex flex-col gap-2">
+                    <div className="text-sm font-semibold text-red-700">{scope.title}</div>
+                    <p className="text-[11px] text-[#8A7C63] leading-snug flex-1">{scope.desc}</p>
+                    <button onClick={() => { setDangerScope(scope); setDangerText('') }} disabled={dangerBusy || backupBusy}
+                      className="self-start px-3 py-1.5 rounded-lg border-2 border-red-300 text-red-600 text-xs font-semibold hover:bg-red-50 disabled:opacity-40 transition">
+                      <Trash2 className="w-3.5 h-3.5 inline mr-1" />{scope.title}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </Card>
+      )}
+
       {/* ── 9. NHẬT KÝ HOẠT ĐỘNG ──────────────────────────────────────── */}
       {canView && (
         <Card id="sec-logs" className="scroll-mt-24" title="Nhật ký hoạt động" icon={History}
@@ -1326,6 +1405,20 @@ export default function AdminSettings({ user, showToast }) {
           )}
         </Card>
       )}
+
+      <ConfirmModal open={Boolean(dangerScope)} title={dangerScope?.title || ''}
+        message={dangerScope ? `${dangerScope.desc} Thao tác không thể hoàn tác. Hãy tải bản sao lưu trước nếu còn cần dữ liệu.` : ''}
+        confirmLabel={dangerScope?.title || 'Xóa'} danger busy={dangerBusy}
+        confirmDisabled={!dangerScope || dangerText.trim() !== dangerScope.phrase}
+        onConfirm={runDangerDelete}
+        onClose={() => { if (!dangerBusy) { setDangerScope(null); setDangerText('') } }}>
+        {dangerScope && (
+          <label className="block mb-4">
+            <span className={label}>Gõ đúng <b className="text-red-600">{dangerScope.phrase}</b> để xác nhận</span>
+            <Input value={dangerText} onChange={setDangerText} placeholder={dangerScope.phrase} autoComplete="off" />
+          </label>
+        )}
+      </ConfirmModal>
 
       <ConfirmModal open={confirmLogoutAll} title="Đăng xuất mọi thiết bị khác?"
         message={`${sessions?.total ? sessions.total - 1 : 0} phiên còn lại sẽ bị thu hồi ngay. Máy bạn đang dùng vẫn giữ được phiên. thao tác này được ghi vào nhật ký.`}
