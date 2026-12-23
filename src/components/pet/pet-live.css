@@ -1,8 +1,7 @@
-/* Trang Pet cao 102dvh (Nguyên chốt 2026-12-23): lưới 3 cột kéo
-   theo, cột giữa dài hơn. Rule đặt ở đây thay vì sửa class lưới
-   trong PetPage để không đụng dòng height main vừa đổi 101dvh. */
+/* Trang Pet vừa đúng 100dvh: bóp lưới/cột giữa để toàn trang
+   không phải cuộn xuống (Nguyên chốt 2026-12-23). */
 @media (min-width: 1024px) {
-  .pet-page > div > div:first-child { height: calc(102dvh - 74px); }
+  .pet-page > div > div:first-child { height: calc(100dvh - 72px); }
 }
 
 /* ============================================================
@@ -16,7 +15,7 @@
 .pet-live {
   position: relative;
   height: 100%;
-  min-height: 340px;
+  min-height: 0;
   border-radius: 20px;
   overflow: hidden;
   background:

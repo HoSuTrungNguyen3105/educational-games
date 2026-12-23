@@ -156,7 +156,7 @@ export default function PetPage() {
   ];
 
   return (
-    <div className="pet-page min-h-full bg-paper pb-6 lg:h-[102dvh] lg:overflow-hidden lg:pb-3">
+    <div className="pet-page min-h-full bg-paper pb-6 lg:h-[100dvh] lg:overflow-hidden lg:pb-2">
       <header className="sticky top-0 z-20 flex items-center gap-3 bg-paper/95 px-4 py-2 backdrop-blur shadow-[0_2px_10px_rgba(15,60,120,.06)]">
         <button
           onClick={() => navigate("/")}
@@ -174,7 +174,7 @@ export default function PetPage() {
       </header>
 
       <div className="mx-auto w-full max-w-7xl px-3 sm:px-4">
-        <div className="mt-2 grid gap-2.5 lg:h-[calc(102dvh-74px)] lg:grid-cols-[280px_1fr_300px]">
+        <div className="mt-2 grid gap-2.5 lg:h-[calc(100dvh-72px)] lg:grid-cols-[280px_1fr_300px]">
           {/* ── Cột trái ─────────────────────────────────────────── */}
           <div className="flex flex-col gap-2.5 lg:min-h-0 lg:overflow-y-auto lg:pr-0.5">
             <section className="rounded-3xl bg-white p-3.5 shadow-[0_6px_18px_rgba(15,60,120,.08)]">
@@ -263,8 +263,8 @@ export default function PetPage() {
           </div>
 
           {/* ── Giữa: sân khấu ───────────────────────────────────── */}
-          <section className="flex flex-col rounded-3xl bg-white p-3 shadow-[0_6px_18px_rgba(15,60,120,.08)] lg:min-h-0 lg:overflow-hidden">
-            <div className="relative min-h-[380px] flex-1 lg:min-h-0">
+          <section className="relative flex flex-col rounded-3xl bg-white p-2.5 shadow-[0_6px_18px_rgba(15,60,120,.08)] lg:min-h-0 lg:overflow-hidden">
+            <div className="relative min-h-[340px] flex-1 lg:min-h-0">
               <PetLiveStage pet={pet} action={action} size={185} />
               <div className="absolute bottom-1 left-1 z-10 w-[46%] max-w-[300px]">
                 <div className="relative">
@@ -275,10 +275,10 @@ export default function PetPage() {
             </div>
 
 
-            <div className="mt-3 grid shrink-0 grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="mt-2 grid shrink-0 grid-cols-2 gap-2 sm:grid-cols-4">
               <button
                 onClick={() => setModal("foods")}
-                className="rounded-2xl bg-orange-500 px-3 py-2.5 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.25)] font-extrabold text-white shadow-sm transition hover:bg-orange-600 active:scale-[.98]"
+                className="rounded-2xl bg-orange-500 px-3 py-2 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.25)] font-extrabold text-white shadow-sm transition hover:bg-orange-600 active:scale-[.98]"
               >
                 🍽️ Cho ăn
               </button>
@@ -286,7 +286,7 @@ export default function PetPage() {
                 onClick={() => doCuddle("chin")}
                 disabled={isBusy("cuddle:chin")}
                 aria-busy={isBusy("cuddle:chin")}
-                className={`inline-flex items-center justify-center gap-2 rounded-2xl bg-pink-600 px-3 py-2.5 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.35)] font-extrabold text-white shadow-sm transition hover:bg-pink-700 active:scale-[.98] ${isBusy("cuddle:chin") ? "cursor-wait" : ""}`}
+                className={`inline-flex items-center justify-center gap-2 rounded-2xl bg-pink-600 px-3 py-2 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.35)] font-extrabold text-white shadow-sm transition hover:bg-pink-700 active:scale-[.98] ${isBusy("cuddle:chin") ? "cursor-wait" : ""}`}
               >
                 {isBusy("cuddle:chin") ? spinner : null} 🐱 Vuốt cằm
               </button>
@@ -294,18 +294,25 @@ export default function PetPage() {
                 onClick={() => doCuddle("back")}
                 disabled={isBusy("cuddle:back")}
                 aria-busy={isBusy("cuddle:back")}
-                className={`inline-flex items-center justify-center gap-2 rounded-2xl bg-violet-500 px-3 py-2.5 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.25)] font-extrabold text-white shadow-sm transition hover:bg-violet-600 active:scale-[.98] ${isBusy("cuddle:back") ? "cursor-wait" : ""}`}
+                className={`inline-flex items-center justify-center gap-2 rounded-2xl bg-violet-500 px-3 py-2 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.25)] font-extrabold text-white shadow-sm transition hover:bg-violet-600 active:scale-[.98] ${isBusy("cuddle:back") ? "cursor-wait" : ""}`}
               >
                 {isBusy("cuddle:back") ? spinner : null} 🖐️ Vuốt lưng
               </button>
               <button
                 onClick={() => setModal("schedule")}
-                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-teal-600 px-3 py-2.5 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.25)] font-extrabold text-white shadow-sm transition hover:bg-teal-700 active:scale-[.98]"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-teal-600 px-3 py-2 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.25)] font-extrabold text-white shadow-sm transition hover:bg-teal-700 active:scale-[.98]"
               >
                 <CalendarClock className="h-5 w-5" /> Chu trình
               </button>
             </div>
 
+            {msg && (
+              <div role="status" className={`pointer-events-none absolute bottom-[62px] left-1/2 z-30 w-max max-w-[92%] -translate-x-1/2 rounded-full px-3 py-1.5 text-center text-[12.5px] font-bold leading-snug shadow-md ${
+                msg.type === "ok" ? "bg-emerald-50/95 text-emerald-700" : "bg-rose-50/95 text-rose-700"
+              }`}>
+                {msg.text}
+              </div>
+            )}
           </section>
 
           {/* ── Cột phải ─────────────────────────────────────────── */}
@@ -367,14 +374,6 @@ export default function PetPage() {
             </section>
           </div>
         </div>
-
-        {msg && (
-          <div role="status" className={`fixed bottom-4 left-1/2 z-50 w-[min(92vw,480px)] -translate-x-1/2 rounded-2xl px-4 py-2.5 text-center text-sm font-bold shadow-lg ${
-            msg.type === "ok" ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"
-          }`}>
-            {msg.text}
-          </div>
-        )}
 
         <p className="mt-2 text-center text-[11px] leading-relaxed text-slate-400 lg:hidden">
           Cấp, EXP, chỉ số chăm sóc và kho thức ăn lưu trên máy chủ nên đổi thiết bị vẫn giữ nguyên.
