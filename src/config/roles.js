@@ -154,6 +154,13 @@ export const STANDALONE_PERMISSION_META = {
     module_vi: "Ảnh nền Ma Vương",
     module_en: "Demon King home background",
   },
+  "anime_theme.view": {
+    name_vi: "Anime Theme - Xem",
+    name_en: "Anime Theme - View",
+    module: "anime_theme",
+    module_vi: "Anime Theme",
+    module_en: "Anime Theme",
+  },
 };
 
 // Danh mục phẳng để API / UI hiển thị đúng cấu trúc:
@@ -271,7 +278,7 @@ const CELL_BY_PERMISSION = (() => {
 })();
 
 // Danh sách toàn bộ quyền hợp lệ (dùng cho API validation / seed)
-export const ALL_PERMISSIONS = [...new Set([...Object.keys(CELL_BY_PERMISSION), ...BASE_PERMISSIONS, ...ALL_ACCESS_PERMISSIONS, "avatar_anos.view", "background_home_demon_king.view"])];
+export const ALL_PERMISSIONS = [...new Set([...Object.keys(CELL_BY_PERMISSION), ...BASE_PERMISSIONS, ...ALL_ACCESS_PERMISSIONS, "avatar_anos.view", "background_home_demon_king.view", "anime_theme.view"])];
 
 // Đổi khi muốn API seed lại built-in roles (xem ensureSeeded trong permissionService)
 // v4: thêm vai trò `parent` (phụ huynh) cho đợt 3.
@@ -286,7 +293,8 @@ export const ALL_PERMISSIONS = [...new Set([...Object.keys(CELL_BY_PERMISSION), 
 // trong Góc phụ huynh, chỉ vào được khi con mời chơi chung (mã game).
 // v9/v10: avatar_anos.view + Tạo/Cập nhật Quyền hạn.
 // v11: background_home_demon_king.view cho 5 nền Học viện Ma Vương.
-export const ROLES_SEED_VERSION = 11;
+// v12: anime_theme.view cho trang Anime Theme Studio (chỉ admin).
+export const ROLES_SEED_VERSION = 12;
 
 // Quyền ĐỘC LẬP không có ô ma trận (không thuộc view/edit/delete của
 // feature nào): sống ở extraPermissions của role doc và ở collection
@@ -294,7 +302,7 @@ export const ROLES_SEED_VERSION = 11;
 // slug như mọi quyền khác. `games.playOffline`: phụ huynh được tự chơi
 // GAME OFFLINE (thư giãn) ở Góc phụ huynh; game học tập vẫn phải có lời
 // mời của con (cổng ở StudentApp), không gói trong quyền này.
-export const STANDALONE_PERMISSIONS = ["games.playOffline", "avatar_anos.view", "background_home_demon_king.view"];
+export const STANDALONE_PERMISSIONS = ["games.playOffline", "avatar_anos.view", "background_home_demon_king.view", "anime_theme.view"];
 
 
 export const ROLES = {

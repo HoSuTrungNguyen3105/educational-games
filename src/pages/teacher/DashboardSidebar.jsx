@@ -151,10 +151,17 @@ export default function DashboardSidebar({ screen, user, onLogout }) {
   const permissions = Array.isArray(user?.permissions) ? user.permissions : null
   const features = Array.isArray(user?.features) ? user.features : null
 
-  const canSee = (item) =>
-    features?.includes(item.id) ||
-    !item.permission ||
-    (permissions ? permissions.includes('*') || permissions.includes(item.permission) : hasPermission(role, item.permission))
+  const canSee = (item) => {
+    // Anime Theme: chỉ admin + anime_theme.view — không cho đường tắt
+    // `features` bỏ qua quyền (API /anime-theme/access chốt lại ở server).
+    if (item.permission === 'anime_theme.view') {
+      return role === 'admin' &&
+        (permissions ? permissions.includes('*') || permissions.includes(item.permission) : hasPermission(role, item.permission))
+    }
+    return features?.includes(item.id) ||
+      !item.permission ||
+      (permissions ? permissions.includes('*') || permissions.includes(item.permission) : hasPermission(role, item.permission))
+  }
 
   const sections = useMemo(
     () => SECTIONS.map((s) => ({ ...s, items: s.items.filter(canSee) })).filter((s) => s.items.length),

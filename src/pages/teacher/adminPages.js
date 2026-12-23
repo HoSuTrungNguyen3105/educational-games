@@ -62,6 +62,7 @@ export const ADMIN_PAGE_IMPORTERS = {
   'admin-audit-logs': () => import('./AuditLogPage.jsx'),
   'admin-system-status': () => import('./SystemStatusPage.jsx'),
   'admin-settings': () => import('./AdminSettings.jsx'),
+  'admin-anime-theme': () => import('./AnimeThemePage.jsx'),
   'admin-support': () => import('./SupportTicketManagement.jsx'),
   'admin-teacher-support': () => import('./TeacherSupportTickets.jsx'),
 };

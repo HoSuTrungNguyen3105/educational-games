@@ -1,0 +1,163 @@
+import { useState } from 'react';
+import {
+  PRESETS,
+  TOKENS,
+  presetMatches,
+  serializeCss,
+  serializeJson,
+  swatches,
+  tokenLabel,
+} from './theme.js';
+import download from '../lib/download.js';
+
+function Slider({ token, value, onChange }) {
+  const id = 'token-' + token.key.slice(2);
+  return (
+    <div className="token">
+      <div className="token-head">
+        <label htmlFor={id}>{token.label}</label>
+        <button
+          type="button"
+          className="token-value"
+          title="Bấm để trả về giá trị gốc"
+          onClick={() => onChange(token.neutral)}
+        >
+          {tokenLabel(token, { [token.key]: value })}
+        </button>
+      </div>
+      <input
+        id={id}
+        type="range"
+        min={token.min}
+        max={token.max}
+        step={token.step}
+        value={value}
+        onChange={(event) => onChange(Number(event.target.value))}
+        style={{ '--fill': ((value - token.min) / (token.max - token.min)) * 100 + '%' }}
+      />
+      <p className="token-hint">{token.hint}</p>
+    </div>
+  );
+}
+
+export default function ThemePanel({ theme, setToken, applyPreset, reset, scope, setScope, open, onClose }) {
+  const [copied, setCopied] = useState('');
+
+  const copy = async (kind) => {
+    const text = kind === 'json' ? serializeJson(theme) : serializeCss(theme);
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(kind);
+      setTimeout(() => setCopied(''), 1600);
+    } catch {
+      setCopied('');
+    }
+  };
+
+  const tone = swatches(theme);
+
+  return (
+    <aside className={'panel' + (open ? ' is-open' : '')} aria-label="Bảng điều khiển theme">
+      <div className="panel-head">
+        <div>
+          <h2>Theme Studio</h2>
+          <p>Chỉnh token, xem 46 component đổi theo thời gian thực.</p>
+        </div>
+        <button type="button" className="panel-close" onClick={onClose} aria-label="Đóng bảng theme">✕</button>
+      </div>
+
+      <section className="panel-block">
+        <h3>Bảng màu</h3>
+        <div className="swatch-row" aria-hidden="true">
+          {tone.map((color, index) => (
+            <span key={index} className="swatch" style={{ background: color }} />
+          ))}
+        </div>
+      </section>
+
+      <section className="panel-block">
+        <h3>Gói sẵn</h3>
+        <div className="preset-grid">
+          {PRESETS.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              className={'preset' + (presetMatches(theme, preset) ? ' is-active' : '')}
+              onClick={() => applyPreset(preset)}
+              title={preset.note}
+            >
+              <span className="preset-dots" aria-hidden="true">
+                {swatches(preset.theme, 4).map((color, index) => (
+                  <i key={index} style={{ background: color }} />
+                ))}
+              </span>
+              <span className="preset-name">{preset.name}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="panel-block">
+        <h3>Token</h3>
+        {TOKENS.map((token) => (
+          <Slider
+            key={token.key}
+            token={token}
+            value={theme[token.key]}
+            onChange={(value) => setToken(token.key, value)}
+          />
+        ))}
+      </section>
+
+      <section className="panel-block">
+        <h3>Phạm vi áp dụng</h3>
+        <div className="segmented" role="group" aria-label="Phạm vi áp dụng theme">
+          <button
+            type="button"
+            className={scope === 'preview' ? 'is-active' : ''}
+            onClick={() => setScope('preview')}
+          >
+            Chỉ khung xem trước
+          </button>
+          <button
+            type="button"
+            className={scope === 'all' ? 'is-active' : ''}
+            onClick={() => setScope('all')}
+          >
+            Toàn trang
+          </button>
+        </div>
+        <p className="token-hint">
+          Đặt vào khung xem trước để so sánh trực tiếp với giao diện gốc của gallery.
+        </p>
+      </section>
+
+      <section className="panel-block">
+        <h3>Xuất</h3>
+        <div className="export-grid">
+          <button type="button" className="export-btn" onClick={() => copy('css')}>
+            {copied === 'css' ? 'Đã chép ✓' : 'Chép CSS'}
+          </button>
+          <button type="button" className="export-btn" onClick={() => copy('json')}>
+            {copied === 'json' ? 'Đã chép ✓' : 'Chép JSON'}
+          </button>
+          <button
+            type="button"
+            className="export-btn"
+            onClick={() => download('anime-ui-theme.css', serializeCss(theme), 'text/css;charset=utf-8')}
+          >
+            Tải .css
+          </button>
+          <button
+            type="button"
+            className="export-btn"
+            onClick={() => download('anime-ui-theme.json', serializeJson(theme), 'application/json')}
+          >
+            Tải .json
+          </button>
+        </div>
+        <button type="button" className="reset-btn" onClick={reset}>Trả về bản gốc</button>
+      </section>
+    </aside>
+  );
+}

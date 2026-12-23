@@ -52,6 +52,9 @@ const ROUTES = [
   { name: "admin-system-status", pattern: "/dashboard/system-status" },
   // Cài đặt khu quản trị: đổi mật khẩu thật qua API + dữ liệu cục bộ
   { name: "admin-settings", pattern: "/dashboard/settings" },
+  // Anime Theme Studio (chuyển từ repo anime-theme-studio): chỉ admin +
+  // quyền anime_theme.view — menu ẩn theo quyền, API /anime-theme/access chốt lại.
+  { name: "admin-anime-theme", pattern: "/dashboard/anime-theme" },
   // Ticket hỗ trợ người dùng (nút "Hỗ trợ" ở trang chủ gửi vào đây)
   { name: "admin-support", pattern: "/dashboard/support" },
   // Ticket được gán cho giáo viên phụ trách lớp (GET /api/support/tickets/assigned)

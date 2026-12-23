@@ -202,6 +202,9 @@ const RULES = [
   { m: "PUT", re: /^\/system\/config$/, perms: ["settings.edit"] },
   { m: "POST", re: /^\/system\/(backup|danger\/delete)$/, perms: ["settings.edit"] },
   { re: /^\/system\//, perms: ["settings.view"] },              // status / storage / scan / logs / config
+  // Trang Anime Theme Studio: chỉ admin có anime_theme.view (route còn
+  // chốt requireRoles("admin") — giáo viên được cấp quyền này vẫn bị chặn).
+  { re: /^\/anime-theme(\/|$)/, perms: ["anime_theme.view"] },
 ];
 
 function needFor(method, path) {
