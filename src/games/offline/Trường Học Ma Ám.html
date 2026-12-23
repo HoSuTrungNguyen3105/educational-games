@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Trường Học Ma Ám</title>
+<meta name="claude:search" content="Game kinh dị góc nhìn thứ nhất chơi trên trình duyệt. Bạn bị mắc kẹt trong ngôi trường ma ám, phải tìm 3 lá bùa để mở cửa thoát ra trong khi bị một hồn ma bé gái truy đuổi. Phong cách tối, rùng rợn, gợi nhớ Corpse Party."> 
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--bg:#050305;--fg:#d9cfc8;--red:#a01818}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:Georgia,"Times New Roman",serif;overflow:hidden}
+#wrap{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+canvas{width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;image-rendering:pixelated;background:#000;display:block}
+#hud{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top,0px));font-size:16px;text-shadow:0 0 6px #000}
+#msg{position:absolute;left:0;right:0;bottom:12%;text-align:center;font-size:20px;color:#e8d9c0;text-shadow:0 0 8px #000,0 0 3px #000;padding:0 16px;transition:opacity .6s;opacity:0}
+#ov{position:absolute;inset:0;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;cursor:pointer}
+#ov h1{font-size:clamp(28px,6vw,56px);color:var(--red);margin:0 0 12px;letter-spacing:3px;text-shadow:0 0 18px #500}
+#ov p{max-width:560px;line-height:1.55;margin:6px 0;font-size:clamp(14px,2.4vw,18px)}
+#ov b{color:#e8d9c0}
+.btn{margin-top:18px;padding:10px 28px;border:1px solid var(--red);color:#e8d9c0;font-size:18px;letter-spacing:2px}
+</style>
+</head>
+<body>
+<div id="wrap">
+<canvas id="cv"></canvas>
+<div id="hud">Bùa: 0/3</div>
+<div id="msg"></div>
+<div id="ov"><h1 id="t">TRƯỜNG HỌC MA ÁM</h1><p id="d">Sau một nghi thức bùa chú thất bại, bạn tỉnh dậy trong ngôi trường hoang. Tìm đủ <b>3 lá bùa</b> rải rác khắp nơi để mở cánh cửa đỏ ở cuối hành lang. Nhưng bạn không đơn độc…</p><p><b>W A S D</b> di chuyển · <b>Chuột</b> hoặc <b>← →</b> xoay · <b>Shift</b> chạy nhanh</p><div class="btn" id="b">BẤM ĐỂ BẮT ĐẦU</div></div>
+</div>
+<script>
+const rows=[
+"####################",
+"#........#.........#",
+"#........#.........#",
+"#..####..#..####...#",
+"#..#..#..#..#..#...#",
+"#..#..#.....#..#...#",
+"#..##.#######..##..#",
+"#..................#",
+"#####.########.#####",
+"#...#.#......#.#...#",
+"#...#.#......#.#...#",
+"#............#.....#",
+"#...#.########.#...#",
+"#...#..........#...#",
+"#####.########.#####",
+"#.................D#",
+"#...#..........#...#",
+"#...#..........#...#",
+"#...#..........#...#",
+"####################"];
+const N=20,M=rows.map(r=>r.split(""));
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const W=480,H=270;cv.width=W;cv.height=H;
+const $=id=>document.getElementById(id);
+const solid=(x,y)=>{const c=M[y|0]&&M[y|0][x|0];return c!=='.'};
+let P,a,items,ghost,col,state,t,grace,flick,beat,keys={},shake,lastMsg,fear;
+const zb=new Float32Array(W);
+function reset(){P={x:1.5,y:1.5};a=0.6;col=0;t=0;grace=9;flick=0;beat=0;shake=0;fear=0;
+items=[{x:15.5,y:2.5,got:0},{x:2.5,y:17.5,got:0},{x:9.5,y:10.5,got:0}];
+ghost={x:17.5,y:17.5};state='play';$('hud').textContent='Bùa: 0/3';
+say("Bạn tỉnh dậy trong bóng tối… Hãy tìm những lá bùa.")}
+function say(s){const m=$('msg');m.textContent=s;m.style.opacity=1;clearTimeout(lastMsg);lastMsg=setTimeout(()=>m.style.opacity=0,3800)}
+/* audio */
+let ac;
+function initAudio(){if(ac)return;try{ac=new AudioContext();const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=46;const f=ac.createBiquadFilter();f.frequency.value=110;const g=ac.createGain();g.gain.value=.06;o.connect(f);f.connect(g);g.connect(ac.destination);o.start();
+const o2=ac.createOscillator();o2.frequency.value=47.3;o2.type='sine';const g2=ac.createGain();g2.gain.value=.05;o2.connect(g2);g2.connect(ac.destination);o2.start()}catch(e){}}
+function tone(f1,f2,dur,vol,type){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,ac.currentTime);o.frequency.exponentialRampToValueAtTime(f2,ac.currentTime+dur);g.gain.setValueAtTime(vol,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+dur);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+dur)}catch(e){}}
+/* input */
+addEventListener('keydown',e=>{keys[e.code]=1;if(e.code.startsWith('Arrow'))e.preventDefault()});
+addEventListener('keyup',e=>keys[e.code]=0);
+addEventListener('mousemove',e=>{if(document.pointerLockElement===cv&&state==='play')a+=e.movementX*0.003});
+function start(){initAudio();if(ac&&ac.state==='suspended')ac.resume();reset();$('ov').style.display='none';try{cv.requestPointerLock()}catch(e){}}
+$('ov').addEventListener('click',start);
+cv.addEventListener('click',()=>{if(state==='play')try{cv.requestPointerLock()}catch(e){}});
+/* movement */
+function tryMove(o,dx,dy,r){if(!solid(o.x+dx+Math.sign(dx)*r,o.y))o.x+=dx;if(!solid(o.x,o.y+dy+Math.sign(dy)*r))o.y+=dy}
+/* ghost pathfinding */
+let dmap=new Array(N*N),pf=0;
+function bfs(){dmap.fill(-1);const s=(P.y|0)*N+(P.x|0);dmap[s]=0;const q=[s];
+while(q.length){const c=q.shift(),cx=c%N,cy=(c/N)|0;for(const[ox,oy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+ox,ny=cy+oy;if(nx<0||ny<0||nx>=N||ny>=N||M[ny][nx]!=='.')continue;const n=ny*N+nx;if(dmap[n]<0){dmap[n]=dmap[c]+1;q.push(n)}}}}
+function update(dt){
+t+=dt;
+const run=keys.ShiftLeft||keys.ShiftRight?1.55:1,sp=2.2*run*dt;
+const dx=Math.cos(a),dy=Math.sin(a);let mx=0,my=0;
+if(keys.KeyW)mx+=dx,my+=dy;if(keys.KeyS)mx-=dx,my-=dy;
+if(keys.KeyD)mx-=dy,my+=dx;if(keys.KeyA)mx+=dy,my-=dx;
+const l=Math.hypot(mx,my)||1;tryMove(P,mx/l*sp*(mx||my?1:0),my/l*sp*(mx||my?1:0),.25);
+if(keys.ArrowLeft)a-=2*dt;if(keys.ArrowRight)a+=2*dt;
+/* items */
+for(const it of items)if(!it.got&&Math.hypot(it.x-P.x,it.y-P.y)<.7){it.got=1;col++;$('hud').textContent='Bùa: '+col+'/3';tone(900,300,.5,.15,'triangle');
+const L=["Một lá bùa dính máu… Có tiếng thì thầm sau lưng.","Nhiệt độ đột ngột lạnh đi. Nó đang đến gần.","Có ai đó đang đếm ngược trong đầu bạn…"];
+say(col<3?L[col-1]:"Đủ ba lá bùa! Cánh cửa đỏ cuối hành lang đã mở. CHẠY ĐI!")}
+/* door */
+const dd=Math.hypot(18.5-P.x,15.5-P.y);
+if(dd<1.5){if(col>=3){state='win';end(true)}else if(!P.warned||t-P.warned>5){P.warned=t;say("Cánh cửa bị phong ấn. Cần đủ 3 lá bùa.")}}
+/* ghost */
+grace-=dt;
+const gd=Math.hypot(ghost.x-P.x,ghost.y-P.y);
+if(grace<=0){pf-=dt;if(pf<=0){bfs();pf=.25}
+const gs=(.95+.3*col)*dt;let tx=P.x,ty=P.y;
+if((ghost.x|0)!==(P.x|0)||(ghost.y|0)!==(P.y|0)){
+const gx=ghost.x|0,gy=ghost.y|0;let best=dmap[gy*N+gx]<0?1e9:dmap[gy*N+gx],bx=gx,by=gy;
+for(const[ox,oy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=gx+ox,ny=gy+oy;if(nx<0||ny<0||nx>=N||ny>=N)continue;const v=dmap[ny*N+nx];if(v>=0&&v<best){best=v;bx=nx;by=ny}}
+tx=bx+.5;ty=by+.5}
+const ex=tx-ghost.x,ey=ty-ghost.y,el=Math.hypot(ex,ey)||1;
+ghost.x+=ex/el*gs;ghost.y+=ey/el*gs}
+fear=Math.max(0,1-gd/7);
+if(gd<7){beat-=dt;if(beat<=0){tone(70,40,.18,.35);setTimeout(()=>tone(65,38,.18,.25),160);beat=.35+gd*.1}}
+if(gd<.6){state='dead';end(false)}
+}
+function end(win){
+document.exitPointerLock&&document.exitPointerLock();
+const o=$('ov');o.style.display='flex';
+if(win){$('t').textContent='BẠN ĐÃ THOÁT';$('t').style.color='#d9cfc8';$('d').textContent='Cánh cửa mở ra ánh sáng ban mai. Phía sau, tiếng cười của đứa bé nhỏ dần… nhưng bạn biết nó vẫn đang đợi ở đó.'}
+else{tone(900,120,1.2,.5,'sawtooth');tone(1200,90,1.4,.4,'square');$('t').textContent='BẠN ĐÃ CHẾT';$('t').style.color='#a01818';$('d').textContent='Bàn tay lạnh buốt nắm lấy cổ chân bạn. Linh hồn bạn mãi mãi ở lại trường học này…'}
+$('b').textContent='CHƠI LẠI'}
+/* render */
+function hash(n){n=Math.sin(n*127.1)*43758.5453;return n-Math.floor(n)}
+function render(){
+const dx=Math.cos(a),dy=Math.sin(a),px=-dy*.66,py=dx*.66;
+const fl=Math.random()<.004?(flick=.2):0;if(flick>0)flick-=.016;
+const flk=(flick>0?.25:1)*(.9+.1*Math.sin(t*31)*Math.sin(t*7));
+const bob=Math.sin(t*9)*(keys.KeyW||keys.KeyS?2:0);
+ctx.fillStyle='#07070a';ctx.fillRect(0,0,W,H/2);
+let g=ctx.createLinearGradient(0,H/2,0,H);g.addColorStop(0,'#000');g.addColorStop(1,'#16100d');ctx.fillStyle=g;ctx.fillRect(0,H/2,W,H/2);
+for(let x=0;x<W;x+=2){
+const cx=2*x/W-1,rx=dx+px*cx,ry=dy+py*cx;
+let mx=P.x|0,my=P.y|0;const ddx=Math.abs(1/rx),ddy=Math.abs(1/ry);let sx,sy,sdx,sdy;
+if(rx<0){sx=-1;sdx=(P.x-mx)*ddx}else{sx=1;sdx=(mx+1-P.x)*ddx}
+if(ry<0){sy=-1;sdy=(P.y-my)*ddy}else{sy=1;sdy=(my+1-P.y)*ddy}
+let side=0;
+do{if(sdx<sdy){sdx+=ddx;mx+=sx;side=0}else{sdy+=ddy;my+=sy;side=1}}while(M[my][mx]==='.');
+const d=Math.max(.05,side?sdy-ddy:sdx-ddx);zb[x]=zb[x+1]=d;
+const lh=H/d|0,top=(H-lh)/2+bob;
+let wx=side?P.x+d*rx:P.y+d*ry;wx-=Math.floor(wx);
+const door=M[my][mx]==='D';
+let c=door?[120,25,25]:side?[62,70,66]:[86,94,88];
+const b=Math.min(1,1.3/(1+d*d*.3))*flk;
+const sh=hash(mx*31+my*17+Math.floor(wx*6)+side*5);
+let f=1;if((wx*4%1)<.05)f=.55;
+ctx.fillStyle=`rgb(${c[0]*b*f|0},${c[1]*b*f|0},${c[2]*b*f|0})`;ctx.fillRect(x,top,2,lh);
+if(!door&&sh>.82){ctx.fillStyle=`rgb(${110*b|0},${8*b|0},${8*b|0})`;ctx.fillRect(x,top+lh*.1,2,lh*(sh-.7)*3.2)}
+if(!door&&hash(mx*7+my*3)>.7&&wx>.3&&wx<.7){ctx.fillStyle=`rgba(0,0,0,${.5*b})`;ctx.fillRect(x,top+lh*.25,2,lh*.3)}
+}
+/* sprites */
+const sp=[];
+for(const it of items)if(!it.got)sp.push({x:it.x,y:it.y,k:'i'});
+sp.push({x:ghost.x,y:ghost.y,k:'g'});
+for(const s of sp){const ox=s.x-P.x,oy=s.y-P.y;s.d=ox*dx+oy*dy;s.l=(ox*px+oy*py)/.4356}
+sp.sort((p,q)=>q.d-p.d);
+for(const s of sp){if(s.d<.2)continue;
+const scx=W/2*(1+s.l/s.d),size=H/s.d;
+const col0=Math.max(0,Math.min(W-1,scx|0));if(zb[col0]<s.d)continue;
+const b=Math.min(1,1.6/(1+s.d*s.d*.22))*flk;
+if(s.k==='i'){
+const y=H/2+size*.15+Math.sin(t*2+s.x)*size*.05+bob,w=size*.14,h=size*.24;
+const gl=ctx.createRadialGradient(scx,y,0,scx,y,size*.35);gl.addColorStop(0,`rgba(255,220,120,${.5*b})`);gl.addColorStop(1,'rgba(255,200,80,0)');ctx.fillStyle=gl;ctx.fillRect(scx-size*.4,y-size*.4,size*.8,size*.8);
+ctx.fillStyle=`rgb(${235*b|0},${215*b|0},${160*b|0})`;ctx.fillRect(scx-w/2,y-h/2,w,h);
+ctx.fillStyle=`rgb(${170*b|0},20,20)`;ctx.fillRect(scx-w*.12,y-h*.4,w*.24,h*.8);ctx.fillRect(scx-w*.35,y-h*.1,w*.7,h*.12);
+}else{
+const gb=b*(.75+.25*Math.sin(t*12)),y0=H/2-size*.38+bob,y1=H/2+size*.5+bob,w=size*.34,sway=Math.sin(t*3)*size*.02;
+ctx.fillStyle=`rgb(${210*gb|0},${215*gb|0},${225*gb|0})`;
+ctx.beginPath();ctx.moveTo(scx-w*.28+sway,y0+size*.22);ctx.lineTo(scx+w*.28+sway,y0+size*.22);ctx.lineTo(scx+w*.62,y1);ctx.lineTo(scx-w*.62,y1);ctx.fill();
+ctx.fillStyle=`rgb(${190*gb|0},${60*gb|0},${60*gb|0})`;ctx.fillRect(scx-w*.2,y0+size*.4,w*.4,size*.06);
+ctx.fillStyle=`rgb(${225*gb|0},${220*gb|0},${215*gb|0})`;ctx.beginPath();ctx.arc(scx+sway,y0+size*.12,size*.13,0,7);ctx.fill();
+ctx.fillStyle='#050404';ctx.fillRect(scx-size*.15+sway,y0-size*.02,size*.3,size*.07);ctx.fillRect(scx-size*.15+sway,y0,size*.04,size*.28);ctx.fillRect(scx+size*.11+sway,y0,size*.04,size*.28);
+ctx.beginPath();ctx.ellipse(scx-size*.055+sway,y0+size*.12,size*.03,size*.045,0,0,7);ctx.ellipse(scx+size*.055+sway,y0+size*.12,size*.03,size*.045,0,0,7);ctx.fill();
+ctx.fillStyle=`rgb(${160*gb|0},0,0)`;ctx.fillRect(scx-size*.03+sway,y0+size*.19,size*.06,size*.08)}
+}
+/* vignette & fear */
+const v=ctx.createRadialGradient(W/2,H/2,H*.12,W/2,H/2,H*(.95-.3*fear));v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.97)');ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
+if(fear>0){ctx.fillStyle=`rgba(120,0,0,${fear*.28*(.6+.4*Math.sin(t*10))})`;ctx.fillRect(0,0,W,H)}
+if(fear>.6){ctx.fillStyle='rgba(255,255,255,.05)';for(let i=0;i<40;i++)ctx.fillRect(Math.random()*W,Math.random()*H,W*.3*Math.random(),1)}
+}
+let last=performance.now();
+function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(state==='play')update(dt);render();requestAnimationFrame(loop)}
+reset();state='idle';requestAnimationFrame(loop);
+</script>
+</body>
+</html>

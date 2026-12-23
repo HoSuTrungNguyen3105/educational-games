@@ -127,7 +127,7 @@ export default function AchievementsPage({ userAuth, onBack, embedded = false })
                       onClick={() => setCertificate(a)}
                       className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-3 py-1.5 text-[11px] font-extrabold text-white shadow active:scale-95 transition"
                     >
-                      <Award className="w-3.5 h-3.5" /> In giấy khen
+                      <Award className="w-3.5 h-3.5" /> Xem giấy khen
                     </button>
                   )}
                 </div>
@@ -149,12 +149,12 @@ export default function AchievementsPage({ userAuth, onBack, embedded = false })
             />
           </div>
           <div className="mt-4 flex justify-center gap-2 print:hidden">
-            <button
+            {/* <button
               onClick={() => window.print()}
               className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-5 py-2.5 text-sm font-extrabold text-white shadow active:scale-95 transition"
             >
               <Printer className="w-4 h-4" /> In giấy khen
-            </button>
+            </button> */}
             <button
               onClick={() => setCertificate(null)}
               className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 px-4 py-2.5 text-sm font-bold text-ink/60 hover:text-ink"
