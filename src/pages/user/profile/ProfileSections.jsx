@@ -349,8 +349,9 @@ export function OutfitSection({ vm }) {
                 {ready ? (parts.length ? parts.join(" · ") : "Chưa mặc gì") : "Đang tải..."}
               </p>
               <button
+                disabled={!ready}
                 onClick={() => setCustomizer(kind)}
-                className="mt-1 w-full rounded-lg text-white py-2 text-xs font-body font-semibold transition active:scale-[0.98] inline-flex items-center justify-center gap-1.5"
+                className="mt-1 w-full rounded-lg text-white py-2 text-xs font-body font-semibold transition active:scale-[0.98] disabled:opacity-50 inline-flex items-center justify-center gap-1.5"
                 style={{ background: "var(--accent)" }}
               >
                 <Pencil className="w-3.5 h-3.5" /> {btn}

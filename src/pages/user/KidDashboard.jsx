@@ -53,7 +53,7 @@ export default function KidDashboard({ userAuth, onLogout, onUserLogin, showToas
     vm, profile, showLoading, error,
     fgToast, clearFgToast,
     showIosGuide, setShowIosGuide,
-    customizer, setCustomizer, outfit, handleSaveOutfit,
+    customizer, setCustomizer, outfit, outfitReady, handleSaveOutfit,
   } = useProfileVm({ userAuth, showToast, onLogout, onBack: () => navigate("/") });
 
   // Panel đang chọn — mặc định "Hôm nay", ĐỒNG BỘ với đường dẫn URL
@@ -348,7 +348,10 @@ export default function KidDashboard({ userAuth, onLogout, onUserLogin, showToas
         )}
 
         {/* ── Modal tùy chỉnh avatar / thú cưng ── */}
-        {customizer && (
+        {/* Chỉ mở modal khi diện mạo đã nạp xong từ API: initial đọc một
+            lần lúc mount, mở sớm (deep link) là giữ cache Rider cũ rồi
+            lưu đè lên lựa chọn thật trên server. */}
+        {customizer && outfitReady?.[customizer] && (
           <DressUpCustomizer
             kind={customizer}
             initial={outfit[customizer].value}
