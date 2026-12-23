@@ -159,7 +159,7 @@ export default function PetPage() {
       </header>
 
       <div className="mx-auto w-full max-w-7xl px-3 sm:px-4">
-        <div className="mt-2 grid gap-2.5 lg:h-[calc(100dvh-150px)] lg:grid-cols-[280px_1fr_300px]">
+        <div className="mt-2 grid gap-2.5 lg:h-[calc(101dvh-150px)] lg:grid-cols-[280px_1fr_300px]">
           {/* ── Cột trái ─────────────────────────────────────────── */}
           <div className="flex flex-col gap-2.5 lg:min-h-0 lg:overflow-y-auto lg:pr-0.5">
             <section className="rounded-3xl bg-white p-3.5 shadow-[0_6px_18px_rgba(15,60,120,.08)]">
