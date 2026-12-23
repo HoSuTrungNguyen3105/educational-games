@@ -20,7 +20,7 @@
 // Diện mạo pet vẫn là `pet.look` (DressUp) — chỉnh ở /pet-wardrobe như cũ.
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Shirt } from "lucide-react";
+import { LoaderCircle, Shirt } from "lucide-react";
 import { navigate } from "../lib/router.js";
 import PetLiveStage from "../components/pet/PetLiveStage.jsx";
 import AnimatedUserAvatar from "../components/avatar/AnimatedUserAvatar.jsx";
@@ -37,7 +37,7 @@ function CareBar({ label, value, color }) {
     <div className="flex items-center gap-2">
       <span className="w-24 shrink-0 text-[12.5px] font-bold text-slate-600">{label}</span>
       <div className="h-3 flex-1 overflow-hidden rounded-full bg-slate-100">
-        <div className="h-full rounded-full transition-all" style={{ width: `${v}%`, background: color }} />
+        <div className="h-full rounded-full transition-[width] duration-700 ease-out" style={{ width: `${v}%`, background: color }} />
       </div>
       <span className="w-10 shrink-0 text-right text-[12px] font-extrabold text-slate-600">{v}%</span>
     </div>
@@ -48,7 +48,9 @@ export default function PetPage() {
   const pet = usePet();
   const user = useUserAuthStore((s) => s.user);
   const patchUser = useUserAuthStore((s) => s.patchUser);
-  const [busy, setBusy] = useState(false);
+  const [busyKeys, setBusyKeys] = useState(() => new Set());
+  const busyRef = useRef(new Set());
+  const isBusy = (key) => busyKeys.has(key);
   const [msg, setMsg] = useState(null);
   const [nameDraft, setNameDraft] = useState(pet.name || "");
   const [action, setAction] = useState("idle");
@@ -86,48 +88,61 @@ export default function PetPage() {
     return res.ok;
   }
 
+  async function runAction(key, task) {
+    if (busyRef.current.has(key)) return null;
+    busyRef.current.add(key);
+    setBusyKeys(new Set(busyRef.current));
+    setMsg(null);
+    try {
+      return await task();
+    } catch {
+      return { ok: false, error: "Không làm được, thử lại nhé!" };
+    } finally {
+      busyRef.current.delete(key);
+      setBusyKeys(new Set(busyRef.current));
+    }
+  }
+
   async function saveName() {
     const n = nameDraft.trim();
-    if (!n || n === pet.name || busy) return;
-    setBusy(true);
-    setMsg(null);
-    const res = await updateLook({ name: n });
-    setBusy(false);
-    report(res, `Đặt tên "${n}" xong!`);
+    if (!n || n === pet.name) return;
+    const res = await runAction("name", () => updateLook({ name: n }));
+    if (res) report(res, `Đặt tên "${n}" xong!`);
   }
 
   async function doFeed(foodId) {
-    if (busy) return;
-    setBusy(true);
-    setMsg(null);
-    const res = await feedPet(foodId);
-    setBusy(false);
+    // Pet cúi ăn ngay khi bấm để chuyển động nối tiếp, không chờ API
+    // xong mới giật sang trạng thái ăn; lỗi thì trả về idle.
+    playAction("eating", 2200);
+    const res = await runAction(`feed:${foodId}`, () => feedPet(foodId));
+    if (!res) return;
     if (report(res, `${pet.name} ăn ngon lành! Độ no tăng rồi.`)) {
       setShowFoods(false);
       playAction("eating", 1700);
+    } else {
+      playAction("idle", 0);
     }
   }
 
   async function doCuddle(zone) {
-    if (busy) return;
-    setBusy(true);
-    setMsg(null);
-    const res = await cuddlePet(zone);
-    setBusy(false);
+    playAction(zone === "chin" ? "cuddle-chin" : "cuddle-back", 2200);
+    const res = await runAction(`cuddle:${zone}`, () => cuddlePet(zone));
+    if (!res) return;
     if (report(res, zone === "chin" ? `${pet.name} thích được vuốt cằm lắm!` : `${pet.name} kêu gừ gừ sung sướng!`)) {
       playAction(zone === "chin" ? "cuddle-chin" : "cuddle-back", 1700);
+    } else {
+      playAction("idle", 0);
     }
   }
 
   async function doBuy(foodId) {
-    if (busy) return;
-    setBusy(true);
-    setMsg(null);
-    const res = await buyPetFood(foodId, 1);
-    setBusy(false);
+    const res = await runAction(`buy:${foodId}`, () => buyPetFood(foodId, 1));
+    if (!res) return;
     if (typeof res.coins === "number") patchUser?.({ coins: res.coins });
-    report(res, "Đã mua thêm thức ăn vào kho!");
+    if (report(res, "Đã mua thêm thức ăn vào kho!")) playAction("celebrate", 1400);
   }
+
+  const spinner = <LoaderCircle className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />;
 
   // Chu trình chăm sóc theo 4 mốc trong ngày — trạng thái dựa dữ liệu
   // thật careDay (số lần cho ăn / vuốt ve hôm nay), không bịa theo giờ:
@@ -141,7 +156,7 @@ export default function PetPage() {
   ];
 
   return (
-    <div className="min-h-full bg-paper pb-6 lg:h-full lg:overflow-hidden lg:pb-3">
+    <div className="pet-page min-h-full bg-paper pb-6 lg:h-[102dvh] lg:overflow-hidden lg:pb-3">
       <header className="sticky top-0 z-20 flex items-center gap-3 bg-paper/95 px-4 py-2 backdrop-blur shadow-[0_2px_10px_rgba(15,60,120,.06)]">
         <button
           onClick={() => navigate("/")}
@@ -159,7 +174,7 @@ export default function PetPage() {
       </header>
 
       <div className="mx-auto w-full max-w-7xl px-3 sm:px-4">
-        <div className="mt-2 grid gap-2.5 lg:h-[calc(100dvh-150px)] lg:grid-cols-[280px_1fr_300px]">
+        <div className="mt-2 grid gap-2.5 lg:h-[calc(101dvh-150px)] lg:grid-cols-[280px_1fr_300px]">
           {/* ── Cột trái ─────────────────────────────────────────── */}
           <div className="flex flex-col gap-2.5 lg:min-h-0 lg:overflow-y-auto lg:pr-0.5">
             <section className="rounded-3xl bg-white p-3.5 shadow-[0_6px_18px_rgba(15,60,120,.08)]">
@@ -175,7 +190,7 @@ export default function PetPage() {
               <div className="mt-2 flex items-center gap-2">
                 <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-100">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-amber-300 to-yellow-500 transition-all"
+                    className="h-full rounded-full bg-gradient-to-r from-amber-300 to-yellow-500 transition-[width] duration-700 ease-out"
                     style={{ width: `${Math.min(100, Math.round((pet.exp / (pet.expNeeded || 1)) * 100))}%` }}
                   />
                 </div>
@@ -191,10 +206,10 @@ export default function PetPage() {
                 />
                 <button
                   onClick={saveName}
-                  disabled={busy || !nameDraft.trim() || nameDraft.trim() === pet.name}
-                  className="shrink-0 rounded-2xl bg-amber-400 px-4 py-2 text-sm font-extrabold text-amber-950 shadow-sm hover:bg-amber-300 disabled:opacity-40"
+                  disabled={isBusy("name") || !nameDraft.trim() || nameDraft.trim() === pet.name}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-2xl bg-amber-400 px-4 py-2 text-sm font-extrabold text-amber-950 shadow-sm transition hover:bg-amber-300 disabled:opacity-40"
                 >
-                  Lưu
+                  {isBusy("name") ? spinner : null} Lưu
                 </button>
               </div>
               <div className="mt-3 flex items-start justify-between gap-3">
@@ -248,8 +263,8 @@ export default function PetPage() {
           </div>
 
           {/* ── Giữa: sân khấu ───────────────────────────────────── */}
-          <section className="rounded-3xl bg-white p-3 shadow-[0_6px_18px_rgba(15,60,120,.08)] lg:min-h-0 lg:overflow-y-auto">
-            <div className="relative">
+          <section className="flex flex-col rounded-3xl bg-white p-3 shadow-[0_6px_18px_rgba(15,60,120,.08)] lg:min-h-0 lg:overflow-y-auto">
+            <div className="relative min-h-[340px] flex-1 lg:min-h-[420px]">
               <PetLiveStage pet={pet} action={action} />
               <div className="absolute bottom-1 left-1 z-10 w-[40%] max-w-[205px]">
                 <div className="relative">
@@ -265,10 +280,11 @@ export default function PetPage() {
                   <button
                     key={f.id}
                     onClick={() => doFeed(f.id)}
-                    disabled={busy || (stock[f.id] || 0) <= 0}
-                    className="rounded-2xl bg-amber-50 px-2 py-2 text-[12px] font-bold text-amber-900 shadow-sm hover:bg-amber-100 disabled:opacity-40"
+                    disabled={isBusy(`feed:${f.id}`) || (stock[f.id] || 0) <= 0}
+                    aria-busy={isBusy(`feed:${f.id}`)}
+                    className={`rounded-2xl bg-amber-50 px-2 py-2 text-[12px] font-bold text-amber-900 shadow-sm transition hover:bg-amber-100 active:scale-[.98] ${isBusy(`feed:${f.id}`) ? "cursor-wait" : "disabled:opacity-40"}`}
                   >
-                    {f.name}
+                    <span className="inline-flex items-center justify-center gap-1.5">{isBusy(`feed:${f.id}`) ? spinner : null}{f.name}</span>
                     <span className="block text-[11px] text-amber-600">Còn {stock[f.id] || 0} · +{f.hunger} Độ no</span>
                   </button>
                 ))}
@@ -278,24 +294,25 @@ export default function PetPage() {
             <div className="mt-3 grid grid-cols-3 gap-2">
               <button
                 onClick={() => setShowFoods((v) => !v)}
-                disabled={busy}
-                className="rounded-2xl bg-orange-500 px-3 py-2.5 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.25)] font-extrabold text-white shadow-sm hover:bg-orange-600 disabled:opacity-40"
+                className="rounded-2xl bg-orange-500 px-3 py-2.5 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.25)] font-extrabold text-white shadow-sm transition hover:bg-orange-600 active:scale-[.98]"
               >
                 🍽️ Cho ăn
               </button>
               <button
                 onClick={() => doCuddle("chin")}
-                disabled={busy}
-                className="rounded-2xl bg-pink-600 px-3 py-2.5 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.35)] font-extrabold text-white shadow-sm hover:bg-pink-700 disabled:opacity-40"
+                disabled={isBusy("cuddle:chin")}
+                aria-busy={isBusy("cuddle:chin")}
+                className={`inline-flex items-center justify-center gap-2 rounded-2xl bg-pink-600 px-3 py-2.5 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.35)] font-extrabold text-white shadow-sm transition hover:bg-pink-700 active:scale-[.98] ${isBusy("cuddle:chin") ? "cursor-wait" : ""}`}
               >
-                🐱 Vuốt cằm
+                {isBusy("cuddle:chin") ? spinner : null} 🐱 Vuốt cằm
               </button>
               <button
                 onClick={() => doCuddle("back")}
-                disabled={busy}
-                className="rounded-2xl bg-violet-500 px-3 py-2.5 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.25)] font-extrabold text-white shadow-sm hover:bg-violet-600 disabled:opacity-40"
+                disabled={isBusy("cuddle:back")}
+                aria-busy={isBusy("cuddle:back")}
+                className={`inline-flex items-center justify-center gap-2 rounded-2xl bg-violet-500 px-3 py-2.5 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.25)] font-extrabold text-white shadow-sm transition hover:bg-violet-600 active:scale-[.98] ${isBusy("cuddle:back") ? "cursor-wait" : ""}`}
               >
-                🖐️ Vuốt lưng
+                {isBusy("cuddle:back") ? spinner : null} 🖐️ Vuốt lưng
               </button>
             </div>
 
@@ -336,7 +353,7 @@ export default function PetPage() {
                     <span className="text-slate-400">{t.cur} / {t.max}</span>
                   </div>
                   <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-100">
-                    <div className="h-full rounded-full bg-emerald-400 transition-all" style={{ width: `${(t.cur / t.max) * 100}%` }} />
+                    <div className="h-full rounded-full bg-emerald-400 transition-[width] duration-700 ease-out" style={{ width: `${(t.cur / t.max) * 100}%` }} />
                   </div>
                 </div>
               ))}
@@ -360,17 +377,19 @@ export default function PetPage() {
                   <div className="mt-1.5 flex gap-2">
                     <button
                       onClick={() => doFeed(f.id)}
-                      disabled={busy || (stock[f.id] || 0) <= 0}
-                      className="rounded-xl bg-orange-500 px-3 py-1.5 text-[13px] font-extrabold text-white hover:bg-orange-600 disabled:opacity-40"
+                      disabled={isBusy(`feed:${f.id}`) || (stock[f.id] || 0) <= 0}
+                      aria-busy={isBusy(`feed:${f.id}`)}
+                      className={`inline-flex items-center gap-1.5 rounded-xl bg-orange-500 px-3 py-1.5 text-[13px] font-extrabold text-white transition hover:bg-orange-600 active:scale-[.98] ${isBusy(`feed:${f.id}`) ? "cursor-wait" : "disabled:opacity-40"}`}
                     >
-                      Cho ăn
+                      {isBusy(`feed:${f.id}`) ? spinner : null} Cho ăn
                     </button>
                     <button
                       onClick={() => doBuy(f.id)}
-                      disabled={busy}
-                      className="rounded-xl border border-amber-300 bg-amber-100 px-3 py-1.5 text-[13px] font-extrabold text-amber-900 shadow-sm hover:bg-amber-200 disabled:opacity-40"
+                      disabled={isBusy(`buy:${f.id}`)}
+                      aria-busy={isBusy(`buy:${f.id}`)}
+                      className={`inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-100 px-3 py-1.5 text-[13px] font-extrabold text-amber-900 shadow-sm transition hover:bg-amber-200 active:scale-[.98] ${isBusy(`buy:${f.id}`) ? "cursor-wait" : ""}`}
                     >
-                      Mua · 🪙 {f.price} xu
+                      {isBusy(`buy:${f.id}`) ? spinner : null} Mua · 🪙 {f.price} xu
                     </button>
                   </div>
                 </div>

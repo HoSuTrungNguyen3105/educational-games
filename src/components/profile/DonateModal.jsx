@@ -119,8 +119,8 @@ function QuizCard({ onSolved, onClose }) {
 
         {questions.map((q, i) => (
           <div key={i}>
-            <label className="flex items-center gap-3">
-              <span className="flex-1 rounded-xl px-3 py-2.5 font-mono text-[15px] font-bold"
+            <label className="grid grid-cols-[minmax(0,1fr)_6rem] items-center gap-3">
+              <span className="min-w-0 whitespace-nowrap rounded-xl px-3 py-2.5 font-mono text-[15px] font-bold"
                 style={{ background: "var(--bg)" }}>
                 {i + 1}. {q.q} =
               </span>
@@ -134,7 +134,7 @@ function QuizCard({ onSolved, onClose }) {
                   return next;
                 })}
                 aria-invalid={errors[i] ? "true" : undefined}
-                className="w-24 rounded-xl border-2 px-3 py-2.5 text-center font-mono text-[15px] font-bold focus:outline-none"
+                className="min-w-0 rounded-xl border-2 px-3 py-2.5 text-center font-mono text-[15px] font-bold focus:outline-none"
                 style={{
                   borderColor: errors[i] ? "#e8443c" : "var(--line)",
                   background: errors[i] ? "#fff1f1" : "var(--card)",

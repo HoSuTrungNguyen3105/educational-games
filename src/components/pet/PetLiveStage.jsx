@@ -25,7 +25,7 @@ import "./pet-live.css";
 
 const ACTIONS = ["idle", "eating", "cuddle-chin", "cuddle-back", "celebrate"];
 
-export default function PetLiveStage({ pet, action = "idle", line, size = 200 }) {
+export default function PetLiveStage({ pet, action = "idle", line, size = 220 }) {
     const care = pet?.care || {};
     const hungry = typeof care.hunger === "number" && care.hunger < 30;
     const happiness = typeof care.happiness === "number" ? care.happiness : null;
