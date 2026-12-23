@@ -32,18 +32,18 @@
   .gq-onb .ob-fade { animation: none; }
 }
 
-/* Desktop onboarding riêng (Nguyên 22/12): mobile giữ nguyên cột hẹp;
-   ≥821px là một trang hai cột, không kéo layout điện thoại ra rộng. */
+/* Desktop onboarding riêng (Nguyên 22/12, sửa 23/12): mobile giữ nguyên
+   cột hẹp; ≥821px phủ kín viewport, không khung bo tròn/bị bóp ở giữa. */
 @media (min-width: 821px) {
-  .gq-onb { display: grid; place-items: center; padding: 32px; }
-  .gq-onb .ob-panel { min-height: min(760px, calc(100dvh - 64px)); }
+  .gq-onb { display: block; padding: 0; }
+  .gq-onb .ob-panel { min-height: 100dvh; }
   .gq-onb .ob-panel--intro {
-    position: relative; max-width: 1120px; width: 100%;
+    position: relative; max-width: none; width: 100%;
     display: grid; grid-template-columns: 1.05fr .95fr;
-    grid-template-rows: 1fr auto auto; column-gap: 56px;
-    align-items: center; padding: 48px 56px;
-    background: rgba(255,255,255,.72); border: 1px solid rgba(29,46,74,.08);
-    border-radius: 36px; box-shadow: 0 24px 60px rgba(29,46,74,.14);
+    grid-template-rows: 1fr auto auto; column-gap: clamp(40px, 5vw, 80px);
+    align-items: center; padding: clamp(40px, 6vh, 64px) clamp(48px, 7vw, 112px);
+    background: rgba(255,255,255,.72); border: 0;
+    border-radius: 0; box-shadow: none;
   }
   .gq-onb .ob-skip { position: absolute; top: 22px; right: 28px; z-index: 2; }
   .gq-onb .ob-intro { display: contents; }
@@ -57,9 +57,10 @@
   .gq-onb .ob-panel--intro .ob-actions { grid-column: 2; grid-row: 3; margin-top: 36px; padding-top: 0; max-width: 440px; }
   .gq-onb .ob-panel--intro .ob-actions > div { justify-content: flex-start; }
   .gq-onb .ob-panel--wizard {
-    max-width: 920px; width: 100%; padding: 40px 48px;
-    background: #fff; border: 1px solid rgba(29,46,74,.08);
-    border-radius: 32px; box-shadow: 0 24px 60px rgba(29,46,74,.12);
+    max-width: none; width: 100%;
+    padding: clamp(36px, 5vh, 56px) clamp(48px, 12vw, 192px);
+    background: #fff; border: 0;
+    border-radius: 0; box-shadow: none;
   }
   .gq-onb .ob-panel--wizard h1 { font-size: 34px; }
   .gq-onb .ob-grades { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
