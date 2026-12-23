@@ -39,6 +39,7 @@ import HeroBanner from "../components/home/HeroBanner.jsx";
 import HomeGameCard, { HomeGameCards } from "../components/home/HomeGameCard.jsx";
 import HomeHeader from "../components/home/HomeHeader.jsx";
 import HomeHero from "../components/home/HomeHero.jsx";
+import HomeAcademyCategories from "../components/home/HomeAcademyCategories.jsx";
 import HomeMenuSheet from "../components/home/HomeMenuSheet.jsx";
 import HomeRail from "../components/home/HomeRail.jsx";
 import HomeSectionHead from "../components/home/HomeSectionHead.jsx";
@@ -269,6 +270,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
 
   return (
     <div className="gq-home" style={homeBgUrl ? {
+      "--gq-home-bg": `url(${homeBgUrl})`,
       backgroundImage: `url(${homeBgUrl})`,
       backgroundSize: "cover", backgroundPosition: "center top", backgroundAttachment: "fixed", backgroundRepeat: "no-repeat",
     } : undefined}>
@@ -315,12 +317,13 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
             ))}
           </div>
 
+          <HomeAcademyCategories goTo={goTo} scrollTo={scrollTo} className="gq-academy-cats--mobile" />
           <SeasonalEventBlock userAuth={userAuth} {...seasonalSeeds} />
         </div>
 
         {/* Khung cảnh: header + hero trên nền tranh (desktop). */}
         <div className="gq-scene">
-          <HomeHeader {...headerProps} openMenuHover={openMenuHover} scheduleMenuClose={scheduleMenuClose} />
+          <HomeHeader {...headerProps} onUserLogin={onUserLogin} openMenuHover={openMenuHover} scheduleMenuClose={scheduleMenuClose} />
           <HomeHero
             userAuth={userAuth}
             loading={games === null}
@@ -328,7 +331,13 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
             gameCount={gameCount}
             petName={petName}
             charCelebrate={charCelebrate}
+            dailyTasks={dailyTasks}
+            checkinState={checkinState}
+            onCheckedIn={handleCheckedInCheer}
+            events={homeData?.events}
             goTo={goTo}
+            scrollTo={scrollTo}
+            onOpenAi={() => window.dispatchEvent(new CustomEvent("eduplay:open-ai"))}
             onUserLogin={onUserLogin}
             onEnterCode={() => setShowCodeModal(true)}
             onRandomPlay={handleRandomPlay}
@@ -340,10 +349,6 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
 
         {/* Banner trang chủ do admin tự đổi ở trang Cài đặt. */}
         <SiteBanner className="mb-4" />
-
-        {isStudent && (
-          <CheckinCard state={checkinState} onCheckedIn={handleCheckedInCheer} className="gq-checkin--desktop gq-checkin--top" />
-        )}
 
         <div className="gq-searchbar gq-searchbar--below">
           <GameSearchInput value={query} onChange={setQuery} />
