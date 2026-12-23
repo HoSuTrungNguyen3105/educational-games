@@ -25,7 +25,7 @@ import "./pet-live.css";
 
 const ACTIONS = ["idle", "eating", "cuddle-chin", "cuddle-back", "celebrate"];
 
-export default function PetLiveStage({ pet, action = "idle", line, size = 200 }) {
+export default function PetLiveStage({ pet, action = "idle", line, size = 220 }) {
     const care = pet?.care || {};
     const hungry = typeof care.hunger === "number" && care.hunger < 30;
     const happiness = typeof care.happiness === "number" ? care.happiness : null;
@@ -59,7 +59,7 @@ export default function PetLiveStage({ pet, action = "idle", line, size = 200 })
             <div className="pet-live__rug" aria-hidden="true" />
             <div className="pet-live__wander">
                 <div className="pet-live__flip">
-                    <div className="pet-live__bob">
+                    <div className={`pet-live__bob ${celebrating ? "av-state-jump" : act === "idle" ? "av-state-walk" : "av-state-idle"}`}>
                         <DressUpAvatar
                             kind="pet"
                             state={pet?.look ?? null}

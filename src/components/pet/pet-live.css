@@ -1,3 +1,10 @@
+/* Trang Pet cao 102dvh (Nguyên chốt 2026-12-23): lưới 3 cột kéo
+   theo, cột giữa dài hơn. Rule đặt ở đây thay vì sửa class lưới
+   trong PetPage để không đụng dòng height main vừa đổi 101dvh. */
+@media (min-width: 1024px) {
+  .pet-page > div > div:first-child { height: calc(102dvh - 150px); }
+}
+
 /* ============================================================
    Sân khấu pet sống (PetLiveStage) — phòng học vẽ bằng CSS:
    tường kem → hồng ở trên, sàn gỗ ở dưới, thảm hồng giữa phòng.
@@ -8,7 +15,8 @@
    ============================================================ */
 .pet-live {
   position: relative;
-  min-height: 320px;
+  height: 100%;
+  min-height: 340px;
   border-radius: 20px;
   overflow: hidden;
   background:
@@ -42,7 +50,8 @@
 .pet-live__wander {
   position: absolute; left: 50%; bottom: 34px; z-index: 2;
   margin-left: 4%;
-  animation: pl-wander 18s ease-in-out infinite;
+  animation: pl-wander 20s cubic-bezier(.45, 0, .55, 1) infinite;
+  will-change: transform;
 }
 @keyframes pl-wander {
   0%   { transform: translateX(-64px); }
@@ -51,14 +60,15 @@
   94%  { transform: translateX(-64px); }
   100% { transform: translateX(-64px); }
 }
-.pet-live__flip { animation: pl-flip 18s ease-in-out infinite; }
+.pet-live__flip { animation: pl-flip 20s cubic-bezier(.45, 0, .55, 1) infinite; will-change: transform; }
 @keyframes pl-flip {
   0%, 45%  { transform: scaleX(-1); }
   50%, 95% { transform: scaleX(1); }
   100%     { transform: scaleX(-1); }
 }
 /* Lớp nhún: nhịp bước đều khi đi dạo (2 nhịp mỗi chu kỳ) */
-.pet-live__bob { animation: pl-walkbob 1.6s ease-in-out infinite; transform-origin: 50% 100%; }
+.pet-live__bob { animation: pl-walkbob 1.8s ease-in-out infinite;
+  will-change: transform; transform-origin: 50% 100%; }
 @keyframes pl-walkbob {
   0%, 100% { transform: translateY(0) scale(1, 1); }
   25%      { transform: translateY(-3px) scale(1.01, 1.022); }
@@ -69,13 +79,14 @@
   position: absolute; left: 50%; bottom: 22px; z-index: 1;
   width: 150px; height: 20px; transform: translateX(-38%);
   border-radius: 50%; background: rgba(90, 50, 20, .18);
-  animation: pl-wander 18s ease-in-out infinite;
+  animation: pl-wander 20s cubic-bezier(.45, 0, .55, 1) infinite;
+  will-change: transform;
 }
 
 /* ── Ăn: dừng đi dạo, cúi xuống bát ─────────────────────────── */
 .pet-live--eating .pet-live__wander,
 .pet-live--eating .pet-live__flip,
-.pet-live--eating .pet-live__shadow { animation: none; }
+.pet-live--eating .pet-live__shadow { animation-play-state: paused; }
 .pet-live--eating .pet-live__bob { animation: pl-eat .8s ease-in-out 2; }
 @keyframes pl-eat {
   0%, 100% { transform: translateY(0) rotate(0deg); }
@@ -92,7 +103,7 @@
 /* ── Vuốt ve: nảy vui + tim bay ─────────────────────────────── */
 .pet-live--cuddle .pet-live__wander,
 .pet-live--cuddle .pet-live__flip,
-.pet-live--cuddle .pet-live__shadow { animation: none; }
+.pet-live--cuddle .pet-live__shadow { animation-play-state: paused; }
 .pet-live--cuddle .pet-live__bob { animation: pl-cuddle .45s ease-in-out 3; }
 @keyframes pl-cuddle {
   0%, 100% { transform: translateY(0) scale(1, 1); }
@@ -114,7 +125,7 @@
 /* ── Ăn mừng: nhảy 2 nhịp ───────────────────────────────────── */
 .pet-live--jump .pet-live__wander,
 .pet-live--jump .pet-live__flip,
-.pet-live--jump .pet-live__shadow { animation: none; }
+.pet-live--jump .pet-live__shadow { animation-play-state: paused; }
 .pet-live--jump .pet-live__bob { animation: pl-jump .68s ease-in-out 2; }
 @keyframes pl-jump {
   0%, 100% { transform: translateY(0) scale(1, 1); }
@@ -124,7 +135,7 @@
 }
 
 /* ── Đói: đi chậm, người hơi xìu ────────────────────────────── */
-.pet-live--hungry .pet-live__wander { animation-duration: 16s; }
+.pet-live--hungry .pet-live__wander, .pet-live--hungry .pet-live__flip, .pet-live--hungry .pet-live__shadow { animation-duration: 26s; }
 .pet-live--hungry .pet-live__bob { animation-duration: 4.6s; opacity: .92; }
 
 @media (prefers-reduced-motion: reduce) {
