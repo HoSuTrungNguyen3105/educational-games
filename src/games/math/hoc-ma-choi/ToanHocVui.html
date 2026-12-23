@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Toán Học Vui – Đồng đội</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1c3a5e; --ink-soft:#5b7794;
+  --blue:#3a8dff; --blue-dark:#1f63d1; --blue-soft:#e3efff;
+  --orange:#ff8a3d; --orange-dark:#d9631a; --orange-soft:#ffeadb;
+  --gold:#ffb020; --gold-dark:#d98a00;
+  --green:#3fbf6f; --red:#ff5d5d;
+  --shadow:0 6px 16px rgba(20,50,90,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  font-family:'Baloo 2','Quicksand',system-ui,sans-serif; color:var(--ink);
+  background:linear-gradient(180deg,#3aa8f0 0%,#6fc6ff 50%,#cdeeff 100%);
+  background-attachment:fixed; overflow:hidden; user-select:none;
+}
+button{font-family:inherit;border:none;cursor:pointer;}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;overflow-y:auto;padding:18px;}
+.screen.active{display:flex;}
+
+/* ---------- SETUP ---------- */
+.setup-card{
+  background:#fff;border-radius:28px;padding:26px 28px;width:100%;max-width:640px;
+  box-shadow:var(--shadow);margin:auto;
+}
+.logo{text-align:center;margin-bottom:6px;}
+.logo h1{font-size:34px;font-weight:800;line-height:1.05;color:var(--blue-dark);}
+.logo p{color:var(--ink-soft);font-weight:600;font-size:14px;margin-top:4px;}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0;}
+.how div{background:#f5f8ff;border-radius:16px;padding:10px;text-align:center;font-size:12.5px;font-weight:600;color:var(--ink-soft);line-height:1.35;}
+.how b{display:block;font-size:22px;margin-bottom:2px;}
+.players-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.pinput{border-radius:18px;padding:12px;border:3px solid;}
+.pinput.p1{background:var(--blue-soft);border-color:var(--blue);}
+.pinput.p2{background:var(--orange-soft);border-color:var(--orange);}
+.pinput label{font-size:12px;font-weight:800;display:block;margin-bottom:4px;}
+.pinput.p1 label{color:var(--blue-dark);} .pinput.p2 label{color:var(--orange-dark);}
+.pinput input{width:100%;border:none;background:#fff;border-radius:12px;padding:10px 12px;font:700 17px 'Baloo 2',sans-serif;color:var(--ink);outline:none;}
+.sec-title{font-weight:800;font-size:14px;margin:12px 0 6px;}
+.chips{display:flex;gap:8px;flex-wrap:wrap;}
+.chip{
+  flex:1;min-width:120px;background:#f0f3fb;border:3px solid transparent;border-radius:16px;
+  padding:10px 12px;font-weight:800;font-size:14px;color:var(--ink);text-align:left;
+}
+.chip small{display:block;font-weight:600;font-size:11.5px;color:var(--ink-soft);}
+.chip.on{background:#efeaff;border-color:#7c6bf0;}
+.toggle{display:flex;align-items:center;gap:10px;background:#f5f8ff;border-radius:14px;padding:10px 12px;margin-top:8px;font-weight:700;font-size:13.5px;cursor:pointer;}
+.toggle input{width:20px;height:20px;accent-color:#7c6bf0;}
+.toggle small{display:block;font-weight:600;color:var(--ink-soft);font-size:11.5px;}
+.big-btn{
+  width:100%;margin-top:18px;background:linear-gradient(180deg,#ffd54d,#ffb020);color:#7a3d00;
+  border-radius:999px;padding:15px;font-weight:800;font-size:19px;box-shadow:0 7px 0 var(--gold-dark);
+}
+.big-btn:active{transform:translateY(3px);box-shadow:0 4px 0 var(--gold-dark);}
+
+/* ---------- GAME ---------- */
+#game{padding:0;justify-content:flex-start;}
+.g-top{width:100%;display:flex;align-items:center;gap:12px;padding:12px 16px;}
+.g-close{width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:var(--shadow);font-size:16px;color:var(--ink);flex-shrink:0;}
+.team-hearts{display:flex;gap:3px;font-size:20px;background:#fff;padding:4px 10px;border-radius:999px;box-shadow:var(--shadow);}
+.team-hearts span.dim{opacity:.2;filter:grayscale(1);}
+.track{flex:1;height:16px;background:rgba(255,255,255,.7);border-radius:999px;overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.08);}
+.track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7c6bf0,#5f4cd6);border-radius:999px;transition:width .35s;}
+.score-pill{background:#fff;border-radius:999px;padding:5px 14px;font-weight:800;box-shadow:var(--shadow);white-space:nowrap;}
+.streak{color:#e0660a;}
+
+.arena{flex:1;width:100%;display:flex;flex-direction:column;gap:10px;padding:0 14px 14px;min-height:0;}
+.banner{
+  background:#fff;border-radius:24px;padding:12px 18px;text-align:center;box-shadow:var(--shadow);
+  position:relative;overflow:hidden;flex-shrink:0;
+}
+.banner .rnd{font-size:12px;font-weight:800;color:#7c6bf0;}
+.banner .eq{font-size:38px;font-weight:800;letter-spacing:1px;line-height:1.15;margin:2px 0;}
+.tok1{display:inline-block;background:var(--blue);color:#fff;border-radius:12px;padding:0 12px;}
+.tok2{display:inline-block;background:var(--orange);color:#fff;border-radius:12px;padding:0 12px;}
+.tokq{display:inline-block;background:#eef1fb;color:var(--ink);border-radius:12px;padding:0 12px;}
+.banner .msg{font-size:14px;font-weight:700;color:var(--ink-soft);min-height:20px;}
+.banner .msg.ok{color:#1e7a41;} .banner .msg.bad{color:#c02f2f;}
+.timer{position:absolute;left:0;bottom:0;height:6px;background:linear-gradient(90deg,#3fbf6f,#ffb020,#ff5d5d);width:100%;transform-origin:left;}
+
+.panels{flex:1;display:flex;gap:12px;min-height:0;}
+.panel{
+  flex:1;border-radius:26px;padding:14px;display:flex;flex-direction:column;gap:10px;
+  box-shadow:var(--shadow);border:4px solid;transition:opacity .2s, transform .2s;min-width:0;
+}
+.panel.p1{background:var(--blue-soft);border-color:var(--blue);}
+.panel.p2{background:var(--orange-soft);border-color:var(--orange);}
+.panel.advisor{opacity:.78;}
+.panel.answerer{box-shadow:0 0 0 5px rgba(255,255,255,.7), var(--shadow);}
+.p-head{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.p-name{font-weight:800;font-size:18px;}
+.p1 .p-name{color:var(--blue-dark);} .p2 .p-name{color:var(--orange-dark);}
+.role{font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;background:#fff;white-space:nowrap;}
+.answerer .role{background:var(--gold);color:#6a3600;}
+.numcard{
+  background:#fff;border-radius:20px;padding:10px;text-align:center;flex-shrink:0;
+}
+.numcard small{font-weight:700;color:var(--ink-soft);font-size:12px;display:block;}
+.numcard b{font-size:56px;line-height:1.05;display:block;font-weight:800;}
+.p1 .numcard b{color:var(--blue-dark);} .p2 .numcard b{color:var(--orange-dark);}
+.numcard.hidden-num{cursor:pointer;}
+.numcard.hidden-num b{color:#c5cde0 !important;}
+.opts{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:0;}
+.opt{
+  background:#fff;border:3px solid #e4ebfa;border-radius:18px;font-size:26px;font-weight:800;color:var(--ink);
+  position:relative;transition:.1s;min-height:54px;
+}
+.opt kbd{position:absolute;top:4px;left:8px;font:700 10px 'Baloo 2',sans-serif;color:#a0aec8;}
+.panel.advisor .opt{pointer-events:none;}
+.opt:not(:disabled):active{transform:scale(.96);}
+.opt.correct{background:#d9f7e2;border-color:var(--green);color:#1e7a41;}
+.opt.wrong{background:#ffe3e3;border-color:var(--red);color:#c02f2f;}
+.opt:disabled{cursor:default;}
+.hint-line{font-size:12.5px;font-weight:700;color:var(--ink-soft);text-align:center;}
+
+/* face-to-face layout (tablet đặt giữa hai bạn) */
+.facing .panels{flex-direction:column;}
+.facing .panel.p2{order:-1;transform:rotate(180deg);}
+.facing .arena{gap:8px;}
+.facing .banner{order:0;}
+.facing .panels{display:contents;}
+.facing .panel{flex:1;}
+.facing .panel.p2{order:-1;}
+.facing .banner{order:0;}
+.facing .panel.p1{order:1;}
+.facing .banner{flex:0 0 auto;}
+
+/* ---------- RESULT ---------- */
+.result-card{background:#fff;border-radius:28px;padding:28px;max-width:460px;width:100%;box-shadow:var(--shadow);text-align:center;margin:auto;}
+.result-card .em{font-size:64px;}
+.result-card h2{font-size:26px;margin:4px 0;}
+.result-card p.sub{color:var(--ink-soft);font-weight:600;font-size:14px;margin-bottom:12px;}
+.stars{font-size:34px;letter-spacing:4px;margin-bottom:12px;}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+.stat{background:#f5f8ff;border-radius:16px;padding:10px 4px;}
+.stat b{display:block;font-size:22px;} .stat span{font-size:11.5px;font-weight:700;color:var(--ink-soft);}
+.credit{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px;}
+.credit div{border-radius:16px;padding:10px;font-weight:800;font-size:14px;}
+.credit .c1{background:var(--blue-soft);color:var(--blue-dark);} .credit .c2{background:var(--orange-soft);color:var(--orange-dark);}
+.sec-btn{width:100%;margin-top:10px;background:#eef1fb;color:var(--ink);border-radius:999px;padding:13px;font-weight:800;font-size:16px;}
+
+.shake{animation:shake .35s;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pop{animation:pop .35s;}
+@keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+
+@media (max-width:640px){
+  .banner .eq{font-size:28px;} .numcard b{font-size:40px;} .opt{font-size:22px;}
+  .how{grid-template-columns:1fr;} .p-name{font-size:15px;}
+}
+@media (max-height:560px){
+  .numcard b{font-size:34px;} .banner .eq{font-size:26px;} .opt{min-height:40px;font-size:20px;} .hint-line{display:none;}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;}}
+</style>
+</head>
+<body>
+
+<!-- ============ SETUP ============ -->
+<section class="screen active" id="setup">
+  <div class="setup-card">
+    <div class="logo">
+      <h1>🤝 Toán Học Vui<br>Đồng Đội</h1>
+      <p>Hai bạn mỗi người giữ một nửa bí mật – nói chuyện với nhau để giải toán!</p>
+    </div>
+
+    <div class="how">
+      <div><b>🔵🟠</b>Mỗi bạn chỉ thấy <u>một số</u> của phép tính</div>
+      <div><b>🗣️</b>Hãy nói số của mình cho bạn nghe nhé</div>
+      <div><b>🎯</b>Người trả lời chọn đáp án, mỗi câu đổi vai</div>
+    </div>
+
+    <div class="players-row">
+      <div class="pinput p1"><label>🔵 Bạn thứ nhất</label><input id="name1" maxlength="12" value="Nguyên"></div>
+      <div class="pinput p2"><label>🟠 Bạn thứ hai</label><input id="name2" maxlength="12" value="Minh"></div>
+    </div>
+
+    <div class="sec-title">Chọn độ khó</div>
+    <div class="chips" id="levelChips">
+      <button class="chip on" data-lv="1">🌱 Dễ<small>Cộng trừ đến 20</small></button>
+      <button class="chip" data-lv="2">🌿 Vừa<small>Đến 100, nhân 2–5</small></button>
+      <button class="chip" data-lv="3">🔥 Khó<small>Bảng nhân, chia</small></button>
+    </div>
+
+    <label class="toggle"><input type="checkbox" id="optFace"><span>Ngồi đối diện (đặt tablet ở giữa)<small>Màn hình của bạn thứ hai sẽ lật ngược để đọc từ phía đối diện</small></span></label>
+    <label class="toggle"><input type="checkbox" id="optHide"><span>Giấu số (giữ để xem)<small>Số chỉ hiện khi bạn giữ ngón tay lên thẻ – tăng thử thách</small></span></label>
+
+    <button class="big-btn" id="startBtn">🎮 Bắt đầu chơi</button>
+  </div>
+</section>
+
+<!-- ============ GAME ============ -->
+<section class="screen" id="game">
+  <div class="g-top">
+    <button class="g-close" id="gClose" aria-label="Thoát">✕</button>
+    <div class="team-hearts" id="hearts" title="Mạng của cả đội"></div>
+    <div class="track"><i id="prog"></i></div>
+    <div class="score-pill">⭐ <span id="score">0</span> <span class="streak" id="streak"></span></div>
+  </div>
+
+  <div class="arena" id="arena">
+    <div class="banner" id="banner">
+      <div class="rnd" id="rnd">Câu 1/10</div>
+      <div class="eq" id="eq"></div>
+      <div class="msg" id="msg">&nbsp;</div>
+      <div class="timer" id="timer"></div>
+    </div>
+    <div class="panels" id="panels">
+      <div class="panel p1" id="panel0">
+        <div class="p-head"><span class="p-name" id="n0"></span><span class="role" id="role0"></span></div>
+        <div class="numcard" id="card0"><small id="lab0"></small><b id="val0"></b></div>
+        <div class="opts" id="opts0"></div>
+        <div class="hint-line" id="hint0">Phím: A S D F</div>
+      </div>
+      <div class="panel p2" id="panel1">
+        <div class="p-head"><span class="p-name" id="n1"></span><span class="role" id="role1"></span></div>
+        <div class="numcard" id="card1"><small id="lab1"></small><b id="val1"></b></div>
+        <div class="opts" id="opts1"></div>
+        <div class="hint-line" id="hint1">Phím: J K L ;</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESULT ============ -->
+<section class="screen" id="result">
+  <div class="result-card" id="resultCard"></div>
+</section>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const TOTAL = 10;
+  const KEYS = [['a','s','d','f'],['j','k','l',';']];
+  const S = {
+    names:['Nguyên','Minh'], level:1, face:false, hide:false,
+    hearts:5, round:0, score:0, streak:0, bestStreak:0, correct:0,
+    credit:[0,0], q:null, locked:true, timerId:null, nextId:null, timeLeft:0, timeMax:25, t0:0
+  };
+
+  /* ---------- helpers ---------- */
+  const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+  const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rand(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');};
+  const SYM={'+':'+','-':'−','*':'×','/':'÷'};
+
+  /* ---------- setup ---------- */
+  document.querySelectorAll('#levelChips .chip').forEach(c=>c.onclick=()=>{
+    document.querySelectorAll('#levelChips .chip').forEach(x=>x.classList.remove('on'));
+    c.classList.add('on'); S.level=+c.dataset.lv;
+  });
+  $('startBtn').onclick=()=>{
+    S.names=[$('name1').value.trim()||'Bạn 1',$('name2').value.trim()||'Bạn 2'];
+    S.face=$('optFace').checked; S.hide=$('optHide').checked;
+    startGame();
+  };
+  $('gClose').onclick=()=>{stopTimers();show('setup');};
+
+  /* ---------- question generation ---------- */
+  function makeEquation(){
+    const lv=S.level; let op,a,b,r;
+    const pool = lv===1?['+','-']: lv===2?['+','-','+','-','*']: ['*','*','/','+','-'];
+    op=pool[rand(0,pool.length-1)];
+    if(op==='+'){ const max=lv===1?20:100; a=rand(2,max-2); b=rand(1,max-a); r=a+b; }
+    else if(op==='-'){ const max=lv===1?20:100; a=rand(5,max); b=rand(1,a-1); r=a-b; }
+    else if(op==='*'){ a=lv===2?rand(2,5):rand(2,9); b=rand(2,lv===2?10:9); r=a*b; }
+    else { b=rand(2,9); r=rand(2,9); a=b*r; }
+    return {op,a,b,r};
+  }
+  function makeOptions(ans){
+    const set=new Set([ans]); const spread=Math.max(3,Math.round(ans*0.25));
+    let guard=0;
+    while(set.size<4 && guard++<200){
+      let v=ans+rand(-spread,spread); if(v===ans||v<0) continue; set.add(v);
+    }
+    let n=ans+1; while(set.size<4){ set.add(n++); }
+    return shuffle([...set]);
+  }
+  function makeQuestion(){
+    const e=makeEquation();
+    const type=Math.random()<0.55?'pair':'missing';
+    const answerer=S.round%2; // luân phiên
+    let q={...e,type,answerer};
+    if(type==='pair'){
+      q.hold=[e.a,e.b];                 // 🔵 giữ a, 🟠 giữ b
+      q.labels=['Số 🔵 của bạn','Số 🟠 của bạn'];
+      q.answer=e.r;
+      q.eqHTML=`<span class="tok1">🔵</span> ${SYM[e.op]} <span class="tok2">🟠</span> = <span class="tokq">?</span>`;
+      q.fullText=`${e.a} ${SYM[e.op]} ${e.b} = ${e.r}`;
+    } else {
+      q.hold=[e.a,e.r];                 // 🔵 giữ a, 🟠 giữ kết quả
+      q.labels=['Số 🔵 của bạn','Kết quả 🟠 của bạn'];
+      q.answer=e.b;
+      q.eqHTML=`<span class="tok1">🔵</span> ${SYM[e.op]} <span class="tokq">?</span> = <span class="tok2">🟠</span>`;
+      q.fullText=`${e.a} ${SYM[e.op]} ${e.b} = ${e.r}`;
+    }
+    q.options=makeOptions(q.answer);
+    return q;
+  }
+
+  /* ---------- game flow ---------- */
+  function startGame(){
+    Object.assign(S,{hearts:5,round:0,score:0,streak:0,bestStreak:0,correct:0,credit:[0,0]});
+    $('game').classList.toggle('facing',S.face);
+    $('n0').textContent='🔵 '+S.names[0]; $('n1').textContent='🟠 '+S.names[1];
+    $('hint0').textContent='Phím: A S D F'; $('hint1').textContent='Phím: J K L ;';
+    show('game'); renderHUD(); nextRound();
+  }
+  function renderHUD(){
+    $('hearts').innerHTML=''; 
+    for(let i=0;i<5;i++){const s=document.createElement('span');s.textContent='❤️';if(i>=S.hearts)s.className='dim';$('hearts').appendChild(s);}
+    $('score').textContent=S.score;
+    $('streak').textContent=S.streak>=2?('🔥x'+S.streak):'';
+    $('prog').style.width=(S.round/TOTAL*100)+'%';
+  }
+  function stopTimers(){clearInterval(S.timerId);clearTimeout(S.nextId);}
+
+  function nextRound(){
+    stopTimers();
+    if(S.hearts<=0||S.round>=TOTAL){return finish();}
+    const q=S.q=makeQuestion(); S.locked=false;
+    $('rnd').textContent=`Câu ${S.round+1}/${TOTAL}`;
+    $('eq').innerHTML=q.eqHTML; $('eq').classList.remove('pop'); void $('eq').offsetWidth; $('eq').classList.add('pop');
+    const who=S.names[q.answerer];
+    setMsg(`🎯 ${who} chọn đáp án – hãy hỏi bạn của mình!`);
+    for(let p=0;p<2;p++){
+      const panel=$('panel'+p), isAns=p===q.answerer;
+      panel.classList.toggle('answerer',isAns); panel.classList.toggle('advisor',!isAns);
+      $('role'+p).textContent=isAns?'🎯 Người trả lời':'💡 Người hướng dẫn';
+      $('lab'+p).textContent=q.labels[p];
+      setNumber(p,q.hold[p]);
+      const box=$('opts'+p); box.innerHTML='';
+      q.options.forEach((v,i)=>{
+        const b=document.createElement('button'); b.className='opt'; b.dataset.v=v;
+        b.innerHTML=`<kbd>${KEYS[p][i].toUpperCase()}</kbd>${v}`;
+        b.disabled=!isAns;
+        b.onclick=()=>answer(p,v,b);
+        box.appendChild(b);
+      });
+      $('hint'+p).style.visibility=isAns?'visible':'hidden';
+    }
+    startTimer();
+    renderHUD();
+  }
+
+  function setNumber(p,val){
+    const card=$('card'+p), v=$('val'+p);
+    card.onpointerdown=card.onpointerup=card.onpointerleave=null;
+    if(S.hide){
+      card.classList.add('hidden-num'); v.textContent='?';
+      const reveal=()=>{v.textContent=val;}, cover=()=>{if(!S.locked)v.textContent='?';};
+      card.onpointerdown=reveal; card.onpointerup=cover; card.onpointerleave=cover;
+      $('lab'+p).textContent=S.q.labels[p]+' (giữ để xem)';
+    } else { card.classList.remove('hidden-num'); v.textContent=val; }
+  }
+  function setMsg(t,cls){const m=$('msg');m.textContent=t;m.className='msg'+(cls?' '+cls:'');}
+
+  function startTimer(){
+    S.timeMax = S.level===1?25:S.level===2?30:35;
+    S.timeLeft=S.timeMax; S.t0=Date.now();
+    const bar=$('timer'); bar.style.transform='scaleX(1)';
+    S.timerId=setInterval(()=>{
+      const el=(Date.now()-S.t0)/1000; S.timeLeft=Math.max(0,S.timeMax-el);
+      bar.style.transform=`scaleX(${S.timeLeft/S.timeMax})`;
+      if(S.timeLeft<=0){clearInterval(S.timerId);timeout();}
+    },100);
+  }
+
+  function lockAll(){S.locked=true;clearInterval(S.timerId);
+    document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+    for(let p=0;p<2;p++){$('card'+p).classList.remove('hidden-num');$('val'+p).textContent=S.q.hold[p];}
+  }
+  function reveal(){
+    document.querySelectorAll('.opt').forEach(b=>{if(+b.dataset.v===S.q.answer)b.classList.add('correct');});
+    $('eq').innerHTML=S.q.fullText;
+  }
+
+  function answer(p,v,btn){
+    if(S.locked||p!==S.q.answerer) return;
+    const ok=(v===S.q.answer);
+    const elapsed=(Date.now()-S.t0)/1000;
+    lockAll(); reveal();
+    if(ok){
+      S.correct++; S.streak++; S.bestStreak=Math.max(S.bestStreak,S.streak); S.credit[p]++;
+      const bonus=Math.max(0,Math.round((S.timeMax-elapsed)/S.timeMax*10));
+      const combo=S.streak>=3?5:0;
+      const gain=10+bonus+combo; S.score+=gain;
+      setMsg(`Chính xác! +${gain} điểm ${combo?'(thưởng combo 🔥)':''}`,'ok');
+    } else {
+      btn.classList.add('wrong'); S.streak=0; S.hearts--;
+      $('banner').classList.remove('shake'); void $('banner').offsetWidth; $('banner').classList.add('shake');
+      setMsg('Chưa đúng rồi, cả đội mất 1 ❤️. Cùng xem lại nhé!','bad');
+    }
+    afterRound();
+  }
+  function timeout(){
+    if(S.locked) return;
+    lockAll(); reveal(); S.streak=0; S.hearts--;
+    setMsg('Hết giờ! Cả đội mất 1 ❤️. Lần sau trao đổi nhanh hơn nhé!','bad');
+    afterRound();
+  }
+  function afterRound(){
+    S.round++; renderHUD();
+    S.nextId=setTimeout(nextRound,2200);
+  }
+
+  /* ---------- keyboard ---------- */
+  document.addEventListener('keydown',e=>{
+    if(!$('game').classList.contains('active')||S.locked||!S.q) return;
+    const k=e.key.toLowerCase(); const p=S.q.answerer;
+    const i=KEYS[p].indexOf(k); if(i<0) return;
+    const btn=$('opts'+p).children[i]; if(btn) btn.click();
+  });
+
+  /* ---------- result ---------- */
+  function finish(){
+    stopTimers();
+    const won=S.hearts>0;
+    const stars=!won?0:S.correct>=9?3:S.correct>=7?2:S.correct>=4?1:0;
+    const em=!won?'😅':stars===3?'🏆':stars===2?'🎉':'💪';
+    const title=!won?'Hết mạng rồi!':stars===3?'Đồng đội tuyệt vời!':'Hoàn thành thử thách!';
+    const sub=!won?'Không sao, hãy thử trao đổi kỹ hơn rồi chơi lại nhé.':'Cả hai bạn đã phối hợp rất ăn ý.';
+    $('resultCard').innerHTML=`
+      <div class="em">${em}</div><h2>${title}</h2><p class="sub">${sub}</p>
+      <div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+      <div class="stats">
+        <div class="stat"><b>${S.correct}/${Math.min(S.round,TOTAL)}</b><span>Câu đúng</span></div>
+        <div class="stat"><b>${S.score}</b><span>Điểm đội</span></div>
+        <div class="stat"><b>🔥${S.bestStreak}</b><span>Chuỗi dài nhất</span></div>
+      </div>
+      <div class="credit">
+        <div class="c1">🔵 ${esc(S.names[0])}<br>${S.credit[0]} câu đúng</div>
+        <div class="c2">🟠 ${esc(S.names[1])}<br>${S.credit[1]} câu đúng</div>
+      </div>
+      <button class="big-btn" id="again">🔁 Chơi lại</button>
+      <button class="sec-btn" id="toSetup">⚙️ Đổi cài đặt</button>`;
+    $('again').onclick=startGame; $('toSetup').onclick=()=>show('setup');
+    show('result');
+  }
+  function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+})();
+</script>
+</body>
+</html>
