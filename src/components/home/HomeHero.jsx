@@ -44,7 +44,7 @@ export default function HomeHero({
     <section className="gq-hero gq-academy" aria-label="Học viện EduPlay">
       <div className="gq-academy__grid">
         <div className="gq-academy__left">
-          <div className="gq-academy-card gq-academy-hello">
+          <div className="gq-academy-card gq-academy-hello gq-manga-bubble">
             <span className="gq-academy-hello__ava" aria-hidden="true"><Sparkles /></span>
             <div className="gq-academy-hello__txt">
               <p className="gq-hero__hi">{user ? `Chào ${heroName}! 👋` : "Chào bạn! 👋"}</p>

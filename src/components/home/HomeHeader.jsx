@@ -1,6 +1,6 @@
 import {
-  BookOpen, ChevronDown, Coins, Gamepad2, House, LayoutDashboard,
-  Settings, Star, Trophy, Users,
+  BookOpen, ChevronDown, Coins, House, LayoutDashboard,
+  Settings, Star, Users,
 } from "lucide-react";
 import { IconUser, ThemeToggle } from "../ui";
 import { canAccessDashboard } from "../../config/roles.js";
@@ -27,8 +27,6 @@ export default function HomeHeader({
    * xuống thanh riêng dưới khung cảnh (vẫn đủ chức năng). */
   const nav = [
     { key: "home", icon: House, label: "Trang chủ", active: true, onClick: () => window.scrollTo({ top: 0, behavior: "smooth" }) },
-    { key: "tasks", icon: Trophy, label: "Nhiệm vụ", onClick: requireLogin("/daily-tasks") },
-    { key: "game", icon: Gamepad2, label: "Game", onClick: () => goTo("/categories") },
     { key: "learn", icon: BookOpen, label: "Học tập", onClick: requireLogin("/lessons") },
     { key: "friends", icon: Users, label: "Bạn bè", onClick: requireLogin("/find-friends") },
     { key: "settings", icon: Settings, label: "Cài đặt", onClick: openMenu },
