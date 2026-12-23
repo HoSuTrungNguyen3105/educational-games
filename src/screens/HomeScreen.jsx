@@ -3,7 +3,7 @@ import {
   BookOpen, Calculator, Coins, Gamepad2, Gift, Heart, History, KeyRound, LayoutGrid, ListChecks,
   LogIn, PawPrint, Play, School, Search, Sparkles, Star, Ticket,
 } from "lucide-react";
-import "../pages/home-gq.css";
+import "./home-gq.css";
 import BottomNav, { takeHomeScrollIntent } from "../components/BottomNav.jsx";
 import useChatUnread from "../hooks/useChatUnread.js";
 import useHomeData from "../hooks/useHomeData.js";
@@ -43,6 +43,7 @@ import HomeMenuSheet from "../components/home/HomeMenuSheet.jsx";
 import HomeRail from "../components/home/HomeRail.jsx";
 import HomeSectionHead from "../components/home/HomeSectionHead.jsx";
 import MobileHeader from "../components/home/MobileHeader.jsx";
+// import PwaBanner from "../components/home/PwaBanner.jsx";
 import ReminderToast from "../components/home/ReminderToast.jsx";
 import { FEATURED_GAME, OFFLINE_GAMES, PREVIEW_GAMES, SCHOOL_RPG_GAME, SHOW_MATH_ADVENTURE } from "../components/home/homeConstants.js";
 // Widget/modal không cần cho lần vẽ đầu: tách chunk riêng, tải sau khi
@@ -240,25 +241,30 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
      để THỨ TỰ ô đúng thiết kế từng trường hợp (mảng dùng chung kiểu
      SIDEBAR_ITEMS sẽ xáo trộn thứ tự tương đối giữa hai trạng thái).
      Mọi onPress đều là handler có sẵn của trang — không thêm logic mới. */
-  const quick = (rows) => rows.map(([key, icon, label, tint, onPress]) => ({ key, icon, label, tint, onPress }));
-  const mobileQuickItems = quick(userAuth?.user ? [
-    ["lessons", BookOpen, "Bài học", "sky", () => goTo("/lessons")],
-    ["tasks", ListChecks, "Nhiệm vụ", "violet", () => goTo("/daily-tasks")],
-    ["code", Ticket, "Nhập mã", "pink", () => setShowCodeModal(true)],
-    ["play", Play, "Chơi ngay", "orange", handleRandomPlay],
-    ["pet", PawPrint, "Thú cưng", "green", () => goTo("/pet")],
-    ["store", Star, "Cửa hàng", "amber", () => goTo("/store")],
-    ["coins", Coins, "Xu của bé", "yellow", () => goTo("/my-coins")],
-    ["cats", LayoutGrid, "Danh mục", "teal", () => goTo("/categories")],
-  ] : [
-    ["login", LogIn, "Đăng nhập", "sky", onUserLogin],
-    ["play", Play, "Chơi ngay", "orange", handleRandomPlay],
-    ["code", Ticket, "Nhập mã", "pink", () => setShowCodeModal(true)],
-    ["cats", LayoutGrid, "Danh mục", "teal", () => goTo("/categories")],
-    ["store", Star, "Cửa hàng", "amber", () => goTo("/store")],
-    ["offline", Sparkles, "Thư giãn", "violet", () => scrollTo("offline-section")],
-    ["subjects", BookOpen, "Môn học", "green", () => scrollTo("subjects-section")],
-  ]);
+  const mobileQuickItems = userAuth?.user
+    ? [
+        { key: "lessons", icon: BookOpen, label: "Bài học", tint: "sky", onPress: () => goTo("/lessons") },
+        { key: "tasks", icon: ListChecks, label: "Nhiệm vụ", tint: "violet", onPress: () => goTo("/daily-tasks") },
+        { key: "code", icon: Ticket, label: "Nhập mã", tint: "pink", onPress: () => setShowCodeModal(true) },
+        { key: "play", icon: Play, label: "Chơi ngay", tint: "orange", onPress: handleRandomPlay },
+        { key: "pet", icon: PawPrint, label: "Thú cưng", tint: "green", onPress: () => goTo("/pet") },
+        { key: "store", icon: Star, label: "Cửa hàng", tint: "amber", onPress: () => goTo("/store") },
+        { key: "coins", icon: Coins, label: "Xu của bé", tint: "yellow", onPress: () => goTo("/my-coins") },
+        { key: "cats", icon: LayoutGrid, label: "Danh mục", tint: "teal", onPress: () => goTo("/categories") },
+        // { key: "more", icon: Grip, label: "Thêm", tint: "slate", onPress: openMenu },
+      ]
+    : [
+        { key: "login", icon: LogIn, label: "Đăng nhập", tint: "sky", onPress: onUserLogin },
+        { key: "play", icon: Play, label: "Chơi ngay", tint: "orange", onPress: handleRandomPlay },
+        { key: "code", icon: Ticket, label: "Nhập mã", tint: "pink", onPress: () => setShowCodeModal(true) },
+        { key: "cats", icon: LayoutGrid, label: "Danh mục", tint: "teal", onPress: () => goTo("/categories") },
+        { key: "store", icon: Star, label: "Cửa hàng", tint: "amber", onPress: () => goTo("/store") },
+        // Âm thanh tạm ẩn theo yêu cầu Nguyên 22/12.
+        { key: "offline", icon: Sparkles, label: "Thư giãn", tint: "violet", onPress: () => scrollTo("offline-section") },
+        { key: "subjects", icon: BookOpen, label: "Môn học", tint: "green", onPress: () => scrollTo("subjects-section") },
+        // { key: "more", icon: Grip, label: "Thêm", tint: "slate", onPress: openMenu },
+      ];
+
   const wallet = { coins: userCoins, stars: userStars, loaded: walletLoaded };
   const isStudent = userAuth?.user?.role === "student";
   const seasonalSeeds = { seedViews: homeSeed(homeData?.events), seedPlantTypes: homeSeed(homeData?.plantTypes) };
@@ -333,6 +339,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
             onEnterCode={() => setShowCodeModal(true)}
             onRandomPlay={handleRandomPlay}
           />
+          {/* BANNER CÀI APP — tạm ẩn: <PwaBanner onHint={push.setPushMessage} /> */}
           {push.pushMessage && (
             <p className="text-xs text-center bg-white rounded-2xl py-2 px-3 shadow mb-3">{push.pushMessage}</p>
           )}

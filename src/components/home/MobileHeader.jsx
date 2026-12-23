@@ -1,6 +1,6 @@
 import { ChevronRight, Coins, Grip, Star } from "lucide-react";
 import { IconUser, ThemeToggle } from "../ui";
-import { logoSrc, shortCount } from "../../lib/homeUtils.js";
+import { shortCount } from "../../lib/homeUtils.js";
 import GameSearchInput from "./GameSearchInput.jsx";
 
 export default function MobileHeader({
@@ -21,7 +21,7 @@ export default function MobileHeader({
             {unreadCount > 0 && <span className="gq-iconbtn__n">{unreadCount}</span>}
           </button>
           <span className="gq-mxmas__logo">
-            <img src={logoSrc()} alt="EduPlay" fetchPriority="high" decoding="async" />
+            <img src={`${import.meta.env.BASE_URL}eduplay-logo.svg`} alt="EduPlay" fetchPriority="high" decoding="async" />
           </span>
           <GameSearchInput
             value={query}

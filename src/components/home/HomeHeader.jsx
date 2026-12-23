@@ -2,7 +2,7 @@ import { ChevronDown, Coins, LayoutDashboard, Settings, Star } from "lucide-reac
 import { IconUser, ThemeToggle } from "../ui";
 import { canAccessDashboard } from "../../config/roles.js";
 import { moodLabel } from "../../pet/petApi.js";
-import { logoSrc, shortCount } from "../../lib/homeUtils.js";
+import { shortCount } from "../../lib/homeUtils.js";
 import { PetAvatar } from "../PetAvatar.jsx";
 import GameSearchInput from "./GameSearchInput.jsx";
 
@@ -28,7 +28,7 @@ export default function HomeHeader({
         <div className="gq-logo">
           <img
             className="gq-logo__img"
-            src={logoSrc()}
+            src={`${import.meta.env.BASE_URL}eduplay-logo.svg`}
             fetchPriority="high"
             decoding="async"
             alt="EduPlay"
