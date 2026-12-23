@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSiteConfig } from "../../../hooks/useSiteConfig.js";
 
 /**
  * SystemToast — thông báo hệ thống phong cách anime (lấy từ component
@@ -15,6 +16,8 @@ const KIND = {
 };
 
 export function SystemToast({ toast }) {
+  const { animeTheme } = useSiteConfig();
+  const themed = animeTheme?.enabled && animeTheme?.applyToast;
   // Đổi khoá mỗi lần toast mới để animation trượt/đếm ngược chạy lại từ đầu
   // kể cả khi hai thông báo liên tiếp giống hệt nhau.
   const [seen, setSeen] = useState({ toast: null, tick: 0 });
@@ -22,14 +25,17 @@ export function SystemToast({ toast }) {
   const tick = seen.tick;
   if (!toast) return null;
   const kind = KIND[toast.type] || KIND.info;
-  const h = kind.hue;
+  const h = kind.hue + (themed ? Number(animeTheme.hue) || 0 : 0);
+  const sat = themed ? animeTheme.sat : 1;
+  const light = themed ? animeTheme.light : 1;
+  const duration = 2.6 * (themed ? animeTheme.speed : 1);
   return (
     <div
       key={tick}
       role="status"
       aria-live="polite"
       className="edu-system-toast"
-      style={{ "--st-hue": h }}
+      style={{ "--st-hue": h, "--st-sat": sat, "--st-light": light, "--st-duration": `${duration}s` }}
     >
       <style>{`
         .edu-system-toast {
@@ -45,14 +51,14 @@ export function SystemToast({ toast }) {
           padding: 12px 14px;
           border-radius: 6px;
           background: linear-gradient(100deg,
-            hsl(var(--st-hue) 66% 16% / 0.95),
-            hsl(var(--st-hue) 64% 11% / 0.95));
-          border: 1px solid hsl(var(--st-hue) 100% 65% / 0.35);
-          box-shadow: 0 0 28px hsl(var(--st-hue) 100% 65% / 0.18),
-            inset 0 0 18px hsl(var(--st-hue) 100% 65% / 0.08);
+            hsl(var(--st-hue) calc(66% * var(--st-sat, 1)) calc(16% * var(--st-light, 1)) / 0.95),
+            hsl(var(--st-hue) calc(64% * var(--st-sat, 1)) calc(11% * var(--st-light, 1)) / 0.95));
+          border: 1px solid hsl(var(--st-hue) calc(100% * var(--st-sat, 1)) calc(65% * var(--st-light, 1)) / 0.35);
+          box-shadow: 0 0 28px hsl(var(--st-hue) calc(100% * var(--st-sat, 1)) calc(65% * var(--st-light, 1)) / 0.18),
+            inset 0 0 18px hsl(var(--st-hue) calc(100% * var(--st-sat, 1)) calc(65% * var(--st-light, 1)) / 0.08);
           font-family: 'Be Vietnam Pro', sans-serif;
           overflow: hidden;
-          animation: edu-system-toast-slide 2.6s cubic-bezier(.2, 1, .3, 1) both;
+          animation: edu-system-toast-slide var(--st-duration, 2.6s) cubic-bezier(.2, 1, .3, 1) both;
         }
         .edu-system-toast::after {
           content: '';
@@ -61,9 +67,9 @@ export function SystemToast({ toast }) {
           left: 0;
           height: 2px;
           width: 100%;
-          background: linear-gradient(90deg, hsl(var(--st-hue) 100% 65%), transparent);
+          background: linear-gradient(90deg, hsl(var(--st-hue) calc(100% * var(--st-sat, 1)) calc(65% * var(--st-light, 1))), transparent);
           transform-origin: left;
-          animation: edu-system-toast-timer 2.6s linear both;
+          animation: edu-system-toast-timer var(--st-duration, 2.6s) linear both;
         }
         .edu-system-toast-icon {
           display: grid;
@@ -71,9 +77,9 @@ export function SystemToast({ toast }) {
           width: 38px;
           height: 38px;
           border-radius: 5px;
-          background: hsl(var(--st-hue) 100% 65% / 0.12);
-          border: 1px solid hsl(var(--st-hue) 100% 65% / 0.35);
-          color: hsl(var(--st-hue) 100% 86%);
+          background: hsl(var(--st-hue) calc(100% * var(--st-sat, 1)) calc(65% * var(--st-light, 1)) / 0.12);
+          border: 1px solid hsl(var(--st-hue) calc(100% * var(--st-sat, 1)) calc(65% * var(--st-light, 1)) / 0.35);
+          color: hsl(var(--st-hue) calc(100% * var(--st-sat, 1)) calc(86% * var(--st-light, 1)));
           font: 700 15px/1 'Zen Kaku Gothic New', 'Be Vietnam Pro', sans-serif;
         }
         .edu-system-toast-title {
@@ -81,14 +87,14 @@ export function SystemToast({ toast }) {
           font-size: 10.5px;
           font-weight: 700;
           letter-spacing: 1.2px;
-          color: hsl(var(--st-hue) 100% 90%);
+          color: hsl(var(--st-hue) calc(100% * var(--st-sat, 1)) calc(90% * var(--st-light, 1)));
         }
         .edu-system-toast-text {
           display: block;
           margin-top: 2px;
           font-size: 13px;
           line-height: 1.45;
-          color: hsl(var(--st-hue) 40% 82%);
+          color: hsl(var(--st-hue) calc(40% * var(--st-sat, 1)) calc(82% * var(--st-light, 1)));
           overflow-wrap: anywhere;
         }
         @keyframes edu-system-toast-slide {

@@ -1021,3 +1021,90 @@
   -webkit-font-smoothing: antialiased;
 }
 @media (max-width: 640px) { .anime-theme-studio { padding: 4px 14px 8px; } }
+
+/* Nền trang Anime Theme theo màu web EduPlay hiện tại (admin --edu-bg
+   #fffbf2 / stage kem), thay nền đen của bản studio gốc. Khung xem trước
+   từng component giữ nguyên màu riêng để so theme đúng. */
+.anime-theme-studio {
+  --ink-900: var(--edu-bg, #fffbf2);
+  --ink-800: #ffffff;
+  --ink-700: #fff7e8;
+  --ink-600: #ffefd2;
+  --line: rgba(29, 46, 74, .16);
+  --line-soft: rgba(29, 46, 74, .09);
+  --text: #1d2e4a;
+  --text-dim: #51617a;
+  --text-faint: #7a879c;
+  color-scheme: light;
+  background: var(--edu-bg, #fffbf2);
+  border: 1px solid var(--line-soft);
+}
+.anime-theme-studio .toolbar {
+  background: linear-gradient(var(--edu-bg, #fffbf2) 72%, transparent);
+}
+.anime-theme-studio .search,
+.anime-theme-studio .zoom { background: #fff; }
+.anime-theme-studio .search input::placeholder { color: #93a1b5; }
+.anime-theme-studio .filters button,
+.anime-theme-studio .theme-state,
+.anime-theme-studio .head-btn,
+.anime-theme-studio .cta-ghost { background: rgba(255,255,255,.72); }
+.anime-theme-studio .filters button:hover,
+.anime-theme-studio .head-btn:hover,
+.anime-theme-studio .cta-ghost:hover { background: #fff; }
+.anime-theme-studio .component-card {
+  background: linear-gradient(180deg, #ffffff, #fff7e8);
+  box-shadow: 0 10px 24px rgba(29,46,74,.07);
+}
+.anime-theme-studio .component-card:hover { border-color: rgba(29,46,74,.28); }
+.anime-theme-studio .component-meta code,
+.anime-theme-studio .modal-head code { color: #5b5bd6; }
+.anime-theme-studio .component-index,
+.anime-theme-studio .site-foot { color: #93a1b5; }
+.anime-theme-studio .empty,
+.anime-theme-studio .about-grid div { background: rgba(255,255,255,.66); }
+.anime-theme-studio .empty span { color: #d8c9a8; }
+.anime-theme-studio .about code { background: #fff0d6; color: #8a5a00; }
+.anime-theme-studio .modal-panel {
+  background: linear-gradient(180deg, #ffffff, var(--edu-bg, #fffbf2));
+  border-color: var(--line);
+  box-shadow: 0 40px 90px -30px rgba(29,46,74,.45);
+}
+.anime-theme-studio .modal-close,
+.anime-theme-studio .modal-tabs .modal-copy { background: rgba(255,255,255,.8); }
+.anime-theme-studio .panel {
+  background: linear-gradient(180deg, #fffffff7, var(--edu-bg, #fffbf2));
+  box-shadow: -30px 0 70px -30px rgba(29,46,74,.35);
+}
+.anime-theme-studio .panel-close,
+.anime-theme-studio .preset,
+.anime-theme-studio .token-value,
+.anime-theme-studio .segmented,
+.anime-theme-studio .export-btn { background: rgba(255,255,255,.72); }
+.anime-theme-studio .preset:hover,
+.anime-theme-studio .export-btn:hover,
+.anime-theme-studio .panel-close:hover { background: #fff; }
+.anime-theme-studio .preset.is-active { color: #8a5a00; }
+.anime-theme-studio .token-value { color: #5b5bd6; }
+.anime-theme-studio .token-hint,
+.anime-theme-studio .panel-block h3 { color: #7a879c; }
+.anime-theme-studio .token input[type='range'] {
+  background: linear-gradient(90deg, #ff5d73 var(--fill, 50%), rgba(29,46,74,.14) var(--fill, 50%));
+}
+.anime-theme-studio .reset-btn { border-color: rgba(29,46,74,.22); color: #7a879c; }
+.anime-theme-studio .apply-web {
+  display: grid; gap: 8px; padding: 12px;
+  border: 1px solid rgba(27,153,139,.35); border-radius: 10px;
+  background: rgba(219,241,238,.55);
+}
+.anime-theme-studio .apply-web label {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; color: var(--text-dim); cursor: pointer;
+}
+.anime-theme-studio .apply-web button {
+  padding: 9px 10px; border: 0; border-radius: 8px; cursor: pointer;
+  background: linear-gradient(100deg, #1b998b, #147d71); color: #fff;
+  font-size: 12px; font-weight: 700;
+}
+.anime-theme-studio .apply-web button:disabled { opacity: .55; cursor: wait; }
+.anime-theme-studio .apply-web p { margin: 0; font-size: 10.5px; line-height: 1.55; color: var(--text-faint); }

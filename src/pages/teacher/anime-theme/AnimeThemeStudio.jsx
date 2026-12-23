@@ -15,6 +15,9 @@ import {
   themeToStyle,
 } from './theme/theme.js';
 import ThemePanel from './theme/ThemePanel.jsx';
+import { systemService } from '../../../services/api.js';
+import { loadSiteConfig } from '../../../lib/siteConfig.js';
+import { animeThemeFromTokens, animeThemeToTokens, normalizeAnimeTheme } from '../../../lib/animeTheme.js';
 import useInView from './lib/useInView.js';
 import highlight from './lib/highlight.js';
 import './styles.css';
@@ -180,10 +183,43 @@ export default function AnimeThemeStudio() {
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState('all');
   const [active, setActive] = useState(null);
+  const [applyWeb, setApplyWeb] = useState({ enabled: false, applyHome: true, applyToast: true });
+  const [applyStatus, setApplyStatus] = useState('');
 
   useEffect(() => {
     saveTheme(theme);
   }, [theme]);
+
+  // Nạp theme đang áp dụng trên web (nếu admin đã lưu) để studio mở đúng
+  // trạng thái hiện hành thay vì bản nháp localStorage của máy này.
+  useEffect(() => {
+    let alive = true;
+    systemService.getConfig()
+      .then((cfg) => {
+        if (!alive || !cfg?.animeTheme) return;
+        const saved = normalizeAnimeTheme(cfg.animeTheme);
+        setApplyWeb({ enabled: saved.enabled, applyHome: saved.applyHome, applyToast: saved.applyToast });
+        if (saved.enabled) setTheme(animeThemeToTokens(saved));
+      })
+      .catch(() => { /* chưa đọc được cấu hình thì giữ bản nháp local */ });
+    return () => { alive = false };
+  }, []);
+
+  const applyToWeb = useCallback(async () => {
+    setApplyStatus('saving');
+    try {
+      const preset = PRESETS.find((item) => Object.keys(item.theme).every(
+        (key) => Math.abs(item.theme[key] - theme[key]) < 0.001,
+      ));
+      await systemService.saveConfig({
+        animeTheme: animeThemeFromTokens(theme, { ...applyWeb, preset: preset?.id || 'tuỳ chỉnh' }),
+      });
+      await loadSiteConfig({ force: true });
+      setApplyStatus('saved');
+    } catch (e) {
+      setApplyStatus(e?.message || 'Không lưu được Anime Theme vào web');
+    }
+  }, [theme, applyWeb]);
 
   // Phim tat: T mo bang theme, Esc dong.
   useEffect(() => {
@@ -360,6 +396,10 @@ export default function AnimeThemeStudio() {
         setScope={setScope}
         open={panelOpen}
         onClose={() => setPanelOpen(false)}
+        applyWeb={applyWeb}
+        setApplyWeb={setApplyWeb}
+        onApplyWeb={applyToWeb}
+        applyStatus={applyStatus}
       />
 
       {active && (

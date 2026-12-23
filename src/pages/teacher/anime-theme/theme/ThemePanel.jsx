@@ -40,7 +40,7 @@ function Slider({ token, value, onChange }) {
   );
 }
 
-export default function ThemePanel({ theme, setToken, applyPreset, reset, scope, setScope, open, onClose }) {
+export default function ThemePanel({ theme, setToken, applyPreset, reset, scope, setScope, open, onClose, applyWeb, setApplyWeb, onApplyWeb, applyStatus }) {
   const [copied, setCopied] = useState('');
 
   const copy = async (kind) => {
@@ -130,6 +130,35 @@ export default function ThemePanel({ theme, setToken, applyPreset, reset, scope,
         <p className="token-hint">
           Đặt vào khung xem trước để so sánh trực tiếp với giao diện gốc của gallery.
         </p>
+      </section>
+
+      <section className="panel-block">
+        <h3>Áp dụng vào web</h3>
+        <div className="apply-web">
+          <label>
+            <input type="checkbox" checked={Boolean(applyWeb?.enabled)}
+              onChange={(e) => setApplyWeb?.({ ...applyWeb, enabled: e.target.checked })} />
+            Bật Anime Theme trên web
+          </label>
+          <label>
+            <input type="checkbox" checked={applyWeb?.applyHome !== false}
+              onChange={(e) => setApplyWeb?.({ ...applyWeb, applyHome: e.target.checked })} />
+            Áp dụng cho trang chủ
+          </label>
+          <label>
+            <input type="checkbox" checked={applyWeb?.applyToast !== false}
+              onChange={(e) => setApplyWeb?.({ ...applyWeb, applyToast: e.target.checked })} />
+            Áp dụng cho thông báo hệ thống
+          </label>
+          <button type="button" onClick={onApplyWeb} disabled={applyStatus === 'saving'}>
+            {applyStatus === 'saving' ? 'Đang lưu…' : 'Lưu & áp dụng vào web'}
+          </button>
+          <p>{applyStatus === 'saved'
+            ? 'Đã lưu API — trang chủ và thông báo hệ thống nhận theme ngay.'
+            : applyStatus && applyStatus !== 'saving'
+              ? applyStatus
+              : 'Lưu token hiện tại vào cấu hình hệ thống; mọi thiết bị cùng nhận qua public-config.'}</p>
+        </div>
       </section>
 
       <section className="panel-block">

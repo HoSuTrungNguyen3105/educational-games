@@ -17,6 +17,8 @@ import {
 } from '../../components/ui'
 import { useTheme, setAdminAppearance } from '../../lib/hooks.js'
 import { rangeAll } from '../../lib/rangePagination.js'
+import { PRESETS } from './anime-theme/theme/theme.js'
+import { normalizeAnimeTheme } from '../../lib/animeTheme.js'
 
 const label = 'text-[11px] font-mono text-[#8A7C63] leading-tight block mb-1'
 
@@ -175,6 +177,7 @@ const GROUPS = [
   { id: 'sec-notify', label: 'Thông báo' },
   { id: 'sec-config', label: 'Cấu hình chung' },
   { id: 'sec-appearance', label: 'Giao diện' },
+  { id: 'sec-anime', label: 'Anime Theme' },
   { id: 'sec-local', label: 'Dữ liệu cục bộ' },
   { id: 'sec-danger', label: 'Vùng nguy hiểm' },
   { id: 'sec-logs', label: 'Nhật ký' },
@@ -279,6 +282,7 @@ export default function AdminSettings({ user, showToast }) {
   const canView = hasUserPermission(user, 'settings.view')
   const canEdit = hasUserPermission(user, 'settings.edit')
   const canViewDemonKingBackgrounds = hasUserPermission(user, 'background_home_demon_king.view')
+  const canAnimeTheme = user?.role === 'admin' && hasUserPermission(user, 'anime_theme.view')
   const { theme } = useTheme()
 
   /* ── 1. Đổi mật khẩu (giữ nguyên) ─────────────────────────────────────── */
@@ -625,6 +629,7 @@ export default function AdminSettings({ user, showToast }) {
   /* ── điều hướng nhanh ─────────────────────────────────────────────────── */
   const jump = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   const visibleGroups = GROUPS.filter((g) => {
+    if (g.id === 'sec-anime') return canView && canAnimeTheme
     if (canView) return true
     return ['sec-account', 'sec-security', 'sec-local'].includes(g.id)
   })
@@ -1352,6 +1357,96 @@ export default function AdminSettings({ user, showToast }) {
               </p>
             </div>
           )}
+        </Card>
+      )}
+
+
+      {/* ── ANIME THEME ÁP DỤNG LÊN WEB ─────────────────────────────── */}
+      {canView && canAnimeTheme && (
+        <Card id="sec-anime" className="scroll-mt-24" title="Anime Theme cho trang chủ & thông báo" icon={Sparkles}
+          hint="Chỉnh token rồi lưu API để áp dụng thật cho trang chủ và thông báo hệ thống trên mọi thiết bị. Chỉ admin có quyền anime_theme.view mới thấy và lưu được mục này."
+          actions={
+            canEdit && (
+              <PrimaryButton disabled={cfgSaving || !cfg}
+                onClick={() => saveConfig({ animeTheme: normalizeAnimeTheme(cfg.animeTheme) })}
+                className="!px-4 !py-2 text-sm rounded-lg">
+                {cfgSaving ? 'Đang lưu…' : 'Lưu & áp dụng'}
+              </PrimaryButton>
+            )
+          }>
+          {!cfg ? (
+            <p className="text-sm text-[#8A7C63]">{cfgLoading ? 'Đang tải cấu hình…' : cfgError || 'Chưa đọc được cấu hình.'}</p>
+          ) : (() => {
+            const at = normalizeAnimeTheme(cfg.animeTheme)
+            const setAt = (patch) => patchCfg((c) => { c.animeTheme = { ...normalizeAnimeTheme(c.animeTheme), ...patch }; return c })
+            return (
+              <div className="space-y-4">
+                <div className="grid sm:grid-cols-3 gap-3">
+                  {[
+                    ['enabled', 'Bật trên web', 'Tắt thì trang chủ/thông báo về giao diện gốc.'],
+                    ['applyHome', 'Trang chủ', 'Áp màu/tốc độ cho khu hero trang chủ.'],
+                    ['applyToast', 'Thông báo hệ thống', 'Áp màu/tốc độ cho SystemToast khu quản trị.'],
+                  ].map(([key, title, desc]) => (
+                    <div key={key} className="flex items-start justify-between gap-3 rounded-xl border border-ink/10 bg-white/60 p-3">
+                      <div>
+                        <div className="text-sm font-medium text-ink">{title}</div>
+                        <div className="text-[11px] text-[#8A7C63] leading-snug">{desc}</div>
+                      </div>
+                      <ToggleSwitch checked={Boolean(at[key])} disabled={!canEdit || cfgSaving}
+                        onChange={(v) => setAt({ [key]: v })} />
+                    </div>
+                  ))}
+                </div>
+                <div>
+                  <div className="text-sm font-medium text-ink mb-2">Gói theme sẵn</div>
+                  <div className="flex flex-wrap gap-2">
+                    {PRESETS.map((preset) => (
+                      <button key={preset.id} type="button" disabled={!canEdit || cfgSaving} title={preset.note}
+                        onClick={() => setAt({
+                          preset: preset.id,
+                          hue: preset.theme['--tk-hue'], sat: preset.theme['--tk-sat'],
+                          light: preset.theme['--tk-light'], contrast: preset.theme['--tk-contrast'],
+                          speed: preset.theme['--tk-speed'],
+                        })}
+                        className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition ${at.preset === preset.id ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-ink/15 bg-white text-ink hover:border-gold/60'}`}>
+                        {preset.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-x-6 gap-y-3">
+                  {[
+                    ['hue', 'Sắc màu', -180, 180, 1, '°'],
+                    ['sat', 'Độ bão hoà', 0, 2, 0.01, '×'],
+                    ['light', 'Độ sáng', 0.5, 1.5, 0.01, '×'],
+                    ['contrast', 'Tương phản', 0.7, 1.6, 0.01, '×'],
+                    ['speed', 'Tốc độ animation', 0.25, 3, 0.05, '×'],
+                  ].map(([key, title, min, max, step, unit]) => (
+                    <label key={key} className="block">
+                      <span className="flex justify-between text-xs text-ink mb-1">
+                        <b>{title}</b><span className="font-mono">{at[key]}{unit}</span>
+                      </span>
+                      <input type="range" min={min} max={max} step={step} value={at[key]}
+                        disabled={!canEdit || cfgSaving}
+                        onChange={(e) => setAt({ [key]: Number(e.target.value), preset: 'tuỳ chỉnh' })}
+                        className="w-full accent-emerald-600" />
+                    </label>
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <GhostButton onClick={() => showToast?.('Đây là thông báo hệ thống theo Anime Theme đang lưu')}
+                    className="!px-4 !py-2 text-sm rounded-lg">Thử thông báo</GhostButton>
+                  <a href="#/dashboard/anime-theme"
+                    className="px-4 py-2 rounded-lg border border-ink/15 bg-white text-sm font-semibold text-ink hover:border-gold/60">
+                    Mở Anime Theme Studio
+                  </a>
+                </div>
+                <p className="text-[11px] text-[#B7A987] leading-snug">
+                  Kéo thanh trượt mới là bản nháp trên màn hình; bấm “Lưu &amp; áp dụng” mới ghi API và web nhận ngay qua public-config.
+                </p>
+              </div>
+            )
+          })()}
         </Card>
       )}
 
