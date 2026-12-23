@@ -66,6 +66,7 @@ import pagesRouter from "./routes/pages.js";
 import lessonsRouter from "./routes/lessons.js";
 import documentsRouter from "./routes/documents.js";
 import homeRouter from "./routes/home.js";
+import itineraryRouter from "./routes/itinerary.js";
 import systemRouter, { publicRouter as publicConfigRouter } from "./routes/system.js";
 import * as reminderService from "./services/reminderService.js";
 import * as scheduledBroadcastService from "./services/scheduledBroadcastService.js";
@@ -248,6 +249,8 @@ app.use("/api/lessons", lessonsRouter);
 app.use("/api/documents", documentsRouter);
 // Dữ liệu gộp trang chủ: 1 request thay ~13 request rời (xem routes/home.js).
 app.use("/api/home", homeRouter);
+// Lịch trình 1 ngày theo tài khoản (solenlichtrinh.html).
+app.use("/api/itinerary", itineraryRouter);
 // ── Trang Cài đặt quản trị ────────────────────────────────────────────────
 // /api/system/* cần đăng nhập + quyền settings.* (xem middleware/permission.js).
 // /api/public-config KHÔNG cần đăng nhập: app học sinh đọc banner bảo trì, tên site.

@@ -135,7 +135,8 @@ const RULES = [
   { re: /^\/tasks/, perms: ["daily-tasks", "daily_tasks.view"] },
   { re: /^\/reminders\/due$/, perms: [PROFILE] },                        // endpoint polling của app
   { re: /^\/reminders/, perms: [PROFILE, "reminders.view"] },
-  { re: /^\/schedule/, perms: [PROFILE] },                               // lịch học: của mình + lớp của mình
+  { re: /^\/schedule/, perms: [PROFILE] }, // lịch học: của mình + lớp của mình
+  { re: /^\/itinerary/, perms: [PROFILE] }, // lịch trình của chính mình
   { re: /^\/notifications/, perms: [PROFILE] },
 
   // ── Chấm công ─────────────────────────────────────────────────────────

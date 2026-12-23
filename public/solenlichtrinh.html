@@ -36,6 +36,7 @@ input,textarea,select{width:100%;font:inherit;padding:8px;border:1px solid var(-
 <main>
   <h1 id="title"></h1>
   <div class="mut" id="date"></div>
+  <div class="mut" id="sync" role="status"></div>
   <div class="row tools" style="margin-top:12px">
     <button class="main" id="btnImport">Import JSON</button>
     <button id="btnPaste">Dán JSON</button>
@@ -107,7 +108,56 @@ function normalize(d){
 
 let data;
 try { data = normalize(JSON.parse(localStorage.getItem(KEY))); } catch(e){ data = normalize(SAMPLE); }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){} render(); }
+
+// ── Đồng bộ API theo tài khoản (/api/itinerary, trường ngắn) ──────────
+// Chưa đăng nhập/API lỗi: vẫn dùng bản local và báo rõ, không giả đã lưu.
+const API = location.pathname.replace(/\/solenlichtrinh\.html$/, "") + "/api/itinerary";
+const toShort = d => ({
+  title: d.tieuDe, date: d.ngay,
+  items: d.lichTrinh.map(s => ({time:s.gio, type:s.loai, name:s.ten, addr:s.diaChi, note:s.ghiChu, closed:s.dongCua,
+    backups: s.duPhong.map(b => ({name:b.ten, addr:b.diaChi, note:b.ghiChu, closed:b.dongCua}))})),
+  backups: d.duPhongChung.map(b => ({name:b.ten, addr:b.diaChi, note:b.ghiChu, closed:b.dongCua})),
+});
+const fromShort = d => normalize({
+  tieuDe: d.title, ngay: d.date,
+  lichTrinh: (d.items||[]).map(s => ({gio:s.time, loai:s.type, ten:s.name, diaChi:s.addr, ghiChu:s.note, dongCua:s.closed,
+    duPhong: (s.backups||[]).map(b => ({ten:b.name, diaChi:b.addr, ghiChu:b.note, dongCua:b.closed}))})),
+  duPhongChung: (d.backups||[]).map(b => ({ten:b.name, diaChi:b.addr, ghiChu:b.note, dongCua:b.closed})),
+});
+function setSync(t){ const e = $("sync"); if(e) e.textContent = t; }
+async function api(method, body){
+  const h = {"Content-Type":"application/json"};
+  try{ const t = localStorage.getItem("edu_bff_session"); if(t) h["x-bff-session"] = t; }catch(e){}
+  const csrf = document.cookie.split("; ").find(c => c.startsWith("bff_csrf="));
+  if(csrf) h["x-csrf-token"] = decodeURIComponent(csrf.slice(9));
+  const r = await fetch(API, {method, headers:h, credentials:"include",
+    body: body ? JSON.stringify(body) : undefined});
+  const j = await r.json().catch(() => null);
+  if(!r.ok || !j || j.status === false) throw Object.assign(Error(j?.msg || ("HTTP "+r.status)), {status:r.status});
+  return j.data;
+}
+let syncTimer = 0;
+function pushApi(){
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(async () => {
+    try{ await api("PUT", toShort(data)); setSync("✓ Đã lưu vào tài khoản."); }
+    catch(e){ setSync(e.status === 401
+      ? "Chưa đăng nhập — chỉ lưu trên máy này. Đăng nhập EduPlay để lưu vào tài khoản."
+      : "Chưa lưu được lên máy chủ ("+e.message+") — bản trên máy này vẫn còn."); }
+  }, 400);
+}
+async function loadApi(){
+  try{
+    const d = await api("GET");
+    if(d){ data = fromShort(d); try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){} render(); setSync("✓ Đã tải lịch trình từ tài khoản."); }
+    else pushApi(); // tài khoản chưa có: đẩy bản local/mẫu lên
+  }catch(e){
+    setSync(e.status === 401
+      ? "Chưa đăng nhập — đang dùng bản lưu trên máy này."
+      : "Không tải được từ máy chủ ("+e.message+") — đang dùng bản lưu trên máy này.");
+  }
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){} render(); pushApi(); }
 
 function el(tag, cls, text){
   const e = document.createElement(tag);
@@ -255,6 +305,7 @@ $("btnReset").onclick = () => ask("Xoá dữ liệu hiện tại và về bản 
 $("addStop").onclick = () => editStop(null);
 $("addExtra").onclick = () => editPlace(null, data.duPhongChung);
 render();
+loadApi();
 </script>
 </body>
 </html>
