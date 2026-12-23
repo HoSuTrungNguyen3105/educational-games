@@ -3579,3 +3579,34 @@
 @media (prefers-reduced-motion: reduce) {
   .gq-mxmas__mascot { animation: none; }
 }
+
+/* Home 23/12 tối muộn: playbar nằm trọn trong cột giữa, không chồng cột trái.
+   Bản trước width calc(100% + 72px) nên hai đầu tràn sang thẻ Bài học hôm nay
+   và grid khám phá nhanh; nay cột giữa được nới, hai cột bên thu nhẹ và
+   playbar chỉ rộng tối đa bằng chính cột giữa ở mọi bề ngang desktop/tablet. */
+@media (min-width: 821px) {
+  .gq-academy__grid {
+    grid-template-columns: minmax(260px,340px) minmax(420px,1fr) minmax(280px,350px);
+  }
+  .gq-academy__left, .gq-academy__center, .gq-academy__right { min-width: 0; }
+  .gq-academy__center .gq-hero__playbar {
+    width: min(620px,100%); max-width: 100%;
+  }
+}
+@media (min-width: 821px) and (max-width: 1240px) {
+  .gq-academy__grid {
+    grid-template-columns: minmax(210px,260px) minmax(300px,1fr) minmax(210px,260px);
+    gap: 12px;
+  }
+  .gq-academy__center .gq-hero__playbar {
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr);
+    gap: 7px; width: 100%;
+  }
+  .gq-academy__center .gq-play { gap: 4px; padding: 5px 7px 5px 5px; }
+  .gq-academy__center .gq-play__ico,
+  .gq-academy__center .gq-play--go .gq-play__ico { width: 28px; height: 28px; }
+  .gq-academy__center .gq-play__ico svg { width: 16px; height: 16px; }
+  .gq-academy__center .gq-play__lbl { font-size: 12px; }
+  .gq-academy__center .gq-play--go .gq-play__lbl { font-size: 13px; }
+  .gq-academy-quick__item b { font-size: 11.5px; }
+}
