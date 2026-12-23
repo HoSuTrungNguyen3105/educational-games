@@ -29,10 +29,14 @@ a{color:var(--acc)}
 .modal{width:100%;max-width:460px;max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:18px}
 label{display:block;font-size:.85rem;color:var(--mut);margin-top:10px}
 input,textarea,select{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-@media print{button,.overlay,.tools{display:none!important}}
+.backbtn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;z-index:20;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:999px;border:2px solid var(--acc);background:var(--card);color:var(--acc);font-weight:800;font-size:.95rem;text-decoration:none;box-shadow:0 8px 20px #0003}
+.backbtn:active{transform:scale(.96)}
+@media (max-width:820px){main{padding-top:72px}}
+@media print{button,.overlay,.tools,.backbtn{display:none!important}}
 </style>
 </head>
 <body>
+<a class="backbtn" href="./" id="btnBack" aria-label="Quay về trang chủ EduPlay">← Quay về</a>
 <main>
   <h1 id="title"></h1>
   <div class="mut" id="date"></div>
@@ -83,6 +87,13 @@ const SAMPLE = {
 const KEY = "lichTrinh1Ngay";
 const LOAI = {an:"🍜 Ăn uống", choi:"📍 Đi chơi", khac:"📝 Khác"};
 const $ = id => document.getElementById(id);
+$("btnBack").addEventListener("click", e => {
+  try {
+    if (history.length > 1 && document.referrer && new URL(document.referrer).origin === location.origin) {
+      e.preventDefault(); history.back();
+    }
+  } catch (_) { /* giữ href ./ về trang chủ */ }
+});
 const copy = o => JSON.parse(JSON.stringify(o));
 
 const str = v => typeof v === "string" || typeof v === "number" ? String(v) : "";

@@ -1,5 +1,5 @@
-import { ChevronRight, Coins, Grip, Star } from "lucide-react";
-import { IconUser, ThemeToggle } from "../ui";
+import { Coins, Grip, Star } from "lucide-react";
+import { ThemeToggle } from "../ui";
 import { logoSrc, shortCount } from "../../lib/homeUtils.js";
 import GameSearchInput from "./GameSearchInput.jsx";
 
@@ -35,15 +35,23 @@ export default function MobileHeader({
           <ThemeToggle className="gq-mxmas__iconbtn" />
         </div>
 
-        <div className="gq-mxmas__hello gq-manga-bubble gq-manga-bubble--mobile">
-          <span className="gq-mxmas__ava" aria-hidden="true"><IconUser className="w-6 h-6" /></span>
-          <div className="gq-mxmas__hellotxt">
-            <span>Xin chào,</span>
-            <b>{userAuth?.user ? heroName : "bạn nhỏ"}</b>
+        {/* Mobile chỉ một nhân vật Sao Vàng bên trái + lời thoại bên
+            phải (Nguyên 23/12). Thông tin học tập chuyển xuống lưới
+            Tiện ích của bé, thay ô Danh mục. */}
+        <div className="gq-mxmas__talk">
+          <img
+            className="gq-mxmas__mascot"
+            src={`${import.meta.env.BASE_URL}hero-mascot.svg`}
+            alt="Sao Vàng"
+            decoding="async"
+          />
+          <div className="gq-mxmas__hello gq-manga-bubble gq-manga-bubble--mobile">
+            <div className="gq-mxmas__hellotxt">
+              <span>Xin chào,</span>
+              <b>{userAuth?.user ? heroName : "bạn nhỏ"}!</b>
+              <small>{userAuth?.user ? `${petName} đang chờ bé đó. Cùng học và chơi nhé!` : "Cùng khám phá EduPlay nhé!"}</small>
+            </div>
           </div>
-          <button className="gq-mxmas__info" onClick={() => goTo(userAuth?.user ? "/kid-dashboard" : "/categories")}>
-            Thông tin học tập <ChevronRight className="w-4 h-4" aria-hidden="true" />
-          </button>
         </div>
 
         <div className="gq-mxmas__balance">
