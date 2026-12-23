@@ -54,13 +54,18 @@ export function Modal({
 
   // z-[70]: cao hơn các panel/modal khác trong app (z-40, z-50, z-[60]) để
   // luôn nổi lên trên, nhưng vẫn dưới Toast (z-[100]) để thông báo không bị che.
+  // Mobile có BottomNav fixed cao 60px (+ safe-area) ở z-40. Modal vẫn
+  // z-[70], nhưng nếu chỉ max-h-[90vh] thì đáy card lọt xuống vùng nav và
+  // phần cuối (vd modal Truyện tương tác) bị che/khó bấm. Chừa hẳn
+  // 76px + safe-area ở đáy dưới breakpoint lg; desktop không có nav nên
+  // giữ nguyên khoảng đệm và 90dvh như cũ.
   const overlayBase =
     `fixed inset-0 z-[70] flex ${align === "bottom" ? "items-end justify-center" : "items-center justify-center"} ` +
-    `${align === "center" ? "px-2 sm:px-4" : ""} bg-ink/40 backdrop-blur-sm`;
+    `${align === "center" ? "px-2 pt-3 pb-[calc(76px+env(safe-area-inset-bottom,0px))] sm:px-4 lg:py-4" : "pb-[calc(76px+env(safe-area-inset-bottom,0px))] lg:pb-0"} bg-ink/40 backdrop-blur-sm`;
 
   const contentBase = unstyled
     ? "w-full"
-    : `note-card w-full p-4 sm:p-6 anim-pop max-h-[90vh] overflow-y-auto ${wide ? "max-w-[95vw]" : "max-w-md"}`;
+    : `note-card w-full p-4 sm:p-6 anim-pop max-h-[calc(100dvh-92px-env(safe-area-inset-bottom,0px))] lg:max-h-[90dvh] overflow-y-auto overscroll-contain ${wide ? "max-w-[95vw]" : "max-w-md"}`;
 
   return (
     <div
