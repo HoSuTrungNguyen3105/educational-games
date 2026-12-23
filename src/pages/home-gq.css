@@ -2976,9 +2976,14 @@
   .gq-page { background: #fff; }
   [data-theme="dark"] .gq-page { background: #101a2e; }
   .gq-mxmas {
+    position: relative;
+    isolation: isolate;
     margin: 0 calc(clamp(12px, 2.5vw, 40px) * -1);
     padding: 14px 16px 20px;
     color: #fff;
+  }
+  .gq-mxmas__bg {
+    position: absolute; inset: 0; z-index: -1; pointer-events: none;
     background:
       linear-gradient(180deg, rgba(4,32,84,.38), rgba(4,32,84,.18)),
       var(--gq-mxmas-bg, none) center top / cover no-repeat,
@@ -3081,12 +3086,18 @@
     overflow: hidden;
     padding-bottom: 18px;
     border-radius: 0 0 42px 42px;
+    box-shadow: 0 24px 50px rgba(22,48,94,.16);
+  }
+  /* Tranh nền là một lớp riêng nằm dưới mọi nội dung. Anime Theme chỉ
+     lọc lớp này; header, thẻ, nút, chữ và nhân vật không bị đổi màu. */
+  .gq-scene__bg {
+    position: absolute; inset: 0; z-index: -2; pointer-events: none;
+    border-radius: inherit;
     background:
       linear-gradient(180deg, rgba(56,189,248,.10), rgba(255,255,255,0) 42%, rgba(74,222,128,.20) 82%, rgba(34,197,94,.28)),
       var(--gq-home-bg, linear-gradient(180deg,#7dd3fc 0,#bae6fd 38%,#dcfce7 72%,#bbf7d0 100%));
     background-size: cover;
     background-position: center top;
-    box-shadow: 0 24px 50px rgba(22,48,94,.16);
   }
   .gq-scene::before,
   .gq-scene::after {
@@ -3561,14 +3572,31 @@
     flex: 1 1 auto; min-width: 0; margin-top: 0;
     border-radius: 14px 32px 32px 32px;
   }
-  /* Đuôi bong bóng chĩa sang trái, về miệng Sao Vàng. */
+  /* Đuôi bong bóng chĩa sang trái, về miệng Sao Vàng: tam giác ngoài
+     màu viền + tam giác trắng lấn qua mép bong bóng để miệng đuôi mở
+     liền với thân, không còn mũi đặc tối tách khỏi khung. */
+  .gq-mxmas__talk .gq-mxmas__hello.gq-manga-bubble--mobile {
+    position: relative; z-index: 1;
+  }
   .gq-mxmas__talk .gq-mxmas__hello.gq-manga-bubble--mobile::before {
-    left: -20px; bottom: auto; top: 50%; margin-top: -11px;
-    border-width: 11px 20px 11px 0; border-top-color: transparent; border-right-color: #16305e;
+    content: ""; position: absolute; pointer-events: none; z-index: -1;
+    left: -20px; bottom: auto; top: 50%; margin-top: -12px;
+    width: 0; height: 0;
+    border: 12px solid transparent;
+    border-width: 12px 20px 12px 0;
+    border-right-color: #16305e;
+    background: transparent;
+    clip-path: none; transform: none;
   }
   .gq-mxmas__talk .gq-mxmas__hello.gq-manga-bubble--mobile::after {
-    left: -13px; bottom: auto; top: 50%; margin-top: -8px;
-    border-width: 8px 15px 8px 0; border-top-color: transparent; border-right-color: #fff;
+    content: ""; position: absolute; pointer-events: none; z-index: 1;
+    left: -16px; bottom: auto; top: 50%; margin-top: -8px;
+    width: 0; height: 0;
+    border: 8px solid transparent;
+    border-width: 8px 20px 8px 0;
+    border-right-color: #fff;
+    background: transparent;
+    clip-path: none; transform: none;
   }
   .gq-mxmas__hellotxt small { margin-top: 3px; font-size: 12.5px; font-weight: 600; line-height: 1.35; color: #49618c; }
   .gq-mxmas__balance { margin-top: 18px; }
@@ -3612,35 +3640,43 @@
   .gq-academy-quick__item b { font-size: 11.5px; }
 }
 
-/* Đuôi manga desktop: bản cũ dùng 2 tam giác border xoay 42° nên mép trắng
-   lệch khỏi mép viền, nhìn như mũi tên gãy. Thay bằng 2 lớp clip-path cùng
-   một dáng đuôi cong nhọn: lớp ngoài màu viền, lớp trong trắng nhỏ hơn và
-   lấn vào thân bong bóng để mở miệng đuôi liền mạch. */
+/* Đuôi manga desktop: hai tam giác border KHÔNG xoay. Lớp ngoài màu
+   viền nằm sau thân; lớp trắng nhỏ hơn nhưng đáy lấn 4px vào trong bong
+   bóng, che đoạn viền ở miệng đuôi nên phần trắng nối liền thân và chỉ
+   còn đường viền chạy quanh mũi. Mũi lệch xuống-phải về phía Sao Vàng. */
 @media (min-width: 821px) {
-  .gq-academy-hello.gq-manga-bubble::before,
-  .gq-academy-hello.gq-manga-bubble::after {
-    border: 0;
-    transform: none;
-    clip-path: polygon(0 4%, 100% 82%, 22% 96%, 6% 46%);
+  .gq-academy-hello.gq-manga-bubble {
+    border-radius: 38px 42px 18px 38px;
   }
   .gq-academy-hello.gq-manga-bubble::before {
-    right: -34px; bottom: 6px; z-index: -1;
-    width: 44px; height: 36px;
-    background: #16305e;
+    content: ""; position: absolute; pointer-events: none; z-index: -1;
+    right: -24px; bottom: 12px;
+    width: 0; height: 0;
+    border: 12px solid transparent;
+    border-width: 16px 0 8px 24px;
+    border-left-color: #16305e;
+    background: transparent;
+    clip-path: none; transform: none;
   }
   .gq-academy-hello.gq-manga-bubble::after {
-    right: -25px; bottom: 10px; z-index: 1;
-    width: 35px; height: 27px;
-    background: #fff;
+    content: ""; position: absolute; pointer-events: none; z-index: 1;
+    right: -16px; bottom: 15px;
+    width: 0; height: 0;
+    border: 8px solid transparent;
+    border-width: 12px 0 5px 20px;
+    border-left-color: #fff;
+    background: transparent;
+    clip-path: none; transform: none;
   }
 }
 
 /* Anime Theme admin áp dụng lên trang chủ (system_config.animeTheme qua
    public-config → siteConfig đặt data-anime-home + biến --edu-anime-*).
-   Chỉ lọc khu hero desktop/mobile, không lọc cả trang để menu/modal cố định
-   không đổi hệ toạ độ. */
-html[data-anime-home="1"] .gq-academy,
-html[data-anime-home="1"] .gq-mxmas {
+   CHỈ lọc lớp tranh nền hero desktop/mobile. Tuyệt đối không đặt filter
+   lên .gq-academy/.gq-mxmas vì filter trên container đổi màu mọi nút,
+   chữ, thẻ và nhân vật con bên trong. */
+html[data-anime-home="1"] .gq-scene__bg,
+html[data-anime-home="1"] .gq-mxmas__bg {
   filter:
     hue-rotate(var(--edu-anime-hue, 0deg))
     saturate(var(--edu-anime-sat, 1))

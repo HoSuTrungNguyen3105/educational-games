@@ -107,14 +107,20 @@ function applyBranding({ site }) {
  * giao diện trở về đúng bản gốc.
  */
 export function getCachedAnimeTheme() {
+  if (typeof window === "undefined") return { ...ANIME_THEME_DEFAULT };
   try { return normalizeAnimeTheme(JSON.parse(window.localStorage.getItem("eduplay-anime-theme") || "null")); }
   catch { return { ...ANIME_THEME_DEFAULT }; }
 }
 
-function applyAnimeTheme({ animeTheme }) {
-  if (typeof document === "undefined") return;
+/**
+ * Ghi cache + cờ CSS ngay khi admin lưu/đọc được cấu hình. Script trong
+ * <head> đọc cache này trước khi body vẽ, nên chọn Vòng triệu hồi là lần
+ * mở sau hiện vòng ngay khung đầu, không flash Sao pixel của SSR.
+ */
+export function cacheAnimeTheme(raw) {
+  const t = normalizeAnimeTheme(raw);
+  if (typeof document === "undefined") return t;
   const root = document.documentElement;
-  const t = normalizeAnimeTheme(animeTheme);
   try { window.localStorage.setItem("eduplay-anime-theme", JSON.stringify(t)); } catch { /* cache chỉ để loading lần sau đúng ngay */ }
   root.dataset.animeHome = t.enabled && t.applyHome ? "1" : "0";
   root.dataset.animeToast = t.enabled && t.applyToast ? "1" : "0";
@@ -125,6 +131,11 @@ function applyAnimeTheme({ animeTheme }) {
   root.style.setProperty("--edu-anime-light", String(t.light));
   root.style.setProperty("--edu-anime-contrast", String(t.contrast));
   root.style.setProperty("--edu-anime-speed", String(t.speed));
+  return t;
+}
+
+function applyAnimeTheme({ animeTheme }) {
+  cacheAnimeTheme(animeTheme);
 }
 
 function emit() {

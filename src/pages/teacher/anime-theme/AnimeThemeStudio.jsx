@@ -16,8 +16,8 @@ import {
 } from './theme/theme.js';
 import ThemePanel from './theme/ThemePanel.jsx';
 import { systemService } from '../../../services/api.js';
-import { loadSiteConfig } from '../../../lib/siteConfig.js';
-import { animeThemeFromTokens, animeThemeToTokens, normalizeAnimeTheme } from '../../../lib/animeTheme.js';
+import { cacheAnimeTheme, loadSiteConfig } from '../../../lib/siteConfig.js';
+import { animeThemeFromTokens, animeThemeToTokens } from '../../../lib/animeTheme.js';
 import useInView from './lib/useInView.js';
 import highlight from './lib/highlight.js';
 import './styles.css';
@@ -197,7 +197,7 @@ export default function AnimeThemeStudio() {
     systemService.getConfig()
       .then((cfg) => {
         if (!alive || !cfg?.animeTheme) return;
-        const saved = normalizeAnimeTheme(cfg.animeTheme);
+        const saved = cacheAnimeTheme(cfg.animeTheme);
         setApplyWeb({ enabled: saved.enabled, applyHome: saved.applyHome, applyToast: saved.applyToast, loadingStyle: saved.loadingStyle });
         if (saved.enabled) setTheme(animeThemeToTokens(saved));
       })
@@ -211,9 +211,9 @@ export default function AnimeThemeStudio() {
       const preset = PRESETS.find((item) => Object.keys(item.theme).every(
         (key) => Math.abs(item.theme[key] - theme[key]) < 0.001,
       ));
-      await systemService.saveConfig({
-        animeTheme: animeThemeFromTokens(theme, { ...applyWeb, preset: preset?.id || 'tuỳ chỉnh' }),
-      });
+      const nextTheme = animeThemeFromTokens(theme, { ...applyWeb, preset: preset?.id || 'tuỳ chỉnh' });
+      await systemService.saveConfig({ animeTheme: nextTheme });
+      cacheAnimeTheme(nextTheme);
       await loadSiteConfig({ force: true });
       setApplyStatus('saved');
     } catch (e) {

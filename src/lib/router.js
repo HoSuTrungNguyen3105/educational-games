@@ -1,4 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
+
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
+
+function scrollRouteToTop() {
+  if (typeof window === 'undefined') return
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  // Khu admin/phụ huynh có vùng nội dung cuộn riêng; đổi trang cũng phải
+  // đưa vùng đó về đầu, không giữ vị trí của trang trước.
+  document.querySelector('.edu-admin-content')?.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+}
 
 // ─── Route Table ───────────────────────────────────────────────
 // Thêm/sửa/xóa route ở đây — parseRoute tự động match.
@@ -265,7 +275,7 @@ export function navigate(path) {
   if (typeof window === "undefined") return;
   const target = String(path).startsWith("#") ? String(path) : `#${String(path).replace(/^\/?/, "/")}`;
   if (window.location.hash !== target) window.location.hash = target;
-  window.scrollTo({ top: 0, behavior: 'instant' });
+  scrollRouteToTop();
 }
 
 // ─── useRoute Hook ─────────────────────────────────────────────
@@ -275,7 +285,7 @@ export function useRoute() {
   useEffect(() => {
     const onChange = () => {
       setRoute(parseRoute());
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      scrollRouteToTop();
     };
     window.addEventListener("hashchange", onChange);
     window.addEventListener("popstate", onChange);
@@ -284,5 +294,15 @@ export function useRoute() {
       window.removeEventListener("popstate", onChange);
     };
   }, []);
+
+  // Cuộn lại SAU khi trang mới đã render: lần cuộn trong hashchange xảy ra
+  // lúc trang cũ còn trên màn hình, nên nội dung bất đồng bộ/bộ nhớ cuộn
+  // của trang đích có thể kéo vị trí xuống lại. Chỉ chạy khi danh tính
+  // route/params đổi; đổi query mở modal trên cùng trang không nhảy đầu.
+  const routeKey = `${route.name}:${JSON.stringify(route.params || {})}`;
+  useIsoLayoutEffect(() => {
+    scrollRouteToTop();
+  }, [routeKey]);
+
   return route;
 }

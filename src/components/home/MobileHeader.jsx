@@ -15,6 +15,9 @@ export default function MobileHeader({
           đã chọn ở Cài đặt hệ thống (homeBgUrl, đồng bộ desktop/mobile);
           admin chọn preset "Giáng sinh" mới hiện tranh Giáng sinh. */}
       <div className="gq-mxmas" style={{ "--gq-mxmas-bg": homeBgUrl ? `url(${homeBgUrl})` : "none" }}>
+        {/* Lớp nền riêng: Anime Theme chỉ lọc tranh nền, không đổi màu
+            nút/chữ/Sao Vàng ở header mobile. */}
+        <div className="gq-mxmas__bg" aria-hidden="true" />
         <div className="gq-mxmas__top">
           <button className="gq-mxmas__iconbtn gq-menu-root" onClick={openMenu} aria-label="Menu" aria-expanded={menuOpen}>
             <Grip className="w-5 h-5" />
