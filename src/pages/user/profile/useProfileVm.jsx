@@ -25,7 +25,7 @@ import {
 } from "../../../services/api.js";
 import { useUserAuthStore } from "../../../stores/userAuth.store.js";
 import { getLevelProgress } from "../../../lib/utils.js";
-import { resolveOutfit } from "../../../lib/dressUpAvatar.js";
+import { resolveOutfit, writeLocalOutfit } from "../../../lib/dressUpAvatar.js";
 import { useKidSettings } from "../../../lib/kidSettings.js";
 import { syncKidFromAccount } from "../../../lib/ageCodes.js";
 import {
@@ -209,6 +209,9 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
     // Đồng bộ auth store: trang chủ đọc avatar từ userAuth.user — không
     // patch thì đổi Rider xong về home vẫn hiện nhân vật cũ (Alien).
     if (kind === "avatar") patchUser({ avatar: updated?.avatar ?? value });
+    // Ghi diện mạo vừa lưu xuống máy: qua trang Pet hiện ngay bản này,
+    // không gọi API/không khung trống (Nguyên chốt 23/12/2026).
+    writeLocalOutfit(kind, updated?.[kind] ?? value, updatedAt);
   }, [patchUser]);
 
   /** Nạp lại hồ sơ (/auth/me) — ví dụ bé nhận thưởng nhiệm vụ thì số xu
@@ -256,6 +259,7 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
       .then((userData) => {
         if (!alive || !userData) return;
         setProfile((prev) => ({ ...prev, ...userData }));
+        if (userData.avatar) writeLocalOutfit("avatar", userData.avatar, userData.avatar.updatedAt);
         setProfileLoaded(true);
         setProfileFailed(false);
         // Hồ sơ server quyết định lớp + giới tính của bé → điền vào cài đặt máy.
@@ -266,7 +270,7 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
       .catch((e) => { if (alive) { setProfileFailed(true); setError(e.message || "Lỗi tải profile"); } });
     // Diện mạo thú cưng ở API riêng — lỗi thì giữ bản cache máy.
     myPetService.get()
-      .then((pet) => { if (!alive) return; if (pet?.look) setPetLook(pet.look); else setPetLookFailed(true); })
+      .then((pet) => { if (!alive) return; if (pet?.look) { setPetLook(pet.look); writeLocalOutfit("pet", pet.look, pet.look.updatedAt); } else setPetLookFailed(true); })
       .catch(() => { if (alive) setPetLookFailed(true); });
     return () => { alive = false; };
   }, [userId]);

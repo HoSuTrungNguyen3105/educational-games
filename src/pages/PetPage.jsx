@@ -20,7 +20,7 @@
 // Diện mạo pet vẫn là `pet.look` (DressUp) — chỉnh ở /pet-wardrobe như cũ.
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { LoaderCircle, Shirt } from "lucide-react";
+import { CalendarClock, LoaderCircle, Shirt, X } from "lucide-react";
 import { navigate } from "../lib/router.js";
 import PetLiveStage from "../components/pet/PetLiveStage.jsx";
 import AnimatedUserAvatar from "../components/avatar/AnimatedUserAvatar.jsx";
@@ -54,7 +54,7 @@ export default function PetPage() {
   const [msg, setMsg] = useState(null);
   const [nameDraft, setNameDraft] = useState(pet.name || "");
   const [action, setAction] = useState("idle");
-  const [showFoods, setShowFoods] = useState(false);
+  const [modal, setModal] = useState(null); // "foods" | "schedule" | null
   const actionTimer = useRef(null);
 
   useEffect(() => { loadPet(); }, []);
@@ -117,7 +117,7 @@ export default function PetPage() {
     const res = await runAction(`feed:${foodId}`, () => feedPet(foodId));
     if (!res) return;
     if (report(res, `${pet.name} ăn ngon lành! Độ no tăng rồi.`)) {
-      setShowFoods(false);
+      setModal(null);
       playAction("eating", 1700);
     } else {
       playAction("idle", 0);
@@ -174,7 +174,7 @@ export default function PetPage() {
       </header>
 
       <div className="mx-auto w-full max-w-7xl px-3 sm:px-4">
-        <div className="mt-2 grid gap-2.5 lg:h-[calc(101dvh-150px)] lg:grid-cols-[280px_1fr_300px]">
+        <div className="mt-2 grid gap-2.5 lg:h-[calc(102dvh-74px)] lg:grid-cols-[280px_1fr_300px]">
           {/* ── Cột trái ─────────────────────────────────────────── */}
           <div className="flex flex-col gap-2.5 lg:min-h-0 lg:overflow-y-auto lg:pr-0.5">
             <section className="rounded-3xl bg-white p-3.5 shadow-[0_6px_18px_rgba(15,60,120,.08)]">
@@ -263,37 +263,21 @@ export default function PetPage() {
           </div>
 
           {/* ── Giữa: sân khấu ───────────────────────────────────── */}
-          <section className="flex flex-col rounded-3xl bg-white p-3 shadow-[0_6px_18px_rgba(15,60,120,.08)] lg:min-h-0 lg:overflow-y-auto">
-            <div className="relative min-h-[340px] flex-1 lg:min-h-[420px]">
-              <PetLiveStage pet={pet} action={action} />
-              <div className="absolute bottom-1 left-1 z-10 w-[40%] max-w-[205px]">
+          <section className="flex flex-col rounded-3xl bg-white p-3 shadow-[0_6px_18px_rgba(15,60,120,.08)] lg:min-h-0 lg:overflow-hidden">
+            <div className="relative min-h-[380px] flex-1 lg:min-h-0">
+              <PetLiveStage pet={pet} action={action} size={185} />
+              <div className="absolute bottom-1 left-1 z-10 w-[46%] max-w-[300px]">
                 <div className="relative">
                   <div aria-hidden="true" className="absolute bottom-[2%] left-1/2 h-[7%] w-[72%] -translate-x-1/2 rounded-[50%] bg-[#7a4a2b]/35 blur-[3px]" />
-                  <AnimatedUserAvatar size={200} />
+                  <AnimatedUserAvatar size={285} />
                 </div>
               </div>
             </div>
 
-            {showFoods && (
-              <div className="mt-2 grid grid-cols-3 gap-2">
-                {FOODS.map((f) => (
-                  <button
-                    key={f.id}
-                    onClick={() => doFeed(f.id)}
-                    disabled={isBusy(`feed:${f.id}`) || (stock[f.id] || 0) <= 0}
-                    aria-busy={isBusy(`feed:${f.id}`)}
-                    className={`rounded-2xl bg-amber-50 px-2 py-2 text-[12px] font-bold text-amber-900 shadow-sm transition hover:bg-amber-100 active:scale-[.98] ${isBusy(`feed:${f.id}`) ? "cursor-wait" : "disabled:opacity-40"}`}
-                  >
-                    <span className="inline-flex items-center justify-center gap-1.5">{isBusy(`feed:${f.id}`) ? spinner : null}{f.name}</span>
-                    <span className="block text-[11px] text-amber-600">Còn {stock[f.id] || 0} · +{f.hunger} Độ no</span>
-                  </button>
-                ))}
-              </div>
-            )}
 
-            <div className="mt-3 grid grid-cols-3 gap-2">
+            <div className="mt-3 grid shrink-0 grid-cols-2 gap-2 sm:grid-cols-4">
               <button
-                onClick={() => setShowFoods((v) => !v)}
+                onClick={() => setModal("foods")}
                 className="rounded-2xl bg-orange-500 px-3 py-2.5 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.25)] font-extrabold text-white shadow-sm transition hover:bg-orange-600 active:scale-[.98]"
               >
                 🍽️ Cho ăn
@@ -314,28 +298,14 @@ export default function PetPage() {
               >
                 {isBusy("cuddle:back") ? spinner : null} 🖐️ Vuốt lưng
               </button>
+              <button
+                onClick={() => setModal("schedule")}
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-teal-600 px-3 py-2.5 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.25)] font-extrabold text-white shadow-sm transition hover:bg-teal-700 active:scale-[.98]"
+              >
+                <CalendarClock className="h-5 w-5" /> Chu trình
+              </button>
             </div>
 
-          {/* ── Chu trình chăm sóc theo mốc trong ngày ───────────── */}
-          <section className="mt-3 rounded-2xl bg-amber-50/60 p-3">
-            <h2 className="font-display text-sm font-extrabold text-ink">📅 Chu trình chăm sóc hằng ngày</h2>
-            <ol className="relative mt-2 grid grid-cols-2 gap-2 xl:grid-cols-4">
-              <span aria-hidden="true" className="absolute left-[12%] right-[12%] top-5 hidden h-1 rounded-full bg-white xl:block" />
-              {timeline.map((s) => (
-                <li key={s.time} className={`relative rounded-2xl px-3 py-2.5 ${s.done ? "bg-emerald-50" : "bg-white"}`}>
-                  <span className={`relative z-10 grid h-10 w-10 place-items-center rounded-full text-lg shadow-sm ${s.done ? "bg-emerald-500" : "bg-white"}`}>
-                    {s.done ? "✓" : s.icon}
-                  </span>
-                  <span className="mt-1.5 block text-[11px] font-extrabold uppercase tracking-wide text-slate-400">{s.time}</span>
-                  <span className="block text-[13.5px] font-extrabold text-ink">{s.label}</span>
-                  <span className="block text-[11.5px] text-slate-500">{s.sub}</span>
-                  <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-extrabold ${s.done ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
-                    {s.done ? "Đã làm ✓" : `Chưa làm · ${s.hint}`}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </section>
           </section>
 
           {/* ── Cột phải ─────────────────────────────────────────── */}
@@ -399,7 +369,7 @@ export default function PetPage() {
         </div>
 
         {msg && (
-          <div className={`mt-3 rounded-2xl px-4 py-2.5 text-sm font-bold ${
+          <div role="status" className={`fixed bottom-4 left-1/2 z-50 w-[min(92vw,480px)] -translate-x-1/2 rounded-2xl px-4 py-2.5 text-center text-sm font-bold shadow-lg ${
             msg.type === "ok" ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"
           }`}>
             {msg.text}
@@ -411,6 +381,74 @@ export default function PetPage() {
           {offline && " Đang offline nên thay đổi chỉ lưu trên máy này."}
         </p>
       </div>
+
+      {modal && (
+        <div className="fixed inset-0 z-40 grid place-items-center bg-slate-900/45 p-3" onClick={() => setModal(null)}>
+          <div
+            role="dialog" aria-modal="true"
+            aria-label={modal === "foods" ? "Cho thú cưng ăn" : "Chu trình chăm sóc hằng ngày"}
+            className="max-h-[88dvh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-4 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-2">
+              <h2 className="flex-1 font-display text-lg font-extrabold text-ink">
+                {modal === "foods" ? "🍽️ Cho ăn" : "📅 Chu trình chăm sóc hằng ngày"}
+              </h2>
+              <button onClick={() => setModal(null)} aria-label="Đóng" className="grid h-9 w-9 place-items-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            {modal === "foods" ? (
+              <div className="mt-3 flex flex-col gap-2">
+                {FOODS.map((f) => (
+                  <div key={f.id} className="rounded-2xl bg-amber-50/80 px-3 py-2.5">
+                    <div className="flex items-center gap-2">
+                      <span className="flex-1 text-sm font-extrabold text-ink">{f.name}</span>
+                      <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-extrabold text-amber-700">x{stock[f.id] || 0}</span>
+                    </div>
+                    <p className="mt-0.5 text-[12px] text-slate-500">+{f.hunger} Độ no · +{f.happiness} Vui vẻ</p>
+                    <div className="mt-1.5 flex gap-2">
+                      <button
+                        onClick={() => doFeed(f.id)}
+                        disabled={isBusy(`feed:${f.id}`) || (stock[f.id] || 0) <= 0}
+                        aria-busy={isBusy(`feed:${f.id}`)}
+                        className={`inline-flex items-center gap-1.5 rounded-xl bg-orange-500 px-3 py-1.5 text-[13px] font-extrabold text-white transition hover:bg-orange-600 active:scale-[.98] ${isBusy(`feed:${f.id}`) ? "cursor-wait" : "disabled:opacity-40"}`}
+                      >
+                        {isBusy(`feed:${f.id}`) ? spinner : null} Cho ăn
+                      </button>
+                      <button
+                        onClick={() => doBuy(f.id)}
+                        disabled={isBusy(`buy:${f.id}`)}
+                        aria-busy={isBusy(`buy:${f.id}`)}
+                        className={`inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-100 px-3 py-1.5 text-[13px] font-extrabold text-amber-900 shadow-sm transition hover:bg-amber-200 active:scale-[.98] ${isBusy(`buy:${f.id}`) ? "cursor-wait" : ""}`}
+                      >
+                        {isBusy(`buy:${f.id}`) ? spinner : null} Mua · 🪙 {f.price} xu
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="mt-3"><ol className="relative mt-2 grid grid-cols-2 gap-2">
+              <span aria-hidden="true" className="absolute left-[12%] right-[12%] top-5 hidden h-1 rounded-full bg-white xl:block" />
+              {timeline.map((s) => (
+                <li key={s.time} className={`relative rounded-2xl px-3 py-2.5 ${s.done ? "bg-emerald-50" : "bg-white"}`}>
+                  <span className={`relative z-10 grid h-10 w-10 place-items-center rounded-full text-lg shadow-sm ${s.done ? "bg-emerald-500" : "bg-white"}`}>
+                    {s.done ? "✓" : s.icon}
+                  </span>
+                  <span className="mt-1.5 block text-[11px] font-extrabold uppercase tracking-wide text-slate-400">{s.time}</span>
+                  <span className="block text-[13.5px] font-extrabold text-ink">{s.label}</span>
+                  <span className="block text-[11.5px] text-slate-500">{s.sub}</span>
+                  <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-extrabold ${s.done ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
+                    {s.done ? "Đã làm ✓" : `Chưa làm · ${s.hint}`}
+                  </span>
+                </li>
+              ))}
+            </ol></div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
