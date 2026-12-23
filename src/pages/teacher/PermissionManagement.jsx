@@ -25,7 +25,7 @@ import {
 } from "../../components/ui";
 import RangePagination from "../../components/RangePagination.jsx";
 import { rangeForPage } from "../../lib/rangePagination.js";
-import { Download, Eye, Filter, Pencil, Plus, Wand2 } from "lucide-react";
+import { Download, Eye, Filter, Pencil, Plus } from "lucide-react";
 
 const PER_PAGE = 10;
 
@@ -45,24 +45,9 @@ export default function PermissionManagement({ user, showToast }) {
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [error, setError] = useState(null);
   const [detail, setDetail] = useState(null);
-  const [seeding, setSeeding] = useState(false);
   const [form, setForm] = useState(null); // null | { mode: "create"|"edit", id?, slug, name_vi, name_en, module }
   const [formError, setFormError] = useState("");
   const [savingForm, setSavingForm] = useState(false);
-
-  // POST /api/permissions/all — seed các quyền `<module>_all` còn thiếu.
-  const seedAll = async () => {
-    setSeeding(true);
-    try {
-      const res = await permissionService.createAllPermissions();
-      showToast?.(`Đã có ${res?.seeded ?? 0}/${res?.total ?? 0} quyền toàn truy cập (_all)`, "success");
-      load();
-    } catch (e) {
-      showToast?.(e.message || "Không tạo được quyền _all", "error");
-    } finally {
-      setSeeding(false);
-    }
-  };
 
   const openCreate = () => {
     setFormError("");
@@ -253,12 +238,6 @@ export default function PermissionManagement({ user, showToast }) {
             </PrimaryButton>
           )}
           <SearchInput value={keyword} onChange={setKeyword} placeholder="Tìm quyền hạn" className="w-48" />
-          {/* {isAdmin && (
-            <PrimaryButton onClick={seedAll} disabled={seeding} className="!px-4 !py-2 text-sm flex items-center gap-1.5" title="Tạo các quyền <module>_all (toàn quyền, chỉ admin tổng có)">
-              <Wand2 className="w-4 h-4" />
-              {seeding ? "Đang tạo..." : "Tạo quyền _all"}
-            </PrimaryButton>
-          )} */}
           <button
             type="button"
             onClick={exportCsv}

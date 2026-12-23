@@ -3085,19 +3085,19 @@
     isolation: isolate;
     overflow: hidden;
     padding-bottom: 18px;
-    border-radius: 0 0 42px 42px;
-    box-shadow: 0 24px 50px rgba(22,48,94,.16);
+    /* Không bo góc/đổ bóng chân hero: nền là một ảnh fixed của cả trang,
+       bóng ở đây tạo vệt seam ngang như hai ảnh chồng nhau. */
+    border-radius: 0;
+    box-shadow: none;
   }
-  /* Tranh nền là một lớp riêng nằm dưới mọi nội dung. Anime Theme chỉ
-     lọc lớp này; header, thẻ, nút, chữ và nhân vật không bị đổi màu. */
+  /* Một ảnh nền duy nhất cho cả trang nằm ở .gq-home (fixed, cover).
+     Lớp này KHÔNG vẽ lại ảnh nền nữa — trước đây hero vẽ ảnh lần hai
+     (lại còn bị Anime Theme lọc màu) nên desktop hiện hai ảnh chồng
+     nhau, đứt seam ở chân hero. Giữ lớp trong suốt để không đổi DOM. */
   .gq-scene__bg {
     position: absolute; inset: 0; z-index: -2; pointer-events: none;
     border-radius: inherit;
-    background:
-      linear-gradient(180deg, rgba(56,189,248,.10), rgba(255,255,255,0) 42%, rgba(74,222,128,.20) 82%, rgba(34,197,94,.28)),
-      var(--gq-home-bg, linear-gradient(180deg,#7dd3fc 0,#bae6fd 38%,#dcfce7 72%,#bbf7d0 100%));
-    background-size: cover;
-    background-position: center top;
+    background: none;
   }
   .gq-scene::before,
   .gq-scene::after {
@@ -3672,17 +3672,9 @@
 
 /* Anime Theme admin áp dụng lên trang chủ (system_config.animeTheme qua
    public-config → siteConfig đặt data-anime-home + biến --edu-anime-*).
-   CHỈ lọc lớp tranh nền hero desktop/mobile. Tuyệt đối không đặt filter
-   lên .gq-academy/.gq-mxmas vì filter trên container đổi màu mọi nút,
-   chữ, thẻ và nhân vật con bên trong. */
-html[data-anime-home="1"] .gq-scene__bg,
-html[data-anime-home="1"] .gq-mxmas__bg {
-  filter:
-    hue-rotate(var(--edu-anime-hue, 0deg))
-    saturate(var(--edu-anime-sat, 1))
-    brightness(var(--edu-anime-light, 1))
-    contrast(var(--edu-anime-contrast, 1));
-}
+   Nguyên chốt 23/12: ảnh nền KHÔNG đổi màu, luôn nhận màu mặc định —
+   không đặt filter lên bất kỳ lớp nền nào. Theme trang chủ chỉ còn
+   chỉnh tốc độ lắc của Sao Vàng; màu áp cho SystemToast/loading. */
 html[data-anime-home="1"] .gq-academy__center .gq-hero__mascot,
 html[data-anime-home="1"] .gq-mxmas__mascot {
   animation-duration: calc(3.2s * var(--edu-anime-speed, 1));

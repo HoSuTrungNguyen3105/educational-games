@@ -31,11 +31,11 @@ export function BulkDeleteBar({ count, onDeleteSelected, onDeleteAll, onClear, d
 
   if (!count) return null;
 
-  const btnBase = "inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-semibold transition disabled:opacity-50";
+  const btnBase = "inline-flex items-center justify-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold text-center whitespace-normal transition disabled:opacity-50 max-sm:flex-1 max-sm:basis-[calc(50%-4px)]";
 
   return (
     <div className="note-card p-2.5 bg-amber-50 border-amber-200 flex flex-wrap items-center gap-2 text-sm">
-      <span className="font-semibold text-amber-800">Đã chọn {count} {itemLabel}</span>
+      <span className="font-semibold text-amber-800 max-sm:basis-full">Đã chọn {count} {itemLabel}</span>
       {actions.map((a) => (
         <button
           key={a.key}

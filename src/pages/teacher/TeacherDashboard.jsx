@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { apiFetch, gameService, statsService, seedService } from '../../services/api.js'
+import { apiFetch, gameService, statsService } from '../../services/api.js'
 import { navigate } from '../../lib/router.js'
 import { useTemplates } from '../../lib/hooks.js'
 import { EmptyState, ErrorState, GhostButton, IconAdd, IconButton, IconCheckCircle, IconEdit, IconTrash, IconUsers, Loader, Modal, PrimaryButton, TemplateThumb, StatusBadge, TicketStub, IconChart, IconCast } from '../../components/ui';
@@ -9,8 +9,6 @@ import { SOCKET_EVENTS } from '../../socket/socket.events.js'
 import {
   Gamepad2,
   Ticket,
-  Package,
-  LoaderCircle,
   Target,
     TrendingUp,
   Trophy,
@@ -75,7 +73,6 @@ export default function TeacherDashboard({ user, onOpenLibrary, onCreate, onEdit
   const [days, setDays] = useState(14);
   const [error, setError] = useState(null);
   const [shareGame, setShareGame] = useState(null);
-  const [seeding, setSeeding] = useState(false);
   const [alerts, setAlerts] = useState(null); // null=đang tải, false=lỗi
   useEffect(() => {
     let alive = true;
@@ -110,29 +107,6 @@ export default function TeacherDashboard({ user, onOpenLibrary, onCreate, onEdit
     showToast(`Đã phát trực tiếp "${g.name}" — học sinh nhập mã ${g.code}`, "success");
   };
 
-  const handleSeed = async () => {
-    setSeeding(true);
-    try {
-      const r = await seedService.seed();
-      const msg = r?.message || "Đã inject dữ liệu";
-      const details = r?.data;
-      let summary = msg;
-      if (details) {
-        const parts = [];
-        for (const [k, v] of Object.entries(details)) {
-          if (v.added > 0) parts.push(`${k}: +${v.added}`);
-        }
-        if (parts.length > 0) summary += " (" + parts.join(", ") + ")";
-      }
-      showToast(summary, "success");
-      load();
-    } catch (e) {
-      showToast(e.message || "Lỗi khi inject dữ liệu", "error");
-    } finally {
-      setSeeding(false);
-    }
-  };
-
   const t = stats || { totals: {}, activity: [], topPlayers: [], topGames: [], subjects: [], attention: { drafts: [], neverPlayed: [] } };
   const draftGames = (stats ? stats.attention.drafts : []).map(d => ({ ...d, raw: games?.find(g => (g._id?.toString() || g.id) === d.id) }));
   const neverPlayedGames = (stats ? stats.attention.neverPlayed : []).map(n => ({ ...n, raw: games?.find(g => (g._id?.toString() || g.id) === n.id) }));
@@ -153,11 +127,6 @@ export default function TeacherDashboard({ user, onOpenLibrary, onCreate, onEdit
                 <h2 className="font-display text-2xl sm:text-3xl text-ink">{user ? user.name : "Giáo viên"}</h2>
                 <p className="text-xs sm:text-sm text-[#8A7C63] mt-1">Hôm nay lớp bạn có gì vui nào?</p>
               </div>
-              <button onClick={handleSeed} disabled={seeding}
-                className="text-xs font-mono px-3 py-1.5 rounded-lg border border-ink/15 text-[#8A7C63] hover:bg-ink/5 transition disabled:opacity-50 shrink-0">
-                {seeding ? <LoaderCircle className="w-4 h-4 inline animate-spin mr-1" /> : <Package className="w-4 h-4 inline mr-1" />}
-                {seeding ? "Đang inject..." : "Inject dữ liệu"}
-              </button>
             </div>
 
             {/* Thống kê tổng quan hệ thống */}
@@ -176,8 +145,7 @@ export default function TeacherDashboard({ user, onOpenLibrary, onCreate, onEdit
                 <button onClick={onOpenLibrary} className="text-sm text-ticket font-semibold hover:underline">Xem tất cả →</button>
               </div>
               {games.length === 0 ? (
-                <EmptyState icon={<Gamepad2 className="w-10 h-10 text-purple-400" />} title="Chưa có trò chơi nào" subtitle="Tạo trò chơi đầu tiên để bắt đầu ôn tập cùng học sinh."
-                  action={<PrimaryButton onClick={onCreate} className="mt-2"><IconAdd className="w-4 h-4 inline mr-1" /> Tạo trò chơi</PrimaryButton>} />
+                <EmptyState icon={<Gamepad2 className="w-10 h-10 text-purple-400" />} title="Chưa có trò chơi nào" subtitle="Bấm “Tạo trò chơi” ở Thao tác nhanh để bắt đầu ôn tập cùng học sinh." />
               ) : (
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
                   {games.slice(0, 3).map(g => {

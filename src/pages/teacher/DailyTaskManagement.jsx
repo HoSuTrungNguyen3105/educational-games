@@ -34,19 +34,6 @@ const scopeLabel = (task) => TASK_SCOPES.find((s) => s.value === task.scope)?.la
 const emptyForm = { code: "", name: "", description: "", type: "GAME_PLAYED", target: 1, rewardCoin: 10, rewardXp: 0, scope: "DAILY", gameId: null, isActive: true, sortOrder: 0 };
 
 export default function DailyTaskManagement({ showToast }) {
-  const [seeding, setSeeding] = useState(false);
-
-  // Nạp bộ nhiệm vụ mẫu từ server (chỉ nạp phần còn thiếu, khớp theo code).
-  const handleSeedDefaults = async (load) => {
-    setSeeding(true);
-    try {
-      const r = await taskService.adminSeedTasks();
-      showToast(`Đã nạp ${r.inserted} nhiệm vụ mẫu mới (${r.skipped} đã có sẵn, tổng bộ mẫu ${r.total})`, "success");
-      load();
-    } catch (e) { showToast(e.message || "Lỗi nạp nhiệm vụ mẫu", "error"); }
-    finally { setSeeding(false); }
-  };
-
   const cellCls = "py-2.5 px-3 text-sm font-mono text-ink";
 
   return (
@@ -66,7 +53,7 @@ export default function DailyTaskManagement({ showToast }) {
       headerActions={({ openCreate }) => (
         <PrimaryButton onClick={openCreate}>+ Tạo nhiệm vụ</PrimaryButton>
       )}
-      beforeTable={({ extra: stats, error, load }) => (
+      beforeTable={({ extra: stats, error }) => (
         <>
           {/* Khối thống kê có trạng thái riêng: lỗi thì báo lỗi + Thử lại
               ngay tại đây thay vì kẹt "..." mãi. */}
@@ -80,15 +67,9 @@ export default function DailyTaskManagement({ showToast }) {
             { label: "Nhiệm vụ", value: stats?.totalTasks ?? (error ? "—" : "..."), icon: <ClipboardList /> },
           ]} />
           {stats && !error && (stats.totalTasks ?? 0) === 0 && (
-            <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-3">
               <TriangleAlert className="w-6 h-6 text-amber-500 shrink-0" />
-              <div className="flex-1 min-w-0">
-                <p className="font-body font-semibold text-amber-800">Chưa có nhiệm vụ nào trong hệ thống — học sinh hiện đang thấy bộ nhiệm vụ mặc định cũ.</p>
-                <p className="text-sm font-body text-amber-700/80 mt-0.5">Bộ nhiệm vụ mẫu chỉ được seed tự động khi hệ thống khởi tạo với kho dữ liệu rỗng. Bấm nút bên cạnh để nạp bộ mẫu vào hệ nhiệm vụ mới (chỉ nạp những nhiệm vụ còn thiếu).</p>
-              </div>
-              <PrimaryButton onClick={() => handleSeedDefaults(load)} disabled={seeding} className="shrink-0">
-                {seeding ? "Đang nạp..." : "Nạp bộ nhiệm vụ mẫu"}
-              </PrimaryButton>
+              <p className="font-body font-semibold text-amber-800">Chưa có nhiệm vụ nào trong hệ thống — bấm “+ Tạo nhiệm vụ” để tạo nhiệm vụ đầu tiên.</p>
             </div>
           )}
         </>

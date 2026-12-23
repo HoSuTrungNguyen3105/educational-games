@@ -319,53 +319,67 @@
 }
 
 @media (max-width: 767px) {
-  /* Mobile: title + nút Tạo luôn một hàng, không xuống hàng/khoảng trống.
-     Chữ dài ở title, subtitle và nhãn nút cắt … thay vì đẩy vỡ hàng. */
+  /* Mobile (Nguyên chốt 24/12/2026): nút không chèn/mất chữ/tràn.
+     Tiêu đề giữ đủ chữ; cụm nút được xuống hàng và chia đều bề ngang,
+     nhãn dài tự xuống dòng trong nút thay vì cắt …/đẩy ra ngoài màn. */
   .edu-page-title,
   .edu-page-head-row {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
   }
   .edu-page-title { margin-bottom: 8px; }
+  .edu-page-title__text { flex: 1 1 auto; min-width: 0; }
   .edu-page-title__text h1,
   .edu-page-title__text .edu-page-subtitle {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
   .edu-page-title__actions {
-    flex-wrap: nowrap;
+    flex: 1 1 220px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 6px;
-    max-width: 68%;
+    max-width: 100%;
+    margin-left: 0;
   }
   .edu-page-title__actions > * {
     min-width: 0;
-    flex: 0 1 auto;
+    max-width: 100%;
+    flex: 1 1 auto;
   }
   .edu-page-title__actions button,
   .edu-page-title__actions select {
     max-width: 100%;
+    min-height: 40px;
     padding: 8px 10px;
     font-size: 13px;
-    line-height: 1.2;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1.25;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+    justify-content: center;
   }
-  .edu-page-title__actions button svg {
-    flex: 0 0 auto;
+  .edu-page-title__actions button svg { flex: 0 0 auto; }
+  .edu-page-title__actions .relative { flex: 1 1 160px; min-width: 0; }
+  .edu-page-title__actions input { min-width: 0; padding-left: 30px; padding-right: 8px; }
+
+  /* Thanh công cụ danh sách (tìm kiếm · Thêm · phân trang): mỗi nút
+     một ô co giãn, xuống hàng khi chật, không nút nào bị bóp mất chữ. */
+  .edu-list-head { align-items: stretch; }
+  .edu-list-tools { flex: 1 1 100%; min-width: 0; margin-left: 0; }
+  .edu-list-tools > * { min-width: 0; max-width: 100%; }
+  .edu-list-tools > button,
+  .edu-list-tools > select {
+    flex: 1 1 auto;
+    min-height: 40px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+    justify-content: center;
   }
-  .edu-page-title__actions .relative {
-    flex: 1 1 72px;
-    min-width: 64px;
-  }
-  .edu-page-title__actions input {
-    min-width: 0;
-    padding-left: 30px;
-    padding-right: 8px;
-    text-overflow: ellipsis;
-  }
+  .edu-list-tools .relative { flex: 1 1 100%; }
+  .edu-list-tools .range-pagination { flex: 1 1 auto; justify-content: center; }
 }
 
 /* ── Panel / bảng danh sách ────────────────────────────────── */
@@ -957,11 +971,18 @@
 @media (max-width: 639px) {
   .edu-grid-card-body { padding: 10px 10px 8px; gap: 4px; }
   .edu-grid-card-top { gap: 6px; }
-  .edu-grid-card-title { font-size: 14px; }
+  .edu-grid-card-title {
+    font-size: 14px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
   .edu-grid-badge { padding: 1px 6px; font-size: 10px; max-width: 42%; }
-  .edu-grid-card-mono { font-size: 11px; }
+  .edu-grid-card-mono { font-size: 11px; white-space: normal; overflow-wrap: anywhere; }
   .edu-grid-card-desc { font-size: 12px; }
-  .edu-grid-card-meta { font-size: 11px; }
+  .edu-grid-card-meta { font-size: 11px; white-space: normal; overflow-wrap: anywhere; }
   .edu-grid-card-body > * { min-width: 0; max-width: 100%; }
   .edu-grid-card-body .flex { flex-wrap: wrap; row-gap: 6px; }
   .edu-grid-card-body label {
@@ -971,7 +992,7 @@
     text-overflow: ellipsis;
   }
   .edu-grid-card-body button { max-width: 100%; min-width: 0; }
-  .edu-grid-card-foot > button { padding: 8px 2px; gap: 3px; font-size: 12px; }
+  .edu-grid-card-foot > button { padding: 8px 2px; gap: 3px; font-size: 12px; min-height: 40px; }
   .edu-grid-card-foot svg { width: 13px; height: 13px; }
   .edu-grid-card-foot > button.edu-row-more { flex-basis: 34px; }
   .edu-card-grid > * { min-width: 0; }

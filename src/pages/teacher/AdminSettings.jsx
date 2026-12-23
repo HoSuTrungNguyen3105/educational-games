@@ -1398,7 +1398,7 @@ export default function AdminSettings({ user, showToast }) {
                 <div className="grid sm:grid-cols-3 gap-3">
                   {[
                     ['enabled', 'Bật trên web', 'Tắt thì trang chủ/thông báo về giao diện gốc.'],
-                    ['applyHome', 'Trang chủ', 'Chỉ áp màu cho lớp nền hero + tốc độ Sao Vàng; nút, chữ và nhân vật giữ nguyên màu.'],
+                    ['applyHome', 'Trang chủ', 'Chỉ chỉnh tốc độ Sao Vàng; ảnh nền, nút, chữ và nhân vật giữ nguyên màu mặc định.'],
                     ['applyToast', 'Thông báo hệ thống', 'Áp màu/tốc độ cho SystemToast khu quản trị.'],
                   ].map(([key, title, desc]) => (
                     <div key={key} className="flex items-start justify-between gap-3 rounded-xl border border-ink/10 bg-white/60 p-3">

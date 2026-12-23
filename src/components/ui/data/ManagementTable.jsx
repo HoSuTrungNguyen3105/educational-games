@@ -47,7 +47,7 @@ export function ManagementTable({ title, count, data, error, onRetry, emptyLabel
     <div>
       <div className="edu-list-head">
         <h2 className="edu-list-title">{title}{count !== undefined ? ` (${count})` : ""}</h2>
-        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <div className="edu-list-tools flex items-center gap-1.5 sm:gap-2 flex-wrap">
           {search && (
             <SearchInput
               value={search.value}
