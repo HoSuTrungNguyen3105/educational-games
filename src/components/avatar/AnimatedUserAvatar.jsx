@@ -18,19 +18,30 @@
 
 import { useEffect, useRef, useState } from "react";
 import DressUpAvatar from "./DressUpAvatar.jsx";
-import { outfitAspect } from "../../lib/dressUpAvatar.js";
 import useCurrentAvatarOutfit from "../../hooks/useCurrentAvatarOutfit.js";
 import { useUserAuthStore } from "../../stores/userAuth.store.js";
 import "../../styles/svgAvatarMotion.css";
 
 export default function AnimatedUserAvatar({ size = 120, className = "" }) {
+  const wrapRef = useRef(null);
+  const [renderSize, setRenderSize] = useState(size);
+  useEffect(() => {
+    const el = wrapRef.current?.parentElement;
+    if (!el || typeof ResizeObserver === "undefined") return undefined;
+    const ro = new ResizeObserver(() => {
+      const w = el.clientWidth;
+      if (w > 0) setRenderSize(Math.max(120, Math.min(size, w)));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [size]);
   const user = useUserAuthStore((s) => s.user);
   const [jumping, setJumping] = useState(false);
   const timer = useRef(null);
 
-  // Avatar nạp tươi từ /api/auth/me (nguồn sự thật chung với Home/Hồ sơ).
-  // Đang chờ API thì skeleton đúng khung — không vẽ cache Rider cũ.
-  const { avatarState, ready } = useCurrentAvatarOutfit();
+  // Hiện ngay diện mạo đã lưu trên máy, không gọi API ở trang Pet nên
+  // không còn khung trống skeleton lúc mới load (Nguyên chốt 23/12/2026).
+  const { avatarState } = useCurrentAvatarOutfit({ localOnly: true });
 
   useEffect(() => () => { if (timer.current) window.clearTimeout(timer.current); }, []);
 
@@ -42,22 +53,15 @@ export default function AnimatedUserAvatar({ size = 120, className = "" }) {
 
   return (
     <button
+      ref={wrapRef}
       type="button"
       onClick={wave}
       className={`aua ${jumping ? "av-state-jump" : "av-state-idle"} ${className}`}
-      style={{ width: size }}
+      style={{ width: renderSize }}
       aria-label="Bé chủ nhân — bấm để vẫy tay chào mèo"
       title="Bấm để vẫy tay chào mèo"
     >
-      {ready ? (
-        <DressUpAvatar kind="avatar" state={avatarState} size={size} label={user?.name || "Bé chủ nhân"} />
-      ) : (
-        <div
-          aria-hidden
-          className="animate-pulse rounded-3xl bg-ink/10"
-          style={{ width: size, height: Math.round(size * outfitAspect("avatar")) }}
-        />
-      )}
+      <DressUpAvatar kind="avatar" state={avatarState} size={renderSize} label={user?.name || "Bé chủ nhân"} />
       <style>{`
         .aua {
           background: none; border: none; padding: 0; cursor: pointer;

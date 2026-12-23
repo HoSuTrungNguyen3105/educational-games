@@ -145,6 +145,15 @@ export function writeLocalOutfit(scope, value, updatedAt, uid = currentOwner()) 
   return clean;
 }
 
+/** Xoá bản cache của đúng chủ nhân (API nói chưa chọn diện mạo). */
+export function clearLocalOutfit(scope, uid = currentOwner()) {
+  try {
+    const box = JSON.parse(localStorage.getItem(outfitKey(scope)) || "null");
+    const owner = box?.owner == null ? "" : String(box.owner);
+    if (owner === String(uid || "")) localStorage.removeItem(outfitKey(scope));
+  } catch { /* ignore */ }
+}
+
 /** Nhận bộ đồdo khách để lại trên máy làm của mình (không ai khác dùng được nữa). */
 function claimLocalOutfit(scope, uid) {
   try {

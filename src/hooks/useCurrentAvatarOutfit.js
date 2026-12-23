@@ -1,71 +1,67 @@
 /**
- * useCurrentAvatarOutfit — nguồn sự thật DUY NHẤT cho avatar của tài khoản
- * đang đăng nhập trên các bề mặt chỉ-hiển-thị (Home, trang Pet).
+ * useCurrentAvatarOutfit — avatar tài khoản hiện NGAY từ diện mạo đã lưu
+ * trên máy (localStorage, kiểm tra owner) / phiên, không skeleton ô trống
+ * chờ API (Nguyên chốt 23/12/2026 ở trang Pet).
  *
- * Phiên BFF (`userAuth.user`) thường KHÔNG có field `avatar`. Trước đây
- * trang Pet đọc thẳng `user.avatar` (trống) rồi `resolveOutfit()` lùi về
- * cache localStorage cũ — chọn Phi hành gia ở Hồ sơ nhưng reload trang Pet
- * vẫn hiện Rider trong cache. Hook này luôn nạp tươi `/api/auth/me`
- * (bỏ cache), trong lúc chờ trả `ready: false` để nơi gọi hiện skeleton
- * thay vì vẽ nhân vật cache/mặc định. API lỗi mới lùi về avatar trong
- * phiên/cache máy. Khách chưa đăng nhập dùng bộ đồ trên máy như cũ.
+ * Đồng bộ: mọi lần lưu ở Hồ sơ và mọi lần nạp /api/auth/me đều ghi lại
+ * localStorage (writeLocalOutfit) nên bản trên máy luôn là bản mới nhất
+ * đã biết. Mặc định vẫn làm tươi API ở nền rồi cập nhật + ghi local nếu
+ * khác; `localOnly: true` (trang Pet) thì không gọi API chút nào, chỉ
+ * đọc bản đã lưu trên máy.
  */
 import { useEffect, useMemo, useState } from "react";
-import { resolveOutfit } from "../lib/dressUpAvatar.js";
+import {
+  clearLocalOutfit, readLocalOutfit, resolveOutfit, writeLocalOutfit,
+} from "../lib/dressUpAvatar.js";
 import { userService } from "../services/api.js";
 import { useUserAuthStore } from "../stores/userAuth.store.js";
 
-export default function useCurrentAvatarOutfit() {
+function instantAvatar(userId, sessionAvatar) {
+  try {
+    const local = readLocalOutfit("avatar", userId == null ? "" : String(userId));
+    if (local?.value) return local.value;
+    if (sessionAvatar) return resolveOutfit(sessionAvatar, null, { serverIsTruth: true }).avatar.value;
+    return resolveOutfit(null, null).avatar.value;
+  } catch {
+    return null;
+  }
+}
+
+export default function useCurrentAvatarOutfit({ localOnly = false } = {}) {
   const user = useUserAuthStore((s) => s.user);
   const patchUser = useUserAuthStore((s) => s.patchUser);
   const userId = user?.id ?? null;
   const sessionAvatar = user?.avatar ?? null;
-  // { userId, status: "loading" | "ready" | "failed", avatar }
-  const [state, setState] = useState({ userId, status: userId ? "loading" : "ready", avatar: null });
+  const [apiAvatar, setApiAvatar] = useState(undefined); // undefined = chưa làm tươi
+
+  useEffect(() => { setApiAvatar(undefined); }, [userId]);
 
   useEffect(() => {
-    if (!userId) {
-      setState({ userId: null, status: "ready", avatar: null });
-      return undefined;
-    }
+    if (!userId || localOnly) return undefined;
     let cancelled = false;
-    setState({ userId, status: "loading", avatar: null });
     userService.getProfile({ _noCache: true })
       .then((profile) => {
         if (cancelled) return;
         const avatar = profile?.avatar ?? null;
-        setState({ userId, status: "ready", avatar });
-        // Đồng bộ auth store để mọi bề mặt đọc `user.avatar` sau này
-        // (kể cả khi component này đã unmount) đều thấy đúng nhân vật.
+        setApiAvatar(avatar);
         patchUser({ avatar });
+        if (avatar) writeLocalOutfit("avatar", avatar, avatar.updatedAt, String(userId));
+        else clearLocalOutfit("avatar", String(userId));
       })
-      .catch(() => {
-        if (!cancelled) setState({ userId, status: "failed", avatar: null });
-      });
+      .catch(() => { /* giữ bản trên máy đang hiện */ });
     return () => { cancelled = true; };
-  }, [userId, patchUser]);
+  }, [userId, localOnly, patchUser]);
 
-  const ready = !userId || (state.userId === userId && state.status !== "loading");
   const avatarState = useMemo(() => {
-    if (!ready) return null;
-    try {
-      if (!userId) return resolveOutfit(null, null).avatar.value;
-      if (state.status === "ready") {
-        // API đã trả lời: avatar trống nghĩa là CHƯA chọn — hiện mặc định,
-        // tuyệt đối không lùi về cache Rider cũ trên máy.
-        return resolveOutfit(state.avatar, null, {
-          serverIsTruth: true,
-          ignoreLocalAvatar: true,
+    if (apiAvatar !== undefined) {
+      try {
+        return resolveOutfit(apiAvatar, null, {
+          serverIsTruth: true, ignoreLocalAvatar: true,
         }).avatar.value;
-      }
-      // API lỗi: mới được lùi về avatar trong phiên, rồi cache máy.
-      return resolveOutfit(sessionAvatar, null, {
-        serverIsTruth: Boolean(sessionAvatar),
-      }).avatar.value;
-    } catch {
-      return null;
+      } catch { return instantAvatar(userId, sessionAvatar); }
     }
-  }, [ready, userId, state.status, state.avatar, sessionAvatar]);
+    return instantAvatar(userId, sessionAvatar);
+  }, [apiAvatar, userId, sessionAvatar]);
 
-  return { avatarState, ready, failed: state.status === "failed" };
+  return { avatarState, ready: true, failed: false };
 }

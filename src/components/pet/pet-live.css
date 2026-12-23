@@ -2,7 +2,7 @@
    theo, cột giữa dài hơn. Rule đặt ở đây thay vì sửa class lưới
    trong PetPage để không đụng dòng height main vừa đổi 101dvh. */
 @media (min-width: 1024px) {
-  .pet-page > div > div:first-child { height: calc(102dvh - 150px); }
+  .pet-page > div > div:first-child { height: calc(102dvh - 74px); }
 }
 
 /* ============================================================
@@ -24,7 +24,7 @@
 }
 .pet-live__rug {
   position: absolute; left: 50%; bottom: 26px;
-  width: 62%; height: 54px; transform: translateX(-38%);
+  width: 62%; height: 54px; transform: translateX(-18%);
   border-radius: 50%;
   background: radial-gradient(closest-side, #ffd7e8, #ffb9d4);
   opacity: .85;
@@ -49,7 +49,7 @@
    sau theo hướng đi; lớp __bob nhún theo nhịp bước chân. */
 .pet-live__wander {
   position: absolute; left: 50%; bottom: 34px; z-index: 2;
-  margin-left: 4%;
+  margin-left: 13%;
   animation: pl-wander 20s cubic-bezier(.45, 0, .55, 1) infinite;
   will-change: transform;
 }
