@@ -337,7 +337,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
             events={homeData?.events}
             goTo={goTo}
             scrollTo={scrollTo}
-            onOpenAi={() => window.dispatchEvent(new CustomEvent("eduplay:open-ai"))}
+            onOpenAi={() => (userAuth?.user ? goTo("/ai-tutor") : onUserLogin())}
             onUserLogin={onUserLogin}
             onEnterCode={() => setShowCodeModal(true)}
             onRandomPlay={handleRandomPlay}

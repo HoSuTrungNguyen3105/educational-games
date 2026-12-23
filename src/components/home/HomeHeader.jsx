@@ -51,12 +51,18 @@ export default function HomeHeader({
             <button
               key={key}
               type="button"
-              className={`gq-topnav__item${active ? " is-active" : ""}`}
+              className={`gq-topnav__item${active ? " is-active" : ""}${key === "settings" ? " gq-menu-root" : ""}`}
               aria-current={active ? "page" : undefined}
+              aria-expanded={key === "settings" ? menuOpen : undefined}
               onClick={onClick}
+              onMouseEnter={key === "settings" ? openMenuHover : undefined}
+              onMouseLeave={key === "settings" ? scheduleMenuClose : undefined}
             >
               <Icon aria-hidden="true" />
               <span>{label}</span>
+              {key === "settings" && unreadCount > 0 && (
+                <span className="gq-iconbtn__n">{unreadCount}</span>
+              )}
             </button>
           ))}
         </nav>
@@ -98,17 +104,8 @@ export default function HomeHeader({
           {/* Chuyển Sáng/Tối — lưu trên máy này (useTheme), áp cho cả
               trang chủ lẫn khu quản trị. */}
           <ThemeToggle className="gq-iconbtn" />
-          <button
-            className="gq-iconbtn gq-menu-root"
-            onClick={openMenu}
-            onMouseEnter={openMenuHover}
-            onMouseLeave={scheduleMenuClose}
-            aria-label="Menu"
-            aria-expanded={menuOpen}
-          >
-            <Settings className="w-5 h-5" />
-            {unreadCount > 0 && <span className="gq-iconbtn__n">{unreadCount}</span>}
-          </button>
+          {/* Không còn nút bánh răng riêng bên phải: tab Cài đặt ở nav
+              giữa đã mở đúng modal Menu này (Nguyên 23/12). */}
         </div>
       </div>
 

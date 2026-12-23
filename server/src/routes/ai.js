@@ -33,7 +33,10 @@ import {
   listCorrections, createCorrection, updateCorrection, deleteCorrection,
 } from "../services/aiCorrectionService.js";
 import { callAiBackend, aiBackendHealth, AiBackendError, getAiInferenceStatus, aiProviderKind } from "../services/aiBackendService.js";
-import { listChatLogs, deleteChatLogs, deleteChatLogsByIds } from "../services/aiChatLogService.js";
+import {
+  listChatLogs, deleteChatLogs, deleteChatLogsByIds,
+  listUserConversations, getUserConversation, deleteUserConversation,
+} from "../services/aiChatLogService.js";
 import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 import { computeLearningMetrics, topicDisplayName, MIN_QUESTIONS_PER_TOPIC } from "../services/aiLearningMetrics.js";
 import { getAiCreditStatus } from "../services/aiUsageService.js";
@@ -604,6 +607,44 @@ function chatLogFiltersFrom(source = {}) {
     q: pick(source.q, 120),
   };
 }
+
+// ── Lịch sử hội thoại AI Gia Sư của chính tài khoản ─────────────────
+// Đọc/xoá KHÔNG qua requireAiEnabled: AI tắt vẫn xem/xoá được lịch sử cũ.
+// Phạm vi luôn là req.user.sub trong token — client không khai userId.
+
+/** GET /api/ai/conversations — danh sách hội thoại của mình. */
+router.get("/conversations", authenticate, async (req, res) => {
+  try {
+    sendSuccess(res, { items: await listUserConversations(req.user.sub) });
+  } catch (e) {
+    console.error("[ai] Lỗi đọc danh sách hội thoại:", e?.message || e);
+    sendError(res, "Không đọc được lịch sử trò chuyện. Hãy thử lại sau.", 500);
+  }
+});
+
+/** GET /api/ai/conversations/:id — mở lại một hội thoại của mình. */
+router.get("/conversations/:id", authenticate, async (req, res) => {
+  try {
+    const data = await getUserConversation(req.user.sub, req.params.id);
+    if (!data) return sendError(res, "Không tìm thấy cuộc trò chuyện này.", 404);
+    sendSuccess(res, data);
+  } catch (e) {
+    console.error("[ai] Lỗi đọc hội thoại:", e?.message || e);
+    sendError(res, "Không đọc được cuộc trò chuyện. Hãy thử lại sau.", 500);
+  }
+});
+
+/** DELETE /api/ai/conversations/:id — xoá một hội thoại của mình. */
+router.delete("/conversations/:id", authenticate, async (req, res) => {
+  try {
+    const deleted = await deleteUserConversation(req.user.sub, req.params.id);
+    if (!deleted) return sendError(res, "Không tìm thấy cuộc trò chuyện này.", 404);
+    sendSuccess(res, { deleted }, "Đã xóa cuộc trò chuyện");
+  } catch (e) {
+    console.error("[ai] Lỗi xóa hội thoại:", e?.message || e);
+    sendError(res, "Không xóa được cuộc trò chuyện. Hãy thử lại sau.", 500);
+  }
+});
 
 /** GET /api/ai/chat-logs — danh sách lượt hỏi AI (mới nhất trước, phân trang). */
 router.get("/chat-logs", authenticate, requireRoles("admin"), async (req, res) => {
