@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useSiteConfig } from "../../../hooks/useSiteConfig.js";
+import { normalizeAnimeTheme } from "../../../lib/animeTheme.js";
 
 /**
  * SystemToast — thông báo hệ thống phong cách anime (lấy từ component
@@ -16,8 +17,11 @@ const KIND = {
 };
 
 export function SystemToast({ toast }) {
-  const { animeTheme } = useSiteConfig();
-  const themed = animeTheme?.enabled && animeTheme?.applyToast;
+  const { animeTheme: savedTheme } = useSiteConfig();
+  // Nút "Thử thông báo" gửi kèm bản nháp: xem đúng màu đang chỉnh kể cả
+  // chưa lưu/chưa bật, thay vì đọc cấu hình cũ rồi tưởng theme không đổi.
+  const animeTheme = toast?.animeTheme ? normalizeAnimeTheme(toast.animeTheme) : savedTheme;
+  const themed = Boolean(toast?.animeTheme) || (animeTheme?.enabled && animeTheme?.applyToast);
   // Đổi khoá mỗi lần toast mới để animation trượt/đếm ngược chạy lại từ đầu
   // kể cả khi hai thông báo liên tiếp giống hệt nhau.
   const [seen, setSeen] = useState({ toast: null, tick: 0 });

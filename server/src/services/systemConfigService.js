@@ -179,6 +179,7 @@ export const DEFAULTS = {
     enabled: false,
     applyHome: true,
     applyToast: true,
+    loadingStyle: "current",
     preset: "goc",
     hue: 0,
     sat: 1,
@@ -289,6 +290,7 @@ function coerce(path, value) {
   // Màu giao diện dashboard: chỉ "" (mặc định) hoặc hex #RRGGBB. Ngoài hai
   // dạng này (tên màu, rgb(), url()…) đều về "" để giá trị đi thẳng vào
   // CSS var ở frontend mà không thành lỗ hổng chèn CSS.
+  if (path === "animeTheme.loadingStyle") return value === "summon" ? "summon" : "current";
   if (path.startsWith("animeTheme.") && path !== "animeTheme.preset"
       && !["animeTheme.enabled", "animeTheme.applyHome", "animeTheme.applyToast"].includes(path)) {
     const ranges = {
@@ -549,6 +551,7 @@ export async function getPublicConfig() {
       enabled: c.animeTheme?.enabled === true,
       applyHome: c.animeTheme?.applyHome !== false,
       applyToast: c.animeTheme?.applyToast !== false,
+      loadingStyle: c.animeTheme?.loadingStyle === "summon" ? "summon" : "current",
       preset: c.animeTheme?.preset || "goc",
       hue: Number.isFinite(Number(c.animeTheme?.hue)) ? Number(c.animeTheme.hue) : 0,
       sat: Number.isFinite(Number(c.animeTheme?.sat)) ? Number(c.animeTheme.sat) : 1,

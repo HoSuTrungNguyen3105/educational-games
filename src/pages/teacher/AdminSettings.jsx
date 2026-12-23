@@ -1363,8 +1363,8 @@ export default function AdminSettings({ user, showToast }) {
 
       {/* ── ANIME THEME ÁP DỤNG LÊN WEB ─────────────────────────────── */}
       {canView && canAnimeTheme && (
-        <Card id="sec-anime" className="scroll-mt-24" title="Anime Theme cho trang chủ & thông báo" icon={Sparkles}
-          hint="Chỉnh token rồi lưu API để áp dụng thật cho trang chủ và thông báo hệ thống trên mọi thiết bị. Chỉ admin có quyền anime_theme.view mới thấy và lưu được mục này."
+        <Card id="sec-anime" className="scroll-mt-24" title="Anime Theme cho trang chủ, thông báo & loading" icon={Sparkles}
+          hint="Chỉnh token rồi lưu API để áp dụng thật cho trang chủ, thông báo hệ thống và màn hình loading ban đầu trên mọi thiết bị. Chỉ admin có quyền anime_theme.view mới thấy và lưu được mục này."
           actions={
             canEdit && (
               <PrimaryButton disabled={cfgSaving || !cfg}
@@ -1378,7 +1378,18 @@ export default function AdminSettings({ user, showToast }) {
             <p className="text-sm text-[#8A7C63]">{cfgLoading ? 'Đang tải cấu hình…' : cfgError || 'Chưa đọc được cấu hình.'}</p>
           ) : (() => {
             const at = normalizeAnimeTheme(cfg.animeTheme)
-            const setAt = (patch) => patchCfg((c) => { c.animeTheme = { ...normalizeAnimeTheme(c.animeTheme), ...patch }; return c })
+            const setAt = (patch) => patchCfg((c) => {
+              const cur = normalizeAnimeTheme(c.animeTheme)
+              // Chọn gói/kéo token/bật áp dụng/chọn Vòng triệu hồi là ý định
+              // dùng theme: tự bật "Bật trên web". Trước đây applyToast bật
+              // nhưng enabled tắt nên toast không đổi màu như ảnh Nguyên báo.
+              const activate = patch.enabled === undefined && (
+                patch.applyHome === true || patch.applyToast === true || patch.loadingStyle === 'summon'
+                || 'preset' in patch || ['hue', 'sat', 'light', 'contrast', 'speed'].some((k) => k in patch)
+              )
+              c.animeTheme = { ...cur, ...patch, ...(activate ? { enabled: true } : {}) }
+              return c
+            })
             return (
               <div className="space-y-4">
                 <div className="grid sm:grid-cols-3 gap-3">
@@ -1396,6 +1407,24 @@ export default function AdminSettings({ user, showToast }) {
                         onChange={(v) => setAt({ [key]: v })} />
                     </div>
                   ))}
+                </div>
+                <div>
+                  <div className="text-sm font-medium text-ink mb-2">Loading ban đầu khi mở web</div>
+                  <div className="grid sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Kiểu loading ban đầu">
+                    {[
+                      ['current', 'Loading hiện tại', 'Sao Vàng chạy + vòng tiến trình %.'],
+                      ['summon', 'Vòng triệu hồi Anime Theme', 'Vòng rune triệu hồi theo màu/tốc độ theme đang chọn.'],
+                    ].map(([value, title, desc]) => (
+                      <button key={value} type="button" role="radio" aria-checked={at.loadingStyle === value}
+                        disabled={!canEdit || cfgSaving} onClick={() => setAt({ loadingStyle: value })}
+                        className={`text-left rounded-xl border p-3 transition disabled:opacity-50 ${at.loadingStyle === value ? 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-500/20' : 'border-ink/15 bg-white/60 hover:border-gold/60'}`}>
+                        <span className="flex items-center justify-between gap-2 text-sm font-semibold text-ink">
+                          {title}<span aria-hidden="true">{at.loadingStyle === value ? '●' : '○'}</span>
+                        </span>
+                        <span className="block mt-1 text-[11px] text-[#8A7C63] leading-snug">{desc}</span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
                 <div>
                   <div className="text-sm font-medium text-ink mb-2">Gói theme sẵn</div>
@@ -1434,7 +1463,7 @@ export default function AdminSettings({ user, showToast }) {
                   ))}
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <GhostButton onClick={() => showToast?.('Đây là thông báo hệ thống theo Anime Theme đang lưu')}
+                  <GhostButton onClick={() => showToast?.('Đây là thông báo hệ thống theo Anime Theme đang chỉnh', 'info', { animeTheme: { ...at, enabled: true, applyToast: true } })}
                     className="!px-4 !py-2 text-sm rounded-lg">Thử thông báo</GhostButton>
                   <a href="#/dashboard/anime-theme"
                     className="px-4 py-2 rounded-lg border border-ink/15 bg-white text-sm font-semibold text-ink hover:border-gold/60">
@@ -1442,7 +1471,7 @@ export default function AdminSettings({ user, showToast }) {
                   </a>
                 </div>
                 <p className="text-[11px] text-[#B7A987] leading-snug">
-                  Kéo thanh trượt mới là bản nháp trên màn hình; bấm “Lưu &amp; áp dụng” mới ghi API và web nhận ngay qua public-config.
+                  Chọn gói/kéo thanh trượt sẽ tự bật “Bật trên web”; “Thử thông báo” xem ngay bản nháp. Bấm “Lưu &amp; áp dụng” để ghi API, web nhận qua public-config và loading lần mở sau dùng kiểu đã chọn.
                 </p>
               </div>
             )

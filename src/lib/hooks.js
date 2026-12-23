@@ -356,8 +356,8 @@ export function useAdminAppearance() {
 
 export function useToast() {
   const [toast, setToast] = useState(null);
-  const show = useCallback((message, type = "info") => {
-    setToast({ message, type });
+  const show = useCallback((message, type = "info", options = {}) => {
+    setToast({ message, type, ...options });
     window.clearTimeout(show._t);
     show._t = window.setTimeout(() => setToast(null), 2600);
   }, []);

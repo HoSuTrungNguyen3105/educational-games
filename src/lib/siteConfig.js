@@ -26,6 +26,7 @@ const FALLBACK = {
   },
   maintenance: { enabled: false, message: "", until: "" },
   animeTheme: { ...ANIME_THEME_DEFAULT },
+  loaded: false,
 };
 
 let state = FALLBACK;
@@ -70,6 +71,7 @@ function normalize(cfg) {
       until: String(mt.until || ""),
     },
     animeTheme: normalizeAnimeTheme(cfg.animeTheme),
+    loaded: true,
   };
 }
 
@@ -104,12 +106,19 @@ function applyBranding({ site }) {
  * để trang chủ (home-gq.css) và SystemToast cùng đọc. Tắt theme thì gỡ cờ,
  * giao diện trở về đúng bản gốc.
  */
+export function getCachedAnimeTheme() {
+  try { return normalizeAnimeTheme(JSON.parse(window.localStorage.getItem("eduplay-anime-theme") || "null")); }
+  catch { return { ...ANIME_THEME_DEFAULT }; }
+}
+
 function applyAnimeTheme({ animeTheme }) {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
   const t = normalizeAnimeTheme(animeTheme);
+  try { window.localStorage.setItem("eduplay-anime-theme", JSON.stringify(t)); } catch { /* cache chỉ để loading lần sau đúng ngay */ }
   root.dataset.animeHome = t.enabled && t.applyHome ? "1" : "0";
   root.dataset.animeToast = t.enabled && t.applyToast ? "1" : "0";
+  root.dataset.animeLoading = t.loadingStyle;
   root.style.setProperty("--edu-anime-hue", `${t.hue}deg`);
   root.style.setProperty("--edu-anime-hue-num", String(t.hue));
   root.style.setProperty("--edu-anime-sat", String(t.sat));

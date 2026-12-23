@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { API_BASE } from "../services/api";
+import { useSiteConfig } from "../hooks/useSiteConfig.js";
+import { getCachedAnimeTheme } from "../lib/siteConfig.js";
 
 /**
  * ServerWakeBanner — màn hình Loading TOÀN MÀN HÌNH lúc mở app, theo mẫu
@@ -77,6 +79,31 @@ function ProgressRing({ progress, failed }) {
     );
 }
 
+/** Vòng triệu hồi Anime Theme (SummonLoader) cho màn hình loading ban đầu. */
+function SummonLoader({ theme }) {
+    const style = {
+        "--summon-hue": 257 + (Number(theme?.hue) || 0),
+        "--summon-sat": theme?.sat ?? 1,
+        "--summon-light": theme?.light ?? 1,
+        "--summon-speed": theme?.speed ?? 1,
+    };
+    return (
+        <div className="wake-summon" style={style} role="img" aria-label="Vòng triệu hồi đang tải">
+            <svg className="wake-summon__runes" viewBox="0 0 150 150" aria-hidden="true">
+                <circle cx="75" cy="75" r="70" /><circle cx="75" cy="75" r="52" />
+            </svg>
+            <span className="wake-summon__arc" aria-hidden="true" />
+            <span className="wake-summon__arc wake-summon__arc--rev" aria-hidden="true" />
+            <span className="wake-summon__core" aria-hidden="true" />
+            {Array.from({ length: 14 }, (_, i) => (
+                <span key={i} className="wake-summon__star" aria-hidden="true"
+                    style={{ left: `${8 + ((i * 53) % 84)}%`, top: `${8 + ((i * 71) % 84)}%`, animationDelay: `${(i % 7) * 0.35}s` }} />
+            ))}
+            <span className="wake-summon__label">ĐANG TRIỆU HỒI</span>
+        </div>
+    );
+}
+
 export default function ServerWakeBanner({
     slowMs = SLOW_MS,
     retryMs = RETRY_MS,
@@ -97,6 +124,12 @@ export default function ServerWakeBanner({
     const [quoteIdx, setQuoteIdx] = useState(0);
     const [prevStatus, setPrevStatus] = useState(status);
     const [prevBooted, setPrevBooted] = useState(booted);
+    const siteCfg = useSiteConfig();
+    const [cachedTheme] = useState(() => getCachedAnimeTheme());
+    // Lần mở sau: cache cho loading đúng ngay khung đầu; public-config về
+    // thì bản mới nhất thắng. Lần đầu chưa có cache sẽ chuyển khi API trả.
+    const animeTheme = siteCfg.loaded ? siteCfg.animeTheme : cachedTheme;
+    const summon = animeTheme?.loadingStyle === "summon";
 
     useEffect(() => {
         let cancelled = false;
@@ -209,12 +242,14 @@ export default function ServerWakeBanner({
                     chờ nạp metadata + sheet rồi mới chuyển động nên nhân
                     vật đứng yên một lúc (Nguyên bắt lỗi 21/12). Sheet nội
                     bộ đã preload trong index.html. */}
-                <div
-                    className="wake-mascot"
-                    role="img"
-                    aria-label="Sao Vàng đang chạy"
-                    style={{ backgroundImage: `url(${import.meta.env.BASE_URL}sprites/characters/star_mascot/sheets/walk_sheet.svg)` }}
-                />
+                {summon ? <SummonLoader theme={animeTheme} /> : (
+                    <div
+                        className="wake-mascot"
+                        role="img"
+                        aria-label="Sao Vàng đang chạy"
+                        style={{ backgroundImage: `url(${import.meta.env.BASE_URL}sprites/characters/star_mascot/sheets/walk_sheet.svg)` }}
+                    />
+                )}
                 {failed ? (
                     <>
                         <p className="wake-quote">Chưa kết nối được máy chủ.</p>
@@ -227,7 +262,7 @@ export default function ServerWakeBanner({
                         <p className="wake-quote">&ldquo;{QUOTES[quoteIdx]}&rdquo;</p>
                         <p className="wake-quote-by">— EduPlay</p>
                         <p className="wake-loading" aria-label="Loading">
-                            Loading<span className="wake-dots"><span>.</span><span>.</span><span>.</span></span>
+                            {summon ? "Đang triệu hồi" : "Loading"}<span className="wake-dots"><span>.</span><span>.</span><span>.</span></span>
                         </p>
                         {/* <p className="wake-hint">
                             {status === "waking"
