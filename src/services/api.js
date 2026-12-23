@@ -727,11 +727,11 @@ export const seedService = {
   async seed() { return apiFetch("/api/seed", { method: "POST" }); },
 };
 
-export async function downloadApiFile(path, fallbackName = "eduplay-backup.json") {
+export async function downloadApiFile(path, fallbackName = "eduplay-backup.json", method = "POST") {
   const headers = {};
   const sessionToken = getStoredSessionToken();
   if (sessionToken) headers["x-bff-session"] = sessionToken;
-  const res = await fetch(`${APP_BASE}${path}`, { credentials: "include", headers });
+  const res = await fetch(`${APP_BASE}${path}`, { method, credentials: "include", headers });
   if (!res.ok) {
     let payload = null;
     try { payload = await res.json(); } catch { /* body không phải JSON */ }

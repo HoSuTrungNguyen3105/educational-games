@@ -16,6 +16,7 @@ import {
   Trophy,
   Medal,
   BookOpen,
+  TriangleAlert,
   Library,
   Activity,
   ChartPie,
