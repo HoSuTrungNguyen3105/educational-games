@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Smartphone } from "lucide-react";
 
 function getIsInstalled() {
@@ -19,9 +19,21 @@ function clearDismissed() {
   localStorage.removeItem("pwa-install-dismissed");
 }
 
-export default function PWAInstallPrompt() {
+export default function PWAInstallPrompt({ enabled = true }) {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [showInstall, setShowInstall] = useState(false);
+  const enabledRef = useRef(enabled);
+
+  // Popup chỉ thuộc trang chủ. Rời home là ẩn ngay; sự kiện cài đặt vẫn
+  // được giữ lại để khi quay về home mới hiện, không bật ở trang khác.
+  useEffect(() => {
+    enabledRef.current = enabled;
+    if (!enabled) {
+      setShowInstall(false);
+    } else if (deferredPrompt && !getIsInstalled() && !getWasDismissed()) {
+      setShowInstall(true);
+    }
+  }, [enabled, deferredPrompt]);
 
   useEffect(() => {
     if (getIsInstalled()) return;
@@ -29,7 +41,7 @@ export default function PWAInstallPrompt() {
     const handler = (e) => {
       e.preventDefault();
       setDeferredPrompt(e);
-      if (!getWasDismissed()) setShowInstall(true);
+      if (enabledRef.current && !getWasDismissed()) setShowInstall(true);
     };
 
     const installedHandler = () => {
@@ -41,19 +53,23 @@ export default function PWAInstallPrompt() {
     window.addEventListener("beforeinstallprompt", handler);
     window.addEventListener("appinstalled", installedHandler);
 
-    // Fallback: nếu beforeinstallprompt không fire trong 3s → hiện prompt bằng manual mode
-    const fallbackTimer = setTimeout(() => {
-      if (!getIsInstalled() && !getWasDismissed() && !deferredPrompt) {
-        setShowInstall(true);
-      }
-    }, 3000);
-
     return () => {
       window.removeEventListener("beforeinstallprompt", handler);
       window.removeEventListener("appinstalled", installedHandler);
-      clearTimeout(fallbackTimer);
     };
   }, []);
+
+  // Fallback chỉ đếm khi đang ở home. Cleanup khi đổi route nên timer
+  // không thể bật popup sau khi người dùng đã sang trang khác.
+  useEffect(() => {
+    if (!enabled || deferredPrompt || getIsInstalled() || getWasDismissed()) return;
+    const fallbackTimer = setTimeout(() => {
+      if (enabledRef.current && !getIsInstalled() && !getWasDismissed()) {
+        setShowInstall(true);
+      }
+    }, 3000);
+    return () => clearTimeout(fallbackTimer);
+  }, [enabled, deferredPrompt]);
 
   const handleInstall = async () => {
     if (!deferredPrompt) {
@@ -75,7 +91,7 @@ export default function PWAInstallPrompt() {
     setDismissed();
   };
 
-  if (getIsInstalled() || !showInstall) {
+  if (!enabled || getIsInstalled() || !showInstall) {
     return null;
   }
 

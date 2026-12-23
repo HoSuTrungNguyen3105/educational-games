@@ -642,7 +642,17 @@ function App() {
           </Suspense>
         </AuthOverlay>
       )}
-      <PWAInstallPrompt />
+      {/* Popup cài PWA chỉ hiện trên trang chủ học sinh; onboarding,
+          lớp phủ đăng nhập/đăng ký và mọi route khác đều không hiện. */}
+      <PWAInstallPrompt
+        enabled={
+          route.name === "home" &&
+          !(needOnboarding && !user) &&
+          !showUserLogin &&
+          !showUserRegister &&
+          user?.role !== "parent"
+        }
+      />
       </AppErrorBoundary>
     </GameVersionProvider>
   );
