@@ -9,7 +9,7 @@ import { useScrollLock } from "./hooks/useScrollLock.js";
 import { useGameLoader } from "./hooks/useGameLoader.js";
 import RouteShell from "./components/RouteShell.jsx";
 import PlayGate from "./components/PlayGate.jsx";
-import HomeScreen from "./pages/HomeScreen.jsx";
+import HomeScreen from "./screens/HomeScreen.jsx";
 import OnboardingScreen from "./pages/OnboardingScreen.jsx";
 import { useKidSettings, completeOnboarding } from "./lib/kidSettings.js";
 import { ageCodeForGrade } from "./lib/ageCodes.js";

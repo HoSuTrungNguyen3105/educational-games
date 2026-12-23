@@ -15,10 +15,29 @@ import {
   ManagementHeader, PrimaryButton, GhostButton, PasswordInput, ConfirmModal,
   ToggleSwitch, Input, Select, EmptyState, ThemeToggle,
 } from '../../components/ui'
-import { useTheme } from '../../lib/hooks.js'
+import { useTheme, setAdminAppearance } from '../../lib/hooks.js'
 import { rangeAll } from '../../lib/rangePagination.js'
 
 const label = 'text-[11px] font-mono text-[#8A7C63] leading-tight block mb-1'
+
+/**
+ * Sau khi lưu một phần cấu hình, chỉ đồng bộ đúng các khoá vừa gửi từ bản
+ * server trả về vào state — KHÔNG thay toàn bộ cfg bằng bản server, vì các
+ * thẻ khác (model AI, màu giao diện…) có thể đang sửa dở chưa lưu và sẽ bị
+ * mất trắng nếu thay cả cục.
+ */
+function applySavedPatch(cfg, saved, patch) {
+  if (!cfg || !saved) return cfg
+  const next = structuredClone(cfg)
+  for (const [group, values] of Object.entries(patch || {})) {
+    if (!values || typeof values !== 'object') continue
+    next[group] = { ...(next[group] || {}) }
+    for (const key of Object.keys(values)) {
+      if (saved[group] && key in saved[group]) next[group][key] = saved[group][key]
+    }
+  }
+  return next
+}
 const box = 'w-full rounded-lg border border-ink/15 px-3 py-2 bg-white text-sm font-body focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold/60 transition'
 
 function fmtB(n) {
@@ -191,7 +210,7 @@ const DANGER_SCOPES = [
  * Cấu hình chung — hai banner dùng chung giao diện, khác bộ khóa site.*
  * theo `prefix` ("banner" | "parentBanner"). Nguyên yêu cầu 18/12/2026.
  */
-function BannerConfigSection({ title, hint, prefix, cfg, patchCfg, canEdit, cfgSaving, pickImage, titlePlaceholder, subtitlePlaceholder }) {
+function BannerConfigSection({ title, hint, prefix, cfg, patchCfg, canEdit, cfgSaving, pickImage, onToggle, titlePlaceholder, subtitlePlaceholder }) {
   const fileRef = useRef(null)
   const site = cfg.site
   const set = (key, v) => patchCfg((c) => { c.site[`${prefix}${key}`] = v; return c })
@@ -203,7 +222,7 @@ function BannerConfigSection({ title, hint, prefix, cfg, patchCfg, canEdit, cfgS
           <div className="text-[11px] text-[#8A7C63] leading-snug max-w-md">{hint}</div>
         </div>
         <ToggleSwitch checked={Boolean(site[`${prefix}Enabled`])} disabled={!canEdit || cfgSaving}
-          onChange={(v) => set('Enabled', v)} />
+          onChange={(v) => onToggle(prefix, title, v)} />
       </div>
       {site[`${prefix}Enabled`] && (
         <div className="space-y-3 mt-3">
@@ -458,16 +477,63 @@ export default function AdminSettings({ user, showToast }) {
     setCfgSaving(true)
     try {
       const r = await systemService.saveConfig(patch)
-      setCfg(r.config)
+      setCfg((c) => applySavedPatch(c, r.config, patch))
       showToast?.(r.changed?.length ? 'Đã lưu cấu hình' : 'Không có thay đổi để lưu')
       // Tên trang / logo / favicon / banner bảo trì có hiệu lực ngay trên toàn app.
       await loadSiteConfig({ force: true })
+      // Màu giao diện áp ngay cho khu quản trị, không chờ tải lại trang.
+      if (patch?.appearance) setAdminAppearance(r.config?.appearance)
       await loadLogs(logPage)
       return true
     } catch (e) {
       showToast?.(e.message || 'Không lưu được cấu hình', 'error')
       return false
     } finally { setCfgSaving(false) }
+  }
+
+  /**
+   * Công tắc bật/tắt: bấm là gửi API lưu NGAY (không chờ nút "Lưu cấu hình"
+   * ở đầu thẻ — nút đó nằm ngoài màn hình khi cuộn xuống nên admin bật bảo
+   * trì/banner/đăng ký xong tưởng đã áp dụng mà trang web không nhận).
+   * Chỉ gửi đúng khoá của công tắc (+ nội dung kèm theo nếu có) để không ghi
+   * đè các ô đang sửa dở; lỗi thì trả công tắc về trạng thái cũ + toast rõ.
+   */
+  const saveToggle = async ({ patch, apply, rollback, label, onSaved }) => {
+    if (!canEdit || cfgSaving || !cfg) return
+    apply()
+    setCfgSaving(true)
+    try {
+      const r = await systemService.saveConfig(patch)
+      setCfg((c) => applySavedPatch(c, r.config, patch))
+      await loadSiteConfig({ force: true })
+      onSaved?.()
+      showToast?.(label)
+      loadLogs(logPage)
+    } catch (e) {
+      rollback()
+      showToast?.(e.message || 'Không lưu được, đã trả về trạng thái cũ', 'error')
+    } finally { setCfgSaving(false) }
+  }
+
+  /** Bật/tắt banner: gửi kèm ảnh/tiêu đề/mô tả/link đang trên màn hình để
+   *  banner hiện đúng nội dung admin đang thấy, áp dụng ngay. */
+  const toggleBanner = (prefix, title, v) => {
+    if (!cfg) return
+    const s = cfg.site
+    saveToggle({
+      patch: {
+        site: {
+          [`${prefix}Enabled`]: v,
+          [`${prefix}ImageUrl`]: s[`${prefix}ImageUrl`] || '',
+          [`${prefix}Title`]: s[`${prefix}Title`] || '',
+          [`${prefix}Subtitle`]: s[`${prefix}Subtitle`] || '',
+          [`${prefix}LinkUrl`]: s[`${prefix}LinkUrl`] || '',
+        },
+      },
+      apply: () => patchCfg((c) => { c.site[`${prefix}Enabled`] = v; return c }),
+      rollback: () => patchCfg((c) => { c.site[`${prefix}Enabled`] = !v; return c }),
+      label: `Đã ${v ? 'bật' : 'tắt'} ${title} — áp dụng ngay`,
+    })
   }
 
   /**
@@ -478,22 +544,14 @@ export default function AdminSettings({ user, showToast }) {
    * lỗi thì trả lại lựa chọn cũ + toast báo rõ.
    */
   const saveHomeBackground = async (value, label) => {
-    if (!canEdit || cfgSaving || !cfg) return
+    if (!cfg) return
     const prev = cfg.site.homeBackground
-    patchCfg((c) => { c.site.homeBackground = value; return c })
-    setCfgSaving(true)
-    try {
-      const r = await systemService.saveConfig({ site: { homeBackground: value, homeBackgroundVersion: 1 } })
-      const applied = r.config?.site?.homeBackground || value
-      patchCfg((c) => { c.site.homeBackground = applied; c.site.homeBackgroundVersion = 1; return c })
-      // Làm tươi cấu hình công khai (bỏ cache GET) để home nhận nền mới ngay.
-      await loadSiteConfig({ force: true })
-      showToast?.(`Đã áp dụng ảnh nền “${label}” — trang chủ nhận ngay`)
-      loadLogs(logPage)
-    } catch (e) {
-      patchCfg((c) => { c.site.homeBackground = prev; return c })
-      showToast?.(e.message || 'Không lưu được ảnh nền', 'error')
-    } finally { setCfgSaving(false) }
+    await saveToggle({
+      patch: { site: { homeBackground: value, homeBackgroundVersion: 1 } },
+      apply: () => patchCfg((c) => { c.site.homeBackground = value; return c }),
+      rollback: () => patchCfg((c) => { c.site.homeBackground = prev; return c }),
+      label: `Đã áp dụng ảnh nền “${label}” — trang chủ nhận ngay`,
+    })
   }
 
   /**
@@ -748,7 +806,13 @@ export default function AdminSettings({ user, showToast }) {
               </div>
             </div>
             <ToggleSwitch checked={Boolean(cfg?.ai?.enabled)} disabled={!canEdit || cfgSaving || !cfg}
-              onChange={(v) => patchCfg((c) => { c.ai = { ...(c.ai || {}), enabled: v }; return c })} />
+              onChange={(v) => saveToggle({
+                patch: { ai: { enabled: v } },
+                apply: () => patchCfg((c) => { c.ai = { ...(c.ai || {}), enabled: v }; return c }),
+                rollback: () => patchCfg((c) => { c.ai = { ...(c.ai || {}), enabled: !v }; return c }),
+                label: v ? 'Đã bật Trợ lý AI — áp dụng ngay' : 'Đã tắt Trợ lý AI — áp dụng ngay',
+                onSaved: () => { invalidateAiAvailability(); loadStatus(true) },
+              })} />
           </div>
           {!cfg && (
             <p className="text-sm text-[#8A7C63] mt-2">{cfgLoading ? 'Đang tải cấu hình…' : cfgError || 'Chưa đọc được cấu hình.'}</p>
@@ -1015,15 +1079,7 @@ export default function AdminSettings({ user, showToast }) {
       {/* ── 6. THÔNG BÁO HỆ THỐNG ─────────────────────────────────────── */}
       {canView && (
         <Card id="sec-notify" className="scroll-mt-24" title="Thông báo hệ thống" icon={SlidersHorizontal}
-          hint="Mỗi công tắc bên dưới đang thật sự chặn một luồng thông báo trong server. Tắt là thông báo đó không được tạo và không đẩy đi."
-          actions={
-            canEdit && (
-              <PrimaryButton disabled={cfgSaving || !cfg} onClick={() => saveConfig({ notifications: cfg.notifications })}
-                className="!px-4 !py-2 text-sm rounded-lg">
-                {cfgSaving ? 'Đang lưu…' : 'Lưu thông báo'}
-              </PrimaryButton>
-            )
-          }>
+          hint="Mỗi công tắc bên dưới đang thật sự chặn một luồng thông báo trong server. Bấm công tắc là lưu và áp dụng ngay, không cần bấm thêm nút lưu.">
           {!cfg ? (
             cfgLoading ? <p className="text-sm text-[#8A7C63]">Đang tải cấu hình…</p>
               : <p className="text-sm text-ticket">{cfgError || 'Không đọc được cấu hình thông báo.'}</p>
@@ -1041,7 +1097,12 @@ export default function AdminSettings({ user, showToast }) {
                     <div className="text-[11px] text-[#8A7C63] leading-snug">{d}</div>
                   </div>
                   <ToggleSwitch checked={Boolean(cfg.notifications?.[key])} disabled={!canEdit || cfgSaving}
-                    onChange={(v) => patchCfg((c) => { c.notifications[key] = v; return c })} />
+                    onChange={(v) => saveToggle({
+                      patch: { notifications: { [key]: v } },
+                      apply: () => patchCfg((c) => { c.notifications[key] = v; return c }),
+                      rollback: () => patchCfg((c) => { c.notifications[key] = !v; return c }),
+                      label: `Đã ${v ? 'bật' : 'tắt'} “${t}” — áp dụng ngay`,
+                    })} />
                 </div>
               ))}
             </div>
@@ -1116,10 +1177,17 @@ export default function AdminSettings({ user, showToast }) {
                     <div className="text-sm text-ink font-medium">Chế độ bảo trì</div>
                     <div className="text-[11px] text-[#8A7C63] leading-snug max-w-md">
                       Bật thì mọi người dùng thấy băng thông báo ở đầu trang (kể cả học sinh). Khu quản trị vẫn vào được bình thường.
+                      Bấm công tắc là lưu và áp dụng ngay cho trang web; sửa nội dung/dự kiến xong thì bấm “Lưu cấu hình” ở đầu thẻ.
                     </div>
                   </div>
                   <ToggleSwitch checked={Boolean(cfg.maintenance.enabled)} disabled={!canEdit || cfgSaving}
-                    onChange={(v) => patchCfg((c) => { c.maintenance.enabled = v; return c })} />
+                    onChange={(v) => saveToggle({
+                      // Gửi kèm nội dung đang gõ để băng bảo trì hiện đúng chữ trên màn hình.
+                      patch: { maintenance: { enabled: v, message: cfg.maintenance.message || '', until: cfg.maintenance.until || '' } },
+                      apply: () => patchCfg((c) => { c.maintenance.enabled = v; return c }),
+                      rollback: () => patchCfg((c) => { c.maintenance.enabled = !v; return c }),
+                      label: v ? 'Đã bật chế độ bảo trì — trang web hiện băng thông báo ngay' : 'Đã tắt chế độ bảo trì — trang web nhận ngay',
+                    })} />
                 </div>
                 {cfg.maintenance.enabled && (
                   <div className="grid sm:grid-cols-2 gap-3 mt-3">
@@ -1143,7 +1211,7 @@ export default function AdminSettings({ user, showToast }) {
                 title="Banner trang chủ"
                 hint="Ảnh ngang lớn hiện dưới phần chào ở trang chủ học sinh (sự kiện, khai giảng, thông báo…). Tắt thì trang chủ giữ nguyên như cũ."
                 prefix="banner"
-                cfg={cfg} patchCfg={patchCfg} canEdit={canEdit} cfgSaving={cfgSaving} pickImage={pickImage}
+                cfg={cfg} patchCfg={patchCfg} canEdit={canEdit} cfgSaving={cfgSaving} pickImage={pickImage} onToggle={toggleBanner}
                 titlePlaceholder="vd: Chào năm học mới!"
                 subtitlePlaceholder="vd: Tham gia sự kiện nhận quà mỗi ngày"
               />
@@ -1151,7 +1219,7 @@ export default function AdminSettings({ user, showToast }) {
                 title="Banner trang phụ huynh"
                 hint="Ảnh ngang hiện dưới phần chào ở trang phụ huynh — nội dung riêng cho phụ huynh (họp phụ huynh, thông báo nhà trường…). Tắt thì trang phụ huynh giữ nguyên như cũ."
                 prefix="parentBanner"
-                cfg={cfg} patchCfg={patchCfg} canEdit={canEdit} cfgSaving={cfgSaving} pickImage={pickImage}
+                cfg={cfg} patchCfg={patchCfg} canEdit={canEdit} cfgSaving={cfgSaving} pickImage={pickImage} onToggle={toggleBanner}
                 titlePlaceholder="vd: Họp phụ huynh cuối kỳ"
                 subtitlePlaceholder="vd: 8h sáng Chủ nhật tại hội trường"
               />
@@ -1209,7 +1277,12 @@ export default function AdminSettings({ user, showToast }) {
                     </div>
                   </div>
                   <ToggleSwitch checked={cfg.site.registrationOpen !== false} disabled={!canEdit || cfgSaving}
-                    onChange={(v) => patchCfg((c) => { c.site.registrationOpen = v; return c })} />
+                    onChange={(v) => saveToggle({
+                      patch: { site: { registrationOpen: v } },
+                      apply: () => patchCfg((c) => { c.site.registrationOpen = v; return c }),
+                      rollback: () => patchCfg((c) => { c.site.registrationOpen = !v; return c }),
+                      label: v ? 'Đã mở đăng ký tài khoản mới — áp dụng ngay' : 'Đã khóa đăng ký tài khoản mới — áp dụng ngay',
+                    })} />
                 </div>
               </div>
             </div>
@@ -1275,7 +1348,7 @@ export default function AdminSettings({ user, showToast }) {
               })}
               <p className="text-[11px] text-[#B7A987] pt-2.5 leading-snug">
                 Chỉ nhận mã màu dạng #RRGGBB — giá trị khác sẽ tự bị bỏ khi lưu. Đặt xong bấm “Lưu màu giao diện” ở đầu thẻ;
-                màu mới hiện ở khu quản trị từ lần tải trang kế tiếp.
+                màu mới áp dụng ngay cho khu quản trị.
               </p>
             </div>
           )}
