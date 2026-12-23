@@ -1,12 +1,12 @@
 import { useEffect } from "react";
 import { peekHomeScrollIntent } from "../components/BottomNav.jsx";
 
-/* ───────── GIỮ VỊ TRÍ CUỘN KHI ĐI CHƠI GAME RỒI QUAY LẠI ─────────
- * Rời trang là unmount HomeScreen, và router.js luôn scrollTo(0) khi điều
- * hướng → mất cả cuộn dọc của trang lẫn cuộn ngang của từng hàng game.
- * Trên điện thoại mỗi hàng là một thanh cuộn ngang, nên chơi game ở cuối hàng
- * xong quay về là hàng bị kéo về đầu, phải vuốt lại — khối này ghi nhớ cả hai.
- * sessionStorage (chỉ sống trong tab hiện tại): mở app lần sau vẫn vào đầu trang. */
+/* ───────── GIỮ CUỘN NGANG TỪNG HÀNG GAME KHI QUAY LẠI HOME ─────────
+ * Nguyên chốt 23/12: chuyển sang trang mới luôn hiện từ đầu trang, kể cả
+ * quay về home từ admin/game. Vì vậy hook này KHÔNG khôi phục cuộn dọc nữa
+ * (bản cũ làm home nhảy xuống vị trí cũ sau khi router đã cuộn lên top);
+ * chỉ giữ cuộn ngang của từng hàng game để không phải vuốt lại từ đầu hàng.
+ * sessionStorage chỉ sống trong tab hiện tại. */
 const SCROLL_MEMO_KEY = "gq:home:scroll:v1";
 
 function readScrollMemo() {
@@ -23,7 +23,8 @@ function writeScrollMemo() {
     document.querySelectorAll("[data-rail]").forEach((el) => {
       rails[el.dataset.rail] = Math.round(el.scrollLeft);
     });
-    sessionStorage.setItem(SCROLL_MEMO_KEY, JSON.stringify({ y: Math.round(window.scrollY), rails }));
+    // y luôn 0 để xoá vị trí dọc của bản cũ còn nằm trong sessionStorage.
+    sessionStorage.setItem(SCROLL_MEMO_KEY, JSON.stringify({ y: 0, rails }));
   } catch {
     /* sessionStorage bị chặn (private mode…) — chỉ là tiện ích, không phá trang */
   }
@@ -40,7 +41,7 @@ export default function useHomeScrollMemory() {
     const saved = peekHomeScrollIntent() ? null : readScrollMemo();
     // Số hàng từng cuộn ngang (scrollLeft > 0) — phải khôi phục đủ mới xong.
     const targets = Object.entries(saved?.rails || {}).filter(([, x]) => x > 0);
-    let restoring = targets.length > 0 || (saved?.y || 0) > 0;
+    let restoring = targets.length > 0;
     let finished = false;
     let timer = 0;
     let tries = 0;
@@ -66,18 +67,11 @@ export default function useHomeScrollMemory() {
         if (Math.abs(el.scrollLeft - want) > 2) el.scrollLeft = want;
         if (Math.abs(el.scrollLeft - want) <= 2) restored += 1;
       });
-      const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      const savedY = saved?.y || 0;
-      const wantY = Math.min(savedY, maxY);
-      if (wantY - window.scrollY > 2) window.scrollTo(0, wantY);
-      // Nội dung trang chủ tải bất đồng bộ (game/ảnh) nên lúc mới quay lại
-      // trang còn ngắn: KHÔNG chốt vị trí theo chiều cao hiện tại (kẹp
-      // wantY rồi ghi đè bộ nhớ làm mất chỗ cũ). Chờ trang dài đủ để cuộn
-      // tới đúng savedY, tối đa ~9 giây; người dùng chạm/cuộn là dừng chờ
-      // ngay (onInput). Hết lượt chờ mà trang vẫn ngắn hơn thì giữ nguyên
-      // bộ nhớ cũ, không ghi đè bằng vị trí bị kẹp.
+      // Nội dung trang chủ tải bất đồng bộ nên hàng game có thể xuất hiện
+      // muộn; chờ tối đa ~9 giây để khôi phục cuộn ngang. Cuộn dọc tuyệt
+      // đối không khôi phục: router đã đưa trang mới về top.
       const waiting = targets.filter(([key]) => present.has(key) || tries < 7);
-      const pending = restored < waiting.length || savedY - window.scrollY > 2;
+      const pending = restored < waiting.length;
       if (!pending) {
         finish();
         return;
@@ -96,10 +90,9 @@ export default function useHomeScrollMemory() {
       if (restoring || Date.now() < leavingUntil) return;
       writeScrollMemo();
     };
-    // router.js gọi scrollTo(0) NGAY khi đổi hash, lúc HomeScreen chưa unmount →
-    // cú nhảy đó kích hoạt remember và ghi đè y=900 thành 0. Bấm/cúc phím nghĩa là
-    // sắp rời trang: chốt vị trí tại đây rồi làm ngơ mọi scroll trong ~0,8 giây kế
-    // (đủ cho React unmount, không đủ để người dùng kịp cuộn lại).
+    // Router cuộn về top ngay khi đổi hash, lúc HomeScreen chưa unmount.
+    // Bấm/phím nghĩa là sắp rời trang: chốt cuộn ngang tại đây rồi làm ngơ
+    // mọi scroll trong ~0,8 giây kế để không ghi đè vị trí hàng game.
     let leavingUntil = 0;
     const onInput = () => {
       finish();

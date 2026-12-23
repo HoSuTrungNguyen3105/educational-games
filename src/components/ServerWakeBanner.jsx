@@ -79,16 +79,13 @@ function ProgressRing({ progress, failed }) {
     );
 }
 
-/** Vòng triệu hồi Anime Theme (SummonLoader) cho màn hình loading ban đầu. */
-function SummonLoader({ theme }) {
-    const style = {
-        "--summon-hue": 257 + (Number(theme?.hue) || 0),
-        "--summon-sat": theme?.sat ?? 1,
-        "--summon-light": theme?.light ?? 1,
-        "--summon-speed": theme?.speed ?? 1,
-    };
+/** Vòng triệu hồi Anime Theme (SummonLoader) cho màn hình loading ban đầu.
+ * Màu/tốc độ đọc biến --edu-anime-* trên <html> (script <head> đặt từ cache
+ * trước khi vẽ) thay vì inline style theo state, để SSR + khung đầu đã đúng
+ * theme và không lệch hydration. */
+function SummonLoader() {
     return (
-        <div className="wake-summon" style={style} role="img" aria-label="Vòng triệu hồi đang tải">
+        <div className="wake-summon wake-loader wake-loader--summon" role="img" aria-label="Vòng triệu hồi đang tải">
             <svg className="wake-summon__runes" viewBox="0 0 150 150" aria-hidden="true">
                 <circle cx="75" cy="75" r="70" /><circle cx="75" cy="75" r="52" />
             </svg>
@@ -221,7 +218,7 @@ export default function ServerWakeBanner({
     const failed = phase === "failed";
     return (
         <div
-            className={`wake-screen${phase === "completing" ? " wake-screen--completing" : ""}`}
+            className={`wake-screen wake-screen--${summon ? "summon" : "current"}${phase === "completing" ? " wake-screen--completing" : ""}`}
             data-testid="server-wake-progress"
             data-phase={phase}
             role="status"
@@ -242,14 +239,19 @@ export default function ServerWakeBanner({
                     chờ nạp metadata + sheet rồi mới chuyển động nên nhân
                     vật đứng yên một lúc (Nguyên bắt lỗi 21/12). Sheet nội
                     bộ đã preload trong index.html. */}
-                {summon ? <SummonLoader theme={animeTheme} /> : (
-                    <div
-                        className="wake-mascot"
-                        role="img"
-                        aria-label="Sao Vàng đang chạy"
-                        style={{ backgroundImage: `url(${import.meta.env.BASE_URL}sprites/characters/star_mascot/sheets/walk_sheet.svg)` }}
-                    />
-                )}
+                {/* Render CẢ HAI loader trong SSR: script <head> đã đặt
+                    html[data-anime-loading] từ cache trước khi body vẽ và
+                    CSS ẩn loader còn lại, nên chọn Vòng triệu hồi thì khung
+                    đầu chỉ có vòng, không flash Sao pixel chờ hydrate/API.
+                    Sau khi public-config về, cờ trên <html> + class
+                    wake-screen--* cùng cập nhật theo cấu hình mới nhất. */}
+                <SummonLoader />
+                <div
+                    className="wake-mascot wake-loader wake-loader--current"
+                    role="img"
+                    aria-label="Sao Vàng đang chạy"
+                    style={{ backgroundImage: `url(${import.meta.env.BASE_URL}sprites/characters/star_mascot/sheets/walk_sheet.svg)` }}
+                />
                 {failed ? (
                     <>
                         <p className="wake-quote">Chưa kết nối được máy chủ.</p>
@@ -262,7 +264,9 @@ export default function ServerWakeBanner({
                         <p className="wake-quote">&ldquo;{QUOTES[quoteIdx]}&rdquo;</p>
                         <p className="wake-quote-by">— EduPlay</p>
                         <p className="wake-loading" aria-label="Loading">
-                            {summon ? "Đang triệu hồi" : "Loading"}<span className="wake-dots"><span>.</span><span>.</span><span>.</span></span>
+                            <span className="wake-loading__summon">Đang triệu hồi</span>
+                            <span className="wake-loading__current">Loading</span>
+                            <span className="wake-dots"><span>.</span><span>.</span><span>.</span></span>
                         </p>
                         {/* <p className="wake-hint">
                             {status === "waking"

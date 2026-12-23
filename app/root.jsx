@@ -1,4 +1,4 @@
-import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+import { Links, Meta, Outlet, Scripts } from "react-router";
 import AppErrorBoundary from "../src/components/AppErrorBoundary.jsx";
 import indexCss from "../src/index.css?url";
 import adminCss from "../src/styles/admin.css?url";
@@ -52,6 +52,7 @@ const HEAD_SCRIPTS = `
 (function(){if(location.hostname!=='hosutrungnguyen3105.github.io')return;try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}}catch(e){}location.replace('https://educational-games-lp4z.onrender.com/educational-games/'+location.search+location.hash);})();
 (function(){var vp=document.querySelector('meta[name="viewport"]');if(!vp)return;var isIOS=/iPhone|iPad|iPod/.test(navigator.platform)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));if(isIOS&&/Macintosh/.test(navigator.userAgent)){vp.setAttribute('content','width=1024, initial-scale=0.33');}})();
 (function(){try{if(window.localStorage.getItem('eduplay-theme')==='dark'){document.documentElement.dataset.theme='dark';}}catch(e){}})();
+(function(){try{var t=JSON.parse(window.localStorage.getItem('eduplay-anime-theme')||'null');if(!t||typeof t!=='object')return;var r=document.documentElement;var num=function(v,d){var n=Number(v);return isFinite(n)?n:d;};r.dataset.animeLoading=t.loadingStyle==='summon'?'summon':'current';r.dataset.animeHome=t.enabled&&t.applyHome!==false?'1':'0';r.dataset.animeToast=t.enabled&&t.applyToast!==false?'1':'0';r.style.setProperty('--edu-anime-hue',num(t.hue,0)+'deg');r.style.setProperty('--edu-anime-hue-num',String(num(t.hue,0)));r.style.setProperty('--edu-anime-sat',String(num(t.sat,1)));r.style.setProperty('--edu-anime-light',String(num(t.light,1)));r.style.setProperty('--edu-anime-contrast',String(num(t.contrast,1)));r.style.setProperty('--edu-anime-speed',String(num(t.speed,1)));}catch(e){}})();
 `;
 
 export function Layout({ children }) {
@@ -64,7 +65,9 @@ export function Layout({ children }) {
       </head>
       <body>
         {children}
-        <ScrollRestoration />
+        {/* Không dùng ScrollRestoration: router hash tự đưa mọi trang mới
+            về đầu trang (src/lib/router.js), khôi phục vị trí cũ sẽ chống
+            lại yêu cầu đó khi quay lại/đổi route. */}
         <Scripts />
       </body>
     </html>

@@ -47,6 +47,26 @@
           }
         } catch (e) { /* localStorage bị chặn — giữ mặc định sáng */ }
       })();
+      /* Áp Anime Theme đã cache TRƯỚC khi body vẽ: SSR luôn render cả Sao
+         pixel lẫn Vòng triệu hồi, CSS dựa cờ này để chỉ hiện đúng loader
+         admin đã chọn ngay khung đầu (không flash nhân vật pixel). */
+      (function () {
+        try {
+          var t = JSON.parse(window.localStorage.getItem('eduplay-anime-theme') || 'null');
+          if (!t || typeof t !== 'object') return;
+          var r = document.documentElement;
+          var num = function (v, d) { var n = Number(v); return isFinite(n) ? n : d; };
+          r.dataset.animeLoading = t.loadingStyle === 'summon' ? 'summon' : 'current';
+          r.dataset.animeHome = t.enabled && t.applyHome !== false ? '1' : '0';
+          r.dataset.animeToast = t.enabled && t.applyToast !== false ? '1' : '0';
+          r.style.setProperty('--edu-anime-hue', num(t.hue, 0) + 'deg');
+          r.style.setProperty('--edu-anime-hue-num', String(num(t.hue, 0)));
+          r.style.setProperty('--edu-anime-sat', String(num(t.sat, 1)));
+          r.style.setProperty('--edu-anime-light', String(num(t.light, 1)));
+          r.style.setProperty('--edu-anime-contrast', String(num(t.contrast, 1)));
+          r.style.setProperty('--edu-anime-speed', String(num(t.speed, 1)));
+        } catch (e) { /* cache hỏng/bị chặn — public-config sẽ áp bản mới */ }
+      })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
