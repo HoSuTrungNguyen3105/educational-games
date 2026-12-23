@@ -23,6 +23,8 @@
   --card:#FFFBF2;
   --stage:#FFF6E7;
   --accent:#1B998B;
+  --focus:#1B998B;
+  --focus-soft:rgba(27,153,139,.28);
   --accent-bg:#DBF1EE;
   --onaccent:#FFFFFF;
   --gold:#F4B942;
@@ -36,8 +38,8 @@
 *{ -webkit-tap-highlight-color: transparent; }
 /* Nút bấm phản hồi tức thì trên cảm ứng + chặn double-tap-zoom làm gián đoạn bé chơi. */
 button, a, [role="button"], input[type="submit"]{ touch-action: manipulation; }
-/* Vòng sáng vàng khi điều hướng bằng bàn phím/remote — bé vẫn thấy rõ đang ở đâu. */
-:focus-visible{ outline: 3px solid #f7ab2e; outline-offset: 2px; }
+/* Focus nhẹ màu ngọc khi điều hướng bằng bàn phím/remote — vẫn thấy rõ đang ở đâu. */
+:focus-visible{ outline: 2px solid var(--focus); outline-offset: 2px; }
 ::selection{ background: #ffd45e; color: #1d2e4a; }
 html{ height:100%; max-width:100%; overflow-x:hidden; overflow-x:clip; overflow-y:scroll; overscroll-behavior:none; }
 body{ height:100%; max-width:100%; overflow-x:hidden; overflow-x:clip; background:var(--stage); color:var(--text-dark); font-family:'Be Vietnam Pro', sans-serif; padding-top: var(--sat); padding-left: var(--sal); padding-right: var(--sar); overscroll-behavior:none; }
@@ -221,7 +223,22 @@ body{ height:100%; max-width:100%; overflow-x:hidden; overflow-x:clip; backgroun
   .wake-star__body, .wake-star__shadow, .wake-limb, .wake-dots span, .wake-mascot{ animation:none !important; }
 }
 
-input:focus, button:focus, select:focus, textarea:focus{ outline: 3px solid #FF6F9155; outline-offset: 2px; }
+/* Ô nhập liệu: bỏ outline vàng/hồng dày, chỉ viền ngọc + quầng mềm.
+   :root nâng độ ưu tiên để ring Tailwind (focus:ring-gold…) cũng về cùng màu ngọc. */
+input:focus, select:focus, textarea:focus{
+  outline: 2px solid var(--focus-soft);
+  outline-offset: 1px;
+  border-color: var(--focus);
+}
+:root input:focus, :root select:focus, :root textarea:focus{ --tw-ring-color: var(--focus-soft); }
+input[type="checkbox"]:focus, input[type="radio"]:focus,
+input[type="range"]:focus, input[type="color"]:focus, input[type="file"]:focus{
+  outline: none; border-color: revert;
+}
+input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible,
+input[type="range"]:focus-visible{
+  outline: 2px solid var(--focus); outline-offset: 2px;
+}
 
 /* === KIDS-FRIENDLY ANIMATIONS === */
 
@@ -459,14 +476,10 @@ textarea {
    riêng, các rule dưới đây không đụng cấu trúc của nó.
    ============================================================ */
 
-/* Focus bàn phím: rule `input:focus, button:focus…` phía trên tô
-   viền hồng cho cả click chuột và thắng :focus-visible về độ ưu
-   tiên, nên điều hướng bàn phím bị viền hồng nhạt khó thấy. Nay:
-   bàn phím/remote → vòng amber rõ như home; click chuột vào nút/
-   link → không viền (ô nhập liệu giữ nguyên viền hồng khi focus). */
-button:focus-visible, a:focus-visible, input:focus-visible,
-select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible{
-  outline: 3px solid #f7ab2e; outline-offset: 2px;
+/* Focus bàn phím/remote cho nút/link/ô nhập: vòng ngọc mảnh, không vàng.
+   Click chuột vào nút/link → không viền; ô nhập giữ quầng mềm ở rule trên. */
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible{
+  outline: 2px solid var(--focus); outline-offset: 2px;
 }
 button:focus:not(:focus-visible), a:focus:not(:focus-visible){ outline: none; }
 

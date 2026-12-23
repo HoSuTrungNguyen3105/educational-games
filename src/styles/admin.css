@@ -549,9 +549,17 @@
 .edu-admin input:focus,
 .edu-admin select:focus,
 .edu-admin textarea:focus {
-  outline: 2px solid var(--edu-blue);
-  outline-offset: -1px;
+  outline: none;
   border-color: var(--edu-blue);
+  box-shadow: 0 0 0 3px rgba(34, 113, 177, .16);
+}
+.edu-admin input[type="checkbox"]:focus,
+.edu-admin input[type="radio"]:focus,
+.edu-admin input[type="range"]:focus,
+.edu-admin input[type="color"]:focus,
+.edu-admin input[type="file"]:focus {
+  border-color: revert;
+  box-shadow: none;
 }
 
 /* ── Chuẩn hoá chữ trong nội dung ──────────────────────────── */

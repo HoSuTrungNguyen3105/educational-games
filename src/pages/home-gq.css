@@ -1313,8 +1313,8 @@
    FOCUS RING — bé dùng remote/keyboard vẫn thấy rõ
    ═══════════════════════════════════════════════════════════════════ */
 .gq-home :focus-visible {
-  outline: 3px solid #f7ab2e;
-  outline-offset: 3px;
+  outline: 2px solid #1b998b;
+  outline-offset: 2px;
   border-radius: 12px;
 }
 
@@ -2315,7 +2315,7 @@
   transition: transform 0.2s var(--gq-ease-out, ease-out);
 }
 .gq-hero__char:active { transform: scale(0.97); }
-.gq-hero__char:focus-visible { filter: drop-shadow(0 0 8px rgba(255, 194, 31, 0.85)); }
+.gq-hero__char:focus-visible { filter: drop-shadow(0 0 8px rgba(27, 153, 139, 0.55)); }
 @media (min-width: 1400px) {
   .gq-hero__char { width: 292px; height: 343px; }
 }
