@@ -132,6 +132,13 @@ function injectGameUi(html) {
 }
 
 
+/* 5 truyện trinh thám (Truyện tương tác): trên mobile nút quay về phải
+ * thật rõ, không lẫn vào HUD tối của truyện (Nguyên 23/12). */
+const STORY_IDS = new Set([
+  "dem-tim-manh-ghep", "tin-nhan-2359", "mua-pho-co",
+  "mua-pho-co-2", "vu-an-trang-vien-kuroda",
+]);
+
 /** Trang chơi 1 game offline — dùng chung cho mọi game trong thư mục offline. */
 export default function OfflineGamePage({ gameId: rawGameId, userAuth }) {
   const iframeRef = useRef(null);
@@ -486,14 +493,14 @@ export default function OfflineGamePage({ gameId: rawGameId, userAuth }) {
 
   return (
     <div className="fixed inset-0 bg-paper">
-      <div className="absolute top-3 left-3 z-20 flex items-center gap-2">
+      <div className="absolute top-3 left-3 z-50 flex items-center gap-2">
         <button
           type="button"
           onClick={leaveGame}
-          className="rounded-full border-2 border-ink bg-paper2 px-3 py-1.5 text-sm font-extrabold text-ink shadow hover:bg-white"
-          aria-label="Về trang chủ"
+          className={`rounded-full border-2 border-ink bg-paper2 px-3 py-1.5 text-sm font-extrabold text-ink shadow hover:bg-white${STORY_IDS.has(gameId) ? " max-[820px]:min-h-11 max-[820px]:bg-white max-[820px]:px-4 max-[820px]:py-2.5 max-[820px]:text-base max-[820px]:shadow-xl" : ""}`}
+          aria-label="Quay về trang chủ"
         >
-          ← Trang chủ
+          ← {STORY_IDS.has(gameId) ? "Quay về" : "Trang chủ"}
         </button>
         {/* FieldRunner là game offline duy nhất tiêu/cộng XU TÀI KHOẢN thật —
             báo trước ngay ở trang chơi để phụ huynh/bé không bất ngờ khi bị trừ xu. */}

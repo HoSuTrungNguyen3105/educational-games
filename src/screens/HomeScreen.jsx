@@ -1,6 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import {
-  BookOpen, Calculator, Coins, Gamepad2, Gift, Heart, History, KeyRound, LayoutGrid, ListChecks,
+  BookOpen, Calculator, Coins, Gamepad2, Gift, Heart, History, KeyRound, ListChecks,
   LogIn, PawPrint, Play, School, Search, Sparkles, Star, Ticket,
 } from "lucide-react";
 import "../pages/home-gq.css";
@@ -250,12 +250,12 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
     ["pet", PawPrint, "Thú cưng", "green", () => goTo("/pet")],
     ["store", Star, "Cửa hàng", "amber", () => goTo("/store")],
     ["coins", Coins, "Xu của bé", "yellow", () => goTo("/my-coins")],
-    ["cats", LayoutGrid, "Danh mục", "teal", () => goTo("/categories")],
+    ["info", School, "Thông tin học tập", "teal", () => goTo("/kid-dashboard")],
   ] : [
     ["login", LogIn, "Đăng nhập", "sky", onUserLogin],
     ["play", Play, "Chơi ngay", "orange", handleRandomPlay],
     ["code", Ticket, "Nhập mã", "pink", () => setShowCodeModal(true)],
-    ["cats", LayoutGrid, "Danh mục", "teal", () => goTo("/categories")],
+    ["info", School, "Thông tin học tập", "teal", () => goTo("/categories")],
     ["store", Star, "Cửa hàng", "amber", () => goTo("/store")],
     ["offline", Sparkles, "Thư giãn", "violet", () => scrollTo("offline-section")],
     ["subjects", BookOpen, "Môn học", "green", () => scrollTo("subjects-section")],

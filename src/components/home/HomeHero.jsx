@@ -1,6 +1,6 @@
 import {
-  Backpack, BookOpen, Bot, ChevronRight, Flame, Gift, LogIn, Play,
-  Sparkles, Star, Target, Ticket, Trophy,
+  Award, Backpack, BookOpen, Bot, ChevronRight, Flame, Gift, Layers,
+  Lightbulb, LogIn, Play, Sparkles, Star, Target, Ticket, Trophy, Zap,
 } from "lucide-react";
 import HomeCharacter from "./HomeCharacter.jsx";
 import PlayButton from "./PlayButton.jsx";
@@ -95,6 +95,20 @@ export default function HomeHero({
               <ChevronRight aria-hidden="true" />
             </button>
           )}
+
+          <nav className="gq-academy-quick" aria-label="Khám phá nhanh">
+            {[
+              [Lightbulb, "Kiến thức mỗi ngày", "sky", () => goTo("/lessons")],
+              [Zap, "Thử thách nhanh", "amber", () => goTo("/events")],
+              [Layers, "Bộ sưu tập", "violet", requireLogin("/store")],
+              [Award, "Thành tích học tập", "pink", requireLogin("/my-coins")],
+            ].map(([Icon, label, tint, onClick]) => (
+              <button key={label} type="button" className={`gq-academy-quick__item gq-academy-quick__item--${tint}`} onClick={onClick}>
+                <span aria-hidden="true"><Icon /></span>
+                <b>{label}</b>
+              </button>
+            ))}
+          </nav>
         </div>
 
         <div className="gq-academy__center">

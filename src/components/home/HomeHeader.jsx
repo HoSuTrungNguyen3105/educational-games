@@ -1,6 +1,6 @@
 import {
   BookOpen, ChevronDown, Coins, House, LayoutDashboard,
-  Settings, Star, Users,
+  Settings, Star,
 } from "lucide-react";
 import { IconUser, ThemeToggle } from "../ui";
 import { canAccessDashboard } from "../../config/roles.js";
@@ -23,12 +23,12 @@ export default function HomeHeader({
 }) {
   const user = userAuth?.user;
   const requireLogin = (path) => () => (user ? goTo(path) : onUserLogin());
-  /* Nav pill giữa header theo ảnh mẫu học viện 23/12. Tìm kiếm chuyển
+  /* Nav pill giữa header 3 mục Trang chủ/Học tập/Cài đặt (Nguyên 23/12
+   * bỏ tab Bạn bè, chức năng bạn bè vẫn ở Menu). Tìm kiếm chuyển
    * xuống thanh riêng dưới khung cảnh (vẫn đủ chức năng). */
   const nav = [
     { key: "home", icon: House, label: "Trang chủ", active: true, onClick: () => window.scrollTo({ top: 0, behavior: "smooth" }) },
     { key: "learn", icon: BookOpen, label: "Học tập", onClick: requireLogin("/lessons") },
-    { key: "friends", icon: Users, label: "Bạn bè", onClick: requireLogin("/find-friends") },
     { key: "settings", icon: Settings, label: "Cài đặt", onClick: openMenu },
   ];
   return (
