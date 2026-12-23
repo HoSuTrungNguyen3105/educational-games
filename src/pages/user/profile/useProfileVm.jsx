@@ -184,9 +184,15 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
   };
   const kidGender = useKidSettings().gender;
   const outfit = useMemo(() => {
-    const base = resolveOutfit(profile?.avatar, petLook, { serverIsTruth: Boolean(profile) });
+    /* profileLoaded: /auth/me đã trả lời — avatar trống là chưa chọn,
+     * không lùi về cache máy (Rider cũ). Chưa nạp xong thì outfitReady
+     * giữ skeleton; API lỗi (profileFailed) mới fallback cache. */
+    const base = resolveOutfit(profile?.avatar, petLook, {
+      serverIsTruth: Boolean(profile),
+      ignoreLocalAvatar: profileLoaded,
+    });
     return { avatar: outfitPatch.avatar ?? base.avatar, pet: outfitPatch.pet ?? base.pet };
-  }, [outfitPatch, profile?.avatar, petLook, kidGender]);
+  }, [outfitPatch, profile?.avatar, petLook, kidGender, profileLoaded]);
 
   /** Modal tùy chỉnh gửi lên hồ sơ rồi cập nhật ngay phần hiển thị. */
   const handleSaveOutfit = useCallback(async (kind, value) => {
@@ -525,6 +531,6 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
     vm, profile, profileReady, profileLoaded, profileFailed, showLoading, error,
     fgToast, clearFgToast: () => setFgToast(null),
     showIosGuide, setShowIosGuide,
-    customizer, setCustomizer, outfit, handleSaveOutfit,
+    customizer, setCustomizer, outfit, outfitReady, handleSaveOutfit,
   };
 }
