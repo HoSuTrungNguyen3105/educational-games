@@ -1,5 +1,6 @@
 import { systemService } from "../services/api.js";
 import { normalizeHomeBackground } from "./homeBackgrounds.js";
+import { ANIME_THEME_DEFAULT, normalizeAnimeTheme } from "./animeTheme.js";
 
 /**
  * siteConfig — bộ nhớ đệm cấu hình công khai của hệ thống (tên trang, logo,
@@ -24,6 +25,7 @@ const FALLBACK = {
     parentBannerSubtitle: "", parentBannerLinkUrl: "", registrationOpen: true, homeBackground: "school",
   },
   maintenance: { enabled: false, message: "", until: "" },
+  animeTheme: { ...ANIME_THEME_DEFAULT },
 };
 
 let state = FALLBACK;
@@ -67,6 +69,7 @@ function normalize(cfg) {
       message: String(mt.message || ""),
       until: String(mt.until || ""),
     },
+    animeTheme: normalizeAnimeTheme(cfg.animeTheme),
   };
 }
 
@@ -94,6 +97,25 @@ function applyBranding({ site }) {
   touch.rel = "apple-touch-icon";
   touch.href = site.faviconUrl;
   document.head.appendChild(touch);
+}
+
+/**
+ * Áp Anime Theme admin đã lưu lên web: đặt biến CSS + cờ data-* trên <html>
+ * để trang chủ (home-gq.css) và SystemToast cùng đọc. Tắt theme thì gỡ cờ,
+ * giao diện trở về đúng bản gốc.
+ */
+function applyAnimeTheme({ animeTheme }) {
+  if (typeof document === "undefined") return;
+  const root = document.documentElement;
+  const t = normalizeAnimeTheme(animeTheme);
+  root.dataset.animeHome = t.enabled && t.applyHome ? "1" : "0";
+  root.dataset.animeToast = t.enabled && t.applyToast ? "1" : "0";
+  root.style.setProperty("--edu-anime-hue", `${t.hue}deg`);
+  root.style.setProperty("--edu-anime-hue-num", String(t.hue));
+  root.style.setProperty("--edu-anime-sat", String(t.sat));
+  root.style.setProperty("--edu-anime-light", String(t.light));
+  root.style.setProperty("--edu-anime-contrast", String(t.contrast));
+  root.style.setProperty("--edu-anime-speed", String(t.speed));
 }
 
 function emit() {
@@ -127,6 +149,7 @@ export function loadSiteConfig({ force = false, maxAgeMs = 0 } = {}) {
       loadedAt = Date.now();
       state = normalize(cfg);
       applyBranding(state);
+      applyAnimeTheme(state);
       emit();
       return state;
     })

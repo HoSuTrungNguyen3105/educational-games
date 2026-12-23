@@ -171,6 +171,21 @@ export const DEFAULTS = {
     sidebarColor: "",
     bodyColor: "",
   },
+  // Anime Theme áp dụng thật cho web: admin có anime_theme.view chỉnh token
+  // ở Cài đặt/Anime Theme Studio, lưu tại đây; public-config trả cho client
+  // để trang chủ + thông báo hệ thống nhận cùng bộ màu/tốc độ. Mặc định TẮT
+  // để web giữ nguyên giao diện cho tới khi admin chủ động bật.
+  animeTheme: {
+    enabled: false,
+    applyHome: true,
+    applyToast: true,
+    preset: "goc",
+    hue: 0,
+    sat: 1,
+    light: 1,
+    contrast: 1,
+    speed: 1,
+  },
 };
 
 /** Đọc 1 khoá theo đường dẫn "a.b" từ object. */
@@ -274,6 +289,19 @@ function coerce(path, value) {
   // Màu giao diện dashboard: chỉ "" (mặc định) hoặc hex #RRGGBB. Ngoài hai
   // dạng này (tên màu, rgb(), url()…) đều về "" để giá trị đi thẳng vào
   // CSS var ở frontend mà không thành lỗ hổng chèn CSS.
+  if (path.startsWith("animeTheme.") && path !== "animeTheme.preset"
+      && !["animeTheme.enabled", "animeTheme.applyHome", "animeTheme.applyToast"].includes(path)) {
+    const ranges = {
+      "animeTheme.hue": [-180, 180, 0],
+      "animeTheme.sat": [0, 2, 1],
+      "animeTheme.light": [0.5, 1.5, 1],
+      "animeTheme.contrast": [0.7, 1.6, 1],
+      "animeTheme.speed": [0.25, 3, 1],
+    };
+    const [min, max, fallback] = ranges[path] || [0, 1, 0];
+    const n = Number(value);
+    return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n * 100) / 100)) : fallback;
+  }
   if (path.startsWith("appearance.")) {
     const s = value == null ? "" : String(value).trim();
     return /^#[0-9a-fA-F]{6}$/.test(s) ? s : "";
@@ -452,6 +480,21 @@ export async function updateConfig(patch, actor = null) {
       throw err;
     }
   }
+  // Anime Theme chỉ admin có anime_theme.view mới được lưu/áp dụng lên web,
+  // kể cả khi client khác cố gửi patch thẳng qua API cấu hình.
+  const touchesAnimeTheme = Object.keys(patch || {}).some(
+    (k) => k === "animeTheme" || k.startsWith("animeTheme."),
+  );
+  if (touchesAnimeTheme) {
+    const permissions = actor?.role
+      ? await getRolePermissionsCached(actor.role).catch(() => [])
+      : [];
+    if (actor?.role !== "admin" || (!permissions.includes("anime_theme.view") && !permissions.includes("*"))) {
+      const err = new Error("Bạn chưa có quyền anime_theme.view để áp dụng Anime Theme lên web");
+      err.status = 403;
+      throw err;
+    }
+  }
   const { next, changed, ignored } = mergeConfig(current, patch);
   if (!changed.length) return { config: next, changed, ignored, updated: false };
 
@@ -502,6 +545,17 @@ export async function getPublicConfig() {
       homeBackground: normalizeHomeBackground(c.site.homeBackground) || "school",
     },
     maintenance: c.maintenance,
+    animeTheme: {
+      enabled: c.animeTheme?.enabled === true,
+      applyHome: c.animeTheme?.applyHome !== false,
+      applyToast: c.animeTheme?.applyToast !== false,
+      preset: c.animeTheme?.preset || "goc",
+      hue: Number.isFinite(Number(c.animeTheme?.hue)) ? Number(c.animeTheme.hue) : 0,
+      sat: Number.isFinite(Number(c.animeTheme?.sat)) ? Number(c.animeTheme.sat) : 1,
+      light: Number.isFinite(Number(c.animeTheme?.light)) ? Number(c.animeTheme.light) : 1,
+      contrast: Number.isFinite(Number(c.animeTheme?.contrast)) ? Number(c.animeTheme.contrast) : 1,
+      speed: Number.isFinite(Number(c.animeTheme?.speed)) ? Number(c.animeTheme.speed) : 1,
+    },
   };
 }
 

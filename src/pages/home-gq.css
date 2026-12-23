@@ -3610,3 +3610,43 @@
   .gq-academy__center .gq-play--go .gq-play__lbl { font-size: 13px; }
   .gq-academy-quick__item b { font-size: 11.5px; }
 }
+
+/* Đuôi manga desktop: bản cũ dùng 2 tam giác border xoay 42° nên mép trắng
+   lệch khỏi mép viền, nhìn như mũi tên gãy. Thay bằng 2 lớp clip-path cùng
+   một dáng đuôi cong nhọn: lớp ngoài màu viền, lớp trong trắng nhỏ hơn và
+   lấn vào thân bong bóng để mở miệng đuôi liền mạch. */
+@media (min-width: 821px) {
+  .gq-academy-hello.gq-manga-bubble::before,
+  .gq-academy-hello.gq-manga-bubble::after {
+    border: 0;
+    transform: none;
+    clip-path: polygon(0 4%, 100% 82%, 22% 96%, 6% 46%);
+  }
+  .gq-academy-hello.gq-manga-bubble::before {
+    right: -34px; bottom: 6px; z-index: -1;
+    width: 44px; height: 36px;
+    background: #16305e;
+  }
+  .gq-academy-hello.gq-manga-bubble::after {
+    right: -25px; bottom: 10px; z-index: 1;
+    width: 35px; height: 27px;
+    background: #fff;
+  }
+}
+
+/* Anime Theme admin áp dụng lên trang chủ (system_config.animeTheme qua
+   public-config → siteConfig đặt data-anime-home + biến --edu-anime-*).
+   Chỉ lọc khu hero desktop/mobile, không lọc cả trang để menu/modal cố định
+   không đổi hệ toạ độ. */
+html[data-anime-home="1"] .gq-academy,
+html[data-anime-home="1"] .gq-mxmas {
+  filter:
+    hue-rotate(var(--edu-anime-hue, 0deg))
+    saturate(var(--edu-anime-sat, 1))
+    brightness(var(--edu-anime-light, 1))
+    contrast(var(--edu-anime-contrast, 1));
+}
+html[data-anime-home="1"] .gq-academy__center .gq-hero__mascot,
+html[data-anime-home="1"] .gq-mxmas__mascot {
+  animation-duration: calc(3.2s * var(--edu-anime-speed, 1));
+}
