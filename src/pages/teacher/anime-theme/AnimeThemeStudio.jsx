@@ -183,7 +183,7 @@ export default function AnimeThemeStudio() {
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState('all');
   const [active, setActive] = useState(null);
-  const [applyWeb, setApplyWeb] = useState({ enabled: false, applyHome: true, applyToast: true });
+  const [applyWeb, setApplyWeb] = useState({ enabled: false, applyHome: true, applyToast: true, loadingStyle: 'current' });
   const [applyStatus, setApplyStatus] = useState('');
 
   useEffect(() => {
@@ -198,7 +198,7 @@ export default function AnimeThemeStudio() {
       .then((cfg) => {
         if (!alive || !cfg?.animeTheme) return;
         const saved = normalizeAnimeTheme(cfg.animeTheme);
-        setApplyWeb({ enabled: saved.enabled, applyHome: saved.applyHome, applyToast: saved.applyToast });
+        setApplyWeb({ enabled: saved.enabled, applyHome: saved.applyHome, applyToast: saved.applyToast, loadingStyle: saved.loadingStyle });
         if (saved.enabled) setTheme(animeThemeToTokens(saved));
       })
       .catch(() => { /* chưa đọc được cấu hình thì giữ bản nháp local */ });

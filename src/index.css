@@ -579,3 +579,17 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible){ outline: none; }
   .certificate-print .certificate-desc { font-size: 12.5pt !important; max-width: 170mm !important; }
   .certificate-print .certificate-footer { font-size: 10.5pt !important; }
 }
+
+/* Loading ban đầu kiểu Vòng triệu hồi Anime Theme (admin chọn ở Cài đặt). */
+.wake-summon{position:relative;width:190px;height:190px;display:grid;place-items:center}
+.wake-summon__runes{position:absolute;width:170px;height:170px;animation:wake-summon-spin calc(var(--summon-speed,1)*9s) linear infinite}
+.wake-summon__runes circle{fill:none;stroke:hsl(var(--summon-hue,257) calc(100%*var(--summon-sat,1)) calc(77%*var(--summon-light,1)));stroke-opacity:.4;stroke-width:1;stroke-dasharray:2 7}
+.wake-summon__arc{position:absolute;width:122px;height:122px;border-radius:50%;border:2px solid transparent;border-top-color:hsl(calc(var(--summon-hue,257) - 5) calc(95%*var(--summon-sat,1)) calc(85%*var(--summon-light,1)));border-right-color:hsl(calc(var(--summon-hue,257) + 5) calc(83%*var(--summon-sat,1)) calc(58%*var(--summon-light,1))/.65);animation:wake-summon-spin calc(var(--summon-speed,1)*1.5s) cubic-bezier(.5,.1,.3,.9) infinite;filter:drop-shadow(0 0 9px hsl(calc(var(--summon-hue,257) + 5) calc(83%*var(--summon-sat,1)) calc(58%*var(--summon-light,1))))}
+.wake-summon__arc--rev{width:88px;height:88px;border-top-color:hsl(calc(var(--summon-hue,257) - 70) calc(92%*var(--summon-sat,1)) calc(69%*var(--summon-light,1)));border-right-color:hsl(calc(var(--summon-hue,257) - 65) calc(91%*var(--summon-sat,1)) calc(36%*var(--summon-light,1))/.55);animation-duration:calc(var(--summon-speed,1)*2.1s);animation-direction:reverse}
+.wake-summon__core{position:absolute;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle,#fff,hsl(calc(var(--summon-hue,257) - 2) calc(92%*var(--summon-sat,1)) calc(76%*var(--summon-light,1))) 55%,hsl(calc(var(--summon-hue,257) + 7) calc(67%*var(--summon-sat,1)) calc(35%*var(--summon-light,1))));box-shadow:0 0 28px hsl(calc(var(--summon-hue,257) - 2) calc(92%*var(--summon-sat,1)) calc(76%*var(--summon-light,1))/.7);animation:wake-summon-core calc(var(--summon-speed,1)*1.9s) ease-in-out infinite}
+.wake-summon__star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 8px hsl(calc(var(--summon-hue,257) - 3) calc(100%*var(--summon-sat,1)) calc(85%*var(--summon-light,1)));animation:wake-summon-star calc(var(--summon-speed,1)*2.6s) ease-in-out infinite}
+.wake-summon__label{position:absolute;bottom:0;font-size:9.5px;font-weight:600;letter-spacing:3px;color:hsl(calc(var(--summon-hue,257) - 7) calc(70%*var(--summon-sat,1)) calc(78%*var(--summon-light,1)));animation:wake-dot 1.8s steps(2,end) infinite}
+@keyframes wake-summon-spin{to{rotate:360deg}}
+@keyframes wake-summon-core{0%,100%{scale:.85}50%{scale:1.16}}
+@keyframes wake-summon-star{0%,100%{opacity:.1;scale:.6}50%{opacity:1;scale:1.4}}
+@media (prefers-reduced-motion:reduce){.wake-summon__runes,.wake-summon__arc,.wake-summon__core,.wake-summon__star,.wake-summon__label{animation:none!important}}
