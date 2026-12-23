@@ -276,6 +276,26 @@ export async function chat({ message, subject, topic, conversationId, history = 
 }
 
 /**
+ * Lịch sử hội thoại AI Gia Sư của CHÍNH tài khoản đang đăng nhập
+ * (backend lọc theo token, không nhận userId từ client).
+ * @returns {Promise<Array<{id:string,title:string,count:number,updatedAt:string}>>}
+ */
+export async function listAiConversations() {
+  const json = await aiFetch("/api/ai/conversations", { method: "GET", timeoutMs: 30_000 });
+  return Array.isArray(json?.items) ? json.items : [];
+}
+
+/** Mở lại một hội thoại cũ: messages [{role, content, sources?, createdAt}]. */
+export async function getAiConversation(id) {
+  return aiFetch(`/api/ai/conversations/${encodeURIComponent(id)}`, { method: "GET", timeoutMs: 30_000 });
+}
+
+/** Xoá một hội thoại của chính mình khỏi lịch sử. */
+export async function deleteAiConversation(id) {
+  return aiFetch(`/api/ai/conversations/${encodeURIComponent(id)}`, { method: "DELETE", timeoutMs: 30_000 });
+}
+
+/**
  * Kiểm thử Gia sư AI ở trang AI Studio (Tab "Kiểm thử RAG") — CHỈ giáo
  * viên/admin. Gửi kèm `config` là BẢN NHÁP của Tab Cấu hình (chưa lưu ở
  * đâu) để backend thử đúng cấu hình đó trên pipeline chat thật: truy

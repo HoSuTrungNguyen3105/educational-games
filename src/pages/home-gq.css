@@ -189,7 +189,7 @@
   height: 42px;
   padding: 0 16px;
   border-radius: 999px;
-  border: 2px dashed rgba(255, 255, 255, 0.85);
+  border: 2px solid rgba(255, 255, 255, 0.85);
   cursor: pointer;
   white-space: nowrap;
   font-size: 13px;
@@ -3115,6 +3115,7 @@
     backdrop-filter: blur(8px);
   }
   .gq-topnav__item {
+    position: relative;
     display: inline-flex; align-items: center; gap: 7px; border: 0; cursor: pointer;
     padding: 10px 16px; border-radius: 999px; background: transparent; color: #fff;
     font: inherit; font-size: 14.5px; font-weight: 800; white-space: nowrap;
@@ -3197,15 +3198,16 @@
 
   .gq-academy__center {
     position: relative; min-height: 430px; display: flex; align-items: flex-end; justify-content: center;
+    gap: clamp(28px, 4vw, 72px);
   }
   .gq-academy__center .gq-hero__art { align-self: flex-end; margin-bottom: 74px; }
   .gq-academy__center .gq-hero__mascot {
-    width: clamp(250px,25vw,370px); margin: 0 -34px 0 0;
+    width: clamp(230px,23vw,340px); margin: 0;
     filter: drop-shadow(0 24px 28px rgba(22,48,94,.28));
   }
   .gq-academy__center .gq-hero__char {
-    width: clamp(190px,18vw,262px); height: clamp(230px,22vw,308px);
-    margin: 0 0 74px -24px;
+    width: clamp(180px,16.5vw,242px); height: clamp(218px,20vw,286px);
+    margin: 0 0 74px 0;
   }
   .gq-academy__center .gq-hero__playbar {
     position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
@@ -3439,6 +3441,9 @@
   .gq-topnav__item { padding: 9px 13px; font-size: 13.5px; }
   .gq-topnav__item svg { display: block; width: 17px; height: 17px; }
   .gq-academy__grid { grid-template-columns: minmax(238px,300px) minmax(330px,1fr) minmax(238px,300px); gap: 16px; }
+  .gq-academy__center { gap: 20px; }
+  .gq-academy__center .gq-hero__mascot { width: 205px; }
+  .gq-academy__center .gq-hero__char { width: 158px; height: 190px; }
   .gq-academy__center .gq-hero__playbar { width: 100%; gap: 8px; }
   .gq-academy__center .gq-play { gap: 5px; padding: 6px 8px 6px 6px; }
   .gq-academy__center .gq-play__ico,

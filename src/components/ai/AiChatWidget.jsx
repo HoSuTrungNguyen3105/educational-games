@@ -15,7 +15,7 @@
 //  - Không bao giờ hiển thị OLLAMA_KEY hay chi tiết lỗi kỹ thuật.
 
 import { useEffect, useRef, useState } from "react";
-import { API_BASE } from "../../services/api.js";
+import { API_BASE, uid } from "../../services/api.js";
 import { chat } from "../../services/aiApi.js";
 import { markAiFailed, markAiReady, useAiAvailability } from "../../hooks/useAiAvailability.js";
 import { formatTokenCount, useAiCreditStatus } from "../../hooks/useAiCreditStatus.js";
@@ -213,7 +213,7 @@ export default function AiChatWidget({ subject, topic, title = "Trợ lý AI" })
   // Lượt gửi gần nhất bị lỗi (kèm đúng history đã dùng) để nút "Thử lại" gửi
   // lại NGUYÊN lượt đó — không thêm tin user trùng vào lịch sử.
   const [lastFailed, setLastFailed] = useState(null);
-  const [conversationId, setConversationId] = useState(null);
+  const [conversationId, setConversationId] = useState(() => uid("conv"));
   const abortRef = useRef(null);
   const bottomRef = useRef(null);
   const inputRef = useRef(null);
@@ -297,7 +297,7 @@ export default function AiChatWidget({ subject, topic, title = "Trợ lý AI" })
         history,
         signal: ctrl.signal,
       });
-      setConversationId(res.conversationId || null);
+      if (res.conversationId) setConversationId(res.conversationId);
       setMessages((prev) => [...prev, {
         role: "assistant",
         content: res.answer,
@@ -364,7 +364,7 @@ export default function AiChatWidget({ subject, topic, title = "Trợ lý AI" })
     setHint(null);
     setLastFailed(null);
     setBusy(false);
-    setConversationId(null);
+    setConversationId(uid("conv"));
   }
 
   // Câu hỏi liên quan hiện sau mỗi câu trả lời của AI: chọn nhóm theo từ

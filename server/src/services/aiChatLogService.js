@@ -218,3 +218,83 @@ export async function deleteChatLogs(f = {}) {
   const res = await getCollection(COLLECTION).deleteMany(filter);
   return res.deletedCount || 0;
 }
+
+// ── Lịch sử hội thoại của CHÍNH người dùng (trang AI Gia Sư) ─────────
+// Gom ai_chat_logs theo conversationId của đúng userId trong token.
+// Lượt cũ chưa có conversationId (trước khi client tự sinh id) hiện
+// thành hội thoại 1 lượt với id "log:<id bản ghi>" để vẫn mở/xoá được.
+// kind="playground" (kiểm thử AI Studio) không thuộc lịch sử cá nhân.
+
+const ownFilter = (userId) => ({
+  userId: String(userId),
+  kind: { $in: ["chat", "admin_query"] },
+});
+
+const convKey = (row) => row.conversationId || `log:${row.id}`;
+
+/** Danh sách hội thoại của một tài khoản, mới nhất trước. */
+export async function listUserConversations(userId) {
+  const rows = await getCollection(COLLECTION)
+    .find(ownFilter(userId))
+    .sort({ createdAt: -1 })
+    .limit(500)
+    .toArray();
+  const byId = new Map();
+  for (const row of rows) {
+    const id = convKey(row);
+    const cur = byId.get(id);
+    if (!cur) {
+      byId.set(id, {
+        id,
+        title: String(row.question || "").trim().slice(0, 80) || "Cuộc trò chuyện",
+        count: 1,
+        updatedAt: row.createdAt,
+        firstAt: row.createdAt,
+      });
+    } else {
+      cur.count += 1;
+      // rows mới→cũ: bản ghi cuối cùng gặp là câu hỏi ĐẦU TIÊN của hội thoại.
+      cur.title = String(row.question || "").trim().slice(0, 80) || cur.title;
+      cur.firstAt = row.createdAt;
+    }
+  }
+  return [...byId.values()]
+    .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))
+    .slice(0, 100);
+}
+
+function ownConvFilter(userId, convId) {
+  const id = String(convId || "").slice(0, 80);
+  return id.startsWith("log:")
+    ? { ...ownFilter(userId), id: id.slice(4) }
+    : { ...ownFilter(userId), conversationId: id };
+}
+
+/** Toàn bộ tin nhắn một hội thoại của chính tài khoản (cũ → mới). */
+export async function getUserConversation(userId, convId) {
+  const rows = await getCollection(COLLECTION)
+    .find(ownConvFilter(userId, convId))
+    .sort({ createdAt: 1 })
+    .limit(200)
+    .toArray();
+  if (!rows.length) return null;
+  return {
+    id: convKey(rows[0]),
+    title: String(rows[0].question || "").trim().slice(0, 80) || "Cuộc trò chuyện",
+    messages: rows.flatMap((r) => [
+      { role: "user", content: r.question, createdAt: r.createdAt },
+      {
+        role: "assistant",
+        content: r.answer,
+        sources: Array.isArray(r.sources) ? r.sources : [],
+        createdAt: r.createdAt,
+      },
+    ]),
+  };
+}
+
+/** Xoá một hội thoại của chính tài khoản. Trả số bản ghi đã xoá. */
+export async function deleteUserConversation(userId, convId) {
+  const res = await getCollection(COLLECTION).deleteMany(ownConvFilter(userId, convId));
+  return res.deletedCount || 0;
+}

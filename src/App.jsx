@@ -87,6 +87,7 @@ const AchievementsPage = lazy(() => import("./pages/user/AchievementsPage.jsx"))
 const WrongAnswersPage = lazy(() => import("./pages/user/WrongAnswersPage.jsx"));
 const RemindersPage = lazy(() => import("./pages/user/RemindersPage.jsx"));
 const AiLearningAnalysisPage = lazy(() => import("./pages/user/AiLearningAnalysisPage.jsx"));
+const AiTutorPage = lazy(() => import("./pages/user/AiTutorPage.jsx"));
 const KidDashboard = lazy(() => import("./pages/user/KidDashboard.jsx"));
 const MyCoins = lazy(() => import("./pages/user/MyCoins.jsx"));
 const FindFriendsScreen = lazy(() => import("./pages/user/FindFriendsScreen.jsx"));
@@ -404,6 +405,11 @@ function App() {
         </RouteShell>
       );
     },
+    // AI Gia Sư: trang chat riêng toàn màn hình (sidebar lịch sử theo
+    // tài khoản) — tự có header/nút về trang chủ nên không bọc RouteShell.
+    "ai-tutor": () => (
+      <AiTutorPage userAuth={userAuth} onUserLogin={() => setShowUserLogin(true)} />
+    ),
     "assignment-join": () => <AssignmentJoin userAuth={userAuth} />,
     "assignment-take": () => <AssignmentTake code={route.params?.code} />,
     "LearningPlatformWithAITutor":() => <LearningPlatformWithAITutor />,

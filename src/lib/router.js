@@ -151,6 +151,7 @@ const ROUTES = [
   { name: "schedule",     pattern: "/schedule" },
   { name: "attendance",   pattern: "/attendance" },
   { name: "ai-learning",  pattern: "/ai-learning" },
+  { name: "ai-tutor",     pattern: "/ai-tutor" },
   { name: "assignment-join", pattern: "/assignment" },
   { name: "assignment-take", pattern: "/assignment/:code" },
   // Trang Danh mục bài học & trò chơi: duyệt môn → chủ đề → game
