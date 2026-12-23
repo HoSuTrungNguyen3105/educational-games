@@ -25,32 +25,17 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import CharacterStage from "../character/CharacterStage.jsx";
 import PixelSprite from "../avatar/PixelSprite.jsx";
 import { pixelCharacterById } from "../../lib/pixelCharacters.js";
-import { resolveOutfit, outfitName, getDressUp, kidDefaultOutfit } from "../../lib/dressUpAvatar.js";
-import { userService } from "../../services/api.js";
+import { outfitName, getDressUp, kidDefaultOutfit } from "../../lib/dressUpAvatar.js";
+import useCurrentAvatarOutfit from "../../hooks/useCurrentAvatarOutfit.js";
 
 export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
   const user = userAuth?.user || null;
 
-  /* Avatar PHẢI lấy từ API hồ sơ thật /api/auth/me: phiên BFF
-   * (userAuth.user) không có field avatar, nên trước đây home rơi về
-   * cache localStorage cũ (Alien) trong khi Hồ sơ gọi API thật hiện
-   * Rider. Tải tươi bỏ cache mỗi lần vào home; lỗi mạng mới lùi về
-   * user.avatar nếu có. */
-  const [apiAvatar, setApiAvatar] = useState(undefined);
-  useEffect(() => {
-    if (!user) { setApiAvatar(undefined); return undefined; }
-    let cancelled = false;
-    userService.getProfile({ _noCache: true })
-      .then((profile) => { if (!cancelled) setApiAvatar(profile?.avatar ?? null); })
-      .catch(() => { if (!cancelled) setApiAvatar(null); });
-    return () => { cancelled = true; };
-  }, [user?.id]);
-  const saved = useMemo(
-    () => (user && apiAvatar !== undefined
-      ? resolveOutfit(apiAvatar ?? user.avatar, null, { serverIsTruth: true }).avatar.value
-      : null),
-    [user, apiAvatar],
-  );
+  /* Avatar lấy từ hook dùng chung: nạp tươi /api/auth/me, chờ API xong
+   * mới vẽ (phiên BFF không có avatar — đọc user.avatar là rơi về cache
+   * cũ, gốc vụ Home hiện Alien/Rider lệch Hồ sơ và trang Pet). */
+  const { avatarState, ready } = useCurrentAvatarOutfit();
+  const saved = user && ready ? avatarState : null;
   /* Nhân vật Bản 3 đã chọn (nếu có): hero hiện sprite nguyên bản. */
   const spriteId = saved?.pixelCharacter || null;
 

@@ -268,15 +268,20 @@ function api_overlays(clean) {
  */
 export function resolveOutfit(serverAvatar, serverPet, opts = {}) {
   return {
-    avatar: pickScope(SCOPE_AVATAR, serverAvatar, opts.serverIsTruth),
-    pet: pickScope(SCOPE_PET, serverPet, opts.serverIsTruth),
+    avatar: pickScope(SCOPE_AVATAR, serverAvatar, opts.serverIsTruth, opts.ignoreLocalAvatar),
+    pet: pickScope(SCOPE_PET, serverPet, opts.serverIsTruth, opts.ignoreLocalPet),
   };
 }
 
-function pickScope(scope, server, serverIsTruth = false) {
+function pickScope(scope, server, serverIsTruth = false, ignoreLocal = false) {
   const uid = currentOwner();
   const fallback = { value: sanitizeFor(scope, defaultsFor(scope)), updatedAt: null };
-  const local = readLocalOutfit(scope, uid);
+  /* ignoreLocal: nơi gọi ĐÃ nhận câu trả lời từ API (kể cả avatar trống =
+   * chưa chọn). Cache máy lúc này là dữ liệu cũ của lựa chọn trước —
+   * không được lùi về nó (gốc vụ chọn Phi hành gia mà trang Pet hiện
+   * Rider trong cache, Nguyên bắt 23/12/2026). Chỉ khi API lỗi nơi gọi
+   * mới bỏ cờ này để fallback cache. */
+  const local = ignoreLocal ? null : readLocalOutfit(scope, uid);
   const serverValue = server && typeof server === "object" ? sanitizeFor(scope, server) : null;
   const remote = serverValue ? { value: serverValue, updatedAt: server.updatedAt || null } : null;
 
