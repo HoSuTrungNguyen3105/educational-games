@@ -291,7 +291,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
       return;
     }
     setDraft(cfg.sanitize({ ...draft, [field]: id || null }));
-    if (kind === "avatar") setJumpKey((k) => k + 1);
+    setJumpKey((k) => k + 1);
   }
 
   /* Chọn nhân vật pixel (tab ⭐ Pixel): ghi vào field `pixelCharacter`
@@ -312,7 +312,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
       next[t.k] = pickOne(c.nullable ? [null, ...c.ids] : c.ids);
     }
     setDraft(cfg.sanitize(next));
-    if (kind === "avatar") setJumpKey((k) => k + 1);
+    setJumpKey((k) => k + 1);
   }
 
   function reset() {
@@ -339,7 +339,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
       // 2) đẩy lên hồ sơ
       await onSave(kind, finalDraft);
       setSaving(false);
-      if (kind === "avatar") setJumpKey((k) => k + 1);
+      setJumpKey((k) => k + 1);
       setMessage({ ok: true, text: "Đã lưu vào hồ sơ" });
       setTimeout(onClose, 650);
     } catch {
@@ -432,18 +432,24 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
             </div>
           ) : (
             <div
-              className="shrink-0 h-[30vh] sm:h-[36vh] md:h-auto md:w-[48%] md:max-w-lg flex items-center justify-center p-3 md:p-5 md:border-r md:border-black/10"
+              className="relative shrink-0 h-[30vh] sm:h-[36vh] md:h-auto md:w-[48%] md:max-w-lg flex items-center justify-center p-3 md:p-5 md:border-r md:border-black/10"
               style={{ background: "var(--bg)", borderBottom: "1px solid var(--line)" }}
             >
               {mode === "v3" || draft.pixelCharacter ? (
                 <SpriteStage character={draft.pixelCharacter || "cat"} />
               ) : (
-                <div
-                  className="eg-du w-full h-full"
-                  role="img"
-                  aria-label={cfg.title}
-                  dangerouslySetInnerHTML={{ __html: svg }}
-                />
+                <MovableSvgAvatar
+                  className="du-stage-movable h-full w-full"
+                  jumpSignal={jumpKey}
+                  controlsLabel="Điều khiển thú cưng"
+                >
+                  <div
+                    className="eg-du w-full h-full"
+                    role="img"
+                    aria-label={cfg.title}
+                    dangerouslySetInnerHTML={{ __html: svg }}
+                  />
+                </MovableSvgAvatar>
               )}
             </div>
           )}
@@ -695,6 +701,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
                   transition: transform 130ms ease, box-shadow 130ms ease, border-color 130ms ease;
                 }
                 .du-card:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(30,20,10,.14) !important; }
+                .du-card__pv svg { filter: drop-shadow(0 5px 5px rgba(60,35,15,.18)); }
                 .du-card__pv {
                   width: 100%;
                   aspect-ratio: 1 / 1;

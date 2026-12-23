@@ -59,6 +59,50 @@
     + '@keyframes egMxSway{0%,100%{transform:rotate(0deg)}50%{transform:rotate(1.6deg)}}'
     + '@media (prefers-reduced-motion: reduce){.egMxFlame,.egMxEyes,.egMxStar,.egMxGlow,.egMxSway{animation:none}}';
 
+  /* 2.5D: gradient/bóng/độ sâu + khớp chuyển động dùng chung sân khấu,
+   * thẻ chọn, trang Pet, home/profile và game. Catalog/mã lưu giữ nguyên. */
+  var PET_25D_CSS =
+    '.pet25-root{transform-box:fill-box;transform-origin:50% 100%;animation:pet25Breathe 2.9s ease-in-out infinite;will-change:transform}'
+    + '@keyframes pet25Breathe{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-1.4px) scale(1.006,1.014)}}'
+    + '.pet25-head{transform-box:fill-box;transform-origin:50% 92%;animation:pet25Head 3.7s ease-in-out infinite;will-change:transform}'
+    + '@keyframes pet25Head{0%,100%{transform:rotate(-1.35deg) translateY(0)}50%{transform:rotate(1.35deg) translateY(-1px)}}'
+    + '.pet25-tail{transform-box:fill-box;transform-origin:18% 88%;animation:pet25Tail 1.9s ease-in-out infinite;will-change:transform}'
+    + '@keyframes pet25Tail{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(3.2deg)}}'
+    + '.pet25-arm-l,.pet25-arm-r,.pet25-foot-l,.pet25-foot-r{transform-box:fill-box;will-change:transform}'
+    + '.pet25-arm-l{transform-origin:50% 12%;animation:pet25Arm 2.9s ease-in-out infinite}'
+    + '.pet25-arm-r{transform-origin:50% 12%;animation:pet25Arm 2.9s ease-in-out infinite reverse}'
+    + '@keyframes pet25Arm{0%,100%{transform:rotate(-2.4deg)}50%{transform:rotate(2.8deg)}}'
+    + '.pet25-eyes{transform-box:fill-box;transform-origin:center;animation:pet25Blink 4.8s infinite}'
+    + '@keyframes pet25Blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}'
+    + '.pet25-shadow{transform-box:fill-box;transform-origin:center;animation:pet25Shadow 2.9s ease-in-out infinite}'
+    + '@keyframes pet25Shadow{0%,100%{transform:scaleX(1);opacity:.9}50%{transform:scaleX(.94);opacity:.72}}'
+    + '.pet25-acc{transform-box:fill-box;transform-origin:50% 90%;animation:pet25Acc 2.9s ease-in-out infinite}'
+    + '@keyframes pet25Acc{0%,100%{transform:translateY(0)}50%{transform:translateY(-.8px)}}'
+    + '.pet25-glint{animation:pet25Glint 2.6s ease-in-out infinite alternate}'
+    + '@keyframes pet25Glint{from{opacity:.25}to{opacity:.85}}'
+    + '.av-state-walk .pet25-root{animation:pet25Walk .54s ease-in-out infinite}'
+    + '@keyframes pet25Walk{0%,100%{transform:translateY(0) rotate(-.7deg)}25%{transform:translateY(-4px) rotate(.7deg)}50%{transform:translateY(0) rotate(-.7deg)}75%{transform:translateY(-4px) rotate(.7deg)}}'
+    + '.av-state-walk .pet25-arm-l{animation-duration:.54s}.av-state-walk .pet25-arm-r{animation-duration:.54s}'
+    + '.av-state-walk .pet25-foot-l{animation:pet25Step .54s ease-in-out infinite}'
+    + '.av-state-walk .pet25-foot-r{animation:pet25Step .54s ease-in-out infinite reverse}'
+    + '@keyframes pet25Step{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.2px)}}'
+    + '.av-state-walk .pet25-tail{animation-duration:.72s}.av-state-walk .pet25-head{animation-duration:.54s}'
+    + '.av-state-jump .pet25-root{animation:pet25Jump .68s ease-in-out 1}'
+    + '@keyframes pet25Jump{0%,100%{transform:translateY(0) scale(1,1)}16%{transform:translateY(5px) scale(1.04,.94)}52%{transform:translateY(-34px) scale(.98,1.04)}78%{transform:translateY(2px) scale(1.03,.96)}}'
+    + '.av-state-jump .pet25-shadow{animation:pet25JumpShadow .68s ease-in-out 1}'
+    + '@keyframes pet25JumpShadow{0%,100%{transform:scaleX(1);opacity:.9}52%{transform:scaleX(.62);opacity:.45}}'
+    + '@media (prefers-reduced-motion: reduce){.pet25-root,.pet25-head,.pet25-tail,.pet25-arm-l,.pet25-arm-r,.pet25-foot-l,.pet25-foot-r,.pet25-eyes,.pet25-shadow,.pet25-acc,.pet25-glint{animation:none!important}}';
+
+  function shade(hex, amt) {
+    if (!hex || hex[0] !== '#' || hex.length < 4) return hex;
+    var h = hex.slice(1);
+    if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+    if (h.length !== 6) return hex;
+    var n = parseInt(h, 16), r = (n >> 16) + amt, g = ((n >> 8) & 255) + amt, b = (n & 255) + amt;
+    r = Math.max(0, Math.min(255, r)); g = Math.max(0, Math.min(255, g)); b = Math.max(0, Math.min(255, b));
+    return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+  }
+
   /** Sao 4 cánh kiểu lấp lánh, tâm tại (x, y), bán kính r. */
   function spark4(x, y, r, fill, cls, delay) {
     /* Vị trí nằm ở <g> bọc ngoài: class animation có transform riêng (scale/
@@ -333,11 +377,42 @@
     dracat:   { build: dracatPet,   pals: DRACAT_PALS }
   };
 
+  /* Tint cho loài thường: thay màu lông/bụng trong mọi lớp SVG, giữ
+   * điểm nhấn riêng (tai nâu, vằn mèo, mắt gấu trúc) để vẫn nhận ra loài. */
+  var PET_TINT_FUR = {
+    sea:    { c: '#7ec8f7', b: '#eaf7ff' },
+    galaxy: { c: '#b79ff2', b: '#f1eaff' },
+    rose:   { c: '#f7a8c8', b: '#fff0f6' },
+    mint:   { c: '#7fe3c0', b: '#eafff5' },
+    sunset: { c: '#ffb36b', b: '#fff3e0' }
+  };
+  function tintAnimal(a, tint) {
+    var t = PET_TINT_FUR[tint];
+    if (!a || !t) return a;
+    function swap(str) {
+      if (!str) return str;
+      return str.split(a.c).join(t.c).split(a.b).join(t.b);
+    }
+    var out = {}, k;
+    for (k in a) out[k] = a[k];
+    out.c = t.c; out.b = t.b;
+    if (out.arm && out.arm !== 'none') out.arm = shade(t.c, -28);
+    if (out.foot && out.foot !== 'none') out.foot = t.b;
+    out.ears = swap(a.ears); out.tail = swap(a.tail); out.extra = swap(a.extra);
+    return out;
+  }
+
   var _artCache = {};
-  /** Hình vẽ của một loài tại một tint (loài thường → bản tĩnh trong ANIMALS). */
+  /** Hình vẽ của một loài tại một tint (loài thường cũng đổi màu lông). */
   function petArt(animalKey, tint) {
     var M = MONSTER[animalKey];
-    if (!M) return ANIMALS[animalKey] || null;
+    if (!M) {
+      var base = ANIMALS[animalKey] || null;
+      if (!base || !tint) return base;
+      var ck = animalKey + '|' + tint;
+      if (!_artCache[ck]) _artCache[ck] = tintAnimal(base, tint);
+      return _artCache[ck];
+    }
     var key = animalKey + '|' + (tint || 'def');
     if (!_artCache[key]) _artCache[key] = M.build(monsterPal(M.pals, tint));
     return _artCache[key];
@@ -379,25 +454,27 @@
     pink: '#f48fb1', stripe: 'url(#egStPet)'
   };
 
+  /* Phụ kiện 2.5D: bóng đổ mềm, mặt sáng/tối và vệt glint. Gradient id
+   * dùng chung an toàn vì mọi bản sao đều khai báo cùng màu. */
   var PET_GLASSES = {
-    round: '<g fill="#fff" fill-opacity=".3" stroke="#333" stroke-width="3"><circle cx="80" cy="92" r="13"/><circle cx="120" cy="92" r="13"/></g><path d="M93 90Q100 85 107 90" stroke="#333" stroke-width="3" fill="none"/>',
-    square: '<g fill="#fff" fill-opacity=".3" stroke="#2f7fb5" stroke-width="3.5"><rect x="66" y="80" width="28" height="22" rx="5"/><rect x="106" y="80" width="28" height="22" rx="5"/></g><path d="M94 88h12" stroke="#2f7fb5" stroke-width="3.5"/>',
-    sun: '<g fill="#222"><rect x="65" y="81" width="30" height="21" rx="9"/><rect x="105" y="81" width="30" height="21" rx="9"/></g><path d="M95 86h10" stroke="#222" stroke-width="3"/><path d="M71 87l8-3M111 87l8-3" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>',
-    heart: '<g fill="#ff5d8f" stroke="#c2185b" stroke-width="2.5"><path d="M80 104C64 92 68 79 80 86 92 79 96 92 80 104Z"/><path d="M120 104C104 92 108 79 120 86 132 79 136 92 120 104Z"/></g>'
+    round: '<defs><radialGradient id="egPetLens" cx=".32" cy=".25" r=".9"><stop offset="0" stop-color="#ffffff" stop-opacity=".72"/><stop offset=".55" stop-color="#bfe9ff" stop-opacity=".28"/><stop offset="1" stop-color="#7cc7ee" stop-opacity=".42"/></radialGradient></defs><g fill="url(#egPetLens)" stroke="#2b2b36" stroke-width="3.4"><circle cx="80" cy="92" r="13.5"/><circle cx="120" cy="92" r="13.5"/></g><path d="M93 90Q100 85 107 90M66 88l-8-4M134 88l8-4" stroke="#2b2b36" stroke-width="3" stroke-linecap="round" fill="none"/><path class="pet25-glint" d="M72 84l7-5M112 84l7-5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>',
+    square: '<defs><linearGradient id="egPetLensSq" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".75"/><stop offset="1" stop-color="#8fd8ff" stop-opacity=".35"/></linearGradient></defs><g fill="url(#egPetLensSq)" stroke="#2477a8" stroke-width="3.8"><rect x="65" y="79" width="30" height="24" rx="6"/><rect x="105" y="79" width="30" height="24" rx="6"/></g><path d="M95 88h10M65 87l-8-4M135 87l8-4" stroke="#2477a8" stroke-width="3.4" stroke-linecap="round"/><path class="pet25-glint" d="M71 96l9-11M111 96l9-11" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>',
+    sun: '<defs><linearGradient id="egPetSun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a5c"/><stop offset=".45" stop-color="#171722"/><stop offset="1" stop-color="#05050a"/></linearGradient></defs><g fill="url(#egPetSun)" stroke="#05050a" stroke-width="2"><rect x="64" y="80" width="32" height="23" rx="10"/><rect x="104" y="80" width="32" height="23" rx="10"/></g><path d="M96 86h8" stroke="#171722" stroke-width="3.4"/><path class="pet25-glint" d="M70 96l10-11M110 96l10-11" stroke="#fff" stroke-width="2.8" stroke-linecap="round" opacity=".8"/>',
+    heart: '<defs><radialGradient id="egPetHeart" cx=".32" cy=".24" r=".95"><stop offset="0" stop-color="#ffb3cd"/><stop offset=".55" stop-color="#ff5d8f"/><stop offset="1" stop-color="#d81b60"/></radialGradient></defs><g fill="url(#egPetHeart)" stroke="#a4134f" stroke-width="2.6"><path d="M80 105C62 92 67 77 80 85 93 77 98 92 80 105Z"/><path d="M120 105C102 92 107 77 120 85 133 77 138 92 120 105Z"/></g><path d="M94 88q6-4 12 0" stroke="#a4134f" stroke-width="2.6" fill="none"/><ellipse class="pet25-glint" cx="73" cy="87" rx="4" ry="2.4" fill="#fff" transform="rotate(-24 73 87)"/><ellipse class="pet25-glint" cx="113" cy="87" rx="4" ry="2.4" fill="#fff" transform="rotate(-24 113 87)"/>'
   };
 
   var PET_HAT = {
-    party: '<path d="M80 50L100 6 120 50Z" fill="#ff7eb6"/><g fill="#fff"><circle cx="96" cy="34" r="3"/><circle cx="106" cy="26" r="3"/><circle cx="104" cy="42" r="3"/></g><circle cx="100" cy="6" r="6" fill="#ffd54f"/>',
-    crown: '<path d="M74 52L78 22 91 38 100 16 109 38 122 22 126 52Z" fill="#ffc929" stroke="#d99a00" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="40" r="4" fill="#ef5350"/>',
-    beanie: '<path d="M66 58Q68 18 100 18T134 58Z" fill="#4aa3df"/><rect x="64" y="50" width="72" height="12" rx="6" fill="#2f7fb5"/><circle cx="100" cy="16" r="8" fill="#fff"/>',
-    chef: '<path d="M72 56Q58 34 78 28 84 12 102 20 120 12 124 30 142 36 128 56Z" fill="#fff" stroke="#dcdce6" stroke-width="2.5"/><rect x="72" y="48" width="56" height="10" rx="4" fill="#fff" stroke="#dcdce6" stroke-width="2.5"/>',
-    flower: '<g transform="translate(130 50)"><g fill="#ff8fb3"><circle cx="0" cy="-9" r="7"/><circle cx="9" cy="-3" r="7"/><circle cx="6" cy="8" r="7"/><circle cx="-6" cy="8" r="7"/><circle cx="-9" cy="-3" r="7"/></g><circle r="5" fill="#ffd54f"/></g>'
+    party: '<defs><linearGradient id="egPetParty" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb3d1"/><stop offset=".55" stop-color="#ff7eb6"/><stop offset="1" stop-color="#e84a8f"/></linearGradient></defs><ellipse cx="100" cy="53" rx="24" ry="5" fill="#000" opacity=".12"/><path d="M79 52L100 5 121 52Z" fill="url(#egPetParty)" stroke="#d13d7d" stroke-width="1.6" stroke-linejoin="round"/><path d="M100 5L121 52H104Z" fill="#000" opacity=".08"/><g fill="#fff"><circle cx="95" cy="35" r="3.2"/><circle cx="107" cy="26" r="3.2"/><circle cx="105" cy="43" r="3.2"/><circle cx="88" cy="45" r="2.4"/></g><circle cx="100" cy="6" r="6.5" fill="#ffd54f" stroke="#e0a800" stroke-width="1.6"/><ellipse class="pet25-glint" cx="97.5" cy="3.8" rx="2.2" ry="1.4" fill="#fff"/>',
+    crown: '<defs><linearGradient id="egPetCrown" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe082"/><stop offset=".55" stop-color="#ffc929"/><stop offset="1" stop-color="#e89b00"/></linearGradient></defs><ellipse cx="100" cy="54" rx="27" ry="5" fill="#000" opacity=".12"/><path d="M73 53L77 20 91 38 100 14 109 38 123 20 127 53Z" fill="url(#egPetCrown)" stroke="#b97d00" stroke-width="2.6" stroke-linejoin="round"/><path d="M100 14l9 24 14-18-4 33H100Z" fill="#000" opacity=".07"/><rect x="73" y="45" width="54" height="8" rx="3" fill="#f5b800" stroke="#b97d00" stroke-width="1.6"/><circle cx="100" cy="40" r="4.4" fill="#ef5350" stroke="#b71c1c"/><circle cx="84" cy="49" r="2.6" fill="#4fc3f7"/><circle cx="116" cy="49" r="2.6" fill="#81c784"/><ellipse class="pet25-glint" cx="98" cy="38" rx="1.6" ry="1" fill="#fff"/>',
+    beanie: '<defs><linearGradient id="egPetBeanie" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd0ff"/><stop offset=".6" stop-color="#4aa3df"/><stop offset="1" stop-color="#2477a8"/></linearGradient></defs><ellipse cx="100" cy="62" rx="36" ry="5" fill="#000" opacity=".12"/><path d="M65 59Q67 17 100 17T135 59Z" fill="url(#egPetBeanie)"/><path d="M100 17q35 0 35 42h-18q2-30-17-42Z" fill="#000" opacity=".09"/><g stroke="#ffffff" stroke-width="2" opacity=".28"><path d="M82 24q-4 14-3 28M100 20v32M118 24q4 14 3 28"/></g><rect x="63" y="50" width="74" height="13" rx="6.5" fill="#2477a8"/><g stroke="#174f70" stroke-width="2" opacity=".45"><path d="M76 52v9M90 52v9M104 52v9M118 52v9"/></g><circle cx="100" cy="15" r="8.5" fill="#fff" stroke="#d7e6f2"/><ellipse class="pet25-glint" cx="96.5" cy="11.5" rx="2.6" ry="1.6" fill="#eaf6ff"/>',
+    chef: '<defs><radialGradient id="egPetChef" cx=".35" cy=".22" r=".95"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f4f6fb"/><stop offset="1" stop-color="#d9deea"/></radialGradient></defs><ellipse cx="100" cy="59" rx="30" ry="5" fill="#000" opacity=".1"/><path d="M71 57Q55 34 77 27 83 10 102 19 121 10 125 29 144 36 129 57Z" fill="url(#egPetChef)" stroke="#c8cede" stroke-width="2.4"/><path d="M102 19q19-9 23 10 19 7 4 28h-14q8-24-13-38Z" fill="#9aa7bd" opacity=".16"/><rect x="71" y="48" width="58" height="11" rx="4.5" fill="#fff" stroke="#c8cede" stroke-width="2.2"/><path d="M76 53.5h48" stroke="#dbe1ee" stroke-width="2"/>',
+    flower: '<defs><radialGradient id="egPetFlower" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ffc2d6"/><stop offset="1" stop-color="#ff6fa5"/></radialGradient></defs><g transform="translate(130 50)"><ellipse cx="2" cy="13" rx="15" ry="4" fill="#000" opacity=".12"/><g fill="url(#egPetFlower)" stroke="#e84a8f" stroke-width="1.2"><circle cx="0" cy="-10" r="7.5"/><circle cx="10" cy="-3" r="7.5"/><circle cx="6" cy="9" r="7.5"/><circle cx="-6" cy="9" r="7.5"/><circle cx="-10" cy="-3" r="7.5"/></g><circle r="5.6" fill="#ffd54f" stroke="#e0a800"/><ellipse class="pet25-glint" cx="-1.8" cy="-2" rx="1.8" ry="1.1" fill="#fff"/></g>'
   };
 
   var PET_NECK = {
-    bow: '<path d="M100 134L80 122V146ZM100 134L120 122V146Z" fill="#e8453c"/><circle cx="100" cy="134" r="5" fill="#b8271f"/>',
-    scarf: '<path d="M66 128Q100 148 134 128V142Q100 162 66 142Z" fill="#f5a623"/><path d="M112 148L124 174 108 177 101 152Z" fill="#e8921a"/>',
-    bell: '<path d="M68 128Q100 150 132 128" stroke="#e8453c" stroke-width="5" fill="none"/><circle cx="100" cy="146" r="8" fill="#ffc929" stroke="#d99a00" stroke-width="2"/><path d="M96 148h8" stroke="#d99a00" stroke-width="2"/>'
+    bow: '<defs><linearGradient id="egPetBow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset=".55" stop-color="#e8453c"/><stop offset="1" stop-color="#b71c1c"/></linearGradient></defs><ellipse cx="100" cy="149" rx="24" ry="4.5" fill="#000" opacity=".12"/><path d="M100 134L78 120V148ZM100 134L122 120V148Z" fill="url(#egPetBow)" stroke="#8e1414" stroke-width="1.6" stroke-linejoin="round"/><path d="M100 134l22-14v28Z" fill="#000" opacity=".1"/><path d="M84 127l10 7M116 127l-10 7" stroke="#ffb3ab" stroke-width="2" stroke-linecap="round"/><circle cx="100" cy="134" r="6" fill="#c62828" stroke="#8e1414"/><ellipse class="pet25-glint" cx="97.8" cy="131.5" rx="2" ry="1.2" fill="#fff"/>',
+    scarf: '<defs><linearGradient id="egPetScarf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffcf6b"/><stop offset=".6" stop-color="#f5a623"/><stop offset="1" stop-color="#d97c06"/></linearGradient></defs><path d="M65 127Q100 149 135 127V143Q100 164 65 143Z" fill="url(#egPetScarf)" stroke="#b85e04" stroke-width="1.6"/><path d="M100 140q35-2 35-13v16q-17 12-35 13Z" fill="#000" opacity=".08"/><path d="M112 148L126 176 108 179 100 152Z" fill="#e8921a" stroke="#b85e04" stroke-width="1.4"/><g stroke="#ffe0a3" stroke-width="2.4" stroke-linecap="round"><path d="M76 134q8 4 16 5M112 176l10-2"/></g>',
+    bell: '<defs><radialGradient id="egPetBell" cx=".32" cy=".24" r=".95"><stop offset="0" stop-color="#fff3b0"/><stop offset=".55" stop-color="#ffc929"/><stop offset="1" stop-color="#e89b00"/></radialGradient></defs><path d="M67 127Q100 151 133 127" stroke="#c62828" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M67 127Q100 151 133 127" stroke="#ff8a80" stroke-width="2" stroke-linecap="round" fill="none" opacity=".75"/><circle cx="100" cy="147" r="9" fill="url(#egPetBell)" stroke="#b97d00" stroke-width="2"/><path d="M93 150h14" stroke="#8a5a00" stroke-width="2.2" stroke-linecap="round"/><circle cx="100" cy="153" r="1.8" fill="#8a5a00"/><ellipse class="pet25-glint" cx="96.5" cy="142.5" rx="2.6" ry="1.6" fill="#fff"/>'
   };
 
   /** [key, label, map, viewBox] — key null nghĩa là dùng map trong options. */
@@ -434,37 +511,88 @@
     var a = petArt(animalKey, s && s.tint);
     if (!a) a = petArt(PET_DEFAULTS.animal, null);
     var arm = a.arm || a.c, foot = a.foot || a.b, ln = a.line || '#0000';
-    var shirt = s && s.shirt ? PET_SHIRT[s.shirt] : null;
-    var clip = nextId('egPetBody_');
+    var shirtId = s && s.shirt ? s.shirt : null;
+    var shirt = shirtId ? PET_SHIRT[shirtId] : null;
+    var clip = nextId('egPetBody_'), uid = nextId('egPet25_');
+    var bodyFill = a.c === 'none' ? 'none' : 'url(#' + uid + 'body)';
+    var headFill = a.c === 'none' ? 'none' : 'url(#' + uid + 'head)';
+    var bellyFill = a.b === 'none' ? 'none' : 'url(#' + uid + 'belly)';
+    var shirtFill = shirt && shirt[0] === '#' ? 'url(#' + uid + 'shirt)' : shirt;
 
     var o = '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + a.n + '">';
-    if (a.fxCss) o += '<style>' + a.fxCss + '</style>';
+    o += '<style>' + PET_25D_CSS + (a.fxCss || '') + '</style>';
     o += '<defs>'
       + '<pattern id="egStPet" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#fff"/><rect width="14" height="7" fill="#5aa9e6"/></pattern>'
+      + '<radialGradient id="' + uid + 'body" cx=".34" cy=".24" r=".95"><stop offset="0" stop-color="' + shade(a.c, 34) + '"/><stop offset=".58" stop-color="' + a.c + '"/><stop offset="1" stop-color="' + shade(a.c, -34) + '"/></radialGradient>'
+      + '<radialGradient id="' + uid + 'head" cx=".34" cy=".22" r=".95"><stop offset="0" stop-color="' + shade(a.c, 40) + '"/><stop offset=".6" stop-color="' + a.c + '"/><stop offset="1" stop-color="' + shade(a.c, -30) + '"/></radialGradient>'
+      + '<radialGradient id="' + uid + 'belly" cx=".38" cy=".25" r=".95"><stop offset="0" stop-color="' + shade(a.b, 24) + '"/><stop offset="1" stop-color="' + shade(a.b, -22) + '"/></radialGradient>'
+      + (shirt && shirt[0] === '#' ? '<linearGradient id="' + uid + 'shirt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + shade(shirt, 36) + '"/><stop offset=".58" stop-color="' + shirt + '"/><stop offset="1" stop-color="' + shade(shirt, -38) + '"/></linearGradient>' : '')
+      + '<radialGradient id="' + uid + 'shadow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3a2415" stop-opacity=".34"/><stop offset=".72" stop-color="#3a2415" stop-opacity=".16"/><stop offset="1" stop-color="#3a2415" stop-opacity="0"/></radialGradient>'
       + '<clipPath id="' + clip + '"><ellipse cx="100" cy="156" rx="38" ry="34"/></clipPath>'
       + (a.defs || '')
       + '</defs>';
-    o += '<ellipse cx="100" cy="192" rx="52" ry="7" fill="#0002"/>' + (a.tail || '');
-    o += '<g stroke="' + ln + '" stroke-width="2"><ellipse cx="64" cy="162" rx="11" ry="19" fill="' + arm + '" transform="rotate(10 64 162)"/><ellipse cx="136" cy="162" rx="11" ry="19" fill="' + arm + '" transform="rotate(-10 136 162)"/><ellipse cx="82" cy="190" rx="14" ry="8" fill="' + foot + '"/><ellipse cx="118" cy="190" rx="14" ry="8" fill="' + foot + '"/><ellipse cx="100" cy="156" rx="38" ry="34" fill="' + a.c + '"/></g><ellipse cx="100" cy="170" rx="22" ry="17" fill="' + a.b + '"/>';
+
+    o += '<ellipse class="pet25-shadow" cx="100" cy="192" rx="55" ry="8" fill="url(#' + uid + 'shadow)"/>';
+    o += '<g class="pet25-root">';
+    if (a.tail) o += '<g class="pet25-tail">' + a.tail + '</g>';
+
+    /* Thân 2.5D: tay/chân là khớp riêng, bụng gradient, bóng hông và
+     * vệt sáng ngực tạo khối; áo có cổ, nếp gấp, tay áo và bóng dưới. */
+    o += '<g class="pet25-body">';
+    if (arm !== 'none') {
+      o += '<g class="pet25-arm-l"><ellipse cx="64" cy="162" rx="11.5" ry="19.5" fill="' + shade(arm, -8) + '" stroke="' + ln + '" stroke-width="2" transform="rotate(10 64 162)"/><ellipse cx="60" cy="150" rx="4" ry="9" fill="#fff" opacity=".22" transform="rotate(10 60 150)"/></g>'
+        + '<g class="pet25-arm-r"><ellipse cx="136" cy="162" rx="11.5" ry="19.5" fill="' + shade(arm, -16) + '" stroke="' + ln + '" stroke-width="2" transform="rotate(-10 136 162)"/></g>';
+    }
+    if (foot !== 'none') {
+      o += '<g class="pet25-foot-l"><ellipse cx="82" cy="190" rx="14.5" ry="8.5" fill="' + shade(foot, -10) + '" stroke="' + ln + '" stroke-width="2"/><ellipse cx="77" cy="187" rx="5" ry="2.4" fill="#fff" opacity=".35"/></g>'
+        + '<g class="pet25-foot-r"><ellipse cx="118" cy="190" rx="14.5" ry="8.5" fill="' + shade(foot, -18) + '" stroke="' + ln + '" stroke-width="2"/></g>';
+    }
+    if (a.c !== 'none') {
+      o += '<ellipse cx="100" cy="156" rx="38" ry="34" fill="' + bodyFill + '" stroke="' + ln + '" stroke-width="2"/>'
+        + '<path d="M126 128Q142 156 126 184Q138 156 126 128Z" fill="#000" opacity=".09"/>'
+        + '<ellipse cx="78" cy="136" rx="13" ry="7" fill="#fff" opacity=".2" transform="rotate(-24 78 136)"/>';
+    }
+    if (a.b !== 'none') o += '<ellipse cx="100" cy="170" rx="22" ry="17" fill="' + bellyFill + '"/><ellipse cx="91" cy="160" rx="8" ry="4.5" fill="#fff" opacity=".32" transform="rotate(-18 91 160)"/>';
     if (a.bodyFx) o += a.bodyFx;
-    if (shirt) o += '<g clip-path="url(#' + clip + ')"><rect x="60" y="132" width="80" height="62" fill="' + shirt + '"/></g><ellipse cx="65" cy="148" rx="13" ry="11" fill="' + shirt + '" transform="rotate(10 65 148)"/><ellipse cx="135" cy="148" rx="13" ry="11" fill="' + shirt + '" transform="rotate(-10 135 148)"/><path d="M84 134Q100 146 116 134" stroke="#0002" stroke-width="3" fill="none"/>';
+    if (shirt) {
+      o += '<g clip-path="url(#' + clip + ')"><rect x="60" y="132" width="80" height="62" fill="' + shirtFill + '"/>'
+        + '<path d="M118 132h22v62h-22Q132 163 118 132Z" fill="#000" opacity=".1"/>'
+        + '<path d="M76 146q5 18 1 38M100 150v40M124 146q-5 18-1 38" stroke="#000" stroke-width="2" fill="none" opacity=".1"/>'
+        + '<ellipse cx="79" cy="143" rx="12" ry="6" fill="#fff" opacity=".22" transform="rotate(-18 79 143)"/></g>'
+        + '<ellipse cx="65" cy="148" rx="13.5" ry="11.5" fill="' + shirtFill + '" stroke="#0002" transform="rotate(10 65 148)"/>'
+        + '<ellipse cx="135" cy="148" rx="13.5" ry="11.5" fill="' + shirtFill + '" stroke="#0002" transform="rotate(-10 135 148)"/>'
+        + '<path d="M83 133Q100 147 117 133" stroke="#0003" stroke-width="4" fill="none" stroke-linecap="round"/>'
+        + '<path d="M86 134Q100 145 114 134" stroke="#fff" stroke-width="2" fill="none" opacity=".5" stroke-linecap="round"/>';
+    }
+    o += '</g>';
+
+    /* Đầu + tai + mặt + kính/mũ cùng một khớp: phụ kiện đi theo đầu,
+     * không lệch khi lắc/đi/nhảy. Cổ nằm ngoài khớp đầu. */
+    o += '<g class="pet25-head">';
     o += a.ears || '';
-    if (a.headSvg) o += a.headSvg;
-    else o += '<circle cx="100" cy="88" r="47" fill="' + a.c + '" stroke="' + ln + '" stroke-width="2"/>';
+    if (a.headSvg) {
+      o += a.headSvg;
+      o += '<ellipse cx="72" cy="52" rx="17" ry="8" fill="#fff" opacity=".16" transform="rotate(-22 72 52)"/>'
+        + '<path d="M137 62Q149 96 132 128Q146 96 137 62Z" fill="#000" opacity=".07"/>';
+    } else {
+      o += '<circle cx="100" cy="88" r="47" fill="' + headFill + '" stroke="' + ln + '" stroke-width="2"/>'
+        + '<path d="M132 55Q150 88 132 121Q144 88 132 55Z" fill="#000" opacity=".08"/>'
+        + '<ellipse cx="76" cy="58" rx="16" ry="8" fill="#fff" opacity=".3" transform="rotate(-24 76 58)"/>';
+    }
     o += (a.extra || '');
     if (a.faceSvg) o += a.faceSvg;
     else {
-      if (a.muz) o += '<ellipse cx="100" cy="106" rx="23" ry="16" fill="' + a.b + '"/>';
-      o += '<ellipse cx="68" cy="106" rx="8" ry="5" fill="#f9a0b5" opacity=".8"/><ellipse cx="132" cy="106" rx="8" ry="5" fill="#f9a0b5" opacity=".8"/>';
-      o += '<g fill="#3b2418"><circle cx="80" cy="92" r="7"/><circle cx="120" cy="92" r="7"/></g><g fill="#fff"><circle cx="78" cy="89.5" r="2.4"/><circle cx="118" cy="89.5" r="2.4"/></g>';
-      o += '<ellipse cx="100" cy="100" rx="5.5" ry="4" fill="' + (a.nose || '#f08aa0') + '"/><path d="M92 107Q96 113 100 107Q104 113 108 107" stroke="' + INK + '" stroke-width="2.2" stroke-linecap="round" fill="none"/>';
-      if (a.whisk) o += '<g stroke="#7a6a6a" stroke-width="1.5" stroke-linecap="round" opacity=".7"><path d="M62 104l-18-3M62 109l-18 3M138 104l18-3M138 109l18 3"/></g>';
+      if (a.muz) o += '<ellipse cx="100" cy="106" rx="23" ry="16" fill="' + bellyFill + '"/><ellipse cx="91" cy="99" rx="8" ry="4" fill="#fff" opacity=".35" transform="rotate(-16 91 99)"/>';
+      o += '<ellipse cx="68" cy="106" rx="8.5" ry="5.2" fill="#f58cab" opacity=".72"/><ellipse cx="132" cy="106" rx="8.5" ry="5.2" fill="#f58cab" opacity=".72"/>';
+      o += '<g class="pet25-eyes"><g fill="#2e1b12"><ellipse cx="80" cy="92" rx="7.2" ry="8"/><ellipse cx="120" cy="92" rx="7.2" ry="8"/></g><g fill="#fff"><circle cx="77.6" cy="88.8" r="2.5"/><circle cx="117.6" cy="88.8" r="2.5"/><circle cx="82.4" cy="95" r="1.15" opacity=".85"/><circle cx="122.4" cy="95" r="1.15" opacity=".85"/></g></g>';
+      o += '<ellipse cx="100" cy="100" rx="5.8" ry="4.2" fill="' + (a.nose || '#f08aa0') + '"/><ellipse cx="98.2" cy="98.6" rx="1.8" ry="1" fill="#fff" opacity=".65"/><path d="M92 107Q96 113.5 100 107Q104 113.5 108 107" stroke="' + INK + '" stroke-width="2.2" stroke-linecap="round" fill="none"/>';
+      if (a.whisk) o += '<g stroke="#7a6a6a" stroke-width="1.5" stroke-linecap="round" opacity=".62"><path d="M62 104l-18-3M62 109l-18 3M138 104l18-3M138 109l18 3"/></g>';
     }
-    if (s) {
-      if (s.neck && PET_NECK[s.neck]) o += PET_NECK[s.neck];
-      if (s.glasses && PET_GLASSES[s.glasses]) o += PET_GLASSES[s.glasses];
-      if (s.hat && PET_HAT[s.hat]) o += PET_HAT[s.hat];
-    }
+    if (s && s.glasses && PET_GLASSES[s.glasses]) o += '<g class="pet25-acc">' + PET_GLASSES[s.glasses] + '</g>';
+    if (s && s.hat && PET_HAT[s.hat]) o += '<g class="pet25-acc">' + PET_HAT[s.hat] + '</g>';
+    o += '</g>';
+    if (s && s.neck && PET_NECK[s.neck]) o += '<g class="pet25-acc">' + PET_NECK[s.neck] + '</g>';
+    o += '</g>';
     return o + '</svg>';
   }
 
