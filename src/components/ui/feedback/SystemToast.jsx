@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useSiteConfig } from "../../../hooks/useSiteConfig.js";
 import { normalizeAnimeTheme } from "../../../lib/animeTheme.js";
 
@@ -6,7 +5,7 @@ import { normalizeAnimeTheme } from "../../../lib/animeTheme.js";
  * SystemToast — thông báo hệ thống phong cách anime (lấy từ component
  * SystemToast trong repo anime-theme-studio, nhóm controls) dùng cho khu
  * quản trị thay cho Toast thường. Giữ nguyên hợp đồng cũ: nhận
- * `toast = { message, type }` từ useToast (tự ẩn sau 2,6 giây), chỉ đổi
+ * `toast.items` tối đa 3 thông báo từ useToast (mỗi thẻ tự ẩn sau 2,6 giây), chỉ đổi
  * diện mạo: thẻ tối viền sáng trượt từ phải vào, thanh đếm ngược ở đáy.
  * Màu theo loại: success xanh ngọc, error đỏ, còn lại xanh hệ thống.
  */
@@ -18,36 +17,50 @@ const KIND = {
 
 export function SystemToast({ toast }) {
   const { animeTheme: savedTheme } = useSiteConfig();
-  // Nút "Thử thông báo" gửi kèm bản nháp: xem đúng màu đang chỉnh kể cả
-  // chưa lưu/chưa bật, thay vì đọc cấu hình cũ rồi tưởng theme không đổi.
-  const animeTheme = toast?.animeTheme ? normalizeAnimeTheme(toast.animeTheme) : savedTheme;
-  const themed = Boolean(toast?.animeTheme) || (animeTheme?.enabled && animeTheme?.applyToast);
-  // Đổi khoá mỗi lần toast mới để animation trượt/đếm ngược chạy lại từ đầu
-  // kể cả khi hai thông báo liên tiếp giống hệt nhau.
-  const [seen, setSeen] = useState({ toast: null, tick: 0 });
-  if (toast && toast !== seen.toast) setSeen({ toast, tick: seen.tick + 1 });
-  const tick = seen.tick;
-  if (!toast) return null;
-  const kind = KIND[toast.type] || KIND.info;
-  const h = kind.hue + (themed ? Number(animeTheme.hue) || 0 : 0);
-  const sat = themed ? animeTheme.sat : 1;
-  const light = themed ? animeTheme.light : 1;
-  const duration = 2.6 * (themed ? animeTheme.speed : 1);
+  const items = Array.isArray(toast?.items) && toast.items.length ? toast.items.slice(-3) : toast ? [toast] : [];
+  if (!items.length) return null;
   return (
-    <div
-      key={tick}
-      role="status"
-      aria-live="polite"
-      className="edu-system-toast"
-      style={{ "--st-hue": h, "--st-sat": sat, "--st-light": light, "--st-duration": `${duration}s` }}
-    >
+    <div className="edu-system-toast-stack" aria-live="polite">
+      {items.map((item, index) => {
+        // Nút "Thử thông báo" gửi kèm bản nháp: xem đúng màu đang chỉnh kể cả
+        // chưa lưu/chưa bật, thay vì đọc cấu hình cũ rồi tưởng theme không đổi.
+        const animeTheme = item?.animeTheme ? normalizeAnimeTheme(item.animeTheme) : savedTheme;
+        const themed = Boolean(item?.animeTheme) || (animeTheme?.enabled && animeTheme?.applyToast);
+        const kind = KIND[item.type] || KIND.info;
+        const h = kind.hue + (themed ? Number(animeTheme.hue) || 0 : 0);
+        const sat = themed ? animeTheme.sat : 1;
+        const light = themed ? animeTheme.light : 1;
+        const duration = 2.6 * (themed ? animeTheme.speed : 1);
+        return (
+          <div
+            key={item.id || `${index}-${item.message}`}
+            role="status"
+            className="edu-system-toast"
+            style={{ "--st-hue": h, "--st-sat": sat, "--st-light": light, "--st-duration": `${duration}s` }}
+          >
+            <span className="edu-system-toast-icon" aria-hidden="true">{kind.icon}</span>
+            <span>
+              <span className="edu-system-toast-title">{kind.title}</span>
+              <span className="edu-system-toast-text">{item.message}</span>
+            </span>
+          </div>
+        );
+      })}
       <style>{`
-        .edu-system-toast {
+        .edu-system-toast-stack {
           position: fixed;
           top: 18px;
           right: 18px;
           z-index: 120;
           width: min(340px, calc(100vw - 36px));
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          pointer-events: none;
+        }
+        .edu-system-toast {
+          position: relative;
+          width: 100%;
           display: grid;
           grid-template-columns: 38px 1fr;
           gap: 11px;
@@ -110,15 +123,18 @@ export function SystemToast({ toast }) {
           0% { scale: 1 1; }
           88%, 100% { scale: 0 1; }
         }
+        @media (max-width: 767px) {
+          .edu-system-toast-stack {
+            top: calc(40px + 10px + env(safe-area-inset-top, 0px));
+            left: 12px;
+            right: 12px;
+            width: auto;
+          }
+        }
         @media (prefers-reduced-motion: reduce) {
           .edu-system-toast, .edu-system-toast::after { animation: none; }
         }
       `}</style>
-      <span className="edu-system-toast-icon" aria-hidden="true">{kind.icon}</span>
-      <span>
-        <span className="edu-system-toast-title">{kind.title}</span>
-        <span className="edu-system-toast-text">{toast.message}</span>
-      </span>
     </div>
   );
 }

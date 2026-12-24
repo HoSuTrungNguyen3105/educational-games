@@ -133,6 +133,8 @@ function profileDraftFrom(user, kid) {
   const kidGender = kid?.gender === "female" ? "girl" : kid?.gender === "male" ? "boy" : kid?.gender;
   return {
     name: user?.name || "",
+    fullName: user?.fullName || user?.name || "",
+    phone: user?.phone || "",
     email: user?.email || "",
     ageCode: user?.ageCode || (kid?.grade ? ageCodeForGrade(kid.grade) || "" : ""),
     gender: user?.gender || (kidGender === "boy" || kidGender === "girl" ? kidGender : ""),
@@ -189,6 +191,8 @@ export function PersonalInfoCard({ vm }) {
   const baseline = profileDraftFrom(user, kid);
   const dirty =
     draft.name !== baseline.name ||
+    draft.fullName !== baseline.fullName ||
+    draft.phone !== baseline.phone ||
     draft.email !== baseline.email ||
     draft.ageCode !== baseline.ageCode ||
     draft.gender !== baseline.gender;
@@ -215,6 +219,8 @@ export function PersonalInfoCard({ vm }) {
     try {
       const payload = {
         name,
+        fullName: draft.fullName.trim() || name,
+        phone: draft.phone.trim(),
         ageCode: draft.ageCode || null,
         gender: draft.gender || null,
       };
@@ -265,6 +271,16 @@ export function PersonalInfoCard({ vm }) {
             <label className={PROFILE_LABEL_CLS} htmlFor="pf-name">Tên hiển thị</label>
             <input id="pf-name" className={PROFILE_FIELD_CLS} value={draft.name}
               onChange={setField("name")} placeholder="Tên của bé" autoComplete="name" />
+          </div>
+          <div>
+            <label className={PROFILE_LABEL_CLS} htmlFor="pf-full-name">Họ tên đầy đủ</label>
+            <input id="pf-full-name" className={PROFILE_FIELD_CLS} value={draft.fullName}
+              onChange={setField("fullName")} placeholder="Họ và tên đầy đủ" autoComplete="name" />
+          </div>
+          <div>
+            <label className={PROFILE_LABEL_CLS} htmlFor="pf-phone">Số điện thoại / Zalo</label>
+            <input id="pf-phone" type="tel" className={PROFILE_FIELD_CLS} value={draft.phone}
+              onChange={setField("phone")} placeholder="0901234567" autoComplete="tel" />
           </div>
           <div>
             <label className={PROFILE_LABEL_CLS} htmlFor="pf-email">Email</label>

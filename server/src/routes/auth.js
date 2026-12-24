@@ -243,14 +243,14 @@ router.post("/register", async (req, res, next) => {
     if (registrationOpen === false) {
       return sendError(res, "Đăng ký tài khoản mới đang tạm khóa. Vui lòng liên hệ giáo viên hoặc quản trị viên để được cấp tài khoản.", 403);
     }
-    const { username, email, password, name, generatedPassword, ageCode, gender } = req.body || {};
+    const { username, email, password, name, fullName, phone, generatedPassword, ageCode, gender } = req.body || {};
     if (!username || !password || !name) {
       return sendError(res, "Vui lòng nhập đầy đủ thông tin", 400);
     }
     if (password.length < 6) {
       return sendError(res, "Mật khẩu phải có ít nhất 6 ký tự", 400);
     }
-    const result = await registerUser({ username, email, password, name, generatedPassword, ageCode, gender });
+    const result = await registerUser({ username, email, password, name, fullName: fullName || name, phone, generatedPassword, ageCode, gender });
     // Kèm refreshToken trong body như login — client iOS giữ bản này trong
     // localStorage vì cookie bên thứ ba bị WebKit chặn.
     // Cho BFF: không set cookie, BFF tự quản lý session và cookie
@@ -353,7 +353,9 @@ router.get("/me", authenticate, async (req, res) => {
     sendSuccess(res, {
       id: req.user.sub,
       username: req.user.username,
-      name: req.user.name,
+      name: userDoc?.name || req.user.name,
+      fullName: userDoc?.fullName || userDoc?.name || req.user.name || null,
+      phone: userDoc?.phone || null,
       email: userDoc?.email || null,
       role: req.user.role,
       // Cấu trúc vai trò cho client: [{ slug, name_vi, name_en }].
@@ -390,7 +392,7 @@ router.get("/me", authenticate, async (req, res) => {
       // game đã có GET /api/users/me/games (trang Hồ sơ gọi riêng endpoint đó).
     });
   } catch {
-    sendSuccess(res, { id: req.user.sub, username: req.user.username, name: req.user.name, email: null, role: req.user.role, roles: [], permissions: [], coins: 0, stars: 0, xp: 0, level: 1, classId: null, className: null, classCode: null, avatar: null, ageCode: null, gender: null, createdAt: null, stats: { totalPlays: 0, totalXP: 0, gamesPlayed: 0 } });
+    sendSuccess(res, { id: req.user.sub, username: req.user.username, name: req.user.name, fullName: req.user.name || null, phone: null, email: null, role: req.user.role, roles: [], permissions: [], coins: 0, stars: 0, xp: 0, level: 1, classId: null, className: null, classCode: null, avatar: null, ageCode: null, gender: null, createdAt: null, stats: { totalPlays: 0, totalXP: 0, gamesPlayed: 0 } });
   }
 });
 

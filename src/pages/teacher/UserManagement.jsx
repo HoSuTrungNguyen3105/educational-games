@@ -47,6 +47,8 @@ const ROLE_FILTERS = [
 // tiêu đề tiếng Việt/Anh, gửi mảng dòng lên server tạo tài khoản.
 const CSV_COLUMNS = {
   name: ["họ tên", "ho ten", "họ và tên", "name", "tên"],
+  fullName: ["họ tên đầy đủ", "ho ten day du", "fullname", "full name"],
+  phone: ["số điện thoại", "so dien thoai", "điện thoại", "dien thoai", "phone", "sđt", "sdt", "zalo"],
   username: ["tên đăng nhập", "ten dang nhap", "username", "tài khoản"],
   email: ["email"],
   password: ["mật khẩu", "mat khau", "password"],
@@ -98,7 +100,7 @@ export default function UserManagement({ user, showToast }) {
   const [users, setUsers] = useState(null);
   const [total, setTotal] = useState(0);
   const [error, setError] = useState(null);
-  const [form, setForm] = useState({ username: "", password: "", name: "", email: "", role: "student" });
+  const [form, setForm] = useState({ username: "", password: "", name: "", fullName: "", phone: "", email: "", role: "student" });
   const [saving, setSaving] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [confirm, setConfirm] = useState({ open: false, item: null });
@@ -110,7 +112,7 @@ export default function UserManagement({ user, showToast }) {
   const [roleSaving, setRoleSaving] = useState(false);
   const [roleError, setRoleError] = useState("");
   const [editTarget, setEditTarget] = useState(null);
-  const [editForm, setEditForm] = useState({ name: "", email: "" });
+  const [editForm, setEditForm] = useState({ name: "", fullName: "", phone: "", email: "" });
   const [editSaving, setEditSaving] = useState(false);
   const [editError, setEditError] = useState("");
   const isAdmin = hasPermission(user?.role, "users.manage");
@@ -128,7 +130,9 @@ export default function UserManagement({ user, showToast }) {
   const FIELDS = [
     { name: "username", label: "Tên đăng nhập" },
     { name: "password", label: "Mật khẩu (≥ 6 ký tự)", type: "password" },
-    { name: "name", label: "Họ tên" },
+    { name: "name", label: "Tên hiển thị" },
+    { name: "fullName", label: "Họ tên đầy đủ" },
+    { name: "phone", label: "Số điện thoại / Zalo", type: "tel" },
     { name: "email", label: "Email", type: "email" },
     {
       name: "role", label: "Vai trò", type: "select", options: [
@@ -186,9 +190,9 @@ export default function UserManagement({ user, showToast }) {
       const rows = res?.items || [];
       if (!rows.length) { showToast("Không có người dùng nào để xuất", "info"); return; }
       const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-      const header = ["Họ tên", "Tên đăng nhập", "Vai trò", "Lớp", "Mã học sinh", "Giới tính", "Email", "Ngày tạo"];
+      const header = ["Họ tên đầy đủ", "Tên hiển thị", "Số điện thoại", "Tên đăng nhập", "Vai trò", "Lớp", "Mã học sinh", "Giới tính", "Email", "Ngày tạo"];
       const lines = rows.map((u) => [
-        u.name, u.username, getRoleLabel(u.role), u.className || "",
+        u.fullName || u.name, u.name, u.phone || "", u.username, getRoleLabel(u.role), u.className || "",
         u.studentCode || "", u.gender === "boy" ? "Nam" : u.gender === "girl" ? "Nữ" : "",
         u.email || "", u.createdAt ? new Date(u.createdAt).toLocaleDateString("vi-VN") : "",
       ].map(esc).join(","));
@@ -241,7 +245,7 @@ export default function UserManagement({ user, showToast }) {
     } finally { setImporting(false); }
   };
   const downloadImportTemplate = () => {
-    const csv = "\uFEFFHọ tên,Tên đăng nhập,Email,Mật khẩu,Vai trò,Lớp,Giới tính\r\nNguyễn Văn An,,,,Học sinh,11N2,Nam\r\nTrần Thị Bình,,,,Học sinh,11N2,Nữ\r\n";
+    const csv = "\uFEFFHọ tên,Họ tên đầy đủ,Số điện thoại,Tên đăng nhập,Email,Mật khẩu,Vai trò,Lớp,Giới tính\r\nNguyễn Văn An,Nguyễn Văn An,0901234567,,,,Học sinh,11N2,Nam\r\nTrần Thị Bình,Trần Thị Bình,,,,,Học sinh,11N2,Nữ\r\n";
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url; a.download = "mau-nhap-hoc-sinh.csv"; a.click();
@@ -276,7 +280,7 @@ export default function UserManagement({ user, showToast }) {
     });
   };
 
-  const openCreate = () => { setForm({ username: "", password: "", name: "", email: "", role: "student" }); setError(null); setModalOpen(true); };
+  const openCreate = () => { setForm({ username: "", password: "", name: "", fullName: "", phone: "", email: "", role: "student" }); setError(null); setModalOpen(true); };
   const closeModal = () => { setModalOpen(false); setError(null); };
   const onChange = (name, val) => { setForm(f => ({ ...f, [name]: val })); setError(null); };
 
@@ -284,7 +288,7 @@ export default function UserManagement({ user, showToast }) {
     const name = randomName();
     const email = randomEmail(name);
     const username = email.split("@")[0];
-    setForm(f => ({ ...f, name, email, username }));
+    setForm(f => ({ ...f, name, fullName: name, email, username }));
   };
 
   const submit = async () => {
@@ -294,7 +298,7 @@ export default function UserManagement({ user, showToast }) {
     }
     setSaving(true); setError(null);
     try {
-      await userService.create(form);
+      await userService.create({ ...form, fullName: form.fullName.trim() || form.name.trim(), phone: form.phone.trim() || undefined });
       showToast("Đã tạo tài khoản mới");
       closeModal(); load();
     } catch (err) {
@@ -384,7 +388,7 @@ export default function UserManagement({ user, showToast }) {
 
   const openEdit = (u) => {
     setEditTarget(u);
-    setEditForm({ name: u.name || "", email: u.email || "" });
+    setEditForm({ name: u.name || "", fullName: u.fullName || u.name || "", phone: u.phone || "", email: u.email || "" });
     setEditError("");
   };
   const closeEdit = () => { setEditTarget(null); setEditError(""); };
@@ -392,7 +396,7 @@ export default function UserManagement({ user, showToast }) {
     if (!editForm.name.trim()) { setEditError("Họ tên không được để trống"); return; }
     setEditSaving(true); setEditError("");
     try {
-      await userService.update(editTarget.id, { name: editForm.name, email: editForm.email });
+      await userService.update(editTarget.id, { name: editForm.name, fullName: editForm.fullName.trim() || editForm.name.trim(), phone: editForm.phone.trim(), email: editForm.email });
       showToast("Đã cập nhật thông tin");
       closeEdit(); load();
     } catch (err) {
@@ -405,7 +409,7 @@ export default function UserManagement({ user, showToast }) {
   const handleRandomEdit = () => {
     const name = randomName();
     const email = randomEmail(name);
-    setEditForm({ name, email });
+    setEditForm(f => ({ ...f, name, fullName: name, email }));
   };
 
   return (
@@ -476,10 +480,10 @@ export default function UserManagement({ user, showToast }) {
           return (
             <GridCard
               key={u.id}
-              title={u.name}
+              title={u.fullName || u.name}
               badge={{ label: u.suspendedAt ? `${getRoleLabel(u.role)} · Đã khoá` : getRoleLabel(u.role), tone: u.suspendedAt ? "red" : tone }}
               mono={u.username}
-              description={u.email || undefined}
+              description={[u.phone, u.email].filter(Boolean).join(" · ") || undefined}
               media={(
                 <div className="w-9 h-9 rounded-full bg-ink/10 text-ink flex items-center justify-center font-display text-sm shrink-0">
                   {(u.name || u.username || "?").charAt(0).toUpperCase()}
@@ -501,7 +505,8 @@ export default function UserManagement({ user, showToast }) {
                 <Checkbox checked={sel.isSelected(u.id)} onChange={() => sel.toggle(u.id)} />
               </td>
             )}
-            <td className="px-5 py-3 font-body text-ink">{u.name}
+            <td className="px-5 py-3 font-body text-ink">{u.fullName || u.name}
+              {u.phone && <span className="block text-xs text-[#8A7C63]">{u.phone}</span>}
               {u.suspendedAt && <span className="ml-2 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200">Đã khoá</span>}
             </td>
             <td className="px-5 py-3">
@@ -639,7 +644,7 @@ export default function UserManagement({ user, showToast }) {
             </p>
             <div className="space-y-3">
               <div>
-                <label className="block text-sm font-semibold text-ink mb-1">Họ tên</label>
+                <label className="block text-sm font-semibold text-ink mb-1">Tên hiển thị</label>
                 <input
                   type="text"
                   value={editForm.name}
@@ -647,6 +652,14 @@ export default function UserManagement({ user, showToast }) {
                   className="w-full note-card px-4 py-2.5 border-ink/10 focus:border-ticket rounded-2xl text-sm font-mono outline-none"
                   autoFocus
                 />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-ink mb-1">Họ tên đầy đủ</label>
+                <input type="text" value={editForm.fullName} onChange={(e) => { setEditForm(f => ({ ...f, fullName: e.target.value })); setEditError(""); }} className="w-full note-card px-4 py-2.5 border-ink/10 focus:border-ticket rounded-2xl text-sm font-mono outline-none" autoComplete="name" />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-ink mb-1">Số điện thoại / Zalo</label>
+                <input type="tel" value={editForm.phone} onChange={(e) => { setEditForm(f => ({ ...f, phone: e.target.value })); setEditError(""); }} className="w-full note-card px-4 py-2.5 border-ink/10 focus:border-ticket rounded-2xl text-sm font-mono outline-none" autoComplete="tel" placeholder="0901234567" />
               </div>
               <div>
                 <label className="block text-sm font-semibold text-ink mb-1">Email</label>
@@ -683,7 +696,7 @@ export default function UserManagement({ user, showToast }) {
             <h3 className="font-display text-lg text-ink mb-1">Nhập người dùng từ CSV</h3>
             <p className="text-sm text-[#8A7C63] mb-4">
               File CSV (Excel: Lưu dạng CSV UTF-8) có cột <b>Họ tên</b> bắt buộc; các cột Tên đăng nhập, Email,
-              Mật khẩu, Vai trò, Lớp, Giới tính tuỳ chọn. Để trống tên đăng nhập sẽ tự sinh từ họ tên,
+              Họ tên đầy đủ, Số điện thoại, Mật khẩu, Vai trò, Lớp, Giới tính tuỳ chọn. Để trống tên đăng nhập sẽ tự sinh từ họ tên,
               mật khẩu trống mặc định <b>123456</b>, lớp khớp theo mã hoặc tên lớp.
             </p>
             {!importResult && (
