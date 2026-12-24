@@ -1,7 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import {
   Backpack, BookOpen, Bot, Calculator, CalendarDays, Gamepad2, Gift, Heart, History,
-  KeyRound, LogIn, NotebookPen, Play, School, Search, ShipWheel, Sparkles, Star, Ticket,
+  KeyRound, LayoutDashboard, LogIn, NotebookPen, Play, School, Search, ShipWheel, Sparkles, Star, Ticket,
 } from "lucide-react";
 import "../pages/home-gq.css";
 import BottomNav, { takeHomeScrollIntent } from "../components/BottomNav.jsx";
@@ -19,6 +19,7 @@ import { loadSiteConfig } from "../lib/siteConfig.js";
 import { homeBackgroundAssetPath, normalizeHomeBackground } from "../lib/homeBackgrounds.js";
 import { useKidSettings } from "../lib/kidSettings.js";
 import { navigate } from "../lib/router.js";
+import { canAccessDashboard } from "../config/roles.js";
 import { gameThumbnail } from "../lib/gameThumbnail.js";
 import { tintFor } from "../lib/subjectMeta.js";
 import { fmtNotifTime, openNotifTarget } from "../lib/homeUtils.js";
@@ -252,6 +253,11 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
     ["inventory", Backpack, "Túi đồ", "green", () => goTo("/inventory")],
     ["store", Star, "Cửa hàng", "amber", () => goTo("/store")],
     ["ai", Bot, "AI Gia Sư", "teal", () => goTo("/ai-tutor")],
+    // Ô thứ 8 lấp chỗ trống lưới 4 cột — chỉ vai vào được dashboard
+    // quản trị (admin/giáo viên) mới thấy, học sinh/phụ huynh không.
+    ...(canAccessDashboard(userAuth?.user?.role)
+      ? [["dashboard", LayoutDashboard, "Dashboard", "slate", () => goTo("/dashboard")]]
+      : []),
   ] : [
     ["login", LogIn, "Đăng nhập", "sky", onUserLogin],
     ["play", Play, "Chơi ngay", "orange", handleRandomPlay],
