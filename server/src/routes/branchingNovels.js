@@ -4,6 +4,7 @@ import { Router } from "express";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendCreated, sendError } from "../utils/response.js";
 import { getCollection } from "../db.js";
+import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 import {
   LIMITS, makeId, normalizeStory, aiGenerateStory, aiGenerateChoices, aiExpandChoice,
 } from "../services/branchingNovelService.js";
@@ -75,6 +76,17 @@ router.put("/:id", async (req, res) => {
     const story = normalizeStory(req.body || {}, { prompt: doc.prompt });
     sendSuccess(res, await save({ ...doc, ...story }), "Đã lưu tiến trình.");
   } catch (e) { fail(res, e); }
+});
+
+router.delete("/bulk", async (req, res) => {
+  const parsed = parseBulkIds(req.body);
+  if (parsed.error) return sendError(res, parsed.error, 400);
+  const result = await runBulkDelete(parsed.ids, async (id) => {
+    const doc = await getCollection(COL).findOne({ id });
+    if (!doc || (!isAdmin(req) && doc.ownerId !== ownerOf(req))) throw new Error("Không tìm thấy truyện.");
+    await getCollection(COL).deleteOne({ id });
+  });
+  sendSuccess(res, bulkResultPayload(result), "Đã xử lý xóa hàng loạt");
 });
 
 router.delete("/:id", async (req, res) => {

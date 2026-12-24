@@ -79,8 +79,8 @@ router.put("/:roleId", requireRoles("admin"), async (req, res, next) => {
 // (quyền cơ bản không thu hồi được, xem permissionService).
 router.delete("/", requireRoles("admin"), async (req, res, next) => {
   try {
-    const { role_id, roleId, permission_ids, permissionIds } = req.body || {};
-    const data = await revokeRolePermissions(role_id ?? roleId, permission_ids ?? permissionIds);
+    const { role_id, roleId, permission_ids, permissionIds, ids } = req.body || {};
+    const data = await revokeRolePermissions(role_id ?? roleId, ids ?? permission_ids ?? permissionIds);
     audit({ req, action: AUDIT.ROLE_PERMISSIONS_REVOKE, target: data.role_slug, message: `Thu hồi ${data.removed} quyền (tổng còn ${data.total_permissions})` }).catch(() => {});
     sendSuccess(res, data, "Đã thu hồi quyền của vai trò");
   } catch (e) {

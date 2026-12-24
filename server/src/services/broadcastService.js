@@ -189,7 +189,7 @@ export async function listBroadcasts(requester, { limit = 50 } = {}) {
  * không xoá nhầm lượt kia.
  */
 export async function deleteBroadcasts(requester, ids) {
-  const cleanIds = [...new Set((Array.isArray(ids) ? ids : []).map((x) => String(x || "").trim()).filter(Boolean))].slice(0, 100);
+  const cleanIds = [...new Set((Array.isArray(ids) ? ids : []).map((x) => String(x || "").trim()).filter(Boolean))].slice(0, 5000);
   if (!cleanIds.length) throw httpError("Hãy chọn ít nhất một thông báo để xoá", 400);
   const records = await getCollection(COLLECTION).find({ id: { $in: cleanIds } }).toArray();
   const allowed = records.filter((r) => requester.role === "admin" || r.fromUserId === requester.sub);

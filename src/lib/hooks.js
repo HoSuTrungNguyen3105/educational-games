@@ -241,22 +241,20 @@ export function useBulkSelection() {
 }
 
 /**
- * bulkInChunks — gọi hàm xoá bulk (API giới hạn 200 id/lần) cho TOÀN BỘ
- * danh sách id, chia lô tuần tự và gộp kết quả { deleted, deactivated,
- * failed } của mọi lô. Dùng cho nút "Xoá tất cả" ở các trang không có
- * endpoint removeAll riêng (Nhiệm vụ, Ticket, Bài tập).
+ * bulkInChunks — tên giữ để không sửa mọi caller, nhưng nay gửi ĐÚNG MỘT
+ * request { ids: [...] } cho toàn bộ danh sách (server nhận tối đa 5000 id),
+ * không chia lô/gửi nhiều lần nữa.
  */
-export async function bulkInChunks(ids, bulkFn, chunkSize = 200) {
-  const merged = { deleted: [], deactivated: [], failed: [], updated: [] };
-  const list = [...(ids || [])];
-  for (let i = 0; i < list.length; i += chunkSize) {
-    const r = await bulkFn(list.slice(i, i + chunkSize));
-    if (Array.isArray(r?.deleted)) merged.deleted.push(...r.deleted);
-    if (Array.isArray(r?.deactivated)) merged.deactivated.push(...r.deactivated);
-    if (Array.isArray(r?.failed)) merged.failed.push(...r.failed);
-    if (Array.isArray(r?.updated)) merged.updated.push(...r.updated);
-  }
-  return merged;
+export async function bulkInChunks(ids, bulkFn) {
+  const list = [...new Set(ids || [])];
+  if (!list.length) return { deleted: [], deactivated: [], failed: [], updated: [] };
+  const r = await bulkFn(list);
+  return {
+    deleted: Array.isArray(r?.deleted) ? r.deleted : [],
+    deactivated: Array.isArray(r?.deactivated) ? r.deactivated : [],
+    failed: Array.isArray(r?.failed) ? r.failed : [],
+    updated: Array.isArray(r?.updated) ? r.updated : [],
+  };
 }
 
 /* ── Chế độ Sáng/Tối ──────────────────────────────────────────────────────

@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendCreated, sendError } from "../utils/response.js";
+import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 import * as contactBook from "../services/contactBookService.js";
 import { revokeAllForUser } from "../services/refreshTokenService.js";
 
@@ -108,6 +109,13 @@ router.put("/goals/:id", authenticate, requireRoles("parent"), async (req, res) 
   try {
     sendSuccess(res, await contactBook.updateParentGoal(req.user, req.params.id, req.body || {}));
   } catch (e) { return fail(res, e); }
+});
+
+router.delete("/goals/bulk", authenticate, requireRoles("parent"), async (req, res) => {
+  const parsed = parseBulkIds(req.body);
+  if (parsed.error) return sendError(res, parsed.error, 400);
+  const result = await runBulkDelete(parsed.ids, (id) => contactBook.deleteParentGoal(req.user, id));
+  sendSuccess(res, bulkResultPayload(result), "Đã xử lý xóa hàng loạt");
 });
 
 router.delete("/goals/:id", authenticate, requireRoles("parent"), async (req, res) => {

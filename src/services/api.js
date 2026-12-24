@@ -594,7 +594,7 @@ export const questionService = {
   async save(gameId, questions) { return apiFetch(`/api/questions/game/${gameId}`, { method: "PUT", body: questions }); },
   async updateOne(gameId, questionId, data) { return apiFetch(`/api/questions/game/${gameId}/${questionId}`, { method: "PATCH", body: data }); },
   async removeOne(gameId, questionId) { return apiFetch(`/api/questions/game/${gameId}/${questionId}`, { method: "DELETE" }); },
-  async bulkRemove(items) { return apiFetch("/api/questions/bulk", { method: "DELETE", body: { items } }); },
+  async bulkRemove(items) { const ids = (items || []).map((it) => typeof it === "string" ? it : `${it.gameId}::${it.questionId}`); return apiFetch("/api/questions/bulk", { method: "DELETE", body: { ids } }); },
   async removeAll() { return apiFetch("/api/questions", { method: "DELETE" }); },
 };
 
@@ -852,7 +852,7 @@ export const imageService = {
   },
   async search(q) { return apiFetch(`/api/images/search?q=${encodeURIComponent(q)}`); },
   async remove(publicId) { return apiFetch(`/api/images/${encodeURIComponent(publicId)}`, { method: "DELETE" }); },
-  async removeMany(publicIds) { return apiFetch("/api/images", { method: "DELETE", body: { publicIds } }); },
+  async removeMany(ids) { return apiFetch("/api/images", { method: "DELETE", body: { ids } }); },
   async claimUnowned(folder = "edu-game") { return apiFetch("/api/images/claim-unowned", { method: "POST", body: { folder } }); },
 };
 
@@ -1027,7 +1027,7 @@ export const permissionService = {
     return res?.data || [];
   },
   async grantRolePermissions(roleRef, permissionIds) {
-    return apiFetch("/api/rolePermissions", { method: "POST", body: { role_id: roleRef, permission_ids: permissionIds } });
+    return apiFetch("/api/rolePermissions", { method: "POST", body: { role_id: roleRef, ids: permissionIds } });
   },
   async syncRolePermissions(roleRef, permissionIds) {
     return apiFetch(`/api/rolePermissions/${encodeURIComponent(roleRef)}`, { method: "PUT", body: { permission_ids: permissionIds } });

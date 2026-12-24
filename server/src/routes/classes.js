@@ -84,6 +84,18 @@ r.get("/:id/students", auth, async (req, res) => {
 
 // Remove a student from class (teacher assigned to the class, or admin).
 // Chỉ gỡ tư cách thành viên — tài khoản và bài đã nộp của học sinh được giữ.
+r.delete("/:id/students/bulk", auth, requireTeacher, async (req, res) => {
+  const cls = await classService.getClassById(req.params.id);
+  if (!cls) return sendError(res, "Không tìm thấy lớp", 404);
+  if (req.user.role !== "admin" && !(await classService.isClassTeacher(req.user.sub, req.params.id))) {
+    return sendError(res, "Chỉ giáo viên của lớp mới gỡ được học sinh khỏi lớp", 403);
+  }
+  const parsed = parseBulkIds(req.body);
+  if (parsed.error) return sendError(res, parsed.error, 400);
+  const result = await runBulkDelete(parsed.ids, (studentId) => classService.removeStudentFromClass(studentId, req.params.id));
+  sendSuccess(res, bulkResultPayload(result), "Đã xử lý xóa hàng loạt");
+});
+
 r.delete("/:id/students/:studentId", auth, requireTeacher, async (req, res) => {
   try {
     const cls = await classService.getClassById(req.params.id);

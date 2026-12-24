@@ -2,11 +2,11 @@
 //
 // Mẫu thống nhất với DELETE /api/users/bulk (PR #77): body { ids: [...] },
 // từng id độc lập (một id lỗi chỉ vào `failed`, không làm hỏng cả batch),
-// giới hạn BULK_DELETE_MAX_IDS id/lần. Các route chỉ cần truyền hàm xoá đơn
+// giới hạn BULK_DELETE_MAX_IDS id/request. Các route chỉ cần truyền hàm xoá đơn
 // lẻ sẵn có của service tương ứng.
 
-/** Số id tối đa cho một lần xoá hàng loạt (users/bulk cũ giữ 100 riêng). */
-export const BULK_DELETE_MAX_IDS = 200;
+/** Số id tối đa cho MỘT request xoá hàng loạt { ids: [...] } (không chia lô). */
+export const BULK_DELETE_MAX_IDS = 5000;
 
 /**
  * Kiểm tra body { ids } — trả { ids } đã trim, hoặc { error } để route
@@ -20,7 +20,7 @@ export function parseBulkIds(body) {
   if (ids.length > BULK_DELETE_MAX_IDS) {
     return { error: `Tối đa ${BULK_DELETE_MAX_IDS} id mỗi lần xóa` };
   }
-  return { ids: ids.map((x) => x.trim()) };
+  return { ids: [...new Set(ids.map((x) => x.trim()))] };
 }
 
 /**
@@ -50,11 +50,14 @@ export async function runBulkDelete(ids, removeFn) {
 
 /** Kiểm tra body { items } cho xoá câu hỏi (mỗi item cần gameId + questionId). */
 export function parseBulkQuestionItems(body) {
-  const { items } = body || {};
+  // Chuẩn ids: ["gameId::questionId"]; vẫn nhận items cũ để tương thích.
+  const items = Array.isArray(body?.ids)
+    ? body.ids.map((x) => { const [gameId, ...rest] = String(x || "").split("::"); return { gameId, questionId: rest.join("::") }; })
+    : body?.items;
   const bad = (it) => !it || typeof it.gameId !== "string" || !it.gameId.trim()
     || typeof it.questionId !== "string" || !it.questionId.trim();
   if (!Array.isArray(items) || items.length === 0 || items.some(bad)) {
-    return { error: "items phải là mảng { gameId, questionId } không rỗng" };
+    return { error: "ids phải là mảng \"gameId::questionId\" không rỗng" };
   }
   if (items.length > BULK_DELETE_MAX_IDS) {
     return { error: `Tối đa ${BULK_DELETE_MAX_IDS} câu hỏi mỗi lần xóa` };

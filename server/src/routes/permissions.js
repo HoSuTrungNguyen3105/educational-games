@@ -15,6 +15,7 @@ import {
 import { sendSuccess, sendCreated, sendNoContent, sendError, buildPagination } from "../utils/response.js";
 import { respondWithRange, respondWithPagedRange } from "../utils/rangeList.js";
 import { record as audit, AUDIT } from "../services/auditService.js";
+import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 
 const router = Router();
 
@@ -192,6 +193,16 @@ router.patch("/roles/:key", requireRoles("admin"), async (req, res, next) => {
 });
 
 // DELETE /api/permissions/roles/:key — delete custom role only
+router.delete("/roles/bulk", requireRoles("admin"), async (req, res, next) => {
+  try {
+    const parsed = parseBulkIds(req.body);
+    if (parsed.error) return sendError(res, parsed.error, 400);
+    const result = await runBulkDelete(parsed.ids, (key) => deleteRole(key));
+    audit({ req, action: AUDIT.ROLE_DELETE, target: "roles/bulk", message: `Xóa hàng loạt vai trò: ${result.deleted.length} thành công, ${result.failed.length} thất bại` }).catch(() => {});
+    sendSuccess(res, bulkResultPayload(result), "Đã xử lý xóa hàng loạt");
+  } catch (e) { next(e); }
+});
+
 router.delete("/roles/:key", requireRoles("admin"), async (req, res, next) => {
   try {
     await deleteRole(req.params.key);

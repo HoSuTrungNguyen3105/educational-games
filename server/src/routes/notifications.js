@@ -6,6 +6,7 @@ import * as scheduledBroadcastService from "../services/scheduledBroadcastServic
 import * as userDeviceService from "../services/userDeviceService.js";
 import { sendSuccess, sendError, buildPagination } from "../utils/response.js";
 import { respondWithRange } from "../utils/rangeList.js";
+import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 
 const router = Router();
 
@@ -89,6 +90,22 @@ router.post("/read-all", authenticate, async (req, res, next) => {
   } catch (e) {
     next(e);
   }
+});
+
+// DELETE /api/notifications/bulk — xoá thông báo của mình theo { ids: [...] } một request.
+router.delete("/bulk", authenticate, async (req, res, next) => {
+  try {
+    const parsed = parseBulkIds(req.body);
+    if (parsed.error) return sendError(res, parsed.error, 400);
+    const { getCollection } = await import("../db.js");
+    const col = getCollection("notifications");
+    const rows = await col.find({ id: { $in: parsed.ids }, toUserId: req.user.sub }).project({ id: 1 }).toArray();
+    const deleted = [...new Set(rows.map((r) => r.id))];
+    if (deleted.length) await col.deleteMany({ id: { $in: deleted }, toUserId: req.user.sub });
+    const set = new Set(deleted);
+    const failed = parsed.ids.filter((id) => !set.has(id)).map((id) => ({ id, error: "Không tìm thấy thông báo" }));
+    sendSuccess(res, bulkResultPayload({ deleted, failed }), "Đã xử lý xóa hàng loạt");
+  } catch (e) { next(e); }
 });
 
 // DELETE /api/notifications/all — xóa hết thông báo (dùng để test)
@@ -178,6 +195,13 @@ router.get("/scheduled", authenticate, requireRoles("teacher", "admin"), async (
   } catch (e) {
     return sendError(res, e.message || "Không tải được lịch gửi", e.status || 400);
   }
+});
+
+router.delete("/scheduled/bulk", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
+  const parsed = parseBulkIds(req.body);
+  if (parsed.error) return sendError(res, parsed.error, 400);
+  const result = await runBulkDelete(parsed.ids, (id) => scheduledBroadcastService.cancelScheduledBroadcast(req.user, id));
+  sendSuccess(res, bulkResultPayload(result), "Đã xử lý xóa hàng loạt");
 });
 
 router.delete("/scheduled/:id", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
