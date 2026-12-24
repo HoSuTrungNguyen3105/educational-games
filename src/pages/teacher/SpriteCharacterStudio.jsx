@@ -174,9 +174,9 @@ export default function SpriteCharacterStudio({ showToast, variant = "admin" }) 
             />
           </div>
         </div>
-        <div className="absolute left-4 top-4 rounded-2xl bg-white/85 px-3 py-2 text-sm font-display font-bold text-ink shadow-sm">
-          {selected.name}
-          <span className="ml-2 font-normal text-ink/50">
+        <div className="absolute left-3 top-3 flex max-w-[calc(100%-4rem)] items-center gap-1.5 truncate rounded-2xl bg-white/85 px-2.5 py-1.5 text-xs font-display font-bold text-ink shadow-sm sm:left-4 sm:top-4 sm:max-w-[calc(100%-13rem)] sm:px-3 sm:py-2 sm:text-sm">
+          <span className="truncate">{selected.name}</span>
+          <span className="hidden truncate font-normal text-ink/50 sm:inline">
             {KIND_LABELS[kindOf(selected)]}
             {variant === "admin" && PIXEL_CHARACTER_CODES[selected.id]
               ? ` · mã ${PIXEL_CHARACTER_CODES[selected.id]}`
@@ -185,10 +185,12 @@ export default function SpriteCharacterStudio({ showToast, variant = "admin" }) 
         </div>
         <button
           type="button"
+          title="Toàn màn hình"
+          aria-label="Toàn màn hình"
           onClick={() => stageRef.current?.requestFullscreen?.()}
-          className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-2 text-sm font-semibold text-ink shadow-sm hover:bg-white"
+          className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/85 p-2 text-xs font-semibold text-ink shadow-sm hover:bg-white sm:right-4 sm:top-4 sm:px-3 sm:py-2 sm:text-sm"
         >
-          <Maximize2 className="h-4 w-4" /> Toàn màn hình
+          <Maximize2 className="h-4 w-4" /> <span className="hidden sm:inline">Toàn màn hình</span>
         </button>
       </div>
 

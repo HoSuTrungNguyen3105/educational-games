@@ -154,7 +154,7 @@ export default function GroupsTab({ roster, showToast }) {
             <p className="text-sm text-ink/55 mt-1">Nạp danh sách lớp ở tab “Gọi tên” (panel Danh sách lớp) rồi quay lại đây để chia nhóm.</p>
           </div>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
             {membersByGroup.map((members, gi) => {
               const color = groupColor(gi);
               const male = members.filter((s) => s.gender === "male").length;
@@ -201,7 +201,7 @@ export default function GroupsTab({ roster, showToast }) {
             <div className="w-56 max-w-full">
               <SearchInput value={query} onChange={setQuery} placeholder="Tìm tên học sinh…" />
             </div>
-            <div className="inline-flex rounded-full bg-ink/5 p-1 ml-auto">
+            <div className="flex max-w-full min-w-0 flex-wrap gap-1 rounded-2xl bg-ink/5 p-1 sm:ml-auto">
               {FILTERS.map((f) => (
                 <button key={f.key} type="button" onClick={() => setFilter(f.key)}
                   className={`text-xs font-display font-semibold rounded-full px-3 py-1.5 transition ${filter === f.key ? "bg-white text-ink shadow-sm" : "text-ink/50 hover:text-ink"}`}>

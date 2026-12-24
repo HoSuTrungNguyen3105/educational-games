@@ -1,6 +1,6 @@
 import {
-  Bell, BookOpen, Briefcase, CalendarDays, Gamepad2, GraduationCap, House, Languages,
-  Layers, LayoutGrid, MessageCircle, NotebookPen, Search, ShipWheel, Sparkles, Users,
+  Bell, BookOpen, Briefcase, CalendarDays, Gamepad2, GraduationCap, Languages,
+  Layers, MessageCircle, NotebookPen, Search, ShipWheel, Sparkles, Users,
 } from "lucide-react";
 import { hasUserPermission } from "../../config/roles.js";
 import { IconFile } from "../ui";
@@ -8,12 +8,9 @@ import { IconFile } from "../ui";
 // Một danh sách điều hướng DUY NHẤT cho sheet menu (trước đây tách hai mảng
 // trùng nhau gần hết: SIDEBAR_ITEMS và MORE_ITEMS). Thứ tự hiển thị do MENU_GROUPS quyết định.
 const NAV_ITEMS = (userAuth) => ([
-  { key: "home", icon: House, label: "Trang chủ", type: "path", path: "/", show: true },
-  { key: "categories", icon: LayoutGrid, label: "Danh mục", type: "path", path: "/categories", show: true },
   { key: "games", icon: Gamepad2, label: "Game học tập", type: "path", path: "/categories?tab=games", show: true },
   { key: "offline", icon: Sparkles, label: "Thư giãn", type: "path", path: "/categories?tab=relax", show: true },
   { key: "rpg", icon: GraduationCap, label: "Nhập vai", type: "path", path: "/school-mission", show: true },
-  { key: "subjects", icon: BookOpen, label: "Môn học", type: "path", path: "/categories?tab=subjects", show: true },
   { key: "reminders", icon: Bell, label: "Nhắc nhở", type: "path", path: "/reminders", show: !!userAuth?.user },
   { key: "schedule", icon: CalendarDays, label: "Lịch học", type: "path", path: "/schedule", show: !!userAuth?.user },
   { key: "chat", icon: MessageCircle, label: "Tin nhắn", type: "path", path: "/chat", show: !!userAuth?.user },
@@ -40,17 +37,17 @@ const NAV_ITEMS = (userAuth) => ([
 // Môn học / Thư giãn mở trang Danh mục đúng tab qua ?tab=, Nhập vai vào
 // /school-mission — không còn mục nào chỉ cuộn xuống section ở home.
 const MENU_GROUPS = [
-  { key: "learn", label: "Học tập", color: "#2563EB", keys: ["lessons", "assignment", "question-sets", "english-b1", "subjects", "schedule", "itinerary", "reminders", "notes"] },
-  { key: "play", label: "Vui chơi & cộng đồng", color: "#DB2777", keys: ["home", "categories", "games", "offline", "rpg", "spin", "friends", "chat", "parent", "tuyen-dung"] },
+  { key: "learn", label: "Học tập", color: "#2563EB", keys: ["lessons", "assignment", "question-sets", "english-b1", "schedule", "itinerary", "reminders", "notes"] },
+  { key: "play", label: "Vui chơi & cộng đồng", color: "#DB2777", keys: ["games", "offline", "rpg", "spin", "friends", "chat", "parent", "tuyen-dung"] },
 ];
 export const MENU_TINTS = {
   lessons: ["#DBEAFE", "#2563EB"], assignment: ["#E0E7FF", "#4F46E5"],
   "question-sets": ["#EDE9FE", "#7C3AED"], "english-b1": ["#FFE4E6", "#E11D48"],
   schedule: ["#FEF3C7", "#D97706"], itinerary: ["#CCFBF1", "#0F766E"], reminders: ["#FFEDD5", "#EA580C"],
-  tasks: ["#D1FAE5", "#059669"], home: ["#DBEAFE", "#0284C7"],
-  categories: ["#E0E7FF", "#6366F1"], games: ["#FCE7F3", "#DB2777"],
+  tasks: ["#D1FAE5", "#059669"],
+  games: ["#FCE7F3", "#DB2777"],
   offline: ["#FEF9C3", "#CA8A04"], rpg: ["#D1FAE5", "#059669"],
-  subjects: ["#CCFBF1", "#0D9488"], spin: ["#F3E8FF", "#9333EA"],
+  spin: ["#F3E8FF", "#9333EA"],
   garden: ["#DCFCE7", "#16A34A"], shop: ["#FFE4E6", "#F43F5E"],
   store: ["#FEF3C7", "#F59E0B"], leaderboard: ["#FEF3C7", "#D97706"],
   friends: ["#DBEAFE", "#2563EB"], chat: ["#E0E7FF", "#4F46E5"],

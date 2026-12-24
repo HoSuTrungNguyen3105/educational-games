@@ -58,9 +58,9 @@ export function ClassPicker({ roster, className = "" }) {
   const { classes, activeClass } = roster;
   if (!activeClass) return null;
   return (
-    <div className={`flex items-center gap-2 ${className}`}>
+    <div className={`flex min-w-0 max-w-full flex-wrap items-center gap-2 ${className}`}>
       <span className="text-sm font-semibold text-ink/60 shrink-0">Lớp:</span>
-      <div className="min-w-52">
+      <div className="w-44 max-w-full min-w-0 sm:w-auto sm:min-w-52">
         <Select
           value={activeClass.id}
           onChange={(id) => roster.setActiveClass(id)}

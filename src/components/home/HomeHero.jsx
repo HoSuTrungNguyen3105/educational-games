@@ -1,6 +1,6 @@
 import {
   Backpack, BookOpen, Bot, ChevronRight, Flame, Gift,
-  LogIn, Play, Sparkles, Star, Target, Ticket, Trophy,
+  LogIn, Play, ShipWheel, Sparkles, Star, Target, Ticket, Trophy,
 } from "lucide-react";
 import HomeCharacter from "./HomeCharacter.jsx";
 import PlayButton from "./PlayButton.jsx";
@@ -64,9 +64,6 @@ export default function HomeHero({
           <div className="gq-academy-card gq-academy-task">
             <div className="gq-academy-task__head">
               <span><Star fill="currentColor" aria-hidden="true" /> Nhiệm vụ hôm nay</span>
-              <button type="button" onClick={requireLogin("/daily-tasks")}>
-                Xem tất cả <ChevronRight aria-hidden="true" />
-              </button>
             </div>
             <button type="button" className="gq-academy-task__row" onClick={requireLogin("/daily-tasks")}>
               <span className="gq-academy-task__target" aria-hidden="true"><Target /></span>
@@ -86,11 +83,11 @@ export default function HomeHero({
           {user?.role === "student" && checkinState?.status ? (
             <CheckinCard state={checkinState} onCheckedIn={onCheckedIn} className="gq-checkin--academy" />
           ) : (
-            <button type="button" className="gq-academy-card gq-academy-streak" onClick={requireLogin("/lessons")}>
+            <button type="button" className="gq-academy-card gq-academy-streak" onClick={requireLogin("/schedule")}>
               <Flame fill="currentColor" aria-hidden="true" />
               <span>
-                <b>{user ? "Bài học hôm nay" : "Chuỗi ngày học"}</b>
-                <small>{user ? "Vào học để giữ chuỗi mỗi ngày nhé!" : "Đăng nhập để bắt đầu chuỗi ngày học"}</small>
+                <b>{user ? "Lịch học hôm nay" : "Chuỗi ngày học"}</b>
+                <small>{user ? "Sắp xếp lịch học để giữ chuỗi mỗi ngày nhé!" : "Đăng nhập để bắt đầu chuỗi ngày học"}</small>
               </span>
               <ChevronRight aria-hidden="true" />
             </button>
@@ -121,7 +118,7 @@ export default function HomeHero({
           <button
             type="button"
             className="gq-academy-event"
-            onClick={() => goTo(event ? `/events/${event.id}` : "/events")}
+            onClick={() => goTo("/events")}
           >
             <span className="gq-academy-event__tag">{event ? "Sự kiện đặc biệt" : "Sự kiện & thử thách"}</span>
             <span className="gq-academy-event__title">
@@ -131,32 +128,23 @@ export default function HomeHero({
             <BookOpen className="gq-academy-event__book" aria-hidden="true" />
           </button>
           <div className="gq-academy-rail" aria-label="Lối tắt">
-            <button type="button" onClick={requireLogin("/daily-tasks")}>
-              <Gift aria-hidden="true" /><span>Quà tặng</span>
+            <button type="button" onClick={requireLogin("/spin-wheel")}>
+              <ShipWheel aria-hidden="true" /><span>Vòng quay</span>
             </button>
             <button type="button" onClick={() => goTo("/leaderboard")}>
               <Trophy aria-hidden="true" /><span>Bảng xếp hạng</span>
             </button>
-            <button type="button" onClick={requireLogin("/store")}>
+            <button type="button" onClick={requireLogin("/inventory")}>
               <Backpack aria-hidden="true" /><span>Túi đồ</span>
+            </button>
+            <button type="button" onClick={onOpenAi} title="AI Gia Sư — Học thông minh hơn!">
+              <Bot aria-hidden="true" /><span>AI Gia Sư</span>
             </button>
           </div>
         </div>
       </div>
 
       <HomeAcademyCategories goTo={goTo} scrollTo={scrollTo} />
-
-      <div className="gq-academy__foot">
-        <button type="button" className="gq-academy-ai" onClick={onOpenAi}>
-          <span aria-hidden="true"><Bot /></span>
-          <span><b>AI Gia Sư</b><small>Học thông minh hơn!</small></span>
-          <ChevronRight aria-hidden="true" />
-        </button>
-        <p className="gq-academy-slogan">
-          <Star fill="currentColor" aria-hidden="true" />
-          <span>Cùng EduPlay<br />vươn tới ước mơ nhé!</span>
-        </p>
-      </div>
     </section>
   );
 }

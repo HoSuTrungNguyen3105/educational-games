@@ -1,4 +1,4 @@
-import { Bell, GraduationCap, KeyRound, RefreshCw, Send, Sparkles, Star, X } from "lucide-react";
+import { Bell, KeyRound, RefreshCw, Send, Sparkles, Star, X } from "lucide-react";
 import { IconLogout, IconTrash } from "../ui";
 import { getLevelProgress } from "../../lib/utils.js";
 import { buildMenuGroups, MENU_TINTS } from "./menuConfig.js";
@@ -15,7 +15,7 @@ function MenuUtil({ variant, tint: [bg, color], icon, label, onClick, disabled }
 
 export default function HomeMenuSheet({
   userAuth, coins, stars, walletLoaded, notifications, unreadCount, menuNotifOpen, onToggleNotifs,
-  onOpenNotif, onMarkAllRead, chatUnread, pendingTaskCount, onNavClick, goTo, onClose,
+  onOpenNotif, onMarkAllRead, chatUnread, pendingTaskCount, onNavClick, onClose,
   onUserLogin, onUserRegister, onUserLogout, cancelMenuClose, scheduleMenuClose, push,
 }) {
   const {
@@ -103,16 +103,9 @@ export default function HomeMenuSheet({
           </div>
           <div className="gq-sheet__sep" />
 
-          {/* Hàng tiện ích đồng bộ cùng hệ button với lưới trên
-              (Nguyên 20/12 tối): Admin Dashboard / thông báo đẩy /
-              xóa cache / tài khoản đều là ô cùng chiều cao, icon trong
-              ô pastel, nhãn căn giữa — không còn khối tiêu đề lớn
-              THÔNG BÁO ĐẨY / CÀI ĐẶT chiếm chỗ dưới lưới. */}
+          {/* Hàng tiện ích: thông báo đẩy / cache. Tài khoản tách hàng riêng
+              bên dưới cho cân đối; Admin Dashboard đã có nút trên header. */}
           <div className="gq-menu-utils">
-            {(userAuth?.user?.role === "admin" || userAuth?.user?.role === "teacher") && (
-              <MenuUtil variant="admin" tint={["#E0E7FF", "#4338CA"]} icon={<GraduationCap className="gq-menu-util__svg" strokeWidth={2.1} aria-hidden="true" />}
-                label="Admin Dashboard" onClick={() => goTo("/dashboard")} />
-            )}
             {userAuth?.user && (
               <MenuUtil tint={["#FFEDD5", "#EA580C"]} icon={<Bell className="gq-menu-util__svg" strokeWidth={2.1} aria-hidden="true" />}
                 label={testingPush ? "Đang bật..." : pushStatus.permission === "granted" ? "Đã bật thông báo đẩy" : "Bật thông báo đẩy"}
@@ -128,6 +121,8 @@ export default function HomeMenuSheet({
             )}
             <MenuUtil tint={["#CCFBF1", "#0F766E"]} icon={<RefreshCw className={`gq-menu-util__svg ${resettingCache ? "animate-spin" : ""}`} strokeWidth={2.1} aria-hidden="true" />}
               label={resettingCache ? "Đang xóa cache..." : "Xóa cache"} onClick={handleResetCache} disabled={resettingCache} />
+          </div>
+          <div className="gq-menu-account">
             {userAuth?.user ? (
               <MenuUtil variant="danger" tint={["#FFE4E6", "#E11D48"]} icon={<IconLogout className="gq-menu-util__svg" aria-hidden="true" />}
                 label="Đăng xuất" onClick={() => { onUserLogout(); onClose(); }} />

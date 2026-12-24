@@ -280,7 +280,7 @@ export default function NamePickerTab({ roster, showToast }) {
 
   return (
     <div>
-      <div className="grid gap-4 xl:grid-cols-[400px,1fr] items-start">
+      <div className="grid gap-4 xl:grid-cols-[minmax(300px,380px)_minmax(0,1fr)] items-start">
         <RosterPanel roster={roster} showToast={showToast} />
 
         <section ref={zoneRef}
@@ -434,7 +434,7 @@ export default function NamePickerTab({ roster, showToast }) {
         </section>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3 mt-4">
+      <div className="mt-4 grid gap-4 xl:grid-cols-3">
         <DiceRoller />
         <CoinFlip />
         <NumberDraw />
