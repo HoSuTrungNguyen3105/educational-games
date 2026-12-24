@@ -419,7 +419,7 @@ export async function createParentGoal(parent, studentId, input = {}) {
   };
   await getCollection("parent_goals").insertOne(doc);
   await notify(studentId, parent, "Mục tiêu tuần mới từ bố/mẹ",
-    `${goalLabel(doc)} để nhận ${doc.rewardCoins} xu thưởng nhé!`, "#/");
+    `${goalLabel(doc)} để nhận ${doc.rewardCoins} xu thưởng nhé!`, "#/daily-tasks");
   return { ...clean(doc), progress: await goalProgress(doc) };
 }
 
@@ -460,7 +460,7 @@ export async function listParentGoals(parent, studentId) {
           );
         }
         await notify(studentId, parent, "Đạt mục tiêu tuần!",
-          `Con đã đạt mục tiêu (${goalLabel(doc)}) và nhận ${doc.rewardCoins} xu thưởng từ bố/mẹ. Giỏi lắm!`, "#/");
+          `Con đã đạt mục tiêu (${goalLabel(doc)}) và nhận ${doc.rewardCoins} xu thưởng từ bố/mẹ. Giỏi lắm!`, "#/daily-tasks");
         current = { ...doc, status: "achieved", achievedAt: new Date().toISOString() };
       }
     } else if (doc.status === "active" && new Date(doc.weekEnd).getTime() < Date.now()) {

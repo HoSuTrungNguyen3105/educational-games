@@ -15,17 +15,24 @@ export const shortCount = (n) => {
 // vào chỉ đánh dấu đã đọc như trước).
 export function notifDest(n) {
   const raw = n?.link || n?.data?.link || "";
-  if (!raw) {
-    // Thông báo nhắc hết hạn tạo TRƯỚC khi có field link chỉ lưu
-    // data.assignmentId — trang bài tập resolve được cả id lẫn mã nên
-    // vẫn mở thẳng được bài, không đứng yên như trước.
-    const aid = n?.data?.assignmentId;
-    return aid ? `/assignment/${aid}` : null;
-  }
-  const str = String(raw);
+  const str = String(raw || "");
   const i = str.indexOf("#");
-  if (i >= 0) return str.slice(i + 1) || null;
-  return str.startsWith("/") ? str : null;
+  const linked = i >= 0 ? str.slice(i + 1) : (str.startsWith("/") ? str : null);
+  // Link "#/" (mục tiêu tuần cũ) chỉ về chính trang chủ đang đứng —
+  // coi như không có đích để suy đích đúng theo nội dung bên dưới.
+  if (linked && linked !== "/") return linked;
+  const aid = n?.data?.assignmentId;
+  if (aid) return `/assignment/${aid}`;
+  const type = String(n?.type || "");
+  const title = String(n?.title || "");
+  if (/mục tiêu tuần/i.test(title)) return "/daily-tasks";
+  if (type === "FRIEND_APPROVAL") return "/parent";
+  if (type.startsWith("FRIEND_") || /kết bạn|có bạn mới/i.test(title)) return "/find-friends";
+  if (type === "chat_message" || type === "MESSAGE") return "/chat";
+  if (type === "game_invite" || type === "COOP_INVITATION") {
+    return n?.gameId ? `/play/${n.gameId}${n.gameCode ? `?coop=${n.gameCode}` : ""}` : null;
+  }
+  return null;
 }
 
 // Giờ ngắn cho danh sách thông báo trong góc Menu: hôm nay hiện giờ,
@@ -46,9 +53,11 @@ export function fmtNotifTime(n) {
 export function openNotifTarget(n, { onPath, onExternal }) {
   const dest = notifDest(n);
   const link = n.link || n.data?.link || "";
-  if (dest) onPath(dest);
-  else if (/^https?:\/\//i.test(link)) {
+  if (dest) { onPath(dest); return true; }
+  if (/^https?:\/\//i.test(link)) {
     onExternal?.();
     window.open(link, "_blank", "noopener");
+    return true;
   }
+  return false;
 }
