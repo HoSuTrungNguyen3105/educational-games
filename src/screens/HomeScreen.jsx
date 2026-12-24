@@ -1,7 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import {
-  BookOpen, Calculator, Gamepad2, Gift, Heart, History, KeyRound, ListChecks,
-  LogIn, PawPrint, Play, School, Search, Sparkles, Star, Ticket,
+  Backpack, BookOpen, Bot, Calculator, CalendarDays, Gamepad2, Gift, Heart, History,
+  KeyRound, LogIn, NotebookPen, Play, School, Search, ShipWheel, Sparkles, Star, Ticket,
 } from "lucide-react";
 import "../pages/home-gq.css";
 import BottomNav, { takeHomeScrollIntent } from "../components/BottomNav.jsx";
@@ -240,27 +240,25 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   };
 
   /* Lưới chức năng của layout MOBILE riêng (khối .gq-mhome, chỉ hiện ở
-     ≤820px — xem home-gq.css): 8 ô theo ảnh mẫu app điện thoại Nguyên gửi
-     2026-11-16. Khai thành hai mảng tường minh theo trạng thái đăng nhập
-     để THỨ TỰ ô đúng thiết kế từng trường hợp (mảng dùng chung kiểu
-     SIDEBAR_ITEMS sẽ xáo trộn thứ tự tương đối giữa hai trạng thái).
-     Mọi onPress đều là handler có sẵn của trang — không thêm logic mới. */
+     ≤820px — xem home-gq.css). Mỗi ô dẫn một đích khác nhau, không lặp
+     route với MobileHeader/BottomNav/HomeAcademyCategories. Mọi onPress
+     đều là handler có sẵn của trang — không thêm logic mới. */
   const quick = (rows) => rows.map(([key, icon, label, tint, onPress]) => ({ key, icon, label, tint, onPress }));
   const mobileQuickItems = quick(userAuth?.user ? [
-    ["lessons", BookOpen, "Bài học", "sky", () => goTo("/lessons")],
-    ["tasks", ListChecks, "Nhiệm vụ", "violet", () => goTo("/daily-tasks")],
+    ["schedule", CalendarDays, "Lịch học", "sky", () => goTo("/schedule")],
+    ["assignment", NotebookPen, "Bài tập", "violet", () => goTo("/assignment")],
     ["code", Ticket, "Nhập mã", "pink", () => setShowCodeModal(true)],
-    ["play", Play, "Chơi ngay", "orange", handleRandomPlay],
-    ["pet", PawPrint, "Thú cưng", "green", () => goTo("/pet")],
+    ["spin", ShipWheel, "Vòng quay", "orange", () => goTo("/spin-wheel")],
+    ["inventory", Backpack, "Túi đồ", "green", () => goTo("/inventory")],
     ["store", Star, "Cửa hàng", "amber", () => goTo("/store")],
-    ["info", School, "Thông tin học tập", "teal", () => goTo("/kid-dashboard")],
+    ["ai", Bot, "AI Gia Sư", "teal", () => goTo("/ai-tutor")],
   ] : [
     ["login", LogIn, "Đăng nhập", "sky", onUserLogin],
     ["play", Play, "Chơi ngay", "orange", handleRandomPlay],
     ["code", Ticket, "Nhập mã", "pink", () => setShowCodeModal(true)],
-    ["info", School, "Thông tin học tập", "teal", () => goTo("/categories")],
+    ["notes", NotebookPen, "Ghi chú", "teal", () => goTo("/ghi-chu")],
     ["store", Star, "Cửa hàng", "amber", () => goTo("/store")],
-    ["offline", Sparkles, "Thư giãn", "violet", () => scrollTo("offline-section")],
+    ["events", Sparkles, "Sự kiện", "violet", () => goTo("/events")],
     ["subjects", BookOpen, "Môn học", "green", () => scrollTo("subjects-section")],
   ]);
   const wallet = { coins: userCoins, stars: userStars, loaded: walletLoaded };
@@ -306,7 +304,6 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
 
           <div className="gq-msecthead">
             <h2>Tiện ích của bé</h2>
-            <button onClick={() => goTo("/categories")}>Xem tất cả</button>
           </div>
           <div className="gq-mquick">
             {mobileQuickItems.map((item, i) => (
@@ -378,7 +375,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
 
         {subjectCards.length > 0 && (
           <section className="gq-sect" id="subjects-section">
-            <HomeSectionHead icon={<BookOpen className="w-5 h-5 text-violet-600" />} title="Môn học" count={subjectCards.length} sub="Chọn một môn để xem các trò chơi của môn đó" onSeeAll={() => goTo("/categories")} />
+            <HomeSectionHead icon={<BookOpen className="w-5 h-5 text-violet-600" />} title="Môn học" count={subjectCards.length} sub="Chọn một môn để xem các trò chơi của môn đó" onSeeAll={() => goTo("/categories?tab=subjects")} />
             <div className="gq-grid gq-board">
               {subjectCards.map(({ name, count }) => (
                 <HomeGameCard
@@ -405,7 +402,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
         <SeasonalEventBlock userAuth={userAuth} className="gq-event--desktop" {...seasonalSeeds} />
 
         <section className="gq-sect">
-          <HomeSectionHead icon={<Star className="w-5 h-5" fill="currentColor" />} title="Hôm nay của bé" sub="Học xen chơi · đổi mới ngày" onSeeAll={() => goTo("/categories")} />
+          <HomeSectionHead icon={<Star className="w-5 h-5" fill="currentColor" />} title="Hôm nay của bé" sub="Học xen chơi · đổi mới ngày" />
           <GamesState error={error} loading={games === null} empty={todayGames.length === 0} onRetry={loadGames}>
             <HomeRail dataRail="today">
               {SHOW_MATH_ADVENTURE && (
@@ -426,13 +423,13 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
 
         {mathGames.length > 0 && (
           <section className="gq-sect gq-sect--green" id="math-section">
-            <HomeSectionHead icon={<Calculator className="w-5 h-5 text-emerald-600" />} title="Số & toán" count={mathGames.length} sub="Học số · tập đếm · so sánh · chia đều · đồng hồ · công trừ" onSeeAll={() => goTo("/categories")} />
+            <HomeSectionHead icon={<Calculator className="w-5 h-5 text-emerald-600" />} title="Số & toán" count={mathGames.length} sub="Học số · tập đếm · so sánh · chia đều · đồng hồ · công trừ" />
             <HomeRail dataRail="math"><HomeGameCards cards={mathGames} /></HomeRail>
           </section>
         )}
 
         <section className="gq-sect" id="rpg-section">
-          <HomeSectionHead icon={<School className="w-5 h-5 text-emerald-600" />} title="Game nhập vai trường học" sub="Khám phá trường · học từng lớp · làm bài thi" onSeeAll={() => goTo("/categories")} />
+          <HomeSectionHead icon={<School className="w-5 h-5 text-emerald-600" />} title="Game nhập vai trường học" sub="Khám phá trường · học từng lớp · làm bài thi" />
           <HeroBanner
             thumb={schoolRpgCard.thumb}
             badge="🏫 Nhập vai · Khám phá trường học"
@@ -459,7 +456,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
         </section>
 
         <section className="gq-sect" id="offline-section">
-          <HomeSectionHead icon={<Gamepad2 className="w-5 h-5 text-violet-500" />} title="Game thư giãn" count={offlineDisplayCards.length} sub={showAllOffline ? "Chơi không cần mạng · tiến độ lưu trên máy" : `Xem trước ${PREVIEW_GAMES} game · chơi không cần mạng`} onSeeAll={() => goTo("/categories")} />
+          <HomeSectionHead icon={<Gamepad2 className="w-5 h-5 text-violet-500" />} title="Game thư giãn" count={offlineDisplayCards.length} sub={showAllOffline ? "Chơi không cần mạng · tiến độ lưu trên máy" : `Xem trước ${PREVIEW_GAMES} game · chơi không cần mạng`} onSeeAll={() => goTo("/categories?tab=relax")} />
           <HomeRail dataRail="offline">
             <HomeGameCards cards={showAllOffline ? offlineDisplayCards : offlineDisplayCards.slice(0, PREVIEW_GAMES)} />
           </HomeRail>
@@ -478,7 +475,6 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
             sub={subjectFilter
               ? <>Đang xem môn <b>{subjectFilter}</b> · <button onClick={() => setSubjectFilter(null)} className="underline font-bold">Bỏ lọc</button></>
               : showAllGames ? "Đồng bộ điểm & tiến trình khi có mạng" : `Xem trước ${PREVIEW_GAMES} game · lưu kết quả lên máy chủ`}
-            onSeeAll={() => goTo("/categories")}
           />
           <GamesState error={error} loading={games === null} empty={visibleGames.length === 0 && !subjectFilter} onRetry={loadGames}>
             <div className="gq-grid gq-board"><HomeGameCards cards={learningGames} /></div>
@@ -542,7 +538,6 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
           chatUnread={chatUnread}
           pendingTaskCount={(dailyTasks || []).filter((t) => !t.claimed).length}
           onNavClick={handleNavClick}
-          goTo={goTo}
           onClose={() => setMenuOpen(false)}
           onUserLogin={onUserLogin}
           onUserRegister={onUserRegister}

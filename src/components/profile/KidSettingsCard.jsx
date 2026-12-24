@@ -21,13 +21,22 @@ import {
 } from "../../config/ageCurriculum.js";
 import { navigate } from "../../lib/router.js";
 import { ToggleSwitch } from "../ui";
-import { Baby, Cake } from "lucide-react";
+import { Baby, Cake, Check, ChevronDown, Play, Sparkles } from "lucide-react";
 
 /** Giống bảng giới tính ở màn chào (`OnboardingScreen.jsx`). */
 const GENDERS = [
   { id: "boy", label: "Bạn trai", face: "👦", tone: "#3d6fd8" },
   { id: "girl", label: "Bạn gái", face: "👧", tone: "#ee7fa6" },
 ];
+
+/** Màu lần lượt cho các thẻ chủ đề: nền thẻ và bóng đáy. */
+const TOPIC_TONES = [
+  { bg: "#e8603c", edge: "#b94326" },
+  { bg: "#14897a", edge: "#0c6357" },
+  { bg: "#6c55d0", edge: "#4d3aa3" },
+];
+
+const panel = { background: "var(--card)", border: "1px solid var(--line)" };
 
 export default function KidSettingsCard({ accountName } = {}) {
   const s = useKidSettings();
@@ -53,82 +62,101 @@ export default function KidSettingsCard({ accountName } = {}) {
   const [showAllGrades, setShowAllGrades] = useState(false);
 
   return (
-    <section className="space-y-3" aria-label="Cài đặt dành cho phụ huynh">
+    <section className="space-y-4" aria-label="Cài đặt dành cho phụ huynh">
       {/* Banner "Ủng hộ cho web" đã chuyển xuống footer trang chủ
           (yêu cầu 2026-12-20) — điểm mở DonateModal nay ở HomeScreen. */}
 
-      {/* ─────────── Tuổi của bé + chương trình theo tuổi ─────────── */}
-      <div className="rounded-xl p-3.5" style={{ background: "var(--card)", border: "1px solid var(--line)" }}>
+      {/* ─────────── Tuổi của bé ─────────── */}
+      <div className="rounded-2xl p-4" style={panel}>
         <div className="flex items-center gap-3">
-          <Cake className="w-5 h-5 text-ink/45" aria-hidden="true" />
-          <div>
-            <h3 className="font-display text-base font-extrabold text-ink">Tuổi của bé</h3>
-            <p className="text-xs text-ink/55">
-              {displayName ? `${displayName} · ` : ""}{age} tuổi · {ageBandLabel(age)} · áp dụng từ màn chơi tiếp theo
-            </p>
+          <span className="grid place-items-center w-11 h-11 rounded-2xl shrink-0" style={{ background: "#f7ab2e", color: "#4a2c00" }}>
+            <Cake className="w-5 h-5" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <h3 className="font-display text-lg font-extrabold text-ink leading-tight">
+              {displayName ? `${displayName}, ` : "Bé "}{age} tuổi
+            </h3>
+            <p className="text-xs text-ink/55">{ageBandLabel(age)} · áp dụng từ màn chơi tiếp theo</p>
           </div>
         </div>
-
         <AgeSlider age={age} />
+      </div>
 
-        <div className="mt-3.5">
-          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 mb-2">
-            <h4 className="font-display text-sm font-extrabold text-ink">
+      {/* ─────────── Nên học gì ─────────── */}
+      <div className="rounded-2xl p-4" style={{ background: "color-mix(in srgb, #f7ab2e 14%, var(--card))", border: "2px solid #f7ab2e" }}>
+        <div className="flex items-start gap-2.5">
+          <Sparkles className="w-6 h-6 shrink-0" style={{ color: "#ef7d18" }} aria-hidden="true" />
+          <div>
+            <h4 className="font-display text-xl font-extrabold text-ink leading-tight">
               Nên học gì ở {gradeLabel(course.grade)}?
             </h4>
-            <p className="text-[11px] text-ink/50">{course.focus}</p>
+            <p className="text-sm text-ink/65 mt-0.5">{course.focus}</p>
           </div>
+        </div>
 
-          <div className="rounded-lg p-2.5 grid gap-2 sm:grid-cols-3"
-            style={{ background: "var(--bg)" }}>
-            {course.topics.map((t) => (
+        <div className="grid gap-3 sm:grid-cols-3 mt-4">
+          {course.topics.map((t, i) => {
+            const tone = TOPIC_TONES[i % TOPIC_TONES.length];
+            return (
               <button
                 key={`${course.grade}-${t.name}`}
+                type="button"
                 onClick={() => navigate(`/offline/${t.gameId}`)}
-                className="rounded-lg px-2.5 py-2.5 text-center transition hover:brightness-[.98] active:scale-[.98]"
-                style={{ background: "var(--card)", border: "1px solid var(--line)" }}
+                className="flex sm:flex-col items-center gap-3 sm:gap-2 rounded-2xl p-3 sm:py-4 text-left sm:text-center text-white transition hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:ring-4 focus-visible:ring-amber-300 outline-none motion-reduce:transform-none"
+                style={{ background: tone.bg, boxShadow: `0 4px 0 ${tone.edge}` }}
               >
-                <span className="block text-lg leading-none mb-1" aria-hidden="true">{t.icon}</span>
-                <span className="block text-sm font-extrabold text-ink">{t.name}</span>
-                <span className="block text-[11px] text-ink/50">{t.sub}</span>
+                <span className="grid place-items-center w-14 h-14 rounded-full bg-white text-3xl shrink-0" aria-hidden="true">{t.icon}</span>
+                <span className="flex-1 min-w-0">
+                  <span className="block font-display text-base font-extrabold leading-snug">{t.name}</span>
+                  <span className="block text-xs text-white/90">{t.sub}</span>
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-extrabold shrink-0 sm:mt-auto" style={{ color: tone.edge }}>
+                  <Play className="w-3 h-3 fill-current" aria-hidden="true" /> Chơi
+                </span>
               </button>
-            ))}
-          </div>
+            );
+          })}
+        </div>
 
-          <button
-            onClick={() => setShowAllGrades((v) => !v)}
-            aria-expanded={showAllGrades}
-            className="mt-2 text-[11px] font-bold underline decoration-ink/25 underline-offset-2 text-ink/55 hover:text-ink transition"
-          >
-            {showAllGrades ? "Ẩn chương trình các lớp" : "Xem chương trình các lớp khác"}
-          </button>
+        <button
+          type="button"
+          onClick={() => setShowAllGrades((v) => !v)}
+          aria-expanded={showAllGrades}
+          className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-ink/65 hover:text-ink transition"
+        >
+          {showAllGrades ? "Ẩn chương trình các lớp" : "Xem chương trình các lớp khác"}
+          <ChevronDown className={`w-4 h-4 transition-transform ${showAllGrades ? "rotate-180" : ""}`} aria-hidden="true" />
+        </button>
 
-          {showAllGrades && (
-            <dl className="mt-1 rounded-lg px-2.5" style={{ background: "var(--bg)" }}>
-              {CURRICULUM_GRADES.map((g, i) => (
-                <div key={g} className="flex items-baseline gap-2 py-1.5 text-[11px]"
-                  style={i ? { borderTop: "1px solid var(--line)" } : undefined}>
-                  <dt className="font-bold shrink-0" style={{ color: g === course.grade ? "var(--accent)" : "var(--ink, #1d2e4a)", opacity: g === course.grade ? 1 : .65 }}>
+        {showAllGrades && (
+          <dl className="mt-2 space-y-1.5">
+            {CURRICULUM_GRADES.map((g) => {
+              const current = g === course.grade;
+              return (
+                <div key={g} className="flex items-center gap-3 rounded-xl p-2 text-xs"
+                  style={{ background: "var(--card)", border: current ? "2px solid #ef7d18" : "1px solid var(--line)" }}>
+                  <dt className="shrink-0 w-14 text-center rounded-lg py-1 font-extrabold"
+                    style={{ background: current ? "#f7ab2e" : "var(--bg)", color: current ? "#4a2c00" : "var(--ink, #1d2e4a)" }}>
                     {gradeLabel(g)}
                   </dt>
-                  <dd className="text-ink/55 leading-snug">{curriculumSummaryFrom(curriculum, g)}</dd>
+                  <dd className="text-ink/65 leading-snug">{curriculumSummaryFrom(curriculum, g)}</dd>
                 </div>
-              ))}
-            </dl>
-          )}
-        </div>
+              );
+            })}
+          </dl>
+        )}
       </div>
 
       {/* ─────────── Giới tính của bé ─────────── */}
-      <div className="rounded-xl p-3.5" style={{ background: "var(--card)", border: "1px solid var(--line)" }}>
+      <div className="rounded-2xl p-4" style={panel}>
         <div className="flex items-center gap-3 mb-3">
-          <Baby className="w-5 h-5 text-ink/45" aria-hidden="true" />
+          <Baby className="w-5 h-5 text-ink/45 shrink-0" aria-hidden="true" />
           <div>
             <h3 className="font-display text-base font-extrabold text-ink">Giới tính của bé</h3>
-            <p className="text-xs text-ink/55">Avatar mở màn vẽ theo đây — bé gái không bị mặc định thành bé trai</p>
+            <p className="text-xs text-ink/55">Avatar mở màn được vẽ theo lựa chọn này</p>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-2 gap-3">
           {GENDERS.map((g) => {
             const on = s.gender === g.id;
             return (
@@ -137,14 +165,19 @@ export default function KidSettingsCard({ accountName } = {}) {
                 type="button"
                 onClick={() => setKidSettings({ gender: g.id })}
                 aria-pressed={on}
-                className="rounded-lg px-3 py-2.5 flex items-center justify-center gap-2 font-display font-extrabold text-sm transition active:scale-95"
+                className="relative rounded-2xl py-3 flex flex-col items-center gap-1 font-display font-extrabold text-sm transition active:scale-95"
                 style={{
-                  background: on ? g.tone : "var(--bg)",
-                  color: on ? "#fff" : "var(--ink, #1d2e4a)",
-                  border: "1px solid var(--line)",
+                  background: on ? `color-mix(in srgb, ${g.tone} 16%, var(--card))` : "var(--bg)",
+                  color: "var(--ink, #1d2e4a)",
+                  border: `3px solid ${on ? g.tone : "transparent"}`,
                 }}
               >
-                <span className="text-xl leading-none" aria-hidden="true">{g.face}</span>
+                {on && (
+                  <span className="absolute top-1.5 right-1.5 grid place-items-center w-5 h-5 rounded-full text-white" style={{ background: g.tone }}>
+                    <Check className="w-3 h-3" aria-hidden="true" />
+                  </span>
+                )}
+                <span className="text-4xl leading-none" aria-hidden="true">{g.face}</span>
                 {g.label}
               </button>
             );
@@ -190,39 +223,35 @@ export default function KidSettingsCard({ accountName } = {}) {
   );
 }
 
-/** Thanh chọn tuổi 6 → 10 (tương ứng Lớp 1 → Lớp 5): nút tròn, giá trị đang chọn viền vàng. */
+/** Thanh chọn tuổi 6 → 10 (tương ứng Lớp 1 → Lớp 5): nút tròn lớn, dễ bấm. */
 function AgeSlider({ age }) {
   const years = AGE_RANGE;
   const min = years[0];
   const max = years[years.length - 1];
   return (
-    <div className="mt-4">
+    <div className="relative mt-4">
       {/* đường ray */}
-      <div className="relative h-1.5 rounded-full mx-[7%]"
+      <div className="absolute left-5 right-5 top-1/2 -translate-y-1/2 h-2 rounded-full"
         style={{ background: "#f0e4cf" }} aria-hidden="true">
-        <div className="absolute h-full rounded-full"
-          style={{
-            background: "#f7ab2e",
-            left: 0,
-            right: `${100 - ((age - min) / (max - min)) * 100}%`,
-          }} />
+        <div className="h-full rounded-full" style={{ background: "#f7ab2e", width: `${((age - min) / (max - min)) * 100}%` }} />
       </div>
 
-      <div className="relative flex justify-between mt-[-14px]">
+      <div className="relative flex justify-between">
         {years.map((y) => {
           const on = y === age;
           return (
             <button
               key={y}
+              type="button"
               onClick={() => setKidSettings({ age: y })}
               aria-pressed={on}
               aria-label={`Chọn ${y} tuổi`}
-              className="grid place-items-center w-7 h-7 rounded-full text-[11px] font-extrabold transition hover:scale-110 active:scale-95"
+              className={`grid place-items-center w-10 h-10 rounded-full font-display text-base font-extrabold transition active:scale-95 ${on ? "scale-110" : "hover:scale-105"}`}
               style={{
-                background: on ? "#fff" : "#fbe3bd",
-                color: on ? "#ef7d18" : "#a97c33",
-                border: on ? "3px solid #f7ab2e" : "0",
-                boxShadow: "0 1px 3px rgba(0,0,0,.12)",
+                background: on ? "#ef7d18" : "#fbe3bd",
+                color: on ? "#fff" : "#7a5310",
+                border: "3px solid #fff",
+                boxShadow: "0 2px 6px rgba(0,0,0,.18)",
               }}
             >
               {y}
