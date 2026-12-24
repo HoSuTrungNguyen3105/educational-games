@@ -21,9 +21,9 @@ import { useKidSettings } from "../lib/kidSettings.js";
 import { navigate } from "../lib/router.js";
 import { gameThumbnail } from "../lib/gameThumbnail.js";
 import { tintFor } from "../lib/subjectMeta.js";
-import { openNotifTarget } from "../lib/homeUtils.js";
+import { fmtNotifTime, openNotifTarget } from "../lib/homeUtils.js";
 import { usePet, petDisplayName } from "../pet/petApi.js";
-import { EmptyState } from "../components/ui";
+import { EmptyState, Modal, PrimaryButton } from "../components/ui";
 import { StoryCollectionPicker, STORY_GAMES } from "../components/StoryCollectionPicker.jsx";
 import SubjectIcon from "../components/SubjectIcon.jsx";
 import HomeNotificationStrip from "../components/HomeNotificationStrip.jsx";
@@ -78,6 +78,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   const [showAllOffline, setShowAllOffline] = useState(false);
   // Môn đang lọc ở khu Game học tập — đặt khi bấm vào thẻ môn ở bảng Môn học.
   const [subjectFilter, setSubjectFilter] = useState(null);
+  const [selectedNotif, setSelectedNotif] = useState(null);
 
   const pet = usePet();
   // Tên hiển thị theo catalog diện mạo (c=206 → "Cáo"), khớp Hồ sơ —
@@ -141,10 +142,13 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   // Bấm một thông báo ở góc Menu: đánh dấu đã đọc ngay rồi đi tới đích nếu có.
   const openMenuNotif = (n) => {
     notif.markRead(n);
-    openNotifTarget(n, {
+    const opened = openNotifTarget(n, {
       onPath: (dest) => { setMenuNotifOpen(false); goTo(dest); },
       onExternal: () => { setMenuNotifOpen(false); setMenuOpen(false); },
     });
+    // Thông báo không có trang đích (broadcast "mai nghỉ"...) thì mở
+    // chi tiết ngay — bấm vào phải thấy nội dung, không đứng yên.
+    if (!opened) { setMenuNotifOpen(false); setMenuOpen(false); setSelectedNotif(n); }
   };
 
   // Cuộn tới section trên trang chủ.
@@ -279,7 +283,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
       {userAuth?.user && (
         <HomeNotificationStrip
           notifications={notif.bannerNotifications}
-          onOpen={(n) => { if (!n.read) notif.handleMarkAsRead(n.id); openNotifTarget(n, { onPath: goTo }); }}
+          onOpen={(n) => { if (!n.read) notif.handleMarkAsRead(n.id); if (!openNotifTarget(n, { onPath: goTo })) setSelectedNotif(n); }}
           onMarkAll={notif.markAllBannerRead}
         />
       )}
@@ -548,6 +552,26 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
           scheduleMenuClose={scheduleMenuClose}
           push={push}
         />
+      )}
+
+      {selectedNotif && (
+        <Modal onClose={() => setSelectedNotif(null)}>
+          <div className="p-5">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">
+              Thông báo{fmtNotifTime(selectedNotif) ? ` · ${fmtNotifTime(selectedNotif)}` : ""}
+            </p>
+            <h3 className="mt-1 font-display text-lg font-extrabold text-ink">{selectedNotif.title || "Thông báo"}</h3>
+            {(selectedNotif.message || selectedNotif.body) && (
+              <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-slate-600">
+                {selectedNotif.message || selectedNotif.body}
+              </p>
+            )}
+            {selectedNotif.fromName && (
+              <p className="mt-3 text-xs font-semibold text-slate-400">Từ: {selectedNotif.fromName}</p>
+            )}
+            <PrimaryButton className="mt-4 w-full" onClick={() => setSelectedNotif(null)}>Đã hiểu</PrimaryButton>
+          </div>
+        </Modal>
       )}
 
       {/* ─────────── HỘP QUÀ ─────────── */}

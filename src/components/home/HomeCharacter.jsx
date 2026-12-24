@@ -124,7 +124,7 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
             alt={name}
             draggable={false}
             onError={() => setHeroExt((e) => (e === "png" ? "svg" : null))}
-            className="max-h-full w-auto select-none object-contain"
+            className="max-h-full max-w-full w-auto select-none object-contain"
             style={{ filter: "drop-shadow(0 14px 22px rgba(22,48,94,.22))" }}
           />
         </div>
