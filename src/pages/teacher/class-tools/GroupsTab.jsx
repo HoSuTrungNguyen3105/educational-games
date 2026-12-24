@@ -160,7 +160,7 @@ export default function GroupsTab({ roster, showToast }) {
               const male = members.filter((s) => s.gender === "male").length;
               const female = members.filter((s) => s.gender === "female").length;
               return (
-                <article key={gi} className="min-w-0 rounded-2xl border-2 overflow-hidden flex flex-col" style={{ borderColor: color.border, background: "#fff" }}>
+                <article key={gi} className="rounded-2xl border-2 overflow-hidden flex flex-col" style={{ borderColor: color.border, background: "#fff" }}>
                   <header className="px-3 py-2.5 flex items-center gap-2" style={{ background: color.bg }}>
                     <span className="w-7 h-7 grid place-items-center rounded-full text-white font-display font-bold text-sm shrink-0" style={{ background: color.border }}>
                       {gi + 1}
