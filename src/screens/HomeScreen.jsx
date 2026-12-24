@@ -1,6 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import {
-  BookOpen, Calculator, Coins, Gamepad2, Gift, Heart, History, KeyRound, ListChecks,
+  BookOpen, Calculator, Gamepad2, Gift, Heart, History, KeyRound, ListChecks,
   LogIn, PawPrint, Play, School, Search, Sparkles, Star, Ticket,
 } from "lucide-react";
 import "../pages/home-gq.css";
@@ -253,7 +253,6 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
     ["play", Play, "Chơi ngay", "orange", handleRandomPlay],
     ["pet", PawPrint, "Thú cưng", "green", () => goTo("/pet")],
     ["store", Star, "Cửa hàng", "amber", () => goTo("/store")],
-    ["coins", Coins, "Xu của bé", "yellow", () => goTo("/my-coins")],
     ["info", School, "Thông tin học tập", "teal", () => goTo("/kid-dashboard")],
   ] : [
     ["login", LogIn, "Đăng nhập", "sky", onUserLogin],

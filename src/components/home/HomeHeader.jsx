@@ -79,7 +79,7 @@ export default function HomeHeader({
           )}
           {userAuth?.user && (<>
             <WalletButton kind="coin" icon={<Coins className="w-4 h-4" />} value={wallet.coins} loaded={wallet.loaded}
-              onClick={() => goTo("/my-coins")} ariaLabel={`Xu: ${wallet.coins}`} title="Xu của bé" />
+              onClick={() => goTo("/store")} ariaLabel={`Xu: ${wallet.coins} — mở cửa hàng`} title="Xu của bé — mở cửa hàng" />
             <WalletButton kind="star" icon={<Star className="w-4 h-4" fill="currentColor" />} value={wallet.stars} loaded={wallet.loaded}
               onClick={() => goTo("/store")} ariaLabel={`Sao: ${wallet.stars} — mở cửa hàng sao`} title="Cửa hàng sao — đổi coin ⇄ sao" />
             <button className="gq-petchip" onClick={() => goTo("/pet")} title={`${petName} · cấp ${pet.level}`}>
