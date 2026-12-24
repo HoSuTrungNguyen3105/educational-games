@@ -89,7 +89,6 @@ const RemindersPage = lazy(() => import("./pages/user/RemindersPage.jsx"));
 const AiLearningAnalysisPage = lazy(() => import("./pages/user/AiLearningAnalysisPage.jsx"));
 const AiTutorPage = lazy(() => import("./pages/user/AiTutorPage.jsx"));
 const KidDashboard = lazy(() => import("./pages/user/KidDashboard.jsx"));
-const MyCoins = lazy(() => import("./pages/user/MyCoins.jsx"));
 const FindFriendsScreen = lazy(() => import("./pages/user/FindFriendsScreen.jsx"));
 const DailyTasksPage = lazy(() => import("./pages/user/DailyTasksPage.jsx"));
 const GardenPage = lazy(() => import("./pages/user/GardenPage.jsx"));
@@ -330,11 +329,6 @@ function App() {
     "reset-password": () => <ResetPasswordPage />,
     "login-admin": () => (
       <LoginScreen onBack={() => navigate("/")} onLogin={handleLogin} showToast={showToast} />
-    ),
-    "my-coins": () => (
-      <RouteShell toast={toast} showBack={false}>
-        <MyCoins userAuth={userAuth} onBack={() => navigate("/")} />
-      </RouteShell>
     ),
     "daily-tasks": renderDailyTasks,
     missions: renderDailyTasks,

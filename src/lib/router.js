@@ -148,7 +148,6 @@ const ROUTES = [
   // Trang đăng nhập quản trị riêng (Nguyên chốt 2026-12-11). Tên route
   // KHÔNG bắt đầu bằng "admin-" để không rơi vào nhánh dashboard ở App.
   { name: "login-admin",  pattern: "/admin-login" },
-  { name: "my-coins",     pattern: "/my-coins" },
   { name: "daily-tasks",  pattern: "/daily-tasks" },
   // /missions là đường dẫn nhiệm vụ được nhắc tới trong menu/audit — dùng
   // chung trang Nhiệm vụ (DailyTasksPage) với /daily-tasks, không nhân bản code.
