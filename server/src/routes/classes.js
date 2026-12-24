@@ -69,7 +69,14 @@ r.get("/:id", auth, async (req, res) => {
 // Get class students
 r.get("/:id/students", auth, async (req, res) => {
   try {
-    const students = await classService.getClassStudents(req.params.id);
+    let students = await classService.getClassStudents(req.params.id);
+    // Lọc tuỳ chọn ?q= (chỉ áp khi client GỬI, không gửi → hành vi cũ nguyên
+    // vẹn): trang Học sinh của lớp phân trang phía server — tìm theo họ tên/
+    // username/email, gập dấu, chạy TRƯỚC khi cắt from/to để tổng số trang
+    // và kết quả tìm kiếm đều đúng trên toàn bộ sĩ số thật của lớp.
+    if (req.query.q !== undefined) {
+      students = students.filter((s) => matchesFolded(req.query.q, s.displayName, s.name, s.fullName, s.username, s.email));
+    }
     if (respondWithRange(req, res, students)) return;
     sendSuccess(res, students);
   } catch (e) { sendError(res, e.message, 500); }

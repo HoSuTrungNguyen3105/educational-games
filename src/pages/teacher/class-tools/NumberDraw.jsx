@@ -311,7 +311,7 @@ export default function NumberDraw() {
 
   return (
     <>
-      <section className="bg-white rounded-3xl border border-ink/10 shadow-sm p-4 flex flex-col gap-3">
+      <section className="min-w-0 bg-white rounded-3xl border border-ink/10 shadow-sm p-4 flex flex-col gap-3">
         <div className="flex items-start justify-between gap-2">
           <div>
             <h3 className="font-display font-bold text-ink flex items-center gap-2">
@@ -334,17 +334,17 @@ export default function NumberDraw() {
 
         {/* Khoảng số */}
         <div className="flex items-end gap-2">
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             <Input type="number" label="Từ số" value={from} onChange={setFrom} />
           </div>
           <span className="pb-2.5 text-ink/40 font-bold">→</span>
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             <Input type="number" label="Đến số" value={to} onChange={setTo} />
           </div>
         </div>
 
         {/* Số lượng + thời gian */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-3 min-[430px]:grid-cols-2">
           <div>
             <label className="text-xs font-semibold text-ink/60 block mb-1">Số lượng mỗi lần bốc</label>
             <div className="flex items-center gap-1.5">
@@ -361,10 +361,10 @@ export default function NumberDraw() {
             </label>
             <input id="nd-duration" type="range" min={0} max={15} step={1} value={duration}
               onChange={(e) => setDuration(Number(e.target.value))}
-              className="w-full accent-rose-500 h-9" />
+              className="w-full min-w-0 accent-rose-500 h-9" />
           </div>
         </div>
-        <div className="flex gap-1.5 -mt-1">
+        <div className="flex flex-wrap gap-1.5 -mt-1">
           {[0, 3, 5, 10].map((s) => (
             <button key={s} type="button" onClick={() => setDuration(s)}
               className={`text-[11px] font-semibold rounded-lg px-2 py-1 transition ${Number(duration) === s ? "bg-rose-500 text-white" : "bg-paper2/70 text-ink/60 hover:text-ink"}`}>
