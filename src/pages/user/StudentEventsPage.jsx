@@ -12,7 +12,7 @@
 // hiệu / hạt giống cây) — trang chỉ hiển thị trạng thái server trả.
 
 import { useEffect, useState } from "react";
-import { CalendarRange, PartyPopper, Trophy } from "lucide-react";
+import { ArrowLeft, CalendarRange, PartyPopper, Trophy } from "lucide-react";
 import { Loader } from "../../components/ui";
 import { navigate } from "../../lib/router.js";
 import { eventService } from "../../services/api.js";
@@ -89,9 +89,20 @@ export default function StudentEventsPage({ userAuth, eventId, onUserLogin }) {
     return () => { cancelled = true; };
   }, [userAuth, eventId]);
 
+  const backHome = (
+    <button
+      type="button"
+      onClick={() => navigate("/")}
+      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border-2 border-amber-200 text-amber-700 text-sm font-bold shadow-sm hover:bg-amber-50"
+    >
+      <ArrowLeft className="w-4 h-4" /> Quay về trang chủ
+    </button>
+  );
+
   if (!userAuth) {
     return (
       <div className="max-w-2xl mx-auto p-6 text-center">
+        <div className="text-left">{backHome}</div>
         <CalendarRange className="w-10 h-10 text-amber-400 mx-auto" />
         <h1 className="font-display text-2xl text-ink mt-3">Sự kiện theo mùa</h1>
         <p className="text-slate-500 mt-2">Bé cần đăng nhập để xem các sự kiện đang diễn ra và tiến độ của mình.</p>
@@ -106,6 +117,7 @@ export default function StudentEventsPage({ userAuth, eventId, onUserLogin }) {
 
   return (
     <div className="max-w-3xl mx-auto p-4 md:p-6">
+      <div className="mb-3">{backHome}</div>
       <h1 className="font-display text-2xl md:text-3xl text-ink flex items-center gap-2">
         <CalendarRange className="w-7 h-7 text-amber-500" /> Sự kiện theo mùa
       </h1>
