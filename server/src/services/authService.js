@@ -75,11 +75,22 @@ export function verifyToken(token) {
  * `inventory` (hệ avatar cũ, endpoint /avatar/buy|save|inventory đã gỡ,
  * client không còn đọc), bộ đồ trả bản gọn `compactOutfit`.
  */
+export function normalizePhone(value) {
+  if (value === undefined) return undefined;
+  const raw = String(value || "").trim();
+  if (!raw) return null;
+  const compact = raw.replace(/[\s.()-]/g, "");
+  if (!/^\+?\d{9,15}$/.test(compact)) throw new Error("Số điện thoại không đúng định dạng");
+  return compact;
+}
+
 export function publicUser(user) {
   return {
     id: user.id,
     username: user.username,
     name: user.name,
+    fullName: user.fullName || user.name || null,
+    phone: user.phone || null,
     email: user.email || null,
     role: user.role,
     // Mã học sinh — chỉ tài khoản student mới có field này trong response.
@@ -109,7 +120,7 @@ function normalizeRole(role) {
   return "teacher";
 }
 
-export async function createUser({ username, email, password, name, role, generatedPassword, ageCode, gender }) {
+export async function createUser({ username, email, password, name, fullName, phone, role, generatedPassword, ageCode, gender }) {
   const uname = String(username || "").trim().toLowerCase();
   const eml = String(email || "").trim().toLowerCase();
   const pwd = String(password || "");
@@ -132,6 +143,8 @@ export async function createUser({ username, email, password, name, role, genera
     username: uname,
     email: eml || null,
     name: displayName,
+    fullName: String(fullName || displayName).trim() || displayName,
+    phone: normalizePhone(phone) || null,
     role: normalizeRole(role),
     ...(normalizeRole(role) === "student" ? { studentCode: await generateStudentCode() } : {}),
     passwordHash: bcrypt.hashSync(pwd, 10),
@@ -144,9 +157,9 @@ export async function createUser({ username, email, password, name, role, genera
   return publicUser(user);
 }
 
-export async function registerUser({ username, email, password, name, generatedPassword, ageCode, gender }) {
+export async function registerUser({ username, email, password, name, fullName, phone, generatedPassword, ageCode, gender }) {
   const user = await createUser({
-    username, email, password, name, role: "student", generatedPassword, ageCode, gender,
+    username, email, password, name, fullName, phone, role: "student", generatedPassword, ageCode, gender,
   });
   // Auto-login: trả về token sau khi register
   const fullUser = await findByUsername(username);
@@ -198,6 +211,8 @@ export async function listUsers() {
     const cls = rest.classId ? classMap.get(rest.classId) : null;
     return {
       ...rest,
+      fullName: rest.fullName || rest.name || null,
+      phone: rest.phone || null,
       xp: xpMap.get(rest.id) || 0,
       generatedPassword: rest.generatedPassword || null,
       className: cls?.name || null,
@@ -247,12 +262,19 @@ export async function listLeaderboard(limit = 50) {
   }));
 }
 
-export async function updateProfile(userId, { name, email, password, currentPassword, avatar, pet, ageCode, gender }) {
+export async function updateProfile(userId, { name, fullName, phone, email, password, currentPassword, avatar, pet, ageCode, gender }) {
   const user = await getCollection(COLLECTION).findOne({ id: userId });
   if (!user) throw new Error("Không tìm thấy người dùng");
 
   const updates = {};
   if (name) updates.name = String(name).trim();
+  if (fullName !== undefined) {
+    updates.fullName = String(fullName || "").trim();
+    if (!updates.fullName) throw new Error("Họ và tên đầy đủ không được để trống");
+  } else if (updates.name && (!user.fullName || user.fullName === user.name)) {
+    updates.fullName = updates.name;
+  }
+  if (phone !== undefined) updates.phone = normalizePhone(phone);
   if (email) {
     const eml = String(email).trim().toLowerCase();
     // Validate định dạng TRƯỚC khi tra trùng: trước đây email gõ sai kiểu
@@ -555,19 +577,27 @@ export async function updateUserRole(userId, newRole) {
   return publicUser({ ...user, ...roleSet });
 }
 
-export async function updateUser(userId, { name, email, role }) {
+export async function updateUser(userId, { name, fullName, phone, email, role }) {
   const user = await getCollection(COLLECTION).findOne({ id: userId });
   if (!user) throw new Error("Không tìm thấy người dùng");
 
   const updates = {};
   if (name) updates.name = String(name).trim();
-  if (email) {
-    const eml = String(email).trim().toLowerCase();
-    if (eml !== (user.email || "")) {
+  if (fullName !== undefined) {
+    updates.fullName = String(fullName || "").trim();
+    if (!updates.fullName) throw new Error("Họ và tên đầy đủ không được để trống");
+  } else if (updates.name && (!user.fullName || user.fullName === user.name)) {
+    updates.fullName = updates.name;
+  }
+  if (phone !== undefined) updates.phone = normalizePhone(phone);
+  if (email !== undefined) {
+    const eml = String(email || "").trim().toLowerCase();
+    if (eml && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(eml)) throw new Error("Email không đúng định dạng");
+    if (eml && eml !== (user.email || "")) {
       const emailExists = await findByEmail(eml);
       if (emailExists) throw new Error("Email đã được sử dụng");
     }
-    updates.email = eml;
+    updates.email = eml || null;
   }
   if (role && user.id !== "user-001") {
     updates.role = normalizeRole(role);

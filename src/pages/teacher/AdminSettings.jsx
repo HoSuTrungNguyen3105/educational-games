@@ -690,7 +690,8 @@ export default function AdminSettings({ user, showToast }) {
         <Card title="Tài khoản quản trị" icon={SlidersHorizontal}>
           <dl className="text-sm divide-y divide-ink/10">
             {[
-              ['Họ tên', user?.name],
+              ['Họ tên đầy đủ', user?.fullName || user?.name],
+              ['Số điện thoại', user?.phone || '—'],
               ['Tên đăng nhập', user?.username],
               ['Email', user?.email || '—'],
               ['Quyền', user?.role ? getRoleLabel(user.role) : '—'],

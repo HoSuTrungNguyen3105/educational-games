@@ -87,7 +87,7 @@ function SectionTitle({ icon, children, sub }) {
 // ── Chưa đăng nhập: giới thiệu + đăng ký phụ huynh ────────────────────────
 function ParentRegister({ onLogin, showToast }) {
   const [tab, setTab] = useState("login");
-  const [form, setForm] = useState({ name: "", username: "", password: "", linkCode: "" });
+  const [form, setForm] = useState({ name: "", phone: "", username: "", password: "", linkCode: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -115,6 +115,8 @@ function ParentRegister({ onLogin, showToast }) {
     try {
       await parentApi.register({
         name: form.name.trim(),
+        fullName: form.name.trim(),
+        phone: form.phone.trim() || undefined,
         username: form.username.trim(),
         password: form.password,
         linkCode: form.linkCode.trim() || undefined,
@@ -209,6 +211,7 @@ function ParentRegister({ onLogin, showToast }) {
             <form onSubmit={submit} className="space-y-3">
               <h2 className="font-display text-xl text-[#1E293B]">Đăng ký tài khoản phụ huynh</h2>
               <input value={form.name} onChange={set("name")} placeholder="Họ tên phụ huynh" className={inputCls} required />
+              <input value={form.phone} onChange={set("phone")} placeholder="Số điện thoại / Zalo (không bắt buộc)" type="tel" className={inputCls} autoComplete="tel" />
               <input value={form.username} onChange={set("username")} placeholder="Tên đăng nhập" className={inputCls} required autoComplete="username" />
               <input value={form.password} onChange={set("password")} placeholder="Mật khẩu (ít nhất 6 ký tự)" type="password" className={inputCls} required autoComplete="new-password" />
               <input value={form.linkCode} onChange={set("linkCode")} placeholder="Mã liên kết của con (6 số, không bắt buộc)" inputMode="numeric" maxLength={6} className={inputCls} />

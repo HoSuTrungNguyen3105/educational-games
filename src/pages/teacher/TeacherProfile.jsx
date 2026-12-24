@@ -46,7 +46,7 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
 
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
-  const [form, setForm] = useState({ name: '', email: '' })
+  const [form, setForm] = useState({ name: '', fullName: '', phone: '', email: '' })
 
   const [pw, setPw] = useState({ current: '', next: '', again: '' })
   const [pwBusy, setPwBusy] = useState(false)
@@ -66,7 +66,7 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
   }, [reloadKey])
 
   const startEdit = () => {
-    setForm({ name: me?.name || '', email: me?.email || '' })
+    setForm({ name: me?.name || '', fullName: me?.fullName || me?.name || '', phone: me?.phone || '', email: me?.email || '' })
     setEditing(true)
   }
 
@@ -75,6 +75,8 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
     try {
       const payload = {}
       if (form.name && form.name !== me?.name) payload.name = form.name
+      if (form.fullName.trim() && form.fullName.trim() !== (me?.fullName || me?.name || '')) payload.fullName = form.fullName.trim()
+      if (form.phone.trim() !== (me?.phone || '')) payload.phone = form.phone.trim()
       if (form.email !== (me?.email || '')) payload.email = form.email
       if (Object.keys(payload).length === 0) { setEditing(false); return }
       const updated = await userService.updateProfile(payload)
@@ -130,7 +132,8 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
   ]
 
   const infoRows = [
-    ['Họ tên', me?.name],
+    ['Họ tên đầy đủ', me?.fullName || me?.name],
+    ['Số điện thoại', me?.phone],
     ['Email', me?.email],
     ['Tên đăng nhập', me?.username ? `@${me.username}` : ''],
     ['Vai trò', me?.role ? getRoleLabel(me.role) : ''],
@@ -221,13 +224,16 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
               {editing ? (
                 <div className="space-y-3 mt-3">
                   <label className="block">
-                    <span className={labelCls}>Họ tên</span>
-                    <input
-                      type="text"
-                      value={form.name}
-                      onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                      className={boxCls}
-                    />
+                    <span className={labelCls}>Tên hiển thị</span>
+                    <input type="text" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} className={boxCls} autoComplete="nickname" />
+                  </label>
+                  <label className="block">
+                    <span className={labelCls}>Họ tên đầy đủ</span>
+                    <input type="text" value={form.fullName} onChange={e => setForm(f => ({ ...f, fullName: e.target.value }))} className={boxCls} autoComplete="name" />
+                  </label>
+                  <label className="block">
+                    <span className={labelCls}>Số điện thoại / Zalo</span>
+                    <input type="tel" value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} className={boxCls} autoComplete="tel" placeholder="0901234567" />
                   </label>
                   <label className="block">
                     <span className={labelCls}>Email</span>

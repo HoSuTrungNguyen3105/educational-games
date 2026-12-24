@@ -81,6 +81,8 @@ export async function importUsers(rows, { defaultPassword = "123456" } = {}) {
         email: String(row.email || "").trim() || undefined,
         password,
         name,
+        fullName: String(row.fullName || name).trim() || name,
+        phone: String(row.phone || "").trim() || undefined,
         role,
         generatedPassword: password,
         gender: normalizeGender(row.gender),
@@ -96,7 +98,7 @@ export async function importUsers(rows, { defaultPassword = "123456" } = {}) {
           errors.push({ line, name, message: `Không tìm thấy lớp "${row.classCode}" — tài khoản đã tạo nhưng chưa gán lớp` });
         }
       }
-      created.push({ name, username: user.username, password, role, className });
+      created.push({ name, fullName: user.fullName, phone: user.phone, username: user.username, password, role, className });
     } catch (e) {
       errors.push({ line, name, message: e.message || "Không tạo được tài khoản" });
     }

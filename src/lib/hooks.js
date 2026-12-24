@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { setupService } from '../services/setupService.js';
 import { API_BASE, systemService } from '../services/api.js';
 
@@ -355,11 +355,25 @@ export function useAdminAppearance() {
 }
 
 export function useToast() {
-  const [toast, setToast] = useState(null);
+  const [items, setItems] = useState([]);
+  const itemsRef = useRef([]);
+  useEffect(() => { itemsRef.current = items; }, [items]);
   const show = useCallback((message, type = "info", options = {}) => {
-    setToast({ message, type, ...options });
-    window.clearTimeout(show._t);
-    show._t = window.setTimeout(() => setToast(null), 2600);
+    const item = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, message, type, ...options };
+    setItems((prev) => {
+      const next = [...prev, item].slice(-3);
+      for (const dropped of prev.slice(0, Math.max(0, prev.length + 1 - 3))) {
+        window.clearTimeout(dropped._timer);
+      }
+      return next;
+    });
+    item._timer = window.setTimeout(() => {
+      setItems((prev) => prev.filter((toast) => toast.id !== item.id));
+    }, 2600);
   }, []);
-  return [toast, show];
+  useEffect(() => () => {
+    for (const item of itemsRef.current) window.clearTimeout(item._timer);
+  }, []);
+  const latest = items[items.length - 1] || null;
+  return [latest ? { ...latest, items } : null, show];
 }

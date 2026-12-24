@@ -5,6 +5,7 @@ import { extractCvText } from "../lib/cvText.js";
 import "./tuyen-dung.css";
 import { parsePost, buildSubject, buildBody, formatSize, fetchMailConfig, sendApplication, extractPositionsWithAi } from "./tuyen-dung/recruitUtils.js";
 import BulkApply from "./tuyen-dung/BulkApply.jsx";
+import { userService } from "../services/api.js";
 import SendPreview from "./tuyen-dung/SendPreview.jsx";
 
 const ME_KEY = "ut_me";
@@ -44,6 +45,8 @@ export default function TuyenDungPage() {
   // (onDone trống) và tab hàng loạt (onDone cập nhật trạng thái của hàng).
   const [preview, setPreview] = useState(null);
   const [previewError, setPreviewError] = useState("");
+  const [accountSyncMsg, setAccountSyncMsg] = useState("");
+  const accountSyncTimer = useRef(null);
 
   const info = useMemo(() => parsePost(post), [post]);
   // AI nhận diện vị trí: một tin có thể đăng NHIỀU roles cùng lúc (regex chỉ
@@ -78,6 +81,14 @@ export default function TuyenDungPage() {
     }
   };
 
+  // Lưu thông tin cá nhân (được nhớ cho lần sau)
+  const saveMe = useCallback((patch) => {
+    try {
+      const d = JSON.parse(localStorage.getItem(ME_KEY) || "{}");
+      localStorage.setItem(ME_KEY, JSON.stringify({ ...d, ...patch }));
+    } catch { /* ignore */ }
+  }, []);
+
   // Nạp thông tin đã lưu + danh sách CV + bản nháp
   useEffect(() => {
     try {
@@ -102,19 +113,34 @@ export default function TuyenDungPage() {
         if (typeof d.savedAt === "string") setDraftSavedAt(d.savedAt);
       }
     } catch { /* ignore */ }
+    // Họ tên đầy đủ + SĐT lấy từ tài khoản đăng nhập (API /auth/me) làm
+    // nguồn thật. Máy cũ đã có hai giá trị ở localStorage mà tài khoản
+    // chưa có thì đẩy lên tài khoản một lần để các trang/máy khác cùng thấy.
+    userService.getProfile()
+      .then(async (profile) => {
+        const local = (() => { try { return JSON.parse(localStorage.getItem(ME_KEY) || "{}"); } catch { return {}; } })();
+        let fullName = String(profile?.fullName || profile?.name || "").trim();
+        let accountPhone = String(profile?.phone || "").trim();
+        const patch = {};
+        if (!profile?.fullName && local.name) patch.fullName = String(local.name).trim();
+        if (!accountPhone && local.phone) patch.phone = String(local.phone).trim();
+        if (Object.keys(patch).length) {
+          try {
+            const updated = await userService.updateProfile(patch);
+            fullName = String(updated?.fullName || fullName).trim();
+            accountPhone = String(updated?.phone || accountPhone).trim();
+          } catch { /* giữ bản local, báo ở lần sửa tiếp theo */ }
+        }
+        if (fullName) { setName(fullName); saveMe({ name: fullName }); }
+        if (accountPhone) { setPhone(accountPhone); saveMe({ phone: accountPhone }); }
+        setAccountSyncMsg("Đã nhận họ tên đầy đủ và số điện thoại từ tài khoản của bạn.");
+      })
+      .catch(() => setAccountSyncMsg("Chưa nhận được thông tin tài khoản — đang dùng thông tin đã lưu trên máy này."));
     listCvs().then(setCvs).catch(() => setCvs([]));
     fetchMailConfig()
       .then((cfg) => setMailCfg({ configured: Boolean(cfg?.configured), from: cfg?.from || "" }))
       .catch(() => setMailCfg(null));
-  }, []);
-
-  // Lưu thông tin cá nhân (được nhớ cho lần sau)
-  const saveMe = useCallback((patch) => {
-    try {
-      const d = JSON.parse(localStorage.getItem(ME_KEY) || "{}");
-      localStorage.setItem(ME_KEY, JSON.stringify({ ...d, ...patch }));
-    } catch { /* ignore */ }
-  }, []);
+  }, [saveMe]);
 
   // Lưu bản nháp tin nhắn + thông tin + CV đang chọn
   const saveDraft = useCallback(() => {
@@ -245,8 +271,30 @@ export default function TuyenDungPage() {
     openPreview({ to: bTo, subject, body: bBody, onDone });
   };
 
-  const onName = (v) => { setName(v); saveMe({ name: v }); };
-  const onPhone = (v) => { setPhone(v); saveMe({ phone: v }); };
+  const syncAccountInfo = useCallback((patch) => {
+    window.clearTimeout(accountSyncTimer.current);
+    accountSyncTimer.current = window.setTimeout(async () => {
+      const clean = {};
+      if (patch.fullName !== undefined && patch.fullName.trim()) clean.fullName = patch.fullName.trim();
+      if (patch.phone !== undefined) {
+        const compact = patch.phone.replace(/[\s.()-]/g, "");
+        if (compact && !/^\+?\d{9,15}$/.test(compact)) {
+          setAccountSyncMsg("Số điện thoại chưa đúng định dạng nên chưa đồng bộ lên tài khoản.");
+          return;
+        }
+        clean.phone = compact;
+      }
+      if (!Object.keys(clean).length) return;
+      try {
+        const updated = await userService.updateProfile(clean);
+        setAccountSyncMsg("Đã đồng bộ họ tên đầy đủ và số điện thoại lên tài khoản.");
+      } catch (e) {
+        setAccountSyncMsg(e?.message || "Chưa đồng bộ được thông tin lên tài khoản.");
+      }
+    }, 800);
+  }, []);
+  const onName = (v) => { setName(v); saveMe({ name: v }); syncAccountInfo({ fullName: v }); };
+  const onPhone = (v) => { setPhone(v); saveMe({ phone: v }); syncAccountInfo({ phone: v }); };
   const onIntro = (v) => { setIntro(v); saveMe({ intro: v }); };
 
   // AI sinh đoạn giới thiệu bản thân (đọc CV đã upload nếu có)
@@ -393,7 +441,8 @@ export default function TuyenDungPage() {
 
       {mode === "profile" && (
       <div className="td-card">
-        <label className="td-label">Thông tin của bạn (được nhớ cho lần sau — dùng chung cho cả tab Ứng tuyển đơn và Ứng tuyển hàng loạt)</label>
+        <label className="td-label">Thông tin của bạn (nhận từ tài khoản đăng nhập, sửa ở đây sẽ đồng bộ lại tài khoản — dùng chung cho cả tab Ứng tuyển đơn và Ứng tuyển hàng loạt)</label>
+        {accountSyncMsg && <p className="td-note">{accountSyncMsg}</p>}
         <div className="td-row">
           <div>
             <label className="td-label" htmlFor="td-name">Họ và tên</label>

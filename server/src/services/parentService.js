@@ -78,13 +78,13 @@ async function findStudentByCode(code) {
  * khi tạo tài khoản (mã sai → báo lỗi ngay, không tạo tài khoản mồ côi) và
  * liên kết được tạo ngay sau khi tài khoản sinh ra.
  */
-export async function registerParent({ username, email, password, name, linkCode: code }) {
+export async function registerParent({ username, email, password, name, fullName, phone, linkCode: code }) {
   let student = null;
   if (code) {
     student = await findStudentByCode(code);
     if (!student) throw httpError("Mã liên kết không hợp lệ", 400);
   }
-  const pub = await createUser({ username, email, password, name, role: "parent" });
+  const pub = await createUser({ username, email, password, name, fullName: fullName || name, phone, role: "parent" });
   if (student) {
     await getCollection(LINKS).insertOne({
       id: uid("plink"),

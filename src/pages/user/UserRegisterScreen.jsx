@@ -7,7 +7,7 @@ export default function UserRegisterScreen({ onBack, onRegistered, onGoLogin, sh
   // Server cũng chặn POST /api/auth/register, đây chỉ là lớp hiển thị.
   const { site } = useSiteConfig();
   const registrationOpen = site?.registrationOpen !== false;
-  const [form, setForm] = useState({ username: "", email: "", password: "", confirmPassword: "", name: "" });
+  const [form, setForm] = useState({ username: "", email: "", phone: "", password: "", confirmPassword: "", name: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -15,7 +15,7 @@ export default function UserRegisterScreen({ onBack, onRegistered, onGoLogin, sh
 
   const submit = async (e) => {
     e.preventDefault();
-    const { username, email, password, confirmPassword, name } = form;
+    const { username, email, phone, password, confirmPassword, name } = form;
     if (!username.trim() || !password || !name.trim()) {
       setError("Vui lòng nhập đầy đủ tên đăng nhập, mật khẩu và họ tên");
       return;
@@ -34,8 +34,10 @@ export default function UserRegisterScreen({ onBack, onRegistered, onGoLogin, sh
       const created = await onRegistered({
         username: username.trim(),
         email: email.trim() || undefined,
+        phone: phone.trim() || undefined,
         password,
         name: name.trim(),
+        fullName: name.trim(),
       });
       showToast(`Đăng ký thành công! Xin chào, ${created?.name || name.trim()}!`);
     } catch (err) {
@@ -89,6 +91,10 @@ export default function UserRegisterScreen({ onBack, onRegistered, onGoLogin, sh
                 className="w-full note-card px-4 py-3 mt-1 border-ink/10 focus:border-ticket"
                 placeholder="email@example.com"
               />
+            </div>
+            <div>
+              <label className="text-xs font-mono uppercase text-[#8A7C63]">Số điện thoại / Zalo (tùy chọn)</label>
+              <input type="tel" value={form.phone} onChange={update("phone")} className="w-full note-card px-4 py-3 mt-1 border-ink/10 focus:border-ticket" placeholder="0901234567" autoComplete="tel" />
             </div>
             <div>
               <label className="text-xs font-mono uppercase text-[#8A7C63]">Mật khẩu *</label>

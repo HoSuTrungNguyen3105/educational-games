@@ -245,7 +245,7 @@ router.get("/", requireRoles("teacher", "admin"), async (req, res, next) => {
     // nhãn vai trò) với cùng thuật toán gập dấu (utils/textFold.js).
     if (req.query.q !== undefined) {
       data = data.filter((u) => matchesFolded(req.query.q,
-        u.name, u.username, u.email, u.className, ROLE_LABELS[u.role] || u.role));
+        u.name, u.fullName, u.phone, u.username, u.email, u.className, ROLE_LABELS[u.role] || u.role));
     }
     // Lọc vai trò ?role=student|teacher|parent|admin (trang Người dùng,
     // chip Tất cả/Học sinh/Giáo viên/Phụ huynh/Quản trị): lọc ở server
