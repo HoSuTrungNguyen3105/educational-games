@@ -1550,7 +1550,7 @@ export default function AdminSettings({ user, showToast }) {
       )}
 
       {/* ── 9. NHẬT KÝ HOẠT ĐỘNG ──────────────────────────────────────── */}
-      {canView && (
+      {/* {canView && (
         <Card id="sec-logs" className="scroll-mt-24" title="Nhật ký hoạt động" icon={History}
           hint="Các thao tác: đăng nhập/đăng xuất, tạo–sửa–xóa game, người dùng, vai trò, quyền, cấu hình. Không ghi mật khẩu hay token."
           actions={
@@ -1605,7 +1605,7 @@ export default function AdminSettings({ user, showToast }) {
             </>
           )}
         </Card>
-      )}
+      )} */}
 
       <ConfirmModal open={Boolean(dangerScope)} title={dangerScope?.title || ''}
         message={dangerScope ? `${dangerScope.desc} Thao tác không thể hoàn tác. Hãy tải bản sao lưu trước nếu còn cần dữ liệu.` : ''}

@@ -283,8 +283,8 @@ export default function AnimeThemeStudio() {
 
       <section className="hero">
         <p className="hero-eyebrow"><span className="pulse-dot" /> {components.length} component · {TOKENS.length} token</p>
-        {/* <h1>Đổi token,<br />cả thư viện đổi theo.</h1> */}
-        <MangaSfx/>
+        <h1>Đổi token,<br />cả thư viện đổi theo.</h1>
+        {/* <MangaSfx/> */}
         <p className="hero-copy">
           Mỗi component đọc màu và thời lượng animation qua biến CSS. Chỉnh ở bảng bên phải
           và xem toàn bộ {components.length} component cập nhật ngay — không cần tải lại trang.
