@@ -264,9 +264,9 @@ export default function SeatingTab({ roster, showToast }) {
   );
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[340px_1fr] items-start">
+    <div className="grid items-start gap-4 xl:grid-cols-[340px_minmax(0,1fr)]">
       {/* ── Cột cấu hình ─────────────────────────────────────────── */}
-      <div className="flex flex-col gap-4">
+      <div className="flex min-w-0 flex-col gap-4">
         <section className="bg-white rounded-3xl border border-ink/10 shadow-sm p-4 flex flex-col gap-3">
           <h3 className="font-display font-bold text-ink">Thông tin lớp</h3>
           <ClassPicker roster={roster} />
@@ -296,7 +296,7 @@ export default function SeatingTab({ roster, showToast }) {
 
         <section className="bg-white rounded-3xl border border-ink/10 shadow-sm p-4 flex flex-col gap-3">
           <h3 className="font-display font-bold text-ink">Cấu hình lớp học</h3>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 gap-2 [&>*]:min-w-0">
             <div>
               <span className="block text-xs font-semibold text-ink/55 mb-1">Số dãy</span>
               <Select value={String(draft.cols)} onChange={(v) => setDraft((d) => ({ ...d, cols: Number(v) }))}
@@ -442,17 +442,17 @@ export default function SeatingTab({ roster, showToast }) {
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="inline-flex rounded-xl bg-ink/5 p-1">
+          <div className="grid w-full grid-cols-3 gap-0.5 rounded-xl bg-ink/5 p-1 sm:w-auto">
             {[
               { key: "swap", label: "Đổi chỗ", icon: ArrowLeftRight },
               { key: "lock", label: "Khoá chỗ", icon: Lock },
               { key: "pin", label: "Ghim chỗ", icon: Pin },
             ].map(({ key, label, icon: Icon }) => (
               <button key={key} type="button" onClick={() => changeMode(key)}
-                className={`inline-flex items-center gap-1.5 text-sm font-display font-semibold rounded-lg px-3.5 py-2 transition ${
+                className={`inline-flex items-center justify-center gap-1 text-xs font-display font-semibold rounded-lg px-1.5 py-2 transition sm:gap-1.5 sm:px-3.5 sm:text-sm ${
                   mode === key ? "bg-white text-ink shadow-sm" : "text-ink/55 hover:text-ink"
                 }`}>
-                <Icon className="w-4 h-4" /> {label}
+                <Icon className="w-3.5 h-3.5 shrink-0 sm:w-4 sm:h-4" /> {label}
               </button>
             ))}
           </div>

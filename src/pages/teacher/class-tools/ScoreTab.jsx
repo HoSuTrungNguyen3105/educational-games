@@ -121,11 +121,11 @@ export default function ScoreTab({ roster, showToast }) {
                 <p className="text-sm text-ink/55 mt-1">Bấm “Thêm Đội” để tạo đội đầu tiên cho lớp này.</p>
               </div>
             ) : (
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
                 {teams.map((t) => {
                   const color = TEAM_COLOR_BY_ID[t.colorId];
                   return (
-                    <article key={t.id} className="relative rounded-2xl border-2 px-4 pt-4 pb-4 text-center"
+                    <article key={t.id} className="relative min-w-0 rounded-2xl border-2 px-4 pt-4 pb-4 text-center"
                       style={{ borderColor: color.border, background: color.bg }}>
                       <button type="button" title="Xoá đội"
                         onClick={() => askConfirm({
@@ -173,8 +173,8 @@ export default function ScoreTab({ roster, showToast }) {
                   </span>
                 ))}
               </p>
-              <div className="flex items-center gap-2 ml-auto">
-                <div className="w-52 max-w-full">
+              <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 sm:ml-auto">
+                <div className="w-full min-w-0 sm:w-52">
                   <SearchInput value={query} onChange={setQuery} placeholder="Tìm tên học sinh…" />
                 </div>
                 <button type="button" onClick={() => setPrintJob({ kind: "honor", rows: honorRows })} disabled={students.length === 0}
