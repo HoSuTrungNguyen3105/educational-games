@@ -2,6 +2,7 @@ import { Router } from "express";
 import { authenticate } from "../middleware/auth.js";
 import { getRolePermissionsCached } from "../services/permissionService.js";
 import { sendSuccess, sendError } from "../utils/response.js";
+import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 import {
   ATTENDANCE_STATUSES,
   SELF_STATUSES,
@@ -142,6 +143,20 @@ r.patch("/:id", async (req, res, next) => {
       { updatedBy: req.user.sub },
     );
     sendSuccess(res, record, "Đã cập nhật");
+  } catch (e) { next(e); }
+});
+
+r.delete("/bulk", async (req, res, next) => {
+  try {
+    if (isStudent(req.user)) return sendError(res, "Bạn không được xoá bản ghi chấm công", 403);
+    if (!(await roleHasPermission(req.user, "attendance.delete"))) return sendError(res, "Bạn không có quyền: Chấm công · xóa", 403);
+    const parsed = parseBulkIds(req.body);
+    if (parsed.error) return sendError(res, parsed.error, 400);
+    const result = await runBulkDelete(parsed.ids, async (id) => {
+      if (!(await getRecordById(id))) throw new Error("Không tìm thấy bản ghi chấm công");
+      await deleteRecord(id);
+    });
+    sendSuccess(res, bulkResultPayload(result), "Đã xử lý xóa hàng loạt");
   } catch (e) { next(e); }
 });
 

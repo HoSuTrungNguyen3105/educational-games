@@ -89,6 +89,17 @@ router.put("/sets/:setId", authenticate, requireRoles("teacher", "admin"), async
   } catch (e) { next(e); }
 });
 
+router.delete("/sets/bulk", authenticate, requireRoles("teacher", "admin"), async (req, res, next) => {
+  try {
+    const parsed = parseBulkIds(req.body);
+    if (parsed.error) return sendError(res, parsed.error, 400);
+    const result = await runBulkDelete(parsed.ids, async (id) => {
+      if (!(await setService.removeSet(id))) throw new Error("Không tìm thấy bộ đề");
+    });
+    sendSuccess(res, bulkResultPayload(result), "Đã xử lý xóa hàng loạt");
+  } catch (e) { next(e); }
+});
+
 router.delete("/sets/:setId", authenticate, requireRoles("teacher", "admin"), async (req, res, next) => {
   try {
     const ok = await setService.removeSet(req.params.setId);

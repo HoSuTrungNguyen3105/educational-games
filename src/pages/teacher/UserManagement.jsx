@@ -308,13 +308,13 @@ export default function UserManagement({ user, showToast }) {
     }
   };
 
-  // API users/bulk giới hạn 100 id/lần → chia lô 100 qua helper dùng chung.
+  // Một request { ids: [...] } duy nhất qua helper dùng chung.
   // Id không xóa được (admin, chính mình, không tồn tại) server trả ở `failed`.
   const doBulkRemove = async () => {
     if (!sel.count) return;
     setBulkDeleting(true);
     try {
-      const r = await bulkInChunks(sel.selected, (ids) => userService.bulkRemove(ids), 100);
+      const r = await bulkInChunks(sel.selected, (ids) => userService.bulkRemove(ids));
       const okCount = r.deleted.length;
       const failCount = r.failed.length;
       if (failCount) {
@@ -333,7 +333,7 @@ export default function UserManagement({ user, showToast }) {
     if (!sel.count) return;
     setBulkDeleting(true);
     try {
-      const r = await bulkInChunks(sel.selected, (ids) => userService.bulkUpdate(ids, { role }), 100);
+      const r = await bulkInChunks(sel.selected, (ids) => userService.bulkUpdate(ids, { role }));
       if (r.failed.length) {
         showToast(`Đã đổi ${r.updated.length} tài khoản sang ${label}, ${r.failed.length} không đổi được`, r.updated.length ? "info" : "error");
       } else {

@@ -11,6 +11,7 @@ import { Router } from "express";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendCreated, sendError } from "../utils/response.js";
 import { getCollection } from "../db.js";
+import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 import { fetchHtml, extractTocPage, extractChapterPage } from "../services/novelFetchService.js";
 import { VOICES, resolveVoice, synthesizeLong, synthesizePreview, estimateDurationSec } from "../services/ttsService.js";
 import { isSupabaseConfigured, saveAudioToSupabase, removeByUrl } from "../services/supabaseStorageService.js";
@@ -104,6 +105,16 @@ router.post("/sources", async (req, res) => {
     await getCollection("novel_sources").insertOne(doc);
     sendCreated(res, doc, "Đã thêm nguồn truyện.");
   } catch (e) { fail(res, e, "thêm nguồn"); }
+});
+
+router.delete("/sources/bulk", async (req, res) => {
+  const parsed = parseBulkIds(req.body);
+  if (parsed.error) return sendError(res, parsed.error, 400);
+  const result = await runBulkDelete(parsed.ids, async (id) => {
+    const r = await getCollection("novel_sources").deleteOne({ id });
+    if (!r.deletedCount) throw new Error("Không tìm thấy nguồn.");
+  });
+  sendSuccess(res, bulkResultPayload(result), "Đã xử lý xóa hàng loạt");
 });
 
 router.delete("/sources/:id", async (req, res) => {
@@ -208,6 +219,25 @@ router.get("/:id", async (req, res) => {
     ...novel,
     chapters: chapters.map((c) => ({ id: c.id, index: c.index, title: c.title, status: c.status, hasAudio: Boolean(audioByChapter[c.id]) })),
   });
+});
+
+async function deleteNovelById(novelId) {
+  const exists = await getCollection("novels").findOne({ id: novelId });
+  if (!exists) throw new Error("Không tìm thấy truyện.");
+  const audios = await getCollection("audio_files").find({ novelId }).toArray();
+  for (const a of audios) { try { await removeByUrl(a.url); } catch { /* file có thể đã xoá tay */ } }
+  await getCollection("audio_files").deleteMany({ novelId });
+  await getCollection("chapter_pages").deleteMany({ novelId });
+  await getCollection("chapters").deleteMany({ novelId });
+  await getCollection("reading_progress").deleteMany({ novelId });
+  await getCollection("novels").deleteOne({ id: novelId });
+}
+
+router.delete("/bulk", async (req, res) => {
+  const parsed = parseBulkIds(req.body);
+  if (parsed.error) return sendError(res, parsed.error, 400);
+  const result = await runBulkDelete(parsed.ids, deleteNovelById);
+  sendSuccess(res, bulkResultPayload(result), "Đã xử lý xóa hàng loạt");
 });
 
 router.delete("/:id", async (req, res) => {
@@ -496,6 +526,18 @@ router.post("/audio/generate", async (req, res) => {
     }
     sendCreated(res, created, `Đã tạo ${created.length} file audio.`);
   } catch (e) { fail(res, e, "tạo audio"); }
+});
+
+router.delete("/audio/bulk", async (req, res) => {
+  const parsed = parseBulkIds(req.body);
+  if (parsed.error) return sendError(res, parsed.error, 400);
+  const result = await runBulkDelete(parsed.ids, async (id) => {
+    const doc = await getCollection("audio_files").findOne({ id });
+    if (!doc) throw new Error("Không tìm thấy file audio.");
+    try { await removeByUrl(doc.url); } catch { /* bỏ qua nếu file đã mất */ }
+    await getCollection("audio_files").deleteOne({ id: doc.id });
+  });
+  sendSuccess(res, bulkResultPayload(result), "Đã xử lý xóa hàng loạt");
 });
 
 router.delete("/audio/:id", async (req, res) => {

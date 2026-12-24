@@ -224,9 +224,9 @@ router.get("/search", authenticate, async (req, res, next) => {
 // các ảnh còn lại bị bỏ qua và báo lại qua skippedPublicIds, không xoá lén.
 router.delete("/", authenticate, async (req, res, next) => {
   try {
-    const { publicIds } = req.body || {};
-    if (!Array.isArray(publicIds) || publicIds.length === 0) return sendError(res, "Thiếu publicIds", 400);
-    if (publicIds.length > 100) return sendError(res, "Tối đa 100 ảnh mỗi lần", 400);
+    const publicIds = req.body?.ids ?? req.body?.publicIds;
+    if (!Array.isArray(publicIds) || publicIds.length === 0 || publicIds.some((x) => typeof x !== "string" || !x.trim())) return sendError(res, "ids phải là mảng chuỗi id không rỗng", 400);
+    if (publicIds.length > 5000) return sendError(res, "Tối đa 5000 ảnh mỗi lần", 400);
     const owners = await getImageOwners(publicIds);
     const allowed = publicIds.filter(id => canAccessImage(owners.get(id) ?? null, req.user));
     const allowedSet = new Set(allowed);

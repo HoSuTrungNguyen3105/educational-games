@@ -2,6 +2,8 @@ import { Router } from "express";
 import { getCollection } from "../db.js";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendError } from "../utils/response.js";
+import { parseBulkIds, bulkResultPayload } from "../utils/bulkDelete.js";
+import { ObjectId } from "mongodb";
 
 const router = Router();
 
@@ -84,6 +86,21 @@ router.get("/", authenticate, requireRoles("teacher", "admin"), async (req, res,
   } catch (e) {
     next(e);
   }
+});
+
+router.delete("/bulk", authenticate, requireRoles("admin"), async (req, res, next) => {
+  try {
+    const parsed = parseBulkIds(req.body);
+    if (parsed.error) return sendError(res, parsed.error, 400);
+    const valid = parsed.ids.filter((id) => ObjectId.isValid(id));
+    const col = getCollection("client_errors");
+    const rows = valid.length ? await col.find({ _id: { $in: valid.map((id) => new ObjectId(id)) } }).project({ _id: 1 }).toArray() : [];
+    const deleted = rows.map((r) => String(r._id));
+    if (deleted.length) await col.deleteMany({ _id: { $in: deleted.map((id) => new ObjectId(id)) } });
+    const set = new Set(deleted);
+    const failed = parsed.ids.filter((id) => !set.has(id)).map((id) => ({ id, error: "Không tìm thấy bản ghi lỗi" }));
+    sendSuccess(res, bulkResultPayload({ deleted, failed }), "Đã xử lý xóa hàng loạt");
+  } catch (e) { next(e); }
 });
 
 router.delete("/", authenticate, requireRoles("admin"), async (req, res, next) => {

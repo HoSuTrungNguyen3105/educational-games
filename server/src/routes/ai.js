@@ -303,6 +303,13 @@ router.put("/corrections/:id", authenticate, requireRoles("teacher", "admin"), r
 });
 
 /** DELETE /api/ai/corrections/:id — xoá bản ghi đính chính. */
+router.delete("/corrections/bulk", authenticate, requireRoles("teacher", "admin"), requireAiEnabled, async (req, res) => {
+  const parsed = parseBulkIds(req.body);
+  if (parsed.error) return sendError(res, parsed.error, 400);
+  const result = await runBulkDelete(parsed.ids, (id) => deleteCorrection(id));
+  sendSuccess(res, bulkResultPayload(result), "Đã xử lý xóa hàng loạt");
+});
+
 router.delete("/corrections/:id", authenticate, requireRoles("teacher", "admin"), requireAiEnabled, async (req, res) => {
   try {
     const data = await deleteCorrection(req.params.id);
@@ -635,6 +642,15 @@ router.get("/conversations/:id", authenticate, async (req, res) => {
 });
 
 /** DELETE /api/ai/conversations/:id — xoá một hội thoại của mình. */
+router.delete("/conversations/bulk", authenticate, async (req, res) => {
+  const parsed = parseBulkIds(req.body);
+  if (parsed.error) return sendError(res, parsed.error, 400);
+  const result = await runBulkDelete(parsed.ids, async (id) => {
+    if (!(await deleteUserConversation(req.user.sub, id))) throw new Error("Không tìm thấy cuộc trò chuyện này.");
+  });
+  sendSuccess(res, bulkResultPayload(result), "Đã xử lý xóa hàng loạt");
+});
+
 router.delete("/conversations/:id", authenticate, async (req, res) => {
   try {
     const deleted = await deleteUserConversation(req.user.sub, req.params.id);

@@ -3,6 +3,7 @@ import { getCollection } from "../db.js";
 import { authenticate } from "../middleware/auth.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 import { uid } from "../utils/id.js";
+import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 
 const router = Router();
 const COLLECTION = "wrong_answers";
@@ -92,6 +93,20 @@ async function removeOwn(req, res) {
   }
   return true;
 }
+
+router.delete("/bulk", async (req, res, next) => {
+  try {
+    const parsed = parseBulkIds(req.body);
+    if (parsed.error) return sendError(res, parsed.error, 400);
+    const col = getCollection(COLLECTION);
+    const rows = await col.find({ id: { $in: parsed.ids }, userId: req.user.sub }).project({ id: 1 }).toArray();
+    const deleted = [...new Set(rows.map((r) => r.id))];
+    if (deleted.length) await col.deleteMany({ id: { $in: deleted }, userId: req.user.sub });
+    const set = new Set(deleted);
+    const failed = parsed.ids.filter((id) => !set.has(id)).map((id) => ({ id, error: "Không tìm thấy câu sai này trong sổ của bé" }));
+    sendSuccess(res, bulkResultPayload({ deleted, failed }), "Đã xử lý xóa hàng loạt");
+  } catch (e) { next(e); }
+});
 
 router.delete("/:id", async (req, res, next) => {
   try {

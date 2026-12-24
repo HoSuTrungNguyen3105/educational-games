@@ -207,7 +207,7 @@ export default function SupportTicketManagement({ user, showToast }) {
 
   // ── Xoá hàng loạt (chọn nhiều) ─────────────────────────────────────
   // Không có endpoint removeAll riêng cho ticket: "Xóa tất cả" = gọi
-  // bulk với toàn bộ id đang có (helper chia lô 200/lần).
+  // bulk với toàn bộ id đang có (helper gửi một request ids).
   const sel = useBulkSelection();
   const [bulkDeleting, setBulkDeleting] = useState(false);
 

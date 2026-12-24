@@ -94,6 +94,7 @@ export const AUDIT = {
   SCAN_RUN: "system.scan",
   DATA_BACKUP: "data.backup",
   DATA_DELETE: "data.delete_scope",
+  AUDIT_LOG_BULK_DELETE: "audit_log.bulk_delete",
 };
 
 /**
@@ -202,3 +203,12 @@ export async function list(q = {}) {
   };
 }
 
+
+/** Xoá hàng loạt nhật ký theo ids trong MỘT deleteMany; trả id thật đã xoá. */
+export async function deleteByIds(ids) {
+  const coll = getCollection(COLLECTION);
+  const rows = await coll.find({ id: { $in: ids } }).project({ id: 1 }).toArray();
+  const found = [...new Set(rows.map((r) => r.id))];
+  if (found.length) await coll.deleteMany({ id: { $in: found } });
+  return found;
+}
