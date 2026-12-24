@@ -166,7 +166,7 @@ export default function DiceRoller() {
   const dieSize = big ? "w-24 h-24 sm:w-36 sm:h-36" : "w-16 h-16 sm:w-20 sm:h-20";
 
   const card = (
-    <section className={`bg-white rounded-3xl border border-ink/10 shadow-sm p-4 flex flex-col gap-3 ${big ? "w-full max-w-4xl" : ""}`}>
+    <section className={`min-w-0 bg-white rounded-3xl border border-ink/10 shadow-sm p-4 flex flex-col gap-3 ${big ? "w-full max-w-4xl" : ""}`}>
       {/* Tiêu đề + chọn số viên */}
       <div className="flex items-start justify-between gap-2">
         <div>
@@ -189,10 +189,10 @@ export default function DiceRoller() {
       </div>
 
       {/* Cài đặt */}
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div className="flex flex-wrap gap-x-4 gap-y-3">
         <div>
           <p className="text-[11px] font-semibold text-ink/50 mb-1">Số viên</p>
-          <div className="inline-flex flex-wrap rounded-xl bg-ink/5 p-1 gap-0.5">
+          <div className="flex max-w-full flex-wrap rounded-xl bg-ink/5 p-1 gap-0.5">
             {[1, 2, 3, 4, 5, 6].map((n) => (
               <button key={n} type="button" disabled={rolling} onClick={() => setCount(n)}
                 className={`w-7 h-7 text-xs font-bold rounded-lg transition disabled:opacity-40 ${count === n ? "bg-emerald-600 text-white shadow-sm" : "text-ink/50 hover:text-ink"}`}>
@@ -203,7 +203,7 @@ export default function DiceRoller() {
         </div>
         <div>
           <p className="text-[11px] font-semibold text-ink/50 mb-1">Loại xúc xắc</p>
-          <div className="inline-flex rounded-xl bg-ink/5 p-1 gap-0.5">
+          <div className="flex max-w-full flex-wrap rounded-xl bg-ink/5 p-1 gap-0.5">
             {SIDES.map((s) => (
               <button key={s} type="button" disabled={rolling} onClick={() => setSides(s)}
                 className={`px-2 h-7 text-xs font-bold rounded-lg transition disabled:opacity-40 ${sides === s ? "bg-emerald-600 text-white shadow-sm" : "text-ink/50 hover:text-ink"}`}>
@@ -214,7 +214,7 @@ export default function DiceRoller() {
         </div>
         <div>
           <p className="text-[11px] font-semibold text-ink/50 mb-1 flex items-center gap-1"><Timer className="w-3 h-3" /> Thời gian ra số</p>
-          <div className="inline-flex rounded-xl bg-ink/5 p-1 gap-0.5">
+          <div className="flex max-w-full flex-wrap rounded-xl bg-ink/5 p-1 gap-0.5">
             {DURATIONS.map((d) => (
               <button key={d.ms} type="button" disabled={rolling} onClick={() => setDurationMs(d.ms)}
                 className={`px-2 h-7 text-xs font-bold rounded-lg transition disabled:opacity-40 ${durationMs === d.ms ? "bg-emerald-600 text-white shadow-sm" : "text-ink/50 hover:text-ink"}`}>
@@ -252,7 +252,7 @@ export default function DiceRoller() {
       </div>
 
       {/* Tổng điểm + nút tung */}
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-semibold text-ink/60">
           TỔNG ĐIỂM{" "}
           <span className={`font-display font-bold text-ink ml-1 ${big ? "text-5xl" : "text-lg"}`}>{rolling ? "…" : total}</span>

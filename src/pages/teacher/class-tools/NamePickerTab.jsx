@@ -286,7 +286,7 @@ export default function NamePickerTab({ roster, showToast }) {
         <section ref={zoneRef}
           className={`bg-white rounded-3xl border border-ink/10 shadow-sm p-4 sm:p-5 flex flex-col gap-4 ${isFullscreen ? "overflow-y-auto !rounded-none" : ""}`}>
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="inline-flex rounded-xl bg-ink/5 p-1">
+            <div className="flex max-w-full flex-wrap rounded-xl bg-ink/5 p-1">
               {[
                 { key: "wheel", label: "Vòng quay" },
                 { key: "draw", label: "Bốc thăm" },
@@ -307,7 +307,7 @@ export default function NamePickerTab({ roster, showToast }) {
           <div className="flex items-center gap-x-5 gap-y-2 flex-wrap text-sm">
             <div className="flex items-center gap-2">
               <span className="font-semibold text-ink/60">Phạm vi quay:</span>
-              <div className="inline-flex rounded-full bg-ink/5 p-1">
+              <div className="flex max-w-full flex-wrap rounded-2xl bg-ink/5 p-1 sm:rounded-full">
                 <button type="button" disabled={spinning} onClick={() => setScope("all")}
                   className={`text-xs font-display font-semibold rounded-full px-3 py-1.5 transition ${scope === "all" ? "bg-white text-ink shadow-sm" : "text-ink/50"}`}>
                   Tất cả ({students.length})
@@ -353,7 +353,7 @@ export default function NamePickerTab({ roster, showToast }) {
                 <p className="text-sm text-ink/55 mt-1">Đánh dấu sao “đặc biệt” cho học sinh ở panel danh sách, hoặc chuyển phạm vi về “Tất cả”.</p>
               </div>
             ) : (
-            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_250px] items-start">
+            <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_250px] items-start">
               <div className="relative mx-auto w-full max-w-[440px] aspect-square">
                 <div className="absolute left-1/2 -translate-x-1/2 -top-1 z-10 pointer-events-none">
                   <svg width="34" height="30" viewBox="0 0 34 30">
@@ -366,7 +366,7 @@ export default function NamePickerTab({ roster, showToast }) {
             </div>
             )
           ) : (
-            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_250px] items-start">
+            <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_250px] items-start">
             <div className="rounded-2xl bg-gradient-to-br from-emerald-700 to-emerald-900 min-h-[300px] flex flex-col items-center justify-center px-4 py-10 text-center">
               {spinning && drawDisplay ? (
                 <p className="font-display font-bold text-4xl sm:text-5xl text-white/90">{drawDisplay}</p>
@@ -434,7 +434,7 @@ export default function NamePickerTab({ roster, showToast }) {
         </section>
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-3">
+      <div className="mt-4 grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
         <DiceRoller />
         <CoinFlip />
         <NumberDraw />

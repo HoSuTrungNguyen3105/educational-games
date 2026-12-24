@@ -296,7 +296,7 @@ export default function SeatingTab({ roster, showToast }) {
 
         <section className="bg-white rounded-3xl border border-ink/10 shadow-sm p-4 flex flex-col gap-3">
           <h3 className="font-display font-bold text-ink">Cấu hình lớp học</h3>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 gap-2 [&>*]:min-w-0">
             <div>
               <span className="block text-xs font-semibold text-ink/55 mb-1">Số dãy</span>
               <Select value={String(draft.cols)} onChange={(v) => setDraft((d) => ({ ...d, cols: Number(v) }))}

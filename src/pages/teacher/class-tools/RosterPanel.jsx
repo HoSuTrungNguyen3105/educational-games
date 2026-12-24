@@ -378,7 +378,7 @@ export default function RosterPanel({ roster, showToast }) {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex rounded-xl bg-ink/5 p-1">
+        <div className="flex max-w-full flex-wrap rounded-xl bg-ink/5 p-1">
           {[
             { key: "points", label: "Điểm & Điểm danh" },
             { key: "edit", label: "Sửa danh sách" },
