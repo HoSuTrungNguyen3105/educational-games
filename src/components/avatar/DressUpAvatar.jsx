@@ -74,7 +74,7 @@ export default function DressUpAvatar({
         <PixelSprite
           character={spriteId}
           clip={animation}
-          height={Math.round(size * aspect)}
+          height={Math.min(Math.round(size * aspect), Math.round(size * 1.18))}
           onFail={() => setFailedSprite(spriteId)}
         />
       </div>

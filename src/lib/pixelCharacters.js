@@ -159,17 +159,17 @@ export const PIXEL_CHARACTER_IDS = PIXEL_CHARACTERS.map((c) => c.id);
  * Số dưới đây đưa đường mắt vào đúng tâm vòng tròn. Nhân vật không
  * có trong bảng thì dùng 0.42. */
 export const PIXEL_FACE_Y = {
-  "01_v3": 0.405, girl_v3: 0.412, alien_v3: 0.514, artist_v3: 0.414,
+  "01_v3": 0.405, girl_v3: 0.412, alien_v3: 0.456, artist_v3: 0.414,
   astronaut_v3: 0.412, ballerina_v3: 0.432, chef_v3: 0.429, cowboy_v3: 0.412,
   cyborg_v3: 0.419, dino_v3: 0.457, doctor_v3: 0.419, dragon_v3: 0.437,
   elf_v3: 0.414, fairy_v3: 0.422, firefighter_v3: 0.419, genie_v3: 0.429,
-  ghost_v3: 0.442, ghost_halloween_v3: 0.422, kaiju_v3: 0.458, knight_v3: 0.444,
+  ghost_v3: 0.389, ghost_halloween_v3: 0.422, kaiju_v3: 0.458, knight_v3: 0.444,
   mermaid_v3: 0.422, pilot_v3: 0.427, pirate_v3: 0.427, police_v3: 0.429,
   popstar_v3: 0.417, prince_v3: 0.429, princess_v3: 0.412, rider_v3: 0.443,
   robot_v3: 0.422, samurai_v3: 0.422, santa_v3: 0.419, scientist_v3: 0.417,
   skeleton_v3: 0.422, snowman_v3: 0.399, superman_v3: 0.434, teacher_v3: 0.427,
   vampire_v3: 0.419, werewolf_v3: 0.462, witch_v3: 0.444,
-  ninja_v3: 0.452, wizard_v3: 0.494, explorer_v3: 0.467, soccer_v3: 0.459,
+  ninja_v3: 0.389, wizard_v3: 0.439, explorer_v3: 0.439, soccer_v3: 0.389,
   anos_base_v3: 0.285, anos_demon_v3: 0.285,
 };
 

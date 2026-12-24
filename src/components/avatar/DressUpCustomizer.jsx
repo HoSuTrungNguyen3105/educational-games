@@ -127,13 +127,14 @@ function SpriteStage({ character }) {
 
   /* Anos cao hơn hẳn các nhân vật Bản 3 trong cùng khung 900×900 nên
    * sân khấu thu riêng xuống 0.78 (nhân vật khác giữ 1.15 như cũ). */
-  const stageScale = character === "anos_base_v3" || character === "anos_demon_v3" ? 0.78 : 1.15;
+  const stageScale = character === "anos_base_v3" || character === "anos_demon_v3" ? 0.78
+    : character === "ghost_v3" || character === "ghost_halloween_v3" ? 0.92 : 1.15;
   const btn = "h-9 rounded-full px-3 grid place-items-center text-white text-xs font-extrabold shadow-lg transition active:scale-95";
   const btnStyle = { background: "rgba(29,43,82,0.85)" };
   return (
     <div className="relative h-full w-full overflow-hidden">
       <div className="absolute inset-0 flex items-center justify-center">
-        <div className="w-full px-1" style={{ transform: `translateX(${x}px) scaleX(${dir}) scale(${stageScale})`, transition: "transform 60ms linear" }}>
+        <div className="w-[min(100%,30vh)] sm:w-[min(100%,36vh)] md:w-[min(100%,68vh)] px-1" style={{ transform: `translateX(${x}px) scaleX(${dir}) scale(${stageScale})`, transition: "transform 60ms linear" }}>
           {/* fluid: sprite nở theo bề ngang sân khấu; scale 1.15 phóng
             * thêm một cỡ cho nhân vật bự (Nguyên chốt 2026-12-09) —
             * nhân với scaleX(dir) nên lật hướng vẫn đều hai trục.
