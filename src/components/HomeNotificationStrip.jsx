@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Megaphone } from "lucide-react";
 
 /* Banner thông báo ngang trên cùng trang chủ, kiểu thanh thông báo
  * GitHub (Nguyên yêu cầu 2026-12-14): nền tối full-width trên header,
@@ -138,51 +138,66 @@ export function HomeNotificationTicker({ notifications, onOpen, onMarkAll }) {
   );
 }
 
+/* Thanh thông báo trên cùng trang chủ (trên header): 1 dòng cố định —
+   nhãn "THÔNG BÁO" bên trái, bộ đếm ‹ x/y ›, nội dung rút gọn … khi dài
+   (rê chuột xem đầy đủ bằng title), "Đã đọc tất cả" bên phải. Tự chuyển
+   tin mỗi 5,5 giây (mờ + trượt lên), rê chuột vào thì dừng; chữ không bao
+   giờ xuống dòng làm thanh cao lên hay bị bóp. */
+const STRIP_INTERVAL = 5500;
+
 export default function HomeNotificationStrip({ notifications, onOpen, onMarkAll }) {
-  const [index, setIndex] = useState(0);
   const list = (notifications || []).filter(isAdminBroadcastNotification);
-  if (!list.length) return null;
-  const safeIndex = Math.min(index, list.length - 1);
+  const count = list.length;
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (count < 2 || paused) return undefined;
+    const id = setInterval(() => setIndex((i) => (i + 1) % count), STRIP_INTERVAL);
+    return () => clearInterval(id);
+  }, [count, paused]);
+
+  if (!count) return null;
+  const safeIndex = index % count;
   const n = list[safeIndex];
-  const move = (delta) => setIndex((safeIndex + delta + list.length) % list.length);
+  const move = (delta) => setIndex((i) => (i + delta + count) % count);
   const text = [n.data?.selfPreview ? "(Bản xem trước)" : "", n.title || "Thông báo", n.message || n.body || ""].filter(Boolean).join(" — ");
   const url = notifUrl(n);
   return (
     <div
       role="status"
-      aria-label={`Thông báo ${safeIndex + 1} trên ${list.length}`}
-      className="relative z-[2] flex w-full shrink-0 items-center justify-center gap-2 bg-slate-900 px-4 py-2.5 text-center text-white sm:px-12"
+      aria-label={`Thông báo ${safeIndex + 1} trên ${count}`}
+      className="gq-notifbar"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
     >
-      {list.length > 1 && (
-        <span className="flex shrink-0 items-center gap-0.5 text-slate-300">
-          <button type="button" aria-label="Thông báo trước" onClick={() => move(-1)} className="rounded-full p-0.5 hover:bg-white/10 hover:text-white">
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <span className="text-[11px] font-bold tabular-nums">{safeIndex + 1}/{list.length}</span>
-          <button type="button" aria-label="Thông báo tiếp" onClick={() => move(1)} className="rounded-full p-0.5 hover:bg-white/10 hover:text-white">
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        </span>
-      )}
-      <p className="min-w-0 text-[13px] font-semibold leading-snug sm:text-sm">
-        <span className="break-words">{text}</span>
-        {url && (
-          <>
-            {" "}
-            <button
-              type="button"
-              onClick={() => onOpen(n)}
-              title={url}
-              className="break-all font-extrabold text-white underline decoration-2 underline-offset-2 hover:text-amber-200"
-            >
+      <span className="gq-notifbar__tag" aria-hidden="true">
+        <Megaphone />
+        <span>Thông báo</span>
+      </span>
+      <div className="gq-notifbar__main">
+        {count > 1 && (
+          <span className="gq-notifbar__nav">
+            <button type="button" aria-label="Thông báo trước" onClick={() => move(-1)}>
+              <ChevronLeft />
+            </button>
+            <span className="gq-notifbar__count">{safeIndex + 1}/{count}</span>
+            <button type="button" aria-label="Thông báo tiếp" onClick={() => move(1)}>
+              <ChevronRight />
+            </button>
+          </span>
+        )}
+        <div key={`${safeIndex}-${n.id || text}`} className="gq-notifbar__slide" title={text}>
+          <span className="gq-notifbar__text">{text}</span>
+          {url && (
+            <button type="button" onClick={() => onOpen(n)} title={url} className="gq-notifbar__link">
               {prettyLinkLabel(url)}
             </button>
-          </>
-        )}
-      </p>
+          )}
+        </div>
+      </div>
       {onMarkAll && list.some((x) => !x.read) && (
-        <button type="button" onClick={onMarkAll}
-          className="shrink-0 rounded-full border border-white/30 px-2.5 py-1 text-[11px] font-bold text-white/90 hover:bg-white/10">
+        <button type="button" onClick={onMarkAll} className="gq-notifbar__all">
           Đã đọc tất cả
         </button>
       )}

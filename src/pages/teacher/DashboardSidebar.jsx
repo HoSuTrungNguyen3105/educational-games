@@ -2,8 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, House, Search } from 'lucide-react'
 import { navigate } from '../../lib/router.js'
 import { prefetchAdminPage } from './adminPages.js'
-import { hasPermission, getRoleLabel } from '../../config/roles.js'
-import { IconAdd, IconClose, IconLogout } from '../../components/ui/index.js'
+import { getRoleLabel } from '../../config/roles.js'
+import { canSeeMenuItem } from '../../lib/adminAccess.js'
+import { IconAdd, IconClose, IconLogout, IconUser } from '../../components/ui/index.js'
+import { SECTIONS, MOBILE_MAIN } from '../../lib/sidebarMenu.js'
 
 /* ---------- helpers ---------- */
 const initialsOf = (name) => {
@@ -165,17 +167,9 @@ export default function DashboardSidebar({
   const permissions = Array.isArray(user?.permissions) ? user.permissions : null
   const features = Array.isArray(user?.features) ? user.features : null
 
-  const canSee = (item) => {
-    // Anime Theme: chỉ admin + anime_theme.view — không cho đường tắt
-    // `features` bỏ qua quyền (API /anime-theme/access chốt lại ở server).
-    if (item.permission === 'anime_theme.view') {
-      return role === 'admin' &&
-        (permissions ? permissions.includes('*') || permissions.includes(item.permission) : hasPermission(role, item.permission))
-    }
-    return features?.includes(item.id) ||
-      !item.permission ||
-      (permissions ? permissions.includes('*') || permissions.includes(item.permission) : hasPermission(role, item.permission))
-  }
+  // Dùng chung với guard route ở TeacherApp (lib/adminAccess.js) để
+  // menu ẩn mục nào thì mở thẳng URL mục đó cũng bị chặn như vậy.
+  const canSee = (item) => canSeeMenuItem(user, item)
 
   const sections = useMemo(
     () => sectionsConfig.map((s) => ({ ...s, items: s.items.filter(canSee) })).filter((s) => s.items.length),
