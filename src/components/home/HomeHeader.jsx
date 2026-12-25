@@ -1,9 +1,10 @@
 import {
   ChevronDown, Coins, House, LayoutDashboard,
-  Settings, Star,
+  Settings, Star, Users,
 } from "lucide-react";
 import { IconUser, ThemeToggle } from "../ui";
 import { logoSrc, shortCount } from "../../lib/homeUtils.js";
+import { canAccessDashboard } from "../../config/roles.js";
 
 function WalletButton({ kind, icon, value, loaded, onClick, ariaLabel, title }) {
   const inner = (

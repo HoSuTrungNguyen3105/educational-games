@@ -24,10 +24,10 @@
   padding: 6px 14px 0;
 }
 
-.cat-head { margin: 4px 0 12px; }
+.cat-head { margin-top: 4px; margin-right: 0; margin-left: 0; }
 .cat-title {
   font-size: 24px;
-  font-weight: 900;
+
   color: var(--gq-ink);
   line-height: 1.2;
 }
@@ -46,7 +46,7 @@
   background: #fff;
   border-radius: 999px;
   padding: 11px 18px;
-  box-shadow: var(--gq-shadow);
+
   color: var(--gq-mute);
   margin-bottom: 16px;
   cursor: text;
@@ -62,7 +62,7 @@
   font-weight: 600;
   color: var(--gq-ink);
 }
-.cat-search input::placeholder { color: #a7b3c6; font-weight: 600; }
+.cat-search input::placeholder {  font-weight: 600; }
 .cat-search__x {
   display: grid;
   place-items: center;
@@ -117,13 +117,13 @@
   background: #fff;
   color: #2f7fd6;
   font-weight: 800;
-  box-shadow: 0 3px 10px rgba(29, 43, 82, 0.1);
+
 }
 
 .cat-main { flex: 1; min-width: 0; }
 .cat-main__title {
   font-size: 19px;
-  font-weight: 900;
+
   color: var(--gq-ink);
   margin: 2px 0 12px;
 }
@@ -134,7 +134,7 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  border: 0;
+
   border-radius: 16px;
   background: #e8f3fe;
   color: var(--gq-ink);
@@ -143,7 +143,7 @@
   font: inherit;
   cursor: pointer;
   text-align: left;
-  transition: transform 0.15s ease;
+
 }
 .cat-lessons:active { transform: scale(0.99); }
 .cat-lessons__ico {
@@ -171,18 +171,16 @@
   align-items: center;
   gap: 7px;
   background: #fff;
-  border: 0;
+
   border-radius: 20px;
   padding: 20px 10px 16px;
-  box-shadow: var(--gq-shadow);
+
   font: inherit;
   color: var(--gq-ink);
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
 }
-@media (hover: hover) {
-  .cat-topic:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(29, 43, 82, 0.12); }
-}
+
 .cat-topic:active { transform: scale(0.98); }
 .cat-topic__ring {
   display: grid;
@@ -209,7 +207,7 @@
 .cat-topic__count {
   font-size: 11.5px;
   font-weight: 700;
-  color: var(--gq-mute);
+
   text-align: center;
 }
 
@@ -226,13 +224,13 @@
   font-weight: 800;
   border-radius: 999px;
   padding: 8px 14px 8px 8px;
-  box-shadow: var(--gq-shadow);
+
   cursor: pointer;
   margin-bottom: 12px;
 }
 .cat-topic-title {
   font-size: 21px;
-  font-weight: 900;
+
   color: var(--gq-ink);
   line-height: 1.25;
 }
@@ -260,20 +258,20 @@
     font-weight: 800;
     border-radius: 999px;
     padding: 8px 14px 8px 8px;
-    box-shadow: var(--gq-shadow);
+
     cursor: pointer;
     margin-bottom: 12px;
   }
 }
 
 /* ─────────── CHẾ ĐỘ TỐI ─────────── */
-[data-theme="dark"] .cat-search,
-[data-theme="dark"] .cat-topic,
-[data-theme="dark"] .cat-back,
-[data-theme="dark"] .cat-home-link,
-[data-theme="dark"] .cat-rail__item--on {
+[data-theme="dark"] .cat-search, [data-theme="dark"] .cat-topic, [data-theme="dark"] .cat-back, [data-theme="dark"] .cat-home-link, [data-theme="dark"] .cat-rail__item--on {
   background: var(--gq-card);
+}
+[data-theme="dark"] .cat-topic {
   color: var(--gq-ink);
+}
+[data-theme="dark"] .cat-search, [data-theme="dark"] .cat-topic, [data-theme="dark"] .cat-back, [data-theme="dark"] .cat-home-link {
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
 }
 [data-theme="dark"] .cat-rail { background: var(--gq-tile); }
@@ -285,9 +283,9 @@
 [data-theme="dark"] .cat-search__x { background: var(--gq-tile); color: var(--gq-mute); }
 [data-theme="dark"] .cat-lessons { background: rgba(47, 127, 214, 0.16); color: var(--gq-ink); }
 [data-theme="dark"] .cat-lessons__go { color: #7ecbff; }
-[data-theme="dark"] .cat-topic__count,
-[data-theme="dark"] .cat-topic-sub,
-[data-theme="dark"] .cat-sub { color: var(--gq-mute); }
+[data-theme="dark"] .cat-topic-sub, [data-theme="dark"] .cat-sub {
+  color: var(--gq-mute);
+}
 [data-theme="dark"] .cat-back { color: #7ecbff; }
 [data-theme="dark"] .cat-home-link { color: #7ecbff; }
 
@@ -300,7 +298,7 @@
   .cat-rail { flex-basis: 208px; width: 208px; padding: 14px 10px; border-radius: 22px; }
   .cat-rail__item { font-size: 15px; padding: 12px 14px; }
   .cat-main__title { font-size: 24px; }
-  .cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr));  }
   .cat-topic { padding: 26px 14px 20px; }
   .cat-topic__ring { width: 72px; height: 72px; }
   .cat-topic__name { font-size: 16px; }
