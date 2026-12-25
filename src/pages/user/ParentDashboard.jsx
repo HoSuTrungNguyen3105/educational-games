@@ -1,8 +1,8 @@
 /* eslint-disable react-hooks/set-state-in-effect */
-import { useState, useEffect, useCallback, lazy, Suspense } from "react";
+import { useState, useEffect, useCallback, useMemo, lazy, Suspense } from "react";
 import {
   LayoutDashboard, Users, Flame, Image as ImageIcon, CalendarDays,
-  ClipboardList, ListChecks, Bell, Gamepad2, Settings, LogOut, Plus, X,
+  ClipboardList, ListChecks, Bell, Gamepad2, Settings, LogOut, X,
   Check, Clock, AlertTriangle, KeyRound, BarChart3, MoonStar, Trash2,
   CalendarCheck, FileText, MessageCircle, Send, NotebookPen, Target, History, Ban,
 } from "lucide-react";
@@ -12,8 +12,10 @@ import { notificationService, authService, apiFetch, userService } from "../../s
 import { Loader, EmptyState, ErrorState, ThemeToggle } from "../../components/ui";
 import { navigate } from "../../lib/router.js";
 import { ChildReport, OfflineGamesBrowser, ParentHome } from "./ParentPage.jsx";
-import HomeNotificationStrip, { normalizeNotifDest } from "../../components/HomeNotificationStrip.jsx";
+import { normalizeNotifDest, HomeNotificationTicker } from "../../components/HomeNotificationStrip.jsx";
 import { gradeForAgeCode } from "../../lib/ageCodes.js";
+import DashboardSidebar from "../teacher/DashboardSidebar.jsx";
+import { PARENT_SECTIONS, PARENT_MOBILE_MAIN } from "../../lib/parentSidebarMenu.js";
 
 /** Nhãn lớp khớp hồ sơ học sinh: khối lớp (Lớp 2) + lớp học cụ thể nếu có. */
 function childClassLabel(child) {
@@ -57,6 +59,9 @@ const SECTIONS = [
   { id: "play", label: "Chơi cùng con", icon: Gamepad2 },
   { id: "settings", label: "Cài đặt tài khoản", icon: Settings },
 ];
+
+// JSON menu riêng của Góc phụ huynh (mọi route /parent/...) nằm ở
+// src/lib/parentSidebarMenu.js — truyền thẳng vào DashboardSidebar.
 
 const cardCls = "bg-white rounded-[16px] border border-[#E8EDF3] shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-10px_rgba(0,0,0,0.12)]";
 const inputCls = "w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white text-[15px] outline-none focus:border-[#3B82F6] focus:ring-2 focus:ring-[#DBEAFE] transition";
@@ -1753,7 +1758,6 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
       .catch(() => {});
     return () => { alive = false; };
   }, [section]);
-  const [moreOpen, setMoreOpen] = useState(false);
   const [children, setChildren] = useState([]);
   const [childrenLoading, setChildrenLoading] = useState(true);
   const [childrenError, setChildrenError] = useState("");
@@ -1801,6 +1805,15 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
   const child = children.find((k) => k.id === childId) || children[0] || null;
   const activeMeta = SECTIONS.find((s) => s.id === active);
 
+  // JSON menu phụ huynh (/parent/...) truyền vào DashboardSidebar; gắn thêm
+  // huy hiệu số thông báo chưa đọc cho mục "Thông báo".
+  const sidebarSections = useMemo(() => PARENT_SECTIONS.map((group) => ({
+    ...group,
+    items: group.items.map((item) => (
+      item.id === "notifications" ? { ...item, badge: unreadCount } : item
+    )),
+  })), [unreadCount]);
+
   function pickChild(id) {
     setChildId(id);
     try { localStorage.setItem("edu_parent_child", id); } catch { /* bỏ qua */ }
@@ -1816,13 +1829,17 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
 
   return (
     <div className="edu-admin edu-parent-shell flex flex-col">
-      <HomeNotificationStrip notifications={bannerNotifs} onOpen={openBannerNotif} onMarkAll={async () => { try { await notificationService.markAllBannerRead(); setBannerNotifs((prev) => prev.map((x) => ({ ...x, read: true }))); } catch { /* giữ nguyên */ } }} />
       <header className="edu-admin-bar">
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex items-center gap-2 min-w-0 shrink-0">
           <span className="font-semibold whitespace-nowrap">EduPlay</span>
           <span className="hidden sm:inline text-[#a7aaad] text-xs">Phụ huynh</span>
         </div>
-        <div className="ml-auto flex items-center gap-0.5 sm:gap-1 min-w-0">
+        <HomeNotificationTicker
+          notifications={bannerNotifs}
+          onOpen={openBannerNotif}
+          onMarkAll={async () => { try { await notificationService.markAllBannerRead(); setBannerNotifs((prev) => prev.map((x) => ({ ...x, read: true }))); } catch { /* giữ nguyên */ } }}
+        />
+        <div className="ml-auto flex items-center gap-0.5 sm:gap-1 min-w-0 shrink-0">
           <span className="hidden lg:inline text-[#a7aaad] px-1">|</span>
           <span className="hidden lg:inline edu-bar-user">
             Xin chào, <b>{user?.name || "bạn"}</b>
@@ -1836,33 +1853,17 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
       </header>
 
       <div className="edu-admin-body">
-        <aside className="edu-admin-sidebar">
-          <nav className="edu-menu" aria-label="Menu phụ huynh">
-            <div className="edu-menu-section">
-              {SECTIONS.map((s) => (
-                <button
-                  key={s.id}
-                  onClick={() => go(s.id)}
-                  className={`edu-menu-item ${active === s.id ? "is-active" : ""}`}
-                  aria-current={active === s.id ? "page" : undefined}
-                >
-                  <s.icon />
-                  <span>{s.label}</span>
-                  {s.id === "notifications" && unreadCount > 0 && (
-                    <span className="ml-auto px-2 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-bold">{unreadCount > 99 ? "99+" : unreadCount}</span>
-                  )}
-                </button>
-              ))}
-            </div>
-          </nav>
-          <div className="edu-side-user">
-            <span className="edu-side-avatar">{(user?.name || "?").charAt(0).toUpperCase()}</span>
-            <span className="min-w-0">
-              <span className="edu-side-name block truncate">{user?.name || "Phụ huynh"}</span>
-              <span className="edu-side-role block truncate">@{user?.username || ""} · Phụ huynh</span>
-            </span>
-          </div>
-        </aside>
+        <DashboardSidebar
+          screen={active}
+          user={user}
+          onLogout={onLogout}
+          sections={sidebarSections}
+          mobileMain={PARENT_MOBILE_MAIN}
+          profile={null}
+          title="Quản lí phụ huynh"
+          searchPlaceholder="Tìm mục phụ huynh…"
+          homeItem={null}
+        />
 
         <main className="edu-admin-content">
 
@@ -1935,53 +1936,6 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
           )}
         </main>
       </div>
-      {/* Bottom nav mobile như dashboard admin: mục chính + nút "+"
-          mở panel toàn màn hình chứa đủ mọi mục phụ huynh. */}
-      <nav className="sm:hidden edu-mobile-nav" aria-label="Điều hướng phụ huynh">
-        <div className="flex items-center justify-around h-16 px-2">
-          {SECTIONS.slice(0, 2).map((s) => (
-            <button key={s.id} onClick={() => go(s.id)} aria-current={active === s.id ? "page" : undefined}
-              className={`edu-mobile-nav-btn ${active === s.id ? "is-active" : ""}`}>
-              <s.icon /><span className="leading-tight">{s.label}</span>
-            </button>
-          ))}
-          <div className="relative flex items-center justify-center">
-            <button onClick={() => setMoreOpen((v) => !v)} aria-label="Mở bảng quản lí phụ huynh"
-              className={`edu-mobile-plus ${moreOpen ? "is-open" : ""}`}><Plus /></button>
-          </div>
-          {SECTIONS.slice(2, 4).map((s) => (
-            <button key={s.id} onClick={() => go(s.id)} aria-current={active === s.id ? "page" : undefined}
-              className={`edu-mobile-nav-btn ${active === s.id ? "is-active" : ""}`}>
-              <s.icon /><span className="leading-tight">{s.label}</span>
-            </button>
-          ))}
-        </div>
-      </nav>
-      {moreOpen && (
-        <div className="sm:hidden fixed inset-0 z-[60] edu-more-panel flex flex-col anim-pop"
-          style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
-          <header className="shrink-0 flex items-center gap-3 px-3 h-12 edu-more-head">
-            <button onClick={() => setMoreOpen(false)} aria-label="Đóng" className="w-8 h-8 rounded grid place-items-center bg-white/10 hover:bg-white/20 transition"><X className="w-4 h-4" /></button>
-            <div className="flex-1 min-w-0">
-              <p className="edu-more-title">Quản lí phụ huynh</p>
-              <p className="edu-more-sub">{SECTIONS.length} mục</p>
-            </div>
-          </header>
-          <div className="flex-1 overflow-y-auto overscroll-contain p-3">
-            <div className="grid grid-cols-3 gap-2">
-              {SECTIONS.map((s) => (
-                <button key={s.id} onClick={() => { go(s.id); setMoreOpen(false); }}
-                  className={`edu-more-tile ${active === s.id ? "is-active" : ""}`}>
-                  <s.icon /><span className="leading-tight line-clamp-2">{s.label}</span>
-                </button>
-              ))}
-              <button onClick={() => { setMoreOpen(false); onLogout?.(); }} className="edu-more-tile" style={{ color: "#d63638" }}>
-                <LogOut /><span className="leading-tight">Đăng xuất</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 /* Banner thông báo ngang trên cùng trang chủ, kiểu thanh thông báo
@@ -79,6 +79,63 @@ export function isAdminBroadcastNotification(n) {
   if (BROADCAST_AUDIENCES.has(n.data?.audience)) return true;
   if (n.data?.selfPreview) return true;
   return false;
+}
+
+/* Ticker thông báo nằm TRONG header — chỉ Góc phụ huynh dùng (trang chủ vẫn
+ * dùng banner HomeNotificationStrip). Thông báo đứng yên 1 dòng (rê chuột xem
+ * đầy đủ), tự mờ/trượt lên rồi chuyển tin kế tiếp sau mỗi 5,5 giây; hết danh
+ * sách quay lại tin đầu (một tin thì đứng yên). Rê chuột vào thì dừng xoay. */
+const TICKER_INTERVAL = 5500;
+
+export function HomeNotificationTicker({ notifications, onOpen, onMarkAll }) {
+  const list = (notifications || []).filter(isAdminBroadcastNotification);
+  const count = list.length;
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (count < 2 || paused) return undefined;
+    const id = setInterval(() => setIndex((i) => (i + 1) % count), TICKER_INTERVAL);
+    return () => clearInterval(id);
+  }, [count, paused]);
+
+  if (!count) return null;
+  const safeIndex = index % count;
+  const n = list[safeIndex];
+  const text = [n.data?.selfPreview ? "(Bản xem trước)" : "", n.title || "Thông báo", n.message || n.body || ""].filter(Boolean).join(" — ");
+  const url = notifUrl(n);
+  return (
+    <div
+      role="status"
+      aria-label={`Thông báo ${safeIndex + 1} trên ${count}`}
+      className="edu-parent-ticker"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      {count > 1 && (
+        <span className="edu-parent-ticker__count" aria-hidden="true">{safeIndex + 1}/{count}</span>
+      )}
+      <div className="edu-parent-ticker__viewport">
+        <div
+          key={`${safeIndex}-${n.id || text}`}
+          className="edu-parent-ticker__slide"
+          title={text}
+        >
+          <span className="edu-parent-ticker__text">{text}</span>
+          {url && (
+            <button type="button" onClick={() => onOpen?.(n)} title={url} className="edu-parent-ticker__link">
+              {prettyLinkLabel(url)}
+            </button>
+          )}
+        </div>
+      </div>
+      {onMarkAll && list.some((x) => !x.read) && (
+        <button type="button" onClick={onMarkAll} className="edu-parent-ticker__mark">
+          Đã đọc tất cả
+        </button>
+      )}
+    </div>
+  );
 }
 
 export default function HomeNotificationStrip({ notifications, onOpen, onMarkAll }) {

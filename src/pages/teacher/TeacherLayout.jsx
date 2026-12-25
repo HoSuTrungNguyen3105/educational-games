@@ -1,8 +1,12 @@
 import { IconBack, IconUser as UIIconUser, IconLogout as UILogout, ThemeToggle } from '../../components/ui/index.js'
 import { ArrowRight, House } from 'lucide-react'
 import DashboardSidebar from './DashboardSidebar.jsx'
+import { SECTIONS as ADMIN_SECTIONS, MOBILE_MAIN as ADMIN_MOBILE_MAIN } from '../../lib/sidebarMenu.js'
 import { navigate } from '../../lib/router.js'
 import { useAdminAppearance } from '../../lib/hooks.js'
+
+const PROFILE = { id: 'admin-profile', label: 'Hồ sơ', icon: UIIconUser, route: '/dashboard/profile' }
+const HOME_ITEM = { id: 'home', label: 'Về trang chủ', route: '/' }
 
 /**
  * TeacherLayout — khung quản trị kiểu WordPress:
@@ -60,7 +64,17 @@ export default function TeacherLayout({ screen, user, onLogout, children }) {
       </header>
 
       <div className="edu-admin-body">
-        <DashboardSidebar screen={screen} user={user} onLogout={onLogout} />
+        <DashboardSidebar
+          screen={screen}
+          user={user}
+          onLogout={onLogout}
+          sections={ADMIN_SECTIONS}
+          mobileMain={ADMIN_MOBILE_MAIN}
+          profile={PROFILE}
+          title="Quản lý"
+          searchPlaceholder="Tìm mục quản lý…"
+          homeItem={HOME_ITEM}
+        />
         <main className="edu-admin-content">{children}</main>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from "react";
 import { useSiteConfig } from "../../../hooks/useSiteConfig.js";
 import { normalizeAnimeTheme } from "../../../lib/animeTheme.js";
 
@@ -18,9 +19,45 @@ const KIND = {
 export function SystemToast({ toast }) {
   const { animeTheme: savedTheme } = useSiteConfig();
   const items = Array.isArray(toast?.items) && toast.items.length ? toast.items.slice(-3) : toast ? [toast] : [];
-  if (!items.length) return null;
+  const hasItems = items.length > 0;
+  const stackRef = useRef(null);
+  const [topPx, setTopPx] = useState(null);
+
+  // Đặt chồng thông báo NGAY DƯỚI header đang hiển thị (đo động theo chiều
+  // cao header: `.edu-admin-bar` khu quản trị, `.gq-top` trang chủ, header
+  // trình soạn thảo…) để header không bị che. Không thấy header thì về 18px.
+  useLayoutEffect(() => {
+    if (!hasItems) return undefined;
+    const measure = () => {
+      let bottom = 0;
+      document.querySelectorAll("header, [role='banner']").forEach((node) => {
+        const rect = node.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0 && rect.top <= 1 && rect.bottom > 0) {
+          bottom = Math.max(bottom, rect.bottom);
+        }
+      });
+      setTopPx(bottom > 0 ? Math.ceil(bottom) + 12 : 18);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    window.addEventListener("scroll", measure, true);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    if (ro) document.querySelectorAll("header, [role='banner']").forEach((node) => ro.observe(node));
+    return () => {
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", measure, true);
+      ro?.disconnect();
+    };
+  }, [hasItems]);
+
+  if (!hasItems) return null;
   return (
-    <div className="edu-system-toast-stack" aria-live="polite">
+    <div
+      ref={stackRef}
+      className="edu-system-toast-stack"
+      style={topPx == null ? undefined : { "--st-top": `${topPx}px` }}
+      aria-live="polite"
+    >
       {items.map((item, index) => {
         // Nút "Thử thông báo" gửi kèm bản nháp: xem đúng màu đang chỉnh kể cả
         // chưa lưu/chưa bật, thay vì đọc cấu hình cũ rồi tưởng theme không đổi.
@@ -49,7 +86,7 @@ export function SystemToast({ toast }) {
       <style>{`
         .edu-system-toast-stack {
           position: fixed;
-          top: 18px;
+          top: var(--st-top, 18px);
           right: 18px;
           z-index: 120;
           width: min(340px, calc(100vw - 36px));
@@ -125,7 +162,7 @@ export function SystemToast({ toast }) {
         }
         @media (max-width: 767px) {
           .edu-system-toast-stack {
-            top: calc(40px + 10px + env(safe-area-inset-top, 0px));
+            top: calc(var(--st-top, 50px) + env(safe-area-inset-top, 0px));
             left: 12px;
             right: 12px;
             width: auto;

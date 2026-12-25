@@ -211,13 +211,11 @@
   .edu-admin-content { padding: 16px 22px 48px; }
 }
 
-/* ── Khung phụ huynh có banner thông báo trên header ──────────
-   Banner (role="status") nằm trong luồng trên thanh header. Khung
-   admin gốc tính chiều cao body/sidebar theo 100vh trừ riêng header
-   nên banner đẩy toàn trang xuống, đáy sidebar (thẻ người dùng) và
-   phần cuối nội dung bị cắt khỏi màn hình. Khung phụ huynh khóa
-   đúng 100dvh: banner + header cố định ở trên (không co), phần
-   body chiếm phần còn lại, sidebar và nội dung tự cuộn bên trong
+/* ── Khung phụ huynh: thông báo nằm TRONG header, tự cuộn ngang ─────
+   HomeNotificationTicker (chỉ trang phụ huynh dùng) hiển thị ngay giữa
+   thanh header tối, thay cho banner rời phía trên như trang chủ. Khung
+   phụ huynh vẫn khóa đúng 100dvh: header cố định ở trên (không co),
+   phần body chiếm phần còn lại, sidebar và nội dung tự cuộn bên trong
    nên không phần nào bị đẩy/cắt, desktop lẫn mobile. */
 .edu-parent-shell {
   height: 100dvh;
@@ -229,6 +227,106 @@
   position: relative;
   top: auto;
   flex: 0 0 auto;
+}
+
+.edu-parent-ticker {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0 6px;
+  overflow: hidden;
+}
+
+.edu-parent-ticker__count {
+  flex: 0 0 auto;
+  color: #a7aaad;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.edu-parent-ticker__viewport {
+  position: relative;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.edu-parent-ticker__slide {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  animation: edu-parent-ticker-in 0.45s ease both;
+}
+
+@keyframes edu-parent-ticker-in {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.edu-parent-ticker__text {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #f0f0f1;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.edu-parent-ticker__link {
+  flex: none;
+  color: #fbbf24;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.edu-parent-ticker__link:hover {
+  color: #fde68a;
+}
+
+.edu-parent-ticker__mark {
+  flex: none;
+  padding: 2px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.edu-parent-ticker__mark:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+@media (max-width: 767px) {
+  .edu-parent-ticker {
+    margin: 0 2px;
+  }
+
+  .edu-parent-ticker__mark {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edu-parent-ticker__slide {
+    animation: none;
+  }
 }
 
 .edu-parent-shell .edu-admin-body {
