@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>繋がりの系図 | SPECIAL | TVアニメ「魔王学院の不適合者 Ⅱ」公式サイト</title>
+<meta name="description" content="TVアニメ「魔王学院の不適合者Ⅱ」の相関図をご紹介します！">
+<meta property="og:image" content="https://maohgakuin.com/ogp.jpg?ver6">
+<style>
+  :root { --bg:#0d0a18; --panel:#1a1430; --line:#3a2f55; --text:#f3eefb; --muted:#b9aed0; --accent:#c79bff; --gold:#e2b95a; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; scroll-padding-top:64px; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif; line-height:1.8; }
+  img { max-width:100%; height:auto; display:block; }
+  a { color:inherit; text-decoration:none; }
+  ul { list-style:none; margin:0; padding:0; }
+  .wrap { max-width:1000px; margin:0 auto; padding:0 20px; }
+
+  /* Header */
+  header.gh { position:fixed; top:0; left:0; right:0; z-index:50; background:rgba(13,10,24,.92); backdrop-filter:blur(6px); border-bottom:1px solid var(--line); }
+  .gh-in { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:10px 20px; }
+  .gh .official { font-weight:700; letter-spacing:.2em; font-size:13px; }
+  .gh nav ul { display:flex; flex-wrap:wrap; gap:4px 18px; font-size:13px; justify-content:center; }
+  .gh nav a:hover { color:var(--accent); }
+  .gh nav a.cur { color:var(--gold); }
+  .gh .x { font-weight:700; border:1px solid var(--muted); border-radius:50%; width:30px; height:30px; display:grid; place-items:center; font-size:13px; }
+  .menu-btn { display:none; background:none; border:1px solid var(--muted); color:var(--text); padding:4px 10px; border-radius:4px; }
+  @media (max-width:900px) {
+    .menu-btn { display:block; }
+    .gh nav { display:none; position:absolute; top:100%; left:0; right:0; background:var(--bg); padding:12px 20px; border-bottom:1px solid var(--line); }
+    .gh nav.open { display:block; }
+    .gh nav ul { flex-direction:column; align-items:flex-start; gap:8px; }
+  }
+
+  /* Page head */
+  .head { padding:130px 0 40px; text-align:center; background:radial-gradient(ellipse at 50% 0%, #2d1b55 0%, var(--bg) 70%); }
+  .head .logo { font-size:clamp(14px,2vw,18px); letter-spacing:.2em; color:var(--muted); margin:0 0 20px; }
+  .head h2 { margin:0; font-size:14px; letter-spacing:.4em; color:var(--gold); }
+  .head h3 { margin:6px 0 16px; font-size:clamp(30px,6vw,56px); letter-spacing:.2em; font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif; font-weight:900; text-shadow:0 0 18px #7a1fd1; }
+  .head p { margin:0; color:var(--muted); }
+
+  /* Tabs */
+  .tabs { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin:36px 0 28px; }
+  .tabs button { background:var(--panel); color:var(--muted); border:1px solid var(--line); padding:8px 26px; cursor:pointer; font-size:15px; transition:.25s; }
+  .tabs button:hover { border-color:var(--accent); color:var(--text); }
+  .tabs button.on { background:var(--accent); color:#1a0d33; font-weight:700; border-color:var(--accent); }
+
+  /* Diagram */
+  .diagram { background:var(--panel); border:1px solid var(--line); padding:12px; position:relative; }
+  .diagram .view { overflow:auto; max-height:80vh; text-align:center; cursor:zoom-in; }
+  .diagram img { margin:0 auto; width:100%; transition:opacity .35s; }
+  .diagram img.fade { opacity:0; }
+  .diagram .note { display:none; margin:10px 0 0; font-size:12px; color:var(--gold); text-align:center; }
+  .diagram .note.show { display:block; }
+  .tools { display:flex; justify-content:center; gap:10px; margin-top:12px; }
+  .tools button { background:none; border:1px solid var(--muted); color:var(--text); padding:2px 16px; cursor:pointer; }
+  .tools button:hover { background:var(--accent); color:#1a0d33; }
+  .open-orig { text-align:center; margin-top:12px; font-size:13px; }
+  .open-orig a { color:var(--accent); text-decoration:underline; }
+
+  /* Lightbox */
+  .lb { position:fixed; inset:0; z-index:100; background:rgba(0,0,0,.92); display:none; overflow:auto; cursor:zoom-out; padding:20px; }
+  .lb.open { display:block; }
+  .lb img { margin:0 auto; max-width:none; width:max(100%,1200px); }
+
+  /* Links + footer */
+  .links { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; padding:56px 0 40px; }
+  .links a { display:block; overflow:hidden; }
+  .links img { transition:transform .4s; }
+  .links a:hover img { transform:scale(1.05); }
+  .share { display:flex; justify-content:center; align-items:center; gap:10px; padding:20px 0; border-top:1px solid var(--line); }
+  .share span { font-weight:700; letter-spacing:.1em; }
+  .share a { border:1px solid var(--muted); border-radius:999px; padding:2px 14px; font-size:12px; }
+  footer { text-align:center; padding:24px 20px 48px; color:var(--muted); font-size:13px; }
+  footer ul { display:flex; justify-content:center; gap:24px; flex-wrap:wrap; margin-bottom:18px; }
+
+  .reveal { opacity:0; transform:translateY(30px); transition:opacity .8s, transform .8s; }
+  .reveal.in { opacity:1; transform:none; }
+  @media (prefers-reduced-motion:reduce) { .reveal { opacity:1; transform:none; } }
+</style>
+</head>
+<body id="top">
+
+<header class="gh">
+  <div class="gh-in">
+    <span class="official">OFFICIAL</span>
+    <a class="x" href="https://twitter.com/maohgakuin" target="_blank" rel="noopener" aria-label="X">X</a>
+    <button class="menu-btn" id="menuBtn" aria-label="menu">MENU</button>
+    <nav id="gnav">
+      <ul>
+        <li><a href="https://maohgakuin.com/#top">TOP</a></li>
+        <li><a href="https://maohgakuin.com/#news">NEWS</a></li>
+        <li><a href="https://maohgakuin.com/#onair">ON AIR</a></li>
+        <li><a href="https://maohgakuin.com/#intro">INTRODUCTION</a></li>
+        <li><a href="https://maohgakuin.com/story/">STORY</a></li>
+        <li><a href="https://maohgakuin.com/#staff">STAFF&amp;CAST</a></li>
+        <li><a href="https://maohgakuin.com/#character">CHARACTER</a></li>
+        <li><a href="https://maohgakuin.com/#music">MUSIC</a></li>
+        <li><a href="https://maohgakuin.com/bddvd/">Blu-ray＆DVD</a></li>
+        <li><a href="https://maohgakuin.com/movie/">MOVIE</a></li>
+        <li><a href="https://maohgakuin.com/radio/">RADIO</a></li>
+        <li><a class="cur" href="https://maohgakuin.com/special/">SPECIAL</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="head">
+  <div class="wrap">
+    <p class="logo">The Misfit of Demon King Academy - Season2</p>
+    <h2>SPECIAL</h2>
+    <h3>繋がりの系図</h3>
+    <p>TVアニメ「魔王学院の不適合者Ⅱ」の相関図をご紹介します！</p>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="tabs" id="tabs">
+    <button data-no="01">6話まで</button>
+    <button data-no="04">12話まで</button>
+    <button data-no="05">14話まで</button>
+    <button data-no="06" class="on">19話</button>
+  </div>
+
+  <div class="diagram reveal">
+    <div class="view" id="view">
+      <img id="dimg" src="https://maohgakuin.com/assets/img/character/diagram.png" alt="繋がりの系図（相関図）">
+    </div>
+    <p class="note" id="note">この時点の相関図はこのコピーでは表示できません。下のリンクから公式ページでご覧ください。</p>
+    <div class="tools">
+      <button id="zoom">拡大</button>
+    </div>
+    <p class="open-orig"><a id="orig" href="https://maohgakuin.com/special/diagram/?no=06" target="_blank" rel="noopener">公式ページで見る</a></p>
+  </div>
+
+  <ul class="links reveal">
+    <li><a href="https://maohgakuin.com/1st/"><img src="https://maohgakuin.com/assets/img/bnr_anime.jpg" alt="TVアニメ「魔王学院の不適合者」"></a></li>
+    <li><a href="https://dengekibunko.jp/special/maougakuin/"><img src="https://maohgakuin.com/assets/img/bnr_gensaku.jpg" alt="魔王学院の不適合者"></a></li>
+    <li><a href="https://dengekionline.com/feature/maohgakuin/"><img src="https://maohgakuin.com/assets/img/bnr_dengeki2.jpg" alt="電撃文庫"></a></li>
+    <li><a href="https://dengekibunko.jp/"><img src="https://maohgakuin.com/assets/img/bnr_dengeki.jpg" alt="電撃文庫"></a></li>
+    <li><a href="https://magazine.jp.square-enix.com/mangaup/"><img src="https://maohgakuin.com/assets/img/bnr_mangaup.jpg" alt="マンガUP"></a></li>
+  </ul>
+</main>
+
+<div class="share">
+  <span>SHARE</span>
+  <a href="https://twitter.com/intent/tweet?url=https://maohgakuin.com/" target="_blank" rel="noopener">X</a>
+  <a href="https://www.facebook.com/sharer.php?u=https://maohgakuin.com/" target="_blank" rel="noopener">Facebook</a>
+  <a href="https://social-plugins.line.me/lineit/share?url=https://maohgakuin.com/" target="_blank" rel="noopener">LINE</a>
+</div>
+
+<footer>
+  <ul>
+    <li><a href="https://www.aniplex.co.jp/support/user.html">CONTACT</a></li>
+    <li><a href="https://www.aniplex.co.jp/help/privacy.html">PRIVACY POLICY</a></li>
+    <li><a href="https://www.aniplex.co.jp/">ANIPLEX</a></li>
+  </ul>
+  <p>このホームページに掲載されている<br>著作物の無断利用を禁じます。</p>
+  <p>©2023 秋/KADOKAWA/Demon King AcademyⅡ</p>
+</footer>
+
+<div class="lb" id="lb"><img id="lbImg" src="" alt=""></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const U = "https://maohgakuin.com/";
+const CUR = "assets/img/character/diagram.png";
+
+$('#menuBtn').onclick = () => $('#gnav').classList.toggle('open');
+
+/* Tabs: only the latest diagram image is known; older ones are tried by name and fall back gracefully */
+const img = $('#dimg');
+function show(no) {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.no === no));
+  $('#orig').href = U + 'special/diagram/?no=' + no;
+  const src = no === '06' ? U + CUR : U + `assets/img/character/diagram_${no}.png`;
+  img.classList.add('fade');
+  setTimeout(() => {
+    $('#note').classList.remove('show');
+    img.onerror = () => { img.onerror = null; img.src = U + CUR; $('#note').classList.add('show'); img.classList.remove('fade'); };
+    img.onload = () => img.classList.remove('fade');
+    img.src = src;
+  }, 250);
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => show(b.dataset.no));
+const q = new URLSearchParams(location.search).get('no');
+if (q && document.querySelector(`#tabs button[data-no="${q}"]`)) show(q);
+
+/* Zoom */
+const open = () => { $('#lbImg').src = img.src; $('#lb').classList.add('open'); };
+$('#zoom').onclick = open; $('#view').onclick = open;
+$('#lb').onclick = () => $('#lb').classList.remove('open');
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#lb').classList.remove('open'); });
+
+/* Reveal on scroll */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>

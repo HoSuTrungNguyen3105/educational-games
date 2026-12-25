@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TVアニメ「魔王学院の不適合者 Ⅱ」公式サイト</title>
+<meta name="description" content="TVアニメ「魔王学院の不適合者Ⅱ」2ndクール《選定審判編》2024年4月12日（金）より順次放送開始！">
+<meta property="og:image" content="https://maohgakuin.com/ogp.jpg?ver6">
+<style>
+  :root { --bg:#0d0a18; --panel:#1a1430; --line:#3a2f55; --text:#f3eefb; --muted:#b9aed0; --accent:#c79bff; --gold:#e2b95a; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif; line-height:1.8; }
+  img { max-width:100%; height:auto; display:block; }
+  a { color:inherit; text-decoration:none; }
+  ul { list-style:none; margin:0; padding:0; }
+  .wrap { max-width:1000px; margin:0 auto; padding:0 20px; }
+  section { padding:72px 0; }
+  h2.sec { font-size:clamp(26px,4vw,38px); letter-spacing:.12em; margin:0 0 32px; text-align:center; color:var(--accent); font-weight:700; }
+
+  /* Header */
+  header.gh { position:fixed; top:0; left:0; right:0; z-index:50; background:rgba(13,10,24,.9); backdrop-filter:blur(6px); border-bottom:1px solid var(--line); }
+  .gh-in { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:10px 20px; }
+  .gh .official { font-weight:700; letter-spacing:.2em; font-size:13px; }
+  .gh nav ul { display:flex; flex-wrap:wrap; gap:4px 18px; font-size:13px; justify-content:center; }
+  .gh nav a:hover { color:var(--accent); }
+  .gh .x { font-weight:700; border:1px solid var(--muted); border-radius:50%; width:30px; height:30px; display:grid; place-items:center; font-size:13px; }
+  .menu-btn { display:none; background:none; border:1px solid var(--muted); color:var(--text); padding:4px 10px; border-radius:4px; }
+  @media (max-width:900px) {
+    .menu-btn { display:block; }
+    .gh nav { display:none; position:absolute; top:100%; left:0; right:0; background:var(--bg); padding:12px 20px; border-bottom:1px solid var(--line); }
+    .gh nav.open { display:block; }
+    .gh nav ul { flex-direction:column; align-items:flex-start; gap:8px; }
+  }
+
+  /* Main visual */
+  .mv { position:relative; min-height:100vh; display:flex; align-items:flex-end; justify-content:center; background:#000 url("https://maohgakuin.com/assets/img/img_main_fix.jpg") center / cover no-repeat; padding-top:60px; }
+  .mv::after { content:""; position:absolute; inset:0; background:linear-gradient(transparent 55%, var(--bg) 100%); }
+  .mv-inner { position:relative; z-index:2; text-align:center; padding:0 20px 56px; }
+  .mv h1 { margin:0 0 16px; font-size:clamp(30px,6vw,64px); letter-spacing:.08em; text-shadow:0 0 18px #7a1fd1, 0 2px 8px #000; font-family:"Yu Mincho","Hiragino Mincho ProN",serif; font-weight:900; }
+  .mv .onair img { margin:0 auto; max-width:420px; }
+  .banners { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; padding:32px 0 0; }
+
+  /* News */
+  .more { display:inline-block; border:1px solid var(--muted); padding:2px 18px; font-size:13px; letter-spacing:.1em; }
+  .news-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  .news-head h2 { margin:0; font-size:28px; letter-spacing:.12em; color:var(--accent); }
+  .news li a { display:flex; gap:20px; padding:16px 4px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .news li a:hover { background:var(--panel); }
+  .news time { color:var(--gold); white-space:nowrap; }
+
+  /* On air */
+  .lead { text-align:center; color:var(--muted); margin:0 0 28px; }
+  .onair-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+  .onair-list li { background:var(--panel); border:1px solid var(--line); padding:14px 16px; }
+  .onair-list b { display:block; font-size:17px; color:var(--accent); }
+  .note { font-size:12px; color:var(--muted); margin-top:16px; }
+  .stream-title { text-align:center; margin:56px 0 8px; font-size:24px; letter-spacing:.12em; color:var(--accent); }
+  .stream-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; }
+  .stream-list li { background:var(--panel); border:1px solid var(--line); padding:10px 14px; font-size:13px; }
+  .stream-list li b { display:block; font-size:14px; }
+  .stream-list li.first { border-color:var(--gold); }
+  .sub-h { margin:28px 0 12px; font-size:15px; color:var(--gold); }
+
+  /* Intro */
+  .intro { background:linear-gradient(180deg,var(--bg),#1b1233,var(--bg)); }
+  .intro .txt { max-width:760px; margin:0 auto; }
+  .intro .head { margin:0 auto 28px; max-width:520px; }
+  .intro .quote { text-align:center; font-size:20px; font-weight:700; margin-top:32px; color:var(--gold); }
+
+  /* Tabs */
+  .tabs { display:flex; justify-content:center; gap:8px; margin-bottom:28px; }
+  .tabs button { background:var(--panel); color:var(--muted); border:1px solid var(--line); padding:8px 28px; cursor:pointer; font-size:15px; }
+  .tabs button.on { background:var(--accent); color:#1a0d33; font-weight:700; border-color:var(--accent); }
+  .tabpane { display:none; } .tabpane.on { display:block; }
+
+  /* Story */
+  .story-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:20px; }
+  .story-list li { background:var(--panel); border:1px solid var(--line); }
+  .story-list .meta { padding:12px 14px 16px; }
+  .story-list .ep { color:var(--gold); font-size:13px; letter-spacing:.1em; }
+  .story-list .ttl { font-weight:700; margin:0 0 6px; }
+  .story-list .q { font-size:12px; color:var(--muted); margin:0; }
+  .story-list .ph { aspect-ratio:16/9; background:#000 center/cover; }
+
+  /* Staff cast */
+  .two { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:40px; }
+  .two h3 { margin:0 0 12px; font-size:22px; letter-spacing:.12em; color:var(--accent); }
+  .dl li { display:flex; justify-content:space-between; gap:12px; border-bottom:1px solid var(--line); padding:8px 0; font-size:14px; }
+  .dl li span:first-child { color:var(--muted); min-width:7em; }
+  .dl li span:last-child { text-align:right; }
+
+  /* Character */
+  .chara-view { display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:center; background:var(--panel); border:1px solid var(--line); padding:24px; min-height:420px; }
+  .chara-view .pic { text-align:center; }
+  .chara-view .pic img { max-height:420px; margin:0 auto; }
+  .chara-view .en { color:var(--accent); letter-spacing:.2em; font-size:13px; word-break:break-all; }
+  .chara-view h3 { font-size:28px; margin:4px 0; }
+  .chara-view .cv { color:var(--gold); margin:0 0 12px; }
+  .chara-view p.desc { margin:0; font-size:14px; }
+  .thumbs { display:grid; grid-template-columns:repeat(auto-fill,minmax(72px,1fr)); gap:8px; margin-top:20px; }
+  .thumbs button { padding:0; border:2px solid transparent; background:var(--panel); cursor:pointer; opacity:.6; }
+  .thumbs button.on { border-color:var(--accent); opacity:1; }
+  @media (max-width:700px) { .chara-view { grid-template-columns:1fr; } }
+
+  /* Music */
+  .music-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px; }
+  .music-list li { background:var(--panel); border:1px solid var(--line); }
+  .music-list .meta { padding:12px 14px 16px; font-size:14px; }
+  .music-list .meta small { color:var(--gold); display:block; }
+
+  /* Movie */
+  .movie-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; }
+  .movie-list li { background:var(--panel); border:1px solid var(--line); }
+  .movie-list .thumb { position:relative; aspect-ratio:16/9; background:linear-gradient(135deg,#2a1b4d,#0d0a18); display:grid; place-items:center; }
+  .movie-list .thumb img { width:56px; }
+  .movie-list p { margin:0; padding:10px 12px; font-size:13px; }
+
+  /* Special + footer */
+  .sp-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+  .links { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-top:40px; }
+  footer { text-align:center; padding:48px 20px; color:var(--muted); font-size:13px; border-top:1px solid var(--line); }
+  footer ul { display:flex; justify-content:center; gap:24px; flex-wrap:wrap; margin-bottom:16px; }
+  .share { display:flex; justify-content:center; gap:10px; align-items:center; margin-bottom:20px; }
+  .share a { border:1px solid var(--muted); border-radius:999px; padding:4px 14px; font-size:12px; }
+</style>
+</head>
+<body id="top">
+
+<header class="gh">
+  <div class="gh-in">
+    <span class="official">OFFICIAL</span>
+    <a class="x" href="https://twitter.com/maohgakuin" target="_blank" rel="noopener" aria-label="X">X</a>
+    <button class="menu-btn" id="menuBtn" aria-label="menu">MENU</button>
+    <nav id="gnav">
+      <ul>
+        <li><a href="#top">TOP</a></li>
+        <li><a href="#news">NEWS</a></li>
+        <li><a href="#onair">ON AIR</a></li>
+        <li><a href="#intro">INTRODUCTION</a></li>
+        <li><a href="#story">STORY</a></li>
+        <li><a href="#staff">STAFF&amp;CAST</a></li>
+        <li><a href="#character">CHARACTER</a></li>
+        <li><a href="#music">MUSIC</a></li>
+        <li><a href="https://maohgakuin.com/bddvd/">Blu-ray＆DVD</a></li>
+        <li><a href="#movie">MOVIE</a></li>
+        <li><a href="https://maohgakuin.com/radio/">RADIO</a></li>
+        <li><a href="#special">SPECIAL</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<!-- Main visual -->
+<div class="mv">
+  <div class="mv-inner">
+    <h1>魔王学院の不適合者</h1>
+    <a class="onair" href="#news"><img src="https://maohgakuin.com/assets/img/txt_onair.svg" alt="2024年4月12日より放送"></a>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="banners">
+    <a href="https://maohgakuin.com/bddvd/"><img src="https://maohgakuin.com/assets/img/bnr_bddvd.jpg" alt="Blu-ray＆DVD"></a>
+    <a href="https://maohgakuin.com/radio/"><img src="https://maohgakuin.com/assets/img/radio/img_radio.jpg" alt="RADIO"></a>
+    <a href="https://maohgakuin.com/special/diagram/"><img src="https://maohgakuin.com/assets/img/bnr_diagram_top.jpg" alt="繋がりの系図"></a>
+  </div>
+</div>
+
+<!-- NEWS -->
+<section id="news">
+  <div class="wrap">
+    <div class="news-head"><h2>NEWS</h2><a class="more" href="https://maohgakuin.com/news/">MORE</a></div>
+    <ul class="news">
+      <li><a href="https://maohgakuin.com/news/?id=65847"><time>07.26 2024</time><span>TVアニメ『魔王学院の不適合者Ⅱ』×『魔法科高校の劣等生』とのコラボ展示が決定！</span></a></li>
+      <li><a href="https://maohgakuin.com/news/?id=65726"><time>07.04 2024</time><span>読売テレビ 第23話 放送時間変更のお知らせ</span></a></li>
+      <li><a href="https://maohgakuin.com/news/?id=65713"><time>07.02 2024</time><span>【とちぎテレビ・群馬テレビ】第23話放送延期のお知らせ</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ON AIR -->
+<section id="onair">
+  <div class="wrap">
+    <h2 class="sec">ON AIR</h2>
+    <p class="lead">2024年4月12日(金)より各局にて放送開始！</p>
+    <ul class="onair-list" id="onairList"></ul>
+    <p class="note">※放送日時は編成の都合等により変更となる場合もございます。予めご了承下さい。</p>
+
+    <h3 class="stream-title">STREAMING</h3>
+    <p class="lead">dアニメストアにて<br>地上波同時・単独最速配信決定!</p>
+    <ul class="stream-list" id="streamList"></ul>
+    <h4 class="sub-h">都度課金サイト</h4>
+    <ul class="stream-list" id="payList"></ul>
+  </div>
+</section>
+
+<!-- INTRODUCTION -->
+<section id="intro" class="intro">
+  <div class="wrap">
+    <h2 class="sec">INTRODUCTION</h2>
+    <div class="txt">
+      <picture class="head">
+        <source media="(max-width:700px)" srcset="https://maohgakuin.com/assets/img/txt_intro_sp.png">
+        <img src="https://maohgakuin.com/assets/img/txt_intro_pc.png" alt="暴虐の魔王《不適合者》が刻む覇道の軌跡 第五章《選定審判編》">
+      </picture>
+      <p>原作：秋 氏によるライトノベル。WEB小説サイト「小説家になろう」にて2017年4月より連載が開始、そして、電撃文庫(KADOKAWA刊)より2018年3月から刊行。現在までシリーズ累計部数は220万部を突破している大人気小説。イラストはしずまよしのりが担当。2020年7月にTVアニメとして第1期の放送が開始し、これまでにない主人公の圧倒的な存在感や魅力的なヒロインたちは、国内外で多くの反響を得ました。2023年には前作から2年の時を経て《大精霊編》が放送開始。</p>
+      <p>平和をもたらした暴虐の魔王は、地底に広がる未知の世界で行われる神の代行者を選ぶ戦い《選定審判》に巻き込まれていく。それは、あらゆる理不尽をものともしない《不適合者》の失われた記憶を辿る物語。そして過去は世界の理へ導かれる——。</p>
+      <p class="quote">「神ごときの力が魔王を上回るとでも思ったか」</p>
+    </div>
+  </div>
+</section>
+
+<!-- STORY -->
+<section id="story">
+  <div class="wrap">
+    <h2 class="sec">STORY</h2>
+    <div class="tabs" data-tabs="story">
+      <button class="on" data-t="s2">2クール</button>
+      <button data-t="s1">1クール</button>
+    </div>
+    <div class="tabpane on" id="s2"><ul class="story-list" id="storyList2"></ul></div>
+    <div class="tabpane" id="s1"><ul class="story-list" id="storyList1"></ul></div>
+  </div>
+</section>
+
+<!-- STAFF & CAST -->
+<section id="staff">
+  <div class="wrap">
+    <div class="two">
+      <div><h3>STAFF</h3><ul class="dl" id="staffList"></ul></div>
+      <div><h3>CAST</h3><ul class="dl" id="castList"></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- CHARACTER -->
+<section id="character">
+  <div class="wrap">
+    <h2 class="sec">CHARACTER</h2>
+    <div class="chara-view">
+      <div class="pic"><img id="cImg" src="" alt=""></div>
+      <div>
+        <div class="en" id="cEn"></div>
+        <h3 id="cName"></h3>
+        <p class="cv" id="cCv"></p>
+        <p class="desc" id="cDesc"></p>
+      </div>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+    <p style="text-align:center;margin-top:28px"><a class="more" href="https://maohgakuin.com/special/diagram/">繋がりの系図</a></p>
+  </div>
+</section>
+
+<!-- MUSIC -->
+<section id="music">
+  <div class="wrap">
+    <h2 class="sec">MUSIC</h2>
+    <div class="tabs" data-tabs="music">
+      <button class="on" data-t="m2">2ndクール</button>
+      <button data-t="m1">1stクール</button>
+    </div>
+    <div class="tabpane on" id="m2">
+      <ul class="music-list">
+        <li><a href="https://maohgakuin.com/music/"><img src="https://maohgakuin.com/assets/img/music/img_a_2_op.jpg" alt=""><div class="meta"><small>オープニング・テーマ</small>BURNOUT SYNDROMES×東山奈央「魔王」</div></a></li>
+        <li><a href="https://maohgakuin.com/music/2nd_ed.html"><img src="https://maohgakuin.com/assets/img/music/img_a_2_ed.jpg" alt=""><div class="meta"><small>エンディング・テーマ</small>楠木ともり「シンゲツ」</div></a></li>
+      </ul>
+    </div>
+    <div class="tabpane" id="m1">
+      <ul class="music-list">
+        <li><a href="https://maohgakuin.com/music/1st_op.html"><img src="https://maohgakuin.com/assets/img/music/img_a_op.jpg" alt=""><div class="meta"><small>オープニング・テーマ</small>Lenny code fiction 「SEIEN」</div></a></li>
+        <li><a href="https://maohgakuin.com/music/1st_ed.html"><img src="https://maohgakuin.com/assets/img/music/img_a_ed.jpg" alt=""><div class="meta"><small>エンディング・テーマ</small>ももすももす 「エソア」</div></a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- MOVIE -->
+<section id="movie">
+  <div class="wrap">
+    <div class="news-head"><h2>MOVIE</h2><a class="more" href="https://maohgakuin.com/movie/">MORE</a></div>
+    <ul class="movie-list" id="movieList"></ul>
+  </div>
+</section>
+
+<!-- SPECIAL -->
+<section id="special">
+  <div class="wrap">
+    <h2 class="sec">SPECIAL</h2>
+    <ul class="sp-list">
+      <li><a href="https://maohgakuin.com/special/line_degicon/"><img src="https://maohgakuin.com/assets/img/special/bnr_line.jpg" alt=""></a></li>
+      <li><a href="anos-ranking.html"><img src="https://maohgakuin.com/assets/img/special/bnr_anos.jpg" alt="アノス様人気投票"></a></li>
+      <li><a href="https://maohgakuin.com/special/comic/"><img src="https://maohgakuin.com/assets/img/special/bnr_comic.jpg" alt=""></a></li>
+    </ul>
+    <ul class="links">
+      <li><a href="https://maohgakuin.com/1st/"><img src="https://maohgakuin.com/assets/img/bnr_anime.jpg" alt="TVアニメ「魔王学院の不適合者」"></a></li>
+      <li><a href="https://dengekibunko.jp/special/maougakuin/"><img src="https://maohgakuin.com/assets/img/bnr_gensaku.jpg" alt="魔王学院の不適合者"></a></li>
+      <li><a href="https://dengekionline.com/feature/maohgakuin/"><img src="https://maohgakuin.com/assets/img/bnr_dengeki2.jpg" alt="電撃文庫"></a></li>
+      <li><a href="https://dengekibunko.jp/"><img src="https://maohgakuin.com/assets/img/bnr_dengeki.jpg" alt="電撃文庫"></a></li>
+      <li><a href="https://magazine.jp.square-enix.com/mangaup/"><img src="https://maohgakuin.com/assets/img/bnr_mangaup.jpg" alt="マンガUP"></a></li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="share"><span>SHARE</span>
+    <a href="https://twitter.com/intent/tweet?url=https://maohgakuin.com/" target="_blank" rel="noopener">X</a>
+    <a href="https://www.facebook.com/sharer.php?u=https://maohgakuin.com/" target="_blank" rel="noopener">Facebook</a>
+    <a href="https://social-plugins.line.me/lineit/share?url=https://maohgakuin.com/" target="_blank" rel="noopener">LINE</a>
+  </div>
+  <ul>
+    <li><a href="https://www.aniplex.co.jp/support/user.html">CONTACT</a></li>
+    <li><a href="https://www.aniplex.co.jp/help/privacy.html">PRIVACY POLICY</a></li>
+    <li><a href="https://www.aniplex.co.jp/">ANIPLEX</a></li>
+  </ul>
+  <p>このホームページに掲載されている<br>著作物の無断利用を禁じます。</p>
+  <p>©2023 秋/KADOKAWA/Demon King AcademyⅡ</p>
+</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const U = "https://maohgakuin.com/";
+
+/* Mobile menu */
+$('#menuBtn').onclick = () => $('#gnav').classList.toggle('open');
+document.querySelectorAll('#gnav a').forEach(a => a.addEventListener('click', () => $('#gnav').classList.remove('open')));
+
+/* Tabs */
+document.querySelectorAll('.tabs').forEach(tb => {
+  tb.querySelectorAll('button').forEach(b => b.onclick = () => {
+    tb.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    const ids = [...tb.querySelectorAll('button')].map(x => x.dataset.t);
+    ids.forEach(id => document.getElementById(id).classList.toggle('on', id === b.dataset.t));
+  });
+});
+
+/* On air */
+[["TOKYO MX","4月12日（金）より","毎週金曜24:00～"],["とちぎテレビ","4月12日（金）より","毎週金曜24:00～"],["群馬テレビ","4月12日（金）より","毎週金曜24:00～"],["BS11","4月12日（金）より","毎週金曜24:00～"],["読売テレビ（関西）","4月15日（月）より","毎週月曜26:29～"],["テレビ愛知（中部）","4月16日（火）より","毎週火曜26：05～"],["AT-X","4月12日（金）より","毎週金曜22：00～<br>【リピート放送】毎週（火）10：00～／毎週（木）16：00～"]]
+  .forEach(([n,d,t]) => $('#onairList').insertAdjacentHTML('beforeend', `<li><b>${n}</b>${d}<br>${t}</li>`));
+
+/* Streaming */
+const st = (n,u,first) => `<li class="${first?'first':''}"><b><a href="${u}" target="_blank" rel="noopener">${n}</a></b>${first?'4月12日（金）<br>毎週金曜24:00～<br>地上波同時・単独最速配信':'4月19日（金）<br>毎週金曜24:00～'}</li>`;
+$('#streamList').innerHTML =
+  st("dアニメストア","https://animestore.docomo.ne.jp/animestore/ci?workId=25982",true) +
+  [["ABEMA","https://abema.tv/"],["Lemino","https://lemino.docomo.ne.jp/"],["niconico","http://www.nicovideo.jp/"],["バンダイチャンネル","http://www.b-ch.com/"],["Hulu","https://www.happyon.jp/"],["U-NEXT","http://video.unext.jp/"],["アニメ放題","https://www.animehodai.jp/"],["TELASA（見放題プラン）","https://www.telasa.jp/unlimited"],["J:COM STREAM","https://www.jcom.co.jp/service/tv/ondemand/megapack.html"],["milplus 見放題パックプライム","https://front.milplus.jp/top/navi/svod"],["Amazon Prime Video","https://www.amazon.co.jp/Prime-Video/b?ie=UTF8&node=3535604051"],["FOD","http://fod.fujitv.co.jp/"],["DMM TV","https://tv.dmm.com/vod/"],["ytv MyDo!","https://www.ytv.co.jp/mydo/"],["TVer","https://tver.jp/"],["NETFLIX","https://www.netflix.com/jp/"]].map(([n,u])=>st(n,u)).join('');
+$('#payList').innerHTML = [["Rakuten TV","http://video.rakuten.co.jp/genre/animation/"],["music.jp","https://music-book.jp/"],["ビデオマーケット","http://www.videomarket.jp/"],["カンテレドーガ","https://ktv-smart.jp/index.php"],["クランクイン！ビデオ","https://video.crank-in.net"],["ムービーフルplus","https://mfplus.jp/"],["HAPPY!動画","http://a.happydouga.jp/"]].map(([n,u])=>st(n,u)).join('');
+
+/* Story */
+const S = [
+[24,"神の見た夢","それは過去の話だろう？。<br>――悪いが俺は未来へ向かっている","story_3569_photo_1721713677521148420"],
+[23,"夢で交わした約束","そんなものはいらぬ。<br>可愛い妹がいてくれれば、それでいい","story_3526_photo_1719903864079964338"],
+[22,"痕跡神リーバルシュネッド","振り付けなどもない歌が、<br>俺に響くとでも思ったか","story_3519_photo_1719408933636902148"],
+[21,"魔王讃美歌第6番『隣人』","お前たちの歌が地底の民にどう響くのか、<br>俺も見てみたいものだ","story_3502_photo_1718258961668258780"],
+[20,"神竜の国","では、アヒデを教皇の手土産に引きずって来るとしよう","story_3494_photo_1717660337595210849"],
+[19,"大魔王教練","明日までにお前たちの実力を桁違いに上げてやろう","story_3485_photo_1717046244553310036"],
+[18,"全能なる魔王","お前が滅びを願っていないのなら、俺が救ってやろう","story_3467_photo_1715842282829741467"],
+[17,"誇りの戦い","竜は勇者学院が討伐する。俺たちがやるべきことは、それ以外だ","story_3458_photo_1715158103273380798"],
+[16,"ちっぽけな勇気を合わせながら","今日のお前は良い先生だったぞ、エミリア","story_3448_photo_1714557519199423642"],
+[15,"神代の学府","選定神が俺を選んだそうだが、そもそもそんな神に出会ったことがない","story_3437_photo_1713875431096745306"],
+[14,"選定の神","全員まとめて幸せにしてやると言っただろう","story_3430_photo_171340874953326159"],
+[13,"創造の月","ミリティア、お前の想いを聞かせてくれ","story_3383_photo_1711261297913994183"],
+[12,"不適合者","そんな神ならば、この世にいらぬ","story_2617_photo_1695189473549306396"],
+[11,"その宿命を断ちきるために","お前は心おきなく奴を滅ぼせ。後のことなど気にせずにな","story_2616_photo_1694490535082947206"],
+[10,"憎しみは過去に","そんなに俺とまともにやり合うのが怖いか？アヴォス・ディルヘヴィア","story_2615_photo_1693996175142222753"],
+[9,"二千年後に祈りを込めて","目をそらすなよ、ミーシャ。俺たちはそれを見届けるために、ここまで来たのだ","story_2614_photo_1693459883312602083"],
+[8,"魔王のいない魔族の国","せめてこの夢でぐらいは、救われねば嘘だろう。","story_2613_photo_1692849334498691446"],
+[7,"ただ一振りの剣の如く","やられても愉快そうに笑っているのだから始末に負えぬ。","story_2612_photo_1692248214285186942"],
+[6,"母なる大精霊と魔王の右腕","俺の名はアノシュ。アノシュ・ポルティコーロだ。","story_2503_photo_1675925426008522082"],
+[5,"皇族と混血の狭間で","せいぜい栄華の夢を見ているがよい。本物の魔王が帰るまでな。","story_2500_photo_167523342818263722"],
+[4,"精霊の試練","それがお前の真体だったわけだ――","story_2496_photo_1674540438385596171"],
+[3,"精霊の学舎","これからだ。お前たち、とっておきの芸を出せ","story_2481_photo_1673950541671922809"],
+[2,"魔王の知恵比べ","ハンデなどいくらあっても足りはしないぞ。なにせ、この俺に挑むのだ","story_2468_photo_1673017976615867003"],
+[1,"神の授業","この平和な世でわざわざ俺に挑んだのだ。相応の覚悟はしていような","story_2459_photo_1672207517067609556"]];
+S.forEach(([n,t,q,p]) => {
+  const li = `<li><a href="${U}story/?id=${n}"><div class="ph" style="background-image:url(${U}SYS/CONTENTS/${p})"></div><div class="meta"><div class="ep">EPISODE ${String(n).padStart(2,'0')}</div><p class="ttl">${t}</p><p class="q">${q}</p></div></a></li>`;
+  $(n >= 13 ? '#storyList2' : '#storyList1').insertAdjacentHTML('beforeend', li);
+});
+
+/* Staff / Cast */
+const row = ([a,b]) => `<li><span>${a}</span><span>${b}</span></li>`;
+$('#staffList').innerHTML = [["原作","秋"],["キャラクター原案","しずまよしのり"],["総監督","大沼 心"],["監督","田村正文"],["キャラクターデザイン","山吉一幸"],["シリーズ構成","田中 仁"],["美術監督","込山明日香"],["色彩設計","吉田隼人"],["撮影監督","木田健斗（株式会社チップチューン）"],["3D監督","江田恵一（株式会社チップチューン）"],["編集","瀧川三智（REAL-T）"],["音響監督","納谷僚介"],["音楽","井内啓二"],["制作スタジオ","SILVER LINK."]].map(row).join('');
+$('#castList').innerHTML = [["アノス・ヴォルディゴード","梅原裕一郎"],["ミーシャ・ネクロン","楠木ともり"],["サーシャ・ネクロン","夏吉ゆうこ"],["レイ・グランズドリィ","寺島拓篤"],["ミサ・レグリア","稗田寧々"],["エレオノール・ビアンカ","渡部紗弓"],["ゼシア・ビアンカ","久野美咲"],["シン・レグリア","羽多野渉"],["大精霊レノ","阿澄佳奈"],["熾死王エールドメード・ディティジョン","小山力也"],["エミリア・ルードウェル","小清水亜美"],["アルカナ","東山奈央"],["アヒデ・アロボ・アガーツェ","関 俊彦"],["創造神ミリティア","悠木碧"]].map(row).join('');
+
+/* Character */
+const C = [
+["anos","ANOS VOLDIGOAD","アノス・ヴォルディゴード","梅原裕一郎","泰然にして不敵、絶対の力と自信を備え、《暴虐の魔王》と恐れられた男が転生した姿。現在の魔法技術ではその力が測りきれず、《不適合者》の烙印を押される。"],
+["misha","MISHA NECRON","ミーシャ・ネクロン","楠木ともり","魔族を統べる七魔皇老のひとり、アイヴィス・ネクロンの家系に連なる少女。アノスのクラスメイトで、転生後最初にできた友人。"],
+["sasha","SASHA NECRON","サーシャ・ネクロン","夏吉ゆうこ","ミーシャの双子の姉にして、ネクロン家直系の第十六代目。両の瞳に万物を自壊させる《破滅の魔眼》を宿す、通称《破滅の魔女》。"],
+["lay","LAY GLANZUDLII","レイ・グランズドリィ","寺島拓篤","二千年前にアノスと戦った勇者カノンが魔族として転生した姿であり、《錬魔の剣聖》と称えられている。剣の腕前は魔王の右腕・シンと互角に渡り合えるほど。ミサとは恋仲である。"],
+["misa","MISA REGLIA","ミサ・レグリア","稗田寧々","大精霊レノの実子にして、勇者カノンが広めた暴虐の魔王アヴォス・ディルヘヴィアの噂と伝承を持つ半霊半魔。レイとは恋仲である。"],
+["eleonore","ELEONORE BIANCA","エレオノール・ビアンカ","渡部紗弓","母性に溢れた面倒見の良い、《勇者学院》三回生のお姉さん。アノスが所有する魔法となり、魔王学院と勇者学院の学院交流生としてゼシアとともに魔王学院に転入する。"],
+["zeshia","ZESHIA BIANCA","ゼシア・ビアンカ","久野美咲","エレオノールによって生み出された根源クローンの一人であり、拙いが言葉を話せる特異な個体。戦争終結後、エレオノールと共に魔王学院に在籍することとなる。"],
+["leno","GREAT SPIRIT LENO","大精霊レノ","阿澄佳奈","あらゆる精霊の母という噂と伝承が元になった精霊。温厚で優しいが、自分の家族の精霊を守る時には大精霊の名に恥じない実力を発揮する。"],
+["shin","SHIN REGLIA","シン・レグリア","羽多野渉","二千年前における魔王アノスの配下で、「魔王の右腕」と呼ばれた魔族最強の剣士。千の魔剣を所有することや、その多様な剣技から千剣の異名を持つ。"],
+["erdomaid","ERDOMAID DITTIJOHN","熾死王エールドメード・ディティジョン","小山力也","神話の時代、アノスと一時同盟関係にあった四邪王族の1人。現在は、魔王学院の教師として教鞭をとっている。"],
+["anoshu","ANOSHU POLTICOAL","アノシュ・ポルティコーロ","梅原裕一郎","アノスが《逆成長(クルスラ)》を使い、仮の姿となったアノス。人間の体でいうと6歳に相当する。天才少年として魔王学院に転入する。"],
+["nousgallia","HEAVENLY GOD THE FATHER NOUSGALLIA","天父神ノウスガリア","内田夕夜/小山力也","神を生む秩序を司る神。破壊神アベルニユーがアノスに堕とされ、破壊の秩序が乱れたことから不適合者であるアノスを滅ぼすために動く。"],
+["emilia","EMILIA LUDOWELL","エミリア・ルードウェル","小清水亜美","もともとは皇族であったが、アノスによって混血に転生させられる。その後、勇者学院アルクランイスカの教師になるよう命じられる。"],
+["arcana","ARCANA","アルカナ","東山奈央","選定審判に参加する8人の選定神の一人。八神選定者の一人であるアヒデとは盟約を交わしている。《創造の月》アーティエルトノアを行使する。"],
+["ahide","AHIDE ALOBO AGATZE","アヒデ・アロボ・アガーツェ","関 俊彦","選定審判に参加する八神選定者が一人。神竜の国ジオルダル枢機卿であり、神託者。アルカナと盟約を交わしている。"],
+["militia","GODDESS OF CREATION MILITIA","創造神ミリティア","悠木碧","創造の秩序を司り、この世界を創造した秩序。神話の時代からアノスとは交流があり、二千年前にアノスが《四界牆壁（ベノ・イエヴン）》を発動する際に協力した。"]];
+function showChara(i) {
+  const [id,en,name,cv,desc] = C[i];
+  $('#cImg').src = `${U}assets/img/character/img_${id}.png`; $('#cImg').alt = name;
+  $('#cEn').textContent = en; $('#cName').textContent = name; $('#cCv').textContent = 'CV.' + cv; $('#cDesc').textContent = desc;
+  document.querySelectorAll('#thumbs button').forEach((b,j) => b.classList.toggle('on', i === j));
+}
+C.forEach((c,i) => {
+  const b = document.createElement('button');
+  b.innerHTML = `<img src="${U}assets/img/character/thumb_${c[0]}.png" alt="${c[2]}">`;
+  b.onclick = () => showChara(i);
+  $('#thumbs').appendChild(b);
+});
+showChara(0);
+
+/* Movie */
+["第24話予告","第23話予告","第22話予告","第21話予告","第20話予告","第19話予告","第18話予告","第17話予告","第16話予告","2ndクール ノンクレジットED","第15話予告","2ndクール ノンクレジットOP","第14話予告","第13話予告","2ndクールPV第2弾","2ndクールPV第1弾","9話ノンクレジットED映像","RESTART SPECIAL PV","ノンクレジットED映像","ノンクレジットOP映像"]
+  .forEach(t => $('#movieList').insertAdjacentHTML('beforeend', `<li><a href="${U}movie/"><div class="thumb"><img src="${U}assets/img/btn_play01.png" alt=""></div><p>${t}</p></a></li>`));
+</script>
+</body>
+</html>
