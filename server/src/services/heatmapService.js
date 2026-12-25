@@ -37,7 +37,7 @@
 import { getCollection } from "../db.js";
 import { isAnswerCorrect } from "../lib/gradeAnswer.js";
 import { getClassStudents, isClassTeacher } from "./classService.js";
-import { httpError } from "../utils/httpError.js";
+import { httpError } from "../utils/response.js";
 
 export const MIN_ANSWERED_FOR_LEVEL = 3;
 export const RED_BELOW = 50;

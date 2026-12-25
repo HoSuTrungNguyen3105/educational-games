@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendError } from "../utils/response.js";
-import { respondWithRange } from "../utils/rangeList.js";
-import * as plantTypeService from "../services/plantTypeService.js";
+import { respondWithRange } from "../utils/response.js";
+import * as plantTypeService from "../services/gardenService.js";
 import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 
 const router = Router();

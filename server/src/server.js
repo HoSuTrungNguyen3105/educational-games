@@ -6,7 +6,7 @@ import { setGameInviteIO } from "./routes/gameInvites.js";
 import { setChatIO } from "./routes/chat.js";
 import { initDatabase, close } from "./db.js";
 import { connectBffSessions } from "../bff/index.js";
-import { initPlantTypes } from "./services/plantTypeService.js";
+import { initPlantTypes } from "./services/gardenService.js";
 import { checkDeadlineReminders, setNotificationIO } from "./services/notificationService.js";
 import { setGameVersionIO } from "./services/gameVersionService.js";
 import * as templateStorage from "./services/templateStorageService.js";

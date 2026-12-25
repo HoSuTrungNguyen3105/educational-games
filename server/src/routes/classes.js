@@ -3,7 +3,7 @@ import * as classService from "../services/classService.js";
 import { verifyToken, resetClassStudentPasswords } from "../services/authService.js";
 import { record as audit, AUDIT } from "../services/auditService.js";
 import { sendSuccess, sendCreated, sendError } from "../utils/response.js";
-import { respondWithRange } from "../utils/rangeList.js";
+import { respondWithRange } from "../utils/response.js";
 import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 import { matchesFolded } from "../utils/textFold.js";
 

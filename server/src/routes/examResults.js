@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { authenticate } from "../middleware/auth.js";
 import { sendSuccess, sendError } from "../utils/response.js";
-import * as examResultService from "../services/examResultService.js";
+import * as examResultService from "../services/resultService.js";
 
 const router = Router();
 

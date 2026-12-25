@@ -25,7 +25,7 @@
 
 import { config } from "../config.js";
 import { AiBackendError } from "./aiBackendError.js";
-import { recordAiInferenceSuccess, recordAiInferenceError } from "./aiInferenceStatus.js";
+import { recordAiInferenceSuccess, recordAiInferenceError } from "./aiBackendError.js";
 import { getEffectiveGroqModel, getEffectiveGroqModelFor } from "./aiModelConfig.js";
 import { recordAiUsage } from "./aiUsageService.js";
 

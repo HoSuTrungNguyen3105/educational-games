@@ -68,3 +68,34 @@ export async function deleteOrphans() {
   const res = await getCollection(COLLECTION).deleteMany({ _id: { $in: orphanIds } });
   return { deletedCount: res.deletedCount, scanned: all.length };
 }
+
+// ── Gộp từ examResultService.js (refactor giảm số file, giữ nguyên logic) ──
+const EXAM_COLLECTION = "examResults";
+
+
+function clean(data = {}) {
+  return {
+    gameId: String(data.gameId || "school-mission"),
+    examId: String(data.examId || ""),
+    examTitle: String(data.examTitle || ""),
+    subject: String(data.subject || ""),
+    score: Number(data.score) || 0,
+    passed: !!data.passed,
+    correct: Number(data.correct) || 0,
+    total: Number(data.total) || 0,
+    durationSec: Number(data.durationSec) || 0,
+    takenAt: data.takenAt || new Date().toISOString(),
+  };
+}
+
+export async function create(userId, data = {}) {
+  const now = new Date().toISOString();
+  const doc = { _id: uid("exam"), userId, ...clean(data), createdAt: now, updatedAt: now };
+  await getCollection(EXAM_COLLECTION).insertOne(doc);
+  return doc;
+}
+
+export async function listByUser(userId, { limit = 50 } = {}) {
+  const lim = Math.min(200, Math.max(1, Number(limit) || 50));
+  return getCollection(EXAM_COLLECTION).find({ userId }).sort({ createdAt: -1 }).limit(lim).toArray();
+}

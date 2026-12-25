@@ -3,7 +3,7 @@ import * as gameService from "../services/gameService.js";
 import * as configStore from "../services/gameConfigStore.js";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendError } from "../utils/response.js";
-import { respondWithRange } from "../utils/rangeList.js";
+import { respondWithRange } from "../utils/response.js";
 import { record as audit, AUDIT } from "../services/auditService.js";
 import {
   AGE_CURRICULUM_KEY, DEFAULT_AGE_CURRICULUM, validateAgeCurriculum,

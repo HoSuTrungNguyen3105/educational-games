@@ -6,7 +6,7 @@ import { fileURLToPath } from "url";
 import path from "path";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendError, sendCreated } from "../utils/response.js";
-import { respondWithRange } from "../utils/rangeList.js";
+import { respondWithRange } from "../utils/response.js";
 import { getCollection } from "../db.js";
 import { renderItemParts } from "../lib/avatarRenderer.js";
 import { recordImageOwner } from "../services/imageOwnerService.js";

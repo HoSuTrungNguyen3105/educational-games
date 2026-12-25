@@ -2,7 +2,7 @@ import { Router } from "express";
 import * as questionService from "../services/questionService.js";
 import { authenticate, optionalAuth, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendError, buildPagination } from "../utils/response.js";
-import { respondWithRange } from "../utils/rangeList.js";
+import { respondWithRange } from "../utils/response.js";
 import { parseBulkQuestionItems, runBulkDeleteQuestions, bulkResultPayload } from "../utils/bulkDelete.js";
 
 const router = Router();

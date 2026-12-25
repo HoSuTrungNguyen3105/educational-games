@@ -696,7 +696,7 @@ function fmtDateTime(value) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 }
 
-import { escapeRegex } from "../utils/escapeRegex.js";
+import { escapeRegex } from "../utils/textFold.js";
 
 /** Kẹp tham số phân trang/sort của client vào khoảng hợp lệ. */
 function pagingFrom(query = {}, defaultPerPage = 10) {

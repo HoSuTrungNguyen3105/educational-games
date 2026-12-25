@@ -2,7 +2,7 @@ import { Router } from "express";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 import { listRolesPaged } from "../services/permissionService.js";
 import { sendSuccess, buildPagination } from "../utils/response.js";
-import { respondWithPagedRange } from "../utils/rangeList.js";
+import { respondWithPagedRange } from "../utils/response.js";
 
 const router = Router();
 

@@ -31,3 +31,14 @@ export function matchesFolded(query, ...texts) {
   const tokens = q.split(/[^a-z0-9]+/).filter(Boolean);
   return tokens.length > 1 && tokens.every((t) => hay.includes(t));
 }
+
+// ── Gộp từ escapeRegex.js (refactor giảm số file, giữ nguyên logic) ──
+// utils/textFold.js — escape ký tự regex đặc biệt, dùng chung cho các
+// service từng có bản sao local (gameService, conversationService,
+// permissionService). Regex giữ nguyên; body không ép kiểu String() — mọi
+// call site đều truyền string sẵn nên hành vi giống hệt bản local cũ.
+
+/** Escape ký tự đặc biệt của RegExp: `a.b` → `a\.b`. */
+export function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}

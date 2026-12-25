@@ -6,7 +6,7 @@ const MESSAGES = "messages";
 const READ_STATES = "chatReadStates";
 
 import { timeUid as uid } from "../utils/id.js";
-import { escapeRegex } from "../utils/escapeRegex.js";
+import { escapeRegex } from "../utils/textFold.js";
 
 /**
  * Tạo hoặc lấy conversation DM giữa 2 user.

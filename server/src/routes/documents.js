@@ -2,7 +2,7 @@ import { Router } from "express";
 import * as documentService from "../services/documentService.js";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendCreated, sendError, buildPagination } from "../utils/response.js";
-import { respondWithPagedRange } from "../utils/rangeList.js";
+import { respondWithPagedRange } from "../utils/response.js";
 import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 
 // Tài liệu giáo viên — Teacher Document Studio (collection `documents`).

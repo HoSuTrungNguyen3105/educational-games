@@ -5,9 +5,9 @@ import * as classService from "../services/classService.js";
 import { verifyToken } from "../services/authService.js";
 import { getCollection } from "../db.js";
 import { sendSuccess, sendCreated, sendError } from "../utils/response.js";
-import { respondWithRange } from "../utils/rangeList.js";
+import { respondWithRange } from "../utils/response.js";
 import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
-import { parseBulkUpdate, runBulkUpdate, bulkUpdatePayload } from "../utils/bulkUpdate.js";
+import { parseBulkUpdate, runBulkUpdate, bulkUpdatePayload } from "../utils/bulkDelete.js";
 
 const r = Router();
 
@@ -69,7 +69,7 @@ r.post("/", auth, requireTeacher, async (req, res) => {
     try {
       const students = await classService.getClassStudents(classId);
       const fromUser = await getCollection("users").findOne({ id: req.user.sub });
-      const { notifyParentsNewAssignment } = await import("../services/parentNotifyService.js");
+      const { notifyParentsNewAssignment } = await import("../services/notificationService.js");
       await notifyParentsNewAssignment({
         assignment,
         students,
@@ -394,7 +394,7 @@ r.post("/:id/duplicate", auth, requireTeacher, async (req, res) => {
               link: `#/assignment/${copy.code}`,
             });
           }
-          const { notifyParentsNewAssignment } = await import("../services/parentNotifyService.js");
+          const { notifyParentsNewAssignment } = await import("../services/notificationService.js");
           await notifyParentsNewAssignment({ assignment: copy, students, teacherName: fromUser?.name || "" });
         } catch (notifyErr) {
           console.error("Failed to send duplicate assignment notifications:", notifyErr);

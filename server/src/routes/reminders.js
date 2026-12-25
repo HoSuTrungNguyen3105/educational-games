@@ -2,9 +2,9 @@ import { Router } from "express";
 import * as reminderService from "../services/reminderService.js";
 import { verifyToken } from "../services/authService.js";
 import { sendSuccess, sendError } from "../utils/response.js";
-import { respondWithRange } from "../utils/rangeList.js";
+import { respondWithRange } from "../utils/response.js";
 import { foldText } from "../utils/textFold.js";
-import { parseBulkUpdate, runBulkUpdate, bulkUpdatePayload } from "../utils/bulkUpdate.js";
+import { parseBulkUpdate, runBulkUpdate, bulkUpdatePayload } from "../utils/bulkDelete.js";
 import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 
 const r = Router();
