@@ -53,6 +53,10 @@ export const parentApi = {
   async childAssignments(studentId) {
     return apiFetch(`/parents/children/${studentId}/assignments`);
   },
+  /** Chi tiết từng câu bài con đã nộp của một bài tập (đáp án con + đáp án đúng). */
+  async childAssignmentDetail(studentId, assignmentId) {
+    return apiFetch(`/parents/children/${studentId}/assignments/${assignmentId}/detail`);
+  },
   /** Nhiệm vụ ngày của con { scope, tasks, completedCount, totalCount }. */
   async childDailyTasks(studentId) {
     return apiFetch(`/parents/children/${studentId}/daily-tasks`);

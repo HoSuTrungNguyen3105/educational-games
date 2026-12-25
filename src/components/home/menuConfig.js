@@ -1,6 +1,6 @@
 import {
   Bell, BookOpen, Briefcase, CalendarDays, Gamepad2, GraduationCap, Languages,
-  Layers, MessageCircle, NotebookPen, Search, ShipWheel, Sparkles, Users,
+  Layers, MessageCircle, NotebookPen, Search, ShipWheel, Sparkles,
 } from "lucide-react";
 import { hasUserPermission } from "../../config/roles.js";
 import { IconFile } from "../ui";
@@ -15,7 +15,7 @@ const NAV_ITEMS = (userAuth) => ([
   { key: "schedule", icon: CalendarDays, label: "Lịch học", type: "path", path: "/schedule", show: !!userAuth?.user },
   { key: "chat", icon: MessageCircle, label: "Tin nhắn", type: "path", path: "/chat", show: !!userAuth?.user },
   { key: "friends", icon: Search, label: "Tìm bạn", type: "path", path: "/find-friends", show: !!userAuth?.user },
-  { key: "parent", icon: Users, label: "Phụ huynh", type: "path", path: "/parent", show: !userAuth?.user || userAuth.user.role !== "student" },
+  // Mục "Phụ huynh" đã chuyển ra thanh tab header (HomeHeader) — chỉ hiện với tài khoản Phụ huynh.
   { key: "assignment", icon: IconFile, label: "Bài tập", type: "path", path: "/assignment", show: !!userAuth?.user },
   { key: "lessons", icon: BookOpen, label: "Bài học", type: "path", path: "/lessons", show: !!userAuth?.user },
   { key: "question-sets", icon: Layers, label: "Bộ đề luyện tập", type: "path", path: "/question-sets", show: !!userAuth?.user },
@@ -31,14 +31,16 @@ const NAV_ITEMS = (userAuth) => ([
 // Dọn trùng với trang Hồ sơ (Nguyên 20/12 tối): bỏ Nhiệm vụ, Khu vườn,
 // Kho đồ, Cửa hàng sao, Bảng xếp hạng, Hồ sơ khỏi Menu vì sidebar/thẻ
 // lối tắt ở #/profile/home đã có — còn 2 nhóm Học tập | Vui chơi &
-// cộng đồng, học sinh thấy 8-8 (lưới 4x2 mỗi bên), admin thêm Phụ
-// huynh + Tuyển dụng ở nhóm phải (8-10), khách 3-6. Mobile xếp dọc.
+// cộng đồng, học sinh thấy 8-8 (lưới 4x2 mỗi bên), admin thêm Tuyển
+// dụng ở nhóm phải (7-9), khách 3-6. Mục Phụ huynh đã chuyển hẳn ra
+// thanh tab header (HomeHeader) nên không còn trong nhóm này. Mobile
+// xếp dọc.
 // Mọi mục trong Menu đều là "path" (vào hẳn một trang): Game học tập /
 // Môn học / Thư giãn mở trang Danh mục đúng tab qua ?tab=, Nhập vai vào
 // /school-mission — không còn mục nào chỉ cuộn xuống section ở home.
 const MENU_GROUPS = [
   { key: "learn", label: "Học tập", color: "#2563EB", keys: ["lessons", "assignment", "question-sets", "english-b1", "schedule", "itinerary", "reminders", "notes"] },
-  { key: "play", label: "Vui chơi & cộng đồng", color: "#DB2777", keys: ["games", "offline", "rpg", "spin", "friends", "chat", "parent", "tuyen-dung"] },
+  { key: "play", label: "Vui chơi & cộng đồng", color: "#DB2777", keys: ["games", "offline", "rpg", "spin", "friends", "chat", "tuyen-dung"] },
 ];
 export const MENU_TINTS = {
   lessons: ["#DBEAFE", "#2563EB"], assignment: ["#E0E7FF", "#4F46E5"],
@@ -52,7 +54,7 @@ export const MENU_TINTS = {
   store: ["#FEF3C7", "#F59E0B"], leaderboard: ["#FEF3C7", "#D97706"],
   friends: ["#DBEAFE", "#2563EB"], chat: ["#E0E7FF", "#4F46E5"],
   profile: ["#FCE7F3", "#DB2777"], notes: ["#FEF9C3", "#A16207"],
-  parent: ["#CCFBF1", "#0F766E"], "tuyen-dung": ["#E2E8F0", "#475569"],
+  "tuyen-dung": ["#E2E8F0", "#475569"],
 };
 
 export function buildMenuGroups(userAuth) {

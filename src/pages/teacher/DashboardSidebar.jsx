@@ -15,12 +15,11 @@ const initialsOf = (name) => {
 // Bỏ dấu tiếng Việt để tìm kiếm "ban do" ra "Bản đồ".
 const fold = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase()
 const cx = (...c) => c.filter(Boolean).join(' ')
-const PROFILE = { id: 'admin-profile', label: 'Hồ sơ', icon: IconUser, route: '/dashboard/profile' }
 
 /* ---------- components dùng lại ---------- */
 
 /** Mục menu desktop. */
-const MenuItem = ({ item: { id, label, icon: Icon, route }, active }) => (
+const MenuItem = ({ item: { id, label, icon: Icon, route, badge }, active }) => (
   <button
     data-menu-id={id}
     onClick={() => navigate(route)}
@@ -30,6 +29,11 @@ const MenuItem = ({ item: { id, label, icon: Icon, route }, active }) => (
   >
     <Icon />
     <span>{label}</span>
+    {Number(badge) > 0 && (
+      <span className="ml-auto px-2 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-bold">
+        {Number(badge) > 99 ? '99+' : badge}
+      </span>
+    )}
   </button>
 )
 
@@ -79,7 +83,7 @@ const UserCard = ({ user, role }) => (
 )
 
 /** Panel "+" toàn màn hình (mobile) có ô tìm kiếm. */
-function MorePanel({ sections, count, activeId, user, onClose, onLogout }) {
+function MorePanel({ sections, count, activeId, user, onClose, onLogout, title, searchPlaceholder, homeItem }) {
   const [q, setQ] = useState('')
   const go = (route) => { navigate(route); onClose() }
 
@@ -100,7 +104,7 @@ function MorePanel({ sections, count, activeId, user, onClose, onLogout }) {
           <IconClose className="w-4 h-4" />
         </button>
         <div className="flex-1 min-w-0">
-          <p className="edu-more-title">Quản lý</p>
+          <p className="edu-more-title">{title}</p>
           <p className="edu-more-sub">{count} mục</p>
         </div>
       </header>
@@ -111,7 +115,7 @@ function MorePanel({ sections, count, activeId, user, onClose, onLogout }) {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Tìm mục quản lý…"
+            placeholder={searchPlaceholder}
             className="flex-1 bg-transparent outline-none text-sm"
           />
           {q && <button onClick={() => setQ('')} aria-label="Xoá"><IconClose className="w-3.5 h-3.5 opacity-60" /></button>}
@@ -133,7 +137,7 @@ function MorePanel({ sections, count, activeId, user, onClose, onLogout }) {
         ))}
         {!q && (
           <TileGrid>
-            <Tile icon={House} label="Về trang chủ" onClick={() => go('/')} />
+            {homeItem && <Tile icon={House} label={homeItem.label} onClick={() => go(homeItem.route)} />}
             {user && <Tile icon={IconLogout} label="Đăng xuất" style={{ color: '#d63638' }} onClick={() => { onLogout?.(); onClose() }} />}
           </TileGrid>
         )}
@@ -143,7 +147,18 @@ function MorePanel({ sections, count, activeId, user, onClose, onLogout }) {
 }
 
 /* ---------- main ---------- */
-export default function DashboardSidebar({ screen, user, onLogout }) {
+// Component sidebar dùng chung, thuần dữ liệu: JSON menu (sections /
+// mobileMain / profile / homeItem …) do trang truyền vào — khu quản trị
+// truyền sidebarMenu.js, Góc phụ huynh truyền parentSidebarMenu.js (/parent/…).
+export default function DashboardSidebar({
+  screen, user, onLogout,
+  sections: sectionsConfig = [],
+  mobileMain: mobileMainConfig = [],
+  profile = null,
+  title = 'Quản lý',
+  searchPlaceholder = 'Tìm mục quản lý…',
+  homeItem = null,
+}) {
   const [moreOpen, setMoreOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(() => new Set())
   const navRef = useRef(null)
@@ -157,10 +172,10 @@ export default function DashboardSidebar({ screen, user, onLogout }) {
   const canSee = (item) => canSeeMenuItem(user, item)
 
   const sections = useMemo(
-    () => SECTIONS.map((s) => ({ ...s, items: s.items.filter(canSee) })).filter((s) => s.items.length),
-    [role, permissions, features], // eslint-disable-line react-hooks/exhaustive-deps
+    () => sectionsConfig.map((s) => ({ ...s, items: s.items.filter(canSee) })).filter((s) => s.items.length),
+    [sectionsConfig, role, permissions, features], // eslint-disable-line react-hooks/exhaustive-deps
   )
-  const mobileMain = MOBILE_MAIN.filter(canSee)
+  const mobileMain = mobileMainConfig.filter(canSee)
   const count = sections.reduce((n, s) => n + s.items.length, 0)
   const activeId = sections.some((s) => s.items.some((i) => i.id === screen)) ? screen : null
 
@@ -191,7 +206,7 @@ export default function DashboardSidebar({ screen, user, onLogout }) {
     ...mobileMain.slice(0, 2).map((t) => <MobileTab key={t.id} item={t} active={screen === t.id} />),
     plusButton,
     ...mobileMain.slice(2).map((t) => <MobileTab key={t.id} item={t} active={screen === t.id} />),
-    user && <MobileTab key={PROFILE.id} item={PROFILE} active={screen === PROFILE.id} />,
+    profile && user && <MobileTab key={profile.id} item={profile} active={screen === profile.id} />,
   ]
 
   return (
@@ -213,6 +228,7 @@ export default function DashboardSidebar({ screen, user, onLogout }) {
 
       {moreOpen && (
         <MorePanel sections={sections} count={count} activeId={activeId} user={user}
+          title={title} searchPlaceholder={searchPlaceholder} homeItem={homeItem}
           onClose={() => setMoreOpen(false)} onLogout={onLogout} />
       )}
     </>

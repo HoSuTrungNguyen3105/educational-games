@@ -10,12 +10,15 @@
 import { IconLogout } from "../../../components/ui/index.js";
 import { PANELS, SHORTCUTS, SHORTCUT_ICONS, exploreId } from "../kid/kidNav.js";
 import { LevelBadge } from "./ProfileSections.jsx";
-import DressUpAvatar from "../../../components/avatar/DressUpAvatar.jsx";
 import PixelSprite from "../../../components/avatar/PixelSprite.jsx";
 import { PIXEL_FACE_X, PIXEL_FACE_Y } from "../../../lib/pixelCharacters.js";
 import { outfitName } from "../../../lib/dressUpAvatar.js";
 
-const GROUP_LABEL = "text-[11px] font-extrabold uppercase tracking-wide text-ink/35 px-2.5 mb-1";
+const GROUP_LABEL = "text-[11px] font-extrabold uppercase tracking-wide text-ink/45 px-1 mb-2";
+const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]";
+/* Màu xoay vòng cho các ô Khám phá — pha với màu thẻ nên hợp cả nền sáng lẫn tối. */
+const TILE_COLORS = ["#f59e0b", "#10b981", "#3b82f6", "#ec4899", "#8b5cf6", "#ef4444"];
+const tint = (color, pct) => `color-mix(in srgb, ${color} ${pct}%, var(--card))`;
 
 export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onLogout }) {
   const { user, lv, coins, stars, walletLoading } = vm;
@@ -48,7 +51,10 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
       aria-label="Điều hướng trang bé"
     >
       {/* ── Danh tính bé ── */}
-      <div className="flex flex-col items-center text-center">
+      <div
+        className="flex shrink-0 flex-col items-center rounded-2xl px-3 pb-3 pt-4 text-center"
+        style={{ background: "linear-gradient(180deg, var(--accent-bg), transparent)", border: "1px solid var(--line)" }}
+      >
         {/* Avatar sidebar: vòng tròn TO ở giữa, CHỈ hiện nhân vật 2D
           * Bản 3 (sprite) — Nguyên chốt 2026-12-09: phần SVG body cũ
           * đã COMMENT lại ở dưới, không hiện ở sidebar nữa (lúc load
@@ -100,7 +106,7 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
           </div>
           {profileReady && <LevelBadge lv={lv} />}
         </div>
-        <h2 className="mt-2 font-display text-base text-ink truncate max-w-full">
+        <h2 className="mt-3 font-display text-lg leading-tight text-ink truncate max-w-full">
           {user.name || "Bé yêu"}
         </h2>
         {profileReady ? (
@@ -111,23 +117,29 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
         ) : (
           <div aria-label="Đang tải lớp" className="mt-1 h-3 w-24 animate-pulse rounded bg-ink/10" />
         )}
-        <div className="mt-2 flex items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-600 border border-amber-200">
-            🪙 {walletLoading ? "…" : coins.toLocaleString()}
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-1 text-xs font-bold text-sky-600 border border-sky-200">
-            ⭐ {walletLoading ? "…" : stars.toLocaleString()}
-          </span>
+        {/* Số dư: hai ô to, số đọc rõ */}
+        <div className="mt-3 grid w-full grid-cols-2 gap-2">
+          {[
+            ["🪙", "Xu", coins, "#f59e0b"],
+            ["⭐", "Sao", stars, "#0ea5e9"],
+          ].map(([emoji, name, value, color]) => (
+            <div key={name} className="min-w-0 rounded-2xl px-1 py-1.5"
+              style={{ background: tint(color, 12), border: `1px solid ${tint(color, 35)}` }}>
+              <p className="truncate text-sm font-extrabold text-ink">
+                <span aria-hidden="true">{emoji} </span>{walletLoading ? "…" : value.toLocaleString()}
+              </p>
+              <p className="text-[10px] font-bold text-ink/50">{name}</p>
+            </div>
+          ))}
         </div>
         {/* Thanh cấp độ — dùng chung LevelBar với trang Hồ sơ */}
-        <div className="mt-2 w-full text-left">
+        <div className="mt-3 w-full text-left">
           <LevelBarInline lv={lv} loading={!profileReady} />
         </div>
       </div>
 
       {/* ── Panel trong trang ── */}
-      <nav className="flex flex-col gap-0.5" aria-label="Khu vực trong trang">
-        <p className={GROUP_LABEL}>Của bé</p>
+      <nav className="flex shrink-0 flex-col gap-1" aria-label="Khu vực trong trang">
         {PANELS.map(({ id, label, Icon }) => {
           const active = id === activeId;
           return (
@@ -135,12 +147,15 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
               key={id}
               onClick={() => onSelect(id)}
               aria-current={active ? "page" : undefined}
-              className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm font-semibold transition"
+              className={`flex items-center gap-2.5 rounded-2xl p-1.5 text-left text-sm font-bold transition ${FOCUS} ${active ? "shadow-sm" : "hover:bg-ink/5"}`}
               style={active
                 ? { background: "var(--accent-bg)", color: "var(--accent)" }
                 : { color: "var(--ink, #1d2b52)" }}
             >
-              <Icon className="w-5 h-5 shrink-0" style={{ color: active ? "var(--accent)" : "var(--ink, #1d2b52)" }} />
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl"
+                style={{ background: active ? "var(--accent)" : "var(--bg)", color: active ? "#fff" : "var(--ink, #1d2b52)" }}>
+                <Icon className="w-5 h-5" />
+              </span>
               <span className="truncate">{label}</span>
             </button>
           );
@@ -149,40 +164,41 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
 
       {/* ── Khám phá nhanh: mở trang đích NGAY trong khung trang Bé
           (sidebar trái vẫn hiện) thay vì điều hướng ra route riêng. ── */}
-      <nav className="flex flex-col gap-0.5" aria-label="Lối tắt">
+      <nav className="shrink-0" aria-label="Lối tắt">
         <p className={GROUP_LABEL}>Khám phá nhanh</p>
-        {/* sidebar:false (Góc học tập) không hiện ở sidebar — thẻ lối tắt
-            ở panel Hôm nay vẫn giữ, xem kidNav.js. */}
-        {SHORTCUTS.filter((s) => s.sidebar !== false).map(({ key, label }) => {
-          const Icon = SHORTCUT_ICONS[key];
-          // Thiếu icon cho một lối tắt thì BỎ QUA lối tắt đó — đừng để
-          // <Icon> undefined làm sập cả trang (đã dính thật 2026-11-29:
-          // một dòng SHORTCUTS thừa key "home" không có icon khiến
-          // /profile văng màn hình lỗi cho mọi tài khoản).
-          if (!Icon) return null;
-          const active = activeId === exploreId(key);
-          return (
-            <button
-              key={key}
-              onClick={() => onExplore?.(key)}
-              aria-current={active ? "page" : undefined}
-              className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm font-semibold transition hover:bg-ink/5"
-              style={active
-                ? { background: "var(--accent-bg)", color: "var(--accent)" }
-                : { color: "var(--ink, #1d2b52)", opacity: 0.85 }}
-            >
-              <Icon className="w-5 h-5 shrink-0" style={{ color: active ? "var(--accent)" : "var(--ink, #1d2b52)", opacity: active ? 1 : 0.45 }} />
-              <span className="truncate">{label}</span>
-            </button>
-          );
-        })}
+        <div className="grid grid-cols-2 gap-2">
+          {/* sidebar:false (Góc học tập) không hiện ở sidebar — thẻ lối tắt
+              ở panel Hôm nay vẫn giữ, xem kidNav.js. */}
+          {SHORTCUTS.filter((s) => s.sidebar !== false).map(({ key, label }, index) => {
+            const Icon = SHORTCUT_ICONS[key];
+            // Thiếu icon cho một lối tắt thì BỎ QUA lối tắt đó — đừng để
+            // <Icon> undefined làm sập cả trang (đã dính thật 2026-11-29:
+            // một dòng SHORTCUTS thừa key "home" không có icon khiến
+            // /profile văng màn hình lỗi cho mọi tài khoản).
+            if (!Icon) return null;
+            const active = activeId === exploreId(key);
+            const color = TILE_COLORS[index % TILE_COLORS.length];
+            return (
+              <button
+                key={key}
+                onClick={() => onExplore?.(key)}
+                aria-current={active ? "page" : undefined}
+                className={`flex min-w-0 flex-col items-center gap-1 rounded-2xl px-1 py-2.5 text-center text-xs font-bold leading-tight text-ink transition hover:-translate-y-0.5 hover:shadow-md active:scale-95 ${FOCUS}`}
+                style={{ background: tint(color, active ? 24 : 10), border: `2px solid ${active ? color : "transparent"}` }}
+              >
+                <Icon className="w-6 h-6 shrink-0" style={{ color }} />
+                <span className="line-clamp-2">{label}</span>
+              </button>
+            );
+          })}
+        </div>
       </nav>
 
       {/* ── Đăng xuất — cuối sidebar ── */}
       <button
         onClick={onLogout}
-        className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm font-semibold text-red-500 transition hover:bg-red-50"
-        style={{ borderTop: "1px solid var(--line)" }}
+        className={`flex shrink-0 items-center justify-center gap-2 rounded-2xl px-2.5 py-2 text-sm font-bold text-red-500 transition hover:bg-red-500/10 ${FOCUS}`}
+        style={{ border: "1px solid var(--line)" }}
       >
         <IconLogout className="w-5 h-5 shrink-0" />
         <span className="truncate">Đăng xuất</span>
@@ -193,26 +209,23 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
 
 /** Thanh cấp độ tí hon cho sidebar — cùng dữ liệu LevelBar của ProfileSections. */
 function LevelBarInline({ lv, loading = false }) {
+  if (loading) {
+    return <div aria-label="Đang tải cấp độ" className="h-7 animate-pulse rounded-xl bg-ink/10" />;
+  }
   return (
-    <div className="flex items-center gap-2">
-      {loading ? (
-        <>
-          <span aria-label="Đang tải cấp độ" className="h-3 w-8 shrink-0 animate-pulse rounded bg-ink/10" />
-          <div className="h-2 flex-1 animate-pulse rounded-full bg-ink/10" />
-        </>
-      ) : (
-        <>
-          <span className="text-[11px] font-bold shrink-0" style={{ color: "var(--accent)" }}>
-            Lv{lv.level}
-          </span>
-          <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ background: "var(--bg)" }}>
-            <div
-              className="h-full rounded-full transition-all duration-500"
-              style={{ width: lv.percent + "%", background: "var(--accent)" }}
-            />
-          </div>
-        </>
-      )}
+    <div>
+      <div className="mb-1 flex items-center justify-between text-[11px] font-bold">
+        <span style={{ color: "var(--accent)" }}>Cấp {lv.level}</span>
+        <span className="text-ink/50">{Math.round(lv.percent)}%</span>
+      </div>
+      <div
+        className="h-3 overflow-hidden rounded-full"
+        style={{ background: "var(--bg)", border: "1px solid var(--line)" }}
+        role="progressbar" aria-label={`Tiến độ cấp ${lv.level}`}
+        aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(lv.percent)}
+      >
+        <div className="h-full rounded-full transition-all duration-500" style={{ width: lv.percent + "%", background: "var(--accent)" }} />
+      </div>
     </div>
   );
 }

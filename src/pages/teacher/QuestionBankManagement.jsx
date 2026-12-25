@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { AlertTriangle, Check, FileDown, FolderOpen, Link2, MessageSquare, RefreshCw, Rocket, Sparkles, Upload, Volume2 } from 'lucide-react'
+import { AlertTriangle, Check, FileDown, FolderOpen, Copy, Layers, Link2, MessageSquare, Pencil, Plus, RefreshCw, Rocket, Search, Sparkles, Trash2, Upload, Volume2, X } from 'lucide-react'
 import { questionBankService } from '../../services/api.js'
 import { AiGenerateQuestionsModal } from '../../components/ai/AiGenerateQuestionsModal.jsx'
 import { toBankQuestion } from '../../lib/bankQuestionShape.js'
@@ -36,7 +36,21 @@ const CSVH = ['mon', 'lop', 'cau_hoi', 'dap_an_dung', 'sai_1', 'sai_2', 'sai_3',
 
 const label = 'text-[11px] font-mono text-[#8A7C63] leading-tight block mb-1'
 const box = 'w-full rounded-lg border border-ink/15 px-2.5 py-1.5 bg-paper text-sm font-body focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold/60 transition'
-const toolBtn = 'px-3 py-1.5 rounded-lg border text-sm font-body transition'
+const toolBtn = 'px-3 py-1.5 rounded-lg border text-sm font-body transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60'
+const softBtn = `${toolBtn} inline-flex items-center gap-1.5 bg-paper text-ink border-ink/15 hover:border-ink/35 hover:bg-ink/5`
+const iconBtn = 'inline-flex items-center justify-center w-8 h-8 rounded-lg text-ink/60 hover:bg-ink/5 hover:text-ink transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60'
+
+/* Ô số liệu đầu trang; có onClick thì là nút lọc nhanh. */
+function StatTile({ title, value, hint, tone = 'text-ink', onClick }) {
+  const Tag = onClick ? 'button' : 'div'
+  return (
+    <Tag onClick={onClick} className={`note-card p-3 text-left ${onClick ? 'hover:-translate-y-0.5 transition' : ''}`}>
+      <span className="block text-[11px] font-mono text-[#8A7C63]">{title}</span>
+      <span className={`block font-display text-2xl leading-tight ${tone}`}>{value}</span>
+      <span className="block text-[11px] text-[#8A7C63]">{hint}</span>
+    </Tag>
+  )
+}
 
 /** Luật của tool cũ (qIssues) áp lên document trong DB. */
 function qIssues(q) {
@@ -248,6 +262,7 @@ export default function QuestionBankManagement({ showToast }) {
         // mục đích này. Danh sách hiển thị đi đường listPaged riêng.
         questionBankService.list({ limit: 5000 }).catch(() => []),
         // gameService.list().catch(() => []),
+        Promise.resolve([]), // giữ chỗ cho gs, nếu không st bị lệch vị trí
         questionBankService.stats().catch(() => null),
       ])
       setDocs(Array.isArray(qs) ? qs : [])
@@ -285,7 +300,7 @@ export default function QuestionBankManagement({ showToast }) {
     setListTick((t) => t + 1)
   }, [load])
 
-  const rows = useMemo(() => (docs || []).map((d) => ({ d, s: subjKey(d), bad: qIssues(d).length })), [docs])
+  const rows = useMemo(() => (docs || []).map((d) => ({ d, s: subjKey(d), bad: qIssues(d) })), [docs])
 
   const subjects = useMemo(() => {
     const list = [...SK_KEYS]
@@ -464,24 +479,29 @@ export default function QuestionBankManagement({ showToast }) {
   // Một trang câu hỏi từ server, gắn thêm key môn + số lỗi để render thẻ
   // (số lỗi tính ở client bằng qIssues như trước — chỉ để hiện cảnh báo
   // trên thẻ; việc LỌC câu lỗi đã do server làm qua param bad).
-  const shown = (pageDocs || []).map((d) => ({ d, s: subjKey(d), bad: qIssues(d).length }))
+  const shown = (pageDocs || []).map((d) => ({ d, s: subjKey(d), bad: qIssues(d) }))
+
+  const resetFilters = () => { setFSubj('all'); setFGrade(0); setFBad(false); setSearch(''); pager.setPage(1) }
+  const filtering = fSubj !== 'all' || !!fGrade || fBad || !!search.trim()
+  const maxCell = Math.max(1, ...subjects.flatMap((s) => GRADES.map((g) => rows.filter((r) => r.s === s && (r.d.grade || 1) === g).length)))
+  const heat = (n) => (!n ? 'bg-red-50 text-red-500' : n / maxCell > 0.66 ? 'bg-teal/30 text-ink' : n / maxCell > 0.33 ? 'bg-teal/20 text-ink' : 'bg-teal/10 text-ink')
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <ManagementHeader
         title="Ngân hàng câu hỏi"
         subtitle="Chỉnh ở đây rồi liên kết vào game — sửa một câu, mọi bản sao đã liên kết tự cập nhật theo."
       >
         {tab === 'questions' && (
-          <button onClick={openCreate} className={`${toolBtn} bg-ink text-paper border-ink font-semibold`}>+ Thêm câu</button>
+          <button onClick={openCreate} className={`${toolBtn} inline-flex items-center gap-1.5 bg-ink text-paper border-ink font-semibold shadow-sm hover:opacity-90`}><Plus className="w-4 h-4" /> Thêm câu</button>
         )}
       </ManagementHeader>
 
       {/* Tab: Câu hỏi | Bộ đề (combo) | Theo game */}
-      <div className="flex gap-1.5" role="tablist" aria-label="Ngân hàng câu hỏi">
+      <div className="inline-flex gap-1 p-1 rounded-full bg-ink/5" role="tablist" aria-label="Ngân hàng câu hỏi">
         {[{ k: 'questions', t: 'Câu hỏi' }, { k: 'sets', t: 'Bộ đề' }, { k: 'byGame', t: 'Theo game' }].map(({ k, t }) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
-            className={`px-4 py-1.5 rounded-full border text-sm font-body transition ${tab === k ? 'bg-ink text-paper border-ink font-semibold' : 'bg-paper text-ink/70 border-ink/15 hover:border-ink/35'}`}>
+            className={`px-4 py-1.5 rounded-full text-sm font-body transition ${tab === k ? 'bg-ink text-paper font-semibold shadow-sm' : 'text-ink/70 hover:text-ink'}`}>
             {t}
           </button>
         ))}
@@ -493,39 +513,39 @@ export default function QuestionBankManagement({ showToast }) {
         <GameQuestionsPanel showToast={showToast} bankDocs={docs} bankSubjects={subjects} />
       ) : (
       <>
-      <div className="flex flex-wrap gap-2">
-        <button onClick={() => setAiOpen(true)} className={`${toolBtn} inline-flex items-center gap-1.5 bg-paper text-ink border-ink/15 hover:border-ink/35`}><Sparkles className="w-3.5 h-3.5" /> Tạo câu hỏi bằng AI</button>
-        <button onClick={() => { setImpParsed(null); setImpOpen(true) }} className={`${toolBtn} inline-flex items-center gap-1.5 bg-paper text-ink border-ink/15 hover:border-ink/35`}><Upload className="w-3.5 h-3.5" /> Nhập CSV/JSON</button>
-        <button onClick={doExportCSV} className={`${toolBtn} inline-flex items-center gap-1.5 bg-paper text-ink border-ink/15 hover:border-ink/35`}><FileDown className="w-3.5 h-3.5" /> Xuất CSV</button>
-        <button onClick={doExportJSON} className={`${toolBtn} inline-flex items-center gap-1.5 bg-paper text-ink border-ink/15 hover:border-ink/35`}><FileDown className="w-3.5 h-3.5" /> Xuất JSON</button>
-        <button onClick={reloadAll} className={`${toolBtn} bg-paper text-ink/70 border-ink/15 hover:border-ink/35 inline-flex items-center gap-1`}><RefreshCw className="w-3.5 h-3.5" /> Tải lại</button>
+      <div className="flex flex-wrap items-center gap-2">
+        <button onClick={() => setAiOpen(true)} className={`${toolBtn} inline-flex items-center gap-1.5 bg-gold/20 text-ink border-gold/50 font-semibold hover:bg-gold/30`}><Sparkles className="w-3.5 h-3.5" /> Tạo câu hỏi bằng AI</button>
+        <button onClick={() => { setImpParsed(null); setImpOpen(true) }} className={softBtn}><Upload className="w-3.5 h-3.5" /> Nhập CSV/JSON</button>
+        <button onClick={doExportCSV} className={softBtn}><FileDown className="w-3.5 h-3.5" /> Xuất CSV</button>
+        <button onClick={doExportJSON} className={softBtn}><FileDown className="w-3.5 h-3.5" /> Xuất JSON</button>
+        <button onClick={reloadAll} className={softBtn}><RefreshCw className="w-3.5 h-3.5" /> Tải lại</button>
         {docs.length > 0 && (
-          <button onClick={() => setConfirmWipe(true)} className={`${toolBtn} bg-paper text-red-600 border-red-200 hover:bg-red-50`}>Xóa tất cả</button>
+          <button onClick={() => setConfirmWipe(true)} className={`${toolBtn} ml-auto inline-flex items-center gap-1.5 border-transparent text-red-600 hover:bg-red-50 hover:border-red-200`}><Trash2 className="w-3.5 h-3.5" /> Xóa tất cả</button>
         )}
       </div>
 
       {loadErr && <p className="note-card p-2.5 bg-red-50 border-red-200 text-sm text-red-700">{loadErr}</p>}
 
-      {stats && (
-        <p className="note-card p-2.5 text-xs text-[#8A7C63]">
-          Tổng bank <strong className="text-ink">{stats.total}</strong>
-          {' · '}đã liên kết <strong className="text-ink">{stats.linkedCount}</strong> bản sao trong games
-          {' · '}<strong className="text-ink">{stats.linkedGames}</strong> câu đang được game dùng
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <StatTile title="Tổng câu hỏi" value={stats?.total ?? docs.length} hint="trong ngân hàng" />
+        <StatTile title="Bản sao liên kết" value={stats?.linkedCount ?? '—'} hint="trong các game" tone="text-teal" />
+        <StatTile title="Câu đang dùng" value={stats?.linkedGames ?? '—'} hint="được game sử dụng" />
+        <StatTile title="Câu lỗi" value={badN} tone={badN ? 'text-red-600' : 'text-teal'}
+          hint={badN ? 'bấm để lọc và sửa' : 'không có lỗi'}
+          onClick={badN ? () => { setFBad(true); pager.setPage(1) } : undefined} />
+      </div>
+      {dupN > 0 && (
+        <p className="note-card p-2.5 bg-amber-50 border-amber-200 text-sm text-amber-800 flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0" /> {dupN} câu hỏi bị trùng nội dung.
         </p>
       )}
-      {badN > 0 && (
-        <p className="note-card p-2.5 bg-red-50 border-red-200 text-sm text-red-700 flex flex-wrap items-center gap-2">
-          <span>{badN} câu có lỗi. Sửa hết lỗi rồi liên kết vào game.</span>
-          <button onClick={() => { setFBad(true); pager.setPage(1) }} className={`${toolBtn} !py-1 !text-xs bg-paper border-red-200 text-red-700`}>Chỉ hiện câu lỗi</button>
-        </p>
-      )}
-      {dupN > 0 && <p className="note-card p-2.5 bg-amber-50 border-amber-200 text-sm text-amber-800">{dupN} câu hỏi bị trùng nội dung.</p>}
 
       {/* Ma trận phủ chương trình: môn × lớp */}
       <div className="note-card p-3.5">
-        <h2 className="font-display text-sm text-ink">Số câu theo môn và lớp <span className="text-[11px] font-body text-[#8A7C63]">(số 0 màu đỏ là còn thiếu)</span></h2>
+        <h2 className="font-display text-base text-ink">Số câu theo môn và lớp</h2>
+        <p className="text-[11px] text-[#8A7C63]">Bấm vào ô để lọc. Ô đỏ là còn thiếu câu.</p>
         <div className="overflow-x-auto -mx-1 px-1 mt-2">
-          <table className="w-full text-sm border-collapse min-w-[420px]">
+          <table className="w-full text-sm border-separate border-spacing-1 min-w-[420px]">
             <thead>
               <tr className="text-[11px] font-mono text-[#8A7C63]">
                 <th className="text-left font-medium py-1 pr-2">Môn</th>
@@ -537,16 +557,25 @@ export default function QuestionBankManagement({ showToast }) {
               {subjects.map((s) => {
                 const list = rows.filter((r) => r.s === s)
                 return (
-                  <tr key={s} className="border-t border-ink/10">
-                    <td className="py-1.5 pr-2">
+                  <tr key={s}>
+                    <td className="pr-2">
                       <button onClick={() => { setFSubj(fSubj === s ? 'all' : s); pager.setPage(1) }}
                         className={`text-left hover:underline ${fSubj === s ? 'font-semibold text-ink' : 'text-ink/80'}`}>{subjLabel(s)}</button>
                     </td>
                     {GRADES.map((g) => {
                       const n = list.filter((r) => (r.d.grade || 1) === g).length
-                      return <td key={g} className={`text-center py-1.5 px-1 font-mono ${n ? 'text-ink/80' : 'text-red-500'}`}>{n}</td>
+                      const on = fSubj === s && fGrade === g
+                      return (
+                        <td key={g}>
+                          <button aria-pressed={on} aria-label={`${subjLabel(s)}, lớp ${g}: ${n} câu`}
+                            onClick={() => { setFSubj(on ? 'all' : s); setFGrade(on ? 0 : g); pager.setPage(1) }}
+                            className={`w-full rounded-md py-1.5 font-mono transition hover:ring-2 hover:ring-gold/50 ${heat(n)} ${on ? 'ring-2 ring-ink' : ''}`}>
+                            {n}
+                          </button>
+                        </td>
+                      )
                     })}
-                    <td className="text-center py-1.5 pl-2 font-mono font-semibold text-ink">{list.length}</td>
+                    <td className="text-center pl-2 font-mono font-semibold text-ink">{list.length}</td>
                   </tr>
                 )
               })}
@@ -556,32 +585,40 @@ export default function QuestionBankManagement({ showToast }) {
       </div>
 
       {/* Bộ lọc */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="note-card p-3 space-y-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative flex-1 min-w-[180px]">
+            <Search className="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#8A7C63] pointer-events-none" />
+            <input type="search" value={search} placeholder="Tìm câu hỏi..." aria-label="Tìm câu hỏi"
+              onChange={(e) => setSearch(e.target.value)} className={`${box} !pl-8`} />
+          </div>
+          <select value={fGrade} aria-label="Lọc theo lớp" onChange={(e) => { setFGrade(Number(e.target.value)); pager.setPage(1) }} className={`${box} !w-auto`}>
+            <option value={0}>Mọi lớp</option>
+            {GRADES.map((g) => <option key={g} value={g}>Lớp {g}</option>)}
+          </select>
+          <button aria-pressed={fBad} onClick={() => { setFBad((v) => !v); pager.setPage(1) }}
+            className={`${toolBtn} inline-flex items-center gap-1.5 ${fBad ? 'bg-red-500/10 border-red-300 text-red-700' : 'bg-paper text-ink/70 border-ink/15 hover:border-ink/35'}`}>
+            <AlertTriangle className="w-3.5 h-3.5" /> Chỉ câu lỗi
+          </button>
+        </div>
         <div className="flex flex-wrap gap-1.5">
           {['all', ...subjects].map((s) => (
-            <button key={s} onClick={() => { setFSubj(s); pager.setPage(1) }}
-              className={`px-3 py-1.5 rounded-full border text-sm transition ${fSubj === s ? 'bg-ink text-paper border-ink' : 'bg-paper text-ink/70 border-ink/15 hover:border-ink/35'}`}>
+            <button key={s} aria-pressed={fSubj === s} onClick={() => { setFSubj(s); pager.setPage(1) }}
+              className={`px-3 py-1 rounded-full border text-sm transition ${fSubj === s ? 'bg-ink text-paper border-ink' : 'bg-paper text-ink/70 border-ink/15 hover:border-ink/35'}`}>
               {s === 'all' ? 'Tất cả' : subjLabel(s)}
+              <span className="ml-1.5 font-mono text-[10px] opacity-60">{s === 'all' ? rows.length : rows.filter((r) => r.s === s).length}</span>
             </button>
           ))}
         </div>
-        <select value={fGrade} onChange={(e) => { setFGrade(Number(e.target.value)); pager.setPage(1) }} className={`${box} !w-auto`}>
-          <option value={0}>Mọi lớp</option>
-          {GRADES.map((g) => <option key={g} value={g}>Lớp {g}</option>)}
-        </select>
-        <button onClick={() => { setFBad((v) => !v); pager.setPage(1) }}
-          className={`px-3 py-1.5 rounded-full border text-sm transition ${fBad ? 'bg-red-500/10 border-red-300 text-red-700' : 'bg-paper text-ink/70 border-ink/15 hover:border-ink/35'}`}>
-          Chỉ câu lỗi
-        </button>
-        <input type="search" value={search} placeholder="Tìm câu hỏi..."
-          onChange={(e) => setSearch(e.target.value)}
-          className={`${box} flex-1 min-w-[160px] !w-auto`} />
-        <span className="text-xs text-[#8A7C63] whitespace-nowrap">{listTotal} câu</span>
+        <div className="flex items-center justify-between text-xs text-[#8A7C63]">
+          <span><strong className="text-ink">{listTotal}</strong> câu phù hợp</span>
+          {filtering && <button onClick={resetFilters} className="inline-flex items-center gap-1 hover:text-ink"><X className="w-3 h-3" /> Xóa bộ lọc</button>}
+        </div>
       </div>
 
       {sel.count > 0 && (
-        <div className="space-y-2">
-          <div className="note-card p-2.5 flex flex-wrap items-center gap-2 text-sm">
+        <div className="sticky top-2 z-10 space-y-2">
+          <div className="note-card p-2.5 flex flex-wrap items-center gap-2 text-sm shadow-lg">
             <span className="font-semibold text-ink">Đã chọn {sel.count} câu</span>
             <button onClick={() => { setLinkFor({ ids: sel.selected, title: `${sel.count} câu hỏi` }); setLinkGames([]) }}
               className={`${toolBtn} inline-flex items-center gap-1 bg-ink text-paper border-ink`}><Rocket className="w-3.5 h-3.5" /> Áp dụng vào game</button>
@@ -596,49 +633,54 @@ export default function QuestionBankManagement({ showToast }) {
       {pageDocs === null ? (
         <div className="py-10 flex justify-center"><Loader label="Đang đọc danh sách câu hỏi..." /></div>
       ) : shown.length === 0 ? (
-        <div className="note-card p-6 text-center text-sm text-[#8A7C63]">
-          {rows.length ? 'Không có câu hỏi phù hợp bộ lọc.' : 'Chưa có câu hỏi nào. Bấm “+ Thêm câu” hoặc “Nhập CSV/JSON”.'}
+        <div className="note-card p-8 flex flex-col items-center gap-3 text-center text-sm text-[#8A7C63]">
+          <Layers className="w-8 h-8 opacity-50" />
+          <p>{rows.length ? 'Không có câu hỏi phù hợp bộ lọc.' : 'Chưa có câu hỏi nào. Bấm “+ Thêm câu” hoặc “Nhập CSV/JSON”.'}</p>
+          {rows.length > 0 && filtering && <button onClick={resetFilters} className={softBtn}>Xóa bộ lọc</button>}
         </div>
       ) : (
         <div className="edu-grid">
           {shown.map(({ d, s, bad }) => (
-            <article key={d.id} className={`note-card p-3 flex flex-col gap-2 ${bad.length ? '!border-red-300' : ''}`}>
+            <article key={d.id} className={`note-card p-3.5 flex flex-col gap-2.5 transition hover:-translate-y-0.5 hover:shadow-md ${bad.length ? '!border-red-300' : ''} ${sel.isSelected(d.id) ? 'ring-2 ring-teal' : ''}`}>
               <div className="flex items-center gap-1.5 flex-wrap">
-                <input type="checkbox" checked={sel.isSelected(d.id)} onChange={() => sel.toggle(d.id)} className="accent-teal" aria-label={`Chọn ${d.content}`} />
-                <span className="px-2 py-0.5 rounded-full bg-teal/10 text-teal text-[11px]">{subjLabel(s)}</span>
+                <input type="checkbox" checked={sel.isSelected(d.id)} onChange={() => sel.toggle(d.id)} className="accent-teal w-4 h-4" aria-label={`Chọn ${d.content}`} />
+                <span className="px-2 py-0.5 rounded-full bg-teal/10 text-teal text-[11px] font-semibold">{subjLabel(s)}</span>
                 <span className="px-2 py-0.5 rounded-full bg-ink/5 text-ink/70 text-[11px]">Lớp {d.grade || 1}</span>
-                {d.icon && <span aria-hidden>{d.icon}</span>}
                 {d.lang === 'en-US' && <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gold/20 text-[#7A5B12] text-[11px]"><Volume2 className="w-3 h-3" /> EN</span>}
                 <span className="flex-1" />
-                <span className="font-mono text-[10px] text-[#B7A987]">{d.points || 100}đ · {d.timeLimit || 15}s</span>
+                <span className="font-mono text-[10px] text-[#8A7C63]">{d.points || 100}đ · {d.timeLimit || 15}s</span>
               </div>
 
-              <p className="text-sm text-ink leading-snug">{d.content || <span className="text-red-500">(chưa nhập câu hỏi)</span>}</p>
+              <div className="flex items-start gap-2.5">
+                {d.icon && <span aria-hidden className="shrink-0 w-9 h-9 rounded-xl bg-gold/15 flex items-center justify-center text-lg">{d.icon}</span>}
+                <p className="font-display text-[15px] text-ink leading-snug">{d.content || <span className="text-red-500">(chưa nhập câu hỏi)</span>}</p>
+              </div>
 
-              <ol className="space-y-0.5 text-[13px]">
+              <ol className="space-y-1 text-[13px]">
                 {(d.options || []).map((o, i) => {
                   const ok = o.id === d.correctAnswer
                   return (
-                    <li key={o.id || i} className={ok ? 'text-teal font-medium' : 'text-ink/75'}>
-                      <span className="inline-flex items-center gap-1">
-                        {LET[i]}. {o.content}{ok ? <Check className="w-3 h-3" /> : ''}
-                      </span>
+                    <li key={o.id || i} className={`flex items-center gap-2 rounded-lg border px-2 py-1 ${ok ? 'bg-teal/10 border-teal/30 text-teal font-semibold' : 'border-ink/10 text-ink/75'}`}>
+                      <span className={`shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-mono ${ok ? 'bg-teal text-paper' : 'bg-ink/5 text-ink/60'}`}>{LET[i]}</span>
+                      <span className="flex-1 min-w-0 break-words">{o.content}</span>
+                      {ok && <Check className="w-3.5 h-3.5 shrink-0" aria-label="Đáp án đúng" />}
                     </li>
                   )
                 })}
               </ol>
 
-              {d.explanation && <p className="text-[11px] text-[#8A7C63] inline-flex items-start gap-1"><MessageSquare className="w-3 h-3 shrink-0 mt-0.5" /> {d.explanation}</p>}
-              {!!bad.length && <p className="text-[11px] text-red-600 inline-flex items-start gap-1"><AlertTriangle className="w-3 h-3 shrink-0 mt-0.5" /> {bad.join('; ')}</p>}
+              {d.explanation && <p className="text-[11px] text-[#8A7C63] flex items-start gap-1.5"><MessageSquare className="w-3 h-3 shrink-0 mt-0.5" /> {d.explanation}</p>}
+              {!!bad.length && <p className="text-[11px] text-red-600 bg-red-50 rounded-lg px-2 py-1 flex items-start gap-1.5"><AlertTriangle className="w-3 h-3 shrink-0 mt-0.5" /> {bad.join('; ')}</p>}
 
-              <div className="flex flex-wrap gap-1.5 mt-auto pt-1 border-t border-ink/10">
-                <button onClick={() => openEdit(d)} className={`${toolBtn} !px-2.5 !py-1 !text-xs bg-paper border-ink/15 hover:border-ink/35`}>Sửa</button>
-                <button onClick={() => duplicate(d)} className={`${toolBtn} !px-2.5 !py-1 !text-xs bg-paper border-ink/15 hover:border-ink/35`}>Nhân bản</button>
+              <div className="flex items-center gap-0.5 mt-auto pt-2 border-t border-ink/10">
                 <button onClick={() => { setLinkFor({ ids: [d.id], title: d.content }); setLinkGames([]) }}
-                  className={`${toolBtn} inline-flex items-center gap-1 !px-2.5 !py-1 !text-xs bg-paper border-ink/15 hover:border-ink/35`}><Link2 className="w-3 h-3" /> Vào game</button>
-                <button onClick={() => syncOne(d)} className={`${toolBtn} inline-flex items-center gap-1 !px-2.5 !py-1 !text-xs bg-paper border-ink/15 hover:border-ink/35`}><RefreshCw className="w-3 h-3" /> Đồng bộ</button>
-                <button onClick={() => setConfirmDel({ ids: [d.id], label: d.content })}
-                  className={`${toolBtn} !px-2.5 !py-1 !text-xs bg-paper text-red-600 border-red-200 hover:bg-red-50`}>Xóa</button>
+                  className={`${softBtn} !px-2.5 !py-1 !text-xs`}><Link2 className="w-3 h-3" /> Vào game</button>
+                <span className="flex-1" />
+                <button onClick={() => openEdit(d)} title="Sửa" aria-label="Sửa" className={iconBtn}><Pencil className="w-4 h-4" /></button>
+                <button onClick={() => duplicate(d)} title="Nhân bản" aria-label="Nhân bản" className={iconBtn}><Copy className="w-4 h-4" /></button>
+                <button onClick={() => syncOne(d)} title="Đồng bộ" aria-label="Đồng bộ" className={iconBtn}><RefreshCw className="w-4 h-4" /></button>
+                <button onClick={() => setConfirmDel({ ids: [d.id], label: d.content })} title="Xóa" aria-label="Xóa"
+                  className={`${iconBtn} !text-red-600 hover:!bg-red-50`}><Trash2 className="w-4 h-4" /></button>
               </div>
             </article>
           ))}
@@ -690,7 +732,7 @@ export default function QuestionBankManagement({ showToast }) {
             <div className="space-y-1.5">
               <span className={label}>Đáp án — chọn nút tròn ở đáp án đúng</span>
               {form.options.map((o, i) => (
-                <div key={o.id} className="flex items-center gap-2">
+                <div key={o.id} className={`flex items-center gap-2 rounded-xl border px-2 py-1 transition ${form.correctAnswer === o.id ? 'bg-teal/10 border-teal/40' : 'border-transparent'}`}>
                   <input type="radio" name="qCorrect" checked={form.correctAnswer === o.id}
                     onChange={() => setForm((f) => ({ ...f, correctAnswer: o.id }))} className="accent-teal shrink-0"
                     aria-label={`${LET[i]} là đáp án đúng`} />
@@ -719,7 +761,7 @@ export default function QuestionBankManagement({ showToast }) {
               </label>
             </div>
 
-            {(formErr || formIssues.length) && (
+            {(formErr || formIssues.length > 0) && (
               <p className="text-sm text-ticket">{formErr || formIssues.join(' · ')}</p>
             )}
 

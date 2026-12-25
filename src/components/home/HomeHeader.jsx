@@ -1,9 +1,10 @@
 import {
   ChevronDown, Coins, House, LayoutDashboard,
-  Settings, Star,
+  Settings, Star, Users,
 } from "lucide-react";
 import { IconUser, ThemeToggle } from "../ui";
 import { logoSrc, shortCount } from "../../lib/homeUtils.js";
+import { canAccessDashboard } from "../../config/roles.js";
 
 function WalletButton({ kind, icon, value, loaded, onClick, ariaLabel, title }) {
   const inner = (
@@ -30,12 +31,21 @@ export default function HomeHeader({
   userAuth, wallet, heroName, goTo,
   unreadCount, menuOpen, openMenu, openMenuHover, scheduleMenuClose,
 }) {
-  /* Nav pill giữa header 3 mục Trang chủ/Học tập/Cài đặt (Nguyên 23/12
-   * bỏ tab Bạn bè, chức năng bạn bè vẫn ở Menu). Tìm kiếm chuyển
-   * xuống thanh riêng dưới khung cảnh (vẫn đủ chức năng). */
+  /* Nav pill giữa header: Trang chủ / (Phụ huynh nếu role=parent) /
+   * (Dashboard nếu có quyền vào khu quản trị) / Cài đặt (mở modal Menu).
+   * Trước 23/12 có tab Học tập/Bạn bè, chức năng vẫn ở Menu. Tìm kiếm
+   * chuyển xuống thanh riêng dưới khung cảnh (vẫn đủ chức năng). */
+  const role = userAuth?.user?.role;
   const nav = [
     { key: "home", icon: House, label: "Trang chủ", active: true, onClick: () => window.scrollTo({ top: 0, behavior: "smooth" }) },
-    { key: "dashboard", icon: LayoutDashboard, label: "Dashboard", onClick: () => goTo("/dashboard") },
+    // Mục "Phụ huynh" chuyển từ modal Menu ra thanh tab (chỉ tài khoản Phụ huynh).
+    ...(role === "parent"
+      ? [{ key: "parent", icon: Users, label: "Phụ huynh", onClick: () => goTo("/parent") }]
+      : []),
+    // Dashboard chỉ hiện cho tài khoản được vào khu quản trị (admin/giáo viên).
+    ...(canAccessDashboard(role)
+      ? [{ key: "dashboard", icon: LayoutDashboard, label: "Dashboard", onClick: () => goTo("/dashboard") }]
+      : []),
     { key: "settings", icon: Settings, label: "Cài đặt", onClick: openMenu },
   ];
   return (

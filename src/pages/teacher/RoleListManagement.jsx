@@ -19,7 +19,6 @@ import {
   ErrorState,
   FormModal,
   GhostButton,
-  GridCard,
   IconClose,
   Loader,
   ManagementHeader,
@@ -33,7 +32,7 @@ import {
 } from "../../components/ui";
 import RangePagination from "../../components/RangePagination.jsx";
 import { rangeAll, rangeForPage } from "../../lib/rangePagination.js";
-import { Crown, Download, Eye, Filter, GraduationCap, Grid2x2, KeyRound, Pencil, Plus, Shield, Trash2 } from "lucide-react";
+import { Crown, Download, Filter, GraduationCap, KeyRound, Lock, Pencil, Plus, Shield, Trash2, Users } from "lucide-react";
 
 const PER_PAGE = 10;
 
@@ -46,6 +45,30 @@ function roleIcon(key) {
   if (key === "admin") return Crown;
   if (key === "teacher") return GraduationCap;
   return Shield;
+}
+
+const iconBtn = "w-8 h-8 rounded-lg inline-flex items-center justify-center text-ink/55 hover:text-teal hover:bg-teal/10 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal/50";
+const dangerBtn = `${iconBtn} hover:!text-ticket hover:!bg-ticket/10`;
+const toolIconBtn = "w-9 h-9 rounded-lg border border-ink/15 bg-paper inline-flex items-center justify-center text-ink/60 hover:border-ink/35 disabled:opacity-40 transition";
+
+function StatTile({ title, value, hint }) {
+  return (
+    <div className="note-card p-3">
+      <p className="text-[11px] font-mono text-[#8A7C63]">{title}</p>
+      <p className="font-display text-2xl leading-tight text-ink">{value}</p>
+      <p className="text-[11px] text-[#8A7C63] font-body">{hint}</p>
+    </div>
+  );
+}
+
+function TypeBadge({ builtin }) {
+  return builtin ? (
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-ink/5 text-ink/70 text-[11px] font-body whitespace-nowrap">
+      <Lock className="w-3 h-3" /> Hệ thống
+    </span>
+  ) : (
+    <span className="inline-flex px-2 py-0.5 rounded-full bg-teal/10 text-teal text-[11px] font-body whitespace-nowrap">Tùy chỉnh</span>
+  );
 }
 
 export default function RoleListManagement({ user, showToast }) {
@@ -80,6 +103,7 @@ export default function RoleListManagement({ user, showToast }) {
   // chỗ, trông như checkbox không hoạt động.
   const [permStatus, setPermStatus] = useState("all");
   const [granted, setGranted] = useState(() => new Set());
+  const [savedGranted, setSavedGranted] = useState(() => new Set());
   const permRestoredRef = useRef(false);
 
   // ── Thêm / Sửa / Xoá vai trò tại chỗ ──────────────────────────────────
@@ -211,6 +235,7 @@ export default function RoleListManagement({ user, showToast }) {
     setPermModule("all");
     setPermStatus("all");
     setGranted(new Set());
+    setSavedGranted(new Set());
     modalParam.open("rolePerms", { role: key });
     try {
       // Vào thẳng link khi effect chính chưa tải xong danh mục → tải bù ngay.
@@ -224,7 +249,9 @@ export default function RoleListManagement({ user, showToast }) {
         permissionService.listRolePermissions(row.id ?? key),
       ]);
       setPermRole(detailRole);
-      setGranted(new Set((assigned || []).map((p) => p.permission_id)));
+      const ids = (assigned || []).map((p) => p.permission_id);
+      setGranted(new Set(ids));
+      setSavedGranted(new Set(ids));
     } catch (e) {
       setPermError(e.message || "Không tải được quyền của vai trò");
     } finally {
@@ -278,10 +305,34 @@ export default function RoleListManagement({ user, showToast }) {
     [catalog, granted]
   );
 
+  const addedCount = [...granted].filter((id) => !savedGranted.has(id)).length;
+  const removedCount = [...savedGranted].filter((id) => !granted.has(id)).length;
+
+  // Gom quyền đang hiển thị theo mô-đun để dễ đọc.
+  const permGroups = useMemo(() => {
+    const map = new Map();
+    for (const p of filteredPermissions) {
+      const key = p.module || "";
+      if (!map.has(key)) map.set(key, { key, label: p.module_vi || p.module || "Khác", items: [] });
+      map.get(key).items.push(p);
+    }
+    return [...map.values()];
+  }, [filteredPermissions]);
+
+  // Bật/tắt mọi quyền ĐANG HIỂN THỊ của một mô-đun (quyền mặc định giữ nguyên).
+  const toggleGroup = (items, on) => {
+    if (!canEditPermissions) return;
+    setGranted((prev) => {
+      const next = new Set(prev);
+      items.filter((p) => !p.is_base).forEach((p) => (on ? next.add(p.id) : next.delete(p.id)));
+      return next;
+    });
+  };
+
   const savePermissions = async () => {
     // Chưa tải được danh mục quyền (API lỗi) mà bấm Lưu sẽ đồng bộ về rỗng →
     // xoá sạch quyền của vai trò, nên chặn ngay từ đầu.
-    if (!permRole || !catalog?.length) {
+    if (!permRole || !catalog?.length || permLoading || permError) {
       showToast?.("Chưa tải được danh mục quyền — không lưu được, thử lại sau", "error");
       return;
     }
@@ -458,6 +509,31 @@ export default function RoleListManagement({ user, showToast }) {
   const clearFilters = () => { setKeyword(""); setFilters(EMPTY_FILTERS); setPage(1); };
   const cellInput = "w-full rounded-lg border border-ink/15 bg-paper px-2.5 py-1.5 text-xs font-body outline-none focus:border-teal";
 
+  const roleList = roleMap ? Object.values(roleMap) : null;
+  const builtinCount = roleList ? roleList.filter((r) => r.isBuiltIn).length : "—";
+  const accountTotal = roleList ? roleList.reduce((n, r) => n + (r.accountCount || 0), 0) : "—";
+
+  // Dùng chung cho dòng bảng và thẻ.
+  const view = (r) => ({
+    Icon: roleIcon(r.slug),
+    builtin: isBuiltin(r),
+    permCount: r.total_permissions ?? roleMap?.[r.slug]?.permission_count ?? 0,
+    accounts: roleMap?.[r.slug]?.accountCount ?? 0,
+  });
+  const stop = (fn) => (e) => { e.stopPropagation(); fn(); };
+  const rowActions = (r, builtin) => !builtin && (
+    <>
+      <button type="button" onClick={stop(() => openEdit(r))} title="Sửa vai trò" aria-label="Sửa vai trò" className={iconBtn}><Pencil className="w-4 h-4" /></button>
+      <button type="button" onClick={stop(() => setDeleteTarget(r))} title="Xóa vai trò" aria-label="Xóa vai trò" className={dangerBtn}><Trash2 className="w-4 h-4" /></button>
+    </>
+  );
+  const permButton = (r) => (
+    <button type="button" onClick={stop(() => openPermissions(r))}
+      className="inline-flex items-center gap-1.5 rounded-lg border border-teal/30 bg-teal/10 px-2.5 py-1 text-xs font-body font-semibold text-teal hover:bg-teal/20 transition whitespace-nowrap">
+      <KeyRound className="w-3.5 h-3.5" /> Phân quyền
+    </button>
+  );
+
   return (
     <div className="space-y-4">
       <div className="edu-page-head-row">
@@ -466,146 +542,92 @@ export default function RoleListManagement({ user, showToast }) {
           <PrimaryButton onClick={openCreate} className="!px-4 !py-2 text-sm flex items-center gap-1.5">
             <Plus className="w-4 h-4" /> Thêm vai trò
           </PrimaryButton>
-          <SearchInput value={keyword} onChange={setKeyword} placeholder="Tìm vai trò" className="w-48" />
-          <button
-            type="button"
-            onClick={exportCsv}
-            disabled={!filtered.length}
-            title="Xuất CSV"
-            className="w-9 h-9 rounded-lg border border-ink/15 bg-paper inline-flex items-center justify-center text-ink/60 hover:text-teal disabled:opacity-40 transition"
-          >
-            <Download className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={clearFilters}
-            disabled={!filterActive}
-            title="Xoá bộ lọc"
-            className="w-9 h-9 rounded-lg border border-ink/15 bg-paper inline-flex items-center justify-center text-ink/60 hover:text-ticket disabled:opacity-40 transition"
-          >
-            <Filter className="w-4 h-4" />
-          </button>
-          <ViewToggle mode={mode} onChange={setMode} />
-          <RangePagination
-            fromRecord={fromRecord}
-            toRecord={toRecord}
-            totalItems={totalItems}
-            onRangeChange={changeRange}
-            onPrevPage={prevPage}
-            onNextPage={nextPage}
-            disabled={totalItems === 0}
-          />
         </div>
+      </div>
+      <p className="text-sm text-[#8A7C63] font-body">
+        Mỗi vai trò là một nhóm quyền gán cho tài khoản. Bấm <strong className="text-ink">Phân quyền</strong> để chọn vai trò đó được làm gì.
+        Vai trò <strong className="text-ink">Hệ thống</strong> không thể sửa tên hoặc xóa.
+      </p>
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <StatTile title="Vai trò" value={pagination?.total ?? "—"} hint={debouncedKeyword ? "khớp từ khóa" : "tổng số"} />
+        <StatTile title="Vai trò hệ thống" value={builtinCount} hint="được bảo vệ" />
+        <StatTile title="Tài khoản" value={accountTotal} hint="lượt giữ vai trò" />
+        <StatTile title="Quyền hạn" value={catalog ? catalog.length : "—"} hint="trong danh mục" />
+      </div>
+
+      <div className="note-card p-2.5 flex flex-wrap items-center gap-2">
+        <SearchInput value={keyword} onChange={setKeyword} placeholder="Tìm vai trò" className="flex-1 min-w-[180px]" />
+        <button type="button" onClick={clearFilters} disabled={!filterActive} title="Xoá bộ lọc" aria-label="Xoá bộ lọc" className={toolIconBtn}>
+          <Filter className="w-4 h-4" />
+        </button>
+        <button type="button" onClick={exportCsv} disabled={!filtered.length} title="Xuất CSV (trang đang xem)" aria-label="Xuất CSV" className={toolIconBtn}>
+          <Download className="w-4 h-4" />
+        </button>
+        <ViewToggle mode={mode} onChange={setMode} />
+        <RangePagination
+          fromRecord={fromRecord}
+          toRecord={toRecord}
+          totalItems={totalItems}
+          onRangeChange={changeRange}
+          onPrevPage={prevPage}
+          onNextPage={nextPage}
+          disabled={totalItems === 0}
+        />
       </div>
 
       {error && rows === null ? (
         <ErrorState subtitle={error} onRetry={load} />
       ) : rows === null ? (
         <Loader label="Đang tải vai trò..." />
-      ) : filtered.length === 0 ? (
-        <div className="note-card py-14 text-center text-sm text-[#8A7C63] font-body">
-          Không có vai trò nào khớp bộ lọc.
-        </div>
       ) : (
         <>
+          {/* Bảng vẫn hiện khi lọc ra rỗng, để còn sửa được ô lọc */}
           <div className={`note-card overflow-x-auto ${tableWrapClass(mode)}`}>
-            <table className="w-full min-w-[1080px]">
+            <table className="w-full min-w-[980px]">
               <thead>
                 <tr className="text-left text-[#8A7C63] font-mono text-[11px] uppercase border-b border-ink/10">
                   <th className="py-2.5 pl-4 pr-3 font-medium w-20">ID</th>
-                  <th className="py-2.5 pr-3 font-medium w-44">Mã vai trò</th>
                   <th className="py-2.5 pr-3 font-medium">Tên vai trò</th>
+                  <th className="py-2.5 pr-3 font-medium w-40">Mã vai trò</th>
                   <th className="py-2.5 px-3 font-medium w-24 text-center">Số quyền</th>
                   <th className="py-2.5 px-3 font-medium w-24 text-center">Tài khoản</th>
-                  <th className="py-2.5 px-3 font-medium w-40">Ngày tạo</th>
-                  <th className="py-2.5 px-3 font-medium w-40">Cập nhật</th>
-                  <th className="py-2.5 pl-3 pr-4 font-medium w-40 text-right">Thao tác</th>
+                  <th className="py-2.5 px-3 font-medium w-44">Cập nhật</th>
+                  <th className="py-2.5 pl-3 pr-4 font-medium w-56 text-right">Thao tác</th>
                 </tr>
-                <tr className="border-b border-ink/10">
-                  <td className="py-2 pl-4 pr-3">
-                    <input className={cellInput} placeholder="Tìm kiếm" value={filters.id} onChange={(e) => setFilter("id", e.target.value)} />
-                  </td>
-                  <td className="py-2 pr-3">
-                    <input className={cellInput} placeholder="Tìm kiếm" value={filters.slug} onChange={(e) => setFilter("slug", e.target.value)} />
-                  </td>
-                  <td className="py-2 pr-3">
-                    <input className={cellInput} placeholder="Tìm kiếm" value={filters.name} onChange={(e) => setFilter("name", e.target.value)} />
-                  </td>
-                  <td className="py-2 px-3">
-                    <input className={cellInput} placeholder="Tìm kiếm" value={filters.total_permissions} onChange={(e) => setFilter("total_permissions", e.target.value)} />
-                  </td>
-                  <td className="py-2 px-3" />
-                  <td className="py-2 px-3" />
-                  <td className="py-2 px-3" />
-                  <td className="py-2 px-3" />
+                <tr className="border-b border-ink/10 bg-ink/[0.02]">
+                  {[["id", "ID"], ["name", "Lọc theo tên"], ["slug", "Lọc theo mã"], ["total_permissions", "Lọc số"]].map(([k, ph], i) => (
+                    <td key={k} className={`py-2 ${i ? "pr-3" : "pl-4 pr-3"}`}>
+                      <input className={cellInput} placeholder={ph} aria-label={ph} value={filters[k]} onChange={(e) => setFilter(k, e.target.value)} />
+                    </td>
+                  ))}
+                  <td colSpan={3} className="py-2 px-3 text-[11px] text-[#8A7C63] font-body">Các ô này lọc trong trang đang xem</td>
                 </tr>
               </thead>
               <tbody>
+                {filtered.length === 0 && (
+                  <tr><td colSpan={7} className="py-12 text-center text-sm text-[#8A7C63] font-body">Không có vai trò nào khớp bộ lọc.</td></tr>
+                )}
                 {filtered.map((r) => {
-                  const Icon = roleIcon(r.slug);
-                  const permCount = r.total_permissions ?? roleMap?.[r.slug]?.permission_count ?? 0;
-                  const accounts = roleMap?.[r.slug]?.accountCount ?? 0;
+                  const { Icon, builtin, permCount, accounts } = view(r);
                   return (
-                    <tr key={r.slug} className="border-b border-ink/5 last:border-0 hover:bg-ink/[0.02] cursor-pointer" onClick={() => openDetail(r)}>
-                      <td className="py-3 pl-4 pr-3 text-xs font-mono text-ink">{r.id}</td>
-                      <td className="py-3 pr-3 text-xs font-mono text-teal truncate" title={r.slug}>{r.slug}</td>
+                    <tr key={r.slug} className="border-b border-ink/5 last:border-0 hover:bg-teal/5 cursor-pointer transition" onClick={() => openDetail(r)}>
+                      <td className="py-3 pl-4 pr-3 text-xs font-mono text-[#8A7C63]">{r.id}</td>
                       <td className="py-3 pr-3">
-                        <div className="flex items-center gap-2.5">
-                          <span className="w-7 h-7 rounded-lg bg-ink/5 text-ink/50 flex items-center justify-center shrink-0">
-                            <Icon className="w-4 h-4" />
-                          </span>
+                        <div className="flex items-center gap-3">
+                          <span className="w-9 h-9 rounded-xl bg-teal/10 text-teal flex items-center justify-center shrink-0"><Icon className="w-4 h-4" /></span>
                           <div className="min-w-0">
-                            <p className="font-display text-sm text-ink truncate">{r.name_vi}</p>
+                            <p className="flex items-center gap-2 font-display text-sm text-ink">{r.name_vi} <TypeBadge builtin={builtin} /></p>
                             <p className="text-[11px] text-[#8A7C63] font-body truncate">{r.name_en || "—"}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="py-3 px-3 text-center">
-                        <button
-                          type="button"
-                          onClick={(e) => { e.stopPropagation(); openPermissions(r); }}
-                          title={`Xem ${permCount} quyền của ${r.name_vi}`}
-                          className="inline-flex min-w-8 h-8 items-center justify-center rounded-full bg-teal text-paper px-2.5 text-xs font-mono font-semibold hover:bg-teal/90 active:scale-95 transition"
-                        >
-                          {permCount}
-                        </button>
-                      </td>
+                      <td className="py-3 pr-3 text-xs font-mono text-ink/70">{r.slug}</td>
+                      <td className="py-3 px-3 text-center text-sm font-mono font-semibold text-ink">{permCount}</td>
                       <td className="py-3 px-3 text-center text-sm font-mono text-ink/70">{accounts}</td>
-                      <td className="py-3 px-3 text-xs text-[#8A7C63] font-body whitespace-nowrap">{r.created_at}</td>
-                      <td className="py-3 px-3 text-xs text-[#8A7C63] font-body whitespace-nowrap">{r.updated_at}</td>
+                      <td className="py-3 px-3 text-xs text-[#8A7C63] font-body whitespace-nowrap" title={`Tạo: ${r.created_at}`}>{r.updated_at}</td>
                       <td className="py-3 pl-3 pr-4">
-                        <div className="flex items-center justify-end gap-1">
-                          <button
-                            type="button"
-                            onClick={(e) => { e.stopPropagation(); openPermissions(r); }}
-                            title="Xem / sửa quyền hạn"
-                            className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-ink/45 hover:text-teal hover:bg-teal/10 transition"
-                          >
-                            <Eye className="w-4 h-4" />
-                          </button>
-                          {isBuiltin(r) ? (
-                            <span className="text-[11px] font-mono uppercase text-[#8A7C63]">Hệ thống</span>
-                          ) : (
-                            <>
-                              <button
-                                type="button"
-                                onClick={(e) => { e.stopPropagation(); openEdit(r); }}
-                                title="Sửa vai trò"
-                                className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-ink/45 hover:text-teal hover:bg-teal/10 transition"
-                              >
-                                <Pencil className="w-4 h-4" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={(e) => { e.stopPropagation(); setDeleteTarget(r); }}
-                                title="Xóa vai trò"
-                                className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-ink/45 hover:text-ticket hover:bg-ticket/10 transition"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
-                            </>
-                          )}
-                        </div>
+                        <div className="flex items-center justify-end gap-1">{permButton(r)}{rowActions(r, builtin)}</div>
                       </td>
                     </tr>
                   );
@@ -615,24 +637,39 @@ export default function RoleListManagement({ user, showToast }) {
           </div>
 
           <div className={`edu-grid ${mode === "list" ? "md:hidden" : ""}`}>
-            {filtered.map((r) => (
-              <GridCard
-                key={r.slug}
-                title={r.name_vi}
-                badge={{ label: `${r.total_permissions} quyền`, tone: "blue" }}
-                mono={r.slug}
-                description={r.name_en || undefined}
-                meta={`Cập nhật: ${r.updated_at}`}
-                footerActions={[
-                  { label: "Chi tiết", icon: <Eye />, onClick: () => openDetail(r), tone: "blue" },
-                  { label: "Quyền", icon: <KeyRound />, onClick: () => openPermissions(r), tone: "blue" },
-                  ...(isBuiltin(r) ? [] : [
-                    { label: "Sửa", icon: <Pencil />, onClick: () => openEdit(r), tone: "blue" },
-                    { label: "Xóa", icon: <Trash2 />, onClick: () => setDeleteTarget(r), tone: "red" },
-                  ]),
-                ]}
-              />
-            ))}
+            {filtered.length === 0 && (
+              <div className={`note-card py-12 text-center text-sm text-[#8A7C63] font-body ${mode === "list" ? "" : "col-span-full"}`}>Không có vai trò nào khớp bộ lọc.</div>
+            )}
+            {filtered.map((r) => {
+              const { Icon, builtin, permCount, accounts } = view(r);
+              return (
+                <article key={r.slug} onClick={() => openDetail(r)} className="note-card p-4 flex flex-col gap-3 cursor-pointer transition hover:-translate-y-0.5 hover:shadow-md">
+                  <div className="flex items-start gap-3">
+                    <span className="w-11 h-11 rounded-2xl bg-teal/10 text-teal flex items-center justify-center shrink-0"><Icon className="w-5 h-5" /></span>
+                    <div className="min-w-0 flex-1">
+                      <button type="button" onClick={stop(() => openDetail(r))} className="block max-w-full truncate text-left font-display text-base text-ink hover:underline">{r.name_vi}</button>
+                      <p className="text-[11px] text-[#8A7C63] font-mono truncate">{r.slug}</p>
+                    </div>
+                    <TypeBadge builtin={builtin} />
+                  </div>
+                  <p className="text-xs text-[#8A7C63] font-body truncate">{r.name_en || "—"}</p>
+                  <div className="grid grid-cols-2 gap-2 text-center">
+                    <div className="rounded-xl bg-ink/5 py-2">
+                      <p className="font-display text-lg text-ink leading-none">{permCount}</p>
+                      <p className="mt-1 text-[11px] text-[#8A7C63] inline-flex items-center gap-1"><KeyRound className="w-3 h-3" /> quyền</p>
+                    </div>
+                    <div className="rounded-xl bg-ink/5 py-2">
+                      <p className="font-display text-lg text-ink leading-none">{accounts}</p>
+                      <p className="mt-1 text-[11px] text-[#8A7C63] inline-flex items-center gap-1"><Users className="w-3 h-3" /> tài khoản</p>
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-[#8A7C63] font-body">Cập nhật: {r.updated_at}</p>
+                  <div className="flex items-center gap-1 mt-auto pt-2 border-t border-ink/10">
+                    {permButton(r)}<span className="flex-1" />{rowActions(r, builtin)}
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </>
       )}
@@ -689,8 +726,8 @@ export default function RoleListManagement({ user, showToast }) {
               </>
             )}
             <PrimaryButton onClick={() => { closeDetail(); openPermissions(detail); }} className="flex items-center gap-1.5">
-              <Grid2x2 className="w-4 h-4" />
-              Ma trận quyền
+              <KeyRound className="w-4 h-4" />
+              Phân quyền
             </PrimaryButton>
           </div>
         </Modal>
@@ -698,47 +735,35 @@ export default function RoleListManagement({ user, showToast }) {
 
       {/* ── Ma trận quyền (?m=rolePerms&role=…) — gộp từ /dashboard/roles-matrix ── */}
       {permOpen && (
-        <Modal onClose={closePermissions} wide contentStyle={{ maxWidth: "min(1120px, 95vw)" }}>
+        <Modal onClose={closePermissions} wide contentStyle={{ maxWidth: "min(880px, 95vw)" }}>
           <div className="flex items-start justify-between gap-3">
-            <div>
-              <h3 className="font-display text-xl text-ink">Ma trận quyền</h3>
+            <div className="min-w-0">
+              <h3 className="font-display text-xl text-ink">Phân quyền: {permRole?.name_vi || permRole?.label || permRole?.key || "—"}</h3>
               <p className="text-xs text-[#8A7C63] font-body mt-0.5">
-                Bật/tắt checkbox quyền rồi bấm <span className="font-mono text-ink">Lưu</span> để đổi quyền cho vai trò.
+                <span className="font-mono">{permRole?.key}</span>
+                {" · "}
+                {canEditPermissions ? "Tick quyền cần cấp rồi bấm Lưu." : "Chỉ xem, không chỉnh sửa được vai trò này."}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={closePermissions}
-              className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-ink/45 hover:text-ticket hover:bg-ticket/10 transition"
-              title="Đóng"
-            >
+            <button type="button" onClick={closePermissions} className={dangerBtn} title="Đóng" aria-label="Đóng">
               <IconClose className="w-5 h-5" />
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 mt-4">
-            <div className="bg-paper2 rounded-xl px-3 py-2">
-              <p className="text-[10px] font-mono uppercase text-[#8A7C63]">Vai trò</p>
-              <p className="text-sm font-mono text-ink truncate">{permRole?.key || "—"}</p>
+          <div className="mt-4">
+            <div className="flex justify-between text-xs font-body text-[#8A7C63]">
+              <span>Đã cấp <strong className="text-ink">{grantedCount}</strong> / {(catalog || []).length} quyền</span>
+              <span>
+                {addedCount > 0 && <span className="text-teal font-semibold">+{addedCount} thêm </span>}
+                {removedCount > 0 && <span className="text-ticket font-semibold">−{removedCount} bớt</span>}
+              </span>
             </div>
-            <div className="bg-paper2 rounded-xl px-3 py-2">
-              <p className="text-[10px] font-mono uppercase text-[#8A7C63]">Tên vai trò (VI)</p>
-              <p className="text-sm font-body text-ink truncate">{permRole?.name_vi || permRole?.label || "—"}</p>
-            </div>
-            <div className="bg-paper2 rounded-xl px-3 py-2">
-              <p className="text-[10px] font-mono uppercase text-[#8A7C63]">Tên vai trò (EN)</p>
-              <p className="text-sm font-body text-ink truncate">{permRole?.name_en || "—"}</p>
-            </div>
-            <div className="bg-paper2 rounded-xl px-3 py-2">
-              <p className="text-[10px] font-mono uppercase text-[#8A7C63]">Số quyền</p>
-              <p className="text-sm font-mono text-ink">
-                {grantedCount}
-                <span className="text-[#8A7C63]"> / {(catalog || []).length}</span>
-              </p>
+            <div className="h-2 mt-1 rounded-full bg-ink/10 overflow-hidden">
+              <div className="h-full bg-teal transition-all" style={{ width: `${catalog?.length ? (grantedCount / catalog.length) * 100 : 0}%` }} />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_160px_200px] gap-2 mt-4">
+          <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_160px_200px] gap-2 mt-3">
             <SearchInput value={permSearch} onChange={setPermSearch} placeholder="Tìm quyền hạn..." />
             <Select
               value={permStatus}
@@ -757,59 +782,51 @@ export default function RoleListManagement({ user, showToast }) {
           ) : permError ? (
             <div className="py-8 text-center text-sm text-ticket font-body">{permError}</div>
           ) : (
-            <div className="mt-3 rounded-xl border border-ink/10 overflow-hidden">
-              <div className="overflow-auto max-h-[48vh]">
-                <table className="w-full min-w-[760px]">
-                  <thead className="sticky top-0 z-10 bg-paper2">
-                    <tr className="text-left text-[#8A7C63] font-mono text-[11px] uppercase border-b border-ink/10">
-                      <th className="py-3 pl-4 pr-2 font-medium w-12"> </th>
-                      <th className="py-3 pr-4 font-medium">Quyền hạn</th>
-                      <th className="py-3 pr-4 font-medium">Tên quyền (VI)</th>
-                      <th className="py-3 pr-4 font-medium">Tên quyền (EN)</th>
-                      <th className="py-3 pr-4 font-medium">Mô-đun</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredPermissions.length === 0 ? (
-                      <tr>
-                        <td colSpan={5} className="py-10 text-center text-sm text-[#8A7C63] font-body">
-                          Không có quyền phù hợp bộ lọc.
-                        </td>
-                      </tr>
-                    ) : (
-                      filteredPermissions.map((permission, index) => {
-                        const checked = granted.has(permission.id);
-                        return (
-                          <tr
-                            key={permission.slug}
-                            className={`border-b border-ink/5 last:border-0 ${index % 2 ? "bg-paper2/45" : "bg-paper"}`}
-                          >
-                            <td className="py-2.5 pl-4 pr-2">
-                              <input
-                                type="checkbox"
-                                checked={checked}
-                                disabled={!canEditPermissions || permission.is_base || permSaving}
-                                onChange={() => togglePermission(permission)}
-                                className="w-4 h-4 accent-[#7C5CFF] disabled:opacity-50"
-                                aria-label={`${permission.name_vi}: ${checked ? "đã cấp" : "chưa cấp"}`}
-                              />
-                            </td>
-                            <td className="py-2.5 pr-4">
-                              <span className="text-xs font-mono text-ink">{permission.slug}</span>
-                              {permission.is_base && (
-                                <span className="ml-2 text-[10px] font-mono uppercase text-[#8A7C63]">mặc định</span>
-                              )}
-                            </td>
-                            <td className="py-2.5 pr-4 text-xs text-ink/80 font-body">{permission.name_vi}</td>
-                            <td className="py-2.5 pr-4 text-xs text-ink/60 font-body">{permission.name_en}</td>
-                            <td className="py-2.5 pr-4 text-xs font-mono text-[#8A7C63]">{permission.module}</td>
-                          </tr>
-                        );
-                      })
-                    )}
-                  </tbody>
-                </table>
-              </div>
+            <div className="mt-3 max-h-[48vh] overflow-y-auto space-y-3 pr-1">
+              {permGroups.length === 0 && (
+                <p className="py-10 text-center text-sm text-[#8A7C63] font-body">Không có quyền phù hợp bộ lọc.</p>
+              )}
+              {permGroups.map((g) => {
+                const editable = g.items.filter((p) => !p.is_base);
+                const allOn = editable.length > 0 && editable.every((p) => granted.has(p.id));
+                return (
+                    <section key={g.key} className="rounded-xl border border-ink/10">
+                      <header className="flex items-center justify-between gap-2 px-3 py-2 bg-paper2 rounded-t-xl">
+                        <h4 className="font-display text-sm text-ink">
+                          {g.label}
+                          <span className="ml-2 font-mono text-[11px] text-[#8A7C63]">{g.items.filter((p) => granted.has(p.id)).length}/{g.items.length}</span>
+                        </h4>
+                        {canEditPermissions && editable.length > 0 && (
+                          <button type="button" disabled={permSaving} onClick={() => toggleGroup(g.items, !allOn)}
+                            className="text-xs font-body font-semibold text-teal hover:underline disabled:opacity-50">
+                            {allOn ? "Bỏ chọn" : "Chọn tất cả"}
+                          </button>
+                        )}
+                      </header>
+                      <div className="grid sm:grid-cols-2 gap-1.5 p-2">
+                        {g.items.map((permission) => {
+                          const checked = granted.has(permission.id);
+                          const locked = !canEditPermissions || permission.is_base || permSaving;
+                          return (
+                            <label key={permission.slug}
+                              className={`flex items-start gap-2.5 rounded-lg border px-2.5 py-2 transition ${checked ? "border-teal/40 bg-teal/10" : "border-ink/10"} ${locked ? "cursor-default" : "cursor-pointer hover:border-ink/35"}`}>
+                              <input type="checkbox" checked={checked} disabled={locked} onChange={() => togglePermission(permission)}
+                                className="mt-0.5 w-4 h-4 accent-teal disabled:opacity-50" />
+                              <span className="min-w-0">
+                                <span className="block text-sm font-body text-ink">
+                                  {permission.name_vi}
+                                  {permission.is_base && <span className="ml-1.5 text-[10px] font-mono uppercase text-[#8A7C63]">mặc định</span>}
+                                </span>
+                                <span className="block text-[11px] font-body text-[#8A7C63]">{permission.name_en}</span>
+                                <span className="block text-[10px] font-mono text-[#8A7C63] break-all">{permission.slug}</span>
+                              </span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </section>
+                );
+              })}
             </div>
           )}
 
@@ -820,7 +837,7 @@ export default function RoleListManagement({ user, showToast }) {
             <div className="flex items-center gap-2">
               <GhostButton onClick={closePermissions}>Đóng</GhostButton>
               {canEditPermissions && (
-                <PrimaryButton onClick={savePermissions} disabled={permSaving || permLoading}>
+                <PrimaryButton onClick={savePermissions} disabled={permSaving || permLoading || !!permError}>
                   {permSaving ? "Đang lưu..." : "Lưu"}
                 </PrimaryButton>
               )}
