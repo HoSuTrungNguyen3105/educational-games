@@ -41,7 +41,7 @@ import { rangeAll } from "../../lib/rangePagination.js";
 import { Download, Eye, Filter, Trash2 } from "lucide-react";
 
 
-const EMPTY_FILTERS = { code: "", title: "", content: "", priority: "all", status: "all", assignee: "all", createdDay: "", updatedDay: "" };
+const EMPTY_FILTERS = { code: "", title: "", content: "", priority: "all", status: "all", assignee: "all", sender: "", createdDay: "", updatedDay: "" };
 const EMPTY_FORM = { title: "", content: "", priority: "medium" };
 
 /** Ticket được server gán sẵn: GV chủ nhiệm lớp người gửi, hoặc admin tổng. */
@@ -52,7 +52,7 @@ const ASSIGNEE_OPTIONS = [
 ];
 const assigneeLabel = (t) => (t.assigneeType === "teacher" ? (t.assigneeName || t.assigneeUsername || "Giáo viên") : "Admin tổng");
 
-export default function SupportTicketManagement({ user, showToast }) {
+export default function SupportTicketManagement({ user, showToast, embedded = false }) {
   const isAdmin = user?.role === "admin";
   const modalParam = useModalParam();
   const [mode, setMode] = useViewMode("support-tickets", "grid");
@@ -96,12 +96,13 @@ export default function SupportTicketManagement({ user, showToast }) {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return (tickets || []).filter((t) => {
-      if (q && ![t.code, t.title, t.content, t.username].some((v) => String(v || "").toLowerCase().includes(q))) return false;
+      if (q && ![t.code, t.title, t.content, t.username, t.userName, t.className, t.assigneeName].some((v) => String(v || "").toLowerCase().includes(q))) return false;
       if (filters.code && !String(t.code || "").toLowerCase().includes(filters.code.trim().toLowerCase())) return false;
       if (filters.title && !String(t.title || "").toLowerCase().includes(filters.title.trim().toLowerCase())) return false;
       if (filters.content && !String(t.content || "").toLowerCase().includes(filters.content.trim().toLowerCase())) return false;
       if (filters.priority !== "all" && t.priority !== filters.priority) return false;
       if (filters.status !== "all" && t.status !== filters.status) return false;
+      if (filters.sender && ![t.userName, t.username].some((v) => String(v || "").toLowerCase().includes(filters.sender.trim().toLowerCase()))) return false;
       if (filters.assignee !== "all") {
         const type = t.assigneeType === "teacher" ? "teacher" : "admin";
         if (type !== filters.assignee) return false;
@@ -295,7 +296,7 @@ export default function SupportTicketManagement({ user, showToast }) {
   const exportCsv = () => {
     const head = ["Mã ticket", "Tiêu đề", "Nội dung", "Ưu tiên", "Trạng thái", "Người nhận", "Người gửi", "Ngày tạo", "Cập nhật"];
     const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const rows = filtered.map((t) => [t.code, t.title, t.content, priorityLabel(t.priority), statusLabel(t.status), assigneeLabel(t), t.username, formatTicketDate(t.createdAt), formatTicketDate(t.updatedAt)].map(esc).join(","));
+    const rows = filtered.map((t) => [t.code, t.title, t.content, priorityLabel(t.priority), statusLabel(t.status), assigneeLabel(t), t.userName ? `${t.userName} (${t.username || ""})` : t.username, formatTicketDate(t.createdAt), formatTicketDate(t.updatedAt)].map(esc).join(","));
     const blob = new Blob(["\uFEFF" + [head.map(esc).join(","), ...rows].join("\r\n")], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -325,7 +326,9 @@ export default function SupportTicketManagement({ user, showToast }) {
     <div className="space-y-4">
       {/* Thanh trên: tiêu đề + công cụ */}
       <div className="edu-page-head-row">
-        <ManagementHeader subtitle="Hệ thống" title="Quản lý hỗ trợ" />
+        {embedded
+          ? <p className="text-sm text-[#8A7C63] font-body">Mọi ticket hỗ trợ của mọi lớp — lọc theo người gửi, trạng thái, ưu tiên, người nhận và ngày.</p>
+          : <ManagementHeader subtitle="Hệ thống" title="Quản lý hỗ trợ" />}
         <div className="edu-page-title__actions">
           <SearchInput value={search} onChange={setSearch} placeholder="Tìm ticket" className="w-48" />
           <PrimaryButton onClick={openCreate} className="!px-4 !py-2 text-sm flex items-center gap-1.5">
@@ -393,6 +396,7 @@ export default function SupportTicketManagement({ user, showToast }) {
                   <th className="py-2.5 pr-4 font-medium">Nội dung</th>
                   <th className="py-2.5 pr-3 font-medium w-32">Ưu tiên</th>
                   <th className="py-2.5 px-3 font-medium w-32">Trạng thái</th>
+                  <th className="py-2.5 px-3 font-medium w-40">Người gửi</th>
                   <th className="py-2.5 px-3 font-medium w-36">Người nhận</th>
                   <th className="py-2.5 px-3 font-medium w-32">Ngày tạo</th>
                   <th className="py-2.5 px-3 font-medium w-32">Cập nhật</th>
@@ -417,6 +421,9 @@ export default function SupportTicketManagement({ user, showToast }) {
                     <Select className={cellInput} value={filters.status} onChange={(v) => setFilter("status", v)} options={[{ value: "all", label: "Tất cả" }, ...STATUS_OPTIONS]} />
                   </td>
                   <td className="py-2 px-3">
+                    <input className={cellInput} placeholder="Tìm người gửi" value={filters.sender} onChange={(e) => setFilter("sender", e.target.value)} />
+                  </td>
+                  <td className="py-2 px-3">
                     <Select className={cellInput} value={filters.assignee} onChange={(v) => setFilter("assignee", v)} options={ASSIGNEE_OPTIONS} />
                   </td>
                   <td className="py-2 px-3">
@@ -439,6 +446,10 @@ export default function SupportTicketManagement({ user, showToast }) {
                     <td className="py-3 pr-4 text-xs font-body text-ink/70 max-w-[320px] truncate" title={t.content}>{t.content}</td>
                     <td className="py-3 pr-3"><PriorityBadge value={t.priority} /></td>
                     <td className="py-3 px-3"><StatusBadge value={t.status} /></td>
+                    <td className="py-3 px-3 text-xs font-body text-ink/70 max-w-[160px] truncate" title={`${t.userName || ""} ${t.username || ""}`}>
+                      {t.userName || t.username || "—"}
+                      {t.className ? <span className="text-ink/40"> · Lớp {t.className}</span> : null}
+                    </td>
                     <td className="py-3 px-3 text-xs font-body text-ink/70 max-w-[140px] truncate" title={assigneeLabel(t)}>{assigneeLabel(t)}</td>
                     <td className="py-3 px-3 text-xs text-[#8A7C63] font-body whitespace-nowrap">{formatTicketDate(t.createdAt)}</td>
                     <td className="py-3 px-3 text-xs text-[#8A7C63] font-body whitespace-nowrap">{formatTicketDate(t.updatedAt)}</td>
@@ -467,7 +478,7 @@ export default function SupportTicketManagement({ user, showToast }) {
                 badge={{ label: statusLabel(t.status), tone: statusTone(t.status) }}
                 mono={t.code}
                 description={t.content || undefined}
-                meta={`Ưu tiên: ${priorityLabel(t.priority)} · ${assigneeLabel(t)} · ${formatTicketDate(t.createdAt)}`}
+                meta={`Người gửi: ${t.userName || t.username || "—"}${t.className ? ` (Lớp ${t.className})` : ""} · Ưu tiên: ${priorityLabel(t.priority)} · Nhận: ${assigneeLabel(t)} · ${formatTicketDate(t.createdAt)}`}
                 extra={<Checkbox checked={sel.isSelected(t.id)} onChange={() => sel.toggle(t.id)} label="Chọn để xóa" />}
                 footerActions={[
                   { label: "Xem & trả lời", icon: <Eye />, onClick: () => openDetail(t), tone: "blue" },
@@ -502,8 +513,10 @@ export default function SupportTicketManagement({ user, showToast }) {
             <div>
               <p className="text-[11px] font-mono uppercase text-[#8A7C63]">Người gửi</p>
               <p className="text-sm font-body text-ink mt-0.5">
-                {detail.username || "—"}
-                {detail.userRole ? <span className="text-[#8A7C63]"> · {detail.userRole}</span> : null}
+                {detail.userName || detail.username || "—"}
+                {detail.username ? <span className="text-[#8A7C63]"> · @{detail.username}</span> : null}
+                {detail.className ? <span className="text-[#8A7C63]"> · Lớp {detail.className}</span> : null}
+                {detail.userRole ? <span className="text-[#8A7C63]"> · {{ admin: "Quản trị viên", teacher: "Giáo viên", parent: "Phụ huynh", student: "Học sinh" }[detail.userRole] || detail.userRole}</span> : null}
               </p>
             </div>
             <div>

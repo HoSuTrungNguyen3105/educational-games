@@ -1,4 +1,7 @@
 import { getCollection } from "../db.js";
+import {
+  METRIC_DEFINITIONS, countGames, summarizeResults, getOverview as getMetricsOverview,
+} from "./metricsService.js";
 
 /**
  * statsService — số liệu cho Dashboard giáo viên.
@@ -11,9 +14,10 @@ import { getCollection } from "../db.js";
  *                          KHÔNG có createdAt → chỉ dùng cho số liệu toàn thời gian,
  *                          không dựng biểu đồ ngày từ bảng này
  *
- * Vì vậy mọi chuỗi thời gian đều lấy từ task_events/dailyTaskProgress/submissions,
- * còn `totals.*` (điểm TB, độ chính xác TB) tính từ toàn bộ results. `meta.warnings`
- * nói rõ phần nào thiếu mốc thời gian để giao viên ( và cả ta ) không hiểu nhầm biểu đồ.
+ * Định nghĩa đếm dùng chung nằm ở metricsService: totals/top/môn/tuần chỉ
+ * tính ván ĐÃ CHẤM (results.verified) như Phân tích AI; chuỗi ngày là sự
+ * kiện GAME_PLAYED (gồm coop/offline) nên nhãn riêng "sự kiện chơi".
+ * `meta.definitions` + `meta.warnings` nói rõ nguồn/cửa sổ để UI hiển thị.
  */
 
 const DEFAULT_DAYS = 14;
@@ -156,27 +160,36 @@ export async function getStats({ days = DEFAULT_DAYS } = {}) {
   const resolveGame = gameResolver(games, sessions, progress);
   const eventsIn = events.filter((e) => dayKey(e.createdAt) !== null);
 
-  // ── totals (giữ nguyên mặt bằng cũ để các trang khác không bị đổi số) ──
+  // ── totals theo định nghĩa dùng chung (metricsService) ──
+  const gameCounts = countGames(games);
+  const resultSummary = summarizeResults(results);
+  const verifiedResults = resultSummary.verified;
   const totals = {
-    games: games.length,
-    published: games.filter((g) => g.status === "published").length,
-    drafts: games.filter((g) => g.status === "draft").length,
-    archived: games.filter((g) => g.status !== "published" && g.status !== "draft").length,
-    plays: results.length,
+    games: gameCounts.total,
+    published: gameCounts.published,
+    drafts: gameCounts.drafts,
+    archived: gameCounts.other,
+    // `plays` = ván đã chấm toàn thời gian (khớp Phân tích AI/Kho trò chơi);
+    // tổng phiếu thô giữ ở playsAllResults để không mất dấu dữ liệu cũ.
+    plays: resultSummary.verifiedPlays,
+    playsAllResults: resultSummary.allResults,
+    unverifiedResults: resultSummary.unverifiedResults,
+    // Sự kiện chơi trong HAI cửa sổ đang so sánh (không phải toàn thời gian).
     playEvents: eventsIn.filter((e) => e.type === "GAME_PLAYED").length,
     students: students.length,
-    players: new Set(results.map((r) => r.playerId)).size,
-    avgScore: results.length ? Math.round(avg(results.map((r) => r.score || 0))) : 0,
-    avgAccuracy: results.length ? Math.round(avg(results.map((r) => r.accuracy || 0))) : 0,
-    avgTime: results.some((r) => r.completionTime) ? Math.round(avg(results.filter((r) => r.completionTime).map((r) => r.completionTime))) : 0,
+    players: resultSummary.players,
+    avgScore: resultSummary.avgScore,
+    avgAccuracy: resultSummary.avgAccuracy,
+    avgTime: verifiedResults.some((r) => r.completionTime) ? Math.round(avg(verifiedResults.filter((r) => r.completionTime).map((r) => r.completionTime))) : 0,
     assignments: assignments.length,
   };
 
-  // activity: 7 ngày theo results như bản cũ (trang Thư viện & Hồ sơ giáo viên vẫn đọc key này)
+  // activity: ván ĐÃ CHẤM 7 ngày lịch gần nhất gồm hôm nay (Kho trò chơi
+  // cộng chuỗi này thành "ván đã chấm / 7 ngày"); phiếu thiếu ngày bị loại.
   const legacyDays = buildDays(-(LEGACY_DAYS - 1), LEGACY_DAYS);
   const legacyIdx = indexByDate(legacyDays);
   const legacyCounts = zeros(LEGACY_DAYS);
-  results.forEach((r) => {
+  verifiedResults.forEach((r) => {
     const k = dayKey(r.createdAt);
     if (k && legacyIdx.has(k)) legacyCounts[legacyIdx.get(k)] += 1;
   });
@@ -231,7 +244,8 @@ export async function getStats({ days = DEFAULT_DAYS } = {}) {
 
   // ── giao đề: nộp / chấm trong cửa sổ ──
   const subWindow = submissions.filter((s) => {
-    const k = dayKey(s.submittedAt || s.createdAt);
+    if (s.status !== "SUBMITTED") return false;
+    const k = dayKey(s.submittedAt);
     return k && curIdx.has(k);
   });
   const recentAssignments = assignments
@@ -240,11 +254,14 @@ export async function getStats({ days = DEFAULT_DAYS } = {}) {
     .slice(0, 6);
   const assignmentSeries = recentAssignments.map((a) => {
     const subs = submissions.filter((s) => String(s.assignmentId) === String(a.id || a._id));
-    const graded = subs.filter((s) => s.status === "GRADED" || s.score > 0);
+    const submitted = subs.filter((s) => s.status === "SUBMITTED");
+    // Bài giao được máy chủ chấm ngay khi nộp: đã nộp + có điểm số = đã chấm
+    // (kể cả điểm 0); IN_PROGRESS chưa phải bài đã nộp.
+    const graded = submitted.filter((s) => typeof s.score === "number");
     return {
       id: a.id || a._id,
       title: a.title || a.name || "Giao đề",
-      submitted: subs.filter((s) => s.status !== "EXPIRED").length,
+      submitted: submitted.length,
       graded: graded.length,
       avgScore: graded.length ? Math.round(avg(graded.map((s) => s.score || 0))) : 0,
     };
@@ -252,24 +269,14 @@ export async function getStats({ days = DEFAULT_DAYS } = {}) {
 
   // ── theo môn (số trò chơi + lượt chơi + độ chính xác TB) ──
   const keyOf = (g) => String(g._id?.toString() || g.id);
-  // Lượt chơi theo trò: đếm từ results (mỗi phiếu = 1 lượt có ghi nhận)
-  // và từ sự kiện GAME_PLAYED; lấy max mỗi trò để tránh đếm trùng cùng lượt
-  // nhưng vẫn dùng dữ liệu thật từ cả hai nguồn.
-  const resultPlaysByGame = new Map();
-  const eventPlaysByGame = new Map();
-  for (const r of results) {
-    const g = resolveGame(r.gameId);
-    if (g) resultPlaysByGame.set(g.id, (resultPlaysByGame.get(g.id) || 0) + 1);
-  }
-  for (const e of eventsIn) {
-    if (e.type !== "GAME_PLAYED") continue;
-    const g = resolveGame(e.gameId);
-    if (g) eventPlaysByGame.set(g.id, (eventPlaysByGame.get(g.id) || 0) + 1);
-  }
+  // Ván đã chấm theo trò (toàn thời gian) — cùng định nghĩa với thẻ game
+  // ở Kho trò chơi (playersCount đếm lại từ results.verified) và Phân
+  // tích AI. Sự kiện GAME_PLAYED không trộn vào đây nữa: nó chỉ là tín
+  // hiệu hoạt động theo ngày, trộn max hai nguồn làm số không giải thích được.
   const playsByGame = new Map();
-  const allGameIds = new Set([...resultPlaysByGame.keys(), ...eventPlaysByGame.keys()]);
-  for (const id of allGameIds) {
-    playsByGame.set(id, Math.max(resultPlaysByGame.get(id) || 0, eventPlaysByGame.get(id) || 0));
+  for (const r of verifiedResults) {
+    const g = resolveGame(r.gameId);
+    if (g) playsByGame.set(g.id, (playsByGame.get(g.id) || 0) + 1);
   }
 
   const subjectAgg = new Map();
@@ -284,7 +291,7 @@ export async function getStats({ days = DEFAULT_DAYS } = {}) {
   // Phiếu kết quả của trò chơi đã gỡ → không biết thuộc môn nào, nên để trống
   // thay vì gán nhầm vào một môn; histogram độ chính xác vẫn tính đủ mọi phiếu.
   let unmatchedResults = 0;
-  for (const r of results) {
+  for (const r of verifiedResults) {
     // Result của bài kiểm tra theo template không có gameId → không gán môn nào.
     const g = resolveGame(r.gameId);
     const s = subjectAgg.get((g && g.subject) || "___none___");
@@ -311,7 +318,7 @@ export async function getStats({ days = DEFAULT_DAYS } = {}) {
     { label: "85–99%", test: (a) => a >= 85 && a < 100 },
     { label: "100%", test: (a) => a >= 100 },
   ];
-  const accuracyBands = BANDS.map((b) => ({ label: b.label, count: results.filter((r) => typeof r.accuracy === "number" && b.test(r.accuracy)).length }));
+  const accuracyBands = BANDS.map((b) => ({ label: b.label, count: verifiedResults.filter((r) => typeof r.accuracy === "number" && b.test(r.accuracy)).length }));
 
   // ── top trò chơi được chơi nhiều ──
   const topGames = [...playsByGame.entries()]
@@ -331,13 +338,13 @@ export async function getStats({ days = DEFAULT_DAYS } = {}) {
 
   const nameById = new Map();
   students.forEach((u) => {
-    const id = String(u._id || u.id || "");
-    if (id) nameById.set(id, u.name || u.fullName || u.username || u.displayName || null);
+    const name = u.name || u.fullName || u.username || u.displayName || null;
+    for (const id of [u.id, u._id]) if (id) nameById.set(String(id), name);
   });
   const byPlayer = new Map();
-  results.forEach((r) => {
-    const key = String(r.playerId || r.playerName || "Ẩn danh");
-    const realName = nameById.get(String(r.playerId)) || r.playerName || r.userName || "Ẩn danh";
+  verifiedResults.forEach((r) => {
+    const key = String(r.userId || r.playerId || r.playerName || "Ẩn danh");
+    const realName = nameById.get(String(r.userId || r.playerId)) || r.playerName || r.userName || "Ẩn danh";
     const p = byPlayer.get(key) || { name: realName, games: 0, score: 0, correct: 0, total: 0 };
     p.games += 1;
     p.score += r.score || 0;
@@ -360,14 +367,14 @@ export async function getStats({ days = DEFAULT_DAYS } = {}) {
 
   const curPlaysTotal = plays.reduce((s, n) => s + n, 0);
   const prevPlaysTotal = prevPlays.reduce((s, n) => s + n, 0);
-  const subPrev = submissions.filter((s) => { const k = dayKey(s.submittedAt || s.createdAt); return k && prevIdx.has(k); });
+  const subPrev = submissions.filter((s) => { if (s.status !== "SUBMITTED") return false; const k = dayKey(s.submittedAt); return k && prevIdx.has(k); });
 
   /**
    * So sánh chỉ theo cửa sổ ngày. Kết quả cũ thiếu createdAt → không so được,
    * thà trả `trend:'none'` (UI ẩn mũi tên) còn hơn vẽ % tăng trưởng bịa.
    */
   const accWindow = (idx) => {
-    const list = results.filter((r) => { const k = dayKey(r.createdAt); return k && idx.has(k); });
+    const list = verifiedResults.filter((r) => { const k = dayKey(r.createdAt); return k && idx.has(k); });
     return { n: list.length, value: list.length ? Math.round(avg(list.map((r) => r.accuracy || 0))) : null };
   };
   const accCur = accWindow(curIdx);
@@ -375,7 +382,7 @@ export async function getStats({ days = DEFAULT_DAYS } = {}) {
   const noChange = { diff: 0, pct: null, trend: "none" };
 
   const kpis = [
-    { key: "plays", label: "Lượt chơi", value: curPlaysTotal, unit: "", change: delta(curPlaysTotal, prevPlaysTotal), hint: `${span} ngày · từ sự kiện chơi game` },
+    { key: "plays", label: "Sự kiện chơi", value: curPlaysTotal, unit: "", change: delta(curPlaysTotal, prevPlaysTotal), hint: `${span} ngày · GAME_PLAYED, gồm coop/offline` },
     { key: "activeStudents", label: "Học sinh hoạt động", value: curUsers.size, unit: "", change: delta(curUsers.size, prevUsers.size), hint: `nhiều nhất 1 ngày: ${Math.max(0, ...activeStudents)} bạn` },
     {
       key: "avgAccuracy",
@@ -383,22 +390,23 @@ export async function getStats({ days = DEFAULT_DAYS } = {}) {
       value: accCur.n ? accCur.value : totals.avgAccuracy,
       unit: "%",
       change: accCur.n && accPrev.n ? delta(accCur.value, accPrev.value) : noChange,
-      hint: accCur.n ? `${accCur.n} phiếu có mốc thời gian` : "toàn thời gian · phiếu cũ chưa có ngày",
+      hint: accCur.n ? `TB từng ván · ${accCur.n} ván đã chấm có ngày` : "toàn thời gian · ván đã chấm",
     },
-    { key: "published", label: "Trò chơi đã xuất bản", value: totals.published, unit: "", change: noChange, hint: `${totals.games} trò chơi trong thư viện` },
-    { key: "submissions", label: "Bài đã nộp", value: subWindow.length, unit: "", change: delta(subWindow.length, subPrev.length), hint: "giao đề trong cửa sổ ngày" },
-    { key: "avgTime", label: "Thời gian hoàn thành TB", value: totals.avgTime, unit: "s", change: noChange, hint: "toàn thời gian · từ phiếu kết quả" },
+    { key: "published", label: "Trò chơi đã xuất bản", value: totals.published, unit: "", change: noChange, hint: `${totals.games} trò chơi trong kho quản trị` },
+    { key: "submissions", label: "Bài đã nộp", value: subWindow.length, unit: "", change: delta(subWindow.length, subPrev.length), hint: `${span} ngày · chỉ bài SUBMITTED` },
+    { key: "avgTime", label: "Thời gian hoàn thành TB", value: totals.avgTime, unit: "s", change: noChange, hint: "toàn thời gian · ván đã chấm" },
   ];
 
-  const resultsUndated = results.filter((r) => !dayKey(r.createdAt)).length;
+  const resultsUndated = verifiedResults.filter((r) => !dayKey(r.createdAt)).length;
   const warnings = [];
   if (resultsUndated > 0) {
-    warnings.push(`${resultsUndated}/${results.length} phiếu kết quả cũ chưa có mốc thời gian nên chỉ tính vào số trung bình, không lên biểu đồ ngày.`);
+    warnings.push(`${resultsUndated}/${verifiedResults.length} ván đã chấm chưa có mốc thời gian nên chỉ tính vào số toàn thời gian, không lên biểu đồ ngày.`);
   }
   if (unmatchedResults > 0) {
-    warnings.push(`${unmatchedResults} phiếu gắn với trò chơi không còn trong thư viện nên chưa phân được môn.`);
+    warnings.push(`${unmatchedResults} ván đã chấm gắn với trò chơi không còn trong kho nên chưa phân được môn.`);
   }
   if (curPlaysTotal === 0) warnings.push("Chưa có sự kiện chơi game nào trong cửa sổ ngày đang xem.");
+  if (events.length >= 20000) warnings.push("Sự kiện hoạt động chạm trần 20.000 bản ghi trong hai cửa sổ so sánh — biểu đồ ngày có thể thiếu phần cũ nhất.");
 
   return {
     meta: {
@@ -406,14 +414,16 @@ export async function getStats({ days = DEFAULT_DAYS } = {}) {
       window: { from: cur[0].date, to: cur[cur.length - 1].date },
       previousWindow: { from: prev[0].date, to: prev[prev.length - 1].date },
       generatedAt: new Date().toISOString(),
+      definitions: METRIC_DEFINITIONS,
       sources: {
         games: games.length,
-        results: results.length,
+        results: verifiedResults.length,
+        resultsAll: results.length,
         resultsUndated,
         resultsUnmatched: unmatchedResults,
         taskEvents: eventsIn.length,
         dailyTaskProgress: dailies.length,
-        submissions: submissions.length,
+        submissions: submissions.filter((x) => x.status === "SUBMITTED").length,
         assignments: assignments.length,
       },
       warnings,
@@ -460,77 +470,10 @@ export async function getStats({ days = DEFAULT_DAYS } = {}) {
 }
 
 /**
- * Thống kê TỔNG QUAN hệ thống cho admin/giáo viên (Nguyên yêu cầu
- * 18/12/2026) — phần getStats ở trên thiên về nhịp chơi/bài nộp, ở đây là
- * quy mô hệ thống: người dùng theo vai trò, lớp + sĩ số, bài học, đăng ký
- * mới, điểm danh/nộp bài hôm nay và việc cần chú ý (ticket hỗ trợ đang
- * mở, học sinh chưa có lớp). Ngày tính theo giờ VN như phần còn lại.
+ * Thống kê tổng quan theo phạm vi tài khoản — uỷ quyền metricsService
+ * (một nguồn định nghĩa với badge menu/Sổ liên lạc; phụ huynh chỉ nhận
+ * số liệu của con đã liên kết, không nhận tổng hệ thống).
  */
-export async function getOverview() {
-  const today = dayKey(new Date());
-  const vnMidnightInstant = new Date(localDay(0).getTime() - TZ_OFFSET_MS).toISOString();
-  const [users, classes, lessons, openTickets, parentLinks, submissionsToday] = await Promise.all([
-    getCollection("users")
-      .find({})
-      .project({ role: 1, classId: 1, createdAt: 1, dailyCheckin: 1 })
-      .toArray()
-      .catch(() => []),
-    getCollection("classes").find({}).project({ id: 1, name: 1, code: 1, status: 1 }).toArray().catch(() => []),
-    getCollection("lessons").countDocuments({}).catch(() => 0),
-    getCollection("support_tickets").countDocuments({ status: "open" }).catch(() => 0),
-    getCollection("parentLinks").countDocuments({}).catch(() => 0),
-    getCollection("submissions")
-      .countDocuments({ submittedAt: { $gte: vnMidnightInstant } })
-      .catch(() => 0),
-  ]);
-
-  const byRole = { student: 0, teacher: 0, parent: 0, admin: 0 };
-  const sizeByClass = new Map();
-  let studentsWithoutClass = 0;
-  let checkinsToday = 0;
-  let newLast7Days = 0;
-  let newLast30Days = 0;
-  const signupByDay = new Map();
-  for (const u of users) {
-    if (byRole[u.role] != null) byRole[u.role] += 1;
-    if (u.role === "student") {
-      if (u.classId) sizeByClass.set(u.classId, (sizeByClass.get(u.classId) || 0) + 1);
-      else studentsWithoutClass += 1;
-      if (u.dailyCheckin?.lastDate === today) checkinsToday += 1;
-    }
-    const created = dayKey(u.createdAt);
-    if (created) {
-      const ageDays = Math.round((localDay(0) - new Date(`${created}T00:00:00Z`)) / 86400_000);
-      if (ageDays >= 0 && ageDays < 7) newLast7Days += 1;
-      if (ageDays >= 0 && ageDays < 30) newLast30Days += 1;
-      if (ageDays >= 0 && ageDays < 14) signupByDay.set(created, (signupByDay.get(created) || 0) + 1);
-    }
-  }
-
-  const signups14d = [];
-  for (let i = 13; i >= 0; i--) {
-    const d = localDay(-i);
-    const key = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
-    signups14d.push({ date: key, label: `${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}`, count: signupByDay.get(key) || 0 });
-  }
-
-  const classSizes = classes
-    .map((c) => ({ name: c.name, code: c.code, status: c.status || "ACTIVE", studentCount: sizeByClass.get(c.id) || 0 }))
-    .sort((a, b) => b.studentCount - a.studentCount);
-
-  return {
-    generatedAt: new Date().toISOString(),
-    users: { total: users.length, byRole, newLast7Days, newLast30Days },
-    classes: {
-      total: classes.length,
-      active: classes.filter((c) => (c.status || "ACTIVE") === "ACTIVE").length,
-      topBySize: classSizes.slice(0, 6),
-      studentsWithoutClass,
-    },
-    content: { lessons },
-    today: { checkins: checkinsToday, submissions: submissionsToday },
-    attention: { openSupportTickets: openTickets, studentsWithoutClass },
-    parentLinks,
-    signups14d,
-  };
+export async function getOverview(actor = null) {
+  return getMetricsOverview(actor);
 }

@@ -186,9 +186,24 @@ export const contactBookApi = {
     return apiFetch(`/contact-book/leave-requests/${encodeURIComponent(id)}/decide`, { method: "PATCH", body: { approve } });
   },
   async inbox() { return apiFetch("/contact-book/inbox") || []; },
-  async studentMessages(studentId) { return apiFetch(`/contact-book/students/${studentId}/messages`) || []; },
-  async sendStudentMessage(studentId, content) {
-    return apiFetch(`/contact-book/students/${studentId}/messages`, { method: "POST", body: { content } });
+  async students({ q = "", classId = "" } = {}) {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (classId) params.set("classId", classId);
+    const qs = params.toString();
+    return apiFetch(`/contact-book/students${qs ? `?${qs}` : ""}`) || [];
+  },
+  async studentMessages(studentId, parentId) {
+    const qs = parentId ? `?parentId=${encodeURIComponent(parentId)}` : "";
+    return apiFetch(`/contact-book/students/${studentId}/messages${qs}`) || [];
+  },
+  async sendStudentMessage(studentId, content, parentId) {
+    return apiFetch(`/contact-book/students/${studentId}/messages`, {
+      method: "POST", body: { content, ...(parentId ? { parentId } : {}) },
+    });
+  },
+  async updateThread(studentId, data) {
+    return apiFetch(`/contact-book/students/${studentId}/thread`, { method: "PATCH", body: data });
   },
   async studentComments(studentId) { return apiFetch(`/contact-book/students/${studentId}/comments`) || []; },
   async createComment(studentId, content) {

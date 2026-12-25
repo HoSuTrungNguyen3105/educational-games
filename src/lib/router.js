@@ -107,7 +107,8 @@ const ROUTES = [
   { name: "admin-body-custom", pattern: "/dashboard/body-custom" },
   { name: "admin-images", pattern: "/dashboard/images" },
   { name: "admin-upload-items", pattern: "/dashboard/upload-items" },
-  { name: "admin-chat", pattern: "/dashboard/chat" },
+  { name: "admin-chat", pattern: "/dashboard/chat" }, // cũ → /dashboard/communication?tab=messages
+  { name: "admin-communication", pattern: "/dashboard/communication" },
   { name: "admin-ai-analysis", pattern: "/dashboard/ai-analysis" },
   { name: "admin-ai-history", pattern: "/dashboard/ai-history" },
   { name: "admin-ai-manage", pattern: "/dashboard/ai-manage" },

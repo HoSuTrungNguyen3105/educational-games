@@ -1,7 +1,80 @@
-import { Trash2, TriangleAlert, Loader2, Download } from 'lucide-react'
+import { useState } from 'react'
+import { Trash2, TriangleAlert, Loader2, Download, ClipboardCheck } from 'lucide-react'
+import { systemService } from '../../../../services/api.js'
 import { PrimaryButton, ConfirmModal, Input } from '../../../../components/ui'
 import { label, DANGER_SCOPES } from '../constants.js'
 import { Card } from '../components.jsx'
+
+
+// Báo cáo dữ liệu trùng/mồ côi (phần 11): CHỈ ĐỌC, chỉ admin — bấm mới
+// tải (quét nhiều collection), hiện từng nhóm để admin tự xử lý ở trang
+// quản lý tương ứng. Hệ thống không tự gộp/xoá bản ghi cũ.
+const DQ_GROUPS = [
+  ['templatesMissingThumbnail', 'Mẫu trò chơi thiếu ảnh', (x) => `${x.name} · ${x.status || '—'} · ${x.gamesCount} game dùng`],
+  ['duplicateTemplates', 'Mẫu trùng tên (không dấu)', (g) => g.items.map((x) => `${x.name} (${x.gamesCount} game)`).join('  |  ')],
+  ['duplicateDocuments', 'Tài liệu trùng tên cùng chủ', (g) => `${g.ownerName || g.ownerId}: ${g.items.map((x) => `${x.name} [${x.docType}]`).join('  |  ')}`],
+  ['studentsWithoutClass', 'Học sinh chưa có lớp', (x) => `${x.name} (${x.username}) — ${x.reason}`],
+  ['unusedBankQuestions', 'Câu ngân hàng chưa game dùng', (x) => `${x.content || '(trống)'}${x.usedInSets ? ` · đang ở ${x.usedInSets} bộ đề` : ''}`],
+]
+function DataQualityPanel() {
+  const [report, setReport] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const load = async () => {
+    setBusy(true); setErr('')
+    try { setReport(await systemService.dataQuality()) }
+    catch (e) { setErr(e.message || 'Không tải được báo cáo') }
+    finally { setBusy(false) }
+  }
+  const sec = report?.sections || {}
+  const extra = [
+    ['Môn trùng tên (không dấu)', sec.overlappingSubjects?.duplicateGroups, (g) => g.items.map((x) => x.name).join('  |  ')],
+    ['Môn tên chứa nhau (cảnh báo)', sec.overlappingSubjects?.containingPairs, (x) => `${x.shorter.name} ⊂ ${x.longer.name}`],
+    ['Lớp trùng mã', sec.duplicateClasses?.byCode, (g) => `${g.code}: ${g.items.map((x) => x.name).join('  |  ')}`],
+    ['Lớp trùng tên + năm học', sec.duplicateClasses?.byNameAndYear, (g) => g.items.map((x) => `${x.name} (${x.code})`).join('  |  ')],
+  ]
+  const renderGroup = (title, group, line) => group && (
+    <details key={title} className="rounded-xl border border-amber-200 bg-amber-50/50 p-3">
+      <summary className="cursor-pointer text-sm font-semibold text-amber-800">
+        {title}: {group.total}{group.truncated ? ` (hiện ${group.items.length} đầu)` : ''}
+      </summary>
+      {group.total === 0
+        ? <p className="mt-1 text-xs text-[#8A7C63]">Không có mục nào.</p>
+        : <ul className="mt-2 space-y-1 text-xs text-ink/80 break-words">
+            {group.items.map((x, i) => <li key={i}>• {line(x)}</li>)}
+          </ul>}
+    </details>
+  )
+  return (
+    <div className="rounded-xl border border-amber-300/60 bg-amber-50/30 p-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="text-sm font-semibold text-ink">Kiểm tra dữ liệu trùng / mồ côi</div>
+          <p className="text-[11px] text-[#8A7C63] leading-snug">
+            Mẫu thiếu ảnh, mẫu/tài liệu/môn/lớp trùng tên không dấu, học sinh chưa lớp,
+            câu ngân hàng chưa game dùng. Chỉ báo cáo — không tự gộp hay xoá dữ liệu cũ.
+          </p>
+        </div>
+        <button onClick={load} disabled={busy}
+          className="shrink-0 px-3 py-1.5 rounded-lg border-2 border-amber-400 text-amber-700 text-xs font-semibold hover:bg-amber-100 disabled:opacity-40 transition">
+          {busy ? <Loader2 className="w-3.5 h-3.5 inline mr-1 animate-spin" /> : <ClipboardCheck className="w-3.5 h-3.5 inline mr-1" />}
+          {busy ? 'Đang kiểm tra…' : report ? 'Kiểm tra lại' : 'Kiểm tra ngay'}
+        </button>
+      </div>
+      {err && <p className="mt-2 text-xs text-red-600">{err}</p>}
+      {report && (
+        <div className="mt-3 space-y-2">
+          <p className="text-xs text-[#8A7C63]">
+            Tổng <b className="text-ink">{report.issueCount}</b> mục cần xem · câu ngân hàng đang được game dùng{' '}
+            {report.totals.bankQuestionsUsedByGame}/{report.totals.bankQuestions}. {report.note}
+          </p>
+          {DQ_GROUPS.map(([key, title, line]) => renderGroup(title, sec[key], line))}
+          {extra.map(([title, group, line]) => renderGroup(title, group, line))}
+        </div>
+      )}
+    </div>
+  )
+}
 
 export default function DangerSection({ isAdmin, tools }) {
   const { backupBusy, dangerScope, setDangerScope, dangerText, setDangerText, dangerBusy, downloadBackup, runDangerDelete } = tools
@@ -13,6 +86,7 @@ export default function DangerSection({ isAdmin, tools }) {
           <p className="text-sm text-[#8A7C63]">Chỉ tài khoản <b>admin</b> mới sao lưu hoặc xoá dữ liệu tại đây.</p>
         ) : (
           <div className="space-y-4">
+            <DataQualityPanel />
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal/25 bg-teal/5 p-3">
               <div className="min-w-0">
                 <div className="text-sm font-semibold text-ink">Sao lưu toàn bộ dữ liệu</div>

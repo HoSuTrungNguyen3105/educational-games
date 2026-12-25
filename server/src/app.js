@@ -323,7 +323,10 @@ app.use((err, _req, res, _next) => {
   console.error("[error]", err.message || err);
   if (err.http_code) console.error("[error] Cloudinary http_code:", err.http_code);
   if (err.name) console.error("[error] name:", err.name);
-  sendError(res, err.message || "Lỗi máy chủ", 500);
+  // Tôn trọng mã lỗi client service đã gắn (409 trùng tên, 400 validate…)
+  // thay vì nuốt hết thành 500; lỗi không gắn mã vẫn là 500 như cũ.
+  const code = [err.status, err.statusCode].find((c) => Number.isInteger(c) && c >= 400 && c < 500);
+  sendError(res, err.message || "Lỗi máy chủ", code || 500);
 });
 
 export default app;

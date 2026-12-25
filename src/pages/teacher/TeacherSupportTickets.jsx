@@ -32,9 +32,9 @@ import { rangeAll } from "../../lib/rangePagination.js";
 import { Filter, Eye } from "lucide-react";
 
 
-const EMPTY_FILTERS = { code: "", title: "", priority: "all", status: "all", createdDay: "" };
+const EMPTY_FILTERS = { code: "", title: "", content: "", sender: "", priority: "all", status: "all", createdDay: "" };
 
-export default function TeacherSupportTickets({ user, showToast }) {
+export default function TeacherSupportTickets({ user, showToast, embedded = false }) {
   const canView = user?.role === "admin" || user?.role === "teacher" || (user?.permissions || []).includes("support.view");
   const modalParam = useModalParam();
   const [mode, setMode] = useViewMode("teacher-support-tickets", "list");
@@ -72,9 +72,11 @@ export default function TeacherSupportTickets({ user, showToast }) {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return (tickets || []).filter((t) => {
-      if (q && ![t.code, t.title, t.content, t.username].some((v) => String(v || "").toLowerCase().includes(q))) return false;
+      if (q && ![t.code, t.title, t.content, t.username, t.userName, t.className].some((v) => String(v || "").toLowerCase().includes(q))) return false;
       if (filters.code && !String(t.code || "").toLowerCase().includes(filters.code.trim().toLowerCase())) return false;
       if (filters.title && !String(t.title || "").toLowerCase().includes(filters.title.trim().toLowerCase())) return false;
+      if (filters.content && !String(t.content || "").toLowerCase().includes(filters.content.trim().toLowerCase())) return false;
+      if (filters.sender && ![t.userName, t.username].some((v) => String(v || "").toLowerCase().includes(filters.sender.trim().toLowerCase()))) return false;
       if (filters.priority !== "all" && t.priority !== filters.priority) return false;
       if (filters.status !== "all" && t.status !== filters.status) return false;
       if (!sameDay(t.createdAt, filters.createdDay)) return false;
@@ -164,7 +166,9 @@ export default function TeacherSupportTickets({ user, showToast }) {
   return (
     <div className="space-y-4">
       <div className="edu-page-head-row">
-        <ManagementHeader subtitle="Hệ thống" title="Hỗ trợ lớp" />
+        {embedded
+          ? <p className="text-sm text-[#8A7C63] font-body">Ticket được gán cho bạn phụ trách — lọc theo người gửi, trạng thái, ưu tiên và ngày.</p>
+          : <ManagementHeader subtitle="Hệ thống" title="Hỗ trợ lớp" />}
         <div className="edu-page-title__actions">
           <SearchInput value={search} onChange={setSearch} placeholder="Tìm ticket" className="w-48" />
           <button
@@ -232,7 +236,9 @@ export default function TeacherSupportTickets({ user, showToast }) {
                   <td className="py-2 px-3">
                     <Select className={cellInput} value={filters.status} onChange={(v) => setFilter("status", v)} options={[{ value: "all", label: "Tất cả" }, ...STATUS_OPTIONS]} />
                   </td>
-                  <td className="py-2 px-3" />
+                  <td className="py-2 px-3">
+                    <input className={cellInput} placeholder="Tìm người gửi" value={filters.sender} onChange={(e) => setFilter("sender", e.target.value)} />
+                  </td>
                   <td className="py-2 px-3">
                     <input type="date" className={cellInput} value={filters.createdDay} onChange={(e) => setFilter("createdDay", e.target.value)} />
                   </td>
@@ -247,7 +253,10 @@ export default function TeacherSupportTickets({ user, showToast }) {
                     <td className="py-3 pr-4 text-xs font-body text-ink/70 max-w-[300px] truncate" title={t.content}>{t.content}</td>
                     <td className="py-3 pr-3"><PriorityBadge value={t.priority} /></td>
                     <td className="py-3 px-3"><StatusBadge value={t.status} /></td>
-                    <td className="py-3 px-3 text-xs font-mono text-ink/70 truncate" title={t.username}>{t.username || "—"}</td>
+                    <td className="py-3 px-3 text-xs font-body text-ink/70 truncate" title={`${t.userName || ""} ${t.username || ""}`}>
+                      {t.userName || t.username || "—"}
+                      {t.className ? <span className="text-ink/40"> · Lớp {t.className}</span> : null}
+                    </td>
                     <td className="py-3 px-3 text-xs text-[#8A7C63] font-body whitespace-nowrap">{formatTicketDate(t.createdAt)}</td>
                     <td className="py-3 pl-3 pr-4 text-right" onClick={(e) => e.stopPropagation()}>
                       <button type="button" onClick={() => openDetail(t)} title="Xem chi tiết" className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-ink/45 hover:text-teal hover:bg-teal/10 transition">
@@ -269,6 +278,9 @@ export default function TeacherSupportTickets({ user, showToast }) {
                 </div>
                 <p className="font-display text-sm text-ink mt-1.5 line-clamp-1">{t.title}</p>
                 <p className="text-xs font-body text-ink/60 mt-1 line-clamp-2">{t.content}</p>
+                <p className="text-[11px] text-[#8A7C63] font-body mt-1.5">
+                  Người gửi: {t.userName || t.username || "—"}{t.className ? ` · Lớp ${t.className}` : ""}
+                </p>
                 <div className="flex items-center justify-between gap-2 mt-2.5">
                   <PriorityBadge value={t.priority} />
                   <span className="text-[11px] text-[#8A7C63] font-body">{formatTicketDate(t.createdAt)}</span>
@@ -285,7 +297,7 @@ export default function TeacherSupportTickets({ user, showToast }) {
             <div>
               <h3 className="font-display text-xl text-ink">Chi tiết ticket hỗ trợ</h3>
               <p className="text-xs text-[#8A7C63] font-body mt-0.5">
-                Cập nhật trạng thái và trả lời cho {detail.username || "người gửi"}.
+                Cập nhật trạng thái và trả lời cho {detail.userName || detail.username || "người gửi"}.
               </p>
             </div>
             <button type="button" onClick={closeDetail} title="Đóng" className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-ink/45 hover:text-ticket hover:bg-ticket/10 transition">
@@ -301,8 +313,10 @@ export default function TeacherSupportTickets({ user, showToast }) {
             <div>
               <p className="text-[11px] font-mono uppercase text-[#8A7C63]">Người gửi</p>
               <p className="text-sm font-body text-ink mt-0.5">
-                {detail.username || "—"}
-                {detail.userRole ? <span className="text-[#8A7C63]"> · {detail.userRole}</span> : null}
+                {detail.userName || detail.username || "—"}
+                {detail.username ? <span className="text-[#8A7C63]"> · @{detail.username}</span> : null}
+                {detail.className ? <span className="text-[#8A7C63]"> · Lớp {detail.className}</span> : null}
+                {detail.userRole ? <span className="text-[#8A7C63]"> · {{ admin: "Quản trị viên", teacher: "Giáo viên", parent: "Phụ huynh", student: "Học sinh" }[detail.userRole] || detail.userRole}</span> : null}
               </p>
             </div>
             <div>

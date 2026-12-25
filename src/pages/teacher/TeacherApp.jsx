@@ -34,7 +34,7 @@ const QuestionBankManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-question-bank'])
 const GameLibraryManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-library']);
 const CoinManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-coins']);
 const DailyTaskManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-daily-tasks']);
-const TeacherChat = lazy(ADMIN_PAGE_IMPORTERS['admin-chat']);
+const CommunicationCenterPage = lazy(ADMIN_PAGE_IMPORTERS['admin-communication']);
 const TeacherProfile = lazy(ADMIN_PAGE_IMPORTERS['admin-profile']);
 const ClassManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-classes']);
 const ClassToolsPage = lazy(ADMIN_PAGE_IMPORTERS['admin-class-tools']);
@@ -52,7 +52,6 @@ const UploadItems = lazy(ADMIN_PAGE_IMPORTERS['admin-upload-items']);
 const PlantTypeManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-plant-types']);
 const ImageLibrary = lazy(ADMIN_PAGE_IMPORTERS['admin-images']);
 const ReminderManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-reminders']);
-const NotificationCenterPage = lazy(ADMIN_PAGE_IMPORTERS['admin-notifications']);
 const ContactBookPage = lazy(ADMIN_PAGE_IMPORTERS['admin-contact-book']);
 const StudentAlertsPage = lazy(ADMIN_PAGE_IMPORTERS['admin-student-alerts']);
 const AttendanceManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-attendance']);
@@ -70,8 +69,6 @@ const AuditLogPage = lazy(ADMIN_PAGE_IMPORTERS['admin-audit-logs']);
 const SystemStatusPage = lazy(ADMIN_PAGE_IMPORTERS['admin-system-status']);
 const AdminSettings = lazy(ADMIN_PAGE_IMPORTERS['admin-settings']);
 const AnimeThemePage = lazy(ADMIN_PAGE_IMPORTERS['admin-anime-theme']);
-const SupportTicketManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-support']);
-const TeacherSupportTickets = lazy(ADMIN_PAGE_IMPORTERS['admin-teacher-support']);
 
 /* Hai trang EDITOR được render toàn màn hình, KHÔNG có sidebar quản trị:
  *   • /dashboard/ai-lesson-creator/:lessonId — Tạo bài học AI (soạn bài học)
@@ -129,6 +126,15 @@ export default function TeacherApp({ user, route, onLogout, showToast, toast }) 
       window.location.replace("#/dashboard/ai-studio");
     } else if (page === "admin-studio-edit" && legacyLessonId) {
       window.location.replace(`#/dashboard/ai-lesson-creator/${legacyLessonId}`);
+    } else if (page === "admin-chat") {
+      window.location.replace("#/dashboard/communication?tab=messages");
+    } else if (page === "admin-notifications") {
+      window.location.replace("#/dashboard/communication?tab=broadcast");
+    } else if (page === "admin-support" || page === "admin-teacher-support") {
+      // Giữ ?m=supportDetail&tid=… của link cũ để modal ticket vẫn mở.
+      const oldQuery = new URLSearchParams(window.location.hash.split("?")[1] || "");
+      oldQuery.set("tab", "support");
+      window.location.replace(`#/dashboard/communication?${oldQuery.toString()}`);
     } else if (page === "admin-all-questions") {
       try { sessionStorage.setItem("edu_qb_open", "byGame"); } catch { /* bỏ qua */ }
       window.location.replace("#/dashboard/question-bank");
@@ -197,7 +203,8 @@ export default function TeacherApp({ user, route, onLogout, showToast, toast }) 
             lúc effect chuyển hướng thay URL (tránh nháy trang trống/404). */}
         {page === "admin-all-questions" && <QuestionBankManagement showToast={showToast} />}
         {page === "admin-question-bank" && <QuestionBankManagement showToast={showToast} />}
-        {page === "admin-chat" && <TeacherChat user={user} showToast={showToast} />}
+        {page === "admin-communication" && <CommunicationCenterPage user={user} showToast={showToast} />}
+        {page === "admin-chat" && <CommunicationCenterPage user={user} showToast={showToast} initialTab="messages" />}
         {page === "admin-profile" && <TeacherProfile user={user} onLogout={onLogout} showToast={showToast} />}
         {page === "admin-classes" && <ClassManagement user={user} showToast={showToast} />}
         {page === "admin-class-tools" && <ClassToolsPage showToast={showToast} />}
@@ -217,7 +224,7 @@ export default function TeacherApp({ user, route, onLogout, showToast, toast }) 
         {page === "admin-images" && <ImageLibrary user={user} showToast={showToast} />}
         {page === "admin-upload-items" && <UploadItems showToast={showToast} />}
         {page === "admin-reminders" && <ReminderManagement showToast={showToast} />}
-        {page === "admin-notifications" && <NotificationCenterPage showToast={showToast} />}
+        {page === "admin-notifications" && <CommunicationCenterPage user={user} showToast={showToast} initialTab="broadcast" />}
         {page === "admin-student-alerts" && <StudentAlertsPage showToast={showToast} />}
         {page === "admin-attendance" && <AttendanceManagement showToast={showToast} />}
         {page === "admin-contact-book" && <ContactBookPage showToast={showToast} />}
@@ -226,8 +233,7 @@ export default function TeacherApp({ user, route, onLogout, showToast, toast }) 
         {page === "admin-ai-manage" && <AiManagementPage showToast={showToast} />}
         {page === "admin-novel-reader" && <NovelReaderPage showToast={showToast} />}
         {page === "admin-branching-novel" && <BranchingNovelPage showToast={showToast} />}
-        {page === "admin-support" && <SupportTicketManagement user={user} showToast={showToast} />}
-        {page === "admin-teacher-support" && <TeacherSupportTickets user={user} showToast={showToast} />}
+        {(page === "admin-support" || page === "admin-teacher-support") && <CommunicationCenterPage user={user} showToast={showToast} initialTab="support" />}
     </Suspense>
   );
 

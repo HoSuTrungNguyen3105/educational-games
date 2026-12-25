@@ -1,5 +1,6 @@
 import { Router } from "express";
 import * as statsService from "../services/statsService.js";
+import { getTodoCounts } from "../services/metricsService.js";
 import { getStudentAlerts } from "../services/studentAlertService.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 import { authenticate, requireRoles } from "../middleware/auth.js";
@@ -17,12 +18,23 @@ router.get("/student-alerts", authenticate, requireRoles("teacher", "admin"), as
   }
 });
 
-// GET /api/stats/overview — thống kê tổng quan hệ thống (người dùng theo
-// vai trò, lớp + sĩ số, bài học, đăng ký mới, điểm danh/nộp bài hôm nay,
-// việc cần chú ý) cho khối tổng quan đầu Dashboard.
-router.get("/overview", authenticate, requireRoles("teacher", "admin"), async (req, res, next) => {
+// GET /api/stats/overview — thống kê tổng quan theo PHẠM VI tài khoản
+// (metricsService): admin toàn hệ thống, giáo viên tổng hợp hệ thống,
+// phụ huynh CHỈ con đã liên kết active (không nhận tổng hệ thống).
+router.get("/overview", authenticate, requireRoles("teacher", "admin", "parent"), async (req, res, next) => {
   try {
-    sendSuccess(res, await statsService.getOverview());
+    sendSuccess(res, await statsService.getOverview(req.user));
+  } catch (e) {
+    next(e);
+  }
+});
+
+// GET /api/stats/todo-counts — badge việc cần làm ở menu quản trị:
+// đơn xin nghỉ chờ duyệt + ticket chưa xong + thông báo chưa đọc,
+// đúng phạm vi từng vai trò (giáo viên: lớp mình/ticket được gán).
+router.get("/todo-counts", authenticate, requireRoles("teacher", "admin", "parent"), async (req, res, next) => {
+  try {
+    sendSuccess(res, await getTodoCounts(req.user));
   } catch (e) {
     next(e);
   }

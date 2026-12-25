@@ -7,6 +7,8 @@
  * nội dung). Đã có thì chỉ đồng bộ metadata, không đụng lượt chơi/status.
  */
 
+import { nameKey } from "../utils/textFold.js";
+
 const LEARNING_GAMES = [
   {
     slug: "river-mountain",
@@ -109,10 +111,32 @@ export async function ensureLearningGames(database) {
 
   for (const g of LEARNING_GAMES) {
     const fileName = `learning/${g.slug}.html`;
-    // Khớp cả bản ghi đã bị xóa fileName (sự cố gắn thumbnail 20/12) theo
-    // tên + htmlUrl trống để tự khôi phục, không tạo template trùng.
+    // Chống trùng khi seed (phần 11): đã có mẫu KHÁC fileName nhưng trùng
+    // tên chuẩn hoá không dấu và đang có nội dung thật → cảnh báo + bỏ
+    // qua mục seed này, KHÔNG tạo mẫu trùng, KHÔNG ghi đè mẫu của admin.
+    // Bản ghi mất fileName/htmlUrl (sự cố 20/12) kể cả khi tên khác dấu
+    // thì khôi phục đúng bản đó theo _id.
+    const allTemplates = await templates
+      .find({}, { projection: { name: 1, fileName: 1, htmlUrl: 1 } }).toArray();
+    const hasOwn = allTemplates.some((t) => t.fileName === fileName);
+    const sameName = allTemplates
+      .filter((t) => nameKey(t.name) === nameKey(g.name) && t.fileName !== fileName);
+    const conflict = sameName.find((t) => String(t.htmlUrl || "").trim() || String(t.fileName || "").trim());
+    if (conflict && hasOwn) {
+      // Mẫu seed đã có: vẫn đồng bộ như cũ, chỉ cảnh báo bản trùng để
+      // admin xử lý ở báo cáo — không chặn seed, không đụng bản trùng.
+      console.warn(`[seed] "${g.name}": có mẫu trùng tên (không dấu) "${conflict.name}" ngoài mẫu seed — để admin xử lý, seed không tự gộp/xoá.`);
+    } else if (conflict) {
+      console.warn(`[seed] Bỏ qua "${g.name}": đã có mẫu trùng tên (không dấu) "${conflict.name}" ` +
+        `(fileName=${conflict.fileName || "—"}). Kiểm tra ở báo cáo dữ liệu trùng/mồ côi, seed không tự gộp/xoá.`);
+      continue;
+    }
+    const recover = hasOwn ? null : (sameName[0] || null);
+    if (sameName.length > 1) {
+      console.warn(`[seed] "${g.name}": có ${sameName.length} mẫu trống trùng tên, chỉ khôi phục một bản — phần còn lại để admin xử lý.`);
+    }
     const tpl = await templates.findOneAndUpdate(
-      { $or: [{ fileName }, { name: g.name, htmlUrl: "", fileName: "" }] },
+      recover ? { _id: recover._id } : { $or: [{ fileName }, { name: g.name, htmlUrl: "", fileName: "" }] },
       {
         $set: {
           name: g.name,
@@ -128,12 +152,25 @@ export async function ensureLearningGames(database) {
         },
         $setOnInsert: { version: 1, status: "published", thumbnail: "", createdAt: now },
       },
-      { upsert: true, returnDocument: "after" }
+      { upsert: !recover, returnDocument: "after" }
     );
 
-    const subjectDoc = await subjects.findOne({ name: g.subject }).catch(() => null);
+    // Môn khớp cả khi DB khác dấu ("Toan" vs "Toán"), không tạo môn mới.
+    const subjectDoc = await subjects.findOne({ name: g.subject }).catch(() => null)
+      || (await subjects.find({}, { projection: { name: 1 } }).toArray().catch(() => []))
+        .find((x) => nameKey(x.name) === nameKey(g.subject)) || null;
     const code = `${g.slug}--learn`;
     const existing = await games.findOne({ code });
+    if (!existing) {
+      // Game khác code nhưng trùng tên chuẩn hoá → không nhân bản game
+      // cùng tên; cảnh báo để admin xem ở báo cáo dữ liệu trùng/mồ côi.
+      const nameDup = (await games.find({}, { projection: { name: 1, code: 1 } }).toArray())
+        .find((x) => x.code !== code && nameKey(x.name) === nameKey(g.name));
+      if (nameDup) {
+        console.warn(`[seed] Bỏ qua tạo game "${g.name}": đã có game trùng tên (không dấu) code=${nameDup.code || "—"}. Seed không tự gộp/xoá.`);
+        continue;
+      }
+    }
     if (!existing) {
       await games.insertOne({
         name: g.name,

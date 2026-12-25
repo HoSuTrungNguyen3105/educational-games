@@ -42,3 +42,51 @@ export function matchesFolded(query, ...texts) {
 export function escapeRegex(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
+
+// ── Chống trùng tên (phần 11) ──────────────────────────────────────────
+// Khoá so trùng tên: gập dấu + thường hoá + bỏ dấu câu + gộp khoảng
+// trắng, nên "Toán", "toan", "TOÁN " và "Toán!" là CÙNG một tên. Dùng
+// cho kiểm trùng khi tạo/sửa mẫu trò chơi, tài liệu, môn học, khi seed
+// và cho báo cáo dữ liệu trùng/mồ côi phía admin. Chỉ CẢNH BÁO/CHẶN TẠO
+// MỚI — không bao giờ tự gộp/xoá bản ghi cũ.
+
+/** Khoá chuẩn hoá để so trùng tên (rỗng nếu tên không có chữ/số). */
+export function nameKey(s) {
+  return foldText(s).replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
+}
+
+/**
+ * Tìm bản ghi đầu tiên trong `docs` có tên trùng chuẩn hoá với `name`.
+ * options: field (mặc định "name"), excludeId + idField để bỏ qua chính
+ * bản ghi đang sửa. Tên rỗng → null (không kiểm trùng tên trống/mặc định).
+ */
+export function findNameDuplicate(docs, name, { field = "name", excludeId = null, idField = "_id" } = {}) {
+  const key = nameKey(name);
+  if (!key) return null;
+  return (docs || []).find((d) =>
+    nameKey(d?.[field]) === key &&
+    (excludeId == null || String(d?.[idField] ?? "") !== String(excludeId))) || null;
+}
+
+/** Lỗi 409 trùng tên, thông báo rõ tên đã có để admin sửa/đổi tên. */
+export function duplicateNameError(kindLabel, existingName) {
+  const e = new Error(
+    `${kindLabel} “${existingName}” đã tồn tại (trùng tên khi bỏ dấu tiếng Việt). ` +
+    `Hãy đổi tên khác, hoặc sửa bản ghi đã có thay vì tạo bản trùng.`);
+  e.status = 409;
+  e.statusCode = 409;
+  return e;
+}
+
+/** Gom nhóm bản ghi trùng tên chuẩn hoá: [{ key, items }] chỉ nhóm ≥2. */
+export function groupNameDuplicates(docs, { field = "name", extraKey = null } = {}) {
+  const groups = new Map();
+  for (const d of docs || []) {
+    const key = nameKey(d?.[field]);
+    if (!key) continue;
+    const full = extraKey ? `${extraKey(d)}|${key}` : key;
+    if (!groups.has(full)) groups.set(full, { key, items: [] });
+    groups.get(full).items.push(d);
+  }
+  return [...groups.values()].filter((g) => g.items.length > 1);
+}

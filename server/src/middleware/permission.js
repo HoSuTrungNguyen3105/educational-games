@@ -174,6 +174,10 @@ const RULES = [
   { re: /^\/roles(\/|$)/, feature: "roles" },
   { re: /^\/permissions\/roles/, feature: "roles" },
   { re: /^\/permissions/, perms: ["roles.view"] },
+  // Tổng quan theo phạm vi + badge việc cần làm: phụ huynh đọc được bản
+  // CHỈ gồm con đã liên kết (service chốt phạm vi), giáo viên/admin như cũ.
+  { re: /^\/stats\/todo-counts$/, m: "GET", perms: [PROFILE] },
+  { re: /^\/stats\/overview$/, m: "GET", perms: ["reports.view", "parent.children.view"] },
   { re: /^\/stats/, feature: "reports" },
   { re: /^\/chat/, perms: ["chat", "chat.view"] },                  // quyền cơ bản `chat`
   { re: /^\/conversations/, perms: ["chat", "chat.view"] },

@@ -169,6 +169,77 @@
 
 .edu-menu-item span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* Tìm kiếm menu + badge việc cần làm (sidebar quản trị/phụ huynh) */
+.edu-menu-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 8px 8px 2px;
+}
+.edu-menu-search__icon {
+  position: absolute;
+  left: 8px;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  opacity: 0.6;
+  pointer-events: none;
+}
+.edu-admin .edu-admin-sidebar .edu-menu-search__input {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 26px 6px 28px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f0f0f1;
+  font-size: 12.5px;
+}
+.edu-admin .edu-admin-sidebar .edu-menu-search__input::placeholder { color: #a7aaad; }
+.edu-menu-search__clear {
+  position: absolute;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  background: transparent;
+  color: #a7aaad;
+  cursor: pointer;
+}
+.edu-menu-badge {
+  flex: 0 0 auto;
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #d63638;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  white-space: nowrap;
+}
+.edu-more-tile { position: relative; }
+.edu-tile-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+}
+.edu-mobile-badge {
+  position: absolute;
+  top: -7px;
+  right: -14px;
+}
+.edu-mobile-plus { position: relative; }
+.edu-plus-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  border: 2px solid var(--edu-sidebar);
+}
+
 .edu-side-user {
   margin-top: auto;
   display: flex;
@@ -402,8 +473,12 @@
   margin: 0;
 }
 .edu-page-title__text {
-  flex: 1 1 auto;
-  min-width: 0;
+  flex: 1 1 180px;
+  min-width: min(180px, 100%);
+}
+.edu-page-title__text h1 {
+  overflow-wrap: normal;
+  word-break: normal;
 }
 .edu-page-title__actions {
   display: flex;
@@ -427,8 +502,12 @@
     gap: 8px;
   }
   .edu-page-title { margin-bottom: 8px; }
-  .edu-page-title__text { flex: 1 1 auto; min-width: 0; }
-  .edu-page-title__text h1,
+  .edu-page-title__text { flex: 1 1 160px; min-width: min(160px, 100%); }
+  .edu-page-title__text h1 {
+    overflow-wrap: normal;
+    word-break: normal;
+    white-space: normal;
+  }
   .edu-page-title__text .edu-page-subtitle {
     overflow-wrap: anywhere;
     white-space: normal;
@@ -757,7 +836,7 @@
 .edu-admin .edu-stat-icon svg { width: 18px; height: 18px; }
 
 .edu-admin .edu-stat-value { color: var(--edu-text); font-size: 22px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.edu-admin .edu-stat-label { color: var(--edu-muted); font-size: 12px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.edu-admin .edu-stat-label { color: var(--edu-muted); font-size: 12px; line-height: 1.3; overflow-wrap: break-word; }
 
 /* ── Toggle Lưới / Bảng ────────────────────────────────────── */
 .edu-view-toggle {

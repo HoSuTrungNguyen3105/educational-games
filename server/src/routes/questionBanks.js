@@ -2,23 +2,30 @@ import { Router } from "express";
 import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 import * as bankService from "../services/questionBankService.js";
 import * as setService from "../services/questionSetService.js";
-import { authenticate, requireRoles } from "../middleware/auth.js";
+import { authenticate, optionalAuth, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendError, buildPagination } from "../utils/response.js";
 import { respondWithRange } from "../utils/response.js";
 
 const router = Router();
 
-// Public read: list all
-router.get("/", async (req, res, next) => {
+// Public read: list all. Staff (teacher/admin) đăng nhập thì kèm trạng
+// thái dùng/chưa dùng từng câu + lọc được ?usage=used|unused; khách và
+// phụ huynh/học sinh giữ nguyên danh sách cũ, không thấy trạng thái dùng.
+router.get("/", optionalAuth, async (req, res, next) => {
   try {
     // limit mặc định 500 như cũ; trang Ngân hàng câu hỏi cần lấy toàn bộ để dựng
     // ma trận môn × lớp nên cho phép nâng trần tới 5000.
     // `bad` (tuỳ chọn, đợt phân trang trang Ngân hàng): chỉ lấy câu có lỗi
     // theo luật qIssues — lọc trong listAll TRƯỚC khi respondWithRange cắt
     // đoạn nên pagination.total là tổng đã lọc.
-    const { search, subject, category, grade, bad, limit } = req.query;
+    const { search, subject, category, grade, bad, usage, limit } = req.query;
     const cap = Math.min(5000, Math.max(1, Number(limit) || 500));
-    const questions = await bankService.listAll({ search, subject, category, grade, bad, limit: cap });
+    const staff = req.user && (req.user.role === "teacher" || req.user.role === "admin");
+    const questions = await bankService.listAll({
+      search, subject, category, grade, bad, limit: cap,
+      includeUsage: Boolean(staff),
+      usage: staff && (usage === "used" || usage === "unused") ? usage : undefined,
+    });
     if (respondWithRange(req, res, questions)) return;
     const pagination = buildPagination({ total: questions.length });
     sendSuccess(res, questions, "success", pagination);

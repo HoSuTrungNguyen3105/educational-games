@@ -177,12 +177,30 @@ export async function list(filters = {}) {
   // làm mọi màn hình cùng đúng. Aggregation lỗi thì giữ số lưu sẵn, không
   // làm hỏng danh sách game.
   try {
-    const countRows = await getCollection("questions")
-      .aggregate([{ $group: { _id: "$gameId", n: { $sum: 1 } } }])
-      .toArray();
+    const [countRows, playRows] = await Promise.all([
+      getCollection("questions")
+        .aggregate([{ $group: { _id: "$gameId", n: { $sum: 1 } } }])
+        .toArray(),
+      // playersCount lưu sẵn bị lệch hai chiều (một đường ghi cộng mỗi ván
+      // kể cả chưa chấm, một đường chỉ cộng người chơi đầu tiên) nên đếm
+      // lại ván ĐÃ CHẤM theo định nghĩa dùng chung (metricsService) để thẻ
+      // game khớp Tổng quan/Phân tích AI. Phiếu cũ có thể gắn game bằng
+      // _id, id hoặc code — cộng cả ba dạng khoá của cùng một game.
+      getCollection("results")
+        .aggregate([
+          { $match: { verified: true } },
+          { $group: { _id: "$gameId", n: { $sum: 1 } } },
+        ])
+        .toArray(),
+    ]);
     const realCountByGame = new Map(countRows.map((r) => [String(r._id), r.n]));
-    for (const g of result) g.questionsCount = realCountByGame.get(String(g._id)) || 0;
-  } catch { /* giữ questionsCount lưu sẵn */ }
+    const verifiedPlaysByKey = new Map(playRows.map((r) => [String(r._id), r.n]));
+    for (const g of result) {
+      g.questionsCount = realCountByGame.get(String(g._id)) || 0;
+      const keys = [...new Set([g._id, g.id, g.code].filter(Boolean).map(String))];
+      g.playersCount = keys.reduce((sum, k) => sum + (verifiedPlaysByKey.get(k) || 0), 0);
+    }
+  } catch { /* giữ số lưu sẵn khi aggregation lỗi */ }
 
   const total = result.length;
   // Đường dashboard lấy đoạn ?from=&to= tùy ý: route cần TOÀN BỘ danh sách

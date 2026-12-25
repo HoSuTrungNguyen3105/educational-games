@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Ban, Dices, Download, KeyRound, Pencil, RefreshCw, Trash2, Unlock, Upload } from 'lucide-react'
 import { userService } from '../../services/api.js'
 import { hasPermission, getRoleLabel, ROLES } from '../../config/roles.js'
@@ -146,25 +146,46 @@ export default function UserManagement({ user, showToast }) {
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [roleCounts, setRoleCounts] = useState(null);
+  // Đang nạp lại (lọc/tìm/đổi trang): ẩn danh sách cũ ngay, hiện trạng
+  // thái tải. requestSeq chặn response của lượt lọc cũ về sau ghi đè
+  // kết quả của lượt lọc mới hơn.
+  const [loading, setLoading] = useState(true);
+  const requestSeq = useRef(0);
+  const inFlight = useRef(0);
 
   const load = useCallback(() => {
+    const seq = ++requestSeq.current;
+    inFlight.current = seq;
+    setLoading(true);
     setError(null);
     userService.list(pager.range, { q: debouncedQuery, role: roleFilter })
       .then((res) => {
+        if (seq !== requestSeq.current) return;
         setUsers(res.items); setTotal(res.total);
         if (res.pagination?.roleCounts) setRoleCounts(res.pagination.roleCounts);
       })
-      .catch(e => setError(e.message));
+      .catch(e => { if (seq === requestSeq.current) setError(e.message); })
+      .finally(() => { if (seq === requestSeq.current) { inFlight.current = 0; setLoading(false); } });
     // pager.range suy ra từ page hiện tại — load chạy lại khi trang đổi.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pager.range.from, pager.range.to, debouncedQuery, roleFilter]);
 
-  // Đổi chip lọc vai trò: về trang 1 (tổng kết quả đổi theo nhóm).
-  const pickRoleFilter = (key) => { setRoleFilter(key); pager.setPage(1); };
+  // Đổi chip lọc vai trò: về trang 1 (tổng kết quả đổi theo nhóm) và bật
+  // trạng thái tải ngay trong cùng nhịp bấm, không chờ effect.
+  const pickRoleFilter = (key) => {
+    if (key === roleFilter) return;
+    setLoading(true);
+    setRoleFilter(key);
+    pager.setPage(1);
+  };
   useEffect(() => { load(); }, [load]);
 
-  // Gõ tìm kiếm: chờ 350ms rồi về trang 1 với từ khoá mới (mẫu Permissions).
+  // Gõ tìm kiếm: bật trạng thái tải ngay khi chữ đổi (list cũ ẩn), chờ
+  // 350ms rồi về trang 1 với từ khoá mới (mẫu Permissions).
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (query.trim() !== debouncedQuery) setLoading(true);
+    else if (!inFlight.current) setLoading(false);
     const t = setTimeout(() => {
       pager.setPage(1);
       setDebouncedQuery(query.trim());
@@ -441,7 +462,7 @@ export default function UserManagement({ user, showToast }) {
         </div>
       )}
 
-      <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap mb-4" role="tablist" aria-label="Lọc theo vai trò">
+      <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap mb-4" role="tablist" aria-label="Lọc theo vai trò" aria-busy={loading}>
         {ROLE_FILTERS.map((f) => {
           const active = roleFilter === f.key;
           const count = roleCounts?.[f.key];
@@ -464,6 +485,8 @@ export default function UserManagement({ user, showToast }) {
         viewKey="users"
         data={users}
         serverPager={pager.props}
+        loading={loading}
+        loadingLabel="Đang tải danh sách người dùng..."
         error={error && !users ? error : null}
         onRetry={load}
         emptyLabel={query || roleFilter !== "all" ? "Không tìm thấy tài khoản nào khớp bộ lọc." : "Chưa có tài khoản nào."}

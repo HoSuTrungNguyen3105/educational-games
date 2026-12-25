@@ -61,7 +61,7 @@ export default function AiStudentAnalysisPage() {
           Phân tích AI
         </h1>
         <p className="text-sm text-[#8A7C63] mt-1">
-          Số liệu do hệ thống tính từ lượt chơi thật, phần nhận xét do AI diễn giải.
+          Số liệu do hệ thống tính từ ván đã được máy chủ chấm, phần nhận xét do AI diễn giải.
         </p>
       </div>
 
@@ -136,7 +136,7 @@ export default function AiStudentAnalysisPage() {
           <div className="flex items-center justify-between gap-2 mb-4">
             <h2 className="font-display text-lg sm:text-xl text-ink">Tổng quan lớp</h2>
             <span className="text-[10px] font-mono uppercase text-teal bg-teal/10 border border-teal/20 rounded-full px-2.5 py-1 shrink-0">
-              Do hệ thống tính
+              Toàn hệ thống · toàn thời gian
             </span>
           </div>
 
@@ -150,17 +150,17 @@ export default function AiStudentAnalysisPage() {
           )}
           {overview && overview.totalPlays === 0 && (
             <p className="text-sm text-[#8A7C63]">
-              Chưa có lượt chơi nào được ghi nhận — khi học sinh bắt đầu chơi, tổng quan lớp sẽ hiện ở đây.
+              Chưa có ván đã chấm nào được ghi nhận — khi học sinh hoàn thành ván được máy chủ chấm, tổng quan sẽ hiện ở đây.
             </p>
           )}
           {overview && overview.totalPlays > 0 && (
             <>
               <StatGrid
                 stats={[
-                  { icon: <Users />, value: `${overview.studentsWithData}/${overview.totalStudents}`, label: "học sinh có dữ liệu" },
-                  { icon: <Gamepad2 />, value: overview.totalPlays, label: "lượt chơi" },
-                  { icon: <CheckCircle2 />, value: `${overview.accuracy}%`, label: "tỷ lệ đúng" },
-                  { icon: <Star />, value: Math.round(overview.averageScore), label: "điểm TB" },
+                  { icon: <Users />, value: `${overview.studentsWithData}/${overview.totalStudents}`, label: "học sinh có ván đã chấm / tổng học sinh" },
+                  { icon: <Gamepad2 />, value: overview.totalPlays, label: "ván đã chấm" },
+                  { icon: <CheckCircle2 />, value: `${overview.accuracy}%`, label: "tỷ lệ câu đúng chung" },
+                  { icon: <Star />, value: Math.round(overview.averageScore), label: "điểm TB mỗi ván đã chấm" },
                 ]}
               />
 
@@ -174,7 +174,7 @@ export default function AiStudentAnalysisPage() {
                           <div className="min-w-0">
                             <p className="text-sm font-semibold text-ink truncate">{t.label}</p>
                             <p className="text-[11px] text-[#8A7C63] font-mono truncate">
-                              {t.subject || "—"} · {t.plays} lượt · đúng {t.correctAnswers}/{t.questionsOffered}
+                              {t.subject || "—"} · {t.plays} ván đã chấm · đúng {t.correctAnswers}/{t.questionsOffered} câu
                             </p>
                           </div>
                           <span className="shrink-0 text-[11px] font-mono text-[#8A7C63]">{t.accuracy}%</span>
@@ -191,7 +191,7 @@ export default function AiStudentAnalysisPage() {
                     ))}
                   </ul>
                   <p className="text-[11px] text-[#8A7C63] mt-3">
-                    Chỉ gồm các chủ đề đã có từ 5 câu hỏi trở lên. Chọn một học sinh ở trên để xem phân tích chi tiết.
+                    Chỉ gồm chủ đề có từ 5 câu hỏi trở lên, tính từ ván đã chấm toàn thời gian của toàn hệ thống. Tỷ lệ câu đúng chung khác TB độ chính xác từng ván ở Tổng quan. Chọn một học sinh ở trên để xem phân tích chi tiết.
                   </p>
                 </div>
               )}

@@ -26,7 +26,7 @@ export const MAX_SOURCE_BYTES = 1024 * 1024;
 export const MAX_NAME_LENGTH = 200;
 
 import { uid } from "../utils/id.js";
-import { matchesFolded } from "../utils/textFold.js";
+import { matchesFolded, findNameDuplicate, duplicateNameError, nameKey } from "../utils/textFold.js";
 
 function fail(status, message) {
   const e = new Error(message);
@@ -98,13 +98,28 @@ async function loadOwnedDocument(id, actor) {
 
 // ── CRUD ────────────────────────────────────────────────────────────────
 
+// Chống trùng tài liệu của CÙNG chủ sở hữu + cùng loại (Word/Slide cùng
+// tên là hai tài liệu khác nhau, vẫn cho phép): tên gõ vào trùng chuẩn
+// hoá không dấu → 409. Tên trống/mặc định không kiểm (luồng tạo nháp
+// rồi đặt tên sau). Không đụng tài liệu của người khác.
+async function assertNoDuplicateDocument(ownerId, name, docType, excludeId = null) {
+  if (!nameKey(name)) return;
+  const mine = await getCollection(DOCUMENTS_COLLECTION)
+    .find({ ownerId, docType }, { projection: { id: 1, name: 1 } }).toArray();
+  const dup = findNameDuplicate(mine, name, { excludeId, idField: "id" });
+  if (dup) throw duplicateNameError("Tài liệu", dup.name);
+}
+
 export async function createDocument(ownerId, data = {}) {
   const now = new Date().toISOString();
+  const explicitName = normName(data.name);
+  const docType = normDocType(data.docType, "word");
+  if (explicitName) await assertNoDuplicateDocument(ownerId, explicitName, docType);
   const doc = {
     id: uid("doc"),
     ownerId,
-    name: normName(data.name) || "Tài liệu chưa đặt tên",
-    docType: normDocType(data.docType, "word"),
+    name: explicitName || "Tài liệu chưa đặt tên",
+    docType,
     mode: normMode(data.mode, "html"),
     source: normSource(data.source),
     createdAt: now,
@@ -156,6 +171,14 @@ export async function updateDocument(id, actor, data = {}) {
   const patch = {};
   if ("name" in data) patch.name = normName(data.name) || doc.name;
   if ("docType" in data) patch.docType = normDocType(data.docType, doc.docType);
+  // Đổi tên (hoặc đổi loại) thành trùng với tài liệu khác của chính chủ
+  // → 409, giữ nguyên bản cũ. Chỉ sửa dấu cho chính nó thì được.
+  const nextName = patch.name ?? doc.name;
+  const nextType = patch.docType ?? doc.docType;
+  if ((nameKey(nextName) !== nameKey(doc.name) || nextType !== doc.docType)
+      && nextName !== "Tài liệu chưa đặt tên") {
+    await assertNoDuplicateDocument(doc.ownerId, nextName, nextType, doc.id);
+  }
   if ("mode" in data) patch.mode = normMode(data.mode, doc.mode);
   if ("source" in data) patch.source = normSource(data.source);
   patch.updatedAt = new Date().toISOString();

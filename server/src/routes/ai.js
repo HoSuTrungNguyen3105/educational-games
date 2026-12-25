@@ -40,6 +40,7 @@ import {
 import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 import { computeLearningMetrics, topicDisplayName, MIN_QUESTIONS_PER_TOPIC } from "../services/aiLearningMetrics.js";
 import { getAiCreditStatus } from "../services/aiUsageService.js";
+import { METRIC_DEFINITIONS, summarizeResults } from "../services/metricsService.js";
 import { getAiModelSettings } from "../services/aiModelConfig.js";
 import { record as auditRecord, AUDIT } from "../services/auditService.js";
 
@@ -558,9 +559,9 @@ router.get("/class-overview", authenticate, requireRoles("teacher", "admin"), as
     }
 
     const { metrics } = computeLearningMetrics(results, gameIndex, null, null);
-    const studentsWithData = new Set(
-      results.map((r) => (r.userId == null ? "" : String(r.userId))).filter(Boolean)
-    ).size;
+    // Cùng định nghĩa "học sinh có dữ liệu" với Tổng quan (ván đã chấm,
+    // userId/playerId là một) qua metricsService.
+    const studentsWithData = summarizeResults(results).players;
     const totalStudents = await getCollection("users").countDocuments({ role: "student" });
 
     // Chủ đề yếu chung: chỉ xét chủ đề đủ câu hỏi để kết luận (cùng ngưỡng
@@ -586,6 +587,16 @@ router.get("/class-overview", authenticate, requireRoles("teacher", "admin"), as
       accuracy: metrics.accuracy,
       averageScore: metrics.averageScore,
       weakTopics,
+      meta: {
+        scope: "system-aggregate",
+        window: "all-time",
+        definitions: {
+          totalPlays: METRIC_DEFINITIONS.verifiedPlays,
+          accuracy: METRIC_DEFINITIONS.aiAccuracy,
+          studentsWithData: "Học sinh có ít nhất một ván đã chấm (toàn thời gian).",
+          totalStudents: "Tài khoản role = student trong toàn hệ thống.",
+        },
+      },
     });
   } catch (e) { next(e); }
 });

@@ -18,6 +18,40 @@ const clean = (doc) => {
   return rest;
 };
 
+/** Tên hiển thị khớp tài khoản hiện tại: họ tên đầy đủ trước, tên ngắn sau. */
+export function displayNameOf(user, fallback = "") {
+  return user?.fullName || user?.name || fallback || "";
+}
+
+async function usersById(ids) {
+  const unique = [...new Set((ids || []).filter(Boolean))];
+  if (!unique.length) return new Map();
+  const docs = await getCollection("users").find({ id: { $in: unique } }).toArray().catch(() => []);
+  return new Map(docs.map((u) => [u.id, u]));
+}
+
+async function classNamesById(ids) {
+  const unique = [...new Set((ids || []).filter(Boolean))];
+  if (!unique.length) return new Map();
+  const docs = await getCollection("classes").find({ id: { $in: unique } }).toArray().catch(() => []);
+  return new Map(docs.map((c) => [c.id, c.name || ""]));
+}
+
+/** Giáo viên phụ trách từng lớp (để giao việc xử lý luồng tin nhắn). */
+async function classTeachersByClassId(classIds) {
+  const unique = [...new Set((classIds || []).filter(Boolean))];
+  const out = new Map(unique.map((id) => [id, []]));
+  if (!unique.length) return out;
+  const mappings = await getCollection("teacher_classes")
+    .find({ classId: { $in: unique } }).toArray().catch(() => []);
+  const teachers = await usersById(mappings.map((m) => m.teacherId));
+  for (const m of mappings) {
+    const t = teachers.get(m.teacherId);
+    if (t) out.get(m.classId)?.push({ id: t.id, name: displayNameOf(t, t.username || "") });
+  }
+  return out;
+}
+
 async function requireLinkedParent(parentId, studentId) {
   if (!(await isLinked(parentId, studentId))) throw httpError("Bạn chưa liên kết với học sinh này", 403);
 }
@@ -41,11 +75,14 @@ async function requireClassTeacher(user, student) {
 
 async function notify(toUserId, fromUser, title, message, link = "#/parent") {
   try {
+    const senderDoc = fromUser?.sub
+      ? await getCollection("users").findOne({ id: fromUser.sub }).catch(() => null)
+      : null;
     await notificationService.createNotification({
       toUserId,
       fromUserId: fromUser?.sub || fromUser?.id || "",
       fromUsername: fromUser?.username || "",
-      fromName: fromUser?.name || "",
+      fromName: displayNameOf(senderDoc, fromUser?.fullName || fromUser?.name || ""),
       type: "SYSTEM",
       title,
       message,
@@ -89,10 +126,11 @@ export async function createLeaveRequest(parent, studentId, { dateFrom, dateTo, 
   }
   if (eachDate(from, to).length > 31) throw httpError("Đơn xin nghỉ tối đa 31 ngày", 400);
   if (!String(reason || "").trim()) throw httpError("Vui lòng ghi lý do xin nghỉ", 400);
+  const parentDoc = await getCollection("users").findOne({ id: parent.sub }).catch(() => null);
   const doc = {
     id: uid("leave"),
     parentId: parent.sub,
-    parentName: parent.name || "",
+    parentName: displayNameOf(parentDoc, parent.fullName || parent.name || ""),
     studentId,
     studentName: student.name,
     classId: student.classId || null,
@@ -128,8 +166,18 @@ export async function listLeaveRequests(user) {
     query = { classId: { $in: mappings.map((m) => m.classId) } };
   }
   const docs = await getCollection("leave_requests")
-    .find(query).sort({ createdAt: -1 }).limit(100).toArray();
-  return docs.map(clean);
+    .find(query).sort({ createdAt: -1 }).limit(200).toArray();
+  const [parents, classNames] = await Promise.all([
+    usersById(docs.map((d) => d.parentId)),
+    classNamesById(docs.map((d) => d.classId)),
+  ]);
+  return docs.map((d) => ({
+    ...clean(d),
+    // Tên phụ huynh lấy theo tài khoản hiện tại (khớp người gửi thật),
+    // bản lưu lúc gửi chỉ là dự phòng khi tài khoản đã bị xoá.
+    parentName: displayNameOf(parents.get(d.parentId), d.parentName || ""),
+    className: d.classId ? classNames.get(d.classId) || "" : "",
+  }));
 }
 
 export async function decideLeaveRequest(teacher, id, approve) {
@@ -141,7 +189,7 @@ export async function decideLeaveRequest(teacher, id, approve) {
   const status = approve ? "approved" : "rejected";
   await getCollection("leave_requests").updateOne(
     { id },
-    { $set: { status, decidedBy: teacher.sub, decidedByName: teacher.name || "", decidedAt: new Date().toISOString() } },
+    { $set: { status, decidedBy: teacher.sub, decidedByName: teacher.fullName || teacher.name || "", decidedAt: new Date().toISOString() } },
   );
   if (approve) {
     // Ghi vắng có phép vào điểm danh từng ngày của đơn.
@@ -168,13 +216,14 @@ export async function createTeacherComment(teacher, studentId, { content } = {})
   await requireClassTeacher(teacher, student);
   const text = String(content || "").trim();
   if (!text) throw httpError("Nội dung nhận xét không được trống", 400);
+  const teacherDoc = await getCollection("users").findOne({ id: teacher.sub }).catch(() => null);
   const doc = {
     id: uid("cmt"),
     studentId,
     studentName: student.name,
     classId: student.classId || null,
     teacherId: teacher.sub,
-    teacherName: teacher.name || "",
+    teacherName: displayNameOf(teacherDoc, teacher.fullName || teacher.name || ""),
     content: text.slice(0, 1000),
     createdAt: new Date().toISOString(),
   };
@@ -201,8 +250,31 @@ export async function listTeacherComments(user, studentId) {
 
 // ── Tin nhắn phụ huynh ↔ giáo viên chủ nhiệm ────────────────────────────
 // Một luồng theo (phụ huynh, học sinh): phụ huynh nhắn, giáo viên của lớp
-// trả lời trong cùng luồng. Không dùng hệ DM mã hoá của học sinh.
-export async function sendContactMessage(user, studentId, { content } = {}) {
+// trả lời trong cùng luồng của đúng phụ huynh đó (học sinh có thể có nhiều
+// phụ huynh liên kết — không trộn luồng). Không dùng hệ DM mã hoá.
+// Chưa đọc thật: mỗi tin có readBy[]; mở luồng là đánh dấu tin phía bên
+// kia đã đọc bởi chính tài khoản đang xem. Đã xử lý/giao việc lưu ở
+// contact_thread_states theo (studentId, parentId); phụ huynh nhắn mới
+// thì luồng tự mở lại (handled=false).
+const THREAD_STATES = "contact_thread_states";
+const threadKey = (studentId, parentId) => `${studentId}::${parentId}`;
+
+async function upsertThreadState(student, parentId, patch) {
+  const id = threadKey(student.id, parentId);
+  const now = new Date().toISOString();
+  const existing = await getCollection(THREAD_STATES).findOne({ id }).catch(() => null);
+  const doc = {
+    ...(existing || { id, studentId: student.id, parentId, handled: false, handledBy: null, handledByName: null, handledAt: null, assigneeId: null, assigneeName: null, createdAt: now }),
+    classId: student.classId || null,
+    ...patch,
+    updatedAt: now,
+  };
+  const { _id, ...rest } = doc;
+  await getCollection(THREAD_STATES).updateOne({ id }, { $set: rest }, { upsert: true });
+  return rest;
+}
+
+export async function sendContactMessage(user, studentId, { content, parentId: wantedParentId } = {}) {
   const student = await studentOr404(studentId);
   const text = String(content || "").trim();
   if (!text) throw httpError("Nội dung tin nhắn không được trống", 400);
@@ -212,18 +284,25 @@ export async function sendContactMessage(user, studentId, { content } = {}) {
     parentId = user.sub;
   } else {
     await requireClassTeacher(user, student);
-    // Giáo viên trả lời luồng của phụ huynh đã liên kết (chọn phụ huynh
-    // nhắn gần nhất; chưa có thì phụ huynh đầu tiên đã liên kết).
-    const last = await getCollection("contact_messages")
-      .find({ studentId }).sort({ createdAt: -1 }).limit(1).toArray();
-    if (last[0]?.parentId) {
-      parentId = last[0].parentId;
+    if (wantedParentId) {
+      // Nhắn riêng đúng phụ huynh đã chọn — phải là phụ huynh đã liên kết.
+      if (!(await isLinked(wantedParentId, studentId))) {
+        throw httpError("Phụ huynh này chưa liên kết với học sinh", 403);
+      }
+      parentId = wantedParentId;
     } else {
-      const link = await getCollection("parentLinks").findOne({ studentId });
-      if (!link) throw httpError("Học sinh chưa có phụ huynh liên kết để nhắn", 400);
-      parentId = link.parentId;
+      const last = await getCollection("contact_messages")
+        .find({ studentId }).sort({ createdAt: -1 }).limit(1).toArray();
+      if (last[0]?.parentId) {
+        parentId = last[0].parentId;
+      } else {
+        const link = await getCollection("parentLinks").findOne({ studentId });
+        if (!link) throw httpError("Học sinh chưa có phụ huynh liên kết để nhắn", 400);
+        parentId = link.parentId;
+      }
     }
   }
+  const senderDoc = await getCollection("users").findOne({ id: user.sub }).catch(() => null);
   const doc = {
     id: uid("cmsg"),
     studentId,
@@ -232,17 +311,20 @@ export async function sendContactMessage(user, studentId, { content } = {}) {
     parentId,
     fromRole: user.role === "parent" ? "parent" : "teacher",
     fromId: user.sub,
-    fromName: user.name || "",
+    fromName: displayNameOf(senderDoc, user.fullName || user.name || ""),
     content: text.slice(0, 1000),
+    readBy: [user.sub],
     createdAt: new Date().toISOString(),
   };
   await getCollection("contact_messages").insertOne(doc);
   if (user.role === "parent") {
+    // Tin mới từ phụ huynh → luồng cần xử lý lại.
+    await upsertThreadState(student, parentId, { handled: false }).catch(() => {});
     if (student.classId) {
       const mappings = await getCollection("teacher_classes").find({ classId: student.classId }).toArray();
       for (const m of mappings) {
         await notify(m.teacherId, user, "Tin nhắn từ phụ huynh",
-          `Phụ huynh của ${student.name}: ${doc.content.slice(0, 120)}`, "#/dashboard/contact-book");
+          `${doc.fromName || "Phụ huynh"} (phụ huynh của ${student.name}): ${doc.content.slice(0, 120)}`, "#/dashboard/communication?tab=parents");
       }
     }
   } else {
@@ -252,21 +334,92 @@ export async function sendContactMessage(user, studentId, { content } = {}) {
   return clean(doc);
 }
 
-export async function listContactMessages(user, studentId) {
+export async function listContactMessages(user, studentId, { parentId } = {}) {
+  let query;
   if (user.role === "parent") {
     await requireLinkedParent(user.sub, studentId);
-    const docs = await getCollection("contact_messages")
-      .find({ studentId, parentId: user.sub }).sort({ createdAt: 1 }).limit(200).toArray();
-    return docs.map(clean);
+    query = { studentId, parentId: user.sub };
+  } else {
+    const student = await studentOr404(studentId);
+    await requireClassTeacher(user, student);
+    query = { studentId };
+    if (parentId) {
+      if (!(await isLinked(parentId, studentId))) {
+        throw httpError("Phụ huynh này chưa liên kết với học sinh", 403);
+      }
+      query.parentId = parentId;
+    }
   }
-  const student = await studentOr404(studentId);
-  await requireClassTeacher(user, student);
   const docs = await getCollection("contact_messages")
-    .find({ studentId }).sort({ createdAt: 1 }).limit(200).toArray();
-  return docs.map(clean);
+    .find(query).sort({ createdAt: 1 }).limit(300).toArray();
+  // Mở luồng = đã đọc tin của phía bên kia (chỉ tài khoản đang xem).
+  const unreadIds = docs
+    .filter((d) => d.fromId !== user.sub && !(d.readBy || []).includes(user.sub))
+    .map((d) => d.id);
+  if (unreadIds.length) {
+    await getCollection("contact_messages").updateMany(
+      { id: { $in: unreadIds } },
+      { $addToSet: { readBy: user.sub } },
+    ).catch(() => {});
+    for (const d of docs) {
+      if (unreadIds.includes(d.id)) d.readBy = [...(d.readBy || []), user.sub];
+    }
+  }
+  const senders = await usersById(docs.map((d) => d.fromId));
+  return docs.map((d) => ({
+    ...clean(d),
+    fromName: displayNameOf(senders.get(d.fromId), d.fromName || ""),
+  }));
 }
 
-/** Hộp thư giáo viên: các học sinh lớp mình có tin nhắn/đơn chờ. */
+/** Đánh dấu đã xử lý / giao việc cho một luồng (giáo viên lớp hoặc admin). */
+export async function updateThreadState(user, studentId, { parentId, handled, assigneeId } = {}) {
+  const student = await studentOr404(studentId);
+  await requireClassTeacher(user, student);
+  if (!parentId || !(await isLinked(parentId, studentId))) {
+    throw httpError("Phụ huynh này chưa liên kết với học sinh", 403);
+  }
+  const patch = {};
+  if (typeof handled === "boolean") {
+    patch.handled = handled;
+    patch.handledBy = handled ? user.sub : null;
+    const me = await getCollection("users").findOne({ id: user.sub }).catch(() => null);
+    patch.handledByName = handled ? displayNameOf(me, user.fullName || user.name || "") : null;
+    patch.handledAt = handled ? new Date().toISOString() : null;
+  }
+  if (assigneeId !== undefined) {
+    if (!assigneeId) {
+      patch.assigneeId = null;
+      patch.assigneeName = null;
+    } else {
+      // Chỉ giao cho giáo viên phụ trách lớp của học sinh hoặc admin.
+      const assignee = await getCollection("users").findOne({ id: assigneeId }).catch(() => null);
+      if (!assignee) throw httpError("Không tìm thấy người được giao việc", 404);
+      if (assignee.role !== "admin") {
+        const mapping = student.classId
+          ? await getCollection("teacher_classes").findOne({ teacherId: assigneeId, classId: student.classId })
+          : null;
+        if (!mapping) throw httpError("Chỉ giao việc cho giáo viên phụ trách lớp của học sinh hoặc quản trị viên", 403);
+      }
+      patch.assigneeId = assignee.id;
+      patch.assigneeName = displayNameOf(assignee, assignee.username || "");
+    }
+  }
+  if (!Object.keys(patch).length) throw httpError("Không có thay đổi nào để lưu", 400);
+  const state = await upsertThreadState(student, parentId, patch);
+  if (patch.assigneeId && patch.assigneeId !== user.sub) {
+    await notify(patch.assigneeId, user, "Được giao xử lý tin nhắn phụ huynh",
+      `Luồng tin nhắn của phụ huynh học sinh ${student.name} được giao cho bạn xử lý.`,
+      "#/dashboard/communication?tab=parents");
+  }
+  return clean(state);
+}
+
+/**
+ * Hộp thư giáo viên/admin: một dòng cho mỗi luồng (học sinh × phụ huynh)
+ * kèm tên phụ huynh hiện tại, lớp, số tin chưa đọc thật, trạng thái đã
+ * xử lý và người được giao. Admin thấy tất cả, giáo viên chỉ lớp mình.
+ */
 export async function teacherInbox(teacher) {
   let classIds = null;
   if (teacher.role !== "admin") {
@@ -275,23 +428,112 @@ export async function teacherInbox(teacher) {
   }
   const msgQuery = classIds ? { classId: { $in: classIds } } : {};
   const messages = await getCollection("contact_messages")
-    .find(msgQuery).sort({ createdAt: -1 }).limit(300).toArray();
-  const byStudent = new Map();
+    .find(msgQuery).sort({ createdAt: -1 }).limit(1000).toArray();
+  const byThread = new Map();
   for (const m of messages) {
-    if (!byStudent.has(m.studentId)) {
-      byStudent.set(m.studentId, {
+    const key = threadKey(m.studentId, m.parentId || "");
+    if (!byThread.has(key)) {
+      byThread.set(key, {
         studentId: m.studentId,
         studentName: m.studentName,
+        parentId: m.parentId || null,
         classId: m.classId,
         lastMessage: m.content,
         lastFromRole: m.fromRole,
+        lastFromName: m.fromName || "",
         lastAt: m.createdAt,
         count: 0,
+        unreadCount: 0,
       });
     }
-    byStudent.get(m.studentId).count += 1;
+    const thread = byThread.get(key);
+    thread.count += 1;
+    if (m.fromRole === "parent" && !(m.readBy || []).includes(teacher.sub)) {
+      thread.unreadCount += 1;
+    }
   }
-  return [...byStudent.values()];
+  const threads = [...byThread.values()];
+  const [parents, classNames, teachersByClass, states] = await Promise.all([
+    usersById(threads.map((t) => t.parentId)),
+    classNamesById(threads.map((t) => t.classId)),
+    classTeachersByClassId(threads.map((t) => t.classId)),
+    threads.length
+      ? getCollection(THREAD_STATES)
+          .find({ id: { $in: threads.map((t) => threadKey(t.studentId, t.parentId || "")) } })
+          .toArray().catch(() => [])
+      : [],
+  ]);
+  const stateByKey = new Map(states.map((st) => [st.id, st]));
+  return threads.map((t) => {
+    const state = stateByKey.get(threadKey(t.studentId, t.parentId || ""));
+    return {
+      ...t,
+      parentName: displayNameOf(parents.get(t.parentId), t.lastFromRole === "parent" ? t.lastFromName : ""),
+      className: t.classId ? classNames.get(t.classId) || "" : "",
+      handled: Boolean(state?.handled),
+      handledByName: state?.handledByName || null,
+      handledAt: state?.handledAt || null,
+      assigneeId: state?.assigneeId || null,
+      assigneeName: state?.assigneeName || null,
+      assignees: t.classId ? teachersByClass.get(t.classId) || [] : [],
+    };
+  });
+}
+
+/**
+ * Danh bạ học sinh trong phạm vi để nhắn riêng phụ huynh từng em (kể cả
+ * chưa từng nhắn): admin tất cả, giáo viên chỉ lớp mình phụ trách.
+ * Kèm phụ huynh đã liên kết (tên hiện tại) + giáo viên của lớp.
+ */
+export async function listContactStudents(user, { q = "", classId = "" } = {}) {
+  let classIds = null;
+  if (user.role !== "admin") {
+    const mappings = await getCollection("teacher_classes").find({ teacherId: user.sub }).toArray();
+    classIds = mappings.map((m) => m.classId);
+    if (classId && !classIds.includes(classId)) {
+      throw httpError("Bạn không phụ trách lớp này", 403);
+    }
+  }
+  const query = { role: "student" };
+  if (classId) query.classId = classId;
+  else if (classIds) query.classId = { $in: classIds };
+  const needle = String(q || "").trim().toLowerCase();
+  let students = await getCollection("users").find(query).sort({ name: 1 }).limit(500).toArray();
+  if (needle) {
+    students = students.filter((st) =>
+      [st.name, st.fullName, st.username].some((v) => String(v || "").toLowerCase().includes(needle)));
+  }
+  students = students.slice(0, 200);
+  const links = students.length
+    ? await getCollection("parentLinks")
+        .find({ studentId: { $in: students.map((st) => st.id) } }).toArray().catch(() => [])
+    : [];
+  const [parents, classNames, teachersByClass] = await Promise.all([
+    usersById(links.map((l) => l.parentId)),
+    classNamesById(students.map((st) => st.classId)),
+    classTeachersByClassId(students.map((st) => st.classId)),
+  ]);
+  const parentsByStudent = new Map();
+  for (const link of links) {
+    if (link.status && String(link.status).toLowerCase() !== "active") continue;
+    const parent = parents.get(link.parentId);
+    if (!parent) continue;
+    if (!parentsByStudent.has(link.studentId)) parentsByStudent.set(link.studentId, []);
+    parentsByStudent.get(link.studentId).push({
+      id: parent.id,
+      name: displayNameOf(parent, parent.username || ""),
+      username: parent.username || "",
+    });
+  }
+  return students.map((st) => ({
+    studentId: st.id,
+    studentName: displayNameOf(st, st.username || ""),
+    username: st.username || "",
+    classId: st.classId || null,
+    className: st.classId ? classNames.get(st.classId) || "" : "",
+    parents: parentsByStudent.get(st.id) || [],
+    assignees: st.classId ? teachersByClass.get(st.classId) || [] : [],
+  }));
 }
 
 // ── Mục tiêu học tập + thưởng xu (phụ huynh đặt cho con) ─────────────────

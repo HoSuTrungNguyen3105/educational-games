@@ -47,6 +47,12 @@ const CHILD_PARENT = {
   "admin-assignment-new": "admin-assignments",
   "admin-assignment-edit": "admin-assignments",
   "admin-assignment-detail": "admin-assignments",
+  // Route cũ của Trung tâm liên lạc: xét quyền theo mục gộp; từng tab
+  // bên trong tự ẩn theo vai trò và API vẫn chặn ở máy chủ.
+  "admin-chat": "admin-communication",
+  "admin-notifications": "admin-communication",
+  "admin-support": "admin-communication",
+  "admin-teacher-support": "admin-communication",
   "admin-avatar-template": "admin-avatar-items",
   "admin-body-custom": "admin-avatar-items",
 };

@@ -2,7 +2,7 @@ import {
   LayoutDashboard, Library, Coins, ClipboardList, Palette, Tag, Bot, BookOpen, BookText, Database,
   House, MessageCircle, GraduationCap, Dices, Flame, CalendarRange, CalendarDays, Shirt, Scissors,
   Leaf, Image, Lock, PenLine, Sparkles, BrainCircuit, GitBranch, History, Cake, PawPrint, Sprout,
-  Settings2, LifeBuoy, FileText, FilePenLine, LayoutTemplate, KeyRound, BellRing, TriangleAlert,
+  Settings2, FileText, FilePenLine, LayoutTemplate, KeyRound, TriangleAlert,
   CalendarCheck, NotebookPen, Activity,
 } from 'lucide-react'
 import { IconAdd, IconBell, IconFile, IconSettings, IconUsers } from '../components/ui/index.js'
@@ -57,12 +57,12 @@ export const SECTIONS = [
     id: 'communication',
     label: 'Liên lạc & Hỗ trợ',
     items: [
-      m('chat', 'Hộp tin nhắn', MessageCircle, 'chat'),
+      // Một lối vào duy nhất: Tin nhắn / Tin nhắn phụ huynh / Gửi thông
+      // báo / Hỗ trợ là các tab trong Trung tâm liên lạc. Route cũ vẫn
+      // chuyển hướng về đúng tab (TeacherApp).
+      m('communication', 'Trung tâm liên lạc', MessageCircle, 'chat'),
       m('contact-book', 'Sổ liên lạc', NotebookPen),
-      m('notifications', 'Gửi thông báo', BellRing),
       m('reminders', 'Lịch nhắc nhở', IconBell),
-      m('teacher-support', 'Hỗ trợ lớp học', LifeBuoy, 'support.view', '/teacher-support'),
-      m('support', 'Quản lý hỗ trợ', LifeBuoy, 'support_all'),
     ],
   },
   {

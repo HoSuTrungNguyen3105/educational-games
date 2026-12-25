@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Copy, Download, FolderOpen, Save, SlidersHorizontal, X } from 'lucide-react'
 import { gameConfigStore } from '../../services/api.js'
+import { useDirtySnapshot } from '../../lib/hooks.js'
 import {
   ManagementHeader, PrimaryButton, GhostButton, IconButton, ConfirmModal, Loader,
 } from '../../components/ui'
@@ -87,7 +88,10 @@ function SpawnChart({ level, cfg, monsters }) {
 
 export default function VthConfigManagement({ showToast }) {
   const [cfg, setCfg] = useState(null)
-  const [baseline, setBaseline] = useState('')      // JSON đang lưu trên máy chủ
+  // Baseline = bản vừa nạp theo dạng xuất vthOut (kể cả mặc định) để mở
+  // trang không báo chưa lưu giả; fromStore cho biết máy chủ đã có bản lưu.
+  const snap = useDirtySnapshot((v) => JSON.stringify(vthOut(v)))
+  const baseline = snap.baseline
   const [updatedAt, setUpdatedAt] = useState(null)
   const [fromStore, setFromStore] = useState(false) // đã có bản lưu chưa
   const [tab, setTab] = useState('visual')
@@ -106,15 +110,16 @@ export default function VthConfigManagement({ showToast }) {
       const next = ok ? { ...values, levels: (values.levels || []).map(canonLevel) } : defaultVth()
       setCfg(next)
       setFromStore(!!ok)
-      setBaseline(ok ? JSON.stringify(vthOut(next)) : '')
+      snap.markLoaded(next)
       setUpdatedAt(ok ? (r.config.updatedAt || null) : null)
       setJsonDraft(null)
       setLvl((i) => Math.min(i, next.levels.length - 1))
     } catch (e) {
-      setCfg(defaultVth()); setFromStore(false); setBaseline(''); setJsonDraft(null)
+      const fallback = defaultVth()
+      setCfg(fallback); setFromStore(false); snap.markLoaded(fallback); setJsonDraft(null)
       showToast?.(e.message || 'Không đọc được cấu hình từ máy chủ', 'error')
     }
-  }, [showToast])
+  }, [showToast]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { load() }, [load])
 
@@ -124,7 +129,7 @@ export default function VthConfigManagement({ showToast }) {
   const jsonView = jsonDraft ?? outJson
 
   const errors = useMemo(() => (cfg ? validateVth(vthOut(cfg)) : []), [cfg])
-  const dirty = !!cfg && JSON.stringify(vthOut(cfg)) !== baseline
+  const dirty = snap.isDirty(cfg) || (jsonDraft != null && jsonDraft !== outJson)
   const c = useMemo(() => (cfg ? resolveCfg(cfg) : null), [cfg])
   const monsters = useMemo(() => (c ? Object.keys(c.monsters) : []), [c])
   const L = cfg?.levels?.[lvl]
@@ -168,7 +173,7 @@ export default function VthConfigManagement({ showToast }) {
     try {
       const out = vthOut(cfg)
       const r = await gameConfigStore.set(VTH_CONFIG_KEY, out)
-      setBaseline(JSON.stringify(out))
+      snap.markLoaded(cfg)
       setUpdatedAt(r?.config?.updatedAt || null)
       setFromStore(true)
       showToast?.('Đã lưu cấu hình. Game sẽ nạp bản mới khi mở lại.')
@@ -176,7 +181,7 @@ export default function VthConfigManagement({ showToast }) {
   }
   const revert = () => {
     setJsonDraft(null)
-    if (!baseline) { setCfg(defaultVth()); setLvl(0); showToast?.('Chưa có bản lưu, đã nạp cấu hình mặc định'); return }
+    if (!fromStore) { const d = defaultVth(); setCfg(d); snap.markLoaded(d); setLvl(0); showToast?.('Chưa có bản lưu, đã nạp cấu hình mặc định'); return }
     const saved = JSON.parse(baseline)
     setCfg({ ...saved, levels: (saved.levels || []).map(canonLevel) })
     setLvl((i) => Math.min(i, (saved.levels || []).length - 1))

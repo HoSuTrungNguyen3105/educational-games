@@ -707,8 +707,10 @@ export const leaderboardService = {
 
 export const statsService = {
   async get(days) { const q = days ? `?days=${encodeURIComponent(days)}` : ""; return apiFetch(`/api/stats${q}`); },
-  /** Thống kê tổng quan hệ thống cho đầu Dashboard (người dùng/lớp/bài học/hôm nay). */
+  /** Thống kê tổng quan theo phạm vi tài khoản cho đầu Dashboard. */
   async overview() { return apiFetch("/api/stats/overview"); },
+  /** Badge việc cần làm ở menu: đơn chờ + ticket chưa xong + thông báo chưa đọc. */
+  async todoCounts() { return apiFetch("/api/stats/todo-counts"); },
 };
 
 export const templateService = {
@@ -763,6 +765,7 @@ export const systemService = {
   async getConfig() { return apiFetch("/api/system/config"); },
   async saveConfig(patch) { return apiFetch("/api/system/config", { method: "PUT", body: patch }); },
   async logs(q = {}) { const p = new URLSearchParams(); for (const [k, v] of Object.entries(q)) if (v !== "" && v != null && v !== "all") p.set(k, v); return apiFetch(`/api/system/logs?${p}`, { _withPagination: true }); },
+  async dataQuality() { return apiFetch("/api/system/data-quality", { _retries: 0, timeoutMs: 60000 }); },
   async backup() { return downloadApiFile("/api/system/backup"); },
   async deleteData(scope, confirm) { return apiFetch("/api/system/danger/delete", { method: "POST", body: { scope, confirm }, _retries: 0, timeoutMs: 180000 }); },
   async publicConfig({ fresh = false } = {}) { return apiFetch("/api/public-config", fresh ? { _noCache: true } : {}); },

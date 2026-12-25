@@ -29,6 +29,7 @@ export const ADMIN_PAGE_IMPORTERS = {
   'admin-coins': () => import('./CoinManagement.jsx'),
   'admin-daily-tasks': () => import('./DailyTaskManagement.jsx'),
   'admin-chat': () => import('./TeacherChat.jsx'),
+  'admin-communication': () => import('./CommunicationCenterPage.jsx'),
   'admin-profile': () => import('./TeacherProfile.jsx'),
   'admin-classes': () => import('./ClassManagement.jsx'),
   'admin-class-tools': () => import('./class-tools/ClassToolsPage.jsx'),

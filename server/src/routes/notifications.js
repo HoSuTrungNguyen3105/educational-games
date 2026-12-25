@@ -154,6 +154,49 @@ router.post("/broadcast", authenticate, requireRoles("teacher", "admin"), async 
   }
 });
 
+// POST /api/notifications/broadcast/preview — xem trước số người nhận thật
+// theo đúng luật phạm vi (không gửi). Giáo viên lớp khác → 403 như gửi thật.
+router.post("/broadcast/preview", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
+  try {
+    sendSuccess(res, await broadcastService.previewBroadcast(req.user, req.body || {}));
+  } catch (e) {
+    return sendError(res, e.message || "Không xem trước được người nhận", e.status || 400);
+  }
+});
+
+// Nháp & mẫu thông báo — lưu thật, chỉ chủ sở hữu (kể cả admin không xem
+// nháp của người khác). Xoá nhiều = một request { ids: [...] }.
+router.get("/broadcast-drafts", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
+  try {
+    sendSuccess(res, await broadcastService.listBroadcastDrafts(req.user));
+  } catch (e) {
+    return sendError(res, e.message || "Không tải được nháp/mẫu", e.status || 400);
+  }
+});
+
+router.post("/broadcast-drafts", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
+  try {
+    sendSuccess(res, await broadcastService.saveBroadcastDraft(req.user, req.body || {}), "Đã lưu nháp/mẫu");
+  } catch (e) {
+    return sendError(res, e.message || "Lưu nháp/mẫu thất bại", e.status || 400);
+  }
+});
+
+router.delete("/broadcast-drafts/bulk", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
+  const parsed = parseBulkIds(req.body);
+  if (parsed.error) return sendError(res, parsed.error, 400);
+  const result = await runBulkDelete(parsed.ids, (id) => broadcastService.deleteBroadcastDraft(req.user, id));
+  sendSuccess(res, bulkResultPayload(result), "Đã xử lý xóa hàng loạt");
+});
+
+router.delete("/broadcast-drafts/:id", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
+  try {
+    sendSuccess(res, await broadcastService.deleteBroadcastDraft(req.user, req.params.id), "Đã xoá nháp/mẫu");
+  } catch (e) {
+    return sendError(res, e.message || "Xoá nháp/mẫu thất bại", e.status || 400);
+  }
+});
+
 // GET /api/notifications/broadcasts — lịch sử đã gửi (admin thấy tất cả,
 // giáo viên chỉ thấy lượt của mình).
 router.get("/broadcasts", authenticate, requireRoles("teacher", "admin"), async (req, res) => {

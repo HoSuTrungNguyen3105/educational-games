@@ -6,6 +6,7 @@
 //   GET  /api/system/config         cấu hình hệ thống (admin)
 //   PUT  /api/system/config         lưu cấu hình (whitelist + audit log)
 //   GET  /api/system/logs           nhật ký thao tác, có tìm kiếm/lọc/phân trang
+//   GET  /api/system/data-quality   báo cáo dữ liệu trùng/mồ côi (chỉ admin, chỉ đọc)
 //   POST /api/system/backup         tải JSON sao lưu (chỉ admin, không bí mật)
 //   POST /api/system/danger/delete  xoá dữ liệu theo phạm vi + gõ xác nhận (chỉ admin)
 //   GET  /api/system/public-config  banner bảo trì + tên site cho mọi client (không cần đăng nhập)
@@ -22,6 +23,7 @@ import * as systemConfig from "../services/systemConfigService.js";
 import * as auditService from "../services/auditService.js";
 import { storeThumbnail } from "../services/templateStorageService.js";
 import * as dataAdmin from "../services/dataAdminService.js";
+import { getDataQualityReport } from "../services/dataQualityService.js";
 
 const router = Router();
 router.use(authenticate);
@@ -111,6 +113,14 @@ router.put("/config", async (req, res, next) => {
 });
 
 // ── Vùng nguy hiểm: sao lưu + xoá dữ liệu (chỉ admin) ───────────────────
+// Báo cáo dữ liệu trùng/mồ côi — CHỈ admin, CHỈ đọc (không tự gộp/xoá).
+// Giáo viên/phụ huynh bị 403 ở đây kể cả khi có quyền settings.view.
+router.get("/data-quality", requireRoles("admin"), async (_req, res, next) => {
+  try {
+    sendSuccess(res, await getDataQualityReport());
+  } catch (e) { next(e); }
+});
+
 router.post("/backup", requireRoles("admin"), async (req, res, next) => {
   try {
     const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");

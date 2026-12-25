@@ -1,0 +1,159 @@
+
+/**
+ * metricsDefinitions — MỘT nguồn định nghĩa số liệu (thuần, không DB;
+ * metricsService lo phần truy vấn theo phạm vi tài khoản) cho Tổng quan, Kho trò
+ * chơi, Phân tích AI, Sổ liên lạc và badge việc cần làm ở menu quản trị.
+ *
+ * Quy ước chốt ở đây (UI chỉ hiển thị lại, không tự chế định nghĩa):
+ *  · "Trò chơi" = document trong collection `games` (kho quản trị), KHÔNG
+ *    gồm game offline có sẵn trong manifest của client.
+ *  · "Đã xuất bản" = status === "published" (games/lessons như nhau).
+ *  · "Ván đã chấm" (lượt chơi chuẩn để so giữa các trang) = phiếu
+ *    `results` có verified === true, toàn thời gian trừ khi ghi cửa sổ.
+ *    Sự kiện task_events GAME_PLAYED là tín hiệu hoạt động (gồm coop/
+ *    offline/ván chưa chấm) — chỉ dùng cho biểu đồ nhịp ngày, nhãn riêng.
+ *  · "Bài đã nộp" = submissions status === "SUBMITTED".
+ *  · "Điểm danh lớp" = collection `attendance` (present/late/absent);
+ *    dailyCheckin là điểm danh trong app, đếm riêng, không gọi lẫn.
+ *  · "Liên kết phụ huynh" = cặp (phụ huynh, học sinh) duy nhất, status
+ *    active (thiếu status = active như dữ liệu cũ), hai đầu còn tồn tại
+ *    đúng vai trò; bản paused/trùng/mồ côi không tính.
+ *  · "Ticket chờ xử lý" = status open/processing/pending (chưa done/closed).
+ *  · Mọi "hôm nay / 7 ngày / 14 ngày" tính theo ngày lịch Asia/Ho_Chi_Minh,
+ *    gồm hôm nay, không tính mốc tương lai.
+ *
+ * Phạm vi: admin = toàn hệ thống; giáo viên = số liệu hệ thống dạng tổng
+ * hợp ở Tổng quan/Phân tích AI (như trước) nhưng đơn/ticket ở badge chỉ
+ * lớp mình phụ trách / ticket được gán; phụ huynh = CHỈ con đã liên kết
+ * active, không bao giờ nhận tổng số hệ thống.
+ */
+
+export const METRIC_DEFINITIONS = {
+  games: "Trò chơi trong kho quản trị (collection games), không gồm game offline có sẵn.",
+  published: "status = published.",
+  verifiedPlays: "Ván đã được máy chủ chấm (results.verified = true), toàn thời gian nếu không ghi cửa sổ.",
+  playEvents: "Sự kiện GAME_PLAYED trong cửa sổ ngày (gồm coop/offline/ván chưa chấm) — tín hiệu hoạt động, có thể lệch số ván đã chấm.",
+  weeklyVerifiedPlays: "Ván đã chấm trong 7 ngày lịch gần nhất gồm hôm nay (giờ Việt Nam); phiếu cũ thiếu ngày không tính.",
+  accounts: "Tài khoản trong collection users; tổng gồm cả vai trò tuỳ chỉnh/không rõ vai trò.",
+  parentLinks: "Cặp phụ huynh–học sinh duy nhất đang active và còn tồn tại đúng vai trò.",
+  lessons: "Bài học trong collection lessons; tổng gồm cả bản nháp.",
+  attendanceToday: "Học sinh có mặt/đi muộn trong sổ điểm danh lớp hôm nay (giờ Việt Nam).",
+  appCheckinsToday: "Học sinh bấm điểm danh trong app hôm nay (dailyCheckin) — khác sổ điểm danh lớp.",
+  submissionsToday: "Bài giao đã nộp (SUBMITTED) trong hôm nay (giờ Việt Nam).",
+  leavePending: "Đơn xin nghỉ đang chờ duyệt trong phạm vi của tài khoản.",
+  supportOpen: "Ticket hỗ trợ chưa xong (open/processing/pending) trong phạm vi của tài khoản.",
+  notificationsUnread: "Thông báo chưa đọc của chính tài khoản đang đăng nhập.",
+  aiAccuracy: "Tỷ lệ câu đúng chung = tổng câu đúng / tổng câu đã ra, từ ván đã chấm toàn thời gian.",
+  dashboardAccuracy: "Trung bình độ chính xác của từng ván đã chấm trong cửa sổ ngày đang xem.",
+};
+
+const TZ_OFFSET_MS = 7 * 60 * 60 * 1000;
+const pad = (n) => String(n).padStart(2, "0");
+
+/** Ngày lịch VN (YYYY-MM-DD) của một mốc thời gian; sai/thiếu → null. */
+export function vnDayKey(value) {
+  if (value == null || value === "") return null;
+  const ms = value instanceof Date ? value.getTime() : new Date(String(value)).getTime();
+  if (!Number.isFinite(ms)) return null;
+  const t = new Date(ms + TZ_OFFSET_MS);
+  return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`;
+}
+
+/** Mốc nửa đêm VN của ngày chứa `now`, dịch thêm `offset` ngày (trả Date UTC). */
+export function vnDayStart(offset = 0, now = new Date()) {
+  const vn = new Date(now.getTime() + TZ_OFFSET_MS);
+  return new Date(Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth(), vn.getUTCDate() + offset) - TZ_OFFSET_MS);
+}
+
+export function vnDayKeyOffset(offset = 0, now = new Date()) {
+  return vnDayKey(vnDayStart(offset, now));
+}
+
+/** Đếm games theo trạng thái chuẩn. */
+export function countGames(games = []) {
+  const published = games.filter((g) => g?.status === "published").length;
+  const drafts = games.filter((g) => g?.status === "draft").length;
+  return { total: games.length, published, drafts, other: games.length - published - drafts };
+}
+
+/** Đếm tài khoản theo vai trò gốc + phần còn lại để tổng luôn khớp. */
+export function countAccounts(users = []) {
+  const byRole = { student: 0, teacher: 0, parent: 0, admin: 0 };
+  let otherRoles = 0;
+  for (const u of users) {
+    if (Object.prototype.hasOwnProperty.call(byRole, u?.role)) byRole[u.role] += 1;
+    else otherRoles += 1;
+  }
+  return { total: users.length, byRole, otherRoles };
+}
+
+export const userKeys = (u) => [u?.id, u?._id].filter((v) => v != null && String(v) !== "").map(String);
+
+/**
+ * Liên kết phụ huynh–học sinh HỢP LỆ: active (thiếu status = active),
+ * khử trùng theo cặp tài khoản thật (id/_id là một), bỏ bản mồ côi và
+ * bản nối sai vai trò. Trả danh sách cặp {parentId, studentId} đã chuẩn hoá
+ * về users.id để nơi gọi lọc tiếp theo phạm vi.
+ */
+export function validParentLinks(users = [], links = []) {
+  const byKey = new Map();
+  for (const u of users) for (const k of userKeys(u)) byKey.set(k, u);
+  const seen = new Set();
+  const out = [];
+  for (const link of links) {
+    const status = String(link?.status || "active").trim().toLowerCase();
+    if (status !== "active") continue;
+    const parent = byKey.get(String(link?.parentId ?? ""));
+    const student = byKey.get(String(link?.studentId ?? ""));
+    if (!parent || parent.role !== "parent" || !student || student.role !== "student") continue;
+    const key = `${parent.id}:${student.id}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ parentId: String(parent.id), studentId: String(student.id) });
+  }
+  return out;
+}
+
+/** Tóm tắt phiếu kết quả theo định nghĩa ván đã chấm dùng chung. */
+export function summarizeResults(results = []) {
+  const verified = results.filter((r) => r?.verified === true);
+  const players = new Set(
+    verified.map((r) => r.userId ?? r.playerId).filter((v) => v != null && String(v) !== "").map(String),
+  );
+  const acc = verified.filter((r) => typeof r.accuracy === "number");
+  const scores = verified.filter((r) => typeof r.score === "number");
+  return {
+    verified,
+    verifiedPlays: verified.length,
+    allResults: results.length,
+    unverifiedResults: results.length - verified.length,
+    players: players.size,
+    avgAccuracy: acc.length ? Math.round(acc.reduce((s, r) => s + r.accuracy, 0) / acc.length) : 0,
+    avgScore: scores.length ? Math.round(scores.reduce((s, r) => s + r.score, 0) / scores.length) : 0,
+  };
+}
+
+/** Bài đã nộp thật (SUBMITTED) trong [fromMs, toMs) theo submittedAt. */
+export function countSubmissionsInWindow(submissions = [], fromMs, toMs) {
+  return submissions.filter((s) => {
+    if (s?.status !== "SUBMITTED") return false;
+    const t = new Date(s.submittedAt || "").getTime();
+    return Number.isFinite(t) && t >= fromMs && t < toMs;
+  }).length;
+}
+
+/** Điểm danh lớp của một ngày: đếm học sinh duy nhất theo trạng thái. */
+export function summarizeAttendance(records = [], date) {
+  const byStatus = { present: new Set(), late: new Set(), absent: new Set() };
+  for (const r of records) {
+    if (r?.date !== date || !byStatus[r.status] || r.userId == null) continue;
+    byStatus[r.status].add(String(r.userId));
+  }
+  const present = byStatus.present.size;
+  const late = byStatus.late.size;
+  const absent = byStatus.absent.size;
+  return { date, present, late, absent, attended: present + late, recorded: present + late + absent };
+}
+
+/** Ticket còn chờ xử lý (chưa done/closed) — supportService dùng lại. */
+export const TICKET_OPEN_STATUSES = ["open", "processing", "pending"];

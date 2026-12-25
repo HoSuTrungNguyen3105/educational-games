@@ -48,7 +48,7 @@ export function GameCard({ game, onEdit, onResults, onDelete, onShare }) {
         <span>·</span>
         <span>{game.questionsCount} câu hỏi</span>
         <span>·</span>
-        <span>{game.playersCount} lượt chơi</span>
+        <span title="Ván đã được máy chủ chấm, toàn thời gian">{game.playersCount} ván đã chấm</span>
       </div>
       <hr className="dash-rule my-1" />
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -190,7 +190,7 @@ export default function TeacherDashboard({ user, onOpenLibrary, onCreate, onEdit
                   )}
                   {neverPlayedGames.length > 0 && (
                     <div>
-                      <h4 className="text-[10px] font-mono uppercase tracking-wider text-[#8A7C63] mb-2"><TrendingUp className="w-3 h-3 inline mr-1" /> Chưa ai chơi ({neverPlayedGames.length})</h4>
+                      <h4 className="text-[10px] font-mono uppercase tracking-wider text-[#8A7C63] mb-2"><TrendingUp className="w-3 h-3 inline mr-1" /> Chưa có ván đã chấm ({neverPlayedGames.length})</h4>
                       <ul className="space-y-1.5">
                         {neverPlayedGames.slice(0, 4).map(n => (
                           <li key={n.id} className="flex items-center justify-between gap-2 bg-paper rounded-xl px-3 py-2">
@@ -362,16 +362,21 @@ function AdminOverview() {
   }, []);
   if (!ov) return null;
 
+  const newStudents7d = ov.users.newByRoleLast7Days?.student ?? ov.users.newLast7Days;
   const tiles = [
-    { label: "Học sinh", value: ov.users.byRole.student, hint: `+${ov.users.newLast7Days} tài khoản mới 7 ngày` },
-    { label: "Giáo viên", value: ov.users.byRole.teacher, hint: `${ov.users.byRole.parent} phụ huynh · ${ov.parentLinks} liên kết` },
-    { label: "Lớp học", value: ov.classes.total, hint: `${ov.classes.active} đang hoạt động` },
-    { label: "Bài học", value: ov.content.lessons, hint: `${ov.users.total} tài khoản toàn hệ thống` },
-    { label: "Điểm danh hôm nay", value: ov.today.checkins, hint: `${ov.today.submissions} bài đã nộp hôm nay` },
+    { label: "Học sinh", value: ov.users.byRole.student, hint: `+${newStudents7d} học sinh mới 7 ngày · +${ov.users.newLast7Days} tài khoản mọi vai trò` },
+    { label: "Giáo viên", value: ov.users.byRole.teacher, hint: `${ov.users.byRole.parent} phụ huynh · ${ov.parentLinks} liên kết đang hoạt động` },
+    { label: "Lớp học", value: ov.classes.total, hint: `${ov.classes.active} đang hoạt động${ov.classes.archived ? ` · ${ov.classes.archived} đã lưu trữ` : ""}` },
+    { label: "Bài học", value: ov.content.lessons, hint: `${ov.content.lessonsPublished ?? 0} đã xuất bản · ${ov.users.total} tài khoản${ov.users.otherRoles ? ` (gồm ${ov.users.otherRoles} vai trò khác)` : ""}` },
+    {
+      label: "Điểm danh lớp hôm nay",
+      value: ov.today.attendance?.attended ?? ov.today.checkins,
+      hint: `${ov.today.attendance?.absent ?? 0} vắng · ${ov.today.appCheckins ?? 0} điểm danh trong app · ${ov.today.submissions} bài đã nộp`,
+    },
     {
       label: "Cần chú ý",
       value: ov.attention.openSupportTickets + ov.attention.studentsWithoutClass,
-      hint: `${ov.attention.openSupportTickets} ticket hỗ trợ mở · ${ov.attention.studentsWithoutClass} học sinh chưa có lớp`,
+      hint: `${ov.attention.openSupportTickets} ticket chưa xong · ${ov.attention.studentsWithoutClass} học sinh chưa có lớp dùng được`,
       alert: ov.attention.openSupportTickets + ov.attention.studentsWithoutClass > 0,
     },
   ];
@@ -380,6 +385,10 @@ function AdminOverview() {
 
   return (
     <div className="space-y-3">
+      <p className="text-[10px] sm:text-[11px] font-mono text-[#B7A987] leading-relaxed">
+        Số tổng hợp toàn hệ thống (ticket cần chú ý theo phạm vi tài khoản) · hôm nay/7 ngày theo ngày lịch Việt Nam ·
+        liên kết chỉ tính cặp đang hoạt động · điểm danh lớp khác điểm danh trong app.
+      </p>
       <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
         {tiles.map((t) => (
           <div key={t.label} className={`note-card p-3 sm:p-4 ${t.alert ? "border-l-4 border-l-gold" : ""}`}>
@@ -391,7 +400,7 @@ function AdminOverview() {
       </div>
       <div className="grid lg:grid-cols-2 gap-3">
         <div className="note-card p-3 sm:p-4">
-          <p className="text-xs font-semibold text-ink mb-2">Sĩ số lớp đông nhất</p>
+          <p className="text-xs font-semibold text-ink mb-2">Sĩ số lớp đông nhất <span className="font-mono font-normal text-[#B7A987]">(lớp chưa lưu trữ)</span></p>
           {ov.classes.topBySize.length === 0 ? (
             <p className="text-xs text-[#8A7C63]">Chưa có lớp học nào.</p>
           ) : (
@@ -410,7 +419,7 @@ function AdminOverview() {
         </div>
         <div className="note-card p-3 sm:p-4">
           <p className="text-xs font-semibold text-ink mb-2">
-            Tài khoản mới 14 ngày <span className="font-mono font-normal text-[#B7A987]">(+{ov.users.newLast30Days} trong 30 ngày)</span>
+            Tài khoản mới 14 ngày, mọi vai trò <span className="font-mono font-normal text-[#B7A987]">(+{ov.users.newLast30Days} trong 30 ngày)</span>
           </p>
           <div className="flex items-end gap-1 h-16">
             {ov.signups14d.map((d) => (
@@ -474,20 +483,20 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
           icon={<Activity className="w-5 h-5" />}
           actions={<RangePicker days={days} onChange={onDays} />}
           footer={<ChartLegend items={[
-            { label: "Lượt chơi", value: s.plays.reduce((a, b) => a + b, 0), color: seriesColor(0) },
+            { label: "Sự kiện chơi", value: s.plays.reduce((a, b) => a + b, 0), color: seriesColor(0) },
             { label: "Học sinh hoạt động", value: `cao nhất ${Math.max(0, ...s.activeStudents)} bạn`, color: seriesColor(1) },
           ]} />}
-          caption={`Cửa sổ ${windowNote} · tính từ sự kiện chơi game và tiến độ nhiệm vụ ngày, không tính phiếu kết quả cũ thiếu mốc thời gian.`}
+          caption={`Cửa sổ ${windowNote} (ngày Việt Nam) · sự kiện GAME_PLAYED gồm coop/offline và tiến độ nhiệm vụ ngày — khác số ván đã chấm ở Kho trò chơi/Phân tích AI.`}
         >
           <TrendChart
             labels={labels}
             series={[
-              { name: "Lượt chơi", values: s.plays },
+              { name: "Sự kiện chơi", values: s.plays },
               { name: "Học sinh hoạt động", values: s.activeStudents },
             ]}
-            format={(v) => `${v} lượt`}
-            empty="Chưa có lượt chơi nào trong khoảng ngày này."
-            ariaLabel="Lượt chơi và số học sinh hoạt động theo ngày"
+            format={(v) => `${v} sự kiện`}
+            empty="Chưa có sự kiện chơi nào trong khoảng ngày này."
+            ariaLabel="Sự kiện chơi và số học sinh hoạt động theo ngày"
           />
         </ChartCard>
 
@@ -495,7 +504,7 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
           title="Thư viện trò chơi"
           icon={<ChartPie className="w-5 h-5" />}
           footer={<ChartLegend items={statusSlices.map((x, i) => ({ label: x.name, value: x.value, color: seriesColor(i) }))} />}
-          caption={`${stats.totals.games} trò chơi · ${stats.totals.published || 0} đã xuất bản · ${stats.totals.students} học sinh trong hệ thống · ${stats.totals.players} bạn từng chơi.`}
+          caption={`${stats.totals.games} trò chơi trong kho quản trị (không gồm game offline có sẵn) · ${stats.totals.published || 0} đã xuất bản · ${stats.totals.students} học sinh · ${stats.totals.players} bạn có ván đã chấm.`}
         >
           <DonutChart
             slices={statusSlices}
@@ -528,19 +537,19 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
         </ChartCard>
 
         <ChartCard
-          title="Trò chơi được chơi nhiều nhất"
+          title="Trò chơi nhiều ván đã chấm nhất"
           icon={<Gamepad2 className="w-5 h-5" />}
           footer={<TopGameActions games={stats.topGames} onResults={onResults} onLive={onLive} />}
-          caption="Toàn thời gian · tính cả phiếu kết quả lẫn sự kiện chơi game."
+          caption="Toàn thời gian · chỉ ván đã được máy chủ chấm, khớp thẻ game ở Kho trò chơi."
         >
           <BarsChart
             labels={s.topGames.labels}
-            series={[{ name: "Lượt chơi", values: s.topGames.values }]}
+            series={[{ name: "Ván đã chấm", values: s.topGames.values }]}
             horizontal
             height={Math.max(160, s.topGames.labels.length * 30)}
-            format={(v) => `${v} lượt`}
-            empty="Chưa có trò chơi nào được chơi."
-            ariaLabel="Xếp hạng trò chơi theo lượt chơi"
+            format={(v) => `${v} ván`}
+            empty="Chưa có ván đã chấm nào."
+            ariaLabel="Xếp hạng trò chơi theo ván đã chấm"
           />
         </ChartCard>
       </div>
@@ -569,7 +578,7 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
         <ChartCard
           title="Độ chính xác theo môn"
           icon={<Target className="w-5 h-5" />}
-          caption="Chỉ tính phiếu kết quả khớp được với trò chơi trong thư viện; môn trống cột là chưa có dữ liệu."
+          caption="TB độ chính xác từng ván đã chấm khớp được với trò chơi trong kho; môn trống cột là chưa có dữ liệu. Khác tỷ lệ câu đúng chung ở Phân tích AI."
         >
           <BarsChart
             labels={s.subjects.labels}
@@ -588,7 +597,7 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
         <ChartCard
           title="Phân bố độ chính xác"
           icon={<IconChart className="w-5 h-5" />}
-          caption={`${stats.meta?.sources?.results ?? 0} phiếu kết quả · cột dồn về phía phải nghĩa là lớp làm chắc bài hơn.`}
+          caption={`${stats.meta?.sources?.results ?? 0} ván đã chấm toàn thời gian · cột dồn về phía phải nghĩa là lớp làm chắc bài hơn.`}
         >
           <BarsChart
             labels={s.accuracyBands.map((b) => b.label)}
@@ -603,15 +612,15 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
         <ChartCard
           title="Ngày nào lớp năng nổ"
           icon={<CalendarCheck className="w-5 h-5" />}
-          caption={`Trung bình lượt chơi mỗi thứ trong ${windowNote}.`}
+          caption={`Trung bình sự kiện chơi mỗi thứ trong ${windowNote}.`}
         >
           <BarsChart
             labels={s.weekday.map((w) => w.label)}
-            series={[{ name: "Lượt chơi TB/ngày", values: s.weekday.map((w) => w.avg) }]}
+            series={[{ name: "Sự kiện chơi TB/ngày", values: s.weekday.map((w) => w.avg) }]}
             height={200}
-            format={(v) => `${v} lượt/ngày`}
+            format={(v) => `${v} sự kiện/ngày`}
             empty="Chưa đủ dữ liệu ngày để tính nhịp trong tuần."
-            ariaLabel="Lượt chơi trung bình theo thứ trong tuần"
+            ariaLabel="Sự kiện chơi trung bình theo thứ trong tuần"
           />
         </ChartCard>
       </div>
@@ -622,7 +631,7 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
           title="Tiến độ giao đề"
           icon={<Ticket className="w-5 h-5" />}
           footer={<ChartLegend items={[{ label: "Đã nộp" }, { label: "Đã chấm" }]} />}
-          caption="6 giao đề gần đây nhất · điểm TB của phần đã chấm hiển thị trong tooltip từng cột."
+          caption="6 giao đề gần đây nhất · đã nộp = SUBMITTED, đã chấm = bài đã nộp có điểm (kể cả 0); điểm TB trong tooltip."
         >
           <BarsChart
             labels={s.assignments.labels}
@@ -645,9 +654,9 @@ function TopPlayers({ data }) {
   const medals = [<Medal className="w-5 h-5 text-amber-400" />, <Medal className="w-5 h-5 text-gray-400" />, <Medal className="w-5 h-5 text-orange-400" />];
   return (
     <section className="note-card p-4 sm:p-5">
-      <h2 className="font-display text-lg sm:text-xl text-ink mb-4 sm:mb-5"><Trophy className="w-5 h-5 inline mr-2 text-amber-500" /> Học sinh xuất sắc</h2>
+      <h2 className="font-display text-lg sm:text-xl text-ink mb-4 sm:mb-5"><Trophy className="w-5 h-5 inline mr-2 text-amber-500" /> Học sinh xuất sắc <span className="text-[11px] font-mono font-normal text-[#B7A987]">theo ván đã chấm, toàn thời gian</span></h2>
       {!data || data.length === 0 ? (
-        <p className="text-sm text-[#8A7C63]">Chưa có lượt chơi nào để xếp hạng.</p>
+        <p className="text-sm text-[#8A7C63]">Chưa có ván đã chấm nào để xếp hạng.</p>
       ) : (
         <div className="space-y-2">
           {data.map((p, i) => (
@@ -676,7 +685,7 @@ function TopGameActions({ games, onResults, onLive }) {
       {list.map((g) => (
         <div key={g.id} className="flex items-center gap-2 text-xs sm:text-sm">
           <span className="flex-1 min-w-0 font-body text-ink truncate">{g.name}</span>
-          <span className="font-mono text-[10px] sm:text-xs text-[#8A7C63] shrink-0">{g.playedCount} lượt</span>
+          <span className="font-mono text-[10px] sm:text-xs text-[#8A7C63] shrink-0">{g.playedCount} ván đã chấm</span>
           <button onClick={() => onResults(g.id)} className="text-ticket font-semibold hover:underline shrink-0">Kết quả</button>
           {g.status === "published" && (
             <button onClick={() => onLive(g)} className="text-teal font-semibold hover:underline shrink-0">Phát <IconCast className="w-3 h-3 inline ml-0.5" /></button>
