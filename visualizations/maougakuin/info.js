@@ -67,7 +67,7 @@
         var head = grid.previousElementSibling;
         if (head && head.classList.contains('vol-h')) head.hidden = !any;
       });
-      if (count) count.textContent = 'Hiển thị ' + shown + ' / ' + cards.length + ' phép.';
+      if (count) count.textContent = 'Hiển thị ' + shown + ' / ' + cards.length + ' ' + (root.getAttribute('data-spell-noun') || 'phép') + '.';
       if (empty) empty.hidden = shown > 0;
     }
     if (search) search.addEventListener('input', applySpell);
