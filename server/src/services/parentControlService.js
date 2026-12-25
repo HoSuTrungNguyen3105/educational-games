@@ -1,6 +1,6 @@
 import { getCollection } from "../db.js";
 import { uid } from "../utils/id.js";
-import { httpError } from "../utils/httpError.js";
+import { httpError } from "../utils/response.js";
 
 // ── Giới hạn giờ chơi do phụ huynh đặt (Nguyên giao 2026-12-11) ─────────
 // Mỗi học sinh có tối đa MỘT bản ghi `parentControls` (bố/mẹ nào đã liên kết

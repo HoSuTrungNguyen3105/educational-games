@@ -31,7 +31,7 @@ function linkCode() {
   return String(Math.floor(100000 + Math.random() * 900000));
 }
 
-import { httpError } from "../utils/httpError.js";
+import { httpError } from "../utils/response.js";
 
 // ── Mã liên kết ───────────────────────────────────────────────────────────
 

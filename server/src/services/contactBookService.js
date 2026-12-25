@@ -7,7 +7,7 @@
 
 import { getCollection } from "../db.js";
 import { uid } from "../utils/id.js";
-import { httpError } from "../utils/httpError.js";
+import { httpError } from "../utils/response.js";
 import * as attendanceService from "./attendanceService.js";
 import * as notificationService from "./notificationService.js";
 

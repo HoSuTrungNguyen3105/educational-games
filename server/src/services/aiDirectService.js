@@ -41,7 +41,7 @@ import {
 import { recordChatLog } from "./aiChatLogService.js";
 import { getEffectiveGroqModel } from "./aiModelConfig.js";
 import { config } from "../config.js";
-import { clientIp as clientIpOf } from "../utils/clientIp.js";
+import { clientIp as clientIpOf } from "../utils/response.js";
 
 // ─────────────────── Chọn gateway suy luận ───────────────────
 // Hai gateway CÙNG giao diện (complete/completeJson): Ollama (đường trực tiếp

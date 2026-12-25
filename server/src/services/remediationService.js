@@ -29,7 +29,7 @@ import { createAssignment } from "./assignmentService.js";
 import { create as createBankQuestion } from "./questionBankService.js";
 import { createNotification } from "./notificationService.js";
 import { createReminder } from "./reminderService.js";
-import { httpError } from "../utils/httpError.js";
+import { httpError } from "../utils/response.js";
 
 /** Số câu tối đa trong một gói — bài luyện ngắn 5–10 phút. */
 export const MAX_PACK_QUESTIONS = 10;

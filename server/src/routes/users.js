@@ -8,11 +8,11 @@ import { getCheckinStatus, performCheckin } from "../services/checkinService.js"
 import * as petService from "../services/petService.js";
 import * as petCatalog from "../services/petCatalog.js";
 import { sendSuccess, sendCreated, sendNoContent, sendError, buildPagination } from "../utils/response.js";
-import { respondWithRange } from "../utils/rangeList.js";
+import { respondWithRange } from "../utils/response.js";
 import { matchesFolded } from "../utils/textFold.js";
 import { record as audit, AUDIT } from "../services/auditService.js";
 import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
-import { parseBulkUpdate, runBulkUpdate, bulkUpdatePayload } from "../utils/bulkUpdate.js";
+import { parseBulkUpdate, runBulkUpdate, bulkUpdatePayload } from "../utils/bulkDelete.js";
 
 const router = Router();
 

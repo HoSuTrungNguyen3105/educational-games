@@ -25,7 +25,7 @@ export const REPORT_REASONS = [
 
 export const REPORT_STATUSES = ["open", "resolved"];
 
-import { httpError } from "../utils/httpError.js";
+import { httpError } from "../utils/response.js";
 
 export async function createReport({ reporterId, reportedId, reason, note }) {
   if (!reportedId) throw httpError("Thiếu người bị báo cáo", 400);

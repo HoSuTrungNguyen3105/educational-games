@@ -246,7 +246,7 @@ export async function processTaskEvent(userId, { eventId, type, gameId, metadata
     (async () => {
       const daily = await getUserTaskProgress(userId, "DAILY");
       if (daily.length && daily.every((t) => t.completed)) {
-        const { notifyParentsDailyTasksDone } = await import("./parentNotifyService.js");
+        const { notifyParentsDailyTasksDone } = await import("./notificationService.js");
         await notifyParentsDailyTasksDone(userId);
       }
     })().catch((e) => console.error("[parent-notify] daily tasks done failed:", e.message));

@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendError, buildPagination } from "../utils/response.js";
-import { parseRange, sliceRange } from "../utils/rangeList.js";
+import { parseRange, sliceRange } from "../utils/response.js";
 import { matchesFolded } from "../utils/textFold.js";
 import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 import {

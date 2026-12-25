@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { sendSuccess } from "../utils/response.js";
-import { respondWithRange } from "../utils/rangeList.js";
+import { respondWithRange } from "../utils/response.js";
 import { getDailyTasks } from "../services/dailyTaskService.js";
 
 const router = Router();

@@ -13,7 +13,7 @@ import {
   updatePermission,
 } from "../services/permissionService.js";
 import { sendSuccess, sendCreated, sendNoContent, sendError, buildPagination } from "../utils/response.js";
-import { respondWithRange, respondWithPagedRange } from "../utils/rangeList.js";
+import { respondWithRange, respondWithPagedRange } from "../utils/response.js";
 import { record as audit, AUDIT } from "../services/auditService.js";
 import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 

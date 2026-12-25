@@ -9,7 +9,7 @@
 import crypto from "node:crypto";
 import { getCollection } from "../db.js";
 import { createUser, findByUsername } from "./authService.js";
-import { httpError } from "../utils/httpError.js";
+import { httpError } from "../utils/response.js";
 
 export const IMPORT_MAX_ROWS = 500;
 const ROLES = new Set(["student", "teacher", "parent", "admin"]);

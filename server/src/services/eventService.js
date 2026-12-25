@@ -42,7 +42,7 @@
 // lỗi → xoá lại dòng sổ (để lần sau thử lại) và ghi log rõ ràng.
 import { getCollection } from "../db.js";
 import { gradeForAgeCode } from "../config/ageCodes.js";
-import { httpError } from "../utils/httpError.js";
+import { httpError } from "../utils/response.js";
 import { uid } from "../utils/id.js";
 
 export const QUEST_TYPES = ["plays", "topic_plays", "xp"];

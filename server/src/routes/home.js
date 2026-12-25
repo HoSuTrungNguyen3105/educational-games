@@ -13,7 +13,7 @@ import { getUserTaskProgress } from "../services/taskEngineService.js";
 import { getActiveEventsForStudent } from "../services/eventService.js";
 import { getCheckinStatus } from "../services/checkinService.js";
 import { getDueReminders } from "../services/reminderService.js";
-import { getAllPlantTypes } from "../services/plantTypeService.js";
+import { getAllPlantTypes } from "../services/gardenService.js";
 import * as gameService from "../services/gameService.js";
 import { getBlockedSubjects } from "../services/parentControlService.js";
 

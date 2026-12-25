@@ -4,7 +4,7 @@ import * as bankService from "../services/questionBankService.js";
 import * as setService from "../services/questionSetService.js";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendError, buildPagination } from "../utils/response.js";
-import { respondWithRange } from "../utils/rangeList.js";
+import { respondWithRange } from "../utils/response.js";
 
 const router = Router();
 

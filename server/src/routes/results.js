@@ -2,7 +2,7 @@ import { Router } from "express";
 import * as resultService from "../services/resultService.js";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendCreated, sendError, buildPagination } from "../utils/response.js";
-import { respondWithRange } from "../utils/rangeList.js";
+import { respondWithRange } from "../utils/response.js";
 
 const router = Router();
 

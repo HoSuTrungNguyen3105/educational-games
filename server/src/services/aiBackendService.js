@@ -36,8 +36,8 @@ import { callAiDirect } from "./aiDirectService.js";
 import { ollamaHealth } from "./aiOllamaGateway.js";
 import { groqHealth } from "./aiGroqGateway.js";
 import { getEffectiveGroqModel, GROQ_MODELS } from "./aiModelConfig.js";
-import { getAiInferenceStatus } from "./aiInferenceStatus.js";
-import { clientIp } from "../utils/clientIp.js";
+import { getAiInferenceStatus } from "./aiBackendError.js";
+import { clientIp } from "../utils/response.js";
 
 export { AiBackendError };
 export { getAiInferenceStatus };

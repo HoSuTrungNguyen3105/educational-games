@@ -16,7 +16,7 @@ const COLLECTION = "scheduleEntries";
 import { uid } from "../utils/id.js";
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-import { httpError } from "../utils/httpError.js";
+import { httpError } from "../utils/response.js";
 
 function cleanEntry(data = {}) {
   const title = String(data.title || "").trim();

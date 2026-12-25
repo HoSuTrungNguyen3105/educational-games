@@ -2,9 +2,9 @@ import { Router } from "express";
 import * as lessonService from "../services/lessonService.js";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendCreated, sendError, buildPagination } from "../utils/response.js";
-import { respondWithPagedRange } from "../utils/rangeList.js";
+import { respondWithPagedRange } from "../utils/response.js";
 import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
-import { parseBulkUpdate, runBulkUpdate, bulkUpdatePayload } from "../utils/bulkUpdate.js";
+import { parseBulkUpdate, runBulkUpdate, bulkUpdatePayload } from "../utils/bulkDelete.js";
 import { getDb } from "../db.js";
 import { seedCoreLessons } from "../services/lessonSeed.js";
 

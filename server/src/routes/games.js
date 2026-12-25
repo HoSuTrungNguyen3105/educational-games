@@ -5,9 +5,9 @@ import * as gameVersionService from "../services/gameVersionService.js";
 import { authenticate, optionalAuth, requireRoles } from "../middleware/auth.js";
 import { getBlockedSubjects } from "../services/parentControlService.js";
 import { sendSuccess, sendCreated, sendNoContent, sendError, buildPagination } from "../utils/response.js";
-import { parseRange, sliceRange, sendRangedList } from "../utils/rangeList.js";
+import { parseRange, sliceRange, sendRangedList } from "../utils/response.js";
 import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
-import { parseBulkUpdate, runBulkUpdate, bulkUpdatePayload } from "../utils/bulkUpdate.js";
+import { parseBulkUpdate, runBulkUpdate, bulkUpdatePayload } from "../utils/bulkDelete.js";
 import { record as audit, AUDIT } from "../services/auditService.js";
 import { isAnswerCorrect } from "../lib/gradeAnswer.js";
 

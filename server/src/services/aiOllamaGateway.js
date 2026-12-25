@@ -13,7 +13,7 @@
 
 import { config } from "../config.js";
 import { AiBackendError } from "./aiBackendError.js";
-import { recordAiInferenceSuccess, recordAiInferenceError } from "./aiInferenceStatus.js";
+import { recordAiInferenceSuccess, recordAiInferenceError } from "./aiBackendError.js";
 
 const PROVIDER_NAME = "ollama-cloud";
 

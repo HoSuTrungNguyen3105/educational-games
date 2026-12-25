@@ -6,7 +6,7 @@ import { fileURLToPath } from "url";
 import path from "path";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendError, buildPagination } from "../utils/response.js";
-import { parseRange, sliceRange, sendRangedList } from "../utils/rangeList.js";
+import { parseRange, sliceRange, sendRangedList } from "../utils/response.js";
 import {
   canAccessImage,
   claimUnownedImages,

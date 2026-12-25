@@ -2,10 +2,10 @@ import { Router } from "express";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 import * as notificationService from "../services/notificationService.js";
 import * as broadcastService from "../services/broadcastService.js";
-import * as scheduledBroadcastService from "../services/scheduledBroadcastService.js";
-import * as userDeviceService from "../services/userDeviceService.js";
+import * as scheduledBroadcastService from "../services/broadcastService.js";
+import * as userDeviceService from "../services/fcmService.js";
 import { sendSuccess, sendError, buildPagination } from "../utils/response.js";
-import { respondWithRange } from "../utils/rangeList.js";
+import { respondWithRange } from "../utils/response.js";
 import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 
 const router = Router();

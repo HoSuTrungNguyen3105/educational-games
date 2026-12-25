@@ -1,6 +1,6 @@
 import { getCollection } from "../db.js";
 import { ObjectId } from "mongodb";
-import { escapeRegex as escapeRegExp } from "../utils/escapeRegex.js";
+import { escapeRegex as escapeRegExp } from "../utils/textFold.js";
 
 export const genCode = () => Math.random().toString(36).slice(2, 9).toUpperCase().slice(0, 8);
 

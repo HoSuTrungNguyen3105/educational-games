@@ -16,7 +16,7 @@
  * quyền cơ bản `profile`.
  */
 import { Router } from "express";
-import { parseBulkUpdate, runBulkUpdate, bulkUpdatePayload } from "../utils/bulkUpdate.js";
+import { parseBulkUpdate, runBulkUpdate, bulkUpdatePayload } from "../utils/bulkDelete.js";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 import {
   createTicket,
@@ -34,7 +34,7 @@ import {
 } from "../services/reportService.js";
 import { getRolePermissionsCached } from "../services/permissionService.js";
 import { sendSuccess, sendCreated, sendError } from "../utils/response.js";
-import { respondWithRange } from "../utils/rangeList.js";
+import { respondWithRange } from "../utils/response.js";
 import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 
 const router = Router();
