@@ -46,4 +46,31 @@
     if (search) search.addEventListener('input', apply);
     apply();
   });
+  document.querySelectorAll('[data-spell-root]').forEach(function (root) {
+    var search = root.querySelector('[data-spell-search]');
+    var cards = root.querySelectorAll('.spell-card');
+    var count = root.querySelector('[data-spell-count]');
+    var empty = root.querySelector('[data-spell-empty]');
+    function fold(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); }
+    function applySpell() {
+      var q = fold(search ? search.value.trim() : '');
+      var shown = 0;
+      cards.forEach(function (el) {
+        var hay = fold((el.getAttribute('data-search') || '') + ' ' + el.textContent);
+        var ok = !q || hay.indexOf(q) !== -1;
+        el.hidden = !ok;
+        if (ok) shown += 1;
+      });
+      root.querySelectorAll('.spell-grid').forEach(function (grid) {
+        var any = grid.querySelector('.spell-card:not([hidden])');
+        grid.hidden = !any;
+        var head = grid.previousElementSibling;
+        if (head && head.classList.contains('vol-h')) head.hidden = !any;
+      });
+      if (count) count.textContent = 'Hiển thị ' + shown + ' / ' + cards.length + ' phép.';
+      if (empty) empty.hidden = shown > 0;
+    }
+    if (search) search.addEventListener('input', applySpell);
+    applySpell();
+  });
 })();

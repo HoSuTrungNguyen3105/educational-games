@@ -3,20 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Học Viện Ma Vương — Maou Gakuin no Futekigousha II</title>
-<meta name="description" content="Trang giới thiệu tiếng Việt: cốt truyện từng mùa anime, tóm tắt light novel từ tập 7, nhân vật, ma pháp và vũ khí Maou Gakuin.">
+<title>Học Viện Ma Vương — Maou Gakuin no Futekigousha</title>
+<meta name="description" content="Trang tổng hợp tiếng Việt về Maou Gakuin: giới thiệu tác phẩm, tóm tắt cốt truyện các mùa anime và light novel, nhân vật, ma pháp và vũ khí.">
 <meta property="og:image" content="https://maohgakuin.com/ogp.jpg?ver6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
   :root { --bg:#0d0a18; --panel:#1a1430; --line:#3a2f55; --text:#f3eefb; --muted:#b9aed0; --accent:#c79bff; --gold:#e2b95a; }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; scroll-padding-top: 64px; }
-  body { margin:0; background:var(--bg); color:var(--text); font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif; line-height:1.8; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif; line-height:1.8; }
   img { max-width:100%; height:auto; display:block; }
   a { color:inherit; text-decoration:none; }
   ul { list-style:none; margin:0; padding:0; }
   .wrap { max-width:1000px; margin:0 auto; padding:0 20px; }
   section { padding:72px 0; }
-  h2.sec { font-size:clamp(26px,4vw,38px); letter-spacing:.12em; margin:0 0 32px; text-align:center; color:var(--accent); font-weight:700; }
+  h2.sec { font-family:"Playfair Display","Be Vietnam Pro",serif; font-size:clamp(26px,4vw,38px); letter-spacing:.12em; margin:0 0 32px; text-align:center; color:var(--accent); font-weight:700; }
 
   /* Header */
   header.gh { position:fixed; top:0; left:0; right:0; z-index:50; background:rgba(13,10,24,.9); backdrop-filter:blur(6px); border-bottom:1px solid var(--line); }
@@ -25,7 +28,7 @@
   .gh nav ul { display:flex; flex-wrap:wrap; gap:4px 18px; font-size:13px; justify-content:center; }
   .gh nav a:hover { color:var(--accent); }
   .gh .x { font-weight:700; border:1px solid var(--muted); border-radius:50%; width:30px; height:30px; display:grid; place-items:center; font-size:13px; }
-  .menu-btn { display:none; background:none; border:1px solid var(--muted); color:var(--text); padding:4px 10px; border-radius:4px; }
+  .menu-btn { font-family:inherit; display:none; background:none; border:1px solid var(--muted); color:var(--text); padding:4px 10px; border-radius:4px; }
   @media (max-width:900px) {
     .menu-btn { display:block; }
     .gh nav { display:none; position:absolute; top:100%; left:0; right:0; background:var(--bg); padding:12px 20px; border-bottom:1px solid var(--line); }
@@ -37,8 +40,8 @@
   .mv { position:relative; min-height:100vh; display:flex; align-items:flex-end; justify-content:center; background:#000 url("https://maohgakuin.com/assets/img/img_main_fix.jpg") center / cover no-repeat; padding-top:60px; }
   .mv::after { content:""; position:absolute; inset:0; background:linear-gradient(transparent 55%, var(--bg) 100%); }
   .mv-inner { position:relative; z-index:2; text-align:center; padding:0 20px 56px; }
-  .mv h1 { margin:0 0 16px; font-size:clamp(30px,6vw,64px); letter-spacing:.08em; text-shadow:0 0 18px #7a1fd1, 0 2px 8px #000; font-family:"Yu Mincho","Hiragino Mincho ProN",serif; font-weight:900; }
-  .mv .onair img { margin:0 auto; max-width:420px; }
+  .mv h1 { margin:0 0 16px; font-size:clamp(30px,6vw,64px); letter-spacing:.08em; text-shadow:0 0 18px #7a1fd1, 0 2px 8px #000; font-family:"Playfair Display","Be Vietnam Pro",serif; font-weight:900; }
+  .mv .sub { color:#e7e0ff; max-width:760px; margin:0 auto; text-shadow:0 2px 10px #000; } .mv .cta { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:22px; } .mv .cta a { border:1px solid var(--accent); border-radius:999px; padding:9px 20px; background:rgba(13,10,24,.72); font-weight:700; }
   .banners { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; padding:32px 0 0; }
 
   /* News */
@@ -70,7 +73,7 @@
 
   /* Tabs */
   .tabs { display:flex; justify-content:center; gap:8px; margin-bottom:28px; }
-  .tabs button { background:var(--panel); color:var(--muted); border:1px solid var(--line); padding:8px 28px; cursor:pointer; font-size:15px; }
+  .tabs button { font-family:inherit; background:var(--panel); color:var(--muted); border:1px solid var(--line); padding:8px 28px; cursor:pointer; font-size:15px; }
   .tabs button.on { background:var(--accent); color:#1a0d33; font-weight:700; border-color:var(--accent); }
   .tabpane { display:none; } .tabpane.on { display:block; }
 
@@ -99,7 +102,7 @@
   .chara-view .cv { color:var(--gold); margin:0 0 12px; }
   .chara-view p.desc { margin:0; font-size:14px; }
   .thumbs { display:grid; grid-template-columns:repeat(auto-fill,minmax(72px,1fr)); gap:8px; margin-top:20px; }
-  .thumbs button { padding:0; border:2px solid transparent; background:var(--panel); cursor:pointer; opacity:.6; }
+  .thumbs button { font-family:inherit; padding:0; border:2px solid transparent; background:var(--panel); cursor:pointer; opacity:.6; }
   .thumbs button.on { border-color:var(--accent); opacity:1; }
   @media (max-width:700px) { .chara-view { grid-template-columns:1fr; } }
 
@@ -135,17 +138,10 @@
     <nav id="gnav">
       <ul>
         <li><a href="#top">TOP</a></li>
-        <li><a href="#news">NEWS</a></li>
-        <li><a href="#onair">ON AIR</a></li>
         <li><a href="#intro">INTRODUCTION</a></li>
-        <li><a href="#story">STORY</a></li>
         <li><a href="#summary">TÓM TẮT</a></li>
         <li><a href="#staff">STAFF&amp;CAST</a></li>
         <li><a href="#character">CHARACTER</a></li>
-        <li><a href="#music">MUSIC</a></li>
-        <li><a href="https://maohgakuin.com/bddvd/">Blu-ray &amp; DVD</a></li>
-        <li><a href="#movie">MOVIE</a></li>
-        <li><a href="https://maohgakuin.com/radio/">RADIO</a></li>
         <li><a href="#special">SPECIAL</a></li>
         <li><a href="light-novel.html">LIGHT NOVEL</a></li>
         <li><a href="magic.html">MAGIC</a></li>
@@ -158,73 +154,30 @@
 <!-- Main visual -->
 <div class="mv">
   <div class="mv-inner">
-    <h1>Học Viện Ma Vương<br><span style="font-size:.45em;letter-spacing:.2em">MAOU GAKUIN NO FUTEKIGOUSHA II</span></h1>
-    <a class="onair" href="#news"><img src="https://maohgakuin.com/assets/img/txt_onair.svg" alt="Mùa 2 phát sóng từ 12/04/2024"></a>
+    <h1>Học Viện Ma Vương<br><span style="font-size:.45em;letter-spacing:.2em">MAOU GAKUIN NO FUTEKIGOUSHA</span></h1>
+    <p class="sub">Trang tổng hợp thông tin toàn bộ tác phẩm: giới thiệu, tóm tắt cốt truyện, nhân vật, light novel, ma pháp và vũ khí.</p>
+    <div class="cta"><a href="#summary">Tóm tắt cốt truyện</a><a href="magic.html">Toàn bộ ma pháp</a><a href="items.html">Vũ khí &amp; vật phẩm</a></div>
   </div>
 </div>
 
 <div class="wrap">
   <div class="banners">
-    <a href="https://maohgakuin.com/bddvd/"><img src="https://maohgakuin.com/assets/img/bnr_bddvd.jpg" alt="Blu-ray＆DVD"></a>
-    <a href="https://maohgakuin.com/radio/"><img src="https://maohgakuin.com/assets/img/radio/img_radio.jpg" alt="RADIO"></a>
+    <a href="light-novel.html"><img src="https://maohgakuin.com/assets/img/bnr_gensaku.jpg" alt="Nguyên tác light novel"></a>
     <a href="https://maohgakuin.com/special/diagram/"><img src="https://maohgakuin.com/assets/img/bnr_diagram_top.jpg" alt="Sơ đồ quan hệ nhân vật"></a>
+    <a href="https://maohgakuin.com/1st/"><img src="https://maohgakuin.com/assets/img/bnr_anime.jpg" alt="Anime Maou Gakuin"></a>
   </div>
 </div>
-
-<!-- NEWS -->
-<section id="news">
-  <div class="wrap">
-    <div class="news-head"><h2>NEWS</h2><a class="more" href="https://maohgakuin.com/news/">XEM THÊM</a></div>
-    <ul class="news">
-      <li><a href="https://maohgakuin.com/news/?id=65847"><time>07.26 2024</time><span>Triển lãm hợp tác Maou Gakuin II × Mahouka Koukou no Rettousei đã được quyết định!</span></a></li>
-      <li><a href="https://maohgakuin.com/news/?id=65726"><time>07.04 2024</time><span>Thông báo đổi giờ phát sóng tập 23 trên Yomiuri TV</span></a></li>
-      <li><a href="https://maohgakuin.com/news/?id=65713"><time>07.02 2024</time><span>[Tochigi TV / Gunma TV] Thông báo hoãn phát sóng tập 23</span></a></li>
-    </ul>
-  </div>
-</section>
-
-<!-- ON AIR -->
-<section id="onair">
-  <div class="wrap">
-    <h2 class="sec">ON AIR</h2>
-    <p class="lead">Bắt đầu phát sóng từ thứ Sáu 12/04/2024 trên các đài!</p>
-    <ul class="onair-list" id="onairList"></ul>
-    <p class="note">※ Lịch phát sóng có thể thay đổi tùy chương trình của từng đài.</p>
-
-    <h3 class="stream-title">STREAMING</h3>
-    <p class="lead">d Anime Store phát trực tuyến<br>cùng lúc và sớm nhất với truyền hình!</p>
-    <ul class="stream-list" id="streamList"></ul>
-    <h4 class="sub-h">Nền tảng trả phí theo lượt</h4>
-    <ul class="stream-list" id="payList"></ul>
-  </div>
-</section>
 
 <!-- INTRODUCTION -->
 <section id="intro" class="intro">
   <div class="wrap">
     <h2 class="sec">INTRODUCTION</h2>
     <div class="txt">
-      <picture class="head">
-        <source media="(max-width:700px)" srcset="https://maohgakuin.com/assets/img/txt_intro_sp.png">
-        <img src="https://maohgakuin.com/assets/img/txt_intro_pc.png" alt="Ma Vương Bạo Ngược — Kẻ Không Phù Hợp, chương Tuyển Chọn">
-      </picture>
-      <p>Nguyên tác là light novel của tác giả Shu, đăng dài kỳ trên Shōsetsu ni Narō từ tháng 4/2017 và được Dengeki Bunko (KADOKAWA) xuất bản từ tháng 3/2018, minh họa bởi Yoshinori Shizuma. Anime mùa 1 lên sóng tháng 7/2020, gây ấn tượng bằng nhân vật chính áp đảo và dàn nhân vật nữ cuốn hút; mùa 2 trở lại sau hai năm với chương Đại Tinh Linh rồi chương Tuyển Chọn.</p>
-      <p>Ma Vương Bạo Ngược từng mang lại hòa bình nay bị cuốn vào Thử thách Tuyển Chọn — cuộc tranh giành vị trí đại diện thần thánh diễn ra ở thế giới dưới lòng đất. Đó là hành trình lần theo ký ức đã mất của “Kẻ Không Phù Hợp”, nơi quá khứ dần dẫn về trật tự của thế giới.</p>
+      <p><b>Maou Gakuin no Futekigousha</b> (Học Viện Ma Vương) là light novel của tác giả Shu, đăng dài kỳ trên Shōsetsu ni Narō từ tháng 4/2017 và được Dengeki Bunko (KADOKAWA) xuất bản từ tháng 3/2018, minh họa bởi Yoshinori Shizuma. Anime chuyển thể bắt đầu lên sóng năm 2020.</p>
+      <p>Hai nghìn năm trước, Ma Vương Bạo Ngược Anos Voldigoad hy sinh bản thân để chia thế giới thành bốn giới và mang lại hòa bình. Khi tái sinh, cậu vào Học viện Ma Vương — ngôi trường mang tên chính mình — nhưng bị xếp loại “không phù hợp” vì sức mạnh vượt xa thang đo và lịch sử đã ghi sai tên Ma Vương. Từ đó Anos vừa tìm lại vị trí của mình, vừa lần theo những âm mưu bóp méo quá khứ, trật tự thần linh và bí mật của căn nguyên.</p>
+      <p>Trang này tổng hợp toàn bộ tác phẩm: tóm tắt các mùa anime, các volume light novel chưa chuyển thể, nhân vật, cùng hệ thống ma pháp và vũ khí đầy đủ ở các trang riêng.</p>
       <p class="quote">“Ngươi nghĩ sức mạnh của thần có thể vượt qua Ma Vương sao?”</p>
     </div>
-  </div>
-</section>
-
-<!-- STORY -->
-<section id="story">
-  <div class="wrap">
-    <h2 class="sec">STORY</h2>
-    <div class="tabs" data-tabs="story">
-      <button class="on" data-t="s2">Mùa 2 · cour 2</button>
-      <button data-t="s1">Mùa 2 · cour 1</button>
-    </div>
-    <div class="tabpane on" id="s2"><ul class="story-list" id="storyList2"></ul></div>
-    <div class="tabpane" id="s1"><ul class="story-list" id="storyList1"></ul></div>
   </div>
 </section>
 
@@ -240,7 +193,7 @@
     </div>
     <h3 class="stream-title">LIGHT NOVEL CHƯA CHUYỂN THỂ · TẬP 7–17</h3>
     <ul class="onair-list" id="volumeSummary"></ul>
-    <p class="note">Tóm tắt tự viết lại, đối chiếu mục lục và trang từng volume trên <a href="https://maou-gakuin.fandom.com/wiki/Category:Light_Novel" target="_blank" rel="noopener" style="text-decoration:underline">Maou Gakuin Wiki</a>. Xem danh sách sách tại <a href="light-novel.html" style="text-decoration:underline">trang Light Novel</a>.</p>
+    <p class="note">Tóm tắt tự viết lại bằng tiếng Việt. Xem danh sách sách tại <a href="light-novel.html" style="text-decoration:underline">trang Light Novel</a>.</p>
   </div>
 </section>
 
@@ -272,48 +225,15 @@
   </div>
 </section>
 
-<!-- MUSIC -->
-<section id="music">
-  <div class="wrap">
-    <h2 class="sec">MUSIC</h2>
-    <div class="tabs" data-tabs="music">
-      <button class="on" data-t="m2">Cour 2</button>
-      <button data-t="m1">Cour 1</button>
-    </div>
-    <div class="tabpane on" id="m2">
-      <ul class="music-list">
-        <li><a href="https://maohgakuin.com/music/"><img src="https://maohgakuin.com/assets/img/music/img_a_2_op.jpg" alt=""><div class="meta"><small>Ca khúc mở đầu</small>BURNOUT SYNDROMES × Nao Tōyama — “Maō”</div></a></li>
-        <li><a href="https://maohgakuin.com/music/2nd_ed.html"><img src="https://maohgakuin.com/assets/img/music/img_a_2_ed.jpg" alt=""><div class="meta"><small>Ca khúc kết thúc</small>Tomori Kusunoki — “Shingetsu”</div></a></li>
-      </ul>
-    </div>
-    <div class="tabpane" id="m1">
-      <ul class="music-list">
-        <li><a href="https://maohgakuin.com/music/1st_op.html"><img src="https://maohgakuin.com/assets/img/music/img_a_op.jpg" alt=""><div class="meta"><small>Ca khúc mở đầu</small>Lenny code fiction 「SEIEN」</div></a></li>
-        <li><a href="https://maohgakuin.com/music/1st_ed.html"><img src="https://maohgakuin.com/assets/img/music/img_a_ed.jpg" alt=""><div class="meta"><small>Ca khúc kết thúc</small>Momosumomosu — “Esoa”</div></a></li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<!-- MOVIE -->
-<section id="movie">
-  <div class="wrap">
-    <div class="news-head"><h2>MOVIE</h2><a class="more" href="https://maohgakuin.com/movie/">XEM THÊM</a></div>
-    <ul class="movie-list" id="movieList"></ul>
-  </div>
-</section>
-
 <!-- SPECIAL -->
 <section id="special">
   <div class="wrap">
     <h2 class="sec">SPECIAL</h2>
     <ul class="sp-list">
-      <li><a href="https://maohgakuin.com/special/line_degicon/"><img src="https://maohgakuin.com/assets/img/special/bnr_line.jpg" alt=""></a></li>
       <li><a href="anos-ranking.html"><img src="https://maohgakuin.com/assets/img/special/bnr_anos.jpg" alt="Bình chọn nhân vật Anos"></a></li>
-      <li><a href="https://maohgakuin.com/special/comic/"><img src="https://maohgakuin.com/assets/img/special/bnr_comic.jpg" alt=""></a></li>
     </ul>
     <ul class="links">
-      <li><a href="https://maohgakuin.com/1st/"><img src="https://maohgakuin.com/assets/img/bnr_anime.jpg" alt="Anime Maou Gakuin mùa 1"></a></li>
+      <li><a href="https://maohgakuin.com/1st/"><img src="https://maohgakuin.com/assets/img/bnr_anime.jpg" alt="Anime Maou Gakuin"></a></li>
       <li><a href="https://dengekibunko.jp/special/maougakuin/"><img src="https://maohgakuin.com/assets/img/bnr_gensaku.jpg" alt="Nguyên tác light novel"></a></li>
       <li><a href="https://dengekionline.com/feature/maohgakuin/"><img src="https://maohgakuin.com/assets/img/bnr_dengeki2.jpg" alt="Dengeki Bunko"></a></li>
       <li><a href="https://dengekibunko.jp/"><img src="https://maohgakuin.com/assets/img/bnr_dengeki.jpg" alt="Dengeki Bunko"></a></li>
@@ -334,7 +254,7 @@
     <li><a href="https://www.aniplex.co.jp/">ANIPLEX</a></li>
   </ul>
   <p>Nội dung tóm tắt trên trang được tự viết lại bằng tiếng Việt.<br>Hình ảnh thuộc về chủ sở hữu bản quyền tương ứng.</p>
-  <p>©2023 Shu / KADOKAWA / Demon King Academy II</p>
+  <p>© Shu / KADOKAWA / Demon King Academy</p>
 </footer>
 
 <script>
@@ -345,64 +265,13 @@ const U = "https://maohgakuin.com/";
 $('#menuBtn').onclick = () => $('#gnav').classList.toggle('open');
 document.querySelectorAll('#gnav a').forEach(a => a.addEventListener('click', () => $('#gnav').classList.remove('open')));
 
-/* Tabs */
-document.querySelectorAll('.tabs').forEach(tb => {
-  tb.querySelectorAll('button').forEach(b => b.onclick = () => {
-    tb.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-    const ids = [...tb.querySelectorAll('button')].map(x => x.dataset.t);
-    ids.forEach(id => document.getElementById(id).classList.toggle('on', id === b.dataset.t));
-  });
-});
-
-/* On air */
-[["TOKYO MX","Từ 12/4","Thứ Sáu hằng tuần 24:00～"],["Tochigi TV","Từ 12/4","Thứ Sáu hằng tuần 24:00～"],["Gunma TV","Từ 12/4","Thứ Sáu hằng tuần 24:00～"],["BS11","Từ 12/4","Thứ Sáu hằng tuần 24:00～"],["Yomiuri TV (Kansai)","Từ 15/4","Thứ Hai hằng tuần 26:29～"],["TV Aichi (Chūbu)","Từ 16/4","Thứ Ba hằng tuần 26：05～"],["AT-X","Từ 12/4","Thứ Sáu hằng tuần 22：00～<br>[Phát lại] Thứ Ba 10：00～ / Thứ Năm 16：00～"]]
-  .forEach(([n,d,t]) => $('#onairList').insertAdjacentHTML('beforeend', `<li><b>${n}</b>${d}<br>${t}</li>`));
-
-/* Streaming */
-const st = (n,u,first) => `<li class="${first?'first':''}"><b><a href="${u}" target="_blank" rel="noopener">${n}</a></b>${first?'12/04<br>Thứ Sáu hằng tuần 24:00<br>Đồng thời và sớm nhất với truyền hình':'19/04<br>Thứ Sáu hằng tuần 24:00'}</li>`;
-$('#streamList').innerHTML =
-  st("d Anime Store","https://animestore.docomo.ne.jp/animestore/ci?workId=25982",true) +
-  [["ABEMA","https://abema.tv/"],["Lemino","https://lemino.docomo.ne.jp/"],["niconico","http://www.nicovideo.jp/"],["Bandai Channel","http://www.b-ch.com/"],["Hulu","https://www.happyon.jp/"],["U-NEXT","http://video.unext.jp/"],["Anime Hodai","https://www.animehodai.jp/"],["TELASA (gói xem không giới hạn)","https://www.telasa.jp/unlimited"],["J:COM STREAM","https://www.jcom.co.jp/service/tv/ondemand/megapack.html"],["milplus Prime","https://front.milplus.jp/top/navi/svod"],["Amazon Prime Video","https://www.amazon.co.jp/Prime-Video/b?ie=UTF8&node=3535604051"],["FOD","http://fod.fujitv.co.jp/"],["DMM TV","https://tv.dmm.com/vod/"],["ytv MyDo!","https://www.ytv.co.jp/mydo/"],["TVer","https://tver.jp/"],["NETFLIX","https://www.netflix.com/jp/"]].map(([n,u])=>st(n,u)).join('');
-$('#payList').innerHTML = [["Rakuten TV","http://video.rakuten.co.jp/genre/animation/"],["music.jp","https://music-book.jp/"],["Video Market","http://www.videomarket.jp/"],["Kantele Douga","https://ktv-smart.jp/index.php"],["Crank-in! Video","https://video.crank-in.net"],["Movie Full Plus","https://mfplus.jp/"],["HAPPY! Douga","http://a.happydouga.jp/"]].map(([n,u])=>st(n,u)).join('');
-
-/* Story */
-const S = [
-[24,"Giấc mơ thần linh nhìn thấy","Đó là chuyện quá khứ. Xin lỗi, ta đang hướng tới tương lai.","story_3569_photo_1721713677521148420"],
-[23,"Lời hứa trong giấc mơ","Ta không cần thứ đó. Chỉ cần em gái đáng yêu ở bên là đủ.","story_3526_photo_1719903864079964338"],
-[22,"Thần Dấu Vết Rivalschnedd","Ngươi nghĩ một bài hát không vũ đạo có thể chạm tới ta sao?","story_3519_photo_1719408933636902148"],
-[21,"Thánh ca Ma Vương số 6 “Người lân cận”","Ta cũng muốn xem bài hát của các ngươi vang tới dân dưới lòng đất ra sao.","story_3502_photo_1718258961668258780"],
-[20,"Vương quốc Thần Long","Vậy hãy lôi Ahid về làm quà cho giáo hoàng.","story_3494_photo_1717660337595210849"],
-[19,"Huấn luyện của Đại Ma Vương","Trước ngày mai, ta sẽ nâng thực lực của các ngươi lên một đẳng cấp khác.","story_3485_photo_1717046244553310036"],
-[18,"Ma Vương toàn năng","Nếu ngươi không mong diệt vong, ta sẽ cứu ngươi.","story_3467_photo_1715842282829741467"],
-[17,"Trận chiến của lòng kiêu hãnh","Rồng để Học viện Anh hùng xử lý. Việc của chúng ta là phần còn lại.","story_3458_photo_1715158103273380798"],
-[16,"Gom góp lòng dũng cảm nhỏ bé","Hôm nay ngươi là một giáo viên tốt, Emilia.","story_3448_photo_1714557519199423642"],
-[15,"Học phủ thời Thần Đại","Nghe nói Thần Tuyển Chọn đã chọn ta, nhưng ta chưa từng gặp vị thần ấy.","story_3437_photo_1713875431096745306"],
-[14,"Thần Tuyển Chọn","Ta đã nói sẽ làm tất cả hạnh phúc mà.","story_3430_photo_171340874953326159"],
-[13,"Mặt trăng Sáng Tạo","Militia, hãy cho ta nghe tâm nguyện của ngươi.","story_3383_photo_1711261297913994183"],
-[12,"Kẻ Không Phù Hợp","Một vị thần như thế không cần tồn tại trên đời.","story_2617_photo_1695189473549306396"],
-[11,"Để cắt đứt số phận ấy","Cứ diệt hắn không vướng bận. Đừng lo chuyện sau đó.","story_2616_photo_1694490535082947206"],
-[10,"Hận thù thuộc về quá khứ","Ngươi sợ đối đầu trực diện với ta đến vậy sao, Avos Dilhevia?","story_2615_photo_1693996175142222753"],
-[9,"Gửi lời cầu nguyện tới hai nghìn năm sau","Đừng ngoảnh mặt, Misha. Chúng ta đến đây để chứng kiến điều này.","story_2614_photo_1693459883312602083"],
-[8,"Đất nước ma tộc không có Ma Vương","Ít nhất trong giấc mơ này, ngươi phải được cứu.","story_2613_photo_1692849334498691446"],
-[7,"Như một thanh kiếm duy nhất","Bị đánh bại mà vẫn cười vui vẻ, thật hết cách.","story_2612_photo_1692248214285186942"],
-[6,"Đại Tinh Linh Mẹ và cánh tay phải của Ma Vương","Tên ta là Anoshu. Anoshu Polticoal.","story_2503_photo_1675925426008522082"],
-[5,"Giữa hoàng tộc và huyết thống lai","Cứ mơ giấc mộng vinh hoa đi, cho tới khi Ma Vương thật trở về.","story_2500_photo_167523342818263722"],
-[4,"Thử thách của tinh linh","Hóa ra đó là chân thể của ngươi.","story_2496_photo_1674540438385596171"],
-[3,"Học xá tinh linh","Giờ mới bắt đầu. Cho ta xem tuyệt chiêu của các ngươi.","story_2481_photo_1673950541671922809"],
-[2,"Đấu trí với Ma Vương","Bao nhiêu ưu thế cũng không đủ đâu, vì đối thủ là ta.","story_2468_photo_1673017976615867003"],
-[1,"Bài học của thần linh","Dám thách thức ta giữa thời bình, hãy chuẩn bị tinh thần tương xứng.","story_2459_photo_1672207517067609556"]];
-S.forEach(([n,t,q,p]) => {
-  const li = `<li><a href="${U}story/?id=${n}"><div class="ph" style="background-image:url(${U}SYS/CONTENTS/${p})"></div><div class="meta"><div class="ep">EPISODE ${String(n).padStart(2,'0')}</div><p class="ttl">${t}</p><p class="q">${q}</p></div></a></li>`;
-  $(n >= 13 ? '#storyList2' : '#storyList1').insertAdjacentHTML('beforeend', li);
-});
-
 /* Tóm tắt volume chưa chuyển thể */
 const VOLS=[("7 · Lời tiên tri Agatha", "“Mưa đất” đe dọa thế giới dưới lòng đất sau khi mái vòm bị tách khỏi trật tự. Anos tới Agatha, vương quốc hiệp sĩ của nhà tiên tri, gặp các long nhân mang số phận hiến tế cho rồng và phải ngăn lời tiên tri tận thế."), ("8 · Cha của Ma Vương", "Nhóm truy tìm các Erial chứa ký ức thất lạc của Anos trong vùng đất của Ma Đạo Vương. Danh tính kẻ tự xưng là cha của Anos và những sự thật bị chôn giấu từ 2.000 năm trước dần hé lộ."), ("9 · Thâm sâu Ma Vương thành", "Sasha tuyên bố mình là tái sinh của Abernyu, Nữ thần Hủy Diệt. Nhóm đi sâu vào Delsgade kiểm chứng ký ức thức tỉnh và bí mật hai chị em thần Sáng Tạo – Hủy Diệt."), ("10a · Thương khung của chư thần", "Anos tiến vào Thần giới giành lại Delsgade, gặp bốn vị thần cai quản vòng tuần hoàn sinh mệnh và phát hiện năng lượng sống của thế giới đang suy giảm vì một khiếm khuyết cổ xưa."), ("10b · Thương khung của chư thần", "Equis tìm cách thiêu rụi mặt đất khi Anos mắc kẹt ở Thần giới. Con người, tinh linh và long nhân cùng đứng lên hỗ trợ; Anos đối đầu cơ chế trật tự đứng sau sự sụp đổ của các thế giới trước."), ("11 · Biển Thánh Ngân Thủy", "Phần hỏa lộ bị đánh cắp chưa tìm thấy và một lực lượng xa lạ tấn công, chứng minh tồn tại những thế giới bên ngoài. Bối cảnh mở rộng sang Biển Thánh Ngân Thủy, nơi vô số thế giới tranh giành hỏa lộ."), ("12a · Thế giới Vực Thẳm Hủy Diệt", "Học viện Ma Vương gia nhập liên minh Pablohetra, chạm trán Viện Huyễn Thú. Mẹ của Anos, Izabella, bị ám sát và đổ bệnh liên quan tới tiền kiếp ở Evezeino."), ("12b · Thế giới Vực Thẳm Hủy Diệt", "Anos tới Evezeino đối chất viện trưởng Dominic nhưng chỉ thấy ông đã chết và mình thành nghi phạm. Bí mật về dục vọng, luân hồi và quá khứ Evezeino bắt đầu được tháo gỡ."), ("13a · Thế giới Thánh Kiếm", "Thế giới Militia được nâng lên Lục Đại Học Viện, nhưng chủ thần Izark sắp tỉnh dậy. Một lời hứa cổ giữa Izark và cựu vương Hyphoria mở ra khả năng chấm dứt mối thù hai thế giới."), ("13b · Thế giới Thánh Kiếm", "Lay tìm thấy cựu vương Ordov bị giam cầm, nhận lại tâm nguyện của ông và cùng Baltzarond tới gặp Izark thực hiện lời hứa năm xưa, khép lại giao ước hai thế giới."), ("14a · Thế giới Ma Đạn", "Di ý của Ordov cho biết Jiji của Elenesia đang phát triển Ngân Diệt Ma Pháp bị cấm. Elenesia từ chối điều tra, Anos quyết định xâm nhập tìm hiểu."), ("14b · Thế giới Ma Đạn", "Ngân Diệt Ma Pháp có thể biến cả một thế giới thành viên đạn bắn sang thế giới khác. Elenesia thách đấu chủ thần của Elenesia, chìa khóa nằm ở sức mạnh Ma Vương thứ hai để lại."), ("15 · Lục địa Vô Thần", "Nhóm tới thế giới dung hợp Loncruz tìm lý do Loncruz chưa tỉnh, đánh thức ký ức về Noah — Kẻ Cướp Hai Luật. Anos xin diện kiến Đại Ma Vương Zinnia Shivaheld."), ("16 · Mười hai Thế giới Tầng Sâu", "Vòng xoáy tuyệt đối đe dọa nuốt chửng Biển Thánh Ngân Thủy, Zinnia kìm hãm nó bằng sinh mạng của mình. Anos tiến vào các thế giới tầng sâu giữa tranh đấu kế vị và đòn tấn công của Cơ Giới Thần."), ("17 · Thế giới Luân Hồi", "Zinnia tan thành tro, Amur mang ma pháp vực thẳm nhắm vào Militia trong khi thế lực Hoàng đế Vlad cũng tấn công. Chiến trường ba phía quyết định số phận Biển Thánh Ngân Thủy trong arc cuối.")];
 VOLS.forEach(([t,d]) => $('#volumeSummary').insertAdjacentHTML('beforeend', `<li><b>Tập ${t}</b>${d}</li>`));
 
 /* Staff / Cast */
 const row = ([a,b]) => `<li><span>${a}</span><span>${b}</span></li>`;
-$('#staffList').innerHTML = [["Nguyên tác","Shu"],["Thiết kế nhân vật gốc","Yoshinori Shizuma"],["Tổng đạo diễn","Shin Ōnuma"],["Đạo diễn","Masafumi Tamura"],["Thiết kế nhân vật","Kazuyuki Yamayoshi"],["Cấu trúc series","Jin Tanaka"],["美術Đạo diễn","Asuka Komiyama"],["Thiết kế màu","Hayato Yoshida"],["撮影Đạo diễn","Kento Kida (Chiptune)"],["3DĐạo diễn","Keiichi Eda (Chiptune)"],["Dựng phim","Michi Takigawa (REAL-T)"],["音響Đạo diễn","Ryōsuke Naya"],["Âm nhạc","Keiji Inai"],["Studio sản xuất","SILVER LINK."]].map(row).join('');
+$('#staffList').innerHTML = [["Nguyên tác","Shu"],["Thiết kế nhân vật gốc","Yoshinori Shizuma"],["Tổng đạo diễn","Shin Ōnuma"],["Đạo diễn","Masafumi Tamura"],["Thiết kế nhân vật","Kazuyuki Yamayoshi"],["Cấu trúc series","Jin Tanaka"],["Đạo diễn mỹ thuật","Asuka Komiyama"],["Thiết kế màu","Hayato Yoshida"],["Đạo diễn hình ảnh","Kento Kida (Chiptune)"],["Đạo diễn 3D","Keiichi Eda (Chiptune)"],["Dựng phim","Michi Takigawa (REAL-T)"],["Đạo diễn âm thanh","Ryōsuke Naya"],["Âm nhạc","Keiji Inai"],["Studio sản xuất","SILVER LINK."]].map(row).join('');
 $('#castList').innerHTML = [["Anos Voldigoad","Yūichirō Umehara"],["Misha Necron","Tomori Kusunoki"],["Sasha Necron","Yūko Natsuyoshi"],["Lay Grandsley","Takuma Terashima"],["Misa Reglia","Nene Hieda"],["Eleonore Bianca","Sayumi Watabe"],["Zeshia Bianca","Misaki Kuno"],["Shin Reglia","Wataru Hatano"],["Đại Tinh Linh Reno","Kana Asumi"],["Eldmed Ditigeon","Rikiya Koyama"],["Emilia Ludwell","Ami Koshimizu"],["Arcana","Nao Tōyama"],["Ahid Alovo Agartz","Toshihiko Seki"],["Nữ thần Sáng Tạo Militia","Aoi Yūki"]].map(row).join('');
 
 /* Character */
@@ -437,9 +306,6 @@ C.forEach((c,i) => {
 });
 showChara(0);
 
-/* Movie */
-["Trailer tập 24","Trailer tập 23","Trailer tập 22","Trailer tập 21","Trailer tập 20","Trailer tập 19","Trailer tập 18","Trailer tập 17","Trailer tập 16","ED cour 2 không credit","Trailer tập 15","OP cour 2 không credit","Trailer tập 14","Trailer tập 13","PV cour 2 bản 2","PV cour 2 bản 1","ED tập 9 không credit","RESTART SPECIAL PV","ED không credit","OP không credit"]
-  .forEach(t => $('#movieList').insertAdjacentHTML('beforeend', `<li><a href="${U}movie/"><div class="thumb"><img src="${U}assets/img/btn_play01.png" alt=""></div><p>${t}</p></a></li>`));
 </script>
 </body>
 </html>
