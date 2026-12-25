@@ -52,10 +52,34 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
   }, [saved, spriteId]);
 
   const [mood, setMood] = useState("wave");
-  /* Anos hero giữ nguyên bản chibi cũ: Base v6 / Demon King v7.
-   * Bản tall mới tách riêng v8, không ghi đè hai file cũ này. */
-  const heroFile = { anos_base_v3: "anos_base_v6", anos_demon_v3: "anos_demon_v7" }[spriteId] || spriteId;
-  const [heroExt, setHeroExt] = useState("png"); // png -> svg (nhân vật mới bọc svg) -> sprite
+  /* Ảnh hero theo thứ tự ưu tiên, lỗi tải thì rơi xuống ứng viên kế:
+   *  · Anos giữ nguyên bản chibi cũ: Base v6 / Demon King v7 (bản tall
+   *    tách riêng v8, không ghi đè hai file cũ này).
+   *  · 10 nhân vật đã vẽ lại style 2.5D (Nguyên duyệt 2026-12-25):
+   *    ưu tiên bản `<id>_v6.svg` (SVG bọc WebP trong suốt như
+   *    hero-mascot.svg, đúng tỉ lệ gốc — Ghost/Santa không bị bóp
+   *    width), lỗi thì về `<id>_v3.png` rồi `<id>_v3.svg` cũ.
+   *  · Nhân vật còn lại: `<id>_v3.png` -> `<id>_v3.svg` như cũ.
+   * Hết ứng viên thì rơi về sprite Bản 3. */
+  const heroCandidates = useMemo(() => {
+    if (!spriteId) return [];
+    const base = `${import.meta.env.BASE_URL}avatars/avatar_home/`;
+    const anos = { anos_base_v3: "anos_base_v6", anos_demon_v3: "anos_demon_v7" }[spriteId];
+    if (anos) return [`${base}${anos}.svg?v=20261222-restore-old`];
+    const v6 = new Set([
+      "artist_v3", "astronaut_v3", "ballerina_v3", "fairy_v3",
+      "ghost_halloween_v3", "girl_v3", "princess_v3", "vampire_v3",
+      "santa_v3", "scientist_v3",
+    ]);
+    const list = v6.has(spriteId)
+      ? [`${base}${spriteId.replace(/_v3$/, "_v6")}.svg?v=20261225-v6`]
+      : [];
+    list.push(`${base}${spriteId}.png`, `${base}${spriteId}.svg`);
+    return list;
+  }, [spriteId]);
+  /* Ứng viên đang thử, gắn theo spriteId: đổi nhân vật tự về 0. */
+  const [heroTry, setHeroTry] = useState({ id: null, idx: 0 });
+  const heroIdx = heroTry.id === spriteId ? heroTry.idx : 0;
   const [clip, setClip] = useState("idle");
   const [greeting, setGreeting] = useState(false);
   const idleTimer = useRef(null);
@@ -67,7 +91,6 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
 
   /* Điểm danh xong (trang chủ tăng celebrateKey): sprite cũng nhảy ăn
    * mừng một lần như bản SVG. */
-  useEffect(() => { setHeroExt(heroFile !== spriteId ? "svg" : "png"); }, [spriteId, heroFile]);
   useEffect(() => {
     if (celebrateKey && spriteId) setClip("jump");
   }, [celebrateKey, spriteId]);
@@ -114,16 +137,17 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
           <span className="absolute -bottom-[7px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b-2 border-r-2 border-amber-200 bg-white" aria-hidden="true" />
         </div>
       )}
-      {spriteId && heroExt ? (
-        /* Ảnh hero 3D giơ tay chào (Nguyên duyệt 2026-12-21) ở
-           public/avatars/avatar_home/<id>.png — đối xứng Sao Vàng.
-           Lỗi tải thì rơi về sprite như cũ. */
+      {spriteId && heroIdx < heroCandidates.length ? (
+        /* Ảnh hero ở public/avatars/avatar_home/ — đối xứng Sao Vàng.
+           object-contain + max-h/max-w giữ nguyên tỉ lệ ảnh, không
+           bóp width. Lỗi tải thì ứng viên kế, hết thì về sprite. */
         <div className="flex h-full w-full items-end justify-center">
           <img
-            src={`${import.meta.env.BASE_URL}avatars/avatar_home/${heroFile}.${heroExt}${heroFile !== spriteId ? "?v=20261222-restore-old" : ""}`}
+            key={heroCandidates[heroIdx]}
+            src={heroCandidates[heroIdx]}
             alt={name}
             draggable={false}
-            onError={() => setHeroExt((e) => (e === "png" ? "svg" : null))}
+            onError={() => setHeroTry({ id: spriteId, idx: heroIdx + 1 })}
             className="max-h-full max-w-full w-auto select-none object-contain"
             style={{ filter: "drop-shadow(0 14px 22px rgba(22,48,94,.22))" }}
           />
