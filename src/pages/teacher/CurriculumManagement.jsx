@@ -334,6 +334,7 @@ export default function CurriculumManagement({ showToast }) {
         title="Về chương trình mặc định?"
         message="Toàn bộ lớp 1–5 quay về bản mặc định của backend. Bấm Lưu sau đó mới ghi lên máy chủ."
         confirmLabel="Về mặc định"
+        danger={false}
         onClose={() => setAskReset(false)}
         onConfirm={() => { setGrades(clone(CURRICULUM_BY_GRADE)); setAskReset(false) }}
       />

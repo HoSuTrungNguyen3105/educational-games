@@ -683,7 +683,7 @@ export function ParentHome({ user, showToast, onLogout, embedded = false }) {
     askConfirm({
       title: "Gỡ liên kết",
       message: `Bạn chắc chắn muốn gỡ liên kết với ${child.name}? Bạn sẽ không xem được báo cáo của con nữa.`,
-      confirmText: "Gỡ liên kết",
+      confirmLabel: "Gỡ liên kết",
       onConfirm: async () => {
         try {
           await parentApi.unlinkChild(child.id);
@@ -929,7 +929,8 @@ function StudentLink() {
     askConfirm({
       title: "Tạo mã mới",
       message: "Mã cũ sẽ hết hiệu lực ngay. Phụ huynh đã liên kết rồi thì không bị ảnh hưởng. Tiếp tục?",
-      confirmText: "Tạo mã mới",
+      confirmLabel: "Tạo mã mới",
+      danger: false,
       onConfirm: generate,
     });
   }
@@ -938,7 +939,7 @@ function StudentLink() {
     askConfirm({
       title: "Gỡ liên kết phụ huynh",
       message: `${parent.name} sẽ không xem được báo cáo học tập của em nữa. Tiếp tục?`,
-      confirmText: "Gỡ liên kết",
+      confirmLabel: "Gỡ liên kết",
       onConfirm: async () => {
         try {
           await parentApi.unlinkParent(parent.id);

@@ -266,7 +266,7 @@ export default function FindFriendsScreen({ userAuth }) {
     askConfirm({
       title: "Hủy kết bạn",
       message: `Bạn chắc chắn muốn hủy kết bạn với ${user.name}?`,
-      confirmText: "Hủy kết bạn",
+      confirmLabel: "Hủy kết bạn",
       onConfirm: () => runAction(user, (id) => friendApi.unfriend(id)),
     });
   }, [askConfirm, runAction]);

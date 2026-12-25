@@ -145,6 +145,7 @@ export function CrudManagementPage({
     label: a.label,
     confirmTitle: a.confirmTitle,
     confirmMessage: a.confirmMessage,
+    danger: a.danger,
     onAction: () => {
       if (!sel.count) return;
       setBulkDeleting(true);
