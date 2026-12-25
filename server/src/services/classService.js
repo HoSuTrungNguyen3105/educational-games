@@ -9,17 +9,51 @@ function publicClass(doc) {
   return rest;
 }
 
+const CLASS_CODE_PATTERN = /^[A-Z0-9][A-Z0-9_-]{1,19}$/;
+
+/** Chuẩn hoá mã lớp để tra cứu/kiểm trùng không phụ thuộc hoa-thường. */
+export function normalizeClassCode(code) {
+  return String(code || "").trim().toUpperCase();
+}
+
+function validateClassCode(code) {
+  const normalized = normalizeClassCode(code);
+  if (!CLASS_CODE_PATTERN.test(normalized)) {
+    const error = new Error("Mã lớp phải gồm 2–20 ký tự chữ/số, dấu gạch ngang hoặc gạch dưới");
+    error.statusCode = 400;
+    throw error;
+  }
+  return normalized;
+}
+
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+async function findClassByCodeInsensitive(code) {
+  const normalized = normalizeClassCode(code);
+  if (!normalized) return null;
+  return getCollection("classes").findOne({
+    code: { $regex: `^${escapeRegex(normalized)}$`, $options: "i" },
+  });
+}
+
 
 // ── Class CRUD ──
 
 export async function createClass({ name, code, schoolYear }) {
-  const existing = await getCollection("classes").findOne({ code });
-  if (existing) throw new Error("Mã lớp đã tồn tại");
+  const normalizedCode = validateClassCode(code);
+  const existing = await findClassByCodeInsensitive(normalizedCode);
+  if (existing) {
+    const error = new Error("Mã lớp đã tồn tại");
+    error.statusCode = 409;
+    throw error;
+  }
   const now = new Date().toISOString();
   const doc = {
     id: uid("cls"),
-    name,
-    code,
+    name: String(name || "").trim(),
+    code: normalizedCode,
     schoolYear: schoolYear || null,
     status: "ACTIVE",
     createdAt: now,
@@ -87,7 +121,7 @@ export async function getClassById(id) {
 }
 
 export async function getClassByCode(code) {
-  return publicClass(await getCollection("classes").findOne({ code }));
+  return publicClass(await findClassByCodeInsensitive(code));
 }
 
 export async function listClasses({ status, limit = 100 } = {}) {
@@ -97,10 +131,62 @@ export async function listClasses({ status, limit = 100 } = {}) {
   return enrichClasses(docs);
 }
 
+/**
+ * Cập nhật lớp theo whitelist. Admin được sửa mã lớp: mọi tham chiếu nội
+ * bộ (users/teacher_classes/assignments...) dùng classes.id nên học sinh,
+ * giáo viên và dữ liệu lớp giữ nguyên; chỉ mã dùng để tham gia/tra cứu đổi
+ * sang mã mới và mã cũ hết hiệu lực. Kiểm trùng không phân biệt hoa-thường
+ * trước khi ghi; unique index classes.code là lớp chặn cuối ở DB.
+ */
 export async function updateClass(id, data = {}) {
-  const now = new Date().toISOString();
-  const updates = { ...data, updatedAt: now };
-  await getCollection("classes").updateOne({ id }, { $set: updates });
+  const existing = await getCollection("classes").findOne({ id });
+  if (!existing) {
+    const error = new Error("Không tìm thấy lớp");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const updates = {};
+  if (data.name !== undefined) {
+    updates.name = String(data.name || "").trim();
+    if (!updates.name) {
+      const error = new Error("Tên lớp là bắt buộc");
+      error.statusCode = 400;
+      throw error;
+    }
+  }
+  if (data.code !== undefined) {
+    updates.code = validateClassCode(data.code);
+    const duplicate = await findClassByCodeInsensitive(updates.code);
+    if (duplicate && duplicate.id !== id) {
+      const error = new Error("Mã lớp đã tồn tại");
+      error.statusCode = 409;
+      throw error;
+    }
+  }
+  if (data.schoolYear !== undefined) {
+    updates.schoolYear = String(data.schoolYear || "").trim() || null;
+  }
+  if (data.status !== undefined) {
+    if (!["ACTIVE", "INACTIVE", "ARCHIVED"].includes(data.status)) {
+      const error = new Error("Trạng thái lớp không hợp lệ");
+      error.statusCode = 400;
+      throw error;
+    }
+    updates.status = data.status;
+  }
+
+  updates.updatedAt = new Date().toISOString();
+  try {
+    await getCollection("classes").updateOne({ id }, { $set: updates });
+  } catch (error) {
+    if (error?.code === 11000) {
+      const duplicate = new Error("Mã lớp đã tồn tại");
+      duplicate.statusCode = 409;
+      throw duplicate;
+    }
+    throw error;
+  }
   return getClassById(id);
 }
 
@@ -187,12 +273,13 @@ export async function promoteClass(classId, { name, code, schoolYear, archiveOld
   if (!String(name || "").trim() || !String(code || "").trim()) {
     throw new Error("Tên lớp mới và mã lớp mới là bắt buộc");
   }
-  let target = await getCollection("classes").findOne({ code: String(code).trim() });
+  const normalizedCode = validateClassCode(code);
+  let target = await findClassByCodeInsensitive(normalizedCode);
   if (target && target.id === classId) throw new Error("Mã lớp mới trùng lớp hiện tại");
   if (!target) {
     target = await createClass({
       name: String(name).trim(),
-      code: String(code).trim(),
+      code: normalizedCode,
       schoolYear: schoolYear || null,
     });
   }

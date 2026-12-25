@@ -245,7 +245,7 @@ export default function UserManagement({ user, showToast }) {
     } finally { setImporting(false); }
   };
   const downloadImportTemplate = () => {
-    const csv = "\uFEFFHọ tên,Họ tên đầy đủ,Số điện thoại,Tên đăng nhập,Email,Mật khẩu,Vai trò,Lớp,Giới tính\r\nNguyễn Văn An,Nguyễn Văn An,0901234567,,,,Học sinh,11N2,Nam\r\nTrần Thị Bình,Trần Thị Bình,,,,,Học sinh,11N2,Nữ\r\n";
+    const csv = "\uFEFFHọ tên,Họ tên đầy đủ,Số điện thoại,Tên đăng nhập,Email,Mật khẩu,Vai trò,Lớp,Giới tính\r\nNguyễn Văn An,Nguyễn Văn An,0901234567,,,,Học sinh,3N2,Nam\r\nTrần Thị Bình,Trần Thị Bình,,,,,Học sinh,3N2,Nữ\r\n";
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url; a.download = "mau-nhap-hoc-sinh.csv"; a.click();

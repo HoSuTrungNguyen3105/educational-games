@@ -6,7 +6,7 @@
 // bỏ qua).
 //
 // Nguyên chốt 18/12/2026 (bản đầu seed vào 5 lớp mẫu khối 1–5, mỗi lớp chỉ
-// 5 em nên bị chê ít): nạp thẳng vào 3 lớp thật 11N2 / 12A1 / 10a5, mỗi
+// 5 em nên bị chê ít): nạp thẳng vào 3 lớp thật 3N2 / 4A1 / 2A5, mỗi
 // lớp 30 em, KHÔNG tạo lớp mẫu nữa. Lớp đích tra theo MÃ lớp (code) vì id
 // lớp khác nhau giữa localhost và production; lớp chưa có trong DB thì tạo
 // mới đúng tên/mã/năm học khai báo dưới đây rồi mới nạp học sinh.
@@ -27,9 +27,9 @@ export const STUDENTS_PER_CLASS = 30;
 
 // Lớp đích nhận học sinh mẫu. Sửa danh sách lớp/sĩ số tại đây.
 export const TARGET_CLASSES = [
-  { name: "11N2", code: "11N2", schoolYear: "2025-2026", usernamePrefix: "hs11n2" },
-  { name: "12A1", code: "12A1", schoolYear: "2025-2026", usernamePrefix: "hs12a1" },
-  { name: "10a5", code: "673737", schoolYear: "2015-2016", usernamePrefix: "hs10a5" },
+  { name: "3N2", code: "3N2", legacyCodes: ["11N2"], schoolYear: "2025-2026", usernamePrefix: "hs11n2" },
+  { name: "4A1", code: "4A1", legacyCodes: ["12A1"], schoolYear: "2025-2026", usernamePrefix: "hs12a1" },
+  { name: "2A5", code: "2A5", legacyCodes: ["10A5", "673737"], schoolYear: "2025-2026", usernamePrefix: "hs10a5" },
 ];
 
 const FAMILY_NAMES = [
@@ -88,6 +88,15 @@ export async function seedSampleStudents() {
   const classIdByCode = new Map();
   for (const targetClass of TARGET_CLASSES) {
     let cls = await getClassByCode(targetClass.code);
+    // Lớp production có thể chưa được admin đổi mã cũ: dùng lại lớp đó,
+    // không tự đổi dữ liệu và không tạo lớp trùng khi seed lại.
+    for (const legacyCode of targetClass.legacyCodes || []) {
+      if (cls) break;
+      cls = await getClassByCode(legacyCode);
+    }
+    if (!cls) {
+      cls = await getCollection("classes").findOne({ name: targetClass.name });
+    }
     if (!cls) {
       cls = await createClass({
         name: targetClass.name,
@@ -130,7 +139,7 @@ export async function seedSampleStudents() {
 // ── Dọn dữ liệu mẫu của bản seed đầu (PR #331) ─────────────────────────
 // Bản đầu seed vào 5 lớp mẫu khối 1–5 với 25 học sinh hsmau01–hsmau25.
 // Nguyên yêu cầu 18/12/2026 xoá sạch phần đó, chỉ giữ học sinh ở 3 lớp
-// hiện tại (11N2/12A1/10a5), KHÔNG xoá user cũ. Phạm vi xoá khoá chặt:
+// hiện tại (3N2/4A1/2A5), KHÔNG xoá user cũ. Phạm vi xoá khoá chặt:
 //   · Lớp: chỉ đúng 5 mã lớp mẫu MAU1A–MAU5A.
 //   · Học sinh: chỉ đúng 25 tên đăng nhập hsmau01–hsmau25 VÀ đang không ở
 //     lớp thật nào (ở lớp mẫu, chưa có lớp, hoặc lớp đã bị xoá). Tài khoản

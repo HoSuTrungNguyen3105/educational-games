@@ -28,7 +28,7 @@ r.post("/", auth, requireTeacher, async (req, res) => {
     const cls = await classService.createClass({ name, code, schoolYear });
     await classService.assignTeacher(req.user.sub, cls.id);
     sendCreated(res, cls);
-  } catch (e) { sendError(res, e.message, 400); }
+  } catch (e) { sendError(res, e.message, e.statusCode || 400); }
 });
 
 // List classes (teacher sees own, admin sees all)
@@ -178,12 +178,32 @@ r.post("/join", auth, async (req, res) => {
   } catch (e) { sendError(res, e.message, 500); }
 });
 
-// Update class (teacher)
+// Update class: admin mọi lớp; giáo viên chỉ lớp mình phụ trách. Riêng
+// đổi mã lớp chỉ admin (mã cũ hết hiệu lực ngay sau khi lưu).
 r.put("/:id", auth, requireTeacher, async (req, res) => {
   try {
-    const updated = await classService.updateClass(req.params.id, req.body);
+    const current = await classService.getClassById(req.params.id);
+    if (!current) return sendError(res, "Không tìm thấy lớp", 404);
+    if (req.user.role !== "admin" && !(await classService.isClassTeacher(req.user.sub, req.params.id))) {
+      return sendError(res, "Chỉ giáo viên của lớp mới sửa được lớp này", 403);
+    }
+    const nextCode = req.body?.code === undefined
+      ? undefined
+      : classService.normalizeClassCode(req.body.code);
+    const codeChanged = nextCode !== undefined
+      && nextCode !== classService.normalizeClassCode(current.code);
+    if (codeChanged && req.user.role !== "admin") {
+      return sendError(res, "Chỉ quản trị viên mới sửa được mã lớp", 403);
+    }
+    const updated = await classService.updateClass(req.params.id, req.body || {});
+    audit({
+      req, action: AUDIT.USER_UPDATE, target: `class:${req.params.id}`,
+      message: codeChanged
+        ? `Đổi mã lớp ${current.name}: ${current.code} → ${updated.code}`
+        : `Cập nhật lớp ${updated.name} (${updated.code})`,
+    }).catch(() => {});
     sendSuccess(res, updated);
-  } catch (e) { sendError(res, e.message, 500); }
+  } catch (e) { sendError(res, e.message, e.statusCode || 400); }
 });
 
 // Delete class (teacher)
