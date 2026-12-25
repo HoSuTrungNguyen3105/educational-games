@@ -40,10 +40,14 @@ export default function AttendanceManagement({ showToast }) {
   const month = date.slice(0, 7);
 
   const loadClasses = useCallback(async () => {
+    setLoading(true);
+    setError("");
     try {
+      // Không nuốt lỗi thành []: lỗi API từng hiện sai "Chưa có lớp nào"
+      // trong khi Quản lý lớp vẫn có lớp. Hiện lỗi thật + nút thử lại.
       const [cls, users] = await Promise.all([
-        classService.list().catch(() => []),
-        userService.list().catch(() => []),
+        classService.list(),
+        userService.list(),
       ]);
       const list = Array.isArray(cls) ? cls : cls?.items || [];
       // Nhóm ảo theo khối lớp cho học sinh chưa xếp lớp học cụ thể
@@ -61,9 +65,15 @@ export default function AttendanceManagement({ showToast }) {
       const virtual = [...byGrade.values()].sort((a, b) => a.name.localeCompare(b.name, "vi"));
       const merged = [...list, ...virtual];
       setClasses(merged);
-      setClassId((cur) => cur || merged[0]?.id || "");
+      setClassId((cur) => (merged.some((c) => c.id === cur) ? cur : merged[0]?.id || ""));
+      if (!merged.length) setLoading(false);
     } catch (e) {
+      setClasses([]);
+      setClassId("");
+      setStudents([]);
+      setRecords([]);
       setError(e.message || "Không tải được danh sách lớp.");
+      setLoading(false);
     }
   }, []);
 
@@ -74,8 +84,8 @@ export default function AttendanceManagement({ showToast }) {
     try {
       const virtual = classes.find((c) => c.id === classId && c.virtual);
       const [roster, history] = await Promise.all([
-        virtual ? Promise.resolve(virtual.students) : classService.getStudents(classId).catch(() => []),
-        attendanceService.getClassHistory(classId, { month }).catch(() => []),
+        virtual ? Promise.resolve(virtual.students) : classService.getStudents(classId),
+        attendanceService.getClassHistory(classId, { month }),
       ]);
       setStudents(Array.isArray(roster) ? roster : roster?.items || []);
       setRecords(Array.isArray(history) ? history : []);
@@ -203,7 +213,9 @@ export default function AttendanceManagement({ showToast }) {
         <select value={classId} onChange={(e) => setClassId(e.target.value)} className={inputCls}>
           {classes.length === 0 && <option value="">Chưa có lớp nào</option>}
           {classes.map((c) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
+            <option key={c.id} value={c.id}>
+              {c.name}{c.code && c.code !== c.name ? ` · Mã ${c.code}` : ""}{typeof c.studentCount === "number" ? ` · ${c.studentCount} học sinh` : c.virtual ? ` · ${c.students?.length || 0} học sinh` : ""}
+            </option>
           ))}
         </select>
         <input type="date" value={date} max={todayKey()} onChange={(e) => setDate(e.target.value)} className={inputCls} />
@@ -229,8 +241,13 @@ export default function AttendanceManagement({ showToast }) {
       </div>
 
       {loading && <div className="py-16 flex justify-center"><Loader label="Đang tải danh sách lớp..." /></div>}
-      {!loading && error && <ErrorState subtitle={error} onRetry={loadClass} />}
-      {!loading && !error && students.length === 0 && (
+      {!loading && error && <ErrorState subtitle={error} onRetry={classes.length ? loadClass : loadClasses} />}
+      {!loading && !error && classes.length === 0 && (
+        <div className={`${cardCls} p-5`}>
+          <EmptyState title="Chưa có lớp nào" subtitle="Tạo lớp ở trang Lớp học rồi quay lại điểm danh. Nếu Quản lý lớp vẫn hiện lớp, bấm Thử lại để tải lại dữ liệu." />
+        </div>
+      )}
+      {!loading && !error && classes.length > 0 && students.length === 0 && (
         <div className={`${cardCls} p-5`}>
           <EmptyState title="Lớp chưa có học sinh" subtitle="Thêm học sinh vào lớp ở trang Lớp học rồi quay lại điểm danh." />
         </div>

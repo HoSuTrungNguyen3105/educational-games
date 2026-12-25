@@ -1820,7 +1820,7 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
               : docType === "word"
                 ? "Bấm vào một mẫu để thêm vào cuối tài liệu."
                 : "Bấm vào một mẫu để thêm thành slide mới ở cuối bài."}
-            {" "}Mẫu đã có trong tài liệu hiện nút <strong>Update</strong> — bấm để cập nhật đúng phần tử đó tại chỗ, không chèn thêm bản nữa; mẫu chưa có hiện nút <strong>Tạo mới</strong> — bấm rồi di chuột trong khung Xem trước tới vị trí muốn chèn và bấm để đặt. Nội dung chèn xong sửa lại như nội dung thường.
+            {" "}Mẫu đã có trong tài liệu hiện nút <strong>Cập nhật</strong> — bấm để cập nhật đúng phần tử đó tại chỗ, không chèn thêm bản nữa; mẫu chưa có hiện nút <strong>Tạo mới</strong> — bấm rồi di chuột trong khung Xem trước tới vị trí muốn chèn và bấm để đặt. Nội dung chèn xong sửa lại như nội dung thường.
           </p>
           <label className="docstudio-template-search">
             <Search className="w-3.5 h-3.5" />

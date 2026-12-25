@@ -9,10 +9,11 @@ import { socket } from '../../socket/socket.js'
 import { SOCKET_EVENTS } from '../../socket/socket.events.js'
 import RangePagination from '../../components/RangePagination.jsx'
 import { Copy, Ticket, Search, Layers, Rocket, FilePen, TrendingUp, ClockFading, WifiOff, Wifi, FolderOpen } from 'lucide-react'
+import { formatDateTimeVN, formatNumberVN } from "../../lib/formatVi.js";
 
 const PAGE_SIZE = 12;
 
-function StatCard({ icon: Icon, label, value, tone = "ink" }) {
+function StatCard({ icon: Icon, label, value, tone = "ink", hint }) {
   const tones = {
     ink: "bg-[#f0f6fc] text-[#2271b1] border-[#c3c4c7]",
     teal: "bg-teal/10 text-teal border-teal/30",
@@ -24,9 +25,10 @@ function StatCard({ icon: Icon, label, value, tone = "ink" }) {
       <div className={`w-10 h-10 rounded flex items-center justify-center border shrink-0 ${tones[tone] || tones.ink}`}>
         <Icon className="w-5 h-5" />
       </div>
-      <div className="min-w-0">
-        <p className="text-[11px] text-[#8A7C63] truncate">{label}</p>
-        <p className="text-xl sm:text-2xl text-ink leading-tight">{value}</p>
+      <div className="min-w-0 flex-1">
+        <p className="text-[11px] text-[#8A7C63] leading-tight break-words">{label}</p>
+        <p className="text-xl sm:text-2xl text-ink leading-tight whitespace-nowrap">{value}</p>
+        {hint && <p className="text-[10px] text-[#B7A987] leading-tight break-words">{hint}</p>}
       </div>
     </div>
   );
@@ -90,7 +92,7 @@ function ManagementGameCard({ game, templates, publishedVersion, onEdit, onResul
       </div>
       <div className="flex items-center gap-2 text-xs text-[#8A7C63] font-mono">
         <IconPlay className="w-3.5 h-3.5" />
-        <span>{Number(game.playersCount) || 0} lượt chơi</span>
+        <span title="Ván đã được máy chủ chấm, toàn thời gian">{Number(game.playersCount) || 0} ván đã chấm</span>
       </div>
       <hr className="dash-rule my-1" />
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -311,32 +313,33 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <StatCard icon={Layers} label="Tổng số trò chơi" value={stats ? stats.total : "—"} tone="ink" />
+        <StatCard icon={Layers} label="Trò chơi trong kho quản trị" hint="Không gồm game offline có sẵn" value={stats ? stats.total : "—"} tone="ink" />
         <StatCard icon={Rocket} label="Đã xuất bản" value={stats ? stats.published : "—"} tone="teal" />
         <StatCard icon={FilePen} label="Bản nháp" value={stats ? stats.drafts : "—"} tone="gold" />
-        <StatCard icon={TrendingUp} label="Lượt chơi / tuần" value={stats ? stats.weeklyPlays.toLocaleString("vi-VN") : "—"} tone="ticket" />
+        <StatCard icon={TrendingUp} label="Ván đã chấm / 7 ngày" hint="7 ngày lịch gồm hôm nay, giờ VN" value={stats ? formatNumberVN(stats.weeklyPlays) : "—"} tone="ticket" />
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#B7A987]" />
+      <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
+        <div className="relative flex-[1_1_260px] min-w-[min(260px,100%)]">
+          <Search className="w-4 h-4 shrink-0 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#B7A987] pointer-events-none" aria-hidden="true" />
           <input value={query} onChange={e => onQueryChange(e.target.value)} placeholder="Tìm theo tên hoặc chủ đề..."
-            className="w-full note-card pl-10 pr-4 py-2.5 text-sm placeholder:text-[#B7A987]" />
+            aria-label="Tìm trò chơi theo tên hoặc chủ đề"
+            className="w-full min-w-0 note-card pl-10 pr-4 py-2.5 text-sm placeholder:text-[#B7A987]" />
         </div>
-        <select value={subject} onChange={e => onSubjectChange(e.target.value)} className="note-card px-4 py-2.5 text-sm">
+        <select value={subject} onChange={e => onSubjectChange(e.target.value)} aria-label="Lọc theo môn học" className="note-card px-4 py-2.5 text-sm min-w-0 max-w-full flex-[0_1_200px]">
           <option value="all">Tất cả môn học</option>
           {subjects.map(s => <option key={s} value={s}>{s}</option>)}
         </select>
-        <select value={status} onChange={e => onStatusChange(e.target.value)} className="note-card px-4 py-2.5 text-sm">
+        <select value={status} onChange={e => onStatusChange(e.target.value)} aria-label="Lọc theo trạng thái" className="note-card px-4 py-2.5 text-sm min-w-0 max-w-full flex-[0_1_200px]">
           <option value="all">Tất cả trạng thái</option>
           <option value="published">Đã xuất bản</option>
           <option value="draft">Bản nháp</option>
         </select>
-        <select value={templateFilter} onChange={e => onTemplateChange(e.target.value)} className="note-card px-4 py-2.5 text-sm">
+        <select value={templateFilter} onChange={e => onTemplateChange(e.target.value)} aria-label="Lọc theo template" className="note-card px-4 py-2.5 text-sm min-w-0 max-w-full flex-[1_1_200px]">
           <option value="all">Tất cả template</option>
           {templates.map(t => <option key={t._id} value={t._id}>{t.name}</option>)}
         </select>
-        <ViewToggle mode={mode} onChange={setMode} className="inline-flex self-center" />
+        <ViewToggle mode={mode} onChange={setMode} className="inline-flex self-center shrink-0" />
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -396,7 +399,7 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
                   <th>Trạng thái</th>
                   <th>Môn học</th>
                   <th>Câu hỏi</th>
-                  <th>Lượt chơi</th>
+                  <th title="Ván đã được máy chủ chấm, toàn thời gian">Ván đã chấm</th>
                   <th></th>
                 </tr>
               </thead>
@@ -516,7 +519,7 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
                       )}
                     </p>
                     <p className="text-[11px] font-mono text-[#8A7C63]">
-                      {v.questionsCount || 0} câu hỏi · {v.publishedAt ? new Date(v.publishedAt).toLocaleString("vi-VN") : "—"}
+                      {v.questionsCount || 0} câu hỏi · {v.publishedAt ? formatDateTimeVN(v.publishedAt) : "—"}
                       {v.publishedBy?.name ? ` · ${v.publishedBy.name}` : ""}
                     </p>
                   </div>

@@ -257,6 +257,38 @@ export async function bulkInChunks(ids, bulkFn) {
   };
 }
 
+/**
+ * useDirtySnapshot — theo dõi "có thay đổi chưa lưu" cho trang cấu hình
+ * (Chương trình học, Vườn Thủ Hộ).
+ *
+ * Gốc lỗi cũ: baseline khởi tạo "" khi máy chủ chưa có bản lưu, nên vừa mở
+ * trang đã báo "chưa lưu" dù chưa sửa gì. Hook này tách hai khái niệm:
+ *  · baseline = ảnh chụp bản VỪA NẠP (kể cả bản mặc định) → dirty chỉ bật
+ *    khi người dùng sửa khác bản đã nạp, sửa rồi hoàn nguyên thì tắt.
+ *  · hasSaved = máy chủ đã có bản lưu chưa (trang tự giữ cờ này) → nút Lưu
+ *    vẫn bấm được để lưu bản mặc định lần đầu mà không cần báo dirty giả.
+ *
+ * const snap = useDirtySnapshot();
+ *   snap.markLoaded(value)  // sau khi nạp xong / lưu xong
+ *   snap.isDirty(value)     // value hiện tại có khác bản đã nạp không
+ *   snap.baseline           // chuỗi JSON bản đã nạp ("" = chưa nạp)
+ * `serialize` tuỳ chọn cho trang cần dạng xuất chuẩn (vd vthOut của Vườn
+ * Thủ Hộ) để so sánh đúng dạng sẽ ghi lên máy chủ.
+ */
+export function useDirtySnapshot(serialize = (v) => JSON.stringify(v)) {
+  const [baseline, setBaseline] = useState("");
+  const serializeRef = useRef(serialize);
+  useEffect(() => { serializeRef.current = serialize; }, [serialize]);
+  const markLoaded = useCallback((value) => {
+    setBaseline(value == null ? "" : serializeRef.current(value));
+  }, []);
+  const isDirty = useCallback((value) => {
+    if (value == null || baseline === "") return false;
+    return serializeRef.current(value) !== baseline;
+  }, [baseline]);
+  return { baseline, markLoaded, isDirty };
+}
+
 /* ── Chế độ Sáng/Tối ──────────────────────────────────────────────────────
    Một store module-level duy nhất cho cả app (client + dashboard): trạng
    thái giữ ở đây, đồng bộ qua useSyncExternalStore nên mọi ThemeToggle /

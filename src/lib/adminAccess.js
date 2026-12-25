@@ -14,6 +14,8 @@ export function canSeeMenuItem(user, item) {
   const features = Array.isArray(user?.features) ? user.features : null;
   // Anime Theme: chỉ admin + anime_theme.view — không cho đường tắt
   // `features` bỏ qua quyền (API /anime-theme/access chốt lại ở server).
+  // Quản lý phụ huynh chứa SĐT/email + liên kết con: chỉ admin, khớp API.
+  if (item.id === "admin-parents") return role === "admin";
   if (item.permission === "anime_theme.view") {
     return role === "admin" &&
       (permissions ? permissions.includes("*") || permissions.includes(item.permission) : hasPermission(role, item.permission));
@@ -45,8 +47,18 @@ const CHILD_PARENT = {
   "admin-assignment-new": "admin-assignments",
   "admin-assignment-edit": "admin-assignments",
   "admin-assignment-detail": "admin-assignments",
+  // Route cũ của Trung tâm liên lạc: xét quyền theo mục gộp; từng tab
+  // bên trong tự ẩn theo vai trò và API vẫn chặn ở máy chủ.
+  "admin-chat": "admin-communication",
+  "admin-notifications": "admin-communication",
+  "admin-support": "admin-communication",
+  "admin-teacher-support": "admin-communication",
   "admin-avatar-template": "admin-avatar-items",
   "admin-body-custom": "admin-avatar-items",
+  // Trang Giám sát hệ thống: id menu không có tiền tố admin- nên phải ánh xạ
+  // tay, nếu không guard không tìm thấy mục menu và cho qua mọi vai trò
+  // (API /api/system/* vẫn chốt settings.view ở server).
+  "admin-system-status": "system-status",
 };
 
 /** Mục menu (kèm quyền cần) của một trang admin, null nếu trang không gắn quyền menu. */

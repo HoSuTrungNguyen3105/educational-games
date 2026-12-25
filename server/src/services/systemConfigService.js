@@ -18,6 +18,9 @@ import { config } from "../config.js";
 // (TDZ). Danh sách model cho frontend đi qua hàm getGroqModelOptions().
 import { getGroqModelOptions, isGroqModelAllowed } from "./aiModelConfig.js";
 import { getRolePermissionsCached } from "./permissionService.js";
+// Ngưỡng giám sát hệ thống: mặc định + khoảng kẹp dùng chung với
+// monitoringService (monitoringLogic không import gì nên không vòng lặp).
+import { MONITORING_DEFAULTS, clampThresholdValue } from "./monitoringLogic.js";
 
 const COLLECTION = "system_config";
 const DOC_KEY = "global";
@@ -187,6 +190,11 @@ export const DEFAULTS = {
     contrast: 1,
     speed: 1,
   },
+  // Giám sát hệ thống (trang Giám sát hệ thống): chu kỳ lấy mẫu, ngưỡng
+  // cảnh báo độ trễ API/DB, bộ nhớ, lỗi; thời gian giữ lịch sử và cooldown
+  // chống spam cảnh báo. Mặc định + khoảng kẹp ở monitoringLogic.js, ép
+  // kiểu ở coerce() bên dưới. monitoringService đọc nhánh này mỗi chu kỳ.
+  monitoring: { ...MONITORING_DEFAULTS },
 };
 
 /** Đọc 1 khoá theo đường dẫn "a.b" từ object. */
@@ -262,6 +270,13 @@ function sanitizeTutorConfigs(value) {
 
 /** Ép kiểu theo giá trị mặc định — boolean/string, chuỗi bị cắt theo trần an toàn. */
 function coerce(path, value) {
+  // Ngưỡng giám sát hệ thống: số bị kẹp trong khoảng an toàn của
+  // monitoringLogic (vd chu kỳ lấy mẫu tối thiểu 30s để không dồn tải DB,
+  // giữ lịch sử tối đa 30 ngày); giá trị hỏng → mặc định. Công tắc
+  // monitoring.enabled đi đường boolean chung ở cuối hàm.
+  if (path.startsWith("monitoring.") && path !== "monitoring.enabled") {
+    return clampThresholdValue(path.slice("monitoring.".length), value);
+  }
   // Map cấu hình Gia sư AI: cấu trúc riêng, xem sanitizeTutorConfigs.
   if (path === "ai.tutorConfigs") return sanitizeTutorConfigs(value);
   // Model AI: CHỈ nhận đúng id trong danh sách cấu hình sẵn (aiModelConfig)

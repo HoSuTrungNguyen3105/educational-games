@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { PasswordInput, PrimaryButton } from "../../components/ui";
 import { useSiteConfig } from "../../hooks/useSiteConfig.js";
+import { usernameError, USERNAME_HINT, normalizeUsername } from "../../lib/username.js";
 
 export default function UserRegisterScreen({ onBack, onRegistered, onGoLogin, showToast }) {
   // Admin khóa đăng ký ở trang Cài đặt → hiện thông báo + khóa form.
@@ -20,6 +21,8 @@ export default function UserRegisterScreen({ onBack, onRegistered, onGoLogin, sh
       setError("Vui lòng nhập đầy đủ tên đăng nhập, mật khẩu và họ tên");
       return;
     }
+    const unameErr = usernameError(username);
+    if (unameErr) { setError(unameErr); return; }
     if (password.length < 6) {
       setError("Mật khẩu phải có ít nhất 6 ký tự");
       return;
@@ -32,7 +35,7 @@ export default function UserRegisterScreen({ onBack, onRegistered, onGoLogin, sh
     setError(null);
     try {
       const created = await onRegistered({
-        username: username.trim(),
+        username: normalizeUsername(username),
         email: email.trim() || undefined,
         phone: phone.trim() || undefined,
         password,
@@ -80,7 +83,11 @@ export default function UserRegisterScreen({ onBack, onRegistered, onGoLogin, sh
                 onChange={update("username")}
                 className="w-full note-card px-4 py-3 mt-1 border-ink/10 focus:border-ticket"
                 placeholder="nguyenvana"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
               />
+              <p className="text-xs text-[#8A7C63] mt-1">{USERNAME_HINT}</p>
             </div>
             <div>
               <label className="text-xs font-mono uppercase text-[#8A7C63]">Email (tùy chọn)</label>

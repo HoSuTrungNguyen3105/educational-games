@@ -5,6 +5,7 @@ import { gameService, templateService } from '../../services/api.js'
 import {
   CrudManagementPage, Checkbox, GhostButton, IconButton, Modal, StatusBadge, TemplateThumb,
 } from '../../components/ui'
+import { formatDateVN, formatDateTimeVN } from "../../lib/formatVi.js";
 
 // Trang Mẫu trò chơi: logic danh sách/phân trang server/tìm kiếm/xoá hàng
 // loạt nằm ở CrudManagementPage dùng chung — ở đây chỉ khai cấu hình,
@@ -19,10 +20,7 @@ const STATUS_BADGE = {
 const statusBadge = (t) => STATUS_BADGE[t.status] || { label: t.status, tone: "gray" };
 const typeLabel = (t) => (t.type === "play-to-win" ? "Chơi để thắng (Win)" : "Học tập (Learn)");
 const updatedLabel = (t, withTime) => (t.updatedAt
-  ? new Date(t.updatedAt).toLocaleDateString("vi-VN", {
-      day: "2-digit", month: "2-digit", year: "numeric",
-      ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}),
-    })
+  ? (withTime ? formatDateTimeVN(t.updatedAt) : formatDateVN(t.updatedAt))
   : undefined);
 
 export default function TemplateManagement({ showToast }) {

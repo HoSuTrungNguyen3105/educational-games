@@ -2,7 +2,7 @@ import { Router } from "express";
 import { verifyCredentials, signToken, publicUser, registerUser, updateProfile, changePassword, getCoins, getWallet, adjustWallet, exchangeWallet, redeemAchievement, getXp, claimDailyStarGift, getTickets, addTickets, useTicket, levelFromXp } from "../services/authService.js";
 import { sanitizeAvatar, compactOutfit } from "../lib/outfitCatalog.js";
 import { authenticate, requireBff } from "../middleware/auth.js";
-import { sendSuccess, sendCreated, sendError } from "../utils/response.js";
+import { sendSuccess, sendCreated, sendError, clientIp } from "../utils/response.js";
 import { getByUser, XP_LEDGER_GAME_ID } from "../services/gameProgressService.js";
 import { getCollection } from "../db.js";
 import { trackAction } from "../services/dailyTaskService.js";
@@ -17,6 +17,7 @@ import {
 import { record as audit, AUDIT } from "../services/auditService.js";
 import { get as getConfigValue } from "../services/systemConfigService.js";
 import { requestPasswordReset, resetPasswordWithToken } from "../services/passwordResetService.js";
+import { twoFactorStatus, beginTwoFactorSetup, enableTwoFactor, disableTwoFactor, verifyTwoFactorForUser } from "../services/twoFactorService.js";
 import {
   loginAttemptGate, recordLoginFailure, clearLoginFailures, ipRateGate,
 } from "../middleware/authRateLimit.js";
@@ -24,7 +25,7 @@ import {
 const router = Router();
 
 /** Thông tin thiết bị kèm theo refresh token (trang Cài đặt dùng để liệt kê phiên). */
-const sessionMeta = (req) => ({ ua: req.headers["user-agent"] || "", ip: req.ip || "" });
+const sessionMeta = (req) => ({ ua: req.headers["user-agent"] || "", ip: clientIp(req) });
 
 /**
  * Check if request is from BFF (server-to-server)
@@ -69,7 +70,7 @@ function maybeClearRefreshCookie(res, req) {
 
 router.post("/login", async (req, res, next) => {
   try {
-    const { username, password, identifier, portal } = req.body || {};
+    const { username, password, identifier, portal, totpCode } = req.body || {};
     const id = identifier || username;
     if (!id || !password) {
       return sendError(res, "Vui lòng nhập tên đăng nhập/email và mật khẩu", 400);
@@ -114,6 +115,25 @@ router.post("/login", async (req, res, next) => {
       return sendError(res, guide, 403);
     }
 
+    // 2FA admin opt-in: đúng mật khẩu nhưng chưa/sai mã thì KHÔNG cấp token.
+    // Trả cờ máy đọc được để LoginScreen hiện ô mã rồi gửi lại cùng mật khẩu.
+    if (user.role === "admin" && user.twoFactorEnabled) {
+      if (!totpCode) {
+        return sendError(res, "Tài khoản quản trị đã bật xác thực 2 lớp. Hãy nhập mã 6 số trong ứng dụng Authenticator hoặc mã khôi phục.", 401, {
+          requires2fa: true,
+          errorCode: "TWO_FACTOR_REQUIRED",
+        });
+      }
+      if (!(await verifyTwoFactorForUser(user, totpCode))) {
+        recordLoginFailure(req, id);
+        audit({ req, actor: { sub: user.id, username: user.username, name: user.name, role: user.role }, action: AUDIT.LOGIN_FAIL, target: user.username || user.id, result: "fail", message: "Sai mã xác thực 2 lớp" }).catch(() => {});
+        return sendError(res, "Mã xác thực 2 lớp chưa đúng. Hãy nhập mã mới trong ứng dụng Authenticator hoặc mã khôi phục.", 401, {
+          requires2fa: true,
+          errorCode: "TWO_FACTOR_INVALID",
+        });
+      }
+    }
+
     clearLoginFailures(req, id);
     const token = signToken(user);
     // Refresh token đi qua cookie HttpOnly (đường chính) VÀ trả thêm trong
@@ -130,7 +150,7 @@ router.post("/login", async (req, res, next) => {
       userId: user.id,
       username: user.username,
       at: new Date().toISOString(),
-      ip: req.ip || "",
+      ip: clientIp(req),
       ua: String(req.headers["user-agent"] || "").slice(0, 300),
     }).catch(() => {});
     trackAction(user.id, "login", 1).catch(() => {});
@@ -223,7 +243,17 @@ router.post("/logout", async (req, res) => {
     console.warn("[logout] Thu hồi refresh token thất bại:", e.message);
   }
   if (userId) {
-    audit({ req, actor: { sub: userId }, action: AUDIT.LOGOUT, target: userId, message: "Đăng xuất, thu hồi mọi phiên" }).catch(() => {});
+    const actorDoc = await getCollection("users").findOne({ id: userId })
+      .catch(() => null);
+    audit({
+      req,
+      actor: actorDoc
+        ? { sub: actorDoc.id, username: actorDoc.username, name: actorDoc.name, role: actorDoc.role }
+        : { sub: userId },
+      action: AUDIT.LOGOUT,
+      target: actorDoc?.username || userId,
+      message: "Đăng xuất, thu hồi mọi phiên",
+    }).catch(() => {});
   }
   maybeClearRefreshCookie(res, req);
   sendSuccess(res, { loggedOut: true, cookie: REFRESH_COOKIE_NAME }, "logout.success");
@@ -433,6 +463,34 @@ router.post("/change-password", authenticate, async (req, res, next) => {
     audit({ req, action: AUDIT.PASSWORD_CHANGE, target: req.user.username || req.user.sub, result: "fail", message: e.message }).catch(() => {});
     sendError(res, e.message, 400);
   }
+});
+
+
+/** 2FA TOTP cho admin: bật chủ động, không tự khoá tài khoản hiện tại. */
+router.get("/2fa/status", authenticate, async (req, res) => {
+  try { sendSuccess(res, await twoFactorStatus(req.user.sub)); }
+  catch (e) { sendError(res, e.message, e.status || 400); }
+});
+router.post("/2fa/setup", authenticate, async (req, res) => {
+  try {
+    const setup = await beginTwoFactorSetup(req.user.sub, req.body?.currentPassword);
+    audit({ req, action: AUDIT.PASSWORD_CHANGE, target: req.user.username || req.user.sub, message: "Bắt đầu thiết lập xác thực 2 lớp" }).catch(() => {});
+    sendSuccess(res, setup);
+  } catch (e) { sendError(res, e.message, e.status || 400); }
+});
+router.post("/2fa/enable", authenticate, async (req, res) => {
+  try {
+    const status = await enableTwoFactor(req.user.sub, req.body?.code);
+    audit({ req, action: AUDIT.PASSWORD_CHANGE, target: req.user.username || req.user.sub, message: "Đã bật xác thực 2 lớp" }).catch(() => {});
+    sendSuccess(res, status);
+  } catch (e) { sendError(res, e.message, e.status || 400); }
+});
+router.post("/2fa/disable", authenticate, async (req, res) => {
+  try {
+    const status = await disableTwoFactor(req.user.sub, req.body || {});
+    audit({ req, action: AUDIT.PASSWORD_CHANGE, target: req.user.username || req.user.sub, message: "Đã tắt xác thực 2 lớp" }).catch(() => {});
+    sendSuccess(res, status);
+  } catch (e) { sendError(res, e.message, e.status || 400); }
 });
 
 /**

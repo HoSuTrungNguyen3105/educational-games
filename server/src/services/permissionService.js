@@ -8,6 +8,7 @@ import {
   ALL_ACCESS_PERMISSIONS,
   STANDALONE_PERMISSIONS,
   BASE_PERMISSIONS,
+  basePermissionsForRole,
   getRoleIdentity as getStaticRoleIdentity,
   permissionsToMatrix,
   matrixToPermissions,
@@ -128,7 +129,7 @@ function roleIdentity(role) {
  * migration là collection `role_permissions`.
  */
 function legacyEffectivePermissions(role) {
-  return mergePermissions(matrixToPermissions(normalizeMatrix(role.matrix)), role.extraPermissions);
+  return mergePermissions(matrixToPermissions(normalizeMatrix(role.matrix), role.key), role.extraPermissions);
 }
 
 function toApi(role, counts = {}, { withPermissions = false, slugs = null } = {}) {
@@ -261,7 +262,7 @@ export async function updateRole(keyOrId, { label, name_en, description, dashboa
     targetSlugs = mergePermissions(targetSlugs, currentAll);
   } else if (matrix != null) {
     targetSlugs = mergePermissions(
-      matrixToPermissions(buildMatrix({ matrix })),
+      matrixToPermissions(buildMatrix({ matrix }), role.key),
       sanitizeExtraPermissions(extraPermissions ?? role.extraPermissions)
     );
   } else if (extraPermissions != null) {
@@ -376,8 +377,8 @@ export async function getRolePermissions(roleKey) {
       // toàn bộ /api/parents bị 403 dù đã liên kết con. Gộp quyền cơ bản khi đọc
       // để bất biến đúng cả với dữ liệu cũ; vai trò built-in mà bảng gán rỗng
       // hẳn thì rơi về cấu hình tĩnh thay vì trả mảng rỗng.
-      if (!slugs.length && ROLES[key]) return [...new Set([...ROLES[key].permissions, ...BASE_PERMISSIONS])];
-      return [...new Set([...slugs, ...BASE_PERMISSIONS])];
+      if (!slugs.length && ROLES[key]) return [...new Set([...ROLES[key].permissions, ...basePermissionsForRole(key)])];
+      return [...new Set([...slugs, ...basePermissionsForRole(key)])];
     }
   } catch {
     /* DB lỗi/collections trống → dùng cấu hình tĩnh bên dưới */
@@ -426,7 +427,7 @@ export async function loadRolePermissionSlugs(roleDocs) {
  */
 export async function setRolePermissions(roleDoc, slugs) {
   await ensurePermissionsSeeded();
-  const wanted = [...new Set([...(Array.isArray(slugs) ? slugs : []), ...BASE_PERMISSIONS])];
+  const wanted = [...new Set([...(Array.isArray(slugs) ? slugs : []), ...basePermissionsForRole(roleDoc.key)])];
   const catDocs = await getCollection(PERMISSIONS_COLLECTION)
     .find({ slug: { $in: wanted } }, { projection: { id: 1, slug: 1 } })
     .toArray();
@@ -636,7 +637,7 @@ export async function revokeRolePermissions(ref, permissionIds) {
   const docs = await validatePermissionIds(permissionIds);
   const baseIds = new Set(
     (await getCollection(PERMISSIONS_COLLECTION)
-      .find({ slug: { $in: BASE_PERMISSIONS } }, { projection: { id: 1 } }).toArray()).map((d) => d.id)
+      .find({ slug: { $in: basePermissionsForRole(role.key) } }, { projection: { id: 1 } }).toArray()).map((d) => d.id)
   );
   const revocable = docs.filter((d) => !baseIds.has(d.id));
   const skippedBase = docs.length - revocable.length;

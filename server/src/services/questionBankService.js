@@ -64,7 +64,46 @@ function questionHasIssues(doc) {
   return false;
 }
 
-export async function listAll({ search, subject, category, grade, bad, limit = 500 } = {}) {
+/**
+ * Trạng thái sử dụng từng câu ngân hàng: bản sao đã liên kết vào game
+ * (questions.bankId) + số bộ đề chứa câu (question_sets.questionIds).
+ * Trả Map bankId -> { gameCopies, games, sets, usedByGame, used }.
+ */
+export async function usageByBankId() {
+  const [linked, sets] = await Promise.all([
+    getCollection("questions").find(
+      { bankId: { $exists: true, $ne: null } },
+      { projection: { bankId: 1, gameId: 1 } },
+    ).toArray(),
+    getCollection("question_sets").find({}, { projection: { questionIds: 1 } })
+      .toArray().catch(() => []),
+  ]);
+  const map = new Map();
+  const entry = (id) => {
+    if (!map.has(id)) map.set(id, { gameCopies: 0, gameIds: new Set(), sets: 0 });
+    return map.get(id);
+  };
+  for (const q of linked) {
+    const e = entry(q.bankId);
+    e.gameCopies += 1;
+    if (q.gameId) e.gameIds.add(String(q.gameId));
+  }
+  for (const set of sets) {
+    for (const qid of set.questionIds || []) entry(qid).sets += 1;
+  }
+  for (const [id, e] of map) {
+    map.set(id, {
+      gameCopies: e.gameCopies, games: e.gameIds.size, sets: e.sets,
+      usedByGame: e.gameCopies > 0,
+      used: e.gameCopies > 0 || e.sets > 0,
+    });
+  }
+  return map;
+}
+
+const UNUSED_USAGE = { gameCopies: 0, games: 0, sets: 0, usedByGame: false, used: false };
+
+export async function listAll({ search, subject, category, grade, bad, usage, includeUsage = false, limit = 500 } = {}) {
   const coll = getCollection(COLLECTION);
   const filter = {};
   // `category` là tham số cũ, khác trục với `subject` của trang Ngân hàng —
@@ -91,6 +130,15 @@ export async function listAll({ search, subject, category, grade, bad, limit = 5
   }
   if (bad === true || bad === "1" || bad === "true") {
     docs = docs.filter(questionHasIssues);
+  }
+  // Trạng thái dùng/chưa dùng chỉ gắn khi route xác nhận staff
+  // (includeUsage) — danh sách công khai giữ nguyên shape cũ. Lọc
+  // usage=used|unused chạy TRƯỚC khi route cắt trang nên total đúng.
+  if (includeUsage || usage === "used" || usage === "unused") {
+    const usageMap = await usageByBankId();
+    docs = docs.map((d) => ({ ...d, usage: usageMap.get(d.id) || UNUSED_USAGE }));
+    if (usage === "used") docs = docs.filter((d) => d.usage.used);
+    if (usage === "unused") docs = docs.filter((d) => !d.usage.used);
   }
   return docs;
 }
@@ -346,5 +394,16 @@ export async function getStats() {
   ]).toArray();
   const linkedCount = await getCollection("questions").countDocuments({ bankId: { $exists: true, $ne: null } });
   const distinctBankIds = await getCollection("questions").distinct("bankId", { bankId: { $exists: true } });
-  return { total, bySubject, byDifficulty, linkedCount, linkedGames: distinctBankIds.length };
+  // Số câu THẬT đang dùng (game hoặc bộ đề) / chưa dùng — trước đây ô
+  // "Câu đang dùng" hiện linkedGames (số câu có bản sao, đặt tên sai).
+  const usageMap = await usageByBankId();
+  const bankIds = await coll.distinct("id");
+  const usedQuestions = bankIds.filter((id) => usageMap.get(id)?.used).length;
+  const usedByGameQuestions = bankIds.filter((id) => usageMap.get(id)?.usedByGame).length;
+  return {
+    total, bySubject, byDifficulty, linkedCount,
+    linkedGames: distinctBankIds.length,
+    usedQuestions, usedByGameQuestions,
+    unusedQuestions: Math.max(0, total - usedQuestions),
+  };
 }

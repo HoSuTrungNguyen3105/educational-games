@@ -1,9 +1,11 @@
+import { useEffect, useMemo, useState } from 'react'
 import { IconBack, IconUser as UIIconUser, IconLogout as UILogout, ThemeToggle } from '../../components/ui/index.js'
 import { ArrowRight, House } from 'lucide-react'
 import DashboardSidebar from './DashboardSidebar.jsx'
 import { SECTIONS as ADMIN_SECTIONS, MOBILE_MAIN as ADMIN_MOBILE_MAIN } from '../../lib/sidebarMenu.js'
 import { navigate } from '../../lib/router.js'
 import { useAdminAppearance } from '../../lib/hooks.js'
+import { statsService } from '../../services/api.js'
 
 const PROFILE = { id: 'admin-profile', label: 'Hồ sơ', icon: UIIconUser, route: '/dashboard/profile' }
 const HOME_ITEM = { id: 'home', label: 'Về trang chủ', route: '/' }
@@ -27,6 +29,31 @@ export default function TeacherLayout({ screen, user, onLogout, children }) {
   if (appearance.headerColor) appearanceStyle['--edu-bar-bg'] = appearance.headerColor
   if (appearance.sidebarColor) appearanceStyle['--edu-sidebar'] = appearance.sidebarColor
   if (appearance.bodyColor) appearanceStyle['--edu-bg'] = appearance.bodyColor
+
+  // Badge việc cần làm ở menu (số thật từ /api/stats/todo-counts, đúng
+  // phạm vi: admin mọi đơn/ticket, giáo viên lớp mình/ticket được gán).
+  // Nạp lại mỗi lần đổi màn để duyệt đơn/xử lý ticket xong badge tự giảm;
+  // lỗi mạng thì không hiện badge chứ không bịa số.
+  const [todo, setTodo] = useState(null)
+  useEffect(() => {
+    let alive = true
+    statsService.todoCounts()
+      .then((d) => { if (alive) setTodo(d || null) })
+      .catch(() => { if (alive) setTodo(null) })
+    return () => { alive = false }
+  }, [screen, user?.id])
+  const sections = useMemo(() => ADMIN_SECTIONS.map((group) => ({
+    ...group,
+    items: group.items.map((item) => {
+      if (!todo) return item
+      if (item.id === 'admin-contact-book') return { ...item, badge: todo.leavePending, badgeLabel: 'đơn xin nghỉ chờ duyệt' }
+      // Trung tâm liên lạc là lối vào duy nhất cho tin nhắn/thông báo/hỗ
+      // trợ: badge menu = ticket chưa xong + thông báo chưa đọc của bạn
+      // (badge từng tab tin nhắn nằm trong trang).
+      if (item.id === 'admin-communication') return { ...item, badge: (todo.supportOpen || 0) + (todo.notificationsUnread || 0), badgeLabel: 'ticket hỗ trợ chưa xong và thông báo chưa đọc' }
+      return item
+    }),
+  })), [todo])
 
   return (
     <div className="edu-admin min-h-screen flex flex-col" style={appearanceStyle}>
@@ -68,7 +95,7 @@ export default function TeacherLayout({ screen, user, onLogout, children }) {
           screen={screen}
           user={user}
           onLogout={onLogout}
-          sections={ADMIN_SECTIONS}
+          sections={sections}
           mobileMain={ADMIN_MOBILE_MAIN}
           profile={PROFILE}
           title="Quản lý"

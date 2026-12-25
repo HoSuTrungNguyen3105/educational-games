@@ -18,22 +18,28 @@ const cx = (...c) => c.filter(Boolean).join(' ')
 
 /* ---------- components dùng lại ---------- */
 
+/** Huy hiệu số việc cần làm (đơn chờ/ticket/thông báo chưa đọc). */
+const Badge = ({ value, label, className = '' }) => (
+  Number(value) > 0 ? (
+    <span className={cx('edu-menu-badge', className)} title={label || undefined} aria-label={label || undefined}>
+      {Number(value) > 99 ? '99+' : value}
+    </span>
+  ) : null
+)
+
 /** Mục menu desktop. */
-const MenuItem = ({ item: { id, label, icon: Icon, route, badge }, active }) => (
+const MenuItem = ({ item: { id, label, icon: Icon, route, badge, badgeLabel }, active }) => (
   <button
     data-menu-id={id}
     onClick={() => navigate(route)}
     onMouseEnter={() => prefetchAdminPage(id)}
     onFocus={() => prefetchAdminPage(id)}
     className={cx('edu-menu-item', active && 'is-active')}
+    aria-label={Number(badge) > 0 && badgeLabel ? `${label} — ${badge} ${badgeLabel}` : undefined}
   >
     <Icon />
-    <span>{label}</span>
-    {Number(badge) > 0 && (
-      <span className="ml-auto px-2 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-bold">
-        {Number(badge) > 99 ? '99+' : badge}
-      </span>
-    )}
+    <span className="flex-1">{label}</span>
+    <Badge value={badge} label={badgeLabel} />
   </button>
 )
 
@@ -55,8 +61,10 @@ const MenuSection = ({ section, activeId, collapsed, onToggle }) => (
 )
 
 /** Ô vuông dùng cho panel "+" (mục menu, Về trang chủ, Đăng xuất). */
-const Tile = ({ icon: Icon, label, active, onClick, onTouchStart, style }) => (
-  <button onClick={onClick} onTouchStart={onTouchStart} style={style} className={cx('edu-more-tile', active && 'is-active')}>
+const Tile = ({ icon: Icon, label, active, onClick, onTouchStart, style, badge, badgeLabel }) => (
+  <button onClick={onClick} onTouchStart={onTouchStart} style={style} className={cx('edu-more-tile', active && 'is-active')}
+    aria-label={Number(badge) > 0 && badgeLabel ? `${label} — ${badge} ${badgeLabel}` : undefined}>
+    <Badge value={badge} label={badgeLabel} className="edu-tile-badge" />
     <Icon />
     <span className="leading-tight line-clamp-2">{label}</span>
   </button>
@@ -65,9 +73,13 @@ const Tile = ({ icon: Icon, label, active, onClick, onTouchStart, style }) => (
 const TileGrid = ({ children }) => <div className="grid grid-cols-3 gap-2">{children}</div>
 
 /** Nút trên thanh điều hướng dưới (mobile). */
-const MobileTab = ({ item: { label, icon: Icon, route }, active }) => (
-  <button onClick={() => navigate(route)} className={cx('edu-mobile-nav-btn', active && 'is-active')}>
-    <Icon />
+const MobileTab = ({ item: { label, icon: Icon, route, badge, badgeLabel }, active }) => (
+  <button onClick={() => navigate(route)} className={cx('edu-mobile-nav-btn', active && 'is-active')}
+    aria-label={Number(badge) > 0 && badgeLabel ? `${label} — ${badge} ${badgeLabel}` : undefined}>
+    <span className="relative inline-flex">
+      <Icon />
+      <Badge value={badge} label={badgeLabel} className="edu-mobile-badge" />
+    </span>
     <span className="leading-tight">{label}</span>
   </button>
 )
@@ -89,10 +101,12 @@ function MorePanel({ sections, count, activeId, user, onClose, onLogout, title, 
 
   const shown = useMemo(() => {
     const k = fold(q.trim())
+    // Mobile không có thu gọn theo nhóm: nhóm collapsedByDefault (Công
+    // cụ cá nhân) ẩn khỏi panel mặc định, tìm kiếm thì vẫn ra.
     return k
-      ? sections.map((s) => ({ ...s, items: s.items.filter((i) => fold(i.label).includes(k)) })).filter((s) => s.items.length)
-      : sections
-  }, [sections, q])
+      ? sections.map((s) => ({ ...s, items: s.items.filter((i) => fold(i.label).includes(k) || fold(s.label || '').includes(k)) })).filter((s) => s.items.length)
+      : sections.filter((s) => !s.collapsedByDefault || s.items.some((i) => i.id === activeId))
+  }, [sections, q, activeId])
 
   return (
     <div
@@ -130,6 +144,7 @@ function MorePanel({ sections, count, activeId, user, onClose, onLogout, title, 
             <TileGrid>
               {s.items.map((i) => (
                 <Tile key={i.id} icon={i.icon} label={i.label} active={activeId === i.id}
+                  badge={i.badge} badgeLabel={i.badgeLabel}
                   onClick={() => go(i.route)} onTouchStart={() => prefetchAdminPage(i.id)} />
               ))}
             </TileGrid>
@@ -160,7 +175,12 @@ export default function DashboardSidebar({
   homeItem = null,
 }) {
   const [moreOpen, setMoreOpen] = useState(false)
-  const [collapsed, setCollapsed] = useState(() => new Set())
+  const [menuQuery, setMenuQuery] = useState('')
+  // Nhóm đánh dấu collapsedByDefault (vd Công cụ cá nhân) thu gọn ngay
+  // từ đầu; đang ở trang thuộc nhóm đó thì effect bên dưới tự mở nhóm.
+  const [collapsed, setCollapsed] = useState(
+    () => new Set(sectionsConfig.filter((s) => s.collapsedByDefault).map((s) => s.id)),
+  )
   const navRef = useRef(null)
 
   const role = user?.role
@@ -177,6 +197,21 @@ export default function DashboardSidebar({
   )
   const mobileMain = mobileMainConfig.filter(canSee)
   const count = sections.reduce((n, s) => n + s.items.length, 0)
+  const todoTotal = sections.reduce(
+    (n, s) => n + s.items.reduce((m, i) => m + (Number(i.badge) > 0 ? Number(i.badge) : 0), 0), 0,
+  )
+  // Tìm kiếm menu desktop: không dấu, khớp tên mục hoặc tên nhóm; đang
+  // tìm thì mở hết nhóm để kết quả không bị giấu trong nhóm đã thu gọn.
+  const menuKey = fold(menuQuery.trim())
+  const shownSections = useMemo(() => {
+    if (!menuKey) return sections
+    return sections
+      .map((s) => ({
+        ...s,
+        items: s.items.filter((i) => fold(i.label).includes(menuKey) || fold(s.label || '').includes(menuKey)),
+      }))
+      .filter((s) => s.items.length)
+  }, [sections, menuKey])
   const activeId = sections.some((s) => s.items.some((i) => i.id === screen)) ? screen : null
 
   const toggle = (id) => setCollapsed((prev) => {
@@ -195,8 +230,11 @@ export default function DashboardSidebar({
 
   const plusButton = (
     <div key="plus" className="relative flex items-center justify-center">
-      <button onClick={() => setMoreOpen((v) => !v)} aria-label="Mở bảng quản lý" className={cx('edu-mobile-plus', moreOpen && 'is-open')}>
+      <button onClick={() => setMoreOpen((v) => !v)}
+        aria-label={todoTotal > 0 ? `Mở bảng quản lý — ${todoTotal} việc cần làm` : 'Mở bảng quản lý'}
+        className={cx('edu-mobile-plus', moreOpen && 'is-open')}>
         <IconAdd />
+        <Badge value={todoTotal} label="việc cần làm" className="edu-plus-badge" />
       </button>
     </div>
   )
@@ -213,9 +251,29 @@ export default function DashboardSidebar({
     <>
       <aside className="edu-admin-sidebar">
         <div className="flex flex-col h-full min-h-0">
+          <div className="edu-menu-search">
+            <Search className="edu-menu-search__icon" aria-hidden="true" />
+            <input
+              value={menuQuery}
+              onChange={(e) => setMenuQuery(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Escape') setMenuQuery('') }}
+              placeholder={searchPlaceholder}
+              aria-label={searchPlaceholder}
+              className="edu-menu-search__input"
+            />
+            {menuQuery && (
+              <button type="button" onClick={() => setMenuQuery('')} aria-label="Xoá tìm kiếm menu" className="edu-menu-search__clear">
+                <IconClose className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
           <nav className="edu-menu flex-1 min-h-0 overflow-y-auto" ref={navRef}>
-            {sections.map((s) => (
-              <MenuSection key={s.id} section={s} activeId={activeId} collapsed={collapsed.has(s.id)} onToggle={() => toggle(s.id)} />
+            {shownSections.length === 0 && (
+              <p className="px-3 py-4 text-[12px] opacity-60">Không tìm thấy mục nào khớp “{menuQuery.trim()}”.</p>
+            )}
+            {shownSections.map((s) => (
+              <MenuSection key={s.id} section={s} activeId={activeId}
+                collapsed={!menuKey && collapsed.has(s.id)} onToggle={() => toggle(s.id)} />
             ))}
           </nav>
           {user && <UserCard user={user} role={role} />}

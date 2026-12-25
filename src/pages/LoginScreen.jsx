@@ -16,16 +16,20 @@ export default function LoginScreen({ onBack, onLogin, showToast }) {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [needs2fa, setNeeds2fa] = useState(false);
+  const [totpCode, setTotpCode] = useState("");
 
   const submit = async (e) => {
     e.preventDefault();
     if (!username.trim() || !password) { setError("Vui lòng nhập tên đăng nhập và mật khẩu"); return; }
+    if (needs2fa && !totpCode.trim()) { setError("Hãy nhập mã xác thực 2 lớp hoặc mã khôi phục"); return; }
     setLoading(true); setError(null);
     try {
-      await onLogin(username.trim(), password, "admin");
+      await onLogin(username.trim(), password, "admin", needs2fa ? totpCode.trim() : undefined);
       showToast(`Đăng nhập thành công!`);
       navigate("/dashboard");
     } catch (err) {
+      if (err.requires2fa || err.data?.requires2fa) setNeeds2fa(true);
       setError(err.message || "Đăng nhập thất bại");
       setLoading(false);
     }
@@ -55,8 +59,23 @@ export default function LoginScreen({ onBack, onLogin, showToast }) {
               <label className="text-xs font-mono uppercase text-[#8A7C63]">Mật khẩu</label>
               <PasswordInput value={password} onChange={e => { setPassword(e.target.value); setError(null); }} autoComplete="current-password" />
             </div>
+            {needs2fa && (
+              <div>
+                <label className="text-xs font-mono uppercase text-[#8A7C63]">Mã xác thực 2 lớp / mã khôi phục</label>
+                <input
+                  value={totpCode}
+                  onChange={e => { setTotpCode(e.target.value); setError(null); }}
+                  className="w-full note-card px-4 py-3 mt-1 border-ink/10 focus:border-ticket tracking-widest"
+                  autoComplete="one-time-code"
+                  inputMode="numeric"
+                  placeholder="123456"
+                  autoFocus
+                />
+                <p className="mt-1 text-xs text-[#8A7C63]">Mở ứng dụng Authenticator để lấy mã 6 số hiện tại, hoặc nhập một mã khôi phục chưa dùng.</p>
+              </div>
+            )}
             {error && <p className="text-ticket text-sm">{error}</p>}
-            <PrimaryButton type="submit" className="w-full" disabled={loading}>{loading ? "Đang đăng nhập..." : "Vào trang quản trị →"}</PrimaryButton>
+            <PrimaryButton type="submit" className="w-full" disabled={loading}>{loading ? "Đang đăng nhập..." : needs2fa ? "Xác nhận mã và vào quản trị →" : "Vào trang quản trị →"}</PrimaryButton>
           </form>
           <div className="mt-3 text-center"><ForgotPasswordLink identifier={username} /></div>
           <div className="mt-5 pt-4 border-t border-ink/10 flex items-center justify-between text-sm">

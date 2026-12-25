@@ -1,5 +1,5 @@
 import {
-  LayoutDashboard, Users, Flame, Image as ImageIcon, CalendarDays,
+  LayoutDashboard, Users, Flame, CalendarDays,
   ClipboardList, ListChecks, Bell, Gamepad2, Settings, BarChart3, MoonStar,
   CalendarCheck, FileText, NotebookPen, MessageCircle, Target, History,
 } from "lucide-react";
@@ -9,7 +9,6 @@ export const SECTIONS = [
   { id: "weekly-report", label: "Báo cáo tuần", icon: BarChart3, childScoped: true },
   { id: "children", label: "Quản lí con", icon: Users },
   { id: "heatmap", label: "Bản đồ nhiệt điểm mù", icon: Flame, childScoped: true },
-  { id: "images", label: "Thư viện ảnh", icon: ImageIcon },
   { id: "schedule", label: "Lịch học tuần", icon: CalendarDays, childScoped: true },
   { id: "assignments", label: "Bài tập đã giao", icon: ClipboardList, childScoped: true },
   { id: "daily-tasks", label: "Nhiệm vụ ngày", icon: ListChecks, childScoped: true },

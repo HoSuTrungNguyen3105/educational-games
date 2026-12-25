@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, CircleDashed, Gamepad2, Users } from "lucide-react";
 import { ErrorState, Loader, Modal } from "../../../components/ui";
 import { lessonService } from "../../../services/lessonService.js";
+import { formatDateTimeVN } from "../../../lib/formatVi.js";
 
 // LessonProgressModal — tiến độ học sinh theo bài cho giáo viên (đợt nâng
 // cấp AI Studio, mục (e) trong phân tích khoảng thiếu). Mở từ danh sách
@@ -11,12 +12,7 @@ import { lessonService } from "../../../services/lessonService.js";
 // đợt này giáo viên không có màn hình nào để xem.
 
 function fmtDate(iso) {
-  if (!iso) return "—";
-  try {
-    return new Date(iso).toLocaleString("vi-VN", {
-      day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit",
-    });
-  } catch { return iso; }
+  return formatDateTimeVN(iso);
 }
 
 export default function LessonProgressModal({ lesson, onClose }) {

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { Users } from "lucide-react";
 import { Loader, EmptyState, ErrorState } from "../../components/ui";
 import { navigate } from "../../lib/router.js";
@@ -27,8 +27,6 @@ import LoginHistorySection from "./parent/LoginHistorySection.jsx";
 import NotificationsSection from "./parent/NotificationsSection.jsx";
 import PlayTogetherSection from "./parent/PlayTogetherSection.jsx";
 import SettingsSection from "./parent/SettingsSection.jsx";
-
-const ImageLibrary = lazy(() => import("../teacher/ImageLibrary.jsx"));
 
 // Trang phụ huynh style admin (Nguyên giao 2026-12-11): khung quản trị
 // (thanh trên tối + sidebar tối + nội dung xám, dùng chung class .edu-admin*
@@ -82,17 +80,17 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
         />
 
         <main className="edu-admin-content">
+          {section === "images" && (
+            <p className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm font-semibold text-amber-800">
+              Mục Thư viện ảnh đã được bỏ khỏi khu phụ huynh. Bố/mẹ đang xem Tổng quan của con.
+            </p>
+          )}
           {activeMeta?.childScoped && (
             <ChildScopeBar children={children} child={child} onPick={pickChild} />
           )}
 
           {active === "children" && (
             <ParentHome user={user} showToast={showToast} onLogout={onLogout} embedded />
-          )}
-          {active === "images" && (
-            <Suspense fallback={<div className="flex justify-center py-10"><Loader label="Đang tải thư viện ảnh..." /></div>}>
-              <ImageLibrary user={user} showToast={showToast} />
-            </Suspense>
           )}
           {active === "notifications" && <NotificationsSection showToast={showToast} />}
           {active === "play" && <PlayTogetherSection user={user} showToast={showToast} />}

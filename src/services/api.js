@@ -241,6 +241,8 @@ async function apiFetchRaw(path, options = {}) {
     const err = new Error(message);
     err.status = res.status;
     err.data = payload;
+    err.requires2fa = !!payload?.requires2fa;
+    err.errorCode = payload?.errorCode || null;
     throw err;
   }
   
@@ -355,12 +357,13 @@ export async function checkAuth() {
 /**
  * Login via BFF
  */
-export async function login(username, password, portal) {
+export async function login(username, password, portal, totpCode) {
   const res = await apiFetch("/auth/login", {
     method: "POST",
     // `portal`: cổng đăng nhập theo vai trò (student/parent/admin) —
-    // backend chặn tài khoản đăng nhập sai cổng.
-    body: { username, password, ...(portal ? { portal } : {}) },
+    // backend chặn tài khoản đăng nhập sai cổng. `totpCode` chỉ gửi khi
+    // admin đã bật 2FA và LoginScreen hiện ô mã.
+    body: { username, password, ...(portal ? { portal } : {}), ...(totpCode ? { totpCode } : {}) },
     _retries: 0,
   });
   if (res?.user) {
@@ -466,6 +469,13 @@ export async function changePassword(currentPassword, newPassword) {
   });
 }
 
+export const twoFactorService = {
+  status: () => apiFetch("/api/auth/2fa/status", { _noCache: true }),
+  setup: (currentPassword) => apiFetch("/api/auth/2fa/setup", { method: "POST", body: { currentPassword } }),
+  enable: (code) => apiFetch("/api/auth/2fa/enable", { method: "POST", body: { code } }),
+  disable: (currentPassword, code) => apiFetch("/api/auth/2fa/disable", { method: "POST", body: { currentPassword, code } }),
+};
+
 /**
  * Get short-lived access token for game iframes
  */
@@ -476,8 +486,8 @@ export async function getGameToken() {
 // ── Auth Service (compat) ────────────────────────────────────────────────────
 
 export const authService = {
-  async login(username, password, portal) {
-    return login(username, password, portal);
+  async login(username, password, portal, totpCode) {
+    return login(username, password, portal, totpCode);
   },
   async register(data) {
     return register(data);
@@ -697,8 +707,10 @@ export const leaderboardService = {
 
 export const statsService = {
   async get(days) { const q = days ? `?days=${encodeURIComponent(days)}` : ""; return apiFetch(`/api/stats${q}`); },
-  /** Thống kê tổng quan hệ thống cho đầu Dashboard (người dùng/lớp/bài học/hôm nay). */
+  /** Thống kê tổng quan theo phạm vi tài khoản cho đầu Dashboard. */
   async overview() { return apiFetch("/api/stats/overview"); },
+  /** Badge việc cần làm ở menu: đơn chờ + ticket chưa xong + thông báo chưa đọc. */
+  async todoCounts() { return apiFetch("/api/stats/todo-counts"); },
 };
 
 export const templateService = {
@@ -753,8 +765,16 @@ export const systemService = {
   async getConfig() { return apiFetch("/api/system/config"); },
   async saveConfig(patch) { return apiFetch("/api/system/config", { method: "PUT", body: patch }); },
   async logs(q = {}) { const p = new URLSearchParams(); for (const [k, v] of Object.entries(q)) if (v !== "" && v != null && v !== "all") p.set(k, v); return apiFetch(`/api/system/logs?${p}`, { _withPagination: true }); },
+  async dataQuality() { return apiFetch("/api/system/data-quality", { _retries: 0, timeoutMs: 60000 }); },
   async backup() { return downloadApiFile("/api/system/backup"); },
   async deleteData(scope, confirm) { return apiFetch("/api/system/danger/delete", { method: "POST", body: { scope, confirm }, _retries: 0, timeoutMs: 180000 }); },
+  async listBackups() { return apiFetch("/api/system/backups", { _retries: 0 }); },
+  async createBackup() { return apiFetch("/api/system/backups", { method: "POST", body: {}, _retries: 0, timeoutMs: 180000 }); },
+  async downloadBackupSnapshot(id) { return downloadApiFile(`/api/system/backups/${encodeURIComponent(id)}/download`, "eduplay-backup.json", "GET"); },
+  async restoreBackup(id, confirm) { return apiFetch(`/api/system/backups/${encodeURIComponent(id)}/restore`, { method: "POST", body: { confirm }, _retries: 0, timeoutMs: 180000 }); },
+  async listTrash() { return apiFetch("/api/system/trash", { _retries: 0 }); },
+  async restoreTrash(batchId) { return apiFetch(`/api/system/trash/${encodeURIComponent(batchId)}/restore`, { method: "POST", body: {}, _retries: 0, timeoutMs: 180000 }); },
+  async purgeTrash(batchId, confirm) { return apiFetch(`/api/system/trash/${encodeURIComponent(batchId)}/purge`, { method: "POST", body: { confirm }, _retries: 0, timeoutMs: 60000 }); },
   async publicConfig({ fresh = false } = {}) { return apiFetch("/api/public-config", fresh ? { _noCache: true } : {}); },
 };
 

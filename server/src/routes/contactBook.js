@@ -82,7 +82,22 @@ router.post("/students/:studentId/messages", authenticate, requireRoles("teacher
 
 router.get("/students/:studentId/messages", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
   try {
-    sendSuccess(res, await contactBook.listContactMessages(req.user, req.params.studentId));
+    sendSuccess(res, await contactBook.listContactMessages(req.user, req.params.studentId, { parentId: req.query.parentId }));
+  } catch (e) { return fail(res, e); }
+});
+
+// Đánh dấu đã xử lý / giao việc cho luồng tin nhắn của một phụ huynh.
+router.patch("/students/:studentId/thread", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
+  try {
+    sendSuccess(res, await contactBook.updateThreadState(req.user, req.params.studentId, req.body || {}));
+  } catch (e) { return fail(res, e); }
+});
+
+// Danh bạ học sinh trong phạm vi (admin tất cả, giáo viên lớp mình) để
+// nhắn riêng phụ huynh từng em kể cả chưa từng có luồng tin nhắn.
+router.get("/students", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
+  try {
+    sendSuccess(res, await contactBook.listContactStudents(req.user, { q: req.query.q, classId: req.query.classId }));
   } catch (e) { return fail(res, e); }
 });
 

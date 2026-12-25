@@ -3,20 +3,22 @@ import { useState, useEffect, useCallback } from "react";
 import {
   Users, Coins, Star, Sparkles, Gamepad2, ClipboardList, KeyRound,
   ArrowLeft, Link2, BarChart3, ListChecks, History, ShieldCheck, Check, X,
-  Target, Ban, Lock, BookOpen, Heart, GraduationCap, Ticket, LogOut,
+  Target, Ban, Lock, BookOpen, GraduationCap, Ticket, LogOut,
 } from "lucide-react";
 import { parentApi } from "../../services/parentApi.js";
-import { gameThumbnail } from "../../lib/gameThumbnail.js";
+import { thumbnailForGame } from "../../lib/gameThumbnail.js";
 import { EnterCodeModal } from "../../components/EnterCodeModal.jsx";
 import { Loader, EmptyState, ErrorState, PrimaryButton, ConfirmModal, Modal } from "../../components/ui";
 import { useConfirm } from "../../hooks/useConfirm.js";
 import { navigate } from "../../lib/router.js";
 import { gradeForAgeCode } from "../../lib/ageCodes.js";
+import { usernameError, USERNAME_HINT, normalizeUsername } from "../../lib/username.js";
 import { OFFLINE_GAME_MANIFEST } from "../../games/offline/games-src/manifest.js";
 import { hasUserPermission } from "../../config/roles.js";
 import ParentDashboard from "./ParentDashboard.jsx";
 import SiteBanner from "../../components/SiteBanner.jsx";
 import ForgotPasswordLink from "../../components/ForgotPasswordLink.jsx";
+import { formatNumberVN, formatDateTimeVN } from "../../lib/formatVi.js";
 
 // Trang Phụ huynh — làm lại theo phong cách landingpage_home.html (nền kem,
 // thẻ bo 20px, bóng mềm, xanh dương chủ đạo, chữ to rõ) để phụ huynh dễ nhìn
@@ -50,9 +52,7 @@ const btnGhostSm = "flex items-center gap-1.5 px-3.5 py-2 bg-white border-2 bord
 const btnPrimarySm = "flex items-center gap-1.5 px-3.5 py-2 bg-[#2563EB] text-white text-xs font-bold rounded-xl hover:bg-[#1D55D6] shrink-0 transition active:scale-[0.97] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFC53D]/60";
 
 function fmtDate(value) {
-  if (!value) return "";
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? "" : d.toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  return formatDateTimeVN(value, "");
 }
 
 const STAT_TONES = {
@@ -110,6 +110,12 @@ function ParentRegister({ onLogin, showToast }) {
 
   async function submit(e) {
     e.preventDefault();
+    const unameErr = usernameError(form.username);
+    if (unameErr) { setError(unameErr); return; }
+    if (form.password.length < 10 || !/[A-Za-zÀ-ỹ]/.test(form.password) || !/\d/.test(form.password)) {
+      setError("Mật khẩu phụ huynh cần ít nhất 10 ký tự, gồm chữ và số.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -117,13 +123,13 @@ function ParentRegister({ onLogin, showToast }) {
         name: form.name.trim(),
         fullName: form.name.trim(),
         phone: form.phone.trim() || undefined,
-        username: form.username.trim(),
+        username: normalizeUsername(form.username),
         password: form.password,
         linkCode: form.linkCode.trim() || undefined,
       });
       if (showToast) showToast("Đăng ký phụ huynh thành công", "success");
       // Đăng nhập ngay bằng chính thông tin vừa đăng ký.
-      if (onLogin) await onLogin(form.username.trim(), form.password, "parent");
+      if (onLogin) await onLogin(normalizeUsername(form.username), form.password, "parent");
     } catch (err) {
       setError(err.message || "Đăng ký thất bại, vui lòng thử lại.");
     } finally {
@@ -209,8 +215,8 @@ function ParentRegister({ onLogin, showToast }) {
               <h2 className="font-display text-xl text-[#17325C]">Đăng ký tài khoản phụ huynh</h2>
               <input value={form.name} onChange={set("name")} placeholder="Họ tên phụ huynh" className={inputCls} required />
               <input value={form.phone} onChange={set("phone")} placeholder="Số điện thoại / Zalo (không bắt buộc)" type="tel" className={inputCls} autoComplete="tel" />
-              <input value={form.username} onChange={set("username")} placeholder="Tên đăng nhập" className={inputCls} required autoComplete="username" />
-              <input value={form.password} onChange={set("password")} placeholder="Mật khẩu (ít nhất 6 ký tự)" type="password" className={inputCls} required autoComplete="new-password" />
+              <input value={form.username} onChange={set("username")} placeholder={`Tên đăng nhập (${USERNAME_HINT})`} className={inputCls} required autoComplete="username" autoCapitalize="none" spellCheck={false} />
+              <input value={form.password} onChange={set("password")} placeholder="Mật khẩu (ít nhất 10 ký tự, gồm chữ và số)" type="password" className={inputCls} required autoComplete="new-password" />
               <input value={form.linkCode} onChange={set("linkCode")} placeholder="Mã liên kết của con (6 số, không bắt buộc)" inputMode="numeric" maxLength={6} className={inputCls} />
               {error && <p className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold">{error}</p>}
               <button type="submit" disabled={busy} className={`${btnPrimary} w-full`}>
@@ -267,7 +273,7 @@ export function ChildReport({ report, onBack, showToast }) {
 
   async function submitReset(e) {
     e.preventDefault();
-    if (pw.length < 6) { setPwError("Mật khẩu phải có ít nhất 6 ký tự."); return; }
+    if (pw.length < 6) { setPwError("Mật khẩu của con phải có ít nhất 6 ký tự."); return; }
     if (pw !== pw2) { setPwError("Mật khẩu nhập lại chưa khớp."); return; }
     setPwBusy(true);
     setPwError("");
@@ -314,7 +320,7 @@ export function ChildReport({ report, onBack, showToast }) {
               type="password"
               value={pw}
               onChange={(e) => setPw(e.target.value)}
-              placeholder="Mật khẩu mới (ít nhất 6 ký tự)"
+              placeholder="Mật khẩu mới của con (ít nhất 6 ký tự)"
               className={inputCls}
               autoComplete="new-password"
               autoFocus
@@ -341,13 +347,13 @@ export function ChildReport({ report, onBack, showToast }) {
       )}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
-        <StatCard icon={<Coins className="w-4 h-4" />} label="Xu" value={(s.coins || 0).toLocaleString()} tone="amber" />
-        <StatCard icon={<Star className="w-4 h-4" />} label="Sao" value={(s.stars || 0).toLocaleString()} tone="violet" />
-        <StatCard icon={<Sparkles className="w-4 h-4" />} label="XP" value={(s.xp || 0).toLocaleString()} tone="blue" />
-        <StatCard icon={<Gamepad2 className="w-4 h-4" />} label="Lượt chơi" value={(o.totalPlays || 0).toLocaleString()} tone="green" />
+        <StatCard icon={<Coins className="w-4 h-4" />} label="Xu" value={formatNumberVN((s.coins || 0))} tone="amber" />
+        <StatCard icon={<Star className="w-4 h-4" />} label="Sao" value={formatNumberVN((s.stars || 0))} tone="violet" />
+        <StatCard icon={<Sparkles className="w-4 h-4" />} label="XP" value={formatNumberVN((s.xp || 0))} tone="blue" />
+        <StatCard icon={<Gamepad2 className="w-4 h-4" />} label="Lượt chơi" value={formatNumberVN((o.totalPlays || 0))} tone="green" />
         <StatCard icon={<BarChart3 className="w-4 h-4" />} label="Game đã chơi" value={o.gamesPlayed || 0} tone="blue" />
         <StatCard icon={<ListChecks className="w-4 h-4" />} label="Nhiệm vụ ngày xong" value={`${o.tasksCompleted || 0}/${o.tasksTotal || 0}`} tone="green" />
-        <StatCard icon={<Target className="w-4 h-4" />} label="Nhiệm vụ trong game" value={(o.questsCompleted || 0).toLocaleString()} tone="rose" />
+        <StatCard icon={<Target className="w-4 h-4" />} label="Nhiệm vụ trong game" value={formatNumberVN((o.questsCompleted || 0))} tone="rose" />
       </div>
 
       {/* Tiến độ XP tới cấp tiếp theo */}
@@ -357,7 +363,7 @@ export function ChildReport({ report, onBack, showToast }) {
             <Sparkles className="w-3.5 h-3.5" /> Tiến độ cấp {s.level || 1}
           </span>
           <span className="text-xs font-semibold text-[#17325C]">
-            {(s.xpIntoLevel || 0).toLocaleString()}/{(s.xpPerLevel || 0).toLocaleString()} XP
+            {formatNumberVN((s.xpIntoLevel || 0))}/{formatNumberVN((s.xpPerLevel || 0))} XP
           </span>
         </div>
         <div className="h-4 bg-[#E5EEFF] rounded-full overflow-hidden mt-2">
@@ -365,7 +371,7 @@ export function ChildReport({ report, onBack, showToast }) {
         </div>
         <p className="text-xs text-[#5B6B86] mt-1.5">
           {xpLeft > 0
-            ? `Còn ${xpLeft.toLocaleString()} XP nữa là lên cấp ${(s.level || 1) + 1}.`
+            ? `Còn ${formatNumberVN(xpLeft)} XP nữa là lên cấp ${(s.level || 1) + 1}.`
             : "Sắp lên cấp rồi!"}
         </p>
       </div>
@@ -515,8 +521,8 @@ export function OfflineGamesBrowser({ user }) {
       )}
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-        {OFFLINE_GAME_MANIFEST.map((g) => {
-          const thumb = gameThumbnail(g.id, g.name);
+        {OFFLINE_GAME_MANIFEST.filter((g) => !g.parentHidden).map((g) => {
+          const thumb = thumbnailForGame(g);
           return (
             <div key={g.id} className={`${cardCls} overflow-hidden flex flex-col`}>
               <div className="h-36 bg-[#F8FAFC] flex items-center justify-center overflow-hidden">
@@ -872,13 +878,17 @@ export function ParentHome({ user, showToast, onLogout, embedded = false }) {
         </>
       )}
 
-      {/* Game offline chơi tự do; game học tập phải có mã mời của bé */}
-      <OfflineGamesBrowser user={user} />
-
-      <p className="flex items-start gap-2 text-xs text-[#5B6B86] mt-8 leading-relaxed">
-        <BookOpen className="w-4 h-4 shrink-0 mt-0.5" />
-        Mẹo: phụ huynh chơi tự do các game offline ở trên để thư giãn cùng bé. Riêng game học tập, khi bé muốn chơi cùng, bé sẽ đưa mã game để bố/mẹ nhập vào.
-      </p>
+      {/* Quản lí con (embedded) chỉ quản lí liên kết/duyệt kết bạn; game
+          chỉ nằm ở mục Chơi cùng con để không trùng và không chiếm trang. */}
+      {!embedded && (
+        <>
+          <OfflineGamesBrowser user={user} />
+          <p className="flex items-start gap-2 text-xs text-[#5B6B86] mt-8 leading-relaxed">
+            <BookOpen className="w-4 h-4 shrink-0 mt-0.5" />
+            Mẹo: phụ huynh chơi tự do các game offline ở trên để thư giãn cùng bé. Riêng game học tập, khi bé muốn chơi cùng, bé sẽ đưa mã game để bố/mẹ nhập vào.
+          </p>
+        </>
+      )}
     </div>
   );
 }

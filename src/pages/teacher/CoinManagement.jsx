@@ -7,6 +7,7 @@ import { rangeAll } from '../../lib/rangePagination.js'
 import { GridCard, ManagementHeader, ManagementTable, Modal, GhostButton, PrimaryButton, ConfirmModal, StatGrid } from '../../components/ui'
 import { useConfirm } from '../../hooks/useConfirm.js'
 import { BarChart3, ClipboardList, Coins, Gamepad2, Pencil, Save, Trash2, Users } from 'lucide-react'
+import { formatDateTimeVN, formatNumberVN } from "../../lib/formatVi.js";
 
 /* eslint-disable react-hooks/set-state-in-effect */
 
@@ -179,7 +180,7 @@ export default function CoinManagement({ user, showToast }) {
     }
   };
 
-  const userHeaders = ["Người dùng", "Vai trò", "Coin", "Hạng"];
+  const userHeaders = ["Người dùng", "Vai trò", "Xu", "Hạng"];
   const renderUserRow = (u) => {
     const lv = getLevelProgress(u.coins || 0);
     return (
@@ -196,7 +197,7 @@ export default function CoinManagement({ user, showToast }) {
           </div>
         </td>
         <td className="py-2.5 px-3 text-sm font-mono text-ink">{getRoleLabel(u.role)}</td>
-        <td className="py-2.5 px-3 text-sm font-mono font-bold text-gold">{(u.coins || 0).toLocaleString()}</td>
+        <td className="py-2.5 px-3 text-sm font-mono font-bold text-gold">{formatNumberVN((u.coins || 0))}</td>
         <td className="py-2.5 px-3">
           <div className="flex items-center gap-1.5">
             <span>{getLevelEmoji(lv.level)}</span>
@@ -208,7 +209,7 @@ export default function CoinManagement({ user, showToast }) {
     );
   };
 
-  const progressHeaders = ["Người dùng", "Game", "Level", "XP", "Lượt chơi", "Nhiệm vụ", "Thao tác"];
+  const progressHeaders = ["Người dùng", "Game", "Cấp độ", "XP", "Lượt chơi", "Nhiệm vụ", "Thao tác"];
   const renderProgressRow = (item) => (
     <tr key={item._id} className="border-t border-ink/5 hover:bg-ink/[0.02] transition">
       <td className="py-2.5 px-3 text-sm font-body text-ink">
@@ -226,7 +227,7 @@ export default function CoinManagement({ user, showToast }) {
         </span>
       </td>
       <td className="py-2.5 px-3 text-sm font-mono text-ink">{item.level || 1}</td>
-      <td className="py-2.5 px-3 text-sm font-mono text-ink">{(item.experience || 0).toLocaleString()}</td>
+      <td className="py-2.5 px-3 text-sm font-mono text-ink">{formatNumberVN((item.experience || 0))}</td>
       <td className="py-2.5 px-3 text-sm font-mono text-[#8A7C63]">{item.gamesPlayed || 0}</td>
       <td className="py-2.5 px-3 text-sm font-mono text-[#8A7C63]">{item.questsCompleted || 0}</td>
       <td className="py-2.5 px-3">
@@ -234,7 +235,7 @@ export default function CoinManagement({ user, showToast }) {
           <button onClick={() => openEdit(item)} className="text-xs font-semibold text-ticket hover:underline">Sửa</button>
           {item.gameState?.entries && Object.keys(item.gameState.entries).length
             ? <button onClick={() => openSave(item)} className="inline-flex items-center gap-1 text-xs font-semibold text-violet-500 hover:underline"><Save className="w-3 h-3" /> Lưu</button>
-            : <span className="text-[10px] text-ink/30">chưa có save</span>}
+            : <span className="text-[10px] text-ink/30">chưa có bản lưu</span>}
           <button onClick={() => handleDelete(item)} className="text-xs font-semibold text-red-400 hover:underline">Xóa</button>
         </div>
       </td>
@@ -243,12 +244,12 @@ export default function CoinManagement({ user, showToast }) {
 
   return (
     <div className="space-y-5">
-      <ManagementHeader subtitle="Quản trị" title="Coin & Tiến trình người chơi" />
+      <ManagementHeader subtitle="Quản trị" title="Xu & Tiến trình người chơi" />
 
       <div className="flex gap-2">
         <button onClick={() => setTab("users")}
           className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition ${tab === "users" ? "bg-gold/20 text-gold" : "text-[#8A7C63] hover:bg-ink/5"}`}>
-          <Users className="w-4 h-4" /> Coin & Hạng
+          <Users className="w-4 h-4" /> Xu & Hạng
         </button>
         <button onClick={() => setTab("progress")}
           className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition ${tab === "progress" ? "bg-gold/20 text-gold" : "text-[#8A7C63] hover:bg-ink/5"}`}>
@@ -258,15 +259,15 @@ export default function CoinManagement({ user, showToast }) {
 
       <StatGrid stats={[
         { label: "Người dùng", value: users.length, icon: <Users /> },
-        { label: "Tổng Coin", value: totalGlobalCoins.toLocaleString(), icon: <Coins /> },
+        { label: "Tổng xu", value: formatNumberVN(totalGlobalCoins), icon: <Coins /> },
         { label: "Bản ghi tiến trình", value: filtered.length, icon: <ClipboardList /> },
-        { label: "Tổng lượt chơi", value: totalPlays.toLocaleString(), icon: <Gamepad2 /> },
+        { label: "Tổng lượt chơi", value: formatNumberVN(totalPlays), icon: <Gamepad2 /> },
       ]} />
 
       {tab === "users" && (
         <ManagementTable
           viewKey="coin-users"
-          title="Coin & Hạng theo người dùng"
+          title="Xu & Hạng theo người dùng"
           count={filteredUsers.length}
           data={filteredUsers}
           error={error}
@@ -289,7 +290,7 @@ export default function CoinManagement({ user, showToast }) {
                     {(u.name || "?").charAt(0).toUpperCase()}
                   </div>
                 )}
-                description={`${(u.coins || 0).toLocaleString()} coin`}
+                description={`${formatNumberVN((u.coins || 0))} xu`}
                 meta={`${getLevelEmoji(lv.level)} Lv.${lv.level} · ${getLevelTitle(lv.level)}`}
               />
             );
@@ -348,7 +349,7 @@ export default function CoinManagement({ user, showToast }) {
                     </div>
                   )}
                   description={`${getGameIcon(item.gameId)} ${itemGameName(item)}`}
-                  meta={`Lv.${item.level || 1} · ${(item.experience || 0).toLocaleString()} XP · ${item.gamesPlayed || 0} lượt chơi · ${item.questsCompleted || 0} NV${hasSave ? "" : " · chưa có save"}`}
+                  meta={`Lv.${item.level || 1} · ${formatNumberVN((item.experience || 0))} XP · ${item.gamesPlayed || 0} lượt chơi · ${item.questsCompleted || 0} NV${hasSave ? "" : " · chưa có bản lưu"}`}
                   footerActions={actions}
                 />
               );
@@ -366,7 +367,7 @@ export default function CoinManagement({ user, showToast }) {
             </p>
             <div className="grid grid-cols-2 gap-3">
               {[
-                { key: "level", label: "Level" },
+                { key: "level", label: "Cấp độ" },
                 { key: "experience", label: "Experience" },
                 { key: "progress", label: "Progress %" },
                 { key: "gamesPlayed", label: "Lượt chơi" },
@@ -397,7 +398,7 @@ export default function CoinManagement({ user, showToast }) {
               <h3 className="font-display text-xl text-ink">{"\u{1F4BE}"} Save — {itemGameName(saveItem)}</h3>
               <p className="text-sm text-[#8A7C63]">
                 {userMap[saveItem.userId] || saveItem.userId} · <span className="font-mono text-xs">{saveItem.gameId}</span>
-                {saveItem.lastPlayedAt ? ` · chơi gần nhất: ${new Date(saveItem.lastPlayedAt).toLocaleString("vi-VN")}` : ""}
+                {saveItem.lastPlayedAt ? ` · chơi gần nhất: ${formatDateTimeVN(saveItem.lastPlayedAt)}` : ""}
               </p>
               {!isAdmin && (
                 <p className="mt-1 text-xs font-semibold text-ticket">Chỉ quản trị mới sửa được dữ liệu save — bạn đang xem.</p>
@@ -409,7 +410,7 @@ export default function CoinManagement({ user, showToast }) {
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-xs font-mono font-bold text-ink truncate">{d.key}</span>
                     <span className="text-[10px] text-[#8A7C63] shrink-0 ml-2">
-                      {d.at ? new Date(d.at).toLocaleString("vi-VN") : "—"}
+                      {d.at ? formatDateTimeVN(d.at) : "—"}
                       {d.text !== d.origText && <span className="text-violet-500 font-bold"> · đã sửa</span>}
                     </span>
                   </div>

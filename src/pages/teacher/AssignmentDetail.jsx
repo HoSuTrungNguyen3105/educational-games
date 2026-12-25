@@ -9,6 +9,7 @@ import { useConfirm } from '../../hooks/useConfirm.js';
 import { useCopy } from '../../hooks/useCopy.js';
 import { rangeAll } from '../../lib/rangePagination.js';
 import { DressUpAvatarSmall } from '../../components/avatar/DressUpAvatar.jsx';
+import { formatDateTimeVN } from "../../lib/formatVi.js";
 
 export default function AssignmentDetail({ assignmentId }) {
   const [assignment, setAssignment] = useState(null);
@@ -282,7 +283,7 @@ export default function AssignmentDetail({ assignmentId }) {
                       {studentDisplayName(s.student, s.studentId)}
                     </p>
                     <p className="text-[11px] font-body text-ink/40 truncate">
-                      {s.student?.username ? `@${s.student.username} · ` : ''}Lần {s.attemptNumber || 1} · {s.submittedAt ? new Date(s.submittedAt).toLocaleString('vi') : '-'}
+                      {s.student?.username ? `@${s.student.username} · ` : ''}Lần {s.attemptNumber || 1} · {s.submittedAt ? formatDateTimeVN(s.submittedAt) : '-'}
                     </p>
                   </div>
                 </div>
@@ -338,7 +339,7 @@ export default function AssignmentDetail({ assignmentId }) {
                       <OvertimeBadge sec={s.overtimeSec} />
                     </td>
                     <td className="py-2.5 pr-5 text-ink/40 text-xs">
-                      {s.submittedAt ? new Date(s.submittedAt).toLocaleString('vi') : '-'}
+                      {s.submittedAt ? formatDateTimeVN(s.submittedAt) : '-'}
                     </td>
                   </tr>
                 ))}

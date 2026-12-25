@@ -11,7 +11,7 @@ export function usePasswordForm({ showToast, onChanged }) {
   const submit = async () => {
     setMsg(null)
     if (!cur) { setMsg({ type: 'er', text: 'Hãy nhập mật khẩu hiện tại.' }); return }
-    if (next.length < 6) { setMsg({ type: 'er', text: 'Mật khẩu mới cần ít nhất 6 ký tự.' }); return }
+    if (next.length < 10 || !/[A-Za-zÀ-ỹ]/.test(next) || !/\d/.test(next)) { setMsg({ type: 'er', text: 'Mật khẩu mới cần ít nhất 10 ký tự, gồm chữ và số.' }); return }
     if (next !== again) { setMsg({ type: 'er', text: 'Mật khẩu nhập lại chưa khớp.' }); return }
     if (next === cur) { setMsg({ type: 'er', text: 'Mật khẩu mới cần khác mật khẩu hiện tại.' }); return }
     setBusy(true)

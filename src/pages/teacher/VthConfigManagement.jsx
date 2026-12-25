@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Copy, Download, FolderOpen, Save, SlidersHorizontal, X } from 'lucide-react'
 import { gameConfigStore } from '../../services/api.js'
+import { useDirtySnapshot } from '../../lib/hooks.js'
 import {
   ManagementHeader, PrimaryButton, GhostButton, IconButton, ConfirmModal, Loader,
 } from '../../components/ui'
@@ -8,6 +9,7 @@ import {
   VTH_CONFIG_KEY, defaultVth, resolveCfg, validateVth, canonLevel, vthOut,
   prettyJ, blankLevel, blankSpawn, levelStats, THEMES, KIND_LABEL,
 } from '../../lib/vthConfig.js'
+import { formatDateTimeVN, formatNumberVN } from "../../lib/formatVi.js";
 
 /* Màu chấm theo thứ tự quái — giống bảng MCOL trong trang admin cũ. */
 const MCOL = ['#ff758c', '#7ed957', '#ffb347', '#8e9bff', '#ffd43b', '#4cd6b3', '#f783ac', '#74c0fc'];
@@ -87,7 +89,10 @@ function SpawnChart({ level, cfg, monsters }) {
 
 export default function VthConfigManagement({ showToast }) {
   const [cfg, setCfg] = useState(null)
-  const [baseline, setBaseline] = useState('')      // JSON đang lưu trên máy chủ
+  // Baseline = bản vừa nạp theo dạng xuất vthOut (kể cả mặc định) để mở
+  // trang không báo chưa lưu giả; fromStore cho biết máy chủ đã có bản lưu.
+  const snap = useDirtySnapshot((v) => JSON.stringify(vthOut(v)))
+  const baseline = snap.baseline
   const [updatedAt, setUpdatedAt] = useState(null)
   const [fromStore, setFromStore] = useState(false) // đã có bản lưu chưa
   const [tab, setTab] = useState('visual')
@@ -106,15 +111,16 @@ export default function VthConfigManagement({ showToast }) {
       const next = ok ? { ...values, levels: (values.levels || []).map(canonLevel) } : defaultVth()
       setCfg(next)
       setFromStore(!!ok)
-      setBaseline(ok ? JSON.stringify(vthOut(next)) : '')
+      snap.markLoaded(next)
       setUpdatedAt(ok ? (r.config.updatedAt || null) : null)
       setJsonDraft(null)
       setLvl((i) => Math.min(i, next.levels.length - 1))
     } catch (e) {
-      setCfg(defaultVth()); setFromStore(false); setBaseline(''); setJsonDraft(null)
+      const fallback = defaultVth()
+      setCfg(fallback); setFromStore(false); snap.markLoaded(fallback); setJsonDraft(null)
       showToast?.(e.message || 'Không đọc được cấu hình từ máy chủ', 'error')
     }
-  }, [showToast])
+  }, [showToast]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { load() }, [load])
 
@@ -124,7 +130,7 @@ export default function VthConfigManagement({ showToast }) {
   const jsonView = jsonDraft ?? outJson
 
   const errors = useMemo(() => (cfg ? validateVth(vthOut(cfg)) : []), [cfg])
-  const dirty = !!cfg && JSON.stringify(vthOut(cfg)) !== baseline
+  const dirty = snap.isDirty(cfg) || (jsonDraft != null && jsonDraft !== outJson)
   const c = useMemo(() => (cfg ? resolveCfg(cfg) : null), [cfg])
   const monsters = useMemo(() => (c ? Object.keys(c.monsters) : []), [c])
   const L = cfg?.levels?.[lvl]
@@ -168,7 +174,7 @@ export default function VthConfigManagement({ showToast }) {
     try {
       const out = vthOut(cfg)
       const r = await gameConfigStore.set(VTH_CONFIG_KEY, out)
-      setBaseline(JSON.stringify(out))
+      snap.markLoaded(cfg)
       setUpdatedAt(r?.config?.updatedAt || null)
       setFromStore(true)
       showToast?.('Đã lưu cấu hình. Game sẽ nạp bản mới khi mở lại.')
@@ -176,7 +182,7 @@ export default function VthConfigManagement({ showToast }) {
   }
   const revert = () => {
     setJsonDraft(null)
-    if (!baseline) { setCfg(defaultVth()); setLvl(0); showToast?.('Chưa có bản lưu, đã nạp cấu hình mặc định'); return }
+    if (!fromStore) { const d = defaultVth(); setCfg(d); snap.markLoaded(d); setLvl(0); showToast?.('Chưa có bản lưu, đã nạp cấu hình mặc định'); return }
     const saved = JSON.parse(baseline)
     setCfg({ ...saved, levels: (saved.levels || []).map(canonLevel) })
     setLvl((i) => Math.min(i, (saved.levels || []).length - 1))
@@ -252,7 +258,7 @@ export default function VthConfigManagement({ showToast }) {
       {!fromStore && !dirty && (
         <p className="note-card p-2.5 text-sm text-[#8A7C63]">Máy chủ chưa có bản lưu nào — đây là cấu hình mặc định nhúng trong game. Bấm “Lưu vào game” để mọi thiết bị dùng chung.</p>
       )}
-      {updatedAt && <p className="text-[11px] font-mono text-[#8A7C63]">Bản đang lưu: {new Date(updatedAt).toLocaleString('vi-VN')}</p>}
+      {updatedAt && <p className="text-[11px] font-mono text-[#8A7C63]">Bản đang lưu: {formatDateTimeVN(updatedAt)}</p>}
       {!!errors.length && (
         <div className="note-card p-3 bg-red-50 border-red-200 text-sm text-red-700">
           <b>{errors.length} lỗi — chưa lưu được:</b>
@@ -344,7 +350,7 @@ export default function VthConfigManagement({ showToast }) {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 {[
                   { v: stat.cnt, l: 'Tổng số quái' },
-                  { v: stat.hp.toLocaleString('vi-VN'), l: 'Tổng máu quái' },
+                  { v: formatNumberVN(stat.hp), l: 'Tổng máu quái' },
                   { v: `${Math.round(stat.last)}s`, l: 'Quái cuối ra lúc' },
                   { v: stat.boss ? 'Có' : 'Không', l: 'Có boss' },
                 ].map((s) => (

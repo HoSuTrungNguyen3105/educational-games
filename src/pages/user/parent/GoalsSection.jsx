@@ -6,6 +6,7 @@ import { EmptyState } from "../../../components/ui";
 import { btnPrimary, cardCls, inputCls } from "./parentStyles.js";
 import SectionState from "./SectionState.jsx";
 import { useChildData } from "./useChildData.js";
+import { formatDateVN, formatNumberVN } from "../../../lib/formatVi.js";
 
 const GOAL_META = {
   active: { label: "Đang thực hiện", cls: "bg-blue-100 text-blue-700" },
@@ -119,8 +120,8 @@ export default function GoalsSection({ child, showToast }) {
               onChange={(e) => setForm({ ...form, target: e.target.value })} className={inputCls} />
           </div>
           <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">Thưởng (xu)</label>
-            <input type="number" min="0" max="100000" step="10" required value={form.rewardCoins}
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">Thưởng (xu, tối đa 5.000)</label>
+            <input type="number" min="0" max="5000" step="10" required value={form.rewardCoins}
               onChange={(e) => setForm({ ...form, rewardCoins: e.target.value })} className={inputCls} />
           </div>
         </div>
@@ -156,7 +157,7 @@ export default function GoalsSection({ child, showToast }) {
                       <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${GOAL_META[g.status]?.cls}`}>
                         {GOAL_META[g.status]?.label || g.status}
                       </span>
-                      <span className="text-xs font-bold text-amber-600">Thưởng {g.rewardCoins} xu</span>
+                      <span className="text-xs font-bold text-amber-600">Thưởng {formatNumberVN(Number(g.rewardCoins || 0))} xu{g.rewardCoins > 5000 ? " · vượt trần, khi đạt chỉ phát 5.000 xu" : ""}</span>
                       <span className="ml-auto flex gap-1">
                         {g.status === "active" && (
                           <button onClick={() => startEdit(g)} aria-label="Sửa mục tiêu"
@@ -177,7 +178,7 @@ export default function GoalsSection({ child, showToast }) {
                       {g.metric === "subject_avg"
                         ? `Điểm TB hiện tại ${g.progress || 0}/${g.target}`
                         : `Đã đạt ${Math.min(g.progress || 0, g.target)}/${g.target}`}
-                      {" "}· tuần {new Date(g.weekStart).toLocaleDateString("vi-VN")} – {new Date(g.weekEnd).toLocaleDateString("vi-VN")}
+                      {" "}· tuần {formatDateVN(g.weekStart)} – {formatDateVN(g.weekEnd)}
                     </p>
                   </div>
                 );

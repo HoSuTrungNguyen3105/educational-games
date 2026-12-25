@@ -22,6 +22,18 @@ export const adminNotifyApi = {
   async cancelScheduled(id) {
     return apiFetch(`/notifications/scheduled/${encodeURIComponent(id)}`, { method: "DELETE" });
   },
+  async previewBroadcast(data) {
+    return apiFetch("/notifications/broadcast/preview", { method: "POST", body: data });
+  },
+  async listDrafts() {
+    return apiFetch("/notifications/broadcast-drafts") || [];
+  },
+  async saveDraft(data) {
+    return apiFetch("/notifications/broadcast-drafts", { method: "POST", body: data });
+  },
+  async deleteDraft(id) {
+    return apiFetch(`/notifications/broadcast-drafts/${encodeURIComponent(id)}`, { method: "DELETE" });
+  },
   async studentAlerts() {
     return apiFetch("/stats/student-alerts");
   },

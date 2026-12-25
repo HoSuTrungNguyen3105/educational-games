@@ -1,5 +1,6 @@
 import { getCollection } from "../db.js";
 import { addCoins } from "./authService.js";
+import { REWARD_LIMITS, validateRewardNumber, rewardWarningsForPlantType } from "../utils/rewardLimits.js";
 
 const GARDEN_SIZE = 12;
 const WATER_MAX = 50;
@@ -175,14 +176,16 @@ export async function harvestTree(userId, slotIndex) {
   const progress = calcProgress(slot.plant, type);
   if (progress < 100) throw new Error("Cây chưa trưởng thành");
 
-  const coinReward = type.harvestCoin;
+  const configuredReward = Math.max(0, Number(type.harvestCoin) || 0);
+  const coinReward = Math.min(REWARD_LIMITS.plantHarvestCoin, configuredReward);
+  const rewardWarnings = rewardWarningsForPlantType(type);
   await addCoins(userId, coinReward);
 
   const harvestedType = slot.plant.plantType;
   garden.slots[slotIndex].plant = null;
   await col.updateOne({ userId }, { $set: { slots: garden.slots } });
 
-  return { success: true, coinReward, plantType: harvestedType };
+  return { success: true, coinReward, configuredReward, rewardCapped: coinReward < configuredReward, rewardWarnings, plantType: harvestedType };
 }
 
 export async function removeTree(userId, slotIndex) {
@@ -355,7 +358,8 @@ export async function initPlantTypes() {
 
 export async function getAllPlantTypes() {
   const col = getCollection("plantTypes");
-  return col.find({}).sort({ seedPrice: 1 }).toArray();
+  const rows = await col.find({}).sort({ seedPrice: 1 }).toArray();
+  return rows.map((row) => ({ ...row, rewardWarnings: rewardWarningsForPlantType(row) }));
 }
 
 export async function getPlantType(id) {
@@ -363,20 +367,31 @@ export async function getPlantType(id) {
   return col.findOne({ id });
 }
 
+function validatePlantTypeRewards(data = {}) {
+  const out = { ...data };
+  if (out.harvestCoin !== undefined) out.harvestCoin = validateRewardNumber(out.harvestCoin, { label: "Xu thu hoạch", max: REWARD_LIMITS.plantHarvestCoin });
+  if (out.seedPrice !== undefined) out.seedPrice = validateRewardNumber(out.seedPrice, { label: "Giá hạt giống", max: REWARD_LIMITS.plantSeedPrice });
+  if (out.growthTime !== undefined) out.growthTime = validateRewardNumber(out.growthTime, { label: "Thời gian lớn (ms)", min: 1000, max: 365 * 24 * 3600 * 1000 });
+  if (out.stages !== undefined) out.stages = validateRewardNumber(out.stages, { label: "Số giai đoạn", min: 1, max: 12 });
+  return out;
+}
+
 export async function createPlantType(data) {
   const col = getCollection("plantTypes");
   const existing = await col.findOne({ id: data.id });
   if (existing) throw new Error("ID đã tồn tại");
-  await col.insertOne(data);
-  return data;
+  const doc = validatePlantTypeRewards(data);
+  await col.insertOne(doc);
+  return { ...doc, rewardWarnings: rewardWarningsForPlantType(doc) };
 }
 
 export async function updatePlantType(id, data) {
   const col = getCollection("plantTypes");
-  const { _id, ...updateData } = data;
+  const { _id, rewardWarnings: _ignoredWarnings, ...rawUpdate } = data || {};
+  const updateData = validatePlantTypeRewards(rawUpdate);
   const result = await col.findOneAndUpdate({ id }, { $set: updateData }, { returnDocument: "after" });
   if (!result) throw new Error("Không tìm thấy loại cây");
-  return result;
+  return { ...result, rewardWarnings: rewardWarningsForPlantType(result) };
 }
 
 export async function deletePlantType(id) {

@@ -2,6 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { apiFetch } from '../../services/api.js'
 import { ManagementHeader, GhostButton, Loader, ErrorState } from '../../components/ui'
+import { formatDateTimeVN } from "../../lib/formatVi.js";
+import { hasUserPermission } from '../../config/roles.js'
+import SystemMonitoringSection from './SystemMonitoringSection.jsx'
 
 const STATE_STYLE = {
   ok: 'bg-emerald-100 text-emerald-700',
@@ -24,7 +27,8 @@ const fmtUptime = (sec) => {
  * lỗi client 24 giờ. Dữ liệu từ GET /api/system/status (đã có sẵn,
  * bổ sung counts/clientErrors24h/mailConfigured/commit).
  */
-export default function SystemStatusPage() {
+export default function SystemStatusPage({ user, showToast }) {
+  const canEditMonitoring = hasUserPermission(user, 'settings.edit')
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -80,7 +84,7 @@ export default function SystemStatusPage() {
     <div>
       <ManagementHeader
         title="Trạng thái hệ thống"
-        subtitle={data?.checkedAt ? `Kiểm tra lúc ${new Date(data.checkedAt).toLocaleString('vi-VN')}` : ''}
+        subtitle={data?.checkedAt ? `Kiểm tra lúc ${formatDateTimeVN(data.checkedAt)}` : ''}
       />
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
@@ -123,6 +127,7 @@ export default function SystemStatusPage() {
           <RefreshCw className="w-4 h-4" /> {loading ? 'Đang kiểm tra…' : 'Kiểm tra lại ngay'}
         </GhostButton>
       </div>
+      <SystemMonitoringSection canEdit={canEditMonitoring} showToast={showToast} />
     </div>
   )
 }

@@ -1,13 +1,14 @@
-import { useState } from 'react'
-import { authService, userService } from '../../services/api.js'
+import { useEffect, useState } from 'react'
+import { authService, twoFactorService, userService } from '../../services/api.js'
 import {
   GhostButton, Input, ManagementHeader, PasswordInput, PrimaryButton,
 } from '../../components/ui'
 import { navigate } from '../../lib/router.js'
 import { getRoleLabel } from '../../config/roles.js'
 import {
-  AtSign, CalendarDays, KeyRound, LogOut, Mail, Pencil, Phone, Save, Shield, UserRound,
+  AtSign, CalendarDays, KeyRound, LogOut, Mail, Pencil, Phone, Save, Shield, ShieldCheck, UserRound,
 } from 'lucide-react'
+import { formatDateVN } from "../../lib/formatVi.js";
 
 const labelCls = 'text-[11px] leading-tight block mb-1 font-medium text-[#8A7C63]'
 const passwordFieldCls = 'w-full rounded-xl border border-ink/15 px-3 py-2 bg-paper2 text-ink font-body text-sm focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold/50 transition'
@@ -18,9 +19,7 @@ function initialsOf(name) {
 }
 
 function fmtDate(value) {
-  if (!value) return '—'
-  const d = new Date(value)
-  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString('vi-VN')
+  return formatDateVN(value)
 }
 
 /**
@@ -41,6 +40,28 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
   const [pw, setPw] = useState({ current: '', next: '', again: '' })
   const [pwBusy, setPwBusy] = useState(false)
   const [pwMsg, setPwMsg] = useState(null)
+  const [twoFactor, setTwoFactor] = useState(null)
+  const [twoFactorBusy, setTwoFactorBusy] = useState(false)
+  const [twoFactorMsg, setTwoFactorMsg] = useState(null)
+  const [twoFactorForm, setTwoFactorForm] = useState({ currentPassword: '', code: '' })
+  const [twoFactorSetup, setTwoFactorSetup] = useState(null)
+
+  useEffect(() => {
+    if (me?.role !== 'admin') return
+    twoFactorService.status().then(setTwoFactor).catch(() => setTwoFactor(null))
+  }, [me?.role])
+
+  const runTwoFactor = async (action, success) => {
+    setTwoFactorBusy(true); setTwoFactorMsg(null)
+    try {
+      const result = await action()
+      if (success) setTwoFactorMsg({ type: 'ok', text: success })
+      return result
+    } catch (e) {
+      setTwoFactorMsg({ type: 'er', text: e.message || 'Không xử lý được xác thực 2 lớp.' })
+      return null
+    } finally { setTwoFactorBusy(false) }
+  }
 
   const startEdit = () => {
     setForm({ name: me?.name || '', fullName: me?.fullName || me?.name || '', phone: me?.phone || '', email: me?.email || '' })
@@ -75,7 +96,7 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
   const savePassword = async () => {
     setPwMsg(null)
     if (!pw.current) { setPwMsg({ type: 'er', text: 'Hãy nhập mật khẩu hiện tại.' }); return }
-    if (pw.next.length < 6) { setPwMsg({ type: 'er', text: 'Mật khẩu mới cần ít nhất 6 ký tự.' }); return }
+    if (pw.next.length < 10 || !/[A-Za-zÀ-ỹ]/.test(pw.next) || !/\d/.test(pw.next)) { setPwMsg({ type: 'er', text: 'Mật khẩu mới cần ít nhất 10 ký tự, gồm chữ và số.' }); return }
     if (pw.next !== pw.again) { setPwMsg({ type: 'er', text: 'Mật khẩu nhập lại chưa khớp.' }); return }
     if (pw.next === pw.current) { setPwMsg({ type: 'er', text: 'Mật khẩu mới cần khác mật khẩu hiện tại.' }); return }
     setPwBusy(true)
@@ -272,7 +293,7 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <label htmlFor="profile-pw-next" className="block">
-                  <span className={labelCls}>Mật khẩu mới (ít nhất 6 ký tự)</span>
+                  <span className={labelCls}>Mật khẩu mới (ít nhất 10 ký tự, gồm chữ và số)</span>
                   <PasswordInput
                     id="profile-pw-next"
                     value={pw.next}
@@ -321,6 +342,81 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
               </PrimaryButton>
             </div>
           </section>
+
+          {me?.role === 'admin' && (
+            <section className="note-card p-4 sm:p-5">
+              <div className="flex items-start gap-2.5">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-600">
+                  <ShieldCheck className="h-4 w-4" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h2 className="text-[15px] font-semibold text-ink">Xác thực 2 lớp (2FA)</h2>
+                  <p className="mt-0.5 text-xs leading-snug text-[#8A7C63]">
+                    Chỉ tài khoản quản trị. Bật chủ động bằng ứng dụng Authenticator; lần đăng nhập sau sẽ cần mã 6 số hoặc mã khôi phục.
+                  </p>
+                </div>
+                <span className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold ${twoFactor?.enabled ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
+                  {twoFactor?.enabled ? 'Đang bật' : 'Đang tắt'}
+                </span>
+              </div>
+
+              {twoFactor?.enabled && (
+                <p className="mt-3 text-xs font-semibold text-ink/60">
+                  Mã khôi phục còn lại: {twoFactor.recoveryCodesRemaining ?? 0}. Mỗi mã chỉ dùng một lần.
+                </p>
+              )}
+
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <label className="block">
+                  <span className={labelCls}>Mật khẩu hiện tại</span>
+                  <PasswordInput value={twoFactorForm.currentPassword} onChange={e => setTwoFactorForm(f => ({ ...f, currentPassword: e.target.value }))} fieldClass={passwordFieldCls} autoComplete="current-password" />
+                </label>
+                <label className="block">
+                  <span className={labelCls}>Mã 6 số / mã khôi phục</span>
+                  <input value={twoFactorForm.code} onChange={e => setTwoFactorForm(f => ({ ...f, code: e.target.value }))} className={passwordFieldCls} inputMode="numeric" autoComplete="one-time-code" placeholder="123456" />
+                </label>
+              </div>
+
+              {twoFactorSetup && !twoFactor?.enabled && (
+                <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+                  <p className="font-extrabold">Thêm khoá này vào ứng dụng Authenticator, rồi nhập mã 6 số để bật:</p>
+                  <p className="mt-1 break-all font-mono font-bold">{twoFactorSetup.secret}</p>
+                  <p className="mt-2 break-all"><span className="font-bold">Liên kết otpauth:</span> {twoFactorSetup.otpauthUrl}</p>
+                  <p className="mt-2 font-extrabold">Mã khôi phục — lưu ở nơi an toàn, chỉ hiện lần này:</p>
+                  <p className="mt-1 grid grid-cols-2 gap-1 font-mono font-bold sm:grid-cols-4">
+                    {(twoFactorSetup.recoveryCodes || []).map(code => <span key={code}>{code}</span>)}
+                  </p>
+                </div>
+              )}
+
+              {twoFactorMsg && (
+                <p className={`mt-3 rounded-lg border px-3 py-2 text-xs font-medium ${twoFactorMsg.type === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-red-200 bg-red-50 text-red-600'}`}>
+                  {twoFactorMsg.text}
+                </p>
+              )}
+
+              <div className="mt-4 flex flex-wrap gap-2">
+                {!twoFactor?.enabled && !twoFactorSetup && (
+                  <PrimaryButton disabled={twoFactorBusy} className="!px-4 !py-2 !text-sm" onClick={async () => {
+                    const setup = await runTwoFactor(() => twoFactorService.setup(twoFactorForm.currentPassword))
+                    if (setup) setTwoFactorSetup(setup)
+                  }}>Thiết lập 2FA</PrimaryButton>
+                )}
+                {!twoFactor?.enabled && twoFactorSetup && (
+                  <PrimaryButton disabled={twoFactorBusy} className="!px-4 !py-2 !text-sm" onClick={async () => {
+                    const status = await runTwoFactor(() => twoFactorService.enable(twoFactorForm.code), 'Đã bật xác thực 2 lớp.')
+                    if (status) { setTwoFactor(status); setTwoFactorSetup(null); setTwoFactorForm({ currentPassword: '', code: '' }) }
+                  }}>Bật 2FA</PrimaryButton>
+                )}
+                {twoFactor?.enabled && (
+                  <GhostButton disabled={twoFactorBusy} className="!border-red-300 !px-4 !py-2 !text-sm !text-red-600 hover:!bg-red-50" onClick={async () => {
+                    const status = await runTwoFactor(() => twoFactorService.disable(twoFactorForm.currentPassword, twoFactorForm.code), 'Đã tắt xác thực 2 lớp.')
+                    if (status) { setTwoFactor(status); setTwoFactorForm({ currentPassword: '', code: '' }) }
+                  }}>Tắt 2FA</GhostButton>
+                )}
+              </div>
+            </section>
+          )}
         </div>
       </div>
     </div>

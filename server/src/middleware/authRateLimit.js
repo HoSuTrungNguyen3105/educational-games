@@ -18,7 +18,7 @@ function hit(key, limit, windowMs) {
   b.count += 1;
   return { limited: b.count > limit, retryAfterSec: Math.ceil((b.resetAt - now) / 1000) };
 }
-const ipOf = (req) => String(req.ip || req.headers["x-forwarded-for"] || "unknown").split(",")[0].trim();
+const ipOf = (req) => clientIp(req) || "unknown";
 const loginKey = (req, id) => `login:${ipOf(req)}:${String(id || "").trim().toLowerCase()}`;
 
 export function loginAttemptGate(req, identifier) {

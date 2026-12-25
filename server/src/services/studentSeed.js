@@ -21,6 +21,7 @@
 import { getCollection } from "../db.js";
 import { createUser, removeUser } from "./authService.js";
 import { createClass, deleteClass, getClassByCode, setStudentClass } from "./classService.js";
+import { nameKey } from "../utils/textFold.js";
 
 export const SAMPLE_STUDENT_PASSWORD = "123456";
 export const STUDENTS_PER_CLASS = 30;
@@ -95,7 +96,10 @@ export async function seedSampleStudents() {
       cls = await getClassByCode(legacyCode);
     }
     if (!cls) {
-      cls = await getCollection("classes").findOne({ name: targetClass.name });
+      // Lớp cùng tên khác dấu/hoa-thường cũng dùng lại, không tạo lớp trùng.
+      const all = await getCollection("classes").find({}, { projection: { id: 1, name: 1, code: 1 } }).toArray();
+      cls = all.find((c) => nameKey(c.name) === nameKey(targetClass.name)) || null;
+      if (cls) console.warn(`[seed] Lớp "${targetClass.name}": dùng lại lớp đã có "${cls.name}" (mã ${cls.code || "—"}), không tạo lớp trùng.`);
     }
     if (!cls) {
       cls = await createClass({

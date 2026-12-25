@@ -1,6 +1,7 @@
 import { getCollection } from "../db.js";
 import { addCoins, addXp } from "./authService.js";
 import { buildDefaultTasks } from "./taskDefaults.js";
+import { REWARD_LIMITS, validateRewardNumber, rewardWarningsForTask } from "../utils/rewardLimits.js";
 
 const TASKS_COL = "tasks";
 const PROGRESS_COL = "user_task_progress";
@@ -268,6 +269,10 @@ export async function claimTaskReward(userId, taskId) {
   if (!pDoc) throw new Error("Chưa có tiến độ nhiệm vụ");
   if (!pDoc.completed) throw new Error("Chưa hoàn thành nhiệm vụ");
   if (pDoc.claimed) throw new Error("Đã nhận thưởng rồi");
+  const warnings = rewardWarningsForTask(task);
+  if (warnings.length) {
+    throw new Error(`Nhiệm vụ đang có cấu hình thưởng bất thường (${warnings.join("; ")}). Quản trị viên cần chỉnh lại trước khi nhận thưởng.`);
+  }
 
   // Transaction-like: mark claimed first
   await col.updateOne(
@@ -315,9 +320,9 @@ export async function createTask({ code, name, description, icon, type, target, 
     description: description || "",
     icon: icon || "📋",
     type,
-    target: Number(target),
-    rewardXp: Number(rewardXp || 0),
-    rewardCoin: Number(rewardCoin || 0),
+    target: validateRewardNumber(target, { label: "Mục tiêu nhiệm vụ", min: 1, max: REWARD_LIMITS.taskTarget }),
+    rewardXp: validateRewardNumber(rewardXp || 0, { label: "Thưởng XP", max: REWARD_LIMITS.taskXp }),
+    rewardCoin: validateRewardNumber(rewardCoin || 0, { label: "Thưởng xu", max: REWARD_LIMITS.taskCoin }),
     scope: scope || "DAILY",
     gameId: gameId || null,
     isActive: isActive !== false,
@@ -337,7 +342,10 @@ export async function updateTask(taskId, data) {
   const fields = ["code", "name", "description", "icon", "type", "target", "rewardXp", "rewardCoin", "scope", "gameId", "isActive", "sortOrder"];
   for (const f of fields) {
     if (data[f] !== undefined) {
-      update[f] = f === "target" || f === "rewardXp" || f === "rewardCoin" || f === "sortOrder" ? Number(data[f]) : data[f];
+      if (f === "target") update[f] = validateRewardNumber(data[f], { label: "Mục tiêu nhiệm vụ", min: 1, max: REWARD_LIMITS.taskTarget });
+      else if (f === "rewardXp") update[f] = validateRewardNumber(data[f], { label: "Thưởng XP", max: REWARD_LIMITS.taskXp });
+      else if (f === "rewardCoin") update[f] = validateRewardNumber(data[f], { label: "Thưởng xu", max: REWARD_LIMITS.taskCoin });
+      else update[f] = f === "sortOrder" ? Number(data[f]) : data[f];
     }
   }
   if (!Object.keys(update).length) return null;
@@ -413,10 +421,13 @@ export async function getTaskStats() {
       completedCount: agg.completed,
       claimedCount: agg.claimed,
       totalCoinsAwarded: agg.claimed * (task.rewardCoin || 0),
+      rewardWarnings: rewardWarningsForTask(task),
     };
   });
 
   return {
+    rewardLimits: REWARD_LIMITS,
+    rewardWarnings: results.flatMap((t) => (t.rewardWarnings || []).map((message) => ({ taskId: t.id, code: t.code, name: t.name, message }))),
     totalTasks: tasks.length,
     totalParticipants: participants.size,
     totalClaimed,

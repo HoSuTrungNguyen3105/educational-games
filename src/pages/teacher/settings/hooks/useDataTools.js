@@ -7,6 +7,7 @@ export function useDataTools({ showToast, reloadLogs, onDeleted }) {
   const [dangerScope, setDangerScope] = useState(null)
   const [dangerText, setDangerText] = useState('')
   const [dangerBusy, setDangerBusy] = useState(false)
+  const [trashRefresh, setTrashRefresh] = useState(0)
   const downloadBackup = async () => {
     setBackupBusy(true)
     try {
@@ -23,13 +24,14 @@ export function useDataTools({ showToast, reloadLogs, onDeleted }) {
     setDangerBusy(true)
     try {
       const r = await systemService.deleteData(dangerScope.id, dangerText.trim())
-      showToast?.(`Đã xoá ${r?.total ?? 0} bản ghi — ${dangerScope.title.toLowerCase()}`)
+      showToast?.(`Đã xoá ${r?.total ?? 0} bản ghi — ${dangerScope.title.toLowerCase()}${r?.trashCount ? `, ${r.trashCount} bản ghi trong thùng rác` : ''}`)
       setDangerScope(null); setDangerText('')
+      setTrashRefresh((n) => n + 1)
       onDeleted(); reloadLogs()
     } catch (e) {
       showToast?.(e.message || 'Không xoá được dữ liệu', 'error')
     } finally { setDangerBusy(false) }
   }
 
-  return { backupBusy, dangerScope, setDangerScope, dangerText, setDangerText, dangerBusy, downloadBackup, runDangerDelete }
+  return { backupBusy, dangerScope, setDangerScope, dangerText, setDangerText, dangerBusy, downloadBackup, runDangerDelete, trashRefresh }
 }

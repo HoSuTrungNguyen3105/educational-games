@@ -84,6 +84,21 @@ const LEGACY_CELLS = {
 // Quyền mặc định của mọi vai trò (chat, hồ sơ, chơi game...)
 export const BASE_PERMISSIONS = ["chat", "profile", "friends", "coins.view", "daily-tasks", "attendance.view", "tuyen-dung"];
 
+// Phụ huynh chỉ giữ quyền tối thiểu để xem đúng con đã liên kết và trao đổi
+// với giáo viên. Không tự có ảnh/game học tập/kết bạn/tuyển dụng/xu/nhiệm vụ
+// của chính mình; game offline + vào phòng khi con mời là quyền riêng bên dưới.
+export const PARENT_BASE_PERMISSIONS = [
+  "chat",
+  "profile",
+  "parent.children.view",
+  "parent.contact_book.view",
+  "parent.leave.create",
+];
+
+export function basePermissionsForRole(roleKey) {
+  return roleKey === "parent" ? [...PARENT_BASE_PERMISSIONS] : [...BASE_PERMISSIONS];
+}
+
 export const PERMISSION_ACTIONS = {
   view: { name_vi: "Xem", name_en: "View" },
   edit: { name_vi: "Sửa", name_en: "Edit" },
@@ -167,6 +182,27 @@ export const STANDALONE_PERMISSION_META = {
     module: "maou_gakuin_home",
     module_vi: "Maou Gakuin",
     module_en: "Maou Gakuin",
+  },
+  "parent.children.view": {
+    name_vi: "Phụ huynh - Xem con đã liên kết",
+    name_en: "Parent - View linked children",
+    module: "parent",
+    module_vi: "Phụ huynh",
+    module_en: "Parent",
+  },
+  "parent.contact_book.view": {
+    name_vi: "Phụ huynh - Xem sổ liên lạc của con",
+    name_en: "Parent - View child contact book",
+    module: "parent",
+    module_vi: "Phụ huynh",
+    module_en: "Parent",
+  },
+  "parent.leave.create": {
+    name_vi: "Phụ huynh - Xin nghỉ học cho con",
+    name_en: "Parent - Create leave request",
+    module: "parent",
+    module_vi: "Phụ huynh",
+    module_en: "Parent",
   },
 };
 
@@ -285,7 +321,7 @@ const CELL_BY_PERMISSION = (() => {
 })();
 
 // Danh sách toàn bộ quyền hợp lệ (dùng cho API validation / seed)
-export const ALL_PERMISSIONS = [...new Set([...Object.keys(CELL_BY_PERMISSION), ...BASE_PERMISSIONS, ...ALL_ACCESS_PERMISSIONS, "avatar_anos.view", "background_home_demon_king.view", "anime_theme.view", "maou_gakuin_home.view"])];
+export const ALL_PERMISSIONS = [...new Set([...Object.keys(CELL_BY_PERMISSION), ...BASE_PERMISSIONS, ...PARENT_BASE_PERMISSIONS, ...ALL_ACCESS_PERMISSIONS, "avatar_anos.view", "background_home_demon_king.view", "anime_theme.view", "maou_gakuin_home.view"])];
 
 // Đổi khi muốn API seed lại built-in roles (xem ensureSeeded trong permissionService)
 // v4: thêm vai trò `parent` (phụ huynh) cho đợt 3.
@@ -303,7 +339,9 @@ export const ALL_PERMISSIONS = [...new Set([...Object.keys(CELL_BY_PERMISSION), 
 // v12: anime_theme.view cho trang Anime Theme Studio (chỉ admin).
 // v13: maou_gakuin_home.view cho trang giới thiệu Maou Gakuin ở home
 // (admin mặc định có, vai khác mặc định không; server chốt khi phục vụ trang).
-export const ROLES_SEED_VERSION = 13;
+// v14: thu hẹp phụ huynh về quyền tối thiểu xem con/sổ liên lạc/xin nghỉ;
+// bỏ ảnh, kết bạn, tuyển dụng, xu, nhiệm vụ và game học tập tự chơi.
+export const ROLES_SEED_VERSION = 14;
 
 // Quyền ĐỘC LẬP không có ô ma trận (không thuộc view/edit/delete của
 // feature nào): sống ở extraPermissions của role doc và ở collection
@@ -311,7 +349,7 @@ export const ROLES_SEED_VERSION = 13;
 // slug như mọi quyền khác. `games.playOffline`: phụ huynh được tự chơi
 // GAME OFFLINE (thư giãn) ở Góc phụ huynh; game học tập vẫn phải có lời
 // mời của con (cổng ở StudentApp), không gói trong quyền này.
-export const STANDALONE_PERMISSIONS = ["games.playOffline", "avatar_anos.view", "background_home_demon_king.view", "anime_theme.view", "maou_gakuin_home.view"];
+export const STANDALONE_PERMISSIONS = ["games.playOffline", "avatar_anos.view", "background_home_demon_king.view", "anime_theme.view", "maou_gakuin_home.view", "parent.children.view", "parent.contact_book.view", "parent.leave.create"];
 
 
 export const ROLES = {
@@ -409,22 +447,16 @@ export const ROLES = {
     dashboardAccess: false,
     permissions: ["games.play", "chat", "profile", "friends", "coins.view", "daily-tasks"],
   },
-  // Phụ huynh: KHÔNG vào dashboard quản trị — có trang riêng style admin
-  // (/parent) xem báo cáo học tập của con đã liên kết + thư viện ảnh của
-  // chính mình (images.* từ v9, ảnh lọc theo chủ sở hữu ở backend).
-  // bằng mã (xem /api/parents), chơi game OFFLINE tự do (games.playOffline,
-  // từ v8) và XEM giới thiệu trò chơi (games.view, từ v7).
-  // Quyền chơi (games.play đi kèm games.view qua alias) chỉ để luồng được mời
-  // chạy được; giao diện chặn phụ huynh tự chơi — chỉ vào chơi khi học sinh
-  // mời bằng mã game (cổng khoá ở StudentApp). Quyền tĩnh ở đây là phương án
-  // dự phòng khi collection `roles` chưa seed; khi đã seed, quyền thực tế lấy
-  // từ ma trận (mọi vai trò đều có BASE_PERMISSIONS như các vai trò khác).
+  // Phụ huynh: KHÔNG vào dashboard quản trị — trang riêng /parent chỉ xem
+  // đúng con đã liên kết, sổ liên lạc và xin nghỉ. Chơi cùng con dùng
+  // games.playOffline + mã/lời mời của con; không có thư viện ảnh, kết bạn,
+  // tuyển dụng, xu/nhiệm vụ của chính phụ huynh hay game học tập tự chơi.
   parent: {
     label: "Phụ huynh",
     name_en: "Parent",
-    description: "Xem báo cáo học tập của con",
+    description: "Xem báo cáo học tập của con đã liên kết",
     dashboardAccess: false,
-    permissions: ["profile", "chat", "games.view", "games.playOffline", "images.view", "images.edit", "images.delete"],
+    permissions: [...PARENT_BASE_PERMISSIONS, "games.playOffline"],
   },
 };
 
@@ -444,7 +476,7 @@ export function permissionsToMatrix(permissions = []) {
 }
 
 // Ma trận API -> mảng quyền (kèm alias kiểu cũ mà sidebar đang dùng)
-export function matrixToPermissions(matrix = {}) {
+export function matrixToPermissions(matrix = {}, roleKey = "") {
   const perms = [];
   for (const f of FEATURES) {
     const m = matrix?.[f.key] || {};
@@ -480,7 +512,7 @@ export function matrixToPermissions(matrix = {}) {
   if (matrix?.body_custom?.edit) perms.push("body-custom.manage");
   if (matrix?.plant_types?.edit) perms.push("plant-types.manage");
   if (matrix?.settings?.edit) perms.push("setup.manage");
-  perms.push(...BASE_PERMISSIONS);
+  perms.push(...basePermissionsForRole(roleKey));
   return [...new Set(perms)];
 }
 

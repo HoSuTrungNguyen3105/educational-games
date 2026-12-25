@@ -3,6 +3,7 @@ import path from "node:path";
 import { getCollection } from "../db.js";
 import { ObjectId } from "mongodb";
 import * as storage from "./templateStorageService.js";
+import { findNameDuplicate, duplicateNameError, nameKey } from "../utils/textFold.js";
 
 // Schema mới — chỉ các trường này được trả về cho frontend.
 // htmlUrl = link file HTML trên Supabase Storage · thumbnail = link ảnh đại diện.
@@ -85,8 +86,19 @@ export async function createTemplate(data) {
   const thumb = String(data.thumbnail ?? "");
   storage.validateHtml(html); // kiểu + dung lượng HTML — chặn trước khi ghi DB
 
+  // Chống trùng mẫu: tên gõ vào trùng chuẩn hoá không dấu với mẫu đã có
+  // → 409 rõ tên cũ, không tạo bản sao âm thầm. Không gửi tên (dùng tên
+  // mặc định) thì không kiểm — form tạo luôn gửi tên thật.
+  const explicitName = String(data.name || "").trim();
+  if (explicitName) {
+    const existing = await getCollection("templates")
+      .find({}, { projection: { name: 1 } }).toArray();
+    const dup = findNameDuplicate(existing, explicitName);
+    if (dup) throw duplicateNameError("Mẫu trò chơi", dup.name);
+  }
+
   const doc = {
-    name: data.name || "Template mới",
+    name: explicitName || "Template mới",
     description: data.description || "",
     type: data.type || "play-to-learn",
     category: data.category || "quiz",
@@ -153,6 +165,17 @@ export async function updateTemplate(id, data) {
   const oid = new ObjectId(id);
   const current = await coll.findOne({ _id: oid });
   if (!current) throw new Error("Không tìm thấy template");
+
+  // Đổi tên mẫu trùng chuẩn hoá với mẫu KHÁC → 409 (giữ nguyên tên cũ /
+  // chỉ thêm-bỏ dấu cho chính nó thì được).
+  if (typeof data.name === "string" && data.name.trim()) {
+    rest.name = data.name.trim();
+    if (nameKey(rest.name) !== nameKey(current.name)) {
+      const others = await coll.find({ _id: { $ne: oid } }, { projection: { name: 1 } }).toArray();
+      const dup = findNameDuplicate(others, rest.name);
+      if (dup) throw duplicateNameError("Mẫu trò chơi", dup.name);
+    }
+  }
 
   // Cho phép client cũ gửi `htmlTemplate` thay `htmlUrl`
   const hasHtml = Object.prototype.hasOwnProperty.call(data, "htmlUrl")
@@ -356,7 +379,7 @@ export async function createCategory(data) {
   const id = data.id || `cat_${Date.now()}`;
   const label = data.label || "";
   const existing = await coll.findOne({ id });
-  if (existing) throw new Error("Category ID đã tồn tại");
+  if (existing) { const e = new Error("Category ID đã tồn tại"); e.status = 409; e.statusCode = 409; throw e; }
   await coll.insertOne({ id, label });
   return { id, label };
 }
@@ -392,10 +415,13 @@ export async function listSubjects() {
 }
 
 export async function addSubject(name) {
+  const clean = String(name || "").trim();
+  if (!clean) { const e = new Error("Tên môn học không được để trống"); e.status = 400; e.statusCode = 400; throw e; }
   const coll = getCollection("subjects");
-  const existing = await coll.findOne({ name });
-  if (existing) throw new Error("Môn học đã tồn tại");
-  await coll.insertOne({ name });
+  // Trùng chuẩn hoá không dấu ("Toan" vs "Toán") cũng là trùng → 409.
+  const dup = findNameDuplicate(await coll.find({}, { projection: { name: 1 } }).toArray(), clean);
+  if (dup) throw duplicateNameError("Môn học", dup.name);
+  await coll.insertOne({ name: clean });
   return listSubjects();
 }
 
@@ -407,13 +433,18 @@ export async function removeSubject(name) {
 }
 
 export async function updateSubject(oldName, newName) {
+  const clean = String(newName || "").trim();
+  if (!clean) { const e = new Error("Tên môn học không được để trống"); e.status = 400; e.statusCode = 400; throw e; }
   const coll = getCollection("subjects");
   const existing = await coll.findOne({ name: oldName });
   if (!existing) throw new Error("Không tìm thấy môn học");
-  if (oldName !== newName) {
-    const dup = await coll.findOne({ name: newName });
-    if (dup) throw new Error("Môn học mới đã tồn tại");
+  // Đổi sang tên trùng chuẩn hoá với môn KHÁC → 409; chỉ sửa dấu cho
+  // chính môn này ("Toan" → "Toán") thì cho phép.
+  if (nameKey(clean) !== nameKey(existing.name)) {
+    const others = await coll.find({ _id: { $ne: existing._id } }, { projection: { name: 1 } }).toArray();
+    const dup = findNameDuplicate(others, clean);
+    if (dup) throw duplicateNameError("Môn học", dup.name);
   }
-  await coll.updateOne({ _id: existing._id }, { $set: { name: newName } });
+  await coll.updateOne({ _id: existing._id }, { $set: { name: clean } });
   return listSubjects();
 }

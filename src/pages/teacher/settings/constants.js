@@ -34,6 +34,9 @@ export const ACTION_LABELS = {
   'system.scan': 'Quét dữ liệu game',
   'data.backup': 'Sao lưu dữ liệu',
   'data.delete_scope': 'Xoá dữ liệu theo phạm vi',
+  'data.restore_snapshot': 'Khôi phục bản sao lưu',
+  'data.trash_restore': 'Khôi phục từ thùng rác',
+  'data.trash_purge': 'Xoá vĩnh viễn khỏi thùng rác',
 }
 export const DANGER_SCOPES = [
   { id: 'games', title: 'Xóa tất cả trò chơi', phrase: 'XOA TRO CHOI',
@@ -43,7 +46,7 @@ export const DANGER_SCOPES = [
   { id: 'learning', title: 'Xóa dữ liệu học tập', phrase: 'XOA DU LIEU HOC TAP',
     desc: 'Bài học, môn/danh mục, ngân hàng câu hỏi, bài tập, bài nộp, điểm/kết quả, điểm danh và tiến độ đọc.' },
   { id: 'all', title: 'Xóa toàn bộ dữ liệu', phrase: 'XOA TOAN BO DU LIEU',
-    desc: 'Mọi dữ liệu vận hành: người dùng, lớp, game, template, học tập, thông báo, pet/vườn, lịch trình… Chỉ giữ tài khoản admin hiện tại, vai trò/quyền, cấu hình hệ thống, nhật ký và cờ seed.' },
+    desc: 'Mọi dữ liệu vận hành: người dùng, lớp, game, template, học tập, thông báo, pet/vườn, lịch trình… Chỉ giữ tài khoản admin hiện tại, vai trò/quyền, cấu hình hệ thống, nhật ký, cờ seed, bản sao lưu tự động và thùng rác.' },
 ]
 
 /** Đổi thành true để hiện lại nhánh "Nhật ký hoạt động" (đang tắt như bản cũ). */

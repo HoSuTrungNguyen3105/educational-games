@@ -2,7 +2,7 @@ import {
   LayoutDashboard, Library, Coins, ClipboardList, Palette, Tag, Bot, BookOpen, BookText, Database,
   House, MessageCircle, GraduationCap, Dices, Flame, CalendarRange, CalendarDays, Shirt, Scissors,
   Leaf, Image, Lock, PenLine, Sparkles, BrainCircuit, GitBranch, History, Cake, PawPrint, Sprout,
-  Settings2, LifeBuoy, FileText, FilePenLine, LayoutTemplate, KeyRound, BellRing, TriangleAlert,
+  Settings2, FileText, FilePenLine, LayoutTemplate, KeyRound, TriangleAlert,
   CalendarCheck, NotebookPen, Activity,
 } from 'lucide-react'
 import { IconAdd, IconBell, IconFile, IconSettings, IconUsers } from '../components/ui/index.js'
@@ -57,12 +57,12 @@ export const SECTIONS = [
     id: 'communication',
     label: 'Liên lạc & Hỗ trợ',
     items: [
-      m('chat', 'Hộp tin nhắn', MessageCircle, 'chat'),
+      // Một lối vào duy nhất: Tin nhắn / Tin nhắn phụ huynh / Gửi thông
+      // báo / Hỗ trợ là các tab trong Trung tâm liên lạc. Route cũ vẫn
+      // chuyển hướng về đúng tab (TeacherApp).
+      m('communication', 'Trung tâm liên lạc', MessageCircle, 'chat'),
       m('contact-book', 'Sổ liên lạc', NotebookPen),
-      m('notifications', 'Gửi thông báo', BellRing),
       m('reminders', 'Lịch nhắc nhở', IconBell),
-      m('teacher-support', 'Hỗ trợ lớp học', LifeBuoy, 'support.view', '/teacher-support'),
-      m('support', 'Quản lý hỗ trợ', LifeBuoy, 'support_all'),
     ],
   },
   {
@@ -107,7 +107,6 @@ export const SECTIONS = [
     label: 'Giao diện & Sự kiện',
     items: [
       m('events', 'Sự kiện theo mùa', CalendarRange, 'events.view'),
-      m('birthday', 'Trang sinh nhật', Cake, 'templates.edit'),
       // Chỉ admin + anime_theme.view (API chốt lại ở /anime-theme/access).
       m('anime-theme', 'Giao diện Anime', Palette, 'anime_theme.view'),
     ],
@@ -122,7 +121,6 @@ export const SECTIONS = [
       // Chỉ ADMIN xem được (API chốt requireRoles admin). `reports.delete` giáo viên không có.
       m('ai-history', 'Lịch sử hỏi AI', History, 'reports.delete'),
       m('novel-reader', 'Đọc truyện AI', BookText, 'reports.delete'),
-      m('branching-novel', 'Truyện rẽ nhánh AI', GitBranch, 'reports.view', 'novel-reader/branching'),
     ],
   },
   {
@@ -130,8 +128,24 @@ export const SECTIONS = [
     label: 'Tài khoản',
     items: [
       m('users', 'Người dùng', IconUsers, 'users.view'),
+      m('parents', 'Phụ huynh', IconUsers, 'users.manage'),
       m('roles', 'Nhóm vai trò', Lock, 'users.view'),
       m('permissions', 'Quyền truy cập', KeyRound, 'users.view'),
+    ],
+  },
+  {
+    // Mục cá nhân/dev (mục 17): không thuộc vận hành trường học nên gom
+    // xuống cuối và THU GỌN mặc định — route + quyền giữ nguyên như cũ
+    // (mở thẳng URL vẫn xét quyền qua adminAccess), bấm tiêu đề để mở.
+    // Maou Gakuin không có trong menu admin (lối vào ở trang chủ theo
+    // quyền maou_gakuin_home.view) nên không gom ở đây. Giao diện Anime
+    // vẫn ở nhóm Giao diện & Sự kiện, không chuyển vào nhóm này.
+    id: 'personal',
+    label: 'Công cụ cá nhân',
+    collapsedByDefault: true,
+    items: [
+      m('birthday', 'Trang sinh nhật', Cake, 'templates.edit'),
+      m('branching-novel', 'Truyện rẽ nhánh AI', GitBranch, 'reports.view', 'novel-reader/branching'),
     ],
   },
   {
@@ -139,7 +153,8 @@ export const SECTIONS = [
     label: 'Hệ thống',
     items: [
       m('settings', 'Cài đặt chung', Settings2),
-      m('system-status', 'Giám sát hệ thống', Activity, 'games.manage'),
+      // Khớp quyền API /api/system/* (settings.view đọc, settings.edit sửa ngưỡng).
+      m('system-status', 'Giám sát hệ thống', Activity, 'settings.view'),
       m('client-errors', 'Lỗi hệ thống', TriangleAlert, 'games.manage'),
       m('audit-logs', 'Nhật ký thao tác', History, 'games.manage'),
     ],

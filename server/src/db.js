@@ -1025,6 +1025,20 @@ async function _runHeavyInit(database) {
     // system_config — kho cấu hình chung, đúng 1 document key="global"
     ["system_config", { key: 1 }, { unique: true }],
 
+    // system_metrics — mẫu giám sát hệ thống (độ trễ API/DB, bộ nhớ, lỗi).
+    // Đọc lịch sử mới→cũ; TTL 30 ngày dự phòng (tỉa chính theo
+    // monitoring.retentionDays trong monitoringService).
+    ["system_metrics", { at: -1 }],
+    ["system_metrics", { at: 1 }, { expireAfterSeconds: 60 * 60 * 24 * 30 }],
+
+    // system_alerts — cảnh báo vượt ngưỡng. Unique partial index chốt mỗi
+    // chỉ số chỉ có một cảnh báo đang mở (chống spam trùng); cảnh báo đã
+    // đóng tự hết hạn sau 90 ngày, cảnh báo đang mở không bị TTL đụng.
+    ["system_alerts", { state: 1, metric: 1 }],
+    ["system_alerts", { startedAt: -1 }],
+    ["system_alerts", { metric: 1 }, { unique: true, partialFilterExpression: { state: "open" } }],
+    ["system_alerts", { resolvedAt: 1 }, { expireAfterSeconds: 60 * 60 * 24 * 90 }],
+
     // userBlocks — chặn người dùng một chiều (an toàn cho bé): một bản ghi
     // cho mỗi cặp (người chặn, người bị chặn); tra cả hai chiều khi nhắn
     // tin/kết bạn nên index theo từng phía.

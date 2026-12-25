@@ -1,8 +1,6 @@
 import { Router } from "express";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendError, buildPagination } from "../utils/response.js";
-import { parseBulkIds, bulkResultPayload } from "../utils/bulkDelete.js";
-import { record as audit, AUDIT } from "../services/auditService.js";
 import * as auditService from "../services/auditService.js";
 
 const router = Router();
@@ -36,19 +34,9 @@ router.get("/", authenticate, requireRoles("admin"), async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-/** DELETE /api/audit-logs/bulk — chọn nhiều xoá MỘT request { ids: [...] }, chỉ admin. */
-router.delete("/bulk", authenticate, requireRoles("admin"), async (req, res, next) => {
-  try {
-    const parsed = parseBulkIds(req.body);
-    if (parsed.error) return sendError(res, parsed.error, 400);
-    const deleted = await auditService.deleteByIds(parsed.ids);
-    const deletedSet = new Set(deleted);
-    const failed = parsed.ids.filter((id) => !deletedSet.has(id)).map((id) => ({ id, error: "Không tìm thấy bản ghi" }));
-    await audit({ req, action: AUDIT.AUDIT_LOG_BULK_DELETE, target: "audit-logs/bulk",
-      message: `Xoá hàng loạt nhật ký: ${deleted.length} thành công, ${failed.length} thất bại`,
-      meta: { deletedCount: deleted.length, failedCount: failed.length } });
-    sendSuccess(res, bulkResultPayload({ deleted, failed }), "Đã xử lý xóa hàng loạt");
-  } catch (e) { next(e); }
+/** Nhật ký thao tác không được xoá — giữ endpoint cũ để trả 403 rõ ràng. */
+router.delete("/bulk", authenticate, requireRoles("admin"), async (_req, res) => {
+  return sendError(res, "Nhật ký thao tác không được phép xoá", 403);
 });
 
 export default router;

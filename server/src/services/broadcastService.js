@@ -47,7 +47,9 @@ async function resolveRecipients({ audience, classId, recipientUserIds }) {
     const links = await getCollection("parentLinks")
       .find({ studentId: { $in: students.map((s) => s.id) } })
       .toArray();
-    const parentIds = [...new Set(links.map((l) => l.parentId))];
+    const parentIds = [...new Set(links
+      .filter((l) => !l.status || String(l.status).toLowerCase() === "active")
+      .map((l) => l.parentId))];
     return users.find({ id: { $in: parentIds }, role: "parent" }).toArray();
   }
   if (audience === "all-students") return users.find({ role: "student" }).toArray();
@@ -57,13 +59,14 @@ async function resolveRecipients({ audience, classId, recipientUserIds }) {
   return users.find({ role: { $in: ["student", "parent", "teacher"] } }).toArray();
 }
 
-export async function sendBroadcast(sender, { audience, classId, recipientUserIds, title, message, link } = {}) {
-  const cleanTitle = String(title || "").trim();
-  const cleanMessage = String(message || "").trim();
-  if (!cleanTitle) throw httpError("Tiêu đề thông báo là bắt buộc", 400);
-  if (!cleanMessage) throw httpError("Nội dung thông báo là bắt buộc", 400);
+/**
+ * Kiểm tra phạm vi gửi + phân giải người nhận — dùng chung cho gửi ngay,
+ * hẹn giờ và xem trước số người nhận, để ba đường không lệch luật:
+ * giáo viên chỉ lớp mình phụ trách (gửi cá nhân: HS lớp mình + phụ huynh
+ * đã liên kết của các em), toàn trường chỉ admin.
+ */
+async function resolveScopedRecipients(sender, { audience, classId, recipientUserIds } = {}) {
   if (!BROADCAST_AUDIENCES.includes(audience)) throw httpError("Nhóm người nhận không hợp lệ", 400);
-
   const isClassAudience = audience.startsWith("class-");
   let className = null;
   if (isClassAudience) {
@@ -82,22 +85,12 @@ export async function sendBroadcast(sender, { audience, classId, recipientUserId
     if (!ids.length) throw httpError("Hãy tìm và chọn ít nhất một người nhận", 400);
     if (ids.length > 50) throw httpError("Mỗi lượt gửi cá nhân tối đa 50 người", 400);
   }
-
-  const senderDoc = await getCollection("users").findOne({ id: sender.sub });
-  // Người gửi thuộc nhóm nhận (vd giáo viên gửi "everyone"/"all-teachers")
-  // thì nhận như mọi người, không loại ra. Người gửi NGOÀI nhóm nhận
-  // (vd admin gửi "everyone" = HS + phụ huynh + GV, không gồm admin)
-  // nhận một bản xem trước ở home để tự kiểm tra banner — bản này không
-  // tính vào recipientCount/sentCount và không đẩy push. Trước đây admin
-  // gửi xong về home không thấy banner nào (Nguyên báo 2026-12-14).
-  const recipients = (await resolveRecipients({ audience, classId, recipientUserIds }))
-    .slice(0, MAX_RECIPIENTS);
+  const all = await resolveRecipients({ audience, classId, recipientUserIds });
+  const recipients = all.slice(0, MAX_RECIPIENTS);
   if (audience === "user") {
     const wanted = new Set((recipientUserIds || []).map((x) => String(x || "").trim()).filter(Boolean));
     if (recipients.length !== wanted.size) throw httpError("Có người nhận không còn tồn tại, hãy chọn lại", 404);
     if (sender.role !== "admin") {
-      // Giáo viên gửi cá nhân chỉ trong phạm vi lớp mình phụ trách:
-      // học sinh của lớp đó, hoặc phụ huynh đã liên kết với học sinh đó.
       const mappings = await getCollection("teacher_classes").find({ teacherId: sender.sub }).toArray();
       const myClassIds = new Set(mappings.map((m) => m.classId));
       const students = await getCollection("users")
@@ -106,12 +99,60 @@ export async function sendBroadcast(sender, { audience, classId, recipientUserId
       const links = studentIds.size
         ? await getCollection("parentLinks").find({ studentId: { $in: [...studentIds] } }).toArray()
         : [];
-      const allowed = new Set([...studentIds, ...links.map((l) => l.parentId), sender.sub]);
+      const allowed = new Set([...studentIds,
+        ...links.filter((l) => !l.status || String(l.status).toLowerCase() === "active").map((l) => l.parentId),
+        sender.sub]);
       if (recipients.some((u) => !allowed.has(u.id))) {
         throw httpError("Giáo viên chỉ gửi cá nhân cho học sinh lớp mình và phụ huynh của các em", 403);
       }
     }
   }
+  return { recipients, totalMatched: all.length, className, isClassAudience };
+}
+
+const SCOPE_LABELS = {
+  "user": "Gửi riêng cho từng người đã chọn",
+  "class-students": "Học sinh đang thuộc lớp đã chọn",
+  "class-parents": "Phụ huynh đã liên kết với học sinh của lớp đã chọn (mỗi phụ huynh nhận một bản)",
+  "all-students": "Mọi tài khoản học sinh",
+  "all-parents": "Mọi tài khoản phụ huynh",
+  "all-teachers": "Mọi tài khoản giáo viên",
+  "everyone": "Học sinh + phụ huynh + giáo viên (không gồm quản trị viên)",
+};
+
+/** Xem trước số người nhận thật theo đúng luật phạm vi, không gửi gì. */
+export async function previewBroadcast(sender, payload = {}) {
+  const { recipients, totalMatched, className } = await resolveScopedRecipients(sender, payload);
+  const byRole = {};
+  for (const u of recipients) byRole[u.role || "khac"] = (byRole[u.role || "khac"] || 0) + 1;
+  return {
+    audience: payload.audience,
+    classId: payload.classId || null,
+    className,
+    scopeLabel: SCOPE_LABELS[payload.audience] || payload.audience,
+    recipientCount: recipients.length,
+    totalMatched,
+    capped: totalMatched > recipients.length,
+    maxRecipients: MAX_RECIPIENTS,
+    byRole,
+  };
+}
+
+export async function sendBroadcast(sender, { audience, classId, recipientUserIds, title, message, link } = {}) {
+  const cleanTitle = String(title || "").trim();
+  const cleanMessage = String(message || "").trim();
+  if (!cleanTitle) throw httpError("Tiêu đề thông báo là bắt buộc", 400);
+  if (!cleanMessage) throw httpError("Nội dung thông báo là bắt buộc", 400);
+  const { recipients, className, isClassAudience } =
+    await resolveScopedRecipients(sender, { audience, classId, recipientUserIds });
+
+  const senderDoc = await getCollection("users").findOne({ id: sender.sub });
+  // Người gửi thuộc nhóm nhận (vd giáo viên gửi "everyone"/"all-teachers")
+  // thì nhận như mọi người, không loại ra. Người gửi NGOÀI nhóm nhận
+  // (vd admin gửi "everyone" = HS + phụ huynh + GV, không gồm admin)
+  // nhận một bản xem trước ở home để tự kiểm tra banner — bản này không
+  // tính vào recipientCount/sentCount và không đẩy push. Trước đây admin
+  // gửi xong về home không thấy banner nào (Nguyên báo 2026-12-14).
   const senderInAudience = recipients.some((u) => u.id === sender.sub);
   const broadcastId = uid("bcast");
 
@@ -121,7 +162,7 @@ export async function sendBroadcast(sender, { audience, classId, recipientUserId
       toUserId: user.id,
       fromUserId: sender.sub,
       fromUsername: senderDoc?.username || "",
-      fromName: senderDoc?.name || "",
+      fromName: senderDoc?.fullName || senderDoc?.name || "",
       type: "BROADCAST",
       title: cleanTitle,
       message: cleanMessage,
@@ -136,7 +177,7 @@ export async function sendBroadcast(sender, { audience, classId, recipientUserId
       toUserId: sender.sub,
       fromUserId: sender.sub,
       fromUsername: senderDoc?.username || "",
-      fromName: senderDoc?.name || "",
+      fromName: senderDoc?.fullName || senderDoc?.name || "",
       type: "BROADCAST",
       title: cleanTitle,
       message: cleanMessage,
@@ -150,7 +191,7 @@ export async function sendBroadcast(sender, { audience, classId, recipientUserId
   const record = {
     id: broadcastId,
     fromUserId: sender.sub,
-    fromName: senderDoc?.name || "",
+    fromName: senderDoc?.fullName || senderDoc?.name || "",
     audience,
     classId: isClassAudience ? classId : null,
     className,
@@ -171,11 +212,94 @@ export async function sendBroadcast(sender, { audience, classId, recipientUserId
 
 export async function listBroadcasts(requester, { limit = 50 } = {}) {
   const query = requester.role === "admin" ? {} : { fromUserId: requester.sub };
-  return getCollection(COLLECTION)
+  const records = await getCollection(COLLECTION)
     .find(query)
     .sort({ createdAt: -1 })
     .limit(Math.min(Math.max(Number(limit) || 50, 1), 200))
     .toArray();
+  // Thống kê đã đọc THẬT từ bản người nhận (data.broadcastId, loại bản
+  // xem trước của người gửi). Lượt cũ trước khi có broadcastId không quy
+  // được chắc chắn → readCount=null để giao diện nói rõ, không bịa số.
+  const ids = records.map((r) => r.id);
+  const copies = ids.length
+    ? await getCollection("notifications")
+        .find({ "data.broadcastId": { $in: ids } })
+        .project({ read: 1, "data.broadcastId": 1, "data.selfPreview": 1 })
+        .toArray().catch(() => [])
+    : [];
+  const stats = new Map();
+  for (const n of copies) {
+    if (n.data?.selfPreview) continue;
+    const key = n.data?.broadcastId;
+    if (!key) continue;
+    const cur = stats.get(key) || { delivered: 0, read: 0 };
+    cur.delivered += 1;
+    if (n.read) cur.read += 1;
+    stats.set(key, cur);
+  }
+  return records.map((r) => {
+    const st = stats.get(r.id);
+    return {
+      ...r,
+      scopeLabel: SCOPE_LABELS[r.audience] || r.audience,
+      readCount: st ? st.read : null,
+      unreadCount: st ? st.delivered - st.read : null,
+      deliveredCount: st ? st.delivered : null,
+    };
+  });
+}
+
+// ── Nháp & mẫu thông báo (lưu thật, chỉ chủ sở hữu thấy/sửa/xoá) ─────────
+const DRAFT_COLLECTION = "broadcast_drafts";
+
+function cleanDraft(doc) {
+  if (!doc) return doc;
+  const { _id, ...rest } = doc;
+  return rest;
+}
+
+export async function listBroadcastDrafts(requester) {
+  const docs = await getCollection(DRAFT_COLLECTION)
+    .find({ ownerId: requester.sub })
+    .sort({ updatedAt: -1 })
+    .limit(100)
+    .toArray();
+  return docs.map(cleanDraft);
+}
+
+export async function saveBroadcastDraft(owner, { id, kind, name, audience, classId, recipientUserIds, title, message, link } = {}) {
+  const cleanKind = kind === "template" ? "template" : "draft";
+  const cleanTitle = String(title || "").trim().slice(0, 120);
+  const cleanMessage = String(message || "").trim().slice(0, 1000);
+  if (!cleanTitle && !cleanMessage) throw httpError("Nháp/mẫu cần ít nhất tiêu đề hoặc nội dung", 400);
+  if (audience && !BROADCAST_AUDIENCES.includes(audience)) throw httpError("Nhóm người nhận không hợp lệ", 400);
+  const now = new Date().toISOString();
+  const fields = {
+    kind: cleanKind,
+    name: String(name || cleanTitle || "Không tên").trim().slice(0, 120),
+    audience: audience || "class-students",
+    classId: classId || null,
+    recipientUserIds: Array.isArray(recipientUserIds) ? recipientUserIds.slice(0, 50) : null,
+    title: cleanTitle,
+    message: cleanMessage,
+    link: String(link || "").trim() || null,
+    updatedAt: now,
+  };
+  if (id) {
+    const existing = await getCollection(DRAFT_COLLECTION).findOne({ id, ownerId: owner.sub });
+    if (!existing) throw httpError("Không tìm thấy nháp/mẫu của bạn", 404);
+    await getCollection(DRAFT_COLLECTION).updateOne({ id }, { $set: fields });
+    return cleanDraft({ ...existing, ...fields });
+  }
+  const doc = { id: uid("bdraft"), ownerId: owner.sub, ...fields, createdAt: now };
+  await getCollection(DRAFT_COLLECTION).insertOne(doc);
+  return cleanDraft(doc);
+}
+
+export async function deleteBroadcastDraft(requester, id) {
+  const result = await getCollection(DRAFT_COLLECTION).deleteOne({ id, ownerId: requester.sub });
+  if (!result.deletedCount) throw httpError("Không tìm thấy nháp/mẫu của bạn", 404);
+  return { ok: true, id };
 }
 
 /**
@@ -247,11 +371,9 @@ export async function scheduleBroadcast(sender, { sendAt, repeat, ...payload } =
   if (!String(payload.title || "").trim() || !String(payload.message || "").trim()) {
     throw httpError("Tiêu đề và nội dung là bắt buộc", 400);
   }
-  // Kiểm tra quyền ngay lúc hẹn (gửi toàn trường chỉ admin, giáo viên chỉ
-  // lớp mình) bằng cùng luật sendBroadcast sẽ áp lúc gửi thật.
-  if (payload.audience !== "user" && !String(payload.audience).startsWith("class-") && sender.role !== "admin") {
-    throw httpError("Gửi toàn trường là quyền của quản trị viên", 403);
-  }
+  // Kiểm tra quyền + phạm vi ngay lúc hẹn bằng đúng luật sendBroadcast
+  // sẽ áp lúc gửi thật (kể cả giáo viên chỉ lớp mình / gửi cá nhân).
+  await resolveScopedRecipients(sender, payload);
   const doc = {
     id: uid("schb"),
     sender: { sub: sender.sub, username: sender.username, name: sender.name, role: sender.role },
@@ -281,7 +403,24 @@ export async function listScheduledBroadcasts(requester) {
     .sort({ sendAt: 1 })
     .limit(100)
     .toArray();
-  return docs.map(publicItem);
+  const classIds = [...new Set(docs.map((d) => d.payload?.classId).filter(Boolean))];
+  const classes = classIds.length
+    ? await getCollection("classes").find({ id: { $in: classIds } }).toArray().catch(() => [])
+    : [];
+  const classNameById = new Map(classes.map((c) => [c.id, c.name]));
+  const userIds = [...new Set(docs.flatMap((d) => d.payload?.recipientUserIds || []))];
+  const users = userIds.length
+    ? await getCollection("users").find({ id: { $in: userIds } }).toArray().catch(() => [])
+    : [];
+  const userNameById = new Map(users.map((u) => [u.id, u.fullName || u.name || u.username || u.id]));
+  return docs.map((d) => ({
+    ...publicItem(d),
+    scopeLabel: SCOPE_LABELS[d.payload?.audience] || d.payload?.audience,
+    className: d.payload?.classId ? classNameById.get(d.payload.classId) || null : null,
+    recipientLabel: Array.isArray(d.payload?.recipientUserIds) && d.payload.recipientUserIds.length
+      ? d.payload.recipientUserIds.map((id) => userNameById.get(id) || id).join(", ")
+      : null,
+  }));
 }
 
 export async function cancelScheduledBroadcast(requester, id) {

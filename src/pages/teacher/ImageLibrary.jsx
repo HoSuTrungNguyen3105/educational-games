@@ -5,6 +5,7 @@ import { Image, Copy, X, FolderOpen, RefreshCw } from "lucide-react";
 import { useConfirm } from "../../hooks/useConfirm.js";
 import RangePagination from "../../components/RangePagination.jsx";
 import { rangeForPage, rangeTotal } from "../../lib/rangePagination.js";
+import { formatDateVN } from "../../lib/formatVi.js";
 
 // Số ảnh mỗi trang — bằng perPage mặc định của chính endpoint GET /images
 // (đường page/perPage cũ) và khớp lưới 5 cột × 4 hàng.
@@ -17,8 +18,7 @@ function formatBytes(bytes) {
 }
 
 function formatDate(d) {
-  try { return new Date(d).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }); }
-  catch { return d; }
+  return formatDateVN(d, d ? String(d) : "—");
 }
 
 // Hàng URL hiện ngay ngoài lưới/danh sách (Nguyên yêu cầu 2026-12-20):
@@ -222,7 +222,7 @@ export default function ImageLibrary({ user, showToast }) {
         <button onClick={() => fileInput.current?.click()} disabled={uploading}
           className="px-4 py-2 bg-ink text-paper rounded-xl text-sm font-semibold transition disabled:opacity-50 flex items-center gap-2">
           <IconUpload className="w-4 h-4" />
-          {uploading ? "Đang upload..." : "Upload ảnh"}
+          {uploading ? "Đang tải lên..." : "Tải ảnh lên"}
         </button>
         <input ref={fileInput} type="file" accept="image/*" className="hidden" onChange={e => handleUpload(e.target.files)} />
         <input ref={multiInput} type="file" accept="image/*" multiple className="hidden" onChange={e => handleUpload(e.target.files)} />
@@ -272,7 +272,7 @@ export default function ImageLibrary({ user, showToast }) {
       )}
 
       {images.length === 0 ? (
-        <EmptyState icon={<Image />} title="Chưa có ảnh nào" subtitle="Upload ảnh để bắt đầu sử dụng thư viện" />
+        <EmptyState icon={<Image />} title="Chưa có ảnh nào" subtitle="Tải ảnh lên để bắt đầu sử dụng thư viện" />
       ) : viewMode === "grid" ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
           {images.map(img => (

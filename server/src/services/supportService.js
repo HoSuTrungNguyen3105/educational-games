@@ -4,11 +4,13 @@
 // /admin/support. Không dùng JSON Schema ở db.js — dữ liệu đơn giản, mọi field
 // đều được whitelist trong createTicket/updateTicket bên dưới.
 import { getCollection } from "../db.js";
+import { TICKET_OPEN_STATUSES } from "./metricsDefinitions.js";
 
 const COLLECTION = "support_tickets";
 
 export const TICKET_PRIORITIES = ["low", "medium", "high"];
 export const TICKET_STATUSES = ["open", "processing", "pending", "done", "closed"];
+export { TICKET_OPEN_STATUSES };
 
 import { stampUid } from "../utils/id.js";
 
@@ -28,7 +30,7 @@ async function resolveAssignee(user) {
   try {
     const sender = await getCollection("users").findOne(
       { id: user?.sub },
-      { projection: { classId: 1, role: 1 } }
+      { projection: { classId: 1, role: 1, name: 1, fullName: 1 } }
     );
     if (sender?.classId) {
       const mappings = await getCollection("teacher_classes")
@@ -38,22 +40,25 @@ async function resolveAssignee(user) {
       for (const m of mappings) {
         const teacher = await getCollection("users").findOne(
           { id: m.teacherId },
-          { projection: { id: 1, username: 1, name: 1 } }
+          { projection: { id: 1, username: 1, name: 1, fullName: 1 } }
         );
         if (teacher) {
-          return { type: "teacher", id: teacher.id, username: teacher.username || "", name: teacher.name || "", classId: sender.classId };
+          return { type: "teacher", id: teacher.id, username: teacher.username || "", name: teacher.fullName || teacher.name || "", classId: sender.classId, senderName: sender.fullName || sender.name || "" };
         }
       }
     }
   } catch {
     /* DB lỗi → mặc định về admin tổng, không chặn việc gửi ticket */
   }
-  return { type: "admin", id: null, username: "", name: "", classId: null };
+  return { type: "admin", id: null, username: "", name: "", classId: null, senderName: "" };
 }
 
 export async function createTicket({ title, content, priority, user }) {
   const now = new Date().toISOString();
   const assignee = await resolveAssignee(user);
+  const senderDoc = user?.sub
+    ? await getCollection("users").findOne({ id: user.sub }).catch(() => null)
+    : null;
   const doc = {
     id: stampUid("spk"),
     code: await nextCode(),
@@ -64,13 +69,14 @@ export async function createTicket({ title, content, priority, user }) {
     reply: "",
     userId: user?.sub || null,
     username: user?.username || "",
+    userName: senderDoc?.fullName || senderDoc?.name || assignee.senderName || user?.fullName || user?.name || "",
     userRole: user?.role || "",
     // Người nhận: giáo viên chủ nhiệm lớp người gửi, hoặc admin tổng nếu không có lớp.
     assigneeType: assignee.type,
     assigneeId: assignee.id,
     assigneeUsername: assignee.username,
     assigneeName: assignee.name,
-    classId: assignee.classId,
+    classId: assignee.classId || senderDoc?.classId || null,
     createdAt: now,
     updatedAt: now,
   };
@@ -78,26 +84,53 @@ export async function createTicket({ title, content, priority, user }) {
   return doc;
 }
 
+/** Gắn tên người gửi hiện tại (fullName trước) + tên lớp vào ticket. */
+async function enrichTickets(tickets) {
+  if (!tickets.length) return tickets;
+  const userIds = [...new Set(tickets.flatMap((t) => [t.userId, t.assigneeId]).filter(Boolean))];
+  const classIds = [...new Set(tickets.map((t) => t.classId).filter(Boolean))];
+  const [users, classes] = await Promise.all([
+    userIds.length
+      ? getCollection("users").find({ id: { $in: userIds } }).toArray().catch(() => [])
+      : [],
+    classIds.length
+      ? getCollection("classes").find({ id: { $in: classIds } }).toArray().catch(() => [])
+      : [],
+  ]);
+  const userById = new Map(users.map((u) => [u.id, u]));
+  const classById = new Map(classes.map((c) => [c.id, c.name || ""]));
+  return tickets.map((t) => {
+    const sender = userById.get(t.userId);
+    const assignee = userById.get(t.assigneeId);
+    return {
+      ...t,
+      userName: sender?.fullName || sender?.name || t.userName || "",
+      assigneeName: assignee?.fullName || assignee?.name || t.assigneeName || "",
+      className: t.classId ? classById.get(t.classId) || "" : "",
+    };
+  });
+}
+
 export async function listTickets() {
-  return getCollection(COLLECTION)
+  return enrichTickets(await getCollection(COLLECTION)
     .find({})
     .sort({ createdAt: -1 })
-    .toArray();
+    .toArray());
 }
 
 export async function listMyTickets(userId) {
-  return getCollection(COLLECTION)
+  return enrichTickets(await getCollection(COLLECTION)
     .find({ userId })
     .sort({ createdAt: -1 })
-    .toArray();
+    .toArray());
 }
 
 /** Chỉ các ticket được gán cho giáo viên này — giáo viên KHÔNG xem được ticket khác. */
 export async function listAssignedTickets(teacherId) {
-  return getCollection(COLLECTION)
+  return enrichTickets(await getCollection(COLLECTION)
     .find({ assigneeId: teacherId })
     .sort({ createdAt: -1 })
-    .toArray();
+    .toArray());
 }
 
 export async function getTicket(id) {

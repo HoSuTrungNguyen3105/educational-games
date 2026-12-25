@@ -31,8 +31,11 @@ import { usePagedList } from "../../../hooks/usePagedList.js";
  *   mà hiện cụm RangePagination dùng chung (có ô nhập khoảng) thay cho
  *   GridPager. Không truyền → hành vi phân trang client như cũ, nguyên vẹn
  *   cho mọi trang đang dùng component này.
+ * - `loading` + `loadingLabel`: đang nạp lại (đổi bộ lọc/tìm kiếm/trang)
+ *   → ẩn hẳn danh sách cũ, hiện Loader + aria-busy; ô tìm kiếm vẫn gõ
+ *   được, phân trang bị khoá. Không truyền → hành vi cũ.
  */
-export function ManagementTable({ title, count, data, error, onRetry, emptyLabel, headers, renderRow, renderCard, renderGridCard, viewKey, onRemoveAll, removeAllLabel, onCreate, createLabel, addLabel, onImport, importLabel, search, pageSize, extraActions, serverPager }) {
+export function ManagementTable({ title, count, data, error, onRetry, emptyLabel, headers, renderRow, renderCard, renderGridCard, viewKey, onRemoveAll, removeAllLabel, onCreate, createLabel, addLabel, onImport, importLabel, search, pageSize, extraActions, serverPager, loading = false, loadingLabel = "Đang tải..." }) {
   const [mode, setMode] = useViewMode(viewKey || title || "admin-table");
   const gridMode = typeof renderGridCard === "function";
   const hasCards = gridMode || typeof renderCard === "function";
@@ -80,7 +83,7 @@ export function ManagementTable({ title, count, data, error, onRetry, emptyLabel
               totalPages={serverPager.totalPages}
               hasPrev={serverPager.hasPrev}
               hasNext={serverPager.hasNext}
-              disabled={serverPager.disabled}
+              disabled={serverPager.disabled || loading}
             />
           )}
           {!serverPager && (gridMode || pageSize) && data && data.length > 0 && (
@@ -93,14 +96,19 @@ export function ManagementTable({ title, count, data, error, onRetry, emptyLabel
           )}
         </div>
       </div>
-      {error && !data && <ErrorState subtitle={error} onRetry={onRetry} />}
-      {!error && !data && <Loader label="Đang tải..." />}
-      {!error && data && data.length === 0 && (
+      {loading && (
+        <div aria-busy="true" aria-live="polite">
+          <Loader label={loadingLabel} />
+        </div>
+      )}
+      {!loading && error && !data && <ErrorState subtitle={error} onRetry={onRetry} />}
+      {!loading && !error && !data && <Loader label={loadingLabel} />}
+      {!loading && !error && data && data.length === 0 && (
         <div className="note-card edu-empty">
           {emptyLabel || "Chưa có dữ liệu."}
         </div>
       )}
-      {!error && data && data.length > 0 && (
+      {!loading && !error && data && data.length > 0 && (
         gridMode ? (
           mode === "grid" ? (
             <div className="edu-grid">

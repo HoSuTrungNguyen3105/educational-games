@@ -76,6 +76,8 @@ import * as eventService from "./services/eventService.js";
 import * as parentNotifyService from "./services/notificationService.js";
 import * as weeklyReportDigestService from "./services/weeklyReportDigestService.js";
 import * as petService from "./services/petService.js";
+import * as dataAdminService from "./services/dataAdminService.js";
+import * as monitoringService from "./services/monitoringService.js";
 import { config } from "./config.js";
 import { createBffApp, connectBffSessions, config as bffConfig } from "../bff/index.js";
 import { verifyToken } from "./services/authService.js";
@@ -84,6 +86,9 @@ import { isAllowedOrigin } from "./services/refreshTokenService.js";
 import { mountSsr } from "./ssr.js";
 
 const app = express();
+// Render/BFF đứng trước app một hop: req.ip/clientIp lấy IP thật từ
+// X-Forwarded-For do proxy tin cậy gắn, không còn ::ffff:127.0.0.1.
+app.set("trust proxy", 1);
 
 // `Access-Control-Allow-Credentials` phải được đặt TRƯỚC cors() vì cors kết thúc
 // ngay request preflight (OPTIONS). Chỉ origin trong REFRESH_ALLOWED_ORIGINS mới
@@ -99,6 +104,9 @@ app.use((req, res, next) => {
 // Bắt buộc: trình duyệt từ chối response có `Allow-Origin: *` đi kèm credentials,
 // mà thiếu nó thì login/refresh từ frontend khác host (github.io ↔ API) chết đứng.
 app.use(cors({ origin: (origin, cb) => cb(null, origin || true) }));
+// Đo độ trễ + lỗi 5xx của request /api/* cho giám sát hệ thống (chỉ ghi số
+// liệu tổng hợp trong bộ nhớ, mẫu định kỳ mới lưu Mongo — xem monitoringService).
+app.use(monitoringService.requestStatsMiddleware);
 app.use(cookieParser());
 app.use(express.json({ limit: "10mb" }));
 
@@ -320,7 +328,10 @@ app.use((err, _req, res, _next) => {
   console.error("[error]", err.message || err);
   if (err.http_code) console.error("[error] Cloudinary http_code:", err.http_code);
   if (err.name) console.error("[error] name:", err.name);
-  sendError(res, err.message || "Lỗi máy chủ", 500);
+  // Tôn trọng mã lỗi client service đã gắn (409 trùng tên, 400 validate…)
+  // thay vì nuốt hết thành 500; lỗi không gắn mã vẫn là 500 như cũ.
+  const code = [err.status, err.statusCode].find((c) => Number.isInteger(c) && c >= 400 && c < 500);
+  sendError(res, err.message || "Lỗi máy chủ", code || 500);
 });
 
 export default app;
@@ -385,4 +396,27 @@ setTimeout(() => {
   });
 }, 60000);
 console.log("[WeeklyReportScheduler] Started — checking every 1h");
+
+
+// ── Background scheduler: sao lưu tự động + dọn thùng rác (mục 13) ──────
+// Quét mỗi giờ (+ một lượt 2 phút sau khởi động): tới kỳ AUTO_BACKUP_
+// INTERVAL_HOURS (mặc định 24h) thì lưu snapshot JSON vào Mongo, tỉa theo
+// giới hạn số bản/dung lượng, đồng thời xoá thùng rác quá hạn lưu giữ.
+// Tắt bằng AUTO_BACKUP_ENABLED=false.
+const runAutoBackup = () => {
+  dataAdminService.runAutoBackupIfDue()
+    .then((r) => {
+      if (r.created) console.log(`[AutoBackupScheduler] Đã tạo snapshot ${r.created.id} (${r.created.bytes} bytes)`);
+      if (r.purgedTrash) console.log(`[AutoBackupScheduler] Đã dọn ${r.purgedTrash} bản ghi thùng rác quá hạn`);
+    })
+    .catch((e) => console.error("[AutoBackupScheduler] Error:", e.message));
+};
+setInterval(runAutoBackup, 60 * 60 * 1000);
+setTimeout(runAutoBackup, 2 * 60 * 1000);
+console.log("[AutoBackupScheduler] Started — checking every 1h");
+// ── Background scheduler: giám sát hệ thống ──
+// Lấy mẫu độ trễ API/DB, bộ nhớ, lỗi theo chu kỳ admin cấu hình
+// (monitoring.intervalSec, mặc định 60s), lưu lịch sử + cảnh báo ngưỡng.
+// Tự bỏ qua khi DB chưa sẵn sàng hoặc admin tắt monitoring.enabled.
+monitoringService.startMonitoring();
 

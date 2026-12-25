@@ -1,3 +1,4 @@
+import { nameKey } from "../utils/textFold.js";
 // Seed 27 bài học Toán/Tiếng Việt/Tiếng Anh lớp 1–3 (Nguyên yêu cầu 16/12/2026).
 // Nguyên chốt 16/12/2026: tự động seed ĐÚNG MỘT LẦN cho mỗi phiên bản seed
 // (cờ `seed_flags` trong DB, heavy-init thấy cờ thì bỏ qua hẳn, không quét
@@ -1297,14 +1298,22 @@ export async function seedCoreLessons(database, { ownerId } = {}) {
   || (await database.collection("users").findOne({ role: "admin" }))?.id;
  if (!owner) return { created: 0, skipped: CORE_LESSONS.length, total: CORE_LESSONS.length, ready: false };
  const subjects = await database.collection("subjects").find({}).toArray();
- const subjectIdByName = new Map(subjects.map((x) => [x.name, x._id.toString()]));
+ // Môn trong DB khác dấu ("Toan") vẫn khớp môn seed ("Toán") qua khoá
+ // chuẩn hoá — không bỏ bài, không tạo môn chồng.
+ const subjectIdByName = new Map();
+ for (const x of subjects) {
+  subjectIdByName.set(x.name, x._id.toString());
+  const k = nameKey(x.name);
+  const seedName = CORE_LESSONS.map((l) => l[1]).find((n) => nameKey(n) === k);
+  if (seedName && !subjectIdByName.has(seedName)) subjectIdByName.set(seedName, x._id.toString());
+ }
  const coll = database.collection("lessons");
  const existing = await coll.find({}, { projection: { seedKey: 1, title: 1 } }).toArray();
  const seenKeys = new Set(existing.map((d) => d.seedKey).filter(Boolean));
- const seenTitles = new Set(existing.map((d) => String(d.title || "").trim().toLowerCase()));
+ const seenTitles = new Set(existing.map((d) => nameKey(d.title))); // trùng cả khi khác dấu
  const now = new Date().toISOString();
  const built = buildCoreLessonDocs({ ownerId: owner, subjectIdByName, now });
- const docs = built.filter((d) => !seenKeys.has(d.seedKey) && !seenTitles.has(d.title.trim().toLowerCase()));
+ const docs = built.filter((d) => !seenKeys.has(d.seedKey) && !seenTitles.has(nameKey(d.title)));
  let created = 0;
  if (docs.length) {
   const r = await coll.insertMany(docs, { ordered: false });

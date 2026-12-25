@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { RefreshCw, Search } from 'lucide-react'
 import { apiFetch } from '../../services/api.js'
 import {
-  ManagementHeader, GhostButton, Loader, EmptyState, BulkDeleteBar, Checkbox,
+  ManagementHeader, GhostButton, Loader, EmptyState,
 } from '../../components/ui'
-import { useBulkSelection } from '../../lib/hooks.js'
+import { formatDateTimeVN } from "../../lib/formatVi.js";
 
 const ACTION_LABELS = {
   'auth.login': 'Đăng nhập',
@@ -26,7 +26,9 @@ const ACTION_LABELS = {
   'config.update': 'Sửa cấu hình',
   'game_config.write': 'Lưu cấu hình game',
   'data.seed': 'Chạy seed dữ liệu',
-  'audit_log.bulk_delete': 'Xoá hàng loạt nhật ký',
+  'parent.link': 'Liên kết phụ huynh - học sinh',
+  'parent.unlink': 'Gỡ liên kết phụ huynh - học sinh',
+  'parent.update': 'Cập nhật phụ huynh / liên kết',
   'system.scan': 'Quét hệ thống',
 }
 const PER_PAGE = 30
@@ -36,7 +38,7 @@ const PER_PAGE = 30
  * Dữ liệu từ GET /api/audit-logs (collection admin_logs, chỉ admin) —
  * lọc theo hành động/người/từ khoá/kết quả, phân trang đơn giản.
  */
-export default function AuditLogPage({ showToast } = {}) {
+export default function AuditLogPage() {
   const [data, setData] = useState(null) // { items, total, totalPages, actions }
   const [error, setError] = useState('')
   const [page, setPage] = useState(1)
@@ -44,8 +46,6 @@ export default function AuditLogPage({ showToast } = {}) {
   const [result, setResult] = useState('all')
   const [keyword, setKeyword] = useState('')
   const [actor, setActor] = useState('')
-  const sel = useBulkSelection()
-  const [bulkDeleting, setBulkDeleting] = useState(false)
 
   const load = useCallback(async () => {
     try {
@@ -73,25 +73,8 @@ export default function AuditLogPage({ showToast } = {}) {
     return () => clearTimeout(t)
   }, [load, keyword, actor])
 
-  const resetPage = (fn) => (v) => { fn(v); setPage(1); sel.clear() }
+  const resetPage = (fn) => (v) => { fn(v); setPage(1) }
 
-  // Chọn nhiều xoá hàng loạt: ĐÚNG MỘT request { ids: [...] }.
-  const doBulkRemove = async () => {
-    if (!sel.count) return
-    setBulkDeleting(true)
-    try {
-      const r = await apiFetch('/api/audit-logs/bulk', { method: 'DELETE', body: { ids: sel.selected } })
-      const deleted = r?.deleted?.length ?? r?.deletedCount ?? 0
-      const failed = r?.failed?.length ?? r?.failedCount ?? 0
-      showToast?.(`Đã xóa ${deleted} bản ghi${failed ? `, ${failed} không xóa được` : ''}`, failed && !deleted ? 'error' : undefined)
-      sel.clear()
-      // Xoá hết trang hiện tại (không phải trang 1) thì lùi một trang.
-      if (deleted >= data.items.length && page > 1) setPage(page - 1)
-      else await load()
-    } catch (e) {
-      showToast?.(e.message || 'Không thể xóa hàng loạt nhật ký', 'error')
-    } finally { setBulkDeleting(false) }
-  }
   const inputCls = 'rounded-xl border border-ink/10 bg-white px-3 py-2 text-sm text-ink outline-none focus:border-teal'
 
   if (!data) return <Loader label="Đang tải nhật ký thao tác..." />
@@ -100,7 +83,7 @@ export default function AuditLogPage({ showToast } = {}) {
     <div>
       <ManagementHeader
         title="Nhật ký thao tác"
-        subtitle="Ai đã làm gì trong hệ thống — đăng nhập, sửa/xoá dữ liệu, đổi cấu hình. Chỉ admin xem được."
+        subtitle="Ai đã làm gì trong hệ thống — đăng nhập, sửa/xoá dữ liệu, đổi cấu hình. Nhật ký không được phép xoá; chỉ admin xem được."
       />
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <span className="rounded-full bg-sky-100 px-3 py-1.5 text-xs font-extrabold text-sky-700">
@@ -137,7 +120,6 @@ export default function AuditLogPage({ showToast } = {}) {
         </span>
       </div>
 
-      <div className="mb-3"><BulkDeleteBar count={sel.count} itemLabel="bản ghi" deleting={bulkDeleting} onDeleteSelected={doBulkRemove} onClear={sel.clear} /></div>
 
       {error && (
         <p className="mb-3 rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-600">{error}</p>
@@ -150,12 +132,6 @@ export default function AuditLogPage({ showToast } = {}) {
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead>
               <tr className="border-b border-ink/10 text-xs uppercase tracking-wide text-ink/45">
-                <th className="w-10 px-3 py-2.5">
-                  <Checkbox
-                    checked={sel.allSelected(data.items.map((r) => r.id))}
-                    onChange={() => sel.toggleAll(data.items.map((r) => r.id))}
-                  />
-                </th>
                 <th className="px-3 py-2.5">Thời gian</th>
                 <th className="px-3 py-2.5">Người thực hiện</th>
                 <th className="px-3 py-2.5">Hành động</th>
@@ -166,15 +142,12 @@ export default function AuditLogPage({ showToast } = {}) {
             <tbody>
               {data.items.map((r) => (
                 <tr key={r.id} className="border-b border-ink/5 align-top last:border-0">
-                  <td className="px-3 py-2.5">
-                    <Checkbox checked={sel.isSelected(r.id)} onChange={() => sel.toggle(r.id)} />
-                  </td>
                   <td className="whitespace-nowrap px-3 py-2.5 text-ink/60">
-                    {r.at ? new Date(r.at).toLocaleString('vi-VN') : '—'}
+                    {r.at ? formatDateTimeVN(r.at) : '—'}
                   </td>
                   <td className="px-3 py-2.5">
                     <span className="font-bold text-ink">{r.actorName}</span>
-                    {r.actorRole && <span className="block text-xs text-ink/45">{r.actorRole}{r.ip ? ` · ${r.ip}` : ''}</span>}
+                    {(r.actorRole || r.ip || r.userAgent) && <span className="block max-w-[260px] truncate text-xs text-ink/45" title={r.userAgent || ''}>{[r.actorRole, r.ip].filter(Boolean).join(' · ')}{r.userAgent ? ` · ${r.userAgent}` : ''}</span>}
                   </td>
                   <td className="px-3 py-2.5">
                     <span className="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-extrabold text-violet-700">
@@ -200,7 +173,7 @@ export default function AuditLogPage({ showToast } = {}) {
       {data.totalPages > 1 && (
         <div className="mt-3 flex items-center justify-center gap-2 text-sm font-bold text-ink/70">
           <button
-            onClick={() => { sel.clear(); setPage((p) => Math.max(1, p - 1)) }}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page <= 1}
             className="rounded-xl border border-ink/10 bg-white px-3 py-1.5 disabled:opacity-40"
           >
@@ -208,7 +181,7 @@ export default function AuditLogPage({ showToast } = {}) {
           </button>
           <span>Trang {page}/{data.totalPages}</span>
           <button
-            onClick={() => { sel.clear(); setPage((p) => Math.min(data.totalPages, p + 1)) }}
+            onClick={() => setPage((p) => Math.min(data.totalPages, p + 1))}
             disabled={page >= data.totalPages}
             className="rounded-xl border border-ink/10 bg-white px-3 py-1.5 disabled:opacity-40"
           >

@@ -853,7 +853,10 @@ export function ChangePasswordCard({ variant = "student", onSuccess }) {
   async function submit(e) {
     e.preventDefault();
     setDone(false);
-    if (next.length < 6) { setError("Mật khẩu mới phải có ít nhất 6 ký tự."); return; }
+    if (isParent ? (next.length < 10 || !/[A-Za-zÀ-ỹ]/.test(next) || !/\d/.test(next)) : next.length < 6) {
+      setError(isParent ? "Mật khẩu mới phải có ít nhất 10 ký tự, gồm chữ và số." : "Mật khẩu mới phải có ít nhất 6 ký tự.");
+      return;
+    }
     if (next !== next2) { setError("Mật khẩu nhập lại chưa khớp."); return; }
     setBusy(true);
     setError("");
@@ -897,7 +900,7 @@ export function ChangePasswordCard({ variant = "student", onSuccess }) {
         </div>
       )}
       <input type="password" value={current} onChange={(e) => setCurrent(e.target.value)} placeholder="Mật khẩu hiện tại" className={inputCls} style={inputStyle} autoComplete="current-password" required />
-      <input type="password" value={next} onChange={(e) => setNext(e.target.value)} placeholder="Mật khẩu mới (ít nhất 6 ký tự)" className={inputCls} style={inputStyle} autoComplete="new-password" required />
+      <input type="password" value={next} onChange={(e) => setNext(e.target.value)} placeholder={isParent ? "Mật khẩu mới (ít nhất 10 ký tự, gồm chữ và số)" : "Mật khẩu mới (ít nhất 6 ký tự)"} className={inputCls} style={inputStyle} autoComplete="new-password" required />
       <input type="password" value={next2} onChange={(e) => setNext2(e.target.value)} placeholder="Nhập lại mật khẩu mới" className={inputCls} style={inputStyle} autoComplete="new-password" required />
       {error && <p className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold">{error}</p>}
       {done && <p className="px-3 py-2 rounded-xl bg-green-50 border border-green-200 text-green-700 text-xs font-semibold">Đã đổi mật khẩu thành công.</p>}

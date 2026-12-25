@@ -8,6 +8,8 @@
  * PUT được validate tại đây — dữ liệu sai cấu trúc bị từ chối 400.
  */
 
+import { nameKey } from "../utils/textFold.js";
+
 export const AGE_CURRICULUM_KEY = "age-curriculum";
 
 export const DEFAULT_AGE_CURRICULUM = {
@@ -57,12 +59,30 @@ export const DEFAULT_AGE_CURRICULUM = {
 
 const GRADES = [1, 2, 3, 4, 5];
 
+// Game kinh dị/trinh thám người lớn (parentHidden trong
+// src/games/offline/games-src/manifest.js) — chương trình tiểu học
+// lớp 1–5 (6–10 tuổi) không được gợi ý các game này. Thêm game kinh dị
+// mới vào manifest thì bổ sung id tại đây; dropdown phía client cũng
+// lọc theo parentHidden/content/tag nên hai lớp chặn khớp nhau.
+export const HORROR_GAME_IDS = new Set([
+  "dem-tim-manh-ghep", "tin-nhan-2359", "mua-pho-co", "mua-pho-co-2",
+  "vu-an-trang-vien-kuroda", "night-strike",
+]);
+
+
 /** Kiểm tra + chuẩn hoá cấu hình; trả { errors, value } (value null nếu lỗi). */
 export function validateAgeCurriculum(input) {
   const errors = [];
   const gradesIn = input?.grades;
   if (!gradesIn || typeof gradesIn !== "object") {
     return { errors: ["Thiếu `grades` (chương trình theo lớp 1–5)"], value: null };
+  }
+  // Chỉ khối tiểu học 1–5: khối lớp ngoài (6–12…) bị từ chối rõ ràng
+  // thay vì âm thầm bỏ qua khi lưu.
+  for (const k of Object.keys(gradesIn)) {
+    if (!GRADES.includes(Number(k))) {
+      errors.push(`Khối lớp ${k} không thuộc chương trình tiểu học (chỉ lớp 1–5)`);
+    }
   }
   const grades = {};
   for (const g of GRADES) {
@@ -83,8 +103,24 @@ export function validateAgeCurriculum(input) {
       if (!name) errors.push(`Lớp ${g} chủ đề ${i + 1}: thiếu tên`);
       if (!sub) errors.push(`Lớp ${g} chủ đề ${i + 1}: thiếu môn học`);
       if (!gameId) errors.push(`Lớp ${g} chủ đề ${i + 1}: thiếu game`);
+      if (HORROR_GAME_IDS.has(gameId)) {
+        errors.push(`Lớp ${g} chủ đề ${i + 1}: game kinh dị không phù hợp chương trình tiểu học lớp 1–5, hãy chọn game khác`);
+      }
       return { icon, name, sub, gameId };
     });
+    // Trùng chủ đề / môn chồng dấu trong cùng một lớp ("Toán" + "Toan")
+    // → báo rõ để sửa thành một tên chuẩn, không lưu hai bản chồng nhau.
+    const seenTopic = new Map();
+    const seenSub = new Map();
+    for (const t of topics) {
+      const tk = nameKey(t.name);
+      if (tk && seenTopic.has(tk)) errors.push(`Lớp ${g}: chủ đề “${t.name}” trùng với “${seenTopic.get(tk)}” (không dấu)`);
+      else if (tk) seenTopic.set(tk, t.name);
+      const sk = nameKey(t.sub);
+      if (sk && seenSub.has(sk) && seenSub.get(sk) !== t.sub) {
+        errors.push(`Lớp ${g}: môn “${t.sub}” chồng với môn “${seenSub.get(sk)}” (trùng khi bỏ dấu) — dùng một tên môn chuẩn`);
+      } else if (sk) seenSub.set(sk, t.sub);
+    }
     grades[g] = { focus, topics };
   }
   return errors.length ? { errors, value: null } : { errors, value: { grades } };

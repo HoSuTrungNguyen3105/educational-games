@@ -6,6 +6,11 @@ import { btnPrimary, cardCls, inputCls } from "./parentStyles.js";
 import SectionState from "./SectionState.jsx";
 import { useChildData } from "./useChildData.js";
 
+const fmtDate = (v) => {
+  const m = String(v || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : v;
+};
+
 const LEAVE_META = {
   pending: { label: "Chờ duyệt", cls: "bg-amber-100 text-amber-700" },
   approved: { label: "Đã duyệt", cls: "bg-emerald-100 text-emerald-700" },
@@ -71,7 +76,7 @@ export default function LeaveSection({ child, showToast }) {
                 <div key={r.id} className="py-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold text-sm text-[#1E293B]">
-                      {r.dateFrom === r.dateTo ? r.dateFrom : `${r.dateFrom} → ${r.dateTo}`}
+                      {r.dateFrom === r.dateTo ? fmtDate(r.dateFrom) : `${fmtDate(r.dateFrom)} → ${fmtDate(r.dateTo)}`}
                     </span>
                     <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${LEAVE_META[r.status]?.cls}`}>
                       {LEAVE_META[r.status]?.label || r.status}

@@ -10,7 +10,6 @@ import { joinInviteRoom } from "./joinInviteRoom.js";
 // ── Chơi cùng con: lời mời đang chờ của con + game offline ───────────────
 export default function PlayTogetherSection({ user, showToast }) {
   const [invites, setInvites] = useState([]);
-  const [thumbs, setThumbs] = useState({});
   const [joining, setJoining] = useState("");
   const [loaded, setLoaded] = useState(false);
 
@@ -43,20 +42,6 @@ export default function PlayTogetherSection({ user, showToast }) {
     };
   }, [load]);
 
-  useEffect(() => {
-    if (!invites.length) return;
-    apiFetch("/games?status=published")
-      .then((res) => {
-        const rows = res?.data?.games || res?.data || res?.games || [];
-        const map = {};
-        for (const g of Array.isArray(rows) ? rows : []) {
-          const id = g._id?.toString() || g.id;
-          if (id && (g.thumbnail || g.image)) map[id] = g.thumbnail || g.image;
-        }
-        setThumbs(map);
-      })
-      .catch(() => {});
-  }, [invites.length]);
 
   async function join(inv) {
     setJoining(inv.sessionId);
@@ -95,8 +80,8 @@ export default function PlayTogetherSection({ user, showToast }) {
               return (
               <div key={inv.sessionId} className={`${cardCls} overflow-hidden ${expired ? "opacity-60" : ""}`}>
                 <div className="h-36 bg-[#F8FAFC] flex items-center justify-center overflow-hidden">
-                  {thumbs[inv.gameId] ? (
-                    <img src={thumbs[inv.gameId]} alt={inv.gameName || "Game"} className="w-full h-full object-cover" loading="lazy" />
+                  {inv.thumbnail ? (
+                    <img src={inv.thumbnail} alt={inv.gameName || "Game"} className="w-full h-full object-cover" loading="lazy" />
                   ) : (
                     <div className="w-full h-full bg-gradient-to-br from-violet-400 to-indigo-500 flex items-center justify-center text-5xl" aria-hidden>🎮</div>
                   )}

@@ -160,7 +160,7 @@ export default function StudentAlertsPage() {
               </button>
               <span className="text-slate-200">|</span>
               <button
-                onClick={() => navigate("/dashboard/notifications")}
+                onClick={() => navigate("/dashboard/communication?tab=broadcast")}
                 className="text-xs font-bold text-[#3B82F6] hover:underline"
               >
                 Gửi thông báo cho lớp

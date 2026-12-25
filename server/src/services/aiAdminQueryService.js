@@ -40,6 +40,7 @@ import { round1 } from "./aiLearningMetrics.js";
 import { getRolePermissions } from "./permissionService.js";
 import { getRoleIdentity } from "./permissionService.js";
 import { PERMISSION_CATALOG } from "../../../src/config/roles.js";
+import { TICKET_OPEN_STATUSES } from "./metricsDefinitions.js";
 
 /** Số mục tối đa đưa vào ngữ cảnh cho mỗi danh sách (tổng số luôn có riêng). */
 const MAX_LIST = 20;
@@ -472,7 +473,7 @@ export async function systemOverview() {
     count("lessons", { status: "published" }),
     count("question_banks"),
     count("assignments"),
-    count("results"),
+    count("results", { verified: true }),
   ]);
   return {
     students, teachers, admins, classesTotal,
@@ -541,8 +542,6 @@ export async function recentContent() {
 // ─────────────── Báo cáo & hỗ trợ đang chờ (nhóm mới) ───────────────
 
 const REPORT_REASON_LABELS = new Map(REPORT_REASONS.map((r) => [r.value, r.label]));
-/** Trạng thái ticket còn đang chờ xử lý (chưa done/closed). */
-const TICKET_OPEN_STATUSES = ["open", "processing", "pending"];
 
 export async function supportBacklog() {
   const reports = getCollection("reports");
@@ -744,7 +743,7 @@ export function formatAdminContext(intent, result) {
     lines.push(`- Bài học: ${result.lessonsPublished}/${result.lessonsTotal} đã xuất bản.`);
     lines.push(`- Ngân hàng câu hỏi: ${result.banksTotal} câu hỏi.`);
     lines.push(`- Bài kiểm tra đã giao: ${result.assignmentsTotal} bài.`);
-    lines.push(`- Tổng lượt chơi game đã ghi nhận: ${result.playsTotal} lượt.`);
+    lines.push(`- Tổng ván chơi đã được máy chủ chấm (results.verified, toàn thời gian): ${result.playsTotal} ván.`);
   } else if (intent.type === "user_counts") {
     lines.push("[KẾT QUẢ TRA CỨU THẬT — số tài khoản theo vai trò]");
     lines.push(`- Tổng số tài khoản: ${result.total} tài khoản.`);

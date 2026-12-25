@@ -215,6 +215,7 @@ export default function QuestionBankManagement({ showToast }) {
   const [fSubj, setFSubj] = useState('all')
   const [fGrade, setFGrade] = useState(0)
   const [fBad, setFBad] = useState(false)
+  const [fUnused, setFUnused] = useState(false) // chỉ câu chưa game/bộ đề dùng
   const [search, setSearch] = useState('')
 
   /* Danh sách câu hỏi hiển thị được PHÂN TRANG PHÍA SERVER (listPaged):
@@ -288,11 +289,12 @@ export default function QuestionBankManagement({ showToast }) {
     if (fGrade) params.grade = fGrade
     if (debouncedSearch.trim()) params.search = debouncedSearch.trim()
     if (fBad) params.bad = 1
+    if (fUnused) params.usage = 'unused'
     questionBankService.listPaged(params)
       .then((r) => { if (!alive) return; setPageDocs(r.items); setListTotal(r.total) })
       .catch(() => { if (alive) { setPageDocs([]); setListTotal(0) } })
     return () => { alive = false }
-  }, [rangeFrom, rangeTo, fSubj, fGrade, debouncedSearch, fBad, listTick])
+  }, [rangeFrom, rangeTo, fSubj, fGrade, debouncedSearch, fBad, fUnused, listTick])
 
   /* Nạp lại CẢ bank đầy đủ lẫn trang đang xem sau một thao tác ghi. */
   const reloadAll = useCallback(() => {
@@ -481,8 +483,8 @@ export default function QuestionBankManagement({ showToast }) {
   // trên thẻ; việc LỌC câu lỗi đã do server làm qua param bad).
   const shown = (pageDocs || []).map((d) => ({ d, s: subjKey(d), bad: qIssues(d) }))
 
-  const resetFilters = () => { setFSubj('all'); setFGrade(0); setFBad(false); setSearch(''); pager.setPage(1) }
-  const filtering = fSubj !== 'all' || !!fGrade || fBad || !!search.trim()
+  const resetFilters = () => { setFSubj('all'); setFGrade(0); setFBad(false); setFUnused(false); setSearch(''); pager.setPage(1) }
+  const filtering = fSubj !== 'all' || !!fGrade || fBad || fUnused || !!search.trim()
   const maxCell = Math.max(1, ...subjects.flatMap((s) => GRADES.map((g) => rows.filter((r) => r.s === s && (r.d.grade || 1) === g).length)))
   const heat = (n) => (!n ? 'bg-red-50 text-red-500' : n / maxCell > 0.66 ? 'bg-teal/30 text-ink' : n / maxCell > 0.33 ? 'bg-teal/20 text-ink' : 'bg-teal/10 text-ink')
 
@@ -529,7 +531,9 @@ export default function QuestionBankManagement({ showToast }) {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
         <StatTile title="Tổng câu hỏi" value={stats?.total ?? docs.length} hint="trong ngân hàng" />
         <StatTile title="Bản sao liên kết" value={stats?.linkedCount ?? '—'} hint="trong các game" tone="text-teal" />
-        <StatTile title="Câu đang dùng" value={stats?.linkedGames ?? '—'} hint="được game sử dụng" />
+        <StatTile title="Câu đang dùng" value={stats?.usedQuestions ?? '—'}
+          hint={stats ? `chưa dùng ${stats.unusedQuestions ?? 0} câu · bấm để lọc` : 'game hoặc bộ đề'}
+          onClick={stats?.unusedQuestions ? () => { setFUnused(true); pager.setPage(1) } : undefined} />
         <StatTile title="Câu lỗi" value={badN} tone={badN ? 'text-red-600' : 'text-teal'}
           hint={badN ? 'bấm để lọc và sửa' : 'không có lỗi'}
           onClick={badN ? () => { setFBad(true); pager.setPage(1) } : undefined} />
@@ -600,6 +604,10 @@ export default function QuestionBankManagement({ showToast }) {
             className={`${toolBtn} inline-flex items-center gap-1.5 ${fBad ? 'bg-red-500/10 border-red-300 text-red-700' : 'bg-paper text-ink/70 border-ink/15 hover:border-ink/35'}`}>
             <AlertTriangle className="w-3.5 h-3.5" /> Chỉ câu lỗi
           </button>
+          <button aria-pressed={fUnused} onClick={() => { setFUnused((v) => !v); pager.setPage(1) }}
+            className={`${toolBtn} inline-flex items-center gap-1.5 ${fUnused ? 'bg-amber-500/10 border-amber-300 text-amber-700' : 'bg-paper text-ink/70 border-ink/15 hover:border-ink/35'}`}>
+            <Layers className="w-3.5 h-3.5" /> Chỉ câu chưa dùng
+          </button>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {['all', ...subjects].map((s) => (
@@ -646,6 +654,15 @@ export default function QuestionBankManagement({ showToast }) {
                 <input type="checkbox" checked={sel.isSelected(d.id)} onChange={() => sel.toggle(d.id)} className="accent-teal w-4 h-4" aria-label={`Chọn ${d.content}`} />
                 <span className="px-2 py-0.5 rounded-full bg-teal/10 text-teal text-[11px] font-semibold">{subjLabel(s)}</span>
                 <span className="px-2 py-0.5 rounded-full bg-ink/5 text-ink/70 text-[11px]">Lớp {d.grade || 1}</span>
+                {d.usage && (d.usage.used ? (
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 text-[11px] font-semibold"
+                    title={`${d.usage.gameCopies} bản sao trong ${d.usage.games} game · ${d.usage.sets} bộ đề`}>
+                    Đang dùng{d.usage.games ? ` · ${d.usage.games} game` : ''}{d.usage.sets ? ` · ${d.usage.sets} bộ đề` : ''}
+                  </span>
+                ) : (
+                  <span className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 text-[11px] font-semibold"
+                    title="Chưa game hay bộ đề nào dùng câu này">Chưa dùng</span>
+                ))}
                 {d.lang === 'en-US' && <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gold/20 text-[#7A5B12] text-[11px]"><Volume2 className="w-3 h-3" /> EN</span>}
                 <span className="flex-1" />
                 <span className="font-mono text-[10px] text-[#8A7C63]">{d.points || 100}đ · {d.timeLimit || 15}s</span>

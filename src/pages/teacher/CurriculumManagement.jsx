@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import { gameConfigStore } from '../../services/api.js'
 import { setupService } from '../../services/setupService.js'
+import { useDirtySnapshot } from '../../lib/hooks.js'
 import {
   ManagementHeader, PrimaryButton, GhostButton, ConfirmModal, Input, Select, StatGrid, Loader,
 } from '../../components/ui'
@@ -16,7 +17,13 @@ import {
 import { OFFLINE_GAME_MANIFEST } from '../../games/offline/games-src/manifest.js'
 
 const clone = (v) => JSON.parse(JSON.stringify(v))
-const GAME_OPTIONS = OFFLINE_GAME_MANIFEST.map((g) => ({
+// Chương trình chỉ khối tiểu học lớp 1–5: dropdown game KHÔNG hiện game
+// kinh dị/trinh thám người lớn (parentHidden / content horror / tag kinh
+// dị trong manifest). Server cũng chặn các gameId này khi lưu.
+const isHorrorGame = (g) => Boolean(g?.parentHidden)
+  || g?.content === 'horror-detective'
+  || /kinh dị/i.test(g?.tag || '')
+const GAME_OPTIONS = OFFLINE_GAME_MANIFEST.filter((g) => !isHorrorGame(g)).map((g) => ({
   value: g.id,
   label: `${g.name} · ${g.tag}`,
 }))
@@ -30,7 +37,7 @@ const GAME_OPTIONS = OFFLINE_GAME_MANIFEST.map((g) => ({
  */
 export default function CurriculumManagement({ showToast }) {
   const [grades, setGrades] = useState(null)
-  const [baseline, setBaseline] = useState('')
+  const snap = useDirtySnapshot()
   const [fromServer, setFromServer] = useState(false)
   const [grade, setGrade] = useState(2)
   const [subjects, setSubjects] = useState([])
@@ -43,9 +50,14 @@ export default function CurriculumManagement({ showToast }) {
       const next = normalizeCurriculum(r?.config?.values) || clone(CURRICULUM_BY_GRADE)
       setGrades(next)
       setFromServer(r?.source === 'store')
-      setBaseline(r?.source === 'store' ? JSON.stringify(next) : '')
+      // Baseline = bản vừa nạp (kể cả mặc định) để mở trang không báo
+      // chưa lưu giả; chưa có bản lưu thì fromServer=false lo phần nhắc.
+      snap.markLoaded(next)
     } catch (e) {
-      setGrades(clone(CURRICULUM_BY_GRADE))
+      const fallback = clone(CURRICULUM_BY_GRADE)
+      setGrades(fallback)
+      setFromServer(false)
+      snap.markLoaded(fallback)
       showToast?.(e.message || 'Không đọc được chương trình từ máy chủ', 'error')
     }
     try {
@@ -54,12 +66,12 @@ export default function CurriculumManagement({ showToast }) {
         .map((s) => (typeof s === 'string' ? s : s?.name)).filter(Boolean)
       setSubjects(names)
     } catch { /* vẫn gõ tay môn được */ }
-  }, [showToast])
+  }, [showToast]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { load() }, [load])
 
   const entry = grades?.[grade]
-  const dirty = !!grades && JSON.stringify(grades) !== baseline
+  const dirty = snap.isDirty(grades)
   const subjectOptions = useMemo(() => {
     const set = new Set(subjects)
     Object.values(grades || {}).forEach((e) => e.topics.forEach((t) => t.sub && set.add(t.sub)))
@@ -83,7 +95,7 @@ export default function CurriculumManagement({ showToast }) {
     setSaving(true)
     try {
       await gameConfigStore.set(AGE_CURRICULUM_KEY, { grades })
-      setBaseline(JSON.stringify(grades))
+      snap.markLoaded(grades)
       setFromServer(true)
       showToast?.('Đã lưu chương trình theo lớp — bé mở Cài đặt là thấy bản mới')
     } catch (e) {
@@ -112,9 +124,9 @@ export default function CurriculumManagement({ showToast }) {
             <RotateCcw className="w-4 h-4" /> Về mặc định
           </span>
         </GhostButton>
-        <PrimaryButton onClick={save} disabled={saving || !dirty} className="!px-4 !py-2 !text-sm">
+        <PrimaryButton onClick={save} disabled={saving || (fromServer && !dirty)} className="!px-4 !py-2 !text-sm">
           <span className="inline-flex items-center gap-1.5">
-            <Save className="w-4 h-4" /> {saving ? 'Đang lưu…' : dirty ? 'Lưu thay đổi' : 'Đã lưu'}
+            <Save className="w-4 h-4" /> {saving ? 'Đang lưu…' : dirty ? 'Lưu thay đổi' : fromServer ? 'Đã lưu' : 'Lưu bản mặc định'}
           </span>
         </PrimaryButton>
       </ManagementHeader>
@@ -215,9 +227,15 @@ export default function CurriculumManagement({ showToast }) {
         <div className="mt-4 space-y-3">
           {entry.topics.map((t, i) => {
             const game = OFFLINE_GAME_MANIFEST.find((g) => g.id === t.gameId)
-            const gameOptions = game
-              ? GAME_OPTIONS
-              : [{ value: t.gameId, label: `${t.gameId} (không còn trong danh mục)` }, ...GAME_OPTIONS]
+            const horror = isHorrorGame(game)
+            // Chủ đề cũ đang gắn game kinh dị: vẫn hiện đúng giá trị hiện
+            // tại kèm cảnh báo (không tự đổi dữ liệu), admin chọn game
+            // khác rồi Lưu — server sẽ chặn nếu còn giữ game kinh dị.
+            const gameOptions = !game
+              ? [{ value: t.gameId, label: `${t.gameId} (không còn trong danh mục)` }, ...GAME_OPTIONS]
+              : horror
+                ? [{ value: t.gameId, label: `${game.name} · kinh dị — không phù hợp tiểu học, hãy đổi` }, ...GAME_OPTIONS]
+                : GAME_OPTIONS
 
             return (
               <article key={i} className="rounded-2xl border border-ink/10 bg-paper p-3 sm:p-3.5">
@@ -316,7 +334,7 @@ export default function CurriculumManagement({ showToast }) {
           type="button"
           onClick={() => patchEntry({
             ...entry,
-            topics: [...entry.topics, { icon: '⭐', name: '', sub: subjectOptions[0] || '', gameId: OFFLINE_GAME_MANIFEST[0]?.id || '' }],
+            topics: [...entry.topics, { icon: '⭐', name: '', sub: subjectOptions[0] || '', gameId: GAME_OPTIONS[0]?.value || '' }],
           })}
           disabled={entry.topics.length >= 12}
           className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-teal/50 px-4 py-2.5 text-sm font-semibold text-teal transition hover:bg-teal/5 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
@@ -325,7 +343,8 @@ export default function CurriculumManagement({ showToast }) {
           {entry.topics.length >= 12 ? 'Đã đủ 12 chủ đề tối đa' : `Thêm chủ đề cho Lớp ${grade}`}
         </button>
         <p className="mt-2 text-[11px] leading-relaxed text-[#8A7C63]">
-          Môn học chọn từ danh mục Môn học (gõ để tìm, hoặc nhập môn mới). Game chọn từ danh mục game offline.
+          Môn học chọn từ danh mục Môn học (gõ để tìm, hoặc nhập môn mới). Game chọn từ danh mục game offline
+          phù hợp tiểu học lớp 1–5 (game kinh dị đã được lọc khỏi danh sách).
         </p>
       </section>
 

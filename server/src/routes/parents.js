@@ -9,6 +9,7 @@ import * as weeklyDigest from "../services/weeklyReportDigestService.js";
 import {
   issueRefreshToken, setRefreshCookie,
 } from "../services/refreshTokenService.js";
+import { record as audit, AUDIT } from "../services/auditService.js";
 
 // ── Phụ huynh: /api/parents ───────────────────────────────────────────────
 // Liên kết bằng mã 6 số của học sinh (xem parentService). Mọi endpoint báo
@@ -115,9 +116,6 @@ router.post("/register", async (req, res) => {
     if (!username || !password || !name) {
       return sendError(res, "Vui lòng nhập đầy đủ thông tin", 400);
     }
-    if (String(password).length < 6) {
-      return sendError(res, "Mật khẩu phải có ít nhất 6 ký tự", 400);
-    }
     const result = await parentService.registerParent({ username, email, password, name, linkCode });
     // Kèm refreshToken trong body như /auth/login — client iOS giữ bản này
     // trong localStorage vì cookie bên thứ ba bị WebKit chặn.
@@ -132,6 +130,57 @@ router.post("/register", async (req, res) => {
     }
     return fail(res, e);
   }
+});
+
+
+// ── Quản lý phụ huynh phía admin ────────────────────────────────────────
+// Chỉ admin: xem tất cả phụ huynh, con liên kết, quan hệ, SĐT, trạng thái;
+// liên kết/gỡ/tạm dừng liên kết hộ và sửa thông tin phụ huynh.
+router.get("/admin/parents", authenticate, requireRoles("admin"), async (req, res) => {
+  try {
+    sendSuccess(res, await parentService.listParentsAdmin({ q: req.query.q, status: req.query.status }));
+  } catch (e) { return fail(res, e); }
+});
+
+router.get("/admin/students", authenticate, requireRoles("admin"), async (req, res) => {
+  try {
+    sendSuccess(res, await parentService.searchStudentsAdmin({ q: req.query.q, limit: req.query.limit }));
+  } catch (e) { return fail(res, e); }
+});
+
+router.post("/admin/parents/:parentId/children", authenticate, requireRoles("admin"), async (req, res) => {
+  try {
+    const { studentId, relationship } = req.body || {};
+    if (!studentId) return sendError(res, "studentId là bắt buộc", 400);
+    const result = await parentService.linkParentChildAdmin(req.user, req.params.parentId, studentId, relationship);
+    await audit({ req, action: AUDIT.PARENT_LINK, target: `parent:${req.params.parentId}`, message: `Admin liên kết phụ huynh với học sinh ${studentId}`, meta: { studentId, relationship: result.relationship } });
+    sendCreated(res, result);
+  } catch (e) { return fail(res, e); }
+});
+
+router.patch("/admin/parents/:parentId/children/:studentId", authenticate, requireRoles("admin"), async (req, res) => {
+  try {
+    const result = await parentService.updateParentLinkAdmin(req.user, req.params.parentId, req.params.studentId, req.body || {});
+    await audit({ req, action: AUDIT.PARENT_UPDATE, target: `parent:${req.params.parentId}`, message: `Admin cập nhật liên kết với học sinh ${req.params.studentId}`, meta: { studentId: req.params.studentId, relationship: result.relationship, status: result.linkStatus } });
+    sendSuccess(res, result);
+  } catch (e) { return fail(res, e); }
+});
+
+router.delete("/admin/parents/:parentId/children/:studentId", authenticate, requireRoles("admin"), async (req, res) => {
+  try {
+    const result = await parentService.unlinkAndCleanup(req.params.parentId, req.params.studentId, req.user);
+    await notifyReleased(req.user, result.released);
+    await audit({ req, action: AUDIT.PARENT_UNLINK, target: `parent:${req.params.parentId}`, message: `Admin gỡ liên kết phụ huynh với học sinh ${req.params.studentId}`, meta: { studentId: req.params.studentId } });
+    sendSuccess(res, { ok: true });
+  } catch (e) { return fail(res, e); }
+});
+
+router.patch("/admin/parents/:parentId", authenticate, requireRoles("admin"), async (req, res) => {
+  try {
+    const result = await parentService.updateParentAdmin(req.params.parentId, req.body || {});
+    await audit({ req, action: AUDIT.PARENT_UPDATE, target: `parent:${req.params.parentId}`, message: "Admin cập nhật thông tin phụ huynh", meta: { status: result.status } });
+    sendSuccess(res, result);
+  } catch (e) { return fail(res, e); }
 });
 
 // ── Mã liên kết (phía học sinh / giáo viên) ──
@@ -176,7 +225,7 @@ router.delete("/my-parents/:parentId", authenticate, requireRoles("student"), as
   try {
     // unlinkAndCleanup: con không còn phụ huynh nào → tự tắt cờ duyệt kết
     // bạn + thả lời mời đang giữ (tránh khoá vĩnh viễn không ai duyệt).
-    const result = await parentService.unlinkAndCleanup(req.params.parentId, req.user.sub);
+    const result = await parentService.unlinkAndCleanup(req.params.parentId, req.user.sub, req.user);
     await notifyReleased(req.user, result.released);
     sendSuccess(res, { ok: true });
   } catch (e) {
@@ -209,7 +258,7 @@ router.get("/children", authenticate, requireRoles("parent"), async (req, res, n
 // DELETE /api/parents/children/:studentId — phụ huynh gỡ liên kết với một con.
 router.delete("/children/:studentId", authenticate, requireRoles("parent"), async (req, res) => {
   try {
-    const result = await parentService.unlinkAndCleanup(req.user.sub, req.params.studentId);
+    const result = await parentService.unlinkAndCleanup(req.user.sub, req.params.studentId, req.user);
     await notifyReleased(req.user, result.released);
     sendSuccess(res, { ok: true });
   } catch (e) {

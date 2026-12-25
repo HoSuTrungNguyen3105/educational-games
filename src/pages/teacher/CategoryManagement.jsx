@@ -11,7 +11,7 @@ export default function CategoryManagement({ showToast }) {
       subtitle="Quản lý danh mục"
       viewKey="categories"
       itemLabel="category"
-      formTitle="Category"
+      formTitle="Danh mục"
       fields={[
         { name: "id", label: "ID (không dấu, không khoảng trắng)", placeholder: "VD: quiz, puzzle, adventure" },
         { name: "label", label: "Tên hiển thị", placeholder: "VD: Trắc nghiệm, Pseudo code" },

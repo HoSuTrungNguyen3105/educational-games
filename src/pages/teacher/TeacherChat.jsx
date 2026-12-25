@@ -18,6 +18,7 @@ export default function TeacherChat({ user, showToast }) {
   const [searchResults, setSearchResults] = useState([]);
   const [searching, setSearching] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [listQuery, setListQuery] = useState("");
   const searchTimeout = useRef(null);
   const refreshTimeout = useRef(null);
 
@@ -114,7 +115,7 @@ export default function TeacherChat({ user, showToast }) {
       <aside className={`w-72 lg:w-80 flex flex-col border-r border-ink/10 shrink-0 ${chatTarget ? "hidden md:flex" : "flex"}`}>
         {/* Sidebar Header */}
         <div className="px-4 py-4 border-b border-ink/10 flex items-center justify-between shrink-0">
-          <h1 className="font-display text-lg text-ink">Messages</h1>
+          <h1 className="font-display text-lg text-ink">Tin nhắn</h1>
           <button onClick={() => setSidebarOpen(!sidebarOpen)} className="w-8 h-8 rounded-lg border border-ink/10 flex items-center justify-center text-ink/50 hover:bg-ink/5 hover:text-ink transition">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
           </button>
@@ -124,7 +125,7 @@ export default function TeacherChat({ user, showToast }) {
         <div className="px-4 py-3 flex gap-2 shrink-0">
           <button onClick={handleNewChat} className="flex-1 flex items-center gap-2 px-3 py-2 rounded-xl bg-ink/5 border border-ink/10 text-sm font-body text-ink hover:bg-ink/10 transition">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-            New Chat
+            Cuộc trò chuyện mới
           </button>
           <button onClick={() => setShowSearch(!showSearch)} className={`w-9 h-9 rounded-xl border border-ink/10 flex items-center justify-center transition ${showSearch ? "bg-ink text-paper" : "bg-ink/5 text-ink/50 hover:bg-ink/10 hover:text-ink"}`}>
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
@@ -137,7 +138,7 @@ export default function TeacherChat({ user, showToast }) {
             <input
               value={searchQuery}
               onChange={(e) => handleSearch(e.target.value)}
-              placeholder="Tìm người dùng..."
+              placeholder="Tìm người để nhắn tin..."
               autoFocus
               className="w-full px-3 py-2 rounded-xl border border-ink/10 text-sm font-body text-ink placeholder:text-ink/30 outline-none focus:border-ticket bg-ink/5"
             />
@@ -155,7 +156,7 @@ export default function TeacherChat({ user, showToast }) {
                     </div>
                     <div className="min-w-0">
                       <p className="text-sm font-body text-ink truncate">{u.name}</p>
-                      <p className="text-[10px] font-mono text-ink/40">@{u.username}</p>
+                      <p className="text-[10px] font-mono text-ink/40">@{u.username}{u.role ? ` · ${{ admin: "Quản trị viên", teacher: "Giáo viên", parent: "Phụ huynh", student: "Học sinh" }[u.role] || u.role}` : ""}</p>
                     </div>
                   </button>
                 ))}
@@ -167,10 +168,17 @@ export default function TeacherChat({ user, showToast }) {
           </div>
         )}
 
-        {/* Recents Label */}
+        {/* Lọc nhanh danh sách gần đây */}
+        <div className="px-4 pt-2 shrink-0">
+          <input value={listQuery} onChange={(e) => setListQuery(e.target.value)}
+            placeholder="Lọc cuộc trò chuyện..."
+            className="w-full px-3 py-2 rounded-xl border border-ink/10 text-sm font-body text-ink placeholder:text-ink/30 outline-none focus:border-ticket bg-ink/5" />
+        </div>
+
+        {/* Nhãn Gần đây */}
         <div className="px-4 pt-3 pb-2 flex items-center gap-1.5 text-[11px] font-mono font-semibold text-ink/40 uppercase tracking-wider shrink-0">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-          Recents
+          Gần đây
         </div>
 
         {/* Conversation List */}
@@ -186,7 +194,10 @@ export default function TeacherChat({ user, showToast }) {
             </div>
           ) : (
             <div className="space-y-0.5">
-              {conversations.filter(c => c.type === "dm").map((conv) => (
+              {conversations.filter(c => c.type === "dm")
+                .filter((c) => !listQuery.trim() || [c.partner?.name, c.partner?.username, c.lastMessage?.content]
+                  .some((v) => String(v || "").toLowerCase().includes(listQuery.trim().toLowerCase())))
+                .map((conv) => (
                 <ConversationItem
                   key={conv.id}
                   conversation={conv}
