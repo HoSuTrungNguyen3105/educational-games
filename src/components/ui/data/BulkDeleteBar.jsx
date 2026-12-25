@@ -89,6 +89,7 @@ export function BulkDeleteBar({ count, onDeleteSelected, onDeleteAll, onClear, d
           title={a.confirmTitle || `${a.label} ${count} ${itemLabel} đã chọn`}
           message={a.confirmMessage || `${a.label} ${count} ${itemLabel} đã chọn?`}
           confirmLabel={a.label}
+          danger={a.danger ?? false}
           onConfirm={() => { setConfirmKind(null); a.onAction?.(); }}
           onClose={() => setConfirmKind(null)}
         />

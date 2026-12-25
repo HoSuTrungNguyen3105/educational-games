@@ -129,6 +129,7 @@ export default function ImageLibrary({ user, showToast }) {
       title: "Đồng bộ ảnh chưa có chủ",
       message: `Toàn bộ ảnh trong thư mục "${folder}" chưa thuộc về ai sẽ được gán cho tài khoản của bạn, và từ đó chỉ bạn nhìn thấy chúng. Ảnh đã có chủ của người khác không bị ảnh hưởng. Tiếp tục?`,
       confirmLabel: "Đồng bộ",
+      danger: false,
       onConfirm: async () => {
         setSyncing(true);
         setSyncMsg(null);

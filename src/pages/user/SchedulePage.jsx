@@ -554,7 +554,7 @@ export default function SchedulePage({ userAuth, showToast }) {
     askConfirm({
       title: "Xóa buổi học",
       message: `Xóa buổi "${entry.title}" (${entry.startTime}–${entry.endTime})?`,
-      confirmText: "Xóa",
+      confirmLabel: "Xóa",
       onConfirm: async () => {
         try {
           await scheduleApi.remove(entry.id);

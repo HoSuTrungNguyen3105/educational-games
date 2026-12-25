@@ -155,6 +155,8 @@ export default function ClassManagement({ user, showToast } = {}) {
       askConfirm({
         title: 'Đổi mã lớp',
         message: `Đổi mã lớp ${editingCls.name} từ “${editingCls.code}” thành “${nextCode}”? Học sinh và giáo viên trong lớp giữ nguyên, nhưng mã cũ sẽ không dùng để tham gia lớp được nữa.`,
+        confirmLabel: 'Đổi mã',
+        danger: false,
         onConfirm: saveEdit,
       });
       return;
