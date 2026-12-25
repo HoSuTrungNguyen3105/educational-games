@@ -10,6 +10,7 @@ import { sanitizeAvatar, sanitizePet, compactOutfit } from "../lib/outfitCatalog
 import { getRolePermissionsCached } from "./permissionService.js";
 
 import { uid } from "../utils/id.js";
+import { validatePasswordForRole } from "../utils/passwordPolicy.js";
 
 const COLLECTION = "users";
 
@@ -126,7 +127,7 @@ export async function createUser({ username, email, password, name, fullName, ph
   const pwd = String(password || "");
   const displayName = String(name || "").trim();
   if (!uname || !pwd || !displayName) throw new Error("Thiếu tên đăng nhập, mật khẩu hoặc họ tên");
-  if (pwd.length < 6) throw new Error("Mật khẩu phải có ít nhất 6 ký tự");
+  validatePasswordForRole(pwd, normalizeRole(role));
 
   const exists = await findByUsername(uname);
   if (exists) throw new Error("Tên đăng nhập đã tồn tại");
@@ -291,7 +292,7 @@ export async function updateProfile(userId, { name, fullName, phone, email, pass
     updates.email = eml;
   }
   if (password) {
-    if (password.length < 6) throw new Error("Mật khẩu phải có ít nhất 6 ký tự");
+    validatePasswordForRole(password, user.role);
     if (!currentPassword) throw new Error("Vui lòng nhập mật khẩu hiện tại");
     const ok = user.passwordHash && (await bcrypt.compare(currentPassword, user.passwordHash));
     if (!ok) throw new Error("Mật khẩu hiện tại không đúng");
@@ -466,7 +467,7 @@ export async function resetPassword(userId, newPassword) {
   if (!user) throw new Error("Không tìm thấy người dùng");
   const pwd = String(newPassword || "").trim();
   if (!pwd) throw new Error("Mật khẩu không được để trống");
-  if (pwd.length < 6) throw new Error("Mật khẩu phải có ít nhất 6 ký tự");
+  validatePasswordForRole(pwd, user.role);
   await getCollection(COLLECTION).updateOne(
     { id: userId },
     { $set: { passwordHash: bcrypt.hashSync(pwd, 10), generatedPassword: null } }
@@ -537,7 +538,7 @@ export async function changePassword(userId, { currentPassword, newPassword } = 
   if (!user.passwordHash) throw new Error("Tài khoản này chưa có mật khẩu, hãy dùng Đăng xuất");
   if (!cur) throw new Error("Vui lòng nhập mật khẩu hiện tại");
   if (!nw) throw new Error("Mật khẩu mới không được để trống");
-  if (nw.length < 6) throw new Error("Mật khẩu phải có ít nhất 6 ký tự");
+  validatePasswordForRole(nw, user.role);
   const ok = await bcrypt.compare(cur, user.passwordHash);
   if (!ok) throw new Error("Mật khẩu hiện tại không đúng");
   if (cur === nw) throw new Error("Mật khẩu mới trùng với mật khẩu hiện tại");

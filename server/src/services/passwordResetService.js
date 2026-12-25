@@ -19,6 +19,7 @@ import { getCollection } from "../db.js";
 import { findByUsername, findByEmail } from "./authService.js";
 import { isMailConfigured, sendMail } from "./mailService.js";
 import { revokeAllForUser } from "./refreshTokenService.js";
+import { validatePasswordForRole } from "../utils/passwordPolicy.js";
 
 const COLLECTION = "password_resets";
 const TTL_MS = 30 * 60 * 1000;
@@ -74,6 +75,9 @@ export async function resetPasswordWithToken(rawToken, newPassword) {
       { status: 400 },
     );
   }
+  const user = await getCollection("users").findOne({ id: doc.userId });
+  if (!user) throw Object.assign(new Error("Không tìm thấy tài khoản"), { status: 404 });
+  validatePasswordForRole(password, user.role);
   await getCollection("users").updateOne(
     { id: doc.userId },
     { $set: { passwordHash: bcrypt.hashSync(password, 10), generatedPassword: null } },

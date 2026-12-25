@@ -11,6 +11,7 @@ const TeacherDashboard = lazy(ADMIN_PAGE_IMPORTERS['admin-dashboard']);
 const CreateGameFlow = lazy(ADMIN_PAGE_IMPORTERS['admin-create']);
 const TeacherResults = lazy(ADMIN_PAGE_IMPORTERS['admin-results']);
 const UserManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-users']);
+const ParentManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-parents']);
 const RoleListManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-roles']);
 const PermissionManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-permissions']);
 const TemplateManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-templates']);
@@ -157,6 +158,7 @@ export default function TeacherApp({ user, route, onLogout, showToast, toast }) 
         {page === "admin-edit" && <CreateGameFlow key={route.params.gameId} gameId={route.params.gameId} showToast={showToast} onDone={() => { bump(); goLibrary(); }} onCancel={goLibrary} />}
         {page === "admin-results" && <TeacherResults gameId={route.params.gameId} onBack={goLibrary} />}
         {page === "admin-users" && <UserManagement user={user} showToast={showToast} />}
+        {page === "admin-parents" && <ParentManagement user={user} showToast={showToast} />}
         {page === "admin-roles" && <RoleListManagement user={user} showToast={showToast} />}
         {page === "admin-permissions" && <PermissionManagement user={user} showToast={showToast} />}
         {page === "admin-coins" && <CoinManagement user={user} showToast={showToast} />}

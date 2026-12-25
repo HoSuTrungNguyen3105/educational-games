@@ -130,6 +130,7 @@ export const SECTIONS = [
     label: 'Tài khoản',
     items: [
       m('users', 'Người dùng', IconUsers, 'users.view'),
+      m('parents', 'Phụ huynh', IconUsers, 'users.manage'),
       m('roles', 'Nhóm vai trò', Lock, 'users.view'),
       m('permissions', 'Quyền truy cập', KeyRound, 'users.view'),
     ],

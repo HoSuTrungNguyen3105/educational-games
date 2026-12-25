@@ -25,11 +25,11 @@ export const OFFLINE_GAME_MANIFEST = [
   // nằm ở src/games/offline/<slug>.html để route /offline/<slug>, thẻ home
   // và đếm game dùng chung hệ offline. File gốc _shared giữ nguyên.
   // Mưa Phố Cổ = truyện trinh thám phá án; Đảo Cá Đỏ = idle tycoon câu cá.
-  { id: 'dem-tim-manh-ghep', collection: 'truyen-tuong-tac', name: 'Đêm Tìm Mảnh Ghép', tag: 'Trinh thám kinh dị · Giải mã', grad: 'from-indigo-950 to-rose-900', engine: 'standalone', thumbnail: 'https://res.cloudinary.com/rngywa06/image/upload/edu-game/mpbvala52ym8dpdjrjxm.png', file: 'src/games/offline/dem-tim-manh-ghep.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
-  { id: 'tin-nhan-2359', collection: 'truyen-tuong-tac', name: 'Tin nhắn 23:59', tag: 'Visual novel kinh dị', grad: 'from-zinc-900 to-red-900', engine: 'standalone', thumbnail: 'https://res.cloudinary.com/rngywa06/image/upload/edu-game/mpbvala52ym8dpdjrjxm.png', file: 'src/games/offline/tin-nhan-2359.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
-  { id: 'mua-pho-co', collection: 'truyen-tuong-tac', name: 'Mưa Phố Cổ', tag: 'Truyện trinh thám', grad: 'from-slate-700 to-indigo-900', engine: 'standalone', thumbnail: 'https://res.cloudinary.com/rngywa06/image/upload/edu-game/tgxs1crv0b6iyt1hc4li.png', file: 'src/games/offline/mua-pho-co.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
-  { id: 'mua-pho-co-2', collection: 'truyen-tuong-tac', name: 'Mưa Phố Cổ 2', tag: 'Truyện trinh thám', grad: 'from-slate-800 to-violet-900', engine: 'standalone', thumbnail: 'mua-pho-co-2.svg', file: 'src/games/offline/mua-pho-co-2.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
-  { id: 'vu-an-trang-vien-kuroda', collection: 'truyen-tuong-tac', name: 'Vụ Án Trang Viên Kuroda', tag: 'Truyện trinh thám', grad: 'from-zinc-800 to-slate-900', engine: 'standalone', thumbnail: 'vu-an-trang-vien-kuroda.svg', file: 'src/games/offline/vu-an-trang-vien-kuroda.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'dem-tim-manh-ghep', parentHidden: true, content: 'horror-detective', collection: 'truyen-tuong-tac', name: 'Đêm Tìm Mảnh Ghép', tag: 'Trinh thám kinh dị · Giải mã', grad: 'from-indigo-950 to-rose-900', engine: 'standalone', thumbnail: 'https://res.cloudinary.com/rngywa06/image/upload/edu-game/mpbvala52ym8dpdjrjxm.png', file: 'src/games/offline/dem-tim-manh-ghep.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'tin-nhan-2359', parentHidden: true, content: 'horror-detective', collection: 'truyen-tuong-tac', name: 'Tin nhắn 23:59', tag: 'Visual novel kinh dị', grad: 'from-zinc-900 to-red-900', engine: 'standalone', thumbnail: 'https://res.cloudinary.com/rngywa06/image/upload/edu-game/mpbvala52ym8dpdjrjxm.png', file: 'src/games/offline/tin-nhan-2359.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'mua-pho-co', parentHidden: true, content: 'horror-detective', collection: 'truyen-tuong-tac', name: 'Mưa Phố Cổ', tag: 'Truyện trinh thám', grad: 'from-slate-700 to-indigo-900', engine: 'standalone', thumbnail: 'https://res.cloudinary.com/rngywa06/image/upload/edu-game/tgxs1crv0b6iyt1hc4li.png', file: 'src/games/offline/mua-pho-co.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'mua-pho-co-2', parentHidden: true, content: 'horror-detective', collection: 'truyen-tuong-tac', name: 'Mưa Phố Cổ 2', tag: 'Truyện trinh thám', grad: 'from-slate-800 to-violet-900', engine: 'standalone', thumbnail: 'mua-pho-co-2.svg', file: 'src/games/offline/mua-pho-co-2.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'vu-an-trang-vien-kuroda', parentHidden: true, content: 'horror-detective', collection: 'truyen-tuong-tac', name: 'Vụ Án Trang Viên Kuroda', tag: 'Truyện trinh thám', grad: 'from-zinc-800 to-slate-900', engine: 'standalone', thumbnail: 'vu-an-trang-vien-kuroda.svg', file: 'src/games/offline/vu-an-trang-vien-kuroda.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
   { id: 'ran-ngoc-bien', name: 'Rạn Ngọc Biển', tag: 'Xếp 3 · Đại dương', grad: 'from-cyan-400 to-teal-600', engine: 'standalone', thumbnail: 'ran-ngoc-bien.svg', file: 'src/games/offline/ran-ngoc-bien.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
   { id: 'dao-ca-do', name: 'Đảo Cá Đỏ', tag: 'Câu cá · Kinh doanh', grad: 'from-sky-400 to-teal-500', engine: 'standalone', thumbnail: 'https://res.cloudinary.com/rngywa06/image/upload/edu-game/ehaloyeka34zxiadpwc8.png', file: 'src/games/offline/dao-ca-do.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
   // `thumbnail`: tên file ảnh nằm trong public/ (client tự ghép base URL)
@@ -59,7 +59,7 @@ export const OFFLINE_GAME_MANIFEST = [
   { id: 'neon-brick-breaker', name: 'Phá Gạch Neon', tag: 'Giải trí', grad: 'from-fuchsia-400 to-purple-600', engine: 'standalone', thumbnail: 'pha-gach-neon.png', file: 'src/games/offline/neon-brick-breaker.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
   { id: 'spin-jump', name: 'Nhảy Xoáy', tag: 'Game 3D', grad: 'from-indigo-400 to-blue-600', engine: 'standalone', thumbnail: 'nhay-xoay.png', file: 'src/games/offline/spin-jump.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
   { id: 'relax-corner', name: 'Góc Thư Giãn', tag: 'Thư giãn', grad: 'from-teal-400 to-emerald-600', engine: 'standalone', thumbnail: 'goc-thu-gian.png', file: 'src/games/offline/relax-corner.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
-  { id: 'night-strike', name: 'Săn Zombie', tag: 'Phản xạ', grad: 'from-red-400 to-rose-600', engine: 'standalone', thumbnail: 'san-zombie.png', file: 'src/games/offline/night-strike.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'night-strike', parentHidden: true, content: 'horror-detective', name: 'Săn Zombie', tag: 'Phản xạ', grad: 'from-red-400 to-rose-600', engine: 'standalone', thumbnail: 'san-zombie.png', file: 'src/games/offline/night-strike.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
 
   { id: 'bug-smash', name: 'Đập Sâu Bọ', tag: 'Đập côn trùng', grad: 'from-teal-400 to-emerald-600', engine: 'standalone', thumbnail: 'dap-sau-bo.png', file: 'src/games/offline/bug-smash.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
   { id: 'garden-pairs', name: 'Ghép Cặp Vườn', tag: 'Ghép đôi', grad: 'from-pink-400 to-rose-500', engine: 'standalone', thumbnail: 'ghep-cap-vuon.png', file: 'src/games/offline/garden-pairs.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
@@ -123,6 +123,12 @@ export const OFFLINE_GAME_MANIFEST = [
 ];
 
 export const offlineGameIds = OFFLINE_GAME_MANIFEST.map((g) => g.id);
+// Game kinh dị/trinh thám không hiện và không mở trực tiếp trong khu phụ huynh;
+// học sinh vẫn chơi bình thường ở home/Danh mục.
+export const PARENT_HIDDEN_OFFLINE_GAME_IDS = new Set(
+  OFFLINE_GAME_MANIFEST.filter((g) => g.parentHidden).map((g) => g.id),
+);
+export const isParentHiddenOfflineGame = (id) => PARENT_HIDDEN_OFFLINE_GAME_IDS.has(resolveOfflineId(id));
 
 /**
  * id cũ → id hiện tại. Giữ link /offline/<id-cũ> và dữ liệu đã lưu mở được

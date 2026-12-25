@@ -10,6 +10,7 @@ import { uid } from "../utils/id.js";
 import { httpError } from "../utils/response.js";
 import * as attendanceService from "./attendanceService.js";
 import * as notificationService from "./notificationService.js";
+import { isLinked } from "./parentService.js";
 
 const clean = (doc) => {
   if (!doc) return doc;
@@ -18,8 +19,7 @@ const clean = (doc) => {
 };
 
 async function requireLinkedParent(parentId, studentId) {
-  const link = await getCollection("parentLinks").findOne({ parentId, studentId });
-  if (!link) throw httpError("Bạn chưa liên kết với học sinh này", 403);
+  if (!(await isLinked(parentId, studentId))) throw httpError("Bạn chưa liên kết với học sinh này", 403);
 }
 
 async function studentOr404(studentId) {
@@ -324,7 +324,7 @@ function normalizeGoalInput({ metric, target, rewardCoins, subject, subjectId } 
   } else if (t < 1 || t > 200) {
     throw httpError("Mục tiêu phải từ 1 đến 200", 400);
   }
-  if (reward < 0 || reward > 100000) throw httpError("Thưởng xu phải từ 0 đến 100.000", 400);
+  if (reward < 0 || reward > 5000) throw httpError("Thưởng xu mục tiêu phải từ 0 đến 5.000", 400);
   return {
     metric: m, target: t, rewardCoins: reward,
     subject: m.startsWith("subject_") ? subj : null,
@@ -453,10 +453,11 @@ export async function listParentGoals(parent, studentId) {
         { $set: { status: "achieved", achievedAt: new Date().toISOString() } },
       );
       if (claimed.matchedCount) {
-        if (doc.rewardCoins > 0) {
+        const payout = Math.min(5000, Math.max(0, Number(doc.rewardCoins) || 0));
+        if (payout > 0) {
           await getCollection("users").updateOne(
             { id: studentId },
-            { $inc: { coins: doc.rewardCoins } },
+            { $inc: { coins: payout } },
           );
         }
         await notify(studentId, parent, "Đạt mục tiêu tuần!",

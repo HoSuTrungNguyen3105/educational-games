@@ -100,7 +100,7 @@ const RULES = [
   { re: /^\/game-events/, perms: [PLAY] },
   // Vào phòng của bé bằng mã: phụ huynh không có games.play, chỉ có
   // games.playOffline — hai endpoint này mở cho cả hai quyền.
-  { re: /^\/game-invites\/(by-code|join-by-code)/, perms: [PLAY, "games.playOffline"] },
+  { re: /^\/game-invites\/(by-code|join-by-code|pending)/, perms: [PLAY, "games.playOffline"] },
   { re: /^\/game-invites/, perms: [PLAY] },
   { m: "DELETE", re: /^\/mini\/users\//, feature: "games" },
   { re: /^\/mini\//, perms: [PLAY, "reports.view"] },
@@ -119,7 +119,7 @@ const RULES = [
   { re: /^\/assignments/, feature: "assignments" },
   { re: /^\/branching-novels(\/|$)/, perms: ["reports.view"] }, // tiểu thuyết phân nhánh AI — admin/giáo viên (route còn chặn requireRoles + chủ sở hữu)
   { re: /^\/heatmap\//, perms: ["reports.view"] },                       // bản đồ nhiệt điểm mù — giáo viên/admin (route còn chặn requireRoles + phạm vi lớp)
-  { re: /^\/recruitment\//, perms: ["tuyen-dung", PROFILE] },            // trang Tuyển dụng gửi email kèm CV — quyền tuyen-dung là quyền cơ bản mọi vai trò đều có; route còn bắt đăng nhập
+  { re: /^\/recruitment\//, perms: ["tuyen-dung"] },            // trang Tuyển dụng gửi email kèm CV — quyền tuyen-dung là quyền cơ bản mọi vai trò đều có; route còn bắt đăng nhập
   { m: "GET", re: /^\/remediation\//, perms: ["reports.view"] },         // gói can thiệp 1 chạm: xem trước câu cơ bản cùng chủ đề
   { m: "POST", re: /^\/remediation\//, perms: ["assignments.edit"] },    // gói can thiệp 1 chạm: tạo gói (route còn chặn requireRoles + phạm vi lớp)
   // Sự kiện theo mùa (Đợt 3): CRUD admin đòi quyền events.manage (chỉ
@@ -155,7 +155,7 @@ const RULES = [
   { m: "PUT", re: /^\/avatar\/template$/, feature: "avatar_templates" },
   { re: /^\/avatar\/(inventory|buy|save)$/, perms: [PROFILE] },
   { re: /^\/avatar\//, m: "GET", perms: [PROFILE, "avatar_items.view", PLAY] },
-  { re: /^\/images/, m: "GET", perms: ["images.view", PLAY] },
+  { re: /^\/images/, m: "GET", perms: ["images.view"] },
   { re: /^\/images/, feature: "images" },
 
   // ── Ticket hỗ trợ ──────────────────────────────────────────────
@@ -177,7 +177,7 @@ const RULES = [
   { re: /^\/stats/, feature: "reports" },
   { re: /^\/chat/, perms: ["chat", "chat.view"] },                  // quyền cơ bản `chat`
   { re: /^\/conversations/, perms: ["chat", "chat.view"] },
-  { re: /^\/friends/, perms: [PROFILE, "friends"] },               // kết bạn: quyền cơ bản `friends`
+  { re: /^\/friends/, perms: ["friends"] },               // kết bạn: quyền cơ bản `friends`
   { re: /^\/leaderboard/, perms: [PROFILE] },                      // bảng xếp hạng: mọi tài khoản đăng nhập
   // setupRouter mount ở "/api" (không có prefix /setup) nên các đường dẫn của nó
   // (/templates, /categories, /subjects, /players, /games/:id/players) đã được
@@ -194,7 +194,15 @@ const RULES = [
   // còn lại chỉ cần đăng nhập — quyền xem ĐÚNG người con nào được route/service
   // kiểm tra theo bản ghi liên kết, không chỉ dựa vào middleware này.
   { re: /^\/parents\/register$/, perms: [] },
-  { re: /^\/parents/, perms: [PROFILE] },
+  { re: /^\/parents\/weekly-report\/run$/, perms: [] },
+  { re: /^\/parents\/(children|link|weekly-report\/preference)(\/|$)/, perms: ["parent.children.view"] },
+  { re: /^\/parents\/(link-code|my-parents|my-controls)(\/|$)/, perms: [PROFILE] },
+  { re: /^\/parents/, perms: ["parent.children.view", PROFILE] },
+  { m: "POST", re: /^\/contact-book\/children\/[^/]+\/leave-requests$/, perms: ["parent.leave.create"] },
+  { m: "GET", re: /^\/contact-book\/leave-requests$/, perms: ["parent.leave.create", "attendance.view"] },
+  { re: /^\/contact-book\/children(\/|$)/, perms: ["parent.contact_book.view"] },
+  { re: /^\/contact-book\/goals(\/|$)/, perms: ["parent.contact_book.view"] },
+  { re: /^\/contact-book\/(students|inbox|leave-requests)(\/|$)/, perms: ["attendance.view", "reports.view"] },
 
   // ── Trang Cài đặt quản trị (update_admin_page.md) ──────────────────────
   // Kiểm quyền ở SERVER — frontend có ẩn nút thì vẫn phải chặn được.
@@ -235,6 +243,12 @@ export async function permissionFilter(req, res, next) {
   }
 
   const path = (req.path || "").replace(/^\/api/, "");
+  // Chốt cứng vai phụ huynh: dù dữ liệu quyền cũ/tùy chỉnh còn sót slug,
+  // backend vẫn không mở thư viện ảnh, kết bạn, tuyển dụng, vườn/xu/nhiệm vụ
+  // của chính phụ huynh. Duyệt kết bạn của con đi qua /parents/children/*.
+  if (payload.role === "parent" && /^\/(images|friends|recruitment|garden|daily-tasks|tasks)(\/|$)/.test(path)) {
+    return sendError(res, "Tài khoản phụ huynh không có quyền dùng chức năng này", 403);
+  }
   const need = needFor(req.method, path) || [PROFILE];
   if (!need.length) return next();                       // rule `perms: []` = API công khai
   const granted = await getRolePermissionsCached(payload.role).catch(() => []);

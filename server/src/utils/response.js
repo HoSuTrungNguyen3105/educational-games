@@ -127,7 +127,7 @@ export function httpError(message, status) {
 export function clientIp(req) {
   const fwd = req?.headers?.["x-forwarded-for"];
   const raw = (typeof fwd === "string" && fwd) ? fwd.split(",")[0].trim() : req?.ip || req?.socket?.remoteAddress;
-  return raw ? String(raw).slice(0, 64) : "";
+  return raw ? String(raw).replace(/^::ffff:/i, "").slice(0, 64) : "";
 }
 
 // ── Gộp từ rangeList.js (refactor giảm số file, giữ nguyên logic) ──

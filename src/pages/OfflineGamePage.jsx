@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { CircleHelp, Gamepad2, WifiOff, Lock } from "lucide-react";
 import { navigate } from "../lib/router.js";
-import { findOfflineGame, makeFallbackMeta, resolveOfflineId } from "../games/offline/games-src/manifest.js";
+import { findOfflineGame, isParentHiddenOfflineGame, makeFallbackMeta, resolveOfflineId } from "../games/offline/games-src/manifest.js";
 import { useGameVersion } from "../hooks/useGameVersion.js";
 import { gameCache } from "../lib/gameCache.js";
 import { addCoins, loadWallet, readWallet, subscribeWallet } from "../lib/coinWallet.js";
@@ -409,6 +409,18 @@ export default function OfflineGamePage({ gameId: rawGameId, userAuth }) {
   // gói trong permission `games.playOffline` (trang Phân quyền): phụ huynh
   // không có quyền này thì chặn tại đây, khớp với danh sách ở Góc phụ huynh.
   const parentUser = userAuth?.user;
+  if (parentUser?.role === "parent" && isParentHiddenOfflineGame(gameId)) {
+    return (
+      <div className="fixed inset-0 grid place-items-center bg-paper">
+        <div className="text-center max-w-md px-5">
+          <div className="flex justify-center text-ink/25"><Lock className="w-12 h-12" /></div>
+          <p className="mt-3 font-display text-lg font-bold text-ink">Game này không mở trong khu phụ huynh</p>
+          <p className="mt-1 text-sm text-ink/60">Game kinh dị/trinh thám đã được ẩn khỏi mục Chơi cùng con. Bố/mẹ chọn game thư giãn khác nhé.</p>
+          <button onClick={() => navigate("/parent/play")} className="mt-4 rounded-full border-2 border-ink/10 bg-paper2 px-4 py-2 text-sm font-extrabold text-ink/70 shadow-sm hover:bg-ink/5">← Về Chơi cùng con</button>
+        </div>
+      </div>
+    );
+  }
   if (parentUser?.role === "parent" && !hasUserPermission(parentUser, "games.playOffline")) {
     return (
       <div className="fixed inset-0 grid place-items-center bg-paper">

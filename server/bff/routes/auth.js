@@ -133,7 +133,7 @@ async function callBackend(path, options = {}) {
  */
 router.post("/login", async (req, res) => {
   try {
-    const { username, password, identifier, portal } = req.body || {};
+    const { username, password, identifier, portal, totpCode } = req.body || {};
     const id = identifier || username;
     
     if (!id || !password) {
@@ -144,12 +144,19 @@ router.post("/login", async (req, res) => {
     // (học sinh / phụ huynh / quản trị, xem routes/auth.js phía API).
     const { status, data } = await callBackend("/auth/login", {
       method: "POST",
-      body: { username: id, password, ...(portal ? { portal } : {}) },
+      headers: {
+        "x-forwarded-for": req.ip || req.headers["x-forwarded-for"] || "",
+        "user-agent": req.headers["user-agent"] || "",
+      },
+      body: { username: id, password, ...(portal ? { portal } : {}), ...(totpCode ? { totpCode } : {}) },
     });
     
 const backendData = data?.data || data;
 if (status !== 200 || !backendData?.token || !backendData?.user) {
-  return sendError(res, data?.msg || "Sai tên đăng nhập hoặc mật khẩu", status || 401);
+  return sendError(res, data?.msg || "Sai tên đăng nhập hoặc mật khẩu", status || 401, {
+    ...(data?.requires2fa ? { requires2fa: true } : {}),
+    ...(data?.errorCode ? { errorCode: data.errorCode } : {}),
+  });
 }
 
 const accessToken = backendData.token;

@@ -16,6 +16,7 @@ import { getCollection } from "../db.js";
 
 const COLLECTION = "admin_logs";
 import { stampUid } from "../utils/id.js";
+import { clientIp } from "../utils/response.js";
 
 /** Khoá bị loại khỏi meta — chống rò rỉ credentials vào log. */
 const SECRET_KEY_RE = /(password|passwd|pwd|secret|token|authorization|cookie|apikey|api_key|credential|refresh|sessionid|auth)/i;
@@ -95,6 +96,9 @@ export const AUDIT = {
   DATA_BACKUP: "data.backup",
   DATA_DELETE: "data.delete_scope",
   AUDIT_LOG_BULK_DELETE: "audit_log.bulk_delete",
+  PARENT_LINK: "parent.link",
+  PARENT_UNLINK: "parent.unlink",
+  PARENT_UPDATE: "parent.update",
 };
 
 /**
@@ -119,8 +123,8 @@ export async function record({ req, action, target = "", result = "success", mes
       actorId: u?.sub || u?.id || u?.userId || null,
       actorName: u?.name || u?.username || null,
       actorRole: u?.role || null,
-      ip: req?.ip ? String(req.ip).slice(0, 60) : null,
-      userAgent: req?.headers?.user_agent ? String(req.headers.user_agent).slice(0, 180) : null,
+      ip: clientIp(req) || null,
+      userAgent: req?.headers?.["user-agent"] ? String(req.headers["user-agent"]).slice(0, 180) : null,
     };
     const clean = sanitize(meta);
     if (clean && Object.keys(clean).length) doc.meta = clean;
@@ -181,6 +185,13 @@ export async function list(q = {}) {
     coll.countDocuments(filter),
     coll.find(filter).sort({ at: -1 }).skip((page - 1) * perPage).limit(perPage).toArray(),
   ]);
+  const actorIds = [...new Set(rows.filter((r) => !r.actorName && r.actorId).map((r) => r.actorId))];
+  const actorById = new Map();
+  if (actorIds.length) {
+    const actors = await getCollection("users").find({ id: { $in: actorIds } })
+      .project({ id: 1, name: 1, username: 1, role: 1 }).toArray().catch(() => []);
+    for (const a of actors) actorById.set(a.id, a);
+  }
 
   return {
     items: rows.map((r) => ({
@@ -190,9 +201,10 @@ export async function list(q = {}) {
       target: r.target || "",
       result: r.result,
       message: r.message || "",
-      actorName: r.actorName || "—",
-      actorRole: r.actorRole || "",
+      actorName: r.actorName || actorById.get(r.actorId)?.name || actorById.get(r.actorId)?.username || "—",
+      actorRole: r.actorRole || actorById.get(r.actorId)?.role || "",
       ip: r.ip || "",
+      userAgent: r.userAgent || "",
       meta: r.meta || null,
     })),
     total,
@@ -204,11 +216,7 @@ export async function list(q = {}) {
 }
 
 
-/** Xoá hàng loạt nhật ký theo ids trong MỘT deleteMany; trả id thật đã xoá. */
-export async function deleteByIds(ids) {
-  const coll = getCollection(COLLECTION);
-  const rows = await coll.find({ id: { $in: ids } }).project({ id: 1 }).toArray();
-  const found = [...new Set(rows.map((r) => r.id))];
-  if (found.length) await coll.deleteMany({ id: { $in: found } });
-  return found;
+/** Nhật ký thao tác là bằng chứng truy vết: không còn đường xoá ở service. */
+export async function deleteByIds() {
+  throw Object.assign(new Error("Nhật ký thao tác không được phép xoá"), { status: 403 });
 }

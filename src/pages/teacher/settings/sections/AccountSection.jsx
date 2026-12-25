@@ -16,7 +16,7 @@ export default function AccountSection({ user, canView, canEdit, password }) {
             <PasswordInput value={cur} onChange={(e) => setCur(e.target.value)} fieldClass={box} autoComplete="current-password" />
           </label>
           <label>
-            <span className={label}>Mật khẩu mới (ít nhất 6 ký tự)</span>
+            <span className={label}>Mật khẩu mới (ít nhất 10 ký tự, gồm chữ và số)</span>
             <PasswordInput value={next} onChange={(e) => setNext(e.target.value)} fieldClass={box} autoComplete="new-password" />
           </label>
           <label>

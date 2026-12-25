@@ -241,6 +241,8 @@ async function apiFetchRaw(path, options = {}) {
     const err = new Error(message);
     err.status = res.status;
     err.data = payload;
+    err.requires2fa = !!payload?.requires2fa;
+    err.errorCode = payload?.errorCode || null;
     throw err;
   }
   
@@ -355,12 +357,13 @@ export async function checkAuth() {
 /**
  * Login via BFF
  */
-export async function login(username, password, portal) {
+export async function login(username, password, portal, totpCode) {
   const res = await apiFetch("/auth/login", {
     method: "POST",
     // `portal`: cổng đăng nhập theo vai trò (student/parent/admin) —
-    // backend chặn tài khoản đăng nhập sai cổng.
-    body: { username, password, ...(portal ? { portal } : {}) },
+    // backend chặn tài khoản đăng nhập sai cổng. `totpCode` chỉ gửi khi
+    // admin đã bật 2FA và LoginScreen hiện ô mã.
+    body: { username, password, ...(portal ? { portal } : {}), ...(totpCode ? { totpCode } : {}) },
     _retries: 0,
   });
   if (res?.user) {
@@ -466,6 +469,13 @@ export async function changePassword(currentPassword, newPassword) {
   });
 }
 
+export const twoFactorService = {
+  status: () => apiFetch("/api/auth/2fa/status", { _noCache: true }),
+  setup: (currentPassword) => apiFetch("/api/auth/2fa/setup", { method: "POST", body: { currentPassword } }),
+  enable: (code) => apiFetch("/api/auth/2fa/enable", { method: "POST", body: { code } }),
+  disable: (currentPassword, code) => apiFetch("/api/auth/2fa/disable", { method: "POST", body: { currentPassword, code } }),
+};
+
 /**
  * Get short-lived access token for game iframes
  */
@@ -476,8 +486,8 @@ export async function getGameToken() {
 // ── Auth Service (compat) ────────────────────────────────────────────────────
 
 export const authService = {
-  async login(username, password, portal) {
-    return login(username, password, portal);
+  async login(username, password, portal, totpCode) {
+    return login(username, password, portal, totpCode);
   },
   async register(data) {
     return register(data);

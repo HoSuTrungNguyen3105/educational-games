@@ -91,6 +91,9 @@ export default function PlantTypeManagement({ showToast }) {
       })}
       validate={(form) => {
         if (!form.id.trim() || !form.name.trim()) { showToast("Thiếu ID hoặc tên", "error"); return "Thiếu ID hoặc tên"; }
+        if (!Number.isInteger(Number(form.harvestCoin)) || Number(form.harvestCoin) < 0 || Number(form.harvestCoin) > 5000) return "Xu thu hoạch tối đa 5.000";
+        if (!Number.isInteger(Number(form.seedPrice)) || Number(form.seedPrice) < 0 || Number(form.seedPrice) > 5000) return "Giá hạt giống tối đa 5.000";
+        if (!Number.isInteger(Number(form.stages)) || Number(form.stages) < 1 || Number(form.stages) > 12) return "Số giai đoạn phải từ 1 đến 12";
         return null;
       }}
       describe={(t) => `"${t.name}" (${t.id})`}
@@ -100,7 +103,7 @@ export default function PlantTypeManagement({ showToast }) {
       searchEmptyLabel="Không tìm thấy loại cây nào khớp tìm kiếm."
       columns={[
         { header: "ID", className: "px-5 py-3 font-mono text-xs text-ink/50", cell: (t) => t.id },
-        { header: "Tên", className: "px-5 py-3 font-semibold text-ink text-sm", cell: (t) => t.name },
+        { header: "Tên", className: "px-5 py-3 font-semibold text-ink text-sm", cell: (t) => (<span>{t.name}{(t.rewardWarnings || []).length > 0 && <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-extrabold text-red-700">Vượt trần</span>}</span>) },
         { header: "Loại", className: "px-5 py-3 text-ink/60 text-sm", cell: (t) => t.kind || "bloom" },
         { header: "Giai đoạn", className: "px-5 py-3 text-center text-sm", cell: (t) => t.stages },
         { header: "Thời gian", className: "px-5 py-3 text-ink/60 text-sm", cell: (t) => formatMs(t.growthTime) },
@@ -126,7 +129,7 @@ export default function PlantTypeManagement({ showToast }) {
         }),
         mono: (t) => t.id,
         description: (t) => `${kindLabel(t)} · ${t.stages} giai đoạn · ${formatMs(t.growthTime)}`,
-        meta: (t) => `Giá hạt: ${t.seedPrice} · Thu hoạch: +${t.harvestCoin}`,
+        meta: (t) => `Giá hạt: ${Number(t.seedPrice || 0).toLocaleString("vi-VN")} · Thu hoạch: +${Number(t.harvestCoin || 0).toLocaleString("vi-VN")}${(t.rewardWarnings || []).length ? ` · ⚠ ${t.rewardWarnings.join("; ")}` : ""}`,
         extra: (t, _idx, { sel }) => (
           <Checkbox checked={sel.isSelected(t.id)} onChange={() => sel.toggle(t.id)} label="Chọn để xóa" />
         ),
@@ -163,11 +166,11 @@ export default function PlantTypeManagement({ showToast }) {
             <Field label="Thời gian mọc (ms)" hint={`≈ ${formatMs(form.growthTime)}`}>
               <input type="number" value={form.growthTime} onChange={(e) => setField("growthTime", +e.target.value)} className={inputCls} />
             </Field>
-            <Field label="Giá hạt giống">
-              <input type="number" value={form.seedPrice} onChange={(e) => setField("seedPrice", +e.target.value)} className={inputCls} />
+            <Field label="Giá hạt giống (tối đa 5.000)">
+              <input type="number" min="0" max="5000" step="1" value={form.seedPrice} onChange={(e) => setField("seedPrice", +e.target.value)} className={inputCls} />
             </Field>
-            <Field label="Xu thu hoạch">
-              <input type="number" value={form.harvestCoin} onChange={(e) => setField("harvestCoin", +e.target.value)} className={inputCls} />
+            <Field label="Xu thu hoạch (tối đa 5.000)">
+              <input type="number" min="0" max="5000" step="1" value={form.harvestCoin} onChange={(e) => setField("harvestCoin", +e.target.value)} className={inputCls} />
             </Field>
             <Field label="Bảng màu SVG" className="sm:col-span-2">
               <div className="grid grid-cols-3 gap-2 mt-0.5">

@@ -259,6 +259,27 @@ router.post("/join-by-code", authenticate, async (req, res, next) => {
   }
 });
 
+async function thumbnailsForInvites(rows) {
+  const ids = [...new Set(rows.map((r) => String(r.gameId || "")).filter(Boolean))];
+  if (!ids.length) return new Map();
+  try {
+    const { getCollection } = await import("../db.js");
+    const { ObjectId } = await import("mongodb");
+    const objectIds = ids.filter((id) => /^[0-9a-f]{24}$/i.test(id)).map((id) => new ObjectId(id));
+    const games = await getCollection("games").find({
+      $or: [{ id: { $in: ids } }, ...(objectIds.length ? [{ _id: { $in: objectIds } }] : [])],
+    }).project({ id: 1, thumbnail: 1, image: 1 }).toArray();
+    const map = new Map();
+    for (const g of games) {
+      const thumb = g.thumbnail || g.image || null;
+      if (!thumb) continue;
+      if (g.id) map.set(String(g.id), thumb);
+      if (g._id) map.set(String(g._id), thumb);
+    }
+    return map;
+  } catch { return new Map(); }
+}
+
 // GET /api/game-invites/pending — lời mời đang chờ của các con đã liên kết
 // (trang Chơi cùng con của phụ huynh): chỉ phòng CÒN TƯƠI do con làm chủ
 // (waiting ≤24h, active ≤2h kể từ cập nhật cuối — gameSessionService),
@@ -285,13 +306,14 @@ router.get("/pending", authenticate, async (req, res, next) => {
     }
     // Con bấm mời nhiều lần cùng một game → nhiều phòng waiting trùng;
     // chỉ giữ phòng mới nhất của mỗi (con, game).
+    const thumbs = await thumbnailsForInvites(fresh);
     const seen = new Set();
     const invites = [];
     for (const r of fresh) {
       const key = `${r.hostUserId}:${r.gameId}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      invites.push({ ...publicSession(r), guestUserId: r.guestUserId || null });
+      invites.push({ ...publicSession(r), guestUserId: r.guestUserId || null, thumbnail: thumbs.get(String(r.gameId)) || null });
       if (invites.length >= 20) break;
     }
     sendSuccess(res, { invites });

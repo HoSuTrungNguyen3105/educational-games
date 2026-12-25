@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { clientIp } from "../utils/response.js";
 import { getCollection } from "../db.js";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendError } from "../utils/response.js";
@@ -34,7 +35,7 @@ const cut = (v, n) => String(v ?? "").slice(0, n);
 
 router.post("/", async (req, res, next) => {
   try {
-    const ip = cut(req.ip || req.headers["x-forwarded-for"] || "", 64);
+    const ip = cut(clientIp(req), 64);
     if (rateLimited(ip)) return sendError(res, "Báo lỗi quá nhanh, thử lại sau", 429);
     const body = req.body || {};
     const message = cut(body.message, 500).trim();

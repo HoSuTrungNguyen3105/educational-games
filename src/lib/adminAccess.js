@@ -14,6 +14,8 @@ export function canSeeMenuItem(user, item) {
   const features = Array.isArray(user?.features) ? user.features : null;
   // Anime Theme: chỉ admin + anime_theme.view — không cho đường tắt
   // `features` bỏ qua quyền (API /anime-theme/access chốt lại ở server).
+  // Quản lý phụ huynh chứa SĐT/email + liên kết con: chỉ admin, khớp API.
+  if (item.id === "admin-parents") return role === "admin";
   if (item.permission === "anime_theme.view") {
     return role === "admin" &&
       (permissions ? permissions.includes("*") || permissions.includes(item.permission) : hasPermission(role, item.permission));

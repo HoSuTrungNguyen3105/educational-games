@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { taskService } from "../../services/taskService.js";
 import {
   CrudManagementPage, Checkbox, Modal, GhostButton, PrimaryButton, StatGrid, ErrorState,
@@ -53,7 +52,7 @@ export default function DailyTaskManagement({ showToast }) {
       headerActions={({ openCreate }) => (
         <PrimaryButton onClick={openCreate}>+ Tạo nhiệm vụ</PrimaryButton>
       )}
-      beforeTable={({ extra: stats, error }) => (
+      beforeTable={({ extra: stats, error, load }) => (
         <>
           {/* Khối thống kê có trạng thái riêng: lỗi thì báo lỗi + Thử lại
               ngay tại đây thay vì kẹt "..." mãi. */}
@@ -66,6 +65,17 @@ export default function DailyTaskManagement({ showToast }) {
             { label: "Xu đã phát", value: stats?.totalCoinsAwarded != null ? stats.totalCoinsAwarded.toLocaleString() : (error ? "—" : "..."), icon: <Coins /> },
             { label: "Nhiệm vụ", value: stats?.totalTasks ?? (error ? "—" : "..."), icon: <ClipboardList /> },
           ]} />
+          {(stats?.rewardWarnings || []).length > 0 && (
+            <div className="p-4 rounded-xl bg-red-50 border border-red-200 flex items-start gap-3">
+              <TriangleAlert className="w-6 h-6 text-red-500 shrink-0" />
+              <div className="text-sm font-semibold text-red-800">
+                <p>Có cấu hình thưởng bất thường vượt trần an toàn. Hệ thống không tự xoá/sửa dữ liệu cũ; học sinh chưa nhận được thưởng của nhiệm vụ này cho tới khi admin chỉnh lại.</p>
+                <ul className="mt-1 list-disc pl-5 font-normal">
+                  {stats.rewardWarnings.slice(0, 8).map((w, i) => <li key={`${w.taskId}-${i}`}>{w.name || w.code}: {w.message}</li>)}
+                </ul>
+              </div>
+            </div>
+          )}
           {stats && !error && (stats.totalTasks ?? 0) === 0 && (
             <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-3">
               <TriangleAlert className="w-6 h-6 text-amber-500 shrink-0" />
@@ -118,6 +128,9 @@ export default function DailyTaskManagement({ showToast }) {
           showToast("Thiếu mã, tên hoặc loại nhiệm vụ", "error");
           return "Thiếu mã, tên hoặc loại nhiệm vụ";
         }
+        if (!Number.isInteger(Number(form.target)) || Number(form.target) < 1 || Number(form.target) > 10000) return "Mục tiêu phải từ 1 đến 10.000";
+        if (!Number.isInteger(Number(form.rewardCoin)) || Number(form.rewardCoin) < 0 || Number(form.rewardCoin) > 1000) return "Thưởng xu tối đa 1.000";
+        if (!Number.isInteger(Number(form.rewardXp)) || Number(form.rewardXp) < 0 || Number(form.rewardXp) > 1000) return "Thưởng XP tối đa 1.000";
         return null;
       }}
       describe={(task) => `nhiệm vụ "${task.name}"`}
@@ -146,7 +159,7 @@ export default function DailyTaskManagement({ showToast }) {
           header: "Thưởng",
           className: "py-2.5 px-3 text-sm font-mono font-bold text-gold",
           cell: (task) => (
-            <span className="inline-flex items-center gap-1">+{task.rewardCoin} <Coins className="w-3.5 h-3.5" /></span>
+            <span className="inline-flex flex-wrap items-center gap-1">+{Number(task.rewardCoin || 0).toLocaleString("vi-VN")} <Coins className="w-3.5 h-3.5" />{(task.rewardWarnings || []).length > 0 && <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-extrabold text-red-700">Vượt trần</span>}</span>
           ),
         },
         { header: "Hoàn thành", className: cellCls, cell: (task) => task.completedCount ?? 0 },
@@ -163,7 +176,8 @@ export default function DailyTaskManagement({ showToast }) {
         meta: (task) => `Thứ tự: ${task.sortOrder ?? 0}`,
         extra: (task, _idx, { sel }) => (
           <div className="text-xs text-[#646970] space-y-0.5">
-            <p>{typeLabel(task)} · {scopeLabel(task)} · Mục tiêu {task.target} · +{task.rewardCoin} xu{task.rewardXp ? ` · +${task.rewardXp} XP` : ""}</p>
+            <p>{typeLabel(task)} · {scopeLabel(task)} · Mục tiêu {task.target} · +{Number(task.rewardCoin || 0).toLocaleString("vi-VN")} xu{task.rewardXp ? ` · +${task.rewardXp} XP` : ""}</p>
+            {(task.rewardWarnings || []).map((w) => <p key={w} className="font-bold text-red-600">⚠ {w}</p>)}
             <p>Hoàn thành {task.completedCount ?? 0} · Đã nhận {task.claimedCount ?? 0}</p>
             <div className="pt-1">
               <Checkbox checked={sel.isSelected(task.id)} onChange={() => sel.toggle(task.id)} label="Chọn để xóa" />
@@ -211,20 +225,20 @@ export default function DailyTaskManagement({ showToast }) {
                 </select>
               </div>
               <div>
-                <label className="text-xs font-mono text-[#8A7C63] uppercase block mb-1">Mục tiêu *</label>
-                <input type="number" min="1" value={form.target} onChange={(e) => setField("target", Number(e.target.value))}
+                <label className="text-xs font-mono text-[#8A7C63] uppercase block mb-1">Mục tiêu * (tối đa 10.000)</label>
+                <input type="number" min="1" max="10000" step="1" value={form.target} onChange={(e) => setField("target", Number(e.target.value))}
                   className="w-full px-4 py-2.5 rounded-xl border border-ink/15 bg-paper text-ink text-sm font-body focus:outline-none focus:border-ticket" />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-mono text-[#8A7C63] uppercase block mb-1">Thưởng xu</label>
-                <input type="number" min="0" value={form.rewardCoin} onChange={(e) => setField("rewardCoin", Number(e.target.value))}
+                <label className="text-xs font-mono text-[#8A7C63] uppercase block mb-1">Thưởng xu (tối đa 1.000)</label>
+                <input type="number" min="0" max="1000" step="1" value={form.rewardCoin} onChange={(e) => setField("rewardCoin", Number(e.target.value))}
                   className="w-full px-4 py-2.5 rounded-xl border border-ink/15 bg-paper text-ink text-sm font-body focus:outline-none focus:border-ticket" />
               </div>
               <div>
-                <label className="text-xs font-mono text-[#8A7C63] uppercase block mb-1">Thưởng XP</label>
-                <input type="number" min="0" value={form.rewardXp} onChange={(e) => setField("rewardXp", Number(e.target.value))}
+                <label className="text-xs font-mono text-[#8A7C63] uppercase block mb-1">Thưởng XP (tối đa 1.000)</label>
+                <input type="number" min="0" max="1000" step="1" value={form.rewardXp} onChange={(e) => setField("rewardXp", Number(e.target.value))}
                   className="w-full px-4 py-2.5 rounded-xl border border-ink/15 bg-paper text-ink text-sm font-body focus:outline-none focus:border-ticket" />
               </div>
             </div>

@@ -43,6 +43,10 @@ router.all("/*", proxyMiddleware, async (req, res) => {
     const method = req.method;
     const headers = {
       "x-bff-internal-token": config.backendInternalToken,
+      // Backend audit/session phải thấy IP + thiết bị thật của trình duyệt,
+      // không phải 127.0.0.1 của BFF cùng máy.
+      "x-forwarded-for": req.ip || req.headers["x-forwarded-for"] || "",
+      "user-agent": req.headers["user-agent"] || "",
     };
     if (req.bffAccessToken) {
       headers["Authorization"] = `Bearer ${req.bffAccessToken}`;

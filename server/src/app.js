@@ -84,6 +84,9 @@ import { isAllowedOrigin } from "./services/refreshTokenService.js";
 import { mountSsr } from "./ssr.js";
 
 const app = express();
+// Render/BFF đứng trước app một hop: req.ip/clientIp lấy IP thật từ
+// X-Forwarded-For do proxy tin cậy gắn, không còn ::ffff:127.0.0.1.
+app.set("trust proxy", 1);
 
 // `Access-Control-Allow-Credentials` phải được đặt TRƯỚC cors() vì cors kết thúc
 // ngay request preflight (OPTIONS). Chỉ origin trong REFRESH_ALLOWED_ORIGINS mới

@@ -39,10 +39,12 @@ r.get("/", auth, async (req, res) => {
       classes = await classService.listClasses();
     } else if (req.user.role === "teacher") {
       classes = await classService.getTeacherClasses(req.user.sub);
-    } else {
+    } else if (req.user.role === "student") {
       // Student: return own class if any
       const cls = await classService.getStudentClass(req.user.sub);
       classes = cls ? [cls] : [];
+    } else {
+      return sendError(res, "Tài khoản phụ huynh xem lớp của con qua khu phụ huynh", 403);
     }
     // Lọc tuỳ chọn ?q= (chỉ áp khi client GỬI, không gửi → hành vi cũ nguyên
     // vẹn): trang /dashboard/classes phân trang phía server — tìm theo
@@ -57,11 +59,23 @@ r.get("/", auth, async (req, res) => {
   } catch (e) { sendError(res, e.message, 500); }
 });
 
-// Get class detail
+async function canReadClass(user, classId) {
+  if (user.role === "admin") return true;
+  if (user.role === "teacher") return classService.isClassTeacher(user.sub, classId);
+  if (user.role === "student") {
+    const cls = await classService.getStudentClass(user.sub).catch(() => null);
+    return cls?.id === classId;
+  }
+  return false;
+}
+
+// Get class detail — admin mọi lớp, giáo viên lớp mình phụ trách,
+// học sinh chỉ lớp của mình, phụ huynh không đọc roster/lớp trực tiếp.
 r.get("/:id", auth, async (req, res) => {
   try {
     const cls = await classService.getClassById(req.params.id);
     if (!cls) return sendError(res, "Không tìm thấy lớp", 404);
+    if (!(await canReadClass(req.user, req.params.id))) return sendError(res, "Bạn không có quyền xem lớp này", 403);
     sendSuccess(res, cls);
   } catch (e) { sendError(res, e.message, 500); }
 });
@@ -69,6 +83,7 @@ r.get("/:id", auth, async (req, res) => {
 // Get class students
 r.get("/:id/students", auth, async (req, res) => {
   try {
+    if (!(await canReadClass(req.user, req.params.id))) return sendError(res, "Bạn không có quyền xem học sinh của lớp này", 403);
     let students = await classService.getClassStudents(req.params.id);
     // Lọc tuỳ chọn ?q= (chỉ áp khi client GỬI, không gửi → hành vi cũ nguyên
     // vẹn): trang Học sinh của lớp phân trang phía server — tìm theo họ tên/

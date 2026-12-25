@@ -1,6 +1,7 @@
 import { getCollection } from "../db.js";
 import { uid } from "../utils/id.js";
 import { httpError } from "../utils/response.js";
+import { isLinked } from "./parentService.js";
 
 // ── Giới hạn giờ chơi do phụ huynh đặt (Nguyên giao 2026-12-11) ─────────
 // Mỗi học sinh có tối đa MỘT bản ghi `parentControls` (bố/mẹ nào đã liên kết
@@ -27,8 +28,7 @@ export const DEFAULT_CONTROLS = {
 };
 
 async function requireLinked(parentId, studentId) {
-  const link = await getCollection("parentLinks").findOne({ parentId, studentId });
-  if (!link) throw httpError("Bạn chưa liên kết với học sinh này", 403);
+  if (!(await isLinked(parentId, studentId))) throw httpError("Bạn chưa liên kết với học sinh này", 403);
 }
 
 function publicControls(doc) {

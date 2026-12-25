@@ -50,7 +50,7 @@ export default function ResetPasswordPage() {
           ) : (
             <form onSubmit={submit} className="mt-6 space-y-4">
               <div>
-                <label className="text-xs font-mono uppercase text-[#8A7C63]">Mật khẩu mới</label>
+                <label className="text-xs font-mono uppercase text-[#8A7C63]">Mật khẩu mới (người lớn: ít nhất 10 ký tự, gồm chữ và số)</label>
                 <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
               </div>
               <div>

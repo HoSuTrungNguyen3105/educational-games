@@ -129,7 +129,7 @@ export default function UserManagement({ user, showToast }) {
 
   const FIELDS = [
     { name: "username", label: "Tên đăng nhập" },
-    { name: "password", label: "Mật khẩu (≥ 6 ký tự)", type: "password" },
+    { name: "password", label: "Mật khẩu (học sinh ≥6; người lớn ≥10 ký tự, chữ + số)", type: "password" },
     { name: "name", label: "Tên hiển thị" },
     { name: "fullName", label: "Họ tên đầy đủ" },
     { name: "phone", label: "Số điện thoại / Zalo", type: "tel" },
@@ -357,7 +357,11 @@ export default function UserManagement({ user, showToast }) {
   const closeReset = () => { setResetTarget(null); setResetPwd(""); setResetError(""); };
   const doReset = async () => {
     if (!resetPwd.trim()) { setResetError("Vui lòng nhập mật khẩu mới"); return; }
-    if (resetPwd.length < 6) { setResetError("Mật khẩu phải có ít nhất 6 ký tự"); return; }
+    const adultReset = resetTarget?.role && resetTarget.role !== "student";
+    if (adultReset ? (resetPwd.length < 10 || !/[A-Za-zÀ-ỹ]/.test(resetPwd) || !/\d/.test(resetPwd)) : resetPwd.length < 6) {
+      setResetError(adultReset ? "Mật khẩu người lớn phải có ít nhất 10 ký tự, gồm chữ và số" : "Mật khẩu phải có ít nhất 6 ký tự");
+      return;
+    }
     setResetSaving(true); setResetError("");
     try {
       await userService.resetPassword(resetTarget.id, resetPwd);
@@ -584,7 +588,7 @@ export default function UserManagement({ user, showToast }) {
               value={resetPwd}
               onChange={(e) => { setResetPwd(e.target.value); setResetError(""); }}
               onKeyDown={(e) => { if (e.key === "Enter") doReset(); }}
-              placeholder="Nhập mật khẩu mới (≥ 6 ký tự)"
+              placeholder="Mật khẩu mới (học sinh ≥6; người lớn ≥10, chữ + số)"
               className="w-full note-card px-4 py-2.5 border-ink/10 focus:border-ticket rounded-2xl text-sm font-mono outline-none"
               autoFocus
             />

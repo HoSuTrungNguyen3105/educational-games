@@ -148,6 +148,35 @@ export const parentApi = {
   async rejectFriendRequest(studentId, requestId) {
     return apiFetch(`/parents/children/${studentId}/friend-requests/${requestId}/reject`, { method: "POST" });
   },
+
+  // ── Admin quản lý phụ huynh (backend chốt requireRoles admin) ──
+  async adminParents({ q = "", status = "all" } = {}) {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (status && status !== "all") params.set("status", status);
+    const qs = params.toString();
+    return apiFetch(`/parents/admin/parents${qs ? `?${qs}` : ""}`, { _noCache: true });
+  },
+  async adminSearchStudents(q = "", limit = 50) {
+    const params = new URLSearchParams({ q, limit: String(limit) });
+    return apiFetch(`/parents/admin/students?${params}`, { _noCache: true }) || [];
+  },
+  async adminLinkChild(parentId, studentId, relationship) {
+    return apiFetch(`/parents/admin/parents/${encodeURIComponent(parentId)}/children`, {
+      method: "POST", body: { studentId, relationship },
+    });
+  },
+  async adminUpdateLink(parentId, studentId, data) {
+    return apiFetch(`/parents/admin/parents/${encodeURIComponent(parentId)}/children/${encodeURIComponent(studentId)}`, {
+      method: "PATCH", body: data,
+    });
+  },
+  async adminUnlinkChild(parentId, studentId) {
+    return apiFetch(`/parents/admin/parents/${encodeURIComponent(parentId)}/children/${encodeURIComponent(studentId)}`, { method: "DELETE" });
+  },
+  async adminUpdateParent(parentId, data) {
+    return apiFetch(`/parents/admin/parents/${encodeURIComponent(parentId)}`, { method: "PATCH", body: data });
+  },
 };
 
 // Phía giáo viên/admin của sổ liên lạc.

@@ -6,6 +6,7 @@ export const ADMIN_PAGE_IMPORTERS = {
   'admin-create': () => import('./CreateGameFlow.jsx'),
   'admin-results': () => import('./TeacherResults.jsx'),
   'admin-users': () => import('./UserManagement.jsx'),
+  'admin-parents': () => import('./ParentManagement.jsx'),
   'admin-roles': () => import('./RoleListManagement.jsx'),
   'admin-permissions': () => import('./PermissionManagement.jsx'),
   'admin-templates': () => import('./TemplateManagement.jsx'),

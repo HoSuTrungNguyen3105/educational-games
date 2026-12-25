@@ -1,6 +1,7 @@
 import { getCollection } from "../db.js";
 import { addCoins } from "./authService.js";
 import { ObjectId } from "mongodb";
+import { REWARD_LIMITS, validateRewardNumber, rewardWarningsForTask } from "../utils/rewardLimits.js";
 
 const TASKS_COL = "dailyTasks";
 const PROGRESS_COL = "dailyTaskProgress";
@@ -141,6 +142,8 @@ export async function claimReward(userId, taskId) {
 
   if (p.claimed) throw new Error("Đã nhận thưởng rồi");
   if (p.count < task.target) throw new Error("Chưa hoàn thành nhiệm vụ");
+  const warnings = rewardWarningsForTask(task);
+  if (warnings.length) throw new Error(`Nhiệm vụ đang có cấu hình thưởng bất thường (${warnings.join("; ")}). Quản trị viên cần chỉnh lại trước khi nhận thưởng.`);
 
   const col = getCollection(PROGRESS_COL);
   await col.updateOne(
@@ -162,8 +165,8 @@ export async function createTask({ name, desc, icon, type, target, coinReward, c
     desc: desc || "",
     icon: icon || "📋",
     type,
-    target: Number(target),
-    coinReward: Number(coinReward),
+    target: validateRewardNumber(target, { label: "Mục tiêu nhiệm vụ", min: 1, max: REWARD_LIMITS.taskTarget }),
+    coinReward: validateRewardNumber(coinReward, { label: "Thưởng xu", max: REWARD_LIMITS.taskCoin }),
     conditions: conditions || {},
     createdAt: new Date().toISOString(),
   };
@@ -179,8 +182,8 @@ export async function updateTask(taskId, { name, desc, icon, type, target, coinR
   if (desc !== undefined) update.desc = desc;
   if (icon !== undefined) update.icon = icon;
   if (type !== undefined) update.type = type;
-  if (target !== undefined) update.target = Number(target);
-  if (coinReward !== undefined) update.coinReward = Number(coinReward);
+  if (target !== undefined) update.target = validateRewardNumber(target, { label: "Mục tiêu nhiệm vụ", min: 1, max: REWARD_LIMITS.taskTarget });
+  if (coinReward !== undefined) update.coinReward = validateRewardNumber(coinReward, { label: "Thưởng xu", max: REWARD_LIMITS.taskCoin });
   if (conditions !== undefined) update.conditions = conditions;
   if (!Object.keys(update).length) return null;
   update.updatedAt = new Date().toISOString();

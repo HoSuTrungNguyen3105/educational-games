@@ -1,6 +1,6 @@
 import { ObjectId } from "mongodb";
 import { getCollection } from "../db.js";
-import { createUser, findByUsername, signToken, getXp, resetPassword } from "./authService.js";
+import { createUser, findByUsername, signToken, getXp, resetPassword, setUserSuspended, normalizePhone } from "./authService.js";
 import { revokeAllForUser } from "./refreshTokenService.js";
 import { getByUser as getProgressByUser, XP_LEDGER_GAME_ID } from "./gameProgressService.js";
 import { getUserTaskProgress } from "./taskEngineService.js";
@@ -23,6 +23,9 @@ import { getAssignmentResult } from "./assignmentService.js";
 // đường nào xem học sinh khác, kể cả khi sửa URL ở client.
 
 const LINKS = "parentLinks";
+const LINK_HISTORY = "parentLinkHistory";
+export const PARENT_RELATIONSHIPS = ["father", "mother", "guardian", "other"];
+export const PARENT_LINK_STATUSES = ["active", "paused"];
 const USERS = "users";
 
 import { uid } from "../utils/id.js";
@@ -32,6 +35,24 @@ function linkCode() {
 }
 
 import { httpError } from "../utils/response.js";
+
+export function normalizeRelationship(value) {
+  const v = String(value || "").trim().toLowerCase();
+  return PARENT_RELATIONSHIPS.includes(v) ? v : "guardian";
+}
+export function normalizeLinkStatus(value) {
+  const v = String(value || "").trim().toLowerCase();
+  return PARENT_LINK_STATUSES.includes(v) ? v : "active";
+}
+async function recordLinkHistory(entry) {
+  try {
+    await getCollection(LINK_HISTORY).insertOne({
+      id: uid("plinkhist"),
+      ...entry,
+      at: new Date().toISOString(),
+    });
+  } catch { /* lịch sử là phụ trợ, không làm hỏng thao tác chính */ }
+}
 
 // ── Mã liên kết ───────────────────────────────────────────────────────────
 
@@ -86,12 +107,17 @@ export async function registerParent({ username, email, password, name, fullName
   }
   const pub = await createUser({ username, email, password, name, fullName: fullName || name, phone, role: "parent" });
   if (student) {
-    await getCollection(LINKS).insertOne({
+    const link = {
       id: uid("plink"),
       parentId: pub.id,
       studentId: student.id,
+      relationship: "guardian",
+      status: "active",
       createdAt: new Date().toISOString(),
-    });
+      updatedAt: new Date().toISOString(),
+    };
+    await getCollection(LINKS).insertOne(link);
+    await recordLinkHistory({ action: "link", parentId: pub.id, studentId: student.id, relationship: link.relationship, status: link.status, actorId: pub.id, actorRole: "parent" });
   }
   const full = await findByUsername(pub.username);
   return { token: signToken(full), user: pub, linkedStudentId: student?.id || null };
@@ -110,16 +136,28 @@ export async function linkByCode(parentId, code) {
     id: uid("plink"),
     parentId,
     studentId: student.id,
+    relationship: "guardian",
+    status: "active",
     createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   };
   await col.insertOne(doc);
-  return studentSummary(student);
+  await recordLinkHistory({ action: "link", parentId, studentId: student.id, relationship: doc.relationship, status: doc.status, actorId: parentId, actorRole: "parent" });
+  return { ...(await studentSummary(student)), linkId: doc.id, relationship: doc.relationship, linkStatus: doc.status };
 }
 
 /** Gỡ liên kết — dùng chung cho phụ huynh (bỏ con) và học sinh (bỏ phụ huynh). */
-export async function unlink(parentId, studentId) {
-  const res = await getCollection(LINKS).deleteOne({ parentId, studentId });
+export async function unlink(parentId, studentId, actor = null) {
+  const [parentIds, studentIds] = await Promise.all([userIdVariants(parentId), userIdVariants(studentId)]);
+  const existing = await getCollection(LINKS).findOne({ parentId: { $in: parentIds }, studentId: { $in: studentIds } });
+  if (!existing) throw httpError("Không tìm thấy liên kết", 404);
+  const res = await getCollection(LINKS).deleteMany({ parentId: { $in: parentIds }, studentId: { $in: studentIds } });
   if (res.deletedCount === 0) throw httpError("Không tìm thấy liên kết", 404);
+  await recordLinkHistory({
+    action: "unlink", parentId, studentId,
+    relationship: normalizeRelationship(existing.relationship), status: normalizeLinkStatus(existing.status),
+    actorId: actor?.sub || actor?.id || null, actorRole: actor?.role || null,
+  });
   return { ok: true };
 }
 
@@ -130,10 +168,12 @@ export async function unlink(parentId, studentId) {
  * duyệt. Còn phụ huynh khác liên kết thì giữ nguyên (ai cũng duyệt được).
  * Trả về `released` (kết quả thả cổng) để route gửi thông báo tương ứng.
  */
-export async function unlinkAndCleanup(parentId, studentId) {
-  await unlink(parentId, studentId);
+export async function unlinkAndCleanup(parentId, studentId, actor = null) {
+  await unlink(parentId, studentId, actor);
   let released = [];
-  const remaining = await getCollection(LINKS).find({ studentId }).toArray();
+  const studentIds = await userIdVariants(studentId);
+  const remaining = (await getCollection(LINKS).find({ studentId: { $in: studentIds } }).toArray())
+    .filter((link) => normalizeLinkStatus(link.status) === "active");
   if (remaining.length === 0) {
     await getCollection(USERS).updateOne(
       { id: studentId },
@@ -175,7 +215,7 @@ export async function isLinked(parentId, studentId) {
     parentId: { $in: parentIds },
     studentId: { $in: studentIds },
   });
-  return !!doc;
+  return !!doc && normalizeLinkStatus(doc.status) === "active";
 }
 
 /**
@@ -298,7 +338,16 @@ async function studentSummary(student) {
 
 function parentSummary(parent) {
   if (!parent) return null;
-  return { id: parent.id, username: parent.username, name: parent.name };
+  return {
+    id: parent.id,
+    username: parent.username,
+    name: parent.name,
+    fullName: parent.fullName || parent.name || null,
+    phone: parent.phone || null,
+    email: parent.email || null,
+    suspendedAt: parent.suspendedAt || null,
+    status: parent.suspendedAt ? "suspended" : "active",
+  };
 }
 
 /** Tìm user theo bất kỳ dạng định danh nào đã lưu trong parentLinks. */
@@ -319,10 +368,11 @@ export async function listChildren(parentId) {
   const out = [];
   const seen = new Set();
   for (const link of links) {
+    if (normalizeLinkStatus(link.status) !== "active") continue;
     const student = await findUserByAnyId(link.studentId);
     if (!student || seen.has(student.id)) continue;
     seen.add(student.id);
-    out.push({ ...(await studentSummary(student)), linkedAt: link.createdAt });
+    out.push({ ...(await studentSummary(student)), linkId: link.id || null, relationship: normalizeRelationship(link.relationship), linkStatus: "active", linkedAt: link.createdAt });
   }
   return out;
 }
@@ -337,12 +387,211 @@ export async function listParentsOf(studentId) {
   const out = [];
   const seen = new Set();
   for (const link of links) {
+    if (normalizeLinkStatus(link.status) !== "active") continue;
     const parent = await findUserByAnyId(link.parentId);
     if (!parent || seen.has(parent.id)) continue;
     seen.add(parent.id);
-    out.push({ ...parentSummary(parent), linkedAt: link.createdAt });
+    out.push({ ...parentSummary(parent), linkId: link.id || null, relationship: normalizeRelationship(link.relationship), linkStatus: "active", linkedAt: link.createdAt });
   }
   return out;
+}
+
+
+// ── Quản lý phụ huynh phía admin ─────────────────────────────────────────
+// Admin xem/quản lý TẤT CẢ phụ huynh + liên kết. Giáo viên không dùng các
+// hàm này (route chốt requireRoles("admin")); phụ huynh vẫn chỉ qua các
+// endpoint con đã liên kết ở trên.
+export async function listParentsAdmin({ q = "", status = "all" } = {}) {
+  const [parents, links, classes, history] = await Promise.all([
+    getCollection(USERS).find({ role: "parent" }).project({ passwordHash: 0 }).sort({ createdAt: -1 }).toArray(),
+    getCollection(LINKS).find({}).sort({ createdAt: 1 }).toArray(),
+    getCollection("classes").find({}).project({ id: 1, name: 1, code: 1 }).toArray().catch(() => []),
+    getCollection(LINK_HISTORY).find({}).sort({ at: -1 }).limit(300).toArray().catch(() => []),
+  ]);
+  const classById = new Map(classes.map((c) => [c.id, c]));
+  const studentIds = [...new Set(links.map((l) => l.studentId).filter(Boolean))];
+  const students = studentIds.length
+    ? await getCollection(USERS).find({ role: "student" }).project({ passwordHash: 0 }).toArray()
+    : [];
+  const studentByAnyId = new Map();
+  for (const st of students) {
+    studentByAnyId.set(String(st.id), st);
+    if (st._id) studentByAnyId.set(String(st._id), st);
+  }
+  const parentByAnyId = new Map();
+  for (const pa of parents) {
+    parentByAnyId.set(String(pa.id), pa);
+    if (pa._id) parentByAnyId.set(String(pa._id), pa);
+  }
+  const childrenByParent = new Map(parents.map((pa) => [pa.id, []]));
+  for (const link of links) {
+    const parent = parentByAnyId.get(String(link.parentId));
+    const student = studentByAnyId.get(String(link.studentId));
+    if (!parent || !student) continue;
+    const cls = student.classId ? classById.get(student.classId) : null;
+    childrenByParent.get(parent.id).push({
+      linkId: link.id || null,
+      id: student.id,
+      username: student.username,
+      name: student.name,
+      fullName: student.fullName || student.name || null,
+      classId: student.classId || null,
+      className: cls?.name || null,
+      classCode: cls?.code || null,
+      ageCode: student.ageCode || null,
+      relationship: normalizeRelationship(link.relationship),
+      linkStatus: normalizeLinkStatus(link.status),
+      linkedAt: link.createdAt || null,
+      updatedAt: link.updatedAt || null,
+    });
+  }
+  const historyByParent = new Map();
+  for (const h of history) {
+    const parent = parentByAnyId.get(String(h.parentId));
+    if (!parent) continue;
+    if (!historyByParent.has(parent.id)) historyByParent.set(parent.id, []);
+    if (historyByParent.get(parent.id).length < 10) {
+      const student = studentByAnyId.get(String(h.studentId));
+      historyByParent.get(parent.id).push({
+        id: h.id, action: h.action, at: h.at,
+        studentId: student?.id || h.studentId,
+        studentName: student?.name || null,
+        relationship: normalizeRelationship(h.relationship),
+        status: normalizeLinkStatus(h.status),
+        actorRole: h.actorRole || null,
+      });
+    }
+  }
+  const needle = String(q || "").trim().toLowerCase();
+  let rows = parents.map((parent) => {
+    const children = childrenByParent.get(parent.id) || [];
+    const accountStatus = parent.suspendedAt ? "suspended" : "active";
+    return {
+      ...parentSummary(parent),
+      createdAt: parent.createdAt || null,
+      children,
+      childrenCount: children.length,
+      activeChildrenCount: children.filter((c) => c.linkStatus === "active").length,
+      history: historyByParent.get(parent.id) || [],
+      status: accountStatus,
+    };
+  });
+  if (status && status !== "all") {
+    rows = rows.filter((r) => (
+      status === "linked" ? r.childrenCount > 0
+        : status === "unlinked" ? r.childrenCount === 0
+          : r.status === status
+    ));
+  }
+  if (needle) {
+    rows = rows.filter((r) => [r.name, r.fullName, r.username, r.phone, r.email,
+      ...r.children.flatMap((c) => [c.name, c.username, c.className, c.classCode])]
+      .some((v) => String(v || "").toLowerCase().includes(needle)));
+  }
+  return {
+    items: rows,
+    total: rows.length,
+    summary: {
+      parents: parents.length,
+      linkedParents: rows.filter((r) => r.childrenCount > 0).length,
+      unlinkedParents: rows.filter((r) => r.childrenCount === 0).length,
+      links: links.length,
+      activeLinks: links.filter((l) => normalizeLinkStatus(l.status) === "active").length,
+      pausedLinks: links.filter((l) => normalizeLinkStatus(l.status) === "paused").length,
+    },
+  };
+}
+
+export async function searchStudentsAdmin({ q = "", limit = 50 } = {}) {
+  const needle = String(q || "").trim().toLowerCase();
+  const [students, classes] = await Promise.all([
+    getCollection(USERS).find({ role: "student" }).project({ passwordHash: 0 }).sort({ name: 1 }).limit(1000).toArray(),
+    getCollection("classes").find({}).project({ id: 1, name: 1, code: 1 }).toArray().catch(() => []),
+  ]);
+  const classById = new Map(classes.map((c) => [c.id, c]));
+  return students
+    .filter((st) => !needle || [st.name, st.fullName, st.username, st.studentCode]
+      .some((v) => String(v || "").toLowerCase().includes(needle)))
+    .slice(0, Math.min(100, Math.max(1, Number(limit) || 50)))
+    .map((st) => ({
+      id: st.id, username: st.username, name: st.name,
+      fullName: st.fullName || st.name || null,
+      classId: st.classId || null,
+      className: st.classId ? classById.get(st.classId)?.name || null : null,
+      classCode: st.classId ? classById.get(st.classId)?.code || null : null,
+      ageCode: st.ageCode || null,
+    }));
+}
+
+export async function linkParentChildAdmin(actor, parentId, studentId, relationship = "guardian") {
+  const [parent, student] = await Promise.all([
+    getCollection(USERS).findOne({ id: parentId, role: "parent" }),
+    getCollection(USERS).findOne({ id: studentId, role: "student" }),
+  ]);
+  if (!parent) throw httpError("Không tìm thấy tài khoản phụ huynh", 404);
+  if (!student) throw httpError("Không tìm thấy học sinh", 404);
+  const [parentIds, studentIds] = await Promise.all([userIdVariants(parentId), userIdVariants(studentId)]);
+  const existing = await getCollection(LINKS).findOne({ parentId: { $in: parentIds }, studentId: { $in: studentIds } });
+  const rel = normalizeRelationship(relationship);
+  const now = new Date().toISOString();
+  if (existing) {
+    await getCollection(LINKS).updateOne(
+      { id: existing.id },
+      { $set: { parentId, studentId, relationship: rel, status: "active", updatedAt: now } },
+    );
+    await recordLinkHistory({ action: "update", parentId, studentId, relationship: rel, status: "active", actorId: actor?.sub || actor?.id || null, actorRole: actor?.role || "admin" });
+    return { linkId: existing.id, parentId, studentId, relationship: rel, linkStatus: "active", existed: true };
+  }
+  const doc = { id: uid("plink"), parentId, studentId, relationship: rel, status: "active", createdAt: now, updatedAt: now };
+  await getCollection(LINKS).insertOne(doc);
+  await recordLinkHistory({ action: "link", parentId, studentId, relationship: rel, status: "active", actorId: actor?.sub || actor?.id || null, actorRole: actor?.role || "admin" });
+  return { linkId: doc.id, parentId, studentId, relationship: rel, linkStatus: "active", existed: false };
+}
+
+export async function updateParentLinkAdmin(actor, parentId, studentId, { relationship, status } = {}) {
+  const [parentIds, studentIds] = await Promise.all([userIdVariants(parentId), userIdVariants(studentId)]);
+  const existing = await getCollection(LINKS).findOne({ parentId: { $in: parentIds }, studentId: { $in: studentIds } });
+  if (!existing) throw httpError("Không tìm thấy liên kết phụ huynh - học sinh", 404);
+  const rel = relationship === undefined ? normalizeRelationship(existing.relationship) : normalizeRelationship(relationship);
+  const st = status === undefined ? normalizeLinkStatus(existing.status) : normalizeLinkStatus(status);
+  const now = new Date().toISOString();
+  await getCollection(LINKS).updateOne(
+    { id: existing.id },
+    { $set: { parentId, studentId, relationship: rel, status: st, updatedAt: now } },
+  );
+  await recordLinkHistory({ action: "update", parentId, studentId, relationship: rel, status: st, actorId: actor?.sub || actor?.id || null, actorRole: actor?.role || "admin" });
+  return { linkId: existing.id, parentId, studentId, relationship: rel, linkStatus: st };
+}
+
+export async function updateParentAdmin(parentId, { name, fullName, phone, email, status } = {}) {
+  const parent = await getCollection(USERS).findOne({ id: parentId, role: "parent" });
+  if (!parent) throw httpError("Không tìm thấy tài khoản phụ huynh", 404);
+  const updates = {};
+  if (name !== undefined) {
+    updates.name = String(name || "").trim();
+    if (!updates.name) throw httpError("Tên hiển thị không được trống", 400);
+  }
+  if (fullName !== undefined) updates.fullName = String(fullName || "").trim() || updates.name || parent.name;
+  if (phone !== undefined) updates.phone = normalizePhone(phone);
+  if (email !== undefined) {
+    updates.email = String(email || "").trim().toLowerCase() || null;
+    if (updates.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(updates.email)) {
+      throw httpError("Email không đúng định dạng", 400);
+    }
+    if (updates.email && updates.email !== (parent.email || "")) {
+      const clash = await getCollection(USERS).findOne({ email: updates.email });
+      if (clash && clash.id !== parentId) throw httpError("Email đã được sử dụng", 409);
+    }
+  }
+  if (Object.keys(updates).length) {
+    updates.updatedAt = new Date().toISOString();
+    await getCollection(USERS).updateOne({ id: parentId }, { $set: updates });
+  }
+  if (status === "suspended" || status === "active") {
+    await setUserSuspended(parentId, status === "suspended", status === "suspended" ? "Admin khoá từ trang Quản lý phụ huynh" : "");
+  }
+  const fresh = await getCollection(USERS).findOne({ id: parentId, role: "parent" });
+  return parentSummary(fresh);
 }
 
 /**

@@ -3,10 +3,10 @@ import { useState, useEffect, useCallback } from "react";
 import {
   Users, Coins, Star, Sparkles, Gamepad2, ClipboardList, KeyRound,
   ArrowLeft, Link2, BarChart3, ListChecks, History, ShieldCheck, Check, X,
-  Target, Ban, Lock, BookOpen, Heart, GraduationCap, Ticket, LogOut,
+  Target, Ban, Lock, BookOpen, GraduationCap, Ticket, LogOut,
 } from "lucide-react";
 import { parentApi } from "../../services/parentApi.js";
-import { gameThumbnail } from "../../lib/gameThumbnail.js";
+import { thumbnailForGame } from "../../lib/gameThumbnail.js";
 import { EnterCodeModal } from "../../components/EnterCodeModal.jsx";
 import { Loader, EmptyState, ErrorState, PrimaryButton, ConfirmModal, Modal } from "../../components/ui";
 import { useConfirm } from "../../hooks/useConfirm.js";
@@ -110,6 +110,10 @@ function ParentRegister({ onLogin, showToast }) {
 
   async function submit(e) {
     e.preventDefault();
+    if (form.password.length < 10 || !/[A-Za-zÀ-ỹ]/.test(form.password) || !/\d/.test(form.password)) {
+      setError("Mật khẩu phụ huynh cần ít nhất 10 ký tự, gồm chữ và số.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -210,7 +214,7 @@ function ParentRegister({ onLogin, showToast }) {
               <input value={form.name} onChange={set("name")} placeholder="Họ tên phụ huynh" className={inputCls} required />
               <input value={form.phone} onChange={set("phone")} placeholder="Số điện thoại / Zalo (không bắt buộc)" type="tel" className={inputCls} autoComplete="tel" />
               <input value={form.username} onChange={set("username")} placeholder="Tên đăng nhập" className={inputCls} required autoComplete="username" />
-              <input value={form.password} onChange={set("password")} placeholder="Mật khẩu (ít nhất 6 ký tự)" type="password" className={inputCls} required autoComplete="new-password" />
+              <input value={form.password} onChange={set("password")} placeholder="Mật khẩu (ít nhất 10 ký tự, gồm chữ và số)" type="password" className={inputCls} required autoComplete="new-password" />
               <input value={form.linkCode} onChange={set("linkCode")} placeholder="Mã liên kết của con (6 số, không bắt buộc)" inputMode="numeric" maxLength={6} className={inputCls} />
               {error && <p className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold">{error}</p>}
               <button type="submit" disabled={busy} className={`${btnPrimary} w-full`}>
@@ -267,7 +271,7 @@ export function ChildReport({ report, onBack, showToast }) {
 
   async function submitReset(e) {
     e.preventDefault();
-    if (pw.length < 6) { setPwError("Mật khẩu phải có ít nhất 6 ký tự."); return; }
+    if (pw.length < 6) { setPwError("Mật khẩu của con phải có ít nhất 6 ký tự."); return; }
     if (pw !== pw2) { setPwError("Mật khẩu nhập lại chưa khớp."); return; }
     setPwBusy(true);
     setPwError("");
@@ -314,7 +318,7 @@ export function ChildReport({ report, onBack, showToast }) {
               type="password"
               value={pw}
               onChange={(e) => setPw(e.target.value)}
-              placeholder="Mật khẩu mới (ít nhất 6 ký tự)"
+              placeholder="Mật khẩu mới của con (ít nhất 6 ký tự)"
               className={inputCls}
               autoComplete="new-password"
               autoFocus
@@ -515,8 +519,8 @@ export function OfflineGamesBrowser({ user }) {
       )}
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-        {OFFLINE_GAME_MANIFEST.map((g) => {
-          const thumb = gameThumbnail(g.id, g.name);
+        {OFFLINE_GAME_MANIFEST.filter((g) => !g.parentHidden).map((g) => {
+          const thumb = thumbnailForGame(g);
           return (
             <div key={g.id} className={`${cardCls} overflow-hidden flex flex-col`}>
               <div className="h-36 bg-[#F8FAFC] flex items-center justify-center overflow-hidden">
@@ -872,13 +876,17 @@ export function ParentHome({ user, showToast, onLogout, embedded = false }) {
         </>
       )}
 
-      {/* Game offline chơi tự do; game học tập phải có mã mời của bé */}
-      <OfflineGamesBrowser user={user} />
-
-      <p className="flex items-start gap-2 text-xs text-[#5B6B86] mt-8 leading-relaxed">
-        <BookOpen className="w-4 h-4 shrink-0 mt-0.5" />
-        Mẹo: phụ huynh chơi tự do các game offline ở trên để thư giãn cùng bé. Riêng game học tập, khi bé muốn chơi cùng, bé sẽ đưa mã game để bố/mẹ nhập vào.
-      </p>
+      {/* Quản lí con (embedded) chỉ quản lí liên kết/duyệt kết bạn; game
+          chỉ nằm ở mục Chơi cùng con để không trùng và không chiếm trang. */}
+      {!embedded && (
+        <>
+          <OfflineGamesBrowser user={user} />
+          <p className="flex items-start gap-2 text-xs text-[#5B6B86] mt-8 leading-relaxed">
+            <BookOpen className="w-4 h-4 shrink-0 mt-0.5" />
+            Mẹo: phụ huynh chơi tự do các game offline ở trên để thư giãn cùng bé. Riêng game học tập, khi bé muốn chơi cùng, bé sẽ đưa mã game để bố/mẹ nhập vào.
+          </p>
+        </>
+      )}
     </div>
   );
 }
