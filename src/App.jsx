@@ -10,6 +10,7 @@ import { useGameLoader } from "./hooks/useGameLoader.js";
 import RouteShell from "./components/RouteShell.jsx";
 import PlayGate from "./components/PlayGate.jsx";
 import HomeScreen from "./screens/HomeScreen.jsx";
+import NoAccessPage from "./pages/NoAccessPage.jsx";
 import OnboardingScreen from "./pages/OnboardingScreen.jsx";
 import { useKidSettings, completeOnboarding } from "./lib/kidSettings.js";
 import { ageCodeForGrade } from "./lib/ageCodes.js";
@@ -551,13 +552,14 @@ function App() {
         return <LoginScreen onBack={() => navigate("/")} onLogin={handleLogin} showToast={showToast} />;
       }
       if (!canAccessDashboard(user.role)) {
+        // Đã đăng nhập nhưng vai trò không vào được khu quản trị
+        // (học sinh/phụ huynh mở link #/dashboard/...): báo rõ không có
+        // quyền + nút về đúng cổng, thay vì âm thầm hiện trang chủ
+        // trong khi URL vẫn là dashboard như trước.
         return (
-          <HomeScreen
-            onSelectGame={selectGame}
-            userAuth={userAuth}
-            onUserLogin={() => setShowUserLogin(true)}
-            onUserRegister={() => setShowUserRegister(true)}
-            onUserLogout={handleLogout}
+          <NoAccessPage
+            user={user}
+            onLogoutAdmin={async () => { await logout(); navigate("/admin-login"); }}
           />
         );
       }

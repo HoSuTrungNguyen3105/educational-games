@@ -3,6 +3,8 @@ import { navigate } from '../../lib/router.js'
 import TeacherLayout from './TeacherLayout.jsx'
 import { SystemToast } from '../../components/ui'
 import { ADMIN_PAGE_IMPORTERS, ADMIN_IDLE_PREFETCH, prefetchAdminPage } from './adminPages.js'
+import NoAccessPage from '../NoAccessPage.jsx'
+import { adminPageGuard, canAccessAdminPage } from '../../lib/adminAccess.js'
 
 // Lazy-loaded teacher subpages & tools
 const TeacherDashboard = lazy(ADMIN_PAGE_IMPORTERS['admin-dashboard']);
@@ -132,7 +134,14 @@ export default function TeacherApp({ user, route, onLogout, showToast, toast }) 
     }
   }, [page, legacyLessonId]);
 
-  const content = (
+  /* Guard từng trang theo đúng quyền menu sidebar (dùng chung
+   * canSeeMenuItem): mở thẳng URL trang thiếu quyền → trang
+   * "Không có quyền" kèm tên quyền cần, thay vì render trang rồi
+   * API mới báo lỗi bên trong. Trang con xét theo trang cha. */
+  const guardItem = adminPageGuard(page);
+  const denied = !canAccessAdminPage(user, page);
+
+  const pageContent = (
     <Suspense fallback={(
       <div className="p-4 sm:p-6 space-y-4 animate-pulse" aria-label="Đang tải dữ liệu">
         <div className="h-8 w-56 rounded bg-black/10" />
@@ -220,7 +229,16 @@ export default function TeacherApp({ user, route, onLogout, showToast, toast }) 
     </Suspense>
   );
 
-  if (STANDALONE_EDITORS.has(page)) {
+  const content = denied ? (
+    <NoAccessPage
+      user={user}
+      pageLabel={guardItem?.label}
+      permission={guardItem?.permission}
+      inDashboard
+    />
+  ) : pageContent;
+
+  if (STANDALONE_EDITORS.has(page) && !denied) {
     return (
       <>
         {content}
