@@ -9,6 +9,16 @@
 //   GET  /api/system/data-quality   báo cáo dữ liệu trùng/mồ côi (chỉ admin, chỉ đọc)
 //   POST /api/system/backup         tải JSON sao lưu (chỉ admin, không bí mật)
 //   POST /api/system/danger/delete  xoá dữ liệu theo phạm vi + gõ xác nhận (chỉ admin)
+//   GET  /api/system/backups        danh sách snapshot sao lưu (chỉ admin)
+//   POST /api/system/backups        tạo snapshot ngay (chỉ admin)
+//   GET  /api/system/backups/:id/download  tải snapshot (chỉ admin)
+//   POST /api/system/backups/:id/restore   khôi phục snapshot + gõ xác nhận (chỉ admin)
+//   GET  /api/system/trash          thùng rác theo đợt xoá (chỉ admin)
+//   POST /api/system/trash/:batchId/restore  khôi phục đợt xoá (chỉ admin)
+//   POST /api/system/trash/:batchId/purge    xoá vĩnh viễn + gõ xác nhận (chỉ admin)
+//   GET  /api/system/monitoring     lịch sử mẫu + cảnh báo + ngưỡng giám sát
+//   PUT  /api/system/monitoring/thresholds  lưu ngưỡng cảnh báo (settings.edit)
+//   POST /api/system/monitoring/sample      lấy một mẫu ngay (settings.edit)
 //   GET  /api/system/public-config  banner bảo trì + tên site cho mọi client (không cần đăng nhập)
 //
 // Quyền: mọi đường dẫn /api/system/* bị middleware/permission.js gác bằng
@@ -24,6 +34,7 @@ import * as auditService from "../services/auditService.js";
 import { storeThumbnail } from "../services/templateStorageService.js";
 import * as dataAdmin from "../services/dataAdminService.js";
 import { getDataQualityReport } from "../services/dataQualityService.js";
+import * as monitoring from "../services/monitoringService.js";
 
 const router = Router();
 router.use(authenticate);
@@ -147,12 +158,99 @@ router.post("/danger/delete", requireRoles("admin"), async (req, res, next) => {
     const result = await dataAdmin.deleteScope(scope, confirm, req.user);
     await auditService.record({
       req, action: auditService.AUDIT.DATA_DELETE, target: `scope:${result.scope}`,
-      message: `Đã xoá ${result.total} bản ghi (${result.scope})`,
-      meta: { scope: result.scope, deleted: result.deleted, total: result.total },
+      message: `Đã xoá ${result.total} bản ghi (${result.scope}), ${result.trashCount} bản ghi vào thùng rác`,
+      meta: { scope: result.scope, deleted: result.deleted, total: result.total, trashBatchId: result.trashBatchId, trashCount: result.trashCount },
     });
     sendSuccess(res, result, `Đã xoá ${result.total} bản ghi`);
   } catch (e) {
-    if (e.status === 400) return sendError(res, e.message, 400);
+    if (e.status) return sendError(res, e.message, e.status);
+    next(e);
+  }
+});
+
+// ── Mục 13: snapshot sao lưu + thùng rác (chỉ admin) ────────────────────
+router.get("/backups", requireRoles("admin"), async (_req, res, next) => {
+  try { sendSuccess(res, await dataAdmin.listSnapshots()); } catch (e) { next(e); }
+});
+
+router.post("/backups", requireRoles("admin"), async (req, res, next) => {
+  try {
+    const snapshot = await dataAdmin.createSnapshot({ actor: req.user, kind: "manual" });
+    await auditService.record({
+      req, action: auditService.AUDIT.DATA_BACKUP, target: `snapshot:${snapshot.id}`,
+      message: `Tạo bản sao lưu (${snapshot.collections} collection, ${snapshot.totalDocs} bản ghi)`,
+      meta: { snapshotId: snapshot.id, kind: snapshot.kind, bytes: snapshot.bytes, pruned: snapshot.pruned },
+    });
+    sendSuccess(res, snapshot, "Đã tạo bản sao lưu");
+  } catch (e) { next(e); }
+});
+
+router.get("/backups/:id/download", requireRoles("admin"), async (req, res, next) => {
+  try {
+    const { meta, json } = await dataAdmin.getSnapshotJson(req.params.id);
+    const stamp = new Date(meta.createdAt).toISOString().slice(0, 19).replace(/[:T]/g, "-");
+    res.set({
+      "Content-Type": "application/json; charset=utf-8",
+      "Content-Disposition": `attachment; filename="eduplay-backup-${stamp}.json"`,
+      "Cache-Control": "no-store",
+    });
+    res.send(json);
+    await auditService.record({
+      req, action: auditService.AUDIT.DATA_BACKUP, target: `snapshot:${meta.id}`,
+      message: "Tải bản sao lưu đã lưu",
+      meta: { snapshotId: meta.id, kind: meta.kind, bytes: meta.bytes },
+    });
+  } catch (e) {
+    if (e.status) return sendError(res, e.message, e.status);
+    next(e);
+  }
+});
+
+router.post("/backups/:id/restore", requireRoles("admin"), async (req, res, next) => {
+  try {
+    const result = await dataAdmin.restoreSnapshot(req.params.id, req.body?.confirm, req.user);
+    await auditService.record({
+      req, action: auditService.AUDIT.DATA_RESTORE, target: `snapshot:${result.snapshotId}`,
+      message: `Khôi phục sao lưu: thêm ${result.totalInserted}, cập nhật ${result.totalUpdated} bản ghi`,
+      meta: { snapshotId: result.snapshotId, inserted: result.totalInserted, updated: result.totalUpdated, skippedCollections: result.skippedCollections },
+    });
+    sendSuccess(res, result, `Đã khôi phục: thêm ${result.totalInserted}, cập nhật ${result.totalUpdated} bản ghi`);
+  } catch (e) {
+    if (e.status) return sendError(res, e.message, e.status);
+    next(e);
+  }
+});
+
+router.get("/trash", requireRoles("admin"), async (_req, res, next) => {
+  try { sendSuccess(res, await dataAdmin.listTrash()); } catch (e) { next(e); }
+});
+
+router.post("/trash/:batchId/restore", requireRoles("admin"), async (req, res, next) => {
+  try {
+    const result = await dataAdmin.restoreTrashBatch(req.params.batchId, req.user);
+    await auditService.record({
+      req, action: auditService.AUDIT.TRASH_RESTORE, target: `trash:${result.batchId}`,
+      message: `Khôi phục ${result.restored} bản ghi từ thùng rác (${result.scope}), bỏ qua ${result.skipped} bản ghi đã tồn tại`,
+      meta: { batchId: result.batchId, scope: result.scope, restored: result.restored, skipped: result.skipped },
+    });
+    sendSuccess(res, result, `Đã khôi phục ${result.restored} bản ghi`);
+  } catch (e) {
+    if (e.status) return sendError(res, e.message, e.status);
+    next(e);
+  }
+});
+
+router.post("/trash/:batchId/purge", requireRoles("admin"), async (req, res, next) => {
+  try {
+    const result = await dataAdmin.purgeTrashBatch(req.params.batchId, req.body?.confirm);
+    await auditService.record({
+      req, action: auditService.AUDIT.TRASH_PURGE, target: `trash:${result.batchId}`,
+      message: `Xoá vĩnh viễn ${result.purged} bản ghi khỏi thùng rác (${result.scope})`,
+      meta: { batchId: result.batchId, scope: result.scope, purged: result.purged },
+    });
+    sendSuccess(res, result, `Đã xoá vĩnh viễn ${result.purged} bản ghi`);
+  } catch (e) {
+    if (e.status) return sendError(res, e.message, e.status);
     next(e);
   }
 });
@@ -176,6 +274,38 @@ router.get("/logs", async (req, res, next) => {
       keyword: q.keyword || "", sortBy: "at", sortDir: "DESC",
       fromDate: q.from || "", toDate: q.to || "", dateCol: "at",
     }));
+  } catch (e) { next(e); }
+});
+
+// ── Giám sát hệ thống: lịch sử mẫu + cảnh báo ngưỡng ─────────────────────
+// Đọc (GET) cần settings.view theo rule chung /api/system/*; ghi ngưỡng và
+// lấy mẫu ngay cần settings.edit (rule riêng trong middleware/permission.js).
+router.get("/monitoring", async (req, res, next) => {
+  try {
+    sendSuccess(res, await monitoring.getMonitoring({ hours: req.query.hours }));
+  } catch (e) { next(e); }
+});
+
+router.put("/monitoring/thresholds", async (req, res, next) => {
+  try {
+    const result = await monitoring.updateThresholds(req.body || {}, req.user);
+    await auditService.record({
+      req,
+      action: auditService.AUDIT.CONFIG_UPDATE,
+      target: "system_config:monitoring",
+      result: "success",
+      message: result.changed.length ? result.changed.join(", ") : "Không có thay đổi",
+      meta: { changed: result.changed },
+    });
+    sendSuccess(res, result);
+  } catch (e) { next(e); }
+});
+
+router.post("/monitoring/sample", async (_req, res, next) => {
+  try {
+    const sample = await monitoring.collectSample();
+    if (!sample) return sendError(res, "Chưa lấy được mẫu (cơ sở dữ liệu chưa sẵn sàng)", 503);
+    sendSuccess(res, await monitoring.getMonitoring({ hours: 24 }));
   } catch (e) { next(e); }
 });
 

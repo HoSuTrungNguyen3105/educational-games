@@ -4,6 +4,7 @@ import { apiFetch } from '../../services/api.js'
 import {
   ManagementHeader, GhostButton, Loader, EmptyState,
 } from '../../components/ui'
+import { formatDateTimeVN } from "../../lib/formatVi.js";
 
 const ACTION_LABELS = {
   'auth.login': 'Đăng nhập',
@@ -142,7 +143,7 @@ export default function AuditLogPage() {
               {data.items.map((r) => (
                 <tr key={r.id} className="border-b border-ink/5 align-top last:border-0">
                   <td className="whitespace-nowrap px-3 py-2.5 text-ink/60">
-                    {r.at ? new Date(r.at).toLocaleString('vi-VN') : '—'}
+                    {r.at ? formatDateTimeVN(r.at) : '—'}
                   </td>
                   <td className="px-3 py-2.5">
                     <span className="font-bold text-ink">{r.actorName}</span>

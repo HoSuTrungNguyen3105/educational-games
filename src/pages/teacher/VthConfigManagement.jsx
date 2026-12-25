@@ -9,6 +9,7 @@ import {
   VTH_CONFIG_KEY, defaultVth, resolveCfg, validateVth, canonLevel, vthOut,
   prettyJ, blankLevel, blankSpawn, levelStats, THEMES, KIND_LABEL,
 } from '../../lib/vthConfig.js'
+import { formatDateTimeVN, formatNumberVN } from "../../lib/formatVi.js";
 
 /* Màu chấm theo thứ tự quái — giống bảng MCOL trong trang admin cũ. */
 const MCOL = ['#ff758c', '#7ed957', '#ffb347', '#8e9bff', '#ffd43b', '#4cd6b3', '#f783ac', '#74c0fc'];
@@ -257,7 +258,7 @@ export default function VthConfigManagement({ showToast }) {
       {!fromStore && !dirty && (
         <p className="note-card p-2.5 text-sm text-[#8A7C63]">Máy chủ chưa có bản lưu nào — đây là cấu hình mặc định nhúng trong game. Bấm “Lưu vào game” để mọi thiết bị dùng chung.</p>
       )}
-      {updatedAt && <p className="text-[11px] font-mono text-[#8A7C63]">Bản đang lưu: {new Date(updatedAt).toLocaleString('vi-VN')}</p>}
+      {updatedAt && <p className="text-[11px] font-mono text-[#8A7C63]">Bản đang lưu: {formatDateTimeVN(updatedAt)}</p>}
       {!!errors.length && (
         <div className="note-card p-3 bg-red-50 border-red-200 text-sm text-red-700">
           <b>{errors.length} lỗi — chưa lưu được:</b>
@@ -349,7 +350,7 @@ export default function VthConfigManagement({ showToast }) {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 {[
                   { v: stat.cnt, l: 'Tổng số quái' },
-                  { v: stat.hp.toLocaleString('vi-VN'), l: 'Tổng máu quái' },
+                  { v: formatNumberVN(stat.hp), l: 'Tổng máu quái' },
                   { v: `${Math.round(stat.last)}s`, l: 'Quái cuối ra lúc' },
                   { v: stat.boss ? 'Có' : 'Không', l: 'Có boss' },
                 ].map((s) => (

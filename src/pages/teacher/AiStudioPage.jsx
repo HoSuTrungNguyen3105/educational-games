@@ -11,6 +11,7 @@ import {
   playgroundChat, saveTutorConfig, updateCorrection,
 } from "../../services/aiApi.js";
 import AiMarkdown from "../../components/ai/AiMarkdown.jsx";
+import { formatDateTimeVN } from "../../lib/formatVi.js";
 
 /* AiStudioPage — trang AI Studio MỚI ở /dashboard/ai-studio (nhóm AI),
  * xây theo REFACTOR_AI_STUDIO.md Bước 2: trung tâm cấu hình hành vi Gia sư
@@ -506,7 +507,7 @@ export default function AiStudioPage({ showToast }) {
                 {cfgLoading
                   ? "Đang đọc cấu hình đã lưu…"
                   : cfgHasSaved
-                    ? `Phạm vi này ĐÃ có cấu hình riêng${cfgSavedAt ? ` (lưu lúc ${new Date(cfgSavedAt).toLocaleString("vi-VN")})` : ""} — đang áp dụng cho chat thật.`
+                    ? `Phạm vi này ĐÃ có cấu hình riêng${cfgSavedAt ? ` (lưu lúc ${formatDateTimeVN(cfgSavedAt)})` : ""} — đang áp dụng cho chat thật.`
                     : "Phạm vi này CHƯA có cấu hình riêng — form đang hiển thị bộ mặc định. Bấm Lưu cấu hình để tạo và áp dụng cho chat thật."}
               </p>
               <PrimaryButton onClick={saveConfig} disabled={cfgSaving || cfgLoading}

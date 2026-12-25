@@ -9,6 +9,7 @@ import { socket } from '../../socket/socket.js'
 import { SOCKET_EVENTS } from '../../socket/socket.events.js'
 import RangePagination from '../../components/RangePagination.jsx'
 import { Copy, Ticket, Search, Layers, Rocket, FilePen, TrendingUp, ClockFading, WifiOff, Wifi, FolderOpen } from 'lucide-react'
+import { formatDateTimeVN, formatNumberVN } from "../../lib/formatVi.js";
 
 const PAGE_SIZE = 12;
 
@@ -315,7 +316,7 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
         <StatCard icon={Layers} label="Trò chơi trong kho quản trị" hint="Không gồm game offline có sẵn" value={stats ? stats.total : "—"} tone="ink" />
         <StatCard icon={Rocket} label="Đã xuất bản" value={stats ? stats.published : "—"} tone="teal" />
         <StatCard icon={FilePen} label="Bản nháp" value={stats ? stats.drafts : "—"} tone="gold" />
-        <StatCard icon={TrendingUp} label="Ván đã chấm / 7 ngày" hint="7 ngày lịch gồm hôm nay, giờ VN" value={stats ? stats.weeklyPlays.toLocaleString("vi-VN") : "—"} tone="ticket" />
+        <StatCard icon={TrendingUp} label="Ván đã chấm / 7 ngày" hint="7 ngày lịch gồm hôm nay, giờ VN" value={stats ? formatNumberVN(stats.weeklyPlays) : "—"} tone="ticket" />
       </div>
 
       <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
@@ -518,7 +519,7 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
                       )}
                     </p>
                     <p className="text-[11px] font-mono text-[#8A7C63]">
-                      {v.questionsCount || 0} câu hỏi · {v.publishedAt ? new Date(v.publishedAt).toLocaleString("vi-VN") : "—"}
+                      {v.questionsCount || 0} câu hỏi · {v.publishedAt ? formatDateTimeVN(v.publishedAt) : "—"}
                       {v.publishedBy?.name ? ` · ${v.publishedBy.name}` : ""}
                     </p>
                   </div>

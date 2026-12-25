@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Hash, Maximize2, X, Undo2, Copy, Volume2, VolumeX, ChevronDown } from "lucide-react";
 import { Checkbox, Input } from "../../../components/ui";
 import { randomInt } from "./randomUtils.js";
+import { formatNumberVN } from "../../../lib/formatVi.js";
 
 /**
  * NumberDraw — bốc thăm số ngẫu nhiên cho lớp học.
@@ -385,7 +386,7 @@ export default function NumberDraw() {
           {!rangeValid && (
             <p className="text-xs font-semibold text-rose-500 mt-1 text-center">
               {tooBig
-                ? `Khoảng quá lớn (tối đa ${MAX_RANGE.toLocaleString("vi-VN")} số).`
+                ? `Khoảng quá lớn (tối đa ${formatNumberVN(MAX_RANGE)} số).`
                 : "Khoảng số chưa hợp lệ (số cuối phải lớn hơn hoặc bằng số đầu)."}
             </p>
           )}

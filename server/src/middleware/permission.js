@@ -213,7 +213,13 @@ const RULES = [
   { re: /^\/public-config$/, perms: [] },                       // banner bảo trì: mọi client
   { m: "PUT", re: /^\/system\/config$/, perms: ["settings.edit"] },
   { m: "POST", re: /^\/system\/(backup|danger\/delete)$/, perms: ["settings.edit"] },
-  { re: /^\/system\//, perms: ["settings.view"] },              // status / storage / scan / logs / config
+  // Mục 13: snapshot/thùng rác — ghi cần settings.edit, route còn chốt
+  // requireRoles("admin") nên giáo viên có settings.edit vẫn bị 403.
+  { m: "POST", re: /^\/system\/(backups|trash)(\/|$)/, perms: ["settings.edit"] },
+  // Giám sát hệ thống: sửa ngưỡng cảnh báo + lấy mẫu ngay là thao tác GHI.
+  { m: "PUT", re: /^\/system\/monitoring\/thresholds$/, perms: ["settings.edit"] },
+  { m: "POST", re: /^\/system\/monitoring\/sample$/, perms: ["settings.edit"] },
+  { re: /^\/system\//, perms: ["settings.view"] },              // status / storage / scan / logs / config / monitoring (đọc)
   // Trang Anime Theme Studio: chỉ admin có anime_theme.view (route còn
   // chốt requireRoles("admin") — giáo viên được cấp quyền này vẫn bị chặn).
   { re: /^\/anime-theme(\/|$)/, perms: ["anime_theme.view"] },

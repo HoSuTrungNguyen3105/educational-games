@@ -9,6 +9,7 @@ import { getClassById, getTeacherClasses, getClassStudents } from "./classServic
 import * as friendService from "./friendService.js";
 import * as blockService from "./blockService.js";
 import { getAssignmentResult } from "./assignmentService.js";
+import { validateUsername, normalizeUsername } from "../utils/username.js";
 
 // ── Phụ huynh ↔ Học sinh ──────────────────────────────────────────────────
 // Cơ chế liên kết bằng MÃ 6 SỐ (giống mã lớp / mã bài tập mà hệ thống đã dùng):
@@ -563,10 +564,18 @@ export async function updateParentLinkAdmin(actor, parentId, studentId, { relati
   return { linkId: existing.id, parentId, studentId, relationship: rel, linkStatus: st };
 }
 
-export async function updateParentAdmin(parentId, { name, fullName, phone, email, status } = {}) {
+export async function updateParentAdmin(parentId, { name, fullName, phone, email, status, username } = {}) {
   const parent = await getCollection(USERS).findOne({ id: parentId, role: "parent" });
   if (!parent) throw httpError("Không tìm thấy tài khoản phụ huynh", 404);
   const updates = {};
+  if (username !== undefined && normalizeUsername(username) !== normalizeUsername(parent.username)) {
+    // Đổi tên đăng nhập: luật chuẩn + chưa ai dùng; giữ nguyên tên cũ
+    // (kể cả tên cũ có dấu) thì không kiểm — không khoá tài khoản cũ.
+    const uname = validateUsername(username);
+    const clash = await getCollection(USERS).findOne({ username: uname });
+    if (clash && clash.id !== parentId) throw httpError("Tên đăng nhập đã tồn tại", 409);
+    updates.username = uname;
+  }
   if (name !== undefined) {
     updates.name = String(name || "").trim();
     if (!updates.name) throw httpError("Tên hiển thị không được trống", 400);

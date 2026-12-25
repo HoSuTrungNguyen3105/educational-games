@@ -20,6 +20,7 @@ import { AlertTriangle, CheckCircle2, Flame, Info, PackagePlus } from "lucide-re
 import { Loader } from "../../components/ui";
 import { classService, heatmapService } from "../../services/api.js";
 import RemediationPackModal from "./RemediationPackModal.jsx";
+import { formatDateVN } from "../../lib/formatVi.js";
 
 const LEVEL_META = {
   green: { label: "Thành thạo", cell: "bg-emerald-100 text-emerald-900 hover:bg-emerald-200", dot: "bg-emerald-500" },
@@ -123,7 +124,7 @@ export default function KnowledgeHeatmapPage({ showToast }) {
     setPackOpen(false);
     setLastPack(result);
     const dates = (result.remindDates || [])
-      .map((iso) => new Date(iso).toLocaleDateString("vi-VN"))
+      .map((iso) => formatDateVN(iso))
       .join(" và ");
     showToast?.(
       `Đã giao bài ôn tập cho ${result.studentCount} học sinh (${result.questionCount} câu), nhắc ôn lại vào ngày ${dates}`,
@@ -265,7 +266,7 @@ export default function KnowledgeHeatmapPage({ showToast }) {
               <span>
                 Đã giao bài ôn tập cho <strong>{lastPack.studentCount} học sinh</strong> ({lastPack.questionCount} câu),
                 nhắc ôn lại vào ngày{" "}
-                {(lastPack.remindDates || []).map((iso) => new Date(iso).toLocaleDateString("vi-VN")).join(" và ")}.
+                {(lastPack.remindDates || []).map((iso) => formatDateVN(iso)).join(" và ")}.
               </span>
               <a
                 className="font-semibold underline"

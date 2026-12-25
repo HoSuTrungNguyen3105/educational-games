@@ -768,6 +768,13 @@ export const systemService = {
   async dataQuality() { return apiFetch("/api/system/data-quality", { _retries: 0, timeoutMs: 60000 }); },
   async backup() { return downloadApiFile("/api/system/backup"); },
   async deleteData(scope, confirm) { return apiFetch("/api/system/danger/delete", { method: "POST", body: { scope, confirm }, _retries: 0, timeoutMs: 180000 }); },
+  async listBackups() { return apiFetch("/api/system/backups", { _retries: 0 }); },
+  async createBackup() { return apiFetch("/api/system/backups", { method: "POST", body: {}, _retries: 0, timeoutMs: 180000 }); },
+  async downloadBackupSnapshot(id) { return downloadApiFile(`/api/system/backups/${encodeURIComponent(id)}/download`, "eduplay-backup.json", "GET"); },
+  async restoreBackup(id, confirm) { return apiFetch(`/api/system/backups/${encodeURIComponent(id)}/restore`, { method: "POST", body: { confirm }, _retries: 0, timeoutMs: 180000 }); },
+  async listTrash() { return apiFetch("/api/system/trash", { _retries: 0 }); },
+  async restoreTrash(batchId) { return apiFetch(`/api/system/trash/${encodeURIComponent(batchId)}/restore`, { method: "POST", body: {}, _retries: 0, timeoutMs: 180000 }); },
+  async purgeTrash(batchId, confirm) { return apiFetch(`/api/system/trash/${encodeURIComponent(batchId)}/purge`, { method: "POST", body: { confirm }, _retries: 0, timeoutMs: 60000 }); },
   async publicConfig({ fresh = false } = {}) { return apiFetch("/api/public-config", fresh ? { _noCache: true } : {}); },
 };
 

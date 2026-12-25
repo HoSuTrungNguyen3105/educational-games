@@ -4,6 +4,7 @@ import { apiFetch } from '../../services/api.js'
 import {
   ManagementHeader, PrimaryButton, GhostButton, ConfirmModal, Loader, EmptyState,
 } from '../../components/ui'
+import { formatDateTimeVN } from "../../lib/formatVi.js";
 
 /**
  * Trang admin "Lỗi hệ thống": xem lỗi JS phía client mà trình duyệt
@@ -78,7 +79,7 @@ export default function ClientErrorsPage({ showToast }) {
             <article key={it.id} className="note-card p-3.5">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <time className="text-xs font-bold text-ink/45">
-                  {new Date(it.createdAt).toLocaleString('vi-VN')}
+                  {formatDateTimeVN(it.createdAt)}
                 </time>
                 <span className="rounded-full bg-ink/5 px-2 py-0.5 text-[10px] font-extrabold uppercase text-ink/50">
                   {it.source}

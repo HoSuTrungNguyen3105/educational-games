@@ -194,7 +194,7 @@ export default function TeacherApp({ user, route, onLogout, showToast, toast }) 
         {page === "admin-gradebook" && <GradebookPage showToast={showToast} />}
         {page === "admin-client-errors" && <ClientErrorsPage showToast={showToast} />}
         {page === "admin-audit-logs" && <AuditLogPage showToast={showToast} />}
-        {page === "admin-system-status" && <SystemStatusPage />}
+        {page === "admin-system-status" && <SystemStatusPage user={user} showToast={showToast} />}
         {page === "admin-settings" && <AdminSettings user={user} showToast={showToast} />}
         {page === "admin-anime-theme" && <AnimeThemePage user={user} />}
         {page === "admin-categories" && <CategoryManagement showToast={showToast} />}

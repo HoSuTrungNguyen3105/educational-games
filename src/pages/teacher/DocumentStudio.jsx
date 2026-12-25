@@ -10,6 +10,7 @@ import {
 } from "../../components/ui";
 import DocumentUploadModal from "./documents/DocumentUploadModal.jsx";
 import { useRangePager } from "../../hooks/useRangePager.js";
+import { formatDateTimeVN } from "../../lib/formatVi.js";
 
 // DocumentStudio — danh sách tài liệu của Teacher Document Studio tại
 // /dashboard/documents, dùng đúng kit lưới dùng chung (ManagementTable +
@@ -44,12 +45,7 @@ const CREATE_FIELDS = [
 ];
 
 function fmtDate(iso) {
-  if (!iso) return "—";
-  try {
-    return new Date(iso).toLocaleString("vi-VN", {
-      day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit",
-    });
-  } catch { return iso; }
+  return formatDateTimeVN(iso);
 }
 
 function fmtSize(bytes) {

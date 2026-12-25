@@ -5,6 +5,7 @@ import { EmptyState } from "../../../components/ui";
 import { cardCls } from "./parentStyles.js";
 import SectionState from "./SectionState.jsx";
 import { useChildData } from "./useChildData.js";
+import { formatDateTimeVN } from "../../../lib/formatVi.js";
 
 export default function LoginHistorySection({ child, showToast }) {
   const { data, loading, error, reload } = useChildData(child.id, (id) => parentApi.childLoginHistory(id));
@@ -35,7 +36,7 @@ export default function LoginHistorySection({ child, showToast }) {
             <div className="divide-y divide-slate-100">
               {data.map((r, i) => (
                 <div key={r.id || i} className="py-2.5">
-                  <p className="font-semibold text-sm text-[#1E293B]">{new Date(r.at).toLocaleString("vi-VN")}</p>
+                  <p className="font-semibold text-sm text-[#1E293B]">{formatDateTimeVN(r.at)}</p>
                   <p className="text-xs text-slate-400 truncate">{r.ua || "Thiết bị không rõ"}{r.ip ? ` · IP ${r.ip}` : ""}</p>
                 </div>
               ))}

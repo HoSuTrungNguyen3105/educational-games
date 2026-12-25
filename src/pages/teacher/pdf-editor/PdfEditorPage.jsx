@@ -96,6 +96,7 @@ import {
   touchPdfEntry,
 } from "./pdfLibrary.js";
 import "./pdfEditor.css";
+import { formatDateVN } from "../../../lib/formatVi.js";
 
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 // Mở/reload editor: Vừa trang để thấy toàn trang (fit-width phóng trang nhỏ tới ~249%).
@@ -1233,7 +1234,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
                     <p className="edu-pdf-filecard-meta">
                       {formatSize(entry.size)}
                       {entry.pageCount ? ` · ${entry.pageCount} trang` : ""}
-                      {" · "}{new Date(entry.lastOpenedAt || entry.addedAt).toLocaleDateString("vi-VN")}
+                      {" · "}{formatDateVN(entry.lastOpenedAt || entry.addedAt)}
                     </p>
                     <p className="edu-pdf-filecard-src">
                       {entry.handle ? "File trên máy tính này" : "Bản sao lưu trong trình duyệt"}

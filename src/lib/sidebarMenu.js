@@ -107,7 +107,6 @@ export const SECTIONS = [
     label: 'Giao diện & Sự kiện',
     items: [
       m('events', 'Sự kiện theo mùa', CalendarRange, 'events.view'),
-      m('birthday', 'Trang sinh nhật', Cake, 'templates.edit'),
       // Chỉ admin + anime_theme.view (API chốt lại ở /anime-theme/access).
       m('anime-theme', 'Giao diện Anime', Palette, 'anime_theme.view'),
     ],
@@ -122,7 +121,6 @@ export const SECTIONS = [
       // Chỉ ADMIN xem được (API chốt requireRoles admin). `reports.delete` giáo viên không có.
       m('ai-history', 'Lịch sử hỏi AI', History, 'reports.delete'),
       m('novel-reader', 'Đọc truyện AI', BookText, 'reports.delete'),
-      m('branching-novel', 'Truyện rẽ nhánh AI', GitBranch, 'reports.view', 'novel-reader/branching'),
     ],
   },
   {
@@ -136,11 +134,27 @@ export const SECTIONS = [
     ],
   },
   {
+    // Mục cá nhân/dev (mục 17): không thuộc vận hành trường học nên gom
+    // xuống cuối và THU GỌN mặc định — route + quyền giữ nguyên như cũ
+    // (mở thẳng URL vẫn xét quyền qua adminAccess), bấm tiêu đề để mở.
+    // Maou Gakuin không có trong menu admin (lối vào ở trang chủ theo
+    // quyền maou_gakuin_home.view) nên không gom ở đây. Giao diện Anime
+    // vẫn ở nhóm Giao diện & Sự kiện, không chuyển vào nhóm này.
+    id: 'personal',
+    label: 'Công cụ cá nhân',
+    collapsedByDefault: true,
+    items: [
+      m('birthday', 'Trang sinh nhật', Cake, 'templates.edit'),
+      m('branching-novel', 'Truyện rẽ nhánh AI', GitBranch, 'reports.view', 'novel-reader/branching'),
+    ],
+  },
+  {
     id: 'system',
     label: 'Hệ thống',
     items: [
       m('settings', 'Cài đặt chung', Settings2),
-      m('system-status', 'Giám sát hệ thống', Activity, 'games.manage'),
+      // Khớp quyền API /api/system/* (settings.view đọc, settings.edit sửa ngưỡng).
+      m('system-status', 'Giám sát hệ thống', Activity, 'settings.view'),
       m('client-errors', 'Lỗi hệ thống', TriangleAlert, 'games.manage'),
       m('audit-logs', 'Nhật ký thao tác', History, 'games.manage'),
     ],

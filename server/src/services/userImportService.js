@@ -27,7 +27,10 @@ export function usernameBase(name) {
   if (!parts.length) return "user";
   const last = parts[parts.length - 1];
   const initials = parts.slice(0, -1).map((p) => p[0]).join("");
-  return `${last}${initials}`.slice(0, 24) || "user";
+  const base = `${last}${initials}`.slice(0, 24) || "user";
+  // Tên quá ngắn (vd họ tên "An") đệm số để đủ tối thiểu 3 ký tự của
+  // luật tên đăng nhập chuẩn, tránh dòng CSV tự sinh bị createUser chặn.
+  return base.length >= 3 ? base : `${base}123`.slice(0, 3);
 }
 
 async function uniqueUsername(base) {

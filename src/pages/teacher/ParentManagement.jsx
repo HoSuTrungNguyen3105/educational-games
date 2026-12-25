@@ -12,6 +12,8 @@ import {
 } from "../../components/ui";
 import { useConfirm } from "../../hooks/useConfirm.js";
 import { gradeForAgeCode } from "../../lib/ageCodes.js";
+import { usernameError, USERNAME_HINT, normalizeUsername } from "../../lib/username.js";
+import { formatDateVN } from "../../lib/formatVi.js";
 
 const RELATIONSHIPS = [
   { value: "father", label: "Cha" },
@@ -40,9 +42,7 @@ function childClassLabel(child) {
 }
 
 function fmtDate(value) {
-  if (!value) return "—";
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString("vi-VN");
+  return formatDateVN(value);
 }
 
 export default function ParentManagement({ showToast }) {
@@ -54,7 +54,7 @@ export default function ParentManagement({ showToast }) {
   const [status, setStatus] = useState("all");
   const [busyKey, setBusyKey] = useState("");
   const [editParent, setEditParent] = useState(null);
-  const [editForm, setEditForm] = useState({ name: "", fullName: "", phone: "", email: "", status: "active" });
+  const [editForm, setEditForm] = useState({ username: "", name: "", fullName: "", phone: "", email: "", status: "active" });
   const [createOpen, setCreateOpen] = useState(false);
   const [createForm, setCreateForm] = useState({ username: "", password: "", name: "", fullName: "", phone: "", email: "" });
   const [linkParent, setLinkParent] = useState(null);
@@ -121,6 +121,7 @@ export default function ParentManagement({ showToast }) {
   function openEdit(parent) {
     setEditParent(parent);
     setEditForm({
+      username: parent.username || "",
       name: parent.name || "",
       fullName: parent.fullName || parent.name || "",
       phone: parent.phone || "",
@@ -132,18 +133,24 @@ export default function ParentManagement({ showToast }) {
   async function saveEdit(e) {
     e.preventDefault();
     if (!editParent) return;
-    const ok = await run(`edit-${editParent.id}`, () => parentApi.adminUpdateParent(editParent.id, editForm), "Đã cập nhật phụ huynh");
+    if (normalizeUsername(editForm.username) !== normalizeUsername(editParent.username)) {
+      const unameErr = usernameError(editForm.username);
+      if (unameErr) { showToast?.(unameErr, "error"); return; }
+    }
+    const ok = await run(`edit-${editParent.id}`, () => parentApi.adminUpdateParent(editParent.id, { ...editForm, username: normalizeUsername(editForm.username) }), "Đã cập nhật phụ huynh");
     if (ok) setEditParent(null);
   }
 
   async function createParent(e) {
     e.preventDefault();
+    const unameErr = usernameError(createForm.username);
+    if (unameErr) { showToast?.(unameErr, "error"); return; }
     if (createForm.password.length < 10 || !/[A-Za-zÀ-ỹ]/.test(createForm.password) || !/\d/.test(createForm.password)) {
       showToast?.("Mật khẩu phụ huynh phải có ít nhất 10 ký tự, gồm chữ và số", "error");
       return;
     }
     const ok = await run("create", () => userService.create({
-      ...createForm,
+      ...createForm, username: normalizeUsername(createForm.username),
       fullName: createForm.fullName || createForm.name,
       role: "parent",
     }), "Đã tạo tài khoản phụ huynh");
@@ -193,7 +200,7 @@ export default function ParentManagement({ showToast }) {
     <div className="space-y-4">
       <ManagementHeader
         title="Quản lý phụ huynh"
-        subtitle="Admin xem tất cả phụ huynh và con đã liên kết. Phụ huynh chỉ xem đúng con đang liên kết với mình."
+        subtitle="Quản trị xem tất cả phụ huynh và con đã liên kết. Phụ huynh chỉ xem đúng con đang liên kết với mình."
       >
         <GhostButton onClick={load} disabled={loading}><RefreshCw className="h-4 w-4" /> Làm mới</GhostButton>
         <PrimaryButton onClick={() => setCreateOpen(true)}><Plus className="h-4 w-4" /> Thêm phụ huynh</PrimaryButton>
@@ -348,6 +355,7 @@ export default function ParentManagement({ showToast }) {
         <Modal onClose={() => setEditParent(null)}>
           <form onSubmit={saveEdit} className="space-y-3">
             <h2 className="text-lg font-extrabold text-ink">Sửa phụ huynh</h2>
+            <div><label className={labelCls}>Tên đăng nhập ({USERNAME_HINT})</label><input required autoCapitalize="none" spellCheck={false} value={editForm.username} onChange={(e) => setEditForm({ ...editForm, username: e.target.value })} className={inputCls} /></div>
             <div><label className={labelCls}>Tên hiển thị</label><input required value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} className={inputCls} /></div>
             <div><label className={labelCls}>Họ tên đầy đủ</label><input value={editForm.fullName} onChange={(e) => setEditForm({ ...editForm, fullName: e.target.value })} className={inputCls} /></div>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -374,7 +382,7 @@ export default function ParentManagement({ showToast }) {
           <form onSubmit={createParent} className="space-y-3">
             <h2 className="text-lg font-extrabold text-ink">Thêm tài khoản phụ huynh</h2>
             <div className="grid gap-3 sm:grid-cols-2">
-              <div><label className={labelCls}>Tên đăng nhập</label><input required value={createForm.username} onChange={(e) => setCreateForm({ ...createForm, username: e.target.value })} className={inputCls} /></div>
+              <div><label className={labelCls}>Tên đăng nhập ({USERNAME_HINT})</label><input required autoCapitalize="none" spellCheck={false} value={createForm.username} onChange={(e) => setCreateForm({ ...createForm, username: e.target.value })} className={inputCls} /></div>
               <div><label className={labelCls}>Mật khẩu (≥10 ký tự, chữ + số)</label><input required type="password" value={createForm.password} onChange={(e) => setCreateForm({ ...createForm, password: e.target.value })} className={inputCls} /></div>
               <div><label className={labelCls}>Tên hiển thị</label><input required value={createForm.name} onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })} className={inputCls} /></div>
               <div><label className={labelCls}>Họ tên đầy đủ</label><input value={createForm.fullName} onChange={(e) => setCreateForm({ ...createForm, fullName: e.target.value })} className={inputCls} /></div>
@@ -394,7 +402,7 @@ export default function ParentManagement({ showToast }) {
           <form onSubmit={saveLink} className="space-y-3">
             <h2 className="text-lg font-extrabold text-ink">Liên kết con cho {linkParent.fullName || linkParent.name}</h2>
             <div>
-              <label className={labelCls}>Tìm học sinh theo tên, username hoặc mã học sinh</label>
+              <label className={labelCls}>Tìm học sinh theo tên, tên đăng nhập hoặc mã học sinh</label>
               <input value={studentQuery} onChange={(e) => setStudentQuery(e.target.value)} placeholder="Nhập tên học sinh..." className={inputCls} autoFocus />
             </div>
             <div className="max-h-72 space-y-1.5 overflow-y-auto pr-1">

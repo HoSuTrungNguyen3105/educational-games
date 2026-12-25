@@ -6,6 +6,8 @@ import { BulkDeleteBar, Checkbox, GhostButton, GridCard, RowActions, ManagementH
 import { useConfirm } from '../../hooks/useConfirm.js'
 import { useBulkSelection, bulkInChunks } from '../../lib/hooks.js'
 import { useRangePager } from '../../hooks/useRangePager.js'
+import { usernameError, USERNAME_HINT, normalizeUsername } from '../../lib/username.js'
+import { formatDateVN } from "../../lib/formatVi.js";
 
 // Phân trang PHÍA SERVER theo mẫu trang /dashboard/permissions: danh
 // sách nạp theo ?from=&to= kèm ?q= (server lọc trước khi cắt — xem
@@ -128,7 +130,7 @@ export default function UserManagement({ user, showToast }) {
   const ROLE_OPTIONS = Object.entries(ROLES).map(([value, r]) => ({ value, label: r.label }));
 
   const FIELDS = [
-    { name: "username", label: "Tên đăng nhập" },
+    { name: "username", label: `Tên đăng nhập (${USERNAME_HINT})` },
     { name: "password", label: "Mật khẩu (học sinh ≥6; người lớn ≥10 ký tự, chữ + số)", type: "password" },
     { name: "name", label: "Tên hiển thị" },
     { name: "fullName", label: "Họ tên đầy đủ" },
@@ -215,7 +217,7 @@ export default function UserManagement({ user, showToast }) {
       const lines = rows.map((u) => [
         u.fullName || u.name, u.name, u.phone || "", u.username, getRoleLabel(u.role), u.className || "",
         u.studentCode || "", u.gender === "boy" ? "Nam" : u.gender === "girl" ? "Nữ" : "",
-        u.email || "", u.createdAt ? new Date(u.createdAt).toLocaleDateString("vi-VN") : "",
+        u.email || "", u.createdAt ? formatDateVN(u.createdAt) : "",
       ].map(esc).join(","));
       const blob = new Blob(["\uFEFF" + [header.map(esc).join(","), ...lines].join("\r\n")], { type: "text/csv;charset=utf-8" });
       const url = URL.createObjectURL(blob);
@@ -317,9 +319,11 @@ export default function UserManagement({ user, showToast }) {
       setError("Vui lòng điền đầy đủ tên đăng nhập, mật khẩu và họ tên");
       return;
     }
+    const unameErr = usernameError(form.username);
+    if (unameErr) { setError(unameErr); return; }
     setSaving(true); setError(null);
     try {
-      await userService.create({ ...form, fullName: form.fullName.trim() || form.name.trim(), phone: form.phone.trim() || undefined });
+      await userService.create({ ...form, username: normalizeUsername(form.username), fullName: form.fullName.trim() || form.name.trim(), phone: form.phone.trim() || undefined });
       showToast("Đã tạo tài khoản mới");
       closeModal(); load();
     } catch (err) {
@@ -413,15 +417,21 @@ export default function UserManagement({ user, showToast }) {
 
   const openEdit = (u) => {
     setEditTarget(u);
-    setEditForm({ name: u.name || "", fullName: u.fullName || u.name || "", phone: u.phone || "", email: u.email || "" });
+    setEditForm({ username: u.username || "", name: u.name || "", fullName: u.fullName || u.name || "", phone: u.phone || "", email: u.email || "" });
     setEditError("");
   };
   const closeEdit = () => { setEditTarget(null); setEditError(""); };
   const doEdit = async () => {
     if (!editForm.name.trim()) { setEditError("Họ tên không được để trống"); return; }
+    // Chỉ kiểm luật chuẩn khi đổi tên đăng nhập — giữ nguyên tên cũ
+    // (kể cả tên cũ có dấu) thì không chặn sửa thông tin khác.
+    if (normalizeUsername(editForm.username) !== normalizeUsername(editTarget.username)) {
+      const unameErr = usernameError(editForm.username);
+      if (unameErr) { setEditError(unameErr); return; }
+    }
     setEditSaving(true); setEditError("");
     try {
-      await userService.update(editTarget.id, { name: editForm.name, fullName: editForm.fullName.trim() || editForm.name.trim(), phone: editForm.phone.trim(), email: editForm.email });
+      await userService.update(editTarget.id, { username: normalizeUsername(editForm.username), name: editForm.name, fullName: editForm.fullName.trim() || editForm.name.trim(), phone: editForm.phone.trim(), email: editForm.email });
       showToast("Đã cập nhật thông tin");
       closeEdit(); load();
     } catch (err) {
@@ -518,7 +528,7 @@ export default function UserManagement({ user, showToast }) {
               )}
               meta={[
                 u.className ? `Lớp: ${u.className}${u.classCode ? ` (${u.classCode})` : ""}` : null,
-                u.createdAt ? new Date(u.createdAt).toLocaleDateString("vi-VN") : null,
+                u.createdAt ? formatDateVN(u.createdAt) : null,
               ].filter(Boolean).join(" · ") || undefined}
               extra={canBulk ? <Checkbox checked={sel.isSelected(u.id)} onChange={() => sel.toggle(u.id)} label="Chọn để xóa" /> : undefined}
               footerActions={actions}
@@ -566,7 +576,7 @@ export default function UserManagement({ user, showToast }) {
               </span>
             </td>
             <td className="px-5 py-3 font-mono text-[#8A7C63] text-xs">
-              {u.createdAt ? new Date(u.createdAt).toLocaleDateString("vi-VN") : "—"}
+              {u.createdAt ? formatDateVN(u.createdAt) : "—"}
             </td>
             <td className="px-5 py-3 text-right">
               {u.username !== (user && user.username) && (
@@ -588,7 +598,7 @@ export default function UserManagement({ user, showToast }) {
         extraButtons={
           <button type="button" onClick={handleRandomFill}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-ink/10 text-xs font-mono text-[#8A7C63] hover:bg-ink/5 transition mr-2">
-            <Dices className="w-3.5 h-3.5" /> Random
+            <Dices className="w-3.5 h-3.5" /> Ngẫu nhiên
           </button>
         } />
 
@@ -671,6 +681,18 @@ export default function UserManagement({ user, showToast }) {
             </p>
             <div className="space-y-3">
               <div>
+                <label className="block text-sm font-semibold text-ink mb-1">Tên đăng nhập ({USERNAME_HINT})</label>
+                <input
+                  type="text"
+                  value={editForm.username}
+                  onChange={(e) => { setEditForm(f => ({ ...f, username: e.target.value })); setEditError(""); }}
+                  className="w-full note-card px-4 py-2.5 border-ink/10 focus:border-ticket rounded-2xl text-sm font-mono outline-none"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                />
+              </div>
+              <div>
                 <label className="block text-sm font-semibold text-ink mb-1">Tên hiển thị</label>
                 <input
                   type="text"
@@ -702,7 +724,7 @@ export default function UserManagement({ user, showToast }) {
             <div className="flex gap-3 mt-5">
               <button type="button" onClick={handleRandomEdit}
                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl border border-ink/10 text-sm text-[#8A7C63] hover:bg-ink/5 transition">
-                <Dices className="w-4 h-4" /> Random
+                <Dices className="w-4 h-4" /> Ngẫu nhiên
               </button>
               <div className="flex-1" />
               <button onClick={closeEdit}

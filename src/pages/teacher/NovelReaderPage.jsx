@@ -12,6 +12,7 @@ import { ConfirmModal, Loader } from "../../components/ui";
 import { useConfirm } from "../../hooks/useConfirm.js";
 import { novelApi } from "../../services/novelApi.js";
 import { speakVi, stopSpeak, speechSupported } from "../../lib/speech.js";
+import { formatDateTimeVN } from "../../lib/formatVi.js";
 
 const TABS = [
   { id: "library", label: "Thư viện truyện" },
@@ -39,7 +40,7 @@ function fmtSize(bytes) {
   return `${b} B`;
 }
 function fmtDate(d) {
-  try { return new Date(d).toLocaleString("vi-VN"); } catch { return ""; }
+  try { return formatDateTimeVN(d); } catch { return ""; }
 }
 function slug(s) {
   return String(s || "truyen").normalize("NFD").replace(/[\u0300-\u036f]/g, "")

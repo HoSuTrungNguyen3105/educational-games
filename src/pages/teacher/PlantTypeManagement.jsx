@@ -4,6 +4,7 @@ import { rangeAll } from "../../lib/rangePagination.js";
 import {
   CrudManagementPage, Modal, PrimaryButton, GhostButton, Field, Checkbox,
 } from "../../components/ui";
+import { formatNumberVN } from "../../lib/formatVi.js";
 
 // Trang Loại cây: logic danh sách/tìm kiếm/chọn nhiều/form nằm ở
 // CrudManagementPage dùng chung (mode="client": nạp toàn bộ, lọc phía
@@ -129,7 +130,7 @@ export default function PlantTypeManagement({ showToast }) {
         }),
         mono: (t) => t.id,
         description: (t) => `${kindLabel(t)} · ${t.stages} giai đoạn · ${formatMs(t.growthTime)}`,
-        meta: (t) => `Giá hạt: ${Number(t.seedPrice || 0).toLocaleString("vi-VN")} · Thu hoạch: +${Number(t.harvestCoin || 0).toLocaleString("vi-VN")}${(t.rewardWarnings || []).length ? ` · ⚠ ${t.rewardWarnings.join("; ")}` : ""}`,
+        meta: (t) => `Giá hạt: ${formatNumberVN(Number(t.seedPrice || 0))} · Thu hoạch: +${formatNumberVN(Number(t.harvestCoin || 0))}${(t.rewardWarnings || []).length ? ` · ⚠ ${t.rewardWarnings.join("; ")}` : ""}`,
         extra: (t, _idx, { sel }) => (
           <Checkbox checked={sel.isSelected(t.id)} onChange={() => sel.toggle(t.id)} label="Chọn để xóa" />
         ),

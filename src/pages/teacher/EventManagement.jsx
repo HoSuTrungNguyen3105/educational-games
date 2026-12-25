@@ -24,6 +24,7 @@ import { useBulkSelection, bulkInChunks } from "../../lib/hooks.js";
 import RangePagination from "../../components/RangePagination.jsx";
 import { useRangePager } from "../../hooks/useRangePager.js";
 import { eventService, gardenService } from "../../services/api.js";
+import { formatDateTimeVN } from "../../lib/formatVi.js";
 
 const QUEST_TYPE_OPTIONS = [
   { value: "plays", label: "Số ván hoàn thành" },
@@ -65,7 +66,7 @@ function toLocalInput(iso) {
 const fmtDateTime = (iso) => {
   if (!iso) return "—";
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleString("vi-VN");
+  return Number.isNaN(d.getTime()) ? "—" : formatDateTimeVN(d);
 };
 
 function eventStatus(ev, nowMs) {

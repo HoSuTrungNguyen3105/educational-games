@@ -6,6 +6,7 @@ import { classService } from "../../services/api.js";
 import { adminNotifyApi } from "../../services/adminNotifyApi.js";
 import { useUserAuthStore } from "../../stores/userAuth.store.js";
 import { Loader, EmptyState, ErrorState, ConfirmModal } from "../../components/ui";
+import { formatDateTimeVN } from "../../lib/formatVi.js";
 
 // Trung tâm gửi thông báo (Nguyên giao 2026-12-11): admin/giáo viên gửi
 // thông báo tới học sinh/phụ huynh của một lớp hoặc toàn trường; lịch sử
@@ -36,7 +37,7 @@ const ROLE_TEXT = { student: "học sinh", parent: "phụ huynh", teacher: "giá
 const inputCls = "w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm text-slate-800 outline-none focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition disabled:opacity-50";
 const labelCls = "block text-sm font-semibold text-slate-700 mb-1.5";
 const panelCls = "bg-white rounded-2xl border border-slate-200";
-const fmt = (d) => new Date(d).toLocaleString("vi-VN");
+const fmt = (d) => formatDateTimeVN(d);
 
 export default function NotificationCenterPage({ showToast, embedded = false }) {
   const user = useUserAuthStore((s) => s.user);

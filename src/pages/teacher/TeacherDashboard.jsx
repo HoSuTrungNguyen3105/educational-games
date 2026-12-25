@@ -23,6 +23,7 @@ import {
   Layers,
 } from 'lucide-react'
 import { ChartCard, TrendChart, BarsChart, DonutChart, ChartLegend, seriesColor } from '../../components/charts'
+import { formatNumberVN } from "../../lib/formatVi.js";
 
 /* eslint-disable react-hooks/set-state-in-effect */
 
@@ -92,7 +93,7 @@ export default function TeacherDashboard({ user, onOpenLibrary, onCreate, onEdit
     setGames(null); setStats(null); setError(null);
     Promise.all([statsService.get(days), gameService.list()])
       .then(([s, g]) => { setStats(s); setGames(g); })
-      .catch(e => setError(e.message || "Lỗi tải dữ liệu Dashboard"));
+      .catch(e => setError(e.message || "Lỗi tải dữ liệu tổng quan"));
   }, [days]);
   useEffect(() => { load(); }, [load]);
 
@@ -308,7 +309,7 @@ function TrendChip({ change }) {
     : <TrendingUp className={`w-3 h-3 ${up ? "" : "rotate-180"}`} />;
   const text = c.pct === null
     ? (up ? "kỳ trước bằng 0" : "bằng 0")
-    : `${c.pct > 0 ? "+" : ""}${c.pct.toLocaleString("vi-VN")}%`;
+    : `${c.pct > 0 ? "+" : ""}${formatNumberVN(c.pct)}%`;
   return (
     <span className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] sm:text-[10px] font-mono font-semibold ${cls}`}>
       {icon}{text}

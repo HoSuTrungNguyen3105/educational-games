@@ -3,6 +3,7 @@ import { EmptyState } from "../../../components/ui";
 import { cardCls } from "./parentStyles.js";
 import SectionState from "./SectionState.jsx";
 import { useChildData } from "./useChildData.js";
+import { formatDateTimeVN } from "../../../lib/formatVi.js";
 
 export default function CommentsSection({ child }) {
   const { data, loading, error, reload } = useChildData(child.id, (id) => parentApi.childComments(id));
@@ -19,7 +20,7 @@ export default function CommentsSection({ child }) {
                 <div key={c.id} className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
                   <p className="text-sm text-[#1E293B] whitespace-pre-wrap">{c.content}</p>
                   <p className="text-xs text-slate-400 mt-2">
-                    {c.teacherName || "Giáo viên"} · {new Date(c.createdAt).toLocaleString("vi-VN")}
+                    {c.teacherName || "Giáo viên"} · {formatDateTimeVN(c.createdAt)}
                   </p>
                 </div>
               ))}

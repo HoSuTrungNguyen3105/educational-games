@@ -95,6 +95,11 @@ export const AUDIT = {
   SCAN_RUN: "system.scan",
   DATA_BACKUP: "data.backup",
   DATA_DELETE: "data.delete_scope",
+  // Mục 13: khôi phục snapshot / thùng rác / xoá vĩnh viễn khỏi thùng rác.
+  // Meta chỉ gồm id đợt/bản sao lưu + số đếm, không ghi nội dung bản ghi.
+  DATA_RESTORE: "data.restore_snapshot",
+  TRASH_RESTORE: "data.trash_restore",
+  TRASH_PURGE: "data.trash_purge",
   AUDIT_LOG_BULK_DELETE: "audit_log.bulk_delete",
   PARENT_LINK: "parent.link",
   PARENT_UNLINK: "parent.unlink",

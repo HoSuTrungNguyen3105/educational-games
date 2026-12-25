@@ -55,6 +55,10 @@ const CHILD_PARENT = {
   "admin-teacher-support": "admin-communication",
   "admin-avatar-template": "admin-avatar-items",
   "admin-body-custom": "admin-avatar-items",
+  // Trang Giám sát hệ thống: id menu không có tiền tố admin- nên phải ánh xạ
+  // tay, nếu không guard không tìm thấy mục menu và cho qua mọi vai trò
+  // (API /api/system/* vẫn chốt settings.view ở server).
+  "admin-system-status": "system-status",
 };
 
 /** Mục menu (kèm quyền cần) của một trang admin, null nếu trang không gắn quyền menu. */

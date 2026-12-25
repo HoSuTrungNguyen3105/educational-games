@@ -5,6 +5,7 @@ import {
 import { TaskIcon } from "../../components/tasks/index.js";
 import { bulkInChunks } from "../../lib/hooks.js";
 import { CheckCircle2, ClipboardList, Coins, TriangleAlert, Users } from "lucide-react";
+import { formatNumberVN } from "../../lib/formatVi.js";
 
 // Trang Nhiệm vụ: logic danh sách/phân trang server/tìm kiếm/xoá hàng
 // loạt nằm ở CrudManagementPage dùng chung — ở đây chỉ khai cấu hình,
@@ -62,7 +63,7 @@ export default function DailyTaskManagement({ showToast }) {
           <StatGrid stats={[
             { label: "Người tham gia", value: stats?.totalParticipants ?? (error ? "—" : "..."), icon: <Users /> },
             { label: "Lượt nhận thưởng", value: stats?.totalClaimed ?? (error ? "—" : "..."), icon: <CheckCircle2 /> },
-            { label: "Xu đã phát", value: stats?.totalCoinsAwarded != null ? stats.totalCoinsAwarded.toLocaleString() : (error ? "—" : "..."), icon: <Coins /> },
+            { label: "Xu đã phát", value: stats?.totalCoinsAwarded != null ? formatNumberVN(stats.totalCoinsAwarded) : (error ? "—" : "..."), icon: <Coins /> },
             { label: "Nhiệm vụ", value: stats?.totalTasks ?? (error ? "—" : "..."), icon: <ClipboardList /> },
           ]} />
           {(stats?.rewardWarnings || []).length > 0 && (
@@ -159,7 +160,7 @@ export default function DailyTaskManagement({ showToast }) {
           header: "Thưởng",
           className: "py-2.5 px-3 text-sm font-mono font-bold text-gold",
           cell: (task) => (
-            <span className="inline-flex flex-wrap items-center gap-1">+{Number(task.rewardCoin || 0).toLocaleString("vi-VN")} <Coins className="w-3.5 h-3.5" />{(task.rewardWarnings || []).length > 0 && <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-extrabold text-red-700">Vượt trần</span>}</span>
+            <span className="inline-flex flex-wrap items-center gap-1">+{formatNumberVN(Number(task.rewardCoin || 0))} <Coins className="w-3.5 h-3.5" />{(task.rewardWarnings || []).length > 0 && <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-extrabold text-red-700">Vượt trần</span>}</span>
           ),
         },
         { header: "Hoàn thành", className: cellCls, cell: (task) => task.completedCount ?? 0 },
@@ -176,7 +177,7 @@ export default function DailyTaskManagement({ showToast }) {
         meta: (task) => `Thứ tự: ${task.sortOrder ?? 0}`,
         extra: (task, _idx, { sel }) => (
           <div className="text-xs text-[#646970] space-y-0.5">
-            <p>{typeLabel(task)} · {scopeLabel(task)} · Mục tiêu {task.target} · +{Number(task.rewardCoin || 0).toLocaleString("vi-VN")} xu{task.rewardXp ? ` · +${task.rewardXp} XP` : ""}</p>
+            <p>{typeLabel(task)} · {scopeLabel(task)} · Mục tiêu {task.target} · +{formatNumberVN(Number(task.rewardCoin || 0))} xu{task.rewardXp ? ` · +${task.rewardXp} XP` : ""}</p>
             {(task.rewardWarnings || []).map((w) => <p key={w} className="font-bold text-red-600">⚠ {w}</p>)}
             <p>Hoàn thành {task.completedCount ?? 0} · Đã nhận {task.claimedCount ?? 0}</p>
             <div className="pt-1">

@@ -24,6 +24,7 @@ import { EmptyState, GhostButton, Input, Loader, PrimaryButton, Select } from ".
 import { apiFetch, systemService } from "../../services/api.js";
 import { getCreditStatus } from "../../services/aiApi.js";
 import { navigate } from "../../lib/router.js";
+import { formatDateTimeVN, formatNumberVN } from "../../lib/formatVi.js";
 
 const PURPOSE_ROWS = [
   {
@@ -53,13 +54,13 @@ const PURPOSE_ROWS = [
   {
     key: "modelAdmin", purpose: "admin", icon: Wrench,
     label: "Tra cứu AI của admin",
-    desc: "Admin hỏi AI trong dashboard (AI tự chọn công cụ) + phân tích học tập. Nên dùng model lớn để chọn công cụ chính xác.",
+    desc: "Quản trị hỏi AI trong khu quản trị (AI tự chọn công cụ) + phân tích học tập. Nên dùng model lớn để chọn công cụ chính xác.",
     emptyLabel: "Dùng model chung",
   },
 ];
 
 function fmtNum(n) {
-  return typeof n === "number" && Number.isFinite(n) ? n.toLocaleString("vi-VN") : "—";
+  return typeof n === "number" && Number.isFinite(n) ? formatNumberVN(n) : "—";
 }
 
 export default function AiManagementPage({ showToast }) {
@@ -333,7 +334,7 @@ export default function AiManagementPage({ showToast }) {
               <div key={wf.id} className="flex items-center gap-3 p-3">
                 <div className="flex-1 min-w-0">
                   <div className="font-medium truncate">{wf.name}</div>
-                  <div className="text-xs text-slate-400">ID {wf.id}{wf.updatedAt ? ` · Cập nhật ${new Date(wf.updatedAt).toLocaleString("vi-VN")}` : ""}</div>
+                  <div className="text-xs text-slate-400">ID {wf.id}{wf.updatedAt ? ` · Cập nhật ${formatDateTimeVN(wf.updatedAt)}` : ""}</div>
                 </div>
                 <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${wf.active ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>
                   {wf.active ? "Đang bật" : "Đang tắt"}

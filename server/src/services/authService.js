@@ -11,6 +11,7 @@ import { getRolePermissionsCached } from "./permissionService.js";
 
 import { uid } from "../utils/id.js";
 import { validatePasswordForRole } from "../utils/passwordPolicy.js";
+import { validateUsername, normalizeUsername } from "../utils/username.js";
 
 const COLLECTION = "users";
 
@@ -122,7 +123,10 @@ function normalizeRole(role) {
 }
 
 export async function createUser({ username, email, password, name, fullName, phone, role, generatedPassword, ageCode, gender }) {
-  const uname = String(username || "").trim().toLowerCase();
+  // Tên đăng nhập MỚI phải theo luật chuẩn (không dấu/không khoảng
+  // trắng — utils/username.js). Tài khoản cũ không qua đường này nên
+  // không bị khoá đăng nhập.
+  const uname = validateUsername(username);
   const eml = String(email || "").trim().toLowerCase();
   const pwd = String(password || "");
   const displayName = String(name || "").trim();
@@ -578,11 +582,20 @@ export async function updateUserRole(userId, newRole) {
   return publicUser({ ...user, ...roleSet });
 }
 
-export async function updateUser(userId, { name, fullName, phone, email, role }) {
+export async function updateUser(userId, { name, fullName, phone, email, role, username }) {
   const user = await getCollection(COLLECTION).findOne({ id: userId });
   if (!user) throw new Error("Không tìm thấy người dùng");
 
   const updates = {};
+  if (username !== undefined && normalizeUsername(username) !== normalizeUsername(user.username)) {
+    // Chỉ kiểm luật chuẩn khi THẬT SỰ đổi tên đăng nhập: tài khoản cũ
+    // tên có dấu/khoảng trắng sửa thông tin khác (hoặc gửi lại đúng tên
+    // cũ) không bị chặn. Tên mới phải hợp lệ + chưa ai dùng.
+    const uname = validateUsername(username);
+    const clash = await findByUsername(uname);
+    if (clash && clash.id !== userId) throw new Error("Tên đăng nhập đã tồn tại");
+    updates.username = uname;
+  }
   if (name) updates.name = String(name).trim();
   if (fullName !== undefined) {
     updates.fullName = String(fullName || "").trim();

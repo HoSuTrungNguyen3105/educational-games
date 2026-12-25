@@ -8,6 +8,7 @@ import { getRoleLabel } from '../../config/roles.js'
 import {
   AtSign, CalendarDays, KeyRound, LogOut, Mail, Pencil, Phone, Save, Shield, ShieldCheck, UserRound,
 } from 'lucide-react'
+import { formatDateVN } from "../../lib/formatVi.js";
 
 const labelCls = 'text-[11px] leading-tight block mb-1 font-medium text-[#8A7C63]'
 const passwordFieldCls = 'w-full rounded-xl border border-ink/15 px-3 py-2 bg-paper2 text-ink font-body text-sm focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold/50 transition'
@@ -18,9 +19,7 @@ function initialsOf(name) {
 }
 
 function fmtDate(value) {
-  if (!value) return '—'
-  const d = new Date(value)
-  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString('vi-VN')
+  return formatDateVN(value)
 }
 
 /**

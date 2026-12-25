@@ -1,6 +1,6 @@
+import { formatDateTimeVN } from "../../../lib/formatVi.js";
+
+// Giữ tên cũ cho các nơi đang import; chuẩn định dạng nằm ở lib/formatVi.
 export function fmtDateTime(value) {
-  if (!value) return "";
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  return formatDateTimeVN(value, "");
 }

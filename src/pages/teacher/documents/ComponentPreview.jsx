@@ -24,7 +24,7 @@ export function ComponentCard({ comp, available, exists, onInsert }) {
       {available
         ? (
           <span className={`docstudio-comp-action ${exists ? "is-update" : "is-create"}`}>
-            {exists ? "↻ Update" : "+ Tạo mới"}
+            {exists ? "↻ Cập nhật" : "+ Tạo mới"}
           </span>
         )
         : <small className="docstudio-comp-na">Chỉ cho Word</small>}

@@ -8,6 +8,7 @@ import { classService, statsService } from "../../services/api.js";
 import { contactBookApi } from "../../services/parentApi.js";
 import { useUserAuthStore } from "../../stores/userAuth.store.js";
 import { Loader, EmptyState, ErrorState } from "../../components/ui";
+import { formatDateVN, formatDateTimeVN } from "../../lib/formatVi.js";
 
 // Sổ liên lạc điện tử phía giáo viên/admin: duyệt đơn xin nghỉ của phụ
 // huynh, trả lời tin nhắn theo từng phụ huynh của từng em, viết nhận xét.
@@ -31,15 +32,13 @@ export function fmtDate(value) {
   if (m && String(value).length <= 10) return `${m[3]}/${m[2]}/${m[1]}`;
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return String(value);
-  return d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
+  return formatDateVN(d);
 }
 export function fmtDateTime(value) {
   if (!value) return "—";
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return String(value);
-  return d.toLocaleString("vi-VN", {
-    day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit",
-  });
+  return formatDateTimeVN(d);
 }
 const norm = (v) => String(v || "")
   .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D")

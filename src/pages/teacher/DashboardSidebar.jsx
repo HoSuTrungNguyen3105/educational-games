@@ -101,10 +101,12 @@ function MorePanel({ sections, count, activeId, user, onClose, onLogout, title, 
 
   const shown = useMemo(() => {
     const k = fold(q.trim())
+    // Mobile không có thu gọn theo nhóm: nhóm collapsedByDefault (Công
+    // cụ cá nhân) ẩn khỏi panel mặc định, tìm kiếm thì vẫn ra.
     return k
       ? sections.map((s) => ({ ...s, items: s.items.filter((i) => fold(i.label).includes(k) || fold(s.label || '').includes(k)) })).filter((s) => s.items.length)
-      : sections
-  }, [sections, q])
+      : sections.filter((s) => !s.collapsedByDefault || s.items.some((i) => i.id === activeId))
+  }, [sections, q, activeId])
 
   return (
     <div
@@ -174,7 +176,11 @@ export default function DashboardSidebar({
 }) {
   const [moreOpen, setMoreOpen] = useState(false)
   const [menuQuery, setMenuQuery] = useState('')
-  const [collapsed, setCollapsed] = useState(() => new Set())
+  // Nhóm đánh dấu collapsedByDefault (vd Công cụ cá nhân) thu gọn ngay
+  // từ đầu; đang ở trang thuộc nhóm đó thì effect bên dưới tự mở nhóm.
+  const [collapsed, setCollapsed] = useState(
+    () => new Set(sectionsConfig.filter((s) => s.collapsedByDefault).map((s) => s.id)),
+  )
   const navRef = useRef(null)
 
   const role = user?.role
