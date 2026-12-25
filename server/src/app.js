@@ -68,6 +68,7 @@ import documentsRouter from "./routes/documents.js";
 import homeRouter from "./routes/home.js";
 import itineraryRouter from "./routes/itinerary.js";
 import animeThemeRouter from "./routes/animeTheme.js";
+import maouGakuinRouter from "./routes/maouGakuin.js";
 import systemRouter, { publicRouter as publicConfigRouter } from "./routes/system.js";
 import * as reminderService from "./services/reminderService.js";
 import * as scheduledBroadcastService from "./services/scheduledBroadcastService.js";
@@ -254,6 +255,9 @@ app.use("/api/home", homeRouter);
 app.use("/api/itinerary", itineraryRouter);
 // Chốt quyền trang Anime Theme Studio (admin + anime_theme.view).
 app.use("/api/anime-theme", animeThemeRouter);
+// Trang giới thiệu Maou Gakuin (home): phục vụ file visualizations/maougakuin
+// sau khi chốt quyền maou_gakuin_home.view — không để tĩnh công khai.
+app.use("/api/maou-gakuin", maouGakuinRouter);
 // ── Trang Cài đặt quản trị ────────────────────────────────────────────────
 // /api/system/* cần đăng nhập + quyền settings.* (xem middleware/permission.js).
 // /api/public-config KHÔNG cần đăng nhập: app học sinh đọc banner bảo trì, tên site.

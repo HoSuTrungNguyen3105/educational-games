@@ -161,6 +161,13 @@ export const STANDALONE_PERMISSION_META = {
     module_vi: "Anime Theme",
     module_en: "Anime Theme",
   },
+  "maou_gakuin_home.view": {
+    name_vi: "Maou Gakuin - Xem trang giới thiệu",
+    name_en: "Maou Gakuin - View introduction page",
+    module: "maou_gakuin_home",
+    module_vi: "Maou Gakuin",
+    module_en: "Maou Gakuin",
+  },
 };
 
 // Danh mục phẳng để API / UI hiển thị đúng cấu trúc:
@@ -278,7 +285,7 @@ const CELL_BY_PERMISSION = (() => {
 })();
 
 // Danh sách toàn bộ quyền hợp lệ (dùng cho API validation / seed)
-export const ALL_PERMISSIONS = [...new Set([...Object.keys(CELL_BY_PERMISSION), ...BASE_PERMISSIONS, ...ALL_ACCESS_PERMISSIONS, "avatar_anos.view", "background_home_demon_king.view", "anime_theme.view"])];
+export const ALL_PERMISSIONS = [...new Set([...Object.keys(CELL_BY_PERMISSION), ...BASE_PERMISSIONS, ...ALL_ACCESS_PERMISSIONS, "avatar_anos.view", "background_home_demon_king.view", "anime_theme.view", "maou_gakuin_home.view"])];
 
 // Đổi khi muốn API seed lại built-in roles (xem ensureSeeded trong permissionService)
 // v4: thêm vai trò `parent` (phụ huynh) cho đợt 3.
@@ -294,7 +301,9 @@ export const ALL_PERMISSIONS = [...new Set([...Object.keys(CELL_BY_PERMISSION), 
 // v9/v10: avatar_anos.view + Tạo/Cập nhật Quyền hạn.
 // v11: background_home_demon_king.view cho 5 nền Học viện Ma Vương.
 // v12: anime_theme.view cho trang Anime Theme Studio (chỉ admin).
-export const ROLES_SEED_VERSION = 12;
+// v13: maou_gakuin_home.view cho trang giới thiệu Maou Gakuin ở home
+// (admin mặc định có, vai khác mặc định không; server chốt khi phục vụ trang).
+export const ROLES_SEED_VERSION = 13;
 
 // Quyền ĐỘC LẬP không có ô ma trận (không thuộc view/edit/delete của
 // feature nào): sống ở extraPermissions của role doc và ở collection
@@ -302,7 +311,7 @@ export const ROLES_SEED_VERSION = 12;
 // slug như mọi quyền khác. `games.playOffline`: phụ huynh được tự chơi
 // GAME OFFLINE (thư giãn) ở Góc phụ huynh; game học tập vẫn phải có lời
 // mời của con (cổng ở StudentApp), không gói trong quyền này.
-export const STANDALONE_PERMISSIONS = ["games.playOffline", "avatar_anos.view", "background_home_demon_king.view", "anime_theme.view"];
+export const STANDALONE_PERMISSIONS = ["games.playOffline", "avatar_anos.view", "background_home_demon_king.view", "anime_theme.view", "maou_gakuin_home.view"];
 
 
 export const ROLES = {

@@ -3,617 +3,353 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Maou Gakuin no Futekigousha — Giới thiệu nhân vật, cốt truyện, vũ khí và ma pháp</title>
-<meta name="description" content="Trang giới thiệu tiếng Việt về Maou Gakuin no Futekigousha: cốt truyện, nhân vật, vũ khí, ma pháp và thế giới của Anos Voldigoad.">
+<title>Học Viện Ma Vương — Maou Gakuin no Futekigousha</title>
+<meta name="description" content="Trang tổng hợp tiếng Việt về Maou Gakuin: giới thiệu tác phẩm, tóm tắt cốt truyện các mùa anime và light novel, nhân vật, ma pháp và vũ khí.">
+<meta property="og:image" content="https://maohgakuin.com/ogp.jpg?ver6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#0c0917;--bg2:#14102a;--panel:#1a1533;--panel2:#211a42;--line:#3b3168;
-  --text:#f4f0ff;--muted:#bcb2da;--accent:#c79bff;--accent2:#7c3aed;--gold:#e8c15a;
-  --red:#ff4d6d;--cyan:#57d7ff;--green:#5ee6a8;--radius:18px;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:76px}
-body{margin:0;background:radial-gradient(1000px 520px at 80% -80px,#3b1d78 0,transparent 60%),radial-gradient(800px 420px at 0 320px,#251457 0,transparent 55%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;line-height:1.65}
-a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
-button,input,select{font:inherit}
-.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
-section{padding:64px 0 8px}
-h2.sec{font-size:clamp(26px,4vw,38px);margin:0 0 8px;letter-spacing:.02em}
-.sec-sub{color:var(--muted);margin:0 0 26px;max-width:820px}
-.eyebrow{color:var(--gold);letter-spacing:.28em;font-size:12px;font-weight:800;text-transform:uppercase}
+  :root { --bg:#0d0a18; --panel:#1a1430; --line:#3a2f55; --text:#f3eefb; --muted:#b9aed0; --accent:#c79bff; --gold:#e2b95a; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif; line-height:1.8; }
+  img { max-width:100%; height:auto; display:block; }
+  a { color:inherit; text-decoration:none; }
+  ul { list-style:none; margin:0; padding:0; }
+  .wrap { max-width:1000px; margin:0 auto; padding:0 20px; }
+  section { padding:72px 0; }
+  h2.sec { font-family:"Playfair Display","Be Vietnam Pro",serif; font-size:clamp(26px,4vw,38px); letter-spacing:.12em; margin:0 0 32px; text-align:center; color:var(--accent); font-weight:700; }
 
-/* Header */
-header{position:fixed;inset:0 0 auto;z-index:50;background:rgba(12,9,23,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.hd{display:flex;align-items:center;gap:18px;padding:12px 20px;max-width:1180px;margin:0 auto}
-.logo{font-weight:900;letter-spacing:.06em;white-space:nowrap}.logo span{color:var(--gold)}
-nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
-nav a{color:var(--text);padding:7px 11px;border-radius:999px;font-size:14px}
-nav a:hover{background:var(--panel2);text-decoration:none}
-.menu-btn{display:none;margin-left:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 13px;cursor:pointer}
-@media(max-width:860px){
-  .menu-btn{display:block}
-  nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg2);border-bottom:1px solid var(--line);padding:12px 20px;flex-direction:column;align-items:stretch}
-  nav.open{display:flex}
-}
+  /* Header */
+  header.gh { position:fixed; top:0; left:0; right:0; z-index:50; background:rgba(13,10,24,.9); backdrop-filter:blur(6px); border-bottom:1px solid var(--line); }
+  .gh-in { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:10px 20px; }
+  .gh .official { font-weight:700; letter-spacing:.2em; font-size:13px; }
+  .gh nav ul { display:flex; flex-wrap:wrap; gap:4px 18px; font-size:13px; justify-content:center; }
+  .gh nav a:hover { color:var(--accent); }
+  .gh .x { font-weight:700; border:1px solid var(--muted); border-radius:50%; width:30px; height:30px; display:grid; place-items:center; font-size:13px; }
+  .menu-btn { font-family:inherit; display:none; background:none; border:1px solid var(--muted); color:var(--text); padding:4px 10px; border-radius:4px; }
+  @media (max-width:900px) {
+    .menu-btn { display:block; }
+    .gh nav { display:none; position:absolute; top:100%; left:0; right:0; background:var(--bg); padding:12px 20px; border-bottom:1px solid var(--line); }
+    .gh nav.open { display:block; }
+    .gh nav ul { flex-direction:column; align-items:flex-start; gap:8px; }
+  }
 
-/* Hero */
-.hero{padding:132px 0 34px}
-.hero-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.85fr);gap:28px;align-items:start}
-.hero h1{font-size:clamp(34px,6vw,66px);line-height:1.08;margin:10px 0 14px}
-.hero h1 .jp{display:block;font-size:clamp(18px,3vw,28px);color:var(--accent);letter-spacing:.14em;margin-top:12px;font-weight:700}
-.hero .lead{font-size:18px;color:#e7e0ff;max-width:760px}
-.hero .lead b{color:var(--gold)}
-.chips{display:flex;flex-wrap:wrap;gap:9px;margin:22px 0}
-.chip{border:1px solid var(--line);background:rgba(26,21,51,.8);border-radius:999px;padding:6px 13px;font-size:13px;color:var(--muted)}
-.chip b{color:var(--text)}
-.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
-.btn{display:inline-block;border-radius:999px;padding:11px 22px;font-weight:800;border:1px solid var(--line);background:var(--panel);color:var(--text)}
-.btn.primary{background:linear-gradient(135deg,var(--accent2),#b91c1c);border-color:transparent;color:#fff}
-.btn:hover{text-decoration:none;filter:brightness(1.12)}
+  /* Main visual */
+  .mv { position:relative; min-height:100vh; display:flex; align-items:flex-end; justify-content:center; background:#000 url("https://maohgakuin.com/assets/img/img_main_fix.jpg") center / cover no-repeat; padding-top:60px; }
+  .mv::after { content:""; position:absolute; inset:0; background:linear-gradient(transparent 55%, var(--bg) 100%); }
+  .mv-inner { position:relative; z-index:2; text-align:center; padding:0 20px 56px; }
+  .mv h1 { margin:0 0 16px; font-size:clamp(30px,6vw,64px); letter-spacing:.08em; text-shadow:0 0 18px #7a1fd1, 0 2px 8px #000; font-family:"Playfair Display","Be Vietnam Pro",serif; font-weight:900; }
+  .mv .sub { color:#e7e0ff; max-width:760px; margin:0 auto; text-shadow:0 2px 10px #000; } .mv .cta { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:22px; } .mv .cta a { border:1px solid var(--accent); border-radius:999px; padding:9px 20px; background:rgba(13,10,24,.72); font-weight:700; }
+  .banners { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; padding:32px 0 0; }
 
-/* Infobox kiểu wiki */
-.infobox{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
-.infobox .cover{min-height:220px;display:grid;place-items:center;text-align:center;padding:30px 22px;background:
-  radial-gradient(circle at 50% 38%,rgba(255,77,109,.5),transparent 34%),
-  radial-gradient(circle at 50% 50%,transparent 0 86px,rgba(199,155,255,.55) 87px 89px,transparent 90px),
-  radial-gradient(circle at 50% 50%,transparent 0 118px,rgba(232,193,90,.4) 119px 120px,transparent 121px),
-  linear-gradient(160deg,#2a1760,#120c2c)}
-.infobox .cover .sigil{font-size:64px;font-weight:900;color:#fff;text-shadow:0 0 26px #ff4d6d,0 0 60px #7c3aed;line-height:1}
-.infobox .cover p{margin:12px 0 0;color:var(--muted);font-size:13px;letter-spacing:.18em}
-.infobox h3{margin:0;padding:14px 18px;background:rgba(0,0,0,.25);font-size:17px}
-.infobox dl{margin:0;padding:8px 18px 16px}
-.infobox .row{display:grid;grid-template-columns:118px 1fr;gap:12px;padding:8px 0;border-bottom:1px dashed rgba(188,178,218,.22);font-size:14px}
-.infobox .row:last-child{border-bottom:0}
-.infobox dt{color:var(--muted);font-weight:700}.infobox dd{margin:0}
+  /* News */
+  .more { display:inline-block; border:1px solid var(--muted); padding:2px 18px; font-size:13px; letter-spacing:.1em; }
+  .news-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  .news-head h2 { margin:0; font-size:28px; letter-spacing:.12em; color:var(--accent); }
+  .news li a { display:flex; gap:20px; padding:16px 4px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .news li a:hover { background:var(--panel); }
+  .news time { color:var(--gold); white-space:nowrap; }
 
-/* TOC + cards */
-.toc{display:flex;flex-wrap:wrap;gap:9px;margin:26px 0 4px}
-.toc a{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:8px 14px;font-size:14px}
-.toc a:hover{border-color:var(--accent);text-decoration:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:18px}
-.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:20px}
-.card h3{margin:8px 0 6px;font-size:19px}
-.card p{margin:0;color:var(--muted);font-size:14.5px}
-.tag{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(232,193,90,.45);border-radius:999px;padding:3px 10px}
-.tag.purple{color:var(--accent);border-color:rgba(199,155,255,.5)}
-.tag.cyan{color:var(--cyan);border-color:rgba(87,215,255,.45)}
-.tag.red{color:#ff8fa5;border-color:rgba(255,77,109,.5)}
+  /* On air */
+  .lead { text-align:center; color:var(--muted); margin:0 0 28px; }
+  .onair-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+  .onair-list li { background:var(--panel); border:1px solid var(--line); padding:14px 16px; }
+  .onair-list b { display:block; font-size:17px; color:var(--accent); }
+  .note { font-size:12px; color:var(--muted); margin-top:16px; }
+  .stream-title { text-align:center; margin:56px 0 8px; font-size:24px; letter-spacing:.12em; color:var(--accent); }
+  .stream-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; }
+  .stream-list li { background:var(--panel); border:1px solid var(--line); padding:10px 14px; font-size:13px; }
+  .stream-list li b { display:block; font-size:14px; }
+  .stream-list li.first { border-color:var(--gold); }
+  .sub-h { margin:28px 0 12px; font-size:15px; color:var(--gold); }
 
-/* Story timeline */
-.timeline{display:grid;gap:0;margin-top:6px}
-.arc{display:grid;grid-template-columns:150px 1fr;gap:20px;padding:20px 0;border-bottom:1px solid var(--line)}
-.arc:last-child{border-bottom:0}
-.arc .when{color:var(--gold);font-weight:800;font-size:14px}
-.arc h3{margin:0 0 5px;font-size:20px}
-.arc p{margin:0;color:var(--muted)}
-@media(max-width:640px){.arc{grid-template-columns:1fr;gap:4px}}
+  /* Intro */
+  .intro { background:linear-gradient(180deg,var(--bg),#1b1233,var(--bg)); }
+  .intro .txt { max-width:760px; margin:0 auto; }
+  .intro .head { margin:0 auto 28px; max-width:520px; }
+  .intro .quote { text-align:center; font-size:20px; font-weight:700; margin-top:32px; color:var(--gold); }
 
-/* Toolbar lọc/tìm */
-.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px;align-items:center}
-.toolbar input[type=search]{flex:1 1 230px;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:11px 18px;outline:none}
-.toolbar input[type=search]:focus{border-color:var(--accent)}
-.filters{display:flex;flex-wrap:wrap;gap:8px}
-.filters button{background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer;font-weight:700;font-size:14px}
-.filters button.on{background:var(--accent);color:#22104d;border-color:var(--accent)}
-.count{color:var(--muted);font-size:13.5px;margin:-8px 0 16px}
-.empty{border:1px dashed var(--line);border-radius:var(--radius);padding:28px;text-align:center;color:var(--muted)}
+  /* Tabs */
+  .tabs { display:flex; justify-content:center; gap:8px; margin-bottom:28px; }
+  .tabs button { font-family:inherit; background:var(--panel); color:var(--muted); border:1px solid var(--line); padding:8px 28px; cursor:pointer; font-size:15px; }
+  .tabs button.on { background:var(--accent); color:#1a0d33; font-weight:700; border-color:var(--accent); }
+  .tabpane { display:none; } .tabpane.on { display:block; }
 
-/* Nhân vật */
-.char{cursor:pointer;text-align:left;width:100%;color:var(--text);transition:transform .15s,border-color .15s}
-.char:hover{transform:translateY(-3px);border-color:var(--accent)}
-.avatar{width:74px;height:74px;border-radius:22px;display:grid;place-items:center;font-size:30px;font-weight:900;color:#fff;margin-bottom:14px;background:linear-gradient(140deg,var(--c1,#7c3aed),var(--c2,#b91c1c));box-shadow:0 10px 26px rgba(0,0,0,.35)}
-.char .role{color:var(--gold);font-size:13px;font-weight:700;margin:0 0 7px}
-.meta-list{list-style:none;margin:14px 0 0;padding:12px 0 0;border-top:1px dashed rgba(188,178,218,.25);font-size:13.5px;color:var(--muted);display:grid;gap:4px}
-.meta-list b{color:var(--text)}
+  /* Story */
+  .story-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:20px; }
+  .story-list li { background:var(--panel); border:1px solid var(--line); }
+  .story-list .meta { padding:12px 14px 16px; }
+  .story-list .ep { color:var(--gold); font-size:13px; letter-spacing:.1em; }
+  .story-list .ttl { font-weight:700; margin:0 0 6px; }
+  .story-list .q { font-size:12px; color:var(--muted); margin:0; }
+  .story-list .ph { aspect-ratio:16/9; background:#000 center/cover; }
 
-/* Vũ khí / ma pháp dạng bảng wiki */
-.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
-table{width:100%;border-collapse:collapse;min-width:760px;font-size:14.5px}
-th,td{padding:14px 16px;text-align:left;vertical-align:top;border-bottom:1px solid rgba(188,178,218,.16)}
-th{background:rgba(0,0,0,.28);color:var(--accent);letter-spacing:.06em;font-size:13px;text-transform:uppercase}
-tr:last-child td{border-bottom:0}
-td .name{font-weight:800;font-size:16px}
-td .sub{color:var(--muted);font-size:13px}
-.owner{color:var(--gold);font-weight:700;white-space:nowrap}
+  /* Staff cast */
+  .two { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:40px; }
+  .two h3 { margin:0 0 12px; font-size:22px; letter-spacing:.12em; color:var(--accent); }
+  .dl li { display:flex; justify-content:space-between; gap:12px; border-bottom:1px solid var(--line); padding:8px 0; font-size:14px; }
+  .dl li span:first-child { color:var(--muted); min-width:7em; }
+  .dl li span:last-child { text-align:right; }
 
-/* Thế giới */
-.world{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
-.world .card{min-height:170px}
-.note{margin-top:22px;border-left:4px solid var(--gold);background:rgba(232,193,90,.08);padding:14px 18px;border-radius:0 14px 14px 0;color:#efe6c8}
+  /* Character */
+  .chara-view { display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:center; background:var(--panel); border:1px solid var(--line); padding:24px; min-height:420px; }
+  .chara-view .pic { text-align:center; }
+  .chara-view .pic img { max-height:420px; margin:0 auto; }
+  .chara-view .en { color:var(--accent); letter-spacing:.2em; font-size:13px; word-break:break-all; }
+  .chara-view h3 { font-size:28px; margin:4px 0; }
+  .chara-view .cv { color:var(--gold); margin:0 0 12px; }
+  .chara-view p.desc { margin:0; font-size:14px; }
+  .thumbs { display:grid; grid-template-columns:repeat(auto-fill,minmax(72px,1fr)); gap:8px; margin-top:20px; }
+  .thumbs button { font-family:inherit; padding:0; border:2px solid transparent; background:var(--panel); cursor:pointer; opacity:.6; }
+  .thumbs button.on { border-color:var(--accent); opacity:1; }
+  @media (max-width:700px) { .chara-view { grid-template-columns:1fr; } }
 
-/* Modal chi tiết nhân vật */
-.modal{position:fixed;inset:0;z-index:80;display:none;place-items:center;padding:18px;background:rgba(5,3,14,.78);backdrop-filter:blur(6px)}
-.modal.open{display:grid}
-.modal-box{width:min(640px,100%);max-height:88vh;overflow:auto;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--accent);border-radius:22px;padding:28px}
-.modal-box h3{font-size:30px;margin:8px 0 4px}
-.modal-box .close{float:right;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:50%;width:38px;height:38px;cursor:pointer;font-size:17px}
-.modal-box p{color:var(--muted)}
-.kv{display:grid;grid-template-columns:150px 1fr;gap:8px 16px;margin-top:18px;font-size:14.5px}
-.kv dt{color:var(--muted);font-weight:700}.kv dd{margin:0}
-@media(max-width:560px){.kv{grid-template-columns:1fr}.kv dt{margin-top:8px}}
+  /* Music */
+  .music-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px; }
+  .music-list li { background:var(--panel); border:1px solid var(--line); }
+  .music-list .meta { padding:12px 14px 16px; font-size:14px; }
+  .music-list .meta small { color:var(--gold); display:block; }
 
-footer{margin-top:80px;border-top:1px solid var(--line);padding:34px 20px 44px;text-align:center;color:var(--muted);font-size:13.5px}
-@media(max-width:920px){.hero-grid{grid-template-columns:1fr}.hero{padding-top:112px}}
-@media(max-width:560px){section{padding-top:48px}.wrap{padding:0 15px}.hd{padding:12px 15px}}
+  /* Movie */
+  .movie-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; }
+  .movie-list li { background:var(--panel); border:1px solid var(--line); }
+  .movie-list .thumb { position:relative; aspect-ratio:16/9; background:linear-gradient(135deg,#2a1b4d,#0d0a18); display:grid; place-items:center; }
+  .movie-list .thumb img { width:56px; }
+  .movie-list p { margin:0; padding:10px 12px; font-size:13px; }
+
+  /* Special + footer */
+  .sp-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+  .links { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-top:40px; }
+  footer { text-align:center; padding:48px 20px; color:var(--muted); font-size:13px; border-top:1px solid var(--line); }
+  footer ul { display:flex; justify-content:center; gap:24px; flex-wrap:wrap; margin-bottom:16px; }
+  .share { display:flex; justify-content:center; gap:10px; align-items:center; margin-bottom:20px; }
+  .share a { border:1px solid var(--muted); border-radius:999px; padding:4px 14px; font-size:12px; }
+
+  .char-note{text-align:center;opacity:.85;margin:26px auto 14px;max-width:760px;font-size:14px}
+  .char-search{display:block;width:min(560px,100%);margin:0 auto 8px;background:rgba(26,20,48,.9);border:1px solid #3a2f55;color:#f3eefb;border-radius:999px;padding:11px 18px;font:inherit;outline:none}
+  .char-search:focus{border-color:#c79bff}
+  .char-count{text-align:center;opacity:.75;font-size:13px;margin:0 0 6px}
+  .thumbs{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+  .thumbs button{display:flex;flex-direction:column;align-items:stretch;text-align:center;color:#f3eefb}
+  .thumbs button[hidden]{display:none}
+  .thumbs .thumb-pic{aspect-ratio:1;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 42%,rgba(124,58,237,.28),transparent 62%),#14102a}
+  .thumbs .thumb-pic img{width:100%;height:100%;object-fit:cover}
+  .thumbs .thumb-empty{color:#8f81b5;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:6px}
+  .thumbs .thumb-name{display:block;padding:6px 4px 8px;font-size:12px;font-weight:700;line-height:1.3;word-break:break-word}
+  .chara-view .pic .no-img{aspect-ratio:3/4;border:1px dashed #55457f;display:grid;place-items:center;color:#8f81b5;font-size:15px;letter-spacing:.14em;text-transform:uppercase;background:radial-gradient(circle at 50% 42%,rgba(124,58,237,.28),transparent 62%),#14102a}
+  .chara-view .pic .no-img[hidden]{display:none}
 </style>
 </head>
 <body id="top">
 
-<header>
-  <div class="hd">
-    <a class="logo" href="#top">MAOU <span>GAKUIN</span></a>
-    <button class="menu-btn" id="menuBtn" aria-expanded="false">Menu</button>
-    <nav id="gnav" aria-label="Điều hướng chính">
-      <a href="#cot-truyen">Cốt truyện</a>
-      <a href="#nhan-vat">Nhân vật</a>
-      <a href="#vu-khi">Vũ khí</a>
-      <a href="#ma-phap">Ma pháp</a>
-      <a href="#the-gioi">Thế giới</a>
-      <a href="#xem-them">Xem thêm</a>
+<header class="gh">
+  <div class="gh-in">
+    <span class="official">TRANG GIỚI THIỆU</span>
+    <a class="x" href="https://twitter.com/maohgakuin" target="_blank" rel="noopener" aria-label="X">X</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Mở menu">MENU</button>
+    <nav id="gnav">
+      <ul>
+        <li><a href="#top">TOP</a></li>
+        <li><a href="#intro">INTRODUCTION</a></li>
+        <li><a href="#summary">TÓM TẮT</a></li>
+        <li><a href="#staff">STAFF&amp;CAST</a></li>
+        <li><a href="#character">CHARACTER</a></li>
+        <li><a href="#special">SPECIAL</a></li>
+        <li><a href="light-novel.html">LIGHT NOVEL</a></li>
+        <li><a href="magic.html">MAGIC</a></li>
+        <li><a href="items.html">ITEMS</a></li>
+      </ul>
     </nav>
   </div>
 </header>
 
-<main>
-  <!-- HERO + INFOBOX -->
-  <div class="hero wrap">
-    <div class="hero-grid">
-      <div>
-        <div class="eyebrow">Trang giới thiệu · The Misfit of Demon King Academy</div>
-        <h1>Ma Vương bị gọi là “kẻ không phù hợp”
-          <span class="jp">魔王学院の不適合者</span>
-        </h1>
-        <p class="lead">Hai nghìn năm trước, <b>Anos Voldigoad</b> — Ma Vương Bạo Ngược — tự kết thúc đời mình để đổi lấy một thế giới không còn chiến tranh giữa ma tộc, con người, tinh linh và thần linh. Khi tái sinh, anh bước vào chính học viện lập ra để tìm Ma Vương, nhưng sức mạnh vượt quá thước đo của thời đại khiến anh bị xếp loại <b>“không phù hợp”</b> ngay từ ngày đầu.</p>
-        <p class="lead">Câu chuyện là hành trình Anos lấy lại danh hiệu bị lịch sử bóp méo, bảo vệ những người bạn mới, và đối đầu các thế lực muốn viết lại trật tự thế giới theo ý mình.</p>
-        <div class="chips">
-          <span class="chip">Thể loại <b>Hành động · Fantasy · Học viện</b></span>
-          <span class="chip">Nhân vật chính <b>Anos Voldigoad</b></span>
-          <span class="chip">Bối cảnh <b>Học viện Ma Vương Delzogade</b></span>
-          <span class="chip">Mốc thời gian <b>2.000 năm sau thời Thần Thoại</b></span>
-        </div>
-        <div class="cta">
-          <a class="btn primary" href="#nhan-vat">Khám phá nhân vật</a>
-          <a class="btn" href="#cot-truyen">Đọc cốt truyện</a>
-          <a class="btn" href="#ma-phap">Hệ thống ma pháp</a>
-        </div>
-        <nav class="toc" aria-label="Mục lục">
-          <a href="#cot-truyen">1 · Cốt truyện</a>
-          <a href="#nhan-vat">2 · Nhân vật</a>
-          <a href="#vu-khi">3 · Vũ khí &amp; bảo vật</a>
-          <a href="#ma-phap">4 · Ma pháp</a>
-          <a href="#the-gioi">5 · Thế giới &amp; khái niệm</a>
-        </nav>
-      </div>
-
-      <aside class="infobox" aria-label="Thông tin tác phẩm">
-        <div class="cover">
-          <div>
-            <div class="sigil">魔王</div>
-            <p>DEMON KING ACADEMY</p>
-          </div>
-        </div>
-        <h3>Thông tin tác phẩm</h3>
-        <dl>
-          <div class="row"><dt>Tên gốc</dt><dd>Maou Gakuin no Futekigousha</dd></div>
-          <div class="row"><dt>Tên tiếng Anh</dt><dd>The Misfit of Demon King Academy</dd></div>
-          <div class="row"><dt>Nguyên tác</dt><dd>Light novel của Shu, minh họa Yoshinori Shizuma</dd></div>
-          <div class="row"><dt>Anime</dt><dd>Mùa 1 phát sóng năm 2020; mùa 2 chia hai cour, hoàn tất năm 2024</dd></div>
-          <div class="row"><dt>Studio</dt><dd>SILVER LINK.</dd></div>
-          <div class="row"><dt>Chủ đề</dt><dd>Tái sinh, phân biệt huyết thống, lịch sử bị bóp méo, tình bạn và gia đình</dd></div>
-        </dl>
-      </aside>
-    </div>
-  </div>
-
-  <!-- CỐT TRUYỆN -->
-  <section id="cot-truyen" class="wrap">
-    <div class="eyebrow">Story</div>
-    <h2 class="sec">Cốt truyện</h2>
-    <p class="sec-sub">Tóm tắt theo các chặng chính của anime, viết lại ngắn gọn và hạn chế tiết lộ đoạn kết chi tiết. Điểm cốt lõi không chỉ là sức mạnh áp đảo của Anos, mà là cách anh dùng sức mạnh đó để sửa lại một xã hội bị chia rẽ bởi huyết thống và lịch sử sai lệch.</p>
-
-    <div class="timeline">
-      <article class="arc">
-        <div class="when">2.000 năm trước</div>
-        <div>
-          <h3>Thời Thần Thoại và bức tường bốn giới</h3>
-          <p>Ma tộc, con người, tinh linh và thần linh chìm trong chiến tranh triền miên. Anos dựng <b>Beno Ievun</b> — bức tường ngăn cách bốn thế giới — rồi tự nguyện tái sinh vào tương lai, tin rằng thời gian sẽ làm nguội thù hận và con cháu mình sẽ sống trong hòa bình.</p>
-        </div>
-      </article>
-      <article class="arc">
-        <div class="when">Mùa 1 · Mở đầu</div>
-        <div>
-          <h3>Nhập học và nhãn “không phù hợp”</h3>
-          <p>Anos tái sinh trong gia đình thường dân, lớn lên chỉ trong một tháng và thi vào Học viện Ma Vương. Bài kiểm tra không đo nổi ma lực của anh nên kết luận anh là kẻ không phù hợp với ngai Ma Vương. Tại đây anh kết bạn với Misha Necron, đối đầu Sasha Necron và chạm trán phe hoàng tộc thuần huyết coi thường ma tộc lai.</p>
-        </div>
-      </article>
-      <article class="arc">
-        <div class="when">Mùa 1 · Giữa</div>
-        <div>
-          <h3>Giải đấu ma kiếm và người bạn cũ</h3>
-          <p>Giải đấu ma kiếm đưa Anos gặp Lay Grandsley — kiếm sĩ thiên tài mang trong mình căn nguyên của Anh hùng Kanon, đối thủ năm xưa. Song song đó, bí mật về hai chị em Necron và lời nguyền hợp nhất của chúng dần được hé lộ, buộc Anos can thiệp vào số phận tưởng như không thể đổi.</p>
-        </div>
-      </article>
-      <article class="arc">
-        <div class="when">Mùa 1 · Cuối</div>
-        <div>
-          <h3>Học viện Anh hùng và cái tên bị đánh cắp</h3>
-          <p>Giao lưu với Học viện Anh hùng của con người phơi bày sự thật: lịch sử đã bị viết lại, công lao và danh hiệu Ma Vương bị gán cho một cái tên không tồn tại — Avos Dilhevia. Anos phải đối đầu chính “truyền thuyết” được dựng lên để xóa bỏ anh, đồng thời ngăn một cuộc chiến mới giữa ma tộc và con người.</p>
-        </div>
-      </article>
-      <article class="arc">
-        <div class="when">Mùa 2 · Cour 1</div>
-        <div>
-          <h3>Đại tinh linh và âm mưu của thần linh</h3>
-          <p>Khi bức tường bốn giới suy yếu, Anos bước vào thế giới tinh linh, gặp Đại tinh linh Reno và những bí mật về Misa. Các vị thần bắt đầu ra tay vì Anos là tồn tại nằm ngoài trật tự mà họ kiểm soát — một “kẻ không phù hợp” theo đúng nghĩa đen của vũ trụ.</p>
-        </div>
-      </article>
-      <article class="arc">
-        <div class="when">Mùa 2 · Cour 2</div>
-        <div>
-          <h3>Phán quyết Tuyển chọn dưới lòng đất</h3>
-          <p>Anos bị cuốn vào <b>Phán quyết Tuyển chọn</b> — cuộc tranh đoạt vị trí đại diện cho thần linh ở thế giới ngầm Jiordal, nơi rồng và tín ngưỡng chi phối mọi thứ. Hành trình này buộc anh nhìn lại ký ức đã mất và mối liên hệ giữa mình với Nữ thần Sáng tạo Militia.</p>
-        </div>
-      </article>
-    </div>
-    <p class="note"><b>Điểm khác biệt của phim:</b> nhân vật chính gần như không bao giờ yếu thế về sức mạnh. Sức hút nằm ở cách Anos giải quyết mọi vấn đề bằng lý lẽ không thể cãi, sự tự tin tuyệt đối và lòng bao dung dành cho bạn bè, gia đình — kể cả khi đối thủ là thần linh hay chính lịch sử.</p>
-  </section>
-
-  <!-- NHÂN VẬT -->
-  <section id="nhan-vat" class="wrap">
-    <div class="eyebrow">Characters</div>
-    <h2 class="sec">Nhân vật</h2>
-    <p class="sec-sub">Thẻ nhân vật trình bày như wiki: tên, vai trò, phe/nhóm, năng lực nổi bật và vũ khí hoặc ma pháp gắn liền. Bấm vào từng thẻ để xem chi tiết. Dùng ô tìm kiếm hoặc bộ lọc theo nhóm để tra nhanh.</p>
-
-    <div class="toolbar">
-      <input type="search" id="charSearch" placeholder="Tìm nhân vật… ví dụ: Misha, kiếm thánh, tinh linh" aria-label="Tìm nhân vật">
-      <div class="filters" id="charFilters" role="group" aria-label="Lọc nhân vật theo nhóm">
-        <button class="on" data-f="all">Tất cả</button>
-        <button data-f="hoc-vien">Học viện Ma Vương</button>
-        <button data-f="than-thoai">Thời Thần Thoại</button>
-        <button data-f="tinh-linh">Tinh linh &amp; thần linh</button>
-        <button data-f="con-nguoi">Con người</button>
-      </div>
-    </div>
-    <p class="count" id="charCount"></p>
-    <div class="grid" id="charGrid"></div>
-    <div class="empty" id="charEmpty" hidden>Không tìm thấy nhân vật phù hợp. Thử từ khóa khác hoặc chọn “Tất cả”.</div>
-  </section>
-
-  <!-- VŨ KHÍ -->
-  <section id="vu-khi" class="wrap">
-    <div class="eyebrow">Items &amp; Weapons</div>
-    <h2 class="sec">Vũ khí &amp; bảo vật</h2>
-    <p class="sec-sub">Trong thế giới này, ma kiếm và thánh kiếm là ma cụ có ý chí và “bí thuật ẩn” riêng; chỉ người được kiếm công nhận mới phát huy hết sức mạnh. Bảng dưới đây liệt kê các món nổi bật xuất hiện trong anime theo đúng cách wiki trình bày: tên, loại, chủ sở hữu và khả năng.</p>
-
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Tên</th><th>Loại</th><th>Chủ sở hữu</th><th>Khả năng nổi bật</th></tr></thead>
-        <tbody id="weaponBody"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- MA PHÁP -->
-  <section id="ma-phap" class="wrap">
-    <div class="eyebrow">Magic</div>
-    <h2 class="sec">Ma pháp</h2>
-    <p class="sec-sub">Ma pháp vận hành bằng vòng tròn ma pháp và căn nguyên (root) của người thi triển. Ngoài ma pháp nguyên tố thông thường còn có ma pháp căn nguyên, ma pháp khởi nguyên mượn sức mạnh của tồn tại cổ xưa, ma pháp thánh của con người/thần linh và ma pháp tinh linh dựa trên truyền thuyết.</p>
-
-    <div class="toolbar">
-      <input type="search" id="magicSearch" placeholder="Tìm ma pháp… ví dụ: hồi sinh, lửa, quân đội" aria-label="Tìm ma pháp">
-      <div class="filters" id="magicFilters" role="group" aria-label="Lọc ma pháp theo hệ">
-        <button class="on" data-f="all">Tất cả</button>
-        <button data-f="can-nguyen">Căn nguyên</button>
-        <button data-f="nguyen-to">Nguyên tố</button>
-        <button data-f="khoi-nguyen">Khởi nguyên</button>
-        <button data-f="dac-biet">Đặc biệt</button>
-      </div>
-    </div>
-    <p class="count" id="magicCount"></p>
-    <div class="grid" id="magicGrid"></div>
-    <div class="empty" id="magicEmpty" hidden>Không tìm thấy ma pháp phù hợp.</div>
-  </section>
-
-  <!-- THẾ GIỚI -->
-  <section id="the-gioi" class="wrap">
-    <div class="eyebrow">World</div>
-    <h2 class="sec">Thế giới &amp; khái niệm</h2>
-    <p class="sec-sub">Bốn thế giới từng bị ngăn cách bởi bức tường của Anos. Sau 2.000 năm hòa bình, mỗi nơi phát triển theo một hướng riêng — và những rạn nứt cũ bắt đầu lộ ra khi bức tường suy yếu.</p>
-    <div class="world">
-      <article class="card"><span class="tag purple">Ma giới</span><h3>Dilhade</h3><p>Quê hương của ma tộc, nơi Học viện Ma Vương Delzogade tọa lạc. Xã hội bị chia rẽ sâu sắc giữa hoàng tộc thuần huyết và ma tộc lai bị coi là hạ đẳng.</p></article>
-      <article class="card"><span class="tag cyan">Nhân giới</span><h3>Azeshion</h3><p>Đất nước của con người với Học viện Anh hùng Arclaniska. Lịch sử tại đây ca ngợi Anh hùng Kanon và ghi sai danh tính Ma Vương suốt 2.000 năm.</p></article>
-      <article class="card"><span class="tag">Tinh linh giới</span><h3>Aharthern</h3><p>Thế giới của tinh linh — những tồn tại sinh ra từ truyền thuyết và lời đồn. Khi câu chuyện về họ bị lãng quên, tinh linh cũng dần tan biến.</p></article>
-      <article class="card"><span class="tag red">Thần giới</span><h3>Trật tự của thần linh</h3><p>Các vị thần là hiện thân của trật tự vũ trụ: sáng tạo, hủy diệt, thời gian… Họ xem Anos là sai lệch cần bị loại bỏ khỏi thế giới.</p></article>
-      <article class="card"><span class="tag purple">Khái niệm</span><h3>Căn nguyên (Root)</h3><p>Gốc rễ tồn tại của mỗi sinh linh, sâu hơn cả cơ thể và linh hồn. Chỉ khi căn nguyên bị hủy diệt hoàn toàn, một người mới thật sự chết hẳn.</p></article>
-      <article class="card"><span class="tag cyan">Khái niệm</span><h3>Thế hệ Hỗn loạn</h3><p>Thế hệ ma tộc sinh ra quanh thời điểm Ma Vương tái sinh, được cho là chứa đựng những cá nhân mang sức mạnh và số phận đặc biệt.</p></article>
-    </div>
-  </section>
-
-  <!-- XEM THÊM -->
-  <section id="xem-them" class="wrap">
-    <div class="eyebrow">More</div>
-    <h2 class="sec">Xem thêm</h2>
-    <p class="sec-sub">Trang này là bản giới thiệu tự soạn bằng tiếng Việt. Muốn tra cứu sâu hơn về từng nhân vật, tập phim, vũ khí và ma pháp, bạn có thể xem wiki cộng đồng và trang chính thức của anime.</p>
-    <div class="cta">
-      <a class="btn primary" href="https://maou-gakuin.fandom.com/wiki/Maou_Gakuin_Wiki" target="_blank" rel="noopener">Maou Gakuin Wiki (Fandom)</a>
-      <a class="btn" href="https://maohgakuin.com/" target="_blank" rel="noopener">Trang chính thức của anime</a>
-      <a class="btn" href="#top">Về đầu trang</a>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <p>Trang giới thiệu phi thương mại, nội dung tự viết lại bằng tiếng Việt; không sao chép nguyên văn hay hình ảnh từ wiki/trang chính thức.</p>
-  <p>Maou Gakuin no Futekigousha thuộc về tác giả Shu, họa sĩ Yoshinori Shizuma, KADOKAWA và các đơn vị sản xuất anime.</p>
-</footer>
-
-<!-- Modal chi tiết nhân vật -->
-<div class="modal" id="charModal" role="dialog" aria-modal="true" aria-labelledby="modalName">
-  <div class="modal-box">
-    <button class="close" id="modalClose" aria-label="Đóng">×</button>
-    <div class="avatar" id="modalAvatar">A</div>
-    <span class="tag purple" id="modalGroup"></span>
-    <h3 id="modalName"></h3>
-    <p class="role" id="modalRole" style="color:var(--gold);font-weight:700;margin:0"></p>
-    <p id="modalDesc"></p>
-    <dl class="kv">
-      <dt>Năng lực nổi bật</dt><dd id="modalPower"></dd>
-      <dt>Vũ khí / bảo vật</dt><dd id="modalWeapon"></dd>
-      <dt>Ma pháp tiêu biểu</dt><dd id="modalMagic"></dd>
-      <dt>Quan hệ</dt><dd id="modalRel"></dd>
-    </dl>
+<!-- Main visual -->
+<div class="mv">
+  <div class="mv-inner">
+    <h1>Học Viện Ma Vương<br><span style="font-size:.45em;letter-spacing:.2em">MAOU GAKUIN NO FUTEKIGOUSHA</span></h1>
+    <p class="sub">Trang tổng hợp thông tin toàn bộ tác phẩm: giới thiệu, tóm tắt cốt truyện, nhân vật, light novel, ma pháp và vũ khí.</p>
+    <div class="cta"><a href="#summary">Tóm tắt cốt truyện</a><a href="magic.html">Toàn bộ ma pháp</a><a href="items.html">Vũ khí &amp; vật phẩm</a></div>
   </div>
 </div>
 
+<div class="wrap">
+  <div class="banners">
+    <a href="light-novel.html"><img src="https://maohgakuin.com/assets/img/bnr_gensaku.jpg" alt="Nguyên tác light novel"></a>
+    <a href="https://maohgakuin.com/special/diagram/"><img src="https://maohgakuin.com/assets/img/bnr_diagram_top.jpg" alt="Sơ đồ quan hệ nhân vật"></a>
+    <a href="https://maohgakuin.com/1st/"><img src="https://maohgakuin.com/assets/img/bnr_anime.jpg" alt="Anime Maou Gakuin"></a>
+  </div>
+</div>
+
+<!-- INTRODUCTION -->
+<section id="intro" class="intro">
+  <div class="wrap">
+    <h2 class="sec">INTRODUCTION</h2>
+    <div class="txt">
+      <p><b>Maou Gakuin no Futekigousha</b> (Học Viện Ma Vương) là light novel của tác giả Shu, đăng dài kỳ trên Shōsetsu ni Narō từ tháng 4/2017 và được Dengeki Bunko (KADOKAWA) xuất bản từ tháng 3/2018, minh họa bởi Yoshinori Shizuma. Anime chuyển thể bắt đầu lên sóng năm 2020.</p>
+      <p>Hai nghìn năm trước, Ma Vương Bạo Ngược Anos Voldigoad hy sinh bản thân để chia thế giới thành bốn giới và mang lại hòa bình. Khi tái sinh, cậu vào Học viện Ma Vương — ngôi trường mang tên chính mình — nhưng bị xếp loại “không phù hợp” vì sức mạnh vượt xa thang đo và lịch sử đã ghi sai tên Ma Vương. Từ đó Anos vừa tìm lại vị trí của mình, vừa lần theo những âm mưu bóp méo quá khứ, trật tự thần linh và bí mật của căn nguyên.</p>
+      <p>Trang này tổng hợp toàn bộ tác phẩm: tóm tắt các mùa anime, các volume light novel chưa chuyển thể, nhân vật, cùng hệ thống ma pháp và vũ khí đầy đủ ở các trang riêng.</p>
+      <p class="quote">“Ngươi nghĩ sức mạnh của thần có thể vượt qua Ma Vương sao?”</p>
+    </div>
+  </div>
+</section>
+
+<!-- SUMMARY -->
+<section id="summary">
+  <div class="wrap">
+    <h2 class="sec">TÓM TẮT CỐT TRUYỆN</h2>
+    <p class="lead">Anime đã chuyển thể tới hết tập 6 light novel. Phần dưới tóm tắt từng mùa, rồi nối tiếp các volume chưa được chuyển thể — có spoiler.</p>
+    <div class="onair-list">
+      <li><b>Mùa 1 (2020) · Light novel tập 1–3</b>Anos tái sinh sau 2.000 năm nhưng bị học viện mang tên mình xếp loại “không phù hợp” vì sức mạnh vượt thang đo và lịch sử ghi sai tên Ma Vương. Cậu tập hợp Misha, Sasha, Lay, Misa, điều tra cái tên Avos Dilhevia, phá âm mưu dùng Ma Vương giả khơi lại chiến tranh ma tộc–con người và được công nhận là Thủy tổ.</li>
+      <li><b>Mùa 2 cour 1 (2023) · Tập 4a–4b</b>Thiên Phụ Thần Nousgalia trà trộn vào học viện tìm “Đứa trẻ của Thần”, còn Avos Dilhevia xuất hiện dưới dạng đại tinh linh sinh từ truyền thuyết. Nhóm tới Aharthern, quay về quá khứ, biết bi kịch của Shin, Reno và nguồn gốc thật của Misa; Anos ngăn Nousgalia lợi dụng Misa.</li>
+      <li><b>Mùa 2 cour 2 (2024) · Tập 5–6</b>Anos bị cuốn vào Thử thách Tuyển Chọn của tám vị thần, xuống thế giới dưới lòng đất và đối đầu giáo hội Jiordal cùng âm mưu quanh Arcana. Nguy cơ Jiordal tấn công mặt đất tạm bị chặn, nhưng mái vòm dưới lòng đất bị tách khỏi trật tự, mở đầu tập 7.</li>
+    </div>
+    <h3 class="stream-title">LIGHT NOVEL CHƯA CHUYỂN THỂ · TẬP 7–17</h3>
+    <ul class="onair-list" id="volumeSummary"></ul>
+    <p class="note">Tóm tắt tự viết lại bằng tiếng Việt. Xem danh sách sách tại <a href="light-novel.html" style="text-decoration:underline">trang Light Novel</a>.</p>
+  </div>
+</section>
+
+<!-- STAFF & CAST -->
+<section id="staff">
+  <div class="wrap">
+    <div class="two">
+      <div><h3>STAFF</h3><ul class="dl" id="staffList"></ul></div>
+      <div><h3>CAST</h3><ul class="dl" id="castList"></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- CHARACTER -->
+<section id="character">
+  <div class="wrap">
+    <h2 class="sec">CHARACTER</h2>
+    <div class="chara-view">
+      <div class="pic"><img id="cImg" src="" alt=""><div class="no-img" id="cNoImg" hidden>Chưa có ảnh</div></div>
+      <div>
+        <div class="en" id="cEn"></div>
+        <h3 id="cName"></h3>
+        <p class="cv" id="cCv"></p>
+        <p class="desc" id="cDesc"></p>
+      </div>
+    </div>
+    <p class="char-note">Toàn bộ 182 nhân vật: 16 nhân vật chính có ảnh ở đầu, tiếp sau Militia là các nhân vật còn lại (tạm chưa có ảnh). Bấm vào tên để xem đúng nhân vật.</p>
+    <input class="char-search" id="charSearch" type="search" placeholder="Tìm nhân vật… ví dụ: Anos, Sasha, thần, long nhân" aria-label="Tìm nhân vật">
+    <p class="char-count" id="charCount"></p>
+    <div class="thumbs" id="thumbs"></div>
+    <p class="char-note" id="charEmpty" hidden>Không tìm thấy nhân vật phù hợp.</p>
+
+    <p style="text-align:center;margin-top:28px"><a class="more" href="https://maohgakuin.com/special/diagram/">Sơ đồ quan hệ nhân vật</a></p>
+  </div>
+</section>
+
+<!-- SPECIAL -->
+<section id="special">
+  <div class="wrap">
+    <h2 class="sec">SPECIAL</h2>
+    <ul class="sp-list">
+      <li><a href="anos-ranking.html"><img src="https://maohgakuin.com/assets/img/special/bnr_anos.jpg" alt="Bình chọn nhân vật Anos"></a></li>
+    </ul>
+    <ul class="links">
+      <li><a href="https://maohgakuin.com/1st/"><img src="https://maohgakuin.com/assets/img/bnr_anime.jpg" alt="Anime Maou Gakuin"></a></li>
+      <li><a href="https://dengekibunko.jp/special/maougakuin/"><img src="https://maohgakuin.com/assets/img/bnr_gensaku.jpg" alt="Nguyên tác light novel"></a></li>
+      <li><a href="https://dengekionline.com/feature/maohgakuin/"><img src="https://maohgakuin.com/assets/img/bnr_dengeki2.jpg" alt="Dengeki Bunko"></a></li>
+      <li><a href="https://dengekibunko.jp/"><img src="https://maohgakuin.com/assets/img/bnr_dengeki.jpg" alt="Dengeki Bunko"></a></li>
+      <li><a href="https://magazine.jp.square-enix.com/mangaup/"><img src="https://maohgakuin.com/assets/img/bnr_mangaup.jpg" alt="Manga UP!"></a></li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="share"><span>SHARE</span>
+    <a href="https://twitter.com/intent/tweet?url=https://maohgakuin.com/" target="_blank" rel="noopener">X</a>
+    <a href="https://www.facebook.com/sharer.php?u=https://maohgakuin.com/" target="_blank" rel="noopener">Facebook</a>
+    <a href="https://social-plugins.line.me/lineit/share?url=https://maohgakuin.com/" target="_blank" rel="noopener">LINE</a>
+  </div>
+  <ul>
+    <li><a href="https://www.aniplex.co.jp/support/user.html">CONTACT</a></li>
+    <li><a href="https://www.aniplex.co.jp/help/privacy.html">PRIVACY POLICY</a></li>
+    <li><a href="https://www.aniplex.co.jp/">ANIPLEX</a></li>
+  </ul>
+  <p>Nội dung tóm tắt trên trang được tự viết lại bằng tiếng Việt.<br>Hình ảnh thuộc về chủ sở hữu bản quyền tương ứng.</p>
+  <p>© Shu / KADOKAWA / Demon King Academy</p>
+</footer>
+
 <script>
 const $ = s => document.querySelector(s);
+const U = "https://maohgakuin.com/";
 
-/* Menu mobile */
-const menuBtn = $('#menuBtn'), gnav = $('#gnav');
-menuBtn.addEventListener('click', () => {
-  const open = gnav.classList.toggle('open');
-  menuBtn.setAttribute('aria-expanded', open);
+/* Mobile menu */
+$('#menuBtn').onclick = () => $('#gnav').classList.toggle('open');
+document.querySelectorAll('#gnav a').forEach(a => a.addEventListener('click', () => $('#gnav').classList.remove('open')));
+
+/* Tóm tắt volume chưa chuyển thể */
+const VOLS=[("7 · Lời tiên tri Agatha", "“Mưa đất” đe dọa thế giới dưới lòng đất sau khi mái vòm bị tách khỏi trật tự. Anos tới Agatha, vương quốc hiệp sĩ của nhà tiên tri, gặp các long nhân mang số phận hiến tế cho rồng và phải ngăn lời tiên tri tận thế."), ("8 · Cha của Ma Vương", "Nhóm truy tìm các Erial chứa ký ức thất lạc của Anos trong vùng đất của Ma Đạo Vương. Danh tính kẻ tự xưng là cha của Anos và những sự thật bị chôn giấu từ 2.000 năm trước dần hé lộ."), ("9 · Thâm sâu Ma Vương thành", "Sasha tuyên bố mình là tái sinh của Abernyu, Nữ thần Hủy Diệt. Nhóm đi sâu vào Delsgade kiểm chứng ký ức thức tỉnh và bí mật hai chị em thần Sáng Tạo – Hủy Diệt."), ("10a · Thương khung của chư thần", "Anos tiến vào Thần giới giành lại Delsgade, gặp bốn vị thần cai quản vòng tuần hoàn sinh mệnh và phát hiện năng lượng sống của thế giới đang suy giảm vì một khiếm khuyết cổ xưa."), ("10b · Thương khung của chư thần", "Equis tìm cách thiêu rụi mặt đất khi Anos mắc kẹt ở Thần giới. Con người, tinh linh và long nhân cùng đứng lên hỗ trợ; Anos đối đầu cơ chế trật tự đứng sau sự sụp đổ của các thế giới trước."), ("11 · Biển Thánh Ngân Thủy", "Phần hỏa lộ bị đánh cắp chưa tìm thấy và một lực lượng xa lạ tấn công, chứng minh tồn tại những thế giới bên ngoài. Bối cảnh mở rộng sang Biển Thánh Ngân Thủy, nơi vô số thế giới tranh giành hỏa lộ."), ("12a · Thế giới Vực Thẳm Hủy Diệt", "Học viện Ma Vương gia nhập liên minh Pablohetra, chạm trán Viện Huyễn Thú. Mẹ của Anos, Izabella, bị ám sát và đổ bệnh liên quan tới tiền kiếp ở Evezeino."), ("12b · Thế giới Vực Thẳm Hủy Diệt", "Anos tới Evezeino đối chất viện trưởng Dominic nhưng chỉ thấy ông đã chết và mình thành nghi phạm. Bí mật về dục vọng, luân hồi và quá khứ Evezeino bắt đầu được tháo gỡ."), ("13a · Thế giới Thánh Kiếm", "Thế giới Militia được nâng lên Lục Đại Học Viện, nhưng chủ thần Izark sắp tỉnh dậy. Một lời hứa cổ giữa Izark và cựu vương Hyphoria mở ra khả năng chấm dứt mối thù hai thế giới."), ("13b · Thế giới Thánh Kiếm", "Lay tìm thấy cựu vương Ordov bị giam cầm, nhận lại tâm nguyện của ông và cùng Baltzarond tới gặp Izark thực hiện lời hứa năm xưa, khép lại giao ước hai thế giới."), ("14a · Thế giới Ma Đạn", "Di ý của Ordov cho biết Jiji của Elenesia đang phát triển Ngân Diệt Ma Pháp bị cấm. Elenesia từ chối điều tra, Anos quyết định xâm nhập tìm hiểu."), ("14b · Thế giới Ma Đạn", "Ngân Diệt Ma Pháp có thể biến cả một thế giới thành viên đạn bắn sang thế giới khác. Elenesia thách đấu chủ thần của Elenesia, chìa khóa nằm ở sức mạnh Ma Vương thứ hai để lại."), ("15 · Lục địa Vô Thần", "Nhóm tới thế giới dung hợp Loncruz tìm lý do Loncruz chưa tỉnh, đánh thức ký ức về Noah — Kẻ Cướp Hai Luật. Anos xin diện kiến Đại Ma Vương Zinnia Shivaheld."), ("16 · Mười hai Thế giới Tầng Sâu", "Vòng xoáy tuyệt đối đe dọa nuốt chửng Biển Thánh Ngân Thủy, Zinnia kìm hãm nó bằng sinh mạng của mình. Anos tiến vào các thế giới tầng sâu giữa tranh đấu kế vị và đòn tấn công của Cơ Giới Thần."), ("17 · Thế giới Luân Hồi", "Zinnia tan thành tro, Amur mang ma pháp vực thẳm nhắm vào Militia trong khi thế lực Hoàng đế Vlad cũng tấn công. Chiến trường ba phía quyết định số phận Biển Thánh Ngân Thủy trong arc cuối.")];
+VOLS.forEach(([t,d]) => $('#volumeSummary').insertAdjacentHTML('beforeend', `<li><b>Tập ${t}</b>${d}</li>`));
+
+/* Staff / Cast */
+const row = ([a,b]) => `<li><span>${a}</span><span>${b}</span></li>`;
+$('#staffList').innerHTML = [["Nguyên tác","Shu"],["Thiết kế nhân vật gốc","Yoshinori Shizuma"],["Tổng đạo diễn","Shin Ōnuma"],["Đạo diễn","Masafumi Tamura"],["Thiết kế nhân vật","Kazuyuki Yamayoshi"],["Cấu trúc series","Jin Tanaka"],["Đạo diễn mỹ thuật","Asuka Komiyama"],["Thiết kế màu","Hayato Yoshida"],["Đạo diễn hình ảnh","Kento Kida (Chiptune)"],["Đạo diễn 3D","Keiichi Eda (Chiptune)"],["Dựng phim","Michi Takigawa (REAL-T)"],["Đạo diễn âm thanh","Ryōsuke Naya"],["Âm nhạc","Keiji Inai"],["Studio sản xuất","SILVER LINK."]].map(row).join('');
+$('#castList').innerHTML = [["Anos Voldigoad","Yūichirō Umehara"],["Misha Necron","Tomori Kusunoki"],["Sasha Necron","Yūko Natsuyoshi"],["Lay Grandsley","Takuma Terashima"],["Misa Reglia","Nene Hieda"],["Eleonore Bianca","Sayumi Watabe"],["Zeshia Bianca","Misaki Kuno"],["Shin Reglia","Wataru Hatano"],["Đại Tinh Linh Reno","Kana Asumi"],["Eldmed Ditigeon","Rikiya Koyama"],["Emilia Ludwell","Ami Koshimizu"],["Arcana","Nao Tōyama"],["Ahid Alovo Agartz","Toshihiko Seki"],["Nữ thần Sáng Tạo Militia","Aoi Yūki"]].map(row).join('');
+
+/* Character */
+const C = [
+["anos","ANOS VOLDIGOAD","Anos Voldigoad","Yūichirō Umehara","Điềm tĩnh, bất khuất, sở hữu sức mạnh và tự tin tuyệt đối — Ma Vương Bạo Ngược tái sinh. Ma pháp hiện đại không đo nổi sức mạnh của cậu nên cậu bị gắn mác “Kẻ Không Phù Hợp”."],
+["misha","MISHA NECRON","Misha Necron","Tomori Kusunoki","Thiếu nữ thuộc dòng dõi Ivis Necron, một trong Thất Ma Hoàng Lão. Bạn cùng lớp và là người bạn đầu tiên của Anos sau khi tái sinh."],
+["sasha","SASHA NECRON","Sasha Necron","Yūko Natsuyoshi","Chị song sinh của Misha, hậu duệ trực hệ đời 16 nhà Necron. Đôi mắt chứa Ma Nhãn Hủy Diệt có thể làm vạn vật tự sụp đổ, được gọi là Ma Nữ Hủy Diệt."],
+["lay","LAY GLANZUDLII","Lay Grandsley","Takuma Terashima","Anh hùng Kanon từng chiến đấu với Anos hai nghìn năm trước, tái sinh thành ma tộc và được xưng Kiếm Thánh Luyện Ma. Kiếm thuật ngang ngửa Shin, cánh tay phải của Ma Vương; đang yêu Misa."],
+["misa","MISA REGLIA","Misa Reglia","Nene Hieda","Con gái ruột của Đại Tinh Linh Reno, mang truyền thuyết về Ma Vương giả Avos Dilhevia do Kanon lan truyền, là bán tinh linh bán ma tộc. Đang yêu Lay."],
+["eleonore","ELEONORE BIANCA","Eleonore Bianca","Sayumi Watabe","Cô chị dịu dàng, giàu tình mẫu tử của Học viện Anh hùng. Trở thành ma pháp thuộc sở hữu của Anos và chuyển sang Học viện Ma Vương cùng Zeshia theo chương trình giao lưu."],
+["zeshia","ZESHIA BIANCA","Zeshia Bianca","Misaki Kuno","Một bản sao căn nguyên do Eleonore tạo ra, đặc biệt ở chỗ nói được dù còn vụng về. Sau chiến tranh, cô cùng Eleonore theo học Học viện Ma Vương."],
+["leno","GREAT SPIRIT LENO","Đại Tinh Linh Reno","Kana Asumi","Tinh linh sinh ra từ truyền thuyết “mẹ của mọi tinh linh”. Hiền hòa, nhưng khi bảo vệ gia đình tinh linh thì thể hiện sức mạnh xứng danh Đại Tinh Linh."],
+["shin","SHIN REGLIA","Shin Reglia","Wataru Hatano","Thuộc hạ của Anos hai nghìn năm trước, kiếm sĩ mạnh nhất ma tộc, được gọi là cánh tay phải của Ma Vương. Sở hữu nghìn ma kiếm nên mang biệt danh Thiên Kiếm."],
+["erdomaid","ERDOMAID DITTIJOHN","Eldmed Ditigeon","Rikiya Koyama","Một trong Tứ Tà Vương từng liên minh tạm thời với Anos thời Thần Thoại. Hiện là giáo viên tại Học viện Ma Vương."],
+["anoshu","ANOSHU POLTICOAL","Anoshu Polticoal","Yūichirō Umehara","Dạng trẻ con của Anos khi dùng phép trẻ hóa Kursla, tương đương khoảng 6 tuổi người. Cậu vào Học viện Ma Vương với thân phận thiếu niên thiên tài."],
+["nousgallia","HEAVENLY GOD THE FATHER NOUSGALLIA","Thiên Phụ Thần Nousgalia","Yūya Uchida/Rikiya Koyama","Vị thần cai quản trật tự sinh ra các thần. Vì trật tự hủy diệt rối loạn sau khi Abernyu bị Anos đánh bại, ông ta tìm cách tiêu diệt Kẻ Không Phù Hợp."],
+["emilia","EMILIA LUDOWELL","Emilia Ludwell","Ami Koshimizu","Từng là hoàng tộc, bị Anos cho tái sinh thành huyết thống lai và ra lệnh làm giáo viên tại Học viện Anh hùng Arclanisca."],
+["arcana","ARCANA","Arcana","Nao Tōyama","Một trong tám Thần Tuyển Chọn tham gia Thử thách Tuyển Chọn, đã lập minh ước với Ahid. Thi triển Mặt trăng Sáng Tạo Altiertonoa."],
+["ahide","AHIDE ALOBO AGATZE","Ahid Alovo Agartz","Toshihiko Seki","Một trong tám Người Được Chọn, hồng y của Vương quốc Thần Long Jiordal và là nhà tiên tri. Đã lập minh ước với Arcana."],
+["militia","GODDESS OF CREATION MILITIA","Nữ thần Sáng Tạo Militia","Aoi Yūki","Trật tự Sáng Tạo đã tạo nên thế giới này. Quen biết Anos từ thời Thần Thoại và từng hợp tác khi ngài dựng Bức tường Bốn Giới Beno Ievun hai nghìn năm trước."]];
+/* Toàn bộ nhân vật còn lại (182 nhân vật wiki; 15 nhân vật đã có trong 16 nhân vật chính ở trên) */
+const EXTRA = [["Abernyu", "Thần hủy diệt", "Một vị thần gắn với sức mạnh hủy diệt trong thần giới. Sự hiện diện của Abernyu thường kéo theo những biến động lớn đối với trật tự thế giới."], ["Aeges Code", "Giáo hoàng Jiordal", "Nhân vật cấp cao của vương quốc thần quyền Jiordal. Ông đại diện cho quyền lực tôn giáo và những mưu tính xoay quanh các vị thần."], ["Afrasiata", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Afrasiata góp phần mở rộng bức tranh về các thế lực trong thế giới của Anos."], ["Aganzon", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Aganzon thuộc nhóm nhân vật làm nền cho các xung đột giữa những phe phái lớn."], ["Aisha Necron", "Hợp thể Necron", "Dạng hợp thể sinh ra từ Sasha và Misha Necron. Aisha sở hữu sức mạnh kết hợp của hai chị em và thường xuất hiện ở những trận chiến then chốt."], ["Aizel", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Aizel là một trong nhiều gương mặt thuộc các phe phái ngoài Dilhade."], ["Amur Veewither", "Nhân vật phụ · Light novel", "Nhân vật xuất hiện trong các tập sau của light novel. Amur gắn với những vùng đất và thế lực xa lạ mà nhóm Anos đặt chân tới."], ["Anahem", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Anahem thuộc thế giới rộng lớn bên ngoài Học viện Quỷ vương."], ["Andeluc", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Andeluc góp mặt trong các sự kiện liên quan tới những thế lực đối địch."], ["Aria", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Aria thuộc nhóm nhân vật phụ của thế giới ma pháp quanh Anos."], ["Azemi Rizetsu", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Azemi Rizetsu xuất hiện trong bối cảnh các thế lực ngoài Dilhade."], ["Baltzarond Flenneroth", "Long tộc", "Nhân vật thuộc long tộc ở thế giới dưới lòng đất. Baltzarond gắn với sức mạnh của loài rồng và những xung đột tại quê hương mình."], ["Belamie Standadt", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Belamie Standadt là một gương mặt thuộc các phe phái trong truyện."], ["Bez", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Bez góp mặt ngắn trong hành trình của nhóm Anos."], ["Bobonga Atzenon", "Gia tộc Atzenon", "Nhân vật mang họ Atzenon, một trong những dòng họ quỷ tộc có thế lực. Bobonga gắn với giới quý tộc của Dilhade."], ["Boldinos", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Boldinos thuộc nhóm nhân vật làm nền cho các trận chiến và âm mưu."], ["Bomiras Helos", "Anh hùng Azesion", "Một anh hùng của nhân loại thuộc Azesion. Bomiras Helos gắn với truyền thống săn quỷ và những bí mật của giới anh hùng."], ["Boros", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Boros xuất hiện trong các sự kiện ở những vùng đất xa Dilhade."], ["Camus Anfas", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Camus Anfas thuộc thế giới ma pháp rộng lớn của bộ truyện."], ["Cannibal", "Sinh vật phụ · Light novel", "Sinh vật nhỏ bé thường đi cùng Naya. Cannibal mang lại nét dễ thương và hài hước giữa những chuyến phiêu lưu căng thẳng."], ["Catha Crunoah", "Quỷ đế · Dilhade", "Một trong các Quỷ đế của Dilhade, thuộc nhóm Thất Ma Hoàng lão. Catha Crunoah đại diện cho quyền lực quỷ tộc thời kỳ đầu."], ["Ceris Voldigoad", "Gia tộc Voldigoad", "Nhân vật mang họ Voldigoad xuất hiện trong các tập sau. Ceris gắn với những bí mật mới quanh gia đình của Anos."], ["Costoria Atzenon", "Gia tộc Atzenon", "Nhân vật thuộc gia tộc Atzenon của quỷ tộc. Costoria xuất hiện trong bối cảnh tranh chấp giữa các dòng họ lớn."], ["Demil Graha", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Demil Graha thuộc một trong các phe phái ngoài Học viện Quỷ vương."], ["Devidra", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Devidra góp mặt trong những sự kiện ở thế giới bên ngoài Dilhade."], ["Dias Alondo", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Dias Alondo là gương mặt phụ trong các xung đột của truyện."], ["Diedrich Kreizen Agatha", "Hoàng tộc Agatha", "Nhân vật thuộc thế giới dưới lòng đất với địa vị cao. Diedrich gắn với những mưu đồ quyền lực tại vương quốc của mình."], ["Diego Ijeiska", "Hiệu trưởng Học viện Anh hùng", "Hiệu trưởng Học viện Anh hùng của Azesion, người nuôi dưỡng lòng căm thù quỷ tộc. Diego là đối thủ nguy hiểm của Anos trong arc giao lưu hai học viện."], ["Dilfred", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Dilfred thuộc nhóm nhân vật phụ quanh các thế lực lớn."], ["Dionatic", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Dionatic xuất hiện trong bối cảnh những vùng đất xa lạ."], ["Divine Dragon", "Thần long", "Một thần long hùng mạnh trong thế giới của truyện. Divine Dragon tượng trưng cho sức mạnh cổ xưa vượt xa ma pháp thông thường."], ["Doldread", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Doldread gắn với các thế lực đối địch trong những tập sau."], ["Dominic Atzenon", "Gia tộc Atzenon", "Nhân vật thuộc gia tộc Atzenon của quỷ tộc Dilhade. Dominic xuất hiện trong bối cảnh giới quý tộc quỷ."], ["Duelniga", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Duelniga là một gương mặt thuộc thế giới ngoài Dilhade."], ["Duncan", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Duncan góp mặt ngắn trong hành trình của nhóm Anos."], ["Eguz De Rafan", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Eguz De Rafan thuộc các phe phái trong thế giới ma pháp."], ["Eiph", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Eiph xuất hiện trong những sự kiện phụ của bộ truyện."], ["Eldora Zaia", "Quỷ đế · Dilhade", "Một trong các Quỷ đế của Dilhade. Eldora Zaia thuộc nhóm quyền lực nhất quỷ tộc dưới trướng Quỷ vương."], ["Elenesia", "Nhân vật phụ · Light novel", "Nhân vật xuất hiện trong các tập sau của light novel. Elenesia gắn với những vùng đất và thế lực mới mà Anos khám phá."], ["Elio Ludwell", "Gia đình Ludwell", "Nhân vật thuộc gia đình Ludwell của quỷ tộc. Elio gắn với câu chuyện của Emilia và những định kiến về dòng máu trong Dilhade."], ["Ellen Mihace", "Hội hâm mộ Anos", "Thành viên hội hâm mộ Anos tại Học viện Quỷ vương. Ellen cùng bạn bè thường cổ vũ nhiệt tình và sáng tác những bài hát ca ngợi Anos."], ["Elmide", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Elmide thuộc thế giới ma pháp rộng lớn quanh Anos."], ["Elrolarielm", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Elrolarielm xuất hiện trong bối cảnh các thế lực xa lạ."], ["Elvina", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Elvina là một gương mặt phụ trong bộ truyện."], ["Enes Ne Mes", "Nhân vật phụ · Light novel", "Nhân vật xuất hiện trong các tập sau của light novel. Enes Ne Mes gắn với những thế lực ở thế giới dưới lòng đất."], ["Ennessone", "Thần · Thần giới", "Một vị thần trong thần giới. Ennessone đại diện cho trật tự thần thánh mà Anos nhiều lần thách thức."], ["Ennunien", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Ennunien thuộc nhóm nhân vật của các vùng đất xa Dilhade."], ["Equis", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Equis góp mặt trong những sự kiện phụ của truyện."], ["Eugo La Raviaz", "Thiên phụ · Thần giới", "Vị thần được xem là cha của các vị thần trong thần giới. Eugo La Raviaz giữ vai trò then chốt trong trật tự và âm mưu của giới thần."], ["Farris Noin", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Farris Noin thuộc một trong các phe phái trong truyện."], ["Freadol", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Freadol xuất hiện trong bối cảnh thế giới ngoài Dilhade."], ["Gaetenaros", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Gaetenaros gắn với những thế lực cổ xưa trong truyện."], ["Gaios Anzem", "Quỷ đế · Dilhade", "Một Quỷ đế thuộc Thất Ma Hoàng lão của Dilhade. Gaios Anzem là một trong những thuộc hạ quyền lực nhất của Quỷ vương."], ["Gajira", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Gajira thuộc nhóm nhân vật phụ của thế giới ma pháp."], ["Galvadorion", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Galvadorion xuất hiện trong những sự kiện ở vùng đất xa lạ."], ["Gazel Apt Ageila", "Quỷ đế · Dilhade", "Một trong các Quỷ đế của Dilhade thuộc Thất Ma Hoàng lão. Gazel Apt Ageila đại diện cho sức mạnh quỷ tộc thời kỳ đầu."], ["Gehedovich", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Gehedovich gắn với các phe phái đối địch trong truyện."], ["Gennul", "Thần · Thần giới", "Một vị thần của thần giới. Gennul tham gia vào những kế hoạch liên quan tới trật tự thế giới và Anos."], ["Gerad Azlema", "Học viện Anh hùng", "Nhân vật thuộc giới anh hùng của Azesion. Gerad Azlema gắn với Học viện Anh hùng và truyền thống chống quỷ."], ["Gigadeith", "Nhân vật phụ · Light novel", "Nhân vật xuất hiện trong các tập sau của light novel. Gigadeith thuộc những thế lực hùng mạnh ngoài Dilhade."], ["Giselle", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Giselle là một gương mặt phụ trong thế giới của Anos."], ["Golroana Delo Jiordal", "Hoàng tộc Jiordal", "Nhân vật cấp cao của vương quốc thần quyền Jiordal. Golroana gắn với quyền lực hoàng gia và các vị thần bảo hộ."], ["Graham", "Nhân vật bí ẩn", "Nhân vật bí ẩn mang sức mạnh đáng gờm trong các tập sau. Graham gắn với những bí mật sâu xa về nguồn gốc và quá khứ của thế giới."], ["Grysilis Derro", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Grysilis Derro thuộc các thế lực ngoài Học viện Quỷ vương."], ["Guen", "Thần thú", "Một thần thú hùng mạnh của thần giới. Guen thường xuất hiện bên cạnh các vị thần trong những sự kiện quan trọng."], ["Gui Ambarret", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Gui Ambarret thuộc nhóm nhân vật phụ trong truyện."], ["Gusta", "Cha của Anos", "Cha của Anos, một thợ rèn hiền lành và hết lòng yêu thương gia đình. Gusta luôn tự hào về con trai dù cậu có sức mạnh khác thường."], ["Haleziend", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Haleziend gắn với những thế lực cổ xưa trong bộ truyện."], ["Heath Tonia", "Học viên · Dilhade", "Học viên thuộc quỷ tộc Dilhade. Heath Tonia xuất hiện trong bối cảnh Học viện Quỷ vương và các cuộc thi ma pháp."], ["Heine Iorg", "Quỷ đế · Dilhade", "Một Quỷ đế thuộc Thất Ma Hoàng lão. Heine Iorg là một trong những thuộc hạ cấp cao của Quỷ vương tại Dilhade."], ["Hero Graham", "Anh hùng huyền thoại", "Hình tượng anh hùng mang tên Graham trong truyền thuyết. Hero Graham gắn với những câu chuyện cổ về cuộc chiến giữa người và quỷ."], ["Himca Haula", "Hội hâm mộ Anos", "Thành viên hội hâm mộ Anos tại Học viện Quỷ vương. Himca cùng bạn bè luôn cổ vũ và lan truyền danh tiếng của Anos khắp trường."], ["Holsefi", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Holsefi thuộc thế giới ma pháp rộng lớn của truyện."], ["Igareth Ijeiska", "Gia tộc Ijeiska", "Nhân vật mang họ Ijeiska, gắn với giới anh hùng Azesion. Igareth xuất hiện trong bối cảnh những âm mưu chống quỷ tộc."], ["Ivis Necron", "Quỷ đế · Tổ tiên nhà Necron", "Quỷ đế thuộc Thất Ma Hoàng lão và là tổ tiên của Sasha, Misha. Ivis Necron trung thành với Quỷ vương và sở hữu ma pháp mạnh mẽ."], ["Izabella", "Mẹ của Anos", "Mẹ của Anos, người phụ nữ dịu dàng và luôn tin tưởng con trai tuyệt đối. Izabella là điểm tựa ấm áp nhất trong gia đình Voldigoad."], ["Izark", "Nhân vật phụ · Light novel", "Nhân vật xuất hiện trong các tập sau của light novel. Izark gắn với những vùng đất và thế lực mới ngoài Dilhade."], ["Janeldefok", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Janeldefok thuộc nhóm nhân vật phụ của thế giới ma pháp."], ["Jerga", "Anh hùng sáng lập Azesion", "Anh hùng huyền thoại sáng lập Azesion, người gieo rắc lòng căm thù quỷ tộc. Tư tưởng của Jerga trở thành nguồn cơn xung đột kéo dài hai nghìn năm."], ["Jessica Arnett", "Hội hâm mộ Anos", "Thành viên hội hâm mộ Anos tại Học viện Quỷ vương. Jessica cùng bạn bè thường hát cổ vũ mỗi khi Anos ra trận."], ["Jiji Janes", "Nhân vật phụ · Light novel", "Nhân vật xuất hiện trong các tập sau của light novel. Jiji Janes gắn với những thế lực ở thế giới dưới lòng đất."], ["Jiosselia", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Jiosselia thuộc các phe phái trong bộ truyện."], ["Jozu", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Jozu góp mặt ngắn trong hành trình của nhóm Anos."], ["Kaihilam Jiste", "Quỷ đế · Dilhade", "Một Quỷ đế thuộc Thất Ma Hoàng lão của Dilhade. Kaihilam Jiste là thuộc hạ cấp cao phục vụ Quỷ vương."], ["Kaltinas Ilbena", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Kaltinas Ilbena thuộc thế giới ngoài Học viện Quỷ vương."], ["Kanon", "Anh hùng huyền thoại", "Anh hùng từng đối đầu Anos hai nghìn năm trước và là bạn của cậu. Kanon hy sinh vì hòa bình và tái sinh thành Lay Grandsley."], ["Kashim", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Kashim xuất hiện trong bối cảnh các thế lực đối địch."], ["Katnamira", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Katnamira là một gương mặt phụ trong truyện."], ["Kurt Ludwell", "Gia đình Ludwell", "Nhân vật thuộc gia đình Ludwell của quỷ tộc. Kurt gắn với câu chuyện về định kiến dòng máu tại Dilhade."], ["Lebrahald Heinriel", "Nhân vật phụ · Light novel", "Nhân vật xuất hiện trong các tập sau của light novel. Lebrahald Heinriel gắn với những thế lực hùng mạnh ngoài Dilhade."], ["Ledriano Azeschen", "Học viện Anh hùng", "Học viên ưu tú của Học viện Anh hùng Azesion. Ledriano mang trong mình những bí mật liên quan tới anh hùng Kanon."], ["Leorg Indu", "Học viên hoàng tộc", "Học viên Học viện Quỷ vương thuộc phe hoàng tộc thuần huyết. Leorg Indu từng khinh thường Anos vì cho rằng cậu là quỷ lai."], ["Lianaprina", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Lianaprina thuộc thế giới ma pháp rộng lớn của bộ truyện."], ["Lignon", "Hội hâm mộ Anos", "Thành viên hội hâm mộ Anos tại Học viện Quỷ vương. Lignon cùng bạn bè luôn theo dõi và cổ vũ Anos trong mọi trận đấu."], ["Lilia", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Lilia là một gương mặt phụ trong thế giới của Anos."], ["Linfa Assis", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Linfa Assis thuộc các phe phái trong truyện."], ["Linka Theorness", "Nhân vật phụ · Light novel", "Nhân vật xuất hiện trong các tập sau của light novel. Linka Theorness gắn với những vùng đất xa lạ mà nhóm Anos ghé qua."], ["Linorolos", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Linorolos thuộc nhóm nhân vật phụ của thế giới ma pháp."], ["Liza", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Liza góp mặt trong những sự kiện phụ của bộ truyện."], ["Loncruz Zaevatt", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Loncruz Zaevatt gắn với các thế lực ngoài Dilhade."], ["Luna Voldigoad", "Gia tộc Voldigoad", "Nhân vật mang họ Voldigoad xuất hiện trong các tập sau. Luna gắn với những diễn biến mới quanh gia đình của Anos."], ["Lycius Engelo Gairadite", "Hoàng tộc Gairadite", "Nhân vật cấp cao của vương quốc Gairadite ở thế giới dưới lòng đất. Lycius gắn với chính trị và tranh chấp giữa các vương quốc."], ["Madra Shenson", "Quỷ đế · Dilhade", "Một Quỷ đế thuộc Thất Ma Hoàng lão của Dilhade. Madra Shenson là thuộc hạ quyền lực dưới trướng Quỷ vương."], ["Maia Zemt", "Hội hâm mộ Anos", "Thành viên hội hâm mộ Anos tại Học viện Quỷ vương. Maia cùng bạn bè sáng tác và trình diễn những bài hát ca ngợi Anos."], ["Marcus", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Marcus thuộc thế giới ma pháp rộng lớn quanh Anos."], ["Matilda", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Matilda là một gương mặt phụ trong bộ truyện."], ["Maytilen", "Nhân vật phụ · Light novel", "Nhân vật xuất hiện trong các tập sau của light novel. Maytilen gắn với những thế lực mới ngoài Dilhade."], ["Medoin Garsa", "Quỷ đế · Dilhade", "Một trong các Quỷ đế của Dilhade thuộc Thất Ma Hoàng lão. Medoin Garsa đại diện cho quyền lực quỷ tộc thời kỳ đầu."], ["Melheis Boran", "Quỷ đế · Dilhade", "Quỷ đế thuộc Thất Ma Hoàng lão, nổi tiếng với ma pháp thời gian. Melheis Boran từng bị Avos Dilhevia thao túng trước khi được Anos giải thoát."], ["Melissa Nomad", "Hội hâm mộ Anos", "Thành viên hội hâm mộ Anos tại Học viện Quỷ vương. Melissa cùng bạn bè luôn cổ vũ nhiệt tình cho Anos."], ["Meno Historia", "Giáo viên Học viện Anh hùng", "Giáo viên tại Học viện Anh hùng của Azesion. Meno Historia gắn với việc đào tạo thế hệ anh hùng trẻ của nhân loại."], ["Metis", "Nhân vật phụ · Light novel", "Nhân vật phụ xuất hiện trong light novel. Metis thuộc nhóm nhân vật của thế giới ma pháp."], ["Migelonov", "Nhân vật phụ · Light novel", "Nhân vật xuất hiện trong các tập sau của light novel. Migelonov gắn với những thế lực ở vùng đất xa lạ."], ["Mirano Em Sisarad", "Nhân vật phụ · Light novel", "Nhân vật xuất hiện trong các tập sau của light novel. Mirano Em Sisarad gắn với những vương quốc ở thế giới dưới lòng đất."], ["Muto", "Nhân vật phụ · Light novel", "Nhân vật xuất hiện trong các tập sau của light novel. Muto gắn với những thế lực mới mà nhóm Anos đối mặt."], ["Naga Atzenon", "Nhân vật phụ — gia tộc Atzenon", "Nhân vật phụ xuất hiện trong light novel, gắn với gia tộc Atzenon trong thế giới của Maou Gakuin."], ["Naphta", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, góp mặt trong các sự kiện ở giai đoạn sau của câu chuyện."], ["Nate Anmilion", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, thuộc thế giới ma thuật nơi Anos tái sinh."], ["Naya", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, gắn với những diễn biến ở phần sau của truyện."], ["Neon Amelka", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, thuộc một trong các thế lực của thế giới Maou Gakuin."], ["Nigitt", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, góp phần mở rộng bức tranh các phe phái trong truyện."], ["Noah", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, xuất hiện trong các sự kiện ở giai đoạn sau."], ["Nono Inota", "Học viên — Học viện Ma Vương", "Một học viên của Học viện Ma Vương, thuộc nhóm nhân vật phụ quanh đời sống học đường của Anos và bạn bè."], ["Norr Dorfmond", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, thuộc thế giới ma tộc và các gia tộc quý tộc."], ["Nosgalia", "Thần — Thiên Phụ", "Vị thần được gọi là Thiên Phụ, đứng sau nhiều âm mưu nhằm vào Anos và trật tự của thế giới."], ["Nutra Do Hiana", "Thần — light novel", "Một vị thần xuất hiện trong light novel, gắn với phe thần linh đối đầu với Ma Vương."], ["Oldof Heinriel", "Nhân vật phụ — gia tộc Heinriel", "Nhân vật phụ xuất hiện trong light novel, gắn với gia tộc Heinriel."], ["Ottolulu", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, góp mặt trong các sự kiện ở phần sau của truyện."], ["Parrington Anessa", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, thuộc thế giới của Maou Gakuin."], ["Pelpedro", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, xuất hiện trong các diễn biến phụ của câu chuyện."], ["Polnpo", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, thuộc một trong các phe phái của thế giới truyện."], ["Ramon Iver", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, gắn với các sự kiện quanh Học viện Ma Vương."], ["Raos Jilphor", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, thuộc giới ma tộc trong truyện."], ["Recor", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, góp mặt trong các sự kiện ở giai đoạn sau."], ["Revalschned", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, thuộc thế giới ma thuật của Maou Gakuin."], ["Revest Aynie", "Học viên — Học viện Ma Vương", "Một học viên của Học viện Ma Vương, từng đối đầu với Anos trong các trận đấu ở học viện."], ["Ricardo Arbitias", "Nhân vật phụ — gia tộc Arbitias", "Nhân vật phụ xuất hiện trong light novel, gắn với gia tộc Arbitias."], ["Rigal", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, xuất hiện trong các diễn biến phụ của truyện."], ["Rina", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, thuộc thế giới của Anos và các đồng minh."], ["Rouche", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, góp mặt trong các sự kiện ở phần sau."], ["Royal Dragon", "Long tộc — rồng hoàng gia", "Một con rồng thuộc hàng hoàng tộc của long tộc, xuất hiện trong các sự kiện liên quan đến thế giới rồng."], ["Sean", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, thuộc thế giới ma thuật của truyện."], ["Sheila Grandsley", "Mẹ của Lay Grandsley", "Mẹ của Lay Grandsley, người có ảnh hưởng lớn đến quá khứ và lựa chọn của cậu."], ["Shelia Nijem", "Học viên — Học viện Ma Vương", "Một học viên của Học viện Ma Vương, thuộc nhóm nhân vật phụ quanh Anos ở học viện."], ["Silk Mueller", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, gắn với các sự kiện quanh học viện và ma tộc."], ["Supreme Dragon", "Long tộc — rồng tối cao", "Con rồng ở vị thế tối cao của long tộc, đại diện cho sức mạnh và trật tự của thế giới rồng."], ["Sylvia Arbitias", "Nhân vật phụ — gia tộc Arbitias", "Nhân vật phụ xuất hiện trong light novel, gắn với gia tộc Arbitias."], ["Ternes", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, thuộc thế giới của Maou Gakuin."], ["Titi", "Tinh linh — light novel", "Một tinh linh xuất hiện trong light novel, gắn với thế giới tinh linh trong truyện."], ["Vade", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, góp mặt trong các sự kiện ở giai đoạn sau."], ["Veaflare Wips Gadeciola", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, thuộc một trong các thế lực của thế giới truyện."], ["Vian", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, xuất hiện trong các diễn biến phụ của câu chuyện."], ["Vlad", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, thuộc thế giới ma thuật nơi Anos tái sinh."], ["Warzerk", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, gắn với các xung đột giữa các phe phái."], ["Wenzel", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, thuộc thế giới của Maou Gakuin."], ["Weznera", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, góp mặt trong các sự kiện ở phần sau."], ["Xia Minsheng", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, thuộc một thế giới khác được nhắc tới trong truyện."], ["Ydol Anzeo", "Thất Ma Hoàng Lão — ma tộc", "Một trong Thất Ma Hoàng Lão phục vụ Ma Vương, thuộc nhóm quyền lực cao nhất của ma tộc."], ["Zaburo Gaez", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, thuộc thế giới ma tộc trong truyện."], ["Zaimon Epala", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, góp mặt trong các sự kiện phụ của câu chuyện."], ["Zamira Engelo", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, gắn với gia tộc Engelo."], ["Zeke Ozma", "Thất Ma Hoàng Lão — ma tộc", "Một trong Thất Ma Hoàng Lão của ma tộc, thuộc hàng ngũ lãnh đạo dưới quyền Ma Vương."], ["Zepes Indu", "Học viên — Học viện Ma Vương", "Học viên quý tộc của Học viện Ma Vương, từng coi thường Anos vì xuất thân của cậu."], ["Zerceus Angart", "Nhân vật phụ — gia tộc Angart", "Nhân vật phụ xuất hiện trong light novel, gắn với gia tộc Angart của ma tộc."], ["Zeshia clones", "Nhóm nhân tạo — bản sao của Zeshia", "Nhóm các bản sao của Zeshia Bianca, được tạo ra cùng nguồn gốc ma thuật với cô."], ["Zinia Shivaheld", "Nhân vật phụ — light novel", "Nhân vật phụ xuất hiện trong light novel, thuộc thế giới ma thuật của Maou Gakuin."], ["Zoro Angart", "Nhân vật phụ — gia tộc Angart", "Nhân vật phụ xuất hiện trong light novel, gắn với gia tộc Angart."]];
+const ALL = C.map(c => ({img:c[0], en:c[1], name:c[2], meta:'CV.' + c[3], desc:c[4]}))
+  .concat(EXTRA.map(c => ({img:'', en:c[0].toUpperCase(), name:c[0], meta:c[1], desc:c[2]})));
+function showChara(i) {
+  const c = ALL[i];
+  const img = $('#cImg'), noImg = $('#cNoImg');
+  if (c.img) { img.src = `${U}assets/img/character/img_${c.img}.png`; img.alt = c.name; img.hidden = false; noImg.hidden = true; }
+  else { img.removeAttribute('src'); img.alt = ''; img.hidden = true; noImg.hidden = false; }
+  $('#cEn').textContent = c.en; $('#cName').textContent = c.name; $('#cCv').textContent = c.meta; $('#cDesc').textContent = c.desc;
+  document.querySelectorAll('#thumbs button').forEach((b,j) => b.classList.toggle('on', i === j));
+}
+ALL.forEach((c,i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.title = c.name; b.setAttribute('aria-label', 'Xem nhân vật ' + c.name);
+  const pic = document.createElement('span'); pic.className = 'thumb-pic';
+  if (c.img) { const im = document.createElement('img'); im.src = `${U}assets/img/character/thumb_${c.img}.png`; im.alt = c.name; im.loading = 'lazy'; pic.appendChild(im); }
+  else { const e = document.createElement('span'); e.className = 'thumb-empty'; e.textContent = 'Chưa có ảnh'; pic.appendChild(e); }
+  const nm = document.createElement('span'); nm.className = 'thumb-name'; nm.textContent = c.name;
+  b.append(pic, nm);
+  b.onclick = () => showChara(i);
+  $('#thumbs').appendChild(b);
 });
-gnav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => gnav.classList.remove('open')));
+showChara(0);
+/* Tìm nhân vật trong slider (gõ không dấu cũng ra) */
+(function(){
+  var input=$('#charSearch'), btns=[].slice.call(document.querySelectorAll('#thumbs button'));
+  var count=$('#charCount'), empty=$('#charEmpty');
+  function fold(x){return x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');}
+  function apply(){
+    var q=fold(input.value.trim()), shown=0;
+    btns.forEach(function(b,i){var ok=!q||fold(ALL[i].name+' '+ALL[i].meta).indexOf(q)!==-1;b.hidden=!ok;if(ok)shown++;});
+    count.textContent='Hiển thị '+shown+' / '+btns.length+' nhân vật (đủ 182 nhân vật wiki + Nousgalia).';
+    empty.hidden=shown>0;
+  }
+  input.addEventListener('input',apply);apply();
+})();
 
-/* ===== Dữ liệu nhân vật (tự soạn) ===== */
-const GROUPS = {
-  'hoc-vien': 'Học viện Ma Vương',
-  'than-thoai': 'Thời Thần Thoại',
-  'tinh-linh': 'Tinh linh & thần linh',
-  'con-nguoi': 'Con người'
-};
-const CHARACTERS = [
-  { name:'Anos Voldigoad', initial:'A', c1:'#7c3aed', c2:'#b91c1c', group:'hoc-vien',
-    role:'Ma Vương Bạo Ngược tái sinh · Nhân vật chính',
-    desc:'Ma Vương huyền thoại của thời Thần Thoại, tự nguyện tái sinh sau 2.000 năm để kiểm chứng hòa bình mình đánh đổi. Sức mạnh và kiến thức ma pháp vượt xa thời đại khiến học viện xếp anh là “kẻ không phù hợp”, nhưng anh vẫn ung dung lấy lại mọi thứ thuộc về mình — đồng thời bảo vệ gia đình và bạn bè bằng sự bao dung trái ngược hẳn danh hiệu bạo ngược.',
-    power:'Ma nhãn hủy diệt, ma lực áp đảo, thông thạo gần như mọi hệ ma pháp, tự sáng tạo ma pháp mới ngay trong trận đấu',
-    weapon:'Ma kiếm Venuzdonoa — lưỡi kiếm hủy diệt cả lý lẽ',
-    magic:'Jio Graze, Ingall, Gyze, Beno Ievun, Egil Grone Angdroa',
-    rel:'Bạn thân của Misha, Sasha, Lay và Misa; con trai của Gusta và Isabella' },
-  { name:'Misha Necron', initial:'M', c1:'#0ea5e9', c2:'#6366f1', group:'hoc-vien',
-    role:'Bạn đầu tiên của Anos · Ma pháp sáng tạo hệ băng',
-    desc:'Cô gái trầm lặng, ít biểu cảm nhưng rất quan tâm người khác, thuộc gia tộc Necron danh giá. Misha là người bạn đầu tiên Anos kết giao sau khi tái sinh. Thiên phú sáng tạo của cô được đánh giá có thể vượt qua cả Anos ở lĩnh vực này, đặc biệt với băng và kiến trúc ma pháp.',
-    power:'Ma pháp sáng tạo, đóng băng diện rộng, dựng công trình ma pháp trong chớp mắt',
-    weapon:'Nhẫn băng lá sen (Lotus Ice Ring) tăng cường ma pháp băng',
-    magic:'Iris, ma pháp sáng tạo hệ băng, Dino Jixes (hợp nhất với Sasha)',
-    rel:'Em song sinh của Sasha; bạn thân của Anos' },
-  { name:'Sasha Necron', initial:'S', c1:'#f59e0b', c2:'#db2777', group:'hoc-vien',
-    role:'Phù thủy Hủy diệt · Chị song sinh của Misha',
-    desc:'Người thừa kế đời thứ 16 của nhà Necron, sở hữu Ma nhãn Hủy diệt có thể khiến mọi thứ tự tan rã. Bề ngoài kiêu kỳ, nóng nảy và từng đối xử lạnh nhạt với Misha, nhưng đó là kế hoạch dài hơi để bảo vệ em gái khỏi lời nguyền hợp nhất của gia tộc.',
-    power:'Ma nhãn Hủy diệt, ma pháp hủy diệt và sấm sét, tự sáng tạo ma pháp mới',
-    weapon:'Không dùng vũ khí cố định; sức mạnh nằm ở đôi mắt',
-    magic:'Jio Graze, Vebzud, Gresde, Dino Jixes',
-    rel:'Chị song sinh của Misha; đồng đội của Anos' },
-  { name:'Lay Grandsley', initial:'L', c1:'#f8fafc', c2:'#64748b', group:'hoc-vien',
-    role:'Thánh kiếm sĩ luyện ma · Tái sinh của Anh hùng Kanon',
-    desc:'Kiếm sĩ thiên tài của học viện, tính cách điềm đạm và trọng tình nghĩa. Trong Lay tồn tại căn nguyên của Anh hùng Kanon — đối thủ xứng tầm nhất của Anos 2.000 năm trước — khiến anh vừa là bạn, vừa là người duy nhất có thể đấu kiếm ngang cơ với các huyền thoại.',
-    power:'Kiếm thuật đỉnh cao, chém xuyên ma pháp, sức mạnh của Anh hùng Kanon',
-    weapon:'Ma kiếm Initio; thánh kiếm Evansmana',
-    magic:'Ma pháp hỗ trợ kiếm thuật, Gyze (khi liên kết với Misa)',
-    rel:'Người yêu của Misa; bạn và đối thủ của Anos' },
-  { name:'Misa Iliorogue', initial:'Mi', c1:'#34d399', c2:'#0d9488', group:'hoc-vien',
-    role:'Nửa ma tộc nửa tinh linh · Thủ lĩnh phe hợp nhất',
-    desc:'Cô gái mang dòng máu ma tộc và tinh linh, đứng đầu phong trào đòi xóa bỏ phân biệt thuần huyết – lai tạp. Misa dịu dàng, kiên định và là cầu nối giữa ma tộc với thế giới tinh linh; thân phận thật của cô gắn chặt với Đại tinh linh Reno và truyền thuyết về Ma Vương giả Avos Dilhevia.',
-    power:'Ma pháp tinh linh, khả năng liên kết với truyền thuyết và lời đồn',
-    weapon:'Từng được Lay trao ma kiếm Initio trong trận đấu',
-    magic:'Ma pháp tinh linh, ma pháp hỗ trợ và chữa trị',
-    rel:'Người yêu của Lay; con gái của Đại tinh linh Reno và Shin Reglia' },
-  { name:'Shin Reglia', initial:'Sh', c1:'#334155', c2:'#7c3aed', group:'than-thoai',
-    role:'Cánh tay phải của Ma Vương · Kiếm sĩ ngàn kiếm',
-    desc:'Thuộc hạ trung thành nhất của Anos thời Thần Thoại, được gọi là kiếm sĩ mạnh nhất ma tộc với bộ sưu tập hơn một nghìn ma kiếm. Sau 2.000 năm, Shin vẫn âm thầm thực hiện mệnh lệnh cuối cùng của chủ nhân và bảo vệ những người quan trọng với mình.',
-    power:'Kiếm thuật áp đảo, sở hữu và điều khiển hàng nghìn ma kiếm',
-    weapon:'Bộ sưu tập ma kiếm, nổi bật là ma kiếm Sigshesta',
-    magic:'Ma pháp cường hóa kiếm, triệu hồi ma kiếm',
-    rel:'Thuộc hạ của Anos; cha của Misa; bạn đời của Reno' },
-  { name:'Eleonore Bianca', initial:'E', c1:'#fbbf24', c2:'#f97316', group:'con-nguoi',
-    role:'Học viên Học viện Anh hùng · “Mẹ của căn nguyên”',
-    desc:'Cô gái nhân loại ấm áp, luôn chăm sóc mọi người như một người chị. Eleonore mang trong mình ma pháp đặc biệt có thể sinh ra vô số căn nguyên, từng bị lợi dụng làm vũ khí trong chiến tranh. Sau khi được Anos giải thoát, cô chuyển tới Học viện Ma Vương cùng Zeshia.',
-    power:'Ma pháp sinh căn nguyên vô hạn, chữa trị và hỗ trợ diện rộng',
-    weapon:'Không dùng vũ khí; bản thân cô là ma pháp sống',
-    magic:'Ma pháp căn nguyên, ma pháp thánh hỗ trợ',
-    rel:'Chị gái tinh thần của Zeshia; bạn của nhóm Anos' },
-  { name:'Zeshia Bianca', initial:'Z', c1:'#fda4af', c2:'#a855f7', group:'con-nguoi',
-    role:'Bản sao căn nguyên đặc biệt',
-    desc:'Một trong vô số bản sao căn nguyên do Eleonore sinh ra, nhưng là cá thể duy nhất có thể nói chuyện và hình thành cá tính riêng. Zeshia ngây thơ, quấn quýt Eleonore và dần học cách sống như một con người bình thường tại Học viện Ma Vương.',
-    power:'Sức mạnh thể chất và ma lực lớn, học hỏi nhanh',
-    weapon:'Không dùng vũ khí cố định',
-    magic:'Ma pháp cơ bản đang được học tại học viện',
-    rel:'Em gái của Eleonore' },
-  { name:'Đại tinh linh Reno', initial:'R', c1:'#22d3ee', c2:'#34d399', group:'tinh-linh',
-    role:'Mẹ của mọi tinh linh',
-    desc:'Tinh linh sinh ra từ truyền thuyết “mẹ của mọi tinh linh”, hiền hòa và yêu thương gia đình hết mực. Reno là người bạn cũ của Anos từ thời Thần Thoại; câu chuyện của cô và Shin là một trong những mạch cảm xúc quan trọng nhất của mùa 2.',
-    power:'Ma pháp tinh linh cấp cao, điều khiển truyền thuyết và giấc mơ',
-    weapon:'Không dùng vũ khí',
-    magic:'Ma pháp tinh linh, ma pháp giấc mơ và ký ức',
-    rel:'Mẹ của Misa; bạn đời của Shin; bạn cũ của Anos' },
-  { name:'Erdomaid Dittijohn', initial:'Er', c1:'#991b1b', c2:'#1f2937', group:'than-thoai',
-    role:'Vua Thiêu Đốt · Giáo viên Học viện Ma Vương',
-    desc:'Một trong bốn vị vua tà ác từng đối đầu rồi liên minh với Anos thời Thần Thoại. Hiện tại Erdomaid làm giáo viên tại học viện, tính cách thẳng thắn, trọng sức mạnh và thường là người kiểm chứng thực lực của học viên bằng những bài học “không nương tay”.',
-    power:'Ma pháp lửa và hủy diệt diện rộng, kinh nghiệm chiến đấu thời Thần Thoại',
-    weapon:'Không dùng vũ khí cố định',
-    magic:'Ma pháp lửa cấp cao, ma pháp quân đội',
-    rel:'Đồng minh cũ của Anos; giáo viên của nhóm Anos' },
-  { name:'Arcana', initial:'Ar', c1:'#e8c15a', c2:'#b45309', group:'tinh-linh',
-    role:'Thần Tuyển chọn · Đồng minh bất đắc dĩ',
-    desc:'Một trong tám vị thần tuyển chọn của Phán quyết Tuyển chọn dưới lòng đất. Arcana lạnh lùng, nguyên tắc nhưng dần bị lay động bởi cách Anos đối xử với mọi người. Năng lực của cô gắn với “mặt trăng sáng tạo” và trật tự chọn lựa đại diện cho thần linh.',
-    power:'Sức mạnh thần linh của trật tự tuyển chọn, ma pháp sáng tạo cấp thần',
-    weapon:'Không dùng vũ khí',
-    magic:'Arti-El-Tonoa (Mặt trăng Sáng tạo)',
-    rel:'Giao ước với Ahid; đồng hành cùng nhóm Anos ở Jiordal' },
-  { name:'Nữ thần Sáng tạo Militia', initial:'Mi', c1:'#fde68a', c2:'#38bdf8', group:'tinh-linh',
-    role:'Thần của trật tự sáng tạo',
-    desc:'Vị thần tạo ra thế giới và là người bạn cũ hiếm hoi của Anos trong hàng ngũ thần linh. Militia từng hợp tác với Anos dựng bức tường bốn giới; mối liên hệ và lời hứa giữa hai người là chìa khóa của nhiều bí mật ở phần sau câu chuyện.',
-    power:'Trật tự sáng tạo — tạo ra thế giới và sinh linh',
-    weapon:'Không dùng vũ khí',
-    magic:'Ma pháp sáng tạo cấp thần',
-    rel:'Bạn cũ của Anos từ thời Thần Thoại' }
-];
-
-/* ===== Vũ khí (tự soạn) ===== */
-const WEAPONS = [
-  { name:'Venuzdonoa', sub:'Kiếm Hủy Diệt Lý Lẽ', type:'Ma kiếm tối thượng', owner:'Anos Voldigoad',
-    desc:'Lưỡi kiếm đáng sợ nhất của Anos: bất cứ thứ gì bị nó chém đều bị hủy diệt, kể cả khái niệm, định mệnh và chính “lý lẽ” của thế giới. Chỉ cần rút kiếm, trật tự xung quanh đã bắt đầu sụp đổ.' },
-  { name:'Evansmana', sub:'Thánh kiếm của Anh hùng', type:'Thánh kiếm', owner:'Lay Grandsley (Kanon)',
-    desc:'Thánh kiếm của Anh hùng Kanon, khắc tinh của ma tộc và là vũ khí duy nhất từng khiến Anos phải nghiêm túc đối phó. Sức mạnh của nó gắn với căn nguyên anh hùng trong Lay.' },
-  { name:'Initio', sub:'Ma kiếm trắng thuần', type:'Ma kiếm', owner:'Lay Grandsley',
-    desc:'Ma kiếm trắng có thể luồn qua ma pháp và chém đứt chính công thức của phép thuật, vô hiệu hóa phép của đối thủ. Lay từng trao nó cho Misa trong giải đấu ma kiếm.' },
-  { name:'Sigshesta', sub:'Ma kiếm của Shin', type:'Ma kiếm', owner:'Shin Reglia',
-    desc:'Một trong những ma kiếm mạnh nhất trong bộ sưu tập nghìn kiếm của Shin, gắn liền với kiếm thuật và lòng trung thành tuyệt đối của “cánh tay phải Ma Vương”.' },
-  { name:'Gadol', sub:'Ma kiếm đen như đêm', type:'Ma kiếm thời Thần Thoại', owner:'Ivis Necron',
-    desc:'Bảo vật từ thời Thần Thoại của gia tộc Necron, sắc bén tới mức xé qua kết giới kháng ma và cơ thể của đối thủ một cách dễ dàng.' },
-  { name:'Zephrid', sub:'Ma kiếm của nhà Indu', type:'Ma kiếm', owner:'Zepes Indu',
-    desc:'Ma kiếm được gia tộc Indu tự hào sở hữu, nhưng Anos nhận ra nó không phải bảo vật thật sự từ thời Thần Thoại như lời đồn thổi của phe hoàng tộc.' },
-  { name:'Quyền trượng Ma Vương', sub:'Vương trượng', type:'Ma cụ', owner:'Anos Voldigoad',
-    desc:'Quyền trượng chứa ma lực khổng lồ của Anos, có thể khuếch đại ma pháp quân đội Gyze và biến một đội học viên thành đội quân thực thụ trên chiến trường.' },
-  { name:'Nhẫn băng lá sen', sub:'Lotus Ice Ring', type:'Ma cụ', owner:'Misha Necron',
-    desc:'Chiếc nhẫn tăng cường ma pháp băng tới mức hơi lạnh của nó được ví như đóng băng cả bảy biển thành những phiến băng hình lá sen; Misha dùng nó dựng lâu đài băng trong chớp mắt.' },
-  { name:'Kiếm thép kim cương', sub:'Kiếm thủ công của Gusta', type:'Kiếm thường', owner:'Anos Voldigoad',
-    desc:'Thanh kiếm do cha nuôi Gusta tự tay rèn tặng Anos dự giải đấu ma kiếm. Không có ma lực đặc biệt, nhưng là minh chứng cho tình cảm gia đình mà Anos trân trọng hơn mọi bảo vật.' }
-];
-
-/* ===== Ma pháp (tự soạn) ===== */
-const MAGIC_CATS = { 'can-nguyen':'Căn nguyên', 'nguyen-to':'Nguyên tố', 'khoi-nguyen':'Khởi nguyên', 'dac-biet':'Đặc biệt' };
-const MAGICS = [
-  { name:'Ingall', cat:'can-nguyen', user:'Anos và nhiều người',
-    desc:'Ma pháp hồi sinh: đưa người vừa chết trở lại nếu căn nguyên còn nguyên vẹn, an toàn nhất trong vòng ba giây sau khi chết. Anos thậm chí dùng nó để tự hồi sinh chính mình.' },
-  { name:'Silica', cat:'can-nguyen', user:'Anos Voldigoad',
-    desc:'Ma pháp chuyển sinh vào tương lai. Người giỏi ma pháp căn nguyên có thể giữ nguyên ký ức và sức mạnh của kiếp trước — cách Anos trở lại sau 2.000 năm.' },
-  { name:'Zecht', cat:'can-nguyen', user:'Ma tộc nói chung',
-    desc:'Khế ước tuyệt đối: hai bên ký kết phải tuân thủ điều khoản, kẻ phá vỡ sẽ chịu hậu quả lên chính căn nguyên của mình. Thường dùng trong các thỏa thuận không thể nuốt lời.' },
-  { name:'Jio Graze', cat:'nguyen-to', user:'Anos, Sasha',
-    desc:'Ma pháp lửa cấp cao nhất trong hệ thống ma tộc: tạo ra một “mặt trời đen” thu nhỏ bắn về phía đối thủ. Thời hiện đại, hai mươi người hợp sức cũng chỉ đạt tỉ lệ thành công rất thấp, còn Anos thi triển một mình dễ như trở bàn tay.' },
-  { name:'Gresde', cat:'nguyen-to', user:'Sasha Necron',
-    desc:'Ma pháp lửa cấp cao, xếp trên nhiều phép lửa thông thường; là một trong những phép tấn công chủ lực của Sasha.' },
-  { name:'Jirasd', cat:'khoi-nguyen', user:'Anos Voldigoad',
-    desc:'Ma pháp khởi nguyên hệ sét: tích tụ sấm sét đen trên tay rồi phóng ra như cơn bão hủy diệt, có thể bao phủ cả cơ thể và đòn tấn công của người dùng.' },
-  { name:'Vebzud', cat:'khoi-nguyen', user:'Anos, Sasha',
-    desc:'Ma pháp khởi nguyên mượn sức mạnh hủy diệt cổ xưa, tạo vùng hủy diệt nuốt chửng mọi thứ trong phạm vi. Thời Thần Thoại gần như chỉ Anos dùng được; Sasha là ngoại lệ hiếm hoi của thời hiện đại.' },
-  { name:'Egil Grone Angdroa', cat:'khoi-nguyen', user:'Anos Voldigoad',
-    desc:'Một trong những ma pháp hủy diệt khủng khiếp nhất của Anos: ngọn lửa tận thế có thể thiêu rụi cả những thứ không thể cháy và biến thế giới thành tro bụi.' },
-  { name:'Gyze', cat:'dac-biet', user:'Anos Voldigoad',
-    desc:'Ma pháp quân đội do Anos sáng tạo: chia thuộc hạ thành bảy lớp vai trò (Vua, Hộ vệ, Pháp sư, Trị liệu, Triệu hồi, Kỵ sĩ, Pháp sư bộ tộc) và cộng hưởng sức mạnh cho cả đội. Đây là nền tảng của các trận đấu đồng đội trong phim.' },
-  { name:'Beno Ievun', cat:'dac-biet', user:'Anos + Militia',
-    desc:'Bức tường bốn giới ngăn cách ma giới, nhân giới, tinh linh giới và thần giới suốt 2.000 năm — công trình ma pháp vĩ đại nhất của Anos với sự hợp tác của Nữ thần Sáng tạo.' },
-  { name:'Gatom', cat:'dac-biet', user:'Ma tộc nói chung',
-    desc:'Ma pháp dịch chuyển do Anos phát minh cho ma tộc từ thời Thần Thoại, nay là phương tiện di chuyển phổ biến của giới quý tộc.' },
-  { name:'Dino Jixes', cat:'dac-biet', user:'Misha & Sasha',
-    desc:'Ma pháp hợp nhất căn nguyên: hai chị em Necron có thể hòa làm một tồn tại duy nhất với sức mạnh vượt trội, nhưng cái giá là một trong hai nhân cách có thể biến mất vĩnh viễn.' },
-  { name:'Ma nhãn Hủy diệt', cat:'dac-biet', user:'Sasha Necron, Anos',
-    desc:'Đôi mắt khiến mọi thứ trong tầm nhìn tự tan rã — từ vật chất, ma pháp cho tới khái niệm trừu tượng. Là biểu tượng sức mạnh của Sasha và một phần sức mạnh thật của Anos.' }
-];
-
-/* ===== Render nhân vật + lọc/tìm ===== */
-const charGrid = $('#charGrid'), charEmpty = $('#charEmpty'), charCount = $('#charCount');
-let charFilter = 'all', charQuery = '';
-
-function renderChars(){
-  const q = charQuery.trim().toLowerCase();
-  const list = CHARACTERS.filter(c =>
-    (charFilter === 'all' || c.group === charFilter) &&
-    (!q || (c.name + ' ' + c.role + ' ' + c.power + ' ' + c.weapon + ' ' + c.magic).toLowerCase().includes(q))
-  );
-  charGrid.innerHTML = list.map(c => {
-    const i = CHARACTERS.indexOf(c);
-    return `<button class="card char" data-i="${i}" aria-haspopup="dialog">
-      <div class="avatar" style="--c1:${c.c1};--c2:${c.c2}">${c.initial}</div>
-      <span class="tag purple">${GROUPS[c.group]}</span>
-      <h3>${c.name}</h3>
-      <p class="role">${c.role}</p>
-      <p>${c.desc.split('. ')[0]}.</p>
-      <ul class="meta-list">
-        <li><b>Năng lực:</b> ${c.power}</li>
-        <li><b>Vũ khí:</b> ${c.weapon}</li>
-      </ul>
-    </button>`;
-  }).join('');
-  charEmpty.hidden = list.length > 0;
-  charCount.textContent = `Hiển thị ${list.length} / ${CHARACTERS.length} nhân vật — bấm vào thẻ để xem chi tiết.`;
-  charGrid.querySelectorAll('.char').forEach(el =>
-    el.addEventListener('click', () => openChar(+el.dataset.i)));
-}
-$('#charSearch').addEventListener('input', e => { charQuery = e.target.value; renderChars(); });
-$('#charFilters').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-  $('#charFilters').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-  charFilter = b.dataset.f; renderChars();
-}));
-renderChars();
-
-/* Modal nhân vật */
-const modal = $('#charModal');
-function openChar(i){
-  const c = CHARACTERS[i];
-  const av = $('#modalAvatar');
-  av.textContent = c.initial;
-  av.style.setProperty('--c1', c.c1); av.style.setProperty('--c2', c.c2);
-  $('#modalGroup').textContent = GROUPS[c.group];
-  $('#modalName').textContent = c.name;
-  $('#modalRole').textContent = c.role;
-  $('#modalDesc').textContent = c.desc;
-  $('#modalPower').textContent = c.power;
-  $('#modalWeapon').textContent = c.weapon;
-  $('#modalMagic').textContent = c.magic;
-  $('#modalRel').textContent = c.rel;
-  modal.classList.add('open');
-  $('#modalClose').focus();
-}
-function closeChar(){ modal.classList.remove('open'); }
-$('#modalClose').addEventListener('click', closeChar);
-modal.addEventListener('click', e => { if (e.target === modal) closeChar(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeChar(); });
-
-/* ===== Render vũ khí ===== */
-$('#weaponBody').innerHTML = WEAPONS.map(w => `<tr>
-  <td><span class="name">${w.name}</span><br><span class="sub">${w.sub}</span></td>
-  <td>${w.type}</td>
-  <td class="owner">${w.owner}</td>
-  <td>${w.desc}</td>
-</tr>`).join('');
-
-/* ===== Render ma pháp + lọc/tìm ===== */
-const magicGrid = $('#magicGrid'), magicEmpty = $('#magicEmpty'), magicCount = $('#magicCount');
-let magicFilter = 'all', magicQuery = '';
-function renderMagic(){
-  const q = magicQuery.trim().toLowerCase();
-  const list = MAGICS.filter(m =>
-    (magicFilter === 'all' || m.cat === magicFilter) &&
-    (!q || (m.name + ' ' + m.user + ' ' + m.desc).toLowerCase().includes(q))
-  );
-  magicGrid.innerHTML = list.map(m => `<article class="card">
-    <span class="tag cyan">${MAGIC_CATS[m.cat]}</span>
-    <h3>${m.name}</h3>
-    <p class="role" style="color:var(--gold);font-size:13px;font-weight:700;margin:0 0 7px">Người dùng: ${m.user}</p>
-    <p>${m.desc}</p>
-  </article>`).join('');
-  magicEmpty.hidden = list.length > 0;
-  magicCount.textContent = `Hiển thị ${list.length} / ${MAGICS.length} ma pháp.`;
-}
-$('#magicSearch').addEventListener('input', e => { magicQuery = e.target.value; renderMagic(); });
-$('#magicFilters').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-  $('#magicFilters').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-  magicFilter = b.dataset.f; renderMagic();
-}));
-renderMagic();
 </script>
+
 </body>
 </html>
