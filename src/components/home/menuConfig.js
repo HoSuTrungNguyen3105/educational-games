@@ -1,6 +1,6 @@
 import {
   Bell, BookOpen, Briefcase, CalendarDays, Gamepad2, GraduationCap, Languages,
-  Layers, MessageCircle, NotebookPen, Search, ShipWheel, Sparkles,
+  Crown, Layers, MessageCircle, NotebookPen, Search, ShipWheel, Sparkles,
 } from "lucide-react";
 import { hasUserPermission } from "../../config/roles.js";
 import { IconFile } from "../ui";
@@ -24,6 +24,11 @@ const NAV_ITEMS = (userAuth) => ([
   { key: "tuyen-dung", icon: Briefcase, label: "Tuyển dụng", type: "path", path: "/tuyen-dung", show: hasUserPermission(userAuth?.user, "tuyen-dung") },
   { key: "itinerary", icon: CalendarDays, label: "Lịch trình", type: "href", href: `${import.meta.env.BASE_URL}solenlichtrinh.html`, show: true },
   { key: "notes", icon: NotebookPen, label: "Ghi chú", type: "path", path: "/ghi-chu", show: true },
+  // Trang giới thiệu Maou Gakuin (visualizations/maougakuin/home_mgk.html):
+  // chỉ tài khoản có quyền maou_gakuin_home.view mới thấy mục này; mở qua
+  // BFF proxy (cookie phiên → Bearer) để server chốt quyền khi phục vụ file,
+  // thiếu quyền server trả 403 — không phục vụ tĩnh công khai.
+  { key: "maou-gakuin", icon: Crown, label: "Maou Gakuin", type: "href", href: `${import.meta.env.BASE_URL}api/maou-gakuin/home_mgk.html`, show: hasUserPermission(userAuth?.user, "maou_gakuin_home.view") },
 ]);
 
 // Nhóm + màu pastel cho modal Menu (Nguyên giao 20/12/2026: chia 2 bên,
@@ -40,7 +45,7 @@ const NAV_ITEMS = (userAuth) => ([
 // /school-mission — không còn mục nào chỉ cuộn xuống section ở home.
 const MENU_GROUPS = [
   { key: "learn", label: "Học tập", color: "#2563EB", keys: ["lessons", "assignment", "question-sets", "english-b1", "schedule", "itinerary", "reminders", "notes"] },
-  { key: "play", label: "Vui chơi & cộng đồng", color: "#DB2777", keys: ["games", "offline", "rpg", "spin", "friends", "chat", "tuyen-dung"] },
+  { key: "play", label: "Vui chơi & cộng đồng", color: "#DB2777", keys: ["games", "offline", "rpg", "spin", "friends", "chat", "tuyen-dung", "maou-gakuin"] },
 ];
 export const MENU_TINTS = {
   lessons: ["#DBEAFE", "#2563EB"], assignment: ["#E0E7FF", "#4F46E5"],
@@ -54,7 +59,7 @@ export const MENU_TINTS = {
   store: ["#FEF3C7", "#F59E0B"], leaderboard: ["#FEF3C7", "#D97706"],
   friends: ["#DBEAFE", "#2563EB"], chat: ["#E0E7FF", "#4F46E5"],
   profile: ["#FCE7F3", "#DB2777"], notes: ["#FEF9C3", "#A16207"],
-  "tuyen-dung": ["#E2E8F0", "#475569"],
+  "tuyen-dung": ["#E2E8F0", "#475569"], "maou-gakuin": ["#EDE9FE", "#6D28D9"],
 };
 
 export function buildMenuGroups(userAuth) {

@@ -205,6 +205,9 @@ const RULES = [
   // Trang Anime Theme Studio: chỉ admin có anime_theme.view (route còn
   // chốt requireRoles("admin") — giáo viên được cấp quyền này vẫn bị chặn).
   { re: /^\/anime-theme(\/|$)/, perms: ["anime_theme.view"] },
+  // Trang giới thiệu Maou Gakuin ở home: chỉ tài khoản có quyền
+  // maou_gakuin_home.view (admin mặc định có) mới được server phục vụ file.
+  { re: /^\/maou-gakuin(\/|$)/, perms: ["maou_gakuin_home.view"] },
 ];
 
 function needFor(method, path) {
