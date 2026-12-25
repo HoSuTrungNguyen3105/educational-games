@@ -838,16 +838,17 @@ export function GamesSection({ vm }) {
 }
 
 
-/** Đổi mật khẩu cho học sinh — trước đây chỉ phụ huynh có (ParentDashboard),
- *  học sinh muốn đổi phải nhờ giáo viên/admin đặt lại. Dùng chung endpoint
- *  authService.changePassword, kiểm tra mật khẩu hiện tại ở server. */
-export function ChangePasswordCard() {
+/** Đổi mật khẩu — dùng chung cho học sinh (mặc định, giao diện hồ sơ Bé) và
+ *  phụ huynh (variant="parent", giao diện thẻ trắng kiểu admin). Dùng chung
+ *  endpoint authService.changePassword, kiểm tra mật khẩu hiện tại ở server. */
+export function ChangePasswordCard({ variant = "student", onSuccess }) {
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [next2, setNext2] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+  const isParent = variant === "parent";
 
   async function submit(e) {
     e.preventDefault();
@@ -860,6 +861,7 @@ export function ChangePasswordCard() {
       await authService.changePassword(current, next);
       setCurrent(""); setNext(""); setNext2("");
       setDone(true);
+      onSuccess?.();
     } catch (err) {
       setError(err.message || "Đổi mật khẩu thất bại, vui lòng thử lại.");
     } finally {
@@ -867,25 +869,46 @@ export function ChangePasswordCard() {
     }
   }
 
-  const inputCls = "w-full rounded-xl px-3.5 py-2.5 text-sm text-ink outline-none focus:ring-2";
-  const inputStyle = { background: "var(--bg)", border: "1px solid var(--line)" };
+  const inputCls = isParent
+    ? "w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white text-[15px] outline-none focus:border-[#3B82F6] focus:ring-2 focus:ring-[#DBEAFE] transition"
+    : "w-full rounded-xl px-3.5 py-2.5 text-sm text-ink outline-none focus:ring-2";
+  const inputStyle = isParent ? undefined : { background: "var(--bg)", border: "1px solid var(--line)" };
   return (
-    <form onSubmit={submit} className="rounded-2xl p-4 shadow-sm space-y-3" style={{ background: "var(--card)", border: "1px solid var(--line)" }}>
-      <div className="flex items-center gap-2">
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg" style={{ background: "var(--accent-bg)" }}>
-          <KeyRound className="w-4 h-4" style={{ color: "var(--accent)" }} />
-        </span>
-        <div>
-          <h3 className="font-display text-sm text-ink">Đổi mật khẩu</h3>
-          <p className="text-[11px] text-ink/40">Đổi mật khẩu đăng nhập của bé</p>
+    <form
+      onSubmit={submit}
+      className={isParent
+        ? "bg-white rounded-[16px] border border-[#E8EDF3] shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-10px_rgba(0,0,0,0.12)] p-5 space-y-3"
+        : "rounded-2xl p-4 shadow-sm space-y-3"}
+      style={isParent ? undefined : { background: "var(--card)", border: "1px solid var(--line)" }}
+    >
+      {isParent ? (
+        <h2 className="font-bold text-[#1E293B] flex items-center gap-2">
+          <KeyRound className="w-4 h-4 text-[#3B82F6]" /> Đổi mật khẩu
+        </h2>
+      ) : (
+        <div className="flex items-center gap-2">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg" style={{ background: "var(--accent-bg)" }}>
+            <KeyRound className="w-4 h-4" style={{ color: "var(--accent)" }} />
+          </span>
+          <div>
+            <h3 className="font-display text-sm text-ink">Đổi mật khẩu</h3>
+            <p className="text-[11px] text-ink/40">Đổi mật khẩu đăng nhập của bé</p>
+          </div>
         </div>
-      </div>
+      )}
       <input type="password" value={current} onChange={(e) => setCurrent(e.target.value)} placeholder="Mật khẩu hiện tại" className={inputCls} style={inputStyle} autoComplete="current-password" required />
       <input type="password" value={next} onChange={(e) => setNext(e.target.value)} placeholder="Mật khẩu mới (ít nhất 6 ký tự)" className={inputCls} style={inputStyle} autoComplete="new-password" required />
       <input type="password" value={next2} onChange={(e) => setNext2(e.target.value)} placeholder="Nhập lại mật khẩu mới" className={inputCls} style={inputStyle} autoComplete="new-password" required />
       {error && <p className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold">{error}</p>}
       {done && <p className="px-3 py-2 rounded-xl bg-green-50 border border-green-200 text-green-700 text-xs font-semibold">Đã đổi mật khẩu thành công.</p>}
-      <button type="submit" disabled={busy} className="w-full rounded-xl py-2.5 text-sm font-bold text-white transition hover:opacity-90 active:scale-[0.98] disabled:opacity-60" style={{ background: "var(--accent)" }}>
+      <button
+        type="submit"
+        disabled={busy}
+        className={isParent
+          ? "w-full flex items-center justify-center gap-1.5 px-5 py-3 bg-[#3B82F6] text-white text-sm font-bold rounded-full hover:bg-[#2563EB] transition-colors disabled:opacity-60"
+          : "w-full rounded-xl py-2.5 text-sm font-bold text-white transition hover:opacity-90 active:scale-[0.98] disabled:opacity-60"}
+        style={isParent ? undefined : { background: "var(--accent)" }}
+      >
         {busy ? "Đang đổi..." : "Đổi mật khẩu"}
       </button>
     </form>
