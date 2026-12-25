@@ -16,14 +16,13 @@ import { useRangePager } from '../../hooks/useRangePager.js';
 // (không truyền range/bộ lọc) giữ nguyên hành vi.
 const PER_PAGE = 10;
 
-// Form sửa lớp: KHÔNG cho sửa `code` — mã lớp là khoá để học sinh tham gia
-// lớp (route /join tra lớp theo code), sửa mã sẽ làm mã cũ đang phát cho học
-// sinh mất hiệu lực. Field code chỉ hiện read-only để đối chiếu; payload gửi
-// lên cũng không kèm code. (Form TẠO lớp vẫn nhập code như cũ — đó là lúc
-// đặt mã lần đầu, khác với sửa.)
+// Form sửa lớp: admin sửa được mã lớp (backend kiểm trùng + chỉ admin đổi
+// mã). Tham chiếu nội bộ dùng classId nên học sinh/giáo viên giữ nguyên;
+// đổi mã chỉ làm mã cũ dùng để tham gia lớp hết hiệu lực, nên client hỏi
+// xác nhận riêng khi mã thay đổi trước khi gửi.
 const EDIT_FIELDS = [
-  { name: 'name', label: 'Tên lớp', placeholder: 'VD: 10A1' },
-  { name: 'code', label: 'Mã lớp (không sửa được)', disabled: true },
+  { name: 'name', label: 'Tên lớp', placeholder: 'VD: 2A5' },
+  { name: 'code', label: 'Mã lớp (đổi mã thì mã cũ hết hiệu lực)', placeholder: 'VD: 2A5' },
   { name: 'schoolYear', label: 'Năm học', placeholder: 'VD: 2025-2026' },
   {
     name: 'status', label: 'Trạng thái', type: 'select',
@@ -34,7 +33,8 @@ const EDIT_FIELDS = [
   },
 ];
 
-export default function ClassManagement({ showToast } = {}) {
+export default function ClassManagement({ user, showToast } = {}) {
+  const isAdmin = user?.role === 'admin';
   const [classes, setClasses] = useState(null);
   const [total, setTotal] = useState(0);
   const [error, setError] = useState(null);
@@ -126,15 +126,13 @@ export default function ClassManagement({ showToast } = {}) {
 
   const setEditField = (name, value) => setEditForm(prev => ({ ...prev, [name]: value }));
 
-  async function handleEditSubmit() {
-    if (!editingCls) return;
-    if (!editForm.name.trim()) { setEditError('Vui lòng nhập tên lớp'); return; }
+  async function saveEdit() {
     setEditError('');
     setEditSaving(true);
     try {
-      // Chỉ gửi field được sửa — tuyệt đối không gửi code (xem EDIT_FIELDS).
       await classService.update(editingCls.id, {
         name: editForm.name.trim(),
+        code: editForm.code.trim().toUpperCase(),
         schoolYear: editForm.schoolYear.trim(),
         status: editForm.status,
       });
@@ -143,6 +141,25 @@ export default function ClassManagement({ showToast } = {}) {
       await loadClasses();
     } catch (err) { setEditError(err.message || 'Lỗi cập nhật lớp'); }
     finally { setEditSaving(false); }
+  }
+
+  function handleEditSubmit() {
+    if (!editingCls) return;
+    if (!editForm.name.trim()) { setEditError('Vui lòng nhập tên lớp'); return; }
+    const nextCode = editForm.code.trim().toUpperCase();
+    if (!/^[A-Z0-9][A-Z0-9_-]{1,19}$/.test(nextCode)) {
+      setEditError('Mã lớp phải gồm 2–20 ký tự chữ/số, dấu gạch ngang hoặc gạch dưới');
+      return;
+    }
+    if (nextCode !== String(editingCls.code || '').trim().toUpperCase()) {
+      askConfirm({
+        title: 'Đổi mã lớp',
+        message: `Đổi mã lớp ${editingCls.name} từ “${editingCls.code}” thành “${nextCode}”? Học sinh và giáo viên trong lớp giữ nguyên, nhưng mã cũ sẽ không dùng để tham gia lớp được nữa.`,
+        onConfirm: saveEdit,
+      });
+      return;
+    }
+    saveEdit();
   }
 
   // Đặt lại mật khẩu theo lớp (Nguyên yêu cầu 18/12/2026): modal chọn chế
@@ -289,12 +306,12 @@ export default function ClassManagement({ showToast } = {}) {
             <div>
               <label className="block text-sm font-body text-ink/60 mb-1">Tên lớp</label>
               <input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })}
-                className={inputCls} placeholder="VD: 10A1" required />
+                className={inputCls} placeholder="VD: 2A5" required />
             </div>
             <div>
-              <label className="block text-sm font-body text-ink/60 mb-1">Mã lớp (6 chữ số)</label>
+              <label className="block text-sm font-body text-ink/60 mb-1">Mã lớp</label>
               <input value={form.code} onChange={e => setForm({ ...form, code: e.target.value })}
-                className={inputCls} placeholder="VD: 123456" required />
+                className={inputCls} placeholder="VD: 2A5" required />
             </div>
             <div>
               <label className="block text-sm font-body text-ink/60 mb-1">Năm học</label>
@@ -427,7 +444,7 @@ export default function ClassManagement({ showToast } = {}) {
       <FormModal
         open={!!editingCls}
         title="lớp"
-        fields={EDIT_FIELDS}
+        fields={EDIT_FIELDS.map((field) => field.name === 'code' && !isAdmin ? { ...field, label: 'Mã lớp (chỉ quản trị viên sửa được)', disabled: true } : field)}
         values={editForm}
         onChange={setEditField}
         onSubmit={handleEditSubmit}
@@ -450,12 +467,12 @@ export default function ClassManagement({ showToast } = {}) {
               <div>
                 <label className="block text-sm font-body text-ink/60 mb-1">Tên lớp mới</label>
                 <input value={promoteForm.name} onChange={(e) => setPromoteForm({ ...promoteForm, name: e.target.value })}
-                  className={inputCls} placeholder="VD: 12N2" />
+                  className={inputCls} placeholder="VD: 3N2" />
               </div>
               <div>
                 <label className="block text-sm font-body text-ink/60 mb-1">Mã lớp mới</label>
                 <input value={promoteForm.code} onChange={(e) => setPromoteForm({ ...promoteForm, code: e.target.value })}
-                  className={inputCls} placeholder="VD: 12N2" />
+                  className={inputCls} placeholder="VD: 3N2" />
               </div>
               <div>
                 <label className="block text-sm font-body text-ink/60 mb-1">Năm học mới</label>
@@ -516,7 +533,7 @@ export default function ClassManagement({ showToast } = {}) {
                   <input
                     value={resetPassword}
                     onChange={(e) => { setResetPassword(e.target.value); setResetError(''); }}
-                    placeholder="Mật khẩu chung (ít nhất 6 ký tự), vd: lop11n2"
+                    placeholder="Mật khẩu chung (ít nhất 6 ký tự), vd: lop3n2"
                     className={inputCls}
                     autoFocus
                   />

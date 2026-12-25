@@ -303,7 +303,7 @@ router.post("/seed-students", requireRoles("admin"), async (req, res) => {
 
 // Dọn dữ liệu mẫu của bản seed đầu: xoá 5 lớp mẫu (MAU1A–MAU5A) + 25 học
 // sinh hsmau01–hsmau25 đang không ở lớp thật. Chỉ admin; không đụng user
-// cũ và học sinh ở 3 lớp hiện tại (11N2/12A1/10a5). Nút "Xóa lớp mẫu +
+// cũ và học sinh ở 3 lớp hiện tại (3N2/4A1/2A5). Nút "Xóa lớp mẫu +
 // học sinh mẫu" ở trang Người dùng. Trả { deletedStudents, deletedClasses,
 // unassigned, kept }.
 router.post("/cleanup-sample-students", requireRoles("admin"), async (req, res) => {
