@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アノス様人気投票 | SPECIAL | TVアニメ「魔王学院の不適合者 Ⅱ」公式サイト</title>
+<meta name="description" content="TVアニメ「魔王学院の不適合者Ⅱ」2ndクール《選定審判編》2024年4月12日（金）より順次放送開始！">
+<meta property="og:title" content="アノス様人気投票">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://maohgakuin.com/ogp.jpg?ver6">
+<style>
+  :root {
+    --bg: #14101f;
+    --panel: #1f1830;
+    --text: #f3eefb;
+    --muted: #b9aed0;
+    --gold: #e2b95a;
+    --line: #3a2f55;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+    line-height: 1.8;
+  }
+  img { max-width: 100%; height: auto; display: block; }
+  a { color: inherit; }
+
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+
+  /* Heading */
+  body { background: #000; }
+  .mv { position: relative; width: 100%; overflow: hidden; background: #000; }
+  .mv-rows { display: flex; flex-direction: column; }
+  .mv-row { display: flex; width: max-content; height: clamp(90px, 11.8vw, 225px); animation: slide-left 60s linear infinite; }
+  .mv-row.rev { animation-name: slide-right; animation-duration: 70s; }
+  .mv-row:nth-child(2) { animation-duration: 80s; }
+  .mv-row div { flex: none; width: clamp(150px, 20vw, 400px); height: 100%; background-size: cover; background-position: center; filter: brightness(.5) saturate(.9); }
+  @keyframes slide-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @keyframes slide-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+  @media (prefers-reduced-motion: reduce) { .mv-row { animation: none; } }
+  .mv-shade { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(20,0,40,.15) 0%, rgba(0,0,0,.55) 100%); }
+  .mv-title { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #fff; }
+  .mv-title h1 { margin: 0; font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif; font-weight: 900; font-size: clamp(30px, 6.6vw, 128px); line-height: 1.1; letter-spacing: .02em; text-shadow: 0 0 .25em #b43cff, 0 0 .6em #7a1fd1, 0 .04em .1em rgba(0,0,0,.6); }
+  .mv-title h1 .box { display: inline-block; background: #fff; color: #3a1070; padding: 0 .08em; margin: 0 .04em; text-shadow: none; }
+  .mv-title .result { margin-top: clamp(8px, 1.8vw, 36px); display: flex; align-items: center; gap: .4em; font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif; font-weight: 900; font-size: clamp(20px, 4vw, 76px); text-shadow: 0 0 .3em #e0309a, 0 0 .7em #a0207a; }
+  .mv-title .result::before, .mv-title .result::after { content: "❦"; font-size: .7em; color: #fff; }
+  .intro { background: #000 url("https://maohgakuin.com/special/anos/assets/img/element/element_03.jpg") center / cover; position: relative; text-align: center; padding: 72px 20px 56px; }
+  .intro::before { content: ""; position: absolute; inset: 0; background: linear-gradient(#000 0%, rgba(8,6,24,.92) 100%); }
+  .intro p { position: relative; margin: 0; font-size: clamp(14px, 2.4vw, 20px); line-height: 2; }
+
+  /* Top 3 */
+  .top3 { display: grid; gap: 40px; padding: 24px 0 48px; }
+  .top3 article { background: var(--panel); border: 1px solid var(--line); padding: 24px; text-align: center; }
+  .top3 .rank { max-width: 220px; margin: 0 auto 16px; }
+  .top3 .photo { margin: 0 auto 16px; width: 100%; }
+  .top3 .caption { max-width: 100%; margin: 0 auto; }
+  .top3 .photo img, .element img { width: 100%; }
+
+  /* 4th – 10th */
+  .others { list-style: none; margin: 0; padding: 0 0 48px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+  .others li { background: var(--panel); border: 1px solid var(--line); padding: 16px; }
+  .others .rank-label { display: inline-block; margin-bottom: 8px; font-weight: 700; color: var(--gold); font-size: 18px; }
+  .others .element { margin-bottom: 10px; }
+  .others .name { margin: 0; font-size: 15px; }
+
+  /* Comments */
+  .comments { padding: 0 0 48px; }
+  .comments h2 { font-size: 22px; border-bottom: 2px solid var(--gold); padding-bottom: 8px; margin: 0 0 20px; }
+  .comments ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .comments li { background: var(--panel); border-left: 4px solid var(--gold); padding: 12px 16px; font-size: 15px; }
+
+  /* Banner */
+  .banner { text-align: center; padding-bottom: 40px; }
+  .banner a { display: inline-block; max-width: 640px; }
+
+  /* Share + footer */
+  .share { display: flex; justify-content: center; align-items: center; gap: 16px; padding: 24px 0; border-top: 1px solid var(--line); list-style: none; margin: 0; }
+  .share .label { font-weight: 700; letter-spacing: .1em; }
+  .share a { display: inline-block; padding: 6px 14px; border: 1px solid var(--muted); border-radius: 999px; text-decoration: none; font-size: 13px; }
+  footer { text-align: center; padding: 24px 0 48px; color: var(--muted); font-size: 13px; }
+  footer ul { list-style: none; margin: 0 0 20px; padding: 0; display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; }
+  footer a { text-decoration: none; }
+
+  @media (max-width: 600px) {
+    .others { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Main visual -->
+<section class="mv">
+  <div class="mv-rows" aria-hidden="true">
+    <div class="mv-row"><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_01.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_02.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_06.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_05.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_04.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_10.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_07.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_08.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_01.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_02.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_06.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_05.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_04.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_10.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_07.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_08.jpg)"></div></div>
+    <div class="mv-row rev"><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_10.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_07.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_08.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_09.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_05.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_03.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_01.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_02.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_10.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_07.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_08.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_09.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_05.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_03.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_01.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_02.jpg)"></div></div>
+    <div class="mv-row"><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_03.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_04.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_08.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_06.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_10.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_09.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_02.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_05.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_03.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_04.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_08.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_06.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_10.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_09.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_02.jpg)"></div><div style="background-image:url(https://maohgakuin.com/special/anos/assets/img/element/element_05.jpg)"></div></div>
+  </div>
+  <div class="mv-shade"></div>
+  <div class="mv-title">
+    <h1>アノス様人気<span class="box">投</span>票</h1>
+    <div class="result">結果発表</div>
+  </div>
+</section>
+
+<section class="intro">
+  <p>
+    《選定審判編》後半戦突入記念『アノス様人気投票』結果発表！<br>
+    あなたのお気に入りのアノス様は何位でしたか？<br>
+    たくさんの投票ありがとうございました！
+  </p>
+</section>
+
+<main class="wrap">
+
+  <!-- Top 3 -->
+  <section class="top3">
+    <article>
+      <img class="rank" src="https://maohgakuin.com/special/anos/assets/img/rank_1st.png" alt="第1位">
+      <div class="photo"><img src="https://maohgakuin.com/special/anos/assets/img/element/element_01.jpg" alt=""></div>
+      <img class="caption" src="https://maohgakuin.com/special/anos/assets/img/txt_1st.png" alt="優しい表情のアノス様">
+    </article>
+
+    <article>
+      <img class="rank" src="https://maohgakuin.com/special/anos/assets/img/rank_2nd.png" alt="第2位">
+      <div class="photo"><img src="https://maohgakuin.com/special/anos/assets/img/element/element_02.jpg" alt=""></div>
+      <img class="caption" src="https://maohgakuin.com/special/anos/assets/img/txt_2nd.png" alt="《暴虐の魔王》アノス・ヴォルディゴード">
+    </article>
+
+    <article>
+      <img class="rank" src="https://maohgakuin.com/special/anos/assets/img/rank_3rd.png" alt="第3位">
+      <div class="photo"><img src="https://maohgakuin.com/special/anos/assets/img/element/element_03.jpg" alt=""></div>
+      <img class="caption" src="https://maohgakuin.com/special/anos/assets/img/txt_3rd.png" alt="至高水着（ビ・キニ）を着用するアノス様">
+    </article>
+  </section>
+
+  <!-- 4th – 10th -->
+  <ul class="others">
+    <li>
+      <span class="rank-label">第4位</span>
+      <div class="element"><img src="https://maohgakuin.com/special/anos/assets/img/element/element_04.jpg" alt=""></div>
+      <p class="name">魔法を撃つアノス様</p>
+    </li>
+    <li>
+      <span class="rank-label">第5位</span>
+      <div class="element"><img src="https://maohgakuin.com/special/anos/assets/img/element/element_05.jpg" alt=""></div>
+      <p class="name">頭を撫でられるアノス様</p>
+    </li>
+    <li>
+      <span class="rank-label">第6位</span>
+      <div class="element"><img src="https://maohgakuin.com/special/anos/assets/img/element/element_06.jpg" alt=""></div>
+      <p class="name">お姫様抱っこをするアノス様</p>
+    </li>
+    <li>
+      <span class="rank-label">第7位</span>
+      <div class="element"><img src="https://maohgakuin.com/special/anos/assets/img/element/element_07.jpg" alt=""></div>
+      <p class="name">キノコグラタンを食べるアノス様</p>
+    </li>
+    <li>
+      <span class="rank-label">第8位</span>
+      <div class="element"><img src="https://maohgakuin.com/special/anos/assets/img/element/element_08.jpg" alt=""></div>
+      <p class="name">パンをくわえるアノシュ君</p>
+    </li>
+    <li>
+      <span class="rank-label">第9位</span>
+      <div class="element"><img src="https://maohgakuin.com/special/anos/assets/img/element/element_09.jpg" alt=""></div>
+      <p class="name">キスをするアノス様</p>
+    </li>
+    <li>
+      <span class="rank-label">第10位</span>
+      <div class="element"><img src="https://maohgakuin.com/special/anos/assets/img/element/element_10.jpg" alt=""></div>
+      <p class="name">アノシュ君</p>
+    </li>
+  </ul>
+
+  <!-- Comments -->
+  <section class="comments">
+    <h2>コメント</h2>
+    <ul>
+      <li>どれもかっこよすぎてパないです</li>
+      <li>全部好きです！！いつもたくさんの供給ありがとうございます</li>
+      <li>どのアノスくんもかっこいいし、可愛いです</li>
+      <li>御尊顔が美しい。そしてかっこいい。優しさを兼ね備えた魔王。素晴らしいです。</li>
+      <li>平和を堪能するアノスさまもかっこよく魔法を撃つアノスさまも良いものですね</li>
+      <li>かっこいいアノス様も好きだけど優しいアノス様が大好きです！優しい世界で幸せに暮らすアノス様を見るのがとても好きです！ずっと大好きです！</li>
+      <li>どんな力や理も全て超えていく最強の魔王さま！！！強く優しくかっこいいアノス様が大好きだ！</li>
+      <li>最強魔王様のこんな姿が見られるなんて！</li>
+      <li>時々見せるいつもと違う表情にキュンってしちゃう！</li>
+      <li>どのアノス様も素晴らしいです！</li>
+      <li>敵味方どちらに対しても暴虐さと優しさを見せるアノス様が好きです！</li>
+      <li>まじ、暴虐☆</li>
+    </ul>
+  </section>
+
+  <!-- Banner -->
+  <div class="banner">
+    <a href="https://maohgakuin.com/"><img src="https://maohgakuin.com/special/anos/assets/img/banner.jpg" alt="公式サイト"></a>
+  </div>
+
+</main>
+
+<!-- Share -->
+<ul class="share">
+  <li class="label">SHARE</li>
+  <li><a href="https://twitter.com/intent/tweet?text=TV%E3%82%A2%E3%83%8B%E3%83%A1%E3%80%8C%E9%AD%94%E7%8E%8B%E5%AD%A6%E9%99%A2%E3%81%AE%E4%B8%8D%E9%81%A9%E5%90%88%E8%80%85%E2%85%A1%E3%80%8D&url=https://maohgakuin.com/" target="_blank" rel="noopener">X</a></li>
+  <li><a href="https://www.facebook.com/sharer.php?u=https://maohgakuin.com/" target="_blank" rel="noopener">Facebook</a></li>
+  <li><a href="https://social-plugins.line.me/lineit/share?url=https://maohgakuin.com/" target="_blank" rel="noopener">LINE</a></li>
+</ul>
+
+<!-- Footer -->
+<footer>
+  <ul>
+    <li><a href="https://www.aniplex.co.jp/support/user.html">CONTACT</a></li>
+    <li><a href="https://www.aniplex.co.jp/help/privacy.html">PRIVACY POLICY</a></li>
+    <li><a href="https://www.aniplex.co.jp/">ANIPLEX</a></li>
+  </ul>
+  <p>このホームページに掲載されている<br>著作物の無断利用を禁じます。</p>
+  <p>©2023 秋/KADOKAWA/Demon King AcademyⅡ</p>
+</footer>
+
+</body>
+</html>

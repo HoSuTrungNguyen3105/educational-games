@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TVアニメ「トモダチゲーム」公式サイト</title>
+<meta name="description" content="TVアニメ「トモダチゲーム」日本テレビ他にて2022年4月5日(火)深夜放送開始">
+<meta name="theme-color" content="#003c5f">
+<meta property="og:image" content="https://tomodachi-anime.com/ogp.png">
+<style>
+  :root { --navy:#0a4a72; --deep:#062d47; --red:#d1101e; --yellow:#ffe14a; --cyan:#3fd0ff; --paper:#f4fbff; --ink:#0b2433; --side:clamp(300px,29vw,560px); }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--deep); color:#fff; font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif; line-height:1.8; overflow-x:hidden; }
+  img { max-width:100%; height:auto; display:block; }
+  a { color:inherit; text-decoration:none; }
+  ul { list-style:none; margin:0; padding:0; }
+  .wrap { max-width:1000px; margin:0 auto; padding:0 28px; }
+
+  /* Loader */
+  #loader { position:fixed; inset:0; z-index:200; background:var(--red); display:grid; place-items:center; transition:transform .9s cubic-bezier(.77,0,.18,1); }
+  #loader.hide { transform:translateY(-100%); }
+  #loader div { text-align:center; letter-spacing:.35em; font-weight:900; }
+  #loader img { width:120px; margin:0 auto 12px; animation:bob .6s ease-in-out infinite alternate; }
+  @keyframes bob { to { transform:translateY(-14px) rotate(4deg); } }
+
+  /* Layout */
+  .layout { display:grid; grid-template-columns:var(--side) 1fr; }
+  .side { position:sticky; top:0; height:100vh; overflow-y:auto; scrollbar-width:none; z-index:20; display:flex; flex-direction:column;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 2px, transparent 2px 5px),
+      radial-gradient(circle at 20% 10%, #0f6396, #083e63 70%); }
+  .side::-webkit-scrollbar { display:none; }
+  .side .logo { padding:clamp(18px,3vh,36px) clamp(18px,3vw,50px) clamp(14px,2.5vh,28px); }
+  .side .logo img { width:100%; filter:brightness(0) saturate(100%) invert(14%) sepia(97%) saturate(6500%) hue-rotate(352deg) brightness(95%); }
+  .side .onair { background:var(--red); padding:10px 8px; }
+  .side .onair img { width:100%; }
+  .side nav { padding:clamp(16px,3vh,40px) 16px 12px; }
+  .side nav ul { display:grid; grid-template-columns:1fr 1fr; gap:clamp(8px,1.6vh,18px) 8px; justify-items:center; align-items:center; }
+  .side nav li a { display:block; padding:6px 10px; position:relative; transition:transform .25s; }
+  .side nav li a img { height:clamp(16px,2.3vh,24px); width:auto; opacity:.95; }
+  .side nav li a::after { content:""; position:absolute; left:10px; right:10px; bottom:0; height:2px; background:var(--yellow); transform:scaleX(0); transform-origin:left; transition:transform .3s; }
+  .side nav li a:hover::after { transform:scaleX(1); }
+  .side nav li a:hover { transform:translateY(-2px); }
+  .side .sns { display:flex; justify-content:center; gap:36px; padding:6px 0 clamp(14px,2.5vh,26px); }
+  .side .sns a { font-weight:900; font-size:15px; width:44px; height:44px; display:grid; place-items:center; border:2px solid #fff; border-radius:50%; transition:.25s; }
+  .side .sns a:hover { background:#fff; color:var(--navy); transform:rotate(-8deg) scale(1.08); }
+  .side .bnrs { margin-top:auto; }
+  .side .bnrs a { display:block; overflow:hidden; }
+  .side .bnrs img { width:100%; transition:transform .5s; }
+  .side .bnrs a:hover img { transform:scale(1.06); }
+
+  /* Mobile bar */
+  .mbar { display:none; position:fixed; top:0; left:0; right:0; z-index:60; background:rgba(6,45,71,.94); padding:8px 16px; align-items:center; justify-content:space-between; }
+  .mbar img { height:30px; width:auto; }
+  .burger { background:none; border:2px solid #fff; color:#fff; font-weight:700; padding:4px 12px; border-radius:4px; letter-spacing:.1em; }
+  @media (max-width:900px) {
+    .layout { display:block; }
+    .mbar { display:flex; }
+    .side { position:fixed; inset:0; height:100vh; transform:translateX(-100%); transition:transform .4s; z-index:55; padding-top:50px; }
+    .side.open { transform:none; }
+  }
+
+  /* Key visual */
+  .kv { position:relative; height:100vh; min-height:560px; overflow:hidden; background:linear-gradient(180deg,#5ab4ee 0%,#9bd5f7 45%,#dff1fb 70%,#b9c8cf 100%); }
+  .kv .sun { position:absolute; inset:-20% -10% auto auto; width:70%; aspect-ratio:1; background:radial-gradient(circle, rgba(255,255,255,.85), transparent 65%); transform:translateY(calc(var(--sy,0) * .2px)); }
+  .kv .bld { position:absolute; bottom:0; right:0; width:62%; height:68%; background:
+      linear-gradient(90deg,transparent 0 6%, #8fa9bd 6% 7%, transparent 7% 100%),
+      repeating-linear-gradient(0deg,#b5cbdb 0 18px,#9db6c9 18px 20px),
+      #b5cbdb; clip-path:polygon(18% 18%,100% 0,100% 100%,0 100%,0 40%); opacity:.9; transform:translateY(calc(var(--sy,0) * .08px)); }
+  .kv .vtext { position:absolute; top:7%; left:6%; writing-mode:vertical-rl; display:flex; gap:clamp(18px,3vw,56px); font-size:clamp(30px,4.6vw,86px); font-weight:900; line-height:1.15; color:#0a0a0a; text-shadow:0 0 6px #fff, 0 0 14px #fff; z-index:3; }
+  .kv .vtext p { margin:0; display:flex; }
+  .kv .vtext span { display:inline-block; opacity:0; transform:translateY(-40px); animation:drop .7s cubic-bezier(.2,.9,.3,1.3) forwards; animation-delay:calc(1.1s + var(--i) * .07s); }
+  @keyframes drop { to { opacity:1; transform:none; } }
+  .kv .chars { position:absolute; right:0; bottom:0; width:min(78%,900px); display:flex; align-items:flex-end; justify-content:flex-end; z-index:2; transform:translateY(calc(var(--sy,0) * -.12px)); }
+  .kv .chars img { width:50%; max-height:88vh; object-fit:contain; object-position:bottom; filter:drop-shadow(0 10px 18px rgba(0,0,0,.3)); opacity:0; animation:rise 1s cubic-bezier(.2,.8,.2,1) forwards; }
+  .kv .chars img:nth-child(1) { animation-delay:1.5s; transform:translateY(80px); }
+  .kv .chars img:nth-child(2) { animation-delay:1.8s; transform:translateY(80px); }
+  @keyframes rise { to { opacity:1; transform:none; } }
+  .kv .pv { position:absolute; left:6%; bottom:6%; z-index:4; border:3px solid #fff; width:min(300px,38%); box-shadow:6px 6px 0 var(--red); transition:transform .3s; }
+  .kv .pv:hover { transform:translate(-3px,-3px); }
+  .kv .pv .play { position:absolute; inset:0; margin:auto; width:56px; }
+  .kv .scroll { position:absolute; right:24px; bottom:18px; z-index:5; writing-mode:vertical-rl; font-size:12px; letter-spacing:.3em; color:#fff; text-shadow:0 0 4px #000; padding-bottom:50px; }
+  .kv .scroll::after { content:""; position:absolute; bottom:0; left:50%; width:2px; height:44px; background:#fff; transform-origin:top; animation:line 1.6s ease-in-out infinite; }
+  @keyframes line { 0% { transform:scaleY(0); } 60% { transform:scaleY(1); } 100% { transform:scaleY(1); opacity:0; } }
+  @media (max-width:900px) { .kv { margin-top:46px; height:calc(100vh - 46px); } .kv .vtext { left:4%; } }
+
+  /* Scroll animations */
+  [data-anim] { transition:opacity .8s cubic-bezier(.2,.8,.2,1), transform .8s cubic-bezier(.2,.8,.2,1), clip-path .9s cubic-bezier(.77,0,.18,1); transition-delay:var(--d,0s); }
+  [data-anim="up"] { opacity:0; transform:translateY(40px); }
+  [data-anim="left"] { opacity:0; transform:translateX(-60px); }
+  [data-anim="right"] { opacity:0; transform:translateX(60px); }
+  [data-anim="pop"] { opacity:0; transform:translateY(50px) scale(.88) rotate(-3deg); }
+  [data-anim="wipe"] { clip-path:inset(0 100% 0 0); }
+  [data-anim].in { opacity:1; transform:none; clip-path:inset(0 0 0 0); }
+  @media (prefers-reduced-motion:reduce) { [data-anim] { opacity:1 !important; transform:none !important; clip-path:none !important; } .kv .vtext span,.kv .chars img { animation:none; opacity:1; transform:none; } }
+
+  /* Sections */
+  section { padding:84px 0; position:relative; }
+  .sec-title { display:flex; align-items:baseline; gap:14px; margin:0 0 30px; }
+  .sec-title small { color:var(--yellow); font-size:14px; font-weight:700; letter-spacing:.2em; }
+  .sec-title span { font-size:clamp(30px,4.6vw,52px); font-weight:900; letter-spacing:.08em; }
+  .more { display:inline-block; margin-top:22px; border:2px solid var(--cyan); color:var(--cyan); padding:4px 30px; font-weight:700; letter-spacing:.15em; transition:.25s; }
+  .more:hover { background:var(--cyan); color:var(--deep); transform:translateX(6px); }
+  .news-sec { background:var(--navy); }
+  .news-twitter { display:grid; grid-template-columns:1.3fr 1fr; gap:36px; }
+  .news-list li a { display:flex; gap:16px; padding:14px 0; border-bottom:1px dashed rgba(255,255,255,.3); flex-wrap:wrap; transition:padding .25s; }
+  .news-list li a:hover { padding-left:12px; }
+  .news-list time { color:var(--yellow); font-weight:700; }
+  .tw-box { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.25); padding:20px; text-align:center; min-height:200px; display:flex; flex-direction:column; justify-content:center; gap:12px; }
+  @media (max-width:760px) { .news-twitter { grid-template-columns:1fr; } }
+
+  .intro { background:linear-gradient(180deg,var(--navy),#0b6aa3 50%,var(--navy)); overflow:hidden; }
+  .intro .body { max-width:680px; }
+  .intro p { margin:0 0 22px; }
+  .intro .manabu { position:absolute; right:5%; bottom:30px; width:clamp(100px,15vw,200px); transform:translateY(calc(var(--iy,0) * 1px)); animation:float 3s ease-in-out infinite alternate; }
+  @keyframes float { to { margin-bottom:14px; } }
+
+  .sc { background:var(--paper); color:var(--ink); }
+  .sc .sec-title small { color:var(--red); }
+  .sc h3 { font-size:22px; margin:44px 0 18px; padding-left:12px; border-left:6px solid var(--red); }
+  .staff-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; }
+  .staff-list li { background:#fff; border:2px solid var(--navy); padding:12px 16px; }
+  .staff-list .role { font-size:12px; color:var(--red); font-weight:700; letter-spacing:.1em; }
+  .staff-list .name { font-weight:700; }
+  .staff-list .sub { font-size:12px; color:#456; }
+  .cast-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:20px; }
+  .card { background:#fff; border:2px solid var(--navy); box-shadow:6px 6px 0 var(--navy); display:flex; flex-direction:column; }
+  .card .ph { aspect-ratio:1/1; background:linear-gradient(135deg,#9fdcff,#e9f8ff); overflow:hidden; }
+  .card .ph img { width:100%; height:100%; object-fit:cover; transition:transform .5s; }
+  .card:hover .ph img { transform:scale(1.08); }
+  .card .in { padding:10px 14px 14px; }
+  .card .role { font-size:12px; color:var(--red); font-weight:700; }
+  .card .who { font-size:18px; font-weight:900; }
+  .card button { margin-top:8px; background:var(--navy); color:#fff; border:none; padding:4px 14px; cursor:pointer; font-size:12px; letter-spacing:.1em; }
+
+  .modal { position:fixed; inset:0; z-index:150; background:rgba(0,20,32,.85); display:none; align-items:center; justify-content:center; padding:20px; }
+  .modal.open { display:flex; }
+  .modal .box { background:#fff; color:var(--ink); max-width:640px; width:100%; max-height:86vh; overflow:auto; border:4px solid var(--yellow); padding:24px; position:relative; animation:pop .35s cubic-bezier(.2,.9,.3,1.3); }
+  @keyframes pop { from { transform:scale(.8); opacity:0; } }
+  .modal .box img { width:140px; float:left; margin:0 18px 8px 0; border:2px solid var(--navy); }
+  .modal .box h4 { margin:0 0 4px; font-size:20px; }
+  .modal .box .r { color:var(--red); font-weight:700; font-size:13px; margin:0 0 12px; }
+  .modal .close { position:absolute; top:6px; right:10px; background:none; border:none; font-size:28px; cursor:pointer; color:var(--navy); }
+  @media (max-width:520px) { .modal .box img { float:none; margin:0 auto 12px; } }
+
+  footer { background:var(--deep); text-align:center; padding:56px 20px 64px; }
+  footer .logo { max-width:260px; margin:0 auto 24px; }
+  footer .comics { max-width:480px; margin:0 auto 28px; display:block; }
+  .share { display:flex; justify-content:center; align-items:center; gap:10px; margin-bottom:20px; font-weight:700; letter-spacing:.15em; }
+  .share a { border:1px solid #fff; border-radius:999px; padding:2px 14px; font-size:12px; }
+  footer small { color:#9ac; }
+</style>
+</head>
+<body id="index">
+
+<div id="loader"><div><img src="https://tomodachi-anime.com/images/common/img_manabu.png" alt="">LOADING...</div></div>
+
+<div class="mbar">
+  <a href="#index"><img src="https://tomodachi-anime.com/images/common/logo_white.svg" alt="トモダチゲーム"></a>
+  <button class="burger" id="burger" aria-label="menu">MENU</button>
+</div>
+
+<div class="layout">
+<aside class="side" id="side">
+  <a class="logo" href="#index"><img src="https://tomodachi-anime.com/images/common/logo_white.svg" alt="トモダチゲーム"></a>
+  <div class="onair"><img src="https://tomodachi-anime.com/images/top/txt_onair.png?ver2" alt="日本テレビ他にて2022年4月5日(火)深夜放送開始"></div>
+  <nav>
+    <ul>
+      <li><a href="https://tomodachi-anime.com/news/"><img src="https://tomodachi-anime.com/images/common/txt_news.svg" alt="NEWS"></a></li>
+      <li><a href="https://tomodachi-anime.com/onair/"><img src="https://tomodachi-anime.com/images/common/txt_onair.svg" alt="ON AIR"></a></li>
+      <li><a href="#introduction"><img src="https://tomodachi-anime.com/images/common/txt_introduction.svg" alt="INTRODUCTION"></a></li>
+      <li><a href="https://tomodachi-anime.com/story/"><img src="https://tomodachi-anime.com/images/common/txt_story.svg" alt="STORY"></a></li>
+      <li><a href="https://tomodachi-anime.com/character/"><img src="https://tomodachi-anime.com/images/common/txt_character.svg" alt="CHARACTER"></a></li>
+      <li><a href="#staffcast"><img src="https://tomodachi-anime.com/images/common/txt_staffcast.svg" alt="STAFF&amp;CAST"></a></li>
+      <li><a href="https://tomodachi-anime.com/music/"><img src="https://tomodachi-anime.com/images/common/txt_music.svg" alt="MUSIC"></a></li>
+      <li><a href="https://tomodachi-anime.com/blu-ray/"><img src="https://tomodachi-anime.com/images/common/txt_blu-ray.svg" alt="Blu-ray"></a></li>
+      <li><a href="https://tomodachi-anime.com/movie/"><img src="https://tomodachi-anime.com/images/common/txt_movie.svg" alt="MOVIE"></a></li>
+      <li><a href="https://tomodachi-anime.com/comics/"><img src="https://tomodachi-anime.com/images/common/txt_comics.svg" alt="COMICS"></a></li>
+    </ul>
+  </nav>
+  <div class="sns">
+    <a href="https://twitter.com/tomodachi_anime" target="_blank" rel="noopener" aria-label="Twitter">X</a>
+    <a href="https://www.instagram.com/tomodachi.anime/" target="_blank" rel="noopener" aria-label="Instagram">IG</a>
+  </div>
+  <div class="bnrs">
+    <a href="https://tomodachi-anime.com/blu-ray/"><img src="https://tomodachi-anime.com/images/top/bnr_bd1.jpg" alt="Blu-ray vol.1 2022.7.27 on sale"></a>
+    <a href="https://tomodachi-anime.com/nazo/"><img src="https://tomodachi-anime.com/images/top/bnr_nazo.jpg" alt="マナブくんからの挑戦状"></a>
+    <a href="https://youtube.com/playlist?list=PLQyvkHBZA_xDo-qJKbCtmWiOsDgU8EKRm"><img src="https://tomodachi-anime.com/images/top/bnr_cast.jpg" alt="キャスト版トモダチゲーム"></a>
+  </div>
+</aside>
+
+<div class="main">
+<!-- Key visual -->
+<div class="kv" id="index">
+  <div class="sun"></div><div class="bld"></div>
+  <div class="vtext" aria-label="友達、いくらで売りますか？">
+    <p><span style="--i:0">友</span><span style="--i:1">達</span><span style="--i:2">、</span></p><p><span style="--i:0">い</span><span style="--i:1">く</span><span style="--i:2">ら</span><span style="--i:3">で</span></p><p><span style="--i:0">売</span><span style="--i:1">り</span><span style="--i:2">ま</span><span style="--i:3">す</span><span style="--i:4">か</span><span style="--i:5">？</span></p>
+  </div>
+  <div class="chars">
+    <img src="https://tomodachi-anime.com/images/top/thumb_visual2.png" alt="">
+    <img src="https://tomodachi-anime.com/images/top/thumb_visual1.png" alt="">
+  </div>
+  <a class="pv" href="https://www.youtube.com/watch?v=eP2FlJtfwL8" target="_blank" rel="noopener">
+    <img src="https://tomodachi-anime.com/images/movie/thumb_01.jpg" alt="PV">
+    <img class="play" src="https://tomodachi-anime.com/images/movie/btn_play.png" alt="">
+  </a>
+  <div class="scroll">SCROLL</div>
+</div>
+
+<!-- News + Twitter -->
+<section class="news-sec">
+  <div class="wrap news-twitter">
+    <div>
+      <h2 class="sec-title"><small>オシラセ</small><span>NEWS</span></h2>
+      <ul class="news-list">
+        <li><a href="https://tomodachi-anime.com/news/#news220622"><time>2022.06.22</time><span>謎解き企画「マナブくんからの挑戦状」最終問題公開！</span></a></li>
+        <li><a href="https://tomodachi-anime.com/news/#news220617_02"><time>2022.06.17</time><span>第12話WEB予告公開！</span></a></li>
+        <li><a href="https://tomodachi-anime.com/news/#news220617"><time>2022.06.17</time><span>【最終回】「キャスト版トモダチゲーム」#8公開！</span></a></li>
+        <li><a href="https://tomodachi-anime.com/news/#news220615"><time>2022.06.15</time><span>謎解き企画「マナブくんからの挑戦状」第11問公開！</span></a></li>
+        <li><a href="https://tomodachi-anime.com/news/#news220610_02"><time>2022.06.10</time><span>第11話WEB予告公開！</span></a></li>
+      </ul>
+      <a class="more" href="https://tomodachi-anime.com/news/">MORE</a>
+    </div>
+    <div>
+      <h2 class="sec-title"><small>ツイッター</small><span>TWITTER</span></h2>
+      <div class="tw-box">
+        <p>@tomodachi_anime のツイート</p>
+        <a class="more" style="margin:0 auto" href="https://twitter.com/tomodachi_anime" target="_blank" rel="noopener">MORE</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Introduction -->
+<section class="intro" id="introduction">
+  <div class="wrap">
+    <h2 class="sec-title"><small>イントロ</small><span>INTRODUCTION</span></h2>
+    <div class="body">
+      <p>何よりも友情を大切にする高校生・片切 友一は、<br>仲の良い友人・沢良宜 志法、美笠 天智、四部 誠、心木ゆとりと充実した日々を送っていた。</p>
+      <p>しかし、とある事件をきっかけに、5人は借金返済ゲームに巻き込まれていく。</p>
+      <p>「友達を疑わないこと」、それが唯一 “トモダチゲーム” をクリアする方法。<br>固い友情で結ばれた彼らにとって、それは簡単すぎるゲームのはずだったが――</p>
+      <p>累計発行部数370万部突破の大人気コミック、待望のアニメ化！<br>大切な友達を信じるか、裏切るか。<br>人間の本性が暴かれる、極限の心理ゲーム開幕！</p>
+    </div>
+  </div>
+  <img class="manabu" src="https://tomodachi-anime.com/images/common/img_manabu.png" alt="マナブくん">
+</section>
+
+<!-- Staff & Cast -->
+<section class="sc" id="staffcast">
+  <div class="wrap">
+    <h2 class="sec-title"><small>スタッフ＆キャスト</small><span>STAFF&amp;CAST</span></h2>
+
+    <h3>スタッフ</h3>
+    <ul class="staff-list" id="staffList"></ul>
+
+    <h3>主題歌</h3>
+    <div class="cast-list" id="themeList"></div>
+
+    <h3>キャスト</h3>
+    <div class="cast-list" id="castList"></div>
+  </div>
+</section>
+
+<footer>
+  <img class="logo" src="https://tomodachi-anime.com/images/common/logo_white.svg" alt="トモダチゲーム">
+  <a class="comics" href="https://pocket.shonenmagazine.com/episode/13932016480029113131"><img src="https://tomodachi-anime.com/images/common/bnr_comics.jpg" alt="試し読みはこちら"></a>
+  <div class="share"><span>SHARE</span>
+    <a href="https://twitter.com/intent/tweet?text=TVアニメ「トモダチゲーム」公式サイト&url=https://tomodachi-anime.com/" target="_blank" rel="noopener">X</a>
+    <a href="https://www.facebook.com/sharer/sharer.php?u=https://tomodachi-anime.com/" target="_blank" rel="noopener">Facebook</a>
+    <a href="http://line.me/R/msg/text/?https://tomodachi-anime.com/" target="_blank" rel="noopener">LINE</a>
+  </div>
+  <small>© 山口ミコト・佐藤友生・講談社／「トモダチゲーム」製作委員会</small>
+</footer>
+</div><!-- /main -->
+</div><!-- /layout -->
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="box">
+    <button class="close" id="mClose" aria-label="close">×</button>
+    <img id="mImg" src="" alt="">
+    <h4 id="mName"></h4>
+    <p class="r" id="mRole"></p>
+    <p id="mText"></p>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const I = "https://tomodachi-anime.com/images/";
+
+/* Loader + menu */
+window.addEventListener('load', () => setTimeout(() => $('#loader').classList.add('hide'), 700));
+setTimeout(() => $('#loader').classList.add('hide'), 3000);
+$('#burger').onclick = () => { const o = $('#side').classList.toggle('open'); $('#burger').textContent = o ? 'CLOSE' : 'MENU'; };
+document.querySelectorAll('#side nav a').forEach(a => a.addEventListener('click', () => { $('#side').classList.remove('open'); $('#burger').textContent = 'MENU'; }));
+
+/* Modal */
+function openModal(d) {
+  $('#mImg').src = d.img; $('#mImg').alt = d.name; $('#mName').textContent = d.name; $('#mRole').textContent = d.role;
+  $('#mText').innerHTML = d.text.replace(/\n/g, '<br>');
+  $('#modal').classList.add('open');
+}
+$('#mClose').onclick = () => $('#modal').classList.remove('open');
+$('#modal').onclick = e => { if (e.target.id === 'modal') $('#modal').classList.remove('open'); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#modal').classList.remove('open'); });
+
+/* Staff */
+const staff = [
+  ["原作","原作：山口ミコト ／ 漫画：佐藤友生","（講談社『別冊少年マガジン』連載）"],
+  ["監督","小倉宏文",""],["シリーズ構成・脚本","猪原健太",""],["キャラクターデザイン","宮﨑里美",""],
+  ["美術監督","魏 斯曼","（スタジオちゅーりっぷ）"],["美術設定","大平 司","（スタジオちゅーりっぷ）"],
+  ["色彩設計","水野愛子",""],["撮影監督","村野よもぎ子","（レアトリック）"],["音楽","未知瑠",""],
+  ["音響制作","スタジオマウス",""],["音響監督","森下広人",""],["アニメーション制作","オクルトノボル",""]];
+$('#staffList').innerHTML = staff.map(([r,n,s]) => `<li><div class="role">${r}</div><div class="name">${n}</div><div class="sub">${s}</div></li>`).join('');
+
+/* Cards */
+const cardHTML = (c, i, arr) => `<div class="card"><div class="ph"><img src="${c.img}" alt="${c.name}" loading="lazy"></div><div class="in"><div class="role">${c.role}</div><div class="who">${c.name}</div><button data-i="${i}" data-g="${arr}">COMMENT</button></div></div>`;
+
+const themes = [
+  {role:"オープニングテーマ「ダブルシャッフル」",name:"水樹奈々",img:I+"music/photo_mizuki.jpg",text:"主人公・友一の洞察力と緻密な計算、そして勝つためには手段を選ばない常軌を逸する行動に、ページをめくるたびに心拍数は上がりっぱなし！\nその緊張感と振り回される様を、楽曲に落とし込みました！\nこの作品に出会えたからこそ生まれた、一筋縄ではいかないユーモア溢れる曲に仕上がっておりますので、みなさんぜひ楽しみにしていてください！！"},
+  {role:"エンディングテーマ「灯日」",name:"saji",img:I+"music/photo_saji.jpg",text:"■ヨシダタクミ（Vo. & Gt.）\n子どもの頃は、生きるって何だろうと漠然と考えていた。大人になった今は、何のために生きているのか思案してみる。人生ってなんだろうな。一緒に考えながら明日を迎えてみましょう。どうか自分を見失わないように。\n\n■ユタニシンヤ（Gt.）\nテレビアニメ「トモダチゲーム」のエンディングに起用して頂きありがとうございます！！放送日がとっても待ち遠しい！！アニメと合わせて僕たちの曲も聴いて頂けたら嬉しいです！\n\n■ヤマザキヨシミツ（Ba.）\n友と金　どっちも身近ですがあまり天秤にかける機会はないテーマで、アニメを見ていくうちに友と金両方に再認識すること、また新しい価値観が生まれるんじゃないかとワクワクしています！"}
+];
+
+const casts = [
+  ["片切友一","小林千晃","kobayashi","僕は友達が少ないです。でもそんなことは関係なく楽しめる頭脳戦や先の読めないスリルな展開、そしてその中で浮き彫りになる人間性や友達の在り方といった人間ドラマの部分が非常に魅力的だなと思いました。ですので、アニメでより一層その魅力をお伝えできるよう、友一の台詞一つひとつを追求しつつ頑張ります。"],
+  ["美笠天智","濱野大輝","hamano","アフレコが非常に楽しみです。今作は駆け引きと裏切り、友情と愛情が混在した、感情がブンブン振り回されるサスペンスエンターテインメントだと感じています。共演者、視聴者の皆様と手に汗握る展開を堪能したいです。そうする為にも、頂いた素敵な役を演じきることが出来るようにします。"],
+  ["沢良宜志法","宮本侑芽","miyamoto","沢良宜志法の声を担当します！宮本侑芽です。オーディションに際し、原作を読ませていただきましたが、「トモダチゲーム」に巻き込まれていく様子がスリルたっぷりで、気づいたら没頭して読了していました。今作では“お金”と“友情”が天秤にかけられるシーンが多々あり、非現実の世界だからこそ思う存分楽しめる作品になってると思います。"],
+  ["四部 誠","大野智敬","ohno","この作品は常に「え？どうなるの…？」と緊張感のあるシーンが多く、先が読めないスリリングな展開にどんどん引き込まれていきます。その中で僕が演じさせていただく四部誠くんは天然かつムードメーカーな役割もあるので、緊張感のあるシーンとの緩急を味わっていただきたいです！"],
+  ["心木ゆとり","天野聡美","amano","友情さえあれば簡単。でもその友情を信じ切ることがどれだけ難しいか…むしろずっと友達だったからこそ、一つの綻びから生まれる疑心の重さや深さや悲しみが、いろんな形で生まれていくところが見どころだと感じております。それぞれの心の闇に向き合い、心理戦ならではの繊細な心の動きをしっかり表現していきたいです！"],
+  ["マナブくん","高山みなみ","takayama","本当の友情とは何でしょうか。突然、現実世界に存在しないはずのキャラクターが現れてこんな風に試されたら、想像も出来ない自分が生まれそうで怖いですね～。そのキャラクター、マナブくんの可愛らしさと恐ろしさを感じていただけるように演じたいと思います。何が嘘で何が本当か、次に来るセリフにドキドキしますよ。"],
+  ["水瀬マリア","上田麗奈","ueda","ゲームが盛り上がれば盛り上がるほど笑顔が増えるマリアちゃん。その様子がまた奇妙で、ゾクゾクしながらアフレコに臨んでいます。スリルの中で見え隠れするそれぞれの人間性、そこから生まれるドラマに、ぜひご注目ください！"],
+  ["月野","伊藤 静","ito","運営側の人間ということで、マリア(+視聴者の皆さま)と共に、どこかから友一たちのトモダチゲームをしっかりと監視・管理・解説(笑)していきたいと思います。いろんな人のいろんな思いが渦巻くこのトモダチゲーム、小さな気づきが全てを解き明かすことにつながりますので細かなところも見逃さずしっかり注目してくださいね！"],
+  ["玉井レイコ","水樹奈々","mizuki","第３ゲームから、新たな監視員・玉井レイコとして参戦させていただきます！クールな月野、奔放なマリアとは違い、情熱的なタイプのレイコ。もしかしたら、１番素直な人かもしれません（笑）ゲームの行く末を見守りながら、CグループとKグループの動向を朗々と語り上げたいと思います！！"],
+  ["門倉十蔵","稲田 徹","inada","Kグループ初登場の収録時、初手から濃いキャラクターを出してくるチームメイトの声を聴いて俺は思いました。「勝てる！」と。全員で声を合わせる所では、特に打ち合わせもなく一発OK。「勝てる！」という思いは、「勝った！」に変わりました。という訳で、我らKグループの圧勝っぷりをお楽しみに！"],
+  ["鬼瓦百太郎","谷山紀章","taniyama","人生を所詮ゲームだと割り切るなら騙し合いの面白さをいっそ謳歌しましょうかと思わせてくれなくもない作品だなと。自分の演じるキャラクターをその中で生かしてあげたいと意気込んでおります。"],
+  ["柱谷千聖","柿原徹也","kakihara","柱谷千聖を演じます、柿原徹也です。千聖はKグループの一員で、女の子大好き(？？？)なイケメンナルシストくんです。毎回楽しく自由に伸び伸びと収録させていただいているので監督、音響監督はじめ感謝です。笑 言っとくけど、Kグループ全員キャラ濃いよー！笑 楽しみにしててね！！！"],
+  ["紫宮 京","小野賢章","ono_k","Kグループの紫宮京の声を担当させていただきます、小野賢章です！原作を読ませていただきましたが、緻密に作り込まれたゲーム性と最後までどうなるかわからない勝負の行方が気になりすぎて、一気に最新巻まで追いついてしまいました…！！かなり癖の強いKグループの一員として、楽しんで演じたいと思います！！お楽しみに！"],
+  ["丹羽万里","小野大輔","ono_d","初回収録でKグループ全員揃いました。メンバーの尋常ではない濃さに目眩がしそうでした。このグループの一員に選ばれたことを光栄に思います。特濃で演じさせていただきます。"]
+].map(([role,name,p,text]) => ({role:role+" 役",name,img:I+"staffcast/photo_"+p+".jpg",text}));
+
+function render(sel, arr) {
+  $(sel).innerHTML = arr.map((c,i) => cardHTML(c,i,sel)).join('');
+  $(sel).querySelectorAll('button').forEach(b => b.onclick = () => openModal(arr[+b.dataset.i]));
+}
+render('#themeList', themes);
+render('#castList', casts);
+
+/* Scroll animations */
+function tag(sel, type, step) {
+  document.querySelectorAll(sel).forEach((el, i) => { el.dataset.anim = type; el.style.setProperty('--d', ((step ? (i % 6) * step : 0)) + 's'); });
+}
+tag('.sec-title', 'wipe');
+tag('.news-list li', 'left', .08);
+tag('.tw-box', 'right');
+tag('.intro p', 'up', .12);
+tag('.sc h3', 'wipe');
+tag('.staff-list li', 'up', .06);
+tag('.card', 'pop', .09);
+tag('footer .logo, footer .comics, footer .share', 'up', .1);
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
+document.querySelectorAll('[data-anim]').forEach(el => io.observe(el));
+
+/* Parallax */
+const intro = document.querySelector('.intro');
+let tick = false;
+addEventListener('scroll', () => {
+  if (tick) return; tick = true;
+  requestAnimationFrame(() => {
+    document.documentElement.style.setProperty('--sy', scrollY);
+    const r = intro.getBoundingClientRect();
+    intro.style.setProperty('--iy', Math.max(-60, Math.min(60, r.top * .08)));
+    tick = false;
+  });
+}, { passive: true });
+</script>
+</body>
+</html>
