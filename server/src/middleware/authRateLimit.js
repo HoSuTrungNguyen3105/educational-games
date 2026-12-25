@@ -4,6 +4,8 @@
  * → tạm khoá; đăng kí/quên mật khẩu giới hạn theo IP mỗi giờ.
  * Đăng nhập đúng thì xoá bộ đếm của định danh đó.
  */
+import { clientIp } from "../utils/response.js";
+
 const buckets = new Map();
 function hit(key, limit, windowMs) {
   const now = Date.now();
