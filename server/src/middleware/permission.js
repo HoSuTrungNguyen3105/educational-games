@@ -80,7 +80,7 @@ const RULES = [
   { m: "POST", re: /^\/question-banks\/sets\/[^/]+\/check$/, perms: [PLAY, PROFILE] },
   { re: /^\/question-banks/, m: "GET", perms: [PLAY, "question_bank.view"] },
   { re: /^\/question-banks/, feature: "question_bank" },
-  { re: /^\/subjects/, m: "GET", perms: [PLAY, "subjects.view"] },
+  { re: /^\/subjects/, m: "GET", perms: [PLAY, "subjects.view", "parent.children.view"] }, // phụ huynh cần danh sách môn cho giới hạn giờ/mục tiêu của con
   { re: /^\/subjects/, feature: "subjects" },
   { re: /^\/categories/, m: "GET", perms: [PLAY, "categories.view"] },
   { re: /^\/categories/, feature: "categories" },

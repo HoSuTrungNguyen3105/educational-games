@@ -51,6 +51,8 @@ export const OFFLINE_GAMES = OFFLINE_GAME_MANIFEST.map((g) => ({
   description: g.tag,
   icon: g.icon,
   collection: g.collection,
+  minAge: g.minAge || null,
+  content: g.content || null,
   tint: TILE_COLORS[g.id] || "#F2B632",
   thumb: thumbnailForGame(g),
 }));

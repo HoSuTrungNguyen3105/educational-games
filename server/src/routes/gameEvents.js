@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { authenticate } from "../middleware/auth.js";
 import { sendSuccess, sendError } from "../utils/response.js";
+import { AGE_RESTRICTED_MESSAGE, ageRestrictedBlocked } from "../lib/contentAgePolicy.js";
 import { processEvent } from "../services/gameEventService.js";
 import { processTaskEvent } from "../services/taskEngineService.js";
 
@@ -10,6 +11,7 @@ router.post("/", authenticate, async (req, res, next) => {
   try {
     const { event, eventId, gameId, gameType, score, won, questionsAnswered, questionsCorrect } = req.body || {};
     if (!event) return sendError(res, "event is required", 400);
+    if (ageRestrictedBlocked(req.user.role, gameId)) return sendError(res, AGE_RESTRICTED_MESSAGE, 403);
 
     // Legacy: process through old system
     const legacyResult = await processEvent(req.user.sub, {

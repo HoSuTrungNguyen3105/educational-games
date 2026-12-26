@@ -12,11 +12,12 @@ import { IconAdd, IconBell, IconFile, IconSettings, IconUsers } from '../compone
  *  - id    → "admin-<id>"
  *  - route → mặc định "/dashboard/<id>", "" = "/dashboard", bắt đầu bằng "/" = đường dẫn tuyệt đối
  */
-const m = (id, label, icon, permission = null, route = id) => ({
+const m = (id, label, icon, permission = null, route = id, keywords = '') => ({
   id: `admin-${id}`,
   label,
   icon,
   permission,
+  keywords,
   route: route.startsWith('/') ? route : `/dashboard${route && `/${route}`}`,
 })
 
@@ -152,7 +153,7 @@ export const SECTIONS = [
     id: 'system',
     label: 'Hệ thống',
     items: [
-      m('settings', 'Cài đặt chung', Settings2),
+      m('settings', 'Cài đặt chung', Settings2, null, 'settings', 'thùng rác sao lưu dữ liệu backup trash khôi phục xoá dữ liệu vùng nguy hiểm'),
       // Khớp quyền API /api/system/* (settings.view đọc, settings.edit sửa ngưỡng).
       m('system-status', 'Giám sát hệ thống', Activity, 'settings.view'),
       m('client-errors', 'Lỗi hệ thống', TriangleAlert, 'games.manage'),

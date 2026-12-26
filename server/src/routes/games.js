@@ -9,6 +9,7 @@ import { parseRange, sliceRange, sendRangedList } from "../utils/response.js";
 import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 import { parseBulkUpdate, runBulkUpdate, bulkUpdatePayload } from "../utils/bulkDelete.js";
 import { record as audit, AUDIT } from "../services/auditService.js";
+import { AGE_RESTRICTED_MESSAGE, ageRestrictedBlocked, canAccessAgeRestrictedContent, isAgeRestrictedGameId } from "../lib/contentAgePolicy.js";
 import { isAnswerCorrect } from "../lib/gradeAnswer.js";
 
 const router = Router();
@@ -63,7 +64,11 @@ router.post("/answer", authenticate, async (req, res, next) => {
 // danh sách (Nguyên giao 2026-12-20). Chỉ áp cho tài khoản học sinh đã
 // đăng nhập; khách/giáo viên/admin thấy đủ.
 async function filterBlockedSubjects(req, items) {
-  if (req.user?.role !== "student" || !Array.isArray(items)) return items;
+  if (!Array.isArray(items)) return items;
+  if (!canAccessAgeRestrictedContent(req.user?.role)) {
+    items = items.filter((g) => !isAgeRestrictedGameId(g?.id) && !isAgeRestrictedGameId(g?.code) && !isAgeRestrictedGameId(g?.slug));
+  }
+  if (req.user?.role !== "student") return items;
   const blocked = await getBlockedSubjects(req.user.sub).catch(() => []);
   if (!blocked.length) return items;
   const blockedSet = new Set(blocked);
@@ -101,20 +106,24 @@ router.get("/", optionalAuth, async (req, res, next) => {
   }
 });
 
-router.get("/code/:code", async (req, res, next) => {
+router.get("/code/:code", optionalAuth, async (req, res, next) => {
   try {
+    if (ageRestrictedBlocked(req.user?.role, req.params.code)) return sendError(res, AGE_RESTRICTED_MESSAGE, 403);
     const game = await gameService.getByCode(req.params.code);
     if (!game) return sendError(res, "Không tìm thấy trò chơi", 404);
+    if (ageRestrictedBlocked(req.user?.role, game.code || game.slug || game.id)) return sendError(res, AGE_RESTRICTED_MESSAGE, 403);
     sendSuccess(res, game);
   } catch (e) {
     next(e);
   }
 });
 
-router.get("/:id", async (req, res, next) => {
+router.get("/:id", optionalAuth, async (req, res, next) => {
   try {
+    if (ageRestrictedBlocked(req.user?.role, req.params.id)) return sendError(res, AGE_RESTRICTED_MESSAGE, 403);
     const game = await gameService.get(req.params.id);
     if (!game) return sendError(res, "Không tìm thấy trò chơi", 404);
+    if (ageRestrictedBlocked(req.user?.role, game.code || game.slug || game.id)) return sendError(res, AGE_RESTRICTED_MESSAGE, 403);
     sendSuccess(res, game);
   } catch (e) {
     next(e);
@@ -123,8 +132,9 @@ router.get("/:id", async (req, res, next) => {
 
 // Phiên bản mới nhất — công khai vì client chơi game cần check update (GĐ4).
 // Chưa publish lần nào → { version: 0, publishedAt: null }.
-router.get("/:id/version", async (req, res, next) => {
+router.get("/:id/version", optionalAuth, async (req, res, next) => {
   try {
+    if (ageRestrictedBlocked(req.user?.role, req.params.id)) return sendError(res, AGE_RESTRICTED_MESSAGE, 403);
     sendSuccess(res, await gameVersionService.getInfo(req.params.id));
   } catch (e) {
     next(e);
@@ -133,9 +143,11 @@ router.get("/:id/version", async (req, res, next) => {
 
 // Phiên bản của nhiều game một lượt — thay hàng loạt GET /:id/version
 // khi thư viện game liệt kê card.
-router.post("/versions/bulk", async (req, res, next) => {
+router.post("/versions/bulk", optionalAuth, async (req, res, next) => {
   try {
-    sendSuccess(res, await gameVersionService.getInfoBulk(req.body?.ids));
+    const ids = (Array.isArray(req.body?.ids) ? req.body.ids : [])
+      .filter((id) => !ageRestrictedBlocked(req.user?.role, id));
+    sendSuccess(res, await gameVersionService.getInfoBulk(ids));
   } catch (e) {
     next(e);
   }
@@ -143,8 +155,9 @@ router.post("/versions/bulk", async (req, res, next) => {
 
 // Dữ liệu chơi được (config + questions, đã strip correctAnswer) — công khai
 // cho học sinh load/cache offline (GĐ3). Ưu tiên bản publish, chưa có thì bản live.
-router.get("/:id/data", async (req, res, next) => {
+router.get("/:id/data", optionalAuth, async (req, res, next) => {
   try {
+    if (ageRestrictedBlocked(req.user?.role, req.params.id)) return sendError(res, AGE_RESTRICTED_MESSAGE, 403);
     const data = await gameVersionService.getData(req.params.id);
     if (!data) return sendError(res, "Không tìm thấy trò chơi", 404);
     sendSuccess(res, data);
@@ -214,8 +227,9 @@ router.put("/:id", authenticate, requireRoles("teacher", "admin"), async (req, r
 
 // Bước 2 của luồng cấu hình: /api/games chỉ trả key, endpoint này trả values.
 // Công khai (không cần token) vì học sinh cũng cần config để chơi đúng logic game.
-router.get("/:id/config", async (req, res, next) => {
+router.get("/:id/config", optionalAuth, async (req, res, next) => {
   try {
+    if (ageRestrictedBlocked(req.user?.role, req.params.id)) return sendError(res, AGE_RESTRICTED_MESSAGE, 403);
     const payload = await gameService.getConfig(req.params.id);
     if (!payload) return sendError(res, "Không tìm thấy trò chơi", 404);
     sendSuccess(res, payload);

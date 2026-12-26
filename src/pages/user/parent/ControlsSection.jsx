@@ -69,6 +69,7 @@ export default function ControlsSection({ child, showToast }) {
   const [busy, setBusy] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [subjects, setSubjects] = useState([]);
+  const [subjectsState, setSubjectsState] = useState("loading");
 
   useEffect(() => {
     if (!data) return;
@@ -80,11 +81,18 @@ export default function ControlsSection({ child, showToast }) {
     setSaveError("");
   }, [data, child.id]);
 
-  useEffect(() => {
+  const loadSubjects = () => {
+    setSubjectsState("loading");
     setupService.listSubjects()
-      .then((list) => setSubjects((Array.isArray(list) ? list : list?.items || []).map((x) => x.name || x).filter(Boolean)))
-      .catch(() => setSubjects([]));
-  }, []);
+      .then((list) => {
+        const names = (Array.isArray(list) ? list : list?.items || list?.subjects || [])
+          .map((x) => x?.name || x).filter(Boolean);
+        setSubjects(names);
+        setSubjectsState(names.length ? "ready" : "empty");
+      })
+      .catch(() => { setSubjects([]); setSubjectsState("error"); });
+  };
+  useEffect(loadSubjects, []);
 
   const dirty = !!form && !!baseline && !sameControls(form, baseline);
   const validationError = useMemo(() => validate(form), [form]);
@@ -228,11 +236,16 @@ export default function ControlsSection({ child, showToast }) {
               Bấm vào môn để đổi trạng thái. Môn “Đang chặn” sẽ không hiện trong danh sách game của con;
               môn “Đang cho phép” vẫn chơi bình thường. Bài tập giáo viên giao vẫn làm được.
             </p>
-            {subjects.length === 0 ? (
-              <p className="text-sm text-slate-400 mt-3">Chưa tải được danh sách môn học.</p>
+            {subjectsState === "loading" ? (
+              <p className="text-sm text-slate-400 mt-3">Đang tải danh sách môn học…</p>
+            ) : subjects.length === 0 && !(form.blockedSubjects || []).length ? (
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <p className="text-sm text-slate-400">Chưa tải được danh sách môn học.</p>
+                <button type="button" onClick={loadSubjects} className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-extrabold text-[#1E293B]">Thử lại</button>
+              </div>
             ) : (
               <div className="flex flex-wrap gap-2 mt-3">
-                {subjects.map((name) => {
+                {[...new Set([...subjects, ...(form.blockedSubjects || [])])].map((name) => {
                   const blocked = (form.blockedSubjects || []).includes(name);
                   return (
                     <button

@@ -4,6 +4,7 @@ import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 import { respondWithRange } from "../utils/response.js";
 import * as gameProgressService from "../services/gameProgressService.js";
+import { AGE_RESTRICTED_MESSAGE, ageRestrictedBlocked, canAccessAgeRestrictedContent, isAgeRestrictedGameId } from "../lib/contentAgePolicy.js";
 import { getCollection } from "../db.js";
 
 const router = Router();
@@ -11,13 +12,20 @@ const router = Router();
 // All routes require authentication
 router.use(authenticate);
 
+function blockAgeRestricted(req, res) {
+  if (!ageRestrictedBlocked(req.user.role, req.params.gameId)) return false;
+  sendError(res, AGE_RESTRICTED_MESSAGE, 403);
+  return true;
+}
+
 // GET /api/users/me/games — list all game progress for the user
 router.get("/me/games", async (req, res, next) => {
   try {
     // Lọc bản ghi sổ XP server thưởng — đó không phải một game, không được
     // hiện trong danh sách game của người dùng (nó vẫn tính vào XP chuẩn).
     const list = (await gameProgressService.getByUser(req.user.sub))
-      .filter((p) => p.gameId !== gameProgressService.XP_LEDGER_GAME_ID);
+      .filter((p) => p.gameId !== gameProgressService.XP_LEDGER_GAME_ID)
+      .filter((p) => canAccessAgeRestrictedContent(req.user.role) || !isAgeRestrictedGameId(p.gameId));
     // Game online có document trong collection `games` → lấy tên thật từ đó;
     // game offline (gameId là slug, không phải ObjectId) chỉ có `gameName` do
     // cầu sync của game ghi lên. Chỉ id đủ 24 hex mới đem so với `_id` (truyền
@@ -57,6 +65,7 @@ router.get("/me/games", async (req, res, next) => {
 // GET /api/users/me/games/:gameId — get progress for a specific game
 router.get("/me/games/:gameId", async (req, res, next) => {
   try {
+    if (blockAgeRestricted(req, res)) return;
     const progress = await gameProgressService.getByUserAndGame(
       req.user.sub,
       req.params.gameId
@@ -94,6 +103,7 @@ router.get("/me/games/:gameId", async (req, res, next) => {
 // PUT /api/users/me/games/:gameId — upsert progress (level, experience, etc.)
 router.put("/me/games/:gameId", async (req, res, next) => {
   try {
+    if (blockAgeRestricted(req, res)) return;
     const { level, experience, progress, gamesPlayed, questsCompleted, inventory, gameName, loadout, gameState } = req.body || {};
     const data = {};
     if (level !== undefined) data.level = level;
@@ -128,6 +138,7 @@ router.put("/me/games/:gameId", async (req, res, next) => {
 // POST /api/users/me/games/:gameId/experience — add experience
 router.post("/me/games/:gameId/experience", async (req, res, next) => {
   try {
+    if (blockAgeRestricted(req, res)) return;
     const { amount } = req.body || {};
     if (amount === undefined || typeof amount !== "number") {
       return sendError(res, "amount (number) is required", 400);
@@ -142,6 +153,7 @@ router.post("/me/games/:gameId/experience", async (req, res, next) => {
 // POST /api/users/me/games/:gameId/play — increment gamesPlayed
 router.post("/me/games/:gameId/play", async (req, res, next) => {
   try {
+    if (blockAgeRestricted(req, res)) return;
     const result = await gameProgressService.incrementGamesPlayed(req.user.sub, req.params.gameId);
     sendSuccess(res, { gameId: result.gameId, gamesPlayed: result.gamesPlayed });
   } catch (e) {
@@ -152,6 +164,7 @@ router.post("/me/games/:gameId/play", async (req, res, next) => {
 // POST /api/users/me/games/:gameId/inventory — add item
 router.post("/me/games/:gameId/inventory", async (req, res, next) => {
   try {
+    if (blockAgeRestricted(req, res)) return;
     const { itemId, quantity } = req.body || {};
     if (!itemId) return sendError(res, "itemId is required", 400);
     const result = await gameProgressService.addInventoryItem(
@@ -168,6 +181,7 @@ router.post("/me/games/:gameId/inventory", async (req, res, next) => {
 // DELETE /api/users/me/games/:gameId/inventory/:itemId — remove item
 router.delete("/me/games/:gameId/inventory/:itemId", async (req, res, next) => {
   try {
+    if (blockAgeRestricted(req, res)) return;
     const { quantity } = req.query || {};
     const result = await gameProgressService.removeInventoryItem(
       req.user.sub,

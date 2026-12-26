@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { OFFLINE_GAMES, SCHOOL_RPG_GAME } from "../components/home/homeConstants.js";
 import { STORY_GAMES } from "../components/StoryCollectionPicker.jsx";
+import { canAccessAgeRestrictedContent } from "../games/offline/games-src/manifest.js";
 import { gameThumbnail } from "../lib/gameThumbnail.js";
 import { gamePlayMode } from "../lib/gameMode.js";
 import { matchesQuery } from "../lib/searchText.js";
@@ -71,7 +72,9 @@ export default function useHomeGameCards({ games, templates, onSelectGame, recen
   );
 
   const offlineCards = useMemo(
-    () => OFFLINE_GAMES.map((g) => ({
+    () => OFFLINE_GAMES
+      .filter((g) => canAccessAgeRestrictedContent(userAuth?.user) || !(Number(g.minAge) >= 13))
+      .map((g) => ({
       key: g.id,
       name: g.name,
       icon: g.icon || "🎮",
@@ -83,9 +86,9 @@ export default function useHomeGameCards({ games, templates, onSelectGame, recen
       // FieldRunner là game offline duy nhất tiêu/cộng XU TÀI KHOẢN thật —
       // gắn nhãn ngay ở thẻ game để phụ huynh thấy trước khi con vào chơi.
       note: g.id === "fieldrunner" ? "💰 Dùng xu tài khoản" : undefined,
-      play: () => navigate(g.path),
-    })),
-    []
+        play: () => navigate(g.path),
+      })),
+    [userAuth?.user]
   );
 
   // Truyện tương tác đã có mục riêng nên không lặp lại ở rail Game thư giãn.

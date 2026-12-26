@@ -14,6 +14,7 @@ import useHoverMenu from "../hooks/useHoverMenu.js";
 import usePushSettings from "../hooks/usePushSettings.js";
 import useReminderAlert from "../hooks/useReminderAlert.js";
 import { useCheckin } from "../hooks/useCheckin.js";
+import { canAccessAgeRestrictedContent } from "../games/offline/games-src/manifest.js";
 import { useSiteConfig } from "../hooks/useSiteConfig.js";
 import { loadSiteConfig } from "../lib/siteConfig.js";
 import { homeBackgroundAssetPath, normalizeHomeBackground } from "../lib/homeBackgrounds.js";
@@ -214,7 +215,9 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   useEffect(() => { loadSiteConfig({ maxAgeMs: 60000 }); }, []);
 
   // Tổng số trò chơi đang chờ bé (học tập + thư giãn + nhập vai) cho câu chào.
-  const gameCount = visibleGames.length + OFFLINE_GAMES.length + 1;
+  const canSeeAgeRestricted = canAccessAgeRestrictedContent(userAuth?.user);
+  const visibleOfflineGames = OFFLINE_GAMES.filter((g) => canSeeAgeRestricted || !(Number(g.minAge) >= 13));
+  const gameCount = visibleGames.length + visibleOfflineGames.length + 1;
 
   /* Tên để gọi ở lời chào + chip hồ sơ: tên ĐẦY ĐỦ của tài khoản đang đăng
    * nhập. kidSettings.name nằm trong localStorage của MÁY, không đổi theo tài
@@ -232,7 +235,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   const handleRandomPlay = () => {
     const pool = [
       ...(games || []).map((g) => ({ label: g.name, run: () => onSelectGame(g) })),
-      ...OFFLINE_GAMES.map((g) => ({ label: g.name, run: () => navigate(g.path) })),
+      ...visibleOfflineGames.map((g) => ({ label: g.name, run: () => navigate(g.path) })),
       { label: SCHOOL_RPG_GAME.name, run: () => navigate(SCHOOL_RPG_GAME.path) },
     ];
     if (!pool.length) return;
@@ -447,6 +450,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
           />
         </section>
 
+        {canSeeAgeRestricted && (
         <section className="gq-sect" id="story-section">
           <HomeSectionHead icon={<BookOpen className="w-5 h-5 text-purple-600" />} title="Truyện tương tác" count={STORY_GAMES.length} sub="Đọc truyện · lựa chọn của bé quyết định kết thúc" />
           <HeroBanner
@@ -460,6 +464,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
             onClick={() => setStoryPickerOpen(true)}
           />
         </section>
+        )}
 
         <section className="gq-sect" id="offline-section">
           <HomeSectionHead icon={<Gamepad2 className="w-5 h-5 text-violet-500" />} title="Game thư giãn" count={offlineDisplayCards.length} sub={showAllOffline ? "Chơi không cần mạng · tiến độ lưu trên máy" : `Xem trước ${PREVIEW_GAMES} game · chơi không cần mạng`} onSeeAll={() => goTo("/categories?tab=relax")} />
@@ -471,7 +476,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
           )}
         </section>
 
-        <StoryCollectionPicker open={storyPickerOpen} onClose={() => setStoryPickerOpen(false)} />
+        <StoryCollectionPicker open={storyPickerOpen} onClose={() => setStoryPickerOpen(false)} userAuth={userAuth} />
 
         <section className="gq-sect" id="games-section">
           <HomeSectionHead

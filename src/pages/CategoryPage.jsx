@@ -12,10 +12,11 @@ import { lessonService } from "../services/lessonService.js";
 import { useTemplates } from "../lib/hooks.js";
 import { navigate } from "../lib/router.js";
 import { gameThumbnail, thumbnailForGame } from "../lib/gameThumbnail.js";
-import { OFFLINE_GAME_MANIFEST, STORY_COLLECTION } from "../games/offline/games-src/manifest.js";
+import { STORY_COLLECTION, canAccessAgeRestrictedContent, visibleOfflineGamesForUser } from "../games/offline/games-src/manifest.js";
 import { StoryCollectionPicker, STORY_GAMES } from "../components/StoryCollectionPicker.jsx";
 import { hashString, metaForSubject, subjectLabel, tintFor, topicBaseName } from "../lib/subjectMeta.js";
 import GqGameCard from "../components/GqGameCard.jsx";
+import { matchesQuery } from "../lib/searchText.js";
 import { gamePlayMode } from "../lib/gameMode.js";
 import BottomNav from "../components/BottomNav.jsx";
 import useChatUnread from "../hooks/useChatUnread.js";
@@ -281,11 +282,10 @@ export default function CategoryPage({ onSelectGame, userAuth, hideBottomNav = f
   // Tab Thư giãn: game offline từ manifest dùng chung với home,
   // bấm thẻ vào thẳng /offline/<id> như ở trang chủ.
   const relaxGamesForTab = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return OFFLINE_GAME_MANIFEST;
-    return OFFLINE_GAME_MANIFEST.filter((g) =>
-      (g.name || "").toLowerCase().includes(q) || (g.tag || "").toLowerCase().includes(q));
-  }, [query]);
+    const visible = visibleOfflineGamesForUser(userAuth?.user);
+    if (!query.trim()) return visible;
+    return visible.filter((g) => matchesQuery(query, g.name, g.tag));
+  }, [query, userAuth?.user]);
 
   const pickSubject = (name) => {
     setSubject(name);
@@ -368,7 +368,7 @@ export default function CategoryPage({ onSelectGame, userAuth, hideBottomNav = f
               />
             ) : (
               <div className="gq-grid cat-games">
-                {!query.trim() && (
+                {!query.trim() && canAccessAgeRestrictedContent(userAuth?.user) && (
                   <GqGameCard
                     key={STORY_COLLECTION.id}
                     name={STORY_COLLECTION.name}
@@ -396,7 +396,7 @@ export default function CategoryPage({ onSelectGame, userAuth, hideBottomNav = f
                 ))}
               </div>
             )}
-            <StoryCollectionPicker open={storyPickerOpen} onClose={() => setStoryPickerOpen(false)} />
+            <StoryCollectionPicker open={storyPickerOpen} onClose={() => setStoryPickerOpen(false)} userAuth={userAuth} />
           </section>
         ) : error ? (
           <ErrorState title="Không tải được danh mục" subtitle={error} onRetry={() => setReloadKey((k) => k + 1)} />
