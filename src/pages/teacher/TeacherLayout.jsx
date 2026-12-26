@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { IconBack, IconUser as UIIconUser, IconLogout as UILogout, ThemeToggle } from '../../components/ui/index.js'
 import { ArrowRight, House } from 'lucide-react'
-import DashboardSidebar from './DashboardSidebar.jsx'
+import DashboardSidebar, { SidebarHeaderToggle, useSidebarMini } from './DashboardSidebar.jsx'
 import { SECTIONS as ADMIN_SECTIONS, MOBILE_MAIN as ADMIN_MOBILE_MAIN } from '../../lib/sidebarMenu.js'
 import { navigate } from '../../lib/router.js'
 import { useAdminAppearance } from '../../lib/hooks.js'
@@ -24,6 +24,7 @@ export default function TeacherLayout({ screen, user, onLogout, children }) {
   // Màu header/sidebar/body do admin đặt ở Cài đặt → Giao diện (system_config
   // nhóm appearance, áp cho mọi tài khoản). Chỉ gắn biến nào CÓ giá trị —
   // biến trống giữ màu mặc định của admin.css / chế độ Sáng–Tối hiện tại.
+  const [mini, toggleMini] = useSidebarMini()
   const appearance = useAdminAppearance()
   const appearanceStyle = {}
   if (appearance.headerColor) appearanceStyle['--edu-bar-bg'] = appearance.headerColor
@@ -61,6 +62,7 @@ export default function TeacherLayout({ screen, user, onLogout, children }) {
         <div className="teacher-layout__layout--2 admin-flex-row admin-min-width-zero">
           <span className="teacher-layout__text">EduPlay</span>
           <span className="teacher-layout__text--2">Quản trị</span>
+          <SidebarHeaderToggle mini={mini} onToggle={toggleMini} />
         </div>
 
         <div className="teacher-layout__layout--3 admin-flex-row admin-min-width-zero">
@@ -101,6 +103,7 @@ export default function TeacherLayout({ screen, user, onLogout, children }) {
           title="Quản lý"
           searchPlaceholder="Tìm mục quản lý…"
           homeItem={HOME_ITEM}
+          mini={mini}
         />
         <main className="edu-admin-content">{children}</main>
       </div>

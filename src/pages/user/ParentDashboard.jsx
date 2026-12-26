@@ -3,7 +3,7 @@ import { Users } from "lucide-react";
 import { Loader, EmptyState, ErrorState } from "../../components/ui";
 import { navigate } from "../../lib/router.js";
 import { ParentHome } from "./ParentPage.jsx";
-import DashboardSidebar from "../teacher/DashboardSidebar.jsx";
+import DashboardSidebar, { useSidebarMini } from "../teacher/DashboardSidebar.jsx";
 import { PARENT_SECTIONS, PARENT_MOBILE_MAIN } from "../../lib/parentSidebarMenu.js";
 import { SECTIONS } from "./parent/parentSections.js";
 import { btnPrimary } from "./parent/parentStyles.js";
@@ -38,6 +38,7 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
   const { bannerNotifs, unreadCount, openBannerNotif, markAllBanner } = useParentNotifications(section);
   const { children, child, childrenLoading, childrenError, loadChildren, pickChild } = useParentChildren(active);
   const activeMeta = SECTIONS.find((s) => s.id === active);
+  const [mini, toggleMini] = useSidebarMini();
 
   // JSON menu phụ huynh (/parent/...) truyền vào DashboardSidebar; gắn thêm
   // huy hiệu số thông báo chưa đọc cho mục "Thông báo".
@@ -64,6 +65,8 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
         onOpenNotif={openBannerNotif}
         onMarkAllNotif={markAllBanner}
         onLogout={onLogout}
+        mini={mini}
+        onToggleMini={toggleMini}
       />
 
       <div className="edu-admin-body">
@@ -77,6 +80,7 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
           title="Quản lí phụ huynh"
           searchPlaceholder="Tìm mục phụ huynh…"
           homeItem={null}
+          mini={mini}
         />
 
         <main className="edu-admin-content">
