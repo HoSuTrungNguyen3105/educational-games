@@ -9,9 +9,9 @@ import { useChildData } from "./useChildData.js";
 import { formatDateVN, formatNumberVN } from "../../../lib/formatVi.js";
 
 const GOAL_META = {
-  active: { label: "Đang thực hiện", cls: "bg-blue-100 text-blue-700" },
-  achieved: { label: "Đã đạt 🎉", cls: "bg-emerald-100 text-emerald-700" },
-  expired: { label: "Hết tuần", cls: "bg-slate-100 text-slate-500" },
+  active: { label: "Đang thực hiện", cls: "edu-bg-blue-100 edu-text-blue-700" },
+  achieved: { label: "Đã đạt 🎉", cls: "edu-bg-emerald-100 edu-text-emerald-700" },
+  expired: { label: "Hết tuần", cls: "edu-bg-slate-100 edu-text-slate-500" },
 };
 
 const GOAL_METRIC_LABEL = {
@@ -84,18 +84,18 @@ export default function GoalsSection({ child, showToast }) {
     }
   }
   return (
-    <div className="space-y-4 max-w-3xl">
+    <div className="edu-space-y-4 edu-max-w-3xl">
       <div>
-        <h1 className="text-xl font-bold text-[#1E293B]">Mục tiêu & thưởng của con</h1>
-        <p className="text-sm text-slate-500 mt-0.5">
+        <h1 className="edu-text-xl edu-font-bold edu-text-1e293b">Mục tiêu & thưởng của con</h1>
+        <p className="edu-text-sm edu-text-slate-500 edu-mt-0-5-f8e47d">
           Đặt mục tiêu chung hoặc riêng từng môn cho tuần này (thứ 2 đến chủ nhật);
           con đạt mục tiêu sẽ tự nhận xu thưởng. Mục tiêu điểm TB môn cần ít nhất 3 bài nộp trong tuần.
         </p>
       </div>
-      <form onSubmit={submit} className={`${cardCls} p-5 space-y-4`}>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <form onSubmit={submit} className={`${cardCls} edu-p-5 edu-space-y-4`}>
+        <div className="edu-grid edu-sm-grid-cols-2 edu-lg-grid-cols-4 edu-gap-4">
           <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">Loại mục tiêu</label>
+            <label className="edu-block edu-text-xs edu-font-bold edu-text-slate-500 edu-uppercase edu-tracking-wide edu-mb-1-5">Loại mục tiêu</label>
             <select value={form.metric} onChange={(e) => setForm({ ...form, metric: e.target.value })} className={inputCls}>
               <option value="assignments">Bài tập làm xong (chung)</option>
               <option value="games">Ván game đã chơi</option>
@@ -105,7 +105,7 @@ export default function GoalsSection({ child, showToast }) {
           </div>
           {isSubjectMetric && (
             <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">Môn học</label>
+              <label className="edu-block edu-text-xs edu-font-bold edu-text-slate-500 edu-uppercase edu-tracking-wide edu-mb-1-5">Môn học</label>
               <select value={form.subject} required onChange={(e) => setForm({ ...form, subject: e.target.value })} className={inputCls}>
                 {subjects.length === 0 && <option value="">Chưa có môn nào</option>}
                 {subjects.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -113,68 +113,68 @@ export default function GoalsSection({ child, showToast }) {
             </div>
           )}
           <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">
+            <label className="edu-block edu-text-xs edu-font-bold edu-text-slate-500 edu-uppercase edu-tracking-wide edu-mb-1-5">
               {form.metric === "subject_avg" ? "Điểm TB cần đạt" : "Số lượng cần đạt"}
             </label>
             <input type="number" min="1" max={form.metric === "subject_avg" ? 100 : 200} required value={form.target}
               onChange={(e) => setForm({ ...form, target: e.target.value })} className={inputCls} />
           </div>
           <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">Thưởng (xu, tối đa 5.000)</label>
+            <label className="edu-block edu-text-xs edu-font-bold edu-text-slate-500 edu-uppercase edu-tracking-wide edu-mb-1-5">Thưởng (xu, tối đa 5.000)</label>
             <input type="number" min="0" max="5000" step="10" required value={form.rewardCoins}
               onChange={(e) => setForm({ ...form, rewardCoins: e.target.value })} className={inputCls} />
           </div>
         </div>
-        {formError && <p className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold">{formError}</p>}
-        <div className="flex gap-2">
+        {formError && <p className="edu-px-3 edu-py-2 edu-rounded-xl edu-bg-red-50 edu-border edu-border-red-200 edu-text-red-600 edu-text-xs edu-font-semibold">{formError}</p>}
+        <div className="edu-flex edu-gap-2">
           <button type="submit" disabled={busy} className={btnPrimary}>
-            <Target className="w-4 h-4" /> {busy ? "Đang lưu..." : editing ? "Lưu mục tiêu" : "Đặt mục tiêu tuần này"}
+            <Target className="edu-w-4 edu-h-4" /> {busy ? "Đang lưu..." : editing ? "Lưu mục tiêu" : "Đặt mục tiêu tuần này"}
           </button>
           {editing && (
             <button type="button" onClick={() => setEditing(null)}
-              className="rounded-xl px-4 py-2 text-sm font-semibold text-slate-500 hover:text-slate-800">
+              className="edu-rounded-xl edu-px-4 edu-py-2 edu-text-sm edu-font-semibold edu-text-slate-500 edu-hover-text-slate-800">
               Huỷ sửa
             </button>
           )}
         </div>
       </form>
       <SectionState loading={loading} error={error} onRetry={reload}>
-        <div className={`${cardCls} p-5`}>
+        <div className={`${cardCls} edu-p-5`}>
           {!data?.length ? (
             <EmptyState title="Chưa có mục tiêu nào" subtitle="Đặt mục tiêu đầu tiên cho con ở form bên trên." />
           ) : (
-            <div className="space-y-3">
+            <div className="edu-space-y-3">
               {data.map((g) => {
                 const pct = Math.min(100, Math.round(((g.progress || 0) / g.target) * 100));
                 const label = (GOAL_METRIC_LABEL[g.metric] || GOAL_METRIC_LABEL.assignments)(g);
                 return (
-                  <div key={g.id} className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold text-sm text-[#1E293B]">{label}</span>
+                  <div key={g.id} className="edu-rounded-2xl edu-border edu-border-slate-100 edu-bg-slate-50 edu-p-4">
+                    <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
+                      <span className="edu-font-semibold edu-text-sm edu-text-1e293b">{label}</span>
                       {g.subject && (
-                        <span className="px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 text-xs font-bold">{g.subject}</span>
+                        <span className="edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-violet-100 edu-text-violet-700 edu-text-xs edu-font-bold">{g.subject}</span>
                       )}
-                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${GOAL_META[g.status]?.cls}`}>
+                      <span className={`edu-px-2-5 edu-py-0-5 edu-rounded-full edu-text-xs edu-font-bold ${GOAL_META[g.status]?.cls}`}>
                         {GOAL_META[g.status]?.label || g.status}
                       </span>
-                      <span className="text-xs font-bold text-amber-600">Thưởng {formatNumberVN(Number(g.rewardCoins || 0))} xu{g.rewardCoins > 5000 ? " · vượt trần, khi đạt chỉ phát 5.000 xu" : ""}</span>
-                      <span className="ml-auto flex gap-1">
+                      <span className="edu-text-xs edu-font-bold edu-text-amber-600">Thưởng {formatNumberVN(Number(g.rewardCoins || 0))} xu{g.rewardCoins > 5000 ? " · vượt trần, khi đạt chỉ phát 5.000 xu" : ""}</span>
+                      <span className="edu-ml-auto edu-flex edu-gap-1">
                         {g.status === "active" && (
                           <button onClick={() => startEdit(g)} aria-label="Sửa mục tiêu"
-                            className="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-500 hover:text-blue-600 hover:bg-blue-50">
+                            className="edu-px-2-5 edu-py-1 edu-rounded-lg edu-text-xs edu-font-bold edu-text-slate-500 edu-hover-text-blue-600 edu-hover-bg-blue-50">
                             Sửa
                           </button>
                         )}
                         <button onClick={() => remove(g)} aria-label="Xoá mục tiêu"
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50">
-                          <Trash2 className="w-4 h-4" />
+                          className="edu-p-1-5 edu-rounded-lg edu-text-slate-400 edu-hover-text-red-600 edu-hover-bg-red-50">
+                          <Trash2 className="edu-w-4 edu-h-4" />
                         </button>
                       </span>
                     </div>
-                    <div className="h-2.5 rounded-full bg-slate-200 mt-3 overflow-hidden">
-                      <div className={`h-full rounded-full transition-all ${g.status === "achieved" ? "bg-emerald-500" : "bg-[#3B82F6]"}`} style={{ width: `${pct}%` }} />
+                    <div className="edu-h-2-5 edu-rounded-full edu-bg-slate-200 edu-mt-3 edu-overflow-hidden">
+                      <div className={`edu-h-full edu-rounded-full edu-transition-all ${g.status === "achieved" ? "edu-bg-emerald-500" : "edu-bg-3b82f6"}`} style={{ width: `${pct}%` }} />
                     </div>
-                    <p className="text-xs text-slate-500 mt-1.5">
+                    <p className="edu-text-xs edu-text-slate-500 edu-mt-1-5">
                       {g.metric === "subject_avg"
                         ? `Điểm TB hiện tại ${g.progress || 0}/${g.target}`
                         : `Đã đạt ${Math.min(g.progress || 0, g.target)}/${g.target}`}

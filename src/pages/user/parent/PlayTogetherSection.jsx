@@ -56,20 +56,20 @@ export default function PlayTogetherSection({ user, showToast }) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="edu-space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-[#1E293B]">Con đang mời chơi cùng</h1>
-        <p className="text-sm text-[#64748B] mt-0.5">
+        <h1 className="edu-text-xl edu-font-bold edu-text-1e293b">Con đang mời chơi cùng</h1>
+        <p className="edu-text-sm edu-text-64748b edu-mt-0-5-f8e47d">
           Game con đã tạo phòng và đang đợi bố/mẹ vào. Bấm vào thẻ để chơi cùng con ngay.
         </p>
         {invites.length === 0 ? (
-          <div className={`${cardCls} p-5 mt-3 text-sm text-[#64748B]`}>
+          <div className={`${cardCls} edu-p-5 edu-mt-3 edu-text-sm edu-text-64748b`}>
             {loaded
               ? "Chưa có lời mời nào đang chờ. Khi con bấm mời chơi cùng, game sẽ hiện tại đây."
               : "Đang kiểm tra lời mời của con..."}
           </div>
         ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5 mt-3">
+          <div className="edu-grid edu-sm-grid-cols-2 edu-lg-grid-cols-3 edu-gap-3-5 edu-mt-3">
             {invites.map((inv) => {
               // Server là nguồn sự thật về hạn phòng (joinable/expiresAt);
               // phòng hết hạn không hiện nút vào (server pending đã lọc,
@@ -78,34 +78,34 @@ export default function PlayTogetherSection({ user, showToast }) {
                 // eslint-disable-next-line react-hooks/purity -- so sánh hạn phòng tại thời điểm render
                 || (inv.expiresAt && new Date(inv.expiresAt).getTime() <= Date.now());
               return (
-              <div key={inv.sessionId} className={`${cardCls} overflow-hidden ${expired ? "opacity-60" : ""}`}>
-                <div className="h-36 bg-[#F8FAFC] flex items-center justify-center overflow-hidden">
+              <div key={inv.sessionId} className={`${cardCls} edu-overflow-hidden ${expired ? "edu-opacity-60" : ""}`}>
+                <div className="edu-h-36 edu-bg-f8fafc edu-flex edu-items-center edu-justify-center edu-overflow-hidden">
                   {inv.thumbnail ? (
-                    <img src={inv.thumbnail} alt={inv.gameName || "Game"} className="w-full h-full object-cover" loading="lazy" />
+                    <img src={inv.thumbnail} alt={inv.gameName || "Game"} className="edu-w-full edu-h-full edu-object-cover" loading="lazy" />
                   ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-violet-400 to-indigo-500 flex items-center justify-center text-5xl" aria-hidden>🎮</div>
+                    <div className="edu-w-full edu-h-full edu-bg-gradient-to-br edu-from-violet-400 edu-to-indigo-500 edu-flex edu-items-center edu-justify-center edu-text-5xl" aria-hidden>🎮</div>
                   )}
                 </div>
-                <div className="p-3.5">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="font-bold text-[15px] text-[#1E293B] leading-snug">{inv.gameName || "Game cùng con"}</p>
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#B45309] text-[10px] font-bold uppercase tracking-wide shrink-0">
+                <div className="edu-p-3-5">
+                  <div className="edu-flex edu-items-start edu-justify-between edu-gap-2">
+                    <p className="edu-font-bold edu-text-15px edu-text-1e293b edu-leading-snug">{inv.gameName || "Game cùng con"}</p>
+                    <span className="edu-inline-flex edu-items-center edu-gap-1 edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-fef3c7 edu-text-b45309 edu-text-10px edu-font-bold edu-uppercase edu-tracking-wide edu-shrink-0">
                       {expired ? "Đã hết hạn" : inv.status === "active" ? "Đang chơi" : "Đang đợi bố/mẹ"}
                     </span>
                   </div>
-                  <p className="text-xs text-[#64748B] mt-1">
+                  <p className="edu-text-xs edu-text-64748b edu-mt-1-cc2c9a">
                     {inv.hostName || "Con"} đã tạo phòng · {fmtDateTime(inv.createdAt)}
                   </p>
                   {expired ? (
-                    <p className="mt-3 text-xs text-[#64748B]">Phòng này đã hết hạn — nhờ con tạo phòng mới nhé.</p>
+                    <p className="edu-mt-3 edu-text-xs edu-text-64748b">Phòng này đã hết hạn — nhờ con tạo phòng mới nhé.</p>
                   ) : (
                     <button
                       type="button"
                       disabled={joining === inv.sessionId}
                       onClick={() => join(inv)}
-                      className="mt-3 w-full py-2.5 px-4 rounded-full bg-[#3B82F6] text-white text-[13px] font-bold inline-flex items-center justify-center gap-1.5 hover:bg-[#2563EB] transition-colors disabled:opacity-60"
+                      className="edu-mt-3 edu-w-full edu-py-2-5 edu-px-4 edu-rounded-full edu-bg-3b82f6 edu-text-white edu-text-13px edu-font-bold edu-inline-flex edu-items-center edu-justify-center edu-gap-1-5 edu-hover-bg-2563eb edu-transition-colors edu-disabled-opacity-60"
                     >
-                      <Gamepad2 className="w-4 h-4" />
+                      <Gamepad2 className="edu-w-4 edu-h-4" />
                       {joining === inv.sessionId ? "Đang vào phòng..." : "Vào chơi cùng con"}
                     </button>
                   )}

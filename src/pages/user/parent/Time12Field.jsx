@@ -4,9 +4,9 @@ export default function Time12Field({ value, disabled, onChange, label }) {
   const { hour, minute, period } = to12h(value);
   const isChieu = period === "chieu";
   const selectCls =
-    "px-2 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-white disabled:opacity-50";
+    "edu-px-2 edu-py-2 edu-rounded-xl edu-border edu-border-slate-200 edu-text-sm edu-font-semibold edu-bg-white edu-disabled-opacity-50";
   return (
-    <span className="inline-flex items-center gap-1.5">
+    <span className="edu-inline-flex edu-items-center edu-gap-1-5">
       <select
         aria-label={`${label} — giờ`}
         value={hour}
@@ -18,7 +18,7 @@ export default function Time12Field({ value, disabled, onChange, label }) {
           <option key={h} value={h}>{String(h).padStart(2, "0")}</option>
         ))}
       </select>
-      <span className="font-bold text-[#64748B]">:</span>
+      <span className="edu-font-bold edu-text-64748b">:</span>
       <select
         aria-label={`${label} — phút`}
         value={minute}
@@ -38,19 +38,19 @@ export default function Time12Field({ value, disabled, onChange, label }) {
         aria-label={`${label} — buổi ${isChieu ? "chiều" : "sáng"}, gạt để đổi`}
         disabled={disabled}
         onClick={() => onChange(to24h({ hour, minute, period: isChieu ? "sang" : "chieu" }))}
-        className={`relative w-[84px] h-9 rounded-full transition-colors shrink-0 disabled:opacity-50 ${
-          isChieu ? "bg-[#6366F1]" : "bg-amber-200"
+        className={`edu-relative edu-w-84px edu-h-9 edu-rounded-full edu-transition-colors edu-shrink-0 edu-disabled-opacity-50 ${
+          isChieu ? "edu-bg-6366f1" : "edu-bg-amber-200"
         }`}
       >
-        <span className={`absolute inset-y-0 left-2.5 flex items-center text-[11px] font-bold ${isChieu ? "text-white/70" : "text-amber-800"}`}>
+        <span className={`edu-absolute edu-inset-y-0 edu-left-2-5 edu-flex edu-items-center edu-text-11px edu-font-bold ${isChieu ? "edu-text-white-70" : "edu-text-amber-800"}`}>
           Sáng
         </span>
-        <span className={`absolute inset-y-0 right-2 flex items-center text-[11px] font-bold ${isChieu ? "text-white" : "text-amber-800/50"}`}>
+        <span className={`edu-absolute edu-inset-y-0 edu-right-2 edu-flex edu-items-center edu-text-11px edu-font-bold ${isChieu ? "edu-text-white" : "edu-text-amber-800-50"}`}>
           Chiều
         </span>
         <span
-          className={`absolute top-1 w-7 h-7 rounded-full bg-white shadow transition-all ${
-            isChieu ? "left-[52px]" : "left-1"
+          className={`edu-absolute edu-top-1-6ddb0f edu-w-7 edu-h-7 edu-rounded-full edu-bg-white edu-shadow edu-transition-all ${
+            isChieu ? "edu-left-52px" : "edu-left-1"
           }`}
         />
       </button>

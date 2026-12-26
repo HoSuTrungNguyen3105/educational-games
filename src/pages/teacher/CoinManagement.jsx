@@ -184,25 +184,25 @@ export default function CoinManagement({ user, showToast }) {
   const renderUserRow = (u) => {
     const lv = getLevelProgress(u.coins || 0);
     return (
-      <tr key={u.id} className="border-t border-ink/5 hover:bg-ink/[0.02] transition">
-        <td className="py-2.5 px-3 text-sm font-body text-ink">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-purple-400 to-pink-400 flex items-center justify-center text-xs text-white font-bold shrink-0">
+      <tr key={u.id} className="edu-border-t edu-border-ink-5 edu-hover-bg-ink-0-02 edu-transition">
+        <td className="edu-py-2-5 edu-px-3 edu-text-sm edu-font-body edu-text-ink">
+          <div className="edu-flex edu-items-center edu-gap-2">
+            <div className="edu-w-7 edu-h-7 edu-rounded-full edu-bg-gradient-to-br edu-from-purple-400 edu-to-pink-400 edu-flex edu-items-center edu-justify-center edu-text-xs edu-text-white edu-font-bold edu-shrink-0">
               {(u.name || "?").charAt(0).toUpperCase()}
             </div>
             <div>
-              <p className="font-semibold truncate max-w-[180px]">{u.name || u.username}</p>
-              <p className="text-[10px] text-[#8A7C63] font-mono truncate max-w-[180px]">@{u.username}</p>
+              <p className="edu-font-semibold edu-truncate edu-max-w-180px">{u.name || u.username}</p>
+              <p className="edu-text-10px edu-text-8a7c63 edu-font-mono edu-truncate edu-max-w-180px">@{u.username}</p>
             </div>
           </div>
         </td>
-        <td className="py-2.5 px-3 text-sm font-mono text-ink">{getRoleLabel(u.role)}</td>
-        <td className="py-2.5 px-3 text-sm font-mono font-bold text-gold">{formatNumberVN((u.coins || 0))}</td>
-        <td className="py-2.5 px-3">
-          <div className="flex items-center gap-1.5">
+        <td className="edu-py-2-5 edu-px-3 edu-text-sm edu-font-mono edu-text-ink">{getRoleLabel(u.role)}</td>
+        <td className="edu-py-2-5 edu-px-3 edu-text-sm edu-font-mono edu-font-bold edu-text-gold">{formatNumberVN((u.coins || 0))}</td>
+        <td className="edu-py-2-5 edu-px-3">
+          <div className="edu-flex edu-items-center edu-gap-1-5">
             <span>{getLevelEmoji(lv.level)}</span>
-            <span className="text-sm font-semibold text-ink">Lv.{lv.level}</span>
-            <span className="text-[10px] font-mono text-[#8A7C63]">{getLevelTitle(lv.level)}</span>
+            <span className="edu-text-sm edu-font-semibold edu-text-ink">Lv.{lv.level}</span>
+            <span className="edu-text-10px edu-font-mono edu-text-8a7c63">{getLevelTitle(lv.level)}</span>
           </div>
         </td>
       </tr>
@@ -211,49 +211,49 @@ export default function CoinManagement({ user, showToast }) {
 
   const progressHeaders = ["Người dùng", "Game", "Cấp độ", "XP", "Lượt chơi", "Nhiệm vụ", "Thao tác"];
   const renderProgressRow = (item) => (
-    <tr key={item._id} className="border-t border-ink/5 hover:bg-ink/[0.02] transition">
-      <td className="py-2.5 px-3 text-sm font-body text-ink">
-        <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-full bg-gradient-to-br from-purple-400 to-pink-400 flex items-center justify-center text-xs text-white font-bold shrink-0">
+    <tr key={item._id} className="edu-border-t edu-border-ink-5 edu-hover-bg-ink-0-02 edu-transition">
+      <td className="edu-py-2-5 edu-px-3 edu-text-sm edu-font-body edu-text-ink">
+        <div className="edu-flex edu-items-center edu-gap-2">
+          <div className="edu-w-7 edu-h-7 edu-rounded-full edu-bg-gradient-to-br edu-from-purple-400 edu-to-pink-400 edu-flex edu-items-center edu-justify-center edu-text-xs edu-text-white edu-font-bold edu-shrink-0">
             {(userMap[item.userId] || "?").charAt(0).toUpperCase()}
           </div>
-          <p className="font-semibold truncate max-w-[140px]">{userMap[item.userId] || item.userId}</p>
+          <p className="edu-font-semibold edu-truncate edu-max-w-140px">{userMap[item.userId] || item.userId}</p>
         </div>
       </td>
-      <td className="py-2.5 px-3 text-sm font-body text-ink">
-        <span className="inline-flex items-center gap-1">
+      <td className="edu-py-2-5 edu-px-3 edu-text-sm edu-font-body edu-text-ink">
+        <span className="edu-inline-flex edu-items-center edu-gap-1">
           <span>{getGameIcon(item.gameId)}</span>
-          <span className="truncate max-w-[120px]">{itemGameName(item)}</span>
+          <span className="edu-truncate edu-max-w-120px">{itemGameName(item)}</span>
         </span>
       </td>
-      <td className="py-2.5 px-3 text-sm font-mono text-ink">{item.level || 1}</td>
-      <td className="py-2.5 px-3 text-sm font-mono text-ink">{formatNumberVN((item.experience || 0))}</td>
-      <td className="py-2.5 px-3 text-sm font-mono text-[#8A7C63]">{item.gamesPlayed || 0}</td>
-      <td className="py-2.5 px-3 text-sm font-mono text-[#8A7C63]">{item.questsCompleted || 0}</td>
-      <td className="py-2.5 px-3">
-        <div className="flex items-center gap-1.5">
-          <button onClick={() => openEdit(item)} className="text-xs font-semibold text-ticket hover:underline">Sửa</button>
+      <td className="edu-py-2-5 edu-px-3 edu-text-sm edu-font-mono edu-text-ink">{item.level || 1}</td>
+      <td className="edu-py-2-5 edu-px-3 edu-text-sm edu-font-mono edu-text-ink">{formatNumberVN((item.experience || 0))}</td>
+      <td className="edu-py-2-5 edu-px-3 edu-text-sm edu-font-mono edu-text-8a7c63">{item.gamesPlayed || 0}</td>
+      <td className="edu-py-2-5 edu-px-3 edu-text-sm edu-font-mono edu-text-8a7c63">{item.questsCompleted || 0}</td>
+      <td className="edu-py-2-5 edu-px-3">
+        <div className="edu-flex edu-items-center edu-gap-1-5">
+          <button onClick={() => openEdit(item)} className="edu-text-xs edu-font-semibold edu-text-ticket edu-hover-underline">Sửa</button>
           {item.gameState?.entries && Object.keys(item.gameState.entries).length
-            ? <button onClick={() => openSave(item)} className="inline-flex items-center gap-1 text-xs font-semibold text-violet-500 hover:underline"><Save className="w-3 h-3" /> Lưu</button>
-            : <span className="text-[10px] text-ink/30">chưa có bản lưu</span>}
-          <button onClick={() => handleDelete(item)} className="text-xs font-semibold text-red-400 hover:underline">Xóa</button>
+            ? <button onClick={() => openSave(item)} className="edu-inline-flex edu-items-center edu-gap-1 edu-text-xs edu-font-semibold edu-text-violet-500 edu-hover-underline"><Save className="edu-w-3 edu-h-3" /> Lưu</button>
+            : <span className="edu-text-10px edu-text-ink-30">chưa có bản lưu</span>}
+          <button onClick={() => handleDelete(item)} className="edu-text-xs edu-font-semibold edu-text-red-400 edu-hover-underline">Xóa</button>
         </div>
       </td>
     </tr>
   );
 
   return (
-    <div className="space-y-5">
+    <div className="edu-space-y-5">
       <ManagementHeader subtitle="Quản trị" title="Xu & Tiến trình người chơi" />
 
-      <div className="flex gap-2">
+      <div className="edu-flex edu-gap-2">
         <button onClick={() => setTab("users")}
-          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition ${tab === "users" ? "bg-gold/20 text-gold" : "text-[#8A7C63] hover:bg-ink/5"}`}>
-          <Users className="w-4 h-4" /> Xu & Hạng
+          className={`edu-inline-flex edu-items-center edu-gap-1-5 edu-px-4 edu-py-2 edu-rounded-xl edu-text-sm edu-font-semibold edu-transition ${tab === "users" ? "edu-bg-gold-20 edu-text-gold" : "edu-text-8a7c63 edu-hover-bg-ink-5"}`}>
+          <Users className="edu-w-4 edu-h-4" /> Xu & Hạng
         </button>
         <button onClick={() => setTab("progress")}
-          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition ${tab === "progress" ? "bg-gold/20 text-gold" : "text-[#8A7C63] hover:bg-ink/5"}`}>
-          <BarChart3 className="w-4 h-4" /> Tiến trình game
+          className={`edu-inline-flex edu-items-center edu-gap-1-5 edu-px-4 edu-py-2 edu-rounded-xl edu-text-sm edu-font-semibold edu-transition ${tab === "progress" ? "edu-bg-gold-20 edu-text-gold" : "edu-text-8a7c63 edu-hover-bg-ink-5"}`}>
+          <BarChart3 className="edu-w-4 edu-h-4" /> Tiến trình game
         </button>
       </div>
 
@@ -286,7 +286,7 @@ export default function CoinManagement({ user, showToast }) {
                 badge={{ label: getRoleLabel(u.role), tone }}
                 mono={`@${u.username}`}
                 media={(
-                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-purple-400 to-pink-400 flex items-center justify-center text-sm text-white font-bold shrink-0">
+                  <div className="edu-w-9 edu-h-9 edu-rounded-full edu-bg-gradient-to-br edu-from-purple-400 edu-to-pink-400 edu-flex edu-items-center edu-justify-center edu-text-sm edu-text-white edu-font-bold edu-shrink-0">
                     {(u.name || "?").charAt(0).toUpperCase()}
                   </div>
                 )}
@@ -300,16 +300,16 @@ export default function CoinManagement({ user, showToast }) {
 
       {tab === "progress" && (
         <>
-          <div className="flex flex-wrap gap-3">
+          <div className="edu-flex edu-flex-wrap edu-gap-3">
             <select value={filterUser} onChange={e => setFilterUser(e.target.value)}
-              className="note-card px-3 py-2 text-sm font-body text-ink border-ink/10 focus:border-ticket">
+              className="note-card edu-px-3 edu-py-2 edu-text-sm edu-font-body edu-text-ink edu-border-ink-10 edu-focus-border-ticket">
               <option value="">Tất cả người dùng</option>
               {allUserIds.map(uid => (
                 <option key={uid} value={uid}>{userMap[uid] || uid}</option>
               ))}
             </select>
             <select value={filterGame} onChange={e => setFilterGame(e.target.value)}
-              className="note-card px-3 py-2 text-sm font-body text-ink border-ink/10 focus:border-ticket">
+              className="note-card edu-px-3 edu-py-2 edu-text-sm edu-font-body edu-text-ink edu-border-ink-10 edu-focus-border-ticket">
               <option value="">Tất cả game</option>
               {allGameIds.map(gid => (
                 <option key={gid} value={gid}>{getGameIcon(gid)} {getGameName(gid)}</option>
@@ -317,7 +317,7 @@ export default function CoinManagement({ user, showToast }) {
             </select>
             {(filterUser || filterGame) && (
               <button onClick={() => { setFilterUser(""); setFilterGame(""); }}
-                className="text-xs text-ticket font-semibold hover:underline self-center">Xóa bộ lọc</button>
+                className="edu-text-xs edu-text-ticket edu-font-semibold edu-hover-underline edu-self-center">Xóa bộ lọc</button>
             )}
           </div>
           <ManagementTable
@@ -344,7 +344,7 @@ export default function CoinManagement({ user, showToast }) {
                   title={userMap[item.userId] || item.userId}
                   mono={item.gameId}
                   media={(
-                    <div className="w-9 h-9 rounded-full bg-gradient-to-br from-purple-400 to-pink-400 flex items-center justify-center text-sm text-white font-bold shrink-0">
+                    <div className="edu-w-9 edu-h-9 edu-rounded-full edu-bg-gradient-to-br edu-from-purple-400 edu-to-pink-400 edu-flex edu-items-center edu-justify-center edu-text-sm edu-text-white edu-font-bold edu-shrink-0">
                       {(userMap[item.userId] || "?").charAt(0).toUpperCase()}
                     </div>
                   )}
@@ -360,12 +360,12 @@ export default function CoinManagement({ user, showToast }) {
 
       {editItem && (
         <Modal onClose={() => !saving && setEditItem(null)}>
-          <div className="space-y-4">
-            <h3 className="font-display text-xl text-ink">Sửa tiến trình</h3>
-            <p className="text-sm text-[#8A7C63]">
+          <div className="edu-space-y-4">
+            <h3 className="edu-font-display edu-text-xl edu-text-ink">Sửa tiến trình</h3>
+            <p className="edu-text-sm edu-text-8a7c63">
               {userMap[editItem.userId] || editItem.userId} — {getGameIcon(editItem.gameId)} {getGameName(editItem.gameId)}
             </p>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="edu-grid edu-grid-cols-2 edu-gap-3">
               {[
                 { key: "level", label: "Cấp độ" },
                 { key: "experience", label: "Experience" },
@@ -374,14 +374,14 @@ export default function CoinManagement({ user, showToast }) {
                 { key: "questsCompleted", label: "Nhiệm vụ" },
               ].map(f => (
                 <div key={f.key}>
-                  <label className="text-xs font-mono text-[#8A7C63] uppercase block mb-1">{f.label}</label>
+                  <label className="edu-text-xs edu-font-mono edu-text-8a7c63 edu-uppercase edu-block edu-mb-1">{f.label}</label>
                   <input type="number" value={editForm[f.key] ?? 0}
                     onChange={e => setEditForm(prev => ({ ...prev, [f.key]: Number(e.target.value) }))}
-                    className="w-full px-4 py-2.5 rounded-xl border border-ink/15 bg-paper text-ink text-sm font-body focus:outline-none focus:border-ticket" />
+                    className="edu-w-full edu-px-4 edu-py-2-5 edu-rounded-xl edu-border edu-border-ink-15 edu-bg-paper edu-text-ink edu-text-sm edu-font-body edu-focus-outline-none edu-focus-border-ticket" />
                 </div>
               ))}
             </div>
-            <div className="flex flex-wrap justify-end gap-3 pt-2">
+            <div className="edu-flex edu-flex-wrap edu-justify-end edu-gap-3 edu-pt-2">
               <GhostButton onClick={() => setEditItem(null)} disabled={saving}>Hủy</GhostButton>
               <PrimaryButton onClick={handleSave} disabled={saving}>
                 {saving ? "Đang lưu..." : "Lưu thay đổi"}
@@ -393,25 +393,25 @@ export default function CoinManagement({ user, showToast }) {
 
       {saveItem && (
         <Modal onClose={() => { if (!savingSave) setSaveItem(null); }}>
-          <div className="space-y-4 w-full">
+          <div className="edu-space-y-4 edu-w-full">
             <div>
-              <h3 className="font-display text-xl text-ink">{"\u{1F4BE}"} Save — {itemGameName(saveItem)}</h3>
-              <p className="text-sm text-[#8A7C63]">
-                {userMap[saveItem.userId] || saveItem.userId} · <span className="font-mono text-xs">{saveItem.gameId}</span>
+              <h3 className="edu-font-display edu-text-xl edu-text-ink">{"\u{1F4BE}"} Save — {itemGameName(saveItem)}</h3>
+              <p className="edu-text-sm edu-text-8a7c63">
+                {userMap[saveItem.userId] || saveItem.userId} · <span className="edu-font-mono edu-text-xs">{saveItem.gameId}</span>
                 {saveItem.lastPlayedAt ? ` · chơi gần nhất: ${formatDateTimeVN(saveItem.lastPlayedAt)}` : ""}
               </p>
               {!isAdmin && (
-                <p className="mt-1 text-xs font-semibold text-ticket">Chỉ quản trị mới sửa được dữ liệu save — bạn đang xem.</p>
+                <p className="edu-mt-1-cc2c9a edu-text-xs edu-font-semibold edu-text-ticket">Chỉ quản trị mới sửa được dữ liệu save — bạn đang xem.</p>
               )}
             </div>
-            <div className="max-h-[55vh] overflow-y-auto space-y-3 pr-1">
+            <div className="edu-max-h-55vh edu-overflow-y-auto edu-space-y-3 edu-pr-1">
               {saveDraft.map((d, i) => (
-                <div key={d.key} className="rounded-xl border border-ink/10 bg-paper p-3">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-mono font-bold text-ink truncate">{d.key}</span>
-                    <span className="text-[10px] text-[#8A7C63] shrink-0 ml-2">
+                <div key={d.key} className="edu-rounded-xl edu-border edu-border-ink-10 edu-bg-paper edu-p-3">
+                  <div className="edu-flex edu-items-center edu-justify-between edu-mb-2">
+                    <span className="edu-text-xs edu-font-mono edu-font-bold edu-text-ink edu-truncate">{d.key}</span>
+                    <span className="edu-text-10px edu-text-8a7c63 edu-shrink-0 edu-ml-2">
                       {d.at ? formatDateTimeVN(d.at) : "—"}
-                      {d.text !== d.origText && <span className="text-violet-500 font-bold"> · đã sửa</span>}
+                      {d.text !== d.origText && <span className="edu-text-violet-500 edu-font-bold"> · đã sửa</span>}
                     </span>
                   </div>
                   <textarea
@@ -420,12 +420,12 @@ export default function CoinManagement({ user, showToast }) {
                     onChange={(e) => setSaveDraft((prev) => prev.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))}
                     rows={8}
                     spellCheck={false}
-                    className={`w-full rounded-lg border border-ink/10 p-2.5 font-mono text-[11px] leading-relaxed text-ink focus:outline-none focus:border-ticket ${isAdmin ? "bg-white" : "bg-ink/5 text-ink/70"}`}
+                    className={`edu-w-full edu-rounded-lg edu-border edu-border-ink-10 edu-p-2-5 edu-font-mono edu-text-11px edu-leading-relaxed edu-text-ink edu-focus-outline-none edu-focus-border-ticket ${isAdmin ? "edu-bg-white" : "edu-bg-ink-5 edu-text-ink-70"}`}
                   />
                 </div>
               ))}
             </div>
-            <div className="flex flex-wrap justify-end gap-3 pt-2">
+            <div className="edu-flex edu-flex-wrap edu-justify-end edu-gap-3 edu-pt-2">
               <GhostButton onClick={() => setSaveItem(null)} disabled={savingSave}>Đóng</GhostButton>
               {isAdmin && (
                 <PrimaryButton onClick={handleSaveState} disabled={savingSave}>

@@ -39,84 +39,84 @@ export default function LessonProgressModal({ lesson, onClose }) {
 
   return (
     <Modal onClose={onClose} wide>
-      <h3 className="font-display text-lg text-ink mb-1">Tiến độ học sinh</h3>
-      <p className="text-sm text-[#8A7C63] mb-4 truncate">
-        Bài học: <b className="text-ink">{lesson.title || "(Chưa có tên)"}</b>
+      <h3 className="edu-font-display edu-text-lg edu-text-ink edu-mb-1">Tiến độ học sinh</h3>
+      <p className="edu-text-sm edu-text-8a7c63 edu-mb-4 edu-truncate">
+        Bài học: <b className="edu-text-ink">{lesson.title || "(Chưa có tên)"}</b>
       </p>
 
       {error ? (
         <ErrorState subtitle={error} onRetry={() => setReloadKey((k) => k + 1)} />
       ) : !data ? (
-        <div className="py-10 flex justify-center"><Loader label="Đang tải tiến độ..." /></div>
+        <div className="edu-py-10 edu-flex edu-justify-center"><Loader label="Đang tải tiến độ..." /></div>
       ) : (
         <>
-          <div className="flex flex-wrap gap-2 mb-4">
-            <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold bg-[#EAF1FE] text-[#1D4ED8]">
-              <Users className="w-4 h-4" /> {data.studentCount} học sinh đã học
+          <div className="edu-flex edu-flex-wrap edu-gap-2 edu-mb-4">
+            <span className="edu-inline-flex edu-items-center edu-gap-1-5 edu-rounded-full edu-px-3 edu-py-1-5 edu-text-13px edu-font-semibold edu-bg-eaf1fe edu-text-1d4ed8">
+              <Users className="edu-w-4 edu-h-4" /> {data.studentCount} học sinh đã học
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold bg-[#DBF1EE] text-[#0C5B52]">
-              <CheckCircle2 className="w-4 h-4" /> {data.completedCount} đã hoàn thành
+            <span className="edu-inline-flex edu-items-center edu-gap-1-5 edu-rounded-full edu-px-3 edu-py-1-5 edu-text-13px edu-font-semibold edu-bg-dbf1ee edu-text-0c5b52">
+              <CheckCircle2 className="edu-w-4 edu-h-4" /> {data.completedCount} đã hoàn thành
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold bg-[#EFE6D2] text-[#5B4A12]">
+            <span className="edu-inline-flex edu-items-center edu-gap-1-5 edu-rounded-full edu-px-3 edu-py-1-5 edu-text-13px edu-font-semibold edu-bg-efe6d2 edu-text-5b4a12">
               {data.totalQuestions} câu hỏi{data.totalGames > 0 ? ` · ${data.totalGames} trò chơi` : ""}
             </span>
           </div>
 
           {students.length === 0 ? (
-            <div className="text-center py-10">
-              <CircleDashed className="w-10 h-10 mx-auto text-[#C9BBA0] mb-2" />
-              <p className="text-sm text-[#8A7C63]">
+            <div className="edu-text-center edu-py-10">
+              <CircleDashed className="edu-w-10 edu-h-10 edu-mx-auto edu-text-c9bba0 edu-mb-2" />
+              <p className="edu-text-sm edu-text-8a7c63">
                 Chưa có học sinh nào học bài này.
                 {lesson.status !== "published" && " Bài đang là bản nháp — xuất bản để học sinh nhìn thấy bài."}
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto max-h-[55vh] overflow-y-auto rounded-[10px] border border-[#E7D9BE]">
-              <table className="w-full text-[13.5px] min-w-[560px]">
+            <div className="edu-overflow-x-auto edu-max-h-55vh edu-overflow-y-auto edu-rounded-10px edu-border edu-border-e7d9be">
+              <table className="edu-w-full edu-text-13-5px edu-min-w-560px">
                 <thead>
-                  <tr className="bg-[#FFFBF2] text-left text-[#8A7C63]">
-                    <th className="px-3 py-2 font-semibold">Học sinh</th>
-                    <th className="px-3 py-2 font-semibold">Đúng</th>
-                    <th className="px-3 py-2 font-semibold">Lượt thử</th>
-                    <th className="px-3 py-2 font-semibold">Đã chơi game</th>
-                    <th className="px-3 py-2 font-semibold">Trạng thái</th>
-                    <th className="px-3 py-2 font-semibold">Học gần nhất</th>
+                  <tr className="edu-bg-fffbf2 edu-text-left edu-text-8a7c63">
+                    <th className="edu-px-3 edu-py-2 edu-font-semibold">Học sinh</th>
+                    <th className="edu-px-3 edu-py-2 edu-font-semibold">Đúng</th>
+                    <th className="edu-px-3 edu-py-2 edu-font-semibold">Lượt thử</th>
+                    <th className="edu-px-3 edu-py-2 edu-font-semibold">Đã chơi game</th>
+                    <th className="edu-px-3 edu-py-2 edu-font-semibold">Trạng thái</th>
+                    <th className="edu-px-3 edu-py-2 edu-font-semibold">Học gần nhất</th>
                   </tr>
                 </thead>
                 <tbody>
                   {students.map((s) => (
-                    <tr key={s.userId} className="border-t border-[#E7D9BE]/70">
-                      <td className="px-3 py-2.5">
-                        <span className="block font-semibold text-ink">
+                    <tr key={s.userId} className="edu-border-t edu-border-e7d9be-70">
+                      <td className="edu-px-3 edu-py-2-5">
+                        <span className="edu-block edu-font-semibold edu-text-ink">
                           {s.student?.name || s.student?.username || s.userId}
                         </span>
                         {s.student?.username && s.student?.name && (
-                          <span className="block text-[12px] text-[#8A7C63]">@{s.student.username}</span>
+                          <span className="edu-block edu-text-12px edu-text-8a7c63">@{s.student.username}</span>
                         )}
                       </td>
-                      <td className="px-3 py-2.5 text-ink">
+                      <td className="edu-px-3 edu-py-2-5 edu-text-ink">
                         {data.totalQuestions > 0 ? `${s.correctCount}/${data.totalQuestions} câu` : "—"}
                       </td>
-                      <td className="px-3 py-2.5 text-ink">{s.attempts}</td>
-                      <td className="px-3 py-2.5 text-ink">
+                      <td className="edu-px-3 edu-py-2-5 edu-text-ink">{s.attempts}</td>
+                      <td className="edu-px-3 edu-py-2-5 edu-text-ink">
                         {data.totalGames > 0 ? (
-                          <span className="inline-flex items-center gap-1">
-                            <Gamepad2 className="w-4 h-4 text-[#8A7C63]" /> {s.playedGameCount}/{data.totalGames}
+                          <span className="edu-inline-flex edu-items-center edu-gap-1">
+                            <Gamepad2 className="edu-w-4 edu-h-4 edu-text-8a7c63" /> {s.playedGameCount}/{data.totalGames}
                           </span>
                         ) : "—"}
                       </td>
-                      <td className="px-3 py-2.5">
+                      <td className="edu-px-3 edu-py-2-5">
                         {s.completed ? (
-                          <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-semibold bg-[#DBF1EE] text-[#0C5B52]">
-                            <CheckCircle2 className="w-3.5 h-3.5" /> Đã hoàn thành
+                          <span className="edu-inline-flex edu-items-center edu-gap-1 edu-rounded-full edu-px-2-5 edu-py-1 edu-text-12px edu-font-semibold edu-bg-dbf1ee edu-text-0c5b52">
+                            <CheckCircle2 className="edu-w-3-5 edu-h-3-5" /> Đã hoàn thành
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-semibold bg-[#EAF1FE] text-[#1D4ED8]">
+                          <span className="edu-inline-flex edu-items-center edu-gap-1 edu-rounded-full edu-px-2-5 edu-py-1 edu-text-12px edu-font-semibold edu-bg-eaf1fe edu-text-1d4ed8">
                             Đang học
                           </span>
                         )}
                       </td>
-                      <td className="px-3 py-2.5 text-[#5B4A12]">{fmtDate(s.updatedAt)}</td>
+                      <td className="edu-px-3 edu-py-2-5 edu-text-5b4a12">{fmtDate(s.updatedAt)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -124,9 +124,9 @@ export default function LessonProgressModal({ lesson, onClose }) {
             </div>
           )}
 
-          <div className="mt-4 flex justify-end">
+          <div className="edu-mt-4 edu-flex edu-justify-end">
             <button type="button" onClick={onClose}
-              className="px-4 py-2 rounded-full text-sm font-semibold bg-ink text-paper">Đóng</button>
+              className="edu-px-4 edu-py-2 edu-rounded-full edu-text-sm edu-font-semibold edu-bg-ink edu-text-paper">Đóng</button>
           </div>
         </>
       )}

@@ -2,7 +2,7 @@ import { StampToken } from "../layout/StampToken.jsx";
 
 export function StatCard({ icon, value, label, ring, className = "" }) {
   return (
-    <div className={`note-card edu-stat-card p-4 ${className}`}>
+    <div className={`note-card edu-stat-card edu-p-4 ${className}`}>
       {ring ? (
         <StampToken icon={icon} ring={ring} size={36} fontSize={16} />
       ) : (

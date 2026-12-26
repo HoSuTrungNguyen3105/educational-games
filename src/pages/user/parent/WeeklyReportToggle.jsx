@@ -24,10 +24,10 @@ export default function WeeklyReportToggle() {
   };
   if (!pref) return null;
   return (
-    <div className={`${cardCls} flex flex-wrap items-center gap-3 p-4`}>
-      <div className="min-w-0 flex-1">
-        <p className="font-bold text-[#1E293B]">Nhận báo cáo tuần tự động</p>
-        <p className="text-xs text-[#64748B]">
+    <div className={`${cardCls} edu-flex edu-flex-wrap edu-items-center edu-gap-3 edu-p-4`}>
+      <div className="edu-min-w-0-179d12 edu-flex-1">
+        <p className="edu-font-bold edu-text-1e293b">Nhận báo cáo tuần tự động</p>
+        <p className="edu-text-xs edu-text-64748b">
           Mỗi thứ Hai, EduPlay gửi tóm tắt tuần của con qua thông báo
           {pref.email ? ` và email ${pref.email}` : " (thêm email ở Cài đặt tài khoản để nhận qua email)"}.
         </p>
@@ -39,11 +39,11 @@ export default function WeeklyReportToggle() {
         aria-label="Nhận báo cáo tuần tự động"
         disabled={busy}
         onClick={toggle}
-        className={`relative h-7 w-12 shrink-0 rounded-full transition disabled:opacity-50 ${pref.enabled ? "bg-[#3B82F6]" : "bg-slate-300"}`}
+        className={`edu-relative edu-h-7 edu-w-12 edu-shrink-0 edu-rounded-full edu-transition edu-disabled-opacity-50 ${pref.enabled ? "edu-bg-3b82f6" : "edu-bg-slate-300"}`}
       >
-        <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${pref.enabled ? "left-[22px]" : "left-0.5"}`} />
+        <span className={`edu-absolute edu-top-0-5 edu-h-6 edu-w-6 edu-rounded-full edu-bg-white edu-shadow edu-transition-all ${pref.enabled ? "edu-left-22px" : "edu-left-0-5"}`} />
       </button>
-      <span className="text-sm font-bold text-[#1E293B]">{pref.enabled ? "Đang bật" : "Đã tắt"}</span>
+      <span className="edu-text-sm edu-font-bold edu-text-1e293b">{pref.enabled ? "Đang bật" : "Đã tắt"}</span>
     </div>
   );
 }

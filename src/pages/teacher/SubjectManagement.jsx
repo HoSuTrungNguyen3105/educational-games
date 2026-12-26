@@ -30,7 +30,7 @@ export default function SubjectManagement({ showToast }) {
       emptyLabel="Chưa có môn học nào."
       searchEmptyLabel="Không tìm thấy môn học nào khớp tìm kiếm."
       columns={[
-        { header: "STT", className: "px-5 py-3 font-mono text-[#8A7C63]", cell: (_item, idx) => idx + 1 },
+        { header: "STT", className: "edu-px-5 edu-py-3 edu-font-mono edu-text-8a7c63", cell: (_item, idx) => idx + 1 },
         { header: "Tên môn học", cell: (item) => item.name },
       ]}
       card={{ title: (item) => item.name }}

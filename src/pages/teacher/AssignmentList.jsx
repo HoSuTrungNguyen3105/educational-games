@@ -186,7 +186,7 @@ export default function AssignmentList({ showToast }) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="edu-space-y-6">
       <div className="edu-page-head-row">
         <ManagementHeader subtitle="Quản lý bài tập" title="Bài tập đã giao" />
         <div className="edu-page-title__actions">
@@ -195,30 +195,30 @@ export default function AssignmentList({ showToast }) {
             onClick={handleExportCsv}
             disabled={!filtered.length}
             title="Xuất CSV"
-            className="w-9 h-9 rounded-lg border border-ink/15 bg-paper inline-flex items-center justify-center text-ink/60 hover:text-teal disabled:opacity-40 transition"
+            className="edu-w-9 edu-h-9 edu-rounded-lg edu-border edu-border-ink-15 edu-bg-paper edu-inline-flex edu-items-center edu-justify-center edu-text-ink-60 edu-hover-text-teal edu-disabled-opacity-40 edu-transition"
           >
-            <Download className="w-4 h-4" />
+            <Download className="edu-w-4 edu-h-4" />
           </button>
-          <PrimaryButton onClick={() => navigate('/dashboard/assignments/new')} className="!bg-gold hover:!bg-gold/80 !px-4 !py-2 !text-sm flex items-center gap-2">
-            <IconAdd className="w-4 h-4" /> Tạo bài tập
+          <PrimaryButton onClick={() => navigate('/dashboard/assignments/new')} className="edu-imp-bg-gold edu-hover-imp-bg-gold-80 edu-imp-px-4 edu-imp-py-2 edu-imp-text-sm edu-flex edu-items-center edu-gap-2">
+            <IconAdd className="edu-w-4 edu-h-4" /> Tạo bài tập
           </PrimaryButton>
         </div>
       </div>
 
       {error && !assignments && (
-        <div className="p-4 rounded-xl bg-red-50 text-red-600 text-sm font-body flex items-center justify-between">
+        <div className="edu-p-4 edu-rounded-xl edu-bg-red-50 edu-text-red-600 edu-text-sm edu-font-body edu-flex edu-items-center edu-justify-between">
           <span>{error}</span>
-          <button onClick={load} className="font-semibold hover:underline">Thử lại</button>
+          <button onClick={load} className="edu-font-semibold edu-hover-underline">Thử lại</button>
         </div>
       )}
       {!error && !assignments && <Loader label="Đang tải bài tập..." />}
       {!error && assignments && assignments.length === 0 && (
         <EmptyState icon={<ClipboardList />} title="Chưa có bài tập nào"
           subtitle="Tạo bài tập đầu tiên để giao cho học sinh."
-          action={<PrimaryButton onClick={() => navigate('/dashboard/assignments/new')} className="!bg-gold hover:!bg-gold/80 !px-4 !py-2 !text-sm">+ Tạo bài tập</PrimaryButton>} />
+          action={<PrimaryButton onClick={() => navigate('/dashboard/assignments/new')} className="edu-imp-bg-gold edu-hover-imp-bg-gold-80 edu-imp-px-4 edu-imp-py-2 edu-imp-text-sm">+ Tạo bài tập</PrimaryButton>} />
       )}
       {!error && assignments && assignments.length > 0 && (
-        <div className="space-y-4">
+        <div className="edu-space-y-4">
           <GridToolbar
             search={{ value: query, onChange: setQuery, placeholder: "Tìm bài tập" }}
             mode={mode}
@@ -243,10 +243,10 @@ export default function AssignmentList({ showToast }) {
                   mono={a.code}
                   meta={`${classes[a.classId] || a.classId} · ${templateLabel(a.templateId)}`}
                   extra={(
-                    <div className="flex items-center gap-2">
+                    <div className="edu-flex edu-items-center edu-gap-2">
                       <Checkbox checked={sel.isSelected(a.id)} onChange={() => sel.toggle(a.id)} />
                       {a.isExam && (
-                        <span className="self-start px-2 py-0.5 rounded-full text-[10px] font-body font-semibold bg-blue-100 text-blue-600">Bài thi</span>
+                        <span className="edu-self-start edu-px-2 edu-py-0-5 edu-rounded-full edu-text-10px edu-font-body edu-font-semibold edu-bg-blue-100 edu-text-blue-600">Bài thi</span>
                       )}
                     </div>
                   )}
@@ -261,49 +261,49 @@ export default function AssignmentList({ showToast }) {
               ))}
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="edu-space-y-3">
               {pager.pageItems.map(a => (
-            <div key={a.id} className="note-card p-4 flex items-center gap-4">
+            <div key={a.id} className="note-card edu-p-4 edu-flex edu-items-center edu-gap-4">
             <Checkbox checked={sel.isSelected(a.id)} onChange={() => sel.toggle(a.id)} />
   {/* Thông tin bài tập */}
-            <div className="flex-1 min-w-0">
-              <h3 className="font-display text-sm text-ink truncate">
+            <div className="edu-flex-1 edu-min-w-0-179d12">
+              <h3 className="edu-font-display edu-text-sm edu-text-ink edu-truncate">
                 {a.title}
               </h3>
 
-              <div className="flex items-center gap-3 mt-1 text-xs font-body text-ink/40">
+              <div className="edu-flex edu-items-center edu-gap-3 edu-mt-1-cc2c9a edu-text-xs edu-font-body edu-text-ink-40">
                 <span>{classes[a.classId] || a.classId}</span>
                 <span>•</span>
                 <span>{templateLabel(a.templateId)}</span>
                 <span>•</span>
-                <span className="font-mono text-gold">{a.code}</span>
+                <span className="edu-font-mono edu-text-gold">{a.code}</span>
               </div>
             </div>
 
             {/* Badge và các nút action nằm cùng hàng */}
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="edu-flex edu-items-center edu-gap-2 edu-shrink-0">
               <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-body font-semibold ${
+                className={`edu-px-2 edu-py-0-5 edu-rounded-full edu-text-10px edu-font-body edu-font-semibold ${
                   a.status === 'ACTIVE'
-                    ? 'bg-green-100 text-green-600'
-                    : 'bg-red-100 text-red-500'
+                    ? "edu-bg-green-100 edu-text-green-600"
+                    : "edu-bg-red-100 edu-text-red-500"
                 }`}
               >
                 {a.status === 'ACTIVE' ? 'Đang mở' : 'Đã đóng'}
               </span>
 
               {a.isExam && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-body font-semibold bg-blue-100 text-blue-600">
+                <span className="edu-px-2 edu-py-0-5 edu-rounded-full edu-text-10px edu-font-body edu-font-semibold edu-bg-blue-100 edu-text-blue-600">
                   Bài thi
                 </span>
               )}
 
               <RowActions variant="icon" actions={[
-                { label: copiedKey === a.id ? "Đã copy" : "Copy link bài tập", icon: copiedKey === a.id ? <IconCheckCircle className="w-4 h-4" /> : <Link2 className="w-4 h-4" />, onClick: () => copyLink(a), tone: "muted" },
-                { label: "Xem bài tập", icon: <Eye className="w-4 h-4" />, onClick: () => navigate(`/dashboard/assignments/${a.id}`), tone: "muted" },
-                { label: "Nhân bản sang lớp khác", icon: <Copy className="w-4 h-4" />, onClick: () => openDuplicate(a), tone: "muted" },
-                ...(a.status === 'ACTIVE' ? [{ label: "Đóng bài tập", icon: <CircleX className="w-4 h-4" />, onClick: () => handleClose(a), tone: "red" }] : []),
-                { label: "Xóa bài tập", icon: <Trash2 className="w-4 h-4" />, onClick: () => handleDelete(a), tone: "red" },
+                { label: copiedKey === a.id ? "Đã copy" : "Copy link bài tập", icon: copiedKey === a.id ? <IconCheckCircle className="edu-w-4 edu-h-4" /> : <Link2 className="edu-w-4 edu-h-4" />, onClick: () => copyLink(a), tone: "muted" },
+                { label: "Xem bài tập", icon: <Eye className="edu-w-4 edu-h-4" />, onClick: () => navigate(`/dashboard/assignments/${a.id}`), tone: "muted" },
+                { label: "Nhân bản sang lớp khác", icon: <Copy className="edu-w-4 edu-h-4" />, onClick: () => openDuplicate(a), tone: "muted" },
+                ...(a.status === 'ACTIVE' ? [{ label: "Đóng bài tập", icon: <CircleX className="edu-w-4 edu-h-4" />, onClick: () => handleClose(a), tone: "red" }] : []),
+                { label: "Xóa bài tập", icon: <Trash2 className="edu-w-4 edu-h-4" />, onClick: () => handleDelete(a), tone: "red" },
               ]} />
             </div>
           </div>
@@ -315,17 +315,17 @@ export default function AssignmentList({ showToast }) {
 
       {dupTarget && (
         <Modal onClose={() => !dupBusy && setDupTarget(null)}>
-          <div className="w-full max-w-md rounded-3xl bg-white p-5 shadow-xl">
-            <h3 className="font-display text-lg text-ink">Nhân bản bài tập</h3>
-            <p className="mt-1 text-sm text-ink/60">
+          <div className="edu-w-full edu-max-w-md edu-rounded-3xl edu-bg-white edu-p-5 edu-shadow-xl">
+            <h3 className="edu-font-display edu-text-lg edu-text-ink">Nhân bản bài tập</h3>
+            <p className="edu-mt-1-cc2c9a edu-text-sm edu-text-ink-60">
               “{dupTarget.title}” sẽ được giao lại nguyên vẹn (câu hỏi, mẫu đề, số lượt làm)
               cho các lớp chọn bên dưới, mã bài mới và báo cho học sinh/phụ huynh lớp đó.
             </p>
-            <div className="mt-4 max-h-56 space-y-1.5 overflow-y-auto">
+            <div className="edu-mt-4 edu-max-h-56 edu-space-y-1-5 edu-overflow-y-auto">
               {Object.entries(classes)
                 .filter(([id]) => id !== dupTarget.classId)
                 .map(([id, name]) => (
-                  <label key={id} className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-ink/10 px-3 py-2 text-sm font-semibold text-ink hover:border-teal/50">
+                  <label key={id} className="edu-flex edu-cursor-pointer edu-items-center edu-gap-2-5 edu-rounded-xl edu-border edu-border-ink-10 edu-px-3 edu-py-2 edu-text-sm edu-font-semibold edu-text-ink edu-hover-border-teal-50">
                     <Checkbox
                       checked={dupClassIds.includes(id)}
                       onChange={() => setDupClassIds((prev) => prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id])}
@@ -334,24 +334,24 @@ export default function AssignmentList({ showToast }) {
                   </label>
                 ))}
               {Object.keys(classes).filter((id) => id !== dupTarget.classId).length === 0 && (
-                <p className="text-sm text-ink/50">Chưa có lớp nào khác để nhân bản sang.</p>
+                <p className="edu-text-sm edu-text-ink-50">Chưa có lớp nào khác để nhân bản sang.</p>
               )}
             </div>
-            <label className="mt-4 block text-xs font-extrabold uppercase tracking-wide text-ink/50">
+            <label className="edu-mt-4 edu-block edu-text-xs edu-font-extrabold edu-uppercase edu-tracking-wide edu-text-ink-50">
               Hạn nộp cho bản sao (để trống = không hạn)
             </label>
             <input
               type="datetime-local"
               value={dupDeadline}
               onChange={(e) => setDupDeadline(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-ink/10 px-3 py-2 text-sm text-ink outline-none focus:border-teal"
+              className="edu-mt-1-5 edu-w-full edu-rounded-xl edu-border edu-border-ink-10 edu-px-3 edu-py-2 edu-text-sm edu-text-ink edu-outline-none edu-focus-border-teal"
             />
-            <div className="mt-5 flex justify-end gap-2">
+            <div className="edu-mt-5 edu-flex edu-justify-end edu-gap-2">
               <button
                 type="button"
                 onClick={() => setDupTarget(null)}
                 disabled={dupBusy}
-                className="rounded-xl px-4 py-2 text-sm font-bold text-ink/60 hover:text-ink disabled:opacity-50"
+                className="edu-rounded-xl edu-px-4 edu-py-2 edu-text-sm edu-font-bold edu-text-ink-60 edu-hover-text-ink edu-disabled-opacity-50"
               >
                 Huỷ
               </button>

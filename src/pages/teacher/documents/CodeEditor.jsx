@@ -191,7 +191,7 @@ const CodeEditor = forwardRef(function CodeEditor({ value, onChange, language, o
     }
   }, [value]);
 
-  return <div ref={hostRef} className="docstudio-codeeditor h-full min-h-0 overflow-hidden rounded-xl border border-ink/15" />;
+  return <div ref={hostRef} className="docstudio-codeeditor edu-h-full edu-min-h-0 edu-overflow-hidden edu-rounded-xl edu-border edu-border-ink-15" />;
 });
 
 export default CodeEditor;

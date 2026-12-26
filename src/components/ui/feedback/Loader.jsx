@@ -1,12 +1,12 @@
 
 export function Loader({ label = "Đang tải..." }) {
   return (
-    <div className="flex flex-col items-center justify-center py-16 gap-4 text-ink/70">
-      <div className="relative w-14 h-14">
-        <div className="absolute inset-0 rounded-full border-4 border-ink/10"></div>
-        <div className="absolute inset-0 rounded-full border-4 border-ticket border-t-transparent animate-spin"></div>
+    <div className="edu-flex edu-flex-col edu-items-center edu-justify-center edu-py-16 edu-gap-4 edu-text-ink-70">
+      <div className="edu-relative edu-w-14 edu-h-14">
+        <div className="edu-absolute edu-inset-0 edu-rounded-full edu-border-4 edu-border-ink-10"></div>
+        <div className="edu-absolute edu-inset-0 edu-rounded-full edu-border-4 edu-border-ticket edu-border-t-transparent edu-animate-spin"></div>
       </div>
-      <p className="font-body text-sm">{label}</p>
+      <p className="edu-font-body edu-text-sm">{label}</p>
     </div>
   );
 }

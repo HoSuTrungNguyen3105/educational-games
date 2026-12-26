@@ -136,40 +136,40 @@ export default function ControlsSection({ child, showToast }) {
   return (
     <SectionState loading={loading} error={error} onRetry={reload}>
       {form && (
-        <form onSubmit={submit} className="space-y-4 max-w-2xl">
+        <form onSubmit={submit} className="edu-space-y-4 edu-max-w-2xl">
           <div>
-            <h1 className="text-xl font-bold text-[#1E293B]">Giới hạn giờ chơi của {child.name}</h1>
-            <p className="text-sm text-[#64748B] mt-0.5">
+            <h1 className="edu-text-xl edu-font-bold edu-text-1e293b">Giới hạn giờ chơi của {child.name}</h1>
+            <p className="edu-text-sm edu-text-64748b edu-mt-0-5-f8e47d">
               Áp dụng cho game học tập và game offline. Bài tập cô giáo giao vẫn làm được bình thường,
               kể cả trong giờ giới nghiêm.
             </p>
           </div>
 
           {savedBanner && (
-            <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
-              <Check className="h-4 w-4 shrink-0" />
-              <span className="flex-1">Đã lưu giới hạn cho {child.name}.</span>
+            <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-3 edu-rounded-2xl edu-border edu-border-emerald-200 edu-bg-emerald-50 edu-px-4 edu-py-3 edu-text-sm edu-font-semibold edu-text-emerald-800">
+              <Check className="edu-h-4 edu-w-4 edu-shrink-0" />
+              <span className="edu-flex-1">Đã lưu giới hạn cho {child.name}.</span>
               {previous && (
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => saveControls(previous, { undo: true })}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-extrabold text-emerald-700 border border-emerald-200 disabled:opacity-50"
+                  className="edu-inline-flex edu-items-center edu-gap-1-5 edu-rounded-full edu-bg-white edu-px-3 edu-py-1-5 edu-text-xs edu-font-extrabold edu-text-emerald-700 edu-border edu-border-emerald-200 edu-disabled-opacity-50"
                 >
-                  <Undo2 className="h-3.5 w-3.5" /> Hoàn tác
+                  <Undo2 className="edu-h-3-5 edu-w-3-5" /> Hoàn tác
                 </button>
               )}
             </div>
           )}
 
-          <div className={`${cardCls} p-5`}>
-            <div className="flex items-center gap-3">
-              <MoonStar className={`w-5 h-5 shrink-0 ${form.curfewEnabled ? "text-[#6366F1]" : "text-[#94A3B8]"}`} />
-              <div className="flex-1 min-w-0">
-                <p className="font-semibold text-sm text-[#1E293B]">Giờ giới nghiêm</p>
-                <p className="text-xs text-[#64748B]">Trong khung giờ này con không vào được game.</p>
+          <div className={`${cardCls} edu-p-5`}>
+            <div className="edu-flex edu-items-center edu-gap-3">
+              <MoonStar className={`edu-w-5 edu-h-5 edu-shrink-0 ${form.curfewEnabled ? "edu-text-6366f1" : "edu-text-94a3b8"}`} />
+              <div className="edu-flex-1 edu-min-w-0-179d12">
+                <p className="edu-font-semibold edu-text-sm edu-text-1e293b">Giờ giới nghiêm</p>
+                <p className="edu-text-xs edu-text-64748b">Trong khung giờ này con không vào được game.</p>
               </div>
-              <span className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold ${form.curfewEnabled ? "bg-indigo-100 text-indigo-700" : "bg-slate-100 text-slate-500"}`}>
+              <span className={`edu-rounded-full edu-px-2-5 edu-py-1 edu-text-11px edu-font-extrabold ${form.curfewEnabled ? "edu-bg-indigo-100 edu-text-indigo-700" : "edu-bg-slate-100 edu-text-slate-500"}`}>
                 {form.curfewEnabled ? "Đang bật" : "Đang tắt"}
               </span>
               <button
@@ -178,32 +178,32 @@ export default function ControlsSection({ child, showToast }) {
                 aria-checked={!!form.curfewEnabled}
                 aria-label="Bật giờ giới nghiêm"
                 onClick={() => setForm({ ...form, curfewEnabled: !form.curfewEnabled })}
-                className={`relative w-11 h-6 rounded-full transition-colors shrink-0 ${form.curfewEnabled ? "bg-[#6366F1]" : "bg-slate-200"}`}
+                className={`edu-relative edu-w-11 edu-h-6 edu-rounded-full edu-transition-colors edu-shrink-0 ${form.curfewEnabled ? "edu-bg-6366f1" : "edu-bg-slate-200"}`}
               >
-                <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${form.curfewEnabled ? "left-[22px]" : "left-0.5"}`} />
+                <span className={`edu-absolute edu-top-0-5 edu-w-5 edu-h-5 edu-rounded-full edu-bg-white edu-shadow edu-transition-all ${form.curfewEnabled ? "edu-left-22px" : "edu-left-0-5"}`} />
               </button>
             </div>
-            <div className="flex flex-wrap items-center gap-2.5 mt-4">
-              <label className="text-sm text-[#64748B]">Từ</label>
+            <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2-5 edu-mt-4">
+              <label className="edu-text-sm edu-text-64748b">Từ</label>
               <Time12Field label="Từ" value={form.curfewStart} disabled={!form.curfewEnabled} onChange={(v) => setForm({ ...form, curfewStart: v })} />
-              <label className="text-sm text-[#64748B]">đến</label>
+              <label className="edu-text-sm edu-text-64748b">đến</label>
               <Time12Field label="Đến" value={form.curfewEnd} disabled={!form.curfewEnabled} onChange={(v) => setForm({ ...form, curfewEnd: v })} />
-              <span className="text-xs text-slate-400">(gạt switch Sáng/Chiều; qua nửa đêm được, vd 09:00 Chiều–06:00 Sáng)</span>
+              <span className="edu-text-xs edu-text-slate-400">(gạt switch Sáng/Chiều; qua nửa đêm được, vd 09:00 Chiều–06:00 Sáng)</span>
             </div>
             {form.curfewEnabled && form.curfewStart === form.curfewEnd && (
-              <p className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-600">
+              <p className="edu-mt-3 edu-rounded-xl edu-border edu-border-red-200 edu-bg-red-50 edu-px-3 edu-py-2 edu-text-xs edu-font-semibold edu-text-red-600">
                 Giờ bắt đầu và giờ kết thúc đang trùng nhau nên chưa lưu được.
               </p>
             )}
           </div>
 
-          <div className={`${cardCls} p-5`}>
-            <p className="font-semibold text-sm text-[#1E293B]">Giới hạn phút chơi mỗi ngày</p>
-            <p className="text-xs text-[#64748B] mt-0.5">
+          <div className={`${cardCls} edu-p-5`}>
+            <p className="edu-font-semibold edu-text-sm edu-text-1e293b">Giới hạn phút chơi mỗi ngày</p>
+            <p className="edu-text-xs edu-text-64748b edu-mt-0-5-f8e47d">
               Cộng thời gian các ván game trong ngày; đủ hạn mức con không vào được ván mới.
               Muốn bỏ giới hạn hãy bấm rõ nút “Không giới hạn”.
             </p>
-            <div className="flex flex-wrap items-center gap-2.5 mt-3">
+            <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2-5 edu-mt-3">
               <input
                 type="number"
                 min="0"
@@ -211,16 +211,16 @@ export default function ControlsSection({ child, showToast }) {
                 step="1"
                 value={form.dailyLimitMinutes}
                 onChange={(e) => setForm({ ...form, dailyLimitMinutes: e.target.value })}
-                className="w-28 px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold"
+                className="edu-w-28 edu-px-3 edu-py-2 edu-rounded-xl edu-border edu-border-slate-200 edu-text-sm edu-font-semibold"
                 aria-label="Số phút chơi mỗi ngày"
               />
-              <span className="text-sm text-[#64748B]">phút/ngày</span>
+              <span className="edu-text-sm edu-text-64748b">phút/ngày</span>
               {[0, 30, 60, 90, 120].map((m) => (
                 <button
                   key={m}
                   type="button"
                   onClick={() => setForm({ ...form, dailyLimitMinutes: m })}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold border ${Number(form.dailyLimitMinutes) === m && form.dailyLimitMinutes !== "" ? "bg-[#3B82F6] text-white border-[#3B82F6]" : "bg-white text-[#1E293B] border-slate-200"}`}
+                  className={`edu-px-3 edu-py-1-5 edu-rounded-full edu-text-xs edu-font-bold edu-border ${Number(form.dailyLimitMinutes) === m && form.dailyLimitMinutes !== "" ? "edu-bg-3b82f6 edu-text-white edu-border-3b82f6" : "edu-bg-white edu-text-1e293b edu-border-slate-200"}`}
                 >
                   {m === 0 ? "Không giới hạn" : `${m} phút`}
                 </button>
@@ -228,23 +228,23 @@ export default function ControlsSection({ child, showToast }) {
             </div>
           </div>
 
-          <div className={`${cardCls} p-5`}>
-            <p className="font-semibold text-sm text-[#1E293B] flex items-center gap-2">
-              <Ban className="w-4 h-4 text-red-500" /> Chặn game theo môn học
+          <div className={`${cardCls} edu-p-5`}>
+            <p className="edu-font-semibold edu-text-sm edu-text-1e293b edu-flex edu-items-center edu-gap-2">
+              <Ban className="edu-w-4 edu-h-4 edu-text-red-500" /> Chặn game theo môn học
             </p>
-            <p className="text-xs text-[#64748B] mt-0.5">
+            <p className="edu-text-xs edu-text-64748b edu-mt-0-5-f8e47d">
               Bấm vào môn để đổi trạng thái. Môn “Đang chặn” sẽ không hiện trong danh sách game của con;
               môn “Đang cho phép” vẫn chơi bình thường. Bài tập giáo viên giao vẫn làm được.
             </p>
             {subjectsState === "loading" ? (
-              <p className="text-sm text-slate-400 mt-3">Đang tải danh sách môn học…</p>
+              <p className="edu-text-sm edu-text-slate-400 edu-mt-3">Đang tải danh sách môn học…</p>
             ) : subjects.length === 0 && !(form.blockedSubjects || []).length ? (
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <p className="text-sm text-slate-400">Chưa tải được danh sách môn học.</p>
-                <button type="button" onClick={loadSubjects} className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-extrabold text-[#1E293B]">Thử lại</button>
+              <div className="edu-mt-3 edu-flex edu-flex-wrap edu-items-center edu-gap-2">
+                <p className="edu-text-sm edu-text-slate-400">Chưa tải được danh sách môn học.</p>
+                <button type="button" onClick={loadSubjects} className="edu-rounded-full edu-border edu-border-slate-200 edu-bg-white edu-px-3 edu-py-1-5 edu-text-xs edu-font-extrabold edu-text-1e293b">Thử lại</button>
               </div>
             ) : (
-              <div className="flex flex-wrap gap-2 mt-3">
+              <div className="edu-flex edu-flex-wrap edu-gap-2 edu-mt-3">
                 {[...new Set([...subjects, ...(form.blockedSubjects || [])])].map((name) => {
                   const blocked = (form.blockedSubjects || []).includes(name);
                   return (
@@ -258,9 +258,9 @@ export default function ControlsSection({ child, showToast }) {
                           ? form.blockedSubjects.filter((x) => x !== name)
                           : [...(form.blockedSubjects || []), name],
                       })}
-                      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-colors ${blocked ? "bg-red-600 text-white border-red-600" : "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"}`}
+                      className={`edu-inline-flex edu-items-center edu-gap-1-5 edu-px-3-5 edu-py-1-5 edu-rounded-full edu-text-xs edu-font-bold edu-border edu-transition-colors ${blocked ? "edu-bg-red-600 edu-text-white edu-border-red-600" : "edu-bg-emerald-50 edu-text-emerald-700 edu-border-emerald-200 edu-hover-bg-emerald-100"}`}
                     >
-                      {blocked ? <Ban className="h-3.5 w-3.5" /> : <Check className="h-3.5 w-3.5" />}
+                      {blocked ? <Ban className="edu-h-3-5 edu-w-3-5" /> : <Check className="edu-h-3-5 edu-w-3-5" />}
                       {blocked ? `Đang chặn: ${name}` : `Đang cho phép: ${name}`}
                     </button>
                   );
@@ -269,9 +269,9 @@ export default function ControlsSection({ child, showToast }) {
             )}
           </div>
 
-          <div className="rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900">
-            <p className="flex items-center gap-2 font-extrabold"><Eye className="h-4 w-4" /> Xem trước trước khi lưu</p>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] leading-relaxed">
+          <div className="edu-rounded-2xl edu-border edu-border-sky-200 edu-bg-sky-50 edu-p-4 edu-text-sm edu-text-sky-900">
+            <p className="edu-flex edu-items-center edu-gap-2 edu-font-extrabold"><Eye className="edu-h-4 edu-w-4" /> Xem trước trước khi lưu</p>
+            <ul className="edu-mt-2-2c9310 edu-list-disc edu-space-y-1 edu-pl-5 edu-text-13px edu-leading-relaxed">
               <li>
                 {form.curfewEnabled
                   ? `Giới nghiêm ${form.curfewStart}–${form.curfewEnd}${form.curfewStart > form.curfewEnd ? " sáng hôm sau" : " cùng ngày"}; ngay lúc này con ${blockedNow ? "đang bị chặn vào game" : "chưa bị chặn bởi giờ giới nghiêm"}.`
@@ -291,25 +291,25 @@ export default function ControlsSection({ child, showToast }) {
               </li>
               <li>Bài tập cô giáo giao vẫn làm được, kể cả khi game đang bị chặn.</li>
             </ul>
-            {dirty && <p className="mt-2 text-xs font-extrabold text-amber-700">Có thay đổi chưa lưu.</p>}
+            {dirty && <p className="edu-mt-2-2c9310 edu-text-xs edu-font-extrabold edu-text-amber-700">Có thay đổi chưa lưu.</p>}
           </div>
 
           {(saveError || (dirty && validationError)) && (
-            <p className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold">
+            <p className="edu-px-3 edu-py-2 edu-rounded-xl edu-bg-red-50 edu-border edu-border-red-200 edu-text-red-600 edu-text-xs edu-font-semibold">
               {saveError || validationError}
             </p>
           )}
-          <div className="flex flex-wrap gap-2">
-            <button type="submit" disabled={busy || !dirty || !!validationError} className={`${btnPrimary} disabled:opacity-50`}>
+          <div className="edu-flex edu-flex-wrap edu-gap-2">
+            <button type="submit" disabled={busy || !dirty || !!validationError} className={`${btnPrimary} edu-disabled-opacity-50`}>
               {busy ? "Đang lưu..." : dirty ? "Lưu giới hạn" : "Chưa có thay đổi"}
             </button>
             <button
               type="button"
               disabled={busy || !dirty}
               onClick={() => { setForm(baseline); setSaveError(""); }}
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-extrabold text-[#1E293B] disabled:opacity-50"
+              className="edu-inline-flex edu-items-center edu-gap-1-5 edu-rounded-full edu-border edu-border-slate-200 edu-bg-white edu-px-4 edu-py-2-5 edu-text-sm edu-font-extrabold edu-text-1e293b edu-disabled-opacity-50"
             >
-              <RotateCcw className="h-4 w-4" /> Đặt lại
+              <RotateCcw className="edu-h-4 edu-w-4" /> Đặt lại
             </button>
           </div>
         </form>

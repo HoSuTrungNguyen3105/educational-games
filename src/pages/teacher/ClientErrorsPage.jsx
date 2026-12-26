@@ -53,51 +53,51 @@ export default function ClientErrorsPage({ showToast }) {
         title="Lỗi hệ thống"
         subtitle="Lỗi JS trên trình duyệt người dùng tự báo về — kiểm tra sau mỗi lần deploy."
       />
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <span className="rounded-full bg-rose-100 px-3 py-1.5 text-xs font-extrabold text-rose-700">
+      <div className="edu-mb-3 edu-flex edu-flex-wrap edu-items-center edu-gap-2">
+        <span className="edu-rounded-full edu-bg-rose-100 edu-px-3 edu-py-1-5 edu-text-xs edu-font-extrabold edu-text-rose-700">
           {data.total} lỗi đã ghi nhận
         </span>
-        <span className="ml-auto flex gap-2">
+        <span className="edu-ml-auto edu-flex edu-gap-2">
           <GhostButton onClick={load}>
-            <RefreshCw className="w-4 h-4" /> Làm mới
+            <RefreshCw className="edu-w-4 edu-h-4" /> Làm mới
           </GhostButton>
           <PrimaryButton onClick={() => setAskClear(true)} disabled={!data.total}>
-            <Trash2 className="w-4 h-4" /> Xoá hết
+            <Trash2 className="edu-w-4 edu-h-4" /> Xoá hết
           </PrimaryButton>
         </span>
       </div>
 
       {error && (
-        <p className="mb-3 rounded-2xl bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-600">{error}</p>
+        <p className="edu-mb-3 edu-rounded-2xl edu-bg-rose-50 edu-px-4 edu-py-3 edu-text-sm edu-font-semibold edu-text-rose-600">{error}</p>
       )}
 
       {data.items.length === 0 ? (
         <EmptyState title="Chưa có lỗi nào" subtitle="Trình duyệt người dùng chưa báo lỗi JS nào về máy chủ." />
       ) : (
-        <div className="space-y-2">
+        <div className="edu-space-y-2">
           {data.items.map((it) => (
-            <article key={it.id} className="note-card p-3.5">
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <time className="text-xs font-bold text-ink/45">
+            <article key={it.id} className="note-card edu-p-3-5">
+              <div className="edu-flex edu-flex-wrap edu-items-baseline edu-gap-x-3 edu-gap-y-1">
+                <time className="edu-text-xs edu-font-bold edu-text-ink-45">
                   {formatDateTimeVN(it.createdAt)}
                 </time>
-                <span className="rounded-full bg-ink/5 px-2 py-0.5 text-[10px] font-extrabold uppercase text-ink/50">
+                <span className="edu-rounded-full edu-bg-ink-5 edu-px-2 edu-py-0-5 edu-text-10px edu-font-extrabold edu-uppercase edu-text-ink-50">
                   {it.source}
                 </span>
                 {it.stack && (
                   <button
                     onClick={() => setOpenId(openId === it.id ? null : it.id)}
-                    className="ml-auto text-xs font-bold text-teal hover:underline"
+                    className="edu-ml-auto edu-text-xs edu-font-bold edu-text-teal edu-hover-underline"
                   >
                     {openId === it.id ? 'Ẩn chi tiết' : 'Xem stack'}
                   </button>
                 )}
               </div>
-              <p className="mt-1 break-words text-sm font-bold text-rose-600">{it.message}</p>
-              <p className="mt-0.5 break-all text-xs text-ink/50">{it.url}</p>
-              <p className="break-all text-[11px] text-ink/40">{it.userAgent}</p>
+              <p className="edu-mt-1-cc2c9a edu-break-words edu-text-sm edu-font-bold edu-text-rose-600">{it.message}</p>
+              <p className="edu-mt-0-5-f8e47d edu-break-all edu-text-xs edu-text-ink-50">{it.url}</p>
+              <p className="edu-break-all edu-text-11px edu-text-ink-40">{it.userAgent}</p>
               {openId === it.id && it.stack && (
-                <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-all rounded-xl bg-ink/5 p-3 text-[11px] text-ink/70">
+                <pre className="edu-mt-2-2c9310 edu-max-h-64 edu-overflow-auto edu-whitespace-pre-wrap edu-break-all edu-rounded-xl edu-bg-ink-5 edu-p-3 edu-text-11px edu-text-ink-70">
                   {it.stack}
                 </pre>
               )}

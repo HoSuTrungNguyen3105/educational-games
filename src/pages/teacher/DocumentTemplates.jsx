@@ -122,10 +122,10 @@ export default function DocumentTemplates({ showToast }) {
         </p>
         <div className="tpl-library-hero-actions">
           <button type="button" className="tpl-library-btn ghost" onClick={() => navigate("/dashboard/documents")}>
-            <ArrowLeft className="w-4 h-4" /> Về danh sách tài liệu
+            <ArrowLeft className="edu-w-4 edu-h-4" /> Về danh sách tài liệu
           </button>
           <button type="button" className="tpl-library-btn primary" onClick={() => setUploadOpen(true)}>
-            <Upload className="w-4 h-4" /> Tải file lên
+            <Upload className="edu-w-4 edu-h-4" /> Tải file lên
           </button>
         </div>
       </section>
@@ -138,7 +138,7 @@ export default function DocumentTemplates({ showToast }) {
           className={`tpl-library-tab ${docType === "word" ? "is-active" : ""}`}
           onClick={() => changeType("word")}
         >
-          <FileText className="w-4 h-4" /> Mẫu Word <span className="count">{WORD_TEMPLATES.length}</span>
+          <FileText className="edu-w-4 edu-h-4" /> Mẫu Word <span className="count">{WORD_TEMPLATES.length}</span>
         </button>
         <button
           type="button"
@@ -147,7 +147,7 @@ export default function DocumentTemplates({ showToast }) {
           className={`tpl-library-tab ${docType === "powerpoint" ? "is-active" : ""}`}
           onClick={() => changeType("powerpoint")}
         >
-          <Presentation className="w-4 h-4" /> Mẫu PowerPoint <span className="count">{POWERPOINT_TEMPLATES.length}</span>
+          <Presentation className="edu-w-4 edu-h-4" /> Mẫu PowerPoint <span className="count">{POWERPOINT_TEMPLATES.length}</span>
         </button>
       </div>
 
@@ -202,7 +202,7 @@ export default function DocumentTemplates({ showToast }) {
 
       {createError && (
         <div className="doc-upload-error" role="alert">
-          <CircleAlert className="w-5 h-5 shrink-0" /> <span className="whitespace-pre-line">{createError}</span>
+          <CircleAlert className="edu-w-5 edu-h-5 edu-shrink-0" /> <span className="edu-whitespace-pre-line">{createError}</span>
         </div>
       )}
 
@@ -228,10 +228,10 @@ export default function DocumentTemplates({ showToast }) {
                 </div>
                 <div className="tpl-card-actions">
                   <button type="button" className="tpl-card-btn" onClick={() => setPreview(t)}>
-                    <Eye className="w-4 h-4" /> Xem trước
+                    <Eye className="edu-w-4 edu-h-4" /> Xem trước
                   </button>
                   <button type="button" className="tpl-card-btn primary" onClick={() => createFromTemplate(t)} disabled={creatingId === t.id}>
-                    {creatingId === t.id ? "Đang tạo…" : <><Sparkles className="w-4 h-4" /> Dùng mẫu</>}
+                    {creatingId === t.id ? "Đang tạo…" : <><Sparkles className="edu-w-4 edu-h-4" /> Dùng mẫu</>}
                   </button>
                 </div>
               </div>
@@ -247,7 +247,7 @@ export default function DocumentTemplates({ showToast }) {
       </div>
 
       {preview && (
-        <Modal onClose={() => setPreview(null)} wide contentClassName="max-w-[1040px] p-0 overflow-hidden">
+        <Modal onClose={() => setPreview(null)} wide contentClassName="edu-max-w-1040px edu-p-0 edu-overflow-hidden">
           <div className="tpl-preview-head">
             <div>
               <div className="tpl-card-badges">
@@ -259,14 +259,14 @@ export default function DocumentTemplates({ showToast }) {
               <p>{preview.subjects} · {preview.kind === "word" ? `${preview.pageCount} trang mẫu` : `${preview.slideCount} slide`}</p>
             </div>
             <button type="button" className="tpl-preview-close" onClick={() => setPreview(null)} aria-label="Đóng">
-              <Plus className="w-4 h-4 rotate-45" />
+              <Plus className="edu-w-4 edu-h-4 edu-rotate-45" />
             </button>
           </div>
           <div className="tpl-preview-body">
             {previewData?.error ? (
               <div className="doc-upload-error" role="alert">
-                <CircleAlert className="w-5 h-5 shrink-0" />
-                <span className="whitespace-pre-line">{previewData.error}</span>
+                <CircleAlert className="edu-w-5 edu-h-5 edu-shrink-0" />
+                <span className="edu-whitespace-pre-line">{previewData.error}</span>
               </div>
             ) : previewData?.model ? (
               <PowerPointPreview model={previewData.model} ratio="16:9" />
@@ -282,7 +282,7 @@ export default function DocumentTemplates({ showToast }) {
               onClick={() => { const t = preview; setPreview(null); createFromTemplate(t); }}
               disabled={creatingId === preview.id}
             >
-              <Sparkles className="w-4 h-4" /> {creatingId === preview.id ? "Đang tạo…" : "Dùng mẫu này"}
+              <Sparkles className="edu-w-4 edu-h-4" /> {creatingId === preview.id ? "Đang tạo…" : "Dùng mẫu này"}
             </button>
           </div>
         </Modal>

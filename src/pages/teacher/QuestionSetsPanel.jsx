@@ -31,9 +31,9 @@ import { matchBankIds, suggestSetNameFromPrompt, toBankQuestion } from '../../li
  * modal AI nên nạp riêng không kèm range.
  */
 
-const label = 'text-[11px] font-mono text-[#8A7C63] leading-tight block mb-1'
-const box = 'w-full rounded-lg border border-ink/15 px-2.5 py-1.5 bg-paper text-sm font-body focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold/60 transition'
-const toolBtn = 'px-3 py-1.5 rounded-lg border text-sm font-body transition'
+const label = "edu-text-11px edu-font-mono edu-text-8a7c63 edu-leading-tight edu-block edu-mb-1"
+const box = "edu-w-full edu-rounded-lg edu-border edu-border-ink-15 edu-px-2-5 edu-py-1-5 edu-bg-paper edu-text-sm edu-font-body edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40 edu-focus-border-gold-60 edu-transition"
+const toolBtn = "edu-px-3 edu-py-1-5 edu-rounded-lg edu-border edu-text-sm edu-font-body edu-transition"
 const LET = 'ABCD'
 const PICK_LIMIT = 300
 
@@ -236,52 +236,52 @@ export default function QuestionSetsPanel({ docs = [], subjects = [], showToast,
   }
 
   if (!sets) {
-    return <div className="py-16 flex justify-center"><Loader label="Đang đọc danh sách bộ đề..." /></div>
+    return <div className="edu-py-16 edu-flex edu-justify-center"><Loader label="Đang đọc danh sách bộ đề..." /></div>
   }
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap gap-2">
-        <button onClick={openCreate} className={`${toolBtn} bg-ink text-paper border-ink font-semibold`}>+ Tạo bộ đề</button>
-        <button onClick={() => { setAiTargetSetId(''); setAiNewSetName(''); setAiCtx('panel') }} className={`${toolBtn} inline-flex items-center gap-1.5 bg-paper text-ink border-ink/15 hover:border-ink/35`}><Sparkles className="w-3.5 h-3.5" /> Tạo câu hỏi bằng AI</button>
-        <button onClick={load} className={`${toolBtn} bg-paper text-ink/70 border-ink/15 hover:border-ink/35 inline-flex items-center gap-1`}><RefreshCw className="w-3.5 h-3.5" /> Tải lại</button>
+    <div className="edu-space-y-3">
+      <div className="edu-flex edu-flex-wrap edu-gap-2">
+        <button onClick={openCreate} className={`${toolBtn} edu-bg-ink edu-text-paper edu-border-ink edu-font-semibold`}>+ Tạo bộ đề</button>
+        <button onClick={() => { setAiTargetSetId(''); setAiNewSetName(''); setAiCtx('panel') }} className={`${toolBtn} edu-inline-flex edu-items-center edu-gap-1-5 edu-bg-paper edu-text-ink edu-border-ink-15 edu-hover-border-ink-35`}><Sparkles className="edu-w-3-5 edu-h-3-5" /> Tạo câu hỏi bằng AI</button>
+        <button onClick={load} className={`${toolBtn} edu-bg-paper edu-text-ink-70 edu-border-ink-15 edu-hover-border-ink-35 edu-inline-flex edu-items-center edu-gap-1`}><RefreshCw className="edu-w-3-5 edu-h-3-5" /> Tải lại</button>
       </div>
 
-      {loadErr && <p className="note-card p-2.5 bg-red-50 border-red-200 text-sm text-red-700">{loadErr}</p>}
+      {loadErr && <p className="note-card edu-p-2-5 edu-bg-red-50 edu-border-red-200 edu-text-sm edu-text-red-700">{loadErr}</p>}
 
-      <p className="note-card p-2.5 text-xs text-[#8A7C63]">
-        Bộ đề đóng gói nhiều câu của ngân hàng thành <strong className="text-ink">một combo</strong> — học sinh mở mục
+      <p className="note-card edu-p-2-5 edu-text-xs edu-text-8a7c63">
+        Bộ đề đóng gói nhiều câu của ngân hàng thành <strong className="edu-text-ink">một combo</strong> — học sinh mở mục
         “Bộ đề luyện tập” sẽ thấy cả bộ (tên, môn, lớp, tổng số câu) và làm lần lượt hết các câu trong bộ.
       </p>
 
       {setsTotal === 0 ? (
-        <div className="note-card p-6 text-center text-sm text-[#8A7C63]">
+        <div className="note-card edu-p-6 edu-text-center edu-text-sm edu-text-8a7c63">
           Chưa có bộ đề nào. Bấm “+ Tạo bộ đề” để đóng gói câu hỏi theo bài.
         </div>
       ) : (
         <div className="edu-grid">
           {sets.map((s) => (
-            <article key={s.id} className="note-card p-3 flex flex-col gap-2">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="px-2 py-0.5 rounded-full bg-teal/10 text-teal text-[11px] inline-flex items-center gap-1"><Layers className="w-3 h-3" /> Bộ đề</span>
-                <span className="px-2 py-0.5 rounded-full bg-ink/5 text-ink/70 text-[11px]">{subjLabel(subjKey(s))}</span>
-                <span className="px-2 py-0.5 rounded-full bg-ink/5 text-ink/70 text-[11px]">{s.grade ? `Lớp ${s.grade}` : 'Chưa phân lớp'}</span>
-                <span className="flex-1" />
+            <article key={s.id} className="note-card edu-p-3 edu-flex edu-flex-col edu-gap-2">
+              <div className="edu-flex edu-items-center edu-gap-1-5 edu-flex-wrap">
+                <span className="edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-teal-10 edu-text-teal edu-text-11px edu-inline-flex edu-items-center edu-gap-1"><Layers className="edu-w-3 edu-h-3" /> Bộ đề</span>
+                <span className="edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-ink-5 edu-text-ink-70 edu-text-11px">{subjLabel(subjKey(s))}</span>
+                <span className="edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-ink-5 edu-text-ink-70 edu-text-11px">{s.grade ? `Lớp ${s.grade}` : 'Chưa phân lớp'}</span>
+                <span className="edu-flex-1" />
                 {s.questionCount > 0
-                  ? <span className="px-2 py-0.5 rounded-full bg-gold/20 text-[#7A5B12] text-[11px] font-semibold">{s.questionCount} câu</span>
-                  : <span className="px-2 py-0.5 rounded-full bg-red-50 text-red-600 text-[11px] font-semibold">Bộ trống — 0 câu</span>}
+                  ? <span className="edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-gold-20 edu-text-7a5b12 edu-text-11px edu-font-semibold">{s.questionCount} câu</span>
+                  : <span className="edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-red-50 edu-text-red-600 edu-text-11px edu-font-semibold">Bộ trống — 0 câu</span>}
               </div>
 
-              <h3 className="font-display text-base text-ink leading-snug">{s.name}</h3>
-              {s.description && <p className="text-[13px] text-ink/70 leading-snug">{s.description}</p>}
+              <h3 className="edu-font-display edu-text-base edu-text-ink edu-leading-snug">{s.name}</h3>
+              {s.description && <p className="edu-text-13px edu-text-ink-70 edu-leading-snug">{s.description}</p>}
 
-              <div className="flex flex-wrap gap-1.5 mt-auto pt-1 border-t border-ink/10">
+              <div className="edu-flex edu-flex-wrap edu-gap-1-5 edu-mt-auto edu-pt-1 edu-border-t edu-border-ink-10">
                 <button onClick={() => openView(s)} disabled={viewBusy}
-                  className={`${toolBtn} inline-flex items-center gap-1 !px-2.5 !py-1 !text-xs bg-paper border-ink/15 hover:border-ink/35`}><Eye className="w-3 h-3" /> Xem câu trong bộ</button>
+                  className={`${toolBtn} edu-inline-flex edu-items-center edu-gap-1 edu-imp-px-2-5 edu-imp-py-1 edu-imp-text-xs edu-bg-paper edu-border-ink-15 edu-hover-border-ink-35`}><Eye className="edu-w-3 edu-h-3" /> Xem câu trong bộ</button>
                 <button onClick={() => openEdit(s)}
-                  className={`${toolBtn} inline-flex items-center gap-1 !px-2.5 !py-1 !text-xs bg-paper border-ink/15 hover:border-ink/35`}><Pencil className="w-3 h-3" /> Sửa</button>
+                  className={`${toolBtn} edu-inline-flex edu-items-center edu-gap-1 edu-imp-px-2-5 edu-imp-py-1 edu-imp-text-xs edu-bg-paper edu-border-ink-15 edu-hover-border-ink-35`}><Pencil className="edu-w-3 edu-h-3" /> Sửa</button>
                 <button onClick={() => setConfirmDel(s)}
-                  className={`${toolBtn} inline-flex items-center gap-1 !px-2.5 !py-1 !text-xs bg-paper text-red-600 border-red-200 hover:bg-red-50`}><Trash2 className="w-3 h-3" /> Xóa</button>
+                  className={`${toolBtn} edu-inline-flex edu-items-center edu-gap-1 edu-imp-px-2-5 edu-imp-py-1 edu-imp-text-xs edu-bg-paper edu-text-red-600 edu-border-red-200 edu-hover-bg-red-50`}><Trash2 className="edu-w-3 edu-h-3" /> Xóa</button>
               </div>
             </article>
           ))}
@@ -289,24 +289,24 @@ export default function QuestionSetsPanel({ docs = [], subjects = [], showToast,
       )}
 
       {setsTotal > 0 && (
-        <div className="flex items-center justify-end gap-2">
-          <span className="text-xs text-[#8A7C63]">{setsTotal} bộ đề</span>
+        <div className="edu-flex edu-items-center edu-justify-end edu-gap-2">
+          <span className="edu-text-xs edu-text-8a7c63">{setsTotal} bộ đề</span>
           <RangePagination {...pager.props} />
         </div>
       )}
 
       {/* Form tạo / sửa bộ */}
       {editing && (
-        <Modal open onClose={() => setEditing(null)} wide align="bottom" contentClassName="max-w-2xl !max-h-[92vh]">
-          <div className="p-4 sm:p-5 space-y-3.5">
-            <h2 className="font-display text-lg text-ink">{editing === 'new' ? 'Tạo bộ đề' : 'Sửa bộ đề'}</h2>
+        <Modal open onClose={() => setEditing(null)} wide align="bottom" contentClassName="edu-max-w-2xl edu-imp-max-h-92vh">
+          <div className="edu-p-4 edu-sm-p-5 edu-space-y-3-5">
+            <h2 className="edu-font-display edu-text-lg edu-text-ink">{editing === 'new' ? 'Tạo bộ đề' : 'Sửa bộ đề'}</h2>
 
             <label><span className={label}>Tên bộ đề *</span>
               <input className={box} value={form.name} placeholder="VD: Tiếng Việt lớp 3 — Ôn tập tuần 5"
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
             </label>
 
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="edu-grid edu-grid-cols-2 edu-gap-2-5">
               <label><span className={label}>Môn</span>
                 <select className={box} value={form.subject} onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))}>
                   {subjects.map((k) => <option key={k} value={k}>{subjLabel(k)}</option>)}
@@ -326,57 +326,57 @@ export default function QuestionSetsPanel({ docs = [], subjects = [], showToast,
             </label>
 
             {/* Bộ chọn câu hỏi — lọc giống hệt trang Ngân hàng */}
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className={label + ' !mb-0'}>Câu hỏi trong bộ</span>
-                <span className="px-2 py-0.5 rounded-full bg-gold/20 text-[#7A5B12] text-[11px] font-semibold">Đã chọn {form.questionIds.length} câu</span>
-                <span className="flex-1" />
-                <button onClick={() => setAiCtx('form')} className="text-[11px] font-semibold text-teal hover:underline inline-flex items-center gap-1">
-                  <Sparkles className="w-3 h-3" /> Tạo bằng AI
+            <div className="edu-space-y-2">
+              <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
+                <span className={label + " edu-imp-mb-0"}>Câu hỏi trong bộ</span>
+                <span className="edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-gold-20 edu-text-7a5b12 edu-text-11px edu-font-semibold">Đã chọn {form.questionIds.length} câu</span>
+                <span className="edu-flex-1" />
+                <button onClick={() => setAiCtx('form')} className="edu-text-11px edu-font-semibold edu-text-teal edu-hover-underline edu-inline-flex edu-items-center edu-gap-1">
+                  <Sparkles className="edu-w-3 edu-h-3" /> Tạo bằng AI
                 </button>
                 {form.questionIds.length > 0 && (
                   <button onClick={() => setForm((f) => ({ ...f, questionIds: [] }))}
-                    className="text-[11px] text-red-600 hover:underline">Bỏ chọn tất cả</button>
+                    className="edu-text-11px edu-text-red-600 edu-hover-underline">Bỏ chọn tất cả</button>
                 )}
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <select value={pSubj} onChange={(e) => setPSubj(e.target.value)} className={`${box} !w-auto`} aria-label="Lọc theo môn">
+              <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
+                <select value={pSubj} onChange={(e) => setPSubj(e.target.value)} className={`${box} edu-imp-w-auto`} aria-label="Lọc theo môn">
                   <option value="all">Tất cả môn</option>
                   {subjects.map((k) => <option key={k} value={k}>{subjLabel(k)}</option>)}
                 </select>
-                <select value={pGrade} onChange={(e) => setPGrade(Number(e.target.value))} className={`${box} !w-auto`} aria-label="Lọc theo lớp">
+                <select value={pGrade} onChange={(e) => setPGrade(Number(e.target.value))} className={`${box} edu-imp-w-auto`} aria-label="Lọc theo lớp">
                   <option value={0}>Mọi lớp</option>
                   {GRADES.map((g) => <option key={g} value={g}>Lớp {g}</option>)}
                 </select>
                 <input type="search" value={pSearch} placeholder="Tìm câu hỏi..." onChange={(e) => setPSearch(e.target.value)}
-                  className={`${box} flex-1 min-w-[140px] !w-auto`} />
+                  className={`${box} edu-flex-1 edu-min-w-140px edu-imp-w-auto`} />
                 <button onClick={pickAllFiltered} disabled={!pickRows.length}
-                  className={`${toolBtn} !py-1.5 !text-xs bg-paper border-ink/15 hover:border-ink/35 disabled:opacity-50`}>
+                  className={`${toolBtn} edu-imp-py-1-5 edu-imp-text-xs edu-bg-paper edu-border-ink-15 edu-hover-border-ink-35 edu-disabled-opacity-50`}>
                   Chọn tất cả theo bộ lọc ({pickRows.length})
                 </button>
               </div>
-              <div className="max-h-72 overflow-y-auto border border-ink/10 rounded-lg divide-y divide-ink/10">
+              <div className="edu-max-h-72 edu-overflow-y-auto edu-border edu-border-ink-10 edu-rounded-lg edu-divide-y edu-divide-ink-10">
                 {pickShown.map((d) => (
-                  <label key={d.id} className="flex items-start gap-2.5 px-3 py-2 hover:bg-ink/5 cursor-pointer">
-                    <input type="checkbox" checked={picked.has(d.id)} onChange={() => togglePick(d.id)} className="accent-teal mt-0.5" />
-                    <span className="flex-1 min-w-0">
-                      <span className="block text-sm text-ink leading-snug">{d.content}</span>
-                      <span className="block text-[11px] text-[#8A7C63]">{subjLabel(subjKey(d))} · Lớp {d.grade || 1}</span>
+                  <label key={d.id} className="edu-flex edu-items-start edu-gap-2-5 edu-px-3 edu-py-2 edu-hover-bg-ink-5 edu-cursor-pointer">
+                    <input type="checkbox" checked={picked.has(d.id)} onChange={() => togglePick(d.id)} className="edu-accent-teal edu-mt-0-5-f8e47d" />
+                    <span className="edu-flex-1 edu-min-w-0-179d12">
+                      <span className="edu-block edu-text-sm edu-text-ink edu-leading-snug">{d.content}</span>
+                      <span className="edu-block edu-text-11px edu-text-8a7c63">{subjLabel(subjKey(d))} · Lớp {d.grade || 1}</span>
                     </span>
                   </label>
                 ))}
-                {!pickShown.length && <p className="px-3 py-3 text-sm text-[#8A7C63]">Không có câu hỏi phù hợp bộ lọc.</p>}
+                {!pickShown.length && <p className="edu-px-3 edu-py-3 edu-text-sm edu-text-8a7c63">Không có câu hỏi phù hợp bộ lọc.</p>}
                 {pickRows.length > PICK_LIMIT && (
-                  <p className="px-3 py-2 text-[11px] text-[#8A7C63]">Đang hiện {PICK_LIMIT}/{pickRows.length} câu — thu hẹp bộ lọc để xem phần còn lại (nút “Chọn tất cả” vẫn tính đủ {pickRows.length} câu).</p>
+                  <p className="edu-px-3 edu-py-2 edu-text-11px edu-text-8a7c63">Đang hiện {PICK_LIMIT}/{pickRows.length} câu — thu hẹp bộ lọc để xem phần còn lại (nút “Chọn tất cả” vẫn tính đủ {pickRows.length} câu).</p>
                 )}
               </div>
             </div>
 
-            {formErr && <p className="text-sm text-ticket">{formErr}</p>}
+            {formErr && <p className="edu-text-sm edu-text-ticket">{formErr}</p>}
 
-            <div className="flex justify-end gap-2 pt-1">
-              <GhostButton onClick={() => setEditing(null)} className="!px-4 !py-2 text-sm rounded-lg">Hủy</GhostButton>
-              <PrimaryButton onClick={submit} disabled={saving || !form.name.trim()} className="!px-4 !py-2 text-sm rounded-lg">
+            <div className="edu-flex edu-justify-end edu-gap-2 edu-pt-1">
+              <GhostButton onClick={() => setEditing(null)} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">Hủy</GhostButton>
+              <PrimaryButton onClick={submit} disabled={saving || !form.name.trim()} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">
                 {saving ? 'Đang lưu...' : editing === 'new' ? 'Tạo bộ đề' : 'Cập nhật bộ đề'}
               </PrimaryButton>
             </div>
@@ -386,35 +386,35 @@ export default function QuestionSetsPanel({ docs = [], subjects = [], showToast,
 
       {/* Xem câu trong bộ */}
       {viewSet && (
-        <Modal open onClose={() => setViewSet(null)} wide align="bottom" contentClassName="max-w-2xl !max-h-[92vh]">
-          <div className="p-4 sm:p-5 space-y-3">
-            <h2 className="font-display text-lg text-ink">{viewSet.name}</h2>
-            <p className="text-xs text-[#8A7C63]">
+        <Modal open onClose={() => setViewSet(null)} wide align="bottom" contentClassName="edu-max-w-2xl edu-imp-max-h-92vh">
+          <div className="edu-p-4 edu-sm-p-5 edu-space-y-3">
+            <h2 className="edu-font-display edu-text-lg edu-text-ink">{viewSet.name}</h2>
+            <p className="edu-text-xs edu-text-8a7c63">
               {subjLabel(subjKey(viewSet))} · {viewSet.grade ? `Lớp ${viewSet.grade}` : 'Chưa phân lớp'} · {(viewSet.questions || []).length} câu
             </p>
-            <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
+            <div className="edu-space-y-3 edu-max-h-60vh edu-overflow-y-auto edu-pr-1">
               {(viewSet.questions || []).map((q, i) => (
-                <div key={q.id} className="note-card p-3 space-y-1.5">
-                  <p className="text-sm text-ink leading-snug"><strong>Câu {i + 1}.</strong> {q.content}</p>
-                  <ol className="space-y-0.5 text-[13px]">
+                <div key={q.id} className="note-card edu-p-3 edu-space-y-1-5">
+                  <p className="edu-text-sm edu-text-ink edu-leading-snug"><strong>Câu {i + 1}.</strong> {q.content}</p>
+                  <ol className="edu-space-y-0-5 edu-text-13px">
                     {(q.options || []).map((o, oi) => {
                       const ok = o.id === q.correctAnswer
                       return (
-                        <li key={o.id || oi} className={ok ? 'text-teal font-medium' : 'text-ink/75'}>
-                          <span className="inline-flex items-center gap-1">{LET[oi]}. {o.content}{ok ? <Check className="w-3 h-3" /> : ''}</span>
+                        <li key={o.id || oi} className={ok ? "edu-text-teal edu-font-medium" : "edu-text-ink-75"}>
+                          <span className="edu-inline-flex edu-items-center edu-gap-1">{LET[oi]}. {o.content}{ok ? <Check className="edu-w-3 edu-h-3" /> : ''}</span>
                         </li>
                       )
                     })}
                   </ol>
-                  {q.explanation && <p className="text-[11px] text-[#8A7C63]">{q.explanation}</p>}
+                  {q.explanation && <p className="edu-text-11px edu-text-8a7c63">{q.explanation}</p>}
                 </div>
               ))}
               {!(viewSet.questions || []).length && (
-                <p className="text-sm text-[#8A7C63]">Bộ này đang trống — chưa có câu hỏi nào còn tồn tại trong ngân hàng.</p>
+                <p className="edu-text-sm edu-text-8a7c63">Bộ này đang trống — chưa có câu hỏi nào còn tồn tại trong ngân hàng.</p>
               )}
             </div>
-            <div className="flex justify-end">
-              <GhostButton onClick={() => setViewSet(null)} className="!px-4 !py-2 text-sm rounded-lg">Đóng</GhostButton>
+            <div className="edu-flex edu-justify-end">
+              <GhostButton onClick={() => setViewSet(null)} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">Đóng</GhostButton>
             </div>
           </div>
         </Modal>
@@ -426,12 +426,12 @@ export default function QuestionSetsPanel({ docs = [], subjects = [], showToast,
         <AiGenerateQuestionsModal
           description={aiCtx === 'form' ? (
             <>
-              AI sinh câu hỏi trắc nghiệm, thêm vào <strong className="text-ink">ngân hàng</strong> và
+              AI sinh câu hỏi trắc nghiệm, thêm vào <strong className="edu-text-ink">ngân hàng</strong> và
               chọn sẵn vào bộ đề đang {editing === 'new' ? 'tạo' : 'sửa'}. Bạn duyệt từng câu rồi mới thêm.
             </>
           ) : (
             <>
-              AI sinh câu hỏi trắc nghiệm rồi thêm vào <strong className="text-ink">ngân hàng câu hỏi</strong> —
+              AI sinh câu hỏi trắc nghiệm rồi thêm vào <strong className="edu-text-ink">ngân hàng câu hỏi</strong> —
               có thể chọn thêm luôn vào một bộ đề bên dưới. Bạn duyệt từng câu rồi mới thêm.
             </>
           )}
@@ -466,7 +466,7 @@ export default function QuestionSetsPanel({ docs = [], subjects = [], showToast,
                 ))}
               </select>
               {aiTargetSetId === NEW_SET_VALUE && (
-                <div className="mt-2">
+                <div className="edu-mt-2-2c9310">
                   <label className={label} htmlFor="ai-gen-new-set-name">Tên bộ đề mới *</label>
                   <input
                     id="ai-gen-new-set-name"
@@ -475,7 +475,7 @@ export default function QuestionSetsPanel({ docs = [], subjects = [], showToast,
                     className={box}
                     placeholder="VD: Phép trừ 2 chữ số lớp 3"
                   />
-                  <p className="text-[11px] text-[#8A7C63] mt-1">
+                  <p className="edu-text-11px edu-text-8a7c63 edu-mt-1-cc2c9a">
                     Tên được gợi ý từ yêu cầu bạn đã nhập cho AI — sửa lại nếu muốn. Bộ mới lấy môn/lớp theo lựa chọn ở trên.
                   </p>
                 </div>

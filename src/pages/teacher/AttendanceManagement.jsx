@@ -12,9 +12,9 @@ import { Loader, EmptyState, ErrorState } from "../../components/ui";
 // xuất Excel (danh sách điểm danh tháng + bảng điểm danh theo ngày).
 
 const STATUSES = [
-  { id: "present", label: "Có mặt", icon: Check, activeCls: "bg-emerald-500 text-white border-emerald-500" },
-  { id: "late", label: "Đi muộn", icon: Clock, activeCls: "bg-amber-500 text-white border-amber-500" },
-  { id: "absent", label: "Vắng", icon: X, activeCls: "bg-red-500 text-white border-red-500" },
+  { id: "present", label: "Có mặt", icon: Check, activeCls: "edu-bg-emerald-500 edu-text-white edu-border-emerald-500" },
+  { id: "late", label: "Đi muộn", icon: Clock, activeCls: "edu-bg-amber-500 edu-text-white edu-border-amber-500" },
+  { id: "absent", label: "Vắng", icon: X, activeCls: "edu-bg-red-500 edu-text-white edu-border-red-500" },
 ];
 const STATUS_LABEL = Object.fromEntries(STATUSES.map((s) => [s.id, s.label]));
 
@@ -23,8 +23,8 @@ const todayKey = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
-const inputCls = "px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-[#3B82F6] transition-colors";
-const cardCls = "bg-white rounded-2xl border border-slate-200 shadow-sm";
+const inputCls = "edu-px-3-5 edu-py-2-5 edu-rounded-xl edu-border edu-border-slate-200 edu-bg-white edu-text-sm edu-outline-none edu-focus-border-3b82f6 edu-transition-colors";
+const cardCls = "edu-bg-white edu-rounded-2xl edu-border edu-border-slate-200 edu-shadow-sm";
 
 export default function AttendanceManagement({ showToast }) {
   const [classes, setClasses] = useState([]);
@@ -208,18 +208,18 @@ export default function AttendanceManagement({ showToast }) {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="edu-space-y-4">
       <div>
-        <h1 className="text-xl font-bold text-[#1E293B] flex items-center gap-2">
-          <CalendarCheck className="w-5 h-5 text-[#3B82F6]" /> Điểm danh lớp
+        <h1 className="edu-text-xl edu-font-bold edu-text-1e293b edu-flex edu-items-center edu-gap-2">
+          <CalendarCheck className="edu-w-5 edu-h-5 edu-text-3b82f6" /> Điểm danh lớp
         </h1>
-        <p className="text-sm text-slate-500 mt-0.5">
+        <p className="edu-text-sm edu-text-slate-500 edu-mt-0-5-f8e47d">
           Chọn lớp và ngày, bấm trạng thái cho từng học sinh. Bảng tổng kết tính theo tháng của ngày đang chọn.
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2.5">
-        <select value={classId} onChange={(e) => setClassId(e.target.value)} disabled={!classesLoaded} className={`${inputCls} disabled:opacity-60`}>
+      <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2-5">
+        <select value={classId} onChange={(e) => setClassId(e.target.value)} disabled={!classesLoaded} className={`${inputCls} edu-disabled-opacity-60`}>
           {!classesLoaded && <option value="">Đang tải lớp…</option>}
           {classesLoaded && classes.length === 0 && <option value="">Chưa có lớp nào</option>}
           {classes.map((c) => (
@@ -232,60 +232,60 @@ export default function AttendanceManagement({ showToast }) {
         <button
           onClick={markAllPresent}
           disabled={!students.length || busyId === "all"}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-emerald-500 text-white text-sm font-bold rounded-full hover:bg-emerald-600 transition-colors disabled:opacity-50"
+          className="edu-inline-flex edu-items-center edu-gap-1-5 edu-px-4 edu-py-2-5 edu-bg-emerald-500 edu-text-white edu-text-sm edu-font-bold edu-rounded-full edu-hover-bg-emerald-600 edu-transition-colors edu-disabled-opacity-50"
         >
-          <Users className="w-4 h-4" /> {busyId === "all" ? "Đang điểm danh..." : "Tất cả có mặt"}
+          <Users className="edu-w-4 edu-h-4" /> {busyId === "all" ? "Đang điểm danh..." : "Tất cả có mặt"}
         </button>
         <button
           onClick={exportExcel}
           disabled={!students.length || exporting}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-white border border-slate-200 text-sm font-bold rounded-full hover:bg-slate-50 transition-colors disabled:opacity-50"
+          className="edu-inline-flex edu-items-center edu-gap-1-5 edu-px-4 edu-py-2-5 edu-bg-white edu-border edu-border-slate-200 edu-text-sm edu-font-bold edu-rounded-full edu-hover-bg-slate-50 edu-transition-colors edu-disabled-opacity-50"
         >
-          <FileSpreadsheet className="w-4 h-4 text-emerald-600" /> {exporting ? "Đang xuất..." : "Xuất Excel"}
+          <FileSpreadsheet className="edu-w-4 edu-h-4 edu-text-emerald-600" /> {exporting ? "Đang xuất..." : "Xuất Excel"}
         </button>
         {students.length > 0 && (
-          <span className="text-sm font-semibold text-slate-500">
+          <span className="edu-text-sm edu-font-semibold edu-text-slate-500">
             Đã điểm danh {marked}/{students.length}
           </span>
         )}
       </div>
 
-      {loading && <div className="py-16 flex justify-center"><Loader label={!classesLoaded ? "Đang tải danh sách lớp..." : "Đang tải học sinh..."} /></div>}
+      {loading && <div className="edu-py-16 edu-flex edu-justify-center"><Loader label={!classesLoaded ? "Đang tải danh sách lớp..." : "Đang tải học sinh..."} /></div>}
       {!loading && error && <ErrorState subtitle={error} onRetry={classes.length ? loadClass : loadClasses} />}
       {!loading && !error && classes.length === 0 && (
-        <div className={`${cardCls} p-5`}>
+        <div className={`${cardCls} edu-p-5`}>
           <EmptyState title="Chưa có lớp nào" subtitle="Tạo lớp ở trang Lớp học rồi quay lại điểm danh. Nếu Quản lý lớp vẫn hiện lớp, bấm Thử lại để tải lại dữ liệu." />
         </div>
       )}
       {!loading && !error && classes.length > 0 && students.length === 0 && (
-        <div className={`${cardCls} p-5`}>
+        <div className={`${cardCls} edu-p-5`}>
           <EmptyState title="Lớp chưa có học sinh" subtitle="Thêm học sinh vào lớp ở trang Lớp học rồi quay lại điểm danh." />
         </div>
       )}
 
       {!loading && !error && students.length > 0 && (
-        <div className={`${cardCls} overflow-hidden`}>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+        <div className={`${cardCls} edu-overflow-hidden`}>
+          <div className="edu-overflow-x-auto">
+            <table className="edu-w-full edu-text-sm">
               <thead>
-                <tr className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
-                  <th className="px-4 py-3 font-bold">Học sinh</th>
-                  <th className="px-4 py-3 font-bold">Điểm danh {date.split("-").reverse().join("/")}</th>
-                  <th className="px-4 py-3 font-bold text-center">Tháng {month.split("-").reverse().join("/")}</th>
+                <tr className="edu-bg-slate-50 edu-text-left edu-text-xs edu-uppercase edu-tracking-wide edu-text-slate-500">
+                  <th className="edu-px-4 edu-py-3 edu-font-bold">Học sinh</th>
+                  <th className="edu-px-4 edu-py-3 edu-font-bold">Điểm danh {date.split("-").reverse().join("/")}</th>
+                  <th className="edu-px-4 edu-py-3 edu-font-bold edu-text-center">Tháng {month.split("-").reverse().join("/")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="edu-divide-y edu-divide-slate-100">
                 {students.map((s) => {
                   const current = statusByStudent.get(s.id);
                   const st = monthStats.get(s.id) || { present: 0, late: 0, absent: 0 };
                   return (
-                    <tr key={s.id} className="hover:bg-slate-50/60">
-                      <td className="px-4 py-3">
-                        <p className="font-semibold text-[#1E293B]">{s.name || s.username}</p>
-                        <p className="text-xs text-slate-400">@{s.username}</p>
+                    <tr key={s.id} className="edu-hover-bg-slate-50-60">
+                      <td className="edu-px-4 edu-py-3">
+                        <p className="edu-font-semibold edu-text-1e293b">{s.name || s.username}</p>
+                        <p className="edu-text-xs edu-text-slate-400">@{s.username}</p>
                       </td>
-                      <td className="px-4 py-3">
-                        <div className="flex gap-1.5">
+                      <td className="edu-px-4 edu-py-3">
+                        <div className="edu-flex edu-gap-1-5">
                           {STATUSES.map((stt) => {
                             const Icon = stt.icon;
                             const active = current === stt.id;
@@ -294,22 +294,22 @@ export default function AttendanceManagement({ showToast }) {
                                 key={stt.id}
                                 onClick={() => mark(s, stt.id)}
                                 disabled={busyId === s.id || busyId === "all"}
-                                className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border transition-colors disabled:opacity-50 ${
-                                  active ? stt.activeCls : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                                className={`edu-inline-flex edu-items-center edu-gap-1 edu-px-3 edu-py-1-5 edu-rounded-full edu-text-xs edu-font-bold edu-border edu-transition-colors edu-disabled-opacity-50 ${
+                                  active ? stt.activeCls : "edu-bg-white edu-text-slate-600 edu-border-slate-200 edu-hover-bg-slate-50"
                                 }`}
                               >
-                                <Icon className="w-3.5 h-3.5" /> {stt.label}
+                                <Icon className="edu-w-3-5 edu-h-3-5" /> {stt.label}
                               </button>
                             );
                           })}
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-center whitespace-nowrap">
-                        <span className="text-emerald-600 font-bold">{st.present} có mặt</span>
-                        <span className="text-slate-300 mx-1.5">·</span>
-                        <span className="text-amber-600 font-bold">{st.late} muộn</span>
-                        <span className="text-slate-300 mx-1.5">·</span>
-                        <span className="text-red-500 font-bold">{st.absent} vắng</span>
+                      <td className="edu-px-4 edu-py-3 edu-text-center edu-whitespace-nowrap">
+                        <span className="edu-text-emerald-600 edu-font-bold">{st.present} có mặt</span>
+                        <span className="edu-text-slate-300 edu-mx-1-5">·</span>
+                        <span className="edu-text-amber-600 edu-font-bold">{st.late} muộn</span>
+                        <span className="edu-text-slate-300 edu-mx-1-5">·</span>
+                        <span className="edu-text-red-500 edu-font-bold">{st.absent} vắng</span>
                       </td>
                     </tr>
                   );

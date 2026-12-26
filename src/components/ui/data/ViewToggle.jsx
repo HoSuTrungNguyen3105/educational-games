@@ -109,12 +109,12 @@ export function useViewMode(key, initial = "grid") {
 // Mobile luôn hiện card; desktop ẩn card khi mode === "list".
 // Grid: 2 cột trên mobile + desktop, 3 cột màn hình rất rộng
 // (Nguyên chốt 22/12/2026: mobile 2 thẻ/hàng ngang, text dài cắt …).
-export const cardGridClass = (mode) => `edu-card-grid grid grid-cols-2 lg:grid-cols-2 2xl:grid-cols-3 gap-2 ${mode === "grid" ? "" : "md:hidden"}`;
+export const cardGridClass = (mode) => `edu-card-grid edu-grid edu-grid-cols-2 edu-lg-grid-cols-2 edu-2xl-grid-cols-3 edu-gap-2 ${mode === "grid" ? "" : "edu-md-hidden"}`;
 
 // Mobile luôn ẩn bảng; desktop chỉ hiện bảng khi mode === "list".
-export const tableWrapClass = (mode) => `edu-table-wrap ${mode === "list" ? "hidden md:block" : "hidden"}`;
+export const tableWrapClass = (mode) => `edu-table-wrap ${mode === "list" ? "edu-hidden edu-md-block" : "edu-hidden"}`;
 
-export function ViewToggle({ mode, onChange, className = "hidden md:inline-flex" }) {
+export function ViewToggle({ mode, onChange, className = "edu-hidden edu-md-inline-flex" }) {
   return (
     <div className={`edu-view-toggle ${className}`}>
       <button type="button" onClick={() => onChange("grid")} title="Dạng thẻ"

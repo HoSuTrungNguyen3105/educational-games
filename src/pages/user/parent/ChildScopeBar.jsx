@@ -9,7 +9,7 @@ export default function ChildScopeBar({ children, child, onPick }) {
     const label = childClassLabel(child);
     if (!label) return null;
     return (
-      <p className="mb-4 inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white border border-slate-200 text-sm font-semibold text-[#1E293B]">
+      <p className="edu-mb-4 edu-inline-flex edu-items-center edu-gap-2 edu-px-3-5 edu-py-2 edu-rounded-full edu-bg-white edu-border edu-border-slate-200 edu-text-sm edu-font-semibold edu-text-1e293b">
         {child.name} · {label}
       </p>
     );
@@ -17,15 +17,15 @@ export default function ChildScopeBar({ children, child, onPick }) {
 
   if (children.length > 1) {
     return (
-      <div className="flex items-center gap-2.5 mb-4">
-        <label htmlFor="parent-child-picker" className="text-sm font-semibold text-[#1E293B] shrink-0">
+      <div className="edu-flex edu-items-center edu-gap-2-5 edu-mb-4">
+        <label htmlFor="parent-child-picker" className="edu-text-sm edu-font-semibold edu-text-1e293b edu-shrink-0">
           Đang xem con:
         </label>
         <select
           id="parent-child-picker"
           value={child.id || ""}
           onChange={(e) => onPick(e.target.value)}
-          className="px-3.5 py-2 rounded-full border border-slate-200 bg-white text-sm font-semibold text-[#1E293B] outline-none focus:border-[#3B82F6]"
+          className="edu-px-3-5 edu-py-2 edu-rounded-full edu-border edu-border-slate-200 edu-bg-white edu-text-sm edu-font-semibold edu-text-1e293b edu-outline-none edu-focus-border-3b82f6"
         >
           {children.map((k) => {
             const label = childClassLabel(k);

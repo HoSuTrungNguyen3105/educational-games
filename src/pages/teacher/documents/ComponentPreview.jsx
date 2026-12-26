@@ -18,7 +18,7 @@ export function ComponentCard({ comp, available, exists, onInsert }) {
           : `Chèn “${comp.name}” vào tài liệu`}
       onClick={() => onInsert(comp)}>
       <span className="docstudio-comp-card-head">
-        <Icon className="w-4 h-4" /> <b>{comp.name}</b>
+        <Icon className="edu-w-4 edu-h-4" /> <b>{comp.name}</b>
       </span>
       <ComponentPreview preview={comp.preview} />
       {available

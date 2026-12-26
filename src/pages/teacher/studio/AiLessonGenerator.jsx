@@ -179,21 +179,21 @@ export function VerticalPreview({ draft, selectedElId, onElementClick }) {
   const onAnswerChange = (elId, next) => setAnswers((prev) => ({ ...prev, [elId]: next }));
   const pages = draft?.pages || [];
   if (pages.length === 0) {
-    return <p className="text-center text-sm text-ink/55 py-10">Bản nháp chưa có trang nào.</p>;
+    return <p className="edu-text-center edu-text-sm edu-text-ink-55 edu-py-10">Bản nháp chưa có trang nào.</p>;
   }
   return (
-    <div className="space-y-5">
+    <div className="edu-space-y-5">
       {pages.map((page, i) => {
         const hasSim = (page.elements || []).some((e) => e.type === "simulation");
         return (
-          <div key={page.id} className="rounded-2xl border border-ink/10 bg-white/70 p-3 shadow-sm">
-            <div className="flex items-center gap-2 px-1 pb-2">
-              <span className="rounded-full bg-ink px-2.5 py-0.5 text-xs font-bold text-paper">Trang {i + 1}</span>
-              <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{page.title || `Trang ${i + 1}`}</span>
+          <div key={page.id} className="edu-rounded-2xl edu-border edu-border-ink-10 edu-bg-white-70 edu-p-3 edu-shadow-sm">
+            <div className="edu-flex edu-items-center edu-gap-2 edu-px-1 edu-pb-2">
+              <span className="edu-rounded-full edu-bg-ink edu-px-2-5 edu-py-0-5 edu-text-xs edu-font-bold edu-text-paper">Trang {i + 1}</span>
+              <span className="edu-min-w-0-179d12 edu-flex-1 edu-truncate edu-text-sm edu-font-semibold edu-text-ink">{page.title || `Trang ${i + 1}`}</span>
               {hasSim && (
-                <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold text-white"
+                <span className="edu-inline-flex edu-items-center edu-gap-1 edu-rounded-full edu-px-2-5 edu-py-0-5 edu-text-xs edu-font-bold edu-text-white"
                   style={{ background: "linear-gradient(90deg,#0E7490,#1B998B)" }}>
-                  <FlaskConical className="w-3 h-3" /> Có mô phỏng
+                  <FlaskConical className="edu-w-3 edu-h-3" /> Có mô phỏng
                 </span>
               )}
             </div>
@@ -398,43 +398,43 @@ export default function AiLessonGenerator({ showToast }) {
   };
 
   const fieldWrapClass = (elId) =>
-    `rounded-xl p-1.5 -m-1.5 transition ${focusElId === elId ? "ring-2 ring-[#2F6FED] bg-[#2F6FED]/5" : ""}`;
+    `edu-rounded-xl edu-p-1-5 edu-m-1-5 edu-transition ${focusElId === elId ? "edu-ring-2 edu-ring-2f6fed edu-bg-2f6fed-5" : ""}`;
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-3 mb-4">
-        <GhostButton onClick={() => navigate("/dashboard/ai-lesson-creator")} className="inline-flex items-center gap-1.5">
-          <ArrowLeft className="w-4 h-4" /> Danh sách bài học
+      <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-3 edu-mb-4">
+        <GhostButton onClick={() => navigate("/dashboard/ai-lesson-creator")} className="edu-inline-flex edu-items-center edu-gap-1-5">
+          <ArrowLeft className="edu-w-4 edu-h-4" /> Danh sách bài học
         </GhostButton>
-        <div className="min-w-0 flex-1">
-          <h1 className="font-display font-bold text-xl text-ink flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-[#8B5CF6]" /> Tạo bài học với AI
+        <div className="edu-min-w-0-179d12 edu-flex-1">
+          <h1 className="edu-font-display edu-font-bold edu-text-xl edu-text-ink edu-flex edu-items-center edu-gap-2">
+            <Sparkles className="edu-w-5 edu-h-5 edu-text-8b5cf6" /> Tạo bài học với AI
           </h1>
-          <p className="text-sm text-ink/60">
+          <p className="edu-text-sm edu-text-ink-60">
             AI soạn bản nháp hoàn chỉnh kèm mô phỏng tương tác — bản xem trước hiện toàn bộ các trang xếp dọc như học sinh sẽ học, bấm vào phần tử bất kỳ trong bản xem trước để sửa, rồi lưu vào danh sách bài học.
           </p>
         </div>
         {draft && (
-          <div className="flex gap-2">
-            <GhostButton onClick={handleRegenerate} disabled={generating} className="inline-flex items-center gap-1.5">
-              <RotateCcw className="w-4 h-4" /> Tạo lại
+          <div className="edu-flex edu-gap-2">
+            <GhostButton onClick={handleRegenerate} disabled={generating} className="edu-inline-flex edu-items-center edu-gap-1-5">
+              <RotateCcw className="edu-w-4 edu-h-4" /> Tạo lại
             </GhostButton>
-            <PrimaryButton onClick={handleSave} disabled={saving || generating} className="inline-flex items-center gap-2">
-              <Save className="w-4 h-4" /> {saving ? "Đang lưu…" : "Lưu vào danh sách bài học"}
+            <PrimaryButton onClick={handleSave} disabled={saving || generating} className="edu-inline-flex edu-items-center edu-gap-2">
+              <Save className="edu-w-4 edu-h-4" /> {saving ? "Đang lưu…" : "Lưu vào danh sách bài học"}
             </PrimaryButton>
           </div>
         )}
       </div>
 
       {error && (
-        <div className="mb-4 rounded-2xl border border-[#D64545]/40 bg-[#FDECEC] px-4 py-3 text-sm text-[#7A1F1F]">
+        <div className="edu-mb-4 edu-rounded-2xl edu-border edu-border-d64545-40 edu-bg-fdecec edu-px-4 edu-py-3 edu-text-sm edu-text-7a1f1f">
           {error}
         </div>
       )}
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(400px,5fr)_7fr] items-start">
+      <div className="edu-grid edu-gap-5 edu-xl-grid-cols-minmax-400px-5fr-7fr edu-items-start">
         {/* ── Panel trái: form nhập / trình sửa cấu trúc (sticky ở màn hình rộng) ── */}
-        <section className="note-card p-4 sm:p-5 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto">
+        <section className="note-card edu-p-4 edu-sm-p-5 edu-xl-sticky edu-xl-top-4 edu-xl-max-h-calc-100vh-2rem edu-xl-overflow-y-auto">
           {!draft ? (
             <div>
               <span className="studio-field-label">Môn học</span>
@@ -458,17 +458,17 @@ export default function AiLessonGenerator({ showToast }) {
               />
 
               <span className="studio-field-label">Độ dài bài học</span>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="edu-grid edu-grid-cols-3 edu-gap-2">
                 {LENGTH_OPTIONS.map((opt) => (
                   <button key={opt.id} type="button"
                     onClick={() => setForm((f) => ({ ...f, length: opt.id }))}
-                    className={`rounded-xl border px-2 py-2 text-left transition ${
+                    className={`edu-rounded-xl edu-border edu-px-2 edu-py-2 edu-text-left edu-transition ${
                       form.length === opt.id
-                        ? "border-[#2F6FED] bg-[#2F6FED]/10"
-                        : "border-ink/15 bg-paper2 hover:border-ink/30"
+                        ? "edu-border-2f6fed edu-bg-2f6fed-10"
+                        : "edu-border-ink-15 edu-bg-paper2 edu-hover-border-ink-30"
                     }`}>
-                    <span className="block text-sm font-semibold text-ink">{opt.label}</span>
-                    <span className="block text-xs text-ink/55">{opt.hint}</span>
+                    <span className="edu-block edu-text-sm edu-font-semibold edu-text-ink">{opt.label}</span>
+                    <span className="edu-block edu-text-xs edu-text-ink-55">{opt.hint}</span>
                   </button>
                 ))}
               </div>
@@ -477,33 +477,33 @@ export default function AiLessonGenerator({ showToast }) {
               <textarea className="studio-field" rows={6} value={form.prompt}
                 onChange={(e) => setForm((f) => ({ ...f, prompt: e.target.value }))}
                 placeholder="VD: Soạn bài về phép nhân với số có một chữ số, nhiều ví dụ gần gũi, câu hỏi kiểm tra ở mức vừa…" />
-              <div className="mt-2 flex flex-wrap gap-1.5">
+              <div className="edu-mt-2-2c9310 edu-flex edu-flex-wrap edu-gap-1-5">
                 {PROMPT_SUGGESTIONS.map((s) => (
                   <button key={s} type="button"
                     onClick={() => setForm((f) => ({ ...f, prompt: s }))}
-                    className="rounded-full border border-ink/15 bg-paper2 px-3 py-1.5 text-xs text-ink/75 hover:border-[#8B5CF6] hover:text-ink transition text-left">
+                    className="edu-rounded-full edu-border edu-border-ink-15 edu-bg-paper2 edu-px-3 edu-py-1-5 edu-text-xs edu-text-ink-75 edu-hover-border-8b5cf6 edu-hover-text-ink edu-transition edu-text-left">
                     {s}
                   </button>
                 ))}
               </div>
 
               <PrimaryButton onClick={doGenerate} disabled={generating}
-                className="mt-5 w-full inline-flex items-center justify-center gap-2">
-                <Sparkles className="w-4 h-4" /> {generating ? "AI đang soạn bài…" : "✨ Tạo bài học với AI"}
+                className="edu-mt-5 edu-w-full edu-inline-flex edu-items-center edu-justify-center edu-gap-2">
+                <Sparkles className="edu-w-4 edu-h-4" /> {generating ? "AI đang soạn bài…" : "✨ Tạo bài học với AI"}
               </PrimaryButton>
-              <p className="mt-2 text-xs text-ink/55">
+              <p className="edu-mt-2-2c9310 edu-text-xs edu-text-ink-55">
                 Bài AI soạn chỉ là bản nháp — bạn xem trước, chỉnh sửa rồi mới lưu. Nội dung chưa kiểm chứng, hãy đọc lại trước khi xuất bản cho học sinh.
               </p>
             </div>
           ) : (
             <div>
-              <div className="flex items-center gap-2 mb-1">
-                <h2 className="font-display font-bold text-ink flex-1">Chỉnh sửa bản nháp</h2>
-                <GhostButton onClick={handleBackToForm} className="inline-flex items-center gap-1.5">
-                  <FileText className="w-4 h-4" /> Soạn yêu cầu mới
+              <div className="edu-flex edu-items-center edu-gap-2 edu-mb-1">
+                <h2 className="edu-font-display edu-font-bold edu-text-ink edu-flex-1">Chỉnh sửa bản nháp</h2>
+                <GhostButton onClick={handleBackToForm} className="edu-inline-flex edu-items-center edu-gap-1-5">
+                  <FileText className="edu-w-4 edu-h-4" /> Soạn yêu cầu mới
                 </GhostButton>
               </div>
-              <p className="text-xs text-ink/55 mb-3">
+              <p className="edu-text-xs edu-text-ink-55 edu-mb-3">
                 Mẹo: bấm vào bất kỳ phần tử nào trong bản xem trước bên phải để nhảy tới đúng chỗ sửa của phần tử đó.
               </p>
 
@@ -511,7 +511,7 @@ export default function AiLessonGenerator({ showToast }) {
               <input className="studio-field" value={draft.title}
                 onChange={(e) => setMetaField("title", e.target.value)} maxLength={200} />
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="edu-grid edu-grid-cols-2 edu-gap-3">
                 <div>
                   <span className="studio-field-label">Môn học</span>
                   <select className="studio-field" value={draft.subjectId || ""}
@@ -545,8 +545,8 @@ export default function AiLessonGenerator({ showToast }) {
                 const exampleEl = s.exampleElId ? findElement(draft, s.exampleElId) : null;
                 const takeawayEl = s.takeawayElId ? findElement(draft, s.takeawayElId) : null;
                 return (
-                  <div key={s.pageId} className="mt-4 rounded-2xl border border-ink/10 bg-paper2/60 p-3">
-                    <p className="font-display font-semibold text-sm text-ink mb-2">Phần {i + 1}</p>
+                  <div key={s.pageId} className="edu-mt-4 edu-rounded-2xl edu-border edu-border-ink-10 edu-bg-paper2-60 edu-p-3">
+                    <p className="edu-font-display edu-font-semibold edu-text-sm edu-text-ink edu-mb-2">Phần {i + 1}</p>
                     {headingEl && (
                       <div className={fieldWrapClass(s.headingElId)}>
                         <span className="studio-field-label">Tiêu đề phần</span>
@@ -592,12 +592,12 @@ export default function AiLessonGenerator({ showToast }) {
                 const p = el.props || {};
                 return (
                   <div key={sim.elId} ref={refForCard(sim.elId)}
-                    className={`mt-4 rounded-2xl border bg-paper2/60 p-3 transition ${
-                      selectedElId === sim.elId ? "border-[#0E7490] ring-2 ring-[#0E7490]/40" : "border-ink/10"
+                    className={`edu-mt-4 edu-rounded-2xl edu-border edu-bg-paper2-60 edu-p-3 edu-transition ${
+                      selectedElId === sim.elId ? "edu-border-0e7490 edu-ring-2 edu-ring-0e7490-40" : "edu-border-ink-10"
                     }`}>
-                    <p className="font-display font-semibold text-sm text-ink mb-2 flex items-center gap-1.5">
-                      <FlaskConical className="w-4 h-4 text-[#0E7490]" /> Mô phỏng {bindings.simulations.length > 1 ? i + 1 : ""}
-                      <span className="text-xs font-normal text-ink/55">— nằm ở trang riêng ngay sau phần của nó, bấm từng bước ngay trong bản xem trước</span>
+                    <p className="edu-font-display edu-font-semibold edu-text-sm edu-text-ink edu-mb-2 edu-flex edu-items-center edu-gap-1-5">
+                      <FlaskConical className="edu-w-4 edu-h-4 edu-text-0e7490" /> Mô phỏng {bindings.simulations.length > 1 ? i + 1 : ""}
+                      <span className="edu-text-xs edu-font-normal edu-text-ink-55">— nằm ở trang riêng ngay sau phần của nó, bấm từng bước ngay trong bản xem trước</span>
                     </p>
                     <span className="studio-field-label">Tiêu đề mô phỏng</span>
                     <input className="studio-field" value={p.title || ""}
@@ -610,7 +610,7 @@ export default function AiLessonGenerator({ showToast }) {
                       value={(Array.isArray(p.steps) ? p.steps : []).join("\n")}
                       onChange={(e) => setSimulationProps(sim.elId, { steps: e.target.value.split("\n") })} />
                     {p.visual && (
-                      <p className="mt-1 text-xs text-ink/55">
+                      <p className="edu-mt-1-cc2c9a edu-text-xs edu-text-ink-55">
                         Hình minh hoạ: {p.visual.kind === "fraction"
                           ? `thanh phân số ${p.visual.numerator}/${p.visual.denominator}`
                           : p.visual.kind === "numberline"
@@ -626,7 +626,7 @@ export default function AiLessonGenerator({ showToast }) {
               {bindings.summary?.textElId && (() => {
                 const summaryEl = findElement(draft, bindings.summary.textElId);
                 return summaryEl ? (
-                  <div className={`mt-4 rounded-2xl border border-ink/10 bg-paper2/60 p-3 ${fieldWrapClass(bindings.summary.textElId)}`}>
+                  <div className={`edu-mt-4 edu-rounded-2xl edu-border edu-border-ink-10 edu-bg-paper2-60 edu-p-3 ${fieldWrapClass(bindings.summary.textElId)}`}>
                     <span className="studio-field-label">Tổng kết bài học (trang cuối phần nội dung)</span>
                     <textarea className="studio-field" ref={refFor(bindings.summary.textElId)} rows={4}
                       value={summaryEl.props?.text || ""}
@@ -636,8 +636,8 @@ export default function AiLessonGenerator({ showToast }) {
               })()}
 
               {bindings.quiz.length > 0 && (
-                <div className="mt-4">
-                  <p className="font-display font-semibold text-sm text-ink mb-2">
+                <div className="edu-mt-4">
+                  <p className="edu-font-display edu-font-semibold edu-text-sm edu-text-ink edu-mb-2">
                     Câu hỏi kiểm tra ({bindings.quiz.length} câu)
                   </p>
                   {bindings.quiz.map((q, qi) => {
@@ -646,20 +646,20 @@ export default function AiLessonGenerator({ showToast }) {
                     const p = el.props || {};
                     return (
                       <div key={q.elId} ref={refForCard(q.elId)}
-                        className={`mb-3 rounded-2xl border bg-paper2/60 p-3 transition ${
-                          selectedElId === q.elId ? "border-[#8B5CF6] ring-2 ring-[#8B5CF6]/40" : "border-ink/10"
+                        className={`edu-mb-3 edu-rounded-2xl edu-border edu-bg-paper2-60 edu-p-3 edu-transition ${
+                          selectedElId === q.elId ? "edu-border-8b5cf6 edu-ring-2 edu-ring-8b5cf6-40" : "edu-border-ink-10"
                         }`}>
                         <span className="studio-field-label">Câu {qi + 1}</span>
                         <textarea className="studio-field" rows={2} value={p.prompt || ""}
                           onChange={(e) => setQuestionProps(q.elId, { prompt: e.target.value })} />
-                        <div className="mt-2 space-y-1.5">
+                        <div className="edu-mt-2-2c9310 edu-space-y-1-5">
                           {(p.options || []).map((opt, oi) => (
-                            <label key={opt.id} className="flex items-center gap-2 cursor-pointer">
+                            <label key={opt.id} className="edu-flex edu-items-center edu-gap-2 edu-cursor-pointer">
                               <input type="radio" name={`correct-${q.elId}`} checked={p.correctAnswer === opt.id}
                                 onChange={() => setQuestionProps(q.elId, { correctAnswer: opt.id })}
-                                className="accent-[#1B998B]" />
-                              <span className="text-xs font-bold text-ink/50 w-4">{LETTERS[oi]}</span>
-                              <input className="studio-field flex-1" value={opt.content}
+                                className="edu-accent-1b998b" />
+                              <span className="edu-text-xs edu-font-bold edu-text-ink-50 edu-w-4">{LETTERS[oi]}</span>
+                              <input className="studio-field edu-flex-1" value={opt.content}
                                 onChange={(e) => setOptionContent(q.elId, opt.id, e.target.value)} maxLength={500} />
                             </label>
                           ))}
@@ -670,7 +670,7 @@ export default function AiLessonGenerator({ showToast }) {
                       </div>
                     );
                   })}
-                  <p className="text-xs text-ink/55">Chọn nút tròn bên trái phương án để đặt đáp án đúng.</p>
+                  <p className="edu-text-xs edu-text-ink-55">Chọn nút tròn bên trái phương án để đặt đáp án đúng.</p>
                 </div>
               )}
             </div>
@@ -680,27 +680,27 @@ export default function AiLessonGenerator({ showToast }) {
         {/* ── Panel phải: bản xem trước DỌC — mọi trang hiện cùng lúc ── */}
         <section>
           {meta?.warnings?.length > 0 && draft && (
-            <div className="mb-3 rounded-2xl border border-gold/50 bg-gold/10 px-4 py-3 text-sm text-ink/80">
-              <ul className="list-disc pl-5 space-y-0.5">
+            <div className="edu-mb-3 edu-rounded-2xl edu-border edu-border-gold-50 edu-bg-gold-10 edu-px-4 edu-py-3 edu-text-sm edu-text-ink-80">
+              <ul className="edu-list-disc edu-pl-5 edu-space-y-0-5">
                 {meta.warnings.map((w) => <li key={w}>{w}</li>)}
               </ul>
             </div>
           )}
           {generating ? (
-            <div className="rounded-2xl border border-ink/10 shadow-sm bg-[#FFFBF2] p-6 animate-pulse min-h-[560px]" aria-label="AI đang soạn bài">
-              <div className="h-8 w-2/3 rounded-lg bg-ink/10 mb-6" />
-              <div className="space-y-3">
-                <div className="h-4 rounded bg-ink/10" />
-                <div className="h-4 rounded bg-ink/10 w-11/12" />
-                <div className="h-4 rounded bg-ink/10 w-4/5" />
-                <div className="h-4 rounded bg-ink/10 w-3/5" />
+            <div className="edu-rounded-2xl edu-border edu-border-ink-10 edu-shadow-sm edu-bg-fffbf2 edu-p-6 edu-animate-pulse edu-min-h-560px" aria-label="AI đang soạn bài">
+              <div className="edu-h-8 edu-w-2-3 edu-rounded-lg edu-bg-ink-10 edu-mb-6" />
+              <div className="edu-space-y-3">
+                <div className="edu-h-4 edu-rounded edu-bg-ink-10" />
+                <div className="edu-h-4 edu-rounded edu-bg-ink-10 edu-w-11-12" />
+                <div className="edu-h-4 edu-rounded edu-bg-ink-10 edu-w-4-5" />
+                <div className="edu-h-4 edu-rounded edu-bg-ink-10 edu-w-3-5-eea877" />
               </div>
-              <div className="mt-8 h-40 rounded-2xl bg-ink/10" />
-              <div className="mt-6 space-y-3">
-                <div className="h-4 rounded bg-ink/10 w-2/3" />
-                <div className="h-4 rounded bg-ink/10 w-1/2" />
+              <div className="edu-mt-8 edu-h-40 edu-rounded-2xl edu-bg-ink-10" />
+              <div className="edu-mt-6 edu-space-y-3">
+                <div className="edu-h-4 edu-rounded edu-bg-ink-10 edu-w-2-3" />
+                <div className="edu-h-4 edu-rounded edu-bg-ink-10 edu-w-1-2" />
               </div>
-              <p className="mt-8 text-center text-sm text-ink/50 font-medium">AI đang soạn bài, thường mất vài chục giây…</p>
+              <p className="edu-mt-8 edu-text-center edu-text-sm edu-text-ink-50 edu-font-medium">AI đang soạn bài, thường mất vài chục giây…</p>
             </div>
           ) : draft ? (
             <>
@@ -711,7 +711,7 @@ export default function AiLessonGenerator({ showToast }) {
                 onElementClick={handlePreviewElementClick}
               />
               {meta && (
-                <p className="mt-3 text-xs text-ink/55">
+                <p className="edu-mt-3 edu-text-xs edu-text-ink-55">
                   Bản nháp: {meta.sections ?? bindings.sections.length} phần nội dung
                   {(meta.simulations ?? bindings.simulations.length) > 0
                     ? ` · ${meta.simulations ?? bindings.simulations.length} mô phỏng tương tác`
@@ -724,10 +724,10 @@ export default function AiLessonGenerator({ showToast }) {
               )}
             </>
           ) : (
-            <div className="rounded-2xl border border-ink/10 shadow-sm bg-[#FFFBF2] min-h-[420px] flex flex-col items-center justify-center gap-3 p-8 text-center">
-              <Sparkles className="w-10 h-10 text-[#8B5CF6]/60" />
-              <p className="font-display font-semibold text-ink">Bản xem trước sẽ hiện ở đây</p>
-              <p className="text-sm text-ink/60 max-w-sm">
+            <div className="edu-rounded-2xl edu-border edu-border-ink-10 edu-shadow-sm edu-bg-fffbf2 edu-min-h-420px edu-flex edu-flex-col edu-items-center edu-justify-center edu-gap-3 edu-p-8 edu-text-center">
+              <Sparkles className="edu-w-10 edu-h-10 edu-text-8b5cf6-60" />
+              <p className="edu-font-display edu-font-semibold edu-text-ink">Bản xem trước sẽ hiện ở đây</p>
+              <p className="edu-text-sm edu-text-ink-60 edu-max-w-sm">
                 Chọn môn học, lớp và mô tả bài bạn muốn soạn ở panel bên trái, rồi bấm
                 “✨ Tạo bài học với AI”. Bản nháp hiện ra đầy đủ mọi trang xếp dọc, đúng như học sinh sẽ học.
               </p>

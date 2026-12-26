@@ -25,18 +25,18 @@ import RangePagination from "../../RangePagination.jsx";
  */
 export function GridToolbar({ search, mode, onModeChange, onAdd, addLabel = "Thêm", pager, rangePager, children }) {
   return (
-    <div className="flex items-center gap-2 flex-wrap">
+    <div className="edu-flex edu-items-center edu-gap-2 edu-flex-wrap">
       {search && (
         <SearchInput
           value={search.value}
           onChange={search.onChange}
           placeholder={search.placeholder || "Tìm kiếm"}
-          className="w-full sm:w-64"
+          className="edu-w-full edu-sm-w-64"
         />
       )}
-      <div className="edu-list-tools flex items-center gap-2 flex-wrap ml-auto">
+      <div className="edu-list-tools edu-flex edu-items-center edu-gap-2 edu-flex-wrap edu-ml-auto">
         {children}
-        {mode !== undefined && onModeChange && <ViewToggle mode={mode} onChange={onModeChange} className="inline-flex" />}
+        {mode !== undefined && onModeChange && <ViewToggle mode={mode} onChange={onModeChange} className="edu-inline-flex" />}
         {onAdd && (
           <button type="button" className="edu-add-btn" onClick={onAdd}>
             <Plus />

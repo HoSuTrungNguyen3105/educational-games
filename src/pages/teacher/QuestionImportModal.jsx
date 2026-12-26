@@ -98,21 +98,21 @@ export default function QuestionImportModal({ onClose, onImport, onSaveSingle, g
   if (editIdx !== null) {
     return (
       <Modal onClose={() => setEditIdx(null)}>
-        <h2 className="font-display text-xl mb-4">Chỉnh sửa câu hỏi</h2>
-        <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-2">
+        <h2 className="edu-font-display edu-text-xl edu-mb-4">Chỉnh sửa câu hỏi</h2>
+        <div className="edu-space-y-3 edu-max-h-60vh edu-overflow-y-auto edu-pr-2">
           <div>
-            <label className="text-sm font-semibold">Nội dung câu hỏi</label>
+            <label className="edu-text-sm edu-font-semibold">Nội dung câu hỏi</label>
             <textarea 
-              className="w-full note-card px-3 py-2 text-sm border-ink/10 mt-1" 
+              className="edu-w-full note-card edu-px-3 edu-py-2 edu-text-sm edu-border-ink-10 edu-mt-1-cc2c9a" 
               value={editForm.question} 
               onChange={e => setEditForm({...editForm, question: e.target.value})} 
             />
           </div>
           {editForm.answers.map((ans, i) => (
             <div key={i}>
-              <label className="text-sm font-semibold">Đáp án {ans.key}</label>
+              <label className="edu-text-sm edu-font-semibold">Đáp án {ans.key}</label>
               <input 
-                className="w-full note-card px-3 py-2 text-sm border-ink/10 mt-1" 
+                className="edu-w-full note-card edu-px-3 edu-py-2 edu-text-sm edu-border-ink-10 edu-mt-1-cc2c9a" 
                 value={ans.content} 
                 onChange={e => {
                   const newAnswers = [...editForm.answers];
@@ -123,9 +123,9 @@ export default function QuestionImportModal({ onClose, onImport, onSaveSingle, g
             </div>
           ))}
           <div>
-            <label className="text-sm font-semibold">Đáp án đúng</label>
+            <label className="edu-text-sm edu-font-semibold">Đáp án đúng</label>
             <select 
-              className="w-full note-card px-3 py-2 text-sm border-ink/10 mt-1"
+              className="edu-w-full note-card edu-px-3 edu-py-2 edu-text-sm edu-border-ink-10 edu-mt-1-cc2c9a"
               value={editForm.correctAnswer || ""}
               onChange={e => setEditForm({...editForm, correctAnswer: e.target.value})}
             >
@@ -133,18 +133,18 @@ export default function QuestionImportModal({ onClose, onImport, onSaveSingle, g
               {editForm.answers.map(a => <option key={a.key} value={a.key}>{a.key}</option>)}
             </select>
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="edu-grid edu-grid-cols-2 edu-gap-2">
             <div>
-              <label className="text-sm font-semibold">Thời gian</label>
-              <input type="number" className="w-full note-card px-3 py-2 text-sm border-ink/10 mt-1" value={editForm.time || ""} onChange={e => setEditForm({...editForm, time: Number(e.target.value)})} />
+              <label className="edu-text-sm edu-font-semibold">Thời gian</label>
+              <input type="number" className="edu-w-full note-card edu-px-3 edu-py-2 edu-text-sm edu-border-ink-10 edu-mt-1-cc2c9a" value={editForm.time || ""} onChange={e => setEditForm({...editForm, time: Number(e.target.value)})} />
             </div>
             <div>
-              <label className="text-sm font-semibold">Điểm</label>
-              <input type="number" className="w-full note-card px-3 py-2 text-sm border-ink/10 mt-1" value={editForm.score || ""} onChange={e => setEditForm({...editForm, score: Number(e.target.value)})} />
+              <label className="edu-text-sm edu-font-semibold">Điểm</label>
+              <input type="number" className="edu-w-full note-card edu-px-3 edu-py-2 edu-text-sm edu-border-ink-10 edu-mt-1-cc2c9a" value={editForm.score || ""} onChange={e => setEditForm({...editForm, score: Number(e.target.value)})} />
             </div>
           </div>
         </div>
-        <div className="flex gap-2 mt-4 justify-end">
+        <div className="edu-flex edu-gap-2 edu-mt-4 edu-justify-end">
           <GhostButton onClick={() => setEditIdx(null)}>Hủy</GhostButton>
           <PrimaryButton onClick={saveEdit}>Lưu</PrimaryButton>
         </div>
@@ -154,72 +154,72 @@ export default function QuestionImportModal({ onClose, onImport, onSaveSingle, g
 
   return (
     <Modal onClose={onClose}>
-      <h2 className="font-display text-2xl mb-4 text-center">Import câu hỏi</h2>
+      <h2 className="edu-font-display edu-text-2xl edu-mb-4 edu-text-center">Import câu hỏi</h2>
       
       {!file && !isParsing && (
         <>
           <div 
-            className="border-2 border-dashed border-ink/20 rounded-2xl p-10 text-center hover:bg-ink/5 transition cursor-pointer"
+            className="edu-border-2 edu-border-dashed edu-border-ink-20 edu-rounded-2xl edu-p-10 edu-text-center edu-hover-bg-ink-5 edu-transition edu-cursor-pointer"
             onDragOver={handleDragOver}
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
           >
-            <FolderOpen className="w-9 h-9 mx-auto mb-2 text-ink/30" />
-            <p className="font-semibold text-ink">Kéo file vào đây</p>
-            <p className="text-sm text-[#8A7C63]">hoặc click để chọn file</p>
-            <p className="text-xs text-[#8A7C63] mt-2">Hỗ trợ .xlsx, .xls, .docx (Max: 10MB)</p>
+            <FolderOpen className="edu-w-9 edu-h-9 edu-mx-auto edu-mb-2 edu-text-ink-30" />
+            <p className="edu-font-semibold edu-text-ink">Kéo file vào đây</p>
+            <p className="edu-text-sm edu-text-8a7c63">hoặc click để chọn file</p>
+            <p className="edu-text-xs edu-text-8a7c63 edu-mt-2-2c9310">Hỗ trợ .xlsx, .xls, .docx (Max: 10MB)</p>
           </div>
           <input 
             type="file" 
             ref={fileInputRef} 
-            className="hidden" 
+            className="edu-hidden" 
             accept=".xlsx, .xls, .docx" 
             onChange={handleFileChange} 
           />
-          <div className="flex justify-between mt-6 text-sm">
-            <a href="/sample.xlsx" download className="text-teal hover:underline font-semibold">Tải file Excel mẫu</a>
-            <a href="/sample.docx" download className="text-teal hover:underline font-semibold">Tải file Word mẫu</a>
+          <div className="edu-flex edu-justify-between edu-mt-6 edu-text-sm">
+            <a href="/sample.xlsx" download className="edu-text-teal edu-hover-underline edu-font-semibold">Tải file Excel mẫu</a>
+            <a href="/sample.docx" download className="edu-text-teal edu-hover-underline edu-font-semibold">Tải file Word mẫu</a>
           </div>
         </>
       )}
 
       {isParsing && (
-        <div className="py-10 text-center">
-          <p className="font-semibold text-ink animate-pulse">Đang xử lý file...</p>
+        <div className="edu-py-10 edu-text-center">
+          <p className="edu-font-semibold edu-text-ink edu-animate-pulse">Đang xử lý file...</p>
         </div>
       )}
 
       {file && !isParsing && questions.length > 0 && (
         <>
-          <div className="flex justify-between items-center mb-2">
-            <h3 className="font-semibold">Kết quả: {questions.length} câu</h3>
-            <div className="text-sm">
-              <span className="text-teal mr-3 inline-flex items-center gap-1"><Check className="w-3.5 h-3.5" /> {questions.filter(q => q.status === 'valid').length} hợp lệ</span>
-              <span className="text-ticket inline-flex items-center gap-1"><X className="w-3.5 h-3.5" /> {questions.filter(q => q.status === 'invalid').length} lỗi</span>
+          <div className="edu-flex edu-justify-between edu-items-center edu-mb-2">
+            <h3 className="edu-font-semibold">Kết quả: {questions.length} câu</h3>
+            <div className="edu-text-sm">
+              <span className="edu-text-teal edu-mr-3 edu-inline-flex edu-items-center edu-gap-1"><Check className="edu-w-3-5 edu-h-3-5" /> {questions.filter(q => q.status === 'valid').length} hợp lệ</span>
+              <span className="edu-text-ticket edu-inline-flex edu-items-center edu-gap-1"><X className="edu-w-3-5 edu-h-3-5" /> {questions.filter(q => q.status === 'invalid').length} lỗi</span>
             </div>
           </div>
           
-          <div className="max-h-[50vh] overflow-y-auto pr-2 space-y-2 mb-4">
+          <div className="edu-max-h-50vh edu-overflow-y-auto edu-pr-2 edu-space-y-2 edu-mb-4">
             {questions.map((q, i) => (
-              <div key={i} className={`p-3 rounded-xl border ${q.status === 'valid' ? 'border-teal/30 bg-teal/5' : 'border-ticket/30 bg-ticket/5'}`}>
-                <div className="flex justify-between items-start gap-2">
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-sm truncate">{q.question || "(Trống)"}</p>
-                    <p className="text-xs text-[#8A7C63] mt-1">Đúng: {q.correctAnswer || "?"} | {q.time || 10}s</p>
-                    {q.errors.map((e, ei) => <p key={ei} className="text-xs text-ticket mt-1">- {e.message}</p>)}
+              <div key={i} className={`edu-p-3 edu-rounded-xl edu-border ${q.status === 'valid' ? "edu-border-teal-30 edu-bg-teal-5" : "edu-border-ticket-30 edu-bg-ticket-5"}`}>
+                <div className="edu-flex edu-justify-between edu-items-start edu-gap-2">
+                  <div className="edu-flex-1 edu-min-w-0-179d12">
+                    <p className="edu-font-semibold edu-text-sm edu-truncate">{q.question || "(Trống)"}</p>
+                    <p className="edu-text-xs edu-text-8a7c63 edu-mt-1-cc2c9a">Đúng: {q.correctAnswer || "?"} | {q.time || 10}s</p>
+                    {q.errors.map((e, ei) => <p key={ei} className="edu-text-xs edu-text-ticket edu-mt-1-cc2c9a">- {e.message}</p>)}
                   </div>
-                  <div className="flex gap-2">
-                    <button onClick={() => startEdit(i)} className="text-xs font-semibold text-teal hover:underline">Sửa</button>
-                    <button onClick={() => removeQuestion(i)} className="text-xs font-semibold text-ticket hover:underline">Xóa</button>
+                  <div className="edu-flex edu-gap-2">
+                    <button onClick={() => startEdit(i)} className="edu-text-xs edu-font-semibold edu-text-teal edu-hover-underline">Sửa</button>
+                    <button onClick={() => removeQuestion(i)} className="edu-text-xs edu-font-semibold edu-text-ticket edu-hover-underline">Xóa</button>
                   </div>
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="flex justify-between gap-3">
-            <GhostButton onClick={clearImport} className="flex-1">Hủy bỏ</GhostButton>
-            <PrimaryButton onClick={handleConfirm} disabled={!isValid} className="flex-1">
+          <div className="edu-flex edu-justify-between edu-gap-3">
+            <GhostButton onClick={clearImport} className="edu-flex-1">Hủy bỏ</GhostButton>
+            <PrimaryButton onClick={handleConfirm} disabled={!isValid} className="edu-flex-1">
               Confirm Import
             </PrimaryButton>
           </div>

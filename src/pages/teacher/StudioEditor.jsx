@@ -172,7 +172,7 @@ export default function StudioEditor({ lessonId, showToast }) {
   };
 
   if (ed.loading) {
-    return <div className="p-12 flex items-center justify-center"><Loader label="Đang tải bài học..." /></div>;
+    return <div className="edu-p-12 edu-flex edu-items-center edu-justify-center"><Loader label="Đang tải bài học..." /></div>;
   }
   if (ed.loadError || !ed.doc) {
     return <ErrorState subtitle={ed.loadError || "Không tải được bài học"} onRetry={() => window.location.reload()} />;
@@ -187,57 +187,57 @@ export default function StudioEditor({ lessonId, showToast }) {
   return (
     <div className="studio-editor">
       {/* ── Header (§5.1) ─────────────────────────────────────────── */}
-      <header className="studio-header shrink-0 flex items-center gap-2 px-3 min-h-[52px] py-1.5 border-b border-[#E7D9BE] bg-white flex-wrap">
+      <header className="studio-header edu-shrink-0 edu-flex edu-items-center edu-gap-2 edu-px-3 edu-min-h-52px edu-py-1-5 edu-border-b edu-border-e7d9be edu-bg-white edu-flex-wrap">
         <button type="button" onClick={goBack}
-          className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-[10px] text-[13px] font-semibold text-ink hover:bg-[#F4F8FF]">
-          <ArrowLeft className="w-4 h-4" /> Danh sách
+          className="edu-inline-flex edu-items-center edu-gap-1-5 edu-px-2-5 edu-py-2 edu-rounded-10px edu-text-13px edu-font-semibold edu-text-ink edu-hover-bg-f4f8ff">
+          <ArrowLeft className="edu-w-4 edu-h-4" /> Danh sách
         </button>
-        <span className="studio-header-brand hidden xl:inline-flex items-center gap-1.5 font-display font-bold text-ink">
-          <Sparkles className="w-4.5 h-4.5" style={{ color: "#8B5CF6" }} /> Tạo bài học
+        <span className="studio-header-brand edu-hidden edu-xl-inline-flex edu-items-center edu-gap-1-5 edu-font-display edu-font-bold edu-text-ink">
+          <Sparkles className="edu-w-4-5 edu-h-4-5" style={{ color: "#8B5CF6" }} /> Tạo bài học
         </span>
         <input
           value={ed.doc.title}
           onChange={(e) => ed.setMeta({ title: e.target.value }, true)}
           onBlur={() => ed.endTransient()}
           placeholder="Tên bài học…"
-          className="flex-1 min-w-[160px] max-w-[420px] font-display font-bold text-[15px] text-ink bg-transparent border-b border-transparent hover:border-[#E7D9BE] focus:border-[#2F6FED] outline-none px-1 py-1"
+          className="edu-flex-1 edu-min-w-160px edu-max-w-420px edu-font-display edu-font-bold edu-text-15px edu-text-ink edu-bg-transparent edu-border-b edu-border-transparent edu-hover-border-e7d9be edu-focus-border-2f6fed edu-outline-none edu-px-1 edu-py-1"
         />
-        <span className={`rounded-full px-2.5 py-1 text-[11.5px] font-bold text-white ${ed.status === "published" ? "" : ""}`}
+        <span className={`edu-rounded-full edu-px-2-5 edu-py-1 edu-text-11-5px edu-font-bold edu-text-white ${ed.status === "published" ? "" : ""}`}
           style={{ background: ed.status === "published" ? "#1B998B" : "#8A7C63" }}>
           {ed.status === "published" ? "Đã xuất bản" : "Nháp"}
         </span>
-        <span className="text-[12px] font-medium"
+        <span className="edu-text-12px edu-font-medium"
           style={{ color: ed.saveState === "error" ? "#D64545" : ed.saveState === "dirty" || ed.saveState === "saving" ? "#B45309" : "#1B998B" }}>
           {saveLabel}
         </span>
-        <div className="flex items-center gap-1 ml-auto">
+        <div className="edu-flex edu-items-center edu-gap-1 edu-ml-auto">
           <button type="button" title="Hoàn tác (Ctrl+Z)" disabled={!ed.canUndo} onClick={ed.undo}
-            className="studio-header-undo w-9 h-9 grid place-items-center rounded-[10px] border border-[#E7D9BE] bg-white text-ink disabled:opacity-35 hover:bg-[#F4F8FF]">
-            <Undo2 className="w-4 h-4" />
+            className="studio-header-undo edu-w-9 edu-h-9 edu-grid edu-place-items-center edu-rounded-10px edu-border edu-border-e7d9be edu-bg-white edu-text-ink edu-disabled-opacity-35 edu-hover-bg-f4f8ff">
+            <Undo2 className="edu-w-4 edu-h-4" />
           </button>
           <button type="button" title="Làm lại (Ctrl+Shift+Z)" disabled={!ed.canRedo} onClick={ed.redo}
-            className="studio-header-redo w-9 h-9 grid place-items-center rounded-[10px] border border-[#E7D9BE] bg-white text-ink disabled:opacity-35 hover:bg-[#F4F8FF]">
-            <Redo2 className="w-4 h-4" />
+            className="studio-header-redo edu-w-9 edu-h-9 edu-grid edu-place-items-center edu-rounded-10px edu-border edu-border-e7d9be edu-bg-white edu-text-ink edu-disabled-opacity-35 edu-hover-bg-f4f8ff">
+            <Redo2 className="edu-w-4 edu-h-4" />
           </button>
           <button type="button" onClick={() => ed.save()} disabled={!ed.dirty || ed.saving}
-            className="studio-header-save inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] border border-[#E7D9BE] bg-white text-[13px] font-semibold text-ink disabled:opacity-40 hover:bg-[#F4F8FF]">
-            <Save className="w-4 h-4" /> Lưu nháp
+            className="studio-header-save edu-inline-flex edu-items-center edu-gap-1-5 edu-px-3-5 edu-py-2 edu-rounded-10px edu-border edu-border-e7d9be edu-bg-white edu-text-13px edu-font-semibold edu-text-ink edu-disabled-opacity-40 edu-hover-bg-f4f8ff">
+            <Save className="edu-w-4 edu-h-4" /> Lưu nháp
           </button>
           <button type="button" onClick={() => setPreviewOpen(true)}
-            className="studio-header-preview inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] text-[13px] font-semibold text-white"
+            className="studio-header-preview edu-inline-flex edu-items-center edu-gap-1-5 edu-px-3-5 edu-py-2 edu-rounded-10px edu-text-13px edu-font-semibold edu-text-white"
             style={{ background: "#8B5CF6" }}>
-            <Eye className="w-4 h-4" /> Xem trước
+            <Eye className="edu-w-4 edu-h-4" /> Xem trước
           </button>
           {ed.status === "published" ? (
             <button type="button" onClick={handleUnpublish} disabled={publishing}
-              className="studio-header-publish inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] border border-[#E7D9BE] bg-white text-[13px] font-semibold text-[#B45309] disabled:opacity-40">
-              <Undo className="w-4 h-4" /> Gỡ xuất bản
+              className="studio-header-publish edu-inline-flex edu-items-center edu-gap-1-5 edu-px-3-5 edu-py-2 edu-rounded-10px edu-border edu-border-e7d9be edu-bg-white edu-text-13px edu-font-semibold edu-text-b45309 edu-disabled-opacity-40">
+              <Undo className="edu-w-4 edu-h-4" /> Gỡ xuất bản
             </button>
           ) : (
             <button type="button" onClick={handlePublish} disabled={publishing}
-              className="studio-header-publish inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] text-[13px] font-semibold text-white disabled:opacity-50"
+              className="studio-header-publish edu-inline-flex edu-items-center edu-gap-1-5 edu-px-3-5 edu-py-2 edu-rounded-10px edu-text-13px edu-font-semibold edu-text-white edu-disabled-opacity-50"
               style={{ background: "#1B998B" }}>
-              <Globe className="w-4 h-4" /> {publishing ? "Đang xử lý…" : "Xuất bản"}
+              <Globe className="edu-w-4 edu-h-4" /> {publishing ? "Đang xử lý…" : "Xuất bản"}
             </button>
           )}
         </div>
@@ -245,37 +245,37 @@ export default function StudioEditor({ lessonId, showToast }) {
 
       {/* ── Thông báo trong trang (thay toast toàn cục) ───────────── */}
       {(notice || (ed.restoredDraft && !hideRestored) || ed.saveError) && (
-        <div className="shrink-0 px-3 pt-2 space-y-1.5">
+        <div className="edu-shrink-0 edu-px-3 edu-pt-2 edu-space-y-1-5">
           {notice && (
-            <div className="flex items-center gap-2 rounded-[10px] px-3 py-2 text-[13px] font-medium"
+            <div className="edu-flex edu-items-center edu-gap-2 edu-rounded-10px edu-px-3 edu-py-2 edu-text-13px edu-font-medium"
               style={{
                 background: notice.tone === "success" ? "#DBF1EE" : "#FDECEC",
                 color: notice.tone === "success" ? "#0C5B52" : "#7A1F1F",
               }}>
-              {notice.tone === "success" ? <CircleCheck className="w-4 h-4 shrink-0" /> : <CircleAlert className="w-4 h-4 shrink-0" />}
-              <span className="flex-1">{notice.text}</span>
-              <button type="button" onClick={() => setNotice(null)} className="font-bold px-1">×</button>
+              {notice.tone === "success" ? <CircleCheck className="edu-w-4 edu-h-4 edu-shrink-0" /> : <CircleAlert className="edu-w-4 edu-h-4 edu-shrink-0" />}
+              <span className="edu-flex-1">{notice.text}</span>
+              <button type="button" onClick={() => setNotice(null)} className="edu-font-bold edu-px-1">×</button>
             </div>
           )}
           {ed.saveError && (
-            <div className="flex items-center gap-2 rounded-[10px] px-3 py-2 text-[13px] font-medium" style={{ background: "#FDECEC", color: "#7A1F1F" }}>
-              <CircleAlert className="w-4 h-4 shrink-0" />
-              <span className="flex-1">Lưu thất bại: {ed.saveError}</span>
-              <button type="button" onClick={() => ed.save()} className="font-bold underline">Thử lưu lại</button>
+            <div className="edu-flex edu-items-center edu-gap-2 edu-rounded-10px edu-px-3 edu-py-2 edu-text-13px edu-font-medium" style={{ background: "#FDECEC", color: "#7A1F1F" }}>
+              <CircleAlert className="edu-w-4 edu-h-4 edu-shrink-0" />
+              <span className="edu-flex-1">Lưu thất bại: {ed.saveError}</span>
+              <button type="button" onClick={() => ed.save()} className="edu-font-bold edu-underline">Thử lưu lại</button>
             </div>
           )}
           {ed.restoredDraft && !hideRestored && (
-            <div className="flex items-center gap-2 rounded-[10px] px-3 py-2 text-[13px] font-medium" style={{ background: "#FFF3C4", color: "#5B4A12" }}>
-              <CircleAlert className="w-4 h-4 shrink-0" />
-              <span className="flex-1">Đã khôi phục bản chưa lưu từ lần soạn trước trong trình duyệt này.</span>
-              <button type="button" onClick={() => setHideRestored(true)} className="font-bold px-1">×</button>
+            <div className="edu-flex edu-items-center edu-gap-2 edu-rounded-10px edu-px-3 edu-py-2 edu-text-13px edu-font-medium" style={{ background: "#FFF3C4", color: "#5B4A12" }}>
+              <CircleAlert className="edu-w-4 edu-h-4 edu-shrink-0" />
+              <span className="edu-flex-1">Đã khôi phục bản chưa lưu từ lần soạn trước trong trình duyệt này.</span>
+              <button type="button" onClick={() => setHideRestored(true)} className="edu-font-bold edu-px-1">×</button>
             </div>
           )}
         </div>
       )}
 
       {/* ── Thân editor: thư viện | canvas | thuộc tính ───────────── */}
-      <div className="studio-body flex flex-1 min-h-0">
+      <div className="studio-body edu-flex edu-flex-1 edu-min-h-0">
         <EditorLibrary
           ed={ed}
           games={games} gamesLoading={gamesLoading} gamesError={gamesError}
@@ -284,7 +284,7 @@ export default function StudioEditor({ lessonId, showToast }) {
           onPickBackground={() => setPicker({ open: true, targetId: "__background__" })}
           showToast={showToast}
         />
-        <div className="flex-1 flex flex-col min-w-0 min-h-0">
+        <div className="edu-flex-1 edu-flex edu-flex-col edu-min-w-0-179d12 edu-min-h-0">
           <div className="studio-canvas-scroll">
             <div className="studio-canvas-frame" style={{ maxWidth: 1120, margin: "0 auto" }}>
               <LessonCanvas
@@ -301,14 +301,14 @@ export default function StudioEditor({ lessonId, showToast }) {
             </div>
           </div>
           {/* Thanh trạng thái (§5.7) */}
-          <div className="studio-statusbar shrink-0 flex items-center gap-3 px-3 h-8 border-t border-[#E7D9BE] bg-white text-[12px] text-[#8A7C63] font-medium overflow-hidden whitespace-nowrap">
+          <div className="studio-statusbar edu-shrink-0 edu-flex edu-items-center edu-gap-3 edu-px-3 edu-h-8 edu-border-t edu-border-e7d9be edu-bg-white edu-text-12px edu-text-8a7c63 edu-font-medium edu-overflow-hidden edu-whitespace-nowrap">
             <span>Canvas 1280 × 720</span>
             <span>Trang {(ed.pages.findIndex((p) => p.id === ed.currentPage?.id) + 1) || 1}/{ed.pages.length}</span>
             <span>{pageElements} phần tử ở trang này</span>
-            <span className="truncate">
+            <span className="edu-truncate">
               {ed.selectedElement ? `Đang chọn: ${TYPE_LABELS[ed.selectedElement.type] || ed.selectedElement.type}` : "Chưa chọn phần tử"}
             </span>
-            <span className="ml-auto">{saveLabel}</span>
+            <span className="edu-ml-auto">{saveLabel}</span>
           </div>
         </div>
         <PropsPanel
@@ -402,25 +402,25 @@ export default function StudioEditor({ lessonId, showToast }) {
       {/* ── Lỗi xuất bản (§15): bấm vào lỗi → nhảy tới phần tử ────── */}
       {publishErrors && (
         <Modal onClose={() => setPublishErrors(null)} wide>
-          <h3 className="font-display text-lg text-ink mb-1">Chưa thể xuất bản</h3>
-          <p className="text-sm text-[#8A7C63] mb-3">
+          <h3 className="edu-font-display edu-text-lg edu-text-ink edu-mb-1">Chưa thể xuất bản</h3>
+          <p className="edu-text-sm edu-text-8a7c63 edu-mb-3">
             Còn {publishErrors.length} vấn đề cần sửa. Bấm vào từng dòng để nhảy tới đúng trang và phần tử.
           </p>
-          <div className="space-y-1.5 max-h-[50vh] overflow-auto">
+          <div className="edu-space-y-1-5 edu-max-h-50vh edu-overflow-auto">
             {publishErrors.map((err, i) => (
               <button key={i} type="button" onClick={() => gotoPublishError(err)}
-                className="w-full text-left px-3 py-2.5 rounded-[10px] border border-[#F2C1C1] bg-[#FFF7F7] hover:bg-[#FDECEC] transition">
-                <span className="block text-[13px] font-semibold text-[#7A1F1F]">
+                className="edu-w-full edu-text-left edu-px-3 edu-py-2-5 edu-rounded-10px edu-border edu-border-f2c1c1 edu-bg-fff7f7 edu-hover-bg-fdecec edu-transition">
+                <span className="edu-block edu-text-13px edu-font-semibold edu-text-7a1f1f">
                   {typeof err.pageIndex === "number" ? `Trang ${err.pageIndex + 1}` : "Thông tin bài học"}
                   {err.field ? ` · ${err.field}` : ""}
                 </span>
-                <span className="block text-[13.5px] text-ink">{err.message}</span>
+                <span className="edu-block edu-text-13-5px edu-text-ink">{err.message}</span>
               </button>
             ))}
           </div>
-          <div className="mt-4 flex justify-end">
+          <div className="edu-mt-4 edu-flex edu-justify-end">
             <button type="button" onClick={() => setPublishErrors(null)}
-              className="px-4 py-2 rounded-full text-sm font-semibold bg-ink text-paper">Đã hiểu</button>
+              className="edu-px-4 edu-py-2 edu-rounded-full edu-text-sm edu-font-semibold edu-bg-ink edu-text-paper">Đã hiểu</button>
           </div>
         </Modal>
       )}

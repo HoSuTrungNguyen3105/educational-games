@@ -34,6 +34,8 @@ import bridgeCoopHtml from "./bridge-coop/BridgeCoop.html?raw";
 import duetCoopHtml from "./duet-coop/DuetCoop.html?raw";
 import robotCoopHtml from "./robot-coop/RobotCoop.html?raw";
 import hideAndSeekCoopHtml from "./hideandseek/HideAndSeekCoop.html?raw";
+import oppositeCoopHtml from "./opposite-coop/OppositeCoop.html?raw";
+import clockCoopHtml from "./clock-coop/ClockCoop.html?raw";
 
 const COOP_HTML_BY_FILE = {
   "coop/math-coop.html": mathCoopHtml,
@@ -61,6 +63,8 @@ const COOP_HTML_BY_FILE = {
   "coop/duet-coop.html": duetCoopHtml,
   "coop/robot-coop.html": robotCoopHtml,
   "coop/hideandseek-coop.html": hideAndSeekCoopHtml,
+  "coop/opposite-coop.html": oppositeCoopHtml,
+  "coop/clock-coop.html": clockCoopHtml,
 };
 
 /** HTML của game coop theo fileName của template, hoặc null nếu không phải. */

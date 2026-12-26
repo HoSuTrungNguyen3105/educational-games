@@ -196,44 +196,44 @@ export default function AiManagementPage({ showToast }) {
   if (loading && !cfg) return <Loader />;
 
   return (
-    <div className="space-y-6">
+    <div className="edu-space-y-6">
       <div>
-        <h1 className="text-xl font-bold flex items-center gap-2"><Bot className="w-6 h-6 text-indigo-500" /> Quản lý AI</h1>
-        <p className="text-sm text-slate-500 mt-1">
+        <h1 className="edu-text-xl edu-font-bold edu-flex edu-items-center edu-gap-2"><Bot className="edu-w-6 edu-h-6 edu-text-indigo-500" /> Quản lý AI</h1>
+        <p className="edu-text-sm edu-text-slate-500 edu-mt-1-cc2c9a">
           Cấu hình model cho từng tính năng AI và tự động hoá n8n. Mọi thay đổi áp dụng ngay, không cần deploy lại.
         </p>
       </div>
 
       {/* ── Trạng thái ─────────────────────────────────────────── */}
-      <section className="bg-white rounded-2xl border border-slate-200 p-5">
-        <h2 className="font-semibold mb-3">Trạng thái AI</h2>
-        <div className="grid sm:grid-cols-3 gap-3 text-sm">
-          <div className="rounded-xl bg-slate-50 p-3">
-            <div className="text-slate-500">Nhà cung cấp</div>
-            <div className="font-semibold mt-0.5">Groq (gói miễn phí 24/7)</div>
-            <div className="text-slate-500 mt-0.5">
+      <section className="edu-bg-white edu-rounded-2xl edu-border edu-border-slate-200 edu-p-5">
+        <h2 className="edu-font-semibold edu-mb-3">Trạng thái AI</h2>
+        <div className="edu-grid edu-sm-grid-cols-3 edu-gap-3 edu-text-sm">
+          <div className="edu-rounded-xl edu-bg-slate-50 edu-p-3">
+            <div className="edu-text-slate-500">Nhà cung cấp</div>
+            <div className="edu-font-semibold edu-mt-0-5-f8e47d">Groq (gói miễn phí 24/7)</div>
+            <div className="edu-text-slate-500 edu-mt-0-5-f8e47d">
               Công tắc AI: {cfg?.ai?.enabled ? "đang BẬT" : "đang TẮT"} · Model chung hiệu lực: {settings?.global?.effective || "—"}
             </div>
           </div>
-          <div className="rounded-xl bg-slate-50 p-3">
-            <div className="text-slate-500 flex items-center gap-1"><Coins className="w-4 h-4" /> Credit hôm nay (ước tính)</div>
+          <div className="edu-rounded-xl edu-bg-slate-50 edu-p-3">
+            <div className="edu-text-slate-500 edu-flex edu-items-center edu-gap-1"><Coins className="edu-w-4 edu-h-4" /> Credit hôm nay (ước tính)</div>
             {credit?.supported ? (
-              <div className="mt-0.5">
-                <div className="font-semibold">Còn {fmtNum(credit.remainingTokensToday)} / {fmtNum(credit.limitTokensPerDay)} token</div>
-                <div className="text-slate-500 mt-0.5">Đã dùng {fmtNum(credit.usedRequestsToday)} / {fmtNum(credit.limitRequestsPerDay)} lượt gọi · Model đang đếm: {credit.model || "—"}</div>
+              <div className="edu-mt-0-5-f8e47d">
+                <div className="edu-font-semibold">Còn {fmtNum(credit.remainingTokensToday)} / {fmtNum(credit.limitTokensPerDay)} token</div>
+                <div className="edu-text-slate-500 edu-mt-0-5-f8e47d">Đã dùng {fmtNum(credit.usedRequestsToday)} / {fmtNum(credit.limitRequestsPerDay)} lượt gọi · Model đang đếm: {credit.model || "—"}</div>
               </div>
             ) : (
-              <div className="text-slate-500 mt-0.5">Không đọc được trạng thái credit.</div>
+              <div className="edu-text-slate-500 edu-mt-0-5-f8e47d">Không đọc được trạng thái credit.</div>
             )}
           </div>
-          <div className="rounded-xl bg-slate-50 p-3">
-            <div className="text-slate-500">Tra cứu nhanh</div>
-            <div className="flex flex-wrap gap-2 mt-1.5">
-              <GhostButton onClick={() => navigate("/dashboard/ai-studio")} className="!px-3 !py-1.5 text-sm rounded-lg">
-                <Sparkles className="w-4 h-4 mr-1.5" />AI Studio
+          <div className="edu-rounded-xl edu-bg-slate-50 edu-p-3">
+            <div className="edu-text-slate-500">Tra cứu nhanh</div>
+            <div className="edu-flex edu-flex-wrap edu-gap-2 edu-mt-1-5">
+              <GhostButton onClick={() => navigate("/dashboard/ai-studio")} className="edu-imp-px-3 edu-imp-py-1-5 edu-text-sm edu-rounded-lg">
+                <Sparkles className="edu-w-4 edu-h-4 edu-mr-1-5" />AI Studio
               </GhostButton>
-              <GhostButton onClick={() => navigate("/dashboard/ai-history")} className="!px-3 !py-1.5 text-sm rounded-lg">
-                <History className="w-4 h-4 mr-1.5" />Lịch sử hỏi AI
+              <GhostButton onClick={() => navigate("/dashboard/ai-history")} className="edu-imp-px-3 edu-imp-py-1-5 edu-text-sm edu-rounded-lg">
+                <History className="edu-w-4 edu-h-4 edu-mr-1-5" />Lịch sử hỏi AI
               </GhostButton>
             </div>
           </div>
@@ -241,22 +241,22 @@ export default function AiManagementPage({ showToast }) {
       </section>
 
       {/* ── Model theo tính năng ───────────────────────────────── */}
-      <section className="bg-white rounded-2xl border border-slate-200 p-5">
-        <h2 className="font-semibold mb-1">Model theo tính năng</h2>
-        <p className="text-sm text-slate-500 mb-4">
+      <section className="edu-bg-white edu-rounded-2xl edu-border edu-border-slate-200 edu-p-5">
+        <h2 className="edu-font-semibold edu-mb-1">Model theo tính năng</h2>
+        <p className="edu-text-sm edu-text-slate-500 edu-mb-4">
           Mỗi model Groq có bể hạn mức riêng (30 lượt/phút · 1.000 lượt/ngày · 200K token/ngày) — chia model theo tính năng cũng là cách nới hạn mức trong ngày.
         </p>
-        <div className="space-y-4">
+        <div className="edu-space-y-4">
           {PURPOSE_ROWS.map((row) => {
             const Icon = row.icon;
             const note = (settings?.options || []).find((m) => m.id === form[row.key])?.note;
             return (
-              <div key={row.key} className="grid md:grid-cols-[1fr_320px] gap-3 items-start rounded-xl border border-slate-100 p-3">
+              <div key={row.key} className="edu-grid edu-md-grid-cols-1fr-320px edu-gap-3 edu-items-start edu-rounded-xl edu-border edu-border-slate-100 edu-p-3">
                 <div>
-                  <div className="font-medium flex items-center gap-2"><Icon className="w-4 h-4 text-indigo-500" />{row.label}</div>
-                  <p className="text-sm text-slate-500 mt-0.5">{row.desc}</p>
-                  <p className="text-xs text-slate-400 mt-1">Đang hiệu lực: <span className="font-medium text-slate-600">{effectiveOf(row)}</span></p>
-                  {note && <p className="text-xs text-slate-400">{note}</p>}
+                  <div className="edu-font-medium edu-flex edu-items-center edu-gap-2"><Icon className="edu-w-4 edu-h-4 edu-text-indigo-500" />{row.label}</div>
+                  <p className="edu-text-sm edu-text-slate-500 edu-mt-0-5-f8e47d">{row.desc}</p>
+                  <p className="edu-text-xs edu-text-slate-400 edu-mt-1-cc2c9a">Đang hiệu lực: <span className="edu-font-medium edu-text-slate-600">{effectiveOf(row)}</span></p>
+                  {note && <p className="edu-text-xs edu-text-slate-400">{note}</p>}
                 </div>
                 <Select
                   value={form[row.key]}
@@ -268,81 +268,81 @@ export default function AiManagementPage({ showToast }) {
           })}
         </div>
 
-        <div className="grid sm:grid-cols-2 gap-3 mt-5">
-          <label className="block">
-            <span className="text-sm font-medium">Hạn mức token / ngày (mỗi model)</span>
+        <div className="edu-grid edu-sm-grid-cols-2 edu-gap-3 edu-mt-5">
+          <label className="edu-block">
+            <span className="edu-text-sm edu-font-medium">Hạn mức token / ngày (mỗi model)</span>
             <Input type="number" value={form.dailyTokenLimit} onChange={(v) => setForm((f) => ({ ...f, dailyTokenLimit: v }))} />
           </label>
-          <label className="block">
-            <span className="text-sm font-medium">Hạn mức lượt gọi / ngày (mỗi model)</span>
+          <label className="edu-block">
+            <span className="edu-text-sm edu-font-medium">Hạn mức lượt gọi / ngày (mỗi model)</span>
             <Input type="number" value={form.dailyRequestLimit} onChange={(v) => setForm((f) => ({ ...f, dailyRequestLimit: v }))} />
           </label>
         </div>
 
-        <div className="mt-5">
-          <PrimaryButton onClick={saveAi} disabled={saving} className="!px-4 !py-2 text-sm rounded-lg">
-            <Save className="w-4 h-4 mr-1.5" />{saving ? "Đang lưu…" : "Lưu cấu hình AI"}
+        <div className="edu-mt-5">
+          <PrimaryButton onClick={saveAi} disabled={saving} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">
+            <Save className="edu-w-4 edu-h-4 edu-mr-1-5" />{saving ? "Đang lưu…" : "Lưu cấu hình AI"}
           </PrimaryButton>
         </div>
       </section>
 
       {/* ── Tự động hoá n8n ────────────────────────────────────── */}
-      <section className="bg-white rounded-2xl border border-slate-200 p-5">
-        <h2 className="font-semibold mb-1 flex items-center gap-2"><Workflow className="w-5 h-5 text-indigo-500" /> Tự động hoá n8n</h2>
-        <p className="text-sm text-slate-500 mb-4">
+      <section className="edu-bg-white edu-rounded-2xl edu-border edu-border-slate-200 edu-p-5">
+        <h2 className="edu-font-semibold edu-mb-1 edu-flex edu-items-center edu-gap-2"><Workflow className="edu-w-5 edu-h-5 edu-text-indigo-500" /> Tự động hoá n8n</h2>
+        <p className="edu-text-sm edu-text-slate-500 edu-mb-4">
           n8n tự host trên máy nhà, truy cập qua Tailscale Funnel — cùng cách đã nối cho các web khác. Máy nhà tắt thì trạng thái "không kết nối được" là bình thường.
         </p>
 
-        <div className="grid md:grid-cols-[1fr_auto] gap-3 items-end">
-          <label className="block">
-            <span className="text-sm font-medium">Địa chỉ n8n</span>
+        <div className="edu-grid edu-md-grid-cols-1fr-auto edu-gap-3 edu-items-end">
+          <label className="edu-block">
+            <span className="edu-text-sm edu-font-medium">Địa chỉ n8n</span>
             <Input value={n8nUrl} onChange={setN8nUrl} placeholder="https://…ts.net" />
           </label>
-          <div className="flex gap-2">
-            <PrimaryButton onClick={saveN8nUrl} disabled={n8nBusy} className="!px-4 !py-2 text-sm rounded-lg">
-              <Save className="w-4 h-4 mr-1.5" />Lưu địa chỉ
+          <div className="edu-flex edu-gap-2">
+            <PrimaryButton onClick={saveN8nUrl} disabled={n8nBusy} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">
+              <Save className="edu-w-4 edu-h-4 edu-mr-1-5" />Lưu địa chỉ
             </PrimaryButton>
-            <GhostButton onClick={loadN8n} disabled={n8nBusy} className="!px-3 !py-2 text-sm rounded-lg">
-              <RefreshCw className="w-4 h-4 mr-1.5" />Kiểm tra lại
+            <GhostButton onClick={loadN8n} disabled={n8nBusy} className="edu-imp-px-3 edu-imp-py-2 edu-text-sm edu-rounded-lg">
+              <RefreshCw className="edu-w-4 edu-h-4 edu-mr-1-5" />Kiểm tra lại
             </GhostButton>
             {n8nUrl && (
-              <a href={n8nUrl} target="_blank" rel="noreferrer" className="inline-flex items-center px-3 py-2 text-sm rounded-lg border border-slate-200 hover:bg-slate-50">
-                <ExternalLink className="w-4 h-4 mr-1.5" />Mở n8n
+              <a href={n8nUrl} target="_blank" rel="noreferrer" className="edu-inline-flex edu-items-center edu-px-3 edu-py-2 edu-text-sm edu-rounded-lg edu-border edu-border-slate-200 edu-hover-bg-slate-50">
+                <ExternalLink className="edu-w-4 edu-h-4 edu-mr-1-5" />Mở n8n
               </a>
             )}
           </div>
         </div>
 
-        <div className="mt-4 rounded-xl bg-slate-50 p-3 text-sm">
+        <div className="edu-mt-4 edu-rounded-xl edu-bg-slate-50 edu-p-3 edu-text-sm">
           {n8nBusy && !n8nStatus ? (
-            <span className="text-slate-500">Đang kiểm tra kết nối…</span>
+            <span className="edu-text-slate-500">Đang kiểm tra kết nối…</span>
           ) : n8nStatus ? (
             <>
-              <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-semibold mr-2 ${n8nStatus.reachable ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
+              <span className={`edu-inline-block edu-px-2 edu-py-0-5 edu-rounded-full edu-text-xs edu-font-semibold edu-mr-2 ${n8nStatus.reachable ? "edu-bg-emerald-100 edu-text-emerald-700" : "edu-bg-amber-100 edu-text-amber-700"}`}>
                 {n8nStatus.reachable ? "Đã kết nối" : n8nStatus.configured ? "Chưa kết nối được" : "Chưa cấu hình API key"}
               </span>
-              <span className="text-slate-600">{n8nStatus.detail}</span>
+              <span className="edu-text-slate-600">{n8nStatus.detail}</span>
             </>
           ) : (
-            <span className="text-slate-500">Chưa kiểm tra.</span>
+            <span className="edu-text-slate-500">Chưa kiểm tra.</span>
           )}
         </div>
 
         {workflows && workflows.length > 0 && (
-          <div className="mt-4 divide-y divide-slate-100 border border-slate-100 rounded-xl">
+          <div className="edu-mt-4 edu-divide-y edu-divide-slate-100 edu-border edu-border-slate-100 edu-rounded-xl">
             {workflows.map((wf) => (
-              <div key={wf.id} className="flex items-center gap-3 p-3">
-                <div className="flex-1 min-w-0">
-                  <div className="font-medium truncate">{wf.name}</div>
-                  <div className="text-xs text-slate-400">ID {wf.id}{wf.updatedAt ? ` · Cập nhật ${formatDateTimeVN(wf.updatedAt)}` : ""}</div>
+              <div key={wf.id} className="edu-flex edu-items-center edu-gap-3 edu-p-3">
+                <div className="edu-flex-1 edu-min-w-0-179d12">
+                  <div className="edu-font-medium edu-truncate">{wf.name}</div>
+                  <div className="edu-text-xs edu-text-slate-400">ID {wf.id}{wf.updatedAt ? ` · Cập nhật ${formatDateTimeVN(wf.updatedAt)}` : ""}</div>
                 </div>
-                <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${wf.active ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>
+                <span className={`edu-px-2 edu-py-0-5 edu-rounded-full edu-text-xs edu-font-semibold ${wf.active ? "edu-bg-emerald-100 edu-text-emerald-700" : "edu-bg-slate-100 edu-text-slate-500"}`}>
                   {wf.active ? "Đang bật" : "Đang tắt"}
                 </span>
                 <GhostButton
                   onClick={() => toggleWorkflow(wf)}
                   disabled={togglingId === wf.id}
-                  className="!px-3 !py-1.5 text-sm rounded-lg"
+                  className="edu-imp-px-3 edu-imp-py-1-5 edu-text-sm edu-rounded-lg"
                 >
                   {togglingId === wf.id ? "Đang đổi…" : wf.active ? "Tắt" : "Bật"}
                 </GhostButton>
@@ -354,9 +354,9 @@ export default function AiManagementPage({ showToast }) {
           <EmptyState title="n8n chưa có workflow nào" description="Tạo workflow đầu tiên trong n8n rồi quay lại bật nó tại đây." />
         )}
 
-        <div className="mt-4 text-sm text-slate-500 space-y-1">
-          <p><span className="font-medium text-slate-600">Cách nối lần đầu:</span> trong n8n vào Settings → n8n API → Create API key, rồi đặt biến môi trường <code className="bg-slate-100 px-1 rounded">N8N_API_KEY</code> cho service backend trên Render và deploy lại backend một lần. Sau đó trang này tự thấy workflow.</p>
-          <p>Webhook từ EduPlay sang n8n thì dùng địa chỉ trên + đường dẫn webhook của workflow (ví dụ <code className="bg-slate-100 px-1 rounded">/webhook/…</code>) — không cần API key cho chiều này.</p>
+        <div className="edu-mt-4 edu-text-sm edu-text-slate-500 edu-space-y-1">
+          <p><span className="edu-font-medium edu-text-slate-600">Cách nối lần đầu:</span> trong n8n vào Settings → n8n API → Create API key, rồi đặt biến môi trường <code className="edu-bg-slate-100 edu-px-1 edu-rounded">N8N_API_KEY</code> cho service backend trên Render và deploy lại backend một lần. Sau đó trang này tự thấy workflow.</p>
+          <p>Webhook từ EduPlay sang n8n thì dùng địa chỉ trên + đường dẫn webhook của workflow (ví dụ <code className="edu-bg-slate-100 edu-px-1 edu-rounded">/webhook/…</code>) — không cần API key cho chiều này.</p>
         </div>
       </section>
     </div>

@@ -1,0 +1,5 @@
+/* Tailwind CHỈ cho trang học sinh. Admin/giáo viên/phụ huynh dùng
+   admin-parent.css + admin.css (CSS thường), không quét ở tailwind.config.js. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

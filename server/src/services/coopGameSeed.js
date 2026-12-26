@@ -242,6 +242,24 @@ const COOP_GAMES = [
     category: "puzzle",
     ring: "#0F766E",
   },
+  {
+    slug: "opposite-coop",
+    name: "Cặp Đôi Từ Trái Nghĩa",
+    description: "Hai bạn thay phiên nhau lật thẻ để ghép các cặp từ trái nghĩa, cùng mở hết 3 bàn chơi. Mời bố/mẹ chơi cùng trên máy khác hoặc chơi với AI Bot.",
+    subject: "Tiếng Việt",
+    topic: "Từ trái nghĩa",
+    category: "language",
+    ring: "#4338CA",
+  },
+  {
+    slug: "clock-coop",
+    name: "Đồng Hồ Đồng Đội",
+    description: "Hai bạn thay phiên nhau đọc kim giờ, kim phút trên đồng hồ kim và chọn giờ đúng. Mời bố/mẹ chơi cùng trên máy khác hoặc chơi với AI Bot.",
+    subject: "Toán",
+    topic: "Xem đồng hồ",
+    category: "math",
+    ring: "#0891B2",
+  },
 ];
 
 export async function ensureCoopGames(database) {

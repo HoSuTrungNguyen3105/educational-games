@@ -102,49 +102,49 @@ export default function DateTimePicker({ value, onChange, placeholder = "Chọn 
   const display = value ? `${formatDate(value + ":00")} · ${formatTime(value + ":00")}` : "";
 
   return (
-    <div className="relative" ref={panelRef}>
+    <div className="edu-relative" ref={panelRef}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center gap-2 px-3 py-2 border border-ink/10 rounded-xl text-sm bg-white hover:border-gold/60 transition text-left"
+        className="edu-w-full edu-flex edu-items-center edu-gap-2 edu-px-3 edu-py-2 edu-border edu-border-ink-10 edu-rounded-xl edu-text-sm edu-bg-white edu-hover-border-gold-60 edu-transition edu-text-left"
       >
-        <IconCalendar className="w-4 h-4 text-gold flex-shrink-0" />
-        <span className={display ? "text-ink font-medium" : "text-gray-400"}>{display || placeholder}</span>
+        <IconCalendar className="edu-w-4 edu-h-4 edu-text-gold edu-flex-shrink-0" />
+        <span className={display ? "edu-text-ink edu-font-medium" : "edu-text-gray-400"}>{display || placeholder}</span>
       </button>
 
       {open && (
-        <div className="absolute z-50 mt-2 w-[300px] max-w-[calc(100vw-3rem)] bg-white rounded-2xl shadow-2xl border border-ink/10 p-4 anim-pop">
+        <div className="edu-absolute edu-z-50 edu-mt-2-2c9310 edu-w-300px edu-max-w-calc-100vw-3rem edu-bg-white edu-rounded-2xl edu-shadow-2xl edu-border edu-border-ink-10 edu-p-4 anim-pop">
           {/* Header tháng */}
-          <div className="flex items-center justify-between mb-3">
-            <button type="button" onClick={() => shiftMonth(-1)} className="p-1.5 rounded-lg hover:bg-ink/5 transition">
-              <ChevronLeft className="w-4 h-4 text-ink/60" />
+          <div className="edu-flex edu-items-center edu-justify-between edu-mb-3">
+            <button type="button" onClick={() => shiftMonth(-1)} className="edu-p-1-5 edu-rounded-lg edu-hover-bg-ink-5 edu-transition">
+              <ChevronLeft className="edu-w-4 edu-h-4 edu-text-ink-60" />
             </button>
-            <p className="font-display font-bold text-ink text-sm">
+            <p className="edu-font-display edu-font-bold edu-text-ink edu-text-sm">
               {VI_MONTHS[view.m]} {view.y}
             </p>
-            <button type="button" onClick={() => shiftMonth(1)} className="p-1.5 rounded-lg hover:bg-ink/5 transition">
-              <ChevronRight className="w-4 h-4 text-ink/60" />
+            <button type="button" onClick={() => shiftMonth(1)} className="edu-p-1-5 edu-rounded-lg edu-hover-bg-ink-5 edu-transition">
+              <ChevronRight className="edu-w-4 edu-h-4 edu-text-ink-60" />
             </button>
           </div>
 
           {/* Lưới ngày */}
-          <div className="grid grid-cols-7 gap-1 mb-1">
+          <div className="edu-grid edu-grid-cols-7 edu-gap-1 edu-mb-1">
             {VI_WEEKDAYS.map((w) => (
-              <div key={w} className="text-center text-[10px] font-bold text-ink/40 py-1">{w}</div>
+              <div key={w} className="edu-text-center edu-text-10px edu-font-bold edu-text-ink-40 edu-py-1">{w}</div>
             ))}
           </div>
-          <div className="grid grid-cols-7 gap-1">
+          <div className="edu-grid edu-grid-cols-7 edu-gap-1">
             {days.map((d, i) => (
               <button
                 key={i}
                 type="button"
                 disabled={!d}
                 onClick={() => pickDay(d)}
-                className={`aspect-square rounded-xl text-xs font-semibold transition flex items-center justify-center ${
-                  !d ? "invisible"
-                  : isSelected(d) ? "bg-gold text-white shadow-md shadow-gold/30"
-                  : isToday(d) ? "bg-gold/15 text-gold border border-gold/40"
-                  : "text-ink/70 hover:bg-ink/5"
+                className={`edu-aspect-square edu-rounded-xl edu-text-xs edu-font-semibold edu-transition edu-flex edu-items-center edu-justify-center ${
+                  !d ? "edu-invisible"
+                  : isSelected(d) ? "edu-bg-gold edu-text-white edu-shadow-md edu-shadow-gold-30"
+                  : isToday(d) ? "edu-bg-gold-15 edu-text-gold edu-border edu-border-gold-40"
+                  : "edu-text-ink-70 edu-hover-bg-ink-5"
                 }`}
               >
                 {d}
@@ -153,27 +153,27 @@ export default function DateTimePicker({ value, onChange, placeholder = "Chọn 
           </div>
 
           {/* Chọn giờ */}
-          <div className="flex items-center gap-2 mt-4 pt-3 border-t border-ink/10">
-            <Clock className="w-4 h-4 text-gold flex-shrink-0" />
-            <div className="flex items-center gap-1 flex-1">
+          <div className="edu-flex edu-items-center edu-gap-2 edu-mt-4 edu-pt-3 edu-border-t edu-border-ink-10">
+            <Clock className="edu-w-4 edu-h-4 edu-text-gold edu-flex-shrink-0" />
+            <div className="edu-flex edu-items-center edu-gap-1 edu-flex-1">
               <Select
                 value={pad(sel.hh)}
                 onChange={(v) => setSel((s) => ({ ...s, hh: parseInt(v, 10) }))}
                 options={Array.from({ length: 24 }, (_, h) => ({ value: pad(h), label: pad(h) }))}
-                className="flex-1 px-2 py-1.5 border border-ink/10 rounded-lg text-sm font-bold text-ink bg-white focus:border-gold outline-none text-center"
+                className="edu-flex-1 edu-px-2 edu-py-1-5 edu-border edu-border-ink-10 edu-rounded-lg edu-text-sm edu-font-bold edu-text-ink edu-bg-white edu-focus-border-gold edu-outline-none edu-text-center"
               />
-              <span className="font-bold text-ink/40">:</span>
+              <span className="edu-font-bold edu-text-ink-40">:</span>
               <Select
                 value={pad(sel.mm)}
                 onChange={(v) => setSel((s) => ({ ...s, mm: parseInt(v, 10) }))}
                 options={Array.from({ length: 12 }, (_, i) => i * 5).map((m) => ({ value: pad(m), label: pad(m) }))}
-                className="flex-1 px-2 py-1.5 border border-ink/10 rounded-lg text-sm font-bold text-ink bg-white focus:border-gold outline-none text-center"
+                className="edu-flex-1 edu-px-2 edu-py-1-5 edu-border edu-border-ink-10 edu-rounded-lg edu-text-sm edu-font-bold edu-text-ink edu-bg-white edu-focus-border-gold edu-outline-none edu-text-center"
               />
             </div>
           </div>
 
           {/* Phím tắt */}
-          <div className="flex flex-wrap gap-1.5 mt-3">
+          <div className="edu-flex edu-flex-wrap edu-gap-1-5 edu-mt-3">
             {[
               { label: "Bây giờ", fn: (n) => n },
               { label: "+1 giờ", fn: (n) => new Date(n.getTime() + 3600000) },
@@ -184,7 +184,7 @@ export default function DateTimePicker({ value, onChange, placeholder = "Chọn 
                 key={q.label}
                 type="button"
                 onClick={() => applyQuick(q.fn)}
-                className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-ink/5 text-ink/60 hover:bg-gold/15 hover:text-gold transition"
+                className="edu-px-2-5 edu-py-1 edu-rounded-full edu-text-11px edu-font-semibold edu-bg-ink-5 edu-text-ink-60 edu-hover-bg-gold-15 edu-hover-text-gold edu-transition"
               >
                 {q.label}
               </button>
@@ -192,18 +192,18 @@ export default function DateTimePicker({ value, onChange, placeholder = "Chọn 
           </div>
 
           {/* Actions */}
-          <div className="flex gap-2 mt-4">
+          <div className="edu-flex edu-gap-2 edu-mt-4">
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="flex-1 py-2 rounded-xl text-sm font-semibold text-gray-500 hover:bg-ink/5 transition"
+              className="edu-flex-1 edu-py-2 edu-rounded-xl edu-text-sm edu-font-semibold edu-text-gray-500 edu-hover-bg-ink-5 edu-transition"
             >
               Hủy
             </button>
             <button
               type="button"
               onClick={confirm}
-              className="flex-1 py-2 rounded-xl text-sm font-bold bg-gold text-white hover:bg-gold/90 transition shadow-md shadow-gold/20"
+              className="edu-flex-1 edu-py-2 edu-rounded-xl edu-text-sm edu-font-bold edu-bg-gold edu-text-white edu-hover-bg-gold-90 edu-transition edu-shadow-md edu-shadow-gold-20"
             >
               Xong
             </button>
