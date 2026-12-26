@@ -9,6 +9,7 @@
  */
 
 import { nameKey } from "../utils/textFold.js";
+import { AGE_RESTRICTED_GAME_IDS } from "./contentAgePolicy.js";
 
 export const AGE_CURRICULUM_KEY = "age-curriculum";
 
@@ -64,10 +65,7 @@ const GRADES = [1, 2, 3, 4, 5];
 // lớp 1–5 (6–10 tuổi) không được gợi ý các game này. Thêm game kinh dị
 // mới vào manifest thì bổ sung id tại đây; dropdown phía client cũng
 // lọc theo parentHidden/content/tag nên hai lớp chặn khớp nhau.
-export const HORROR_GAME_IDS = new Set([
-  "dem-tim-manh-ghep", "tin-nhan-2359", "mua-pho-co", "mua-pho-co-2",
-  "vu-an-trang-vien-kuroda", "night-strike",
-]);
+export const HORROR_GAME_IDS = AGE_RESTRICTED_GAME_IDS;
 
 
 /** Kiểm tra + chuẩn hoá cấu hình; trả { errors, value } (value null nếu lỗi). */

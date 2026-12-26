@@ -1,6 +1,6 @@
 import { Modal } from "./ui";
 import { navigate } from "../lib/router.js";
-import { OFFLINE_GAME_MANIFEST, STORY_COLLECTION } from "../games/offline/games-src/manifest.js";
+import { OFFLINE_GAME_MANIFEST, STORY_COLLECTION, canAccessAgeRestrictedContent } from "../games/offline/games-src/manifest.js";
 import { thumbnailForGame } from "../lib/gameThumbnail.js";
 
 /**
@@ -20,8 +20,8 @@ const STORY_DESCRIPTIONS = {
   "vu-an-trang-vien-kuroda": "Bão tuyết cô lập trang viên Kuroda trên núi. Thẩm vấn nhân chứng, lục soát hiện trường và xác định hung thủ cùng hung khí trước khi lượt điều tra cạn kiệt.",
 };
 
-export function StoryCollectionPicker({ open, onClose }) {
-  if (!open) return null;
+export function StoryCollectionPicker({ open, onClose, userAuth }) {
+  if (!open || !canAccessAgeRestrictedContent(userAuth?.user)) return null;
   return (
     <Modal onClose={onClose} wide contentClassName="!max-w-3xl">
       <h3 className="font-display text-xl text-ink mb-1">📖 {STORY_COLLECTION.name}</h3>

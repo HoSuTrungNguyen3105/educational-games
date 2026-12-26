@@ -15,6 +15,7 @@ import { getCheckinStatus } from "../services/checkinService.js";
 import { getDueReminders } from "../services/reminderService.js";
 import { getAllPlantTypes } from "../services/gardenService.js";
 import * as gameService from "../services/gameService.js";
+import { canAccessAgeRestrictedContent, isAgeRestrictedGameId } from "../lib/contentAgePolicy.js";
 import { getBlockedSubjects } from "../services/parentControlService.js";
 
 const router = Router();
@@ -86,7 +87,7 @@ router.get("/", optionalAuth, async (req, res, next) => {
             };
           }
         : null,
-      recentProgress: userId ? () => recentProgress(userId) : null,
+      recentProgress: userId ? () => recentProgress(userId, role) : null,
       // Sự kiện mùa: route /events/active chỉ cho student/admin — giữ
       // đúng phạm vi đó, vai khác nhận mảng rỗng.
       events:
@@ -130,9 +131,10 @@ router.get("/", optionalAuth, async (req, res, next) => {
 });
 
 /** Tiến độ chơi gần đây — cùng cách ghép tên game với GET /users/me/games. */
-async function recentProgress(userId) {
+async function recentProgress(userId, role) {
   const list = (await gameProgressService.getByUser(userId)).filter(
     (p) => p.gameId !== gameProgressService.XP_LEDGER_GAME_ID
+      && (canAccessAgeRestrictedContent(role) || !isAgeRestrictedGameId(p.gameId))
   );
   const oids = [];
   for (const id of [...new Set(list.map((p) => String(p.gameId || "")))]) {

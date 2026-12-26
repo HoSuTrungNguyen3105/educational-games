@@ -2,6 +2,7 @@ import { Router } from "express";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendError, buildPagination } from "../utils/response.js";
 import { parseRange, sliceRange } from "../utils/response.js";
+import { AGE_RESTRICTED_MESSAGE, ageRestrictedBlocked } from "../lib/contentAgePolicy.js";
 import { matchesFolded } from "../utils/textFold.js";
 import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 import {
@@ -48,6 +49,7 @@ router.post("/events", authenticate, async (req, res, next) => {
   try {
     const { eventId, type, gameId, metadata } = req.body || {};
     if (!type) return sendError(res, "type is required", 400);
+    if (ageRestrictedBlocked(req.user.role, gameId)) return sendError(res, AGE_RESTRICTED_MESSAGE, 403);
 
     const result = await processTaskEvent(req.user.sub, { eventId, type, gameId, metadata });
     sendSuccess(res, result);

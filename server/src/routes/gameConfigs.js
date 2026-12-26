@@ -1,13 +1,14 @@
 import { Router } from "express";
 import * as gameService from "../services/gameService.js";
 import * as configStore from "../services/gameConfigStore.js";
-import { authenticate, requireRoles } from "../middleware/auth.js";
+import { authenticate, optionalAuth, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 import { respondWithRange } from "../utils/response.js";
 import { record as audit, AUDIT } from "../services/auditService.js";
 import {
   AGE_CURRICULUM_KEY, DEFAULT_AGE_CURRICULUM, validateAgeCurriculum,
 } from "../lib/ageCurriculum.js";
+import { AGE_RESTRICTED_CONFIG_KEYS, AGE_RESTRICTED_MESSAGE, ageRestrictedBlocked, canAccessAgeRestrictedContent } from "../lib/contentAgePolicy.js";
 
 const router = Router();
 
@@ -35,10 +36,14 @@ router.get("/", authenticate, requireRoles("teacher", "admin"), async (req, res,
  *  - không có game nào dùng key (game offline, không có document trong `games`)
  *    → đọc kho cấu hình độc lập `game_configs` mà trang admin ghi vào.
  */
-router.get("/:key", async (req, res, next) => {
+router.get("/:key", optionalAuth, async (req, res, next) => {
   try {
     const key = String(req.params.key || "").trim();
     if (!key) return sendError(res, "Thiếu key cấu hình", 400);
+    if ((AGE_RESTRICTED_CONFIG_KEYS.has(key) && !canAccessAgeRestrictedContent(req.user?.role))
+      || ageRestrictedBlocked(req.user?.role, req.query.gameId)) {
+      return sendError(res, AGE_RESTRICTED_MESSAGE, 403);
+    }
     const fromGame = await gameService.getConfigByKey(key, req.query.gameId);
     if (fromGame?.config) return sendSuccess(res, fromGame);
 

@@ -6,14 +6,19 @@ import { getRoleLabel } from '../../config/roles.js'
 import { canSeeMenuItem } from '../../lib/adminAccess.js'
 import { IconAdd, IconClose, IconLogout, IconUser } from '../../components/ui/index.js'
 import { SECTIONS, MOBILE_MAIN } from '../../lib/sidebarMenu.js'
+import { foldText } from '../../lib/searchText.js'
 
 /* ---------- helpers ---------- */
 const initialsOf = (name) => {
   const p = String(name || '?').trim().split(/\s+/)
   return ((p[0]?.[0] || '') + (p.length > 1 ? p.at(-1)[0] : '')).toUpperCase()
 }
-// Bỏ dấu tiếng Việt để tìm kiếm "ban do" ra "Bản đồ".
-const fold = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase()
+// Dùng chung foldText: thường hoá TRƯỚC khi đổi đ→d nên "điểm danh",
+// "Điểm danh" và "diem danh" đều khớp mục "Điểm danh".
+const fold = foldText
+const itemMatches = (item, section, key) => fold(item.label).includes(key)
+  || fold(item.keywords || '').includes(key)
+  || fold(section.label || '').includes(key)
 const cx = (...c) => c.filter(Boolean).join(' ')
 
 /* ---------- components dùng lại ---------- */
@@ -104,7 +109,7 @@ function MorePanel({ sections, count, activeId, user, onClose, onLogout, title, 
     // Mobile không có thu gọn theo nhóm: nhóm collapsedByDefault (Công
     // cụ cá nhân) ẩn khỏi panel mặc định, tìm kiếm thì vẫn ra.
     return k
-      ? sections.map((s) => ({ ...s, items: s.items.filter((i) => fold(i.label).includes(k) || fold(s.label || '').includes(k)) })).filter((s) => s.items.length)
+      ? sections.map((s) => ({ ...s, items: s.items.filter((i) => itemMatches(i, s, k)) })).filter((s) => s.items.length)
       : sections.filter((s) => !s.collapsedByDefault || s.items.some((i) => i.id === activeId))
   }, [sections, q, activeId])
 
@@ -208,7 +213,7 @@ export default function DashboardSidebar({
     return sections
       .map((s) => ({
         ...s,
-        items: s.items.filter((i) => fold(i.label).includes(menuKey) || fold(s.label || '').includes(menuKey)),
+        items: s.items.filter((i) => itemMatches(i, s, menuKey)),
       }))
       .filter((s) => s.items.length)
   }, [sections, menuKey])

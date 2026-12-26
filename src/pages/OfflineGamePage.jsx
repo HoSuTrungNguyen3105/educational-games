@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { CircleHelp, Gamepad2, WifiOff, Lock } from "lucide-react";
 import { navigate } from "../lib/router.js";
-import { findOfflineGame, isParentHiddenOfflineGame, makeFallbackMeta, resolveOfflineId } from "../games/offline/games-src/manifest.js";
+import { canAccessAgeRestrictedContent, findOfflineGame, isAgeRestrictedOfflineGame, isParentHiddenOfflineGame, makeFallbackMeta, resolveOfflineId } from "../games/offline/games-src/manifest.js";
 import { useGameVersion } from "../hooks/useGameVersion.js";
 import { gameCache } from "../lib/gameCache.js";
 import { addCoins, loadWallet, readWallet, subscribeWallet } from "../lib/coinWallet.js";
@@ -146,6 +146,8 @@ export default function OfflineGamePage({ gameId: rawGameId, userAuth }) {
   const gameId = resolveOfflineId(rawGameId);
   const isSchoolMissionRedirect =
     gameId === "School_mission" || gameId === "school-mission";
+  const ageRestrictedBlocked = isAgeRestrictedOfflineGame(gameId)
+    && !canAccessAgeRestrictedContent(userAuth?.user);
 
   // Link cũ /offline/School_mission → chuyển sang game nhập vai
   useEffect(() => {
@@ -161,7 +163,7 @@ export default function OfflineGamePage({ gameId: rawGameId, userAuth }) {
   const [htmlState, setHtmlState] = useState({ id: null, html: null, failed: false });
 
   useEffect(() => {
-    if (!loadHtml) return undefined;
+    if (!loadHtml || ageRestrictedBlocked) return undefined;
     let cancelled = false;
     loadHtml()
       .then((mod) => {
@@ -179,7 +181,7 @@ export default function OfflineGamePage({ gameId: rawGameId, userAuth }) {
     return () => {
       cancelled = true;
     };
-  }, [gameId, loadHtml]);
+  }, [gameId, loadHtml, ageRestrictedBlocked]);
 
   const htmlReady = htmlState.id === gameId && htmlState.html != null;
   const currentHtml = htmlReady ? htmlState.html : null;
@@ -249,7 +251,7 @@ export default function OfflineGamePage({ gameId: rawGameId, userAuth }) {
   // chỉ là nhãn của phiên sync nên lấy thẳng từ manifest (ổn định theo gameId)
   // để effect không chạy lại khi HTML về.
   useEffect(() => {
-    if (!loadHtml) return undefined;
+    if (!loadHtml || ageRestrictedBlocked) return undefined;
     let cancelled = false;
     startGameSync(gameId, findOfflineGame(gameId)?.name).finally(() => {
       if (!cancelled) setSyncedFor(gameId);
@@ -258,7 +260,7 @@ export default function OfflineGamePage({ gameId: rawGameId, userAuth }) {
       cancelled = true;
       endGameSync();
     };
-  }, [gameId, loadHtml]);
+  }, [gameId, loadHtml, ageRestrictedBlocked]);
 
   // Chỉ render iframe khi save của game này đã sync xong VÀ HTML đã tải về.
   const saveReady = syncedFor === gameId;
@@ -268,11 +270,11 @@ export default function OfflineGamePage({ gameId: rawGameId, userAuth }) {
   // Một lần cho mỗi lần mở game (ref theo gameId), chỉ khi đã đăng nhập.
   const recordedPlayRef = useRef(null);
   useEffect(() => {
-    if (!htmlReady || !userAuth?.user || recordedPlayRef.current === gameId) return;
+    if (ageRestrictedBlocked || !htmlReady || !userAuth?.user || recordedPlayRef.current === gameId) return;
     recordedPlayRef.current = gameId;
     trackTaskEvent("GAME_PLAYED", { gameId }).catch(() => {});
     gameProgressService.incrementPlay(gameId).catch(() => {});
-  }, [htmlReady, gameId, userAuth?.user]);
+  }, [ageRestrictedBlocked, htmlReady, gameId, userAuth?.user]);
   const gameReady = saveReady && htmlReady;
 
   // So sánh version server với bản đang cache (không phải meta tĩnh) để
@@ -285,7 +287,7 @@ export default function OfflineGamePage({ gameId: rawGameId, userAuth }) {
   // GĐ3: làm ấm cache IndexedDB — mở game khi online thì tải bản mới nhất về
   // lưu sẵn; mất mạng thì chơi tiếp bằng bản đã lưu và báo cho người chơi biết.
   useEffect(() => {
-    if (!loadHtml) return;
+    if (!loadHtml || ageRestrictedBlocked) return;
     let cancelled = false;
 
     const pushDataToFrame = () => {
@@ -332,7 +334,7 @@ export default function OfflineGamePage({ gameId: rawGameId, userAuth }) {
       cancelled = true;
       pushDataRef.current = null;
     };
-  }, [gameId, loadHtml]);
+  }, [gameId, loadHtml, ageRestrictedBlocked]);
 
   useEffect(() => {
     const handleMessage = (event) => {
@@ -409,6 +411,18 @@ export default function OfflineGamePage({ gameId: rawGameId, userAuth }) {
   // gói trong permission `games.playOffline` (trang Phân quyền): phụ huynh
   // không có quyền này thì chặn tại đây, khớp với danh sách ở Góc phụ huynh.
   const parentUser = userAuth?.user;
+  if (ageRestrictedBlocked) {
+    return (
+      <div className="fixed inset-0 grid place-items-center bg-paper">
+        <div className="text-center max-w-md px-5">
+          <div className="flex justify-center text-ink/25"><Lock className="w-12 h-12" /></div>
+          <p className="mt-3 font-display text-lg font-bold text-ink">Nội dung này dành cho lứa tuổi lớn hơn</p>
+          <p className="mt-1 text-sm text-ink/60">Truyện/game kinh dị không mở cho học sinh tiểu học. Bé chọn một trò chơi thư giãn khác nhé.</p>
+          <button onClick={() => navigate("/")} className="mt-4 rounded-full border-2 border-ink/10 bg-paper2 px-4 py-2 text-sm font-extrabold text-ink/70 shadow-sm hover:bg-ink/5">← Về trang chủ</button>
+        </div>
+      </div>
+    );
+  }
   if (parentUser?.role === "parent" && isParentHiddenOfflineGame(gameId)) {
     return (
       <div className="fixed inset-0 grid place-items-center bg-paper">
