@@ -344,6 +344,8 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
             petName={petName}
             charCelebrate={charCelebrate}
             dailyTasks={dailyTasks}
+            onTasksChanged={loadTasks}
+            onCoinsChanged={updateCoins}
             checkinState={checkinState}
             onCheckedIn={handleCheckedInCheer}
             events={homeData?.events}
