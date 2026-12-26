@@ -3696,7 +3696,7 @@
   .create-game-flow__block--3{width: 2rem}
   .create-game-flow__layout--3,.data-management-table__layout,.document-studio-editor__layout--4,.teacher-dashboard__layout--5,.user__layout{gap: 0.5rem}
   .create-game-flow__panel--5{padding: 2rem}
-  .curriculum__grid{grid-template-columns: 72px minmax(0,1fr)}
+  .curriculum__grid{grid-template-columns: 200px minmax(0,1fr)}
   .dashboard-sidebar__layout,.dashboard-sidebar__nav--2{display: none}
   .data-grid-toolbar__search-input{width: 16rem}
   .data-management-table__search-input{width: 14rem}
@@ -3751,7 +3751,7 @@
   .class-tools-class-tools-page__layout--4{flex-direction: row;align-items: center;justify-content: space-between}
   .class-tools-class-tools-page__text--11{max-width: 28rem;text-align: right}
   .class-tools-name-picker-tab__block--2{max-height: 440px}
-  .curriculum__grid{grid-template-columns: 72px minmax(0,1fr) 180px minmax(0,240px)}
+  .curriculum__grid{grid-template-columns: 210px minmax(0,1fr) 180px minmax(0,240px)}
   .document-studio-editor__section{display: flex}
   .image-library__grid,.logs-section__grid,.notification-center__grid{grid-template-columns: repeat(5, minmax(0, 1fr))}
   .notification-center__form{grid-template-columns: minmax(0,1fr) 320px}
@@ -3813,5 +3813,5 @@
   .class-tools-number-draw__grid{grid-template-columns: repeat(2, minmax(0, 1fr))}
 }
 
-.curriculum__icon-field{display:flex;flex-direction:column;gap:.5rem}
+.curriculum__icon-field{display:flex;flex-direction:column;gap:.5rem;min-width:0;width:100%}
 .curriculum__icon-preview{width:72px;height:72px;object-fit:cover;border-radius:1rem;border:1px solid rgb(var(--rgb-ink)/.1);background:#fff}

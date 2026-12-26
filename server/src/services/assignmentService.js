@@ -175,6 +175,40 @@ async function loadAssignmentQuestions(assignment) {
   return ids.map((id) => found.get(id)).filter(Boolean);
 }
 
+/**
+ * CHỈ ĐỌC cho admin: xem nội dung mọi bài giao (kể cả bài đích danh,
+ * đã đóng/hết hạn) kèm đáp án đúng để kiểm tra. Không tạo submission,
+ * không chấm điểm — route chặn admin ở start/submit.
+ */
+export async function getAssignmentPreview(codeOrId) {
+  const assignment = (await getAssignmentById(codeOrId)) || (await getAssignmentByCode(codeOrId));
+  if (!assignment) return null;
+  const questions = await loadAssignmentQuestions(assignment);
+  const optionText = (opt) => (typeof opt === "object" && opt !== null
+    ? String(opt.content ?? opt.text ?? opt.label ?? opt.value ?? opt.id ?? opt.key ?? "")
+    : String(opt));
+  const optionKey = (opt) => (typeof opt === "object" && opt !== null ? (opt.id ?? opt.key ?? optionText(opt)) : opt);
+  return {
+    readOnly: true,
+    assignment,
+    questions: questions.map((q) => {
+      const options = (q.options || q.answers || []).map(optionText);
+      const correctKey = q.correctAnswer ?? q.answer;
+      const correctOpt = (q.options || q.answers || []).find(
+        (opt) => String(optionKey(opt)).toLowerCase() === String(correctKey).toLowerCase(),
+      );
+      return {
+        id: q.id,
+        content: q.content || q.question || "",
+        type: q.questionType || q.type || "multiple_choice",
+        options,
+        correctAnswer: correctOpt ? optionText(correctOpt) : (correctKey ?? null),
+        explanation: q.explanation || q.explain || null,
+      };
+    }),
+  };
+}
+
 export async function startSubmission({ assignmentId, studentId }) {
   const assignment = await getAssignmentById(assignmentId);
   if (!assignment) throw new Error("Bài giao không tồn tại");
