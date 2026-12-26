@@ -91,7 +91,7 @@ export function RowActions({ actions, variant = "row", className = "" }) {
       return (
         <button key={i} type="button" disabled={a.disabled} title={a.title || a.label} aria-label={a.title || a.label}
           onClick={run(a)}
-          className={`edu-icon-btn w-9 h-9 rounded-full flex items-center justify-center border border-ink/15 text-ink hover:bg-ink/5 transition ${a.tone === "red" ? "edu-icon-danger" : ""}`}>
+          className={`edu-icon-btn edu-w-9 edu-h-9 edu-rounded-full edu-flex edu-items-center edu-justify-center edu-border edu-border-ink-15 edu-text-ink edu-hover-bg-ink-5 edu-transition ${a.tone === "red" ? "edu-icon-danger" : ""}`}>
           {a.icon}
         </button>
       );
@@ -99,7 +99,7 @@ export function RowActions({ actions, variant = "row", className = "" }) {
     return (
       <button key={i} type="button" disabled={a.disabled} title={a.title}
         onClick={run(a)}
-        className={`inline-flex items-center gap-1.5 text-xs font-semibold hover:underline ${a.tone === "blue" ? "text-[#2271b1]" : a.tone === "red" ? "text-red-500" : "text-ink/60"}`}>
+        className={`edu-inline-flex edu-items-center edu-gap-1-5 edu-text-xs edu-font-semibold edu-hover-underline ${a.tone === "blue" ? "edu-text-2271b1" : a.tone === "red" ? "edu-text-red-500" : "edu-text-ink-60"}`}>
         {a.icon}
         <span>{a.label}</span>
       </button>
@@ -119,11 +119,11 @@ export function RowActions({ actions, variant = "row", className = "" }) {
         variant === "foot"
           ? "edu-grid-foot--muted edu-row-more"
           : variant === "icon"
-            ? "edu-icon-btn w-9 h-9 rounded-full flex items-center justify-center border border-ink/15 text-ink hover:bg-ink/5 transition"
-            : "inline-flex items-center justify-center w-7 h-7 rounded-lg text-ink/60 hover:bg-ink/5 transition"
+            ? "edu-icon-btn edu-w-9 edu-h-9 edu-rounded-full edu-flex edu-items-center edu-justify-center edu-border edu-border-ink-15 edu-text-ink edu-hover-bg-ink-5 edu-transition"
+            : "edu-inline-flex edu-items-center edu-justify-center edu-w-7 edu-h-7 edu-rounded-lg edu-text-ink-60 edu-hover-bg-ink-5 edu-transition"
       }
     >
-      <MoreVertical className={variant === "foot" ? undefined : "w-4 h-4"} />
+      <MoreVertical className={variant === "foot" ? undefined : "edu-w-4 edu-h-4"} />
     </button>
   );
 
@@ -161,7 +161,7 @@ export function RowActions({ actions, variant = "row", className = "" }) {
     );
   }
   return (
-    <div className={`flex items-center justify-end ${variant === "icon" ? "gap-1" : "gap-3"} ${className}`}>
+    <div className={`edu-flex edu-items-center edu-justify-end ${variant === "icon" ? "edu-gap-1" : "edu-gap-3"} ${className}`}>
       {visible.map(renderVisible)}
       {moreBtn}
       {menu}

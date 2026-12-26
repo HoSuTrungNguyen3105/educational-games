@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Check, CircleCheck, CircleX, RotateCcw, Trophy } from "lucide-react";
 import { ErrorState, Loader, PrimaryButton } from "../../components/ui";
-import { IconBack } from "../../components/ui/index.js";
 import { questionBankService } from "../../services/api.js";
 import { QuestionItem, AnswerArea } from "../../components/quiz/QuestionCard.jsx";
 import { subjKey, subjLabel } from "../../lib/questionBankMeta.js";
 import { navigate } from "../../lib/router.js";
+import StudentPageHeader from "../../components/student/StudentPageHeader.jsx";
 
 // Làm CẢ BỘ ĐỀ (tự luyện) — route /question-sets/:setId.
 // Câu hỏi lấy từ GET /question-banks/sets/:id (server đã strip correctAnswer
@@ -160,21 +160,15 @@ export default function QuestionSetPracticePage({ setId, userAuth }) {
 
   return (
     <div className="flex-1 flex flex-col">
-      <div className="bg-white border-b border-gray-200 px-4 lg:px-6 py-3 flex items-center justify-between shadow-sm">
-        <div className="flex items-center gap-3 min-w-0">
-          <button onClick={backToList} className="p-2 -ml-2 rounded-lg hover:bg-gray-100 transition text-gray-500 hover:text-gray-700" aria-label="Về danh sách bộ đề">
-            <IconBack className="w-5 h-5" />
-          </button>
-          <div className="min-w-0">
-            <h1 className="font-display text-sm lg:text-base font-bold text-gray-800 truncate">{detail.name}</h1>
-            <p className="text-xs text-gray-400">
-              {subjLabel(subjKey(detail))}{detail.grade ? ` · Lớp ${detail.grade}` : ""} · Đã kiểm tra {Object.keys(results).length}/{questions.length} câu
-            </p>
-          </div>
-        </div>
-        <span className="px-3 py-1.5 rounded-full bg-green-50 text-green-700 text-xs font-bold shrink-0">
-          Đúng {correctCount} câu
-        </span>
+      <div className="bg-white border-b border-gray-200 px-4 sm:px-6 pt-5 shadow-sm">
+        <StudentPageHeader
+          title={detail.name}
+          subtitle={`${subjLabel(subjKey(detail))}${detail.grade ? ` · Lớp ${detail.grade}` : ""} · Đã kiểm tra ${Object.keys(results).length}/${questions.length} câu`}
+          onBack={backToList}
+          backLabel="Về danh sách bộ đề"
+          className="mb-3"
+          actions={<span className="px-3 py-1.5 rounded-full bg-green-50 text-green-700 text-xs font-bold shrink-0">Đúng {correctCount} câu</span>}
+        />
       </div>
 
       <div className="flex-1 w-full max-w-3xl mx-auto px-4 py-6">

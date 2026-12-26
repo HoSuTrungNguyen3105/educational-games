@@ -139,7 +139,7 @@ export default function SpriteCharacterStudio({ showToast, variant = "admin" }) 
   const failedIds = healthEntries.filter(([, ok]) => !ok).map(([id]) => id);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="edu-flex edu-flex-col edu-gap-4">
       <style>{`
         @keyframes sprite-studio-walk {
           from { transform: translateX(-38vw); }
@@ -151,10 +151,10 @@ export default function SpriteCharacterStudio({ showToast, variant = "admin" }) 
       {/* ── Sân khấu ─────────────────────────────────────────────── */}
       <div
         ref={stageRef}
-        className="relative overflow-hidden rounded-3xl border border-ink/10"
+        className="edu-relative edu-overflow-hidden edu-rounded-3xl edu-border edu-border-ink-10"
         style={{ background: bg.css, minHeight: variant === "class" ? 420 : 340 }}
       >
-        <div className="absolute inset-x-0 bottom-6 flex justify-center">
+        <div className="edu-absolute edu-inset-x-0 edu-bottom-6 edu-flex edu-justify-center">
           <div className={walkAcross ? "sprite-studio-walking" : undefined}>
             <PixelSprite
               key={`${selected.id}-${clip}-${jumpKey}`}
@@ -167,16 +167,16 @@ export default function SpriteCharacterStudio({ showToast, variant = "admin" }) 
               prefetchClips
               label={selected.name}
               fallback={
-                <div className="grid place-items-center text-center text-sm text-ink/50" style={{ height: size }}>
+                <div className="edu-grid edu-place-items-center edu-text-center edu-text-sm edu-text-ink-50" style={{ height: size }}>
                   Không tải được nhân vật {selected.name}
                 </div>
               }
             />
           </div>
         </div>
-        <div className="absolute left-3 top-3 flex max-w-[calc(100%-4rem)] items-center gap-1.5 truncate rounded-2xl bg-white/85 px-2.5 py-1.5 text-xs font-display font-bold text-ink shadow-sm sm:left-4 sm:top-4 sm:max-w-[calc(100%-13rem)] sm:px-3 sm:py-2 sm:text-sm">
-          <span className="truncate">{selected.name}</span>
-          <span className="hidden truncate font-normal text-ink/50 sm:inline">
+        <div className="edu-absolute edu-left-3 edu-top-3 edu-flex edu-max-w-calc-100-4rem edu-items-center edu-gap-1-5 edu-truncate edu-rounded-2xl edu-bg-white-85 edu-px-2-5 edu-py-1-5 edu-text-xs edu-font-display edu-font-bold edu-text-ink edu-shadow-sm edu-sm-left-4 edu-sm-top-4 edu-sm-max-w-calc-100-13rem edu-sm-px-3 edu-sm-py-2 edu-sm-text-sm">
+          <span className="edu-truncate">{selected.name}</span>
+          <span className="edu-hidden edu-truncate edu-font-normal edu-text-ink-50 edu-sm-inline">
             {KIND_LABELS[kindOf(selected)]}
             {variant === "admin" && PIXEL_CHARACTER_CODES[selected.id]
               ? ` · mã ${PIXEL_CHARACTER_CODES[selected.id]}`
@@ -188,21 +188,21 @@ export default function SpriteCharacterStudio({ showToast, variant = "admin" }) 
           title="Toàn màn hình"
           aria-label="Toàn màn hình"
           onClick={() => stageRef.current?.requestFullscreen?.()}
-          className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/85 p-2 text-xs font-semibold text-ink shadow-sm hover:bg-white sm:right-4 sm:top-4 sm:px-3 sm:py-2 sm:text-sm"
+          className="edu-absolute edu-right-3 edu-top-3 edu-inline-flex edu-items-center edu-gap-1-5 edu-rounded-full edu-bg-white-85 edu-p-2 edu-text-xs edu-font-semibold edu-text-ink edu-shadow-sm edu-hover-bg-white edu-sm-right-4 edu-sm-top-4 edu-sm-px-3 edu-sm-py-2 edu-sm-text-sm"
         >
-          <Maximize2 className="h-4 w-4" /> <span className="hidden sm:inline">Toàn màn hình</span>
+          <Maximize2 className="edu-h-4 edu-w-4" /> <span className="edu-hidden edu-sm-inline">Toàn màn hình</span>
         </button>
       </div>
 
       {/* ── Điều khiển mô phỏng ──────────────────────────────────── */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
         {clipNames.map((name) => (
           <button
             key={name}
             type="button"
             onClick={() => playClip(name)}
-            className={`rounded-full px-4 py-2 text-sm font-display font-semibold transition ${
-              clip === name ? "bg-emerald-600 text-white" : "bg-ink/5 text-ink/70 hover:bg-ink/10"
+            className={`edu-rounded-full edu-px-4 edu-py-2 edu-text-sm edu-font-display edu-font-semibold edu-transition ${
+              clip === name ? "edu-bg-emerald-600 edu-text-white" : "edu-bg-ink-5 edu-text-ink-70 edu-hover-bg-ink-10"
             }`}
           >
             {CLIP_LABELS[name] || name}
@@ -211,9 +211,9 @@ export default function SpriteCharacterStudio({ showToast, variant = "admin" }) 
         <button
           type="button"
           onClick={() => setPlaying((p) => !p)}
-          className="inline-flex items-center gap-1.5 rounded-full bg-ink/5 px-4 py-2 text-sm font-semibold text-ink/70 hover:bg-ink/10"
+          className="edu-inline-flex edu-items-center edu-gap-1-5 edu-rounded-full edu-bg-ink-5 edu-px-4 edu-py-2 edu-text-sm edu-font-semibold edu-text-ink-70 edu-hover-bg-ink-10"
         >
-          {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+          {playing ? <Pause className="edu-h-4 edu-w-4" /> : <Play className="edu-h-4 edu-w-4" />}
           {playing ? "Tạm dừng" : "Chạy tiếp"}
         </button>
         <button
@@ -222,8 +222,8 @@ export default function SpriteCharacterStudio({ showToast, variant = "admin" }) 
             setWalkAcross((w) => !w);
             if (!walkAcross) playClip("walk");
           }}
-          className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
-            walkAcross ? "bg-emerald-600 text-white" : "bg-ink/5 text-ink/70 hover:bg-ink/10"
+          className={`edu-rounded-full edu-px-4 edu-py-2 edu-text-sm edu-font-semibold edu-transition ${
+            walkAcross ? "edu-bg-emerald-600 edu-text-white" : "edu-bg-ink-5 edu-text-ink-70 edu-hover-bg-ink-10"
           }`}
         >
           Đi qua sân khấu
@@ -231,25 +231,25 @@ export default function SpriteCharacterStudio({ showToast, variant = "admin" }) 
         <button
           type="button"
           onClick={() => setFlip((f) => !f)}
-          className="rounded-full bg-ink/5 px-4 py-2 text-sm font-semibold text-ink/70 hover:bg-ink/10"
+          className="edu-rounded-full edu-bg-ink-5 edu-px-4 edu-py-2 edu-text-sm edu-font-semibold edu-text-ink-70 edu-hover-bg-ink-10"
         >
           Đảo hướng
         </button>
         <button
           type="button"
           onClick={randomCharacter}
-          className="inline-flex items-center gap-1.5 rounded-full bg-ink/5 px-4 py-2 text-sm font-semibold text-ink/70 hover:bg-ink/10"
+          className="edu-inline-flex edu-items-center edu-gap-1-5 edu-rounded-full edu-bg-ink-5 edu-px-4 edu-py-2 edu-text-sm edu-font-semibold edu-text-ink-70 edu-hover-bg-ink-10"
         >
-          <Shuffle className="h-4 w-4" /> Nhân vật ngẫu nhiên
+          <Shuffle className="edu-h-4 edu-w-4" /> Nhân vật ngẫu nhiên
         </button>
-        <span className="ml-2 text-sm text-ink/50">Tốc độ</span>
+        <span className="edu-ml-2 edu-text-sm edu-text-ink-50">Tốc độ</span>
         {SPEEDS.map((s) => (
           <button
             key={s}
             type="button"
             onClick={() => setSpeed(s)}
-            className={`rounded-full px-3 py-2 text-sm font-semibold transition ${
-              speed === s ? "bg-ink text-white" : "bg-ink/5 text-ink/70 hover:bg-ink/10"
+            className={`edu-rounded-full edu-px-3 edu-py-2 edu-text-sm edu-font-semibold edu-transition ${
+              speed === s ? "edu-bg-ink edu-text-white" : "edu-bg-ink-5 edu-text-ink-70 edu-hover-bg-ink-10"
             }`}
           >
             {s}×
@@ -257,21 +257,21 @@ export default function SpriteCharacterStudio({ showToast, variant = "admin" }) 
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm text-ink/50">Nền</span>
+      <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
+        <span className="edu-text-sm edu-text-ink-50">Nền</span>
         {BACKGROUNDS.map((b) => (
           <button
             key={b.key}
             type="button"
             onClick={() => setBg(b)}
-            className={`rounded-full px-3 py-1.5 text-sm font-semibold transition ${
-              bg.key === b.key ? "bg-ink text-white" : "bg-ink/5 text-ink/70 hover:bg-ink/10"
+            className={`edu-rounded-full edu-px-3 edu-py-1-5 edu-text-sm edu-font-semibold edu-transition ${
+              bg.key === b.key ? "edu-bg-ink edu-text-white" : "edu-bg-ink-5 edu-text-ink-70 edu-hover-bg-ink-10"
             }`}
           >
             {b.label}
           </button>
         ))}
-        <label className="ml-2 flex items-center gap-2 text-sm text-ink/50">
+        <label className="edu-ml-2 edu-flex edu-items-center edu-gap-2 edu-text-sm edu-text-ink-50">
           Kích thước
           <input
             type="range"
@@ -286,10 +286,10 @@ export default function SpriteCharacterStudio({ showToast, variant = "admin" }) 
 
       {/* ── Thông tin + kiểm tra (chỉ phía quản lí) ──────────────── */}
       {variant === "admin" && (
-        <div className="rounded-2xl bg-ink/5 p-4 text-sm text-ink/70">
+        <div className="edu-rounded-2xl edu-bg-ink-5 edu-p-4 edu-text-sm edu-text-ink-70">
           {meta ? (
             <p>
-              <b className="text-ink">{selected.id}</b>
+              <b className="edu-text-ink">{selected.id}</b>
               {meta.canvas ? ` · khung ${meta.canvas[0]}×${meta.canvas[1]}` : ""} ·{" "}
               {Object.entries(meta.clips)
                 .map(([name, c]) => `${name}: ${c.count} frame${c.loop ? " (lặp)" : ""}`)
@@ -298,14 +298,14 @@ export default function SpriteCharacterStudio({ showToast, variant = "admin" }) 
           ) : (
             <p>Đang nạp thông tin nhân vật… (không nạp được thì nhân vật này đang lỗi file)</p>
           )}
-          <div className="mt-3 flex flex-wrap items-center gap-2">
+          <div className="edu-mt-3 edu-flex edu-flex-wrap edu-items-center edu-gap-2">
             <button
               type="button"
               disabled={health.checking}
               onClick={checkAll}
-              className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-4 py-2 font-semibold text-white disabled:opacity-50"
+              className="edu-inline-flex edu-items-center edu-gap-1-5 edu-rounded-full edu-bg-emerald-600 edu-px-4 edu-py-2 edu-font-semibold edu-text-white edu-disabled-opacity-50"
             >
-              <RotateCcw className="h-4 w-4" />
+              <RotateCcw className="edu-h-4 edu-w-4" />
               {health.checking
                 ? `Đang kiểm tra ${health.done}/${PIXEL_CHARACTERS.length}…`
                 : `Kiểm tra toàn bộ ${PIXEL_CHARACTERS.length} nhân vật`}
@@ -321,7 +321,7 @@ export default function SpriteCharacterStudio({ showToast, variant = "admin" }) 
       )}
 
       {/* ── Kho nhân vật ─────────────────────────────────────────── */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
         {Object.entries(KIND_LABELS).map(([key, label]) => (
           <button
             key={key}
@@ -330,15 +330,15 @@ export default function SpriteCharacterStudio({ showToast, variant = "admin" }) 
               setKindFilter(key);
               setVisible(PAGE_SIZE);
             }}
-            className={`rounded-full px-4 py-2 text-sm font-display font-semibold transition ${
-              kindFilter === key ? "bg-ink text-white" : "bg-ink/5 text-ink/60 hover:bg-ink/10"
+            className={`edu-rounded-full edu-px-4 edu-py-2 edu-text-sm edu-font-display edu-font-semibold edu-transition ${
+              kindFilter === key ? "edu-bg-ink edu-text-white" : "edu-bg-ink-5 edu-text-ink-60 edu-hover-bg-ink-10"
             }`}
           >
             {label}
           </button>
         ))}
-        <label className="ml-auto flex items-center gap-2 rounded-full bg-ink/5 px-3 py-2">
-          <Search className="h-4 w-4 text-ink/40" />
+        <label className="edu-ml-auto edu-flex edu-items-center edu-gap-2 edu-rounded-full edu-bg-ink-5 edu-px-3 edu-py-2">
+          <Search className="edu-h-4 edu-w-4 edu-text-ink-40" />
           <input
             value={query}
             onChange={(e) => {
@@ -346,28 +346,28 @@ export default function SpriteCharacterStudio({ showToast, variant = "admin" }) 
               setVisible(PAGE_SIZE);
             }}
             placeholder="Tìm nhân vật…"
-            className="w-40 bg-transparent text-sm outline-none"
+            className="edu-w-40 edu-bg-transparent edu-text-sm edu-outline-none"
           />
         </label>
       </div>
 
-      <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
+      <div className="edu-grid edu-grid-cols-3 edu-gap-3 edu-sm-grid-cols-4 edu-md-grid-cols-6">
         {filtered.slice(0, visible).map((c) => (
           <button
             key={c.id}
             type="button"
             onClick={() => pick(c.id)}
-            className={`flex flex-col items-center gap-1 rounded-2xl border p-3 transition ${
+            className={`edu-flex edu-flex-col edu-items-center edu-gap-1 edu-rounded-2xl edu-border edu-p-3 edu-transition ${
               c.id === selected.id
-                ? "border-emerald-500 bg-emerald-50"
-                : "border-ink/10 bg-white hover:border-ink/25"
+                ? "edu-border-emerald-500 edu-bg-emerald-50"
+                : "edu-border-ink-10 edu-bg-white edu-hover-border-ink-25"
             }`}
           >
             <PixelSprite character={c.id} clip="idle" height={72} label={c.name}
-              fallback={<span className="grid h-[72px] place-items-center text-2xl">⭐</span>} />
-            <span className="text-xs font-semibold text-ink">{c.name}</span>
+              fallback={<span className="edu-grid edu-h-72px edu-place-items-center edu-text-2xl">⭐</span>} />
+            <span className="edu-text-xs edu-font-semibold edu-text-ink">{c.name}</span>
             {health.results[c.id] !== undefined && (
-              <span className={`text-[11px] ${health.results[c.id] ? "text-emerald-600" : "text-red-500"}`}>
+              <span className={`edu-text-11px ${health.results[c.id] ? "edu-text-emerald-600" : "edu-text-red-500"}`}>
                 {health.results[c.id] ? "✓ tải tốt" : "✗ lỗi tải"}
               </span>
             )}
@@ -378,12 +378,12 @@ export default function SpriteCharacterStudio({ showToast, variant = "admin" }) 
         <button
           type="button"
           onClick={() => setVisible((v) => v + PAGE_SIZE)}
-          className="self-center rounded-full bg-ink/5 px-5 py-2 text-sm font-semibold text-ink/70 hover:bg-ink/10"
+          className="edu-self-center edu-rounded-full edu-bg-ink-5 edu-px-5 edu-py-2 edu-text-sm edu-font-semibold edu-text-ink-70 edu-hover-bg-ink-10"
         >
           Hiện thêm ({filtered.length - visible} nhân vật nữa)
         </button>
       )}
-      {!filtered.length && <p className="text-sm text-ink/50">Không có nhân vật nào khớp.</p>}
+      {!filtered.length && <p className="edu-text-sm edu-text-ink-50">Không có nhân vật nào khớp.</p>}
     </div>
   );
 }

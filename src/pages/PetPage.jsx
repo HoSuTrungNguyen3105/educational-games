@@ -30,6 +30,7 @@ import {
 } from "../pet/petService.js";
 import { outfitName, describeOutfit } from "../lib/dressUpAvatar.js";
 import { useUserAuthStore } from "../stores/userAuth.store.js";
+import StudentPageHeader from "../components/student/StudentPageHeader.jsx";
 
 function CareBar({ label, value, color }) {
   const v = Math.max(0, Math.min(100, Math.round(value || 0)));
@@ -157,24 +158,22 @@ export default function PetPage() {
 
   return (
     <div className="pet-page min-h-full bg-paper pb-6 lg:h-[100dvh] lg:overflow-hidden lg:pb-2">
-      <header className="sticky top-0 z-20 flex items-center gap-3 bg-paper/95 px-4 py-2 backdrop-blur shadow-[0_2px_10px_rgba(15,60,120,.06)]">
-        <button
-          onClick={() => navigate("/")}
-          className="grid h-9 w-9 place-items-center rounded-full bg-white text-slate-600 shadow-sm hover:bg-slate-100"
-          aria-label="Về trang chủ"
-        >
-          ←
-        </button>
-        <h1 className="font-display text-lg font-extrabold text-ink">Thú Cưng Của Em</h1>
-        {coins != null && (
-          <span className="ml-auto rounded-full bg-amber-100 px-3 py-1 text-[13px] font-extrabold text-amber-700">
-            🪙 {coins.toLocaleString("vi-VN")} xu
-          </span>
-        )}
-      </header>
+      <div className="sticky top-0 z-20 bg-paper/95 px-4 pt-5 backdrop-blur shadow-[0_2px_10px_rgba(15,60,120,.06)] sm:px-6 lg:pt-2">
+        <div className="mx-auto w-full max-w-7xl">
+          <StudentPageHeader
+            title="Thú Cưng Của Em"
+            subtitle="Chăm sóc thú cưng học tập của bé"
+            onBack={() => navigate("/")}
+            className="mb-3 lg:mb-2"
+            actions={coins != null ? (
+              <span className="rounded-full bg-amber-100 px-3 py-1 text-[13px] font-extrabold text-amber-700">🪙 {coins.toLocaleString("vi-VN")} xu</span>
+            ) : null}
+          />
+        </div>
+      </div>
 
       <div className="mx-auto w-full max-w-7xl px-3 sm:px-4">
-        <div className="mt-2 grid gap-2.5 lg:h-[calc(100dvh-72px)] lg:grid-cols-[280px_1fr_300px]">
+        <div className="mt-2 grid gap-2.5 lg:h-[calc(100dvh-96px)] lg:grid-cols-[280px_1fr_300px]">
           {/* ── Cột trái ─────────────────────────────────────────── */}
           <div className="flex flex-col gap-2.5 lg:min-h-0 lg:overflow-y-auto lg:pr-0.5">
             <section className="rounded-3xl bg-white p-3.5 shadow-[0_6px_18px_rgba(15,60,120,.08)]">

@@ -6,6 +6,15 @@ export default {
     // Không quét HTML game standalone (chạy iframe, CSS riêng), nhưng
     // vẫn quét JS vì manifest game chứa class grad dùng ở thẻ React.
     "./src/**/*.{js,jsx,ts,tsx}",
+    // Admin/giáo viên/phụ huynh: CSS thường (admin-parent.css + admin.css),
+    // Tailwind không quét các bề mặt này nữa.
+    "!./src/pages/teacher/**/*.{js,jsx,ts,tsx}",
+    "!./src/pages/user/parent/**/*.{js,jsx,ts,tsx}",
+    "!./src/pages/user/ParentPage.jsx",
+    "!./src/pages/user/ParentDashboard.jsx",
+    "!./src/pages/LoginScreen.jsx",
+    "!./src/pages/NoAccessPage.jsx",
+    "!./src/components/ui/**/*.{js,jsx,ts,tsx}",
   ],
   theme: {
     extend: {

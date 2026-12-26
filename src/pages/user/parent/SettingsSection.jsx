@@ -32,33 +32,33 @@ export default function SettingsSection({ user, showToast }) {
   }
 
   return (
-    <div className="space-y-4 max-w-2xl">
+    <div className="edu-space-y-4 edu-max-w-2xl">
       <div>
-        <h1 className="text-xl font-bold text-[#1E293B]">Cài đặt tài khoản</h1>
-        <p className="text-sm text-[#64748B] mt-0.5">Thông tin tài khoản phụ huynh của bạn.</p>
+        <h1 className="edu-text-xl edu-font-bold edu-text-1e293b">Cài đặt tài khoản</h1>
+        <p className="edu-text-sm edu-text-64748b edu-mt-0-5-f8e47d">Thông tin tài khoản phụ huynh của bạn.</p>
       </div>
-      <div className={`${cardCls} p-5 space-y-2 text-sm`}>
-        <p><span className="text-[#64748B]">Họ tên đầy đủ:</span> <b className="text-[#1E293B]">{user?.fullName || user?.name || "—"}</b></p>
-        <p><span className="text-[#64748B]">Số điện thoại:</span> <b className="text-[#1E293B]">{user?.phone || "—"}</b></p>
-        <p><span className="text-[#64748B]">Tên đăng nhập:</span> <b className="text-[#1E293B]">@{user?.username || "—"}</b></p>
-        {user?.email && <p><span className="text-[#64748B]">Email:</span> <b className="text-[#1E293B]">{user.email}</b></p>}
-        <p><span className="text-[#64748B]">Vai trò:</span> <b className="text-[#1E293B]">Phụ huynh</b></p>
+      <div className={`${cardCls} edu-p-5 edu-space-y-2 edu-text-sm`}>
+        <p><span className="edu-text-64748b">Họ tên đầy đủ:</span> <b className="edu-text-1e293b">{user?.fullName || user?.name || "—"}</b></p>
+        <p><span className="edu-text-64748b">Số điện thoại:</span> <b className="edu-text-1e293b">{user?.phone || "—"}</b></p>
+        <p><span className="edu-text-64748b">Tên đăng nhập:</span> <b className="edu-text-1e293b">@{user?.username || "—"}</b></p>
+        {user?.email && <p><span className="edu-text-64748b">Email:</span> <b className="edu-text-1e293b">{user.email}</b></p>}
+        <p><span className="edu-text-64748b">Vai trò:</span> <b className="edu-text-1e293b">Phụ huynh</b></p>
       </div>
-      <form onSubmit={saveProfile} className={`${cardCls} p-5 space-y-3`}>
-        <h2 className="font-bold text-[#1E293B]">Thông tin cá nhân</h2>
-        <label className="block text-xs font-bold text-[#64748B]">Tên hiển thị
-          <input value={name} onChange={(e) => setName(e.target.value)} className={`${inputCls} mt-1`} autoComplete="nickname" required />
+      <form onSubmit={saveProfile} className={`${cardCls} edu-p-5 edu-space-y-3`}>
+        <h2 className="edu-font-bold edu-text-1e293b">Thông tin cá nhân</h2>
+        <label className="edu-block edu-text-xs edu-font-bold edu-text-64748b">Tên hiển thị
+          <input value={name} onChange={(e) => setName(e.target.value)} className={`${inputCls} edu-mt-1-cc2c9a`} autoComplete="nickname" required />
         </label>
-        <label className="block text-xs font-bold text-[#64748B]">Họ tên đầy đủ
-          <input value={fullName} onChange={(e) => setFullName(e.target.value)} className={`${inputCls} mt-1`} autoComplete="name" required />
+        <label className="edu-block edu-text-xs edu-font-bold edu-text-64748b">Họ tên đầy đủ
+          <input value={fullName} onChange={(e) => setFullName(e.target.value)} className={`${inputCls} edu-mt-1-cc2c9a`} autoComplete="name" required />
         </label>
-        <label className="block text-xs font-bold text-[#64748B]">Số điện thoại / Zalo
-          <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className={`${inputCls} mt-1`} autoComplete="tel" placeholder="0901234567" />
+        <label className="edu-block edu-text-xs edu-font-bold edu-text-64748b">Số điện thoại / Zalo
+          <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className={`${inputCls} edu-mt-1-cc2c9a`} autoComplete="tel" placeholder="0901234567" />
         </label>
-        <label className="block text-xs font-bold text-[#64748B]">Email
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={`${inputCls} mt-1`} autoComplete="email" placeholder="email@vidu.vn" />
+        <label className="edu-block edu-text-xs edu-font-bold edu-text-64748b">Email
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={`${inputCls} edu-mt-1-cc2c9a`} autoComplete="email" placeholder="email@vidu.vn" />
         </label>
-        {profileError && <p className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold">{profileError}</p>}
+        {profileError && <p className="edu-px-3 edu-py-2 edu-rounded-xl edu-bg-red-50 edu-border edu-border-red-200 edu-text-red-600 edu-text-xs edu-font-semibold">{profileError}</p>}
         <button type="submit" disabled={savingProfile} className={btnPrimary}>{savingProfile ? "Đang lưu..." : "Lưu thông tin"}</button>
       </form>
       <ChangePasswordCard

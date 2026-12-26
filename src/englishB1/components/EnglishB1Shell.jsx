@@ -4,8 +4,9 @@
 import { navigate } from "../../lib/router.js";
 import {
   LayoutDashboard, BookOpen, SpellCheck, Headphones, Newspaper,
-  PenLine, Mic, ClipboardCheck, BarChart3, ArrowLeft, Flame,
+  PenLine, Mic, ClipboardCheck, BarChart3, Flame,
 } from "lucide-react";
+import StudentPageHeader from "../../components/student/StudentPageHeader.jsx";
 
 const TABS = [
   { key: "dashboard", label: "Tổng quan", icon: LayoutDashboard, path: "/english-b1" },
@@ -39,45 +40,23 @@ export default function EnglishB1Shell({
     <div className="flex-1 flex flex-col min-h-0 bg-paper text-ink">
       {/* ── Thanh đầu ── */}
       <header className="shrink-0 border-b border-ink/10 bg-paper/95 backdrop-blur sticky top-0 z-30">
-        <div className="max-w-6xl mx-auto px-4 md:px-8 pt-3 pb-2">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => navigate("/")}
-              className="shrink-0 inline-flex items-center gap-1.5 text-sm text-[#8A7C63] hover:text-ink transition"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">Về trang chủ</span>
-            </button>
-
-            <div className="min-w-0 flex-1 flex items-baseline gap-2.5 flex-wrap">
-              <span className="font-display text-xs font-bold tracking-widest uppercase text-teal">
-                English&nbsp;B1
-              </span>
-              <h1 className="font-display text-base sm:text-lg text-ink truncate">{heading}</h1>
-              {subtitle && (
-                <p className="text-xs text-[#8A7C63] font-body w-full sm:w-auto truncate">{subtitle}</p>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              {Number.isFinite(streak) && streak > 0 && (
-                <span
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-gold/15 text-[11px] font-mono font-semibold text-ink"
-                  title="Số ngày học liên tục"
-                >
-                  <Flame className="w-3.5 h-3.5 text-ticket" />
-                  {streak}
-                </span>
-              )}
-              {userName && (
-                <span className="hidden sm:inline-block max-w-[140px] truncate text-xs font-body text-[#8A7C63]">
-                  {userName}
-                </span>
-              )}
-              {actions}
-            </div>
-          </div>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-2">
+          <StudentPageHeader
+            title={heading}
+            subtitle={subtitle || "English B1"}
+            className="mb-3"
+            actions={(
+              <>
+                {Number.isFinite(streak) && streak > 0 && (
+                  <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-gold/15 text-[11px] font-mono font-semibold text-ink" title="Số ngày học liên tục">
+                    <Flame className="w-3.5 h-3.5 text-ticket" /> {streak}
+                  </span>
+                )}
+                {userName && <span className="hidden sm:inline-block max-w-[140px] truncate text-xs font-body text-[#8A7C63]">{userName}</span>}
+                {actions}
+              </>
+            )}
+          />
 
           {/* ── Tab điều hướng (cuộn ngang trên mobile) ── */}
           <nav className="-mx-4 md:mx-0 mt-2 overflow-x-auto no-scrollbar" aria-label="Điều hướng English B1">
@@ -109,7 +88,7 @@ export default function EnglishB1Shell({
       </header>
 
       {/* ── Nội dung ── */}
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 md:px-8 py-6 pb-24 lg:pb-10">
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-8 pb-24 lg:pb-10">
         {children}
       </main>
     </div>

@@ -73,23 +73,23 @@ export default function ScoreTab({ roster, showToast }) {
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <section className="bg-white rounded-3xl border border-ink/10 shadow-sm p-4 sm:p-5 flex flex-col gap-4">
-        <div className="flex items-center gap-3 flex-wrap">
-          <h2 className="font-display font-bold text-lg text-ink flex items-center gap-2">
-            <Trophy className="w-5 h-5 text-amber-500" />
+    <div className="edu-flex edu-flex-col edu-gap-4">
+      <section className="edu-bg-white edu-rounded-3xl edu-border edu-border-ink-10 edu-shadow-sm edu-p-4 edu-sm-p-5 edu-flex edu-flex-col edu-gap-4">
+        <div className="edu-flex edu-items-center edu-gap-3 edu-flex-wrap">
+          <h2 className="edu-font-display edu-font-bold edu-text-lg edu-text-ink edu-flex edu-items-center edu-gap-2">
+            <Trophy className="edu-w-5 edu-h-5 edu-text-amber-500" />
             Bảng điểm &amp; Vinh danh thành tích
           </h2>
-          <ClassPicker roster={roster} className="ml-auto" />
+          <ClassPicker roster={roster} className="edu-ml-auto" />
         </div>
 
-        <div className="inline-flex self-start rounded-xl bg-ink/5 p-1">
+        <div className="edu-inline-flex edu-self-start edu-rounded-xl edu-bg-ink-5 edu-p-1">
           {[
             { key: "teams", label: "Điểm các Đội" },
             { key: "honor", label: "Bảng vàng Cá nhân" },
           ].map((t) => (
             <button key={t.key} type="button" onClick={() => setSub(t.key)}
-              className={`text-sm font-display font-semibold rounded-lg px-4 py-2 transition ${sub === t.key ? "bg-emerald-600 text-white shadow-sm" : "text-ink/55 hover:text-ink"}`}>
+              className={`edu-text-sm edu-font-display edu-font-semibold edu-rounded-lg edu-px-4 edu-py-2 edu-transition ${sub === t.key ? "edu-bg-emerald-600 edu-text-white edu-shadow-sm" : "edu-text-ink-55 edu-hover-text-ink"}`}>
               {t.label}
             </button>
           ))}
@@ -97,35 +97,35 @@ export default function ScoreTab({ roster, showToast }) {
 
         {sub === "teams" ? (
           <>
-            <div className="flex items-center gap-2 flex-wrap">
-              <p className="text-sm font-semibold text-ink/60">Danh sách các đội thi đua</p>
-              <div className="flex items-center gap-2 flex-wrap ml-auto">
+            <div className="edu-flex edu-items-center edu-gap-2 edu-flex-wrap">
+              <p className="edu-text-sm edu-font-semibold edu-text-ink-60">Danh sách các đội thi đua</p>
+              <div className="edu-flex edu-items-center edu-gap-2 edu-flex-wrap edu-ml-auto">
                 <button type="button" onClick={() => { teamsApi.addTeam(); showToast?.("Đã thêm đội mới"); }}
-                  className="inline-flex items-center gap-1 text-xs font-display font-semibold rounded-xl px-3 py-2 bg-emerald-600 text-white hover:bg-emerald-700 active:scale-[0.98] transition">
-                  <Plus className="w-3.5 h-3.5" /> Thêm Đội
+                  className="edu-inline-flex edu-items-center edu-gap-1 edu-text-xs edu-font-display edu-font-semibold edu-rounded-xl edu-px-3 edu-py-2 edu-bg-emerald-600 edu-text-white edu-hover-bg-emerald-700 edu-active-scale-0-98 edu-transition">
+                  <Plus className="edu-w-3-5 edu-h-3-5" /> Thêm Đội
                 </button>
                 <button type="button" onClick={() => setPrintJob({ kind: "teams", teams })} disabled={teams.length === 0}
-                  className="inline-flex items-center gap-1 text-xs font-display font-semibold rounded-xl px-3 py-2 bg-violet-600 text-white hover:bg-violet-700 active:scale-[0.98] transition disabled:opacity-40">
-                  <Printer className="w-3.5 h-3.5" /> Xuất PDF Đội
+                  className="edu-inline-flex edu-items-center edu-gap-1 edu-text-xs edu-font-display edu-font-semibold edu-rounded-xl edu-px-3 edu-py-2 edu-bg-violet-600 edu-text-white edu-hover-bg-violet-700 edu-active-scale-0-98 edu-transition edu-disabled-opacity-40">
+                  <Printer className="edu-w-3-5 edu-h-3-5" /> Xuất PDF Đội
                 </button>
                 <button type="button" onClick={handleResetTeams} disabled={teams.length === 0}
-                  className="inline-flex items-center gap-1 text-xs font-display font-semibold rounded-xl px-3 py-2 bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 active:scale-[0.98] transition disabled:opacity-40">
-                  <RotateCcw className="w-3.5 h-3.5" /> Đặt lại điểm 0
+                  className="edu-inline-flex edu-items-center edu-gap-1 edu-text-xs edu-font-display edu-font-semibold edu-rounded-xl edu-px-3 edu-py-2 edu-bg-rose-50 edu-text-rose-600 edu-border edu-border-rose-200 edu-hover-bg-rose-100 edu-active-scale-0-98 edu-transition edu-disabled-opacity-40">
+                  <RotateCcw className="edu-w-3-5 edu-h-3-5" /> Đặt lại điểm 0
                 </button>
               </div>
             </div>
 
             {teams.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-ink/20 bg-paper2/60 px-4 py-10 text-center">
-                <p className="font-display font-bold text-ink">Chưa có đội thi đua nào</p>
-                <p className="text-sm text-ink/55 mt-1">Bấm “Thêm Đội” để tạo đội đầu tiên cho lớp này.</p>
+              <div className="edu-rounded-2xl edu-border edu-border-dashed edu-border-ink-20 edu-bg-paper2-60 edu-px-4 edu-py-10 edu-text-center">
+                <p className="edu-font-display edu-font-bold edu-text-ink">Chưa có đội thi đua nào</p>
+                <p className="edu-text-sm edu-text-ink-55 edu-mt-1-cc2c9a">Bấm “Thêm Đội” để tạo đội đầu tiên cho lớp này.</p>
               </div>
             ) : (
-              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+              <div className="edu-grid edu-gap-3 edu-md-grid-cols-2 edu-xl-grid-cols-4">
                 {teams.map((t) => {
                   const color = TEAM_COLOR_BY_ID[t.colorId];
                   return (
-                    <article key={t.id} className="relative min-w-0 rounded-2xl border-2 px-4 pt-4 pb-4 text-center"
+                    <article key={t.id} className="edu-relative edu-min-w-0-179d12 edu-rounded-2xl edu-border-2 edu-px-4 edu-pt-4 edu-pb-4 edu-text-center"
                       style={{ borderColor: color.border, background: color.bg }}>
                       <button type="button" title="Xoá đội"
                         onClick={() => askConfirm({
@@ -134,27 +134,27 @@ export default function ScoreTab({ roster, showToast }) {
                           confirmLabel: "Xoá đội",
                           onConfirm: () => { teamsApi.removeTeam(t.id); showToast?.(`Đã xoá đội "${t.name}"`); },
                         })}
-                        className="absolute top-2 right-2 w-6 h-6 grid place-items-center rounded-full text-ink/35 hover:text-rose-600 hover:bg-white/70 transition">
-                        <X className="w-4 h-4" />
+                        className="edu-absolute edu-top-2 edu-right-2 edu-w-6 edu-h-6 edu-grid edu-place-items-center edu-rounded-full edu-text-ink-35 edu-hover-text-rose-600 edu-hover-bg-white-70 edu-transition">
+                        <X className="edu-w-4 edu-h-4" />
                       </button>
-                      <div className="flex items-center justify-center gap-1.5 px-5">
-                        <p className="font-display font-bold truncate" style={{ color: color.deep }}>{t.name}</p>
+                      <div className="edu-flex edu-items-center edu-justify-center edu-gap-1-5 edu-px-5">
+                        <p className="edu-font-display edu-font-bold edu-truncate" style={{ color: color.deep }}>{t.name}</p>
                         <button type="button" title="Đổi tên đội"
                           onClick={() => setRenameModal({ id: t.id, name: t.name })}
-                          className="shrink-0 w-6 h-6 grid place-items-center rounded-full text-ink/40 hover:text-ink hover:bg-white/70 transition">
-                          <Pencil className="w-3.5 h-3.5" />
+                          className="edu-shrink-0 edu-w-6 edu-h-6 edu-grid edu-place-items-center edu-rounded-full edu-text-ink-40 edu-hover-text-ink edu-hover-bg-white-70 edu-transition">
+                          <Pencil className="edu-w-3-5 edu-h-3-5" />
                         </button>
                       </div>
-                      <p className="font-display font-extrabold text-6xl leading-none my-3" style={{ color: color.deep }}>
+                      <p className="edu-font-display edu-font-extrabold edu-text-6xl edu-leading-none edu-my-3" style={{ color: color.deep }}>
                         {t.points}
                       </p>
-                      <div className="flex items-center justify-center gap-2">
+                      <div className="edu-flex edu-items-center edu-justify-center edu-gap-2">
                         <button type="button" onClick={() => teamsApi.adjustTeamPoints(t.id, 1)}
-                          className="text-sm font-bold rounded-xl px-4 py-2 bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95 transition">+1</button>
+                          className="edu-text-sm edu-font-bold edu-rounded-xl edu-px-4 edu-py-2 edu-bg-emerald-600 edu-text-white edu-hover-bg-emerald-700 edu-active-scale-95 edu-transition">+1</button>
                         <button type="button" onClick={() => teamsApi.adjustTeamPoints(t.id, 5)}
-                          className="text-sm font-bold rounded-xl px-4 py-2 bg-amber-400 text-amber-950 hover:bg-amber-500 active:scale-95 transition">+5</button>
+                          className="edu-text-sm edu-font-bold edu-rounded-xl edu-px-4 edu-py-2 edu-bg-amber-400 edu-text-amber-950 edu-hover-bg-amber-500 edu-active-scale-95 edu-transition">+5</button>
                         <button type="button" onClick={() => teamsApi.adjustTeamPoints(t.id, -1)}
-                          className="text-sm font-bold rounded-xl px-4 py-2 bg-white/80 text-ink border border-ink/20 hover:bg-white active:scale-95 transition">−1</button>
+                          className="edu-text-sm edu-font-bold edu-rounded-xl edu-px-4 edu-py-2 edu-bg-white-80 edu-text-ink edu-border edu-border-ink-20 edu-hover-bg-white edu-active-scale-95 edu-transition">−1</button>
                       </div>
                     </article>
                   );
@@ -164,76 +164,76 @@ export default function ScoreTab({ roster, showToast }) {
           </>
         ) : (
           <>
-            <div className="flex items-center gap-3 flex-wrap">
-              <p className="text-sm text-ink/60">
+            <div className="edu-flex edu-items-center edu-gap-3 edu-flex-wrap">
+              <p className="edu-text-sm edu-text-ink-60">
                 Cấp độ theo điểm:{" "}
                 {LEVELS.map((l, i) => (
-                  <span key={l.lv} className="font-semibold text-ink/75">
+                  <span key={l.lv} className="edu-font-semibold edu-text-ink-75">
                     {i > 0 && " • "}{l.label}: {l.range} điểm
                   </span>
                 ))}
               </p>
-              <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 sm:ml-auto">
-                <div className="w-full min-w-0 sm:w-52">
+              <div className="edu-flex edu-min-w-0-179d12 edu-max-w-full edu-flex-wrap edu-items-center edu-gap-2 edu-sm-ml-auto">
+                <div className="edu-w-full edu-min-w-0-179d12 edu-sm-w-52">
                   <SearchInput value={query} onChange={setQuery} placeholder="Tìm tên học sinh…" />
                 </div>
                 <button type="button" onClick={() => setPrintJob({ kind: "honor", rows: honorRows })} disabled={students.length === 0}
-                  className="inline-flex items-center gap-1 text-xs font-display font-semibold rounded-xl px-3 py-2 bg-violet-600 text-white hover:bg-violet-700 active:scale-[0.98] transition disabled:opacity-40">
-                  <Printer className="w-3.5 h-3.5" /> Xuất PDF
+                  className="edu-inline-flex edu-items-center edu-gap-1 edu-text-xs edu-font-display edu-font-semibold edu-rounded-xl edu-px-3 edu-py-2 edu-bg-violet-600 edu-text-white edu-hover-bg-violet-700 edu-active-scale-0-98 edu-transition edu-disabled-opacity-40">
+                  <Printer className="edu-w-3-5 edu-h-3-5" /> Xuất PDF
                 </button>
               </div>
             </div>
 
             {students.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-ink/20 bg-paper2/60 px-4 py-10 text-center">
-                <p className="font-display font-bold text-ink">Lớp chưa có học sinh nào</p>
-                <p className="text-sm text-ink/55 mt-1">Nạp danh sách lớp ở tab “Gọi tên” — điểm cộng ở đó sẽ hiện trên bảng vàng này.</p>
+              <div className="edu-rounded-2xl edu-border edu-border-dashed edu-border-ink-20 edu-bg-paper2-60 edu-px-4 edu-py-10 edu-text-center">
+                <p className="edu-font-display edu-font-bold edu-text-ink">Lớp chưa có học sinh nào</p>
+                <p className="edu-text-sm edu-text-ink-55 edu-mt-1-cc2c9a">Nạp danh sách lớp ở tab “Gọi tên” — điểm cộng ở đó sẽ hiện trên bảng vàng này.</p>
               </div>
             ) : (
-              <div className="overflow-x-auto -mx-1 px-1">
-                <table className="w-full min-w-[640px] text-sm border-collapse">
+              <div className="edu-overflow-x-auto edu-mx-1 edu-px-1">
+                <table className="edu-w-full edu-min-w-640px edu-text-sm edu-border-collapse">
                   <thead>
-                    <tr className="text-left text-[11px] uppercase tracking-wide text-ink/45 border-b border-ink/10">
-                      <th className="py-2 pr-2 font-semibold w-16 text-center">Hạng</th>
-                      <th className="py-2 pr-2 font-semibold">Học sinh</th>
-                      <th className="py-2 pr-2 font-semibold">Giới</th>
-                      <th className="py-2 pr-2 font-semibold w-24">Cấp độ</th>
-                      <th className="py-2 pr-2 font-semibold w-20 text-center">Điểm</th>
-                      <th className="py-2 font-semibold w-28 text-center">Cộng / trừ</th>
+                    <tr className="edu-text-left edu-text-11px edu-uppercase edu-tracking-wide edu-text-ink-45 edu-border-b edu-border-ink-10">
+                      <th className="edu-py-2 edu-pr-2 edu-font-semibold edu-w-16 edu-text-center">Hạng</th>
+                      <th className="edu-py-2 edu-pr-2 edu-font-semibold">Học sinh</th>
+                      <th className="edu-py-2 edu-pr-2 edu-font-semibold">Giới</th>
+                      <th className="edu-py-2 edu-pr-2 edu-font-semibold edu-w-24">Cấp độ</th>
+                      <th className="edu-py-2 edu-pr-2 edu-font-semibold edu-w-20 edu-text-center">Điểm</th>
+                      <th className="edu-py-2 edu-font-semibold edu-w-28 edu-text-center">Cộng / trừ</th>
                     </tr>
                   </thead>
                   <tbody>
                     {visibleHonorRows.map(({ student: s, rank }) => {
                       const level = levelForPoints(s.points);
                       return (
-                        <tr key={s.id} className={`border-b border-ink/5 ${rank <= 3 ? "bg-amber-50/50" : ""}`}>
-                          <td className="py-2 pr-2 text-center">
+                        <tr key={s.id} className={`edu-border-b edu-border-ink-5 ${rank <= 3 ? "edu-bg-amber-50-50" : ""}`}>
+                          <td className="edu-py-2 edu-pr-2 edu-text-center">
                             {MEDAL_BG[rank] ? (
-                              <span className="inline-grid place-items-center w-8 h-8 rounded-full text-white font-display font-extrabold text-sm shadow-sm"
+                              <span className="edu-inline-grid edu-place-items-center edu-w-8 edu-h-8 edu-rounded-full edu-text-white edu-font-display edu-font-extrabold edu-text-sm edu-shadow-sm"
                                 style={{ background: MEDAL_BG[rank] }}>
                                 {rank}
                               </span>
                             ) : (
-                              <span className="font-bold text-ink/50">{rank}</span>
+                              <span className="edu-font-bold edu-text-ink-50">{rank}</span>
                             )}
                           </td>
-                          <td className="py-2 pr-2">
-                            <span className="flex items-center gap-2 min-w-0">
+                          <td className="edu-py-2 edu-pr-2">
+                            <span className="edu-flex edu-items-center edu-gap-2 edu-min-w-0-179d12">
                               <InitialAvatar name={s.name} size={28} />
-                              <StudentName student={s} className="font-semibold text-ink" />
+                              <StudentName student={s} className="edu-font-semibold edu-text-ink" />
                             </span>
                           </td>
-                          <td className="py-2 pr-2"><GenderBadge gender={s.gender} /></td>
-                          <td className="py-2 pr-2">
-                            <span className={`text-[11px] font-bold rounded-full border px-2 py-0.5 ${level.badge}`}>{level.label}</span>
+                          <td className="edu-py-2 edu-pr-2"><GenderBadge gender={s.gender} /></td>
+                          <td className="edu-py-2 edu-pr-2">
+                            <span className={`edu-text-11px edu-font-bold edu-rounded-full edu-border edu-px-2 edu-py-0-5 ${level.badge}`}>{level.label}</span>
                           </td>
-                          <td className="py-2 pr-2 text-center font-display font-extrabold text-base text-ink">{s.points}</td>
-                          <td className="py-2 text-center">
-                            <span className="inline-flex items-center gap-1.5">
+                          <td className="edu-py-2 edu-pr-2 edu-text-center edu-font-display edu-font-extrabold edu-text-base edu-text-ink">{s.points}</td>
+                          <td className="edu-py-2 edu-text-center">
+                            <span className="edu-inline-flex edu-items-center edu-gap-1-5">
                               <button type="button" onClick={() => roster.adjustPoints(s.id, 1)}
-                                className="text-xs font-bold rounded-lg px-2 py-1 bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95 transition">+1</button>
+                                className="edu-text-xs edu-font-bold edu-rounded-lg edu-px-2 edu-py-1 edu-bg-emerald-600 edu-text-white edu-hover-bg-emerald-700 edu-active-scale-95 edu-transition">+1</button>
                               <button type="button" onClick={() => roster.adjustPoints(s.id, -1)}
-                                className="text-xs font-bold rounded-lg px-2 py-1 bg-white text-ink border border-ink/20 hover:bg-ink/5 active:scale-95 transition">−1</button>
+                                className="edu-text-xs edu-font-bold edu-rounded-lg edu-px-2 edu-py-1 edu-bg-white edu-text-ink edu-border edu-border-ink-20 edu-hover-bg-ink-5 edu-active-scale-95 edu-transition">−1</button>
                             </span>
                           </td>
                         </tr>
@@ -241,7 +241,7 @@ export default function ScoreTab({ roster, showToast }) {
                     })}
                     {visibleHonorRows.length === 0 && (
                       <tr>
-                        <td colSpan={6} className="py-8 text-center text-sm text-ink/45">
+                        <td colSpan={6} className="edu-py-8 edu-text-center edu-text-sm edu-text-ink-45">
                           Không có học sinh nào khớp từ khoá tìm kiếm.
                         </td>
                       </tr>
@@ -256,7 +256,7 @@ export default function ScoreTab({ roster, showToast }) {
 
       {renameModal && (
         <Modal onClose={() => setRenameModal(null)}>
-          <h3 className="font-display text-lg text-ink mb-3">Đổi tên đội</h3>
+          <h3 className="edu-font-display edu-text-lg edu-text-ink edu-mb-3">Đổi tên đội</h3>
           <Input
             label="Tên đội"
             placeholder="Ví dụ: Đội Sao Vàng…"
@@ -264,10 +264,10 @@ export default function ScoreTab({ roster, showToast }) {
             onChange={(v) => setRenameModal((m) => ({ ...m, name: v }))}
             maxLength={40}
           />
-          <div className="flex justify-end gap-2 mt-4">
+          <div className="edu-flex edu-justify-end edu-gap-2 edu-mt-4">
             <GhostButton onClick={() => setRenameModal(null)}>Hủy</GhostButton>
             <button type="button" onClick={submitRename}
-              className="font-display font-semibold rounded-2xl px-5 py-3 bg-ink text-paper hover:bg-ink2 active:scale-[0.98] transition shadow-[0_3px_0_rgba(0,0,0,0.18)]">
+              className="edu-font-display edu-font-semibold edu-rounded-2xl edu-px-5 edu-py-3 edu-bg-ink edu-text-paper edu-hover-bg-ink2 edu-active-scale-0-98 edu-transition edu-shadow-0-3px-0-rgba-0-0-0-0-18">
               Lưu tên
             </button>
           </div>

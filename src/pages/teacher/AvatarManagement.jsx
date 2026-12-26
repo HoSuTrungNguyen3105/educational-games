@@ -51,13 +51,13 @@ export default function AvatarManagement({ showToast, defaultTab = 'items' }) {
   }, []);
 
   return (
-    <div className="space-y-4">
+    <div className="edu-space-y-4">
       <ManagementHeader
         title="Avatar"
         subtitle="Vật phẩm, mẫu, thân DressUp và sân khấu mô phỏng/kiểm tra nhân vật 2D (sprite forge)"
       />
 
-      <div className="flex gap-1 p-1 rounded-2xl bg-ink/5 w-fit max-w-full overflow-x-auto" role="tablist" aria-label="Nhóm quản lí Avatar">
+      <div className="edu-flex edu-gap-1 edu-p-1 edu-rounded-2xl edu-bg-ink-5 edu-w-fit edu-max-w-full edu-overflow-x-auto" role="tablist" aria-label="Nhóm quản lí Avatar">
         {TABS.map(({ key, label, icon: Icon }) => (
           <button
             key={key}
@@ -65,11 +65,11 @@ export default function AvatarManagement({ showToast, defaultTab = 'items' }) {
             role="tab"
             aria-selected={tab === key}
             onClick={() => switchTab(key)}
-            className={`flex-none flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
-              tab === key ? 'bg-pink text-white shadow' : 'text-ink/60 hover:bg-ink/10'
+            className={`edu-flex-none edu-flex edu-items-center edu-gap-2 edu-rounded-xl edu-px-4 edu-py-2 edu-text-sm edu-font-semibold edu-transition ${
+              tab === key ? "edu-bg-pink edu-text-white edu-shadow" : "edu-text-ink-60 edu-hover-bg-ink-10"
             }`}
           >
-            <Icon className="w-4 h-4" />
+            <Icon className="edu-w-4 edu-h-4" />
             {label}
           </button>
         ))}

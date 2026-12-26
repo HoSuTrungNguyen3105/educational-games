@@ -60,12 +60,12 @@ export function Modal({
   // 76px + safe-area ở đáy dưới breakpoint lg; desktop không có nav nên
   // giữ nguyên khoảng đệm và 90dvh như cũ.
   const overlayBase =
-    `fixed inset-0 z-[70] flex ${align === "bottom" ? "items-end justify-center" : "items-center justify-center"} ` +
-    `${align === "center" ? "px-2 pt-3 pb-[calc(76px+env(safe-area-inset-bottom,0px))] sm:px-4 lg:py-4" : "pb-[calc(76px+env(safe-area-inset-bottom,0px))] lg:pb-0"} bg-ink/40 backdrop-blur-sm`;
+    `edu-fixed edu-inset-0 edu-z-70 edu-flex ${align === "bottom" ? "edu-items-end edu-justify-center" : "edu-items-center edu-justify-center"} ` +
+    `${align === "center" ? "edu-px-2 edu-pt-3 edu-pb-calc-76px-env-safe-area-inset-bottom-0px edu-sm-px-4 edu-lg-py-4" : "edu-pb-calc-76px-env-safe-area-inset-bottom-0px edu-lg-pb-0"} edu-bg-ink-40 edu-backdrop-blur-sm`;
 
   const contentBase = unstyled
-    ? "w-full"
-    : `note-card w-full p-4 sm:p-6 anim-pop max-h-[calc(100dvh-92px-env(safe-area-inset-bottom,0px))] lg:max-h-[90dvh] overflow-y-auto overscroll-contain ${wide ? "max-w-[95vw]" : "max-w-md"}`;
+    ? "edu-w-full"
+    : `note-card edu-w-full edu-p-4 edu-sm-p-6 anim-pop edu-max-h-calc-100dvh-92px-env-safe-area-inset-bottom-0px edu-lg-max-h-90dvh edu-overflow-y-auto edu-overscroll-contain ${wide ? "edu-max-w-95vw" : "edu-max-w-md"}`;
 
   return (
     <div

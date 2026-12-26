@@ -70,20 +70,20 @@ function formatSetting(def, value) {
   return String(value ?? "");
 }
 
-const inputCls = "w-full note-card px-2.5 py-1.5 text-sm border-ink/10 focus:border-ticket outline-none";
+const inputCls = "edu-w-full note-card edu-px-2-5 edu-py-1-5 edu-text-sm edu-border-ink-10 edu-focus-border-ticket edu-outline-none";
 
 function SettingRow({ def, value, onChange }) {
   if (def.type === "toggle") {
     const on = value ?? def.default;
     return (
-      <div className="py-2.5 border-t border-ink/10 first:border-t-0 flex items-center justify-between gap-3">
+      <div className="edu-py-2-5 edu-border-t edu-border-ink-10 edu-first-border-t-0 edu-flex edu-items-center edu-justify-between edu-gap-3">
         <div>
-          <span className="font-display text-sm text-ink">{def.label}</span>
-          {def.help && <p className="text-[11px] text-[#8A7C63]">{def.help}</p>}
+          <span className="edu-font-display edu-text-sm edu-text-ink">{def.label}</span>
+          {def.help && <p className="edu-text-11px edu-text-8a7c63">{def.help}</p>}
         </div>
         <input
           type="checkbox"
-          className="w-5 h-5 accent-[#1B998B] shrink-0"
+          className="edu-w-5 edu-h-5 edu-accent-1b998b edu-shrink-0"
           checked={!!on}
           aria-label={def.label}
           onChange={(e) => onChange(e.target.checked)}
@@ -93,15 +93,15 @@ function SettingRow({ def, value, onChange }) {
   }
   const num = typeof value === "number" ? value : def.default;
   return (
-    <div className="py-2.5 border-t border-ink/10 first:border-t-0">
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="font-display text-sm text-ink">{def.label}</span>
-        <span className="font-mono text-sm font-bold text-ticket">{formatSetting(def, num)}</span>
+    <div className="edu-py-2-5 edu-border-t edu-border-ink-10 edu-first-border-t-0">
+      <div className="edu-flex edu-items-baseline edu-justify-between edu-gap-3">
+        <span className="edu-font-display edu-text-sm edu-text-ink">{def.label}</span>
+        <span className="edu-font-mono edu-text-sm edu-font-bold edu-text-ticket">{formatSetting(def, num)}</span>
       </div>
-      {def.help && <p className="text-[11px] text-[#8A7C63] mb-1">{def.help}</p>}
+      {def.help && <p className="edu-text-11px edu-text-8a7c63 edu-mb-1">{def.help}</p>}
       <input
         type="range"
-        className="w-full accent-[#E4572E]"
+        className="edu-w-full edu-accent-e4572e"
         min={def.min}
         max={def.max}
         step={def.step || 1}
@@ -140,21 +140,21 @@ function EntitiesEditor({ list, table, onChange }) {
   };
 
   return (
-    <div className="note-card p-3.5">
-      <div className="flex items-start justify-between gap-2 mb-2">
+    <div className="note-card edu-p-3-5">
+      <div className="edu-flex edu-items-start edu-justify-between edu-gap-2 edu-mb-2">
         <div>
-          <h4 className="font-display text-sm text-ink">{list.title}</h4>
-          {list.help && <p className="text-[11px] text-[#8A7C63]">{list.help}</p>}
+          <h4 className="edu-font-display edu-text-sm edu-text-ink">{list.title}</h4>
+          {list.help && <p className="edu-text-11px edu-text-8a7c63">{list.help}</p>}
         </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${typeof list.min === "number" && entries.length < list.min ? "bg-ticket/15 text-ticket" : "bg-teal/15 text-teal"}`}>
+        <div className="edu-flex edu-items-center edu-gap-2 edu-shrink-0">
+          <span className={`edu-text-11px edu-font-bold edu-px-2 edu-py-0-5 edu-rounded-full ${typeof list.min === "number" && entries.length < list.min ? "edu-bg-ticket-15 edu-text-ticket" : "edu-bg-teal-15 edu-text-teal"}`}>
             {entries.length} mục
           </span>
           {advanced.length > 0 && (
             <button
               type="button"
               onClick={() => setShowAdvanced((v) => !v)}
-              className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-ink/10 text-ink/60"
+              className="edu-text-11px edu-font-bold edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-ink-10 edu-text-ink-60"
             >
               {showAdvanced ? "− Ẩn nâng cao" : "+ Nâng cao"}
             </button>
@@ -162,13 +162,13 @@ function EntitiesEditor({ list, table, onChange }) {
         </div>
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="edu-flex edu-flex-col edu-gap-2">
         {entries.map(([id, item]) => (
-          <div key={id} className="border border-ink/10 rounded-xl p-2.5 bg-paper2">
-            <div className="flex items-center gap-1.5 mb-2">
-              <span className="text-[10px] font-mono text-[#8A7C63] shrink-0">{list.idLabel || "id"}</span>
+          <div key={id} className="edu-border edu-border-ink-10 edu-rounded-xl edu-p-2-5 edu-bg-paper2">
+            <div className="edu-flex edu-items-center edu-gap-1-5 edu-mb-2">
+              <span className="edu-text-10px edu-font-mono edu-text-8a7c63 edu-shrink-0">{list.idLabel || "id"}</span>
               <input
-                className={`${inputCls} font-mono text-xs`}
+                className={`${inputCls} edu-font-mono edu-text-xs`}
                 defaultValue={id}
                 aria-label={`${list.idLabel || "id"} ${id}`}
                 onBlur={(e) => { if (e.target.value !== id) { if (!rename(id, e.target.value)) e.target.value = id; } }}
@@ -176,7 +176,7 @@ function EntitiesEditor({ list, table, onChange }) {
               />
               <button
                 type="button"
-                className="w-8 h-8 shrink-0 rounded-lg bg-paper text-ticket font-bold flex items-center justify-center"
+                className="edu-w-8 edu-h-8 edu-shrink-0 edu-rounded-lg edu-bg-paper edu-text-ticket edu-font-bold edu-flex edu-items-center edu-justify-center"
                 title="Xoá mục này"
                 onClick={() => {
                   const out = { ...src };
@@ -184,10 +184,10 @@ function EntitiesEditor({ list, table, onChange }) {
                   onChange(out);
                 }}
               >
-                <X className="w-4 h-4" />
+                <X className="edu-w-4 edu-h-4" />
               </button>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+            <div className="edu-grid edu-grid-cols-2 edu-sm-grid-cols-3 edu-gap-1-5">
               {[...core, ...(showAdvanced ? advanced : [])].map((f) => (
                 <FieldInput key={f.key} field={f} value={item?.[f.key]} onChange={(v) => setField(id, f.key, v)} />
               ))}
@@ -196,22 +196,22 @@ function EntitiesEditor({ list, table, onChange }) {
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 mt-2.5">
+      <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2 edu-mt-2-5">
         <input
-          className={`${inputCls} max-w-[160px] font-mono text-xs`}
+          className={`${inputCls} edu-max-w-160px edu-font-mono edu-text-xs`}
           value={newId}
           onChange={(e) => setNewId(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") addRow(); }}
           placeholder={list.idHint || "id mới"}
           aria-label="id mới"
         />
-        <button type="button" className="text-xs font-bold px-3 py-1.5 rounded-lg bg-ink text-paper" onClick={addRow}>＋ Thêm</button>
+        <button type="button" className="edu-text-xs edu-font-bold edu-px-3 edu-py-1-5 edu-rounded-lg edu-bg-ink edu-text-paper" onClick={addRow}>＋ Thêm</button>
         <button
           type="button"
-          className="text-xs font-bold px-3 py-1.5 rounded-lg bg-paper text-ink/70"
+          className="edu-text-xs edu-font-bold edu-px-3 edu-py-1-5 edu-rounded-lg edu-bg-paper edu-text-ink-70"
           onClick={() => onChange(clone(list.rows || {}))}
         >
-          <RotateCcw className="mr-1 inline h-3.5 w-3.5" /> Về mẫu
+          <RotateCcw className="edu-mr-1 edu-inline edu-h-3-5 edu-w-3-5" /> Về mẫu
         </button>
       </div>
     </div>
@@ -220,22 +220,22 @@ function EntitiesEditor({ list, table, onChange }) {
 
 function FieldInput({ field, value, onChange }) {
   const label = (
-    <span className="block text-[10px] font-mono text-[#8A7C63] mb-0.5">
+    <span className="edu-block edu-text-10px edu-font-mono edu-text-8a7c63 edu-mb-0-5">
       {field.label || field.key}
       {field.optional ? " ·" : ""}
     </span>
   );
   if (field.type === "toggle") {
     return (
-      <label className="flex items-center gap-2 text-xs text-ink/70 pt-3">
-        <input type="checkbox" className="w-4 h-4 accent-[#1B998B]" checked={!!value} onChange={(e) => onChange(e.target.checked)} />
+      <label className="edu-flex edu-items-center edu-gap-2 edu-text-xs edu-text-ink-70 edu-pt-3">
+        <input type="checkbox" className="edu-w-4 edu-h-4 edu-accent-1b998b" checked={!!value} onChange={(e) => onChange(e.target.checked)} />
         {field.label || field.key}
       </label>
     );
   }
   if (field.type === "select") {
     return (
-      <label className="block">
+      <label className="edu-block">
         {label}
         <select className={inputCls} value={value ?? ""} onChange={(e) => onChange(e.target.value)}>
           {(field.options || []).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -245,7 +245,7 @@ function FieldInput({ field, value, onChange }) {
   }
   if (field.type === "number") {
     return (
-      <label className="block">
+      <label className="edu-block">
         {label}
         <input
           type="number"
@@ -262,7 +262,7 @@ function FieldInput({ field, value, onChange }) {
     );
   }
   return (
-    <label className={`block ${field.cls === "wide" ? "col-span-2 sm:col-span-3" : ""}`}>
+    <label className={`edu-block ${field.cls === "wide" ? "edu-col-span-2 edu-sm-col-span-3" : ""}`}>
       {label}
       <input className={inputCls} value={value ?? ""} onChange={(e) => onChange(e.target.value)} />
     </label>
@@ -288,16 +288,16 @@ function JsonEditor({ list, value, onChange }) {
   };
 
   return (
-    <div className="note-card p-3.5">
-      <div className="flex items-start justify-between gap-2 mb-2">
+    <div className="note-card edu-p-3-5">
+      <div className="edu-flex edu-items-start edu-justify-between edu-gap-2 edu-mb-2">
         <div>
-          <h4 className="font-display text-sm text-ink">{list.title}</h4>
-          {list.help && <p className="text-[11px] text-[#8A7C63]">{list.help}</p>}
+          <h4 className="edu-font-display edu-text-sm edu-text-ink">{list.title}</h4>
+          {list.help && <p className="edu-text-11px edu-text-8a7c63">{list.help}</p>}
         </div>
-        <div className="flex gap-1.5 shrink-0">
+        <div className="edu-flex edu-gap-1-5 edu-shrink-0">
           <button
             type="button"
-            className="text-[11px] font-bold px-2 py-1 rounded-lg bg-paper text-ink/60"
+            className="edu-text-11px edu-font-bold edu-px-2 edu-py-1 edu-rounded-lg edu-bg-paper edu-text-ink-60"
             onClick={() => {
               const def = clone(list.rows);
               setSynced(def);
@@ -306,11 +306,11 @@ function JsonEditor({ list, value, onChange }) {
               onChange(def);
             }}
           >
-            <RotateCcw className="mr-1 inline h-3.5 w-3.5" /> Về mẫu
+            <RotateCcw className="edu-mr-1 edu-inline edu-h-3-5 edu-w-3-5" /> Về mẫu
           </button>
           <button
             type="button"
-            className="text-[11px] font-bold px-2 py-1 rounded-lg bg-ink/10 text-ink/60"
+            className="edu-text-11px edu-font-bold edu-px-2 edu-py-1 edu-rounded-lg edu-bg-ink-10 edu-text-ink-60"
             onClick={() => {
               try {
                 const t = JSON.stringify(JSON.parse(text), null, 2);
@@ -337,12 +337,12 @@ function JsonEditor({ list, value, onChange }) {
           }
         }}
         spellCheck={false}
-        className="w-full h-64 font-mono text-[11px] note-card p-2.5 border-ink/10 outline-none resize-y"
+        className="edu-w-full edu-h-64 edu-font-mono edu-text-11px note-card edu-p-2-5 edu-border-ink-10 edu-outline-none edu-resize-y"
       />
       {err ? (
-        <p className="text-xs text-ticket mt-1">{err}</p>
+        <p className="edu-text-xs edu-text-ticket edu-mt-1-cc2c9a">{err}</p>
       ) : (
-        <p className="text-xs text-teal mt-1 inline-flex items-center gap-1"><Check className="w-3.5 h-3.5" /> JSON hợp lệ — {Array.isArray(value) ? `${value.length} mục` : "đã cập nhật"}</p>
+        <p className="edu-text-xs edu-text-teal edu-mt-1-cc2c9a edu-inline-flex edu-items-center edu-gap-1"><Check className="edu-w-3-5 edu-h-3-5" /> JSON hợp lệ — {Array.isArray(value) ? `${value.length} mục` : "đã cập nhật"}</p>
       )}
     </div>
   );
@@ -354,24 +354,24 @@ function RowsBlock({ list, rows, defaults, min, onChange }) {
 
   return (
     <div>
-      <div className="flex items-start justify-between gap-2 mb-2">
+      <div className="edu-flex edu-items-start edu-justify-between edu-gap-2 edu-mb-2">
         <div>
-          <h4 className="font-display text-sm text-ink">{list.title}</h4>
-          {list.help && <p className="text-[11px] text-[#8A7C63]">{list.help}</p>}
+          <h4 className="edu-font-display edu-text-sm edu-text-ink">{list.title}</h4>
+          {list.help && <p className="edu-text-11px edu-text-8a7c63">{list.help}</p>}
         </div>
-        <span className={`shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full ${short ? "bg-ticket/15 text-ticket" : "bg-teal/15 text-teal"}`}>
+        <span className={`edu-shrink-0 edu-text-11px edu-font-bold edu-px-2 edu-py-0-5 edu-rounded-full ${short ? "edu-bg-ticket-15 edu-text-ticket" : "edu-bg-teal-15 edu-text-teal"}`}>
           {arr.length} mục{short ? ` · cần ≥ ${min}` : ""}
         </span>
       </div>
 
-      <div className="flex flex-col gap-1.5">
+      <div className="edu-flex edu-flex-col edu-gap-1-5">
         {arr.map((item, i) => (
-          <div key={i} className="flex items-center gap-1.5">
+          <div key={i} className="edu-flex edu-items-center edu-gap-1-5">
             {(list.fields || [{ key: null }]).map((f, fi) => {
               const value = list.itemType === "string" ? item : item?.[f.key];
               const cls = f.type === "color"
-                ? "w-11 h-9 p-0.5 rounded-lg border border-ink/15 bg-white cursor-pointer shrink-0"
-                : `${inputCls} ${f.cls === "em" ? "w-14 text-center text-lg shrink-0" : ""} ${f.cls === "ltr" ? "w-14 text-center font-bold uppercase shrink-0" : ""}`;
+                ? "edu-w-11 edu-h-9 edu-p-0-5 edu-rounded-lg edu-border edu-border-ink-15 edu-bg-white edu-cursor-pointer edu-shrink-0"
+                : `${inputCls} ${f.cls === "em" ? "edu-w-14 edu-text-center edu-text-lg edu-shrink-0" : ""} ${f.cls === "ltr" ? "edu-w-14 edu-text-center edu-font-bold edu-uppercase edu-shrink-0" : ""}`;
               return (
                 <input
                   key={f.key || fi}
@@ -391,38 +391,38 @@ function RowsBlock({ list, rows, defaults, min, onChange }) {
             })}
             <button
               type="button"
-              className="w-8 h-8 shrink-0 rounded-lg bg-paper text-ink/50 hover:text-ticket flex items-center justify-center"
+              className="edu-w-8 edu-h-8 edu-shrink-0 edu-rounded-lg edu-bg-paper edu-text-ink-50 edu-hover-text-ticket edu-flex edu-items-center edu-justify-center"
               title="Nhân bản dòng này"
               onClick={() => onChange([...arr.slice(0, i + 1), clone(item), ...arr.slice(i + 1)])}
             >
-              <Copy className="w-4 h-4" />
+              <Copy className="edu-w-4 edu-h-4" />
             </button>
             <button
               type="button"
-              className="w-8 h-8 shrink-0 rounded-lg bg-ticket/10 text-ticket font-bold flex items-center justify-center"
+              className="edu-w-8 edu-h-8 edu-shrink-0 edu-rounded-lg edu-bg-ticket-10 edu-text-ticket edu-font-bold edu-flex edu-items-center edu-justify-center"
               title="Xoá dòng này"
               onClick={() => onChange(arr.filter((_, idx) => idx !== i))}
             >
-              <X className="w-4 h-4" />
+              <X className="edu-w-4 edu-h-4" />
             </button>
           </div>
         ))}
       </div>
 
-      <div className="flex flex-wrap gap-2 mt-2.5">
+      <div className="edu-flex edu-flex-wrap edu-gap-2 edu-mt-2-5">
         <button
           type="button"
-          className="text-xs font-bold px-3 py-1.5 rounded-lg bg-ink text-paper hover:bg-ink2"
+          className="edu-text-xs edu-font-bold edu-px-3 edu-py-1-5 edu-rounded-lg edu-bg-ink edu-text-paper edu-hover-bg-ink2"
           onClick={() => onChange([...arr, list.itemType === "string" ? (list.newItem ?? "") : clone(list.newItem || {})])}
         >
           ＋ Thêm
         </button>
         <button
           type="button"
-          className="text-xs font-bold px-3 py-1.5 rounded-lg bg-paper text-ink/70 hover:text-ticket"
+          className="edu-text-xs edu-font-bold edu-px-3 edu-py-1-5 edu-rounded-lg edu-bg-paper edu-text-ink-70 edu-hover-text-ticket"
           onClick={() => onChange(clone(Array.isArray(defaults) ? defaults : []))}
         >
-          <RotateCcw className="mr-1 inline h-3.5 w-3.5" /> Về mẫu
+          <RotateCcw className="edu-mr-1 edu-inline edu-h-3-5 edu-w-3-5" /> Về mẫu
         </button>
       </div>
     </div>
@@ -441,16 +441,16 @@ function ListEditor({ list, value, onChange }) {
   if (list.kind === "grouped") {
     const grouped = value && typeof value === "object" && !Array.isArray(value) ? value : {};
     return (
-      <div className="note-card p-3.5">
-        <div className="mb-3">
-          <h4 className="font-display text-sm text-ink">{list.title}</h4>
-          {list.help && <p className="text-[11px] text-[#8A7C63]">{list.help}</p>}
+      <div className="note-card edu-p-3-5">
+        <div className="edu-mb-3">
+          <h4 className="edu-font-display edu-text-sm edu-text-ink">{list.title}</h4>
+          {list.help && <p className="edu-text-11px edu-text-8a7c63">{list.help}</p>}
         </div>
-        <div className="flex flex-col gap-3">
+        <div className="edu-flex edu-flex-col edu-gap-3">
           {(list.groups || []).map((g) => (
-            <details key={g.key} className="note-card p-3" open={!!g.open}>
-              <summary className="cursor-pointer font-display text-sm text-ink">{g.title}</summary>
-              <div className="mt-2.5">
+            <details key={g.key} className="note-card edu-p-3" open={!!g.open}>
+              <summary className="edu-cursor-pointer edu-font-display edu-text-sm edu-text-ink">{g.title}</summary>
+              <div className="edu-mt-2-5">
                 <RowsBlock
                   list={list}
                   rows={grouped[g.key]}
@@ -467,7 +467,7 @@ function ListEditor({ list, value, onChange }) {
   }
 
   return (
-    <div className="note-card p-3.5">
+    <div className="note-card edu-p-3-5">
       <RowsBlock
         list={list}
         rows={value}
@@ -667,31 +667,31 @@ export default function GameConfigEditor({ showToast }) {
   }, [postPreviewInit]);
 
   if (status.loading) {
-    return <div className="p-12 flex items-center justify-center"><Loader label="Đang tải danh sách trò chơi..." /></div>;
+    return <div className="edu-p-12 edu-flex edu-items-center edu-justify-center"><Loader label="Đang tải danh sách trò chơi..." /></div>;
   }
 
   if (status.error) {
     return (
-      <div className="p-6 flex flex-col gap-3">
+      <div className="edu-p-6 edu-flex edu-flex-col edu-gap-3">
         <ManagementHeader title="Cấu hình game" subtitle="Dữ liệu riêng cho từng trò chơi" />
         <EmptyState
           icon={<TriangleAlert />}
           title={status.error}
-          action={<button type="button" className="text-sm font-bold text-ticket" onClick={() => loadGames(editorGameId)}>Thử lại</button>}
+          action={<button type="button" className="edu-text-sm edu-font-bold edu-text-ticket" onClick={() => loadGames(editorGameId)}>Thử lại</button>}
         />
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="edu-flex edu-flex-col edu-gap-3">
       <ManagementHeader title="Cấu hình game" subtitle={`Mỗi trò chơi có chuỗi JSON riêng (schema v${SCHEMA_VERSION}) — sửa game này không ảnh hưởng game khác.`} />
 
-      <div className="note-card p-3 flex flex-wrap items-center gap-2">
-        <label className="text-xs font-bold text-ink/60" htmlFor="cfg-game">Trò chơi</label>
+      <div className="note-card edu-p-3 edu-flex edu-flex-wrap edu-items-center edu-gap-2">
+        <label className="edu-text-xs edu-font-bold edu-text-ink-60" htmlFor="cfg-game">Trò chơi</label>
         <select
           id="cfg-game"
-          className={`${inputCls} flex-1 min-w-[220px]`}
+          className={`${inputCls} edu-flex-1 edu-min-w-220px`}
           value={editor.gameId || ""}
           onChange={(e) => {
             const g = games.find((x) => x._id === e.target.value);
@@ -709,12 +709,12 @@ export default function GameConfigEditor({ showToast }) {
           ))}
         </select>
 
-        {configBusy && <span className="text-[11px] font-mono text-[#8A7C63]">⏳ Đang tải cấu hình…</span>}
+        {configBusy && <span className="edu-text-11px edu-font-mono edu-text-8a7c63">⏳ Đang tải cấu hình…</span>}
 
-        <label className="text-xs font-bold text-ink/60" htmlFor="cfg-key">Loại game</label>
+        <label className="edu-text-xs edu-font-bold edu-text-ink-60" htmlFor="cfg-key">Loại game</label>
         <select
           id="cfg-key"
-          className={`${inputCls} min-w-[170px]`}
+          className={`${inputCls} edu-min-w-170px`}
           value={editor.key || ""}
           disabled={configBusy}
           onChange={(e) => assignKey(e.target.value)}
@@ -727,7 +727,7 @@ export default function GameConfigEditor({ showToast }) {
           type="button"
           disabled={!game || !editor.key || saving || !editor.dirty || configBusy}
           onClick={save}
-          className="inline-flex items-center gap-1.5 text-sm font-bold px-3.5 py-2 rounded-xl bg-teal text-white disabled:opacity-35"
+          className="edu-inline-flex edu-items-center edu-gap-1-5 edu-text-sm edu-font-bold edu-px-3-5 edu-py-2 edu-rounded-xl edu-bg-teal edu-text-white edu-disabled-opacity-35"
         >
           <Save size={15} /> {saving ? "Đang lưu..." : "Lưu"}
         </button>
@@ -735,7 +735,7 @@ export default function GameConfigEditor({ showToast }) {
           type="button"
           disabled={!editor.key}
           onClick={resetValues}
-          className="inline-flex items-center gap-1.5 text-sm font-bold px-3 py-2 rounded-xl bg-paper text-ink/70 disabled:opacity-35"
+          className="edu-inline-flex edu-items-center edu-gap-1-5 edu-text-sm edu-font-bold edu-px-3 edu-py-2 edu-rounded-xl edu-bg-paper edu-text-ink-70 edu-disabled-opacity-35"
         >
           <RotateCcw size={15} /> Mặc định
         </button>
@@ -743,14 +743,14 @@ export default function GameConfigEditor({ showToast }) {
           type="button"
           disabled={previewBusy}
           onClick={() => (previewHtml ? setPreviewHtml(null) : openPreview())}
-          className="inline-flex items-center gap-1.5 text-sm font-bold px-3 py-2 rounded-xl bg-ink text-paper disabled:opacity-35"
+          className="edu-inline-flex edu-items-center edu-gap-1-5 edu-text-sm edu-font-bold edu-px-3 edu-py-2 edu-rounded-xl edu-bg-ink edu-text-paper edu-disabled-opacity-35"
         >
           {previewHtml ? <EyeOff size={15} /> : <Eye size={15} />} {previewBusy ? "Đang tải..." : previewHtml ? "Ẩn xem thử" : "Xem thử"}
         </button>
         <button
           type="button"
           onClick={() => loadGames(editorGameId)}
-          className="w-9 h-9 rounded-xl bg-paper text-ink/70 inline-flex items-center justify-center"
+          className="edu-w-9 edu-h-9 edu-rounded-xl edu-bg-paper edu-text-ink-70 edu-inline-flex edu-items-center edu-justify-center"
           title="Tải lại danh sách"
         >
           <RefreshCw size={15} />
@@ -760,23 +760,23 @@ export default function GameConfigEditor({ showToast }) {
       {!game && <EmptyState icon={<Gamepad2 />} title="Chưa có trò chơi nào" subtitle="Tạo trò chơi ở mục “Trò chơi” trước khi chỉnh cấu hình." />}
 
       {game && !def && (
-        <div className="note-card p-4 text-sm text-ink/70">
+        <div className="note-card edu-p-4 edu-text-sm edu-text-ink-70">
           Game này chưa gán loại cấu hình. Chọn “Loại game” ở thanh trên để tạo chuỗi JSON riêng cho game.
         </div>
       )}
 
       {game && def && (
-        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_400px] gap-3 items-start">
-          <div className="flex flex-col gap-3">
-            <div className="rounded-2xl p-4 text-white" style={{ background: "linear-gradient(135deg,#6C3BF5,#8B5CF6)" }}>
-              <div className="flex items-center gap-3">
-                <span className="text-4xl leading-none">{def.icon}</span>
+        <div className="edu-grid edu-grid-cols-1 edu-xl-grid-cols-minmax-0-1fr-400px edu-gap-3 edu-items-start">
+          <div className="edu-flex edu-flex-col edu-gap-3">
+            <div className="edu-rounded-2xl edu-p-4 edu-text-white" style={{ background: "linear-gradient(135deg,#6C3BF5,#8B5CF6)" }}>
+              <div className="edu-flex edu-items-center edu-gap-3">
+                <span className="edu-text-4xl edu-leading-none">{def.icon}</span>
                 <div>
-                  <h2 className="font-display text-lg leading-tight">{def.name}</h2>
-                  <p className="text-xs opacity-90">{def.desc}</p>
+                  <h2 className="edu-font-display edu-text-lg edu-leading-tight">{def.name}</h2>
+                  <p className="edu-text-xs edu-opacity-90">{def.desc}</p>
                 </div>
               </div>
-              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] opacity-90 font-mono">
+              <div className="edu-mt-3 edu-flex edu-flex-wrap edu-gap-x-4 edu-gap-y-1 edu-text-11px edu-opacity-90 edu-font-mono">
                 <span>game: {game.name}</span>
                 <span>mã: {game.code || "—"}</span>
                 <span>template: {game.templateId || "—"}</span>
@@ -785,8 +785,8 @@ export default function GameConfigEditor({ showToast }) {
             </div>
 
             {(def.settings || []).length > 0 && (
-              <div className="note-card p-3.5">
-                <h3 className="font-display text-sm text-ink mb-1">Luật chơi</h3>
+              <div className="note-card edu-p-3-5">
+                <h3 className="edu-font-display edu-text-sm edu-text-ink edu-mb-1">Luật chơi</h3>
                 {(def.settings || []).map((s) => (
                   <SettingRow key={s.key} def={s} value={editor.values[s.key]} onChange={(v) => changeValue(s.key, v)} />
                 ))}
@@ -803,12 +803,12 @@ export default function GameConfigEditor({ showToast }) {
             ))}
 
             {issues.length > 0 && (
-              <div className="note-card p-3.5">
-                <h3 className="font-display text-sm text-ink mb-2">Kiểm tra dữ liệu</h3>
-                <ul className="flex flex-col gap-1 text-xs">
+              <div className="note-card edu-p-3-5">
+                <h3 className="edu-font-display edu-text-sm edu-text-ink edu-mb-2">Kiểm tra dữ liệu</h3>
+                <ul className="edu-flex edu-flex-col edu-gap-1 edu-text-xs">
                   {issues.slice(0, 40).map((i, idx) => (
-                    <li key={idx} className={`inline-flex items-start gap-1 ${i.level === "error" ? "text-ticket" : "text-[#B8791A]"}`}>
-                      {i.level === "error" ? <X className="w-3.5 h-3.5 shrink-0 mt-0.5" /> : <span className="font-bold">!</span>} {i.message}
+                    <li key={idx} className={`edu-inline-flex edu-items-start edu-gap-1 ${i.level === "error" ? "edu-text-ticket" : "edu-text-b8791a"}`}>
+                      {i.level === "error" ? <X className="edu-w-3-5 edu-h-3-5 edu-shrink-0 edu-mt-0-5-f8e47d" /> : <span className="edu-font-bold">!</span>} {i.message}
                     </li>
                   ))}
                 </ul>
@@ -816,14 +816,14 @@ export default function GameConfigEditor({ showToast }) {
             )}
           </div>
 
-          <div className="flex flex-col gap-3">
+          <div className="edu-flex edu-flex-col edu-gap-3">
             {previewHtml && (
-              <div className="note-card overflow-hidden">
-                <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-ink/10">
-                  <span className="font-display text-sm text-ink inline-flex items-center gap-1.5">
+              <div className="note-card edu-overflow-hidden">
+                <div className="edu-flex edu-items-center edu-justify-between edu-gap-2 edu-px-3 edu-py-2 edu-border-b edu-border-ink-10">
+                  <span className="edu-font-display edu-text-sm edu-text-ink edu-inline-flex edu-items-center edu-gap-1-5">
                     <IconPlay size={14} /> Xem thử
                   </span>
-                  <button type="button" onClick={postPreviewInit} className="text-[11px] font-bold text-ink/60 hover:text-ticket">
+                  <button type="button" onClick={postPreviewInit} className="edu-text-11px edu-font-bold edu-text-ink-60 edu-hover-text-ticket">
                     Khởi động lại
                   </button>
                 </div>
@@ -833,28 +833,28 @@ export default function GameConfigEditor({ showToast }) {
                   srcDoc={previewHtml}
                   sandbox="allow-scripts"
                   onLoad={postPreviewInit}
-                  className="w-full h-[460px] border-0 bg-paper"
+                  className="edu-w-full edu-h-460px edu-border-0 edu-bg-paper"
                 />
               </div>
             )}
 
-            <div className="note-card p-3">
-              <div className="flex items-center justify-between gap-2 mb-2">
+            <div className="note-card edu-p-3">
+              <div className="edu-flex edu-items-center edu-justify-between edu-gap-2 edu-mb-2">
                 <button
                   type="button"
-                  className="font-display text-sm text-ink inline-flex items-center gap-1.5"
+                  className="edu-font-display edu-text-sm edu-text-ink edu-inline-flex edu-items-center edu-gap-1-5"
                   onClick={() => setShowJson((v) => !v)}
                 >
                   {showJson ? <EyeOff size={14} /> : <Eye size={14} />} JSON của game
                 </button>
-                <div className="flex gap-1.5">
-                  <button type="button" onClick={copyJson} className="w-8 h-8 rounded-lg bg-paper text-ink/60 inline-flex items-center justify-center" title="Sao chép">
+                <div className="edu-flex edu-gap-1-5">
+                  <button type="button" onClick={copyJson} className="edu-w-8 edu-h-8 edu-rounded-lg edu-bg-paper edu-text-ink-60 edu-inline-flex edu-items-center edu-justify-center" title="Sao chép">
                     <Copy size={14} />
                   </button>
-                  <button type="button" onClick={downloadJson} className="w-8 h-8 rounded-lg bg-paper text-ink/60 inline-flex items-center justify-center" title="Tải file">
+                  <button type="button" onClick={downloadJson} className="edu-w-8 edu-h-8 edu-rounded-lg edu-bg-paper edu-text-ink-60 edu-inline-flex edu-items-center edu-justify-center" title="Tải file">
                     <IconDownload size={14} />
                   </button>
-                  <button type="button" onClick={() => fileRef.current?.click()} className="w-8 h-8 rounded-lg bg-paper text-ink/60 inline-flex items-center justify-center" title="Nhập từ file">
+                  <button type="button" onClick={() => fileRef.current?.click()} className="edu-w-8 edu-h-8 edu-rounded-lg edu-bg-paper edu-text-ink-60 edu-inline-flex edu-items-center edu-justify-center" title="Nhập từ file">
                     <IconUpload size={14} />
                   </button>
                 </div>
@@ -863,7 +863,7 @@ export default function GameConfigEditor({ showToast }) {
                 <textarea
                   readOnly
                   value={payload ? JSON.stringify(payload, null, 2) : ""}
-                  className="w-full h-64 font-mono text-[11px] note-card p-2.5 border-ink/10 outline-none resize-y"
+                  className="edu-w-full edu-h-64 edu-font-mono edu-text-11px note-card edu-p-2-5 edu-border-ink-10 edu-outline-none edu-resize-y"
                 />
               )}
             </div>
@@ -872,7 +872,7 @@ export default function GameConfigEditor({ showToast }) {
               ref={fileRef}
               type="file"
               accept=".json,.txt,.js"
-              className="hidden"
+              className="edu-hidden"
               onChange={(e) => {
                 const f = e.target.files?.[0];
                 if (!f) return;

@@ -36,51 +36,51 @@ export default function LoginScreen({ onBack, onLogin, showToast }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#0F172A] flex items-center justify-center px-6 py-10">
-      <div className="w-full max-w-md anim-pop">
-        <div className="rounded-[24px] bg-white p-8 shadow-2xl">
-          <button onClick={onBack} className="text-sm text-[#8A7C63] hover:text-ink transition inline-flex items-center gap-1">← Về trang chủ</button>
-          <div className="text-center mt-2">
-            <div className="mb-3 flex justify-center">
-              <span className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#3B82F6] to-[#8B5CF6] text-white flex items-center justify-center">
-                <ShieldCheck className="w-8 h-8" />
+    <div className="edu-min-h-screen edu-bg-0f172a edu-flex edu-items-center edu-justify-center edu-px-6 edu-py-10">
+      <div className="edu-w-full edu-max-w-md anim-pop">
+        <div className="edu-rounded-24px edu-bg-white edu-p-8 edu-shadow-2xl">
+          <button onClick={onBack} className="edu-text-sm edu-text-8a7c63 edu-hover-text-ink edu-transition edu-inline-flex edu-items-center edu-gap-1">← Về trang chủ</button>
+          <div className="edu-text-center edu-mt-2-2c9310">
+            <div className="edu-mb-3 edu-flex edu-justify-center">
+              <span className="edu-w-14 edu-h-14 edu-rounded-2xl edu-bg-gradient-to-br edu-from-3b82f6 edu-to-8b5cf6 edu-text-white edu-flex edu-items-center edu-justify-center">
+                <ShieldCheck className="edu-w-8 edu-h-8" />
               </span>
             </div>
-            <h1 className="font-display text-2xl text-ink">Đăng nhập quản trị</h1>
-            <p className="text-sm text-[#8A7C63] mt-1">Dành cho quản trị viên và giáo viên</p>
+            <h1 className="edu-font-display edu-text-2xl edu-text-ink">Đăng nhập quản trị</h1>
+            <p className="edu-text-sm edu-text-8a7c63 edu-mt-1-cc2c9a">Dành cho quản trị viên và giáo viên</p>
           </div>
-          <form onSubmit={submit} className="mt-6 space-y-4">
+          <form onSubmit={submit} className="edu-mt-6 edu-space-y-4">
             <div>
-              <label className="text-xs font-mono uppercase text-[#8A7C63]">Tên đăng nhập</label>
+              <label className="edu-text-xs edu-font-mono edu-uppercase edu-text-8a7c63">Tên đăng nhập</label>
               <input value={username} onChange={e => { setUsername(e.target.value); setError(null); }}
-                className="w-full note-card px-4 py-3 mt-1 border-ink/10 focus:border-ticket" autoComplete="username" autoFocus />
+                className="edu-w-full note-card edu-px-4 edu-py-3 edu-mt-1-cc2c9a edu-border-ink-10 edu-focus-border-ticket" autoComplete="username" autoFocus />
             </div>
             <div>
-              <label className="text-xs font-mono uppercase text-[#8A7C63]">Mật khẩu</label>
+              <label className="edu-text-xs edu-font-mono edu-uppercase edu-text-8a7c63">Mật khẩu</label>
               <PasswordInput value={password} onChange={e => { setPassword(e.target.value); setError(null); }} autoComplete="current-password" />
             </div>
             {needs2fa && (
               <div>
-                <label className="text-xs font-mono uppercase text-[#8A7C63]">Mã xác thực 2 lớp / mã khôi phục</label>
+                <label className="edu-text-xs edu-font-mono edu-uppercase edu-text-8a7c63">Mã xác thực 2 lớp / mã khôi phục</label>
                 <input
                   value={totpCode}
                   onChange={e => { setTotpCode(e.target.value); setError(null); }}
-                  className="w-full note-card px-4 py-3 mt-1 border-ink/10 focus:border-ticket tracking-widest"
+                  className="edu-w-full note-card edu-px-4 edu-py-3 edu-mt-1-cc2c9a edu-border-ink-10 edu-focus-border-ticket edu-tracking-widest"
                   autoComplete="one-time-code"
                   inputMode="numeric"
                   placeholder="123456"
                   autoFocus
                 />
-                <p className="mt-1 text-xs text-[#8A7C63]">Mở ứng dụng Authenticator để lấy mã 6 số hiện tại, hoặc nhập một mã khôi phục chưa dùng.</p>
+                <p className="edu-mt-1-cc2c9a edu-text-xs edu-text-8a7c63">Mở ứng dụng Authenticator để lấy mã 6 số hiện tại, hoặc nhập một mã khôi phục chưa dùng.</p>
               </div>
             )}
-            {error && <p className="text-ticket text-sm">{error}</p>}
-            <PrimaryButton type="submit" className="w-full" disabled={loading}>{loading ? "Đang đăng nhập..." : needs2fa ? "Xác nhận mã và vào quản trị →" : "Vào trang quản trị →"}</PrimaryButton>
+            {error && <p className="edu-text-ticket edu-text-sm">{error}</p>}
+            <PrimaryButton type="submit" className="edu-w-full" disabled={loading}>{loading ? "Đang đăng nhập..." : needs2fa ? "Xác nhận mã và vào quản trị →" : "Vào trang quản trị →"}</PrimaryButton>
           </form>
-          <div className="mt-3 text-center"><ForgotPasswordLink identifier={username} /></div>
-          <div className="mt-5 pt-4 border-t border-ink/10 flex items-center justify-between text-sm">
-            <button onClick={() => navigate("/")} className="text-teal font-semibold hover:underline">Học sinh đăng nhập</button>
-            <button onClick={() => navigate("/parent")} className="text-teal font-semibold hover:underline">Phụ huynh đăng nhập</button>
+          <div className="edu-mt-3 edu-text-center"><ForgotPasswordLink identifier={username} /></div>
+          <div className="edu-mt-5 edu-pt-4 edu-border-t edu-border-ink-10 edu-flex edu-items-center edu-justify-between edu-text-sm">
+            <button onClick={() => navigate("/")} className="edu-text-teal edu-font-semibold edu-hover-underline">Học sinh đăng nhập</button>
+            <button onClick={() => navigate("/parent")} className="edu-text-teal edu-font-semibold edu-hover-underline">Phụ huynh đăng nhập</button>
           </div>
         </div>
       </div>

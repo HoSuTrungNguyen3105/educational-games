@@ -152,7 +152,7 @@ function WordThumb({ t }) {
   return (
     <div className={`tpl-thumb tpl-thumb-word tpl-thumb-${layout}`} style={style}>
       <div className="tpl-thumb-paper">
-        <span className="tpl-thumb-page-badge"><FileText className="w-3 h-3" /> {t.pageCount} trang</span>
+        <span className="tpl-thumb-page-badge"><FileText className="edu-w-3 edu-h-3" /> {t.pageCount} trang</span>
         {body}
       </div>
     </div>
@@ -338,7 +338,7 @@ function PptThumb({ t }) {
 
   return (
     <div className={`tpl-thumb tpl-thumb-ppt tpl-thumb-${layout}`} style={style}>
-      <span className="tpl-thumb-slide-badge"><Presentation className="w-3 h-3" /> {t.slideCount} slide · 16:9</span>
+      <span className="tpl-thumb-slide-badge"><Presentation className="edu-w-3 edu-h-3" /> {t.slideCount} slide · 16:9</span>
       {body}
     </div>
   );

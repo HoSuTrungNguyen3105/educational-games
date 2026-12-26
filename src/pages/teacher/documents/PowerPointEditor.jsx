@@ -51,7 +51,7 @@ function EditableText({ value, onChange, placeholder, style, className, multilin
         onChange={(e) => setEditValue(e.target.value)}
         onBlur={handleSave}
         onKeyDown={handleKeyDown}
-        className={`${className} bg-white border border-blue-500 outline-none px-2 py-1 resize-none`}
+        className={`${className} edu-bg-white edu-border edu-border-blue-500 edu-outline-none edu-px-2 edu-py-1 edu-resize-none`}
         style={{ ...style, minHeight: '60px', boxSizing: 'border-box' }}
         placeholder={placeholder}
         spellCheck={false}
@@ -64,7 +64,7 @@ function EditableText({ value, onChange, placeholder, style, className, multilin
         onChange={(e) => setEditValue(e.target.value)}
         onBlur={handleSave}
         onKeyDown={handleKeyDown}
-        className={`${className} bg-white border border-blue-500 outline-none px-2 py-1`}
+        className={`${className} edu-bg-white edu-border edu-border-blue-500 edu-outline-none edu-px-2 edu-py-1`}
         style={style}
         placeholder={placeholder}
         spellCheck={false}
@@ -74,7 +74,7 @@ function EditableText({ value, onChange, placeholder, style, className, multilin
 
   return (
     <span
-      className={`${className} cursor-text hover:bg-blue-50 hover:outline hover:outline-1 hover:outline-blue-300 rounded px-1 py-0.5 transition-all`}
+      className={`${className} edu-cursor-text edu-hover-bg-blue-50 edu-hover-outline edu-hover-outline-1 edu-hover-outline-blue-300 edu-rounded edu-px-1 edu-py-0-5 edu-transition-all`}
       style={style}
       onClick={() => setIsEditing(true)}
       title="Nhấp để chỉnh sửa"
@@ -115,33 +115,33 @@ function EditableBulletList({ items, onChange, placeholder, markerColor, style }
   };
 
   return (
-    <ul className="space-y-2" style={style}>
+    <ul className="edu-space-y-2" style={style}>
       {editItems.map((item, i) => (
-        <li key={i} className="flex items-start gap-2.5 group">
-          <span className="mt-[10px] h-1.5 w-1.5 shrink-0" style={{ background: markerColor }} />
+        <li key={i} className="edu-flex edu-items-start edu-gap-2-5 edu-group">
+          <span className="edu-mt-10px edu-h-1-5 edu-w-1-5 edu-shrink-0" style={{ background: markerColor }} />
           <EditableText
             value={item}
             onChange={(v) => updateItem(i, v)}
             placeholder={`${placeholder} ${i + 1}`}
             multiline={true}
-            className="flex-1 text-[20px] leading-relaxed font-body"
+            className="edu-flex-1 edu-text-20px edu-leading-relaxed edu-font-body"
           />
           <button
             type="button"
-            className="opacity-0 group-hover:opacity-100 text-red-500 hover:text-red-700 p-1 ml-2"
+            className="edu-opacity-0 edu-group-hover-opacity-100 edu-text-red-500 edu-hover-text-red-700 edu-p-1 edu-ml-2"
             onClick={() => removeItem(i)}
             title="Xóa mục này"
           >
-            <Trash2 className="w-4 h-4" />
+            <Trash2 className="edu-w-4 edu-h-4" />
           </button>
         </li>
       ))}
       <button
         type="button"
-        className="flex items-center gap-2 mt-2 px-3 py-2 text-sm border border-dashed border-gray-300 rounded hover:border-gray-400 hover:bg-gray-50"
+        className="edu-flex edu-items-center edu-gap-2 edu-mt-2-2c9310 edu-px-3 edu-py-2 edu-text-sm edu-border edu-border-dashed edu-border-gray-300 edu-rounded edu-hover-border-gray-400 edu-hover-bg-gray-50"
         onClick={addItem}
       >
-        <Plus className="w-4 h-4" /> Thêm mục
+        <Plus className="edu-w-4 edu-h-4" /> Thêm mục
       </button>
     </ul>
   );
@@ -150,8 +150,8 @@ function EditableBulletList({ items, onChange, placeholder, markerColor, style }
 /** Editable two-column list */
 function EditableTwoColumn({ left, right, onLeftChange, onRightChange, markerColorLeft, markerColorRight }) {
   return (
-    <div className="grid grid-cols-2 gap-8">
-      <div className="p-4" style={{ background: "#f8fafc", borderTop: `3px solid ${markerColorLeft}` }}>
+    <div className="edu-grid edu-grid-cols-2 edu-gap-8">
+      <div className="edu-p-4" style={{ background: "#f8fafc", borderTop: `3px solid ${markerColorLeft}` }}>
         <EditableBulletList
           items={left}
           onChange={onLeftChange}
@@ -159,7 +159,7 @@ function EditableTwoColumn({ left, right, onLeftChange, onRightChange, markerCol
           markerColor={markerColorLeft}
         />
       </div>
-      <div className="p-4" style={{ background: "#f8fafc", borderTop: `3px solid ${markerColorRight}` }}>
+      <div className="edu-p-4" style={{ background: "#f8fafc", borderTop: `3px solid ${markerColorRight}` }}>
         <EditableBulletList
           items={right}
           onChange={onRightChange}
@@ -212,8 +212,8 @@ function EditableTable({ rows, onChange, style }) {
   };
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse font-body text-[18px]">
+    <div className="edu-overflow-x-auto">
+      <table className="edu-w-full edu-border-collapse edu-font-body edu-text-18px">
         <tbody>
           {editRows.map((row, ri) => (
             <tr key={ri}>
@@ -239,15 +239,15 @@ function EditableTable({ rows, onChange, style }) {
                 </td>
               ))}
               <td style={{ border: 'none', padding: '0 8px', width: '40px' }}>
-                <button onClick={() => removeRow(ri)} className="text-red-500 hover:text-red-700 p-1" title="Xóa hàng"><Trash2 className="w-4 h-4" /></button>
+                <button onClick={() => removeRow(ri)} className="edu-text-red-500 edu-hover-text-red-700 edu-p-1" title="Xóa hàng"><Trash2 className="edu-w-4 edu-h-4" /></button>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
-      <div className="flex gap-2 mt-2">
-        <button onClick={addRow} className="px-3 py-1.5 text-sm border rounded hover:bg-gray-50"><Plus className="w-4 h-4 inline mr-1" /> Thêm hàng</button>
-        <button onClick={addCol} className="px-3 py-1.5 text-sm border rounded hover:bg-gray-50"><Plus className="w-4 h-4 inline mr-1" /> Thêm cột</button>
+      <div className="edu-flex edu-gap-2 edu-mt-2-2c9310">
+        <button onClick={addRow} className="edu-px-3 edu-py-1-5 edu-text-sm edu-border edu-rounded edu-hover-bg-gray-50"><Plus className="edu-w-4 edu-h-4 edu-inline edu-mr-1" /> Thêm hàng</button>
+        <button onClick={addCol} className="edu-px-3 edu-py-1-5 edu-text-sm edu-border edu-rounded edu-hover-bg-gray-50"><Plus className="edu-w-4 edu-h-4 edu-inline edu-mr-1" /> Thêm cột</button>
       </div>
     </div>
   );
@@ -291,9 +291,9 @@ function ImageInput({ src, onChange, alt, onAltChange, style }) {
       )}
       {!src && (
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', background: '#f3f4f6', border: '2px dashed #d1d5db', borderRadius: '8px', color: '#9ca3af', gap: '8px' }}>
-          <ImageIcon className="w-10 h-10" />
+          <ImageIcon className="edu-w-10 edu-h-10" />
           <span>Chưa có hình ảnh</span>
-          <button type="button" onClick={() => setPickerOpen(true)} className="px-3 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700">Chọn ảnh</button>
+          <button type="button" onClick={() => setPickerOpen(true)} className="edu-px-3 edu-py-1 edu-text-xs edu-bg-blue-600 edu-text-white edu-rounded edu-hover-bg-blue-700">Chọn ảnh</button>
           <span style={{ fontSize: '11px' }}>Thư viện ảnh · dán link · tải lên</span>
         </div>
       )}
@@ -304,12 +304,12 @@ function ImageInput({ src, onChange, alt, onAltChange, style }) {
             value={alt || ""}
             onChange={(e) => onAltChange(e.target.value)}
             placeholder="Chú thích ảnh (alt)"
-            className="mt-2 px-2 py-1 text-sm border rounded w-full max-w-xs"
+            className="edu-mt-2-2c9310 edu-px-2 edu-py-1 edu-text-sm edu-border edu-rounded edu-w-full edu-max-w-xs"
             style={{ marginLeft: 'auto', marginRight: 'auto', display: 'block' }}
           />
-          <div className="flex gap-2 justify-center mt-2">
-            <button type="button" onClick={() => setPickerOpen(true)} className="px-3 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700">Đổi ảnh</button>
-            <button type="button" onClick={() => onChange("")} className="px-3 py-1 text-xs border rounded hover:bg-gray-50">Xoá ảnh</button>
+          <div className="edu-flex edu-gap-2 edu-justify-center edu-mt-2-2c9310">
+            <button type="button" onClick={() => setPickerOpen(true)} className="edu-px-3 edu-py-1 edu-text-xs edu-bg-blue-600 edu-text-white edu-rounded edu-hover-bg-blue-700">Đổi ảnh</button>
+            <button type="button" onClick={() => onChange("")} className="edu-px-3 edu-py-1 edu-text-xs edu-border edu-rounded edu-hover-bg-gray-50">Xoá ảnh</button>
           </div>
         </>
       )}
@@ -322,7 +322,7 @@ function ImageInput({ src, onChange, alt, onAltChange, style }) {
 function SlideEditor({ slide, ratio, theme, onUpdate }) {
   if (!slide) {
     return (
-      <div className="flex items-center justify-center h-full p-8 text-gray-400">
+      <div className="edu-flex edu-items-center edu-justify-center edu-h-full edu-p-8 edu-text-gray-400">
         Chưa có slide nào — bấm "Thêm slide" để bắt đầu
       </div>
     );
@@ -338,8 +338,8 @@ function SlideEditor({ slide, ratio, theme, onUpdate }) {
     color: t.ink,
     fontFamily: font,
   };
-  const shell = "border border-[#d1d5db] shadow-[0_1px_4px_rgba(0,0,0,.12)] overflow-hidden relative";
-  const accentBar = <span className="absolute left-0 top-0 h-1.5 w-full" style={{ background: t.accent }} />;
+  const shell = "edu-border edu-border-d1d5db edu-shadow-0-1px-4px-rgba-0-0-0-12 edu-overflow-hidden edu-relative";
+  const accentBar = <span className="edu-absolute edu-left-0 edu-top-0 edu-h-1-5 edu-w-full" style={{ background: t.accent }} />;
 
   const handleTitleChange = (newTitle) => onUpdate({ ...slide, title: newTitle });
   const handleSubtitleChange = (newSubtitle) => onUpdate({ ...slide, subtitle: newSubtitle });
@@ -354,33 +354,33 @@ function SlideEditor({ slide, ratio, theme, onUpdate }) {
   switch (slide.type) {
     case "title":
       return (
-        <div style={{ ...style, background: t.heroBg, color: t.heroText }} className={`${shell} justify-center px-16`}>
-          <span className="absolute left-0 top-0 h-1.5 w-full" style={{ background: t.accent2 }} />
-          <span className="absolute left-16 top-12 text-[13px] font-bold tracking-[0.16em] uppercase" style={{ color: t.heroText, opacity: 0.8 }}>
+        <div style={{ ...style, background: t.heroBg, color: t.heroText }} className={`${shell} edu-justify-center edu-px-16`}>
+          <span className="edu-absolute edu-left-0 edu-top-0 edu-h-1-5 edu-w-full" style={{ background: t.accent2 }} />
+          <span className="edu-absolute edu-left-16 edu-top-12-8f1640 edu-text-13px edu-font-bold edu-tracking-0-16em edu-uppercase" style={{ color: t.heroText, opacity: 0.8 }}>
             EduPlay · Bài giảng
           </span>
-          <h1 className="relative text-[44px] leading-tight font-bold" style={{ color: t.heroText, fontFamily: displayFont }}>
-            <EditableText value={slide.title} onChange={handleTitleChange} placeholder="Tiêu đề slide" className="inline-block" style={{fontFamily: displayFont}} />
+          <h1 className="edu-relative edu-text-44px edu-leading-tight edu-font-bold" style={{ color: t.heroText, fontFamily: displayFont }}>
+            <EditableText value={slide.title} onChange={handleTitleChange} placeholder="Tiêu đề slide" className="edu-inline-block" style={{fontFamily: displayFont}} />
           </h1>
           {slide.subtitle && (
-            <p className="relative text-[22px] mt-4" style={{ color: t.heroText, opacity: 0.82 }}>
-              <EditableText value={slide.subtitle} onChange={handleSubtitleChange} placeholder="Phụ đề" className="inline-block" />
+            <p className="edu-relative edu-text-22px edu-mt-4" style={{ color: t.heroText, opacity: 0.82 }}>
+              <EditableText value={slide.subtitle} onChange={handleSubtitleChange} placeholder="Phụ đề" className="edu-inline-block" />
             </p>
           )}
-          <span className="absolute right-16 bottom-10 h-1 w-24" style={{ background: t.accent2 }} />
+          <span className="edu-absolute edu-right-16-0a0fcd edu-bottom-10 edu-h-1 edu-w-24" style={{ background: t.accent2 }} />
         </div>
       );
 
     case "image":
       return (
-        <div style={style} className={`${shell} px-12 py-9`}>
+        <div style={style} className={`${shell} edu-px-12 edu-py-9`}>
           {accentBar}
           {slide.title && (
-            <h2 style={{ color: t.accent, fontFamily: displayFont }} className="text-[30px] leading-tight mb-4">
-              <EditableText value={slide.title} onChange={handleTitleChange} placeholder="Tiêu đề ảnh" className="inline-block" />
+            <h2 style={{ color: t.accent, fontFamily: displayFont }} className="edu-text-30px edu-leading-tight edu-mb-4">
+              <EditableText value={slide.title} onChange={handleTitleChange} placeholder="Tiêu đề ảnh" className="edu-inline-block" />
             </h2>
           )}
-          <div className="flex-1 grid place-items-center">
+          <div className="edu-flex-1 edu-grid edu-place-items-center">
             <ImageInput
               src={slide.src}
               onChange={handleSrcChange}
@@ -390,8 +390,8 @@ function SlideEditor({ slide, ratio, theme, onUpdate }) {
             />
           </div>
           {slide.caption && (
-            <p className="font-body text-center mt-3 text-[15px]" style={{ color: t.muted }}>
-              <EditableText value={slide.caption} onChange={handleCaptionChange} placeholder="Chú thích ảnh" className="inline-block" />
+            <p className="edu-font-body edu-text-center edu-mt-3 edu-text-15px" style={{ color: t.muted }}>
+              <EditableText value={slide.caption} onChange={handleCaptionChange} placeholder="Chú thích ảnh" className="edu-inline-block" />
             </p>
           )}
         </div>
@@ -399,11 +399,11 @@ function SlideEditor({ slide, ratio, theme, onUpdate }) {
 
     case "two-column":
       return (
-        <div style={style} className={`${shell} px-12 py-9`}>
+        <div style={style} className={`${shell} edu-px-12 edu-py-9`}>
           {accentBar}
           {slide.title && (
-            <h2 style={{ color: t.accent, fontFamily: displayFont }} className="text-[30px] leading-tight mb-4">
-              <EditableText value={slide.title} onChange={handleTitleChange} placeholder="Tiêu đề" className="inline-block" />
+            <h2 style={{ color: t.accent, fontFamily: displayFont }} className="edu-text-30px edu-leading-tight edu-mb-4">
+              <EditableText value={slide.title} onChange={handleTitleChange} placeholder="Tiêu đề" className="edu-inline-block" />
             </h2>
           )}
           <EditableTwoColumn
@@ -419,11 +419,11 @@ function SlideEditor({ slide, ratio, theme, onUpdate }) {
 
     case "table":
       return (
-        <div style={style} className={`${shell} px-12 py-9`}>
+        <div style={style} className={`${shell} edu-px-12 edu-py-9`}>
           {accentBar}
           {slide.title && (
-            <h2 style={{ color: t.accent, fontFamily: displayFont }} className="text-[30px] leading-tight mb-4">
-              <EditableText value={slide.title} onChange={handleTitleChange} placeholder="Tiêu đề bảng" className="inline-block" />
+            <h2 style={{ color: t.accent, fontFamily: displayFont }} className="edu-text-30px edu-leading-tight edu-mb-4">
+              <EditableText value={slide.title} onChange={handleTitleChange} placeholder="Tiêu đề bảng" className="edu-inline-block" />
             </h2>
           )}
           <EditableTable rows={slide.rows || [["", ""]]} onChange={handleRowsChange} />
@@ -432,11 +432,11 @@ function SlideEditor({ slide, ratio, theme, onUpdate }) {
 
     case "summary":
       return (
-        <div style={{ ...style, background: t.soft }} className={`${shell} px-12 py-9`}>
-          <span className="absolute left-0 top-0 h-full w-1.5" style={{ background: t.accent }} />
+        <div style={{ ...style, background: t.soft }} className={`${shell} edu-px-12 edu-py-9`}>
+          <span className="edu-absolute edu-left-0 edu-top-0 edu-h-full edu-w-1-5" style={{ background: t.accent }} />
           {slide.title && (
-            <h2 style={{ color: t.accent, fontFamily: displayFont }} className="text-[30px] leading-tight mb-4">
-              <EditableText value={slide.title} onChange={handleTitleChange} placeholder="Tiêu đề" className="inline-block" />
+            <h2 style={{ color: t.accent, fontFamily: displayFont }} className="edu-text-30px edu-leading-tight edu-mb-4">
+              <EditableText value={slide.title} onChange={handleTitleChange} placeholder="Tiêu đề" className="edu-inline-block" />
             </h2>
           )}
           <EditableBulletList
@@ -450,11 +450,11 @@ function SlideEditor({ slide, ratio, theme, onUpdate }) {
 
     default: // content
       return (
-        <div style={style} className={`${shell} px-12 py-9`}>
+        <div style={style} className={`${shell} edu-px-12 edu-py-9`}>
           {accentBar}
           {slide.title && (
-            <h2 style={{ color: t.accent, fontFamily: displayFont }} className="text-[30px] leading-tight mb-4">
-              <EditableText value={slide.title} onChange={handleTitleChange} placeholder="Tiêu đề" className="inline-block" />
+            <h2 style={{ color: t.accent, fontFamily: displayFont }} className="edu-text-30px edu-leading-tight edu-mb-4">
+              <EditableText value={slide.title} onChange={handleTitleChange} placeholder="Tiêu đề" className="edu-inline-block" />
             </h2>
           )}
           <EditableBulletList
@@ -529,49 +529,49 @@ export default function PowerPointEditor({
   const t = { ...DEFAULT_PPT_THEME, ...(theme || {}) };
 
   return (
-    <div className="h-full flex flex-col bg-[#ece7db]">
+    <div className="edu-h-full edu-flex edu-flex-col edu-bg-ece7db">
       {/* Top toolbar */}
-      <div className="flex items-center gap-2 px-3 py-1.5 bg-white border-b border-ink/10 flex-wrap">
-        <div className="flex items-center gap-1 mr-3">
-          <span className="font-body text-xs font-semibold text-ink/60">Kiểu xem:</span>
-          <div className="flex gap-1 p-0.5 rounded-full bg-ink/5" role="tablist">
+      <div className="edu-flex edu-items-center edu-gap-2 edu-px-3 edu-py-1-5 edu-bg-white edu-border-b edu-border-ink-10 edu-flex-wrap">
+        <div className="edu-flex edu-items-center edu-gap-1 edu-mr-3">
+          <span className="edu-font-body edu-text-xs edu-font-semibold edu-text-ink-60">Kiểu xem:</span>
+          <div className="edu-flex edu-gap-1 edu-p-0-5 edu-rounded-full edu-bg-ink-5" role="tablist">
             <button type="button" role="tab" aria-selected={viewMode === "single"}
-              className={`px-3 py-1 rounded-full text-xs font-body font-semibold transition ${viewMode === "single" ? "bg-white text-ink shadow" : "text-ink/50 hover:text-ink"}`}
+              className={`edu-px-3 edu-py-1 edu-rounded-full edu-text-xs edu-font-body edu-font-semibold edu-transition ${viewMode === "single" ? "edu-bg-white edu-text-ink edu-shadow" : "edu-text-ink-50 edu-hover-text-ink"}`}
               onClick={() => setViewMode("single")}>
               Từng slide
             </button>
             <button type="button" role="tab" aria-selected={viewMode === "scroll"}
-              className={`px-3 py-1 rounded-full text-xs font-body font-semibold transition ${viewMode === "scroll" ? "bg-white text-ink shadow" : "text-ink/50 hover:text-ink"}`}
+              className={`edu-px-3 edu-py-1 edu-rounded-full edu-text-xs edu-font-body edu-font-semibold edu-transition ${viewMode === "scroll" ? "edu-bg-white edu-text-ink edu-shadow" : "edu-text-ink-50 edu-hover-text-ink"}`}
               onClick={() => setViewMode("scroll")}>
               Cuộn xuống
             </button>
           </div>
         </div>
 
-        <div className="flex-1 flex items-center justify-center gap-2">
-          <span className="text-sm text-gray-600">
+        <div className="edu-flex-1 edu-flex edu-items-center edu-justify-center edu-gap-2">
+          <span className="edu-text-sm edu-text-gray-600">
             Slide {safeIndex + 1} / {slides.length}
           </span>
           <button
             type="button"
             disabled={safeIndex <= 0}
             onClick={() => onIndexChange?.(Math.max(0, safeIndex - 1))}
-            className="p-1.5 rounded hover:bg-gray-100 disabled:opacity-30"
+            className="edu-p-1-5 edu-rounded edu-hover-bg-gray-100 edu-disabled-opacity-30"
           >
-            <ChevronLeft className="w-5 h-5" />
+            <ChevronLeft className="edu-w-5 edu-h-5" />
           </button>
           <button
             type="button"
             disabled={safeIndex >= slides.length - 1}
             onClick={() => onIndexChange?.(Math.min(slides.length - 1, safeIndex + 1))}
-            className="p-1.5 rounded hover:bg-gray-100 disabled:opacity-30"
+            className="edu-p-1-5 edu-rounded edu-hover-bg-gray-100 edu-disabled-opacity-30"
           >
-            <ChevronRight className="w-5 h-5" />
+            <ChevronRight className="edu-w-5 edu-h-5" />
           </button>
         </div>
 
-        <div className="flex items-center gap-1 ml-3">
-          <select value={ratio} onChange={(e) => onRatioChange?.(e.target.value)} className="px-2 py-1 text-sm border rounded text-xs" style={{minWidth: '60px'}}>
+        <div className="edu-flex edu-items-center edu-gap-1 edu-ml-3">
+          <select value={ratio} onChange={(e) => onRatioChange?.(e.target.value)} className="edu-px-2 edu-py-1 edu-text-sm edu-border edu-rounded edu-text-xs" style={{minWidth: '60px'}}>
             <option value="16:9">16:9</option>
             <option value="4:3">4:3</option>
           </select>
@@ -579,14 +579,14 @@ export default function PowerPointEditor({
       </div>
 
       {/* Main editing area */}
-      <div ref={stageRef} className="flex-1 overflow-auto p-4">
+      <div ref={stageRef} className="edu-flex-1 edu-overflow-auto edu-p-4">
         {viewMode === "scroll" ? (
-          <div className="flex flex-col items-center gap-7 pt-6">
+          <div className="edu-flex edu-flex-col edu-items-center edu-gap-7 edu-pt-6">
             {slides.length ? slides.map((s, i) => (
               <div key={i}
                 onClick={() => onIndexChange?.(i)}
                 title={`Slide ${i + 1}: ${s.title || s.type}`}
-                className={`relative shrink-0 cursor-pointer ${slidePulse && i === safeIndex ? "docstudio-slide-stage is-reveal-pulse" : ""}`}
+                className={`edu-relative edu-shrink-0 edu-cursor-pointer ${slidePulse && i === safeIndex ? "docstudio-slide-stage is-reveal-pulse" : ""}`}
                 style={{
                   width: Math.round(SLIDE_W * effZoom), height: Math.round(stageH * effZoom),
                   boxShadow: i === safeIndex ? `0 0 0 3px ${t.accent}` : "0 0 0 3px transparent",
@@ -595,7 +595,7 @@ export default function PowerPointEditor({
                 <div style={{ transform: `scale(${effZoom})`, transformOrigin: "top left", width: SLIDE_W, pointerEvents: "none" }}>
                   <SlideView slide={s} ratio={ratio} theme={theme} />
                 </div>
-                <span className="absolute -top-6 left-0 font-body text-xs font-semibold text-ink/50">Slide {i + 1}</span>
+                <span className="edu-absolute edu-top-6 edu-left-0 edu-font-body edu-text-xs edu-font-semibold edu-text-ink-50">Slide {i + 1}</span>
               </div>
             )) : (
               <div style={{ width: Math.round(SLIDE_W * effZoom), height: Math.round(stageH * effZoom) }}>
@@ -606,7 +606,7 @@ export default function PowerPointEditor({
             )}
           </div>
         ) : (
-          <div className={`mx-auto docstudio-slide-stage ${slidePulse ? "is-reveal-pulse" : ""}`} style={{ width: Math.round(SLIDE_W * effZoom), height: Math.round(stageH * effZoom) }}>
+          <div className={`edu-mx-auto docstudio-slide-stage ${slidePulse ? "is-reveal-pulse" : ""}`} style={{ width: Math.round(SLIDE_W * effZoom), height: Math.round(stageH * effZoom) }}>
             <div style={{ transform: `scale(${effZoom})`, transformOrigin: "top left", width: SLIDE_W }}>
               <SlideEditor
                 slide={slide}
@@ -625,47 +625,47 @@ export default function PowerPointEditor({
       </div>
 
       {/* Bottom slide navigator & operations */}
-      <div className="border-t border-ink/10 bg-white px-3 py-2 flex flex-col gap-2">
+      <div className="edu-border-t edu-border-ink-10 edu-bg-white edu-px-3 edu-py-2 edu-flex edu-flex-col edu-gap-2">
         {editable && (
-          <div className="flex flex-wrap items-center gap-1.5" aria-label="Thao tác slide">
-            <span className="font-body text-xs font-semibold text-ink/60 mr-0.5">Thêm slide:</span>
+          <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-1-5" aria-label="Thao tác slide">
+            <span className="edu-font-body edu-text-xs edu-font-semibold edu-text-ink-60 edu-mr-0-5">Thêm slide:</span>
             <select value={newSlideType} onChange={(e) => setNewSlideType(e.target.value)}
-              className="px-2 py-1.5 text-xs border border-ink/10 bg-white font-body rounded" aria-label="Loại slide mới" style={{minWidth: '160px'}}>
+              className="edu-px-2 edu-py-1-5 edu-text-xs edu-border edu-border-ink-10 edu-bg-white edu-font-body edu-rounded" aria-label="Loại slide mới" style={{minWidth: '160px'}}>
               {SLIDE_TYPE_OPTIONS.map((o) => <option key={o.type} value={o.type}>{o.label}</option>)}
             </select>
-            <button type="button" className="px-2.5 py-1.5 rounded-full text-xs font-semibold border border-ink/15 bg-white hover:bg-ink/5" onClick={() => handleSlideOp("add", newSlideType)}>
-              <Plus className="w-3.5 h-3.5" /> Thêm
+            <button type="button" className="edu-px-2-5 edu-py-1-5 edu-rounded-full edu-text-xs edu-font-semibold edu-border edu-border-ink-15 edu-bg-white edu-hover-bg-ink-5" onClick={() => handleSlideOp("add", newSlideType)}>
+              <Plus className="edu-w-3-5 edu-h-3-5" /> Thêm
             </button>
-            <button type="button" className="px-2.5 py-1.5 rounded-full text-xs font-semibold border border-ink/15 bg-white hover:bg-ink/5" disabled={!slides.length}
+            <button type="button" className="edu-px-2-5 edu-py-1-5 edu-rounded-full edu-text-xs edu-font-semibold edu-border edu-border-ink-15 edu-bg-white edu-hover-bg-ink-5" disabled={!slides.length}
               onClick={() => handleSlideOp("duplicate")} title="Nhân bản slide hiện tại">
-              <DuplicateIcon className="w-3.5 h-3.5" /> Nhân bản
+              <DuplicateIcon className="edu-w-3-5 edu-h-3-5" /> Nhân bản
             </button>
-            <button type="button" className="px-2.5 py-1.5 rounded-full text-xs font-semibold border border-ink/15 bg-white hover:bg-ink/5" disabled={safeIndex <= 0}
+            <button type="button" className="edu-px-2-5 edu-py-1-5 edu-rounded-full edu-text-xs edu-font-semibold edu-border edu-border-ink-15 edu-bg-white edu-hover-bg-ink-5" disabled={safeIndex <= 0}
               onClick={() => handleSlideOp("move", -1)} title="Di chuyển slide lên trước">
-              <ArrowUp className="w-3.5 h-3.5" /> Lên
+              <ArrowUp className="edu-w-3-5 edu-h-3-5" /> Lên
             </button>
-            <button type="button" className="px-2.5 py-1.5 rounded-full text-xs font-semibold border border-ink/15 bg-white hover:bg-ink/5" disabled={safeIndex >= slides.length - 1}
+            <button type="button" className="edu-px-2-5 edu-py-1-5 edu-rounded-full edu-text-xs edu-font-semibold edu-border edu-border-ink-15 edu-bg-white edu-hover-bg-ink-5" disabled={safeIndex >= slides.length - 1}
               onClick={() => handleSlideOp("move", 1)} title="Di chuyển slide xuống sau">
-              <ArrowDown className="w-3.5 h-3.5" /> Xuống
+              <ArrowDown className="edu-w-3-5 edu-h-3-5" /> Xuống
             </button>
-            <button type="button" className="px-2.5 py-1.5 rounded-full text-xs font-semibold border border-red-200 bg-red-50 text-red-700 hover:bg-red-100" disabled={slides.length <= 1}
+            <button type="button" className="edu-px-2-5 edu-py-1-5 edu-rounded-full edu-text-xs edu-font-semibold edu-border edu-border-red-200 edu-bg-red-50 edu-text-red-700 edu-hover-bg-red-100" disabled={slides.length <= 1}
               onClick={() => handleSlideOp("delete")}
               title={slides.length <= 1 ? "Không xoá được slide cuối cùng" : "Xoá slide hiện tại"}>
-              <Trash2 className="w-3.5 h-3.5" /> Xoá
+              <Trash2 className="edu-w-3-5 edu-h-3-5" /> Xoá
             </button>
           </div>
         )}
-        <div className="flex items-center gap-3">
+        <div className="edu-flex edu-items-center edu-gap-3">
           <button type="button" aria-label="Slide trước" disabled={safeIndex <= 0}
             onClick={() => onIndexChange?.(Math.max(0, safeIndex - 1))}
-            className="p-1.5 rounded-full hover:bg-ink/5 disabled:opacity-30"><ChevronLeft className="w-5 h-5" /></button>
-          <span className="font-body text-sm text-ink/70 whitespace-nowrap">
+            className="edu-p-1-5 edu-rounded-full edu-hover-bg-ink-5 edu-disabled-opacity-30"><ChevronLeft className="edu-w-5 edu-h-5" /></button>
+          <span className="edu-font-body edu-text-sm edu-text-ink-70 edu-whitespace-nowrap">
             {slides.length ? `Slide ${safeIndex + 1} / ${slides.length}` : "0 slide"}
           </span>
           <button type="button" aria-label="Slide sau" disabled={safeIndex >= slides.length - 1}
             onClick={() => onIndexChange?.(Math.min(slides.length - 1, safeIndex + 1))}
-            className="p-1.5 rounded-full hover:bg-ink/5 disabled:opacity-30"><ChevronRight className="w-5 h-5" /></button>
-          <div className="flex gap-2 overflow-x-auto py-1 flex-1">
+            className="edu-p-1-5 edu-rounded-full edu-hover-bg-ink-5 edu-disabled-opacity-30"><ChevronRight className="edu-w-5 edu-h-5" /></button>
+          <div className="edu-flex edu-gap-2 edu-overflow-x-auto edu-py-1 edu-flex-1">
             {slides.map((s, i) => (
               <button key={i} type="button" onClick={() => onIndexChange?.(i)}
                 title={`Slide ${i + 1}: ${s.title || s.type}`}
@@ -681,7 +681,7 @@ export default function PowerPointEditor({
                   const from = Number(e.dataTransfer.getData("text/plain"));
                   if (Number.isInteger(from) && from !== i) handleSlideOp("moveTo", i, from);
                 } : undefined}
-                className={`relative shrink-0 overflow-hidden rounded ${i === safeIndex ? "opacity-100 ring-2 ring-blue-500" : "opacity-70 hover:opacity-100"} ${editable ? "cursor-grab active:cursor-grabbing" : ""}`}
+                className={`edu-relative edu-shrink-0 edu-overflow-hidden edu-rounded ${i === safeIndex ? "edu-opacity-100 edu-ring-2 edu-ring-blue-500" : "edu-opacity-70 edu-hover-opacity-100"} ${editable ? "edu-cursor-grab edu-active-cursor-grabbing" : ""}`}
                 style={{
                   width: 120,
                   height: Math.round(120 * (ratio === "4:3" ? 3/4 : 9/16)),
@@ -693,7 +693,7 @@ export default function PowerPointEditor({
                 }}>
                   <SlideView slide={s} ratio={ratio} theme={theme} />
                 </div>
-                <span className="absolute -top-5 left-0 text-xs font-medium">{i + 1}</span>
+                <span className="edu-absolute edu-top-5 edu-left-0 edu-text-xs edu-font-medium">{i + 1}</span>
               </button>
             ))}
           </div>
@@ -715,80 +715,80 @@ function SlideView({ slide, ratio, theme }) {
     color: t.ink,
     fontFamily: font,
   };
-  const shell = "border border-[#d1d5db] shadow-[0_1px_4px_rgba(0,0,0,.12)] overflow-hidden flex flex-col relative";
+  const shell = "edu-border edu-border-d1d5db edu-shadow-0-1px-4px-rgba-0-0-0-12 edu-overflow-hidden edu-flex edu-flex-col edu-relative";
   if (!slide) {
     return (
-      <div style={style} className={`${shell} items-center justify-center text-ink/40 font-body`}>
+      <div style={style} className={`${shell} edu-items-center edu-justify-center edu-text-ink-40 edu-font-body`}>
         Chưa có slide nào
       </div>
     );
   }
   const title = slide.title
-    ? <h2 style={{ color: t.accent, fontFamily: displayFont }} className="text-[30px] leading-tight mb-4">{slide.title}</h2>
+    ? <h2 style={{ color: t.accent, fontFamily: displayFont }} className="edu-text-30px edu-leading-tight edu-mb-4">{slide.title}</h2>
     : null;
   const bullets = (items, marker = t.accent2) => (
-    <ul className="space-y-2 font-body text-[20px] leading-relaxed" style={{ color: t.ink }}>
+    <ul className="edu-space-y-2 edu-font-body edu-text-20px edu-leading-relaxed" style={{ color: t.ink }}>
       {(items || []).map((c, i) => (
-        <li key={i} className="flex gap-2.5">
-          <span className="mt-[10px] h-1.5 w-1.5 shrink-0" style={{ background: marker }} />
+        <li key={i} className="edu-flex edu-gap-2-5">
+          <span className="edu-mt-10px edu-h-1-5 edu-w-1-5 edu-shrink-0" style={{ background: marker }} />
           <span>{c}</span>
         </li>
       ))}
     </ul>
   );
   const table = (rows) => (
-    <table className="w-full border-collapse font-body text-[18px]" style={{ color: t.ink }}>
+    <table className="edu-w-full edu-border-collapse edu-font-body edu-text-18px" style={{ color: t.ink }}>
       <tbody>
         {(rows || []).map((row, ri) => (
           <tr key={ri}>
             {row.map((c, ci) => ri === 0
-              ? <th key={ci} className="px-3 py-2 text-left font-semibold" style={{ border: `1px solid ${t.line}`, background: "#f3f4f6", color: t.ink }}>{c}</th>
-              : <td key={ci} className="px-3 py-2" style={{ border: `1px solid ${t.line}` }}>{c}</td>)}
+              ? <th key={ci} className="edu-px-3 edu-py-2 edu-text-left edu-font-semibold" style={{ border: `1px solid ${t.line}`, background: "#f3f4f6", color: t.ink }}>{c}</th>
+              : <td key={ci} className="edu-px-3 edu-py-2" style={{ border: `1px solid ${t.line}` }}>{c}</td>)}
           </tr>
         ))}
       </tbody>
     </table>
   );
-  const accentBar = <span className="absolute left-0 top-0 h-1.5 w-full" style={{ background: t.accent }} />;
+  const accentBar = <span className="edu-absolute edu-left-0 edu-top-0 edu-h-1-5 edu-w-full" style={{ background: t.accent }} />;
 
   switch (slide.type) {
     case "title":
       return (
-        <div style={{ ...style, background: t.heroBg, color: t.heroText }} className={`${shell} justify-center px-16`}>
-          <span className="absolute left-0 top-0 h-1.5 w-full" style={{ background: t.accent2 }} />
-          <span className="absolute left-16 top-12 text-[13px] font-bold tracking-[0.16em] uppercase" style={{ color: t.heroText, opacity: 0.8 }}>
+        <div style={{ ...style, background: t.heroBg, color: t.heroText }} className={`${shell} edu-justify-center edu-px-16`}>
+          <span className="edu-absolute edu-left-0 edu-top-0 edu-h-1-5 edu-w-full" style={{ background: t.accent2 }} />
+          <span className="edu-absolute edu-left-16 edu-top-12-8f1640 edu-text-13px edu-font-bold edu-tracking-0-16em edu-uppercase" style={{ color: t.heroText, opacity: 0.8 }}>
             EduPlay · Bài giảng
           </span>
-          <h1 className="relative text-[44px] leading-tight font-bold" style={{ color: t.heroText, fontFamily: displayFont }}>{slide.title}</h1>
-          {slide.subtitle ? <p className="relative text-[22px] mt-4" style={{ color: t.heroText, opacity: 0.82 }}>{slide.subtitle}</p> : null}
-          <span className="absolute right-16 bottom-10 h-1 w-24" style={{ background: t.accent2 }} />
+          <h1 className="edu-relative edu-text-44px edu-leading-tight edu-font-bold" style={{ color: t.heroText, fontFamily: displayFont }}>{slide.title}</h1>
+          {slide.subtitle ? <p className="edu-relative edu-text-22px edu-mt-4" style={{ color: t.heroText, opacity: 0.82 }}>{slide.subtitle}</p> : null}
+          <span className="edu-absolute edu-right-16-0a0fcd edu-bottom-10 edu-h-1 edu-w-24" style={{ background: t.accent2 }} />
         </div>
       );
     case "image":
       return (
-        <div style={style} className={`${shell} px-12 py-9`}>
+        <div style={style} className={`${shell} edu-px-12 edu-py-9`}>
           {accentBar}
           {title}
           {slide.src
-            ? <img src={slide.src} alt={slide.alt || ""} className="max-h-[62%] max-w-full object-contain mx-auto border" style={{ borderColor: t.line }} />
-            : <div className="flex-1 grid place-items-center text-ink/40 font-body">Chưa có đường dẫn ảnh (src)</div>}
-          {slide.caption ? <p className="font-body text-center mt-3 text-[15px]" style={{ color: t.muted }}>{slide.caption}</p> : null}
+            ? <img src={slide.src} alt={slide.alt || ""} className="edu-max-h-62 edu-max-w-full edu-object-contain edu-mx-auto edu-border" style={{ borderColor: t.line }} />
+            : <div className="edu-flex-1 edu-grid edu-place-items-center edu-text-ink-40 edu-font-body">Chưa có đường dẫn ảnh (src)</div>}
+          {slide.caption ? <p className="edu-font-body edu-text-center edu-mt-3 edu-text-15px" style={{ color: t.muted }}>{slide.caption}</p> : null}
         </div>
       );
     case "two-column":
       return (
-        <div style={style} className={`${shell} px-12 py-9`}>
+        <div style={style} className={`${shell} edu-px-12 edu-py-9`}>
           {accentBar}
           {title}
-          <div className="grid grid-cols-2 gap-8 flex-1">
-            <div className="p-4" style={{ background: "#f8fafc", borderTop: `3px solid ${t.accent}` }}>{bullets(slide.left, t.accent)}</div>
-            <div className="p-4" style={{ background: "#f8fafc", borderTop: `3px solid ${t.accent2}` }}>{bullets(slide.right, t.accent2)}</div>
+          <div className="edu-grid edu-grid-cols-2 edu-gap-8 edu-flex-1">
+            <div className="edu-p-4" style={{ background: "#f8fafc", borderTop: `3px solid ${t.accent}` }}>{bullets(slide.left, t.accent)}</div>
+            <div className="edu-p-4" style={{ background: "#f8fafc", borderTop: `3px solid ${t.accent2}` }}>{bullets(slide.right, t.accent2)}</div>
           </div>
         </div>
       );
     case "table":
       return (
-        <div style={style} className={`${shell} px-12 py-9`}>
+        <div style={style} className={`${shell} edu-px-12 edu-py-9`}>
           {accentBar}
           {title}
           {table(slide.rows)}
@@ -796,15 +796,15 @@ function SlideView({ slide, ratio, theme }) {
       );
     case "summary":
       return (
-        <div style={{ ...style, background: t.soft }} className={`${shell} px-12 py-9`}>
-          <span className="absolute left-0 top-0 h-full w-1.5" style={{ background: t.accent }} />
+        <div style={{ ...style, background: t.soft }} className={`${shell} edu-px-12 edu-py-9`}>
+          <span className="edu-absolute edu-left-0 edu-top-0 edu-h-full edu-w-1-5" style={{ background: t.accent }} />
           {title}
           {bullets(slide.content, t.accent)}
         </div>
       );
     default:
       return (
-        <div style={style} className={`${shell} px-12 py-9`}>
+        <div style={style} className={`${shell} edu-px-12 edu-py-9`}>
           {accentBar}
           {title}
           {bullets(slide.content)}

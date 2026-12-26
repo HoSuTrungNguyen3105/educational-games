@@ -86,15 +86,15 @@ export default function AdminSettings({ user, showToast }) {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="edu-space-y-4">
       <ManagementHeader
         title="Cài đặt"
         subtitle="Chọn một mục ở menu để xem và chỉnh."
       />
 
-      <div className="grid lg:grid-cols-[220px_minmax(0,1fr)] gap-4 items-start">
+      <div className="edu-grid edu-lg-grid-cols-220px-minmax-0-1fr edu-gap-4 edu-items-start">
         {/* Màn nhỏ: một ô chọn; màn lớn: cây menu bên trái */}
-        <select aria-label="Chọn mục cài đặt" value={item.id} onChange={(e) => setPicked(e.target.value)} className={`${box} lg:hidden`}>
+        <select aria-label="Chọn mục cài đặt" value={item.id} onChange={(e) => setPicked(e.target.value)} className={`${box} edu-lg-hidden`}>
           {nav.map((g) => (
             <optgroup key={g.group} label={g.group}>
               {g.items.map((i) => <option key={i.id} value={i.id}>{i.label}</option>)}
@@ -102,15 +102,15 @@ export default function AdminSettings({ user, showToast }) {
           ))}
         </select>
 
-        <nav aria-label="Mục cài đặt" className="hidden lg:block note-card p-2 sticky top-3 space-y-3">
+        <nav aria-label="Mục cài đặt" className="edu-hidden edu-lg-block note-card edu-p-2 edu-sticky edu-top-3 edu-space-y-3">
           {nav.map((g) => (
             <div key={g.group}>
-              <div className="px-2 pb-1 text-[10px] font-mono uppercase tracking-wide text-[#8A7C63]">{g.group}</div>
-              <ul className="ml-2 border-l border-ink/10">
+              <div className="edu-px-2 edu-pb-1 edu-text-10px edu-font-mono edu-uppercase edu-tracking-wide edu-text-8a7c63">{g.group}</div>
+              <ul className="edu-ml-2 edu-border-l edu-border-ink-10">
                 {g.items.map((i) => (
                   <li key={i.id}>
                     <button onClick={() => setPicked(i.id)} aria-current={item.id === i.id ? 'page' : undefined}
-                      className={`w-full text-left -ml-px border-l-2 px-3 py-1.5 text-sm transition ${item.id === i.id ? 'border-gold bg-gold/10 text-ink font-semibold' : 'border-transparent text-ink/70 hover:text-ink hover:border-ink/30'}`}>
+                      className={`edu-w-full edu-text-left edu-ml-px edu-border-l-2 edu-px-3 edu-py-1-5 edu-text-sm edu-transition ${item.id === i.id ? "edu-border-gold edu-bg-gold-10 edu-text-ink edu-font-semibold" : "edu-border-transparent edu-text-ink-70 edu-hover-text-ink edu-hover-border-ink-30"}`}>
                       {i.label}
                     </button>
                   </li>
@@ -120,8 +120,8 @@ export default function AdminSettings({ user, showToast }) {
           ))}
         </nav>
 
-        <div className="min-w-0 space-y-3">
-          <p className="text-xs text-[#8A7C63]">{group.group} <span aria-hidden="true">›</span> <span className="text-ink font-medium">{item.label}</span></p>
+        <div className="edu-min-w-0-179d12 edu-space-y-3">
+          <p className="edu-text-xs edu-text-8a7c63">{group.group} <span aria-hidden="true">›</span> <span className="edu-text-ink edu-font-medium">{item.label}</span></p>
           {sections[item.id]}
         </div>
       </div>

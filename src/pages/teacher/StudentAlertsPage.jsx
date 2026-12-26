@@ -15,9 +15,9 @@ const REASON_ICON = {
   "accuracy-drop": TrendingDown,
 };
 const REASON_CLS = {
-  inactive: "bg-slate-100 text-slate-700",
-  overdue: "bg-red-50 text-red-600",
-  "accuracy-drop": "bg-amber-50 text-amber-700",
+  inactive: "edu-bg-slate-100 edu-text-slate-700",
+  overdue: "edu-bg-red-50 edu-text-red-600",
+  "accuracy-drop": "edu-bg-amber-50 edu-text-amber-700",
 };
 
 export default function StudentAlertsPage() {
@@ -46,7 +46,7 @@ export default function StudentAlertsPage() {
     return all.filter((a) => a.reasons.some((r) => r.type === filter));
   }, [data, filter]);
 
-  if (loading) return <div className="py-16 flex justify-center"><Loader label="Đang rà soát học sinh cần chú ý..." /></div>;
+  if (loading) return <div className="edu-py-16 edu-flex edu-justify-center"><Loader label="Đang rà soát học sinh cần chú ý..." /></div>;
   if (error) return <ErrorState subtitle={error} onRetry={load} />;
 
   const total = data?.alerts?.length || 0;
@@ -57,13 +57,13 @@ export default function StudentAlertsPage() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-start gap-3">
-        <div className="flex-1 min-w-[240px]">
-          <h1 className="text-xl font-bold text-[#1E293B] flex items-center gap-2">
-            <TriangleAlert className="w-5 h-5 text-amber-500" /> Học sinh cần chú ý
+    <div className="edu-space-y-4">
+      <div className="edu-flex edu-flex-wrap edu-items-start edu-gap-3">
+        <div className="edu-flex-1 edu-min-w-240px">
+          <h1 className="edu-text-xl edu-font-bold edu-text-1e293b edu-flex edu-items-center edu-gap-2">
+            <TriangleAlert className="edu-w-5 edu-h-5 edu-text-amber-500" /> Học sinh cần chú ý
           </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
+          <p className="edu-text-sm edu-text-slate-500 edu-mt-0-5-f8e47d">
             {data?.scope === "own-classes"
               ? `Phạm vi: ${data.classCount} lớp bạn phụ trách.`
               : "Phạm vi: tất cả các lớp."}{" "}
@@ -72,13 +72,13 @@ export default function StudentAlertsPage() {
         </div>
         <button
           onClick={load}
-          className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-slate-200 text-sm font-bold rounded-full hover:bg-slate-50 transition-colors"
+          className="edu-inline-flex edu-items-center edu-gap-1-5 edu-px-4 edu-py-2 edu-bg-white edu-border edu-border-slate-200 edu-text-sm edu-font-bold edu-rounded-full edu-hover-bg-slate-50 edu-transition-colors"
         >
-          <RefreshCw className="w-4 h-4" /> Rà soát lại
+          <RefreshCw className="edu-w-4 edu-h-4" /> Rà soát lại
         </button>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="edu-flex edu-flex-wrap edu-gap-2">
         {[
           { id: "all", label: `Tất cả (${total})` },
           { id: "inactive", label: `Không hoạt động (${counts.inactive})` },
@@ -88,10 +88,10 @@ export default function StudentAlertsPage() {
           <button
             key={f.id}
             onClick={() => setFilter(f.id)}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition-colors ${
+            className={`edu-px-3-5 edu-py-1-5 edu-rounded-full edu-text-xs edu-font-bold edu-border edu-transition-colors ${
               filter === f.id
-                ? "bg-[#3B82F6] text-white border-[#3B82F6]"
-                : "bg-white text-[#1E293B] border-slate-200 hover:bg-slate-50"
+                ? "edu-bg-3b82f6 edu-text-white edu-border-3b82f6"
+                : "edu-bg-white edu-text-1e293b edu-border-slate-200 edu-hover-bg-slate-50"
             }`}
           >
             {f.label}
@@ -100,68 +100,68 @@ export default function StudentAlertsPage() {
       </div>
 
       {data?.scope === "own-classes" && data?.classCount === 0 && (
-        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 text-sm text-amber-800">
+        <div className="edu-bg-amber-50 edu-border edu-border-amber-200 edu-rounded-2xl edu-p-5 edu-text-sm edu-text-amber-800">
           Bạn chưa được phân công phụ trách lớp nào nên chưa có học sinh để rà soát.
           Quản trị viên phân công lớp trong trang Lớp học, hoặc đăng nhập bằng tài khoản quản trị để xem tất cả.
         </div>
       )}
 
       {alerts.length === 0 && !(data?.scope === "own-classes" && data?.classCount === 0) && (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 text-center">
-          <PartyPopper className="w-10 h-10 text-emerald-500 mx-auto mb-3" />
-          <p className="font-bold text-[#1E293B]">Không có học sinh nào cần chú ý</p>
-          <p className="text-sm text-slate-500 mt-1">Tất cả học sinh đều đang hoạt động tốt theo các tiêu chí trên.</p>
+        <div className="edu-bg-white edu-rounded-2xl edu-border edu-border-slate-200 edu-shadow-sm edu-p-8 edu-text-center">
+          <PartyPopper className="edu-w-10 edu-h-10 edu-text-emerald-500 edu-mx-auto edu-mb-3" />
+          <p className="edu-font-bold edu-text-1e293b">Không có học sinh nào cần chú ý</p>
+          <p className="edu-text-sm edu-text-slate-500 edu-mt-1-cc2c9a">Tất cả học sinh đều đang hoạt động tốt theo các tiêu chí trên.</p>
         </div>
       )}
 
-      <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">
+      <div className="edu-grid edu-md-grid-cols-2 edu-xl-grid-cols-3 edu-gap-3">
         {alerts.map((a) => (
           <div
             key={a.studentId}
-            className={`bg-white rounded-2xl border shadow-sm p-4 ${
-              a.severity === "high" ? "border-red-200" : "border-slate-200"
+            className={`edu-bg-white edu-rounded-2xl edu-border edu-shadow-sm edu-p-4 ${
+              a.severity === "high" ? "edu-border-red-200" : "edu-border-slate-200"
             }`}
           >
-            <div className="flex items-center gap-2.5">
-              <div className={`w-10 h-10 rounded-full flex items-center justify-center font-display text-lg shrink-0 ${
-                a.severity === "high" ? "bg-red-50 text-red-500" : "bg-amber-50 text-amber-600"
+            <div className="edu-flex edu-items-center edu-gap-2-5">
+              <div className={`edu-w-10 edu-h-10 edu-rounded-full edu-flex edu-items-center edu-justify-center edu-font-display edu-text-lg edu-shrink-0 ${
+                a.severity === "high" ? "edu-bg-red-50 edu-text-red-500" : "edu-bg-amber-50 edu-text-amber-600"
               }`}>
                 {(a.name || "?").trim().charAt(0).toUpperCase()}
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="font-bold text-sm text-[#1E293B] truncate">{a.name}</p>
-                <p className="text-xs text-slate-400 truncate">
+              <div className="edu-flex-1 edu-min-w-0-179d12">
+                <p className="edu-font-bold edu-text-sm edu-text-1e293b edu-truncate">{a.name}</p>
+                <p className="edu-text-xs edu-text-slate-400 edu-truncate">
                   @{a.username}{a.className ? ` · Lớp ${a.className}` : " · Chưa vào lớp"}
                 </p>
               </div>
               {a.severity === "high" && (
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-500 text-white shrink-0">Ưu tiên</span>
+                <span className="edu-text-11px edu-font-bold edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-red-500 edu-text-white edu-shrink-0">Ưu tiên</span>
               )}
             </div>
-            <div className="mt-3 space-y-1.5">
+            <div className="edu-mt-3 edu-space-y-1-5">
               {a.reasons.map((r) => {
                 const Icon = REASON_ICON[r.type] || TriangleAlert;
                 return (
-                  <div key={r.type} className={`rounded-xl px-3 py-2 ${REASON_CLS[r.type] || "bg-slate-100 text-slate-700"}`}>
-                    <p className="text-xs font-bold flex items-center gap-1.5">
-                      <Icon className="w-3.5 h-3.5 shrink-0" /> {r.label}
+                  <div key={r.type} className={`edu-rounded-xl edu-px-3 edu-py-2 ${REASON_CLS[r.type] || "edu-bg-slate-100 edu-text-slate-700"}`}>
+                    <p className="edu-text-xs edu-font-bold edu-flex edu-items-center edu-gap-1-5">
+                      <Icon className="edu-w-3-5 edu-h-3-5 edu-shrink-0" /> {r.label}
                     </p>
-                    {r.detail && <p className="text-[11px] opacity-80 mt-0.5 truncate" title={r.detail}>{r.detail}</p>}
+                    {r.detail && <p className="edu-text-11px edu-opacity-80 edu-mt-0-5-f8e47d edu-truncate" title={r.detail}>{r.detail}</p>}
                   </div>
                 );
               })}
             </div>
-            <div className="mt-3 flex gap-2">
+            <div className="edu-mt-3 edu-flex edu-gap-2">
               <button
                 onClick={() => navigate("/dashboard/heatmap")}
-                className="text-xs font-bold text-[#3B82F6] hover:underline"
+                className="edu-text-xs edu-font-bold edu-text-3b82f6 edu-hover-underline"
               >
                 Xem bản đồ nhiệt
               </button>
-              <span className="text-slate-200">|</span>
+              <span className="edu-text-slate-200">|</span>
               <button
                 onClick={() => navigate("/dashboard/communication?tab=broadcast")}
-                className="text-xs font-bold text-[#3B82F6] hover:underline"
+                className="edu-text-xs edu-font-bold edu-text-3b82f6 edu-hover-underline"
               >
                 Gửi thông báo cho lớp
               </button>

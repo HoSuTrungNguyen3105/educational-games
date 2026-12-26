@@ -1,12 +1,14 @@
 import { Links, Meta, Outlet, Scripts } from "react-router";
 import AppErrorBoundary from "../src/components/AppErrorBoundary.jsx";
-import indexCss from "../src/index.css?url";
+import studentCss from "../src/styles/student-tailwind.css?url";
+import adminParentCss from "../src/styles/admin-parent.css?url";
+import baseCss from "../src/styles/base.css?url";
 import adminCss from "../src/styles/admin.css?url";
 
 // <head> của bản SSR phải khớp index.html (bản vite SPA/Pages): font,
 // script theme/iOS chạy TRƯỚC khi trang vẽ. Tailwind build tĩnh vào
-// src/index.css (tailwind.config.js + postcss.config.js), nạp trước
-// admin.css để giữ nguyên thứ tự cascade. Đường dẫn asset dùng tiền tố
+// student-tailwind.css (chỉ học sinh) + admin-parent.css + base.css,
+// nạp trước admin.css để giữ nguyên thứ tự cascade. Đường dẫn asset dùng tiền tố
 // basename /educational-games để khớp vite base + BFF_BASE_PATH.
 const BASE = "/educational-games";
 
@@ -28,7 +30,9 @@ export const links = () => [
   { rel: "icon", type: "image/png", sizes: "192x192", href: `${BASE}/eduplay-icon-192x192.png` },
   { rel: "apple-touch-icon", href: `${BASE}/eduplay-icon.svg` },
   { rel: "manifest", href: `${BASE}/manifest.webmanifest` },
-  { rel: "stylesheet", href: indexCss },
+  { rel: "stylesheet", href: studentCss },
+  { rel: "stylesheet", href: adminParentCss },
+  { rel: "stylesheet", href: baseCss },
   { rel: "stylesheet", href: adminCss },
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
   { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },

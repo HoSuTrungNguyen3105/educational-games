@@ -79,7 +79,7 @@ export default function DocumentUploadModal({
   const isDocx = fileExt === "docx";
 
   return (
-    <Modal onClose={onClose} wide contentClassName="max-w-3xl p-0 overflow-hidden">
+    <Modal onClose={onClose} wide contentClassName="edu-max-w-3xl edu-p-0 edu-overflow-hidden">
       <div className="doc-upload">
         <div className="doc-upload-head">
           <div>
@@ -88,7 +88,7 @@ export default function DocumentUploadModal({
             <p>Hỗ trợ .docx, .pptx, .html, .json, .txt/.md · tối đa 25 MB</p>
           </div>
           <button type="button" className="doc-upload-close" onClick={onClose} aria-label="Đóng">
-            <X className="w-5 h-5" />
+            <X className="edu-w-5 edu-h-5" />
           </button>
         </div>
 
@@ -107,23 +107,23 @@ export default function DocumentUploadModal({
               ref={inputRef}
               type="file"
               accept={ACCEPT}
-              className="hidden"
+              className="edu-hidden"
               onChange={(e) => pickFile(e.target.files?.[0] || null)}
             />
             {file ? (
               <div className="doc-upload-file">
                 <span className="doc-upload-file-icon">
-                  {isPptx ? <Presentation className="w-6 h-6" /> : <FileText className="w-6 h-6" />}
+                  {isPptx ? <Presentation className="edu-w-6 edu-h-6" /> : <FileText className="edu-w-6 edu-h-6" />}
                 </span>
-                <div className="min-w-0">
-                  <strong className="block truncate">{file.name}</strong>
+                <div className="edu-min-w-0-179d12">
+                  <strong className="edu-block edu-truncate">{file.name}</strong>
                   <span>{(file.size / 1024).toFixed(1)} KB · bấm để chọn file khác</span>
                 </div>
-                <Check className="w-5 h-5 ml-auto shrink-0" />
+                <Check className="edu-w-5 edu-h-5 edu-ml-auto edu-shrink-0" />
               </div>
             ) : (
               <div className="doc-upload-empty">
-                <UploadCloud className="w-10 h-10" />
+                <UploadCloud className="edu-w-10 edu-h-10" />
                 <strong>Kéo thả file vào đây</strong>
                 <span>hoặc bấm để chọn từ máy tính</span>
                 <small>Word · PowerPoint · HTML · JSON · văn bản</small>
@@ -165,15 +165,15 @@ export default function DocumentUploadModal({
 
           {error && (
             <div className="doc-upload-error" role="alert">
-              <CircleAlert className="w-5 h-5 shrink-0" />
-              <span className="whitespace-pre-line">{error}</span>
+              <CircleAlert className="edu-w-5 edu-h-5 edu-shrink-0" />
+              <span className="edu-whitespace-pre-line">{error}</span>
             </div>
           )}
 
           {result && (
             <div className="doc-upload-result">
               <div className="doc-upload-result-head">
-                <span className="doc-upload-result-icon"><Check className="w-4 h-4" /></span>
+                <span className="doc-upload-result-icon"><Check className="edu-w-4 edu-h-4" /></span>
                 <div>
                   <strong>Phân tích thành công</strong>
                   <span>
@@ -208,18 +208,18 @@ export default function DocumentUploadModal({
 
         <div className="doc-upload-foot">
           <span className="doc-upload-foot-note">
-            <FileUp className="w-4 h-4" /> Nội dung được phân tích ngay trên trình duyệt.
+            <FileUp className="edu-w-4 edu-h-4" /> Nội dung được phân tích ngay trên trình duyệt.
           </span>
-          <div className="flex items-center gap-2">
+          <div className="edu-flex edu-items-center edu-gap-2">
             <button type="button" className="doc-upload-btn ghost" onClick={onClose}>Hủy</button>
             {!result ? (
               <button type="button" className="doc-upload-btn primary" onClick={parse} disabled={!file || parsing}>
-                {parsing ? <Loader2 className="w-4 h-4 animate-spin" /> : <UploadCloud className="w-4 h-4" />}
+                {parsing ? <Loader2 className="edu-w-4 edu-h-4 edu-animate-spin" /> : <UploadCloud className="edu-w-4 edu-h-4" />}
                 {parsing ? "Đang phân tích…" : "Phân tích file"}
               </button>
             ) : (
               <button type="button" className="doc-upload-btn primary" onClick={create} disabled={!importName.trim()}>
-                <Check className="w-4 h-4" /> Tạo tài liệu
+                <Check className="edu-w-4 edu-h-4" /> Tạo tài liệu
               </button>
             )}
           </div>

@@ -102,14 +102,14 @@ export default function TemplateManagement({ showToast }) {
       emptyLabel="Chưa có template nào."
       searchEmptyLabel="Không tìm thấy template nào khớp tìm kiếm."
       beforeTable={() => (
-        <div className="flex flex-wrap gap-3">
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="note-card px-4 py-2.5 text-sm">
+        <div className="edu-flex edu-flex-wrap edu-gap-3">
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="note-card edu-px-4 edu-py-2-5 edu-text-sm">
             <option value="all">Tất cả trạng thái</option>
             <option value="published">Hoạt động</option>
             <option value="draft">Bản nháp</option>
             <option value="inactive">Đã tắt</option>
           </select>
-          <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="note-card px-4 py-2.5 text-sm">
+          <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="note-card edu-px-4 edu-py-2-5 edu-text-sm">
             <option value="name">Tên A–Z</option>
             <option value="games">Nhiều game nhất</option>
             <option value="updated">Mới cập nhật</option>
@@ -120,12 +120,12 @@ export default function TemplateManagement({ showToast }) {
         { header: "Ảnh", cell: (t) => <TemplateThumb thumbnail={t.thumbnail} name={t.name} ring={t.ring} size={36} /> },
         {
           header: "Tên",
-          cell: (t) => (<>{t.name}<span className="ml-2 text-[11px] font-mono text-[#8A7C63]">v{t.version}</span></>),
+          cell: (t) => (<>{t.name}<span className="edu-ml-2 edu-text-11px edu-font-mono edu-text-8a7c63">v{t.version}</span></>),
         },
         {
           header: "Loại",
           cell: (t) => (
-            <span className={`text-[11px] font-mono uppercase px-2.5 py-1 rounded-full border ${t.type === "play-to-win" ? "bg-teal/15 text-teal border-teal/30" : "bg-ticket/15 text-ticket border-ticket/30"}`}>
+            <span className={`edu-text-11px edu-font-mono edu-uppercase edu-px-2-5 edu-py-1 edu-rounded-full edu-border ${t.type === "play-to-win" ? "edu-bg-teal-15 edu-text-teal edu-border-teal-30" : "edu-bg-ticket-15 edu-text-ticket edu-border-ticket-30"}`}>
               {t.type === "play-to-win" ? "Win" : "Learn"}
             </span>
           ),
@@ -133,7 +133,7 @@ export default function TemplateManagement({ showToast }) {
         {
           header: "Thể loại",
           cell: (t) => (
-            <span className="text-[11px] font-mono uppercase px-2.5 py-1 rounded-full border"
+            <span className="edu-text-11px edu-font-mono edu-uppercase edu-px-2-5 edu-py-1 edu-rounded-full edu-border"
               style={{ color: t.ring, borderColor: t.ring + "40", backgroundColor: t.ring + "15" }}>{t.category}</span>
           ),
         },
@@ -146,41 +146,41 @@ export default function TemplateManagement({ showToast }) {
         {
           header: "Game dùng",
           cell: (t) => (t.gamesCount > 0 ? (
-            <button onClick={() => openGames(t)} className="text-sm font-semibold text-ticket hover:underline">
+            <button onClick={() => openGames(t)} className="edu-text-sm edu-font-semibold edu-text-ticket edu-hover-underline">
               {t.gamesCount} game
             </button>
           ) : (
-            <span className="text-sm text-[#8A7C63]">0 game</span>
+            <span className="edu-text-sm edu-text-8a7c63">0 game</span>
           )),
         },
-        { header: "Cập nhật", className: "px-5 py-3 text-sm text-[#8A7C63]", cell: (t) => updatedLabel(t, true) || "—" },
+        { header: "Cập nhật", className: "edu-px-5 edu-py-3 edu-text-sm edu-text-8a7c63", cell: (t) => updatedLabel(t, true) || "—" },
       ]}
       rowActions={(t) => (t.htmlUrl
         ? <IconButton title="Xem trước" onClick={() => openPreview(t)}><Eye /></IconButton>
         : null)}
       card={{
-        media: (t) => <TemplateThumb thumbnail={t.thumbnail} name={t.name} ring={t.ring} size={40} className="shrink-0" />,
-        title: (t) => (<>{t.name} <span className="text-[11px] font-mono font-normal text-[#8A7C63]">v{t.version}</span></>),
+        media: (t) => <TemplateThumb thumbnail={t.thumbnail} name={t.name} ring={t.ring} size={40} className="edu-shrink-0" />,
+        title: (t) => (<>{t.name} <span className="edu-text-11px edu-font-mono edu-font-normal edu-text-8a7c63">v{t.version}</span></>),
         badge: statusBadge,
         mono: (t) => t.category,
         meta: (t) => (t.updatedAt ? `Cập nhật: ${updatedLabel(t, false)}` : undefined),
         extra: (t, _idx, { sel }) => (
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs text-[#646970]">Loại: {typeLabel(t)}</span>
+          <div className="edu-space-y-1-5">
+            <div className="edu-flex edu-items-center edu-justify-between edu-gap-2">
+              <span className="edu-text-xs edu-text-646970">Loại: {typeLabel(t)}</span>
               <Checkbox checked={sel.isSelected(t._id)} onChange={() => sel.toggle(t._id)} />
             </div>
-            <div className="flex items-center justify-between gap-2">
+            <div className="edu-flex edu-items-center edu-justify-between edu-gap-2">
               {t.gamesCount > 0 ? (
-                <button onClick={() => openGames(t)} className="text-xs font-semibold text-ticket hover:underline">
+                <button onClick={() => openGames(t)} className="edu-text-xs edu-font-semibold edu-text-ticket edu-hover-underline">
                   Đang dùng: {t.gamesCount} game
                 </button>
               ) : (
-                <span className="text-xs text-[#646970]">Đang dùng: 0 game</span>
+                <span className="edu-text-xs edu-text-646970">Đang dùng: 0 game</span>
               )}
               {t.htmlUrl && (
-                <button onClick={() => openPreview(t)} className="inline-flex items-center gap-1 text-xs font-semibold text-teal hover:underline">
-                  <Eye className="w-3.5 h-3.5" /> Xem trước
+                <button onClick={() => openPreview(t)} className="edu-inline-flex edu-items-center edu-gap-1 edu-text-xs edu-font-semibold edu-text-teal edu-hover-underline">
+                  <Eye className="edu-w-3-5 edu-h-3-5" /> Xem trước
                 </button>
               )}
             </div>
@@ -189,29 +189,29 @@ export default function TemplateManagement({ showToast }) {
       }}
       afterTable={gamesTpl ? (
         <Modal onClose={() => setGamesTpl(null)}>
-          <h3 className="font-display text-xl text-ink mb-1">Game đang dùng mẫu</h3>
-          <p className="text-sm text-[#8A7C63] mb-4">"{gamesTpl.name}" — {gamesTpl.gamesCount || 0} game</p>
-          {gamesState.loading && <p className="text-sm text-[#8A7C63] py-4">Đang tải danh sách game...</p>}
+          <h3 className="edu-font-display edu-text-xl edu-text-ink edu-mb-1">Game đang dùng mẫu</h3>
+          <p className="edu-text-sm edu-text-8a7c63 edu-mb-4">"{gamesTpl.name}" — {gamesTpl.gamesCount || 0} game</p>
+          {gamesState.loading && <p className="edu-text-sm edu-text-8a7c63 edu-py-4">Đang tải danh sách game...</p>}
           {!gamesState.loading && gamesState.error && (
-            <p className="text-sm text-ticket py-4">Không tải được danh sách game: {gamesState.error}</p>
+            <p className="edu-text-sm edu-text-ticket edu-py-4">Không tải được danh sách game: {gamesState.error}</p>
           )}
           {!gamesState.loading && !gamesState.error && gamesState.items.length === 0 && (
-            <p className="text-sm text-[#8A7C63] py-4">Chưa có game nào dùng template này.</p>
+            <p className="edu-text-sm edu-text-8a7c63 edu-py-4">Chưa có game nào dùng template này.</p>
           )}
           {!gamesState.loading && !gamesState.error && gamesState.items.length > 0 && (
-            <div className="max-h-[50vh] overflow-y-auto space-y-2 mb-4">
+            <div className="edu-max-h-50vh edu-overflow-y-auto edu-space-y-2 edu-mb-4">
               {gamesState.items.map((g) => (
-                <div key={g._id} className="note-card p-3 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="font-body text-ink truncate">{g.name}</p>
-                    <p className="text-[11px] font-mono text-[#8A7C63]">{g.subject || "Khác"} · {g.questionsCount || 0} câu hỏi</p>
+                <div key={g._id} className="note-card edu-p-3 edu-flex edu-items-center edu-justify-between edu-gap-3">
+                  <div className="edu-min-w-0-179d12">
+                    <p className="edu-font-body edu-text-ink edu-truncate">{g.name}</p>
+                    <p className="edu-text-11px edu-font-mono edu-text-8a7c63">{g.subject || "Khác"} · {g.questionsCount || 0} câu hỏi</p>
                   </div>
                   <StatusBadge status={g.status} />
                 </div>
               ))}
             </div>
           )}
-          <div className="flex justify-end">
+          <div className="edu-flex edu-justify-end">
             <GhostButton onClick={() => setGamesTpl(null)}>Đóng</GhostButton>
           </div>
         </Modal>

@@ -75,49 +75,49 @@ export default function NotificationsSection({ showToast }) {
   const visibleItems = filter === "unread" ? items.filter((n) => !n.read) : items;
   return (
     <SectionState loading={loading} error={error} onRetry={load}>
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex-1 min-w-[220px]">
-            <h1 className="text-xl font-bold text-[#1E293B]">Thông báo</h1>
-            <p className="text-sm text-[#64748B] mt-0.5">
+      <div className="edu-space-y-4">
+        <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-3">
+          <div className="edu-flex-1 edu-min-w-220px">
+            <h1 className="edu-text-xl edu-font-bold edu-text-1e293b">Thông báo</h1>
+            <p className="edu-text-sm edu-text-64748b edu-mt-0-5-f8e47d">
               {unread > 0 ? `Bạn có ${unread} thông báo chưa đọc.` : "Bạn đã đọc hết thông báo."}
             </p>
           </div>
           {unread > 0 && <button onClick={markAll} className={btnGhostSm}>Đánh dấu đã đọc tất cả</button>}
           {items.length > 0 && (
-            <button onClick={clearAll} className={`${btnGhostSm} ${confirmClear ? "!bg-red-600 !text-white !border-red-600" : ""}`}>
-              <Trash2 className="w-3.5 h-3.5" />{confirmClear ? "Bấm nữa để xoá hết" : "Xoá tất cả"}
+            <button onClick={clearAll} className={`${btnGhostSm} ${confirmClear ? "edu-imp-bg-red-600 edu-imp-text-white edu-imp-border-red-600" : ""}`}>
+              <Trash2 className="edu-w-3-5 edu-h-3-5" />{confirmClear ? "Bấm nữa để xoá hết" : "Xoá tất cả"}
             </button>
           )}
         </div>
         {items.length === 0 && (
           <EmptyState
-            icon={<Bell className="w-10 h-10 text-[#3B82F6]" />}
+            icon={<Bell className="edu-w-10 edu-h-10 edu-text-3b82f6" />}
             title="Chưa có thông báo nào"
             subtitle="Thông báo về bài tập, lời mời chơi cùng con và hoạt động của con sẽ hiện tại đây."
           />
         )}
         {items.length > 0 && (
-          <div className="flex gap-2">
+          <div className="edu-flex edu-gap-2">
             {[["all",`Tất cả (${items.length})`],["unread",`Chưa đọc (${unread})`]].map(([id,label]) => (
               <button key={id} onClick={() => setFilter(id)} aria-pressed={filter===id}
-                className={`px-3.5 py-2 rounded-full text-xs font-bold border ${filter===id ? "bg-[#3B82F6] text-white border-[#3B82F6]" : "bg-white text-[#1E293B] border-slate-200"}`}>{label}</button>
+                className={`edu-px-3-5 edu-py-2 edu-rounded-full edu-text-xs edu-font-bold edu-border ${filter===id ? "edu-bg-3b82f6 edu-text-white edu-border-3b82f6" : "edu-bg-white edu-text-1e293b edu-border-slate-200"}`}>{label}</button>
             ))}
           </div>
         )}
-        {items.length > 0 && visibleItems.length === 0 && <p className="text-sm text-[#64748B]">Không còn thông báo chưa đọc.</p>}
-        <div className="space-y-2.5">
+        {items.length > 0 && visibleItems.length === 0 && <p className="edu-text-sm edu-text-64748b">Không còn thông báo chưa đọc.</p>}
+        <div className="edu-space-y-2-5">
           {visibleItems.map((n) => (
             <button
               key={n.id}
               onClick={() => openItem(n)}
-              className={`${cardCls} p-4 w-full text-left flex items-start gap-3 hover:border-[#BFDBFE] transition-colors ${n.read ? "opacity-75" : ""}`}
+              className={`${cardCls} edu-p-4 edu-w-full edu-text-left edu-flex edu-items-start edu-gap-3 edu-hover-border-bfdbfe edu-transition-colors ${n.read ? "edu-opacity-75" : ""}`}
             >
-              <span className={`mt-1.5 w-2.5 h-2.5 rounded-full shrink-0 ${n.read ? "bg-slate-200" : "bg-[#3B82F6]"}`} />
-              <span className="flex-1 min-w-0">
-                <span className="block font-bold text-sm text-[#1E293B] leading-snug">{n.title}</span>
-                {n.message && <span className="block text-[13px] text-[#64748B] mt-0.5 leading-relaxed">{n.message}</span>}
-                <span className="block text-[11px] text-slate-400 mt-1">{fmtDateTime(n.createdAt)}</span>
+              <span className={`edu-mt-1-5 edu-w-2-5 edu-h-2-5 edu-rounded-full edu-shrink-0 ${n.read ? "edu-bg-slate-200" : "edu-bg-3b82f6"}`} />
+              <span className="edu-flex-1 edu-min-w-0-179d12">
+                <span className="edu-block edu-font-bold edu-text-sm edu-text-1e293b edu-leading-snug">{n.title}</span>
+                {n.message && <span className="edu-block edu-text-13px edu-text-64748b edu-mt-0-5-f8e47d edu-leading-relaxed">{n.message}</span>}
+                <span className="edu-block edu-text-11px edu-text-slate-400 edu-mt-1-cc2c9a">{fmtDateTime(n.createdAt)}</span>
               </span>
             </button>
           ))}

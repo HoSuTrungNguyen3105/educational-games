@@ -2,23 +2,23 @@ import { Search, X } from "lucide-react";
 
 export function SearchInput({ value, onChange, placeholder = "Tìm kiếm...", className = "", ...rest }) {
   return (
-    <div className={`relative ${className}`}>
-      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink/30 pointer-events-none" />
+    <div className={`edu-relative ${className}`}>
+      <Search className="edu-absolute edu-left-3 edu-top-1-2 edu-translate-y-1-2 edu-w-4 edu-h-4 edu-text-ink-30 edu-pointer-events-none" />
       <input
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full pl-9 pr-8 py-2 rounded-xl border border-ink/10 bg-paper2 text-ink font-body text-sm focus:outline-none focus:ring-2 focus:ring-gold/40"
+        className="edu-w-full edu-pl-9 edu-pr-8 edu-py-2 edu-rounded-xl edu-border edu-border-ink-10 edu-bg-paper2 edu-text-ink edu-font-body edu-text-sm edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40"
         {...rest}
       />
       {value && (
         <button
           onClick={() => onChange("")}
-          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink/30 hover:text-ink transition"
+          className="edu-absolute edu-right-2-5 edu-top-1-2 edu-translate-y-1-2 edu-text-ink-30 edu-hover-text-ink edu-transition"
           title="Xóa tìm kiếm"
         >
-          <X className="w-4 h-4" />
+          <X className="edu-w-4 edu-h-4" />
         </button>
       )}
     </div>

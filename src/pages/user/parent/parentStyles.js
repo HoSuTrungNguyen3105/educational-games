@@ -1,5 +1,5 @@
 // Lớp Tailwind dùng chung cho các mục trong Góc phụ huynh.
-export const cardCls = "bg-white rounded-[16px] border border-[#E8EDF3] shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-10px_rgba(0,0,0,0.12)]";
-export const inputCls = "w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white text-[15px] outline-none focus:border-[#3B82F6] focus:ring-2 focus:ring-[#DBEAFE] transition";
-export const btnPrimary = "flex items-center justify-center gap-1.5 px-5 py-3 bg-[#3B82F6] text-white text-sm font-bold rounded-full hover:bg-[#2563EB] transition-colors disabled:opacity-60";
-export const btnGhostSm = "flex items-center gap-1.5 px-3.5 py-2 bg-white border border-slate-200 text-[#1E293B] text-xs font-bold rounded-full hover:bg-slate-50 transition-colors shrink-0 disabled:opacity-60";
+export const cardCls = "edu-bg-white edu-rounded-16px edu-border edu-border-e8edf3 edu-shadow-0-1px-2px-rgba-0-0-0-0-04-0-8px-24px-10px-rgba-0-0-0-0-12";
+export const inputCls = "edu-w-full edu-px-4 edu-py-3 edu-rounded-2xl edu-border edu-border-slate-200 edu-bg-white edu-text-15px edu-outline-none edu-focus-border-3b82f6 edu-focus-ring-2 edu-focus-ring-dbeafe edu-transition";
+export const btnPrimary = "edu-flex edu-items-center edu-justify-center edu-gap-1-5 edu-px-5 edu-py-3 edu-bg-3b82f6 edu-text-white edu-text-sm edu-font-bold edu-rounded-full edu-hover-bg-2563eb edu-transition-colors edu-disabled-opacity-60";
+export const btnGhostSm = "edu-flex edu-items-center edu-gap-1-5 edu-px-3-5 edu-py-2 edu-bg-white edu-border edu-border-slate-200 edu-text-1e293b edu-text-xs edu-font-bold edu-rounded-full edu-hover-bg-slate-50 edu-transition-colors edu-shrink-0 edu-disabled-opacity-60";

@@ -33,16 +33,16 @@ export function GameCard({ game, onEdit, onResults, onDelete, onShare }) {
   const tpl = tplId ? templates.find(t => t._id === tplId) : templates.find(t => t.slug === game.template || t.id === game.template);
 
   return (
-    <div className="note-card p-4 sm:p-5 flex flex-col gap-3 anim-pop hover:-translate-y-0.5 transition shadow-[0_2px_0_rgba(0,0,0,0.06)]">
-      <div className="flex items-start justify-between">
+    <div className="note-card edu-p-4 edu-sm-p-5 edu-flex edu-flex-col edu-gap-3 anim-pop edu-hover-translate-y-0-5 edu-transition edu-shadow-0-2px-0-rgba-0-0-0-0-06">
+      <div className="edu-flex edu-items-start edu-justify-between">
         <TemplateThumb thumbnail={tpl?.thumbnail} name={tpl?.name || game.name} ring={tpl ? tpl.ring : "#1D2E4A"} size={44} />
         <StatusBadge status={game.status} />
       </div>
       <div>
-        <h3 className="font-display text-base sm:text-lg text-ink leading-snug clamp-2">{game.name}</h3>
-        <p className="text-sm text-[#8A7C63] mt-1 clamp-2">{game.description}</p>
+        <h3 className="edu-font-display edu-text-base edu-sm-text-lg edu-text-ink edu-leading-snug clamp-2">{game.name}</h3>
+        <p className="edu-text-sm edu-text-8a7c63 edu-mt-1-cc2c9a clamp-2">{game.description}</p>
       </div>
-      <div className="flex items-center gap-2 sm:gap-3 text-xs text-[#8A7C63] font-mono flex-wrap">
+      <div className="edu-flex edu-items-center edu-gap-2 edu-sm-gap-3 edu-text-xs edu-text-8a7c63 edu-font-mono edu-flex-wrap">
         <span>{game.subject}</span>
         <span>·</span>
         <span>{tpl ? tpl.category : ""}</span>
@@ -51,15 +51,15 @@ export function GameCard({ game, onEdit, onResults, onDelete, onShare }) {
         <span>·</span>
         <span title="Ván đã được máy chủ chấm, toàn thời gian">{game.playersCount} ván đã chấm</span>
       </div>
-      <hr className="dash-rule my-1" />
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-1.5 sm:gap-2">
-          <IconButton title="Chỉnh sửa" onClick={onEdit}><IconEdit className="w-5 h-5" /></IconButton>
-          {onShare && game.status === "published" && <IconButton title="Chia sẻ" onClick={onShare}><Ticket className="w-5 h-5" /></IconButton>}
-          {onDelete && <IconButton title="Xóa" onClick={onDelete}><IconTrash className="w-5 h-5" /></IconButton>}
+      <hr className="dash-rule edu-my-1" />
+      <div className="edu-flex edu-flex-wrap edu-items-center edu-justify-between edu-gap-2">
+        <div className="edu-flex edu-flex-wrap edu-gap-1-5 edu-sm-gap-2">
+          <IconButton title="Chỉnh sửa" onClick={onEdit}><IconEdit className="edu-w-5 edu-h-5" /></IconButton>
+          {onShare && game.status === "published" && <IconButton title="Chia sẻ" onClick={onShare}><Ticket className="edu-w-5 edu-h-5" /></IconButton>}
+          {onDelete && <IconButton title="Xóa" onClick={onDelete}><IconTrash className="edu-w-5 edu-h-5" /></IconButton>}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button onClick={onResults} className="text-xs sm:text-sm font-semibold text-ticket hover:underline whitespace-nowrap">
+        <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
+          <button onClick={onResults} className="edu-text-xs edu-sm-text-sm edu-font-semibold edu-text-ticket edu-hover-underline edu-whitespace-nowrap">
             Kết quả →
           </button>
         </div>
@@ -119,14 +119,14 @@ export default function TeacherDashboard({ user, onOpenLibrary, onCreate, onEdit
       {!error && !games && <Loader label="Đang tải dashboard..." />}
 
       {!error && games && (
-        <div className="flex flex-col xl:flex-row gap-4 sm:gap-5 items-start">
+        <div className="edu-flex edu-flex-col edu-xl-flex-row edu-gap-4 edu-sm-gap-5 edu-items-start">
           {/* Cột chính */}
-          <div className="flex-1 min-w-0 w-full space-y-4 sm:space-y-6">
-            <div className="flex items-start justify-between gap-3">
+          <div className="edu-flex-1 edu-min-w-0-179d12 edu-w-full edu-space-y-4 edu-sm-space-y-6">
+            <div className="edu-flex edu-items-start edu-justify-between edu-gap-3">
               <div>
-                <p className="text-[#8A7C63] text-xs sm:text-sm font-mono">Xin chào,</p>
-                <h2 className="font-display text-2xl sm:text-3xl text-ink">{user ? user.name : "Giáo viên"}</h2>
-                <p className="text-xs sm:text-sm text-[#8A7C63] mt-1">Hôm nay lớp bạn có gì vui nào?</p>
+                <p className="edu-text-8a7c63 edu-text-xs edu-sm-text-sm edu-font-mono">Xin chào,</p>
+                <h2 className="edu-font-display edu-text-2xl edu-sm-text-3xl edu-text-ink">{user ? user.name : "Giáo viên"}</h2>
+                <p className="edu-text-xs edu-sm-text-sm edu-text-8a7c63 edu-mt-1-cc2c9a">Hôm nay lớp bạn có gì vui nào?</p>
               </div>
             </div>
 
@@ -140,15 +140,15 @@ export default function TeacherDashboard({ user, onOpenLibrary, onCreate, onEdit
             <TopPlayers data={t.topPlayers} />
 
             {/* Trò chơi gần đây */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="font-display text-lg sm:text-xl text-ink">Trò chơi gần đây</h2>
-                <button onClick={onOpenLibrary} className="text-sm text-ticket font-semibold hover:underline">Xem tất cả →</button>
+            <div className="edu-space-y-4">
+              <div className="edu-flex edu-items-center edu-justify-between">
+                <h2 className="edu-font-display edu-text-lg edu-sm-text-xl edu-text-ink">Trò chơi gần đây</h2>
+                <button onClick={onOpenLibrary} className="edu-text-sm edu-text-ticket edu-font-semibold edu-hover-underline">Xem tất cả →</button>
               </div>
               {games.length === 0 ? (
-                <EmptyState icon={<Gamepad2 className="w-10 h-10 text-purple-400" />} title="Chưa có trò chơi nào" subtitle="Bấm “Tạo trò chơi” ở Thao tác nhanh để bắt đầu ôn tập cùng học sinh." />
+                <EmptyState icon={<Gamepad2 className="edu-w-10 edu-h-10 edu-text-purple-400" />} title="Chưa có trò chơi nào" subtitle="Bấm “Tạo trò chơi” ở Thao tác nhanh để bắt đầu ôn tập cùng học sinh." />
               ) : (
-                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                <div className="edu-grid edu-sm-grid-cols-2 edu-lg-grid-cols-3 edu-gap-4 edu-sm-gap-5">
                   {games.slice(0, 3).map(g => {
                     const gid = g._id?.toString() || g.id;
                     return <GameCard key={gid} game={g} onEdit={() => onEdit(gid)} onResults={() => onResults(gid)} onShare={() => setShareGame(g)} />;
@@ -160,47 +160,47 @@ export default function TeacherDashboard({ user, onOpenLibrary, onCreate, onEdit
           </div>
 
           {/* Panel phải — trên mobile đưa lên đầu để thấy việc cần làm ngay */}
-          <aside className="w-full xl:w-[300px] shrink-0 space-y-4 order-first xl:order-last xl:sticky xl:top-12">
+          <aside className="edu-w-full edu-xl-w-300px edu-shrink-0 edu-space-y-4 edu-order-first edu-xl-order-last edu-xl-sticky edu-xl-top-12">
             {/* Cảnh báo cần chú ý */}
             <DashboardAlerts alerts={alerts} />
             {/* Việc cần làm */}
-            <section className="note-card p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="font-display text-base text-ink"><IconCheckCircle className="w-4 h-4 inline mr-1.5 text-ticket" /> Việc cần làm</h3>
+            <section className="note-card edu-p-4 edu-space-y-3">
+              <div className="edu-flex edu-items-center edu-justify-between">
+                <h3 className="edu-font-display edu-text-base edu-text-ink"><IconCheckCircle className="edu-w-4 edu-h-4 edu-inline edu-mr-1-5 edu-text-ticket" /> Việc cần làm</h3>
                 {todoCount > 0 && (
-                  <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-ticket/10 text-ticket">{todoCount}</span>
+                  <span className="edu-text-10px edu-font-mono edu-font-semibold edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-ticket-10 edu-text-ticket">{todoCount}</span>
                 )}
               </div>
               {todoCount === 0 ? (
-                <p className="text-sm text-[#8A7C63]">Mọi thứ đều sẵn sàng!</p>
+                <p className="edu-text-sm edu-text-8a7c63">Mọi thứ đều sẵn sàng!</p>
               ) : (
                 <>
                   {draftGames.length > 0 && (
                     <div>
-                      <h4 className="text-[10px] font-mono uppercase tracking-wider text-[#8A7C63] mb-2"><IconEdit className="w-3 h-3 inline mr-1" /> Bản nháp ({draftGames.length})</h4>
-                      <ul className="space-y-1.5">
+                      <h4 className="edu-text-10px edu-font-mono edu-uppercase edu-tracking-wider edu-text-8a7c63 edu-mb-2"><IconEdit className="edu-w-3 edu-h-3 edu-inline edu-mr-1" /> Bản nháp ({draftGames.length})</h4>
+                      <ul className="edu-space-y-1-5">
                         {draftGames.slice(0, 4).map(d => (
-                          <li key={d.id} className="flex items-center justify-between gap-2 bg-paper rounded-xl px-3 py-2">
-                            <span className="text-sm font-body text-ink truncate">{d.name}</span>
-                            <button onClick={() => onEdit(d.id)} className="text-xs font-semibold text-ticket hover:underline shrink-0">Sửa →</button>
+                          <li key={d.id} className="edu-flex edu-items-center edu-justify-between edu-gap-2 edu-bg-paper edu-rounded-xl edu-px-3 edu-py-2">
+                            <span className="edu-text-sm edu-font-body edu-text-ink edu-truncate">{d.name}</span>
+                            <button onClick={() => onEdit(d.id)} className="edu-text-xs edu-font-semibold edu-text-ticket edu-hover-underline edu-shrink-0">Sửa →</button>
                           </li>
                         ))}
                       </ul>
-                      {draftGames.length > 4 && <p className="text-[10px] font-mono text-[#B7A987] mt-1.5">+{draftGames.length - 4} bản nháp khác</p>}
+                      {draftGames.length > 4 && <p className="edu-text-10px edu-font-mono edu-text-b7a987 edu-mt-1-5">+{draftGames.length - 4} bản nháp khác</p>}
                     </div>
                   )}
                   {neverPlayedGames.length > 0 && (
                     <div>
-                      <h4 className="text-[10px] font-mono uppercase tracking-wider text-[#8A7C63] mb-2"><TrendingUp className="w-3 h-3 inline mr-1" /> Chưa có ván đã chấm ({neverPlayedGames.length})</h4>
-                      <ul className="space-y-1.5">
+                      <h4 className="edu-text-10px edu-font-mono edu-uppercase edu-tracking-wider edu-text-8a7c63 edu-mb-2"><TrendingUp className="edu-w-3 edu-h-3 edu-inline edu-mr-1" /> Chưa có ván đã chấm ({neverPlayedGames.length})</h4>
+                      <ul className="edu-space-y-1-5">
                         {neverPlayedGames.slice(0, 4).map(n => (
-                          <li key={n.id} className="flex items-center justify-between gap-2 bg-paper rounded-xl px-3 py-2">
-                            <span className="text-sm font-body text-ink truncate">{n.name}</span>
-                            <button onClick={() => handleLive(n.raw)} className="text-xs font-semibold text-teal hover:underline shrink-0">Phát ▶</button>
+                          <li key={n.id} className="edu-flex edu-items-center edu-justify-between edu-gap-2 edu-bg-paper edu-rounded-xl edu-px-3 edu-py-2">
+                            <span className="edu-text-sm edu-font-body edu-text-ink edu-truncate">{n.name}</span>
+                            <button onClick={() => handleLive(n.raw)} className="edu-text-xs edu-font-semibold edu-text-teal edu-hover-underline edu-shrink-0">Phát ▶</button>
                           </li>
                         ))}
                       </ul>
-                      {neverPlayedGames.length > 4 && <p className="text-[10px] font-mono text-[#B7A987] mt-1.5">+{neverPlayedGames.length - 4} trò chơi khác</p>}
+                      {neverPlayedGames.length > 4 && <p className="edu-text-10px edu-font-mono edu-text-b7a987 edu-mt-1-5">+{neverPlayedGames.length - 4} trò chơi khác</p>}
                     </div>
                   )}
                 </>
@@ -208,45 +208,45 @@ export default function TeacherDashboard({ user, onOpenLibrary, onCreate, onEdit
             </section>
 
             {/* Thao tác nhanh */}
-            <section className="note-card p-4 space-y-2">
-              <h3 className="font-display text-base text-ink mb-1"><IconAdd className="w-4 h-4 inline mr-1.5 text-ticket" /> Thao tác nhanh</h3>
-              <PrimaryButton onClick={onCreate} className="w-full"><IconAdd className="w-4 h-4 inline mr-1" /> Tạo trò chơi</PrimaryButton>
-              <GhostButton onClick={onOpenLibrary} className="w-full"><Library className="w-4 h-4 inline mr-1" /> Xem thư viện</GhostButton>
+            <section className="note-card edu-p-4 edu-space-y-2">
+              <h3 className="edu-font-display edu-text-base edu-text-ink edu-mb-1"><IconAdd className="edu-w-4 edu-h-4 edu-inline edu-mr-1-5 edu-text-ticket" /> Thao tác nhanh</h3>
+              <PrimaryButton onClick={onCreate} className="edu-w-full"><IconAdd className="edu-w-4 edu-h-4 edu-inline edu-mr-1" /> Tạo trò chơi</PrimaryButton>
+              <GhostButton onClick={onOpenLibrary} className="edu-w-full"><Library className="edu-w-4 edu-h-4 edu-inline edu-mr-1" /> Xem thư viện</GhostButton>
             </section>
 
             {/* Trạng thái hệ thống */}
-            <section className="note-card p-4 space-y-2.5">
-              <h3 className="font-display text-base text-ink"><IconChart className="w-4 h-4 inline mr-1.5 text-ticket" /> Trạng thái</h3>
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-[#8A7C63] font-body">API dữ liệu</span>
-                <span className="flex items-center gap-1.5 font-mono text-[#059669]">
-                  <span className="w-2 h-2 rounded-full bg-[#10B981]" /> Đang hoạt động
+            <section className="note-card edu-p-4 edu-space-y-2-5">
+              <h3 className="edu-font-display edu-text-base edu-text-ink"><IconChart className="edu-w-4 edu-h-4 edu-inline edu-mr-1-5 edu-text-ticket" /> Trạng thái</h3>
+              <div className="edu-flex edu-items-center edu-justify-between edu-text-xs">
+                <span className="edu-text-8a7c63 edu-font-body">API dữ liệu</span>
+                <span className="edu-flex edu-items-center edu-gap-1-5 edu-font-mono edu-text-059669">
+                  <span className="edu-w-2 edu-h-2 edu-rounded-full edu-bg-10b981" /> Đang hoạt động
                 </span>
               </div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-[#8A7C63] font-body">Realtime (Socket)</span>
+              <div className="edu-flex edu-items-center edu-justify-between edu-text-xs">
+                <span className="edu-text-8a7c63 edu-font-body">Realtime (Socket)</span>
                 {live ? (
-                  <span className="flex items-center gap-1.5 font-mono text-[#059669]">
-                    <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" /> Đã kết nối
+                  <span className="edu-flex edu-items-center edu-gap-1-5 edu-font-mono edu-text-059669">
+                    <span className="edu-w-2 edu-h-2 edu-rounded-full edu-bg-10b981 edu-animate-pulse" /> Đã kết nối
                   </span>
                 ) : realtimeState === "connecting" ? (
-                  <span className="flex items-center gap-1.5 font-mono text-amber-600">
-                    <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" /> Đang kết nối…
+                  <span className="edu-flex edu-items-center edu-gap-1-5 edu-font-mono edu-text-amber-600">
+                    <span className="edu-w-2 edu-h-2 edu-rounded-full edu-bg-amber-400 edu-animate-pulse" /> Đang kết nối…
                   </span>
                 ) : (
-                  <span className="flex items-center gap-1.5 font-mono text-red-500">
-                    <span className="w-2 h-2 rounded-full bg-red-400" /> Chưa kết nối
+                  <span className="edu-flex edu-items-center edu-gap-1-5 edu-font-mono edu-text-red-500">
+                    <span className="edu-w-2 edu-h-2 edu-rounded-full edu-bg-red-400" /> Chưa kết nối
                   </span>
                 )}
               </div>
               <hr className="dash-rule" />
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-[#8A7C63] font-body">Tỉ lệ xuất bản</span>
-                <span className="font-mono text-ink">{t.totals.published || 0}/{t.totals.games || 0}</span>
+              <div className="edu-flex edu-items-center edu-justify-between edu-text-xs">
+                <span className="edu-text-8a7c63 edu-font-body">Tỉ lệ xuất bản</span>
+                <span className="edu-font-mono edu-text-ink">{t.totals.published || 0}/{t.totals.games || 0}</span>
               </div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-[#8A7C63] font-body">Điểm trung bình</span>
-                <span className="font-mono text-ink">{t.totals.avgScore ?? 0}</span>
+              <div className="edu-flex edu-items-center edu-justify-between edu-text-xs">
+                <span className="edu-text-8a7c63 edu-font-body">Điểm trung bình</span>
+                <span className="edu-font-mono edu-text-ink">{t.totals.avgScore ?? 0}</span>
               </div>
             </section>
           </aside>
@@ -256,13 +256,13 @@ export default function TeacherDashboard({ user, onOpenLibrary, onCreate, onEdit
       {/* Modal chia sẻ */}
       {shareGame && (
         <Modal onClose={() => setShareGame(null)}>
-          <div className="space-y-4">
-            <h3 className="font-display text-xl text-ink">Vé mời "{shareGame.name}"</h3>
-            <p className="text-sm text-[#8A7C63]">Học sinh nhập mã vé sau tại màn hình "Tham gia trò chơi":</p>
-            <TicketStub icon={<Ticket className="w-5 h-5" />} code={shareGame.code} notchBg="#FFFBF2" />
-            <div className="flex flex-wrap justify-end gap-3 pt-2">
+          <div className="edu-space-y-4">
+            <h3 className="edu-font-display edu-text-xl edu-text-ink">Vé mời "{shareGame.name}"</h3>
+            <p className="edu-text-sm edu-text-8a7c63">Học sinh nhập mã vé sau tại màn hình "Tham gia trò chơi":</p>
+            <TicketStub icon={<Ticket className="edu-w-5 edu-h-5" />} code={shareGame.code} notchBg="#FFFBF2" />
+            <div className="edu-flex edu-flex-wrap edu-justify-end edu-gap-3 edu-pt-2">
               <GhostButton onClick={() => setShareGame(null)}>Đóng</GhostButton>
-              <PrimaryButton onClick={() => { handleLive(shareGame); setShareGame(null); }}>Phát trực tiếp <IconCast className="w-4 h-4 inline ml-1" /></PrimaryButton>
+              <PrimaryButton onClick={() => { handleLive(shareGame); setShareGame(null); }}>Phát trực tiếp <IconCast className="edu-w-4 edu-h-4 edu-inline edu-ml-1" /></PrimaryButton>
             </div>
           </div>
         </Modal>
@@ -299,19 +299,19 @@ const dmy = (iso) => {
 function TrendChip({ change }) {
   const c = change || {};
   if (!c.trend || c.trend === "none") {
-    return <span className="text-[9px] sm:text-[10px] font-mono text-[#B7A987]">chưa so sánh được</span>;
+    return <span className="edu-text-9px edu-sm-text-10px edu-font-mono edu-text-b7a987">chưa so sánh được</span>;
   }
   const up = c.trend === "up" || c.trend === "new";
   const flat = c.trend === "flat";
-  const cls = flat ? "text-[#8A7C63] bg-ink/5" : up ? "text-[#059669] bg-[#10B981]/10" : "text-red-600 bg-red-500/10";
+  const cls = flat ? "edu-text-8a7c63 edu-bg-ink-5" : up ? "edu-text-059669 edu-bg-10b981-10" : "edu-text-red-600 edu-bg-red-500-10";
   const icon = flat
-    ? <span className="w-3 text-center leading-none">–</span>
-    : <TrendingUp className={`w-3 h-3 ${up ? "" : "rotate-180"}`} />;
+    ? <span className="edu-w-3 edu-text-center edu-leading-none">–</span>
+    : <TrendingUp className={`edu-w-3 edu-h-3 ${up ? "" : "edu-rotate-180"}`} />;
   const text = c.pct === null
     ? (up ? "kỳ trước bằng 0" : "bằng 0")
     : `${c.pct > 0 ? "+" : ""}${formatNumberVN(c.pct)}%`;
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] sm:text-[10px] font-mono font-semibold ${cls}`}>
+    <span className={`edu-inline-flex edu-items-center edu-gap-1 edu-rounded-full edu-px-1-5 edu-py-0-5 edu-text-9px edu-sm-text-10px edu-font-mono edu-font-semibold ${cls}`}>
       {icon}{text}
     </span>
   );
@@ -320,27 +320,27 @@ function TrendChip({ change }) {
 function KpiCard({ kpi }) {
   const Icon = KPI_ICONS[kpi.key] || IconChart;
   return (
-    <div className="note-card p-3 sm:p-4 flex flex-col gap-1.5">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wide text-[#8A7C63] truncate">{kpi.label}</span>
-        <Icon className="w-4 h-4 shrink-0 text-ticket" />
+    <div className="note-card edu-p-3 edu-sm-p-4 edu-flex edu-flex-col edu-gap-1-5">
+      <div className="edu-flex edu-items-center edu-justify-between edu-gap-2">
+        <span className="edu-text-9px edu-sm-text-10px edu-font-mono edu-uppercase edu-tracking-wide edu-text-8a7c63 edu-truncate">{kpi.label}</span>
+        <Icon className="edu-w-4 edu-h-4 edu-shrink-0 edu-text-ticket" />
       </div>
-      <div className="flex items-end gap-1">
-        <span className="font-display text-xl sm:text-2xl text-ink leading-none">{kpi.value ?? 0}</span>
-        {kpi.unit && <span className="text-[10px] sm:text-xs font-mono text-[#8A7C63] mb-0.5">{kpi.unit}</span>}
+      <div className="edu-flex edu-items-end edu-gap-1">
+        <span className="edu-font-display edu-text-xl edu-sm-text-2xl edu-text-ink edu-leading-none">{kpi.value ?? 0}</span>
+        {kpi.unit && <span className="edu-text-10px edu-sm-text-xs edu-font-mono edu-text-8a7c63 edu-mb-0-5">{kpi.unit}</span>}
       </div>
       <TrendChip change={kpi.change} />
-      {kpi.hint && <p className="text-[9px] sm:text-[10px] font-mono text-[#B7A987] leading-tight">{kpi.hint}</p>}
+      {kpi.hint && <p className="edu-text-9px edu-sm-text-10px edu-font-mono edu-text-b7a987 edu-leading-tight">{kpi.hint}</p>}
     </div>
   );
 }
 
 function RangePicker({ days, onChange }) {
   return (
-    <div className="flex items-center gap-1 rounded-xl border border-ink/10 bg-paper p-0.5">
+    <div className="edu-flex edu-items-center edu-gap-1 edu-rounded-xl edu-border edu-border-ink-10 edu-bg-paper edu-p-0-5">
       {RANGES.map((r) => (
         <button key={r.days} onClick={() => onChange(r.days)}
-          className={`px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-mono transition ${days === r.days ? "bg-ink text-paper font-semibold" : "text-[#8A7C63] hover:bg-ink/5"}`}>
+          className={`edu-px-2 edu-py-1 edu-rounded-lg edu-text-10px edu-sm-text-11px edu-font-mono edu-transition ${days === r.days ? "edu-bg-ink edu-text-paper edu-font-semibold" : "edu-text-8a7c63 edu-hover-bg-ink-5"}`}>
           {r.label}
         </button>
       ))}
@@ -385,57 +385,57 @@ function AdminOverview() {
   const maxSignup = Math.max(1, ...ov.signups14d.map((d) => d.count));
 
   return (
-    <div className="space-y-3">
-      <p className="text-[10px] sm:text-[11px] font-mono text-[#B7A987] leading-relaxed">
+    <div className="edu-space-y-3">
+      <p className="edu-text-10px edu-sm-text-11px edu-font-mono edu-text-b7a987 edu-leading-relaxed">
         Số tổng hợp toàn hệ thống (ticket cần chú ý theo phạm vi tài khoản) · hôm nay/7 ngày theo ngày lịch Việt Nam ·
         liên kết chỉ tính cặp đang hoạt động · điểm danh lớp khác điểm danh trong app.
       </p>
-      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
+      <div className="edu-grid edu-grid-cols-2 edu-sm-grid-cols-3 edu-xl-grid-cols-6 edu-gap-3">
         {tiles.map((t) => (
-          <div key={t.label} className={`note-card p-3 sm:p-4 ${t.alert ? "border-l-4 border-l-gold" : ""}`}>
-            <span className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wide text-[#8A7C63]">{t.label}</span>
-            <div className="font-display text-xl sm:text-2xl text-ink leading-none mt-1">{t.value ?? 0}</div>
-            <p className="text-[9px] sm:text-[10px] font-mono text-[#B7A987] leading-tight mt-1">{t.hint}</p>
+          <div key={t.label} className={`note-card edu-p-3 edu-sm-p-4 ${t.alert ? "edu-border-l-4 edu-border-l-gold" : ""}`}>
+            <span className="edu-text-9px edu-sm-text-10px edu-font-mono edu-uppercase edu-tracking-wide edu-text-8a7c63">{t.label}</span>
+            <div className="edu-font-display edu-text-xl edu-sm-text-2xl edu-text-ink edu-leading-none edu-mt-1-cc2c9a">{t.value ?? 0}</div>
+            <p className="edu-text-9px edu-sm-text-10px edu-font-mono edu-text-b7a987 edu-leading-tight edu-mt-1-cc2c9a">{t.hint}</p>
           </div>
         ))}
       </div>
-      <div className="grid lg:grid-cols-2 gap-3">
-        <div className="note-card p-3 sm:p-4">
-          <p className="text-xs font-semibold text-ink mb-2">Sĩ số lớp đông nhất <span className="font-mono font-normal text-[#B7A987]">(lớp chưa lưu trữ)</span></p>
+      <div className="edu-grid edu-lg-grid-cols-2 edu-gap-3">
+        <div className="note-card edu-p-3 edu-sm-p-4">
+          <p className="edu-text-xs edu-font-semibold edu-text-ink edu-mb-2">Sĩ số lớp đông nhất <span className="edu-font-mono edu-font-normal edu-text-b7a987">(lớp chưa lưu trữ)</span></p>
           {ov.classes.topBySize.length === 0 ? (
-            <p className="text-xs text-[#8A7C63]">Chưa có lớp học nào.</p>
+            <p className="edu-text-xs edu-text-8a7c63">Chưa có lớp học nào.</p>
           ) : (
-            <ul className="space-y-1.5">
+            <ul className="edu-space-y-1-5">
               {ov.classes.topBySize.map((c) => (
-                <li key={c.code} className="flex items-center gap-2 text-xs">
-                  <span className="w-24 shrink-0 truncate font-semibold text-ink/80">{c.name}</span>
-                  <span className="flex-1 h-2.5 rounded-full bg-ink/[0.06] overflow-hidden">
-                    <span className="block h-full rounded-full bg-teal-500" style={{ width: `${Math.round((c.studentCount / maxClass) * 100)}%` }} />
+                <li key={c.code} className="edu-flex edu-items-center edu-gap-2 edu-text-xs">
+                  <span className="edu-w-24 edu-shrink-0 edu-truncate edu-font-semibold edu-text-ink-80">{c.name}</span>
+                  <span className="edu-flex-1 edu-h-2-5 edu-rounded-full edu-bg-ink-0-06 edu-overflow-hidden">
+                    <span className="edu-block edu-h-full edu-rounded-full edu-bg-teal-500" style={{ width: `${Math.round((c.studentCount / maxClass) * 100)}%` }} />
                   </span>
-                  <span className="w-10 shrink-0 text-right font-mono text-[#8A7C63]">{c.studentCount} em</span>
+                  <span className="edu-w-10 edu-shrink-0 edu-text-right edu-font-mono edu-text-8a7c63">{c.studentCount} em</span>
                 </li>
               ))}
             </ul>
           )}
         </div>
-        <div className="note-card p-3 sm:p-4">
-          <p className="text-xs font-semibold text-ink mb-2">
-            Tài khoản mới 14 ngày, mọi vai trò <span className="font-mono font-normal text-[#B7A987]">(+{ov.users.newLast30Days} trong 30 ngày)</span>
+        <div className="note-card edu-p-3 edu-sm-p-4">
+          <p className="edu-text-xs edu-font-semibold edu-text-ink edu-mb-2">
+            Tài khoản mới 14 ngày, mọi vai trò <span className="edu-font-mono edu-font-normal edu-text-b7a987">(+{ov.users.newLast30Days} trong 30 ngày)</span>
           </p>
-          <div className="flex items-end gap-1 h-16">
+          <div className="edu-flex edu-items-end edu-gap-1 edu-h-16">
             {ov.signups14d.map((d) => (
-              <div key={d.date} className="flex-1 flex flex-col items-center justify-end gap-1 h-full" title={`${d.label}: ${d.count} tài khoản`}>
-                <span className="text-[9px] font-mono text-[#8A7C63]">{d.count || ""}</span>
+              <div key={d.date} className="edu-flex-1 edu-flex edu-flex-col edu-items-center edu-justify-end edu-gap-1 edu-h-full" title={`${d.label}: ${d.count} tài khoản`}>
+                <span className="edu-text-9px edu-font-mono edu-text-8a7c63">{d.count || ""}</span>
                 <span
-                  className={`w-full rounded-t ${d.count ? "bg-gold" : "bg-ink/[0.06]"}`}
+                  className={`edu-w-full edu-rounded-t ${d.count ? "edu-bg-gold" : "edu-bg-ink-0-06"}`}
                   style={{ height: `${Math.max(6, Math.round((d.count / maxSignup) * 70))}%` }}
                 />
               </div>
             ))}
           </div>
-          <div className="flex gap-1 mt-1">
+          <div className="edu-flex edu-gap-1 edu-mt-1-cc2c9a">
             {ov.signups14d.map((d, i) => (
-              <span key={d.date} className="flex-1 text-center text-[8px] font-mono text-[#B7A987]">
+              <span key={d.date} className="edu-flex-1 edu-text-center edu-text-8px edu-font-mono edu-text-b7a987">
                 {i % 2 === 0 ? d.label : ""}
               </span>
             ))}
@@ -459,29 +459,29 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
   const accuracySubjects = s.subjects.accuracies.map((v) => (v === null ? null : v));
 
   return (
-    <div className="space-y-4 sm:space-y-5">
+    <div className="edu-space-y-4 edu-sm-space-y-5">
       {/* Dải chỉ số chính */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
+      <div className="edu-grid edu-grid-cols-2 edu-sm-grid-cols-3 edu-xl-grid-cols-6 edu-gap-3">
         {(stats.kpis || []).map((kpi) => <KpiCard key={kpi.key} kpi={kpi} />)}
       </div>
 
       {stats.meta?.warnings?.length > 0 && (
-        <div className="note-card p-3 sm:p-4 border-l-4 border-l-gold bg-gold/5">
-          <p className="text-[11px] sm:text-xs font-semibold text-[#B07D10] mb-1">
-            <TriangleAlert className="w-3.5 h-3.5 inline mr-1" /> Lưu ý về nguồn số liệu
+        <div className="note-card edu-p-3 edu-sm-p-4 edu-border-l-4 edu-border-l-gold edu-bg-gold-5">
+          <p className="edu-text-11px edu-sm-text-xs edu-font-semibold edu-text-b07d10 edu-mb-1">
+            <TriangleAlert className="edu-w-3-5 edu-h-3-5 edu-inline edu-mr-1" /> Lưu ý về nguồn số liệu
           </p>
-          <ul className="space-y-0.5 text-[10px] sm:text-[11px] font-mono text-[#8A7C63] leading-relaxed list-disc pl-4">
+          <ul className="edu-space-y-0-5 edu-text-10px edu-sm-text-11px edu-font-mono edu-text-8a7c63 edu-leading-relaxed edu-list-disc edu-pl-4">
             {stats.meta.warnings.map((w) => <li key={w}>{w}</li>)}
           </ul>
         </div>
       )}
 
       {/* Xu hướng + cơ cấu thư viện */}
-      <div className="grid lg:grid-cols-3 gap-4 sm:gap-5">
+      <div className="edu-grid edu-lg-grid-cols-3 edu-gap-4 edu-sm-gap-5">
         <ChartCard
-          className="lg:col-span-2"
+          className="edu-lg-col-span-2"
           title="Nhịp chơi của lớp"
-          icon={<Activity className="w-5 h-5" />}
+          icon={<Activity className="edu-w-5 edu-h-5" />}
           actions={<RangePicker days={days} onChange={onDays} />}
           footer={<ChartLegend items={[
             { label: "Sự kiện chơi", value: s.plays.reduce((a, b) => a + b, 0), color: seriesColor(0) },
@@ -503,7 +503,7 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
 
         <ChartCard
           title="Thư viện trò chơi"
-          icon={<ChartPie className="w-5 h-5" />}
+          icon={<ChartPie className="edu-w-5 edu-h-5" />}
           footer={<ChartLegend items={statusSlices.map((x, i) => ({ label: x.name, value: x.value, color: seriesColor(i) }))} />}
           caption={`${stats.totals.games} trò chơi trong kho quản trị (không gồm game offline có sẵn) · ${stats.totals.published || 0} đã xuất bản · ${stats.totals.students} học sinh · ${stats.totals.players} bạn có ván đã chấm.`}
         >
@@ -519,10 +519,10 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
       </div>
 
       {/* Loại hoạt động + trò chơi hot */}
-      <div className="grid lg:grid-cols-2 gap-4 sm:gap-5">
+      <div className="edu-grid edu-lg-grid-cols-2 edu-gap-4 edu-sm-gap-5">
         <ChartCard
           title="Hoạt động theo loại"
-          icon={<Layers className="w-5 h-5" />}
+          icon={<Layers className="edu-w-5 edu-h-5" />}
           footer={<ChartLegend items={eventSeries.map((e, i) => ({ label: e.name, value: e.values.reduce((a, b) => a + b, 0), color: seriesColor(i) }))} />}
           caption={`Cột chồng cho ${eventSeries.length} loại sự kiện hay xảy ra nhất trong ${windowNote} · rê chuột vào từng đoạn để xem số của ngày đó.`}
         >
@@ -539,7 +539,7 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
 
         <ChartCard
           title="Trò chơi nhiều ván đã chấm nhất"
-          icon={<Gamepad2 className="w-5 h-5" />}
+          icon={<Gamepad2 className="edu-w-5 edu-h-5" />}
           footer={<TopGameActions games={stats.topGames} onResults={onResults} onLive={onLive} />}
           caption="Toàn thời gian · chỉ ván đã được máy chủ chấm, khớp thẻ game ở Kho trò chơi."
         >
@@ -556,10 +556,10 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
       </div>
 
       {/* Môn học + chất lượng */}
-      <div className="grid lg:grid-cols-2 gap-4 sm:gap-5">
+      <div className="edu-grid edu-lg-grid-cols-2 edu-gap-4 edu-sm-gap-5">
         <ChartCard
           title="Thư viện theo môn"
-          icon={<BookOpen className="w-5 h-5" />}
+          icon={<BookOpen className="edu-w-5 edu-h-5" />}
           footer={<ChartLegend items={[{ label: "Tổng trò chơi" }, { label: "Đã xuất bản" }]} />}
           caption="Mỗi môn hai cột: tổng số và số đã xuất bản."
         >
@@ -578,7 +578,7 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
 
         <ChartCard
           title="Độ chính xác theo môn"
-          icon={<Target className="w-5 h-5" />}
+          icon={<Target className="edu-w-5 edu-h-5" />}
           caption="TB độ chính xác từng ván đã chấm khớp được với trò chơi trong kho; môn trống cột là chưa có dữ liệu. Khác tỷ lệ câu đúng chung ở Phân tích AI."
         >
           <BarsChart
@@ -594,10 +594,10 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
       </div>
 
       {/* Chất lượng phân bố + nhịp tuần */}
-      <div className="grid lg:grid-cols-2 gap-4 sm:gap-5">
+      <div className="edu-grid edu-lg-grid-cols-2 edu-gap-4 edu-sm-gap-5">
         <ChartCard
           title="Phân bố độ chính xác"
-          icon={<IconChart className="w-5 h-5" />}
+          icon={<IconChart className="edu-w-5 edu-h-5" />}
           caption={`${stats.meta?.sources?.results ?? 0} ván đã chấm toàn thời gian · cột dồn về phía phải nghĩa là lớp làm chắc bài hơn.`}
         >
           <BarsChart
@@ -612,7 +612,7 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
 
         <ChartCard
           title="Ngày nào lớp năng nổ"
-          icon={<CalendarCheck className="w-5 h-5" />}
+          icon={<CalendarCheck className="edu-w-5 edu-h-5" />}
           caption={`Trung bình sự kiện chơi mỗi thứ trong ${windowNote}.`}
         >
           <BarsChart
@@ -630,7 +630,7 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
       {s.assignments.labels.length > 0 && (
         <ChartCard
           title="Tiến độ giao đề"
-          icon={<Ticket className="w-5 h-5" />}
+          icon={<Ticket className="edu-w-5 edu-h-5" />}
           footer={<ChartLegend items={[{ label: "Đã nộp" }, { label: "Đã chấm" }]} />}
           caption="6 giao đề gần đây nhất · đã nộp = SUBMITTED, đã chấm = bài đã nộp có điểm (kể cả 0); điểm TB trong tooltip."
         >
@@ -652,20 +652,20 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
 }
 
 function TopPlayers({ data }) {
-  const medals = [<Medal className="w-5 h-5 text-amber-400" />, <Medal className="w-5 h-5 text-gray-400" />, <Medal className="w-5 h-5 text-orange-400" />];
+  const medals = [<Medal className="edu-w-5 edu-h-5 edu-text-amber-400" />, <Medal className="edu-w-5 edu-h-5 edu-text-gray-400" />, <Medal className="edu-w-5 edu-h-5 edu-text-orange-400" />];
   return (
-    <section className="note-card p-4 sm:p-5">
-      <h2 className="font-display text-lg sm:text-xl text-ink mb-4 sm:mb-5"><Trophy className="w-5 h-5 inline mr-2 text-amber-500" /> Học sinh xuất sắc <span className="text-[11px] font-mono font-normal text-[#B7A987]">theo ván đã chấm, toàn thời gian</span></h2>
+    <section className="note-card edu-p-4 edu-sm-p-5">
+      <h2 className="edu-font-display edu-text-lg edu-sm-text-xl edu-text-ink edu-mb-4 edu-sm-mb-5"><Trophy className="edu-w-5 edu-h-5 edu-inline edu-mr-2 edu-text-amber-500" /> Học sinh xuất sắc <span className="edu-text-11px edu-font-mono edu-font-normal edu-text-b7a987">theo ván đã chấm, toàn thời gian</span></h2>
       {!data || data.length === 0 ? (
-        <p className="text-sm text-[#8A7C63]">Chưa có ván đã chấm nào để xếp hạng.</p>
+        <p className="edu-text-sm edu-text-8a7c63">Chưa có ván đã chấm nào để xếp hạng.</p>
       ) : (
-        <div className="space-y-2">
+        <div className="edu-space-y-2">
           {data.map((p, i) => (
-            <div key={`${p.name}-${i}`} className="flex items-center gap-2 sm:gap-3 p-2 rounded-xl hover:bg-ink/5 transition">
-              <span className="text-lg sm:text-xl w-6 sm:w-8 text-center shrink-0">{medals[i] || `${i + 1}.`}</span>
-              <span className="flex-1 min-w-0 text-sm sm:text-base font-body text-ink truncate">{p.name}</span>
-              <span className="text-[10px] sm:text-xs text-[#8A7C63] font-mono whitespace-nowrap">{p.games} trận · {p.accuracy}%</span>
-              <span className="font-display text-ink font-bold text-sm sm:text-base">{p.score}</span>
+            <div key={`${p.name}-${i}`} className="edu-flex edu-items-center edu-gap-2 edu-sm-gap-3 edu-p-2 edu-rounded-xl edu-hover-bg-ink-5 edu-transition">
+              <span className="edu-text-lg edu-sm-text-xl edu-w-6 edu-sm-w-8 edu-text-center edu-shrink-0">{medals[i] || `${i + 1}.`}</span>
+              <span className="edu-flex-1 edu-min-w-0-179d12 edu-text-sm edu-sm-text-base edu-font-body edu-text-ink edu-truncate">{p.name}</span>
+              <span className="edu-text-10px edu-sm-text-xs edu-text-8a7c63 edu-font-mono edu-whitespace-nowrap">{p.games} trận · {p.accuracy}%</span>
+              <span className="edu-font-display edu-text-ink edu-font-bold edu-text-sm edu-sm-text-base">{p.score}</span>
             </div>
           ))}
         </div>
@@ -682,14 +682,14 @@ function TopGameActions({ games, onResults, onLive }) {
   const list = (games || []).filter((g) => g.playedCount > 0).slice(0, 3);
   if (list.length === 0) return null;
   return (
-    <div className="mt-1 space-y-1.5">
+    <div className="edu-mt-1-cc2c9a edu-space-y-1-5">
       {list.map((g) => (
-        <div key={g.id} className="flex items-center gap-2 text-xs sm:text-sm">
-          <span className="flex-1 min-w-0 font-body text-ink truncate">{g.name}</span>
-          <span className="font-mono text-[10px] sm:text-xs text-[#8A7C63] shrink-0">{g.playedCount} ván đã chấm</span>
-          <button onClick={() => onResults(g.id)} className="text-ticket font-semibold hover:underline shrink-0">Kết quả</button>
+        <div key={g.id} className="edu-flex edu-items-center edu-gap-2 edu-text-xs edu-sm-text-sm">
+          <span className="edu-flex-1 edu-min-w-0-179d12 edu-font-body edu-text-ink edu-truncate">{g.name}</span>
+          <span className="edu-font-mono edu-text-10px edu-sm-text-xs edu-text-8a7c63 edu-shrink-0">{g.playedCount} ván đã chấm</span>
+          <button onClick={() => onResults(g.id)} className="edu-text-ticket edu-font-semibold edu-hover-underline edu-shrink-0">Kết quả</button>
           {g.status === "published" && (
-            <button onClick={() => onLive(g)} className="text-teal font-semibold hover:underline shrink-0">Phát <IconCast className="w-3 h-3 inline ml-0.5" /></button>
+            <button onClick={() => onLive(g)} className="edu-text-teal edu-font-semibold edu-hover-underline edu-shrink-0">Phát <IconCast className="edu-w-3 edu-h-3 edu-inline edu-ml-0-5" /></button>
           )}
         </div>
       ))}
@@ -703,30 +703,30 @@ function TopGameActions({ games, onResults, onLive }) {
 function DashboardAlerts({ alerts }) {
   if (alerts === null) {
     return (
-      <section className="note-card p-4">
-        <h3 className="font-display text-base text-ink"><TriangleAlert className="w-4 h-4 inline mr-1.5 text-amber-500" /> Cảnh báo</h3>
-        <p className="mt-2 text-sm text-[#8A7C63] animate-pulse">Đang kiểm tra lớp học…</p>
+      <section className="note-card edu-p-4">
+        <h3 className="edu-font-display edu-text-base edu-text-ink"><TriangleAlert className="edu-w-4 edu-h-4 edu-inline edu-mr-1-5 edu-text-amber-500" /> Cảnh báo</h3>
+        <p className="edu-mt-2-2c9310 edu-text-sm edu-text-8a7c63 edu-animate-pulse">Đang kiểm tra lớp học…</p>
       </section>
     );
   }
   if (alerts === false) return null;
   const groups = [
     {
-      key: 'inactive', icon: Clock, tone: 'text-amber-600 bg-amber-50',
+      key: 'inactive', icon: Clock, tone: "edu-text-amber-600 edu-bg-amber-50",
       title: 'Lâu không hoạt động',
       items: alerts.inactiveStudents || [],
       line: (s) => `${s.name}${s.className ? ` · ${s.className}` : ''} — ${s.inactiveDays == null ? 'chưa hoạt động lần nào' : `${s.inactiveDays} ngày`}`,
       go: () => navigate('/dashboard/student-alerts'),
     },
     {
-      key: 'due', icon: CalendarCheck, tone: 'text-red-600 bg-red-50',
+      key: 'due', icon: CalendarCheck, tone: "edu-text-red-600 edu-bg-red-50",
       title: 'Bài sắp hết hạn (48h)',
       items: alerts.dueSoonAssignments || [],
       line: (a) => `${a.title} — còn ${a.missingCount}/${a.totalStudents} em chưa nộp`,
       go: (a) => navigate(`/dashboard/assignments/${a.id}`),
     },
     {
-      key: 'low', icon: TrendingUp, tone: 'text-violet-600 bg-violet-50',
+      key: 'low', icon: TrendingUp, tone: "edu-text-violet-600 edu-bg-violet-50",
       title: 'Điểm thấp liên tục',
       items: alerts.lowScoreStudents || [],
       line: (s) => `${s.name}${s.className ? ` · ${s.className}` : ''} — ${s.recentScores.join(', ')} điểm`,
@@ -735,28 +735,28 @@ function DashboardAlerts({ alerts }) {
   ].filter((g) => g.items.length > 0);
   const total = groups.reduce((n, g) => n + g.items.length, 0);
   return (
-    <section className="note-card p-4 space-y-3">
-      <div className="flex items-center justify-between">
-        <h3 className="font-display text-base text-ink">
-          <TriangleAlert className="w-4 h-4 inline mr-1.5 text-amber-500" /> Cảnh báo
+    <section className="note-card edu-p-4 edu-space-y-3">
+      <div className="edu-flex edu-items-center edu-justify-between">
+        <h3 className="edu-font-display edu-text-base edu-text-ink">
+          <TriangleAlert className="edu-w-4 edu-h-4 edu-inline edu-mr-1-5 edu-text-amber-500" /> Cảnh báo
         </h3>
         {total > 0 && (
-          <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">{total}</span>
+          <span className="edu-text-10px edu-font-mono edu-font-semibold edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-amber-100 edu-text-amber-700">{total}</span>
         )}
       </div>
       {total === 0 ? (
-        <p className="text-sm text-emerald-600 font-semibold">✅ Lớp học ổn định — không có cảnh báo nào.</p>
+        <p className="edu-text-sm edu-text-emerald-600 edu-font-semibold">✅ Lớp học ổn định — không có cảnh báo nào.</p>
       ) : groups.map((g) => (
         <div key={g.key}>
-          <h4 className="text-[10px] font-mono uppercase tracking-wider text-[#8A7C63] mb-1.5">
-            <g.icon className="w-3 h-3 inline mr-1" /> {g.title} ({g.items.length})
+          <h4 className="edu-text-10px edu-font-mono edu-uppercase edu-tracking-wider edu-text-8a7c63 edu-mb-1-5">
+            <g.icon className="edu-w-3 edu-h-3 edu-inline edu-mr-1" /> {g.title} ({g.items.length})
           </h4>
-          <ul className="space-y-1.5">
+          <ul className="edu-space-y-1-5">
             {g.items.slice(0, 4).map((item, i) => (
               <li key={item.id || i}>
                 <button
                   onClick={() => g.go(item)}
-                  className={`w-full rounded-xl px-3 py-2 text-left text-[13px] font-semibold hover:brightness-95 transition ${g.tone}`}
+                  className={`edu-w-full edu-rounded-xl edu-px-3 edu-py-2 edu-text-left edu-text-13px edu-font-semibold edu-hover-brightness-95 edu-transition ${g.tone}`}
                 >
                   {g.line(item)}
                 </button>
@@ -764,7 +764,7 @@ function DashboardAlerts({ alerts }) {
             ))}
           </ul>
           {g.items.length > 4 && (
-            <p className="text-[10px] font-mono text-[#B7A987] mt-1">+{g.items.length - 4} mục khác</p>
+            <p className="edu-text-10px edu-font-mono edu-text-b7a987 edu-mt-1-cc2c9a">+{g.items.length - 4} mục khác</p>
           )}
         </div>
       ))}

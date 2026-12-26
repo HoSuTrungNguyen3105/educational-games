@@ -3,6 +3,7 @@ import { Ban, CheckCircle2, Clover, Coins, Dices, Loader2, PartyPopper, ShipWhee
 import { walletService } from "../../services/api.js";
 import { taskService, trackTaskEvent } from "../../services/taskService.js";
 import { Loader, Modal } from "../../components/ui";
+import StudentPageHeader from "../../components/student/StudentPageHeader.jsx";
 // Optional: nếu muốn confetti, cài đặt canvas-confetti và import
 // import confetti from "canvas-confetti";
 
@@ -188,32 +189,19 @@ export default function SpinWheel({ userAuth, onBack, showToast }) {
         ))}
       </div>
 
-      {/* Header */}
-      <div
-        className="w-full flex items-center gap-3 px-4 py-3 relative z-10"
-        style={{
-          background: "rgba(255,255,255,0.06)",
-          backdropFilter: "blur(8px)",
-          borderBottom: "1px solid rgba(255,255,255,0.08)",
-        }}
-      >
-        <button onClick={onBack} className="text-white/60 hover:text-white text-lg transition">←</button>
-        <Dices className="w-6 h-6" style={{ color: "#F4B942" }} />
-        <span className="font-bold text-sm" style={{ color: "#F4B942", fontFamily: "Poppins, sans-serif" }}>
-          Vòng Quay May Mắn
-        </span>
-        <div className="ml-auto flex items-center gap-2 font-mono text-xs">
-          <span
-            className="px-3 py-1 rounded-full flex items-center gap-1"
-            style={{
-              background: "rgba(255,255,255,0.08)",
-              color: "#F4B942",
-              fontWeight: 600,
-            }}
-          >
-            <Coins className="w-4 h-4" /> {coins.toLocaleString()}
-          </span>
-        </div>
+      <div className="w-full px-4 pt-5 relative z-10" style={{ background: "rgba(255,255,255,0.06)", backdropFilter: "blur(8px)", borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
+        <StudentPageHeader
+          title="Vòng Quay May Mắn"
+          subtitle="Quay để nhận xu thưởng"
+          onBack={onBack}
+          tone="dark"
+          className="mb-3"
+          actions={(
+            <span className="px-3 py-1 rounded-full flex items-center gap-1 font-mono text-xs" style={{ background: "rgba(255,255,255,0.08)", color: "#F4B942", fontWeight: 600 }}>
+              <Coins className="w-4 h-4" /> {coins.toLocaleString()}
+            </span>
+          )}
+        />
       </div>
 
       {/* Wheel */}

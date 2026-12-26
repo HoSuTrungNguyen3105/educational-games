@@ -10,8 +10,8 @@ export function Select({
   full = false,
   ...rest
 }) {
-  const baseClass = "w-full rounded-xl border border-ink/15 px-3 py-2 bg-paper2 text-ink font-body text-sm focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold/50 transition";
-  const selectClass = `${baseClass} ${disabled ? "opacity-50 cursor-not-allowed" : ""} ${className}`;
+  const baseClass = "edu-w-full edu-rounded-xl edu-border edu-border-ink-15 edu-px-3 edu-py-2 edu-bg-paper2 edu-text-ink edu-font-body edu-text-sm edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40 edu-focus-border-gold-50 edu-transition";
+  const selectClass = `${baseClass} ${disabled ? "edu-opacity-50 edu-cursor-not-allowed" : ""} ${className}`;
 
   const handleChange = (e) => {
     onChange(e.target.value);
@@ -36,14 +36,14 @@ export function Select({
 
   if (label) {
     return (
-      <div className={full ? "w-full" : ""}>
+      <div className={full ? "edu-w-full" : ""}>
         {label && (
-          <label htmlFor={id} className="text-[11px] font-mono uppercase text-[#8A7C63] leading-tight block mb-1">
+          <label htmlFor={id} className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63 edu-leading-tight edu-block edu-mb-1">
             {label}
           </label>
         )}
         {selectElement}
-        {hint && <p className="text-[10px] text-[#B7A987] mt-0.5">{hint}</p>}
+        {hint && <p className="edu-text-10px edu-text-b7a987 edu-mt-0-5-f8e47d">{hint}</p>}
       </div>
     );
   }

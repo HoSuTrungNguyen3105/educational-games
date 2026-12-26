@@ -78,10 +78,10 @@ const DEFAULT_PROMPT = [
 
 function ToggleRow({ title, desc, checked, onChange }) {
   return (
-    <div className="flex items-start justify-between gap-4 py-3 border-b border-ink/5 last:border-0">
-      <div className="min-w-0">
-        <p className="text-sm font-semibold text-ink">{title}</p>
-        {desc && <p className="text-xs text-ink/55 mt-0.5">{desc}</p>}
+    <div className="edu-flex edu-items-start edu-justify-between edu-gap-4 edu-py-3 edu-border-b edu-border-ink-5 edu-last-border-0">
+      <div className="edu-min-w-0-179d12">
+        <p className="edu-text-sm edu-font-semibold edu-text-ink">{title}</p>
+        {desc && <p className="edu-text-xs edu-text-ink-55 edu-mt-0-5-f8e47d">{desc}</p>}
       </div>
       <ToggleSwitch checked={checked} onChange={onChange} />
     </div>
@@ -400,25 +400,25 @@ export default function AiStudioPage({ showToast }) {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="edu-space-y-4">
       <ManagementHeader
         title="AI Studio"
         subtitle="Trung tâm cấu hình hành vi Gia sư AI (RAG) và quản lý tri thức ưu tiên"
       />
 
       {/* Banner trung thực trạng thái: cả 3 tab đã nối backend thật. */}
-      <div className="note-card px-4 py-3 flex items-start gap-2.5">
-        <Info className="w-4.5 h-4.5 shrink-0 mt-0.5 text-[#8A7C63]" />
-        <p className="text-sm text-ink/75">
-          <strong className="text-ink">Cả 3 tab đã nối backend thật.</strong>{" "}
+      <div className="note-card edu-px-4 edu-py-3 edu-flex edu-items-start edu-gap-2-5">
+        <Info className="edu-w-4-5 edu-h-4-5 edu-shrink-0 edu-mt-0-5-f8e47d edu-text-8a7c63" />
+        <p className="edu-text-sm edu-text-ink-75">
+          <strong className="edu-text-ink">Cả 3 tab đã nối backend thật.</strong>{" "}
           Cấu hình ở Tab Cấu hình được lưu theo cấp × môn và áp vào chat thật của học sinh;
-          bản ghi ở Tab Đính chính được Gia sư AI truy xuất theo <strong className="text-ink">từ khoá</strong>{" "}
+          bản ghi ở Tab Đính chính được Gia sư AI truy xuất theo <strong className="edu-text-ink">từ khoá</strong>{" "}
           với ưu tiên cao nhất (hệ thống chưa có vector/embedding); Tab Kiểm thử chạy qua đúng
           pipeline của AI Bạn Học kèm cấu hình nháp ở Tab Cấu hình.
         </p>
       </div>
 
-      <div className="flex gap-1 p-1 rounded-2xl bg-ink/5 w-fit max-w-full overflow-x-auto" role="tablist" aria-label="Nhóm chức năng AI Studio">
+      <div className="edu-flex edu-gap-1 edu-p-1 edu-rounded-2xl edu-bg-ink-5 edu-w-fit edu-max-w-full edu-overflow-x-auto" role="tablist" aria-label="Nhóm chức năng AI Studio">
         {TABS.map(({ key, label, icon: Icon }) => (
           <button
             key={key}
@@ -426,20 +426,20 @@ export default function AiStudioPage({ showToast }) {
             role="tab"
             aria-selected={tab === key}
             onClick={() => switchTab(key)}
-            className={`flex-none flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
-              tab === key ? "bg-pink text-white shadow" : "text-ink/60 hover:bg-ink/10"
+            className={`edu-flex-none edu-flex edu-items-center edu-gap-2 edu-rounded-xl edu-px-4 edu-py-2 edu-text-sm edu-font-semibold edu-transition ${
+              tab === key ? "edu-bg-pink edu-text-white edu-shadow" : "edu-text-ink-60 edu-hover-bg-ink-10"
             }`}
           >
-            <Icon className="w-4 h-4" />
+            <Icon className="edu-w-4 edu-h-4" />
             {label}
           </button>
         ))}
       </div>
 
       {tab === "config" && (
-        <div className="grid gap-4 lg:grid-cols-[320px_1fr] items-start">
-          <div className="note-card p-4 sm:p-5 space-y-4">
-            <h2 className="font-display font-bold text-ink">Phạm vi cấu hình</h2>
+        <div className="edu-grid edu-gap-4 edu-lg-grid-cols-320px-1fr edu-items-start">
+          <div className="note-card edu-p-4 edu-sm-p-5 edu-space-y-4">
+            <h2 className="edu-font-display edu-font-bold edu-text-ink">Phạm vi cấu hình</h2>
             <Select label="Cấp học" value={cfgLevel} onChange={setCfgLevel}
               options={LEVEL_OPTIONS} full
               hint="Chọn “Mặc định toàn hệ thống” để áp dụng cho mọi cấp chưa có cấu hình riêng." />
@@ -447,7 +447,7 @@ export default function AiStudioPage({ showToast }) {
               options={subjectOptions} full />
             <div>
               <label htmlFor="ai-studio-temperature"
-                className="text-[11px] font-mono uppercase text-[#8A7C63] leading-tight block mb-1">
+                className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63 edu-leading-tight edu-block edu-mb-1">
                 Temperature (Độ sáng tạo): {temperature.toFixed(2)}
               </label>
               <input
@@ -455,26 +455,26 @@ export default function AiStudioPage({ showToast }) {
                 type="range" min={0} max={0.5} step={0.05}
                 value={temperature}
                 onChange={(e) => setTemperature(Number(e.target.value))}
-                className="w-full accent-[#8B5CF6]"
+                className="edu-w-full edu-accent-8b5cf6"
               />
-              <div className="flex justify-between gap-2 text-[10px] text-[#B7A987] mt-0.5">
+              <div className="edu-flex edu-justify-between edu-gap-2 edu-text-10px edu-text-b7a987 edu-mt-0-5-f8e47d">
                 <span>0.0 — Bám sát 100% tài liệu</span>
-                <span className="text-right">0.5 — Linh hoạt, lấy thêm ví dụ</span>
+                <span className="edu-text-right">0.5 — Linh hoạt, lấy thêm ví dụ</span>
               </div>
             </div>
           </div>
 
-          <div className="note-card p-4 sm:p-5 space-y-4">
+          <div className="note-card edu-p-4 edu-sm-p-5 edu-space-y-4">
             <div>
-              <h2 className="font-display font-bold text-ink">System Prompt</h2>
-              <p className="text-xs text-ink/55 mt-0.5">
+              <h2 className="edu-font-display edu-font-bold edu-text-ink">System Prompt</h2>
+              <p className="edu-text-xs edu-text-ink-55 edu-mt-0-5-f8e47d">
                 Quy định cách Gia sư AI giao tiếp với học sinh. Bấm chip để chèn biến vào vị trí con trỏ.
               </p>
             </div>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="edu-flex edu-flex-wrap edu-gap-1-5">
               {PROMPT_VARIABLES.map((token) => (
                 <button key={token} type="button" onClick={() => insertVariable(token)}
-                  className="px-2.5 py-1 rounded-full border border-ink/15 bg-paper2 text-xs font-mono text-ink/70 hover:bg-ink/5 transition">
+                  className="edu-px-2-5 edu-py-1 edu-rounded-full edu-border edu-border-ink-15 edu-bg-paper2 edu-text-xs edu-font-mono edu-text-ink-70 edu-hover-bg-ink-5 edu-transition">
                   {token}
                 </button>
               ))}
@@ -482,7 +482,7 @@ export default function AiStudioPage({ showToast }) {
             <Input ref={promptRef} type="textarea" rows={7} value={prompt} onChange={setPrompt}
               placeholder="VD: Chỉ gợi ý phương pháp giải, không đưa ra đáp án cuối cùng…" full />
             <div>
-              <h3 className="font-display font-bold text-ink text-sm">Công tắc kiểm soát</h3>
+              <h3 className="edu-font-display edu-font-bold edu-text-ink edu-text-sm">Công tắc kiểm soát</h3>
               <ToggleRow
                 title="Chỉ trả lời trong phạm vi bài học hiện tại"
                 desc="AI chỉ dùng nội dung của bài học học sinh đang mở, không lan sang bài khác."
@@ -502,8 +502,8 @@ export default function AiStudioPage({ showToast }) {
                 onChange={(v) => setGuardrails((g) => ({ ...g, refuseOffTopic: v }))}
               />
             </div>
-            <div className="flex items-center justify-between gap-3 flex-wrap">
-              <p className="text-xs text-ink/55">
+            <div className="edu-flex edu-items-center edu-justify-between edu-gap-3 edu-flex-wrap">
+              <p className="edu-text-xs edu-text-ink-55">
                 {cfgLoading
                   ? "Đang đọc cấu hình đã lưu…"
                   : cfgHasSaved
@@ -511,8 +511,8 @@ export default function AiStudioPage({ showToast }) {
                     : "Phạm vi này CHƯA có cấu hình riêng — form đang hiển thị bộ mặc định. Bấm Lưu cấu hình để tạo và áp dụng cho chat thật."}
               </p>
               <PrimaryButton onClick={saveConfig} disabled={cfgSaving || cfgLoading}
-                className="flex items-center gap-2 !px-4 !py-2.5 text-sm">
-                <Save className="w-4 h-4" /> {cfgSaving ? "Đang lưu…" : "Lưu cấu hình"}
+                className="edu-flex edu-items-center edu-gap-2 edu-imp-px-4 edu-imp-py-2-5 edu-text-sm">
+                <Save className="edu-w-4 edu-h-4" /> {cfgSaving ? "Đang lưu…" : "Lưu cấu hình"}
               </PrimaryButton>
             </div>
           </div>
@@ -520,35 +520,35 @@ export default function AiStudioPage({ showToast }) {
       )}
 
       {tab === "override" && (
-        <div className="space-y-4">
+        <div className="edu-space-y-4">
           {reteachNote && (
-            <div className="note-card px-4 py-3 flex items-start gap-2.5 border-gold/50">
-              <Info className="w-4.5 h-4.5 shrink-0 mt-0.5 text-[#8A7C63]" />
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-ink">Từ Lịch sử hỏi AI — câu trả lời AI đã đưa (chỉ để tham chiếu)</p>
-                <p className="text-sm text-ink/70 mt-1 whitespace-pre-wrap break-words">{reteachNote.answer}</p>
-                <p className="text-xs text-ink/55 mt-1">
+            <div className="note-card edu-px-4 edu-py-3 edu-flex edu-items-start edu-gap-2-5 edu-border-gold-50">
+              <Info className="edu-w-4-5 edu-h-4-5 edu-shrink-0 edu-mt-0-5-f8e47d edu-text-8a7c63" />
+              <div className="edu-flex-1 edu-min-w-0-179d12">
+                <p className="edu-text-sm edu-font-semibold edu-text-ink">Từ Lịch sử hỏi AI — câu trả lời AI đã đưa (chỉ để tham chiếu)</p>
+                <p className="edu-text-sm edu-text-ink-70 edu-mt-1-cc2c9a edu-whitespace-pre-wrap edu-break-words">{reteachNote.answer}</p>
+                <p className="edu-text-xs edu-text-ink-55 edu-mt-1-cc2c9a">
                   Hãy viết nội dung kiến thức CHUẨN vào ô “Nội dung kiến thức chuẩn xác” bên dưới — đừng sao chép nguyên câu trả lời này.
                 </p>
               </div>
               <button type="button" onClick={() => setReteachNote(null)} aria-label="Đóng ghi chú tham chiếu"
-                className="shrink-0 text-ink/40 hover:text-ink transition">
-                <X className="w-4 h-4" />
+                className="edu-shrink-0 edu-text-ink-40 edu-hover-text-ink edu-transition">
+                <X className="edu-w-4 edu-h-4" />
               </button>
             </div>
           )}
 
-          <div className="note-card p-4 sm:p-5 space-y-4">
+          <div className="note-card edu-p-4 edu-sm-p-5 edu-space-y-4">
             <div>
-              <h2 className="font-display font-bold text-ink">{editingId ? "Sửa bản ghi đính chính" : "Thêm bản ghi đính chính"}</h2>
-              <p className="text-xs text-ink/55 mt-0.5">
+              <h2 className="edu-font-display edu-font-bold edu-text-ink">{editingId ? "Sửa bản ghi đính chính" : "Thêm bản ghi đính chính"}</h2>
+              <p className="edu-text-xs edu-text-ink-55 edu-mt-0-5-f8e47d">
                 Vá nhanh kiến thức sai trong giáo trình khi chưa kịp sửa file Word/PowerPoint gốc.
                 Bản ghi được lưu với độ ưu tiên cao nhất: khi học sinh hỏi, hệ thống truy xuất
                 theo từ khoá và luôn ưu tiên các đính chính khớp trước tài liệu bài học —
                 nếu mâu thuẫn với bài học thì Gia sư AI theo nội dung đính chính.
               </p>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="edu-grid edu-gap-4 edu-sm-grid-cols-2">
               <Select label="Môn học" value={ovSubject} onChange={setOvSubject}
                 options={subjectOptions} full />
               <Select label="Cấp học" value={ovLevel} onChange={setOvLevel}
@@ -559,57 +559,57 @@ export default function AiStudioPage({ showToast }) {
             <Input label="Nội dung kiến thức chuẩn xác" type="textarea" rows={4}
               value={ovContent} onChange={setOvContent}
               placeholder="Nhập nội dung đúng mà Gia sư AI phải dùng khi trả lời chủ đề trên…" full />
-            <div className="flex justify-end gap-2">
+            <div className="edu-flex edu-justify-end edu-gap-2">
               {editingId && (
-                <GhostButton onClick={resetOvForm} className="!px-4 !py-2.5 text-sm">
+                <GhostButton onClick={resetOvForm} className="edu-imp-px-4 edu-imp-py-2-5 edu-text-sm">
                   Huỷ sửa
                 </GhostButton>
               )}
               <PrimaryButton onClick={submitCorrection} disabled={ovSaving}
-                className="flex items-center gap-2 !px-4 !py-2.5 text-sm">
-                <Save className="w-4 h-4" /> {ovSaving ? "Đang lưu…" : editingId ? "Cập nhật đính chính" : "Lưu đính chính"}
+                className="edu-flex edu-items-center edu-gap-2 edu-imp-px-4 edu-imp-py-2-5 edu-text-sm">
+                <Save className="edu-w-4 edu-h-4" /> {ovSaving ? "Đang lưu…" : editingId ? "Cập nhật đính chính" : "Lưu đính chính"}
               </PrimaryButton>
             </div>
           </div>
 
-          <div className="note-card p-4 sm:p-5">
-            <h2 className="font-display font-bold text-ink mb-3">Bản ghi đính chính đã lưu</h2>
+          <div className="note-card edu-p-4 edu-sm-p-5">
+            <h2 className="edu-font-display edu-font-bold edu-text-ink edu-mb-3">Bản ghi đính chính đã lưu</h2>
             {ovLoading && overrideRecords.length === 0 ? (
-              <p className="text-sm text-ink/55 py-6 text-center">Đang đọc danh sách đính chính…</p>
+              <p className="edu-text-sm edu-text-ink-55 edu-py-6 edu-text-center">Đang đọc danh sách đính chính…</p>
             ) : overrideRecords.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-ink/15 px-4 py-10 text-center">
-                <Wrench className="w-8 h-8 mx-auto text-ink/30" />
-                <p className="font-display font-semibold text-ink mt-2">Chưa có bản ghi đính chính nào</p>
-                <p className="text-sm text-ink/55 mt-1 max-w-md mx-auto">
+              <div className="edu-rounded-2xl edu-border edu-border-dashed edu-border-ink-15 edu-px-4 edu-py-10 edu-text-center">
+                <Wrench className="edu-w-8 edu-h-8 edu-mx-auto edu-text-ink-30" />
+                <p className="edu-font-display edu-font-semibold edu-text-ink edu-mt-2-2c9310">Chưa có bản ghi đính chính nào</p>
+                <p className="edu-text-sm edu-text-ink-55 edu-mt-1-cc2c9a edu-max-w-md edu-mx-auto">
                   Các bản ghi đã lưu sẽ hiện ở đây kèm nút Sửa / Xoá. Khi học sinh hỏi đúng
                   chủ đề, Gia sư AI sẽ ưu tiên dùng nội dung đính chính thay cho tài liệu cũ.
                 </p>
               </div>
             ) : (
-              <ul className="divide-y divide-ink/5">
+              <ul className="edu-divide-y edu-divide-ink-5">
                 {overrideRecords.map((r) => (
-                  <li key={r.id} className={`py-3 flex items-start gap-3 ${r.active ? "" : "opacity-60"}`}>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-ink">
+                  <li key={r.id} className={`edu-py-3 edu-flex edu-items-start edu-gap-3 ${r.active ? "" : "edu-opacity-60"}`}>
+                    <div className="edu-min-w-0-179d12 edu-flex-1">
+                      <p className="edu-text-sm edu-font-semibold edu-text-ink">
                         {r.topic}
                         {!r.active && (
-                          <span className="ml-2 rounded-full bg-ink/10 px-2 py-0.5 text-[11px] font-semibold text-ink/60">
+                          <span className="edu-ml-2 edu-rounded-full edu-bg-ink-10 edu-px-2 edu-py-0-5 edu-text-11px edu-font-semibold edu-text-ink-60">
                             Đang tắt — không dùng khi trả lời
                           </span>
                         )}
                       </p>
-                      <p className="text-xs text-ink/55">{r.subject || "Tất cả môn học"} · {levelLabelOf(r.level)}</p>
-                      <p className="text-sm text-ink/75 mt-1 whitespace-pre-wrap break-words">{r.content}</p>
+                      <p className="edu-text-xs edu-text-ink-55">{r.subject || "Tất cả môn học"} · {levelLabelOf(r.level)}</p>
+                      <p className="edu-text-sm edu-text-ink-75 edu-mt-1-cc2c9a edu-whitespace-pre-wrap edu-break-words">{r.content}</p>
                     </div>
-                    <div className="flex flex-col items-end gap-1.5 shrink-0">
+                    <div className="edu-flex edu-flex-col edu-items-end edu-gap-1-5 edu-shrink-0">
                       <ToggleSwitch checked={r.active === true}
                         onChange={() => toggleCorrectionActive(r)} />
-                      <div className="flex gap-1.5">
-                        <GhostButton onClick={() => startEditCorrection(r)} className="!px-3 !py-1.5 text-xs flex items-center gap-1.5">
-                          <Pencil className="w-3.5 h-3.5" /> Sửa
+                      <div className="edu-flex edu-gap-1-5">
+                        <GhostButton onClick={() => startEditCorrection(r)} className="edu-imp-px-3 edu-imp-py-1-5 edu-text-xs edu-flex edu-items-center edu-gap-1-5">
+                          <Pencil className="edu-w-3-5 edu-h-3-5" /> Sửa
                         </GhostButton>
-                        <GhostButton onClick={() => setOvConfirmDelete(r)} className="!px-3 !py-1.5 text-xs flex items-center gap-1.5">
-                          <Trash2 className="w-3.5 h-3.5" /> Xoá
+                        <GhostButton onClick={() => setOvConfirmDelete(r)} className="edu-imp-px-3 edu-imp-py-1-5 edu-text-xs edu-flex edu-items-center edu-gap-1-5">
+                          <Trash2 className="edu-w-3-5 edu-h-3-5" /> Xoá
                         </GhostButton>
                       </div>
                     </div>
@@ -622,23 +622,23 @@ export default function AiStudioPage({ showToast }) {
       )}
 
       {tab === "playground" && (
-        <div className="note-card p-4 sm:p-5 space-y-4">
+        <div className="note-card edu-p-4 edu-sm-p-5 edu-space-y-4">
           <div>
-            <h2 className="font-display font-bold text-ink">Kiểm thử Gia sư AI</h2>
-            <p className="text-xs text-ink/55 mt-0.5">
+            <h2 className="edu-font-display edu-font-bold edu-text-ink">Kiểm thử Gia sư AI</h2>
+            <p className="edu-text-xs edu-text-ink-55 edu-mt-0-5-f8e47d">
               Hỏi thử với cấu hình nháp ở Tab Cấu hình (System Prompt, Temperature, công tắc
               kiểm soát) — áp dụng ngay cho từng lượt thử, chưa cần lưu. Câu trả lời do model
               thật trả, dùng các đoạn bài học đã xuất bản truy xuất theo từ khoá.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-ink/10 bg-paper2/60 min-h-[260px] p-4 flex flex-col gap-3">
+          <div className="edu-rounded-2xl edu-border edu-border-ink-10 edu-bg-paper2-60 edu-min-h-260px edu-p-4 edu-flex edu-flex-col edu-gap-3">
             {pgMessages.length === 0 && !pgSending ? (
-              <div className="flex-1 grid place-items-center text-center py-8">
+              <div className="edu-flex-1 edu-grid edu-place-items-center edu-text-center edu-py-8">
                 <div>
-                  <MessagesSquare className="w-9 h-9 mx-auto text-ink/30" />
-                  <p className="font-display font-semibold text-ink mt-2">Chưa có tin nhắn nào</p>
-                  <p className="text-sm text-ink/55 mt-1 max-w-md mx-auto">
+                  <MessagesSquare className="edu-w-9 edu-h-9 edu-mx-auto edu-text-ink-30" />
+                  <p className="edu-font-display edu-font-semibold edu-text-ink edu-mt-2-2c9310">Chưa có tin nhắn nào</p>
+                  <p className="edu-text-sm edu-text-ink-55 edu-mt-1-cc2c9a edu-max-w-md edu-mx-auto">
                     Nhập câu hỏi bên dưới để kiểm thử. Bên dưới mỗi câu trả lời sẽ hiện
                     các đoạn bài học thật mà hệ thống đã truy xuất cho câu hỏi đó.
                   </p>
@@ -647,35 +647,35 @@ export default function AiStudioPage({ showToast }) {
             ) : (
               <>
                 {pgMessages.map((m) => (
-                  <div key={m.id} className={m.role === "user" ? "self-end max-w-[85%]" : "self-start max-w-[92%]"}>
-                    <div className={`rounded-2xl px-3.5 py-2.5 text-sm ${
-                      m.role === "user" ? "bg-ink text-paper" : "bg-white border border-ink/10 text-ink"
+                  <div key={m.id} className={m.role === "user" ? "edu-self-end edu-max-w-85" : "edu-self-start edu-max-w-92"}>
+                    <div className={`edu-rounded-2xl edu-px-3-5 edu-py-2-5 edu-text-sm ${
+                      m.role === "user" ? "edu-bg-ink edu-text-paper" : "edu-bg-white edu-border edu-border-ink-10 edu-text-ink"
                     }`}>
                       {m.role === "assistant" ? <AiMarkdown>{m.text}</AiMarkdown> : m.text}
                     </div>
                     {m.role === "assistant" && m.refused && (
-                      <p className="mt-1.5 inline-block rounded-full bg-gold/25 px-2.5 py-1 text-[11px] font-semibold text-ink">
+                      <p className="edu-mt-1-5 edu-inline-block edu-rounded-full edu-bg-gold-25 edu-px-2-5 edu-py-1 edu-text-11px edu-font-semibold edu-text-ink">
                         Guardrail đã chặn ở backend: công tắc “Chỉ trả lời trong phạm vi bài học”
                         đang bật và không truy xuất được đoạn bài học hay đính chính nào — model không được gọi.
                       </p>
                     )}
                     {m.role === "assistant" && !m.refused && Array.isArray(m.sources) && m.sources.length === 0 && (
-                      <p className="mt-1.5 text-[11px] text-ink/55">
+                      <p className="edu-mt-1-5 edu-text-11px edu-text-ink-55">
                         Không truy xuất được đoạn bài học hay đính chính nào cho câu hỏi này — câu trả lời
                         không dựa trên tài liệu bài học đã xuất bản.
                       </p>
                     )}
                     {m.role === "assistant" && Array.isArray(m.sources) && m.sources.length > 0 && (
-                      <div className="mt-2 space-y-2">
+                      <div className="edu-mt-2-2c9310 edu-space-y-2">
                         {m.sources.map((s, i) => (
-                          <div key={i} className={`rounded-xl border px-3 py-2.5 ${
-                            s.type === "correction" ? "border-gold/60 bg-gold/10" : "border-ink/10 bg-white/70"
+                          <div key={i} className={`edu-rounded-xl edu-border edu-px-3 edu-py-2-5 ${
+                            s.type === "correction" ? "edu-border-gold-60 edu-bg-gold-10" : "edu-border-ink-10 edu-bg-white-70"
                           }`}>
-                            <p className="text-xs font-semibold text-ink">
+                            <p className="edu-text-xs edu-font-semibold edu-text-ink">
                               {s.type === "correction" ? (
                                 <>
                                   Đính chính kiến thức: “{s.title}”
-                                  <span className="ml-2 rounded-full bg-gold/40 px-2 py-0.5 text-[11px] font-semibold text-ink">
+                                  <span className="edu-ml-2 edu-rounded-full edu-bg-gold-40 edu-px-2 edu-py-0-5 edu-text-11px edu-font-semibold edu-text-ink">
                                     Ưu tiên cao nhất
                                   </span>
                                 </>
@@ -683,26 +683,26 @@ export default function AiStudioPage({ showToast }) {
                                 <>Nguồn: Bài “{s.title}”</>
                               )}
                               {(s.subject || s.grade) && (
-                                <span className="font-normal text-ink/55">
+                                <span className="edu-font-normal edu-text-ink-55">
                                   {" "}· {[s.subject, s.grade ? `lớp ${s.grade}` : null].filter(Boolean).join(" · ")}
                                 </span>
                               )}
                               {typeof s.score === "number" && (
-                                <span className="ml-2 rounded-full bg-teal/15 px-2 py-0.5 font-mono text-[11px] text-ink">
+                                <span className="edu-ml-2 edu-rounded-full edu-bg-teal-15 edu-px-2 edu-py-0-5 edu-font-mono edu-text-11px edu-text-ink">
                                   Điểm khớp từ khoá: {s.score}
                                 </span>
                               )}
                             </p>
                             {((s.matchedPhrases?.length || 0) > 0 || (s.matchedKeywords?.length || 0) > 0) && (
-                              <p className="mt-1 text-[11px] text-ink/55">
+                              <p className="edu-mt-1-cc2c9a edu-text-11px edu-text-ink-55">
                                 Đã khớp: {[...(s.matchedPhrases || []), ...(s.matchedKeywords || [])].join(", ")}
                               </p>
                             )}
                             {Array.isArray(s.excerpts) && s.excerpts.map((ex, j) => (
-                              <div key={j} className="mt-1.5 border-l-2 border-ink/15 pl-2.5">
-                                <p className="text-xs text-ink/75 leading-relaxed">{ex.text}</p>
+                              <div key={j} className="edu-mt-1-5 edu-border-l-2 edu-border-ink-15 edu-pl-2-5">
+                                <p className="edu-text-xs edu-text-ink-75 edu-leading-relaxed">{ex.text}</p>
                                 {typeof ex.score === "number" && (
-                                  <p className="text-[11px] font-mono text-ink/45">Điểm đoạn: {ex.score}</p>
+                                  <p className="edu-text-11px edu-font-mono edu-text-ink-45">Điểm đoạn: {ex.score}</p>
                                 )}
                               </div>
                             ))}
@@ -713,8 +713,8 @@ export default function AiStudioPage({ showToast }) {
                   </div>
                 ))}
                 {pgSending && (
-                  <div className="self-start max-w-[85%]">
-                    <div className="rounded-2xl px-3.5 py-2.5 text-sm bg-white border border-ink/10 text-ink/55">
+                  <div className="edu-self-start edu-max-w-85">
+                    <div className="edu-rounded-2xl edu-px-3-5 edu-py-2-5 edu-text-sm edu-bg-white edu-border edu-border-ink-10 edu-text-ink-55">
                       Gia sư AI đang trả lời…
                     </div>
                   </div>
@@ -724,22 +724,22 @@ export default function AiStudioPage({ showToast }) {
           </div>
 
           {pgError && (
-            <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3">
-              <p className="text-sm text-red-800">{pgError}</p>
+            <div className="edu-rounded-2xl edu-border edu-border-red-200 edu-bg-red-50 edu-px-4 edu-py-3">
+              <p className="edu-text-sm edu-text-red-800">{pgError}</p>
             </div>
           )}
 
-          <form onSubmit={submitQuestion} className="flex gap-2 items-start">
+          <form onSubmit={submitQuestion} className="edu-flex edu-gap-2 edu-items-start">
             <Input value={draft} onChange={setDraft} full disabled={pgSending}
               placeholder="Nhập câu hỏi kiểm thử, VD: Tử số và mẫu số là gì?" />
-            <PrimaryButton type="submit" disabled={pgSending} className="flex items-center gap-2 !px-4 !py-2.5 text-sm shrink-0">
-              <Send className="w-4 h-4" /> {pgSending ? "Đang gửi…" : "Gửi"}
+            <PrimaryButton type="submit" disabled={pgSending} className="edu-flex edu-items-center edu-gap-2 edu-imp-px-4 edu-imp-py-2-5 edu-text-sm edu-shrink-0">
+              <Send className="edu-w-4 edu-h-4" /> {pgSending ? "Đang gửi…" : "Gửi"}
             </PrimaryButton>
           </form>
 
-          <div className="rounded-2xl border border-dashed border-ink/15 px-4 py-3">
-            <p className="text-[11px] font-mono uppercase text-[#8A7C63]">Nguồn & điểm khớp — đọc sao cho đúng</p>
-            <p className="text-sm text-ink/55 mt-1">
+          <div className="edu-rounded-2xl edu-border edu-border-dashed edu-border-ink-15 edu-px-4 edu-py-3">
+            <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">Nguồn & điểm khớp — đọc sao cho đúng</p>
+            <p className="edu-text-sm edu-text-ink-55 edu-mt-1-cc2c9a">
               Nguồn là các đoạn văn bản THẬT trong bài học đã xuất bản, được truy xuất bằng
               khớp từ khoá trên chính câu hỏi (cùng cơ chế AI Bạn Học đang dùng cho học sinh).
               Điểm khớp là điểm từ khoá: cụm 2 từ khớp = 2 điểm, từ đơn khớp = 1 điểm, đoạn

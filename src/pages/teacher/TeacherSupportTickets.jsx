@@ -152,8 +152,8 @@ export default function TeacherSupportTickets({ user, showToast, embedded = fals
     return (
       <div>
         <ManagementHeader subtitle="Hệ thống" title="Hỗ trợ lớp" />
-        <div className="note-card p-6 text-sm text-[#8A7C63] font-body">
-          Bạn không có quyền xem trang này (cần quyền <span className="font-mono text-ink">support.view</span>).
+        <div className="note-card edu-p-6 edu-text-sm edu-text-8a7c63 edu-font-body">
+          Bạn không có quyền xem trang này (cần quyền <span className="edu-font-mono edu-text-ink">support.view</span>).
         </div>
       </div>
     );
@@ -161,24 +161,24 @@ export default function TeacherSupportTickets({ user, showToast, embedded = fals
 
   const filterActive = search || Object.entries(filters).some(([k, v]) => (k === "priority" || k === "status" ? v !== "all" : v));
   const clearFilters = () => { setSearch(""); setFilters(EMPTY_FILTERS); setRange({ from: 1, size: TICKET_PAGE_SIZE }); };
-  const cellInput = "w-full rounded-lg border border-ink/15 bg-paper px-2.5 py-1.5 text-xs font-body outline-none focus:border-teal";
+  const cellInput = "edu-w-full edu-rounded-lg edu-border edu-border-ink-15 edu-bg-paper edu-px-2-5 edu-py-1-5 edu-text-xs edu-font-body edu-outline-none edu-focus-border-teal";
 
   return (
-    <div className="space-y-4">
+    <div className="edu-space-y-4">
       <div className="edu-page-head-row">
         {embedded
-          ? <p className="text-sm text-[#8A7C63] font-body">Ticket được gán cho bạn phụ trách — lọc theo người gửi, trạng thái, ưu tiên và ngày.</p>
+          ? <p className="edu-text-sm edu-text-8a7c63 edu-font-body">Ticket được gán cho bạn phụ trách — lọc theo người gửi, trạng thái, ưu tiên và ngày.</p>
           : <ManagementHeader subtitle="Hệ thống" title="Hỗ trợ lớp" />}
         <div className="edu-page-title__actions">
-          <SearchInput value={search} onChange={setSearch} placeholder="Tìm ticket" className="w-48" />
+          <SearchInput value={search} onChange={setSearch} placeholder="Tìm ticket" className="edu-w-48" />
           <button
             type="button"
             onClick={clearFilters}
             disabled={!filterActive}
             title="Xoá bộ lọc"
-            className="w-9 h-9 rounded-lg border border-ink/15 bg-paper inline-flex items-center justify-center text-ink/60 hover:text-ticket disabled:opacity-40 transition"
+            className="edu-w-9 edu-h-9 edu-rounded-lg edu-border edu-border-ink-15 edu-bg-paper edu-inline-flex edu-items-center edu-justify-center edu-text-ink-60 edu-hover-text-ticket edu-disabled-opacity-40 edu-transition"
           >
-            <Filter className="w-4 h-4" />
+            <Filter className="edu-w-4 edu-h-4" />
           </button>
           <ViewToggle mode={mode} onChange={setMode} />
           <RangePagination
@@ -193,7 +193,7 @@ export default function TeacherSupportTickets({ user, showToast, embedded = fals
         </div>
       </div>
 
-      <p className="text-xs text-[#8A7C63] font-body">
+      <p className="edu-text-xs edu-text-8a7c63 edu-font-body">
         Chỉ hiện các ticket học sinh lớp bạn gửi (ticket được gán cho giáo viên phụ trách lớp).
       </p>
 
@@ -202,65 +202,65 @@ export default function TeacherSupportTickets({ user, showToast, embedded = fals
       ) : !tickets ? (
         <Loader label="Đang tải ticket..." />
       ) : total === 0 ? (
-        <div className="note-card py-14 text-center text-sm text-[#8A7C63] font-body">
+        <div className="note-card edu-py-14 edu-text-center edu-text-sm edu-text-8a7c63 edu-font-body">
           Chưa có ticket nào được gán cho bạn.
         </div>
       ) : (
         <>
-          <div className={`note-card overflow-x-auto ${tableWrapClass(mode)}`}>
-            <table className="w-full min-w-[1000px]">
+          <div className={`note-card edu-overflow-x-auto ${tableWrapClass(mode)}`}>
+            <table className="edu-w-full edu-min-w-1000px">
               <thead>
-                <tr className="text-left text-[#8A7C63] font-mono text-[11px] uppercase border-b border-ink/10">
-                  <th className="py-2.5 pl-4 pr-3 font-medium w-32">Mã ticket</th>
-                  <th className="py-2.5 pr-4 font-medium">Tiêu đề</th>
-                  <th className="py-2.5 pr-4 font-medium">Nội dung</th>
-                  <th className="py-2.5 pr-3 font-medium w-36">Ưu tiên</th>
-                  <th className="py-2.5 px-3 font-medium w-36">Trạng thái</th>
-                  <th className="py-2.5 px-3 font-medium w-32">Người gửi</th>
-                  <th className="py-2.5 px-3 font-medium w-32">Ngày tạo</th>
-                  <th className="py-2.5 pl-3 pr-4 font-medium text-right w-16">Thao tác</th>
+                <tr className="edu-text-left edu-text-8a7c63 edu-font-mono edu-text-11px edu-uppercase edu-border-b edu-border-ink-10">
+                  <th className="edu-py-2-5 edu-pl-4 edu-pr-3 edu-font-medium edu-w-32">Mã ticket</th>
+                  <th className="edu-py-2-5 edu-pr-4 edu-font-medium">Tiêu đề</th>
+                  <th className="edu-py-2-5 edu-pr-4 edu-font-medium">Nội dung</th>
+                  <th className="edu-py-2-5 edu-pr-3 edu-font-medium edu-w-36">Ưu tiên</th>
+                  <th className="edu-py-2-5 edu-px-3 edu-font-medium edu-w-36">Trạng thái</th>
+                  <th className="edu-py-2-5 edu-px-3 edu-font-medium edu-w-32">Người gửi</th>
+                  <th className="edu-py-2-5 edu-px-3 edu-font-medium edu-w-32">Ngày tạo</th>
+                  <th className="edu-py-2-5 edu-pl-3 edu-pr-4 edu-font-medium edu-text-right edu-w-16">Thao tác</th>
                 </tr>
-                <tr className="border-b border-ink/10">
-                  <td className="py-2 pl-4 pr-3">
+                <tr className="edu-border-b edu-border-ink-10">
+                  <td className="edu-py-2 edu-pl-4 edu-pr-3">
                     <input className={cellInput} placeholder="Tìm kiếm" value={filters.code} onChange={(e) => setFilter("code", e.target.value)} />
                   </td>
-                  <td className="py-2 pr-4">
+                  <td className="edu-py-2 edu-pr-4">
                     <input className={cellInput} placeholder="Tìm kiếm" value={filters.title} onChange={(e) => setFilter("title", e.target.value)} />
                   </td>
-                  <td className="py-2 pr-4">
+                  <td className="edu-py-2 edu-pr-4">
                      <input className={cellInput} placeholder="Tìm kiếm" value={filters.content} onChange={(e) => setFilter("content", e.target.value)} />
                   </td>
-                  <td className="py-2 pr-3">
+                  <td className="edu-py-2 edu-pr-3">
                     <Select className={cellInput} value={filters.priority} onChange={(v) => setFilter("priority", v)} options={[{ value: "all", label: "Tất cả" }, ...PRIORITY_OPTIONS]} />
                   </td>
-                  <td className="py-2 px-3">
+                  <td className="edu-py-2 edu-px-3">
                     <Select className={cellInput} value={filters.status} onChange={(v) => setFilter("status", v)} options={[{ value: "all", label: "Tất cả" }, ...STATUS_OPTIONS]} />
                   </td>
-                  <td className="py-2 px-3">
+                  <td className="edu-py-2 edu-px-3">
                     <input className={cellInput} placeholder="Tìm người gửi" value={filters.sender} onChange={(e) => setFilter("sender", e.target.value)} />
                   </td>
-                  <td className="py-2 px-3">
+                  <td className="edu-py-2 edu-px-3">
                     <input type="date" className={cellInput} value={filters.createdDay} onChange={(e) => setFilter("createdDay", e.target.value)} />
                   </td>
-                  <td className="py-2 pl-3 pr-4" />
+                  <td className="edu-py-2 edu-pl-3 edu-pr-4" />
                 </tr>
               </thead>
               <tbody>
                 {pageItems.map((t) => (
-                  <tr key={t.id} className="border-b border-ink/5 last:border-0 hover:bg-ink/[0.02] cursor-pointer" onClick={() => openDetail(t)}>
-                    <td className="py-3 pl-4 pr-3 text-xs font-mono text-ink">{t.code}</td>
-                    <td className="py-3 pr-4 text-sm font-body text-ink max-w-[220px] truncate" title={t.title}>{t.title}</td>
-                    <td className="py-3 pr-4 text-xs font-body text-ink/70 max-w-[300px] truncate" title={t.content}>{t.content}</td>
-                    <td className="py-3 pr-3"><PriorityBadge value={t.priority} /></td>
-                    <td className="py-3 px-3"><StatusBadge value={t.status} /></td>
-                    <td className="py-3 px-3 text-xs font-body text-ink/70 truncate" title={`${t.userName || ""} ${t.username || ""}`}>
+                  <tr key={t.id} className="edu-border-b edu-border-ink-5 edu-last-border-0 edu-hover-bg-ink-0-02 edu-cursor-pointer" onClick={() => openDetail(t)}>
+                    <td className="edu-py-3 edu-pl-4 edu-pr-3 edu-text-xs edu-font-mono edu-text-ink">{t.code}</td>
+                    <td className="edu-py-3 edu-pr-4 edu-text-sm edu-font-body edu-text-ink edu-max-w-220px edu-truncate" title={t.title}>{t.title}</td>
+                    <td className="edu-py-3 edu-pr-4 edu-text-xs edu-font-body edu-text-ink-70 edu-max-w-300px edu-truncate" title={t.content}>{t.content}</td>
+                    <td className="edu-py-3 edu-pr-3"><PriorityBadge value={t.priority} /></td>
+                    <td className="edu-py-3 edu-px-3"><StatusBadge value={t.status} /></td>
+                    <td className="edu-py-3 edu-px-3 edu-text-xs edu-font-body edu-text-ink-70 edu-truncate" title={`${t.userName || ""} ${t.username || ""}`}>
                       {t.userName || t.username || "—"}
-                      {t.className ? <span className="text-ink/40"> · Lớp {t.className}</span> : null}
+                      {t.className ? <span className="edu-text-ink-40"> · Lớp {t.className}</span> : null}
                     </td>
-                    <td className="py-3 px-3 text-xs text-[#8A7C63] font-body whitespace-nowrap">{formatTicketDate(t.createdAt)}</td>
-                    <td className="py-3 pl-3 pr-4 text-right" onClick={(e) => e.stopPropagation()}>
-                      <button type="button" onClick={() => openDetail(t)} title="Xem chi tiết" className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-ink/45 hover:text-teal hover:bg-teal/10 transition">
-                        <Eye className="w-4 h-4" />
+                    <td className="edu-py-3 edu-px-3 edu-text-xs edu-text-8a7c63 edu-font-body edu-whitespace-nowrap">{formatTicketDate(t.createdAt)}</td>
+                    <td className="edu-py-3 edu-pl-3 edu-pr-4 edu-text-right" onClick={(e) => e.stopPropagation()}>
+                      <button type="button" onClick={() => openDetail(t)} title="Xem chi tiết" className="edu-w-8 edu-h-8 edu-rounded-lg edu-inline-flex edu-items-center edu-justify-center edu-text-ink-45 edu-hover-text-teal edu-hover-bg-teal-10 edu-transition">
+                        <Eye className="edu-w-4 edu-h-4" />
                       </button>
                     </td>
                   </tr>
@@ -271,19 +271,19 @@ export default function TeacherSupportTickets({ user, showToast, embedded = fals
 
           <div className={cardGridClass(mode)}>
             {pageItems.map((t) => (
-              <button key={t.id} type="button" onClick={() => openDetail(t)} className="note-card p-4 text-left">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-mono text-ink">{t.code}</span>
+              <button key={t.id} type="button" onClick={() => openDetail(t)} className="note-card edu-p-4 edu-text-left">
+                <div className="edu-flex edu-items-center edu-justify-between edu-gap-2">
+                  <span className="edu-text-xs edu-font-mono edu-text-ink">{t.code}</span>
                   <StatusBadge value={t.status} />
                 </div>
-                <p className="font-display text-sm text-ink mt-1.5 line-clamp-1">{t.title}</p>
-                <p className="text-xs font-body text-ink/60 mt-1 line-clamp-2">{t.content}</p>
-                <p className="text-[11px] text-[#8A7C63] font-body mt-1.5">
+                <p className="edu-font-display edu-text-sm edu-text-ink edu-mt-1-5 edu-line-clamp-1">{t.title}</p>
+                <p className="edu-text-xs edu-font-body edu-text-ink-60 edu-mt-1-cc2c9a edu-line-clamp-2">{t.content}</p>
+                <p className="edu-text-11px edu-text-8a7c63 edu-font-body edu-mt-1-5">
                   Người gửi: {t.userName || t.username || "—"}{t.className ? ` · Lớp ${t.className}` : ""}
                 </p>
-                <div className="flex items-center justify-between gap-2 mt-2.5">
+                <div className="edu-flex edu-items-center edu-justify-between edu-gap-2 edu-mt-2-5">
                   <PriorityBadge value={t.priority} />
-                  <span className="text-[11px] text-[#8A7C63] font-body">{formatTicketDate(t.createdAt)}</span>
+                  <span className="edu-text-11px edu-text-8a7c63 edu-font-body">{formatTicketDate(t.createdAt)}</span>
                 </div>
               </button>
             ))}
@@ -293,43 +293,43 @@ export default function TeacherSupportTickets({ user, showToast, embedded = fals
 
       {detail && (
         <Modal onClose={closeDetail} wide contentStyle={{ maxWidth: "min(860px, 95vw)" }}>
-          <div className="flex items-start justify-between gap-3">
+          <div className="edu-flex edu-items-start edu-justify-between edu-gap-3">
             <div>
-              <h3 className="font-display text-xl text-ink">Chi tiết ticket hỗ trợ</h3>
-              <p className="text-xs text-[#8A7C63] font-body mt-0.5">
+              <h3 className="edu-font-display edu-text-xl edu-text-ink">Chi tiết ticket hỗ trợ</h3>
+              <p className="edu-text-xs edu-text-8a7c63 edu-font-body edu-mt-0-5-f8e47d">
                 Cập nhật trạng thái và trả lời cho {detail.userName || detail.username || "người gửi"}.
               </p>
             </div>
-            <button type="button" onClick={closeDetail} title="Đóng" className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-ink/45 hover:text-ticket hover:bg-ticket/10 transition">
-              <IconClose className="w-5 h-5" />
+            <button type="button" onClick={closeDetail} title="Đóng" className="edu-w-8 edu-h-8 edu-rounded-lg edu-inline-flex edu-items-center edu-justify-center edu-text-ink-45 edu-hover-text-ticket edu-hover-bg-ticket-10 edu-transition">
+              <IconClose className="edu-w-5 edu-h-5" />
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 mt-4">
+          <div className="edu-grid edu-grid-cols-1 edu-sm-grid-cols-2 edu-gap-x-6 edu-gap-y-4 edu-mt-4">
             <div>
-              <p className="text-[11px] font-mono uppercase text-[#8A7C63]">Mã ticket</p>
-              <p className="text-sm font-mono text-ink mt-0.5">{detail.code}</p>
+              <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">Mã ticket</p>
+              <p className="edu-text-sm edu-font-mono edu-text-ink edu-mt-0-5-f8e47d">{detail.code}</p>
             </div>
             <div>
-              <p className="text-[11px] font-mono uppercase text-[#8A7C63]">Người gửi</p>
-              <p className="text-sm font-body text-ink mt-0.5">
+              <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">Người gửi</p>
+              <p className="edu-text-sm edu-font-body edu-text-ink edu-mt-0-5-f8e47d">
                 {detail.userName || detail.username || "—"}
-                {detail.username ? <span className="text-[#8A7C63]"> · @{detail.username}</span> : null}
-                {detail.className ? <span className="text-[#8A7C63]"> · Lớp {detail.className}</span> : null}
-                {detail.userRole ? <span className="text-[#8A7C63]"> · {{ admin: "Quản trị viên", teacher: "Giáo viên", parent: "Phụ huynh", student: "Học sinh" }[detail.userRole] || detail.userRole}</span> : null}
+                {detail.username ? <span className="edu-text-8a7c63"> · @{detail.username}</span> : null}
+                {detail.className ? <span className="edu-text-8a7c63"> · Lớp {detail.className}</span> : null}
+                {detail.userRole ? <span className="edu-text-8a7c63"> · {{ admin: "Quản trị viên", teacher: "Giáo viên", parent: "Phụ huynh", student: "Học sinh" }[detail.userRole] || detail.userRole}</span> : null}
               </p>
             </div>
             <div>
-              <p className="text-[11px] font-mono uppercase text-[#8A7C63]">Tiêu đề</p>
-              <p className="text-sm font-body text-ink mt-0.5">{detail.title}</p>
+              <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">Tiêu đề</p>
+              <p className="edu-text-sm edu-font-body edu-text-ink edu-mt-0-5-f8e47d">{detail.title}</p>
             </div>
             <div>
-              <p className="text-[11px] font-mono uppercase text-[#8A7C63]">Ngày tạo</p>
-              <p className="text-sm font-body text-ink mt-0.5">{formatTicketDate(detail.createdAt)}</p>
+              <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">Ngày tạo</p>
+              <p className="edu-text-sm edu-font-body edu-text-ink edu-mt-0-5-f8e47d">{formatTicketDate(detail.createdAt)}</p>
             </div>
-            <div className="sm:col-span-2">
-              <p className="text-[11px] font-mono uppercase text-[#8A7C63]">Nội dung</p>
-              <p className="text-sm font-body text-ink/80 mt-0.5 whitespace-pre-wrap break-words max-h-40 overflow-y-auto">{detail.content || "—"}</p>
+            <div className="edu-sm-col-span-2">
+              <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">Nội dung</p>
+              <p className="edu-text-sm edu-font-body edu-text-ink-80 edu-mt-0-5-f8e47d edu-whitespace-pre-wrap edu-break-words edu-max-h-40 edu-overflow-y-auto">{detail.content || "—"}</p>
             </div>
             <div>
               <Select
@@ -347,21 +347,21 @@ export default function TeacherSupportTickets({ user, showToast, embedded = fals
                 options={STATUS_OPTIONS}
               />
             </div>
-            <div className="sm:col-span-2">
-              <label className="text-[11px] font-mono uppercase text-[#8A7C63] leading-tight block mb-1">Phản hồi</label>
+            <div className="edu-sm-col-span-2">
+              <label className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63 edu-leading-tight edu-block edu-mb-1">Phản hồi</label>
               <textarea
                 value={detailForm.reply}
                 onChange={(e) => setDetailForm((f) => ({ ...f, reply: e.target.value }))}
                 rows={3}
                 placeholder="Nội dung trả lời người gửi (không bắt buộc)"
-                className="w-full rounded-xl border border-ink/15 bg-paper px-3 py-2 text-sm font-body outline-none focus:border-teal resize-y"
+                className="edu-w-full edu-rounded-xl edu-border edu-border-ink-15 edu-bg-paper edu-px-3 edu-py-2 edu-text-sm edu-font-body edu-outline-none edu-focus-border-teal edu-resize-y"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-2 mt-4">
-            <p className="text-[11px] text-[#8A7C63] font-body">Cập nhật lần gần nhất: {formatTicketDate(detail.updatedAt)}</p>
-            <div className="flex items-center gap-2">
+          <div className="edu-flex edu-items-center edu-justify-between edu-gap-2 edu-mt-4">
+            <p className="edu-text-11px edu-text-8a7c63 edu-font-body">Cập nhật lần gần nhất: {formatTicketDate(detail.updatedAt)}</p>
+            <div className="edu-flex edu-items-center edu-gap-2">
               <GhostButton onClick={closeDetail}>Đóng</GhostButton>
               <PrimaryButton onClick={saveDetail} disabled={saving}>
                 {saving ? "Đang lưu..." : "Lưu"}

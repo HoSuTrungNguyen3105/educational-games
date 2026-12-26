@@ -82,49 +82,49 @@ export default function AssignmentWorksheet({ assignment, questions, totalQuesti
   const totalCopies = clampCopies(studentCopies) + clampCopies(teacherCopies);
 
   return createPortal(
-    <div className="ws-overlay fixed inset-0 z-50 overflow-y-auto bg-black/60">
+    <div className="ws-overlay edu-fixed edu-inset-0 edu-z-50 edu-overflow-y-auto edu-bg-black-60">
       {/* Thanh công cụ — chỉ hiện trên màn hình, không in */}
-      <div className="ws-noprint sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 bg-white/95 backdrop-blur px-4 sm:px-6 py-3 shadow">
-        <div className="min-w-0">
-          <p className="font-display text-base text-ink truncate">Phiếu bài tập — {assignment.title}</p>
-          <p className="text-xs font-body text-ink/50">
+      <div className="ws-noprint edu-sticky edu-top-0 edu-z-10 edu-flex edu-flex-wrap edu-items-center edu-justify-between edu-gap-3 edu-bg-white-95 edu-backdrop-blur edu-px-4 edu-sm-px-6 edu-py-3 edu-shadow">
+        <div className="edu-min-w-0-179d12">
+          <p className="edu-font-display edu-text-base edu-text-ink edu-truncate">Phiếu bài tập — {assignment.title}</p>
+          <p className="edu-text-xs edu-font-body edu-text-ink-50">
             Nhập số bản cần in cho học sinh và cho giáo viên (bản của giáo viên có kèm đáp án). Bên dưới chỉ là 1 bản mẫu xem trước của mỗi loại — khi in sẽ ra đủ số bản đã nhập.
           </p>
           {missing > 0 && (
-            <p className="text-xs font-body text-red-600 mt-0.5">
+            <p className="edu-text-xs edu-font-body edu-text-red-600 edu-mt-0-5-f8e47d">
               Lưu ý: {missing}/{totalQuestions} câu hỏi không còn trong ngân hàng nên không in được.
             </p>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <label className="flex items-center gap-1.5 text-xs font-body text-ink/60">
+        <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2 edu-shrink-0">
+          <label className="edu-flex edu-items-center edu-gap-1-5 edu-text-xs edu-font-body edu-text-ink-60">
             Bản cho học sinh
             <input
               type="number" min={0} max={200} value={studentCopies}
               onChange={(e) => setStudentCopies(e.target.value)}
-              className="w-16 px-2 py-2 rounded-xl border border-ink/15 text-sm font-body text-ink text-center focus:outline-none focus:ring-2 focus:ring-gold/40"
+              className="edu-w-16 edu-px-2 edu-py-2 edu-rounded-xl edu-border edu-border-ink-15 edu-text-sm edu-font-body edu-text-ink edu-text-center edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40"
             />
           </label>
-          <label className="flex items-center gap-1.5 text-xs font-body text-ink/60">
+          <label className="edu-flex edu-items-center edu-gap-1-5 edu-text-xs edu-font-body edu-text-ink-60">
             Bản cho tôi (có đáp án)
             <input
               type="number" min={0} max={200} value={teacherCopies}
               onChange={(e) => setTeacherCopies(e.target.value)}
-              className="w-16 px-2 py-2 rounded-xl border border-ink/15 text-sm font-body text-ink text-center focus:outline-none focus:ring-2 focus:ring-gold/40"
+              className="edu-w-16 edu-px-2 edu-py-2 edu-rounded-xl edu-border edu-border-ink-15 edu-text-sm edu-font-body edu-text-ink edu-text-center edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40"
             />
           </label>
           <button
             onClick={() => window.print()}
             disabled={loadError || questions.length === 0 || totalCopies === 0}
-            className="px-4 py-2 bg-ink text-white rounded-xl text-sm font-body font-semibold hover:opacity-85 transition flex items-center gap-1.5 disabled:opacity-40"
+            className="edu-px-4 edu-py-2 edu-bg-ink edu-text-white edu-rounded-xl edu-text-sm edu-font-body edu-font-semibold edu-hover-opacity-85 edu-transition edu-flex edu-items-center edu-gap-1-5 edu-disabled-opacity-40"
           >
-            <Printer className="w-4 h-4" /> In phiếu ({totalCopies} bản)
+            <Printer className="edu-w-4 edu-h-4" /> In phiếu ({totalCopies} bản)
           </button>
           <button
             onClick={onClose}
-            className="px-3.5 py-2 bg-ink/5 text-ink/70 rounded-xl text-sm font-body hover:bg-ink/10 transition flex items-center gap-1.5"
+            className="edu-px-3-5 edu-py-2 edu-bg-ink-5 edu-text-ink-70 edu-rounded-xl edu-text-sm edu-font-body edu-hover-bg-ink-10 edu-transition edu-flex edu-items-center edu-gap-1-5"
           >
-            <X className="w-4 h-4" /> Đóng
+            <X className="edu-w-4 edu-h-4" /> Đóng
           </button>
         </div>
       </div>

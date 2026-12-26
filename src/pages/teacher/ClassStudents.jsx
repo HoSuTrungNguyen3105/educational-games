@@ -160,27 +160,27 @@ export default function ClassStudents({ classId }) {
   const initialLoading = loadingClass || (loadingStudents && students.length === 0 && total === 0 && !debouncedSearch);
 
   return (
-    <div className="space-y-6">
+    <div className="edu-space-y-6">
       {/* Header */}
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-4">
         <button
           onClick={() => navigate('/dashboard/classes')}
-          className="flex items-center gap-1.5 text-sm font-body text-ink/50 hover:text-gold transition"
+          className="edu-flex edu-items-center edu-gap-1-5 edu-text-sm edu-font-body edu-text-ink-50 edu-hover-text-gold edu-transition"
         >
-          <IconBack className="w-4 h-4" />
+          <IconBack className="edu-w-4 edu-h-4" />
           Quay lại
         </button>
-        <div className="flex-1 min-w-[12rem]">
-          <h1 className="font-display text-2xl text-ink flex items-center gap-2">
-            <IconUsers className="w-6 h-6 text-gold" />
+        <div className="edu-flex-1 edu-min-w-12rem">
+          <h1 className="edu-font-display edu-text-2xl edu-text-ink edu-flex edu-items-center edu-gap-2">
+            <IconUsers className="edu-w-6 edu-h-6 edu-text-gold" />
             {loadingClass ? 'Đang tải...' : cls ? `Học sinh — ${cls.name}` : 'Lớp học'}
           </h1>
           {cls?.schoolYear && (
-            <p className="text-xs font-body text-ink/40 mt-0.5">{cls.schoolYear}</p>
+            <p className="edu-text-xs edu-font-body edu-text-ink-40 edu-mt-0-5-f8e47d">{cls.schoolYear}</p>
           )}
         </div>
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gold/10 text-gold text-sm font-mono">
-          <Hash className="w-3.5 h-3.5" />
+        <div className="edu-flex edu-items-center edu-gap-2 edu-px-3 edu-py-1-5 edu-rounded-xl edu-bg-gold-10 edu-text-gold edu-text-sm edu-font-mono">
+          <Hash className="edu-w-3-5 edu-h-3-5" />
           {cls?.code ?? '—'}
         </div>
         <button
@@ -188,22 +188,22 @@ export default function ClassStudents({ classId }) {
           onClick={handleExportCsv}
           disabled={!total || exporting}
           title="Xuất CSV"
-          className="w-9 h-9 rounded-lg border border-ink/15 bg-paper inline-flex items-center justify-center text-ink/60 hover:text-teal disabled:opacity-40 transition"
+          className="edu-w-9 edu-h-9 edu-rounded-lg edu-border edu-border-ink-15 edu-bg-paper edu-inline-flex edu-items-center edu-justify-center edu-text-ink-60 edu-hover-text-teal edu-disabled-opacity-40 edu-transition"
         >
-          <Download className="w-4 h-4" />
+          <Download className="edu-w-4 edu-h-4" />
         </button>
       </div>
 
       {/* Error */}
       {error && (
-        <div className="p-4 rounded-xl bg-red-50 text-red-600 text-sm font-body">
+        <div className="edu-p-4 edu-rounded-xl edu-bg-red-50 edu-text-red-600 edu-text-sm edu-font-body">
           {error}
         </div>
       )}
 
       {/* Search — giữ ô tìm kiếm khi đang lọc để xoá từ khoá được */}
       {!initialLoading && (total > 0 || search) && (
-        <SearchInput value={search} onChange={setSearch} placeholder="Tìm học sinh..." className="max-w-sm" />
+        <SearchInput value={search} onChange={setSearch} placeholder="Tìm học sinh..." className="edu-max-w-sm" />
       )}
 
       {/* Content */}
@@ -211,38 +211,38 @@ export default function ClassStudents({ classId }) {
         <Loader label="Đang tải danh sách học sinh..." />
       ) : total === 0 && !debouncedSearch ? (
         <EmptyState icon={<School />} title="Lớp chưa có học sinh nào."
-          subtitle={<>Học sinh tham gia bằng mã lớp: <span className="font-mono text-gold">{cls?.code}</span></>} />
+          subtitle={<>Học sinh tham gia bằng mã lớp: <span className="edu-font-mono edu-text-gold">{cls?.code}</span></>} />
       ) : total === 0 ? (
         <EmptyState icon={<Search />} title="Không tìm thấy học sinh phù hợp." />
       ) : (
         <div
-          className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 transition-opacity ${loadingStudents ? 'opacity-50 pointer-events-none' : ''}`}
+          className={`edu-grid edu-grid-cols-1 edu-sm-grid-cols-2 edu-lg-grid-cols-3 edu-gap-4 edu-transition-opacity ${loadingStudents ? "edu-opacity-50 edu-pointer-events-none" : ''}`}
           aria-busy={loadingStudents}
         >
           {students.map((s, i) => (
-            <div key={s.id || s.uid || i} className="note-card p-4 flex items-center gap-4">
+            <div key={s.id || s.uid || i} className="note-card edu-p-4 edu-flex edu-items-center edu-gap-4">
               {/* Avatar */}
-              <div className="flex-shrink-0">
+              <div className="edu-flex-shrink-0">
                 {s.photoURL ? (
                   <img
                     src={s.photoURL}
                     alt={s.displayName || s.name || 'Học sinh'}
-                    className="w-10 h-10 rounded-full object-cover border-2 border-gold/20"
+                    className="edu-w-10 edu-h-10 edu-rounded-full edu-object-cover edu-border-2 edu-border-gold-20"
                   />
                 ) : (
-                  <div className="w-10 h-10 rounded-full bg-gold/10 flex items-center justify-center">
-                    <CircleUserRound className="w-6 h-6 text-gold/60" />
+                  <div className="edu-w-10 edu-h-10 edu-rounded-full edu-bg-gold-10 edu-flex edu-items-center edu-justify-center">
+                    <CircleUserRound className="edu-w-6 edu-h-6 edu-text-gold-60" />
                   </div>
                 )}
               </div>
               {/* Info */}
-              <div className="flex-1 min-w-0">
-                <p className="font-body font-semibold text-ink truncate">
+              <div className="edu-flex-1 edu-min-w-0-179d12">
+                <p className="edu-font-body edu-font-semibold edu-text-ink edu-truncate">
                   {s.displayName || s.name || 'Chưa có tên'}
                 </p>
                 {s.email && (
-                  <p className="flex items-center gap-1 text-xs font-body text-ink/40 mt-0.5 truncate">
-                    <IconMail className="w-3 h-3 flex-shrink-0" />
+                  <p className="edu-flex edu-items-center edu-gap-1 edu-text-xs edu-font-body edu-text-ink-40 edu-mt-0-5-f8e47d edu-truncate">
+                    <IconMail className="edu-w-3 edu-h-3 edu-flex-shrink-0" />
                     {s.email}
                   </p>
                 )}
@@ -252,9 +252,9 @@ export default function ClassStudents({ classId }) {
                 onClick={() => handleRemoveStudent(s)}
                 title="Gỡ khỏi lớp"
                 aria-label={`Gỡ ${s.displayName || s.name || 'học sinh'} khỏi lớp`}
-                className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-ink/30 hover:text-red-500 hover:bg-red-50 transition"
+                className="edu-flex-shrink-0 edu-w-8 edu-h-8 edu-rounded-full edu-flex edu-items-center edu-justify-center edu-text-ink-30 edu-hover-text-red-500 edu-hover-bg-red-50 edu-transition"
               >
-                <UserMinus className="w-4 h-4" />
+                <UserMinus className="edu-w-4 edu-h-4" />
               </button>
             </div>
           ))}
@@ -263,14 +263,14 @@ export default function ClassStudents({ classId }) {
 
       {/* Phân trang + chọn số học sinh mỗi trang */}
       {!initialLoading && total > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <label className="flex items-center gap-2 text-sm font-body text-ink/60">
+        <div className="edu-flex edu-flex-wrap edu-items-center edu-justify-between edu-gap-3">
+          <label className="edu-flex edu-items-center edu-gap-2 edu-text-sm edu-font-body edu-text-ink-60">
             Hiển thị
             <select
               value={pageSize}
               onChange={handlePageSizeChange}
               aria-label="Số học sinh mỗi trang"
-              className="rounded-lg border border-ink/15 bg-paper px-2 py-1.5 text-sm font-body text-ink"
+              className="edu-rounded-lg edu-border edu-border-ink-15 edu-bg-paper edu-px-2 edu-py-1-5 edu-text-sm edu-font-body edu-text-ink"
             >
               {PAGE_SIZE_OPTIONS.map((n) => (
                 <option key={n} value={n}>{n} học sinh / trang</option>

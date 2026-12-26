@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { Backpack, Coins, Package } from "lucide-react";
 import { gardenService, walletService } from "../../services/api.js";
 import { PrimaryButton, Loader, ErrorState } from "../../components/ui";
+import StudentPageHeader, { StudentPageLayout } from "../../components/student/StudentPageHeader.jsx";
 
 /* Metadata vật phẩm — đồng bộ với backend /garden/inventory */
 const ITEM_CONFIG = {
@@ -74,22 +75,17 @@ export default function InventoryPage({ userAuth, onBack }) {
   const owned = Object.entries(ITEM_CONFIG).filter(([id]) => (inventory?.[id] || 0) > 0);
 
   return (
-    <div className="flex-1 px-4 sm:px-6 py-6 sm:py-10 w-full w-full">
-      <button onClick={onBack} className="text-sm text-[#8A7C63] hover:text-ink transition inline-flex items-center gap-1 mb-6">
-        ← Về trang chủ
-      </button>
-
-      <div className="mb-6 flex items-start justify-between gap-3">
-        <div>
-          <h1 className="flex items-center gap-2 font-display text-2xl sm:text-3xl text-ink">
-            <Backpack className="w-7 h-7 text-emerald-600" /> Kho đồ
-          </h1>
-          <p className="text-sm text-[#8A7C63] mt-1">Vật phẩm bạn đang sở hữu</p>
-        </div>
-        <div className="inline-flex items-center gap-1.5 bg-white border border-slate-100 rounded-full px-3 py-1.5 shadow-sm text-sm font-extrabold text-slate-600 shrink-0">
-          <Coins className="w-4 h-4 text-amber-500" /> {coins.toLocaleString()}
-        </div>
-      </div>
+    <StudentPageLayout widthClass="max-w-6xl">
+      <StudentPageHeader
+        title="Kho đồ"
+        subtitle="Vật phẩm bạn đang sở hữu"
+        onBack={onBack}
+        actions={(
+          <div className="inline-flex items-center gap-1.5 bg-white border border-slate-100 rounded-full px-3 py-1.5 shadow-sm text-sm font-extrabold text-slate-600 shrink-0">
+            <Coins className="w-4 h-4 text-amber-500" /> {coins.toLocaleString()}
+          </div>
+        )}
+      />
 
       {toast && (
         <div className={`mb-4 text-sm font-bold px-4 py-2.5 rounded-2xl ${toast.type === "success" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-rose-50 text-rose-700 border border-rose-200"}`}>
@@ -130,6 +126,6 @@ export default function InventoryPage({ userAuth, onBack }) {
           })}
         </div>
       )}
-    </div>
+    </StudentPageLayout>
   );
 }

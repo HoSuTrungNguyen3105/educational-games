@@ -19,9 +19,9 @@ import { GRADES, bankQuestionMatches, subjKey, subjLabel } from '../../lib/quest
  * questionBankMeta với trang Ngân hàng và mục Bộ đề — một nguồn sự thật.
  */
 
-const label = 'text-[11px] font-mono text-[#8A7C63] leading-tight block mb-1'
-const box = 'w-full rounded-lg border border-ink/15 px-2.5 py-1.5 bg-paper text-sm font-body focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold/60 transition'
-const toolBtn = 'px-3 py-1.5 rounded-lg border text-sm font-body transition'
+const label = "edu-text-11px edu-font-mono edu-text-8a7c63 edu-leading-tight edu-block edu-mb-1"
+const box = "edu-w-full edu-rounded-lg edu-border edu-border-ink-15 edu-px-2-5 edu-py-1-5 edu-bg-paper edu-text-sm edu-font-body edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40 edu-focus-border-gold-60 edu-transition"
+const toolBtn = "edu-px-3 edu-py-1-5 edu-rounded-lg edu-border edu-text-sm edu-font-body edu-transition"
 const PICK_LIMIT = 300
 
 export default function BankQuestionPickerModal({ docs = [], subjects = [], gameId, gameName = '', linkedBankIds, showToast, onClose, onLinked }) {
@@ -71,72 +71,72 @@ export default function BankQuestionPickerModal({ docs = [], subjects = [], game
   }
 
   return (
-    <Modal open onClose={onClose} wide align="bottom" contentClassName="max-w-2xl !max-h-[92vh]">
-      <div className="p-4 sm:p-5 space-y-3">
+    <Modal open onClose={onClose} wide align="bottom" contentClassName="edu-max-w-2xl edu-imp-max-h-92vh">
+      <div className="edu-p-4 edu-sm-p-5 edu-space-y-3">
         <div>
-          <h2 className="font-display text-lg text-ink">Lấy từ ngân hàng câu hỏi</h2>
-          <p className="text-sm text-[#8A7C63] leading-snug">
-            Chọn câu trong ngân hàng để thêm vào game <strong className="text-ink">{gameName}</strong>.
+          <h2 className="edu-font-display edu-text-lg edu-text-ink">Lấy từ ngân hàng câu hỏi</h2>
+          <p className="edu-text-sm edu-text-8a7c63 edu-leading-snug">
+            Chọn câu trong ngân hàng để thêm vào game <strong className="edu-text-ink">{gameName}</strong>.
             Câu được sao vào game kèm liên kết ngân hàng — sửa câu ở ngân hàng sau này vẫn đồng bộ sang.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="px-2 py-0.5 rounded-full bg-gold/20 text-[#7A5B12] text-[11px] font-semibold">Đã chọn {pickedIds.length} câu</span>
-          <span className="flex-1" />
+        <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
+          <span className="edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-gold-20 edu-text-7a5b12 edu-text-11px edu-font-semibold">Đã chọn {pickedIds.length} câu</span>
+          <span className="edu-flex-1" />
           {pickedIds.length > 0 && (
-            <button onClick={() => setPickedIds([])} className="text-[11px] text-red-600 hover:underline">Bỏ chọn tất cả</button>
+            <button onClick={() => setPickedIds([])} className="edu-text-11px edu-text-red-600 edu-hover-underline">Bỏ chọn tất cả</button>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <select value={pSubj} onChange={(e) => setPSubj(e.target.value)} className={`${box} !w-auto`} aria-label="Lọc theo môn">
+        <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
+          <select value={pSubj} onChange={(e) => setPSubj(e.target.value)} className={`${box} edu-imp-w-auto`} aria-label="Lọc theo môn">
             <option value="all">Tất cả môn</option>
             {subjects.map((k) => <option key={k} value={k}>{subjLabel(k)}</option>)}
           </select>
-          <select value={pGrade} onChange={(e) => setPGrade(Number(e.target.value))} className={`${box} !w-auto`} aria-label="Lọc theo lớp">
+          <select value={pGrade} onChange={(e) => setPGrade(Number(e.target.value))} className={`${box} edu-imp-w-auto`} aria-label="Lọc theo lớp">
             <option value={0}>Mọi lớp</option>
             {GRADES.map((g) => <option key={g} value={g}>Lớp {g}</option>)}
           </select>
           <input type="search" value={pSearch} placeholder="Tìm câu hỏi..." onChange={(e) => setPSearch(e.target.value)}
-            className={`${box} flex-1 min-w-[140px] !w-auto`} />
+            className={`${box} edu-flex-1 edu-min-w-140px edu-imp-w-auto`} />
           <button onClick={pickAllFiltered} disabled={!selectableRows.length}
-            className={`${toolBtn} !py-1.5 !text-xs bg-paper border-ink/15 hover:border-ink/35 disabled:opacity-50`}>
+            className={`${toolBtn} edu-imp-py-1-5 edu-imp-text-xs edu-bg-paper edu-border-ink-15 edu-hover-border-ink-35 edu-disabled-opacity-50`}>
             Chọn tất cả theo bộ lọc ({selectableRows.length})
           </button>
         </div>
 
-        <div className="max-h-72 overflow-y-auto border border-ink/10 rounded-lg divide-y divide-ink/10">
+        <div className="edu-max-h-72 edu-overflow-y-auto edu-border edu-border-ink-10 edu-rounded-lg edu-divide-y edu-divide-ink-10">
           {pickShown.map((d) => {
             const inGame = linked.has(d.id)
             return (
-              <label key={d.id} className={`flex items-start gap-2.5 px-3 py-2 ${inGame ? 'opacity-60' : 'hover:bg-ink/5 cursor-pointer'}`}>
+              <label key={d.id} className={`edu-flex edu-items-start edu-gap-2-5 edu-px-3 edu-py-2 ${inGame ? "edu-opacity-60" : "edu-hover-bg-ink-5 edu-cursor-pointer"}`}>
                 <input type="checkbox" checked={inGame || picked.has(d.id)} disabled={inGame}
-                  onChange={() => togglePick(d.id)} className="accent-teal mt-0.5" />
-                <span className="flex-1 min-w-0">
-                  <span className="block text-sm text-ink leading-snug">{d.content}</span>
-                  <span className="block text-[11px] text-[#8A7C63]">{subjLabel(subjKey(d))} · Lớp {d.grade || 1}</span>
+                  onChange={() => togglePick(d.id)} className="edu-accent-teal edu-mt-0-5-f8e47d" />
+                <span className="edu-flex-1 edu-min-w-0-179d12">
+                  <span className="edu-block edu-text-sm edu-text-ink edu-leading-snug">{d.content}</span>
+                  <span className="edu-block edu-text-11px edu-text-8a7c63">{subjLabel(subjKey(d))} · Lớp {d.grade || 1}</span>
                 </span>
                 {inGame && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal/10 text-teal text-[11px] shrink-0">
-                    <Check className="w-3 h-3" /> Đã có trong game
+                  <span className="edu-inline-flex edu-items-center edu-gap-1 edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-teal-10 edu-text-teal edu-text-11px edu-shrink-0">
+                    <Check className="edu-w-3 edu-h-3" /> Đã có trong game
                   </span>
                 )}
               </label>
             )
           })}
-          {!pickShown.length && <p className="px-3 py-3 text-sm text-[#8A7C63]">Không có câu hỏi phù hợp bộ lọc.</p>}
+          {!pickShown.length && <p className="edu-px-3 edu-py-3 edu-text-sm edu-text-8a7c63">Không có câu hỏi phù hợp bộ lọc.</p>}
           {pickRows.length > PICK_LIMIT && (
-            <p className="px-3 py-2 text-[11px] text-[#8A7C63]">Đang hiện {PICK_LIMIT}/{pickRows.length} câu — thu hẹp bộ lọc để xem phần còn lại (nút “Chọn tất cả” vẫn tính đủ {selectableRows.length} câu chưa có trong game).</p>
+            <p className="edu-px-3 edu-py-2 edu-text-11px edu-text-8a7c63">Đang hiện {PICK_LIMIT}/{pickRows.length} câu — thu hẹp bộ lọc để xem phần còn lại (nút “Chọn tất cả” vẫn tính đủ {selectableRows.length} câu chưa có trong game).</p>
           )}
         </div>
 
         <span className={label}>Câu đã chọn sẽ được thêm vào cuối danh sách câu hỏi của game.</span>
-        {linkErr && <p className="text-sm text-ticket">{linkErr}</p>}
+        {linkErr && <p className="edu-text-sm edu-text-ticket">{linkErr}</p>}
 
-        <div className="flex justify-end gap-2 pt-1">
-          <GhostButton onClick={onClose} className="!px-4 !py-2 text-sm rounded-lg">Hủy</GhostButton>
-          <PrimaryButton onClick={doLink} disabled={linking || !pickedIds.length} className="!px-4 !py-2 text-sm rounded-lg">
+        <div className="edu-flex edu-justify-end edu-gap-2 edu-pt-1">
+          <GhostButton onClick={onClose} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">Hủy</GhostButton>
+          <PrimaryButton onClick={doLink} disabled={linking || !pickedIds.length} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">
             {linking ? 'Đang thêm...' : `Thêm ${pickedIds.length} câu vào game`}
           </PrimaryButton>
         </div>

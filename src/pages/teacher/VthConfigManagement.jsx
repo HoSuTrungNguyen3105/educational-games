@@ -15,18 +15,18 @@ import { formatDateTimeVN, formatNumberVN } from "../../lib/formatVi.js";
 const MCOL = ['#ff758c', '#7ed957', '#ffb347', '#8e9bff', '#ffd43b', '#4cd6b3', '#f783ac', '#74c0fc'];
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
-const label = 'text-[11px] font-mono text-[#8A7C63] leading-tight block mb-1'
-const box = 'w-full rounded-lg border border-ink/15 px-2.5 py-1.5 bg-white text-sm font-body focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold/60 transition'
-const chipCls = (on) => `px-3 py-1.5 rounded-full border text-sm transition ${on ? 'bg-ink text-paper border-ink' : 'bg-white text-ink/70 border-ink/15 hover:border-ink/35'}`
+const label = "edu-text-11px edu-font-mono edu-text-8a7c63 edu-leading-tight edu-block edu-mb-1"
+const box = "edu-w-full edu-rounded-lg edu-border edu-border-ink-15 edu-px-2-5 edu-py-1-5 edu-bg-white edu-text-sm edu-font-body edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40 edu-focus-border-gold-60 edu-transition"
+const chipCls = (on) => `edu-px-3 edu-py-1-5 edu-rounded-full edu-border edu-text-sm edu-transition ${on ? "edu-bg-ink edu-text-paper edu-border-ink" : "edu-bg-white edu-text-ink-70 edu-border-ink-15 edu-hover-border-ink-35"}`
 const num = (v, d = 0) => { const n = Number(v); return Number.isFinite(n) ? n : d }
 
 /** Ô nhập có nhãn, dùng cho biểu chỉnh màn chơi (đảm bảo cùng một kiểu). */
 function F({ label: t, children, hint }) {
   return (
-    <label className="min-w-0">
+    <label className="edu-min-w-0-179d12">
       <span className={label}>{t}</span>
       {children}
-      {hint && <span className="block text-[10px] text-[#B7A987] mt-0.5">{hint}</span>}
+      {hint && <span className="edu-block edu-text-10px edu-text-b7a987 edu-mt-0-5-f8e47d">{hint}</span>}
     </label>
   )
 }
@@ -50,7 +50,7 @@ function SpawnChart({ level, cfg, monsters }) {
   const sx = (t) => lw + (t / maxT) * (W - lw - 14)
   return (
     <div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="Biểu đồ thời điểm quái xuất hiện">
+      <svg viewBox={`0 0 ${W} ${H}`} className="edu-w-full edu-h-auto" role="img" aria-label="Biểu đồ thời điểm quái xuất hiện">
         {Array.from({ length: maxT / 10 + 1 }, (_, i) => i * 10).map((t) => (
           <g key={`g${t}`}>
             <line x1={sx(t)} y1={8} x2={sx(t)} y2={H - 22} stroke="rgba(29,46,74,0.12)" />
@@ -80,7 +80,7 @@ function SpawnChart({ level, cfg, monsters }) {
           )
         })}
       </svg>
-      <p className="text-[11px] text-[#8A7C63] mt-1">
+      <p className="edu-text-11px edu-text-8a7c63 edu-mt-1-cc2c9a">
         Chấm to viền trắng = quái ra ở tất cả các hàng. Đường đỏ nét đứt = đợt có cờ.
       </p>
     </div>
@@ -229,24 +229,24 @@ export default function VthConfigManagement({ showToast }) {
     return (
       <div>
         <ManagementHeader title="Cấu hình Vườn Thủ Hộ" subtitle="Quái, cây, nắng và thứ tự ra quái của từng màn" />
-        <div className="py-16 flex justify-center"><Loader label="Đang đọc cấu hình..." /></div>
+        <div className="edu-py-16 edu-flex edu-justify-center"><Loader label="Đang đọc cấu hình..." /></div>
       </div>
     )
   }
 
   const topActions = (
-    <div className="flex flex-wrap gap-2">
-      <GhostButton onClick={revert} className="!px-4 !py-2 text-sm rounded-lg" disabled={!dirty}>Hoàn tác</GhostButton>
-      <GhostButton onClick={() => setAskReset(true)} className="!px-4 !py-2 text-sm rounded-lg">Mặc định</GhostButton>
-      <PrimaryButton onClick={save} disabled={!!errors.length || (!dirty && fromStore)} className="!px-4 !py-2 text-sm rounded-lg">
-        {saving ? 'Đang lưu...' : <span className="inline-flex items-center gap-1.5"><Save className="w-3.5 h-3.5" /> Lưu vào game</span>}
+    <div className="edu-flex edu-flex-wrap edu-gap-2">
+      <GhostButton onClick={revert} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg" disabled={!dirty}>Hoàn tác</GhostButton>
+      <GhostButton onClick={() => setAskReset(true)} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">Mặc định</GhostButton>
+      <PrimaryButton onClick={save} disabled={!!errors.length || (!dirty && fromStore)} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">
+        {saving ? 'Đang lưu...' : <span className="edu-inline-flex edu-items-center edu-gap-1-5"><Save className="edu-w-3-5 edu-h-3-5" /> Lưu vào game</span>}
       </PrimaryButton>
     </div>
   )
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className="edu-space-y-3">
+      <div className="edu-flex edu-flex-wrap edu-items-start edu-justify-between edu-gap-3">
         <ManagementHeader
           title="Cấu hình Vườn Thủ Hộ"
           subtitle="Chỉnh thứ tự quái ra, cây khả dụng và nắng của từng màn. Lưu xong, game đọc cấu hình mới ngay khi mở."
@@ -254,44 +254,44 @@ export default function VthConfigManagement({ showToast }) {
         {topActions}
       </div>
 
-      {dirty && <p className="note-card p-2.5 bg-amber-50 border-amber-200 text-sm text-amber-800">Có thay đổi chưa lưu vào game.</p>}
+      {dirty && <p className="note-card edu-p-2-5 edu-bg-amber-50 edu-border-amber-200 edu-text-sm edu-text-amber-800">Có thay đổi chưa lưu vào game.</p>}
       {!fromStore && !dirty && (
-        <p className="note-card p-2.5 text-sm text-[#8A7C63]">Máy chủ chưa có bản lưu nào — đây là cấu hình mặc định nhúng trong game. Bấm “Lưu vào game” để mọi thiết bị dùng chung.</p>
+        <p className="note-card edu-p-2-5 edu-text-sm edu-text-8a7c63">Máy chủ chưa có bản lưu nào — đây là cấu hình mặc định nhúng trong game. Bấm “Lưu vào game” để mọi thiết bị dùng chung.</p>
       )}
-      {updatedAt && <p className="text-[11px] font-mono text-[#8A7C63]">Bản đang lưu: {formatDateTimeVN(updatedAt)}</p>}
+      {updatedAt && <p className="edu-text-11px edu-font-mono edu-text-8a7c63">Bản đang lưu: {formatDateTimeVN(updatedAt)}</p>}
       {!!errors.length && (
-        <div className="note-card p-3 bg-red-50 border-red-200 text-sm text-red-700">
+        <div className="note-card edu-p-3 edu-bg-red-50 edu-border-red-200 edu-text-sm edu-text-red-700">
           <b>{errors.length} lỗi — chưa lưu được:</b>
-          <ul className="mt-1 space-y-0.5 list-disc pl-4">{errors.slice(0, 6).map((e, i) => <li key={i}>{e}</li>)}
+          <ul className="edu-mt-1-cc2c9a edu-space-y-0-5 edu-list-disc edu-pl-4">{errors.slice(0, 6).map((e, i) => <li key={i}>{e}</li>)}
             {errors.length > 6 && <li>… và {errors.length - 6} lỗi nữa</li>}
           </ul>
         </div>
       )}
 
-      <div className="flex gap-2">
-        <button onClick={() => setTab('visual')} className={chipCls(tab === 'visual')}><span className="inline-flex items-center gap-1.5"><SlidersHorizontal className="w-3.5 h-3.5" /> Trực quan</span></button>
+      <div className="edu-flex edu-gap-2">
+        <button onClick={() => setTab('visual')} className={chipCls(tab === 'visual')}><span className="edu-inline-flex edu-items-center edu-gap-1-5"><SlidersHorizontal className="edu-w-3-5 edu-h-3-5" /> Trực quan</span></button>
         <button onClick={() => setTab('json')} className={chipCls(tab === 'json')}>{'{ } JSON'}</button>
       </div>
 
       {tab === 'json' ? (
-        <div className="space-y-2">
+        <div className="edu-space-y-2">
           <textarea
             value={jsonView}
             onChange={(e) => { setJsonDraft(e.target.value); setJsonErr('') }}
             spellCheck={false}
-            className="w-full min-h-[52vh] rounded-lg border border-ink/15 bg-white p-3 font-mono text-xs leading-relaxed text-ink focus:outline-none focus:ring-2 focus:ring-gold/40"
+            className="edu-w-full edu-min-h-52vh edu-rounded-lg edu-border edu-border-ink-15 edu-bg-white edu-p-3 edu-font-mono edu-text-xs edu-leading-relaxed edu-text-ink edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40"
           />
-          <div className="flex flex-wrap gap-2">
-            <PrimaryButton onClick={applyJson} className="!px-4 !py-2 text-sm rounded-lg">Cập nhật từ JSON</PrimaryButton>
-            <GhostButton onClick={copyJson} className="!px-4 !py-2 text-sm rounded-lg"><span className="inline-flex items-center gap-1.5"><Copy className="w-3.5 h-3.5" /> Sao chép</span></GhostButton>
-            <GhostButton onClick={downloadJson} className="!px-4 !py-2 text-sm rounded-lg"><span className="inline-flex items-center gap-1.5"><Download className="w-3.5 h-3.5" /> Tải xuống</span></GhostButton>
-            <GhostButton onClick={pickJson} className="!px-4 !py-2 text-sm rounded-lg"><span className="inline-flex items-center gap-1.5"><FolderOpen className="w-3.5 h-3.5" /> Nạp file</span></GhostButton>
+          <div className="edu-flex edu-flex-wrap edu-gap-2">
+            <PrimaryButton onClick={applyJson} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">Cập nhật từ JSON</PrimaryButton>
+            <GhostButton onClick={copyJson} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg"><span className="edu-inline-flex edu-items-center edu-gap-1-5"><Copy className="edu-w-3-5 edu-h-3-5" /> Sao chép</span></GhostButton>
+            <GhostButton onClick={downloadJson} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg"><span className="edu-inline-flex edu-items-center edu-gap-1-5"><Download className="edu-w-3-5 edu-h-3-5" /> Tải xuống</span></GhostButton>
+            <GhostButton onClick={pickJson} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg"><span className="edu-inline-flex edu-items-center edu-gap-1-5"><FolderOpen className="edu-w-3-5 edu-h-3-5" /> Nạp file</span></GhostButton>
           </div>
-          {jsonErr && <pre className="note-card p-3 bg-red-50 border-red-200 text-xs text-red-700 whitespace-pre-wrap">{jsonErr}</pre>}
+          {jsonErr && <pre className="note-card edu-p-3 edu-bg-red-50 edu-border-red-200 edu-text-xs edu-text-red-700 edu-whitespace-pre-wrap">{jsonErr}</pre>}
         </div>
       ) : (
         <>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="edu-flex edu-flex-wrap edu-gap-1-5">
             {cfg.levels.map((l, i) => (
               <button key={i} onClick={() => setLvl(i)} className={chipCls(i === lvl)}>Màn {i + 1}</button>
             ))}
@@ -300,21 +300,21 @@ export default function VthConfigManagement({ showToast }) {
           </div>
 
           {!L ? (
-            <div className="note-card p-6 text-center text-sm text-[#8A7C63]">Chưa có màn nào. Bấm “+ Thêm” để tạo màn đầu tiên.</div>
+            <div className="note-card edu-p-6 edu-text-center edu-text-sm edu-text-8a7c63">Chưa có màn nào. Bấm “+ Thêm” để tạo màn đầu tiên.</div>
           ) : (
             <>
-              <div className="note-card p-3.5 space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-display text-base text-ink">Màn {lvl + 1}</h3>
-                  <div className="flex gap-1.5">
+              <div className="note-card edu-p-3-5 edu-space-y-3">
+                <div className="edu-flex edu-items-center edu-justify-between edu-gap-2">
+                  <h3 className="edu-font-display edu-text-base edu-text-ink">Màn {lvl + 1}</h3>
+                  <div className="edu-flex edu-gap-1-5">
                     <button onClick={() => { patchLevels((ls) => { const n = clone(ls[lvl]); n.name = (n.name || 'Màn') + ' (bản sao)'; ls.splice(lvl + 1, 0, n) }); setLvl(lvl + 1) }}
-                      className="px-2.5 py-1 rounded-md border border-ink/15 text-xs hover:bg-ink/5">Nhân bản</button>
+                      className="edu-px-2-5 edu-py-1 edu-rounded-md edu-border edu-border-ink-15 edu-text-xs edu-hover-bg-ink-5">Nhân bản</button>
                     <button onClick={() => setAskDelLvl(true)} disabled={cfg.levels.length < 2}
-                      className="px-2.5 py-1 rounded-md border border-red-200 text-xs text-red-600 hover:bg-red-50 disabled:opacity-40">Xóa màn</button>
+                      className="edu-px-2-5 edu-py-1 edu-rounded-md edu-border edu-border-red-200 edu-text-xs edu-text-red-600 edu-hover-bg-red-50 edu-disabled-opacity-40">Xóa màn</button>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+                <div className="edu-grid edu-grid-cols-2 edu-sm-grid-cols-3 edu-lg-grid-cols-4 edu-gap-2-5">
                   <F label="Tên màn"><input className={box} value={L.name || ''} onChange={(e) => setField('name', e.target.value)} /></F>
                   <F label="Bối cảnh">
                     <select className={box} value={L.theme || 'day'} onChange={(e) => setField('theme', e.target.value)}>
@@ -333,12 +333,12 @@ export default function VthConfigManagement({ showToast }) {
 
                 <div>
                   <p className={label}>Cây được dùng trong màn này</p>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="edu-flex edu-flex-wrap edu-gap-1-5">
                     {Object.entries(c.plants).map(([p, info]) => {
                       const on = (L.plants || []).includes(p)
                       return (
                         <button key={p} onClick={() => togglePlant(p)}
-                          className={`px-2.5 py-1 rounded-full border text-xs transition ${on ? 'bg-teal/15 border-teal/40 text-ink' : 'bg-white border-ink/15 text-ink/55 hover:border-ink/30'}`}>
+                          className={`edu-px-2-5 edu-py-1 edu-rounded-full edu-border edu-text-xs edu-transition ${on ? "edu-bg-teal-15 edu-border-teal-40 edu-text-ink" : "edu-bg-white edu-border-ink-15 edu-text-ink-55 edu-hover-border-ink-30"}`}>
                           {info.icon} {info.name}
                         </button>
                       )
@@ -347,47 +347,47 @@ export default function VthConfigManagement({ showToast }) {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div className="edu-grid edu-grid-cols-2 edu-sm-grid-cols-4 edu-gap-2-5">
                 {[
                   { v: stat.cnt, l: 'Tổng số quái' },
                   { v: formatNumberVN(stat.hp), l: 'Tổng máu quái' },
                   { v: `${Math.round(stat.last)}s`, l: 'Quái cuối ra lúc' },
                   { v: stat.boss ? 'Có' : 'Không', l: 'Có boss' },
                 ].map((s) => (
-                  <div key={s.l} className="note-card p-3">
-                    <p className="font-display text-lg text-ink">{s.v}</p>
-                    <p className="text-[11px] text-[#8A7C63]">{s.l}</p>
+                  <div key={s.l} className="note-card edu-p-3">
+                    <p className="edu-font-display edu-text-lg edu-text-ink">{s.v}</p>
+                    <p className="edu-text-11px edu-text-8a7c63">{s.l}</p>
                   </div>
                 ))}
               </div>
 
-              <div className="note-card p-3.5">
-                <h3 className="font-display text-sm text-ink mb-2">Biểu đồ thứ tự quái ra</h3>
+              <div className="note-card edu-p-3-5">
+                <h3 className="edu-font-display edu-text-sm edu-text-ink edu-mb-2">Biểu đồ thứ tự quái ra</h3>
                 <SpawnChart level={L} cfg={cfg} monsters={monsters} />
               </div>
 
-              <div className="flex items-center justify-between">
-                <h3 className="font-display text-base text-ink">Danh sách sự kiện ({L.timeline.length})</h3>
-                <button onClick={addEvent} className="px-3 py-1.5 rounded-lg bg-ink text-paper text-xs font-semibold">+ Thêm sự kiện</button>
+              <div className="edu-flex edu-items-center edu-justify-between">
+                <h3 className="edu-font-display edu-text-base edu-text-ink">Danh sách sự kiện ({L.timeline.length})</h3>
+                <button onClick={addEvent} className="edu-px-3 edu-py-1-5 edu-rounded-lg edu-bg-ink edu-text-paper edu-text-xs edu-font-semibold">+ Thêm sự kiện</button>
               </div>
 
-              <div className="space-y-2.5">
+              <div className="edu-space-y-2-5">
                 {L.timeline.map((e, i) => (
-                  <div key={i} className="note-card p-3 space-y-2">
-                    <div className="grid grid-cols-2 sm:grid-cols-[88px_1fr_auto_auto] gap-2 items-end">
+                  <div key={i} className="note-card edu-p-3 edu-space-y-2">
+                    <div className="edu-grid edu-grid-cols-2 edu-sm-grid-cols-88px-1fr-auto-auto edu-gap-2 edu-items-end">
                       <F label="Giây"><input type="number" min={0} step={0.5} className={box} value={e.t} onChange={(ev) => setEvent(i, 't', ev.target.value)} /></F>
                       <F label="Thông báo giữa màn hình (tuỳ chọn)">
                         <input className={box} value={e.banner || ''} placeholder="Ví dụ: Đợt quái lớn!" onChange={(ev) => setEvent(i, 'banner', ev.target.value)} />
                       </F>
-                      <label className="flex items-center gap-1.5 pb-2 text-sm text-ink whitespace-nowrap">
-                        <input type="checkbox" checked={!!e.flag} onChange={(ev) => setEvent(i, 'flag', ev.target.checked)} className="accent-teal" /> Cờ
+                      <label className="edu-flex edu-items-center edu-gap-1-5 edu-pb-2 edu-text-sm edu-text-ink edu-whitespace-nowrap">
+                        <input type="checkbox" checked={!!e.flag} onChange={(ev) => setEvent(i, 'flag', ev.target.checked)} className="edu-accent-teal" /> Cờ
                       </label>
                       <button onClick={() => patchEvents((tl) => tl.splice(i, 1))}
-                        className="mb-1 px-2.5 py-1 rounded-md border border-red-200 text-xs text-red-600 hover:bg-red-50">Xóa</button>
+                        className="edu-mb-1 edu-px-2-5 edu-py-1 edu-rounded-md edu-border edu-border-red-200 edu-text-xs edu-text-red-600 edu-hover-bg-red-50">Xóa</button>
                     </div>
 
                     {e.spawn.map((s, j) => (
-                      <div key={j} className="grid grid-cols-2 sm:grid-cols-[1fr_1fr_70px_80px_80px_32px] gap-2 items-end pt-2 mt-1 border-t border-ink/10">
+                      <div key={j} className="edu-grid edu-grid-cols-2 edu-sm-grid-cols-1fr-1fr-70px-80px-80px-32px edu-gap-2 edu-items-end edu-pt-2 edu-mt-1-cc2c9a edu-border-t edu-border-ink-10">
                         <F label="Quái">
                           <select className={box} value={s.monster} onChange={(ev) => setSpawn(i, j, 'monster', ev.target.value)}>
                             {monsters.map((m) => <option key={m} value={m}>{c.monsters[m].icon} {c.monsters[m].name} ({m})</option>)}
@@ -403,32 +403,32 @@ export default function VthConfigManagement({ showToast }) {
                         <F label="Số con"><input type="number" min={1} className={box} value={s.count} onChange={(ev) => setSpawn(i, j, 'count', ev.target.value)} /></F>
                         <F label="Cách nhau (s)"><input type="number" min={0} step={0.5} className={box} value={s.gap} onChange={(ev) => setSpawn(i, j, 'gap', ev.target.value)} /></F>
                         <F label="Chờ thêm (s)"><input type="number" min={0} step={0.5} className={box} value={s.delay} onChange={(ev) => setSpawn(i, j, 'delay', ev.target.value)} /></F>
-                        <IconButton title="Xóa dòng quái" className="!w-8 !h-8 mb-1 text-red-500"
+                        <IconButton title="Xóa dòng quái" className="edu-imp-w-8 edu-imp-h-8 edu-mb-1 edu-text-red-500"
                           onClick={() => patchEvents((tl) => { const ev2 = { ...tl[i] }; ev2.spawn = ev2.spawn.filter((_, k) => k !== j); tl[i] = ev2 })}>
-                          {e.spawn.length < 2 ? <span className="text-sm">·</span> : <X className="w-4 h-4" />}
+                          {e.spawn.length < 2 ? <span className="edu-text-sm">·</span> : <X className="edu-w-4 edu-h-4" />}
                         </IconButton>
                       </div>
                     ))}
-                    <button onClick={() => addSpawn(i)} className="text-xs text-teal hover:underline">+ Thêm loại quái vào đợt này</button>
+                    <button onClick={() => addSpawn(i)} className="edu-text-xs edu-text-teal edu-hover-underline">+ Thêm loại quái vào đợt này</button>
                   </div>
                 ))}
               </div>
 
-              <div className="note-card p-3.5">
-                <h3 className="font-display text-sm text-ink mb-1">Quái và cây hiện có</h3>
-                <p className="text-[11px] text-[#8A7C63] mb-2">Muốn đổi số liệu hay thêm id mới, sửa trong tab <b>JSON</b>. Icon do game tự tra theo id.</p>
-                <div className="grid sm:grid-cols-2 gap-3">
-                  <div className="space-y-1">
+              <div className="note-card edu-p-3-5">
+                <h3 className="edu-font-display edu-text-sm edu-text-ink edu-mb-1">Quái và cây hiện có</h3>
+                <p className="edu-text-11px edu-text-8a7c63 edu-mb-2">Muốn đổi số liệu hay thêm id mới, sửa trong tab <b>JSON</b>. Icon do game tự tra theo id.</p>
+                <div className="edu-grid edu-sm-grid-cols-2 edu-gap-3">
+                  <div className="edu-space-y-1">
                     <p className={label}>Quái</p>
                     {monsters.map((m) => {
                       const x = c.monsters[m]
-                      return <p key={m} className="text-xs text-ink/80 flex flex-wrap gap-x-2">{x.icon} <b>{x.name}</b> <span className="font-mono text-[#B7A987]">{m}</span> · máu {x.hp} · tốc độ {x.speed} · dmg {x.dps}</p>
+                      return <p key={m} className="edu-text-xs edu-text-ink-80 edu-flex edu-flex-wrap edu-gap-x-2">{x.icon} <b>{x.name}</b> <span className="edu-font-mono edu-text-b7a987">{m}</span> · máu {x.hp} · tốc độ {x.speed} · dmg {x.dps}</p>
                     })}
                   </div>
-                  <div className="space-y-1">
+                  <div className="edu-space-y-1">
                     <p className={label}>Cây</p>
                     {Object.entries(c.plants).map(([p, x]) => (
-                      <p key={p} className="text-xs text-ink/80 flex flex-wrap gap-x-2">{x.icon} <b>{x.name}</b> <span className="font-mono text-[#B7A987]">{p}</span> · {KIND_LABEL[x.kind] || x.kind} · giá {x.cost} · máu {x.hp}</p>
+                      <p key={p} className="edu-text-xs edu-text-ink-80 edu-flex edu-flex-wrap edu-gap-x-2">{x.icon} <b>{x.name}</b> <span className="edu-font-mono edu-text-b7a987">{p}</span> · {KIND_LABEL[x.kind] || x.kind} · giá {x.cost} · máu {x.hp}</p>
                     ))}
                   </div>
                 </div>

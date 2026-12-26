@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft } from "lucide-react";
 import { navigate } from "../lib/router.js";
 import { Loader } from "../components/ui";
+import StudentPageHeader from "../components/student/StudentPageHeader.jsx";
 
 // Trang Sổ ghi chú — route #/ghi-chu, toàn màn hình (không bọc RouteShell).
 // Nội dung là file HTML tĩnh `public/soghichu.html` do Nguyên tự đẩy lên repo:
@@ -41,16 +41,8 @@ export default function NotesPage() {
 
   return (
     <div className="fixed inset-0 flex flex-col bg-paper">
-      <div className="flex shrink-0 items-center gap-3 border-b-2 border-ink/10 bg-paper2 px-3 py-2">
-        <button
-          type="button"
-          onClick={() => navigate("/")}
-          className="flex items-center gap-1.5 rounded-full border-2 border-ink bg-white px-3 py-1.5 text-sm font-extrabold text-ink shadow hover:bg-paper2"
-          aria-label="Về trang chủ"
-        >
-          <ArrowLeft className="h-4 w-4" /> Trang chủ
-        </button>
-        <p className="font-display text-base font-bold text-ink">📒 Sổ ghi chú</p>
+      <div className="shrink-0 border-b-2 border-ink/10 bg-paper2 px-4 pt-5 sm:px-6">
+        <StudentPageHeader title="📒 Sổ ghi chú" subtitle="Ghi chú của bé" onBack={() => navigate("/")} className="mb-3" />
       </div>
 
       <div className="relative flex-1">

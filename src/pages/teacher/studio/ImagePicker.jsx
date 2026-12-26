@@ -116,9 +116,9 @@ export function ImageLibraryGrid({ onPick }) {
 
   return (
     <div>
-      <div className="flex items-center gap-2">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#8A7C63]" />
+      <div className="edu-flex edu-items-center edu-gap-2">
+        <div className="edu-relative edu-flex-1">
+          <Search className="edu-w-4 edu-h-4 edu-absolute edu-left-2-5 edu-top-1-2 edu-translate-y-1-2 edu-text-8a7c63" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -130,43 +130,43 @@ export function ImageLibraryGrid({ onPick }) {
         </div>
         <button type="button" disabled={uploading}
           onClick={() => fileRef.current?.click()}
-          className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-[10px] text-[13px] font-semibold text-white disabled:opacity-50"
+          className="edu-shrink-0 edu-inline-flex edu-items-center edu-gap-1-5 edu-px-3 edu-py-2 edu-rounded-10px edu-text-13px edu-font-semibold edu-text-white edu-disabled-opacity-50"
           style={{ background: "#1B998B" }}>
-          <Upload className="w-4 h-4" /> {uploading ? "Đang tải…" : "Tải lên"}
+          <Upload className="edu-w-4 edu-h-4" /> {uploading ? "Đang tải…" : "Tải lên"}
         </button>
-        <input ref={fileRef} type="file" accept="image/*" className="hidden"
+        <input ref={fileRef} type="file" accept="image/*" className="edu-hidden"
           onChange={(e) => { handleUpload(e.target.files?.[0]); e.target.value = ""; }} />
       </div>
 
-      {error && <p className="mt-2 text-[13px] text-[#D64545]">{error}</p>}
+      {error && <p className="edu-mt-2-2c9310 edu-text-13px edu-text-d64545">{error}</p>}
       {searching && (
-        <p className="mt-2 text-[12px] text-[#8A7C63]">
+        <p className="edu-mt-2-2c9310 edu-text-12px edu-text-8a7c63">
           Đang xem kết quả tìm kiếm.{" "}
-          <button type="button" onClick={clearSearch} className="font-semibold underline underline-offset-2">
+          <button type="button" onClick={clearSearch} className="edu-font-semibold edu-underline edu-underline-offset-2">
             Xem toàn bộ thư viện
           </button>
         </p>
       )}
 
-      <div className="mt-3">
+      <div className="edu-mt-3">
         {images === null ? (
-          <div className="py-8 flex justify-center"><Loader label="Đang tải thư viện ảnh..." /></div>
+          <div className="edu-py-8 edu-flex edu-justify-center"><Loader label="Đang tải thư viện ảnh..." /></div>
         ) : images.length === 0 ? (
-          <p className="py-6 text-center text-[13px] text-[#8A7C63]">
+          <p className="edu-py-6 edu-text-center edu-text-13px edu-text-8a7c63">
             {searching
               ? "Không tìm thấy ảnh nào khớp từ khoá."
               : "Chưa có ảnh nào trong thư viện của bạn. Tải ảnh lên hoặc dán URL bên dưới."}
           </p>
         ) : (
-          <div className="grid grid-cols-3 gap-2 max-h-[46vh] overflow-auto pr-0.5">
+          <div className="edu-grid edu-grid-cols-3 edu-gap-2 edu-max-h-46vh edu-overflow-auto edu-pr-0-5">
             {images.map((img) => (
               <button key={img.publicId} type="button" onClick={() => onPick(img.url)}
-                className="group min-w-0 text-left"
+                className="edu-group edu-min-w-0-179d12 edu-text-left"
                 title={img.publicId}>
-                <span className="block relative aspect-square rounded-lg overflow-hidden border border-[#E7D9BE] group-hover:ring-2 group-hover:ring-[#2F6FED] transition">
-                  <img src={img.url} alt={imageDisplayName(img)} loading="lazy" className="w-full h-full object-cover" />
+                <span className="edu-block edu-relative edu-aspect-square edu-rounded-lg edu-overflow-hidden edu-border edu-border-e7d9be edu-group-hover-ring-2 edu-group-hover-ring-2f6fed edu-transition">
+                  <img src={img.url} alt={imageDisplayName(img)} loading="lazy" className="edu-w-full edu-h-full edu-object-cover" />
                 </span>
-                <span className="mt-1 block truncate text-[11px] leading-tight text-[#8A7C63]">
+                <span className="edu-mt-1-cc2c9a edu-block edu-truncate edu-text-11px edu-leading-tight edu-text-8a7c63">
                   {imageDisplayName(img)}
                 </span>
               </button>
@@ -177,7 +177,7 @@ export function ImageLibraryGrid({ onPick }) {
 
       {!searching && total > 0 && (
         <RangePagination
-          className="mt-2"
+          className="edu-mt-2-2c9310"
           fromRecord={fromRecord}
           toRecord={toRecord}
           totalItems={total}
@@ -188,22 +188,22 @@ export function ImageLibraryGrid({ onPick }) {
         />
       )}
 
-      <div className="mt-3 flex items-start gap-2">
-        <div className="relative flex-1">
-          <Link2 className="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#8A7C63]" />
+      <div className="edu-mt-3 edu-flex edu-items-start edu-gap-2">
+        <div className="edu-relative edu-flex-1">
+          <Link2 className="edu-w-4 edu-h-4 edu-absolute edu-left-2-5 edu-top-1-2 edu-translate-y-1-2 edu-text-8a7c63" />
           <input value={url} onChange={(e) => handleUrlChange(e.target.value)}
             placeholder="Hoặc dán URL ảnh…" className="studio-field" style={{ paddingLeft: 32 }} />
           {urlState === "checking" && (
-            <p className="mt-1 text-[12px] text-[#8A7C63]">Đang kiểm tra link ảnh…</p>
+            <p className="edu-mt-1-cc2c9a edu-text-12px edu-text-8a7c63">Đang kiểm tra link ảnh…</p>
           )}
           {urlState === "error" && (
-            <p className="mt-1 text-[12px] text-[#D64545]">
+            <p className="edu-mt-1-cc2c9a edu-text-12px edu-text-d64545">
               Không tải được ảnh từ link này — kiểm tra lại đường dẫn rồi thử lại.
             </p>
           )}
           {urlState === "ok" && (
-            <p className="mt-1 inline-flex items-center gap-1 text-[12px] font-semibold text-[#1B998B]">
-              <Check className="w-3.5 h-3.5" /> Link ảnh hợp lệ.
+            <p className="edu-mt-1-cc2c9a edu-inline-flex edu-items-center edu-gap-1 edu-text-12px edu-font-semibold edu-text-1b998b">
+              <Check className="edu-w-3-5 edu-h-3-5" /> Link ảnh hợp lệ.
             </p>
           )}
         </div>
@@ -211,13 +211,13 @@ export function ImageLibraryGrid({ onPick }) {
           <img key={url.trim()} src={url.trim()} alt="" aria-hidden="true"
             onLoad={() => setUrlState("ok")}
             onError={() => setUrlState("error")}
-            className="w-11 h-11 rounded-lg object-cover border border-[#E7D9BE] shrink-0"
+            className="edu-w-11 edu-h-11 edu-rounded-lg edu-object-cover edu-border edu-border-e7d9be edu-shrink-0"
             style={urlState === "error" ? { display: "none" } : undefined} />
         )}
         <button type="button" disabled={urlState !== "ok"} onClick={() => onPick(url.trim())}
-          className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-[10px] text-[13px] font-semibold text-white disabled:opacity-40"
+          className="edu-shrink-0 edu-inline-flex edu-items-center edu-gap-1-5 edu-px-3 edu-py-2 edu-rounded-10px edu-text-13px edu-font-semibold edu-text-white edu-disabled-opacity-40"
           style={{ background: "#2F6FED" }}>
-          <ImagePlus className="w-4 h-4" /> Dùng URL
+          <ImagePlus className="edu-w-4 edu-h-4" /> Dùng URL
         </button>
       </div>
     </div>
@@ -228,7 +228,7 @@ export default function ImagePickerModal({ open, onClose, onPick }) {
   if (!open) return null;
   return (
     <Modal onClose={onClose} wide>
-      <h3 className="font-display text-lg text-ink mb-3">Chọn hình ảnh</h3>
+      <h3 className="edu-font-display edu-text-lg edu-text-ink edu-mb-3">Chọn hình ảnh</h3>
       <ImageLibraryGrid onPick={(url) => { onPick(url); onClose(); }} />
     </Modal>
   );

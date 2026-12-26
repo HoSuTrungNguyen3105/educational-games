@@ -212,11 +212,11 @@ export default function StudioLessons({ showToast }) {
   return (
     <div>
       <ManagementHeader title="Tạo bài học" subtitle="Soạn bài học tương tác: trang, câu hỏi và game — xuất bản cho học sinh học ngay trong EduPlay">
-        <PrimaryButton className="inline-flex items-center gap-2" onClick={() => navigate("/dashboard/ai-lesson-creator/generate")}>
-          <Sparkles className="w-4 h-4" /> Tạo bài học với AI
+        <PrimaryButton className="edu-inline-flex edu-items-center edu-gap-2" onClick={() => navigate("/dashboard/ai-lesson-creator/generate")}>
+          <Sparkles className="edu-w-4 edu-h-4" /> Tạo bài học với AI
         </PrimaryButton>
         <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); pager.setPage(1); }}
-          className="note-card px-3 py-2 text-sm border-ink/10 bg-paper2">
+          className="note-card edu-px-3 edu-py-2 edu-text-sm edu-border-ink-10 edu-bg-paper2">
           <option value="all">Tất cả trạng thái</option>
           <option value="draft">Bản nháp</option>
           <option value="published">Đã xuất bản</option>
@@ -253,15 +253,15 @@ export default function StudioLessons({ showToast }) {
             mono={subjectOptions.find((s) => s.id === lesson.subjectId)?.name || undefined}
             description={lesson.description || undefined}
             media={lesson.coverImage
-              ? <img src={lesson.coverImage} alt="" className="w-11 h-11 rounded-lg object-cover shrink-0 border border-ink/10" />
+              ? <img src={lesson.coverImage} alt="" className="edu-w-11 edu-h-11 edu-rounded-lg edu-object-cover edu-shrink-0 edu-border edu-border-ink-10" />
               : undefined}
             extra={(
-              <div className="flex flex-col items-start gap-1">
+              <div className="edu-flex edu-flex-col edu-items-start edu-gap-1">
                 <Checkbox checked={sel.isSelected(lesson.id)} onChange={() => sel.toggle(lesson.id)} label="Chọn để xóa / cập nhật" />
                 {lesson.status === "published" && (
                   <button type="button" onClick={() => copyLink(lesson)}
-                    className="mt-1 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#2F6FED] hover:underline">
-                    <Link2 className="w-3.5 h-3.5" /> Sao chép link cho học sinh
+                    className="edu-mt-1-cc2c9a edu-inline-flex edu-items-center edu-gap-1-5 edu-text-12-5px edu-font-semibold edu-text-2f6fed edu-hover-underline">
+                    <Link2 className="edu-w-3-5 edu-h-3-5" /> Sao chép link cho học sinh
                   </button>
                 )}
               </div>
@@ -276,17 +276,17 @@ export default function StudioLessons({ showToast }) {
           />
         )}
         renderRow={(lesson) => (
-          <tr key={lesson.id} className="border-b border-ink/5 last:border-0">
-            <td className="px-5 py-3">
+          <tr key={lesson.id} className="edu-border-b edu-border-ink-5 edu-last-border-0">
+            <td className="edu-px-5 edu-py-3">
               <Checkbox checked={sel.isSelected(lesson.id)} onChange={() => sel.toggle(lesson.id)} />
             </td>
-            <td className="px-5 py-3 font-body font-semibold text-ink">{lesson.title || "(Chưa có tên)"}</td>
-            <td className="px-5 py-3 font-body text-ink">{subjectOptions.find((s) => s.id === lesson.subjectId)?.name || "—"}</td>
-            <td className="px-5 py-3 font-body text-ink">{lesson.grade ? `Lớp ${lesson.grade}` : "—"}</td>
-            <td className="px-5 py-3"><StatusBadge status={lesson.status} /></td>
-            <td className="px-5 py-3 font-body text-ink">{lesson.pageCount}</td>
-            <td className="px-5 py-3 font-body text-ink">{fmtDate(lesson.updatedAt)}</td>
-            <td className="px-5 py-3">
+            <td className="edu-px-5 edu-py-3 edu-font-body edu-font-semibold edu-text-ink">{lesson.title || "(Chưa có tên)"}</td>
+            <td className="edu-px-5 edu-py-3 edu-font-body edu-text-ink">{subjectOptions.find((s) => s.id === lesson.subjectId)?.name || "—"}</td>
+            <td className="edu-px-5 edu-py-3 edu-font-body edu-text-ink">{lesson.grade ? `Lớp ${lesson.grade}` : "—"}</td>
+            <td className="edu-px-5 edu-py-3"><StatusBadge status={lesson.status} /></td>
+            <td className="edu-px-5 edu-py-3 edu-font-body edu-text-ink">{lesson.pageCount}</td>
+            <td className="edu-px-5 edu-py-3 edu-font-body edu-text-ink">{fmtDate(lesson.updatedAt)}</td>
+            <td className="edu-px-5 edu-py-3">
               <RowActions variant="icon" actions={[
                 { label: "Soạn bài", icon: <Pencil />, onClick: () => navigate(`/dashboard/ai-lesson-creator/${lesson.id}`), tone: "muted" },
                 { label: "Tiến độ học sinh", icon: <BarChart3 />, onClick: () => setProgressLesson(lesson), tone: "muted" },

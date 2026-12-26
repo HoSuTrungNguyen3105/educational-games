@@ -122,18 +122,18 @@ export default function KurodaStoryManagement({ showToast }) {
     }
   }
 
-  if (!stories) return <div className="p-12 flex items-center justify-center"><Loader label="Đang tải cốt truyện..." /></div>
+  if (!stories) return <div className="edu-p-12 edu-flex edu-items-center edu-justify-center"><Loader label="Đang tải cốt truyện..." /></div>
 
   return (
-    <div className="space-y-4">
+    <div className="edu-space-y-4">
       <ManagementHeader
         title="Cốt truyện Kuroda"
         subtitle="Sửa/thêm cốt truyện game Vụ Án Trang Viên Kuroda dạng JSON"
       >
-        <GhostButton onClick={addStory}><Plus className="w-4 h-4" /> Thêm cốt truyện</GhostButton>
+        <GhostButton onClick={addStory}><Plus className="edu-w-4 edu-h-4" /> Thêm cốt truyện</GhostButton>
       </ManagementHeader>
 
-      <div className="note-card p-3 text-sm text-ink/70">
+      <div className="note-card edu-p-3 edu-text-sm edu-text-ink-70">
         {fromStore
           ? 'Đang dùng bản cốt truyện đã lưu trên máy chủ.'
           : 'Chưa có bản lưu trên máy chủ — đang hiện bản gốc nhúng trong game. Bấm Lưu để đưa lên máy chủ.'}
@@ -143,72 +143,72 @@ export default function KurodaStoryManagement({ showToast }) {
         deadendPhrases, flavorQA, prolog, diffs</code>.
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
         {stories.map((s, i) => (
           <button
             key={`${s.id}-${i}`}
             type="button"
             onClick={() => { setIdx(i); setJsonDraft(null); setJsonErr('') }}
-            className={`px-3 py-1.5 rounded-full border text-sm transition ${i === idx ? 'bg-ink text-paper border-ink' : 'bg-white text-ink/70 border-ink/15 hover:border-ink/35'}`}
+            className={`edu-px-3 edu-py-1-5 edu-rounded-full edu-border edu-text-sm edu-transition ${i === idx ? "edu-bg-ink edu-text-paper edu-border-ink" : "edu-bg-white edu-text-ink-70 edu-border-ink-15 edu-hover-border-ink-35"}`}
           >
             📖 {s.title || s.id}
           </button>
         ))}
-        <GhostButton onClick={duplicateStory}><Copy className="w-4 h-4" /> Nhân bản</GhostButton>
+        <GhostButton onClick={duplicateStory}><Copy className="edu-w-4 edu-h-4" /> Nhân bản</GhostButton>
         {stories.length > 1 && (
           <GhostButton onClick={() => setAskDelete(true)}>
-            <Trash2 className="w-4 h-4" /> Xoá cốt truyện này
+            <Trash2 className="edu-w-4 edu-h-4" /> Xoá cốt truyện này
           </GhostButton>
         )}
       </div>
 
       {story && (
-        <div className="grid sm:grid-cols-2 gap-3">
-          <label className="block">
-            <span className="text-[11px] font-mono text-[#8A7C63] block mb-1">Tiêu đề cốt truyện</span>
+        <div className="edu-grid edu-sm-grid-cols-2 edu-gap-3">
+          <label className="edu-block">
+            <span className="edu-text-11px edu-font-mono edu-text-8a7c63 edu-block edu-mb-1">Tiêu đề cốt truyện</span>
             <input
               value={story.title || ''}
               onChange={(e) => { patchStory({ ...story, title: e.target.value }); setJsonDraft(null) }}
-              className="w-full rounded-lg border border-ink/15 px-2.5 py-1.5 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-gold/40"
+              className="edu-w-full edu-rounded-lg edu-border edu-border-ink-15 edu-px-2-5 edu-py-1-5 edu-bg-white edu-text-sm edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40"
             />
           </label>
-          <label className="block">
-            <span className="text-[11px] font-mono text-[#8A7C63] block mb-1">ID (không dấu, không trùng)</span>
+          <label className="edu-block">
+            <span className="edu-text-11px edu-font-mono edu-text-8a7c63 edu-block edu-mb-1">ID (không dấu, không trùng)</span>
             <input
               value={story.id || ''}
               onChange={(e) => { patchStory({ ...story, id: e.target.value.trim() }); setJsonDraft(null) }}
-              className="w-full rounded-lg border border-ink/15 px-2.5 py-1.5 bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-gold/40"
+              className="edu-w-full edu-rounded-lg edu-border edu-border-ink-15 edu-px-2-5 edu-py-1-5 edu-bg-white edu-text-sm edu-font-mono edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40"
             />
           </label>
         </div>
       )}
 
       <div>
-        <span className="text-[11px] font-mono text-[#8A7C63] block mb-1">
+        <span className="edu-text-11px edu-font-mono edu-text-8a7c63 edu-block edu-mb-1">
           JSON cốt truyện đang chọn (nghi phạm, hung khí, phòng, manh mối, dẫn truyện, độ khó…)
         </span>
         <textarea
           value={jsonView}
           onChange={(e) => setJsonDraft(e.target.value)}
           spellCheck={false}
-          className="w-full h-[480px] rounded-lg border border-ink/15 px-3 py-2 bg-white text-xs font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-gold/40"
+          className="edu-w-full edu-h-480px edu-rounded-lg edu-border edu-border-ink-15 edu-px-3 edu-py-2 edu-bg-white edu-text-xs edu-font-mono edu-leading-relaxed edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40"
         />
-        {jsonErr && <pre className="mt-2 text-sm text-red-600 whitespace-pre-wrap">{jsonErr}</pre>}
+        {jsonErr && <pre className="edu-mt-2-2c9310 edu-text-sm edu-text-red-600 edu-whitespace-pre-wrap">{jsonErr}</pre>}
         {errors.length > 0 && (
-          <div className="mt-2 text-sm text-red-600">
+          <div className="edu-mt-2-2c9310 edu-text-sm edu-text-red-600">
             {errors.slice(0, 6).map((e) => <p key={e}>• {e}</p>)}
           </div>
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
         <GhostButton onClick={applyJson} disabled={jsonDraft === null}>
           Cập nhật từ JSON
         </GhostButton>
         <PrimaryButton onClick={save} disabled={saving || !dirty || errors.length > 0}>
-          <Save className="w-4 h-4" /> {saving ? 'Đang lưu...' : 'Lưu cốt truyện'}
+          <Save className="edu-w-4 edu-h-4" /> {saving ? 'Đang lưu...' : 'Lưu cốt truyện'}
         </PrimaryButton>
-        {dirty && <span className="text-sm text-amber-700">Có thay đổi chưa lưu</span>}
+        {dirty && <span className="edu-text-sm edu-text-amber-700">Có thay đổi chưa lưu</span>}
       </div>
 
       <ConfirmModal

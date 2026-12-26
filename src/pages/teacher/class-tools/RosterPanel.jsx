@@ -254,19 +254,19 @@ export default function RosterPanel({ roster, showToast }) {
   };
 
   return (
-    <section className="bg-white rounded-3xl border border-ink/10 shadow-sm p-4 flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-2 flex-wrap">
-        <h2 className="font-display font-bold text-ink flex items-center gap-2">
-          <ClipboardList className="w-5 h-5 text-emerald-600" />
+    <section className="edu-bg-white edu-rounded-3xl edu-border edu-border-ink-10 edu-shadow-sm edu-p-4 edu-flex edu-flex-col edu-gap-3">
+      <div className="edu-flex edu-items-center edu-justify-between edu-gap-2 edu-flex-wrap">
+        <h2 className="edu-font-display edu-font-bold edu-text-ink edu-flex edu-items-center edu-gap-2">
+          <ClipboardList className="edu-w-5 edu-h-5 edu-text-emerald-600" />
           Danh sách lớp &amp; Điểm
         </h2>
-        <span className="text-xs font-semibold text-ink/60 bg-paper2 border border-ink/10 rounded-full px-2.5 py-1">
+        <span className="edu-text-xs edu-font-semibold edu-text-ink-60 edu-bg-paper2 edu-border edu-border-ink-10 edu-rounded-full edu-px-2-5 edu-py-1">
           {students.length} học sinh • {starCount} đặc biệt
         </span>
       </div>
 
-      <div className="flex items-center gap-2">
-        <div className="flex-1 min-w-0">
+      <div className="edu-flex edu-items-center edu-gap-2">
+        <div className="edu-flex-1 edu-min-w-0-179d12">
           <Select
             value={activeClass.id}
             onChange={(id) => roster.setActiveClass(id)}
@@ -277,25 +277,25 @@ export default function RosterPanel({ roster, showToast }) {
           />
         </div>
         <button type="button" title="Đổi tên lớp" onClick={() => setClassModal({ mode: "rename", name: activeClass.name })}
-          className="shrink-0 w-9 h-9 grid place-items-center rounded-xl border border-ink/15 text-ink/60 hover:bg-ink/5 transition">
-          <Pencil className="w-4 h-4" />
+          className="edu-shrink-0 edu-w-9 edu-h-9 edu-grid edu-place-items-center edu-rounded-xl edu-border edu-border-ink-15 edu-text-ink-60 edu-hover-bg-ink-5 edu-transition">
+          <Pencil className="edu-w-4 edu-h-4" />
         </button>
       </div>
 
-      <div className="rounded-2xl border border-sky-200 bg-sky-50/70 px-3 py-2.5 flex flex-col gap-2">
-        <div className="flex items-center gap-1.5 text-xs font-display font-bold text-sky-900">
-          <School className="w-4 h-4" />
+      <div className="edu-rounded-2xl edu-border edu-border-sky-200 edu-bg-sky-50-70 edu-px-3 edu-py-2-5 edu-flex edu-flex-col edu-gap-2">
+        <div className="edu-flex edu-items-center edu-gap-1-5 edu-text-xs edu-font-display edu-font-bold edu-text-sky-900">
+          <School className="edu-w-4 edu-h-4" />
           Lớp từ hệ thống EduPlay
-          {apiClasses === null && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+          {apiClasses === null && <Loader2 className="edu-w-3-5 edu-h-3-5 edu-animate-spin" />}
         </div>
         {apiError ? (
-          <p className="text-[11px] leading-relaxed text-rose-600">{apiError}</p>
+          <p className="edu-text-11px edu-leading-relaxed edu-text-rose-600">{apiError}</p>
         ) : apiClasses === null ? (
-          <p className="text-[11px] text-sky-900/60">Đang tải danh sách lớp…</p>
+          <p className="edu-text-11px edu-text-sky-900-60">Đang tải danh sách lớp…</p>
         ) : apiClasses.length === 0 ? (
-          <p className="text-[11px] text-sky-900/60">Tài khoản của bạn chưa có lớp nào trên hệ thống.</p>
+          <p className="edu-text-11px edu-text-sky-900-60">Tài khoản của bạn chưa có lớp nào trên hệ thống.</p>
         ) : (
-          <div className="flex flex-wrap gap-1.5">
+          <div className="edu-flex edu-flex-wrap edu-gap-1-5">
             {apiClasses.map((cls) => {
               const localId = apiLocalClassId(cls.id);
               const imported = classes.some((c) => c.id === localId);
@@ -306,42 +306,42 @@ export default function RosterPanel({ roster, showToast }) {
                   type="button"
                   onClick={() => syncApiClass(cls)}
                   disabled={syncingId !== null}
-                  className={`inline-flex items-center gap-1.5 text-xs font-semibold rounded-xl px-2.5 py-1.5 border transition active:scale-[0.98] ${
+                  className={`edu-inline-flex edu-items-center edu-gap-1-5 edu-text-xs edu-font-semibold edu-rounded-xl edu-px-2-5 edu-py-1-5 edu-border edu-transition edu-active-scale-0-98 ${
                     isActive
-                      ? "bg-sky-600 text-white border-sky-600"
-                      : "bg-white text-sky-900 border-sky-200 hover:bg-sky-100"
+                      ? "edu-bg-sky-600 edu-text-white edu-border-sky-600"
+                      : "edu-bg-white edu-text-sky-900 edu-border-sky-200 edu-hover-bg-sky-100"
                   }`}
                 >
                   <span>{cls.name}</span>
                   {typeof cls.studentCount === "number" && (
-                    <span className={isActive ? "text-sky-100" : "text-sky-700/70"}>· {cls.studentCount} HS</span>
+                    <span className={isActive ? "edu-text-sky-100" : "edu-text-sky-700-70"}>· {cls.studentCount} HS</span>
                   )}
                   {syncingId === String(cls.id) ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <Loader2 className="edu-w-3-5 edu-h-3-5 edu-animate-spin" />
                   ) : isActive ? (
-                    <span className="text-[10px] font-bold uppercase tracking-wide">Đang dùng · Đồng bộ lại</span>
+                    <span className="edu-text-10px edu-font-bold edu-uppercase edu-tracking-wide">Đang dùng · Đồng bộ lại</span>
                   ) : imported ? (
-                    <span className="inline-flex items-center gap-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-600">
-                      <Check className="w-3 h-3" /> Đã nạp
+                    <span className="edu-inline-flex edu-items-center edu-gap-0-5 edu-text-10px edu-font-bold edu-uppercase edu-tracking-wide edu-text-emerald-600">
+                      <Check className="edu-w-3 edu-h-3" /> Đã nạp
                     </span>
                   ) : (
-                    <span className="text-[10px] font-bold uppercase tracking-wide text-sky-600">Nạp lớp</span>
+                    <span className="edu-text-10px edu-font-bold edu-uppercase edu-tracking-wide edu-text-sky-600">Nạp lớp</span>
                   )}
                 </button>
               );
             })}
           </div>
         )}
-        <p className="text-[10px] leading-relaxed text-sky-900/55">
+        <p className="edu-text-10px edu-leading-relaxed edu-text-sky-900-55">
           Nạp lớp lấy danh sách học sinh thật của lớp trên hệ thống. Điểm, nhóm và chỗ ngồi
           vận hành tại lớp chỉ lưu trên máy này, không ghi lên hệ thống.
         </p>
       </div>
 
       {activeClass.source === "api" && (
-        <div className="flex gap-2 rounded-2xl border border-sky-200 bg-sky-50 px-3 py-2.5">
-          <Info className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
-          <p className="text-[11px] leading-relaxed text-sky-800">
+        <div className="edu-flex edu-gap-2 edu-rounded-2xl edu-border edu-border-sky-200 edu-bg-sky-50 edu-px-3 edu-py-2-5">
+          <Info className="edu-w-4 edu-h-4 edu-text-sky-600 edu-shrink-0 edu-mt-0-5-f8e47d" />
+          <p className="edu-text-11px edu-leading-relaxed edu-text-sky-800">
             <b>Học sinh thật từ hệ thống:</b> danh sách đồng bộ từ lớp trên EduPlay
             {typeof activeClass.apiStudentCount === "number" && (
               <> ({activeClass.apiStudentCount} học sinh)</>
@@ -351,10 +351,10 @@ export default function RosterPanel({ roster, showToast }) {
         </div>
       )}
 
-      <div className="flex items-center gap-2 flex-wrap">
+      <div className="edu-flex edu-items-center edu-gap-2 edu-flex-wrap">
         <button type="button" onClick={() => setClassModal({ mode: "add", name: "" })}
-          className="inline-flex items-center gap-1 text-xs font-display font-semibold rounded-xl px-3 py-2 bg-emerald-600 text-white hover:bg-emerald-700 active:scale-[0.98] transition">
-          <Plus className="w-3.5 h-3.5" /> Lớp
+          className="edu-inline-flex edu-items-center edu-gap-1 edu-text-xs edu-font-display edu-font-semibold edu-rounded-xl edu-px-3 edu-py-2 edu-bg-emerald-600 edu-text-white edu-hover-bg-emerald-700 edu-active-scale-0-98 edu-transition">
+          <Plus className="edu-w-3-5 edu-h-3-5" /> Lớp
         </button>
         <button type="button"
           onClick={() => askConfirm({
@@ -363,28 +363,28 @@ export default function RosterPanel({ roster, showToast }) {
             confirmLabel: "Xoá lớp",
             onConfirm: () => roster.removeClass(activeClass.id),
           })}
-          className="inline-flex items-center gap-1 text-xs font-display font-semibold rounded-xl px-3 py-2 bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 active:scale-[0.98] transition">
-          <Trash2 className="w-3.5 h-3.5" /> Xoá
+          className="edu-inline-flex edu-items-center edu-gap-1 edu-text-xs edu-font-display edu-font-semibold edu-rounded-xl edu-px-3 edu-py-2 edu-bg-rose-50 edu-text-rose-600 edu-border edu-border-rose-200 edu-hover-bg-rose-100 edu-active-scale-0-98 edu-transition">
+          <Trash2 className="edu-w-3-5 edu-h-3-5" /> Xoá
         </button>
         <button type="button" onClick={handleExport}
-          className="inline-flex items-center gap-1 text-xs font-display font-semibold rounded-xl px-3 py-2 bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 active:scale-[0.98] transition">
-          <Download className="w-3.5 h-3.5" /> Xuất Excel
+          className="edu-inline-flex edu-items-center edu-gap-1 edu-text-xs edu-font-display edu-font-semibold edu-rounded-xl edu-px-3 edu-py-2 edu-bg-emerald-50 edu-text-emerald-700 edu-border edu-border-emerald-200 edu-hover-bg-emerald-100 edu-active-scale-0-98 edu-transition">
+          <Download className="edu-w-3-5 edu-h-3-5" /> Xuất Excel
         </button>
         <button type="button" onClick={() => fileRef.current?.click()}
-          className="inline-flex items-center gap-1 text-xs font-display font-semibold rounded-xl px-3 py-2 bg-ink/5 text-ink border border-ink/15 hover:bg-ink/10 active:scale-[0.98] transition">
-          <Upload className="w-3.5 h-3.5" /> Nhập Excel
+          className="edu-inline-flex edu-items-center edu-gap-1 edu-text-xs edu-font-display edu-font-semibold edu-rounded-xl edu-px-3 edu-py-2 edu-bg-ink-5 edu-text-ink edu-border edu-border-ink-15 edu-hover-bg-ink-10 edu-active-scale-0-98 edu-transition">
+          <Upload className="edu-w-3-5 edu-h-3-5" /> Nhập Excel
         </button>
-        <input ref={fileRef} type="file" accept=".xlsx,.xls" className="hidden" onChange={handleImportFile} />
+        <input ref={fileRef} type="file" accept=".xlsx,.xls" className="edu-hidden" onChange={handleImportFile} />
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex max-w-full flex-wrap rounded-xl bg-ink/5 p-1">
+      <div className="edu-flex edu-flex-wrap edu-items-center edu-justify-between edu-gap-2">
+        <div className="edu-flex edu-max-w-full edu-flex-wrap edu-rounded-xl edu-bg-ink-5 edu-p-1">
           {[
             { key: "points", label: "Điểm & Điểm danh" },
             { key: "edit", label: "Sửa danh sách" },
           ].map((t) => (
             <button key={t.key} type="button" onClick={() => switchView(t.key)}
-              className={`text-xs font-display font-semibold rounded-lg px-3 py-1.5 transition ${view === t.key ? "bg-white text-ink shadow-sm" : "text-ink/50 hover:text-ink"}`}>
+              className={`edu-text-xs edu-font-display edu-font-semibold edu-rounded-lg edu-px-3 edu-py-1-5 edu-transition ${view === t.key ? "edu-bg-white edu-text-ink edu-shadow-sm" : "edu-text-ink-50 edu-hover-text-ink"}`}>
               {t.label}
             </button>
           ))}
@@ -397,16 +397,16 @@ export default function RosterPanel({ roster, showToast }) {
             danger: false,
             onConfirm: () => { roster.resetPoints(); showToast?.("Đã đặt lại điểm của cả lớp về 0"); },
           })}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-rose-500 hover:text-rose-600 transition">
-          <RotateCcw className="w-3.5 h-3.5" /> Đặt lại điểm = 0
+          className="edu-inline-flex edu-items-center edu-gap-1 edu-text-xs edu-font-semibold edu-text-rose-500 edu-hover-text-rose-600 edu-transition">
+          <RotateCcw className="edu-w-3-5 edu-h-3-5" /> Đặt lại điểm = 0
         </button>
       </div>
 
       {view === "points" ? (
         students.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-ink/20 bg-paper2/60 px-4 py-6 text-center">
-            <p className="text-sm font-semibold text-ink">Lớp chưa có học sinh nào</p>
-            <p className="text-xs text-ink/55 mt-1 leading-relaxed">
+          <div className="edu-rounded-2xl edu-border edu-border-dashed edu-border-ink-20 edu-bg-paper2-60 edu-px-4 edu-py-6 edu-text-center">
+            <p className="edu-text-sm edu-font-semibold edu-text-ink">Lớp chưa có học sinh nào</p>
+            <p className="edu-text-xs edu-text-ink-55 edu-mt-1-cc2c9a edu-leading-relaxed">
               {activeClass.source === "api" ? (
                 <>Lớp này chưa có học sinh ghi danh trên hệ thống. Khi học sinh tham gia lớp,
                 bấm <b>Đồng bộ lại</b> ở nút lớp phía trên để nạp danh sách thật.</>
@@ -417,34 +417,34 @@ export default function RosterPanel({ roster, showToast }) {
             </p>
           </div>
         ) : (
-          <ul className="flex flex-col gap-1.5 max-h-[540px] overflow-y-auto pr-1">
+          <ul className="edu-flex edu-flex-col edu-gap-1-5 edu-max-h-540px edu-overflow-y-auto edu-pr-1">
             {students.map((s, i) => (
-              <li key={s.id} className={`flex items-center gap-2 rounded-2xl border px-2.5 py-2 ${s.star ? "border-amber-300 bg-amber-50/70" : "border-ink/10 bg-white"}`}>
-                <span className="text-xs font-bold text-ink/40 w-5 text-right shrink-0">{i + 1}.</span>
+              <li key={s.id} className={`edu-flex edu-items-center edu-gap-2 edu-rounded-2xl edu-border edu-px-2-5 edu-py-2 ${s.star ? "edu-border-amber-300 edu-bg-amber-50-70" : "edu-border-ink-10 edu-bg-white"}`}>
+                <span className="edu-text-xs edu-font-bold edu-text-ink-40 edu-w-5 edu-text-right edu-shrink-0">{i + 1}.</span>
                 <button type="button" title={s.star ? "Bỏ đánh dấu đặc biệt" : "Đánh dấu đặc biệt (ưu tiên khi gọi tên)"}
                   onClick={() => roster.updateStudent(s.id, { star: !s.star })}
-                  className="shrink-0 active:scale-90 transition">
-                  <Star className={`w-[18px] h-[18px] ${s.star ? "fill-amber-400 text-amber-500" : "text-ink/25 hover:text-amber-400"}`} />
+                  className="edu-shrink-0 edu-active-scale-90 edu-transition">
+                  <Star className={`edu-w-18px edu-h-18px ${s.star ? "edu-fill-amber-400 edu-text-amber-500" : "edu-text-ink-25 edu-hover-text-amber-400"}`} />
                 </button>
-                <span className="flex-1 min-w-0 truncate text-sm font-semibold text-ink">{s.name}</span>
+                <span className="edu-flex-1 edu-min-w-0-179d12 edu-truncate edu-text-sm edu-font-semibold edu-text-ink">{s.name}</span>
                 {s.gender && (
-                  <span className={`shrink-0 text-[10px] font-bold rounded-full border px-2 py-0.5 ${GENDER_BADGE[s.gender]}`}>
+                  <span className={`edu-shrink-0 edu-text-10px edu-font-bold edu-rounded-full edu-border edu-px-2 edu-py-0-5 ${GENDER_BADGE[s.gender]}`}>
                     {GENDER_LABEL[s.gender]}
                   </span>
                 )}
-                <span className="shrink-0 min-w-8 text-center text-sm font-bold text-ink bg-paper2 border border-ink/10 rounded-lg px-1.5 py-0.5">
+                <span className="edu-shrink-0 edu-min-w-8 edu-text-center edu-text-sm edu-font-bold edu-text-ink edu-bg-paper2 edu-border edu-border-ink-10 edu-rounded-lg edu-px-1-5 edu-py-0-5">
                   {s.points}
                 </span>
                 <button type="button" onClick={() => roster.adjustPoints(s.id, 1)}
-                  className="shrink-0 text-xs font-bold rounded-lg px-2 py-1 bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95 transition">+1</button>
+                  className="edu-shrink-0 edu-text-xs edu-font-bold edu-rounded-lg edu-px-2 edu-py-1 edu-bg-emerald-600 edu-text-white edu-hover-bg-emerald-700 edu-active-scale-95 edu-transition">+1</button>
                 <button type="button" onClick={() => roster.adjustPoints(s.id, -1)}
-                  className="shrink-0 text-xs font-bold rounded-lg px-2 py-1 bg-white text-ink border border-ink/20 hover:bg-ink/5 active:scale-95 transition">−1</button>
+                  className="edu-shrink-0 edu-text-xs edu-font-bold edu-rounded-lg edu-px-2 edu-py-1 edu-bg-white edu-text-ink edu-border edu-border-ink-20 edu-hover-bg-ink-5 edu-active-scale-95 edu-transition">−1</button>
               </li>
             ))}
           </ul>
         )
       ) : (
-        <div className="flex flex-col gap-2">
+        <div className="edu-flex edu-flex-col edu-gap-2">
           <Input
             type="textarea"
             rows={12}
@@ -452,19 +452,19 @@ export default function RosterPanel({ roster, showToast }) {
             onChange={setEditText}
             placeholder={"Mỗi dòng một học sinh, ví dụ:\nNguyễn Văn An - Nam\nTrần Thị Bình - Nữ\nLê Hoàng Cúc"}
           />
-          <p className="text-[11px] text-ink/50 leading-relaxed">
+          <p className="edu-text-11px edu-text-ink-50 edu-leading-relaxed">
             Dán thẳng từ Excel/Word cũng được (cột STT và cột giới tính tự nhận).
             Học sinh trùng tên với danh sách cũ được giữ nguyên điểm và dấu sao.
           </p>
-          <div className="flex justify-end">
-            <GhostButton onClick={applyEditText} className="px-4 py-2 text-sm rounded-xl">Áp dụng danh sách</GhostButton>
+          <div className="edu-flex edu-justify-end">
+            <GhostButton onClick={applyEditText} className="edu-px-4 edu-py-2 edu-text-sm edu-rounded-xl">Áp dụng danh sách</GhostButton>
           </div>
         </div>
       )}
 
       {classModal && (
         <Modal onClose={() => setClassModal(null)}>
-          <h3 className="font-display text-lg text-ink mb-3">
+          <h3 className="edu-font-display edu-text-lg edu-text-ink edu-mb-3">
             {classModal.mode === "add" ? "Thêm lớp mới" : "Đổi tên lớp"}
           </h3>
           <Input
@@ -474,10 +474,10 @@ export default function RosterPanel({ roster, showToast }) {
             onChange={(v) => setClassModal((m) => ({ ...m, name: v }))}
             maxLength={40}
           />
-          <div className="flex justify-end gap-2 mt-4">
+          <div className="edu-flex edu-justify-end edu-gap-2 edu-mt-4">
             <GhostButton onClick={() => setClassModal(null)}>Hủy</GhostButton>
             <button type="button" onClick={submitClassModal}
-              className="font-display font-semibold rounded-2xl px-5 py-3 bg-ink text-paper hover:bg-ink2 active:scale-[0.98] transition shadow-[0_3px_0_rgba(0,0,0,0.18)]">
+              className="edu-font-display edu-font-semibold edu-rounded-2xl edu-px-5 edu-py-3 edu-bg-ink edu-text-paper edu-hover-bg-ink2 edu-active-scale-0-98 edu-transition edu-shadow-0-3px-0-rgba-0-0-0-0-18">
               {classModal.mode === "add" ? "Thêm lớp" : "Lưu tên"}
             </button>
           </div>

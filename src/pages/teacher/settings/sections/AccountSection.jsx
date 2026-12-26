@@ -7,10 +7,10 @@ import { Card, Row } from '../components.jsx'
 export default function AccountSection({ user, canView, canEdit, password }) {
   const { cur, setCur, next, setNext, again, setAgain, msg, setMsg, busy, submit } = password
   return (
-    <div id="sec-account" className="grid lg:grid-cols-2 gap-4 items-start scroll-mt-24">
+    <div id="sec-account" className="edu-grid edu-lg-grid-cols-2 edu-gap-4 edu-items-start edu-scroll-mt-24">
       <Card title="Đổi mật khẩu" icon={ShieldCheck}
         hint="Đổi xong, mọi thiết bị đang đăng nhập bằng tài khoản này bị xuất trừ máy hiện tại (server thu hồi token cũ).">
-        <div className="space-y-3">
+        <div className="edu-space-y-3">
           <label>
             <span className={label}>Mật khẩu hiện tại</span>
             <PasswordInput value={cur} onChange={(e) => setCur(e.target.value)} fieldClass={box} autoComplete="current-password" />
@@ -23,22 +23,22 @@ export default function AccountSection({ user, canView, canEdit, password }) {
             <span className={label}>Nhập lại mật khẩu mới</span>
             <PasswordInput value={again} onChange={(e) => setAgain(e.target.value)} fieldClass={box} autoComplete="new-password" />
           </label>
-          <p className="text-[11px] text-[#8A7C63] bg-gold/10 border border-gold/25 rounded-md px-2.5 py-2 leading-snug">
+          <p className="edu-text-11px edu-text-8a7c63 edu-bg-gold-10 edu-border edu-border-gold-25 edu-rounded-md edu-px-2-5 edu-py-2 edu-leading-snug">
             Cảnh báo: thao tác này đăng xuất mọi thiết bị khác đang dùng tài khoản này và được ghi vào nhật ký hoạt động.
           </p>
-          {msg && <p className={`text-sm ${msg.type === 'ok' ? 'text-teal' : 'text-ticket'}`}>{msg.text}</p>}
-          <div className="flex gap-2">
-            <PrimaryButton onClick={submit} disabled={busy} className="!px-4 !py-2 text-sm rounded-lg">
+          {msg && <p className={`edu-text-sm ${msg.type === 'ok' ? "edu-text-teal" : "edu-text-ticket"}`}>{msg.text}</p>}
+          <div className="edu-flex edu-gap-2">
+            <PrimaryButton onClick={submit} disabled={busy} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">
               {busy ? 'Đang đổi...' : 'Đổi mật khẩu'}
             </PrimaryButton>
             <GhostButton onClick={() => { setCur(''); setNext(''); setAgain(''); setMsg(null) }}
-              className="!px-4 !py-2 text-sm rounded-lg">Xóa form</GhostButton>
+              className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">Xóa form</GhostButton>
           </div>
         </div>
       </Card>
 
       <Card title="Tài khoản quản trị" icon={SlidersHorizontal}>
-        <dl className="text-sm divide-y divide-ink/10">
+        <dl className="edu-text-sm edu-divide-y edu-divide-ink-10">
           {[
             ['Họ tên đầy đủ', user?.fullName || user?.name],
             ['Số điện thoại', user?.phone || '—'],
@@ -48,7 +48,7 @@ export default function AccountSection({ user, canView, canEdit, password }) {
             ['Quyền cài đặt', canEdit ? 'Xem + sửa cấu hình' : canView ? 'Chỉ xem' : 'Không có'],
           ].map(([k, v]) => <Row key={k} k={k} v={v} />)}
         </dl>
-        <p className="text-[11px] text-[#B7A987] mt-3 leading-snug">
+        <p className="edu-text-11px edu-text-b7a987 edu-mt-3 edu-leading-snug">
           Hồ sơ cá nhân (avatar, sở thích) sửa ở mục <b>Hồ sơ</b>; phân quyền thành viên ở <b>Phân quyền</b>.
         </p>
       </Card>

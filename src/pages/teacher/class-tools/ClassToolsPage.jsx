@@ -79,41 +79,41 @@ export default function ClassToolsPage({ showToast }) {
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <header className="note-card p-4 sm:p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="flex min-w-0 items-start gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-600 text-white sm:h-11 sm:w-11">
-              <Dices className="h-5 w-5" />
+    <div className="edu-flex edu-flex-col edu-gap-4">
+      <header className="note-card edu-p-4 edu-sm-p-5">
+        <div className="edu-flex edu-flex-col edu-gap-4 edu-lg-flex-row edu-lg-items-start edu-lg-justify-between">
+          <div className="edu-flex edu-min-w-0-179d12 edu-items-start edu-gap-3">
+            <span className="edu-grid edu-h-10 edu-w-10 edu-shrink-0 edu-place-items-center edu-rounded-2xl edu-bg-emerald-600 edu-text-white edu-sm-h-11 edu-sm-w-11">
+              <Dices className="edu-h-5 edu-w-5" />
             </span>
-            <div className="min-w-0">
-              <h1 className="font-display text-xl font-bold leading-tight text-ink sm:text-2xl">
+            <div className="edu-min-w-0-179d12">
+              <h1 className="edu-font-display edu-text-xl edu-font-bold edu-leading-tight edu-text-ink edu-sm-text-2xl">
                 Công cụ lớp học
               </h1>
-              <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-ink/55">
+              <p className="edu-mt-1-5 edu-max-w-2xl edu-text-sm edu-leading-relaxed edu-text-ink-55">
                 Gọi tên ngẫu nhiên, chia nhóm, xếp chỗ ngồi, cộng điểm thi đua và các tiện ích nề nếp — dùng ngay với danh sách lớp đã lưu trên máy này.
               </p>
             </div>
           </div>
 
-          <div className="grid shrink-0 grid-cols-2 gap-2 sm:grid-cols-3 lg:w-[380px] xl:w-[430px]">
-            <div className="col-span-2 min-w-0 rounded-xl border border-ink/10 bg-paper2 px-3 py-2 sm:col-span-1">
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-ink/40">Lớp đang dùng</p>
-              <p className="mt-0.5 truncate text-sm font-semibold text-ink" title={activeClassName}>{activeClassName}</p>
+          <div className="edu-grid edu-shrink-0 edu-grid-cols-2 edu-gap-2 edu-sm-grid-cols-3 edu-lg-w-380px edu-xl-w-430px">
+            <div className="edu-col-span-2 edu-min-w-0-179d12 edu-rounded-xl edu-border edu-border-ink-10 edu-bg-paper2 edu-px-3 edu-py-2 edu-sm-col-span-1">
+              <p className="edu-text-10px edu-font-semibold edu-uppercase edu-tracking-wide edu-text-ink-40">Lớp đang dùng</p>
+              <p className="edu-mt-0-5-f8e47d edu-truncate edu-text-sm edu-font-semibold edu-text-ink" title={activeClassName}>{activeClassName}</p>
             </div>
-            <div className="min-w-0 rounded-xl border border-ink/10 bg-paper2 px-3 py-2">
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-ink/40">Học sinh</p>
-              <p className="mt-0.5 text-sm font-semibold text-ink">{studentCount}</p>
+            <div className="edu-min-w-0-179d12 edu-rounded-xl edu-border edu-border-ink-10 edu-bg-paper2 edu-px-3 edu-py-2">
+              <p className="edu-text-10px edu-font-semibold edu-uppercase edu-tracking-wide edu-text-ink-40">Học sinh</p>
+              <p className="edu-mt-0-5-f8e47d edu-text-sm edu-font-semibold edu-text-ink">{studentCount}</p>
             </div>
-            <div className="min-w-0 rounded-xl border border-ink/10 bg-paper2 px-3 py-2">
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-ink/40">Đã lưu</p>
-              <p className="mt-0.5 text-sm font-semibold text-ink">{roster.classes.length} lớp</p>
+            <div className="edu-min-w-0-179d12 edu-rounded-xl edu-border edu-border-ink-10 edu-bg-paper2 edu-px-3 edu-py-2">
+              <p className="edu-text-10px edu-font-semibold edu-uppercase edu-tracking-wide edu-text-ink-40">Đã lưu</p>
+              <p className="edu-mt-0-5-f8e47d edu-text-sm edu-font-semibold edu-text-ink">{roster.classes.length} lớp</p>
             </div>
           </div>
         </div>
       </header>
 
-      <div className="grid grid-cols-3 gap-2" role="tablist" aria-label="Nhóm công cụ lớp học">
+      <div className="edu-grid edu-grid-cols-3 edu-gap-2" role="tablist" aria-label="Nhóm công cụ lớp học">
         {GROUPS.map((group) => {
           const isActive = activeGroup.key === group.key;
           const Icon = group.icon;
@@ -124,33 +124,33 @@ export default function ClassToolsPage({ showToast }) {
               role="tab"
               aria-selected={isActive}
               onClick={() => openGroup(group)}
-              className={`group flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-2xl border px-2 py-3 text-center transition lg:min-h-0 lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:py-3 lg:text-left ${
+              className={`edu-group edu-flex edu-min-h-76px edu-flex-col edu-items-center edu-justify-center edu-gap-1-5 edu-rounded-2xl edu-border edu-px-2 edu-py-3 edu-text-center edu-transition edu-lg-min-h-0 edu-lg-flex-row edu-lg-justify-start edu-lg-gap-3 edu-lg-px-4 edu-lg-py-3 edu-lg-text-left ${
                 isActive
-                  ? "border-emerald-600 bg-emerald-50 text-emerald-900"
-                  : "border-ink/10 bg-white text-ink hover:border-emerald-300 hover:bg-emerald-50/40"
+                  ? "edu-border-emerald-600 edu-bg-emerald-50 edu-text-emerald-900"
+                  : "edu-border-ink-10 edu-bg-white edu-text-ink edu-hover-border-emerald-300 edu-hover-bg-emerald-50-40"
               }`}
             >
               <span
-                className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl transition ${
+                className={`edu-grid edu-h-9 edu-w-9 edu-shrink-0 edu-place-items-center edu-rounded-xl edu-transition ${
                   isActive
-                    ? "bg-emerald-600 text-white"
-                    : "bg-ink/5 text-ink/55 group-hover:bg-emerald-100 group-hover:text-emerald-700"
+                    ? "edu-bg-emerald-600 edu-text-white"
+                    : "edu-bg-ink-5 edu-text-ink-55 edu-group-hover-bg-emerald-100 edu-group-hover-text-emerald-700"
                 }`}
               >
-                <Icon className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
+                <Icon className="edu-h-4 edu-w-4 edu-sm-h-18px edu-sm-w-18px" />
               </span>
-              <span className="min-w-0">
-                <span className="block text-xs font-display font-bold leading-tight sm:text-sm">{group.label}</span>
-                <span className="mt-0.5 hidden text-[11px] leading-snug text-ink/50 lg:block">{group.description}</span>
+              <span className="edu-min-w-0-179d12">
+                <span className="edu-block edu-text-xs edu-font-display edu-font-bold edu-leading-tight edu-sm-text-sm">{group.label}</span>
+                <span className="edu-mt-0-5-f8e47d edu-hidden edu-text-11px edu-leading-snug edu-text-ink-50 edu-lg-block">{group.description}</span>
               </span>
             </button>
           );
         })}
       </div>
 
-      <div className="flex flex-col gap-2.5 rounded-2xl border border-ink/10 bg-white p-2.5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="edu-flex edu-flex-col edu-gap-2-5 edu-rounded-2xl edu-border edu-border-ink-10 edu-bg-white edu-p-2-5 edu-lg-flex-row edu-lg-items-center edu-lg-justify-between">
         <div
-          className="grid grid-cols-2 gap-1 rounded-xl bg-ink/5 p-1 lg:inline-flex"
+          className="edu-grid edu-grid-cols-2 edu-gap-1 edu-rounded-xl edu-bg-ink-5 edu-p-1 edu-lg-inline-flex"
           role="tablist"
           aria-label={`Công cụ ${activeGroup.label}`}
         >
@@ -164,17 +164,17 @@ export default function ClassToolsPage({ showToast }) {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setTool(item.key)}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-display font-semibold transition sm:text-sm ${
-                  isActive ? "bg-white text-emerald-700 shadow-sm" : "text-ink/50 hover:text-ink"
+                className={`edu-inline-flex edu-items-center edu-justify-center edu-gap-1-5 edu-rounded-lg edu-px-3 edu-py-2 edu-text-xs edu-font-display edu-font-semibold edu-transition edu-sm-text-sm ${
+                  isActive ? "edu-bg-white edu-text-emerald-700 edu-shadow-sm" : "edu-text-ink-50 edu-hover-text-ink"
                 }`}
               >
-                <Icon className="h-4 w-4 shrink-0" />
+                <Icon className="edu-h-4 edu-w-4 edu-shrink-0" />
                 {item.label}
               </button>
             );
           })}
         </div>
-        <p className="px-1.5 text-xs leading-relaxed text-ink/45 lg:max-w-md lg:text-right">
+        <p className="edu-px-1-5 edu-text-xs edu-leading-relaxed edu-text-ink-45 edu-lg-max-w-md edu-lg-text-right">
           {activeGroup.hint}
         </p>
       </div>
@@ -183,7 +183,7 @@ export default function ClassToolsPage({ showToast }) {
         id={`tool-panel-${activeTool.key}`}
         role="tabpanel"
         aria-label={activeTool.label}
-        className="min-w-0"
+        className="edu-min-w-0-179d12"
       >
         {activeTool.key === "picker" && <NamePickerTab roster={roster} showToast={showToast} />}
         {activeTool.key === "sprite" && <SpriteCharacterStudio showToast={showToast} variant="class" />}
