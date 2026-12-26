@@ -36,7 +36,6 @@ function ThumbCard({ tpl, broken, onBroken }) {
         <img loading="lazy"
           src={tpl.thumbnail}
           alt={tpl.name}
-          loading="lazy"
           className="template-storage__image admin-bg-surface"
           onError={() => onBroken(tpl._id)}
         />

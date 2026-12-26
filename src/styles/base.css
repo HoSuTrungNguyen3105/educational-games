@@ -609,3 +609,32 @@ html[data-anime-loading="summon"] .wake-loading__current,
 @keyframes wake-summon-core{0%,100%{scale:.85}50%{scale:1.16}}
 @keyframes wake-summon-star{0%,100%{opacity:.1;scale:.6}50%{opacity:1;scale:1.4}}
 @media (prefers-reduced-motion:reduce){.wake-summon__runes,.wake-summon__arc,.wake-summon__core,.wake-summon__star,.wake-summon__label{animation:none!important}}
+
+/* Modal tràn viền như trang mới trên mobile (prop mobileFullscreen của Modal).
+   Dưới 640px: phủ kín màn hình, không bo góc, không đệm, cao đúng 100dvh.
+   Từ 640px: trở lại dạng card giữa màn hình như Modal thường. */
+.edu-modal-fullscreen-overlay { align-items: stretch; justify-content: center; padding: 0; }
+.edu-modal-fullscreen {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border-radius: 0 !important;
+  overflow: hidden;
+}
+@media (min-width: 640px) {
+  .edu-modal-fullscreen-overlay { align-items: center; padding: 1rem; }
+  .edu-modal-fullscreen {
+    display: block;
+    height: auto;
+    max-height: 90dvh;
+    padding: 1.5rem;
+    border-radius: 20px !important;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .edu-modal-fullscreen--wide { max-width: 95vw; }
+  .edu-modal-fullscreen:not(.edu-modal-fullscreen--wide) { max-width: 28rem; }
+}

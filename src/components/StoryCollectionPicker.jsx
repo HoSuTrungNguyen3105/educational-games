@@ -1,4 +1,4 @@
-import { Modal } from "./ui";
+import { IconClose, Modal } from "./ui";
 import { navigate } from "../lib/router.js";
 import { OFFLINE_GAME_MANIFEST, STORY_COLLECTION, canAccessAgeRestrictedContent } from "../games/offline/games-src/manifest.js";
 import { thumbnailForGame } from "../lib/gameThumbnail.js";
@@ -23,10 +23,22 @@ const STORY_DESCRIPTIONS = {
 export function StoryCollectionPicker({ open, onClose, userAuth }) {
   if (!open || !canAccessAgeRestrictedContent(userAuth?.user)) return null;
   return (
-    <Modal onClose={onClose} wide contentClassName="!max-w-3xl">
-      <h3 className="font-display text-xl text-ink mb-1">📖 {STORY_COLLECTION.name}</h3>
-      <p className="text-sm text-[#8A7C63] mb-4">Chọn một truyện để bắt đầu đọc và phá án nhé!</p>
-      <div className="flex flex-col gap-3">
+    <Modal onClose={onClose} wide mobileFullscreen contentClassName="!max-w-3xl">
+      <div className="shrink-0 flex items-start justify-between gap-3 px-4 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3 sm:px-0 sm:pt-0 sm:pb-0 sm:mb-4">
+        <div className="min-w-0">
+          <h3 className="font-display text-xl text-ink mb-1">📖 {STORY_COLLECTION.name}</h3>
+          <p className="text-sm text-[#8A7C63]">Chọn một truyện để bắt đầu đọc và phá án nhé!</p>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Đóng"
+          className="shrink-0 grid place-items-center w-10 h-10 rounded-full border border-ink/10 bg-white/80 text-ink hover:bg-ink/5 transition"
+        >
+          <IconClose className="w-5 h-5" />
+        </button>
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-4 pt-1 pb-[calc(20px+env(safe-area-inset-bottom,0px))] sm:px-0 sm:pt-0 sm:pb-0">
         {STORY_GAMES.map((g) => {
           const thumb = thumbnailForGame(g);
           return (

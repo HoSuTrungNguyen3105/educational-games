@@ -3821,3 +3821,60 @@ html[data-anime-home="1"] .gq-mxmas__mascot {
   }
   .gq-academy__center .gq-academy-rail svg { width: 25px; height: 25px; }
 }
+
+/* Home 26/12 tối: thẻ Nhiệm vụ hôm nay hiện tối đa 3 nhiệm vụ thật và
+   giãn lấp cột trái, hết khoảng trống giữa Nhiệm vụ và Lịch học hôm
+   nay (thẻ cuối vẫn neo đáy nhờ margin-top:auto ở khối trên). Danh
+   sách chia đều chiều cao còn lại, mỗi dòng tên + thưởng + thanh tiến
+   độ nhỏ + x/y hoặc nút Nhận khi hoàn thành chưa nhận. Hero học viện
+   chỉ hiện từ 821px nên mobile giữ nguyên gọn. */
+@media (min-width: 821px) {
+  .gq-academy-task {
+    flex: 1 1 auto; display: flex; flex-direction: column;
+  }
+  .gq-academy-task__list {
+    flex: 1 1 auto; display: flex; flex-direction: column; gap: 6px;
+  }
+  .gq-academy-task__item {
+    flex: 1 1 auto; display: flex; align-items: center; gap: 10px;
+    padding: 7px 8px; border-radius: 16px; cursor: pointer;
+  }
+  .gq-academy-task__item:hover { background: #f0f9ff; }
+  .gq-academy-task__item.is-claimed { opacity: .65; }
+  .gq-academy-task__item.is-claimed .gq-academy-task__target {
+    background: #dcfce7; color: #16a34a;
+  }
+  .gq-academy-task__main {
+    flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;
+  }
+  .gq-academy-task__main .gq-academy-task__name {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .gq-academy-task__reward {
+    display: inline-flex; align-items: center; gap: 3px;
+    font-size: 12px; font-weight: 800; color: #d97706;
+  }
+  .gq-academy-task__reward svg { width: 13px; height: 13px; }
+  .gq-academy-task__minibar {
+    display: block; height: 6px; margin-top: 3px; border-radius: 999px;
+    background: #e2e8f0; overflow: hidden;
+  }
+  .gq-academy-task__minibar span {
+    display: block; height: 100%; border-radius: inherit;
+    background: linear-gradient(90deg,#22c55e,#84cc16);
+  }
+  .gq-academy-task__count { flex: 0 0 auto; font-size: 13.5px; color: #47617f; }
+  .gq-academy-task__claim {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
+    border: 0; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 900;
+    padding: 7px 13px; border-radius: 999px; color: #713f12;
+    background: linear-gradient(180deg,#fde68a,#f59e0b);
+    box-shadow: 0 4px 0 #d97706;
+  }
+  .gq-academy-task__claim svg { width: 15px; height: 15px; }
+  .gq-academy-task__claim:hover:not(:disabled) { filter: brightness(1.05); }
+  .gq-academy-task__claim:disabled { opacity: .6; cursor: wait; }
+  .gq-academy-task__error {
+    margin: 8px 0 0; font-size: 12.5px; font-weight: 750; color: #e11d48;
+  }
+}

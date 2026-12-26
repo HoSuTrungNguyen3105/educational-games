@@ -28,6 +28,12 @@ export function Modal({
    * form mới qua — Nguyên chốt 2026-11-04). Khoá cuộn nền không đổi.
    */
   dismissible = true,
+  /**
+   * Trên mobile (dưới sm) hiển thị modal tràn viền như một trang mới:
+   * không bo góc, không đệm ngoài, cao đúng 100dvh. Từ sm trở lên giữ
+   * nguyên dạng card như cũ. Nội dung bên trong tự bố cục header + vùng cuộn.
+   */
+  mobileFullscreen = false,
 }) {
   // Chuẩn chung cho MỌI modal của app: khoá cuộn trang nền khi mở và ESC để
   // đóng (trước đây chỉ có bấm ra ngoài nền; từng modal tự lo nên chỗ có
@@ -59,13 +65,16 @@ export function Modal({
   // phần cuối (vd modal Truyện tương tác) bị che/khó bấm. Chừa hẳn
   // 76px + safe-area ở đáy dưới breakpoint lg; desktop không có nav nên
   // giữ nguyên khoảng đệm và 90dvh như cũ.
-  const overlayBase =
-    `overlay-modal__overlay-base admin-flex-row ${align === "bottom" ? "overlay-modal__overlay-base--2" : "overlay-modal__overlay-base--3"} ` +
-    `${align === "center" ? "overlay-modal__overlay-base--5" : "overlay-modal__overlay-base--6"} overlay-modal__overlay-base--4 admin-bg-surface admin-accent-surface`;
+  const overlayBase = mobileFullscreen
+    ? "overlay-modal__overlay-base overlay-modal__overlay-base--4 edu-modal-fullscreen-overlay"
+    : `overlay-modal__overlay-base admin-flex-row ${align === "bottom" ? "overlay-modal__overlay-base--2" : "overlay-modal__overlay-base--3"} ` +
+      `${align === "center" ? "overlay-modal__overlay-base--5" : "overlay-modal__overlay-base--6"} overlay-modal__overlay-base--4 admin-bg-surface admin-accent-surface`;
 
   const contentBase = unstyled
     ? "overlay-modal__content-base"
-    : `overlay-modal__content-base--2 note-card anim-pop ${wide ? "overlay-modal__content-base--3" : "overlay-modal__content-base--4"}`;
+    : mobileFullscreen
+      ? `note-card anim-pop edu-modal-fullscreen ${wide ? "edu-modal-fullscreen--wide" : ""}`
+      : `overlay-modal__content-base--2 note-card anim-pop ${wide ? "overlay-modal__content-base--3" : "overlay-modal__content-base--4"}`;
 
   return (
     <div

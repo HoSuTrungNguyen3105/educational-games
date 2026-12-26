@@ -1,7 +1,9 @@
+import { useState } from "react";
 import {
-  Backpack, BookOpen, Bot, CheckCircle2, ChevronRight, Flame, Gift, GraduationCap,
+  Backpack, BookOpen, Bot, Check, CheckCircle2, ChevronRight, Coins, Flame, Gift, GraduationCap,
   LogIn, Play, ShipWheel, Sparkles, Star, Target, Ticket, Trophy,
 } from "lucide-react";
+import { taskService } from "../../services/taskService.js";
 import HomeCharacter from "./HomeCharacter.jsx";
 import PlayButton from "./PlayButton.jsx";
 import CheckinCard from "./CheckinCard.jsx";
@@ -132,11 +134,32 @@ export default function HomeHero({
   userAuth, loading, heroName, gameCount, petName, charCelebrate,
   dailyTasks, checkinState, onCheckedIn, events, continueLesson, continueLoading,
   goTo, scrollTo, onUserLogin, onEnterCode, onRandomPlay, onOpenAi,
+  onTasksChanged, onCoinsChanged,
 }) {
   const user = userAuth?.user;
   const tasks = Array.isArray(dailyTasks) ? dailyTasks : [];
-  const task = tasks.find((t) => !t.completed && !t.claimed) || tasks[0] || null;
   const doneTasks = tasks.filter((t) => t.completed || t.claimed).length;
+  /* Thẻ Nhiệm vụ hôm nay hiện tối đa 3 nhiệm vụ thật để lấp khoảng
+   * trống cột trái (Nguyên chốt 26/12): ưu tiên nhận thưởng được →
+   * chưa hoàn thành → đã nhận, giữ thứ tự gốc trong từng nhóm. */
+  const taskRank = (t) => (t.completed && !t.claimed ? 0 : t.claimed ? 2 : 1);
+  const shownTasks = [...tasks].sort((a, b) => taskRank(a) - taskRank(b)).slice(0, 3);
+  const [claimingId, setClaimingId] = useState(null);
+  const [claimError, setClaimError] = useState("");
+  const claimTask = async (taskId) => {
+    if (claimingId) return;
+    setClaimingId(taskId);
+    setClaimError("");
+    try {
+      const res = await taskService.claimReward(taskId);
+      if (typeof res?.newCoins === "number") onCoinsChanged?.(res.newCoins);
+      await onTasksChanged?.();
+    } catch (e) {
+      setClaimError(e?.message || "Không thể nhận thưởng, bé thử lại nhé!");
+    } finally {
+      setClaimingId(null);
+    }
+  };
   const event = Array.isArray(events) ? events[0] : null;
   const requireLogin = (path) => () => (user ? goTo(path) : onUserLogin());
 
@@ -164,15 +187,63 @@ export default function HomeHero({
           <div className="gq-academy-card gq-academy-task">
             <div className="gq-academy-task__head">
               <span><Star fill="currentColor" aria-hidden="true" /> Nhiệm vụ hôm nay</span>
+              {user && tasks.length > 0 && (
+                <button type="button" onClick={() => goTo("/daily-tasks")}>
+                  {doneTasks}/{tasks.length} · Xem tất cả <ChevronRight aria-hidden="true" />
+                </button>
+              )}
             </div>
-            <button type="button" className="gq-academy-task__row" onClick={requireLogin("/daily-tasks")}>
-              <span className="gq-academy-task__target" aria-hidden="true"><Target /></span>
-              <span className="gq-academy-task__name">
-                {user && task ? task.name : user ? "Chưa có nhiệm vụ hôm nay" : "Đăng nhập để nhận nhiệm vụ mỗi ngày"}
-              </span>
-              {user && task && <b>{Math.min(task.progress || 0, task.target || 0)}/{task.target || 0}</b>}
-              <Gift aria-hidden="true" />
-            </button>
+            {user && shownTasks.length > 0 ? (
+              <div className="gq-academy-task__list">
+                {shownTasks.map((t) => {
+                  const claimable = t.completed && !t.claimed;
+                  const target = t.target || 0;
+                  const progress = Math.min(t.progress || 0, target);
+                  return (
+                    <div
+                      key={t.id}
+                      className={`gq-academy-task__item${t.claimed ? " is-claimed" : ""}`}
+                      onClick={() => goTo("/daily-tasks")}
+                    >
+                      <span className="gq-academy-task__target" aria-hidden="true">
+                        {t.claimed ? <Check /> : <Target />}
+                      </span>
+                      <span className="gq-academy-task__main">
+                        <span className="gq-academy-task__name">{t.name}</span>
+                        <small className="gq-academy-task__reward">
+                          {t.rewardCoin > 0 && <><Coins aria-hidden="true" /> +{t.rewardCoin} xu</>}
+                          {t.rewardXp > 0 && <>{t.rewardCoin > 0 ? " · " : ""}+{t.rewardXp} XP</>}
+                        </small>
+                        <span className="gq-academy-task__minibar" aria-hidden="true">
+                          <span style={{ width: `${target > 0 ? Math.round((progress / target) * 100) : 0}%` }} />
+                        </span>
+                      </span>
+                      {claimable ? (
+                        <button
+                          type="button"
+                          className="gq-academy-task__claim"
+                          disabled={claimingId !== null}
+                          onClick={(e) => { e.stopPropagation(); claimTask(t.id); }}
+                        >
+                          <Gift aria-hidden="true" /> {claimingId === t.id ? "Đang nhận…" : "Nhận"}
+                        </button>
+                      ) : (
+                        <b className="gq-academy-task__count">{t.claimed ? "Đã nhận" : `${progress}/${target}`}</b>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <button type="button" className="gq-academy-task__row" onClick={requireLogin("/daily-tasks")}>
+                <span className="gq-academy-task__target" aria-hidden="true"><Target /></span>
+                <span className="gq-academy-task__name">
+                  {user ? "Chưa có nhiệm vụ hôm nay" : "Đăng nhập để nhận nhiệm vụ mỗi ngày"}
+                </span>
+                <Gift aria-hidden="true" />
+              </button>
+            )}
+            {claimError && <p className="gq-academy-task__error" role="alert">{claimError}</p>}
             {user && tasks.length > 0 && (
               <div className="gq-academy-task__bar" aria-hidden="true">
                 <span style={{ width: `${Math.round((doneTasks / tasks.length) * 100)}%` }} />
