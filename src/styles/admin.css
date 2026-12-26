@@ -989,7 +989,7 @@
    Anatomy thẻ theo chuẩn dashboard: badge trạng thái góc phải,
    tiêu đề, dòng mono, mô tả, meta, chân thẻ Sửa/Xoá chia đều.
    Dùng qua GridCard / GridToolbar / GridPager (components/ui/data). */
-.edu-grid {
+.edu-management-grid {
   display: grid;
   /* Mobile cũng 2 thẻ/hàng ngang như Nguyên chốt 22/12/2026;
      minmax(0,…) để cột co được, text dài cắt … thay vì đẩy vỡ lưới. */
@@ -997,18 +997,21 @@
   gap: 10px;
 }
 
-@media (min-width: 640px) { .edu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
-@media (min-width: 1280px) { .edu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 1600px) { .edu-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 640px) { .edu-management-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
+@media (min-width: 1280px) { .edu-management-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1600px) { .edu-management-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* Dạng bảng (mode "list") trên desktop: ẩn lưới thẻ. Các trang Quyền hạn /
-   Vai trò / Hỗ trợ gắn thêm class md:hidden của Tailwind vào .edu-grid,
-   nhưng admin.css nạp sau index.css nên display:grid ở trên thắng
-   md:hidden (cùng độ ưu tiên, file sau thắng) — lưới vẫn hiện dưới bảng.
-   Khai báo lại tại đây với độ ưu tiên cao hơn để ẩn đúng. Mobile (<768px)
-   không đổi: vẫn hiện thẻ, bảng bị ẩn bởi tableWrapClass. */
+   Vai trò / Hỗ trợ gắn thêm .edu-md-hidden vào .edu-management-grid,
+   cardGridClass (ViewToggle) gắn vào .edu-card-grid; admin.css nạp sau
+   admin-parent.css nên display:grid thắng .edu-md-hidden nếu cùng độ ưu
+   tiên — khai báo selector 2 class tại đây để ẩn đúng. Mobile (<768px)
+   không đổi: vẫn hiện thẻ, bảng bị ẩn bởi tableWrapClass.
+   LƯU Ý: .edu-grid là utility display:grid (admin-parent.css), KHÔNG đặt
+   rule cột/gap cho nó ở đây — trùng tên từng làm vỡ icon/layout admin. */
 @media (min-width: 768px) {
-  .edu-grid.md\:hidden { display: none; }
+  .edu-management-grid.edu-md-hidden,
+  .edu-card-grid.edu-md-hidden { display: none; }
 }
 
 .edu-grid-card {

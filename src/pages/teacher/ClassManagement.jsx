@@ -358,7 +358,7 @@ export default function ClassManagement({ user, showToast } = {}) {
           {classes.length === 0 ? (
             <div className="note-card edu-empty">Không tìm thấy lớp nào khớp tìm kiếm.</div>
           ) : mode === "grid" ? (
-            <div className="edu-grid">
+            <div className="edu-management-grid">
               {classes.map(cls => (
                 <GridCard
                   key={cls.id}

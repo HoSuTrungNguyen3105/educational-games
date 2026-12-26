@@ -350,7 +350,7 @@ export default function PermissionManagement({ user, showToast }) {
             </table>
           </div>
 
-          <div className={`edu-grid ${mode === "list" ? "edu-md-hidden" : ""}`}>
+          <div className={`edu-management-grid ${mode === "list" ? "edu-md-hidden" : ""}`}>
             {filtered.map((r) => (
               <GridCard
                 key={r.slug}

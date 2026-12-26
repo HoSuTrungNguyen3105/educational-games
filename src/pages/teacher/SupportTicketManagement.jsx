@@ -470,7 +470,7 @@ export default function SupportTicketManagement({ user, showToast, embedded = fa
           </div>
 
           {/* Dạng thẻ (mobile luôn hiện; desktop khi chọn Lưới) */}
-          <div className={`edu-grid ${mode === "list" ? "edu-md-hidden" : ""}`}>
+          <div className={`edu-management-grid ${mode === "list" ? "edu-md-hidden" : ""}`}>
             {pageItems.map((t) => (
               <GridCard
                 key={t.id}

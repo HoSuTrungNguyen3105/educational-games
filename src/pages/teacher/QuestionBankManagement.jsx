@@ -647,7 +647,7 @@ export default function QuestionBankManagement({ showToast }) {
           {rows.length > 0 && filtering && <button onClick={resetFilters} className={softBtn}>Xóa bộ lọc</button>}
         </div>
       ) : (
-        <div className="edu-grid">
+        <div className="edu-management-grid">
           {shown.map(({ d, s, bad }) => (
             <article key={d.id} className={`note-card edu-p-3-5 edu-flex edu-flex-col edu-gap-2-5 edu-transition edu-hover-translate-y-0-5 edu-hover-shadow-md ${bad.length ? "edu-imp-border-red-300" : ''} ${sel.isSelected(d.id) ? "edu-ring-2 edu-ring-teal" : ''}`}>
               <div className="edu-flex edu-items-center edu-gap-1-5 edu-flex-wrap">

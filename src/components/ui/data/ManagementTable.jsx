@@ -20,7 +20,7 @@ import { usePagedList } from "../../../hooks/usePagedList.js";
  *   và hiện cụm "x–y / tổng" ở header. renderRow/renderCard/renderGridCard
  *   nhận (item, chỉSốToànCục) để STT/"Thứ tự" chạy liên tục qua các trang.
  * - `renderGridCard(item, idx)`: thẻ theo anatomy GridCard — khi có, chế độ
- *   "Lưới" dùng lưới chuẩn `.edu-grid` (grid là mặc định qua useViewMode),
+ *   "Lưới" dùng lưới chuẩn `.edu-management-grid` (grid là mặc định qua useViewMode),
  *   chế độ còn lại hiện bảng; nút Thêm đổi sang nút xanh lá kiểu dashboard.
  * - `extraActions`: ReactNode tuỳ chọn hiện trong hàng nút của header (trước
  *   Import/Thêm) — cho trang gắn thêm hành động riêng, vd "Tạo bằng AI".
@@ -111,7 +111,7 @@ export function ManagementTable({ title, count, data, error, onRetry, emptyLabel
       {!loading && !error && data && data.length > 0 && (
         gridMode ? (
           mode === "grid" ? (
-            <div className="edu-grid">
+            <div className="edu-management-grid">
               {pageItems.map((item, i) => renderGridCard(item, startIndex + i))}
             </div>
           ) : (

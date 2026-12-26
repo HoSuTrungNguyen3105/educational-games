@@ -636,7 +636,7 @@ export default function RoleListManagement({ user, showToast }) {
             </table>
           </div>
 
-          <div className={`edu-grid ${mode === "list" ? "edu-md-hidden" : ""}`}>
+          <div className={`edu-management-grid ${mode === "list" ? "edu-md-hidden" : ""}`}>
             {filtered.length === 0 && (
               <div className={`note-card edu-py-12 edu-text-center edu-text-sm edu-text-8a7c63 edu-font-body ${mode === "list" ? "" : "edu-col-span-full"}`}>Không có vai trò nào khớp bộ lọc.</div>
             )}
