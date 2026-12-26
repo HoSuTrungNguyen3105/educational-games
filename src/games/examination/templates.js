@@ -14,7 +14,8 @@ import thithapHtml from "./thithap.html?raw";
 import thithap3dHtml from "./thithap-3d.html?raw";
 import vuonTrithucHtml from "./vuon-trithuc.html?raw";
 import chuyenTauHtml from "./chuyen-tau-trithuc.html?raw";
-import mecungtrithuc from "./me-cung-tri-thuc.html?raw"
+import mecungtrithuc from "./me-cung-tri-thuc.html?raw";
+import hiepsitrithuc from "./hiep-si-tri-thuc.html?raw";
 
 export const EXAM_TEMPLATES = [
   {
@@ -42,6 +43,13 @@ export const EXAM_TEMPLATES = [
     id: "me-cung-tri-thuc",
     name: "Mê Cung Tri Thức",
     html: mecungtrithuc,
+    desc: "Mỗi câu hỏi là một .......",
+    style: "2D",
+  },
+      {
+    id: "hiep-si-tri-thuc",
+    name: "Hiệp Sĩ Tri Thức",
+    html: hiepsitrithuc,
     desc: "Mỗi câu hỏi là một .......",
     style: "2D",
   },
