@@ -7,6 +7,7 @@ import { Loader, ErrorState, PrimaryButton, Modal, ConfirmModal } from "../../co
 import { useConfirm } from "../../hooks/useConfirm.js";
 import { useSubjectOptions } from "../../lib/hooks.js";
 import { navigate } from "../../lib/router.js";
+import StudentPageHeader, { StudentPageLayout } from "../../components/student/StudentPageHeader.jsx";
 
 // Trang Lịch học: thời khóa biểu lặp lại hằng tuần, hiển thị như lịch.
 // - Chế độ Tuần: cột theo thứ, hàng theo giờ. Điện thoại xem từng ngày.
@@ -622,37 +623,18 @@ export default function SchedulePage({ userAuth, showToast }) {
   const ready = !error && (!loading || entries.length > 0);
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-3 py-5 sm:px-6">
+    <StudentPageLayout widthClass="max-w-7xl">
       <ConfirmModal {...confirmProps} />
 
-      <header className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 items-start gap-3">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#1B998B] text-white shadow-sm">
-            <CalendarDays className="h-5 w-5" />
-          </span>
-          <div className="min-w-0">
-            <h1 className="font-display text-xl text-ink sm:text-2xl">Lịch học</h1>
-            <p className="mt-0.5 text-sm leading-snug text-[#8A7C63]">
-              {isStaff ? "Buổi học lặp lại mỗi tuần. Bấm vào ô trống để thêm nhanh." : "Lịch do giáo viên đặt, lặp lại mỗi tuần."}
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => navigate("/")}
-            className="group inline-flex h-10 items-center gap-1.5 rounded-full border border-[#E7D9BE] bg-white px-3.5 text-sm font-bold text-ink shadow-sm transition hover:border-[#1B998B] hover:bg-[#F2FBF9] hover:text-[#0f766e]"
-          >
-            <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
-            Về trang chủ
-          </button>
-          {isStaff && (
-            <PrimaryButton onClick={() => openCreate()}>
-              <span className="flex items-center gap-1.5"><Plus className="h-4 w-4" /> Thêm buổi học</span>
-            </PrimaryButton>
-          )}
-        </div>
-      </header>
+      <StudentPageHeader
+        title="Lịch học"
+        subtitle={isStaff ? "Buổi học lặp lại mỗi tuần. Bấm vào ô trống để thêm nhanh." : "Lịch do giáo viên đặt, lặp lại mỗi tuần."}
+        actions={isStaff ? (
+          <PrimaryButton onClick={() => openCreate()}>
+            <span className="flex items-center gap-1.5"><Plus className="h-4 w-4" /> Thêm buổi học</span>
+          </PrimaryButton>
+        ) : null}
+      />
 
       <div className="mb-4 rounded-2xl border border-[#E7D9BE] bg-white/85 p-2.5 shadow-sm backdrop-blur">
         <div className="flex flex-wrap items-center gap-2">
@@ -747,6 +729,6 @@ export default function SchedulePage({ userAuth, showToast }) {
           onSave={handleSave}
         />
       )}
-    </div>
+    </StudentPageLayout>
   );
 }

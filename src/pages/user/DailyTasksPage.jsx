@@ -1,10 +1,11 @@
 import { useEffect, useState, useCallback, useRef } from "react";
-import { ArrowLeft, CheckCircle2, ClipboardList, Coins, Gift, Info, Wallet, X, XCircle } from "lucide-react";
+import { CheckCircle2, ClipboardList, Coins, Gift, Info, Wallet, X, XCircle } from "lucide-react";
 import { taskService } from "../../services/taskService.js";
 import { walletService } from "../../services/api.js";
 import { getLevelProgress, getLevelEmoji, getLevelTitle } from "../../lib/utils.js";
 import { PrimaryButton, Loader, ErrorState } from "../../components/ui";
 import { TaskList } from "../../components/tasks/index.js";
+import StudentPageHeader, { StudentPageLayout } from "../../components/student/StudentPageHeader.jsx";
 
 const SCOPES = [
   { key: "DAILY", label: "Hàng ngày" },
@@ -145,23 +146,8 @@ export default function DailyTasksPage({ userAuth, onBack, embedded = false }) {
   const percent = tasks?.length ? Math.round((completedCount / tasks.length) * 100) : 0;
 
   return (
-    <div className={embedded ? "w-full" : "flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-5 sm:py-8"}>
-      {!embedded && (
-        <header className="flex items-center gap-3 mb-5">
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label="Về trang chủ"
-            className="w-10 h-10 shrink-0 rounded-full bg-white border border-violet-100 text-ink flex items-center justify-center shadow-sm hover:bg-violet-50 transition"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
-          <div className="min-w-0">
-            <h1 className="font-display text-2xl sm:text-3xl text-ink">Nhiệm vụ</h1>
-            <p className="text-sm text-[#8A7C63]">Hoàn thành nhiệm vụ, nhận xu thưởng!</p>
-          </div>
-        </header>
-      )}
+    <StudentPageLayout embedded={embedded}>
+      {!embedded && <StudentPageHeader title="Nhiệm vụ" subtitle="Hoàn thành nhiệm vụ, nhận xu thưởng!" onBack={onBack} />}
 
       {toast && (
         <div className="fixed inset-x-0 top-4 z-50 flex justify-center px-4 pointer-events-none" role="status">
@@ -230,6 +216,6 @@ export default function DailyTasksPage({ userAuth, onBack, embedded = false }) {
         <Info className="w-4 h-4 shrink-0" />
         <span>Nhiệm vụ ngày/tuần tự làm mới theo chu kỳ, nhớ nhận thưởng trước khi hết kỳ nhé!</span>
       </p>
-    </div>
+    </StudentPageLayout>
   );
 }

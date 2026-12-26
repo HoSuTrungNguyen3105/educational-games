@@ -14,6 +14,7 @@ import {
   VI_MONTHS,
 } from "../../lib/reminderUtils.js";
 import { Bell, Clock, RotateCcw, CalendarDays, List, Smartphone } from "lucide-react";
+import StudentPageHeader, { StudentPageLayout } from "../../components/student/StudentPageHeader.jsx";
 
 const REPEAT_OPTIONS = [
   { value: "none", label: "Không lặp" },
@@ -269,29 +270,22 @@ export default function RemindersPage({ userAuth, onBack, showToast }) {
   );
 
   return (
-    <div className="w-full px-4 py-6 space-y-5">
+    <StudentPageLayout widthClass="max-w-6xl" className="space-y-5">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="font-display text-2xl text-ink flex items-center gap-2">
-            <span className="w-9 h-9 rounded-2xl bg-gradient-to-br from-amber-300 to-orange-400 flex items-center justify-center">
-              <IconBell className="w-5 h-5 text-white" />
-            </span>
-            Nhắc nhở của tôi
-          </h1>
-          <p className="text-xs text-ink/50 mt-1 ml-11">
-            {activeReminders.length > 0
-              ? `${activeReminders.length} nhắc nhở đang bật`
-              : "Chưa có nhắc nhở nào đang bật"}
-          </p>
-        </div>
-        <button
-          onClick={() => openCreate()}
-          className="flex items-center gap-1.5 px-4 py-2.5 bg-gradient-to-r from-amber-400 to-orange-500 text-white rounded-2xl font-bold text-sm shadow-lg shadow-orange-200 hover:shadow-xl active:scale-95 transition"
-        >
-          <IconAdd className="w-4 h-4" /> Tạo mới
-        </button>
-      </div>
+      <StudentPageHeader
+        title="Nhắc nhở của tôi"
+        subtitle={activeReminders.length > 0 ? `${activeReminders.length} nhắc nhở đang bật` : "Chưa có nhắc nhở nào đang bật"}
+        onBack={onBack}
+        className="mb-0"
+        actions={(
+          <button
+            onClick={() => openCreate()}
+            className="flex items-center gap-1.5 px-4 py-2.5 bg-gradient-to-r from-amber-400 to-orange-500 text-white rounded-2xl font-bold text-sm shadow-lg shadow-orange-200 hover:shadow-xl active:scale-95 transition"
+          >
+            <IconAdd className="w-4 h-4" /> Tạo mới
+          </button>
+        )}
+      />
 
       {/* Tabs */}
       <div className="flex bg-ink/5 rounded-2xl p-1 gap-1">
@@ -458,6 +452,6 @@ export default function RemindersPage({ userAuth, onBack, showToast }) {
       )}
 
       <ConfirmModal {...confirmProps} />
-    </div>
+    </StudentPageLayout>
   );
 }

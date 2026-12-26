@@ -8,7 +8,8 @@ import DMChatScreen from "./DMChatScreen.jsx";
 import { socket } from "../../socket/socket.js";
 import { SOCKET_EVENTS } from "../../socket/socket.events.js";
 import { useIsOnline } from "../../stores/presence.store.js";
-import { Search, ArrowLeft, MessageCircle, Users, UserPlus, RefreshCw, Gamepad2, UserX } from "lucide-react";
+import { Search, MessageCircle, Users, UserPlus, RefreshCw, Gamepad2, UserX } from "lucide-react";
+import StudentPageHeader from "../../components/student/StudentPageHeader.jsx";
 
 function formatTime(iso) {
   if (!iso) return "";
@@ -184,16 +185,12 @@ export default function ConversationListScreen({ userAuth, onLogout }) {
       <div className={`w-full md:w-80 lg:w-[360px] border-r border-ink/8 flex flex-col shrink-0 h-full min-h-0 ${chatTarget ? "hidden md:flex" : "flex"}`}>
         {/* Header */}
         <div className="px-4 pt-5 pb-3 border-b border-ink/8 shrink-0">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2">
-              <h1 className="font-display text-lg text-ink">Tin nhắn</h1>
-              {totalUnread > 0 && (
-                <span className="px-2 py-0.5 bg-red-500 text-white text-[10px] font-bold rounded-full font-mono">
-                  {totalUnread}
-                </span>
-              )}
-            </div>
-            <div className="flex items-center gap-1">
+          <StudentPageHeader
+            title="Tin nhắn"
+            subtitle={totalUnread > 0 ? `${totalUnread} tin chưa đọc` : "Trò chuyện cùng bạn bè"}
+            className="mb-3"
+            actions={(
+              <div className="flex items-center gap-1">
               <button onClick={loadConversations}
                 className="p-2 rounded-xl hover:bg-ink/5 transition text-ink/40 hover:text-ink"
                 title="Làm mới">
@@ -204,8 +201,9 @@ export default function ConversationListScreen({ userAuth, onLogout }) {
                 title="Tìm bạn">
                 <UserPlus className="w-4 h-4" />
               </button>
-            </div>
-          </div>
+              </div>
+            )}
+          />
 
           {/* Search */}
           <div className="relative">

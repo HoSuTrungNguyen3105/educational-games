@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Award, Check, Coins, Printer, Trophy, X } from "lucide-react";
 import useAchievements from "../../hooks/useAchievements.js";
 import { PrimaryButton, Loader, ErrorState, Modal } from "../../components/ui";
+import StudentPageHeader, { StudentPageLayout } from "../../components/student/StudentPageHeader.jsx";
 
 export default function AchievementsPage({ userAuth, onBack, embedded = false }) {
   const { items, error, reload } = useAchievements(userAuth);
@@ -24,19 +25,8 @@ export default function AchievementsPage({ userAuth, onBack, embedded = false })
   const unlockedCount = items ? items.filter((a) => a.unlocked).length : 0;
 
   return (
-    <div className={embedded ? "w-full" : "flex-1 px-4 sm:px-6 py-6 sm:py-10 w-full"}>
-      {!embedded && (
-        <>
-          <button onClick={onBack} className="text-sm text-[#8A7C63] hover:text-ink transition inline-flex items-center gap-1 mb-6">
-            ← Về trang chủ
-          </button>
-          <div className="mb-4">
-            <h1 className="font-display text-2xl sm:text-3xl text-ink flex items-center gap-2">
-              <Trophy className="w-7 h-7 text-amber-500" /> Kho báu thành tựu
-            </h1>
-          </div>
-        </>
-      )}
+    <StudentPageLayout embedded={embedded} widthClass="max-w-6xl">
+      {!embedded && <StudentPageHeader title="Kho báu thành tựu" subtitle="Xem thành tựu bé đã đạt được" onBack={onBack} />}
       {items !== null && !error && (
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <span className="rounded-full bg-amber-100 px-3 py-1.5 text-xs font-extrabold text-amber-700">
@@ -164,7 +154,7 @@ export default function AchievementsPage({ userAuth, onBack, embedded = false })
           </div>
         </Modal>
       )}
-    </div>
+    </StudentPageLayout>
   );
 }
 

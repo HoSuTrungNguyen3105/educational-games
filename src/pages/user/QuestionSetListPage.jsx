@@ -4,6 +4,7 @@ import { ErrorState, Loader, PrimaryButton } from "../../components/ui";
 import { questionBankService } from "../../services/api.js";
 import { subjKey, subjLabel } from "../../lib/questionBankMeta.js";
 import { navigate } from "../../lib/router.js";
+import StudentPageHeader, { StudentPageLayout } from "../../components/student/StudentPageHeader.jsx";
 
 // Danh sách BỘ ĐỀ LUYỆN TẬP phía học sinh — route /question-sets.
 // Mỗi bộ đề (combo đóng gói từ ngân hàng câu hỏi) hiện thành MỘT thẻ: tên,
@@ -65,19 +66,8 @@ export default function QuestionSetListPage({ userAuth, onBack }) {
   }
 
   return (
-    <div className="flex-1 px-4 sm:px-6 py-6 sm:py-10 w-full">
-      <button onClick={onBack} className="text-sm text-[#8A7C63] hover:text-ink transition inline-flex items-center gap-1 mb-6">
-        ← Về trang chủ
-      </button>
-
-      <div className="mb-6">
-        <h1 className="font-display text-2xl sm:text-3xl text-ink flex items-center gap-2">
-          <Layers className="w-7 h-7 text-violet-600" /> Bộ đề luyện tập
-        </h1>
-        <p className="text-sm text-[#8A7C63] mt-1">
-          {sets === null ? "Đang tải..." : "Mỗi bộ là một combo nhiều câu hỏi — chọn một bộ và làm hết cả bộ nhé!"}
-        </p>
-      </div>
+    <StudentPageLayout widthClass="max-w-6xl">
+      <StudentPageHeader title="Bộ đề luyện tập" subtitle={sets === null ? "Đang tải..." : "Mỗi bộ là một combo nhiều câu hỏi — chọn một bộ và làm hết cả bộ nhé!"} onBack={onBack} />
 
       <div className="flex flex-wrap items-center gap-2 mb-6">
         <label className="flex items-center gap-2 rounded-full border border-[#E7D9BE] bg-white px-3.5 py-2 flex-1 min-w-[200px] max-w-sm">
@@ -139,6 +129,6 @@ export default function QuestionSetListPage({ userAuth, onBack }) {
           })}
         </div>
       )}
-    </div>
+    </StudentPageLayout>
   );
 }

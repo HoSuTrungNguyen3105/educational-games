@@ -8,6 +8,7 @@ import { ErrorState, Loader, PrimaryButton } from "../../components/ui";
 import { lessonService } from "../../services/lessonService.js";
 import { apiFetch } from "../../services/api.js";
 import { navigate } from "../../lib/router.js";
+import StudentPageHeader, { StudentPageLayout } from "../../components/student/StudentPageHeader.jsx";
 
 // Danh sách BÀI HỌC (EduPlay AI Studio) phía học sinh — route /lessons.
 // ĐÓNG GÓI THEO MÔN (Nguyên yêu cầu 2026-12-07): mở trang là lưới các MÔN
@@ -222,25 +223,18 @@ export default function LessonListPage({ userAuth, onBack }) {
   };
 
   return (
-    <div className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-8">
+    <StudentPageLayout widthClass="max-w-6xl">
       {/* Đầu trang + tiến độ tổng */}
-      <header className="mb-5 rounded-3xl bg-gradient-to-br from-sky-600 to-blue-600 p-5 sm:p-7 text-white shadow-lg">
-        <button
-          type="button"
-          onClick={onBack}
-          className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-2 text-sm font-semibold transition hover:bg-white/25"
-        >
-          <ArrowLeft className="w-4 h-4" /> Trang chủ
-        </button>
+      <StudentPageHeader
+        title="Bài học"
+        subtitle={lessons === null ? (error ? "Chưa tải được dữ liệu" : "Đang tải...") : `${totalLessons} bài học trong ${subjectGroups.length} môn`}
+        onBack={onBack}
+      />
+      <section className="mb-5 rounded-3xl bg-gradient-to-br from-sky-600 to-blue-600 p-5 sm:p-7 text-white shadow-lg">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="min-w-0">
-            <h1 className="flex items-center gap-2 font-display text-2xl sm:text-3xl">
-              <GraduationCap className="w-8 h-8 shrink-0 text-amber-300" /> Bài học
-            </h1>
-            <p className="mt-1 text-sm text-white/85">
-              {lessons === null
-                ? (error ? "Chưa tải được dữ liệu" : "Đang tải...")
-                : `${totalLessons} bài học trong ${subjectGroups.length} môn`}
+            <p className="flex items-center gap-2 font-display text-xl sm:text-2xl">
+              <GraduationCap className="w-8 h-8 shrink-0 text-amber-300" /> Tiến độ học tập
             </p>
           </div>
           {totalLessons > 0 && (
@@ -255,7 +249,7 @@ export default function LessonListPage({ userAuth, onBack }) {
             </div>
           )}
         </div>
-      </header>
+      </section>
 
       {/* Gợi ý học tiếp */}
       {suggestion && !error && showSubjectGrid && (
@@ -474,6 +468,6 @@ export default function LessonListPage({ userAuth, onBack }) {
           )}
         </>
       )}
-    </div>
+    </StudentPageLayout>
   );
 }

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, Coins, Star, Repeat, Trophy } from "lucide-react";
 import { walletService } from "../../services/api.js";
-import { ErrorState, GhostButton, IconBack, Loader, PrimaryButton } from '../../components/ui';
+import { ErrorState, GhostButton, Loader, PrimaryButton } from '../../components/ui';
+import StudentPageHeader, { StudentPageLayout } from "../../components/student/StudentPageHeader.jsx";
 
 const FALLBACK_RATE = 20000;
 const nf = new Intl.NumberFormat("vi-VN");
@@ -110,22 +111,8 @@ export default function StorePage({ userAuth, onBack, showToast }) {
   const quickAmounts = toStar ? [rate, rate * 5, rate * 10] : [1, 5, 10];
 
   return (
-    <div className="flex-1 px-4 sm:px-6 py-6 sm:py-10 w-full">
-      <button
-        onClick={onBack}
-        className="text-sm text-stone-500 hover:text-ink transition inline-flex items-center gap-2 mb-6"
-      >
-        <IconBack className="w-4 h-4" /> Về trang chủ
-      </button>
-
-      <div className="mb-6">
-        <h1 className="font-display text-2xl sm:text-3xl text-ink flex items-center gap-2">
-          <Star className="w-7 h-7 text-amber-500" /> Cửa hàng sao
-        </h1>
-        <p className="text-sm text-stone-500 mt-1">
-          Đổi coin ⇄ sao và đổi sao lấy thành tựu. 1 sao = {fmt(rate)} coin.
-        </p>
-      </div>
+    <StudentPageLayout widthClass="max-w-6xl">
+      <StudentPageHeader title="Cửa hàng sao" subtitle={`Đổi coin ⇄ sao và đổi sao lấy thành tựu. 1 sao = ${fmt(rate)} coin.`} onBack={onBack} />
 
       {wallet === null ? (
         error ? (
@@ -319,6 +306,6 @@ export default function StorePage({ userAuth, onBack, showToast }) {
           </aside>
         </div>
       )}
-    </div>
+    </StudentPageLayout>
   );
 }

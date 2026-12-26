@@ -4,6 +4,7 @@ import { gardenService, walletService } from "../../services/api.js";
 import { Loader, PrimaryButton, ConfirmModal } from "../../components/ui";
 import PlantIcon from "../../components/garden/PlantIcon.jsx";
 import { useConfirm } from "../../hooks/useConfirm.js";
+import StudentPageHeader, { StudentPageLayout } from "../../components/student/StudentPageHeader.jsx";
 
 // Thời gian lớn của cây (ms) → chữ thân thiện cho bé: "5 phút", "1 giờ 30 phút".
 function formatGrowth(ms) {
@@ -106,20 +107,10 @@ export default function GardenPage({ userAuth, onBack, embedded = false }) {
   };
 
   return (
-    <div className={embedded ? "w-full" : "flex-1 px-4 sm:px-6 py-6 sm:py-10 w-full"}>
-      {!embedded && (
-        <button onClick={onBack} className="text-sm text-[#8A7C63] hover:text-ink transition inline-flex items-center gap-1 mb-6">
-          ← Về trang chủ
-        </button>
-      )}
+    <StudentPageLayout embedded={embedded} widthClass="max-w-6xl">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         {!embedded ? (
-          <div>
-            <h1 className="flex items-center gap-2 font-display text-2xl sm:text-3xl text-ink">
-              <Sprout className="w-7 h-7 text-emerald-500" /> Khu vườn
-            </h1>
-            <p className="text-sm text-[#8A7C63] mt-1">Trồng cây, tưới nước và thu hoạch xu thưởng!</p>
-          </div>
+          <StudentPageHeader title="Khu vườn" subtitle="Trồng cây, tưới nước và thu hoạch xu thưởng!" onBack={onBack} className="mb-0 flex-1" />
         ) : (
           <p className="text-sm font-semibold text-[#8A7C63]">
             {readyCount > 0 ? `🌾 ${readyCount} cây thu hoạch được!` : "Trồng cây · tưới nước · thu hoạch xu"}
@@ -291,6 +282,6 @@ export default function GardenPage({ userAuth, onBack, embedded = false }) {
       </p>
 
       <ConfirmModal {...confirmProps} />
-    </div>
+    </StudentPageLayout>
   );
 }

@@ -284,7 +284,7 @@ function App() {
     student: renderStudent,
     "student-join": renderStudent,
     chat: () => (
-      <RouteShell toast={toast} fullHeight>
+      <RouteShell toast={toast} fullHeight showBack={false}>
         <ConversationListScreen userAuth={userAuth} onLogout={handleLogout} />
       </RouteShell>
     ),
@@ -313,7 +313,7 @@ function App() {
       </RouteShell>
     ),
     "find-friends": () => (
-      <RouteShell toast={toast}>
+      <RouteShell toast={toast} showBack={false}>
         <FindFriendsScreen userAuth={userAuth} />
       </RouteShell>
     ),
@@ -383,7 +383,7 @@ function App() {
       if (!userAuth) {
         // Trang của học sinh → đăng nhập qua cổng học sinh ở trang chủ.
         return (
-          <RouteShell toast={toast}>
+          <RouteShell toast={toast} showBack={false}>
             <div className="max-w-md mx-auto px-4 py-16 text-center">
               <h2 className="font-display text-2xl text-ink mb-2">Đăng nhập để xem phân tích học tập</h2>
               <p className="text-sm text-[#8A7C63] mb-5">Trang này dành cho học sinh đã đăng nhập.</p>
@@ -395,7 +395,7 @@ function App() {
         );
       }
       return (
-        <RouteShell toast={toast}>
+        <RouteShell toast={toast} showBack={false}>
           <AiLearningAnalysisPage />
         </RouteShell>
       );
@@ -448,7 +448,7 @@ function App() {
       </RouteShell>
     ),
     "event-detail": () => (
-      <RouteShell toast={toast}>
+      <RouteShell toast={toast} showBack={false}>
         <StudentEventsPage userAuth={userAuth} eventId={route.params?.eventId} onUserLogin={() => setShowUserLogin(true)} />
       </RouteShell>
     ),
