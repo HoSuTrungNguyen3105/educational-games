@@ -639,7 +639,7 @@
 .edu-admin button { font-family: inherit; }
 
 /* Nút chính (PrimaryButton dùng bg-ink) → xanh WP */
-.edu-admin button.edu-bg-ink {
+.edu-admin button.bg-ink {
   border: 1px solid var(--edu-blue);
   border-radius: 4px;
   background-color: var(--edu-blue);
@@ -650,14 +650,14 @@
   line-height: 1.6;
 }
 
-.edu-admin button.edu-bg-ink:hover {
+.edu-admin button.bg-ink:hover {
   background-color: var(--edu-blue-dark);
   border-color: var(--edu-blue-dark);
   color: #fff;
 }
 
 /* Nút viền (GhostButton) → viền xanh, nền trắng */
-.edu-admin button.edu-border-2:not([class*="edu-border-red"]):not([class*="edu-border-ticket"]) {
+.edu-admin button.border-2:not([class*="border-red"]):not([class*="border-ticket"]) {
   padding: 4px 10px;
   border: 1px solid var(--edu-blue);
   border-radius: 4px;
@@ -669,7 +669,7 @@
   line-height: 1.6;
 }
 
-.edu-admin button.edu-border-2:not([class*="edu-border-red"]):not([class*="edu-border-ticket"]):hover {
+.edu-admin button.border-2:not([class*="border-red"]):not([class*="border-ticket"]):hover {
   background: #f6f7f7;
   border-color: var(--edu-blue-dark);
   color: var(--edu-blue-dark);
@@ -711,14 +711,14 @@
 .edu-admin .note-card.p-4 { padding: 10px 12px; }
 
 /* Gradient cũ (modal tài khoản…) → nút xanh phẳng */
-.edu-admin [class*="edu-bg-gradient-to"]:not([class*="edu-from-black"]) {
+.edu-admin [class*="bg-gradient-to"]:not([class*="from-black"]) {
   background-image: none;
   background-color: var(--edu-blue);
   border-color: var(--edu-blue);
   color: #fff;
 }
 
-.edu-admin [class*="edu-bg-gradient-to"]:not([class*="edu-from-black"]):hover {
+.edu-admin [class*="bg-gradient-to"]:not([class*="from-black"]):hover {
   background-color: var(--edu-blue-dark);
 }
 
@@ -770,18 +770,18 @@
 }
 
 /* Bỏ chữ nâu/be của theme trẻ em → xám WP */
-.edu-admin [class*="edu-text-8a7c63"],
-.edu-admin [class*="edu-text-b7a987"],
-.edu-admin [class*="edu-text-a79a80"] { color: var(--edu-muted); }
+.edu-admin [class*="text-[#8A7C63]"],
+.edu-admin [class*="text-[#B7A987]"],
+.edu-admin [class*="text-[#A79A80]"] { color: var(--edu-muted); }
 
 .edu-admin .text-ink { color: var(--edu-text); }
-.edu-admin [class*="edu-text-ink-"] { color: var(--edu-muted); }
+.edu-admin [class*="text-ink/"] { color: var(--edu-muted); }
 .edu-admin .text-paper { color: #fff; }
 .edu-admin .border-ink { border-color: #8c8f94; }
 
-.edu-admin .edu-bg-paper { background-color: var(--edu-bg); }
-.edu-admin .edu-bg-paper2 { background-color: var(--edu-panel); }
-.edu-admin .edu-bg-ink { background-color: var(--edu-sidebar); }
+.edu-admin .bg-paper { background-color: var(--edu-bg); }
+.edu-admin .bg-paper2 { background-color: var(--edu-panel); }
+.edu-admin .bg-ink { background-color: var(--edu-sidebar); }
 
 /* Bo góc phẳng theo WP (giữ nguyên rounded-full cho avatar/chip) */
 .edu-admin .rounded-sm,
@@ -793,7 +793,7 @@
 .edu-admin .rounded-3xl { border-radius: 4px; }
 
 /* Bỏ đổ bóng 3D của theme cũ */
-.edu-admin [class*="edu-shadow-"],
+.edu-admin [class*="shadow-["],
 .edu-admin .shadow,
 .edu-admin .shadow-sm,
 .edu-admin .shadow-md,
@@ -1161,7 +1161,7 @@
   .edu-grid-card-desc { font-size: 12px; }
   .edu-grid-card-meta { font-size: 11px; white-space: normal; overflow-wrap: anywhere; }
   .edu-grid-card-body > * { min-width: 0; max-width: 100%; }
-  .edu-grid-card-body .edu-flex { flex-wrap: wrap; row-gap: 6px; }
+  .edu-grid-card-body .flex { flex-wrap: wrap; row-gap: 6px; }
   .edu-grid-card-body label {
     min-width: 0;
     white-space: nowrap;
@@ -1290,13 +1290,13 @@
 }
 
 /* Các bề mặt #fff cứng → panel tối */
-[data-theme="dark"] .edu-admin button.edu-border-2:not([class*="edu-border-red"]):not([class*="edu-border-ticket"]),
+[data-theme="dark"] .edu-admin button.border-2:not([class*="border-red"]):not([class*="border-ticket"]),
 [data-theme="dark"] .edu-admin .w-9.h-9.edu-icon-btn,
 [data-theme="dark"] .edu-view-toggle,
 [data-theme="dark"] .edu-pager-btn,
 [data-theme="dark"] .edu-more-tile { background: var(--edu-panel); }
 
-[data-theme="dark"] .edu-admin button.edu-border-2:not([class*="edu-border-red"]):not([class*="edu-border-ticket"]):hover,
+[data-theme="dark"] .edu-admin button.border-2:not([class*="border-red"]):not([class*="border-ticket"]):hover,
 [data-theme="dark"] .edu-admin .w-9.h-9.edu-icon-btn:hover { background: #262d33; }
 
 [data-theme="dark"] .edu-grid-card-foot,
@@ -1306,33 +1306,3 @@
 [data-theme="dark"] .edu-grid-card-desc,
 [data-theme="dark"] .edu-grid-foot--muted { color: var(--edu-muted); }
 [data-theme="dark"] .edu-more-tile.is-active { background: rgba(34, 113, 177, 0.18); }
-
-.edu-side-toggle {
-  align-self: flex-end;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  margin: 8px 8px 0;
-  border-radius: 6px;
-  cursor: pointer;
-}
-.edu-side-toggle:hover { background: rgb(127 127 127 / 0.18); }
-
-.edu-admin-sidebar { transition: width .2s ease, flex-basis .2s ease; }
-.edu-admin-sidebar.is-mini { width: 64px; min-width: 64px; flex: 0 0 64px; }
-
-.is-mini .edu-side-toggle { align-self: center; margin-inline: 0; }
-.is-mini .edu-menu-search,
-.is-mini .edu-menu-label,
-.is-mini .edu-menu-item > span.edu-flex-1,
-.is-mini .edu-side-user > .min-w-0 { display: none; }
-
-.is-mini .edu-menu-item {
-  position: relative;
-  justify-content: center;
-  padding-inline: 0;
-}
-.is-mini .edu-menu-item .edu-menu-badge { position: absolute; top: 0; right: 4px; }
-.is-mini .edu-side-user { justify-content: center; padding-inline: 0; }
