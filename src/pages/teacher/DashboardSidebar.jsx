@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronDown, House, Search } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, House, Search } from 'lucide-react'
 import { navigate } from '../../lib/router.js'
 import { prefetchAdminPage } from './adminPages.js'
 import { getRoleLabel } from '../../config/roles.js'
 import { canSeeMenuItem } from '../../lib/adminAccess.js'
 import { IconAdd, IconClose, IconLogout, IconUser } from '../../components/ui/index.js'
-import { SECTIONS, MOBILE_MAIN } from '../../lib/sidebarMenu.js'
 import { foldText } from '../../lib/searchText.js'
 
 /* ---------- helpers ---------- */
@@ -40,6 +39,7 @@ const MenuItem = ({ item: { id, label, icon: Icon, route, badge, badgeLabel }, a
     onMouseEnter={() => prefetchAdminPage(id)}
     onFocus={() => prefetchAdminPage(id)}
     className={cx('edu-menu-item', active && 'is-active')}
+    title={label}
     aria-label={Number(badge) > 0 && badgeLabel ? `${label} — ${badge} ${badgeLabel}` : undefined}
   >
     <Icon />
@@ -188,6 +188,16 @@ export default function DashboardSidebar({
   )
   const navRef = useRef(null)
 
+    const [mini, setMini] = useState(() => {
+    try { return localStorage.getItem('edu-side-mini') === '1' } catch { return false }
+  })
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('edu-side-mini', mini)
+    try { localStorage.setItem('edu-side-mini', mini ? '1' : '0') } catch { /* bỏ qua */ }
+    return () => document.documentElement.classList.remove('edu-side-mini')
+  }, [mini])
+
   const role = user?.role
   const permissions = Array.isArray(user?.permissions) ? user.permissions : null
   const features = Array.isArray(user?.features) ? user.features : null
@@ -254,8 +264,18 @@ export default function DashboardSidebar({
 
   return (
     <>
-      <aside className="edu-admin-sidebar">
+       <aside className={cx('edu-admin-sidebar', mini && 'is-mini')}>
         <div className="flex flex-col h-full min-h-0">
+          <button
+            type="button"
+            className="edu-side-toggle"
+            onClick={() => { setMini((v) => !v); setMenuQuery('') }}
+            aria-expanded={!mini}
+            aria-label={mini ? 'Mở rộng menu' : 'Thu gọn menu'}
+            title={mini ? 'Mở rộng menu' : 'Thu gọn menu'}
+          >
+            {mini ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+          </button>
           <div className="edu-menu-search">
             <Search className="edu-menu-search__icon" aria-hidden="true" />
             <input
@@ -278,7 +298,7 @@ export default function DashboardSidebar({
             )}
             {shownSections.map((s) => (
               <MenuSection key={s.id} section={s} activeId={activeId}
-                collapsed={!menuKey && collapsed.has(s.id)} onToggle={() => toggle(s.id)} />
+                collapsed={!mini && !menuKey && collapsed.has(s.id)} onToggle={() => toggle(s.id)} />
             ))}
           </nav>
           {user && <UserCard user={user} role={role} />}
