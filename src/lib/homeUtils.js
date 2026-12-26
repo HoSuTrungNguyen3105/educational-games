@@ -1,4 +1,4 @@
-export const logoSrc = () => `${import.meta.env.BASE_URL}eduplay-logo.png`;
+export const logoSrc = () => `${import.meta.env.BASE_URL}eduplay-logo-clean.png`;
 
 /* Badge trên header chỉ chứa vài chữ số nên số lớn phải rút gọn: 1200 → 1,2k. */
 export const shortCount = (n) => {

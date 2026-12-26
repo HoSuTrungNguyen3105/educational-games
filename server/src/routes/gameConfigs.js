@@ -8,6 +8,7 @@ import { record as audit, AUDIT } from "../services/auditService.js";
 import {
   AGE_CURRICULUM_KEY, DEFAULT_AGE_CURRICULUM, validateAgeCurriculum,
 } from "../lib/ageCurriculum.js";
+import { enrichAgeCurriculum } from "../lib/curriculumIcons.js";
 import { AGE_RESTRICTED_CONFIG_KEYS, AGE_RESTRICTED_MESSAGE, ageRestrictedBlocked, canAccessAgeRestrictedContent } from "../lib/contentAgePolicy.js";
 
 const router = Router();
@@ -55,7 +56,7 @@ router.get("/:key", optionalAuth, async (req, res, next) => {
       if (key === AGE_CURRICULUM_KEY) {
         return sendSuccess(res, {
           key, gameId: null, source: "default", gamesCount: 0,
-          config: { key, values: DEFAULT_AGE_CURRICULUM, updatedAt: null },
+          config: { key, values: enrichAgeCurriculum(DEFAULT_AGE_CURRICULUM), updatedAt: null },
         });
       }
       return sendSuccess(res, fromGame);
@@ -65,7 +66,7 @@ router.get("/:key", optionalAuth, async (req, res, next) => {
       gameId: null,
       source: "store",
       gamesCount: 0,
-      config: { key, values: stored.values, updatedAt: stored.updatedAt },
+      config: { key, values: key === AGE_CURRICULUM_KEY ? enrichAgeCurriculum(stored.values) : stored.values, updatedAt: stored.updatedAt },
     });
   } catch (e) {
     next(e);
@@ -102,7 +103,7 @@ router.put("/:key", authenticate, requireRoles("teacher", "admin"), async (req, 
       gameId: null,
       source: "store",
       gamesCount: 0,
-      config: { key: saved.key, values: saved.values, updatedAt: saved.updatedAt },
+      config: { key: saved.key, values: key === AGE_CURRICULUM_KEY ? enrichAgeCurriculum(saved.values) : saved.values, updatedAt: saved.updatedAt },
     });
   } catch (e) {
     next(e);

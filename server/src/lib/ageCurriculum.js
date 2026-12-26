@@ -10,6 +10,7 @@
 
 import { nameKey } from "../utils/textFold.js";
 import { AGE_RESTRICTED_GAME_IDS } from "./contentAgePolicy.js";
+import { resolveCurriculumIconKey } from "./curriculumIcons.js";
 
 export const AGE_CURRICULUM_KEY = "age-curriculum";
 
@@ -18,41 +19,41 @@ export const DEFAULT_AGE_CURRICULUM = {
     1: {
       focus: "Nhận biết số, chữ cái, màu sắc — học ngắn theo từng màn 10–15 phút.",
       topics: [
-        { icon: "🔢", name: "Đếm 1–20", sub: "Số học", gameId: "math" },
-        { icon: "🔤", name: "Bảng chữ cái", sub: "Tiếng Việt", gameId: "anagram" },
-        { icon: "🧊", name: "Hình khối & màu", sub: "Logic", gameId: "color-blocks" },
+        { icon: "🔢", iconKey: "counting", name: "Đếm 1–20", sub: "Số học", gameId: "math" },
+        { icon: "🔤", iconKey: "alphabet", name: "Bảng chữ cái", sub: "Tiếng Việt", gameId: "anagram" },
+        { icon: "🧊", iconKey: "shapes-colors", name: "Hình khối & màu", sub: "Logic", gameId: "color-blocks" },
       ],
     },
     2: {
       focus: "Cộng trừ trong 100, ghi nhớ có chủ đích, tập đọc hiểu câu ngắn.",
       topics: [
-        { icon: "➕", name: "Cộng trừ trong 100", sub: "Toán", gameId: "math" },
-        { icon: "🃏", name: "Ghép cặp hình", sub: "Trí nhớ", gameId: "memory" },
-        { icon: "🌱", name: "Tìm cặp theo chủ đề", sub: "Quan sát", gameId: "garden-pairs" },
+        { icon: "➕", iconKey: "addition-subtraction", name: "Cộng trừ trong 100", sub: "Toán", gameId: "math" },
+        { icon: "🃏", iconKey: "memory-pairs", name: "Ghép cặp hình", sub: "Trí nhớ", gameId: "memory" },
+        { icon: "🌱", iconKey: "garden-pairs", name: "Tìm cặp theo chủ đề", sub: "Quan sát", gameId: "garden-pairs" },
       ],
     },
     3: {
       focus: "Bảng nhân chia, tìm quy luật dãy số, tăng tốc độ đọc.",
       topics: [
-        { icon: "🍉", name: "Ghép ô số", sub: "Luyện tính", gameId: "g2048" },
-        { icon: "⭐", name: "Tìm quy luật", sub: "Logic", gameId: "pattern" },
-        { icon: "🎉", name: "Hỏi đáp kiến thức", sub: "Tổng hợp", gameId: "quiz" },
+        { icon: "🍉", iconKey: "number-tiles", name: "Ghép ô số", sub: "Luyện tính", gameId: "g2048" },
+        { icon: "⭐", iconKey: "pattern", name: "Tìm quy luật", sub: "Logic", gameId: "pattern" },
+        { icon: "🎉", iconKey: "quiz", name: "Hỏi đáp kiến thức", sub: "Tổng hợp", gameId: "quiz" },
       ],
     },
     4: {
       focus: "Phân số, đo lường, tính tiền — bắt đầu chơi game cần chiến thuật.",
       topics: [
-        { icon: "🌻", name: "Thực vật & động vật", sub: "Khoa học", gameId: "plantvsanimal" },
-        { icon: "🚜", name: "Tính tiền, quản lý trại", sub: "Toán đời sống", gameId: "happy-farm" },
-        { icon: "🏰", name: "Mê cung tri thức", sub: "Đọc hiểu", gameId: "knowledge-maze" },
+        { icon: "🌻", iconKey: "nature", name: "Thực vật & động vật", sub: "Khoa học", gameId: "plantvsanimal" },
+        { icon: "🚜", iconKey: "farm-money", name: "Tính tiền, quản lý trại", sub: "Toán đời sống", gameId: "happy-farm" },
+        { icon: "🏰", iconKey: "knowledge-maze", name: "Mê cung tri thức", sub: "Đọc hiểu", gameId: "knowledge-maze" },
       ],
     },
     5: {
       focus: "Toán trộn, suy luận logic, ôn trước buổi kiểm tra.",
       topics: [
-        { icon: "🚚", name: "Mua bán & tiền tệ", sub: "Toán áp dụng", gameId: "cargo" },
-        { icon: "🌾", name: "Lập kế hoạch phòng thủ", sub: "Chiến thuật", gameId: "fieldrunner" },
-        { icon: "🌀", name: "Không gian 3D", sub: "Tư duy", gameId: "discovery-maze" },
+        { icon: "🚚", iconKey: "trade-money", name: "Mua bán & tiền tệ", sub: "Toán áp dụng", gameId: "cargo" },
+        { icon: "🌾", iconKey: "defense-plan", name: "Lập kế hoạch phòng thủ", sub: "Chiến thuật", gameId: "fieldrunner" },
+        { icon: "🌀", iconKey: "space-3d", name: "Không gian 3D", sub: "Tư duy", gameId: "discovery-maze" },
       ],
     },
   },
@@ -104,7 +105,8 @@ export function validateAgeCurriculum(input) {
       if (HORROR_GAME_IDS.has(gameId)) {
         errors.push(`Lớp ${g} chủ đề ${i + 1}: game kinh dị không phù hợp chương trình tiểu học lớp 1–5, hãy chọn game khác`);
       }
-      return { icon, name, sub, gameId };
+      const iconKey = resolveCurriculumIconKey(t);
+      return { icon, iconKey, name, sub, gameId };
     });
     // Trùng chủ đề / môn chồng dấu trong cùng một lớp ("Toán" + "Toan")
     // → báo rõ để sửa thành một tên chuẩn, không lưu hai bản chồng nhau.

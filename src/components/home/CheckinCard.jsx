@@ -20,7 +20,7 @@ function dayLabel(dateStr) {
   return DAY_LABELS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
 }
 
-export default function CheckinCard({ state, onCheckedIn, className = "" }) {
+export default function CheckinCard({ state, onCheckedIn, className = "", compact = false }) {
   const [toast, showToast] = useToast();
   const { status, checkingIn, checkIn } = state || {};
 
@@ -48,15 +48,17 @@ export default function CheckinCard({ state, onCheckedIn, className = "" }) {
         </span>
         <div className="gq-checkin__main">
           <p className="gq-checkin__title">
-            Điểm danh mỗi ngày
+            {compact ? "Điểm danh" : "Điểm danh mỗi ngày"}
             <span className={`gq-checkin__today${status.checkedInToday ? " is-done" : ""}`}>
-              {status.checkedInToday ? "Hôm nay đã xong ✓" : "Hôm nay chưa điểm danh"}
+              {status.checkedInToday
+                ? (compact ? "Hôm nay xong ✓" : "Hôm nay đã xong ✓")
+                : (compact ? "Chưa điểm danh" : "Hôm nay chưa điểm danh")}
             </span>
           </p>
           <p className="gq-checkin__sub">
-            Chuỗi <b>{status.streak} ngày</b> liên tiếp
+            Chuỗi <b>{status.streak} ngày</b>{compact ? "" : " liên tiếp"}
             {status.longestStreak > 0 && <> · Kỷ lục {status.longestStreak} ngày</>}
-            {!status.checkedInToday && status.rewardToday > 0 && <> · Nhận <b>+{status.rewardToday} xu</b> khi điểm danh</>}
+            {!compact && !status.checkedInToday && status.rewardToday > 0 && <> · Nhận <b>+{status.rewardToday} xu</b> khi điểm danh</>}
           </p>
           <div className="gq-checkin__week">
             {(status.week || []).map((d) => (
@@ -75,7 +77,7 @@ export default function CheckinCard({ state, onCheckedIn, className = "" }) {
         {status.checkedInToday ? (
           <p className="gq-checkin__done">
             <Check className="w-5 h-5" aria-hidden="true" />
-            <span>Hôm nay đã<br />điểm danh</span>
+            <span>{compact ? "Hôm nay đã điểm danh" : <>Hôm nay đã<br />điểm danh</>}</span>
           </p>
         ) : (
           <button className="gq-checkin__btn" onClick={handleCheckIn} disabled={checkingIn}>

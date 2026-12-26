@@ -48,7 +48,7 @@ function ContinueLessonPanel({ user, data, loading, goTo, onUserLogin }) {
     body = (
       <>
         <p className="gq-continue__title">Học tiếp mỗi ngày</p>
-        <p className="gq-continue__sub">Đăng nhập để EduPlay nhớ bài bé đang học và gợi ý bài tiếp theo.</p>
+        <p className="gq-continue__sub">Đăng nhập để lưu bài đang học và gợi ý bài tiếp theo.</p>
         <button type="button" className="gq-continue__cta" onClick={onUserLogin}>
           <LogIn aria-hidden="true" /> Đăng nhập để học
         </button>
@@ -58,7 +58,7 @@ function ContinueLessonPanel({ user, data, loading, goTo, onUserLogin }) {
     body = (
       <>
         <p className="gq-continue__title">Bài học EduPlay</p>
-        <p className="gq-continue__sub">Xem danh sách bài học đã xuất bản cho học sinh.</p>
+        <p className="gq-continue__sub">Danh sách bài học đã xuất bản cho học sinh.</p>
         <button type="button" className="gq-continue__cta" onClick={() => goTo("/lessons")}>
           <BookOpen aria-hidden="true" /> Xem bài học
         </button>
@@ -85,12 +85,12 @@ function ContinueLessonPanel({ user, data, loading, goTo, onUserLogin }) {
             : ""}
         </p>
         <div className="gq-continue__bar" aria-hidden="true"><span style={{ width: `${pct}%` }} /></div>
-        <p className="gq-continue__progress">Đã hoàn thành {done}/{total} bài học</p>
+        <p className="gq-continue__progress">Hoàn thành {done}/{total} bài học</p>
         <div className="gq-continue__actions">
           <button type="button" className="gq-continue__cta" onClick={() => goTo(`/lessons/${lesson.id}`)}>
             <Play aria-hidden="true" fill="currentColor" /> {lesson.status === "doing" ? "Học tiếp" : "Học ngay"}
           </button>
-          <button type="button" className="gq-continue__all" onClick={() => goTo("/lessons")}>Tất cả bài học</button>
+          <button type="button" className="gq-continue__all" onClick={() => goTo("/lessons")} title="Xem tất cả bài học">Tất cả</button>
         </div>
       </>
     );
@@ -98,7 +98,7 @@ function ContinueLessonPanel({ user, data, loading, goTo, onUserLogin }) {
     body = (
       <>
         <p className="gq-continue__title"><CheckCircle2 aria-hidden="true" /> Bé học giỏi quá!</p>
-        <p className="gq-continue__sub">Bé đã hoàn thành tất cả {total} bài học. Học lại bài yêu thích nhé!</p>
+        <p className="gq-continue__sub">Đã xong tất cả {total} bài học. Học lại bài yêu thích nhé!</p>
         <div className="gq-continue__bar" aria-hidden="true"><span style={{ width: "100%" }} /></div>
         <button type="button" className="gq-continue__cta" onClick={() => goTo("/lessons")}>
           <BookOpen aria-hidden="true" /> Xem lại bài học
@@ -109,7 +109,7 @@ function ContinueLessonPanel({ user, data, loading, goTo, onUserLogin }) {
     body = (
       <>
         <p className="gq-continue__title">Chưa có bài học nào</p>
-        <p className="gq-continue__sub">Bài học mới sẽ hiện ở đây khi thầy cô xuất bản.</p>
+        <p className="gq-continue__sub">Bài học mới sẽ hiện khi thầy cô xuất bản.</p>
         <button type="button" className="gq-continue__cta" onClick={() => goTo("/lessons")}>
           <BookOpen aria-hidden="true" /> Xem bài học
         </button>
@@ -173,10 +173,10 @@ export default function HomeHero({
               <p className="gq-hero__hi">{user ? `Chào ${heroName}! 👋` : "Chào bạn! 👋"}</p>
               <p className="gq-academy-hello__sub">
                 {loading
-                  ? "Đô đang mời trò chơi ra đây rồi…"
+                  ? "Đang mở kho trò chơi cho bé…"
                   : user
-                    ? <>Cùng khám phá thế giới EduPlay nhé! <b>{petName}</b> đang chờ bé đó.</>
-                    : <><b>{gameCount} trò chơi</b> vừa học vừa chơi đang chờ bạn khám phá!</>}
+                    ? <>Khám phá EduPlay cùng <b>{petName}</b> nhé!</>
+                    : <><b>{gameCount} trò chơi</b> vừa học vừa chơi đang chờ bạn!</>}
               </p>
             </div>
             {!user && (
@@ -188,8 +188,13 @@ export default function HomeHero({
             <div className="gq-academy-task__head">
               <span><Star fill="currentColor" aria-hidden="true" /> Nhiệm vụ hôm nay</span>
               {user && tasks.length > 0 && (
-                <button type="button" onClick={() => goTo("/daily-tasks")}>
-                  {doneTasks}/{tasks.length} · Xem tất cả <ChevronRight aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={() => goTo("/daily-tasks")}
+                  title="Xem tất cả nhiệm vụ"
+                  aria-label={`Xem tất cả nhiệm vụ (${doneTasks}/${tasks.length} đã xong)`}
+                >
+                  {doneTasks}/{tasks.length} <ChevronRight aria-hidden="true" />
                 </button>
               )}
             </div>
@@ -238,7 +243,7 @@ export default function HomeHero({
               <button type="button" className="gq-academy-task__row" onClick={requireLogin("/daily-tasks")}>
                 <span className="gq-academy-task__target" aria-hidden="true"><Target /></span>
                 <span className="gq-academy-task__name">
-                  {user ? "Chưa có nhiệm vụ hôm nay" : "Đăng nhập để nhận nhiệm vụ mỗi ngày"}
+                  {user ? "Chưa có nhiệm vụ hôm nay" : "Đăng nhập nhận nhiệm vụ ngay!"}
                 </span>
                 <Gift aria-hidden="true" />
               </button>
@@ -252,13 +257,13 @@ export default function HomeHero({
           </div>
 
           {user?.role === "student" && checkinState?.status ? (
-            <CheckinCard state={checkinState} onCheckedIn={onCheckedIn} className="gq-checkin--academy" />
+            <CheckinCard state={checkinState} onCheckedIn={onCheckedIn} className="gq-checkin--academy" compact />
           ) : (
             <button type="button" className="gq-academy-card gq-academy-streak" onClick={requireLogin("/schedule")}>
               <Flame fill="currentColor" aria-hidden="true" />
               <span>
                 <b>{user ? "Lịch học hôm nay" : "Chuỗi ngày học"}</b>
-                <small>{user ? "Sắp xếp lịch học để giữ chuỗi mỗi ngày nhé!" : "Đăng nhập để bắt đầu chuỗi ngày học"}</small>
+                <small>{user ? "Xếp lịch học để giữ chuỗi mỗi ngày!" : "Đăng nhập để giữ chuỗi ngày học"}</small>
               </span>
               <ChevronRight aria-hidden="true" />
             </button>
@@ -307,7 +312,7 @@ export default function HomeHero({
             className="gq-academy-event"
             onClick={() => goTo("/events")}
           >
-            <span className="gq-academy-event__tag">{event ? "Sự kiện đặc biệt" : "Sự kiện & thử thách"}</span>
+            <span className="gq-academy-event__tag">{event ? "Sự kiện nổi bật" : "Sự kiện & thử thách"}</span>
             <span className="gq-academy-event__title">
               {event ? event.name : <>Khám phá<br />Học viện Tri Thức</>}
             </span>
