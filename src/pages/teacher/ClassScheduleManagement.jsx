@@ -174,9 +174,10 @@ export default function ClassScheduleManagement({ showToast }) {
     setLoading(true);
     setError("");
     try {
+      // Không nuốt lỗi thành []: lỗi API từng hiện sai "Chưa có lớp nào".
       const [classList, list] = await Promise.all([
-        classService.list().catch(() => []),
-        scheduleApi.list().catch(() => []),
+        classService.list(),
+        scheduleApi.list(),
       ]);
       const cls = Array.isArray(classList) ? classList : [];
       setClasses(cls);
@@ -222,9 +223,10 @@ export default function ClassScheduleManagement({ showToast }) {
   }, [classEntries, byDay]);
 
   const classOptions = useMemo(() => {
+    if (loading) return [{ value: "", label: "Đang tải lớp…" }];
     if (classes.length === 0) return [{ value: "", label: "Chưa có lớp nào" }];
     return classes.map((c) => ({ value: c.id, label: c.name }));
-  }, [classes]);
+  }, [classes, loading]);
 
   async function handleSave(data) {
     setFormBusy(true);
@@ -319,7 +321,7 @@ export default function ClassScheduleManagement({ showToast }) {
               label="Lớp đang xếp lịch"
               value={classId}
               onChange={setClassId}
-              disabled={classes.length === 0}
+              disabled={loading || classes.length === 0}
               options={classOptions}
               full
             />

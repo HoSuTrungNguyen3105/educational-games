@@ -32,7 +32,12 @@ export default function AttendanceManagement({ showToast }) {
   const [date, setDate] = useState(todayKey());
   const [students, setStudents] = useState([]);
   const [records, setRecords] = useState([]); // bản ghi cả tháng của lớp
-  const [loading, setLoading] = useState(true);
+  // Tách tải danh sách lớp / tải học sinh: dùng chung một `loading` thì
+  // effect tải học sinh chạy khi classId còn trống sẽ tắt loading, đua
+  // với request danh sách lớp -> thoáng hiện "Chưa có lớp nào".
+  const [classesLoaded, setClassesLoaded] = useState(false);
+  const [studentsLoading, setStudentsLoading] = useState(false);
+  const loading = !classesLoaded || studentsLoading;
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState(null);
   const [exporting, setExporting] = useState(false);
@@ -40,7 +45,7 @@ export default function AttendanceManagement({ showToast }) {
   const month = date.slice(0, 7);
 
   const loadClasses = useCallback(async () => {
-    setLoading(true);
+    setClassesLoaded(false);
     setError("");
     try {
       // Không nuốt lỗi thành []: lỗi API từng hiện sai "Chưa có lớp nào"
@@ -66,20 +71,24 @@ export default function AttendanceManagement({ showToast }) {
       const merged = [...list, ...virtual];
       setClasses(merged);
       setClassId((cur) => (merged.some((c) => c.id === cur) ? cur : merged[0]?.id || ""));
-      if (!merged.length) setLoading(false);
+      // Có lớp thì học sinh sắp tải: giữ loading liền mạch, không chớp
+      // trạng thái "Lớp chưa có học sinh" trước khi effect chạy.
+      setStudentsLoading(merged.length > 0);
+      setClassesLoaded(true);
     } catch (e) {
       setClasses([]);
       setClassId("");
       setStudents([]);
       setRecords([]);
       setError(e.message || "Không tải được danh sách lớp.");
-      setLoading(false);
+      setStudentsLoading(false);
+      setClassesLoaded(true);
     }
   }, []);
 
   const loadClass = useCallback(async () => {
-    if (!classId) { setLoading(false); return; }
-    setLoading(true);
+    if (!classId) { setStudentsLoading(false); return; }
+    setStudentsLoading(true);
     setError("");
     try {
       const virtual = classes.find((c) => c.id === classId && c.virtual);
@@ -92,7 +101,7 @@ export default function AttendanceManagement({ showToast }) {
     } catch (e) {
       setError(e.message || "Không tải được dữ liệu điểm danh.");
     } finally {
-      setLoading(false);
+      setStudentsLoading(false);
     }
   }, [classId, month, classes]);
 
@@ -210,8 +219,9 @@ export default function AttendanceManagement({ showToast }) {
       </div>
 
       <div className="flex flex-wrap items-center gap-2.5">
-        <select value={classId} onChange={(e) => setClassId(e.target.value)} className={inputCls}>
-          {classes.length === 0 && <option value="">Chưa có lớp nào</option>}
+        <select value={classId} onChange={(e) => setClassId(e.target.value)} disabled={!classesLoaded} className={`${inputCls} disabled:opacity-60`}>
+          {!classesLoaded && <option value="">Đang tải lớp…</option>}
+          {classesLoaded && classes.length === 0 && <option value="">Chưa có lớp nào</option>}
           {classes.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}{c.code && c.code !== c.name ? ` · Mã ${c.code}` : ""}{typeof c.studentCount === "number" ? ` · ${c.studentCount} học sinh` : c.virtual ? ` · ${c.students?.length || 0} học sinh` : ""}
@@ -240,7 +250,7 @@ export default function AttendanceManagement({ showToast }) {
         )}
       </div>
 
-      {loading && <div className="py-16 flex justify-center"><Loader label="Đang tải danh sách lớp..." /></div>}
+      {loading && <div className="py-16 flex justify-center"><Loader label={!classesLoaded ? "Đang tải danh sách lớp..." : "Đang tải học sinh..."} /></div>}
       {!loading && error && <ErrorState subtitle={error} onRetry={classes.length ? loadClass : loadClasses} />}
       {!loading && !error && classes.length === 0 && (
         <div className={`${cardCls} p-5`}>

@@ -68,7 +68,7 @@ export default function NotificationCenterPage({ showToast, embedded = false }) 
     setError("");
     try {
       const [cls, hist, sched, draftList] = await Promise.all([
-        classService.list().catch(() => []),
+        classService.list() /* không nuốt lỗi thành []: hiện lỗi thật + Thử lại */,
         adminNotifyApi.listBroadcasts(),
         adminNotifyApi.listScheduled().catch(() => []),
         adminNotifyApi.listDrafts().catch(() => []),

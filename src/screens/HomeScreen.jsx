@@ -347,6 +347,8 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
             checkinState={checkinState}
             onCheckedIn={handleCheckedInCheer}
             events={homeData?.events}
+            continueLesson={homeData && homeData !== false ? homeData.continueLesson : null}
+            continueLoading={homeData === null}
             goTo={goTo}
             scrollTo={scrollTo}
             onOpenAi={() => (userAuth?.user ? goTo("/ai-tutor") : onUserLogin())}

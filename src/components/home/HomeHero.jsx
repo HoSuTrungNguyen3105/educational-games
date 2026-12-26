@@ -1,5 +1,5 @@
 import {
-  Backpack, BookOpen, Bot, ChevronRight, Flame, Gift,
+  Backpack, BookOpen, Bot, CheckCircle2, ChevronRight, Flame, Gift, GraduationCap,
   LogIn, Play, ShipWheel, Sparkles, Star, Target, Ticket, Trophy,
 } from "lucide-react";
 import HomeCharacter from "./HomeCharacter.jsx";
@@ -28,9 +28,107 @@ function HeroSpriteMascot() {
  * phải sự kiện + rail Quà tặng/Bảng xếp hạng/Túi đồ, chân là 6 thẻ màu.
  * Số nhiệm vụ/chuỗi/sự kiện đều lấy dữ liệu thật từ /api/home; khách
  * chưa đăng nhập thấy lời mời đăng nhập thay số liệu của người khác. */
+/* Panel "Học tiếp" lấp khoảng trống cột phải dưới rail lối tắt (ảnh
+ * 26/12): bài đang học dở/bài tiếp theo + tiến độ thật từ /api/home
+ * (continueLesson, chỉ học sinh). Khách thấy lời mời đăng nhập, vai
+ * khác thấy lối vào danh sách bài học — không bịa tiến độ. */
+function ContinueLessonPanel({ user, data, loading, goTo, onUserLogin }) {
+  const lesson = data?.lesson || null;
+  const total = Number(data?.totalCount) || 0;
+  const done = Number(data?.completedCount) || 0;
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  const isStudent = user?.role === "student";
+
+  let body;
+  if (!user) {
+    body = (
+      <>
+        <p className="gq-continue__title">Học tiếp mỗi ngày</p>
+        <p className="gq-continue__sub">Đăng nhập để EduPlay nhớ bài bé đang học và gợi ý bài tiếp theo.</p>
+        <button type="button" className="gq-continue__cta" onClick={onUserLogin}>
+          <LogIn aria-hidden="true" /> Đăng nhập để học
+        </button>
+      </>
+    );
+  } else if (!isStudent) {
+    body = (
+      <>
+        <p className="gq-continue__title">Bài học EduPlay</p>
+        <p className="gq-continue__sub">Xem danh sách bài học đã xuất bản cho học sinh.</p>
+        <button type="button" className="gq-continue__cta" onClick={() => goTo("/lessons")}>
+          <BookOpen aria-hidden="true" /> Xem bài học
+        </button>
+      </>
+    );
+  } else if (loading) {
+    body = (
+      <div className="gq-continue__loading" role="status" aria-label="Đang tải bài học">
+        <span className="gq-continue__skeleton gq-continue__skeleton--title" />
+        <span className="gq-continue__skeleton" />
+        <span className="gq-continue__skeleton gq-continue__skeleton--bar" />
+        <small>Đang tải bài học của bé…</small>
+      </div>
+    );
+  } else if (lesson) {
+    const meta = [lesson.subject, lesson.grade ? `Lớp ${lesson.grade}` : ""].filter(Boolean).join(" · ");
+    body = (
+      <>
+        <p className="gq-continue__title">{lesson.title}</p>
+        <p className="gq-continue__sub">
+          {meta}
+          {lesson.status === "doing" && lesson.totalQuestions > 0
+            ? `${meta ? " · " : ""}Đúng ${lesson.correctCount}/${lesson.totalQuestions} câu`
+            : ""}
+        </p>
+        <div className="gq-continue__bar" aria-hidden="true"><span style={{ width: `${pct}%` }} /></div>
+        <p className="gq-continue__progress">Đã hoàn thành {done}/{total} bài học</p>
+        <div className="gq-continue__actions">
+          <button type="button" className="gq-continue__cta" onClick={() => goTo(`/lessons/${lesson.id}`)}>
+            <Play aria-hidden="true" fill="currentColor" /> {lesson.status === "doing" ? "Học tiếp" : "Học ngay"}
+          </button>
+          <button type="button" className="gq-continue__all" onClick={() => goTo("/lessons")}>Tất cả bài học</button>
+        </div>
+      </>
+    );
+  } else if (total > 0) {
+    body = (
+      <>
+        <p className="gq-continue__title"><CheckCircle2 aria-hidden="true" /> Bé học giỏi quá!</p>
+        <p className="gq-continue__sub">Bé đã hoàn thành tất cả {total} bài học. Học lại bài yêu thích nhé!</p>
+        <div className="gq-continue__bar" aria-hidden="true"><span style={{ width: "100%" }} /></div>
+        <button type="button" className="gq-continue__cta" onClick={() => goTo("/lessons")}>
+          <BookOpen aria-hidden="true" /> Xem lại bài học
+        </button>
+      </>
+    );
+  } else {
+    body = (
+      <>
+        <p className="gq-continue__title">Chưa có bài học nào</p>
+        <p className="gq-continue__sub">Bài học mới sẽ hiện ở đây khi thầy cô xuất bản.</p>
+        <button type="button" className="gq-continue__cta" onClick={() => goTo("/lessons")}>
+          <BookOpen aria-hidden="true" /> Xem bài học
+        </button>
+      </>
+    );
+  }
+
+  return (
+    <div className="gq-academy-card gq-continue">
+      <div className="gq-continue__head">
+        <span><GraduationCap aria-hidden="true" /> Học tiếp</span>
+        {isStudent && lesson && (
+          <b>{lesson.status === "doing" ? "Đang học" : "Bài mới"}</b>
+        )}
+      </div>
+      {body}
+    </div>
+  );
+}
+
 export default function HomeHero({
   userAuth, loading, heroName, gameCount, petName, charCelebrate,
-  dailyTasks, checkinState, onCheckedIn, events,
+  dailyTasks, checkinState, onCheckedIn, events, continueLesson, continueLoading,
   goTo, scrollTo, onUserLogin, onEnterCode, onRandomPlay, onOpenAi,
 }) {
   const user = userAuth?.user;
@@ -141,6 +239,13 @@ export default function HomeHero({
               <Bot aria-hidden="true" /><span>AI Gia Sư</span>
             </button>
           </div>
+          <ContinueLessonPanel
+            user={user}
+            data={continueLesson}
+            loading={continueLoading}
+            goTo={goTo}
+            onUserLogin={onUserLogin}
+          />
         </div>
       </div>
 
