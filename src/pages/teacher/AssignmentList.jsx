@@ -234,7 +234,7 @@ export default function AssignmentList({ showToast }) {
           {filtered.length === 0 ? (
             <div className="note-card edu-empty">Không tìm thấy bài tập nào khớp tìm kiếm.</div>
           ) : mode === "grid" ? (
-            <div className="edu-grid">
+            <div className="edu-management-grid">
               {pager.pageItems.map(a => (
                 <GridCard
                   key={a.id}

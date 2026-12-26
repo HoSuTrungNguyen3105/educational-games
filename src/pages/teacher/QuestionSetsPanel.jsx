@@ -259,7 +259,7 @@ export default function QuestionSetsPanel({ docs = [], subjects = [], showToast,
           Chưa có bộ đề nào. Bấm “+ Tạo bộ đề” để đóng gói câu hỏi theo bài.
         </div>
       ) : (
-        <div className="edu-grid">
+        <div className="edu-management-grid">
           {sets.map((s) => (
             <article key={s.id} className="note-card edu-p-3 edu-flex edu-flex-col edu-gap-2">
               <div className="edu-flex edu-items-center edu-gap-1-5 edu-flex-wrap">

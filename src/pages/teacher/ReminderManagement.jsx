@@ -435,7 +435,7 @@ export default function ReminderManagement({ showToast }) {
         <div>
           <h2 className="edu-text-sm edu-font-semibold edu-text-gray-500 edu-uppercase edu-mb-3">Sắp tới ({activeTotal})</h2>
           {mode === "grid" ? (
-            <div className="edu-grid">
+            <div className="edu-management-grid">
               {activeReminders.map((r) => {
                 const status = getTimeStatus(r.remindAt, r.triggered);
                 return (
@@ -510,7 +510,7 @@ export default function ReminderManagement({ showToast }) {
         <div>
           <h2 className="edu-text-sm edu-font-semibold edu-text-gray-500 edu-uppercase edu-mb-3">Đã nhắc ({pastTotal})</h2>
           {mode === "grid" ? (
-            <div className="edu-grid">
+            <div className="edu-management-grid">
               {pastReminders.map((r) => (
                 <GridCard
                   key={r.id}
