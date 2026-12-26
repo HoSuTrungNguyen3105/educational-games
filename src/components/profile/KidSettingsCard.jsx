@@ -22,6 +22,7 @@ import {
 import { navigate } from "../../lib/router.js";
 import { ToggleSwitch } from "../ui";
 import { Baby, Cake, Check, ChevronDown, Play, Sparkles } from "lucide-react";
+import { curriculumIconUrl, resolveCurriculumIconKey } from "../../config/curriculumIcons.js";
 
 /** Giống bảng giới tính ở màn chào (`OnboardingScreen.jsx`). */
 const GENDERS = [
@@ -105,7 +106,7 @@ export default function KidSettingsCard({ accountName } = {}) {
                 className="flex sm:flex-col items-center gap-3 sm:gap-2 rounded-2xl p-3 sm:py-4 text-left sm:text-center text-white transition hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:ring-4 focus-visible:ring-amber-300 outline-none motion-reduce:transform-none"
                 style={{ background: tone.bg, boxShadow: `0 4px 0 ${tone.edge}` }}
               >
-                <span className="grid place-items-center w-14 h-14 rounded-full bg-white text-3xl shrink-0" aria-hidden="true">{t.icon}</span>
+                <span className="grid place-items-center w-14 h-14 rounded-full bg-white shrink-0 overflow-hidden" aria-hidden="true"><img src={t.iconUrl || curriculumIconUrl(resolveCurriculumIconKey(t))} alt="" className="w-full h-full object-cover" loading="lazy" /></span>
                 <span className="flex-1 min-w-0">
                   <span className="block font-display text-base font-extrabold leading-snug">{t.name}</span>
                   <span className="block text-xs text-white/90">{t.sub}</span>

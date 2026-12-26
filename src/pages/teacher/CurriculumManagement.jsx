@@ -14,6 +14,7 @@ import {
   AGE_CURRICULUM_KEY, CURRICULUM_BY_GRADE, CURRICULUM_GRADES,
   normalizeCurriculum,
 } from '../../config/ageCurriculum.js'
+import { CURRICULUM_ICON_OPTIONS, curriculumIconUrl, resolveCurriculumIconKey } from '../../config/curriculumIcons.js'
 import { OFFLINE_GAME_MANIFEST } from '../../games/offline/games-src/manifest.js'
 
 const clone = (v) => JSON.parse(JSON.stringify(v))
@@ -287,15 +288,22 @@ export default function CurriculumManagement({ showToast }) {
                 </div>
 
                 <div className="curriculum__grid">
-                  <Input
-                    label="Biểu tượng"
-                    value={t.icon}
-                    maxLength={8}
-                    onChange={(v) => patchTopic(i, { icon: v })}
-                    aria-label={`Biểu tượng chủ đề ${i + 1}`}
-                    className="curriculum__input"
-                    full
-                  />
+                  <div className="curriculum__icon-field">
+                    <img
+                      src={t.iconUrl || curriculumIconUrl(resolveCurriculumIconKey(t))}
+                      alt=""
+                      className="curriculum__icon-preview"
+                      loading="lazy"
+                    />
+                    <Select
+                      label="Biểu tượng"
+                      value={resolveCurriculumIconKey(t)}
+                      onChange={(v) => patchTopic(i, { iconKey: v, iconUrl: curriculumIconUrl(v) })}
+                      options={CURRICULUM_ICON_OPTIONS}
+                      aria-label={`Biểu tượng chủ đề ${i + 1}`}
+                      full
+                    />
+                  </div>
                   <Input
                     label="Tên chủ đề"
                     value={t.name}
@@ -334,7 +342,7 @@ export default function CurriculumManagement({ showToast }) {
           type="button"
           onClick={() => patchEntry({
             ...entry,
-            topics: [...entry.topics, { icon: '⭐', name: '', sub: subjectOptions[0] || '', gameId: GAME_OPTIONS[0]?.value || '' }],
+            topics: [...entry.topics, { icon: '⭐', iconKey: 'default', iconUrl: curriculumIconUrl('default'), name: '', sub: subjectOptions[0] || '', gameId: GAME_OPTIONS[0]?.value || '' }],
           })}
           disabled={entry.topics.length >= 12}
           className="curriculum__button--6"
