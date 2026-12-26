@@ -1,6 +1,7 @@
 import { LogOut } from "lucide-react";
 import { ThemeToggle } from "../../../components/ui";
 import { HomeNotificationTicker } from "../../../components/HomeNotificationStrip.jsx";
+import { SidebarHeaderToggle } from "../../teacher/DashboardSidebar.jsx";
 
 // Thanh trên cùng khung phụ huynh (kiểu admin) + ticker thông báo bên trong.
 export default function ParentHeader({
@@ -9,12 +10,15 @@ export default function ParentHeader({
   onOpenNotif,
   onMarkAllNotif,
   onLogout,
+  mini = false,
+  onToggleMini,
 }) {
   return (
     <header className="edu-admin-bar">
       <div className="parent-header__layout admin-flex-row admin-min-width-zero">
         <span className="parent-header__text">EduPlay</span>
         <span className="parent-header__text--2">Phụ huynh</span>
+        <SidebarHeaderToggle mini={mini} onToggle={onToggleMini} />
       </div>
       <HomeNotificationTicker
         notifications={bannerNotifs}

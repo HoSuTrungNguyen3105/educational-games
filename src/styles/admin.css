@@ -1326,23 +1326,30 @@
 [data-theme="dark"] .edu-grid-foot--muted { color: var(--edu-muted); }
 [data-theme="dark"] .edu-more-tile.is-active { background: rgba(34, 113, 177, 0.18); }
 
-.edu-side-toggle {
-  align-self: flex-end;
+/* Mũi tên thu gọn sidebar: trên header, cùng hàng title EduPlay */
+.sidebar-header-toggle {
   flex-shrink: 0;
-  display: grid;
+  display: none;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  margin: 8px 8px 0;
+  width: 26px;
+  height: 26px;
+  margin-left: 2px;
+  padding: 0;
+  border: 0;
   border-radius: 6px;
+  background: transparent;
+  color: #f0f0f1;
   cursor: pointer;
 }
-.edu-side-toggle:hover { background: rgb(127 127 127 / 0.18); }
+.sidebar-header-toggle:hover,
+.sidebar-header-toggle:focus-visible { background: rgb(127 127 127 / 0.25); color: #72aee6; }
+@media (min-width: 640px) {
+  .sidebar-header-toggle { display: grid; }
+}
 
 .edu-admin-sidebar { transition: width .2s ease, flex-basis .2s ease; }
 .edu-admin-sidebar.is-mini { width: 64px; min-width: 64px; flex: 0 0 64px; }
 
-.is-mini .edu-side-toggle { align-self: center; margin-inline: 0; }
 .is-mini .edu-menu-search,
 .is-mini .edu-menu-label,
 .is-mini .edu-menu-item > span.admin-flex-grow,
@@ -1355,3 +1362,8 @@
 }
 .is-mini .edu-menu-item .edu-menu-badge { position: absolute; top: 0; right: 4px; }
 .is-mini .edu-side-user { justify-content: center; padding-inline: 0; }
+
+/* Modal Người dùng: một khung mềm, không border đôi note-card */
+.edu-admin .user__panel,.edu-admin .user__panel--2,.edu-admin .user__panel--3{border:none;border-radius:20px;box-shadow:0 24px 60px rgb(15 23 42/.22)}
+.edu-admin .user__field,.edu-admin .user__select{border:1px solid rgb(var(--rgb-ink)/.12);background:rgb(var(--rgb-paper)/1)}
+.edu-admin .user__field:focus,.edu-admin .user__select:focus{border-color:#14b8a6;box-shadow:0 0 0 3px rgb(20 184 166/.18);outline:none}

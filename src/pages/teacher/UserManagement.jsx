@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Ban, Dices, Download, KeyRound, Pencil, RefreshCw, Trash2, Unlock, Upload } from 'lucide-react'
-import { userService } from '../../services/api.js'
+import { userService, classService } from '../../services/api.js'
 import { hasPermission, getRoleLabel, ROLES } from '../../config/roles.js'
 import { BulkDeleteBar, Checkbox, GhostButton, GridCard, RowActions, ManagementHeader, ManagementTable, ConfirmModal, FormModal, Modal } from '../../components/ui'
 import { useConfirm } from '../../hooks/useConfirm.js'
@@ -114,7 +114,9 @@ export default function UserManagement({ user, showToast }) {
   const [roleSaving, setRoleSaving] = useState(false);
   const [roleError, setRoleError] = useState("");
   const [editTarget, setEditTarget] = useState(null);
-  const [editForm, setEditForm] = useState({ name: "", fullName: "", phone: "", email: "" });
+  const [editForm, setEditForm] = useState({ name: "", fullName: "", phone: "", email: "", classId: "" });
+  const [editClasses, setEditClasses] = useState(null);
+  const [editClassesError, setEditClassesError] = useState("");
   const [editSaving, setEditSaving] = useState(false);
   const [editError, setEditError] = useState("");
   const isAdmin = hasPermission(user?.role, "users.manage");
@@ -417,8 +419,13 @@ export default function UserManagement({ user, showToast }) {
 
   const openEdit = (u) => {
     setEditTarget(u);
-    setEditForm({ username: u.username || "", name: u.name || "", fullName: u.fullName || u.name || "", phone: u.phone || "", email: u.email || "" });
+    setEditForm({ username: u.username || "", name: u.name || "", fullName: u.fullName || u.name || "", phone: u.phone || "", email: u.email || "", classId: u.classId || "" });
     setEditError("");
+    if (u.role === "student") {
+      setEditClasses(null); setEditClassesError("");
+      classService.list().then((rows) => setEditClasses(Array.isArray(rows) ? rows : rows?.items || []))
+        .catch(() => setEditClassesError("Không tải được danh sách lớp, thử đóng và mở lại."));
+    }
   };
   const closeEdit = () => { setEditTarget(null); setEditError(""); };
   const doEdit = async () => {
@@ -431,7 +438,7 @@ export default function UserManagement({ user, showToast }) {
     }
     setEditSaving(true); setEditError("");
     try {
-      await userService.update(editTarget.id, { username: normalizeUsername(editForm.username), name: editForm.name, fullName: editForm.fullName.trim() || editForm.name.trim(), phone: editForm.phone.trim(), email: editForm.email });
+      await userService.update(editTarget.id, { username: normalizeUsername(editForm.username), name: editForm.name, fullName: editForm.fullName.trim() || editForm.name.trim(), phone: editForm.phone.trim(), email: editForm.email, ...(editTarget.role === "student" ? { classId: editForm.classId || null } : {}) });
       showToast("Đã cập nhật thông tin");
       closeEdit(); load();
     } catch (err) {
@@ -610,7 +617,7 @@ export default function UserManagement({ user, showToast }) {
 
       {resetTarget && (
         <Modal onClose={closeReset}>
-          <div className="user__panel admin-panel-surface admin-bg-surface note-card anim-pop">
+          <div className="user__panel admin-panel-surface admin-bg-surface anim-pop">
             <h3 className="user__subsection-title">Đổi mật khẩu</h3>
             <p className="user__text--4 admin-muted-text">
               Đặt lại mật khẩu cho <span className="user__text--5">{resetTarget.name}</span> ({resetTarget.username})
@@ -622,7 +629,7 @@ export default function UserManagement({ user, showToast }) {
               onChange={(e) => { setResetPwd(e.target.value); setResetError(""); }}
               onKeyDown={(e) => { if (e.key === "Enter") doReset(); }}
               placeholder="Mật khẩu mới (học sinh ≥6; người lớn ≥10, chữ + số)"
-              className="user__field note-card"
+              className="user__field"
               autoFocus
             />
             {resetError && <p className="user__text--6">{resetError}</p>}
@@ -642,7 +649,7 @@ export default function UserManagement({ user, showToast }) {
 
       {roleTarget && (
         <Modal onClose={closeRoleChange}>
-          <div className="user__panel--2 admin-panel-surface admin-bg-surface note-card anim-pop" style={{ border: "none" }}>
+          <div className="user__panel--2 admin-panel-surface admin-bg-surface anim-pop">
             <h3 className="user__subsection-title">Đổi vai trò</h3>
             <p className="user__text--4 admin-muted-text">
               Thay đổi vai trò cho <span className="user__text--5">{roleTarget.name}</span> ({roleTarget.username})
@@ -651,7 +658,7 @@ export default function UserManagement({ user, showToast }) {
             <select
               value={roleTarget.newRole}
               onChange={(e) => { setRoleTarget(r => ({ ...r, newRole: e.target.value })); setRoleError(""); }}
-              className="user__select note-card"
+              className="user__select"
             >
               {ROLE_OPTIONS.map(o => (
                 <option key={o.value} value={o.value}>{o.label}</option>
@@ -674,7 +681,7 @@ export default function UserManagement({ user, showToast }) {
 
       {editTarget && (
         <Modal onClose={closeEdit}>
-          <div className="user__panel admin-panel-surface admin-bg-surface note-card anim-pop">
+          <div className="user__panel admin-panel-surface admin-bg-surface anim-pop">
             <h3 className="user__subsection-title">Chỉnh sửa thông tin</h3>
             <p className="user__text--4 admin-muted-text">
               Cập nhật cho <span className="user__text--5">{editTarget.username}</span>
@@ -686,7 +693,7 @@ export default function UserManagement({ user, showToast }) {
                   type="text"
                   value={editForm.username}
                   onChange={(e) => { setEditForm(f => ({ ...f, username: e.target.value })); setEditError(""); }}
-                  className="user__field note-card"
+                  className="user__field"
                   autoComplete="username"
                   autoCapitalize="none"
                   spellCheck={false}
@@ -698,17 +705,17 @@ export default function UserManagement({ user, showToast }) {
                   type="text"
                   value={editForm.name}
                   onChange={(e) => { setEditForm(f => ({ ...f, name: e.target.value })); setEditError(""); }}
-                  className="user__field note-card"
+                  className="user__field"
                   autoFocus
                 />
               </div>
               <div>
                 <label className="user__label">Họ tên đầy đủ</label>
-                <input type="text" value={editForm.fullName} onChange={(e) => { setEditForm(f => ({ ...f, fullName: e.target.value })); setEditError(""); }} className="user__field note-card" autoComplete="name" />
+                <input type="text" value={editForm.fullName} onChange={(e) => { setEditForm(f => ({ ...f, fullName: e.target.value })); setEditError(""); }} className="user__field" autoComplete="name" />
               </div>
               <div>
                 <label className="user__label">Số điện thoại / Zalo</label>
-                <input type="tel" value={editForm.phone} onChange={(e) => { setEditForm(f => ({ ...f, phone: e.target.value })); setEditError(""); }} className="user__field note-card" autoComplete="tel" placeholder="0901234567" />
+                <input type="tel" value={editForm.phone} onChange={(e) => { setEditForm(f => ({ ...f, phone: e.target.value })); setEditError(""); }} className="user__field" autoComplete="tel" placeholder="0901234567" />
               </div>
               <div>
                 <label className="user__label">Email</label>
@@ -716,9 +723,22 @@ export default function UserManagement({ user, showToast }) {
                   type="email"
                   value={editForm.email}
                   onChange={(e) => { setEditForm(f => ({ ...f, email: e.target.value })); setEditError(""); }}
-                  className="user__field note-card"
+                  className="user__field"
                 />
               </div>
+              {editTarget.role === "student" && (
+                <div>
+                  <label className="user__label">Lớp học</label>
+                  <select value={editForm.classId || ""} disabled={!editClasses}
+                    onChange={(e) => { setEditForm(f => ({ ...f, classId: e.target.value })); setEditError(""); }}
+                    className="user__select">
+                    <option value="">Chưa xếp lớp</option>
+                    {(editClasses || []).map(c => <option key={c.id} value={c.id}>{c.name}{c.code && c.code !== c.name ? ` · ${c.code}` : ""}{c.studentCount != null ? ` · ${c.studentCount} học sinh` : ""}</option>)}
+                  </select>
+                  {!editClasses && !editClassesError && <p className="user__text--4 admin-muted-text">Đang tải danh sách lớp…</p>}
+                  {editClassesError && <p className="user__text--6">{editClassesError}</p>}
+                </div>
+              )}
             </div>
             {editError && <p className="user__text--6">{editError}</p>}
             <div className="user__layout--2 admin-flex-row">
@@ -731,7 +751,7 @@ export default function UserManagement({ user, showToast }) {
                 className="user__button--7 admin-muted-text">
                 Hủy
               </button>
-              <button onClick={doEdit} disabled={editSaving}
+              <button onClick={doEdit} disabled={editSaving || (editTarget.role === "student" && !editClasses)}
                 className="user__button--8 admin-gradient-surface admin-flat-shadow admin-white-text admin-bg-surface">
                 {editSaving ? "Đang lưu..." : "Lưu"}
               </button>
@@ -741,7 +761,7 @@ export default function UserManagement({ user, showToast }) {
       )}
       {importOpen && (
         <Modal onClose={() => setImportOpen(false)}>
-          <div className="user__panel--3 admin-panel-surface admin-bg-surface note-card anim-pop">
+          <div className="user__panel--3 admin-panel-surface admin-bg-surface anim-pop">
             <h3 className="user__subsection-title">Nhập người dùng từ CSV</h3>
             <p className="user__text--4 admin-muted-text">
               File CSV (Excel: Lưu dạng CSV UTF-8) có cột <b>Họ tên</b> bắt buộc; các cột Tên đăng nhập, Email,

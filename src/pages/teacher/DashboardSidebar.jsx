@@ -167,6 +167,35 @@ function MorePanel({ sections, count, activeId, user, onClose, onLogout, title, 
 }
 
 /* ---------- main ---------- */
+// Trạng thái thu gọn sidebar dùng chung header + sidebar (admin/phụ huynh):
+// nút mũi tên nằm trên header cùng hàng title, sidebar chỉ nhận mini.
+export function useSidebarMini() {
+  const [mini, setMini] = useState(() => {
+    try { return localStorage.getItem('edu-side-mini') === '1' } catch { return false }
+  })
+  useEffect(() => {
+    document.documentElement.classList.toggle('edu-side-mini', mini)
+    try { localStorage.setItem('edu-side-mini', mini ? '1' : '0') } catch { /* bỏ qua */ }
+    return () => document.documentElement.classList.remove('edu-side-mini')
+  }, [mini])
+  return [mini, () => setMini((v) => !v)]
+}
+
+export function SidebarHeaderToggle({ mini, onToggle }) {
+  return (
+    <button
+      type="button"
+      className="sidebar-header-toggle"
+      onClick={onToggle}
+      aria-expanded={!mini}
+      aria-label={mini ? 'Mở rộng menu' : 'Thu gọn menu'}
+      title={mini ? 'Mở rộng menu' : 'Thu gọn menu'}
+    >
+      {mini ? <ChevronRight className="dashboard-sidebar__chevron-right" /> : <ChevronLeft className="dashboard-sidebar__chevron-left" />}
+    </button>
+  )
+}
+
 // Component sidebar dùng chung, thuần dữ liệu: JSON menu (sections /
 // mobileMain / profile / homeItem …) do trang truyền vào — khu quản trị
 // truyền sidebarMenu.js, Góc phụ huynh truyền parentSidebarMenu.js (/parent/…).
@@ -178,6 +207,7 @@ export default function DashboardSidebar({
   title = 'Quản lý',
   searchPlaceholder = 'Tìm mục quản lý…',
   homeItem = null,
+  mini = false,
 }) {
   const [moreOpen, setMoreOpen] = useState(false)
   const [menuQuery, setMenuQuery] = useState('')
@@ -188,15 +218,9 @@ export default function DashboardSidebar({
   )
   const navRef = useRef(null)
 
-    const [mini, setMini] = useState(() => {
-    try { return localStorage.getItem('edu-side-mini') === '1' } catch { return false }
-  })
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('edu-side-mini', mini)
-    try { localStorage.setItem('edu-side-mini', mini ? '1' : '0') } catch { /* bỏ qua */ }
-    return () => document.documentElement.classList.remove('edu-side-mini')
-  }, [mini])
+  // Thu gọn đổi từ nút mũi tên trên header; mini bật thì xoá tìm kiếm menu
+  // để không giữ lọc ẩn khi ô tìm kiếm bị ẩn.
+  useEffect(() => { if (mini) setMenuQuery('') }, [mini])
 
   const role = user?.role
   const permissions = Array.isArray(user?.permissions) ? user.permissions : null
@@ -266,16 +290,6 @@ export default function DashboardSidebar({
     <>
        <aside className={cx('edu-admin-sidebar', mini && 'is-mini')}>
         <div className="dashboard-sidebar__layout--3 admin-flex-row">
-          <button
-            type="button"
-            className="edu-side-toggle"
-            onClick={() => { setMini((v) => !v); setMenuQuery('') }}
-            aria-expanded={!mini}
-            aria-label={mini ? 'Mở rộng menu' : 'Thu gọn menu'}
-            title={mini ? 'Mở rộng menu' : 'Thu gọn menu'}
-          >
-            {mini ? <ChevronRight className="dashboard-sidebar__chevron-right" /> : <ChevronLeft className="dashboard-sidebar__chevron-left" />}
-          </button>
           <div className="edu-menu-search">
             <Search className="edu-menu-search__icon" aria-hidden="true" />
             <input

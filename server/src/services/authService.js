@@ -582,7 +582,7 @@ export async function updateUserRole(userId, newRole) {
   return publicUser({ ...user, ...roleSet });
 }
 
-export async function updateUser(userId, { name, fullName, phone, email, role, username }) {
+export async function updateUser(userId, { name, fullName, phone, email, role, username, classId }) {
   const user = await getCollection(COLLECTION).findOne({ id: userId });
   if (!user) throw new Error("Không tìm thấy người dùng");
 
@@ -620,6 +620,15 @@ export async function updateUser(userId, { name, fullName, phone, email, role, u
     }
   }
 
+  if (classId !== undefined) {
+    if (user.role !== "student") throw new Error("Chỉ học sinh mới thuộc lớp học");
+    if (!classId) updates.classId = null;
+    else {
+      const cls = await getCollection("classes").findOne({ id: String(classId), status: { $ne: "ARCHIVED" } });
+      if (!cls) throw new Error("Lớp học không tồn tại hoặc đã lưu trữ");
+      updates.classId = cls.id;
+    }
+  }
   if (Object.keys(updates).length === 0) throw new Error("Không có gì để cập nhật");
   await getCollection(COLLECTION).updateOne({ id: userId }, { $set: updates });
 
