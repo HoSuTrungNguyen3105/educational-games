@@ -25,18 +25,18 @@ import RangePagination from "../../RangePagination.jsx";
  */
 export function GridToolbar({ search, mode, onModeChange, onAdd, addLabel = "Thêm", pager, rangePager, children }) {
   return (
-    <div className="edu-flex edu-items-center edu-gap-2 edu-flex-wrap">
+    <div className="data-grid-toolbar__layout admin-flex-row">
       {search && (
         <SearchInput
           value={search.value}
           onChange={search.onChange}
           placeholder={search.placeholder || "Tìm kiếm"}
-          className="edu-w-full edu-sm-w-64"
+          className="data-grid-toolbar__search-input"
         />
       )}
-      <div className="edu-list-tools edu-flex edu-items-center edu-gap-2 edu-flex-wrap edu-ml-auto">
+      <div className="data-grid-toolbar__layout--2 admin-flex-row edu-list-tools">
         {children}
-        {mode !== undefined && onModeChange && <ViewToggle mode={mode} onChange={onModeChange} className="edu-inline-flex" />}
+        {mode !== undefined && onModeChange && <ViewToggle mode={mode} onChange={onModeChange} className="data-grid-toolbar__view-toggle" />}
         {onAdd && (
           <button type="button" className="edu-add-btn" onClick={onAdd}>
             <Plus />

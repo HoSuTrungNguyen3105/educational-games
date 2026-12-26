@@ -168,57 +168,57 @@ export default function AiChatHistoryPage({ showToast }) {
   };
 
   return (
-    <div className="edu-space-y-4 edu-sm-space-y-6 edu-pb-24">
+    <div className="ai-chat-history__block">
       <div>
-        <h1 className="edu-font-display edu-text-2xl edu-sm-text-3xl edu-text-ink edu-flex edu-items-center edu-gap-2">
-          <History className="edu-w-6 edu-h-6 edu-text-teal" />
+        <h1 className="ai-chat-history__title admin-flex-row">
+          <History className="ai-chat-history__history" />
           Lịch sử hỏi AI
         </h1>
-        <p className="edu-text-sm edu-text-8a7c63 edu-mt-1-cc2c9a">
+        <p className="ai-chat-history__text admin-muted-text">
           Mọi lượt hỏi Trợ lý AI của mọi người dùng, mới nhất trước. Chỉ quản trị viên xem được trang này.
         </p>
       </div>
 
-      <section className="note-card edu-p-4 edu-sm-p-5">
-        <div className="edu-flex edu-items-start edu-justify-between edu-gap-3 edu-mb-3">
-          <h2 className="edu-font-display edu-text-base edu-text-ink">Bộ lọc</h2>
-          <div className="edu-flex edu-gap-2 edu-shrink-0">
-            <GhostButton onClick={() => load(1, applied)} disabled={loading} className="edu-imp-px-3 edu-imp-py-1-5 edu-text-xs edu-rounded-lg">
-              <RefreshCw className={`edu-w-3-5 edu-h-3-5 edu-mr-1 ${loading ? "edu-animate-spin" : ""}`} />Làm mới
+      <section className="ai-chat-history__section note-card">
+        <div className="ai-chat-history__layout admin-flex-row">
+          <h2 className="ai-chat-history__section-title">Bộ lọc</h2>
+          <div className="ai-chat-history__layout--2 admin-flex-row">
+            <GhostButton onClick={() => load(1, applied)} disabled={loading} className="ai-chat-history__ghost-button">
+              <RefreshCw className={`ai-chat-history__refresh-cw ${loading ? "ai-chat-history__refresh-cw--2" : ""}`} />Làm mới
             </GhostButton>
             <button
               onClick={() => canDelete && setConfirmDelete(true)}
               disabled={!canDelete || deleting}
               title={deleteHint}
-              className="edu-font-display edu-font-semibold edu-rounded-lg edu-px-3 edu-py-1-5 edu-text-xs edu-bg-ticket edu-text-white edu-hover-bg-ticket-90 edu-disabled-opacity-40 edu-disabled-cursor-not-allowed edu-transition edu-inline-flex edu-items-center"
+              className="ai-chat-history__button admin-white-text admin-bg-surface admin-accent-surface"
             >
-              <Trash2 className="edu-w-3-5 edu-h-3-5 edu-mr-1" />Xóa theo bộ lọc
+              <Trash2 className="ai-chat-history__trash2" />Xóa theo bộ lọc
             </button>
           </div>
         </div>
 
-        <div className="edu-grid edu-sm-grid-cols-2 edu-lg-grid-cols-4 edu-gap-2">
+        <div className="ai-chat-history__grid">
           <Input value={q} onChange={setQ} placeholder="Từ khoá trong câu hỏi…" />
           <Input value={username} onChange={setUsername} placeholder="Tên đăng nhập…" />
           <Select value={role} onChange={setRole} options={ROLE_OPTIONS} />
           <Select value={kind} onChange={setKind} options={KIND_OPTIONS} />
           <Input type="date" value={from} onChange={setFrom} />
           <Input type="date" value={to} onChange={setTo} />
-          <PrimaryButton onClick={applyFilters} disabled={loading} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">
-            <Search className="edu-w-4 edu-h-4 edu-mr-1-5 edu-mt-1-cc2c9a" />Tìm
+          <PrimaryButton onClick={applyFilters} disabled={loading} className="ai-chat-history__primary-button">
+            <Search className="ai-chat-history__search" />Tìm
           </PrimaryButton>
         </div>
-        <p className="edu-text-11px edu-text-8a7c63 edu-mt-2-2c9310">{deleteHint}</p>
+        <p className="ai-chat-history__text--2 admin-muted-text">{deleteHint}</p>
 
         {error && (
-          <div className="edu-mt-3 edu-rounded-xl edu-bg-ticket-10 edu-border edu-border-ticket-20 edu-px-3 edu-py-2">
-            <p className="edu-text-xs edu-text-ticket edu-break-words">{error}</p>
+          <div className="ai-chat-history__panel admin-border-ticket admin-bg-surface admin-accent-surface">
+            <p className="ai-chat-history__text--3">{error}</p>
           </div>
         )}
 
-        <div className="edu-mt-4">
+        <div className="ai-chat-history__block--2">
           {loading && !data ? (
-            <div className="edu-py-8 edu-flex edu-items-center edu-justify-center"><Loader label="Đang đọc lịch sử…" /></div>
+            <div className="ai-chat-history__layout--3 admin-flex-row"><Loader label="Đang đọc lịch sử…" /></div>
           ) : !data?.items?.length ? (
             <EmptyState
               icon={<History />}
@@ -229,47 +229,47 @@ export default function AiChatHistoryPage({ showToast }) {
             <>
               <BulkDeleteBar count={sel.count} itemLabel="bản ghi" deleting={bulkDeleting}
                 onDeleteSelected={doBulkRemove} onClear={sel.clear} />
-              <label className="edu-flex edu-items-center edu-gap-2 edu-text-sm edu-font-body edu-text-ink-70 edu-cursor-pointer edu-mt-2-2c9310">
+              <label className="ai-chat-history__label admin-muted-text admin-flex-row">
                 <Checkbox checked={sel.allSelected(data.items.map((r) => r.id))} onChange={() => sel.toggleAll(data.items.map((r) => r.id))} />
                 Chọn tất cả bản ghi ở trang này
               </label>
-              <ul className="edu-divide-y edu-divide-ink-10">
+              <ul className="ai-chat-history__list">
                 {data.items.map((r) => (
-                  <li key={r.id} className="edu-flex edu-items-center edu-gap-1">
+                  <li key={r.id} className="ai-chat-history__list-item admin-flex-row">
                     <Checkbox checked={sel.isSelected(r.id)} onChange={() => sel.toggle(r.id)} />
                     <button
                       type="button"
                       onClick={() => setSelected(r)}
-                      className="edu-w-full edu-text-left edu-py-2-5 edu-flex edu-items-start edu-gap-3 edu-min-h-44px edu-hover-bg-paper2-60 edu-rounded-lg edu-px-2 edu-mx-2 edu-transition"
+                      className="ai-chat-history__button--2 admin-flex-row"
                     >
                       <span
-                        className={`edu-mt-0-5-f8e47d edu-shrink-0 edu-text-11px edu-font-display edu-font-semibold edu-rounded-full edu-px-2 edu-py-0-5 ${
-                          r.kind === "admin_query" ? "edu-bg-gold-25 edu-text-ink" : "edu-bg-teal-15 edu-text-ink"
+                        className={`ai-chat-history__text--4 admin-pill ${
+                          r.kind === "admin_query" ? "ai-chat-history__text--5 admin-bg-surface admin-accent-surface" : "ai-chat-history__text--6 admin-bg-surface admin-accent-surface"
                         }`}
                       >
                         {kindLabel(r.kind)}
                       </span>
-                      <span className="edu-min-w-0-179d12 edu-flex-1">
-                        <span className="edu-block edu-text-sm edu-text-ink edu-truncate">{r.question}</span>
-                        <span className="edu-block edu-text-11px edu-text-8a7c63 edu-truncate">
+                      <span className="ai-chat-history__text--7 admin-flex-grow admin-min-width-zero">
+                        <span className="ai-chat-history__text--8">{r.question}</span>
+                        <span className="ai-chat-history__text--9 admin-muted-text">
                           {r.username || r.userId} · {roleLabel(r.role)}
                           {r.grade ? ` · Lớp ${r.grade}` : ""}
                         </span>
                       </span>
-                      <span className="edu-text-11px edu-text-b7a987 edu-shrink-0 edu-font-mono">{fmtTime(r.createdAt)}</span>
+                      <span className="ai-chat-history__text--10 admin-muted-text">{fmtTime(r.createdAt)}</span>
                     </button>
                   </li>
                 ))}
               </ul>
-              <div className="edu-flex edu-items-center edu-justify-between edu-gap-3 edu-mt-3 edu-text-xs">
-                <span className="edu-text-8a7c63">
+              <div className="ai-chat-history__layout--4 admin-flex-row">
+                <span className="ai-chat-history__text--11 admin-muted-text">
                   {data.total} bản ghi · trang {data.page}/{data.totalPages}
                 </span>
-                <div className="edu-flex edu-gap-2">
+                <div className="ai-chat-history__layout--5 admin-flex-row">
                   <GhostButton disabled={page <= 1 || loading} onClick={() => load(page - 1, applied)}
-                    className="edu-imp-px-3 edu-imp-py-1-5 edu-text-xs edu-rounded-lg">Trước</GhostButton>
+                    className="ai-chat-history__ghost-button">Trước</GhostButton>
                   <GhostButton disabled={page >= (data.totalPages || 1) || loading} onClick={() => load(page + 1, applied)}
-                    className="edu-imp-px-3 edu-imp-py-1-5 edu-text-xs edu-rounded-lg">Sau</GhostButton>
+                    className="ai-chat-history__ghost-button">Sau</GhostButton>
                 </div>
               </div>
             </>
@@ -279,31 +279,31 @@ export default function AiChatHistoryPage({ showToast }) {
 
       {selected && (
         <Modal onClose={() => setSelected(null)}>
-          <div className="edu-max-h-75vh edu-overflow-y-auto edu-overscroll-contain edu-pr-1">
-            <h3 className="edu-font-display edu-text-lg edu-text-ink edu-mb-1">Chi tiết lượt hỏi</h3>
-            <p className="edu-text-11px edu-text-8a7c63 edu-mb-3">
+          <div className="ai-chat-history__block--3">
+            <h3 className="ai-chat-history__subsection-title">Chi tiết lượt hỏi</h3>
+            <p className="ai-chat-history__text--12 admin-muted-text">
               {selected.username || selected.userId} · {roleLabel(selected.role)}
               {selected.grade ? ` · Lớp ${selected.grade}` : ""} · {fmtTime(selected.createdAt)} ·{" "}
               {kindLabel(selected.kind)}
               {selected.queryType ? ` (${selected.queryType})` : ""}
             </p>
-            <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63 edu-mb-1">Câu hỏi</p>
-            <div className="edu-rounded-xl edu-bg-paper2 edu-border edu-border-ink-10 edu-px-3 edu-py-2 edu-text-sm edu-text-ink edu-whitespace-pre-wrap edu-break-words edu-mb-3">
+            <p className="ai-chat-history__text--13 admin-muted-text">Câu hỏi</p>
+            <div className="ai-chat-history__panel--2 admin-panel-surface admin-bg-surface">
               {selected.question}
             </div>
-            <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63 edu-mb-1">Câu trả lời của AI</p>
-            <div className="edu-rounded-xl edu-bg-paper2 edu-border edu-border-ink-10 edu-px-3 edu-py-2 edu-text-sm edu-text-ink edu-break-words">
+            <p className="ai-chat-history__text--13 admin-muted-text">Câu trả lời của AI</p>
+            <div className="ai-chat-history__panel--3 admin-panel-surface admin-bg-surface">
               <AiMarkdown>{selected.answer}</AiMarkdown>
             </div>
             {selected.sources?.length > 0 && (
-              <p className="edu-text-11px edu-text-8a7c63 edu-mt-3">
+              <p className="ai-chat-history__text--14 admin-muted-text">
                 Nguồn bài học: {selected.sources.join(" · ")}
               </p>
             )}
           </div>
-          <div className="edu-flex edu-justify-end edu-gap-2 edu-mt-4">
-            <PrimaryButton onClick={() => reteach(selected)} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">
-              <GraduationCap className="edu-w-4 edu-h-4 edu-mr-1-5" />Dạy lại AI
+          <div className="ai-chat-history__layout--6 admin-flex-row">
+            <PrimaryButton onClick={() => reteach(selected)} className="ai-chat-history__primary-button">
+              <GraduationCap className="ai-chat-history__graduation-cap" />Dạy lại AI
             </PrimaryButton>
             <GhostButton onClick={() => setSelected(null)}>Đóng</GhostButton>
           </div>

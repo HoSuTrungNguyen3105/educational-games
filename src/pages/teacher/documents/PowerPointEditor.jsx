@@ -51,7 +51,7 @@ function EditableText({ value, onChange, placeholder, style, className, multilin
         onChange={(e) => setEditValue(e.target.value)}
         onBlur={handleSave}
         onKeyDown={handleKeyDown}
-        className={`${className} edu-bg-white edu-border edu-border-blue-500 edu-outline-none edu-px-2 edu-py-1 edu-resize-none`}
+        className={`${className} documents-power-point-editor__textarea admin-bg-surface`}
         style={{ ...style, minHeight: '60px', boxSizing: 'border-box' }}
         placeholder={placeholder}
         spellCheck={false}
@@ -64,7 +64,7 @@ function EditableText({ value, onChange, placeholder, style, className, multilin
         onChange={(e) => setEditValue(e.target.value)}
         onBlur={handleSave}
         onKeyDown={handleKeyDown}
-        className={`${className} edu-bg-white edu-border edu-border-blue-500 edu-outline-none edu-px-2 edu-py-1`}
+        className={`${className} documents-power-point-editor__field admin-bg-surface`}
         style={style}
         placeholder={placeholder}
         spellCheck={false}
@@ -74,7 +74,7 @@ function EditableText({ value, onChange, placeholder, style, className, multilin
 
   return (
     <span
-      className={`${className} edu-cursor-text edu-hover-bg-blue-50 edu-hover-outline edu-hover-outline-1 edu-hover-outline-blue-300 edu-rounded edu-px-1 edu-py-0-5 edu-transition-all`}
+      className={`${className} documents-power-point-editor__text`}
       style={style}
       onClick={() => setIsEditing(true)}
       title="Nhấp để chỉnh sửa"
@@ -115,33 +115,33 @@ function EditableBulletList({ items, onChange, placeholder, markerColor, style }
   };
 
   return (
-    <ul className="edu-space-y-2" style={style}>
+    <ul className="documents-power-point-editor__list" style={style}>
       {editItems.map((item, i) => (
-        <li key={i} className="edu-flex edu-items-start edu-gap-2-5 edu-group">
-          <span className="edu-mt-10px edu-h-1-5 edu-w-1-5 edu-shrink-0" style={{ background: markerColor }} />
+        <li key={i} className="documents-power-point-editor__list-item admin-hover-group admin-flex-row">
+          <span className="documents-power-point-editor__text--2" style={{ background: markerColor }} />
           <EditableText
             value={item}
             onChange={(v) => updateItem(i, v)}
             placeholder={`${placeholder} ${i + 1}`}
             multiline={true}
-            className="edu-flex-1 edu-text-20px edu-leading-relaxed edu-font-body"
+            className="documents-power-point-editor__editable-text admin-flex-grow"
           />
           <button
             type="button"
-            className="edu-opacity-0 edu-group-hover-opacity-100 edu-text-red-500 edu-hover-text-red-700 edu-p-1 edu-ml-2"
+            className="documents-power-point-editor__button"
             onClick={() => removeItem(i)}
             title="Xóa mục này"
           >
-            <Trash2 className="edu-w-4 edu-h-4" />
+            <Trash2 className="documents-power-point-editor__trash2" />
           </button>
         </li>
       ))}
       <button
         type="button"
-        className="edu-flex edu-items-center edu-gap-2 edu-mt-2-2c9310 edu-px-3 edu-py-2 edu-text-sm edu-border edu-border-dashed edu-border-gray-300 edu-rounded edu-hover-border-gray-400 edu-hover-bg-gray-50"
+        className="documents-power-point-editor__button--2 admin-flex-row"
         onClick={addItem}
       >
-        <Plus className="edu-w-4 edu-h-4" /> Thêm mục
+        <Plus className="documents-power-point-editor__plus" /> Thêm mục
       </button>
     </ul>
   );
@@ -150,8 +150,8 @@ function EditableBulletList({ items, onChange, placeholder, markerColor, style }
 /** Editable two-column list */
 function EditableTwoColumn({ left, right, onLeftChange, onRightChange, markerColorLeft, markerColorRight }) {
   return (
-    <div className="edu-grid edu-grid-cols-2 edu-gap-8">
-      <div className="edu-p-4" style={{ background: "#f8fafc", borderTop: `3px solid ${markerColorLeft}` }}>
+    <div className="documents-power-point-editor__grid">
+      <div className="documents-power-point-editor__block" style={{ background: "#f8fafc", borderTop: `3px solid ${markerColorLeft}` }}>
         <EditableBulletList
           items={left}
           onChange={onLeftChange}
@@ -159,7 +159,7 @@ function EditableTwoColumn({ left, right, onLeftChange, onRightChange, markerCol
           markerColor={markerColorLeft}
         />
       </div>
-      <div className="edu-p-4" style={{ background: "#f8fafc", borderTop: `3px solid ${markerColorRight}` }}>
+      <div className="documents-power-point-editor__block" style={{ background: "#f8fafc", borderTop: `3px solid ${markerColorRight}` }}>
         <EditableBulletList
           items={right}
           onChange={onRightChange}
@@ -212,8 +212,8 @@ function EditableTable({ rows, onChange, style }) {
   };
 
   return (
-    <div className="edu-overflow-x-auto">
-      <table className="edu-w-full edu-border-collapse edu-font-body edu-text-18px">
+    <div className="documents-power-point-editor__block--2">
+      <table className="documents-power-point-editor__table">
         <tbody>
           {editRows.map((row, ri) => (
             <tr key={ri}>
@@ -239,15 +239,15 @@ function EditableTable({ rows, onChange, style }) {
                 </td>
               ))}
               <td style={{ border: 'none', padding: '0 8px', width: '40px' }}>
-                <button onClick={() => removeRow(ri)} className="edu-text-red-500 edu-hover-text-red-700 edu-p-1" title="Xóa hàng"><Trash2 className="edu-w-4 edu-h-4" /></button>
+                <button onClick={() => removeRow(ri)} className="documents-power-point-editor__button--3" title="Xóa hàng"><Trash2 className="documents-power-point-editor__trash2" /></button>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
-      <div className="edu-flex edu-gap-2 edu-mt-2-2c9310">
-        <button onClick={addRow} className="edu-px-3 edu-py-1-5 edu-text-sm edu-border edu-rounded edu-hover-bg-gray-50"><Plus className="edu-w-4 edu-h-4 edu-inline edu-mr-1" /> Thêm hàng</button>
-        <button onClick={addCol} className="edu-px-3 edu-py-1-5 edu-text-sm edu-border edu-rounded edu-hover-bg-gray-50"><Plus className="edu-w-4 edu-h-4 edu-inline edu-mr-1" /> Thêm cột</button>
+      <div className="documents-power-point-editor__layout admin-flex-row">
+        <button onClick={addRow} className="documents-power-point-editor__button--4"><Plus className="documents-power-point-editor__plus--2" /> Thêm hàng</button>
+        <button onClick={addCol} className="documents-power-point-editor__button--4"><Plus className="documents-power-point-editor__plus--2" /> Thêm cột</button>
       </div>
     </div>
   );
@@ -291,9 +291,9 @@ function ImageInput({ src, onChange, alt, onAltChange, style }) {
       )}
       {!src && (
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', background: '#f3f4f6', border: '2px dashed #d1d5db', borderRadius: '8px', color: '#9ca3af', gap: '8px' }}>
-          <ImageIcon className="edu-w-10 edu-h-10" />
+          <ImageIcon className="documents-power-point-editor__image-icon" />
           <span>Chưa có hình ảnh</span>
-          <button type="button" onClick={() => setPickerOpen(true)} className="edu-px-3 edu-py-1 edu-text-xs edu-bg-blue-600 edu-text-white edu-rounded edu-hover-bg-blue-700">Chọn ảnh</button>
+          <button type="button" onClick={() => setPickerOpen(true)} className="documents-power-point-editor__button--5 admin-white-text admin-bg-surface admin-accent-surface">Chọn ảnh</button>
           <span style={{ fontSize: '11px' }}>Thư viện ảnh · dán link · tải lên</span>
         </div>
       )}
@@ -304,12 +304,12 @@ function ImageInput({ src, onChange, alt, onAltChange, style }) {
             value={alt || ""}
             onChange={(e) => onAltChange(e.target.value)}
             placeholder="Chú thích ảnh (alt)"
-            className="edu-mt-2-2c9310 edu-px-2 edu-py-1 edu-text-sm edu-border edu-rounded edu-w-full edu-max-w-xs"
+            className="documents-power-point-editor__field--2"
             style={{ marginLeft: 'auto', marginRight: 'auto', display: 'block' }}
           />
-          <div className="edu-flex edu-gap-2 edu-justify-center edu-mt-2-2c9310">
-            <button type="button" onClick={() => setPickerOpen(true)} className="edu-px-3 edu-py-1 edu-text-xs edu-bg-blue-600 edu-text-white edu-rounded edu-hover-bg-blue-700">Đổi ảnh</button>
-            <button type="button" onClick={() => onChange("")} className="edu-px-3 edu-py-1 edu-text-xs edu-border edu-rounded edu-hover-bg-gray-50">Xoá ảnh</button>
+          <div className="documents-power-point-editor__layout--2 admin-flex-row">
+            <button type="button" onClick={() => setPickerOpen(true)} className="documents-power-point-editor__button--5 admin-white-text admin-bg-surface admin-accent-surface">Đổi ảnh</button>
+            <button type="button" onClick={() => onChange("")} className="documents-power-point-editor__button--6">Xoá ảnh</button>
           </div>
         </>
       )}
@@ -322,7 +322,7 @@ function ImageInput({ src, onChange, alt, onAltChange, style }) {
 function SlideEditor({ slide, ratio, theme, onUpdate }) {
   if (!slide) {
     return (
-      <div className="edu-flex edu-items-center edu-justify-center edu-h-full edu-p-8 edu-text-gray-400">
+      <div className="documents-power-point-editor__layout--3 admin-flex-row">
         Chưa có slide nào — bấm "Thêm slide" để bắt đầu
       </div>
     );
@@ -338,8 +338,8 @@ function SlideEditor({ slide, ratio, theme, onUpdate }) {
     color: t.ink,
     fontFamily: font,
   };
-  const shell = "edu-border edu-border-d1d5db edu-shadow-0-1px-4px-rgba-0-0-0-12 edu-overflow-hidden edu-relative";
-  const accentBar = <span className="edu-absolute edu-left-0 edu-top-0 edu-h-1-5 edu-w-full" style={{ background: t.accent }} />;
+  const shell = "documents-power-point-editor__shell admin-flat-shadow admin-relative";
+  const accentBar = <span className="documents-power-point-editor__text--3" style={{ background: t.accent }} />;
 
   const handleTitleChange = (newTitle) => onUpdate({ ...slide, title: newTitle });
   const handleSubtitleChange = (newSubtitle) => onUpdate({ ...slide, subtitle: newSubtitle });
@@ -354,33 +354,33 @@ function SlideEditor({ slide, ratio, theme, onUpdate }) {
   switch (slide.type) {
     case "title":
       return (
-        <div style={{ ...style, background: t.heroBg, color: t.heroText }} className={`${shell} edu-justify-center edu-px-16`}>
-          <span className="edu-absolute edu-left-0 edu-top-0 edu-h-1-5 edu-w-full" style={{ background: t.accent2 }} />
-          <span className="edu-absolute edu-left-16 edu-top-12-8f1640 edu-text-13px edu-font-bold edu-tracking-0-16em edu-uppercase" style={{ color: t.heroText, opacity: 0.8 }}>
+        <div style={{ ...style, background: t.heroBg, color: t.heroText }} className={`${shell} documents-power-point-editor__block--3`}>
+          <span className="documents-power-point-editor__text--3" style={{ background: t.accent2 }} />
+          <span className="documents-power-point-editor__text--4" style={{ color: t.heroText, opacity: 0.8 }}>
             EduPlay · Bài giảng
           </span>
-          <h1 className="edu-relative edu-text-44px edu-leading-tight edu-font-bold" style={{ color: t.heroText, fontFamily: displayFont }}>
-            <EditableText value={slide.title} onChange={handleTitleChange} placeholder="Tiêu đề slide" className="edu-inline-block" style={{fontFamily: displayFont}} />
+          <h1 className="documents-power-point-editor__title admin-relative" style={{ color: t.heroText, fontFamily: displayFont }}>
+            <EditableText value={slide.title} onChange={handleTitleChange} placeholder="Tiêu đề slide" className="documents-power-point-editor__editable-text--2" style={{fontFamily: displayFont}} />
           </h1>
           {slide.subtitle && (
-            <p className="edu-relative edu-text-22px edu-mt-4" style={{ color: t.heroText, opacity: 0.82 }}>
-              <EditableText value={slide.subtitle} onChange={handleSubtitleChange} placeholder="Phụ đề" className="edu-inline-block" />
+            <p className="documents-power-point-editor__text--5 admin-relative" style={{ color: t.heroText, opacity: 0.82 }}>
+              <EditableText value={slide.subtitle} onChange={handleSubtitleChange} placeholder="Phụ đề" className="documents-power-point-editor__editable-text--2" />
             </p>
           )}
-          <span className="edu-absolute edu-right-16-0a0fcd edu-bottom-10 edu-h-1 edu-w-24" style={{ background: t.accent2 }} />
+          <span className="documents-power-point-editor__text--6" style={{ background: t.accent2 }} />
         </div>
       );
 
     case "image":
       return (
-        <div style={style} className={`${shell} edu-px-12 edu-py-9`}>
+        <div style={style} className={`${shell} documents-power-point-editor__block--4`}>
           {accentBar}
           {slide.title && (
-            <h2 style={{ color: t.accent, fontFamily: displayFont }} className="edu-text-30px edu-leading-tight edu-mb-4">
-              <EditableText value={slide.title} onChange={handleTitleChange} placeholder="Tiêu đề ảnh" className="edu-inline-block" />
+            <h2 style={{ color: t.accent, fontFamily: displayFont }} className="documents-power-point-editor__section-title">
+              <EditableText value={slide.title} onChange={handleTitleChange} placeholder="Tiêu đề ảnh" className="documents-power-point-editor__editable-text--2" />
             </h2>
           )}
-          <div className="edu-flex-1 edu-grid edu-place-items-center">
+          <div className="documents-power-point-editor__grid--2 admin-flex-grow">
             <ImageInput
               src={slide.src}
               onChange={handleSrcChange}
@@ -390,8 +390,8 @@ function SlideEditor({ slide, ratio, theme, onUpdate }) {
             />
           </div>
           {slide.caption && (
-            <p className="edu-font-body edu-text-center edu-mt-3 edu-text-15px" style={{ color: t.muted }}>
-              <EditableText value={slide.caption} onChange={handleCaptionChange} placeholder="Chú thích ảnh" className="edu-inline-block" />
+            <p className="documents-power-point-editor__text--7" style={{ color: t.muted }}>
+              <EditableText value={slide.caption} onChange={handleCaptionChange} placeholder="Chú thích ảnh" className="documents-power-point-editor__editable-text--2" />
             </p>
           )}
         </div>
@@ -399,11 +399,11 @@ function SlideEditor({ slide, ratio, theme, onUpdate }) {
 
     case "two-column":
       return (
-        <div style={style} className={`${shell} edu-px-12 edu-py-9`}>
+        <div style={style} className={`${shell} documents-power-point-editor__block--4`}>
           {accentBar}
           {slide.title && (
-            <h2 style={{ color: t.accent, fontFamily: displayFont }} className="edu-text-30px edu-leading-tight edu-mb-4">
-              <EditableText value={slide.title} onChange={handleTitleChange} placeholder="Tiêu đề" className="edu-inline-block" />
+            <h2 style={{ color: t.accent, fontFamily: displayFont }} className="documents-power-point-editor__section-title">
+              <EditableText value={slide.title} onChange={handleTitleChange} placeholder="Tiêu đề" className="documents-power-point-editor__editable-text--2" />
             </h2>
           )}
           <EditableTwoColumn
@@ -419,11 +419,11 @@ function SlideEditor({ slide, ratio, theme, onUpdate }) {
 
     case "table":
       return (
-        <div style={style} className={`${shell} edu-px-12 edu-py-9`}>
+        <div style={style} className={`${shell} documents-power-point-editor__block--4`}>
           {accentBar}
           {slide.title && (
-            <h2 style={{ color: t.accent, fontFamily: displayFont }} className="edu-text-30px edu-leading-tight edu-mb-4">
-              <EditableText value={slide.title} onChange={handleTitleChange} placeholder="Tiêu đề bảng" className="edu-inline-block" />
+            <h2 style={{ color: t.accent, fontFamily: displayFont }} className="documents-power-point-editor__section-title">
+              <EditableText value={slide.title} onChange={handleTitleChange} placeholder="Tiêu đề bảng" className="documents-power-point-editor__editable-text--2" />
             </h2>
           )}
           <EditableTable rows={slide.rows || [["", ""]]} onChange={handleRowsChange} />
@@ -432,11 +432,11 @@ function SlideEditor({ slide, ratio, theme, onUpdate }) {
 
     case "summary":
       return (
-        <div style={{ ...style, background: t.soft }} className={`${shell} edu-px-12 edu-py-9`}>
-          <span className="edu-absolute edu-left-0 edu-top-0 edu-h-full edu-w-1-5" style={{ background: t.accent }} />
+        <div style={{ ...style, background: t.soft }} className={`${shell} documents-power-point-editor__block--4`}>
+          <span className="documents-power-point-editor__text--8" style={{ background: t.accent }} />
           {slide.title && (
-            <h2 style={{ color: t.accent, fontFamily: displayFont }} className="edu-text-30px edu-leading-tight edu-mb-4">
-              <EditableText value={slide.title} onChange={handleTitleChange} placeholder="Tiêu đề" className="edu-inline-block" />
+            <h2 style={{ color: t.accent, fontFamily: displayFont }} className="documents-power-point-editor__section-title">
+              <EditableText value={slide.title} onChange={handleTitleChange} placeholder="Tiêu đề" className="documents-power-point-editor__editable-text--2" />
             </h2>
           )}
           <EditableBulletList
@@ -450,11 +450,11 @@ function SlideEditor({ slide, ratio, theme, onUpdate }) {
 
     default: // content
       return (
-        <div style={style} className={`${shell} edu-px-12 edu-py-9`}>
+        <div style={style} className={`${shell} documents-power-point-editor__block--4`}>
           {accentBar}
           {slide.title && (
-            <h2 style={{ color: t.accent, fontFamily: displayFont }} className="edu-text-30px edu-leading-tight edu-mb-4">
-              <EditableText value={slide.title} onChange={handleTitleChange} placeholder="Tiêu đề" className="edu-inline-block" />
+            <h2 style={{ color: t.accent, fontFamily: displayFont }} className="documents-power-point-editor__section-title">
+              <EditableText value={slide.title} onChange={handleTitleChange} placeholder="Tiêu đề" className="documents-power-point-editor__editable-text--2" />
             </h2>
           )}
           <EditableBulletList
@@ -529,49 +529,49 @@ export default function PowerPointEditor({
   const t = { ...DEFAULT_PPT_THEME, ...(theme || {}) };
 
   return (
-    <div className="edu-h-full edu-flex edu-flex-col edu-bg-ece7db">
+    <div className="documents-power-point-editor__layout--4 admin-flex-row admin-bg-surface">
       {/* Top toolbar */}
-      <div className="edu-flex edu-items-center edu-gap-2 edu-px-3 edu-py-1-5 edu-bg-white edu-border-b edu-border-ink-10 edu-flex-wrap">
-        <div className="edu-flex edu-items-center edu-gap-1 edu-mr-3">
-          <span className="edu-font-body edu-text-xs edu-font-semibold edu-text-ink-60">Kiểu xem:</span>
-          <div className="edu-flex edu-gap-1 edu-p-0-5 edu-rounded-full edu-bg-ink-5" role="tablist">
+      <div className="documents-power-point-editor__layout--5 admin-flex-row admin-bg-surface">
+        <div className="documents-power-point-editor__layout--6 admin-flex-row">
+          <span className="documents-power-point-editor__text--9 admin-muted-text">Kiểu xem:</span>
+          <div className="documents-power-point-editor__layout--7 admin-flex-row admin-bg-surface admin-accent-surface admin-pill" role="tablist">
             <button type="button" role="tab" aria-selected={viewMode === "single"}
-              className={`edu-px-3 edu-py-1 edu-rounded-full edu-text-xs edu-font-body edu-font-semibold edu-transition ${viewMode === "single" ? "edu-bg-white edu-text-ink edu-shadow" : "edu-text-ink-50 edu-hover-text-ink"}`}
+              className={`documents-power-point-editor__button--7 admin-pill ${viewMode === "single" ? "documents-power-point-editor__button--8 admin-flat-shadow admin-bg-surface" : "documents-power-point-editor__button--9 admin-muted-text"}`}
               onClick={() => setViewMode("single")}>
               Từng slide
             </button>
             <button type="button" role="tab" aria-selected={viewMode === "scroll"}
-              className={`edu-px-3 edu-py-1 edu-rounded-full edu-text-xs edu-font-body edu-font-semibold edu-transition ${viewMode === "scroll" ? "edu-bg-white edu-text-ink edu-shadow" : "edu-text-ink-50 edu-hover-text-ink"}`}
+              className={`documents-power-point-editor__button--7 admin-pill ${viewMode === "scroll" ? "documents-power-point-editor__button--8 admin-flat-shadow admin-bg-surface" : "documents-power-point-editor__button--9 admin-muted-text"}`}
               onClick={() => setViewMode("scroll")}>
               Cuộn xuống
             </button>
           </div>
         </div>
 
-        <div className="edu-flex-1 edu-flex edu-items-center edu-justify-center edu-gap-2">
-          <span className="edu-text-sm edu-text-gray-600">
+        <div className="documents-power-point-editor__layout--8 admin-flex-row admin-flex-grow">
+          <span className="documents-power-point-editor__text--10">
             Slide {safeIndex + 1} / {slides.length}
           </span>
           <button
             type="button"
             disabled={safeIndex <= 0}
             onClick={() => onIndexChange?.(Math.max(0, safeIndex - 1))}
-            className="edu-p-1-5 edu-rounded edu-hover-bg-gray-100 edu-disabled-opacity-30"
+            className="documents-power-point-editor__button--10"
           >
-            <ChevronLeft className="edu-w-5 edu-h-5" />
+            <ChevronLeft className="documents-power-point-editor__chevron-left" />
           </button>
           <button
             type="button"
             disabled={safeIndex >= slides.length - 1}
             onClick={() => onIndexChange?.(Math.min(slides.length - 1, safeIndex + 1))}
-            className="edu-p-1-5 edu-rounded edu-hover-bg-gray-100 edu-disabled-opacity-30"
+            className="documents-power-point-editor__button--10"
           >
-            <ChevronRight className="edu-w-5 edu-h-5" />
+            <ChevronRight className="documents-power-point-editor__chevron-right" />
           </button>
         </div>
 
-        <div className="edu-flex edu-items-center edu-gap-1 edu-ml-3">
-          <select value={ratio} onChange={(e) => onRatioChange?.(e.target.value)} className="edu-px-2 edu-py-1 edu-text-sm edu-border edu-rounded edu-text-xs" style={{minWidth: '60px'}}>
+        <div className="documents-power-point-editor__layout--9 admin-flex-row">
+          <select value={ratio} onChange={(e) => onRatioChange?.(e.target.value)} className="documents-power-point-editor__select" style={{minWidth: '60px'}}>
             <option value="16:9">16:9</option>
             <option value="4:3">4:3</option>
           </select>
@@ -579,14 +579,14 @@ export default function PowerPointEditor({
       </div>
 
       {/* Main editing area */}
-      <div ref={stageRef} className="edu-flex-1 edu-overflow-auto edu-p-4">
+      <div ref={stageRef} className="documents-power-point-editor__block--5 admin-flex-grow">
         {viewMode === "scroll" ? (
-          <div className="edu-flex edu-flex-col edu-items-center edu-gap-7 edu-pt-6">
+          <div className="documents-power-point-editor__layout--10 admin-flex-row">
             {slides.length ? slides.map((s, i) => (
               <div key={i}
                 onClick={() => onIndexChange?.(i)}
                 title={`Slide ${i + 1}: ${s.title || s.type}`}
-                className={`edu-relative edu-shrink-0 edu-cursor-pointer ${slidePulse && i === safeIndex ? "docstudio-slide-stage is-reveal-pulse" : ""}`}
+                className={`documents-power-point-editor__block--6 admin-relative ${slidePulse && i === safeIndex ? "docstudio-slide-stage is-reveal-pulse" : ""}`}
                 style={{
                   width: Math.round(SLIDE_W * effZoom), height: Math.round(stageH * effZoom),
                   boxShadow: i === safeIndex ? `0 0 0 3px ${t.accent}` : "0 0 0 3px transparent",
@@ -595,7 +595,7 @@ export default function PowerPointEditor({
                 <div style={{ transform: `scale(${effZoom})`, transformOrigin: "top left", width: SLIDE_W, pointerEvents: "none" }}>
                   <SlideView slide={s} ratio={ratio} theme={theme} />
                 </div>
-                <span className="edu-absolute edu-top-6 edu-left-0 edu-font-body edu-text-xs edu-font-semibold edu-text-ink-50">Slide {i + 1}</span>
+                <span className="documents-power-point-editor__text--11 admin-muted-text">Slide {i + 1}</span>
               </div>
             )) : (
               <div style={{ width: Math.round(SLIDE_W * effZoom), height: Math.round(stageH * effZoom) }}>
@@ -606,7 +606,7 @@ export default function PowerPointEditor({
             )}
           </div>
         ) : (
-          <div className={`edu-mx-auto docstudio-slide-stage ${slidePulse ? "is-reveal-pulse" : ""}`} style={{ width: Math.round(SLIDE_W * effZoom), height: Math.round(stageH * effZoom) }}>
+          <div className={`documents-power-point-editor__block--7 docstudio-slide-stage ${slidePulse ? "is-reveal-pulse" : ""}`} style={{ width: Math.round(SLIDE_W * effZoom), height: Math.round(stageH * effZoom) }}>
             <div style={{ transform: `scale(${effZoom})`, transformOrigin: "top left", width: SLIDE_W }}>
               <SlideEditor
                 slide={slide}
@@ -625,47 +625,47 @@ export default function PowerPointEditor({
       </div>
 
       {/* Bottom slide navigator & operations */}
-      <div className="edu-border-t edu-border-ink-10 edu-bg-white edu-px-3 edu-py-2 edu-flex edu-flex-col edu-gap-2">
+      <div className="documents-power-point-editor__layout--11 admin-flex-row admin-bg-surface">
         {editable && (
-          <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-1-5" aria-label="Thao tác slide">
-            <span className="edu-font-body edu-text-xs edu-font-semibold edu-text-ink-60 edu-mr-0-5">Thêm slide:</span>
+          <div className="documents-power-point-editor__layout--12 admin-flex-row" aria-label="Thao tác slide">
+            <span className="documents-power-point-editor__text--12 admin-muted-text">Thêm slide:</span>
             <select value={newSlideType} onChange={(e) => setNewSlideType(e.target.value)}
-              className="edu-px-2 edu-py-1-5 edu-text-xs edu-border edu-border-ink-10 edu-bg-white edu-font-body edu-rounded" aria-label="Loại slide mới" style={{minWidth: '160px'}}>
+              className="documents-power-point-editor__select--2 admin-bg-surface" aria-label="Loại slide mới" style={{minWidth: '160px'}}>
               {SLIDE_TYPE_OPTIONS.map((o) => <option key={o.type} value={o.type}>{o.label}</option>)}
             </select>
-            <button type="button" className="edu-px-2-5 edu-py-1-5 edu-rounded-full edu-text-xs edu-font-semibold edu-border edu-border-ink-15 edu-bg-white edu-hover-bg-ink-5" onClick={() => handleSlideOp("add", newSlideType)}>
-              <Plus className="edu-w-3-5 edu-h-3-5" /> Thêm
+            <button type="button" className="documents-power-point-editor__button--11 admin-bg-surface admin-pill" onClick={() => handleSlideOp("add", newSlideType)}>
+              <Plus className="documents-power-point-editor__plus--3" /> Thêm
             </button>
-            <button type="button" className="edu-px-2-5 edu-py-1-5 edu-rounded-full edu-text-xs edu-font-semibold edu-border edu-border-ink-15 edu-bg-white edu-hover-bg-ink-5" disabled={!slides.length}
+            <button type="button" className="documents-power-point-editor__button--11 admin-bg-surface admin-pill" disabled={!slides.length}
               onClick={() => handleSlideOp("duplicate")} title="Nhân bản slide hiện tại">
-              <DuplicateIcon className="edu-w-3-5 edu-h-3-5" /> Nhân bản
+              <DuplicateIcon className="documents-power-point-editor__duplicate-icon" /> Nhân bản
             </button>
-            <button type="button" className="edu-px-2-5 edu-py-1-5 edu-rounded-full edu-text-xs edu-font-semibold edu-border edu-border-ink-15 edu-bg-white edu-hover-bg-ink-5" disabled={safeIndex <= 0}
+            <button type="button" className="documents-power-point-editor__button--11 admin-bg-surface admin-pill" disabled={safeIndex <= 0}
               onClick={() => handleSlideOp("move", -1)} title="Di chuyển slide lên trước">
-              <ArrowUp className="edu-w-3-5 edu-h-3-5" /> Lên
+              <ArrowUp className="documents-power-point-editor__arrow-up" /> Lên
             </button>
-            <button type="button" className="edu-px-2-5 edu-py-1-5 edu-rounded-full edu-text-xs edu-font-semibold edu-border edu-border-ink-15 edu-bg-white edu-hover-bg-ink-5" disabled={safeIndex >= slides.length - 1}
+            <button type="button" className="documents-power-point-editor__button--11 admin-bg-surface admin-pill" disabled={safeIndex >= slides.length - 1}
               onClick={() => handleSlideOp("move", 1)} title="Di chuyển slide xuống sau">
-              <ArrowDown className="edu-w-3-5 edu-h-3-5" /> Xuống
+              <ArrowDown className="documents-power-point-editor__arrow-down" /> Xuống
             </button>
-            <button type="button" className="edu-px-2-5 edu-py-1-5 edu-rounded-full edu-text-xs edu-font-semibold edu-border edu-border-red-200 edu-bg-red-50 edu-text-red-700 edu-hover-bg-red-100" disabled={slides.length <= 1}
+            <button type="button" className="documents-power-point-editor__button--12 admin-border-danger admin-bg-surface admin-accent-surface admin-pill" disabled={slides.length <= 1}
               onClick={() => handleSlideOp("delete")}
               title={slides.length <= 1 ? "Không xoá được slide cuối cùng" : "Xoá slide hiện tại"}>
-              <Trash2 className="edu-w-3-5 edu-h-3-5" /> Xoá
+              <Trash2 className="documents-power-point-editor__trash2--2" /> Xoá
             </button>
           </div>
         )}
-        <div className="edu-flex edu-items-center edu-gap-3">
+        <div className="documents-power-point-editor__layout--13 admin-flex-row">
           <button type="button" aria-label="Slide trước" disabled={safeIndex <= 0}
             onClick={() => onIndexChange?.(Math.max(0, safeIndex - 1))}
-            className="edu-p-1-5 edu-rounded-full edu-hover-bg-ink-5 edu-disabled-opacity-30"><ChevronLeft className="edu-w-5 edu-h-5" /></button>
-          <span className="edu-font-body edu-text-sm edu-text-ink-70 edu-whitespace-nowrap">
+            className="documents-power-point-editor__button--13 admin-pill"><ChevronLeft className="documents-power-point-editor__chevron-left" /></button>
+          <span className="documents-power-point-editor__text--13 admin-muted-text">
             {slides.length ? `Slide ${safeIndex + 1} / ${slides.length}` : "0 slide"}
           </span>
           <button type="button" aria-label="Slide sau" disabled={safeIndex >= slides.length - 1}
             onClick={() => onIndexChange?.(Math.min(slides.length - 1, safeIndex + 1))}
-            className="edu-p-1-5 edu-rounded-full edu-hover-bg-ink-5 edu-disabled-opacity-30"><ChevronRight className="edu-w-5 edu-h-5" /></button>
-          <div className="edu-flex edu-gap-2 edu-overflow-x-auto edu-py-1 edu-flex-1">
+            className="documents-power-point-editor__button--13 admin-pill"><ChevronRight className="documents-power-point-editor__chevron-right" /></button>
+          <div className="documents-power-point-editor__layout--14 admin-flex-row admin-flex-grow">
             {slides.map((s, i) => (
               <button key={i} type="button" onClick={() => onIndexChange?.(i)}
                 title={`Slide ${i + 1}: ${s.title || s.type}`}
@@ -681,7 +681,7 @@ export default function PowerPointEditor({
                   const from = Number(e.dataTransfer.getData("text/plain"));
                   if (Number.isInteger(from) && from !== i) handleSlideOp("moveTo", i, from);
                 } : undefined}
-                className={`edu-relative edu-shrink-0 edu-overflow-hidden edu-rounded ${i === safeIndex ? "edu-opacity-100 edu-ring-2 edu-ring-blue-500" : "edu-opacity-70 edu-hover-opacity-100"} ${editable ? "edu-cursor-grab edu-active-cursor-grabbing" : ""}`}
+                className={`documents-power-point-editor__button--14 admin-relative ${i === safeIndex ? "documents-power-point-editor__button--15" : "documents-power-point-editor__button--16"} ${editable ? "documents-power-point-editor__button--17" : ""}`}
                 style={{
                   width: 120,
                   height: Math.round(120 * (ratio === "4:3" ? 3/4 : 9/16)),
@@ -693,7 +693,7 @@ export default function PowerPointEditor({
                 }}>
                   <SlideView slide={s} ratio={ratio} theme={theme} />
                 </div>
-                <span className="edu-absolute edu-top-5 edu-left-0 edu-text-xs edu-font-medium">{i + 1}</span>
+                <span className="documents-power-point-editor__text--14">{i + 1}</span>
               </button>
             ))}
           </div>
@@ -715,80 +715,80 @@ function SlideView({ slide, ratio, theme }) {
     color: t.ink,
     fontFamily: font,
   };
-  const shell = "edu-border edu-border-d1d5db edu-shadow-0-1px-4px-rgba-0-0-0-12 edu-overflow-hidden edu-flex edu-flex-col edu-relative";
+  const shell = "documents-power-point-editor__shell--2 admin-flat-shadow admin-flex-row admin-relative";
   if (!slide) {
     return (
-      <div style={style} className={`${shell} edu-items-center edu-justify-center edu-text-ink-40 edu-font-body`}>
+      <div style={style} className={`${shell} documents-power-point-editor__text--15 admin-muted-text`}>
         Chưa có slide nào
       </div>
     );
   }
   const title = slide.title
-    ? <h2 style={{ color: t.accent, fontFamily: displayFont }} className="edu-text-30px edu-leading-tight edu-mb-4">{slide.title}</h2>
+    ? <h2 style={{ color: t.accent, fontFamily: displayFont }} className="documents-power-point-editor__section-title">{slide.title}</h2>
     : null;
   const bullets = (items, marker = t.accent2) => (
-    <ul className="edu-space-y-2 edu-font-body edu-text-20px edu-leading-relaxed" style={{ color: t.ink }}>
+    <ul className="documents-power-point-editor__list--2" style={{ color: t.ink }}>
       {(items || []).map((c, i) => (
-        <li key={i} className="edu-flex edu-gap-2-5">
-          <span className="edu-mt-10px edu-h-1-5 edu-w-1-5 edu-shrink-0" style={{ background: marker }} />
+        <li key={i} className="documents-power-point-editor__list-item--2 admin-flex-row">
+          <span className="documents-power-point-editor__text--2" style={{ background: marker }} />
           <span>{c}</span>
         </li>
       ))}
     </ul>
   );
   const table = (rows) => (
-    <table className="edu-w-full edu-border-collapse edu-font-body edu-text-18px" style={{ color: t.ink }}>
+    <table className="documents-power-point-editor__table" style={{ color: t.ink }}>
       <tbody>
         {(rows || []).map((row, ri) => (
           <tr key={ri}>
             {row.map((c, ci) => ri === 0
-              ? <th key={ci} className="edu-px-3 edu-py-2 edu-text-left edu-font-semibold" style={{ border: `1px solid ${t.line}`, background: "#f3f4f6", color: t.ink }}>{c}</th>
-              : <td key={ci} className="edu-px-3 edu-py-2" style={{ border: `1px solid ${t.line}` }}>{c}</td>)}
+              ? <th key={ci} className="documents-power-point-editor__header-cell" style={{ border: `1px solid ${t.line}`, background: "#f3f4f6", color: t.ink }}>{c}</th>
+              : <td key={ci} className="documents-power-point-editor__cell" style={{ border: `1px solid ${t.line}` }}>{c}</td>)}
           </tr>
         ))}
       </tbody>
     </table>
   );
-  const accentBar = <span className="edu-absolute edu-left-0 edu-top-0 edu-h-1-5 edu-w-full" style={{ background: t.accent }} />;
+  const accentBar = <span className="documents-power-point-editor__text--3" style={{ background: t.accent }} />;
 
   switch (slide.type) {
     case "title":
       return (
-        <div style={{ ...style, background: t.heroBg, color: t.heroText }} className={`${shell} edu-justify-center edu-px-16`}>
-          <span className="edu-absolute edu-left-0 edu-top-0 edu-h-1-5 edu-w-full" style={{ background: t.accent2 }} />
-          <span className="edu-absolute edu-left-16 edu-top-12-8f1640 edu-text-13px edu-font-bold edu-tracking-0-16em edu-uppercase" style={{ color: t.heroText, opacity: 0.8 }}>
+        <div style={{ ...style, background: t.heroBg, color: t.heroText }} className={`${shell} documents-power-point-editor__block--3`}>
+          <span className="documents-power-point-editor__text--3" style={{ background: t.accent2 }} />
+          <span className="documents-power-point-editor__text--4" style={{ color: t.heroText, opacity: 0.8 }}>
             EduPlay · Bài giảng
           </span>
-          <h1 className="edu-relative edu-text-44px edu-leading-tight edu-font-bold" style={{ color: t.heroText, fontFamily: displayFont }}>{slide.title}</h1>
-          {slide.subtitle ? <p className="edu-relative edu-text-22px edu-mt-4" style={{ color: t.heroText, opacity: 0.82 }}>{slide.subtitle}</p> : null}
-          <span className="edu-absolute edu-right-16-0a0fcd edu-bottom-10 edu-h-1 edu-w-24" style={{ background: t.accent2 }} />
+          <h1 className="documents-power-point-editor__title admin-relative" style={{ color: t.heroText, fontFamily: displayFont }}>{slide.title}</h1>
+          {slide.subtitle ? <p className="documents-power-point-editor__text--5 admin-relative" style={{ color: t.heroText, opacity: 0.82 }}>{slide.subtitle}</p> : null}
+          <span className="documents-power-point-editor__text--6" style={{ background: t.accent2 }} />
         </div>
       );
     case "image":
       return (
-        <div style={style} className={`${shell} edu-px-12 edu-py-9`}>
+        <div style={style} className={`${shell} documents-power-point-editor__block--4`}>
           {accentBar}
           {title}
           {slide.src
-            ? <img src={slide.src} alt={slide.alt || ""} className="edu-max-h-62 edu-max-w-full edu-object-contain edu-mx-auto edu-border" style={{ borderColor: t.line }} />
-            : <div className="edu-flex-1 edu-grid edu-place-items-center edu-text-ink-40 edu-font-body">Chưa có đường dẫn ảnh (src)</div>}
-          {slide.caption ? <p className="edu-font-body edu-text-center edu-mt-3 edu-text-15px" style={{ color: t.muted }}>{slide.caption}</p> : null}
+            ? <img src={slide.src} alt={slide.alt || ""} className="documents-power-point-editor__image" style={{ borderColor: t.line }} />
+            : <div className="documents-power-point-editor__grid--3 admin-muted-text admin-flex-grow">Chưa có đường dẫn ảnh (src)</div>}
+          {slide.caption ? <p className="documents-power-point-editor__text--7" style={{ color: t.muted }}>{slide.caption}</p> : null}
         </div>
       );
     case "two-column":
       return (
-        <div style={style} className={`${shell} edu-px-12 edu-py-9`}>
+        <div style={style} className={`${shell} documents-power-point-editor__block--4`}>
           {accentBar}
           {title}
-          <div className="edu-grid edu-grid-cols-2 edu-gap-8 edu-flex-1">
-            <div className="edu-p-4" style={{ background: "#f8fafc", borderTop: `3px solid ${t.accent}` }}>{bullets(slide.left, t.accent)}</div>
-            <div className="edu-p-4" style={{ background: "#f8fafc", borderTop: `3px solid ${t.accent2}` }}>{bullets(slide.right, t.accent2)}</div>
+          <div className="documents-power-point-editor__grid--4 admin-flex-grow">
+            <div className="documents-power-point-editor__block" style={{ background: "#f8fafc", borderTop: `3px solid ${t.accent}` }}>{bullets(slide.left, t.accent)}</div>
+            <div className="documents-power-point-editor__block" style={{ background: "#f8fafc", borderTop: `3px solid ${t.accent2}` }}>{bullets(slide.right, t.accent2)}</div>
           </div>
         </div>
       );
     case "table":
       return (
-        <div style={style} className={`${shell} edu-px-12 edu-py-9`}>
+        <div style={style} className={`${shell} documents-power-point-editor__block--4`}>
           {accentBar}
           {title}
           {table(slide.rows)}
@@ -796,15 +796,15 @@ function SlideView({ slide, ratio, theme }) {
       );
     case "summary":
       return (
-        <div style={{ ...style, background: t.soft }} className={`${shell} edu-px-12 edu-py-9`}>
-          <span className="edu-absolute edu-left-0 edu-top-0 edu-h-full edu-w-1-5" style={{ background: t.accent }} />
+        <div style={{ ...style, background: t.soft }} className={`${shell} documents-power-point-editor__block--4`}>
+          <span className="documents-power-point-editor__text--8" style={{ background: t.accent }} />
           {title}
           {bullets(slide.content, t.accent)}
         </div>
       );
     default:
       return (
-        <div style={style} className={`${shell} edu-px-12 edu-py-9`}>
+        <div style={style} className={`${shell} documents-power-point-editor__block--4`}>
           {accentBar}
           {title}
           {bullets(slide.content)}

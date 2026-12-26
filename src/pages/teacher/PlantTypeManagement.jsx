@@ -54,7 +54,7 @@ const rarityLabel = (t) => RARITY_OPTIONS.find((r) => r.value === t.rarity)?.lab
 const kindLabel = (t) => PLANT_KINDS.find((k) => k.value === (t.kind || "bloom"))?.label || t.kind || "bloom";
 
 export default function PlantTypeManagement({ showToast }) {
-  const inputCls = "edu-w-full note-card edu-px-3 edu-py-2 edu-mt-0-5-f8e47d edu-border-ink-10 edu-focus-border-ticket edu-text-sm edu-disabled-opacity-50";
+  const inputCls = "plant-type__field note-card";
   return (
     <CrudManagementPage
       showToast={showToast}
@@ -103,19 +103,19 @@ export default function PlantTypeManagement({ showToast }) {
       emptyLabel="Chưa có loại cây nào."
       searchEmptyLabel="Không tìm thấy loại cây nào khớp tìm kiếm."
       columns={[
-        { header: "ID", className: "edu-px-5 edu-py-3 edu-font-mono edu-text-xs edu-text-ink-50", cell: (t) => t.id },
-        { header: "Tên", className: "edu-px-5 edu-py-3 edu-font-semibold edu-text-ink edu-text-sm", cell: (t) => (<span>{t.name}{(t.rewardWarnings || []).length > 0 && <span className="edu-ml-2 edu-rounded-full edu-bg-red-100 edu-px-2 edu-py-0-5 edu-text-10px edu-font-extrabold edu-text-red-700">Vượt trần</span>}</span>) },
-        { header: "Loại", className: "edu-px-5 edu-py-3 edu-text-ink-60 edu-text-sm", cell: (t) => t.kind || "bloom" },
-        { header: "Giai đoạn", className: "edu-px-5 edu-py-3 edu-text-center edu-text-sm", cell: (t) => t.stages },
-        { header: "Thời gian", className: "edu-px-5 edu-py-3 edu-text-ink-60 edu-text-sm", cell: (t) => formatMs(t.growthTime) },
-        { header: "Giá hạt", className: "edu-px-5 edu-py-3 edu-text-gold edu-font-bold edu-text-sm", cell: (t) => t.seedPrice },
-        { header: "Thu hoạch", className: "edu-px-5 edu-py-3 edu-text-green-600 edu-font-bold edu-text-sm", cell: (t) => `+${t.harvestCoin}` },
+        { header: "ID", className: "plant-type__crud-management-page admin-muted-text", cell: (t) => t.id },
+        { header: "Tên", className: "plant-type__crud-management-page--2", cell: (t) => (<span>{t.name}{(t.rewardWarnings || []).length > 0 && <span className="plant-type__crud-management-page--3 admin-bg-surface admin-accent-surface admin-pill">Vượt trần</span>}</span>) },
+        { header: "Loại", className: "plant-type__crud-management-page--4 admin-muted-text", cell: (t) => t.kind || "bloom" },
+        { header: "Giai đoạn", className: "plant-type__crud-management-page--5", cell: (t) => t.stages },
+        { header: "Thời gian", className: "plant-type__crud-management-page--4 admin-muted-text", cell: (t) => formatMs(t.growthTime) },
+        { header: "Giá hạt", className: "plant-type__crud-management-page--6", cell: (t) => t.seedPrice },
+        { header: "Thu hoạch", className: "plant-type__crud-management-page--7", cell: (t) => `+${t.harvestCoin}` },
         {
           header: "Độ hiếm",
           cell: (t) => {
             const rc = RARITY_COLORS[t.rarity] || RARITY_COLORS.common;
             return (
-              <span className="edu-px-2 edu-py-0-5 edu-rounded edu-text-10px edu-font-bold" style={{ background: rc.bg, color: rc.text }}>
+              <span className="plant-type__crud-management-page--8" style={{ background: rc.bg, color: rc.text }}>
                 {rarityLabel(t)}
               </span>
             );
@@ -137,8 +137,8 @@ export default function PlantTypeManagement({ showToast }) {
       }}
       renderForm={({ form, setField, editingId, saving, submit, closeModal }) => (
         <Modal onClose={closeModal} wide>
-          <h3 className="edu-font-display edu-text-lg edu-text-ink edu-mb-3">{editingId ? "Sửa loại cây" : "Thêm loại cây"}</h3>
-          <div className="edu-grid edu-sm-grid-cols-2 edu-gap-x-4 edu-gap-y-2">
+          <h3 className="plant-type__crud-management-page--9">{editingId ? "Sửa loại cây" : "Thêm loại cây"}</h3>
+          <div className="plant-type__crud-management-page--10">
             <Field label="ID (không dấu, không khoảng trắng)">
               <input value={form.id} onChange={(e) => setField("id", e.target.value)} disabled={!!editingId}
                 className={inputCls} placeholder="sunflower" />
@@ -152,7 +152,7 @@ export default function PlantTypeManagement({ showToast }) {
                 className={inputCls} placeholder="sunflower" />
             </Field>
             <Field label="Loại cây">
-              <select value={form.kind} onChange={(e) => setField("kind", e.target.value)} className={`${inputCls} edu-bg-paper2`}>
+              <select value={form.kind} onChange={(e) => setField("kind", e.target.value)} className={`${inputCls} plant-type__crud-management-page--11 admin-panel-surface admin-bg-surface`}>
                 {PLANT_KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
               </select>
             </Field>
@@ -160,7 +160,7 @@ export default function PlantTypeManagement({ showToast }) {
               <input type="number" min={2} max={6} value={form.stages} onChange={(e) => setField("stages", +e.target.value)} className={inputCls} />
             </Field>
             <Field label="Độ hiếm">
-              <select value={form.rarity} onChange={(e) => setField("rarity", e.target.value)} className={`${inputCls} edu-bg-paper2`}>
+              <select value={form.rarity} onChange={(e) => setField("rarity", e.target.value)} className={`${inputCls} plant-type__crud-management-page--11 admin-panel-surface admin-bg-surface`}>
                 {RARITY_OPTIONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
               </select>
             </Field>
@@ -173,20 +173,20 @@ export default function PlantTypeManagement({ showToast }) {
             <Field label="Xu thu hoạch (tối đa 5.000)">
               <input type="number" min="0" max="5000" step="1" value={form.harvestCoin} onChange={(e) => setField("harvestCoin", +e.target.value)} className={inputCls} />
             </Field>
-            <Field label="Bảng màu SVG" className="edu-sm-col-span-2">
-              <div className="edu-grid edu-grid-cols-3 edu-gap-2 edu-mt-0-5-f8e47d">
+            <Field label="Bảng màu SVG" className="plant-type__crud-management-page--12">
+              <div className="plant-type__crud-management-page--13">
                 {Object.keys(DEFAULT_PALETTE).map((key) => (
-                  <div key={key} className="edu-flex edu-items-center edu-gap-2">
+                  <div key={key} className="plant-type__crud-management-page--14 admin-flex-row">
                     <input type="color" value={form.palette[key] || "#000000"}
                       onChange={(e) => setField("palette", { ...form.palette, [key]: e.target.value })}
-                      className="edu-w-7 edu-h-7 edu-rounded edu-border edu-border-ink-10 edu-cursor-pointer" />
-                    <span className="edu-text-10px edu-text-ink-40 edu-font-mono">{key}</span>
+                      className="plant-type__crud-management-page--15" />
+                    <span className="plant-type__crud-management-page--16 admin-muted-text">{key}</span>
                   </div>
                 ))}
               </div>
             </Field>
           </div>
-          <div className="edu-mt-4 edu-flex edu-items-center edu-gap-2 edu-justify-end">
+          <div className="plant-type__crud-management-page--17 admin-flex-row">
             <GhostButton onClick={closeModal}>Hủy</GhostButton>
             <PrimaryButton onClick={submit} disabled={saving}>
               {saving ? "Đang lưu..." : editingId ? "Cập nhật" : "Tạo mới"}

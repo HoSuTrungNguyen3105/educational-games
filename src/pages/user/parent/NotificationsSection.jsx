@@ -75,49 +75,49 @@ export default function NotificationsSection({ showToast }) {
   const visibleItems = filter === "unread" ? items.filter((n) => !n.read) : items;
   return (
     <SectionState loading={loading} error={error} onRetry={load}>
-      <div className="edu-space-y-4">
-        <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-3">
-          <div className="edu-flex-1 edu-min-w-220px">
-            <h1 className="edu-text-xl edu-font-bold edu-text-1e293b">Thông báo</h1>
-            <p className="edu-text-sm edu-text-64748b edu-mt-0-5-f8e47d">
+      <div className="notifications-section__block--2">
+        <div className="notifications-section__layout--2 admin-flex-row">
+          <div className="notifications-section__block--3 admin-flex-grow">
+            <h1 className="notifications-section__title">Thông báo</h1>
+            <p className="notifications-section__text--5">
               {unread > 0 ? `Bạn có ${unread} thông báo chưa đọc.` : "Bạn đã đọc hết thông báo."}
             </p>
           </div>
           {unread > 0 && <button onClick={markAll} className={btnGhostSm}>Đánh dấu đã đọc tất cả</button>}
           {items.length > 0 && (
-            <button onClick={clearAll} className={`${btnGhostSm} ${confirmClear ? "edu-imp-bg-red-600 edu-imp-text-white edu-imp-border-red-600" : ""}`}>
-              <Trash2 className="edu-w-3-5 edu-h-3-5" />{confirmClear ? "Bấm nữa để xoá hết" : "Xoá tất cả"}
+            <button onClick={clearAll} className={`${btnGhostSm} ${confirmClear ? "notifications-section__button" : ""}`}>
+              <Trash2 className="notifications-section__trash2" />{confirmClear ? "Bấm nữa để xoá hết" : "Xoá tất cả"}
             </button>
           )}
         </div>
         {items.length === 0 && (
           <EmptyState
-            icon={<Bell className="edu-w-10 edu-h-10 edu-text-3b82f6" />}
+            icon={<Bell className="notifications-section__empty-state" />}
             title="Chưa có thông báo nào"
             subtitle="Thông báo về bài tập, lời mời chơi cùng con và hoạt động của con sẽ hiện tại đây."
           />
         )}
         {items.length > 0 && (
-          <div className="edu-flex edu-gap-2">
+          <div className="notifications-section__layout--3 admin-flex-row">
             {[["all",`Tất cả (${items.length})`],["unread",`Chưa đọc (${unread})`]].map(([id,label]) => (
               <button key={id} onClick={() => setFilter(id)} aria-pressed={filter===id}
-                className={`edu-px-3-5 edu-py-2 edu-rounded-full edu-text-xs edu-font-bold edu-border ${filter===id ? "edu-bg-3b82f6 edu-text-white edu-border-3b82f6" : "edu-bg-white edu-text-1e293b edu-border-slate-200"}`}>{label}</button>
+                className={`notifications-section__button--2 admin-pill ${filter===id ? "notifications-section__button--3 admin-white-text admin-bg-surface" : "notifications-section__button--4 admin-bg-surface"}`}>{label}</button>
             ))}
           </div>
         )}
-        {items.length > 0 && visibleItems.length === 0 && <p className="edu-text-sm edu-text-64748b">Không còn thông báo chưa đọc.</p>}
-        <div className="edu-space-y-2-5">
+        {items.length > 0 && visibleItems.length === 0 && <p className="notifications-section__text--6">Không còn thông báo chưa đọc.</p>}
+        <div className="notifications-section__block--4">
           {visibleItems.map((n) => (
             <button
               key={n.id}
               onClick={() => openItem(n)}
-              className={`${cardCls} edu-p-4 edu-w-full edu-text-left edu-flex edu-items-start edu-gap-3 edu-hover-border-bfdbfe edu-transition-colors ${n.read ? "edu-opacity-75" : ""}`}
+              className={`${cardCls} notifications-section__button--5 admin-flex-row ${n.read ? "notifications-section__button--6" : ""}`}
             >
-              <span className={`edu-mt-1-5 edu-w-2-5 edu-h-2-5 edu-rounded-full edu-shrink-0 ${n.read ? "edu-bg-slate-200" : "edu-bg-3b82f6"}`} />
-              <span className="edu-flex-1 edu-min-w-0-179d12">
-                <span className="edu-block edu-font-bold edu-text-sm edu-text-1e293b edu-leading-snug">{n.title}</span>
-                {n.message && <span className="edu-block edu-text-13px edu-text-64748b edu-mt-0-5-f8e47d edu-leading-relaxed">{n.message}</span>}
-                <span className="edu-block edu-text-11px edu-text-slate-400 edu-mt-1-cc2c9a">{fmtDateTime(n.createdAt)}</span>
+              <span className={`notifications-section__text--7 admin-pill ${n.read ? "notifications-section__text--8 admin-bg-surface" : "notifications-section__text--9 admin-bg-surface"}`} />
+              <span className="notifications-section__text--10 admin-flex-grow admin-min-width-zero">
+                <span className="notifications-section__text--11">{n.title}</span>
+                {n.message && <span className="notifications-section__text--12">{n.message}</span>}
+                <span className="notifications-section__text--13">{fmtDateTime(n.createdAt)}</span>
               </span>
             </button>
           ))}

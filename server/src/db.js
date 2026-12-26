@@ -936,6 +936,10 @@ async function _runHeavyInit(database) {
     ["users", { username: 1 }, { unique: true }],
     ["users", { studentCode: 1 }, { unique: true, partialFilterExpression: { studentCode: { $type: "string" } } }],
     ["users", { name: 1 }],
+    ["users", { classId: 1, role: 1 }],
+    // Tiến độ game: đọc ở /auth/me, /api/home, hồ sơ — thiếu index là quét toàn collection.
+    ["userGameProgress", { userId: 1, gameId: 1 }],
+    ["userGameProgress", { userId: 1, lastPlayedAt: -1 }],
     ["messages", { conversationId: 1, createdAt: -1, id: -1 }],
     ["messages", { clientMessageId: 1 }, { unique: true, sparse: true }],
     ["chatReadStates", { conversationId: 1, playerId: 1 }, { unique: true }],

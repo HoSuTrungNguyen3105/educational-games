@@ -79,7 +79,7 @@ export default function DocumentUploadModal({
   const isDocx = fileExt === "docx";
 
   return (
-    <Modal onClose={onClose} wide contentClassName="edu-max-w-3xl edu-p-0 edu-overflow-hidden">
+    <Modal onClose={onClose} wide contentClassName="documents-document-upload-modal__modal">
       <div className="doc-upload">
         <div className="doc-upload-head">
           <div>
@@ -88,7 +88,7 @@ export default function DocumentUploadModal({
             <p>Hỗ trợ .docx, .pptx, .html, .json, .txt/.md · tối đa 25 MB</p>
           </div>
           <button type="button" className="doc-upload-close" onClick={onClose} aria-label="Đóng">
-            <X className="edu-w-5 edu-h-5" />
+            <X className="documents-document-upload-modal__x" />
           </button>
         </div>
 
@@ -107,23 +107,23 @@ export default function DocumentUploadModal({
               ref={inputRef}
               type="file"
               accept={ACCEPT}
-              className="edu-hidden"
+              className="documents-document-upload-modal__field"
               onChange={(e) => pickFile(e.target.files?.[0] || null)}
             />
             {file ? (
               <div className="doc-upload-file">
                 <span className="doc-upload-file-icon">
-                  {isPptx ? <Presentation className="edu-w-6 edu-h-6" /> : <FileText className="edu-w-6 edu-h-6" />}
+                  {isPptx ? <Presentation className="documents-document-upload-modal__presentation" /> : <FileText className="documents-document-upload-modal__file-text" />}
                 </span>
-                <div className="edu-min-w-0-179d12">
-                  <strong className="edu-block edu-truncate">{file.name}</strong>
+                <div className="documents-document-upload-modal__block admin-min-width-zero">
+                  <strong className="documents-document-upload-modal__emphasis">{file.name}</strong>
                   <span>{(file.size / 1024).toFixed(1)} KB · bấm để chọn file khác</span>
                 </div>
-                <Check className="edu-w-5 edu-h-5 edu-ml-auto edu-shrink-0" />
+                <Check className="documents-document-upload-modal__check" />
               </div>
             ) : (
               <div className="doc-upload-empty">
-                <UploadCloud className="edu-w-10 edu-h-10" />
+                <UploadCloud className="documents-document-upload-modal__upload-cloud" />
                 <strong>Kéo thả file vào đây</strong>
                 <span>hoặc bấm để chọn từ máy tính</span>
                 <small>Word · PowerPoint · HTML · JSON · văn bản</small>
@@ -165,15 +165,15 @@ export default function DocumentUploadModal({
 
           {error && (
             <div className="doc-upload-error" role="alert">
-              <CircleAlert className="edu-w-5 edu-h-5 edu-shrink-0" />
-              <span className="edu-whitespace-pre-line">{error}</span>
+              <CircleAlert className="documents-document-upload-modal__circle-alert" />
+              <span className="documents-document-upload-modal__text">{error}</span>
             </div>
           )}
 
           {result && (
             <div className="doc-upload-result">
               <div className="doc-upload-result-head">
-                <span className="doc-upload-result-icon"><Check className="edu-w-4 edu-h-4" /></span>
+                <span className="doc-upload-result-icon"><Check className="documents-document-upload-modal__check--2" /></span>
                 <div>
                   <strong>Phân tích thành công</strong>
                   <span>
@@ -208,18 +208,18 @@ export default function DocumentUploadModal({
 
         <div className="doc-upload-foot">
           <span className="doc-upload-foot-note">
-            <FileUp className="edu-w-4 edu-h-4" /> Nội dung được phân tích ngay trên trình duyệt.
+            <FileUp className="documents-document-upload-modal__file-up" /> Nội dung được phân tích ngay trên trình duyệt.
           </span>
-          <div className="edu-flex edu-items-center edu-gap-2">
+          <div className="documents-document-upload-modal__layout admin-flex-row">
             <button type="button" className="doc-upload-btn ghost" onClick={onClose}>Hủy</button>
             {!result ? (
               <button type="button" className="doc-upload-btn primary" onClick={parse} disabled={!file || parsing}>
-                {parsing ? <Loader2 className="edu-w-4 edu-h-4 edu-animate-spin" /> : <UploadCloud className="edu-w-4 edu-h-4" />}
+                {parsing ? <Loader2 className="documents-document-upload-modal__loader2" /> : <UploadCloud className="documents-document-upload-modal__upload-cloud--2" />}
                 {parsing ? "Đang phân tích…" : "Phân tích file"}
               </button>
             ) : (
               <button type="button" className="doc-upload-btn primary" onClick={create} disabled={!importName.trim()}>
-                <Check className="edu-w-4 edu-h-4" /> Tạo tài liệu
+                <Check className="documents-document-upload-modal__check--2" /> Tạo tài liệu
               </button>
             )}
           </div>

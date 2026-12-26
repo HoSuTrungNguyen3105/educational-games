@@ -42,80 +42,80 @@ function SlideView({ slide, ratio, theme }) {
     color: t.ink,
     fontFamily: font,
   };
-  const shell = "edu-border edu-border-d1d5db edu-shadow-0-1px-4px-rgba-0-0-0-12 edu-overflow-hidden edu-flex edu-flex-col edu-relative";
+  const shell = "documents-power-point-preview__shell admin-flat-shadow admin-flex-row admin-relative";
   if (!slide) {
     return (
-      <div style={style} className={`${shell} edu-items-center edu-justify-center edu-text-ink-40 edu-font-body`}>
+      <div style={style} className={`${shell} documents-power-point-preview__text admin-muted-text`}>
         Chưa có slide nào — thêm slide trong mã nguồn JSON.
       </div>
     );
   }
   const title = slide.title
-    ? <h2 style={{ color: t.accent, fontFamily: displayFont }} className="edu-text-30px edu-leading-tight edu-mb-4">{slide.title}</h2>
+    ? <h2 style={{ color: t.accent, fontFamily: displayFont }} className="documents-power-point-preview__section-title">{slide.title}</h2>
     : null;
   const bullets = (items, marker = t.accent2) => (
-    <ul className="edu-space-y-2 edu-font-body edu-text-20px edu-leading-relaxed" style={{ color: t.ink }}>
+    <ul className="documents-power-point-preview__list" style={{ color: t.ink }}>
       {(items || []).map((c, i) => (
-        <li key={i} className="edu-flex edu-gap-2-5">
-          <span className="edu-mt-10px edu-h-1-5 edu-w-1-5 edu-shrink-0" style={{ background: marker }} />
+        <li key={i} className="documents-power-point-preview__list-item admin-flex-row">
+          <span className="documents-power-point-preview__text--2" style={{ background: marker }} />
           <span>{c}</span>
         </li>
       ))}
     </ul>
   );
   const table = (rows) => (
-    <table className="edu-w-full edu-border-collapse edu-font-body edu-text-18px" style={{ color: t.ink }}>
+    <table className="documents-power-point-preview__table" style={{ color: t.ink }}>
       <tbody>
         {(rows || []).map((row, ri) => (
           <tr key={ri}>
             {row.map((c, ci) => ri === 0
-              ? <th key={ci} className="edu-px-3 edu-py-2 edu-text-left edu-font-semibold" style={{ border: `1px solid ${t.line}`, background: "#f3f4f6", color: t.ink }}>{c}</th>
-              : <td key={ci} className="edu-px-3 edu-py-2" style={{ border: `1px solid ${t.line}` }}>{c}</td>)}
+              ? <th key={ci} className="documents-power-point-preview__header-cell" style={{ border: `1px solid ${t.line}`, background: "#f3f4f6", color: t.ink }}>{c}</th>
+              : <td key={ci} className="documents-power-point-preview__cell" style={{ border: `1px solid ${t.line}` }}>{c}</td>)}
           </tr>
         ))}
       </tbody>
     </table>
   );
-  const accentBar = <span className="edu-absolute edu-left-0 edu-top-0 edu-h-1-5 edu-w-full" style={{ background: t.accent }} />;
+  const accentBar = <span className="documents-power-point-preview__text--3" style={{ background: t.accent }} />;
 
   switch (slide.type) {
     case "title":
       return (
-        <div style={{ ...style, background: t.heroBg, color: t.heroText }} className={`${shell} edu-justify-center edu-px-16`}>
-          <span className="edu-absolute edu-left-0 edu-top-0 edu-h-1-5 edu-w-full" style={{ background: t.accent2 }} />
-          <span className="edu-absolute edu-left-16 edu-top-12-8f1640 edu-text-13px edu-font-bold edu-tracking-0-16em edu-uppercase" style={{ color: t.heroText, opacity: 0.8 }}>
+        <div style={{ ...style, background: t.heroBg, color: t.heroText }} className={`${shell} documents-power-point-preview__block`}>
+          <span className="documents-power-point-preview__text--3" style={{ background: t.accent2 }} />
+          <span className="documents-power-point-preview__text--4" style={{ color: t.heroText, opacity: 0.8 }}>
             EduPlay · Bài giảng
           </span>
-          <h1 className="edu-relative edu-text-44px edu-leading-tight edu-font-bold" style={{ color: t.heroText, fontFamily: displayFont }}>{slide.title}</h1>
-          {slide.subtitle ? <p className="edu-relative edu-text-22px edu-mt-4" style={{ color: t.heroText, opacity: 0.82 }}>{slide.subtitle}</p> : null}
-          <span className="edu-absolute edu-right-16-0a0fcd edu-bottom-10 edu-h-1 edu-w-24" style={{ background: t.accent2 }} />
+          <h1 className="documents-power-point-preview__title admin-relative" style={{ color: t.heroText, fontFamily: displayFont }}>{slide.title}</h1>
+          {slide.subtitle ? <p className="documents-power-point-preview__text--5 admin-relative" style={{ color: t.heroText, opacity: 0.82 }}>{slide.subtitle}</p> : null}
+          <span className="documents-power-point-preview__text--6" style={{ background: t.accent2 }} />
         </div>
       );
     case "image":
       return (
-        <div style={style} className={`${shell} edu-px-12 edu-py-9`}>
+        <div style={style} className={`${shell} documents-power-point-preview__block--2`}>
           {accentBar}
           {title}
           {slide.src
-            ? <img src={slide.src} alt={slide.alt || ""} className="edu-max-h-62 edu-max-w-full edu-object-contain edu-mx-auto edu-border" style={{ borderColor: t.line }} />
-            : <div className="edu-flex-1 edu-grid edu-place-items-center edu-text-ink-40 edu-font-body">Slide hình ảnh chưa có đường dẫn ảnh (src)</div>}
-          {slide.caption ? <p className="edu-font-body edu-text-center edu-mt-3 edu-text-15px" style={{ color: t.muted }}>{slide.caption}</p> : null}
+            ? <img src={slide.src} alt={slide.alt || ""} className="documents-power-point-preview__image" style={{ borderColor: t.line }} />
+            : <div className="documents-power-point-preview__grid admin-muted-text admin-flex-grow">Slide hình ảnh chưa có đường dẫn ảnh (src)</div>}
+          {slide.caption ? <p className="documents-power-point-preview__text--7" style={{ color: t.muted }}>{slide.caption}</p> : null}
         </div>
       );
     case "two-column":
       return (
-        <div style={style} className={`${shell} edu-px-12 edu-py-9`}>
+        <div style={style} className={`${shell} documents-power-point-preview__block--2`}>
           {accentBar}
           {title}
-          <div className="edu-grid edu-grid-cols-2 edu-gap-8 edu-flex-1">
-            <div className="edu-p-4" style={{ background: "#f8fafc", borderTop: `3px solid ${t.accent}` }}>{bullets(slide.left, t.accent)}</div>
-            <div className="edu-p-4" style={{ background: "#f8fafc", borderTop: `3px solid ${t.accent2}` }}>{bullets(slide.right, t.accent2)}</div>
+          <div className="documents-power-point-preview__grid--2 admin-flex-grow">
+            <div className="documents-power-point-preview__block--3" style={{ background: "#f8fafc", borderTop: `3px solid ${t.accent}` }}>{bullets(slide.left, t.accent)}</div>
+            <div className="documents-power-point-preview__block--3" style={{ background: "#f8fafc", borderTop: `3px solid ${t.accent2}` }}>{bullets(slide.right, t.accent2)}</div>
           </div>
         </div>
       );
     case "table":
       return (
-        <div style={style} className={`${shell} edu-px-12 edu-py-9`}>
+        <div style={style} className={`${shell} documents-power-point-preview__block--2`}>
           {accentBar}
           {title}
           {table(slide.rows)}
@@ -123,15 +123,15 @@ function SlideView({ slide, ratio, theme }) {
       );
     case "summary":
       return (
-        <div style={{ ...style, background: t.soft }} className={`${shell} edu-px-12 edu-py-9`}>
-          <span className="edu-absolute edu-left-0 edu-top-0 edu-h-full edu-w-1-5" style={{ background: t.accent }} />
+        <div style={{ ...style, background: t.soft }} className={`${shell} documents-power-point-preview__block--2`}>
+          <span className="documents-power-point-preview__text--8" style={{ background: t.accent }} />
           {title}
           {bullets(slide.content, t.accent)}
         </div>
       );
     default:
       return (
-        <div style={style} className={`${shell} edu-px-12 edu-py-9`}>
+        <div style={style} className={`${shell} documents-power-point-preview__block--2`}>
           {accentBar}
           {title}
           {bullets(slide.content)}
@@ -140,7 +140,7 @@ function SlideView({ slide, ratio, theme }) {
   }
 }
 
-const opBtn = "edu-flex edu-items-center edu-gap-1 edu-px-2-5 edu-py-1-5 edu-rounded-full edu-text-xs edu-font-semibold edu-border edu-border-ink-15 edu-bg-white edu-hover-bg-ink-5 edu-disabled-opacity-30 edu-disabled-hover-bg-white";
+const opBtn = "documents-power-point-preview__op-button admin-flex-row admin-bg-surface admin-pill";
 
 export default function PowerPointPreview({
   model, bodyHtml, cssText = "", zoom = 1, ratio, onRatioChange,
@@ -190,12 +190,12 @@ export default function PowerPointPreview({
   if (!model) {
     const srcDoc = buildSlidesScrollSrcDoc({ bodyHtml: bodyHtml || "", cssText });
     return (
-      <div className="edu-h-full edu-flex edu-flex-col">
-        <p className="edu-px-4 edu-py-2 edu-text-xs edu-font-body edu-text-ink-60 edu-bg-paper2 edu-border-b edu-border-ink-10">
+      <div className="documents-power-point-preview__layout admin-flex-row">
+        <p className="documents-power-point-preview__text--9 admin-muted-text admin-panel-surface admin-bg-surface">
           Chế độ HTML: xem trước dạng tài liệu cuộn. Xem theo từng slide và thao tác slide
           bằng nút (thêm/nhân bản/xoá/sắp xếp) áp dụng ở chế độ JSON.
         </p>
-        <div ref={htmlScrollRef} className="edu-flex-1 edu-overflow-auto edu-bg-ece7db edu-p-4">
+        <div ref={htmlScrollRef} className="documents-power-point-preview__panel admin-flex-grow admin-bg-surface">
           <SandboxFrame ref={htmlFrameRef} srcDoc={srcDoc} width={920} minHeight={560} zoom={zoom} />
         </div>
       </div>
@@ -209,13 +209,13 @@ export default function PowerPointPreview({
   const stageH = SLIDE_W * (ratio === "4:3" ? 3 / 4 : 9 / 16);
   const thumbScale = 168 / SLIDE_W;
 
-  const segBtn = (active) => `edu-px-3 edu-py-1 edu-rounded-full edu-text-xs edu-font-body edu-font-semibold edu-transition ${active ? "edu-bg-white edu-text-ink edu-shadow" : "edu-text-ink-50 edu-hover-text-ink"}`;
+  const segBtn = (active) => `documents-power-point-preview__seg-button admin-pill ${active ? "documents-power-point-preview__seg-button--2 admin-flat-shadow admin-bg-surface" : "documents-power-point-preview__seg-button--3 admin-muted-text"}`;
 
   return (
-    <div className="edu-h-full edu-flex edu-flex-col edu-bg-ece7db">
-      <div className="edu-flex edu-items-center edu-gap-2 edu-px-3 edu-py-1-5 edu-bg-paper2 edu-border-b edu-border-ink-10">
-        <span className="edu-font-body edu-text-xs edu-font-semibold edu-text-ink-60">Kiểu xem:</span>
-        <div className="edu-flex edu-gap-1 edu-p-0-5 edu-rounded-full edu-bg-ink-5" role="tablist" aria-label="Chế độ xem trước slide">
+    <div className="documents-power-point-preview__layout--2 admin-flex-row admin-bg-surface">
+      <div className="documents-power-point-preview__layout--3 admin-panel-surface admin-flex-row admin-bg-surface">
+        <span className="documents-power-point-preview__text--10 admin-muted-text">Kiểu xem:</span>
+        <div className="documents-power-point-preview__layout--4 admin-flex-row admin-bg-surface admin-accent-surface admin-pill" role="tablist" aria-label="Chế độ xem trước slide">
           <button type="button" role="tab" aria-selected={viewMode === "single"}
             className={segBtn(viewMode === "single")} onClick={() => setViewMode("single")}>
             Từng slide
@@ -226,15 +226,15 @@ export default function PowerPointPreview({
           </button>
         </div>
       </div>
-      <div ref={stageRef} className="edu-flex-1 edu-overflow-auto edu-p-4">
+      <div ref={stageRef} className="documents-power-point-preview__block--4 admin-flex-grow">
         {viewMode === "scroll" ? (
-          <div className="edu-flex edu-flex-col edu-items-center edu-gap-7 edu-pt-6">
+          <div className="documents-power-point-preview__layout--5 admin-flex-row">
             {slides.length ? slides.map((s, i) => (
               <div key={i}
                 ref={(el) => { slideRefs.current[i] = el; }}
                 onClick={() => setIndex(i)}
                 title={`Slide ${i + 1}: ${s.title || s.type}`}
-                className={`edu-relative edu-shrink-0 edu-cursor-pointer ${slidePulse && i === safeIndex ? "docstudio-slide-stage is-reveal-pulse" : ""}`}
+                className={`documents-power-point-preview__block--5 admin-relative ${slidePulse && i === safeIndex ? "docstudio-slide-stage is-reveal-pulse" : ""}`}
                 style={{
                   width: Math.round(SLIDE_W * effZoom), height: Math.round(stageH * effZoom),
                   boxShadow: i === safeIndex ? `0 0 0 3px ${theme?.accent || "#2563eb"}` : "0 0 0 3px transparent",
@@ -243,7 +243,7 @@ export default function PowerPointPreview({
                 <div style={{ transform: `scale(${effZoom})`, transformOrigin: "top left", width: SLIDE_W, pointerEvents: "none" }}>
                   <SlideView slide={s} ratio={ratio} theme={theme} />
                 </div>
-                <span className="edu-absolute edu-top-6 edu-left-0 edu-font-body edu-text-xs edu-font-semibold edu-text-ink-50">Slide {i + 1}</span>
+                <span className="documents-power-point-preview__text--11 admin-muted-text">Slide {i + 1}</span>
               </div>
             )) : (
               <div style={{ width: Math.round(SLIDE_W * effZoom), height: Math.round(stageH * effZoom) }}>
@@ -254,54 +254,54 @@ export default function PowerPointPreview({
             )}
           </div>
         ) : (
-          <div className={`edu-mx-auto docstudio-slide-stage ${slidePulse ? "is-reveal-pulse" : ""}`} style={{ width: Math.round(SLIDE_W * effZoom), height: Math.round(stageH * effZoom) }}>
+          <div className={`documents-power-point-preview__block--6 docstudio-slide-stage ${slidePulse ? "is-reveal-pulse" : ""}`} style={{ width: Math.round(SLIDE_W * effZoom), height: Math.round(stageH * effZoom) }}>
             <div style={{ transform: `scale(${effZoom})`, transformOrigin: "top left", width: SLIDE_W }}>
               <SlideView slide={slide} ratio={ratio} theme={theme} />
             </div>
           </div>
         )}
       </div>
-      <div className="edu-border-t edu-border-ink-10 edu-bg-paper2 edu-px-3 edu-py-2 edu-flex edu-flex-col edu-gap-2">
+      <div className="documents-power-point-preview__layout--6 admin-panel-surface admin-flex-row admin-bg-surface">
         {editable && (
-          <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-1-5" aria-label="Thao tác slide">
-            <span className="edu-font-body edu-text-xs edu-font-semibold edu-text-ink-60 edu-mr-0-5">Slide hiện tại:</span>
+          <div className="documents-power-point-preview__layout--7 admin-flex-row" aria-label="Thao tác slide">
+            <span className="documents-power-point-preview__text--12 admin-muted-text">Slide hiện tại:</span>
             <select value={newSlideType} onChange={(e) => setNewSlideType(e.target.value)}
-              className="note-card edu-px-2 edu-py-1-5 edu-text-xs edu-border-ink-10 edu-bg-white edu-font-body" aria-label="Loại slide mới">
+              className="documents-power-point-preview__select admin-bg-surface note-card" aria-label="Loại slide mới">
               {SLIDE_TYPE_OPTIONS.map((o) => <option key={o.type} value={o.type}>{o.label}</option>)}
             </select>
             <button type="button" className={opBtn} onClick={() => onSlideOp?.("add", newSlideType)}>
-              <Plus className="edu-w-3-5 edu-h-3-5" /> Thêm slide
+              <Plus className="documents-power-point-preview__plus" /> Thêm slide
             </button>
             <button type="button" className={opBtn} disabled={!slides.length}
               onClick={() => onSlideOp?.("duplicate")} title="Nhân bản slide hiện tại">
-              <Copy className="edu-w-3-5 edu-h-3-5" /> Nhân bản
+              <Copy className="documents-power-point-preview__copy" /> Nhân bản
             </button>
             <button type="button" className={opBtn} disabled={safeIndex <= 0}
               onClick={() => onSlideOp?.("move", -1)} title="Di chuyển slide lên trước">
-              <ArrowUp className="edu-w-3-5 edu-h-3-5" /> Lên
+              <ArrowUp className="documents-power-point-preview__arrow-up" /> Lên
             </button>
             <button type="button" className={opBtn} disabled={safeIndex >= slides.length - 1}
               onClick={() => onSlideOp?.("move", 1)} title="Di chuyển slide xuống sau">
-              <ArrowDown className="edu-w-3-5 edu-h-3-5" /> Xuống
+              <ArrowDown className="documents-power-point-preview__arrow-down" /> Xuống
             </button>
-            <button type="button" className={`${opBtn} edu-text-red-700 edu-border-red-200 edu-hover-bg-red-50 edu-disabled-hover-bg-white`}
+            <button type="button" className={`${opBtn} documents-power-point-preview__button admin-border-danger`}
               disabled={slides.length <= 1} onClick={() => onSlideOp?.("delete")}
               title={slides.length <= 1 ? "Không xoá được slide cuối cùng" : "Xoá slide hiện tại"}>
-              <Trash2 className="edu-w-3-5 edu-h-3-5" /> Xoá slide
+              <Trash2 className="documents-power-point-preview__trash2" /> Xoá slide
             </button>
           </div>
         )}
-        <div className="edu-flex edu-items-center edu-gap-3">
+        <div className="documents-power-point-preview__layout--8 admin-flex-row">
           <button type="button" aria-label="Slide trước" disabled={safeIndex <= 0}
             onClick={() => setIndex(Math.max(0, safeIndex - 1))}
-            className="edu-p-1-5 edu-rounded-full edu-hover-bg-ink-5 edu-disabled-opacity-30"><ChevronLeft className="edu-w-5 edu-h-5" /></button>
-          <span className="edu-font-body edu-text-sm edu-text-ink-70 edu-whitespace-nowrap">
+            className="documents-power-point-preview__button--2 admin-pill"><ChevronLeft className="documents-power-point-preview__chevron-left" /></button>
+          <span className="documents-power-point-preview__text--13 admin-muted-text">
             {slides.length ? `Slide ${safeIndex + 1} / ${slides.length}` : "0 slide"}
           </span>
           <button type="button" aria-label="Slide sau" disabled={safeIndex >= slides.length - 1}
             onClick={() => setIndex(Math.min(slides.length - 1, safeIndex + 1))}
-            className="edu-p-1-5 edu-rounded-full edu-hover-bg-ink-5 edu-disabled-opacity-30"><ChevronRight className="edu-w-5 edu-h-5" /></button>
-          <div className="edu-flex edu-gap-2 edu-overflow-x-auto edu-py-1 edu-flex-1">
+            className="documents-power-point-preview__button--2 admin-pill"><ChevronRight className="documents-power-point-preview__chevron-right" /></button>
+          <div className="documents-power-point-preview__layout--9 admin-flex-row admin-flex-grow">
             {slides.map((s, i) => (
               <button key={i} type="button" onClick={() => setIndex(i)}
                 title={editable ? `Slide ${i + 1}: ${s.title || s.type} — kéo thả để sắp xếp lại` : `Slide ${i + 1}: ${s.title || s.type}`}
@@ -320,7 +320,7 @@ export default function PowerPointPreview({
                   if (Number.isInteger(from) && from !== i) onSlideOp?.("moveTo", i, from);
                 } : undefined}
                 onDragEnd={editable ? () => setDragOverIndex(null) : undefined}
-                className={`edu-relative edu-shrink-0 edu-overflow-hidden edu-rounded ${i === safeIndex ? "edu-opacity-100" : "edu-opacity-70 edu-hover-opacity-100"} ${editable ? "edu-cursor-grab edu-active-cursor-grabbing" : ""}`}
+                className={`documents-power-point-preview__button--3 admin-relative ${i === safeIndex ? "documents-power-point-preview__button--4" : "documents-power-point-preview__button--5"} ${editable ? "documents-power-point-preview__button--6" : ""}`}
                 style={{
                   width: 168, height: Math.round(168 * (ratio === "4:3" ? 3 / 4 : 9 / 16)),
                   boxShadow: dragOverIndex === i && i !== safeIndex
@@ -334,7 +334,7 @@ export default function PowerPointPreview({
             ))}
           </div>
           <select value={ratio} onChange={(e) => onRatioChange?.(e.target.value)}
-            className="note-card edu-px-2 edu-py-1-5 edu-text-sm edu-border-ink-10 edu-bg-white edu-font-body" aria-label="Tỷ lệ slide">
+            className="documents-power-point-preview__select--2 admin-bg-surface note-card" aria-label="Tỷ lệ slide">
             <option value="16:9">16:9</option>
             <option value="4:3">4:3</option>
           </select>

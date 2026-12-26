@@ -11,7 +11,7 @@ import { AVATAR_COLORS, GENDER_BADGE, GENDER_LABEL, ROLE_BY_ID, initialsOf } fro
 export function GenderBadge({ gender }) {
   if (!gender || !GENDER_BADGE[gender]) return null;
   return (
-    <span className={`edu-shrink-0 edu-text-10px edu-font-bold edu-rounded-full edu-border edu-px-2 edu-py-0-5 ${GENDER_BADGE[gender]}`}>
+    <span className={`class-tools-shared__text admin-pill ${GENDER_BADGE[gender]}`}>
       {GENDER_LABEL[gender]}
     </span>
   );
@@ -24,7 +24,7 @@ export function InitialAvatar({ name, size = 32 }) {
   const color = AVATAR_COLORS[hash % AVATAR_COLORS.length];
   return (
     <span
-      className="edu-shrink-0 edu-grid edu-place-items-center edu-rounded-full edu-font-display edu-font-bold"
+      className="class-tools-shared__text--2 admin-pill"
       style={{ width: size, height: size, background: color.bg, color: color.text, fontSize: Math.round(size * 0.38) }}
       aria-hidden="true"
     >
@@ -36,9 +36,9 @@ export function InitialAvatar({ name, size = 32 }) {
 /** Tên kèm sao vàng nếu là học sinh "đặc biệt". */
 export function StudentName({ student, className = "" }) {
   return (
-    <span className={`edu-inline-flex edu-items-center edu-gap-1 edu-min-w-0-179d12 ${className}`}>
-      <span className="edu-truncate">{student.name}</span>
-      {student.star && <Star className="edu-w-3-5 edu-h-3-5 edu-shrink-0 edu-fill-amber-400 edu-text-amber-500" />}
+    <span className={`class-tools-shared__text--3 admin-min-width-zero ${className}`}>
+      <span className="class-tools-shared__text--4">{student.name}</span>
+      {student.star && <Star className="class-tools-shared__star" />}
     </span>
   );
 }
@@ -47,7 +47,7 @@ export function RoleBadge({ roleId }) {
   const role = ROLE_BY_ID[roleId];
   if (!role) return null;
   return (
-    <span className={`edu-shrink-0 edu-text-10px edu-font-bold edu-rounded-full edu-border edu-px-2 edu-py-0-5 ${role.badge}`}>
+    <span className={`class-tools-shared__text admin-pill ${role.badge}`}>
       {role.label}
     </span>
   );
@@ -58,9 +58,9 @@ export function ClassPicker({ roster, className = "" }) {
   const { classes, activeClass } = roster;
   if (!activeClass) return null;
   return (
-    <div className={`edu-flex edu-min-w-0-179d12 edu-max-w-full edu-flex-wrap edu-items-center edu-gap-2 ${className}`}>
-      <span className="edu-text-sm edu-font-semibold edu-text-ink-60 edu-shrink-0">Lớp:</span>
-      <div className="edu-w-44 edu-max-w-full edu-min-w-0-179d12 edu-sm-w-auto edu-sm-min-w-52">
+    <div className={`class-tools-shared__layout admin-flex-row admin-min-width-zero ${className}`}>
+      <span className="class-tools-shared__text--5 admin-muted-text">Lớp:</span>
+      <div className="class-tools-shared__block admin-min-width-zero">
         <Select
           value={activeClass.id}
           onChange={(id) => roster.setActiveClass(id)}

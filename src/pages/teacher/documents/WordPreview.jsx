@@ -38,7 +38,7 @@ export default function WordPreview({ bodyHtml, cssText = "", zoom = 1, reveal =
   useFrameReveal(scrollRef, frameRef, reveal);
   useFramePlacer(frameRef, { active: placing, snippetHtml: placeSnippetHtml, onPlace });
   return (
-    <div ref={boxRef} className="edu-min-h-full edu-w-full edu-bg-cfc9bb edu-p-3">
+    <div ref={boxRef} className="documents-word-preview__panel admin-bg-surface">
       <SandboxFrame ref={frameRef} srcDoc={srcDoc} width={PAGE_W} minHeight={1123} zoom={effectiveZoom} />
     </div>
   );

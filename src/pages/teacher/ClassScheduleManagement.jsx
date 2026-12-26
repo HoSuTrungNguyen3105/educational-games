@@ -75,12 +75,12 @@ function EntryFormModal({ initial, className, busy, error, onClose, onSave }) {
   return (
     <Modal onClose={onClose}>
       <form onSubmit={submit}>
-        <h3 className="edu-font-display edu-text-lg edu-text-ink edu-mb-1">{initial.id ? "Sửa buổi học" : "Thêm buổi học"}</h3>
-        <p className="edu-text-xs edu-text-8a7c63 edu-mb-4">
+        <h3 className="class-schedule__subsection-title">{initial.id ? "Sửa buổi học" : "Thêm buổi học"}</h3>
+        <p className="class-schedule__text admin-muted-text">
           Buổi học sẽ hiện trong lịch tuần của mọi học sinh lớp <b>{className || "này"}</b>.
         </p>
 
-        <div className="edu-space-y-3">
+        <div className="class-schedule__block">
           <Input
             id="schedule-title"
             label="Tiêu đề *"
@@ -90,7 +90,7 @@ function EntryFormModal({ initial, className, busy, error, onClose, onSave }) {
             required
           />
 
-          <div className="edu-grid edu-grid-cols-1 edu-gap-3 edu-sm-grid-cols-2">
+          <div className="class-schedule__grid">
             <Select
               id="schedule-subject"
               label="Môn học"
@@ -109,7 +109,7 @@ function EntryFormModal({ initial, className, busy, error, onClose, onSave }) {
             />
           </div>
 
-          <div className="edu-grid edu-grid-cols-1 edu-gap-3 edu-sm-grid-cols-2">
+          <div className="class-schedule__grid">
             <Input
               id="schedule-start"
               label="Bắt đầu *"
@@ -139,16 +139,16 @@ function EntryFormModal({ initial, className, busy, error, onClose, onSave }) {
           />
 
           {error && (
-            <p className="edu-px-3 edu-py-2 edu-rounded-xl edu-bg-red-50 edu-border edu-border-red-200 edu-text-red-600 edu-text-xs edu-font-semibold">
+            <p className="class-schedule__badge admin-border-danger admin-bg-surface admin-accent-surface">
               {error}
             </p>
           )}
 
-          <div className="edu-flex edu-gap-2 edu-pt-1">
-            <GhostButton type="button" onClick={onClose} className="edu-min-w-0-179d12 edu-flex-1 edu-imp-py-2-5 edu-imp-text-sm">
+          <div className="class-schedule__layout admin-flex-row">
+            <GhostButton type="button" onClick={onClose} className="class-schedule__ghost-button admin-flex-grow admin-min-width-zero">
               Hủy
             </GhostButton>
-            <PrimaryButton type="submit" disabled={busy} className="edu-min-w-0-179d12 edu-flex-1 edu-imp-py-2-5 edu-imp-text-sm">
+            <PrimaryButton type="submit" disabled={busy} className="class-schedule__primary-button admin-flex-grow admin-min-width-zero">
               {busy ? "Đang lưu..." : "Lưu buổi học"}
             </PrimaryButton>
           </div>
@@ -297,7 +297,7 @@ export default function ClassScheduleManagement({ showToast }) {
   }
 
   return (
-    <div className="edu-space-y-4">
+    <div className="class-schedule__block--2">
       <ConfirmModal {...confirmProps} />
 
       <ManagementHeader
@@ -307,15 +307,15 @@ export default function ClassScheduleManagement({ showToast }) {
         <PrimaryButton
           onClick={() => { setFormError(""); setFormState({ ...EMPTY_FORM }); }}
           disabled={!classId}
-          className="edu-imp-bg-gold edu-hover-imp-bg-gold-80 edu-imp-px-4 edu-imp-py-2 edu-imp-text-sm"
+          className="class-schedule__primary-button--2"
         >
-          <span className="edu-flex edu-items-center edu-gap-1-5"><Plus className="edu-w-4 edu-h-4" /> Thêm buổi học</span>
+          <span className="class-schedule__text--2 admin-flex-row"><Plus className="class-schedule__plus" /> Thêm buổi học</span>
         </PrimaryButton>
       </ManagementHeader>
 
-      <section className="note-card edu-p-3 edu-sm-p-4">
-        <div className="edu-flex edu-flex-col edu-gap-3 edu-sm-flex-row edu-sm-items-end edu-sm-justify-between">
-          <div className="edu-w-full edu-sm-w-72">
+      <section className="class-schedule__section note-card">
+        <div className="class-schedule__layout--2 admin-flex-row">
+          <div className="class-schedule__block--3">
             <Select
               id="schedule-class"
               label="Lớp đang xếp lịch"
@@ -326,7 +326,7 @@ export default function ClassScheduleManagement({ showToast }) {
               full
             />
           </div>
-          <p className="edu-text-xs edu-text-8a7c63 edu-sm-max-w-md edu-sm-text-right">
+          <p className="class-schedule__text--3 admin-muted-text">
             Các buổi học được sắp xếp tự động theo giờ bắt đầu. Chọn nhiều buổi để xóa nhanh.
           </p>
         </div>
@@ -358,7 +358,7 @@ export default function ClassScheduleManagement({ showToast }) {
       {!loading && !error && classes.length === 0 && (
         <div className="note-card">
           <EmptyState
-            icon={<CalendarDays className="edu-w-10 edu-h-10 edu-text-8a7c63" />}
+            icon={<CalendarDays className="class-schedule__empty-state admin-muted-text" />}
             title="Chưa có lớp học nào"
             subtitle="Tạo lớp ở mục Lớp học trước, rồi quay lại đây để xếp lịch tuần cho lớp."
           />
@@ -368,7 +368,7 @@ export default function ClassScheduleManagement({ showToast }) {
       {!loading && !error && classes.length > 0 && classEntries.length === 0 && (
         <div className="note-card">
           <EmptyState
-            icon={<CalendarDays className="edu-w-10 edu-h-10 edu-text-8a7c63" />}
+            icon={<CalendarDays className="class-schedule__empty-state admin-muted-text" />}
             title="Lớp này chưa có buổi học nào"
             subtitle={'Bấm "Thêm buổi học" để xếp buổi đầu tiên — học sinh trong lớp sẽ thấy ngay trong lịch tuần của mình.'}
           />
@@ -376,7 +376,7 @@ export default function ClassScheduleManagement({ showToast }) {
       )}
 
       {!loading && !error && classEntries.length > 0 && (
-        <div className="edu-space-y-3">
+        <div className="class-schedule__block">
           <BulkDeleteBar
             count={sel.count}
             itemLabel="buổi học"
@@ -385,9 +385,9 @@ export default function ClassScheduleManagement({ showToast }) {
             onClear={sel.clear}
           />
 
-          <div className="edu-flex edu-flex-wrap edu-items-center edu-justify-between edu-gap-2">
+          <div className="class-schedule__layout--3 admin-flex-row">
             {editableEntries.length > 0 ? (
-              <label className="edu-flex edu-cursor-pointer edu-items-center edu-gap-2 edu-text-sm edu-font-body edu-text-ink-70">
+              <label className="class-schedule__label admin-muted-text admin-flex-row">
                 <Checkbox
                   checked={sel.allSelected(editableIds)}
                   onChange={() => sel.toggleAll(editableIds)}
@@ -395,13 +395,13 @@ export default function ClassScheduleManagement({ showToast }) {
                 Chọn tất cả buổi học có thể sửa ({editableEntries.length})
               </label>
             ) : <span />}
-            <p className="edu-text-xs edu-text-8a7c63">
+            <p className="class-schedule__text--4 admin-muted-text">
               Lịch lớp {selectedClass?.name || ""} — sắp xếp theo giờ bắt đầu
             </p>
           </div>
 
           <div
-            className="edu-grid edu-grid-cols-1 edu-gap-3 edu-md-grid-cols-2 edu-xl-grid-cols-7"
+            className="class-schedule__grid--2"
             role="list"
             aria-label="Lịch học theo ngày trong tuần"
           >
@@ -412,36 +412,36 @@ export default function ClassScheduleManagement({ showToast }) {
                 <div
                   key={w.d}
                   role="listitem"
-                  className={`note-card edu-flex edu-min-h-150px edu-min-w-0-179d12 edu-flex-col edu-overflow-hidden${isToday ? " edu-ring-1" : ""}`}
+                  className={`class-schedule__layout--4 admin-flex-row admin-min-width-zero note-card${isToday ? " class-schedule__block--4" : ""}`}
                   style={isToday ? {
                     borderColor: "var(--edu-blue)",
                     "--tw-ring-color": "var(--edu-blue)",
                   } : undefined}
                 >
-                  <div className="edu-flex edu-items-center edu-justify-between edu-gap-2 edu-border-b edu-border-ink-10 edu-bg-ink-5 edu-px-3 edu-py-2">
-                    <span className="edu-flex edu-min-w-0-179d12 edu-items-center edu-gap-1-5 edu-text-xs edu-font-semibold edu-text-ink">
-                      <span className="edu-truncate">{w.label}</span>
+                  <div className="class-schedule__layout--5 admin-flex-row admin-bg-surface admin-accent-surface">
+                    <span className="class-schedule__text--5 admin-flex-row admin-min-width-zero">
+                      <span className="class-schedule__text--6">{w.label}</span>
                       {isToday && (
                         <span
-                          className="edu-shrink-0 edu-rounded-full edu-px-1-5 edu-py-0-5 edu-text-10px edu-font-semibold"
+                          className="class-schedule__text--7 admin-pill"
                           style={{ background: "rgba(34, 113, 177, 0.12)", color: "var(--edu-blue)" }}
                         >
                           Hôm nay
                         </span>
                       )}
                     </span>
-                    <span className="edu-shrink-0 edu-text-11px edu-text-ink-50">
+                    <span className="class-schedule__text--8 admin-muted-text">
                       {dayEntries.length > 0 ? `${dayEntries.length} buổi` : "Trống"}
                     </span>
                   </div>
 
-                  <div className="edu-flex edu-flex-1 edu-flex-col edu-gap-2 edu-p-2-5">
+                  <div className="class-schedule__layout--6 admin-flex-row admin-flex-grow">
                     {dayEntries.map((entry) => (
-                      <article key={entry.id} className="edu-min-w-0-179d12 edu-rounded-xl edu-border edu-border-ink-10 edu-bg-paper edu-p-2-5">
-                        <div className="edu-flex edu-items-start edu-justify-between edu-gap-2">
-                          <p className="edu-flex edu-min-w-0-179d12 edu-items-center edu-gap-1 edu-text-11px edu-font-semibold edu-text-ink-60">
-                            <Clock className="edu-h-3 edu-w-3 edu-shrink-0" />
-                            <span className="edu-truncate">{entry.startTime}–{entry.endTime}</span>
+                      <article key={entry.id} className="class-schedule__card admin-paper-surface admin-min-width-zero admin-bg-surface">
+                        <div className="class-schedule__layout--7 admin-flex-row">
+                          <p className="class-schedule__text--9 admin-muted-text admin-flex-row admin-min-width-zero">
+                            <Clock className="class-schedule__clock" />
+                            <span className="class-schedule__text--6">{entry.startTime}–{entry.endTime}</span>
                           </p>
                           {entry.canEdit && (
                             <Checkbox
@@ -451,32 +451,32 @@ export default function ClassScheduleManagement({ showToast }) {
                           )}
                         </div>
 
-                        <p className="edu-mt-1-5 edu-break-words edu-text-xs edu-font-semibold edu-leading-snug edu-text-ink">{entry.title}</p>
+                        <p className="class-schedule__text--10">{entry.title}</p>
                         {entry.subject && (
-                          <p className="edu-mt-1-cc2c9a edu-break-words edu-text-11px edu-text-ink-60">{entry.subject}</p>
+                          <p className="class-schedule__text--11 admin-muted-text">{entry.subject}</p>
                         )}
                         {entry.note && (
-                          <p className="edu-mt-1-cc2c9a edu-flex edu-items-start edu-gap-1 edu-break-words edu-text-11px edu-leading-snug edu-text-ink-60">
-                            <StickyNote className="edu-mt-0-5-f8e47d edu-h-3 edu-w-3 edu-shrink-0" />
-                            <span className="edu-min-w-0-179d12">{entry.note}</span>
+                          <p className="class-schedule__text--12 admin-muted-text admin-flex-row">
+                            <StickyNote className="class-schedule__sticky-note" />
+                            <span className="class-schedule__text--13 admin-min-width-zero">{entry.note}</span>
                           </p>
                         )}
 
                         {entry.canEdit && (
-                          <div className="edu-mt-2-2c9310 edu-flex edu-flex-wrap edu-gap-1-5">
+                          <div className="class-schedule__layout--8 admin-flex-row">
                             <button
                               type="button"
                               onClick={() => openEdit(entry)}
-                              className="edu-inline-flex edu-flex-1 edu-items-center edu-justify-center edu-gap-1 edu-rounded-lg edu-border edu-border-ink-15 edu-bg-paper2 edu-px-2 edu-py-1 edu-text-11px edu-font-semibold edu-text-ink edu-hover-bg-ink-5 edu-transition"
+                              className="class-schedule__button admin-panel-surface admin-flex-grow admin-bg-surface"
                             >
-                              <Pencil className="edu-h-3 edu-w-3" /> Sửa
+                              <Pencil className="class-schedule__pencil" /> Sửa
                             </button>
                             <button
                               type="button"
                               onClick={() => handleDelete(entry)}
-                              className="edu-inline-flex edu-flex-1 edu-items-center edu-justify-center edu-gap-1 edu-rounded-lg edu-border edu-border-red-200 edu-bg-paper2 edu-px-2 edu-py-1 edu-text-11px edu-font-semibold edu-text-red-600 edu-hover-bg-red-500-10 edu-transition"
+                              className="class-schedule__button--2 admin-border-danger admin-panel-surface admin-flex-grow admin-bg-surface"
                             >
-                              <Trash2 className="edu-h-3 edu-w-3" /> Xóa
+                              <Trash2 className="class-schedule__trash2" /> Xóa
                             </button>
                           </div>
                         )}
@@ -484,7 +484,7 @@ export default function ClassScheduleManagement({ showToast }) {
                     ))}
 
                     {dayEntries.length === 0 && (
-                      <div className="edu-flex edu-flex-1 edu-items-center edu-justify-center edu-rounded-lg edu-border edu-border-dashed edu-border-ink-10 edu-px-2 edu-py-4 edu-text-center edu-text-11px edu-text-ink-40">
+                      <div className="class-schedule__layout--9 admin-muted-text admin-flex-row admin-flex-grow">
                         Chưa có buổi học
                       </div>
                     )}

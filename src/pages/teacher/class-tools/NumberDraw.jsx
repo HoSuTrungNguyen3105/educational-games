@@ -263,13 +263,13 @@ export default function NumberDraw() {
   // ---------- phần hiển thị kết quả (dùng chung cho thường & trình chiếu) ----------
   const Result = ({ big }) => {
     const nums = current;
-    const numCls = big ? "edu-text-clamp-5rem-22vw-16rem edu-leading-none" : "edu-text-5xl";
-    const chipNum = big ? "edu-text-clamp-2-5rem-8vw-6rem" : "edu-text-2xl";
-    const dim = rolling ? "edu-opacity-70" : "";
+    const numCls = big ? "class-tools-number-draw__num" : "class-tools-number-draw__num--2";
+    const chipNum = big ? "class-tools-number-draw__chip-num" : "class-tools-number-draw__chip-num--2";
+    const dim = rolling ? "class-tools-number-draw__dim" : "";
 
     if (!nums) {
       return (
-        <span className={`edu-font-display edu-font-bold edu-tracking-widest ${big ? "edu-text-clamp-4rem-16vw-12rem edu-text-white-60" : "edu-text-4xl edu-text-rose-300"}`}>
+        <span className={`class-tools-number-draw__text ${big ? "class-tools-number-draw__text--2" : "class-tools-number-draw__text--3"}`}>
           - -
         </span>
       );
@@ -277,24 +277,24 @@ export default function NumberDraw() {
     if (nums.length === 1) {
       const nm = nameOf(nums[0]);
       return (
-        <div className={`edu-flex edu-flex-col edu-items-center ${dim}`}>
-          <span className={`edu-font-display edu-font-bold ${big ? "edu-text-white" : "edu-text-rose-500"} ${numCls}`}>{nums[0]}</span>
+        <div className={`class-tools-number-draw__layout admin-flex-row ${dim}`}>
+          <span className={`class-tools-number-draw__text--4 ${big ? "class-tools-number-draw__text--5 admin-white-text" : "class-tools-number-draw__text--6"} ${numCls}`}>{nums[0]}</span>
           {nm && !rolling && (
-            <span className={`edu-font-display edu-font-semibold edu-mt-2-2c9310 ${big ? "edu-text-white edu-text-clamp-1-5rem-5vw-3-5rem" : "edu-text-ink-70 edu-text-lg"}`}>{nm}</span>
+            <span className={`class-tools-number-draw__text--7 ${big ? "class-tools-number-draw__text--8 admin-white-text" : "class-tools-number-draw__text--9 admin-muted-text"}`}>{nm}</span>
           )}
         </div>
       );
     }
     return (
-      <div className={`edu-flex edu-flex-wrap edu-justify-center edu-gap-2 ${big ? "edu-gap-4" : ""} ${dim}`}>
+      <div className={`class-tools-number-draw__layout--2 admin-flex-row ${big ? "class-tools-number-draw__block" : ""} ${dim}`}>
         {nums.map((n, i) => (
           <div
             key={i}
-            className={`edu-rounded-2xl edu-px-3 edu-py-1-5 edu-flex edu-flex-col edu-items-center edu-min-w-3-2rem ${big ? "edu-bg-white-15 edu-px-6 edu-py-3" : "edu-bg-white edu-border edu-border-ink-10"}`}
+            className={`class-tools-number-draw__layout--3 admin-flex-row ${big ? "class-tools-number-draw__panel admin-bg-surface" : "class-tools-number-draw__panel--2 admin-bg-surface"}`}
           >
-            <span className={`edu-font-display edu-font-bold ${big ? "edu-text-white" : "edu-text-rose-500"} ${chipNum}`}>{n}</span>
+            <span className={`class-tools-number-draw__text--4 ${big ? "class-tools-number-draw__text--5 admin-white-text" : "class-tools-number-draw__text--6"} ${chipNum}`}>{n}</span>
             {!rolling && nameOf(n) && (
-              <span className={`${big ? "edu-text-white edu-text-xl" : "edu-text-ink-60 edu-text-11px"} edu-font-semibold`}>{nameOf(n)}</span>
+              <span className={`${big ? "class-tools-number-draw__text--11 admin-white-text" : "class-tools-number-draw__text--12 admin-muted-text"} class-tools-number-draw__text--10`}>{nameOf(n)}</span>
             )}
           </div>
         ))}
@@ -312,79 +312,79 @@ export default function NumberDraw() {
 
   return (
     <>
-      <section className="edu-min-w-0-179d12 edu-bg-white edu-rounded-3xl edu-border edu-border-ink-10 edu-shadow-sm edu-p-4 edu-flex edu-flex-col edu-gap-3">
-        <div className="edu-flex edu-items-start edu-justify-between edu-gap-2">
+      <section className="class-tools-number-draw__section admin-flat-shadow admin-flex-row admin-min-width-zero admin-bg-surface">
+        <div className="class-tools-number-draw__layout--4 admin-flex-row">
           <div>
-            <h3 className="edu-font-display edu-font-bold edu-text-ink edu-flex edu-items-center edu-gap-2">
-              <span className="edu-w-7 edu-h-7 edu-grid edu-place-items-center edu-rounded-lg edu-bg-rose-500 edu-text-white"><Hash className="edu-w-4 edu-h-4" /></span>
+            <h3 className="class-tools-number-draw__subsection-title admin-flex-row">
+              <span className="class-tools-number-draw__badge admin-white-text admin-bg-surface admin-accent-surface"><Hash className="class-tools-number-draw__hash" /></span>
               Bốc thăm số ngẫu nhiên
             </h3>
-            <p className="edu-text-xs edu-text-ink-50 edu-mt-1-cc2c9a">Gọi học sinh, chia nhóm, chọn thứ tự — có thể chiếu lên màn hình lớp</p>
+            <p className="class-tools-number-draw__text--13 admin-muted-text">Gọi học sinh, chia nhóm, chọn thứ tự — có thể chiếu lên màn hình lớp</p>
           </div>
-          <div className="edu-flex edu-items-center edu-gap-1">
+          <div className="class-tools-number-draw__layout--5 admin-flex-row">
             <button type="button" onClick={() => setSound((s) => !s)} aria-label={sound ? "Tắt âm thanh" : "Bật âm thanh"}
-              className="edu-w-8 edu-h-8 edu-grid edu-place-items-center edu-rounded-xl edu-text-ink-50 edu-hover-text-ink edu-hover-bg-paper2-70 edu-transition">
-              {sound ? <Volume2 className="edu-w-4 edu-h-4" /> : <VolumeX className="edu-w-4 edu-h-4" />}
+              className="class-tools-number-draw__button admin-muted-text">
+              {sound ? <Volume2 className="class-tools-number-draw__volume2" /> : <VolumeX className="class-tools-number-draw__volume-x" />}
             </button>
             <button type="button" onClick={() => setPresent(true)} aria-label="Trình chiếu toàn màn hình"
-              className="edu-w-8 edu-h-8 edu-grid edu-place-items-center edu-rounded-xl edu-text-ink-50 edu-hover-text-ink edu-hover-bg-paper2-70 edu-transition">
-              <Maximize2 className="edu-w-4 edu-h-4" />
+              className="class-tools-number-draw__button admin-muted-text">
+              <Maximize2 className="class-tools-number-draw__maximize2" />
             </button>
           </div>
         </div>
 
         {/* Khoảng số */}
-        <div className="edu-flex edu-items-end edu-gap-2">
-          <div className="edu-min-w-0-179d12 edu-flex-1">
+        <div className="class-tools-number-draw__layout--6 admin-flex-row">
+          <div className="class-tools-number-draw__block--2 admin-flex-grow admin-min-width-zero">
             <Input type="number" label="Từ số" value={from} onChange={setFrom} />
           </div>
-          <span className="edu-pb-2-5 edu-text-ink-40 edu-font-bold">→</span>
-          <div className="edu-min-w-0-179d12 edu-flex-1">
+          <span className="class-tools-number-draw__text--14 admin-muted-text">→</span>
+          <div className="class-tools-number-draw__block--2 admin-flex-grow admin-min-width-zero">
             <Input type="number" label="Đến số" value={to} onChange={setTo} />
           </div>
         </div>
 
         {/* Số lượng + thời gian */}
-        <div className="edu-grid edu-gap-3 edu-min-430px-grid-cols-2">
+        <div className="class-tools-number-draw__grid">
           <div>
-            <label className="edu-text-xs edu-font-semibold edu-text-ink-60 edu-block edu-mb-1">Số lượng mỗi lần bốc</label>
-            <div className="edu-flex edu-items-center edu-gap-1-5">
+            <label className="class-tools-number-draw__label admin-muted-text">Số lượng mỗi lần bốc</label>
+            <div className="class-tools-number-draw__layout--7 admin-flex-row">
               <button type="button" onClick={() => setCount(Math.max(1, safeCount - 1))}
-                className="edu-w-9 edu-h-9 edu-rounded-xl edu-border edu-border-ink-10 edu-font-bold edu-text-ink-70 edu-hover-bg-paper2-70 edu-transition">−</button>
-              <span className="edu-w-8 edu-text-center edu-font-display edu-font-bold edu-text-ink">{safeCount}</span>
+                className="class-tools-number-draw__button--2 admin-muted-text">−</button>
+              <span className="class-tools-number-draw__text--15">{safeCount}</span>
               <button type="button" onClick={() => setCount(Math.min(30, safeCount + 1))}
-                className="edu-w-9 edu-h-9 edu-rounded-xl edu-border edu-border-ink-10 edu-font-bold edu-text-ink-70 edu-hover-bg-paper2-70 edu-transition">+</button>
+                className="class-tools-number-draw__button--2 admin-muted-text">+</button>
             </div>
           </div>
           <div>
-            <label htmlFor="nd-duration" className="edu-text-xs edu-font-semibold edu-text-ink-60 edu-block edu-mb-1">
-              Thời gian quay: <span className="edu-text-rose-500">{Number(duration) === 0 ? "ra ngay" : `${duration} giây`}</span>
+            <label htmlFor="nd-duration" className="class-tools-number-draw__label admin-muted-text">
+              Thời gian quay: <span className="class-tools-number-draw__text--6">{Number(duration) === 0 ? "ra ngay" : `${duration} giây`}</span>
             </label>
             <input id="nd-duration" type="range" min={0} max={15} step={1} value={duration}
               onChange={(e) => setDuration(Number(e.target.value))}
-              className="edu-w-full edu-min-w-0-179d12 edu-accent-rose-500 edu-h-9" />
+              className="class-tools-number-draw__field admin-min-width-zero" />
           </div>
         </div>
-        <div className="edu-flex edu-flex-wrap edu-gap-1-5 edu-mt-1">
+        <div className="class-tools-number-draw__layout--8 admin-flex-row">
           {[0, 3, 5, 10].map((s) => (
             <button key={s} type="button" onClick={() => setDuration(s)}
-              className={`edu-text-11px edu-font-semibold edu-rounded-lg edu-px-2 edu-py-1 edu-transition ${Number(duration) === s ? "edu-bg-rose-500 edu-text-white" : "edu-bg-paper2-70 edu-text-ink-60 edu-hover-text-ink"}`}>
+              className={`class-tools-number-draw__button--3 ${Number(duration) === s ? "class-tools-number-draw__button--4 admin-white-text admin-bg-surface admin-accent-surface" : "class-tools-number-draw__button--5 admin-muted-text admin-bg-surface"}`}>
               {s === 0 ? "Ngay" : `${s}s`}
             </button>
           ))}
         </div>
 
         {/* Màn hình kết quả */}
-        <div className="edu-rounded-2xl edu-bg-paper2-70 edu-min-h-110px edu-flex edu-flex-col edu-items-center edu-justify-center edu-py-3 edu-px-3">
+        <div className="class-tools-number-draw__layout--9 admin-flex-row admin-bg-surface">
           <Result big={false} />
-          {statusLine() && <p className="edu-text-11px edu-text-ink-50 edu-mt-2-2c9310">{statusLine()}</p>}
+          {statusLine() && <p className="class-tools-number-draw__text--16 admin-muted-text">{statusLine()}</p>}
           {exhausted && (
-            <p className="edu-text-xs edu-font-semibold edu-text-rose-500 edu-mt-1-cc2c9a edu-text-center">
+            <p className="class-tools-number-draw__text--17">
               Đã bốc hết các số — bấm “Làm mới” để bốc lại.
             </p>
           )}
           {!rangeValid && (
-            <p className="edu-text-xs edu-font-semibold edu-text-rose-500 edu-mt-1-cc2c9a edu-text-center">
+            <p className="class-tools-number-draw__text--17">
               {tooBig
                 ? `Khoảng quá lớn (tối đa ${formatNumberVN(MAX_RANGE)} số).`
                 : "Khoảng số chưa hợp lệ (số cuối phải lớn hơn hoặc bằng số đầu)."}
@@ -393,74 +393,74 @@ export default function NumberDraw() {
         </div>
 
         {/* Điều khiển */}
-        <div className="edu-flex edu-items-center edu-justify-between edu-gap-2 edu-flex-wrap">
-          <div className="edu-flex edu-items-center edu-gap-3 edu-flex-wrap">
+        <div className="class-tools-number-draw__layout--10 admin-flex-row">
+          <div className="class-tools-number-draw__layout--11 admin-flex-row">
             <Checkbox checked={noRepeat} onChange={setNoRepeat} label="Không lặp lại" />
             <button type="button" onClick={undo} disabled={rolling || rounds.length === 0}
-              className="edu-text-xs edu-font-semibold edu-text-ink-45 edu-hover-text-ink edu-disabled-opacity-30 edu-flex edu-items-center edu-gap-1">
-              <Undo2 className="edu-w-3-5 edu-h-3-5" /> Hoàn tác
+              className="class-tools-number-draw__button--6 admin-muted-text admin-flex-row">
+              <Undo2 className="class-tools-number-draw__undo2" /> Hoàn tác
             </button>
             <button type="button" onClick={reset} disabled={rolling}
-              className="edu-text-xs edu-font-semibold edu-text-ink-45 edu-underline edu-hover-text-ink edu-disabled-opacity-30">Làm mới</button>
+              className="class-tools-number-draw__button--7 admin-muted-text">Làm mới</button>
           </div>
           <button type="button" onClick={draw} disabled={!canDraw}
-            className="edu-font-display edu-font-semibold edu-text-sm edu-rounded-2xl edu-px-4 edu-py-2-5 edu-bg-rose-500 edu-text-white edu-hover-bg-rose-600 edu-active-scale-0-98 edu-transition edu-disabled-opacity-40 edu-shadow-0-3px-0-rgba-0-0-0-0-18">
+            className="class-tools-number-draw__button--8 admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface">
             {drawLabel}
           </button>
         </div>
 
         {/* Tuỳ chọn nâng cao */}
         <button type="button" onClick={() => setShowAdv((s) => !s)} aria-expanded={showAdv}
-          className="edu-text-xs edu-font-semibold edu-text-ink-55 edu-hover-text-ink edu-flex edu-items-center edu-gap-1 edu-self-start">
-          <ChevronDown className={`edu-w-4 edu-h-4 edu-transition-transform ${showAdv ? "edu-rotate-180" : ""}`} />
+          className="class-tools-number-draw__button--9 admin-muted-text admin-flex-row">
+          <ChevronDown className={`class-tools-number-draw__chevron-down ${showAdv ? "class-tools-number-draw__chevron-down--2" : ""}`} />
           Loại trừ số vắng &amp; danh sách tên
         </button>
 
         {showAdv && (
-          <div className="edu-flex edu-flex-col edu-gap-3 edu-rounded-2xl edu-border edu-border-ink-10 edu-p-3">
+          <div className="class-tools-number-draw__layout--12 admin-flex-row">
             <div>
-              <label htmlFor="nd-exclude" className="edu-text-xs edu-font-semibold edu-text-ink-60 edu-block edu-mb-1">
+              <label htmlFor="nd-exclude" className="class-tools-number-draw__label admin-muted-text">
                 Số không bốc (học sinh vắng…)
               </label>
               <input id="nd-exclude" type="text" value={excludeText} onChange={(e) => setExcludeText(e.target.value)}
                 placeholder="Ví dụ: 3, 7, 10-12"
-                className="edu-w-full edu-rounded-xl edu-border edu-border-ink-15 edu-px-3 edu-py-2 edu-text-sm edu-text-ink edu-bg-white edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-rose-300" />
+                className="class-tools-number-draw__field--2 admin-bg-surface" />
               {excluded.size > 0 && (
-                <p className="edu-text-11px edu-text-ink-50 edu-mt-1-cc2c9a">Đang loại {excluded.size} số.</p>
+                <p className="class-tools-number-draw__text--18 admin-muted-text">Đang loại {excluded.size} số.</p>
               )}
             </div>
             <div>
-              <div className="edu-flex edu-items-center edu-justify-between edu-mb-1">
-                <label htmlFor="nd-names" className="edu-text-xs edu-font-semibold edu-text-ink-60">
+              <div className="class-tools-number-draw__layout--13 admin-flex-row">
+                <label htmlFor="nd-names" className="class-tools-number-draw__label--2 admin-muted-text">
                   Danh sách tên (mỗi dòng 1 em, dòng n = số n)
                 </label>
                 {hasNames && (
                   <button type="button" onClick={fitRangeToNames}
-                    className="edu-text-11px edu-font-semibold edu-text-rose-500 edu-hover-text-rose-600">Đặt khoảng theo sĩ số</button>
+                    className="class-tools-number-draw__button--10">Đặt khoảng theo sĩ số</button>
                 )}
               </div>
               <textarea id="nd-names" rows={5} value={names} onChange={(e) => setNames(e.target.value)}
                 placeholder={"Nguyễn Văn An\nTrần Thị Bình\nLê Hoàng Cường"}
-                className="edu-w-full edu-rounded-xl edu-border edu-border-ink-15 edu-px-3 edu-py-2 edu-text-sm edu-text-ink edu-bg-white edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-rose-300 edu-resize-y" />
+                className="class-tools-number-draw__textarea admin-bg-surface" />
             </div>
           </div>
         )}
 
         {/* Lịch sử */}
         {rounds.length > 0 && (
-          <div className="edu-rounded-2xl edu-border edu-border-ink-10 edu-p-3">
-            <div className="edu-flex edu-items-center edu-justify-between edu-mb-1-5">
-              <span className="edu-text-xs edu-font-semibold edu-text-ink-60">Lịch sử ({rounds.length} lượt)</span>
+          <div className="class-tools-number-draw__panel--3">
+            <div className="class-tools-number-draw__layout--14 admin-flex-row">
+              <span className="class-tools-number-draw__text--19 admin-muted-text">Lịch sử ({rounds.length} lượt)</span>
               <button type="button" onClick={copyHistory}
-                className="edu-text-11px edu-font-semibold edu-text-ink-50 edu-hover-text-ink edu-flex edu-items-center edu-gap-1">
-                <Copy className="edu-w-3-5 edu-h-3-5" /> {copied ? "Đã sao chép" : "Sao chép"}
+                className="class-tools-number-draw__button--11 admin-muted-text admin-flex-row">
+                <Copy className="class-tools-number-draw__copy" /> {copied ? "Đã sao chép" : "Sao chép"}
               </button>
             </div>
-            <ol className="edu-max-h-32 edu-overflow-y-auto edu-flex edu-flex-col edu-gap-1 edu-text-xs edu-text-ink-70">
+            <ol className="class-tools-number-draw__list admin-muted-text admin-flex-row">
               {rounds.map((r, i) => (
-                <li key={i} className="edu-flex edu-gap-2">
-                  <span className="edu-text-ink-40 edu-w-14 edu-shrink-0">Lượt {i + 1}</span>
-                  <span className="edu-font-semibold">
+                <li key={i} className="class-tools-number-draw__list-item admin-flex-row">
+                  <span className="class-tools-number-draw__text--20 admin-muted-text">Lượt {i + 1}</span>
+                  <span className="class-tools-number-draw__text--10">
                     {r.nums.map((n) => (nameOf(n) ? `${n} (${nameOf(n)})` : n)).join(", ")}
                   </span>
                 </li>
@@ -472,22 +472,22 @@ export default function NumberDraw() {
 
       {/* Chế độ trình chiếu */}
       {present && (
-        <div className="edu-fixed edu-inset-0 edu-z-50 edu-bg-rose-500 edu-flex edu-flex-col edu-items-center edu-justify-center edu-gap-8 edu-p-6" role="dialog" aria-label="Trình chiếu bốc thăm">
+        <div className="class-tools-number-draw__layout--15 admin-flex-row admin-bg-surface admin-accent-surface" role="dialog" aria-label="Trình chiếu bốc thăm">
           <button type="button" onClick={() => setPresent(false)} aria-label="Đóng trình chiếu"
-            className="edu-absolute edu-top-4 edu-right-4 edu-w-11 edu-h-11 edu-grid edu-place-items-center edu-rounded-2xl edu-bg-white-15 edu-text-white edu-hover-bg-white-25 edu-transition">
-            <X className="edu-w-6 edu-h-6" />
+            className="class-tools-number-draw__button--12 admin-white-text admin-bg-surface">
+            <X className="class-tools-number-draw__x" />
           </button>
-          <div className="edu-flex-1 edu-flex edu-items-center edu-justify-center edu-w-full">
+          <div className="class-tools-number-draw__layout--16 admin-flex-row admin-flex-grow">
             <Result big />
           </div>
-          <div className="edu-flex edu-flex-col edu-items-center edu-gap-3">
-            {statusLine() && <p className="edu-text-white-80 edu-text-sm">{statusLine()}</p>}
-            {exhausted && <p className="edu-text-white edu-font-semibold">Đã bốc hết các số — thoát để bấm “Làm mới”.</p>}
+          <div className="class-tools-number-draw__layout--17 admin-flex-row">
+            {statusLine() && <p className="class-tools-number-draw__text--21">{statusLine()}</p>}
+            {exhausted && <p className="class-tools-number-draw__text--22 admin-white-text">Đã bốc hết các số — thoát để bấm “Làm mới”.</p>}
             <button type="button" onClick={draw} disabled={!canDraw}
-              className="edu-font-display edu-font-bold edu-text-xl edu-rounded-3xl edu-px-10 edu-py-4 edu-bg-white edu-text-rose-600 edu-hover-bg-rose-50 edu-active-scale-0-98 edu-transition edu-disabled-opacity-50 edu-shadow-0-5px-0-rgba-0-0-0-0-2">
+              className="class-tools-number-draw__button--13 admin-flat-shadow admin-bg-surface">
               {drawLabel}
             </button>
-            <p className="edu-text-white-70 edu-text-xs">Nhấn Space hoặc Enter để bốc · Esc để thoát</p>
+            <p className="class-tools-number-draw__text--23">Nhấn Space hoặc Enter để bốc · Esc để thoát</p>
           </div>
         </div>
       )}

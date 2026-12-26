@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { gameService, walletService, notificationService, ticketService, gameProgressService, homeService } from "../services/api.js";
 import { taskService } from "../services/taskService.js";
 import { useTemplates, seedTemplates, fetchTemplates } from "../lib/hooks.js";
@@ -15,6 +15,8 @@ export default function useHomeData(userAuth, { setNotifications, setBannerNotif
   // Ví đã nạp xong chưa — trước đây số xu/sao hiện "0" ngay khi mở trang rồi
   // mới nhảy về số thật (audit 2026-11-02); nay hiện dấu chờ tới khi có dữ liệu.
   const [walletLoaded, setWalletLoaded] = useState(false);
+  const walletLoadedRef = useRef(false);
+  const markWalletLoaded = () => { walletLoadedRef.current = true; setWalletLoaded(true); };
   const [gift, setGift] = useState(null);
   // Dữ liệu gộp trang chủ (/api/home): null = đang tải (các hook con nhận
   // seed "__pending__" để chờ, không gọi API riêng), false = API gộp lỗi
@@ -66,7 +68,7 @@ export default function useHomeData(userAuth, { setNotifications, setBannerNotif
       if (randomType === 'coins') {
         try {
           const w = await walletService.addCoins(rewardAmounts.coins);
-          setUserCoins(w?.coins || 0);
+          if (typeof w?.coins === "number") setUserCoins(w.coins);
         } catch (e) {
           console.error("[DailyGift] Failed to add coins:", e);
         }
@@ -108,9 +110,11 @@ export default function useHomeData(userAuth, { setNotifications, setBannerNotif
       // dấu "…" chỉ hiện khi có user; đăng nhập lại effect này tự nạp ví.
       setUserCoins(0);
       setUserStars(0);
+      walletLoadedRef.current = false;
       setWalletLoaded(false);
       return () => { cancelled = true; };
     }
+    walletLoadedRef.current = false;
     setWalletLoaded(false);
     homeService.get()
       .then((data) => {
@@ -121,9 +125,20 @@ export default function useHomeData(userAuth, { setNotifications, setBannerNotif
         setNotifications(Array.isArray(data?.notifications) ? data.notifications : []);
         notificationService.listBanner().then((b) => setBannerNotifications(Array.isArray(b) ? b : [])).catch(() => {});
         setDailyTasks(data?.dailyTasks?.tasks || []);
-        setUserCoins(data?.wallet?.coins || 0);
-        setUserStars(data?.wallet?.stars || 0);
-        setWalletLoaded(true);
+        if (data?.wallet && typeof data.wallet.coins === "number") {
+          setUserCoins(data.wallet.coins);
+          setUserStars(typeof data.wallet.stars === "number" ? data.wallet.stars : 0);
+          markWalletLoaded();
+        } else {
+          // /api/home thiếu ví (mục wallet lỗi) → giữ dấu chờ, gọi ví riêng,
+          // không hiện 0/0 như số thật.
+          walletService.get().then((w) => {
+            if (cancelled || typeof w?.coins !== "number") return;
+            setUserCoins(w.coins);
+            setUserStars(typeof w.stars === "number" ? w.stars : 0);
+            markWalletLoaded();
+          }).catch(() => {});
+        }
         setRecentProgress(Array.isArray(data?.recentProgress) ? data.recentProgress : null);
         setHomeData(data || {});
         // Quà hằng ngày server đã nhận luôn trong /api/home.
@@ -137,7 +152,7 @@ export default function useHomeData(userAuth, { setNotifications, setBannerNotif
         fetchTemplates().catch(() => {});
         loadNotifications();
         loadTasks();
-        walletService.get().then(w => { setUserCoins(w?.coins || 0); setUserStars(w?.stars || 0); setWalletLoaded(true); }).catch(() => setWalletLoaded(true));
+        walletService.get().then(w => { if (typeof w?.coins === "number") { setUserCoins(w.coins); setUserStars(typeof w.stars === "number" ? w.stars : 0); markWalletLoaded(); } }).catch(() => {});
         gameProgressService.listGames()
           .then((list) => { if (!cancelled) setRecentProgress(Array.isArray(list) ? list : []); })
           .catch(() => { if (!cancelled) setRecentProgress(null); });
@@ -163,7 +178,7 @@ export default function useHomeData(userAuth, { setNotifications, setBannerNotif
   // sync → notify). Đăng xuất → effect cleanup tự huỷ đăng ký nghe.
   useEffect(() => {
     if (!userAuth?.user) return;
-    return subscribeWallet((w) => { setUserCoins(w.coins); setWalletLoaded(true); });
+    return subscribeWallet((w) => { if (w.updatedAt > 0) setUserCoins(w.coins); });
   }, [userAuth?.user]);
 
   // Tiến độ chơi cho rail "Chơi tiếp" nằm trong /api/home (recentProgress);
@@ -171,7 +186,7 @@ export default function useHomeData(userAuth, { setNotifications, setBannerNotif
 
   const updateCoins = useCallback((coins) => {
     setUserCoins(coins);
-    setWalletLoaded(true);
+    if (walletLoadedRef.current) setWalletLoaded(true);
   }, []);
 
   return {

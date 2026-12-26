@@ -34,19 +34,19 @@ export default function AiSection({ canEdit, config, system }) {
     return ok
   }
   return (
-    <Card id="sec-ai" className="edu-scroll-mt-24" title="Trợ lý AI" icon={Sparkles}
+    <Card id="sec-ai" className="ai-section__card" title="Trợ lý AI" icon={Sparkles}
       hint="AI chạy qua nhà cung cấp Groq (đám mây, miễn phí) và chỉ Backend API gọi tới — trình duyệt không biết khóa truy cập của nó. Bật công tắc bên dưới thì các tính năng AI mới hoạt động; chọn model ngay trong thẻ này."
       actions={
         canEdit && (
-          <PrimaryButton disabled={cfgSaving || !cfg} onClick={saveAi} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">
+          <PrimaryButton disabled={cfgSaving || !cfg} onClick={saveAi} className="ai-section__card--2">
             {cfgSaving ? 'Đang lưu…' : 'Lưu cấu hình AI'}
           </PrimaryButton>
         )
       }>
-      <div className="edu-flex edu-items-start edu-justify-between edu-gap-4 edu-pb-2-5 edu-border-b edu-border-ink-10">
-        <div className="edu-min-w-0-179d12">
-          <div className="edu-text-sm edu-text-ink edu-font-medium">Cho phép dùng tính năng AI</div>
-          <div className="edu-text-11px edu-text-8a7c63 edu-leading-snug edu-max-w-xl">
+      <div className="ai-section__layout admin-flex-row">
+        <div className="ai-section__block admin-min-width-zero">
+          <div className="ai-section__text">Cho phép dùng tính năng AI</div>
+          <div className="ai-section__text--2 admin-muted-text">
             Đang tắt = học sinh và giáo viên thấy thông báo “Trợ lý AI đang được cấu hình, chưa sử dụng được”
             ở mọi tính năng, và Backend không gửi yêu cầu nào sang máy chủ AI. Tắt không ảnh hưởng việc học,
             chơi game hay chấm điểm.
@@ -62,28 +62,28 @@ export default function AiSection({ canEdit, config, system }) {
           })} />
       </div>
       {!cfg && (
-        <p className="edu-text-sm edu-text-8a7c63 edu-mt-2-2c9310">{cfgLoading ? 'Đang tải cấu hình…' : cfgError || 'Chưa đọc được cấu hình.'}</p>
+        <p className="ai-section__text--3 admin-muted-text">{cfgLoading ? 'Đang tải cấu hình…' : cfgError || 'Chưa đọc được cấu hình.'}</p>
       )}
 
-      <div className="edu-grid edu-sm-grid-cols-2 edu-gap-2 edu-mt-3">
-        <div className="edu-rounded-lg edu-border edu-border-ink-10 edu-bg-white-60 edu-px-3 edu-py-2-5">
-          <div className="edu-flex edu-items-center edu-justify-between edu-gap-2">
-            <span className="edu-text-sm edu-text-ink">Máy chủ AI</span>
+      <div className="ai-section__grid">
+        <div className="ai-section__panel admin-bg-surface">
+          <div className="ai-section__layout--2 admin-flex-row">
+            <span className="ai-section__text--4">Máy chủ AI</span>
             <Pill state={statusLoading && !st.ai ? 'loading' : stateOf(st.ai?.state)}>
               {statusLoading && !st.ai ? 'Đang kiểm tra' : st.ai?.label || 'Chưa kiểm tra'}
             </Pill>
           </div>
-          <div className="edu-text-11px edu-text-8a7c63 edu-mt-1-cc2c9a edu-leading-snug">
-            {st.ai?.error ? <span className="edu-text-ticket">{st.ai.error}</span> : st.ai?.detail || '—'}
+          <div className="ai-section__text--5 admin-muted-text">
+            {st.ai?.error ? <span className="ai-section__text--6">{st.ai.error}</span> : st.ai?.detail || '—'}
             {st.ai?.latencyMs ? ` · ${st.ai.latencyMs}ms` : ''}
           </div>
         </div>
-        <div className="edu-rounded-lg edu-border edu-border-ink-10 edu-bg-white-60 edu-px-3 edu-py-2-5">
-          <div className="edu-text-sm edu-text-ink">Model đang dùng</div>
-          <div className="edu-text-11px edu-text-8a7c63 edu-mt-1-cc2c9a edu-leading-snug edu-font-mono">
+        <div className="ai-section__panel admin-bg-surface">
+          <div className="ai-section__text--4">Model đang dùng</div>
+          <div className="ai-section__text--7 admin-muted-text">
             {st.ai?.model || '—'}{st.ai?.provider ? ` · ${st.ai.provider}` : ''}
           </div>
-          <div className="edu-text-10px edu-text-b7a987 edu-mt-1-cc2c9a edu-leading-snug">
+          <div className="ai-section__text--8 admin-muted-text">
             Model hiệu lực do máy chủ báo về — đổi ở mục “Chọn model AI” ngay bên dưới.
           </div>
         </div>
@@ -95,33 +95,33 @@ export default function AiSection({ canEdit, config, system }) {
           máy chủ (GROQ_MODEL). Bấm “Lưu cấu hình AI” ở đầu thẻ để áp dụng:
           backend đọc lựa chọn mới ngay ở lượt gọi kế tiếp. */}
       {st.ai?.provider === 'groq' && (
-        <div className="edu-mt-3">
-          <div className="edu-text-sm edu-text-ink edu-font-medium">Chọn model AI</div>
-          <p className="edu-text-11px edu-text-8a7c63 edu-leading-snug edu-mt-0-5-f8e47d edu-max-w-xl">
+        <div className="ai-section__block--2">
+          <div className="ai-section__text">Chọn model AI</div>
+          <p className="ai-section__text--9 admin-muted-text">
             Mỗi model có hạn mức miễn phí riêng trong ngày — hết lượt ở model này thì đổi sang model khác là dùng tiếp được.
             Đổi xong bấm “Lưu cấu hình AI” ở đầu thẻ, model mới áp dụng ngay cho lượt hỏi tiếp theo, không cần khởi động lại máy chủ.
           </p>
-          <div className="edu-grid edu-sm-grid-cols-3 edu-gap-2 edu-mt-2-2c9310" role="radiogroup" aria-label="Chọn model AI">
+          <div className="ai-section__grid--2" role="radiogroup" aria-label="Chọn model AI">
             {(cfg?.ai?.modelOptions || []).map((m) => {
               const selected = (cfg?.ai?.model || cfg.ai.modelOptions[0]?.id) === m.id
               return (
                 <button key={m.id} type="button" role="radio" aria-checked={selected}
                   disabled={!canEdit || cfgSaving}
                   onClick={() => patchCfg((c) => { c.ai = { ...(c.ai || {}), model: m.id }; return c })}
-                  className={`edu-text-left edu-rounded-lg edu-border edu-px-3 edu-py-2-5 edu-transition ${selected ? "edu-border-gold edu-bg-gold-10 edu-ring-1 edu-ring-gold-50" : "edu-border-ink-10 edu-bg-white-60 edu-hover-border-ink-25"} ${!canEdit || cfgSaving ? "edu-opacity-60 edu-cursor-not-allowed" : "edu-cursor-pointer"}`}>
-                  <div className="edu-flex edu-items-center edu-justify-between edu-gap-2">
-                    <span className="edu-text-sm edu-text-ink edu-font-medium">{m.label}</span>
-                    {selected && <span className="edu-text-10px edu-font-semibold edu-text-gold-700 edu-bg-gold-20 edu-rounded edu-px-1-5 edu-py-0-5">Đang dùng</span>}
+                  className={`ai-section__button ${selected ? "ai-section__button--2 admin-bg-surface admin-accent-surface" : "ai-section__button--3 admin-bg-surface"} ${!canEdit || cfgSaving ? "ai-section__button--4" : "ai-section__button--5"}`}>
+                  <div className="ai-section__layout--2 admin-flex-row">
+                    <span className="ai-section__text">{m.label}</span>
+                    {selected && <span className="ai-section__badge admin-bg-surface admin-accent-surface">Đang dùng</span>}
                   </div>
-                  <div className="edu-text-10px edu-font-mono edu-text-8a7c63 edu-mt-0-5-f8e47d">{m.id}</div>
-                  <div className="edu-text-11px edu-text-8a7c63 edu-leading-snug edu-mt-1-cc2c9a">{m.note}</div>
-                  <div className="edu-text-10px edu-text-b7a987 edu-mt-1-cc2c9a">{m.limits}</div>
+                  <div className="ai-section__text--10 admin-muted-text">{m.id}</div>
+                  <div className="ai-section__text--11 admin-muted-text">{m.note}</div>
+                  <div className="ai-section__text--12 admin-muted-text">{m.limits}</div>
                 </button>
               )
             })}
           </div>
           {!(cfg?.ai?.modelOptions?.length) && (
-            <p className="edu-text-sm edu-text-8a7c63 edu-mt-2-2c9310">{cfgLoading ? 'Đang tải danh sách model…' : 'Chưa đọc được danh sách model từ máy chủ.'}</p>
+            <p className="ai-section__text--3 admin-muted-text">{cfgLoading ? 'Đang tải danh sách model…' : 'Chưa đọc được danh sách model từ máy chủ.'}</p>
           )}
         </div>
       )}
@@ -132,35 +132,35 @@ export default function AiSection({ canEdit, config, system }) {
           helper clampLowScoreThreshold chuẩn hoá (trống → null, số thì
           kẹp 0–100) ngay lúc gõ và một lần nữa trong saveAi trước khi
           gửi; server cũng tự kẹp lại khi lưu. */}
-      <div className="edu-mt-3">
-        <div className="edu-text-sm edu-text-ink edu-font-medium">Ngưỡng điểm thấp</div>
-        <p className="edu-text-11px edu-text-8a7c63 edu-leading-snug edu-mt-0-5-f8e47d edu-max-w-xl">
+      <div className="ai-section__block--2">
+        <div className="ai-section__text">Ngưỡng điểm thấp</div>
+        <p className="ai-section__text--9 admin-muted-text">
           Học sinh có điểm kiểm tra dưới mức này được coi là điểm thấp khi bạn hỏi Trợ lý AI
           (chẳng hạn “học sinh nào có điểm kiểm tra thấp trong tháng này?”).
           Để trống nếu chưa muốn đặt — khi đó AI sẽ hỏi lại ngưỡng mỗi lần được hỏi về điểm thấp.
         </p>
-        <div className="edu-flex edu-items-center edu-gap-2 edu-mt-2-2c9310">
-          <div className="edu-w-28">
+        <div className="ai-section__layout--3 admin-flex-row">
+          <div className="ai-section__block--3">
             <Input type="number" min={0} max={100} step={1}
               value={cfg?.ai?.lowScoreThreshold ?? ''}
               disabled={!canEdit || cfgSaving || !cfg}
               placeholder="Chưa đặt"
               onChange={(v) => patchCfg((c) => { c.ai = { ...(c.ai || {}), lowScoreThreshold: clampLowScoreThreshold(v) }; return c })} />
           </div>
-          <span className="edu-text-sm edu-text-8a7c63">điểm</span>
+          <span className="ai-section__text--13 admin-muted-text">điểm</span>
           {cfg && cfg?.ai?.lowScoreThreshold == null && (
-            <span className="edu-text-11px edu-text-b7a987">Chưa cấu hình</span>
+            <span className="ai-section__text--14 admin-muted-text">Chưa cấu hình</span>
           )}
         </div>
-        <p className="edu-text-10px edu-text-b7a987 edu-mt-1-cc2c9a edu-leading-snug">
+        <p className="ai-section__text--8 admin-muted-text">
           Chỉ nhận số nguyên từ 0 đến 100 — gõ số ngoài khoảng sẽ tự đưa về biên gần nhất.
           Đặt xong bấm “Lưu cấu hình AI” ở đầu thẻ để áp dụng.
         </p>
       </div>
 
-      <div className="edu-mt-3 edu-rounded-lg edu-border edu-border-ink-10 edu-bg-white-60 edu-px-3 edu-py-2-5">
-        <div className="edu-text-11px edu-font-mono edu-text-8a7c63 edu-mb-1-5">Bốn tính năng dùng chung công tắc này</div>
-        <ul className="edu-text-12px edu-text-ink edu-leading-snug edu-space-y-1">
+      <div className="ai-section__panel--2 admin-bg-surface">
+        <div className="ai-section__text--15 admin-muted-text">Bốn tính năng dùng chung công tắc này</div>
+        <ul className="ai-section__list">
           <li>· Trợ lý giải thích câu hỏi trong game (AI Bạn Học)</li>
           <li>· Chat trợ lý học tập ở trang chủ và trang học</li>
           <li>· Sinh câu hỏi bằng AI khi tạo game (chỉ giáo viên/admin)</li>
@@ -168,7 +168,7 @@ export default function AiSection({ canEdit, config, system }) {
         </ul>
       </div>
 
-      <p className="edu-text-11px edu-text-8a7c63 edu-mt-2-5 edu-leading-snug edu-bg-gold-10 edu-border edu-border-gold-25 edu-rounded-md edu-px-2-5 edu-py-2">
+      <p className="ai-section__badge--2 admin-muted-text admin-bg-surface admin-accent-surface">
         Điểm, tỉ lệ đúng và xếp hạng luôn do hệ thống tính — AI chỉ diễn giải, không quyết định kết quả.
         AI hiện chạy qua Groq trên đám mây nên dùng được mọi nơi, không phụ thuộc máy nội bộ nào.
       </p>

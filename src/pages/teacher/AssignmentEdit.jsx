@@ -144,106 +144,106 @@ export default function AssignmentEdit({ assignmentId }) {
     setSubmitting(false);
   }
 
-  if (loading) return <div className="edu-text-center edu-py-12 edu-text-ink-40 edu-font-body">Đang tải...</div>;
+  if (loading) return <div className="assignment-edit__text admin-muted-text">Đang tải...</div>;
 
   return (
-    <div className="edu-max-w-3xl edu-mx-auto edu-space-y-6">
-      <div className="edu-flex edu-items-center edu-gap-3">
+    <div className="assignment-edit__block">
+      <div className="assignment-edit__layout admin-flex-row">
         <button onClick={() => navigate(`/dashboard/assignments/${assignmentId}`)}
-          className="edu-w-10 edu-h-10 edu-rounded-xl edu-bg-ink-5 edu-flex edu-items-center edu-justify-center edu-hover-bg-ink-10 edu-transition">
-          <IconBack className="edu-w-5 edu-h-5 edu-text-ink-60" />
+          className="assignment-edit__button admin-flex-row admin-bg-surface admin-accent-surface">
+          <IconBack className="assignment-edit__icon-back admin-muted-text" />
         </button>
-        <div className="edu-w-10 edu-h-10 edu-rounded-xl edu-bg-gold-10 edu-flex edu-items-center edu-justify-center">
-          <IconFile className="edu-w-5 edu-h-5 edu-text-gold" />
+        <div className="assignment-edit__layout--2 admin-flex-row admin-bg-surface admin-accent-surface">
+          <IconFile className="assignment-edit__icon-file" />
         </div>
         <div>
-          <h1 className="edu-font-display edu-text-2xl edu-text-ink">Chỉnh sửa bài tập</h1>
-          <p className="edu-text-sm edu-font-body edu-text-ink-40">Cập nhật thông tin bài tập</p>
+          <h1 className="assignment-edit__title">Chỉnh sửa bài tập</h1>
+          <p className="assignment-edit__text--2 admin-muted-text">Cập nhật thông tin bài tập</p>
         </div>
       </div>
 
       {error && (
-        <div className="edu-flex edu-items-center edu-gap-2 edu-p-3 edu-bg-red-50 edu-border edu-border-red-200 edu-rounded-xl edu-text-sm edu-text-red-600">
-          <CircleAlert className="edu-w-4 edu-h-4 edu-shrink-0" /> {error}
+        <div className="assignment-edit__layout--3 admin-border-danger admin-flex-row admin-bg-surface admin-accent-surface">
+          <CircleAlert className="assignment-edit__circle-alert" /> {error}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="edu-space-y-5">
+      <form onSubmit={handleSubmit} className="assignment-edit__form">
         <div>
-          <label className="edu-block edu-text-sm edu-font-body edu-text-ink-60 edu-mb-1">Tiêu đề bài thi *</label>
+          <label className="assignment-edit__label admin-muted-text">Tiêu đề bài thi *</label>
           <input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })}
-            className="edu-w-full edu-px-3 edu-py-2-5 edu-rounded-xl edu-border edu-border-ink-10 edu-bg-paper2 edu-text-ink edu-font-body edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40"
+            className="assignment-edit__field admin-panel-surface admin-bg-surface"
             placeholder="VD: Bài kiểm tra Toán chương 1" required />
         </div>
 
         <div>
-          <label className="edu-block edu-text-sm edu-font-body edu-text-ink-60 edu-mb-1">Mô tả</label>
+          <label className="assignment-edit__label admin-muted-text">Mô tả</label>
           <textarea value={form.description} onChange={e => setForm({ ...form, description: e.target.value })}
-            className="edu-w-full edu-px-3 edu-py-2-5 edu-rounded-xl edu-border edu-border-ink-10 edu-bg-paper2 edu-text-ink edu-font-body edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40"
+            className="assignment-edit__textarea admin-panel-surface admin-bg-surface"
             rows={2} placeholder="Mô tả bài thi (không bắt buộc)" />
         </div>
 
         <div>
-          <label className="edu-block edu-text-sm edu-font-body edu-text-ink-60 edu-mb-1">Lớp *</label>
+          <label className="assignment-edit__label admin-muted-text">Lớp *</label>
           <select value={form.classId} onChange={e => setForm({ ...form, classId: e.target.value })}
-            className="edu-w-full edu-px-3 edu-py-2-5 edu-rounded-xl edu-border edu-border-ink-10 edu-bg-paper2 edu-text-ink edu-font-body edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40">
+            className="assignment-edit__select admin-panel-surface admin-bg-surface">
             <option value="">Chọn lớp</option>
             {classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </div>
 
-        <div className="edu-p-4 edu-bg-paper2 edu-rounded-xl edu-border edu-border-ink-8 edu-space-y-4">
-          <div className="edu-flex edu-items-center edu-justify-between">
-            <div className="edu-flex edu-items-center edu-gap-2">
-              <SquareCheck className="edu-w-4 edu-h-4 edu-text-gold" />
-              <span className="edu-font-display edu-text-sm edu-text-ink">Chọn câu hỏi</span>
+        <div className="assignment-edit__panel admin-panel-surface admin-bg-surface">
+          <div className="assignment-edit__layout--4 admin-flex-row">
+            <div className="assignment-edit__layout--5 admin-flex-row">
+              <SquareCheck className="assignment-edit__square-check" />
+              <span className="assignment-edit__text--3">Chọn câu hỏi</span>
             </div>
-            <span className="edu-text-xs edu-font-mono edu-text-ink-40">
+            <span className="assignment-edit__text--4 admin-muted-text">
               {selectedQuestions.size}/{filteredQuestions.length} câu đã chọn
             </span>
           </div>
 
-          <div className="edu-relative">
-            <Search className="edu-absolute edu-left-3 edu-top-1-2 edu-translate-y-1-2 edu-w-4 edu-h-4 edu-text-ink-30" />
+          <div className="assignment-edit__block--2 admin-relative">
+            <Search className="assignment-edit__search admin-muted-text" />
             <input value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
               placeholder="Tìm câu hỏi..."
-              className="edu-w-full edu-pl-9 edu-pr-3 edu-py-2 edu-rounded-xl edu-bg-white edu-border edu-border-ink-10 edu-text-sm edu-font-body edu-text-ink edu-placeholder-text-ink-30 edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-30" />
+              className="assignment-edit__field--2 admin-bg-surface" />
           </div>
 
           <button type="button" onClick={toggleAll}
-            className="edu-flex edu-items-center edu-gap-2 edu-text-xs edu-font-body edu-text-gold edu-hover-text-gold-80 edu-transition">
+            className="assignment-edit__button--2 admin-flex-row">
             {selectedQuestions.size === filteredQuestions.length ? (
-              <SquareCheck className="edu-w-4 edu-h-4" />
+              <SquareCheck className="assignment-edit__square-check--2" />
             ) : (
-              <Square className="edu-w-4 edu-h-4" />
+              <Square className="assignment-edit__square" />
             )}
             {selectedQuestions.size === filteredQuestions.length ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
           </button>
 
-          <div className="edu-max-h-400px edu-overflow-y-auto edu-space-y-2">
+          <div className="assignment-edit__block--3">
             {filteredQuestions.length === 0 ? (
-              <p className="edu-text-sm edu-text-ink-40 edu-text-center edu-py-4">Không có câu hỏi nào</p>
+              <p className="assignment-edit__text--5 admin-muted-text">Không có câu hỏi nào</p>
             ) : (
               filteredQuestions.map(q => (
                 <button key={q.id} type="button" onClick={() => toggleQuestion(q.id)}
-                  className={`edu-w-full edu-text-left edu-p-3 edu-rounded-xl edu-border edu-transition ${
+                  className={`assignment-edit__button--3 ${
                     selectedQuestions.has(q.id)
-                      ? "edu-border-gold edu-bg-gold-5"
-                      : "edu-border-ink-8 edu-bg-white edu-hover-border-ink-20"
+                      ? "assignment-edit__button--4 admin-bg-surface admin-accent-surface"
+                      : "assignment-edit__button--5 admin-bg-surface"
                   }`}>
-                  <div className="edu-flex edu-items-start edu-gap-2">
+                  <div className="assignment-edit__layout--6 admin-flex-row">
                     {selectedQuestions.has(q.id) ? (
-                      <SquareCheck className="edu-w-4 edu-h-4 edu-text-gold edu-shrink-0 edu-mt-0-5-f8e47d" />
+                      <SquareCheck className="assignment-edit__square-check--3" />
                     ) : (
-                      <Square className="edu-w-4 edu-h-4 edu-text-ink-30 edu-shrink-0 edu-mt-0-5-f8e47d" />
+                      <Square className="assignment-edit__square--2 admin-muted-text" />
                     )}
-                    <div className="edu-flex-1 edu-min-w-0-179d12">
-                      <p className="edu-text-sm edu-font-body edu-text-ink edu-truncate">{q.content || q.question}</p>
-                      <div className="edu-flex edu-items-center edu-gap-2 edu-mt-1-cc2c9a">
+                    <div className="assignment-edit__block--4 admin-flex-grow admin-min-width-zero">
+                      <p className="assignment-edit__text--6">{q.content || q.question}</p>
+                      <div className="assignment-edit__layout--7 admin-flex-row">
                         {q.points != null && (
-                          <span className="edu-text-10px edu-font-mono edu-text-ink-30">{q.points} điểm</span>
+                          <span className="assignment-edit__text--7 admin-muted-text">{q.points} điểm</span>
                         )}
-                        <span className="edu-text-10px edu-font-mono edu-text-ink-30">{q.options?.length || 0} đáp án</span>
+                        <span className="assignment-edit__text--7 admin-muted-text">{q.options?.length || 0} đáp án</span>
                       </div>
                     </div>
                   </div>
@@ -253,35 +253,35 @@ export default function AssignmentEdit({ assignmentId }) {
           </div>
         </div>
 
-        <div className="edu-p-4 edu-bg-paper2 edu-rounded-xl edu-border edu-border-ink-8 edu-space-y-4">
-          <div className="edu-flex edu-items-center edu-gap-2">
-            <Clock className="edu-w-4 edu-h-4 edu-text-gold" />
-            <span className="edu-font-display edu-text-sm edu-text-ink">Cài đặt bài thi</span>
+        <div className="assignment-edit__panel admin-panel-surface admin-bg-surface">
+          <div className="assignment-edit__layout--5 admin-flex-row">
+            <Clock className="assignment-edit__clock" />
+            <span className="assignment-edit__text--3">Cài đặt bài thi</span>
           </div>
 
           <TemplatePicker value={form.templateId} onChange={templateId => setForm({ ...form, templateId })} />
           <div>
-            <label className="edu-block edu-text-sm edu-font-body edu-text-ink-60 edu-mb-1">Môn học</label>
+            <label className="assignment-edit__label admin-muted-text">Môn học</label>
             <select value={form.subjectId || subjectOptions.find(s => s.name === form.subject)?.id || ''} onChange={e => {
               const opt = subjectOptions.find(s => s.id === e.target.value);
               setForm({ ...form, subjectId: e.target.value, subject: opt ? opt.name : form.subject });
             }}
-              className="edu-w-full edu-px-3 edu-py-2-5 edu-rounded-xl edu-border edu-border-ink-10 edu-bg-white edu-text-ink edu-font-body edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40">
+              className="assignment-edit__select--2 admin-bg-surface">
               <option value="">— Chọn môn học —</option>
               {subjectOptions.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
           </div>
 
           <div>
-            <label className="edu-block edu-text-sm edu-font-body edu-text-ink-60 edu-mb-2">Thời gian làm bài *</label>
-            <div className="edu-grid edu-grid-cols-2 edu-sm-grid-cols-4 edu-gap-2">
+            <label className="assignment-edit__label--2 admin-muted-text">Thời gian làm bài *</label>
+            <div className="assignment-edit__grid">
               {TIME_OPTIONS.map(opt => (
                 <button key={opt.value} type="button"
                   onClick={() => setForm({ ...form, examDuration: opt.value })}
-                  className={`edu-py-2-5 edu-rounded-xl edu-text-sm edu-font-body edu-font-semibold edu-transition ${
+                  className={`assignment-edit__button--6 ${
                     form.examDuration === opt.value
-                      ? "edu-bg-gold edu-text-white edu-shadow-sm"
-                      : "edu-bg-white edu-border edu-border-ink-10 edu-text-ink edu-hover-border-gold-40"
+                      ? "assignment-edit__button--7 admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface"
+                      : "assignment-edit__button--8 admin-bg-surface"
                   }`}>
                   {opt.label}
                 </button>
@@ -290,21 +290,21 @@ export default function AssignmentEdit({ assignmentId }) {
           </div>
 
           <div>
-            <label className="edu-block edu-text-sm edu-font-body edu-text-ink-60 edu-mb-1">Hạn nộp (tùy chọn)</label>
+            <label className="assignment-edit__label admin-muted-text">Hạn nộp (tùy chọn)</label>
             <input type="datetime-local" value={form.deadline}
               onChange={e => setForm({ ...form, deadline: e.target.value })}
-              className="edu-w-full edu-px-3 edu-py-2-5 edu-rounded-xl edu-border edu-border-ink-10 edu-bg-white edu-text-ink edu-font-body edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40" />
+              className="assignment-edit__field--3 admin-bg-surface" />
           </div>
 
           <div>
-            <label className="edu-block edu-text-sm edu-font-body edu-text-ink-60 edu-mb-2">Số lần làm bài</label>
-            <div className="edu-grid edu-grid-cols-3 edu-gap-2">
+            <label className="assignment-edit__label--2 admin-muted-text">Số lần làm bài</label>
+            <div className="assignment-edit__grid--2">
               {ATTEMPT_OPTIONS.map(opt => (
                 <button key={opt.value} type="button"
                   onClick={() => setForm({ ...form, maxAttempts: opt.value })}
-                  className={`edu-py-2-5 edu-rounded-xl edu-text-sm edu-font-body edu-font-semibold edu-transition ${form.maxAttempts === opt.value
-                    ? "edu-bg-gold edu-text-white edu-shadow-sm"
-                    : "edu-bg-white edu-border edu-border-ink-10 edu-text-ink edu-hover-border-gold-40"
+                  className={`assignment-edit__button--6 ${form.maxAttempts === opt.value
+                    ? "assignment-edit__button--7 admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface"
+                    : "assignment-edit__button--8 admin-bg-surface"
                     }`}>
                   {opt.label}
                 </button>
@@ -314,20 +314,20 @@ export default function AssignmentEdit({ assignmentId }) {
         </div>
 
         {selectedQuestions.size > 0 && (
-          <div className="edu-p-4 edu-bg-green-50 edu-border edu-border-green-100 edu-rounded-xl">
-            <p className="edu-text-sm edu-font-body edu-text-green-700">
-              <span className="edu-font-semibold">Tóm tắt:</span> {form.title || '(chưa nhập tiêu đề)'} — {selectedQuestions.size} câu hỏi, {form.templateId ? `mẫu ${templateLabel(form.templateId)}` : 'danh sách câu hỏi'}, {form.examDuration} phút, {form.maxAttempts === 0 ? 'không giới hạn' : `${form.maxAttempts} lần`} làm bài
+          <div className="assignment-edit__panel--2 admin-bg-surface admin-accent-surface">
+            <p className="assignment-edit__text--8">
+              <span className="assignment-edit__text--9">Tóm tắt:</span> {form.title || '(chưa nhập tiêu đề)'} — {selectedQuestions.size} câu hỏi, {form.templateId ? `mẫu ${templateLabel(form.templateId)}` : 'danh sách câu hỏi'}, {form.examDuration} phút, {form.maxAttempts === 0 ? 'không giới hạn' : `${form.maxAttempts} lần`} làm bài
             </p>
           </div>
         )}
 
-        <div className="edu-flex edu-gap-3 edu-pt-2">
+        <div className="assignment-edit__layout--8 admin-flex-row">
           <button type="submit" disabled={submitting || !form.classId || !form.title || selectedQuestions.size === 0}
-            className="edu-px-6 edu-py-2-5 edu-bg-gold edu-text-white edu-rounded-xl edu-font-body edu-font-semibold edu-hover-bg-gold-80 edu-transition edu-disabled-opacity-50 edu-disabled-cursor-not-allowed">
+            className="assignment-edit__button--9 admin-white-text admin-bg-surface admin-accent-surface">
             {submitting ? 'Đang lưu...' : 'Lưu thay đổi'}
           </button>
           <button type="button" onClick={() => navigate(`/dashboard/assignments/${assignmentId}`)}
-            className="edu-px-6 edu-py-2-5 edu-bg-ink-5 edu-text-ink-60 edu-rounded-xl edu-font-body edu-font-semibold edu-hover-bg-ink-10 edu-transition">
+            className="assignment-edit__button--10 admin-muted-text admin-bg-surface admin-accent-surface">
             Hủy
           </button>
         </div>

@@ -538,7 +538,7 @@
     justify-content: center;
   }
   .edu-page-title__actions button svg { flex: 0 0 auto; }
-  .edu-page-title__actions .relative { flex: 1 1 160px; min-width: 0; }
+  .edu-page-title__actions .admin-relative { flex: 1 1 160px; min-width: 0; }
   .edu-page-title__actions input { min-width: 0; padding-left: 30px; padding-right: 8px; }
 
   /* Thanh công cụ danh sách (tìm kiếm · Thêm · phân trang): mỗi nút
@@ -555,7 +555,7 @@
     text-align: center;
     justify-content: center;
   }
-  .edu-list-tools .relative { flex: 1 1 100%; }
+  .edu-list-tools .admin-relative { flex: 1 1 100%; }
   .edu-list-tools .range-pagination { flex: 1 1 auto; justify-content: center; }
 }
 
@@ -639,7 +639,7 @@
 .edu-admin button { font-family: inherit; }
 
 /* Nút chính (PrimaryButton dùng bg-ink) → xanh WP */
-.edu-admin button.edu-bg-ink {
+.edu-admin button.admin-ink-surface {
   border: 1px solid var(--edu-blue);
   border-radius: 4px;
   background-color: var(--edu-blue);
@@ -650,14 +650,14 @@
   line-height: 1.6;
 }
 
-.edu-admin button.edu-bg-ink:hover {
+.edu-admin button.admin-ink-surface:hover {
   background-color: var(--edu-blue-dark);
   border-color: var(--edu-blue-dark);
   color: #fff;
 }
 
 /* Nút viền (GhostButton) → viền xanh, nền trắng */
-.edu-admin button.edu-border-2:not([class*="edu-border-red"]):not([class*="edu-border-ticket"]) {
+.edu-admin button.admin-outline-button:not(.admin-border-danger):not(.admin-border-ticket) {
   padding: 4px 10px;
   border: 1px solid var(--edu-blue);
   border-radius: 4px;
@@ -669,14 +669,14 @@
   line-height: 1.6;
 }
 
-.edu-admin button.edu-border-2:not([class*="edu-border-red"]):not([class*="edu-border-ticket"]):hover {
+.edu-admin button.admin-outline-button:not(.admin-border-danger):not(.admin-border-ticket):hover {
   background: #f6f7f7;
   border-color: var(--edu-blue-dark);
   color: var(--edu-blue-dark);
 }
 
 /* Nút biểu tượng trong bảng */
-.edu-admin .w-9.h-9.edu-icon-btn {
+.edu-admin .edu-icon-btn {
   width: 30px;
   height: 30px;
   border-radius: 4px;
@@ -685,19 +685,19 @@
   color: var(--edu-muted);
 }
 
-.edu-admin .w-9.h-9.edu-icon-btn.text-ink { color: var(--edu-muted); }
+.edu-admin .edu-icon-btn { color: var(--edu-muted); }
 
-.edu-admin .w-9.h-9.edu-icon-btn:hover {
+.edu-admin .edu-icon-btn:hover {
   background: #f0f6fc;
   border-color: var(--edu-blue);
   color: var(--edu-blue);
 }
 
-.edu-admin .w-9.h-9.edu-icon-btn svg { width: 15px; height: 15px; }
+.edu-admin .edu-icon-btn svg { width: 15px; height: 15px; }
 
-.edu-admin .w-9.h-9.edu-icon-btn.edu-icon-danger { color: #b32d2e; }
+.edu-admin .edu-icon-btn.edu-icon-danger { color: #b32d2e; }
 
-.edu-admin .w-9.h-9.edu-icon-btn.edu-icon-danger:hover {
+.edu-admin .edu-icon-btn.edu-icon-danger:hover {
   background: #fcf0f1;
   border-color: #b32d2e;
   color: #b32d2e;
@@ -711,14 +711,14 @@
 .edu-admin .note-card.p-4 { padding: 10px 12px; }
 
 /* Gradient cũ (modal tài khoản…) → nút xanh phẳng */
-.edu-admin [class*="edu-bg-gradient-to"]:not([class*="edu-from-black"]) {
+.edu-admin .admin-gradient-surface:not(.admin-gradient-dark) {
   background-image: none;
   background-color: var(--edu-blue);
   border-color: var(--edu-blue);
   color: #fff;
 }
 
-.edu-admin [class*="edu-bg-gradient-to"]:not([class*="edu-from-black"]):hover {
+.edu-admin .admin-gradient-surface:not(.admin-gradient-dark):hover {
   background-color: var(--edu-blue-dark);
 }
 
@@ -770,18 +770,16 @@
 }
 
 /* Bỏ chữ nâu/be của theme trẻ em → xám WP */
-.edu-admin [class*="edu-text-8a7c63"],
-.edu-admin [class*="edu-text-b7a987"],
-.edu-admin [class*="edu-text-a79a80"] { color: var(--edu-muted); }
+.edu-admin .admin-muted-text { color: var(--edu-muted); }
 
 .edu-admin .text-ink { color: var(--edu-text); }
-.edu-admin [class*="edu-text-ink-"] { color: var(--edu-muted); }
+.edu-admin .admin-muted-text { color: var(--edu-muted); }
 .edu-admin .text-paper { color: #fff; }
 .edu-admin .border-ink { border-color: #8c8f94; }
 
-.edu-admin .edu-bg-paper { background-color: var(--edu-bg); }
-.edu-admin .edu-bg-paper2 { background-color: var(--edu-panel); }
-.edu-admin .edu-bg-ink { background-color: var(--edu-sidebar); }
+.edu-admin .admin-paper-surface { background-color: var(--edu-bg); }
+.edu-admin .admin-panel-surface { background-color: var(--edu-panel); }
+.edu-admin .admin-ink-surface { background-color: var(--edu-sidebar); }
 
 /* Bo góc phẳng theo WP (giữ nguyên rounded-full cho avatar/chip) */
 .edu-admin .rounded-sm,
@@ -793,7 +791,7 @@
 .edu-admin .rounded-3xl { border-radius: 4px; }
 
 /* Bỏ đổ bóng 3D của theme cũ */
-.edu-admin [class*="edu-shadow-"],
+.edu-admin .admin-flat-shadow,
 .edu-admin .shadow,
 .edu-admin .shadow-sm,
 .edu-admin .shadow-md,
@@ -985,6 +983,24 @@
   .edu-chat-shell { height: calc(100dvh - var(--edu-bar-h) - 142px); }
 }
 
+/* Mobile Trung tâm liên lạc: ban đầu danh sách tài khoản full width,
+   bấm vào một tài khoản mới hiện khung tin nhắn full width (nút quay về
+   trong DMChatScreen). Desktop giữ 2 cột như cũ. */
+@media (max-width: 767px) {
+  .edu-chat-shell { width: 100%; }
+  .edu-chat-shell > aside { width: 100%; flex: 1 1 auto; min-width: 0; }
+  .edu-chat-shell > main { min-width: 0; }
+}
+
+/* Switch Sáng/Chiều: một nhãn ở phía đối diện núm tròn, không bị núm che. */
+.time12-field__period-label {
+  position: absolute; top: 0; bottom: 0;
+  display: flex; align-items: center;
+  font-size: 11px; font-weight: 700; pointer-events: none;
+}
+.time12-field__period-label.is-sang { right: 12px; color: rgb(146 64 14); }
+.time12-field__period-label.is-chieu { left: 10px; color: #fff; }
+
 /* ── Kit lưới (grid) cho trang quản lý ─────────────────────────
    Anatomy thẻ theo chuẩn dashboard: badge trạng thái góc phải,
    tiêu đề, dòng mono, mô tả, meta, chân thẻ Sửa/Xoá chia đều.
@@ -1002,16 +1018,16 @@
 @media (min-width: 1600px) { .edu-management-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* Dạng bảng (mode "list") trên desktop: ẩn lưới thẻ. Các trang Quyền hạn /
-   Vai trò / Hỗ trợ gắn thêm .edu-md-hidden vào .edu-management-grid,
+   Vai trò / Hỗ trợ gắn thêm .is-hidden-on-desktop vào .edu-management-grid,
    cardGridClass (ViewToggle) gắn vào .edu-card-grid; admin.css nạp sau
-   admin-parent.css nên display:grid thắng .edu-md-hidden nếu cùng độ ưu
+   admin-parent.css nên display:grid thắng .is-hidden-on-desktop nếu cùng độ ưu
    tiên — khai báo selector 2 class tại đây để ẩn đúng. Mobile (<768px)
    không đổi: vẫn hiện thẻ, bảng bị ẩn bởi tableWrapClass.
-   LƯU Ý: .edu-grid là utility display:grid (admin-parent.css), KHÔNG đặt
+   LƯU Ý: class semantic của lưới thẻ là .edu-management-grid, KHÔNG đặt
    rule cột/gap cho nó ở đây — trùng tên từng làm vỡ icon/layout admin. */
 @media (min-width: 768px) {
-  .edu-management-grid.edu-md-hidden,
-  .edu-card-grid.edu-md-hidden { display: none; }
+  .edu-management-grid.is-hidden-on-desktop,
+  .edu-card-grid.is-hidden-on-desktop { display: none; }
 }
 
 .edu-grid-card {
@@ -1164,7 +1180,7 @@
   .edu-grid-card-desc { font-size: 12px; }
   .edu-grid-card-meta { font-size: 11px; white-space: normal; overflow-wrap: anywhere; }
   .edu-grid-card-body > * { min-width: 0; max-width: 100%; }
-  .edu-grid-card-body .edu-flex { flex-wrap: wrap; row-gap: 6px; }
+  .edu-grid-card-body .admin-flex-row { flex-wrap: wrap; row-gap: 6px; }
   .edu-grid-card-body label {
     min-width: 0;
     white-space: nowrap;
@@ -1293,14 +1309,14 @@
 }
 
 /* Các bề mặt #fff cứng → panel tối */
-[data-theme="dark"] .edu-admin button.edu-border-2:not([class*="edu-border-red"]):not([class*="edu-border-ticket"]),
-[data-theme="dark"] .edu-admin .w-9.h-9.edu-icon-btn,
+[data-theme="dark"] .edu-admin button.admin-outline-button:not(.admin-border-danger):not(.admin-border-ticket),
+[data-theme="dark"] .edu-admin .edu-icon-btn,
 [data-theme="dark"] .edu-view-toggle,
 [data-theme="dark"] .edu-pager-btn,
 [data-theme="dark"] .edu-more-tile { background: var(--edu-panel); }
 
-[data-theme="dark"] .edu-admin button.edu-border-2:not([class*="edu-border-red"]):not([class*="edu-border-ticket"]):hover,
-[data-theme="dark"] .edu-admin .w-9.h-9.edu-icon-btn:hover { background: #262d33; }
+[data-theme="dark"] .edu-admin button.admin-outline-button:not(.admin-border-danger):not(.admin-border-ticket):hover,
+[data-theme="dark"] .edu-admin .edu-icon-btn:hover { background: #262d33; }
 
 [data-theme="dark"] .edu-grid-card-foot,
 [data-theme="dark"] .edu-admin .edu-stat-icon { background: #262d33; }
@@ -1329,8 +1345,8 @@
 .is-mini .edu-side-toggle { align-self: center; margin-inline: 0; }
 .is-mini .edu-menu-search,
 .is-mini .edu-menu-label,
-.is-mini .edu-menu-item > span.edu-flex-1,
-.is-mini .edu-side-user > .min-w-0 { display: none; }
+.is-mini .edu-menu-item > span.admin-flex-grow,
+.is-mini .edu-side-user > .admin-min-width-zero { display: none; }
 
 .is-mini .edu-menu-item {
   position: relative;

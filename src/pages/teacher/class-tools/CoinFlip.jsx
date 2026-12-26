@@ -31,14 +31,14 @@ function Coin({ face, pending, flipping, spinKey, durationMs, labels, sizeClass 
   const extraRotation = flipping && pending && pending !== face ? 180 : 0;
   const spins = Math.max(3, Math.round(durationMs / 350));
   const sides = [
-    { key: "sap", label: labels.sap, rotate: 0, cls: "edu-from-amber-300 edu-to-yellow-500 edu-text-amber-900" },
-    { key: "ngua", label: labels.ngua, rotate: 180, cls: "edu-from-rose-200 edu-to-rose-400 edu-text-rose-900" },
+    { key: "sap", label: labels.sap, rotate: 0, cls: "class-tools-coin-flip__cls" },
+    { key: "ngua", label: labels.ngua, rotate: 180, cls: "class-tools-coin-flip__cls--2" },
   ];
   return (
     <div style={{ perspective: "600px" }}>
       <div
         key={spinKey}
-        className={`edu-relative ${sizeClass}`}
+        className={`class-tools-coin-flip__block admin-relative ${sizeClass}`}
         style={{
           transformStyle: "preserve-3d",
           transform: `rotateY(${restRotation}deg)`,
@@ -51,7 +51,7 @@ function Coin({ face, pending, flipping, spinKey, durationMs, labels, sizeClass 
         {sides.map((side) => (
           <div
             key={side.key}
-            className={`edu-absolute edu-inset-0 edu-rounded-full edu-bg-gradient-to-br ${side.cls} edu-border-4 edu-border-amber-600-50 edu-shadow-lg edu-grid edu-place-items-center edu-font-display edu-font-bold edu-text-xs edu-sm-text-base edu-tracking-wide edu-text-center edu-px-1 edu-leading-tight edu-break-words`}
+            className={`class-tools-coin-flip__panel admin-gradient-surface admin-bg-surface admin-pill ${side.cls} class-tools-coin-flip__grid admin-flat-shadow`}
             style={{ backfaceVisibility: "hidden", transform: `rotateY(${side.rotate}deg)` }}
           >
             {side.label}
@@ -177,7 +177,7 @@ export default function CoinFlip() {
   const totalFlips = stats.sap + stats.ngua;
   const pct = (n) => (totalFlips ? Math.round((n / totalFlips) * 100) : 0);
   const progressPct = flipping ? Math.round(((durationMs - remaining) / durationMs) * 100) : 0;
-  const coinSize = big ? "edu-w-24 edu-h-24 edu-sm-w-36 edu-sm-h-36" : count > 3 ? "edu-w-14 edu-h-14 edu-sm-w-16 edu-sm-h-16" : "edu-w-20 edu-h-20 edu-sm-w-24 edu-sm-h-24";
+  const coinSize = big ? "class-tools-coin-flip__coin-size" : count > 3 ? "class-tools-coin-flip__coin-size--2" : "class-tools-coin-flip__coin-size--3";
 
   // Chuỗi liên tiếp (theo đồng xu đầu tiên của mỗi lượt)
   let streak = 0;
@@ -191,7 +191,7 @@ export default function CoinFlip() {
   const lastCorrect = lastGuess ? lastGuess.results[0] === lastGuess.guess : null;
 
   const card = (
-    <section className={`edu-min-w-0-179d12 edu-bg-white edu-rounded-3xl edu-border edu-border-ink-10 edu-shadow-sm edu-p-4 edu-flex edu-flex-col edu-gap-3 ${big ? "edu-w-full edu-max-w-4xl" : ""}`}>
+    <section className={`class-tools-coin-flip__section admin-flat-shadow admin-flex-row admin-min-width-zero admin-bg-surface ${big ? "class-tools-coin-flip__section--2" : ""}`}>
       <style>{`
         @keyframes ct-coin-spin {
           from { transform: rotateY(var(--ct-from, 0deg)); }
@@ -200,45 +200,45 @@ export default function CoinFlip() {
       `}</style>
 
       {/* Tiêu đề */}
-      <div className="edu-flex edu-items-start edu-justify-between edu-gap-2">
+      <div className="class-tools-coin-flip__layout admin-flex-row">
         <div>
-          <h3 className="edu-font-display edu-font-bold edu-text-ink edu-flex edu-items-center edu-gap-2">
-            <span className="edu-w-7 edu-h-7 edu-grid edu-place-items-center edu-rounded-lg edu-bg-amber-500 edu-text-white"><Coins className="edu-w-4 edu-h-4" /></span>
+          <h3 className="class-tools-coin-flip__subsection-title admin-flex-row">
+            <span className="class-tools-coin-flip__badge admin-white-text admin-bg-surface admin-accent-surface"><Coins className="class-tools-coin-flip__coins" /></span>
             Tung đồng xu ({labels.sap} / {labels.ngua})
           </h3>
-          <p className="edu-text-xs edu-text-ink-50 edu-mt-1-cc2c9a">Lật 3D, chọn thời gian ra kết quả · Phím Space để tung</p>
+          <p className="class-tools-coin-flip__text admin-muted-text">Lật 3D, chọn thời gian ra kết quả · Phím Space để tung</p>
         </div>
-        <div className="edu-flex edu-items-center edu-gap-1 edu-shrink-0">
+        <div className="class-tools-coin-flip__layout--2 admin-flex-row">
           <button type="button" onClick={() => setSound((s) => !s)} title={sound ? "Tắt âm thanh" : "Bật âm thanh"}
-            className="edu-w-8 edu-h-8 edu-grid edu-place-items-center edu-rounded-lg edu-bg-ink-5 edu-text-ink-60 edu-hover-text-ink edu-transition">
-            {sound ? <Volume2 className="edu-w-4 edu-h-4" /> : <VolumeX className="edu-w-4 edu-h-4" />}
+            className="class-tools-coin-flip__button admin-muted-text admin-bg-surface admin-accent-surface">
+            {sound ? <Volume2 className="class-tools-coin-flip__volume2" /> : <VolumeX className="class-tools-coin-flip__volume-x" />}
           </button>
           <button type="button" onClick={() => setBig((b) => !b)} title={big ? "Thu nhỏ (Esc)" : "Chế độ trình chiếu"}
-            className="edu-w-8 edu-h-8 edu-grid edu-place-items-center edu-rounded-lg edu-bg-ink-5 edu-text-ink-60 edu-hover-text-ink edu-transition">
-            {big ? <Minimize2 className="edu-w-4 edu-h-4" /> : <Maximize2 className="edu-w-4 edu-h-4" />}
+            className="class-tools-coin-flip__button admin-muted-text admin-bg-surface admin-accent-surface">
+            {big ? <Minimize2 className="class-tools-coin-flip__minimize2" /> : <Maximize2 className="class-tools-coin-flip__maximize2" />}
           </button>
         </div>
       </div>
 
       {/* Cài đặt */}
-      <div className="edu-flex edu-flex-wrap edu-gap-x-4 edu-gap-y-3">
+      <div className="class-tools-coin-flip__layout--3 admin-flex-row">
         <div>
-          <p className="edu-text-11px edu-font-semibold edu-text-ink-50 edu-mb-1">Số đồng xu</p>
-          <div className="edu-flex edu-max-w-full edu-flex-wrap edu-rounded-xl edu-bg-ink-5 edu-p-1 edu-gap-0-5">
+          <p className="class-tools-coin-flip__text--2 admin-muted-text">Số đồng xu</p>
+          <div className="class-tools-coin-flip__layout--4 admin-flex-row admin-bg-surface admin-accent-surface">
             {[1, 2, 3, 4, 5].map((n) => (
               <button key={n} type="button" disabled={flipping} onClick={() => setCount(n)}
-                className={`edu-w-7 edu-h-7 edu-text-xs edu-font-bold edu-rounded-lg edu-transition edu-disabled-opacity-40 ${count === n ? "edu-bg-amber-500 edu-text-white edu-shadow-sm" : "edu-text-ink-50 edu-hover-text-ink"}`}>
+                className={`class-tools-coin-flip__button--2 ${count === n ? "class-tools-coin-flip__button--3 admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface" : "class-tools-coin-flip__button--4 admin-muted-text"}`}>
                 {n}
               </button>
             ))}
           </div>
         </div>
         <div>
-          <p className="edu-text-11px edu-font-semibold edu-text-ink-50 edu-mb-1 edu-flex edu-items-center edu-gap-1"><Timer className="edu-w-3 edu-h-3" /> Thời gian ra kết quả</p>
-          <div className="edu-flex edu-max-w-full edu-flex-wrap edu-rounded-xl edu-bg-ink-5 edu-p-1 edu-gap-0-5">
+          <p className="class-tools-coin-flip__text--3 admin-muted-text admin-flex-row"><Timer className="class-tools-coin-flip__timer" /> Thời gian ra kết quả</p>
+          <div className="class-tools-coin-flip__layout--4 admin-flex-row admin-bg-surface admin-accent-surface">
             {DURATIONS.map((d) => (
               <button key={d.ms} type="button" disabled={flipping} onClick={() => setDurationMs(d.ms)}
-                className={`edu-px-2 edu-h-7 edu-text-xs edu-font-bold edu-rounded-lg edu-transition edu-disabled-opacity-40 ${durationMs === d.ms ? "edu-bg-amber-500 edu-text-white edu-shadow-sm" : "edu-text-ink-50 edu-hover-text-ink"}`}>
+                className={`class-tools-coin-flip__button--5 ${durationMs === d.ms ? "class-tools-coin-flip__button--3 admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface" : "class-tools-coin-flip__button--4 admin-muted-text"}`}>
                 {d.label}
               </button>
             ))}
@@ -246,104 +246,104 @@ export default function CoinFlip() {
         </div>
       </div>
 
-      <div className="edu-flex edu-flex-wrap edu-gap-2">
+      <div className="class-tools-coin-flip__layout--5 admin-flex-row">
         <input type="text" value={labels.sap} maxLength={8} disabled={flipping}
           onChange={(e) => setLabels((l) => ({ ...l, sap: e.target.value.toUpperCase() || "SẤP" }))}
           title="Tên mặt thứ nhất"
-          className="edu-min-w-0-179d12 edu-flex-1-1-130px edu-rounded-xl edu-border edu-border-ink-10 edu-px-3 edu-py-2 edu-text-sm edu-text-ink edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-amber-500-40" />
+          className="class-tools-coin-flip__field admin-min-width-zero" />
         <input type="text" value={labels.ngua} maxLength={8} disabled={flipping}
           onChange={(e) => setLabels((l) => ({ ...l, ngua: e.target.value.toUpperCase() || "NGỬA" }))}
           title="Tên mặt thứ hai"
-          className="edu-min-w-0-179d12 edu-flex-1-1-130px edu-rounded-xl edu-border edu-border-ink-10 edu-px-3 edu-py-2 edu-text-sm edu-text-ink edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-amber-500-40" />
+          className="class-tools-coin-flip__field admin-min-width-zero" />
         <input type="text" value={who} onChange={(e) => setWho(e.target.value)} disabled={flipping}
           placeholder="Tên học sinh / nhóm"
-          className="edu-min-w-0-179d12 edu-flex-2-1-190px edu-rounded-xl edu-border edu-border-ink-10 edu-px-3 edu-py-2 edu-text-sm edu-text-ink edu-placeholder-text-ink-30 edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-amber-500-40" />
+          className="class-tools-coin-flip__field--2 admin-min-width-zero" />
       </div>
 
       {/* Đoán trước */}
       {count === 1 && (
-        <div className="edu-flex edu-items-center edu-gap-2 edu-flex-wrap">
-          <span className="edu-text-11px edu-font-semibold edu-text-ink-50">Học sinh đoán:</span>
+        <div className="class-tools-coin-flip__layout--6 admin-flex-row">
+          <span className="class-tools-coin-flip__text--4 admin-muted-text">Học sinh đoán:</span>
           {[["sap", labels.sap], ["ngua", labels.ngua]].map(([k, lb]) => (
             <button key={k} type="button" disabled={flipping} onClick={() => setGuess((g) => (g === k ? null : k))}
-              className={`edu-px-3 edu-h-7 edu-text-xs edu-font-bold edu-rounded-lg edu-border edu-transition edu-disabled-opacity-40 ${guess === k ? "edu-bg-amber-500 edu-border-amber-500 edu-text-white" : "edu-border-ink-15 edu-text-ink-60 edu-hover-text-ink"}`}>
+              className={`class-tools-coin-flip__button--6 ${guess === k ? "class-tools-coin-flip__button--7 admin-white-text admin-bg-surface admin-accent-surface" : "class-tools-coin-flip__button--8 admin-muted-text"}`}>
               {lb}
             </button>
           ))}
           {guessed.length > 0 && (
-            <span className="edu-text-xs edu-text-ink-50 edu-ml-auto">Đoán đúng <b className="edu-text-ink">{guessRight}/{guessed.length}</b></span>
+            <span className="class-tools-coin-flip__text--5 admin-muted-text">Đoán đúng <b className="class-tools-coin-flip__text--6">{guessRight}/{guessed.length}</b></span>
           )}
         </div>
       )}
 
       {/* Sân khấu */}
-      <div className={`edu-relative edu-rounded-2xl edu-bg-paper2-70 edu-flex edu-flex-wrap edu-items-center edu-justify-center edu-gap-4 edu-py-4 edu-px-2 ${big ? "edu-min-h-260px" : "edu-min-h-120px"}`}>
+      <div className={`class-tools-coin-flip__layout--7 admin-flex-row admin-relative admin-bg-surface ${big ? "class-tools-coin-flip__block--2" : "class-tools-coin-flip__block--3"}`}>
         {faces.map((f, i) => (
           <Coin key={i} face={f} pending={pending ? pending[i] : null} flipping={flipping}
             spinKey={spinKey} durationMs={durationMs} labels={labels} sizeClass={coinSize} />
         ))}
         {flipping && (
-          <span className="edu-absolute edu-top-2 edu-right-3 edu-font-display edu-font-bold edu-text-ink-70 edu-text-sm edu-tabular-nums">
+          <span className="class-tools-coin-flip__text--7 admin-muted-text">
             Ra kết quả sau {(remaining / 1000).toFixed(1)}s
           </span>
         )}
         {lastGuess && (
-          <span className={`edu-absolute edu-top-2 edu-left-3 edu-rounded-full edu-text-xs edu-font-bold edu-px-2-5 edu-py-1 edu-flex edu-items-center edu-gap-1 edu-text-white ${lastCorrect ? "edu-bg-emerald-600" : "edu-bg-rose-500"}`}>
-            {lastCorrect ? <><Check className="edu-w-3 edu-h-3" /> ĐOÁN ĐÚNG!</> : <><X className="edu-w-3 edu-h-3" /> ĐOÁN SAI</>}
+          <span className={`class-tools-coin-flip__text--8 admin-flex-row admin-white-text admin-pill ${lastCorrect ? "class-tools-coin-flip__text--9 admin-bg-surface admin-accent-surface" : "class-tools-coin-flip__text--10 admin-bg-surface admin-accent-surface"}`}>
+            {lastCorrect ? <><Check className="class-tools-coin-flip__check" /> ĐOÁN ĐÚNG!</> : <><X className="class-tools-coin-flip__x" /> ĐOÁN SAI</>}
           </span>
         )}
       </div>
 
       {/* Tiến trình */}
-      <div className="edu-h-1-5 edu-rounded-full edu-bg-ink-10 edu-overflow-hidden">
-        <div className="edu-h-full edu-bg-amber-500 edu-transition-width edu-duration-100" style={{ width: `${progressPct}%` }} />
+      <div className="class-tools-coin-flip__panel--2 admin-bg-surface admin-accent-surface admin-pill">
+        <div className="class-tools-coin-flip__panel--3 admin-bg-surface admin-accent-surface" style={{ width: `${progressPct}%` }} />
       </div>
 
       {/* Thống kê + nút */}
-      <div className="edu-flex edu-items-center edu-justify-between edu-gap-2 edu-flex-wrap">
-        <div className="edu-text-sm edu-text-ink-60 edu-flex-1 edu-min-w-min-200px-100">
-          <div className="edu-flex edu-items-center edu-gap-3 edu-flex-wrap">
-            <span><span className="edu-inline-block edu-w-2-5 edu-h-2-5 edu-rounded-full edu-bg-amber-500 edu-mr-1" />{labels.sap} <b className="edu-text-ink">{stats.sap}</b> <span className="edu-text-xs">({pct(stats.sap)}%)</span></span>
-            <span><span className="edu-inline-block edu-w-2-5 edu-h-2-5 edu-rounded-full edu-bg-rose-400 edu-mr-1" />{labels.ngua} <b className="edu-text-ink">{stats.ngua}</b> <span className="edu-text-xs">({pct(stats.ngua)}%)</span></span>
-            {streak >= 2 && <span className="edu-text-xs edu-font-semibold edu-text-amber-700">Chuỗi {streak} lần liên tiếp</span>}
+      <div className="class-tools-coin-flip__layout--8 admin-flex-row">
+        <div className="class-tools-coin-flip__text--11 admin-muted-text admin-flex-grow">
+          <div className="class-tools-coin-flip__layout--9 admin-flex-row">
+            <span><span className="class-tools-coin-flip__badge--2 admin-bg-surface admin-accent-surface admin-pill" />{labels.sap} <b className="class-tools-coin-flip__text--6">{stats.sap}</b> <span className="class-tools-coin-flip__text--12">({pct(stats.sap)}%)</span></span>
+            <span><span className="class-tools-coin-flip__badge--3 admin-bg-surface admin-accent-surface admin-pill" />{labels.ngua} <b className="class-tools-coin-flip__text--6">{stats.ngua}</b> <span className="class-tools-coin-flip__text--12">({pct(stats.ngua)}%)</span></span>
+            {streak >= 2 && <span className="class-tools-coin-flip__text--13">Chuỗi {streak} lần liên tiếp</span>}
           </div>
-          <div className="edu-mt-1-5 edu-h-2 edu-rounded-full edu-bg-ink-10 edu-overflow-hidden edu-flex">
-            <div className="edu-bg-amber-500 edu-transition-all" style={{ width: `${totalFlips ? pct(stats.sap) : 50}%`, opacity: totalFlips ? 1 : 0.25 }} />
-            <div className="edu-bg-rose-400 edu-transition-all" style={{ width: `${totalFlips ? 100 - pct(stats.sap) : 50}%`, opacity: totalFlips ? 1 : 0.25 }} />
+          <div className="class-tools-coin-flip__layout--10 admin-flex-row admin-bg-surface admin-accent-surface admin-pill">
+            <div className="class-tools-coin-flip__panel--4 admin-bg-surface admin-accent-surface" style={{ width: `${totalFlips ? pct(stats.sap) : 50}%`, opacity: totalFlips ? 1 : 0.25 }} />
+            <div className="class-tools-coin-flip__panel--5 admin-bg-surface admin-accent-surface" style={{ width: `${totalFlips ? 100 - pct(stats.sap) : 50}%`, opacity: totalFlips ? 1 : 0.25 }} />
           </div>
         </div>
         <button type="button" onClick={flip}
-          className="edu-font-display edu-font-semibold edu-text-sm edu-rounded-2xl edu-px-4 edu-py-2-5 edu-bg-amber-500 edu-text-white edu-hover-bg-amber-600 edu-active-scale-0-98 edu-transition edu-shadow-0-3px-0-rgba-0-0-0-0-18">
+          className="class-tools-coin-flip__button--9 admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface">
           {flipping ? "Bỏ qua · ra ngay" : "Tung đồng xu"}
         </button>
       </div>
 
       {/* Lịch sử */}
-      <div className="edu-border-t edu-border-ink-10 edu-pt-3">
-        <div className="edu-flex edu-items-center edu-justify-between edu-mb-2">
-          <p className="edu-text-xs edu-font-semibold edu-text-ink-60 edu-flex edu-items-center edu-gap-1-5">
-            <History className="edu-w-3-5 edu-h-3-5" /> Lịch sử ({history.length} lượt · {totalFlips} lần tung)
+      <div className="class-tools-coin-flip__panel--6">
+        <div className="class-tools-coin-flip__layout--11 admin-flex-row">
+          <p className="class-tools-coin-flip__text--14 admin-muted-text admin-flex-row">
+            <History className="class-tools-coin-flip__history" /> Lịch sử ({history.length} lượt · {totalFlips} lần tung)
           </p>
           {(history.length > 0 || totalFlips > 0) && (
             <button type="button" onClick={resetStats}
-              className="edu-text-xs edu-text-ink-40 edu-hover-text-red-600 edu-flex edu-items-center edu-gap-1 edu-transition">
-              <Trash2 className="edu-w-3 edu-h-3" /> Đặt lại
+              className="class-tools-coin-flip__button--10 admin-muted-text admin-flex-row">
+              <Trash2 className="class-tools-coin-flip__trash2" /> Đặt lại
             </button>
           )}
         </div>
         {history.length === 0 ? (
-          <p className="edu-text-xs edu-text-ink-40">Chưa có lượt tung nào.</p>
+          <p className="class-tools-coin-flip__text--15 admin-muted-text">Chưa có lượt tung nào.</p>
         ) : (
-          <ul className={`edu-flex edu-flex-col edu-gap-1 edu-overflow-auto edu-pr-1 ${big ? "edu-max-h-56" : "edu-max-h-32"}`}>
+          <ul className={`class-tools-coin-flip__list admin-flex-row ${big ? "class-tools-coin-flip__list--2" : "class-tools-coin-flip__list--3"}`}>
             {history.map((h, i) => (
-              <li key={h.id} className="edu-flex edu-items-center edu-justify-between edu-gap-2 edu-rounded-lg edu-bg-ink-5 edu-px-2-5 edu-py-1-5 edu-text-xs">
-                <span className="edu-text-ink-50 edu-w-6 edu-shrink-0">#{history.length - i}</span>
-                <span className="edu-flex-1 edu-truncate edu-font-semibold edu-text-ink">{h.who || "—"}</span>
-                <span className="edu-text-ink-70 edu-font-semibold">{h.results.map((r) => h.labels[r]).join(" · ")}</span>
+              <li key={h.id} className="class-tools-coin-flip__list-item admin-flex-row admin-bg-surface admin-accent-surface">
+                <span className="class-tools-coin-flip__text--16 admin-muted-text">#{history.length - i}</span>
+                <span className="class-tools-coin-flip__text--17 admin-flex-grow">{h.who || "—"}</span>
+                <span className="class-tools-coin-flip__text--18 admin-muted-text">{h.results.map((r) => h.labels[r]).join(" · ")}</span>
                 {h.guess && (
                   h.results[0] === h.guess
-                    ? <Check className="edu-w-3-5 edu-h-3-5 edu-text-emerald-600" />
-                    : <X className="edu-w-3-5 edu-h-3-5 edu-text-rose-500" />
+                    ? <Check className="class-tools-coin-flip__check--2" />
+                    : <X className="class-tools-coin-flip__x--2" />
                 )}
               </li>
             ))}
@@ -355,7 +355,7 @@ export default function CoinFlip() {
 
   if (big) {
     return (
-      <div className="edu-fixed edu-inset-0 edu-z-50 edu-bg-black-70 edu-backdrop-blur-sm edu-grid edu-place-items-center edu-p-4 edu-overflow-auto">
+      <div className="class-tools-coin-flip__grid--2 admin-bg-surface admin-accent-surface">
         {card}
       </div>
     );

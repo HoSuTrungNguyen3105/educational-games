@@ -1,11 +1,9 @@
 import { Router } from "express";
-import { ObjectId } from "mongodb";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 import { respondWithRange } from "../utils/response.js";
 import * as gameProgressService from "../services/gameProgressService.js";
 import { AGE_RESTRICTED_MESSAGE, ageRestrictedBlocked, canAccessAgeRestrictedContent, isAgeRestrictedGameId } from "../lib/contentAgePolicy.js";
-import { getCollection } from "../db.js";
 
 const router = Router();
 
@@ -30,32 +28,7 @@ router.get("/me/games", async (req, res, next) => {
     // game offline (gameId là slug, không phải ObjectId) chỉ có `gameName` do
     // cầu sync của game ghi lên. Chỉ id đủ 24 hex mới đem so với `_id` (truyền
     // chuỗi thẳng vào $in thì Mongo không khớp kiểu dữ liệu → luôn rỗng).
-    const oids = [];
-    for (const id of [...new Set(list.map((p) => String(p.gameId || "")))]) {
-      if (!/^[0-9a-f]{24}$/i.test(id)) continue;
-      try {
-        oids.push(new ObjectId(id));
-      } catch { /* id không phải ObjectId hợp lệ → bỏ qua */ }
-    }
-    const docs = oids.length ? await getCollection("games").find({ _id: { $in: oids } }).toArray() : [];
-    const nameOf = {};
-    docs.forEach((d) => { nameOf[String(d._id).toLowerCase()] = d.name; });
-    const mapped = list.map((p) => ({
-      gameId: p.gameId,
-      // Game online đã bị xoá khỏi thư viện: tra tên trượt và gameName chỉ có
-      // ở game offline → trước đây rơi xuống chính gameId (chuỗi ObjectId
-      // 24-hex) và trang Hồ sơ in thô ra màn hình. Nay hiện nhãn thân thiện;
-      // game offline thiếu gameName vẫn giữ slug như cũ.
-      name:
-        nameOf[String(p.gameId).toLowerCase()] ||
-        p.gameName ||
-        (/^[0-9a-f]{24}$/i.test(String(p.gameId || "")) ? "Trò chơi đã gỡ" : p.gameId),
-      progress: p.progress || 0,
-      level: p.level || 1,
-      experience: p.experience || 0,
-      gamesPlayed: p.gamesPlayed || 0,
-      lastPlayedAt: p.lastPlayedAt || p.updatedAt,
-    }));
+    const mapped = await gameProgressService.mergeGameProgressForDisplay(list);
     sendSuccess(res, mapped);
   } catch (e) {
     next(e);

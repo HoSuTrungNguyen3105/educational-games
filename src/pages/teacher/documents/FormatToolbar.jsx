@@ -69,11 +69,11 @@ function HistoryButtons({ history, wide = false }) {
     <>
       <FmtButton title="Hoàn tác (Ctrl+Z)" disabled={!history.canUndo} className={cls}
         onClick={history.onUndo}>
-        <Undo2 className="edu-w-4 edu-h-4" />{wide && <span>Hoàn tác</span>}
+        <Undo2 className="documents-format-toolbar__undo2" />{wide && <span>Hoàn tác</span>}
       </FmtButton>
       <FmtButton title="Làm lại (Ctrl+Y)" disabled={!history.canRedo} className={cls}
         onClick={history.onRedo}>
-        <Redo2 className="edu-w-4 edu-h-4" />{wide && <span>Làm lại</span>}
+        <Redo2 className="documents-format-toolbar__redo2" />{wide && <span>Làm lại</span>}
       </FmtButton>
     </>
   );
@@ -131,7 +131,7 @@ function InsertMenu({ onInsertItem, pageNumberOn }) {
     <div className={`ds-fmt-pop-wrap ${open ? "is-open" : ""}`}>
       <FmtButton title="Chèn bảng, ảnh, chữ ký, ngày tháng, ngắt trang, số trang"
         className="ds-fmt-btn-wide" onClick={() => setOpen((o) => !o)}>
-        <Plus className="edu-w-4 edu-h-4" /> <span>Chèn</span> <ChevronDown className="edu-w-3-5 edu-h-3-5" />
+        <Plus className="documents-format-toolbar__plus" /> <span>Chèn</span> <ChevronDown className="documents-format-toolbar__chevron-down" />
       </FmtButton>
       {open && (
         <>
@@ -141,8 +141,8 @@ function InsertMenu({ onInsertItem, pageNumberOn }) {
             {INSERT_ITEMS.map(({ id, label, Icon, title }) => (
               <button key={id} type="button" role="menuitem" className="ds-fmt-menu-item"
                 title={title} onClick={() => pick(id)}>
-                <Icon className="edu-w-4 edu-h-4" /> <span>{label}</span>
-                {id === "pageNumber" && pageNumberOn && <Check className="edu-w-4 edu-h-4 ds-fmt-menu-check" />}
+                <Icon className="documents-format-toolbar__icon" /> <span>{label}</span>
+                {id === "pageNumber" && pageNumberOn && <Check className="documents-format-toolbar__check ds-fmt-menu-check" />}
               </button>
             ))}
           </div>
@@ -160,8 +160,8 @@ function InsertButtons({ onInsertItem, pageNumberOn }) {
       {INSERT_ITEMS.map(({ id, label, Icon, title }) => (
         <button key={id} type="button" className="ds-fmt-btn ds-fmt-btn-wide ds-fmt-insert-btn"
           title={title} onClick={() => onInsertItem(id)}>
-          <Icon className="edu-w-4 edu-h-4" /> <span>{label}</span>
-          {id === "pageNumber" && pageNumberOn && <Check className="edu-w-4 edu-h-4" />}
+          <Icon className="documents-format-toolbar__icon" /> <span>{label}</span>
+          {id === "pageNumber" && pageNumberOn && <Check className="documents-format-toolbar__check" />}
         </button>
       ))}
     </div>
@@ -182,7 +182,7 @@ function MarkButtons({ state, onFormat }) {
     <FmtButton key={mark} title={label} disabled={!state?.canText}
       active={Boolean(state?.marks?.[mark])}
       onClick={() => onFormat({ type: "mark", mark })}>
-      <Icon className="edu-w-4 edu-h-4" />
+      <Icon className="documents-format-toolbar__icon" />
     </FmtButton>
   ));
 }
@@ -192,7 +192,7 @@ function AlignButtons({ state, onFormat }) {
     <FmtButton key={value} title={label} disabled={!state?.canBlock}
       active={state?.canBlock && (state?.align || "left") === value}
       onClick={() => onFormat({ type: "align", value })}>
-      <Icon className="edu-w-4 edu-h-4" />
+      <Icon className="documents-format-toolbar__icon" />
     </FmtButton>
   ));
 }
@@ -206,11 +206,11 @@ function ListButtons({ state, onFormat }) {
     <>
       <FmtButton title="Danh sách dấu đầu dòng" disabled={!state?.canBlock}
         active={state?.listType === "bullet"} onClick={() => toggle("bullet")}>
-        <List className="edu-w-4 edu-h-4" />
+        <List className="documents-format-toolbar__list" />
       </FmtButton>
       <FmtButton title="Danh sách đánh số" disabled={!state?.canBlock}
         active={state?.listType === "ordered"} onClick={() => toggle("ordered")}>
-        <ListOrdered className="edu-w-4 edu-h-4" />
+        <ListOrdered className="documents-format-toolbar__list-ordered" />
       </FmtButton>
     </>
   );
@@ -223,7 +223,7 @@ function SwatchRow({ presets, value, onPick, allowNone, noneTitle }) {
       {allowNone && (
         <button type="button" className={`ds-fmt-swatch ds-fmt-swatch-none ${!value ? "is-active" : ""}`}
           title={noneTitle} aria-label={noneTitle} onClick={() => onPick(null)}>
-          <X className="edu-w-3-5 edu-h-3-5" />
+          <X className="documents-format-toolbar__x" />
         </button>
       )}
       {presets.map((c) => (
@@ -257,7 +257,7 @@ function ColorPopoverButton({ kind, state, onFormat, htmlMode }) {
         active={Boolean(value)} onClick={() => !disabled && setOpen((o) => !o)}>
         {isColor
           ? <span className="ds-fmt-a" aria-hidden="true">A<i style={{ background: value || "#111827" }} /></span>
-          : <Highlighter className="edu-w-4 edu-h-4" />}
+          : <Highlighter className="documents-format-toolbar__highlighter" />}
       </FmtButton>
       {open && !disabled && (
         <>
@@ -319,7 +319,7 @@ export function FormatControls({
               {onFindReplace && (
                 <FmtButton title="Tìm và thay thế nội dung" className="ds-fmt-btn-wide"
                   onClick={onFindReplace}>
-                  <Replace className="edu-w-4 edu-h-4" /> <span>Tìm &amp; thay thế</span>
+                  <Replace className="documents-format-toolbar__replace" /> <span>Tìm &amp; thay thế</span>
                 </FmtButton>
               )}
             </div>
@@ -345,7 +345,7 @@ export function FormatControls({
             {!htmlMode && (
               <FmtButton title="Xoá định dạng" disabled={!state?.canText} className="ds-fmt-btn-wide"
                 onClick={() => onFormat({ type: "clear" })}>
-                <Eraser className="edu-w-4 edu-h-4" /> <span>Xoá định dạng</span>
+                <Eraser className="documents-format-toolbar__eraser" /> <span>Xoá định dạng</span>
               </FmtButton>
             )}
           </div>
@@ -399,7 +399,7 @@ export function FormatControls({
           <HistoryButtons history={history} />
           {onFindReplace && (
             <FmtButton title="Tìm và thay thế nội dung" onClick={onFindReplace}>
-              <Replace className="edu-w-4 edu-h-4" />
+              <Replace className="documents-format-toolbar__replace" />
             </FmtButton>
           )}
           <span className="ds-fmt-sep" aria-hidden="true" />
@@ -423,7 +423,7 @@ export function FormatControls({
           <span className="ds-fmt-sep" aria-hidden="true" />
           <FmtButton title="Xoá định dạng" disabled={!state?.canText}
             onClick={() => onFormat({ type: "clear" })}>
-            <Eraser className="edu-w-4 edu-h-4" />
+            <Eraser className="documents-format-toolbar__eraser" />
           </FmtButton>
         </>
       )}
@@ -452,23 +452,23 @@ export function MobileFormatBar({ state, onFormat, onInsert, onOpenPanel }) {
   return (
     <div className="docstudio-formatbar-mobile" role="toolbar" aria-label="Định dạng chữ">
       <button type="button" className="ds-fmt-mbtn" onClick={onInsert} title="Chèn thành phần" aria-label="Chèn thành phần">
-        <Plus className="edu-w-5 edu-h-5" />
+        <Plus className="documents-format-toolbar__plus--2" />
       </button>
       {MARK_DEFS.map(({ mark, label, Icon }) => (
         <button key={mark} type="button" className={`ds-fmt-mbtn ${state?.marks?.[mark] ? "is-active" : ""}`}
           aria-pressed={Boolean(state?.marks?.[mark])} disabled={!state?.canText}
           onClick={() => onFormat({ type: "mark", mark })} title={label} aria-label={label}>
-          <Icon className="edu-w-5 edu-h-5" />
+          <Icon className="documents-format-toolbar__icon--2" />
         </button>
       ))}
       <button type="button" className="ds-fmt-mbtn" onClick={onOpenPanel} title="Màu chữ" aria-label="Màu chữ">
         <span className="ds-fmt-a ds-fmt-a-lg" aria-hidden="true">A<i style={{ background: state?.color || "#111827" }} /></span>
       </button>
       <button type="button" className="ds-fmt-mbtn" onClick={onOpenPanel} title="Màu tô sáng" aria-label="Màu tô sáng">
-        <Highlighter className="edu-w-5 edu-h-5" />
+        <Highlighter className="documents-format-toolbar__highlighter--2" />
       </button>
       <button type="button" className="ds-fmt-mbtn" onClick={onOpenPanel} title="Thêm định dạng" aria-label="Mở bảng định dạng">
-        <MoreHorizontal className="edu-w-5 edu-h-5" />
+        <MoreHorizontal className="documents-format-toolbar__more-horizontal" />
       </button>
     </div>
   );

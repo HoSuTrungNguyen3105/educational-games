@@ -168,113 +168,113 @@ export default function AssignmentCreate() {
   }
 
   return (
-    <div className="edu-w-full edu-space-y-6">
-      <div className="edu-flex edu-items-center edu-gap-3">
-        <div className="edu-w-10 edu-h-10 edu-rounded-xl edu-bg-gold-10 edu-flex edu-items-center edu-justify-center">
-          <IconFile className="edu-w-5 edu-h-5 edu-text-gold" />
+    <div className="assignment-create__block">
+      <div className="assignment-create__layout admin-flex-row">
+        <div className="assignment-create__layout--2 admin-flex-row admin-bg-surface admin-accent-surface">
+          <IconFile className="assignment-create__icon-file" />
         </div>
         <div>
-          <h1 className="edu-font-display edu-text-2xl edu-text-ink">Tạo bài thi mới</h1>
-          <p className="edu-text-sm edu-font-body edu-text-ink-40">Chọn câu hỏi từ Question Bank</p>
+          <h1 className="assignment-create__title">Tạo bài thi mới</h1>
+          <p className="assignment-create__text admin-muted-text">Chọn câu hỏi từ Question Bank</p>
         </div>
       </div>
 
       {error && (
-        <div className="edu-flex edu-items-center edu-gap-2 edu-p-3 edu-bg-red-50 edu-border edu-border-red-200 edu-rounded-xl edu-text-sm edu-text-red-600">
-          <CircleAlert className="edu-w-4 edu-h-4 edu-shrink-0" /> {error}
+        <div className="assignment-create__layout--3 admin-border-danger admin-flex-row admin-bg-surface admin-accent-surface">
+          <CircleAlert className="assignment-create__circle-alert" /> {error}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="edu-space-y-5">
+      <form onSubmit={handleSubmit} className="assignment-create__form">
         <div>
-          <label className="edu-block edu-text-sm edu-font-body edu-text-ink-60 edu-mb-1">Tiêu đề bài thi *</label>
+          <label className="assignment-create__label admin-muted-text">Tiêu đề bài thi *</label>
           <input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })}
-            className="edu-w-full edu-px-3 edu-py-2-5 edu-rounded-xl edu-border edu-border-ink-10 edu-bg-paper2 edu-text-ink edu-font-body edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40"
+            className="assignment-create__field admin-panel-surface admin-bg-surface"
             placeholder="VD: Bài kiểm tra Toán chương 1" required />
         </div>
 
         <div>
-          <label className="edu-block edu-text-sm edu-font-body edu-text-ink-60 edu-mb-1">Mô tả</label>
+          <label className="assignment-create__label admin-muted-text">Mô tả</label>
           <textarea value={form.description} onChange={e => setForm({ ...form, description: e.target.value })}
-            className="edu-w-full edu-px-3 edu-py-2-5 edu-rounded-xl edu-border edu-border-ink-10 edu-bg-paper2 edu-text-ink edu-font-body edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40"
+            className="assignment-create__textarea admin-panel-surface admin-bg-surface"
             rows={2} placeholder="Mô tả bài thi (không bắt buộc)" />
         </div>
 
         <div>
-          <label className="edu-block edu-text-sm edu-font-body edu-text-ink-60 edu-mb-1">Lớp *</label>
+          <label className="assignment-create__label admin-muted-text">Lớp *</label>
           <select value={form.classId} onChange={e => setForm({ ...form, classId: e.target.value })}
-            className="edu-w-full edu-px-3 edu-py-2-5 edu-rounded-xl edu-border edu-border-ink-10 edu-bg-paper2 edu-text-ink edu-font-body edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40">
+            className="assignment-create__select admin-panel-surface admin-bg-surface">
             <option value="">Chọn lớp</option>
             {classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </div>
 
-        <div className="edu-p-4 edu-bg-paper2 edu-rounded-xl edu-border edu-border-ink-8 edu-space-y-4">
-          <div className="edu-flex edu-items-center edu-justify-between">
-            <div className="edu-flex edu-items-center edu-gap-2">
-              <SquareCheck className="edu-w-4 edu-h-4 edu-text-gold" />
-              <span className="edu-font-display edu-text-sm edu-text-ink">Chọn câu hỏi</span>
+        <div className="assignment-create__panel admin-panel-surface admin-bg-surface">
+          <div className="assignment-create__layout--4 admin-flex-row">
+            <div className="assignment-create__layout--5 admin-flex-row">
+              <SquareCheck className="assignment-create__square-check" />
+              <span className="assignment-create__text--2">Chọn câu hỏi</span>
             </div>
-            <span className="edu-text-xs edu-font-mono edu-text-ink-40">
+            <span className="assignment-create__text--3 admin-muted-text">
               {selectedQuestions.size}/{filteredQuestions.length} câu đã chọn
             </span>
           </div>
 
-          <div className="edu-relative">
-            <Search className="edu-absolute edu-left-3 edu-top-1-2 edu-translate-y-1-2 edu-w-4 edu-h-4 edu-text-ink-30" />
+          <div className="assignment-create__block--2 admin-relative">
+            <Search className="assignment-create__search admin-muted-text" />
             <input value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
               placeholder="Tìm câu hỏi..."
-              className="edu-w-full edu-pl-9 edu-pr-3 edu-py-2 edu-rounded-xl edu-bg-white edu-border edu-border-ink-10 edu-text-sm edu-font-body edu-text-ink edu-placeholder-text-ink-30 edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-30" />
+              className="assignment-create__field--2 admin-bg-surface" />
           </div>
 
           {/* Phần chọn nhanh theo khoảng */}
-          <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
+          <div className="assignment-create__layout--6 admin-flex-row">
             <input
               value={rangeInput}
               onChange={e => setRangeInput(e.target.value)}
               placeholder="VD: 1-20, 30-56"
-              className="edu-flex-1 edu-min-w-180px edu-px-3 edu-py-2 edu-rounded-xl edu-bg-white edu-border edu-border-ink-10 edu-text-sm edu-font-body edu-text-ink edu-placeholder-text-ink-30 edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-30"
+              className="assignment-create__field--3 admin-flex-grow admin-bg-surface"
             />
             <button
               type="button"
               onClick={handleRangeSelect}
-              className="edu-px-4 edu-py-2 edu-bg-gold-10 edu-text-gold edu-font-body edu-text-sm edu-font-semibold edu-rounded-xl edu-hover-bg-gold-20 edu-transition"
+              className="assignment-create__button admin-bg-surface admin-accent-surface"
             >
               Chọn khoảng
             </button>
             <button
               type="button"
               onClick={toggleAll}
-              className="edu-flex edu-items-center edu-gap-1 edu-px-3 edu-py-2 edu-text-xs edu-font-body edu-text-ink-60 edu-hover-text-ink-80 edu-transition"
+              className="assignment-create__button--2 admin-muted-text admin-flex-row"
             >
               {selectedQuestions.size === filteredQuestions.length ? (
-                <SquareCheck className="edu-w-4 edu-h-4" />
+                <SquareCheck className="assignment-create__square-check--2" />
               ) : (
-                <Square className="edu-w-4 edu-h-4" />
+                <Square className="assignment-create__square" />
               )}
               {selectedQuestions.size === filteredQuestions.length ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
             </button>
           </div>
           {rangeError && (
-            <p className="edu-text-xs edu-text-red-500 edu-mt-1-cc2c9a">{rangeError}</p>
+            <p className="assignment-create__text--4">{rangeError}</p>
           )}
-          <p className="edu-text-10px edu-text-ink-30 edu-font-mono">
+          <p className="assignment-create__text--5 admin-muted-text">
             * Nhập số thứ tự hiển thị (1-based), cách nhau bằng dấu phẩy. Ví dụ: 1-5, 10, 15-20
           </p>
 
-          <div className="edu-max-h-400px edu-overflow-y-auto edu-space-y-2">
+          <div className="assignment-create__block--3">
             {questionsLoading ? (
-              <p className="edu-text-sm edu-text-ink-40 edu-text-center edu-py-4">Đang tải câu hỏi từ Ngân hàng câu hỏi...</p>
+              <p className="assignment-create__text--6 admin-muted-text">Đang tải câu hỏi từ Ngân hàng câu hỏi...</p>
             ) : questionsError ? (
-              <div className="edu-text-center edu-py-4 edu-space-y-2">
-                <p className="edu-text-sm edu-text-red-500">Không tải được câu hỏi từ Ngân hàng câu hỏi: {questionsError}</p>
+              <div className="assignment-create__text--7">
+                <p className="assignment-create__text--8">Không tải được câu hỏi từ Ngân hàng câu hỏi: {questionsError}</p>
                 <button type="button" onClick={loadQuestions}
-                  className="edu-px-4 edu-py-2 edu-bg-gold-10 edu-text-gold edu-font-body edu-text-sm edu-font-semibold edu-rounded-xl edu-hover-bg-gold-20 edu-transition">
+                  className="assignment-create__button admin-bg-surface admin-accent-surface">
                   Thử lại
                 </button>
               </div>
             ) : filteredQuestions.length === 0 ? (
-              <p className="edu-text-sm edu-text-ink-40 edu-text-center edu-py-4">
+              <p className="assignment-create__text--6 admin-muted-text">
                 {allQuestions.length === 0
                   ? 'Ngân hàng câu hỏi đang trống — hãy thêm câu hỏi ở trang Ngân hàng câu hỏi trước.'
                   : 'Không tìm thấy câu hỏi khớp từ khóa.'}
@@ -282,32 +282,32 @@ export default function AssignmentCreate() {
             ) : (
               filteredQuestions.map((q, index) => (
                 <button key={q.id} type="button" onClick={() => toggleQuestion(q.id)}
-                  className={`edu-w-full edu-text-left edu-p-3 edu-rounded-xl edu-border edu-transition ${selectedQuestions.has(q.id)
-                    ? "edu-border-gold edu-bg-gold-5"
-                    : "edu-border-ink-8 edu-bg-white edu-hover-border-ink-20"
+                  className={`assignment-create__button--3 ${selectedQuestions.has(q.id)
+                    ? "assignment-create__button--4 admin-bg-surface admin-accent-surface"
+                    : "assignment-create__button--5 admin-bg-surface"
                     }`}>
-                  <div className="edu-flex edu-items-start edu-gap-2">
+                  <div className="assignment-create__layout--7 admin-flex-row">
                     {selectedQuestions.has(q.id) ? (
-                      <SquareCheck className="edu-w-4 edu-h-4 edu-text-gold edu-shrink-0 edu-mt-0-5-f8e47d" />
+                      <SquareCheck className="assignment-create__square-check--3" />
                     ) : (
-                      <Square className="edu-w-4 edu-h-4 edu-text-ink-30 edu-shrink-0 edu-mt-0-5-f8e47d" />
+                      <Square className="assignment-create__square--2 admin-muted-text" />
                     )}
-                    <div className="edu-flex-1 edu-min-w-0-179d12">
-                      <p className="edu-text-sm edu-font-body edu-text-ink edu-truncate">
-                        <span className="edu-text-ink-30 edu-font-mono edu-mr-1">#{index + 1}</span>
+                    <div className="assignment-create__block--4 admin-flex-grow admin-min-width-zero">
+                      <p className="assignment-create__text--9">
+                        <span className="assignment-create__text--10 admin-muted-text">#{index + 1}</span>
                         {q.content || q.question}
                       </p>
-                      <div className="edu-flex edu-items-center edu-gap-2 edu-mt-1-cc2c9a">
+                      <div className="assignment-create__layout--8 admin-flex-row">
                         {q.subject && (
-                          <span className="edu-text-10px edu-font-mono edu-text-gold-80">{q.subject}</span>
+                          <span className="assignment-create__text--11">{q.subject}</span>
                         )}
                         {q.grade && (
-                          <span className="edu-text-10px edu-font-mono edu-text-ink-30">Lớp {q.grade}</span>
+                          <span className="assignment-create__text--12 admin-muted-text">Lớp {q.grade}</span>
                         )}
                         {q.points != null && (
-                          <span className="edu-text-10px edu-font-mono edu-text-ink-30">{q.points} điểm</span>
+                          <span className="assignment-create__text--12 admin-muted-text">{q.points} điểm</span>
                         )}
-                        <span className="edu-text-10px edu-font-mono edu-text-ink-30">{q.options?.length || 0} đáp án</span>
+                        <span className="assignment-create__text--12 admin-muted-text">{q.options?.length || 0} đáp án</span>
                       </div>
                     </div>
                   </div>
@@ -317,34 +317,34 @@ export default function AssignmentCreate() {
           </div>
         </div>
 
-        <div className="edu-p-4 edu-bg-paper2 edu-rounded-xl edu-border edu-border-ink-8 edu-space-y-4">
-          <div className="edu-flex edu-items-center edu-gap-2">
-            <Clock className="edu-w-4 edu-h-4 edu-text-gold" />
-            <span className="edu-font-display edu-text-sm edu-text-ink">Cài đặt bài thi</span>
+        <div className="assignment-create__panel admin-panel-surface admin-bg-surface">
+          <div className="assignment-create__layout--5 admin-flex-row">
+            <Clock className="assignment-create__clock" />
+            <span className="assignment-create__text--2">Cài đặt bài thi</span>
           </div>
 
           <TemplatePicker value={form.templateId} onChange={templateId => setForm({ ...form, templateId })} />
           <div>
-            <label className="edu-block edu-text-sm edu-font-body edu-text-ink-60 edu-mb-1">Môn học</label>
+            <label className="assignment-create__label admin-muted-text">Môn học</label>
             <select value={form.subjectId} onChange={e => {
               const opt = subjectOptions.find(s => s.id === e.target.value);
               setForm({ ...form, subjectId: e.target.value, subject: opt ? opt.name : form.subject });
             }}
-              className="edu-w-full edu-px-3 edu-py-2-5 edu-rounded-xl edu-border edu-border-ink-10 edu-bg-white edu-text-ink edu-font-body edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40">
+              className="assignment-create__select--2 admin-bg-surface">
               <option value="">— Chọn môn học —</option>
               {subjectOptions.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
           </div>
 
           <div>
-            <label className="edu-block edu-text-sm edu-font-body edu-text-ink-60 edu-mb-2">Thời gian làm bài *</label>
-            <div className="edu-grid edu-grid-cols-2 edu-sm-grid-cols-4 edu-gap-2">
+            <label className="assignment-create__label--2 admin-muted-text">Thời gian làm bài *</label>
+            <div className="assignment-create__grid">
               {TIME_OPTIONS.map(opt => (
                 <button key={opt.value} type="button"
                   onClick={() => setForm({ ...form, examDuration: opt.value })}
-                  className={`edu-py-2-5 edu-rounded-xl edu-text-sm edu-font-body edu-font-semibold edu-transition ${form.examDuration === opt.value
-                    ? "edu-bg-gold edu-text-white edu-shadow-sm"
-                    : "edu-bg-white edu-border edu-border-ink-10 edu-text-ink edu-hover-border-gold-40"
+                  className={`assignment-create__button--6 ${form.examDuration === opt.value
+                    ? "assignment-create__button--7 admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface"
+                    : "assignment-create__button--8 admin-bg-surface"
                     }`}>
                   {opt.label}
                 </button>
@@ -353,21 +353,21 @@ export default function AssignmentCreate() {
           </div>
 
           <div>
-            <label className="edu-block edu-text-sm edu-font-body edu-text-ink-60 edu-mb-1">Hạn nộp (tùy chọn)</label>
+            <label className="assignment-create__label admin-muted-text">Hạn nộp (tùy chọn)</label>
             <input type="datetime-local" value={form.deadline}
               onChange={e => setForm({ ...form, deadline: e.target.value })}
-              className="edu-w-full edu-px-3 edu-py-2-5 edu-rounded-xl edu-border edu-border-ink-10 edu-bg-white edu-text-ink edu-font-body edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40" />
+              className="assignment-create__field--4 admin-bg-surface" />
           </div>
 
           <div>
-            <label className="edu-block edu-text-sm edu-font-body edu-text-ink-60 edu-mb-2">Số lần làm bài</label>
-            <div className="edu-grid edu-grid-cols-3 edu-gap-2">
+            <label className="assignment-create__label--2 admin-muted-text">Số lần làm bài</label>
+            <div className="assignment-create__grid--2">
               {ATTEMPT_OPTIONS.map(opt => (
                 <button key={opt.value} type="button"
                   onClick={() => setForm({ ...form, maxAttempts: opt.value })}
-                  className={`edu-py-2-5 edu-rounded-xl edu-text-sm edu-font-body edu-font-semibold edu-transition ${form.maxAttempts === opt.value
-                    ? "edu-bg-gold edu-text-white edu-shadow-sm"
-                    : "edu-bg-white edu-border edu-border-ink-10 edu-text-ink edu-hover-border-gold-40"
+                  className={`assignment-create__button--6 ${form.maxAttempts === opt.value
+                    ? "assignment-create__button--7 admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface"
+                    : "assignment-create__button--8 admin-bg-surface"
                     }`}>
                   {opt.label}
                 </button>
@@ -377,20 +377,20 @@ export default function AssignmentCreate() {
         </div>
 
         {selectedQuestions.size > 0 && (
-          <div className="edu-p-4 edu-bg-green-50 edu-border edu-border-green-100 edu-rounded-xl">
-            <p className="edu-text-sm edu-font-body edu-text-green-700">
-              <span className="edu-font-semibold">Tóm tắt:</span> {form.title || '(chưa nhập tiêu đề)'} — {selectedQuestions.size} câu hỏi, {form.templateId ? `mẫu ${templateLabel(form.templateId)}` : 'danh sách câu hỏi'}, {pickedSubject ? `môn ${pickedSubject.name}, ` : ''}{form.examDuration} phút, {form.maxAttempts === 0 ? 'không giới hạn' : `${form.maxAttempts} lần`} làm bài
+          <div className="assignment-create__panel--2 admin-bg-surface admin-accent-surface">
+            <p className="assignment-create__text--13">
+              <span className="assignment-create__text--14">Tóm tắt:</span> {form.title || '(chưa nhập tiêu đề)'} — {selectedQuestions.size} câu hỏi, {form.templateId ? `mẫu ${templateLabel(form.templateId)}` : 'danh sách câu hỏi'}, {pickedSubject ? `môn ${pickedSubject.name}, ` : ''}{form.examDuration} phút, {form.maxAttempts === 0 ? 'không giới hạn' : `${form.maxAttempts} lần`} làm bài
             </p>
           </div>
         )}
 
-        <div className="edu-flex edu-gap-3 edu-pt-2">
+        <div className="assignment-create__layout--9 admin-flex-row">
           <button type="submit" disabled={submitting || !form.classId || !form.title || selectedQuestions.size === 0}
-            className="edu-px-6 edu-py-2-5 edu-bg-gold edu-text-white edu-rounded-xl edu-font-body edu-font-semibold edu-hover-bg-gold-80 edu-transition edu-disabled-opacity-50 edu-disabled-cursor-not-allowed">
+            className="assignment-create__button--9 admin-white-text admin-bg-surface admin-accent-surface">
             {submitting ? 'Đang tạo...' : 'Tạo bài thi'}
           </button>
           <button type="button" onClick={() => navigate('/dashboard/assignments')}
-            className="edu-px-6 edu-py-2-5 edu-bg-ink-5 edu-text-ink-60 edu-rounded-xl edu-font-body edu-font-semibold edu-hover-bg-ink-10 edu-transition">
+            className="assignment-create__button--10 admin-muted-text admin-bg-surface admin-accent-surface">
             Hủy
           </button>
         </div>

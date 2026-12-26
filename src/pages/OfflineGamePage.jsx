@@ -273,7 +273,7 @@ export default function OfflineGamePage({ gameId: rawGameId, userAuth }) {
     if (ageRestrictedBlocked || !htmlReady || !userAuth?.user || recordedPlayRef.current === gameId) return;
     recordedPlayRef.current = gameId;
     trackTaskEvent("GAME_PLAYED", { gameId }).catch(() => {});
-    gameProgressService.incrementPlay(gameId).catch(() => {});
+    gameProgressService.incrementPlay(`offline:${gameId}`).catch(() => {});
   }, [ageRestrictedBlocked, htmlReady, gameId, userAuth?.user]);
   const gameReady = saveReady && htmlReady;
 

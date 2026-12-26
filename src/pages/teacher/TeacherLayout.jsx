@@ -56,36 +56,36 @@ export default function TeacherLayout({ screen, user, onLogout, children }) {
   })), [todo])
 
   return (
-    <div className="edu-admin edu-min-h-screen edu-flex edu-flex-col" style={appearanceStyle}>
+    <div className="teacher-layout__layout admin-flex-row edu-admin" style={appearanceStyle}>
       <header className="edu-admin-bar">
-        <div className="edu-flex edu-items-center edu-gap-2 edu-min-w-0-179d12">
-          <span className="edu-font-semibold edu-whitespace-nowrap">EduPlay</span>
-          <span className="edu-hidden edu-sm-inline edu-text-a7aaad edu-text-xs">Quản trị</span>
+        <div className="teacher-layout__layout--2 admin-flex-row admin-min-width-zero">
+          <span className="teacher-layout__text">EduPlay</span>
+          <span className="teacher-layout__text--2">Quản trị</span>
         </div>
 
-        <div className="edu-ml-auto edu-flex edu-items-center edu-gap-0-5 edu-sm-gap-1 edu-min-w-0-179d12">
-          <button onClick={() => history.back()} title="Quay lại" className="edu-bar-btn edu-hidden edu-sm-inline-flex">
+        <div className="teacher-layout__layout--3 admin-flex-row admin-min-width-zero">
+          <button onClick={() => history.back()} title="Quay lại" className="teacher-layout__button edu-bar-btn">
             <IconBack />
           </button>
-          <button onClick={() => history.forward()} title="Tiến" className="edu-bar-btn edu-hidden edu-sm-inline-flex">
+          <button onClick={() => history.forward()} title="Tiến" className="teacher-layout__button edu-bar-btn">
             <ArrowRight />
           </button>
           <button onClick={() => navigate('/')} title="Về trang chủ" className="edu-bar-btn">
             <House />
-            <span className="edu-hidden edu-md-inline">Về trang chủ</span>
+            <span className="teacher-layout__text--3">Về trang chủ</span>
           </button>
           <button onClick={() => navigate('/dashboard/profile')} title="Hồ sơ" className="edu-bar-btn">
             <UIIconUser />
-            <span className="edu-hidden edu-md-inline">Hồ sơ</span>
+            <span className="teacher-layout__text--3">Hồ sơ</span>
           </button>
-          <span className="edu-hidden edu-lg-inline edu-text-a7aaad edu-px-1">|</span>
-          <span className="edu-hidden edu-lg-inline edu-bar-user">
+          <span className="teacher-layout__text--4">|</span>
+          <span className="teacher-layout__text--5 edu-bar-user">
             Xin chào, <b>{user?.name || 'bạn'}</b>
           </span>
           <ThemeToggle className="edu-bar-btn" />
           <button onClick={onLogout} title="Đăng xuất" className="edu-bar-btn">
             <UILogout />
-            <span className="edu-hidden edu-md-inline">Đăng xuất</span>
+            <span className="teacher-layout__text--3">Đăng xuất</span>
           </button>
         </div>
       </header>

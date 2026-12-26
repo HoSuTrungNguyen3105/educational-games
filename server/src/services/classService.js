@@ -3,9 +3,19 @@ import { getCollection } from "../db.js";
 import { uid } from "../utils/id.js";
 /** Bỏ `_id` khỏi response: lớp học chỉ còn MỘT định danh `id` (trước đây doc
  *  mang 2 uid khác nhau ở `_id` và `id` — cùng lỗi đã sửa ở assignments). */
+export function normalizeSchoolYear(value) {
+  const raw = String(value || "").trim();
+  const m = raw.match(/^(\d{4})\s*[-/]\s*(\d{2}|\d{4})$/);
+  if (!m) return raw || null;
+  const start = m[1];
+  const end = m[2].length === 2 ? start.slice(0, 2) + m[2] : m[2];
+  return `${start}-${end}`;
+}
+
 function publicClass(doc) {
   if (!doc) return doc;
   const { _id: _mongoId, ...rest } = doc;
+  if (rest.schoolYear) rest.schoolYear = normalizeSchoolYear(rest.schoolYear);
   return rest;
 }
 
@@ -54,7 +64,7 @@ export async function createClass({ name, code, schoolYear }) {
     id: uid("cls"),
     name: String(name || "").trim(),
     code: normalizedCode,
-    schoolYear: schoolYear || null,
+    schoolYear: normalizeSchoolYear(schoolYear),
     status: "ACTIVE",
     createdAt: now,
     updatedAt: now,
@@ -91,10 +101,13 @@ async function enrichClasses(docs) {
 
   const mappings = await getCollection("teacher_classes")
     .find({ classId: { $in: classIds } })
+    .sort({ createdAt: 1 })
     .toArray();
   const firstTeacherByClass = new Map();
   for (const m of mappings) {
-    if (!firstTeacherByClass.has(m.classId)) firstTeacherByClass.set(m.classId, m.teacherId);
+    // Ưu tiên giáo viên chủ nhiệm nếu mapping có cờ, còn lại GV đầu tiên ổn định theo createdAt.
+    if (m.isHomeroom) firstTeacherByClass.set(m.classId, m.teacherId);
+    else if (!firstTeacherByClass.has(m.classId)) firstTeacherByClass.set(m.classId, m.teacherId);
   }
   const teacherIds = [...new Set(mappings.map((m) => m.teacherId))];
   const nameByTeacherId = new Map();
@@ -165,7 +178,7 @@ export async function updateClass(id, data = {}) {
     }
   }
   if (data.schoolYear !== undefined) {
-    updates.schoolYear = String(data.schoolYear || "").trim() || null;
+    updates.schoolYear = normalizeSchoolYear(data.schoolYear);
   }
   if (data.status !== undefined) {
     if (!["ACTIVE", "INACTIVE", "ARCHIVED"].includes(data.status)) {
@@ -232,7 +245,9 @@ export async function getClassStudents(classId) {
 export async function getStudentClass(studentId) {
   const user = await getCollection("users").findOne({ id: studentId });
   if (!user?.classId) return null;
-  return publicClass(await getCollection("classes").findOne({ id: user.classId }));
+  // Cùng bản enrich như admin/giáo viên (teacherName/studentCount/schoolYear
+  // chuẩn hoá) để trang bé không lệch dữ liệu với Quản lý lớp.
+  return getClassById(user.classId);
 }
 
 export async function setStudentClass(studentId, classId) {
@@ -280,7 +295,7 @@ export async function promoteClass(classId, { name, code, schoolYear, archiveOld
     target = await createClass({
       name: String(name).trim(),
       code: normalizedCode,
-      schoolYear: schoolYear || null,
+      schoolYear: normalizeSchoolYear(schoolYear),
     });
   }
   const moved = await getCollection("users").updateMany(

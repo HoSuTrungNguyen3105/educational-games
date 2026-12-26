@@ -102,14 +102,14 @@ export default function TemplateManagement({ showToast }) {
       emptyLabel="Chưa có template nào."
       searchEmptyLabel="Không tìm thấy template nào khớp tìm kiếm."
       beforeTable={() => (
-        <div className="edu-flex edu-flex-wrap edu-gap-3">
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="note-card edu-px-4 edu-py-2-5 edu-text-sm">
+        <div className="template__crud-management-page admin-flex-row">
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="template__crud-management-page--2 note-card">
             <option value="all">Tất cả trạng thái</option>
             <option value="published">Hoạt động</option>
             <option value="draft">Bản nháp</option>
             <option value="inactive">Đã tắt</option>
           </select>
-          <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="note-card edu-px-4 edu-py-2-5 edu-text-sm">
+          <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="template__crud-management-page--2 note-card">
             <option value="name">Tên A–Z</option>
             <option value="games">Nhiều game nhất</option>
             <option value="updated">Mới cập nhật</option>
@@ -120,12 +120,12 @@ export default function TemplateManagement({ showToast }) {
         { header: "Ảnh", cell: (t) => <TemplateThumb thumbnail={t.thumbnail} name={t.name} ring={t.ring} size={36} /> },
         {
           header: "Tên",
-          cell: (t) => (<>{t.name}<span className="edu-ml-2 edu-text-11px edu-font-mono edu-text-8a7c63">v{t.version}</span></>),
+          cell: (t) => (<>{t.name}<span className="template__crud-management-page--3 admin-muted-text">v{t.version}</span></>),
         },
         {
           header: "Loại",
           cell: (t) => (
-            <span className={`edu-text-11px edu-font-mono edu-uppercase edu-px-2-5 edu-py-1 edu-rounded-full edu-border ${t.type === "play-to-win" ? "edu-bg-teal-15 edu-text-teal edu-border-teal-30" : "edu-bg-ticket-15 edu-text-ticket edu-border-ticket-30"}`}>
+            <span className={`template__crud-management-page--4 admin-pill ${t.type === "play-to-win" ? "template__crud-management-page--5 admin-bg-surface admin-accent-surface" : "template__crud-management-page--6 admin-border-ticket admin-bg-surface admin-accent-surface"}`}>
               {t.type === "play-to-win" ? "Win" : "Learn"}
             </span>
           ),
@@ -133,7 +133,7 @@ export default function TemplateManagement({ showToast }) {
         {
           header: "Thể loại",
           cell: (t) => (
-            <span className="edu-text-11px edu-font-mono edu-uppercase edu-px-2-5 edu-py-1 edu-rounded-full edu-border"
+            <span className="template__crud-management-page--4 admin-pill"
               style={{ color: t.ring, borderColor: t.ring + "40", backgroundColor: t.ring + "15" }}>{t.category}</span>
           ),
         },
@@ -146,41 +146,41 @@ export default function TemplateManagement({ showToast }) {
         {
           header: "Game dùng",
           cell: (t) => (t.gamesCount > 0 ? (
-            <button onClick={() => openGames(t)} className="edu-text-sm edu-font-semibold edu-text-ticket edu-hover-underline">
+            <button onClick={() => openGames(t)} className="template__crud-management-page--7">
               {t.gamesCount} game
             </button>
           ) : (
-            <span className="edu-text-sm edu-text-8a7c63">0 game</span>
+            <span className="template__crud-management-page--8 admin-muted-text">0 game</span>
           )),
         },
-        { header: "Cập nhật", className: "edu-px-5 edu-py-3 edu-text-sm edu-text-8a7c63", cell: (t) => updatedLabel(t, true) || "—" },
+        { header: "Cập nhật", className: "template__crud-management-page--9 admin-muted-text", cell: (t) => updatedLabel(t, true) || "—" },
       ]}
       rowActions={(t) => (t.htmlUrl
         ? <IconButton title="Xem trước" onClick={() => openPreview(t)}><Eye /></IconButton>
         : null)}
       card={{
-        media: (t) => <TemplateThumb thumbnail={t.thumbnail} name={t.name} ring={t.ring} size={40} className="edu-shrink-0" />,
-        title: (t) => (<>{t.name} <span className="edu-text-11px edu-font-mono edu-font-normal edu-text-8a7c63">v{t.version}</span></>),
+        media: (t) => <TemplateThumb thumbnail={t.thumbnail} name={t.name} ring={t.ring} size={40} className="template__crud-management-page--10" />,
+        title: (t) => (<>{t.name} <span className="template__crud-management-page--11 admin-muted-text">v{t.version}</span></>),
         badge: statusBadge,
         mono: (t) => t.category,
         meta: (t) => (t.updatedAt ? `Cập nhật: ${updatedLabel(t, false)}` : undefined),
         extra: (t, _idx, { sel }) => (
-          <div className="edu-space-y-1-5">
-            <div className="edu-flex edu-items-center edu-justify-between edu-gap-2">
-              <span className="edu-text-xs edu-text-646970">Loại: {typeLabel(t)}</span>
+          <div className="template__crud-management-page--12">
+            <div className="template__crud-management-page--13 admin-flex-row">
+              <span className="template__crud-management-page--14">Loại: {typeLabel(t)}</span>
               <Checkbox checked={sel.isSelected(t._id)} onChange={() => sel.toggle(t._id)} />
             </div>
-            <div className="edu-flex edu-items-center edu-justify-between edu-gap-2">
+            <div className="template__crud-management-page--13 admin-flex-row">
               {t.gamesCount > 0 ? (
-                <button onClick={() => openGames(t)} className="edu-text-xs edu-font-semibold edu-text-ticket edu-hover-underline">
+                <button onClick={() => openGames(t)} className="template__crud-management-page--15">
                   Đang dùng: {t.gamesCount} game
                 </button>
               ) : (
-                <span className="edu-text-xs edu-text-646970">Đang dùng: 0 game</span>
+                <span className="template__crud-management-page--14">Đang dùng: 0 game</span>
               )}
               {t.htmlUrl && (
-                <button onClick={() => openPreview(t)} className="edu-inline-flex edu-items-center edu-gap-1 edu-text-xs edu-font-semibold edu-text-teal edu-hover-underline">
-                  <Eye className="edu-w-3-5 edu-h-3-5" /> Xem trước
+                <button onClick={() => openPreview(t)} className="template__crud-management-page--16">
+                  <Eye className="template__crud-management-page--17" /> Xem trước
                 </button>
               )}
             </div>
@@ -189,29 +189,29 @@ export default function TemplateManagement({ showToast }) {
       }}
       afterTable={gamesTpl ? (
         <Modal onClose={() => setGamesTpl(null)}>
-          <h3 className="edu-font-display edu-text-xl edu-text-ink edu-mb-1">Game đang dùng mẫu</h3>
-          <p className="edu-text-sm edu-text-8a7c63 edu-mb-4">"{gamesTpl.name}" — {gamesTpl.gamesCount || 0} game</p>
-          {gamesState.loading && <p className="edu-text-sm edu-text-8a7c63 edu-py-4">Đang tải danh sách game...</p>}
+          <h3 className="template__crud-management-page--18">Game đang dùng mẫu</h3>
+          <p className="template__crud-management-page--19 admin-muted-text">"{gamesTpl.name}" — {gamesTpl.gamesCount || 0} game</p>
+          {gamesState.loading && <p className="template__crud-management-page--20 admin-muted-text">Đang tải danh sách game...</p>}
           {!gamesState.loading && gamesState.error && (
-            <p className="edu-text-sm edu-text-ticket edu-py-4">Không tải được danh sách game: {gamesState.error}</p>
+            <p className="template__crud-management-page--21">Không tải được danh sách game: {gamesState.error}</p>
           )}
           {!gamesState.loading && !gamesState.error && gamesState.items.length === 0 && (
-            <p className="edu-text-sm edu-text-8a7c63 edu-py-4">Chưa có game nào dùng template này.</p>
+            <p className="template__crud-management-page--20 admin-muted-text">Chưa có game nào dùng template này.</p>
           )}
           {!gamesState.loading && !gamesState.error && gamesState.items.length > 0 && (
-            <div className="edu-max-h-50vh edu-overflow-y-auto edu-space-y-2 edu-mb-4">
+            <div className="template__crud-management-page--22">
               {gamesState.items.map((g) => (
-                <div key={g._id} className="note-card edu-p-3 edu-flex edu-items-center edu-justify-between edu-gap-3">
-                  <div className="edu-min-w-0-179d12">
-                    <p className="edu-font-body edu-text-ink edu-truncate">{g.name}</p>
-                    <p className="edu-text-11px edu-font-mono edu-text-8a7c63">{g.subject || "Khác"} · {g.questionsCount || 0} câu hỏi</p>
+                <div key={g._id} className="template__crud-management-page--23 admin-flex-row note-card">
+                  <div className="template__crud-management-page--24 admin-min-width-zero">
+                    <p className="template__crud-management-page--25">{g.name}</p>
+                    <p className="template__crud-management-page--26 admin-muted-text">{g.subject || "Khác"} · {g.questionsCount || 0} câu hỏi</p>
                   </div>
                   <StatusBadge status={g.status} />
                 </div>
               ))}
             </div>
           )}
-          <div className="edu-flex edu-justify-end">
+          <div className="template__crud-management-page--27 admin-flex-row">
             <GhostButton onClick={() => setGamesTpl(null)}>Đóng</GhostButton>
           </div>
         </Modal>

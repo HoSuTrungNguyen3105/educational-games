@@ -86,15 +86,15 @@ export default function AdminSettings({ user, showToast }) {
   }
 
   return (
-    <div className="edu-space-y-4">
+    <div className="admin-settings__block">
       <ManagementHeader
         title="Cài đặt"
         subtitle="Chọn một mục ở menu để xem và chỉnh."
       />
 
-      <div className="edu-grid edu-lg-grid-cols-220px-minmax-0-1fr edu-gap-4 edu-items-start">
+      <div className="admin-settings__grid">
         {/* Màn nhỏ: một ô chọn; màn lớn: cây menu bên trái */}
-        <select aria-label="Chọn mục cài đặt" value={item.id} onChange={(e) => setPicked(e.target.value)} className={`${box} edu-lg-hidden`}>
+        <select aria-label="Chọn mục cài đặt" value={item.id} onChange={(e) => setPicked(e.target.value)} className={`${box} admin-settings__select`}>
           {nav.map((g) => (
             <optgroup key={g.group} label={g.group}>
               {g.items.map((i) => <option key={i.id} value={i.id}>{i.label}</option>)}
@@ -102,15 +102,15 @@ export default function AdminSettings({ user, showToast }) {
           ))}
         </select>
 
-        <nav aria-label="Mục cài đặt" className="edu-hidden edu-lg-block note-card edu-p-2 edu-sticky edu-top-3 edu-space-y-3">
+        <nav aria-label="Mục cài đặt" className="admin-settings__nav note-card">
           {nav.map((g) => (
             <div key={g.group}>
-              <div className="edu-px-2 edu-pb-1 edu-text-10px edu-font-mono edu-uppercase edu-tracking-wide edu-text-8a7c63">{g.group}</div>
-              <ul className="edu-ml-2 edu-border-l edu-border-ink-10">
+              <div className="admin-settings__text admin-muted-text">{g.group}</div>
+              <ul className="admin-settings__list">
                 {g.items.map((i) => (
                   <li key={i.id}>
                     <button onClick={() => setPicked(i.id)} aria-current={item.id === i.id ? 'page' : undefined}
-                      className={`edu-w-full edu-text-left edu-ml-px edu-border-l-2 edu-px-3 edu-py-1-5 edu-text-sm edu-transition ${item.id === i.id ? "edu-border-gold edu-bg-gold-10 edu-text-ink edu-font-semibold" : "edu-border-transparent edu-text-ink-70 edu-hover-text-ink edu-hover-border-ink-30"}`}>
+                      className={`admin-settings__button ${item.id === i.id ? "admin-settings__button--2 admin-bg-surface admin-accent-surface" : "admin-settings__button--3 admin-muted-text"}`}>
                       {i.label}
                     </button>
                   </li>
@@ -120,8 +120,8 @@ export default function AdminSettings({ user, showToast }) {
           ))}
         </nav>
 
-        <div className="edu-min-w-0-179d12 edu-space-y-3">
-          <p className="edu-text-xs edu-text-8a7c63">{group.group} <span aria-hidden="true">›</span> <span className="edu-text-ink edu-font-medium">{item.label}</span></p>
+        <div className="admin-settings__block--2 admin-min-width-zero">
+          <p className="admin-settings__text--2 admin-muted-text">{group.group} <span aria-hidden="true">›</span> <span className="admin-settings__text--3">{item.label}</span></p>
           {sections[item.id]}
         </div>
       </div>

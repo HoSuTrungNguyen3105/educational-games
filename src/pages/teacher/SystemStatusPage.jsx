@@ -7,11 +7,11 @@ import { hasUserPermission } from '../../config/roles.js'
 import SystemMonitoringSection from './SystemMonitoringSection.jsx'
 
 const STATE_STYLE = {
-  ok: "edu-bg-emerald-100 edu-text-emerald-700",
-  warn: "edu-bg-amber-100 edu-text-amber-700",
-  error: "edu-bg-rose-100 edu-text-rose-700",
-  off: "edu-bg-slate-100 edu-text-slate-500",
-  unknown: "edu-bg-slate-100 edu-text-slate-500",
+  ok: "system-status__ok admin-bg-surface admin-accent-surface",
+  warn: "system-status__warn admin-bg-surface admin-accent-surface",
+  error: "system-status__error admin-bg-surface admin-accent-surface",
+  off: "system-status__off admin-bg-surface",
+  unknown: "system-status__unknown admin-bg-surface",
 }
 const fmtUptime = (sec) => {
   if (sec == null) return '—'
@@ -86,45 +86,45 @@ export default function SystemStatusPage({ user, showToast }) {
         title="Trạng thái hệ thống"
         subtitle={data?.checkedAt ? `Kiểm tra lúc ${formatDateTimeVN(data.checkedAt)}` : ''}
       />
-      <div className="edu-mb-4 edu-grid edu-grid-cols-2 edu-gap-3 edu-lg-grid-cols-4">
+      <div className="system-status__grid">
         {[
           ['Người dùng', data?.counts?.users],
           ['Game', data?.counts?.games],
           ['Bài học', data?.counts?.lessons],
           ['Lỗi client 24 giờ', data?.clientErrors24h],
         ].map(([label, value]) => (
-          <div key={label} className="note-card edu-p-4 edu-text-center">
-            <div className="edu-font-display edu-text-2xl edu-text-ink">{value ?? '—'}</div>
-            <div className="edu-text-xs edu-font-bold edu-uppercase edu-tracking-wide edu-text-ink-50">{label}</div>
+          <div key={label} className="system-status__text note-card">
+            <div className="system-status__text--2">{value ?? '—'}</div>
+            <div className="system-status__text--3 admin-muted-text">{label}</div>
           </div>
         ))}
       </div>
-      <div className="edu-grid edu-gap-3 edu-md-grid-cols-2 edu-xl-grid-cols-3">
+      <div className="system-status__grid--2">
         {cards.map(({ key, title, svc, lines }) => (
-          <section key={key} className="note-card edu-p-4">
-            <div className="edu-mb-2 edu-flex edu-items-center edu-justify-between edu-gap-2">
-              <h3 className="edu-font-display edu-text-sm edu-text-ink">{title}</h3>
-              <span className={`edu-rounded-full edu-px-2-5 edu-py-1 edu-text-11px edu-font-extrabold ${STATE_STYLE[svc?.state] || STATE_STYLE.unknown}`}>
+          <section key={key} className="system-status__section note-card">
+            <div className="system-status__layout admin-flex-row">
+              <h3 className="system-status__subsection-title">{title}</h3>
+              <span className={`system-status__text--4 admin-pill ${STATE_STYLE[svc?.state] || STATE_STYLE.unknown}`}>
                 {svc?.label || 'Chưa rõ'}
               </span>
             </div>
-            <dl className="edu-space-y-1 edu-text-sm">
+            <dl className="system-status__text--5">
               {lines.map(([k, v]) => (
-                <div key={k} className="edu-flex edu-justify-between edu-gap-3">
-                  <dt className="edu-text-ink-50">{k}</dt>
-                  <dd className="edu-text-right edu-font-semibold edu-text-ink">{v}</dd>
+                <div key={k} className="system-status__layout--2 admin-flex-row">
+                  <dt className="system-status__text--6 admin-muted-text">{k}</dt>
+                  <dd className="system-status__text--7">{v}</dd>
                 </div>
               ))}
             </dl>
             {(svc?.error || svc?.detail) && (
-              <p className="edu-mt-2-2c9310 edu-text-xs edu-text-ink-50">{svc.error || svc.detail}</p>
+              <p className="system-status__text--8 admin-muted-text">{svc.error || svc.detail}</p>
             )}
           </section>
         ))}
       </div>
-      <div className="edu-mt-4">
+      <div className="system-status__block">
         <GhostButton onClick={() => load(true)} disabled={loading}>
-          <RefreshCw className="edu-w-4 edu-h-4" /> {loading ? 'Đang kiểm tra…' : 'Kiểm tra lại ngay'}
+          <RefreshCw className="system-status__refresh-cw" /> {loading ? 'Đang kiểm tra…' : 'Kiểm tra lại ngay'}
         </GhostButton>
       </div>
       <SystemMonitoringSection canEdit={canEditMonitoring} showToast={showToast} />

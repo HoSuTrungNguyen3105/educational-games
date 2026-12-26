@@ -8,7 +8,7 @@
 // ── Giới tính ──────────────────────────────────────────────────────────
 export const GENDER_LABEL = { male: "Nam", female: "Nữ" };
 export const GENDER_BADGE = {
-  male: "edu-bg-sky-100 edu-text-sky-700 edu-border-sky-200",
+  male: "class-tools-shared__male admin-bg-surface admin-accent-surface",
   female: "bg-pink-100 text-pink-700 border-pink-200",
 };
 
@@ -41,11 +41,11 @@ export function initialsOf(name) {
 
 // ── Vai trò trong nhóm (đúng 6 vai trò của ảnh mẫu 3) ──────────────────
 export const ROLES = [
-  { id: "leader", label: "Trưởng nhóm", color: "#EA8C2A", badge: "edu-bg-orange-100 edu-text-orange-700 edu-border-orange-300" },
-  { id: "secretary", label: "Thư ký", color: "#2D9CDB", badge: "edu-bg-sky-100 edu-text-sky-700 edu-border-sky-300" },
+  { id: "leader", label: "Trưởng nhóm", color: "#EA8C2A", badge: "class-tools-shared__badge admin-bg-surface admin-accent-surface" },
+  { id: "secretary", label: "Thư ký", color: "#2D9CDB", badge: "class-tools-shared__badge--2 admin-bg-surface admin-accent-surface" },
   { id: "reporter", label: "Báo cáo viên", color: "#E85D8A", badge: "bg-pink-100 text-pink-700 border-pink-300" },
-  { id: "timer", label: "Giữ thời gian", color: "#7C6BD9", badge: "edu-bg-violet-100 edu-text-violet-700 edu-border-violet-300" },
-  { id: "logistics", label: "Hậu cần", color: "#5BA832", badge: "edu-bg-lime-100 edu-text-lime-700 edu-border-lime-300" },
+  { id: "timer", label: "Giữ thời gian", color: "#7C6BD9", badge: "class-tools-shared__badge--3 admin-bg-surface admin-accent-surface" },
+  { id: "logistics", label: "Hậu cần", color: "#5BA832", badge: "class-tools-shared__badge--4 admin-bg-surface" },
   { id: "critic", label: "Phản biện", color: "#0E9594", badge: "bg-teal-100 text-teal-700 border-teal-300" },
 ];
 export const ROLE_BY_ID = Object.fromEntries(ROLES.map((r) => [r.id, r]));
@@ -80,11 +80,11 @@ export const TEAM_COLOR_BY_ID = Object.fromEntries(TEAM_COLORS.map((c) => [c.id,
 
 // ── Level bảng vàng cá nhân (mốc điểm công khai) ───────────────────────
 export const LEVELS = [
-  { lv: 1, min: 0, label: "Lv.1", range: "0–9", badge: "edu-bg-slate-100 edu-text-slate-600 edu-border-slate-300" },
-  { lv: 2, min: 10, label: "Lv.2", range: "10–24", badge: "edu-bg-sky-100 edu-text-sky-700 edu-border-sky-300" },
-  { lv: 3, min: 25, label: "Lv.3", range: "25–49", badge: "edu-bg-emerald-100 edu-text-emerald-700 edu-border-emerald-300" },
-  { lv: 4, min: 50, label: "Lv.4", range: "50–99", badge: "edu-bg-amber-100 edu-text-amber-700 edu-border-amber-300" },
-  { lv: 5, min: 100, label: "Lv.5", range: "100+", badge: "edu-bg-violet-100 edu-text-violet-700 edu-border-violet-300" },
+  { lv: 1, min: 0, label: "Lv.1", range: "0–9", badge: "class-tools-shared__badge--5 admin-bg-surface" },
+  { lv: 2, min: 10, label: "Lv.2", range: "10–24", badge: "class-tools-shared__badge--2 admin-bg-surface admin-accent-surface" },
+  { lv: 3, min: 25, label: "Lv.3", range: "25–49", badge: "class-tools-shared__badge--6 admin-bg-surface admin-accent-surface" },
+  { lv: 4, min: 50, label: "Lv.4", range: "50–99", badge: "class-tools-shared__badge--7 admin-bg-surface admin-accent-surface" },
+  { lv: 5, min: 100, label: "Lv.5", range: "100+", badge: "class-tools-shared__badge--3 admin-bg-surface admin-accent-surface" },
 ];
 export function levelForPoints(points) {
   let current = LEVELS[0];

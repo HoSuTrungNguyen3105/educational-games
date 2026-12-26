@@ -20,8 +20,8 @@ const PAGE_SLUG = 'chuc-mung-sinh-nhat'
 // báo lỗi ngay, server vẫn là nơi chốt cuối cùng.
 const HTML_MAX_MB = 4
 
-const label = "edu-text-11px edu-font-mono edu-text-8a7c63 edu-leading-tight edu-block edu-mb-1"
-const box = "edu-w-full edu-rounded-lg edu-border edu-border-ink-15 edu-px-3 edu-py-2 edu-bg-white edu-text-sm edu-font-body edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40 edu-focus-border-gold-60 edu-transition"
+const label = "birthday-page__label admin-muted-text"
+const box = "birthday-page__field admin-bg-surface"
 
 /** "2026-11-06T07:08:10.001Z" → "14:08 06/11/2026" (giờ máy người xem). */
 function fmtDateTime(iso) {
@@ -185,7 +185,7 @@ export default function BirthdayPageManagement({ showToast }) {
   }
 
   return (
-    <div className="edu-max-w-5xl edu-mx-auto">
+    <div className="birthday-page__block">
       <ManagementHeader
         title="Trang sinh nhật"
         subtitle="Nội dung trang chúc mừng sinh nhật ở #/sinh-nhat — tải file HTML lên là trang dùng ngay nội dung mới, không cần sửa code hay deploy lại."
@@ -199,32 +199,32 @@ export default function BirthdayPageManagement({ showToast }) {
       </ManagementHeader>
 
       {loading && (
-        <div className="edu-py-16 edu-flex edu-justify-center"><Loader label="Đang tải thông tin trang..." /></div>
+        <div className="birthday-page__layout admin-flex-row"><Loader label="Đang tải thông tin trang..." /></div>
       )}
 
       {!loading && loadError && (
-        <section className="note-card edu-p-4">
-          <p className="edu-text-sm edu-text-b3261e edu-font-semibold edu-mb-1">Không tải được thông tin trang</p>
-          <p className="edu-text-sm edu-text-ink-70 edu-mb-3">{loadError}</p>
+        <section className="birthday-page__section note-card">
+          <p className="birthday-page__text">Không tải được thông tin trang</p>
+          <p className="birthday-page__text--2 admin-muted-text">{loadError}</p>
           <PrimaryButton onClick={load}>Thử lại</PrimaryButton>
         </section>
       )}
 
       {!loading && !loadError && (
-        <div className="edu-space-y-4">
+        <div className="birthday-page__block--2">
           {/* ── Trạng thái hiện tại ─────────────────────────────────── */}
-          <section className="note-card edu-p-4">
-            <h2 className="edu-font-display edu-text-base edu-text-ink edu-flex edu-items-center edu-gap-2 edu-mb-3">
-              <Cake className="edu-w-4 edu-h-4 edu-text-8a7c63" aria-hidden="true" /> Nội dung đang dùng
+          <section className="birthday-page__section note-card">
+            <h2 className="birthday-page__section-title admin-flex-row">
+              <Cake className="birthday-page__cake admin-muted-text" aria-hidden="true" /> Nội dung đang dùng
             </h2>
             {htmlUrl ? (
-              <dl className="edu-grid edu-sm-grid-cols-2 edu-gap-x-6 edu-gap-y-3 edu-text-sm">
-                <div className="edu-min-w-0-179d12">
+              <dl className="birthday-page__grid">
+                <div className="birthday-page__block--3 admin-min-width-zero">
                   <dt className={label}>File HTML trên kho lưu trữ (htmlUrl)</dt>
-                  <dd className="edu-break-all">
+                  <dd className="birthday-page__block--4">
                     {/* Bấm vào mở qua /raw (server phát lại text/html) — mở thẳng
                         link storage có thể chỉ thấy mã nguồn, xem route /raw. */}
-                    <a href={rawUrl} target="_blank" rel="noreferrer" className="edu-text-9a3412 edu-underline edu-underline-offset-2">
+                    <a href={rawUrl} target="_blank" rel="noreferrer" className="birthday-page__link">
                       {htmlUrl}
                     </a>
                   </dd>
@@ -243,32 +243,32 @@ export default function BirthdayPageManagement({ showToast }) {
                 </div>
               </dl>
             ) : (
-              <p className="edu-text-sm edu-text-ink-70">
+              <p className="birthday-page__text--3 admin-muted-text">
                 Trang chưa có nội dung — hãy tải file HTML lên ở mục dưới, trang sẽ hiển thị ngay.
               </p>
             )}
-            <div className="edu-flex edu-flex-wrap edu-gap-2 edu-mt-4">
+            <div className="birthday-page__layout--2 admin-flex-row">
               <GhostButton onClick={() => navigate('/sinh-nhat')}>
                 <Eye /> Mở trang #/sinh-nhat
               </GhostButton>
               <a
                 href={rawUrl} target="_blank" rel="noreferrer"
-                className="edu-inline-flex edu-items-center edu-gap-1-5 edu-text-sm edu-font-semibold edu-text-ink-70 edu-hover-text-ink edu-px-3 edu-py-2"
+                className="birthday-page__link--2 admin-muted-text"
               >
-                <Link2 className="edu-w-4 edu-h-4" /> Mở file HTML trực tiếp <ExternalLink className="edu-w-3-5 edu-h-3-5" />
+                <Link2 className="birthday-page__link2" /> Mở file HTML trực tiếp <ExternalLink className="birthday-page__external-link" />
               </a>
             </div>
-            <p className="edu-text-xs edu-text-ink-50 edu-mt-2-2c9310">
+            <p className="birthday-page__text--4 admin-muted-text">
               Lưu ý: nội dung sống ở kho lưu trữ sau khi đã nạp — sửa file trong thư mục public/ của repo rồi đẩy code lại sẽ không tự đổi trang.
             </p>
           </section>
 
           {/* ── Tải file .html lên ──────────────────────────────────── */}
-          <section className="note-card edu-p-4">
-            <h2 className="edu-font-display edu-text-base edu-text-ink edu-flex edu-items-center edu-gap-2 edu-mb-1">
-              <FileUp className="edu-w-4 edu-h-4 edu-text-8a7c63" aria-hidden="true" /> Tải file HTML lên
+          <section className="birthday-page__section note-card">
+            <h2 className="birthday-page__section-title--2 admin-flex-row">
+              <FileUp className="birthday-page__file-up admin-muted-text" aria-hidden="true" /> Tải file HTML lên
             </h2>
-            <p className="edu-text-sm edu-text-ink-60 edu-mb-3">
+            <p className="birthday-page__text--5 admin-muted-text">
               Chọn file .html hoàn chỉnh từ máy (tối đa {HTML_MAX_MB}MB). File được gửi lên server, lưu thành file trên kho lưu trữ và thay nội dung trang ngay.
             </p>
             <input
@@ -276,15 +276,15 @@ export default function BirthdayPageManagement({ showToast }) {
               type="file"
               accept=".html,.htm,text/html"
               onChange={(e) => onPickFile(e.target.files?.[0])}
-              className="edu-block edu-w-full edu-text-sm edu-text-ink-70 edu-file-mr-3 edu-file-rounded-full edu-file-border-0 edu-file-bg-ink edu-file-text-paper edu-file-px-4 edu-file-py-2 edu-file-text-sm edu-file-font-semibold edu-hover-file-opacity-90"
+              className="birthday-page__field--2 admin-muted-text"
             />
             {picked && (
-              <p className="edu-text-sm edu-text-ink-80 edu-mt-3">
+              <p className="birthday-page__text--6 admin-muted-text">
                 Đã chọn <strong>{picked.name}</strong> ({fmtBytes(picked.size)}) — bấm nút dưới để thay nội dung trang.
               </p>
             )}
-            {uploadError && <p className="edu-text-sm edu-text-b3261e edu-mt-3">{uploadError}</p>}
-            <div className="edu-mt-3">
+            {uploadError && <p className="birthday-page__text--7">{uploadError}</p>}
+            <div className="birthday-page__block--5">
               <PrimaryButton onClick={uploadPicked} disabled={!picked || uploading}>
                 <FileUp /> {uploading ? 'Đang tải lên...' : 'Tải lên & thay nội dung'}
               </PrimaryButton>
@@ -292,11 +292,11 @@ export default function BirthdayPageManagement({ showToast }) {
           </section>
 
           {/* ── Dán HTML thô ────────────────────────────────────────── */}
-          <section className="note-card edu-p-4">
-            <h2 className="edu-font-display edu-text-base edu-text-ink edu-flex edu-items-center edu-gap-2 edu-mb-1">
-              <PencilLine className="edu-w-4 edu-h-4 edu-text-8a7c63" aria-hidden="true" /> Hoặc dán HTML trực tiếp
+          <section className="birthday-page__section note-card">
+            <h2 className="birthday-page__section-title--2 admin-flex-row">
+              <PencilLine className="birthday-page__pencil-line admin-muted-text" aria-hidden="true" /> Hoặc dán HTML trực tiếp
             </h2>
-            <p className="edu-text-sm edu-text-ink-60 edu-mb-3">
+            <p className="birthday-page__text--5 admin-muted-text">
               Cách thứ hai, giống ô sửa nội dung tại trang #/sinh-nhat: dán toàn bộ mã HTML rồi lưu.
             </p>
             {!draftLoaded ? (
@@ -310,26 +310,26 @@ export default function BirthdayPageManagement({ showToast }) {
                   onChange={(e) => setDraft(e.target.value)}
                   disabled={savingPaste}
                   placeholder="Dán toàn bộ mã HTML của trang vào đây…"
-                  className={`${box} edu-font-mono edu-text-xs edu-leading-relaxed edu-min-h-40vh edu-resize-y`}
+                  className={`${box} birthday-page__textarea`}
                 />
-                {pasteError && <p className="edu-text-sm edu-text-b3261e edu-mt-2-2c9310">{pasteError}</p>}
-                <div className="edu-mt-3">
+                {pasteError && <p className="birthday-page__text--8">{pasteError}</p>}
+                <div className="birthday-page__block--5">
                   <PrimaryButton onClick={savePaste} disabled={savingPaste || !draft.trim()}>
                     <Save /> {savingPaste ? 'Đang lưu...' : 'Lưu nội dung đã dán'}
                   </PrimaryButton>
                 </div>
               </>
             )}
-            {pasteError && !draftLoaded && <p className="edu-text-sm edu-text-b3261e edu-mt-2-2c9310">{pasteError}</p>}
+            {pasteError && !draftLoaded && <p className="birthday-page__text--8">{pasteError}</p>}
           </section>
 
           {/* ── Xem trước ───────────────────────────────────────────── */}
           {htmlUrl && (
-            <section className="note-card edu-p-4">
-              <h2 className="edu-font-display edu-text-base edu-text-ink edu-flex edu-items-center edu-gap-2 edu-mb-3">
-                <Eye className="edu-w-4 edu-h-4 edu-text-8a7c63" aria-hidden="true" /> Xem trước
+            <section className="birthday-page__section note-card">
+              <h2 className="birthday-page__section-title admin-flex-row">
+                <Eye className="birthday-page__eye admin-muted-text" aria-hidden="true" /> Xem trước
               </h2>
-              <div className="edu-rounded-xl edu-overflow-hidden edu-border edu-border-ink-10 edu-bg-07030f">
+              <div className="birthday-page__panel admin-bg-surface">
                 {previewHtml ? (
                   <iframe
                     key={previewKey}
@@ -337,11 +337,11 @@ export default function BirthdayPageManagement({ showToast }) {
                     /* Cùng bộ sandbox với trang hiển thị #/sinh-nhat (BirthdayPage)
                        — nội dung do giáo viên/admin soạn, cùng mức tin cậy template. */
                     sandbox="allow-scripts allow-same-origin allow-modals"
-                    className="edu-w-full edu-h-480px edu-border-0 edu-block"
+                    className="birthday-page__panel--2"
                     title="Xem trước trang sinh nhật"
                   />
                 ) : (
-                  <p className="edu-text-sm edu-text-white-70 edu-px-4 edu-py-6">
+                  <p className="birthday-page__text--9">
                     {previewLoading ? 'Đang tải nội dung xem trước…' : 'Không tải được nội dung xem trước từ nơi lưu trữ — thử tải lại trang.'}
                   </p>
                 )}

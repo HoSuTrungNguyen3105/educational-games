@@ -33,16 +33,16 @@ export function GameCard({ game, onEdit, onResults, onDelete, onShare }) {
   const tpl = tplId ? templates.find(t => t._id === tplId) : templates.find(t => t.slug === game.template || t.id === game.template);
 
   return (
-    <div className="note-card edu-p-4 edu-sm-p-5 edu-flex edu-flex-col edu-gap-3 anim-pop edu-hover-translate-y-0-5 edu-transition edu-shadow-0-2px-0-rgba-0-0-0-0-06">
-      <div className="edu-flex edu-items-start edu-justify-between">
+    <div className="teacher-dashboard__layout admin-flat-shadow admin-flex-row note-card anim-pop">
+      <div className="teacher-dashboard__layout--2 admin-flex-row">
         <TemplateThumb thumbnail={tpl?.thumbnail} name={tpl?.name || game.name} ring={tpl ? tpl.ring : "#1D2E4A"} size={44} />
         <StatusBadge status={game.status} />
       </div>
       <div>
-        <h3 className="edu-font-display edu-text-base edu-sm-text-lg edu-text-ink edu-leading-snug clamp-2">{game.name}</h3>
-        <p className="edu-text-sm edu-text-8a7c63 edu-mt-1-cc2c9a clamp-2">{game.description}</p>
+        <h3 className="teacher-dashboard__subsection-title clamp-2">{game.name}</h3>
+        <p className="teacher-dashboard__text admin-muted-text clamp-2">{game.description}</p>
       </div>
-      <div className="edu-flex edu-items-center edu-gap-2 edu-sm-gap-3 edu-text-xs edu-text-8a7c63 edu-font-mono edu-flex-wrap">
+      <div className="teacher-dashboard__layout--3 admin-muted-text admin-flex-row">
         <span>{game.subject}</span>
         <span>·</span>
         <span>{tpl ? tpl.category : ""}</span>
@@ -51,15 +51,15 @@ export function GameCard({ game, onEdit, onResults, onDelete, onShare }) {
         <span>·</span>
         <span title="Ván đã được máy chủ chấm, toàn thời gian">{game.playersCount} ván đã chấm</span>
       </div>
-      <hr className="dash-rule edu-my-1" />
-      <div className="edu-flex edu-flex-wrap edu-items-center edu-justify-between edu-gap-2">
-        <div className="edu-flex edu-flex-wrap edu-gap-1-5 edu-sm-gap-2">
-          <IconButton title="Chỉnh sửa" onClick={onEdit}><IconEdit className="edu-w-5 edu-h-5" /></IconButton>
-          {onShare && game.status === "published" && <IconButton title="Chia sẻ" onClick={onShare}><Ticket className="edu-w-5 edu-h-5" /></IconButton>}
-          {onDelete && <IconButton title="Xóa" onClick={onDelete}><IconTrash className="edu-w-5 edu-h-5" /></IconButton>}
+      <hr className="teacher-dashboard__block dash-rule" />
+      <div className="teacher-dashboard__layout--4 admin-flex-row">
+        <div className="teacher-dashboard__layout--5 admin-flex-row">
+          <IconButton title="Chỉnh sửa" onClick={onEdit}><IconEdit className="teacher-dashboard__icon-edit" /></IconButton>
+          {onShare && game.status === "published" && <IconButton title="Chia sẻ" onClick={onShare}><Ticket className="teacher-dashboard__ticket" /></IconButton>}
+          {onDelete && <IconButton title="Xóa" onClick={onDelete}><IconTrash className="teacher-dashboard__icon-trash" /></IconButton>}
         </div>
-        <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
-          <button onClick={onResults} className="edu-text-xs edu-sm-text-sm edu-font-semibold edu-text-ticket edu-hover-underline edu-whitespace-nowrap">
+        <div className="teacher-dashboard__layout--6 admin-flex-row">
+          <button onClick={onResults} className="teacher-dashboard__button">
             Kết quả →
           </button>
         </div>
@@ -119,14 +119,14 @@ export default function TeacherDashboard({ user, onOpenLibrary, onCreate, onEdit
       {!error && !games && <Loader label="Đang tải dashboard..." />}
 
       {!error && games && (
-        <div className="edu-flex edu-flex-col edu-xl-flex-row edu-gap-4 edu-sm-gap-5 edu-items-start">
+        <div className="teacher-dashboard__layout--7 admin-flex-row">
           {/* Cột chính */}
-          <div className="edu-flex-1 edu-min-w-0-179d12 edu-w-full edu-space-y-4 edu-sm-space-y-6">
-            <div className="edu-flex edu-items-start edu-justify-between edu-gap-3">
+          <div className="teacher-dashboard__block--2 admin-flex-grow admin-min-width-zero">
+            <div className="teacher-dashboard__layout--8 admin-flex-row">
               <div>
-                <p className="edu-text-8a7c63 edu-text-xs edu-sm-text-sm edu-font-mono">Xin chào,</p>
-                <h2 className="edu-font-display edu-text-2xl edu-sm-text-3xl edu-text-ink">{user ? user.name : "Giáo viên"}</h2>
-                <p className="edu-text-xs edu-sm-text-sm edu-text-8a7c63 edu-mt-1-cc2c9a">Hôm nay lớp bạn có gì vui nào?</p>
+                <p className="teacher-dashboard__text--2 admin-muted-text">Xin chào,</p>
+                <h2 className="teacher-dashboard__section-title">{user ? user.name : "Giáo viên"}</h2>
+                <p className="teacher-dashboard__text--3 admin-muted-text">Hôm nay lớp bạn có gì vui nào?</p>
               </div>
             </div>
 
@@ -140,15 +140,15 @@ export default function TeacherDashboard({ user, onOpenLibrary, onCreate, onEdit
             <TopPlayers data={t.topPlayers} />
 
             {/* Trò chơi gần đây */}
-            <div className="edu-space-y-4">
-              <div className="edu-flex edu-items-center edu-justify-between">
-                <h2 className="edu-font-display edu-text-lg edu-sm-text-xl edu-text-ink">Trò chơi gần đây</h2>
-                <button onClick={onOpenLibrary} className="edu-text-sm edu-text-ticket edu-font-semibold edu-hover-underline">Xem tất cả →</button>
+            <div className="teacher-dashboard__block--3">
+              <div className="teacher-dashboard__layout--9 admin-flex-row">
+                <h2 className="teacher-dashboard__section-title--2">Trò chơi gần đây</h2>
+                <button onClick={onOpenLibrary} className="teacher-dashboard__button--2">Xem tất cả →</button>
               </div>
               {games.length === 0 ? (
-                <EmptyState icon={<Gamepad2 className="edu-w-10 edu-h-10 edu-text-purple-400" />} title="Chưa có trò chơi nào" subtitle="Bấm “Tạo trò chơi” ở Thao tác nhanh để bắt đầu ôn tập cùng học sinh." />
+                <EmptyState icon={<Gamepad2 className="teacher-dashboard__empty-state" />} title="Chưa có trò chơi nào" subtitle="Bấm “Tạo trò chơi” ở Thao tác nhanh để bắt đầu ôn tập cùng học sinh." />
               ) : (
-                <div className="edu-grid edu-sm-grid-cols-2 edu-lg-grid-cols-3 edu-gap-4 edu-sm-gap-5">
+                <div className="teacher-dashboard__grid">
                   {games.slice(0, 3).map(g => {
                     const gid = g._id?.toString() || g.id;
                     return <GameCard key={gid} game={g} onEdit={() => onEdit(gid)} onResults={() => onResults(gid)} onShare={() => setShareGame(g)} />;
@@ -160,47 +160,47 @@ export default function TeacherDashboard({ user, onOpenLibrary, onCreate, onEdit
           </div>
 
           {/* Panel phải — trên mobile đưa lên đầu để thấy việc cần làm ngay */}
-          <aside className="edu-w-full edu-xl-w-300px edu-shrink-0 edu-space-y-4 edu-order-first edu-xl-order-last edu-xl-sticky edu-xl-top-12">
+          <aside className="teacher-dashboard__sidebar">
             {/* Cảnh báo cần chú ý */}
             <DashboardAlerts alerts={alerts} />
             {/* Việc cần làm */}
-            <section className="note-card edu-p-4 edu-space-y-3">
-              <div className="edu-flex edu-items-center edu-justify-between">
-                <h3 className="edu-font-display edu-text-base edu-text-ink"><IconCheckCircle className="edu-w-4 edu-h-4 edu-inline edu-mr-1-5 edu-text-ticket" /> Việc cần làm</h3>
+            <section className="teacher-dashboard__section note-card">
+              <div className="teacher-dashboard__layout--9 admin-flex-row">
+                <h3 className="teacher-dashboard__subsection-title--2"><IconCheckCircle className="teacher-dashboard__icon-check-circle" /> Việc cần làm</h3>
                 {todoCount > 0 && (
-                  <span className="edu-text-10px edu-font-mono edu-font-semibold edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-ticket-10 edu-text-ticket">{todoCount}</span>
+                  <span className="teacher-dashboard__badge admin-bg-surface admin-accent-surface admin-pill">{todoCount}</span>
                 )}
               </div>
               {todoCount === 0 ? (
-                <p className="edu-text-sm edu-text-8a7c63">Mọi thứ đều sẵn sàng!</p>
+                <p className="teacher-dashboard__text--4 admin-muted-text">Mọi thứ đều sẵn sàng!</p>
               ) : (
                 <>
                   {draftGames.length > 0 && (
                     <div>
-                      <h4 className="edu-text-10px edu-font-mono edu-uppercase edu-tracking-wider edu-text-8a7c63 edu-mb-2"><IconEdit className="edu-w-3 edu-h-3 edu-inline edu-mr-1" /> Bản nháp ({draftGames.length})</h4>
-                      <ul className="edu-space-y-1-5">
+                      <h4 className="teacher-dashboard__heading admin-muted-text"><IconEdit className="teacher-dashboard__icon-edit--2" /> Bản nháp ({draftGames.length})</h4>
+                      <ul className="teacher-dashboard__list">
                         {draftGames.slice(0, 4).map(d => (
-                          <li key={d.id} className="edu-flex edu-items-center edu-justify-between edu-gap-2 edu-bg-paper edu-rounded-xl edu-px-3 edu-py-2">
-                            <span className="edu-text-sm edu-font-body edu-text-ink edu-truncate">{d.name}</span>
-                            <button onClick={() => onEdit(d.id)} className="edu-text-xs edu-font-semibold edu-text-ticket edu-hover-underline edu-shrink-0">Sửa →</button>
+                          <li key={d.id} className="teacher-dashboard__list-item admin-paper-surface admin-flex-row admin-bg-surface">
+                            <span className="teacher-dashboard__text--5">{d.name}</span>
+                            <button onClick={() => onEdit(d.id)} className="teacher-dashboard__button--3">Sửa →</button>
                           </li>
                         ))}
                       </ul>
-                      {draftGames.length > 4 && <p className="edu-text-10px edu-font-mono edu-text-b7a987 edu-mt-1-5">+{draftGames.length - 4} bản nháp khác</p>}
+                      {draftGames.length > 4 && <p className="teacher-dashboard__text--6 admin-muted-text">+{draftGames.length - 4} bản nháp khác</p>}
                     </div>
                   )}
                   {neverPlayedGames.length > 0 && (
                     <div>
-                      <h4 className="edu-text-10px edu-font-mono edu-uppercase edu-tracking-wider edu-text-8a7c63 edu-mb-2"><TrendingUp className="edu-w-3 edu-h-3 edu-inline edu-mr-1" /> Chưa có ván đã chấm ({neverPlayedGames.length})</h4>
-                      <ul className="edu-space-y-1-5">
+                      <h4 className="teacher-dashboard__heading admin-muted-text"><TrendingUp className="teacher-dashboard__trending-up" /> Chưa có ván đã chấm ({neverPlayedGames.length})</h4>
+                      <ul className="teacher-dashboard__list">
                         {neverPlayedGames.slice(0, 4).map(n => (
-                          <li key={n.id} className="edu-flex edu-items-center edu-justify-between edu-gap-2 edu-bg-paper edu-rounded-xl edu-px-3 edu-py-2">
-                            <span className="edu-text-sm edu-font-body edu-text-ink edu-truncate">{n.name}</span>
-                            <button onClick={() => handleLive(n.raw)} className="edu-text-xs edu-font-semibold edu-text-teal edu-hover-underline edu-shrink-0">Phát ▶</button>
+                          <li key={n.id} className="teacher-dashboard__list-item admin-paper-surface admin-flex-row admin-bg-surface">
+                            <span className="teacher-dashboard__text--5">{n.name}</span>
+                            <button onClick={() => handleLive(n.raw)} className="teacher-dashboard__button--4">Phát ▶</button>
                           </li>
                         ))}
                       </ul>
-                      {neverPlayedGames.length > 4 && <p className="edu-text-10px edu-font-mono edu-text-b7a987 edu-mt-1-5">+{neverPlayedGames.length - 4} trò chơi khác</p>}
+                      {neverPlayedGames.length > 4 && <p className="teacher-dashboard__text--6 admin-muted-text">+{neverPlayedGames.length - 4} trò chơi khác</p>}
                     </div>
                   )}
                 </>
@@ -208,45 +208,45 @@ export default function TeacherDashboard({ user, onOpenLibrary, onCreate, onEdit
             </section>
 
             {/* Thao tác nhanh */}
-            <section className="note-card edu-p-4 edu-space-y-2">
-              <h3 className="edu-font-display edu-text-base edu-text-ink edu-mb-1"><IconAdd className="edu-w-4 edu-h-4 edu-inline edu-mr-1-5 edu-text-ticket" /> Thao tác nhanh</h3>
-              <PrimaryButton onClick={onCreate} className="edu-w-full"><IconAdd className="edu-w-4 edu-h-4 edu-inline edu-mr-1" /> Tạo trò chơi</PrimaryButton>
-              <GhostButton onClick={onOpenLibrary} className="edu-w-full"><Library className="edu-w-4 edu-h-4 edu-inline edu-mr-1" /> Xem thư viện</GhostButton>
+            <section className="teacher-dashboard__section--2 note-card">
+              <h3 className="teacher-dashboard__subsection-title--3"><IconAdd className="teacher-dashboard__icon-add" /> Thao tác nhanh</h3>
+              <PrimaryButton onClick={onCreate} className="teacher-dashboard__primary-button"><IconAdd className="teacher-dashboard__icon-add--2" /> Tạo trò chơi</PrimaryButton>
+              <GhostButton onClick={onOpenLibrary} className="teacher-dashboard__ghost-button"><Library className="teacher-dashboard__library" /> Xem thư viện</GhostButton>
             </section>
 
             {/* Trạng thái hệ thống */}
-            <section className="note-card edu-p-4 edu-space-y-2-5">
-              <h3 className="edu-font-display edu-text-base edu-text-ink"><IconChart className="edu-w-4 edu-h-4 edu-inline edu-mr-1-5 edu-text-ticket" /> Trạng thái</h3>
-              <div className="edu-flex edu-items-center edu-justify-between edu-text-xs">
-                <span className="edu-text-8a7c63 edu-font-body">API dữ liệu</span>
-                <span className="edu-flex edu-items-center edu-gap-1-5 edu-font-mono edu-text-059669">
-                  <span className="edu-w-2 edu-h-2 edu-rounded-full edu-bg-10b981" /> Đang hoạt động
+            <section className="teacher-dashboard__section--3 note-card">
+              <h3 className="teacher-dashboard__subsection-title--2"><IconChart className="teacher-dashboard__icon-chart" /> Trạng thái</h3>
+              <div className="teacher-dashboard__layout--10 admin-flex-row">
+                <span className="teacher-dashboard__text--7 admin-muted-text">API dữ liệu</span>
+                <span className="teacher-dashboard__text--8 admin-flex-row">
+                  <span className="teacher-dashboard__badge--2 admin-bg-surface admin-pill" /> Đang hoạt động
                 </span>
               </div>
-              <div className="edu-flex edu-items-center edu-justify-between edu-text-xs">
-                <span className="edu-text-8a7c63 edu-font-body">Realtime (Socket)</span>
+              <div className="teacher-dashboard__layout--10 admin-flex-row">
+                <span className="teacher-dashboard__text--7 admin-muted-text">Realtime (Socket)</span>
                 {live ? (
-                  <span className="edu-flex edu-items-center edu-gap-1-5 edu-font-mono edu-text-059669">
-                    <span className="edu-w-2 edu-h-2 edu-rounded-full edu-bg-10b981 edu-animate-pulse" /> Đã kết nối
+                  <span className="teacher-dashboard__text--8 admin-flex-row">
+                    <span className="teacher-dashboard__badge--3 admin-bg-surface admin-pill" /> Đã kết nối
                   </span>
                 ) : realtimeState === "connecting" ? (
-                  <span className="edu-flex edu-items-center edu-gap-1-5 edu-font-mono edu-text-amber-600">
-                    <span className="edu-w-2 edu-h-2 edu-rounded-full edu-bg-amber-400 edu-animate-pulse" /> Đang kết nối…
+                  <span className="teacher-dashboard__text--9 admin-flex-row">
+                    <span className="teacher-dashboard__badge--4 admin-bg-surface admin-accent-surface admin-pill" /> Đang kết nối…
                   </span>
                 ) : (
-                  <span className="edu-flex edu-items-center edu-gap-1-5 edu-font-mono edu-text-red-500">
-                    <span className="edu-w-2 edu-h-2 edu-rounded-full edu-bg-red-400" /> Chưa kết nối
+                  <span className="teacher-dashboard__text--10 admin-flex-row">
+                    <span className="teacher-dashboard__badge--5 admin-bg-surface admin-accent-surface admin-pill" /> Chưa kết nối
                   </span>
                 )}
               </div>
               <hr className="dash-rule" />
-              <div className="edu-flex edu-items-center edu-justify-between edu-text-xs">
-                <span className="edu-text-8a7c63 edu-font-body">Tỉ lệ xuất bản</span>
-                <span className="edu-font-mono edu-text-ink">{t.totals.published || 0}/{t.totals.games || 0}</span>
+              <div className="teacher-dashboard__layout--10 admin-flex-row">
+                <span className="teacher-dashboard__text--7 admin-muted-text">Tỉ lệ xuất bản</span>
+                <span className="teacher-dashboard__text--11">{t.totals.published || 0}/{t.totals.games || 0}</span>
               </div>
-              <div className="edu-flex edu-items-center edu-justify-between edu-text-xs">
-                <span className="edu-text-8a7c63 edu-font-body">Điểm trung bình</span>
-                <span className="edu-font-mono edu-text-ink">{t.totals.avgScore ?? 0}</span>
+              <div className="teacher-dashboard__layout--10 admin-flex-row">
+                <span className="teacher-dashboard__text--7 admin-muted-text">Điểm trung bình</span>
+                <span className="teacher-dashboard__text--11">{t.totals.avgScore ?? 0}</span>
               </div>
             </section>
           </aside>
@@ -256,13 +256,13 @@ export default function TeacherDashboard({ user, onOpenLibrary, onCreate, onEdit
       {/* Modal chia sẻ */}
       {shareGame && (
         <Modal onClose={() => setShareGame(null)}>
-          <div className="edu-space-y-4">
-            <h3 className="edu-font-display edu-text-xl edu-text-ink">Vé mời "{shareGame.name}"</h3>
-            <p className="edu-text-sm edu-text-8a7c63">Học sinh nhập mã vé sau tại màn hình "Tham gia trò chơi":</p>
-            <TicketStub icon={<Ticket className="edu-w-5 edu-h-5" />} code={shareGame.code} notchBg="#FFFBF2" />
-            <div className="edu-flex edu-flex-wrap edu-justify-end edu-gap-3 edu-pt-2">
+          <div className="teacher-dashboard__block--3">
+            <h3 className="teacher-dashboard__subsection-title--4">Vé mời "{shareGame.name}"</h3>
+            <p className="teacher-dashboard__text--4 admin-muted-text">Học sinh nhập mã vé sau tại màn hình "Tham gia trò chơi":</p>
+            <TicketStub icon={<Ticket className="teacher-dashboard__ticket-stub" />} code={shareGame.code} notchBg="#FFFBF2" />
+            <div className="teacher-dashboard__layout--11 admin-flex-row">
               <GhostButton onClick={() => setShareGame(null)}>Đóng</GhostButton>
-              <PrimaryButton onClick={() => { handleLive(shareGame); setShareGame(null); }}>Phát trực tiếp <IconCast className="edu-w-4 edu-h-4 edu-inline edu-ml-1" /></PrimaryButton>
+              <PrimaryButton onClick={() => { handleLive(shareGame); setShareGame(null); }}>Phát trực tiếp <IconCast className="teacher-dashboard__icon-cast" /></PrimaryButton>
             </div>
           </div>
         </Modal>
@@ -299,19 +299,19 @@ const dmy = (iso) => {
 function TrendChip({ change }) {
   const c = change || {};
   if (!c.trend || c.trend === "none") {
-    return <span className="edu-text-9px edu-sm-text-10px edu-font-mono edu-text-b7a987">chưa so sánh được</span>;
+    return <span className="teacher-dashboard__text--12 admin-muted-text">chưa so sánh được</span>;
   }
   const up = c.trend === "up" || c.trend === "new";
   const flat = c.trend === "flat";
-  const cls = flat ? "edu-text-8a7c63 edu-bg-ink-5" : up ? "edu-text-059669 edu-bg-10b981-10" : "edu-text-red-600 edu-bg-red-500-10";
+  const cls = flat ? "teacher-dashboard__cls admin-muted-text admin-bg-surface admin-accent-surface" : up ? "teacher-dashboard__cls--2 admin-bg-surface" : "teacher-dashboard__cls--3 admin-bg-surface admin-accent-surface";
   const icon = flat
-    ? <span className="edu-w-3 edu-text-center edu-leading-none">–</span>
-    : <TrendingUp className={`edu-w-3 edu-h-3 ${up ? "" : "edu-rotate-180"}`} />;
+    ? <span className="teacher-dashboard__text--13">–</span>
+    : <TrendingUp className={`teacher-dashboard__trending-up--2 ${up ? "" : "teacher-dashboard__trending-up--3"}`} />;
   const text = c.pct === null
     ? (up ? "kỳ trước bằng 0" : "bằng 0")
     : `${c.pct > 0 ? "+" : ""}${formatNumberVN(c.pct)}%`;
   return (
-    <span className={`edu-inline-flex edu-items-center edu-gap-1 edu-rounded-full edu-px-1-5 edu-py-0-5 edu-text-9px edu-sm-text-10px edu-font-mono edu-font-semibold ${cls}`}>
+    <span className={`teacher-dashboard__text--14 admin-pill ${cls}`}>
       {icon}{text}
     </span>
   );
@@ -320,27 +320,27 @@ function TrendChip({ change }) {
 function KpiCard({ kpi }) {
   const Icon = KPI_ICONS[kpi.key] || IconChart;
   return (
-    <div className="note-card edu-p-3 edu-sm-p-4 edu-flex edu-flex-col edu-gap-1-5">
-      <div className="edu-flex edu-items-center edu-justify-between edu-gap-2">
-        <span className="edu-text-9px edu-sm-text-10px edu-font-mono edu-uppercase edu-tracking-wide edu-text-8a7c63 edu-truncate">{kpi.label}</span>
-        <Icon className="edu-w-4 edu-h-4 edu-shrink-0 edu-text-ticket" />
+    <div className="teacher-dashboard__layout--12 admin-flex-row note-card">
+      <div className="teacher-dashboard__layout--13 admin-flex-row">
+        <span className="teacher-dashboard__text--15 admin-muted-text">{kpi.label}</span>
+        <Icon className="teacher-dashboard__icon" />
       </div>
-      <div className="edu-flex edu-items-end edu-gap-1">
-        <span className="edu-font-display edu-text-xl edu-sm-text-2xl edu-text-ink edu-leading-none">{kpi.value ?? 0}</span>
-        {kpi.unit && <span className="edu-text-10px edu-sm-text-xs edu-font-mono edu-text-8a7c63 edu-mb-0-5">{kpi.unit}</span>}
+      <div className="teacher-dashboard__layout--14 admin-flex-row">
+        <span className="teacher-dashboard__text--16">{kpi.value ?? 0}</span>
+        {kpi.unit && <span className="teacher-dashboard__text--17 admin-muted-text">{kpi.unit}</span>}
       </div>
       <TrendChip change={kpi.change} />
-      {kpi.hint && <p className="edu-text-9px edu-sm-text-10px edu-font-mono edu-text-b7a987 edu-leading-tight">{kpi.hint}</p>}
+      {kpi.hint && <p className="teacher-dashboard__text--18 admin-muted-text">{kpi.hint}</p>}
     </div>
   );
 }
 
 function RangePicker({ days, onChange }) {
   return (
-    <div className="edu-flex edu-items-center edu-gap-1 edu-rounded-xl edu-border edu-border-ink-10 edu-bg-paper edu-p-0-5">
+    <div className="teacher-dashboard__layout--15 admin-paper-surface admin-flex-row admin-bg-surface">
       {RANGES.map((r) => (
         <button key={r.days} onClick={() => onChange(r.days)}
-          className={`edu-px-2 edu-py-1 edu-rounded-lg edu-text-10px edu-sm-text-11px edu-font-mono edu-transition ${days === r.days ? "edu-bg-ink edu-text-paper edu-font-semibold" : "edu-text-8a7c63 edu-hover-bg-ink-5"}`}>
+          className={`teacher-dashboard__button--5 ${days === r.days ? "teacher-dashboard__button--6 admin-ink-surface admin-bg-surface admin-accent-surface" : "teacher-dashboard__button--7 admin-muted-text"}`}>
           {r.label}
         </button>
       ))}
@@ -385,57 +385,57 @@ function AdminOverview() {
   const maxSignup = Math.max(1, ...ov.signups14d.map((d) => d.count));
 
   return (
-    <div className="edu-space-y-3">
-      <p className="edu-text-10px edu-sm-text-11px edu-font-mono edu-text-b7a987 edu-leading-relaxed">
+    <div className="teacher-dashboard__block--4">
+      <p className="teacher-dashboard__text--19 admin-muted-text">
         Số tổng hợp toàn hệ thống (ticket cần chú ý theo phạm vi tài khoản) · hôm nay/7 ngày theo ngày lịch Việt Nam ·
         liên kết chỉ tính cặp đang hoạt động · điểm danh lớp khác điểm danh trong app.
       </p>
-      <div className="edu-grid edu-grid-cols-2 edu-sm-grid-cols-3 edu-xl-grid-cols-6 edu-gap-3">
+      <div className="teacher-dashboard__grid--2">
         {tiles.map((t) => (
-          <div key={t.label} className={`note-card edu-p-3 edu-sm-p-4 ${t.alert ? "edu-border-l-4 edu-border-l-gold" : ""}`}>
-            <span className="edu-text-9px edu-sm-text-10px edu-font-mono edu-uppercase edu-tracking-wide edu-text-8a7c63">{t.label}</span>
-            <div className="edu-font-display edu-text-xl edu-sm-text-2xl edu-text-ink edu-leading-none edu-mt-1-cc2c9a">{t.value ?? 0}</div>
-            <p className="edu-text-9px edu-sm-text-10px edu-font-mono edu-text-b7a987 edu-leading-tight edu-mt-1-cc2c9a">{t.hint}</p>
+          <div key={t.label} className={`teacher-dashboard__block--5 note-card ${t.alert ? "teacher-dashboard__panel" : ""}`}>
+            <span className="teacher-dashboard__text--20 admin-muted-text">{t.label}</span>
+            <div className="teacher-dashboard__text--21">{t.value ?? 0}</div>
+            <p className="teacher-dashboard__text--22 admin-muted-text">{t.hint}</p>
           </div>
         ))}
       </div>
-      <div className="edu-grid edu-lg-grid-cols-2 edu-gap-3">
-        <div className="note-card edu-p-3 edu-sm-p-4">
-          <p className="edu-text-xs edu-font-semibold edu-text-ink edu-mb-2">Sĩ số lớp đông nhất <span className="edu-font-mono edu-font-normal edu-text-b7a987">(lớp chưa lưu trữ)</span></p>
+      <div className="teacher-dashboard__grid--3">
+        <div className="teacher-dashboard__block--5 note-card">
+          <p className="teacher-dashboard__text--23">Sĩ số lớp đông nhất <span className="teacher-dashboard__text--24 admin-muted-text">(lớp chưa lưu trữ)</span></p>
           {ov.classes.topBySize.length === 0 ? (
-            <p className="edu-text-xs edu-text-8a7c63">Chưa có lớp học nào.</p>
+            <p className="teacher-dashboard__text--25 admin-muted-text">Chưa có lớp học nào.</p>
           ) : (
-            <ul className="edu-space-y-1-5">
+            <ul className="teacher-dashboard__list">
               {ov.classes.topBySize.map((c) => (
-                <li key={c.code} className="edu-flex edu-items-center edu-gap-2 edu-text-xs">
-                  <span className="edu-w-24 edu-shrink-0 edu-truncate edu-font-semibold edu-text-ink-80">{c.name}</span>
-                  <span className="edu-flex-1 edu-h-2-5 edu-rounded-full edu-bg-ink-0-06 edu-overflow-hidden">
-                    <span className="edu-block edu-h-full edu-rounded-full edu-bg-teal-500" style={{ width: `${Math.round((c.studentCount / maxClass) * 100)}%` }} />
+                <li key={c.code} className="teacher-dashboard__list-item--2 admin-flex-row">
+                  <span className="teacher-dashboard__text--26 admin-muted-text">{c.name}</span>
+                  <span className="teacher-dashboard__badge--6 admin-flex-grow admin-bg-surface admin-accent-surface admin-pill">
+                    <span className="teacher-dashboard__badge--7 admin-bg-surface admin-accent-surface admin-pill" style={{ width: `${Math.round((c.studentCount / maxClass) * 100)}%` }} />
                   </span>
-                  <span className="edu-w-10 edu-shrink-0 edu-text-right edu-font-mono edu-text-8a7c63">{c.studentCount} em</span>
+                  <span className="teacher-dashboard__text--27 admin-muted-text">{c.studentCount} em</span>
                 </li>
               ))}
             </ul>
           )}
         </div>
-        <div className="note-card edu-p-3 edu-sm-p-4">
-          <p className="edu-text-xs edu-font-semibold edu-text-ink edu-mb-2">
-            Tài khoản mới 14 ngày, mọi vai trò <span className="edu-font-mono edu-font-normal edu-text-b7a987">(+{ov.users.newLast30Days} trong 30 ngày)</span>
+        <div className="teacher-dashboard__block--5 note-card">
+          <p className="teacher-dashboard__text--23">
+            Tài khoản mới 14 ngày, mọi vai trò <span className="teacher-dashboard__text--24 admin-muted-text">(+{ov.users.newLast30Days} trong 30 ngày)</span>
           </p>
-          <div className="edu-flex edu-items-end edu-gap-1 edu-h-16">
+          <div className="teacher-dashboard__layout--16 admin-flex-row">
             {ov.signups14d.map((d) => (
-              <div key={d.date} className="edu-flex-1 edu-flex edu-flex-col edu-items-center edu-justify-end edu-gap-1 edu-h-full" title={`${d.label}: ${d.count} tài khoản`}>
-                <span className="edu-text-9px edu-font-mono edu-text-8a7c63">{d.count || ""}</span>
+              <div key={d.date} className="teacher-dashboard__layout--17 admin-flex-row admin-flex-grow" title={`${d.label}: ${d.count} tài khoản`}>
+                <span className="teacher-dashboard__text--28 admin-muted-text">{d.count || ""}</span>
                 <span
-                  className={`edu-w-full edu-rounded-t ${d.count ? "edu-bg-gold" : "edu-bg-ink-0-06"}`}
+                  className={`teacher-dashboard__text--29 ${d.count ? "teacher-dashboard__text--30 admin-bg-surface admin-accent-surface" : "teacher-dashboard__text--31 admin-bg-surface admin-accent-surface"}`}
                   style={{ height: `${Math.max(6, Math.round((d.count / maxSignup) * 70))}%` }}
                 />
               </div>
             ))}
           </div>
-          <div className="edu-flex edu-gap-1 edu-mt-1-cc2c9a">
+          <div className="teacher-dashboard__layout--18 admin-flex-row">
             {ov.signups14d.map((d, i) => (
-              <span key={d.date} className="edu-flex-1 edu-text-center edu-text-8px edu-font-mono edu-text-b7a987">
+              <span key={d.date} className="teacher-dashboard__text--32 admin-muted-text admin-flex-grow">
                 {i % 2 === 0 ? d.label : ""}
               </span>
             ))}
@@ -459,29 +459,29 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
   const accuracySubjects = s.subjects.accuracies.map((v) => (v === null ? null : v));
 
   return (
-    <div className="edu-space-y-4 edu-sm-space-y-5">
+    <div className="teacher-dashboard__block--6">
       {/* Dải chỉ số chính */}
-      <div className="edu-grid edu-grid-cols-2 edu-sm-grid-cols-3 edu-xl-grid-cols-6 edu-gap-3">
+      <div className="teacher-dashboard__grid--2">
         {(stats.kpis || []).map((kpi) => <KpiCard key={kpi.key} kpi={kpi} />)}
       </div>
 
       {stats.meta?.warnings?.length > 0 && (
-        <div className="note-card edu-p-3 edu-sm-p-4 edu-border-l-4 edu-border-l-gold edu-bg-gold-5">
-          <p className="edu-text-11px edu-sm-text-xs edu-font-semibold edu-text-b07d10 edu-mb-1">
-            <TriangleAlert className="edu-w-3-5 edu-h-3-5 edu-inline edu-mr-1" /> Lưu ý về nguồn số liệu
+        <div className="teacher-dashboard__panel--2 admin-bg-surface admin-accent-surface note-card">
+          <p className="teacher-dashboard__text--33">
+            <TriangleAlert className="teacher-dashboard__triangle-alert" /> Lưu ý về nguồn số liệu
           </p>
-          <ul className="edu-space-y-0-5 edu-text-10px edu-sm-text-11px edu-font-mono edu-text-8a7c63 edu-leading-relaxed edu-list-disc edu-pl-4">
+          <ul className="teacher-dashboard__list--2 admin-muted-text">
             {stats.meta.warnings.map((w) => <li key={w}>{w}</li>)}
           </ul>
         </div>
       )}
 
       {/* Xu hướng + cơ cấu thư viện */}
-      <div className="edu-grid edu-lg-grid-cols-3 edu-gap-4 edu-sm-gap-5">
+      <div className="teacher-dashboard__grid--4">
         <ChartCard
-          className="edu-lg-col-span-2"
+          className="teacher-dashboard__chart-card"
           title="Nhịp chơi của lớp"
-          icon={<Activity className="edu-w-5 edu-h-5" />}
+          icon={<Activity className="teacher-dashboard__chart-card--2" />}
           actions={<RangePicker days={days} onChange={onDays} />}
           footer={<ChartLegend items={[
             { label: "Sự kiện chơi", value: s.plays.reduce((a, b) => a + b, 0), color: seriesColor(0) },
@@ -503,7 +503,7 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
 
         <ChartCard
           title="Thư viện trò chơi"
-          icon={<ChartPie className="edu-w-5 edu-h-5" />}
+          icon={<ChartPie className="teacher-dashboard__chart-card--2" />}
           footer={<ChartLegend items={statusSlices.map((x, i) => ({ label: x.name, value: x.value, color: seriesColor(i) }))} />}
           caption={`${stats.totals.games} trò chơi trong kho quản trị (không gồm game offline có sẵn) · ${stats.totals.published || 0} đã xuất bản · ${stats.totals.students} học sinh · ${stats.totals.players} bạn có ván đã chấm.`}
         >
@@ -519,10 +519,10 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
       </div>
 
       {/* Loại hoạt động + trò chơi hot */}
-      <div className="edu-grid edu-lg-grid-cols-2 edu-gap-4 edu-sm-gap-5">
+      <div className="teacher-dashboard__grid--5">
         <ChartCard
           title="Hoạt động theo loại"
-          icon={<Layers className="edu-w-5 edu-h-5" />}
+          icon={<Layers className="teacher-dashboard__chart-card--2" />}
           footer={<ChartLegend items={eventSeries.map((e, i) => ({ label: e.name, value: e.values.reduce((a, b) => a + b, 0), color: seriesColor(i) }))} />}
           caption={`Cột chồng cho ${eventSeries.length} loại sự kiện hay xảy ra nhất trong ${windowNote} · rê chuột vào từng đoạn để xem số của ngày đó.`}
         >
@@ -539,7 +539,7 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
 
         <ChartCard
           title="Trò chơi nhiều ván đã chấm nhất"
-          icon={<Gamepad2 className="edu-w-5 edu-h-5" />}
+          icon={<Gamepad2 className="teacher-dashboard__chart-card--2" />}
           footer={<TopGameActions games={stats.topGames} onResults={onResults} onLive={onLive} />}
           caption="Toàn thời gian · chỉ ván đã được máy chủ chấm, khớp thẻ game ở Kho trò chơi."
         >
@@ -556,10 +556,10 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
       </div>
 
       {/* Môn học + chất lượng */}
-      <div className="edu-grid edu-lg-grid-cols-2 edu-gap-4 edu-sm-gap-5">
+      <div className="teacher-dashboard__grid--5">
         <ChartCard
           title="Thư viện theo môn"
-          icon={<BookOpen className="edu-w-5 edu-h-5" />}
+          icon={<BookOpen className="teacher-dashboard__chart-card--2" />}
           footer={<ChartLegend items={[{ label: "Tổng trò chơi" }, { label: "Đã xuất bản" }]} />}
           caption="Mỗi môn hai cột: tổng số và số đã xuất bản."
         >
@@ -578,7 +578,7 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
 
         <ChartCard
           title="Độ chính xác theo môn"
-          icon={<Target className="edu-w-5 edu-h-5" />}
+          icon={<Target className="teacher-dashboard__chart-card--2" />}
           caption="TB độ chính xác từng ván đã chấm khớp được với trò chơi trong kho; môn trống cột là chưa có dữ liệu. Khác tỷ lệ câu đúng chung ở Phân tích AI."
         >
           <BarsChart
@@ -594,10 +594,10 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
       </div>
 
       {/* Chất lượng phân bố + nhịp tuần */}
-      <div className="edu-grid edu-lg-grid-cols-2 edu-gap-4 edu-sm-gap-5">
+      <div className="teacher-dashboard__grid--5">
         <ChartCard
           title="Phân bố độ chính xác"
-          icon={<IconChart className="edu-w-5 edu-h-5" />}
+          icon={<IconChart className="teacher-dashboard__chart-card--2" />}
           caption={`${stats.meta?.sources?.results ?? 0} ván đã chấm toàn thời gian · cột dồn về phía phải nghĩa là lớp làm chắc bài hơn.`}
         >
           <BarsChart
@@ -612,7 +612,7 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
 
         <ChartCard
           title="Ngày nào lớp năng nổ"
-          icon={<CalendarCheck className="edu-w-5 edu-h-5" />}
+          icon={<CalendarCheck className="teacher-dashboard__chart-card--2" />}
           caption={`Trung bình sự kiện chơi mỗi thứ trong ${windowNote}.`}
         >
           <BarsChart
@@ -630,7 +630,7 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
       {s.assignments.labels.length > 0 && (
         <ChartCard
           title="Tiến độ giao đề"
-          icon={<Ticket className="edu-w-5 edu-h-5" />}
+          icon={<Ticket className="teacher-dashboard__chart-card--2" />}
           footer={<ChartLegend items={[{ label: "Đã nộp" }, { label: "Đã chấm" }]} />}
           caption="6 giao đề gần đây nhất · đã nộp = SUBMITTED, đã chấm = bài đã nộp có điểm (kể cả 0); điểm TB trong tooltip."
         >
@@ -652,20 +652,20 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
 }
 
 function TopPlayers({ data }) {
-  const medals = [<Medal className="edu-w-5 edu-h-5 edu-text-amber-400" />, <Medal className="edu-w-5 edu-h-5 edu-text-gray-400" />, <Medal className="edu-w-5 edu-h-5 edu-text-orange-400" />];
+  const medals = [<Medal className="teacher-dashboard__medal" />, <Medal className="teacher-dashboard__medal--2" />, <Medal className="teacher-dashboard__medal--3" />];
   return (
-    <section className="note-card edu-p-4 edu-sm-p-5">
-      <h2 className="edu-font-display edu-text-lg edu-sm-text-xl edu-text-ink edu-mb-4 edu-sm-mb-5"><Trophy className="edu-w-5 edu-h-5 edu-inline edu-mr-2 edu-text-amber-500" /> Học sinh xuất sắc <span className="edu-text-11px edu-font-mono edu-font-normal edu-text-b7a987">theo ván đã chấm, toàn thời gian</span></h2>
+    <section className="teacher-dashboard__section--4 note-card">
+      <h2 className="teacher-dashboard__section-title--3"><Trophy className="teacher-dashboard__trophy" /> Học sinh xuất sắc <span className="teacher-dashboard__text--34 admin-muted-text">theo ván đã chấm, toàn thời gian</span></h2>
       {!data || data.length === 0 ? (
-        <p className="edu-text-sm edu-text-8a7c63">Chưa có ván đã chấm nào để xếp hạng.</p>
+        <p className="teacher-dashboard__text--4 admin-muted-text">Chưa có ván đã chấm nào để xếp hạng.</p>
       ) : (
-        <div className="edu-space-y-2">
+        <div className="teacher-dashboard__block--7">
           {data.map((p, i) => (
-            <div key={`${p.name}-${i}`} className="edu-flex edu-items-center edu-gap-2 edu-sm-gap-3 edu-p-2 edu-rounded-xl edu-hover-bg-ink-5 edu-transition">
-              <span className="edu-text-lg edu-sm-text-xl edu-w-6 edu-sm-w-8 edu-text-center edu-shrink-0">{medals[i] || `${i + 1}.`}</span>
-              <span className="edu-flex-1 edu-min-w-0-179d12 edu-text-sm edu-sm-text-base edu-font-body edu-text-ink edu-truncate">{p.name}</span>
-              <span className="edu-text-10px edu-sm-text-xs edu-text-8a7c63 edu-font-mono edu-whitespace-nowrap">{p.games} trận · {p.accuracy}%</span>
-              <span className="edu-font-display edu-text-ink edu-font-bold edu-text-sm edu-sm-text-base">{p.score}</span>
+            <div key={`${p.name}-${i}`} className="teacher-dashboard__layout--19 admin-flex-row">
+              <span className="teacher-dashboard__text--35">{medals[i] || `${i + 1}.`}</span>
+              <span className="teacher-dashboard__text--36 admin-flex-grow admin-min-width-zero">{p.name}</span>
+              <span className="teacher-dashboard__text--37 admin-muted-text">{p.games} trận · {p.accuracy}%</span>
+              <span className="teacher-dashboard__text--38">{p.score}</span>
             </div>
           ))}
         </div>
@@ -682,14 +682,14 @@ function TopGameActions({ games, onResults, onLive }) {
   const list = (games || []).filter((g) => g.playedCount > 0).slice(0, 3);
   if (list.length === 0) return null;
   return (
-    <div className="edu-mt-1-cc2c9a edu-space-y-1-5">
+    <div className="teacher-dashboard__block--8">
       {list.map((g) => (
-        <div key={g.id} className="edu-flex edu-items-center edu-gap-2 edu-text-xs edu-sm-text-sm">
-          <span className="edu-flex-1 edu-min-w-0-179d12 edu-font-body edu-text-ink edu-truncate">{g.name}</span>
-          <span className="edu-font-mono edu-text-10px edu-sm-text-xs edu-text-8a7c63 edu-shrink-0">{g.playedCount} ván đã chấm</span>
-          <button onClick={() => onResults(g.id)} className="edu-text-ticket edu-font-semibold edu-hover-underline edu-shrink-0">Kết quả</button>
+        <div key={g.id} className="teacher-dashboard__layout--20 admin-flex-row">
+          <span className="teacher-dashboard__text--39 admin-flex-grow admin-min-width-zero">{g.name}</span>
+          <span className="teacher-dashboard__text--40 admin-muted-text">{g.playedCount} ván đã chấm</span>
+          <button onClick={() => onResults(g.id)} className="teacher-dashboard__button--8">Kết quả</button>
           {g.status === "published" && (
-            <button onClick={() => onLive(g)} className="edu-text-teal edu-font-semibold edu-hover-underline edu-shrink-0">Phát <IconCast className="edu-w-3 edu-h-3 edu-inline edu-ml-0-5" /></button>
+            <button onClick={() => onLive(g)} className="teacher-dashboard__button--9">Phát <IconCast className="teacher-dashboard__icon-cast--2" /></button>
           )}
         </div>
       ))}
@@ -703,30 +703,30 @@ function TopGameActions({ games, onResults, onLive }) {
 function DashboardAlerts({ alerts }) {
   if (alerts === null) {
     return (
-      <section className="note-card edu-p-4">
-        <h3 className="edu-font-display edu-text-base edu-text-ink"><TriangleAlert className="edu-w-4 edu-h-4 edu-inline edu-mr-1-5 edu-text-amber-500" /> Cảnh báo</h3>
-        <p className="edu-mt-2-2c9310 edu-text-sm edu-text-8a7c63 edu-animate-pulse">Đang kiểm tra lớp học…</p>
+      <section className="teacher-dashboard__section--5 note-card">
+        <h3 className="teacher-dashboard__subsection-title--2"><TriangleAlert className="teacher-dashboard__triangle-alert--2" /> Cảnh báo</h3>
+        <p className="teacher-dashboard__text--41 admin-muted-text">Đang kiểm tra lớp học…</p>
       </section>
     );
   }
   if (alerts === false) return null;
   const groups = [
     {
-      key: 'inactive', icon: Clock, tone: "edu-text-amber-600 edu-bg-amber-50",
+      key: 'inactive', icon: Clock, tone: "teacher-dashboard__tone admin-bg-surface admin-accent-surface",
       title: 'Lâu không hoạt động',
       items: alerts.inactiveStudents || [],
       line: (s) => `${s.name}${s.className ? ` · ${s.className}` : ''} — ${s.inactiveDays == null ? 'chưa hoạt động lần nào' : `${s.inactiveDays} ngày`}`,
       go: () => navigate('/dashboard/student-alerts'),
     },
     {
-      key: 'due', icon: CalendarCheck, tone: "edu-text-red-600 edu-bg-red-50",
+      key: 'due', icon: CalendarCheck, tone: "teacher-dashboard__tone--2 admin-bg-surface admin-accent-surface",
       title: 'Bài sắp hết hạn (48h)',
       items: alerts.dueSoonAssignments || [],
       line: (a) => `${a.title} — còn ${a.missingCount}/${a.totalStudents} em chưa nộp`,
       go: (a) => navigate(`/dashboard/assignments/${a.id}`),
     },
     {
-      key: 'low', icon: TrendingUp, tone: "edu-text-violet-600 edu-bg-violet-50",
+      key: 'low', icon: TrendingUp, tone: "teacher-dashboard__tone--3 admin-bg-surface admin-accent-surface",
       title: 'Điểm thấp liên tục',
       items: alerts.lowScoreStudents || [],
       line: (s) => `${s.name}${s.className ? ` · ${s.className}` : ''} — ${s.recentScores.join(', ')} điểm`,
@@ -735,28 +735,28 @@ function DashboardAlerts({ alerts }) {
   ].filter((g) => g.items.length > 0);
   const total = groups.reduce((n, g) => n + g.items.length, 0);
   return (
-    <section className="note-card edu-p-4 edu-space-y-3">
-      <div className="edu-flex edu-items-center edu-justify-between">
-        <h3 className="edu-font-display edu-text-base edu-text-ink">
-          <TriangleAlert className="edu-w-4 edu-h-4 edu-inline edu-mr-1-5 edu-text-amber-500" /> Cảnh báo
+    <section className="teacher-dashboard__section note-card">
+      <div className="teacher-dashboard__layout--9 admin-flex-row">
+        <h3 className="teacher-dashboard__subsection-title--2">
+          <TriangleAlert className="teacher-dashboard__triangle-alert--2" /> Cảnh báo
         </h3>
         {total > 0 && (
-          <span className="edu-text-10px edu-font-mono edu-font-semibold edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-amber-100 edu-text-amber-700">{total}</span>
+          <span className="teacher-dashboard__badge--8 admin-bg-surface admin-accent-surface admin-pill">{total}</span>
         )}
       </div>
       {total === 0 ? (
-        <p className="edu-text-sm edu-text-emerald-600 edu-font-semibold">✅ Lớp học ổn định — không có cảnh báo nào.</p>
+        <p className="teacher-dashboard__text--42">✅ Lớp học ổn định — không có cảnh báo nào.</p>
       ) : groups.map((g) => (
         <div key={g.key}>
-          <h4 className="edu-text-10px edu-font-mono edu-uppercase edu-tracking-wider edu-text-8a7c63 edu-mb-1-5">
-            <g.icon className="edu-w-3 edu-h-3 edu-inline edu-mr-1" /> {g.title} ({g.items.length})
+          <h4 className="teacher-dashboard__heading--2 admin-muted-text">
+            <g.icon className="teacher-dashboard__block--9" /> {g.title} ({g.items.length})
           </h4>
-          <ul className="edu-space-y-1-5">
+          <ul className="teacher-dashboard__list">
             {g.items.slice(0, 4).map((item, i) => (
               <li key={item.id || i}>
                 <button
                   onClick={() => g.go(item)}
-                  className={`edu-w-full edu-rounded-xl edu-px-3 edu-py-2 edu-text-left edu-text-13px edu-font-semibold edu-hover-brightness-95 edu-transition ${g.tone}`}
+                  className={`teacher-dashboard__button--10 ${g.tone}`}
                 >
                   {g.line(item)}
                 </button>
@@ -764,7 +764,7 @@ function DashboardAlerts({ alerts }) {
             ))}
           </ul>
           {g.items.length > 4 && (
-            <p className="edu-text-10px edu-font-mono edu-text-b7a987 edu-mt-1-cc2c9a">+{g.items.length - 4} mục khác</p>
+            <p className="teacher-dashboard__text--43 admin-muted-text">+{g.items.length - 4} mục khác</p>
           )}
         </div>
       ))}

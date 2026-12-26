@@ -393,7 +393,7 @@ export default function StudentApp({ initialGame, coopSession, onExit, toast, us
         // giờ đã qua endpoint có trần/ngày nên không thể spam.
         const amount = coinReward > 0 ? coinReward : (sessionResult.score || 0);
         await gamePlayService.rewardCoins(amount);
-        await gameProgressService.incrementPlay(game.code);
+        await gameProgressService.incrementPlay(game._id || game.id || game.code);
       } catch (e) {
         console.error("[Coin] Failed to save coin reward:", e);
       }

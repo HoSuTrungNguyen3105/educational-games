@@ -172,7 +172,7 @@ export default function StudioEditor({ lessonId, showToast }) {
   };
 
   if (ed.loading) {
-    return <div className="edu-p-12 edu-flex edu-items-center edu-justify-center"><Loader label="Đang tải bài học..." /></div>;
+    return <div className="studio-editor__layout admin-flex-row"><Loader label="Đang tải bài học..." /></div>;
   }
   if (ed.loadError || !ed.doc) {
     return <ErrorState subtitle={ed.loadError || "Không tải được bài học"} onRetry={() => window.location.reload()} />;
@@ -187,57 +187,57 @@ export default function StudioEditor({ lessonId, showToast }) {
   return (
     <div className="studio-editor">
       {/* ── Header (§5.1) ─────────────────────────────────────────── */}
-      <header className="studio-header edu-shrink-0 edu-flex edu-items-center edu-gap-2 edu-px-3 edu-min-h-52px edu-py-1-5 edu-border-b edu-border-e7d9be edu-bg-white edu-flex-wrap">
+      <header className="studio-editor__header admin-flex-row admin-bg-surface studio-header">
         <button type="button" onClick={goBack}
-          className="edu-inline-flex edu-items-center edu-gap-1-5 edu-px-2-5 edu-py-2 edu-rounded-10px edu-text-13px edu-font-semibold edu-text-ink edu-hover-bg-f4f8ff">
-          <ArrowLeft className="edu-w-4 edu-h-4" /> Danh sách
+          className="studio-editor__button">
+          <ArrowLeft className="studio-editor__arrow-left" /> Danh sách
         </button>
-        <span className="studio-header-brand edu-hidden edu-xl-inline-flex edu-items-center edu-gap-1-5 edu-font-display edu-font-bold edu-text-ink">
-          <Sparkles className="edu-w-4-5 edu-h-4-5" style={{ color: "#8B5CF6" }} /> Tạo bài học
+        <span className="studio-editor__text studio-header-brand">
+          <Sparkles className="studio-editor__sparkles" style={{ color: "#8B5CF6" }} /> Tạo bài học
         </span>
         <input
           value={ed.doc.title}
           onChange={(e) => ed.setMeta({ title: e.target.value }, true)}
           onBlur={() => ed.endTransient()}
           placeholder="Tên bài học…"
-          className="edu-flex-1 edu-min-w-160px edu-max-w-420px edu-font-display edu-font-bold edu-text-15px edu-text-ink edu-bg-transparent edu-border-b edu-border-transparent edu-hover-border-e7d9be edu-focus-border-2f6fed edu-outline-none edu-px-1 edu-py-1"
+          className="studio-editor__field admin-flex-grow admin-bg-surface"
         />
-        <span className={`edu-rounded-full edu-px-2-5 edu-py-1 edu-text-11-5px edu-font-bold edu-text-white ${ed.status === "published" ? "" : ""}`}
+        <span className={`studio-editor__text--2 admin-white-text admin-pill ${ed.status === "published" ? "" : ""}`}
           style={{ background: ed.status === "published" ? "#1B998B" : "#8A7C63" }}>
           {ed.status === "published" ? "Đã xuất bản" : "Nháp"}
         </span>
-        <span className="edu-text-12px edu-font-medium"
+        <span className="studio-editor__text--3"
           style={{ color: ed.saveState === "error" ? "#D64545" : ed.saveState === "dirty" || ed.saveState === "saving" ? "#B45309" : "#1B998B" }}>
           {saveLabel}
         </span>
-        <div className="edu-flex edu-items-center edu-gap-1 edu-ml-auto">
+        <div className="studio-editor__layout--2 admin-flex-row">
           <button type="button" title="Hoàn tác (Ctrl+Z)" disabled={!ed.canUndo} onClick={ed.undo}
-            className="studio-header-undo edu-w-9 edu-h-9 edu-grid edu-place-items-center edu-rounded-10px edu-border edu-border-e7d9be edu-bg-white edu-text-ink edu-disabled-opacity-35 edu-hover-bg-f4f8ff">
-            <Undo2 className="edu-w-4 edu-h-4" />
+            className="studio-editor__button--2 admin-bg-surface studio-header-undo">
+            <Undo2 className="studio-editor__undo2" />
           </button>
           <button type="button" title="Làm lại (Ctrl+Shift+Z)" disabled={!ed.canRedo} onClick={ed.redo}
-            className="studio-header-redo edu-w-9 edu-h-9 edu-grid edu-place-items-center edu-rounded-10px edu-border edu-border-e7d9be edu-bg-white edu-text-ink edu-disabled-opacity-35 edu-hover-bg-f4f8ff">
-            <Redo2 className="edu-w-4 edu-h-4" />
+            className="studio-editor__button--2 admin-bg-surface studio-header-redo">
+            <Redo2 className="studio-editor__redo2" />
           </button>
           <button type="button" onClick={() => ed.save()} disabled={!ed.dirty || ed.saving}
-            className="studio-header-save edu-inline-flex edu-items-center edu-gap-1-5 edu-px-3-5 edu-py-2 edu-rounded-10px edu-border edu-border-e7d9be edu-bg-white edu-text-13px edu-font-semibold edu-text-ink edu-disabled-opacity-40 edu-hover-bg-f4f8ff">
-            <Save className="edu-w-4 edu-h-4" /> Lưu nháp
+            className="studio-editor__button--3 admin-bg-surface studio-header-save">
+            <Save className="studio-editor__save" /> Lưu nháp
           </button>
           <button type="button" onClick={() => setPreviewOpen(true)}
-            className="studio-header-preview edu-inline-flex edu-items-center edu-gap-1-5 edu-px-3-5 edu-py-2 edu-rounded-10px edu-text-13px edu-font-semibold edu-text-white"
+            className="studio-editor__button--4 admin-white-text studio-header-preview"
             style={{ background: "#8B5CF6" }}>
-            <Eye className="edu-w-4 edu-h-4" /> Xem trước
+            <Eye className="studio-editor__eye" /> Xem trước
           </button>
           {ed.status === "published" ? (
             <button type="button" onClick={handleUnpublish} disabled={publishing}
-              className="studio-header-publish edu-inline-flex edu-items-center edu-gap-1-5 edu-px-3-5 edu-py-2 edu-rounded-10px edu-border edu-border-e7d9be edu-bg-white edu-text-13px edu-font-semibold edu-text-b45309 edu-disabled-opacity-40">
-              <Undo className="edu-w-4 edu-h-4" /> Gỡ xuất bản
+              className="studio-editor__button--5 admin-bg-surface studio-header-publish">
+              <Undo className="studio-editor__undo" /> Gỡ xuất bản
             </button>
           ) : (
             <button type="button" onClick={handlePublish} disabled={publishing}
-              className="studio-header-publish edu-inline-flex edu-items-center edu-gap-1-5 edu-px-3-5 edu-py-2 edu-rounded-10px edu-text-13px edu-font-semibold edu-text-white edu-disabled-opacity-50"
+              className="studio-editor__button--6 admin-white-text studio-header-publish"
               style={{ background: "#1B998B" }}>
-              <Globe className="edu-w-4 edu-h-4" /> {publishing ? "Đang xử lý…" : "Xuất bản"}
+              <Globe className="studio-editor__globe" /> {publishing ? "Đang xử lý…" : "Xuất bản"}
             </button>
           )}
         </div>
@@ -245,37 +245,37 @@ export default function StudioEditor({ lessonId, showToast }) {
 
       {/* ── Thông báo trong trang (thay toast toàn cục) ───────────── */}
       {(notice || (ed.restoredDraft && !hideRestored) || ed.saveError) && (
-        <div className="edu-shrink-0 edu-px-3 edu-pt-2 edu-space-y-1-5">
+        <div className="studio-editor__block">
           {notice && (
-            <div className="edu-flex edu-items-center edu-gap-2 edu-rounded-10px edu-px-3 edu-py-2 edu-text-13px edu-font-medium"
+            <div className="studio-editor__layout--3 admin-flex-row"
               style={{
                 background: notice.tone === "success" ? "#DBF1EE" : "#FDECEC",
                 color: notice.tone === "success" ? "#0C5B52" : "#7A1F1F",
               }}>
-              {notice.tone === "success" ? <CircleCheck className="edu-w-4 edu-h-4 edu-shrink-0" /> : <CircleAlert className="edu-w-4 edu-h-4 edu-shrink-0" />}
-              <span className="edu-flex-1">{notice.text}</span>
-              <button type="button" onClick={() => setNotice(null)} className="edu-font-bold edu-px-1">×</button>
+              {notice.tone === "success" ? <CircleCheck className="studio-editor__circle-check" /> : <CircleAlert className="studio-editor__circle-alert" />}
+              <span className="studio-editor__text--4 admin-flex-grow">{notice.text}</span>
+              <button type="button" onClick={() => setNotice(null)} className="studio-editor__button--7">×</button>
             </div>
           )}
           {ed.saveError && (
-            <div className="edu-flex edu-items-center edu-gap-2 edu-rounded-10px edu-px-3 edu-py-2 edu-text-13px edu-font-medium" style={{ background: "#FDECEC", color: "#7A1F1F" }}>
-              <CircleAlert className="edu-w-4 edu-h-4 edu-shrink-0" />
-              <span className="edu-flex-1">Lưu thất bại: {ed.saveError}</span>
-              <button type="button" onClick={() => ed.save()} className="edu-font-bold edu-underline">Thử lưu lại</button>
+            <div className="studio-editor__layout--3 admin-flex-row" style={{ background: "#FDECEC", color: "#7A1F1F" }}>
+              <CircleAlert className="studio-editor__circle-alert" />
+              <span className="studio-editor__text--4 admin-flex-grow">Lưu thất bại: {ed.saveError}</span>
+              <button type="button" onClick={() => ed.save()} className="studio-editor__button--8">Thử lưu lại</button>
             </div>
           )}
           {ed.restoredDraft && !hideRestored && (
-            <div className="edu-flex edu-items-center edu-gap-2 edu-rounded-10px edu-px-3 edu-py-2 edu-text-13px edu-font-medium" style={{ background: "#FFF3C4", color: "#5B4A12" }}>
-              <CircleAlert className="edu-w-4 edu-h-4 edu-shrink-0" />
-              <span className="edu-flex-1">Đã khôi phục bản chưa lưu từ lần soạn trước trong trình duyệt này.</span>
-              <button type="button" onClick={() => setHideRestored(true)} className="edu-font-bold edu-px-1">×</button>
+            <div className="studio-editor__layout--3 admin-flex-row" style={{ background: "#FFF3C4", color: "#5B4A12" }}>
+              <CircleAlert className="studio-editor__circle-alert" />
+              <span className="studio-editor__text--4 admin-flex-grow">Đã khôi phục bản chưa lưu từ lần soạn trước trong trình duyệt này.</span>
+              <button type="button" onClick={() => setHideRestored(true)} className="studio-editor__button--7">×</button>
             </div>
           )}
         </div>
       )}
 
       {/* ── Thân editor: thư viện | canvas | thuộc tính ───────────── */}
-      <div className="studio-body edu-flex edu-flex-1 edu-min-h-0">
+      <div className="studio-editor__layout--4 admin-flex-row admin-flex-grow studio-body">
         <EditorLibrary
           ed={ed}
           games={games} gamesLoading={gamesLoading} gamesError={gamesError}
@@ -284,7 +284,7 @@ export default function StudioEditor({ lessonId, showToast }) {
           onPickBackground={() => setPicker({ open: true, targetId: "__background__" })}
           showToast={showToast}
         />
-        <div className="edu-flex-1 edu-flex edu-flex-col edu-min-w-0-179d12 edu-min-h-0">
+        <div className="studio-editor__layout--5 admin-flex-row admin-flex-grow admin-min-width-zero">
           <div className="studio-canvas-scroll">
             <div className="studio-canvas-frame" style={{ maxWidth: 1120, margin: "0 auto" }}>
               <LessonCanvas
@@ -301,14 +301,14 @@ export default function StudioEditor({ lessonId, showToast }) {
             </div>
           </div>
           {/* Thanh trạng thái (§5.7) */}
-          <div className="studio-statusbar edu-shrink-0 edu-flex edu-items-center edu-gap-3 edu-px-3 edu-h-8 edu-border-t edu-border-e7d9be edu-bg-white edu-text-12px edu-text-8a7c63 edu-font-medium edu-overflow-hidden edu-whitespace-nowrap">
+          <div className="studio-editor__layout--6 admin-muted-text admin-flex-row admin-bg-surface studio-statusbar">
             <span>Canvas 1280 × 720</span>
             <span>Trang {(ed.pages.findIndex((p) => p.id === ed.currentPage?.id) + 1) || 1}/{ed.pages.length}</span>
             <span>{pageElements} phần tử ở trang này</span>
-            <span className="edu-truncate">
+            <span className="studio-editor__text--5">
               {ed.selectedElement ? `Đang chọn: ${TYPE_LABELS[ed.selectedElement.type] || ed.selectedElement.type}` : "Chưa chọn phần tử"}
             </span>
-            <span className="edu-ml-auto">{saveLabel}</span>
+            <span className="studio-editor__text--6">{saveLabel}</span>
           </div>
         </div>
         <PropsPanel
@@ -402,25 +402,25 @@ export default function StudioEditor({ lessonId, showToast }) {
       {/* ── Lỗi xuất bản (§15): bấm vào lỗi → nhảy tới phần tử ────── */}
       {publishErrors && (
         <Modal onClose={() => setPublishErrors(null)} wide>
-          <h3 className="edu-font-display edu-text-lg edu-text-ink edu-mb-1">Chưa thể xuất bản</h3>
-          <p className="edu-text-sm edu-text-8a7c63 edu-mb-3">
+          <h3 className="studio-editor__subsection-title">Chưa thể xuất bản</h3>
+          <p className="studio-editor__text--7 admin-muted-text">
             Còn {publishErrors.length} vấn đề cần sửa. Bấm vào từng dòng để nhảy tới đúng trang và phần tử.
           </p>
-          <div className="edu-space-y-1-5 edu-max-h-50vh edu-overflow-auto">
+          <div className="studio-editor__block--2">
             {publishErrors.map((err, i) => (
               <button key={i} type="button" onClick={() => gotoPublishError(err)}
-                className="edu-w-full edu-text-left edu-px-3 edu-py-2-5 edu-rounded-10px edu-border edu-border-f2c1c1 edu-bg-fff7f7 edu-hover-bg-fdecec edu-transition">
-                <span className="edu-block edu-text-13px edu-font-semibold edu-text-7a1f1f">
+                className="studio-editor__button--9 admin-bg-surface">
+                <span className="studio-editor__text--8">
                   {typeof err.pageIndex === "number" ? `Trang ${err.pageIndex + 1}` : "Thông tin bài học"}
                   {err.field ? ` · ${err.field}` : ""}
                 </span>
-                <span className="edu-block edu-text-13-5px edu-text-ink">{err.message}</span>
+                <span className="studio-editor__text--9">{err.message}</span>
               </button>
             ))}
           </div>
-          <div className="edu-mt-4 edu-flex edu-justify-end">
+          <div className="studio-editor__layout--7 admin-flex-row">
             <button type="button" onClick={() => setPublishErrors(null)}
-              className="edu-px-4 edu-py-2 edu-rounded-full edu-text-sm edu-font-semibold edu-bg-ink edu-text-paper">Đã hiểu</button>
+              className="studio-editor__button--10 admin-ink-surface admin-bg-surface admin-accent-surface admin-pill">Đã hiểu</button>
           </div>
         </Modal>
       )}

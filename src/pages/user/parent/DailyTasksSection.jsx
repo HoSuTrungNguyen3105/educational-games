@@ -11,52 +11,52 @@ export default function DailyTasksSection({ child }) {
   return (
     <SectionState loading={loading} error={error} onRetry={reload}>
       {data && (
-        <div className="edu-space-y-4">
+        <div className="daily-tasks-section__block">
           <div>
-            <h1 className="edu-text-xl edu-font-bold edu-text-1e293b">Nhiệm vụ ngày của {child.name}</h1>
-            <p className="edu-text-sm edu-text-64748b edu-mt-0-5-f8e47d">
+            <h1 className="daily-tasks-section__title">Nhiệm vụ ngày của {child.name}</h1>
+            <p className="daily-tasks-section__text">
               Hôm nay con đã hoàn thành {data.completedCount}/{data.totalCount} nhiệm vụ.
             </p>
           </div>
           {data.tasks.length === 0 && (
             <EmptyState
-              icon={<ListChecks className="edu-w-10 edu-h-10 edu-text-3b82f6" />}
+              icon={<ListChecks className="daily-tasks-section__empty-state" />}
               title="Chưa có nhiệm vụ ngày"
               subtitle="Hệ thống chưa mở nhiệm vụ ngày nào."
             />
           )}
-          <div className="edu-grid edu-md-grid-cols-2 edu-gap-3">
+          <div className="daily-tasks-section__grid">
             {data.tasks.map((t) => {
               const pct = t.target > 0 ? Math.min(100, Math.round((t.progress / t.target) * 100)) : 0;
               return (
-                <div key={t.id} className={`${cardCls} edu-p-4`}>
-                  <div className="edu-flex edu-items-start edu-gap-3">
-                    <span className="edu-text-2xl edu-leading-none" aria-hidden>{t.icon || "⭐"}</span>
-                    <div className="edu-flex-1 edu-min-w-0-179d12">
-                      <p className="edu-font-bold edu-text-sm edu-text-1e293b edu-leading-snug">{t.name}</p>
-                      {t.description && <p className="edu-text-xs edu-text-64748b edu-mt-0-5-f8e47d">{t.description}</p>}
-                      <p className="edu-text-11px edu-text-64748b edu-mt-1-cc2c9a">
+                <div key={t.id} className={`${cardCls} daily-tasks-section__block--2`}>
+                  <div className="daily-tasks-section__layout admin-flex-row">
+                    <span className="daily-tasks-section__text--2" aria-hidden>{t.icon || "⭐"}</span>
+                    <div className="daily-tasks-section__block--3 admin-flex-grow admin-min-width-zero">
+                      <p className="daily-tasks-section__text--3">{t.name}</p>
+                      {t.description && <p className="daily-tasks-section__text--4">{t.description}</p>}
+                      <p className="daily-tasks-section__text--5">
                         Thưởng {t.rewardCoin ? `${t.rewardCoin} xu` : ""}{t.rewardCoin && t.rewardXp ? " · " : ""}{t.rewardXp ? `${t.rewardXp} XP` : ""}
                       </p>
                     </div>
                     {t.claimed ? (
-                      <span className="edu-px-2-5 edu-py-1 edu-rounded-full edu-bg-emerald-100 edu-text-emerald-700 edu-text-11px edu-font-bold edu-shrink-0 edu-flex edu-items-center edu-gap-1">
-                        <Check className="edu-w-3 edu-h-3" /> Đã nhận thưởng
+                      <span className="daily-tasks-section__badge admin-flex-row admin-bg-surface admin-accent-surface admin-pill">
+                        <Check className="daily-tasks-section__check" /> Đã nhận thưởng
                       </span>
                     ) : t.completed ? (
-                      <span className="edu-px-2-5 edu-py-1 edu-rounded-full edu-bg-amber-100 edu-text-amber-700 edu-text-11px edu-font-bold edu-shrink-0">
+                      <span className="daily-tasks-section__badge--2 admin-bg-surface admin-accent-surface admin-pill">
                         Xong, chờ nhận thưởng
                       </span>
                     ) : null}
                   </div>
-                  <div className="edu-flex edu-items-center edu-gap-2-5 edu-mt-3">
-                    <div className="edu-flex-1 edu-h-2-5 edu-rounded-full edu-bg-slate-100 edu-overflow-hidden">
+                  <div className="daily-tasks-section__layout--2 admin-flex-row">
+                    <div className="daily-tasks-section__panel admin-flex-grow admin-bg-surface admin-pill">
                       <div
-                        className="edu-h-full edu-rounded-full edu-transition-all"
+                        className="daily-tasks-section__panel--2 admin-pill"
                         style={{ width: `${pct}%`, background: t.completed ? "#059669" : "#3B82F6" }}
                       />
                     </div>
-                    <span className="edu-text-xs edu-font-bold edu-text-1e293b edu-shrink-0">{t.progress}/{t.target}</span>
+                    <span className="daily-tasks-section__text--6">{t.progress}/{t.target}</span>
                   </div>
                 </div>
               );

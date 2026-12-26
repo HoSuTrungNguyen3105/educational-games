@@ -1,8 +1,6 @@
 import { Router } from "express";
-import { ObjectId } from "mongodb";
 import { optionalAuth } from "../middleware/auth.js";
 import { sendSuccess } from "../utils/response.js";
-import { getCollection } from "../db.js";
 import * as setupService from "../services/setupService.js";
 import * as notificationService from "../services/notificationService.js";
 import * as petService from "../services/petService.js";
@@ -55,12 +53,10 @@ router.get("/", optionalAuth, async (req, res, next) => {
 
     const sections = {
       templates: async () => {
-        const list = await setupService.listTemplates();
-        // Bản gọn cho trang chủ/danh mục/game: bỏ description + mốc thời
-        // gian + gamesCount (trang quản trị template vẫn gọi /templates
-        // riêng để lấy đủ). Giữ htmlUrl/fileName vì StudentApp mở game
-        // từ chính danh sách này qua cache dùng chung.
-        return list.map(({ description, createdAt, updatedAt, gamesCount, ...slim }) => slim);
+        // Bản gọn cho trang chủ/danh mục/game (projection ở Mongo, không
+        // đếm gamesCount). Giữ htmlUrl/fileName vì StudentApp mở game từ
+        // chính danh sách này qua cache dùng chung.
+        return setupService.listTemplatesSlim();
       },
       plantTypes: () => getAllPlantTypes(),
       // Game học tập đã xuất bản — gộp vào /home để trang chủ khỏi gọi
@@ -142,30 +138,7 @@ async function recentProgress(userId, role) {
     (p) => p.gameId !== gameProgressService.XP_LEDGER_GAME_ID
       && (canAccessAgeRestrictedContent(role) || !isAgeRestrictedGameId(p.gameId))
   );
-  const oids = [];
-  for (const id of [...new Set(list.map((p) => String(p.gameId || "")))]) {
-    if (!/^[0-9a-f]{24}$/i.test(id)) continue;
-    try {
-      oids.push(new ObjectId(id));
-    } catch { /* id không phải ObjectId hợp lệ → bỏ qua */ }
-  }
-  const docs = oids.length
-    ? await getCollection("games").find({ _id: { $in: oids } }).toArray()
-    : [];
-  const nameOf = {};
-  docs.forEach((d) => { nameOf[String(d._id).toLowerCase()] = d.name; });
-  return list.map((p) => ({
-    gameId: p.gameId,
-    name:
-      nameOf[String(p.gameId).toLowerCase()] ||
-      p.gameName ||
-      (/^[0-9a-f]{24}$/i.test(String(p.gameId || "")) ? "Trò chơi đã gỡ" : p.gameId),
-    progress: p.progress || 0,
-    level: p.level || 1,
-    experience: p.experience || 0,
-    gamesPlayed: p.gamesPlayed || 0,
-    lastPlayedAt: p.lastPlayedAt || p.updatedAt,
-  }));
+  return gameProgressService.mergeGameProgressForDisplay(list);
 }
 
 export default router;

@@ -181,12 +181,12 @@ export default function QuestionManagement({ showToast, bankDocs = [], bankSubje
         <ErrorState subtitle={error} onRetry={loadGames} />
       )}
 
-      <div className="note-card edu-p-4 edu-bg-paper2">
-        <label className="edu-text-xs edu-font-mono edu-uppercase edu-text-8a7c63">Chọn trò chơi</label>
+      <div className="question__panel admin-panel-surface admin-bg-surface note-card">
+        <label className="question__label admin-muted-text">Chọn trò chơi</label>
         <select
           value={selectedGame || ""}
           onChange={(e) => selectGame(e.target.value)}
-          className="edu-w-full edu-mt-1-cc2c9a edu-px-3 edu-py-2 edu-rounded-lg edu-border edu-border-ink-10 edu-bg-white edu-text-sm"
+          className="question__select admin-bg-surface"
         >
           <option value="">-- Chọn game --</option>
           {games?.map(g => {
@@ -214,19 +214,19 @@ export default function QuestionManagement({ showToast, bankDocs = [], bankSubje
           error={!questions ? error : null}
           onRetry={loadQuestions}
           emptyLabel={questions && questions.length === 0 ? (
-            <div className="edu-space-y-3 edu-py-2">
+            <div className="question__management-table">
               <p>
                 Game này chưa có câu hỏi nào. Học sinh mở game sẽ không có gì để chơi —
                 hãy thêm câu hỏi đầu tiên bằng một trong các cách:
               </p>
-              <div className="edu-flex edu-flex-wrap edu-justify-center edu-gap-2">
+              <div className="question__management-table--2 admin-flex-row">
                 <GhostButton onClick={() => setBankPickerOpen(true)}>Lấy từ ngân hàng câu hỏi</GhostButton>
               </div>
             </div>
           ) : "Chưa có câu hỏi nào."}
           extraActions={(
             <GhostButton onClick={() => setAiOpen(true)} disabled={!questions} title={questions ? 'Sinh câu hỏi trắc nghiệm bằng AI rồi thêm vào game này' : 'Đang tải câu hỏi của game…'}>
-              <Sparkles className="edu-w-4 edu-h-4 edu-mr-1 edu-inline-block edu-mt-0-5" /> Tạo câu hỏi bằng AI
+              <Sparkles className="question__management-table--3" /> Tạo câu hỏi bằng AI
             </GhostButton>
           )}
           onImport={() => setImportOpen(true)}
@@ -244,16 +244,16 @@ export default function QuestionManagement({ showToast, bankDocs = [], bankSubje
             />
           )}
           renderRow={(q, idx) => (
-            <tr key={q.id || idx} className="edu-border-b edu-border-ink-5 edu-last-border-0">
-              <td className="edu-px-4 edu-py-2 edu-text-sm edu-text-8a7c63">{idx + 1}</td>
-              <td className="edu-px-4 edu-py-2 edu-text-sm edu-max-w-xs edu-truncate">{q.content}</td>
-              <td className="edu-px-4 edu-py-2 edu-text-sm">
+            <tr key={q.id || idx} className="question__management-table--4">
+              <td className="question__management-table--5 admin-muted-text">{idx + 1}</td>
+              <td className="question__management-table--6">{q.content}</td>
+              <td className="question__management-table--7">
                 {q.options?.find(o => o.id === q.correctAnswer)?.content || "—"}
               </td>
-              <td className="edu-px-4 edu-py-2 edu-text-sm">{q.timeLimit}s</td>
-              <td className="edu-px-4 edu-py-2 edu-text-sm">{q.points}</td>
-              <td className="edu-px-4 edu-py-2">
-                <div className="edu-flex edu-items-center edu-justify-end edu-gap-1">
+              <td className="question__management-table--7">{q.timeLimit}s</td>
+              <td className="question__management-table--7">{q.points}</td>
+              <td className="question__management-table--8">
+                <div className="question__management-table--9 admin-flex-row">
                   <IconButton title="Chỉnh sửa" onClick={() => openEdit(q, idx)}><Pencil /></IconButton>
                   <IconButton title="Xóa" tone="danger" onClick={() => confirmRemove(q, idx)}><Trash2 /></IconButton>
                 </div>
@@ -265,36 +265,36 @@ export default function QuestionManagement({ showToast, bankDocs = [], bankSubje
 
       {modalOpen && (
         <Modal wide open={modalOpen} onClose={closeModal}>
-          <div className="edu-p-6 edu-space-y-4">
-            <h2 className="edu-font-display edu-text-lg edu-text-ink">{editingIdx !== null ? "Sửa câu hỏi" : "Thêm câu hỏi"}</h2>
+          <div className="question__block">
+            <h2 className="question__section-title">{editingIdx !== null ? "Sửa câu hỏi" : "Thêm câu hỏi"}</h2>
 
             <div>
-              <label className="edu-text-xs edu-font-mono edu-uppercase edu-text-8a7c63">Nội dung câu hỏi *</label>
+              <label className="question__label admin-muted-text">Nội dung câu hỏi *</label>
               <textarea
                 value={form.content}
                 onChange={(e) => { setForm(f => ({ ...f, content: e.target.value })); setError(null); }}
-                className="edu-w-full edu-mt-1-cc2c9a edu-px-3 edu-py-2 edu-rounded-lg edu-border edu-border-ink-10 edu-bg-white edu-text-sm"
+                className="question__textarea admin-bg-surface"
                 rows={2}
                 placeholder="Nhập nội dung câu hỏi..."
               />
             </div>
 
-            <div className="edu-space-y-2">
-              <label className="edu-text-xs edu-font-mono edu-uppercase edu-text-8a7c63">Đáp án ({form.options.length})</label>
+            <div className="question__block--2">
+              <label className="question__label admin-muted-text">Đáp án ({form.options.length})</label>
               {form.options.map((opt, i) => (
-                <div key={opt.id} className="edu-flex edu-items-center edu-gap-2">
+                <div key={opt.id} className="question__layout admin-flex-row">
                   <input
                     type="radio"
                     name="correctAnswer"
                     checked={form.correctAnswer === opt.id}
                     onChange={() => { setForm(f => ({ ...f, correctAnswer: opt.id })); setError(null); }}
-                    className="edu-accent-teal"
+                    className="question__field"
                     title="Đánh dấu là đáp án đúng"
                   />
                   <input
                     value={opt.content}
                     onChange={(e) => updateOption(i, "content", e.target.value)}
-                    className="edu-flex-1 edu-px-3 edu-py-1-5 edu-rounded-lg edu-border edu-border-ink-10 edu-bg-white edu-text-sm"
+                    className="question__field--2 admin-flex-grow admin-bg-surface"
                     placeholder={`Đáp án ${i + 1}`}
                   />
                   {form.options.length > 2 && (
@@ -302,31 +302,31 @@ export default function QuestionManagement({ showToast, bankDocs = [], bankSubje
                   )}
                 </div>
               ))}
-              <button onClick={addOption} className="edu-text-xs edu-text-teal edu-hover-underline">+ Thêm đáp án</button>
+              <button onClick={addOption} className="question__button">+ Thêm đáp án</button>
             </div>
 
-            <div className="edu-grid edu-grid-cols-2 edu-gap-4">
+            <div className="question__grid">
               <div>
-                <label className="edu-text-xs edu-font-mono edu-uppercase edu-text-8a7c63">Thời gian (giây)</label>
+                <label className="question__label admin-muted-text">Thời gian (giây)</label>
                 <input type="number" min={5} max={120}
                   value={form.timeLimit}
                   onChange={(e) => { setForm(f => ({ ...f, timeLimit: e.target.value })); setError(null); }}
-                  className="edu-w-full edu-mt-1-cc2c9a edu-px-3 edu-py-1-5 edu-rounded-lg edu-border edu-border-ink-10 edu-bg-white edu-text-sm"
+                  className="question__field--3 admin-bg-surface"
                 />
               </div>
               <div>
-                <label className="edu-text-xs edu-font-mono edu-uppercase edu-text-8a7c63">Điểm</label>
+                <label className="question__label admin-muted-text">Điểm</label>
                 <input type="number" min={10} max={500} step={10}
                   value={form.points}
                   onChange={(e) => { setForm(f => ({ ...f, points: e.target.value })); setError(null); }}
-                  className="edu-w-full edu-mt-1-cc2c9a edu-px-3 edu-py-1-5 edu-rounded-lg edu-border edu-border-ink-10 edu-bg-white edu-text-sm"
+                  className="question__field--3 admin-bg-surface"
                 />
               </div>
             </div>
 
-            {error && <p className="edu-text-ticket edu-text-sm">{error}</p>}
+            {error && <p className="question__text">{error}</p>}
 
-            <div className="edu-flex edu-items-center edu-justify-end edu-gap-2 edu-pt-2 edu-border-t edu-border-ink-5">
+            <div className="question__layout--2 admin-flex-row">
               <GhostButton onClick={closeModal}>Hủy</GhostButton>
               <PrimaryButton onClick={submit} disabled={saving}>
                 {saving ? "Đang lưu..." : editingIdx !== null ? "Cập nhật" : "Thêm mới"}

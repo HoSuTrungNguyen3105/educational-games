@@ -159,15 +159,15 @@ export default function CreateGameFlow({ gameId, onDone, onCancel, showToast }) 
   if (loading) return <Loader label="Đang tải trò chơi..." />;
 
   return (
-    <div className="edu-space-y-6">
-      <div className="edu-flex edu-items-center edu-justify-between">
-        <h1 className="edu-font-display edu-text-3xl edu-text-ink">{gameId ? "Chỉnh sửa trò chơi" : "Tạo trò chơi mới"}</h1>
-        <button onClick={onCancel} className="edu-text-sm edu-text-8a7c63 edu-hover-text-ink">Hủy</button>
+    <div className="create-game-flow__block">
+      <div className="create-game-flow__layout admin-flex-row">
+        <h1 className="create-game-flow__title">{gameId ? "Chỉnh sửa trò chơi" : "Tạo trò chơi mới"}</h1>
+        <button onClick={onCancel} className="create-game-flow__button admin-muted-text">Hủy</button>
       </div>
 
       <Stepper steps={steps} activeIdx={stepIdx} onJump={(i) => i < stepIdx && setStepIdx(i)} />
 
-      <div className="note-card edu-p-6 edu-md-p-8 edu-min-h-380px">
+      <div className="create-game-flow__block--2 note-card">
         {step.id === "template" && <StepTemplate form={form} setForm={setForm} templates={templates} categories={categories} configKey={configKey} />}
         {step.id === "info" && (
           <StepInfo
@@ -189,9 +189,9 @@ export default function CreateGameFlow({ gameId, onDone, onCancel, showToast }) 
         )}
       </div>
 
-      <div className="edu-flex edu-items-center edu-justify-between">
+      <div className="create-game-flow__layout admin-flex-row">
         <GhostButton onClick={() => setStepIdx(i => Math.max(0, i - 1))} disabled={stepIdx === 0}>← Quay lại</GhostButton>
-        <div className="edu-flex edu-gap-3">
+        <div className="create-game-flow__layout--2 admin-flex-row">
           {step.id === "preview" ? (
             <>
               <GhostButton onClick={() => persist("draft")} disabled={savingStatus !== null}>{savingStatus === "draft" ? "Đang lưu..." : "Lưu bản nháp"}</GhostButton>
@@ -208,15 +208,14 @@ export default function CreateGameFlow({ gameId, onDone, onCancel, showToast }) 
 
 function Stepper({ steps, activeIdx, onJump }) {
   return (
-    <div className="edu-flex edu-items-center edu-gap-1 edu-sm-gap-2 edu-overflow-x-auto edu-pb-1">
+    <div className="create-game-flow__layout--3 admin-flex-row">
       {steps.map((s, i) => (
         <Fragment key={s.id}>
           <button onClick={() => onJump(i)}
-            className={`edu-flex edu-items-center edu-gap-2 edu-px-3 edu-py-2 edu-rounded-full edu-text-xs edu-sm-text-sm edu-whitespace-nowrap edu-font-body edu-transition
-              ${i === activeIdx ? "edu-bg-ink edu-text-paper edu-font-semibold" : i < activeIdx ? "edu-bg-teal-15 edu-text-teal" : "edu-bg-ink-5 edu-text-8a7c63"}`}>
-            <span className="edu-font-mono">{i + 1}</span>{s.label}
+            className={`create-game-flow__button--2 admin-flex-row admin-pill ${i === activeIdx ? "create-game-flow__button--3 admin-ink-surface admin-bg-surface admin-accent-surface" : i < activeIdx ? "create-game-flow__button--4 admin-bg-surface admin-accent-surface" : "create-game-flow__button--5 admin-muted-text admin-bg-surface admin-accent-surface"}`}>
+            <span className="create-game-flow__text">{i + 1}</span>{s.label}
           </button>
-          {i < steps.length - 1 && <div className="edu-w-4 edu-sm-w-8 edu-h-px dash-rule edu-flex-shrink-0"></div>}
+          {i < steps.length - 1 && <div className="create-game-flow__block--3 dash-rule"></div>}
         </Fragment>
       ))}
     </div>
@@ -265,16 +264,16 @@ function StepTemplate({ form, setForm, templates, categories }) {
     (a.id === "all" ? -1 : b.id === "all" ? 1 : 0));
   return (
     <div>
-      <h2 className="edu-font-display edu-text-xl edu-text-ink edu-mb-1">Chọn mẫu trò chơi</h2>
-      <p className="edu-text-sm edu-text-8a7c63 edu-mb-4">Mỗi mẫu mang một cách chơi khác nhau — chọn mẫu phù hợp với nội dung ôn tập của bạn.</p>
-      <div className="edu-mb-5">
-        <p className="edu-text-xs edu-font-bold edu-text-8a7c63 edu-uppercase edu-tracking-wide edu-mb-2">Game có sẵn mới — mở chơi ngay</p>
-        <div className="edu-grid edu-sm-grid-cols-2 edu-gap-3">
+      <h2 className="create-game-flow__section-title">Chọn mẫu trò chơi</h2>
+      <p className="create-game-flow__text--2 admin-muted-text">Mỗi mẫu mang một cách chơi khác nhau — chọn mẫu phù hợp với nội dung ôn tập của bạn.</p>
+      <div className="create-game-flow__block--4">
+        <p className="create-game-flow__text--3 admin-muted-text">Game có sẵn mới — mở chơi ngay</p>
+        <div className="create-game-flow__grid">
           {READY_GAMES.map(g => (
             <button key={g.name} type="button" onClick={() => navigate(g.route)}
-              className="edu-text-left edu-px-4 edu-py-3 edu-rounded-2xl edu-border edu-border-teal-30 edu-bg-teal-5 edu-hover-border-teal-60 edu-transition">
-              <span className="edu-font-display edu-text-sm edu-text-ink">{g.name}</span>
-              <span className="edu-block edu-text-xs edu-text-8a7c63 edu-mt-0-5-f8e47d">{g.desc} →</span>
+              className="create-game-flow__button--6 admin-bg-surface admin-accent-surface">
+              <span className="create-game-flow__text--4">{g.name}</span>
+              <span className="create-game-flow__text--5 admin-muted-text">{g.desc} →</span>
             </button>
           ))}
         </div>
@@ -283,24 +282,24 @@ function StepTemplate({ form, setForm, templates, categories }) {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Tìm mẫu trò chơi theo tên…"
-        className="edu-w-full note-card edu-px-4 edu-py-2-5 edu-text-sm edu-border-ink-10 edu-focus-border-ticket edu-mb-4"
+        className="create-game-flow__field note-card"
       />
       {templates.length === 0 ? (
-        <div className="edu-py-10 edu-text-center edu-text-sm edu-text-8a7c63">Đang tải mẫu trò chơi...</div>
+        <div className="create-game-flow__text--6 admin-muted-text">Đang tải mẫu trò chơi...</div>
       ) : (
         <>
-      <div className="edu-flex edu-flex-wrap edu-gap-2 edu-mb-6">
+      <div className="create-game-flow__layout--4 admin-flex-row">
         {orderedCategories.map(c => (
           <button key={c.id} onClick={() => setFilter(c.id)}
-            className={`edu-px-3-5 edu-py-1-5 edu-rounded-full edu-text-xs edu-font-body edu-border edu-transition ${filter === c.id ? "edu-bg-ink edu-text-paper edu-border-ink" : "edu-border-ink-15 edu-text-ink-70 edu-hover-border-ink-35"}`}>
+            className={`create-game-flow__button--7 admin-pill ${filter === c.id ? "create-game-flow__button--8 admin-ink-surface admin-bg-surface admin-accent-surface" : "create-game-flow__button--9 admin-muted-text"}`}>
             {categoryLabel(c)}
           </button>
         ))}
       </div>
       {list.length === 0 && (
-        <div className="edu-py-10 edu-text-center edu-text-sm edu-text-8a7c63">Không có mẫu nào khớp — thử xoá từ khoá hoặc chọn nhóm khác.</div>
+        <div className="create-game-flow__text--6 admin-muted-text">Không có mẫu nào khớp — thử xoá từ khoá hoặc chọn nhóm khác.</div>
       )}
-      <div className="edu-grid edu-sm-grid-cols-2 edu-gap-4">
+      <div className="create-game-flow__grid--2">
         {list.map(t => {
           const tplConfig = matchGameDef({ template: t });
           // Template chưa published (draft/inactive) KHÔNG chọn được để tạo
@@ -311,28 +310,27 @@ function StepTemplate({ form, setForm, templates, categories }) {
           const statusLabel = t.status === "inactive" ? "Đã tắt" : t.status === "draft" ? "Bản nháp" : null;
           return (
           <button key={t._id} disabled={locked} onClick={() => { if (!locked) setForm(f => ({ ...f, templateId: t._id })); }}
-            className={`edu-text-left edu-p-5 edu-rounded-2xl edu-border-2 edu-transition edu-flex edu-gap-4 edu-items-start
-              ${isCurrent ? "edu-border-ticket edu-bg-ticket-5" : "edu-border-ink-10 edu-hover-border-ink-25"}
-              ${locked ? "edu-opacity-50 edu-cursor-not-allowed edu-hover-border-ink-10" : ""}`}>
+            className={`create-game-flow__button--10 admin-outline-button admin-flex-row ${isCurrent ? "create-game-flow__button--11 admin-border-ticket admin-bg-surface admin-accent-surface" : "create-game-flow__button--12"}
+              ${locked ? "create-game-flow__button--13" : ""}`}>
             <TemplateThumb thumbnail={t.thumbnail} name={t.name} ring={t.ring} size={48} />
-            <div className="edu-min-w-0-179d12">
-              <h3 className="edu-font-display edu-text-base edu-text-ink">{t.name}</h3>
-              <p className="edu-text-sm edu-text-8a7c63 edu-mt-1-cc2c9a">{t.description}</p>
-              <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2 edu-mt-2-2c9310">
-                <span className="edu-inline-block edu-text-10px edu-font-semibold edu-text-b7a987">{CATEGORY_LABELS[t.category] || t.category}</span>
+            <div className="create-game-flow__block--5 admin-min-width-zero">
+              <h3 className="create-game-flow__subsection-title">{t.name}</h3>
+              <p className="create-game-flow__text--7 admin-muted-text">{t.description}</p>
+              <div className="create-game-flow__layout--5 admin-flex-row">
+                <span className="create-game-flow__text--8 admin-muted-text">{CATEGORY_LABELS[t.category] || t.category}</span>
                 {statusLabel && (
-                  <span className={`edu-inline-flex edu-items-center edu-text-10px edu-font-mono edu-px-1-5 edu-py-0-5 edu-rounded ${t.status === "inactive" ? "edu-bg-ink-10 edu-text-ink-50" : "edu-bg-gold-15 edu-text-8a6a10"}`}>
+                  <span className={`create-game-flow__text--9 ${t.status === "inactive" ? "create-game-flow__text--10 admin-muted-text admin-bg-surface admin-accent-surface" : "create-game-flow__text--11 admin-bg-surface admin-accent-surface"}`}>
                     {statusLabel}
                   </span>
                 )}
                 {tplConfig && (
-                  <span className="edu-inline-flex edu-items-center edu-gap-1 edu-text-10px edu-font-mono edu-px-1-5 edu-py-0-5 edu-rounded edu-bg-teal-10 edu-text-teal">
-                    <Settings className="edu-w-3 edu-h-3" /> {tplConfig.icon} {tplConfig.name}
+                  <span className="create-game-flow__badge admin-bg-surface admin-accent-surface">
+                    <Settings className="create-game-flow__settings" /> {tplConfig.icon} {tplConfig.name}
                   </span>
                 )}
               </div>
               {isCurrent && t.status !== "published" && (
-                <p className="edu-text-11px edu-text-8a6a10 edu-mt-1-5">Mẫu hiện tại (đã tắt/chưa xuất bản) — giữ nguyên cho game này</p>
+                <p className="create-game-flow__text--12">Mẫu hiện tại (đã tắt/chưa xuất bản) — giữ nguyên cho game này</p>
               )}
             </div>
           </button>
@@ -345,7 +343,7 @@ function StepTemplate({ form, setForm, templates, categories }) {
   );
 }
 
-const inputCls = "edu-w-full note-card edu-px-4 edu-py-2-5 edu-text-sm edu-border-ink-10 edu-focus-border-ticket";
+const inputCls = "create-game-flow__field--2 note-card";
 
 function StepInfo({ form, setForm, subjectOptions, templates, configKey, onConfigKey, configDef, configIssues, configErrorCount, savedConfig, gameId }) {
   const currentTpl = templates.find(t => t._id === form.templateId);
@@ -359,10 +357,10 @@ function StepInfo({ form, setForm, subjectOptions, templates, configKey, onConfi
   const onForm = (key, val) => setForm(f => ({ ...f, [key]: val }));
   return (
     <div>
-      <h2 className="edu-font-display edu-text-xl edu-text-ink edu-mb-6">Nhập thông tin trò chơi</h2>
+      <h2 className="create-game-flow__section-title--2">Nhập thông tin trò chơi</h2>
 
       {templates.length > 0 && (
-        <div className="edu-mb-6">
+        <div className="create-game-flow__block--6">
           <Field label="Mẫu trò chơi" hint="Đổi mẫu sẽ thay đổi cách chơi của trò chơi này">
             <select
               className={inputCls}
@@ -378,12 +376,12 @@ function StepInfo({ form, setForm, subjectOptions, templates, configKey, onConfi
             </select>
           </Field>
           {currentTpl?.htmlUrl && (
-            <p className="edu-text-xs edu-text-teal edu-mt-1-5 edu-inline-flex edu-items-center edu-gap-1"><Check className="edu-w-3-5 edu-h-3-5" /> Mẫu này có giao diện chơi riêng (v{currentTpl.version || 1})</p>
+            <p className="create-game-flow__text--13"><Check className="create-game-flow__check" /> Mẫu này có giao diện chơi riêng (v{currentTpl.version || 1})</p>
           )}
           {currentTpl?.playMode === "classroom" && (
-            <p className="edu-text-xs edu-text-ticket edu-mt-1-5 edu-font-semibold edu-inline-flex edu-items-center edu-gap-1"><GraduationCap className="edu-w-3-5 edu-h-3-5" /> Chế độ lớp học — giáo viên điều khiển, học sinh lên chơi</p>
+            <p className="create-game-flow__text--14"><GraduationCap className="create-game-flow__graduation-cap" /> Chế độ lớp học — giáo viên điều khiển, học sinh lên chơi</p>
           )}
-          <div className="edu-mt-4">
+          <div className="create-game-flow__block--7">
             <Field
               label="Nguồn nội dung game"
               hint="Quiz dùng bộ câu hỏi trong DB. Game tự chơi (custom) nhận JSON cấu hình và tự sinh câu hỏi — không cần nhập câu hỏi."
@@ -394,8 +392,8 @@ function StepInfo({ form, setForm, subjectOptions, templates, configKey, onConfi
               </select>
             </Field>
             {isCustomGame && (
-              <p className="edu-text-xs edu-text-teal edu-mt-1-5 edu-inline-flex edu-items-start edu-gap-1">
-                <Check className="edu-w-3-5 edu-h-3-5 edu-shrink-0 edu-mt-0-5-f8e47d" />
+              <p className="create-game-flow__text--15">
+                <Check className="create-game-flow__check--2" />
                 <span>Game sẽ nhận <code>config</code> trong <code>init</code> và tự sinh nội dung. Bước "Câu hỏi" sẽ bỏ qua.</span>
               </p>
             )}
@@ -404,7 +402,7 @@ function StepInfo({ form, setForm, subjectOptions, templates, configKey, onConfi
       )}
 
       {templates.length > 0 && currentTpl?.htmlUrl && (
-        <div className="edu-mb-6 edu-p-4 edu-rounded-2xl edu-bg-ink-0-03 edu-border edu-border-ink-10">
+        <div className="create-game-flow__panel admin-bg-surface admin-accent-surface">
           <Field
             label="Loại cấu hình game"
             hint="Chỉ game có HTML riêng mới cần cấu hình. Mỗi loại có một chuỗi JSON riêng (luật chơi, danh sách emoji/từ vựng…) lưu riêng cho game này — game khác không bị ảnh hưởng."
@@ -416,41 +414,41 @@ function StepInfo({ form, setForm, subjectOptions, templates, configKey, onConfi
           </Field>
 
           {!configDef && (
-            <p className="edu-text-xs edu-text-8a7c63 edu-mt-2">
+            <p className="create-game-flow__text--16 admin-muted-text">
               Mẫu này chưa có cấu hình riêng — game sẽ chạy theo mặc định của mẫu.
             </p>
           )}
 
           {configDef && (
             <>
-              <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2 edu-text-xs edu-font-mono edu-text-8a7c63">
+              <div className="create-game-flow__layout--6 admin-muted-text admin-flex-row">
                 
                 <span>{settingCount} luật chơi</span>
                 <span>{listCount} danh sách</span>
-                <span className={`edu-inline-flex edu-items-center edu-gap-1 ${configErrorCount ? "edu-text-ticket" : "edu-text-teal"}`}>
+                <span className={`create-game-flow__text--17 ${configErrorCount ? "create-game-flow__text--18" : "create-game-flow__text--19"}`}>
                   {configErrorCount
-                    ? <><AlertTriangle className="edu-w-3 edu-h-3" /> {configErrorCount} mục chưa hợp lệ</>
-                    : <><Check className="edu-w-3 edu-h-3" /> dữ liệu mặc định hợp lệ</>}
+                    ? <><AlertTriangle className="create-game-flow__alert-triangle" /> {configErrorCount} mục chưa hợp lệ</>
+                    : <><Check className="create-game-flow__check--3" /> dữ liệu mặc định hợp lệ</>}
                 </span>
               </div>
               {savedKey === configKey && Object.keys(savedValues).length > 0 && (
-                <p className="edu-text-xs edu-text-teal edu-mt-2-2c9310 edu-inline-flex edu-items-center edu-gap-1">
-                  <Check className="edu-w-3-5 edu-h-3-5" /> Giữ nguyên cấu hình đã lưu của game này ({configDef.name})
+                <p className="create-game-flow__text--20">
+                  <Check className="create-game-flow__check" /> Giữ nguyên cấu hình đã lưu của game này ({configDef.name})
                 </p>
               )}
               {configIssues.filter(i => i.level === "error").slice(0, 3).map((i, idx) => (
-                <p key={idx} className="edu-text-xs edu-text-ticket edu-mt-1-cc2c9a edu-inline-flex edu-items-start edu-gap-1"><X className="edu-w-3-5 edu-h-3-5 edu-shrink-0 edu-mt-0-5-f8e47d" /> {i.message}</p>
+                <p key={idx} className="create-game-flow__text--21"><X className="create-game-flow__x" /> {i.message}</p>
               ))}
-              <div className="edu-flex edu-flex-wrap edu-gap-2 edu-mt-3">
+              <div className="create-game-flow__layout--7 admin-flex-row">
                 {gameId ? (
                   <button
                     onClick={() => navigate("/dashboard/game-config")}
-                    className="edu-text-xs edu-font-semibold edu-px-3 edu-py-1-5 edu-rounded-lg edu-bg-ink edu-text-paper edu-hover-bg-ink2"
+                    className="create-game-flow__button--14 admin-ink-surface admin-bg-surface admin-accent-surface"
                   >
                     Mở trang cấu hình để chỉnh chi tiết →
                   </button>
                 ) : (
-                  <span className="edu-text-xs edu-text-b7a987">Lưu game xong rồi bạn có thể chỉnh chi tiết ở trang “Cấu hình game”.</span>
+                  <span className="create-game-flow__text--22 admin-muted-text">Lưu game xong rồi bạn có thể chỉnh chi tiết ở trang “Cấu hình game”.</span>
                 )}
               </div>
             </>
@@ -458,7 +456,7 @@ function StepInfo({ form, setForm, subjectOptions, templates, configKey, onConfi
         </div>
       )}
 
-      <div className="edu-grid edu-sm-grid-cols-2 edu-gap-x-6">
+      <div className="create-game-flow__grid--3">
         <Field label="Tên trò chơi">
           <input className={inputCls} value={form.name} maxLength={80} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Ví dụ: Ôn tập Toán lớp 3" />
         </Field>
@@ -491,7 +489,7 @@ function StepInfo({ form, setForm, subjectOptions, templates, configKey, onConfi
         </Field>
       </div>
       <Field label="Mô tả">
-        <textarea className={inputCls + " edu-min-h-90px"} value={form.description} maxLength={200} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Mô tả ngắn gọn nội dung trò chơi..." />
+        <textarea className={inputCls + " create-game-flow__textarea"} value={form.description} maxLength={200} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Mô tả ngắn gọn nội dung trò chơi..." />
       </Field>
     </div>
   );
@@ -547,9 +545,9 @@ function StepQuestions({ questions, setQuestions, form, showToast }) {
 
   return (
     <div>
-      <div className="edu-flex edu-items-center edu-justify-between edu-mb-6">
-        <h2 className="edu-font-display edu-text-xl edu-text-ink">Quản lý câu hỏi</h2>
-        <span className="edu-text-xs edu-font-mono edu-text-8a7c63">{questions.length} câu hỏi</span>
+      <div className="create-game-flow__layout--8 admin-flex-row">
+        <h2 className="create-game-flow__section-title--3">Quản lý câu hỏi</h2>
+        <span className="create-game-flow__text--23 admin-muted-text">{questions.length} câu hỏi</span>
       </div>
       <AiQuestionPanel
         form={form}
@@ -559,36 +557,36 @@ function StepQuestions({ questions, setQuestions, form, showToast }) {
           setOpenIdx(questions.length === 1 && questions[0].content === "" ? 0 : questions.length);
         }}
       />
-      <div className="edu-flex edu-gap-3 edu-mb-4">
-        <GhostButton onClick={addQuestion} className="edu-flex-1">+ Thêm câu hỏi</GhostButton>
-        <PrimaryButton onClick={() => setShowPicker(true)} className="edu-flex-1">Chọn từ câu hỏi có sẵn</PrimaryButton>
-        <PrimaryButton onClick={() => setShowImportModal(true)} className="edu-flex-1">Import câu hỏi</PrimaryButton>
+      <div className="create-game-flow__layout--9 admin-flex-row">
+        <GhostButton onClick={addQuestion} className="create-game-flow__ghost-button admin-flex-grow">+ Thêm câu hỏi</GhostButton>
+        <PrimaryButton onClick={() => setShowPicker(true)} className="create-game-flow__primary-button admin-flex-grow">Chọn từ câu hỏi có sẵn</PrimaryButton>
+        <PrimaryButton onClick={() => setShowImportModal(true)} className="create-game-flow__primary-button admin-flex-grow">Import câu hỏi</PrimaryButton>
       </div>
-      <div className="edu-space-y-3">
+      <div className="create-game-flow__block--8">
         {questions.map((q, idx) => {
           const isInputMode = q.inputMode === "input";
           return (
-          <div key={q.id} className="edu-border edu-border-ink-10 edu-rounded-2xl edu-overflow-hidden">
-            <button onClick={() => setOpenIdx(openIdx === idx ? -1 : idx)} className="edu-w-full edu-flex edu-items-center edu-justify-between edu-px-4 edu-py-3 edu-bg-ink-0-03 edu-text-left">
-              <span className="edu-flex edu-items-center edu-gap-3 edu-min-w-0-179d12">
-                <span className="edu-w-7 edu-h-7 edu-rounded-full edu-bg-ink edu-text-paper edu-text-xs edu-flex edu-items-center edu-justify-center edu-font-mono edu-flex-shrink-0">{idx + 1}</span>
-                <span className="edu-font-body edu-text-sm edu-text-ink edu-truncate">{q.content || "Câu hỏi mới — nhấn để chỉnh sửa"}</span>
-                {isInputMode && <span className="edu-text-10px edu-font-mono edu-px-1-5 edu-py-0-5 edu-rounded edu-bg-teal-15 edu-text-teal edu-flex-shrink-0">INPUT</span>}
+          <div key={q.id} className="create-game-flow__panel--2">
+            <button onClick={() => setOpenIdx(openIdx === idx ? -1 : idx)} className="create-game-flow__button--15 admin-flex-row admin-bg-surface admin-accent-surface">
+              <span className="create-game-flow__text--24 admin-flex-row admin-min-width-zero">
+                <span className="create-game-flow__badge--2 admin-ink-surface admin-flex-row admin-bg-surface admin-accent-surface admin-pill">{idx + 1}</span>
+                <span className="create-game-flow__text--25">{q.content || "Câu hỏi mới — nhấn để chỉnh sửa"}</span>
+                {isInputMode && <span className="create-game-flow__badge--3 admin-bg-surface admin-accent-surface">INPUT</span>}
               </span>
-              <span className="edu-text-8a7c63 edu-text-xs edu-flex-shrink-0 edu-ml-2">{openIdx === idx ? "▲" : "▼"}</span>
+              <span className="create-game-flow__text--26 admin-muted-text">{openIdx === idx ? "▲" : "▼"}</span>
             </button>
             {openIdx === idx && (
-              <div className="edu-p-4 edu-sm-p-5 edu-border-t edu-border-ink-10 edu-space-y-4">
-                <div className="edu-flex edu-items-center edu-gap-3">
-                  <span className="edu-text-sm edu-font-semibold edu-text-ink">Loại câu hỏi:</span>
-                  <div className="edu-flex edu-gap-2">
+              <div className="create-game-flow__panel--3">
+                <div className="create-game-flow__layout--10 admin-flex-row">
+                  <span className="create-game-flow__text--27">Loại câu hỏi:</span>
+                  <div className="create-game-flow__layout--11 admin-flex-row">
                     <button onClick={() => update(idx, { inputMode: "choice", correctAnswer: null })}
-                      className={`edu-inline-flex edu-items-center edu-gap-1-5 edu-px-3 edu-py-1-5 edu-rounded-lg edu-text-xs edu-font-semibold edu-transition edu-border ${!isInputMode ? "edu-bg-ink edu-text-paper edu-border-ink" : "edu-border-ink-15 edu-text-ink-60 edu-hover-border-ink-35"}`}>
-                      <ClipboardList className="edu-w-3-5 edu-h-3-5" /> Trắc nghiệm
+                      className={`create-game-flow__button--16 ${!isInputMode ? "create-game-flow__button--8 admin-ink-surface admin-bg-surface admin-accent-surface" : "create-game-flow__button--17 admin-muted-text"}`}>
+                      <ClipboardList className="create-game-flow__clipboard-list" /> Trắc nghiệm
                     </button>
                     <button onClick={() => update(idx, { inputMode: "input", correctAnswer: "", options: [] })}
-                      className={`edu-inline-flex edu-items-center edu-gap-1-5 edu-px-3 edu-py-1-5 edu-rounded-lg edu-text-xs edu-font-semibold edu-transition edu-border ${isInputMode ? "edu-bg-teal edu-text-white edu-border-teal" : "edu-border-ink-15 edu-text-ink-60 edu-hover-border-ink-35"}`}>
-                      <SquarePen className="edu-w-3-5 edu-h-3-5" /> Nhập đáp án
+                      className={`create-game-flow__button--16 ${isInputMode ? "create-game-flow__button--18 admin-white-text admin-bg-surface admin-accent-surface" : "create-game-flow__button--17 admin-muted-text"}`}>
+                      <SquarePen className="create-game-flow__square-pen" /> Nhập đáp án
                     </button>
                   </div>
                 </div>
@@ -598,20 +596,20 @@ function StepQuestions({ questions, setQuestions, form, showToast }) {
 
                 {!isInputMode ? (
                   <div>
-                    <span className="edu-block edu-text-sm edu-font-semibold edu-text-ink edu-mb-2">Phương án trả lời (chọn ô tròn cho đáp án đúng)</span>
-                    <div className="edu-space-y-2">
+                    <span className="create-game-flow__text--28">Phương án trả lời (chọn ô tròn cho đáp án đúng)</span>
+                    <div className="create-game-flow__block--9">
                       {q.options.map(o => (
-                        <div key={o.id} className="edu-flex edu-items-center edu-gap-2">
+                        <div key={o.id} className="create-game-flow__layout--12 admin-flex-row">
                           <button onClick={() => update(idx, { correctAnswer: o.id })}
-                            className={`edu-w-6 edu-h-6 edu-rounded-full edu-border-2 edu-flex-shrink-0 edu-flex edu-items-center edu-justify-center edu-transition ${q.correctAnswer === o.id ? "edu-bg-teal edu-border-teal edu-text-white" : "edu-border-ink-25"}`}>
-                            {q.correctAnswer === o.id && <Check className="edu-w-3-5 edu-h-3-5" />}
+                            className={`create-game-flow__button--19 admin-outline-button admin-flex-row admin-pill ${q.correctAnswer === o.id ? "create-game-flow__button--20 admin-white-text admin-bg-surface admin-accent-surface" : "create-game-flow__button--21"}`}>
+                            {q.correctAnswer === o.id && <Check className="create-game-flow__check" />}
                           </button>
                           <input className={inputCls} value={o.content} onChange={e => updateOption(idx, o.id, e.target.value)} placeholder="Nội dung đáp án" />
-                          {q.options.length > 2 && <button onClick={() => removeOption(idx, o.id)} title="Xóa đáp án" className="edu-text-b7a987 edu-hover-text-ticket edu-px-1"><X className="edu-w-4 edu-h-4" /></button>}
+                          {q.options.length > 2 && <button onClick={() => removeOption(idx, o.id)} title="Xóa đáp án" className="create-game-flow__button--22 admin-muted-text"><X className="create-game-flow__x--2" /></button>}
                         </div>
                       ))}
                     </div>
-                    {q.options.length < 4 && <button onClick={() => addOption(idx)} className="edu-text-sm edu-text-ticket edu-font-semibold edu-mt-2-2c9310 edu-hover-underline">+ Thêm đáp án</button>}
+                    {q.options.length < 4 && <button onClick={() => addOption(idx)} className="create-game-flow__button--23">+ Thêm đáp án</button>}
                   </div>
                 ) : (
                   <Field label="Đáp án đúng (học sinh sẽ nhập nội dung này)">
@@ -619,7 +617,7 @@ function StepQuestions({ questions, setQuestions, form, showToast }) {
                   </Field>
                 )}
 
-                <div className="edu-grid edu-grid-cols-2 edu-gap-4">
+                <div className="create-game-flow__grid--4">
                   <Field label="Thời gian trả lời (giây)">
                     <input type="number" min={5} max={120} className={inputCls} value={q.timeLimit} onChange={e => update(idx, { timeLimit: Number(e.target.value) || 5 })} />
                   </Field>
@@ -627,12 +625,12 @@ function StepQuestions({ questions, setQuestions, form, showToast }) {
                     <input type="number" min={10} step={10} className={inputCls} value={q.points} onChange={e => update(idx, { points: Number(e.target.value) || 10 })} />
                   </Field>
                 </div>
-                <div className="edu-flex edu-items-center edu-justify-between edu-pt-1">
-                  <div className="edu-flex edu-gap-2">
+                <div className="create-game-flow__layout--13 admin-flex-row">
+                  <div className="create-game-flow__layout--11 admin-flex-row">
                     <IconButton title="Di chuyển lên" onClick={() => move(idx, -1)}><ArrowUp /></IconButton>
                     <IconButton title="Di chuyển xuống" onClick={() => move(idx, 1)}><ArrowDown /></IconButton>
                   </div>
-                  {questions.length > 1 && <button onClick={() => removeQuestion(idx)} className="edu-text-sm edu-text-ticket edu-font-semibold edu-hover-underline">Xóa câu hỏi</button>}
+                  {questions.length > 1 && <button onClick={() => removeQuestion(idx)} className="create-game-flow__button--24">Xóa câu hỏi</button>}
                 </div>
               </div>
             )}
@@ -745,21 +743,21 @@ function QuestionPickerModal({ onClose, onPick }) {
 
   return (
     <Modal wide open onClose={onClose}>
-      <div className="edu-p-5 edu-sm-p-6 edu-space-y-4">
-        <h2 className="edu-font-display edu-text-lg edu-text-ink">Chọn câu hỏi có sẵn</h2>
+      <div className="create-game-flow__block--10">
+        <h2 className="create-game-flow__section-title--4">Chọn câu hỏi có sẵn</h2>
 
-        <div className="edu-flex edu-flex-wrap edu-gap-3">
+        <div className="create-game-flow__layout--14 admin-flex-row">
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Tìm nội dung câu hỏi..."
-            className="edu-flex-1 edu-min-w-180px edu-px-3 edu-py-2 edu-rounded-lg edu-border edu-border-ink-10 edu-bg-white edu-text-sm"
+            className="create-game-flow__field--3 admin-flex-grow admin-bg-surface"
           />
           <select
             value={filterGame}
             onChange={(e) => setFilterGame(e.target.value)}
-            className="edu-px-3 edu-py-2 edu-rounded-lg edu-border edu-border-ink-10 edu-bg-white edu-text-sm"
+            className="create-game-flow__select admin-bg-surface"
           >
             <option value="">-- Tất cả game --</option>
             {games?.map(g => (
@@ -768,48 +766,47 @@ function QuestionPickerModal({ onClose, onPick }) {
           </select>
         </div>
 
-        <div className="edu-flex edu-items-center edu-justify-between edu-text-xs edu-text-8a7c63">
-          <label className="edu-flex edu-items-center edu-gap-2 edu-cursor-pointer">
+        <div className="create-game-flow__layout--15 admin-muted-text admin-flex-row">
+          <label className="create-game-flow__label admin-flex-row">
             <input
               type="checkbox"
               checked={filtered.length > 0 && selected.size === filtered.length}
               onChange={toggleAll}
-              className="edu-accent-teal"
+              className="create-game-flow__field--4"
             />
             Chọn tất cả ({filtered.length})
           </label>
           <span>Đã chọn: {selected.size}</span>
         </div>
 
-        {error && <p className="edu-text-ticket edu-text-sm">{error}</p>}
+        {error && <p className="create-game-flow__text--29">{error}</p>}
 
         {!allQuestions ? (
           <Loader label="Đang tải câu hỏi..." />
         ) : filtered.length === 0 ? (
-          <div className="edu-py-8 edu-text-center edu-text-sm edu-text-8a7c63">Không có câu hỏi nào phù hợp.</div>
+          <div className="create-game-flow__text--30 admin-muted-text">Không có câu hỏi nào phù hợp.</div>
         ) : (
-          <div className="edu-max-h-50vh edu-overflow-y-auto edu-space-y-2 edu-pr-1">
+          <div className="create-game-flow__block--11">
             {filtered.map(q => (
               <label
                 key={q.id}
-                className={`edu-flex edu-items-start edu-gap-3 edu-p-3 edu-rounded-xl edu-border edu-cursor-pointer edu-transition
-                  ${selected.has(q.id) ? "edu-border-teal edu-bg-teal-5" : "edu-border-ink-10 edu-hover-border-ink-20"}`}
+                className={`create-game-flow__label--2 admin-flex-row ${selected.has(q.id) ? "create-game-flow__label--3 admin-bg-surface admin-accent-surface" : "create-game-flow__label--4"}`}
               >
                 <input
                   type="checkbox"
                   checked={selected.has(q.id)}
                   onChange={() => toggle(q.id)}
-                  className="edu-mt-0-5-f8e47d edu-accent-teal edu-shrink-0"
+                  className="create-game-flow__field--5"
                 />
-                <div className="edu-flex-1 edu-min-w-0-179d12">
-                  <p className="edu-text-sm edu-text-ink edu-line-clamp-2">{q.content}</p>
-                  <div className="edu-flex edu-items-center edu-gap-2 edu-mt-1-cc2c9a edu-text-10px edu-text-8a7c63">
-                    <span className="edu-inline-block edu-px-1-5 edu-py-0-5 edu-rounded edu-bg-teal-10 edu-text-teal edu-font-medium edu-max-w-100px edu-truncate">
+                <div className="create-game-flow__block--12 admin-flex-grow admin-min-width-zero">
+                  <p className="create-game-flow__text--31">{q.content}</p>
+                  <div className="create-game-flow__layout--16 admin-muted-text admin-flex-row">
+                    <span className="create-game-flow__badge--4 admin-bg-surface admin-accent-surface">
                       {gameMap[q.gameId] || "—"}
                     </span>
                     <span>{q.options?.length || 0} đáp án</span>
-                    <span className="edu-inline-flex edu-items-center edu-gap-0-5"><Timer className="edu-w-3 edu-h-3" /> {q.timeLimit}s</span>
-                    <span className="edu-inline-flex edu-items-center edu-gap-0-5"><Star className="edu-w-3 edu-h-3" /> {q.points}</span>
+                    <span className="create-game-flow__text--32"><Timer className="create-game-flow__timer" /> {q.timeLimit}s</span>
+                    <span className="create-game-flow__text--32"><Star className="create-game-flow__star" /> {q.points}</span>
                   </div>
                 </div>
               </label>
@@ -817,7 +814,7 @@ function QuestionPickerModal({ onClose, onPick }) {
           </div>
         )}
 
-        <div className="edu-flex edu-items-center edu-justify-end edu-gap-2 edu-pt-3 edu-border-t edu-border-ink-5">
+        <div className="create-game-flow__layout--17 admin-flex-row">
           <GhostButton onClick={onClose}>Hủy</GhostButton>
           <PrimaryButton onClick={handleConfirm} disabled={selected.size === 0}>
             Thêm {selected.size > 0 ? `(${selected.size})` : ""} câu hỏi
@@ -831,14 +828,14 @@ function QuestionPickerModal({ onClose, onPick }) {
 function StepCustomize({ form, setForm }) {
   return (
     <div>
-      <h2 className="edu-font-display edu-text-xl edu-text-ink edu-mb-1">Tùy chỉnh giao diện</h2>
-      <p className="edu-text-sm edu-text-8a7c63 edu-mb-6">Chọn tông màu vé sẽ hiển thị cho học sinh khi chơi.</p>
-      <div className="edu-grid edu-grid-cols-2 edu-sm-grid-cols-4 edu-gap-4">
+      <h2 className="create-game-flow__section-title">Tùy chỉnh giao diện</h2>
+      <p className="create-game-flow__text--33 admin-muted-text">Chọn tông màu vé sẽ hiển thị cho học sinh khi chơi.</p>
+      <div className="create-game-flow__grid--5">
         {THEMES.map(t => (
           <button key={t.id} onClick={() => setForm(f => ({ ...f, theme: t.id }))}
-            className={`edu-p-4 edu-rounded-2xl edu-border-2 edu-flex edu-flex-col edu-items-center edu-gap-3 edu-transition ${form.theme === t.id ? "edu-border-ink" : "edu-border-ink-10 edu-hover-border-ink-25"}`}>
-            <div className="edu-w-12 edu-h-12 edu-rounded-full stamp-token" style={{ "--ring": t.color, background: t.color + "22" }}></div>
-            <span className="edu-text-sm edu-font-body">{t.label}</span>
+            className={`create-game-flow__button--25 admin-outline-button admin-flex-row ${form.theme === t.id ? "create-game-flow__button--26" : "create-game-flow__button--12"}`}>
+            <div className="create-game-flow__panel--4 admin-pill stamp-token" style={{ "--ring": t.color, background: t.color + "22" }}></div>
+            <span className="create-game-flow__text--34">{t.label}</span>
           </button>
         ))}
       </div>
@@ -860,59 +857,59 @@ function StepPreview({ form, questions, templates, isPlayToWin, configKey, confi
 
   return (
     <div>
-      <h2 className="edu-font-display edu-text-xl edu-text-ink edu-mb-6">Xem trước</h2>
-      <div className="edu-rounded-3xl edu-p-6 edu-sm-p-8" style={{ background: `${themeColor}14` }}>
-        <div className="edu-flex edu-items-center edu-gap-4 edu-mb-6">
+      <h2 className="create-game-flow__section-title--2">Xem trước</h2>
+      <div className="create-game-flow__panel--5" style={{ background: `${themeColor}14` }}>
+        <div className="create-game-flow__layout--18 admin-flex-row">
           <TemplateThumb thumbnail={tpl?.thumbnail} name={tpl?.name || form.name} ring={themeColor} size={56} />
           <div>
-            <h3 className="edu-font-display edu-text-2xl edu-text-ink">{form.name || "Tên trò chơi"}</h3>
-            <p className="edu-text-sm edu-text-8a7c63">{form.subject} · {form.topic || "Chủ đề"}</p>
+            <h3 className="create-game-flow__subsection-title--2">{form.name || "Tên trò chơi"}</h3>
+            <p className="create-game-flow__text--35 admin-muted-text">{form.subject} · {form.topic || "Chủ đề"}</p>
           </div>
         </div>
-        <p className="edu-text-sm edu-text-8a7c63 edu-mb-4">{form.description || "Chưa có mô tả."}</p>
-        <div className="edu-mb-6">
-          <span className={`edu-inline-block edu-px-3 edu-py-1 edu-rounded-full edu-text-xs edu-font-mono ${form.status === "published" ? "edu-bg-teal-15 edu-text-teal" : "edu-bg-ink-10 edu-text-ink-60"}`}>
-            {form.status === "published" ? <span className="edu-inline-flex edu-items-center edu-gap-1"><Check className="edu-w-3 edu-h-3" /> Xuất bản</span> : "Nháp"}
+        <p className="create-game-flow__text--2 admin-muted-text">{form.description || "Chưa có mô tả."}</p>
+        <div className="create-game-flow__block--6">
+          <span className={`create-game-flow__text--36 admin-pill ${form.status === "published" ? "create-game-flow__text--37 admin-bg-surface admin-accent-surface" : "create-game-flow__text--38 admin-muted-text admin-bg-surface admin-accent-surface"}`}>
+            {form.status === "published" ? <span className="create-game-flow__text--17"><Check className="create-game-flow__check--3" /> Xuất bản</span> : "Nháp"}
           </span>
         </div>
 
         {hasHtml && (
-          <div className="edu-mb-6">
-            <span className="edu-text-xs edu-font-mono edu-text-8a7c63 edu-uppercase edu-mb-2 edu-block">
+          <div className="create-game-flow__block--6">
+            <span className="create-game-flow__text--39 admin-muted-text">
               HTML Preview{configDef ? ` — đã nạp cấu hình “${configDef.name}”` : ""}
             </span>
-            <div className="edu-rounded-2xl edu-overflow-hidden edu-border-2 edu-border-ink-10" style={{ height: 420 }}>
-              <iframe srcDoc={previewHtml} className="edu-w-full edu-h-full edu-border-0" title="HTML Preview" sandbox="allow-scripts" />
+            <div className="create-game-flow__panel--6 admin-outline-button" style={{ height: 420 }}>
+              <iframe srcDoc={previewHtml} className="create-game-flow__panel--7" title="HTML Preview" sandbox="allow-scripts" />
             </div>
           </div>
         )}
 
         {!hasHtml && (
-          <div className="edu-mb-6 edu-p-4 edu-rounded-2xl edu-bg-ink-5 edu-text-sm edu-text-8a7c63">
+          <div className="create-game-flow__panel--8 admin-muted-text admin-bg-surface admin-accent-surface">
             Mẫu này chưa có HTML. Hãy cập nhật HTML trong trang quản lý mẫu trò chơi.
           </div>
         )}
 
-        <div className="edu-mb-6">
-          <span className="edu-text-xs edu-font-mono edu-text-8a7c63 edu-uppercase edu-mb-3 edu-block">Cấu hình game</span>
+        <div className="create-game-flow__block--6">
+          <span className="create-game-flow__text--40 admin-muted-text">Cấu hình game</span>
           {configDef ? (
-            <div className="edu-p-4 edu-rounded-2xl edu-border edu-border-ink-10 edu-bg-ink-0-03">
-              <div className="edu-flex edu-items-center edu-gap-2 edu-mb-2">
-                <span className="edu-text-xl edu-leading-none">{configDef.icon}</span>
-                <span className="edu-font-display edu-text-sm edu-text-ink">{configDef.name}</span>
-                <span className="edu-text-10px edu-font-mono edu-px-1-5 edu-py-0-5 edu-rounded edu-bg-ink-10 edu-text-ink-60">{configDef.key}</span>
+            <div className="create-game-flow__panel--9 admin-bg-surface admin-accent-surface">
+              <div className="create-game-flow__layout--19 admin-flex-row">
+                <span className="create-game-flow__text--41">{configDef.icon}</span>
+                <span className="create-game-flow__text--4">{configDef.name}</span>
+                <span className="create-game-flow__badge--5 admin-muted-text admin-bg-surface admin-accent-surface">{configDef.key}</span>
               </div>
-              <p className="edu-text-xs edu-text-8a7c63">
+              <p className="create-game-flow__text--42 admin-muted-text">
                 Lưu riêng cho game này: {(configDef.settings || []).length} luật chơi, {(configDef.lists || []).length} danh sách dữ liệu.
               </p>
-              <p className={`edu-text-xs edu-mt-1-cc2c9a edu-inline-flex edu-items-center edu-gap-1 ${configErrorCount ? "edu-text-ticket" : "edu-text-teal"}`}>
+              <p className={`create-game-flow__text--43 ${configErrorCount ? "create-game-flow__text--18" : "create-game-flow__text--19"}`}>
                 {configErrorCount
-                  ? <><AlertTriangle className="edu-w-3-5 edu-h-3-5" /> Còn {configErrorCount} mục chưa hợp lệ — xem trang “Cấu hình game”</>
-                  : <><Check className="edu-w-3-5 edu-h-3-5" /> Dữ liệu hợp lệ</>}
+                  ? <><AlertTriangle className="create-game-flow__alert-triangle--2" /> Còn {configErrorCount} mục chưa hợp lệ — xem trang “Cấu hình game”</>
+                  : <><Check className="create-game-flow__check" /> Dữ liệu hợp lệ</>}
               </p>
             </div>
           ) : (
-            <div className="edu-p-4 edu-rounded-2xl edu-bg-ink-5 edu-text-sm edu-text-8a7c63">
+            <div className="create-game-flow__panel--10 admin-muted-text admin-bg-surface admin-accent-surface">
               Game chạy theo mặc định nằm trong file HTML (không có chuỗi JSON riêng).
             </div>
           )}
@@ -920,18 +917,18 @@ function StepPreview({ form, questions, templates, isPlayToWin, configKey, confi
 
         {!isPlayToWin && questions.length > 0 && (
           <div>
-            <span className="edu-text-xs edu-font-mono edu-text-8a7c63 edu-uppercase edu-mb-3 edu-block">Danh sách câu hỏi ({questions.length})</span>
-            <div className="edu-space-y-2">
+            <span className="create-game-flow__text--40 admin-muted-text">Danh sách câu hỏi ({questions.length})</span>
+            <div className="create-game-flow__block--9">
               {questions.map((q, idx) => (
-                <div key={q.id || idx} className="note-card edu-p-4">
-                  <div className="edu-flex edu-justify-between edu-items-start edu-mb-2">
-                    <span className="edu-w-6 edu-h-6 edu-rounded-full edu-bg-ink edu-text-paper edu-text-xs edu-flex edu-items-center edu-justify-center edu-font-mono edu-flex-shrink-0">{idx + 1}</span>
-                    <span className="edu-inline-flex edu-items-center edu-gap-0-5 edu-text-xs edu-font-mono edu-text-8a7c63"><Timer className="edu-w-3 edu-h-3" /> {q.timeLimit}s · <Star className="edu-w-3 edu-h-3" /> {q.points}</span>
+                <div key={q.id || idx} className="create-game-flow__block--13 note-card">
+                  <div className="create-game-flow__layout--20 admin-flex-row">
+                    <span className="create-game-flow__badge--6 admin-ink-surface admin-flex-row admin-bg-surface admin-accent-surface admin-pill">{idx + 1}</span>
+                    <span className="create-game-flow__text--44 admin-muted-text"><Timer className="create-game-flow__timer" /> {q.timeLimit}s · <Star className="create-game-flow__star" /> {q.points}</span>
                   </div>
-                  <p className="edu-font-body edu-text-sm edu-text-ink edu-mb-2">{q.content || "—"}</p>
-                  <div className="edu-grid edu-grid-cols-2 edu-gap-2">
+                  <p className="create-game-flow__text--45">{q.content || "—"}</p>
+                  <div className="create-game-flow__grid--6">
                     {q.options.map((o, i) => (
-                      <div key={o.id} className="edu-text-xs edu-px-3 edu-py-1-5 edu-rounded-lg edu-border" style={{ borderColor: o.id === q.correctAnswer ? "#1B998B" : "#E7D9BE", background: o.id === q.correctAnswer ? "#1B998B15" : "transparent" }}>
+                      <div key={o.id} className="create-game-flow__panel--11" style={{ borderColor: o.id === q.correctAnswer ? "#1B998B" : "#E7D9BE", background: o.id === q.correctAnswer ? "#1B998B15" : "transparent" }}>
                         {String.fromCharCode(65 + i)}. {o.content || "—"}
                       </div>
                     ))}
@@ -943,7 +940,7 @@ function StepPreview({ form, questions, templates, isPlayToWin, configKey, confi
         )}
 
         {!isPlayToWin && questions.length === 0 && (
-          <div className="edu-p-4 edu-rounded-2xl edu-bg-ink-5 edu-text-sm edu-text-8a7c63">
+          <div className="create-game-flow__panel--10 admin-muted-text admin-bg-surface admin-accent-surface">
             Chưa có câu hỏi nào. Hãy quay lại bước "Câu hỏi" để thêm.
           </div>
         )}

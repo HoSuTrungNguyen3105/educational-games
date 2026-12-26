@@ -1,16 +1,16 @@
 export function Checkbox({ checked, onChange, className = "", disabled = false, label, id }) {
   return (
-    <div className="edu-flex edu-items-center edu-gap-2">
+    <div className="forms-checkbox__layout admin-flex-row">
       <input
         type="checkbox"
         id={id}
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
         disabled={disabled}
-        className={`edu-w-4 edu-h-4 edu-accent-violet-600 edu-shrink-0 edu-cursor-pointer ${disabled ? "edu-opacity-50 edu-cursor-not-allowed" : ""} ${className}`}
+        className={`forms-checkbox__field ${disabled ? "forms-checkbox__field--2" : ""} ${className}`}
       />
       {label && (
-        <label htmlFor={id} className={`edu-text-sm edu-text-ink ${disabled ? "edu-opacity-50 edu-cursor-not-allowed" : "edu-cursor-pointer"}`}>
+        <label htmlFor={id} className={`forms-checkbox__label ${disabled ? "forms-checkbox__label--2" : "forms-checkbox__label--3"}`}>
           {label}
         </label>
       )}

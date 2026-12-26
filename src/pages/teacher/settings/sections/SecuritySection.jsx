@@ -7,45 +7,45 @@ export default function SecuritySection({ session }) {
   const { sessions, sessionsLoading, confirmLogoutAll, setConfirmLogoutAll, revoking, loadSessions, revokeOthers } = session
   return (
     <>
-      <Card id="sec-security" className="edu-scroll-mt-24" title="Bảo mật tài khoản" icon={ShieldCheck}
+      <Card id="sec-security" className="security-section__card" title="Bảo mật tài khoản" icon={ShieldCheck}
         hint="Phiên đăng nhập lấy từ bảng refresh token thật của hệ thống (cookie HttpOnly + hash trong DB), không phải danh sách tự đặt."
         actions={
           <>
-            <GhostButton onClick={loadSessions} className="edu-imp-px-3 edu-imp-py-1-5 edu-text-xs edu-rounded-lg">
-              <RefreshCw className={`edu-w-3-5 edu-h-3-5 edu-mr-1 ${sessionsLoading ? "edu-animate-spin" : ''}`} />Làm mới
+            <GhostButton onClick={loadSessions} className="security-section__card--2">
+              <RefreshCw className={`security-section__card--3 ${sessionsLoading ? "security-section__card--4" : ''}`} />Làm mới
             </GhostButton>
             <button onClick={() => setConfirmLogoutAll(true)} disabled={revoking || !(sessions?.total > 1)}
-              className="edu-px-3 edu-py-1-5 edu-rounded-lg edu-border edu-border-red-200 edu-text-red-600 edu-text-xs edu-font-display edu-font-semibold edu-hover-bg-red-50 edu-disabled-opacity-40 edu-transition">
+              className="security-section__card--5 admin-border-danger">
               Đăng xuất thiết bị khác
             </button>
           </>
         }>
-        {sessions?.error && <p className="edu-text-sm edu-text-ticket edu-mb-2">{sessions.error}</p>}
+        {sessions?.error && <p className="security-section__text">{sessions.error}</p>}
         {!sessions && !sessionsLoading ? (
-          <p className="edu-text-sm edu-text-8a7c63">Chưa đọc được danh sách phiên.</p>
+          <p className="security-section__text--2 admin-muted-text">Chưa đọc được danh sách phiên.</p>
         ) : (
-          <div className="edu-space-y-2">
+          <div className="security-section__block">
             <Row k="Số phiên đang hoạt động" v={sessions ? `${sessions.total}` : '—'} />
             {sessions?.current && (
-              <div className="edu-rounded-lg edu-border edu-border-teal-30 edu-bg-teal-10 edu-px-3 edu-py-2 edu-text-xs">
-                <div className="edu-font-semibold edu-text-teal edu-mb-0-5">Máy bạn đang dùng</div>
-                <div className="edu-text-ink">{deviceName(sessions.current.userAgent)}
+              <div className="security-section__panel admin-bg-surface admin-accent-surface">
+                <div className="security-section__text--3">Máy bạn đang dùng</div>
+                <div className="security-section__text--4">{deviceName(sessions.current.userAgent)}
                   {sessions.current.ip ? ` · IP ${sessions.current.ip}` : ''}</div>
-                <div className="edu-text-8a7c63">Bắt đầu {fmtTime(sessions.current.createdAt)} · hết hạn {fmtTime(sessions.current.expiresAt)}</div>
+                <div className="security-section__text--5 admin-muted-text">Bắt đầu {fmtTime(sessions.current.createdAt)} · hết hạn {fmtTime(sessions.current.expiresAt)}</div>
               </div>
             )}
             {(sessions?.items || []).filter((s) => !s.current).length > 0 && (
-              <ul className="edu-divide-y edu-divide-ink-10 edu-border edu-border-ink-10 edu-rounded-lg edu-overflow-hidden">
+              <ul className="security-section__list">
                 {sessions.items.filter((s) => !s.current).map((s) => (
-                  <li key={s.id} className="edu-px-3 edu-py-2 edu-text-xs edu-flex edu-items-center edu-justify-between edu-gap-3 edu-bg-white-70">
-                    <span className="edu-text-ink">{deviceName(s.userAgent)}{s.ip ? ` · IP ${s.ip}` : ''}</span>
-                    <span className="edu-text-8a7c63 edu-shrink-0">từ {fmtTime(s.createdAt)}</span>
+                  <li key={s.id} className="security-section__list-item admin-flex-row admin-bg-surface">
+                    <span className="security-section__text--4">{deviceName(s.userAgent)}{s.ip ? ` · IP ${s.ip}` : ''}</span>
+                    <span className="security-section__text--6 admin-muted-text">từ {fmtTime(s.createdAt)}</span>
                   </li>
                 ))}
               </ul>
             )}
             {sessions && sessions.total <= 1 && (
-              <p className="edu-text-11px edu-text-b7a987">Chỉ có một thiết bị đang đăng nhập bằng tài khoản này.</p>
+              <p className="security-section__text--7 admin-muted-text">Chỉ có một thiết bị đang đăng nhập bằng tài khoản này.</p>
             )}
           </div>
         )}

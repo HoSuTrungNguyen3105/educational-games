@@ -32,7 +32,7 @@ function NumField({ label, value, onValue }) {
     if (!focused) setText(String(value ?? ""));
   }
   return (
-    <label className="edu-block edu-min-w-0-179d12">
+    <label className="studio-props-panel__label admin-min-width-zero">
       <span className="studio-field-label" style={{ margin: "0 0 3px" }}>{label}</span>
       <input type="number" className="studio-field" value={text}
         onFocus={() => setFocused(true)}
@@ -58,7 +58,7 @@ function GeometryFields({ ed, el }) {
   return (
     <div>
       <span className="studio-field-label">Vị trí & kích thước (canvas 1280×720)</span>
-      <div className="edu-grid edu-grid-cols-2 edu-gap-2">
+      <div className="studio-props-panel__grid">
         <NumField label="X" value={el.x} onValue={setGeo("x")} />
         <NumField label="Y" value={el.y} onValue={setGeo("y")} />
         <NumField label="Rộng" value={el.w} onValue={setGeo("w")} />
@@ -78,16 +78,16 @@ function TextFields({ ed, el, rows = 4 }) {
       <textarea className="studio-field" rows={rows} value={p.text || ""}
         onChange={(e) => setProps({ text: e.target.value }, true)}
         onBlur={() => ed.endTransient()} />
-      <div className="edu-grid edu-grid-cols-2 edu-gap-2">
+      <div className="studio-props-panel__grid">
         <NumField label="Cỡ chữ (8–120)" value={p.fontSize ?? ""}
           onValue={(v, commit) => {
             if (v !== null && Number.isFinite(v)) setProps({ fontSize: Math.min(120, Math.max(8, Math.round(v))) }, true);
             if (commit) ed.endTransient();
           }} />
-        <label className="edu-block edu-min-w-0-179d12">
+        <label className="studio-props-panel__label admin-min-width-zero">
           <span className="studio-field-label" style={{ margin: "0 0 3px" }}>Màu chữ</span>
-          <span className="edu-flex edu-items-center edu-gap-1-5">
-            <input type="color" value={p.color || "#1D2E4A"} className="edu-w-9 edu-h-9 edu-shrink-0 edu-rounded-lg edu-border edu-border-e7d9be edu-cursor-pointer edu-bg-white"
+          <span className="studio-props-panel__text admin-flex-row">
+            <input type="color" value={p.color || "#1D2E4A"} className="studio-props-panel__field admin-bg-surface"
               onChange={(e) => setProps({ color: e.target.value }, true)}
               onBlur={() => ed.endTransient()} />
             <input className="studio-field" value={p.color || ""} placeholder="#1D2E4A"
@@ -97,16 +97,16 @@ function TextFields({ ed, el, rows = 4 }) {
         </label>
       </div>
       <span className="studio-field-label">Căn lề</span>
-      <div className="edu-flex edu-gap-1-5">
+      <div className="studio-props-panel__layout admin-flex-row">
         {[{ v: "left", Icon: AlignLeft }, { v: "center", Icon: AlignCenter }, { v: "right", Icon: AlignRight }].map(({ v, Icon }) => (
           <button key={v} type="button" onClick={() => setProps({ align: v })}
-            className="edu-flex-1 edu-py-2 edu-rounded-10px edu-border edu-grid edu-place-items-center edu-transition"
+            className="studio-props-panel__button admin-flex-grow"
             style={{
               borderColor: (p.align || "left") === v ? "#2F6FED" : "#E7D9BE",
               background: (p.align || "left") === v ? "#F4F8FF" : "#fff",
               color: "#1D2E4A",
             }}>
-            <Icon className="edu-w-4 edu-h-4" />
+            <Icon className="studio-props-panel__icon" />
           </button>
         ))}
       </div>
@@ -120,12 +120,12 @@ function ImageFields({ ed, el, onPickImage }) {
   return (
     <div>
       {p.imageUrl && (
-        <img src={p.imageUrl} alt={p.alt || ""} className="edu-w-full edu-h-32 edu-object-cover edu-rounded-10px edu-border edu-border-e7d9be" />
+        <img src={p.imageUrl} alt={p.alt || ""} className="studio-props-panel__image" />
       )}
       <button type="button" onClick={() => onPickImage(el.id)}
-        className="edu-mt-2-2c9310 edu-w-full edu-inline-flex edu-items-center edu-justify-center edu-gap-2 edu-px-3 edu-py-2-5 edu-rounded-10px edu-font-semibold edu-text-13-5px edu-text-white"
+        className="studio-props-panel__button--2 admin-white-text"
         style={{ background: "#1B998B" }}>
-        <ImagePlus className="edu-w-4 edu-h-4" /> Chọn ảnh từ thư viện
+        <ImagePlus className="studio-props-panel__image-plus" /> Chọn ảnh từ thư viện
       </button>
       <span className="studio-field-label">URL ảnh</span>
       <input className="studio-field" value={p.imageUrl || ""} placeholder="https://…"
@@ -165,10 +165,10 @@ function QuestionFields({ ed, el }) {
   return (
     <div>
       <span className="studio-field-label">Loại câu hỏi</span>
-      <div className="edu-flex edu-gap-1-5">
+      <div className="studio-props-panel__layout admin-flex-row">
         {[{ v: "single", label: "Trắc nghiệm 1 đáp án" }, { v: "fill", label: "Điền từ" }].map(({ v, label }) => (
           <button key={v} type="button" onClick={() => switchType(v)}
-            className="edu-flex-1 edu-px-2 edu-py-2 edu-rounded-10px edu-border edu-text-12-5px edu-font-semibold edu-transition"
+            className="studio-props-panel__button--3 admin-flex-grow"
             style={{
               borderColor: p.qtype === v ? "#2F6FED" : "#E7D9BE",
               background: p.qtype === v ? "#F4F8FF" : "#fff",
@@ -187,28 +187,28 @@ function QuestionFields({ ed, el }) {
       {p.qtype === "single" ? (
         <div>
           <span className="studio-field-label">Đáp án — chọn nút tròn ở đáp án đúng</span>
-          <div className="edu-space-y-1-5">
+          <div className="studio-props-panel__block">
             {options.map((opt, i) => (
-              <div key={opt.id} className="edu-flex edu-items-center edu-gap-1-5">
-                <input type="radio" name={`correct-${el.id}`} className="edu-w-4 edu-h-4 edu-shrink-0 edu-accent-1b998b"
+              <div key={opt.id} className="studio-props-panel__layout--2 admin-flex-row">
+                <input type="radio" name={`correct-${el.id}`} className="studio-props-panel__field--2"
                   checked={p.correctAnswer === opt.id && !!p.correctAnswer}
                   onChange={() => setProps({ correctAnswer: opt.id })} />
                 <input className="studio-field" value={opt.content} placeholder={`Đáp án ${i + 1}`}
                   onChange={(e) => patchOption(opt.id, e.target.value)}
                   onBlur={() => ed.endTransient()} />
                 <button type="button" title="Xoá đáp án" onClick={() => removeOption(opt.id)}
-                  className="edu-shrink-0 edu-w-8 edu-h-8 edu-grid edu-place-items-center edu-rounded-lg edu-text-d64545 edu-hover-bg-fdecec">
-                  <Trash2 className="edu-w-4 edu-h-4" />
+                  className="studio-props-panel__button--4">
+                  <Trash2 className="studio-props-panel__trash2" />
                 </button>
               </div>
             ))}
           </div>
           <button type="button" disabled={options.length >= 10}
             onClick={() => setProps({ options: [...options, { id: uid("opt"), content: "" }] })}
-            className="edu-mt-2-2c9310 edu-inline-flex edu-items-center edu-gap-1-5 edu-px-3 edu-py-1-5 edu-rounded-full edu-border edu-border-e7d9be edu-bg-white edu-text-12-5px edu-font-semibold edu-text-ink edu-disabled-opacity-40">
-            <Plus className="edu-w-3-5 edu-h-3-5" /> Thêm đáp án
+            className="studio-props-panel__button--5 admin-bg-surface admin-pill">
+            <Plus className="studio-props-panel__plus" /> Thêm đáp án
           </button>
-          {!p.correctAnswer && <p className="edu-mt-2-2c9310 edu-text-12px edu-text-b45309">Chưa chọn đáp án đúng — sẽ không xuất bản được.</p>}
+          {!p.correctAnswer && <p className="studio-props-panel__text--2">Chưa chọn đáp án đúng — sẽ không xuất bản được.</p>}
         </div>
       ) : (
         <div>
@@ -216,11 +216,11 @@ function QuestionFields({ ed, el }) {
           <input className="studio-field" value={p.correctAnswer || ""} placeholder="VD: 12"
             onChange={(e) => setProps({ correctAnswer: e.target.value }, true)}
             onBlur={() => ed.endTransient()} />
-          <p className="edu-mt-1-5 edu-text-12px edu-text-8a7c63">Chấm không phân biệt hoa thường, tự cắt khoảng trắng thừa.</p>
+          <p className="studio-props-panel__text--3 admin-muted-text">Chấm không phân biệt hoa thường, tự cắt khoảng trắng thừa.</p>
         </div>
       )}
 
-      <div className="edu-grid edu-grid-cols-2 edu-gap-2">
+      <div className="studio-props-panel__grid">
         <NumField label="Điểm" value={p.points ?? ""}
           onValue={(v, commit) => {
             if (v !== null && Number.isFinite(v)) setProps({ points: Math.max(0, Math.round(v)) }, true);
@@ -235,7 +235,7 @@ function QuestionFields({ ed, el }) {
       <input className="studio-field" value={p.feedbackCorrect || ""} placeholder="Khi đúng — VD: Giỏi lắm!"
         onChange={(e) => setProps({ feedbackCorrect: e.target.value }, true)}
         onBlur={() => ed.endTransient()} />
-      <input className="studio-field edu-mt-1-5" value={p.feedbackWrong || ""} placeholder="Khi sai — VD: Gần đúng rồi, thử lại nhé"
+      <input className="studio-props-panel__field--3 studio-field" value={p.feedbackWrong || ""} placeholder="Khi sai — VD: Gần đúng rồi, thử lại nhé"
         onChange={(e) => setProps({ feedbackWrong: e.target.value }, true)}
         onBlur={() => ed.endTransient()} />
     </div>
@@ -251,15 +251,15 @@ function DecorFields({ ed, el }) {
       <input className="studio-field" value={p.emoji || ""} maxLength={16}
         onChange={(e) => ed.patchElementProps(el.id, { emoji: e.target.value }, true)}
         onBlur={() => ed.endTransient()} placeholder="VD: 🚌" />
-      <div className="edu-mt-2-2c9310 edu-grid edu-grid-cols-6 edu-gap-1">
+      <div className="studio-props-panel__grid--2">
         {DECOR_EMOJIS.slice(0, 18).map((d) => (
           <button key={d.emoji} type="button" title={d.label} onClick={() => setEmoji(d.emoji)}
-            className="edu-aspect-square edu-grid edu-place-items-center edu-rounded-lg edu-border edu-border-e7d9be edu-bg-white edu-text-19px edu-hover-bg-fff6e7 edu-transition">
+            className="studio-props-panel__button--6 admin-bg-surface">
             {d.emoji}
           </button>
         ))}
       </div>
-      <p className="edu-mt-2-2c9310 edu-text-12px edu-leading-relaxed edu-text-8a7c63">
+      <p className="studio-props-panel__text--4 admin-muted-text">
         Cỡ hình = chiều nhỏ của khung. Kéo góc để phóng to/thu nhỏ.
       </p>
     </div>
@@ -273,17 +273,17 @@ function GameFields({ ed, el, games, gameById }) {
   return (
     <div>
       {game ? (
-        <div className="edu-flex edu-items-center edu-gap-2-5 edu-p-2 edu-rounded-10px edu-border edu-border-e7d9be edu-bg-white">
-          <div className="edu-w-12 edu-h-12 edu-rounded-lg edu-overflow-hidden edu-shrink-0" style={{ background: "#EFE6D2" }}>
-            {thumb && <img src={thumb} alt="" className="edu-w-full edu-h-full edu-object-cover" />}
+        <div className="studio-props-panel__layout--3 admin-flex-row admin-bg-surface">
+          <div className="studio-props-panel__panel" style={{ background: "#EFE6D2" }}>
+            {thumb && <img src={thumb} alt="" className="studio-props-panel__image--2" />}
           </div>
-          <div className="edu-min-w-0-179d12">
-            <p className="edu-text-13-5px edu-font-semibold edu-text-ink edu-truncate">{game.name}</p>
-            <p className="edu-text-12px edu-text-8a7c63 edu-truncate">{game.subject || "—"}</p>
+          <div className="studio-props-panel__block--2 admin-min-width-zero">
+            <p className="studio-props-panel__text--5">{game.name}</p>
+            <p className="studio-props-panel__text--6 admin-muted-text">{game.subject || "—"}</p>
           </div>
         </div>
       ) : (
-        <p className="edu-text-13px edu-text-b45309">
+        <p className="studio-props-panel__text--7">
           {p.gameId
             ? "Game đã chọn không còn tồn tại — chọn game khác, nếu không sẽ không xuất bản được."
             : "Chưa chọn game."}
@@ -297,7 +297,7 @@ function GameFields({ ed, el, games, gameById }) {
           <option key={g._id} value={g._id}>{g.name}{g.subject ? ` (${g.subject})` : ""}</option>
         ))}
       </select>
-      <p className="edu-mt-2-2c9310 edu-text-12px edu-leading-relaxed edu-text-8a7c63">
+      <p className="studio-props-panel__text--4 admin-muted-text">
         Phần tử chỉ giữ tham chiếu tới game trong thư viện. Khi học sinh bấm vào, game mở ở trang chơi riêng — điểm game chưa cộng vào bài học (sẽ làm ở đợt tích hợp runtime).
       </p>
     </div>
@@ -312,16 +312,16 @@ function LessonMetaFields({ ed, subjects, onPickCover }) {
     <div>
       {/* Nền của TRANG đang chọn — cùng dữ liệu với tab "Nền" bên trái. */}
       <span className="studio-field-label">Nền trang hiện tại</span>
-      <div className="edu-grid edu-grid-cols-3 edu-gap-1-5">
+      <div className="studio-props-panel__grid--3">
         {PAGE_BACKGROUNDS.map((b) => {
           const active = currentBg === b.id;
           return (
             <button key={b.id} type="button" title={b.hint}
               onClick={() => ed.patchPage({ background: b.id })}
-              className="edu-rounded-lg edu-border edu-p-1 edu-transition"
+              className="studio-props-panel__button--7"
               style={{ borderColor: active ? "#2F6FED" : "#E7D9BE", background: active ? "#F4F8FF" : "#fff" }}>
-              <span className="edu-block edu-h-7 edu-rounded edu-border edu-border-black-10" style={b.preview} />
-              <span className="edu-mt-0-5-f8e47d edu-block edu-text-10-5px edu-font-semibold edu-text-ink edu-truncate">{b.label}</span>
+              <span className="studio-props-panel__text--8" style={b.preview} />
+              <span className="studio-props-panel__text--9">{b.label}</span>
             </button>
           );
         })}
@@ -356,29 +356,29 @@ function LessonMetaFields({ ed, subjects, onPickCover }) {
         onBlur={() => ed.endTransient()} placeholder="Mỗi mục tiêu một dòng…" />
       <span className="studio-field-label">Ảnh bìa</span>
       {doc.coverImage ? (
-        <img src={doc.coverImage} alt="" className="edu-w-full edu-h-28 edu-object-cover edu-rounded-10px edu-border edu-border-e7d9be" />
+        <img src={doc.coverImage} alt="" className="studio-props-panel__image--3" />
       ) : null}
-      <div className="edu-flex edu-gap-1-5">
+      <div className="studio-props-panel__layout admin-flex-row">
         <button type="button" onClick={onPickCover}
-          className="edu-flex-1 edu-inline-flex edu-items-center edu-justify-center edu-gap-2 edu-px-3 edu-py-2-5 edu-rounded-10px edu-font-semibold edu-text-13-5px edu-text-white"
+          className="studio-props-panel__button--8 admin-flex-grow admin-white-text"
           style={{ background: "#1B998B" }}>
-          <ImagePlus className="edu-w-4 edu-h-4" /> Chọn ảnh từ thư viện
+          <ImagePlus className="studio-props-panel__image-plus" /> Chọn ảnh từ thư viện
         </button>
         {doc.coverImage ? (
           <button type="button" onClick={() => ed.setMeta({ coverImage: "" })}
-            className="edu-px-3 edu-py-2-5 edu-rounded-10px edu-border edu-border-e7d9be edu-bg-white edu-font-semibold edu-text-13-5px edu-text-d64545">
+            className="studio-props-panel__button--9 admin-bg-surface">
             Xoá bìa
           </button>
         ) : null}
       </div>
-      <input className="studio-field edu-mt-1-5" value={doc.coverImage || ""} placeholder="hoặc dán URL ảnh…"
+      <input className="studio-props-panel__field--3 studio-field" value={doc.coverImage || ""} placeholder="hoặc dán URL ảnh…"
         onChange={(e) => ed.setMeta({ coverImage: e.target.value }, true)}
         onBlur={() => ed.endTransient()} />
-      <div className="edu-mt-4 edu-rounded-10px edu-border edu-border-e7d9be edu-bg-white edu-p-3 edu-text-12-5px edu-leading-relaxed edu-text-5b4a12">
+      <div className="studio-props-panel__panel--2 admin-bg-surface">
         <p>Trạng thái: <b>{ed.status === "published" ? "Đã xuất bản" : "Bản nháp"}</b></p>
         <p>{ed.pages.length} trang · {totalElements} phần tử · Canvas 1280×720</p>
         {ed.status === "published" && (
-          <p className="edu-mt-1-cc2c9a edu-text-b45309">Bài đang xuất bản: nội dung lưu mới sẽ áp dụng ngay cho học sinh.</p>
+          <p className="studio-props-panel__text--10">Bài đang xuất bản: nội dung lưu mới sẽ áp dụng ngay cho học sinh.</p>
         )}
       </div>
     </div>
@@ -388,44 +388,44 @@ function LessonMetaFields({ ed, subjects, onPickCover }) {
 export default function PropsPanel({ ed, games, gameById, subjects, onPickImage, onPickCover }) {
   const el = ed.selectedElement;
   return (
-    <aside className="studio-props edu-w-292px edu-shrink-0 edu-border-l edu-border-e7d9be edu-bg-fffbf2 edu-overflow-y-auto edu-min-h-0">
-      <div className="edu-p-3-5">
+    <aside className="studio-props-panel__sidebar admin-bg-surface studio-props">
+      <div className="studio-props-panel__block--3">
         {el ? (
           <>
-            <div className="edu-flex edu-items-center edu-gap-1-5">
-              <h3 className="edu-flex-1 edu-font-display edu-font-bold edu-text-ink edu-text-15px">{TYPE_LABELS[el.type] || el.type}</h3>
+            <div className="studio-props-panel__layout--2 admin-flex-row">
+              <h3 className="studio-props-panel__subsection-title admin-flex-grow">{TYPE_LABELS[el.type] || el.type}</h3>
               <button type="button" title="Đưa xuống lớp dưới" onClick={() => ed.moveElementLayer(el.id, -1)}
-                className="edu-w-8 edu-h-8 edu-grid edu-place-items-center edu-rounded-lg edu-border edu-border-e7d9be edu-bg-white edu-text-ink edu-hover-bg-f4f8ff">
-                <ArrowDown className="edu-w-4 edu-h-4" />
+                className="studio-props-panel__button--10 admin-bg-surface">
+                <ArrowDown className="studio-props-panel__arrow-down" />
               </button>
               <button type="button" title="Đưa lên lớp trên" onClick={() => ed.moveElementLayer(el.id, 1)}
-                className="edu-w-8 edu-h-8 edu-grid edu-place-items-center edu-rounded-lg edu-border edu-border-e7d9be edu-bg-white edu-text-ink edu-hover-bg-f4f8ff">
-                <ArrowUp className="edu-w-4 edu-h-4" />
+                className="studio-props-panel__button--10 admin-bg-surface">
+                <ArrowUp className="studio-props-panel__arrow-up" />
               </button>
               <button type="button" title="Nhân bản phần tử" onClick={() => ed.duplicateElement(el.id)}
-                className="edu-w-8 edu-h-8 edu-grid edu-place-items-center edu-rounded-lg edu-border edu-border-e7d9be edu-bg-white edu-text-ink edu-hover-bg-f4f8ff">
-                <Copy className="edu-w-4 edu-h-4" />
+                className="studio-props-panel__button--10 admin-bg-surface">
+                <Copy className="studio-props-panel__copy" />
               </button>
               <button type="button" title="Xoá phần tử" onClick={() => ed.removeElement(el.id)}
-                className="edu-w-8 edu-h-8 edu-grid edu-place-items-center edu-rounded-lg edu-border edu-border-e7d9be edu-bg-white edu-text-d64545 edu-hover-bg-fdecec">
-                <Trash2 className="edu-w-4 edu-h-4" />
+                className="studio-props-panel__button--11 admin-bg-surface">
+                <Trash2 className="studio-props-panel__trash2" />
               </button>
             </div>
-            <div className="edu-mt-1-cc2c9a">
+            <div className="studio-props-panel__block--4">
               {(el.type === "title" || el.type === "text" || el.type === "note") && <TextFields ed={ed} el={el} rows={el.type === "title" ? 2 : 5} />}
               {el.type === "image" && <ImageFields ed={ed} el={el} onPickImage={onPickImage} />}
               {el.type === "question" && <QuestionFields ed={ed} el={el} />}
               {el.type === "game" && <GameFields ed={ed} el={el} games={games} gameById={gameById} />}
               {el.type === "decor" && <DecorFields ed={ed} el={el} />}
             </div>
-            <div className="edu-mt-2-2c9310 edu-border-t edu-border-e7d9be-80 edu-pt-1">
+            <div className="studio-props-panel__panel--3">
               <GeometryFields ed={ed} el={el} />
             </div>
           </>
         ) : (
           <>
-            <h3 className="edu-font-display edu-font-bold edu-text-ink edu-text-15px">Thông tin bài học</h3>
-            <p className="edu-text-12px edu-text-8a7c63 edu-mt-0-5-f8e47d edu-mb-1">Chọn một phần tử trên canvas để sửa thuộc tính của nó.</p>
+            <h3 className="studio-props-panel__subsection-title--2">Thông tin bài học</h3>
+            <p className="studio-props-panel__text--11 admin-muted-text">Chọn một phần tử trên canvas để sửa thuộc tính của nó.</p>
             <LessonMetaFields ed={ed} subjects={subjects} onPickCover={onPickCover} />
           </>
         )}

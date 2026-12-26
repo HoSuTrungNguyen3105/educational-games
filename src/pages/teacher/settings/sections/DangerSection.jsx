@@ -34,38 +34,38 @@ function DataQualityPanel() {
     ['Lớp trùng tên + năm học', sec.duplicateClasses?.byNameAndYear, (g) => g.items.map((x) => `${x.name} (${x.code})`).join('  |  ')],
   ]
   const renderGroup = (title, group, line) => group && (
-    <details key={title} className="edu-rounded-xl edu-border edu-border-amber-200 edu-bg-amber-50-50 edu-p-3">
-      <summary className="edu-cursor-pointer edu-text-sm edu-font-semibold edu-text-amber-800">
+    <details key={title} className="danger-section__panel admin-bg-surface admin-accent-surface">
+      <summary className="danger-section__text">
         {title}: {group.total}{group.truncated ? ` (hiện ${group.items.length} đầu)` : ''}
       </summary>
       {group.total === 0
-        ? <p className="edu-mt-1-cc2c9a edu-text-xs edu-text-8a7c63">Không có mục nào.</p>
-        : <ul className="edu-mt-2-2c9310 edu-space-y-1 edu-text-xs edu-text-ink-80 edu-break-words">
+        ? <p className="danger-section__text--2 admin-muted-text">Không có mục nào.</p>
+        : <ul className="danger-section__list admin-muted-text">
             {group.items.map((x, i) => <li key={i}>• {line(x)}</li>)}
           </ul>}
     </details>
   )
   return (
-    <div className="edu-rounded-xl edu-border edu-border-amber-300-60 edu-bg-amber-50-30 edu-p-3">
-      <div className="edu-flex edu-flex-wrap edu-items-center edu-justify-between edu-gap-3">
-        <div className="edu-min-w-0-179d12">
-          <div className="edu-text-sm edu-font-semibold edu-text-ink">Kiểm tra dữ liệu trùng / mồ côi</div>
-          <p className="edu-text-11px edu-text-8a7c63 edu-leading-snug">
+    <div className="danger-section__panel--2 admin-bg-surface admin-accent-surface">
+      <div className="danger-section__layout admin-flex-row">
+        <div className="danger-section__block admin-min-width-zero">
+          <div className="danger-section__text--3">Kiểm tra dữ liệu trùng / mồ côi</div>
+          <p className="danger-section__text--4 admin-muted-text">
             Mẫu thiếu ảnh, mẫu/tài liệu/môn/lớp trùng tên không dấu, học sinh chưa lớp,
             câu ngân hàng chưa game dùng. Chỉ báo cáo — không tự gộp hay xoá dữ liệu cũ.
           </p>
         </div>
         <button onClick={load} disabled={busy}
-          className="edu-shrink-0 edu-px-3 edu-py-1-5 edu-rounded-lg edu-border-2 edu-border-amber-400 edu-text-amber-700 edu-text-xs edu-font-semibold edu-hover-bg-amber-100 edu-disabled-opacity-40 edu-transition">
-          {busy ? <Loader2 className="edu-w-3-5 edu-h-3-5 edu-inline edu-mr-1 edu-animate-spin" /> : <ClipboardCheck className="edu-w-3-5 edu-h-3-5 edu-inline edu-mr-1" />}
+          className="danger-section__button admin-outline-button">
+          {busy ? <Loader2 className="danger-section__loader2" /> : <ClipboardCheck className="danger-section__clipboard-check" />}
           {busy ? 'Đang kiểm tra…' : report ? 'Kiểm tra lại' : 'Kiểm tra ngay'}
         </button>
       </div>
-      {err && <p className="edu-mt-2-2c9310 edu-text-xs edu-text-red-600">{err}</p>}
+      {err && <p className="danger-section__text--5">{err}</p>}
       {report && (
-        <div className="edu-mt-3 edu-space-y-2">
-          <p className="edu-text-xs edu-text-8a7c63">
-            Tổng <b className="edu-text-ink">{report.issueCount}</b> mục cần xem · câu ngân hàng đang được game dùng{' '}
+        <div className="danger-section__block--2">
+          <p className="danger-section__text--6 admin-muted-text">
+            Tổng <b className="danger-section__text--7">{report.issueCount}</b> mục cần xem · câu ngân hàng đang được game dùng{' '}
             {report.totals.bankQuestionsUsedByGame}/{report.totals.bankQuestions}. {report.note}
           </p>
           {DQ_GROUPS.map(([key, title, line]) => renderGroup(title, sec[key], line))}
@@ -127,15 +127,15 @@ function BackupTrashPanels() {
   }
 
   return (
-    <div className="edu-space-y-4">
-      {err && <p className="edu-text-xs edu-text-red-600">{err}</p>}
-      {msg && <p className="edu-text-xs edu-text-teal-700">{msg}</p>}
+    <div className="danger-section__block--3">
+      {err && <p className="danger-section__text--8">{err}</p>}
+      {msg && <p className="danger-section__text--9">{msg}</p>}
 
-      <div className="edu-rounded-xl edu-border edu-border-teal-25 edu-bg-teal-5 edu-p-3">
-        <div className="edu-flex edu-flex-wrap edu-items-center edu-justify-between edu-gap-3">
-          <div className="edu-min-w-0-179d12">
-            <div className="edu-text-sm edu-font-semibold edu-text-ink"><History className="edu-w-4 edu-h-4 edu-inline edu-mr-1" />Bản sao lưu đã lưu</div>
-            <p className="edu-text-11px edu-text-8a7c63 edu-leading-snug">
+      <div className="danger-section__panel--3 admin-bg-surface admin-accent-surface">
+        <div className="danger-section__layout admin-flex-row">
+          <div className="danger-section__block admin-min-width-zero">
+            <div className="danger-section__text--3"><History className="danger-section__history" />Bản sao lưu đã lưu</div>
+            <p className="danger-section__text--4 admin-muted-text">
               Tự động mỗi {cfg.intervalHours ?? 24} giờ, giữ tối đa {cfg.maxSnapshots ?? 7} bản tự động
               / {fmtBytes(cfg.maxBytes)} trong hệ thống. Không gồm mật khẩu, phiên hay token.
               Khôi phục theo kiểu gộp: thêm/cập nhật bản ghi, không xoá dữ liệu mới hơn,
@@ -144,32 +144,32 @@ function BackupTrashPanels() {
           </div>
           <button onClick={() => run('create', () => systemService.createBackup(), () => 'Đã tạo bản sao lưu mới.')}
             disabled={Boolean(busy)}
-            className="edu-shrink-0 edu-px-3 edu-py-1-5 edu-rounded-lg edu-border-2 edu-border-teal-50 edu-text-teal-700 edu-text-xs edu-font-semibold edu-hover-bg-teal-10 edu-disabled-opacity-40 edu-transition">
-            {busy === 'create' ? <Loader2 className="edu-w-3-5 edu-h-3-5 edu-inline edu-mr-1 edu-animate-spin" /> : <Plus className="edu-w-3-5 edu-h-3-5 edu-inline edu-mr-1" />}
+            className="danger-section__button--2 admin-outline-button">
+            {busy === 'create' ? <Loader2 className="danger-section__loader2" /> : <Plus className="danger-section__plus" />}
             Tạo bản sao lưu ngay
           </button>
         </div>
-        {!backups ? <p className="edu-mt-2-2c9310 edu-text-xs edu-text-8a7c63">Đang tải…</p>
-          : backups.snapshots.length === 0 ? <p className="edu-mt-2-2c9310 edu-text-xs edu-text-8a7c63">Chưa có bản sao lưu nào được lưu.</p>
+        {!backups ? <p className="danger-section__text--10 admin-muted-text">Đang tải…</p>
+          : backups.snapshots.length === 0 ? <p className="danger-section__text--10 admin-muted-text">Chưa có bản sao lưu nào được lưu.</p>
           : (
-            <ul className="edu-mt-3 edu-space-y-2">
+            <ul className="danger-section__list--2">
               {backups.snapshots.map((b) => (
-                <li key={b.id} className="edu-flex edu-flex-wrap edu-items-center edu-gap-2 edu-rounded-lg edu-bg-white-60 edu-border edu-border-teal-15 edu-px-3 edu-py-2">
-                  <div className="edu-min-w-0-179d12 edu-flex-1">
-                    <div className="edu-text-xs edu-font-semibold edu-text-ink">
+                <li key={b.id} className="danger-section__list-item admin-flex-row admin-bg-surface">
+                  <div className="danger-section__block--4 admin-flex-grow admin-min-width-zero">
+                    <div className="danger-section__text--11">
                       {fmtDate(b.createdAt)} · {b.kind === 'auto' ? 'Tự động' : `Thủ công${b.createdBy ? ` (${b.createdBy})` : ''}`}
                     </div>
-                    <div className="edu-text-11px edu-text-8a7c63">{b.collections} collection · {b.totalDocs} bản ghi · {fmtBytes(b.bytes)}</div>
+                    <div className="danger-section__text--12 admin-muted-text">{b.collections} collection · {b.totalDocs} bản ghi · {fmtBytes(b.bytes)}</div>
                   </div>
                   <button onClick={() => run(`dl-${b.id}`, () => systemService.downloadBackupSnapshot(b.id), () => 'Đã tải bản sao lưu.')}
                     disabled={Boolean(busy)}
-                    className="edu-px-2-5 edu-py-1 edu-rounded-lg edu-border edu-border-teal-40 edu-text-teal-700 edu-text-xs edu-font-semibold edu-hover-bg-teal-10 edu-disabled-opacity-40">
-                    <Download className="edu-w-3-5 edu-h-3-5 edu-inline edu-mr-1" />Tải
+                    className="danger-section__button--3">
+                    <Download className="danger-section__download" />Tải
                   </button>
                   <button onClick={() => { setAction({ type: 'restore-backup', item: b }); setPhrase('') }}
                     disabled={Boolean(busy)}
-                    className="edu-px-2-5 edu-py-1 edu-rounded-lg edu-border edu-border-amber-400 edu-text-amber-700 edu-text-xs edu-font-semibold edu-hover-bg-amber-50 edu-disabled-opacity-40">
-                    <RotateCcw className="edu-w-3-5 edu-h-3-5 edu-inline edu-mr-1" />Khôi phục
+                    className="danger-section__button--4">
+                    <RotateCcw className="danger-section__rotate-ccw" />Khôi phục
                   </button>
                 </li>
               ))}
@@ -177,37 +177,37 @@ function BackupTrashPanels() {
           )}
       </div>
 
-      <div className="edu-rounded-xl edu-border edu-border-red-200 edu-bg-red-50-40 edu-p-3">
-        <div className="edu-text-sm edu-font-semibold edu-text-ink"><Trash2 className="edu-w-4 edu-h-4 edu-inline edu-mr-1" />Thùng rác</div>
-        <p className="edu-text-11px edu-text-8a7c63 edu-leading-snug">
+      <div className="danger-section__panel--4 admin-border-danger admin-bg-surface admin-accent-surface">
+        <div className="danger-section__text--3"><Trash2 className="danger-section__trash2" />Thùng rác</div>
+        <p className="danger-section__text--4 admin-muted-text">
           Dữ liệu xoá theo phạm vi được giữ ở đây {cfg.trashRetentionDays ?? 30} ngày rồi tự xoá vĩnh viễn.
           Khôi phục chỉ chèn lại bản ghi chưa tồn tại; file HTML/ảnh template trên kho lưu trữ đã xoá thật, không khôi phục được.
           Tài khoản khôi phục từ thùng rác không còn mật khẩu cũ — cần đặt lại mật khẩu.
         </p>
-        {!trash ? <p className="edu-mt-2-2c9310 edu-text-xs edu-text-8a7c63">Đang tải…</p>
-          : trash.batches.length === 0 ? <p className="edu-mt-2-2c9310 edu-text-xs edu-text-8a7c63">Thùng rác trống.</p>
+        {!trash ? <p className="danger-section__text--10 admin-muted-text">Đang tải…</p>
+          : trash.batches.length === 0 ? <p className="danger-section__text--10 admin-muted-text">Thùng rác trống.</p>
           : (
-            <ul className="edu-mt-3 edu-space-y-2">
+            <ul className="danger-section__list--2">
               {trash.batches.map((b) => (
-                <li key={b.batchId} className="edu-flex edu-flex-wrap edu-items-center edu-gap-2 edu-rounded-lg edu-bg-white-60 edu-border edu-border-red-100 edu-px-3 edu-py-2">
-                  <div className="edu-min-w-0-179d12 edu-flex-1">
-                    <div className="edu-text-xs edu-font-semibold edu-text-ink">
+                <li key={b.batchId} className="danger-section__list-item--2 admin-border-danger admin-flex-row admin-bg-surface">
+                  <div className="danger-section__block--4 admin-flex-grow admin-min-width-zero">
+                    <div className="danger-section__text--11">
                       {SCOPE_LABELS[b.scope] || b.scope} · {b.total} bản ghi · {fmtBytes(b.bytes)}
                     </div>
-                    <div className="edu-text-11px edu-text-8a7c63">
+                    <div className="danger-section__text--12 admin-muted-text">
                       Xoá {fmtDate(b.deletedAt)}{b.deletedBy ? ` bởi ${b.deletedBy}` : ''} · tự xoá vĩnh viễn {fmtDate(b.expiresAt)}
                       {' · '}{Object.entries(b.collections).map(([k, v]) => `${k}: ${v}`).join(', ')}
                     </div>
                   </div>
                   <button onClick={() => { setAction({ type: 'restore-trash', item: b }); setPhrase('') }}
                     disabled={Boolean(busy)}
-                    className="edu-px-2-5 edu-py-1 edu-rounded-lg edu-border edu-border-teal-40 edu-text-teal-700 edu-text-xs edu-font-semibold edu-hover-bg-teal-10 edu-disabled-opacity-40">
-                    <RotateCcw className="edu-w-3-5 edu-h-3-5 edu-inline edu-mr-1" />Khôi phục
+                    className="danger-section__button--3">
+                    <RotateCcw className="danger-section__rotate-ccw" />Khôi phục
                   </button>
                   <button onClick={() => { setAction({ type: 'purge-trash', item: b }); setPhrase('') }}
                     disabled={Boolean(busy)}
-                    className="edu-px-2-5 edu-py-1 edu-rounded-lg edu-border edu-border-red-300 edu-text-red-600 edu-text-xs edu-font-semibold edu-hover-bg-red-50 edu-disabled-opacity-40">
-                    <Trash2 className="edu-w-3-5 edu-h-3-5 edu-inline edu-mr-1" />Xoá vĩnh viễn
+                    className="danger-section__button--5 admin-border-danger">
+                    <Trash2 className="danger-section__trash2--2" />Xoá vĩnh viễn
                   </button>
                 </li>
               ))}
@@ -230,8 +230,8 @@ function BackupTrashPanels() {
         onConfirm={confirmAction}
         onClose={() => { if (!busy) { setAction(null); setPhrase('') } }}>
         {phraseNeeded && (
-          <label className="edu-block edu-mb-4">
-            <span className={label}>Gõ đúng <b className="edu-text-red-600">{phraseNeeded}</b> để xác nhận</span>
+          <label className="danger-section__label">
+            <span className={label}>Gõ đúng <b className="danger-section__text--13">{phraseNeeded}</b> để xác nhận</span>
             <Input value={phrase} onChange={setPhrase} placeholder={phraseNeeded} autoComplete="off" />
           </label>
         )}
@@ -244,32 +244,32 @@ export default function DangerSection({ isAdmin, tools }) {
   const { backupBusy, dangerScope, setDangerScope, dangerText, setDangerText, dangerBusy, downloadBackup, runDangerDelete, trashRefresh } = tools
   return (
     <>
-      <Card id="sec-danger" className="edu-scroll-mt-24 edu-border-l-4 edu-border-l-red-400" title="Vùng nguy hiểm" icon={TriangleAlert}
+      <Card id="sec-danger" className="danger-section__card" title="Vùng nguy hiểm" icon={TriangleAlert}
         hint="Sao lưu trước khi xoá. Mọi thao tác ở đây chỉ tài khoản admin thực hiện được, phải gõ đúng cụm xác nhận và đều ghi nhật ký. Dữ liệu xoá theo phạm vi vào thùng rác trước, khôi phục được trong thời gian lưu giữ.">
         {!isAdmin ? (
-          <p className="edu-text-sm edu-text-8a7c63">Chỉ tài khoản <b>admin</b> mới sao lưu hoặc xoá dữ liệu tại đây.</p>
+          <p className="danger-section__text--14 admin-muted-text">Chỉ tài khoản <b>admin</b> mới sao lưu hoặc xoá dữ liệu tại đây.</p>
         ) : (
-          <div className="edu-space-y-4">
+          <div className="danger-section__block--3">
             <DataQualityPanel />
-            <div className="edu-flex edu-flex-wrap edu-items-center edu-justify-between edu-gap-3 edu-rounded-xl edu-border edu-border-teal-25 edu-bg-teal-5 edu-p-3">
-              <div className="edu-min-w-0-179d12">
-                <div className="edu-text-sm edu-font-semibold edu-text-ink">Sao lưu toàn bộ dữ liệu</div>
-                <p className="edu-text-11px edu-text-8a7c63 edu-leading-snug">Tải file JSON gồm mọi collection dữ liệu. Không gồm mật khẩu, phiên đăng nhập, token hay khóa bí mật.</p>
+            <div className="danger-section__layout--2 admin-flex-row admin-bg-surface admin-accent-surface">
+              <div className="danger-section__block admin-min-width-zero">
+                <div className="danger-section__text--3">Sao lưu toàn bộ dữ liệu</div>
+                <p className="danger-section__text--4 admin-muted-text">Tải file JSON gồm mọi collection dữ liệu. Không gồm mật khẩu, phiên đăng nhập, token hay khóa bí mật.</p>
               </div>
-              <PrimaryButton onClick={downloadBackup} disabled={backupBusy || dangerBusy} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg edu-shrink-0">
-                {backupBusy ? <Loader2 className="edu-w-4 edu-h-4 edu-mr-1-5 edu-animate-spin" /> : <Download className="edu-w-4 edu-h-4 edu-mr-1-5" />}
+              <PrimaryButton onClick={downloadBackup} disabled={backupBusy || dangerBusy} className="danger-section__primary-button">
+                {backupBusy ? <Loader2 className="danger-section__loader2--2" /> : <Download className="danger-section__download--2" />}
                 {backupBusy ? 'Đang sao lưu…' : 'Tải bản sao lưu'}
               </PrimaryButton>
             </div>
             <BackupTrashPanels key={trashRefresh || 0} />
-            <div className="edu-grid edu-sm-grid-cols-2 edu-gap-3">
+            <div className="danger-section__grid">
               {DANGER_SCOPES.map((scope) => (
-                <div key={scope.id} className="edu-rounded-xl edu-border edu-border-red-200 edu-bg-red-50-40 edu-p-3 edu-flex edu-flex-col edu-gap-2">
-                  <div className="edu-text-sm edu-font-semibold edu-text-red-700">{scope.title}</div>
-                  <p className="edu-text-11px edu-text-8a7c63 edu-leading-snug edu-flex-1">{scope.desc}</p>
+                <div key={scope.id} className="danger-section__layout--3 admin-border-danger admin-flex-row admin-bg-surface admin-accent-surface">
+                  <div className="danger-section__text--15">{scope.title}</div>
+                  <p className="danger-section__text--16 admin-muted-text admin-flex-grow">{scope.desc}</p>
                   <button onClick={() => { setDangerScope(scope); setDangerText('') }} disabled={dangerBusy || backupBusy}
-                    className="edu-self-start edu-px-3 edu-py-1-5 edu-rounded-lg edu-border-2 edu-border-red-300 edu-text-red-600 edu-text-xs edu-font-semibold edu-hover-bg-red-50 edu-disabled-opacity-40 edu-transition">
-                    <Trash2 className="edu-w-3-5 edu-h-3-5 edu-inline edu-mr-1" />{scope.title}
+                    className="danger-section__button--6 admin-outline-button admin-border-danger">
+                    <Trash2 className="danger-section__trash2--2" />{scope.title}
                   </button>
                 </div>
               ))}
@@ -284,8 +284,8 @@ export default function DangerSection({ isAdmin, tools }) {
         onConfirm={runDangerDelete}
         onClose={() => { if (!dangerBusy) { setDangerScope(null); setDangerText('') } }}>
         {dangerScope && (
-          <label className="edu-block edu-mb-4">
-            <span className={label}>Gõ đúng <b className="edu-text-red-600">{dangerScope.phrase}</b> để xác nhận</span>
+          <label className="danger-section__label">
+            <span className={label}>Gõ đúng <b className="danger-section__text--13">{dangerScope.phrase}</b> để xác nhận</span>
             <Input value={dangerText} onChange={setDangerText} placeholder={dangerScope.phrase} autoComplete="off" />
           </label>
         )}

@@ -34,20 +34,20 @@ const PER_PAGE = 20
 /* Cột CSV giống trang admin cũ — tệp xuất từ đó nhập sang đây không cần sửa. */
 const CSVH = ['mon', 'lop', 'cau_hoi', 'dap_an_dung', 'sai_1', 'sai_2', 'sai_3', 'bieu_tuong', 'giai_thich', 'ngon_ngu']
 
-const label = "edu-text-11px edu-font-mono edu-text-8a7c63 edu-leading-tight edu-block edu-mb-1"
-const box = "edu-w-full edu-rounded-lg edu-border edu-border-ink-15 edu-px-2-5 edu-py-1-5 edu-bg-paper edu-text-sm edu-font-body edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40 edu-focus-border-gold-60 edu-transition"
-const toolBtn = "edu-px-3 edu-py-1-5 edu-rounded-lg edu-border edu-text-sm edu-font-body edu-transition edu-focus-visible-outline-none edu-focus-visible-ring-2 edu-focus-visible-ring-gold-60"
-const softBtn = `${toolBtn} edu-inline-flex edu-items-center edu-gap-1-5 edu-bg-paper edu-text-ink edu-border-ink-15 edu-hover-border-ink-35 edu-hover-bg-ink-5`
-const iconBtn = "edu-inline-flex edu-items-center edu-justify-center edu-w-8 edu-h-8 edu-rounded-lg edu-text-ink-60 edu-hover-bg-ink-5 edu-hover-text-ink edu-transition edu-focus-visible-outline-none edu-focus-visible-ring-2 edu-focus-visible-ring-gold-60"
+const label = "question-bank__label admin-muted-text"
+const box = "question-bank__field admin-paper-surface admin-bg-surface"
+const toolBtn = "question-bank__tool-button"
+const softBtn = `${toolBtn} question-bank__soft-button admin-paper-surface admin-bg-surface`
+const iconBtn = "question-bank__icon-button admin-muted-text"
 
 /* Ô số liệu đầu trang; có onClick thì là nút lọc nhanh. */
 function StatTile({ title, value, hint, tone = 'text-ink', onClick }) {
   const Tag = onClick ? 'button' : 'div'
   return (
-    <Tag onClick={onClick} className={`note-card edu-p-3 edu-text-left ${onClick ? "edu-hover-translate-y-0-5 edu-transition" : ''}`}>
-      <span className="edu-block edu-text-11px edu-font-mono edu-text-8a7c63">{title}</span>
-      <span className={`edu-block edu-font-display edu-text-2xl edu-leading-tight ${tone}`}>{value}</span>
-      <span className="edu-block edu-text-11px edu-text-8a7c63">{hint}</span>
+    <Tag onClick={onClick} className={`question-bank__tag note-card ${onClick ? "question-bank__tag--2" : ''}`}>
+      <span className="question-bank__text admin-muted-text">{title}</span>
+      <span className={`question-bank__text--2 ${tone}`}>{value}</span>
+      <span className="question-bank__text--3 admin-muted-text">{hint}</span>
     </Tag>
   )
 }
@@ -473,7 +473,7 @@ export default function QuestionBankManagement({ showToast }) {
     return (
       <div>
         <ManagementHeader title="Ngân hàng câu hỏi" subtitle="Câu hỏi dùng chung cho các game — Phiêu Lưu Học Giỏi, kiểm tra, đề thi" />
-        <div className="edu-py-16 edu-flex edu-justify-center"><Loader label="Đang đọc ngân hàng câu hỏi..." /></div>
+        <div className="question-bank__layout admin-flex-row"><Loader label="Đang đọc ngân hàng câu hỏi..." /></div>
       </div>
     )
   }
@@ -486,24 +486,24 @@ export default function QuestionBankManagement({ showToast }) {
   const resetFilters = () => { setFSubj('all'); setFGrade(0); setFBad(false); setFUnused(false); setSearch(''); pager.setPage(1) }
   const filtering = fSubj !== 'all' || !!fGrade || fBad || fUnused || !!search.trim()
   const maxCell = Math.max(1, ...subjects.flatMap((s) => GRADES.map((g) => rows.filter((r) => r.s === s && (r.d.grade || 1) === g).length)))
-  const heat = (n) => (!n ? "edu-bg-red-50 edu-text-red-500" : n / maxCell > 0.66 ? "edu-bg-teal-30 edu-text-ink" : n / maxCell > 0.33 ? "edu-bg-teal-20 edu-text-ink" : "edu-bg-teal-10 edu-text-ink")
+  const heat = (n) => (!n ? "question-bank__heat admin-bg-surface admin-accent-surface" : n / maxCell > 0.66 ? "question-bank__heat--2 admin-bg-surface admin-accent-surface" : n / maxCell > 0.33 ? "question-bank__heat--3 admin-bg-surface admin-accent-surface" : "question-bank__heat--4 admin-bg-surface admin-accent-surface")
 
   return (
-    <div className="edu-space-y-4">
+    <div className="question-bank__block">
       <ManagementHeader
         title="Ngân hàng câu hỏi"
         subtitle="Chỉnh ở đây rồi liên kết vào game — sửa một câu, mọi bản sao đã liên kết tự cập nhật theo."
       >
         {tab === 'questions' && (
-          <button onClick={openCreate} className={`${toolBtn} edu-inline-flex edu-items-center edu-gap-1-5 edu-bg-ink edu-text-paper edu-border-ink edu-font-semibold edu-shadow-sm edu-hover-opacity-90`}><Plus className="edu-w-4 edu-h-4" /> Thêm câu</button>
+          <button onClick={openCreate} className={`${toolBtn} question-bank__button admin-ink-surface admin-flat-shadow admin-bg-surface admin-accent-surface`}><Plus className="question-bank__plus" /> Thêm câu</button>
         )}
       </ManagementHeader>
 
       {/* Tab: Câu hỏi | Bộ đề (combo) | Theo game */}
-      <div className="edu-inline-flex edu-gap-1 edu-p-1 edu-rounded-full edu-bg-ink-5" role="tablist" aria-label="Ngân hàng câu hỏi">
+      <div className="question-bank__layout--2 admin-bg-surface admin-accent-surface admin-pill" role="tablist" aria-label="Ngân hàng câu hỏi">
         {[{ k: 'questions', t: 'Câu hỏi' }, { k: 'sets', t: 'Bộ đề' }, { k: 'byGame', t: 'Theo game' }].map(({ k, t }) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
-            className={`edu-px-4 edu-py-1-5 edu-rounded-full edu-text-sm edu-font-body edu-transition ${tab === k ? "edu-bg-ink edu-text-paper edu-font-semibold edu-shadow-sm" : "edu-text-ink-70 edu-hover-text-ink"}`}>
+            className={`question-bank__button--2 admin-pill ${tab === k ? "question-bank__button--3 admin-ink-surface admin-flat-shadow admin-bg-surface admin-accent-surface" : "question-bank__button--4 admin-muted-text"}`}>
             {t}
           </button>
         ))}
@@ -515,46 +515,46 @@ export default function QuestionBankManagement({ showToast }) {
         <GameQuestionsPanel showToast={showToast} bankDocs={docs} bankSubjects={subjects} />
       ) : (
       <>
-      <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
-        <button onClick={() => setAiOpen(true)} className={`${toolBtn} edu-inline-flex edu-items-center edu-gap-1-5 edu-bg-gold-20 edu-text-ink edu-border-gold-50 edu-font-semibold edu-hover-bg-gold-30`}><Sparkles className="edu-w-3-5 edu-h-3-5" /> Tạo câu hỏi bằng AI</button>
-        <button onClick={() => { setImpParsed(null); setImpOpen(true) }} className={softBtn}><Upload className="edu-w-3-5 edu-h-3-5" /> Nhập CSV/JSON</button>
-        <button onClick={doExportCSV} className={softBtn}><FileDown className="edu-w-3-5 edu-h-3-5" /> Xuất CSV</button>
-        <button onClick={doExportJSON} className={softBtn}><FileDown className="edu-w-3-5 edu-h-3-5" /> Xuất JSON</button>
-        <button onClick={reloadAll} className={softBtn}><RefreshCw className="edu-w-3-5 edu-h-3-5" /> Tải lại</button>
+      <div className="question-bank__layout--3 admin-flex-row">
+        <button onClick={() => setAiOpen(true)} className={`${toolBtn} question-bank__button--5 admin-bg-surface admin-accent-surface`}><Sparkles className="question-bank__sparkles" /> Tạo câu hỏi bằng AI</button>
+        <button onClick={() => { setImpParsed(null); setImpOpen(true) }} className={softBtn}><Upload className="question-bank__upload" /> Nhập CSV/JSON</button>
+        <button onClick={doExportCSV} className={softBtn}><FileDown className="question-bank__file-down" /> Xuất CSV</button>
+        <button onClick={doExportJSON} className={softBtn}><FileDown className="question-bank__file-down" /> Xuất JSON</button>
+        <button onClick={reloadAll} className={softBtn}><RefreshCw className="question-bank__refresh-cw" /> Tải lại</button>
         {docs.length > 0 && (
-          <button onClick={() => setConfirmWipe(true)} className={`${toolBtn} edu-ml-auto edu-inline-flex edu-items-center edu-gap-1-5 edu-border-transparent edu-text-red-600 edu-hover-bg-red-50 edu-hover-border-red-200`}><Trash2 className="edu-w-3-5 edu-h-3-5" /> Xóa tất cả</button>
+          <button onClick={() => setConfirmWipe(true)} className={`${toolBtn} question-bank__button--6`}><Trash2 className="question-bank__trash2" /> Xóa tất cả</button>
         )}
       </div>
 
-      {loadErr && <p className="note-card edu-p-2-5 edu-bg-red-50 edu-border-red-200 edu-text-sm edu-text-red-700">{loadErr}</p>}
+      {loadErr && <p className="question-bank__text--4 admin-border-danger admin-bg-surface admin-accent-surface note-card">{loadErr}</p>}
 
-      <div className="edu-grid edu-grid-cols-2 edu-lg-grid-cols-4 edu-gap-2-5">
+      <div className="question-bank__grid">
         <StatTile title="Tổng câu hỏi" value={stats?.total ?? docs.length} hint="trong ngân hàng" />
         <StatTile title="Bản sao liên kết" value={stats?.linkedCount ?? '—'} hint="trong các game" tone="text-teal" />
         <StatTile title="Câu đang dùng" value={stats?.usedQuestions ?? '—'}
           hint={stats ? `chưa dùng ${stats.unusedQuestions ?? 0} câu · bấm để lọc` : 'game hoặc bộ đề'}
           onClick={stats?.unusedQuestions ? () => { setFUnused(true); pager.setPage(1) } : undefined} />
-        <StatTile title="Câu lỗi" value={badN} tone={badN ? "edu-text-red-600" : 'text-teal'}
+        <StatTile title="Câu lỗi" value={badN} tone={badN ? "question-bank__stat-tile" : 'text-teal'}
           hint={badN ? 'bấm để lọc và sửa' : 'không có lỗi'}
           onClick={badN ? () => { setFBad(true); pager.setPage(1) } : undefined} />
       </div>
       {dupN > 0 && (
-        <p className="note-card edu-p-2-5 edu-bg-amber-50 edu-border-amber-200 edu-text-sm edu-text-amber-800 edu-flex edu-items-center edu-gap-2">
-          <AlertTriangle className="edu-w-4 edu-h-4 edu-shrink-0" /> {dupN} câu hỏi bị trùng nội dung.
+        <p className="question-bank__text--5 admin-flex-row admin-bg-surface admin-accent-surface note-card">
+          <AlertTriangle className="question-bank__alert-triangle" /> {dupN} câu hỏi bị trùng nội dung.
         </p>
       )}
 
       {/* Ma trận phủ chương trình: môn × lớp */}
-      <div className="note-card edu-p-3-5">
-        <h2 className="edu-font-display edu-text-base edu-text-ink">Số câu theo môn và lớp</h2>
-        <p className="edu-text-11px edu-text-8a7c63">Bấm vào ô để lọc. Ô đỏ là còn thiếu câu.</p>
-        <div className="edu-overflow-x-auto edu-mx-1 edu-px-1 edu-mt-2-2c9310">
-          <table className="edu-w-full edu-text-sm edu-border-separate edu-border-spacing-1 edu-min-w-420px">
+      <div className="question-bank__block--2 note-card">
+        <h2 className="question-bank__section-title">Số câu theo môn và lớp</h2>
+        <p className="question-bank__text--6 admin-muted-text">Bấm vào ô để lọc. Ô đỏ là còn thiếu câu.</p>
+        <div className="question-bank__block--3">
+          <table className="question-bank__table">
             <thead>
-              <tr className="edu-text-11px edu-font-mono edu-text-8a7c63">
-                <th className="edu-text-left edu-font-medium edu-py-1 edu-pr-2">Môn</th>
-                {GRADES.map((g) => <th key={g} className="edu-font-medium edu-py-1 edu-px-1">Lớp {g}</th>)}
-                <th className="edu-font-medium edu-py-1 edu-pl-2">Tổng</th>
+              <tr className="question-bank__table-row admin-muted-text">
+                <th className="question-bank__header-cell">Môn</th>
+                {GRADES.map((g) => <th key={g} className="question-bank__header-cell--2">Lớp {g}</th>)}
+                <th className="question-bank__header-cell--3">Tổng</th>
               </tr>
             </thead>
             <tbody>
@@ -562,9 +562,9 @@ export default function QuestionBankManagement({ showToast }) {
                 const list = rows.filter((r) => r.s === s)
                 return (
                   <tr key={s}>
-                    <td className="edu-pr-2">
+                    <td className="question-bank__cell">
                       <button onClick={() => { setFSubj(fSubj === s ? 'all' : s); pager.setPage(1) }}
-                        className={`edu-text-left edu-hover-underline ${fSubj === s ? "edu-font-semibold edu-text-ink" : "edu-text-ink-80"}`}>{subjLabel(s)}</button>
+                        className={`question-bank__button--7 ${fSubj === s ? "question-bank__button--8" : "question-bank__button--9 admin-muted-text"}`}>{subjLabel(s)}</button>
                     </td>
                     {GRADES.map((g) => {
                       const n = list.filter((r) => (r.d.grade || 1) === g).length
@@ -573,13 +573,13 @@ export default function QuestionBankManagement({ showToast }) {
                         <td key={g}>
                           <button aria-pressed={on} aria-label={`${subjLabel(s)}, lớp ${g}: ${n} câu`}
                             onClick={() => { setFSubj(on ? 'all' : s); setFGrade(on ? 0 : g); pager.setPage(1) }}
-                            className={`edu-w-full edu-rounded-md edu-py-1-5 edu-font-mono edu-transition edu-hover-ring-2 edu-hover-ring-gold-50 ${heat(n)} ${on ? "edu-ring-2 edu-ring-ink" : ''}`}>
+                            className={`question-bank__button--10 ${heat(n)} ${on ? "question-bank__button--11" : ''}`}>
                             {n}
                           </button>
                         </td>
                       )
                     })}
-                    <td className="edu-text-center edu-pl-2 edu-font-mono edu-font-semibold edu-text-ink">{list.length}</td>
+                    <td className="question-bank__cell--2">{list.length}</td>
                   </tr>
                 )
               })}
@@ -589,47 +589,47 @@ export default function QuestionBankManagement({ showToast }) {
       </div>
 
       {/* Bộ lọc */}
-      <div className="note-card edu-p-3 edu-space-y-2-5">
-        <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
-          <div className="edu-relative edu-flex-1 edu-min-w-180px">
-            <Search className="edu-w-4 edu-h-4 edu-absolute edu-left-2-5 edu-top-1-2 edu-translate-y-1-2 edu-text-8a7c63 edu-pointer-events-none" />
+      <div className="question-bank__block--4 note-card">
+        <div className="question-bank__layout--3 admin-flex-row">
+          <div className="question-bank__block--5 admin-flex-grow admin-relative">
+            <Search className="question-bank__search admin-muted-text" />
             <input type="search" value={search} placeholder="Tìm câu hỏi..." aria-label="Tìm câu hỏi"
-              onChange={(e) => setSearch(e.target.value)} className={`${box} edu-imp-pl-8`} />
+              onChange={(e) => setSearch(e.target.value)} className={`${box} question-bank__field--2`} />
           </div>
-          <select value={fGrade} aria-label="Lọc theo lớp" onChange={(e) => { setFGrade(Number(e.target.value)); pager.setPage(1) }} className={`${box} edu-imp-w-auto`}>
+          <select value={fGrade} aria-label="Lọc theo lớp" onChange={(e) => { setFGrade(Number(e.target.value)); pager.setPage(1) }} className={`${box} question-bank__select`}>
             <option value={0}>Mọi lớp</option>
             {GRADES.map((g) => <option key={g} value={g}>Lớp {g}</option>)}
           </select>
           <button aria-pressed={fBad} onClick={() => { setFBad((v) => !v); pager.setPage(1) }}
-            className={`${toolBtn} edu-inline-flex edu-items-center edu-gap-1-5 ${fBad ? "edu-bg-red-500-10 edu-border-red-300 edu-text-red-700" : "edu-bg-paper edu-text-ink-70 edu-border-ink-15 edu-hover-border-ink-35"}`}>
-            <AlertTriangle className="edu-w-3-5 edu-h-3-5" /> Chỉ câu lỗi
+            className={`${toolBtn} question-bank__button--12 ${fBad ? "question-bank__button--13 admin-border-danger admin-bg-surface admin-accent-surface" : "question-bank__button--14 admin-muted-text admin-paper-surface admin-bg-surface"}`}>
+            <AlertTriangle className="question-bank__alert-triangle--2" /> Chỉ câu lỗi
           </button>
           <button aria-pressed={fUnused} onClick={() => { setFUnused((v) => !v); pager.setPage(1) }}
-            className={`${toolBtn} edu-inline-flex edu-items-center edu-gap-1-5 ${fUnused ? "edu-bg-amber-500-10 edu-border-amber-300 edu-text-amber-700" : "edu-bg-paper edu-text-ink-70 edu-border-ink-15 edu-hover-border-ink-35"}`}>
-            <Layers className="edu-w-3-5 edu-h-3-5" /> Chỉ câu chưa dùng
+            className={`${toolBtn} question-bank__button--12 ${fUnused ? "question-bank__button--15 admin-bg-surface admin-accent-surface" : "question-bank__button--14 admin-muted-text admin-paper-surface admin-bg-surface"}`}>
+            <Layers className="question-bank__layers" /> Chỉ câu chưa dùng
           </button>
         </div>
-        <div className="edu-flex edu-flex-wrap edu-gap-1-5">
+        <div className="question-bank__layout--4 admin-flex-row">
           {['all', ...subjects].map((s) => (
             <button key={s} aria-pressed={fSubj === s} onClick={() => { setFSubj(s); pager.setPage(1) }}
-              className={`edu-px-3 edu-py-1 edu-rounded-full edu-border edu-text-sm edu-transition ${fSubj === s ? "edu-bg-ink edu-text-paper edu-border-ink" : "edu-bg-paper edu-text-ink-70 edu-border-ink-15 edu-hover-border-ink-35"}`}>
+              className={`question-bank__button--16 admin-pill ${fSubj === s ? "question-bank__button--17 admin-ink-surface admin-bg-surface admin-accent-surface" : "question-bank__button--14 admin-muted-text admin-paper-surface admin-bg-surface"}`}>
               {s === 'all' ? 'Tất cả' : subjLabel(s)}
-              <span className="edu-ml-1-5 edu-font-mono edu-text-10px edu-opacity-60">{s === 'all' ? rows.length : rows.filter((r) => r.s === s).length}</span>
+              <span className="question-bank__text--7">{s === 'all' ? rows.length : rows.filter((r) => r.s === s).length}</span>
             </button>
           ))}
         </div>
-        <div className="edu-flex edu-items-center edu-justify-between edu-text-xs edu-text-8a7c63">
-          <span><strong className="edu-text-ink">{listTotal}</strong> câu phù hợp</span>
-          {filtering && <button onClick={resetFilters} className="edu-inline-flex edu-items-center edu-gap-1 edu-hover-text-ink"><X className="edu-w-3 edu-h-3" /> Xóa bộ lọc</button>}
+        <div className="question-bank__layout--5 admin-muted-text admin-flex-row">
+          <span><strong className="question-bank__emphasis">{listTotal}</strong> câu phù hợp</span>
+          {filtering && <button onClick={resetFilters} className="question-bank__button--18"><X className="question-bank__x" /> Xóa bộ lọc</button>}
         </div>
       </div>
 
       {sel.count > 0 && (
-        <div className="edu-sticky edu-top-2 edu-z-10 edu-space-y-2">
-          <div className="note-card edu-p-2-5 edu-flex edu-flex-wrap edu-items-center edu-gap-2 edu-text-sm edu-shadow-lg">
-            <span className="edu-font-semibold edu-text-ink">Đã chọn {sel.count} câu</span>
+        <div className="question-bank__block--6">
+          <div className="question-bank__layout--6 admin-flat-shadow admin-flex-row note-card">
+            <span className="question-bank__text--8">Đã chọn {sel.count} câu</span>
             <button onClick={() => { setLinkFor({ ids: sel.selected, title: `${sel.count} câu hỏi` }); setLinkGames([]) }}
-              className={`${toolBtn} edu-inline-flex edu-items-center edu-gap-1 edu-bg-ink edu-text-paper edu-border-ink`}><Rocket className="edu-w-3-5 edu-h-3-5" /> Áp dụng vào game</button>
+              className={`${toolBtn} question-bank__button--19 admin-ink-surface admin-bg-surface admin-accent-surface`}><Rocket className="question-bank__rocket" /> Áp dụng vào game</button>
           </div>
           <BulkDeleteBar count={sel.count} itemLabel="câu hỏi" deleting={bulkDeleting}
             onDeleteSelected={doBulkRemove} onClear={sel.clear} />
@@ -639,65 +639,65 @@ export default function QuestionBankManagement({ showToast }) {
       {/* Danh sách câu hỏi — một trang do server cắt, RangePagination
           dùng chung ở dưới lưới */}
       {pageDocs === null ? (
-        <div className="edu-py-10 edu-flex edu-justify-center"><Loader label="Đang đọc danh sách câu hỏi..." /></div>
+        <div className="question-bank__layout--7 admin-flex-row"><Loader label="Đang đọc danh sách câu hỏi..." /></div>
       ) : shown.length === 0 ? (
-        <div className="note-card edu-p-8 edu-flex edu-flex-col edu-items-center edu-gap-3 edu-text-center edu-text-sm edu-text-8a7c63">
-          <Layers className="edu-w-8 edu-h-8 edu-opacity-50" />
+        <div className="question-bank__layout--8 admin-muted-text admin-flex-row note-card">
+          <Layers className="question-bank__layers--2" />
           <p>{rows.length ? 'Không có câu hỏi phù hợp bộ lọc.' : 'Chưa có câu hỏi nào. Bấm “+ Thêm câu” hoặc “Nhập CSV/JSON”.'}</p>
           {rows.length > 0 && filtering && <button onClick={resetFilters} className={softBtn}>Xóa bộ lọc</button>}
         </div>
       ) : (
         <div className="edu-management-grid">
           {shown.map(({ d, s, bad }) => (
-            <article key={d.id} className={`note-card edu-p-3-5 edu-flex edu-flex-col edu-gap-2-5 edu-transition edu-hover-translate-y-0-5 edu-hover-shadow-md ${bad.length ? "edu-imp-border-red-300" : ''} ${sel.isSelected(d.id) ? "edu-ring-2 edu-ring-teal" : ''}`}>
-              <div className="edu-flex edu-items-center edu-gap-1-5 edu-flex-wrap">
-                <input type="checkbox" checked={sel.isSelected(d.id)} onChange={() => sel.toggle(d.id)} className="edu-accent-teal edu-w-4 edu-h-4" aria-label={`Chọn ${d.content}`} />
-                <span className="edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-teal-10 edu-text-teal edu-text-11px edu-font-semibold">{subjLabel(s)}</span>
-                <span className="edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-ink-5 edu-text-ink-70 edu-text-11px">Lớp {d.grade || 1}</span>
+            <article key={d.id} className={`question-bank__card admin-flex-row note-card ${bad.length ? "question-bank__card--2" : ''} ${sel.isSelected(d.id) ? "question-bank__card--3" : ''}`}>
+              <div className="question-bank__layout--9 admin-flex-row">
+                <input type="checkbox" checked={sel.isSelected(d.id)} onChange={() => sel.toggle(d.id)} className="question-bank__field--3" aria-label={`Chọn ${d.content}`} />
+                <span className="question-bank__badge admin-bg-surface admin-accent-surface admin-pill">{subjLabel(s)}</span>
+                <span className="question-bank__badge--2 admin-muted-text admin-bg-surface admin-accent-surface admin-pill">Lớp {d.grade || 1}</span>
                 {d.usage && (d.usage.used ? (
-                  <span className="edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-emerald-500-10 edu-text-emerald-700 edu-text-11px edu-font-semibold"
+                  <span className="question-bank__badge--3 admin-bg-surface admin-accent-surface admin-pill"
                     title={`${d.usage.gameCopies} bản sao trong ${d.usage.games} game · ${d.usage.sets} bộ đề`}>
                     Đang dùng{d.usage.games ? ` · ${d.usage.games} game` : ''}{d.usage.sets ? ` · ${d.usage.sets} bộ đề` : ''}
                   </span>
                 ) : (
-                  <span className="edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-amber-500-10 edu-text-amber-700 edu-text-11px edu-font-semibold"
+                  <span className="question-bank__badge--4 admin-bg-surface admin-accent-surface admin-pill"
                     title="Chưa game hay bộ đề nào dùng câu này">Chưa dùng</span>
                 ))}
-                {d.lang === 'en-US' && <span className="edu-inline-flex edu-items-center edu-gap-1 edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-gold-20 edu-text-7a5b12 edu-text-11px"><Volume2 className="edu-w-3 edu-h-3" /> EN</span>}
-                <span className="edu-flex-1" />
-                <span className="edu-font-mono edu-text-10px edu-text-8a7c63">{d.points || 100}đ · {d.timeLimit || 15}s</span>
+                {d.lang === 'en-US' && <span className="question-bank__badge--5 admin-bg-surface admin-accent-surface admin-pill"><Volume2 className="question-bank__volume2" /> EN</span>}
+                <span className="question-bank__text--9 admin-flex-grow" />
+                <span className="question-bank__text--10 admin-muted-text">{d.points || 100}đ · {d.timeLimit || 15}s</span>
               </div>
 
-              <div className="edu-flex edu-items-start edu-gap-2-5">
-                {d.icon && <span aria-hidden className="edu-shrink-0 edu-w-9 edu-h-9 edu-rounded-xl edu-bg-gold-15 edu-flex edu-items-center edu-justify-center edu-text-lg">{d.icon}</span>}
-                <p className="edu-font-display edu-text-15px edu-text-ink edu-leading-snug">{d.content || <span className="edu-text-red-500">(chưa nhập câu hỏi)</span>}</p>
+              <div className="question-bank__layout--10 admin-flex-row">
+                {d.icon && <span aria-hidden className="question-bank__badge--6 admin-flex-row admin-bg-surface admin-accent-surface">{d.icon}</span>}
+                <p className="question-bank__text--11">{d.content || <span className="question-bank__text--12">(chưa nhập câu hỏi)</span>}</p>
               </div>
 
-              <ol className="edu-space-y-1 edu-text-13px">
+              <ol className="question-bank__list">
                 {(d.options || []).map((o, i) => {
                   const ok = o.id === d.correctAnswer
                   return (
-                    <li key={o.id || i} className={`edu-flex edu-items-center edu-gap-2 edu-rounded-lg edu-border edu-px-2 edu-py-1 ${ok ? "edu-bg-teal-10 edu-border-teal-30 edu-text-teal edu-font-semibold" : "edu-border-ink-10 edu-text-ink-75"}`}>
-                      <span className={`edu-shrink-0 edu-w-5 edu-h-5 edu-rounded-full edu-flex edu-items-center edu-justify-center edu-text-11px edu-font-mono ${ok ? "edu-bg-teal edu-text-paper" : "edu-bg-ink-5 edu-text-ink-60"}`}>{LET[i]}</span>
-                      <span className="edu-flex-1 edu-min-w-0-179d12 edu-break-words">{o.content}</span>
-                      {ok && <Check className="edu-w-3-5 edu-h-3-5 edu-shrink-0" aria-label="Đáp án đúng" />}
+                    <li key={o.id || i} className={`question-bank__list-item admin-flex-row ${ok ? "question-bank__list-item--2 admin-bg-surface admin-accent-surface" : "question-bank__list-item--3 admin-muted-text"}`}>
+                      <span className={`question-bank__text--13 admin-flex-row admin-pill ${ok ? "question-bank__text--14 admin-bg-surface admin-accent-surface" : "question-bank__text--15 admin-muted-text admin-bg-surface admin-accent-surface"}`}>{LET[i]}</span>
+                      <span className="question-bank__text--16 admin-flex-grow admin-min-width-zero">{o.content}</span>
+                      {ok && <Check className="question-bank__check" aria-label="Đáp án đúng" />}
                     </li>
                   )
                 })}
               </ol>
 
-              {d.explanation && <p className="edu-text-11px edu-text-8a7c63 edu-flex edu-items-start edu-gap-1-5"><MessageSquare className="edu-w-3 edu-h-3 edu-shrink-0 edu-mt-0-5-f8e47d" /> {d.explanation}</p>}
-              {!!bad.length && <p className="edu-text-11px edu-text-red-600 edu-bg-red-50 edu-rounded-lg edu-px-2 edu-py-1 edu-flex edu-items-start edu-gap-1-5"><AlertTriangle className="edu-w-3 edu-h-3 edu-shrink-0 edu-mt-0-5-f8e47d" /> {bad.join('; ')}</p>}
+              {d.explanation && <p className="question-bank__text--17 admin-muted-text admin-flex-row"><MessageSquare className="question-bank__message-square" /> {d.explanation}</p>}
+              {!!bad.length && <p className="question-bank__badge--7 admin-flex-row admin-bg-surface admin-accent-surface"><AlertTriangle className="question-bank__alert-triangle--3" /> {bad.join('; ')}</p>}
 
-              <div className="edu-flex edu-items-center edu-gap-0-5 edu-mt-auto edu-pt-2 edu-border-t edu-border-ink-10">
+              <div className="question-bank__layout--11 admin-flex-row">
                 <button onClick={() => { setLinkFor({ ids: [d.id], title: d.content }); setLinkGames([]) }}
-                  className={`${softBtn} edu-imp-px-2-5 edu-imp-py-1 edu-imp-text-xs`}><Link2 className="edu-w-3 edu-h-3" /> Vào game</button>
-                <span className="edu-flex-1" />
-                <button onClick={() => openEdit(d)} title="Sửa" aria-label="Sửa" className={iconBtn}><Pencil className="edu-w-4 edu-h-4" /></button>
-                <button onClick={() => duplicate(d)} title="Nhân bản" aria-label="Nhân bản" className={iconBtn}><Copy className="edu-w-4 edu-h-4" /></button>
-                <button onClick={() => syncOne(d)} title="Đồng bộ" aria-label="Đồng bộ" className={iconBtn}><RefreshCw className="edu-w-4 edu-h-4" /></button>
+                  className={`${softBtn} question-bank__button--20`}><Link2 className="question-bank__link2" /> Vào game</button>
+                <span className="question-bank__text--9 admin-flex-grow" />
+                <button onClick={() => openEdit(d)} title="Sửa" aria-label="Sửa" className={iconBtn}><Pencil className="question-bank__pencil" /></button>
+                <button onClick={() => duplicate(d)} title="Nhân bản" aria-label="Nhân bản" className={iconBtn}><Copy className="question-bank__copy" /></button>
+                <button onClick={() => syncOne(d)} title="Đồng bộ" aria-label="Đồng bộ" className={iconBtn}><RefreshCw className="question-bank__refresh-cw--2" /></button>
                 <button onClick={() => setConfirmDel({ ids: [d.id], label: d.content })} title="Xóa" aria-label="Xóa"
-                  className={`${iconBtn} edu-imp-text-red-600 edu-hover-imp-bg-red-50`}><Trash2 className="edu-w-4 edu-h-4" /></button>
+                  className={`${iconBtn} question-bank__button--21`}><Trash2 className="question-bank__trash2--2" /></button>
               </div>
             </article>
           ))}
@@ -705,8 +705,8 @@ export default function QuestionBankManagement({ showToast }) {
       )}
 
       {listTotal > 0 && (
-        <div className="edu-flex edu-items-center edu-justify-end edu-gap-2">
-          <span className="edu-text-xs edu-text-8a7c63">{listTotal} câu theo bộ lọc</span>
+        <div className="question-bank__layout--12 admin-flex-row">
+          <span className="question-bank__text--18 admin-muted-text">{listTotal} câu theo bộ lọc</span>
           <RangePagination {...pager.props} />
         </div>
       )}
@@ -714,14 +714,14 @@ export default function QuestionBankManagement({ showToast }) {
       {/* Form thêm / sửa */}
       {formOpen && (
         <Modal open={formOpen} onClose={() => setFormOpen(false)} wide align="bottom"
-          contentClassName="edu-max-w-2xl edu-imp-max-h-92vh">
-          <div className="edu-p-4 edu-sm-p-5 edu-space-y-3-5">
-            <h2 className="edu-font-display edu-text-lg edu-text-ink">{editing ? 'Sửa câu hỏi' : 'Thêm câu hỏi'}</h2>
-            <p className="edu-text-11px edu-text-8a7c63 edu-leading-snug">
+          contentClassName="question-bank__modal">
+          <div className="question-bank__block--7">
+            <h2 className="question-bank__section-title--2">{editing ? 'Sửa câu hỏi' : 'Thêm câu hỏi'}</h2>
+            <p className="question-bank__text--19 admin-muted-text">
               Game tự xáo thứ tự đáp án khi chơi. Sửa câu đã liên kết thì mọi bản sao trong game cập nhật theo.
             </p>
 
-            <div className="edu-grid edu-grid-cols-2 edu-sm-grid-cols-4 edu-gap-2-5">
+            <div className="question-bank__grid--2">
               <label><span className={label}>Môn</span>
                 <select className={box} value={form.subject} onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))}>
                   {subjects.map((k) => <option key={k} value={k}>{subjLabel(k)}</option>)}
@@ -746,14 +746,14 @@ export default function QuestionBankManagement({ showToast }) {
               <textarea className={box} rows={2} value={form.content} onChange={(e) => setForm((f) => ({ ...f, content: e.target.value }))} />
             </label>
 
-            <div className="edu-space-y-1-5">
+            <div className="question-bank__block--8">
               <span className={label}>Đáp án — chọn nút tròn ở đáp án đúng</span>
               {form.options.map((o, i) => (
-                <div key={o.id} className={`edu-flex edu-items-center edu-gap-2 edu-rounded-xl edu-border edu-px-2 edu-py-1 edu-transition ${form.correctAnswer === o.id ? "edu-bg-teal-10 edu-border-teal-40" : "edu-border-transparent"}`}>
+                <div key={o.id} className={`question-bank__layout--13 admin-flex-row ${form.correctAnswer === o.id ? "question-bank__panel admin-bg-surface admin-accent-surface" : "question-bank__panel--2"}`}>
                   <input type="radio" name="qCorrect" checked={form.correctAnswer === o.id}
-                    onChange={() => setForm((f) => ({ ...f, correctAnswer: o.id }))} className="edu-accent-teal edu-shrink-0"
+                    onChange={() => setForm((f) => ({ ...f, correctAnswer: o.id }))} className="question-bank__field--4"
                     aria-label={`${LET[i]} là đáp án đúng`} />
-                  <span className="edu-w-4 edu-text-sm edu-font-semibold edu-text-ink-70 edu-shrink-0">{LET[i]}</span>
+                  <span className="question-bank__text--20 admin-muted-text">{LET[i]}</span>
                   <input className={box} value={o.content} placeholder={`Đáp án ${LET[i]}${i < 2 ? '' : ' (tuỳ chọn)'}`}
                     onChange={(e) => setForm((f) => ({ ...f, options: f.options.map((x, k) => (k === i ? { ...x, content: e.target.value } : x)) }))} />
                 </div>
@@ -764,7 +764,7 @@ export default function QuestionBankManagement({ showToast }) {
               <input className={box} value={form.explanation} onChange={(e) => setForm((f) => ({ ...f, explanation: e.target.value }))} />
             </label>
 
-            <div className="edu-grid edu-grid-cols-3 edu-gap-2-5">
+            <div className="question-bank__grid--3">
               <label><span className={label}>Độ khó</span>
                 <select className={box} value={form.difficulty} onChange={(e) => setForm((f) => ({ ...f, difficulty: e.target.value }))}>
                   <option value="easy">Dễ</option><option value="medium">Trung bình</option><option value="hard">Khó</option>
@@ -779,12 +779,12 @@ export default function QuestionBankManagement({ showToast }) {
             </div>
 
             {(formErr || formIssues.length > 0) && (
-              <p className="edu-text-sm edu-text-ticket">{formErr || formIssues.join(' · ')}</p>
+              <p className="question-bank__text--21">{formErr || formIssues.join(' · ')}</p>
             )}
 
-            <div className="edu-flex edu-justify-end edu-gap-2 edu-pt-1">
-              <GhostButton onClick={() => setFormOpen(false)} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">Hủy</GhostButton>
-              <PrimaryButton onClick={submit} disabled={saving || !!formIssues.length} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">
+            <div className="question-bank__layout--14 admin-flex-row">
+              <GhostButton onClick={() => setFormOpen(false)} className="question-bank__ghost-button">Hủy</GhostButton>
+              <PrimaryButton onClick={submit} disabled={saving || !!formIssues.length} className="question-bank__primary-button">
                 {saving ? 'Đang lưu...' : editing ? 'Cập nhật & Đồng bộ' : 'Thêm mới'}
               </PrimaryButton>
             </div>
@@ -795,24 +795,24 @@ export default function QuestionBankManagement({ showToast }) {
       {/* Liên kết vào game */}
       {linkFor && (
         <Modal open onClose={() => { setLinkFor(null); setLinkGames([]) }} align="bottom">
-          <div className="edu-p-4 edu-sm-p-5 edu-space-y-3">
-            <h2 className="edu-font-display edu-text-lg edu-text-ink">Áp dụng vào game</h2>
-            <p className="edu-text-sm edu-text-8a7c63 edu-truncate">{linkFor.title}</p>
-            <div className="edu-max-h-60 edu-overflow-y-auto edu-border edu-border-ink-10 edu-rounded-lg edu-divide-y edu-divide-ink-10">
+          <div className="question-bank__block--9">
+            <h2 className="question-bank__section-title--2">Áp dụng vào game</h2>
+            <p className="question-bank__text--22 admin-muted-text">{linkFor.title}</p>
+            <div className="question-bank__panel--3">
               {games.map((g) => (
-                <label key={g._id || g.id} className="edu-flex edu-items-center edu-gap-2-5 edu-px-3 edu-py-2 edu-hover-bg-ink-5 edu-cursor-pointer">
+                <label key={g._id || g.id} className="question-bank__label--2 admin-flex-row">
                   <input type="checkbox" checked={linkGames.includes(g._id || g.id)}
                     onChange={() => setLinkGames((s) => { const id = g._id || g.id; return s.includes(id) ? s.filter((x) => x !== id) : [...s, id] })}
-                    className="edu-accent-teal" />
-                  <span className="edu-text-sm edu-flex-1 edu-truncate">{g.name}</span>
-                  <span className="edu-text-11px edu-font-mono edu-text-8a7c63">{g.questionsCount || 0} câu</span>
+                    className="question-bank__field--5" />
+                  <span className="question-bank__text--23 admin-flex-grow">{g.name}</span>
+                  <span className="question-bank__text--24 admin-muted-text">{g.questionsCount || 0} câu</span>
                 </label>
               ))}
-              {!games.length && <p className="edu-px-3 edu-py-3 edu-text-sm edu-text-8a7c63">Chưa tải được danh sách game.</p>}
+              {!games.length && <p className="question-bank__text--25 admin-muted-text">Chưa tải được danh sách game.</p>}
             </div>
-            <div className="edu-flex edu-justify-end edu-gap-2">
-              <GhostButton onClick={() => { setLinkFor(null); setLinkGames([]) }} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">Hủy</GhostButton>
-              <PrimaryButton onClick={doLink} disabled={!linkGames.length} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">
+            <div className="question-bank__layout--15 admin-flex-row">
+              <GhostButton onClick={() => { setLinkFor(null); setLinkGames([]) }} className="question-bank__ghost-button">Hủy</GhostButton>
+              <PrimaryButton onClick={doLink} disabled={!linkGames.length} className="question-bank__primary-button">
                 Thêm vào {linkGames.length} game
               </PrimaryButton>
             </div>
@@ -823,32 +823,32 @@ export default function QuestionBankManagement({ showToast }) {
       {/* Nhập file */}
       {impOpen && (
         <Modal open onClose={() => setImpOpen(false)} align="bottom">
-          <div className="edu-p-4 edu-sm-p-5 edu-space-y-3">
-            <h2 className="edu-font-display edu-text-lg edu-text-ink">Nhập câu hỏi</h2>
-            <p className="edu-text-sm edu-text-8a7c63 edu-leading-snug">
-              Chọn tệp <b>CSV</b> (cột: <span className="edu-font-mono edu-text-11px">{CSVH.join(', ')}</span>) hoặc <b>JSON</b> —
+          <div className="question-bank__block--9">
+            <h2 className="question-bank__section-title--2">Nhập câu hỏi</h2>
+            <p className="question-bank__text--26 admin-muted-text">
+              Chọn tệp <b>CSV</b> (cột: <span className="question-bank__text--27">{CSVH.join(', ')}</span>) hoặc <b>JSON</b> —
               mảng câu hỏi của trang này hay ngân hàng theo môn của tool cũ đều nhập được.
             </p>
-            <div className="edu-flex edu-flex-wrap edu-gap-2">
-              <button onClick={downloadTemplate} className={`${toolBtn} edu-inline-flex edu-items-center edu-gap-1-5 edu-bg-paper edu-text-ink edu-border-ink-15 edu-hover-border-ink-35`}><FileDown className="edu-w-3-5 edu-h-3-5" /> Tải mẫu CSV</button>
-              <button onClick={pickFile} className={`${toolBtn} edu-inline-flex edu-items-center edu-gap-1-5 edu-bg-ink edu-text-paper edu-border-ink`}><FolderOpen className="edu-w-3-5 edu-h-3-5" /> Chọn tệp...</button>
+            <div className="question-bank__layout--16 admin-flex-row">
+              <button onClick={downloadTemplate} className={`${toolBtn} question-bank__button--22 admin-paper-surface admin-bg-surface`}><FileDown className="question-bank__file-down" /> Tải mẫu CSV</button>
+              <button onClick={pickFile} className={`${toolBtn} question-bank__button--23 admin-ink-surface admin-bg-surface admin-accent-surface`}><FolderOpen className="question-bank__folder-open" /> Chọn tệp...</button>
             </div>
-            <div className="edu-flex edu-gap-4 edu-text-sm">
-              <label className="edu-flex edu-items-center edu-gap-1-5"><input type="radio" name="impMode" checked={impMode === 'merge'} onChange={() => setImpMode('merge')} className="edu-accent-teal" /> Thêm vào (giữ câu cũ)</label>
-              <label className="edu-flex edu-items-center edu-gap-1-5"><input type="radio" name="impMode" checked={impMode === 'replace'} onChange={() => setImpMode('replace')} className="edu-accent-teal" /> Thay thế toàn bộ</label>
+            <div className="question-bank__layout--17 admin-flex-row">
+              <label className="question-bank__label--3 admin-flex-row"><input type="radio" name="impMode" checked={impMode === 'merge'} onChange={() => setImpMode('merge')} className="question-bank__field--5" /> Thêm vào (giữ câu cũ)</label>
+              <label className="question-bank__label--3 admin-flex-row"><input type="radio" name="impMode" checked={impMode === 'replace'} onChange={() => setImpMode('replace')} className="question-bank__field--5" /> Thay thế toàn bộ</label>
             </div>
-            {impParsed?.err && <p className="note-card edu-p-2-5 edu-bg-red-50 edu-border-red-200 edu-text-sm edu-text-red-700 edu-whitespace-pre-wrap">{impParsed.err}</p>}
+            {impParsed?.err && <p className="question-bank__text--28 admin-border-danger admin-bg-surface admin-accent-surface note-card">{impParsed.err}</p>}
             {impParsed && !impParsed.err && (
-              <div className="note-card edu-p-2-5 edu-text-sm edu-space-y-2">
-                <p className="edu-text-teal">{impParsed.count} câu hợp lệ{impParsed.skipped?.length ? ` · bỏ qua ${impParsed.skipped.length} dòng thiếu dữ liệu (dòng ${impParsed.skipped.slice(0, 8).join(', ')})` : ''}{impParsed.bad ? ` · ${impParsed.bad} câu còn lỗi` : ''}</p>
-                <PrimaryButton onClick={runImport} disabled={!impParsed.count || impBusy} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">
+              <div className="question-bank__text--29 note-card">
+                <p className="question-bank__text--30">{impParsed.count} câu hợp lệ{impParsed.skipped?.length ? ` · bỏ qua ${impParsed.skipped.length} dòng thiếu dữ liệu (dòng ${impParsed.skipped.slice(0, 8).join(', ')})` : ''}{impParsed.bad ? ` · ${impParsed.bad} câu còn lỗi` : ''}</p>
+                <PrimaryButton onClick={runImport} disabled={!impParsed.count || impBusy} className="question-bank__primary-button">
                   {impBusy ? 'Đang nhập...' : `Nhập ${impParsed.count} câu (${impMode === 'replace' ? 'ghi đè' : 'thêm'})`}
                 </PrimaryButton>
-                {impMode === 'replace' && <p className="edu-text-11px edu-text-ticket">“Thay thế” xóa toàn bộ bank và cắt mọi liên kết bankId trong game.</p>}
+                {impMode === 'replace' && <p className="question-bank__text--31">“Thay thế” xóa toàn bộ bank và cắt mọi liên kết bankId trong game.</p>}
               </div>
             )}
-            <div className="edu-flex edu-justify-end">
-              <GhostButton onClick={() => setImpOpen(false)} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">Đóng</GhostButton>
+            <div className="question-bank__layout--18 admin-flex-row">
+              <GhostButton onClick={() => setImpOpen(false)} className="question-bank__ghost-button">Đóng</GhostButton>
             </div>
           </div>
         </Modal>
@@ -859,7 +859,7 @@ export default function QuestionBankManagement({ showToast }) {
         <AiGenerateQuestionsModal
           description={(
             <>
-              AI sinh câu hỏi trắc nghiệm rồi thêm vào <strong className="edu-text-ink">ngân hàng câu hỏi</strong>.
+              AI sinh câu hỏi trắc nghiệm rồi thêm vào <strong className="question-bank__ai-generate-questions-modal">ngân hàng câu hỏi</strong>.
               Bạn duyệt từng câu rồi mới thêm — câu trùng với câu đã có trong ngân hàng sẽ tự bị bỏ qua.
             </>
           )}

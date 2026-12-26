@@ -215,8 +215,8 @@ export default function PermissionManagement({ user, showToast }) {
     return (
       <div>
         <ManagementHeader subtitle="Hệ thống" title="Quyền hạn" />
-        <div className="note-card edu-p-6 edu-text-sm edu-text-8a7c63 edu-font-body">
-          Trang này chỉ dành cho tài khoản <span className="edu-font-mono edu-text-ink">admin</span> / <span className="edu-font-mono edu-text-ink">teacher</span>.
+        <div className="permission__text admin-muted-text note-card">
+          Trang này chỉ dành cho tài khoản <span className="permission__text--2">admin</span> / <span className="permission__text--2">teacher</span>.
         </div>
       </div>
     );
@@ -224,37 +224,37 @@ export default function PermissionManagement({ user, showToast }) {
 
   const filterActive = keyword || Object.entries(filters).some(([k, v]) => (k === "module" ? v !== "all" : v));
   const clearFilters = () => { setKeyword(""); setFilters(EMPTY_FILTERS); setPage(1); };
-  const cellInput = "edu-w-full edu-rounded-lg edu-border edu-border-ink-15 edu-bg-paper edu-px-2-5 edu-py-1-5 edu-text-xs edu-font-body edu-outline-none edu-focus-border-teal";
+  const cellInput = "permission__cell-input admin-paper-surface admin-bg-surface";
 
   return (
-    <div className="edu-space-y-4">
+    <div className="permission__block">
       <div className="edu-page-head-row">
         <ManagementHeader subtitle="Hệ thống" title="Quyền hạn" />
         <div className="edu-page-title__actions">
           {isAdmin && (
-            <PrimaryButton onClick={openCreate} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-flex edu-items-center edu-gap-1-5">
-              <Plus className="edu-w-4 edu-h-4" />
+            <PrimaryButton onClick={openCreate} className="permission__primary-button admin-flex-row">
+              <Plus className="permission__plus" />
               Tạo Quyền hạn
             </PrimaryButton>
           )}
-          <SearchInput value={keyword} onChange={setKeyword} placeholder="Tìm quyền hạn" className="edu-w-48" />
+          <SearchInput value={keyword} onChange={setKeyword} placeholder="Tìm quyền hạn" className="permission__search-input" />
           <button
             type="button"
             onClick={exportCsv}
             disabled={!filtered.length}
             title="Xuất CSV"
-            className="edu-w-9 edu-h-9 edu-rounded-lg edu-border edu-border-ink-15 edu-bg-paper edu-inline-flex edu-items-center edu-justify-center edu-text-ink-60 edu-hover-text-teal edu-disabled-opacity-40 edu-transition"
+            className="permission__button admin-muted-text admin-paper-surface admin-bg-surface"
           >
-            <Download className="edu-w-4 edu-h-4" />
+            <Download className="permission__download" />
           </button>
           <button
             type="button"
             onClick={clearFilters}
             disabled={!filterActive}
             title="Xoá bộ lọc"
-            className="edu-w-9 edu-h-9 edu-rounded-lg edu-border edu-border-ink-15 edu-bg-paper edu-inline-flex edu-items-center edu-justify-center edu-text-ink-60 edu-hover-text-ticket edu-disabled-opacity-40 edu-transition"
+            className="permission__button--2 admin-muted-text admin-paper-surface admin-bg-surface"
           >
-            <Filter className="edu-w-4 edu-h-4" />
+            <Filter className="permission__filter" />
           </button>
           <ViewToggle mode={mode} onChange={setMode} />
           <RangePagination
@@ -284,63 +284,63 @@ export default function PermissionManagement({ user, showToast }) {
       ) : rows === null ? (
         <Loader label="Đang tải quyền hạn..." />
       ) : filtered.length === 0 ? (
-        <div className="note-card edu-py-14 edu-text-center edu-text-sm edu-text-8a7c63 edu-font-body">
+        <div className="permission__text--3 admin-muted-text note-card">
           Không có quyền hạn nào khớp bộ lọc.
         </div>
       ) : (
         <>
-          <div className={`note-card edu-overflow-x-auto ${tableWrapClass(mode)}`}>
-            <table className="edu-w-full edu-min-w-1060px">
+          <div className={`permission__block--2 note-card ${tableWrapClass(mode)}`}>
+            <table className="permission__table">
               <thead>
-                <tr className="edu-text-left edu-text-8a7c63 edu-font-mono edu-text-11px edu-uppercase edu-border-b edu-border-ink-10">
-                  <th className="edu-py-2-5 edu-pl-4 edu-pr-3 edu-font-medium edu-w-20">ID</th>
-                  <th className="edu-py-2-5 edu-pr-3 edu-font-medium edu-w-56">Slug</th>
-                  <th className="edu-py-2-5 edu-pr-3 edu-font-medium">Tên Việt</th>
-                  <th className="edu-py-2-5 edu-pr-3 edu-font-medium">Tên Anh</th>
-                  <th className="edu-py-2-5 edu-px-3 edu-font-medium edu-w-40">Mô-đun</th>
-                  <th className="edu-py-2-5 edu-px-3 edu-font-medium edu-w-40">Ngày tạo</th>
-                  <th className="edu-py-2-5 edu-px-3 edu-font-medium edu-w-40">Cập nhật</th>
-                  {isAdmin && <th className="edu-py-2-5 edu-px-3 edu-font-medium edu-w-28">Thao tác</th>}
+                <tr className="permission__table-row admin-muted-text">
+                  <th className="permission__header-cell">ID</th>
+                  <th className="permission__header-cell--2">Slug</th>
+                  <th className="permission__header-cell--3">Tên Việt</th>
+                  <th className="permission__header-cell--3">Tên Anh</th>
+                  <th className="permission__header-cell--4">Mô-đun</th>
+                  <th className="permission__header-cell--4">Ngày tạo</th>
+                  <th className="permission__header-cell--4">Cập nhật</th>
+                  {isAdmin && <th className="permission__header-cell--5">Thao tác</th>}
                 </tr>
-                <tr className="edu-border-b edu-border-ink-10">
-                  <td className="edu-py-2 edu-pl-4 edu-pr-3">
+                <tr className="permission__table-row--2">
+                  <td className="permission__cell">
                     <input className={cellInput} placeholder="Tìm kiếm" value={filters.id} onChange={(e) => setFilter("id", e.target.value)} />
                   </td>
-                  <td className="edu-py-2 edu-pr-3">
+                  <td className="permission__cell--2">
                     <input className={cellInput} placeholder="Tìm kiếm" value={filters.slug} onChange={(e) => setFilter("slug", e.target.value)} />
                   </td>
-                  <td className="edu-py-2 edu-pr-3">
+                  <td className="permission__cell--2">
                     <input className={cellInput} placeholder="Tìm kiếm" value={filters.name_vi} onChange={(e) => setFilter("name_vi", e.target.value)} />
                   </td>
-                  <td className="edu-py-2 edu-pr-3">
+                  <td className="permission__cell--2">
                     <input className={cellInput} placeholder="Tìm kiếm" value={filters.name_en} onChange={(e) => setFilter("name_en", e.target.value)} />
                   </td>
-                  <td className="edu-py-2 edu-px-3">
+                  <td className="permission__cell--3">
                     <Select className={cellInput} value={filters.module} onChange={(v) => setFilter("module", v)} options={moduleOptions} />
                   </td>
-                  <td className="edu-py-2 edu-px-3" />
-                  <td className="edu-py-2 edu-px-3" />
-                  {isAdmin && <td className="edu-py-2 edu-px-3" />}
+                  <td className="permission__cell--3" />
+                  <td className="permission__cell--3" />
+                  {isAdmin && <td className="permission__cell--3" />}
                 </tr>
               </thead>
               <tbody>
                 {filtered.map((r) => (
-                  <tr key={r.slug} className="edu-border-b edu-border-ink-5 edu-last-border-0 edu-hover-bg-ink-0-02 edu-cursor-pointer" onClick={() => openDetail(r)}>
-                    <td className="edu-py-3 edu-pl-4 edu-pr-3 edu-text-xs edu-font-mono edu-text-ink">{r.id}</td>
-                    <td className="edu-py-3 edu-pr-3 edu-text-xs edu-font-mono edu-text-teal edu-truncate" title={r.slug}>{r.slug}</td>
-                    <td className="edu-py-3 edu-pr-3 edu-text-sm edu-font-body edu-text-ink edu-max-w-240px edu-truncate" title={r.name_vi}>{r.name_vi}</td>
-                    <td className="edu-py-3 edu-pr-3 edu-text-sm edu-font-body edu-text-ink-70 edu-max-w-240px edu-truncate" title={r.name_en}>{r.name_en}</td>
-                    <td className="edu-py-3 edu-px-3 edu-text-xs edu-font-mono edu-text-ink-60 edu-truncate" title={r.module}>{r.module}</td>
-                    <td className="edu-py-3 edu-px-3 edu-text-xs edu-text-8a7c63 edu-font-body edu-whitespace-nowrap">{r.created_at}</td>
-                    <td className="edu-py-3 edu-px-3 edu-text-xs edu-text-8a7c63 edu-font-body edu-whitespace-nowrap">{r.updated_at}</td>
+                  <tr key={r.slug} className="permission__table-row--3" onClick={() => openDetail(r)}>
+                    <td className="permission__cell--4">{r.id}</td>
+                    <td className="permission__cell--5" title={r.slug}>{r.slug}</td>
+                    <td className="permission__cell--6" title={r.name_vi}>{r.name_vi}</td>
+                    <td className="permission__cell--7 admin-muted-text" title={r.name_en}>{r.name_en}</td>
+                    <td className="permission__cell--8 admin-muted-text" title={r.module}>{r.module}</td>
+                    <td className="permission__cell--9 admin-muted-text">{r.created_at}</td>
+                    <td className="permission__cell--9 admin-muted-text">{r.updated_at}</td>
                     {isAdmin && (
-                      <td className="edu-py-3 edu-px-3">
+                      <td className="permission__cell--10">
                         <button
                           type="button"
                           onClick={(e) => { e.stopPropagation(); openEdit(r); }}
-                          className="edu-inline-flex edu-items-center edu-gap-1 edu-rounded-lg edu-border edu-border-ink-15 edu-bg-paper edu-px-2-5 edu-py-1-5 edu-text-xs edu-font-semibold edu-text-teal edu-hover-border-teal edu-transition"
+                          className="permission__button--3 admin-paper-surface admin-bg-surface"
                         >
-                          <Pencil className="edu-w-3-5 edu-h-3-5" /> Cập nhật
+                          <Pencil className="permission__pencil" /> Cập nhật
                         </button>
                       </td>
                     )}
@@ -350,7 +350,7 @@ export default function PermissionManagement({ user, showToast }) {
             </table>
           </div>
 
-          <div className={`edu-management-grid ${mode === "list" ? "edu-md-hidden" : ""}`}>
+          <div className={`edu-management-grid ${mode === "list" ? "permission__block--3 is-hidden-on-desktop" : ""}`}>
             {filtered.map((r) => (
               <GridCard
                 key={r.slug}
@@ -371,48 +371,48 @@ export default function PermissionManagement({ user, showToast }) {
 
       {detail && (
         <Modal onClose={closeDetail} contentStyle={{ maxWidth: "min(560px, 95vw)" }}>
-          <div className="edu-flex edu-items-start edu-justify-between edu-gap-3">
+          <div className="permission__layout admin-flex-row">
             <div>
-              <h3 className="edu-font-display edu-text-xl edu-text-ink">{detail.name_vi}</h3>
-              <p className="edu-text-xs edu-font-mono edu-text-teal edu-mt-0-5-f8e47d">{detail.slug}</p>
+              <h3 className="permission__subsection-title">{detail.name_vi}</h3>
+              <p className="permission__text--4">{detail.slug}</p>
             </div>
-            <button type="button" onClick={closeDetail} title="Đóng" className="edu-w-8 edu-h-8 edu-rounded-lg edu-inline-flex edu-items-center edu-justify-center edu-text-ink-45 edu-hover-text-ticket edu-hover-bg-ticket-10 edu-transition">
-              <IconClose className="edu-w-5 edu-h-5" />
+            <button type="button" onClick={closeDetail} title="Đóng" className="permission__button--4 admin-muted-text">
+              <IconClose className="permission__icon-close" />
             </button>
           </div>
 
-          <div className="edu-grid edu-grid-cols-2 edu-gap-x-6 edu-gap-y-4 edu-mt-4">
+          <div className="permission__grid">
             <div>
-              <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">ID</p>
-              <p className="edu-text-sm edu-font-mono edu-text-ink edu-mt-0-5-f8e47d">{detail.id}</p>
+              <p className="permission__text--5 admin-muted-text">ID</p>
+              <p className="permission__text--6">{detail.id}</p>
             </div>
             <div>
-              <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">Mô-đun</p>
-              <p className="edu-text-sm edu-font-mono edu-text-ink edu-mt-0-5-f8e47d">{detail.module}</p>
+              <p className="permission__text--5 admin-muted-text">Mô-đun</p>
+              <p className="permission__text--6">{detail.module}</p>
             </div>
             <div>
-              <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">Tên Việt</p>
-              <p className="edu-text-sm edu-font-body edu-text-ink edu-mt-0-5-f8e47d">{detail.name_vi}</p>
+              <p className="permission__text--5 admin-muted-text">Tên Việt</p>
+              <p className="permission__text--7">{detail.name_vi}</p>
             </div>
             <div>
-              <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">Tên Anh</p>
-              <p className="edu-text-sm edu-font-body edu-text-ink edu-mt-0-5-f8e47d">{detail.name_en}</p>
+              <p className="permission__text--5 admin-muted-text">Tên Anh</p>
+              <p className="permission__text--7">{detail.name_en}</p>
             </div>
             <div>
-              <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">Ngày tạo</p>
-              <p className="edu-text-sm edu-font-body edu-text-ink edu-mt-0-5-f8e47d">{detail.created_at}</p>
+              <p className="permission__text--5 admin-muted-text">Ngày tạo</p>
+              <p className="permission__text--7">{detail.created_at}</p>
             </div>
             <div>
-              <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">Cập nhật</p>
-              <p className="edu-text-sm edu-font-body edu-text-ink edu-mt-0-5-f8e47d">{detail.updated_at}</p>
+              <p className="permission__text--5 admin-muted-text">Cập nhật</p>
+              <p className="permission__text--7">{detail.updated_at}</p>
             </div>
           </div>
 
-          <div className="edu-flex edu-items-center edu-justify-end edu-gap-2 edu-mt-5">
+          <div className="permission__layout--2 admin-flex-row">
             <GhostButton onClick={closeDetail}>Đóng</GhostButton>
             {isAdmin && (
-              <PrimaryButton onClick={() => openEdit(detail)} className="edu-inline-flex edu-items-center edu-gap-1-5">
-                <Pencil className="edu-w-4 edu-h-4" /> Cập nhật
+              <PrimaryButton onClick={() => openEdit(detail)} className="permission__primary-button--2">
+                <Pencil className="permission__pencil--2" /> Cập nhật
               </PrimaryButton>
             )}
           </div>
@@ -422,24 +422,24 @@ export default function PermissionManagement({ user, showToast }) {
       {form && (
         <Modal onClose={closeForm} contentStyle={{ maxWidth: "min(560px, 95vw)" }}>
           <form onSubmit={submitForm}>
-            <div className="edu-flex edu-items-start edu-justify-between edu-gap-3">
+            <div className="permission__layout admin-flex-row">
               <div>
-                <h3 className="edu-font-display edu-text-xl edu-text-ink">
+                <h3 className="permission__subsection-title">
                   {form.mode === "create" ? "Tạo Quyền hạn" : "Cập nhật Quyền hạn"}
                 </h3>
-                <p className="edu-text-xs edu-text-8a7c63 edu-font-body edu-mt-0-5-f8e47d">
+                <p className="permission__text--8 admin-muted-text">
                   {form.mode === "create"
                     ? "Quyền mới vào catalog thật; cấp cho vai trò ở trang Vai trò."
                     : "Slug giữ nguyên để không mất quyền đã cấp cho vai trò."}
                 </p>
               </div>
-              <button type="button" onClick={closeForm} title="Đóng" className="edu-w-8 edu-h-8 edu-rounded-lg edu-inline-flex edu-items-center edu-justify-center edu-text-ink-45 edu-hover-text-ticket edu-hover-bg-ticket-10 edu-transition">
-                <IconClose className="edu-w-5 edu-h-5" />
+              <button type="button" onClick={closeForm} title="Đóng" className="permission__button--4 admin-muted-text">
+                <IconClose className="permission__icon-close" />
               </button>
             </div>
 
-            <div className="edu-grid edu-gap-3 edu-mt-4">
-              <label className="edu-grid edu-gap-1 edu-text-xs edu-font-semibold edu-text-ink">
+            <div className="permission__grid--2">
+              <label className="permission__label">
                 Slug quyền *
                 <input
                   className={cellInput}
@@ -450,7 +450,7 @@ export default function PermissionManagement({ user, showToast }) {
                   required
                 />
               </label>
-              <label className="edu-grid edu-gap-1 edu-text-xs edu-font-semibold edu-text-ink">
+              <label className="permission__label">
                 Tên Việt *
                 <input
                   className={cellInput}
@@ -460,7 +460,7 @@ export default function PermissionManagement({ user, showToast }) {
                   required
                 />
               </label>
-              <label className="edu-grid edu-gap-1 edu-text-xs edu-font-semibold edu-text-ink">
+              <label className="permission__label">
                 Tên Anh *
                 <input
                   className={cellInput}
@@ -470,7 +470,7 @@ export default function PermissionManagement({ user, showToast }) {
                   required
                 />
               </label>
-              <label className="edu-grid edu-gap-1 edu-text-xs edu-font-semibold edu-text-ink">
+              <label className="permission__label">
                 Mô-đun *
                 <input
                   className={cellInput}
@@ -487,11 +487,11 @@ export default function PermissionManagement({ user, showToast }) {
                 </datalist>
               </label>
               {formError && (
-                <p className="edu-rounded-lg edu-bg-red-50 edu-border edu-border-red-200 edu-px-3 edu-py-2 edu-text-xs edu-font-semibold edu-text-red-600">{formError}</p>
+                <p className="permission__badge admin-border-danger admin-bg-surface admin-accent-surface">{formError}</p>
               )}
             </div>
 
-            <div className="edu-flex edu-items-center edu-justify-end edu-gap-2 edu-mt-5">
+            <div className="permission__layout--2 admin-flex-row">
               <GhostButton type="button" onClick={closeForm}>Huỷ</GhostButton>
               <PrimaryButton type="submit" disabled={savingForm}>
                 {savingForm ? "Đang lưu..." : form.mode === "create" ? "Tạo Quyền hạn" : "Cập nhật"}
