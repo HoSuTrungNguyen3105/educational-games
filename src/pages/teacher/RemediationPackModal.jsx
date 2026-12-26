@@ -69,53 +69,53 @@ export default function RemediationPackModal({ classId, topic, students, onClose
 
   return (
     <Modal onClose={creating ? undefined : onClose} dismissible={!creating}>
-      <div className="edu-flex edu-flex-col edu-gap-4">
-        <h2 className="edu-font-display edu-font-bold edu-text-xl edu-text-ink edu-flex edu-items-center edu-gap-2">
-          <span className="edu-w-9 edu-h-9 edu-grid edu-place-items-center edu-rounded-xl edu-bg-rose-600 edu-text-white">
-            <PackagePlus className="edu-w-5 edu-h-5" />
+      <div className="remediation-pack-modal__layout admin-flex-row">
+        <h2 className="remediation-pack-modal__section-title admin-flex-row">
+          <span className="remediation-pack-modal__badge admin-white-text admin-bg-surface admin-accent-surface">
+            <PackagePlus className="remediation-pack-modal__package-plus" />
           </span>
           Tạo gói ôn tập 1 chạm
         </h2>
 
-        <dl className="edu-flex edu-flex-col edu-gap-2 edu-text-sm">
-          <div className="edu-flex edu-gap-2">
-            <dt className="edu-text-ink-soft edu-shrink-0">Chủ đề:</dt>
-            <dd className="edu-font-semibold edu-text-ink">{topic}</dd>
+        <dl className="remediation-pack-modal__layout--2 admin-flex-row">
+          <div className="remediation-pack-modal__layout--3 admin-flex-row">
+            <dt className="remediation-pack-modal__text">Chủ đề:</dt>
+            <dd className="remediation-pack-modal__text--2">{topic}</dd>
           </div>
-          <div className="edu-flex edu-gap-2">
-            <dt className="edu-text-ink-soft edu-shrink-0">Học sinh ({students.length}):</dt>
-            <dd className="edu-text-ink">{students.map((s) => s.name).join(", ")}</dd>
+          <div className="remediation-pack-modal__layout--3 admin-flex-row">
+            <dt className="remediation-pack-modal__text">Học sinh ({students.length}):</dt>
+            <dd className="remediation-pack-modal__text--3">{students.map((s) => s.name).join(", ")}</dd>
           </div>
         </dl>
 
         {/* ── Chọn bài học cho học sinh ôn lại ─────────────────────── */}
-        <div className="edu-flex edu-flex-col edu-gap-2">
-          <p className="edu-text-sm edu-font-semibold edu-text-ink edu-flex edu-items-center edu-gap-2">
-            <BookOpen className="edu-w-4 edu-h-4 edu-text-rose-600" />
+        <div className="remediation-pack-modal__layout--4 admin-flex-row">
+          <p className="remediation-pack-modal__text--4 admin-flex-row">
+            <BookOpen className="remediation-pack-modal__book-open" />
             Chọn bài học cho học sinh ôn lại
           </p>
-          <label className="edu-flex edu-items-center edu-gap-2 edu-rounded-xl edu-border edu-border-line edu-bg-panel edu-px-3 edu-py-2">
-            <Search className="edu-w-4 edu-h-4 edu-text-ink-soft edu-shrink-0" />
+          <label className="remediation-pack-modal__label admin-flex-row admin-bg-surface">
+            <Search className="remediation-pack-modal__search" />
             <input
               type="text"
               value={lessonQuery}
               onChange={(e) => setLessonQuery(e.target.value)}
               placeholder="Tìm bài học theo tên hoặc môn…"
-              className="edu-w-full edu-bg-transparent edu-text-sm edu-text-ink edu-outline-none placeholder:edu-text-ink-soft"
+              className="remediation-pack-modal__field admin-bg-surface placeholder:edu-text-ink-soft"
             />
           </label>
-          <div className="edu-flex edu-flex-col edu-gap-1 edu-max-h-56 edu-overflow-y-auto edu-pr-1">
+          <div className="remediation-pack-modal__layout--5 admin-flex-row">
             <button
               type="button"
               onClick={() => setLessonId(null)}
-              className={`edu-text-left edu-rounded-xl edu-border edu-px-3 edu-py-2 edu-text-sm edu-transition-colors ${
+              className={`remediation-pack-modal__button ${
                 lessonId === null
-                  ? "edu-border-rose-400 edu-bg-rose-50"
-                  : "edu-border-line edu-bg-panel edu-hover-bg-slate-50"
+                  ? "remediation-pack-modal__button--2 admin-bg-surface admin-accent-surface"
+                  : "remediation-pack-modal__button--3 admin-bg-surface"
               }`}
             >
-              <span className="edu-font-medium edu-text-ink">Không chọn bài học — dùng câu hỏi ngân hàng</span>
-              <span className="edu-block edu-text-xs edu-text-ink-soft edu-mt-0-5-f8e47d">
+              <span className="remediation-pack-modal__text--5">Không chọn bài học — dùng câu hỏi ngân hàng</span>
+              <span className="remediation-pack-modal__text--6">
                 {previewError
                   ? previewError
                   : !preview
@@ -126,7 +126,7 @@ export default function RemediationPackModal({ classId, topic, students, onClose
               </span>
             </button>
             {preview && shownLessons.length === 0 && (
-              <p className="edu-text-sm edu-text-ink-soft edu-px-1 edu-py-2">
+              <p className="remediation-pack-modal__text--7">
                 {lessons.length === 0
                   ? "Chưa có bài học nào đã xuất bản."
                   : "Không có bài học nào khớp ô tìm kiếm."}
@@ -139,21 +139,21 @@ export default function RemediationPackModal({ classId, topic, students, onClose
                   key={l.id}
                   type="button"
                   onClick={() => setLessonId(l.id)}
-                  className={`edu-text-left edu-rounded-xl edu-border edu-px-3 edu-py-2 edu-text-sm edu-transition-colors ${
+                  className={`remediation-pack-modal__button ${
                     active
-                      ? "edu-border-rose-400 edu-bg-rose-50"
-                      : "edu-border-line edu-bg-panel edu-hover-bg-slate-50"
+                      ? "remediation-pack-modal__button--2 admin-bg-surface admin-accent-surface"
+                      : "remediation-pack-modal__button--3 admin-bg-surface"
                   }`}
                 >
-                  <span className="edu-flex edu-items-center edu-gap-2">
-                    <span className="edu-font-medium edu-text-ink edu-truncate">{l.title || "(chưa đặt tên)"}</span>
+                  <span className="remediation-pack-modal__text--8 admin-flex-row">
+                    <span className="remediation-pack-modal__text--9">{l.title || "(chưa đặt tên)"}</span>
                     {l.relevant && (
-                      <span className="edu-shrink-0 edu-rounded-full edu-bg-emerald-100 edu-text-emerald-800 edu-px-2 edu-py-0-5 edu-text-11px edu-font-semibold">
+                      <span className="remediation-pack-modal__badge--2 admin-bg-surface admin-accent-surface admin-pill">
                         Liên quan chủ đề
                       </span>
                     )}
                   </span>
-                  <span className="edu-block edu-text-xs edu-text-ink-soft edu-mt-0-5-f8e47d">
+                  <span className="remediation-pack-modal__text--6">
                     {[l.subjectName, l.grade != null ? `Lớp ${l.grade}` : null].filter(Boolean).join(" · ")}
                     {" · "}
                     {l.questionCount > 0
@@ -165,8 +165,8 @@ export default function RemediationPackModal({ classId, topic, students, onClose
             })}
           </div>
           {lessonUnusable && (
-            <p className="edu-flex edu-items-start edu-gap-2 edu-rounded-xl edu-border edu-border-amber-200 edu-bg-amber-50 edu-p-3 edu-text-sm edu-text-amber-900">
-              <AlertTriangle className="edu-w-4 edu-h-4 edu-shrink-0 edu-mt-0-5-f8e47d" />
+            <p className="remediation-pack-modal__badge--3 admin-flex-row admin-bg-surface admin-accent-surface">
+              <AlertTriangle className="remediation-pack-modal__alert-triangle" />
               Bài học này chưa có câu hỏi trắc nghiệm hợp lệ nào nên chưa tạo gói từ bài này được —
               hãy chọn bài học khác, hoặc bỏ chọn bài học để dùng câu hỏi ngân hàng.
             </p>
@@ -175,23 +175,23 @@ export default function RemediationPackModal({ classId, topic, students, onClose
 
         {/* ── Câu ngân hàng sẽ dùng (khi không chọn bài học) ───────── */}
         {!selectedLesson && preview && preview.questions.length > 0 && (
-          <ul className="edu-flex edu-flex-col edu-gap-1 edu-rounded-xl edu-border edu-border-line edu-bg-panel edu-px-3 edu-py-2 edu-text-sm edu-text-ink-soft edu-max-h-40 edu-overflow-y-auto">
+          <ul className="remediation-pack-modal__list admin-flex-row admin-bg-surface">
             {preview.questions.map((q) => (
-              <li key={q.id} className="edu-truncate">• {q.content || "(không có nội dung)"}</li>
+              <li key={q.id} className="remediation-pack-modal__list-item">• {q.content || "(không có nội dung)"}</li>
             ))}
           </ul>
         )}
 
         {!selectedLesson && noBankQuestions && (
-          <p className="edu-flex edu-items-start edu-gap-2 edu-rounded-xl edu-border edu-border-amber-200 edu-bg-amber-50 edu-p-3 edu-text-sm edu-text-amber-900">
-            <AlertTriangle className="edu-w-4 edu-h-4 edu-shrink-0 edu-mt-0-5-f8e47d" />
+          <p className="remediation-pack-modal__badge--3 admin-flex-row admin-bg-surface admin-accent-surface">
+            <AlertTriangle className="remediation-pack-modal__alert-triangle" />
             Ngân hàng chưa có câu hỏi cơ bản (độ khó dễ) nào cho chủ đề này.
             Hãy chọn một bài học ở trên để tạo gói từ câu hỏi của bài học,
             hoặc thêm câu hỏi cơ bản cho chủ đề này trong Ngân hàng câu hỏi rồi thử lại.
           </p>
         )}
 
-        <p className="edu-text-sm edu-text-ink-soft">
+        <p className="remediation-pack-modal__text--10">
           {selectedLesson
             ? <>Gói sẽ lấy tối đa {Math.min(selectedLesson.questionCount, 10)} câu trắc nghiệm từ bài
               “{selectedLesson.title}”, giao đích danh cho nhóm học sinh trên (làm lại tự do,
@@ -201,13 +201,13 @@ export default function RemediationPackModal({ classId, topic, students, onClose
         </p>
 
         {createError && (
-          <p className="edu-rounded-xl edu-border edu-border-rose-200 edu-bg-rose-50 edu-p-3 edu-text-sm edu-text-rose-800">{createError}</p>
+          <p className="remediation-pack-modal__badge--4 admin-bg-surface admin-accent-surface">{createError}</p>
         )}
 
-        <div className="edu-flex edu-items-center edu-justify-end edu-gap-2">
+        <div className="remediation-pack-modal__layout--6 admin-flex-row">
           <button
             type="button"
-            className="edu-rounded-xl edu-border edu-border-line edu-px-4 edu-py-2 edu-text-sm edu-font-medium edu-text-ink edu-hover-bg-slate-50 edu-disabled-opacity-50"
+            className="remediation-pack-modal__button--4"
             onClick={onClose}
             disabled={creating}
           >
@@ -215,7 +215,7 @@ export default function RemediationPackModal({ classId, topic, students, onClose
           </button>
           <button
             type="button"
-            className="edu-rounded-xl edu-bg-rose-600 edu-px-4 edu-py-2 edu-text-sm edu-font-semibold edu-text-white edu-hover-bg-rose-700 edu-disabled-opacity-50 edu-inline-flex edu-items-center edu-gap-2"
+            className="remediation-pack-modal__button--5 admin-white-text admin-bg-surface admin-accent-surface"
             onClick={create}
             disabled={!canCreate}
           >

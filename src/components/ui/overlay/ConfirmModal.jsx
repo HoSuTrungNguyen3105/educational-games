@@ -5,13 +5,13 @@ export function ConfirmModal({ open, title, message, onConfirm, onClose, confirm
   if (!open) return null;
   return (
     <Modal onClose={onClose}>
-      <h3 className="edu-font-display edu-text-lg edu-text-ink edu-mb-1">{title}</h3>
-      <p className="edu-text-sm edu-text-8a7c63 edu-mb-4">{message}</p>
+      <h3 className="overlay-confirm-modal__subsection-title">{title}</h3>
+      <p className="overlay-confirm-modal__text admin-muted-text">{message}</p>
       {children}
-      <div className="edu-flex edu-justify-end edu-gap-2">
+      <div className="overlay-confirm-modal__layout admin-flex-row">
         <GhostButton onClick={onClose} disabled={busy}>Hủy</GhostButton>
         <button onClick={onConfirm} disabled={busy || confirmDisabled}
-          className={`edu-font-display edu-font-semibold edu-rounded-2xl edu-px-5 edu-py-3 edu-active-scale-0-98 edu-transition edu-shadow-0-3px-0-rgba-0-0-0-0-18 edu-disabled-opacity-40 edu-disabled-pointer-events-none ${danger ? "edu-bg-ticket edu-text-white edu-hover-bg-ticket-90" : "edu-bg-ink edu-text-paper edu-hover-bg-ink2"
+          className={`overlay-confirm-modal__button admin-flat-shadow ${danger ? "overlay-confirm-modal__button--2 admin-white-text admin-bg-surface admin-accent-surface" : "overlay-confirm-modal__button--3 admin-ink-surface admin-bg-surface admin-accent-surface"
             }`}>
           {busy ? "Đang xử lý…" : confirmLabel}
         </button>

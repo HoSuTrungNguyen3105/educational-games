@@ -1,4 +1,5 @@
 import { getCollection } from "../db.js";
+import { ObjectId } from "mongodb";
 
 const COLLECTION = "userGameProgress";
 
@@ -129,4 +130,65 @@ export async function removeInventoryItem(userId, gameId, itemId, quantity = 1) 
     { $set: { inventory, updatedAt: now, lastPlayedAt: now } }
   );
   return { ...existing, inventory, updatedAt: now, lastPlayedAt: now };
+}
+
+/**
+ * Ghép tên thật + gộp bản ghi trùng cùng một game cho danh sách hiển thị.
+ * Khóa cũ có thể là ObjectId, code coop "<slug>--coop", slug trần hoặc
+ * "offline:<slug>" — tất cả về một dòng, không hiện slug thô/trùng tên.
+ */
+export async function mergeGameProgressForDisplay(list) {
+  const oids = [];
+  const codes = new Set();
+  for (const id of [...new Set(list.map((p) => String(p.gameId || "")))]) {
+    if (/^[0-9a-f]{24}$/i.test(id)) {
+      try { oids.push(new ObjectId(id)); } catch { /* bỏ qua */ }
+    } else {
+      const slug = id.replace(/^offline:/, "");
+      codes.add(slug);
+      codes.add(slug.replace(/--coop$/, ""));
+      codes.add(`${slug.replace(/--coop$/, "")}--coop`);
+    }
+  }
+  const gamesCol = getCollection("games");
+  const docs = [
+    ...(oids.length ? await gamesCol.find({ _id: { $in: oids } }).toArray() : []),
+    ...(codes.size ? await gamesCol.find({ code: { $in: [...codes] } }).toArray() : []),
+  ];
+  const byOid = {}, byCode = {};
+  docs.forEach((d) => {
+    byOid[String(d._id).toLowerCase()] = d;
+    if (d.code) byCode[String(d.code)] = d;
+  });
+  const merged = new Map();
+  for (const p of list) {
+    const rawId = String(p.gameId || "");
+    const slug = rawId.replace(/^offline:/, "");
+    const baseSlug = slug.replace(/--coop$/, "");
+    const doc = byOid[rawId.toLowerCase()] || byCode[slug] || byCode[baseSlug] || byCode[`${baseSlug}--coop`];
+    const key = doc ? String(doc._id) : baseSlug;
+    const fallbackName = /^[0-9a-f]{24}$/i.test(rawId) ? "Trò chơi đã gỡ" : baseSlug.replace(/-/g, " ");
+    const name = doc?.name || p.gameName || fallbackName;
+    const lastPlayedAt = p.lastPlayedAt || p.updatedAt;
+    const prev = merged.get(key);
+    if (!prev) {
+      merged.set(key, {
+        gameId: doc ? String(doc._id) : rawId,
+        name,
+        progress: p.progress || 0,
+        level: p.level || 1,
+        experience: p.experience || 0,
+        gamesPlayed: p.gamesPlayed || 0,
+        lastPlayedAt,
+      });
+    } else {
+      prev.gamesPlayed += p.gamesPlayed || 0;
+      prev.experience = Math.max(prev.experience, p.experience || 0);
+      prev.progress = Math.max(prev.progress, p.progress || 0);
+      prev.level = Math.max(prev.level, p.level || 1);
+      if (lastPlayedAt && (!prev.lastPlayedAt || new Date(lastPlayedAt) > new Date(prev.lastPlayedAt))) prev.lastPlayedAt = lastPlayedAt;
+      if (doc?.name || p.gameName) prev.name = name;
+    }
+  }
+  return [...merged.values()];
 }

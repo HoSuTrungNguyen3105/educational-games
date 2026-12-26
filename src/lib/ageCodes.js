@@ -27,6 +27,15 @@ export function gradeForAgeCode(code) {
   return GRADE_BY_AGE_CODE[String(code || "")] ?? null;
 }
 
+/** Khối lớp suy từ tên/mã lớp thật (2A5 → 2, 10A5 → 10). Lớp thật là
+ *  nguồn đúng khi học sinh đã xếp lớp; ageCode chỉ dùng khi chưa có lớp. */
+export function gradeFromClassName(className) {
+  const m = String(className || "").trim().match(/^(\d{1,2})/);
+  if (!m) return null;
+  const n = Number(m[1]);
+  return n >= 1 && n <= 12 ? n : null;
+}
+
 export function ageCodeForGrade(grade) {
   const n = Number(grade);
   if (!Number.isFinite(n)) return null;

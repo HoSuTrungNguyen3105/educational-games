@@ -27,7 +27,7 @@ function PageTitleInput({ value, onCommit }) {
       onBlur={commit}
       onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
       onClick={(e) => e.stopPropagation()}
-      className="edu-min-w-0-179d12 edu-flex-1 edu-bg-transparent edu-text-12px edu-font-semibold edu-text-ink edu-outline-none edu-border-b edu-border-transparent edu-focus-border-2f6fed edu-px-0-5 edu-py-0-5"
+      className="studio-page-strip__field admin-flex-grow admin-min-width-zero admin-bg-surface"
       title="Tên trang — Enter để lưu"
     />
   );
@@ -37,7 +37,7 @@ function MiniBtn({ title, onClick, disabled, danger, children }) {
   return (
     <button type="button" title={title} disabled={disabled}
       onClick={(e) => { e.stopPropagation(); onClick(); }}
-      className="edu-w-6 edu-h-6 edu-shrink-0 edu-grid edu-place-items-center edu-rounded-md edu-border edu-border-e7d9be edu-bg-white edu-disabled-opacity-35 edu-hover-bg-f4f8ff"
+      className="studio-page-strip__button admin-bg-surface"
       style={{ color: danger ? "#D64545" : "#1D2E4A" }}>
       {children}
     </button>
@@ -46,10 +46,10 @@ function MiniBtn({ title, onClick, disabled, danger, children }) {
 
 export default function PageStrip({ ed, gameById }) {
   return (
-    <div className="studio-pagestrip edu-shrink-0 edu-border-t edu-border-e7d9be edu-bg-fffbf2">
+    <div className="studio-page-strip__panel admin-bg-surface studio-pagestrip">
       <div className="studio-strip">
         {ed.pages.map((p, i) => (
-          <div key={p.id} className="edu-w-168px edu-flex-none">
+          <div key={p.id} className="studio-page-strip__block">
             <div
               className={`studio-strip-thumb ${ed.currentPage?.id === p.id ? "is-active" : ""}`}
               onClick={() => ed.selectPage(p.id)}
@@ -57,31 +57,31 @@ export default function PageStrip({ ed, gameById }) {
             >
               <LessonCanvas page={p} gameById={gameById} mode="static" />
             </div>
-            <div className="edu-mt-1-cc2c9a edu-flex edu-items-center edu-gap-1">
-              <span className="edu-text-11px edu-font-bold edu-text-8a7c63">{i + 1}</span>
+            <div className="studio-page-strip__layout admin-flex-row">
+              <span className="studio-page-strip__text admin-muted-text">{i + 1}</span>
               <PageTitleInput value={p.title} onCommit={(t) => ed.renamePage(p.id, t)} />
             </div>
-            <div className="edu-mt-0-5-f8e47d edu-flex edu-items-center edu-gap-1">
+            <div className="studio-page-strip__layout--2 admin-flex-row">
               <MiniBtn title="Chuyển sang trái" disabled={i === 0} onClick={() => ed.movePage(p.id, -1)}>
-                <ChevronLeft className="edu-w-3-5 edu-h-3-5" />
+                <ChevronLeft className="studio-page-strip__chevron-left" />
               </MiniBtn>
               <MiniBtn title="Chuyển sang phải" disabled={i === ed.pages.length - 1} onClick={() => ed.movePage(p.id, 1)}>
-                <ChevronRight className="edu-w-3-5 edu-h-3-5" />
+                <ChevronRight className="studio-page-strip__chevron-right" />
               </MiniBtn>
               <MiniBtn title="Nhân bản trang" onClick={() => ed.duplicatePage(p.id)}>
-                <Copy className="edu-w-3-5 edu-h-3-5" />
+                <Copy className="studio-page-strip__copy" />
               </MiniBtn>
               <MiniBtn title="Xoá trang" danger disabled={ed.pages.length <= 1} onClick={() => ed.removePage(p.id)}>
-                <Trash2 className="edu-w-3-5 edu-h-3-5" />
+                <Trash2 className="studio-page-strip__trash2" />
               </MiniBtn>
             </div>
           </div>
         ))}
         <button type="button" onClick={ed.addPage}
-          className="edu-flex-none edu-w-104px edu-rounded-10px edu-border-2 edu-border-dashed edu-border-c9bba0 edu-text-8a7c63 edu-hover-border-2f6fed edu-hover-text-2f6fed edu-transition edu-flex edu-flex-col edu-items-center edu-justify-center edu-gap-1 edu-self-start"
+          className="studio-page-strip__button--2 admin-outline-button admin-muted-text admin-flex-row"
           style={{ height: 94 }}>
-          <Plus className="edu-w-6 edu-h-6" />
-          <span className="edu-text-12px edu-font-semibold">Thêm trang</span>
+          <Plus className="studio-page-strip__plus" />
+          <span className="studio-page-strip__text--2">Thêm trang</span>
         </button>
       </div>
     </div>

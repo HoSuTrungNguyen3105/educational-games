@@ -56,13 +56,13 @@ function SpinWheel({ pool, rotation, spinning, numberById }) {
 
   return (
     <div
-      className="edu-w-full edu-h-full"
+      className="class-tools-name-picker-tab__block"
       style={{
         transform: `rotate(${rotation}deg)`,
         transition: spinning ? `transform ${SPIN_MS}ms cubic-bezier(0.12, 0.8, 0.08, 1)` : "none",
       }}
     >
-      <svg viewBox={`0 0 ${size} ${size}`} className="edu-w-full edu-h-full edu-block">
+      <svg viewBox={`0 0 ${size} ${size}`} className="class-tools-name-picker-tab__icon">
         {n === 1 ? (
           <circle cx={c} cy={c} r={r} fill={SERIES_COLORS[0]} stroke="#fff" strokeWidth="2" />
         ) : (
@@ -238,11 +238,11 @@ export default function NamePickerTab({ roster, showToast }) {
 
   const winnerIds = new Set(winners.map((w) => w.id));
   const numberTable = (
-    <aside className="edu-rounded-2xl edu-border edu-border-ink-10 edu-bg-paper2-50 edu-overflow-hidden edu-flex edu-flex-col edu-min-h-0">
-      <p className="edu-px-3 edu-py-2-5 edu-text-xs edu-font-display edu-font-bold edu-text-ink-70 edu-border-b edu-border-ink-10 edu-bg-white-70">
+    <aside className="class-tools-name-picker-tab__sidebar admin-flex-row admin-bg-surface">
+      <p className="class-tools-name-picker-tab__text admin-muted-text admin-bg-surface">
         Bảng số thứ tự ({students.length} học sinh)
       </p>
-      <div className="edu-overflow-y-auto edu-max-h-320px edu-lg-max-h-440px">
+      <div className="class-tools-name-picker-tab__block--2">
         {students.map((s, i) => {
           const isWinner = winnerIds.has(s.id) && !spinning;
           const wasCalled = calledIds.includes(s.id);
@@ -253,23 +253,23 @@ export default function NamePickerTab({ roster, showToast }) {
                 if (el) tableRowRefs.current.set(s.id, el);
                 else tableRowRefs.current.delete(s.id);
               }}
-              className={`edu-flex edu-items-center edu-gap-2-5 edu-px-3 edu-py-1-5 edu-text-sm edu-border-b edu-border-ink-5 edu-last-border-0 edu-transition ${
-                isWinner ? "edu-bg-emerald-100 edu-font-bold edu-text-ink" : inScope ? "edu-text-ink-80" : "edu-text-ink-35"
+              className={`class-tools-name-picker-tab__layout admin-flex-row ${
+                isWinner ? "class-tools-name-picker-tab__panel admin-bg-surface admin-accent-surface" : inScope ? "class-tools-name-picker-tab__text--2 admin-muted-text" : "class-tools-name-picker-tab__text--3 admin-muted-text"
               }`}>
-              <span className={`edu-shrink-0 edu-w-8 edu-h-6 edu-grid edu-place-items-center edu-rounded-md edu-text-xs edu-font-display edu-font-extrabold ${
-                isWinner ? "edu-bg-emerald-600 edu-text-white" : "edu-bg-white edu-border edu-border-ink-10 edu-text-ink-60"
+              <span className={`class-tools-name-picker-tab__text--4 ${
+                isWinner ? "class-tools-name-picker-tab__text--5 admin-white-text admin-bg-surface admin-accent-surface" : "class-tools-name-picker-tab__text--6 admin-muted-text admin-bg-surface"
               }`}>
                 {i + 1}
               </span>
-              <span className="edu-flex-1 edu-min-w-0-179d12 edu-truncate">{s.name}</span>
-              {s.star && <Star className="edu-w-3-5 edu-h-3-5 edu-shrink-0 edu-text-amber-500 edu-fill-amber-400" aria-label="Đặc biệt" />}
+              <span className="class-tools-name-picker-tab__text--7 admin-flex-grow admin-min-width-zero">{s.name}</span>
+              {s.star && <Star className="class-tools-name-picker-tab__star" aria-label="Đặc biệt" />}
               {s.gender && (
-                <span className="edu-shrink-0 edu-text-10px edu-font-semibold edu-text-ink-40">
+                <span className="class-tools-name-picker-tab__text--8 admin-muted-text">
                   {s.gender === "female" ? "Nữ" : "Nam"}
                 </span>
               )}
               {wasCalled && !isWinner && (
-                <span className="edu-shrink-0 edu-text-10px edu-font-semibold edu-text-ink-35">đã gọi</span>
+                <span className="class-tools-name-picker-tab__text--9 admin-muted-text">đã gọi</span>
               )}
             </div>
           );
@@ -280,82 +280,82 @@ export default function NamePickerTab({ roster, showToast }) {
 
   return (
     <div>
-      <div className="edu-grid edu-gap-4 edu-xl-grid-cols-minmax-300px-380px-minmax-0-1fr edu-items-start">
+      <div className="class-tools-name-picker-tab__grid">
         <RosterPanel roster={roster} showToast={showToast} />
 
         <section ref={zoneRef}
-          className={`edu-bg-white edu-rounded-3xl edu-border edu-border-ink-10 edu-shadow-sm edu-p-4 edu-sm-p-5 edu-flex edu-flex-col edu-gap-4 ${isFullscreen ? "edu-overflow-y-auto edu-imp-rounded-none" : ""}`}>
-          <div className="edu-flex edu-items-center edu-justify-between edu-gap-2 edu-flex-wrap">
-            <div className="edu-flex edu-max-w-full edu-flex-wrap edu-rounded-xl edu-bg-ink-5 edu-p-1">
+          className={`class-tools-name-picker-tab__section admin-flat-shadow admin-flex-row admin-bg-surface ${isFullscreen ? "class-tools-name-picker-tab__section--2" : ""}`}>
+          <div className="class-tools-name-picker-tab__layout--2 admin-flex-row">
+            <div className="class-tools-name-picker-tab__layout--3 admin-flex-row admin-bg-surface admin-accent-surface">
               {[
                 { key: "wheel", label: "Vòng quay" },
                 { key: "draw", label: "Bốc thăm" },
               ].map((t) => (
                 <button key={t.key} type="button" disabled={spinning} onClick={() => setMode(t.key)}
-                  className={`edu-text-sm edu-font-display edu-font-semibold edu-rounded-lg edu-px-4 edu-py-2 edu-transition ${mode === t.key ? "edu-bg-emerald-600 edu-text-white edu-shadow-sm" : "edu-text-ink-55 edu-hover-text-ink"}`}>
+                  className={`class-tools-name-picker-tab__button ${mode === t.key ? "class-tools-name-picker-tab__button--2 admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface" : "class-tools-name-picker-tab__button--3 admin-muted-text"}`}>
                   {t.label}
                 </button>
               ))}
             </div>
             <button type="button" onClick={toggleFullscreen}
-              className="edu-inline-flex edu-items-center edu-gap-1-5 edu-text-xs edu-font-display edu-font-semibold edu-rounded-xl edu-px-3 edu-py-2 edu-border edu-border-ink-15 edu-text-ink-70 edu-hover-bg-ink-5 edu-transition">
-              {isFullscreen ? <Shrink className="edu-w-4 edu-h-4" /> : <Expand className="edu-w-4 edu-h-4" />}
+              className="class-tools-name-picker-tab__button--4 admin-muted-text">
+              {isFullscreen ? <Shrink className="class-tools-name-picker-tab__shrink" /> : <Expand className="class-tools-name-picker-tab__expand" />}
               {isFullscreen ? "Thu nhỏ" : "Toàn màn hình"}
             </button>
           </div>
 
-          <div className="edu-flex edu-items-center edu-gap-x-5 edu-gap-y-2 edu-flex-wrap edu-text-sm">
-            <div className="edu-flex edu-items-center edu-gap-2">
-              <span className="edu-font-semibold edu-text-ink-60">Phạm vi quay:</span>
-              <div className="edu-flex edu-max-w-full edu-flex-wrap edu-rounded-2xl edu-bg-ink-5 edu-p-1 edu-sm-rounded-full">
+          <div className="class-tools-name-picker-tab__layout--4 admin-flex-row">
+            <div className="class-tools-name-picker-tab__layout--5 admin-flex-row">
+              <span className="class-tools-name-picker-tab__text--10 admin-muted-text">Phạm vi quay:</span>
+              <div className="class-tools-name-picker-tab__layout--6 admin-flex-row admin-bg-surface admin-accent-surface">
                 <button type="button" disabled={spinning} onClick={() => setScope("all")}
-                  className={`edu-text-xs edu-font-display edu-font-semibold edu-rounded-full edu-px-3 edu-py-1-5 edu-transition ${scope === "all" ? "edu-bg-white edu-text-ink edu-shadow-sm" : "edu-text-ink-50"}`}>
+                  className={`class-tools-name-picker-tab__button--5 admin-pill ${scope === "all" ? "class-tools-name-picker-tab__button--6 admin-flat-shadow admin-bg-surface" : "class-tools-name-picker-tab__button--7 admin-muted-text"}`}>
                   Tất cả ({students.length})
                 </button>
                 <button type="button" disabled={spinning || starCount === 0} onClick={() => setScope("star")}
                   title={starCount === 0 ? "Chưa có học sinh nào được đánh dấu sao đặc biệt" : ""}
-                  className={`edu-text-xs edu-font-display edu-font-semibold edu-rounded-full edu-px-3 edu-py-1-5 edu-transition edu-disabled-opacity-40 ${scope === "star" ? "edu-bg-white edu-text-ink edu-shadow-sm" : "edu-text-ink-50"}`}>
+                  className={`class-tools-name-picker-tab__button--8 admin-pill ${scope === "star" ? "class-tools-name-picker-tab__button--6 admin-flat-shadow admin-bg-surface" : "class-tools-name-picker-tab__button--7 admin-muted-text"}`}>
                   Chỉ đặc biệt ({starCount})
                 </button>
               </div>
             </div>
-            <div className="edu-flex edu-items-center edu-gap-2">
-              <span className="edu-font-semibold edu-text-ink-60">Số lượng gọi:</span>
-              <div className="edu-inline-flex edu-items-center edu-rounded-full edu-bg-ink-5 edu-p-1">
+            <div className="class-tools-name-picker-tab__layout--5 admin-flex-row">
+              <span className="class-tools-name-picker-tab__text--10 admin-muted-text">Số lượng gọi:</span>
+              <div className="class-tools-name-picker-tab__layout--7 admin-bg-surface admin-accent-surface admin-pill">
                 <button type="button" disabled={spinning} onClick={() => setCount((c) => Math.max(1, c - 1))}
-                  className="edu-w-7 edu-h-7 edu-grid edu-place-items-center edu-rounded-full edu-font-bold edu-text-ink-60 edu-hover-bg-white edu-disabled-opacity-40">−</button>
-                <span className="edu-w-7 edu-text-center edu-font-display edu-font-bold edu-text-ink">{count}</span>
+                  className="class-tools-name-picker-tab__button--9 admin-muted-text admin-pill">−</button>
+                <span className="class-tools-name-picker-tab__text--11">{count}</span>
                 <button type="button" disabled={spinning} onClick={() => setCount((c) => Math.min(5, c + 1))}
-                  className="edu-w-7 edu-h-7 edu-grid edu-place-items-center edu-rounded-full edu-font-bold edu-text-ink-60 edu-hover-bg-white edu-disabled-opacity-40">+</button>
+                  className="class-tools-name-picker-tab__button--9 admin-muted-text admin-pill">+</button>
               </div>
             </div>
             <Checkbox checked={noRepeat} onChange={setNoRepeat} label="Không gọi lại người đã gọi" />
           </div>
 
           {students.length === 0 ? (
-            <div className="edu-rounded-2xl edu-border edu-border-dashed edu-border-ink-20 edu-bg-paper2-60 edu-px-4 edu-py-10 edu-text-center">
-              <p className="edu-font-display edu-font-bold edu-text-ink">Chưa có danh sách để gọi tên</p>
-              <p className="edu-text-sm edu-text-ink-55 edu-mt-1-cc2c9a">Nạp danh sách học sinh ở panel bên trái trước, rồi quay gọi tên tại đây.</p>
+            <div className="class-tools-name-picker-tab__panel--2 admin-bg-surface">
+              <p className="class-tools-name-picker-tab__text--12">Chưa có danh sách để gọi tên</p>
+              <p className="class-tools-name-picker-tab__text--13 admin-muted-text">Nạp danh sách học sinh ở panel bên trái trước, rồi quay gọi tên tại đây.</p>
             </div>
           ) : allCalled ? (
-            <div className="edu-rounded-2xl edu-border edu-border-amber-200 edu-bg-amber-50 edu-px-4 edu-py-10 edu-text-center">
-              <p className="edu-font-display edu-font-bold edu-text-ink">Đã gọi hết học sinh trong phạm vi này</p>
-              <p className="edu-text-sm edu-text-ink-55 edu-mt-1-cc2c9a">Bỏ chọn “Không gọi lại người đã gọi” hoặc đặt lại lịch sử để gọi tiếp.</p>
+            <div className="class-tools-name-picker-tab__panel--3 admin-bg-surface admin-accent-surface">
+              <p className="class-tools-name-picker-tab__text--12">Đã gọi hết học sinh trong phạm vi này</p>
+              <p className="class-tools-name-picker-tab__text--13 admin-muted-text">Bỏ chọn “Không gọi lại người đã gọi” hoặc đặt lại lịch sử để gọi tiếp.</p>
               <button type="button" onClick={clearHistory}
-                className="edu-mt-3 edu-font-display edu-font-semibold edu-text-sm edu-rounded-2xl edu-px-4 edu-py-2-5 edu-bg-ink edu-text-paper edu-hover-bg-ink2 edu-active-scale-0-98 edu-transition">
+                className="class-tools-name-picker-tab__button--10 admin-ink-surface admin-bg-surface admin-accent-surface">
                 Đặt lại lịch sử gọi
               </button>
             </div>
           ) : mode === "wheel" ? (
             wheelPool.length === 0 ? (
-              <div className="edu-rounded-2xl edu-border edu-border-dashed edu-border-ink-20 edu-bg-paper2-60 edu-px-4 edu-py-10 edu-text-center">
-                <p className="edu-font-display edu-font-bold edu-text-ink">Phạm vi này chưa có học sinh nào</p>
-                <p className="edu-text-sm edu-text-ink-55 edu-mt-1-cc2c9a">Đánh dấu sao “đặc biệt” cho học sinh ở panel danh sách, hoặc chuyển phạm vi về “Tất cả”.</p>
+              <div className="class-tools-name-picker-tab__panel--2 admin-bg-surface">
+                <p className="class-tools-name-picker-tab__text--12">Phạm vi này chưa có học sinh nào</p>
+                <p className="class-tools-name-picker-tab__text--13 admin-muted-text">Đánh dấu sao “đặc biệt” cho học sinh ở panel danh sách, hoặc chuyển phạm vi về “Tất cả”.</p>
               </div>
             ) : (
-            <div className="edu-grid edu-gap-4 edu-xl-grid-cols-minmax-0-1fr-250px edu-items-start">
-              <div className="edu-relative edu-mx-auto edu-w-full edu-max-w-440px edu-aspect-square">
-                <div className="edu-absolute edu-left-1-2 edu-translate-x-1-2 edu-top-1 edu-z-10 edu-pointer-events-none">
+            <div className="class-tools-name-picker-tab__grid--2">
+              <div className="class-tools-name-picker-tab__block--3 admin-relative">
+                <div className="class-tools-name-picker-tab__block--4">
                   <svg width="34" height="30" viewBox="0 0 34 30">
                     <polygon points="17,28 3,4 31,4" fill="#E4572E" stroke="#fff" strokeWidth="2" />
                   </svg>
@@ -366,19 +366,19 @@ export default function NamePickerTab({ roster, showToast }) {
             </div>
             )
           ) : (
-            <div className="edu-grid edu-gap-4 edu-xl-grid-cols-minmax-0-1fr-250px edu-items-start">
-            <div className="edu-rounded-2xl edu-bg-gradient-to-br edu-from-emerald-700 edu-to-emerald-900 edu-min-h-300px edu-flex edu-flex-col edu-items-center edu-justify-center edu-px-4 edu-py-10 edu-text-center">
+            <div className="class-tools-name-picker-tab__grid--2">
+            <div className="class-tools-name-picker-tab__layout--8 admin-gradient-surface admin-flex-row admin-bg-surface">
               {spinning && drawDisplay ? (
-                <p className="edu-font-display edu-font-bold edu-text-4xl edu-sm-text-5xl edu-text-white-90">{drawDisplay}</p>
+                <p className="class-tools-name-picker-tab__text--14">{drawDisplay}</p>
               ) : winners.length ? (
                 <>
-                  <p className="edu-text-emerald-100-80 edu-text-sm edu-font-semibold edu-mb-2">Học sinh được bốc trúng</p>
-                  <p className="edu-font-display edu-font-bold edu-text-4xl edu-sm-text-5xl edu-text-white edu-leading-tight">
+                  <p className="class-tools-name-picker-tab__text--15">Học sinh được bốc trúng</p>
+                  <p className="class-tools-name-picker-tab__text--16 admin-white-text">
                     {winners.map((w) => numberLabel(w)).join("  •  ")}
                   </p>
                 </>
               ) : (
-                <p className="edu-font-display edu-font-bold edu-text-3xl edu-text-white-70">Bấm “BỐC THĂM NGAY” để bắt đầu</p>
+                <p className="class-tools-name-picker-tab__text--17">Bấm “BỐC THĂM NGAY” để bắt đầu</p>
               )}
             </div>
             {numberTable}
@@ -387,7 +387,7 @@ export default function NamePickerTab({ roster, showToast }) {
 
           {students.length > 0 && !allCalled && (
             <button type="button" onClick={trigger} disabled={spinning || !eligiblePool.length}
-              className="edu-mx-auto edu-font-display edu-font-bold edu-text-base edu-rounded-2xl edu-px-8 edu-py-3-5 edu-bg-emerald-600 edu-text-white edu-hover-bg-emerald-700 edu-active-scale-0-98 edu-transition edu-disabled-opacity-40 edu-shadow-0-4px-0-rgba-0-0-0-0-2">
+              className="class-tools-name-picker-tab__button--11 admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface">
               {spinning
                 ? mode === "wheel" ? "Đang quay…" : "Đang bốc…"
                 : mode === "wheel" ? "QUAY NGAY (Phím R)" : "BỐC THĂM NGAY (Phím R)"}
@@ -395,38 +395,38 @@ export default function NamePickerTab({ roster, showToast }) {
           )}
 
           {winners.length > 0 && !spinning && mode === "wheel" && (
-            <div className="edu-rounded-2xl edu-border edu-border-emerald-200 edu-bg-emerald-50 edu-px-4 edu-py-3 edu-text-center">
-              <p className="edu-text-xs edu-font-semibold edu-text-emerald-700 edu-flex edu-items-center edu-justify-center edu-gap-1-5">
-                <Sparkles className="edu-w-4 edu-h-4" /> Học sinh được gọi
+            <div className="class-tools-name-picker-tab__panel--4 admin-bg-surface admin-accent-surface">
+              <p className="class-tools-name-picker-tab__text--18 admin-flex-row">
+                <Sparkles className="class-tools-name-picker-tab__sparkles" /> Học sinh được gọi
               </p>
-              <p className="edu-font-display edu-font-bold edu-text-2xl edu-text-ink edu-mt-1-cc2c9a">
+              <p className="class-tools-name-picker-tab__text--19">
                 {winners.map((w) => numberLabel(w)).join("  •  ")}
               </p>
             </div>
           )}
 
-          <div className="edu-border-t edu-border-ink-10 edu-pt-3">
-            <div className="edu-flex edu-items-center edu-justify-between edu-gap-2">
-              <p className="edu-text-xs edu-font-semibold edu-text-ink-50 edu-flex edu-items-center edu-gap-1-5">
-                <History className="edu-w-3-5 edu-h-3-5" />
+          <div className="class-tools-name-picker-tab__panel--5">
+            <div className="class-tools-name-picker-tab__layout--9 admin-flex-row">
+              <p className="class-tools-name-picker-tab__text--20 admin-muted-text admin-flex-row">
+                <History className="class-tools-name-picker-tab__history" />
                 Đã được gọi gần đây ({calledStudents.length}):
               </p>
               {calledStudents.length > 0 && (
                 <button type="button" onClick={clearHistory}
-                  className="edu-text-xs edu-font-semibold edu-text-rose-500 edu-hover-text-rose-600">Xoá lịch sử</button>
+                  className="class-tools-name-picker-tab__button--12">Xoá lịch sử</button>
               )}
             </div>
             {calledStudents.length === 0 ? (
-              <p className="edu-text-xs edu-text-ink-40 edu-mt-1-5">Chưa ai được gọi trong phiên này.</p>
+              <p className="class-tools-name-picker-tab__text--21 admin-muted-text">Chưa ai được gọi trong phiên này.</p>
             ) : (
-              <div className="edu-flex edu-gap-1-5 edu-flex-wrap edu-mt-2-2c9310">
+              <div className="class-tools-name-picker-tab__layout--10 admin-flex-row">
                 {[...calledStudents].reverse().slice(0, 15).map((s, i) => (
-                  <span key={`${s.id}-${i}`} className="edu-text-xs edu-font-semibold edu-bg-paper2 edu-border edu-border-ink-10 edu-text-ink-70 edu-rounded-full edu-px-2-5 edu-py-1">
+                  <span key={`${s.id}-${i}`} className="class-tools-name-picker-tab__badge admin-muted-text admin-panel-surface admin-bg-surface admin-pill">
                     {numberById.get(s.id) ?? "?"} · {s.name}
                   </span>
                 ))}
                 {calledStudents.length > 15 && (
-                  <span className="edu-text-xs edu-text-ink-40 edu-px-1 edu-py-1">… và {calledStudents.length - 15} bạn nữa</span>
+                  <span className="class-tools-name-picker-tab__text--22 admin-muted-text">… và {calledStudents.length - 15} bạn nữa</span>
                 )}
               </div>
             )}
@@ -434,7 +434,7 @@ export default function NamePickerTab({ roster, showToast }) {
         </section>
       </div>
 
-      <div className="edu-mt-4 edu-grid edu-gap-4 edu-md-grid-cols-2 edu-2xl-grid-cols-3">
+      <div className="class-tools-name-picker-tab__grid--3">
         <DiceRoller />
         <CoinFlip />
         <NumberDraw />

@@ -206,15 +206,15 @@ export default function DocumentStudio({ showToast }) {
     <div>
       <ManagementHeader title="Soạn tài liệu" subtitle="Soạn tài liệu Word (trang A4, xuất .docx thật) và PowerPoint bằng mã HTML/CSS hoặc JSON — xem trước trực tiếp khi soạn">
         <button type="button" onClick={() => navigate("/dashboard/documents/templates")}
-          className="note-card edu-inline-flex edu-items-center edu-gap-1-5 edu-px-3 edu-py-2 edu-text-sm edu-font-body edu-font-semibold edu-border-ink-10 edu-bg-white edu-hover-bg-paper2 edu-transition">
-          <LayoutTemplate className="edu-w-4 edu-h-4" /> Thư viện mẫu
+          className="document-studio__button admin-bg-surface note-card">
+          <LayoutTemplate className="document-studio__layout-template" /> Thư viện mẫu
         </button>
         <button type="button" onClick={() => setUploadOpen(true)}
-          className="note-card edu-inline-flex edu-items-center edu-gap-1-5 edu-px-3 edu-py-2 edu-text-sm edu-font-body edu-font-semibold edu-border-ink-10 edu-bg-white edu-hover-bg-paper2 edu-transition">
-          <Upload className="edu-w-4 edu-h-4" /> Tải file lên
+          className="document-studio__button admin-bg-surface note-card">
+          <Upload className="document-studio__upload" /> Tải file lên
         </button>
         <select value={typeFilter} onChange={(e) => { setTypeFilter(e.target.value); pager.setPage(1); }}
-          className="note-card edu-px-3 edu-py-2 edu-text-sm edu-border-ink-10 edu-bg-paper2">
+          className="document-studio__select admin-panel-surface admin-bg-surface note-card">
           <option value="all">Tất cả loại</option>
           <option value="word">Word</option>
           <option value="powerpoint">PowerPoint</option>
@@ -255,22 +255,22 @@ export default function DocumentStudio({ showToast }) {
           />
         )}
         renderRow={(doc) => (
-          <tr key={doc.id} className="edu-border-b edu-border-ink-5 edu-last-border-0">
-            <td className="edu-px-5 edu-py-3">
+          <tr key={doc.id} className="document-studio__management-table">
+            <td className="document-studio__management-table--2">
               <Checkbox checked={sel.isSelected(doc.id)} onChange={() => sel.toggle(doc.id)} />
             </td>
-            <td className="edu-px-5 edu-py-3 edu-font-body edu-font-semibold edu-text-ink">
-              <span className="edu-inline-flex edu-items-center edu-gap-2">
-                {doc.docType === "powerpoint" ? <Presentation className="edu-w-4 edu-h-4 edu-text-ink-50" /> : <FileText className="edu-w-4 edu-h-4 edu-text-ink-50" />}
+            <td className="document-studio__management-table--3">
+              <span className="document-studio__management-table--4">
+                {doc.docType === "powerpoint" ? <Presentation className="document-studio__management-table--5 admin-muted-text" /> : <FileText className="document-studio__management-table--5 admin-muted-text" />}
                 {doc.name || "(Chưa có tên)"}
               </span>
             </td>
-            <td className="edu-px-5 edu-py-3 edu-font-body edu-text-ink">{typeLabel(doc.docType)}</td>
-            <td className="edu-px-5 edu-py-3 edu-font-body edu-text-ink">{modeLabel(doc.mode)}</td>
-            <td className="edu-px-5 edu-py-3 edu-font-body edu-text-ink">{fmtSize(doc.sourceBytes)}</td>
-            <td className="edu-px-5 edu-py-3 edu-font-body edu-text-ink">{fmtDate(doc.updatedAt)}</td>
-            <td className="edu-px-5 edu-py-3">
-              <div className="edu-flex edu-items-center edu-justify-end edu-gap-2">
+            <td className="document-studio__management-table--6">{typeLabel(doc.docType)}</td>
+            <td className="document-studio__management-table--6">{modeLabel(doc.mode)}</td>
+            <td className="document-studio__management-table--6">{fmtSize(doc.sourceBytes)}</td>
+            <td className="document-studio__management-table--6">{fmtDate(doc.updatedAt)}</td>
+            <td className="document-studio__management-table--2">
+              <div className="document-studio__management-table--7 admin-flex-row">
                 <IconButton title="Soạn thảo" onClick={() => navigate(`/dashboard/documents/${doc.id}`)}><Pencil /></IconButton>
                 <IconButton title="Nhân bản" onClick={() => duplicate(doc)}><Copy /></IconButton>
                 <IconButton title="Xoá" tone="danger" onClick={() => askRemove(doc)}><Trash2 /></IconButton>

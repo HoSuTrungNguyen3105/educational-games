@@ -10,15 +10,15 @@ export default function WeeklyReportSection({ child }) {
   return (
     <SectionState loading={loading} error={error} onRetry={reload}>
       {data && (
-        <div className="edu-space-y-4">
+        <div className="weekly-report-section__block">
           <div>
-            <h1 className="edu-text-xl edu-font-bold edu-text-1e293b">Báo cáo tuần của {child.name}</h1>
-            <p className="edu-text-sm edu-text-64748b edu-mt-0-5-f8e47d">7 ngày gần nhất, so với 7 ngày trước đó.</p>
+            <h1 className="weekly-report-section__title">Báo cáo tuần của {child.name}</h1>
+            <p className="weekly-report-section__text">7 ngày gần nhất, so với 7 ngày trước đó.</p>
           </div>
 
           <WeeklyReportToggle />
 
-          <div className="edu-grid edu-grid-cols-2 edu-lg-grid-cols-4 edu-gap-3">
+          <div className="weekly-report-section__grid">
             {[
               { label: "Ván game đã chơi", value: data.thisWeek.plays, delta: <DeltaChip current={data.thisWeek.plays} prev={data.prevWeek.plays} /> },
               { label: "Độ chính xác", value: data.thisWeek.accuracy != null ? `${data.thisWeek.accuracy}%` : "—", delta: <DeltaChip current={data.thisWeek.accuracy} prev={data.prevWeek.accuracy} suffix="%" /> },
@@ -29,59 +29,59 @@ export default function WeeklyReportSection({ child }) {
               { label: "Bài tới hạn đã nộp", value: `${data.thisWeek.assignmentsDone}/${data.thisWeek.assignmentsDue}`, delta: null },
               { label: "Nhiệm vụ đã nhận thưởng", value: data.thisWeek.tasksClaimed, delta: <DeltaChip current={data.thisWeek.tasksClaimed} prev={data.prevWeek.tasksClaimed} /> },
             ].map((c) => (
-              <div key={c.label} className={`${cardCls} edu-p-4`}>
-                <p className="edu-text-11px edu-font-bold edu-uppercase edu-tracking-wide edu-text-64748b">{c.label}</p>
-                <p className="edu-font-display edu-text-3xl edu-text-1e293b edu-mt-1-cc2c9a">{c.value}</p>
-                <div className="edu-mt-1-cc2c9a edu-min-h-16px">{c.delta}</div>
+              <div key={c.label} className={`${cardCls} weekly-report-section__block--2`}>
+                <p className="weekly-report-section__text--2">{c.label}</p>
+                <p className="weekly-report-section__text--3">{c.value}</p>
+                <div className="weekly-report-section__block--3">{c.delta}</div>
               </div>
             ))}
           </div>
 
-          <div className={`${cardCls} edu-p-5`}>
-            <h2 className="edu-font-bold edu-text-1e293b edu-mb-3">Hoạt động từng ngày</h2>
-            <div className="edu-flex edu-items-end edu-gap-2 edu-h-32">
+          <div className={`${cardCls} weekly-report-section__block--4`}>
+            <h2 className="weekly-report-section__section-title">Hoạt động từng ngày</h2>
+            <div className="weekly-report-section__layout admin-flex-row">
               {data.daily.map((d) => {
                 const max = Math.max(1, ...data.daily.map((x) => x.plays));
                 const weekday = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"][new Date(`${d.date}T00:00:00Z`).getUTCDay()];
                 return (
-                  <div key={d.date} className="edu-flex-1 edu-flex edu-flex-col edu-items-center edu-gap-1-5 edu-min-w-0-179d12">
-                    <span className="edu-text-11px edu-font-bold edu-text-1e293b">{d.plays || ""}</span>
+                  <div key={d.date} className="weekly-report-section__layout--2 admin-flex-row admin-flex-grow admin-min-width-zero">
+                    <span className="weekly-report-section__text--4">{d.plays || ""}</span>
                     <div
-                      className="edu-w-full edu-max-w-44px edu-rounded-t-lg edu-bg-3b82f6 edu-transition-all"
+                      className="weekly-report-section__panel admin-bg-surface"
                       style={{ height: `${Math.max(4, (d.plays / max) * 84)}px`, opacity: d.plays ? 1 : 0.15 }}
                       title={`${d.date}: ${d.plays} ván, ${d.playMinutes} phút`}
                     />
-                    <span className="edu-text-11px edu-font-semibold edu-text-64748b">{weekday}</span>
+                    <span className="weekly-report-section__text--5">{weekday}</span>
                   </div>
                 );
               })}
             </div>
-            <p className="edu-text-11px edu-text-slate-400 edu-mt-2-2c9310">Số ván game mỗi ngày trong 7 ngày gần nhất.</p>
+            <p className="weekly-report-section__text--6">Số ván game mỗi ngày trong 7 ngày gần nhất.</p>
           </div>
 
-          <div className="edu-grid edu-md-grid-cols-2 edu-gap-3">
-            <div className={`${cardCls} edu-p-5`}>
-              <h2 className="edu-font-bold edu-text-1e293b edu-mb-3">Chủ đề cần ôn thêm</h2>
-              {data.weakest.length === 0 && <p className="edu-text-sm edu-text-64748b">Chưa đủ dữ liệu làm bài để kết luận.</p>}
-              <div className="edu-space-y-2">
+          <div className="weekly-report-section__grid--2">
+            <div className={`${cardCls} weekly-report-section__block--4`}>
+              <h2 className="weekly-report-section__section-title">Chủ đề cần ôn thêm</h2>
+              {data.weakest.length === 0 && <p className="weekly-report-section__text--7">Chưa đủ dữ liệu làm bài để kết luận.</p>}
+              <div className="weekly-report-section__block--5">
                 {data.weakest.map((t) => (
-                  <div key={t.label} className="edu-flex edu-items-center edu-gap-2-5 edu-text-sm">
-                    <span className="edu-flex-1 edu-min-w-0-179d12 edu-truncate edu-font-semibold edu-text-1e293b">{t.label}</span>
-                    <span className="edu-text-xs edu-text-64748b">{t.answered} câu</span>
-                    <span className="edu-font-bold edu-text-red-500 edu-w-12 edu-text-right">{t.accuracy}%</span>
+                  <div key={t.label} className="weekly-report-section__layout--3 admin-flex-row">
+                    <span className="weekly-report-section__text--8 admin-flex-grow admin-min-width-zero">{t.label}</span>
+                    <span className="weekly-report-section__text--9">{t.answered} câu</span>
+                    <span className="weekly-report-section__text--10">{t.accuracy}%</span>
                   </div>
                 ))}
               </div>
             </div>
-            <div className={`${cardCls} edu-p-5`}>
-              <h2 className="edu-font-bold edu-text-1e293b edu-mb-3">Chủ đề con làm tốt nhất</h2>
-              {data.strongest.length === 0 && <p className="edu-text-sm edu-text-64748b">Chưa đủ dữ liệu làm bài để kết luận.</p>}
-              <div className="edu-space-y-2">
+            <div className={`${cardCls} weekly-report-section__block--4`}>
+              <h2 className="weekly-report-section__section-title">Chủ đề con làm tốt nhất</h2>
+              {data.strongest.length === 0 && <p className="weekly-report-section__text--7">Chưa đủ dữ liệu làm bài để kết luận.</p>}
+              <div className="weekly-report-section__block--5">
                 {data.strongest.map((t) => (
-                  <div key={t.label} className="edu-flex edu-items-center edu-gap-2-5 edu-text-sm">
-                    <span className="edu-flex-1 edu-min-w-0-179d12 edu-truncate edu-font-semibold edu-text-1e293b">{t.label}</span>
-                    <span className="edu-text-xs edu-text-64748b">{t.answered} câu</span>
-                    <span className="edu-font-bold edu-text-emerald-600 edu-w-12 edu-text-right">{t.accuracy}%</span>
+                  <div key={t.label} className="weekly-report-section__layout--3 admin-flex-row">
+                    <span className="weekly-report-section__text--8 admin-flex-grow admin-min-width-zero">{t.label}</span>
+                    <span className="weekly-report-section__text--9">{t.answered} câu</span>
+                    <span className="weekly-report-section__text--11">{t.accuracy}%</span>
                   </div>
                 ))}
               </div>

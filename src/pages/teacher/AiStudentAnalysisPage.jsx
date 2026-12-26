@@ -54,21 +54,21 @@ export default function AiStudentAnalysisPage() {
   }
 
   return (
-    <div className="edu-space-y-4 edu-sm-space-y-6 edu-pb-24">
+    <div className="ai-student-analysis__block">
       <div>
-        <h1 className="edu-font-display edu-text-2xl edu-sm-text-3xl edu-text-ink edu-flex edu-items-center edu-gap-2">
-          <Bot className="edu-w-6 edu-h-6 edu-text-teal" />
+        <h1 className="ai-student-analysis__title admin-flex-row">
+          <Bot className="ai-student-analysis__bot" />
           Phân tích AI
         </h1>
-        <p className="edu-text-sm edu-text-8a7c63 edu-mt-1-cc2c9a">
+        <p className="ai-student-analysis__text admin-muted-text">
           Số liệu do hệ thống tính từ ván đã được máy chủ chấm, phần nhận xét do AI diễn giải.
         </p>
       </div>
 
-      <div className="note-card edu-p-4 edu-sm-p-5 edu-lg-p-6">
-        <form onSubmit={search} className="edu-flex edu-flex-col edu-sm-flex-row edu-sm-items-end edu-gap-3">
-          <label className="edu-flex-1 edu-min-w-0-179d12 edu-block">
-            <span className="edu-block edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63 edu-mb-1">
+      <div className="ai-student-analysis__block--2 note-card">
+        <form onSubmit={search} className="ai-student-analysis__form admin-flex-row">
+          <label className="ai-student-analysis__label admin-flex-grow admin-min-width-zero">
+            <span className="ai-student-analysis__text--2 admin-muted-text">
               Tìm học sinh
             </span>
             <input
@@ -76,11 +76,11 @@ export default function AiStudentAnalysisPage() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Tên hoặc tên đăng nhập…"
               enterKeyHint="search"
-              className="edu-w-full note-card edu-px-4 edu-py-2-5 edu-text-base edu-sm-text-sm edu-border-ink-10 edu-focus-border-ticket"
+              className="ai-student-analysis__field note-card"
             />
           </label>
-          <div className="edu-flex edu-gap-3 edu-shrink-0">
-            <PrimaryButton onClick={search} disabled={busy} className="edu-flex-1 edu-sm-flex-none">
+          <div className="ai-student-analysis__layout admin-flex-row">
+            <PrimaryButton onClick={search} disabled={busy} className="ai-student-analysis__primary-button admin-flex-grow">
               {busy ? "Đang tìm…" : "Tìm"}
             </PrimaryButton>
             {selected && (
@@ -89,7 +89,7 @@ export default function AiStudentAnalysisPage() {
                   setSelected(null);
                   setCandidates(null);
                 }}
-                className="edu-flex-1 edu-sm-flex-none"
+                className="ai-student-analysis__ghost-button admin-flex-grow"
               >
                 Bỏ chọn
               </GhostButton>
@@ -98,30 +98,30 @@ export default function AiStudentAnalysisPage() {
         </form>
 
         {error && (
-          <div className="edu-mt-3 edu-rounded-xl edu-bg-ticket-10 edu-border edu-border-ticket-20 edu-px-3 edu-py-2">
-            <p className="edu-text-xs edu-text-ticket edu-break-words">{error}</p>
+          <div className="ai-student-analysis__panel admin-border-ticket admin-bg-surface admin-accent-surface">
+            <p className="ai-student-analysis__text--3">{error}</p>
           </div>
         )}
 
         {candidates && candidates.length === 0 && (
-          <p className="edu-mt-4 edu-text-sm edu-text-8a7c63">Không tìm thấy học sinh nào.</p>
+          <p className="ai-student-analysis__text--4 admin-muted-text">Không tìm thấy học sinh nào.</p>
         )}
 
         {candidates && candidates.length > 0 && (
-          <ul className="edu-mt-4 edu-space-y-2 edu-max-h-64 edu-sm-max-h-72 edu-overflow-y-auto edu-overscroll-contain">
+          <ul className="ai-student-analysis__list">
             {candidates.map((u) => (
               <li key={u.id}>
                 <button
                   type="button"
                   onClick={() => setSelected(u)}
-                  className={`edu-w-full edu-text-left note-card edu-px-4 edu-py-3 edu-min-h-44px edu-transition edu-hover-border-gold-60 ${
-                    selected?.id === u.id ? "edu-border-gold edu-ring-2 edu-ring-gold-25" : "edu-border-ink-10"
+                  className={`ai-student-analysis__button note-card ${
+                    selected?.id === u.id ? "ai-student-analysis__button--2" : "ai-student-analysis__button--3"
                   }`}
                 >
-                  <span className="edu-font-semibold edu-text-ink edu-text-sm edu-break-words">
+                  <span className="ai-student-analysis__text--5">
                     {u.name || u.username}
                   </span>
-                  <span className="edu-text-11px edu-text-8a7c63 edu-font-mono edu-ml-2 edu-break-all">
+                  <span className="ai-student-analysis__text--6 admin-muted-text">
                     {u.username} · {u.role}
                   </span>
                 </button>
@@ -132,24 +132,24 @@ export default function AiStudentAnalysisPage() {
       </div>
 
       {!selected && (
-        <div className="note-card edu-p-4 edu-sm-p-5 edu-lg-p-6">
-          <div className="edu-flex edu-items-center edu-justify-between edu-gap-2 edu-mb-4">
-            <h2 className="edu-font-display edu-text-lg edu-sm-text-xl edu-text-ink">Tổng quan lớp</h2>
-            <span className="edu-text-10px edu-font-mono edu-uppercase edu-text-teal edu-bg-teal-10 edu-border edu-border-teal-20 edu-rounded-full edu-px-2-5 edu-py-1 edu-shrink-0">
+        <div className="ai-student-analysis__block--2 note-card">
+          <div className="ai-student-analysis__layout--2 admin-flex-row">
+            <h2 className="ai-student-analysis__section-title">Tổng quan lớp</h2>
+            <span className="ai-student-analysis__badge admin-bg-surface admin-accent-surface admin-pill">
               Toàn hệ thống · toàn thời gian
             </span>
           </div>
 
           {overviewError && (
-            <p className="edu-text-sm edu-text-8a7c63">Chưa đọc được tổng quan lớp: {overviewError}</p>
+            <p className="ai-student-analysis__text--7 admin-muted-text">Chưa đọc được tổng quan lớp: {overviewError}</p>
           )}
           {!overview && !overviewError && (
-            <div className="edu-flex edu-justify-center edu-py-6">
+            <div className="ai-student-analysis__layout--3 admin-flex-row">
               <Loader label="Đang tổng hợp số liệu lớp..." />
             </div>
           )}
           {overview && overview.totalPlays === 0 && (
-            <p className="edu-text-sm edu-text-8a7c63">
+            <p className="ai-student-analysis__text--7 admin-muted-text">
               Chưa có ván đã chấm nào được ghi nhận — khi học sinh hoàn thành ván được máy chủ chấm, tổng quan sẽ hiện ở đây.
             </p>
           )}
@@ -165,24 +165,24 @@ export default function AiStudentAnalysisPage() {
               />
 
               {overview.weakTopics?.length > 0 && (
-                <div className="edu-mt-5">
-                  <h3 className="edu-font-display edu-text-base edu-text-ink edu-mb-3">Chủ đề yếu chung của lớp</h3>
-                  <ul className="edu-space-y-3">
+                <div className="ai-student-analysis__block--3">
+                  <h3 className="ai-student-analysis__subsection-title">Chủ đề yếu chung của lớp</h3>
+                  <ul className="ai-student-analysis__list--2">
                     {overview.weakTopics.map((t, i) => (
-                      <li key={`${t.label}-${i}`} className="edu-min-w-0-179d12">
-                        <div className="edu-flex edu-items-end edu-justify-between edu-gap-3 edu-mb-1">
-                          <div className="edu-min-w-0-179d12">
-                            <p className="edu-text-sm edu-font-semibold edu-text-ink edu-truncate">{t.label}</p>
-                            <p className="edu-text-11px edu-text-8a7c63 edu-font-mono edu-truncate">
+                      <li key={`${t.label}-${i}`} className="ai-student-analysis__list-item admin-min-width-zero">
+                        <div className="ai-student-analysis__layout--4 admin-flex-row">
+                          <div className="ai-student-analysis__block--4 admin-min-width-zero">
+                            <p className="ai-student-analysis__text--8">{t.label}</p>
+                            <p className="ai-student-analysis__text--9 admin-muted-text">
                               {t.subject || "—"} · {t.plays} ván đã chấm · đúng {t.correctAnswers}/{t.questionsOffered} câu
                             </p>
                           </div>
-                          <span className="edu-shrink-0 edu-text-11px edu-font-mono edu-text-8a7c63">{t.accuracy}%</span>
+                          <span className="ai-student-analysis__text--10 admin-muted-text">{t.accuracy}%</span>
                         </div>
-                        <div className="edu-h-2 edu-bg-ink-5 edu-rounded-full edu-overflow-hidden">
+                        <div className="ai-student-analysis__panel--2 admin-bg-surface admin-accent-surface admin-pill">
                           <div
-                            className={`edu-h-full edu-rounded-full edu-transition-all edu-duration-700 ${
-                              t.accuracy >= 80 ? "edu-bg-teal" : t.accuracy >= 60 ? "edu-bg-gold" : "edu-bg-ticket"
+                            className={`ai-student-analysis__panel--3 admin-pill ${
+                              t.accuracy >= 80 ? "ai-student-analysis__panel--4 admin-bg-surface admin-accent-surface" : t.accuracy >= 60 ? "ai-student-analysis__panel--5 admin-bg-surface admin-accent-surface" : "ai-student-analysis__panel--6 admin-bg-surface admin-accent-surface"
                             }`}
                             style={{ width: `${Math.max(2, Math.min(100, t.accuracy))}%` }}
                           />
@@ -190,7 +190,7 @@ export default function AiStudentAnalysisPage() {
                       </li>
                     ))}
                   </ul>
-                  <p className="edu-text-11px edu-text-8a7c63 edu-mt-3">
+                  <p className="ai-student-analysis__text--11 admin-muted-text">
                     Chỉ gồm chủ đề có từ 5 câu hỏi trở lên, tính từ ván đã chấm toàn thời gian của toàn hệ thống. Tỷ lệ câu đúng chung khác TB độ chính xác từng ván ở Tổng quan. Chọn một học sinh ở trên để xem phân tích chi tiết.
                   </p>
                 </div>

@@ -15,20 +15,20 @@ const PAGE_SIZE = 12;
 
 function StatCard({ icon: Icon, label, value, tone = "ink", hint }) {
   const tones = {
-    ink: "edu-bg-f0f6fc edu-text-2271b1 edu-border-c3c4c7",
-    teal: "edu-bg-teal-10 edu-text-teal edu-border-teal-30",
-    gold: "edu-bg-gold-15 edu-text-8a6a10 edu-border-gold-40",
-    ticket: "edu-bg-ticket-10 edu-text-ticket edu-border-ticket-30",
+    ink: "game-library__ink admin-bg-surface",
+    teal: "game-library__teal admin-bg-surface admin-accent-surface",
+    gold: "game-library__gold admin-bg-surface admin-accent-surface",
+    ticket: "game-library__ticket admin-border-ticket admin-bg-surface admin-accent-surface",
   };
   return (
-    <div className="note-card edu-p-3 edu-sm-p-4 edu-flex edu-items-center edu-gap-3">
-      <div className={`edu-w-10 edu-h-10 edu-rounded edu-flex edu-items-center edu-justify-center edu-border edu-shrink-0 ${tones[tone] || tones.ink}`}>
-        <Icon className="edu-w-5 edu-h-5" />
+    <div className="game-library__layout admin-flex-row note-card">
+      <div className={`game-library__layout--2 admin-flex-row ${tones[tone] || tones.ink}`}>
+        <Icon className="game-library__icon" />
       </div>
-      <div className="edu-min-w-0-179d12 edu-flex-1">
-        <p className="edu-text-11px edu-text-8a7c63 edu-leading-tight edu-break-words">{label}</p>
-        <p className="edu-text-xl edu-sm-text-2xl edu-text-ink edu-leading-tight edu-whitespace-nowrap">{value}</p>
-        {hint && <p className="edu-text-10px edu-text-b7a987 edu-leading-tight edu-break-words">{hint}</p>}
+      <div className="game-library__block admin-flex-grow admin-min-width-zero">
+        <p className="game-library__text admin-muted-text">{label}</p>
+        <p className="game-library__text--2">{value}</p>
+        {hint && <p className="game-library__text--3 admin-muted-text">{hint}</p>}
       </div>
     </div>
   );
@@ -50,67 +50,67 @@ function ManagementGameCard({ game, templates, publishedVersion, onEdit, onResul
   const { tplId, tpl } = templateOf(game, templates);
 
   return (
-    <div className="note-card edu-p-4 edu-flex edu-flex-col edu-gap-3 anim-pop edu-hover-translate-y-0-5 edu-transition edu-shadow-0-2px-0-rgba-0-0-0-0-06">
-      <div className="edu-flex edu-items-start edu-justify-between edu-gap-2">
-        <div className="edu-flex edu-items-start edu-gap-2">
+    <div className="game-library__layout--3 admin-flat-shadow admin-flex-row note-card anim-pop">
+      <div className="game-library__layout--4 admin-flex-row">
+        <div className="game-library__layout--5 admin-flex-row">
           {onToggleSelect && <Checkbox checked={!!selected} onChange={() => onToggleSelect()} />}
           <TemplateThumb thumbnail={tpl?.thumbnail} name={tpl?.name || game.name} ring={tpl ? tpl.ring : "#1D2E4A"} size={44} />
         </div>
         <StatusBadge status={game.status} />
       </div>
       <div>
-        <h3 className="edu-font-display edu-text-base edu-sm-text-lg edu-text-ink edu-leading-snug clamp-2">{game.name}</h3>
+        <h3 className="game-library__subsection-title clamp-2">{game.name}</h3>
         {tpl ? (
           <button onClick={() => navigate(`/dashboard/templates/${tpl._id}`)} title="Xem template gốc"
-            className="edu-mt-1-5 edu-inline-flex edu-items-center edu-gap-1 edu-px-2 edu-py-0-5 edu-rounded-full edu-text-11px edu-font-body edu-font-semibold edu-bg-ink-5 edu-text-ink-70 edu-border edu-border-ink-15 edu-hover-border-ink-35 edu-transition edu-max-w-full">
-            <Layers className="edu-w-3 edu-h-3 edu-shrink-0" />
-            <span className="edu-truncate">{tpl.name}</span>
+            className="game-library__button admin-muted-text admin-bg-surface admin-accent-surface admin-pill">
+            <Layers className="game-library__layers" />
+            <span className="game-library__text--4">{tpl.name}</span>
           </button>
         ) : (tplId && templates.length > 0 ? (
-          <p className="edu-mt-1-5 edu-text-11px edu-text-b7a987 edu-italic">Template không tồn tại</p>
+          <p className="game-library__text--5 admin-muted-text">Template không tồn tại</p>
         ) : null)}
-        <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2 edu-mt-2-2c9310">
-          <span className="edu-px-2-5 edu-py-0-5 edu-rounded-full edu-text-11px edu-font-body edu-font-semibold edu-bg-teal-10 edu-text-teal edu-border edu-border-teal-20">
+        <div className="game-library__layout--6 admin-flex-row">
+          <span className="game-library__badge admin-bg-surface admin-accent-surface admin-pill">
             {game.subject || "Khác"}
           </span>
-          <span className="edu-text-11px edu-font-mono edu-text-8a7c63">
+          <span className="game-library__text--6 admin-muted-text">
             {game.questionsCount || 0} câu hỏi
           </span>
           {game.deliveryMode && (
             <span
               title={game.deliveryMode === "offline" ? "Học sinh chơi được khi mất mạng (cache IndexedDB)" : "Luôn tải dữ liệu từ server khi chơi"}
-              className={`edu-inline-flex edu-items-center edu-gap-1 edu-px-2 edu-py-0-5 edu-rounded-full edu-text-10px edu-font-mono edu-uppercase edu-border ${game.deliveryMode === "offline" ? "edu-bg-gold-15 edu-text-8a6a10 edu-border-gold-40" : "edu-bg-ticket-10 edu-text-ticket edu-border-ticket-30"}`}
+              className={`game-library__text--7 admin-pill ${game.deliveryMode === "offline" ? "game-library__text--8 admin-bg-surface admin-accent-surface" : "game-library__text--9 admin-border-ticket admin-bg-surface admin-accent-surface"}`}
             >
-              {game.deliveryMode === "offline" ? <WifiOff className="edu-w-3 edu-h-3" /> : <Wifi className="edu-w-3 edu-h-3" />}
+              {game.deliveryMode === "offline" ? <WifiOff className="game-library__wifi-off" /> : <Wifi className="game-library__wifi" />}
               {game.deliveryMode}
             </span>
           )}
           {publishedVersion > 0 && (
-            <span className="edu-text-11px edu-font-mono edu-text-8a7c63" title="Phiên bản đã xuất bản mới nhất">v{publishedVersion}</span>
+            <span className="game-library__text--6 admin-muted-text" title="Phiên bản đã xuất bản mới nhất">v{publishedVersion}</span>
           )}
         </div>
       </div>
-      <div className="edu-flex edu-items-center edu-gap-2 edu-text-xs edu-text-8a7c63 edu-font-mono">
-        <IconPlay className="edu-w-3-5 edu-h-3-5" />
+      <div className="game-library__layout--7 admin-muted-text admin-flex-row">
+        <IconPlay className="game-library__icon-play" />
         <span title="Ván đã được máy chủ chấm, toàn thời gian">{Number(game.playersCount) || 0} ván đã chấm</span>
       </div>
-      <hr className="dash-rule edu-my-1" />
-      <div className="edu-flex edu-flex-wrap edu-items-center edu-justify-between edu-gap-2">
+      <hr className="game-library__block--2 dash-rule" />
+      <div className="game-library__layout--8 admin-flex-row">
         <RowActions variant="icon" actions={[
-          { label: "Chỉnh sửa", icon: <IconEdit className="edu-w-5 edu-h-5" />, onClick: onEdit, tone: "muted" },
-          { label: "Nhân bản", icon: <Copy className="edu-w-5 edu-h-5" />, onClick: onDuplicate, tone: "muted" },
-          { label: "Xuất bản phiên bản mới", icon: <Rocket className="edu-w-5 edu-h-5" />, onClick: onPublish, tone: "muted" },
-          { label: "Lịch sử phiên bản", icon: <ClockFading className="edu-w-5 edu-h-5" />, onClick: onVersions, tone: "muted" },
-          ...(onShare && game.status === "published" ? [{ label: "Chia sẻ", icon: <Ticket className="edu-w-5 edu-h-5" />, onClick: onShare, tone: "muted" }] : []),
-          { label: "Xóa", icon: <IconTrash className="edu-w-5 edu-h-5" />, onClick: onDelete, tone: "red" },
+          { label: "Chỉnh sửa", icon: <IconEdit className="game-library__row-actions" />, onClick: onEdit, tone: "muted" },
+          { label: "Nhân bản", icon: <Copy className="game-library__row-actions" />, onClick: onDuplicate, tone: "muted" },
+          { label: "Xuất bản phiên bản mới", icon: <Rocket className="game-library__row-actions" />, onClick: onPublish, tone: "muted" },
+          { label: "Lịch sử phiên bản", icon: <ClockFading className="game-library__row-actions" />, onClick: onVersions, tone: "muted" },
+          ...(onShare && game.status === "published" ? [{ label: "Chia sẻ", icon: <Ticket className="game-library__row-actions" />, onClick: onShare, tone: "muted" }] : []),
+          { label: "Xóa", icon: <IconTrash className="game-library__row-actions" />, onClick: onDelete, tone: "red" },
         ]} />
-        <button onClick={onResults} className="edu-text-xs edu-sm-text-sm edu-font-semibold edu-text-ticket edu-hover-underline edu-whitespace-nowrap">
+        <button onClick={onResults} className="game-library__button--2">
           Kết quả →
         </button>
       </div>
       {onLive && game.status === "published" && (
-        <button onClick={onLive} className="edu-text-xs edu-font-semibold edu-text-teal edu-hover-underline edu-self-start">
-          Phát trực tiếp <IconCast className="edu-w-3 edu-h-3 edu-inline edu-ml-1" />
+        <button onClick={onLive} className="game-library__button--3">
+          Phát trực tiếp <IconCast className="game-library__icon-cast" />
         </button>
       )}
     </div>
@@ -304,7 +304,7 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
   const handleNext = () => setFrom(f => Math.min(f + PAGE_SIZE, total));
 
   return (
-    <div className="edu-space-y-5">
+    <div className="game-library__block--3">
       <div className="edu-page-head-row">
         <ManagementHeader subtitle="Quản lý nội dung" title="Trò chơi" />
         <div className="edu-page-title__actions">
@@ -312,40 +312,40 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
         </div>
       </div>
 
-      <div className="edu-grid edu-grid-cols-2 edu-lg-grid-cols-4 edu-gap-3">
+      <div className="game-library__grid">
         <StatCard icon={Layers} label="Trò chơi trong kho quản trị" hint="Không gồm game offline có sẵn" value={stats ? stats.total : "—"} tone="ink" />
         <StatCard icon={Rocket} label="Đã xuất bản" value={stats ? stats.published : "—"} tone="teal" />
         <StatCard icon={FilePen} label="Bản nháp" value={stats ? stats.drafts : "—"} tone="gold" />
         <StatCard icon={TrendingUp} label="Ván đã chấm / 7 ngày" hint="7 ngày lịch gồm hôm nay, giờ VN" value={stats ? formatNumberVN(stats.weeklyPlays) : "—"} tone="ticket" />
       </div>
 
-      <div className="edu-flex edu-flex-col edu-sm-flex-row edu-sm-flex-wrap edu-gap-3">
-        <div className="edu-relative edu-flex-1-1-260px edu-min-w-min-260px-100">
-          <Search className="edu-w-4 edu-h-4 edu-shrink-0 edu-absolute edu-left-3-5 edu-top-1-2 edu-translate-y-1-2 edu-text-b7a987 edu-pointer-events-none" aria-hidden="true" />
+      <div className="game-library__layout--9 admin-flex-row">
+        <div className="game-library__block--4 admin-relative">
+          <Search className="game-library__search admin-muted-text" aria-hidden="true" />
           <input value={query} onChange={e => onQueryChange(e.target.value)} placeholder="Tìm theo tên hoặc chủ đề..."
             aria-label="Tìm trò chơi theo tên hoặc chủ đề"
-            className="edu-w-full edu-min-w-0-179d12 note-card edu-pl-10 edu-pr-4 edu-py-2-5 edu-text-sm edu-placeholder-text-b7a987" />
+            className="game-library__field admin-min-width-zero note-card" />
         </div>
-        <select value={subject} onChange={e => onSubjectChange(e.target.value)} aria-label="Lọc theo môn học" className="note-card edu-px-4 edu-py-2-5 edu-text-sm edu-min-w-0-179d12 edu-max-w-full edu-flex-0-1-200px">
+        <select value={subject} onChange={e => onSubjectChange(e.target.value)} aria-label="Lọc theo môn học" className="game-library__select admin-min-width-zero note-card">
           <option value="all">Tất cả môn học</option>
           {subjects.map(s => <option key={s} value={s}>{s}</option>)}
         </select>
-        <select value={status} onChange={e => onStatusChange(e.target.value)} aria-label="Lọc theo trạng thái" className="note-card edu-px-4 edu-py-2-5 edu-text-sm edu-min-w-0-179d12 edu-max-w-full edu-flex-0-1-200px">
+        <select value={status} onChange={e => onStatusChange(e.target.value)} aria-label="Lọc theo trạng thái" className="game-library__select admin-min-width-zero note-card">
           <option value="all">Tất cả trạng thái</option>
           <option value="published">Đã xuất bản</option>
           <option value="draft">Bản nháp</option>
         </select>
-        <select value={templateFilter} onChange={e => onTemplateChange(e.target.value)} aria-label="Lọc theo template" className="note-card edu-px-4 edu-py-2-5 edu-text-sm edu-min-w-0-179d12 edu-max-w-full edu-flex-1-1-200px">
+        <select value={templateFilter} onChange={e => onTemplateChange(e.target.value)} aria-label="Lọc theo template" className="game-library__select--2 admin-min-width-zero note-card">
           <option value="all">Tất cả template</option>
           {templates.map(t => <option key={t._id} value={t._id}>{t.name}</option>)}
         </select>
-        <ViewToggle mode={mode} onChange={setMode} className="edu-inline-flex edu-self-center edu-shrink-0" />
+        <ViewToggle mode={mode} onChange={setMode} className="game-library__view-toggle" />
       </div>
 
-      <div className="edu-flex edu-flex-wrap edu-gap-2">
+      <div className="game-library__layout--10 admin-flex-row">
         {categories.map(c => (
           <button key={c.id} onClick={() => onCategoryChange(c.id)}
-            className={`edu-px-3-5 edu-py-1-5 edu-rounded-full edu-text-xs edu-font-body edu-border edu-transition ${category === c.id ? "edu-bg-ink edu-text-paper edu-border-ink" : "edu-border-ink-15 edu-text-ink-70 edu-hover-border-ink-35"}`}>
+            className={`game-library__button--4 admin-pill ${category === c.id ? "game-library__button--5 admin-ink-surface admin-bg-surface admin-accent-surface" : "game-library__button--6 admin-muted-text"}`}>
             {c.label}
           </button>
         ))}
@@ -366,7 +366,7 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
       {!error && games && games.length > 0 && (
         <>
           {mode === "grid" ? (
-          <div className="edu-grid edu-sm-grid-cols-2 edu-lg-grid-cols-3 edu-gap-5">
+          <div className="game-library__grid--2">
             {games.map(g => {
               const gid = g._id?.toString() || g.id;
               return (
@@ -410,15 +410,15 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
                   return (
                     <tr key={gid}>
                       <td><Checkbox checked={sel.isSelected(gid)} onChange={() => sel.toggle(gid)} /></td>
-                      <td className="edu-font-semibold">
+                      <td className="game-library__cell">
                         {g.name}
                         {rowTpl ? (
                           <button onClick={() => navigate(`/dashboard/templates/${rowTpl._id}`)} title="Xem template gốc"
-                            className="edu-block edu-text-11px edu-font-body edu-font-semibold edu-text-ink-50 edu-hover-text-ticket edu-hover-underline edu-mt-0-5-f8e47d">
+                            className="game-library__button--7 admin-muted-text">
                             {rowTpl.name}
                           </button>
                         ) : (rowTplId && templates.length > 0 ? (
-                          <span className="edu-block edu-text-11px edu-font-normal edu-text-b7a987 edu-italic edu-mt-0-5-f8e47d">Template không tồn tại</span>
+                          <span className="game-library__text--10 admin-muted-text">Template không tồn tại</span>
                         ) : null)}
                       </td>
                       <td><StatusBadge status={g.status} /></td>
@@ -426,19 +426,19 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
                       <td>{g.questionsCount || 0}</td>
                       <td>{Number(g.playersCount) || 0}</td>
                       <td>
-                        <div className="edu-flex edu-items-center edu-justify-end edu-gap-3 edu-whitespace-nowrap">
-                          <button onClick={() => onEdit(gid)} className="edu-text-xs edu-font-semibold edu-text-2271b1 edu-hover-underline">Sửa</button>
-                          <button onClick={() => handleDuplicate(gid)} className="edu-text-xs edu-font-semibold edu-text-ink-60 edu-hover-underline">Nhân bản</button>
-                          <button onClick={() => setPublishGame(g)} className="edu-text-xs edu-font-semibold edu-text-ink-60 edu-hover-underline">Xuất bản</button>
-                          <button onClick={() => openVersions(g)} className="edu-text-xs edu-font-semibold edu-text-ink-60 edu-hover-underline">Phiên bản</button>
+                        <div className="game-library__layout--11 admin-flex-row">
+                          <button onClick={() => onEdit(gid)} className="game-library__button--8">Sửa</button>
+                          <button onClick={() => handleDuplicate(gid)} className="game-library__button--9 admin-muted-text">Nhân bản</button>
+                          <button onClick={() => setPublishGame(g)} className="game-library__button--9 admin-muted-text">Xuất bản</button>
+                          <button onClick={() => openVersions(g)} className="game-library__button--9 admin-muted-text">Phiên bản</button>
                           {g.status === "published" && (
-                            <button onClick={() => setShareGame(g)} className="edu-text-xs edu-font-semibold edu-text-ink-60 edu-hover-underline">Chia sẻ</button>
+                            <button onClick={() => setShareGame(g)} className="game-library__button--9 admin-muted-text">Chia sẻ</button>
                           )}
-                          <button onClick={() => onResults(gid)} className="edu-text-xs edu-font-semibold edu-text-ticket edu-hover-underline">Kết quả</button>
+                          <button onClick={() => onResults(gid)} className="game-library__button--10">Kết quả</button>
                           {g.status === "published" && (
-                            <button onClick={() => handleLive(g)} className="edu-text-xs edu-font-semibold edu-text-teal edu-hover-underline">Phát trực tiếp</button>
+                            <button onClick={() => handleLive(g)} className="game-library__button--11">Phát trực tiếp</button>
                           )}
-                          <button onClick={() => setConfirmDelete(g)} className="edu-text-xs edu-font-semibold edu-text-red-400 edu-hover-underline">Xoá</button>
+                          <button onClick={() => setConfirmDelete(g)} className="game-library__button--12">Xoá</button>
                         </div>
                       </td>
                     </tr>
@@ -449,7 +449,7 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
           </div>
           )}
           {total > PAGE_SIZE && (
-            <div className="edu-flex edu-justify-center edu-pt-2">
+            <div className="game-library__layout--12 admin-flex-row">
               <RangePagination
                 fromRecord={from}
                 toRecord={Math.min(to, total)}
@@ -465,35 +465,35 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
 
       {confirmDelete && (
         <Modal onClose={() => setConfirmDelete(null)}>
-          <h3 className="edu-font-display edu-text-xl edu-text-ink edu-mb-2">Xóa "{confirmDelete.name}"?</h3>
-          <p className="edu-text-sm edu-text-8a7c63 edu-mb-6">Thao tác này không thể hoàn tác. Toàn bộ câu hỏi và kết quả liên quan sẽ bị xóa.</p>
-          <div className="edu-flex edu-justify-end edu-gap-3">
+          <h3 className="game-library__subsection-title--2">Xóa "{confirmDelete.name}"?</h3>
+          <p className="game-library__text--11 admin-muted-text">Thao tác này không thể hoàn tác. Toàn bộ câu hỏi và kết quả liên quan sẽ bị xóa.</p>
+          <div className="game-library__layout--13 admin-flex-row">
             <GhostButton onClick={() => setConfirmDelete(null)}>Hủy</GhostButton>
-            <PrimaryButton onClick={() => handleDelete(confirmDelete._id?.toString() || confirmDelete.id)} className="edu-imp-bg-ticket">Xóa trò chơi</PrimaryButton>
+            <PrimaryButton onClick={() => handleDelete(confirmDelete._id?.toString() || confirmDelete.id)} className="game-library__primary-button">Xóa trò chơi</PrimaryButton>
           </div>
         </Modal>
       )}
       {shareGame && (
         <Modal onClose={() => setShareGame(null)}>
-          <h3 className="edu-font-display edu-text-xl edu-text-ink edu-mb-2">Vé mời "{shareGame.name}"</h3>
-          <p className="edu-text-sm edu-text-8a7c63 edu-mb-4">Học sinh nhập mã vé sau tại màn hình "Tham gia trò chơi":</p>
-          <TicketStub icon={<Ticket className="edu-w-4 edu-h-4" />} code={shareGame.code} notchBg="#FFFBF2" />
-          <div className="edu-flex edu-justify-end edu-mt-6">
+          <h3 className="game-library__subsection-title--2">Vé mời "{shareGame.name}"</h3>
+          <p className="game-library__text--12 admin-muted-text">Học sinh nhập mã vé sau tại màn hình "Tham gia trò chơi":</p>
+          <TicketStub icon={<Ticket className="game-library__ticket-stub" />} code={shareGame.code} notchBg="#FFFBF2" />
+          <div className="game-library__layout--14 admin-flex-row">
             <PrimaryButton onClick={() => setShareGame(null)}>Đã hiểu</PrimaryButton>
           </div>
         </Modal>
       )}
       {publishGame && (
         <Modal onClose={() => !publishing && setPublishGame(null)}>
-          <h3 className="edu-font-display edu-text-xl edu-text-ink edu-mb-2">Xuất bản "{publishGame.name}"?</h3>
-          <p className="edu-text-sm edu-text-8a7c63 edu-mb-2">
+          <h3 className="game-library__subsection-title--2">Xuất bản "{publishGame.name}"?</h3>
+          <p className="game-library__text--13 admin-muted-text">
             Bản current ({publishGame.questionsCount || 0} câu hỏi) sẽ được chốt thành một phiên bản mới.
             Học sinh đang online sẽ nhận được thông báo cập nhật và tải bản mới cho lượt chơi kế tiếp.
           </p>
-          <p className="edu-text-sm edu-text-8a7c63 edu-mb-6">Ván đang chơi vẫn dùng phiên bản cũ cho tới khi kết thúc.</p>
-          <div className="edu-flex edu-justify-end edu-gap-3">
+          <p className="game-library__text--11 admin-muted-text">Ván đang chơi vẫn dùng phiên bản cũ cho tới khi kết thúc.</p>
+          <div className="game-library__layout--13 admin-flex-row">
             <GhostButton onClick={() => setPublishGame(null)} disabled={publishing}>Hủy</GhostButton>
-            <PrimaryButton onClick={handlePublish} disabled={publishing} className="edu-imp-bg-teal">
+            <PrimaryButton onClick={handlePublish} disabled={publishing} className="game-library__primary-button--2">
               {publishing ? "Đang xuất bản..." : "Xuất bản"}
             </PrimaryButton>
           </div>
@@ -501,24 +501,24 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
       )}
       {versionsGame && (
         <Modal onClose={() => setVersionsGame(null)}>
-          <h3 className="edu-font-display edu-text-xl edu-text-ink edu-mb-4">Lịch sử phiên bản "{versionsGame.name}"</h3>
+          <h3 className="game-library__subsection-title--3">Lịch sử phiên bản "{versionsGame.name}"</h3>
           {versionsError && <ErrorState subtitle={versionsError} onRetry={() => openVersions(versionsGame)} />}
           {!versionsError && !versions && <Loader label="Đang tải lịch sử..." />}
           {!versionsError && versions && versions.length === 0 && (
             <EmptyState icon={<FolderOpen />} title="Chưa có phiên bản nào" subtitle="Bấm nút Xuất bản trên thẻ trò chơi để tạo phiên bản đầu tiên." />
           )}
           {!versionsError && versions && versions.length > 0 && (
-            <div className="edu-max-h-50vh edu-overflow-y-auto edu-space-y-2 edu-mb-4">
+            <div className="game-library__block--5">
               {versions.map(v => (
-                <div key={v.id || v._id} className="note-card edu-p-3 edu-flex edu-items-center edu-justify-between edu-gap-3">
-                  <div className="edu-min-w-0-179d12">
-                    <p className="edu-font-display edu-text-base edu-text-ink">
+                <div key={v.id || v._id} className="game-library__layout--15 admin-flex-row note-card">
+                  <div className="game-library__block--6 admin-min-width-zero">
+                    <p className="game-library__text--14">
                       v{v.version}
                       {publishedVersions[versionsGame._id?.toString() || versionsGame.id] === v.version && (
-                        <span className="edu-ml-2 edu-text-10px edu-font-mono edu-uppercase edu-px-1-5 edu-py-0-5 edu-rounded-full edu-bg-teal-15 edu-text-teal edu-border edu-border-teal-30 edu-align-middle">hiện hành</span>
+                        <span className="game-library__badge--2 admin-bg-surface admin-accent-surface admin-pill">hiện hành</span>
                       )}
                     </p>
-                    <p className="edu-text-11px edu-font-mono edu-text-8a7c63">
+                    <p className="game-library__text--6 admin-muted-text">
                       {v.questionsCount || 0} câu hỏi · {v.publishedAt ? formatDateTimeVN(v.publishedAt) : "—"}
                       {v.publishedBy?.name ? ` · ${v.publishedBy.name}` : ""}
                     </p>
@@ -526,7 +526,7 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
                   <button
                     onClick={() => handleRestore(v.version)}
                     disabled={restoring !== null}
-                    className="edu-text-xs edu-sm-text-sm edu-font-semibold edu-text-ticket edu-hover-underline edu-whitespace-nowrap edu-disabled-opacity-50"
+                    className="game-library__button--13"
                   >
                     {restoring === v.version ? "Đang khôi phục..." : "Khôi phục"}
                   </button>
@@ -534,7 +534,7 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
               ))}
             </div>
           )}
-          <div className="edu-flex edu-justify-end">
+          <div className="game-library__layout--16 admin-flex-row">
             <GhostButton onClick={() => setVersionsGame(null)}>Đóng</GhostButton>
           </div>
         </Modal>

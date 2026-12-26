@@ -268,6 +268,12 @@ export async function ensureCoopGames(database) {
   const subjects = database.collection("subjects");
   const now = new Date().toISOString();
   let created = 0;
+  // Nạp một lần ngoài vòng lặp (trước đây mỗi game quét lại toàn bộ
+  // templates/games/subjects → seed tranh CPU/heap với request đầu tiên).
+  const allTemplates = await templates
+    .find({}, { projection: { name: 1, fileName: 1, htmlUrl: 1 } }).toArray();
+  const allGames = await games.find({}, { projection: { name: 1, code: 1 } }).toArray();
+  const allSubjects = await subjects.find({}, { projection: { name: 1 } }).toArray().catch(() => []);
 
   for (const g of COOP_GAMES) {
     const fileName = `coop/${g.slug}.html`;
@@ -276,8 +282,6 @@ export async function ensureCoopGames(database) {
     // qua mục seed này, KHÔNG tạo mẫu trùng, KHÔNG ghi đè mẫu của admin.
     // Bản ghi mất fileName/htmlUrl (sự cố 20/12) kể cả khi tên khác dấu
     // thì khôi phục đúng bản đó theo _id.
-    const allTemplates = await templates
-      .find({}, { projection: { name: 1, fileName: 1, htmlUrl: 1 } }).toArray();
     const hasOwn = allTemplates.some((t) => t.fileName === fileName);
     const sameName = allTemplates
       .filter((t) => nameKey(t.name) === nameKey(g.name) && t.fileName !== fileName);
@@ -317,15 +321,14 @@ export async function ensureCoopGames(database) {
 
     // subjectId suy từ tên môn nếu môn đã có trong DB (giống gameService).
     // Môn khớp cả khi DB khác dấu ("Toan" vs "Toán"), không tạo môn mới.
-    const subjectDoc = await subjects.findOne({ name: g.subject }).catch(() => null)
-      || (await subjects.find({}, { projection: { name: 1 } }).toArray().catch(() => []))
-        .find((x) => nameKey(x.name) === nameKey(g.subject)) || null;
+    const subjectDoc = allSubjects.find((x) => x.name === g.subject)
+      || allSubjects.find((x) => nameKey(x.name) === nameKey(g.subject)) || null;
     const code = `${g.slug}--coop`;
     const existing = await games.findOne({ code });
     if (!existing) {
       // Game khác code nhưng trùng tên chuẩn hoá → không nhân bản game
       // cùng tên; cảnh báo để admin xem ở báo cáo dữ liệu trùng/mồ côi.
-      const nameDup = (await games.find({}, { projection: { name: 1, code: 1 } }).toArray())
+      const nameDup = allGames
         .find((x) => x.code !== code && nameKey(x.name) === nameKey(g.name));
       if (nameDup) {
         console.warn(`[seed] Bỏ qua tạo game "${g.name}": đã có game trùng tên (không dấu) code=${nameDup.code || "—"}. Seed không tự gộp/xoá.`);
@@ -354,6 +357,7 @@ export async function ensureCoopGames(database) {
         updatedAt: now,
       });
       created++;
+      allGames.push({ name: g.name, code });
     } else if (String(existing.templateId || "") !== String(tpl._id)) {
       await games.updateOne(
         { _id: existing._id },

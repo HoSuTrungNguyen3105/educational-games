@@ -114,25 +114,25 @@ export default function CurriculumManagement({ showToast }) {
   const uniqueGames = new Set(entry.topics.map((t) => t.gameId).filter(Boolean)).size
 
   return (
-    <div className="edu-space-y-4">
+    <div className="curriculum__block">
       <ManagementHeader
         title="Chương trình theo lớp"
         subtitle="Phần “Nên học gì ở Lớp…” trong Cài đặt của bé — sửa trọng tâm, thêm/xoá chủ đề, chọn đúng môn và game."
       >
-        <GhostButton onClick={() => setAskReset(true)} className="edu-imp-px-4 edu-imp-py-2 edu-imp-text-sm">
-          <span className="edu-inline-flex edu-items-center edu-gap-1-5">
-            <RotateCcw className="edu-w-4 edu-h-4" /> Về mặc định
+        <GhostButton onClick={() => setAskReset(true)} className="curriculum__ghost-button">
+          <span className="curriculum__text">
+            <RotateCcw className="curriculum__rotate-ccw" /> Về mặc định
           </span>
         </GhostButton>
-        <PrimaryButton onClick={save} disabled={saving || (fromServer && !dirty)} className="edu-imp-px-4 edu-imp-py-2 edu-imp-text-sm">
-          <span className="edu-inline-flex edu-items-center edu-gap-1-5">
-            <Save className="edu-w-4 edu-h-4" /> {saving ? 'Đang lưu…' : dirty ? 'Lưu thay đổi' : fromServer ? 'Đã lưu' : 'Lưu bản mặc định'}
+        <PrimaryButton onClick={save} disabled={saving || (fromServer && !dirty)} className="curriculum__primary-button">
+          <span className="curriculum__text">
+            <Save className="curriculum__save" /> {saving ? 'Đang lưu…' : dirty ? 'Lưu thay đổi' : fromServer ? 'Đã lưu' : 'Lưu bản mặc định'}
           </span>
         </PrimaryButton>
       </ManagementHeader>
 
-      <section className="note-card edu-p-3 edu-sm-p-4">
-        <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
+      <section className="curriculum__section note-card">
+        <div className="curriculum__layout admin-flex-row">
           {CURRICULUM_GRADES.map((g) => {
             const active = grade === g
             const count = grades[g]?.topics?.length || 0
@@ -142,16 +142,16 @@ export default function CurriculumManagement({ showToast }) {
                 type="button"
                 onClick={() => setGrade(g)}
                 aria-pressed={active}
-                className={`edu-inline-flex edu-items-center edu-gap-1-5 edu-rounded-full edu-border edu-px-4 edu-py-2 edu-text-sm edu-font-semibold edu-transition ${
+                className={`curriculum__button admin-pill ${
                   active
-                    ? "edu-border-teal edu-bg-teal edu-text-white edu-shadow"
-                    : "edu-border-ink-10 edu-bg-paper2 edu-text-ink-60 edu-hover-border-teal-50"
+                    ? "curriculum__button--2 admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface"
+                    : "curriculum__button--3 admin-muted-text admin-panel-surface admin-bg-surface"
                 }`}
               >
                 Lớp {g}
                 <span
-                  className={`edu-rounded-full edu-px-1-5 edu-py-0-5 edu-text-10px edu-font-bold ${
-                    active ? "edu-bg-white-20 edu-text-white" : "edu-bg-ink-5 edu-text-ink-50"
+                  className={`curriculum__text--2 admin-pill ${
+                    active ? "curriculum__text--3 admin-white-text admin-bg-surface" : "curriculum__text--4 admin-muted-text admin-bg-surface admin-accent-surface"
                   }`}
                 >
                   {count}
@@ -161,13 +161,13 @@ export default function CurriculumManagement({ showToast }) {
           })}
         </div>
 
-        <div className="edu-mt-3 edu-flex edu-flex-wrap edu-items-center edu-gap-2 edu-text-xs">
-          <span className="edu-inline-flex edu-items-center edu-gap-1-5 edu-text-8a7c63">
-            <span className={`edu-h-1-5 edu-w-1-5 edu-rounded-full ${fromServer ? "edu-bg-emerald-500" : "edu-bg-amber-500"}`} />
+        <div className="curriculum__layout--2 admin-flex-row">
+          <span className="curriculum__text--5 admin-muted-text">
+            <span className={`curriculum__text--6 admin-pill ${fromServer ? "curriculum__text--7 admin-bg-surface admin-accent-surface" : "curriculum__text--8 admin-bg-surface admin-accent-surface"}`} />
             {fromServer ? 'Đang dùng bản đã lưu trên máy chủ' : 'Chưa lưu bản nào — đang hiện bản mặc định của backend'}
           </span>
           {dirty && (
-            <span className="edu-rounded-full edu-border edu-border-amber-200 edu-bg-amber-50 edu-px-2-5 edu-py-1 edu-font-semibold edu-text-amber-700">
+            <span className="curriculum__badge admin-bg-surface admin-accent-surface admin-pill">
               Có thay đổi chưa lưu
             </span>
           )}
@@ -183,17 +183,17 @@ export default function CurriculumManagement({ showToast }) {
         ]}
       />
 
-      <section className="note-card edu-p-4 edu-sm-p-5">
-        <div className="edu-flex edu-items-start edu-gap-3">
-          <span className="edu-grid edu-h-9 edu-w-9 edu-shrink-0 edu-place-items-center edu-rounded-xl edu-bg-teal-10 edu-text-teal">
-            <Target className="edu-h-4 edu-w-4" />
+      <section className="curriculum__section--2 note-card">
+        <div className="curriculum__layout--3 admin-flex-row">
+          <span className="curriculum__badge--2 admin-bg-surface admin-accent-surface">
+            <Target className="curriculum__target" />
           </span>
-          <div className="edu-min-w-0-179d12 edu-flex-1">
-            <h3 className="edu-font-display edu-text-base edu-font-semibold edu-text-ink">Trọng tâm Lớp {grade}</h3>
-            <p className="edu-mt-0-5-f8e47d edu-text-xs edu-text-8a7c63">
+          <div className="curriculum__block--2 admin-flex-grow admin-min-width-zero">
+            <h3 className="curriculum__subsection-title">Trọng tâm Lớp {grade}</h3>
+            <p className="curriculum__text--9 admin-muted-text">
               Câu này hiển thị ở phần “Nên học gì ở Lớp {grade}” trong Cài đặt của bé.
             </p>
-            <div className="edu-mt-3">
+            <div className="curriculum__block--3">
               <Input
                 id="curriculum-focus"
                 value={entry.focus}
@@ -208,23 +208,23 @@ export default function CurriculumManagement({ showToast }) {
         </div>
       </section>
 
-      <section className="note-card edu-p-4 edu-sm-p-5">
-        <div className="edu-flex edu-flex-wrap edu-items-start edu-justify-between edu-gap-2">
+      <section className="curriculum__section--2 note-card">
+        <div className="curriculum__layout--4 admin-flex-row">
           <div>
-            <h3 className="edu-flex edu-items-center edu-gap-2 edu-font-display edu-text-base edu-font-semibold edu-text-ink">
-              <Sparkles className="edu-h-4 edu-w-4 edu-text-teal" />
+            <h3 className="curriculum__subsection-title--2 admin-flex-row">
+              <Sparkles className="curriculum__sparkles" />
               Lộ trình chủ đề Lớp {grade}
             </h3>
-            <p className="edu-mt-1-cc2c9a edu-text-xs edu-text-8a7c63">
+            <p className="curriculum__text--10 admin-muted-text">
               Sắp xếp thứ tự các bước học, chọn môn học và game gợi ý. Sửa xong bấm Lưu — máy chủ kiểm tra lại trước khi ghi.
             </p>
           </div>
-          <span className="edu-rounded-full edu-bg-teal-10 edu-px-2-5 edu-py-1 edu-text-xs edu-font-semibold edu-text-teal">
+          <span className="curriculum__badge--3 admin-bg-surface admin-accent-surface admin-pill">
             {totalTopics}/12 chủ đề
           </span>
         </div>
 
-        <div className="edu-mt-4 edu-space-y-3">
+        <div className="curriculum__block--4">
           {entry.topics.map((t, i) => {
             const game = OFFLINE_GAME_MANIFEST.find((g) => g.id === t.gameId)
             const horror = isHorrorGame(game)
@@ -238,30 +238,30 @@ export default function CurriculumManagement({ showToast }) {
                 : GAME_OPTIONS
 
             return (
-              <article key={i} className="edu-rounded-2xl edu-border edu-border-ink-10 edu-bg-paper edu-p-3 edu-sm-p-3-5">
-                <div className="edu-flex edu-flex-wrap edu-items-start edu-gap-2">
-                  <span className="edu-grid edu-h-7 edu-min-w-7 edu-shrink-0 edu-place-items-center edu-rounded-full edu-bg-teal-10 edu-px-2 edu-text-xs edu-font-bold edu-text-teal">
+              <article key={i} className="curriculum__card admin-paper-surface admin-bg-surface">
+                <div className="curriculum__layout--5 admin-flex-row">
+                  <span className="curriculum__badge--4 admin-bg-surface admin-accent-surface admin-pill">
                     #{i + 1}
                   </span>
-                  <div className="edu-min-w-0-179d12 edu-flex-1">
-                    <p className="edu-truncate edu-text-sm edu-font-semibold edu-text-ink">{t.name || 'Chủ đề chưa đặt tên'}</p>
-                    <p className={`edu-mt-0-5-f8e47d edu-flex edu-items-center edu-gap-1 edu-text-11px ${game ? "edu-text-8a7c63" : "edu-text-amber-700"}`}>
-                      <Gamepad2 className="edu-h-3-5 edu-w-3-5 edu-shrink-0" />
-                      <span className="edu-truncate" title={game ? `${game.name} · ${game.tag}` : 'Game không còn trong danh mục'}>
+                  <div className="curriculum__block--2 admin-flex-grow admin-min-width-zero">
+                    <p className="curriculum__text--11">{t.name || 'Chủ đề chưa đặt tên'}</p>
+                    <p className={`curriculum__text--12 admin-flex-row ${game ? "curriculum__text--13 admin-muted-text" : "curriculum__text--14"}`}>
+                      <Gamepad2 className="curriculum__gamepad2" />
+                      <span className="curriculum__text--15" title={game ? `${game.name} · ${game.tag}` : 'Game không còn trong danh mục'}>
                         {game ? `${game.name} · ${game.tag}` : 'Game không còn trong danh mục'}
                       </span>
                     </p>
                   </div>
-                  <div className="edu-flex edu-shrink-0 edu-gap-1-5">
+                  <div className="curriculum__layout--6 admin-flex-row">
                     <button
                       type="button"
                       onClick={() => moveTopic(i, -1)}
                       disabled={i === 0}
                       aria-label={`Đưa chủ đề ${i + 1} lên`}
                       title="Đưa lên"
-                      className="edu-grid edu-h-8 edu-w-8 edu-place-items-center edu-rounded-xl edu-border edu-border-ink-10 edu-bg-paper2 edu-text-ink-60 edu-transition edu-hover-bg-ink-5 edu-hover-text-ink edu-disabled-cursor-not-allowed edu-disabled-opacity-30"
+                      className="curriculum__button--4 admin-muted-text admin-panel-surface admin-bg-surface"
                     >
-                      <ArrowUp className="edu-h-4 edu-w-4" />
+                      <ArrowUp className="curriculum__arrow-up" />
                     </button>
                     <button
                       type="button"
@@ -269,9 +269,9 @@ export default function CurriculumManagement({ showToast }) {
                       disabled={i === entry.topics.length - 1}
                       aria-label={`Đưa chủ đề ${i + 1} xuống`}
                       title="Đưa xuống"
-                      className="edu-grid edu-h-8 edu-w-8 edu-place-items-center edu-rounded-xl edu-border edu-border-ink-10 edu-bg-paper2 edu-text-ink-60 edu-transition edu-hover-bg-ink-5 edu-hover-text-ink edu-disabled-cursor-not-allowed edu-disabled-opacity-30"
+                      className="curriculum__button--4 admin-muted-text admin-panel-surface admin-bg-surface"
                     >
-                      <ArrowDown className="edu-h-4 edu-w-4" />
+                      <ArrowDown className="curriculum__arrow-down" />
                     </button>
                     <button
                       type="button"
@@ -279,21 +279,21 @@ export default function CurriculumManagement({ showToast }) {
                       disabled={entry.topics.length <= 1}
                       aria-label={`Xoá chủ đề ${i + 1}`}
                       title="Xoá chủ đề"
-                      className="edu-grid edu-h-8 edu-w-8 edu-place-items-center edu-rounded-xl edu-border edu-border-rose-200 edu-bg-paper2 edu-text-rose-500 edu-transition edu-hover-bg-rose-500-10 edu-disabled-cursor-not-allowed edu-disabled-opacity-30"
+                      className="curriculum__button--5 admin-panel-surface admin-bg-surface"
                     >
-                      <Trash2 className="edu-h-4 edu-w-4" />
+                      <Trash2 className="curriculum__trash2" />
                     </button>
                   </div>
                 </div>
 
-                <div className="edu-mt-3 edu-grid edu-grid-cols-1 edu-gap-3 edu-sm-grid-cols-72px-minmax-0-1fr edu-lg-grid-cols-72px-minmax-0-1fr-180px-minmax-0-240px">
+                <div className="curriculum__grid">
                   <Input
                     label="Biểu tượng"
                     value={t.icon}
                     maxLength={8}
                     onChange={(v) => patchTopic(i, { icon: v })}
                     aria-label={`Biểu tượng chủ đề ${i + 1}`}
-                    className="edu-text-center edu-text-lg"
+                    className="curriculum__input"
                     full
                   />
                   <Input
@@ -337,12 +337,12 @@ export default function CurriculumManagement({ showToast }) {
             topics: [...entry.topics, { icon: '⭐', name: '', sub: subjectOptions[0] || '', gameId: GAME_OPTIONS[0]?.value || '' }],
           })}
           disabled={entry.topics.length >= 12}
-          className="edu-mt-3 edu-inline-flex edu-w-full edu-items-center edu-justify-center edu-gap-1-5 edu-rounded-xl edu-border edu-border-dashed edu-border-teal-50 edu-px-4 edu-py-2-5 edu-text-sm edu-font-semibold edu-text-teal edu-transition edu-hover-bg-teal-5 edu-disabled-cursor-not-allowed edu-disabled-opacity-40 edu-sm-w-auto"
+          className="curriculum__button--6"
         >
-          <Plus className="edu-h-4 edu-w-4" />
+          <Plus className="curriculum__plus" />
           {entry.topics.length >= 12 ? 'Đã đủ 12 chủ đề tối đa' : `Thêm chủ đề cho Lớp ${grade}`}
         </button>
-        <p className="edu-mt-2-2c9310 edu-text-11px edu-leading-relaxed edu-text-8a7c63">
+        <p className="curriculum__text--16 admin-muted-text">
           Môn học chọn từ danh mục Môn học (gõ để tìm, hoặc nhập môn mới). Game chọn từ danh mục game offline
           phù hợp tiểu học lớp 1–5 (game kinh dị đã được lọc khỏi danh sách).
         </p>

@@ -150,12 +150,12 @@ export default function TeacherApp({ user, route, onLogout, showToast, toast }) 
 
   const pageContent = (
     <Suspense fallback={(
-      <div className="edu-p-4 edu-sm-p-6 edu-space-y-4 edu-animate-pulse" aria-label="Đang tải dữ liệu">
-        <div className="edu-h-8 edu-w-56 edu-rounded edu-bg-black-10" />
-        <div className="edu-grid edu-grid-cols-2 edu-lg-grid-cols-4 edu-gap-4">
-          {[0,1,2,3].map(i => <div key={i} className="edu-h-24 edu-rounded-xl edu-bg-black-10" />)}
+      <div className="teacher-app__suspense" aria-label="Đang tải dữ liệu">
+        <div className="teacher-app__suspense--2 admin-bg-surface admin-accent-surface" />
+        <div className="teacher-app__suspense--3">
+          {[0,1,2,3].map(i => <div key={i} className="teacher-app__suspense--4 admin-bg-surface admin-accent-surface" />)}
         </div>
-        <div className="edu-h-64 edu-rounded-xl edu-bg-black-10" />
+        <div className="teacher-app__suspense--5 admin-bg-surface admin-accent-surface" />
       </div>
     )}>
         {page === "admin-dashboard" && <TeacherDashboard key={refreshFlag} user={user} onLogout={onLogout} onOpenLibrary={goLibrary} onCreate={goCreate} onEdit={(id) => navigate(`/dashboard/edit/${id}`)} onResults={(id) => navigate(`/dashboard/results/${id}`)} showToast={showToast} />}

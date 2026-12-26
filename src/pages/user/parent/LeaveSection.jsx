@@ -12,9 +12,9 @@ const fmtDate = (v) => {
 };
 
 const LEAVE_META = {
-  pending: { label: "Chờ duyệt", cls: "edu-bg-amber-100 edu-text-amber-700" },
-  approved: { label: "Đã duyệt", cls: "edu-bg-emerald-100 edu-text-emerald-700" },
-  rejected: { label: "Từ chối", cls: "edu-bg-red-100 edu-text-red-700" },
+  pending: { label: "Chờ duyệt", cls: "leave-section__cls admin-bg-surface admin-accent-surface" },
+  approved: { label: "Đã duyệt", cls: "leave-section__cls--2 admin-bg-surface admin-accent-surface" },
+  rejected: { label: "Từ chối", cls: "leave-section__cls--3 admin-bg-surface admin-accent-surface" },
 };
 
 export default function LeaveSection({ child, showToast }) {
@@ -37,53 +37,53 @@ export default function LeaveSection({ child, showToast }) {
     } finally { setBusy(false); }
   }
   return (
-    <div className="edu-space-y-4 edu-max-w-3xl">
-      <h1 className="edu-text-xl edu-font-bold edu-text-1e293b">Xin nghỉ học cho con</h1>
-      <form onSubmit={submit} className={`${cardCls} edu-p-5 edu-space-y-4`}>
-        <div className="edu-grid edu-sm-grid-cols-2 edu-gap-4">
+    <div className="leave-section__block">
+      <h1 className="leave-section__title">Xin nghỉ học cho con</h1>
+      <form onSubmit={submit} className={`${cardCls} leave-section__form`}>
+        <div className="leave-section__grid">
           <div>
-            <label className="edu-block edu-text-xs edu-font-bold edu-text-slate-500 edu-uppercase edu-tracking-wide edu-mb-1-5">Từ ngày</label>
+            <label className="leave-section__label">Từ ngày</label>
             <input type="date" required value={form.dateFrom}
               onChange={(e) => setForm({ ...form, dateFrom: e.target.value, dateTo: form.dateTo < e.target.value ? e.target.value : form.dateTo })}
               className={inputCls} />
           </div>
           <div>
-            <label className="edu-block edu-text-xs edu-font-bold edu-text-slate-500 edu-uppercase edu-tracking-wide edu-mb-1-5">Đến ngày</label>
+            <label className="leave-section__label">Đến ngày</label>
             <input type="date" required value={form.dateTo} min={form.dateFrom}
               onChange={(e) => setForm({ ...form, dateTo: e.target.value })} className={inputCls} />
           </div>
         </div>
         <div>
-          <label className="edu-block edu-text-xs edu-font-bold edu-text-slate-500 edu-uppercase edu-tracking-wide edu-mb-1-5">Lý do</label>
+          <label className="leave-section__label">Lý do</label>
           <textarea required rows={3} maxLength={500} value={form.reason}
             onChange={(e) => setForm({ ...form, reason: e.target.value })}
             placeholder="Ví dụ: Con bị sốt, gia đình xin cho con nghỉ 1 ngày..."
-            className={`${inputCls} edu-resize-y`} />
+            className={`${inputCls} leave-section__textarea`} />
         </div>
-        {formError && <p className="edu-px-3 edu-py-2 edu-rounded-xl edu-bg-red-50 edu-border edu-border-red-200 edu-text-red-600 edu-text-xs edu-font-semibold">{formError}</p>}
+        {formError && <p className="leave-section__badge admin-border-danger admin-bg-surface admin-accent-surface">{formError}</p>}
         <button type="submit" disabled={busy} className={btnPrimary}>
-          <Send className="edu-w-4 edu-h-4" /> {busy ? "Đang gửi..." : "Gửi đơn xin nghỉ"}
+          <Send className="leave-section__send" /> {busy ? "Đang gửi..." : "Gửi đơn xin nghỉ"}
         </button>
       </form>
       <SectionState loading={loading} error={error} onRetry={reload}>
-        <div className={`${cardCls} edu-p-5`}>
-          <h2 className="edu-font-bold edu-text-1e293b edu-mb-3">Đơn đã gửi</h2>
+        <div className={`${cardCls} leave-section__block--2`}>
+          <h2 className="leave-section__section-title">Đơn đã gửi</h2>
           {mine.length === 0 ? (
             <EmptyState title="Chưa gửi đơn nào" subtitle="Đơn xin nghỉ của con sẽ hiện ở đây kèm kết quả duyệt của giáo viên." />
           ) : (
-            <div className="edu-divide-y edu-divide-slate-100">
+            <div className="leave-section__block--3">
               {mine.map((r) => (
-                <div key={r.id} className="edu-py-3">
-                  <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
-                    <span className="edu-font-semibold edu-text-sm edu-text-1e293b">
+                <div key={r.id} className="leave-section__block--4">
+                  <div className="leave-section__layout admin-flex-row">
+                    <span className="leave-section__text">
                       {r.dateFrom === r.dateTo ? fmtDate(r.dateFrom) : `${fmtDate(r.dateFrom)} → ${fmtDate(r.dateTo)}`}
                     </span>
-                    <span className={`edu-px-2-5 edu-py-0-5 edu-rounded-full edu-text-xs edu-font-bold ${LEAVE_META[r.status]?.cls}`}>
+                    <span className={`leave-section__text--2 admin-pill ${LEAVE_META[r.status]?.cls}`}>
                       {LEAVE_META[r.status]?.label || r.status}
                     </span>
-                    {r.decidedByName && <span className="edu-text-xs edu-text-slate-400">bởi {r.decidedByName}</span>}
+                    {r.decidedByName && <span className="leave-section__text--3">bởi {r.decidedByName}</span>}
                   </div>
-                  <p className="edu-text-sm edu-text-slate-500 edu-mt-0-5-f8e47d">{r.reason}</p>
+                  <p className="leave-section__text--4">{r.reason}</p>
                 </div>
               ))}
             </div>

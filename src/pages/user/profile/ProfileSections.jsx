@@ -15,7 +15,7 @@ import DressUpAvatar, { DressUpAvatarSmall } from "../../../components/avatar/Dr
 import KidSettingsCard from "../../../components/profile/KidSettingsCard.jsx";
 import { getRoleLabel } from "../../../config/roles.js";
 import { getLevelProgress } from "../../../lib/utils.js";
-import { AGE_CODES, gradeForAgeCode, ageCodeForGrade } from "../../../lib/ageCodes.js";
+import { AGE_CODES, gradeForAgeCode, ageCodeForGrade, gradeFromClassName } from "../../../lib/ageCodes.js";
 import { gradeLabel, ageForGrade, useKidSettings } from "../../../lib/kidSettings.js";
 import { getPushSupportStatus } from "../../../firebase/messaging.js";
 import { outfitName, describeOutfit } from "../../../lib/dressUpAvatar.js";
@@ -725,7 +725,7 @@ function ClassInfoBlocks() {
 export function ClassSection({ vm }) {
   const { user, className, copied, copyCode, joinCode, setJoinCode, joinError, joining, handleJoinClass } = vm;
   const kid = useKidSettings();
-  const grade = gradeForAgeCode(user?.ageCode) || kid?.grade || null;
+  const grade = gradeFromClassName(className) || gradeForAgeCode(user?.ageCode) || kid?.grade || null;
   return (
     <>
     {/* Lớp học (khối Chấm công bên cạnh đã tạm tắt — xem ghi chú dưới) */}

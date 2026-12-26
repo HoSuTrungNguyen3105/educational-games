@@ -233,42 +233,42 @@ export default function SeatingTab({ roster, showToast }) {
         type="button"
         onClick={() => handleSeatClick(sid)}
         title={occupant ? occupant.name : isLocked ? "Ô đang khoá" : "Ô trống"}
-        className={`edu-relative edu-flex-1 edu-min-w-0-179d12 edu-rounded-lg edu-border edu-px-1 edu-py-1-5 edu-text-center edu-transition ${
-          isFirst ? "edu-ring-2 edu-ring-emerald-500 edu-border-emerald-500 edu-bg-emerald-50" : "edu-border-ink-15 edu-bg-white-80 edu-hover-border-ink-40"
-        } ${animating ? "edu-cursor-wait" : "edu-cursor-pointer"}`}
+        className={`class-tools-seating-tab__button admin-flex-grow admin-relative admin-min-width-zero ${
+          isFirst ? "class-tools-seating-tab__button--2 admin-bg-surface admin-accent-surface" : "class-tools-seating-tab__button--3 admin-bg-surface"
+        } ${animating ? "class-tools-seating-tab__button--4" : "class-tools-seating-tab__button--5"}`}
         style={isLocked ? { backgroundImage: LOCKED_STRIPES } : undefined}
       >
-        <span className="edu-block edu-text-9px edu-font-semibold edu-uppercase edu-tracking-wide edu-text-ink-40">Chỗ {slot + 1}</span>
+        <span className="class-tools-seating-tab__text admin-muted-text">Chỗ {slot + 1}</span>
         {isLocked ? (
-          <span className="edu-flex edu-items-center edu-justify-center edu-gap-1 edu-text-11px edu-font-bold edu-text-slate-500 edu-py-0-5">
-            <Lock className="edu-w-3 edu-h-3" /> Khoá
+          <span className="class-tools-seating-tab__text--2 admin-flex-row">
+            <Lock className="class-tools-seating-tab__lock" /> Khoá
           </span>
         ) : occupant ? (
-          <span className="edu-block edu-text-11px edu-font-semibold edu-leading-tight edu-text-ink edu-line-clamp-2 edu-min-h-7">
+          <span className="class-tools-seating-tab__text--3">
             {shortNameOf(occupant.name)}
           </span>
         ) : (
-          <span className="edu-block edu-text-11px edu-text-ink-30 edu-py-0-5">Trống</span>
+          <span className="class-tools-seating-tab__text--4 admin-muted-text">Trống</span>
         )}
         {isPinned && !isLocked && (
-          <Pin className="edu-absolute edu-top-0-5 edu-right-0-5 edu-w-3 edu-h-3 edu-text-rose-500 edu-fill-rose-200" />
+          <Pin className="class-tools-seating-tab__pin" />
         )}
       </button>
     );
   };
 
   const boardBar = (
-    <div className="edu-rounded-xl edu-bg-emerald-800 edu-text-emerald-50 edu-text-center edu-text-xs edu-font-display edu-font-bold edu-tracking-0-2em edu-py-2">
+    <div className="class-tools-seating-tab__panel admin-bg-surface admin-accent-surface">
       BẢNG — PHÍA TRƯỚC LỚP
     </div>
   );
 
   return (
-    <div className="edu-grid edu-items-start edu-gap-4 edu-xl-grid-cols-340px-minmax-0-1fr">
+    <div className="class-tools-seating-tab__grid">
       {/* ── Cột cấu hình ─────────────────────────────────────────── */}
-      <div className="edu-flex edu-min-w-0-179d12 edu-flex-col edu-gap-4">
-        <section className="edu-bg-white edu-rounded-3xl edu-border edu-border-ink-10 edu-shadow-sm edu-p-4 edu-flex edu-flex-col edu-gap-3">
-          <h3 className="edu-font-display edu-font-bold edu-text-ink">Thông tin lớp</h3>
+      <div className="class-tools-seating-tab__layout admin-flex-row admin-min-width-zero">
+        <section className="class-tools-seating-tab__section admin-flat-shadow admin-flex-row admin-bg-surface">
+          <h3 className="class-tools-seating-tab__subsection-title">Thông tin lớp</h3>
           <ClassPicker roster={roster} />
           <Input
             label="GVCN / Giáo viên"
@@ -284,8 +284,8 @@ export default function SeatingTab({ roster, showToast }) {
             onChange={(v) => seatingApi.updateConfig({ note: v })}
             maxLength={120}
           />
-          <div className="edu-flex edu-items-center edu-justify-between edu-gap-2">
-            <span className="edu-text-sm edu-text-ink-60">{dateText}</span>
+          <div className="class-tools-seating-tab__layout--2 admin-flex-row">
+            <span className="class-tools-seating-tab__text--5 admin-muted-text">{dateText}</span>
             <Checkbox
               checked={config.showDate}
               onChange={(v) => seatingApi.updateConfig({ showDate: v })}
@@ -294,27 +294,27 @@ export default function SeatingTab({ roster, showToast }) {
           </div>
         </section>
 
-        <section className="edu-bg-white edu-rounded-3xl edu-border edu-border-ink-10 edu-shadow-sm edu-p-4 edu-flex edu-flex-col edu-gap-3">
-          <h3 className="edu-font-display edu-font-bold edu-text-ink">Cấu hình lớp học</h3>
-          <div className="edu-grid edu-grid-cols-3 edu-gap-2 edu-min-w-0">
+        <section className="class-tools-seating-tab__section admin-flat-shadow admin-flex-row admin-bg-surface">
+          <h3 className="class-tools-seating-tab__subsection-title">Cấu hình lớp học</h3>
+          <div className="class-tools-seating-tab__grid--2 admin-min-width-zero">
             <div>
-              <span className="edu-block edu-text-xs edu-font-semibold edu-text-ink-55 edu-mb-1">Số dãy</span>
+              <span className="class-tools-seating-tab__text--6 admin-muted-text">Số dãy</span>
               <Select value={String(draft.cols)} onChange={(v) => setDraft((d) => ({ ...d, cols: Number(v) }))}
                 options={numOptions(1, 6, "dãy")} />
             </div>
             <div>
-              <span className="edu-block edu-text-xs edu-font-semibold edu-text-ink-55 edu-mb-1">Bàn / dãy</span>
+              <span className="class-tools-seating-tab__text--6 admin-muted-text">Bàn / dãy</span>
               <Select value={String(draft.rows)} onChange={(v) => setDraft((d) => ({ ...d, rows: Number(v) }))}
                 options={numOptions(1, 8, "bàn")} />
             </div>
             <div>
-              <span className="edu-block edu-text-xs edu-font-semibold edu-text-ink-55 edu-mb-1">Chỗ / bàn</span>
+              <span className="class-tools-seating-tab__text--6 admin-muted-text">Chỗ / bàn</span>
               <Select value={String(draft.perDesk)} onChange={(v) => setDraft((d) => ({ ...d, perDesk: Number(v) }))}
                 options={numOptions(1, 4, "chỗ")} />
             </div>
           </div>
           <div>
-            <span className="edu-block edu-text-xs edu-font-semibold edu-text-ink-55 edu-mb-1">Đánh số bàn từ</span>
+            <span className="class-tools-seating-tab__text--6 admin-muted-text">Đánh số bàn từ</span>
             <Select
               value={draft.numberFrom}
               onChange={(v) => setDraft((d) => ({ ...d, numberFrom: v }))}
@@ -324,22 +324,22 @@ export default function SeatingTab({ roster, showToast }) {
               ]}
             />
           </div>
-          <p className="edu-text-sm edu-text-ink-60">
-            Tổng chỗ ngồi khả dụng: <b className="edu-text-ink">{draftTotal}</b>
+          <p className="class-tools-seating-tab__text--5 admin-muted-text">
+            Tổng chỗ ngồi khả dụng: <b className="class-tools-seating-tab__text--7">{draftTotal}</b>
           </p>
           <button type="button" onClick={handleApplyGrid}
-            className="edu-font-display edu-font-semibold edu-rounded-2xl edu-px-4 edu-py-2-5 edu-bg-emerald-600 edu-text-white edu-hover-bg-emerald-700 edu-active-scale-0-98 edu-transition">
+            className="class-tools-seating-tab__button--6 admin-white-text admin-bg-surface admin-accent-surface">
             Áp dụng cấu hình
           </button>
-          <p className="edu-text-xs edu-text-ink-45">
+          <p className="class-tools-seating-tab__text--8 admin-muted-text">
             Khi áp dụng, học sinh ở chỗ còn tồn tại được giữ nguyên; chỗ biến mất thì bạn đó về danh sách chưa xếp.
           </p>
         </section>
 
-        <section className="edu-bg-white edu-rounded-3xl edu-border edu-border-ink-10 edu-shadow-sm edu-p-4 edu-flex edu-flex-col edu-gap-3">
-          <h3 className="edu-font-display edu-font-bold edu-text-ink">Cách xếp chỗ</h3>
+        <section className="class-tools-seating-tab__section admin-flat-shadow admin-flex-row admin-bg-surface">
+          <h3 className="class-tools-seating-tab__subsection-title">Cách xếp chỗ</h3>
           <div>
-            <span className="edu-block edu-text-xs edu-font-semibold edu-text-ink-55 edu-mb-1">Thời gian hiệu ứng hoán đổi</span>
+            <span className="class-tools-seating-tab__text--6 admin-muted-text">Thời gian hiệu ứng hoán đổi</span>
             <Select
               value={String(config.swapSeconds)}
               onChange={(v) => seatingApi.updateConfig({ swapSeconds: Number(v) })}
@@ -350,7 +350,7 @@ export default function SeatingTab({ roster, showToast }) {
             />
           </div>
           <div>
-            <span className="edu-block edu-text-xs edu-font-semibold edu-text-ink-55 edu-mb-1">Mẫu màu sơ đồ</span>
+            <span className="class-tools-seating-tab__text--6 admin-muted-text">Mẫu màu sơ đồ</span>
             <Select
               value={config.colorMode}
               onChange={(v) => seatingApi.updateConfig({ colorMode: v })}
@@ -363,28 +363,28 @@ export default function SeatingTab({ roster, showToast }) {
           </div>
         </section>
 
-        <section className="edu-bg-white edu-rounded-3xl edu-border edu-border-ink-10 edu-shadow-sm edu-p-4 edu-flex edu-flex-col edu-gap-3">
-          <h3 className="edu-font-display edu-font-bold edu-text-ink">Danh sách học sinh</h3>
-          <p className="edu-text-sm edu-text-ink-60">
-            <b className="edu-text-ink">{students.length}</b> học sinh •{" "}
-            <b className="edu-text-ink">{seatedIds.size}</b> đã xếp •{" "}
-            <b className="edu-text-ink">{unseatedStudents.length}</b> chưa xếp
+        <section className="class-tools-seating-tab__section admin-flat-shadow admin-flex-row admin-bg-surface">
+          <h3 className="class-tools-seating-tab__subsection-title">Danh sách học sinh</h3>
+          <p className="class-tools-seating-tab__text--5 admin-muted-text">
+            <b className="class-tools-seating-tab__text--7">{students.length}</b> học sinh •{" "}
+            <b className="class-tools-seating-tab__text--7">{seatedIds.size}</b> đã xếp •{" "}
+            <b className="class-tools-seating-tab__text--7">{unseatedStudents.length}</b> chưa xếp
           </p>
           {mode === "pin" && (
-            <p className="edu-text-xs edu-text-ink-50">
+            <p className="class-tools-seating-tab__text--9 admin-muted-text">
               {selectedStudent
-                ? <>Đang chọn <b className="edu-text-ink">{selectedStudent.name}</b> — bấm vào một ô trống để xếp &amp; ghim bạn đó.</>
+                ? <>Đang chọn <b className="class-tools-seating-tab__text--7">{selectedStudent.name}</b> — bấm vào một ô trống để xếp &amp; ghim bạn đó.</>
                 : "Bấm vào tên một bạn chưa xếp để chọn, rồi bấm vào ô trống đích."}
             </p>
           )}
           {unseatedStudents.length === 0 ? (
-            <p className="edu-text-sm edu-text-ink-45">
+            <p className="class-tools-seating-tab__text--10 admin-muted-text">
               {students.length === 0
                 ? "Lớp chưa có học sinh nào. Nạp danh sách ở tab “Gọi tên”."
                 : "Tất cả học sinh đã có chỗ ngồi."}
             </p>
           ) : (
-            <div className="edu-flex edu-flex-wrap edu-gap-1-5">
+            <div className="class-tools-seating-tab__layout--3 admin-flex-row">
               {unseatedStudents.map((s) => (
                 <button
                   key={s.id}
@@ -393,10 +393,10 @@ export default function SeatingTab({ roster, showToast }) {
                     if (mode !== "pin") changeMode("pin");
                     setSelectedStudentId((prev) => (prev === s.id ? null : s.id));
                   }}
-                  className={`edu-text-xs edu-font-semibold edu-rounded-full edu-border edu-px-2-5 edu-py-1-5 edu-transition ${
+                  className={`class-tools-seating-tab__button--7 admin-pill ${
                     selectedStudentId === s.id
-                      ? "edu-bg-rose-500 edu-text-white edu-border-rose-500"
-                      : "edu-bg-paper2-70 edu-text-ink-70 edu-border-ink-15 edu-hover-border-ink-40"
+                      ? "class-tools-seating-tab__button--8 admin-white-text admin-bg-surface admin-accent-surface"
+                      : "class-tools-seating-tab__button--9 admin-muted-text admin-bg-surface"
                   }`}
                 >
                   <StudentName student={s} />
@@ -404,96 +404,96 @@ export default function SeatingTab({ roster, showToast }) {
               ))}
             </div>
           )}
-          <p className="edu-text-xs edu-text-ink-45">Thêm / sửa danh sách học sinh ở tab “Gọi tên” — mọi thay đổi tự áp dụng sang sơ đồ này.</p>
+          <p className="class-tools-seating-tab__text--8 admin-muted-text">Thêm / sửa danh sách học sinh ở tab “Gọi tên” — mọi thay đổi tự áp dụng sang sơ đồ này.</p>
         </section>
       </div>
 
       {/* ── Sơ đồ ────────────────────────────────────────────────── */}
-      <section className="edu-bg-white edu-rounded-3xl edu-border edu-border-ink-10 edu-shadow-sm edu-p-4 edu-sm-p-5 edu-flex edu-flex-col edu-gap-4 edu-min-w-0-179d12">
-        <div className="edu-flex edu-items-start edu-gap-3 edu-flex-wrap">
+      <section className="class-tools-seating-tab__section--2 admin-flat-shadow admin-flex-row admin-min-width-zero admin-bg-surface">
+        <div className="class-tools-seating-tab__layout--4 admin-flex-row">
           <div>
-            <h2 className="edu-font-display edu-font-bold edu-text-lg edu-text-ink edu-flex edu-items-center edu-gap-2">
-              <Armchair className="edu-w-5 edu-h-5 edu-text-emerald-600" />
+            <h2 className="class-tools-seating-tab__section-title admin-flex-row">
+              <Armchair className="class-tools-seating-tab__armchair" />
               Sơ đồ chỗ ngồi{activeClass?.name ? ` — ${activeClass.name}` : ""}
             </h2>
-            <p className="edu-text-sm edu-text-ink-55 edu-mt-0-5-f8e47d">
+            <p className="class-tools-seating-tab__text--11 admin-muted-text">
               {config.showDate && <>{dateText} • </>}
               {students.length} học sinh • {config.cols} dãy × {config.rows} bàn • {totalSeats(config)} chỗ
               {config.teacher && <> • GV: {config.teacher}</>}
             </p>
-            {config.note && <p className="edu-text-xs edu-text-ink-45 edu-mt-0-5-f8e47d">{config.note}</p>}
+            {config.note && <p className="class-tools-seating-tab__text--12 admin-muted-text">{config.note}</p>}
           </div>
-          <div className="edu-flex edu-items-center edu-gap-2 edu-ml-auto edu-flex-wrap">
+          <div className="class-tools-seating-tab__layout--5 admin-flex-row">
             <button type="button" onClick={seatingApi.undo} disabled={!seatingApi.canUndo || animating}
-              className="edu-inline-flex edu-items-center edu-gap-1 edu-text-xs edu-font-display edu-font-semibold edu-rounded-xl edu-px-3 edu-py-2 edu-bg-white edu-text-ink edu-border edu-border-ink-20 edu-hover-bg-ink-5 edu-active-scale-0-98 edu-transition edu-disabled-opacity-40">
-              <Undo2 className="edu-w-3-5 edu-h-3-5" /> Hoàn tác
+              className="class-tools-seating-tab__button--10 admin-bg-surface">
+              <Undo2 className="class-tools-seating-tab__undo2" /> Hoàn tác
             </button>
             <button type="button" onClick={() => setFlipped((f) => !f)}
-              className={`edu-inline-flex edu-items-center edu-gap-1 edu-text-xs edu-font-display edu-font-semibold edu-rounded-xl edu-px-3 edu-py-2 edu-border edu-active-scale-0-98 edu-transition ${
-                flipped ? "edu-bg-ink edu-text-paper edu-border-ink" : "edu-bg-white edu-text-ink edu-border-ink-20 edu-hover-bg-ink-5"
+              className={`class-tools-seating-tab__button--11 ${
+                flipped ? "class-tools-seating-tab__button--12 admin-ink-surface admin-bg-surface admin-accent-surface" : "class-tools-seating-tab__button--13 admin-bg-surface"
               }`}>
-              <FlipHorizontal2 className="edu-w-3-5 edu-h-3-5" /> Đảo góc nhìn
+              <FlipHorizontal2 className="class-tools-seating-tab__flip-horizontal2" /> Đảo góc nhìn
             </button>
             <button type="button" onClick={handlePrint} disabled={animating}
-              className="edu-inline-flex edu-items-center edu-gap-1 edu-text-xs edu-font-display edu-font-semibold edu-rounded-xl edu-px-3 edu-py-2 edu-bg-violet-600 edu-text-white edu-hover-bg-violet-700 edu-active-scale-0-98 edu-transition edu-disabled-opacity-40">
-              <Printer className="edu-w-3-5 edu-h-3-5" /> Xuất / In
+              className="class-tools-seating-tab__button--14 admin-white-text admin-bg-surface admin-accent-surface">
+              <Printer className="class-tools-seating-tab__printer" /> Xuất / In
             </button>
           </div>
         </div>
 
-        <div className="edu-flex edu-items-center edu-gap-2 edu-flex-wrap">
-          <div className="edu-grid edu-w-full edu-grid-cols-3 edu-gap-0-5 edu-rounded-xl edu-bg-ink-5 edu-p-1 edu-sm-w-auto">
+        <div className="class-tools-seating-tab__layout--6 admin-flex-row">
+          <div className="class-tools-seating-tab__grid--3 admin-bg-surface admin-accent-surface">
             {[
               { key: "swap", label: "Đổi chỗ", icon: ArrowLeftRight },
               { key: "lock", label: "Khoá chỗ", icon: Lock },
               { key: "pin", label: "Ghim chỗ", icon: Pin },
             ].map(({ key, label, icon: Icon }) => (
               <button key={key} type="button" onClick={() => changeMode(key)}
-                className={`edu-inline-flex edu-items-center edu-justify-center edu-gap-1 edu-text-xs edu-font-display edu-font-semibold edu-rounded-lg edu-px-1-5 edu-py-2 edu-transition edu-sm-gap-1-5 edu-sm-px-3-5 edu-sm-text-sm ${
-                  mode === key ? "edu-bg-white edu-text-ink edu-shadow-sm" : "edu-text-ink-55 edu-hover-text-ink"
+                className={`class-tools-seating-tab__button--15 ${
+                  mode === key ? "class-tools-seating-tab__button--16 admin-flat-shadow admin-bg-surface" : "class-tools-seating-tab__button--17 admin-muted-text"
                 }`}>
-                <Icon className="edu-w-3-5 edu-h-3-5 edu-shrink-0 edu-sm-w-4 edu-sm-h-4" /> {label}
+                <Icon className="class-tools-seating-tab__icon" /> {label}
               </button>
             ))}
           </div>
           {animating ? (
             <button type="button" onClick={finishShuffle}
-              className="edu-inline-flex edu-items-center edu-gap-1-5 edu-ml-auto edu-font-display edu-font-semibold edu-rounded-xl edu-px-4 edu-py-2-5 edu-bg-amber-500 edu-text-white edu-hover-bg-amber-600 edu-active-scale-0-98 edu-transition">
-              <FastForward className="edu-w-4 edu-h-4" /> Xem kết quả ngay
+              className="class-tools-seating-tab__button--18 admin-white-text admin-bg-surface admin-accent-surface">
+              <FastForward className="class-tools-seating-tab__fast-forward" /> Xem kết quả ngay
             </button>
           ) : (
             <button type="button" onClick={startShuffle} disabled={students.length === 0}
-              className="edu-inline-flex edu-items-center edu-gap-1-5 edu-ml-auto edu-font-display edu-font-semibold edu-rounded-xl edu-px-4 edu-py-2-5 edu-bg-emerald-600 edu-text-white edu-hover-bg-emerald-700 edu-active-scale-0-98 edu-transition edu-disabled-opacity-40">
-              <Shuffle className="edu-w-4 edu-h-4" /> Bắt đầu xếp ngẫu nhiên
+              className="class-tools-seating-tab__button--19 admin-white-text admin-bg-surface admin-accent-surface">
+              <Shuffle className="class-tools-seating-tab__shuffle" /> Bắt đầu xếp ngẫu nhiên
             </button>
           )}
         </div>
 
-        <p className="edu-text-xs edu-text-ink-50 edu-mt-1">
+        <p className="class-tools-seating-tab__text--13 admin-muted-text">
           {animating ? "Đang hoán đổi chỗ ngồi… bấm “Xem kết quả ngay” để chốt kết quả." : MODE_HINTS[mode]}
           {mode === "swap" && firstSeat && " Đã chọn ô đầu tiên — bấm ô thứ hai để đổi."}
         </p>
 
         {!flipped && boardBar}
-        <div className="edu-flex edu-gap-3 edu-overflow-x-auto edu-pb-1">
+        <div className="class-tools-seating-tab__layout--7 admin-flex-row">
           {displayCols.map((col) => {
             const color = colorOf(col);
             return (
-              <div key={col} className="edu-flex-1 edu-min-w-40 edu-flex edu-flex-col edu-gap-2">
-                <p className="edu-text-center edu-font-display edu-font-extrabold edu-text-sm edu-tracking-wide" style={{ color: color.deep }}>
+              <div key={col} className="class-tools-seating-tab__layout--8 admin-flex-row admin-flex-grow">
+                <p className="class-tools-seating-tab__text--14" style={{ color: color.deep }}>
                   DÃY {col + 1}
                 </p>
                 {displayRows.map((row) => (
                   <div
                     key={row}
-                    className="edu-rounded-2xl edu-border-2 edu-p-2"
+                    className="class-tools-seating-tab__panel--2 admin-outline-button"
                     style={{ borderColor: color.border, background: color.bg }}
                   >
-                    <p className="edu-text-11px edu-font-bold edu-mb-1-5" style={{ color: color.deep }}>
+                    <p className="class-tools-seating-tab__text--15" style={{ color: color.deep }}>
                       Bàn {deskNumber(config, row)}
-                      <span className="edu-font-medium edu-opacity-60"> • {config.perDesk} chỗ</span>
+                      <span className="class-tools-seating-tab__text--16"> • {config.perDesk} chỗ</span>
                     </p>
-                    <div className="edu-flex edu-gap-1-5">
+                    <div className="class-tools-seating-tab__layout--9 admin-flex-row">
                       {displaySlots.map((slot) => renderSeat(col, row, slot))}
                     </div>
                   </div>
@@ -504,8 +504,8 @@ export default function SeatingTab({ roster, showToast }) {
         </div>
         {flipped && boardBar}
 
-        <p className="edu-text-xs edu-text-ink-45">
-          Ô có dấu <Pin className="edu-inline edu-w-3 edu-h-3 edu-text-rose-500" /> là chỗ đã ghim — xếp ngẫu nhiên luôn giữ bạn đó ở đúng chỗ.
+        <p className="class-tools-seating-tab__text--8 admin-muted-text">
+          Ô có dấu <Pin className="class-tools-seating-tab__pin--2" /> là chỗ đã ghim — xếp ngẫu nhiên luôn giữ bạn đó ở đúng chỗ.
           Ô sọc xám là chỗ đang khoá. {flipped && "Đang xem từ góc đối diện (đã đảo 180°) — dữ liệu chỗ ngồi không đổi."}
         </p>
       </section>

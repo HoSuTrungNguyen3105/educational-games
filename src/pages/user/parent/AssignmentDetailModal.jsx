@@ -25,36 +25,36 @@ export default function AssignmentDetailModal({ child, assignment, onClose }) {
   const correctCount = detail.filter((d) => d.isCorrect).length;
 
   return (
-    <div className="edu-fixed edu-inset-0 edu-z-50 edu-flex edu-items-end edu-sm-items-center edu-justify-center edu-bg-black-45 edu-p-0 edu-sm-p-4" onClick={onClose}>
+    <div className="assignment-detail-modal__layout admin-flex-row admin-bg-surface admin-accent-surface" onClick={onClose}>
       <div
-        className="edu-w-full edu-max-w-2xl edu-max-h-92vh edu-overflow-y-auto edu-rounded-t-3xl edu-sm-rounded-3xl edu-bg-white edu-p-5 edu-shadow-2xl"
+        className="assignment-detail-modal__panel admin-flat-shadow admin-bg-surface"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-label={`Bài làm: ${assignment.title}`}
       >
-        <div className="edu-flex edu-items-start edu-gap-3">
-          <div className="edu-flex-1 edu-min-w-0-179d12">
-            <h2 className="edu-font-bold edu-text-lg edu-text-1e293b edu-leading-snug">{assignment.title}</h2>
-            <p className="edu-text-xs edu-text-64748b edu-mt-0-5-f8e47d">
+        <div className="assignment-detail-modal__layout--2 admin-flex-row">
+          <div className="assignment-detail-modal__block admin-flex-grow admin-min-width-zero">
+            <h2 className="assignment-detail-modal__section-title">{assignment.title}</h2>
+            <p className="assignment-detail-modal__text">
               Bài làm của {child.name}
               {assignment.subject ? ` · ${assignment.subject}` : ""}
               {sub ? ` · Nộp lúc ${fmtDateTime(sub.submittedAt)} · ${sub.score ?? "—"} điểm · Đúng ${correctCount}/${detail.length} câu` : ""}
             </p>
           </div>
-          <button onClick={onClose} aria-label="Đóng" className="edu-grid edu-h-9 edu-w-9 edu-shrink-0 edu-place-items-center edu-rounded-full edu-bg-slate-100 edu-text-slate-500 edu-hover-text-slate-800">
-            <X className="edu-w-4 edu-h-4" />
+          <button onClick={onClose} aria-label="Đóng" className="assignment-detail-modal__button admin-bg-surface admin-pill">
+            <X className="assignment-detail-modal__x" />
           </button>
         </div>
 
         {attempts && attempts.length > 1 && (
-          <div className="edu-mt-3 edu-flex edu-flex-wrap edu-gap-2">
+          <div className="assignment-detail-modal__layout--3 admin-flex-row">
             {attempts.map((s, i) => (
               <button
                 key={i}
                 onClick={() => setAttemptIdx(i)}
                 aria-pressed={attemptIdx === i}
-                className={`edu-px-3 edu-py-1-5 edu-rounded-full edu-text-xs edu-font-bold edu-border ${attemptIdx === i ? "edu-bg-3b82f6 edu-text-white edu-border-3b82f6" : "edu-bg-white edu-text-1e293b edu-border-slate-200"}`}
+                className={`assignment-detail-modal__button--2 admin-pill ${attemptIdx === i ? "assignment-detail-modal__button--3 admin-white-text admin-bg-surface" : "assignment-detail-modal__button--4 admin-bg-surface"}`}
               >
                 Lượt {attempts.length - i} · {s.submission?.score ?? "—"} điểm
               </button>
@@ -62,35 +62,35 @@ export default function AssignmentDetailModal({ child, assignment, onClose }) {
           </div>
         )}
 
-        {!data && !error && <p className="edu-py-10 edu-text-center edu-text-sm edu-text-64748b edu-animate-pulse">Đang tải bài làm của con…</p>}
-        {error && <p className="edu-py-8 edu-text-center edu-text-sm edu-font-semibold edu-text-red-500">{error}</p>}
+        {!data && !error && <p className="assignment-detail-modal__text--2">Đang tải bài làm của con…</p>}
+        {error && <p className="assignment-detail-modal__text--3">{error}</p>}
         {data && detail.length === 0 && (
-          <p className="edu-py-8 edu-text-center edu-text-sm edu-text-64748b">Bài này không có câu hỏi chi tiết để hiển thị.</p>
+          <p className="assignment-detail-modal__text--4">Bài này không có câu hỏi chi tiết để hiển thị.</p>
         )}
 
-        <ol className="edu-mt-4 edu-space-y-2-5">
+        <ol className="assignment-detail-modal__list">
           {detail.map((d, i) => (
             <li
               key={d.questionId || i}
-              className={`edu-rounded-2xl edu-border edu-p-3-5 ${d.isCorrect ? "edu-border-emerald-200 edu-bg-emerald-50-60" : "edu-border-red-200 edu-bg-red-50-60"}`}
+              className={`assignment-detail-modal__list-item ${d.isCorrect ? "assignment-detail-modal__list-item--2 admin-bg-surface admin-accent-surface" : "assignment-detail-modal__list-item--3 admin-border-danger admin-bg-surface admin-accent-surface"}`}
             >
-              <div className="edu-flex edu-items-start edu-gap-2">
-                <span className={`edu-mt-0-5-f8e47d edu-grid edu-h-6 edu-w-6 edu-shrink-0 edu-place-items-center edu-rounded-full edu-text-11px edu-font-extrabold edu-text-white ${d.isCorrect ? "edu-bg-emerald-500" : "edu-bg-red-500"}`}>
+              <div className="assignment-detail-modal__layout--4 admin-flex-row">
+                <span className={`assignment-detail-modal__text--5 admin-white-text admin-pill ${d.isCorrect ? "assignment-detail-modal__text--6 admin-bg-surface admin-accent-surface" : "assignment-detail-modal__text--7 admin-bg-surface admin-accent-surface"}`}>
                   {i + 1}
                 </span>
-                <p className="edu-flex-1 edu-font-semibold edu-text-sm edu-text-1e293b edu-leading-snug">{d.question || `Câu ${i + 1}`}</p>
-                <span className={`edu-shrink-0 edu-rounded-full edu-px-2-5 edu-py-1 edu-text-11px edu-font-bold ${d.isCorrect ? "edu-bg-emerald-100 edu-text-emerald-700" : "edu-bg-red-100 edu-text-red-700"}`}>
+                <p className="assignment-detail-modal__text--8 admin-flex-grow">{d.question || `Câu ${i + 1}`}</p>
+                <span className={`assignment-detail-modal__text--9 admin-pill ${d.isCorrect ? "assignment-detail-modal__text--10 admin-bg-surface admin-accent-surface" : "assignment-detail-modal__text--11 admin-bg-surface admin-accent-surface"}`}>
                   {d.isCorrect ? "Đúng" : "Sai"}
                 </span>
               </div>
-              <div className="edu-mt-2-2c9310 edu-pl-8 edu-text-sm edu-space-y-0-5">
-                <p className="edu-text-334155">
-                  <span className="edu-font-semibold">Con trả lời:</span>{" "}
-                  {d.userAnswer != null && d.userAnswer !== "" ? String(d.userAnswer) : <em className="edu-text-slate-400">chưa trả lời</em>}
+              <div className="assignment-detail-modal__text--12">
+                <p className="assignment-detail-modal__text--13">
+                  <span className="assignment-detail-modal__text--14">Con trả lời:</span>{" "}
+                  {d.userAnswer != null && d.userAnswer !== "" ? String(d.userAnswer) : <em className="assignment-detail-modal__emphasis">chưa trả lời</em>}
                 </p>
                 {!d.isCorrect && d.correctAnswer != null && (
-                  <p className="edu-text-emerald-700">
-                    <span className="edu-font-semibold">Đáp án đúng:</span> {String(d.correctAnswer)}
+                  <p className="assignment-detail-modal__text--15">
+                    <span className="assignment-detail-modal__text--14">Đáp án đúng:</span> {String(d.correctAnswer)}
                   </p>
                 )}
               </div>

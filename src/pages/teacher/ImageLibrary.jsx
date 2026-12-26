@@ -27,12 +27,12 @@ function formatDate(d) {
 function UrlRow({ url, onCopy, dark = false }) {
   if (!url) return null;
   return (
-    <div className={`edu-flex edu-items-center edu-gap-1-5 edu-min-w-0-179d12 ${dark ? "edu-text-white-85" : "edu-text-ink-55"}`}
+    <div className={`image-library__layout admin-flex-row admin-min-width-zero ${dark ? "image-library__text" : "image-library__text--2 admin-muted-text"}`}
       onClick={e => e.stopPropagation()}>
-      <span className="edu-font-mono edu-text-10px edu-truncate edu-flex-1 edu-min-w-0-179d12" title={url}>{url}</span>
+      <span className="image-library__text--3 admin-flex-grow admin-min-width-zero" title={url}>{url}</span>
       <button onClick={() => onCopy(url)} title="Copy URL ảnh" aria-label="Copy URL ảnh"
-        className={`edu-shrink-0 edu-w-6 edu-h-6 edu-rounded edu-grid edu-place-items-center edu-transition ${dark ? "edu-bg-white-20 edu-hover-bg-white-40 edu-text-white" : "edu-bg-ink-5 edu-hover-bg-ink-10 edu-text-ink-60"}`}>
-        <Copy className="edu-w-3 edu-h-3" />
+        className={`image-library__button ${dark ? "image-library__button--2 admin-white-text admin-bg-surface" : "image-library__button--3 admin-muted-text admin-bg-surface admin-accent-surface"}`}>
+        <Copy className="image-library__copy" />
       </button>
     </div>
   );
@@ -213,95 +213,94 @@ export default function ImageLibrary({ user, showToast }) {
   // các lần nạp sau (đổi trang/folder) giữ nguyên danh sách đang xem, thanh
   // phân trang tạm khoá — tránh cả trang chớp tắt mỗi lần chuyển trang.
   if (loading && images.length === 0) return <Loader label="Đang tải thư viện ảnh..." />;
-  if (error && images.length === 0) return <div className="edu-p-8 edu-text-center edu-text-red-500">{error}</div>;
+  if (error && images.length === 0) return <div className="image-library__text--4">{error}</div>;
 
   return (
-    <div className="edu-space-y-4">
+    <div className="image-library__block">
       <ManagementHeader title="Thư viện ảnh" subtitle="Tải lên và quản lý ảnh dùng trong trò chơi">
-        <ViewToggle mode={viewMode} onChange={setViewMode} className="edu-inline-flex" />
+        <ViewToggle mode={viewMode} onChange={setViewMode} className="image-library__view-toggle" />
         <button onClick={() => fileInput.current?.click()} disabled={uploading}
-          className="edu-px-4 edu-py-2 edu-bg-ink edu-text-paper edu-rounded-xl edu-text-sm edu-font-semibold edu-transition edu-disabled-opacity-50 edu-flex edu-items-center edu-gap-2">
-          <IconUpload className="edu-w-4 edu-h-4" />
+          className="image-library__button--4 admin-ink-surface admin-flex-row admin-bg-surface admin-accent-surface">
+          <IconUpload className="image-library__icon-upload" />
           {uploading ? "Đang tải lên..." : "Tải ảnh lên"}
         </button>
-        <input ref={fileInput} type="file" accept="image/*" className="edu-hidden" onChange={e => handleUpload(e.target.files)} />
-        <input ref={multiInput} type="file" accept="image/*" multiple className="edu-hidden" onChange={e => handleUpload(e.target.files)} />
+        <input ref={fileInput} type="file" accept="image/*" className="image-library__field" onChange={e => handleUpload(e.target.files)} />
+        <input ref={multiInput} type="file" accept="image/*" multiple className="image-library__field" onChange={e => handleUpload(e.target.files)} />
         {isAdmin && (
           <button onClick={handleSync} disabled={syncing}
-            className="edu-px-4 edu-py-2 edu-bg-blue-600 edu-text-white edu-rounded-xl edu-text-sm edu-font-semibold edu-transition edu-disabled-opacity-50 edu-flex edu-items-center edu-gap-2 edu-hover-bg-blue-700">
-            <RefreshCw className={`edu-w-4 edu-h-4 ${syncing ? "edu-animate-spin" : ""}`} />
+            className="image-library__button--5 admin-flex-row admin-white-text admin-bg-surface admin-accent-surface">
+            <RefreshCw className={`image-library__refresh-cw ${syncing ? "image-library__refresh-cw--2" : ""}`} />
             {syncing ? "Đang đồng bộ..." : "Đồng bộ"}
           </button>
         )}
       </ManagementHeader>
 
       {syncMsg && (
-        <div className={`edu-flex edu-items-start edu-gap-3 edu-px-4 edu-py-3 edu-rounded-xl edu-border edu-text-sm ${syncMsg.type === "success" ? "edu-bg-green-50 edu-border-green-200 edu-text-green-800" : "edu-bg-red-50 edu-border-red-200 edu-text-red-700"}`}>
-          <span className="edu-flex-1">{syncMsg.text}</span>
-          <button onClick={() => setSyncMsg(null)} className="edu-shrink-0 edu-opacity-60 edu-hover-opacity-100 edu-transition">
-            <X className="edu-w-4 edu-h-4" />
+        <div className={`image-library__layout--2 admin-flex-row ${syncMsg.type === "success" ? "image-library__panel admin-bg-surface admin-accent-surface" : "image-library__panel--2 admin-border-danger admin-bg-surface admin-accent-surface"}`}>
+          <span className="image-library__text--5 admin-flex-grow">{syncMsg.text}</span>
+          <button onClick={() => setSyncMsg(null)} className="image-library__button--6">
+            <X className="image-library__x" />
           </button>
         </div>
       )}
 
-      <div className="edu-flex edu-items-center edu-gap-3">
+      <div className="image-library__layout--3 admin-flex-row">
         <SearchInput value={searchQuery} onChange={setSearchQuery}
           onKeyDown={e => e.key === "Enter" && handleSearch()}
           placeholder="Tìm ảnh theo tag, folder..."
-          className="edu-flex-1" />
+          className="image-library__search-input admin-flex-grow" />
         <button onClick={handleSearch} disabled={searching}
-          className="edu-px-4 edu-py-2-5 edu-bg-ink-5 edu-rounded-xl edu-text-sm edu-font-medium edu-hover-bg-ink-10 edu-transition edu-disabled-opacity-50">
+          className="image-library__button--7 admin-bg-surface admin-accent-surface">
           {searching ? "Đang tìm..." : "Tìm kiếm"}
         </button>
-        <div className="edu-flex edu-items-center edu-gap-1 edu-ml-2">
-          <FolderOpen className="edu-w-4 edu-h-4 edu-text-ink-40" />
+        <div className="image-library__layout--4 admin-flex-row">
+          <FolderOpen className="image-library__folder-open admin-muted-text" />
           <input value={folder} onChange={e => handleFolderChange(e.target.value)}
-            className="edu-px-3 edu-py-2 edu-rounded-xl edu-border edu-border-ink-15 edu-text-sm edu-w-36 edu-focus-border-blue-400 edu-outline-none" placeholder="edu-game" />
+            className="image-library__field--2" placeholder="edu-game" />
         </div>
       </div>
 
       {selected.length > 0 && (
-        <div className="edu-flex edu-items-center edu-gap-3 edu-px-4 edu-py-2 edu-bg-blue-50 edu-rounded-xl edu-border edu-border-blue-200">
-          <span className="edu-text-sm edu-text-blue-700 edu-font-medium">Đã chọn {selected.length} ảnh</span>
+        <div className="image-library__layout--5 admin-flex-row admin-bg-surface admin-accent-surface">
+          <span className="image-library__text--6">Đã chọn {selected.length} ảnh</span>
           <button onClick={handleDeleteSelected}
-            className="edu-px-3 edu-py-1 edu-bg-red-500 edu-text-white edu-rounded-lg edu-text-xs edu-font-semibold edu-hover-bg-red-600 edu-transition edu-flex edu-items-center edu-gap-1">
-            <IconTrash className="edu-w-3 edu-h-3" /> Xóa
+            className="image-library__button--8 admin-flex-row admin-white-text admin-bg-surface admin-accent-surface">
+            <IconTrash className="image-library__icon-trash" /> Xóa
           </button>
-          <button onClick={() => setSelected([])} className="edu-text-xs edu-text-blue-500 edu-hover-text-blue-700 edu-transition">Bỏ chọn</button>
+          <button onClick={() => setSelected([])} className="image-library__button--9">Bỏ chọn</button>
         </div>
       )}
 
       {images.length === 0 ? (
         <EmptyState icon={<Image />} title="Chưa có ảnh nào" subtitle="Tải ảnh lên để bắt đầu sử dụng thư viện" />
       ) : viewMode === "grid" ? (
-        <div className="edu-grid edu-grid-cols-2 edu-sm-grid-cols-3 edu-md-grid-cols-4 edu-lg-grid-cols-5 edu-gap-3">
+        <div className="image-library__grid">
           {images.map(img => (
             <div key={img.publicId}
-              className={`edu-relative edu-group edu-rounded-xl edu-border-2 edu-overflow-hidden edu-cursor-pointer edu-transition
-                ${selected.includes(img.publicId) ? "edu-border-blue-500 edu-ring-2 edu-ring-blue-500-30" : "edu-border-ink-10 edu-hover-border-ink-25"}`}
+              className={`image-library__panel--3 admin-hover-group admin-outline-button admin-relative ${selected.includes(img.publicId) ? "image-library__panel--4" : "image-library__panel--5"}`}
               onClick={() => setPreview(img)}>
-              <div className="edu-aspect-square edu-bg-ink-5 edu-flex edu-items-center edu-justify-center edu-overflow-hidden">
-                <img src={img.url} alt={img.publicId} className="edu-w-full edu-h-full edu-object-cover" loading="lazy" />
+              <div className="image-library__layout--6 admin-flex-row admin-bg-surface admin-accent-surface">
+                <img src={img.url} alt={img.publicId} className="image-library__image" loading="lazy" />
               </div>
-              <div className="edu-absolute edu-top-2 edu-left-2">
+              <div className="image-library__block--2">
                 <input type="checkbox" checked={selected.includes(img.publicId)}
                   onChange={e => { e.stopPropagation(); toggleSelect(img.publicId); }}
-                  className="edu-w-4 edu-h-4 edu-rounded edu-accent-blue-500 edu-cursor-pointer" />
+                  className="image-library__field--3" />
               </div>
               {img.ownerId == null && (
-                <span className="edu-absolute edu-top-2 edu-right-2 edu-px-1-5 edu-py-0-5 edu-rounded-md edu-bg-amber-400 edu-text-amber-950 edu-text-10px edu-font-semibold edu-shadow">
+                <span className="image-library__badge admin-flat-shadow admin-bg-surface admin-accent-surface">
                   Chưa có chủ
                 </span>
               )}
               {/* URL hiện sẵn dưới ảnh (không cần hover/mở chi tiết) để copy
                   dán vào thumbnail game; nút xóa hiện khi hover như cũ. */}
-              <div className="edu-px-2 edu-py-1-5 edu-bg-ink-0-03 edu-border-t edu-border-ink-10">
+              <div className="image-library__panel--6 admin-bg-surface admin-accent-surface">
                 <UrlRow url={img.url} onCopy={copyUrl} />
-                <div className="edu-flex edu-items-center edu-justify-between edu-mt-0-5-f8e47d">
-                  <span className="edu-text-10px edu-text-ink-45">{img.format} · {formatBytes(img.bytes)} · {img.width}×{img.height}</span>
+                <div className="image-library__layout--7 admin-flex-row">
+                  <span className="image-library__text--7 admin-muted-text">{img.format} · {formatBytes(img.bytes)} · {img.width}×{img.height}</span>
                   <button onClick={e => { e.stopPropagation(); handleDelete(img); }} title="Xóa ảnh" aria-label="Xóa ảnh"
-                    className="edu-w-6 edu-h-6 edu-rounded edu-bg-red-50 edu-hover-bg-red-100 edu-flex edu-items-center edu-justify-center edu-text-red-500 edu-transition edu-opacity-0 edu-group-hover-opacity-100">
-                    <IconTrash className="edu-w-3 edu-h-3" />
+                    className="image-library__button--10 admin-flex-row admin-bg-surface admin-accent-surface">
+                    <IconTrash className="image-library__icon-trash" />
                   </button>
                 </div>
               </div>
@@ -311,28 +310,28 @@ export default function ImageLibrary({ user, showToast }) {
       ) : (
         <>
           {/* Mobile: mỗi ảnh một card ngang */}
-          <div className="edu-md-hidden edu-space-y-2">
+          <div className="image-library__block--3 is-hidden-on-desktop">
             {images.map(img => (
-              <div key={img.publicId} className="edu-bg-paper edu-border edu-border-ink-10 edu-rounded-xl edu-p-2-5 edu-flex edu-items-center edu-gap-3 edu-cursor-pointer"
+              <div key={img.publicId} className="image-library__layout--8 admin-paper-surface admin-flex-row admin-bg-surface"
                 onClick={() => setPreview(img)}>
                 <input type="checkbox" checked={selected.includes(img.publicId)}
                   onChange={e => { e.stopPropagation(); toggleSelect(img.publicId); }}
                   onClick={e => e.stopPropagation()}
-                  className="edu-w-4 edu-h-4 edu-rounded edu-accent-blue-500 edu-cursor-pointer edu-shrink-0" />
-                <img src={img.url} alt="" className="edu-w-12 edu-h-12 edu-rounded-lg edu-object-cover edu-shrink-0" loading="lazy" />
-                <div className="edu-flex-1 edu-min-w-0-179d12">
-                  <p className="edu-font-mono edu-text-xs edu-text-ink edu-truncate">{img.format} · {formatBytes(img.bytes)} · {img.width}×{img.height}</p>
-                  <p className="edu-font-mono edu-text-10px edu-text-ink-45 edu-truncate">{img.publicId}</p>
+                  className="image-library__field--4" />
+                <img src={img.url} alt="" className="image-library__image--2" loading="lazy" />
+                <div className="image-library__block--4 admin-flex-grow admin-min-width-zero">
+                  <p className="image-library__text--8">{img.format} · {formatBytes(img.bytes)} · {img.width}×{img.height}</p>
+                  <p className="image-library__text--9 admin-muted-text">{img.publicId}</p>
                   <UrlRow url={img.url} onCopy={copyUrl} />
-                  {img.ownerId == null && <p className="edu-text-10px edu-font-semibold edu-text-amber-600">Chưa có chủ</p>}
-                  <p className="edu-text-10px edu-text-ink-40">{formatDate(img.createdAt)}</p>
+                  {img.ownerId == null && <p className="image-library__text--10">Chưa có chủ</p>}
+                  <p className="image-library__text--11 admin-muted-text">{formatDate(img.createdAt)}</p>
                 </div>
-                <div className="edu-flex edu-gap-1 edu-shrink-0" onClick={e => e.stopPropagation()}>
-                  <button onClick={() => copyUrl(img.url)} className="edu-w-8 edu-h-8 edu-grid edu-place-items-center edu-rounded-lg edu-bg-ink-5 edu-hover-bg-ink-10 edu-text-ink-60 edu-transition">
-                    <Copy className="edu-w-3-5 edu-h-3-5" />
+                <div className="image-library__layout--9 admin-flex-row" onClick={e => e.stopPropagation()}>
+                  <button onClick={() => copyUrl(img.url)} className="image-library__button--11 admin-muted-text admin-bg-surface admin-accent-surface">
+                    <Copy className="image-library__copy--2" />
                   </button>
-                  <button onClick={() => handleDelete(img)} className="edu-w-8 edu-h-8 edu-grid edu-place-items-center edu-rounded-lg edu-bg-red-50 edu-hover-bg-red-100 edu-text-red-500 edu-transition">
-                    <IconTrash className="edu-w-3-5 edu-h-3-5" />
+                  <button onClick={() => handleDelete(img)} className="image-library__button--12 admin-bg-surface admin-accent-surface">
+                    <IconTrash className="image-library__icon-trash--2" />
                   </button>
                 </div>
               </div>
@@ -340,49 +339,49 @@ export default function ImageLibrary({ user, showToast }) {
           </div>
 
           {/* Desktop: bảng danh sách */}
-          <div className="edu-hidden edu-md-block edu-rounded-xl edu-border edu-overflow-hidden" style={{ borderColor: "var(--line)" }}>
-            <table className="edu-w-full edu-text-sm">
+          <div className="image-library__panel--7" style={{ borderColor: "var(--line)" }}>
+            <table className="image-library__table">
             <thead>
-              <tr className="edu-bg-ink-5 edu-text-left edu-text-ink-60 edu-text-xs edu-font-semibold">
-                <th className="edu-px-3 edu-py-2 edu-w-8">
+              <tr className="image-library__table-row admin-muted-text admin-bg-surface admin-accent-surface">
+                <th className="image-library__header-cell">
                   <input type="checkbox" checked={selected.length === images.length && images.length > 0}
-                    onChange={toggleSelectAll} className="edu-accent-blue-500" />
+                    onChange={toggleSelectAll} className="image-library__field--5" />
                 </th>
-                <th className="edu-px-3 edu-py-2">Ảnh</th>
-                <th className="edu-px-3 edu-py-2">File</th>
-                <th className="edu-px-3 edu-py-2">Kích thước</th>
-                <th className="edu-px-3 edu-py-2">Public ID</th>
-                <th className="edu-px-3 edu-py-2">URL ảnh</th>
-                <th className="edu-px-3 edu-py-2">Ngày tạo</th>
-                <th className="edu-px-3 edu-py-2">Thao tác</th>
+                <th className="image-library__header-cell--2">Ảnh</th>
+                <th className="image-library__header-cell--2">File</th>
+                <th className="image-library__header-cell--2">Kích thước</th>
+                <th className="image-library__header-cell--2">Public ID</th>
+                <th className="image-library__header-cell--2">URL ảnh</th>
+                <th className="image-library__header-cell--2">Ngày tạo</th>
+                <th className="image-library__header-cell--2">Thao tác</th>
               </tr>
             </thead>
             <tbody>
               {images.map(img => (
-                <tr key={img.publicId} className="edu-border-t edu-hover-bg-ink-0-02 edu-transition edu-cursor-pointer"
+                <tr key={img.publicId} className="image-library__table-row--2"
                   onClick={() => setPreview(img)}>
-                  <td className="edu-px-3 edu-py-2" onClick={e => e.stopPropagation()}>
+                  <td className="image-library__cell" onClick={e => e.stopPropagation()}>
                     <input type="checkbox" checked={selected.includes(img.publicId)}
-                      onChange={() => toggleSelect(img.publicId)} className="edu-accent-blue-500" />
+                      onChange={() => toggleSelect(img.publicId)} className="image-library__field--5" />
                   </td>
-                  <td className="edu-px-3 edu-py-2">
-                    <img src={img.url} alt="" className="edu-w-10 edu-h-10 edu-rounded-lg edu-object-cover" />
+                  <td className="image-library__cell">
+                    <img src={img.url} alt="" className="image-library__image--3" />
                   </td>
-                  <td className="edu-px-3 edu-py-2 edu-font-mono edu-text-xs">{img.format} · {formatBytes(img.bytes)}</td>
-                  <td className="edu-px-3 edu-py-2 edu-text-ink-60">{img.width}×{img.height}</td>
-                  <td className="edu-px-3 edu-py-2 edu-font-mono edu-text-10px edu-text-ink-50 edu-max-w-200px edu-truncate">
+                  <td className="image-library__cell--2">{img.format} · {formatBytes(img.bytes)}</td>
+                  <td className="image-library__cell--3 admin-muted-text">{img.width}×{img.height}</td>
+                  <td className="image-library__cell--4 admin-muted-text">
                     {img.publicId}
-                    {img.ownerId == null && <span className="edu-block edu-font-sans edu-font-semibold edu-text-amber-600">Chưa có chủ</span>}
+                    {img.ownerId == null && <span className="image-library__text--12">Chưa có chủ</span>}
                   </td>
-                  <td className="edu-px-3 edu-py-2 edu-max-w-260px"><UrlRow url={img.url} onCopy={copyUrl} /></td>
-                  <td className="edu-px-3 edu-py-2 edu-text-ink-50 edu-text-xs">{formatDate(img.createdAt)}</td>
-                  <td className="edu-px-3 edu-py-2" onClick={e => e.stopPropagation()}>
-                    <div className="edu-flex edu-gap-1">
-                      <button onClick={() => copyUrl(img.url)} className="edu-px-2 edu-py-1 edu-text-xs edu-rounded edu-bg-ink-5 edu-hover-bg-ink-10 edu-text-ink-60 edu-transition">
-                        <Copy className="edu-w-3 edu-h-3" />
+                  <td className="image-library__cell--5"><UrlRow url={img.url} onCopy={copyUrl} /></td>
+                  <td className="image-library__cell--6 admin-muted-text">{formatDate(img.createdAt)}</td>
+                  <td className="image-library__cell" onClick={e => e.stopPropagation()}>
+                    <div className="image-library__layout--10 admin-flex-row">
+                      <button onClick={() => copyUrl(img.url)} className="image-library__button--13 admin-muted-text admin-bg-surface admin-accent-surface">
+                        <Copy className="image-library__copy" />
                       </button>
-                      <button onClick={() => handleDelete(img)} className="edu-px-2 edu-py-1 edu-text-xs edu-rounded edu-bg-red-50 edu-hover-bg-red-100 edu-text-red-500 edu-transition">
-                        <IconTrash className="edu-w-3 edu-h-3" />
+                      <button onClick={() => handleDelete(img)} className="image-library__button--14 admin-bg-surface admin-accent-surface">
+                        <IconTrash className="image-library__icon-trash" />
                       </button>
                     </div>
                   </td>
@@ -395,13 +394,13 @@ export default function ImageLibrary({ user, showToast }) {
       )}
 
       {searchMode ? (
-        <div className="edu-flex edu-items-center edu-gap-3 edu-px-4 edu-py-2 edu-bg-ink-5 edu-rounded-xl edu-border edu-border-ink-10 edu-text-sm edu-text-ink-60">
-          <span className="edu-flex-1">Đang xem {images.length} kết quả tìm kiếm (tìm kiếm không phân trang).</span>
+        <div className="image-library__layout--11 admin-muted-text admin-flex-row admin-bg-surface admin-accent-surface">
+          <span className="image-library__text--5 admin-flex-grow">Đang xem {images.length} kết quả tìm kiếm (tìm kiếm không phân trang).</span>
           <button onClick={() => { setSearchQuery(""); setSearchMode(false); setPage(1); }}
-            className="edu-text-xs edu-font-semibold edu-text-blue-600 edu-hover-text-blue-800 edu-transition">Quay lại danh sách</button>
+            className="image-library__button--15">Quay lại danh sách</button>
         </div>
       ) : images.length > 0 ? (
-        <div className="edu-flex edu-items-center edu-justify-end edu-gap-3 edu-pt-1">
+        <div className="image-library__layout--12 admin-flex-row">
           <RangePagination
             fromRecord={fromRecord}
             toRecord={toRecord}
@@ -416,31 +415,31 @@ export default function ImageLibrary({ user, showToast }) {
 
       {preview && (
         <Modal onClose={() => setPreview(null)} wide>
-          <div className="edu-flex edu-flex-col edu-md-flex-row edu-gap-4">
-            <div className="edu-flex-1 edu-flex edu-items-center edu-justify-center edu-bg-ink-5 edu-rounded-xl edu-overflow-hidden edu-min-h-300px">
-              <img src={preview.url} alt={preview.publicId} className="edu-max-w-full edu-max-h-70vh edu-object-contain" />
+          <div className="image-library__layout--13 admin-flex-row">
+            <div className="image-library__layout--14 admin-flex-row admin-flex-grow admin-bg-surface admin-accent-surface">
+              <img src={preview.url} alt={preview.publicId} className="image-library__image--4" />
             </div>
-            <div className="edu-w-full edu-md-w-64 edu-space-y-3">
-              <h3 className="edu-font-display edu-text-sm edu-text-ink edu-break-all">{preview.publicId}</h3>
-              <div className="edu-space-y-2 edu-text-xs edu-text-ink-60">
-                <div className="edu-flex edu-justify-between"><span>Format</span><span className="edu-font-mono">{preview.format}</span></div>
-                <div className="edu-flex edu-justify-between"><span>Kích thước</span><span className="edu-font-mono">{preview.width}×{preview.height}</span></div>
-                <div className="edu-flex edu-justify-between"><span>Dung lượng</span><span className="edu-font-mono">{formatBytes(preview.bytes)}</span></div>
-                <div className="edu-flex edu-justify-between"><span>Ngày tạo</span><span className="edu-font-mono">{formatDate(preview.createdAt)}</span></div>
-                <div className="edu-flex edu-justify-between"><span>Chủ sở hữu</span><span className="edu-font-mono">{preview.ownerId == null ? "Chưa có chủ" : "Của bạn"}</span></div>
+            <div className="image-library__block--5">
+              <h3 className="image-library__subsection-title">{preview.publicId}</h3>
+              <div className="image-library__text--13 admin-muted-text">
+                <div className="image-library__layout--15 admin-flex-row"><span>Format</span><span className="image-library__text--14">{preview.format}</span></div>
+                <div className="image-library__layout--15 admin-flex-row"><span>Kích thước</span><span className="image-library__text--14">{preview.width}×{preview.height}</span></div>
+                <div className="image-library__layout--15 admin-flex-row"><span>Dung lượng</span><span className="image-library__text--14">{formatBytes(preview.bytes)}</span></div>
+                <div className="image-library__layout--15 admin-flex-row"><span>Ngày tạo</span><span className="image-library__text--14">{formatDate(preview.createdAt)}</span></div>
+                <div className="image-library__layout--15 admin-flex-row"><span>Chủ sở hữu</span><span className="image-library__text--14">{preview.ownerId == null ? "Chưa có chủ" : "Của bạn"}</span></div>
               </div>
-              <div className="edu-rounded-xl edu-bg-ink-0-04 edu-border edu-border-ink-10 edu-px-2-5 edu-py-2">
-                <p className="edu-text-10px edu-font-semibold edu-text-ink-45 edu-mb-1">URL ảnh</p>
-                <p className="edu-font-mono edu-text-11px edu-text-ink-70 edu-break-all edu-select-all">{preview.url}</p>
+              <div className="image-library__panel--8 admin-bg-surface admin-accent-surface">
+                <p className="image-library__text--15 admin-muted-text">URL ảnh</p>
+                <p className="image-library__text--16 admin-muted-text">{preview.url}</p>
               </div>
-              <div className="edu-pt-2 edu-space-y-2">
+              <div className="image-library__block--6">
                 <button onClick={() => copyUrl(preview.url)}
-                  className="edu-w-full edu-px-3 edu-py-2 edu-bg-ink-5 edu-rounded-xl edu-text-sm edu-font-medium edu-hover-bg-ink-10 edu-transition edu-flex edu-items-center edu-justify-center edu-gap-2">
-                  <Copy className="edu-w-4 edu-h-4" /> Copy URL
+                  className="image-library__button--16 admin-flex-row admin-bg-surface admin-accent-surface">
+                  <Copy className="image-library__copy--3" /> Copy URL
                 </button>
                 <button onClick={() => { handleDelete(preview); setPreview(null); }}
-                  className="edu-w-full edu-px-3 edu-py-2 edu-bg-red-50 edu-text-red-500 edu-rounded-xl edu-text-sm edu-font-medium edu-hover-bg-red-100 edu-transition edu-flex edu-items-center edu-justify-center edu-gap-2">
-                  <IconTrash className="edu-w-4 edu-h-4" /> Xóa ảnh
+                  className="image-library__button--17 admin-flex-row admin-bg-surface admin-accent-surface">
+                  <IconTrash className="image-library__icon-trash--3" /> Xóa ảnh
                 </button>
               </div>
             </div>

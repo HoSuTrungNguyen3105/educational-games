@@ -79,7 +79,7 @@ function defineIcon(raw) {
     return (
       <svg
         viewBox={viewBox}
-        className={sized ? className : (className ?? "edu-w-4 edu-h-4")}
+        className={sized ? className : (className ?? "layout-icon__icon")}
         width={sized ? size : undefined}
         height={sized ? size : undefined}
         fill="none"

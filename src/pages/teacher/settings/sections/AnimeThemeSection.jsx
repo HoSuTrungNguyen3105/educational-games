@@ -7,19 +7,19 @@ import { Card } from '../components.jsx'
 export default function AnimeThemeSection({ canEdit, config, showToast }) {
   const { cfg, cfgLoading, cfgSaving, cfgError, patchCfg, saveConfig } = config
   return (
-    <Card id="sec-anime" className="edu-scroll-mt-24" title="Anime Theme cho trang chủ, thông báo & loading" icon={Sparkles}
+    <Card id="sec-anime" className="anime-theme-section__card" title="Anime Theme cho trang chủ, thông báo & loading" icon={Sparkles}
       hint="Chỉnh token rồi lưu API để áp dụng thật cho trang chủ, thông báo hệ thống và màn hình loading ban đầu trên mọi thiết bị. Chỉ admin có quyền anime_theme.view mới thấy và lưu được mục này."
       actions={
         canEdit && (
           <PrimaryButton disabled={cfgSaving || !cfg}
             onClick={() => saveConfig({ animeTheme: normalizeAnimeTheme(cfg.animeTheme) })}
-            className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">
+            className="anime-theme-section__card--2">
             {cfgSaving ? 'Đang lưu…' : 'Lưu & áp dụng'}
           </PrimaryButton>
         )
       }>
       {!cfg ? (
-        <p className="edu-text-sm edu-text-8a7c63">{cfgLoading ? 'Đang tải cấu hình…' : cfgError || 'Chưa đọc được cấu hình.'}</p>
+        <p className="anime-theme-section__text admin-muted-text">{cfgLoading ? 'Đang tải cấu hình…' : cfgError || 'Chưa đọc được cấu hình.'}</p>
       ) : (() => {
         const at = normalizeAnimeTheme(cfg.animeTheme)
         const setAt = (patch) => patchCfg((c) => {
@@ -35,17 +35,17 @@ export default function AnimeThemeSection({ canEdit, config, showToast }) {
           return c
         })
         return (
-          <div className="edu-space-y-4">
-            <div className="edu-grid edu-sm-grid-cols-3 edu-gap-3">
+          <div className="anime-theme-section__block">
+            <div className="anime-theme-section__grid">
               {[
                 ['enabled', 'Bật trên web', 'Tắt thì trang chủ/thông báo về giao diện gốc.'],
                 ['applyHome', 'Trang chủ', 'Chỉ chỉnh tốc độ Sao Vàng; ảnh nền, nút, chữ và nhân vật giữ nguyên màu mặc định.'],
                 ['applyToast', 'Thông báo hệ thống', 'Áp màu/tốc độ cho SystemToast khu quản trị.'],
               ].map(([key, title, desc]) => (
-                <div key={key} className="edu-flex edu-items-start edu-justify-between edu-gap-3 edu-rounded-xl edu-border edu-border-ink-10 edu-bg-white-60 edu-p-3">
+                <div key={key} className="anime-theme-section__layout admin-flex-row admin-bg-surface">
                   <div>
-                    <div className="edu-text-sm edu-font-medium edu-text-ink">{title}</div>
-                    <div className="edu-text-11px edu-text-8a7c63 edu-leading-snug">{desc}</div>
+                    <div className="anime-theme-section__text--2">{title}</div>
+                    <div className="anime-theme-section__text--3 admin-muted-text">{desc}</div>
                   </div>
                   <ToggleSwitch checked={Boolean(at[key])} disabled={!canEdit || cfgSaving}
                     onChange={(v) => setAt({ [key]: v })} />
@@ -53,26 +53,26 @@ export default function AnimeThemeSection({ canEdit, config, showToast }) {
               ))}
             </div>
             <div>
-              <div className="edu-text-sm edu-font-medium edu-text-ink edu-mb-2">Loading ban đầu khi mở web</div>
-              <div className="edu-grid edu-sm-grid-cols-2 edu-gap-3" role="radiogroup" aria-label="Kiểu loading ban đầu">
+              <div className="anime-theme-section__text--4">Loading ban đầu khi mở web</div>
+              <div className="anime-theme-section__grid--2" role="radiogroup" aria-label="Kiểu loading ban đầu">
                 {[
                   ['current', 'Loading hiện tại', 'Sao Vàng chạy + vòng tiến trình %.'],
                   ['summon', 'Vòng triệu hồi Anime Theme', 'Vòng rune triệu hồi theo màu/tốc độ theme đang chọn.'],
                 ].map(([value, title, desc]) => (
                   <button key={value} type="button" role="radio" aria-checked={at.loadingStyle === value}
                     disabled={!canEdit || cfgSaving} onClick={() => setAt({ loadingStyle: value })}
-                    className={`edu-text-left edu-rounded-xl edu-border edu-p-3 edu-transition edu-disabled-opacity-50 ${at.loadingStyle === value ? "edu-border-emerald-500 edu-bg-emerald-50 edu-ring-2 edu-ring-emerald-500-20" : "edu-border-ink-15 edu-bg-white-60 edu-hover-border-gold-60"}`}>
-                    <span className="edu-flex edu-items-center edu-justify-between edu-gap-2 edu-text-sm edu-font-semibold edu-text-ink">
+                    className={`anime-theme-section__button ${at.loadingStyle === value ? "anime-theme-section__button--2 admin-bg-surface admin-accent-surface" : "anime-theme-section__button--3 admin-bg-surface"}`}>
+                    <span className="anime-theme-section__text--5 admin-flex-row">
                       {title}<span aria-hidden="true">{at.loadingStyle === value ? '●' : '○'}</span>
                     </span>
-                    <span className="edu-block edu-mt-1-cc2c9a edu-text-11px edu-text-8a7c63 edu-leading-snug">{desc}</span>
+                    <span className="anime-theme-section__text--6 admin-muted-text">{desc}</span>
                   </button>
                 ))}
               </div>
             </div>
             <div>
-              <div className="edu-text-sm edu-font-medium edu-text-ink edu-mb-2">Gói theme sẵn</div>
-              <div className="edu-flex edu-flex-wrap edu-gap-2">
+              <div className="anime-theme-section__text--4">Gói theme sẵn</div>
+              <div className="anime-theme-section__layout--2 admin-flex-row">
                 {PRESETS.map((preset) => (
                   <button key={preset.id} type="button" disabled={!canEdit || cfgSaving} title={preset.note}
                     onClick={() => setAt({
@@ -81,13 +81,13 @@ export default function AnimeThemeSection({ canEdit, config, showToast }) {
                       light: preset.theme['--tk-light'], contrast: preset.theme['--tk-contrast'],
                       speed: preset.theme['--tk-speed'],
                     })}
-                    className={`edu-px-3 edu-py-1-5 edu-rounded-lg edu-border edu-text-xs edu-font-semibold edu-transition ${at.preset === preset.id ? "edu-border-emerald-500 edu-bg-emerald-50 edu-text-emerald-700" : "edu-border-ink-15 edu-bg-white edu-text-ink edu-hover-border-gold-60"}`}>
+                    className={`anime-theme-section__button--4 ${at.preset === preset.id ? "anime-theme-section__button--5 admin-bg-surface admin-accent-surface" : "anime-theme-section__button--6 admin-bg-surface"}`}>
                     {preset.name}
                   </button>
                 ))}
               </div>
             </div>
-            <div className="edu-grid edu-sm-grid-cols-2 edu-gap-x-6 edu-gap-y-3">
+            <div className="anime-theme-section__grid--3">
               {[
                 ['hue', 'Sắc màu', -180, 180, 1, '°'],
                 ['sat', 'Độ bão hoà', 0, 2, 0.01, '×'],
@@ -95,26 +95,26 @@ export default function AnimeThemeSection({ canEdit, config, showToast }) {
                 ['contrast', 'Tương phản', 0.7, 1.6, 0.01, '×'],
                 ['speed', 'Tốc độ animation', 0.25, 3, 0.05, '×'],
               ].map(([key, title, min, max, step, unit]) => (
-                <label key={key} className="edu-block">
-                  <span className="edu-flex edu-justify-between edu-text-xs edu-text-ink edu-mb-1">
-                    <b>{title}</b><span className="edu-font-mono">{at[key]}{unit}</span>
+                <label key={key} className="anime-theme-section__label">
+                  <span className="anime-theme-section__text--7 admin-flex-row">
+                    <b>{title}</b><span className="anime-theme-section__text--8">{at[key]}{unit}</span>
                   </span>
                   <input type="range" min={min} max={max} step={step} value={at[key]}
                     disabled={!canEdit || cfgSaving}
                     onChange={(e) => setAt({ [key]: Number(e.target.value), preset: 'tuỳ chỉnh' })}
-                    className="edu-w-full edu-accent-emerald-600" />
+                    className="anime-theme-section__field" />
                 </label>
               ))}
             </div>
-            <div className="edu-flex edu-flex-wrap edu-gap-2">
+            <div className="anime-theme-section__layout--2 admin-flex-row">
               <GhostButton onClick={() => showToast?.('Đây là thông báo hệ thống theo Anime Theme đang chỉnh', 'info', { animeTheme: { ...at, enabled: true, applyToast: true } })}
-                className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">Thử thông báo</GhostButton>
+                className="anime-theme-section__ghost-button">Thử thông báo</GhostButton>
               <a href="#/dashboard/anime-theme"
-                className="edu-px-4 edu-py-2 edu-rounded-lg edu-border edu-border-ink-15 edu-bg-white edu-text-sm edu-font-semibold edu-text-ink edu-hover-border-gold-60">
+                className="anime-theme-section__link admin-bg-surface">
                 Mở Anime Theme Studio
               </a>
             </div>
-            <p className="edu-text-11px edu-text-b7a987 edu-leading-snug">
+            <p className="anime-theme-section__text--9 admin-muted-text">
               Chọn gói/kéo thanh trượt sẽ tự bật “Bật trên web”; “Thử thông báo” xem ngay bản nháp. Bấm “Lưu &amp; áp dụng” để ghi API, web nhận qua public-config và loading lần mở sau dùng kiểu đã chọn.
             </p>
           </div>

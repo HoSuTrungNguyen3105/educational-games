@@ -89,7 +89,7 @@ function CropPreview({ srcCanvas, box, pad }) {
     c.width = x1 - x0 + 1; c.height = y1 - y0 + 1;
     c.getContext('2d').drawImage(srcCanvas, x0, y0, c.width, c.height, 0, 0, c.width, c.height);
   }, [srcCanvas, box, pad]);
-  return <canvas ref={canvasRef} className="edu-w-20 edu-h-20 edu-rounded-lg edu-border edu-border-ink-10" style={{ imageRendering: 'pixelated' }} />;
+  return <canvas ref={canvasRef} className="upload-items__panel" style={{ imageRendering: 'pixelated' }} />;
 }
 
 export default function UploadItems({ showToast }) {
@@ -281,122 +281,122 @@ export default function UploadItems({ showToast }) {
       <ManagementHeader title="Trích xuất Avatar Items" subtitle="Tải sprite sheet — nhận diện — tạo/cập nhật items" />
 
       {/* API config */}
-      <div className="edu-bg-white edu-rounded-xl edu-border edu-border-ink-8 edu-p-4 edu-mb-4">
-        <div className="edu-flex edu-items-center edu-gap-2 edu-mb-3">
-          <span className="edu-text-xs edu-font-mono edu-text-ink-40">Đã tải: {existingInfo}</span>
-          <button onClick={loadExisting} className="edu-px-2 edu-py-1 edu-rounded edu-bg-ink-5 edu-text-11px edu-font-semibold edu-text-ink-50 edu-hover-bg-ink-10">Reload</button>
+      <div className="upload-items__panel--2 admin-bg-surface">
+        <div className="upload-items__layout admin-flex-row">
+          <span className="upload-items__text admin-muted-text">Đã tải: {existingInfo}</span>
+          <button onClick={loadExisting} className="upload-items__button admin-muted-text admin-bg-surface admin-accent-surface">Reload</button>
         </div>
 
         {/* Drop zone */}
         <div
-          className={`edu-border-2 edu-border-dashed edu-rounded-xl edu-p-6 edu-text-center edu-cursor-pointer edu-transition ${dragOver ? "edu-border-gold edu-bg-gold-5" : "edu-border-ink-20 edu-hover-border-gold-30"}`}
+          className={`upload-items__panel--3 admin-outline-button ${dragOver ? "upload-items__panel--4 admin-bg-surface admin-accent-surface" : "upload-items__panel--5"}`}
           onClick={() => fileRef.current?.click()}
           onDragOver={e => { e.preventDefault(); setDragOver(true); }}
           onDragLeave={() => setDragOver(false)}
           onDrop={e => { e.preventDefault(); setDragOver(false); loadFile(e.dataTransfer.files[0]); }}
         >
-          <input ref={fileRef} type="file" accept="image/*" className="edu-hidden" onChange={e => loadFile(e.target.files[0])} />
-          <IconUpload className="edu-w-8 edu-h-8 edu-mx-auto edu-text-ink-30 edu-mb-2" />
-          <p className="edu-text-sm edu-text-ink-50">Kéo thả sprite sheet vào đây hoặc bấm để chọn</p>
+          <input ref={fileRef} type="file" accept="image/*" className="upload-items__field" onChange={e => loadFile(e.target.files[0])} />
+          <IconUpload className="upload-items__icon-upload admin-muted-text" />
+          <p className="upload-items__text--2 admin-muted-text">Kéo thả sprite sheet vào đây hoặc bấm để chọn</p>
         </div>
 
         {/* Settings */}
-        <div className="edu-grid edu-grid-cols-2 edu-sm-grid-cols-4 edu-gap-3 edu-mt-4 edu-text-xs">
+        <div className="upload-items__grid">
           {[
             { label: 'Ngưỡng nền', value: threshold, set: setThreshold, min: 2, max: 60 },
             { label: 'Gộp mảnh', value: mergeDist, set: setMergeDist, min: 0, max: 40 },
             { label: 'Diện tích tối thiểu', value: minArea, set: setMinArea, min: 4, max: 800 },
             { label: 'Đệm', value: pad, set: setPad, min: 0, max: 20 },
           ].map(s => (
-            <div key={s.label} className="edu-flex edu-flex-col edu-gap-1">
-              <label className="edu-text-ink-40 edu-flex edu-justify-between"><span>{s.label}</span><span className="edu-text-gold">{s.value}</span></label>
-              <input type="range" min={s.min} max={s.max} value={s.value} onChange={e => s.set(Number(e.target.value))} className="edu-w-full edu-accent-gold" />
+            <div key={s.label} className="upload-items__layout--2 admin-flex-row">
+              <label className="upload-items__label admin-muted-text admin-flex-row"><span>{s.label}</span><span className="upload-items__text--3">{s.value}</span></label>
+              <input type="range" min={s.min} max={s.max} value={s.value} onChange={e => s.set(Number(e.target.value))} className="upload-items__field--2" />
             </div>
           ))}
         </div>
 
         {/* Buttons */}
-        <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2 edu-mt-4">
+        <div className="upload-items__layout--3 admin-flex-row">
           <button onClick={runDetection} disabled={!imgRef.current}
-            className="edu-px-4 edu-py-2 edu-rounded-lg edu-bg-gold edu-text-white edu-text-sm edu-font-semibold edu-hover-bg-gold-80 edu-transition edu-disabled-opacity-40 edu-flex edu-items-center edu-gap-1-5">
-            <IconPlay className="edu-w-4 edu-h-4" /> Nhận diện
+            className="upload-items__button--2 admin-flex-row admin-white-text admin-bg-surface admin-accent-surface">
+            <IconPlay className="upload-items__icon-play" /> Nhận diện
           </button>
           <button onClick={downloadAll} disabled={!detectedItems.length}
-            className="edu-px-4 edu-py-2 edu-rounded-lg edu-bg-sky-600 edu-text-white edu-text-sm edu-font-semibold edu-hover-bg-sky-700 edu-transition edu-disabled-opacity-40 edu-flex edu-items-center edu-gap-1-5">
-            <IconDownload className="edu-w-4 edu-h-4" /> Download all ({detectedItems.filter(i => i.canvas && i.box).length})
+            className="upload-items__button--3 admin-flex-row admin-white-text admin-bg-surface admin-accent-surface">
+            <IconDownload className="upload-items__icon-download" /> Download all ({detectedItems.filter(i => i.canvas && i.box).length})
           </button>
           <button onClick={saveAll} disabled={!detectedItems.length || saving}
-            className="edu-px-4 edu-py-2 edu-rounded-lg edu-bg-emerald-600 edu-text-white edu-text-sm edu-font-semibold edu-hover-bg-emerald-700 edu-transition edu-disabled-opacity-40 edu-flex edu-items-center edu-gap-1-5">
-            {saving ? <LoaderCircle className="edu-w-4 edu-h-4 edu-animate-spin" /> : <Save className="edu-w-4 edu-h-4" />}
+            className="upload-items__button--4 admin-flex-row admin-white-text admin-bg-surface admin-accent-surface">
+            {saving ? <LoaderCircle className="upload-items__loader-circle" /> : <Save className="upload-items__save" />}
             {saving ? 'Đang lưu...' : `Lưu tất cả (${detectedItems.length})`}
           </button>
-          <span className="edu-text-xs edu-text-ink-40">{status}</span>
+          <span className="upload-items__text--4 admin-muted-text">{status}</span>
         </div>
       </div>
 
       {/* Preview canvas */}
-      <div className={`edu-bg-white edu-rounded-xl edu-border edu-border-ink-8 edu-p-4 edu-mb-4 edu-overflow-auto ${showPreview ? '' : "edu-hidden"}`}>
-        <div className="edu-relative edu-inline-block edu-max-w-full">
-          <canvas ref={srcCanvasRef} className="edu-block edu-max-w-full" />
-          <svg ref={boxLayerRef} className="edu-absolute edu-top-0 edu-left-0 edu-pointer-events-none" />
+      <div className={`upload-items__panel--6 admin-bg-surface ${showPreview ? '' : "upload-items__block"}`}>
+        <div className="upload-items__block--2 admin-relative">
+          <canvas ref={srcCanvasRef} className="upload-items__block--3" />
+          <svg ref={boxLayerRef} className="upload-items__icon" />
         </div>
       </div>
 
       {/* Results */}
       {showResults && (
-        <div className="edu-bg-white edu-rounded-xl edu-border edu-border-ink-8 edu-p-4">
-          <div className="edu-flex edu-items-center edu-justify-between edu-mb-3">
-            <span className="edu-text-xs edu-text-ink-40">Tìm thấy <span className="edu-text-gold edu-font-semibold">{detectedItems.length}</span> phần tử</span>
-            <button onClick={addItem} className="edu-px-3 edu-py-1 edu-rounded-lg edu-border edu-border-dashed edu-border-ink-20 edu-text-11px edu-font-semibold edu-text-ink-40 edu-hover-border-gold-40 edu-hover-text-gold edu-transition">
+        <div className="upload-items__panel--7 admin-bg-surface">
+          <div className="upload-items__layout--4 admin-flex-row">
+            <span className="upload-items__text--4 admin-muted-text">Tìm thấy <span className="upload-items__text--5">{detectedItems.length}</span> phần tử</span>
+            <button onClick={addItem} className="upload-items__button--5 admin-muted-text">
               + Thêm thủ công
             </button>
           </div>
 
-          <div className="edu-space-y-2">
+          <div className="upload-items__block--4">
             {detectedItems.map((item, idx) => (
-              <div key={idx} className="edu-flex edu-items-start edu-gap-3 edu-p-3 edu-rounded-xl edu-bg-ink-03 edu-border edu-border-ink-8">
-                <div className="edu-relative edu-shrink-0">
+              <div key={idx} className="upload-items__layout--5 admin-flex-row admin-bg-surface admin-accent-surface">
+                <div className="upload-items__block--5 admin-relative">
                   {item.canvas && item.box ? (
                     <CropPreview srcCanvas={item.canvas} box={item.box} pad={pad} />
                   ) : (
-                    <div className="edu-w-20 edu-h-20 edu-rounded-lg edu-border edu-border-dashed edu-border-ink-20 edu-flex edu-items-center edu-justify-center edu-text-10px edu-text-ink-30">Ảnh</div>
+                    <div className="upload-items__layout--6 admin-muted-text admin-flex-row">Ảnh</div>
                   )}
-                  <span className="edu-absolute edu-top-0-5 edu-left-0-5 edu-px-1 edu-py-0-5 edu-rounded edu-bg-gold edu-text-9px edu-font-bold edu-text-white">#{idx + 1}</span>
+                  <span className="upload-items__badge admin-white-text admin-bg-surface admin-accent-surface">#{idx + 1}</span>
                 </div>
 
-                <div className="edu-flex-1 edu-min-w-0-179d12 edu-space-y-1-5">
-                  <div className="edu-flex edu-gap-2">
+                <div className="upload-items__block--6 admin-flex-grow admin-min-width-zero">
+                  <div className="upload-items__layout--7 admin-flex-row">
                     <input value={item.name} onChange={e => updateItem(idx, 'name', e.target.value)}
-                      className="edu-flex-1 edu-px-2 edu-py-1-5 edu-rounded-lg edu-border edu-border-ink-10 edu-text-xs edu-bg-white edu-text-ink edu-focus-outline-none edu-focus-ring-1 edu-focus-ring-gold-30" placeholder="Tên item..." />
+                      className="upload-items__field--3 admin-flex-grow admin-bg-surface" placeholder="Tên item..." />
                   </div>
-                  <div className="edu-flex edu-gap-2 edu-items-center">
-                    <Coins className="edu-w-3-5 edu-h-3-5 edu-text-ink-40" />
+                  <div className="upload-items__layout--8 admin-flex-row">
+                    <Coins className="upload-items__coins admin-muted-text" />
                     <input type="number" value={item.price} min={0} onChange={e => updateItem(idx, 'price', Math.max(0, Number(e.target.value) || 0))}
-                      className="edu-w-16 edu-px-2 edu-py-1 edu-rounded-lg edu-border edu-border-ink-10 edu-text-xs edu-bg-white edu-text-ink edu-font-mono edu-focus-outline-none" />
-                    <label className="edu-flex edu-items-center edu-gap-1 edu-cursor-pointer edu-text-10px edu-text-ink-50">
-                      <input type="checkbox" checked={item.isDefault} onChange={e => updateItem(idx, 'isDefault', e.target.checked)} className="edu-rounded" />
+                      className="upload-items__field--4 admin-bg-surface" />
+                    <label className="upload-items__label--2 admin-muted-text admin-flex-row">
+                      <input type="checkbox" checked={item.isDefault} onChange={e => updateItem(idx, 'isDefault', e.target.checked)} className="upload-items__field--5" />
                       Mặc định
                     </label>
                   </div>
-                  <div className="edu-flex edu-gap-2 edu-items-center">
-                    <span className="edu-text-10px edu-text-ink-40 edu-w-8">Gán</span>
+                  <div className="upload-items__layout--8 admin-flex-row">
+                    <span className="upload-items__text--6 admin-muted-text">Gán</span>
                     <select value={item.assignTo} onChange={e => {
                       const val = e.target.value;
                       updateItem(idx, 'assignTo', val);
                       updateItem(idx, 'mode', val ? 'update' : 'create');
-                    }} className="edu-flex-1 edu-px-2 edu-py-1 edu-rounded-lg edu-border edu-border-ink-10 edu-text-xs edu-bg-white edu-text-ink edu-focus-outline-none">
+                    }} className="upload-items__select admin-flex-grow admin-bg-surface">
                       <option value="">— Tạo mới —</option>
                       {existingItems.map(ei => (
                         <option key={ei.code} value={ei.code}>{ei.name} ({ei.code})</option>
                       ))}
                     </select>
-                    <span className={`edu-text-9px edu-font-semibold edu-px-1-5 edu-py-0-5 edu-rounded ${item.mode === 'update' ? "edu-bg-amber-100 edu-text-amber-700" : "edu-bg-emerald-100 edu-text-emerald-700"}`}>
+                    <span className={`upload-items__text--7 ${item.mode === 'update' ? "upload-items__text--8 admin-bg-surface admin-accent-surface" : "upload-items__text--9 admin-bg-surface admin-accent-surface"}`}>
                       {item.mode === 'update' ? 'CẬP NHẬT' : 'TẠO MỚI'}
                     </span>
                   </div>
                 </div>
 
-                <button onClick={() => removeItem(idx)} title="Xóa" className="edu-p-1-5 edu-rounded-lg edu-hover-bg-red-50 edu-text-ink-30 edu-hover-text-red-500 edu-transition edu-shrink-0"><X className="edu-w-4 edu-h-4" /></button>
+                <button onClick={() => removeItem(idx)} title="Xóa" className="upload-items__button--6 admin-muted-text"><X className="upload-items__x" /></button>
               </div>
             ))}
           </div>

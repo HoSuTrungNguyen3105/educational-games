@@ -50,18 +50,18 @@ export function ManagementTable({ title, count, data, error, onRetry, emptyLabel
     <div>
       <div className="edu-list-head">
         <h2 className="edu-list-title">{title}{count !== undefined ? ` (${count})` : ""}</h2>
-        <div className="edu-list-tools edu-flex edu-items-center edu-gap-1-5 edu-sm-gap-2 edu-flex-wrap">
+        <div className="data-management-table__layout admin-flex-row edu-list-tools">
           {search && (
             <SearchInput
               value={search.value}
               onChange={handleSearch}
               placeholder={search.placeholder || "Tìm kiếm"}
-              className="edu-w-full edu-sm-w-56"
+              className="data-management-table__search-input"
             />
           )}
           {hasCards && <ViewToggle mode={mode} onChange={setMode} />}
           {extraActions}
-          {onRemoveAll && <button onClick={onRemoveAll} className="edu-text-xs edu-text-ticket-70 edu-hover-text-ticket">{removeAllLabel || "Xóa tất cả"}</button>}
+          {onRemoveAll && <button onClick={onRemoveAll} className="data-management-table__button">{removeAllLabel || "Xóa tất cả"}</button>}
           {onImport && <GhostButton onClick={onImport}>{importLabel || "Import"}</GhostButton>}
           {onCreate && (gridMode ? (
             <button type="button" className="edu-add-btn" onClick={onCreate}>

@@ -19,7 +19,7 @@ export function ThemeToggle({ className = "" }) {
       aria-label={dark ? "Chuyển sang chế độ sáng" : "Chuyển sang chế độ tối"}
       title={dark ? "Chế độ sáng" : "Chế độ tối"}
     >
-      {dark ? <Sun className="edu-w-5 edu-h-5" /> : <Moon className="edu-w-5 edu-h-5" />}
+      {dark ? <Sun className="buttons-theme-toggle__sun" /> : <Moon className="buttons-theme-toggle__moon" />}
     </button>
   );
 }

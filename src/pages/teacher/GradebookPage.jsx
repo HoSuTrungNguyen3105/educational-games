@@ -83,10 +83,10 @@ export default function GradebookPage({ showToast }) {
   }, [data, query])
 
   const scoreCls = (score) => (score == null
-    ? "edu-text-ink-30"
-    : score >= 80 ? "edu-font-extrabold edu-text-emerald-600"
-      : score >= 50 ? "edu-font-bold edu-text-amber-600"
-        : "edu-font-bold edu-text-rose-500")
+    ? "gradebook__score admin-muted-text"
+    : score >= 80 ? "gradebook__score--2"
+      : score >= 50 ? "gradebook__score--3"
+        : "gradebook__score--4")
 
   return (
     <div>
@@ -94,9 +94,9 @@ export default function GradebookPage({ showToast }) {
         title="Sổ điểm"
         subtitle="Điểm từng bài tập đã giao theo lớp — ô điểm là lần nộp cao nhất, chưa nộp hiện —."
       />
-      <div className="edu-mb-3 edu-flex edu-flex-wrap edu-items-center edu-gap-2">
+      <div className="gradebook__layout admin-flex-row">
         <select
-          className="edu-rounded-xl edu-border edu-border-ink-10 edu-bg-white edu-px-3 edu-py-2 edu-text-sm edu-font-bold edu-text-ink edu-outline-none edu-focus-border-teal"
+          className="gradebook__select admin-bg-surface"
           value={classId}
           onChange={(e) => setClassId(e.target.value)}
           aria-label="Chọn lớp"
@@ -108,17 +108,17 @@ export default function GradebookPage({ showToast }) {
           ))}
         </select>
         <input
-          className="edu-rounded-xl edu-border edu-border-ink-10 edu-bg-white edu-px-3 edu-py-2 edu-text-sm edu-text-ink edu-outline-none edu-focus-border-teal"
+          className="gradebook__field admin-bg-surface"
           placeholder="Tìm học sinh…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <span className="edu-ml-auto edu-flex edu-gap-2">
+        <span className="gradebook__text admin-flex-row">
           <GhostButton onClick={load} disabled={loading || !classId}>
-            <RefreshCw className="edu-w-4 edu-h-4" /> Làm mới
+            <RefreshCw className="gradebook__refresh-cw" /> Làm mới
           </GhostButton>
           <PrimaryButton onClick={exportCsv} disabled={exporting || !data}>
-            <Download className="edu-w-4 edu-h-4" /> {exporting ? 'Đang xuất…' : 'Xuất Excel (CSV)'}
+            <Download className="gradebook__download" /> {exporting ? 'Đang xuất…' : 'Xuất Excel (CSV)'}
           </PrimaryButton>
         </span>
       </div>
@@ -132,40 +132,40 @@ export default function GradebookPage({ showToast }) {
       ) : data.assignments.length === 0 ? (
         <EmptyState title="Lớp chưa được giao bài tập nào" subtitle="Giao bài cho lớp ở trang Bài tập rồi quay lại xem sổ điểm." />
       ) : (
-        <section className="note-card edu-overflow-x-auto edu-p-0">
-          <table className="edu-min-w-full edu-text-sm">
+        <section className="gradebook__section note-card">
+          <table className="gradebook__table">
             <thead>
-              <tr className="edu-border-b edu-border-ink-10 edu-bg-ink-0-03 edu-text-left">
-                <th className="edu-sticky edu-left-0 edu-z-10 edu-bg-white edu-px-3 edu-py-2-5 edu-font-extrabold edu-text-ink">Học sinh</th>
+              <tr className="gradebook__table-row admin-bg-surface admin-accent-surface">
+                <th className="gradebook__header-cell admin-bg-surface">Học sinh</th>
                 {data.assignments.map((a) => (
-                  <th key={a.id} className="edu-min-w-110px edu-px-3 edu-py-2-5 edu-font-bold edu-text-ink-70">
-                    <span className="edu-block edu-leading-tight">{a.title}</span>
-                    <span className="edu-block edu-text-11px edu-font-semibold edu-text-ink-40">
+                  <th key={a.id} className="gradebook__header-cell--2 admin-muted-text">
+                    <span className="gradebook__text--2">{a.title}</span>
+                    <span className="gradebook__text--3 admin-muted-text">
                       {[a.subject, a.isExam ? 'Kiểm tra' : null, a.targeted ? 'Đích danh' : null].filter(Boolean).join(' · ')}
                     </span>
                   </th>
                 ))}
-                <th className="edu-px-3 edu-py-2-5 edu-font-extrabold edu-text-ink">Đã nộp</th>
-                <th className="edu-px-3 edu-py-2-5 edu-font-extrabold edu-text-ink">Trung bình</th>
+                <th className="gradebook__header-cell--3">Đã nộp</th>
+                <th className="gradebook__header-cell--3">Trung bình</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.student.id} className="edu-border-b edu-border-ink-5 edu-hover-bg-ink-0-02">
-                  <td className="edu-sticky edu-left-0 edu-z-10 edu-bg-white edu-px-3 edu-py-2">
-                    <span className="edu-block edu-font-bold edu-text-ink">{r.student.name}</span>
-                    <span className="edu-block edu-text-11px edu-text-ink-40">
+                <tr key={r.student.id} className="gradebook__table-row--2">
+                  <td className="gradebook__cell admin-bg-surface">
+                    <span className="gradebook__text--4">{r.student.name}</span>
+                    <span className="gradebook__text--5 admin-muted-text">
                       {[r.student.studentCode, r.student.username].filter(Boolean).join(' · ')}
                     </span>
                   </td>
                   {r.cells.map((c) => (
-                    <td key={c.assignmentId} className={`edu-px-3 edu-py-2 ${scoreCls(c.score)}`}
+                    <td key={c.assignmentId} className={`gradebook__cell--2 ${scoreCls(c.score)}`}
                       title={c.score != null ? `${c.attempts} lần nộp` : c.assigned ? 'Chưa nộp' : 'Không giao cho em này'}>
                       {c.score != null ? `${c.score}%` : c.assigned ? '—' : '·'}
                     </td>
                   ))}
-                  <td className="edu-px-3 edu-py-2 edu-font-semibold edu-text-ink-70">{r.submittedCount}/{r.assignedCount}</td>
-                  <td className={`edu-px-3 edu-py-2 ${scoreCls(r.average)}`}>
+                  <td className="gradebook__cell--3 admin-muted-text">{r.submittedCount}/{r.assignedCount}</td>
+                  <td className={`gradebook__cell--2 ${scoreCls(r.average)}`}>
                     {r.average != null ? `${r.average}%` : '—'}
                   </td>
                 </tr>
@@ -173,7 +173,7 @@ export default function GradebookPage({ showToast }) {
             </tbody>
           </table>
           {rows.length === 0 && (
-            <p className="edu-px-3 edu-py-4 edu-text-center edu-text-sm edu-text-ink-45">Không có học sinh nào khớp tìm kiếm.</p>
+            <p className="gradebook__text--6 admin-muted-text">Không có học sinh nào khớp tìm kiếm.</p>
           )}
         </section>
       )}

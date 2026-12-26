@@ -213,7 +213,7 @@ export function CrudManagementPage({
   const cardValue = (value, item, idx) => (typeof value === "function" ? value(item, idx, { sel, keyOf }) : value);
 
   return (
-    <div className="edu-space-y-4">
+    <div className="data-crud-management-page__block">
       <ManagementHeader subtitle={subtitle} title={title}>
         {headerActions ? headerActions(ctx) : (!hideCreateInTable && (
           <PrimaryButton onClick={onCreate || openCreate}>{createLabel || "+ Thêm mới"}</PrimaryButton>
@@ -271,25 +271,25 @@ export function CrudManagementPage({
           />
         )}
         renderRow={(item, idx) => (
-          <tr key={keyOf(item)} className={rowClassName || "edu-border-b edu-border-ink-5 edu-last-border-0"}>
-            <td className="edu-px-5 edu-py-3">
+          <tr key={keyOf(item)} className={rowClassName || "data-crud-management-page__management-table"}>
+            <td className="data-crud-management-page__management-table--2">
               {onBulkRemove && (
                 <Checkbox checked={sel.isSelected(keyOf(item))} onChange={() => sel.toggle(keyOf(item))} />
               )}
             </td>
             {columns.map((c, i) => (
-              <td key={i} className={c.className || "edu-px-5 edu-py-3 edu-font-body edu-text-ink"}>
+              <td key={i} className={c.className || "data-crud-management-page__management-table--3"}>
                 {c.cell(item, idx)}
               </td>
             ))}
-            <td className="edu-px-5 edu-py-3">
+            <td className="data-crud-management-page__management-table--2">
               {actions === "text" ? (
-                <div className="edu-flex edu-items-center edu-justify-end edu-gap-2">
-                  <button onClick={() => (onEditItem ? onEditItem(item) : openEdit(item))} className="edu-text-xs edu-font-semibold edu-text-ticket edu-hover-underline">Sửa</button>
-                  <button onClick={() => askRemove(item)} className="edu-text-xs edu-font-semibold edu-text-red-400 edu-hover-underline">Xóa</button>
+                <div className="data-crud-management-page__management-table--4 admin-flex-row">
+                  <button onClick={() => (onEditItem ? onEditItem(item) : openEdit(item))} className="data-crud-management-page__management-table--5">Sửa</button>
+                  <button onClick={() => askRemove(item)} className="data-crud-management-page__management-table--6">Xóa</button>
                 </div>
               ) : (
-                <div className="edu-flex edu-items-center edu-justify-end edu-gap-2">
+                <div className="data-crud-management-page__management-table--4 admin-flex-row">
                   {rowActions ? rowActions(item) : null}
                   <IconButton title="Chỉnh sửa" onClick={() => (onEditItem ? onEditItem(item) : openEdit(item))}><Pencil /></IconButton>
                   <IconButton title="Xóa" tone="danger" onClick={() => askRemove(item)}><Trash2 /></IconButton>

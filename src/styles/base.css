@@ -459,7 +459,7 @@ textarea {
 /* Sửa chữ trắng không đọc được ở dark mode: đổi thành chữ tối khi nằm trên
    bề mặt sáng/trung tính (không phải nút/badge có nền màu nhấn). */
 [data-theme="dark"] .text-white:not([class*="bg-ticket"]):not([class*="bg-gold"]):not([class*="bg-teal"]):not([class*="bg-pink"]):not([class*="bg-purple"]):not([class*="bg-accent"]):not([class*="bg-red"]):not([class*="bg-green"]):not([class*="bg-blue"]):not([class*="bg-orange"]):not([class*="bg-emerald"]):not([class*="bg-violet"]):not([class*="bg-sky"]):not([class*="bg-indigo"]):not([class*="bg-amber"]):not([class*="bg-rose"]):not([class*="bg-ink"]):not([class*="bg-black"]):not([class*="bg-\[#"]):not(button):not([role="button"]):not(a.rounded-full[class*="bg-"]) ,
-[data-theme="dark"] .edu-text-white:not([class*="edu-bg-ticket"]):not([class*="edu-bg-gold"]):not([class*="edu-bg-teal"]):not([class*="edu-bg-pink"]):not([class*="edu-bg-purple"]):not([class*="edu-bg-accent"]):not([class*="edu-bg-red"]):not([class*="edu-bg-green"]):not([class*="edu-bg-blue"]):not([class*="edu-bg-orange"]):not([class*="edu-bg-emerald"]):not([class*="edu-bg-violet"]):not([class*="edu-bg-sky"]):not([class*="edu-bg-indigo"]):not([class*="edu-bg-amber"]):not([class*="edu-bg-rose"]):not([class*="edu-bg-ink"]):not([class*="edu-bg-black"]):not([class*="edu-bg-\[#"]):not(button):not([role="button"]):not(a.edu-rounded-full[class*="edu-bg-"]) {
+[data-theme="dark"] .admin-white-text:not(.admin-accent-surface):not(button):not([role="button"]):not(a.admin-pill.admin-bg-surface) {
   color: #111827 !important;
 }
 [data-theme="dark"] [style*="color:#fff"]:not([style*="background"]):not(button):not([role="button"]),
@@ -613,7 +613,7 @@ html[data-anime-loading="summon"] .wake-loading__current,
 /* Modal tràn viền như trang mới trên mobile (prop mobileFullscreen của Modal).
    Dưới 640px: phủ kín màn hình, không bo góc, không đệm, cao đúng 100dvh.
    Từ 640px: trở lại dạng card giữa màn hình như Modal thường. */
-.edu-modal-fullscreen-overlay { align-items: stretch; padding: 0; }
+.edu-modal-fullscreen-overlay { align-items: stretch; justify-content: center; padding: 0; }
 .edu-modal-fullscreen {
   display: flex;
   flex-direction: column;

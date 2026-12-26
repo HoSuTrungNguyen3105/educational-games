@@ -70,20 +70,20 @@ function formatSetting(def, value) {
   return String(value ?? "");
 }
 
-const inputCls = "edu-w-full note-card edu-px-2-5 edu-py-1-5 edu-text-sm edu-border-ink-10 edu-focus-border-ticket edu-outline-none";
+const inputCls = "game-config-editor__field note-card";
 
 function SettingRow({ def, value, onChange }) {
   if (def.type === "toggle") {
     const on = value ?? def.default;
     return (
-      <div className="edu-py-2-5 edu-border-t edu-border-ink-10 edu-first-border-t-0 edu-flex edu-items-center edu-justify-between edu-gap-3">
+      <div className="game-config-editor__layout admin-flex-row">
         <div>
-          <span className="edu-font-display edu-text-sm edu-text-ink">{def.label}</span>
-          {def.help && <p className="edu-text-11px edu-text-8a7c63">{def.help}</p>}
+          <span className="game-config-editor__text">{def.label}</span>
+          {def.help && <p className="game-config-editor__text--2 admin-muted-text">{def.help}</p>}
         </div>
         <input
           type="checkbox"
-          className="edu-w-5 edu-h-5 edu-accent-1b998b edu-shrink-0"
+          className="game-config-editor__field--2"
           checked={!!on}
           aria-label={def.label}
           onChange={(e) => onChange(e.target.checked)}
@@ -93,15 +93,15 @@ function SettingRow({ def, value, onChange }) {
   }
   const num = typeof value === "number" ? value : def.default;
   return (
-    <div className="edu-py-2-5 edu-border-t edu-border-ink-10 edu-first-border-t-0">
-      <div className="edu-flex edu-items-baseline edu-justify-between edu-gap-3">
-        <span className="edu-font-display edu-text-sm edu-text-ink">{def.label}</span>
-        <span className="edu-font-mono edu-text-sm edu-font-bold edu-text-ticket">{formatSetting(def, num)}</span>
+    <div className="game-config-editor__panel">
+      <div className="game-config-editor__layout--2 admin-flex-row">
+        <span className="game-config-editor__text">{def.label}</span>
+        <span className="game-config-editor__text--3">{formatSetting(def, num)}</span>
       </div>
-      {def.help && <p className="edu-text-11px edu-text-8a7c63 edu-mb-1">{def.help}</p>}
+      {def.help && <p className="game-config-editor__text--4 admin-muted-text">{def.help}</p>}
       <input
         type="range"
-        className="edu-w-full edu-accent-e4572e"
+        className="game-config-editor__field--3"
         min={def.min}
         max={def.max}
         step={def.step || 1}
@@ -140,21 +140,21 @@ function EntitiesEditor({ list, table, onChange }) {
   };
 
   return (
-    <div className="note-card edu-p-3-5">
-      <div className="edu-flex edu-items-start edu-justify-between edu-gap-2 edu-mb-2">
+    <div className="game-config-editor__block note-card">
+      <div className="game-config-editor__layout--3 admin-flex-row">
         <div>
-          <h4 className="edu-font-display edu-text-sm edu-text-ink">{list.title}</h4>
-          {list.help && <p className="edu-text-11px edu-text-8a7c63">{list.help}</p>}
+          <h4 className="game-config-editor__heading">{list.title}</h4>
+          {list.help && <p className="game-config-editor__text--2 admin-muted-text">{list.help}</p>}
         </div>
-        <div className="edu-flex edu-items-center edu-gap-2 edu-shrink-0">
-          <span className={`edu-text-11px edu-font-bold edu-px-2 edu-py-0-5 edu-rounded-full ${typeof list.min === "number" && entries.length < list.min ? "edu-bg-ticket-15 edu-text-ticket" : "edu-bg-teal-15 edu-text-teal"}`}>
+        <div className="game-config-editor__layout--4 admin-flex-row">
+          <span className={`game-config-editor__text--5 admin-pill ${typeof list.min === "number" && entries.length < list.min ? "game-config-editor__text--6 admin-bg-surface admin-accent-surface" : "game-config-editor__text--7 admin-bg-surface admin-accent-surface"}`}>
             {entries.length} mục
           </span>
           {advanced.length > 0 && (
             <button
               type="button"
               onClick={() => setShowAdvanced((v) => !v)}
-              className="edu-text-11px edu-font-bold edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-ink-10 edu-text-ink-60"
+              className="game-config-editor__button admin-muted-text admin-bg-surface admin-accent-surface admin-pill"
             >
               {showAdvanced ? "− Ẩn nâng cao" : "+ Nâng cao"}
             </button>
@@ -162,13 +162,13 @@ function EntitiesEditor({ list, table, onChange }) {
         </div>
       </div>
 
-      <div className="edu-flex edu-flex-col edu-gap-2">
+      <div className="game-config-editor__layout--5 admin-flex-row">
         {entries.map(([id, item]) => (
-          <div key={id} className="edu-border edu-border-ink-10 edu-rounded-xl edu-p-2-5 edu-bg-paper2">
-            <div className="edu-flex edu-items-center edu-gap-1-5 edu-mb-2">
-              <span className="edu-text-10px edu-font-mono edu-text-8a7c63 edu-shrink-0">{list.idLabel || "id"}</span>
+          <div key={id} className="game-config-editor__panel--2 admin-panel-surface admin-bg-surface">
+            <div className="game-config-editor__layout--6 admin-flex-row">
+              <span className="game-config-editor__text--8 admin-muted-text">{list.idLabel || "id"}</span>
               <input
-                className={`${inputCls} edu-font-mono edu-text-xs`}
+                className={`${inputCls} game-config-editor__field--4`}
                 defaultValue={id}
                 aria-label={`${list.idLabel || "id"} ${id}`}
                 onBlur={(e) => { if (e.target.value !== id) { if (!rename(id, e.target.value)) e.target.value = id; } }}
@@ -176,7 +176,7 @@ function EntitiesEditor({ list, table, onChange }) {
               />
               <button
                 type="button"
-                className="edu-w-8 edu-h-8 edu-shrink-0 edu-rounded-lg edu-bg-paper edu-text-ticket edu-font-bold edu-flex edu-items-center edu-justify-center"
+                className="game-config-editor__button--2 admin-paper-surface admin-flex-row admin-bg-surface"
                 title="Xoá mục này"
                 onClick={() => {
                   const out = { ...src };
@@ -184,10 +184,10 @@ function EntitiesEditor({ list, table, onChange }) {
                   onChange(out);
                 }}
               >
-                <X className="edu-w-4 edu-h-4" />
+                <X className="game-config-editor__x" />
               </button>
             </div>
-            <div className="edu-grid edu-grid-cols-2 edu-sm-grid-cols-3 edu-gap-1-5">
+            <div className="game-config-editor__grid">
               {[...core, ...(showAdvanced ? advanced : [])].map((f) => (
                 <FieldInput key={f.key} field={f} value={item?.[f.key]} onChange={(v) => setField(id, f.key, v)} />
               ))}
@@ -196,22 +196,22 @@ function EntitiesEditor({ list, table, onChange }) {
         ))}
       </div>
 
-      <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2 edu-mt-2-5">
+      <div className="game-config-editor__layout--7 admin-flex-row">
         <input
-          className={`${inputCls} edu-max-w-160px edu-font-mono edu-text-xs`}
+          className={`${inputCls} game-config-editor__field--5`}
           value={newId}
           onChange={(e) => setNewId(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") addRow(); }}
           placeholder={list.idHint || "id mới"}
           aria-label="id mới"
         />
-        <button type="button" className="edu-text-xs edu-font-bold edu-px-3 edu-py-1-5 edu-rounded-lg edu-bg-ink edu-text-paper" onClick={addRow}>＋ Thêm</button>
+        <button type="button" className="game-config-editor__button--3 admin-ink-surface admin-bg-surface admin-accent-surface" onClick={addRow}>＋ Thêm</button>
         <button
           type="button"
-          className="edu-text-xs edu-font-bold edu-px-3 edu-py-1-5 edu-rounded-lg edu-bg-paper edu-text-ink-70"
+          className="game-config-editor__button--4 admin-muted-text admin-paper-surface admin-bg-surface"
           onClick={() => onChange(clone(list.rows || {}))}
         >
-          <RotateCcw className="edu-mr-1 edu-inline edu-h-3-5 edu-w-3-5" /> Về mẫu
+          <RotateCcw className="game-config-editor__rotate-ccw" /> Về mẫu
         </button>
       </div>
     </div>
@@ -220,22 +220,22 @@ function EntitiesEditor({ list, table, onChange }) {
 
 function FieldInput({ field, value, onChange }) {
   const label = (
-    <span className="edu-block edu-text-10px edu-font-mono edu-text-8a7c63 edu-mb-0-5">
+    <span className="game-config-editor__text--9 admin-muted-text">
       {field.label || field.key}
       {field.optional ? " ·" : ""}
     </span>
   );
   if (field.type === "toggle") {
     return (
-      <label className="edu-flex edu-items-center edu-gap-2 edu-text-xs edu-text-ink-70 edu-pt-3">
-        <input type="checkbox" className="edu-w-4 edu-h-4 edu-accent-1b998b" checked={!!value} onChange={(e) => onChange(e.target.checked)} />
+      <label className="game-config-editor__label admin-muted-text admin-flex-row">
+        <input type="checkbox" className="game-config-editor__field--6" checked={!!value} onChange={(e) => onChange(e.target.checked)} />
         {field.label || field.key}
       </label>
     );
   }
   if (field.type === "select") {
     return (
-      <label className="edu-block">
+      <label className="game-config-editor__label--2">
         {label}
         <select className={inputCls} value={value ?? ""} onChange={(e) => onChange(e.target.value)}>
           {(field.options || []).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -245,7 +245,7 @@ function FieldInput({ field, value, onChange }) {
   }
   if (field.type === "number") {
     return (
-      <label className="edu-block">
+      <label className="game-config-editor__label--2">
         {label}
         <input
           type="number"
@@ -262,7 +262,7 @@ function FieldInput({ field, value, onChange }) {
     );
   }
   return (
-    <label className={`edu-block ${field.cls === "wide" ? "edu-col-span-2 edu-sm-col-span-3" : ""}`}>
+    <label className={`game-config-editor__label--2 ${field.cls === "wide" ? "game-config-editor__label--3" : ""}`}>
       {label}
       <input className={inputCls} value={value ?? ""} onChange={(e) => onChange(e.target.value)} />
     </label>
@@ -288,16 +288,16 @@ function JsonEditor({ list, value, onChange }) {
   };
 
   return (
-    <div className="note-card edu-p-3-5">
-      <div className="edu-flex edu-items-start edu-justify-between edu-gap-2 edu-mb-2">
+    <div className="game-config-editor__block note-card">
+      <div className="game-config-editor__layout--3 admin-flex-row">
         <div>
-          <h4 className="edu-font-display edu-text-sm edu-text-ink">{list.title}</h4>
-          {list.help && <p className="edu-text-11px edu-text-8a7c63">{list.help}</p>}
+          <h4 className="game-config-editor__heading">{list.title}</h4>
+          {list.help && <p className="game-config-editor__text--2 admin-muted-text">{list.help}</p>}
         </div>
-        <div className="edu-flex edu-gap-1-5 edu-shrink-0">
+        <div className="game-config-editor__layout--8 admin-flex-row">
           <button
             type="button"
-            className="edu-text-11px edu-font-bold edu-px-2 edu-py-1 edu-rounded-lg edu-bg-paper edu-text-ink-60"
+            className="game-config-editor__button--5 admin-muted-text admin-paper-surface admin-bg-surface"
             onClick={() => {
               const def = clone(list.rows);
               setSynced(def);
@@ -306,11 +306,11 @@ function JsonEditor({ list, value, onChange }) {
               onChange(def);
             }}
           >
-            <RotateCcw className="edu-mr-1 edu-inline edu-h-3-5 edu-w-3-5" /> Về mẫu
+            <RotateCcw className="game-config-editor__rotate-ccw" /> Về mẫu
           </button>
           <button
             type="button"
-            className="edu-text-11px edu-font-bold edu-px-2 edu-py-1 edu-rounded-lg edu-bg-ink-10 edu-text-ink-60"
+            className="game-config-editor__button--6 admin-muted-text admin-bg-surface admin-accent-surface"
             onClick={() => {
               try {
                 const t = JSON.stringify(JSON.parse(text), null, 2);
@@ -337,12 +337,12 @@ function JsonEditor({ list, value, onChange }) {
           }
         }}
         spellCheck={false}
-        className="edu-w-full edu-h-64 edu-font-mono edu-text-11px note-card edu-p-2-5 edu-border-ink-10 edu-outline-none edu-resize-y"
+        className="game-config-editor__textarea note-card"
       />
       {err ? (
-        <p className="edu-text-xs edu-text-ticket edu-mt-1-cc2c9a">{err}</p>
+        <p className="game-config-editor__text--10">{err}</p>
       ) : (
-        <p className="edu-text-xs edu-text-teal edu-mt-1-cc2c9a edu-inline-flex edu-items-center edu-gap-1"><Check className="edu-w-3-5 edu-h-3-5" /> JSON hợp lệ — {Array.isArray(value) ? `${value.length} mục` : "đã cập nhật"}</p>
+        <p className="game-config-editor__text--11"><Check className="game-config-editor__check" /> JSON hợp lệ — {Array.isArray(value) ? `${value.length} mục` : "đã cập nhật"}</p>
       )}
     </div>
   );
@@ -354,24 +354,24 @@ function RowsBlock({ list, rows, defaults, min, onChange }) {
 
   return (
     <div>
-      <div className="edu-flex edu-items-start edu-justify-between edu-gap-2 edu-mb-2">
+      <div className="game-config-editor__layout--3 admin-flex-row">
         <div>
-          <h4 className="edu-font-display edu-text-sm edu-text-ink">{list.title}</h4>
-          {list.help && <p className="edu-text-11px edu-text-8a7c63">{list.help}</p>}
+          <h4 className="game-config-editor__heading">{list.title}</h4>
+          {list.help && <p className="game-config-editor__text--2 admin-muted-text">{list.help}</p>}
         </div>
-        <span className={`edu-shrink-0 edu-text-11px edu-font-bold edu-px-2 edu-py-0-5 edu-rounded-full ${short ? "edu-bg-ticket-15 edu-text-ticket" : "edu-bg-teal-15 edu-text-teal"}`}>
+        <span className={`game-config-editor__text--12 admin-pill ${short ? "game-config-editor__text--6 admin-bg-surface admin-accent-surface" : "game-config-editor__text--7 admin-bg-surface admin-accent-surface"}`}>
           {arr.length} mục{short ? ` · cần ≥ ${min}` : ""}
         </span>
       </div>
 
-      <div className="edu-flex edu-flex-col edu-gap-1-5">
+      <div className="game-config-editor__layout--9 admin-flex-row">
         {arr.map((item, i) => (
-          <div key={i} className="edu-flex edu-items-center edu-gap-1-5">
+          <div key={i} className="game-config-editor__layout--10 admin-flex-row">
             {(list.fields || [{ key: null }]).map((f, fi) => {
               const value = list.itemType === "string" ? item : item?.[f.key];
               const cls = f.type === "color"
-                ? "edu-w-11 edu-h-9 edu-p-0-5 edu-rounded-lg edu-border edu-border-ink-15 edu-bg-white edu-cursor-pointer edu-shrink-0"
-                : `${inputCls} ${f.cls === "em" ? "edu-w-14 edu-text-center edu-text-lg edu-shrink-0" : ""} ${f.cls === "ltr" ? "edu-w-14 edu-text-center edu-font-bold edu-uppercase edu-shrink-0" : ""}`;
+                ? "game-config-editor__cls admin-bg-surface"
+                : `${inputCls} ${f.cls === "em" ? "game-config-editor__cls--2" : ""} ${f.cls === "ltr" ? "game-config-editor__cls--3" : ""}`;
               return (
                 <input
                   key={f.key || fi}
@@ -391,38 +391,38 @@ function RowsBlock({ list, rows, defaults, min, onChange }) {
             })}
             <button
               type="button"
-              className="edu-w-8 edu-h-8 edu-shrink-0 edu-rounded-lg edu-bg-paper edu-text-ink-50 edu-hover-text-ticket edu-flex edu-items-center edu-justify-center"
+              className="game-config-editor__button--7 admin-muted-text admin-paper-surface admin-flex-row admin-bg-surface"
               title="Nhân bản dòng này"
               onClick={() => onChange([...arr.slice(0, i + 1), clone(item), ...arr.slice(i + 1)])}
             >
-              <Copy className="edu-w-4 edu-h-4" />
+              <Copy className="game-config-editor__copy" />
             </button>
             <button
               type="button"
-              className="edu-w-8 edu-h-8 edu-shrink-0 edu-rounded-lg edu-bg-ticket-10 edu-text-ticket edu-font-bold edu-flex edu-items-center edu-justify-center"
+              className="game-config-editor__button--8 admin-flex-row admin-bg-surface admin-accent-surface"
               title="Xoá dòng này"
               onClick={() => onChange(arr.filter((_, idx) => idx !== i))}
             >
-              <X className="edu-w-4 edu-h-4" />
+              <X className="game-config-editor__x" />
             </button>
           </div>
         ))}
       </div>
 
-      <div className="edu-flex edu-flex-wrap edu-gap-2 edu-mt-2-5">
+      <div className="game-config-editor__layout--11 admin-flex-row">
         <button
           type="button"
-          className="edu-text-xs edu-font-bold edu-px-3 edu-py-1-5 edu-rounded-lg edu-bg-ink edu-text-paper edu-hover-bg-ink2"
+          className="game-config-editor__button--9 admin-ink-surface admin-bg-surface admin-accent-surface"
           onClick={() => onChange([...arr, list.itemType === "string" ? (list.newItem ?? "") : clone(list.newItem || {})])}
         >
           ＋ Thêm
         </button>
         <button
           type="button"
-          className="edu-text-xs edu-font-bold edu-px-3 edu-py-1-5 edu-rounded-lg edu-bg-paper edu-text-ink-70 edu-hover-text-ticket"
+          className="game-config-editor__button--10 admin-muted-text admin-paper-surface admin-bg-surface"
           onClick={() => onChange(clone(Array.isArray(defaults) ? defaults : []))}
         >
-          <RotateCcw className="edu-mr-1 edu-inline edu-h-3-5 edu-w-3-5" /> Về mẫu
+          <RotateCcw className="game-config-editor__rotate-ccw" /> Về mẫu
         </button>
       </div>
     </div>
@@ -441,16 +441,16 @@ function ListEditor({ list, value, onChange }) {
   if (list.kind === "grouped") {
     const grouped = value && typeof value === "object" && !Array.isArray(value) ? value : {};
     return (
-      <div className="note-card edu-p-3-5">
-        <div className="edu-mb-3">
-          <h4 className="edu-font-display edu-text-sm edu-text-ink">{list.title}</h4>
-          {list.help && <p className="edu-text-11px edu-text-8a7c63">{list.help}</p>}
+      <div className="game-config-editor__block note-card">
+        <div className="game-config-editor__block--2">
+          <h4 className="game-config-editor__heading">{list.title}</h4>
+          {list.help && <p className="game-config-editor__text--2 admin-muted-text">{list.help}</p>}
         </div>
-        <div className="edu-flex edu-flex-col edu-gap-3">
+        <div className="game-config-editor__layout--12 admin-flex-row">
           {(list.groups || []).map((g) => (
-            <details key={g.key} className="note-card edu-p-3" open={!!g.open}>
-              <summary className="edu-cursor-pointer edu-font-display edu-text-sm edu-text-ink">{g.title}</summary>
-              <div className="edu-mt-2-5">
+            <details key={g.key} className="game-config-editor__block--3 note-card" open={!!g.open}>
+              <summary className="game-config-editor__text--13">{g.title}</summary>
+              <div className="game-config-editor__block--4">
                 <RowsBlock
                   list={list}
                   rows={grouped[g.key]}
@@ -467,7 +467,7 @@ function ListEditor({ list, value, onChange }) {
   }
 
   return (
-    <div className="note-card edu-p-3-5">
+    <div className="game-config-editor__block note-card">
       <RowsBlock
         list={list}
         rows={value}
@@ -667,31 +667,31 @@ export default function GameConfigEditor({ showToast }) {
   }, [postPreviewInit]);
 
   if (status.loading) {
-    return <div className="edu-p-12 edu-flex edu-items-center edu-justify-center"><Loader label="Đang tải danh sách trò chơi..." /></div>;
+    return <div className="game-config-editor__layout--13 admin-flex-row"><Loader label="Đang tải danh sách trò chơi..." /></div>;
   }
 
   if (status.error) {
     return (
-      <div className="edu-p-6 edu-flex edu-flex-col edu-gap-3">
+      <div className="game-config-editor__layout--14 admin-flex-row">
         <ManagementHeader title="Cấu hình game" subtitle="Dữ liệu riêng cho từng trò chơi" />
         <EmptyState
           icon={<TriangleAlert />}
           title={status.error}
-          action={<button type="button" className="edu-text-sm edu-font-bold edu-text-ticket" onClick={() => loadGames(editorGameId)}>Thử lại</button>}
+          action={<button type="button" className="game-config-editor__empty-state" onClick={() => loadGames(editorGameId)}>Thử lại</button>}
         />
       </div>
     );
   }
 
   return (
-    <div className="edu-flex edu-flex-col edu-gap-3">
+    <div className="game-config-editor__layout--12 admin-flex-row">
       <ManagementHeader title="Cấu hình game" subtitle={`Mỗi trò chơi có chuỗi JSON riêng (schema v${SCHEMA_VERSION}) — sửa game này không ảnh hưởng game khác.`} />
 
-      <div className="note-card edu-p-3 edu-flex edu-flex-wrap edu-items-center edu-gap-2">
-        <label className="edu-text-xs edu-font-bold edu-text-ink-60" htmlFor="cfg-game">Trò chơi</label>
+      <div className="game-config-editor__layout--15 admin-flex-row note-card">
+        <label className="game-config-editor__label--4 admin-muted-text" htmlFor="cfg-game">Trò chơi</label>
         <select
           id="cfg-game"
-          className={`${inputCls} edu-flex-1 edu-min-w-220px`}
+          className={`${inputCls} game-config-editor__select admin-flex-grow`}
           value={editor.gameId || ""}
           onChange={(e) => {
             const g = games.find((x) => x._id === e.target.value);
@@ -709,12 +709,12 @@ export default function GameConfigEditor({ showToast }) {
           ))}
         </select>
 
-        {configBusy && <span className="edu-text-11px edu-font-mono edu-text-8a7c63">⏳ Đang tải cấu hình…</span>}
+        {configBusy && <span className="game-config-editor__text--14 admin-muted-text">⏳ Đang tải cấu hình…</span>}
 
-        <label className="edu-text-xs edu-font-bold edu-text-ink-60" htmlFor="cfg-key">Loại game</label>
+        <label className="game-config-editor__label--4 admin-muted-text" htmlFor="cfg-key">Loại game</label>
         <select
           id="cfg-key"
-          className={`${inputCls} edu-min-w-170px`}
+          className={`${inputCls} game-config-editor__select--2`}
           value={editor.key || ""}
           disabled={configBusy}
           onChange={(e) => assignKey(e.target.value)}
@@ -727,7 +727,7 @@ export default function GameConfigEditor({ showToast }) {
           type="button"
           disabled={!game || !editor.key || saving || !editor.dirty || configBusy}
           onClick={save}
-          className="edu-inline-flex edu-items-center edu-gap-1-5 edu-text-sm edu-font-bold edu-px-3-5 edu-py-2 edu-rounded-xl edu-bg-teal edu-text-white edu-disabled-opacity-35"
+          className="game-config-editor__button--11 admin-white-text admin-bg-surface admin-accent-surface"
         >
           <Save size={15} /> {saving ? "Đang lưu..." : "Lưu"}
         </button>
@@ -735,7 +735,7 @@ export default function GameConfigEditor({ showToast }) {
           type="button"
           disabled={!editor.key}
           onClick={resetValues}
-          className="edu-inline-flex edu-items-center edu-gap-1-5 edu-text-sm edu-font-bold edu-px-3 edu-py-2 edu-rounded-xl edu-bg-paper edu-text-ink-70 edu-disabled-opacity-35"
+          className="game-config-editor__button--12 admin-muted-text admin-paper-surface admin-bg-surface"
         >
           <RotateCcw size={15} /> Mặc định
         </button>
@@ -743,14 +743,14 @@ export default function GameConfigEditor({ showToast }) {
           type="button"
           disabled={previewBusy}
           onClick={() => (previewHtml ? setPreviewHtml(null) : openPreview())}
-          className="edu-inline-flex edu-items-center edu-gap-1-5 edu-text-sm edu-font-bold edu-px-3 edu-py-2 edu-rounded-xl edu-bg-ink edu-text-paper edu-disabled-opacity-35"
+          className="game-config-editor__button--13 admin-ink-surface admin-bg-surface admin-accent-surface"
         >
           {previewHtml ? <EyeOff size={15} /> : <Eye size={15} />} {previewBusy ? "Đang tải..." : previewHtml ? "Ẩn xem thử" : "Xem thử"}
         </button>
         <button
           type="button"
           onClick={() => loadGames(editorGameId)}
-          className="edu-w-9 edu-h-9 edu-rounded-xl edu-bg-paper edu-text-ink-70 edu-inline-flex edu-items-center edu-justify-center"
+          className="game-config-editor__button--14 admin-muted-text admin-paper-surface admin-bg-surface"
           title="Tải lại danh sách"
         >
           <RefreshCw size={15} />
@@ -760,23 +760,23 @@ export default function GameConfigEditor({ showToast }) {
       {!game && <EmptyState icon={<Gamepad2 />} title="Chưa có trò chơi nào" subtitle="Tạo trò chơi ở mục “Trò chơi” trước khi chỉnh cấu hình." />}
 
       {game && !def && (
-        <div className="note-card edu-p-4 edu-text-sm edu-text-ink-70">
+        <div className="game-config-editor__text--15 admin-muted-text note-card">
           Game này chưa gán loại cấu hình. Chọn “Loại game” ở thanh trên để tạo chuỗi JSON riêng cho game.
         </div>
       )}
 
       {game && def && (
-        <div className="edu-grid edu-grid-cols-1 edu-xl-grid-cols-minmax-0-1fr-400px edu-gap-3 edu-items-start">
-          <div className="edu-flex edu-flex-col edu-gap-3">
-            <div className="edu-rounded-2xl edu-p-4 edu-text-white" style={{ background: "linear-gradient(135deg,#6C3BF5,#8B5CF6)" }}>
-              <div className="edu-flex edu-items-center edu-gap-3">
-                <span className="edu-text-4xl edu-leading-none">{def.icon}</span>
+        <div className="game-config-editor__grid--2">
+          <div className="game-config-editor__layout--12 admin-flex-row">
+            <div className="game-config-editor__panel--3 admin-white-text" style={{ background: "linear-gradient(135deg,#6C3BF5,#8B5CF6)" }}>
+              <div className="game-config-editor__layout--16 admin-flex-row">
+                <span className="game-config-editor__text--16">{def.icon}</span>
                 <div>
-                  <h2 className="edu-font-display edu-text-lg edu-leading-tight">{def.name}</h2>
-                  <p className="edu-text-xs edu-opacity-90">{def.desc}</p>
+                  <h2 className="game-config-editor__section-title">{def.name}</h2>
+                  <p className="game-config-editor__text--17">{def.desc}</p>
                 </div>
               </div>
-              <div className="edu-mt-3 edu-flex edu-flex-wrap edu-gap-x-4 edu-gap-y-1 edu-text-11px edu-opacity-90 edu-font-mono">
+              <div className="game-config-editor__layout--17 admin-flex-row">
                 <span>game: {game.name}</span>
                 <span>mã: {game.code || "—"}</span>
                 <span>template: {game.templateId || "—"}</span>
@@ -785,8 +785,8 @@ export default function GameConfigEditor({ showToast }) {
             </div>
 
             {(def.settings || []).length > 0 && (
-              <div className="note-card edu-p-3-5">
-                <h3 className="edu-font-display edu-text-sm edu-text-ink edu-mb-1">Luật chơi</h3>
+              <div className="game-config-editor__block note-card">
+                <h3 className="game-config-editor__subsection-title">Luật chơi</h3>
                 {(def.settings || []).map((s) => (
                   <SettingRow key={s.key} def={s} value={editor.values[s.key]} onChange={(v) => changeValue(s.key, v)} />
                 ))}
@@ -803,12 +803,12 @@ export default function GameConfigEditor({ showToast }) {
             ))}
 
             {issues.length > 0 && (
-              <div className="note-card edu-p-3-5">
-                <h3 className="edu-font-display edu-text-sm edu-text-ink edu-mb-2">Kiểm tra dữ liệu</h3>
-                <ul className="edu-flex edu-flex-col edu-gap-1 edu-text-xs">
+              <div className="game-config-editor__block note-card">
+                <h3 className="game-config-editor__subsection-title--2">Kiểm tra dữ liệu</h3>
+                <ul className="game-config-editor__list admin-flex-row">
                   {issues.slice(0, 40).map((i, idx) => (
-                    <li key={idx} className={`edu-inline-flex edu-items-start edu-gap-1 ${i.level === "error" ? "edu-text-ticket" : "edu-text-b8791a"}`}>
-                      {i.level === "error" ? <X className="edu-w-3-5 edu-h-3-5 edu-shrink-0 edu-mt-0-5-f8e47d" /> : <span className="edu-font-bold">!</span>} {i.message}
+                    <li key={idx} className={`game-config-editor__list-item ${i.level === "error" ? "game-config-editor__list-item--2" : "game-config-editor__list-item--3"}`}>
+                      {i.level === "error" ? <X className="game-config-editor__x--2" /> : <span className="game-config-editor__text--18">!</span>} {i.message}
                     </li>
                   ))}
                 </ul>
@@ -816,14 +816,14 @@ export default function GameConfigEditor({ showToast }) {
             )}
           </div>
 
-          <div className="edu-flex edu-flex-col edu-gap-3">
+          <div className="game-config-editor__layout--12 admin-flex-row">
             {previewHtml && (
-              <div className="note-card edu-overflow-hidden">
-                <div className="edu-flex edu-items-center edu-justify-between edu-gap-2 edu-px-3 edu-py-2 edu-border-b edu-border-ink-10">
-                  <span className="edu-font-display edu-text-sm edu-text-ink edu-inline-flex edu-items-center edu-gap-1-5">
+              <div className="game-config-editor__block--5 note-card">
+                <div className="game-config-editor__layout--18 admin-flex-row">
+                  <span className="game-config-editor__text--19">
                     <IconPlay size={14} /> Xem thử
                   </span>
-                  <button type="button" onClick={postPreviewInit} className="edu-text-11px edu-font-bold edu-text-ink-60 edu-hover-text-ticket">
+                  <button type="button" onClick={postPreviewInit} className="game-config-editor__button--15 admin-muted-text">
                     Khởi động lại
                   </button>
                 </div>
@@ -833,28 +833,28 @@ export default function GameConfigEditor({ showToast }) {
                   srcDoc={previewHtml}
                   sandbox="allow-scripts"
                   onLoad={postPreviewInit}
-                  className="edu-w-full edu-h-460px edu-border-0 edu-bg-paper"
+                  className="game-config-editor__panel--4 admin-paper-surface admin-bg-surface"
                 />
               </div>
             )}
 
-            <div className="note-card edu-p-3">
-              <div className="edu-flex edu-items-center edu-justify-between edu-gap-2 edu-mb-2">
+            <div className="game-config-editor__block--3 note-card">
+              <div className="game-config-editor__layout--19 admin-flex-row">
                 <button
                   type="button"
-                  className="edu-font-display edu-text-sm edu-text-ink edu-inline-flex edu-items-center edu-gap-1-5"
+                  className="game-config-editor__button--16"
                   onClick={() => setShowJson((v) => !v)}
                 >
                   {showJson ? <EyeOff size={14} /> : <Eye size={14} />} JSON của game
                 </button>
-                <div className="edu-flex edu-gap-1-5">
-                  <button type="button" onClick={copyJson} className="edu-w-8 edu-h-8 edu-rounded-lg edu-bg-paper edu-text-ink-60 edu-inline-flex edu-items-center edu-justify-center" title="Sao chép">
+                <div className="game-config-editor__layout--20 admin-flex-row">
+                  <button type="button" onClick={copyJson} className="game-config-editor__button--17 admin-muted-text admin-paper-surface admin-bg-surface" title="Sao chép">
                     <Copy size={14} />
                   </button>
-                  <button type="button" onClick={downloadJson} className="edu-w-8 edu-h-8 edu-rounded-lg edu-bg-paper edu-text-ink-60 edu-inline-flex edu-items-center edu-justify-center" title="Tải file">
+                  <button type="button" onClick={downloadJson} className="game-config-editor__button--17 admin-muted-text admin-paper-surface admin-bg-surface" title="Tải file">
                     <IconDownload size={14} />
                   </button>
-                  <button type="button" onClick={() => fileRef.current?.click()} className="edu-w-8 edu-h-8 edu-rounded-lg edu-bg-paper edu-text-ink-60 edu-inline-flex edu-items-center edu-justify-center" title="Nhập từ file">
+                  <button type="button" onClick={() => fileRef.current?.click()} className="game-config-editor__button--17 admin-muted-text admin-paper-surface admin-bg-surface" title="Nhập từ file">
                     <IconUpload size={14} />
                   </button>
                 </div>
@@ -863,7 +863,7 @@ export default function GameConfigEditor({ showToast }) {
                 <textarea
                   readOnly
                   value={payload ? JSON.stringify(payload, null, 2) : ""}
-                  className="edu-w-full edu-h-64 edu-font-mono edu-text-11px note-card edu-p-2-5 edu-border-ink-10 edu-outline-none edu-resize-y"
+                  className="game-config-editor__textarea note-card"
                 />
               )}
             </div>
@@ -872,7 +872,7 @@ export default function GameConfigEditor({ showToast }) {
               ref={fileRef}
               type="file"
               accept=".json,.txt,.js"
-              className="edu-hidden"
+              className="game-config-editor__field--7"
               onChange={(e) => {
                 const f = e.target.files?.[0];
                 if (!f) return;

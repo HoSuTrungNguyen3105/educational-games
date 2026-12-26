@@ -11,7 +11,7 @@ import { EnterCodeModal } from "../../components/EnterCodeModal.jsx";
 import { Loader, EmptyState, ErrorState, PrimaryButton, ConfirmModal, Modal } from "../../components/ui";
 import { useConfirm } from "../../hooks/useConfirm.js";
 import { navigate } from "../../lib/router.js";
-import { gradeForAgeCode } from "../../lib/ageCodes.js";
+import { childClassLabel } from "./parent/childClassLabel.js";
 import { usernameError, USERNAME_HINT, normalizeUsername } from "../../lib/username.js";
 import { OFFLINE_GAME_MANIFEST } from "../../games/offline/games-src/manifest.js";
 import { hasUserPermission } from "../../config/roles.js";
@@ -35,41 +35,32 @@ import { formatNumberVN, formatDateTimeVN } from "../../lib/formatVi.js";
 // - Học sinh → tạo/xem MÃ LIÊN KẾT 6 số của mình + xem/gỡ phụ huynh đã liên
 //   kết. Giáo viên/admin tạo mã hộ qua API (POST /api/parents/link-code).
 
-/** Nhãn khối lớp từ ageCode (Lớp 2) + lớp học cụ thể nếu có. */
-function childClassLabel(child) {
-  const grade = gradeForAgeCode(child?.ageCode);
-  const parts = [];
-  if (grade) parts.push(`Lớp ${grade}`);
-  if (child?.className) parts.push(`lớp ${child.className}`);
-  else if (grade) parts.push("chưa xếp lớp học cụ thể");
-  return parts.join(" · ");
-}
 
-const cardCls = "edu-bg-white edu-rounded-3xl edu-border edu-border-dce6f5 edu-shadow-0-3px-0-dce6f5";
-const inputCls = "edu-w-full edu-px-4 edu-py-3 edu-rounded-2xl edu-border-2 edu-border-dce6f5 edu-bg-f7faff edu-text-15px edu-text-17325c edu-outline-none edu-focus-bg-white edu-focus-border-2563eb edu-focus-ring-4 edu-focus-ring-dbeafe edu-transition";
-const btnPrimary = "edu-flex edu-items-center edu-justify-center edu-gap-1-5 edu-px-5 edu-py-3 edu-bg-2563eb edu-text-white edu-text-sm edu-font-bold edu-rounded-2xl edu-shadow-0-3px-0-1a46ad edu-hover-bg-1d55d6 edu-transition edu-active-scale-0-97 edu-disabled-opacity-60 edu-focus-visible-outline-none edu-focus-visible-ring-4 edu-focus-visible-ring-ffc53d-60";
-const btnGhostSm = "edu-flex edu-items-center edu-gap-1-5 edu-px-3-5 edu-py-2 edu-bg-white edu-border-2 edu-border-dce6f5 edu-text-17325c edu-text-xs edu-font-bold edu-rounded-xl edu-hover-border-9db8e8 edu-shrink-0 edu-transition edu-active-scale-0-97 edu-disabled-opacity-60 edu-focus-visible-outline-none edu-focus-visible-ring-4 edu-focus-visible-ring-ffc53d-60";
-const btnPrimarySm = "edu-flex edu-items-center edu-gap-1-5 edu-px-3-5 edu-py-2 edu-bg-2563eb edu-text-white edu-text-xs edu-font-bold edu-rounded-xl edu-hover-bg-1d55d6 edu-shrink-0 edu-transition edu-active-scale-0-97 edu-disabled-opacity-60 edu-focus-visible-outline-none edu-focus-visible-ring-4 edu-focus-visible-ring-ffc53d-60";
+const cardCls = "parent__card--2 admin-flat-shadow admin-bg-surface";
+const inputCls = "parent__field--3 admin-outline-button admin-bg-surface";
+const btnPrimary = "parent__btn-primary admin-flat-shadow admin-flex-row admin-white-text admin-bg-surface";
+const btnGhostSm = "parent__btn-ghost-sm admin-outline-button admin-flex-row admin-bg-surface";
+const btnPrimarySm = "parent__btn-primary-sm admin-flex-row admin-white-text admin-bg-surface";
 
 function fmtDate(value) {
   return formatDateTimeVN(value, "");
 }
 
 const STAT_TONES = {
-  amber: "edu-bg-fef3c7 edu-text-d97706",
-  violet: "edu-bg-ede9fe edu-text-7c3aed",
-  blue: "edu-bg-dbeafe edu-text-2563eb",
-  green: "edu-bg-d1fae5 edu-text-059669",
-  rose: "edu-bg-ffe4e6 edu-text-e11d48",
+  amber: "parent__amber admin-bg-surface",
+  violet: "parent__violet admin-bg-surface",
+  blue: "parent__blue admin-bg-surface",
+  green: "parent__green admin-bg-surface",
+  rose: "parent__rose admin-bg-surface",
 };
 
 function StatCard({ icon, label, value, tone = "blue" }) {
   return (
-    <div className={`${cardCls} edu-p-4 edu-flex edu-items-center edu-gap-3`}>
-      <span className={`edu-w-11 edu-h-11 edu-rounded-2xl edu-flex edu-items-center edu-justify-center edu-shrink-0 ${STAT_TONES[tone]}`}>{icon}</span>
-      <div className="edu-min-w-0-179d12">
-        <p className="edu-font-display edu-text-2xl edu-text-17325c edu-leading-none edu-tabular-nums">{value}</p>
-        <p className="edu-text-5b6b86 edu-text-xs edu-font-semibold edu-mt-1-cc2c9a edu-leading-tight">{label}</p>
+    <div className={`${cardCls} parent__layout--9 admin-flex-row`}>
+      <span className={`parent__text--22 admin-flex-row ${STAT_TONES[tone]}`}>{icon}</span>
+      <div className="parent__block--6 admin-min-width-zero">
+        <p className="parent__text--23">{value}</p>
+        <p className="parent__text--24">{label}</p>
       </div>
     </div>
   );
@@ -77,9 +68,9 @@ function StatCard({ icon, label, value, tone = "blue" }) {
 
 function SectionTitle({ icon, children, sub }) {
   return (
-    <div className="edu-mt-10 edu-mb-4">
-      <h2 className="edu-flex edu-items-center edu-gap-2-5 edu-font-display edu-text-xl edu-md-text-2xl edu-text-17325c"><span className="edu-w-9 edu-h-9 edu-rounded-xl edu-bg-e5eeff edu-flex edu-items-center edu-justify-center edu-shrink-0">{icon}</span> {children}</h2>
-      {sub && <p className="edu-text-sm edu-text-5b6b86 edu-mt-1-5 edu-max-w-2xl">{sub}</p>}
+    <div className="parent__block--7">
+      <h2 className="parent__section-title--3 admin-flex-row"><span className="parent__badge--4 admin-flex-row admin-bg-surface">{icon}</span> {children}</h2>
+      {sub && <p className="parent__text--25">{sub}</p>}
     </div>
   );
 }
@@ -138,38 +129,38 @@ function ParentRegister({ onLogin, showToast }) {
   }
 
   const features = [
-    { icon: <BarChart3 className="edu-w-5 edu-h-5" />, tone: "edu-bg-ffc53d edu-text-17325c", title: "Báo cáo học tập của con", desc: "Xem con đã chơi game nào, đúng bao nhiêu câu, tiến bộ ra sao — cập nhật theo thời gian thực." },
-    { icon: <ShieldCheck className="edu-w-5 edu-h-5" />, tone: "edu-bg-ffc53d edu-text-17325c", title: "An toàn cho bé", desc: "Duyệt lời mời kết bạn của con, xem danh sách con đã chặn, đặt lại mật khẩu khi con quên." },
-    { icon: <Gamepad2 className="edu-w-5 edu-h-5" />, tone: "edu-bg-ffc53d edu-text-17325c", title: "Chơi cùng khi bé mời", desc: "Phụ huynh chỉ xem giới thiệu trò chơi. Khi bé đưa mã game, bố/mẹ nhập mã là vào chơi cùng bé ngay." },
+    { icon: <BarChart3 className="parent__bar-chart3" />, tone: "parent__tone admin-bg-surface", title: "Báo cáo học tập của con", desc: "Xem con đã chơi game nào, đúng bao nhiêu câu, tiến bộ ra sao — cập nhật theo thời gian thực." },
+    { icon: <ShieldCheck className="parent__shield-check" />, tone: "parent__tone admin-bg-surface", title: "An toàn cho bé", desc: "Duyệt lời mời kết bạn của con, xem danh sách con đã chặn, đặt lại mật khẩu khi con quên." },
+    { icon: <Gamepad2 className="parent__gamepad2" />, tone: "parent__tone admin-bg-surface", title: "Chơi cùng khi bé mời", desc: "Phụ huynh chỉ xem giới thiệu trò chơi. Khi bé đưa mã game, bố/mẹ nhập mã là vào chơi cùng bé ngay." },
   ];
 
   return (
-    <div className="edu-max-w-5xl edu-mx-auto edu-px-4 edu-py-6 edu-w-full">
+    <div className="parent__block--8">
       <button
         type="button"
         onClick={() => navigate("/")}
-        className="edu-mb-4 edu-inline-flex edu-items-center edu-gap-2 edu-px-4 edu-py-2-5 edu-bg-white edu-border edu-border-slate-200 edu-text-17325c edu-text-sm edu-font-bold edu-rounded-full edu-shadow-sm edu-hover-bg-slate-50 edu-transition-colors"
+        className="parent__button--9 admin-flat-shadow admin-bg-surface admin-pill"
       >
-        <ArrowLeft className="edu-w-4 edu-h-4" /> Quay về trang chủ học sinh
+        <ArrowLeft className="parent__arrow-left" /> Quay về trang chủ học sinh
       </button>
-      <div className="edu-grid edu-lg-grid-cols-1-05fr-1fr edu-gap-5 edu-items-stretch">
-        <div className="edu-hidden edu-lg-block edu-relative edu-overflow-hidden edu-rounded-32px edu-bg-17325c edu-bg-radial-gradient-rgba-255-255-255-0-13-1-5px-transparent-1-5px edu-background-size-20px-20px edu-text-white edu-p-6 edu-md-p-8">
-          <div className="edu-absolute edu-top-12 edu-right-12 edu-w-44 edu-h-44 edu-rounded-full edu-bg-ffc53d" />
+      <div className="parent__grid--4">
+        <div className="parent__panel--3 admin-relative admin-white-text admin-bg-surface">
+          <div className="parent__panel--4 admin-bg-surface admin-pill" />
           
-          <div className="edu-relative">
-            <h1 className="edu-font-display edu-text-3xl edu-md-text-4xl edu-leading-tight edu-mt-4">
+          <div className="parent__block--9 admin-relative">
+            <h1 className="parent__title">
               Đồng hành cùng con học vui mỗi ngày
             </h1>
-            <p className="edu-text-white-85 edu-text-15px edu-leading-relaxed edu-mt-2-5 edu-max-w-md">
+            <p className="parent__text--26">
               Tạo tài khoản phụ huynh và nhập <b>mã liên kết</b> mà con đưa để theo dõi việc học của con trên EduPlay.
             </p>
-            <div className="edu-space-y-4 edu-mt-6">
+            <div className="parent__block--10">
               {features.map((f) => (
-                <div key={f.title} className="edu-flex edu-gap-3">
-                  <span className={`edu-w-10 edu-h-10 edu-rounded-2xl ${f.tone} edu-flex edu-items-center edu-justify-center edu-shrink-0`}>{f.icon}</span>
+                <div key={f.title} className="parent__layout--10 admin-flex-row">
+                  <span className={`parent__text--27 ${f.tone} parent__text--28 admin-flex-row`}>{f.icon}</span>
                   <div>
-                    <p className="edu-font-bold edu-text-15px">{f.title}</p>
-                    <p className="edu-text-white-80 edu-text-sm edu-leading-relaxed">{f.desc}</p>
+                    <p className="parent__text--29">{f.title}</p>
+                    <p className="parent__text--30">{f.desc}</p>
                   </div>
                 </div>
               ))}
@@ -177,8 +168,8 @@ function ParentRegister({ onLogin, showToast }) {
           </div>
         </div>
 
-        <div className={`${cardCls} edu-p-5 edu-md-p-6 edu-self-start edu-w-full`}>
-          <div className="edu-grid edu-grid-cols-2 edu-gap-1 edu-p-1 edu-rounded-2xl edu-bg-slate-100 edu-mb-4" role="tablist" aria-label="Đăng nhập hoặc đăng ký phụ huynh">
+        <div className={`${cardCls} parent__block--11`}>
+          <div className="parent__grid--5 admin-bg-surface" role="tablist" aria-label="Đăng nhập hoặc đăng ký phụ huynh">
             {[
               { key: "login", label: "Đăng nhập" },
               { key: "register", label: "Đăng ký" },
@@ -189,42 +180,42 @@ function ParentRegister({ onLogin, showToast }) {
                 role="tab"
                 aria-selected={tab === key}
                 onClick={() => { setTab(key); setError(""); }}
-                className={`edu-py-2 edu-rounded-xl edu-text-sm edu-font-bold edu-transition ${tab === key ? "edu-bg-white edu-text-17325c edu-shadow" : "edu-text-5b6b86"}`}
+                className={`parent__button--10 ${tab === key ? "parent__button--11 admin-flat-shadow admin-bg-surface" : "parent__button--12"}`}
               >
                 {label}
               </button>
             ))}
           </div>
           {tab === "login" ? (
-            <form onSubmit={submitLogin} className="edu-space-y-3">
-              <h2 className="edu-font-display edu-text-xl edu-text-17325c">Đăng nhập phụ huynh</h2>
+            <form onSubmit={submitLogin} className="parent__form--2">
+              <h2 className="parent__section-title--4">Đăng nhập phụ huynh</h2>
               <input value={form.username} onChange={set("username")} placeholder="Tên đăng nhập" className={inputCls} required autoComplete="username" />
               <input value={form.password} onChange={set("password")} placeholder="Mật khẩu" type="password" className={inputCls} required autoComplete="current-password" />
-              {error && <p className="edu-px-3 edu-py-2 edu-rounded-xl edu-bg-red-50 edu-border edu-border-red-200 edu-text-red-600 edu-text-xs edu-font-semibold">{error}</p>}
-              <button type="submit" disabled={busy} className={`${btnPrimary} edu-w-full`}>
+              {error && <p className="parent__badge--5 admin-border-danger admin-bg-surface admin-accent-surface">{error}</p>}
+              <button type="submit" disabled={busy} className={`${btnPrimary} parent__button--13`}>
                 {busy ? "Đang đăng nhập..." : "Đăng nhập"}
               </button>
-              <div className="edu-text-center"><ForgotPasswordLink identifier={form.username} /></div>
-              <p className="edu-text-center edu-text-sm edu-text-5b6b86">
+              <div className="parent__text--31"><ForgotPasswordLink identifier={form.username} /></div>
+              <p className="parent__text--32">
                 Chưa có tài khoản?{" "}
-                <button type="button" onClick={() => { setTab("register"); setError(""); }} className="edu-font-semibold edu-text-2563eb">Đăng ký ngay</button>
+                <button type="button" onClick={() => { setTab("register"); setError(""); }} className="parent__button--14">Đăng ký ngay</button>
               </p>
             </form>
           ) : (
-            <form onSubmit={submit} className="edu-space-y-3">
-              <h2 className="edu-font-display edu-text-xl edu-text-17325c">Đăng ký tài khoản phụ huynh</h2>
+            <form onSubmit={submit} className="parent__form--2">
+              <h2 className="parent__section-title--4">Đăng ký tài khoản phụ huynh</h2>
               <input value={form.name} onChange={set("name")} placeholder="Họ tên phụ huynh" className={inputCls} required />
               <input value={form.phone} onChange={set("phone")} placeholder="Số điện thoại / Zalo (không bắt buộc)" type="tel" className={inputCls} autoComplete="tel" />
               <input value={form.username} onChange={set("username")} placeholder={`Tên đăng nhập (${USERNAME_HINT})`} className={inputCls} required autoComplete="username" autoCapitalize="none" spellCheck={false} />
               <input value={form.password} onChange={set("password")} placeholder="Mật khẩu (ít nhất 10 ký tự, gồm chữ và số)" type="password" className={inputCls} required autoComplete="new-password" />
               <input value={form.linkCode} onChange={set("linkCode")} placeholder="Mã liên kết của con (6 số, không bắt buộc)" inputMode="numeric" maxLength={6} className={inputCls} />
-              {error && <p className="edu-px-3 edu-py-2 edu-rounded-xl edu-bg-red-50 edu-border edu-border-red-200 edu-text-red-600 edu-text-xs edu-font-semibold">{error}</p>}
-              <button type="submit" disabled={busy} className={`${btnPrimary} edu-w-full`}>
+              {error && <p className="parent__badge--5 admin-border-danger admin-bg-surface admin-accent-surface">{error}</p>}
+              <button type="submit" disabled={busy} className={`${btnPrimary} parent__button--13`}>
                 {busy ? "Đang đăng ký..." : "Đăng ký tài khoản phụ huynh"}
               </button>
-              <p className="edu-text-center edu-text-sm edu-text-5b6b86">
+              <p className="parent__text--32">
                 Đã có tài khoản?{" "}
-                <button type="button" onClick={() => { setTab("login"); setError(""); }} className="edu-font-semibold edu-text-2563eb">Đăng nhập</button>
+                <button type="button" onClick={() => { setTab("login"); setError(""); }} className="parent__button--14">Đăng nhập</button>
               </p>
             </form>
           )}
@@ -290,32 +281,32 @@ export function ChildReport({ report, onBack, showToast }) {
 
   return (
     <div>
-      <button onClick={onBack} className="edu-flex edu-items-center edu-gap-1-5 edu-text-sm edu-font-semibold edu-text-2563eb edu-mb-4">
-        <ArrowLeft className="edu-w-4 edu-h-4" /> Danh sách con
+      <button onClick={onBack} className="parent__button--15 admin-flex-row">
+        <ArrowLeft className="parent__arrow-left" /> Danh sách con
       </button>
 
-      <div className={`${cardCls} edu-p-5 edu-flex edu-flex-wrap edu-items-center edu-gap-4`}>
-        <div className="edu-w-14 edu-h-14 edu-rounded-full edu-bg-ffc53d edu-text-17325c edu-ring-4 edu-ring-fff1cc edu-flex edu-items-center edu-justify-center edu-font-display edu-text-2xl edu-shrink-0">
+      <div className={`${cardCls} parent__layout--11 admin-flex-row`}>
+        <div className="parent__layout--12 admin-flex-row admin-bg-surface admin-pill">
           {(s.name || "?").charAt(0).toUpperCase()}
         </div>
-        <div className="edu-flex-1 edu-min-w-180px">
-          <h1 className="edu-font-display edu-text-2xl edu-text-17325c edu-leading-tight">{s.name}</h1>
-          <p className="edu-text-sm edu-text-5b6b86">
+        <div className="parent__block--12 admin-flex-grow">
+          <h1 className="parent__title--2">{s.name}</h1>
+          <p className="parent__text--33">
             @{s.username}{childClassLabel(s) ? ` · ${childClassLabel(s)}` : ""} · Cấp {s.level}
           </p>
         </div>
         <button onClick={openReset} className={btnGhostSm}>
-          <KeyRound className="edu-w-3-5 edu-h-3-5" /> Đặt lại mật khẩu cho con
+          <KeyRound className="parent__key-round" /> Đặt lại mật khẩu cho con
         </button>
       </div>
 
       {pwOpen && (
         <Modal onClose={() => !pwBusy && setPwOpen(false)}>
-          <h2 className="edu-font-display edu-text-lg edu-text-17325c edu-mb-1">Đặt lại mật khẩu</h2>
-          <p className="edu-text-sm edu-text-5b6b86 edu-mb-4">
+          <h2 className="parent__section-title--5">Đặt lại mật khẩu</h2>
+          <p className="parent__text--34">
             Đặt mật khẩu mới cho {s.name} (@{s.username}). Con sẽ phải đăng nhập lại bằng mật khẩu mới trên mọi thiết bị.
           </p>
-          <form onSubmit={submitReset} className="edu-space-y-3">
+          <form onSubmit={submitReset} className="parent__form--2">
             <input
               type="password"
               value={pw}
@@ -333,12 +324,12 @@ export function ChildReport({ report, onBack, showToast }) {
               className={inputCls}
               autoComplete="new-password"
             />
-            {pwError && <p className="edu-px-3 edu-py-2 edu-rounded-xl edu-bg-red-50 edu-border edu-border-red-200 edu-text-red-600 edu-text-xs edu-font-semibold">{pwError}</p>}
-            <div className="edu-flex edu-gap-2">
-              <button type="button" onClick={() => setPwOpen(false)} disabled={pwBusy} className={`${btnGhostSm} edu-flex-1 edu-justify-center edu-imp-py-2-5`}>
+            {pwError && <p className="parent__badge--5 admin-border-danger admin-bg-surface admin-accent-surface">{pwError}</p>}
+            <div className="parent__layout--13 admin-flex-row">
+              <button type="button" onClick={() => setPwOpen(false)} disabled={pwBusy} className={`${btnGhostSm} parent__button--16 admin-flex-grow`}>
                 Huỷ
               </button>
-              <button type="submit" disabled={pwBusy} className={`${btnPrimary} edu-flex-1 edu-imp-py-2-5`}>
+              <button type="submit" disabled={pwBusy} className={`${btnPrimary} parent__button--17 admin-flex-grow`}>
                 {pwBusy ? "Đang đặt lại..." : "Đặt lại mật khẩu"}
               </button>
             </div>
@@ -346,30 +337,30 @@ export function ChildReport({ report, onBack, showToast }) {
         </Modal>
       )}
 
-      <div className="edu-grid edu-grid-cols-2 edu-lg-grid-cols-4 edu-gap-3 edu-mt-4">
-        <StatCard icon={<Coins className="edu-w-4 edu-h-4" />} label="Xu" value={formatNumberVN((s.coins || 0))} tone="amber" />
-        <StatCard icon={<Star className="edu-w-4 edu-h-4" />} label="Sao" value={formatNumberVN((s.stars || 0))} tone="violet" />
-        <StatCard icon={<Sparkles className="edu-w-4 edu-h-4" />} label="XP" value={formatNumberVN((s.xp || 0))} tone="blue" />
-        <StatCard icon={<Gamepad2 className="edu-w-4 edu-h-4" />} label="Lượt chơi" value={formatNumberVN((o.totalPlays || 0))} tone="green" />
-        <StatCard icon={<BarChart3 className="edu-w-4 edu-h-4" />} label="Game đã chơi" value={o.gamesPlayed || 0} tone="blue" />
-        <StatCard icon={<ListChecks className="edu-w-4 edu-h-4" />} label="Nhiệm vụ ngày xong" value={`${o.tasksCompleted || 0}/${o.tasksTotal || 0}`} tone="green" />
-        <StatCard icon={<Target className="edu-w-4 edu-h-4" />} label="Nhiệm vụ trong game" value={formatNumberVN((o.questsCompleted || 0))} tone="rose" />
+      <div className="parent__grid--6">
+        <StatCard icon={<Coins className="parent__stat-card" />} label="Xu" value={formatNumberVN((s.coins || 0))} tone="amber" />
+        <StatCard icon={<Star className="parent__stat-card" />} label="Sao" value={formatNumberVN((s.stars || 0))} tone="violet" />
+        <StatCard icon={<Sparkles className="parent__stat-card" />} label="XP" value={formatNumberVN((s.xp || 0))} tone="blue" />
+        <StatCard icon={<Gamepad2 className="parent__stat-card" />} label="Lượt chơi" value={formatNumberVN((o.totalPlays || 0))} tone="green" />
+        <StatCard icon={<BarChart3 className="parent__stat-card" />} label="Game đã chơi" value={o.gamesPlayed || 0} tone="blue" />
+        <StatCard icon={<ListChecks className="parent__stat-card" />} label="Nhiệm vụ ngày xong" value={`${o.tasksCompleted || 0}/${o.tasksTotal || 0}`} tone="green" />
+        <StatCard icon={<Target className="parent__stat-card" />} label="Nhiệm vụ trong game" value={formatNumberVN((o.questsCompleted || 0))} tone="rose" />
       </div>
 
       {/* Tiến độ XP tới cấp tiếp theo */}
-      <div className={`${cardCls} edu-p-4 edu-mt-3`}>
-        <div className="edu-flex edu-items-center edu-justify-between edu-gap-2">
-          <span className="edu-flex edu-items-center edu-gap-1-5 edu-text-5b6b86 edu-text-11px edu-font-bold edu-uppercase edu-tracking-wide">
-            <Sparkles className="edu-w-3-5 edu-h-3-5" /> Tiến độ cấp {s.level || 1}
+      <div className={`${cardCls} parent__block--13`}>
+        <div className="parent__layout--14 admin-flex-row">
+          <span className="parent__text--35 admin-flex-row">
+            <Sparkles className="parent__sparkles" /> Tiến độ cấp {s.level || 1}
           </span>
-          <span className="edu-text-xs edu-font-semibold edu-text-17325c">
+          <span className="parent__text--36">
             {formatNumberVN((s.xpIntoLevel || 0))}/{formatNumberVN((s.xpPerLevel || 0))} XP
           </span>
         </div>
-        <div className="edu-h-4 edu-bg-e5eeff edu-rounded-full edu-overflow-hidden edu-mt-2-2c9310">
-          <div className="edu-h-full edu-bg-gradient-to-r edu-from-2563eb edu-to-38bdf8 edu-rounded-full edu-transition-all" style={{ width: `${xpPct}%` }} />
+        <div className="parent__panel--5 admin-bg-surface admin-pill">
+          <div className="parent__panel--6 admin-gradient-surface admin-bg-surface admin-pill" style={{ width: `${xpPct}%` }} />
         </div>
-        <p className="edu-text-xs edu-text-5b6b86 edu-mt-1-5">
+        <p className="parent__text--37">
           {xpLeft > 0
             ? `Còn ${formatNumberVN(xpLeft)} XP nữa là lên cấp ${(s.level || 1) + 1}.`
             : "Sắp lên cấp rồi!"}
@@ -377,31 +368,31 @@ export function ChildReport({ report, onBack, showToast }) {
       </div>
 
       {/* An toàn: người con đã chặn (chỉ xem — bỏ chặn là thao tác của con) */}
-      <SectionTitle icon={<Ban className="edu-w-5 edu-h-5 edu-text-2563eb" />}>Người con đã chặn</SectionTitle>
+      <SectionTitle icon={<Ban className="parent__section-title--6" />}>Người con đã chặn</SectionTitle>
       {blocked === null && !blockedError && (
-        <p className="edu-text-sm edu-text-5b6b86">Đang tải...</p>
+        <p className="parent__text--33">Đang tải...</p>
       )}
       {blockedError && (
-        <div className="edu-px-3 edu-py-2 edu-rounded-xl edu-bg-red-50 edu-border edu-border-red-200 edu-text-red-600 edu-text-xs edu-font-semibold edu-flex edu-items-center edu-justify-between edu-gap-2">
+        <div className="parent__layout--15 admin-border-danger admin-flex-row admin-bg-surface admin-accent-surface">
           <span>{blockedError}</span>
-          <button type="button" onClick={loadBlocked} className="edu-underline edu-shrink-0">Thử lại</button>
+          <button type="button" onClick={loadBlocked} className="parent__button--18">Thử lại</button>
         </div>
       )}
       {blocked && blocked.length === 0 && (
-        <p className="edu-text-sm edu-text-5b6b86">Con chưa chặn ai.</p>
+        <p className="parent__text--33">Con chưa chặn ai.</p>
       )}
       {blocked && blocked.length > 0 && (
-        <div className="edu-grid edu-md-grid-cols-2 edu-gap-2-5">
+        <div className="parent__grid--7">
           {blocked.map((b) => (
-            <div key={b.user.id} className={`edu-flex edu-items-center edu-gap-3 edu-p-3-5 ${cardCls}`}>
-              <div className="edu-w-9 edu-h-9 edu-rounded-full edu-bg-slate-400 edu-text-white edu-flex edu-items-center edu-justify-center edu-font-bold edu-text-sm edu-shrink-0">
+            <div key={b.user.id} className={`parent__layout--16 admin-flex-row ${cardCls}`}>
+              <div className="parent__layout--17 admin-flex-row admin-white-text admin-bg-surface admin-pill">
                 {(b.user.name || "?").charAt(0).toUpperCase()}
               </div>
-              <div className="edu-flex-1 edu-min-w-0-179d12">
-                <p className="edu-font-semibold edu-text-sm edu-text-17325c edu-truncate">{b.user.name}</p>
-                <p className="edu-text-xs edu-text-5b6b86 edu-truncate">@{b.user.username}</p>
+              <div className="parent__block--14 admin-flex-grow admin-min-width-zero">
+                <p className="parent__text--38">{b.user.name}</p>
+                <p className="parent__text--39">@{b.user.username}</p>
               </div>
-              {b.since && <span className="edu-text-11px edu-text-5b6b86 edu-shrink-0">{fmtDate(b.since)}</span>}
+              {b.since && <span className="parent__text--40">{fmtDate(b.since)}</span>}
             </div>
           ))}
         </div>
@@ -409,15 +400,15 @@ export function ChildReport({ report, onBack, showToast }) {
 
       {report.perGame?.length > 0 && (
         <>
-          <SectionTitle icon={<Gamepad2 className="edu-w-5 edu-h-5 edu-text-2563eb" />}>Game chơi nhiều nhất</SectionTitle>
-          <div className="edu-grid edu-md-grid-cols-2 edu-gap-2-5">
+          <SectionTitle icon={<Gamepad2 className="parent__section-title--6" />}>Game chơi nhiều nhất</SectionTitle>
+          <div className="parent__grid--7">
             {report.perGame.map((g) => (
-              <div key={g.gameId} className={`edu-flex edu-items-center edu-gap-3 edu-p-3-5 ${cardCls}`}>
-                <div className="edu-flex-1 edu-min-w-0-179d12">
-                  <p className="edu-font-semibold edu-text-sm edu-text-17325c edu-truncate">{g.gameName}</p>
-                  <p className="edu-text-xs edu-text-5b6b86">{g.gamesPlayed} lượt chơi · {g.experience} XP trong game</p>
+              <div key={g.gameId} className={`parent__layout--16 admin-flex-row ${cardCls}`}>
+                <div className="parent__block--14 admin-flex-grow admin-min-width-zero">
+                  <p className="parent__text--38">{g.gameName}</p>
+                  <p className="parent__text--41">{g.gamesPlayed} lượt chơi · {g.experience} XP trong game</p>
                 </div>
-                {g.lastPlayedAt && <span className="edu-text-11px edu-text-5b6b86 edu-shrink-0">{fmtDate(g.lastPlayedAt)}</span>}
+                {g.lastPlayedAt && <span className="parent__text--40">{fmtDate(g.lastPlayedAt)}</span>}
               </div>
             ))}
           </div>
@@ -426,19 +417,19 @@ export function ChildReport({ report, onBack, showToast }) {
 
       {report.recentResults?.length > 0 && (
         <>
-          <SectionTitle icon={<History className="edu-w-5 edu-h-5 edu-text-2563eb" />}>Hoạt động gần đây</SectionTitle>
-          <div className="edu-grid edu-md-grid-cols-2 edu-gap-2-5">
+          <SectionTitle icon={<History className="parent__section-title--6" />}>Hoạt động gần đây</SectionTitle>
+          <div className="parent__grid--7">
             {report.recentResults.map((r) => (
-              <div key={r.id} className={`edu-flex edu-items-center edu-gap-3 edu-p-3-5 ${cardCls}`}>
-                <div className="edu-flex-1 edu-min-w-0-179d12">
-                  <p className="edu-font-semibold edu-text-sm edu-text-17325c edu-truncate">{r.gameName || "Hoạt động học tập"}</p>
-                  <p className="edu-text-xs edu-text-5b6b86">
+              <div key={r.id} className={`parent__layout--16 admin-flex-row ${cardCls}`}>
+                <div className="parent__block--14 admin-flex-grow admin-min-width-zero">
+                  <p className="parent__text--38">{r.gameName || "Hoạt động học tập"}</p>
+                  <p className="parent__text--41">
                     {r.totalQuestions ? `Đúng ${r.correctAnswers}/${r.totalQuestions} câu · ` : ""}
                     {r.accuracy != null ? `Chính xác ${r.accuracy}% · ` : ""}
                     +{r.xpGained} XP
                   </p>
                 </div>
-                <span className="edu-text-11px edu-text-5b6b86 edu-shrink-0">{fmtDate(r.createdAt)}</span>
+                <span className="parent__text--40">{fmtDate(r.createdAt)}</span>
               </div>
             ))}
           </div>
@@ -447,15 +438,15 @@ export function ChildReport({ report, onBack, showToast }) {
 
       {report.recentSubmissions?.length > 0 && (
         <>
-          <SectionTitle icon={<ClipboardList className="edu-w-5 edu-h-5 edu-text-2563eb" />}>Bài tập / bài kiểm tra gần đây</SectionTitle>
-          <div className="edu-grid edu-md-grid-cols-2 edu-gap-2-5">
+          <SectionTitle icon={<ClipboardList className="parent__section-title--6" />}>Bài tập / bài kiểm tra gần đây</SectionTitle>
+          <div className="parent__grid--7">
             {report.recentSubmissions.map((sub) => (
-              <div key={sub.id} className={`edu-flex edu-items-center edu-gap-3 edu-p-3-5 ${cardCls}`}>
-                <div className="edu-flex-1 edu-min-w-0-179d12">
-                  <p className="edu-font-semibold edu-text-sm edu-text-17325c edu-truncate">{sub.assignmentTitle}</p>
-                  <p className="edu-text-xs edu-text-5b6b86">Đúng {sub.correctCount}/{sub.totalQuestions} câu · {fmtDate(sub.submittedAt)}</p>
+              <div key={sub.id} className={`parent__layout--16 admin-flex-row ${cardCls}`}>
+                <div className="parent__block--14 admin-flex-grow admin-min-width-zero">
+                  <p className="parent__text--38">{sub.assignmentTitle}</p>
+                  <p className="parent__text--41">Đúng {sub.correctCount}/{sub.totalQuestions} câu · {fmtDate(sub.submittedAt)}</p>
                 </div>
-                <span className={`edu-px-2-5 edu-py-1 edu-rounded-full edu-text-xs edu-font-bold edu-shrink-0 ${sub.score >= 50 ? "edu-bg-emerald-100 edu-text-emerald-700" : "edu-bg-amber-100 edu-text-amber-700"}`}>
+                <span className={`parent__text--42 admin-pill ${sub.score >= 50 ? "parent__text--43 admin-bg-surface admin-accent-surface" : "parent__text--44 admin-bg-surface admin-accent-surface"}`}>
                   {sub.score} điểm
                 </span>
               </div>
@@ -466,7 +457,7 @@ export function ChildReport({ report, onBack, showToast }) {
 
       {!report.perGame?.length && !report.recentResults?.length && !report.recentSubmissions?.length && (
         <EmptyState
-          icon={<BarChart3 className="edu-w-10 edu-h-10 edu-text-8b5cf6" />}
+          icon={<BarChart3 className="parent__empty-state--2" />}
           title="Chưa có hoạt động nào"
           subtitle="Khi con chơi game hoặc làm bài, báo cáo sẽ hiện ở đây."
         />
@@ -507,53 +498,53 @@ export function OfflineGamesBrowser({ user }) {
   return (
     <div>
       <SectionTitle
-        icon={<Gamepad2 className="edu-w-5 edu-h-5 edu-text-2563eb" />}
+        icon={<Gamepad2 className="parent__section-title--6" />}
         sub="Game offline chơi thư giãn, không cần mạng — phụ huynh chơi tự do. Game học tập chỉ vào được khi bé mời chơi cùng bằng mã game."
       >
         Game offline — chơi thư giãn
       </SectionTitle>
 
       {!canPlay && (
-        <p className="edu-flex edu-items-start edu-gap-2 edu-px-3 edu-py-2-5 edu-mb-3-5 edu-rounded-xl edu-bg-amber-50 edu-border edu-border-amber-200 edu-text-amber-800 edu-text-xs edu-font-semibold edu-leading-relaxed">
-          <Lock className="edu-w-4 edu-h-4 edu-shrink-0 edu-mt-0-5-f8e47d" />
+        <p className="parent__badge--6 admin-flex-row admin-bg-surface admin-accent-surface">
+          <Lock className="parent__lock" />
           Tài khoản phụ huynh hiện chưa được cấp quyền “Chơi game offline” nên các game dưới đây đang khoá. Bố/mẹ vẫn xem được báo cáo học tập của con bình thường.
         </p>
       )}
 
-      <div className="edu-grid edu-sm-grid-cols-2 edu-lg-grid-cols-3 edu-gap-3-5">
+      <div className="parent__grid--8">
         {OFFLINE_GAME_MANIFEST.filter((g) => !g.parentHidden).map((g) => {
           const thumb = thumbnailForGame(g);
           return (
-            <div key={g.id} className={`${cardCls} edu-overflow-hidden edu-flex edu-flex-col`}>
-              <div className="edu-h-36 edu-bg-f8fafc edu-flex edu-items-center edu-justify-center edu-overflow-hidden">
+            <div key={g.id} className={`${cardCls} parent__layout--18 admin-flex-row`}>
+              <div className="parent__layout--19 admin-flex-row admin-bg-surface">
                 {thumb ? (
-                  <img src={thumb} alt={g.name} className="edu-w-full edu-h-full edu-object-cover" loading="lazy" />
+                  <img src={thumb} alt={g.name} className="parent__image" loading="lazy" />
                 ) : (
-                  <div className={`edu-w-full edu-h-full edu-bg-gradient-to-br ${g.grad || "edu-from-sky-400 edu-to-blue-500"} edu-flex edu-items-center edu-justify-center edu-text-5xl`} aria-hidden>
+                  <div className={`parent__panel--7 admin-gradient-surface admin-bg-surface ${g.grad || "parent__block--15"} parent__layout--20 admin-flex-row`} aria-hidden>
                     {g.icon || "🎮"}
                   </div>
                 )}
               </div>
-              <div className="edu-p-4 edu-flex-1 edu-flex edu-flex-col edu-items-start edu-div-w-full">
-                <div className="edu-flex edu-items-start edu-justify-between edu-gap-2">
-                  <p className="edu-font-bold edu-text-15px edu-text-17325c edu-leading-snug">{g.name}</p>
-                  <span className="edu-inline-flex edu-items-center edu-gap-1 edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-dcfce7 edu-text-15803d edu-text-10px edu-font-bold edu-uppercase edu-tracking-wide edu-shrink-0">
+              <div className="parent__layout--21 admin-flex-row admin-flex-grow">
+                <div className="parent__layout--22 admin-flex-row">
+                  <p className="parent__text--45">{g.name}</p>
+                  <span className="parent__badge--7 admin-bg-surface admin-pill">
                     Offline
                   </span>
                 </div>
-                <p className="edu-text-xs edu-text-5b6b86 edu-mt-1-cc2c9a edu-mb-3">
+                <p className="parent__text--46">
                   {g.tag || "Thư giãn"}{g.id === "fieldrunner" ? " · 💰 Dùng xu tài khoản" : ""}
                 </p>
                 <button
                   type="button"
                   disabled={!canPlay}
                   onClick={() => navigate(`/offline/${g.id}`)}
-                  className={`${btnPrimarySm} edu-mt-auto edu-w-full edu-justify-center edu-imp-py-2-5 edu-imp-text-13px`}
+                  className={`${btnPrimarySm} parent__button--19`}
                 >
                   {canPlay ? (
-                    <><Gamepad2 className="edu-w-4 edu-h-4" /> Chơi ngay</>
+                    <><Gamepad2 className="parent__gamepad2--2" /> Chơi ngay</>
                   ) : (
-                    <><Lock className="edu-w-4 edu-h-4" /> Đang khoá</>
+                    <><Lock className="parent__lock--2" /> Đang khoá</>
                   )}
                 </button>
               </div>
@@ -562,13 +553,13 @@ export function OfflineGamesBrowser({ user }) {
         })}
       </div>
 
-      <div className="edu-mt-5 edu-rounded-2xl edu-bg-fef3c7 edu-border edu-border-amber-200 edu-px-4 edu-py-3-5 edu-flex edu-flex-wrap edu-items-center edu-gap-3">
-        <Lock className="edu-w-5 edu-h-5 edu-text-d97706 edu-shrink-0" />
-        <p className="edu-text-sm edu-text-amber-800 edu-leading-relaxed edu-flex-1 edu-min-w-220px">
+      <div className="parent__layout--23 admin-flex-row admin-bg-surface">
+        <Lock className="parent__lock--3" />
+        <p className="parent__text--47 admin-flex-grow">
           <b>Game học tập</b> không mở tự do cho phụ huynh — khi bé muốn chơi cùng, bé sẽ đưa <b>mã game</b>, bố/mẹ nhập mã tại đây để vào chơi chung.
         </p>
         <button type="button" onClick={() => setCodeOpen(true)} className={btnPrimary}>
-          <Ticket className="edu-w-4 edu-h-4" /> Nhập mã game từ bé
+          <Ticket className="parent__ticket" /> Nhập mã game từ bé
         </button>
       </div>
       <EnterCodeModal open={codeOpen} onClose={() => setCodeOpen(false)} onFound={handleInviteFound} onInviteFound={handleInviteRoomFound} />
@@ -704,7 +695,7 @@ export function ParentHome({ user, showToast, onLogout, embedded = false }) {
 
   if (report) {
     return (
-      <div className={embedded ? "edu-w-full" : "edu-max-w-5xl edu-mx-auto edu-px-4 edu-py-6 edu-w-full"}>
+      <div className={embedded ? "parent__block--16" : "parent__block--8"}>
         <ConfirmModal {...confirmProps} />
         <ChildReport report={report} onBack={() => setReport(null)} showToast={showToast} />
       </div>
@@ -712,36 +703,36 @@ export function ParentHome({ user, showToast, onLogout, embedded = false }) {
   }
 
   return (
-    <div className={embedded ? "edu-w-full" : "edu-max-w-5xl edu-mx-auto edu-px-4 edu-py-6 edu-w-full"}>
+    <div className={embedded ? "parent__block--16" : "parent__block--8"}>
       <ConfirmModal {...confirmProps} />
 
       {/* Hero chào phụ huynh — nhận diện riêng, khác hẳn trang của bé.
           Trong trang phụ huynh style admin (embedded) thì ẩn hero: khung
           admin đã có thanh trên + sidebar, mục này chỉ còn quản lí con. */}
       {!embedded && (
-      <div className="edu-relative edu-overflow-hidden edu-rounded-32px edu-bg-17325c edu-bg-radial-gradient-rgba-255-255-255-0-13-1-5px-transparent-1-5px edu-background-size-20px-20px edu-text-white edu-p-6 edu-md-p-7 edu-mb-5">
-        <div className="edu-absolute edu-top-20 edu-right-16 edu-w-52 edu-h-52 edu-rounded-full edu-bg-ffc53d" />
+      <div className="parent__panel--8 admin-relative admin-white-text admin-bg-surface">
+        <div className="parent__panel--9 admin-bg-surface admin-pill" />
         
-        <div className="edu-relative edu-flex edu-flex-wrap edu-items-center edu-gap-4">
-          <div className="edu-flex-1 edu-min-w-220px">
-            <h1 className="edu-font-display edu-text-3xl edu-leading-tight edu-mt-3">
+        <div className="parent__layout--24 admin-flex-row admin-relative">
+          <div className="parent__block--17 admin-flex-grow">
+            <h1 className="parent__title--3">
               Xin chào{user?.name ? `, ${user.name}` : ""}!
             </h1>
-            <p className="edu-text-white-85 edu-text-15px edu-mt-1-5 edu-max-w-lg edu-leading-relaxed">
+            <p className="parent__text--48">
               Theo dõi việc học của con, duyệt kết bạn để giữ an toàn cho bé, và chơi game offline thư giãn cùng bé.
             </p>
           </div>
-          <div className="edu-flex edu-flex-col edu-gap-2-5">
-            <div className="edu-rounded-2xl edu-bg-white edu-text-17325c edu-px-5 edu-py-3 edu-text-center">
-              <p className="edu-font-display edu-text-2xl edu-leading-none">{children.length}</p>
-              <p className="edu-text-11px edu-font-semibold edu-mt-1-cc2c9a">Con đã liên kết</p>
+          <div className="parent__layout--25 admin-flex-row">
+            <div className="parent__panel--10 admin-bg-surface">
+              <p className="parent__text--49">{children.length}</p>
+              <p className="parent__text--50">Con đã liên kết</p>
             </div>
             <button
               type="button"
               onClick={onLogout}
-              className="edu-inline-flex edu-items-center edu-justify-center edu-gap-1-5 edu-rounded-full edu-bg-white-20 edu-hover-bg-white-30 edu-transition-colors edu-px-4 edu-py-2 edu-text-xs edu-font-bold"
+              className="parent__button--20 admin-bg-surface admin-pill"
             >
-              <LogOut className="edu-w-3-5 edu-h-3-5" /> Đăng xuất
+              <LogOut className="parent__log-out" /> Đăng xuất
             </button>
           </div>
         </div>
@@ -751,35 +742,35 @@ export function ParentHome({ user, showToast, onLogout, embedded = false }) {
       {/* Banner trang phụ huynh do admin tự đổi ở trang Cài đặt (nội dung
           riêng cho phụ huynh, tách khỏi banner trang chủ học sinh) — tự
           ẩn khi admin tắt/chưa cấu hình; bản embedded quản lí không hiện. */}
-      {!embedded && <SiteBanner variant="parent" className="edu-mb-5" />}
+      {!embedded && <SiteBanner variant="parent" className="parent__site-banner" />}
 
-      <form onSubmit={handleLink} className={`${cardCls} edu-p-5 edu-mb-2`}>
-        <label className="edu-flex edu-items-center edu-gap-2 edu-text-15px edu-font-bold edu-text-17325c edu-mb-2">
-          <Link2 className="edu-w-5 edu-h-5 edu-text-2563eb" /> Liên kết với con bằng mã
+      <form onSubmit={handleLink} className={`${cardCls} parent__form--3`}>
+        <label className="parent__label--4 admin-flex-row">
+          <Link2 className="parent__link2--2" /> Liên kết với con bằng mã
         </label>
-        <div className="edu-flex edu-flex-col edu-sm-flex-row edu-gap-2-5">
+        <div className="parent__layout--26 admin-flex-row">
           <input
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
             placeholder="Mã 6 số con đưa"
             inputMode="numeric"
-            className={`${inputCls} edu-sm-flex-1 edu-text-center edu-sm-text-left edu-tracking-0-2em edu-font-bold`}
+            className={`${inputCls} parent__field--4`}
           />
           <button type="submit" disabled={linkBusy || code.length !== 6} className={btnPrimary}>
             {linkBusy ? "Đang gắn..." : "Liên kết"}
           </button>
         </div>
-        <p className="edu-text-xs edu-text-5b6b86 edu-mt-2-5">Con đăng nhập bằng tài khoản học sinh, mở trang Phụ huynh này → mục "Mã liên kết của em" để tạo mã, hoặc nhờ giáo viên tạo hộ.</p>
-        {linkError && <p className="edu-mt-2-2c9310 edu-px-3 edu-py-2 edu-rounded-xl edu-bg-red-50 edu-border edu-border-red-200 edu-text-red-600 edu-text-xs edu-font-semibold">{linkError}</p>}
+        <p className="parent__text--51">Con đăng nhập bằng tài khoản học sinh, mở trang Phụ huynh này → mục "Mã liên kết của em" để tạo mã, hoặc nhờ giáo viên tạo hộ.</p>
+        {linkError && <p className="parent__badge--8 admin-border-danger admin-bg-surface admin-accent-surface">{linkError}</p>}
       </form>
 
-      {loading && <div className="edu-flex edu-justify-center edu-py-8"><Loader label="Đang tải..." /></div>}
+      {loading && <div className="parent__layout--27 admin-flex-row"><Loader label="Đang tải..." /></div>}
       {!loading && error && <ErrorState title="Có lỗi xảy ra" subtitle={error} onRetry={loadChildren} />}
-      {reportLoading && <div className="edu-flex edu-justify-center edu-py-4"><Loader label="Đang tải báo cáo..." /></div>}
+      {reportLoading && <div className="parent__layout--28 admin-flex-row"><Loader label="Đang tải báo cáo..." /></div>}
 
       {!loading && !error && children.length === 0 && (
         <EmptyState
-          icon={<Users className="edu-w-10 edu-h-10 edu-text-8b5cf6" />}
+          icon={<Users className="parent__empty-state--2" />}
           title="Chưa liên kết với con nào"
           subtitle="Nhập mã liên kết của con ở trên để bắt đầu xem báo cáo."
         />
@@ -787,34 +778,34 @@ export function ParentHome({ user, showToast, onLogout, embedded = false }) {
 
       {!loading && children.length > 0 && (
         <>
-          <SectionTitle icon={<GraduationCap className="edu-w-5 edu-h-5 edu-text-2563eb" />}>Con của bạn · {children.length}</SectionTitle>
-          <div className="edu-grid edu-md-grid-cols-2 edu-gap-3-5">
+          <SectionTitle icon={<GraduationCap className="parent__section-title--6" />}>Con của bạn · {children.length}</SectionTitle>
+          <div className="parent__grid--9">
             {children.map((child) => {
               const ctl = friendCtl[child.id] || {};
               const pending = ctl.pending || [];
               return (
-                <div key={child.id} className={`${cardCls} edu-p-5`}>
-                  <div className="edu-flex edu-items-center edu-gap-3">
-                    <div className="edu-w-12 edu-h-12 edu-rounded-full edu-bg-ffc53d edu-text-17325c edu-ring-4 edu-ring-fff1cc edu-flex edu-items-center edu-justify-center edu-font-display edu-text-xl edu-shrink-0">
+                <div key={child.id} className={`${cardCls} parent__block--18`}>
+                  <div className="parent__layout--29 admin-flex-row">
+                    <div className="parent__layout--30 admin-flex-row admin-bg-surface admin-pill">
                       {(child.name || "?").charAt(0).toUpperCase()}
                     </div>
-                    <button onClick={() => openReport(child)} className="edu-flex-1 edu-min-w-0-179d12 edu-text-left">
-                      <p className="edu-font-bold edu-text-base edu-text-17325c edu-truncate">{child.name}</p>
-                      <p className="edu-text-xs edu-text-5b6b86 edu-truncate">
+                    <button onClick={() => openReport(child)} className="parent__button--21 admin-flex-grow admin-min-width-zero">
+                      <p className="parent__text--52">{child.name}</p>
+                      <p className="parent__text--39">
                         @{child.username}{childClassLabel(child) ? ` · ${childClassLabel(child)}` : ""} 
                       </p>
-                      <span className="edu-inline-flex edu-items-center edu-gap-1 edu-mt-1-5 edu-text-xs edu-font-bold edu-text-2563eb"><BarChart3 className="edu-w-3-5 edu-h-3-5" /> Xem báo cáo</span>
+                      <span className="parent__text--53"><BarChart3 className="parent__bar-chart3--2" /> Xem báo cáo</span>
                     </button>
                     <button onClick={() => handleUnlink(child)} className={btnGhostSm}>Gỡ</button>
                   </div>
 
                   {/* Duyệt kết bạn: công tắc theo từng con, mặc định tắt */}
-                  <div className="edu-mt-4 edu-pt-4 edu-border-t edu-border-slate-100">
-                    <div className="edu-flex edu-items-center edu-gap-3">
-                      <ShieldCheck className={`edu-w-5 edu-h-5 edu-shrink-0 ${child.friendApprovalRequired ? "edu-text-059669" : "edu-text-94a3b8"}`} />
-                      <div className="edu-flex-1 edu-min-w-0-179d12">
-                        <p className="edu-font-semibold edu-text-sm edu-text-17325c">Duyệt kết bạn</p>
-                        <p className="edu-text-xs edu-text-5b6b86">
+                  <div className="parent__panel--11">
+                    <div className="parent__layout--29 admin-flex-row">
+                      <ShieldCheck className={`parent__shield-check--2 ${child.friendApprovalRequired ? "parent__shield-check--3" : "parent__shield-check--4"}`} />
+                      <div className="parent__block--14 admin-flex-grow admin-min-width-zero">
+                        <p className="parent__text--54">Duyệt kết bạn</p>
+                        <p className="parent__text--41">
                           {child.friendApprovalRequired
                             ? "Lời mời kết bạn của con (gửi đi và nhận về) phải chờ bạn duyệt."
                             : "Con tự kết bạn như bình thường."}
@@ -827,25 +818,25 @@ export function ParentHome({ user, showToast, onLogout, embedded = false }) {
                         aria-label={`Duyệt kết bạn cho ${child.name}`}
                         onClick={() => toggleApproval(child)}
                         disabled={!!ctl.busyToggle}
-                        className={`edu-relative edu-w-11 edu-h-6 edu-rounded-full edu-transition-colors edu-shrink-0 edu-disabled-opacity-60 ${child.friendApprovalRequired ? "edu-bg-10b981" : "edu-bg-slate-200"}`}
+                        className={`parent__button--22 admin-relative admin-pill ${child.friendApprovalRequired ? "parent__button--23 admin-bg-surface" : "parent__button--24 admin-bg-surface"}`}
                       >
-                        <span className={`edu-absolute edu-top-0-5 edu-w-5 edu-h-5 edu-rounded-full edu-bg-white edu-shadow edu-transition-all ${child.friendApprovalRequired ? "edu-left-22px" : "edu-left-0-5"}`} />
+                        <span className={`parent__badge--9 admin-flat-shadow admin-bg-surface admin-pill ${child.friendApprovalRequired ? "parent__text--55" : "parent__text--56"}`} />
                       </button>
                     </div>
 
                     {pending.length > 0 && (
-                      <div className="edu-mt-3 edu-space-y-2">
-                        <p className="edu-text-xs edu-font-bold edu-text-5b6b86 edu-uppercase edu-tracking-wide">
+                      <div className="parent__block--19">
+                        <p className="parent__text--57">
                           Lời mời đang chờ duyệt · {pending.length}
                         </p>
                         {pending.map((req) => (
-                          <div key={req.id} className="edu-flex edu-items-center edu-gap-2-5 edu-p-2-5 edu-rounded-xl edu-bg-fef3c7 edu-border edu-border-amber-200">
-                            <div className="edu-w-9 edu-h-9 edu-rounded-full edu-bg-8b5cf6 edu-text-white edu-flex edu-items-center edu-justify-center edu-font-bold edu-text-sm edu-shrink-0">
+                          <div key={req.id} className="parent__layout--31 admin-flex-row admin-bg-surface">
+                            <div className="parent__layout--32 admin-flex-row admin-white-text admin-bg-surface admin-pill">
                               {(req.user?.name || "?").charAt(0).toUpperCase()}
                             </div>
-                            <div className="edu-flex-1 edu-min-w-0-179d12">
-                              <p className="edu-font-semibold edu-text-13px edu-text-17325c edu-truncate">{req.user?.name}</p>
-                              <p className="edu-text-11px edu-text-5b6b86 edu-truncate">
+                            <div className="parent__block--14 admin-flex-grow admin-min-width-zero">
+                              <p className="parent__text--58">{req.user?.name}</p>
+                              <p className="parent__text--59">
                                 {req.direction === "outgoing"
                                   ? `Con muốn kết bạn với bạn này · @${req.user?.username}`
                                   : `Bạn này muốn kết bạn với con · @${req.user?.username}`}
@@ -856,7 +847,7 @@ export function ParentHome({ user, showToast, onLogout, embedded = false }) {
                               disabled={ctl.busyReq === req.id}
                               className={btnPrimarySm}
                             >
-                              <Check className="edu-w-3-5 edu-h-3-5" /> Duyệt
+                              <Check className="parent__check--3" /> Duyệt
                             </button>
                             <button
                               onClick={() => decideRequest(child, req, false)}
@@ -864,7 +855,7 @@ export function ParentHome({ user, showToast, onLogout, embedded = false }) {
                               className={btnGhostSm}
                               aria-label="Từ chối lời mời"
                             >
-                              <X className="edu-w-3-5 edu-h-3-5" /> Từ chối
+                              <X className="parent__x" /> Từ chối
                             </button>
                           </div>
                         ))}
@@ -883,8 +874,8 @@ export function ParentHome({ user, showToast, onLogout, embedded = false }) {
       {!embedded && (
         <>
           <OfflineGamesBrowser user={user} />
-          <p className="edu-flex edu-items-start edu-gap-2 edu-text-xs edu-text-5b6b86 edu-mt-8 edu-leading-relaxed">
-            <BookOpen className="edu-w-4 edu-h-4 edu-shrink-0 edu-mt-0-5-f8e47d" />
+          <p className="parent__text--60 admin-flex-row">
+            <BookOpen className="parent__book-open" />
             Mẹo: phụ huynh chơi tự do các game offline ở trên để thư giãn cùng bé. Riêng game học tập, khi bé muốn chơi cùng, bé sẽ đưa mã game để bố/mẹ nhập vào.
           </p>
         </>
@@ -962,49 +953,49 @@ function StudentLink() {
   }
 
   return (
-    <div className="edu-max-w-2xl edu-mx-auto edu-px-4 edu-py-6 edu-w-full">
+    <div className="parent__block--20">
       <ConfirmModal {...confirmProps} />
-      <h1 className="edu-font-display edu-text-2xl edu-text-17325c edu-mb-1">Phụ huynh của em</h1>
-      <p className="edu-text-15px edu-text-5b6b86 edu-mb-5">
+      <h1 className="parent__title--4">Phụ huynh của em</h1>
+      <p className="parent__text--61">
         Đưa MÃ LIÊN KẾT này cho bố/mẹ để bố/mẹ xem được báo cáo học tập của em.
       </p>
 
-      {loading && <div className="edu-flex edu-justify-center edu-py-8"><Loader label="Đang tải..." /></div>}
+      {loading && <div className="parent__layout--27 admin-flex-row"><Loader label="Đang tải..." /></div>}
       {!loading && error && <ErrorState title="Có lỗi xảy ra" subtitle={error} onRetry={load} />}
 
       {!loading && (
         <>
-          <div className={`${cardCls} edu-p-6 edu-text-center`}>
-            <p className="edu-flex edu-items-center edu-justify-center edu-gap-2 edu-text-sm edu-font-bold edu-text-17325c edu-mb-2">
-              <KeyRound className="edu-w-4 edu-h-4 edu-text-2563eb" /> Mã liên kết của em
+          <div className={`${cardCls} parent__text--62`}>
+            <p className="parent__text--63 admin-flex-row">
+              <KeyRound className="parent__key-round--2" /> Mã liên kết của em
             </p>
             {code ? (
-              <p className="edu-font-display edu-text-5xl edu-tracking-0-3em edu-text-17325c edu-py-3">{code}</p>
+              <p className="parent__text--64">{code}</p>
             ) : (
-              <p className="edu-text-sm edu-text-5b6b86 edu-py-3">Em chưa có mã liên kết.</p>
+              <p className="parent__text--65">Em chưa có mã liên kết.</p>
             )}
             <PrimaryButton onClick={handleGenerateClick} disabled={busy}>
               {busy ? "Đang tạo..." : code ? "Tạo mã mới" : "Tạo mã liên kết"}
             </PrimaryButton>
           </div>
 
-          <SectionTitle icon={<Users className="edu-w-5 edu-h-5 edu-text-2563eb" />}>Phụ huynh đã liên kết · {parents.length}</SectionTitle>
+          <SectionTitle icon={<Users className="parent__section-title--6" />}>Phụ huynh đã liên kết · {parents.length}</SectionTitle>
           {parents.length === 0 ? (
             <EmptyState
-              icon={<Users className="edu-w-10 edu-h-10 edu-text-8b5cf6" />}
+              icon={<Users className="parent__empty-state--2" />}
               title="Chưa có phụ huynh nào liên kết"
               subtitle="Khi bố/mẹ nhập mã của em, tên sẽ hiện ở đây."
             />
           ) : (
-            <div className="edu-space-y-2-5">
+            <div className="parent__block--21">
               {parents.map((p) => (
-                <div key={p.id} className={`edu-flex edu-items-center edu-gap-3 edu-p-4 ${cardCls}`}>
-                  <div className="edu-w-11 edu-h-11 edu-rounded-full edu-bg-ffc53d edu-text-17325c edu-ring-4 edu-ring-fff1cc edu-flex edu-items-center edu-justify-center edu-font-display edu-text-lg edu-shrink-0">
+                <div key={p.id} className={`parent__layout--33 admin-flex-row ${cardCls}`}>
+                  <div className="parent__layout--34 admin-flex-row admin-bg-surface admin-pill">
                     {(p.name || "?").charAt(0).toUpperCase()}
                   </div>
-                  <div className="edu-flex-1 edu-min-w-0-179d12">
-                    <p className="edu-font-semibold edu-text-sm edu-text-17325c edu-truncate">{p.name}</p>
-                    <p className="edu-text-xs edu-text-5b6b86 edu-truncate">@{p.username}</p>
+                  <div className="parent__block--14 admin-flex-grow admin-min-width-zero">
+                    <p className="parent__text--38">{p.name}</p>
+                    <p className="parent__text--39">@{p.username}</p>
                   </div>
                   <button onClick={() => handleUnlinkParent(p)} className={btnGhostSm}>Gỡ</button>
                 </div>
@@ -1033,10 +1024,10 @@ export default function ParentPage({ userAuth, onLogin, onLogout, showToast, sec
     return <StudentLink />;
   }
   return (
-    <div className="edu-max-w-2xl edu-mx-auto edu-px-4 edu-py-10 edu-w-full edu-text-center">
-      <div className="edu-mb-4 edu-flex edu-justify-center edu-text-8b5cf6"><Users className="edu-w-14 edu-h-14" /></div>
-      <h2 className="edu-font-display edu-text-2xl edu-text-17325c edu-mb-2">Trang dành cho phụ huynh và học sinh</h2>
-      <p className="edu-text-15px edu-text-5b6b86 edu-mb-5 edu-leading-relaxed">
+    <div className="parent__text--66">
+      <div className="parent__layout--35 admin-flex-row"><Users className="parent__users" /></div>
+      <h2 className="parent__section-title--7">Trang dành cho phụ huynh và học sinh</h2>
+      <p className="parent__text--67">
         Giáo viên có thể tạo mã liên kết hộ học sinh trong lớp qua API khi cần. Phụ huynh đăng ký tài khoản riêng rồi nhập mã của con để xem báo cáo.
       </p>
       <PrimaryButton onClick={() => navigate("/")}>← Về trang chủ</PrimaryButton>

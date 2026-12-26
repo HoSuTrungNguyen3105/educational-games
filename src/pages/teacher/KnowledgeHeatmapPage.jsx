@@ -23,11 +23,11 @@ import RemediationPackModal from "./RemediationPackModal.jsx";
 import { formatDateVN } from "../../lib/formatVi.js";
 
 const LEVEL_META = {
-  green: { label: "Thành thạo", cell: "edu-bg-emerald-100 edu-text-emerald-900 edu-hover-bg-emerald-200", dot: "edu-bg-emerald-500" },
-  yellow: { label: "Cần lưu ý", cell: "edu-bg-amber-100 edu-text-amber-900 edu-hover-bg-amber-200", dot: "edu-bg-amber-500" },
-  red: { label: "Điểm mù", cell: "edu-bg-rose-100 edu-text-rose-900 edu-hover-bg-rose-200", dot: "edu-bg-rose-500" },
-  insufficient: { label: "Chưa đủ dữ liệu", cell: "edu-bg-slate-100 edu-text-slate-500 edu-hover-bg-slate-200", dot: "edu-bg-slate-400" },
-  none: { label: "Chưa làm", cell: "edu-text-slate-300", dot: "edu-bg-slate-300" },
+  green: { label: "Thành thạo", cell: "knowledge-heatmap__cell admin-bg-surface admin-accent-surface", dot: "knowledge-heatmap__dot admin-bg-surface admin-accent-surface" },
+  yellow: { label: "Cần lưu ý", cell: "knowledge-heatmap__cell--2 admin-bg-surface admin-accent-surface", dot: "knowledge-heatmap__dot--2 admin-bg-surface admin-accent-surface" },
+  red: { label: "Điểm mù", cell: "knowledge-heatmap__cell--3 admin-bg-surface admin-accent-surface", dot: "knowledge-heatmap__dot--3 admin-bg-surface admin-accent-surface" },
+  insufficient: { label: "Chưa đủ dữ liệu", cell: "knowledge-heatmap__cell--4 admin-bg-surface", dot: "knowledge-heatmap__dot--4 admin-bg-surface" },
+  none: { label: "Chưa làm", cell: "knowledge-heatmap__cell--5", dot: "knowledge-heatmap__dot--5 admin-bg-surface" },
 };
 
 const fmtSec = (v) => (v == null ? "—" : `${v} giây`);
@@ -142,18 +142,18 @@ export default function KnowledgeHeatmapPage({ showToast }) {
   }, [data, detail]);
 
   return (
-    <div className="edu-flex edu-flex-col edu-gap-4">
-      <header className="edu-flex edu-flex-wrap edu-items-center edu-gap-3">
-        <h1 className="edu-font-display edu-font-bold edu-text-2xl edu-text-ink edu-flex edu-items-center edu-gap-2-5">
-          <span className="edu-w-10 edu-h-10 edu-grid edu-place-items-center edu-rounded-2xl edu-bg-rose-600 edu-text-white">
-            <Flame className="edu-w-5 edu-h-5" />
+    <div className="knowledge-heatmap__layout admin-flex-row">
+      <header className="knowledge-heatmap__header admin-flex-row">
+        <h1 className="knowledge-heatmap__title admin-flex-row">
+          <span className="knowledge-heatmap__badge admin-white-text admin-bg-surface admin-accent-surface">
+            <Flame className="knowledge-heatmap__flame" />
           </span>
           Bản đồ nhiệt điểm mù
         </h1>
-        <label className="edu-ml-auto edu-flex edu-items-center edu-gap-2 edu-text-sm edu-text-ink-soft">
+        <label className="knowledge-heatmap__label admin-flex-row">
           Lớp:
           <select
-            className="edu-rounded-xl edu-border edu-border-line edu-bg-panel edu-px-3 edu-py-2 edu-text-ink"
+            className="knowledge-heatmap__select admin-bg-surface"
             value={classId}
             onChange={(e) => changeClass(e.target.value)}
             disabled={!classes?.length}
@@ -166,7 +166,7 @@ export default function KnowledgeHeatmapPage({ showToast }) {
       </header>
 
       {classes !== null && classes.length === 0 && (
-        <p className="edu-rounded-2xl edu-border edu-border-line edu-bg-panel edu-p-4 edu-text-ink-soft">
+        <p className="knowledge-heatmap__badge--2 admin-bg-surface">
           Bạn chưa được phân phụ trách lớp nào nên chưa có dữ liệu để hiển thị.
         </p>
       )}
@@ -174,11 +174,11 @@ export default function KnowledgeHeatmapPage({ showToast }) {
       {loading && <Loader />}
 
       {!loading && error && (
-        <p className="edu-rounded-2xl edu-border edu-border-rose-200 edu-bg-rose-50 edu-p-4 edu-text-rose-800">{error}</p>
+        <p className="knowledge-heatmap__badge--3 admin-bg-surface admin-accent-surface">{error}</p>
       )}
 
       {!loading && !error && data && !data.hasData && (
-        <p className="edu-rounded-2xl edu-border edu-border-line edu-bg-panel edu-p-4 edu-text-ink-soft">
+        <p className="knowledge-heatmap__badge--2 admin-bg-surface">
           Chưa có dữ liệu — học sinh cần làm bài tập được giao hoặc chơi game trước thì bản đồ nhiệt mới có số liệu.
         </p>
       )}
@@ -187,48 +187,48 @@ export default function KnowledgeHeatmapPage({ showToast }) {
         <>
           {/* ── Thẻ cảnh báo tổng hợp ─────────────────────────────── */}
           {data.alerts.length > 0 && (
-            <section className="edu-flex edu-flex-col edu-gap-2" aria-label="Cảnh báo điểm mù">
+            <section className="knowledge-heatmap__section admin-flex-row" aria-label="Cảnh báo điểm mù">
               {data.alerts.map((a) => (
                 <div
                   key={a.topicKey}
-                  className={`edu-flex edu-items-start edu-gap-2-5 edu-rounded-2xl edu-border edu-p-3-5 ${
+                  className={`knowledge-heatmap__layout--2 admin-flex-row ${
                     a.type === "red"
-                      ? "edu-border-rose-200 edu-bg-rose-50 edu-text-rose-900"
-                      : "edu-border-amber-200 edu-bg-amber-50 edu-text-amber-900"
+                      ? "knowledge-heatmap__panel admin-bg-surface admin-accent-surface"
+                      : "knowledge-heatmap__panel--2 admin-bg-surface admin-accent-surface"
                   }`}
                 >
-                  <AlertTriangle className="edu-w-5 edu-h-5 edu-shrink-0 edu-mt-0-5-f8e47d" />
-                  <p className="edu-font-medium">{a.text}</p>
+                  <AlertTriangle className="knowledge-heatmap__alert-triangle" />
+                  <p className="knowledge-heatmap__text">{a.text}</p>
                 </div>
               ))}
             </section>
           )}
 
           {/* ── Chú giải mức màu ──────────────────────────────────── */}
-          <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-x-4 edu-gap-y-1 edu-text-sm edu-text-ink-soft">
+          <div className="knowledge-heatmap__layout--3 admin-flex-row">
             {["green", "yellow", "red", "insufficient", "none"].map((lv) => (
-              <span key={lv} className="edu-inline-flex edu-items-center edu-gap-1-5">
-                <span className={`edu-w-3 edu-h-3 edu-rounded ${LEVEL_META[lv].dot}`} />
+              <span key={lv} className="knowledge-heatmap__text--2">
+                <span className={`knowledge-heatmap__text--3 ${LEVEL_META[lv].dot}`} />
                 {LEVEL_META[lv].label}
               </span>
             ))}
-            <span className="edu-inline-flex edu-items-center edu-gap-1-5">
-              <Info className="edu-w-4 edu-h-4" />
+            <span className="knowledge-heatmap__text--2">
+              <Info className="knowledge-heatmap__info" />
               Số trong ô = tỷ lệ trả lời đúng. Ô có dưới 3 câu đã làm được tính là chưa đủ dữ liệu.
             </span>
           </div>
 
           {/* ── Thanh chọn học sinh + tạo gói ôn tập (Đợt 2) ─────── */}
           {selectedIds.size > 0 && (
-            <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2 edu-rounded-2xl edu-border edu-border-line edu-bg-panel edu-px-4 edu-py-2-5 edu-text-sm">
-              <span className="edu-font-medium edu-text-ink">Đã chọn {selectedIds.size} học sinh:</span>
-              <span className="edu-text-ink-soft">
+            <div className="knowledge-heatmap__layout--4 admin-flex-row admin-bg-surface">
+              <span className="knowledge-heatmap__text--4">Đã chọn {selectedIds.size} học sinh:</span>
+              <span className="knowledge-heatmap__text--5">
                 {data.students.filter((s) => selectedIds.has(s.id)).map((s) => s.name).join(", ")}
               </span>
-              <label className="edu-flex edu-items-center edu-gap-2 edu-ml-auto edu-text-ink-soft">
+              <label className="knowledge-heatmap__label--2 admin-flex-row">
                 Chủ đề ôn tập:
                 <select
-                  className="edu-rounded-xl edu-border edu-border-line edu-bg-panel edu-px-2-5 edu-py-1-5 edu-text-ink"
+                  className="knowledge-heatmap__select--2 admin-bg-surface"
                   value={packTopicKey}
                   onChange={(e) => setPackTopicKey(e.target.value)}
                   aria-label="Chủ đề của gói ôn tập"
@@ -241,17 +241,17 @@ export default function KnowledgeHeatmapPage({ showToast }) {
               </label>
               <button
                 type="button"
-                className="edu-inline-flex edu-items-center edu-gap-1-5 edu-rounded-xl edu-bg-rose-600 edu-px-3-5 edu-py-1-5 edu-font-semibold edu-text-white edu-hover-bg-rose-700 edu-disabled-opacity-50"
+                className="knowledge-heatmap__button admin-white-text admin-bg-surface admin-accent-surface"
                 onClick={() => setPackOpen(true)}
                 disabled={!packTopicKey}
                 title={packTopicKey ? "Tạo bài ôn tập đích danh cho nhóm học sinh đã chọn" : "Hãy chọn chủ đề ôn tập trước"}
               >
-                <PackagePlus className="edu-w-4 edu-h-4" />
+                <PackagePlus className="knowledge-heatmap__package-plus" />
                 Tạo gói ôn tập 1 chạm
               </button>
               <button
                 type="button"
-                className="edu-text-rose-600 edu-hover-underline"
+                className="knowledge-heatmap__button--2"
                 onClick={() => { setSelectedIds(new Set()); setPackTopicKey(""); }}
               >
                 Bỏ chọn tất cả
@@ -261,37 +261,37 @@ export default function KnowledgeHeatmapPage({ showToast }) {
 
           {/* ── Kết quả gói vừa tạo (link mở bài cho giáo viên) ────── */}
           {lastPack && (
-            <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2 edu-rounded-2xl edu-border edu-border-emerald-200 edu-bg-emerald-50 edu-px-4 edu-py-3 edu-text-sm edu-text-emerald-900">
-              <CheckCircle2 className="edu-w-5 edu-h-5 edu-shrink-0" />
+            <div className="knowledge-heatmap__layout--5 admin-flex-row admin-bg-surface admin-accent-surface">
+              <CheckCircle2 className="knowledge-heatmap__check-circle2" />
               <span>
                 Đã giao bài ôn tập cho <strong>{lastPack.studentCount} học sinh</strong> ({lastPack.questionCount} câu),
                 nhắc ôn lại vào ngày{" "}
                 {(lastPack.remindDates || []).map((iso) => formatDateVN(iso)).join(" và ")}.
               </span>
               <a
-                className="edu-font-semibold edu-underline"
+                className="knowledge-heatmap__link"
                 href={`#/assignment/${lastPack.code}`}
                 target="_blank"
                 rel="noreferrer"
               >
                 Mở bài (mã {lastPack.code})
               </a>
-              <button type="button" className="edu-ml-auto edu-hover-underline" onClick={() => setLastPack(null)}>
+              <button type="button" className="knowledge-heatmap__button--3" onClick={() => setLastPack(null)}>
                 Đóng
               </button>
             </div>
           )}
 
           {/* ── Ma trận nhiệt ─────────────────────────────────────── */}
-          <div className="edu-overflow-x-auto edu-rounded-2xl edu-border edu-border-line edu-bg-panel">
-            <table className="edu-min-w-full edu-border-collapse edu-text-sm">
+          <div className="knowledge-heatmap__panel--3 admin-bg-surface">
+            <table className="knowledge-heatmap__table">
               <thead>
                 <tr>
-                  <th className="edu-sticky edu-left-0 edu-z-10 edu-bg-panel edu-px-3 edu-py-2-5 edu-text-left edu-font-semibold edu-text-ink edu-border-b edu-border-line edu-min-w-44">
+                  <th className="knowledge-heatmap__header-cell admin-bg-surface">
                     Học sinh
                   </th>
                   {data.topics.map((t) => (
-                    <th key={t.key} className="edu-px-2 edu-py-2-5 edu-text-center edu-font-semibold edu-text-ink edu-border-b edu-border-line edu-min-w-24">
+                    <th key={t.key} className="knowledge-heatmap__header-cell--2">
                       {t.label}
                     </th>
                   ))}
@@ -299,12 +299,12 @@ export default function KnowledgeHeatmapPage({ showToast }) {
               </thead>
               <tbody>
                 {data.students.map((s) => (
-                  <tr key={s.id} className="edu-border-b edu-border-line-60 edu-last-border-0">
-                    <th className="edu-sticky edu-left-0 edu-z-10 edu-bg-panel edu-px-3 edu-py-2 edu-text-left edu-font-medium edu-text-ink">
-                      <label className="edu-flex edu-items-center edu-gap-2 edu-cursor-pointer">
+                  <tr key={s.id} className="knowledge-heatmap__table-row">
+                    <th className="knowledge-heatmap__header-cell--3 admin-bg-surface">
+                      <label className="knowledge-heatmap__label--3 admin-flex-row">
                         <input
                           type="checkbox"
-                          className="edu-w-4 edu-h-4 edu-accent-rose-600"
+                          className="knowledge-heatmap__field"
                           checked={selectedIds.has(s.id)}
                           onChange={() => toggleStudent(s.id)}
                           aria-label={`Chọn ${s.name}`}
@@ -316,10 +316,10 @@ export default function KnowledgeHeatmapPage({ showToast }) {
                       const cell = cellOf(s.id, t.key);
                       const meta = LEVEL_META[cell.level];
                       return (
-                        <td key={t.key} className="edu-p-1">
+                        <td key={t.key} className="knowledge-heatmap__cell--6">
                           <button
                             type="button"
-                            className={`edu-w-full edu-rounded-lg edu-px-2 edu-py-2 edu-text-center edu-font-semibold edu-transition ${meta.cell}`}
+                            className={`knowledge-heatmap__button--4 ${meta.cell}`}
                             onClick={() => setDetail({ student: s, topic: t, cell })}
                             title={`${s.name} — ${t.label}: ${meta.label}`}
                           >
@@ -334,43 +334,43 @@ export default function KnowledgeHeatmapPage({ showToast }) {
             </table>
           </div>
 
-          <p className="edu-text-xs edu-text-ink-soft">
+          <p className="knowledge-heatmap__text--6">
             Thời gian phản hồi trung bình chỉ tính từ các lượt làm có ghi thời gian từng câu (bài nộp và các ván
             game gần đây); ô hiện "—" nghĩa là chưa có dữ liệu thời gian cho ô đó.
           </p>
 
           {/* ── Chi tiết ô / chủ đề ───────────────────────────────── */}
           {detail && (
-            <section className="edu-rounded-2xl edu-border edu-border-line edu-bg-panel edu-p-4 edu-flex edu-flex-col edu-gap-3" aria-label="Chi tiết ô">
-              <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
-                <h2 className="edu-font-display edu-font-bold edu-text-lg edu-text-ink">
+            <section className="knowledge-heatmap__section--2 admin-flex-row admin-bg-surface" aria-label="Chi tiết ô">
+              <div className="knowledge-heatmap__layout--6 admin-flex-row">
+                <h2 className="knowledge-heatmap__section-title">
                   {detail.student.name} — {detail.topic.label}
                 </h2>
-                <span className={`edu-inline-flex edu-items-center edu-gap-1-5 edu-rounded-full edu-px-2-5 edu-py-1 edu-text-xs edu-font-semibold ${LEVEL_META[detail.cell.level].cell}`}>
+                <span className={`knowledge-heatmap__text--7 admin-pill ${LEVEL_META[detail.cell.level].cell}`}>
                   {LEVEL_META[detail.cell.level].label}
                 </span>
-                <button type="button" className="edu-ml-auto edu-text-sm edu-text-ink-soft edu-hover-underline" onClick={() => setDetail(null)}>
+                <button type="button" className="knowledge-heatmap__button--5" onClick={() => setDetail(null)}>
                   Đóng
                 </button>
               </div>
-              <dl className="edu-grid edu-grid-cols-2 edu-sm-grid-cols-4 edu-gap-3 edu-text-sm">
-                <div><dt className="edu-text-ink-soft">Số câu đã làm</dt><dd className="edu-font-semibold edu-text-ink">{detail.cell.answered}</dd></div>
-                <div><dt className="edu-text-ink-soft">Trả lời đúng</dt><dd className="edu-font-semibold edu-text-ink">{detail.cell.correct} ({detail.cell.accuracy}%)</dd></div>
-                <div><dt className="edu-text-ink-soft">Số lượt làm</dt><dd className="edu-font-semibold edu-text-ink">{detail.cell.sessions}</dd></div>
-                <div><dt className="edu-text-ink-soft">Thời gian TB / câu</dt><dd className="edu-font-semibold edu-text-ink">{fmtSec(detail.cell.avgResponseSec)}</dd></div>
+              <dl className="knowledge-heatmap__grid">
+                <div><dt className="knowledge-heatmap__text--5">Số câu đã làm</dt><dd className="knowledge-heatmap__text--8">{detail.cell.answered}</dd></div>
+                <div><dt className="knowledge-heatmap__text--5">Trả lời đúng</dt><dd className="knowledge-heatmap__text--8">{detail.cell.correct} ({detail.cell.accuracy}%)</dd></div>
+                <div><dt className="knowledge-heatmap__text--5">Số lượt làm</dt><dd className="knowledge-heatmap__text--8">{detail.cell.sessions}</dd></div>
+                <div><dt className="knowledge-heatmap__text--5">Thời gian TB / câu</dt><dd className="knowledge-heatmap__text--8">{fmtSec(detail.cell.avgResponseSec)}</dd></div>
               </dl>
 
-              <div className="edu-flex edu-flex-wrap edu-gap-2">
+              <div className="knowledge-heatmap__layout--7 admin-flex-row">
                 <button
                   type="button"
-                  className="edu-rounded-xl edu-border edu-border-rose-200 edu-bg-rose-50 edu-px-3 edu-py-1-5 edu-text-sm edu-font-medium edu-text-rose-800 edu-hover-bg-rose-100"
+                  className="knowledge-heatmap__button--6 admin-bg-surface admin-accent-surface"
                   onClick={() => selectByTopicLevel(detail.topic.key, ["red"])}
                 >
                   Chọn học sinh vùng đỏ của chủ đề này
                 </button>
                 <button
                   type="button"
-                  className="edu-rounded-xl edu-border edu-border-amber-200 edu-bg-amber-50 edu-px-3 edu-py-1-5 edu-text-sm edu-font-medium edu-text-amber-800 edu-hover-bg-amber-100"
+                  className="knowledge-heatmap__button--7 admin-bg-surface admin-accent-surface"
                   onClick={() => selectByTopicLevel(detail.topic.key, ["yellow"])}
                 >
                   Chọn học sinh vùng vàng của chủ đề này
@@ -378,30 +378,30 @@ export default function KnowledgeHeatmapPage({ showToast }) {
               </div>
 
               <div>
-                <h3 className="edu-font-semibold edu-text-ink edu-mb-2">Câu hỏi thuộc chủ đề này (cả lớp)</h3>
+                <h3 className="knowledge-heatmap__subsection-title">Câu hỏi thuộc chủ đề này (cả lớp)</h3>
                 {topicQuestions.length === 0 ? (
-                  <p className="edu-text-sm edu-text-ink-soft">
+                  <p className="knowledge-heatmap__text--9">
                     Chưa có thống kê theo từng câu cho chủ đề này — thống kê từng câu có từ bài tập được giao
                     và các ván game gần đây; các ván game cũ chỉ lưu số tổng hợp theo ván.
                   </p>
                 ) : (
-                  <div className="edu-overflow-x-auto">
-                    <table className="edu-min-w-full edu-text-sm">
+                  <div className="knowledge-heatmap__block">
+                    <table className="knowledge-heatmap__table--2">
                       <thead>
-                        <tr className="edu-text-left edu-text-ink-soft">
-                          <th className="edu-py-1-5 edu-pr-3 edu-font-medium">Câu hỏi</th>
-                          <th className="edu-py-1-5 edu-pr-3 edu-font-medium">Số lượt trả lời</th>
-                          <th className="edu-py-1-5 edu-pr-3 edu-font-medium">Tỷ lệ làm sai</th>
-                          <th className="edu-py-1-5 edu-font-medium">Thời gian TB</th>
+                        <tr className="knowledge-heatmap__table-row--2">
+                          <th className="knowledge-heatmap__header-cell--4">Câu hỏi</th>
+                          <th className="knowledge-heatmap__header-cell--4">Số lượt trả lời</th>
+                          <th className="knowledge-heatmap__header-cell--4">Tỷ lệ làm sai</th>
+                          <th className="knowledge-heatmap__header-cell--5">Thời gian TB</th>
                         </tr>
                       </thead>
                       <tbody>
                         {topicQuestions.map((q) => (
-                          <tr key={q.questionId} className="edu-border-t edu-border-line-60">
-                            <td className="edu-py-1-5 edu-pr-3 edu-text-ink">{q.content || "(không còn nội dung câu hỏi)"}</td>
-                            <td className="edu-py-1-5 edu-pr-3 edu-text-ink">{q.attempts}</td>
-                            <td className="edu-py-1-5 edu-pr-3 edu-text-ink">{q.wrongRate}% ({q.wrongCount} câu sai)</td>
-                            <td className="edu-py-1-5 edu-text-ink">{fmtSec(q.avgTimeSec)}</td>
+                          <tr key={q.questionId} className="knowledge-heatmap__table-row--3">
+                            <td className="knowledge-heatmap__cell--7">{q.content || "(không còn nội dung câu hỏi)"}</td>
+                            <td className="knowledge-heatmap__cell--7">{q.attempts}</td>
+                            <td className="knowledge-heatmap__cell--7">{q.wrongRate}% ({q.wrongCount} câu sai)</td>
+                            <td className="knowledge-heatmap__cell--8">{fmtSec(q.avgTimeSec)}</td>
                           </tr>
                         ))}
                       </tbody>

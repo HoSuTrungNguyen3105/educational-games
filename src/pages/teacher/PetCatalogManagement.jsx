@@ -25,9 +25,9 @@ import { AlertTriangle, Gift, Info, Palette, PawPrint, RotateCcw, Save, Shirt } 
  * này làm bảng rỗng im lặng.
  */
 const TABS = [
-  { kind: 'species', key: 'species', label: 'Loài', icon: <PawPrint className="edu-w-4 edu-h-4" /> },
-  { kind: 'color', key: 'colors', label: 'Màu thân', icon: <Palette className="edu-w-4 edu-h-4" /> },
-  { kind: 'outfit', key: 'outfits', label: 'Trang phục', icon: <Shirt className="edu-w-4 edu-h-4" /> },
+  { kind: 'species', key: 'species', label: 'Loài', icon: <PawPrint className="pet-catalog__paw-print" /> },
+  { kind: 'color', key: 'colors', label: 'Màu thân', icon: <Palette className="pet-catalog__palette" /> },
+  { kind: 'outfit', key: 'outfits', label: 'Trang phục', icon: <Shirt className="pet-catalog__shirt" /> },
 ];
 
 /** `kind` (số ít, gửi lên server) → key trong response (số nhiều). */
@@ -43,7 +43,7 @@ const EMPTY_OUTFIT = { id: '', name: '', slot: 'hat', colors: '#FACC15', minLeve
 const emptyFor = (kind) =>
   kind === 'species' ? { ...EMPTY_SPECIES } : kind === 'color' ? { ...EMPTY_COLOR } : { ...EMPTY_OUTFIT };
 
-const inputCls = "edu-w-full note-card edu-px-3 edu-py-2 edu-mt-0-5-f8e47d edu-border-ink-10 edu-focus-border-ticket edu-text-sm";
+const inputCls = "pet-catalog__field note-card";
 
 /** Màu ô xem trước: chọn màu đầu tiên của món, hoặc màu thân cho bảng màu. */
 function firstColor(entry) {
@@ -60,11 +60,11 @@ function MissingArtNote({ kind, id }) {
   if (kind !== 'outfit') return null;
   if (!id || getOutfitAsset(id)) return null;
   return (
-    <p className="edu-text-11px edu-text-amber-700 edu-bg-amber-50 edu-border edu-border-amber-200 edu-rounded-lg edu-px-2 edu-py-1-5 edu-flex edu-items-start edu-gap-1-5">
-      <AlertTriangle className="edu-w-3-5 edu-h-3-5 edu-shrink-0 edu-mt-0-5-f8e47d" />
-      <span>Chưa có hình vẽ cho id <code className="edu-font-mono">{id}</code>. Thêm mục vào
-      <code className="edu-font-mono"> src/data/petAssets.js </code>rồi vẽ SVG trong
-      <code className="edu-font-mono"> src/assets/pets/outfits/</code>, nếu không người chơi sẽ không thấy món này.</span>
+    <p className="pet-catalog__badge admin-flex-row admin-bg-surface admin-accent-surface">
+      <AlertTriangle className="pet-catalog__alert-triangle" />
+      <span>Chưa có hình vẽ cho id <code className="pet-catalog__block">{id}</code>. Thêm mục vào
+      <code className="pet-catalog__block"> src/data/petAssets.js </code>rồi vẽ SVG trong
+      <code className="pet-catalog__block"> src/assets/pets/outfits/</code>, nếu không người chơi sẽ không thấy món này.</span>
     </p>
   );
 }
@@ -229,44 +229,44 @@ export default function PetCatalogManagement({ showToast }) {
     const used = usageOf(entry);
     const noArt = tab === 'outfit' && !getOutfitAsset(entry.id);
     return (
-      <tr key={entry.id} className="edu-border-b edu-border-ink-5 edu-last-border-0 edu-align-middle">
-        <td className="edu-px-4 edu-py-2">
+      <tr key={entry.id} className="pet-catalog__table-row">
+        <td className="pet-catalog__cell">
           <Checkbox checked={sel.isSelected(entry.id)} onChange={() => sel.toggle(entry.id)} />
         </td>
-        <td className="edu-px-4 edu-py-2">
+        <td className="pet-catalog__cell">
           {tab === 'outfit' ? (
             // Chỉ món đồ, KHÔNG vẽ con pet — mặt pet giữa lúc chỉnh sửa gây rối
             // và lớp SVG của nó có thể lấn lên hộp thoại đang mở.
             <OutfitPreview id={entry.id} color={firstColor(entry)} size={44} />
           ) : tab === 'color' ? (
-            <span className="edu-block edu-w-9 edu-h-9 edu-rounded-lg edu-border edu-border-ink-10" style={{ background: entry.body }} />
+            <span className="pet-catalog__text" style={{ background: entry.body }} />
           ) : (
-            <span className="edu-text-2xl">{entry.emoji || '🐾'}</span>
+            <span className="pet-catalog__text--2">{entry.emoji || '🐾'}</span>
           )}
         </td>
-        <td className="edu-px-4 edu-py-2">
-          <span className="edu-font-semibold edu-text-sm edu-text-ink">{entry.name}</span>
-          {noArt && <span className="edu-ml-2 edu-text-10px edu-font-bold edu-text-amber-700">chưa có hình</span>}
+        <td className="pet-catalog__cell">
+          <span className="pet-catalog__text--3">{entry.name}</span>
+          {noArt && <span className="pet-catalog__text--4">chưa có hình</span>}
           {tab === 'species' && entry.trait && (
-            <div className="edu-text-11px edu-text-ink-45 edu-mt-0-5-f8e47d">{entry.trait}</div>
+            <div className="pet-catalog__text--5 admin-muted-text">{entry.trait}</div>
           )}
         </td>
-        <td className="edu-px-4 edu-py-2 edu-font-mono edu-text-11px edu-text-ink-50">{entry.id}</td>
+        <td className="pet-catalog__cell--2 admin-muted-text">{entry.id}</td>
         {tab === 'outfit' && (
-          <td className="edu-px-4 edu-py-2 edu-text-xs edu-text-ink-60">{data.slotLabels?.[entry.slot] || entry.slot}</td>
+          <td className="pet-catalog__cell--3 admin-muted-text">{data.slotLabels?.[entry.slot] || entry.slot}</td>
         )}
-        <td className="edu-px-4 edu-py-2">
-          <span className={`edu-px-2 edu-py-0-5 edu-rounded edu-text-10px edu-font-bold ${(entry.minLevel || 1) === 1 ? "edu-bg-teal-15 edu-text-teal" : "edu-bg-gold-20 edu-text-8a6a10"}`}>
+        <td className="pet-catalog__cell">
+          <span className={`pet-catalog__text--6 ${(entry.minLevel || 1) === 1 ? "pet-catalog__text--7 admin-bg-surface admin-accent-surface" : "pet-catalog__text--8 admin-bg-surface admin-accent-surface"}`}>
             Cấp {entry.minLevel || 1}
           </span>
         </td>
-        <td className="edu-px-4 edu-py-2">
-          <span className={`edu-text-xs edu-font-mono ${used > 0 ? "edu-text-ink-70" : "edu-text-ink-25"}`}>{used}</span>
+        <td className="pet-catalog__cell">
+          <span className={`pet-catalog__text--9 ${used > 0 ? "pet-catalog__text--10 admin-muted-text" : "pet-catalog__text--11 admin-muted-text"}`}>{used}</span>
         </td>
-        <td className="edu-px-4 edu-py-2">
-          <div className="edu-flex edu-items-center edu-justify-end edu-gap-2">
-            <button onClick={() => openEdit(entry)} className="edu-text-xs edu-font-semibold edu-text-ticket edu-hover-underline">Sửa</button>
-            <button onClick={() => handleDelete(entry)} className="edu-text-xs edu-font-semibold edu-text-red-400 edu-hover-underline">Xóa</button>
+        <td className="pet-catalog__cell">
+          <div className="pet-catalog__layout admin-flex-row">
+            <button onClick={() => openEdit(entry)} className="pet-catalog__button">Sửa</button>
+            <button onClick={() => handleDelete(entry)} className="pet-catalog__button--2">Xóa</button>
           </div>
         </td>
       </tr>
@@ -276,7 +276,7 @@ export default function PetCatalogManagement({ showToast }) {
   const slotOptions = Object.entries(data?.slotLabels || {});
 
   return (
-    <div className="edu-space-y-4">
+    <div className="pet-catalog__block--2">
       <ManagementHeader subtitle="Thú cưng" title="Danh mục Pet">
         {data && (
           <PrimaryButton onClick={openCreate}>{`+ Thêm ${TABS.find(t => t.kind === tab).label.toLowerCase()}`}</PrimaryButton>
@@ -285,12 +285,12 @@ export default function PetCatalogManagement({ showToast }) {
 
       <StatGrid stats={stats} />
 
-      <div className="note-card edu-p-3 edu-text-xs edu-text-ink-60 edu-flex edu-items-start edu-gap-2">
-        <span className="edu-text-base edu-leading-none"><Info className="edu-w-3-5 edu-h-3-5 edu-text-ink-40" /></span>
+      <div className="pet-catalog__layout--2 admin-muted-text admin-flex-row note-card">
+        <span className="pet-catalog__text--12"><Info className="pet-catalog__info admin-muted-text" /></span>
         <span>
-          Danh mục lưu trong collection <code className="edu-font-mono edu-text-11px">petCatalog</code> trên server.
+          Danh mục lưu trong collection <code className="pet-catalog__text--13">petCatalog</code> trên server.
           Thêm / sửa / xoá ở đây áp dụng cho <strong>toàn bộ</strong> người chơi ngay lập tức.
-          Hình vẽ SVG vẫn nằm ở frontend (<code className="edu-font-mono edu-text-11px">src/data/petAssets.js</code>) — mục không có hình sẽ bị đánh dấu.
+          Hình vẽ SVG vẫn nằm ở frontend (<code className="pet-catalog__text--13">src/data/petAssets.js</code>) — mục không có hình sẽ bị đánh dấu.
         </span>
       </div>
 
@@ -299,19 +299,18 @@ export default function PetCatalogManagement({ showToast }) {
 
       {data && (
         <>
-          <div className="edu-flex edu-gap-2">
+          <div className="pet-catalog__layout--3 admin-flex-row">
             {TABS.map(t => (
               <button key={t.kind} onClick={() => setTab(t.kind)}
-                className={`edu-flex edu-items-center edu-gap-1-5 edu-px-4 edu-py-2 edu-rounded-xl edu-text-sm edu-font-semibold edu-transition
-                  ${tab === t.kind ? "edu-bg-pink edu-text-white" : "edu-bg-ink-5 edu-text-ink-50 edu-hover-bg-ink-10"}`}>
+                className={`pet-catalog__button--3 admin-flex-row ${tab === t.kind ? "pet-catalog__button--4 admin-white-text admin-bg-surface admin-accent-surface" : "pet-catalog__button--5 admin-muted-text admin-bg-surface admin-accent-surface"}`}>
                 {t.icon}
                 {t.label}
-                <span className="edu-text-10px edu-font-mono edu-opacity-70">({data[t.key]?.length ?? 0})</span>
+                <span className="pet-catalog__text--14">({data[t.key]?.length ?? 0})</span>
               </button>
             ))}
             <button onClick={handleReset} title="Xóa toàn bộ và nạp lại danh mục mặc định"
-              className="edu-ml-auto edu-flex edu-items-center edu-gap-1-5 edu-text-xs edu-font-semibold edu-text-ink-40 edu-hover-text-ticket">
-              <RotateCcw className="edu-w-3-5 edu-h-3-5" />
+              className="pet-catalog__button--6 admin-muted-text admin-flex-row">
+              <RotateCcw className="pet-catalog__rotate-ccw" />
               Khôi phục mặc định
             </button>
           </div>
@@ -339,9 +338,9 @@ export default function PetCatalogManagement({ showToast }) {
                   media={tab === 'outfit' ? (
                     <OutfitPreview id={entry.id} color={firstColor(entry)} size={40} />
                   ) : tab === 'color' ? (
-                    <span className="edu-block edu-w-9 edu-h-9 edu-rounded-lg edu-border edu-border-ink-10 edu-shrink-0" style={{ background: entry.body }} />
+                    <span className="pet-catalog__management-table" style={{ background: entry.body }} />
                   ) : (
-                    <span className="edu-text-2xl edu-shrink-0">{entry.emoji || '🐾'}</span>
+                    <span className="pet-catalog__management-table--2">{entry.emoji || '🐾'}</span>
                   )}
                   description={tab === 'species'
                     ? (entry.trait || undefined)
@@ -349,9 +348,9 @@ export default function PetCatalogManagement({ showToast }) {
                       ? (data.slotLabels?.[entry.slot] || entry.slot)
                       : [entry.body, entry.accent].filter(Boolean).join(' · ') || undefined}
                   extra={(
-                    <div className="edu-flex edu-flex-col edu-items-start edu-gap-1">
+                    <div className="pet-catalog__management-table--3 admin-flex-row">
                       <Checkbox checked={sel.isSelected(entry.id)} onChange={() => sel.toggle(entry.id)} label="Chọn để xóa" />
-                      {noArt && <p className="edu-text-11px edu-font-bold edu-text-amber-700">Chưa có hình vẽ</p>}
+                      {noArt && <p className="pet-catalog__management-table--4">Chưa có hình vẽ</p>}
                     </div>
                   )}
                   meta={`${used} đang dùng`}
@@ -366,17 +365,17 @@ export default function PetCatalogManagement({ showToast }) {
 
       {modalOpen && (
         <Modal onClose={closeModal} wide>
-          <div className="edu-flex edu-items-center edu-justify-between edu-mb-3">
-            <h3 className="edu-font-display edu-text-lg edu-text-ink">
+          <div className="pet-catalog__layout--4 admin-flex-row">
+            <h3 className="pet-catalog__subsection-title">
               {editingId ? 'Sửa' : 'Thêm'} {TABS.find(t => t.kind === tab).label.toLowerCase()}
             </h3>
-            <button onClick={closeModal} className="edu-p-1-5 edu-rounded-lg edu-hover-bg-ink-5"><IconClose className="edu-w-5 edu-h-5 edu-text-ink-50" /></button>
+            <button onClick={closeModal} className="pet-catalog__button--7"><IconClose className="pet-catalog__icon-close admin-muted-text" /></button>
           </div>
 
-          <div className="edu-grid edu-sm-grid-cols-2 edu-gap-x-4 edu-gap-y-2">
+          <div className="pet-catalog__grid">
             <Field label="ID *" hint={editingId ? 'ID không thể đổi sau khi phát hành' : 'chữ thường / số / gạch dưới'}>
               <input value={form.id} onChange={e => setF('id', e.target.value)} disabled={!!editingId}
-                className={`${inputCls} edu-font-mono`} placeholder="hat_wizard_01" />
+                className={`${inputCls} pet-catalog__field--2`} placeholder="hat_wizard_01" />
             </Field>
             <Field label="Tên hiển thị *">
               <input value={form.name} onChange={e => setF('name', e.target.value)} className={inputCls} placeholder="Mũ phù thủy" />
@@ -385,30 +384,30 @@ export default function PetCatalogManagement({ showToast }) {
             {tab === 'species' && (
               <>
                 <Field label="Emoji">
-                  <input value={form.emoji} onChange={e => setF('emoji', e.target.value)} className={`${inputCls} edu-text-lg`} placeholder="🐶" />
+                  <input value={form.emoji} onChange={e => setF('emoji', e.target.value)} className={`${inputCls} pet-catalog__field--3`} placeholder="🐶" />
                 </Field>
                 <Field label="Mã hình vẽ" hint="Khớp loại trong src/data/petAssets.js (dog, cat, …)">
-                  <input value={form.shape || ''} onChange={e => setF('shape', e.target.value)} className={`${inputCls} edu-font-mono`} placeholder="dog" />
+                  <input value={form.shape || ''} onChange={e => setF('shape', e.target.value)} className={`${inputCls} pet-catalog__field--2`} placeholder="dog" />
                 </Field>
                 <Field label="Có hình SVG?" hint="Bỏ trống = chỉ hiện emoji">
-                  <select value={form.art || ''} onChange={e => setF('art', e.target.value)} className={`${inputCls} edu-bg-paper2`}>
+                  <select value={form.art || ''} onChange={e => setF('art', e.target.value)} className={`${inputCls} pet-catalog__select admin-panel-surface admin-bg-surface`}>
                     <option value="">Không (chỉ emoji)</option>
                     <option value="svg">Có (vẽ bằng SVG)</option>
                   </select>
                 </Field>
                 <Field label="Màu mặc định" hint={data?.colors?.map(c => c.id).join(', ')}>
-                  <select value={form.defaultColor || ''} onChange={e => setF('defaultColor', e.target.value)} className={`${inputCls} edu-bg-paper2`}>
+                  <select value={form.defaultColor || ''} onChange={e => setF('defaultColor', e.target.value)} className={`${inputCls} pet-catalog__select admin-panel-surface admin-bg-surface`}>
                     <option value="">— Mặc định —</option>
                     {(data?.colors || []).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </select>
                 </Field>
-                <Field label="Đặc điểm" className="edu-sm-col-span-2">
+                <Field label="Đặc điểm" className="pet-catalog__field--4">
                   <input value={form.trait || ''} onChange={e => setF('trait', e.target.value)} className={inputCls} placeholder="Nhanh nhẹn · Trung thành" />
                 </Field>
-                <Field label="Mô tả" className="edu-sm-col-span-2">
-                  <textarea value={form.desc || ''} onChange={e => setF('desc', e.target.value)} rows={2} className={`${inputCls} edu-min-h-60px`} />
+                <Field label="Mô tả" className="pet-catalog__field--4">
+                  <textarea value={form.desc || ''} onChange={e => setF('desc', e.target.value)} rows={2} className={`${inputCls} pet-catalog__textarea`} />
                 </Field>
-                <Field label="Sở thích" hint="ngăn cách bằng dấu phẩy" className="edu-sm-col-span-2">
+                <Field label="Sở thích" hint="ngăn cách bằng dấu phẩy" className="pet-catalog__field--4">
                   <input value={form.likes || ''} onChange={e => setF('likes', e.target.value)} className={inputCls} placeholder="bone, ball, walk" />
                 </Field>
               </>
@@ -417,15 +416,15 @@ export default function PetCatalogManagement({ showToast }) {
             {tab === 'color' && (
               <>
                 <Field label="Màu thân">
-                  <div className="edu-flex edu-gap-2 edu-mt-0-5-f8e47d">
-                    <input type="color" value={form.body} onChange={e => setF('body', e.target.value)} className="edu-w-10 edu-h-10 edu-rounded-xl edu-border edu-border-ink-10 edu-cursor-pointer edu-shrink-0" />
-                    <input value={form.body} onChange={e => setF('body', e.target.value)} className={`${inputCls} edu-font-mono`} />
+                  <div className="pet-catalog__layout--5 admin-flex-row">
+                    <input type="color" value={form.body} onChange={e => setF('body', e.target.value)} className="pet-catalog__field--5" />
+                    <input value={form.body} onChange={e => setF('body', e.target.value)} className={`${inputCls} pet-catalog__field--2`} />
                   </div>
                 </Field>
                 <Field label="Màu nhấn">
-                  <div className="edu-flex edu-gap-2 edu-mt-0-5-f8e47d">
-                    <input type="color" value={form.accent} onChange={e => setF('accent', e.target.value)} className="edu-w-10 edu-h-10 edu-rounded-xl edu-border edu-border-ink-10 edu-cursor-pointer edu-shrink-0" />
-                    <input value={form.accent} onChange={e => setF('accent', e.target.value)} className={`${inputCls} edu-font-mono`} />
+                  <div className="pet-catalog__layout--5 admin-flex-row">
+                    <input type="color" value={form.accent} onChange={e => setF('accent', e.target.value)} className="pet-catalog__field--5" />
+                    <input value={form.accent} onChange={e => setF('accent', e.target.value)} className={`${inputCls} pet-catalog__field--2`} />
                   </div>
                 </Field>
               </>
@@ -434,15 +433,15 @@ export default function PetCatalogManagement({ showToast }) {
             {tab === 'outfit' && (
               <>
                 <Field label="Ô trang phục *" hint="Ô này phải khớp OUTFIT_SLOTS ở frontend, nếu không sẽ không hiện">
-                  <select value={form.slot} onChange={e => setF('slot', e.target.value)} className={`${inputCls} edu-bg-paper2`}>
+                  <select value={form.slot} onChange={e => setF('slot', e.target.value)} className={`${inputCls} pet-catalog__select admin-panel-surface admin-bg-surface`}>
                     {slotOptions.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
                   </select>
                 </Field>
                 <Field label="Cấp mở khoá">
                   <input type="number" min={1} value={form.minLevel} onChange={e => setF('minLevel', e.target.value)} className={inputCls} />
                 </Field>
-                <Field label="Bảng màu *" hint="ngăn cách bằng dấu phẩy — phải khớp token trong SVG" className="edu-sm-col-span-2">
-                  <input value={form.colors} onChange={e => setF('colors', e.target.value)} className={`${inputCls} edu-font-mono`} placeholder="#FACC15, #FFD75E" />
+                <Field label="Bảng màu *" hint="ngăn cách bằng dấu phẩy — phải khớp token trong SVG" className="pet-catalog__field--4">
+                  <input value={form.colors} onChange={e => setF('colors', e.target.value)} className={`${inputCls} pet-catalog__field--2`} placeholder="#FACC15, #FFD75E" />
                 </Field>
               </>
             )}
@@ -454,9 +453,9 @@ export default function PetCatalogManagement({ showToast }) {
             )}
           </div>
 
-          {tab === 'outfit' && <div className="edu-mt-3"><MissingArtNote kind={tab} id={form.id} /></div>}
+          {tab === 'outfit' && <div className="pet-catalog__block--3"><MissingArtNote kind={tab} id={form.id} /></div>}
 
-          <div className="edu-mt-4 edu-flex edu-justify-center edu-py-3 edu-rounded-xl edu-bg-ink-0-03">
+          <div className="pet-catalog__layout--6 admin-flex-row admin-bg-surface admin-accent-surface">
             {tab === 'outfit' ? (
               <PetRenderer
                 species="dog" color="cream" size={96}
@@ -466,16 +465,16 @@ export default function PetCatalogManagement({ showToast }) {
             ) : tab === 'color' ? (
               <PetRenderer species="dog" color={editingId || form.id} size={96} />
             ) : (
-              <span className="edu-text-6xl">{form.emoji || '🐾'}</span>
+              <span className="pet-catalog__text--15">{form.emoji || '🐾'}</span>
             )}
           </div>
 
-          {formError && <p className="edu-text-ticket edu-text-sm edu-mt-2-2c9310">{formError}</p>}
+          {formError && <p className="pet-catalog__text--16">{formError}</p>}
 
-          <div className="edu-mt-4 edu-flex edu-items-center edu-gap-2 edu-justify-end">
+          <div className="pet-catalog__layout--7 admin-flex-row">
             <GhostButton onClick={closeModal}>Hủy</GhostButton>
             <PrimaryButton onClick={handleSave} disabled={saving}>
-              <span className="edu-flex edu-items-center edu-gap-1-5"><Save className="edu-w-4 edu-h-4" />{saving ? 'Đang lưu...' : editingId ? 'Cập nhật' : 'Thêm mới'}</span>
+              <span className="pet-catalog__text--17 admin-flex-row"><Save className="pet-catalog__save" />{saving ? 'Đang lưu...' : editingId ? 'Cập nhật' : 'Thêm mới'}</span>
             </PrimaryButton>
           </div>
         </Modal>

@@ -43,7 +43,7 @@ const MenuItem = ({ item: { id, label, icon: Icon, route, badge, badgeLabel }, a
     aria-label={Number(badge) > 0 && badgeLabel ? `${label} — ${badge} ${badgeLabel}` : undefined}
   >
     <Icon />
-    <span className="edu-flex-1">{label}</span>
+    <span className="dashboard-sidebar__text admin-flex-grow">{label}</span>
     <Badge value={badge} label={badgeLabel} />
   </button>
 )
@@ -55,10 +55,10 @@ const MenuSection = ({ section, activeId, collapsed, onToggle }) => (
       <button
         onClick={onToggle}
         aria-expanded={!collapsed}
-        className="edu-menu-label edu-flex edu-w-full edu-items-center edu-justify-between edu-hover-opacity-80 edu-transition"
+        className="dashboard-sidebar__button admin-flex-row edu-menu-label"
       >
         {section.label}
-        <ChevronDown className={cx("edu-w-3-5 edu-h-3-5 edu-transition-transform", collapsed && "edu-rotate-90")} />
+        <ChevronDown className={cx("dashboard-sidebar__chevron-down", collapsed && "dashboard-sidebar__chevron-down--2")} />
       </button>
     )}
     {!collapsed && section.items.map((item) => <MenuItem key={item.id} item={item} active={activeId === item.id} />)}
@@ -71,30 +71,30 @@ const Tile = ({ icon: Icon, label, active, onClick, onTouchStart, style, badge, 
     aria-label={Number(badge) > 0 && badgeLabel ? `${label} — ${badge} ${badgeLabel}` : undefined}>
     <Badge value={badge} label={badgeLabel} className="edu-tile-badge" />
     <Icon />
-    <span className="edu-leading-tight edu-line-clamp-2">{label}</span>
+    <span className="dashboard-sidebar__text--2">{label}</span>
   </button>
 )
 
-const TileGrid = ({ children }) => <div className="edu-grid edu-grid-cols-3 edu-gap-2">{children}</div>
+const TileGrid = ({ children }) => <div className="dashboard-sidebar__grid">{children}</div>
 
 /** Nút trên thanh điều hướng dưới (mobile). */
 const MobileTab = ({ item: { label, icon: Icon, route, badge, badgeLabel }, active }) => (
   <button onClick={() => navigate(route)} className={cx('edu-mobile-nav-btn', active && 'is-active')}
     aria-label={Number(badge) > 0 && badgeLabel ? `${label} — ${badge} ${badgeLabel}` : undefined}>
-    <span className="edu-relative edu-inline-flex">
+    <span className="dashboard-sidebar__text--3 admin-relative">
       <Icon />
       <Badge value={badge} label={badgeLabel} className="edu-mobile-badge" />
     </span>
-    <span className="edu-leading-tight">{label}</span>
+    <span className="dashboard-sidebar__text--4">{label}</span>
   </button>
 )
 
 const UserCard = ({ user, role }) => (
   <div className="edu-side-user">
     <div className="edu-side-avatar">{initialsOf(user.name)}</div>
-    <div className="edu-min-w-0-179d12 edu-flex-1">
-      <p className="edu-side-name edu-truncate">{user.name}</p>
-      <p className="edu-side-role edu-truncate">{getRoleLabel(role)}</p>
+    <div className="dashboard-sidebar__block admin-flex-grow admin-min-width-zero">
+      <p className="dashboard-sidebar__text--5 edu-side-name">{user.name}</p>
+      <p className="dashboard-sidebar__text--5 edu-side-role">{getRoleLabel(role)}</p>
     </div>
   </div>
 )
@@ -115,34 +115,34 @@ function MorePanel({ sections, count, activeId, user, onClose, onLogout, title, 
 
   return (
     <div
-      className="edu-sm-hidden edu-fixed edu-inset-0 edu-z-60 edu-more-panel edu-flex edu-flex-col anim-pop"
+      className="dashboard-sidebar__layout admin-flex-row edu-more-panel anim-pop"
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
-      <header className="edu-shrink-0 edu-flex edu-items-center edu-gap-3 edu-px-3 edu-h-12 edu-more-head">
-        <button onClick={onClose} aria-label="Đóng" className="edu-w-8 edu-h-8 edu-rounded edu-grid edu-place-items-center edu-bg-white-10 edu-hover-bg-white-20 edu-transition">
-          <IconClose className="edu-w-4 edu-h-4" />
+      <header className="dashboard-sidebar__header admin-flex-row edu-more-head">
+        <button onClick={onClose} aria-label="Đóng" className="dashboard-sidebar__button--2 admin-bg-surface">
+          <IconClose className="dashboard-sidebar__icon-close" />
         </button>
-        <div className="edu-flex-1 edu-min-w-0-179d12">
+        <div className="dashboard-sidebar__block--2 admin-flex-grow admin-min-width-zero">
           <p className="edu-more-title">{title}</p>
           <p className="edu-more-sub">{count} mục</p>
         </div>
       </header>
 
-      <div className="edu-shrink-0 edu-px-3 edu-pt-3">
-        <label className="edu-flex edu-items-center edu-gap-2 edu-h-10 edu-px-3 edu-rounded-lg edu-bg-black-5 edu-focus-within-ring-2 edu-ring-current-30 edu-transition">
-          <Search className="edu-w-4 edu-h-4 edu-opacity-60" />
+      <div className="dashboard-sidebar__block--3">
+        <label className="dashboard-sidebar__label admin-flex-row admin-bg-surface admin-accent-surface">
+          <Search className="dashboard-sidebar__search" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={searchPlaceholder}
-            className="edu-flex-1 edu-bg-transparent edu-outline-none edu-text-sm"
+            className="dashboard-sidebar__field admin-flex-grow admin-bg-surface"
           />
-          {q && <button onClick={() => setQ('')} aria-label="Xoá"><IconClose className="edu-w-3-5 edu-h-3-5 edu-opacity-60" /></button>}
+          {q && <button onClick={() => setQ('')} aria-label="Xoá"><IconClose className="dashboard-sidebar__icon-close--2" /></button>}
         </label>
       </div>
 
-      <div className="edu-flex-1 edu-overflow-y-auto edu-overscroll-contain edu-p-3 edu-space-y-4">
-        {shown.length === 0 && <p className="edu-text-center edu-text-sm edu-opacity-60 edu-pt-8">Không tìm thấy mục nào</p>}
+      <div className="dashboard-sidebar__block--4 admin-flex-grow">
+        {shown.length === 0 && <p className="dashboard-sidebar__text--6">Không tìm thấy mục nào</p>}
         {shown.map((s) => (
           <section key={s.id}>
             {s.label && <h4 className="edu-more-label">{s.label}</h4>}
@@ -244,7 +244,7 @@ export default function DashboardSidebar({
   }, [activeId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const plusButton = (
-    <div key="plus" className="edu-relative edu-flex edu-items-center edu-justify-center">
+    <div key="plus" className="dashboard-sidebar__layout--2 admin-flex-row admin-relative">
       <button onClick={() => setMoreOpen((v) => !v)}
         aria-label={todoTotal > 0 ? `Mở bảng quản lý — ${todoTotal} việc cần làm` : 'Mở bảng quản lý'}
         className={cx('edu-mobile-plus', moreOpen && 'is-open')}>
@@ -265,7 +265,7 @@ export default function DashboardSidebar({
   return (
     <>
        <aside className={cx('edu-admin-sidebar', mini && 'is-mini')}>
-        <div className="edu-flex edu-flex-col edu-h-full edu-min-h-0">
+        <div className="dashboard-sidebar__layout--3 admin-flex-row">
           <button
             type="button"
             className="edu-side-toggle"
@@ -274,7 +274,7 @@ export default function DashboardSidebar({
             aria-label={mini ? 'Mở rộng menu' : 'Thu gọn menu'}
             title={mini ? 'Mở rộng menu' : 'Thu gọn menu'}
           >
-            {mini ? <ChevronRight className="edu-w-4 edu-h-4" /> : <ChevronLeft className="edu-w-4 edu-h-4" />}
+            {mini ? <ChevronRight className="dashboard-sidebar__chevron-right" /> : <ChevronLeft className="dashboard-sidebar__chevron-left" />}
           </button>
           <div className="edu-menu-search">
             <Search className="edu-menu-search__icon" aria-hidden="true" />
@@ -288,13 +288,13 @@ export default function DashboardSidebar({
             />
             {menuQuery && (
               <button type="button" onClick={() => setMenuQuery('')} aria-label="Xoá tìm kiếm menu" className="edu-menu-search__clear">
-                <IconClose className="edu-w-3-5 edu-h-3-5" />
+                <IconClose className="dashboard-sidebar__icon-close--3" />
               </button>
             )}
           </div>
-          <nav className="edu-menu edu-flex-1 edu-min-h-0 edu-overflow-y-auto" ref={navRef}>
+          <nav className="dashboard-sidebar__nav admin-flex-grow edu-menu" ref={navRef}>
             {shownSections.length === 0 && (
-              <p className="edu-px-3 edu-py-4 edu-text-12px edu-opacity-60">Không tìm thấy mục nào khớp “{menuQuery.trim()}”.</p>
+              <p className="dashboard-sidebar__text--7">Không tìm thấy mục nào khớp “{menuQuery.trim()}”.</p>
             )}
             {shownSections.map((s) => (
               <MenuSection key={s.id} section={s} activeId={activeId}
@@ -305,8 +305,8 @@ export default function DashboardSidebar({
         </div>
       </aside>
 
-      <nav className="edu-sm-hidden edu-mobile-nav">
-        <div className="edu-flex edu-items-center edu-justify-around edu-h-16 edu-px-2">{mobileTabs}</div>
+      <nav className="dashboard-sidebar__nav--2 edu-mobile-nav">
+        <div className="dashboard-sidebar__layout--4 admin-flex-row">{mobileTabs}</div>
       </nav>
 
       {moreOpen && (

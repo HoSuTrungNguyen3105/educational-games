@@ -17,12 +17,12 @@ import { formatDateVN, formatDateTimeVN } from "../../lib/formatVi.js";
 // ParentMessagesPanel được dùng lại ở Trung tâm liên lạc (tab Tin nhắn
 // phụ huynh) để không có hai bản sao giao diện/logic.
 
-const inputCls = "edu-w-full edu-px-3-5 edu-py-2-5 edu-rounded-xl edu-border edu-border-slate-200 edu-bg-white edu-text-sm edu-outline-none edu-focus-border-3b82f6 edu-transition-colors";
-const cardCls = "edu-bg-white edu-rounded-2xl edu-border edu-border-slate-200 edu-shadow-sm";
+const inputCls = "contact-book__field admin-bg-surface";
+const cardCls = "contact-book__card admin-flat-shadow admin-bg-surface";
 const LEAVE_META = {
-  pending: { label: "Chờ duyệt", cls: "edu-bg-amber-100 edu-text-amber-700" },
-  approved: { label: "Đã duyệt", cls: "edu-bg-emerald-100 edu-text-emerald-700" },
-  rejected: { label: "Từ chối", cls: "edu-bg-red-100 edu-text-red-700" },
+  pending: { label: "Chờ duyệt", cls: "contact-book__cls admin-bg-surface admin-accent-surface" },
+  approved: { label: "Đã duyệt", cls: "contact-book__cls--2 admin-bg-surface admin-accent-surface" },
+  rejected: { label: "Từ chối", cls: "contact-book__cls--3 admin-bg-surface admin-accent-surface" },
 };
 
 /** Chuẩn ngày hiển thị dd/MM/yyyy (nhận cả "yyyy-MM-dd" lẫn ISO đầy đủ). */
@@ -54,17 +54,17 @@ const sameLocalDay = (iso, day) => {
 
 function FilterBar({ search, setSearch, searchPlaceholder, children }) {
   return (
-    <div className="edu-flex edu-flex-wrap edu-gap-2">
-      <div className="edu-relative edu-flex-1 edu-min-w-200px">
-        <Search className="edu-w-4 edu-h-4 edu-absolute edu-left-3 edu-top-1-2 edu-translate-y-1-2 edu-text-slate-400" />
+    <div className="contact-book__layout admin-flex-row">
+      <div className="contact-book__block admin-flex-grow admin-relative">
+        <Search className="contact-book__search" />
         <input value={search} onChange={(e) => setSearch(e.target.value)}
-          placeholder={searchPlaceholder} className={`${inputCls} edu-pl-9`} />
+          placeholder={searchPlaceholder} className={`${inputCls} contact-book__field--2`} />
       </div>
       {children}
     </div>
   );
 }
-const selectCls = "edu-px-3 edu-py-2-5 edu-rounded-xl edu-border edu-border-slate-200 edu-bg-white edu-text-sm edu-outline-none edu-focus-border-3b82f6";
+const selectCls = "contact-book__select admin-bg-surface";
 
 export default function ContactBookPage({ showToast, initialTab = "leave" }) {
   const user = useUserAuthStore((s) => s.user);
@@ -105,37 +105,37 @@ export default function ContactBookPage({ showToast, initialTab = "leave" }) {
   const pendingCount = pendingExact ?? leave.filter((r) => r.status === "pending").length;
   const unreadCount = inbox.reduce((sum, t) => sum + (t.unreadCount || 0), 0);
   const badge = (n, tone) => n > 0 && (
-    <span className={`edu-min-w-20px edu-h-5 edu-px-1 edu-rounded-full edu-text-11px edu-font-bold edu-inline-flex edu-items-center edu-justify-center ${tone}`}>{n}</span>
+    <span className={`contact-book__text admin-pill ${tone}`}>{n}</span>
   );
 
   return (
-    <div className="edu-space-y-4 edu-max-w-5xl">
+    <div className="contact-book__block--2">
       <div>
-        <h1 className="edu-text-xl edu-font-bold edu-text-1e293b edu-flex edu-items-center edu-gap-2">
-          <NotebookPen className="edu-w-5 edu-h-5 edu-text-3b82f6" /> Sổ liên lạc
+        <h1 className="contact-book__title admin-flex-row">
+          <NotebookPen className="contact-book__notebook-pen" /> Sổ liên lạc
         </h1>
-        <p className="edu-text-sm edu-text-slate-500 edu-mt-0-5-f8e47d">
+        <p className="contact-book__text--2">
           Đơn xin nghỉ, tin nhắn phụ huynh và nhận xét học sinh
           {user?.role === "admin" ? " của mọi lớp." : " của các lớp bạn phụ trách."}
           {" "}Số chờ duyệt đếm toàn bộ đơn chờ trong phạm vi này.
         </p>
       </div>
 
-      <div className="edu-flex edu-flex-wrap edu-gap-2">
+      <div className="contact-book__layout admin-flex-row">
         {[
-          { id: "leave", label: "Đơn xin nghỉ", icon: FileText, count: pendingCount, tone: "edu-bg-amber-500 edu-text-white" },
-          { id: "messages", label: "Tin nhắn phụ huynh", icon: MessageCircle, count: unreadCount, tone: "edu-bg-red-500 edu-text-white" },
+          { id: "leave", label: "Đơn xin nghỉ", icon: FileText, count: pendingCount, tone: "contact-book__tone admin-white-text admin-bg-surface admin-accent-surface" },
+          { id: "messages", label: "Tin nhắn phụ huynh", icon: MessageCircle, count: unreadCount, tone: "contact-book__tone--2 admin-white-text admin-bg-surface admin-accent-surface" },
           { id: "comments", label: "Nhận xét học sinh", icon: NotebookPen, count: 0, tone: "" },
         ].map((t) => (
           <button key={t.id} onClick={() => setTab(t.id)}
-            className={`edu-inline-flex edu-items-center edu-gap-1-5 edu-px-4 edu-py-2 edu-rounded-full edu-text-sm edu-font-bold edu-transition-colors ${tab === t.id ? "edu-bg-3b82f6 edu-text-white" : "edu-bg-white edu-border edu-border-slate-200 edu-text-slate-600 edu-hover-bg-slate-50"}`}>
-            <t.icon className="edu-w-4 edu-h-4" /> {t.label} {badge(t.count, tab === t.id ? "edu-bg-white edu-text-2563eb" : t.tone)}
+            className={`contact-book__button admin-pill ${tab === t.id ? "contact-book__button--2 admin-white-text admin-bg-surface" : "contact-book__button--3 admin-bg-surface"}`}>
+            <t.icon className="contact-book__block--3" /> {t.label} {badge(t.count, tab === t.id ? "contact-book__badge admin-bg-surface" : t.tone)}
           </button>
         ))}
       </div>
 
       {loading ? (
-        <div className="edu-py-16 edu-flex edu-justify-center"><Loader label="Đang tải sổ liên lạc..." /></div>
+        <div className="contact-book__layout--2 admin-flex-row"><Loader label="Đang tải sổ liên lạc..." /></div>
       ) : error ? (
         <ErrorState subtitle={error} onRetry={load} />
       ) : (
@@ -179,7 +179,7 @@ function LeaveTab({ leave, classes, reload, showToast }) {
     } finally { setBusyId(""); }
   }
   return (
-    <div className="edu-space-y-3">
+    <div className="contact-book__block--4">
       <FilterBar search={search} setSearch={setSearch} searchPlaceholder="Tìm học sinh, phụ huynh, lý do...">
         <select value={classId} onChange={(e) => setClassId(e.target.value)} className={selectCls} aria-label="Lọc theo lớp">
           <option value="">Mọi lớp</option>
@@ -194,24 +194,24 @@ function LeaveTab({ leave, classes, reload, showToast }) {
         <input type="date" value={day} onChange={(e) => setDay(e.target.value)} className={selectCls}
           aria-label="Lọc đơn có ngày nghỉ này" title="Đơn có ngày nghỉ này" />
       </FilterBar>
-      <div className={`${cardCls} edu-p-5`}>
+      <div className={`${cardCls} contact-book__block--5`}>
         {filtered.length === 0 ? (
           <EmptyState title={leave.length ? "Không có đơn nào khớp bộ lọc" : "Chưa có đơn xin nghỉ nào"}
             subtitle={leave.length ? "Thử xoá bớt điều kiện lọc." : "Phụ huynh gửi đơn từ trang Phụ huynh sẽ hiện ở đây để bạn duyệt."} />
         ) : (
-          <div className="edu-divide-y edu-divide-slate-100">
+          <div className="contact-book__block--6">
             {filtered.map((r) => (
-              <div key={r.id} className="edu-py-3 edu-flex edu-flex-wrap edu-items-start edu-gap-3">
-                <div className="edu-min-w-0-179d12 edu-flex-1">
-                  <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
-                    <span className="edu-font-semibold edu-text-sm edu-text-1e293b">{r.studentName}</span>
-                    {r.className && <span className="edu-text-xs edu-text-slate-400">Lớp {r.className}</span>}
-                    <span className={`edu-px-2-5 edu-py-0-5 edu-rounded-full edu-text-xs edu-font-bold ${LEAVE_META[r.status]?.cls || "edu-bg-slate-100 edu-text-slate-600"}`}>
+              <div key={r.id} className="contact-book__layout--3 admin-flex-row">
+                <div className="contact-book__block--7 admin-flex-grow admin-min-width-zero">
+                  <div className="contact-book__layout--4 admin-flex-row">
+                    <span className="contact-book__text--3">{r.studentName}</span>
+                    {r.className && <span className="contact-book__text--4">Lớp {r.className}</span>}
+                    <span className={`contact-book__text--5 admin-pill ${LEAVE_META[r.status]?.cls || "contact-book__text--6 admin-bg-surface"}`}>
                       {LEAVE_META[r.status]?.label || r.status}
                     </span>
                   </div>
-                  <p className="edu-text-sm edu-text-slate-500 edu-mt-0-5-f8e47d">{r.reason}</p>
-                  <p className="edu-text-xs edu-text-slate-400 edu-mt-1-cc2c9a">
+                  <p className="contact-book__text--2">{r.reason}</p>
+                  <p className="contact-book__text--7">
                     Nghỉ {r.dateFrom === r.dateTo ? fmtDate(r.dateFrom) : `${fmtDate(r.dateFrom)} → ${fmtDate(r.dateTo)}`}
                     {r.parentName ? ` · phụ huynh ${r.parentName}` : ""}
                     {r.createdAt ? ` · gửi ${fmtDateTime(r.createdAt)}` : ""}
@@ -219,14 +219,14 @@ function LeaveTab({ leave, classes, reload, showToast }) {
                   </p>
                 </div>
                 {r.status === "pending" && (
-                  <div className="edu-flex edu-gap-2 edu-shrink-0">
+                  <div className="contact-book__layout--5 admin-flex-row">
                     <button onClick={() => decide(r, true)} disabled={busyId === r.id}
-                      className="edu-inline-flex edu-items-center edu-gap-1 edu-px-3-5 edu-py-1-5 edu-rounded-full edu-bg-emerald-600 edu-text-white edu-text-xs edu-font-bold edu-hover-bg-emerald-700 edu-disabled-opacity-50">
-                      <Check className="edu-w-3-5 edu-h-3-5" /> Duyệt
+                      className="contact-book__button--4 admin-white-text admin-bg-surface admin-accent-surface admin-pill">
+                      <Check className="contact-book__check" /> Duyệt
                     </button>
                     <button onClick={() => decide(r, false)} disabled={busyId === r.id}
-                      className="edu-inline-flex edu-items-center edu-gap-1 edu-px-3-5 edu-py-1-5 edu-rounded-full edu-bg-red-50 edu-text-red-600 edu-text-xs edu-font-bold edu-hover-bg-red-100 edu-disabled-opacity-50">
-                      <X className="edu-w-3-5 edu-h-3-5" /> Từ chối
+                      className="contact-book__button--5 admin-bg-surface admin-accent-surface admin-pill">
+                      <X className="contact-book__x" /> Từ chối
                     </button>
                   </div>
                 )}
@@ -357,7 +357,7 @@ export function ParentMessagesPanel({ inbox: inboxProp, classes: classesProp, us
   }, [active, user]);
 
   return (
-    <div className="edu-space-y-3">
+    <div className="contact-book__block--4">
       <FilterBar search={search} setSearch={setSearch} searchPlaceholder="Tìm học sinh, phụ huynh, nội dung...">
         <select value={classId} onChange={(e) => setClassId(e.target.value)} className={selectCls} aria-label="Lọc theo lớp">
           <option value="">Mọi lớp</option>
@@ -371,32 +371,32 @@ export function ParentMessagesPanel({ inbox: inboxProp, classes: classesProp, us
         <input type="date" value={day} onChange={(e) => setDay(e.target.value)} className={selectCls}
           aria-label="Lọc theo ngày tin cuối" title="Ngày tin nhắn cuối" />
         <button type="button" onClick={() => setDirectoryOpen((v) => !v)}
-          className="edu-inline-flex edu-items-center edu-gap-1-5 edu-px-4 edu-py-2-5 edu-rounded-xl edu-bg-3b82f6 edu-text-white edu-text-sm edu-font-bold edu-hover-bg-2563eb">
-          <UserPlus className="edu-w-4 edu-h-4" /> Nhắn phụ huynh học sinh
+          className="contact-book__button--6 admin-white-text admin-bg-surface">
+          <UserPlus className="contact-book__user-plus" /> Nhắn phụ huynh học sinh
         </button>
       </FilterBar>
 
       {directoryOpen && (
-        <div className={`${cardCls} edu-p-4 edu-space-y-3`}>
-          <div className="edu-relative">
-            <Search className="edu-w-4 edu-h-4 edu-absolute edu-left-3 edu-top-1-2 edu-translate-y-1-2 edu-text-slate-400" />
+        <div className={`${cardCls} contact-book__block--8`}>
+          <div className="contact-book__block--9 admin-relative">
+            <Search className="contact-book__search" />
             <input value={directoryQuery} onChange={(e) => setDirectoryQuery(e.target.value)} autoFocus
-              placeholder="Tìm học sinh trong phạm vi của bạn..." className={`${inputCls} edu-pl-9`} />
+              placeholder="Tìm học sinh trong phạm vi của bạn..." className={`${inputCls} contact-book__field--2`} />
           </div>
           {directoryLoading ? (
-            <p className="edu-text-sm edu-text-slate-400">Đang tìm...</p>
+            <p className="contact-book__text--8">Đang tìm...</p>
           ) : directory.length === 0 ? (
-            <p className="edu-text-sm edu-text-slate-400">Không có học sinh nào khớp.</p>
+            <p className="contact-book__text--8">Không có học sinh nào khớp.</p>
           ) : (
-            <div className="edu-divide-y edu-divide-slate-100 edu-max-h-72 edu-overflow-y-auto">
+            <div className="contact-book__block--10">
               {directory.map((st) => (
-                <div key={st.studentId} className="edu-py-2-5 edu-flex edu-flex-wrap edu-items-center edu-gap-2">
-                  <div className="edu-min-w-0-179d12 edu-flex-1">
-                    <p className="edu-font-semibold edu-text-sm edu-text-1e293b">{st.studentName}</p>
-                    <p className="edu-text-xs edu-text-slate-400">{st.className ? `Lớp ${st.className}` : "Chưa thuộc lớp"}</p>
+                <div key={st.studentId} className="contact-book__layout--6 admin-flex-row">
+                  <div className="contact-book__block--7 admin-flex-grow admin-min-width-zero">
+                    <p className="contact-book__text--3">{st.studentName}</p>
+                    <p className="contact-book__text--4">{st.className ? `Lớp ${st.className}` : "Chưa thuộc lớp"}</p>
                   </div>
                   {st.parents.length === 0 ? (
-                    <span className="edu-text-xs edu-text-slate-400">Chưa có phụ huynh liên kết</span>
+                    <span className="contact-book__text--4">Chưa có phụ huynh liên kết</span>
                   ) : st.parents.map((parent) => (
                     <button key={parent.id} type="button"
                       onClick={() => {
@@ -408,8 +408,8 @@ export function ParentMessagesPanel({ inbox: inboxProp, classes: classesProp, us
                           assignees: st.assignees, handled: false, unreadCount: 0,
                         });
                       }}
-                      className="edu-inline-flex edu-items-center edu-gap-1 edu-px-3 edu-py-1-5 edu-rounded-full edu-bg-blue-50 edu-text-blue-700 edu-text-xs edu-font-bold edu-hover-bg-blue-100">
-                      <MessageCircle className="edu-w-3-5 edu-h-3-5" /> {parent.name}
+                      className="contact-book__button--7 admin-bg-surface admin-accent-surface admin-pill">
+                      <MessageCircle className="contact-book__message-circle" /> {parent.name}
                     </button>
                   ))}
                 </div>
@@ -419,50 +419,50 @@ export function ParentMessagesPanel({ inbox: inboxProp, classes: classesProp, us
         </div>
       )}
 
-      <div className="edu-grid edu-sm-grid-cols-280px-1fr edu-gap-4 edu-items-start">
-        <div className={`${cardCls} edu-p-2 edu-max-h-70vh edu-overflow-y-auto`}>
+      <div className="contact-book__grid">
+        <div className={`${cardCls} contact-book__block--11`}>
           {filtered.length === 0 ? (
             <EmptyState title={inbox.length ? "Không có luồng nào khớp bộ lọc" : "Chưa có tin nhắn phụ huynh nào"}
               subtitle={inbox.length ? "Thử xoá bớt điều kiện lọc." : "Phụ huynh nhắn từ trang Phụ huynh sẽ hiện ở đây, hoặc bấm “Nhắn phụ huynh học sinh” để nhắn trước."} />
           ) : filtered.map((item) => (
             <button key={threadKeyOf(item)} onClick={() => openThread(item)}
-              className={`edu-w-full edu-text-left edu-px-3 edu-py-2-5 edu-rounded-xl edu-transition-colors ${active && threadKeyOf(active) === threadKeyOf(item) ? "edu-bg-blue-50" : "edu-hover-bg-slate-50"}`}>
-              <span className="edu-flex edu-items-center edu-gap-2">
-                <span className="edu-font-semibold edu-text-sm edu-text-1e293b edu-truncate edu-flex-1">
+              className={`contact-book__button--8 ${active && threadKeyOf(active) === threadKeyOf(item) ? "contact-book__button--9 admin-bg-surface admin-accent-surface" : "contact-book__button--10"}`}>
+              <span className="contact-book__text--9 admin-flex-row">
+                <span className="contact-book__text--10 admin-flex-grow">
                   {item.parentName || "Phụ huynh"} · {item.studentName}
                 </span>
                 {item.unreadCount > 0 && (
-                  <span className="edu-min-w-20px edu-h-5 edu-px-1 edu-rounded-full edu-bg-red-500 edu-text-white edu-text-11px edu-font-bold edu-inline-flex edu-items-center edu-justify-center edu-shrink-0">
+                  <span className="contact-book__badge--2 admin-white-text admin-bg-surface admin-accent-surface admin-pill">
                     {item.unreadCount}
                   </span>
                 )}
               </span>
-              <span className="edu-block edu-text-xs edu-text-slate-400 edu-truncate edu-mt-0-5-f8e47d">
+              <span className="contact-book__text--11">
                 {item.lastFromRole === "parent" ? `${item.parentName || "Phụ huynh"}: ` : "Bạn: "}{item.lastMessage}
               </span>
-              <span className="edu-flex edu-flex-wrap edu-gap-x-2 edu-text-11px edu-text-slate-400 edu-mt-1-cc2c9a">
+              <span className="contact-book__text--12 admin-flex-row">
                 {item.className && <span>Lớp {item.className}</span>}
                 <span>{fmtDateTime(item.lastAt)}</span>
                 {item.handled
-                  ? <span className="edu-text-emerald-600 edu-font-semibold">Đã xử lý{item.handledByName ? ` · ${item.handledByName}` : ""}</span>
-                  : <span className="edu-text-amber-600 edu-font-semibold">Chưa xử lý</span>}
+                  ? <span className="contact-book__text--13">Đã xử lý{item.handledByName ? ` · ${item.handledByName}` : ""}</span>
+                  : <span className="contact-book__text--14">Chưa xử lý</span>}
                 {item.assigneeName && <span>· Giao: {item.assigneeName}</span>}
               </span>
             </button>
           ))}
         </div>
 
-        <div className={`${cardCls} edu-p-5`}>
+        <div className={`${cardCls} contact-book__block--5`}>
           {!active ? (
             <EmptyState title="Chọn một luồng tin nhắn" subtitle="Chọn phụ huynh bên trái để xem, trả lời, đánh dấu đã xử lý hoặc giao việc." />
           ) : (
             <>
-              <div className="edu-flex edu-flex-wrap edu-items-start edu-gap-3 edu-mb-3">
-                <div className="edu-min-w-0-179d12 edu-flex-1">
-                  <h2 className="edu-font-bold edu-text-1e293b">
+              <div className="contact-book__layout--7 admin-flex-row">
+                <div className="contact-book__block--7 admin-flex-grow admin-min-width-zero">
+                  <h2 className="contact-book__section-title">
                     {active.parentName || "Phụ huynh"} — phụ huynh của {active.studentName}
                   </h2>
-                  <p className="edu-text-xs edu-text-slate-400">
+                  <p className="contact-book__text--4">
                     {active.className ? `Lớp ${active.className} · ` : ""}
                     {active.handled
                       ? `Đã xử lý${active.handledByName ? ` bởi ${active.handledByName}` : ""}${active.handledAt ? ` lúc ${fmtDateTime(active.handledAt)}` : ""}`
@@ -470,51 +470,51 @@ export function ParentMessagesPanel({ inbox: inboxProp, classes: classesProp, us
                     {active.assigneeName ? ` · Đang giao: ${active.assigneeName}` : ""}
                   </p>
                 </div>
-                <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
-                  <label className="edu-inline-flex edu-items-center edu-gap-1-5 edu-text-xs edu-font-semibold edu-text-slate-500">
-                    <UserRoundCheck className="edu-w-4 edu-h-4" /> Giao việc
+                <div className="contact-book__layout--4 admin-flex-row">
+                  <label className="contact-book__label">
+                    <UserRoundCheck className="contact-book__user-round-check" /> Giao việc
                     <select value={active.assigneeId || ""} disabled={busy}
                       onChange={(e) => patchThread({ assigneeId: e.target.value || null },
                         e.target.value ? "Đã giao việc xử lý luồng này" : "Đã bỏ giao việc")}
-                      className="edu-px-2 edu-py-1-5 edu-rounded-lg edu-border edu-border-slate-200 edu-bg-white edu-text-xs edu-outline-none">
+                      className="contact-book__select--2 admin-bg-surface">
                       <option value="">Chưa giao</option>
                       {assignOptions.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
                     </select>
                   </label>
                   {active.handled ? (
                     <button type="button" disabled={busy} onClick={() => patchThread({ handled: false }, "Đã mở lại luồng")}
-                      className="edu-inline-flex edu-items-center edu-gap-1 edu-px-3 edu-py-1-5 edu-rounded-full edu-bg-slate-100 edu-text-slate-600 edu-text-xs edu-font-bold edu-hover-bg-slate-200 edu-disabled-opacity-50">
-                      <RotateCcw className="edu-w-3-5 edu-h-3-5" /> Mở lại
+                      className="contact-book__button--11 admin-bg-surface admin-pill">
+                      <RotateCcw className="contact-book__rotate-ccw" /> Mở lại
                     </button>
                   ) : (
                     <button type="button" disabled={busy} onClick={() => patchThread({ handled: true }, "Đã đánh dấu đã xử lý")}
-                      className="edu-inline-flex edu-items-center edu-gap-1 edu-px-3 edu-py-1-5 edu-rounded-full edu-bg-emerald-600 edu-text-white edu-text-xs edu-font-bold edu-hover-bg-emerald-700 edu-disabled-opacity-50">
-                      <CheckCircle2 className="edu-w-3-5 edu-h-3-5" /> Đã xử lý
+                      className="contact-book__button--12 admin-white-text admin-bg-surface admin-accent-surface admin-pill">
+                      <CheckCircle2 className="contact-book__check-circle2" /> Đã xử lý
                     </button>
                   )}
                 </div>
               </div>
-              <div className="edu-space-y-3 edu-max-h-50vh edu-overflow-y-auto edu-pr-1">
+              <div className="contact-book__block--12">
                 {messages.length === 0 && (
-                  <p className="edu-text-sm edu-text-slate-400 edu-text-center edu-py-6">Chưa có tin nhắn nào trong luồng này. Gửi lời nhắn đầu tiên ở ô bên dưới.</p>
+                  <p className="contact-book__text--15">Chưa có tin nhắn nào trong luồng này. Gửi lời nhắn đầu tiên ở ô bên dưới.</p>
                 )}
                 {messages.map((m) => (
-                  <div key={m.id} className={`edu-flex ${m.fromRole === "teacher" ? "edu-justify-end" : "edu-justify-start"}`}>
-                    <div className={`edu-max-w-80 edu-rounded-2xl edu-px-4 edu-py-2-5 ${m.fromRole === "teacher" ? "edu-bg-3b82f6 edu-text-white" : "edu-bg-slate-100 edu-text-1e293b"}`}>
-                      <p className="edu-text-sm edu-whitespace-pre-wrap">{m.content}</p>
-                      <p className={`edu-text-11px edu-mt-1-cc2c9a ${m.fromRole === "teacher" ? "edu-text-white-70" : "edu-text-slate-400"}`}>
+                  <div key={m.id} className={`contact-book__layout--8 admin-flex-row ${m.fromRole === "teacher" ? "contact-book__block--13" : "contact-book__block--14"}`}>
+                    <div className={`contact-book__panel ${m.fromRole === "teacher" ? "contact-book__panel--2 admin-white-text admin-bg-surface" : "contact-book__panel--3 admin-bg-surface"}`}>
+                      <p className="contact-book__text--16">{m.content}</p>
+                      <p className={`contact-book__text--17 ${m.fromRole === "teacher" ? "contact-book__text--18" : "contact-book__text--19"}`}>
                         {m.fromRole === "teacher" ? m.fromName || "Giáo viên" : m.fromName || active.parentName || "Phụ huynh"} · {fmtDateTime(m.createdAt)}
                       </p>
                     </div>
                   </div>
                 ))}
               </div>
-              <form onSubmit={submit} className="edu-flex edu-gap-2 edu-mt-4">
+              <form onSubmit={submit} className="contact-book__form admin-flex-row">
                 <input value={text} onChange={(e) => setText(e.target.value)} maxLength={1000}
                   placeholder={`Trả lời ${active.parentName || "phụ huynh"}...`} className={inputCls} />
                 <button type="submit" disabled={busy || !text.trim()}
-                  className="edu-shrink-0 edu-inline-flex edu-items-center edu-gap-1-5 edu-px-5 edu-py-2-5 edu-bg-3b82f6 edu-text-white edu-text-sm edu-font-bold edu-rounded-full edu-hover-bg-2563eb edu-disabled-opacity-50">
-                  <Send className="edu-w-4 edu-h-4" /> Gửi
+                  className="contact-book__button--13 admin-white-text admin-bg-surface admin-pill">
+                  <Send className="contact-book__send" /> Gửi
                 </button>
               </form>
             </>
@@ -579,50 +579,50 @@ function CommentsTab({ classes, showToast }) {
   }
 
   return (
-    <div className={`${cardCls} edu-p-5 edu-space-y-4`}>
-      <div className="edu-grid edu-sm-grid-cols-3 edu-gap-4">
+    <div className={`${cardCls} contact-book__block--15`}>
+      <div className="contact-book__grid--2">
         <div>
-          <label className="edu-block edu-text-xs edu-font-bold edu-text-slate-500 edu-uppercase edu-tracking-wide edu-mb-1-5">Lớp</label>
+          <label className="contact-book__label--2">Lớp</label>
           <select value={classId} onChange={(e) => setClassId(e.target.value)} className={inputCls}>
             {classes.length === 0 && <option value="">Chưa có lớp nào</option>}
             {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </div>
         <div>
-          <label className="edu-block edu-text-xs edu-font-bold edu-text-slate-500 edu-uppercase edu-tracking-wide edu-mb-1-5">Tìm học sinh</label>
+          <label className="contact-book__label--2">Tìm học sinh</label>
           <input value={studentSearch} onChange={(e) => setStudentSearch(e.target.value)}
             placeholder="Nhập tên học sinh..." className={inputCls} />
         </div>
         <div>
-          <label className="edu-block edu-text-xs edu-font-bold edu-text-slate-500 edu-uppercase edu-tracking-wide edu-mb-1-5">Học sinh</label>
+          <label className="contact-book__label--2">Học sinh</label>
           <select value={studentId} onChange={(e) => setStudentId(e.target.value)} className={inputCls}>
             {visibleStudents.length === 0 && <option value="">Không có học sinh khớp</option>}
             {visibleStudents.map((s) => <option key={s.id} value={s.id}>{s.fullName || s.name}</option>)}
           </select>
         </div>
       </div>
-      <form onSubmit={submit} className="edu-space-y-3">
+      <form onSubmit={submit} className="contact-book__form--2">
         <textarea required rows={3} maxLength={1000} value={content}
           onChange={(e) => setContent(e.target.value)}
           placeholder="Nhận xét về học tập, chuyên cần, thái độ của học sinh... Phụ huynh sẽ nhận thông báo ngay."
-          className={`${inputCls} edu-resize-y`} />
+          className={`${inputCls} contact-book__textarea`} />
         <button type="submit" disabled={busy || !studentId || !content.trim()}
-          className="edu-inline-flex edu-items-center edu-gap-1-5 edu-px-5 edu-py-2-5 edu-bg-3b82f6 edu-text-white edu-text-sm edu-font-bold edu-rounded-full edu-hover-bg-2563eb edu-disabled-opacity-50">
-          <Send className="edu-w-4 edu-h-4" /> {busy ? "Đang gửi..." : "Gửi nhận xét"}
+          className="contact-book__button--14 admin-white-text admin-bg-surface admin-pill">
+          <Send className="contact-book__send" /> {busy ? "Đang gửi..." : "Gửi nhận xét"}
         </button>
       </form>
       {comments.length > 0 && (
-        <div className="edu-space-y-3">
-          <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-3">
-            <h3 className="edu-font-bold edu-text-1e293b">Nhận xét đã gửi</h3>
+        <div className="contact-book__block--4">
+          <div className="contact-book__layout--9 admin-flex-row">
+            <h3 className="contact-book__subsection-title">Nhận xét đã gửi</h3>
             <input value={commentSearch} onChange={(e) => setCommentSearch(e.target.value)}
-              placeholder="Tìm trong nhận xét..." className="edu-px-3 edu-py-1-5 edu-rounded-lg edu-border edu-border-slate-200 edu-text-sm edu-outline-none edu-focus-border-3b82f6" />
+              placeholder="Tìm trong nhận xét..." className="contact-book__field--3" />
           </div>
-          {visibleComments.length === 0 && <p className="edu-text-sm edu-text-slate-400">Không có nhận xét nào khớp.</p>}
+          {visibleComments.length === 0 && <p className="contact-book__text--8">Không có nhận xét nào khớp.</p>}
           {visibleComments.map((c) => (
-            <div key={c.id} className="edu-rounded-2xl edu-border edu-border-slate-100 edu-bg-slate-50 edu-p-4">
-              <p className="edu-text-sm edu-text-1e293b edu-whitespace-pre-wrap">{c.content}</p>
-              <p className="edu-text-xs edu-text-slate-400 edu-mt-2-2c9310">{c.teacherName || "Giáo viên"} · {fmtDateTime(c.createdAt)}</p>
+            <div key={c.id} className="contact-book__panel--4 admin-bg-surface">
+              <p className="contact-book__text--20">{c.content}</p>
+              <p className="contact-book__text--21">{c.teacherName || "Giáo viên"} · {fmtDateTime(c.createdAt)}</p>
             </div>
           ))}
         </div>

@@ -34,9 +34,9 @@ const SCOPE_TEXT = {
 };
 const ROLE_TEXT = { student: "học sinh", parent: "phụ huynh", teacher: "giáo viên", admin: "quản trị viên" };
 
-const inputCls = "edu-w-full edu-px-3-5 edu-py-2-5 edu-rounded-lg edu-border edu-border-slate-200 edu-bg-slate-50 edu-text-sm edu-text-slate-800 edu-outline-none edu-focus-bg-white edu-focus-border-blue-500 edu-focus-ring-4 edu-focus-ring-blue-100 edu-transition edu-disabled-opacity-50";
-const labelCls = "edu-block edu-text-sm edu-font-semibold edu-text-slate-700 edu-mb-1-5";
-const panelCls = "edu-bg-white edu-rounded-2xl edu-border edu-border-slate-200";
+const inputCls = "notification-center__field admin-bg-surface";
+const labelCls = "notification-center__label";
+const panelCls = "notification-center__panel admin-bg-surface";
 const fmt = (d) => formatDateTimeVN(d);
 
 export default function NotificationCenterPage({ showToast, embedded = false }) {
@@ -252,7 +252,7 @@ export default function NotificationCenterPage({ showToast, embedded = false }) 
     }
   }
 
-  if (loading) return <div className="edu-py-16 edu-flex edu-justify-center"><Loader label="Đang tải trung tâm thông báo..." /></div>;
+  if (loading) return <div className="notification-center__layout admin-flex-row"><Loader label="Đang tải trung tâm thông báo..." /></div>;
   if (error) return <ErrorState subtitle={error} onRetry={load} />;
 
   const className = classes.find((c) => c.id === form.classId)?.name;
@@ -267,22 +267,22 @@ export default function NotificationCenterPage({ showToast, embedded = false }) 
     : audience?.needsClass ? `${audience.short} ${className || ""}` : audience?.short;
 
   return (
-    <div className="edu-space-y-5 edu-max-w-6xl">
+    <div className="notification-center__block">
       {!embedded && (
-      <header className="edu-flex edu-items-center edu-gap-3">
-        <div className="edu-w-11 edu-h-11 edu-rounded-xl edu-bg-blue-600 edu-text-white edu-flex edu-items-center edu-justify-center edu-shrink-0">
-          <Megaphone className="edu-w-5 edu-h-5" />
+      <header className="notification-center__header admin-flex-row">
+        <div className="notification-center__layout--2 admin-flex-row admin-white-text admin-bg-surface admin-accent-surface">
+          <Megaphone className="notification-center__megaphone" />
         </div>
         <div>
-          <h1 className="edu-text-2xl edu-font-bold edu-text-slate-900">Trung tâm thông báo</h1>
-          <p className="edu-text-sm edu-text-slate-500">
+          <h1 className="notification-center__title">Trung tâm thông báo</h1>
+          <p className="notification-center__text">
             {isAdmin ? "Gửi tới hộp thư và điện thoại của mọi lớp hoặc toàn trường." : "Gửi tới hộp thư và điện thoại của lớp bạn phụ trách."}
           </p>
         </div>
       </header>
       )}
 
-      <div className="edu-grid edu-grid-cols-2 edu-lg-grid-cols-5 edu-gap-3">
+      <div className="notification-center__grid">
         {[
           ["Đã gửi", history.length, "lượt thông báo"],
           ["Người đã nhận", totalRecipients, "bản thông báo"],
@@ -290,27 +290,27 @@ export default function NotificationCenterPage({ showToast, embedded = false }) 
           ["Đang hẹn giờ", scheduled.length, "lịch chờ gửi"],
           ["Nháp / Mẫu", `${draftItems.length} / ${templateItems.length}`, "của riêng bạn"],
         ].map(([label, value, note]) => (
-          <div key={label} className={`${panelCls} edu-px-4 edu-py-3`}>
-            <p className="edu-text-xs edu-font-semibold edu-text-slate-500">{label}</p>
-            <p className="edu-text-xl edu-font-bold edu-text-slate-900 edu-mt-0-5-f8e47d">{value}</p>
-            <p className="edu-text-11px edu-text-slate-400">{note}</p>
+          <div key={label} className={`${panelCls} notification-center__block--2`}>
+            <p className="notification-center__text--2">{label}</p>
+            <p className="notification-center__text--3">{value}</p>
+            <p className="notification-center__text--4">{note}</p>
           </div>
         ))}
       </div>
 
-      <form onSubmit={submit} className="edu-grid edu-lg-grid-cols-minmax-0-1fr-320px edu-gap-5 edu-items-start">
-        <div className={`${panelCls} edu-p-5 edu-sm-p-6 edu-space-y-5`}>
+      <form onSubmit={submit} className="notification-center__form">
+        <div className={`${panelCls} notification-center__block--3`}>
           <fieldset>
             <legend className={labelCls}>Gửi tới</legend>
-            <div className="edu-grid edu-grid-cols-2 edu-sm-grid-cols-4 edu-gap-2">
+            <div className="notification-center__grid--2">
               {AUDIENCES.filter((a) => isAdmin || !a.adminOnly).map((a) => {
                 const Icon = a.icon;
                 const active = form.audience === a.id;
                 return (
                   <button key={a.id} type="button" title={a.label} aria-pressed={active}
                     onClick={() => setForm({ ...form, audience: a.id })}
-                    className={`edu-flex edu-flex-col edu-items-start edu-gap-2 edu-p-3 edu-rounded-xl edu-border edu-text-left edu-text-sm edu-font-semibold edu-transition edu-focus-visible-ring-4 edu-focus-visible-ring-blue-200 edu-outline-none ${active ? "edu-border-blue-600 edu-bg-blue-600 edu-text-white" : "edu-border-slate-200 edu-text-slate-600 edu-hover-border-blue-300 edu-hover-bg-blue-50"}`}>
-                    <Icon className="edu-w-5 edu-h-5" />
+                    className={`notification-center__button admin-flex-row ${active ? "notification-center__button--2 admin-white-text admin-bg-surface admin-accent-surface" : "notification-center__button--3"}`}>
+                    <Icon className="notification-center__icon" />
                     {a.short}
                   </button>
                 );
@@ -318,7 +318,7 @@ export default function NotificationCenterPage({ showToast, embedded = false }) 
             </div>
           </fieldset>
 
-          <p className="edu-text-xs edu-text-slate-500 edu-bg-blue-50 edu-border edu-border-blue-100 edu-rounded-lg edu-px-3 edu-py-2">
+          <p className="notification-center__badge admin-bg-surface admin-accent-surface">
             <b>Phạm vi nhận:</b> {SCOPE_TEXT[form.audience]}
             {!isAdmin && " Giáo viên chỉ gửi trong lớp mình phụ trách."}
           </p>
@@ -336,68 +336,68 @@ export default function NotificationCenterPage({ showToast, embedded = false }) 
           {audience?.needsUser && (
             <div>
               <label className={labelCls}>Người nhận</label>
-              <div className="edu-relative">
-                <Search className="edu-w-4 edu-h-4 edu-absolute edu-left-3 edu-top-1-2 edu-translate-y-1-2 edu-text-slate-400" />
+              <div className="notification-center__block--4 admin-relative">
+                <Search className="notification-center__search" />
                 <input value={userSearch.query} onChange={(e) => userSearch.onQueryChange(e.target.value)}
-                  placeholder="Nhập tên hoặc tên đăng nhập…" className={`${inputCls} edu-pl-9`} />
+                  placeholder="Nhập tên hoặc tên đăng nhập…" className={`${inputCls} notification-center__field--2`} />
               </div>
               {recipients.length > 0 && (
-                <div className="edu-flex edu-flex-wrap edu-gap-1-5 edu-mt-2-2c9310">
+                <div className="notification-center__layout--3 admin-flex-row">
                   {recipients.map((u) => (
-                    <span key={u.id} className="edu-inline-flex edu-items-center edu-gap-1 edu-px-2-5 edu-py-1 edu-rounded-full edu-bg-blue-50 edu-text-blue-700 edu-text-xs edu-font-bold">
+                    <span key={u.id} className="notification-center__badge--2 admin-bg-surface admin-accent-surface admin-pill">
                       {u.name || u.username} ({ROLE_LABELS[u.role] || u.role})
                       <button type="button" aria-label={`Bỏ ${u.name || u.username}`} onClick={() => setRecipients(recipients.filter((x) => x.id !== u.id))}>
-                        <X className="edu-w-3-5 edu-h-3-5" />
+                        <X className="notification-center__x" />
                       </button>
                     </span>
                   ))}
                 </div>
               )}
               {userSearch.query.trim().length >= 2 && (
-                <div className="edu-mt-2-2c9310 edu-rounded-lg edu-border edu-border-slate-200 edu-divide-y edu-divide-slate-100 edu-max-h-56 edu-overflow-y-auto">
-                  {userSearch.searching && <p className="edu-px-3 edu-py-2-5 edu-text-sm edu-text-slate-400">Đang tìm…</p>}
+                <div className="notification-center__panel--2">
+                  {userSearch.searching && <p className="notification-center__text--5">Đang tìm…</p>}
                   {!userSearch.searching && userSearch.results.length === 0 && (
-                    <p className="edu-px-3 edu-py-2-5 edu-text-sm edu-text-slate-400">Không tìm thấy người nào khớp.</p>
+                    <p className="notification-center__text--5">Không tìm thấy người nào khớp.</p>
                   )}
                   {userSearch.results.map((u) => {
                     const picked = recipients.some((x) => x.id === u.id);
                     return (
                       <button key={u.id} type="button" disabled={picked}
                         onClick={() => { setRecipients([...recipients, u]); userSearch.reset(); }}
-                        className="edu-w-full edu-flex edu-items-center edu-gap-2 edu-px-3 edu-py-2-5 edu-text-left edu-text-sm edu-hover-bg-slate-50 edu-disabled-opacity-50">
-                        <span className="edu-font-semibold edu-text-slate-800">{u.name || u.username}</span>
-                        <span className="edu-text-xs edu-text-slate-400">@{u.username}, {ROLE_LABELS[u.role] || u.role}</span>
-                        <span className="edu-ml-auto edu-text-xs edu-font-bold edu-text-blue-600">{picked ? "Đã chọn" : "Chọn"}</span>
+                        className="notification-center__button--4 admin-flex-row">
+                        <span className="notification-center__text--6">{u.name || u.username}</span>
+                        <span className="notification-center__text--7">@{u.username}, {ROLE_LABELS[u.role] || u.role}</span>
+                        <span className="notification-center__text--8">{picked ? "Đã chọn" : "Chọn"}</span>
                       </button>
                     );
                   })}
                 </div>
               )}
-              <p className="edu-text-xs edu-text-slate-400 edu-mt-1-5">
+              <p className="notification-center__text--9">
                 {isAdmin ? "Gửi riêng cho từng học sinh, phụ huynh hoặc giáo viên đã chọn." : "Giáo viên gửi riêng cho học sinh lớp mình và phụ huynh của các em."}
               </p>
             </div>
           )}
 
           <div>
-            <div className="edu-flex edu-justify-between edu-items-baseline">
+            <div className="notification-center__layout--4 admin-flex-row">
               <label className={labelCls}>Tiêu đề</label>
-              <span className="edu-text-xs edu-text-slate-400 edu-tabular-nums">{form.title.length}/120</span>
+              <span className="notification-center__text--10">{form.title.length}/120</span>
             </div>
             <input value={form.title} onChange={setField("title")} placeholder="Ví dụ: 📢 Thông báo nghỉ học ngày mai" maxLength={120} className={inputCls} required />
           </div>
           <div>
-            <div className="edu-flex edu-justify-between edu-items-baseline">
+            <div className="notification-center__layout--4 admin-flex-row">
               <label className={labelCls}>Nội dung</label>
-              <span className="edu-text-xs edu-text-slate-400 edu-tabular-nums">{form.message.length}/1000</span>
+              <span className="notification-center__text--10">{form.message.length}/1000</span>
             </div>
-            <textarea value={form.message} onChange={setField("message")} placeholder="Nội dung thông báo gửi tới người nhận..." rows={5} maxLength={1000} className={`${inputCls} edu-resize-y`} required />
+            <textarea value={form.message} onChange={setField("message")} placeholder="Nội dung thông báo gửi tới người nhận..." rows={5} maxLength={1000} className={`${inputCls} notification-center__textarea`} required />
           </div>
           <div>
             <label className={labelCls}>Link khi bấm vào thông báo (không bắt buộc)</label>
             <input value={form.link} onChange={setField("link")} placeholder="Ví dụ: #/parent/assignments" className={inputCls} />
           </div>
-          <div className="edu-grid edu-sm-grid-cols-2 edu-gap-4">
+          <div className="notification-center__grid--3">
             <div>
               <label className={labelCls}>Hẹn giờ gửi (để trống = gửi ngay)</label>
               <input type="datetime-local" value={form.scheduleAt} onChange={setField("scheduleAt")} className={inputCls} />
@@ -412,105 +412,105 @@ export default function NotificationCenterPage({ showToast, embedded = false }) 
           </div>
         </div>
 
-        <aside className="edu-lg-sticky edu-lg-top-4 edu-space-y-3">
-          <div className="edu-rounded-2rem edu-bg-slate-900 edu-p-3">
-            <div className="edu-rounded-1-5rem edu-bg-gradient-to-b edu-from-blue-200 edu-to-indigo-100 edu-px-3 edu-py-5 edu-min-h-300px">
-              <p className="edu-flex edu-items-center edu-justify-center edu-gap-1-5 edu-text-xs edu-font-semibold edu-text-slate-600 edu-mb-4">
-                <Smartphone className="edu-w-3-5 edu-h-3-5" /> Xem trước trên điện thoại
+        <aside className="notification-center__sidebar">
+          <div className="notification-center__panel--3 admin-bg-surface">
+            <div className="notification-center__panel--4 admin-gradient-surface admin-bg-surface">
+              <p className="notification-center__text--11 admin-flex-row">
+                <Smartphone className="notification-center__smartphone" /> Xem trước trên điện thoại
               </p>
-              <div className="edu-rounded-2xl edu-bg-white-90 edu-p-3 edu-break-words">
-                <p className="edu-text-sm edu-font-bold edu-text-slate-900">{form.title || "Tiêu đề thông báo"}</p>
-                <p className="edu-text-sm edu-text-slate-600 edu-mt-1-cc2c9a edu-whitespace-pre-wrap edu-line-clamp-6">{form.message || "Nội dung bạn nhập sẽ hiện ở đây."}</p>
+              <div className="notification-center__panel--5 admin-bg-surface">
+                <p className="notification-center__text--12">{form.title || "Tiêu đề thông báo"}</p>
+                <p className="notification-center__text--13">{form.message || "Nội dung bạn nhập sẽ hiện ở đây."}</p>
               </div>
             </div>
           </div>
-          <div className="edu-text-sm edu-text-slate-600 edu-bg-white edu-border edu-border-slate-200 edu-rounded-xl edu-px-3-5 edu-py-3 edu-space-y-1">
-            <p>Gửi tới: <b className="edu-text-slate-800">{target}</b></p>
+          <div className="notification-center__panel--6 admin-bg-surface">
+            <p>Gửi tới: <b className="notification-center__text--14">{target}</b></p>
             {previewLoading ? (
-              <p className="edu-text-xs edu-text-slate-400">Đang đếm người nhận...</p>
+              <p className="notification-center__text--7">Đang đếm người nhận...</p>
             ) : previewError ? (
-              <p role="alert" className="edu-text-xs edu-font-semibold edu-text-red-600">{previewError}</p>
+              <p role="alert" className="notification-center__text--15">{previewError}</p>
             ) : preview ? (
               <>
-                <p className="edu-text-xs">
-                  <b className="edu-text-blue-700">{preview.recipientCount} người</b> sẽ nhận
+                <p className="notification-center__text--16">
+                  <b className="notification-center__text--17">{preview.recipientCount} người</b> sẽ nhận
                   {preview.byRole && Object.keys(preview.byRole).length > 0 && (
                     <> ({Object.entries(preview.byRole).map(([role, n]) => `${n} ${ROLE_TEXT[role] || role}`).join(", ")})</>
                   )}
                   {preview.capped && <> — đã chạm giới hạn {preview.maxRecipients}/lượt, tổng khớp {preview.totalMatched}</>}
                 </p>
-                <p className="edu-text-11px edu-text-slate-400">{preview.scopeLabel}{preview.className ? ` · Lớp ${preview.className}` : ""}</p>
+                <p className="notification-center__text--4">{preview.scopeLabel}{preview.className ? ` · Lớp ${preview.className}` : ""}</p>
                 {preview.recipientCount === 0 && (
-                  <p className="edu-text-xs edu-font-semibold edu-text-amber-600">Chưa có ai trong phạm vi này — gửi bây giờ sẽ không tới người nào.</p>
+                  <p className="notification-center__text--18">Chưa có ai trong phạm vi này — gửi bây giờ sẽ không tới người nào.</p>
                 )}
               </>
             ) : (
-              <p className="edu-text-xs edu-text-slate-400">Chọn lớp/người nhận để xem số người sẽ nhận.</p>
+              <p className="notification-center__text--7">Chọn lớp/người nhận để xem số người sẽ nhận.</p>
             )}
           </div>
-          {formError && <p role="alert" className="edu-px-3 edu-py-2 edu-rounded-lg edu-bg-red-50 edu-border edu-border-red-200 edu-text-red-600 edu-text-sm edu-font-semibold">{formError}</p>}
+          {formError && <p role="alert" className="notification-center__badge--3 admin-border-danger admin-bg-surface admin-accent-surface">{formError}</p>}
           <button type="submit"
             disabled={busy || (audience?.needsClass && !form.classId) || (audience?.needsUser && recipients.length === 0)}
-            className="edu-w-full edu-inline-flex edu-justify-center edu-items-center edu-gap-2 edu-py-3 edu-bg-blue-600 edu-text-white edu-text-sm edu-font-bold edu-rounded-xl edu-hover-bg-blue-700 edu-transition edu-disabled-opacity-50">
-            {form.scheduleAt ? <CalendarClock className="edu-w-4 edu-h-4" /> : <Send className="edu-w-4 edu-h-4" />}
+            className="notification-center__button--5 admin-white-text admin-bg-surface admin-accent-surface">
+            {form.scheduleAt ? <CalendarClock className="notification-center__calendar-clock" /> : <Send className="notification-center__send" />}
             {busy ? "Đang xử lý..." : form.scheduleAt ? "Hẹn giờ gửi" : "Gửi thông báo"}
           </button>
-          <div className="edu-grid edu-grid-cols-2 edu-gap-2">
+          <div className="notification-center__grid--4">
             <button type="button" disabled={!!savingDraft || (!form.title.trim() && !form.message.trim())}
               onClick={() => saveDraft("draft")}
-              className="edu-inline-flex edu-justify-center edu-items-center edu-gap-1-5 edu-py-2-5 edu-bg-white edu-border edu-border-slate-200 edu-text-slate-700 edu-text-sm edu-font-bold edu-rounded-xl edu-hover-bg-slate-50 edu-disabled-opacity-50">
-              <Save className="edu-w-4 edu-h-4" /> {savingDraft === "draft" ? "Đang lưu..." : "Lưu nháp"}
+              className="notification-center__button--6 admin-bg-surface">
+              <Save className="notification-center__save" /> {savingDraft === "draft" ? "Đang lưu..." : "Lưu nháp"}
             </button>
             <button type="button" disabled={!!savingDraft || (!form.title.trim() && !form.message.trim())}
               onClick={() => saveDraft("template")}
-              className="edu-inline-flex edu-justify-center edu-items-center edu-gap-1-5 edu-py-2-5 edu-bg-white edu-border edu-border-slate-200 edu-text-slate-700 edu-text-sm edu-font-bold edu-rounded-xl edu-hover-bg-slate-50 edu-disabled-opacity-50">
-              <Bookmark className="edu-w-4 edu-h-4" /> {savingDraft === "template" ? "Đang lưu..." : "Lưu làm mẫu"}
+              className="notification-center__button--6 admin-bg-surface">
+              <Bookmark className="notification-center__bookmark" /> {savingDraft === "template" ? "Đang lưu..." : "Lưu làm mẫu"}
             </button>
           </div>
         </aside>
       </form>
 
       <section className={panelCls}>
-        <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2 edu-px-5 edu-border-b edu-border-slate-200">
+        <div className="notification-center__layout--5 admin-flex-row">
           {[["history", "Đã gửi", History, history.length], ["scheduled", "Đang hẹn giờ", CalendarClock, scheduled.length], ["drafts", "Nháp", FilePenLine, draftItems.length], ["templates", "Mẫu", Bookmark, templateItems.length]].map(([id, label, Icon, count]) => (
             <button key={id} type="button" onClick={() => setTab(id)} aria-pressed={tab === id}
-              className={`edu-flex edu-items-center edu-gap-2 edu-py-3-5 edu-px-2 edu-mb-px edu-border-b-2 edu-text-sm edu-font-bold ${tab === id ? "edu-border-blue-600 edu-text-blue-700" : "edu-border-transparent edu-text-slate-500 edu-hover-text-slate-800"}`}>
-              <Icon className="edu-w-4 edu-h-4" /> {label}
-              <span className="edu-px-1-5 edu-rounded-md edu-bg-slate-100 edu-text-xs edu-text-slate-600">{count}</span>
+              className={`notification-center__button--7 admin-flex-row ${tab === id ? "notification-center__button--8" : "notification-center__button--9"}`}>
+              <Icon className="notification-center__icon--2" /> {label}
+              <span className="notification-center__badge--4 admin-bg-surface">{count}</span>
             </button>
           ))}
           {tab === "history" && history.length > 0 && (
-            <div className="edu-ml-auto edu-flex edu-items-center edu-gap-3 edu-py-2">
-              <label className="edu-inline-flex edu-items-center edu-gap-1-5 edu-text-xs edu-font-semibold edu-text-slate-500 edu-cursor-pointer">
-                <input type="checkbox" checked={allSelected} onChange={toggleSelectAll} className="edu-w-4 edu-h-4 edu-accent-blue-600" />
+            <div className="notification-center__layout--6 admin-flex-row">
+              <label className="notification-center__label--2">
+                <input type="checkbox" checked={allSelected} onChange={toggleSelectAll} className="notification-center__field--3" />
                 Chọn tất cả
               </label>
               <button type="button" disabled={selectedIds.size === 0 || deleting} onClick={() => askDeleteBroadcasts([...selectedIds])}
-                className="edu-inline-flex edu-items-center edu-gap-1 edu-px-3 edu-py-1-5 edu-rounded-lg edu-bg-red-50 edu-text-red-600 edu-text-xs edu-font-bold edu-hover-bg-red-100 edu-disabled-opacity-40">
-                <Trash2 className="edu-w-3-5 edu-h-3-5" /> {deleting ? "Đang xoá..." : `Xoá đã chọn (${selectedIds.size})`}
+                className="notification-center__button--10 admin-bg-surface admin-accent-surface">
+                <Trash2 className="notification-center__trash2" /> {deleting ? "Đang xoá..." : `Xoá đã chọn (${selectedIds.size})`}
               </button>
             </div>
           )}
         </div>
 
-        <div className="edu-px-5 edu-divide-y edu-divide-slate-100">
+        <div className="notification-center__block--5">
           {tab === "history" && history.length === 0 && (
             <EmptyState title="Chưa gửi thông báo nào" subtitle="Các lượt gửi sẽ hiện ở đây kèm số người đã nhận." />
           )}
           {tab === "history" && history.map((h) => {
             const Icon = AUDIENCE_BY_ID[h.audience]?.icon || Megaphone;
             return (
-              <div key={h.id} className="edu-py-4 edu-flex edu-gap-3">
-                <input type="checkbox" aria-label={`Chọn thông báo ${h.title}`} checked={selectedIds.has(h.id)} onChange={() => toggleSelected(h.id)} className="edu-w-4 edu-h-4 edu-mt-2-5 edu-shrink-0 edu-accent-blue-600" />
-                <div className="edu-w-9 edu-h-9 edu-rounded-lg edu-bg-blue-50 edu-text-blue-600 edu-flex edu-items-center edu-justify-center edu-shrink-0"><Icon className="edu-w-4 edu-h-4" /></div>
-                <div className="edu-min-w-0-179d12 edu-flex-1">
-                  <p className="edu-font-semibold edu-text-sm edu-text-slate-900">{h.title}</p>
-                  <p className="edu-text-sm edu-text-slate-500 edu-mt-0-5-f8e47d edu-whitespace-pre-wrap">{h.message}</p>
-                  <div className="edu-flex edu-flex-wrap edu-gap-x-4 edu-gap-y-1 edu-mt-2-2c9310 edu-text-xs edu-text-slate-400">
-                    <span className="edu-font-semibold edu-text-blue-700">{[AUDIENCE_BY_ID[h.audience]?.label || h.audience, h.className, h.recipientLabel].filter(Boolean).join(", ")}</span>
+              <div key={h.id} className="notification-center__layout--7 admin-flex-row">
+                <input type="checkbox" aria-label={`Chọn thông báo ${h.title}`} checked={selectedIds.has(h.id)} onChange={() => toggleSelected(h.id)} className="notification-center__field--4" />
+                <div className="notification-center__layout--8 admin-flex-row admin-bg-surface admin-accent-surface"><Icon className="notification-center__icon--2" /></div>
+                <div className="notification-center__block--6 admin-flex-grow admin-min-width-zero">
+                  <p className="notification-center__text--19">{h.title}</p>
+                  <p className="notification-center__text--20">{h.message}</p>
+                  <div className="notification-center__layout--9 admin-flex-row">
+                    <span className="notification-center__text--21">{[AUDIENCE_BY_ID[h.audience]?.label || h.audience, h.className, h.recipientLabel].filter(Boolean).join(", ")}</span>
                     <span>{h.sentCount} người nhận</span>
                     {h.readCount !== null && h.readCount !== undefined
-                      ? <span className="edu-font-semibold edu-text-emerald-700">Đã đọc {h.readCount}/{h.deliveredCount ?? h.sentCount}</span>
+                      ? <span className="notification-center__text--22">Đã đọc {h.readCount}/{h.deliveredCount ?? h.sentCount}</span>
                       : <span>Lượt cũ — chưa có dữ liệu đã đọc</span>}
                     {(h.scopeLabel || SCOPE_TEXT[h.audience]) && <span>{h.scopeLabel || SCOPE_TEXT[h.audience]}</span>}
                     <span>{fmt(h.createdAt)}</span>
@@ -518,8 +518,8 @@ export default function NotificationCenterPage({ showToast, embedded = false }) 
                   </div>
                 </div>
                 <button type="button" aria-label={`Xoá thông báo ${h.title}`} disabled={deleting} onClick={() => askDeleteBroadcasts([h.id])}
-                  className="edu-shrink-0 edu-self-start edu-p-2 edu-rounded-lg edu-text-slate-400 edu-hover-text-red-600 edu-hover-bg-red-50 edu-disabled-opacity-40">
-                  <Trash2 className="edu-w-4 edu-h-4" />
+                  className="notification-center__button--11">
+                  <Trash2 className="notification-center__trash2--2" />
                 </button>
               </div>
             );
@@ -529,13 +529,13 @@ export default function NotificationCenterPage({ showToast, embedded = false }) 
             <EmptyState title="Chưa có lịch gửi" subtitle="Chọn giờ ở mục “Hẹn giờ gửi” để tạo lịch." />
           )}
           {tab === "scheduled" && scheduled.map((item) => (
-            <div key={item.id} className="edu-py-4 edu-flex edu-gap-3">
-              <div className="edu-w-9 edu-h-9 edu-rounded-lg edu-bg-amber-50 edu-text-amber-600 edu-flex edu-items-center edu-justify-center edu-shrink-0"><CalendarClock className="edu-w-4 edu-h-4" /></div>
-              <div className="edu-min-w-0-179d12 edu-flex-1">
-                <p className="edu-font-semibold edu-text-sm edu-text-slate-900">{item.payload?.title}</p>
-                <p className="edu-text-sm edu-text-slate-500 edu-mt-0-5-f8e47d edu-whitespace-pre-wrap">{item.payload?.message}</p>
-                <div className="edu-flex edu-flex-wrap edu-gap-x-4 edu-gap-y-1 edu-mt-2-2c9310 edu-text-xs edu-text-slate-400">
-                  <span className="edu-font-semibold edu-text-amber-700">{AUDIENCE_BY_ID[item.payload?.audience]?.label || item.payload?.audience}</span>
+            <div key={item.id} className="notification-center__layout--7 admin-flex-row">
+              <div className="notification-center__layout--10 admin-flex-row admin-bg-surface admin-accent-surface"><CalendarClock className="notification-center__calendar-clock" /></div>
+              <div className="notification-center__block--6 admin-flex-grow admin-min-width-zero">
+                <p className="notification-center__text--19">{item.payload?.title}</p>
+                <p className="notification-center__text--20">{item.payload?.message}</p>
+                <div className="notification-center__layout--9 admin-flex-row">
+                  <span className="notification-center__text--23">{AUDIENCE_BY_ID[item.payload?.audience]?.label || item.payload?.audience}</span>
                   {item.className && <span>Lớp {item.className}</span>}
                   {item.recipientLabel && <span>Người nhận: {item.recipientLabel}</span>}
                   {(item.scopeLabel || SCOPE_TEXT[item.payload?.audience]) && <span>{item.scopeLabel || SCOPE_TEXT[item.payload?.audience]}</span>}
@@ -543,7 +543,7 @@ export default function NotificationCenterPage({ showToast, embedded = false }) 
                   {item.repeat === "weekly" && <span>Lặp hằng tuần</span>}
                 </div>
               </div>
-              <button type="button" onClick={() => cancelScheduled(item)} className="edu-shrink-0 edu-self-start edu-px-3 edu-py-1-5 edu-rounded-lg edu-bg-red-50 edu-text-red-600 edu-text-xs edu-font-bold edu-hover-bg-red-100">
+              <button type="button" onClick={() => cancelScheduled(item)} className="notification-center__button--12 admin-bg-surface admin-accent-surface">
                 Huỷ lịch
               </button>
             </div>
@@ -557,27 +557,27 @@ export default function NotificationCenterPage({ showToast, embedded = false }) 
                 : "Bấm “Lưu làm mẫu” để dùng lại nội dung thường gửi."} />
           )}
           {(tab === "drafts" || tab === "templates") && (tab === "drafts" ? draftItems : templateItems).map((item) => (
-            <div key={item.id} className="edu-py-4 edu-flex edu-gap-3">
-              <div className="edu-w-9 edu-h-9 edu-rounded-lg edu-bg-violet-50 edu-text-violet-600 edu-flex edu-items-center edu-justify-center edu-shrink-0">
-                {item.kind === "template" ? <Bookmark className="edu-w-4 edu-h-4" /> : <FilePenLine className="edu-w-4 edu-h-4" />}
+            <div key={item.id} className="notification-center__layout--7 admin-flex-row">
+              <div className="notification-center__layout--11 admin-flex-row admin-bg-surface admin-accent-surface">
+                {item.kind === "template" ? <Bookmark className="notification-center__bookmark" /> : <FilePenLine className="notification-center__file-pen-line" />}
               </div>
-              <div className="edu-min-w-0-179d12 edu-flex-1">
-                <p className="edu-font-semibold edu-text-sm edu-text-slate-900">{item.title || item.name || "(Chưa có tiêu đề)"}</p>
-                <p className="edu-text-sm edu-text-slate-500 edu-mt-0-5-f8e47d edu-whitespace-pre-wrap edu-line-clamp-2">{item.message}</p>
-                <div className="edu-flex edu-flex-wrap edu-gap-x-4 edu-gap-y-1 edu-mt-2-2c9310 edu-text-xs edu-text-slate-400">
-                  <span className="edu-font-semibold edu-text-violet-700">{AUDIENCE_BY_ID[item.audience]?.label || item.audience}</span>
+              <div className="notification-center__block--6 admin-flex-grow admin-min-width-zero">
+                <p className="notification-center__text--19">{item.title || item.name || "(Chưa có tiêu đề)"}</p>
+                <p className="notification-center__text--24">{item.message}</p>
+                <div className="notification-center__layout--9 admin-flex-row">
+                  <span className="notification-center__text--25">{AUDIENCE_BY_ID[item.audience]?.label || item.audience}</span>
                   <span>{SCOPE_TEXT[item.audience] || ""}</span>
                   <span>Cập nhật {fmt(item.updatedAt || item.createdAt)}</span>
                 </div>
               </div>
-              <div className="edu-shrink-0 edu-self-start edu-flex edu-gap-1-5">
+              <div className="notification-center__layout--12 admin-flex-row">
                 <button type="button" onClick={() => applyDraft(item)}
-                  className="edu-inline-flex edu-items-center edu-gap-1 edu-px-3 edu-py-1-5 edu-rounded-lg edu-bg-blue-50 edu-text-blue-700 edu-text-xs edu-font-bold edu-hover-bg-blue-100">
-                  <Eye className="edu-w-3-5 edu-h-3-5" /> Dùng
+                  className="notification-center__button--13 admin-bg-surface admin-accent-surface">
+                  <Eye className="notification-center__eye" /> Dùng
                 </button>
                 <button type="button" onClick={() => removeDraft(item)} aria-label="Xoá nháp/mẫu"
-                  className="edu-p-2 edu-rounded-lg edu-text-slate-400 edu-hover-text-red-600 edu-hover-bg-red-50">
-                  <Trash2 className="edu-w-4 edu-h-4" />
+                  className="notification-center__button--14">
+                  <Trash2 className="notification-center__trash2--2" />
                 </button>
               </div>
             </div>

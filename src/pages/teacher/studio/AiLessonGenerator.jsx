@@ -179,21 +179,21 @@ export function VerticalPreview({ draft, selectedElId, onElementClick }) {
   const onAnswerChange = (elId, next) => setAnswers((prev) => ({ ...prev, [elId]: next }));
   const pages = draft?.pages || [];
   if (pages.length === 0) {
-    return <p className="edu-text-center edu-text-sm edu-text-ink-55 edu-py-10">Bản nháp chưa có trang nào.</p>;
+    return <p className="studio-ai-lesson-generator__text admin-muted-text">Bản nháp chưa có trang nào.</p>;
   }
   return (
-    <div className="edu-space-y-5">
+    <div className="studio-ai-lesson-generator__block">
       {pages.map((page, i) => {
         const hasSim = (page.elements || []).some((e) => e.type === "simulation");
         return (
-          <div key={page.id} className="edu-rounded-2xl edu-border edu-border-ink-10 edu-bg-white-70 edu-p-3 edu-shadow-sm">
-            <div className="edu-flex edu-items-center edu-gap-2 edu-px-1 edu-pb-2">
-              <span className="edu-rounded-full edu-bg-ink edu-px-2-5 edu-py-0-5 edu-text-xs edu-font-bold edu-text-paper">Trang {i + 1}</span>
-              <span className="edu-min-w-0-179d12 edu-flex-1 edu-truncate edu-text-sm edu-font-semibold edu-text-ink">{page.title || `Trang ${i + 1}`}</span>
+          <div key={page.id} className="studio-ai-lesson-generator__panel admin-flat-shadow admin-bg-surface">
+            <div className="studio-ai-lesson-generator__layout admin-flex-row">
+              <span className="studio-ai-lesson-generator__badge admin-ink-surface admin-bg-surface admin-accent-surface admin-pill">Trang {i + 1}</span>
+              <span className="studio-ai-lesson-generator__text--2 admin-flex-grow admin-min-width-zero">{page.title || `Trang ${i + 1}`}</span>
               {hasSim && (
-                <span className="edu-inline-flex edu-items-center edu-gap-1 edu-rounded-full edu-px-2-5 edu-py-0-5 edu-text-xs edu-font-bold edu-text-white"
+                <span className="studio-ai-lesson-generator__text--3 admin-white-text admin-pill"
                   style={{ background: "linear-gradient(90deg,#0E7490,#1B998B)" }}>
-                  <FlaskConical className="edu-w-3 edu-h-3" /> Có mô phỏng
+                  <FlaskConical className="studio-ai-lesson-generator__flask-conical" /> Có mô phỏng
                 </span>
               )}
             </div>
@@ -398,43 +398,43 @@ export default function AiLessonGenerator({ showToast }) {
   };
 
   const fieldWrapClass = (elId) =>
-    `edu-rounded-xl edu-p-1-5 edu-m-1-5 edu-transition ${focusElId === elId ? "edu-ring-2 edu-ring-2f6fed edu-bg-2f6fed-5" : ""}`;
+    `studio-ai-lesson-generator__field-wrap ${focusElId === elId ? "studio-ai-lesson-generator__field-wrap--2 admin-bg-surface" : ""}`;
 
   return (
     <div>
-      <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-3 edu-mb-4">
-        <GhostButton onClick={() => navigate("/dashboard/ai-lesson-creator")} className="edu-inline-flex edu-items-center edu-gap-1-5">
-          <ArrowLeft className="edu-w-4 edu-h-4" /> Danh sách bài học
+      <div className="studio-ai-lesson-generator__layout--2 admin-flex-row">
+        <GhostButton onClick={() => navigate("/dashboard/ai-lesson-creator")} className="studio-ai-lesson-generator__ghost-button">
+          <ArrowLeft className="studio-ai-lesson-generator__arrow-left" /> Danh sách bài học
         </GhostButton>
-        <div className="edu-min-w-0-179d12 edu-flex-1">
-          <h1 className="edu-font-display edu-font-bold edu-text-xl edu-text-ink edu-flex edu-items-center edu-gap-2">
-            <Sparkles className="edu-w-5 edu-h-5 edu-text-8b5cf6" /> Tạo bài học với AI
+        <div className="studio-ai-lesson-generator__block--2 admin-flex-grow admin-min-width-zero">
+          <h1 className="studio-ai-lesson-generator__title admin-flex-row">
+            <Sparkles className="studio-ai-lesson-generator__sparkles" /> Tạo bài học với AI
           </h1>
-          <p className="edu-text-sm edu-text-ink-60">
+          <p className="studio-ai-lesson-generator__text--4 admin-muted-text">
             AI soạn bản nháp hoàn chỉnh kèm mô phỏng tương tác — bản xem trước hiện toàn bộ các trang xếp dọc như học sinh sẽ học, bấm vào phần tử bất kỳ trong bản xem trước để sửa, rồi lưu vào danh sách bài học.
           </p>
         </div>
         {draft && (
-          <div className="edu-flex edu-gap-2">
-            <GhostButton onClick={handleRegenerate} disabled={generating} className="edu-inline-flex edu-items-center edu-gap-1-5">
-              <RotateCcw className="edu-w-4 edu-h-4" /> Tạo lại
+          <div className="studio-ai-lesson-generator__layout--3 admin-flex-row">
+            <GhostButton onClick={handleRegenerate} disabled={generating} className="studio-ai-lesson-generator__ghost-button">
+              <RotateCcw className="studio-ai-lesson-generator__rotate-ccw" /> Tạo lại
             </GhostButton>
-            <PrimaryButton onClick={handleSave} disabled={saving || generating} className="edu-inline-flex edu-items-center edu-gap-2">
-              <Save className="edu-w-4 edu-h-4" /> {saving ? "Đang lưu…" : "Lưu vào danh sách bài học"}
+            <PrimaryButton onClick={handleSave} disabled={saving || generating} className="studio-ai-lesson-generator__primary-button">
+              <Save className="studio-ai-lesson-generator__save" /> {saving ? "Đang lưu…" : "Lưu vào danh sách bài học"}
             </PrimaryButton>
           </div>
         )}
       </div>
 
       {error && (
-        <div className="edu-mb-4 edu-rounded-2xl edu-border edu-border-d64545-40 edu-bg-fdecec edu-px-4 edu-py-3 edu-text-sm edu-text-7a1f1f">
+        <div className="studio-ai-lesson-generator__panel--2 admin-bg-surface">
           {error}
         </div>
       )}
 
-      <div className="edu-grid edu-gap-5 edu-xl-grid-cols-minmax-400px-5fr-7fr edu-items-start">
+      <div className="studio-ai-lesson-generator__grid">
         {/* ── Panel trái: form nhập / trình sửa cấu trúc (sticky ở màn hình rộng) ── */}
-        <section className="note-card edu-p-4 edu-sm-p-5 edu-xl-sticky edu-xl-top-4 edu-xl-max-h-calc-100vh-2rem edu-xl-overflow-y-auto">
+        <section className="studio-ai-lesson-generator__section note-card">
           {!draft ? (
             <div>
               <span className="studio-field-label">Môn học</span>
@@ -458,17 +458,17 @@ export default function AiLessonGenerator({ showToast }) {
               />
 
               <span className="studio-field-label">Độ dài bài học</span>
-              <div className="edu-grid edu-grid-cols-3 edu-gap-2">
+              <div className="studio-ai-lesson-generator__grid--2">
                 {LENGTH_OPTIONS.map((opt) => (
                   <button key={opt.id} type="button"
                     onClick={() => setForm((f) => ({ ...f, length: opt.id }))}
-                    className={`edu-rounded-xl edu-border edu-px-2 edu-py-2 edu-text-left edu-transition ${
+                    className={`studio-ai-lesson-generator__button ${
                       form.length === opt.id
-                        ? "edu-border-2f6fed edu-bg-2f6fed-10"
-                        : "edu-border-ink-15 edu-bg-paper2 edu-hover-border-ink-30"
+                        ? "studio-ai-lesson-generator__button--2 admin-bg-surface"
+                        : "studio-ai-lesson-generator__button--3 admin-panel-surface admin-bg-surface"
                     }`}>
-                    <span className="edu-block edu-text-sm edu-font-semibold edu-text-ink">{opt.label}</span>
-                    <span className="edu-block edu-text-xs edu-text-ink-55">{opt.hint}</span>
+                    <span className="studio-ai-lesson-generator__text--5">{opt.label}</span>
+                    <span className="studio-ai-lesson-generator__text--6 admin-muted-text">{opt.hint}</span>
                   </button>
                 ))}
               </div>
@@ -477,33 +477,33 @@ export default function AiLessonGenerator({ showToast }) {
               <textarea className="studio-field" rows={6} value={form.prompt}
                 onChange={(e) => setForm((f) => ({ ...f, prompt: e.target.value }))}
                 placeholder="VD: Soạn bài về phép nhân với số có một chữ số, nhiều ví dụ gần gũi, câu hỏi kiểm tra ở mức vừa…" />
-              <div className="edu-mt-2-2c9310 edu-flex edu-flex-wrap edu-gap-1-5">
+              <div className="studio-ai-lesson-generator__layout--4 admin-flex-row">
                 {PROMPT_SUGGESTIONS.map((s) => (
                   <button key={s} type="button"
                     onClick={() => setForm((f) => ({ ...f, prompt: s }))}
-                    className="edu-rounded-full edu-border edu-border-ink-15 edu-bg-paper2 edu-px-3 edu-py-1-5 edu-text-xs edu-text-ink-75 edu-hover-border-8b5cf6 edu-hover-text-ink edu-transition edu-text-left">
+                    className="studio-ai-lesson-generator__button--4 admin-muted-text admin-panel-surface admin-bg-surface admin-pill">
                     {s}
                   </button>
                 ))}
               </div>
 
               <PrimaryButton onClick={doGenerate} disabled={generating}
-                className="edu-mt-5 edu-w-full edu-inline-flex edu-items-center edu-justify-center edu-gap-2">
-                <Sparkles className="edu-w-4 edu-h-4" /> {generating ? "AI đang soạn bài…" : "✨ Tạo bài học với AI"}
+                className="studio-ai-lesson-generator__primary-button--2">
+                <Sparkles className="studio-ai-lesson-generator__sparkles--2" /> {generating ? "AI đang soạn bài…" : "✨ Tạo bài học với AI"}
               </PrimaryButton>
-              <p className="edu-mt-2-2c9310 edu-text-xs edu-text-ink-55">
+              <p className="studio-ai-lesson-generator__text--7 admin-muted-text">
                 Bài AI soạn chỉ là bản nháp — bạn xem trước, chỉnh sửa rồi mới lưu. Nội dung chưa kiểm chứng, hãy đọc lại trước khi xuất bản cho học sinh.
               </p>
             </div>
           ) : (
             <div>
-              <div className="edu-flex edu-items-center edu-gap-2 edu-mb-1">
-                <h2 className="edu-font-display edu-font-bold edu-text-ink edu-flex-1">Chỉnh sửa bản nháp</h2>
-                <GhostButton onClick={handleBackToForm} className="edu-inline-flex edu-items-center edu-gap-1-5">
-                  <FileText className="edu-w-4 edu-h-4" /> Soạn yêu cầu mới
+              <div className="studio-ai-lesson-generator__layout--5 admin-flex-row">
+                <h2 className="studio-ai-lesson-generator__section-title admin-flex-grow">Chỉnh sửa bản nháp</h2>
+                <GhostButton onClick={handleBackToForm} className="studio-ai-lesson-generator__ghost-button">
+                  <FileText className="studio-ai-lesson-generator__file-text" /> Soạn yêu cầu mới
                 </GhostButton>
               </div>
-              <p className="edu-text-xs edu-text-ink-55 edu-mb-3">
+              <p className="studio-ai-lesson-generator__text--8 admin-muted-text">
                 Mẹo: bấm vào bất kỳ phần tử nào trong bản xem trước bên phải để nhảy tới đúng chỗ sửa của phần tử đó.
               </p>
 
@@ -511,7 +511,7 @@ export default function AiLessonGenerator({ showToast }) {
               <input className="studio-field" value={draft.title}
                 onChange={(e) => setMetaField("title", e.target.value)} maxLength={200} />
 
-              <div className="edu-grid edu-grid-cols-2 edu-gap-3">
+              <div className="studio-ai-lesson-generator__grid--3">
                 <div>
                   <span className="studio-field-label">Môn học</span>
                   <select className="studio-field" value={draft.subjectId || ""}
@@ -545,8 +545,8 @@ export default function AiLessonGenerator({ showToast }) {
                 const exampleEl = s.exampleElId ? findElement(draft, s.exampleElId) : null;
                 const takeawayEl = s.takeawayElId ? findElement(draft, s.takeawayElId) : null;
                 return (
-                  <div key={s.pageId} className="edu-mt-4 edu-rounded-2xl edu-border edu-border-ink-10 edu-bg-paper2-60 edu-p-3">
-                    <p className="edu-font-display edu-font-semibold edu-text-sm edu-text-ink edu-mb-2">Phần {i + 1}</p>
+                  <div key={s.pageId} className="studio-ai-lesson-generator__panel--3 admin-bg-surface">
+                    <p className="studio-ai-lesson-generator__text--9">Phần {i + 1}</p>
                     {headingEl && (
                       <div className={fieldWrapClass(s.headingElId)}>
                         <span className="studio-field-label">Tiêu đề phần</span>
@@ -592,12 +592,12 @@ export default function AiLessonGenerator({ showToast }) {
                 const p = el.props || {};
                 return (
                   <div key={sim.elId} ref={refForCard(sim.elId)}
-                    className={`edu-mt-4 edu-rounded-2xl edu-border edu-bg-paper2-60 edu-p-3 edu-transition ${
-                      selectedElId === sim.elId ? "edu-border-0e7490 edu-ring-2 edu-ring-0e7490-40" : "edu-border-ink-10"
+                    className={`studio-ai-lesson-generator__panel--4 admin-bg-surface ${
+                      selectedElId === sim.elId ? "studio-ai-lesson-generator__panel--5" : "studio-ai-lesson-generator__panel--6"
                     }`}>
-                    <p className="edu-font-display edu-font-semibold edu-text-sm edu-text-ink edu-mb-2 edu-flex edu-items-center edu-gap-1-5">
-                      <FlaskConical className="edu-w-4 edu-h-4 edu-text-0e7490" /> Mô phỏng {bindings.simulations.length > 1 ? i + 1 : ""}
-                      <span className="edu-text-xs edu-font-normal edu-text-ink-55">— nằm ở trang riêng ngay sau phần của nó, bấm từng bước ngay trong bản xem trước</span>
+                    <p className="studio-ai-lesson-generator__text--10 admin-flex-row">
+                      <FlaskConical className="studio-ai-lesson-generator__flask-conical--2" /> Mô phỏng {bindings.simulations.length > 1 ? i + 1 : ""}
+                      <span className="studio-ai-lesson-generator__text--11 admin-muted-text">— nằm ở trang riêng ngay sau phần của nó, bấm từng bước ngay trong bản xem trước</span>
                     </p>
                     <span className="studio-field-label">Tiêu đề mô phỏng</span>
                     <input className="studio-field" value={p.title || ""}
@@ -610,7 +610,7 @@ export default function AiLessonGenerator({ showToast }) {
                       value={(Array.isArray(p.steps) ? p.steps : []).join("\n")}
                       onChange={(e) => setSimulationProps(sim.elId, { steps: e.target.value.split("\n") })} />
                     {p.visual && (
-                      <p className="edu-mt-1-cc2c9a edu-text-xs edu-text-ink-55">
+                      <p className="studio-ai-lesson-generator__text--12 admin-muted-text">
                         Hình minh hoạ: {p.visual.kind === "fraction"
                           ? `thanh phân số ${p.visual.numerator}/${p.visual.denominator}`
                           : p.visual.kind === "numberline"
@@ -626,7 +626,7 @@ export default function AiLessonGenerator({ showToast }) {
               {bindings.summary?.textElId && (() => {
                 const summaryEl = findElement(draft, bindings.summary.textElId);
                 return summaryEl ? (
-                  <div className={`edu-mt-4 edu-rounded-2xl edu-border edu-border-ink-10 edu-bg-paper2-60 edu-p-3 ${fieldWrapClass(bindings.summary.textElId)}`}>
+                  <div className={`studio-ai-lesson-generator__panel--3 admin-bg-surface ${fieldWrapClass(bindings.summary.textElId)}`}>
                     <span className="studio-field-label">Tổng kết bài học (trang cuối phần nội dung)</span>
                     <textarea className="studio-field" ref={refFor(bindings.summary.textElId)} rows={4}
                       value={summaryEl.props?.text || ""}
@@ -636,8 +636,8 @@ export default function AiLessonGenerator({ showToast }) {
               })()}
 
               {bindings.quiz.length > 0 && (
-                <div className="edu-mt-4">
-                  <p className="edu-font-display edu-font-semibold edu-text-sm edu-text-ink edu-mb-2">
+                <div className="studio-ai-lesson-generator__block--3">
+                  <p className="studio-ai-lesson-generator__text--9">
                     Câu hỏi kiểm tra ({bindings.quiz.length} câu)
                   </p>
                   {bindings.quiz.map((q, qi) => {
@@ -646,20 +646,20 @@ export default function AiLessonGenerator({ showToast }) {
                     const p = el.props || {};
                     return (
                       <div key={q.elId} ref={refForCard(q.elId)}
-                        className={`edu-mb-3 edu-rounded-2xl edu-border edu-bg-paper2-60 edu-p-3 edu-transition ${
-                          selectedElId === q.elId ? "edu-border-8b5cf6 edu-ring-2 edu-ring-8b5cf6-40" : "edu-border-ink-10"
+                        className={`studio-ai-lesson-generator__panel--7 admin-bg-surface ${
+                          selectedElId === q.elId ? "studio-ai-lesson-generator__panel--8" : "studio-ai-lesson-generator__panel--6"
                         }`}>
                         <span className="studio-field-label">Câu {qi + 1}</span>
                         <textarea className="studio-field" rows={2} value={p.prompt || ""}
                           onChange={(e) => setQuestionProps(q.elId, { prompt: e.target.value })} />
-                        <div className="edu-mt-2-2c9310 edu-space-y-1-5">
+                        <div className="studio-ai-lesson-generator__block--4">
                           {(p.options || []).map((opt, oi) => (
-                            <label key={opt.id} className="edu-flex edu-items-center edu-gap-2 edu-cursor-pointer">
+                            <label key={opt.id} className="studio-ai-lesson-generator__label admin-flex-row">
                               <input type="radio" name={`correct-${q.elId}`} checked={p.correctAnswer === opt.id}
                                 onChange={() => setQuestionProps(q.elId, { correctAnswer: opt.id })}
-                                className="edu-accent-1b998b" />
-                              <span className="edu-text-xs edu-font-bold edu-text-ink-50 edu-w-4">{LETTERS[oi]}</span>
-                              <input className="studio-field edu-flex-1" value={opt.content}
+                                className="studio-ai-lesson-generator__field" />
+                              <span className="studio-ai-lesson-generator__text--13 admin-muted-text">{LETTERS[oi]}</span>
+                              <input className="studio-ai-lesson-generator__field--2 admin-flex-grow studio-field" value={opt.content}
                                 onChange={(e) => setOptionContent(q.elId, opt.id, e.target.value)} maxLength={500} />
                             </label>
                           ))}
@@ -670,7 +670,7 @@ export default function AiLessonGenerator({ showToast }) {
                       </div>
                     );
                   })}
-                  <p className="edu-text-xs edu-text-ink-55">Chọn nút tròn bên trái phương án để đặt đáp án đúng.</p>
+                  <p className="studio-ai-lesson-generator__text--14 admin-muted-text">Chọn nút tròn bên trái phương án để đặt đáp án đúng.</p>
                 </div>
               )}
             </div>
@@ -680,27 +680,27 @@ export default function AiLessonGenerator({ showToast }) {
         {/* ── Panel phải: bản xem trước DỌC — mọi trang hiện cùng lúc ── */}
         <section>
           {meta?.warnings?.length > 0 && draft && (
-            <div className="edu-mb-3 edu-rounded-2xl edu-border edu-border-gold-50 edu-bg-gold-10 edu-px-4 edu-py-3 edu-text-sm edu-text-ink-80">
-              <ul className="edu-list-disc edu-pl-5 edu-space-y-0-5">
+            <div className="studio-ai-lesson-generator__panel--9 admin-muted-text admin-bg-surface admin-accent-surface">
+              <ul className="studio-ai-lesson-generator__list">
                 {meta.warnings.map((w) => <li key={w}>{w}</li>)}
               </ul>
             </div>
           )}
           {generating ? (
-            <div className="edu-rounded-2xl edu-border edu-border-ink-10 edu-shadow-sm edu-bg-fffbf2 edu-p-6 edu-animate-pulse edu-min-h-560px" aria-label="AI đang soạn bài">
-              <div className="edu-h-8 edu-w-2-3 edu-rounded-lg edu-bg-ink-10 edu-mb-6" />
-              <div className="edu-space-y-3">
-                <div className="edu-h-4 edu-rounded edu-bg-ink-10" />
-                <div className="edu-h-4 edu-rounded edu-bg-ink-10 edu-w-11-12" />
-                <div className="edu-h-4 edu-rounded edu-bg-ink-10 edu-w-4-5" />
-                <div className="edu-h-4 edu-rounded edu-bg-ink-10 edu-w-3-5-eea877" />
+            <div className="studio-ai-lesson-generator__panel--10 admin-flat-shadow admin-bg-surface" aria-label="AI đang soạn bài">
+              <div className="studio-ai-lesson-generator__panel--11 admin-bg-surface admin-accent-surface" />
+              <div className="studio-ai-lesson-generator__block--5">
+                <div className="studio-ai-lesson-generator__panel--12 admin-bg-surface admin-accent-surface" />
+                <div className="studio-ai-lesson-generator__panel--13 admin-bg-surface admin-accent-surface" />
+                <div className="studio-ai-lesson-generator__panel--14 admin-bg-surface admin-accent-surface" />
+                <div className="studio-ai-lesson-generator__panel--15 admin-bg-surface admin-accent-surface" />
               </div>
-              <div className="edu-mt-8 edu-h-40 edu-rounded-2xl edu-bg-ink-10" />
-              <div className="edu-mt-6 edu-space-y-3">
-                <div className="edu-h-4 edu-rounded edu-bg-ink-10 edu-w-2-3" />
-                <div className="edu-h-4 edu-rounded edu-bg-ink-10 edu-w-1-2" />
+              <div className="studio-ai-lesson-generator__panel--16 admin-bg-surface admin-accent-surface" />
+              <div className="studio-ai-lesson-generator__block--6">
+                <div className="studio-ai-lesson-generator__panel--17 admin-bg-surface admin-accent-surface" />
+                <div className="studio-ai-lesson-generator__panel--18 admin-bg-surface admin-accent-surface" />
               </div>
-              <p className="edu-mt-8 edu-text-center edu-text-sm edu-text-ink-50 edu-font-medium">AI đang soạn bài, thường mất vài chục giây…</p>
+              <p className="studio-ai-lesson-generator__text--15 admin-muted-text">AI đang soạn bài, thường mất vài chục giây…</p>
             </div>
           ) : draft ? (
             <>
@@ -711,7 +711,7 @@ export default function AiLessonGenerator({ showToast }) {
                 onElementClick={handlePreviewElementClick}
               />
               {meta && (
-                <p className="edu-mt-3 edu-text-xs edu-text-ink-55">
+                <p className="studio-ai-lesson-generator__text--16 admin-muted-text">
                   Bản nháp: {meta.sections ?? bindings.sections.length} phần nội dung
                   {(meta.simulations ?? bindings.simulations.length) > 0
                     ? ` · ${meta.simulations ?? bindings.simulations.length} mô phỏng tương tác`
@@ -724,10 +724,10 @@ export default function AiLessonGenerator({ showToast }) {
               )}
             </>
           ) : (
-            <div className="edu-rounded-2xl edu-border edu-border-ink-10 edu-shadow-sm edu-bg-fffbf2 edu-min-h-420px edu-flex edu-flex-col edu-items-center edu-justify-center edu-gap-3 edu-p-8 edu-text-center">
-              <Sparkles className="edu-w-10 edu-h-10 edu-text-8b5cf6-60" />
-              <p className="edu-font-display edu-font-semibold edu-text-ink">Bản xem trước sẽ hiện ở đây</p>
-              <p className="edu-text-sm edu-text-ink-60 edu-max-w-sm">
+            <div className="studio-ai-lesson-generator__layout--6 admin-flat-shadow admin-flex-row admin-bg-surface">
+              <Sparkles className="studio-ai-lesson-generator__sparkles--3" />
+              <p className="studio-ai-lesson-generator__text--17">Bản xem trước sẽ hiện ở đây</p>
+              <p className="studio-ai-lesson-generator__text--18 admin-muted-text">
                 Chọn môn học, lớp và mô tả bài bạn muốn soạn ở panel bên trái, rồi bấm
                 “✨ Tạo bài học với AI”. Bản nháp hiện ra đầy đủ mọi trang xếp dọc, đúng như học sinh sẽ học.
               </p>

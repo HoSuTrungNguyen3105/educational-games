@@ -47,9 +47,9 @@ export default function PageSettings({ value, hasTheme, savedDefault, onApply, o
   const build = () => normalizePageConfig(form);
 
   return (
-    <div className="edu-border-t edu-border-ink-10 edu-pt-3 edu-mt-3">
+    <div className="documents-page-settings__panel">
       <span className="docstudio-label">Cấu hình trang (Word)</span>
-      <p className="docstudio-flyout-hint edu-mb-2">
+      <p className="documents-page-settings__text docstudio-flyout-hint">
         Khổ giấy, lề và chữ mặc định được lưu theo tài liệu — áp cho bản xem trước và file DOCX xuất ra.
         {hasTheme && " Mẫu này có theme riêng: font, cỡ chữ, căn lề và giãn dòng theo mẫu; cấu hình trang chỉ quyết định khổ giấy và lề."}
       </p>
@@ -69,7 +69,7 @@ export default function PageSettings({ value, hasTheme, savedDefault, onApply, o
         <option value="landscape">Ngang</option>
       </select>
 
-      <div className="edu-grid edu-grid-cols-2 edu-gap-2">
+      <div className="documents-page-settings__grid">
         {SIDES.map(({ key, label }) => (
           <div key={key}>
             <label className="docstudio-label" htmlFor={`ds-margin-${key}`}>{label}</label>
@@ -88,7 +88,7 @@ export default function PageSettings({ value, hasTheme, savedDefault, onApply, o
         {FONT_OPTIONS.map((f) => <option key={f} value={f}>{f}</option>)}
       </select>
 
-      <div className="edu-grid edu-grid-cols-2 edu-gap-2">
+      <div className="documents-page-settings__grid">
         <div>
           <label className="docstudio-label" htmlFor="ds-page-fontsize">Cỡ chữ (pt)</label>
           <input id="ds-page-fontsize" className="docstudio-input" type="number" min="1" max="200" step="0.5"
@@ -111,7 +111,7 @@ export default function PageSettings({ value, hasTheme, savedDefault, onApply, o
         {ALIGN_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
 
-      <div className="edu-grid edu-grid-cols-2 edu-gap-2">
+      <div className="documents-page-settings__grid">
         <div>
           <label className="docstudio-label" htmlFor="ds-page-lineheight">Giãn dòng</label>
           <select id="ds-page-lineheight" className="docstudio-select"

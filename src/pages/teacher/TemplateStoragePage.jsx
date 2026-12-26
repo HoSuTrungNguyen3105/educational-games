@@ -31,31 +31,31 @@ const HOST_LABEL = {
 
 function ThumbCard({ tpl, broken, onBroken }) {
   return (
-    <div className={`edu-overflow-hidden edu-rounded-2xl edu-border edu-bg-white edu-shadow-sm ${broken ? "edu-border-rose-300 edu-ring-1 edu-ring-rose-200" : "edu-border-slate-200"}`}>
+    <div className={`template-storage__panel admin-flat-shadow admin-bg-surface ${broken ? "template-storage__panel--2" : "template-storage__panel--3"}`}>
       {tpl.thumbnail ? (
         <img loading="lazy"
           src={tpl.thumbnail}
           alt={tpl.name}
-          className="edu-h-28 edu-w-full edu-bg-slate-100 edu-object-cover"
+          className="template-storage__image admin-bg-surface"
           onError={() => onBroken(tpl._id)}
         />
       ) : (
-        <div className="edu-flex edu-h-28 edu-w-full edu-items-center edu-justify-center edu-bg-slate-100 edu-text-slate-400">
-          <ImageIcon className="edu-h-8 edu-w-8" />
+        <div className="template-storage__layout admin-flex-row admin-bg-surface">
+          <ImageIcon className="template-storage__image-icon" />
         </div>
       )}
-      <div className="edu-px-3 edu-py-2">
-        <div className="edu-truncate edu-text-13px edu-font-bold edu-text-slate-800" title={tpl.name}>{tpl.name}</div>
+      <div className="template-storage__block">
+        <div className="template-storage__text" title={tpl.name}>{tpl.name}</div>
         {broken && (
-          <div className="edu-mt-0-5-f8e47d edu-flex edu-items-center edu-gap-1 edu-text-11px edu-font-bold edu-text-rose-600">
-            <AlertTriangle className="edu-h-3 edu-w-3" /> Ảnh không tải được
+          <div className="template-storage__layout--2 admin-flex-row">
+            <AlertTriangle className="template-storage__alert-triangle" /> Ảnh không tải được
           </div>
         )}
         <a
           href={tpl.thumbnail || undefined}
           target="_blank"
           rel="noreferrer"
-          className="edu-mt-0-5-f8e47d edu-block edu-truncate edu-text-11px edu-text-blue-600 edu-hover-underline"
+          className="template-storage__link"
           title={tpl.thumbnail || ""}
         >
           {tpl.thumbnail || "(chưa có thumbnail)"}
@@ -143,66 +143,66 @@ export default function TemplateStoragePage({ showToast }) {
   if (loading) return <Loader />;
 
   return (
-    <div className="edu-mx-auto edu-max-w-6xl">
-      <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-3">
-        <h1 className="edu-flex edu-items-center edu-gap-2 edu-text-xl edu-font-extrabold edu-text-slate-800">
-          <Database className="edu-h-5 edu-w-5 edu-text-blue-600" /> Kho template
+    <div className="template-storage__block--2">
+      <div className="template-storage__layout--3 admin-flex-row">
+        <h1 className="template-storage__title admin-flex-row">
+          <Database className="template-storage__database" /> Kho template
         </h1>
-        <span className="edu-flex-1" />
+        <span className="template-storage__text--2 admin-flex-grow" />
         <a
           href={SUPABASE_DASHBOARD_URL}
           target="_blank"
           rel="noreferrer"
-          className="edu-inline-flex edu-items-center edu-gap-1-5 edu-rounded-lg edu-bg-emerald-600 edu-px-3 edu-py-2 edu-text-13px edu-font-bold edu-text-white edu-hover-bg-emerald-700"
+          className="template-storage__link--2 admin-white-text admin-bg-surface admin-accent-surface"
         >
-          <ExternalLink className="edu-h-4 edu-w-4" /> Mở kho Supabase
+          <ExternalLink className="template-storage__external-link" /> Mở kho Supabase
         </a>
         <button
           type="button"
           onClick={load}
-          className="edu-inline-flex edu-items-center edu-gap-1-5 edu-rounded-lg edu-bg-slate-100 edu-px-3 edu-py-2 edu-text-13px edu-font-bold edu-text-slate-700 edu-hover-bg-slate-200"
+          className="template-storage__button admin-bg-surface"
         >
-          <RefreshCw className="edu-h-4 edu-w-4" /> Tải lại
+          <RefreshCw className="template-storage__refresh-cw" /> Tải lại
         </button>
       </div>
-      <p className="edu-mt-1-cc2c9a edu-text-13px edu-text-slate-500">
+      <p className="template-storage__text--3">
         Toàn bộ nơi lưu trữ của mẫu trò chơi: ảnh thumbnail và file HTML game. Mẫu cũ lưu ảnh trên Supabase,
         mẫu mới lưu trên Cloudinary — trang này gom lại để kiểm tra, ảnh/link hỏng sẽ hiện dấu đỏ.
       </p>
 
       {loadError ? (
-        <div className="edu-mt-4 edu-rounded-xl edu-border edu-border-rose-200 edu-bg-rose-50 edu-px-4 edu-py-3 edu-text-sm edu-font-semibold edu-text-rose-700">
+        <div className="template-storage__panel--4 admin-bg-surface admin-accent-surface">
           {loadError}
         </div>
       ) : items.length === 0 ? (
         <EmptyState title="Chưa có mẫu trò chơi nào" />
       ) : (
         <>
-          <div className="edu-mt-4 edu-flex edu-flex-wrap edu-gap-2">
-            <span className="edu-rounded-full edu-border edu-border-slate-200 edu-bg-white edu-px-3 edu-py-1 edu-text-12-5px edu-shadow-sm">Tổng mẫu: <b>{items.length}</b></span>
-            <span className="edu-rounded-full edu-border edu-border-amber-200 edu-bg-amber-50 edu-px-3 edu-py-1 edu-text-12-5px edu-shadow-sm">Thumbnail trên Supabase: <b>{groups.supabase.length}</b></span>
-            <span className="edu-rounded-full edu-border edu-border-blue-200 edu-bg-blue-50 edu-px-3 edu-py-1 edu-text-12-5px edu-shadow-sm">Thumbnail trên Cloudinary: <b>{groups.cloudinary.length}</b></span>
-            <span className="edu-rounded-full edu-border edu-border-slate-200 edu-bg-white edu-px-3 edu-py-1 edu-text-12-5px edu-shadow-sm">File HTML trên Supabase: <b>{htmlCount}</b></span>
+          <div className="template-storage__layout--4 admin-flex-row">
+            <span className="template-storage__badge admin-flat-shadow admin-bg-surface admin-pill">Tổng mẫu: <b>{items.length}</b></span>
+            <span className="template-storage__badge--2 admin-flat-shadow admin-bg-surface admin-accent-surface admin-pill">Thumbnail trên Supabase: <b>{groups.supabase.length}</b></span>
+            <span className="template-storage__badge--3 admin-flat-shadow admin-bg-surface admin-accent-surface admin-pill">Thumbnail trên Cloudinary: <b>{groups.cloudinary.length}</b></span>
+            <span className="template-storage__badge admin-flat-shadow admin-bg-surface admin-pill">File HTML trên Supabase: <b>{htmlCount}</b></span>
             {brokenThumbs.size > 0 && (
-              <span className="edu-rounded-full edu-border edu-border-rose-200 edu-bg-rose-50 edu-px-3 edu-py-1 edu-text-12-5px edu-font-bold edu-text-rose-700 edu-shadow-sm">Ảnh hỏng: {brokenThumbs.size}</span>
+              <span className="template-storage__badge--4 admin-flat-shadow admin-bg-surface admin-accent-surface admin-pill">Ảnh hỏng: {brokenThumbs.size}</span>
             )}
             {htmlBadCount > 0 && (
-              <span className="edu-rounded-full edu-border edu-border-rose-200 edu-bg-rose-50 edu-px-3 edu-py-1 edu-text-12-5px edu-font-bold edu-text-rose-700 edu-shadow-sm">HTML hỏng: {htmlBadCount}</span>
+              <span className="template-storage__badge--4 admin-flat-shadow admin-bg-surface admin-accent-surface admin-pill">HTML hỏng: {htmlBadCount}</span>
             )}
           </div>
 
           {[
-            ["supabase", "Ảnh thumbnail — Supabase", "edu-bg-amber-100 edu-text-amber-800"],
-            ["cloudinary", "Ảnh thumbnail — Cloudinary", "edu-bg-blue-100 edu-text-blue-800"],
-            ["other", "Ảnh thumbnail — Nơi khác / chưa có", "edu-bg-slate-100 edu-text-slate-700"],
+            ["supabase", "Ảnh thumbnail — Supabase", "template-storage__badge--5 admin-bg-surface admin-accent-surface"],
+            ["cloudinary", "Ảnh thumbnail — Cloudinary", "template-storage__badge--6 admin-bg-surface admin-accent-surface"],
+            ["other", "Ảnh thumbnail — Nơi khác / chưa có", "template-storage__badge--7 admin-bg-surface"],
           ].map(([key, title, badgeCls]) => (
             groups[key].length > 0 && (
-              <section key={key} className="edu-mt-6">
-                <h2 className="edu-mb-2 edu-flex edu-items-center edu-gap-2 edu-text-15px edu-font-extrabold edu-text-slate-800">
-                  <ImageIcon className="edu-h-4 edu-w-4 edu-text-slate-500" /> {title}
-                  <span className={`edu-rounded-full edu-px-2 edu-py-0-5 edu-text-11px edu-font-bold ${badgeCls}`}>{groups[key].length}</span>
+              <section key={key} className="template-storage__section">
+                <h2 className="template-storage__section-title admin-flex-row">
+                  <ImageIcon className="template-storage__image-icon--2" /> {title}
+                  <span className={`template-storage__text--4 admin-pill ${badgeCls}`}>{groups[key].length}</span>
                 </h2>
-                <div className="edu-grid edu-grid-cols-2 edu-gap-3 edu-sm-grid-cols-3 edu-lg-grid-cols-4">
+                <div className="template-storage__grid">
                   {groups[key].map((t) => (
                     <ThumbCard key={t._id} tpl={t} broken={brokenThumbs.has(t._id)} onBroken={markBrokenThumb} />
                   ))}
@@ -211,51 +211,51 @@ export default function TemplateStoragePage({ showToast }) {
             )
           ))}
 
-          <section className="edu-mt-8">
-            <div className="edu-mb-2 edu-flex edu-flex-wrap edu-items-center edu-gap-2">
-              <h2 className="edu-flex edu-items-center edu-gap-2 edu-text-15px edu-font-extrabold edu-text-slate-800">
-                <FileCode2 className="edu-h-4 edu-w-4 edu-text-slate-500" /> File HTML template
-                <span className="edu-rounded-full edu-bg-emerald-100 edu-px-2 edu-py-0-5 edu-text-11px edu-font-bold edu-text-emerald-800">{items.length}</span>
+          <section className="template-storage__section--2">
+            <div className="template-storage__layout--5 admin-flex-row">
+              <h2 className="template-storage__section-title--2 admin-flex-row">
+                <FileCode2 className="template-storage__file-code2" /> File HTML template
+                <span className="template-storage__badge--8 admin-bg-surface admin-accent-surface admin-pill">{items.length}</span>
               </h2>
-              <span className="edu-flex-1" />
+              <span className="template-storage__text--2 admin-flex-grow" />
               <button
                 type="button"
                 onClick={checkHtmlLinks}
                 disabled={checkingHtml}
-                className="edu-inline-flex edu-items-center edu-gap-1-5 edu-rounded-lg edu-bg-slate-800 edu-px-3 edu-py-1-5 edu-text-12-5px edu-font-bold edu-text-white edu-hover-bg-slate-900 edu-disabled-opacity-50"
+                className="template-storage__button--2 admin-white-text admin-bg-surface"
               >
-                <Link2 className="edu-h-3-5 edu-w-3-5" /> {checkingHtml ? "Đang kiểm tra…" : "Kiểm tra tất cả link HTML"}
+                <Link2 className="template-storage__link2" /> {checkingHtml ? "Đang kiểm tra…" : "Kiểm tra tất cả link HTML"}
               </button>
             </div>
-            <div className="edu-overflow-hidden edu-rounded-2xl edu-border edu-border-slate-200 edu-bg-white edu-shadow-sm">
+            <div className="template-storage__panel--5 admin-flat-shadow admin-bg-surface">
               {items.map((t, i) => {
                 const st = htmlStatus[t._id];
                 return (
-                  <div key={t._id} className={`edu-flex edu-flex-wrap edu-items-center edu-gap-x-3 edu-gap-y-1 edu-px-4 edu-py-2-5 edu-text-13px ${i > 0 ? "edu-border-t edu-border-slate-100" : ""}`}>
-                    <span className="edu-min-w-0-179d12 edu-flex-1">
-                      <span className="edu-block edu-truncate edu-font-bold edu-text-slate-800" title={t.name}>{t.name}</span>
-                      <span className="edu-block edu-truncate edu-text-11-5px edu-text-slate-500" title={t.htmlUrl || ""}>
+                  <div key={t._id} className={`template-storage__layout--6 admin-flex-row ${i > 0 ? "template-storage__panel--6" : ""}`}>
+                    <span className="template-storage__text--5 admin-flex-grow admin-min-width-zero">
+                      <span className="template-storage__text--6" title={t.name}>{t.name}</span>
+                      <span className="template-storage__text--7" title={t.htmlUrl || ""}>
                         {t.fileName || "—"} · {HOST_LABEL[hostOf(t.htmlUrl)]} · v{t.version ?? 1} · {t.status} · {t.gamesCount ?? 0} game
                       </span>
                     </span>
-                    {st === "ok" && <span className="edu-inline-flex edu-items-center edu-gap-1 edu-text-11-5px edu-font-bold edu-text-emerald-600"><CheckCircle2 className="edu-h-3-5 edu-w-3-5" /> Mở được</span>}
-                    {st === "bad" && <span className="edu-inline-flex edu-items-center edu-gap-1 edu-text-11-5px edu-font-bold edu-text-rose-600"><AlertTriangle className="edu-h-3-5 edu-w-3-5" /> Không mở được</span>}
-                    {st === "unknown" && <span className="edu-text-11-5px edu-font-semibold edu-text-slate-400">Chưa xác minh</span>}
+                    {st === "ok" && <span className="template-storage__text--8"><CheckCircle2 className="template-storage__check-circle2" /> Mở được</span>}
+                    {st === "bad" && <span className="template-storage__text--9"><AlertTriangle className="template-storage__alert-triangle--2" /> Không mở được</span>}
+                    {st === "unknown" && <span className="template-storage__text--10">Chưa xác minh</span>}
                     {t.htmlUrl && (
                       <a
                         href={t.htmlUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="edu-inline-flex edu-items-center edu-gap-1 edu-rounded-md edu-bg-slate-100 edu-px-2 edu-py-1 edu-text-12px edu-font-bold edu-text-slate-700 edu-hover-bg-slate-200"
+                        className="template-storage__link--3 admin-bg-surface"
                       >
-                        <ExternalLink className="edu-h-3-5 edu-w-3-5" /> Mở file
+                        <ExternalLink className="template-storage__external-link--2" /> Mở file
                       </a>
                     )}
                   </div>
                 );
               })}
             </div>
-            <p className="edu-mt-2-2c9310 edu-text-12px edu-text-slate-400">
+            <p className="template-storage__text--11">
               File HTML của mọi template đang lưu trong bucket <b>edu-game-templates</b>, thư mục <b>templates/</b> trên Supabase;
               ảnh thumbnail nằm ở thư mục <b>thumbnails/</b> của cùng bucket (với các template cũ) hoặc trên Cloudinary (template mới).
             </p>

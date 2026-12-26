@@ -15,18 +15,18 @@ import { formatDateTimeVN, formatNumberVN } from "../../lib/formatVi.js";
 const MCOL = ['#ff758c', '#7ed957', '#ffb347', '#8e9bff', '#ffd43b', '#4cd6b3', '#f783ac', '#74c0fc'];
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
-const label = "edu-text-11px edu-font-mono edu-text-8a7c63 edu-leading-tight edu-block edu-mb-1"
-const box = "edu-w-full edu-rounded-lg edu-border edu-border-ink-15 edu-px-2-5 edu-py-1-5 edu-bg-white edu-text-sm edu-font-body edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40 edu-focus-border-gold-60 edu-transition"
-const chipCls = (on) => `edu-px-3 edu-py-1-5 edu-rounded-full edu-border edu-text-sm edu-transition ${on ? "edu-bg-ink edu-text-paper edu-border-ink" : "edu-bg-white edu-text-ink-70 edu-border-ink-15 edu-hover-border-ink-35"}`
+const label = "vth-config__label admin-muted-text"
+const box = "vth-config__field admin-bg-surface"
+const chipCls = (on) => `vth-config__chip admin-pill ${on ? "vth-config__chip--2 admin-ink-surface admin-bg-surface admin-accent-surface" : "vth-config__chip--3 admin-muted-text admin-bg-surface"}`
 const num = (v, d = 0) => { const n = Number(v); return Number.isFinite(n) ? n : d }
 
 /** Ô nhập có nhãn, dùng cho biểu chỉnh màn chơi (đảm bảo cùng một kiểu). */
 function F({ label: t, children, hint }) {
   return (
-    <label className="edu-min-w-0-179d12">
+    <label className="vth-config__label--2 admin-min-width-zero">
       <span className={label}>{t}</span>
       {children}
-      {hint && <span className="edu-block edu-text-10px edu-text-b7a987 edu-mt-0-5-f8e47d">{hint}</span>}
+      {hint && <span className="vth-config__text admin-muted-text">{hint}</span>}
     </label>
   )
 }
@@ -50,7 +50,7 @@ function SpawnChart({ level, cfg, monsters }) {
   const sx = (t) => lw + (t / maxT) * (W - lw - 14)
   return (
     <div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="edu-w-full edu-h-auto" role="img" aria-label="Biểu đồ thời điểm quái xuất hiện">
+      <svg viewBox={`0 0 ${W} ${H}`} className="vth-config__icon" role="img" aria-label="Biểu đồ thời điểm quái xuất hiện">
         {Array.from({ length: maxT / 10 + 1 }, (_, i) => i * 10).map((t) => (
           <g key={`g${t}`}>
             <line x1={sx(t)} y1={8} x2={sx(t)} y2={H - 22} stroke="rgba(29,46,74,0.12)" />
@@ -80,7 +80,7 @@ function SpawnChart({ level, cfg, monsters }) {
           )
         })}
       </svg>
-      <p className="edu-text-11px edu-text-8a7c63 edu-mt-1-cc2c9a">
+      <p className="vth-config__text--2 admin-muted-text">
         Chấm to viền trắng = quái ra ở tất cả các hàng. Đường đỏ nét đứt = đợt có cờ.
       </p>
     </div>
@@ -229,24 +229,24 @@ export default function VthConfigManagement({ showToast }) {
     return (
       <div>
         <ManagementHeader title="Cấu hình Vườn Thủ Hộ" subtitle="Quái, cây, nắng và thứ tự ra quái của từng màn" />
-        <div className="edu-py-16 edu-flex edu-justify-center"><Loader label="Đang đọc cấu hình..." /></div>
+        <div className="vth-config__layout admin-flex-row"><Loader label="Đang đọc cấu hình..." /></div>
       </div>
     )
   }
 
   const topActions = (
-    <div className="edu-flex edu-flex-wrap edu-gap-2">
-      <GhostButton onClick={revert} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg" disabled={!dirty}>Hoàn tác</GhostButton>
-      <GhostButton onClick={() => setAskReset(true)} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">Mặc định</GhostButton>
-      <PrimaryButton onClick={save} disabled={!!errors.length || (!dirty && fromStore)} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">
-        {saving ? 'Đang lưu...' : <span className="edu-inline-flex edu-items-center edu-gap-1-5"><Save className="edu-w-3-5 edu-h-3-5" /> Lưu vào game</span>}
+    <div className="vth-config__layout--2 admin-flex-row">
+      <GhostButton onClick={revert} className="vth-config__ghost-button" disabled={!dirty}>Hoàn tác</GhostButton>
+      <GhostButton onClick={() => setAskReset(true)} className="vth-config__ghost-button">Mặc định</GhostButton>
+      <PrimaryButton onClick={save} disabled={!!errors.length || (!dirty && fromStore)} className="vth-config__primary-button">
+        {saving ? 'Đang lưu...' : <span className="vth-config__text--3"><Save className="vth-config__save" /> Lưu vào game</span>}
       </PrimaryButton>
     </div>
   )
 
   return (
-    <div className="edu-space-y-3">
-      <div className="edu-flex edu-flex-wrap edu-items-start edu-justify-between edu-gap-3">
+    <div className="vth-config__block">
+      <div className="vth-config__layout--3 admin-flex-row">
         <ManagementHeader
           title="Cấu hình Vườn Thủ Hộ"
           subtitle="Chỉnh thứ tự quái ra, cây khả dụng và nắng của từng màn. Lưu xong, game đọc cấu hình mới ngay khi mở."
@@ -254,44 +254,44 @@ export default function VthConfigManagement({ showToast }) {
         {topActions}
       </div>
 
-      {dirty && <p className="note-card edu-p-2-5 edu-bg-amber-50 edu-border-amber-200 edu-text-sm edu-text-amber-800">Có thay đổi chưa lưu vào game.</p>}
+      {dirty && <p className="vth-config__text--4 admin-bg-surface admin-accent-surface note-card">Có thay đổi chưa lưu vào game.</p>}
       {!fromStore && !dirty && (
-        <p className="note-card edu-p-2-5 edu-text-sm edu-text-8a7c63">Máy chủ chưa có bản lưu nào — đây là cấu hình mặc định nhúng trong game. Bấm “Lưu vào game” để mọi thiết bị dùng chung.</p>
+        <p className="vth-config__text--5 admin-muted-text note-card">Máy chủ chưa có bản lưu nào — đây là cấu hình mặc định nhúng trong game. Bấm “Lưu vào game” để mọi thiết bị dùng chung.</p>
       )}
-      {updatedAt && <p className="edu-text-11px edu-font-mono edu-text-8a7c63">Bản đang lưu: {formatDateTimeVN(updatedAt)}</p>}
+      {updatedAt && <p className="vth-config__text--6 admin-muted-text">Bản đang lưu: {formatDateTimeVN(updatedAt)}</p>}
       {!!errors.length && (
-        <div className="note-card edu-p-3 edu-bg-red-50 edu-border-red-200 edu-text-sm edu-text-red-700">
+        <div className="vth-config__panel admin-border-danger admin-bg-surface admin-accent-surface note-card">
           <b>{errors.length} lỗi — chưa lưu được:</b>
-          <ul className="edu-mt-1-cc2c9a edu-space-y-0-5 edu-list-disc edu-pl-4">{errors.slice(0, 6).map((e, i) => <li key={i}>{e}</li>)}
+          <ul className="vth-config__list">{errors.slice(0, 6).map((e, i) => <li key={i}>{e}</li>)}
             {errors.length > 6 && <li>… và {errors.length - 6} lỗi nữa</li>}
           </ul>
         </div>
       )}
 
-      <div className="edu-flex edu-gap-2">
-        <button onClick={() => setTab('visual')} className={chipCls(tab === 'visual')}><span className="edu-inline-flex edu-items-center edu-gap-1-5"><SlidersHorizontal className="edu-w-3-5 edu-h-3-5" /> Trực quan</span></button>
+      <div className="vth-config__layout--4 admin-flex-row">
+        <button onClick={() => setTab('visual')} className={chipCls(tab === 'visual')}><span className="vth-config__text--3"><SlidersHorizontal className="vth-config__sliders-horizontal" /> Trực quan</span></button>
         <button onClick={() => setTab('json')} className={chipCls(tab === 'json')}>{'{ } JSON'}</button>
       </div>
 
       {tab === 'json' ? (
-        <div className="edu-space-y-2">
+        <div className="vth-config__block--2">
           <textarea
             value={jsonView}
             onChange={(e) => { setJsonDraft(e.target.value); setJsonErr('') }}
             spellCheck={false}
-            className="edu-w-full edu-min-h-52vh edu-rounded-lg edu-border edu-border-ink-15 edu-bg-white edu-p-3 edu-font-mono edu-text-xs edu-leading-relaxed edu-text-ink edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40"
+            className="vth-config__textarea admin-bg-surface"
           />
-          <div className="edu-flex edu-flex-wrap edu-gap-2">
-            <PrimaryButton onClick={applyJson} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">Cập nhật từ JSON</PrimaryButton>
-            <GhostButton onClick={copyJson} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg"><span className="edu-inline-flex edu-items-center edu-gap-1-5"><Copy className="edu-w-3-5 edu-h-3-5" /> Sao chép</span></GhostButton>
-            <GhostButton onClick={downloadJson} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg"><span className="edu-inline-flex edu-items-center edu-gap-1-5"><Download className="edu-w-3-5 edu-h-3-5" /> Tải xuống</span></GhostButton>
-            <GhostButton onClick={pickJson} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg"><span className="edu-inline-flex edu-items-center edu-gap-1-5"><FolderOpen className="edu-w-3-5 edu-h-3-5" /> Nạp file</span></GhostButton>
+          <div className="vth-config__layout--2 admin-flex-row">
+            <PrimaryButton onClick={applyJson} className="vth-config__primary-button">Cập nhật từ JSON</PrimaryButton>
+            <GhostButton onClick={copyJson} className="vth-config__ghost-button"><span className="vth-config__text--3"><Copy className="vth-config__copy" /> Sao chép</span></GhostButton>
+            <GhostButton onClick={downloadJson} className="vth-config__ghost-button"><span className="vth-config__text--3"><Download className="vth-config__download" /> Tải xuống</span></GhostButton>
+            <GhostButton onClick={pickJson} className="vth-config__ghost-button"><span className="vth-config__text--3"><FolderOpen className="vth-config__folder-open" /> Nạp file</span></GhostButton>
           </div>
-          {jsonErr && <pre className="note-card edu-p-3 edu-bg-red-50 edu-border-red-200 edu-text-xs edu-text-red-700 edu-whitespace-pre-wrap">{jsonErr}</pre>}
+          {jsonErr && <pre className="vth-config__panel--2 admin-border-danger admin-bg-surface admin-accent-surface note-card">{jsonErr}</pre>}
         </div>
       ) : (
         <>
-          <div className="edu-flex edu-flex-wrap edu-gap-1-5">
+          <div className="vth-config__layout--5 admin-flex-row">
             {cfg.levels.map((l, i) => (
               <button key={i} onClick={() => setLvl(i)} className={chipCls(i === lvl)}>Màn {i + 1}</button>
             ))}
@@ -300,21 +300,21 @@ export default function VthConfigManagement({ showToast }) {
           </div>
 
           {!L ? (
-            <div className="note-card edu-p-6 edu-text-center edu-text-sm edu-text-8a7c63">Chưa có màn nào. Bấm “+ Thêm” để tạo màn đầu tiên.</div>
+            <div className="vth-config__text--7 admin-muted-text note-card">Chưa có màn nào. Bấm “+ Thêm” để tạo màn đầu tiên.</div>
           ) : (
             <>
-              <div className="note-card edu-p-3-5 edu-space-y-3">
-                <div className="edu-flex edu-items-center edu-justify-between edu-gap-2">
-                  <h3 className="edu-font-display edu-text-base edu-text-ink">Màn {lvl + 1}</h3>
-                  <div className="edu-flex edu-gap-1-5">
+              <div className="vth-config__block--3 note-card">
+                <div className="vth-config__layout--6 admin-flex-row">
+                  <h3 className="vth-config__subsection-title">Màn {lvl + 1}</h3>
+                  <div className="vth-config__layout--7 admin-flex-row">
                     <button onClick={() => { patchLevels((ls) => { const n = clone(ls[lvl]); n.name = (n.name || 'Màn') + ' (bản sao)'; ls.splice(lvl + 1, 0, n) }); setLvl(lvl + 1) }}
-                      className="edu-px-2-5 edu-py-1 edu-rounded-md edu-border edu-border-ink-15 edu-text-xs edu-hover-bg-ink-5">Nhân bản</button>
+                      className="vth-config__button">Nhân bản</button>
                     <button onClick={() => setAskDelLvl(true)} disabled={cfg.levels.length < 2}
-                      className="edu-px-2-5 edu-py-1 edu-rounded-md edu-border edu-border-red-200 edu-text-xs edu-text-red-600 edu-hover-bg-red-50 edu-disabled-opacity-40">Xóa màn</button>
+                      className="vth-config__button--2 admin-border-danger">Xóa màn</button>
                   </div>
                 </div>
 
-                <div className="edu-grid edu-grid-cols-2 edu-sm-grid-cols-3 edu-lg-grid-cols-4 edu-gap-2-5">
+                <div className="vth-config__grid">
                   <F label="Tên màn"><input className={box} value={L.name || ''} onChange={(e) => setField('name', e.target.value)} /></F>
                   <F label="Bối cảnh">
                     <select className={box} value={L.theme || 'day'} onChange={(e) => setField('theme', e.target.value)}>
@@ -333,12 +333,12 @@ export default function VthConfigManagement({ showToast }) {
 
                 <div>
                   <p className={label}>Cây được dùng trong màn này</p>
-                  <div className="edu-flex edu-flex-wrap edu-gap-1-5">
+                  <div className="vth-config__layout--5 admin-flex-row">
                     {Object.entries(c.plants).map(([p, info]) => {
                       const on = (L.plants || []).includes(p)
                       return (
                         <button key={p} onClick={() => togglePlant(p)}
-                          className={`edu-px-2-5 edu-py-1 edu-rounded-full edu-border edu-text-xs edu-transition ${on ? "edu-bg-teal-15 edu-border-teal-40 edu-text-ink" : "edu-bg-white edu-border-ink-15 edu-text-ink-55 edu-hover-border-ink-30"}`}>
+                          className={`vth-config__button--3 admin-pill ${on ? "vth-config__button--4 admin-bg-surface admin-accent-surface" : "vth-config__button--5 admin-muted-text admin-bg-surface"}`}>
                           {info.icon} {info.name}
                         </button>
                       )
@@ -347,47 +347,47 @@ export default function VthConfigManagement({ showToast }) {
                 </div>
               </div>
 
-              <div className="edu-grid edu-grid-cols-2 edu-sm-grid-cols-4 edu-gap-2-5">
+              <div className="vth-config__grid--2">
                 {[
                   { v: stat.cnt, l: 'Tổng số quái' },
                   { v: formatNumberVN(stat.hp), l: 'Tổng máu quái' },
                   { v: `${Math.round(stat.last)}s`, l: 'Quái cuối ra lúc' },
                   { v: stat.boss ? 'Có' : 'Không', l: 'Có boss' },
                 ].map((s) => (
-                  <div key={s.l} className="note-card edu-p-3">
-                    <p className="edu-font-display edu-text-lg edu-text-ink">{s.v}</p>
-                    <p className="edu-text-11px edu-text-8a7c63">{s.l}</p>
+                  <div key={s.l} className="vth-config__block--4 note-card">
+                    <p className="vth-config__text--8">{s.v}</p>
+                    <p className="vth-config__text--9 admin-muted-text">{s.l}</p>
                   </div>
                 ))}
               </div>
 
-              <div className="note-card edu-p-3-5">
-                <h3 className="edu-font-display edu-text-sm edu-text-ink edu-mb-2">Biểu đồ thứ tự quái ra</h3>
+              <div className="vth-config__block--5 note-card">
+                <h3 className="vth-config__subsection-title--2">Biểu đồ thứ tự quái ra</h3>
                 <SpawnChart level={L} cfg={cfg} monsters={monsters} />
               </div>
 
-              <div className="edu-flex edu-items-center edu-justify-between">
-                <h3 className="edu-font-display edu-text-base edu-text-ink">Danh sách sự kiện ({L.timeline.length})</h3>
-                <button onClick={addEvent} className="edu-px-3 edu-py-1-5 edu-rounded-lg edu-bg-ink edu-text-paper edu-text-xs edu-font-semibold">+ Thêm sự kiện</button>
+              <div className="vth-config__layout--8 admin-flex-row">
+                <h3 className="vth-config__subsection-title">Danh sách sự kiện ({L.timeline.length})</h3>
+                <button onClick={addEvent} className="vth-config__button--6 admin-ink-surface admin-bg-surface admin-accent-surface">+ Thêm sự kiện</button>
               </div>
 
-              <div className="edu-space-y-2-5">
+              <div className="vth-config__block--6">
                 {L.timeline.map((e, i) => (
-                  <div key={i} className="note-card edu-p-3 edu-space-y-2">
-                    <div className="edu-grid edu-grid-cols-2 edu-sm-grid-cols-88px-1fr-auto-auto edu-gap-2 edu-items-end">
+                  <div key={i} className="vth-config__block--7 note-card">
+                    <div className="vth-config__grid--3">
                       <F label="Giây"><input type="number" min={0} step={0.5} className={box} value={e.t} onChange={(ev) => setEvent(i, 't', ev.target.value)} /></F>
                       <F label="Thông báo giữa màn hình (tuỳ chọn)">
                         <input className={box} value={e.banner || ''} placeholder="Ví dụ: Đợt quái lớn!" onChange={(ev) => setEvent(i, 'banner', ev.target.value)} />
                       </F>
-                      <label className="edu-flex edu-items-center edu-gap-1-5 edu-pb-2 edu-text-sm edu-text-ink edu-whitespace-nowrap">
-                        <input type="checkbox" checked={!!e.flag} onChange={(ev) => setEvent(i, 'flag', ev.target.checked)} className="edu-accent-teal" /> Cờ
+                      <label className="vth-config__label--3 admin-flex-row">
+                        <input type="checkbox" checked={!!e.flag} onChange={(ev) => setEvent(i, 'flag', ev.target.checked)} className="vth-config__field--2" /> Cờ
                       </label>
                       <button onClick={() => patchEvents((tl) => tl.splice(i, 1))}
-                        className="edu-mb-1 edu-px-2-5 edu-py-1 edu-rounded-md edu-border edu-border-red-200 edu-text-xs edu-text-red-600 edu-hover-bg-red-50">Xóa</button>
+                        className="vth-config__button--7 admin-border-danger">Xóa</button>
                     </div>
 
                     {e.spawn.map((s, j) => (
-                      <div key={j} className="edu-grid edu-grid-cols-2 edu-sm-grid-cols-1fr-1fr-70px-80px-80px-32px edu-gap-2 edu-items-end edu-pt-2 edu-mt-1-cc2c9a edu-border-t edu-border-ink-10">
+                      <div key={j} className="vth-config__grid--4">
                         <F label="Quái">
                           <select className={box} value={s.monster} onChange={(ev) => setSpawn(i, j, 'monster', ev.target.value)}>
                             {monsters.map((m) => <option key={m} value={m}>{c.monsters[m].icon} {c.monsters[m].name} ({m})</option>)}
@@ -403,32 +403,32 @@ export default function VthConfigManagement({ showToast }) {
                         <F label="Số con"><input type="number" min={1} className={box} value={s.count} onChange={(ev) => setSpawn(i, j, 'count', ev.target.value)} /></F>
                         <F label="Cách nhau (s)"><input type="number" min={0} step={0.5} className={box} value={s.gap} onChange={(ev) => setSpawn(i, j, 'gap', ev.target.value)} /></F>
                         <F label="Chờ thêm (s)"><input type="number" min={0} step={0.5} className={box} value={s.delay} onChange={(ev) => setSpawn(i, j, 'delay', ev.target.value)} /></F>
-                        <IconButton title="Xóa dòng quái" className="edu-imp-w-8 edu-imp-h-8 edu-mb-1 edu-text-red-500"
+                        <IconButton title="Xóa dòng quái" className="vth-config__icon-button"
                           onClick={() => patchEvents((tl) => { const ev2 = { ...tl[i] }; ev2.spawn = ev2.spawn.filter((_, k) => k !== j); tl[i] = ev2 })}>
-                          {e.spawn.length < 2 ? <span className="edu-text-sm">·</span> : <X className="edu-w-4 edu-h-4" />}
+                          {e.spawn.length < 2 ? <span className="vth-config__text--10">·</span> : <X className="vth-config__x" />}
                         </IconButton>
                       </div>
                     ))}
-                    <button onClick={() => addSpawn(i)} className="edu-text-xs edu-text-teal edu-hover-underline">+ Thêm loại quái vào đợt này</button>
+                    <button onClick={() => addSpawn(i)} className="vth-config__button--8">+ Thêm loại quái vào đợt này</button>
                   </div>
                 ))}
               </div>
 
-              <div className="note-card edu-p-3-5">
-                <h3 className="edu-font-display edu-text-sm edu-text-ink edu-mb-1">Quái và cây hiện có</h3>
-                <p className="edu-text-11px edu-text-8a7c63 edu-mb-2">Muốn đổi số liệu hay thêm id mới, sửa trong tab <b>JSON</b>. Icon do game tự tra theo id.</p>
-                <div className="edu-grid edu-sm-grid-cols-2 edu-gap-3">
-                  <div className="edu-space-y-1">
+              <div className="vth-config__block--5 note-card">
+                <h3 className="vth-config__subsection-title--3">Quái và cây hiện có</h3>
+                <p className="vth-config__text--11 admin-muted-text">Muốn đổi số liệu hay thêm id mới, sửa trong tab <b>JSON</b>. Icon do game tự tra theo id.</p>
+                <div className="vth-config__grid--5">
+                  <div className="vth-config__block--8">
                     <p className={label}>Quái</p>
                     {monsters.map((m) => {
                       const x = c.monsters[m]
-                      return <p key={m} className="edu-text-xs edu-text-ink-80 edu-flex edu-flex-wrap edu-gap-x-2">{x.icon} <b>{x.name}</b> <span className="edu-font-mono edu-text-b7a987">{m}</span> · máu {x.hp} · tốc độ {x.speed} · dmg {x.dps}</p>
+                      return <p key={m} className="vth-config__text--12 admin-muted-text admin-flex-row">{x.icon} <b>{x.name}</b> <span className="vth-config__text--13 admin-muted-text">{m}</span> · máu {x.hp} · tốc độ {x.speed} · dmg {x.dps}</p>
                     })}
                   </div>
-                  <div className="edu-space-y-1">
+                  <div className="vth-config__block--8">
                     <p className={label}>Cây</p>
                     {Object.entries(c.plants).map(([p, x]) => (
-                      <p key={p} className="edu-text-xs edu-text-ink-80 edu-flex edu-flex-wrap edu-gap-x-2">{x.icon} <b>{x.name}</b> <span className="edu-font-mono edu-text-b7a987">{p}</span> · {KIND_LABEL[x.kind] || x.kind} · giá {x.cost} · máu {x.hp}</p>
+                      <p key={p} className="vth-config__text--12 admin-muted-text admin-flex-row">{x.icon} <b>{x.name}</b> <span className="vth-config__text--13 admin-muted-text">{p}</span> · {KIND_LABEL[x.kind] || x.kind} · giá {x.cost} · máu {x.hp}</p>
                     ))}
                   </div>
                 </div>

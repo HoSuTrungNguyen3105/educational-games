@@ -33,7 +33,7 @@ export default function CategoryManagement({ showToast }) {
       emptyLabel="Chưa có category nào."
       searchEmptyLabel="Không tìm thấy category nào khớp tìm kiếm."
       columns={[
-        { header: "ID", className: "edu-px-5 edu-py-3 edu-font-mono edu-text-ink", cell: (cat) => cat.id },
+        { header: "ID", className: "category__crud-management-page", cell: (cat) => cat.id },
         { header: "Tên hiển thị", cell: (cat) => cat.label },
       ]}
       card={{ title: (cat) => cat.label, mono: (cat) => cat.id }}

@@ -31,18 +31,18 @@ export function BulkDeleteBar({ count, onDeleteSelected, onDeleteAll, onClear, d
 
   if (!count) return null;
 
-  const btnBase = "edu-inline-flex edu-items-center edu-justify-center edu-gap-1 edu-rounded-xl edu-border edu-px-3 edu-py-2 edu-text-xs edu-font-semibold edu-text-center edu-whitespace-normal edu-transition edu-disabled-opacity-50 edu-max-sm-flex-1 edu-max-sm-basis-calc-50-4px";
+  const btnBase = "data-bulk-delete-bar__btn-base";
 
   return (
-    <div className="note-card edu-p-2-5 edu-bg-amber-50 edu-border-amber-200 edu-flex edu-flex-wrap edu-items-center edu-gap-2 edu-text-sm">
-      <span className="edu-font-semibold edu-text-amber-800 edu-max-sm-basis-full">Đã chọn {count} {itemLabel}</span>
+    <div className="data-bulk-delete-bar__layout admin-flex-row admin-bg-surface admin-accent-surface note-card">
+      <span className="data-bulk-delete-bar__text">Đã chọn {count} {itemLabel}</span>
       {actions.map((a) => (
         <button
           key={a.key}
           type="button"
           disabled={deleting}
           onClick={() => setConfirmKind(a.key)}
-          className={`${btnBase} edu-bg-white edu-text-ink edu-border-ink-15 edu-hover-bg-ink-5`}
+          className={`${btnBase} data-bulk-delete-bar__button admin-bg-surface`}
         >
           {a.label}
         </button>
@@ -51,25 +51,25 @@ export function BulkDeleteBar({ count, onDeleteSelected, onDeleteAll, onClear, d
         type="button"
         disabled={deleting}
         onClick={() => setConfirmKind("selected")}
-        className={`${btnBase} edu-bg-white edu-text-red-600 edu-border-red-200 edu-hover-bg-red-50`}
+        className={`${btnBase} data-bulk-delete-bar__button--2 admin-border-danger admin-bg-surface`}
       >
-        <Trash2 className="edu-w-3-5 edu-h-3-5" /> {deleting ? "Đang xóa..." : "Xóa đã chọn"}
+        <Trash2 className="data-bulk-delete-bar__trash2" /> {deleting ? "Đang xóa..." : "Xóa đã chọn"}
       </button>
       {onDeleteAll && (
         <button
           type="button"
           disabled={deleting}
           onClick={() => setConfirmKind("all")}
-          className={`${btnBase} edu-bg-ticket edu-text-white edu-border-ticket edu-hover-bg-ticket-90`}
+          className={`${btnBase} data-bulk-delete-bar__button--3 admin-border-ticket admin-white-text admin-bg-surface admin-accent-surface`}
         >
-          <Trash2 className="edu-w-3-5 edu-h-3-5" /> Xóa tất cả
+          <Trash2 className="data-bulk-delete-bar__trash2" /> Xóa tất cả
         </button>
       )}
       <button
         type="button"
         disabled={deleting}
         onClick={onClear}
-        className={`${btnBase} edu-bg-white edu-text-ink-70 edu-border-ink-15`}
+        className={`${btnBase} data-bulk-delete-bar__button--4 admin-muted-text admin-bg-surface`}
       >
         Bỏ chọn
       </button>

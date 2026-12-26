@@ -12,7 +12,7 @@ import { DressUpAvatarSmall } from '../../components/avatar/DressUpAvatar.jsx';
 import { formatDateTimeVN } from '../../lib/formatVi.js';
 
 // Nút hành động: cao tối thiểu 40px để dễ bấm trên điện thoại.
-const ACTION_BTN = "edu-min-h-10 edu-px-3-5 edu-py-2 edu-rounded-xl edu-text-sm edu-font-body edu-transition edu-inline-flex edu-items-center edu-justify-center edu-gap-1-5 edu-whitespace-nowrap edu-disabled-opacity-50";
+const ACTION_BTN = "assignment-detail__action-button";
 
 /** Quay lại trang trước; mở thẳng từ link (không có lịch sử) thì về dashboard. */
 function goBack() {
@@ -132,116 +132,116 @@ export default function AssignmentDetail({ assignmentId }) {
   const maxAttempts = assignment.maxAttempts ?? 1;
 
   return (
-    <div className="edu-w-full edu-min-w-0-179d12 edu-space-y-4 edu-sm-space-y-6">
+    <div className="assignment-detail__block admin-min-width-zero">
       {/* Header */}
-      <div className="edu-flex edu-flex-col edu-lg-flex-row edu-lg-items-start edu-lg-justify-between edu-gap-3 edu-lg-gap-6">
-        <div className="edu-flex edu-items-start edu-gap-2 edu-sm-gap-3 edu-min-w-0-179d12">
+      <div className="assignment-detail__layout admin-flex-row">
+        <div className="assignment-detail__layout--2 admin-flex-row admin-min-width-zero">
           <button
             type="button"
             onClick={goBack}
             aria-label="Quay lại"
-            className="edu-w-9 edu-h-9 edu-shrink-0 edu-flex edu-items-center edu-justify-center edu-rounded-full edu-text-ink-50 edu-hover-text-ink edu-hover-bg-ink-5 edu-transition"
+            className="assignment-detail__button admin-muted-text admin-flex-row admin-pill"
           >
-            <IconBack className="edu-w-4 edu-h-4" />
+            <IconBack className="assignment-detail__icon-back" />
           </button>
-          <div className="edu-min-w-0-179d12">
-            <h1 className="edu-font-display edu-text-xl edu-sm-text-3xl edu-leading-snug edu-text-ink edu-break-words">{assignment.title}</h1>
-            <div className="edu-flex edu-items-center edu-gap-2 edu-flex-wrap edu-mt-1-5">
+          <div className="assignment-detail__block--2 admin-min-width-zero">
+            <h1 className="assignment-detail__title">{assignment.title}</h1>
+            <div className="assignment-detail__layout--3 admin-flex-row">
               <StatusPill active={isActive} />
               {assignment.subject && (
-                <span className="edu-inline-flex edu-items-center edu-px-2-5 edu-py-1 edu-rounded-full edu-text-xs edu-font-body edu-font-medium edu-bg-gold-10 edu-text-gold">
+                <span className="assignment-detail__badge admin-bg-surface admin-accent-surface admin-pill">
                   {assignment.subject}
                 </span>
               )}
             </div>
             {assignment.description && (
-              <p className="edu-text-sm edu-font-body edu-text-ink-50 edu-mt-2-2c9310 edu-max-w-2xl edu-break-words">{assignment.description}</p>
+              <p className="assignment-detail__text admin-muted-text">{assignment.description}</p>
             )}
           </div>
         </div>
 
         {/* Mobile: lưới 2 cột, nút lẻ cuối cùng chiếm cả hàng. Từ sm: xếp một hàng. */}
-        <div className="edu-grid edu-grid-cols-2 edu-last-child-nth-child-odd-col-span-2 edu-sm-flex edu-sm-flex-wrap edu-gap-2 edu-lg-justify-end edu-lg-shrink-0">
+        <div className="assignment-detail__grid">
           {questionCount > 0 && (
-            <button type="button" onClick={handlePrintWorksheet} disabled={worksheet === 'loading'} className={`${ACTION_BTN} edu-bg-ink-5 edu-text-ink-70 edu-hover-bg-ink-10`}>
-              <Printer className="edu-w-3-5 edu-h-3-5" /> {worksheet === 'loading' ? 'Đang tải...' : 'In phiếu'}
+            <button type="button" onClick={handlePrintWorksheet} disabled={worksheet === 'loading'} className={`${ACTION_BTN} assignment-detail__button--2 admin-muted-text admin-bg-surface admin-accent-surface`}>
+              <Printer className="assignment-detail__printer" /> {worksheet === 'loading' ? 'Đang tải...' : 'In phiếu'}
             </button>
           )}
           {isActive && (
             <>
-              <button type="button" onClick={() => navigate(`/dashboard/assignments/${assignmentId}/edit`)} className={`${ACTION_BTN} edu-bg-ink-5 edu-text-ink-70 edu-hover-bg-ink-10`}>
-                <IconEdit className="edu-w-3-5 edu-h-3-5" /> Sửa
+              <button type="button" onClick={() => navigate(`/dashboard/assignments/${assignmentId}/edit`)} className={`${ACTION_BTN} assignment-detail__button--2 admin-muted-text admin-bg-surface admin-accent-surface`}>
+                <IconEdit className="assignment-detail__icon-edit" /> Sửa
               </button>
-              <button type="button" onClick={handleClose} className={`${ACTION_BTN} edu-bg-red-50 edu-text-red-600 edu-hover-bg-red-100`}>
-                <Lock className="edu-w-3-5 edu-h-3-5" /> Đóng bài
+              <button type="button" onClick={handleClose} className={`${ACTION_BTN} assignment-detail__button--3 admin-bg-surface admin-accent-surface`}>
+                <Lock className="assignment-detail__lock" /> Đóng bài
               </button>
             </>
           )}
-          <button type="button" onClick={handleDelete} className={`${ACTION_BTN} edu-text-ink-50 edu-ring-1 edu-ring-ink-10 edu-hover-bg-red-50 edu-hover-text-red-500`}>
-            <Trash2 className="edu-w-3-5 edu-h-3-5" /> Xóa
+          <button type="button" onClick={handleDelete} className={`${ACTION_BTN} assignment-detail__button--4 admin-muted-text`}>
+            <Trash2 className="assignment-detail__trash2" /> Xóa
           </button>
         </div>
       </div>
 
       {/* Chia sẻ bài giao */}
-      <div className="note-card edu-p-3 edu-sm-p-4 edu-ring-1 edu-ring-gold-20 edu-flex edu-flex-wrap edu-items-center edu-justify-between edu-gap-3">
-        <div className="edu-min-w-0-179d12">
-          <p className="edu-text-11px edu-font-body edu-text-ink-40">Mã bài giao</p>
-          <p className="edu-font-mono edu-text-2xl edu-font-bold edu-text-gold edu-break-all">{assignment.code}</p>
+      <div className="assignment-detail__layout--4 admin-flex-row note-card">
+        <div className="assignment-detail__block--2 admin-min-width-zero">
+          <p className="assignment-detail__text--2 admin-muted-text">Mã bài giao</p>
+          <p className="assignment-detail__text--3">{assignment.code}</p>
         </div>
-        <div className="edu-grid edu-grid-cols-2 edu-gap-2 edu-w-full edu-sm-w-auto">
-          <button type="button" onClick={copyCode} className={`${ACTION_BTN} edu-bg-gold-10 edu-text-gold edu-hover-bg-gold-20`}>
-            {copiedKey === 'code' ? <IconCheck className="edu-w-3-5 edu-h-3-5 edu-text-green-600" /> : <Copy className="edu-w-3-5 edu-h-3-5" />}
+        <div className="assignment-detail__grid--2">
+          <button type="button" onClick={copyCode} className={`${ACTION_BTN} assignment-detail__button--5 admin-bg-surface admin-accent-surface`}>
+            {copiedKey === 'code' ? <IconCheck className="assignment-detail__icon-check" /> : <Copy className="assignment-detail__copy" />}
             {copiedKey === 'code' ? 'Đã copy!' : 'Copy mã'}
           </button>
-          <button type="button" onClick={copyLink} className={`${ACTION_BTN} edu-bg-gold-10 edu-text-gold edu-hover-bg-gold-20`}>
-            {copiedKey === 'link' ? <IconCheck className="edu-w-3-5 edu-h-3-5 edu-text-green-600" /> : <Link2 className="edu-w-3-5 edu-h-3-5" />}
+          <button type="button" onClick={copyLink} className={`${ACTION_BTN} assignment-detail__button--5 admin-bg-surface admin-accent-surface`}>
+            {copiedKey === 'link' ? <IconCheck className="assignment-detail__icon-check" /> : <Link2 className="assignment-detail__link2" />}
             {copiedKey === 'link' ? 'Đã copy!' : 'Copy link'}
           </button>
         </div>
       </div>
 
       {/* Thông số chính */}
-      <div className="edu-grid edu-grid-cols-2 edu-sm-grid-cols-3 edu-2xl-grid-cols-6 edu-gap-2 edu-sm-gap-3">
+      <div className="assignment-detail__grid--3">
         <InfoCard label="Câu hỏi">{questionCount}</InfoCard>
         <InfoCard label="Loại bài">
-          {assignment.isExam ? <Clock className="edu-w-4 edu-h-4 edu-text-gold" /> : <FileQuestionMark className="edu-w-4 edu-h-4 edu-text-gold" />}
+          {assignment.isExam ? <Clock className="assignment-detail__clock" /> : <FileQuestionMark className="assignment-detail__file-question-mark" />}
           {assignment.isExam ? `${assignment.examDuration} phút` : 'Bài tập'}
         </InfoCard>
         <InfoCard label="Số lần làm bài">
-          <Repeat className="edu-w-4 edu-h-4 edu-text-gold" />
+          <Repeat className="assignment-detail__repeat" />
           {maxAttempts === 0 ? 'Không giới hạn' : `${maxAttempts} lần`}
         </InfoCard>
         <InfoCard label="Lượt nộp">{stats?.total ?? 0}</InfoCard>
         <InfoCard label="Điểm TB">{hasScores ? `${stats.avgScore}%` : '–'}</InfoCard>
         <InfoCard label="Cao nhất / thấp nhất">
-          <span className="edu-text-green-600">{hasScores ? `${stats.maxScore}%` : '–'}</span>
-          <span className="edu-text-ink-30">/</span>
+          <span className="assignment-detail__text--4">{hasScores ? `${stats.maxScore}%` : '–'}</span>
+          <span className="assignment-detail__text--5 admin-muted-text">/</span>
           <span>{hasScores ? `${stats.minScore}%` : '–'}</span>
         </InfoCard>
       </div>
 
       {/* Phân bố điểm */}
       {hasScores && (
-        <div className="note-card edu-p-4 edu-sm-p-5">
-          <SectionTitle icon={IconChart} className="edu-mb-4">Phân bố điểm</SectionTitle>
+        <div className="assignment-detail__block--3 note-card">
+          <SectionTitle icon={IconChart} className="assignment-detail__section-title">Phân bố điểm</SectionTitle>
           <ScoreSpread min={stats.minScore} avg={stats.avgScore} max={stats.maxScore} />
         </div>
       )}
 
       {/* Danh sách nộp bài */}
-      <div className="note-card edu-p-4 edu-sm-p-5">
-        <div className="edu-flex edu-flex-col edu-md-flex-row edu-md-items-center edu-md-justify-between edu-gap-3 edu-mb-4">
+      <div className="assignment-detail__block--3 note-card">
+        <div className="assignment-detail__layout--5 admin-flex-row">
           <SectionTitle icon={IconUsers}>Danh sách nộp bài ({submissions.length})</SectionTitle>
           {submissions.length > 0 && (
-            <div className="edu-flex edu-items-center edu-gap-2 edu-w-full edu-md-w-auto">
-              <div className="edu-flex-1 edu-min-w-0-179d12 edu-md-w-56 edu-md-flex-none">
-                <SearchInput value={query} onChange={setQuery} placeholder="Tìm học sinh..." className="edu-w-full" />
+            <div className="assignment-detail__layout--6 admin-flex-row">
+              <div className="assignment-detail__block--4 admin-flex-grow admin-min-width-zero">
+                <SearchInput value={query} onChange={setQuery} placeholder="Tìm học sinh..." className="assignment-detail__search-input" />
               </div>
               <button
                 type="button"
                 onClick={() => setSortDesc((v) => !v)}
-                className="edu-md-hidden edu-shrink-0 edu-min-h-10 edu-px-3 edu-rounded-lg edu-bg-ink-5 edu-text-ink-60 edu-text-xs edu-font-body edu-hover-bg-ink-10 edu-transition"
+                className="assignment-detail__button--6 is-hidden-on-desktop admin-muted-text admin-bg-surface admin-accent-surface"
               >
                 Điểm {sortDesc ? '↓' : '↑'}
               </button>
@@ -259,21 +259,21 @@ export default function AssignmentDetail({ assignmentId }) {
             {/* Mobile + desktop mode lưới */}
             <div className={cardGridClass(viewMode)}>
               {filteredSubmissions.map((s) => (
-                <div key={s.id} className="edu-min-w-0-179d12 edu-bg-paper edu-border edu-border-ink-5 edu-rounded-xl edu-p-3 edu-flex edu-items-center edu-gap-3">
+                <div key={s.id} className="assignment-detail__layout--7 admin-paper-surface admin-flex-row admin-min-width-zero admin-bg-surface">
                   <StudentAvatar student={s.student} fallbackId={s.studentId} size={36} />
-                  <div className="edu-min-w-0-179d12 edu-flex-1">
-                    <p className="edu-text-sm edu-font-body edu-text-ink edu-flex edu-items-center edu-gap-1-5">
-                      {s.score != null && s.score === topScore && <Trophy className="edu-w-3-5 edu-h-3-5 edu-text-gold edu-shrink-0" />}
-                      <span className="edu-truncate">{studentDisplayName(s.student, s.studentId)}</span>
+                  <div className="assignment-detail__block--5 admin-flex-grow admin-min-width-zero">
+                    <p className="assignment-detail__text--6 admin-flex-row">
+                      {s.score != null && s.score === topScore && <Trophy className="assignment-detail__trophy" />}
+                      <span className="assignment-detail__text--7">{studentDisplayName(s.student, s.studentId)}</span>
                     </p>
                     {s.student?.username && (
-                      <p className="edu-text-11px edu-font-body edu-text-ink-40 edu-truncate">@{s.student.username}</p>
+                      <p className="assignment-detail__text--8 admin-muted-text">@{s.student.username}</p>
                     )}
-                    <p className="edu-text-11px edu-font-body edu-text-ink-40">
+                    <p className="assignment-detail__text--2 admin-muted-text">
                       Lần {s.attemptNumber || 1} · {s.submittedAt ? formatDateTimeVN(s.submittedAt) : '-'}
                     </p>
                   </div>
-                  <div className="edu-shrink-0 edu-flex edu-flex-col edu-items-end edu-gap-1">
+                  <div className="assignment-detail__layout--8 admin-flex-row">
                     <ScoreBadge score={s.score} />
                     <OvertimeBadge sec={s.overtimeSec} />
                   </div>
@@ -282,43 +282,43 @@ export default function AssignmentDetail({ assignmentId }) {
             </div>
 
             {/* Desktop mode bảng */}
-            <div className={`${tableWrapClass(viewMode)} edu-mx-5`}>
-              <div className="edu-overflow-x-auto">
-                <table className="edu-w-full edu-text-sm edu-font-body">
+            <div className={`${tableWrapClass(viewMode)} assignment-detail__block--6`}>
+              <div className="assignment-detail__block--7">
+                <table className="assignment-detail__table">
                   <thead>
-                    <tr className="edu-text-left edu-text-ink-40 edu-text-xs edu-border-b edu-border-ink-10">
-                      <th className="edu-pb-2-5 edu-pl-5 edu-w-12"><span className="edu-sr-only">Điểm cao nhất</span></th>
-                      <th className="edu-pb-2-5 edu-pr-3 edu-font-medium">Học sinh</th>
-                      <th className="edu-pb-2-5 edu-pr-3 edu-font-medium">Lần</th>
-                      <th className="edu-pb-2-5 edu-pr-3 edu-font-medium" aria-sort={sortDesc ? 'descending' : 'ascending'}>
-                        <button type="button" onClick={() => setSortDesc((v) => !v)} className="edu-inline-flex edu-items-center edu-gap-1 edu-hover-text-ink edu-transition">
+                    <tr className="assignment-detail__table-row admin-muted-text">
+                      <th className="assignment-detail__header-cell"><span className="assignment-detail__text--9">Điểm cao nhất</span></th>
+                      <th className="assignment-detail__header-cell--2">Học sinh</th>
+                      <th className="assignment-detail__header-cell--2">Lần</th>
+                      <th className="assignment-detail__header-cell--2" aria-sort={sortDesc ? 'descending' : 'ascending'}>
+                        <button type="button" onClick={() => setSortDesc((v) => !v)} className="assignment-detail__button--7">
                           Điểm {sortDesc ? '↓' : '↑'}
                         </button>
                       </th>
-                      <th className="edu-pb-2-5 edu-pr-5 edu-font-medium">Thời gian</th>
+                      <th className="assignment-detail__header-cell--3">Thời gian</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredSubmissions.map((s) => (
-                      <tr key={s.id} className="edu-border-t edu-border-ink-5 edu-hover-bg-ink-0-03 edu-transition">
-                        <td className="edu-py-3 edu-pl-5">
-                          {s.score != null && s.score === topScore && <Trophy className="edu-w-3-5 edu-h-3-5 edu-text-gold" />}
+                      <tr key={s.id} className="assignment-detail__table-row--2">
+                        <td className="assignment-detail__cell">
+                          {s.score != null && s.score === topScore && <Trophy className="assignment-detail__trophy--2" />}
                         </td>
-                        <td className="edu-py-3 edu-pr-3">
-                          <div className="edu-flex edu-items-center edu-gap-2-5">
+                        <td className="assignment-detail__cell--2">
+                          <div className="assignment-detail__layout--9 admin-flex-row">
                             <StudentAvatar student={s.student} fallbackId={s.studentId} size={32} />
-                            <div className="edu-min-w-0-179d12">
-                              <p className="edu-text-ink edu-leading-tight">{studentDisplayName(s.student, s.studentId)}</p>
-                              {s.student?.username && <p className="edu-text-11px edu-text-ink-40 edu-leading-tight">@{s.student.username}</p>}
+                            <div className="assignment-detail__block--2 admin-min-width-zero">
+                              <p className="assignment-detail__text--10">{studentDisplayName(s.student, s.studentId)}</p>
+                              {s.student?.username && <p className="assignment-detail__text--11 admin-muted-text">@{s.student.username}</p>}
                             </div>
                           </div>
                         </td>
-                        <td className="edu-py-3 edu-pr-3 edu-text-ink-50">{s.attemptNumber || 1}</td>
-                        <td className="edu-py-3 edu-pr-3 edu-whitespace-nowrap">
+                        <td className="assignment-detail__cell--3 admin-muted-text">{s.attemptNumber || 1}</td>
+                        <td className="assignment-detail__cell--4">
                           <ScoreBadge score={s.score} />
-                          <span className="edu-ml-1-5"><OvertimeBadge sec={s.overtimeSec} /></span>
+                          <span className="assignment-detail__text--12"><OvertimeBadge sec={s.overtimeSec} /></span>
                         </td>
-                        <td className="edu-py-3 edu-pr-5 edu-text-ink-40 edu-text-xs">{s.submittedAt ? formatDateTimeVN(s.submittedAt) : '-'}</td>
+                        <td className="assignment-detail__cell--5 admin-muted-text">{s.submittedAt ? formatDateTimeVN(s.submittedAt) : '-'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -331,11 +331,11 @@ export default function AssignmentDetail({ assignmentId }) {
 
       {/* Chưa nộp — roster sống của lớp trừ đi học sinh đã có bài SUBMITTED (server tính trong stats) */}
       {stats && stats.classTotal > 0 && (
-        <div className="note-card edu-p-4 edu-sm-p-5">
-          <div className="edu-flex edu-flex-wrap edu-items-center edu-justify-between edu-gap-2 edu-mb-4">
+        <div className="assignment-detail__block--3 note-card">
+          <div className="assignment-detail__layout--10 admin-flex-row">
             <SectionTitle icon={IconUsers}>Chưa nộp bài ({stats.notSubmitted?.length ?? 0})</SectionTitle>
-            <span className="edu-text-xs edu-font-body edu-text-ink-50">
-              Đã nộp <span className="edu-font-semibold edu-text-ink">{stats.submittedStudents ?? 0}/{stats.classTotal}</span> học sinh
+            <span className="assignment-detail__text--13 admin-muted-text">
+              Đã nộp <span className="assignment-detail__text--14">{stats.submittedStudents ?? 0}/{stats.classTotal}</span> học sinh
             </span>
           </div>
 
@@ -344,11 +344,11 @@ export default function AssignmentDetail({ assignmentId }) {
           ) : (
             <div className={cardGridClass(viewMode)}>
               {stats.notSubmitted.map((u) => (
-                <div key={u.id} className="edu-min-w-0-179d12 edu-bg-paper edu-border edu-border-ink-5 edu-rounded-xl edu-p-3 edu-flex edu-items-center edu-gap-3">
+                <div key={u.id} className="assignment-detail__layout--7 admin-paper-surface admin-flex-row admin-min-width-zero admin-bg-surface">
                   <StudentAvatar student={u} fallbackId={u.id} size={36} />
-                  <div className="edu-min-w-0-179d12">
-                    <p className="edu-text-sm edu-font-body edu-text-ink edu-truncate">{studentDisplayName(u, u.id)}</p>
-                    {u.username && <p className="edu-text-11px edu-font-body edu-text-ink-40 edu-truncate">@{u.username}</p>}
+                  <div className="assignment-detail__block--2 admin-min-width-zero">
+                    <p className="assignment-detail__text--15">{studentDisplayName(u, u.id)}</p>
+                    {u.username && <p className="assignment-detail__text--8 admin-muted-text">@{u.username}</p>}
                   </div>
                 </div>
               ))}
@@ -397,7 +397,7 @@ function StudentAvatar({ student, fallbackId, size = 32 }) {
   }
   return (
     <span
-      className="edu-rounded-full edu-bg-gold-10 edu-text-gold edu-text-xs edu-font-semibold edu-flex edu-items-center edu-justify-center edu-shrink-0"
+      className="assignment-detail__badge--2 admin-flex-row admin-bg-surface admin-accent-surface admin-pill"
       style={{ width: size, height: size }}
     >
       {studentInitials(student, fallbackId)}
@@ -407,26 +407,26 @@ function StudentAvatar({ student, fallbackId, size = 32 }) {
 
 function SectionTitle({ icon: Icon, children, className = '' }) {
   return (
-    <div className={`edu-flex edu-items-center edu-gap-2 ${className}`}>
-      <Icon className="edu-w-4 edu-h-4 edu-text-gold edu-shrink-0" />
-      <h3 className="edu-font-display edu-text-sm edu-text-ink">{children}</h3>
+    <div className={`assignment-detail__layout--11 admin-flex-row ${className}`}>
+      <Icon className="assignment-detail__icon" />
+      <h3 className="assignment-detail__subsection-title">{children}</h3>
     </div>
   );
 }
 
 function InfoCard({ label, children }) {
   return (
-    <div className="note-card edu-min-w-0-179d12 edu-p-3 edu-sm-p-3-5 edu-text-center edu-flex edu-flex-col edu-items-center edu-justify-center">
-      <p className="edu-text-11px edu-font-body edu-text-ink-40 edu-mb-1">{label}</p>
-      <div className="edu-flex edu-items-center edu-justify-center edu-gap-1-5 edu-text-base edu-font-body edu-font-semibold edu-text-ink">{children}</div>
+    <div className="assignment-detail__layout--12 admin-flex-row admin-min-width-zero note-card">
+      <p className="assignment-detail__text--16 admin-muted-text">{label}</p>
+      <div className="assignment-detail__layout--13 admin-flex-row">{children}</div>
     </div>
   );
 }
 
 function StatusPill({ active }) {
   return (
-    <span className={`edu-inline-flex edu-items-center edu-gap-1-5 edu-px-2-5 edu-py-1 edu-rounded-full edu-text-xs edu-font-body edu-font-medium ${active ? "edu-bg-green-100 edu-text-green-700" : "edu-bg-ink-10 edu-text-ink-50"}`}>
-      <span className={`edu-w-1-5 edu-h-1-5 edu-rounded-full ${active ? "edu-bg-green-500" : "edu-bg-ink-30"}`} />
+    <span className={`assignment-detail__text--17 admin-pill ${active ? "assignment-detail__text--18 admin-bg-surface admin-accent-surface" : "assignment-detail__text--19 admin-muted-text admin-bg-surface admin-accent-surface"}`}>
+      <span className={`assignment-detail__text--20 admin-pill ${active ? "assignment-detail__text--21 admin-bg-surface admin-accent-surface" : "assignment-detail__text--22 admin-bg-surface admin-accent-surface"}`} />
       {active ? 'Đang mở' : 'Đã đóng'}
     </span>
   );
@@ -437,33 +437,33 @@ function OvertimeBadge({ sec }) {
   if (!sec || sec <= 0) return null;
   const mins = Math.ceil(sec / 60);
   return (
-    <span className="edu-inline-block edu-px-1-5 edu-py-0-5 edu-rounded-md edu-text-10px edu-font-semibold edu-bg-red-100 edu-text-red-700 edu-whitespace-nowrap">
+    <span className="assignment-detail__badge--3 admin-bg-surface admin-accent-surface">
       Quá giờ {mins}′
     </span>
   );
 }
 
 function ScoreBadge({ score }) {
-  if (score == null) return <span className="edu-text-ink-30">–</span>;
+  if (score == null) return <span className="assignment-detail__text--5 admin-muted-text">–</span>;
   const tone =
-    score >= 80 ? "edu-bg-green-100 edu-text-green-700"
-      : score >= 50 ? "edu-bg-gold-15 edu-text-gold"
-        : "edu-bg-red-100 edu-text-red-600";
-  return <span className={`edu-inline-block edu-px-2 edu-py-0-5 edu-rounded-md edu-text-xs edu-font-semibold ${tone}`}>{score}%</span>;
+    score >= 80 ? "assignment-detail__tone admin-bg-surface admin-accent-surface"
+      : score >= 50 ? "assignment-detail__tone--2 admin-bg-surface admin-accent-surface"
+        : "assignment-detail__tone--3 admin-bg-surface admin-accent-surface";
+  return <span className={`assignment-detail__text--23 ${tone}`}>{score}%</span>;
 }
 
 /** Thang 0–100%: dải tô từ điểm thấp nhất đến cao nhất, vạch đậm là trung bình. */
 function ScoreSpread({ min, avg, max }) {
   return (
     <div>
-      <div className="edu-relative edu-h-2-5 edu-rounded-full edu-bg-ink-5 edu-overflow-hidden">
-        <div className="edu-absolute edu-inset-y-0 edu-bg-gold-30" style={{ left: `${min}%`, width: `${max - min}%` }} />
-        <div className="edu-absolute edu-inset-y-0 edu-w-1 edu-translate-x-1-2 edu-bg-ink" style={{ left: `${avg}%` }} />
+      <div className="assignment-detail__panel admin-relative admin-bg-surface admin-accent-surface admin-pill">
+        <div className="assignment-detail__panel--2 admin-bg-surface admin-accent-surface" style={{ left: `${min}%`, width: `${max - min}%` }} />
+        <div className="assignment-detail__panel--3 admin-ink-surface admin-bg-surface admin-accent-surface" style={{ left: `${avg}%` }} />
       </div>
-      <div className="edu-grid edu-grid-cols-3 edu-gap-2 edu-text-xs edu-font-body edu-text-ink-40 edu-mt-2-2c9310">
-        <span>Thấp nhất<span className="edu-block edu-sm-inline edu-sm-ml-1 edu-text-ink edu-font-semibold">{min}%</span></span>
-        <span className="edu-text-center">Trung bình<span className="edu-block edu-sm-inline edu-sm-ml-1 edu-text-ink edu-font-semibold">{avg}%</span></span>
-        <span className="edu-text-right">Cao nhất<span className="edu-block edu-sm-inline edu-sm-ml-1 edu-text-ink edu-font-semibold">{max}%</span></span>
+      <div className="assignment-detail__grid--4 admin-muted-text">
+        <span>Thấp nhất<span className="assignment-detail__text--24">{min}%</span></span>
+        <span className="assignment-detail__text--25">Trung bình<span className="assignment-detail__text--24">{avg}%</span></span>
+        <span className="assignment-detail__text--26">Cao nhất<span className="assignment-detail__text--24">{max}%</span></span>
       </div>
     </div>
   );
@@ -471,24 +471,24 @@ function ScoreSpread({ min, avg, max }) {
 
 function EmptyState({ text, hint }) {
   return (
-    <div className="edu-text-center edu-py-10">
-      <p className="edu-text-sm edu-font-body edu-text-ink-40">{text}</p>
-      {hint && <p className="edu-text-xs edu-font-body edu-text-ink-30 edu-mt-1-cc2c9a">{hint}</p>}
+    <div className="assignment-detail__text--27">
+      <p className="assignment-detail__text--28 admin-muted-text">{text}</p>
+      {hint && <p className="assignment-detail__text--29 admin-muted-text">{hint}</p>}
     </div>
   );
 }
 
 function DetailSkeleton() {
   return (
-    <div className="edu-w-full edu-space-y-4 edu-sm-space-y-6 edu-animate-pulse">
-      <div className="edu-h-8 edu-w-2-3 edu-max-w-64 edu-bg-ink-10 edu-rounded-lg" />
-      <div className="edu-h-20 edu-bg-ink-5 edu-rounded-2xl" />
-      <div className="edu-grid edu-grid-cols-2 edu-sm-grid-cols-3 edu-2xl-grid-cols-6 edu-gap-2 edu-sm-gap-3">
+    <div className="assignment-detail__block--8">
+      <div className="assignment-detail__panel--4 admin-bg-surface admin-accent-surface" />
+      <div className="assignment-detail__panel--5 admin-bg-surface admin-accent-surface" />
+      <div className="assignment-detail__grid--3">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="edu-h-16 edu-bg-ink-5 edu-rounded-2xl" />
+          <div key={i} className="assignment-detail__panel--6 admin-bg-surface admin-accent-surface" />
         ))}
       </div>
-      <div className="edu-h-64 edu-bg-ink-5 edu-rounded-2xl" />
+      <div className="assignment-detail__panel--7 admin-bg-surface admin-accent-surface" />
     </div>
   );
 }

@@ -70,11 +70,11 @@ const fmtDateTime = (iso) => {
 };
 
 function eventStatus(ev, nowMs) {
-  if (ev.finalizedAt) return { key: "finalized", label: "Đã tổng kết", cls: "edu-bg-slate-200 edu-text-slate-700" };
-  if (!ev.enabled) return { key: "off", label: "Đang tắt", cls: "edu-bg-rose-100 edu-text-rose-700" };
-  if (nowMs < new Date(ev.startsAt).getTime()) return { key: "upcoming", label: "Sắp diễn ra", cls: "edu-bg-sky-100 edu-text-sky-700" };
-  if (nowMs > new Date(ev.endsAt).getTime()) return { key: "ended", label: "Đã kết thúc · chờ tổng kết", cls: "edu-bg-amber-100 edu-text-amber-700" };
-  return { key: "running", label: "Đang diễn ra", cls: "edu-bg-emerald-100 edu-text-emerald-700" };
+  if (ev.finalizedAt) return { key: "finalized", label: "Đã tổng kết", cls: "event__cls admin-bg-surface" };
+  if (!ev.enabled) return { key: "off", label: "Đang tắt", cls: "event__cls--2 admin-bg-surface admin-accent-surface" };
+  if (nowMs < new Date(ev.startsAt).getTime()) return { key: "upcoming", label: "Sắp diễn ra", cls: "event__cls--3 admin-bg-surface admin-accent-surface" };
+  if (nowMs > new Date(ev.endsAt).getTime()) return { key: "ended", label: "Đã kết thúc · chờ tổng kết", cls: "event__cls--4 admin-bg-surface admin-accent-surface" };
+  return { key: "running", label: "Đang diễn ra", cls: "event__cls--5 admin-bg-surface admin-accent-surface" };
 }
 
 function formFromEvent(ev) {
@@ -281,13 +281,13 @@ export default function EventManagement({ showToast }) {
   const plantName = (id) => plantTypes.find((p) => p.id === id)?.name || id;
 
   return (
-    <div className="edu-p-4 edu-md-p-6 edu-max-w-6xl edu-mx-auto">
-      <div className="edu-page-head-row edu-mb-4">
+    <div className="event__block">
+      <div className="event__block--2 edu-page-head-row">
         <div className="edu-page-title__text">
-          <h1 className="edu-text-xl edu-md-text-2xl edu-font-bold edu-text-ink edu-flex edu-items-center edu-gap-2">
-            <CalendarRange className="edu-w-6 edu-h-6 edu-text-gold" /> Sự kiện & thử thách theo mùa
+          <h1 className="event__title admin-flex-row">
+            <CalendarRange className="event__calendar-range" /> Sự kiện & thử thách theo mùa
           </h1>
-          <p className="edu-page-subtitle edu-text-sm edu-text-slate-500 edu-mt-1-cc2c9a">
+          <p className="event__text edu-page-subtitle">
             Tạo chiến dịch giới hạn thời gian với chuỗi cột mốc nhiệm vụ — tiến độ của học sinh được tính từ
             lịch sử ván chơi thật, phần thưởng (huy hiệu / hạt giống cây quý) trao tự động khi đạt mốc và khi
             sự kiện kết thúc.
@@ -296,74 +296,74 @@ export default function EventManagement({ showToast }) {
         <button
           type="button"
           onClick={openCreate}
-          className="edu-inline-flex edu-items-center edu-gap-1-5 edu-px-4 edu-py-2 edu-rounded-xl edu-bg-gold edu-text-white edu-font-semibold edu-shadow edu-hover-opacity-90"
+          className="event__button admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface"
         >
-          <Plus className="edu-w-4 edu-h-4" /> Tạo sự kiện
+          <Plus className="event__plus" /> Tạo sự kiện
         </button>
       </div>
 
       {loading ? (
-        <div className="edu-flex edu-justify-center edu-py-16"><Loader /></div>
+        <div className="event__layout admin-flex-row"><Loader /></div>
       ) : items.length === 0 ? (
-        <div className="edu-rounded-2xl edu-border edu-border-dashed edu-border-slate-300 edu-bg-white-60 edu-p-10 edu-text-center edu-text-slate-500">
+        <div className="event__panel admin-bg-surface">
           Chưa có sự kiện nào. Bấm “Tạo sự kiện” để mở chiến dịch đầu tiên.
         </div>
       ) : (
-        <div className="edu-space-y-3">
+        <div className="event__block--3">
           <BulkDeleteBar count={sel.count} itemLabel="sự kiện" deleting={bulkBusy}
             onDeleteSelected={doBulkRemove} onClear={sel.clear}
             actions={[
               { key: "on", label: "Bật", onAction: doBulkEnabled(true) },
               { key: "off", label: "Tắt", onAction: doBulkEnabled(false) },
             ]} />
-          <label className="edu-flex edu-items-center edu-gap-2 edu-text-sm edu-font-body edu-text-ink-70 edu-cursor-pointer">
+          <label className="event__label admin-muted-text admin-flex-row">
             <Checkbox checked={sel.allSelected(items.map((e) => e.id))} onChange={() => sel.toggleAll(items.map((e) => e.id))} />
             Chọn tất cả sự kiện đang hiển thị
           </label>
           {items.map((ev) => {
             const st = eventStatus(ev, nowMs);
             return (
-              <div key={ev.id} className="edu-rounded-2xl edu-border edu-border-slate-200 edu-bg-white edu-p-4 edu-shadow-sm">
-                <div className="edu-flex edu-flex-wrap edu-items-start edu-justify-between edu-gap-3">
+              <div key={ev.id} className="event__panel--2 admin-flat-shadow admin-bg-surface">
+                <div className="event__layout--2 admin-flex-row">
                   <Checkbox checked={sel.isSelected(ev.id)} onChange={() => sel.toggle(ev.id)} />
-                  <div className="edu-min-w-0-179d12 edu-flex-1">
-                    <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
-                      <h2 className="edu-font-bold edu-text-ink">{ev.name}</h2>
-                      <span className={`edu-text-xs edu-font-semibold edu-px-2 edu-py-0-5 edu-rounded-full ${st.cls}`}>{st.label}</span>
+                  <div className="event__block--4 admin-flex-grow admin-min-width-zero">
+                    <div className="event__layout--3 admin-flex-row">
+                      <h2 className="event__section-title">{ev.name}</h2>
+                      <span className={`event__text--2 admin-pill ${st.cls}`}>{st.label}</span>
                     </div>
-                    {ev.description && <p className="edu-text-sm edu-text-slate-500 edu-mt-0-5-f8e47d">{ev.description}</p>}
-                    <p className="edu-text-xs edu-text-slate-400 edu-mt-1-cc2c9a">
+                    {ev.description && <p className="event__text--3">{ev.description}</p>}
+                    <p className="event__text--4">
                       {fmtDateTime(ev.startsAt)} → {fmtDateTime(ev.endsAt)} ·{" "}
                       {ev.scope?.type === "grades" ? `Khối ${(ev.scope.grades || []).join(", ")}` : "Toàn trường"} ·{" "}
                       {(ev.quests || []).length} cột mốc
                     </p>
                   </div>
-                  <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-1-5">
-                    <button type="button" onClick={() => openBoard(ev)} className="edu-inline-flex edu-items-center edu-gap-1 edu-px-3 edu-py-1-5 edu-rounded-lg edu-bg-amber-50 edu-text-amber-700 edu-text-sm edu-font-semibold edu-hover-bg-amber-100">
-                      <Trophy className="edu-w-4 edu-h-4" /> Xếp hạng
+                  <div className="event__layout--4 admin-flex-row">
+                    <button type="button" onClick={() => openBoard(ev)} className="event__button--2 admin-bg-surface admin-accent-surface">
+                      <Trophy className="event__trophy" /> Xếp hạng
                     </button>
                     {st.key === "ended" && (
-                      <button type="button" onClick={() => setFinalizeTarget(ev)} className="edu-inline-flex edu-items-center edu-gap-1 edu-px-3 edu-py-1-5 edu-rounded-lg edu-bg-violet-50 edu-text-violet-700 edu-text-sm edu-font-semibold edu-hover-bg-violet-100">
-                        <Flag className="edu-w-4 edu-h-4" /> Tổng kết
+                      <button type="button" onClick={() => setFinalizeTarget(ev)} className="event__button--3 admin-bg-surface admin-accent-surface">
+                        <Flag className="event__flag" /> Tổng kết
                       </button>
                     )}
-                    <button type="button" onClick={() => toggleEnabled(ev)} className={`edu-inline-flex edu-items-center edu-gap-1 edu-px-3 edu-py-1-5 edu-rounded-lg edu-text-sm edu-font-semibold ${ev.enabled ? "edu-bg-emerald-50 edu-text-emerald-700 edu-hover-bg-emerald-100" : "edu-bg-slate-100 edu-text-slate-500 edu-hover-bg-slate-200"}`}>
-                      <Power className="edu-w-4 edu-h-4" /> {ev.enabled ? "Đang bật" : "Đang tắt"}
+                    <button type="button" onClick={() => toggleEnabled(ev)} className={`event__button--4 ${ev.enabled ? "event__button--5 admin-bg-surface admin-accent-surface" : "event__button--6 admin-bg-surface"}`}>
+                      <Power className="event__power" /> {ev.enabled ? "Đang bật" : "Đang tắt"}
                     </button>
-                    <button type="button" onClick={() => openEdit(ev)} className="edu-inline-flex edu-items-center edu-gap-1 edu-px-3 edu-py-1-5 edu-rounded-lg edu-bg-sky-50 edu-text-sky-700 edu-text-sm edu-font-semibold edu-hover-bg-sky-100">
-                      <Pencil className="edu-w-4 edu-h-4" /> Sửa
+                    <button type="button" onClick={() => openEdit(ev)} className="event__button--7 admin-bg-surface admin-accent-surface">
+                      <Pencil className="event__pencil" /> Sửa
                     </button>
-                    <button type="button" onClick={() => setDeleteTarget(ev)} className="edu-inline-flex edu-items-center edu-gap-1 edu-px-3 edu-py-1-5 edu-rounded-lg edu-bg-rose-50 edu-text-rose-600 edu-text-sm edu-font-semibold edu-hover-bg-rose-100">
-                      <Trash2 className="edu-w-4 edu-h-4" /> Xoá
+                    <button type="button" onClick={() => setDeleteTarget(ev)} className="event__button--8 admin-bg-surface admin-accent-surface">
+                      <Trash2 className="event__trash2" /> Xoá
                     </button>
                   </div>
                 </div>
-                <div className="edu-mt-3 edu-grid edu-gap-2 edu-md-grid-cols-2">
+                <div className="event__grid">
                   {(ev.quests || []).map((q) => (
-                    <div key={q.id} className="edu-rounded-xl edu-bg-slate-50 edu-border edu-border-slate-100 edu-px-3 edu-py-2 edu-text-sm">
-                      <span className="edu-font-semibold edu-text-ink">{q.title}</span>
-                      <span className="edu-text-slate-500"> — {questTypeLabel(q.type)}: {q.target}{q.type === "topic_plays" && q.topicKey ? ` · chủ đề “${q.topicKey}”` : ""}</span>
-                      <span className="edu-block edu-text-xs edu-text-slate-400 edu-mt-0-5-f8e47d">
+                    <div key={q.id} className="event__panel--3 admin-bg-surface">
+                      <span className="event__text--5">{q.title}</span>
+                      <span className="event__text--6"> — {questTypeLabel(q.type)}: {q.target}{q.type === "topic_plays" && q.topicKey ? ` · chủ đề “${q.topicKey}”` : ""}</span>
+                      <span className="event__text--7">
                         {q.reward?.kind === "seed" ? (
                           <>Thưởng: hạt giống {plantName(q.reward.plantTypeId)}</>
                         ) : (
@@ -383,101 +383,101 @@ export default function EventManagement({ showToast }) {
       {/* ── Form tạo/sửa ─────────────────────────────────────────── */}
       {formOpen && (
         <Modal onClose={() => setFormOpen(false)} wide>
-          <div className="edu-p-5 edu-max-h-85vh edu-overflow-y-auto">
-            <h2 className="edu-text-lg edu-font-bold edu-text-ink edu-mb-4">{editingId ? "Sửa sự kiện" : "Tạo sự kiện mới"}</h2>
-            {formError && <div className="edu-mb-3 edu-rounded-xl edu-bg-rose-50 edu-border edu-border-rose-200 edu-text-rose-700 edu-text-sm edu-px-3 edu-py-2">{formError}</div>}
-            <div className="edu-space-y-3">
-              <label className="edu-block">
-                <span className="edu-text-sm edu-font-semibold edu-text-ink">Tên sự kiện *</span>
-                <input className="edu-mt-1-cc2c9a edu-w-full edu-rounded-xl edu-border edu-border-slate-300 edu-px-3 edu-py-2" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Tuần lễ Vui Toán" />
+          <div className="event__block--5">
+            <h2 className="event__section-title--2">{editingId ? "Sửa sự kiện" : "Tạo sự kiện mới"}</h2>
+            {formError && <div className="event__panel--4 admin-bg-surface admin-accent-surface">{formError}</div>}
+            <div className="event__block--3">
+              <label className="event__label--2">
+                <span className="event__text--8">Tên sự kiện *</span>
+                <input className="event__field" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Tuần lễ Vui Toán" />
               </label>
-              <label className="edu-block">
-                <span className="edu-text-sm edu-font-semibold edu-text-ink">Mô tả</span>
-                <textarea className="edu-mt-1-cc2c9a edu-w-full edu-rounded-xl edu-border edu-border-slate-300 edu-px-3 edu-py-2" rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+              <label className="event__label--2">
+                <span className="event__text--8">Mô tả</span>
+                <textarea className="event__textarea" rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
               </label>
-              <div className="edu-grid edu-grid-cols-2 edu-gap-3">
-                <label className="edu-block">
-                  <span className="edu-text-sm edu-font-semibold edu-text-ink">Bắt đầu *</span>
-                  <input type="datetime-local" className="edu-mt-1-cc2c9a edu-w-full edu-rounded-xl edu-border edu-border-slate-300 edu-px-3 edu-py-2" value={form.startsAt} onChange={(e) => setForm({ ...form, startsAt: e.target.value })} />
+              <div className="event__grid--2">
+                <label className="event__label--2">
+                  <span className="event__text--8">Bắt đầu *</span>
+                  <input type="datetime-local" className="event__field" value={form.startsAt} onChange={(e) => setForm({ ...form, startsAt: e.target.value })} />
                 </label>
-                <label className="edu-block">
-                  <span className="edu-text-sm edu-font-semibold edu-text-ink">Kết thúc *</span>
-                  <input type="datetime-local" className="edu-mt-1-cc2c9a edu-w-full edu-rounded-xl edu-border edu-border-slate-300 edu-px-3 edu-py-2" value={form.endsAt} onChange={(e) => setForm({ ...form, endsAt: e.target.value })} />
+                <label className="event__label--2">
+                  <span className="event__text--8">Kết thúc *</span>
+                  <input type="datetime-local" className="event__field" value={form.endsAt} onChange={(e) => setForm({ ...form, endsAt: e.target.value })} />
                 </label>
               </div>
               <div>
-                <span className="edu-text-sm edu-font-semibold edu-text-ink">Phạm vi áp dụng</span>
-                <div className="edu-mt-1-cc2c9a edu-flex edu-gap-2">
+                <span className="event__text--8">Phạm vi áp dụng</span>
+                <div className="event__layout--5 admin-flex-row">
                   {[["all", "Toàn trường"], ["grades", "Theo khối lớp"]].map(([v, label]) => (
-                    <button key={v} type="button" onClick={() => setForm({ ...form, scopeType: v })} className={`edu-px-3 edu-py-1-5 edu-rounded-lg edu-text-sm edu-font-semibold ${form.scopeType === v ? "edu-bg-gold edu-text-white" : "edu-bg-slate-100 edu-text-slate-600"}`}>
+                    <button key={v} type="button" onClick={() => setForm({ ...form, scopeType: v })} className={`event__button--9 ${form.scopeType === v ? "event__button--10 admin-white-text admin-bg-surface admin-accent-surface" : "event__button--11 admin-bg-surface"}`}>
                       {label}
                     </button>
                   ))}
                 </div>
                 {form.scopeType === "grades" && (
-                  <div className="edu-mt-2-2c9310 edu-flex edu-gap-2">
+                  <div className="event__layout--6 admin-flex-row">
                     {[1, 2, 3, 4, 5].map((g) => (
                       <button
                         key={g}
                         type="button"
                         onClick={() => setForm((f) => ({ ...f, grades: f.grades.includes(g) ? f.grades.filter((x) => x !== g) : [...f.grades, g].sort() }))}
-                        className={`edu-w-9 edu-h-9 edu-rounded-lg edu-font-bold ${form.grades.includes(g) ? "edu-bg-sky-500 edu-text-white" : "edu-bg-slate-100 edu-text-slate-500"}`}
+                        className={`event__button--12 ${form.grades.includes(g) ? "event__button--13 admin-white-text admin-bg-surface admin-accent-surface" : "event__button--14 admin-bg-surface"}`}
                       >
                         {g}
                       </button>
                     ))}
-                    <span className="edu-text-xs edu-text-slate-400 edu-self-center">Khối của học sinh suy từ mã tuổi trong hồ sơ.</span>
+                    <span className="event__text--9">Khối của học sinh suy từ mã tuổi trong hồ sơ.</span>
                   </div>
                 )}
               </div>
 
               <div>
-                <div className="edu-flex edu-items-center edu-justify-between">
-                  <span className="edu-text-sm edu-font-semibold edu-text-ink">Chuỗi cột mốc nhiệm vụ *</span>
-                  <button type="button" onClick={() => setForm((f) => ({ ...f, quests: [...f.quests, emptyQuestForm()] }))} className="edu-inline-flex edu-items-center edu-gap-1 edu-text-sm edu-font-semibold edu-text-sky-600 edu-hover-text-sky-700">
-                    <Plus className="edu-w-4 edu-h-4" /> Thêm cột mốc
+                <div className="event__layout--7 admin-flex-row">
+                  <span className="event__text--8">Chuỗi cột mốc nhiệm vụ *</span>
+                  <button type="button" onClick={() => setForm((f) => ({ ...f, quests: [...f.quests, emptyQuestForm()] }))} className="event__button--15">
+                    <Plus className="event__plus" /> Thêm cột mốc
                   </button>
                 </div>
-                <p className="edu-text-xs edu-text-slate-400 edu-mt-1-cc2c9a">
+                <p className="event__text--4">
                   Chỉ có loại nhiệm vụ đo được từ lịch sử ván chơi thật. Không có nhiệm vụ “tích lũy Sao/coin”
                   (hệ thống không ghi sổ sao/coin theo từng ván) và không có thưởng Khung avatar (hệ avatar
                   chưa có loại khung) — tránh hứa phần thưởng không trao được thật.
                 </p>
-                <div className="edu-space-y-3 edu-mt-2-2c9310">
+                <div className="event__block--6">
                   {form.quests.map((q, idx) => (
-                    <div key={idx} className="edu-rounded-xl edu-border edu-border-slate-200 edu-bg-slate-50 edu-p-3 edu-space-y-2">
-                      <div className="edu-flex edu-items-center edu-gap-2">
-                        <input className="edu-flex-1 edu-rounded-lg edu-border edu-border-slate-300 edu-px-2-5 edu-py-1-5 edu-text-sm" placeholder={`Tên cột mốc ${idx + 1}`} value={q.title} onChange={(e) => setQuest(idx, { title: e.target.value })} />
+                    <div key={idx} className="event__panel--5 admin-bg-surface">
+                      <div className="event__layout--8 admin-flex-row">
+                        <input className="event__field--2 admin-flex-grow" placeholder={`Tên cột mốc ${idx + 1}`} value={q.title} onChange={(e) => setQuest(idx, { title: e.target.value })} />
                         {form.quests.length > 1 && (
-                          <button type="button" onClick={() => setForm((f) => ({ ...f, quests: f.quests.filter((_, i) => i !== idx) }))} className="edu-text-rose-500 edu-hover-text-rose-600" aria-label="Xoá cột mốc">
-                            <Trash2 className="edu-w-4 edu-h-4" />
+                          <button type="button" onClick={() => setForm((f) => ({ ...f, quests: f.quests.filter((_, i) => i !== idx) }))} className="event__button--16" aria-label="Xoá cột mốc">
+                            <Trash2 className="event__trash2" />
                           </button>
                         )}
                       </div>
-                      <div className="edu-grid edu-grid-cols-2 edu-gap-2">
-                        <select className="edu-rounded-lg edu-border edu-border-slate-300 edu-px-2-5 edu-py-1-5 edu-text-sm" value={q.type} onChange={(e) => setQuest(idx, { type: e.target.value })}>
+                      <div className="event__grid--3">
+                        <select className="event__select" value={q.type} onChange={(e) => setQuest(idx, { type: e.target.value })}>
                           {QUEST_TYPE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                         </select>
-                        <input type="number" min={1} className="edu-rounded-lg edu-border edu-border-slate-300 edu-px-2-5 edu-py-1-5 edu-text-sm" value={q.target} onChange={(e) => setQuest(idx, { target: e.target.value })} placeholder="Chỉ tiêu" />
+                        <input type="number" min={1} className="event__field--3" value={q.target} onChange={(e) => setQuest(idx, { target: e.target.value })} placeholder="Chỉ tiêu" />
                       </div>
                       {q.type === "topic_plays" && (
-                        <select className="edu-w-full edu-rounded-lg edu-border edu-border-slate-300 edu-px-2-5 edu-py-1-5 edu-text-sm" value={q.topicKey} onChange={(e) => setQuest(idx, { topicKey: e.target.value })}>
+                        <select className="event__select--2" value={q.topicKey} onChange={(e) => setQuest(idx, { topicKey: e.target.value })}>
                           <option value="">— Chọn chủ đề (từ các trò chơi hiện có) —</option>
                           {topics.map((t) => <option key={t} value={t}>{t}</option>)}
                         </select>
                       )}
-                      <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
-                        <select className="edu-rounded-lg edu-border edu-border-slate-300 edu-px-2-5 edu-py-1-5 edu-text-sm" value={q.rewardKind} onChange={(e) => setQuest(idx, { rewardKind: e.target.value })}>
+                      <div className="event__layout--3 admin-flex-row">
+                        <select className="event__select" value={q.rewardKind} onChange={(e) => setQuest(idx, { rewardKind: e.target.value })}>
                           <option value="badge">Thưởng: Huy hiệu</option>
                           <option value="seed">Thưởng: Hạt giống cây</option>
                         </select>
                         {q.rewardKind === "badge" ? (
                           <>
-                            <input className="edu-w-16 edu-rounded-lg edu-border edu-border-slate-300 edu-px-2-5 edu-py-1-5 edu-text-sm edu-text-center" value={q.badgeIcon} onChange={(e) => setQuest(idx, { badgeIcon: e.target.value })} aria-label="Icon huy hiệu" />
-                            <input className="edu-flex-1 edu-min-w-40 edu-rounded-lg edu-border edu-border-slate-300 edu-px-2-5 edu-py-1-5 edu-text-sm" placeholder="Tên huy hiệu" value={q.badgeName} onChange={(e) => setQuest(idx, { badgeName: e.target.value })} />
+                            <input className="event__field--4" value={q.badgeIcon} onChange={(e) => setQuest(idx, { badgeIcon: e.target.value })} aria-label="Icon huy hiệu" />
+                            <input className="event__field--5 admin-flex-grow" placeholder="Tên huy hiệu" value={q.badgeName} onChange={(e) => setQuest(idx, { badgeName: e.target.value })} />
                           </>
                         ) : (
-                          <select className="edu-flex-1 edu-min-w-40 edu-rounded-lg edu-border edu-border-slate-300 edu-px-2-5 edu-py-1-5 edu-text-sm" value={q.plantTypeId} onChange={(e) => setQuest(idx, { plantTypeId: e.target.value })}>
+                          <select className="event__select--3 admin-flex-grow" value={q.plantTypeId} onChange={(e) => setQuest(idx, { plantTypeId: e.target.value })}>
                             <option value="">— Chọn loại cây trong danh mục —</option>
                             {plantTypes.map((p) => <option key={p.id} value={p.id}>{p.icon || "🌱"} {p.name}{p.rarity ? ` (${p.rarity})` : ""}</option>)}
                           </select>
@@ -488,14 +488,14 @@ export default function EventManagement({ showToast }) {
                 </div>
               </div>
 
-              <label className="edu-flex edu-items-center edu-gap-2 edu-cursor-pointer edu-select-none">
-                <input type="checkbox" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} className="edu-w-4 edu-h-4" />
-                <span className="edu-text-sm edu-text-ink">Bật sự kiện ngay (học sinh thấy ở lần tải trang tiếp theo)</span>
+              <label className="event__label--3 admin-flex-row">
+                <input type="checkbox" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} className="event__field--6" />
+                <span className="event__text--10">Bật sự kiện ngay (học sinh thấy ở lần tải trang tiếp theo)</span>
               </label>
             </div>
-            <div className="edu-mt-5 edu-flex edu-justify-end edu-gap-2">
-              <button type="button" onClick={() => setFormOpen(false)} className="edu-px-4 edu-py-2 edu-rounded-xl edu-bg-slate-100 edu-text-slate-600 edu-font-semibold">Huỷ</button>
-              <button type="button" onClick={save} disabled={saving} className="edu-px-4 edu-py-2 edu-rounded-xl edu-bg-gold edu-text-white edu-font-semibold edu-disabled-opacity-50">
+            <div className="event__layout--9 admin-flex-row">
+              <button type="button" onClick={() => setFormOpen(false)} className="event__button--17 admin-bg-surface">Huỷ</button>
+              <button type="button" onClick={save} disabled={saving} className="event__button--18 admin-white-text admin-bg-surface admin-accent-surface">
                 {saving ? "Đang lưu…" : editingId ? "Lưu thay đổi" : "Tạo sự kiện"}
               </button>
             </div>
@@ -506,38 +506,38 @@ export default function EventManagement({ showToast }) {
       {/* ── Bảng xếp hạng ──────────────────────────────────────── */}
       {board && (
         <Modal onClose={() => setBoard(null)}>
-          <div className="edu-p-5">
-            <h2 className="edu-text-lg edu-font-bold edu-text-ink edu-flex edu-items-center edu-gap-2">
-              <Trophy className="edu-w-5 edu-h-5 edu-text-gold" /> Bảng xếp hạng — {board.event?.name}
+          <div className="event__block--7">
+            <h2 className="event__section-title--3 admin-flex-row">
+              <Trophy className="event__trophy--2" /> Bảng xếp hạng — {board.event?.name}
             </h2>
-            <p className="edu-text-xs edu-text-slate-400 edu-mt-1-cc2c9a">
+            <p className="event__text--4">
               {board.event?.finalizedAt ? `Đã chốt lúc tổng kết (${fmtDateTime(board.event.finalizedAt)}).` : "Đang tính trực tiếp từ lịch sử ván chơi trong cửa sổ sự kiện."}
             </p>
             {(board.leaderboard || []).length === 0 ? (
-              <p className="edu-text-sm edu-text-slate-500 edu-mt-4">Chưa có học sinh nào có hoạt động trong sự kiện này.</p>
+              <p className="event__text--11">Chưa có học sinh nào có hoạt động trong sự kiện này.</p>
             ) : (
-              <div className="edu-overflow-x-auto"><table className="edu-w-full edu-min-w-520px edu-mt-3 edu-text-sm">
+              <div className="event__block--8"><table className="event__table">
                 <thead>
-                  <tr className="edu-text-left edu-text-slate-400">
-                    <th className="edu-py-1 edu-pr-2">#</th><th className="edu-py-1 edu-pr-2">Học sinh</th>
-                    <th className="edu-py-1 edu-pr-2 edu-text-right">Cột mốc đạt</th><th className="edu-py-1 edu-pr-2 edu-text-right">XP</th><th className="edu-py-1 edu-text-right">Ván</th>
+                  <tr className="event__table-row">
+                    <th className="event__header-cell">#</th><th className="event__header-cell">Học sinh</th>
+                    <th className="event__header-cell--2">Cột mốc đạt</th><th className="event__header-cell--2">XP</th><th className="event__header-cell--3">Ván</th>
                   </tr>
                 </thead>
                 <tbody>
                   {board.leaderboard.map((r) => (
-                    <tr key={r.userId} className="edu-border-t edu-border-slate-100">
-                      <td className="edu-py-1-5 edu-pr-2 edu-font-bold edu-text-ink">{r.rank}</td>
-                      <td className="edu-py-1-5 edu-pr-2">{r.name}</td>
-                      <td className="edu-py-1-5 edu-pr-2 edu-text-right">{r.questsCompleted}</td>
-                      <td className="edu-py-1-5 edu-pr-2 edu-text-right">{r.xp}</td>
-                      <td className="edu-py-1-5 edu-text-right">{r.plays}</td>
+                    <tr key={r.userId} className="event__table-row--2">
+                      <td className="event__cell">{r.rank}</td>
+                      <td className="event__cell--2">{r.name}</td>
+                      <td className="event__cell--3">{r.questsCompleted}</td>
+                      <td className="event__cell--3">{r.xp}</td>
+                      <td className="event__cell--4">{r.plays}</td>
                     </tr>
                   ))}
                 </tbody>
               </table></div>
             )}
-            <div className="edu-mt-4 edu-flex edu-justify-end">
-              <button type="button" onClick={() => setBoard(null)} className="edu-px-4 edu-py-2 edu-rounded-xl edu-bg-slate-100 edu-text-slate-600 edu-font-semibold">Đóng</button>
+            <div className="event__layout--10 admin-flex-row">
+              <button type="button" onClick={() => setBoard(null)} className="event__button--17 admin-bg-surface">Đóng</button>
             </div>
           </div>
         </Modal>
