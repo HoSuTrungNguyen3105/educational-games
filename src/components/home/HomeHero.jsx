@@ -24,12 +24,14 @@ function HeroSpriteMascot() {
 }
 
 /* Khung cảnh đầu trang theo ảnh mẫu học viện 23/12: cột trái chào +
- * nhiệm vụ hôm nay + chuỗi ngày học, giữa Sao Vàng + nhân vật của bé,
- * phải sự kiện + rail Quà tặng/Bảng xếp hạng/Túi đồ, chân là 6 thẻ màu.
- * Số nhiệm vụ/chuỗi/sự kiện đều lấy dữ liệu thật từ /api/home; khách
- * chưa đăng nhập thấy lời mời đăng nhập thay số liệu của người khác. */
-/* Panel "Học tiếp" lấp khoảng trống cột phải dưới rail lối tắt (ảnh
- * 26/12): bài đang học dở/bài tiếp theo + tiến độ thật từ /api/home
+ * nhiệm vụ hôm nay + chuỗi ngày học, giữa Sao Vàng + nhân vật của bé +
+ * 3 nút Bài học/Nhập mã/Chơi ngay + rail Vòng quay/Bảng xếp hạng/Túi
+ * đồ/AI Gia Sư ngay dưới 3 nút (Nguyên chốt 26/12), phải sự kiện +
+ * Học tiếp, chân là 6 thẻ màu. Số nhiệm vụ/chuỗi/sự kiện đều lấy dữ
+ * liệu thật từ /api/home; khách chưa đăng nhập thấy lời mời đăng nhập
+ * thay số liệu của người khác. */
+/* Panel "Học tiếp" ở cột phải dưới thẻ sự kiện (ảnh 26/12): bài đang
+ * học dở/bài tiếp theo + tiến độ thật từ /api/home
  * (continueLesson, chỉ học sinh). Khách thấy lời mời đăng nhập, vai
  * khác thấy lối vào danh sách bài học — không bịa tiến độ. */
 function ContinueLessonPanel({ user, data, loading, goTo, onUserLogin }) {
@@ -194,13 +196,15 @@ export default function HomeHero({
         </div>
 
         <div className="gq-academy__center">
-          <div className="gq-hero__art" aria-hidden="true">
-            <HeroSpriteMascot />
-            <span className="gq-spark gq-spark--1">★</span>
-            <span className="gq-spark gq-spark--2">★</span>
-            <span className="gq-spark gq-spark--3">★</span>
+          <div className="gq-academy__artrow">
+            <div className="gq-hero__art" aria-hidden="true">
+              <HeroSpriteMascot />
+              <span className="gq-spark gq-spark--1">★</span>
+              <span className="gq-spark gq-spark--2">★</span>
+              <span className="gq-spark gq-spark--3">★</span>
+            </div>
+            <HomeCharacter userAuth={userAuth} celebrateKey={charCelebrate} />
           </div>
-          <HomeCharacter userAuth={userAuth} celebrateKey={charCelebrate} />
           <div className="gq-playbar gq-hero__playbar">
             {user ? (
               <PlayButton variant="learn" icon={<BookOpen className="w-6 h-6" />} label="Bài học" onClick={() => goTo("/lessons")} />
@@ -209,6 +213,20 @@ export default function HomeHero({
             )}
             <PlayButton variant="code" icon={<Ticket className="w-6 h-6" />} label="Nhập mã" onClick={onEnterCode} />
             <PlayButton variant="go" icon={<Play className="w-6 h-6" fill="currentColor" />} label="Chơi ngay" chevron={false} onClick={onRandomPlay} />
+          </div>
+          <div className="gq-academy-rail" aria-label="Lối tắt">
+            <button type="button" onClick={requireLogin("/spin-wheel")}>
+              <ShipWheel aria-hidden="true" /><span>Vòng quay</span>
+            </button>
+            <button type="button" onClick={() => goTo("/leaderboard")}>
+              <Trophy aria-hidden="true" /><span>Bảng xếp hạng</span>
+            </button>
+            <button type="button" onClick={requireLogin("/inventory")}>
+              <Backpack aria-hidden="true" /><span>Túi đồ</span>
+            </button>
+            <button type="button" onClick={onOpenAi} title="AI Gia Sư — Học thông minh hơn!">
+              <Bot aria-hidden="true" /><span>AI Gia Sư</span>
+            </button>
           </div>
         </div>
 
@@ -225,20 +243,6 @@ export default function HomeHero({
             <span className="gq-academy-event__cta">Tham gia ngay <ChevronRight aria-hidden="true" /></span>
             <BookOpen className="gq-academy-event__book" aria-hidden="true" />
           </button>
-          <div className="gq-academy-rail" aria-label="Lối tắt">
-            <button type="button" onClick={requireLogin("/spin-wheel")}>
-              <ShipWheel aria-hidden="true" /><span>Vòng quay</span>
-            </button>
-            <button type="button" onClick={() => goTo("/leaderboard")}>
-              <Trophy aria-hidden="true" /><span>Bảng xếp hạng</span>
-            </button>
-            <button type="button" onClick={requireLogin("/inventory")}>
-              <Backpack aria-hidden="true" /><span>Túi đồ</span>
-            </button>
-            <button type="button" onClick={onOpenAi} title="AI Gia Sư — Học thông minh hơn!">
-              <Bot aria-hidden="true" /><span>AI Gia Sư</span>
-            </button>
-          </div>
           <ContinueLessonPanel
             user={user}
             data={continueLesson}

@@ -3773,3 +3773,51 @@ html[data-anime-home="1"] .gq-academy__center .gq-hero__mascot,
 html[data-anime-home="1"] .gq-mxmas__mascot {
   animation-duration: calc(3.2s * var(--edu-anime-speed, 1));
 }
+
+/* Home 26/12: rail Vòng quay/Bảng xếp hạng/Túi đồ/AI Gia Sư chuyển từ
+   cột phải xuống cột giữa, ngay dưới hàng 3 nút Bài học/Nhập mã/Chơi
+   ngay và cùng bề ngang tối đa với hàng nút. Cột giữa xếp dọc thật
+   (nhân vật → 3 nút → rail) thay cho playbar định vị tuyệt đối nên
+   không chồng nhau ở mọi bề ngang; cột phải chỉ còn Sự kiện + Học
+   tiếp, hai thẻ giãn đều theo chiều cao hàng để cân với cột giữa/trái.
+   Mobile không đổi: hero học viện chỉ hiện từ 821px, mobile giữ lưới
+   Tiện ích riêng. */
+@media (min-width: 821px) {
+  .gq-academy__grid { align-items: stretch; }
+  .gq-academy__left, .gq-academy__right { height: 100%; }
+  .gq-academy__left > :last-child { margin-top: auto; }
+  .gq-academy__right .gq-academy-event { flex: 1 1 auto; }
+  .gq-academy__right .gq-continue { flex: 1 1 auto; }
+
+  .gq-academy__center {
+    flex-direction: column; align-items: center; justify-content: flex-end;
+    gap: 12px; min-height: 0;
+  }
+  .gq-academy__artrow {
+    display: flex; align-items: flex-end; justify-content: center;
+    gap: clamp(28px, 4vw, 72px); width: 100%; min-width: 0;
+  }
+  .gq-academy__center .gq-hero__art,
+  .gq-academy__center .gq-hero__char { margin-bottom: 0; }
+  .gq-academy__center .gq-hero__playbar {
+    position: static; transform: none;
+    width: min(620px, 100%); max-width: 100%;
+  }
+  .gq-academy__center .gq-academy-rail {
+    align-self: center; width: min(620px, 100%); max-width: 100%;
+    padding: 8px 10px;
+  }
+  .gq-academy__center .gq-academy-rail button {
+    padding: 8px 4px; font-size: 12.5px;
+  }
+  .gq-academy__center .gq-academy-rail svg { width: 28px; height: 28px; }
+}
+@media (min-width: 821px) and (max-width: 1240px) {
+  .gq-academy__center { gap: 10px; }
+  .gq-academy__artrow { gap: 20px; }
+  .gq-academy__center .gq-academy-rail { width: 100%; padding: 7px 6px; }
+  .gq-academy__center .gq-academy-rail button {
+    padding: 7px 2px; font-size: 11px;
+  }
+  .gq-academy__center .gq-academy-rail svg { width: 25px; height: 25px; }
+}
