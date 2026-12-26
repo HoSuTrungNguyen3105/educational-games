@@ -1355,3 +1355,8 @@
 }
 .is-mini .edu-menu-item .edu-menu-badge { position: absolute; top: 0; right: 4px; }
 .is-mini .edu-side-user { justify-content: center; padding-inline: 0; }
+
+/* Modal Người dùng: một khung mềm, không border đôi note-card */
+.edu-admin .user__panel,.edu-admin .user__panel--2,.edu-admin .user__panel--3{border:none;border-radius:20px;box-shadow:0 24px 60px rgb(15 23 42/.22)}
+.edu-admin .user__field,.edu-admin .user__select{border:1px solid rgb(var(--rgb-ink)/.12);background:rgb(var(--rgb-paper)/1)}
+.edu-admin .user__field:focus,.edu-admin .user__select:focus{border-color:#14b8a6;box-shadow:0 0 0 3px rgb(20 184 166/.18);outline:none}
