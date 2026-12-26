@@ -342,6 +342,7 @@
    viền trong để rõ trạng thái ngoài màu chữ */
 .cat-rail {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), var(--gq-shadow-soft);
+  top: 50px;
 }
 .cat-rail__item { line-height: 1.35; }
 @media (hover: hover) {

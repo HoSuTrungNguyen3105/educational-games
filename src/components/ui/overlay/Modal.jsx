@@ -28,6 +28,12 @@ export function Modal({
    * form mới qua — Nguyên chốt 2026-11-04). Khoá cuộn nền không đổi.
    */
   dismissible = true,
+  /**
+   * Trên mobile (dưới sm) hiển thị modal tràn viền như một trang mới:
+   * không bo góc, không đệm ngoài, cao đúng 100dvh. Từ sm trở lên giữ
+   * nguyên dạng card như cũ. Nội dung bên trong tự bố cục header + vùng cuộn.
+   */
+  mobileFullscreen = false,
 }) {
   // Chuẩn chung cho MỌI modal của app: khoá cuộn trang nền khi mở và ESC để
   // đóng (trước đây chỉ có bấm ra ngoài nền; từng modal tự lo nên chỗ có
@@ -59,13 +65,16 @@ export function Modal({
   // phần cuối (vd modal Truyện tương tác) bị che/khó bấm. Chừa hẳn
   // 76px + safe-area ở đáy dưới breakpoint lg; desktop không có nav nên
   // giữ nguyên khoảng đệm và 90dvh như cũ.
-  const overlayBase =
-    `fixed inset-0 z-[70] flex ${align === "bottom" ? "items-end justify-center" : "items-center justify-center"} ` +
-    `${align === "center" ? "px-2 pt-3 pb-[calc(76px+env(safe-area-inset-bottom,0px))] sm:px-4 lg:py-4" : "pb-[calc(76px+env(safe-area-inset-bottom,0px))] lg:pb-0"} bg-ink/40 backdrop-blur-sm`;
+  const overlayBase = mobileFullscreen
+    ? "fixed inset-0 z-[70] flex items-stretch justify-center bg-ink/40 backdrop-blur-sm sm:items-center sm:px-4 sm:py-4"
+    : `fixed inset-0 z-[70] flex ${align === "bottom" ? "items-end justify-center" : "items-center justify-center"} ` +
+      `${align === "center" ? "px-2 pt-3 pb-[calc(76px+env(safe-area-inset-bottom,0px))] sm:px-4 lg:py-4" : "pb-[calc(76px+env(safe-area-inset-bottom,0px))] lg:pb-0"} bg-ink/40 backdrop-blur-sm`;
 
   const contentBase = unstyled
     ? "w-full"
-    : `note-card w-full p-4 sm:p-6 anim-pop max-h-[calc(100dvh-92px-env(safe-area-inset-bottom,0px))] lg:max-h-[90dvh] overflow-y-auto overscroll-contain ${wide ? "max-w-[95vw]" : "max-w-md"}`;
+    : mobileFullscreen
+      ? `note-card w-full anim-pop flex flex-col overflow-hidden !rounded-none h-[100dvh] max-h-none p-0 sm:!rounded-[20px] sm:h-auto sm:max-h-[90dvh] sm:p-4 md:p-6 ${wide ? "sm:max-w-[95vw]" : "sm:max-w-md"}`
+      : `note-card w-full p-4 sm:p-6 anim-pop max-h-[calc(100dvh-92px-env(safe-area-inset-bottom,0px))] lg:max-h-[90dvh] overflow-y-auto overscroll-contain ${wide ? "max-w-[95vw]" : "max-w-md"}`;
 
   return (
     <div

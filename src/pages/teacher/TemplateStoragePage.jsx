@@ -36,7 +36,6 @@ function ThumbCard({ tpl, broken, onBroken }) {
         <img loading="lazy"
           src={tpl.thumbnail}
           alt={tpl.name}
-          loading="lazy"
           className="h-28 w-full bg-slate-100 object-cover"
           onError={() => onBroken(tpl._id)}
         />
@@ -144,7 +143,7 @@ export default function TemplateStoragePage({ showToast }) {
   if (loading) return <Loader />;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-5">
+    <div className="mx-auto max-w-6xl">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="flex items-center gap-2 text-xl font-extrabold text-slate-800">
           <Database className="h-5 w-5 text-blue-600" /> Kho template
