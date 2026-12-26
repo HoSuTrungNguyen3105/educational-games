@@ -765,6 +765,56 @@ export async function getProgressForStudent(userId, lessonId) {
   return progress ? serializeProgress(progress, lesson) : emptyProgress(lesson);
 }
 
+/**
+ * Bài "Học tiếp" cho panel cột phải trang chủ học sinh: bài đang học dở
+ * (mới động vào nhất) → bài chưa học đầu tiên; kèm tổng tiến độ thật
+ * (đã hoàn thành/tổng bài published). Gộp vào /api/home nên trang chủ
+ * không thêm request. Hết bài chưa hoàn thành → lesson null (client hiện
+ * trạng thái hoàn thành tất cả), chưa có bài published → totalCount 0.
+ */
+export async function getContinueLessonForStudent(userId) {
+  const [lessons, progressDocs, maps] = await Promise.all([
+    getCollection(LESSONS_COLLECTION)
+      .find(
+        { status: "published" },
+        { projection: { id: 1, title: 1, subjectId: 1, grade: 1, publishedAt: 1, updatedAt: 1 } }
+      )
+      .sort({ publishedAt: -1, updatedAt: -1 })
+      .toArray(),
+    getCollection(LESSON_PROGRESS_COLLECTION).find({ userId }).toArray(),
+    loadSubjectMaps(),
+  ]);
+  const progressByLesson = new Map(progressDocs.map((p) => [p.lessonId, p]));
+  const statusOf = (lesson) => {
+    const p = progressByLesson.get(lesson.id);
+    if (p?.completedAt) return "done";
+    if (p && ((p.attempts || 0) > 0 || (p.correctElementIds?.length || 0) > 0 || (p.playedGameIds?.length || 0) > 0)) return "doing";
+    return "todo";
+  };
+  const completedCount = lessons.filter((l) => statusOf(l) === "done").length;
+  const doing = lessons
+    .filter((l) => statusOf(l) === "doing")
+    .sort((a, b) => String(progressByLesson.get(b.id)?.updatedAt || "").localeCompare(String(progressByLesson.get(a.id)?.updatedAt || "")))[0];
+  const pick = doing || lessons.find((l) => statusOf(l) === "todo") || null;
+  if (!pick) return { lesson: null, completedCount, totalCount: lessons.length };
+  // Cần pages của đúng bài được chọn để đếm câu đúng/tổng câu thật.
+  const full = await getCollection(LESSONS_COLLECTION).findOne({ id: pick.id });
+  const progress = serializeProgress(progressByLesson.get(pick.id) || null, full || pick);
+  return {
+    lesson: {
+      id: pick.id,
+      title: pick.title || "",
+      subject: maps.byId.get(String(pick.subjectId || "")) || "",
+      grade: pick.grade ?? null,
+      status: statusOf(pick),
+      correctCount: progress.correctCount,
+      totalQuestions: progress.totalQuestions,
+    },
+    completedCount,
+    totalCount: lessons.length,
+  };
+}
+
 /** Toàn bộ tiến độ của học sinh (cho danh sách bài học gắn badge trạng thái). */
 export async function listProgressForStudent(userId) {
   const docs = await getCollection(LESSON_PROGRESS_COLLECTION)

@@ -17,6 +17,7 @@ import { getAllPlantTypes } from "../services/gardenService.js";
 import * as gameService from "../services/gameService.js";
 import { canAccessAgeRestrictedContent, isAgeRestrictedGameId } from "../lib/contentAgePolicy.js";
 import { getBlockedSubjects } from "../services/parentControlService.js";
+import { getContinueLessonForStudent } from "../services/lessonService.js";
 
 const router = Router();
 
@@ -88,6 +89,11 @@ router.get("/", optionalAuth, async (req, res, next) => {
           }
         : null,
       recentProgress: userId ? () => recentProgress(userId, role) : null,
+      // Panel "Học tiếp" cột phải hero: chỉ học sinh mới có tiến độ bài
+      // học của chính mình; vai khác/khách nhận null, client hiện lối vào
+      // bài học/đăng nhập thay số liệu của người khác.
+      continueLesson:
+        userId && role === "student" ? () => getContinueLessonForStudent(userId) : null,
       // Sự kiện mùa: route /events/active chỉ cho student/admin — giữ
       // đúng phạm vi đó, vai khác nhận mảng rỗng.
       events:
