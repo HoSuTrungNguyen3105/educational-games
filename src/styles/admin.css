@@ -1320,8 +1320,8 @@
 }
 .edu-side-toggle:hover { background: rgb(127 127 127 / 0.18); }
 
-.edu-admin-sidebar { transition: width .2s ease; }
-.edu-admin-sidebar.is-mini { width: 64px; min-width: 64px; }
+.edu-admin-sidebar { transition: width .2s ease, flex-basis .2s ease; }
+.edu-admin-sidebar.is-mini { width: 64px; min-width: 64px; flex: 0 0 64px; }
 
 .is-mini .edu-side-toggle { align-self: center; margin-inline: 0; }
 .is-mini .edu-menu-search,
