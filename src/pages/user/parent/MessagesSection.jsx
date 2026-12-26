@@ -24,33 +24,33 @@ export default function MessagesSection({ child, showToast }) {
     } finally { setBusy(false); }
   }
   return (
-    <div className="edu-space-y-4 edu-max-w-3xl">
+    <div className="messages-section__block">
       <div>
-        <h1 className="edu-text-xl edu-font-bold edu-text-1e293b">Nhắn giáo viên chủ nhiệm</h1>
-        <p className="edu-text-sm edu-text-slate-500 edu-mt-0-5-f8e47d">Trao đổi trực tiếp với giáo viên phụ trách lớp của {child.name}.</p>
+        <h1 className="messages-section__title">Nhắn giáo viên chủ nhiệm</h1>
+        <p className="messages-section__text">Trao đổi trực tiếp với giáo viên phụ trách lớp của {child.name}.</p>
       </div>
       <SectionState loading={loading} error={error} onRetry={reload}>
-        <div className={`${cardCls} edu-p-5`}>
-          <div className="edu-space-y-3 edu-max-h-50vh edu-overflow-y-auto edu-pr-1">
+        <div className={`${cardCls} messages-section__block--2`}>
+          <div className="messages-section__block--3">
             {!data?.length && (
               <EmptyState title="Chưa có tin nhắn nào" subtitle="Gửi lời nhắn đầu tiên tới giáo viên của con ở ô bên dưới." />
             )}
             {(data || []).map((m) => (
-              <div key={m.id} className={`edu-flex ${m.fromRole === "parent" ? "edu-justify-end" : "edu-justify-start"}`}>
-                <div className={`edu-max-w-80 edu-rounded-2xl edu-px-4 edu-py-2-5 ${m.fromRole === "parent" ? "edu-bg-3b82f6 edu-text-white" : "edu-bg-slate-100 edu-text-1e293b"}`}>
-                  <p className="edu-text-sm edu-whitespace-pre-wrap">{m.content}</p>
-                  <p className={`edu-text-11px edu-mt-1-cc2c9a ${m.fromRole === "parent" ? "edu-text-white-70" : "edu-text-slate-400"}`}>
+              <div key={m.id} className={`messages-section__layout admin-flex-row ${m.fromRole === "parent" ? "messages-section__block--4" : "messages-section__block--5"}`}>
+                <div className={`messages-section__panel ${m.fromRole === "parent" ? "messages-section__panel--2 admin-white-text admin-bg-surface" : "messages-section__panel--3 admin-bg-surface"}`}>
+                  <p className="messages-section__text--2">{m.content}</p>
+                  <p className={`messages-section__text--3 ${m.fromRole === "parent" ? "messages-section__text--4" : "messages-section__text--5"}`}>
                     {m.fromRole === "parent" ? "Bạn" : m.fromName || "Giáo viên"} · {formatDateTimeVN(m.createdAt)}
                   </p>
                 </div>
               </div>
             ))}
           </div>
-          <form onSubmit={submit} className="edu-flex edu-gap-2 edu-mt-4">
+          <form onSubmit={submit} className="messages-section__form admin-flex-row">
             <input value={text} onChange={(e) => setText(e.target.value)} maxLength={1000}
               placeholder="Nhập tin nhắn tới giáo viên..." className={inputCls} />
-            <button type="submit" disabled={busy || !text.trim()} className={`${btnPrimary} edu-shrink-0`}>
-              <Send className="edu-w-4 edu-h-4" /> Gửi
+            <button type="submit" disabled={busy || !text.trim()} className={`${btnPrimary} messages-section__button`}>
+              <Send className="messages-section__send" /> Gửi
             </button>
           </form>
         </div>

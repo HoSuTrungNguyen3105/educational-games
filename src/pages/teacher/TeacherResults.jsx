@@ -19,15 +19,15 @@ export default function TeacherResults({ gameId, onBack }) {
   useEffect(() => { load(); }, [load]);
 
   return (
-    <div className="edu-space-y-6">
-      <button onClick={onBack} className="edu-text-sm edu-text-8a7c63 edu-hover-text-ink">← Thư viện trò chơi</button>
+    <div className="teacher-results__block">
+      <button onClick={onBack} className="teacher-results__button admin-muted-text">← Thư viện trò chơi</button>
       {error && <ErrorState onRetry={load} subtitle="Không thể tải kết quả trò chơi." />}
       {!error && !results && <Loader label="Đang tải kết quả..." />}
       {!error && results && (
         <>
-          <div className="edu-flex edu-items-center edu-justify-between edu-flex-wrap edu-gap-3">
-            <h1 className="edu-font-display edu-text-3xl edu-text-ink">{game ? game.name : "Kết quả"}</h1>
-            <div className="edu-flex edu-items-center edu-gap-2">
+          <div className="teacher-results__layout admin-flex-row">
+            <h1 className="teacher-results__title">{game ? game.name : "Kết quả"}</h1>
+            <div className="teacher-results__layout--2 admin-flex-row">
               <StatusBadge status={game ? game.status : "draft"} />
               <button
                 type="button"
@@ -46,9 +46,9 @@ export default function TeacherResults({ gameId, onBack }) {
                 )}
                 disabled={!results.length}
                 title="Xuất CSV"
-                className="edu-w-9 edu-h-9 edu-rounded-lg edu-border edu-border-ink-15 edu-bg-paper edu-inline-flex edu-items-center edu-justify-center edu-text-ink-60 edu-hover-text-teal edu-disabled-opacity-40 edu-transition"
+                className="teacher-results__button--2 admin-muted-text admin-paper-surface admin-bg-surface"
               >
-                <Download className="edu-w-4 edu-h-4" />
+                <Download className="teacher-results__download" />
               </button>
             </div>
           </div>
@@ -67,9 +67,9 @@ export function LeaderboardTable({ results }) {
   const hasAccuracy = results.some(r => r.totalQuestions > 0);
   const [mode, setMode] = useViewMode("results");
   return (
-    <div className="edu-space-y-3">
-      <div className="edu-flex edu-items-center edu-justify-between">
-        <p className="edu-text-xs edu-font-mono edu-uppercase edu-tracking-wide edu-text-a79a80">{results.length} lượt chơi</p>
+    <div className="teacher-results__block--2">
+      <div className="teacher-results__layout--3 admin-flex-row">
+        <p className="teacher-results__text admin-muted-text">{results.length} lượt chơi</p>
         <ViewToggle mode={mode} onChange={setMode} />
       </div>
       {/* Mobile + desktop mode lưới: mỗi học sinh một card ngang */}
@@ -77,16 +77,16 @@ export function LeaderboardTable({ results }) {
         {results.map((r, i) => {
           const medal = rankMedal(i + 1);
           return (
-            <div key={r.id} className="note-card edu-p-3 edu-flex edu-items-center edu-gap-3 anim-pop">
+            <div key={r.id} className="teacher-results__layout--4 admin-flex-row note-card anim-pop">
               <StampToken icon={medal.icon} ring={medal.ring} size={36} fontSize={i < 3 ? 16 : 13} />
-              <div className="edu-flex-1 edu-min-w-0-179d12">
-                <p className="edu-font-body edu-text-sm edu-text-ink edu-truncate">{r.playerName}</p>
-                <p className="edu-text-11px edu-font-mono edu-text-8a7c63 edu-truncate">
+              <div className="teacher-results__block--3 admin-flex-grow admin-min-width-zero">
+                <p className="teacher-results__text--2">{r.playerName}</p>
+                <p className="teacher-results__text--3 admin-muted-text">
                   {hasAccuracy && r.totalQuestions > 0 ? `${r.correctAnswers}/${r.totalQuestions} (${r.accuracy}%)` : "—"}
                   {" · "}{r.completionTime}s
                 </p>
               </div>
-              <span className="edu-font-display edu-text-lg edu-text-ink edu-shrink-0">{r.score}</span>
+              <span className="teacher-results__text--4">{r.score}</span>
             </div>
           );
         })}
@@ -94,28 +94,28 @@ export function LeaderboardTable({ results }) {
 
       {/* Desktop mode bảng */}
       <div className={`note-card ${tableWrapClass(mode)}`}>
-        <table className="edu-w-full edu-text-sm">
+        <table className="teacher-results__table">
           <thead>
-            <tr className="edu-text-left edu-text-8a7c63 edu-font-mono edu-text-xs edu-uppercase edu-border-b edu-border-ink-10">
-              <th className="edu-px-5 edu-py-3">Hạng</th><th className="edu-px-5 edu-py-3">Học sinh</th><th className="edu-px-5 edu-py-3">Điểm</th>
-              {hasAccuracy && <th className="edu-px-5 edu-py-3">Độ chính xác</th>}
-              <th className="edu-px-5 edu-py-3">Thời gian</th>
+            <tr className="teacher-results__table-row admin-muted-text">
+              <th className="teacher-results__header-cell">Hạng</th><th className="teacher-results__header-cell">Học sinh</th><th className="teacher-results__header-cell">Điểm</th>
+              {hasAccuracy && <th className="teacher-results__header-cell">Độ chính xác</th>}
+              <th className="teacher-results__header-cell">Thời gian</th>
             </tr>
           </thead>
           <tbody>
             {results.map((r, i) => {
               const medal = rankMedal(i + 1);
               return (
-                <tr key={r.id} className="edu-border-b edu-border-ink-5 edu-last-border-0">
-                  <td className="edu-px-5 edu-py-3"><StampToken icon={medal.icon} ring={medal.ring} size={34} fontSize={i < 3 ? 16 : 13} /></td>
-                  <td className="edu-px-5 edu-py-3 edu-font-body edu-text-ink">{r.playerName}</td>
-                  <td className="edu-px-5 edu-py-3 edu-font-display edu-text-ink">{r.score}</td>
+                <tr key={r.id} className="teacher-results__table-row--2">
+                  <td className="teacher-results__cell"><StampToken icon={medal.icon} ring={medal.ring} size={34} fontSize={i < 3 ? 16 : 13} /></td>
+                  <td className="teacher-results__cell--2">{r.playerName}</td>
+                  <td className="teacher-results__cell--3">{r.score}</td>
                   {hasAccuracy && (
-                    <td className="edu-px-5 edu-py-3 edu-text-8a7c63">
+                    <td className="teacher-results__cell--4 admin-muted-text">
                       {r.totalQuestions > 0 ? `${r.correctAnswers}/${r.totalQuestions} (${r.accuracy}%)` : "—"}
                     </td>
                   )}
-                  <td className="edu-px-5 edu-py-3 edu-text-8a7c63 edu-font-mono">{r.completionTime}s</td>
+                  <td className="teacher-results__cell--5 admin-muted-text">{r.completionTime}s</td>
                 </tr>
               );
             })}

@@ -160,46 +160,46 @@ export default function TemplateFormPage({ showToast, route }) {
     { key: "preview", label: "Preview" },
   ];
 
-  if (loading) return <div className="edu-p-8 edu-text-center edu-text-ink-40">Đang tải...</div>;
+  if (loading) return <div className="template-form__text admin-muted-text">Đang tải...</div>;
 
   return (
-    <div className="edu-max-w-6xl edu-mx-auto">
-      <div className="edu-flex edu-items-center edu-justify-between edu-mb-4">
-        <h1 className="edu-font-display edu-text-xl edu-text-ink">{isEdit ? "Sửa mẫu trò chơi" : "Thêm mẫu trò chơi"}</h1>
+    <div className="template-form__block">
+      <div className="template-form__layout admin-flex-row">
+        <h1 className="template-form__title">{isEdit ? "Sửa mẫu trò chơi" : "Thêm mẫu trò chơi"}</h1>
         <GhostButton onClick={() => navigate("/dashboard/templates")}>← Quay lại</GhostButton>
       </div>
 
-      <div className="edu-flex edu-gap-1 edu-border-b edu-border-ink-10 edu-mb-4">
+      <div className="template-form__layout--2 admin-flex-row">
         {TABS.map(tab => (
           <button key={tab.key} onClick={() => setActiveTab(tab.key)}
-            className={`edu-px-4 edu-py-2 edu-text-sm edu-font-body edu-transition-colors edu-border-b-2 edu-mb-px ${activeTab === tab.key ? "edu-border-ticket edu-text-ticket edu-font-semibold" : "edu-border-transparent edu-text-ink-50 edu-hover-text-ink"}`}>
+            className={`template-form__button ${activeTab === tab.key ? "template-form__button--2 admin-border-ticket" : "template-form__button--3 admin-muted-text"}`}>
             {tab.label}
           </button>
         ))}
       </div>
 
       {activeTab === "info" && (
-        <div className="edu-grid edu-grid-cols-1 edu-sm-grid-cols-2 edu-lg-grid-cols-3 edu-gap-x-4 edu-gap-y-3">
+        <div className="template-form__grid">
           <Field label="Tên template">
             <input value={form.name} onChange={e => onChange("name", e.target.value)}
-              className="edu-w-full note-card edu-px-3 edu-py-1-5 edu-mt-0-5-f8e47d edu-border-ink-10 edu-focus-border-ticket edu-text-sm" autoComplete="off" />
+              className="template-form__field note-card" autoComplete="off" />
           </Field>
           <Field label="Loại">
             <select value={form.type} onChange={e => onChange("type", e.target.value)}
-              className="edu-w-full note-card edu-px-3 edu-py-1-5 edu-mt-0-5-f8e47d edu-border-ink-10 edu-focus-border-ticket edu-bg-paper2 edu-text-sm">
+              className="template-form__select admin-panel-surface admin-bg-surface note-card">
               <option value="play-to-learn">Play-to-Learn</option>
               <option value="play-to-win">Play-to-Win</option>
             </select>
           </Field>
           <Field label="Thể loại">
             <select value={form.category} onChange={e => onChange("category", e.target.value)}
-              className="edu-w-full note-card edu-px-3 edu-py-1-5 edu-mt-0-5-f8e47d edu-border-ink-10 edu-focus-border-ticket edu-bg-paper2 edu-text-sm">
+              className="template-form__select admin-panel-surface admin-bg-surface note-card">
               {CATEGORY_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
           </Field>
           <Field label="Trạng thái">
             <select value={form.status} onChange={e => onChange("status", e.target.value)}
-              className="edu-w-full note-card edu-px-3 edu-py-1-5 edu-mt-0-5-f8e47d edu-border-ink-10 edu-focus-border-ticket edu-bg-paper2 edu-text-sm">
+              className="template-form__select admin-panel-surface admin-bg-surface note-card">
               <option value="draft">Bản nháp</option>
               <option value="published">Xuất bản</option>
               <option value="inactive">Vô hiệu</option>
@@ -207,66 +207,66 @@ export default function TemplateFormPage({ showToast, route }) {
           </Field>
           <Field label="Chế độ chơi">
             <select value={form.playMode} onChange={e => onChange("playMode", e.target.value)}
-              className="edu-w-full note-card edu-px-3 edu-py-1-5 edu-mt-0-5-f8e47d edu-border-ink-10 edu-focus-border-ticket edu-bg-paper2 edu-text-sm">
+              className="template-form__select admin-panel-surface admin-bg-surface note-card">
               <option value="solo">Cá nhân (học sinh tự chơi)</option>
               <option value="coop">Co-op (chơi cùng bạn)</option>
               <option value="classroom">Lớp học (giáo viên điều khiển)</option>
             </select>
           </Field>
           <Field label="Ảnh thumbnail" hint="PNG/JPG/WebP/GIF, tối đa 2 MB — lưu lên Supabase, MongoDB chỉ giữ URL. Cũng có thể dán URL ảnh hoặc chọn từ Thư viện ảnh.">
-            <div className="edu-space-y-2 edu-mt-0-5-f8e47d">
-              <div className="edu-flex edu-items-center edu-gap-3">
-                <TemplateThumb thumbnail={form.thumbnail} name={form.name} ring={form.ring} size={56} className="edu-shrink-0" />
+            <div className="template-form__block--2">
+              <div className="template-form__layout--3 admin-flex-row">
+                <TemplateThumb thumbnail={form.thumbnail} name={form.name} ring={form.ring} size={56} className="template-form__template-thumb" />
                 <input type="file" accept={THUMB_TYPES.join(",")} onChange={e => onThumbFile(e.target.files?.[0])}
-                  className="edu-w-full note-card edu-px-2-5 edu-py-1-5 edu-border-ink-10 edu-focus-border-ticket edu-text-sm edu-file-mr-2 edu-file-rounded edu-file-border-0 edu-file-bg-ink-10 edu-file-px-2 edu-file-py-1 edu-file-text-ink" />
+                  className="template-form__field--2 note-card" />
                 {form.thumbnail && (
                   <button type="button" onClick={clearThumbnail}
-                    className="edu-text-xs edu-text-ink-50 edu-hover-text-ticket edu-shrink-0">Xóa ảnh</button>
+                    className="template-form__button--4 admin-muted-text">Xóa ảnh</button>
                 )}
               </div>
               <Input value={thumbUrlInput} onChange={onThumbUrl} placeholder="Hoặc dán URL ảnh https://…" autoComplete="off" />
-              {thumbUrlError && <p className="edu-text-11px edu-text-ticket">{thumbUrlError}</p>}
+              {thumbUrlError && <p className="template-form__text--2">{thumbUrlError}</p>}
               <button type="button" onClick={() => setShowImagePicker(true)}
-                className="edu-inline-flex edu-items-center edu-gap-1-5 edu-px-3 edu-py-1-5 edu-rounded-lg edu-border edu-border-ink-15 edu-bg-paper edu-text-xs edu-font-body edu-text-ink-70 edu-hover-text-teal edu-hover-border-teal-40 edu-transition">
-                <ImageIcon className="edu-w-4 edu-h-4" /> Chọn từ Thư viện ảnh
+                className="template-form__button--5 admin-muted-text admin-paper-surface admin-bg-surface">
+                <ImageIcon className="template-form__image-icon" /> Chọn từ Thư viện ảnh
               </button>
             </div>
           </Field>
           <Field label="Màu viền">
-            <div className="edu-flex edu-items-center edu-gap-1-5 edu-mt-0-5-f8e47d">
-              <input type="color" value={form.ring} onChange={e => onChange("ring", e.target.value)} className="edu-w-7 edu-h-7 edu-rounded edu-border edu-border-ink-10 edu-cursor-pointer edu-flex-shrink-0" />
-              <input value={form.ring} onChange={e => onChange("ring", e.target.value)} className="edu-w-full note-card edu-px-2-5 edu-py-1-5 edu-border-ink-10 edu-focus-border-ticket edu-text-sm" autoComplete="off" />
+            <div className="template-form__layout--4 admin-flex-row">
+              <input type="color" value={form.ring} onChange={e => onChange("ring", e.target.value)} className="template-form__field--3" />
+              <input value={form.ring} onChange={e => onChange("ring", e.target.value)} className="template-form__field--4 note-card" autoComplete="off" />
             </div>
           </Field>
-          <Field label="Mô tả" className="edu-sm-col-span-2 edu-lg-col-span-3">
+          <Field label="Mô tả" className="template-form__field--5">
             <textarea value={form.description} onChange={e => onChange("description", e.target.value)}
-              className="edu-w-full note-card edu-px-3 edu-py-1-5 edu-mt-0-5-f8e47d edu-border-ink-10 edu-focus-border-ticket edu-min-h-80px edu-text-sm" />
+              className="template-form__textarea note-card" />
           </Field>
         </div>
       )}
 
       {activeTab === "html" && (
-        <div className="edu-flex edu-flex-col edu-h-calc-100vh-220px">
+        <div className="template-form__layout--5 admin-flex-row">
           <textarea value={form.htmlUrl} onChange={e => onChange("htmlUrl", e.target.value)}
             placeholder="Dán HTML template vào đây..."
-            className="edu-flex-1 edu-w-full note-card edu-px-4 edu-py-3 edu-text-xs edu-font-mono edu-resize-none edu-placeholder-text-ink-30 edu-border-ink-10 edu-focus-border-ticket" />
-          <p className="edu-text-xs edu-text-ink-40 edu-mt-1-cc2c9a">Sử dụng markers: <code>GAME_API_INJECT</code>, <code>GAME_PROGRESS_INJECT</code>, <code>GAME_TASK_INJECT</code> để tự inject bridge.</p>
+            className="template-form__textarea--2 admin-flex-grow note-card" />
+          <p className="template-form__text--3 admin-muted-text">Sử dụng markers: <code>GAME_API_INJECT</code>, <code>GAME_PROGRESS_INJECT</code>, <code>GAME_TASK_INJECT</code> để tự inject bridge.</p>
         </div>
       )}
 
       {activeTab === "preview" && (
-        <div className="edu-border edu-border-ink-10 edu-rounded-lg edu-overflow-hidden edu-h-calc-100vh-220px">
+        <div className="template-form__panel">
           {processedHtml ? (
-            <iframe srcDoc={processedHtml} className="edu-w-full edu-h-full edu-border-0" title="Preview" sandbox="allow-scripts allow-same-origin" />
+            <iframe srcDoc={processedHtml} className="template-form__panel--2" title="Preview" sandbox="allow-scripts allow-same-origin" />
           ) : (
-            <div className="edu-flex edu-items-center edu-justify-center edu-h-full edu-text-ink-30 edu-text-sm">Chưa có HTML để preview</div>
+            <div className="template-form__layout--6 admin-muted-text admin-flex-row">Chưa có HTML để preview</div>
           )}
         </div>
       )}
 
-      {error && <p className="edu-text-ticket edu-text-sm edu-mt-3">{error}</p>}
+      {error && <p className="template-form__text--4">{error}</p>}
 
-      <div className="edu-mt-4 edu-flex edu-items-center edu-gap-2 edu-justify-end edu-border-t edu-border-ink-10 edu-pt-3">
+      <div className="template-form__layout--7 admin-flex-row">
         <GhostButton onClick={() => navigate("/dashboard/templates")}>Hủy</GhostButton>
         <PrimaryButton onClick={submit} disabled={saving}>{saving ? "Đang lưu..." : isEdit ? "Cập nhật" : "Thêm mới"}</PrimaryButton>
       </div>

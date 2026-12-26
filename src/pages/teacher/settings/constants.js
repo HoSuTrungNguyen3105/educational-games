@@ -1,6 +1,6 @@
 
-export const label = "edu-text-11px edu-font-mono edu-text-8a7c63 edu-leading-tight edu-block edu-mb-1"
-export const box = "edu-w-full edu-rounded-lg edu-border edu-border-ink-15 edu-px-3 edu-py-2 edu-bg-white edu-text-sm edu-font-body edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40 edu-focus-border-gold-60 edu-transition"
+export const label = "constants__label admin-muted-text"
+export const box = "constants__field admin-bg-surface"
 
 /** Nhãn tiếng Việt cho hành động trong nhật ký. */
 export const ACTION_LABELS = {

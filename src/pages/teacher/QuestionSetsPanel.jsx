@@ -31,9 +31,9 @@ import { matchBankIds, suggestSetNameFromPrompt, toBankQuestion } from '../../li
  * modal AI nên nạp riêng không kèm range.
  */
 
-const label = "edu-text-11px edu-font-mono edu-text-8a7c63 edu-leading-tight edu-block edu-mb-1"
-const box = "edu-w-full edu-rounded-lg edu-border edu-border-ink-15 edu-px-2-5 edu-py-1-5 edu-bg-paper edu-text-sm edu-font-body edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40 edu-focus-border-gold-60 edu-transition"
-const toolBtn = "edu-px-3 edu-py-1-5 edu-rounded-lg edu-border edu-text-sm edu-font-body edu-transition"
+const label = "question-sets-panel__label admin-muted-text"
+const box = "question-sets-panel__field admin-paper-surface admin-bg-surface"
+const toolBtn = "question-sets-panel__tool-button"
 const LET = 'ABCD'
 const PICK_LIMIT = 300
 
@@ -236,52 +236,52 @@ export default function QuestionSetsPanel({ docs = [], subjects = [], showToast,
   }
 
   if (!sets) {
-    return <div className="edu-py-16 edu-flex edu-justify-center"><Loader label="Đang đọc danh sách bộ đề..." /></div>
+    return <div className="question-sets-panel__layout admin-flex-row"><Loader label="Đang đọc danh sách bộ đề..." /></div>
   }
 
   return (
-    <div className="edu-space-y-3">
-      <div className="edu-flex edu-flex-wrap edu-gap-2">
-        <button onClick={openCreate} className={`${toolBtn} edu-bg-ink edu-text-paper edu-border-ink edu-font-semibold`}>+ Tạo bộ đề</button>
-        <button onClick={() => { setAiTargetSetId(''); setAiNewSetName(''); setAiCtx('panel') }} className={`${toolBtn} edu-inline-flex edu-items-center edu-gap-1-5 edu-bg-paper edu-text-ink edu-border-ink-15 edu-hover-border-ink-35`}><Sparkles className="edu-w-3-5 edu-h-3-5" /> Tạo câu hỏi bằng AI</button>
-        <button onClick={load} className={`${toolBtn} edu-bg-paper edu-text-ink-70 edu-border-ink-15 edu-hover-border-ink-35 edu-inline-flex edu-items-center edu-gap-1`}><RefreshCw className="edu-w-3-5 edu-h-3-5" /> Tải lại</button>
+    <div className="question-sets-panel__block">
+      <div className="question-sets-panel__layout--2 admin-flex-row">
+        <button onClick={openCreate} className={`${toolBtn} question-sets-panel__button admin-ink-surface admin-bg-surface admin-accent-surface`}>+ Tạo bộ đề</button>
+        <button onClick={() => { setAiTargetSetId(''); setAiNewSetName(''); setAiCtx('panel') }} className={`${toolBtn} question-sets-panel__button--2 admin-paper-surface admin-bg-surface`}><Sparkles className="question-sets-panel__sparkles" /> Tạo câu hỏi bằng AI</button>
+        <button onClick={load} className={`${toolBtn} question-sets-panel__button--3 admin-muted-text admin-paper-surface admin-bg-surface`}><RefreshCw className="question-sets-panel__refresh-cw" /> Tải lại</button>
       </div>
 
-      {loadErr && <p className="note-card edu-p-2-5 edu-bg-red-50 edu-border-red-200 edu-text-sm edu-text-red-700">{loadErr}</p>}
+      {loadErr && <p className="question-sets-panel__text admin-border-danger admin-bg-surface admin-accent-surface note-card">{loadErr}</p>}
 
-      <p className="note-card edu-p-2-5 edu-text-xs edu-text-8a7c63">
-        Bộ đề đóng gói nhiều câu của ngân hàng thành <strong className="edu-text-ink">một combo</strong> — học sinh mở mục
+      <p className="question-sets-panel__text--2 admin-muted-text note-card">
+        Bộ đề đóng gói nhiều câu của ngân hàng thành <strong className="question-sets-panel__emphasis">một combo</strong> — học sinh mở mục
         “Bộ đề luyện tập” sẽ thấy cả bộ (tên, môn, lớp, tổng số câu) và làm lần lượt hết các câu trong bộ.
       </p>
 
       {setsTotal === 0 ? (
-        <div className="note-card edu-p-6 edu-text-center edu-text-sm edu-text-8a7c63">
+        <div className="question-sets-panel__text--3 admin-muted-text note-card">
           Chưa có bộ đề nào. Bấm “+ Tạo bộ đề” để đóng gói câu hỏi theo bài.
         </div>
       ) : (
         <div className="edu-management-grid">
           {sets.map((s) => (
-            <article key={s.id} className="note-card edu-p-3 edu-flex edu-flex-col edu-gap-2">
-              <div className="edu-flex edu-items-center edu-gap-1-5 edu-flex-wrap">
-                <span className="edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-teal-10 edu-text-teal edu-text-11px edu-inline-flex edu-items-center edu-gap-1"><Layers className="edu-w-3 edu-h-3" /> Bộ đề</span>
-                <span className="edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-ink-5 edu-text-ink-70 edu-text-11px">{subjLabel(subjKey(s))}</span>
-                <span className="edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-ink-5 edu-text-ink-70 edu-text-11px">{s.grade ? `Lớp ${s.grade}` : 'Chưa phân lớp'}</span>
-                <span className="edu-flex-1" />
+            <article key={s.id} className="question-sets-panel__card admin-flex-row note-card">
+              <div className="question-sets-panel__layout--3 admin-flex-row">
+                <span className="question-sets-panel__badge admin-bg-surface admin-accent-surface admin-pill"><Layers className="question-sets-panel__layers" /> Bộ đề</span>
+                <span className="question-sets-panel__badge--2 admin-muted-text admin-bg-surface admin-accent-surface admin-pill">{subjLabel(subjKey(s))}</span>
+                <span className="question-sets-panel__badge--2 admin-muted-text admin-bg-surface admin-accent-surface admin-pill">{s.grade ? `Lớp ${s.grade}` : 'Chưa phân lớp'}</span>
+                <span className="question-sets-panel__text--4 admin-flex-grow" />
                 {s.questionCount > 0
-                  ? <span className="edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-gold-20 edu-text-7a5b12 edu-text-11px edu-font-semibold">{s.questionCount} câu</span>
-                  : <span className="edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-red-50 edu-text-red-600 edu-text-11px edu-font-semibold">Bộ trống — 0 câu</span>}
+                  ? <span className="question-sets-panel__badge--3 admin-bg-surface admin-accent-surface admin-pill">{s.questionCount} câu</span>
+                  : <span className="question-sets-panel__badge--4 admin-bg-surface admin-accent-surface admin-pill">Bộ trống — 0 câu</span>}
               </div>
 
-              <h3 className="edu-font-display edu-text-base edu-text-ink edu-leading-snug">{s.name}</h3>
-              {s.description && <p className="edu-text-13px edu-text-ink-70 edu-leading-snug">{s.description}</p>}
+              <h3 className="question-sets-panel__subsection-title">{s.name}</h3>
+              {s.description && <p className="question-sets-panel__text--5 admin-muted-text">{s.description}</p>}
 
-              <div className="edu-flex edu-flex-wrap edu-gap-1-5 edu-mt-auto edu-pt-1 edu-border-t edu-border-ink-10">
+              <div className="question-sets-panel__layout--4 admin-flex-row">
                 <button onClick={() => openView(s)} disabled={viewBusy}
-                  className={`${toolBtn} edu-inline-flex edu-items-center edu-gap-1 edu-imp-px-2-5 edu-imp-py-1 edu-imp-text-xs edu-bg-paper edu-border-ink-15 edu-hover-border-ink-35`}><Eye className="edu-w-3 edu-h-3" /> Xem câu trong bộ</button>
+                  className={`${toolBtn} question-sets-panel__button--4 admin-paper-surface admin-bg-surface`}><Eye className="question-sets-panel__eye" /> Xem câu trong bộ</button>
                 <button onClick={() => openEdit(s)}
-                  className={`${toolBtn} edu-inline-flex edu-items-center edu-gap-1 edu-imp-px-2-5 edu-imp-py-1 edu-imp-text-xs edu-bg-paper edu-border-ink-15 edu-hover-border-ink-35`}><Pencil className="edu-w-3 edu-h-3" /> Sửa</button>
+                  className={`${toolBtn} question-sets-panel__button--4 admin-paper-surface admin-bg-surface`}><Pencil className="question-sets-panel__pencil" /> Sửa</button>
                 <button onClick={() => setConfirmDel(s)}
-                  className={`${toolBtn} edu-inline-flex edu-items-center edu-gap-1 edu-imp-px-2-5 edu-imp-py-1 edu-imp-text-xs edu-bg-paper edu-text-red-600 edu-border-red-200 edu-hover-bg-red-50`}><Trash2 className="edu-w-3 edu-h-3" /> Xóa</button>
+                  className={`${toolBtn} question-sets-panel__button--5 admin-border-danger admin-paper-surface admin-bg-surface`}><Trash2 className="question-sets-panel__trash2" /> Xóa</button>
               </div>
             </article>
           ))}
@@ -289,24 +289,24 @@ export default function QuestionSetsPanel({ docs = [], subjects = [], showToast,
       )}
 
       {setsTotal > 0 && (
-        <div className="edu-flex edu-items-center edu-justify-end edu-gap-2">
-          <span className="edu-text-xs edu-text-8a7c63">{setsTotal} bộ đề</span>
+        <div className="question-sets-panel__layout--5 admin-flex-row">
+          <span className="question-sets-panel__text--6 admin-muted-text">{setsTotal} bộ đề</span>
           <RangePagination {...pager.props} />
         </div>
       )}
 
       {/* Form tạo / sửa bộ */}
       {editing && (
-        <Modal open onClose={() => setEditing(null)} wide align="bottom" contentClassName="edu-max-w-2xl edu-imp-max-h-92vh">
-          <div className="edu-p-4 edu-sm-p-5 edu-space-y-3-5">
-            <h2 className="edu-font-display edu-text-lg edu-text-ink">{editing === 'new' ? 'Tạo bộ đề' : 'Sửa bộ đề'}</h2>
+        <Modal open onClose={() => setEditing(null)} wide align="bottom" contentClassName="question-sets-panel__modal">
+          <div className="question-sets-panel__block--2">
+            <h2 className="question-sets-panel__section-title">{editing === 'new' ? 'Tạo bộ đề' : 'Sửa bộ đề'}</h2>
 
             <label><span className={label}>Tên bộ đề *</span>
               <input className={box} value={form.name} placeholder="VD: Tiếng Việt lớp 3 — Ôn tập tuần 5"
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
             </label>
 
-            <div className="edu-grid edu-grid-cols-2 edu-gap-2-5">
+            <div className="question-sets-panel__grid">
               <label><span className={label}>Môn</span>
                 <select className={box} value={form.subject} onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))}>
                   {subjects.map((k) => <option key={k} value={k}>{subjLabel(k)}</option>)}
@@ -326,57 +326,57 @@ export default function QuestionSetsPanel({ docs = [], subjects = [], showToast,
             </label>
 
             {/* Bộ chọn câu hỏi — lọc giống hệt trang Ngân hàng */}
-            <div className="edu-space-y-2">
-              <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
-                <span className={label + " edu-imp-mb-0"}>Câu hỏi trong bộ</span>
-                <span className="edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-gold-20 edu-text-7a5b12 edu-text-11px edu-font-semibold">Đã chọn {form.questionIds.length} câu</span>
-                <span className="edu-flex-1" />
-                <button onClick={() => setAiCtx('form')} className="edu-text-11px edu-font-semibold edu-text-teal edu-hover-underline edu-inline-flex edu-items-center edu-gap-1">
-                  <Sparkles className="edu-w-3 edu-h-3" /> Tạo bằng AI
+            <div className="question-sets-panel__block--3">
+              <div className="question-sets-panel__layout--6 admin-flex-row">
+                <span className={label + " question-sets-panel__text--7"}>Câu hỏi trong bộ</span>
+                <span className="question-sets-panel__badge--3 admin-bg-surface admin-accent-surface admin-pill">Đã chọn {form.questionIds.length} câu</span>
+                <span className="question-sets-panel__text--4 admin-flex-grow" />
+                <button onClick={() => setAiCtx('form')} className="question-sets-panel__button--6">
+                  <Sparkles className="question-sets-panel__sparkles--2" /> Tạo bằng AI
                 </button>
                 {form.questionIds.length > 0 && (
                   <button onClick={() => setForm((f) => ({ ...f, questionIds: [] }))}
-                    className="edu-text-11px edu-text-red-600 edu-hover-underline">Bỏ chọn tất cả</button>
+                    className="question-sets-panel__button--7">Bỏ chọn tất cả</button>
                 )}
               </div>
-              <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
-                <select value={pSubj} onChange={(e) => setPSubj(e.target.value)} className={`${box} edu-imp-w-auto`} aria-label="Lọc theo môn">
+              <div className="question-sets-panel__layout--6 admin-flex-row">
+                <select value={pSubj} onChange={(e) => setPSubj(e.target.value)} className={`${box} question-sets-panel__select`} aria-label="Lọc theo môn">
                   <option value="all">Tất cả môn</option>
                   {subjects.map((k) => <option key={k} value={k}>{subjLabel(k)}</option>)}
                 </select>
-                <select value={pGrade} onChange={(e) => setPGrade(Number(e.target.value))} className={`${box} edu-imp-w-auto`} aria-label="Lọc theo lớp">
+                <select value={pGrade} onChange={(e) => setPGrade(Number(e.target.value))} className={`${box} question-sets-panel__select`} aria-label="Lọc theo lớp">
                   <option value={0}>Mọi lớp</option>
                   {GRADES.map((g) => <option key={g} value={g}>Lớp {g}</option>)}
                 </select>
                 <input type="search" value={pSearch} placeholder="Tìm câu hỏi..." onChange={(e) => setPSearch(e.target.value)}
-                  className={`${box} edu-flex-1 edu-min-w-140px edu-imp-w-auto`} />
+                  className={`${box} question-sets-panel__field--2 admin-flex-grow`} />
                 <button onClick={pickAllFiltered} disabled={!pickRows.length}
-                  className={`${toolBtn} edu-imp-py-1-5 edu-imp-text-xs edu-bg-paper edu-border-ink-15 edu-hover-border-ink-35 edu-disabled-opacity-50`}>
+                  className={`${toolBtn} question-sets-panel__button--8 admin-paper-surface admin-bg-surface`}>
                   Chọn tất cả theo bộ lọc ({pickRows.length})
                 </button>
               </div>
-              <div className="edu-max-h-72 edu-overflow-y-auto edu-border edu-border-ink-10 edu-rounded-lg edu-divide-y edu-divide-ink-10">
+              <div className="question-sets-panel__panel">
                 {pickShown.map((d) => (
-                  <label key={d.id} className="edu-flex edu-items-start edu-gap-2-5 edu-px-3 edu-py-2 edu-hover-bg-ink-5 edu-cursor-pointer">
-                    <input type="checkbox" checked={picked.has(d.id)} onChange={() => togglePick(d.id)} className="edu-accent-teal edu-mt-0-5-f8e47d" />
-                    <span className="edu-flex-1 edu-min-w-0-179d12">
-                      <span className="edu-block edu-text-sm edu-text-ink edu-leading-snug">{d.content}</span>
-                      <span className="edu-block edu-text-11px edu-text-8a7c63">{subjLabel(subjKey(d))} · Lớp {d.grade || 1}</span>
+                  <label key={d.id} className="question-sets-panel__label--2 admin-flex-row">
+                    <input type="checkbox" checked={picked.has(d.id)} onChange={() => togglePick(d.id)} className="question-sets-panel__field--3" />
+                    <span className="question-sets-panel__text--8 admin-flex-grow admin-min-width-zero">
+                      <span className="question-sets-panel__text--9">{d.content}</span>
+                      <span className="question-sets-panel__text--10 admin-muted-text">{subjLabel(subjKey(d))} · Lớp {d.grade || 1}</span>
                     </span>
                   </label>
                 ))}
-                {!pickShown.length && <p className="edu-px-3 edu-py-3 edu-text-sm edu-text-8a7c63">Không có câu hỏi phù hợp bộ lọc.</p>}
+                {!pickShown.length && <p className="question-sets-panel__text--11 admin-muted-text">Không có câu hỏi phù hợp bộ lọc.</p>}
                 {pickRows.length > PICK_LIMIT && (
-                  <p className="edu-px-3 edu-py-2 edu-text-11px edu-text-8a7c63">Đang hiện {PICK_LIMIT}/{pickRows.length} câu — thu hẹp bộ lọc để xem phần còn lại (nút “Chọn tất cả” vẫn tính đủ {pickRows.length} câu).</p>
+                  <p className="question-sets-panel__text--12 admin-muted-text">Đang hiện {PICK_LIMIT}/{pickRows.length} câu — thu hẹp bộ lọc để xem phần còn lại (nút “Chọn tất cả” vẫn tính đủ {pickRows.length} câu).</p>
                 )}
               </div>
             </div>
 
-            {formErr && <p className="edu-text-sm edu-text-ticket">{formErr}</p>}
+            {formErr && <p className="question-sets-panel__text--13">{formErr}</p>}
 
-            <div className="edu-flex edu-justify-end edu-gap-2 edu-pt-1">
-              <GhostButton onClick={() => setEditing(null)} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">Hủy</GhostButton>
-              <PrimaryButton onClick={submit} disabled={saving || !form.name.trim()} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">
+            <div className="question-sets-panel__layout--7 admin-flex-row">
+              <GhostButton onClick={() => setEditing(null)} className="question-sets-panel__ghost-button">Hủy</GhostButton>
+              <PrimaryButton onClick={submit} disabled={saving || !form.name.trim()} className="question-sets-panel__primary-button">
                 {saving ? 'Đang lưu...' : editing === 'new' ? 'Tạo bộ đề' : 'Cập nhật bộ đề'}
               </PrimaryButton>
             </div>
@@ -386,35 +386,35 @@ export default function QuestionSetsPanel({ docs = [], subjects = [], showToast,
 
       {/* Xem câu trong bộ */}
       {viewSet && (
-        <Modal open onClose={() => setViewSet(null)} wide align="bottom" contentClassName="edu-max-w-2xl edu-imp-max-h-92vh">
-          <div className="edu-p-4 edu-sm-p-5 edu-space-y-3">
-            <h2 className="edu-font-display edu-text-lg edu-text-ink">{viewSet.name}</h2>
-            <p className="edu-text-xs edu-text-8a7c63">
+        <Modal open onClose={() => setViewSet(null)} wide align="bottom" contentClassName="question-sets-panel__modal">
+          <div className="question-sets-panel__block--4">
+            <h2 className="question-sets-panel__section-title">{viewSet.name}</h2>
+            <p className="question-sets-panel__text--6 admin-muted-text">
               {subjLabel(subjKey(viewSet))} · {viewSet.grade ? `Lớp ${viewSet.grade}` : 'Chưa phân lớp'} · {(viewSet.questions || []).length} câu
             </p>
-            <div className="edu-space-y-3 edu-max-h-60vh edu-overflow-y-auto edu-pr-1">
+            <div className="question-sets-panel__block--5">
               {(viewSet.questions || []).map((q, i) => (
-                <div key={q.id} className="note-card edu-p-3 edu-space-y-1-5">
-                  <p className="edu-text-sm edu-text-ink edu-leading-snug"><strong>Câu {i + 1}.</strong> {q.content}</p>
-                  <ol className="edu-space-y-0-5 edu-text-13px">
+                <div key={q.id} className="question-sets-panel__block--6 note-card">
+                  <p className="question-sets-panel__text--14"><strong>Câu {i + 1}.</strong> {q.content}</p>
+                  <ol className="question-sets-panel__list">
                     {(q.options || []).map((o, oi) => {
                       const ok = o.id === q.correctAnswer
                       return (
-                        <li key={o.id || oi} className={ok ? "edu-text-teal edu-font-medium" : "edu-text-ink-75"}>
-                          <span className="edu-inline-flex edu-items-center edu-gap-1">{LET[oi]}. {o.content}{ok ? <Check className="edu-w-3 edu-h-3" /> : ''}</span>
+                        <li key={o.id || oi} className={ok ? "question-sets-panel__list-item" : "question-sets-panel__list-item--2 admin-muted-text"}>
+                          <span className="question-sets-panel__text--15">{LET[oi]}. {o.content}{ok ? <Check className="question-sets-panel__check" /> : ''}</span>
                         </li>
                       )
                     })}
                   </ol>
-                  {q.explanation && <p className="edu-text-11px edu-text-8a7c63">{q.explanation}</p>}
+                  {q.explanation && <p className="question-sets-panel__text--16 admin-muted-text">{q.explanation}</p>}
                 </div>
               ))}
               {!(viewSet.questions || []).length && (
-                <p className="edu-text-sm edu-text-8a7c63">Bộ này đang trống — chưa có câu hỏi nào còn tồn tại trong ngân hàng.</p>
+                <p className="question-sets-panel__text--17 admin-muted-text">Bộ này đang trống — chưa có câu hỏi nào còn tồn tại trong ngân hàng.</p>
               )}
             </div>
-            <div className="edu-flex edu-justify-end">
-              <GhostButton onClick={() => setViewSet(null)} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">Đóng</GhostButton>
+            <div className="question-sets-panel__layout--8 admin-flex-row">
+              <GhostButton onClick={() => setViewSet(null)} className="question-sets-panel__ghost-button">Đóng</GhostButton>
             </div>
           </div>
         </Modal>
@@ -426,12 +426,12 @@ export default function QuestionSetsPanel({ docs = [], subjects = [], showToast,
         <AiGenerateQuestionsModal
           description={aiCtx === 'form' ? (
             <>
-              AI sinh câu hỏi trắc nghiệm, thêm vào <strong className="edu-text-ink">ngân hàng</strong> và
+              AI sinh câu hỏi trắc nghiệm, thêm vào <strong className="question-sets-panel__ai-generate-questions-modal">ngân hàng</strong> và
               chọn sẵn vào bộ đề đang {editing === 'new' ? 'tạo' : 'sửa'}. Bạn duyệt từng câu rồi mới thêm.
             </>
           ) : (
             <>
-              AI sinh câu hỏi trắc nghiệm rồi thêm vào <strong className="edu-text-ink">ngân hàng câu hỏi</strong> —
+              AI sinh câu hỏi trắc nghiệm rồi thêm vào <strong className="question-sets-panel__ai-generate-questions-modal">ngân hàng câu hỏi</strong> —
               có thể chọn thêm luôn vào một bộ đề bên dưới. Bạn duyệt từng câu rồi mới thêm.
             </>
           )}
@@ -466,7 +466,7 @@ export default function QuestionSetsPanel({ docs = [], subjects = [], showToast,
                 ))}
               </select>
               {aiTargetSetId === NEW_SET_VALUE && (
-                <div className="edu-mt-2-2c9310">
+                <div className="question-sets-panel__block--7">
                   <label className={label} htmlFor="ai-gen-new-set-name">Tên bộ đề mới *</label>
                   <input
                     id="ai-gen-new-set-name"
@@ -475,7 +475,7 @@ export default function QuestionSetsPanel({ docs = [], subjects = [], showToast,
                     className={box}
                     placeholder="VD: Phép trừ 2 chữ số lớp 3"
                   />
-                  <p className="edu-text-11px edu-text-8a7c63 edu-mt-1-cc2c9a">
+                  <p className="question-sets-panel__text--18 admin-muted-text">
                     Tên được gợi ý từ yêu cầu bạn đã nhập cho AI — sửa lại nếu muốn. Bộ mới lấy môn/lớp theo lựa chọn ở trên.
                   </p>
                 </div>

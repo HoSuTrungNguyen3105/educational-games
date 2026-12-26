@@ -9,9 +9,9 @@ import { useChildData } from "./useChildData.js";
 import { formatDateVN, formatNumberVN } from "../../../lib/formatVi.js";
 
 const GOAL_META = {
-  active: { label: "Đang thực hiện", cls: "edu-bg-blue-100 edu-text-blue-700" },
-  achieved: { label: "Đã đạt 🎉", cls: "edu-bg-emerald-100 edu-text-emerald-700" },
-  expired: { label: "Hết tuần", cls: "edu-bg-slate-100 edu-text-slate-500" },
+  active: { label: "Đang thực hiện", cls: "goals-section__cls admin-bg-surface admin-accent-surface" },
+  achieved: { label: "Đã đạt 🎉", cls: "goals-section__cls--2 admin-bg-surface admin-accent-surface" },
+  expired: { label: "Hết tuần", cls: "goals-section__cls--3 admin-bg-surface" },
 };
 
 const GOAL_METRIC_LABEL = {
@@ -84,18 +84,18 @@ export default function GoalsSection({ child, showToast }) {
     }
   }
   return (
-    <div className="edu-space-y-4 edu-max-w-3xl">
+    <div className="goals-section__block">
       <div>
-        <h1 className="edu-text-xl edu-font-bold edu-text-1e293b">Mục tiêu & thưởng của con</h1>
-        <p className="edu-text-sm edu-text-slate-500 edu-mt-0-5-f8e47d">
+        <h1 className="goals-section__title">Mục tiêu & thưởng của con</h1>
+        <p className="goals-section__text">
           Đặt mục tiêu chung hoặc riêng từng môn cho tuần này (thứ 2 đến chủ nhật);
           con đạt mục tiêu sẽ tự nhận xu thưởng. Mục tiêu điểm TB môn cần ít nhất 3 bài nộp trong tuần.
         </p>
       </div>
-      <form onSubmit={submit} className={`${cardCls} edu-p-5 edu-space-y-4`}>
-        <div className="edu-grid edu-sm-grid-cols-2 edu-lg-grid-cols-4 edu-gap-4">
+      <form onSubmit={submit} className={`${cardCls} goals-section__form`}>
+        <div className="goals-section__grid">
           <div>
-            <label className="edu-block edu-text-xs edu-font-bold edu-text-slate-500 edu-uppercase edu-tracking-wide edu-mb-1-5">Loại mục tiêu</label>
+            <label className="goals-section__label">Loại mục tiêu</label>
             <select value={form.metric} onChange={(e) => setForm({ ...form, metric: e.target.value })} className={inputCls}>
               <option value="assignments">Bài tập làm xong (chung)</option>
               <option value="games">Ván game đã chơi</option>
@@ -105,7 +105,7 @@ export default function GoalsSection({ child, showToast }) {
           </div>
           {isSubjectMetric && (
             <div>
-              <label className="edu-block edu-text-xs edu-font-bold edu-text-slate-500 edu-uppercase edu-tracking-wide edu-mb-1-5">Môn học</label>
+              <label className="goals-section__label">Môn học</label>
               <select value={form.subject} required onChange={(e) => setForm({ ...form, subject: e.target.value })} className={inputCls}>
                 {subjects.length === 0 && <option value="">Chưa có môn nào</option>}
                 {subjects.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -113,68 +113,68 @@ export default function GoalsSection({ child, showToast }) {
             </div>
           )}
           <div>
-            <label className="edu-block edu-text-xs edu-font-bold edu-text-slate-500 edu-uppercase edu-tracking-wide edu-mb-1-5">
+            <label className="goals-section__label">
               {form.metric === "subject_avg" ? "Điểm TB cần đạt" : "Số lượng cần đạt"}
             </label>
             <input type="number" min="1" max={form.metric === "subject_avg" ? 100 : 200} required value={form.target}
               onChange={(e) => setForm({ ...form, target: e.target.value })} className={inputCls} />
           </div>
           <div>
-            <label className="edu-block edu-text-xs edu-font-bold edu-text-slate-500 edu-uppercase edu-tracking-wide edu-mb-1-5">Thưởng (xu, tối đa 5.000)</label>
+            <label className="goals-section__label">Thưởng (xu, tối đa 5.000)</label>
             <input type="number" min="0" max="5000" step="10" required value={form.rewardCoins}
               onChange={(e) => setForm({ ...form, rewardCoins: e.target.value })} className={inputCls} />
           </div>
         </div>
-        {formError && <p className="edu-px-3 edu-py-2 edu-rounded-xl edu-bg-red-50 edu-border edu-border-red-200 edu-text-red-600 edu-text-xs edu-font-semibold">{formError}</p>}
-        <div className="edu-flex edu-gap-2">
+        {formError && <p className="goals-section__badge admin-border-danger admin-bg-surface admin-accent-surface">{formError}</p>}
+        <div className="goals-section__layout admin-flex-row">
           <button type="submit" disabled={busy} className={btnPrimary}>
-            <Target className="edu-w-4 edu-h-4" /> {busy ? "Đang lưu..." : editing ? "Lưu mục tiêu" : "Đặt mục tiêu tuần này"}
+            <Target className="goals-section__target" /> {busy ? "Đang lưu..." : editing ? "Lưu mục tiêu" : "Đặt mục tiêu tuần này"}
           </button>
           {editing && (
             <button type="button" onClick={() => setEditing(null)}
-              className="edu-rounded-xl edu-px-4 edu-py-2 edu-text-sm edu-font-semibold edu-text-slate-500 edu-hover-text-slate-800">
+              className="goals-section__button">
               Huỷ sửa
             </button>
           )}
         </div>
       </form>
       <SectionState loading={loading} error={error} onRetry={reload}>
-        <div className={`${cardCls} edu-p-5`}>
+        <div className={`${cardCls} goals-section__block--2`}>
           {!data?.length ? (
             <EmptyState title="Chưa có mục tiêu nào" subtitle="Đặt mục tiêu đầu tiên cho con ở form bên trên." />
           ) : (
-            <div className="edu-space-y-3">
+            <div className="goals-section__block--3">
               {data.map((g) => {
                 const pct = Math.min(100, Math.round(((g.progress || 0) / g.target) * 100));
                 const label = (GOAL_METRIC_LABEL[g.metric] || GOAL_METRIC_LABEL.assignments)(g);
                 return (
-                  <div key={g.id} className="edu-rounded-2xl edu-border edu-border-slate-100 edu-bg-slate-50 edu-p-4">
-                    <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
-                      <span className="edu-font-semibold edu-text-sm edu-text-1e293b">{label}</span>
+                  <div key={g.id} className="goals-section__panel admin-bg-surface">
+                    <div className="goals-section__layout--2 admin-flex-row">
+                      <span className="goals-section__text--2">{label}</span>
                       {g.subject && (
-                        <span className="edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-violet-100 edu-text-violet-700 edu-text-xs edu-font-bold">{g.subject}</span>
+                        <span className="goals-section__badge--2 admin-bg-surface admin-accent-surface admin-pill">{g.subject}</span>
                       )}
-                      <span className={`edu-px-2-5 edu-py-0-5 edu-rounded-full edu-text-xs edu-font-bold ${GOAL_META[g.status]?.cls}`}>
+                      <span className={`goals-section__text--3 admin-pill ${GOAL_META[g.status]?.cls}`}>
                         {GOAL_META[g.status]?.label || g.status}
                       </span>
-                      <span className="edu-text-xs edu-font-bold edu-text-amber-600">Thưởng {formatNumberVN(Number(g.rewardCoins || 0))} xu{g.rewardCoins > 5000 ? " · vượt trần, khi đạt chỉ phát 5.000 xu" : ""}</span>
-                      <span className="edu-ml-auto edu-flex edu-gap-1">
+                      <span className="goals-section__text--4">Thưởng {formatNumberVN(Number(g.rewardCoins || 0))} xu{g.rewardCoins > 5000 ? " · vượt trần, khi đạt chỉ phát 5.000 xu" : ""}</span>
+                      <span className="goals-section__text--5 admin-flex-row">
                         {g.status === "active" && (
                           <button onClick={() => startEdit(g)} aria-label="Sửa mục tiêu"
-                            className="edu-px-2-5 edu-py-1 edu-rounded-lg edu-text-xs edu-font-bold edu-text-slate-500 edu-hover-text-blue-600 edu-hover-bg-blue-50">
+                            className="goals-section__button--2">
                             Sửa
                           </button>
                         )}
                         <button onClick={() => remove(g)} aria-label="Xoá mục tiêu"
-                          className="edu-p-1-5 edu-rounded-lg edu-text-slate-400 edu-hover-text-red-600 edu-hover-bg-red-50">
-                          <Trash2 className="edu-w-4 edu-h-4" />
+                          className="goals-section__button--3">
+                          <Trash2 className="goals-section__trash2" />
                         </button>
                       </span>
                     </div>
-                    <div className="edu-h-2-5 edu-rounded-full edu-bg-slate-200 edu-mt-3 edu-overflow-hidden">
-                      <div className={`edu-h-full edu-rounded-full edu-transition-all ${g.status === "achieved" ? "edu-bg-emerald-500" : "edu-bg-3b82f6"}`} style={{ width: `${pct}%` }} />
+                    <div className="goals-section__panel--2 admin-bg-surface admin-pill">
+                      <div className={`goals-section__panel--3 admin-pill ${g.status === "achieved" ? "goals-section__panel--4 admin-bg-surface admin-accent-surface" : "goals-section__panel--5 admin-bg-surface"}`} style={{ width: `${pct}%` }} />
                     </div>
-                    <p className="edu-text-xs edu-text-slate-500 edu-mt-1-5">
+                    <p className="goals-section__text--6">
                       {g.metric === "subject_avg"
                         ? `Điểm TB hiện tại ${g.progress || 0}/${g.target}`
                         : `Đã đạt ${Math.min(g.progress || 0, g.target)}/${g.target}`}

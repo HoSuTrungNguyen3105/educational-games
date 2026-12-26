@@ -25,66 +25,66 @@ export default function AssignmentsSection({ child }) {
   return (
     <SectionState loading={loading} error={error} onRetry={reload}>
       {data && (
-        <div className="edu-space-y-4">
+        <div className="assignments-section__block">
           <div>
-            <h1 className="edu-text-xl edu-font-bold edu-text-1e293b">Bài tập đã giao cho {child.name}</h1>
-            <p className="edu-text-sm edu-text-64748b edu-mt-0-5-f8e47d">
+            <h1 className="assignments-section__title">Bài tập đã giao cho {child.name}</h1>
+            <p className="assignments-section__text">
               Bài cô giáo giao cho lớp{data.class?.name ? ` ${data.class.name}` : ""} và trạng thái nộp của con.
             </p>
           </div>
           {!data.class && data.assignments.length === 0 && (
             <EmptyState
-              icon={<ClipboardList className="edu-w-10 edu-h-10 edu-text-3b82f6" />}
+              icon={<ClipboardList className="assignments-section__empty-state" />}
               title={gradeForAgeCode(child.ageCode) ? `Con đang học Lớp ${gradeForAgeCode(child.ageCode)}, chưa xếp lớp học cụ thể` : "Con chưa vào lớp nào"}
               subtitle="Bài tập giao theo lớp học cụ thể sẽ hiện khi con được xếp lớp; bài giao riêng cho con vẫn hiện ở dưới."
             />
           )}
           {data.class && data.assignments.length === 0 && (
             <EmptyState
-              icon={<ClipboardList className="edu-w-10 edu-h-10 edu-text-3b82f6" />}
+              icon={<ClipboardList className="assignments-section__empty-state" />}
               title="Chưa có bài tập nào được giao"
               subtitle="Khi cô giáo giao bài cho lớp, bài sẽ hiện tại đây kèm hạn nộp."
             />
           )}
           {rows.length > 0 && (
-            <div className="edu-flex edu-flex-wrap edu-gap-2" role="tablist" aria-label="Lọc bài tập">
+            <div className="assignments-section__layout admin-flex-row" role="tablist" aria-label="Lọc bài tập">
               {[["all","Tất cả"],["todo","Chưa nộp"],["overdue","Quá hạn"],["done","Đã nộp"]].map(([id,label]) => (
                 <button key={id} onClick={() => setFilter(id)} aria-pressed={filter===id}
-                  className={`edu-px-3-5 edu-py-2 edu-rounded-full edu-text-xs edu-font-bold edu-border ${filter===id ? "edu-bg-3b82f6 edu-text-white edu-border-3b82f6" : "edu-bg-white edu-text-1e293b edu-border-slate-200"}`}>
+                  className={`assignments-section__button admin-pill ${filter===id ? "assignments-section__button--2 admin-white-text admin-bg-surface" : "assignments-section__button--3 admin-bg-surface"}`}>
                   {label} ({counts[id]})
                 </button>
               ))}
             </div>
           )}
-          {rows.length > 0 && visible.length === 0 && <p className="edu-text-sm edu-text-64748b">Không có bài tập nào ở mục này.</p>}
-          <div className="edu-space-y-2-5">
+          {rows.length > 0 && visible.length === 0 && <p className="assignments-section__text--2">Không có bài tập nào ở mục này.</p>}
+          <div className="assignments-section__block--2">
             {visible.map((a) => {
               const sub = a.submission;
               const chip = sub
-                ? { label: `Đã nộp · ${sub.score ?? "—"} điểm`, cls: "edu-bg-emerald-100 edu-text-emerald-700" }
+                ? { label: `Đã nộp · ${sub.score ?? "—"} điểm`, cls: "assignments-section__cls admin-bg-surface admin-accent-surface" }
                 : a.overdue
-                  ? { label: "Quá hạn, chưa nộp", cls: "edu-bg-red-100 edu-text-red-700" }
+                  ? { label: "Quá hạn, chưa nộp", cls: "assignments-section__cls--2 admin-bg-surface admin-accent-surface" }
                   : a.status === "CLOSED"
-                    ? { label: "Đã đóng, chưa nộp", cls: "edu-bg-slate-100 edu-text-slate-600" }
-                    : { label: "Chưa nộp", cls: "edu-bg-amber-100 edu-text-amber-700" };
+                    ? { label: "Đã đóng, chưa nộp", cls: "assignments-section__cls--3 admin-bg-surface" }
+                    : { label: "Chưa nộp", cls: "assignments-section__cls--4 admin-bg-surface admin-accent-surface" };
               return (
-                <div key={a.id} className={`${cardCls} edu-p-4 edu-flex edu-flex-wrap edu-items-center edu-gap-3`}>
-                  <div className="edu-flex-1 edu-min-w-220px">
-                    <p className="edu-font-bold edu-text-15px edu-text-1e293b edu-leading-snug">
+                <div key={a.id} className={`${cardCls} assignments-section__layout--2 admin-flex-row`}>
+                  <div className="assignments-section__block--3 admin-flex-grow">
+                    <p className="assignments-section__text--3">
                       {a.title}
-                      {a.isExam && <span className="edu-ml-2 edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-violet-100 edu-text-violet-700 edu-text-10px edu-font-bold edu-uppercase">Bài kiểm tra</span>}
+                      {a.isExam && <span className="assignments-section__badge admin-bg-surface admin-accent-surface admin-pill">Bài kiểm tra</span>}
                     </p>
-                    <p className="edu-text-xs edu-text-64748b edu-mt-0-5-f8e47d">
+                    <p className="assignments-section__text--4">
                       {a.subject ? `${a.subject} · ` : ""}{a.questionCount} câu
                       {a.deadline ? ` · Hạn nộp ${fmtDateTime(a.deadline)}` : " · Không có hạn nộp"}
                       {sub ? ` · Nộp lúc ${fmtDateTime(sub.submittedAt)} · Đúng ${sub.correctCount}/${sub.totalQuestions} câu${sub.attempts > 1 ? ` · ${sub.attempts} lượt nộp` : ""}` : ""}
                     </p>
                   </div>
-                  <span className={`edu-px-3 edu-py-1-5 edu-rounded-full edu-text-xs edu-font-bold edu-shrink-0 ${chip.cls}`}>{chip.label}</span>
+                  <span className={`assignments-section__text--5 admin-pill ${chip.cls}`}>{chip.label}</span>
                   {sub && (
                     <button
                       onClick={() => setDetailFor(a)}
-                      className="edu-px-3-5 edu-py-2 edu-rounded-full edu-text-xs edu-font-bold edu-bg-3b82f6 edu-text-white edu-shrink-0 edu-hover-bg-2563eb edu-active-scale-95 edu-transition"
+                      className="assignments-section__button--4 admin-white-text admin-bg-surface admin-pill"
                     >
                       Xem bài làm
                     </button>

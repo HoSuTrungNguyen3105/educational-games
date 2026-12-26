@@ -29,8 +29,8 @@ const FILTERS = [
   { value: "active", label: "Đang hoạt động" },
   { value: "suspended", label: "Đang khoá" },
 ];
-const inputCls = "edu-w-full edu-rounded-xl edu-border edu-border-ink-10 edu-bg-white edu-px-3 edu-py-2-5 edu-text-sm edu-text-ink edu-outline-none edu-focus-border-teal";
-const labelCls = "edu-block edu-text-xs edu-font-bold edu-text-ink-55 edu-mb-1";
+const inputCls = "parent__field admin-bg-surface";
+const labelCls = "parent__label admin-muted-text";
 
 function childClassLabel(child) {
   const grade = gradeForAgeCode(child?.ageCode);
@@ -197,106 +197,106 @@ export default function ParentManagement({ showToast }) {
   if (error && !data) return <ErrorState title="Không tải được phụ huynh" subtitle={error} onRetry={load} />;
 
   return (
-    <div className="edu-space-y-4">
+    <div className="parent__block">
       <ManagementHeader
         title="Quản lý phụ huynh"
         subtitle="Quản trị xem tất cả phụ huynh và con đã liên kết. Phụ huynh chỉ xem đúng con đang liên kết với mình."
       >
-        <GhostButton onClick={load} disabled={loading}><RefreshCw className="edu-h-4 edu-w-4" /> Làm mới</GhostButton>
-        <PrimaryButton onClick={() => setCreateOpen(true)}><Plus className="edu-h-4 edu-w-4" /> Thêm phụ huynh</PrimaryButton>
+        <GhostButton onClick={load} disabled={loading}><RefreshCw className="parent__refresh-cw" /> Làm mới</GhostButton>
+        <PrimaryButton onClick={() => setCreateOpen(true)}><Plus className="parent__plus" /> Thêm phụ huynh</PrimaryButton>
       </ManagementHeader>
 
-      <div className="edu-grid edu-grid-cols-2 edu-gap-3 edu-lg-grid-cols-4">
+      <div className="parent__grid">
         {[
           ["Tổng phụ huynh", summary.parents ?? items.length],
           ["Đã liên kết con", summary.linkedParents ?? 0],
           ["Liên kết đang hoạt động", summary.activeLinks ?? 0],
           ["Liên kết tạm dừng", summary.pausedLinks ?? 0],
         ].map(([label, value]) => (
-          <div key={label} className="note-card edu-p-4">
-            <p className="edu-text-2xl edu-font-extrabold edu-text-ink">{value}</p>
-            <p className="edu-mt-1-cc2c9a edu-text-xs edu-font-bold edu-text-ink-50">{label}</p>
+          <div key={label} className="parent__block--2 note-card">
+            <p className="parent__text">{value}</p>
+            <p className="parent__text--2 admin-muted-text">{label}</p>
           </div>
         ))}
       </div>
 
-      <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
-        <label className="edu-relative edu-min-w-220px edu-flex-1 edu-sm-max-w-sm">
-          <Search className="edu-pointer-events-none edu-absolute edu-left-3 edu-top-1-2 edu-h-4 edu-w-4 edu-translate-y-1-2 edu-text-ink-35" />
+      <div className="parent__layout admin-flex-row">
+        <label className="parent__label--2 admin-flex-grow admin-relative">
+          <Search className="parent__search admin-muted-text" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Tìm phụ huynh, SĐT, con, lớp..."
-            className={`${inputCls} edu-pl-9`}
+            className={`${inputCls} parent__field--2`}
           />
         </label>
-        <div className="edu-flex edu-flex-wrap edu-gap-1-5">
+        <div className="parent__layout--2 admin-flex-row">
           {FILTERS.map((f) => (
             <button
               key={f.value}
               type="button"
               onClick={() => setStatus(f.value)}
-              className={`edu-rounded-full edu-px-3 edu-py-2 edu-text-xs edu-font-extrabold ${status === f.value ? "edu-bg-teal edu-text-white" : "edu-bg-white edu-text-ink-65 edu-border edu-border-ink-10"}`}
+              className={`parent__button admin-pill ${status === f.value ? "parent__button--2 admin-white-text admin-bg-surface admin-accent-surface" : "parent__button--3 admin-muted-text admin-bg-surface"}`}
             >
               {f.label}
             </button>
           ))}
         </div>
-        {loading && <span className="edu-text-xs edu-font-bold edu-text-ink-45">Đang tải...</span>}
+        {loading && <span className="parent__text--3 admin-muted-text">Đang tải...</span>}
       </div>
 
-      {error && <p className="edu-rounded-xl edu-bg-red-50 edu-px-3 edu-py-2 edu-text-sm edu-font-semibold edu-text-red-600">{error}</p>}
+      {error && <p className="parent__badge admin-bg-surface admin-accent-surface">{error}</p>}
 
       {items.length === 0 ? (
         <EmptyState
-          icon={<Users className="edu-h-10 edu-w-10 edu-text-teal" />}
+          icon={<Users className="parent__empty-state" />}
           title="Không có phụ huynh phù hợp"
           subtitle="Thử đổi từ khoá hoặc bộ lọc, hoặc thêm tài khoản phụ huynh mới."
         />
       ) : (
-        <div className="edu-grid edu-gap-3 edu-xl-grid-cols-2">
+        <div className="parent__grid--2">
           {items.map((parent) => (
-            <article key={parent.id} className="note-card edu-min-w-0-179d12 edu-p-4 edu-sm-p-5">
-              <div className="edu-flex edu-flex-wrap edu-items-start edu-gap-3">
-                <span className="edu-grid edu-h-11 edu-w-11 edu-shrink-0 edu-place-items-center edu-rounded-full edu-bg-violet-100 edu-font-extrabold edu-text-violet-700">
+            <article key={parent.id} className="parent__card admin-min-width-zero note-card">
+              <div className="parent__layout--3 admin-flex-row">
+                <span className="parent__badge--2 admin-bg-surface admin-accent-surface admin-pill">
                   {(parent.fullName || parent.name || "?").charAt(0).toUpperCase()}
                 </span>
-                <div className="edu-min-w-0-179d12 edu-flex-1">
-                  <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
-                    <h2 className="edu-font-extrabold edu-text-ink">{parent.fullName || parent.name}</h2>
-                    <span className={`edu-rounded-full edu-px-2 edu-py-0-5 edu-text-11px edu-font-extrabold ${parent.status === "suspended" ? "edu-bg-rose-100 edu-text-rose-700" : "edu-bg-emerald-100 edu-text-emerald-700"}`}>
+                <div className="parent__block--3 admin-flex-grow admin-min-width-zero">
+                  <div className="parent__layout admin-flex-row">
+                    <h2 className="parent__section-title">{parent.fullName || parent.name}</h2>
+                    <span className={`parent__text--4 admin-pill ${parent.status === "suspended" ? "parent__text--5 admin-bg-surface admin-accent-surface" : "parent__text--6 admin-bg-surface admin-accent-surface"}`}>
                       {parent.status === "suspended" ? "Đang khoá" : "Đang hoạt động"}
                     </span>
                   </div>
-                  <p className="edu-mt-0-5-f8e47d edu-text-xs edu-font-semibold edu-text-ink-50">@{parent.username} · {parent.childrenCount || 0} con liên kết</p>
-                  <div className="edu-mt-2-2c9310 edu-flex edu-flex-wrap edu-gap-x-4 edu-gap-y-1 edu-text-xs edu-text-ink-65">
-                    <span className="edu-inline-flex edu-items-center edu-gap-1"><Phone className="edu-h-3-5 edu-w-3-5" />{parent.phone || "Chưa có SĐT"}</span>
-                    <span className="edu-inline-flex edu-min-w-0-179d12 edu-items-center edu-gap-1"><Mail className="edu-h-3-5 edu-w-3-5 edu-shrink-0" /><span className="edu-truncate">{parent.email || "Chưa có email"}</span></span>
+                  <p className="parent__text--7 admin-muted-text">@{parent.username} · {parent.childrenCount || 0} con liên kết</p>
+                  <div className="parent__layout--4 admin-muted-text admin-flex-row">
+                    <span className="parent__text--8"><Phone className="parent__phone" />{parent.phone || "Chưa có SĐT"}</span>
+                    <span className="parent__text--9 admin-min-width-zero"><Mail className="parent__mail" /><span className="parent__text--10">{parent.email || "Chưa có email"}</span></span>
                   </div>
                 </div>
-                <div className="edu-flex edu-shrink-0 edu-flex-wrap edu-gap-1-5">
-                  <GhostButton onClick={() => openEdit(parent)}><Pencil className="edu-h-4 edu-w-4" /> Sửa</GhostButton>
-                  <GhostButton onClick={() => openLink(parent)}><Link2 className="edu-h-4 edu-w-4" /> Liên kết con</GhostButton>
+                <div className="parent__layout--5 admin-flex-row">
+                  <GhostButton onClick={() => openEdit(parent)}><Pencil className="parent__pencil" /> Sửa</GhostButton>
+                  <GhostButton onClick={() => openLink(parent)}><Link2 className="parent__link2" /> Liên kết con</GhostButton>
                 </div>
               </div>
 
-              <div className="edu-mt-4 edu-space-y-2">
+              <div className="parent__block--4">
                 {(parent.children || []).length === 0 ? (
-                  <p className="edu-rounded-xl edu-bg-amber-50 edu-px-3 edu-py-2-5 edu-text-sm edu-font-semibold edu-text-amber-800">Chưa liên kết với học sinh nào.</p>
+                  <p className="parent__badge--3 admin-bg-surface admin-accent-surface">Chưa liên kết với học sinh nào.</p>
                 ) : parent.children.map((child) => (
-                  <div key={`${parent.id}-${child.id}`} className="edu-rounded-2xl edu-border edu-border-ink-10 edu-bg-white edu-p-3">
-                    <div className="edu-flex edu-flex-wrap edu-items-start edu-gap-2">
-                      <UserRound className="edu-mt-0-5-f8e47d edu-h-4 edu-w-4 edu-shrink-0 edu-text-teal" />
-                      <div className="edu-min-w-0-179d12 edu-flex-1">
-                        <p className="edu-font-bold edu-text-ink">{child.fullName || child.name} <span className="edu-text-xs edu-font-semibold edu-text-ink-45">@{child.username}</span></p>
-                        <p className="edu-text-xs edu-text-ink-55">{childClassLabel(child)} · Liên kết {fmtDate(child.linkedAt)}</p>
+                  <div key={`${parent.id}-${child.id}`} className="parent__panel admin-bg-surface">
+                    <div className="parent__layout--6 admin-flex-row">
+                      <UserRound className="parent__user-round" />
+                      <div className="parent__block--3 admin-flex-grow admin-min-width-zero">
+                        <p className="parent__text--11">{child.fullName || child.name} <span className="parent__text--12 admin-muted-text">@{child.username}</span></p>
+                        <p className="parent__text--13 admin-muted-text">{childClassLabel(child)} · Liên kết {fmtDate(child.linkedAt)}</p>
                       </div>
-                      <span className={`edu-rounded-full edu-px-2 edu-py-0-5 edu-text-11px edu-font-extrabold ${child.linkStatus === "paused" ? "edu-bg-amber-100 edu-text-amber-800" : "edu-bg-emerald-100 edu-text-emerald-700"}`}>
+                      <span className={`parent__text--4 admin-pill ${child.linkStatus === "paused" ? "parent__text--14 admin-bg-surface admin-accent-surface" : "parent__text--6 admin-bg-surface admin-accent-surface"}`}>
                         {child.linkStatus === "paused" ? "Tạm dừng" : "Đang liên kết"}
                       </span>
                     </div>
-                    <div className="edu-mt-3 edu-flex edu-flex-wrap edu-items-center edu-gap-2">
-                      <label className="edu-text-xs edu-font-bold edu-text-ink-55">Quan hệ</label>
+                    <div className="parent__layout--7 admin-flex-row">
+                      <label className="parent__label--3 admin-muted-text">Quan hệ</label>
                       <select
                         value={child.relationship || "guardian"}
                         disabled={busyKey === `rel-${parent.id}-${child.id}`}
@@ -305,7 +305,7 @@ export default function ParentManagement({ showToast }) {
                           () => parentApi.adminUpdateLink(parent.id, child.id, { relationship: e.target.value }),
                           "Đã cập nhật quan hệ",
                         )}
-                        className="edu-rounded-lg edu-border edu-border-ink-10 edu-bg-white edu-px-2 edu-py-1-5 edu-text-xs edu-font-bold"
+                        className="parent__select admin-bg-surface"
                       >
                         {RELATIONSHIPS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
                       </select>
@@ -317,29 +317,29 @@ export default function ParentManagement({ showToast }) {
                           () => parentApi.adminUpdateLink(parent.id, child.id, { status: child.linkStatus === "paused" ? "active" : "paused" }),
                           child.linkStatus === "paused" ? "Đã kích hoạt liên kết" : "Đã tạm dừng liên kết",
                         )}
-                        className="edu-inline-flex edu-items-center edu-gap-1 edu-rounded-lg edu-border edu-border-ink-10 edu-px-2-5 edu-py-1-5 edu-text-xs edu-font-extrabold edu-text-ink-70 edu-disabled-opacity-50"
+                        className="parent__button--4 admin-muted-text"
                       >
-                        {child.linkStatus === "paused" ? <Unlock className="edu-h-3-5 edu-w-3-5" /> : <Ban className="edu-h-3-5 edu-w-3-5" />}
+                        {child.linkStatus === "paused" ? <Unlock className="parent__unlock" /> : <Ban className="parent__ban" />}
                         {child.linkStatus === "paused" ? "Kích hoạt" : "Tạm dừng"}
                       </button>
                       <button
                         type="button"
                         disabled={!!busyKey}
                         onClick={() => unlink(parent, child)}
-                        className="edu-inline-flex edu-items-center edu-gap-1 edu-rounded-lg edu-border edu-border-red-200 edu-px-2-5 edu-py-1-5 edu-text-xs edu-font-extrabold edu-text-red-600 edu-disabled-opacity-50"
+                        className="parent__button--5 admin-border-danger"
                       >
-                        <Trash2 className="edu-h-3-5 edu-w-3-5" /> Gỡ liên kết
+                        <Trash2 className="parent__trash2" /> Gỡ liên kết
                       </button>
-                      <span className="edu-text-11px edu-font-semibold edu-text-ink-40">{relationshipLabel(child.relationship)}</span>
+                      <span className="parent__text--15 admin-muted-text">{relationshipLabel(child.relationship)}</span>
                     </div>
                   </div>
                 ))}
               </div>
 
               {(parent.history || []).length > 0 && (
-                <details className="edu-mt-3 edu-rounded-xl edu-bg-slate-50 edu-px-3 edu-py-2">
-                  <summary className="edu-cursor-pointer edu-text-xs edu-font-extrabold edu-text-ink-60">Lịch sử liên kết gần nhất</summary>
-                  <ul className="edu-mt-2-2c9310 edu-space-y-1 edu-text-xs edu-text-ink-60">
+                <details className="parent__panel--2 admin-bg-surface">
+                  <summary className="parent__text--16 admin-muted-text">Lịch sử liên kết gần nhất</summary>
+                  <ul className="parent__list admin-muted-text">
                     {parent.history.map((h) => (
                       <li key={h.id}>{fmtDate(h.at)} · {h.action === "link" ? "Liên kết" : h.action === "unlink" ? "Gỡ liên kết" : "Cập nhật"} {h.studentName || ""} · {relationshipLabel(h.relationship)} · {h.status === "paused" ? "Tạm dừng" : "Đang liên kết"}</li>
                     ))}
@@ -353,12 +353,12 @@ export default function ParentManagement({ showToast }) {
 
       {editParent && (
         <Modal onClose={() => setEditParent(null)}>
-          <form onSubmit={saveEdit} className="edu-space-y-3">
-            <h2 className="edu-text-lg edu-font-extrabold edu-text-ink">Sửa phụ huynh</h2>
+          <form onSubmit={saveEdit} className="parent__form">
+            <h2 className="parent__section-title--2">Sửa phụ huynh</h2>
             <div><label className={labelCls}>Tên đăng nhập ({USERNAME_HINT})</label><input required autoCapitalize="none" spellCheck={false} value={editForm.username} onChange={(e) => setEditForm({ ...editForm, username: e.target.value })} className={inputCls} /></div>
             <div><label className={labelCls}>Tên hiển thị</label><input required value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} className={inputCls} /></div>
             <div><label className={labelCls}>Họ tên đầy đủ</label><input value={editForm.fullName} onChange={(e) => setEditForm({ ...editForm, fullName: e.target.value })} className={inputCls} /></div>
-            <div className="edu-grid edu-gap-3 edu-sm-grid-cols-2">
+            <div className="parent__grid--3">
               <div><label className={labelCls}>Số điện thoại / Zalo</label><input value={editForm.phone} onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })} className={inputCls} /></div>
               <div><label className={labelCls}>Email</label><input type="email" value={editForm.email} onChange={(e) => setEditForm({ ...editForm, email: e.target.value })} className={inputCls} /></div>
             </div>
@@ -369,9 +369,9 @@ export default function ParentManagement({ showToast }) {
                 <option value="suspended">Khoá tài khoản</option>
               </select>
             </div>
-            <div className="edu-flex edu-justify-end edu-gap-2 edu-pt-1">
+            <div className="parent__layout--8 admin-flex-row">
               <GhostButton type="button" onClick={() => setEditParent(null)}>Huỷ</GhostButton>
-              <PrimaryButton type="submit" disabled={!!busyKey}><Check className="edu-h-4 edu-w-4" /> Lưu</PrimaryButton>
+              <PrimaryButton type="submit" disabled={!!busyKey}><Check className="parent__check" /> Lưu</PrimaryButton>
             </div>
           </form>
         </Modal>
@@ -379,9 +379,9 @@ export default function ParentManagement({ showToast }) {
 
       {createOpen && (
         <Modal onClose={() => setCreateOpen(false)}>
-          <form onSubmit={createParent} className="edu-space-y-3">
-            <h2 className="edu-text-lg edu-font-extrabold edu-text-ink">Thêm tài khoản phụ huynh</h2>
-            <div className="edu-grid edu-gap-3 edu-sm-grid-cols-2">
+          <form onSubmit={createParent} className="parent__form">
+            <h2 className="parent__section-title--2">Thêm tài khoản phụ huynh</h2>
+            <div className="parent__grid--3">
               <div><label className={labelCls}>Tên đăng nhập ({USERNAME_HINT})</label><input required autoCapitalize="none" spellCheck={false} value={createForm.username} onChange={(e) => setCreateForm({ ...createForm, username: e.target.value })} className={inputCls} /></div>
               <div><label className={labelCls}>Mật khẩu (≥10 ký tự, chữ + số)</label><input required type="password" value={createForm.password} onChange={(e) => setCreateForm({ ...createForm, password: e.target.value })} className={inputCls} /></div>
               <div><label className={labelCls}>Tên hiển thị</label><input required value={createForm.name} onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })} className={inputCls} /></div>
@@ -389,9 +389,9 @@ export default function ParentManagement({ showToast }) {
               <div><label className={labelCls}>Số điện thoại / Zalo</label><input value={createForm.phone} onChange={(e) => setCreateForm({ ...createForm, phone: e.target.value })} className={inputCls} /></div>
               <div><label className={labelCls}>Email</label><input type="email" value={createForm.email} onChange={(e) => setCreateForm({ ...createForm, email: e.target.value })} className={inputCls} /></div>
             </div>
-            <div className="edu-flex edu-justify-end edu-gap-2 edu-pt-1">
+            <div className="parent__layout--8 admin-flex-row">
               <GhostButton type="button" onClick={() => setCreateOpen(false)}>Huỷ</GhostButton>
-              <PrimaryButton type="submit" disabled={!!busyKey}><Plus className="edu-h-4 edu-w-4" /> Tạo phụ huynh</PrimaryButton>
+              <PrimaryButton type="submit" disabled={!!busyKey}><Plus className="parent__plus" /> Tạo phụ huynh</PrimaryButton>
             </div>
           </form>
         </Modal>
@@ -399,27 +399,27 @@ export default function ParentManagement({ showToast }) {
 
       {linkParent && (
         <Modal onClose={() => setLinkParent(null)} wide>
-          <form onSubmit={saveLink} className="edu-space-y-3">
-            <h2 className="edu-text-lg edu-font-extrabold edu-text-ink">Liên kết con cho {linkParent.fullName || linkParent.name}</h2>
+          <form onSubmit={saveLink} className="parent__form">
+            <h2 className="parent__section-title--2">Liên kết con cho {linkParent.fullName || linkParent.name}</h2>
             <div>
               <label className={labelCls}>Tìm học sinh theo tên, tên đăng nhập hoặc mã học sinh</label>
               <input value={studentQuery} onChange={(e) => setStudentQuery(e.target.value)} placeholder="Nhập tên học sinh..." className={inputCls} autoFocus />
             </div>
-            <div className="edu-max-h-72 edu-space-y-1-5 edu-overflow-y-auto edu-pr-1">
-              {studentsLoading ? <p className="edu-py-4 edu-text-center edu-text-sm edu-font-bold edu-text-ink-45">Đang tìm học sinh...</p>
-                : students.length === 0 ? <p className="edu-py-4 edu-text-center edu-text-sm edu-text-ink-45">Chưa có học sinh phù hợp.</p>
+            <div className="parent__block--5">
+              {studentsLoading ? <p className="parent__text--17 admin-muted-text">Đang tìm học sinh...</p>
+                : students.length === 0 ? <p className="parent__text--18 admin-muted-text">Chưa có học sinh phù hợp.</p>
                   : students.map((student) => (
                     <button
                       key={student.id}
                       type="button"
                       onClick={() => setSelectedStudent(student)}
-                      className={`edu-flex edu-w-full edu-items-center edu-gap-3 edu-rounded-xl edu-border edu-px-3 edu-py-2-5 edu-text-left ${selectedStudent?.id === student.id ? "edu-border-teal edu-bg-teal-10" : "edu-border-ink-10 edu-bg-white"}`}
+                      className={`parent__button--6 admin-flex-row ${selectedStudent?.id === student.id ? "parent__button--7 admin-bg-surface admin-accent-surface" : "parent__button--8 admin-bg-surface"}`}
                     >
-                      <span className="edu-min-w-0-179d12 edu-flex-1">
-                        <span className="edu-block edu-truncate edu-font-bold edu-text-ink">{student.fullName || student.name}</span>
-                        <span className="edu-block edu-text-xs edu-text-ink-50">@{student.username} · {childClassLabel(student)}</span>
+                      <span className="parent__text--19 admin-flex-grow admin-min-width-zero">
+                        <span className="parent__text--20">{student.fullName || student.name}</span>
+                        <span className="parent__text--21 admin-muted-text">@{student.username} · {childClassLabel(student)}</span>
                       </span>
-                      {selectedStudent?.id === student.id && <Check className="edu-h-4 edu-w-4 edu-text-teal" />}
+                      {selectedStudent?.id === student.id && <Check className="parent__check--2" />}
                     </button>
                   ))}
             </div>
@@ -429,9 +429,9 @@ export default function ParentManagement({ showToast }) {
                 {RELATIONSHIPS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
               </select>
             </div>
-            <div className="edu-flex edu-justify-end edu-gap-2 edu-pt-1">
+            <div className="parent__layout--8 admin-flex-row">
               <GhostButton type="button" onClick={() => setLinkParent(null)}>Huỷ</GhostButton>
-              <PrimaryButton type="submit" disabled={!selectedStudent || !!busyKey}><Link2 className="edu-h-4 edu-w-4" /> Liên kết</PrimaryButton>
+              <PrimaryButton type="submit" disabled={!selectedStudent || !!busyKey}><Link2 className="parent__link2" /> Liên kết</PrimaryButton>
             </div>
           </form>
         </Modal>

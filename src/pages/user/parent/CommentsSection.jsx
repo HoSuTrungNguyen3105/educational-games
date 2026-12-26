@@ -8,18 +8,18 @@ import { formatDateTimeVN } from "../../../lib/formatVi.js";
 export default function CommentsSection({ child }) {
   const { data, loading, error, reload } = useChildData(child.id, (id) => parentApi.childComments(id));
   return (
-    <div className="edu-space-y-4 edu-max-w-3xl">
-      <h1 className="edu-text-xl edu-font-bold edu-text-1e293b">Nhận xét của giáo viên</h1>
+    <div className="comments-section__block">
+      <h1 className="comments-section__title">Nhận xét của giáo viên</h1>
       <SectionState loading={loading} error={error} onRetry={reload}>
-        <div className={`${cardCls} edu-p-5`}>
+        <div className={`${cardCls} comments-section__block--2`}>
           {!data?.length ? (
             <EmptyState title="Chưa có nhận xét nào" subtitle="Nhận xét định kỳ của giáo viên về con sẽ hiện ở đây." />
           ) : (
-            <div className="edu-space-y-3">
+            <div className="comments-section__block--3">
               {data.map((c) => (
-                <div key={c.id} className="edu-rounded-2xl edu-border edu-border-slate-100 edu-bg-slate-50 edu-p-4">
-                  <p className="edu-text-sm edu-text-1e293b edu-whitespace-pre-wrap">{c.content}</p>
-                  <p className="edu-text-xs edu-text-slate-400 edu-mt-2-2c9310">
+                <div key={c.id} className="comments-section__panel admin-bg-surface">
+                  <p className="comments-section__text">{c.content}</p>
+                  <p className="comments-section__text--2">
                     {c.teacherName || "Giáo viên"} · {formatDateTimeVN(c.createdAt)}
                   </p>
                 </div>

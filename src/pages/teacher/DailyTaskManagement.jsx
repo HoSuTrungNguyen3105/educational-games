@@ -34,7 +34,7 @@ const scopeLabel = (task) => TASK_SCOPES.find((s) => s.value === task.scope)?.la
 const emptyForm = { code: "", name: "", description: "", type: "GAME_PLAYED", target: 1, rewardCoin: 10, rewardXp: 0, scope: "DAILY", gameId: null, isActive: true, sortOrder: 0 };
 
 export default function DailyTaskManagement({ showToast }) {
-  const cellCls = "edu-py-2-5 edu-px-3 edu-text-sm edu-font-mono edu-text-ink";
+  const cellCls = "daily-task__cell";
 
   return (
     <CrudManagementPage
@@ -48,7 +48,7 @@ export default function DailyTaskManagement({ showToast }) {
       hideCreateInTable
       actions="text"
       actionsHeader="Thao tác"
-      rowClassName="edu-border-t edu-border-ink-5 edu-hover-bg-ink-0-02 edu-transition"
+      rowClassName="daily-task__crud-management-page"
       emptyForm={emptyForm}
       headerActions={({ openCreate }) => (
         <PrimaryButton onClick={openCreate}>+ Tạo nhiệm vụ</PrimaryButton>
@@ -67,20 +67,20 @@ export default function DailyTaskManagement({ showToast }) {
             { label: "Nhiệm vụ", value: stats?.totalTasks ?? (error ? "—" : "..."), icon: <ClipboardList /> },
           ]} />
           {(stats?.rewardWarnings || []).length > 0 && (
-            <div className="edu-p-4 edu-rounded-xl edu-bg-red-50 edu-border edu-border-red-200 edu-flex edu-items-start edu-gap-3">
-              <TriangleAlert className="edu-w-6 edu-h-6 edu-text-red-500 edu-shrink-0" />
-              <div className="edu-text-sm edu-font-semibold edu-text-red-800">
+            <div className="daily-task__crud-management-page--2 admin-border-danger admin-flex-row admin-bg-surface admin-accent-surface">
+              <TriangleAlert className="daily-task__crud-management-page--3" />
+              <div className="daily-task__crud-management-page--4">
                 <p>Có cấu hình thưởng bất thường vượt trần an toàn. Hệ thống không tự xoá/sửa dữ liệu cũ; học sinh chưa nhận được thưởng của nhiệm vụ này cho tới khi admin chỉnh lại.</p>
-                <ul className="edu-mt-1-cc2c9a edu-list-disc edu-pl-5 edu-font-normal">
+                <ul className="daily-task__crud-management-page--5">
                   {stats.rewardWarnings.slice(0, 8).map((w, i) => <li key={`${w.taskId}-${i}`}>{w.name || w.code}: {w.message}</li>)}
                 </ul>
               </div>
             </div>
           )}
           {stats && !error && (stats.totalTasks ?? 0) === 0 && (
-            <div className="edu-p-4 edu-rounded-xl edu-bg-amber-50 edu-border edu-border-amber-200 edu-flex edu-items-start edu-gap-3">
-              <TriangleAlert className="edu-w-6 edu-h-6 edu-text-amber-500 edu-shrink-0" />
-              <p className="edu-font-body edu-font-semibold edu-text-amber-800">Chưa có nhiệm vụ nào trong hệ thống — bấm “+ Tạo nhiệm vụ” để tạo nhiệm vụ đầu tiên.</p>
+            <div className="daily-task__crud-management-page--6 admin-flex-row admin-bg-surface admin-accent-surface">
+              <TriangleAlert className="daily-task__crud-management-page--7" />
+              <p className="daily-task__crud-management-page--8">Chưa có nhiệm vụ nào trong hệ thống — bấm “+ Tạo nhiệm vụ” để tạo nhiệm vụ đầu tiên.</p>
             </div>
           )}
         </>
@@ -142,13 +142,13 @@ export default function DailyTaskManagement({ showToast }) {
       columns={[
         {
           header: "Nhiệm vụ",
-          className: "edu-py-2-5 edu-px-3 edu-text-sm edu-font-body edu-text-ink",
+          className: "daily-task__crud-management-page--9",
           cell: (task) => (
-            <div className="edu-flex edu-items-center edu-gap-2">
-              <TaskIcon code={task.code} type={task.type} className="edu-w-5 edu-h-5 edu-shrink-0 edu-text-ink-55" />
+            <div className="daily-task__crud-management-page--10 admin-flex-row">
+              <TaskIcon code={task.code} type={task.type} className="daily-task__crud-management-page--11 admin-muted-text" />
               <div>
-                <p className="edu-font-semibold">{task.name}</p>
-                <p className="edu-text-10px edu-text-8a7c63">{task.description || task.code}</p>
+                <p className="daily-task__crud-management-page--12">{task.name}</p>
+                <p className="daily-task__crud-management-page--13 admin-muted-text">{task.description || task.code}</p>
               </div>
             </div>
           ),
@@ -158,16 +158,16 @@ export default function DailyTaskManagement({ showToast }) {
         { header: "Mục tiêu", className: cellCls, cell: (task) => task.target },
         {
           header: "Thưởng",
-          className: "edu-py-2-5 edu-px-3 edu-text-sm edu-font-mono edu-font-bold edu-text-gold",
+          className: "daily-task__crud-management-page--14",
           cell: (task) => (
-            <span className="edu-inline-flex edu-flex-wrap edu-items-center edu-gap-1">+{formatNumberVN(Number(task.rewardCoin || 0))} <Coins className="edu-w-3-5 edu-h-3-5" />{(task.rewardWarnings || []).length > 0 && <span className="edu-rounded-full edu-bg-red-100 edu-px-2 edu-py-0-5 edu-text-10px edu-font-extrabold edu-text-red-700">Vượt trần</span>}</span>
+            <span className="daily-task__crud-management-page--15">+{formatNumberVN(Number(task.rewardCoin || 0))} <Coins className="daily-task__crud-management-page--16" />{(task.rewardWarnings || []).length > 0 && <span className="daily-task__crud-management-page--17 admin-bg-surface admin-accent-surface admin-pill">Vượt trần</span>}</span>
           ),
         },
         { header: "Hoàn thành", className: cellCls, cell: (task) => task.completedCount ?? 0 },
-        { header: "Đã nhận", className: "edu-py-2-5 edu-px-3 edu-text-sm edu-font-mono edu-text-teal", cell: (task) => task.claimedCount ?? 0 },
+        { header: "Đã nhận", className: "daily-task__crud-management-page--18", cell: (task) => task.claimedCount ?? 0 },
       ]}
       card={{
-        media: (task) => <TaskIcon code={task.code} type={task.type} className="edu-w-8 edu-h-8 edu-shrink-0 edu-text-ink-55" />,
+        media: (task) => <TaskIcon code={task.code} type={task.type} className="daily-task__crud-management-page--19 admin-muted-text" />,
         title: (task) => task.name,
         badge: (task) => task.isActive !== false
           ? { label: "Đang hoạt động", tone: "mint" }
@@ -176,11 +176,11 @@ export default function DailyTaskManagement({ showToast }) {
         description: (task) => task.description || undefined,
         meta: (task) => `Thứ tự: ${task.sortOrder ?? 0}`,
         extra: (task, _idx, { sel }) => (
-          <div className="edu-text-xs edu-text-646970 edu-space-y-0-5">
+          <div className="daily-task__crud-management-page--20">
             <p>{typeLabel(task)} · {scopeLabel(task)} · Mục tiêu {task.target} · +{formatNumberVN(Number(task.rewardCoin || 0))} xu{task.rewardXp ? ` · +${task.rewardXp} XP` : ""}</p>
-            {(task.rewardWarnings || []).map((w) => <p key={w} className="edu-font-bold edu-text-red-600">⚠ {w}</p>)}
+            {(task.rewardWarnings || []).map((w) => <p key={w} className="daily-task__crud-management-page--21">⚠ {w}</p>)}
             <p>Hoàn thành {task.completedCount ?? 0} · Đã nhận {task.claimedCount ?? 0}</p>
-            <div className="edu-pt-1">
+            <div className="daily-task__crud-management-page--22">
               <Checkbox checked={sel.isSelected(task.id)} onChange={() => sel.toggle(task.id)} label="Chọn để xóa" />
             </div>
           </div>
@@ -188,62 +188,62 @@ export default function DailyTaskManagement({ showToast }) {
       }}
       renderForm={({ form, setField, editingId, saving, submit, closeModal }) => (
         <Modal onClose={() => !saving && closeModal()}>
-          <div className="edu-space-y-4">
-            <h3 className="edu-font-display edu-text-xl edu-text-ink">{editingId ? "Sửa nhiệm vụ" : "Tạo nhiệm vụ mới"}</h3>
-            <div className="edu-grid edu-grid-cols-2 edu-gap-3">
+          <div className="daily-task__crud-management-page--23">
+            <h3 className="daily-task__crud-management-page--24">{editingId ? "Sửa nhiệm vụ" : "Tạo nhiệm vụ mới"}</h3>
+            <div className="daily-task__crud-management-page--25">
               <div>
-                <label className="edu-text-xs edu-font-mono edu-text-8a7c63 edu-uppercase edu-block edu-mb-1">Mã nhiệm vụ *</label>
+                <label className="daily-task__crud-management-page--26 admin-muted-text">Mã nhiệm vụ *</label>
                 <input value={form.code} onChange={(e) => setField("code", e.target.value.toUpperCase())}
                   placeholder="VD: PLAY_5" disabled={!!editingId}
-                  className="edu-w-full edu-px-4 edu-py-2-5 edu-rounded-xl edu-border edu-border-ink-15 edu-bg-paper edu-text-ink edu-text-sm edu-font-mono edu-focus-outline-none edu-focus-border-ticket edu-disabled-opacity-50" />
+                  className="daily-task__crud-management-page--27 admin-paper-surface admin-bg-surface" />
               </div>
               <div>
-                <label className="edu-text-xs edu-font-mono edu-text-8a7c63 edu-uppercase edu-block edu-mb-1">Tên nhiệm vụ *</label>
+                <label className="daily-task__crud-management-page--26 admin-muted-text">Tên nhiệm vụ *</label>
                 <input value={form.name} onChange={(e) => setField("name", e.target.value)}
                   placeholder="VD: Chơi 5 trận game"
-                  className="edu-w-full edu-px-4 edu-py-2-5 edu-rounded-xl edu-border edu-border-ink-15 edu-bg-paper edu-text-ink edu-text-sm edu-font-body edu-focus-outline-none edu-focus-border-ticket" />
+                  className="daily-task__crud-management-page--28 admin-paper-surface admin-bg-surface" />
               </div>
             </div>
             <div>
-              <label className="edu-text-xs edu-font-mono edu-text-8a7c63 edu-uppercase edu-block edu-mb-1">Mô tả</label>
+              <label className="daily-task__crud-management-page--26 admin-muted-text">Mô tả</label>
               <input value={form.description} onChange={(e) => setField("description", e.target.value)}
                 placeholder="Mô tả ngắn"
-                className="edu-w-full edu-px-4 edu-py-2-5 edu-rounded-xl edu-border edu-border-ink-15 edu-bg-paper edu-text-ink edu-text-sm edu-font-body edu-focus-outline-none edu-focus-border-ticket" />
+                className="daily-task__crud-management-page--28 admin-paper-surface admin-bg-surface" />
             </div>
-            <div className="edu-grid edu-grid-cols-3 edu-gap-3">
+            <div className="daily-task__crud-management-page--29">
               <div>
-                <label className="edu-text-xs edu-font-mono edu-text-8a7c63 edu-uppercase edu-block edu-mb-1">Loại *</label>
+                <label className="daily-task__crud-management-page--26 admin-muted-text">Loại *</label>
                 <select value={form.type} onChange={(e) => setField("type", e.target.value)}
-                  className="edu-w-full edu-px-4 edu-py-2-5 edu-rounded-xl edu-border edu-border-ink-15 edu-bg-paper edu-text-ink edu-text-sm edu-font-body edu-focus-outline-none edu-focus-border-ticket">
+                  className="daily-task__crud-management-page--28 admin-paper-surface admin-bg-surface">
                   {TASK_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
                 </select>
               </div>
               <div>
-                <label className="edu-text-xs edu-font-mono edu-text-8a7c63 edu-uppercase edu-block edu-mb-1">Phạm vi *</label>
+                <label className="daily-task__crud-management-page--26 admin-muted-text">Phạm vi *</label>
                 <select value={form.scope} onChange={(e) => setField("scope", e.target.value)}
-                  className="edu-w-full edu-px-4 edu-py-2-5 edu-rounded-xl edu-border edu-border-ink-15 edu-bg-paper edu-text-ink edu-text-sm edu-font-body edu-focus-outline-none edu-focus-border-ticket">
+                  className="daily-task__crud-management-page--28 admin-paper-surface admin-bg-surface">
                   {TASK_SCOPES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                 </select>
               </div>
               <div>
-                <label className="edu-text-xs edu-font-mono edu-text-8a7c63 edu-uppercase edu-block edu-mb-1">Mục tiêu * (tối đa 10.000)</label>
+                <label className="daily-task__crud-management-page--26 admin-muted-text">Mục tiêu * (tối đa 10.000)</label>
                 <input type="number" min="1" max="10000" step="1" value={form.target} onChange={(e) => setField("target", Number(e.target.value))}
-                  className="edu-w-full edu-px-4 edu-py-2-5 edu-rounded-xl edu-border edu-border-ink-15 edu-bg-paper edu-text-ink edu-text-sm edu-font-body edu-focus-outline-none edu-focus-border-ticket" />
+                  className="daily-task__crud-management-page--28 admin-paper-surface admin-bg-surface" />
               </div>
             </div>
-            <div className="edu-grid edu-grid-cols-2 edu-gap-3">
+            <div className="daily-task__crud-management-page--25">
               <div>
-                <label className="edu-text-xs edu-font-mono edu-text-8a7c63 edu-uppercase edu-block edu-mb-1">Thưởng xu (tối đa 1.000)</label>
+                <label className="daily-task__crud-management-page--26 admin-muted-text">Thưởng xu (tối đa 1.000)</label>
                 <input type="number" min="0" max="1000" step="1" value={form.rewardCoin} onChange={(e) => setField("rewardCoin", Number(e.target.value))}
-                  className="edu-w-full edu-px-4 edu-py-2-5 edu-rounded-xl edu-border edu-border-ink-15 edu-bg-paper edu-text-ink edu-text-sm edu-font-body edu-focus-outline-none edu-focus-border-ticket" />
+                  className="daily-task__crud-management-page--28 admin-paper-surface admin-bg-surface" />
               </div>
               <div>
-                <label className="edu-text-xs edu-font-mono edu-text-8a7c63 edu-uppercase edu-block edu-mb-1">Thưởng XP (tối đa 1.000)</label>
+                <label className="daily-task__crud-management-page--26 admin-muted-text">Thưởng XP (tối đa 1.000)</label>
                 <input type="number" min="0" max="1000" step="1" value={form.rewardXp} onChange={(e) => setField("rewardXp", Number(e.target.value))}
-                  className="edu-w-full edu-px-4 edu-py-2-5 edu-rounded-xl edu-border edu-border-ink-15 edu-bg-paper edu-text-ink edu-text-sm edu-font-body edu-focus-outline-none edu-focus-border-ticket" />
+                  className="daily-task__crud-management-page--28 admin-paper-surface admin-bg-surface" />
               </div>
             </div>
-            <div className="edu-flex edu-flex-wrap edu-justify-end edu-gap-3 edu-pt-2">
+            <div className="daily-task__crud-management-page--30 admin-flex-row">
               <GhostButton onClick={closeModal} disabled={saving}>Hủy</GhostButton>
               <PrimaryButton onClick={submit} disabled={saving}>{saving ? "Đang lưu..." : editingId ? "Lưu thay đổi" : "Tạo mới"}</PrimaryButton>
             </div>

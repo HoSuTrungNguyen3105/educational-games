@@ -30,9 +30,9 @@ function randomEmail(name) {
 }
 
 const rolePillCls = (role) =>
-  role === "admin" ? "edu-bg-pink-15 edu-text-pink edu-border-pink-30"
-    : role === "teacher" ? "edu-bg-ticket-15 edu-text-ticket edu-border-ticket-30"
-      : "edu-bg-teal-15 edu-text-teal edu-border-teal-30";
+  role === "admin" ? "user__role-pill admin-bg-surface admin-accent-surface"
+    : role === "teacher" ? "user__role-pill--2 admin-border-ticket admin-bg-surface admin-accent-surface"
+      : "user__role-pill--3 admin-bg-surface admin-accent-surface";
 
 // Chip lọc vai trò (Nguyên giao 21/12/2026: lọc hs/gv/ph; thêm Quản trị
 // cho đủ nhóm vì trang có cả tài khoản admin). Lọc ở server qua ?role=
@@ -451,17 +451,17 @@ export default function UserManagement({ user, showToast }) {
     <div>
       <ManagementHeader subtitle="Quản lý tài khoản" title="Người dùng">
         {canImport && (
-          <GhostButton className="edu-inline-flex edu-items-center edu-gap-2 edu-imp-px-4 edu-imp-py-2-5 edu-text-sm" onClick={() => { setImportOpen(true); setImportResult(null); setImportRows(null); setImportError(""); }}>
-            <Upload className="edu-w-4 edu-h-4" /> Nhập CSV
+          <GhostButton className="user__ghost-button" onClick={() => { setImportOpen(true); setImportResult(null); setImportRows(null); setImportError(""); }}>
+            <Upload className="user__upload" /> Nhập CSV
           </GhostButton>
         )}
-        <GhostButton className="edu-inline-flex edu-items-center edu-gap-2 edu-imp-px-4 edu-imp-py-2-5 edu-text-sm" onClick={exportCsv} disabled={exporting}>
-          <Download className="edu-w-4 edu-h-4" /> {exporting ? "Đang xuất…" : "Xuất CSV"}
+        <GhostButton className="user__ghost-button" onClick={exportCsv} disabled={exporting}>
+          <Download className="user__download" /> {exporting ? "Đang xuất…" : "Xuất CSV"}
         </GhostButton>
       </ManagementHeader>
 
       {canBulk && (
-        <div className="edu-mb-4">
+        <div className="user__block">
           <BulkDeleteBar count={sel.count} itemLabel="tài khoản" deleting={bulkDeleting}
             onDeleteSelected={doBulkRemove} onClear={sel.clear}
             actions={canBulk ? [
@@ -472,19 +472,19 @@ export default function UserManagement({ user, showToast }) {
         </div>
       )}
 
-      <div className="edu-flex edu-items-center edu-gap-1-5 edu-sm-gap-2 edu-flex-wrap edu-mb-4" role="tablist" aria-label="Lọc theo vai trò" aria-busy={loading}>
+      <div className="user__layout admin-flex-row" role="tablist" aria-label="Lọc theo vai trò" aria-busy={loading}>
         {ROLE_FILTERS.map((f) => {
           const active = roleFilter === f.key;
           const count = roleCounts?.[f.key];
           return (
             <button key={f.key} type="button" role="tab" aria-selected={active}
               onClick={() => pickRoleFilter(f.key)}
-              className={`edu-inline-flex edu-items-center edu-gap-1-5 edu-rounded-full edu-border edu-px-3-5 edu-py-1-5 edu-text-sm edu-font-semibold edu-transition ${active
-                ? "edu-bg-teal edu-text-white edu-border-teal edu-shadow-sm"
-                : "edu-bg-white-70 edu-text-ink-70 edu-border-ink-15 edu-hover-border-teal-50 edu-hover-text-teal"}`}>
+              className={`user__button admin-pill ${active
+                ? "user__button--2 admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface"
+                : "user__button--3 admin-muted-text admin-bg-surface"}`}>
               {f.label}
               {typeof count === "number" && (
-                <span className={`edu-text-11px edu-font-bold edu-px-1-5 edu-py-0-5 edu-rounded-full ${active ? "edu-bg-white-25 edu-text-white" : "edu-bg-ink-5 edu-text-ink-50"}`}>{count}</span>
+                <span className={`user__text admin-pill ${active ? "user__text--2 admin-white-text admin-bg-surface" : "user__text--3 admin-muted-text admin-bg-surface admin-accent-surface"}`}>{count}</span>
               )}
             </button>
           );
@@ -522,7 +522,7 @@ export default function UserManagement({ user, showToast }) {
               mono={u.username}
               description={[u.phone, u.email].filter(Boolean).join(" · ") || undefined}
               media={(
-                <div className="edu-w-9 edu-h-9 edu-rounded-full edu-bg-ink-10 edu-text-ink edu-flex edu-items-center edu-justify-center edu-font-display edu-text-sm edu-shrink-0">
+                <div className="user__management-table admin-flex-row admin-bg-surface admin-accent-surface admin-pill">
                   {(u.name || u.username || "?").charAt(0).toUpperCase()}
                 </div>
               )}
@@ -536,49 +536,49 @@ export default function UserManagement({ user, showToast }) {
           );
         }}
         renderRow={(u) => (
-          <tr key={u.id} className="edu-border-b edu-border-ink-5 edu-last-border-0">
+          <tr key={u.id} className="user__management-table--2">
             {canBulk && (
-              <td className="edu-px-5 edu-py-3">
+              <td className="user__management-table--3">
                 <Checkbox checked={sel.isSelected(u.id)} onChange={() => sel.toggle(u.id)} />
               </td>
             )}
-            <td className="edu-px-5 edu-py-3 edu-font-body edu-text-ink">{u.fullName || u.name}
-              {u.phone && <span className="edu-block edu-text-xs edu-text-8a7c63">{u.phone}</span>}
-              {u.suspendedAt && <span className="edu-ml-2 edu-text-10px edu-font-bold edu-uppercase edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-red-50 edu-text-red-600 edu-border edu-border-red-200">Đã khoá</span>}
+            <td className="user__management-table--4">{u.fullName || u.name}
+              {u.phone && <span className="user__management-table--5 admin-muted-text">{u.phone}</span>}
+              {u.suspendedAt && <span className="user__management-table--6 admin-border-danger admin-bg-surface admin-accent-surface admin-pill">Đã khoá</span>}
             </td>
-            <td className="edu-px-5 edu-py-3">
+            <td className="user__management-table--3">
               {u.generatedPassword ? (
                 <code
-                  className="edu-inline-block edu-rounded-lg edu-bg-amber-50 edu-border edu-border-amber-200 edu-px-2 edu-py-1 edu-text-xs edu-font-mono edu-text-amber-800"
+                  className="user__management-table--7 admin-bg-surface admin-accent-surface"
                   title="Mật khẩu ngẫu nhiên được tạo tự động khi đăng ký"
                 >
                   {u.generatedPassword}
                 </code>
               ) : (
-                <span className="edu-text-8a7c63 edu-text-xs">—</span>
+                <span className="user__management-table--8 admin-muted-text">—</span>
               )}
             </td>
-            <td className="edu-px-5 edu-py-3 edu-font-mono edu-text-8a7c63">{u.username}</td>
-            <td className="edu-px-5 edu-py-3 edu-font-mono edu-text-8a7c63 edu-text-sm">{u.email || "—"}</td>
-            <td className="edu-px-5 edu-py-3 edu-text-sm">
+            <td className="user__management-table--9 admin-muted-text">{u.username}</td>
+            <td className="user__management-table--10 admin-muted-text">{u.email || "—"}</td>
+            <td className="user__management-table--11">
               {u.className ? (
-                <span className="edu-inline-flex edu-items-center edu-gap-1 edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-blue-50 edu-text-blue-700 edu-border edu-border-blue-200 edu-text-11px edu-font-semibold">
+                <span className="user__management-table--12 admin-bg-surface admin-accent-surface admin-pill">
                   {u.className}
-                  {u.classCode && <span className="edu-font-mono edu-opacity-60">({u.classCode})</span>}
+                  {u.classCode && <span className="user__management-table--13">({u.classCode})</span>}
                 </span>
               ) : (
-                <span className="edu-text-8a7c63 edu-text-xs">—</span>
+                <span className="user__management-table--8 admin-muted-text">—</span>
               )}
             </td>
-            <td className="edu-px-5 edu-py-3">
-              <span className={`edu-text-11px edu-font-mono edu-uppercase edu-px-2-5 edu-py-1 edu-rounded-full edu-border ${rolePillCls(u.role)}`}>
+            <td className="user__management-table--3">
+              <span className={`user__management-table--14 admin-pill ${rolePillCls(u.role)}`}>
                 {getRoleLabel(u.role)}
               </span>
             </td>
-            <td className="edu-px-5 edu-py-3 edu-font-mono edu-text-8a7c63 edu-text-xs">
+            <td className="user__management-table--15 admin-muted-text">
               {u.createdAt ? formatDateVN(u.createdAt) : "—"}
             </td>
-            <td className="edu-px-5 edu-py-3 edu-text-right">
+            <td className="user__management-table--16">
               {u.username !== (user && user.username) && (
                 <RowActions variant="icon" actions={[
                   ...(isAdmin && u.id !== "user-001" ? [{ label: "Chỉnh sửa", icon: <Pencil />, onClick: () => openEdit(u), tone: "muted" }] : []),
@@ -597,8 +597,8 @@ export default function UserManagement({ user, showToast }) {
         onSubmit={submit} onClose={closeModal} error={error} saving={saving} savingLabel="Đang tạo..."
         extraButtons={
           <button type="button" onClick={handleRandomFill}
-            className="edu-inline-flex edu-items-center edu-gap-1-5 edu-px-3 edu-py-1-5 edu-rounded-xl edu-border edu-border-ink-10 edu-text-xs edu-font-mono edu-text-8a7c63 edu-hover-bg-ink-5 edu-transition edu-mr-2">
-            <Dices className="edu-w-3-5 edu-h-3-5" /> Ngẫu nhiên
+            className="user__form-modal admin-muted-text">
+            <Dices className="user__form-modal--2" /> Ngẫu nhiên
           </button>
         } />
 
@@ -610,29 +610,29 @@ export default function UserManagement({ user, showToast }) {
 
       {resetTarget && (
         <Modal onClose={closeReset}>
-          <div className="note-card edu-p-6 edu-w-full edu-max-w-sm edu-mx-auto anim-pop edu-bg-paper2">
-            <h3 className="edu-font-display edu-text-lg edu-text-ink edu-mb-1">Đổi mật khẩu</h3>
-            <p className="edu-text-sm edu-text-8a7c63 edu-mb-4">
-              Đặt lại mật khẩu cho <span className="edu-font-semibold edu-text-ink">{resetTarget.name}</span> ({resetTarget.username})
+          <div className="user__panel admin-panel-surface admin-bg-surface note-card anim-pop">
+            <h3 className="user__subsection-title">Đổi mật khẩu</h3>
+            <p className="user__text--4 admin-muted-text">
+              Đặt lại mật khẩu cho <span className="user__text--5">{resetTarget.name}</span> ({resetTarget.username})
             </p>
-            <label className="edu-block edu-text-sm edu-font-semibold edu-text-ink edu-mb-1">Mật khẩu mới</label>
+            <label className="user__label">Mật khẩu mới</label>
             <input
               type="password"
               value={resetPwd}
               onChange={(e) => { setResetPwd(e.target.value); setResetError(""); }}
               onKeyDown={(e) => { if (e.key === "Enter") doReset(); }}
               placeholder="Mật khẩu mới (học sinh ≥6; người lớn ≥10, chữ + số)"
-              className="edu-w-full note-card edu-px-4 edu-py-2-5 edu-border-ink-10 edu-focus-border-ticket edu-rounded-2xl edu-text-sm edu-font-mono edu-outline-none"
+              className="user__field note-card"
               autoFocus
             />
-            {resetError && <p className="edu-text-xs edu-text-red-500 edu-mt-2-2c9310">{resetError}</p>}
-            <div className="edu-flex edu-gap-3 edu-mt-5">
+            {resetError && <p className="user__text--6">{resetError}</p>}
+            <div className="user__layout--2 admin-flex-row">
               <button onClick={closeReset}
-                className="edu-flex-1 edu-px-4 edu-py-2-5 edu-rounded-2xl edu-border edu-border-ink-10 edu-text-sm edu-text-8a7c63 edu-hover-bg-ink-5 edu-transition">
+                className="user__button--4 admin-muted-text admin-flex-grow">
                 Hủy
               </button>
               <button onClick={doReset} disabled={resetSaving}
-                className="edu-flex-1 edu-px-4 edu-py-2-5 edu-rounded-2xl edu-bg-gradient-to-r edu-from-purple-500 edu-to-violet-500 edu-text-white edu-text-sm edu-font-semibold edu-shadow edu-hover-shadow-md edu-transition edu-disabled-opacity-50">
+                className="user__button--5 admin-gradient-surface admin-flat-shadow admin-flex-grow admin-white-text admin-bg-surface">
                 {resetSaving ? "Đang lưu..." : "Đổi mật khẩu"}
               </button>
             </div>
@@ -642,29 +642,29 @@ export default function UserManagement({ user, showToast }) {
 
       {roleTarget && (
         <Modal onClose={closeRoleChange}>
-          <div className="note-card edu-max-w-sm edu-mx-auto anim-pop edu-bg-paper2" style={{ border: "none" }}>
-            <h3 className="edu-font-display edu-text-lg edu-text-ink edu-mb-1">Đổi vai trò</h3>
-            <p className="edu-text-sm edu-text-8a7c63 edu-mb-4">
-              Thay đổi vai trò cho <span className="edu-font-semibold edu-text-ink">{roleTarget.name}</span> ({roleTarget.username})
+          <div className="user__panel--2 admin-panel-surface admin-bg-surface note-card anim-pop" style={{ border: "none" }}>
+            <h3 className="user__subsection-title">Đổi vai trò</h3>
+            <p className="user__text--4 admin-muted-text">
+              Thay đổi vai trò cho <span className="user__text--5">{roleTarget.name}</span> ({roleTarget.username})
             </p>
-            <label className="edu-block edu-text-sm edu-font-semibold edu-text-ink edu-mb-1">Vai trò mới</label>
+            <label className="user__label">Vai trò mới</label>
             <select
               value={roleTarget.newRole}
               onChange={(e) => { setRoleTarget(r => ({ ...r, newRole: e.target.value })); setRoleError(""); }}
-              className="edu-w-full note-card edu-px-4 edu-py-2-5 edu-border-ink-10 edu-focus-border-ticket edu-rounded-2xl edu-text-sm edu-font-mono edu-outline-none"
+              className="user__select note-card"
             >
               {ROLE_OPTIONS.map(o => (
                 <option key={o.value} value={o.value}>{o.label}</option>
               ))}
             </select>
-            {roleError && <p className="edu-text-xs edu-text-red-500 edu-mt-2-2c9310">{roleError}</p>}
-            <div className="edu-flex edu-gap-3 edu-mt-5">
+            {roleError && <p className="user__text--6">{roleError}</p>}
+            <div className="user__layout--2 admin-flex-row">
               <button onClick={closeRoleChange}
-                className="edu-flex-1 edu-px-4 edu-py-2-5 edu-rounded-2xl edu-border edu-border-ink-10 edu-text-sm edu-text-8a7c63 edu-hover-bg-ink-5 edu-transition">
+                className="user__button--4 admin-muted-text admin-flex-grow">
                 Hủy
               </button>
               <button onClick={doRoleChange} disabled={roleSaving || roleTarget.newRole === roleTarget.role}
-                className="edu-flex-1 edu-px-4 edu-py-2-5 edu-rounded-2xl edu-bg-gradient-to-r edu-from-purple-500 edu-to-violet-500 edu-text-white edu-text-sm edu-font-semibold edu-shadow edu-hover-shadow-md edu-transition edu-disabled-opacity-50">
+                className="user__button--5 admin-gradient-surface admin-flat-shadow admin-flex-grow admin-white-text admin-bg-surface">
                 {roleSaving ? "Đang lưu..." : "Lưu vai trò"}
               </button>
             </div>
@@ -674,65 +674,65 @@ export default function UserManagement({ user, showToast }) {
 
       {editTarget && (
         <Modal onClose={closeEdit}>
-          <div className="note-card edu-p-6 edu-w-full edu-max-w-sm edu-mx-auto anim-pop edu-bg-paper2">
-            <h3 className="edu-font-display edu-text-lg edu-text-ink edu-mb-1">Chỉnh sửa thông tin</h3>
-            <p className="edu-text-sm edu-text-8a7c63 edu-mb-4">
-              Cập nhật cho <span className="edu-font-semibold edu-text-ink">{editTarget.username}</span>
+          <div className="user__panel admin-panel-surface admin-bg-surface note-card anim-pop">
+            <h3 className="user__subsection-title">Chỉnh sửa thông tin</h3>
+            <p className="user__text--4 admin-muted-text">
+              Cập nhật cho <span className="user__text--5">{editTarget.username}</span>
             </p>
-            <div className="edu-space-y-3">
+            <div className="user__block--2">
               <div>
-                <label className="edu-block edu-text-sm edu-font-semibold edu-text-ink edu-mb-1">Tên đăng nhập ({USERNAME_HINT})</label>
+                <label className="user__label">Tên đăng nhập ({USERNAME_HINT})</label>
                 <input
                   type="text"
                   value={editForm.username}
                   onChange={(e) => { setEditForm(f => ({ ...f, username: e.target.value })); setEditError(""); }}
-                  className="edu-w-full note-card edu-px-4 edu-py-2-5 edu-border-ink-10 edu-focus-border-ticket edu-rounded-2xl edu-text-sm edu-font-mono edu-outline-none"
+                  className="user__field note-card"
                   autoComplete="username"
                   autoCapitalize="none"
                   spellCheck={false}
                 />
               </div>
               <div>
-                <label className="edu-block edu-text-sm edu-font-semibold edu-text-ink edu-mb-1">Tên hiển thị</label>
+                <label className="user__label">Tên hiển thị</label>
                 <input
                   type="text"
                   value={editForm.name}
                   onChange={(e) => { setEditForm(f => ({ ...f, name: e.target.value })); setEditError(""); }}
-                  className="edu-w-full note-card edu-px-4 edu-py-2-5 edu-border-ink-10 edu-focus-border-ticket edu-rounded-2xl edu-text-sm edu-font-mono edu-outline-none"
+                  className="user__field note-card"
                   autoFocus
                 />
               </div>
               <div>
-                <label className="edu-block edu-text-sm edu-font-semibold edu-text-ink edu-mb-1">Họ tên đầy đủ</label>
-                <input type="text" value={editForm.fullName} onChange={(e) => { setEditForm(f => ({ ...f, fullName: e.target.value })); setEditError(""); }} className="edu-w-full note-card edu-px-4 edu-py-2-5 edu-border-ink-10 edu-focus-border-ticket edu-rounded-2xl edu-text-sm edu-font-mono edu-outline-none" autoComplete="name" />
+                <label className="user__label">Họ tên đầy đủ</label>
+                <input type="text" value={editForm.fullName} onChange={(e) => { setEditForm(f => ({ ...f, fullName: e.target.value })); setEditError(""); }} className="user__field note-card" autoComplete="name" />
               </div>
               <div>
-                <label className="edu-block edu-text-sm edu-font-semibold edu-text-ink edu-mb-1">Số điện thoại / Zalo</label>
-                <input type="tel" value={editForm.phone} onChange={(e) => { setEditForm(f => ({ ...f, phone: e.target.value })); setEditError(""); }} className="edu-w-full note-card edu-px-4 edu-py-2-5 edu-border-ink-10 edu-focus-border-ticket edu-rounded-2xl edu-text-sm edu-font-mono edu-outline-none" autoComplete="tel" placeholder="0901234567" />
+                <label className="user__label">Số điện thoại / Zalo</label>
+                <input type="tel" value={editForm.phone} onChange={(e) => { setEditForm(f => ({ ...f, phone: e.target.value })); setEditError(""); }} className="user__field note-card" autoComplete="tel" placeholder="0901234567" />
               </div>
               <div>
-                <label className="edu-block edu-text-sm edu-font-semibold edu-text-ink edu-mb-1">Email</label>
+                <label className="user__label">Email</label>
                 <input
                   type="email"
                   value={editForm.email}
                   onChange={(e) => { setEditForm(f => ({ ...f, email: e.target.value })); setEditError(""); }}
-                  className="edu-w-full note-card edu-px-4 edu-py-2-5 edu-border-ink-10 edu-focus-border-ticket edu-rounded-2xl edu-text-sm edu-font-mono edu-outline-none"
+                  className="user__field note-card"
                 />
               </div>
             </div>
-            {editError && <p className="edu-text-xs edu-text-red-500 edu-mt-2-2c9310">{editError}</p>}
-            <div className="edu-flex edu-gap-3 edu-mt-5">
+            {editError && <p className="user__text--6">{editError}</p>}
+            <div className="user__layout--2 admin-flex-row">
               <button type="button" onClick={handleRandomEdit}
-                className="edu-inline-flex edu-items-center edu-gap-1-5 edu-px-4 edu-py-2-5 edu-rounded-2xl edu-border edu-border-ink-10 edu-text-sm edu-text-8a7c63 edu-hover-bg-ink-5 edu-transition">
-                <Dices className="edu-w-4 edu-h-4" /> Ngẫu nhiên
+                className="user__button--6 admin-muted-text">
+                <Dices className="user__dices" /> Ngẫu nhiên
               </button>
-              <div className="edu-flex-1" />
+              <div className="user__block--3 admin-flex-grow" />
               <button onClick={closeEdit}
-                className="edu-px-4 edu-py-2-5 edu-rounded-2xl edu-border edu-border-ink-10 edu-text-sm edu-text-8a7c63 edu-hover-bg-ink-5 edu-transition">
+                className="user__button--7 admin-muted-text">
                 Hủy
               </button>
               <button onClick={doEdit} disabled={editSaving}
-                className="edu-px-4 edu-py-2-5 edu-rounded-2xl edu-bg-gradient-to-r edu-from-purple-500 edu-to-violet-500 edu-text-white edu-text-sm edu-font-semibold edu-shadow edu-hover-shadow-md edu-transition edu-disabled-opacity-50">
+                className="user__button--8 admin-gradient-surface admin-flat-shadow admin-white-text admin-bg-surface">
                 {editSaving ? "Đang lưu..." : "Lưu"}
               </button>
             </div>
@@ -741,82 +741,82 @@ export default function UserManagement({ user, showToast }) {
       )}
       {importOpen && (
         <Modal onClose={() => setImportOpen(false)}>
-          <div className="note-card edu-p-6 edu-w-full edu-max-w-2xl edu-mx-auto anim-pop edu-bg-paper2 edu-max-h-85vh edu-overflow-y-auto">
-            <h3 className="edu-font-display edu-text-lg edu-text-ink edu-mb-1">Nhập người dùng từ CSV</h3>
-            <p className="edu-text-sm edu-text-8a7c63 edu-mb-4">
+          <div className="user__panel--3 admin-panel-surface admin-bg-surface note-card anim-pop">
+            <h3 className="user__subsection-title">Nhập người dùng từ CSV</h3>
+            <p className="user__text--4 admin-muted-text">
               File CSV (Excel: Lưu dạng CSV UTF-8) có cột <b>Họ tên</b> bắt buộc; các cột Tên đăng nhập, Email,
               Họ tên đầy đủ, Số điện thoại, Mật khẩu, Vai trò, Lớp, Giới tính tuỳ chọn. Để trống tên đăng nhập sẽ tự sinh từ họ tên,
               mật khẩu trống mặc định <b>123456</b>, lớp khớp theo mã hoặc tên lớp.
             </p>
             {!importResult && (
-              <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-3 edu-mb-4">
-                <label className="edu-inline-flex edu-items-center edu-gap-2 edu-px-4 edu-py-2-5 edu-rounded-2xl edu-bg-gradient-to-r edu-from-purple-500 edu-to-violet-500 edu-text-white edu-text-sm edu-font-semibold edu-cursor-pointer">
-                  <Upload className="edu-w-4 edu-h-4" /> Chọn file CSV
-                  <input type="file" accept=".csv,text/csv" className="edu-hidden" onChange={onImportFile} />
+              <div className="user__layout--3 admin-flex-row">
+                <label className="user__label--2 admin-gradient-surface admin-white-text admin-bg-surface">
+                  <Upload className="user__upload" /> Chọn file CSV
+                  <input type="file" accept=".csv,text/csv" className="user__field--2" onChange={onImportFile} />
                 </label>
-                <button onClick={downloadImportTemplate} className="edu-inline-flex edu-items-center edu-gap-2 edu-px-4 edu-py-2-5 edu-rounded-2xl edu-border edu-border-ink-10 edu-text-sm edu-text-8a7c63 edu-hover-bg-ink-5 edu-transition">
-                  <Download className="edu-w-4 edu-h-4" /> Tải file mẫu
+                <button onClick={downloadImportTemplate} className="user__button--9 admin-muted-text">
+                  <Download className="user__download" /> Tải file mẫu
                 </button>
-                {importRows && <span className="edu-text-sm edu-text-ink">{importFileName}: <b>{importRows.length} dòng</b> sẵn sàng nhập</span>}
+                {importRows && <span className="user__text--7">{importFileName}: <b>{importRows.length} dòng</b> sẵn sàng nhập</span>}
               </div>
             )}
             {importRows && !importResult && (
-              <div className="edu-max-h-48 edu-overflow-auto edu-border edu-border-ink-10 edu-rounded-2xl edu-mb-4">
-                <table className="edu-w-full edu-min-w-560px edu-text-sm">
-                  <thead><tr className="edu-text-left edu-text-8a7c63 edu-border-b edu-border-ink-10">
-                    <th className="edu-px-3 edu-py-2">Họ tên</th><th className="edu-px-3 edu-py-2">Tên đăng nhập</th><th className="edu-px-3 edu-py-2">Lớp</th><th className="edu-px-3 edu-py-2">Vai trò</th>
+              <div className="user__panel--4">
+                <table className="user__table">
+                  <thead><tr className="user__table-row admin-muted-text">
+                    <th className="user__header-cell">Họ tên</th><th className="user__header-cell">Tên đăng nhập</th><th className="user__header-cell">Lớp</th><th className="user__header-cell">Vai trò</th>
                   </tr></thead>
                   <tbody>
                     {importRows.slice(0, 50).map((r, i) => (
-                      <tr key={i} className="edu-border-b edu-border-ink-5 edu-last-border-0">
-                        <td className="edu-px-3 edu-py-1-5">{r.name}</td>
-                        <td className="edu-px-3 edu-py-1-5 edu-font-mono edu-text-xs">{r.username || "(tự sinh)"}</td>
-                        <td className="edu-px-3 edu-py-1-5">{r.classCode || "—"}</td>
-                        <td className="edu-px-3 edu-py-1-5">{getRoleLabel(r.role || "student")}</td>
+                      <tr key={i} className="user__table-row--2">
+                        <td className="user__cell">{r.name}</td>
+                        <td className="user__cell--2">{r.username || "(tự sinh)"}</td>
+                        <td className="user__cell">{r.classCode || "—"}</td>
+                        <td className="user__cell">{getRoleLabel(r.role || "student")}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-                {importRows.length > 50 && <p className="edu-px-3 edu-py-2 edu-text-xs edu-text-8a7c63">…và {importRows.length - 50} dòng nữa</p>}
+                {importRows.length > 50 && <p className="user__text--8 admin-muted-text">…và {importRows.length - 50} dòng nữa</p>}
               </div>
             )}
             {importResult && (
-              <div className="edu-mb-4">
-                <p className="edu-text-sm edu-text-ink edu-mb-2">Đã tạo <b>{importResult.created.length}/{importResult.total}</b> tài khoản{importResult.errors.length ? `, ${importResult.errors.length} dòng lỗi/cảnh báo` : ""}.</p>
+              <div className="user__block">
+                <p className="user__text--9">Đã tạo <b>{importResult.created.length}/{importResult.total}</b> tài khoản{importResult.errors.length ? `, ${importResult.errors.length} dòng lỗi/cảnh báo` : ""}.</p>
                 {importResult.created.length > 0 && (
                   <>
-                    <div className="edu-max-h-56 edu-overflow-auto edu-border edu-border-ink-10 edu-rounded-2xl edu-mb-2">
-                      <table className="edu-w-full edu-min-w-560px edu-text-sm">
-                        <thead><tr className="edu-text-left edu-text-8a7c63 edu-border-b edu-border-ink-10">
-                          <th className="edu-px-3 edu-py-2">Họ tên</th><th className="edu-px-3 edu-py-2">Tên đăng nhập</th><th className="edu-px-3 edu-py-2">Mật khẩu</th><th className="edu-px-3 edu-py-2">Lớp</th>
+                    <div className="user__panel--5">
+                      <table className="user__table">
+                        <thead><tr className="user__table-row admin-muted-text">
+                          <th className="user__header-cell">Họ tên</th><th className="user__header-cell">Tên đăng nhập</th><th className="user__header-cell">Mật khẩu</th><th className="user__header-cell">Lớp</th>
                         </tr></thead>
                         <tbody>
                           {importResult.created.map((u, i) => (
-                            <tr key={i} className="edu-border-b edu-border-ink-5 edu-last-border-0">
-                              <td className="edu-px-3 edu-py-1-5">{u.name}</td>
-                              <td className="edu-px-3 edu-py-1-5 edu-font-mono edu-text-xs">{u.username}</td>
-                              <td className="edu-px-3 edu-py-1-5 edu-font-mono edu-text-xs">{u.password}</td>
-                              <td className="edu-px-3 edu-py-1-5">{u.className || "—"}</td>
+                            <tr key={i} className="user__table-row--2">
+                              <td className="user__cell">{u.name}</td>
+                              <td className="user__cell--2">{u.username}</td>
+                              <td className="user__cell--2">{u.password}</td>
+                              <td className="user__cell">{u.className || "—"}</td>
                             </tr>
                           ))}
                         </tbody>
                       </table>
                     </div>
-                    <button onClick={copyImportResult} className="edu-text-sm edu-font-semibold edu-text-ticket edu-hover-underline">Sao chép danh sách tài khoản</button>
+                    <button onClick={copyImportResult} className="user__button--10">Sao chép danh sách tài khoản</button>
                   </>
                 )}
                 {importResult.errors.length > 0 && (
-                  <ul className="edu-mt-3 edu-space-y-1 edu-text-sm edu-text-red-600 edu-max-h-32 edu-overflow-y-auto">
+                  <ul className="user__list">
                     {importResult.errors.map((e, i) => <li key={i}>Dòng {e.line}{e.name ? ` (${e.name})` : ""}: {e.message}</li>)}
                   </ul>
                 )}
               </div>
             )}
-            {importError && <p className="edu-text-sm edu-text-red-500 edu-mb-3">{importError}</p>}
-            <div className="edu-flex edu-gap-3">
-              <button onClick={() => setImportOpen(false)} className="edu-flex-1 edu-px-4 edu-py-2-5 edu-rounded-2xl edu-border edu-border-ink-10 edu-text-sm edu-text-8a7c63 edu-hover-bg-ink-5 edu-transition">Đóng</button>
+            {importError && <p className="user__text--10">{importError}</p>}
+            <div className="user__layout--4 admin-flex-row">
+              <button onClick={() => setImportOpen(false)} className="user__button--4 admin-muted-text admin-flex-grow">Đóng</button>
               {!importResult && (
-                <button onClick={doImport} disabled={importing || !importRows?.length} className="edu-flex-1 edu-px-4 edu-py-2-5 edu-rounded-2xl edu-bg-gradient-to-r edu-from-purple-500 edu-to-violet-500 edu-text-white edu-text-sm edu-font-semibold edu-shadow edu-disabled-opacity-50">
+                <button onClick={doImport} disabled={importing || !importRows?.length} className="user__button--11 admin-gradient-surface admin-flat-shadow admin-flex-grow admin-white-text admin-bg-surface">
                   {importing ? "Đang nhập..." : `Nhập ${importRows?.length || 0} tài khoản`}
                 </button>
               )}

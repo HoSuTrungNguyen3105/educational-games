@@ -122,18 +122,18 @@ export default function KurodaStoryManagement({ showToast }) {
     }
   }
 
-  if (!stories) return <div className="edu-p-12 edu-flex edu-items-center edu-justify-center"><Loader label="Đang tải cốt truyện..." /></div>
+  if (!stories) return <div className="kuroda-story__layout admin-flex-row"><Loader label="Đang tải cốt truyện..." /></div>
 
   return (
-    <div className="edu-space-y-4">
+    <div className="kuroda-story__block">
       <ManagementHeader
         title="Cốt truyện Kuroda"
         subtitle="Sửa/thêm cốt truyện game Vụ Án Trang Viên Kuroda dạng JSON"
       >
-        <GhostButton onClick={addStory}><Plus className="edu-w-4 edu-h-4" /> Thêm cốt truyện</GhostButton>
+        <GhostButton onClick={addStory}><Plus className="kuroda-story__plus" /> Thêm cốt truyện</GhostButton>
       </ManagementHeader>
 
-      <div className="note-card edu-p-3 edu-text-sm edu-text-ink-70">
+      <div className="kuroda-story__text admin-muted-text note-card">
         {fromStore
           ? 'Đang dùng bản cốt truyện đã lưu trên máy chủ.'
           : 'Chưa có bản lưu trên máy chủ — đang hiện bản gốc nhúng trong game. Bấm Lưu để đưa lên máy chủ.'}
@@ -143,72 +143,72 @@ export default function KurodaStoryManagement({ showToast }) {
         deadendPhrases, flavorQA, prolog, diffs</code>.
       </div>
 
-      <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
+      <div className="kuroda-story__layout--2 admin-flex-row">
         {stories.map((s, i) => (
           <button
             key={`${s.id}-${i}`}
             type="button"
             onClick={() => { setIdx(i); setJsonDraft(null); setJsonErr('') }}
-            className={`edu-px-3 edu-py-1-5 edu-rounded-full edu-border edu-text-sm edu-transition ${i === idx ? "edu-bg-ink edu-text-paper edu-border-ink" : "edu-bg-white edu-text-ink-70 edu-border-ink-15 edu-hover-border-ink-35"}`}
+            className={`kuroda-story__button admin-pill ${i === idx ? "kuroda-story__button--2 admin-ink-surface admin-bg-surface admin-accent-surface" : "kuroda-story__button--3 admin-muted-text admin-bg-surface"}`}
           >
             📖 {s.title || s.id}
           </button>
         ))}
-        <GhostButton onClick={duplicateStory}><Copy className="edu-w-4 edu-h-4" /> Nhân bản</GhostButton>
+        <GhostButton onClick={duplicateStory}><Copy className="kuroda-story__copy" /> Nhân bản</GhostButton>
         {stories.length > 1 && (
           <GhostButton onClick={() => setAskDelete(true)}>
-            <Trash2 className="edu-w-4 edu-h-4" /> Xoá cốt truyện này
+            <Trash2 className="kuroda-story__trash2" /> Xoá cốt truyện này
           </GhostButton>
         )}
       </div>
 
       {story && (
-        <div className="edu-grid edu-sm-grid-cols-2 edu-gap-3">
-          <label className="edu-block">
-            <span className="edu-text-11px edu-font-mono edu-text-8a7c63 edu-block edu-mb-1">Tiêu đề cốt truyện</span>
+        <div className="kuroda-story__grid">
+          <label className="kuroda-story__label">
+            <span className="kuroda-story__text--2 admin-muted-text">Tiêu đề cốt truyện</span>
             <input
               value={story.title || ''}
               onChange={(e) => { patchStory({ ...story, title: e.target.value }); setJsonDraft(null) }}
-              className="edu-w-full edu-rounded-lg edu-border edu-border-ink-15 edu-px-2-5 edu-py-1-5 edu-bg-white edu-text-sm edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40"
+              className="kuroda-story__field admin-bg-surface"
             />
           </label>
-          <label className="edu-block">
-            <span className="edu-text-11px edu-font-mono edu-text-8a7c63 edu-block edu-mb-1">ID (không dấu, không trùng)</span>
+          <label className="kuroda-story__label">
+            <span className="kuroda-story__text--2 admin-muted-text">ID (không dấu, không trùng)</span>
             <input
               value={story.id || ''}
               onChange={(e) => { patchStory({ ...story, id: e.target.value.trim() }); setJsonDraft(null) }}
-              className="edu-w-full edu-rounded-lg edu-border edu-border-ink-15 edu-px-2-5 edu-py-1-5 edu-bg-white edu-text-sm edu-font-mono edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40"
+              className="kuroda-story__field--2 admin-bg-surface"
             />
           </label>
         </div>
       )}
 
       <div>
-        <span className="edu-text-11px edu-font-mono edu-text-8a7c63 edu-block edu-mb-1">
+        <span className="kuroda-story__text--2 admin-muted-text">
           JSON cốt truyện đang chọn (nghi phạm, hung khí, phòng, manh mối, dẫn truyện, độ khó…)
         </span>
         <textarea
           value={jsonView}
           onChange={(e) => setJsonDraft(e.target.value)}
           spellCheck={false}
-          className="edu-w-full edu-h-480px edu-rounded-lg edu-border edu-border-ink-15 edu-px-3 edu-py-2 edu-bg-white edu-text-xs edu-font-mono edu-leading-relaxed edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40"
+          className="kuroda-story__textarea admin-bg-surface"
         />
-        {jsonErr && <pre className="edu-mt-2-2c9310 edu-text-sm edu-text-red-600 edu-whitespace-pre-wrap">{jsonErr}</pre>}
+        {jsonErr && <pre className="kuroda-story__text--3">{jsonErr}</pre>}
         {errors.length > 0 && (
-          <div className="edu-mt-2-2c9310 edu-text-sm edu-text-red-600">
+          <div className="kuroda-story__text--4">
             {errors.slice(0, 6).map((e) => <p key={e}>• {e}</p>)}
           </div>
         )}
       </div>
 
-      <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
+      <div className="kuroda-story__layout--2 admin-flex-row">
         <GhostButton onClick={applyJson} disabled={jsonDraft === null}>
           Cập nhật từ JSON
         </GhostButton>
         <PrimaryButton onClick={save} disabled={saving || !dirty || errors.length > 0}>
-          <Save className="edu-w-4 edu-h-4" /> {saving ? 'Đang lưu...' : 'Lưu cốt truyện'}
+          <Save className="kuroda-story__save" /> {saving ? 'Đang lưu...' : 'Lưu cốt truyện'}
         </PrimaryButton>
-        {dirty && <span className="edu-text-sm edu-text-amber-700">Có thay đổi chưa lưu</span>}
+        {dirty && <span className="kuroda-story__text--5">Có thay đổi chưa lưu</span>}
       </div>
 
       <ConfirmModal

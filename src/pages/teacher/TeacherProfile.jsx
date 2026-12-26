@@ -10,8 +10,8 @@ import {
 } from 'lucide-react'
 import { formatDateVN } from "../../lib/formatVi.js";
 
-const labelCls = "edu-text-11px edu-leading-tight edu-block edu-mb-1 edu-font-medium edu-text-8a7c63"
-const passwordFieldCls = "edu-w-full edu-rounded-xl edu-border edu-border-ink-15 edu-px-3 edu-py-2 edu-bg-paper2 edu-text-ink edu-font-body edu-text-sm edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40 edu-focus-border-gold-50 edu-transition"
+const labelCls = "teacher-profile__label admin-muted-text"
+const passwordFieldCls = "teacher-profile__password-field admin-panel-surface admin-bg-surface"
 
 function initialsOf(name) {
   const parts = String(name || '?').trim().split(/\s+/)
@@ -120,58 +120,58 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
   ]
 
   return (
-    <div className="edu-space-y-4">
+    <div className="teacher-profile__block">
       <ManagementHeader
         title="Hồ sơ cá nhân"
         subtitle="Quản lý thông tin tài khoản và bảo mật đăng nhập của bạn."
       >
-        <GhostButton onClick={() => navigate('/dashboard')} className="edu-imp-px-4 edu-imp-py-2 edu-imp-text-sm">
+        <GhostButton onClick={() => navigate('/dashboard')} className="teacher-profile__ghost-button">
           Về dashboard
         </GhostButton>
       </ManagementHeader>
 
-      <div className="edu-grid edu-items-start edu-gap-4 edu-lg-grid-cols-320px-minmax-0-1fr">
+      <div className="teacher-profile__grid">
         {/* Cột danh tính */}
-        <aside className="edu-space-y-4">
-          <section className="note-card edu-p-5">
-            <div className="edu-flex edu-flex-col edu-items-center edu-text-center">
+        <aside className="teacher-profile__sidebar">
+          <section className="teacher-profile__section note-card">
+            <div className="teacher-profile__layout admin-flex-row">
               <div
-                className="edu-grid edu-h-20 edu-w-20 edu-shrink-0 edu-place-items-center edu-rounded-full edu-text-2xl edu-font-semibold edu-text-white edu-ring-4 edu-ring-f0f6fc"
+                className="teacher-profile__grid--2 admin-white-text admin-pill"
                 style={{ background: 'var(--edu-blue, #2271b1)' }}
               >
                 {initialsOf(me?.name)}
               </div>
 
-              <h2 className="edu-mt-3 edu-text-lg edu-font-semibold edu-leading-snug edu-text-ink">
+              <h2 className="teacher-profile__section-title">
                 {me?.name || 'Quản trị viên'}
               </h2>
 
-              <span className="edu-mt-1-5 edu-inline-flex edu-items-center edu-gap-1 edu-rounded-full edu-bg-f0f6fc edu-px-2-5 edu-py-1 edu-text-11px edu-font-medium edu-text-135e96">
-                <Shield className="edu-h-3 edu-w-3" />
+              <span className="teacher-profile__badge admin-bg-surface admin-pill">
+                <Shield className="teacher-profile__shield" />
                 {me?.role ? getRoleLabel(me.role) : '—'}
               </span>
 
               {me?.createdAt && (
-                <p className="edu-mt-2-5 edu-inline-flex edu-items-center edu-gap-1-5 edu-text-11px edu-text-8a7c63">
-                  <CalendarDays className="edu-h-3-5 edu-w-3-5" />
+                <p className="teacher-profile__text admin-muted-text">
+                  <CalendarDays className="teacher-profile__calendar-days" />
                   Tham gia {fmtDate(me.createdAt)}
                 </p>
               )}
 
-              <div className="edu-mt-4 edu-grid edu-w-full edu-grid-cols-1 edu-gap-2">
+              <div className="teacher-profile__grid--3">
                 {!editing && (
-                  <PrimaryButton onClick={startEdit} className="edu-imp-w-full edu-imp-px-4 edu-imp-py-2 edu-imp-text-sm">
-                    <span className="edu-inline-flex edu-items-center edu-gap-1-5">
-                      <Pencil className="edu-h-4 edu-w-4" /> Chỉnh sửa hồ sơ
+                  <PrimaryButton onClick={startEdit} className="teacher-profile__primary-button">
+                    <span className="teacher-profile__text--2">
+                      <Pencil className="teacher-profile__pencil" /> Chỉnh sửa hồ sơ
                     </span>
                   </PrimaryButton>
                 )}
                 <GhostButton
                   onClick={onLogout}
-                  className="edu-imp-w-full edu-imp-border-red-300 edu-imp-px-4 edu-imp-py-2 edu-imp-text-sm edu-imp-text-red-600 edu-hover-imp-bg-red-50"
+                  className="teacher-profile__ghost-button--2"
                 >
-                  <span className="edu-inline-flex edu-items-center edu-gap-1-5">
-                    <LogOut className="edu-h-4 edu-w-4" /> Đăng xuất
+                  <span className="teacher-profile__text--2">
+                    <LogOut className="teacher-profile__log-out" /> Đăng xuất
                   </span>
                 </GhostButton>
               </div>
@@ -180,23 +180,23 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
         </aside>
 
         {/* Cột thông tin & bảo mật */}
-        <div className="edu-min-w-0-179d12 edu-space-y-4">
-          <section className="note-card edu-p-4 edu-sm-p-5">
-            <div className="edu-flex edu-items-start edu-gap-2-5">
-              <span className="edu-grid edu-h-9 edu-w-9 edu-shrink-0 edu-place-items-center edu-rounded-xl edu-bg-f0f6fc edu-text-2271b1">
-                <UserRound className="edu-h-4 edu-w-4" />
+        <div className="teacher-profile__block--2 admin-min-width-zero">
+          <section className="teacher-profile__section--2 note-card">
+            <div className="teacher-profile__layout--2 admin-flex-row">
+              <span className="teacher-profile__badge--2 admin-bg-surface">
+                <UserRound className="teacher-profile__user-round" />
               </span>
-              <div className="edu-min-w-0-179d12">
-                <h2 className="edu-text-15px edu-font-semibold edu-text-ink">Thông tin tài khoản</h2>
-                <p className="edu-mt-0-5-f8e47d edu-text-xs edu-text-8a7c63">
+              <div className="teacher-profile__block--3 admin-min-width-zero">
+                <h2 className="teacher-profile__section-title--2">Thông tin tài khoản</h2>
+                <p className="teacher-profile__text--3 admin-muted-text">
                   {editing ? 'Cập nhật tên hiển thị và thông tin liên hệ.' : 'Thông tin liên hệ và định danh tài khoản.'}
                 </p>
               </div>
             </div>
 
             {editing ? (
-              <div className="edu-mt-4 edu-space-y-3">
-                <div className="edu-grid edu-grid-cols-1 edu-gap-3 edu-sm-grid-cols-2">
+              <div className="teacher-profile__block--4">
+                <div className="teacher-profile__grid--4">
                   <Input
                     id="profile-name"
                     label="Tên hiển thị"
@@ -237,50 +237,50 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
                   />
                 </div>
 
-                <div className="edu-flex edu-flex-col-reverse edu-gap-2 edu-pt-1 edu-sm-flex-row edu-sm-justify-end">
-                  <GhostButton onClick={() => setEditing(false)} disabled={saving} className="edu-imp-px-4 edu-imp-py-2 edu-imp-text-sm">
+                <div className="teacher-profile__layout--3 admin-flex-row">
+                  <GhostButton onClick={() => setEditing(false)} disabled={saving} className="teacher-profile__ghost-button">
                     Hủy
                   </GhostButton>
-                  <PrimaryButton onClick={saveInfo} disabled={saving} className="edu-imp-px-4 edu-imp-py-2 edu-imp-text-sm">
-                    <span className="edu-inline-flex edu-items-center edu-gap-1-5">
-                      <Save className="edu-h-4 edu-w-4" /> {saving ? 'Đang lưu...' : 'Lưu thay đổi'}
+                  <PrimaryButton onClick={saveInfo} disabled={saving} className="teacher-profile__primary-button--2">
+                    <span className="teacher-profile__text--2">
+                      <Save className="teacher-profile__save" /> {saving ? 'Đang lưu...' : 'Lưu thay đổi'}
                     </span>
                   </PrimaryButton>
                 </div>
               </div>
             ) : (
-              <dl className="edu-mt-3 edu-divide-y edu-divide-ink-10">
+              <dl className="teacher-profile__block--5">
                 {infoRows.map(({ icon: Icon, label, value }) => (
                   <div
                     key={label}
-                    className="edu-grid edu-grid-cols-1 edu-gap-1 edu-py-3 edu-sm-grid-cols-160px-minmax-0-1fr edu-sm-items-center edu-sm-gap-4"
+                    className="teacher-profile__grid--5"
                   >
-                    <dt className="edu-inline-flex edu-items-center edu-gap-1-5 edu-text-xs edu-text-8a7c63">
-                      <Icon className="edu-h-3-5 edu-w-3-5 edu-shrink-0" />
+                    <dt className="teacher-profile__layout--4 admin-muted-text">
+                      <Icon className="teacher-profile__icon" />
                       {label}
                     </dt>
-                    <dd className="edu-min-w-0-179d12 edu-break-words edu-text-sm edu-font-medium edu-text-ink">{value}</dd>
+                    <dd className="teacher-profile__text--4 admin-min-width-zero">{value}</dd>
                   </div>
                 ))}
               </dl>
             )}
           </section>
 
-          <section className="note-card edu-p-4 edu-sm-p-5">
-            <div className="edu-flex edu-items-start edu-gap-2-5">
-              <span className="edu-grid edu-h-9 edu-w-9 edu-shrink-0 edu-place-items-center edu-rounded-xl edu-bg-f0f6fc edu-text-2271b1">
-                <KeyRound className="edu-h-4 edu-w-4" />
+          <section className="teacher-profile__section--2 note-card">
+            <div className="teacher-profile__layout--2 admin-flex-row">
+              <span className="teacher-profile__badge--2 admin-bg-surface">
+                <KeyRound className="teacher-profile__key-round" />
               </span>
-              <div className="edu-min-w-0-179d12">
-                <h2 className="edu-text-15px edu-font-semibold edu-text-ink">Đổi mật khẩu</h2>
-                <p className="edu-mt-0-5-f8e47d edu-text-xs edu-leading-snug edu-text-8a7c63">
+              <div className="teacher-profile__block--3 admin-min-width-zero">
+                <h2 className="teacher-profile__section-title--2">Đổi mật khẩu</h2>
+                <p className="teacher-profile__text--5 admin-muted-text">
                   Đổi mật khẩu đăng nhập. Các thiết bị khác sẽ phải đăng nhập lại, máy này giữ nguyên phiên.
                 </p>
               </div>
             </div>
 
-            <div className="edu-mt-4 edu-space-y-3">
-              <label htmlFor="profile-pw-current" className="edu-block">
+            <div className="teacher-profile__block--4">
+              <label htmlFor="profile-pw-current" className="teacher-profile__label--2">
                 <span className={labelCls}>Mật khẩu hiện tại</span>
                 <PasswordInput
                   id="profile-pw-current"
@@ -291,8 +291,8 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
                 />
               </label>
 
-              <div className="edu-grid edu-grid-cols-1 edu-gap-3 edu-sm-grid-cols-2">
-                <label htmlFor="profile-pw-next" className="edu-block">
+              <div className="teacher-profile__grid--4">
+                <label htmlFor="profile-pw-next" className="teacher-profile__label--2">
                   <span className={labelCls}>Mật khẩu mới (ít nhất 10 ký tự, gồm chữ và số)</span>
                   <PasswordInput
                     id="profile-pw-next"
@@ -302,7 +302,7 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
                     autoComplete="new-password"
                   />
                 </label>
-                <label htmlFor="profile-pw-again" className="edu-block">
+                <label htmlFor="profile-pw-again" className="teacher-profile__label--2">
                   <span className={labelCls}>Nhập lại mật khẩu mới</span>
                   <PasswordInput
                     id="profile-pw-again"
@@ -317,99 +317,99 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
 
             {pwMsg && (
               <p
-                className={`edu-mt-3 edu-rounded-lg edu-border edu-px-3 edu-py-2 edu-text-xs edu-font-medium ${
+                className={`teacher-profile__text--6 ${
                   pwMsg.type === 'ok'
-                    ? "edu-border-emerald-200 edu-bg-emerald-50 edu-text-emerald-700"
-                    : "edu-border-red-200 edu-bg-red-50 edu-text-red-600"
+                    ? "teacher-profile__text--7 admin-bg-surface admin-accent-surface"
+                    : "teacher-profile__text--8 admin-border-danger admin-bg-surface admin-accent-surface"
                 }`}
               >
                 {pwMsg.text}
               </p>
             )}
 
-            <div className="edu-mt-4 edu-flex edu-flex-col-reverse edu-gap-2 edu-sm-flex-row">
+            <div className="teacher-profile__layout--5 admin-flex-row">
               <GhostButton
                 onClick={() => { setPw({ current: '', next: '', again: '' }); setPwMsg(null) }}
                 disabled={pwBusy}
-                className="edu-imp-px-4 edu-imp-py-2 edu-imp-text-sm"
+                className="teacher-profile__ghost-button"
               >
                 Xóa form
               </GhostButton>
-              <PrimaryButton onClick={savePassword} disabled={pwBusy} className="edu-imp-px-4 edu-imp-py-2 edu-imp-text-sm">
-                <span className="edu-inline-flex edu-items-center edu-gap-1-5">
-                  <KeyRound className="edu-h-4 edu-w-4" /> {pwBusy ? 'Đang đổi...' : 'Đổi mật khẩu'}
+              <PrimaryButton onClick={savePassword} disabled={pwBusy} className="teacher-profile__primary-button--2">
+                <span className="teacher-profile__text--2">
+                  <KeyRound className="teacher-profile__key-round" /> {pwBusy ? 'Đang đổi...' : 'Đổi mật khẩu'}
                 </span>
               </PrimaryButton>
             </div>
           </section>
 
           {me?.role === 'admin' && (
-            <section className="note-card edu-p-4 edu-sm-p-5">
-              <div className="edu-flex edu-items-start edu-gap-2-5">
-                <span className="edu-grid edu-h-9 edu-w-9 edu-shrink-0 edu-place-items-center edu-rounded-xl edu-bg-emerald-50 edu-text-emerald-600">
-                  <ShieldCheck className="edu-h-4 edu-w-4" />
+            <section className="teacher-profile__section--2 note-card">
+              <div className="teacher-profile__layout--2 admin-flex-row">
+                <span className="teacher-profile__badge--3 admin-bg-surface admin-accent-surface">
+                  <ShieldCheck className="teacher-profile__shield-check" />
                 </span>
-                <div className="edu-min-w-0-179d12 edu-flex-1">
-                  <h2 className="edu-text-15px edu-font-semibold edu-text-ink">Xác thực 2 lớp (2FA)</h2>
-                  <p className="edu-mt-0-5-f8e47d edu-text-xs edu-leading-snug edu-text-8a7c63">
+                <div className="teacher-profile__block--6 admin-flex-grow admin-min-width-zero">
+                  <h2 className="teacher-profile__section-title--2">Xác thực 2 lớp (2FA)</h2>
+                  <p className="teacher-profile__text--5 admin-muted-text">
                     Chỉ tài khoản quản trị. Bật chủ động bằng ứng dụng Authenticator; lần đăng nhập sau sẽ cần mã 6 số hoặc mã khôi phục.
                   </p>
                 </div>
-                <span className={`edu-rounded-full edu-px-2-5 edu-py-1 edu-text-11px edu-font-extrabold ${twoFactor?.enabled ? "edu-bg-emerald-100 edu-text-emerald-700" : "edu-bg-slate-100 edu-text-slate-500"}`}>
+                <span className={`teacher-profile__text--9 admin-pill ${twoFactor?.enabled ? "teacher-profile__text--10 admin-bg-surface admin-accent-surface" : "teacher-profile__text--11 admin-bg-surface"}`}>
                   {twoFactor?.enabled ? 'Đang bật' : 'Đang tắt'}
                 </span>
               </div>
 
               {twoFactor?.enabled && (
-                <p className="edu-mt-3 edu-text-xs edu-font-semibold edu-text-ink-60">
+                <p className="teacher-profile__text--12 admin-muted-text">
                   Mã khôi phục còn lại: {twoFactor.recoveryCodesRemaining ?? 0}. Mỗi mã chỉ dùng một lần.
                 </p>
               )}
 
-              <div className="edu-mt-4 edu-grid edu-gap-3 edu-sm-grid-cols-2">
-                <label className="edu-block">
+              <div className="teacher-profile__grid--6">
+                <label className="teacher-profile__label--2">
                   <span className={labelCls}>Mật khẩu hiện tại</span>
                   <PasswordInput value={twoFactorForm.currentPassword} onChange={e => setTwoFactorForm(f => ({ ...f, currentPassword: e.target.value }))} fieldClass={passwordFieldCls} autoComplete="current-password" />
                 </label>
-                <label className="edu-block">
+                <label className="teacher-profile__label--2">
                   <span className={labelCls}>Mã 6 số / mã khôi phục</span>
                   <input value={twoFactorForm.code} onChange={e => setTwoFactorForm(f => ({ ...f, code: e.target.value }))} className={passwordFieldCls} inputMode="numeric" autoComplete="one-time-code" placeholder="123456" />
                 </label>
               </div>
 
               {twoFactorSetup && !twoFactor?.enabled && (
-                <div className="edu-mt-4 edu-rounded-xl edu-border edu-border-amber-200 edu-bg-amber-50 edu-p-3 edu-text-xs edu-leading-relaxed edu-text-amber-900">
-                  <p className="edu-font-extrabold">Thêm khoá này vào ứng dụng Authenticator, rồi nhập mã 6 số để bật:</p>
-                  <p className="edu-mt-1-cc2c9a edu-break-all edu-font-mono edu-font-bold">{twoFactorSetup.secret}</p>
-                  <p className="edu-mt-2-2c9310 edu-break-all"><span className="edu-font-bold">Liên kết otpauth:</span> {twoFactorSetup.otpauthUrl}</p>
-                  <p className="edu-mt-2-2c9310 edu-font-extrabold">Mã khôi phục — lưu ở nơi an toàn, chỉ hiện lần này:</p>
-                  <p className="edu-mt-1-cc2c9a edu-grid edu-grid-cols-2 edu-gap-1 edu-font-mono edu-font-bold edu-sm-grid-cols-4">
+                <div className="teacher-profile__panel admin-bg-surface admin-accent-surface">
+                  <p className="teacher-profile__text--13">Thêm khoá này vào ứng dụng Authenticator, rồi nhập mã 6 số để bật:</p>
+                  <p className="teacher-profile__text--14">{twoFactorSetup.secret}</p>
+                  <p className="teacher-profile__text--15"><span className="teacher-profile__text--16">Liên kết otpauth:</span> {twoFactorSetup.otpauthUrl}</p>
+                  <p className="teacher-profile__text--17">Mã khôi phục — lưu ở nơi an toàn, chỉ hiện lần này:</p>
+                  <p className="teacher-profile__text--18">
                     {(twoFactorSetup.recoveryCodes || []).map(code => <span key={code}>{code}</span>)}
                   </p>
                 </div>
               )}
 
               {twoFactorMsg && (
-                <p className={`edu-mt-3 edu-rounded-lg edu-border edu-px-3 edu-py-2 edu-text-xs edu-font-medium ${twoFactorMsg.type === 'ok' ? "edu-border-emerald-200 edu-bg-emerald-50 edu-text-emerald-700" : "edu-border-red-200 edu-bg-red-50 edu-text-red-600"}`}>
+                <p className={`teacher-profile__text--6 ${twoFactorMsg.type === 'ok' ? "teacher-profile__text--7 admin-bg-surface admin-accent-surface" : "teacher-profile__text--8 admin-border-danger admin-bg-surface admin-accent-surface"}`}>
                   {twoFactorMsg.text}
                 </p>
               )}
 
-              <div className="edu-mt-4 edu-flex edu-flex-wrap edu-gap-2">
+              <div className="teacher-profile__layout--6 admin-flex-row">
                 {!twoFactor?.enabled && !twoFactorSetup && (
-                  <PrimaryButton disabled={twoFactorBusy} className="edu-imp-px-4 edu-imp-py-2 edu-imp-text-sm" onClick={async () => {
+                  <PrimaryButton disabled={twoFactorBusy} className="teacher-profile__primary-button--2" onClick={async () => {
                     const setup = await runTwoFactor(() => twoFactorService.setup(twoFactorForm.currentPassword))
                     if (setup) setTwoFactorSetup(setup)
                   }}>Thiết lập 2FA</PrimaryButton>
                 )}
                 {!twoFactor?.enabled && twoFactorSetup && (
-                  <PrimaryButton disabled={twoFactorBusy} className="edu-imp-px-4 edu-imp-py-2 edu-imp-text-sm" onClick={async () => {
+                  <PrimaryButton disabled={twoFactorBusy} className="teacher-profile__primary-button--2" onClick={async () => {
                     const status = await runTwoFactor(() => twoFactorService.enable(twoFactorForm.code), 'Đã bật xác thực 2 lớp.')
                     if (status) { setTwoFactor(status); setTwoFactorSetup(null); setTwoFactorForm({ currentPassword: '', code: '' }) }
                   }}>Bật 2FA</PrimaryButton>
                 )}
                 {twoFactor?.enabled && (
-                  <GhostButton disabled={twoFactorBusy} className="edu-imp-border-red-300 edu-imp-px-4 edu-imp-py-2 edu-imp-text-sm edu-imp-text-red-600 edu-hover-imp-bg-red-50" onClick={async () => {
+                  <GhostButton disabled={twoFactorBusy} className="teacher-profile__ghost-button--3" onClick={async () => {
                     const status = await runTwoFactor(() => twoFactorService.disable(twoFactorForm.currentPassword, twoFactorForm.code), 'Đã tắt xác thực 2 lớp.')
                     if (status) { setTwoFactor(status); setTwoFactorForm({ currentPassword: '', code: '' }) }
                   }}>Tắt 2FA</GhostButton>

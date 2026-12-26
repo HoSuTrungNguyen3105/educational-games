@@ -310,8 +310,8 @@ export default function SupportTicketManagement({ user, showToast, embedded = fa
     return (
       <div>
         <ManagementHeader subtitle="Hệ thống" title="Quản lý hỗ trợ" />
-        <div className="note-card edu-p-6 edu-text-sm edu-text-8a7c63 edu-font-body">
-          Chỉ tài khoản <span className="edu-font-mono edu-text-ink">admin</span> mới xem được trang này.
+        <div className="support-ticket__text admin-muted-text note-card">
+          Chỉ tài khoản <span className="support-ticket__text--2">admin</span> mới xem được trang này.
         </div>
       </div>
     );
@@ -320,19 +320,19 @@ export default function SupportTicketManagement({ user, showToast, embedded = fa
   const filterActive = search || Object.entries(filters).some(([k, v]) => (k === "priority" || k === "status" || k === "assignee" ? v !== "all" : v));
   const clearFilters = () => { setSearch(""); setFilters(EMPTY_FILTERS); setRange({ from: 1, size: TICKET_PAGE_SIZE }); };
 
-  const cellInput = "edu-w-full edu-rounded-lg edu-border edu-border-ink-15 edu-bg-paper edu-px-2-5 edu-py-1-5 edu-text-xs edu-font-body edu-outline-none edu-focus-border-teal";
+  const cellInput = "support-ticket__cell-input admin-paper-surface admin-bg-surface";
 
   return (
-    <div className="edu-space-y-4">
+    <div className="support-ticket__block">
       {/* Thanh trên: tiêu đề + công cụ */}
       <div className="edu-page-head-row">
         {embedded
-          ? <p className="edu-text-sm edu-text-8a7c63 edu-font-body">Mọi ticket hỗ trợ của mọi lớp — lọc theo người gửi, trạng thái, ưu tiên, người nhận và ngày.</p>
+          ? <p className="support-ticket__text--3 admin-muted-text">Mọi ticket hỗ trợ của mọi lớp — lọc theo người gửi, trạng thái, ưu tiên, người nhận và ngày.</p>
           : <ManagementHeader subtitle="Hệ thống" title="Quản lý hỗ trợ" />}
         <div className="edu-page-title__actions">
-          <SearchInput value={search} onChange={setSearch} placeholder="Tìm ticket" className="edu-w-48" />
-          <PrimaryButton onClick={openCreate} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-flex edu-items-center edu-gap-1-5">
-            <IconAdd className="edu-w-4 edu-h-4" />
+          <SearchInput value={search} onChange={setSearch} placeholder="Tìm ticket" className="support-ticket__search-input" />
+          <PrimaryButton onClick={openCreate} className="support-ticket__primary-button admin-flex-row">
+            <IconAdd className="support-ticket__icon-add" />
             Tạo
           </PrimaryButton>
           <button
@@ -340,18 +340,18 @@ export default function SupportTicketManagement({ user, showToast, embedded = fa
             onClick={exportCsv}
             disabled={!total}
             title="Xuất CSV"
-            className="edu-w-9 edu-h-9 edu-rounded-lg edu-border edu-border-ink-15 edu-bg-paper edu-inline-flex edu-items-center edu-justify-center edu-text-ink-60 edu-hover-text-teal edu-disabled-opacity-40 edu-transition"
+            className="support-ticket__button admin-muted-text admin-paper-surface admin-bg-surface"
           >
-            <Download className="edu-w-4 edu-h-4" />
+            <Download className="support-ticket__download" />
           </button>
           <button
             type="button"
             onClick={clearFilters}
             disabled={!filterActive}
             title="Xoá bộ lọc"
-            className="edu-w-9 edu-h-9 edu-rounded-lg edu-border edu-border-ink-15 edu-bg-paper edu-inline-flex edu-items-center edu-justify-center edu-text-ink-60 edu-hover-text-ticket edu-disabled-opacity-40 edu-transition"
+            className="support-ticket__button--2 admin-muted-text admin-paper-surface admin-bg-surface"
           >
-            <Filter className="edu-w-4 edu-h-4" />
+            <Filter className="support-ticket__filter" />
           </button>
           <ViewToggle mode={mode} onChange={setMode} />
           <RangePagination
@@ -371,7 +371,7 @@ export default function SupportTicketManagement({ user, showToast, embedded = fa
       ) : !tickets ? (
         <Loader label="Đang tải ticket..." />
       ) : total === 0 ? (
-        <div className="note-card edu-py-14 edu-text-center edu-text-sm edu-text-8a7c63 edu-font-body">
+        <div className="support-ticket__text--4 admin-muted-text note-card">
           Chưa có ticket hỗ trợ nào.
         </div>
       ) : (
@@ -384,82 +384,82 @@ export default function SupportTicketManagement({ user, showToast, embedded = fa
               { key: "closed", label: "Đóng", onAction: doBulkStatusTickets("closed") },
             ]} />
           {/* Dạng bảng (desktop) */}
-          <div className={`note-card edu-overflow-x-auto ${tableWrapClass(mode)}`}>
-            <table className="edu-w-full edu-min-w-1160px">
+          <div className={`support-ticket__block--2 note-card ${tableWrapClass(mode)}`}>
+            <table className="support-ticket__table">
               <thead>
-                <tr className="edu-text-left edu-text-8a7c63 edu-font-mono edu-text-11px edu-uppercase edu-border-b edu-border-ink-10">
-                  <th className="edu-py-2-5 edu-pl-4 edu-pr-2 edu-font-medium edu-w-10">
+                <tr className="support-ticket__table-row admin-muted-text">
+                  <th className="support-ticket__header-cell">
                     <Checkbox checked={sel.allSelected(pageItems.map((t) => t.id))} onChange={() => sel.toggleAll(pageItems.map((t) => t.id))} />
                   </th>
-                  <th className="edu-py-2-5 edu-pl-4 edu-pr-3 edu-font-medium edu-w-32">Mã ticket</th>
-                  <th className="edu-py-2-5 edu-pr-4 edu-font-medium">Tiêu đề</th>
-                  <th className="edu-py-2-5 edu-pr-4 edu-font-medium">Nội dung</th>
-                  <th className="edu-py-2-5 edu-pr-3 edu-font-medium edu-w-32">Ưu tiên</th>
-                  <th className="edu-py-2-5 edu-px-3 edu-font-medium edu-w-32">Trạng thái</th>
-                  <th className="edu-py-2-5 edu-px-3 edu-font-medium edu-w-40">Người gửi</th>
-                  <th className="edu-py-2-5 edu-px-3 edu-font-medium edu-w-36">Người nhận</th>
-                  <th className="edu-py-2-5 edu-px-3 edu-font-medium edu-w-32">Ngày tạo</th>
-                  <th className="edu-py-2-5 edu-px-3 edu-font-medium edu-w-32">Cập nhật</th>
-                  <th className="edu-py-2-5 edu-pl-3 edu-pr-4 edu-font-medium edu-text-right edu-w-20">Thao tác</th>
+                  <th className="support-ticket__header-cell--2">Mã ticket</th>
+                  <th className="support-ticket__header-cell--3">Tiêu đề</th>
+                  <th className="support-ticket__header-cell--3">Nội dung</th>
+                  <th className="support-ticket__header-cell--4">Ưu tiên</th>
+                  <th className="support-ticket__header-cell--5">Trạng thái</th>
+                  <th className="support-ticket__header-cell--6">Người gửi</th>
+                  <th className="support-ticket__header-cell--7">Người nhận</th>
+                  <th className="support-ticket__header-cell--5">Ngày tạo</th>
+                  <th className="support-ticket__header-cell--5">Cập nhật</th>
+                  <th className="support-ticket__header-cell--8">Thao tác</th>
                 </tr>
                 {/* Hàng lọc theo cột */}
-                <tr className="edu-border-b edu-border-ink-10">
-                  <td className="edu-py-2 edu-pl-4 edu-pr-2" />
-                  <td className="edu-py-2 edu-pl-4 edu-pr-3">
+                <tr className="support-ticket__table-row--2">
+                  <td className="support-ticket__cell" />
+                  <td className="support-ticket__cell--2">
                     <input className={cellInput} placeholder="Tìm kiếm" value={filters.code} onChange={(e) => setFilter("code", e.target.value)} />
                   </td>
-                  <td className="edu-py-2 edu-pr-4">
+                  <td className="support-ticket__cell--3">
                     <input className={cellInput} placeholder="Tìm kiếm" value={filters.title} onChange={(e) => setFilter("title", e.target.value)} />
                   </td>
-                  <td className="edu-py-2 edu-pr-4">
+                  <td className="support-ticket__cell--3">
                     <input className={cellInput} placeholder="Tìm kiếm" value={filters.content} onChange={(e) => setFilter("content", e.target.value)} />
                   </td>
-                  <td className="edu-py-2 edu-pr-3">
+                  <td className="support-ticket__cell--4">
                     <Select className={cellInput} value={filters.priority} onChange={(v) => setFilter("priority", v)} options={[{ value: "all", label: "Tất cả" }, ...PRIORITY_OPTIONS]} />
                   </td>
-                  <td className="edu-py-2 edu-px-3">
+                  <td className="support-ticket__cell--5">
                     <Select className={cellInput} value={filters.status} onChange={(v) => setFilter("status", v)} options={[{ value: "all", label: "Tất cả" }, ...STATUS_OPTIONS]} />
                   </td>
-                  <td className="edu-py-2 edu-px-3">
+                  <td className="support-ticket__cell--5">
                     <input className={cellInput} placeholder="Tìm người gửi" value={filters.sender} onChange={(e) => setFilter("sender", e.target.value)} />
                   </td>
-                  <td className="edu-py-2 edu-px-3">
+                  <td className="support-ticket__cell--5">
                     <Select className={cellInput} value={filters.assignee} onChange={(v) => setFilter("assignee", v)} options={ASSIGNEE_OPTIONS} />
                   </td>
-                  <td className="edu-py-2 edu-px-3">
+                  <td className="support-ticket__cell--5">
                     <input type="date" className={cellInput} value={filters.createdDay} onChange={(e) => setFilter("createdDay", e.target.value)} />
                   </td>
-                  <td className="edu-py-2 edu-px-3">
+                  <td className="support-ticket__cell--5">
                     <input type="date" className={cellInput} value={filters.updatedDay} onChange={(e) => setFilter("updatedDay", e.target.value)} />
                   </td>
-                  <td className="edu-py-2 edu-pl-3 edu-pr-4" />
+                  <td className="support-ticket__cell--6" />
                 </tr>
               </thead>
               <tbody>
                 {pageItems.map((t) => (
-                  <tr key={t.id} className="edu-border-b edu-border-ink-5 edu-last-border-0 edu-hover-bg-ink-0-02 edu-cursor-pointer" onClick={() => openDetail(t)}>
-                    <td className="edu-py-3 edu-pl-4 edu-pr-2" onClick={(e) => e.stopPropagation()}>
+                  <tr key={t.id} className="support-ticket__table-row--3" onClick={() => openDetail(t)}>
+                    <td className="support-ticket__cell--7" onClick={(e) => e.stopPropagation()}>
                       <Checkbox checked={sel.isSelected(t.id)} onChange={() => sel.toggle(t.id)} />
                     </td>
-                    <td className="edu-py-3 edu-pl-4 edu-pr-3 edu-text-xs edu-font-mono edu-text-ink">{t.code}</td>
-                    <td className="edu-py-3 edu-pr-4 edu-text-sm edu-font-body edu-text-ink edu-max-w-220px edu-truncate" title={t.title}>{t.title}</td>
-                    <td className="edu-py-3 edu-pr-4 edu-text-xs edu-font-body edu-text-ink-70 edu-max-w-320px edu-truncate" title={t.content}>{t.content}</td>
-                    <td className="edu-py-3 edu-pr-3"><PriorityBadge value={t.priority} /></td>
-                    <td className="edu-py-3 edu-px-3"><StatusBadge value={t.status} /></td>
-                    <td className="edu-py-3 edu-px-3 edu-text-xs edu-font-body edu-text-ink-70 edu-max-w-160px edu-truncate" title={`${t.userName || ""} ${t.username || ""}`}>
+                    <td className="support-ticket__cell--8">{t.code}</td>
+                    <td className="support-ticket__cell--9" title={t.title}>{t.title}</td>
+                    <td className="support-ticket__cell--10 admin-muted-text" title={t.content}>{t.content}</td>
+                    <td className="support-ticket__cell--11"><PriorityBadge value={t.priority} /></td>
+                    <td className="support-ticket__cell--12"><StatusBadge value={t.status} /></td>
+                    <td className="support-ticket__cell--13 admin-muted-text" title={`${t.userName || ""} ${t.username || ""}`}>
                       {t.userName || t.username || "—"}
-                      {t.className ? <span className="edu-text-ink-40"> · Lớp {t.className}</span> : null}
+                      {t.className ? <span className="support-ticket__text--5 admin-muted-text"> · Lớp {t.className}</span> : null}
                     </td>
-                    <td className="edu-py-3 edu-px-3 edu-text-xs edu-font-body edu-text-ink-70 edu-max-w-140px edu-truncate" title={assigneeLabel(t)}>{assigneeLabel(t)}</td>
-                    <td className="edu-py-3 edu-px-3 edu-text-xs edu-text-8a7c63 edu-font-body edu-whitespace-nowrap">{formatTicketDate(t.createdAt)}</td>
-                    <td className="edu-py-3 edu-px-3 edu-text-xs edu-text-8a7c63 edu-font-body edu-whitespace-nowrap">{formatTicketDate(t.updatedAt)}</td>
-                    <td className="edu-py-3 edu-pl-3 edu-pr-4 edu-text-right" onClick={(e) => e.stopPropagation()}>
-                      <div className="edu-inline-flex edu-items-center edu-gap-1">
-                        <button type="button" onClick={() => openDetail(t)} title="Xem chi tiết" className="edu-w-8 edu-h-8 edu-rounded-lg edu-inline-flex edu-items-center edu-justify-center edu-text-ink-45 edu-hover-text-teal edu-hover-bg-teal-10 edu-transition">
-                          <Eye className="edu-w-4 edu-h-4" />
+                    <td className="support-ticket__cell--14 admin-muted-text" title={assigneeLabel(t)}>{assigneeLabel(t)}</td>
+                    <td className="support-ticket__cell--15 admin-muted-text">{formatTicketDate(t.createdAt)}</td>
+                    <td className="support-ticket__cell--15 admin-muted-text">{formatTicketDate(t.updatedAt)}</td>
+                    <td className="support-ticket__cell--16" onClick={(e) => e.stopPropagation()}>
+                      <div className="support-ticket__layout">
+                        <button type="button" onClick={() => openDetail(t)} title="Xem chi tiết" className="support-ticket__button--3 admin-muted-text">
+                          <Eye className="support-ticket__eye" />
                         </button>
-                        <button type="button" onClick={() => openDelete(t)} title="Xóa ticket" className="edu-w-8 edu-h-8 edu-rounded-lg edu-inline-flex edu-items-center edu-justify-center edu-text-ink-45 edu-hover-text-ticket edu-hover-bg-ticket-10 edu-transition">
-                          <Trash2 className="edu-w-4 edu-h-4" />
+                        <button type="button" onClick={() => openDelete(t)} title="Xóa ticket" className="support-ticket__button--4 admin-muted-text">
+                          <Trash2 className="support-ticket__trash2" />
                         </button>
                       </div>
                     </td>
@@ -470,7 +470,7 @@ export default function SupportTicketManagement({ user, showToast, embedded = fa
           </div>
 
           {/* Dạng thẻ (mobile luôn hiện; desktop khi chọn Lưới) */}
-          <div className={`edu-management-grid ${mode === "list" ? "edu-md-hidden" : ""}`}>
+          <div className={`edu-management-grid ${mode === "list" ? "support-ticket__block--3 is-hidden-on-desktop" : ""}`}>
             {pageItems.map((t) => (
               <GridCard
                 key={t.id}
@@ -493,47 +493,47 @@ export default function SupportTicketManagement({ user, showToast, embedded = fa
       {/* Modal chi tiết ticket — bố cục theo ảnh 2 (lưới nhãn + giá trị) */}
       {detail && (
         <Modal onClose={closeDetail} wide contentStyle={{ maxWidth: "min(860px, 95vw)" }}>
-          <div className="edu-flex edu-items-start edu-justify-between edu-gap-3">
+          <div className="support-ticket__layout--2 admin-flex-row">
             <div>
-              <h3 className="edu-font-display edu-text-xl edu-text-ink">Chi tiết ticket hỗ trợ</h3>
-              <p className="edu-text-xs edu-text-8a7c63 edu-font-body edu-mt-0-5-f8e47d">
+              <h3 className="support-ticket__subsection-title">Chi tiết ticket hỗ trợ</h3>
+              <p className="support-ticket__text--6 admin-muted-text">
                 Cập nhật trạng thái, ưu tiên và câu trả lời cho người gửi.
               </p>
             </div>
-            <button type="button" onClick={closeDetail} title="Đóng" className="edu-w-8 edu-h-8 edu-rounded-lg edu-inline-flex edu-items-center edu-justify-center edu-text-ink-45 edu-hover-text-ticket edu-hover-bg-ticket-10 edu-transition">
-              <IconClose className="edu-w-5 edu-h-5" />
+            <button type="button" onClick={closeDetail} title="Đóng" className="support-ticket__button--4 admin-muted-text">
+              <IconClose className="support-ticket__icon-close" />
             </button>
           </div>
 
-          <div className="edu-grid edu-grid-cols-1 edu-sm-grid-cols-2 edu-gap-x-6 edu-gap-y-4 edu-mt-4">
+          <div className="support-ticket__grid">
             <div>
-              <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">Mã ticket</p>
-              <p className="edu-text-sm edu-font-mono edu-text-ink edu-mt-0-5-f8e47d">{detail.code}</p>
+              <p className="support-ticket__text--7 admin-muted-text">Mã ticket</p>
+              <p className="support-ticket__text--8">{detail.code}</p>
             </div>
             <div>
-              <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">Người gửi</p>
-              <p className="edu-text-sm edu-font-body edu-text-ink edu-mt-0-5-f8e47d">
+              <p className="support-ticket__text--7 admin-muted-text">Người gửi</p>
+              <p className="support-ticket__text--9">
                 {detail.userName || detail.username || "—"}
-                {detail.username ? <span className="edu-text-8a7c63"> · @{detail.username}</span> : null}
-                {detail.className ? <span className="edu-text-8a7c63"> · Lớp {detail.className}</span> : null}
-                {detail.userRole ? <span className="edu-text-8a7c63"> · {{ admin: "Quản trị viên", teacher: "Giáo viên", parent: "Phụ huynh", student: "Học sinh" }[detail.userRole] || detail.userRole}</span> : null}
+                {detail.username ? <span className="support-ticket__text--10 admin-muted-text"> · @{detail.username}</span> : null}
+                {detail.className ? <span className="support-ticket__text--10 admin-muted-text"> · Lớp {detail.className}</span> : null}
+                {detail.userRole ? <span className="support-ticket__text--10 admin-muted-text"> · {{ admin: "Quản trị viên", teacher: "Giáo viên", parent: "Phụ huynh", student: "Học sinh" }[detail.userRole] || detail.userRole}</span> : null}
               </p>
             </div>
             <div>
-              <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">Người nhận</p>
-              <p className="edu-text-sm edu-font-body edu-text-ink edu-mt-0-5-f8e47d">{assigneeLabel(detail)}</p>
+              <p className="support-ticket__text--7 admin-muted-text">Người nhận</p>
+              <p className="support-ticket__text--9">{assigneeLabel(detail)}</p>
             </div>
             <div>
-              <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">Tiêu đề</p>
-              <p className="edu-text-sm edu-font-body edu-text-ink edu-mt-0-5-f8e47d">{detail.title}</p>
+              <p className="support-ticket__text--7 admin-muted-text">Tiêu đề</p>
+              <p className="support-ticket__text--9">{detail.title}</p>
             </div>
             <div>
-              <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">Ngày tạo</p>
-              <p className="edu-text-sm edu-font-body edu-text-ink edu-mt-0-5-f8e47d">{formatTicketDate(detail.createdAt)}</p>
+              <p className="support-ticket__text--7 admin-muted-text">Ngày tạo</p>
+              <p className="support-ticket__text--9">{formatTicketDate(detail.createdAt)}</p>
             </div>
-            <div className="edu-sm-col-span-2">
-              <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">Nội dung</p>
-              <p className="edu-text-sm edu-font-body edu-text-ink-80 edu-mt-0-5-f8e47d edu-whitespace-pre-wrap edu-break-words edu-max-h-40 edu-overflow-y-auto">{detail.content || "—"}</p>
+            <div className="support-ticket__block--4">
+              <p className="support-ticket__text--7 admin-muted-text">Nội dung</p>
+              <p className="support-ticket__text--11 admin-muted-text">{detail.content || "—"}</p>
             </div>
             <div>
               <Select
@@ -551,21 +551,21 @@ export default function SupportTicketManagement({ user, showToast, embedded = fa
                 options={STATUS_OPTIONS}
               />
             </div>
-            <div className="edu-sm-col-span-2">
-              <label className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63 edu-leading-tight edu-block edu-mb-1">Phản hồi</label>
+            <div className="support-ticket__block--4">
+              <label className="support-ticket__label admin-muted-text">Phản hồi</label>
               <textarea
                 value={detailForm.reply}
                 onChange={(e) => setDetailForm((f) => ({ ...f, reply: e.target.value }))}
                 rows={3}
                 placeholder="Nội dung trả lời người gửi (không bắt buộc)"
-                className="edu-w-full edu-rounded-xl edu-border edu-border-ink-15 edu-bg-paper edu-px-3 edu-py-2 edu-text-sm edu-font-body edu-outline-none edu-focus-border-teal edu-resize-y"
+                className="support-ticket__textarea admin-paper-surface admin-bg-surface"
               />
             </div>
           </div>
 
-          <div className="edu-flex edu-items-center edu-justify-between edu-gap-2 edu-mt-4">
-            <p className="edu-text-11px edu-text-8a7c63 edu-font-body">Cập nhật lần gần nhất: {formatTicketDate(detail.updatedAt)}</p>
-            <div className="edu-flex edu-items-center edu-gap-2">
+          <div className="support-ticket__layout--3 admin-flex-row">
+            <p className="support-ticket__text--12 admin-muted-text">Cập nhật lần gần nhất: {formatTicketDate(detail.updatedAt)}</p>
+            <div className="support-ticket__layout--4 admin-flex-row">
               <GhostButton onClick={closeDetail}>Đóng</GhostButton>
               <PrimaryButton onClick={saveDetail} disabled={saving}>
                 {saving ? "Đang lưu..." : "Lưu"}
@@ -578,29 +578,29 @@ export default function SupportTicketManagement({ user, showToast, embedded = fa
       {/* Modal tạo ticket */}
       {createOpen && (
         <Modal onClose={closeCreate}>
-          <h3 className="edu-font-display edu-text-lg edu-text-ink edu-mb-3">Tạo ticket hỗ trợ</h3>
+          <h3 className="support-ticket__subsection-title--2">Tạo ticket hỗ trợ</h3>
           <form
             onSubmit={(e) => { e.preventDefault(); submitCreate(); }}
-            className="edu-space-y-3"
+            className="support-ticket__form"
           >
             <div>
-              <label className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">Tiêu đề</label>
+              <label className="support-ticket__label--2 admin-muted-text">Tiêu đề</label>
               <input
                 value={createForm.title}
                 onChange={(e) => setCreateForm((f) => ({ ...f, title: e.target.value }))}
                 placeholder="VD: Không vào được game Vườn Thủ Hộ"
                 autoComplete="off"
-                className="edu-w-full note-card edu-px-4 edu-py-2-5 edu-mt-0-5-f8e47d edu-border-ink-10 edu-focus-border-ticket edu-rounded-2xl edu-text-sm edu-outline-none"
+                className="support-ticket__field note-card"
               />
             </div>
             <div>
-              <label className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">Nội dung</label>
+              <label className="support-ticket__label--2 admin-muted-text">Nội dung</label>
               <textarea
                 value={createForm.content}
                 onChange={(e) => setCreateForm((f) => ({ ...f, content: e.target.value }))}
                 rows={4}
                 placeholder="Mô tả vấn đề..."
-                className="edu-w-full note-card edu-px-4 edu-py-2-5 edu-mt-0-5-f8e47d edu-border-ink-10 edu-focus-border-ticket edu-rounded-2xl edu-text-sm edu-outline-none edu-resize-y"
+                className="support-ticket__textarea--2 note-card"
               />
             </div>
             <Select
@@ -609,8 +609,8 @@ export default function SupportTicketManagement({ user, showToast, embedded = fa
               onChange={(v) => setCreateForm((f) => ({ ...f, priority: v }))}
               options={PRIORITY_OPTIONS}
             />
-            {createError && <p className="edu-text-ticket edu-text-sm">{createError}</p>}
-            <div className="edu-flex edu-justify-end edu-gap-2 edu-pt-1">
+            {createError && <p className="support-ticket__text--13">{createError}</p>}
+            <div className="support-ticket__layout--5 admin-flex-row">
               <GhostButton type="button" onClick={closeCreate}>Hủy</GhostButton>
               <PrimaryButton type="submit" disabled={creating}>
                 {creating ? "Đang tạo..." : "Tạo ticket"}
@@ -677,39 +677,39 @@ function UserReportsSection({ showToast }) {
   if (reports === null) return null;
 
   return (
-    <div className="note-card edu-p-4 edu-sm-p-5">
-      <h3 className="edu-font-display edu-text-base edu-text-ink edu-mb-1">
+    <div className="support-ticket__block--5 note-card">
+      <h3 className="support-ticket__subsection-title--3">
         Báo cáo người dùng · {reports.length}
       </h3>
-      <p className="edu-text-xs edu-text-8a7c63 edu-font-body edu-mb-3">
+      <p className="support-ticket__text--14 admin-muted-text">
         Báo cáo học sinh gửi từ màn hình trò chuyện khi bị quấy rối. Xử lý xong hãy đánh dấu để danh sách gọn lại.
       </p>
       {reports.length === 0 ? (
-        <p className="edu-text-sm edu-text-8a7c63 edu-font-body edu-py-3 edu-text-center">Chưa có báo cáo nào.</p>
+        <p className="support-ticket__text--15 admin-muted-text">Chưa có báo cáo nào.</p>
       ) : (
-        <div className="edu-space-y-2">
+        <div className="support-ticket__block--6">
           {reports.map((r) => (
-            <div key={r.id} className="edu-flex edu-flex-wrap edu-items-center edu-gap-3 edu-px-3-5 edu-py-2-5 edu-rounded-2xl edu-border edu-border-ink-10 edu-bg-paper">
-              <div className="edu-flex-1 edu-min-w-220px">
-                <p className="edu-text-sm edu-font-body edu-text-ink">
-                  <span className="edu-font-semibold">{r.reportedName || r.reportedUsername || r.reportedId}</span>
-                  {r.reportedUsername ? <span className="edu-text-8a7c63"> (@{r.reportedUsername})</span> : null}
+            <div key={r.id} className="support-ticket__layout--6 admin-paper-surface admin-flex-row admin-bg-surface">
+              <div className="support-ticket__block--7 admin-flex-grow">
+                <p className="support-ticket__text--16">
+                  <span className="support-ticket__text--17">{r.reportedName || r.reportedUsername || r.reportedId}</span>
+                  {r.reportedUsername ? <span className="support-ticket__text--10 admin-muted-text"> (@{r.reportedUsername})</span> : null}
                   {" — "}{REPORT_REASON_LABELS[r.reason] || r.reason}
                 </p>
-                <p className="edu-text-xs edu-text-8a7c63 edu-font-body">
+                <p className="support-ticket__text--18 admin-muted-text">
                   Người báo cáo: {r.reporterName || r.reporterUsername || r.reporterId} · {formatTicketDate(r.createdAt)}
                   {r.note ? ` · "${r.note}"` : ""}
                 </p>
               </div>
               {r.status === "resolved" ? (
                 <>
-                  <span className="edu-px-2 edu-py-0-5 edu-rounded-md edu-text-11px edu-font-mono edu-bg-2f9e44-10 edu-text-2f9e44">Đã xử lý</span>
+                  <span className="support-ticket__badge admin-bg-surface">Đã xử lý</span>
                   <GhostButton onClick={() => setStatus(r, "open")} disabled={busyId === r.id}>Mở lại</GhostButton>
                 </>
               ) : (
                 <>
-                  <span className="edu-px-2 edu-py-0-5 edu-rounded-md edu-text-11px edu-font-mono edu-bg-ticket-10 edu-text-ticket">Chưa xử lý</span>
-                  <PrimaryButton onClick={() => setStatus(r, "resolved")} disabled={busyId === r.id} className="edu-imp-px-3-5 edu-imp-py-1-5 edu-text-xs">
+                  <span className="support-ticket__badge--2 admin-bg-surface admin-accent-surface">Chưa xử lý</span>
+                  <PrimaryButton onClick={() => setStatus(r, "resolved")} disabled={busyId === r.id} className="support-ticket__primary-button--2">
                     Đánh dấu đã xử lý
                   </PrimaryButton>
                 </>

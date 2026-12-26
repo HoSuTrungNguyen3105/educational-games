@@ -82,49 +82,49 @@ export default function AssignmentWorksheet({ assignment, questions, totalQuesti
   const totalCopies = clampCopies(studentCopies) + clampCopies(teacherCopies);
 
   return createPortal(
-    <div className="ws-overlay edu-fixed edu-inset-0 edu-z-50 edu-overflow-y-auto edu-bg-black-60">
+    <div className="assignment-worksheet__panel admin-bg-surface admin-accent-surface ws-overlay">
       {/* Thanh công cụ — chỉ hiện trên màn hình, không in */}
-      <div className="ws-noprint edu-sticky edu-top-0 edu-z-10 edu-flex edu-flex-wrap edu-items-center edu-justify-between edu-gap-3 edu-bg-white-95 edu-backdrop-blur edu-px-4 edu-sm-px-6 edu-py-3 edu-shadow">
-        <div className="edu-min-w-0-179d12">
-          <p className="edu-font-display edu-text-base edu-text-ink edu-truncate">Phiếu bài tập — {assignment.title}</p>
-          <p className="edu-text-xs edu-font-body edu-text-ink-50">
+      <div className="assignment-worksheet__layout admin-flat-shadow admin-flex-row admin-bg-surface ws-noprint">
+        <div className="assignment-worksheet__block admin-min-width-zero">
+          <p className="assignment-worksheet__text">Phiếu bài tập — {assignment.title}</p>
+          <p className="assignment-worksheet__text--2 admin-muted-text">
             Nhập số bản cần in cho học sinh và cho giáo viên (bản của giáo viên có kèm đáp án). Bên dưới chỉ là 1 bản mẫu xem trước của mỗi loại — khi in sẽ ra đủ số bản đã nhập.
           </p>
           {missing > 0 && (
-            <p className="edu-text-xs edu-font-body edu-text-red-600 edu-mt-0-5-f8e47d">
+            <p className="assignment-worksheet__text--3">
               Lưu ý: {missing}/{totalQuestions} câu hỏi không còn trong ngân hàng nên không in được.
             </p>
           )}
         </div>
-        <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2 edu-shrink-0">
-          <label className="edu-flex edu-items-center edu-gap-1-5 edu-text-xs edu-font-body edu-text-ink-60">
+        <div className="assignment-worksheet__layout--2 admin-flex-row">
+          <label className="assignment-worksheet__label admin-muted-text admin-flex-row">
             Bản cho học sinh
             <input
               type="number" min={0} max={200} value={studentCopies}
               onChange={(e) => setStudentCopies(e.target.value)}
-              className="edu-w-16 edu-px-2 edu-py-2 edu-rounded-xl edu-border edu-border-ink-15 edu-text-sm edu-font-body edu-text-ink edu-text-center edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40"
+              className="assignment-worksheet__field"
             />
           </label>
-          <label className="edu-flex edu-items-center edu-gap-1-5 edu-text-xs edu-font-body edu-text-ink-60">
+          <label className="assignment-worksheet__label admin-muted-text admin-flex-row">
             Bản cho tôi (có đáp án)
             <input
               type="number" min={0} max={200} value={teacherCopies}
               onChange={(e) => setTeacherCopies(e.target.value)}
-              className="edu-w-16 edu-px-2 edu-py-2 edu-rounded-xl edu-border edu-border-ink-15 edu-text-sm edu-font-body edu-text-ink edu-text-center edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40"
+              className="assignment-worksheet__field"
             />
           </label>
           <button
             onClick={() => window.print()}
             disabled={loadError || questions.length === 0 || totalCopies === 0}
-            className="edu-px-4 edu-py-2 edu-bg-ink edu-text-white edu-rounded-xl edu-text-sm edu-font-body edu-font-semibold edu-hover-opacity-85 edu-transition edu-flex edu-items-center edu-gap-1-5 edu-disabled-opacity-40"
+            className="assignment-worksheet__button admin-ink-surface admin-flex-row admin-white-text admin-bg-surface admin-accent-surface"
           >
-            <Printer className="edu-w-4 edu-h-4" /> In phiếu ({totalCopies} bản)
+            <Printer className="assignment-worksheet__printer" /> In phiếu ({totalCopies} bản)
           </button>
           <button
             onClick={onClose}
-            className="edu-px-3-5 edu-py-2 edu-bg-ink-5 edu-text-ink-70 edu-rounded-xl edu-text-sm edu-font-body edu-hover-bg-ink-10 edu-transition edu-flex edu-items-center edu-gap-1-5"
+            className="assignment-worksheet__button--2 admin-muted-text admin-flex-row admin-bg-surface admin-accent-surface"
           >
-            <X className="edu-w-4 edu-h-4" /> Đóng
+            <X className="assignment-worksheet__x" /> Đóng
           </button>
         </div>
       </div>

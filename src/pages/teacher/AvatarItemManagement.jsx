@@ -15,16 +15,16 @@ function ItemThumb({ cfg, id, selected, onClick }) {
       onClick={onClick}
       aria-pressed={selected}
       title={id === null ? 'Không dùng' : id}
-      className={`edu-aspect-square edu-rounded-xl edu-border-2 edu-flex edu-items-center edu-justify-center edu-overflow-hidden edu-transition ${
-        selected ? "edu-border-pink edu-shadow-md" : "edu-border-ink-10 edu-hover-border-pink-40"
+      className={`avatar-item__button admin-outline-button admin-flex-row ${
+        selected ? "avatar-item__button--2 admin-flat-shadow" : "avatar-item__button--3"
       }`}
       style={{ background: 'var(--stage, #f7f1e7)' }}
     >
       {id === null ? (
-        <Ban className="edu-w-5 edu-h-5 edu-text-ink-40" />
+        <Ban className="avatar-item__ban admin-muted-text" />
       ) : cfg.kind === 'dot' ? (
         <span
-          className="edu-w-58 edu-aspect-square edu-rounded-full edu-border edu-border-black-10"
+          className="avatar-item__text admin-pill"
           style={{ background: cfg.dot(id) }}
         />
       ) : (
@@ -86,15 +86,15 @@ export default function AvatarItemManagement({ showToast, onSwitchTab }) {
   };
 
   return (
-    <div className="edu-space-y-4">
-      <div className="note-card edu-p-3 edu-text-xs edu-text-ink-60 edu-flex edu-items-start edu-gap-2">
-        <Lightbulb className="edu-w-3-5 edu-h-3-5 edu-text-gold edu-shrink-0 edu-mt-0-5-f8e47d" />
+    <div className="avatar-item__block">
+      <div className="avatar-item__layout admin-muted-text admin-flex-row note-card">
+        <Lightbulb className="avatar-item__lightbulb" />
         <span>
           Chỉ tham khảo — dữ liệu nằm trong file mã nguồn (dressUpAvatarData.js), muốn thay đổi phải sửa file rồi build lại.
           Đây là danh mục phụ kiện của hệ avatar mới. Mắt, mũi, miệng, lông mày, má nằm trong tab <strong>Mặt</strong>.
           Không phải thân nào cũng mặc được mọi thứ — bảng <strong>Linh kiện của {bodyName}</strong> bên cạnh cho biết
           thân đang chọn nhận nhóm nào, và tab chỉ hiện đúng các nhóm đó.
-          Dữ liệu nằm trong mã frontend <code className="edu-font-mono edu-text-11px">{DATA_FILE}</code>, không lưu database.
+          Dữ liệu nằm trong mã frontend <code className="avatar-item__text--2">{DATA_FILE}</code>, không lưu database.
           Hồ sơ người chơi chỉ lưu <strong>ID</strong> món đồ; client tự render bằng đúng bộ dữ liệu này nên
           admin và trang cá nhân luôn khớp nhau — không phụ thuộc markup từ backend.
         </span>
@@ -107,35 +107,35 @@ export default function AvatarItemManagement({ showToast, onSwitchTab }) {
         { icon: <BookOpen />, value: KID_LAYERS.length, label: 'Lớp vẽ' },
       ]} />
 
-      <div className="edu-grid edu-gap-4 edu-lg-grid-cols-300px-1fr edu-items-start edu-min-w-0-179d12">
-        <div className="note-card edu-p-4 edu-space-y-3 edu-min-w-0-179d12">
-          <div className="edu-rounded-xl edu-overflow-hidden edu-max-w-340px edu-mx-auto edu-lg-max-w-none edu-lg-mx-0" style={{ background: 'var(--stage, #f7f1e7)' }}>
+      <div className="avatar-item__grid admin-min-width-zero">
+        <div className="avatar-item__block--2 admin-min-width-zero note-card">
+          <div className="avatar-item__panel" style={{ background: 'var(--stage, #f7f1e7)' }}>
             <svg viewBox="0 0 512 700" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"
               dangerouslySetInnerHTML={{ __html: svg }} />
           </div>
-          <div className="edu-flex edu-flex-wrap edu-gap-2">
+          <div className="avatar-item__layout--2 admin-flex-row">
             {/* Một nút cho mỗi thân trong BODIES — thêm body mới là nút tự xuất hiện */}
             {kidPresets().map((preset) => (
               <button key={preset.kind} onClick={() => applyPreset(preset.kind)}
-                className={`edu-px-2 edu-py-1-5 edu-rounded-lg edu-text-11px edu-font-semibold ${
+                className={`avatar-item__button--4 ${
                   preset.overlays
-                    ? "edu-bg-ink-5 edu-text-ink-60 edu-hover-bg-ink-10"
-                    : "edu-bg-amber-100 edu-text-amber-700 edu-hover-bg-amber-200"
+                    ? "avatar-item__button--5 admin-muted-text admin-bg-surface admin-accent-surface"
+                    : "avatar-item__button--6 admin-bg-surface admin-accent-surface"
                 }`}>
                 {preset.label}
               </button>
             ))}
             <button onClick={reset}
-              className="edu-px-2 edu-py-1-5 edu-rounded-lg edu-text-11px edu-font-semibold edu-bg-ink-5 edu-text-ink-60 edu-hover-bg-ink-10 edu-flex edu-items-center edu-justify-center edu-gap-1">
-              <RotateCcw className="edu-w-3 edu-h-3" /> Mặc lại
+              className="avatar-item__button--7 admin-muted-text admin-flex-row admin-bg-surface admin-accent-surface">
+              <RotateCcw className="avatar-item__rotate-ccw" /> Mặc lại
             </button>
           </div>
-          <div className="edu-border-t edu-border-ink-10 edu-pt-3">
-            <div className="edu-flex edu-items-center edu-justify-between edu-mb-2">
-              <h3 className="edu-font-display edu-text-sm edu-text-ink">Linh kiện của {bodyName}</h3>
-              <span className="edu-text-11px edu-font-mono edu-text-ink-40">{slots.length}/{groups.length}</span>
+          <div className="avatar-item__panel--2">
+            <div className="avatar-item__layout--3 admin-flex-row">
+              <h3 className="avatar-item__subsection-title">Linh kiện của {bodyName}</h3>
+              <span className="avatar-item__text--3 admin-muted-text">{slots.length}/{groups.length}</span>
             </div>
-            <ul className="edu-grid edu-grid-cols-2 edu-gap-1">
+            <ul className="avatar-item__list">
               {groups.map((item) => {
                 const ok = slots.includes(item.k);
                 return (
@@ -145,38 +145,38 @@ export default function AvatarItemManagement({ showToast, onSwitchTab }) {
                       disabled={!ok}
                       aria-pressed={item.k === activeTab?.k}
                       title={ok ? `Xem nhóm ${item.l}` : `${bodyName} không dùng nhóm ${item.l}`}
-                      className={`edu-w-full edu-rounded-lg edu-px-2 edu-py-1 edu-text-left edu-text-11px edu-font-semibold edu-flex edu-items-center edu-gap-1-5 ${
+                      className={`avatar-item__button--8 admin-flex-row ${
                         ok
-                          ? "edu-text-ink-70 edu-hover-bg-ink-10"
-                          : "edu-text-ink-30 edu-cursor-not-allowed"
+                          ? "avatar-item__button--9 admin-muted-text"
+                          : "avatar-item__button--10 admin-muted-text"
                       }`}
                     >
-                      {ok ? <Check className="edu-w-3 edu-h-3 edu-text-teal edu-shrink-0" /> : <X className="edu-w-3 edu-h-3 edu-text-ink-25 edu-shrink-0" />}
-                      <span className="edu-truncate">{item.l}</span>
+                      {ok ? <Check className="avatar-item__check" /> : <X className="avatar-item__x admin-muted-text" />}
+                      <span className="avatar-item__text--4">{item.l}</span>
                     </button>
                   </li>
                 );
               })}
             </ul>
-            <p className="edu-text-11px edu-text-ink-40 edu-mt-2-2c9310">
+            <p className="avatar-item__text--5 admin-muted-text">
               Các nhóm thân này không nhận: tab ẩn và hồ sơ lưu về null/mặc định (khai báo ở
-              <code className="edu-font-mono edu-text-10px"> BODIES[code].slots</code>).
+              <code className="avatar-item__text--6"> BODIES[code].slots</code>).
             </p>
           </div>
 
-          <p className="edu-text-11px edu-text-ink-45 edu-text-center">
+          <p className="avatar-item__text--7 admin-muted-text">
             Chọn item bên phải để xem thay đổi trực tiếp
           </p>
         </div>
 
-        <div className="note-card edu-p-4 edu-min-w-0-179d12">
-          <div className="edu-flex edu-gap-1-5 edu-overflow-x-auto edu-pb-2 edu-min-w-0-179d12">
+        <div className="avatar-item__block--3 admin-min-width-zero note-card">
+          <div className="avatar-item__layout--4 admin-flex-row admin-min-width-zero">
             {tabs.map((item) => (
               <button
                 key={item.k}
                 onClick={() => setTab(item.k)}
-                className={`edu-flex-none edu-rounded-full edu-px-3 edu-py-1-5 edu-text-xs edu-font-semibold edu-transition ${
-                  item.k === activeTab?.k ? "edu-bg-pink edu-text-white" : "edu-bg-ink-5 edu-text-ink-60 edu-hover-bg-ink-10"
+                className={`avatar-item__button--11 admin-pill ${
+                  item.k === activeTab?.k ? "avatar-item__button--12 admin-white-text admin-bg-surface admin-accent-surface" : "avatar-item__button--5 admin-muted-text admin-bg-surface admin-accent-surface"
                 }`}
               >
                 {item.l}
@@ -184,14 +184,14 @@ export default function AvatarItemManagement({ showToast, onSwitchTab }) {
             ))}
           </div>
 
-          <div className="edu-flex edu-items-center edu-justify-between edu-gap-3 edu-mt-3 edu-mb-2">
-            <div className="edu-text-sm edu-font-semibold edu-text-ink">{activeTab?.l}</div>
-            <div className="edu-text-11px edu-font-mono edu-text-ink-40">
+          <div className="avatar-item__layout--5 admin-flex-row">
+            <div className="avatar-item__text--8">{activeTab?.l}</div>
+            <div className="avatar-item__text--3 admin-muted-text">
               {cfg?.ids?.length || 0} lựa chọn
             </div>
           </div>
 
-          <div className="edu-grid edu-grid-cols-4 edu-sm-grid-cols-5 edu-md-grid-cols-6 edu-gap-2">
+          <div className="avatar-item__grid--2">
             {cfg?.nullable && (
               <ItemThumb cfg={cfg} id={null} selected={!state[activeTab.k]} onClick={() => pick(null)} />
             )}
@@ -206,45 +206,45 @@ export default function AvatarItemManagement({ showToast, onSwitchTab }) {
             ))}
           </div>
 
-          <div className="edu-mt-3 edu-flex edu-items-center edu-gap-2 edu-text-xs edu-text-ink-50">
-            <IconCheck className="edu-w-3-5 edu-h-3-5 edu-text-teal" />
+          <div className="avatar-item__layout--6 admin-muted-text admin-flex-row">
+            <IconCheck className="avatar-item__icon-check" />
             {activeTab ? kidItemLabel(activeTab.k, state[activeTab.k]) : ''}
           </div>
         </div>
       </div>
 
-      <div className="edu-grid edu-gap-4 edu-lg-grid-cols-2 edu-items-start">
-        <div className="note-card edu-p-4">
-          <h3 className="edu-font-display edu-text-sm edu-text-ink edu-mb-3">Thứ tự lớp trên body</h3>
-          <div className="edu-space-y-1-5">
+      <div className="avatar-item__grid--3">
+        <div className="avatar-item__block--4 note-card">
+          <h3 className="avatar-item__subsection-title--2">Thứ tự lớp trên body</h3>
+          <div className="avatar-item__block--5">
             {KID_LAYERS.map((layer, index) => (
-              <div key={layer.key} className="edu-flex edu-items-start edu-gap-2 edu-text-xs">
-                <span className="edu-w-5 edu-text-right edu-font-mono edu-text-ink-30">{index + 1}</span>
+              <div key={layer.key} className="avatar-item__layout--7 admin-flex-row">
+                <span className="avatar-item__text--9 admin-muted-text">{index + 1}</span>
                 <div>
-                  <span className="edu-font-semibold edu-text-ink-75">{layer.name}</span>
-                  <span className="edu-text-ink-40"> — {layer.detail}</span>
+                  <span className="avatar-item__text--10 admin-muted-text">{layer.name}</span>
+                  <span className="avatar-item__text--11 admin-muted-text"> — {layer.detail}</span>
                 </div>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="note-card edu-p-4">
-          <h3 className="edu-font-display edu-text-sm edu-text-ink edu-mb-3">Vị trí mặt trên body</h3>
-          <div className="edu-space-y-2 edu-text-xs edu-text-ink-60 edu-leading-relaxed">
-            <p><strong>Mắt:</strong> <code className="edu-font-mono">x=224 / 288, y=210</code></p>
-            <p><strong>Lông mày:</strong> <code className="edu-font-mono">y≈186</code></p>
-            <p><strong>Má:</strong> <code className="edu-font-mono">x=205 / 307, y=244</code></p>
-            <p><strong>Mũi:</strong> <code className="edu-font-mono">x=256, y=218–241</code></p>
-            <p><strong>Miệng:</strong> <code className="edu-font-mono">y≈258–280</code></p>
-            <p className="edu-text-ink-40 edu-pt-1">
-              Các toạ độ này dùng chung viewBox <code className="edu-font-mono">512 × 700</code> với body và phụ kiện.
+        <div className="avatar-item__block--4 note-card">
+          <h3 className="avatar-item__subsection-title--2">Vị trí mặt trên body</h3>
+          <div className="avatar-item__text--12 admin-muted-text">
+            <p><strong>Mắt:</strong> <code className="avatar-item__block--6">x=224 / 288, y=210</code></p>
+            <p><strong>Lông mày:</strong> <code className="avatar-item__block--6">y≈186</code></p>
+            <p><strong>Má:</strong> <code className="avatar-item__block--6">x=205 / 307, y=244</code></p>
+            <p><strong>Mũi:</strong> <code className="avatar-item__block--6">x=256, y=218–241</code></p>
+            <p><strong>Miệng:</strong> <code className="avatar-item__block--6">y≈258–280</code></p>
+            <p className="avatar-item__text--13 admin-muted-text">
+              Các toạ độ này dùng chung viewBox <code className="avatar-item__block--6">512 × 700</code> với body và phụ kiện.
             </p>
           </div>
         </div>
       </div>
 
-      <div className="edu-flex edu-flex-wrap edu-gap-2">
+      <div className="avatar-item__layout--2 admin-flex-row">
         <GhostButton onClick={() => onSwitchTab?.('body')}>
           Xem Thân Avatar
         </GhostButton>
@@ -253,7 +253,7 @@ export default function AvatarItemManagement({ showToast, onSwitchTab }) {
         </PrimaryButton>
       </div>
 
-      <div className="edu-text-11px edu-text-ink-40">
+      <div className="avatar-item__text--14 admin-muted-text">
         Có {Object.keys(kidBodies()).length} body trong hệ DressUp. Thay đổi item/giá trị tại file dữ liệu rồi build lại.
       </div>
     </div>

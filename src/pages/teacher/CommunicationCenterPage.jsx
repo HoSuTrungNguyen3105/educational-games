@@ -109,8 +109,8 @@ export default function CommunicationCenterPage({ user, showToast, initialTab = 
     const n = counts[id];
     if (!n) return null;
     return (
-      <span className={`edu-min-w-20px edu-h-5 edu-px-1 edu-rounded-full edu-text-11px edu-font-bold edu-inline-flex edu-items-center edu-justify-center ${
-        tab === id ? "edu-bg-white edu-text-blue-700" : id === "support" ? "edu-bg-amber-500 edu-text-white" : "edu-bg-red-500 edu-text-white"
+      <span className={`communication-center__text admin-pill ${
+        tab === id ? "communication-center__text--2 admin-bg-surface" : id === "support" ? "communication-center__text--3 admin-white-text admin-bg-surface admin-accent-surface" : "communication-center__text--4 admin-white-text admin-bg-surface admin-accent-surface"
       }`}>
         {n > 99 ? "99+" : n}
       </span>
@@ -118,30 +118,30 @@ export default function CommunicationCenterPage({ user, showToast, initialTab = 
   };
 
   return (
-    <div className="edu-space-y-4">
+    <div className="communication-center__block">
       <div>
-        <h1 className="edu-text-xl edu-font-bold edu-text-1e293b edu-flex edu-items-center edu-gap-2">
-          <MessageCircle className="edu-w-5 edu-h-5 edu-text-3b82f6" /> Trung tâm liên lạc
+        <h1 className="communication-center__title admin-flex-row">
+          <MessageCircle className="communication-center__message-circle" /> Trung tâm liên lạc
         </h1>
-        <p className="edu-text-sm edu-text-slate-500 edu-mt-0-5-f8e47d">
+        <p className="communication-center__text--5">
           Tin nhắn, tin nhắn phụ huynh, gửi thông báo và hỗ trợ ở cùng một nơi.
           {isAdmin ? " Bạn thấy mọi lớp." : " Bạn chỉ thấy lớp mình phụ trách."}
         </p>
       </div>
 
-      <div className="edu-flex edu-flex-wrap edu-gap-2" role="tablist" aria-label="Trung tâm liên lạc">
+      <div className="communication-center__layout admin-flex-row" role="tablist" aria-label="Trung tâm liên lạc">
         {tabs.map((t) => (
           <button key={t.id} type="button" role="tab" aria-selected={tab === t.id}
             onClick={() => selectTab(t.id)}
-            className={`edu-inline-flex edu-items-center edu-gap-1-5 edu-px-4 edu-py-2 edu-rounded-full edu-text-sm edu-font-bold edu-transition-colors ${
-              tab === t.id ? "edu-bg-3b82f6 edu-text-white" : "edu-bg-white edu-border edu-border-slate-200 edu-text-slate-600 edu-hover-bg-slate-50"
+            className={`communication-center__button admin-pill ${
+              tab === t.id ? "communication-center__button--2 admin-white-text admin-bg-surface" : "communication-center__button--3 admin-bg-surface"
             }`}>
-            <t.icon className="edu-w-4 edu-h-4" /> {t.label} {badgeFor(t.id)}
+            <t.icon className="communication-center__block--2" /> {t.label} {badgeFor(t.id)}
           </button>
         ))}
       </div>
 
-      <Suspense fallback={<div className="edu-py-16 edu-flex edu-justify-center"><Loader label="Đang tải..." /></div>}>
+      <Suspense fallback={<div className="communication-center__suspense admin-flex-row"><Loader label="Đang tải..." /></div>}>
         {tab === "messages" && <TeacherChat user={user} showToast={showToast} />}
         {tab === "parents" && canBroadcast && (
           <ParentMessagesPanel user={user} showToast={showToast} />

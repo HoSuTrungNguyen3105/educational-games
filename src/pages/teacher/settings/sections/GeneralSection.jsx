@@ -9,22 +9,22 @@ export default function GeneralSection({ canEdit, config }) {
   const logoFileRef = useRef(null)
   const faviconFileRef = useRef(null)
   return (
-    <Card id="sec-config" className="edu-scroll-mt-24" title="Cấu hình chung" icon={SlidersHorizontal}
+    <Card id="sec-config" className="general-section__card" title="Cấu hình chung" icon={SlidersHorizontal}
       hint="Lưu ở MongoDB (collection system_config) nên mọi thiết bị dùng chung — không nằm trong localStorage."
       actions={
         canEdit && (
           <PrimaryButton disabled={cfgSaving || !cfg}
             onClick={() => saveConfig({ site: cfg.site, maintenance: cfg.maintenance })}
-            className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">
+            className="general-section__card--2">
             {cfgSaving ? 'Đang lưu…' : 'Lưu cấu hình'}
           </PrimaryButton>
         )
       }>
       {!cfg ? (
-        <p className="edu-text-sm edu-text-8a7c63">{cfgLoading ? 'Đang tải cấu hình…' : 'Chưa có dữ liệu cấu hình.'}</p>
+        <p className="general-section__text admin-muted-text">{cfgLoading ? 'Đang tải cấu hình…' : 'Chưa có dữ liệu cấu hình.'}</p>
       ) : (
-        <div className="edu-space-y-4">
-          <div className="edu-grid edu-sm-grid-cols-2 edu-gap-3">
+        <div className="general-section__block">
+          <div className="general-section__grid">
             <label>
               <span className={label}>Tên hệ thống</span>
               <Input value={cfg.site.name} disabled={!canEdit} onChange={(v) => patchCfg((c) => { c.site.name = v; return c })} maxLength={120} />
@@ -36,43 +36,43 @@ export default function GeneralSection({ canEdit, config }) {
             </label>
           </div>
 
-          <div className="edu-grid edu-sm-grid-cols-2 edu-gap-3">
+          <div className="general-section__grid">
             {[
               ['logoUrl', 'Logo', logoFileRef],
               ['faviconUrl', 'Favicon', faviconFileRef],
             ].map(([key, t, ref]) => (
               <div key={key}>
                 <span className={label}>{t}</span>
-                <div className="edu-flex edu-items-center edu-gap-3">
-                  <span className="edu-w-12 edu-h-12 edu-rounded-lg edu-border edu-border-ink-12 edu-bg-white edu-grid edu-place-items-center edu-overflow-hidden edu-shrink-0">
+                <div className="general-section__layout admin-flex-row">
+                  <span className="general-section__badge admin-bg-surface">
                     {cfg.site[key]
-                      ? <img src={cfg.site[key]} alt={t} className="edu-w-full edu-h-full edu-object-contain" />
-                      : <span className="edu-text-10px edu-text-b7a987">trống</span>}
+                      ? <img src={cfg.site[key]} alt={t} className="general-section__image" />
+                      : <span className="general-section__text--2 admin-muted-text">trống</span>}
                   </span>
-                  <div className="edu-flex edu-flex-wrap edu-gap-2">
-                    <GhostButton onClick={() => ref.current?.click()} disabled={!canEdit} className="edu-imp-px-3 edu-imp-py-1-5 edu-text-xs edu-rounded-lg">
+                  <div className="general-section__layout--2 admin-flex-row">
+                    <GhostButton onClick={() => ref.current?.click()} disabled={!canEdit} className="general-section__ghost-button">
                       Chọn ảnh
                     </GhostButton>
                     {cfg.site[key] && (
                       <button onClick={() => patchCfg((c) => { c.site[key] = ''; return c })} disabled={!canEdit}
-                        className="edu-px-3 edu-py-1-5 edu-rounded-lg edu-border edu-border-red-200 edu-text-red-600 edu-text-xs edu-font-display edu-font-semibold edu-hover-bg-red-50 edu-transition">
-                        <Trash2 className="edu-w-3-5 edu-h-3-5 edu-inline edu-mr-1" />Bỏ ảnh
+                        className="general-section__button admin-border-danger">
+                        <Trash2 className="general-section__trash2" />Bỏ ảnh
                       </button>
                     )}
                   </div>
-                  <input ref={ref} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="edu-hidden"
+                  <input ref={ref} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="general-section__field"
                     onChange={(e) => { const f = e.target.files?.[0]; pickImage(f, (dataUrl) => patchCfg((c) => { c.site[key] = dataUrl; return c })); e.target.value = '' }} />
                 </div>
-                <p className="edu-text-10px edu-text-b7a987 edu-mt-1-cc2c9a">Ảnh nhỏ hơn 1 MB. Khi lưu, server đẩy lên Supabase và chỉ giữ link.</p>
+                <p className="general-section__text--3 admin-muted-text">Ảnh nhỏ hơn 1 MB. Khi lưu, server đẩy lên Supabase và chỉ giữ link.</p>
               </div>
             ))}
           </div>
 
-          <div className="edu-border-t edu-border-ink-10 edu-pt-3">
-            <div className="edu-flex edu-items-start edu-justify-between edu-gap-4">
+          <div className="general-section__panel">
+            <div className="general-section__layout--3 admin-flex-row">
               <div>
-                <div className="edu-text-sm edu-text-ink edu-font-medium">Chế độ bảo trì</div>
-                <div className="edu-text-11px edu-text-8a7c63 edu-leading-snug edu-max-w-md">
+                <div className="general-section__text--4">Chế độ bảo trì</div>
+                <div className="general-section__text--5 admin-muted-text">
                   Bật thì mọi người dùng thấy băng thông báo ở đầu trang (kể cả học sinh). Khu quản trị vẫn vào được bình thường.
                   Bấm công tắc là lưu và áp dụng ngay cho trang web; sửa nội dung/dự kiến xong thì bấm “Lưu cấu hình” ở đầu thẻ.
                 </div>
@@ -87,7 +87,7 @@ export default function GeneralSection({ canEdit, config }) {
                 })} />
             </div>
             {cfg.maintenance.enabled && (
-              <div className="edu-grid edu-sm-grid-cols-2 edu-gap-3 edu-mt-3">
+              <div className="general-section__grid--2">
                 <label>
                   <span className={label}>Nội dung thông báo</span>
                   <Input value={cfg.maintenance.message} disabled={!canEdit} placeholder="Hệ thống đang bảo trì định kỳ…"
@@ -103,11 +103,11 @@ export default function GeneralSection({ canEdit, config }) {
           </div>
 
           {/* Khóa/mở đăng ký tài khoản mới */}
-          <div className="edu-border-t edu-border-ink-10 edu-pt-3">
-            <div className="edu-flex edu-items-start edu-justify-between edu-gap-4">
+          <div className="general-section__panel">
+            <div className="general-section__layout--3 admin-flex-row">
               <div>
-                <div className="edu-text-sm edu-text-ink edu-font-medium">Cho phép đăng ký tài khoản mới</div>
-                <div className="edu-text-11px edu-text-8a7c63 edu-leading-snug edu-max-w-md">
+                <div className="general-section__text--4">Cho phép đăng ký tài khoản mới</div>
+                <div className="general-section__text--5 admin-muted-text">
                   Tắt thì học sinh không tự đăng ký được nữa (màn hình đăng ký hiện thông báo tạm khóa, server cũng chặn). Admin vẫn tạo tài khoản tay ở trang Người dùng bình thường.
                 </div>
               </div>

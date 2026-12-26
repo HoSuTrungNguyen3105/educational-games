@@ -39,84 +39,84 @@ export default function LessonProgressModal({ lesson, onClose }) {
 
   return (
     <Modal onClose={onClose} wide>
-      <h3 className="edu-font-display edu-text-lg edu-text-ink edu-mb-1">Tiến độ học sinh</h3>
-      <p className="edu-text-sm edu-text-8a7c63 edu-mb-4 edu-truncate">
-        Bài học: <b className="edu-text-ink">{lesson.title || "(Chưa có tên)"}</b>
+      <h3 className="studio-lesson-progress-modal__subsection-title">Tiến độ học sinh</h3>
+      <p className="studio-lesson-progress-modal__text admin-muted-text">
+        Bài học: <b className="studio-lesson-progress-modal__text--2">{lesson.title || "(Chưa có tên)"}</b>
       </p>
 
       {error ? (
         <ErrorState subtitle={error} onRetry={() => setReloadKey((k) => k + 1)} />
       ) : !data ? (
-        <div className="edu-py-10 edu-flex edu-justify-center"><Loader label="Đang tải tiến độ..." /></div>
+        <div className="studio-lesson-progress-modal__layout admin-flex-row"><Loader label="Đang tải tiến độ..." /></div>
       ) : (
         <>
-          <div className="edu-flex edu-flex-wrap edu-gap-2 edu-mb-4">
-            <span className="edu-inline-flex edu-items-center edu-gap-1-5 edu-rounded-full edu-px-3 edu-py-1-5 edu-text-13px edu-font-semibold edu-bg-eaf1fe edu-text-1d4ed8">
-              <Users className="edu-w-4 edu-h-4" /> {data.studentCount} học sinh đã học
+          <div className="studio-lesson-progress-modal__layout--2 admin-flex-row">
+            <span className="studio-lesson-progress-modal__badge admin-bg-surface admin-pill">
+              <Users className="studio-lesson-progress-modal__users" /> {data.studentCount} học sinh đã học
             </span>
-            <span className="edu-inline-flex edu-items-center edu-gap-1-5 edu-rounded-full edu-px-3 edu-py-1-5 edu-text-13px edu-font-semibold edu-bg-dbf1ee edu-text-0c5b52">
-              <CheckCircle2 className="edu-w-4 edu-h-4" /> {data.completedCount} đã hoàn thành
+            <span className="studio-lesson-progress-modal__badge--2 admin-bg-surface admin-pill">
+              <CheckCircle2 className="studio-lesson-progress-modal__check-circle2" /> {data.completedCount} đã hoàn thành
             </span>
-            <span className="edu-inline-flex edu-items-center edu-gap-1-5 edu-rounded-full edu-px-3 edu-py-1-5 edu-text-13px edu-font-semibold edu-bg-efe6d2 edu-text-5b4a12">
+            <span className="studio-lesson-progress-modal__badge--3 admin-bg-surface admin-pill">
               {data.totalQuestions} câu hỏi{data.totalGames > 0 ? ` · ${data.totalGames} trò chơi` : ""}
             </span>
           </div>
 
           {students.length === 0 ? (
-            <div className="edu-text-center edu-py-10">
-              <CircleDashed className="edu-w-10 edu-h-10 edu-mx-auto edu-text-c9bba0 edu-mb-2" />
-              <p className="edu-text-sm edu-text-8a7c63">
+            <div className="studio-lesson-progress-modal__text--3">
+              <CircleDashed className="studio-lesson-progress-modal__circle-dashed" />
+              <p className="studio-lesson-progress-modal__text--4 admin-muted-text">
                 Chưa có học sinh nào học bài này.
                 {lesson.status !== "published" && " Bài đang là bản nháp — xuất bản để học sinh nhìn thấy bài."}
               </p>
             </div>
           ) : (
-            <div className="edu-overflow-x-auto edu-max-h-55vh edu-overflow-y-auto edu-rounded-10px edu-border edu-border-e7d9be">
-              <table className="edu-w-full edu-text-13-5px edu-min-w-560px">
+            <div className="studio-lesson-progress-modal__panel">
+              <table className="studio-lesson-progress-modal__table">
                 <thead>
-                  <tr className="edu-bg-fffbf2 edu-text-left edu-text-8a7c63">
-                    <th className="edu-px-3 edu-py-2 edu-font-semibold">Học sinh</th>
-                    <th className="edu-px-3 edu-py-2 edu-font-semibold">Đúng</th>
-                    <th className="edu-px-3 edu-py-2 edu-font-semibold">Lượt thử</th>
-                    <th className="edu-px-3 edu-py-2 edu-font-semibold">Đã chơi game</th>
-                    <th className="edu-px-3 edu-py-2 edu-font-semibold">Trạng thái</th>
-                    <th className="edu-px-3 edu-py-2 edu-font-semibold">Học gần nhất</th>
+                  <tr className="studio-lesson-progress-modal__table-row admin-muted-text admin-bg-surface">
+                    <th className="studio-lesson-progress-modal__header-cell">Học sinh</th>
+                    <th className="studio-lesson-progress-modal__header-cell">Đúng</th>
+                    <th className="studio-lesson-progress-modal__header-cell">Lượt thử</th>
+                    <th className="studio-lesson-progress-modal__header-cell">Đã chơi game</th>
+                    <th className="studio-lesson-progress-modal__header-cell">Trạng thái</th>
+                    <th className="studio-lesson-progress-modal__header-cell">Học gần nhất</th>
                   </tr>
                 </thead>
                 <tbody>
                   {students.map((s) => (
-                    <tr key={s.userId} className="edu-border-t edu-border-e7d9be-70">
-                      <td className="edu-px-3 edu-py-2-5">
-                        <span className="edu-block edu-font-semibold edu-text-ink">
+                    <tr key={s.userId} className="studio-lesson-progress-modal__table-row--2">
+                      <td className="studio-lesson-progress-modal__cell">
+                        <span className="studio-lesson-progress-modal__text--5">
                           {s.student?.name || s.student?.username || s.userId}
                         </span>
                         {s.student?.username && s.student?.name && (
-                          <span className="edu-block edu-text-12px edu-text-8a7c63">@{s.student.username}</span>
+                          <span className="studio-lesson-progress-modal__text--6 admin-muted-text">@{s.student.username}</span>
                         )}
                       </td>
-                      <td className="edu-px-3 edu-py-2-5 edu-text-ink">
+                      <td className="studio-lesson-progress-modal__cell--2">
                         {data.totalQuestions > 0 ? `${s.correctCount}/${data.totalQuestions} câu` : "—"}
                       </td>
-                      <td className="edu-px-3 edu-py-2-5 edu-text-ink">{s.attempts}</td>
-                      <td className="edu-px-3 edu-py-2-5 edu-text-ink">
+                      <td className="studio-lesson-progress-modal__cell--2">{s.attempts}</td>
+                      <td className="studio-lesson-progress-modal__cell--2">
                         {data.totalGames > 0 ? (
-                          <span className="edu-inline-flex edu-items-center edu-gap-1">
-                            <Gamepad2 className="edu-w-4 edu-h-4 edu-text-8a7c63" /> {s.playedGameCount}/{data.totalGames}
+                          <span className="studio-lesson-progress-modal__text--7">
+                            <Gamepad2 className="studio-lesson-progress-modal__gamepad2 admin-muted-text" /> {s.playedGameCount}/{data.totalGames}
                           </span>
                         ) : "—"}
                       </td>
-                      <td className="edu-px-3 edu-py-2-5">
+                      <td className="studio-lesson-progress-modal__cell">
                         {s.completed ? (
-                          <span className="edu-inline-flex edu-items-center edu-gap-1 edu-rounded-full edu-px-2-5 edu-py-1 edu-text-12px edu-font-semibold edu-bg-dbf1ee edu-text-0c5b52">
-                            <CheckCircle2 className="edu-w-3-5 edu-h-3-5" /> Đã hoàn thành
+                          <span className="studio-lesson-progress-modal__badge--4 admin-bg-surface admin-pill">
+                            <CheckCircle2 className="studio-lesson-progress-modal__check-circle2--2" /> Đã hoàn thành
                           </span>
                         ) : (
-                          <span className="edu-inline-flex edu-items-center edu-gap-1 edu-rounded-full edu-px-2-5 edu-py-1 edu-text-12px edu-font-semibold edu-bg-eaf1fe edu-text-1d4ed8">
+                          <span className="studio-lesson-progress-modal__badge--5 admin-bg-surface admin-pill">
                             Đang học
                           </span>
                         )}
                       </td>
-                      <td className="edu-px-3 edu-py-2-5 edu-text-5b4a12">{fmtDate(s.updatedAt)}</td>
+                      <td className="studio-lesson-progress-modal__cell--3">{fmtDate(s.updatedAt)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -124,9 +124,9 @@ export default function LessonProgressModal({ lesson, onClose }) {
             </div>
           )}
 
-          <div className="edu-mt-4 edu-flex edu-justify-end">
+          <div className="studio-lesson-progress-modal__layout--3 admin-flex-row">
             <button type="button" onClick={onClose}
-              className="edu-px-4 edu-py-2 edu-rounded-full edu-text-sm edu-font-semibold edu-bg-ink edu-text-paper">Đóng</button>
+              className="studio-lesson-progress-modal__button admin-ink-surface admin-bg-surface admin-accent-surface admin-pill">Đóng</button>
           </div>
         </>
       )}

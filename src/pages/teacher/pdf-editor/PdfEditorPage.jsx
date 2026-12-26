@@ -1186,7 +1186,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
         {status === "error" && (
           <div className="edu-pdf-alert" role="alert">
             <TriangleAlert />
-            <div className="edu-min-w-0-179d12">
+            <div className="pdf-editor-pdf-editor-page__block admin-min-width-zero">
               <p className="edu-pdf-alert-title">Không mở được tài liệu</p>
               <p className="edu-pdf-alert-text">{error}</p>
             </div>
@@ -1278,7 +1278,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
           ) : status === "error" ? (
             <div className="edu-pdf-alert" role="alert">
               <TriangleAlert />
-              <div className="edu-min-w-0-179d12">
+              <div className="pdf-editor-pdf-editor-page__block admin-min-width-zero">
                 <p className="edu-pdf-alert-title">Không mở được tài liệu</p>
                 <p className="edu-pdf-alert-text">{error}</p>
               </div>
@@ -1365,7 +1365,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
                 <div className="edu-pdf-center">
                   <div className="edu-pdf-alert" role="alert">
                     <TriangleAlert />
-                    <div className="edu-min-w-0-179d12">
+                    <div className="pdf-editor-pdf-editor-page__block admin-min-width-zero">
                       <p className="edu-pdf-alert-title">Không tải được trang {safeIndex + 1}</p>
                       <p className="edu-pdf-alert-text">
                         File có thể bị hỏng ở trang này. Bạn vẫn xem được các trang khác và xuất

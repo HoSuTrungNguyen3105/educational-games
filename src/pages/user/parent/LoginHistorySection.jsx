@@ -20,24 +20,24 @@ export default function LoginHistorySection({ child, showToast }) {
     } finally { setBusy(false); }
   }
   return (
-    <div className="edu-space-y-4 edu-max-w-3xl">
-      <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-3">
-        <h1 className="edu-text-xl edu-font-bold edu-text-1e293b">Lịch sử đăng nhập của con</h1>
+    <div className="login-history-section__block">
+      <div className="login-history-section__layout admin-flex-row">
+        <h1 className="login-history-section__title">Lịch sử đăng nhập của con</h1>
         <button onClick={revoke} disabled={busy}
-          className="edu-ml-auto edu-inline-flex edu-items-center edu-gap-1-5 edu-px-4 edu-py-2 edu-rounded-full edu-bg-red-50 edu-text-red-600 edu-text-sm edu-font-bold edu-hover-bg-red-100 edu-disabled-opacity-50">
-          <LogOut className="edu-w-4 edu-h-4" /> {busy ? "Đang xử lý..." : "Đăng xuất mọi thiết bị"}
+          className="login-history-section__button admin-bg-surface admin-accent-surface admin-pill">
+          <LogOut className="login-history-section__log-out" /> {busy ? "Đang xử lý..." : "Đăng xuất mọi thiết bị"}
         </button>
       </div>
       <SectionState loading={loading} error={error} onRetry={reload}>
-        <div className={`${cardCls} edu-p-5`}>
+        <div className={`${cardCls} login-history-section__block--2`}>
           {!data?.length ? (
             <EmptyState title="Chưa có lịch sử đăng nhập" subtitle="Từ lần đăng nhập tiếp theo, thời gian và thiết bị của con sẽ hiện ở đây." />
           ) : (
-            <div className="edu-divide-y edu-divide-slate-100">
+            <div className="login-history-section__block--3">
               {data.map((r, i) => (
-                <div key={r.id || i} className="edu-py-2-5">
-                  <p className="edu-font-semibold edu-text-sm edu-text-1e293b">{formatDateTimeVN(r.at)}</p>
-                  <p className="edu-text-xs edu-text-slate-400 edu-truncate">{r.ua || "Thiết bị không rõ"}{r.ip ? ` · IP ${r.ip}` : ""}</p>
+                <div key={r.id || i} className="login-history-section__block--4">
+                  <p className="login-history-section__text">{formatDateTimeVN(r.at)}</p>
+                  <p className="login-history-section__text--2">{r.ua || "Thiết bị không rõ"}{r.ip ? ` · IP ${r.ip}` : ""}</p>
                 </div>
               ))}
             </div>

@@ -42,11 +42,21 @@ const TICK_MS = 15_000;
 // (trừ /api/health — nhịp kiểm tra của nền tảng, không phải tải thật).
 let windowStartAt = Date.now();
 let durations = [];
+let durationsByRoute = new Map();
 let serverErrorCount = 0;
 
-export function recordRequest(durationMs, statusCode) {
+function routeGroup(pathname) {
+  const parts = String(pathname || "").split("/").filter(Boolean).slice(0, 3);
+  return "/" + parts.map((x) => (/^[0-9a-f]{24}$/i.test(x) || /^\d+$/.test(x) ? ":id" : x)).join("/");
+}
+
+export function recordRequest(durationMs, statusCode, pathname) {
   if (durations.length < MAX_DURATIONS_PER_WINDOW && Number.isFinite(durationMs)) {
     durations.push(durationMs);
+    const group = routeGroup(pathname);
+    if (!durationsByRoute.has(group)) durationsByRoute.set(group, []);
+    const arr = durationsByRoute.get(group);
+    if (arr.length < 1000) arr.push(durationMs);
   }
   if (statusCode >= 500) serverErrorCount += 1;
 }
@@ -55,14 +65,15 @@ export function recordRequest(durationMs, statusCode) {
 export function requestStatsMiddleware(req, res, next) {
   if (!req.path?.startsWith("/api/") || req.path === "/api/health") return next();
   const started = performance.now();
-  res.on("finish", () => recordRequest(performance.now() - started, res.statusCode));
+  res.on("finish", () => recordRequest(performance.now() - started, res.statusCode, req.path));
   next();
 }
 
 function takeWindow() {
-  const taken = { since: new Date(windowStartAt), durations, serverErrorCount };
+  const taken = { since: new Date(windowStartAt), durations, durationsByRoute, serverErrorCount };
   windowStartAt = Date.now();
   durations = [];
+  durationsByRoute = new Map();
   serverErrorCount = 0;
   return taken;
 }
@@ -164,6 +175,13 @@ export async function collectSample() {
       apiP95Ms: latency.p95Ms,
       apiMaxMs: latency.maxMs,
       requestCount: latency.count,
+      // Nhóm route chậm nhất trong chu kỳ để biết p95 chung do đâu (AI/upload
+      // hay API thường) thay vì tối ưu mù; p95 chung vẫn giữ nguyên.
+      slowestRoutes: [...win.durationsByRoute.entries()]
+        .map(([route, arr]) => ({ route, ...summarizeDurations(arr) }))
+        .filter((x) => x.count > 0)
+        .sort((a, b) => (b.p95Ms || 0) - (a.p95Ms || 0))
+        .slice(0, 5),
       serverErrorCount: win.serverErrorCount,
       clientErrorCount,
       dbOk: db.dbOk,

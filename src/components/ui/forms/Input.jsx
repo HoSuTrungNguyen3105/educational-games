@@ -22,16 +22,16 @@ export const Input = forwardRef(({
 }, ref) => {
   const getBaseClass = () => {
     if (variant === "dark") {
-      return "edu-w-full edu-rounded-xl edu-border edu-border-white-20 edu-px-3 edu-py-2 bg-white/8 edu-text-white edu-font-body edu-text-sm edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40 edu-focus-border-gold-50 edu-transition";
+      return "forms-input__get-base admin-white-text bg-white/8";
     }
     if (variant === "minimal") {
-      return "edu-w-full edu-px-3 edu-py-2 edu-bg-transparent edu-text-ink edu-font-body edu-text-sm edu-focus-outline-none";
+      return "forms-input__get-base--2 admin-bg-surface";
     }
-    return "edu-w-full edu-rounded-xl edu-border edu-border-ink-15 edu-px-3 edu-py-2 edu-bg-paper2 edu-text-ink edu-font-body edu-text-sm edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40 edu-focus-border-gold-50 edu-transition";
+    return "forms-input__get-base--3 admin-panel-surface admin-bg-surface";
   };
 
   const baseClass = getBaseClass();
-  const inputClass = `${baseClass} ${disabled ? "edu-opacity-50 edu-cursor-not-allowed" : ""} ${className}`;
+  const inputClass = `${baseClass} ${disabled ? "forms-input__field" : ""} ${className}`;
 
   const handleChange = (e) => {
     if (type === "number") {
@@ -76,14 +76,14 @@ export const Input = forwardRef(({
 
   if (label) {
     return (
-      <div className={full ? "edu-w-full" : ""}>
+      <div className={full ? "forms-input__block" : ""}>
         {label && (
-          <label htmlFor={id} className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63 edu-leading-tight edu-block edu-mb-1">
+          <label htmlFor={id} className="forms-input__label admin-muted-text">
             {label}
           </label>
         )}
         {inputElement}
-        {hint && <p className="edu-text-10px edu-text-b7a987 edu-mt-0-5-f8e47d">{hint}</p>}
+        {hint && <p className="forms-input__text admin-muted-text">{hint}</p>}
       </div>
     );
   }

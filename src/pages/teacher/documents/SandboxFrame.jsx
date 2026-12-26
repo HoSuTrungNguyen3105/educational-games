@@ -69,7 +69,7 @@ const SandboxFrame = forwardRef(function SandboxFrame({ srcDoc, width = 794, min
   }, [srcDoc, minHeight]);
 
   return (
-    <div style={{ width: Math.round(width * zoom), height: Math.round(height * zoom) }} className="edu-mx-auto edu-shrink-0">
+    <div style={{ width: Math.round(width * zoom), height: Math.round(height * zoom) }} className="documents-sandbox-frame__block">
       <iframe
         ref={setFrame}
         title="Xem trước tài liệu"

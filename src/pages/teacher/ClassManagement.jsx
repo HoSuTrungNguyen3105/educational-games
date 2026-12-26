@@ -282,13 +282,13 @@ export default function ClassManagement({ user, showToast } = {}) {
     });
   }
 
-  const inputCls = "edu-w-full edu-px-3 edu-py-2 edu-rounded-xl edu-border edu-border-ink-10 edu-bg-paper2 edu-text-ink edu-font-body edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40";
+  const inputCls = "class__field admin-panel-surface admin-bg-surface";
 
   return (
-    <div className="edu-space-y-6">
+    <div className="class__block">
       <ManagementHeader subtitle="Quản lý lớp học" title="Lớp học">
-        <PrimaryButton onClick={() => setShowCreate(true)} className="edu-imp-bg-gold edu-hover-imp-bg-gold-80 edu-imp-px-4 edu-imp-py-2 edu-imp-text-sm edu-flex edu-items-center edu-gap-2">
-          <IconAdd className="edu-w-4 edu-h-4" /> Tạo lớp
+        <PrimaryButton onClick={() => setShowCreate(true)} className="class__primary-button admin-flex-row">
+          <IconAdd className="class__icon-add" /> Tạo lớp
         </PrimaryButton>
       </ManagementHeader>
 
@@ -296,31 +296,31 @@ export default function ClassManagement({ user, showToast } = {}) {
         <Modal
           onClose={() => setShowCreate(false)}
           unstyled
-          overlayClassName="edu-bg-black-40 edu-p-4"
-          contentClassName="edu-bg-paper edu-rounded-2xl edu-shadow-xl edu-w-full edu-max-w-md edu-p-6 anim-pop"
+          overlayClassName="class__modal admin-bg-surface admin-accent-surface"
+          contentClassName="class__modal--2 admin-paper-surface admin-flat-shadow admin-bg-surface anim-pop"
         >
-          <div className="edu-flex edu-items-center edu-justify-between edu-mb-4">
-            <h2 className="edu-font-display edu-text-lg edu-text-ink">Tạo lớp mới</h2>
-            <button onClick={() => setShowCreate(false)}><IconClose className="edu-w-5 edu-h-5 edu-text-ink-40" /></button>
+          <div className="class__layout admin-flex-row">
+            <h2 className="class__section-title">Tạo lớp mới</h2>
+            <button onClick={() => setShowCreate(false)}><IconClose className="class__icon-close admin-muted-text" /></button>
           </div>
-          {formError && <p className="edu-text-sm edu-text-red-500 edu-mb-3">{formError}</p>}
-          <form onSubmit={handleCreate} className="edu-space-y-4">
+          {formError && <p className="class__text">{formError}</p>}
+          <form onSubmit={handleCreate} className="class__form">
             <div>
-              <label className="edu-block edu-text-sm edu-font-body edu-text-ink-60 edu-mb-1">Tên lớp</label>
+              <label className="class__label admin-muted-text">Tên lớp</label>
               <input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })}
                 className={inputCls} placeholder="VD: 2A5" required />
             </div>
             <div>
-              <label className="edu-block edu-text-sm edu-font-body edu-text-ink-60 edu-mb-1">Mã lớp</label>
+              <label className="class__label admin-muted-text">Mã lớp</label>
               <input value={form.code} onChange={e => setForm({ ...form, code: e.target.value })}
                 className={inputCls} placeholder="VD: 2A5" required />
             </div>
             <div>
-              <label className="edu-block edu-text-sm edu-font-body edu-text-ink-60 edu-mb-1">Năm học</label>
+              <label className="class__label admin-muted-text">Năm học</label>
               <input value={form.schoolYear} onChange={e => setForm({ ...form, schoolYear: e.target.value })}
                 className={inputCls} placeholder="VD: 2025-2026" />
             </div>
-            <PrimaryButton type="submit" disabled={saving} className="edu-imp-bg-gold edu-hover-imp-bg-gold-80 edu-w-full edu-imp-py-2-5 edu-imp-text-sm">
+            <PrimaryButton type="submit" disabled={saving} className="class__primary-button--2">
               {saving ? 'Đang tạo...' : 'Tạo lớp'}
             </PrimaryButton>
           </form>
@@ -328,19 +328,19 @@ export default function ClassManagement({ user, showToast } = {}) {
       )}
 
       {error && !classes && (
-        <div className="edu-p-4 edu-rounded-xl edu-bg-red-50 edu-text-red-600 edu-text-sm edu-font-body edu-flex edu-items-center edu-justify-between">
+        <div className="class__layout--2 admin-flex-row admin-bg-surface admin-accent-surface">
           <span>{error}</span>
-          <button onClick={loadClasses} className="edu-font-semibold edu-hover-underline">Thử lại</button>
+          <button onClick={loadClasses} className="class__button">Thử lại</button>
         </div>
       )}
       {!error && !classes && <Loader label="Đang tải danh sách lớp..." />}
       {!error && classes && total === 0 && !debouncedQuery && (
         <EmptyState icon={<School />} title="Chưa có lớp nào"
           subtitle="Tạo lớp đầu tiên để bắt đầu quản lý học sinh."
-          action={<PrimaryButton onClick={() => setShowCreate(true)} className="edu-imp-bg-gold edu-hover-imp-bg-gold-80 edu-imp-px-4 edu-imp-py-2 edu-imp-text-sm">+ Tạo lớp</PrimaryButton>} />
+          action={<PrimaryButton onClick={() => setShowCreate(true)} className="class__empty-state">+ Tạo lớp</PrimaryButton>} />
       )}
       {!error && classes && (total > 0 || debouncedQuery) && (
-        <div className="edu-space-y-4">
+        <div className="class__block--2">
           <GridToolbar
             search={{ value: query, onChange: setQuery, placeholder: "Tìm kiếm" }}
             mode={mode}
@@ -350,7 +350,7 @@ export default function ClassManagement({ user, showToast } = {}) {
           <BulkDeleteBar count={sel.count} itemLabel="lớp" deleting={bulkDeleting}
             onDeleteSelected={doBulkRemove} onClear={sel.clear} />
           {classes.length > 0 && (
-            <label className="edu-flex edu-items-center edu-gap-2 edu-text-sm edu-font-body edu-text-ink-70 edu-cursor-pointer">
+            <label className="class__label--2 admin-muted-text admin-flex-row">
               <Checkbox checked={sel.allSelected(classes.map((c) => c.id))} onChange={() => sel.toggleAll(classes.map((c) => c.id))} />
               Chọn tất cả lớp ở trang này
             </label>
@@ -371,11 +371,11 @@ export default function ClassManagement({ user, showToast } = {}) {
                     cls.status === 'INACTIVE' ? 'Đã đóng' : null,
                   ].filter(Boolean).join(' · ') || undefined}
                   extra={(
-                    <div className="edu-flex edu-items-center edu-gap-2">
+                    <div className="class__grid-card admin-flex-row">
                       <Checkbox checked={sel.isSelected(cls.id)} onChange={() => sel.toggle(cls.id)} label="Chọn để xóa" />
                       <button onClick={() => copy(cls.code, cls.code)}
-                      className="edu-self-start edu-flex edu-items-center edu-gap-1 edu-px-2 edu-py-1 edu-rounded-lg edu-bg-gold-10 edu-text-gold edu-text-xs edu-font-mono edu-hover-bg-gold-20 edu-transition">
-                      {copiedKey === cls.code ? <IconCheck className="edu-w-3-5 edu-h-3-5" /> : <Copy className="edu-w-3-5 edu-h-3-5" />}
+                      className="class__grid-card--2 admin-flex-row admin-bg-surface admin-accent-surface">
+                      {copiedKey === cls.code ? <IconCheck className="class__grid-card--3" /> : <Copy className="class__grid-card--3" />}
                         {copiedKey === cls.code ? "Đã sao chép mã" : "Sao chép mã"}
                       </button>
                     </div>
@@ -383,9 +383,9 @@ export default function ClassManagement({ user, showToast } = {}) {
                   footerActions={[
                     { label: "Sửa", icon: <IconEdit />, onClick: () => openEdit(cls), tone: "muted" },
                     { label: "Xem học sinh", icon: <IconUsers />, onClick: () => navigate(`/dashboard/classes/${cls.id}/students`), tone: "blue" },
-                    { label: "Đặt lại mật khẩu", icon: <KeyRound className="edu-w-4 edu-h-4" />, onClick: () => openReset(cls), tone: "muted" },
-                    { label: "Báo cáo Excel", icon: <FileSpreadsheet className="edu-w-4 edu-h-4" />, onClick: () => downloadReport(cls), tone: "muted" },
-                    { label: "Chuyển năm học", icon: <ArrowUpCircle className="edu-w-4 edu-h-4" />, onClick: () => openPromote(cls), tone: "blue" },
+                    { label: "Đặt lại mật khẩu", icon: <KeyRound className="class__grid-card--4" />, onClick: () => openReset(cls), tone: "muted" },
+                    { label: "Báo cáo Excel", icon: <FileSpreadsheet className="class__grid-card--4" />, onClick: () => downloadReport(cls), tone: "muted" },
+                    { label: "Chuyển năm học", icon: <ArrowUpCircle className="class__grid-card--4" />, onClick: () => openPromote(cls), tone: "blue" },
                     { label: "Xoá", icon: <IconTrash />, onClick: () => handleDelete(cls), tone: "red" },
                   ]}
                 />
@@ -412,12 +412,12 @@ export default function ClassManagement({ user, showToast } = {}) {
                       <td>
                         <Checkbox checked={sel.isSelected(cls.id)} onChange={() => sel.toggle(cls.id)} />
                       </td>
-                      <td className="edu-font-semibold">{cls.name}</td>
+                      <td className="class__cell">{cls.name}</td>
                       <td>
                         <button onClick={() => copy(cls.code, cls.code)}
-                          className="edu-inline-flex edu-items-center edu-gap-1 edu-font-mono edu-text-8a7c63 edu-hover-text-gold edu-transition">
+                          className="class__button--2 admin-muted-text">
                           {cls.code}
-                          {copiedKey === cls.code ? <IconCheck className="edu-w-3-5 edu-h-3-5" /> : <Copy className="edu-w-3-5 edu-h-3-5" />}
+                          {copiedKey === cls.code ? <IconCheck className="class__icon-check" /> : <Copy className="class__copy" />}
                         </button>
                       </td>
                       <td>{cls.schoolYear || "—"}</td>
@@ -426,12 +426,12 @@ export default function ClassManagement({ user, showToast } = {}) {
                       <td>{cls.status === 'INACTIVE' ? 'Đã đóng' : 'Đang hoạt động'}</td>
                       <td>
                         <RowActions variant="row" actions={[
-                          { label: "Sửa", icon: <IconEdit className="edu-w-4 edu-h-4" />, onClick: () => openEdit(cls), tone: "muted" },
-                          { label: "Xem học sinh", icon: <IconUsers className="edu-w-4 edu-h-4" />, onClick: () => navigate(`/dashboard/classes/${cls.id}/students`), tone: "blue" },
-                          { label: "Đặt lại mật khẩu", icon: <KeyRound className="edu-w-4 edu-h-4" />, onClick: () => openReset(cls), tone: "muted" },
-                          { label: "Báo cáo Excel", icon: <FileSpreadsheet className="edu-w-4 edu-h-4" />, onClick: () => downloadReport(cls), tone: "muted" },
-                          { label: "Chuyển năm học", icon: <ArrowUpCircle className="edu-w-4 edu-h-4" />, onClick: () => openPromote(cls), tone: "blue" },
-                          { label: "Xoá", icon: <IconTrash className="edu-w-4 edu-h-4" />, onClick: () => handleDelete(cls), tone: "red" },
+                          { label: "Sửa", icon: <IconEdit className="class__row-actions" />, onClick: () => openEdit(cls), tone: "muted" },
+                          { label: "Xem học sinh", icon: <IconUsers className="class__row-actions" />, onClick: () => navigate(`/dashboard/classes/${cls.id}/students`), tone: "blue" },
+                          { label: "Đặt lại mật khẩu", icon: <KeyRound className="class__row-actions" />, onClick: () => openReset(cls), tone: "muted" },
+                          { label: "Báo cáo Excel", icon: <FileSpreadsheet className="class__row-actions" />, onClick: () => downloadReport(cls), tone: "muted" },
+                          { label: "Chuyển năm học", icon: <ArrowUpCircle className="class__row-actions" />, onClick: () => openPromote(cls), tone: "blue" },
+                          { label: "Xoá", icon: <IconTrash className="class__row-actions" />, onClick: () => handleDelete(cls), tone: "red" },
                         ]} />
                       </td>
                     </tr>
@@ -458,39 +458,39 @@ export default function ClassManagement({ user, showToast } = {}) {
 
       {promoteCls && (
         <Modal onClose={() => !promoting && setPromoteCls(null)}>
-          <div className="edu-p-5 edu-space-y-4">
-            <h2 className="edu-font-display edu-text-xl edu-text-ink">Chuyển năm học — lớp {promoteCls.name}</h2>
-            <p className="edu-text-sm edu-text-ink-60">
+          <div className="class__block--3">
+            <h2 className="class__section-title--2">Chuyển năm học — lớp {promoteCls.name}</h2>
+            <p className="class__text--2 admin-muted-text">
               Toàn bộ {promoteCls.studentCount ?? ''} học sinh của lớp {promoteCls.name} sẽ chuyển sang lớp mới,
               giáo viên phụ trách giữ nguyên. Lớp cũ được lưu trữ (ẩn khỏi danh sách, mã lớp cũ không vào được nữa).
             </p>
-            {promoteError && <p className="edu-text-sm edu-text-red-500">{promoteError}</p>}
-            <div className="edu-space-y-3">
+            {promoteError && <p className="class__text--3">{promoteError}</p>}
+            <div className="class__block--4">
               <div>
-                <label className="edu-block edu-text-sm edu-font-body edu-text-ink-60 edu-mb-1">Tên lớp mới</label>
+                <label className="class__label admin-muted-text">Tên lớp mới</label>
                 <input value={promoteForm.name} onChange={(e) => setPromoteForm({ ...promoteForm, name: e.target.value })}
                   className={inputCls} placeholder="VD: 3N2" />
               </div>
               <div>
-                <label className="edu-block edu-text-sm edu-font-body edu-text-ink-60 edu-mb-1">Mã lớp mới</label>
+                <label className="class__label admin-muted-text">Mã lớp mới</label>
                 <input value={promoteForm.code} onChange={(e) => setPromoteForm({ ...promoteForm, code: e.target.value })}
                   className={inputCls} placeholder="VD: 3N2" />
               </div>
               <div>
-                <label className="edu-block edu-text-sm edu-font-body edu-text-ink-60 edu-mb-1">Năm học mới</label>
+                <label className="class__label admin-muted-text">Năm học mới</label>
                 <input value={promoteForm.schoolYear} onChange={(e) => setPromoteForm({ ...promoteForm, schoolYear: e.target.value })}
                   className={inputCls} placeholder="VD: 2026-2027" />
               </div>
-              <label className="edu-flex edu-items-center edu-gap-2 edu-text-sm edu-font-body edu-text-ink-70 edu-cursor-pointer">
+              <label className="class__label--2 admin-muted-text admin-flex-row">
                 <Checkbox checked={promoteForm.archiveOld} onChange={() => setPromoteForm({ ...promoteForm, archiveOld: !promoteForm.archiveOld })} />
                 Lưu trữ lớp cũ sau khi chuyển
               </label>
             </div>
-            <div className="edu-flex edu-gap-3">
+            <div className="class__layout--3 admin-flex-row">
               <button onClick={() => setPromoteCls(null)} disabled={promoting}
-                className="edu-flex-1 edu-px-4 edu-py-2-5 edu-rounded-2xl edu-border edu-border-ink-10 edu-text-sm edu-text-ink-60 edu-hover-bg-ink-5 edu-transition">Hủy</button>
+                className="class__button--3 admin-muted-text admin-flex-grow">Hủy</button>
               <button onClick={handlePromote} disabled={promoting}
-                className="edu-flex-1 edu-px-4 edu-py-2-5 edu-rounded-2xl edu-bg-gold edu-text-white edu-text-sm edu-font-semibold edu-shadow edu-disabled-opacity-50">
+                className="class__button--4 admin-flat-shadow admin-flex-grow admin-white-text admin-bg-surface admin-accent-surface">
                 {promoting ? 'Đang chuyển…' : 'Chuyển năm học'}
               </button>
             </div>
@@ -500,34 +500,34 @@ export default function ClassManagement({ user, showToast } = {}) {
 
       {resetCls && (
         <Modal onClose={() => !resetting && setResetCls(null)} wide>
-          <div className="edu-p-5 edu-space-y-4">
-            <div className="edu-flex edu-items-start edu-justify-between edu-gap-3">
+          <div className="class__block--3">
+            <div className="class__layout--4 admin-flex-row">
               <div>
-                <h2 className="edu-font-display edu-text-xl edu-text-ink">Đặt lại mật khẩu lớp {resetCls.name}</h2>
-                <p className="edu-text-sm edu-text-8a7c63 edu-mt-1-cc2c9a">
+                <h2 className="class__section-title--2">Đặt lại mật khẩu lớp {resetCls.name}</h2>
+                <p className="class__text--4 admin-muted-text">
                   {resetResult
                     ? `Đã đặt lại cho ${resetResult.count} học sinh. Lưu lại danh sách này để phát cho các em — mật khẩu cũng xem được ở cột Mật khẩu trang Người dùng.`
                     : `Toàn bộ học sinh của lớp${resetCls.studentCount != null ? ` (${resetCls.studentCount} em)` : ''} sẽ có mật khẩu mới, mật khẩu cũ hết hiệu lực ngay.`}
                 </p>
               </div>
-              <button onClick={() => !resetting && setResetCls(null)} aria-label="Đóng"><IconClose className="edu-w-5 edu-h-5 edu-text-ink-40" /></button>
+              <button onClick={() => !resetting && setResetCls(null)} aria-label="Đóng"><IconClose className="class__icon-close admin-muted-text" /></button>
             </div>
 
             {!resetResult ? (
               <>
-                <div className="edu-space-y-2">
-                  <label className="edu-flex edu-items-start edu-gap-2-5 edu-rounded-2xl edu-border edu-border-ink-10 edu-p-3 edu-cursor-pointer edu-hover-bg-ink-0-02">
-                    <input type="radio" name="reset-mode" className="edu-mt-1-cc2c9a" checked={resetMode === 'random'} onChange={() => setResetMode('random')} />
+                <div className="class__block--5">
+                  <label className="class__label--3 admin-flex-row">
+                    <input type="radio" name="reset-mode" className="class__field--2" checked={resetMode === 'random'} onChange={() => setResetMode('random')} />
                     <span>
-                      <span className="edu-block edu-text-sm edu-font-semibold edu-text-ink">Mật khẩu riêng từng em (tự sinh)</span>
-                      <span className="edu-block edu-text-xs edu-text-8a7c63">Mỗi em một mật khẩu 6 chữ số khác nhau, dễ gõ, an toàn hơn mật khẩu chung.</span>
+                      <span className="class__text--5">Mật khẩu riêng từng em (tự sinh)</span>
+                      <span className="class__text--6 admin-muted-text">Mỗi em một mật khẩu 6 chữ số khác nhau, dễ gõ, an toàn hơn mật khẩu chung.</span>
                     </span>
                   </label>
-                  <label className="edu-flex edu-items-start edu-gap-2-5 edu-rounded-2xl edu-border edu-border-ink-10 edu-p-3 edu-cursor-pointer edu-hover-bg-ink-0-02">
-                    <input type="radio" name="reset-mode" className="edu-mt-1-cc2c9a" checked={resetMode === 'shared'} onChange={() => setResetMode('shared')} />
+                  <label className="class__label--3 admin-flex-row">
+                    <input type="radio" name="reset-mode" className="class__field--2" checked={resetMode === 'shared'} onChange={() => setResetMode('shared')} />
                     <span>
-                      <span className="edu-block edu-text-sm edu-font-semibold edu-text-ink">Mật khẩu chung cho cả lớp</span>
-                      <span className="edu-block edu-text-xs edu-text-8a7c63">Cả lớp dùng một mật khẩu do thầy/cô đặt, đọc một lần cho cả lớp.</span>
+                      <span className="class__text--5">Mật khẩu chung cho cả lớp</span>
+                      <span className="class__text--6 admin-muted-text">Cả lớp dùng một mật khẩu do thầy/cô đặt, đọc một lần cho cả lớp.</span>
                     </span>
                   </label>
                 </div>
@@ -540,51 +540,51 @@ export default function ClassManagement({ user, showToast } = {}) {
                     autoFocus
                   />
                 )}
-                {resetError && <p className="edu-text-sm edu-text-red-600">{resetError}</p>}
-                <div className="edu-flex edu-justify-end edu-gap-2">
+                {resetError && <p className="class__text--7">{resetError}</p>}
+                <div className="class__layout--5 admin-flex-row">
                   <button onClick={() => setResetCls(null)} disabled={resetting}
-                    className="edu-px-4 edu-py-2 edu-rounded-xl edu-border edu-border-ink-15 edu-text-sm edu-font-semibold edu-text-ink-70 edu-hover-bg-ink-5 edu-transition">
+                    className="class__button--5 admin-muted-text">
                     Hủy
                   </button>
-                  <PrimaryButton onClick={handleResetSubmit} disabled={resetting} className="edu-imp-px-4 edu-imp-py-2 edu-imp-text-sm">
+                  <PrimaryButton onClick={handleResetSubmit} disabled={resetting} className="class__primary-button--3">
                     {resetting ? 'Đang đặt lại…' : 'Đặt lại mật khẩu'}
                   </PrimaryButton>
                 </div>
               </>
             ) : (
               <>
-                <div className="edu-max-h-72 edu-overflow-y-auto edu-rounded-2xl edu-border edu-border-ink-10">
-                  <table className="edu-w-full edu-text-sm">
-                    <thead className="edu-bg-ink-0-03 edu-sticky edu-top-0">
+                <div className="class__panel">
+                  <table className="class__table">
+                    <thead className="class__table-head admin-bg-surface admin-accent-surface">
                       <tr>
-                        <th className="edu-text-left edu-px-3 edu-py-2 edu-font-semibold edu-text-ink-70">Họ tên</th>
-                        <th className="edu-text-left edu-px-3 edu-py-2 edu-font-semibold edu-text-ink-70">Tên đăng nhập</th>
-                        <th className="edu-text-left edu-px-3 edu-py-2 edu-font-semibold edu-text-ink-70">Mật khẩu mới</th>
+                        <th className="class__header-cell admin-muted-text">Họ tên</th>
+                        <th className="class__header-cell admin-muted-text">Tên đăng nhập</th>
+                        <th className="class__header-cell admin-muted-text">Mật khẩu mới</th>
                       </tr>
                     </thead>
                     <tbody>
                       {resetResult.students.map((s) => (
-                        <tr key={s.username} className="edu-border-t edu-border-ink-5">
-                          <td className="edu-px-3 edu-py-1-5">{s.name}</td>
-                          <td className="edu-px-3 edu-py-1-5 edu-font-mono edu-text-xs">{s.username}</td>
-                          <td className="edu-px-3 edu-py-1-5 edu-font-mono edu-font-semibold">{s.password}</td>
+                        <tr key={s.username} className="class__table-row">
+                          <td className="class__cell--2">{s.name}</td>
+                          <td className="class__cell--3">{s.username}</td>
+                          <td className="class__cell--4">{s.password}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
-                <div className="edu-flex edu-flex-wrap edu-justify-end edu-gap-2">
+                <div className="class__layout--6 admin-flex-row">
                   <button
                     onClick={() => copy(resetResult.students.map((s) => `${s.name}\t${s.username}\t${s.password}`).join('\n'), 'reset-list')}
-                    className="edu-inline-flex edu-items-center edu-gap-1-5 edu-px-4 edu-py-2 edu-rounded-xl edu-border edu-border-ink-15 edu-text-sm edu-font-semibold edu-text-ink-70 edu-hover-bg-ink-5 edu-transition">
-                    {copiedKey === 'reset-list' ? <IconCheck className="edu-w-4 edu-h-4" /> : <Copy className="edu-w-4 edu-h-4" />}
+                    className="class__button--6 admin-muted-text">
+                    {copiedKey === 'reset-list' ? <IconCheck className="class__icon-check--2" /> : <Copy className="class__copy--2" />}
                     {copiedKey === 'reset-list' ? 'Đã sao chép' : 'Sao chép danh sách'}
                   </button>
                   <button onClick={downloadResetCsv}
-                    className="edu-inline-flex edu-items-center edu-gap-1-5 edu-px-4 edu-py-2 edu-rounded-xl edu-border edu-border-ink-15 edu-text-sm edu-font-semibold edu-text-ink-70 edu-hover-bg-ink-5 edu-transition">
-                    <Download className="edu-w-4 edu-h-4" /> Tải CSV
+                    className="class__button--6 admin-muted-text">
+                    <Download className="class__download" /> Tải CSV
                   </button>
-                  <PrimaryButton onClick={() => setResetCls(null)} className="edu-imp-px-4 edu-imp-py-2 edu-imp-text-sm">Xong</PrimaryButton>
+                  <PrimaryButton onClick={() => setResetCls(null)} className="class__primary-button--3">Xong</PrimaryButton>
                 </div>
               </>
             )}

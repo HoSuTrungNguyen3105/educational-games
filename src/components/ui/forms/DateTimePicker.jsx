@@ -102,49 +102,49 @@ export default function DateTimePicker({ value, onChange, placeholder = "Chọn 
   const display = value ? `${formatDate(value + ":00")} · ${formatTime(value + ":00")}` : "";
 
   return (
-    <div className="edu-relative" ref={panelRef}>
+    <div className="forms-date-time-picker__block admin-relative" ref={panelRef}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="edu-w-full edu-flex edu-items-center edu-gap-2 edu-px-3 edu-py-2 edu-border edu-border-ink-10 edu-rounded-xl edu-text-sm edu-bg-white edu-hover-border-gold-60 edu-transition edu-text-left"
+        className="forms-date-time-picker__button admin-flex-row admin-bg-surface"
       >
-        <IconCalendar className="edu-w-4 edu-h-4 edu-text-gold edu-flex-shrink-0" />
-        <span className={display ? "edu-text-ink edu-font-medium" : "edu-text-gray-400"}>{display || placeholder}</span>
+        <IconCalendar className="forms-date-time-picker__icon-calendar" />
+        <span className={display ? "forms-date-time-picker__text" : "forms-date-time-picker__text--2"}>{display || placeholder}</span>
       </button>
 
       {open && (
-        <div className="edu-absolute edu-z-50 edu-mt-2-2c9310 edu-w-300px edu-max-w-calc-100vw-3rem edu-bg-white edu-rounded-2xl edu-shadow-2xl edu-border edu-border-ink-10 edu-p-4 anim-pop">
+        <div className="forms-date-time-picker__panel admin-flat-shadow admin-bg-surface anim-pop">
           {/* Header tháng */}
-          <div className="edu-flex edu-items-center edu-justify-between edu-mb-3">
-            <button type="button" onClick={() => shiftMonth(-1)} className="edu-p-1-5 edu-rounded-lg edu-hover-bg-ink-5 edu-transition">
-              <ChevronLeft className="edu-w-4 edu-h-4 edu-text-ink-60" />
+          <div className="forms-date-time-picker__layout admin-flex-row">
+            <button type="button" onClick={() => shiftMonth(-1)} className="forms-date-time-picker__button--2">
+              <ChevronLeft className="forms-date-time-picker__chevron-left admin-muted-text" />
             </button>
-            <p className="edu-font-display edu-font-bold edu-text-ink edu-text-sm">
+            <p className="forms-date-time-picker__text--3">
               {VI_MONTHS[view.m]} {view.y}
             </p>
-            <button type="button" onClick={() => shiftMonth(1)} className="edu-p-1-5 edu-rounded-lg edu-hover-bg-ink-5 edu-transition">
-              <ChevronRight className="edu-w-4 edu-h-4 edu-text-ink-60" />
+            <button type="button" onClick={() => shiftMonth(1)} className="forms-date-time-picker__button--2">
+              <ChevronRight className="forms-date-time-picker__chevron-right admin-muted-text" />
             </button>
           </div>
 
           {/* Lưới ngày */}
-          <div className="edu-grid edu-grid-cols-7 edu-gap-1 edu-mb-1">
+          <div className="forms-date-time-picker__grid">
             {VI_WEEKDAYS.map((w) => (
-              <div key={w} className="edu-text-center edu-text-10px edu-font-bold edu-text-ink-40 edu-py-1">{w}</div>
+              <div key={w} className="forms-date-time-picker__text--4 admin-muted-text">{w}</div>
             ))}
           </div>
-          <div className="edu-grid edu-grid-cols-7 edu-gap-1">
+          <div className="forms-date-time-picker__grid--2">
             {days.map((d, i) => (
               <button
                 key={i}
                 type="button"
                 disabled={!d}
                 onClick={() => pickDay(d)}
-                className={`edu-aspect-square edu-rounded-xl edu-text-xs edu-font-semibold edu-transition edu-flex edu-items-center edu-justify-center ${
-                  !d ? "edu-invisible"
-                  : isSelected(d) ? "edu-bg-gold edu-text-white edu-shadow-md edu-shadow-gold-30"
-                  : isToday(d) ? "edu-bg-gold-15 edu-text-gold edu-border edu-border-gold-40"
-                  : "edu-text-ink-70 edu-hover-bg-ink-5"
+                className={`forms-date-time-picker__button--3 admin-flex-row ${
+                  !d ? "forms-date-time-picker__button--4"
+                  : isSelected(d) ? "forms-date-time-picker__button--5 admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface"
+                  : isToday(d) ? "forms-date-time-picker__button--6 admin-bg-surface admin-accent-surface"
+                  : "forms-date-time-picker__button--7 admin-muted-text"
                 }`}
               >
                 {d}
@@ -153,27 +153,27 @@ export default function DateTimePicker({ value, onChange, placeholder = "Chọn 
           </div>
 
           {/* Chọn giờ */}
-          <div className="edu-flex edu-items-center edu-gap-2 edu-mt-4 edu-pt-3 edu-border-t edu-border-ink-10">
-            <Clock className="edu-w-4 edu-h-4 edu-text-gold edu-flex-shrink-0" />
-            <div className="edu-flex edu-items-center edu-gap-1 edu-flex-1">
+          <div className="forms-date-time-picker__layout--2 admin-flex-row">
+            <Clock className="forms-date-time-picker__clock" />
+            <div className="forms-date-time-picker__layout--3 admin-flex-row admin-flex-grow">
               <Select
                 value={pad(sel.hh)}
                 onChange={(v) => setSel((s) => ({ ...s, hh: parseInt(v, 10) }))}
                 options={Array.from({ length: 24 }, (_, h) => ({ value: pad(h), label: pad(h) }))}
-                className="edu-flex-1 edu-px-2 edu-py-1-5 edu-border edu-border-ink-10 edu-rounded-lg edu-text-sm edu-font-bold edu-text-ink edu-bg-white edu-focus-border-gold edu-outline-none edu-text-center"
+                className="forms-date-time-picker__select admin-flex-grow admin-bg-surface"
               />
-              <span className="edu-font-bold edu-text-ink-40">:</span>
+              <span className="forms-date-time-picker__text--5 admin-muted-text">:</span>
               <Select
                 value={pad(sel.mm)}
                 onChange={(v) => setSel((s) => ({ ...s, mm: parseInt(v, 10) }))}
                 options={Array.from({ length: 12 }, (_, i) => i * 5).map((m) => ({ value: pad(m), label: pad(m) }))}
-                className="edu-flex-1 edu-px-2 edu-py-1-5 edu-border edu-border-ink-10 edu-rounded-lg edu-text-sm edu-font-bold edu-text-ink edu-bg-white edu-focus-border-gold edu-outline-none edu-text-center"
+                className="forms-date-time-picker__select admin-flex-grow admin-bg-surface"
               />
             </div>
           </div>
 
           {/* Phím tắt */}
-          <div className="edu-flex edu-flex-wrap edu-gap-1-5 edu-mt-3">
+          <div className="forms-date-time-picker__layout--4 admin-flex-row">
             {[
               { label: "Bây giờ", fn: (n) => n },
               { label: "+1 giờ", fn: (n) => new Date(n.getTime() + 3600000) },
@@ -184,7 +184,7 @@ export default function DateTimePicker({ value, onChange, placeholder = "Chọn 
                 key={q.label}
                 type="button"
                 onClick={() => applyQuick(q.fn)}
-                className="edu-px-2-5 edu-py-1 edu-rounded-full edu-text-11px edu-font-semibold edu-bg-ink-5 edu-text-ink-60 edu-hover-bg-gold-15 edu-hover-text-gold edu-transition"
+                className="forms-date-time-picker__button--8 admin-muted-text admin-bg-surface admin-accent-surface admin-pill"
               >
                 {q.label}
               </button>
@@ -192,18 +192,18 @@ export default function DateTimePicker({ value, onChange, placeholder = "Chọn 
           </div>
 
           {/* Actions */}
-          <div className="edu-flex edu-gap-2 edu-mt-4">
+          <div className="forms-date-time-picker__layout--5 admin-flex-row">
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="edu-flex-1 edu-py-2 edu-rounded-xl edu-text-sm edu-font-semibold edu-text-gray-500 edu-hover-bg-ink-5 edu-transition"
+              className="forms-date-time-picker__button--9 admin-flex-grow"
             >
               Hủy
             </button>
             <button
               type="button"
               onClick={confirm}
-              className="edu-flex-1 edu-py-2 edu-rounded-xl edu-text-sm edu-font-bold edu-bg-gold edu-text-white edu-hover-bg-gold-90 edu-transition edu-shadow-md edu-shadow-gold-20"
+              className="forms-date-time-picker__button--10 admin-flat-shadow admin-flex-grow admin-white-text admin-bg-surface admin-accent-surface"
             >
               Xong
             </button>
