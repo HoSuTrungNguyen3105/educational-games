@@ -1306,3 +1306,33 @@
 [data-theme="dark"] .edu-grid-card-desc,
 [data-theme="dark"] .edu-grid-foot--muted { color: var(--edu-muted); }
 [data-theme="dark"] .edu-more-tile.is-active { background: rgba(34, 113, 177, 0.18); }
+
+.edu-side-toggle {
+  align-self: flex-end;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 8px 8px 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.edu-side-toggle:hover { background: rgb(127 127 127 / 0.18); }
+
+.edu-admin-sidebar { transition: width .2s ease; }
+.edu-admin-sidebar.is-mini { width: 64px; min-width: 64px; }
+
+.is-mini .edu-side-toggle { align-self: center; margin-inline: 0; }
+.is-mini .edu-menu-search,
+.is-mini .edu-menu-label,
+.is-mini .edu-menu-item > span.flex-1,
+.is-mini .edu-side-user > .min-w-0 { display: none; }
+
+.is-mini .edu-menu-item {
+  position: relative;
+  justify-content: center;
+  padding-inline: 0;
+}
+.is-mini .edu-menu-item .edu-menu-badge { position: absolute; top: 0; right: 4px; }
+.is-mini .edu-side-user { justify-content: center; padding-inline: 0; }

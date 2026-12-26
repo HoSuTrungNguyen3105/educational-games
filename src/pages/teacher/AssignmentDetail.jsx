@@ -124,7 +124,7 @@ export default function AssignmentDetail({ assignmentId }) {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-start gap-3">
           <button
-            onClick={() => navigate('/dashboard')}
+            onClick={() => navigate(-1)}
             aria-label="Quay lại"
             className="mt-1 w-8 h-8 shrink-0 flex items-center justify-center rounded-full text-ink/40 hover:text-ink hover:bg-ink/5 transition"
           >
