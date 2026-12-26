@@ -86,7 +86,7 @@ export default function ContactBookPage({ showToast, initialTab = "leave" }) {
       const [lv, ib, cls, todo] = await Promise.all([
         contactBookApi.leaveRequests(),
         contactBookApi.inbox().catch(() => []),
-        classService.list().catch(() => []),
+        classService.list() /* không nuốt lỗi thành []: hiện lỗi thật + Thử lại */,
         statsService.todoCounts().catch(() => null),
       ]);
       setPendingExact(typeof todo?.leavePending === "number" ? todo.leavePending : null);
@@ -268,7 +268,7 @@ export function ParentMessagesPanel({ inbox: inboxProp, classes: classesProp, us
     try {
       const [ib, cls] = await Promise.all([
         contactBookApi.inbox(),
-        classService.list().catch(() => []),
+        classService.list() /* không nuốt lỗi thành []: hiện lỗi thật + Thử lại */,
       ]);
       setLocalInbox(Array.isArray(ib) ? ib : []);
       setLocalClasses(Array.isArray(cls) ? cls : cls?.items || []);
