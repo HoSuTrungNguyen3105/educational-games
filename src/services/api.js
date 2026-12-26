@@ -961,6 +961,7 @@ export const assignmentService = {
   async create(data) { return apiFetch("/api/assignments", { method: "POST", body: data }); },
   async join(code) { return apiFetch("/api/assignments/join", { method: "POST", body: { code } }); },
   async resolve(codeOrId) { return apiFetch(`/api/assignments/resolve/${encodeURIComponent(codeOrId)}`); },
+  async preview(id) { return apiFetch(`/api/assignments/${encodeURIComponent(id)}/preview`); },
   async start(id, { guestName } = {}) { return apiFetch(`/api/assignments/${id}/start`, { method: "POST", body: { guestName } }); },
   async getMySubmission(id, { guestName } = {}) { const qs = guestName ? `?guestName=${encodeURIComponent(guestName)}` : ""; return apiFetch(`/api/assignments/${id}/my-submission${qs}`); },
   async submit(id, submissionId, answers, { guestName } = {}) { return apiFetch(`/api/assignments/${id}/submit`, { method: "POST", body: { submissionId, answers, guestName } }); },

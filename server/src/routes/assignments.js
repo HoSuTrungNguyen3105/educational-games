@@ -150,6 +150,17 @@ r.get("/resolve/:codeOrId", async (req, res) => {
   } catch (e) { sendError(res, e.message, 500); }
 });
 
+// Admin xem nội dung mọi bài giao ở chế độ chỉ đọc (kể cả bài đích danh,
+// đã đóng/hết hạn) — không tạo submission, không nộp/chấm được.
+r.get("/:id/preview", auth, async (req, res) => {
+  try {
+    if (req.user.role !== "admin") return sendError(res, "Chỉ admin mới xem trước bài giao", 403);
+    const preview = await assignmentService.getAssignmentPreview(req.params.id);
+    if (!preview) return sendError(res, "Không tìm thấy bài giao", 404);
+    sendSuccess(res, preview);
+  } catch (e) { sendError(res, e.message, 500); }
+});
+
 // Get assignment by id (auth required for full details, but also used by guest flow)
 r.get("/:id", auth, async (req, res) => {
   try {
@@ -193,6 +204,7 @@ r.post("/join", auth, async (req, res) => {
 // Start submission (student/guest) — also returns remainingTime for exams
 r.post("/:id/start", optionalAuth, async (req, res) => {
   try {
+    if (req.user?.role === "admin") return sendError(res, "Admin chỉ xem bài giao, không làm/nộp bài được", 403);
     const { guestName } = req.body || {};
     const studentId = req.user?.sub || (guestName ? `guest_${guestName}_${req.params.id}` : null);
     if (!studentId) return sendError(res, "Cần đăng nhập hoặc nhập tên để bắt đầu", 400);
@@ -227,6 +239,7 @@ r.get("/:id/my-submission", optionalAuth, async (req, res) => {
 // Submit answers (student/guest)
 r.post("/:id/submit", optionalAuth, async (req, res) => {
   try {
+    if (req.user?.role === "admin") return sendError(res, "Admin chỉ xem bài giao, không làm/nộp bài được", 403);
     const { submissionId, answers, guestName } = req.body;
     if (!submissionId) return sendError(res, "submissionId là bắt buộc", 400);
     const studentId = req.user?.sub || (guestName ? `guest_${guestName}_${req.params.id}` : null);

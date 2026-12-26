@@ -66,7 +66,7 @@ export default function CurriculumManagement({ showToast }) {
       const names = (Array.isArray(list) ? list : list?.subjects || [])
         .map((s) => (typeof s === 'string' ? s : s?.name)).filter(Boolean)
       setSubjects(names)
-    } catch { /* vẫn gõ tay môn được */ }
+    } catch { /* giữ môn cũ trong danh sách chọn */ }
   }, [showToast]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { load() }, [load])
@@ -312,13 +312,12 @@ export default function CurriculumManagement({ showToast }) {
                     placeholder="Tên chủ đề"
                     full
                   />
-                  <Input
+                  <Select
                     label="Môn học"
                     value={t.sub}
-                    maxLength={60}
                     onChange={(v) => patchTopic(i, { sub: v })}
-                    placeholder="Môn học"
-                    list="curriculum-subjects"
+                    options={subjectOptions.map((name) => ({ value: name, label: name }))}
+                    aria-label={`Môn học chủ đề ${i + 1}`}
                     full
                   />
                   <Select
@@ -334,10 +333,6 @@ export default function CurriculumManagement({ showToast }) {
           })}
         </div>
 
-        <datalist id="curriculum-subjects">
-          {subjectOptions.map((s) => <option key={s} value={s} />)}
-        </datalist>
-
         <button
           type="button"
           onClick={() => patchEntry({
@@ -351,7 +346,7 @@ export default function CurriculumManagement({ showToast }) {
           {entry.topics.length >= 12 ? 'Đã đủ 12 chủ đề tối đa' : `Thêm chủ đề cho Lớp ${grade}`}
         </button>
         <p className="curriculum__text--16 admin-muted-text">
-          Môn học chọn từ danh mục Môn học (gõ để tìm, hoặc nhập môn mới). Game chọn từ danh mục game offline
+          Môn học chọn từ danh mục Môn học. Game chọn từ danh mục game offline
           phù hợp tiểu học lớp 1–5 (game kinh dị đã được lọc khỏi danh sách).
         </p>
       </section>

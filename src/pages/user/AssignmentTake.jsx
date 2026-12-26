@@ -306,6 +306,8 @@ export default function AssignmentTake({ code: codeOrId }) {
   // quả). peek: undefined = chưa peek, null = chưa từng bắt đầu.
   const [started, setStarted] = useState(false);
   const [peek, setPeek] = useState(undefined);
+  const [preview, setPreview] = useState(null);
+  const isAdmin = user?.role === 'admin';
   const [peeking, setPeeking] = useState(false);
   const startingRef = useRef(false);
   const assignmentRef = useRef(null);
@@ -323,9 +325,25 @@ export default function AssignmentTake({ code: codeOrId }) {
 
   useEffect(() => {
     if (!codeOrId) return;
+    if (isAdmin) { loadAdminPreview(); return () => { if (timerRef.current) clearInterval(timerRef.current); }; }
     resolveAssignment();
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
-  }, [codeOrId]);
+  }, [codeOrId, isAdmin]);
+
+  // Admin mở link bài giao: xem nội dung + đáp án ở chế độ chỉ đọc,
+  // không gọi start/submit (backend cũng chặn admin ở hai đường đó).
+  async function loadAdminPreview() {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await assignmentService.preview(codeOrId);
+      if (!data?.assignment) { setError('Không tìm thấy bài tập'); return; }
+      setPreview(data);
+      setAssignment(data.assignment);
+      setResolved(true);
+    } catch (err) { setError(err.message || 'Không tìm thấy bài tập'); }
+    finally { setLoading(false); }
+  }
 
   async function resolveAssignment() {
     setLoading(true);
@@ -352,7 +370,7 @@ export default function AssignmentTake({ code: codeOrId }) {
   const examSubmittingRef = useRef(false);
 
   useEffect(() => {
-    if (resolved && user && assignment) { clearGuestName(); gateOrInit(assignment.id, null); }
+    if (resolved && user && assignment && !isAdmin) { clearGuestName(); gateOrInit(assignment.id, null); }
   }, [resolved, user, assignment]);
 
   useEffect(() => {
@@ -555,6 +573,52 @@ export default function AssignmentTake({ code: codeOrId }) {
       </div>
     </div>
   );
+
+  if (isAdmin && preview) {
+    const a = preview.assignment;
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 p-4 sm:p-6">
+        <div className="max-w-3xl mx-auto space-y-4">
+          <div className="bg-white rounded-3xl shadow-sm border border-gray-200 p-5 sm:p-6 space-y-2">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 text-sky-700 text-xs font-bold">Admin · Chỉ xem — không nộp bài được</span>
+            <h1 className="text-2xl font-extrabold text-gray-800">{a.title || 'Bài tập'}</h1>
+            {a.description && <p className="text-sm text-gray-600">{a.description}</p>}
+            <p className="text-sm text-gray-500">
+              {a.subject ? `Môn: ${a.subject} · ` : ''}{preview.questions.length} câu hỏi
+              {a.isExam ? ` · Bài thi${a.examDuration ? ` ${a.examDuration} phút` : ''}` : ''}
+              {a.deadline ? ` · Hạn nộp: ${new Date(a.deadline).toLocaleString('vi-VN')}` : ''}
+              {a.status && a.status !== 'ACTIVE' ? ` · Trạng thái: ${a.status}` : ''}
+            </p>
+          </div>
+          {preview.questions.map((q, idx) => (
+            <div key={q.id || idx} className="bg-white rounded-3xl shadow-sm border border-gray-200 p-5 sm:p-6 space-y-3">
+              <p className="font-bold text-gray-800">Câu {idx + 1}. {q.content}</p>
+              {q.options?.length > 0 && (
+                <ul className="space-y-2">
+                  {q.options.map((opt, oi) => {
+                    const isCorrect = q.correctAnswer != null && String(opt) === String(q.correctAnswer);
+                    return (
+                      <li key={oi} className={`px-4 py-2.5 rounded-2xl border text-sm ${isCorrect ? 'bg-green-50 border-green-300 text-green-800 font-semibold' : 'bg-gray-50 border-gray-200 text-gray-700'}`}>
+                        {String.fromCharCode(65 + oi)}. {opt}{isCorrect ? ' ✓ Đáp án đúng' : ''}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              {(!q.options?.length && q.correctAnswer != null) && (
+                <p className="text-sm text-green-700 font-semibold">Đáp án đúng: {String(q.correctAnswer)}</p>
+              )}
+              {q.explanation && <p className="text-sm text-gray-500">Giải thích: {q.explanation}</p>}
+            </div>
+          ))}
+          {preview.questions.length === 0 && (
+            <div className="bg-white rounded-3xl shadow-sm border border-gray-200 p-6 text-center text-gray-500">Bài này chưa có câu hỏi nào.</div>
+          )}
+          <button onClick={() => navigate('/dashboard')} className="px-6 py-3 bg-amber-500 text-white rounded-2xl font-semibold hover:bg-amber-600 transition shadow-md">Về Dashboard</button>
+        </div>
+      </div>
+    );
+  }
 
   if (resolved && !user && !guestName && assignment) {
     return <GuestNameForm assignmentTitle={assignment.title} onSubmit={handleGuestSubmit} loading={loading} timedExam={isTimedExam} />;
