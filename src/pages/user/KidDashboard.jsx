@@ -17,7 +17,7 @@
 //
 // Breakpoint: ≥1024px (lg) hiện sidebar, ẩn BottomNav — khớp nhau tuyệt đối
 // nên không bao giờ có hai thanh điều hướng cùng lúc.
-import { Apple, ArrowLeft, CircleX, Home, Share2, Activity, Bell } from "lucide-react";
+import { Apple, ArrowLeft, CircleX, Share2, Activity, Bell } from "lucide-react";
 import { navigate } from "../../lib/router.js";
 import { hasUserPermission } from "../../config/roles.js";
 import { useKidSettings } from "../../lib/kidSettings.js";
@@ -41,6 +41,7 @@ import DailyTasksPage from "./DailyTasksPage.jsx";
 import GardenPage from "./GardenPage.jsx";
 import AchievementsPage from "./AchievementsPage.jsx";
 import WrongAnswersPage from "./WrongAnswersPage.jsx";
+import StudentPageHeader from "../../components/student/StudentPageHeader.jsx";
 
 const CARD_STYLE = { background: "var(--card)", border: "1px solid var(--line)" };
 const panelCls = (activeId, id) => (activeId === id ? undefined : "hidden");
@@ -76,7 +77,6 @@ export default function KidDashboard({ userAuth, onLogout, onUserLogin, showToas
   // Muốn đọc thì các nút Đọc to trong bài học vẫn còn nguyên.)
 
   const activeItem = PANELS.find((p) => p.id === activeId) || PANELS[0];
-  const HeaderIcon = exploreMeta ? SHORTCUT_ICONS[exploreMeta.key] : activeItem.Icon;
   const headerLabel = exploreMeta ? exploreMeta.label : activeItem.label;
 
   // ── Chưa đăng nhập ──
@@ -133,7 +133,7 @@ export default function KidDashboard({ userAuth, onLogout, onUserLogin, showToas
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-sky-200 via-amber-100 to-emerald-100 px-3 py-4 pb-24 sm:p-4 sm:pb-24">
+    <div className="min-h-screen bg-gradient-to-b from-sky-200 via-amber-100 to-emerald-100 px-4 py-5 pb-24 sm:px-6 sm:py-8 sm:pb-24">
       <div className="max-w-6xl mx-auto">
         {/* ── Foreground toast (tin push khi app đang mở) ── */}
         {fgToast && (
@@ -173,20 +173,12 @@ export default function KidDashboard({ userAuth, onLogout, onUserLogin, showToas
               (trang này tắt nút quay lại của RouteShell nên trước đây bé
               không có đường về nhà từ giao diện chính) + tiêu đề mục đang
               mở (trên mobile trước đây bị ẩn hẳn). */}
-            <div className="mb-3 flex items-center gap-2">
-              <button
-                onClick={() => navigate("/")}
-                aria-label="Về trang chủ"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-extrabold text-ink shadow-sm transition hover:text-ink active:scale-95"
-                style={CARD_STYLE}
-              >
-                <Home className="h-4 w-4" style={{ color: "var(--accent)" }} /> Trang chủ
-              </button>
-              <div className="flex min-w-0 items-center gap-2">
-                <HeaderIcon className="h-5 w-5 shrink-0 lg:h-6 lg:w-6" style={{ color: "var(--accent)" }} />
-                <h1 className="truncate font-display text-lg text-ink lg:text-xl">{headerLabel}</h1>
-              </div>
-            </div>
+            <StudentPageHeader
+              title={headerLabel}
+              subtitle="Trang của bé"
+              onBack={() => navigate("/")}
+              className="mb-3"
+            />
 
             {/* ── Hàng chip chọn mục (mobile, thay cho sidebar) ── */}
             <nav

@@ -1,24 +1,24 @@
 import { PasswordInput } from "./PasswordInput";
 
 export function FormField({ field, value, onChange }) {
-  const base = "w-full note-card px-3 py-2 mt-0.5 border-ink/10 focus:border-ticket text-sm";
+  const base = "edu-w-full note-card edu-px-3 edu-py-2 edu-mt-0-5-f8e47d edu-border-ink-10 edu-focus-border-ticket edu-text-sm";
   const disabled = field.disabled;
   if (field.type === "select") {
     return (
       <select value={value || ""} onChange={e => onChange(field.name, e.target.value)}
         disabled={disabled}
-        className={`${base} bg-paper2 ${disabled ? "opacity-50" : ""}`}>
+        className={`${base} edu-bg-paper2 ${disabled ? "edu-opacity-50" : ""}`}>
         {field.options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
     );
   }
   if (field.type === "color") {
     return (
-      <div className="flex items-center gap-2 mt-0.5">
+      <div className="edu-flex edu-items-center edu-gap-2 edu-mt-0-5-f8e47d">
         <input type="color" value={value || "#000000"} onChange={e => onChange(field.name, e.target.value)}
-          disabled={disabled} className="w-8 h-8 rounded-lg border border-ink/10 cursor-pointer" />
+          disabled={disabled} className="edu-w-8 edu-h-8 edu-rounded-lg edu-border edu-border-ink-10 edu-cursor-pointer" />
         <input value={value || ""} onChange={e => onChange(field.name, e.target.value)}
-          disabled={disabled} className={`${base} ${disabled ? "opacity-50" : ""}`} autoComplete="off" />
+          disabled={disabled} className={`${base} ${disabled ? "edu-opacity-50" : ""}`} autoComplete="off" />
       </div>
     );
   }
@@ -26,7 +26,7 @@ export function FormField({ field, value, onChange }) {
     return (
       <textarea value={value || ""} onChange={e => onChange(field.name, e.target.value)}
         disabled={disabled} placeholder={field.placeholder || ""}
-        className={`${base} min-h-[90px] ${disabled ? "opacity-50" : ""}`} />
+        className={`${base} edu-min-h-90px ${disabled ? "edu-opacity-50" : ""}`} />
     );
   }
   if (field.type === "password") {
@@ -35,6 +35,6 @@ export function FormField({ field, value, onChange }) {
   return (
     <input type={field.type || "text"} value={value || ""} onChange={e => onChange(field.name, e.target.value)}
       disabled={disabled} placeholder={field.placeholder || ""} autoComplete="off"
-      className={`${base} ${disabled ? "opacity-50" : ""}`} />
+      className={`${base} ${disabled ? "edu-opacity-50" : ""}`} />
   );
 }

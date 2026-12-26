@@ -89,7 +89,7 @@ function CropPreview({ srcCanvas, box, pad }) {
     c.width = x1 - x0 + 1; c.height = y1 - y0 + 1;
     c.getContext('2d').drawImage(srcCanvas, x0, y0, c.width, c.height, 0, 0, c.width, c.height);
   }, [srcCanvas, box, pad]);
-  return <canvas ref={canvasRef} className="w-20 h-20 rounded-lg border border-ink/10" style={{ imageRendering: 'pixelated' }} />;
+  return <canvas ref={canvasRef} className="edu-w-20 edu-h-20 edu-rounded-lg edu-border edu-border-ink-10" style={{ imageRendering: 'pixelated' }} />;
 }
 
 export default function UploadItems({ showToast }) {
@@ -281,122 +281,122 @@ export default function UploadItems({ showToast }) {
       <ManagementHeader title="Trích xuất Avatar Items" subtitle="Tải sprite sheet — nhận diện — tạo/cập nhật items" />
 
       {/* API config */}
-      <div className="bg-white rounded-xl border border-ink/8 p-4 mb-4">
-        <div className="flex items-center gap-2 mb-3">
-          <span className="text-xs font-mono text-ink/40">Đã tải: {existingInfo}</span>
-          <button onClick={loadExisting} className="px-2 py-1 rounded bg-ink/5 text-[11px] font-semibold text-ink/50 hover:bg-ink/10">Reload</button>
+      <div className="edu-bg-white edu-rounded-xl edu-border edu-border-ink-8 edu-p-4 edu-mb-4">
+        <div className="edu-flex edu-items-center edu-gap-2 edu-mb-3">
+          <span className="edu-text-xs edu-font-mono edu-text-ink-40">Đã tải: {existingInfo}</span>
+          <button onClick={loadExisting} className="edu-px-2 edu-py-1 edu-rounded edu-bg-ink-5 edu-text-11px edu-font-semibold edu-text-ink-50 edu-hover-bg-ink-10">Reload</button>
         </div>
 
         {/* Drop zone */}
         <div
-          className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition ${dragOver ? 'border-gold bg-gold/5' : 'border-ink/20 hover:border-gold/30'}`}
+          className={`edu-border-2 edu-border-dashed edu-rounded-xl edu-p-6 edu-text-center edu-cursor-pointer edu-transition ${dragOver ? "edu-border-gold edu-bg-gold-5" : "edu-border-ink-20 edu-hover-border-gold-30"}`}
           onClick={() => fileRef.current?.click()}
           onDragOver={e => { e.preventDefault(); setDragOver(true); }}
           onDragLeave={() => setDragOver(false)}
           onDrop={e => { e.preventDefault(); setDragOver(false); loadFile(e.dataTransfer.files[0]); }}
         >
-          <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={e => loadFile(e.target.files[0])} />
-          <IconUpload className="w-8 h-8 mx-auto text-ink/30 mb-2" />
-          <p className="text-sm text-ink/50">Kéo thả sprite sheet vào đây hoặc bấm để chọn</p>
+          <input ref={fileRef} type="file" accept="image/*" className="edu-hidden" onChange={e => loadFile(e.target.files[0])} />
+          <IconUpload className="edu-w-8 edu-h-8 edu-mx-auto edu-text-ink-30 edu-mb-2" />
+          <p className="edu-text-sm edu-text-ink-50">Kéo thả sprite sheet vào đây hoặc bấm để chọn</p>
         </div>
 
         {/* Settings */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 text-xs">
+        <div className="edu-grid edu-grid-cols-2 edu-sm-grid-cols-4 edu-gap-3 edu-mt-4 edu-text-xs">
           {[
             { label: 'Ngưỡng nền', value: threshold, set: setThreshold, min: 2, max: 60 },
             { label: 'Gộp mảnh', value: mergeDist, set: setMergeDist, min: 0, max: 40 },
             { label: 'Diện tích tối thiểu', value: minArea, set: setMinArea, min: 4, max: 800 },
             { label: 'Đệm', value: pad, set: setPad, min: 0, max: 20 },
           ].map(s => (
-            <div key={s.label} className="flex flex-col gap-1">
-              <label className="text-ink/40 flex justify-between"><span>{s.label}</span><span className="text-gold">{s.value}</span></label>
-              <input type="range" min={s.min} max={s.max} value={s.value} onChange={e => s.set(Number(e.target.value))} className="w-full accent-gold" />
+            <div key={s.label} className="edu-flex edu-flex-col edu-gap-1">
+              <label className="edu-text-ink-40 edu-flex edu-justify-between"><span>{s.label}</span><span className="edu-text-gold">{s.value}</span></label>
+              <input type="range" min={s.min} max={s.max} value={s.value} onChange={e => s.set(Number(e.target.value))} className="edu-w-full edu-accent-gold" />
             </div>
           ))}
         </div>
 
         {/* Buttons */}
-        <div className="flex flex-wrap items-center gap-2 mt-4">
+        <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2 edu-mt-4">
           <button onClick={runDetection} disabled={!imgRef.current}
-            className="px-4 py-2 rounded-lg bg-gold text-white text-sm font-semibold hover:bg-gold/80 transition disabled:opacity-40 flex items-center gap-1.5">
-            <IconPlay className="w-4 h-4" /> Nhận diện
+            className="edu-px-4 edu-py-2 edu-rounded-lg edu-bg-gold edu-text-white edu-text-sm edu-font-semibold edu-hover-bg-gold-80 edu-transition edu-disabled-opacity-40 edu-flex edu-items-center edu-gap-1-5">
+            <IconPlay className="edu-w-4 edu-h-4" /> Nhận diện
           </button>
           <button onClick={downloadAll} disabled={!detectedItems.length}
-            className="px-4 py-2 rounded-lg bg-sky-600 text-white text-sm font-semibold hover:bg-sky-700 transition disabled:opacity-40 flex items-center gap-1.5">
-            <IconDownload className="w-4 h-4" /> Download all ({detectedItems.filter(i => i.canvas && i.box).length})
+            className="edu-px-4 edu-py-2 edu-rounded-lg edu-bg-sky-600 edu-text-white edu-text-sm edu-font-semibold edu-hover-bg-sky-700 edu-transition edu-disabled-opacity-40 edu-flex edu-items-center edu-gap-1-5">
+            <IconDownload className="edu-w-4 edu-h-4" /> Download all ({detectedItems.filter(i => i.canvas && i.box).length})
           </button>
           <button onClick={saveAll} disabled={!detectedItems.length || saving}
-            className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition disabled:opacity-40 flex items-center gap-1.5">
-            {saving ? <LoaderCircle className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            className="edu-px-4 edu-py-2 edu-rounded-lg edu-bg-emerald-600 edu-text-white edu-text-sm edu-font-semibold edu-hover-bg-emerald-700 edu-transition edu-disabled-opacity-40 edu-flex edu-items-center edu-gap-1-5">
+            {saving ? <LoaderCircle className="edu-w-4 edu-h-4 edu-animate-spin" /> : <Save className="edu-w-4 edu-h-4" />}
             {saving ? 'Đang lưu...' : `Lưu tất cả (${detectedItems.length})`}
           </button>
-          <span className="text-xs text-ink/40">{status}</span>
+          <span className="edu-text-xs edu-text-ink-40">{status}</span>
         </div>
       </div>
 
       {/* Preview canvas */}
-      <div className={`bg-white rounded-xl border border-ink/8 p-4 mb-4 overflow-auto ${showPreview ? '' : 'hidden'}`}>
-        <div className="relative inline-block max-w-full">
-          <canvas ref={srcCanvasRef} className="block max-w-full" />
-          <svg ref={boxLayerRef} className="absolute top-0 left-0 pointer-events-none" />
+      <div className={`edu-bg-white edu-rounded-xl edu-border edu-border-ink-8 edu-p-4 edu-mb-4 edu-overflow-auto ${showPreview ? '' : "edu-hidden"}`}>
+        <div className="edu-relative edu-inline-block edu-max-w-full">
+          <canvas ref={srcCanvasRef} className="edu-block edu-max-w-full" />
+          <svg ref={boxLayerRef} className="edu-absolute edu-top-0 edu-left-0 edu-pointer-events-none" />
         </div>
       </div>
 
       {/* Results */}
       {showResults && (
-        <div className="bg-white rounded-xl border border-ink/8 p-4">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs text-ink/40">Tìm thấy <span className="text-gold font-semibold">{detectedItems.length}</span> phần tử</span>
-            <button onClick={addItem} className="px-3 py-1 rounded-lg border border-dashed border-ink/20 text-[11px] font-semibold text-ink/40 hover:border-gold/40 hover:text-gold transition">
+        <div className="edu-bg-white edu-rounded-xl edu-border edu-border-ink-8 edu-p-4">
+          <div className="edu-flex edu-items-center edu-justify-between edu-mb-3">
+            <span className="edu-text-xs edu-text-ink-40">Tìm thấy <span className="edu-text-gold edu-font-semibold">{detectedItems.length}</span> phần tử</span>
+            <button onClick={addItem} className="edu-px-3 edu-py-1 edu-rounded-lg edu-border edu-border-dashed edu-border-ink-20 edu-text-11px edu-font-semibold edu-text-ink-40 edu-hover-border-gold-40 edu-hover-text-gold edu-transition">
               + Thêm thủ công
             </button>
           </div>
 
-          <div className="space-y-2">
+          <div className="edu-space-y-2">
             {detectedItems.map((item, idx) => (
-              <div key={idx} className="flex items-start gap-3 p-3 rounded-xl bg-ink/[.03] border border-ink/8">
-                <div className="relative shrink-0">
+              <div key={idx} className="edu-flex edu-items-start edu-gap-3 edu-p-3 edu-rounded-xl edu-bg-ink-03 edu-border edu-border-ink-8">
+                <div className="edu-relative edu-shrink-0">
                   {item.canvas && item.box ? (
                     <CropPreview srcCanvas={item.canvas} box={item.box} pad={pad} />
                   ) : (
-                    <div className="w-20 h-20 rounded-lg border border-dashed border-ink/20 flex items-center justify-center text-[10px] text-ink/30">Ảnh</div>
+                    <div className="edu-w-20 edu-h-20 edu-rounded-lg edu-border edu-border-dashed edu-border-ink-20 edu-flex edu-items-center edu-justify-center edu-text-10px edu-text-ink-30">Ảnh</div>
                   )}
-                  <span className="absolute top-0.5 left-0.5 px-1 py-0.5 rounded bg-gold text-[9px] font-bold text-white">#{idx + 1}</span>
+                  <span className="edu-absolute edu-top-0-5 edu-left-0-5 edu-px-1 edu-py-0-5 edu-rounded edu-bg-gold edu-text-9px edu-font-bold edu-text-white">#{idx + 1}</span>
                 </div>
 
-                <div className="flex-1 min-w-0 space-y-1.5">
-                  <div className="flex gap-2">
+                <div className="edu-flex-1 edu-min-w-0-179d12 edu-space-y-1-5">
+                  <div className="edu-flex edu-gap-2">
                     <input value={item.name} onChange={e => updateItem(idx, 'name', e.target.value)}
-                      className="flex-1 px-2 py-1.5 rounded-lg border border-ink/10 text-xs bg-white text-ink focus:outline-none focus:ring-1 focus:ring-gold/30" placeholder="Tên item..." />
+                      className="edu-flex-1 edu-px-2 edu-py-1-5 edu-rounded-lg edu-border edu-border-ink-10 edu-text-xs edu-bg-white edu-text-ink edu-focus-outline-none edu-focus-ring-1 edu-focus-ring-gold-30" placeholder="Tên item..." />
                   </div>
-                  <div className="flex gap-2 items-center">
-                    <Coins className="w-3.5 h-3.5 text-ink/40" />
+                  <div className="edu-flex edu-gap-2 edu-items-center">
+                    <Coins className="edu-w-3-5 edu-h-3-5 edu-text-ink-40" />
                     <input type="number" value={item.price} min={0} onChange={e => updateItem(idx, 'price', Math.max(0, Number(e.target.value) || 0))}
-                      className="w-16 px-2 py-1 rounded-lg border border-ink/10 text-xs bg-white text-ink font-mono focus:outline-none" />
-                    <label className="flex items-center gap-1 cursor-pointer text-[10px] text-ink/50">
-                      <input type="checkbox" checked={item.isDefault} onChange={e => updateItem(idx, 'isDefault', e.target.checked)} className="rounded" />
+                      className="edu-w-16 edu-px-2 edu-py-1 edu-rounded-lg edu-border edu-border-ink-10 edu-text-xs edu-bg-white edu-text-ink edu-font-mono edu-focus-outline-none" />
+                    <label className="edu-flex edu-items-center edu-gap-1 edu-cursor-pointer edu-text-10px edu-text-ink-50">
+                      <input type="checkbox" checked={item.isDefault} onChange={e => updateItem(idx, 'isDefault', e.target.checked)} className="edu-rounded" />
                       Mặc định
                     </label>
                   </div>
-                  <div className="flex gap-2 items-center">
-                    <span className="text-[10px] text-ink/40 w-8">Gán</span>
+                  <div className="edu-flex edu-gap-2 edu-items-center">
+                    <span className="edu-text-10px edu-text-ink-40 edu-w-8">Gán</span>
                     <select value={item.assignTo} onChange={e => {
                       const val = e.target.value;
                       updateItem(idx, 'assignTo', val);
                       updateItem(idx, 'mode', val ? 'update' : 'create');
-                    }} className="flex-1 px-2 py-1 rounded-lg border border-ink/10 text-xs bg-white text-ink focus:outline-none">
+                    }} className="edu-flex-1 edu-px-2 edu-py-1 edu-rounded-lg edu-border edu-border-ink-10 edu-text-xs edu-bg-white edu-text-ink edu-focus-outline-none">
                       <option value="">— Tạo mới —</option>
                       {existingItems.map(ei => (
                         <option key={ei.code} value={ei.code}>{ei.name} ({ei.code})</option>
                       ))}
                     </select>
-                    <span className={`text-[9px] font-semibold px-1.5 py-0.5 rounded ${item.mode === 'update' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}`}>
+                    <span className={`edu-text-9px edu-font-semibold edu-px-1-5 edu-py-0-5 edu-rounded ${item.mode === 'update' ? "edu-bg-amber-100 edu-text-amber-700" : "edu-bg-emerald-100 edu-text-emerald-700"}`}>
                       {item.mode === 'update' ? 'CẬP NHẬT' : 'TẠO MỚI'}
                     </span>
                   </div>
                 </div>
 
-                <button onClick={() => removeItem(idx)} title="Xóa" className="p-1.5 rounded-lg hover:bg-red-50 text-ink/30 hover:text-red-500 transition shrink-0"><X className="w-4 h-4" /></button>
+                <button onClick={() => removeItem(idx)} title="Xóa" className="edu-p-1-5 edu-rounded-lg edu-hover-bg-red-50 edu-text-ink-30 edu-hover-text-red-500 edu-transition edu-shrink-0"><X className="edu-w-4 edu-h-4" /></button>
               </div>
             ))}
           </div>

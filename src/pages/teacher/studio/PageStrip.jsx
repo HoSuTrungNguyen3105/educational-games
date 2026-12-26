@@ -27,7 +27,7 @@ function PageTitleInput({ value, onCommit }) {
       onBlur={commit}
       onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
       onClick={(e) => e.stopPropagation()}
-      className="min-w-0 flex-1 bg-transparent text-[12px] font-semibold text-ink outline-none border-b border-transparent focus:border-[#2F6FED] px-0.5 py-0.5"
+      className="edu-min-w-0-179d12 edu-flex-1 edu-bg-transparent edu-text-12px edu-font-semibold edu-text-ink edu-outline-none edu-border-b edu-border-transparent edu-focus-border-2f6fed edu-px-0-5 edu-py-0-5"
       title="Tên trang — Enter để lưu"
     />
   );
@@ -37,7 +37,7 @@ function MiniBtn({ title, onClick, disabled, danger, children }) {
   return (
     <button type="button" title={title} disabled={disabled}
       onClick={(e) => { e.stopPropagation(); onClick(); }}
-      className="w-6 h-6 shrink-0 grid place-items-center rounded-md border border-[#E7D9BE] bg-white disabled:opacity-35 hover:bg-[#F4F8FF]"
+      className="edu-w-6 edu-h-6 edu-shrink-0 edu-grid edu-place-items-center edu-rounded-md edu-border edu-border-e7d9be edu-bg-white edu-disabled-opacity-35 edu-hover-bg-f4f8ff"
       style={{ color: danger ? "#D64545" : "#1D2E4A" }}>
       {children}
     </button>
@@ -46,10 +46,10 @@ function MiniBtn({ title, onClick, disabled, danger, children }) {
 
 export default function PageStrip({ ed, gameById }) {
   return (
-    <div className="studio-pagestrip shrink-0 border-t border-[#E7D9BE] bg-[#FFFBF2]">
+    <div className="studio-pagestrip edu-shrink-0 edu-border-t edu-border-e7d9be edu-bg-fffbf2">
       <div className="studio-strip">
         {ed.pages.map((p, i) => (
-          <div key={p.id} className="w-[168px] flex-none">
+          <div key={p.id} className="edu-w-168px edu-flex-none">
             <div
               className={`studio-strip-thumb ${ed.currentPage?.id === p.id ? "is-active" : ""}`}
               onClick={() => ed.selectPage(p.id)}
@@ -57,31 +57,31 @@ export default function PageStrip({ ed, gameById }) {
             >
               <LessonCanvas page={p} gameById={gameById} mode="static" />
             </div>
-            <div className="mt-1 flex items-center gap-1">
-              <span className="text-[11px] font-bold text-[#8A7C63]">{i + 1}</span>
+            <div className="edu-mt-1-cc2c9a edu-flex edu-items-center edu-gap-1">
+              <span className="edu-text-11px edu-font-bold edu-text-8a7c63">{i + 1}</span>
               <PageTitleInput value={p.title} onCommit={(t) => ed.renamePage(p.id, t)} />
             </div>
-            <div className="mt-0.5 flex items-center gap-1">
+            <div className="edu-mt-0-5-f8e47d edu-flex edu-items-center edu-gap-1">
               <MiniBtn title="Chuyển sang trái" disabled={i === 0} onClick={() => ed.movePage(p.id, -1)}>
-                <ChevronLeft className="w-3.5 h-3.5" />
+                <ChevronLeft className="edu-w-3-5 edu-h-3-5" />
               </MiniBtn>
               <MiniBtn title="Chuyển sang phải" disabled={i === ed.pages.length - 1} onClick={() => ed.movePage(p.id, 1)}>
-                <ChevronRight className="w-3.5 h-3.5" />
+                <ChevronRight className="edu-w-3-5 edu-h-3-5" />
               </MiniBtn>
               <MiniBtn title="Nhân bản trang" onClick={() => ed.duplicatePage(p.id)}>
-                <Copy className="w-3.5 h-3.5" />
+                <Copy className="edu-w-3-5 edu-h-3-5" />
               </MiniBtn>
               <MiniBtn title="Xoá trang" danger disabled={ed.pages.length <= 1} onClick={() => ed.removePage(p.id)}>
-                <Trash2 className="w-3.5 h-3.5" />
+                <Trash2 className="edu-w-3-5 edu-h-3-5" />
               </MiniBtn>
             </div>
           </div>
         ))}
         <button type="button" onClick={ed.addPage}
-          className="flex-none w-[104px] rounded-[10px] border-2 border-dashed border-[#C9BBA0] text-[#8A7C63] hover:border-[#2F6FED] hover:text-[#2F6FED] transition flex flex-col items-center justify-center gap-1 self-start"
+          className="edu-flex-none edu-w-104px edu-rounded-10px edu-border-2 edu-border-dashed edu-border-c9bba0 edu-text-8a7c63 edu-hover-border-2f6fed edu-hover-text-2f6fed edu-transition edu-flex edu-flex-col edu-items-center edu-justify-center edu-gap-1 edu-self-start"
           style={{ height: 94 }}>
-          <Plus className="w-6 h-6" />
-          <span className="text-[12px] font-semibold">Thêm trang</span>
+          <Plus className="edu-w-6 edu-h-6" />
+          <span className="edu-text-12px edu-font-semibold">Thêm trang</span>
         </button>
       </div>
     </div>

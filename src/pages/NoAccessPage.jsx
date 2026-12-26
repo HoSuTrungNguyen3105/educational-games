@@ -26,37 +26,37 @@ export default function NoAccessPage({ user, pageLabel, permission, inDashboard 
     : { route: "/", label: "Về trang chủ", Icon: Home };
 
   return (
-    <div className="flex min-h-[70vh] flex-col items-center justify-center px-4 py-16 text-center">
-      <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-rose-100">
-        <ShieldAlert className="h-10 w-10 text-rose-500" />
+    <div className="edu-flex edu-min-h-70vh edu-flex-col edu-items-center edu-justify-center edu-px-4 edu-py-16 edu-text-center">
+      <div className="edu-mb-5 edu-flex edu-h-20 edu-w-20 edu-items-center edu-justify-center edu-rounded-full edu-bg-rose-100">
+        <ShieldAlert className="edu-h-10 edu-w-10 edu-text-rose-500" />
       </div>
-      <h1 className="font-display mb-2 text-2xl text-ink">Không có quyền vào trang này</h1>
-      <p className="mb-6 max-w-md text-sm text-[#8A7C63]">
+      <h1 className="edu-font-display edu-mb-2 edu-text-2xl edu-text-ink">Không có quyền vào trang này</h1>
+      <p className="edu-mb-6 edu-max-w-md edu-text-sm edu-text-8a7c63">
         {pageLabel
-          ? <>Trang <strong className="text-ink">{pageLabel}</strong> cần quyền mà tài khoản của bạn chưa được cấp.</>
+          ? <>Trang <strong className="edu-text-ink">{pageLabel}</strong> cần quyền mà tài khoản của bạn chưa được cấp.</>
           : <>Khu quản trị chỉ dành cho quản trị viên và giáo viên.</>}
-        {role && <> Bạn đang đăng nhập với vai trò <strong className="text-ink">{getRoleLabel(role)}</strong>.</>}
-        {permission && <> Quyền cần có: <code className="rounded bg-black/5 px-1.5 py-0.5 font-mono text-xs text-ink">{permission}</code>.</>}
+        {role && <> Bạn đang đăng nhập với vai trò <strong className="edu-text-ink">{getRoleLabel(role)}</strong>.</>}
+        {permission && <> Quyền cần có: <code className="edu-rounded edu-bg-black-5 edu-px-1-5 edu-py-0-5 edu-font-mono edu-text-xs edu-text-ink">{permission}</code>.</>}
         {" "}Hãy nhờ quản trị viên cấp quyền ở trang Quyền hạn / Vai trò nếu bạn cần vào trang này.
       </p>
-      <div className="flex flex-wrap items-center justify-center gap-3">
+      <div className="edu-flex edu-flex-wrap edu-items-center edu-justify-center edu-gap-3">
         {inDashboard ? (
           <>
             <PrimaryButton onClick={() => navigate("/dashboard")}>
-              <LayoutDashboard className="mr-1.5 h-4 w-4" /> Về Dashboard
+              <LayoutDashboard className="edu-mr-1-5 edu-h-4 edu-w-4" /> Về Dashboard
             </PrimaryButton>
             <GhostButton onClick={() => navigate("/")}>
-              <Home className="mr-1.5 h-4 w-4" /> Về trang chủ
+              <Home className="edu-mr-1-5 edu-h-4 edu-w-4" /> Về trang chủ
             </GhostButton>
           </>
         ) : (
           <>
             <PrimaryButton onClick={() => navigate(homeTarget.route)}>
-              <homeTarget.Icon className="mr-1.5 h-4 w-4" /> {homeTarget.label}
+              <homeTarget.Icon className="edu-mr-1-5 edu-h-4 edu-w-4" /> {homeTarget.label}
             </PrimaryButton>
             {onLogoutAdmin && (
               <GhostButton onClick={onLogoutAdmin}>
-                <LogOut className="mr-1.5 h-4 w-4" /> Đăng xuất để đăng nhập quản trị
+                <LogOut className="edu-mr-1-5 edu-h-4 edu-w-4" /> Đăng xuất để đăng nhập quản trị
               </GhostButton>
             )}
           </>

@@ -8,6 +8,7 @@ import { QuestionItem, AnswerArea } from '../../components/quiz/QuestionCard.jsx
 import ExamPlayer from '../../games/examination/ExamPlayer.jsx';
 import { getExamTemplate } from '../../games/examination/templates.js';
 import { Clock, TriangleAlert, CircleX, ChevronLeft, ChevronRight, Send, ArrowRight } from 'lucide-react';
+import StudentPageHeader from "../../components/student/StudentPageHeader.jsx";
 
 const TIMER_WARN = 60;
 const GUEST_STORAGE_KEY = 'edu_assignment_guest';
@@ -26,27 +27,19 @@ function Header({ title, timeLeft, isExam, onBack, answeredCount, totalQuestions
     return `${m}:${String(s).padStart(2, '0')}`;
   }
   return (
-    <div className="bg-white border-b border-gray-200 px-4 lg:px-6 py-3 flex items-center justify-between shrink-0 shadow-sm">
-      <div className="flex items-center gap-3 min-w-0">
-        <button onClick={onBack} className="p-2 -ml-2 rounded-lg hover:bg-gray-100 transition text-gray-500 hover:text-gray-700">
-          <IconBack className="w-5 h-5" />
-        </button>
-        <div className="min-w-0">
-          <h1 className="font-display text-sm lg:text-base font-bold text-gray-800 truncate">{title}</h1>
-          {!hideProgress && (
-            <p className="text-xs text-gray-400">{answeredCount}/{totalQuestions} câu đã trả lời</p>
-          )}
-        </div>
-      </div>
-      <div className="flex items-center gap-3 shrink-0">
-        {isExam && timeLeft !== null && (
+    <div className="bg-white border-b border-gray-200 px-4 sm:px-6 pt-5 shrink-0 shadow-sm">
+      <StudentPageHeader
+        title={title}
+        subtitle={!hideProgress ? `${answeredCount}/${totalQuestions} câu đã trả lời` : undefined}
+        onBack={onBack}
+        className="mb-3"
+        actions={isExam && timeLeft !== null ? (
           <span className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full font-mono text-sm font-bold ${timeLeft <= TIMER_WARN ? 'bg-red-500 text-white animate-pulse' : 'bg-gray-100 text-gray-700'}`}>
             <Clock className="w-4 h-4" />
-            {/* 0 giây khi mở lại bài đã bỏ dở quá giờ: hiện chữ thay vì 0:00 nháy đỏ */}
             {timeLeft === 0 ? "Quá giờ" : formatTime(timeLeft)}
           </span>
-        )}
-      </div>
+        ) : null}
+      />
     </div>
   );
 }

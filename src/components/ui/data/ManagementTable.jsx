@@ -20,7 +20,7 @@ import { usePagedList } from "../../../hooks/usePagedList.js";
  *   và hiện cụm "x–y / tổng" ở header. renderRow/renderCard/renderGridCard
  *   nhận (item, chỉSốToànCục) để STT/"Thứ tự" chạy liên tục qua các trang.
  * - `renderGridCard(item, idx)`: thẻ theo anatomy GridCard — khi có, chế độ
- *   "Lưới" dùng lưới chuẩn `.edu-grid` (grid là mặc định qua useViewMode),
+ *   "Lưới" dùng lưới chuẩn `.edu-management-grid` (grid là mặc định qua useViewMode),
  *   chế độ còn lại hiện bảng; nút Thêm đổi sang nút xanh lá kiểu dashboard.
  * - `extraActions`: ReactNode tuỳ chọn hiện trong hàng nút của header (trước
  *   Import/Thêm) — cho trang gắn thêm hành động riêng, vd "Tạo bằng AI".
@@ -50,18 +50,18 @@ export function ManagementTable({ title, count, data, error, onRetry, emptyLabel
     <div>
       <div className="edu-list-head">
         <h2 className="edu-list-title">{title}{count !== undefined ? ` (${count})` : ""}</h2>
-        <div className="edu-list-tools flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <div className="edu-list-tools edu-flex edu-items-center edu-gap-1-5 edu-sm-gap-2 edu-flex-wrap">
           {search && (
             <SearchInput
               value={search.value}
               onChange={handleSearch}
               placeholder={search.placeholder || "Tìm kiếm"}
-              className="w-full sm:w-56"
+              className="edu-w-full edu-sm-w-56"
             />
           )}
           {hasCards && <ViewToggle mode={mode} onChange={setMode} />}
           {extraActions}
-          {onRemoveAll && <button onClick={onRemoveAll} className="text-xs text-ticket/70 hover:text-ticket">{removeAllLabel || "Xóa tất cả"}</button>}
+          {onRemoveAll && <button onClick={onRemoveAll} className="edu-text-xs edu-text-ticket-70 edu-hover-text-ticket">{removeAllLabel || "Xóa tất cả"}</button>}
           {onImport && <GhostButton onClick={onImport}>{importLabel || "Import"}</GhostButton>}
           {onCreate && (gridMode ? (
             <button type="button" className="edu-add-btn" onClick={onCreate}>
@@ -111,7 +111,7 @@ export function ManagementTable({ title, count, data, error, onRetry, emptyLabel
       {!loading && !error && data && data.length > 0 && (
         gridMode ? (
           mode === "grid" ? (
-            <div className="edu-grid">
+            <div className="edu-management-grid">
               {pageItems.map((item, i) => renderGridCard(item, startIndex + i))}
             </div>
           ) : (

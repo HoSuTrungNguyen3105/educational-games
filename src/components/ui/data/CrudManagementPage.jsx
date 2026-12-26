@@ -213,7 +213,7 @@ export function CrudManagementPage({
   const cardValue = (value, item, idx) => (typeof value === "function" ? value(item, idx, { sel, keyOf }) : value);
 
   return (
-    <div className="space-y-4">
+    <div className="edu-space-y-4">
       <ManagementHeader subtitle={subtitle} title={title}>
         {headerActions ? headerActions(ctx) : (!hideCreateInTable && (
           <PrimaryButton onClick={onCreate || openCreate}>{createLabel || "+ Thêm mới"}</PrimaryButton>
@@ -271,25 +271,25 @@ export function CrudManagementPage({
           />
         )}
         renderRow={(item, idx) => (
-          <tr key={keyOf(item)} className={rowClassName || "border-b border-ink/5 last:border-0"}>
-            <td className="px-5 py-3">
+          <tr key={keyOf(item)} className={rowClassName || "edu-border-b edu-border-ink-5 edu-last-border-0"}>
+            <td className="edu-px-5 edu-py-3">
               {onBulkRemove && (
                 <Checkbox checked={sel.isSelected(keyOf(item))} onChange={() => sel.toggle(keyOf(item))} />
               )}
             </td>
             {columns.map((c, i) => (
-              <td key={i} className={c.className || "px-5 py-3 font-body text-ink"}>
+              <td key={i} className={c.className || "edu-px-5 edu-py-3 edu-font-body edu-text-ink"}>
                 {c.cell(item, idx)}
               </td>
             ))}
-            <td className="px-5 py-3">
+            <td className="edu-px-5 edu-py-3">
               {actions === "text" ? (
-                <div className="flex items-center justify-end gap-2">
-                  <button onClick={() => (onEditItem ? onEditItem(item) : openEdit(item))} className="text-xs font-semibold text-ticket hover:underline">Sửa</button>
-                  <button onClick={() => askRemove(item)} className="text-xs font-semibold text-red-400 hover:underline">Xóa</button>
+                <div className="edu-flex edu-items-center edu-justify-end edu-gap-2">
+                  <button onClick={() => (onEditItem ? onEditItem(item) : openEdit(item))} className="edu-text-xs edu-font-semibold edu-text-ticket edu-hover-underline">Sửa</button>
+                  <button onClick={() => askRemove(item)} className="edu-text-xs edu-font-semibold edu-text-red-400 edu-hover-underline">Xóa</button>
                 </div>
               ) : (
-                <div className="flex items-center justify-end gap-2">
+                <div className="edu-flex edu-items-center edu-justify-end edu-gap-2">
                   {rowActions ? rowActions(item) : null}
                   <IconButton title="Chỉnh sửa" onClick={() => (onEditItem ? onEditItem(item) : openEdit(item))}><Pencil /></IconButton>
                   <IconButton title="Xóa" tone="danger" onClick={() => askRemove(item)}><Trash2 /></IconButton>

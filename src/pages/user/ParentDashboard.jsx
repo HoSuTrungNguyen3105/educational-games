@@ -50,14 +50,14 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
 
   const noChildYet = (
     <EmptyState
-      icon={<Users className="w-10 h-10 text-[#8B5CF6]" />}
+      icon={<Users className="edu-w-10 edu-h-10 edu-text-8b5cf6" />}
       title="Chưa liên kết với con nào"
       subtitle="Liên kết với con bằng mã 6 số ở mục Quản lí con để xem dữ liệu học tập của con tại đây."
     />
   );
 
   return (
-    <div className="edu-admin edu-parent-shell flex flex-col">
+    <div className="edu-admin edu-parent-shell edu-flex edu-flex-col">
       <ParentHeader
         user={user}
         bannerNotifs={bannerNotifs}
@@ -81,7 +81,7 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
 
         <main className="edu-admin-content">
           {section === "images" && (
-            <p className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm font-semibold text-amber-800">
+            <p className="edu-mb-3 edu-rounded-xl edu-border edu-border-amber-200 edu-bg-amber-50 edu-px-3 edu-py-2-5 edu-text-sm edu-font-semibold edu-text-amber-800">
               Mục Thư viện ảnh đã được bỏ khỏi khu phụ huynh. Bố/mẹ đang xem Tổng quan của con.
             </p>
           )}
@@ -98,13 +98,13 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
 
           {activeMeta?.childScoped && (
             childrenLoading ? (
-              <div className="flex justify-center py-10"><Loader label="Đang tải danh sách con..." /></div>
+              <div className="edu-flex edu-justify-center edu-py-10"><Loader label="Đang tải danh sách con..." /></div>
             ) : childrenError ? (
               <ErrorState title="Không tải được danh sách con" subtitle={childrenError} onRetry={loadChildren} />
             ) : !child ? (
-              <div className="space-y-3">
+              <div className="edu-space-y-3">
                 {noChildYet}
-                <div className="flex justify-center">
+                <div className="edu-flex edu-justify-center">
                   <button onClick={() => go("children")} className={btnPrimary}>Tới mục Quản lí con</button>
                 </div>
               </div>

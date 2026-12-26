@@ -1,4 +1,4 @@
-import { IconBack, IconCalendar, Loader } from '../components/ui/index.js';
+import { Loader } from '../components/ui/index.js';
 /**
  * AttendancePage.jsx - Trang chấm công
  *
@@ -15,6 +15,7 @@ import { AttendanceCalendar } from '../components/attendance/AttendanceCalendar.
 import { attendanceService } from '../services/attendanceService.js';
 import { authService } from '../services/api.js';
 import { hasUserPermission } from '../config/roles.js';
+import StudentPageHeader, { StudentPageLayout } from "../components/student/StudentPageHeader.jsx";
 
 export default function AttendancePage({ userAuth, studentId = null }) {
   const [loading, setLoading] = useState(true);
@@ -108,20 +109,8 @@ export default function AttendancePage({ userAuth, studentId = null }) {
   }
 
   return (
-    <div className="flex-1 px-4 py-4 w-full space-y-4">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <button
-          onClick={() => navigate('/profile')}
-          className="flex items-center gap-1 text-sm text-ink/50 hover:text-ink transition"
-        >
-          <IconBack className="w-4 h-4" /> Về trang cá nhân
-        </button>
-        <div className="flex items-center gap-2">
-          <IconCalendar className="w-4 h-4 text-gold" />
-          <span className="font-display text-sm text-ink">Chấm công</span>
-        </div>
-      </div>
+    <StudentPageLayout widthClass="max-w-6xl" className="space-y-4">
+      <StudentPageHeader title="Chấm công" subtitle="Lịch chấm công của học sinh" onBack={() => navigate('/profile')} backLabel="Về trang cá nhân" className="mb-0" />
 
       {/* Error message */}
       {error && (
@@ -191,6 +180,6 @@ export default function AttendancePage({ userAuth, studentId = null }) {
           </div>
         </div>
       </div>
-    </div>
+    </StudentPageLayout>
   );
 }

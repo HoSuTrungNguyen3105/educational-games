@@ -31,31 +31,31 @@ const HOST_LABEL = {
 
 function ThumbCard({ tpl, broken, onBroken }) {
   return (
-    <div className={`overflow-hidden rounded-2xl border bg-white shadow-sm ${broken ? "border-rose-300 ring-1 ring-rose-200" : "border-slate-200"}`}>
+    <div className={`edu-overflow-hidden edu-rounded-2xl edu-border edu-bg-white edu-shadow-sm ${broken ? "edu-border-rose-300 edu-ring-1 edu-ring-rose-200" : "edu-border-slate-200"}`}>
       {tpl.thumbnail ? (
         <img loading="lazy"
           src={tpl.thumbnail}
           alt={tpl.name}
-          className="h-28 w-full bg-slate-100 object-cover"
+          className="edu-h-28 edu-w-full edu-bg-slate-100 edu-object-cover"
           onError={() => onBroken(tpl._id)}
         />
       ) : (
-        <div className="flex h-28 w-full items-center justify-center bg-slate-100 text-slate-400">
-          <ImageIcon className="h-8 w-8" />
+        <div className="edu-flex edu-h-28 edu-w-full edu-items-center edu-justify-center edu-bg-slate-100 edu-text-slate-400">
+          <ImageIcon className="edu-h-8 edu-w-8" />
         </div>
       )}
-      <div className="px-3 py-2">
-        <div className="truncate text-[13px] font-bold text-slate-800" title={tpl.name}>{tpl.name}</div>
+      <div className="edu-px-3 edu-py-2">
+        <div className="edu-truncate edu-text-13px edu-font-bold edu-text-slate-800" title={tpl.name}>{tpl.name}</div>
         {broken && (
-          <div className="mt-0.5 flex items-center gap-1 text-[11px] font-bold text-rose-600">
-            <AlertTriangle className="h-3 w-3" /> Ảnh không tải được
+          <div className="edu-mt-0-5-f8e47d edu-flex edu-items-center edu-gap-1 edu-text-11px edu-font-bold edu-text-rose-600">
+            <AlertTriangle className="edu-h-3 edu-w-3" /> Ảnh không tải được
           </div>
         )}
         <a
           href={tpl.thumbnail || undefined}
           target="_blank"
           rel="noreferrer"
-          className="mt-0.5 block truncate text-[11px] text-blue-600 hover:underline"
+          className="edu-mt-0-5-f8e47d edu-block edu-truncate edu-text-11px edu-text-blue-600 edu-hover-underline"
           title={tpl.thumbnail || ""}
         >
           {tpl.thumbnail || "(chưa có thumbnail)"}
@@ -143,66 +143,66 @@ export default function TemplateStoragePage({ showToast }) {
   if (loading) return <Loader />;
 
   return (
-    <div className="mx-auto max-w-6xl">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="flex items-center gap-2 text-xl font-extrabold text-slate-800">
-          <Database className="h-5 w-5 text-blue-600" /> Kho template
+    <div className="edu-mx-auto edu-max-w-6xl">
+      <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-3">
+        <h1 className="edu-flex edu-items-center edu-gap-2 edu-text-xl edu-font-extrabold edu-text-slate-800">
+          <Database className="edu-h-5 edu-w-5 edu-text-blue-600" /> Kho template
         </h1>
-        <span className="flex-1" />
+        <span className="edu-flex-1" />
         <a
           href={SUPABASE_DASHBOARD_URL}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-[13px] font-bold text-white hover:bg-emerald-700"
+          className="edu-inline-flex edu-items-center edu-gap-1-5 edu-rounded-lg edu-bg-emerald-600 edu-px-3 edu-py-2 edu-text-13px edu-font-bold edu-text-white edu-hover-bg-emerald-700"
         >
-          <ExternalLink className="h-4 w-4" /> Mở kho Supabase
+          <ExternalLink className="edu-h-4 edu-w-4" /> Mở kho Supabase
         </a>
         <button
           type="button"
           onClick={load}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-2 text-[13px] font-bold text-slate-700 hover:bg-slate-200"
+          className="edu-inline-flex edu-items-center edu-gap-1-5 edu-rounded-lg edu-bg-slate-100 edu-px-3 edu-py-2 edu-text-13px edu-font-bold edu-text-slate-700 edu-hover-bg-slate-200"
         >
-          <RefreshCw className="h-4 w-4" /> Tải lại
+          <RefreshCw className="edu-h-4 edu-w-4" /> Tải lại
         </button>
       </div>
-      <p className="mt-1 text-[13px] text-slate-500">
+      <p className="edu-mt-1-cc2c9a edu-text-13px edu-text-slate-500">
         Toàn bộ nơi lưu trữ của mẫu trò chơi: ảnh thumbnail và file HTML game. Mẫu cũ lưu ảnh trên Supabase,
         mẫu mới lưu trên Cloudinary — trang này gom lại để kiểm tra, ảnh/link hỏng sẽ hiện dấu đỏ.
       </p>
 
       {loadError ? (
-        <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+        <div className="edu-mt-4 edu-rounded-xl edu-border edu-border-rose-200 edu-bg-rose-50 edu-px-4 edu-py-3 edu-text-sm edu-font-semibold edu-text-rose-700">
           {loadError}
         </div>
       ) : items.length === 0 ? (
         <EmptyState title="Chưa có mẫu trò chơi nào" />
       ) : (
         <>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[12.5px] shadow-sm">Tổng mẫu: <b>{items.length}</b></span>
-            <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[12.5px] shadow-sm">Thumbnail trên Supabase: <b>{groups.supabase.length}</b></span>
-            <span className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-[12.5px] shadow-sm">Thumbnail trên Cloudinary: <b>{groups.cloudinary.length}</b></span>
-            <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[12.5px] shadow-sm">File HTML trên Supabase: <b>{htmlCount}</b></span>
+          <div className="edu-mt-4 edu-flex edu-flex-wrap edu-gap-2">
+            <span className="edu-rounded-full edu-border edu-border-slate-200 edu-bg-white edu-px-3 edu-py-1 edu-text-12-5px edu-shadow-sm">Tổng mẫu: <b>{items.length}</b></span>
+            <span className="edu-rounded-full edu-border edu-border-amber-200 edu-bg-amber-50 edu-px-3 edu-py-1 edu-text-12-5px edu-shadow-sm">Thumbnail trên Supabase: <b>{groups.supabase.length}</b></span>
+            <span className="edu-rounded-full edu-border edu-border-blue-200 edu-bg-blue-50 edu-px-3 edu-py-1 edu-text-12-5px edu-shadow-sm">Thumbnail trên Cloudinary: <b>{groups.cloudinary.length}</b></span>
+            <span className="edu-rounded-full edu-border edu-border-slate-200 edu-bg-white edu-px-3 edu-py-1 edu-text-12-5px edu-shadow-sm">File HTML trên Supabase: <b>{htmlCount}</b></span>
             {brokenThumbs.size > 0 && (
-              <span className="rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-[12.5px] font-bold text-rose-700 shadow-sm">Ảnh hỏng: {brokenThumbs.size}</span>
+              <span className="edu-rounded-full edu-border edu-border-rose-200 edu-bg-rose-50 edu-px-3 edu-py-1 edu-text-12-5px edu-font-bold edu-text-rose-700 edu-shadow-sm">Ảnh hỏng: {brokenThumbs.size}</span>
             )}
             {htmlBadCount > 0 && (
-              <span className="rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-[12.5px] font-bold text-rose-700 shadow-sm">HTML hỏng: {htmlBadCount}</span>
+              <span className="edu-rounded-full edu-border edu-border-rose-200 edu-bg-rose-50 edu-px-3 edu-py-1 edu-text-12-5px edu-font-bold edu-text-rose-700 edu-shadow-sm">HTML hỏng: {htmlBadCount}</span>
             )}
           </div>
 
           {[
-            ["supabase", "Ảnh thumbnail — Supabase", "bg-amber-100 text-amber-800"],
-            ["cloudinary", "Ảnh thumbnail — Cloudinary", "bg-blue-100 text-blue-800"],
-            ["other", "Ảnh thumbnail — Nơi khác / chưa có", "bg-slate-100 text-slate-700"],
+            ["supabase", "Ảnh thumbnail — Supabase", "edu-bg-amber-100 edu-text-amber-800"],
+            ["cloudinary", "Ảnh thumbnail — Cloudinary", "edu-bg-blue-100 edu-text-blue-800"],
+            ["other", "Ảnh thumbnail — Nơi khác / chưa có", "edu-bg-slate-100 edu-text-slate-700"],
           ].map(([key, title, badgeCls]) => (
             groups[key].length > 0 && (
-              <section key={key} className="mt-6">
-                <h2 className="mb-2 flex items-center gap-2 text-[15px] font-extrabold text-slate-800">
-                  <ImageIcon className="h-4 w-4 text-slate-500" /> {title}
-                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${badgeCls}`}>{groups[key].length}</span>
+              <section key={key} className="edu-mt-6">
+                <h2 className="edu-mb-2 edu-flex edu-items-center edu-gap-2 edu-text-15px edu-font-extrabold edu-text-slate-800">
+                  <ImageIcon className="edu-h-4 edu-w-4 edu-text-slate-500" /> {title}
+                  <span className={`edu-rounded-full edu-px-2 edu-py-0-5 edu-text-11px edu-font-bold ${badgeCls}`}>{groups[key].length}</span>
                 </h2>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                <div className="edu-grid edu-grid-cols-2 edu-gap-3 edu-sm-grid-cols-3 edu-lg-grid-cols-4">
                   {groups[key].map((t) => (
                     <ThumbCard key={t._id} tpl={t} broken={brokenThumbs.has(t._id)} onBroken={markBrokenThumb} />
                   ))}
@@ -211,51 +211,51 @@ export default function TemplateStoragePage({ showToast }) {
             )
           ))}
 
-          <section className="mt-8">
-            <div className="mb-2 flex flex-wrap items-center gap-2">
-              <h2 className="flex items-center gap-2 text-[15px] font-extrabold text-slate-800">
-                <FileCode2 className="h-4 w-4 text-slate-500" /> File HTML template
-                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">{items.length}</span>
+          <section className="edu-mt-8">
+            <div className="edu-mb-2 edu-flex edu-flex-wrap edu-items-center edu-gap-2">
+              <h2 className="edu-flex edu-items-center edu-gap-2 edu-text-15px edu-font-extrabold edu-text-slate-800">
+                <FileCode2 className="edu-h-4 edu-w-4 edu-text-slate-500" /> File HTML template
+                <span className="edu-rounded-full edu-bg-emerald-100 edu-px-2 edu-py-0-5 edu-text-11px edu-font-bold edu-text-emerald-800">{items.length}</span>
               </h2>
-              <span className="flex-1" />
+              <span className="edu-flex-1" />
               <button
                 type="button"
                 onClick={checkHtmlLinks}
                 disabled={checkingHtml}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-[12.5px] font-bold text-white hover:bg-slate-900 disabled:opacity-50"
+                className="edu-inline-flex edu-items-center edu-gap-1-5 edu-rounded-lg edu-bg-slate-800 edu-px-3 edu-py-1-5 edu-text-12-5px edu-font-bold edu-text-white edu-hover-bg-slate-900 edu-disabled-opacity-50"
               >
-                <Link2 className="h-3.5 w-3.5" /> {checkingHtml ? "Đang kiểm tra…" : "Kiểm tra tất cả link HTML"}
+                <Link2 className="edu-h-3-5 edu-w-3-5" /> {checkingHtml ? "Đang kiểm tra…" : "Kiểm tra tất cả link HTML"}
               </button>
             </div>
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="edu-overflow-hidden edu-rounded-2xl edu-border edu-border-slate-200 edu-bg-white edu-shadow-sm">
               {items.map((t, i) => {
                 const st = htmlStatus[t._id];
                 return (
-                  <div key={t._id} className={`flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-[13px] ${i > 0 ? "border-t border-slate-100" : ""}`}>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-bold text-slate-800" title={t.name}>{t.name}</span>
-                      <span className="block truncate text-[11.5px] text-slate-500" title={t.htmlUrl || ""}>
+                  <div key={t._id} className={`edu-flex edu-flex-wrap edu-items-center edu-gap-x-3 edu-gap-y-1 edu-px-4 edu-py-2-5 edu-text-13px ${i > 0 ? "edu-border-t edu-border-slate-100" : ""}`}>
+                    <span className="edu-min-w-0-179d12 edu-flex-1">
+                      <span className="edu-block edu-truncate edu-font-bold edu-text-slate-800" title={t.name}>{t.name}</span>
+                      <span className="edu-block edu-truncate edu-text-11-5px edu-text-slate-500" title={t.htmlUrl || ""}>
                         {t.fileName || "—"} · {HOST_LABEL[hostOf(t.htmlUrl)]} · v{t.version ?? 1} · {t.status} · {t.gamesCount ?? 0} game
                       </span>
                     </span>
-                    {st === "ok" && <span className="inline-flex items-center gap-1 text-[11.5px] font-bold text-emerald-600"><CheckCircle2 className="h-3.5 w-3.5" /> Mở được</span>}
-                    {st === "bad" && <span className="inline-flex items-center gap-1 text-[11.5px] font-bold text-rose-600"><AlertTriangle className="h-3.5 w-3.5" /> Không mở được</span>}
-                    {st === "unknown" && <span className="text-[11.5px] font-semibold text-slate-400">Chưa xác minh</span>}
+                    {st === "ok" && <span className="edu-inline-flex edu-items-center edu-gap-1 edu-text-11-5px edu-font-bold edu-text-emerald-600"><CheckCircle2 className="edu-h-3-5 edu-w-3-5" /> Mở được</span>}
+                    {st === "bad" && <span className="edu-inline-flex edu-items-center edu-gap-1 edu-text-11-5px edu-font-bold edu-text-rose-600"><AlertTriangle className="edu-h-3-5 edu-w-3-5" /> Không mở được</span>}
+                    {st === "unknown" && <span className="edu-text-11-5px edu-font-semibold edu-text-slate-400">Chưa xác minh</span>}
                     {t.htmlUrl && (
                       <a
                         href={t.htmlUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-1 text-[12px] font-bold text-slate-700 hover:bg-slate-200"
+                        className="edu-inline-flex edu-items-center edu-gap-1 edu-rounded-md edu-bg-slate-100 edu-px-2 edu-py-1 edu-text-12px edu-font-bold edu-text-slate-700 edu-hover-bg-slate-200"
                       >
-                        <ExternalLink className="h-3.5 w-3.5" /> Mở file
+                        <ExternalLink className="edu-h-3-5 edu-w-3-5" /> Mở file
                       </a>
                     )}
                   </div>
                 );
               })}
             </div>
-            <p className="mt-2 text-[12px] text-slate-400">
+            <p className="edu-mt-2-2c9310 edu-text-12px edu-text-slate-400">
               File HTML của mọi template đang lưu trong bucket <b>edu-game-templates</b>, thư mục <b>templates/</b> trên Supabase;
               ảnh thumbnail nằm ở thư mục <b>thumbnails/</b> của cùng bucket (với các template cũ) hoặc trên Cloudinary (template mới).
             </p>

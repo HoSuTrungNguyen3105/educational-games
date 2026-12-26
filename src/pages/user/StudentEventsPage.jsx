@@ -12,12 +12,13 @@
 // hiệu / hạt giống cây) — trang chỉ hiển thị trạng thái server trả.
 
 import { useEffect, useState } from "react";
-import { ArrowLeft, CalendarRange, PartyPopper, Trophy } from "lucide-react";
+import { CalendarRange, PartyPopper, Trophy } from "lucide-react";
 import { Loader } from "../../components/ui";
 import { navigate } from "../../lib/router.js";
 import { eventService } from "../../services/api.js";
 import { LeaderboardList, QuestProgressList } from "../../components/events/EventViews.jsx";
 import { timeLeftText, usePlantTypes } from "../../components/events/eventHelpers.js";
+import StudentPageHeader, { StudentPageLayout } from "../../components/student/StudentPageHeader.jsx";
 
 function EventBlock({ view, plantTypes, myUserId, detail = false }) {
   return (
@@ -89,38 +90,28 @@ export default function StudentEventsPage({ userAuth, eventId, onUserLogin }) {
     return () => { cancelled = true; };
   }, [userAuth, eventId]);
 
-  const backHome = (
-    <button
-      type="button"
-      onClick={() => navigate("/")}
-      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border-2 border-amber-200 text-amber-700 text-sm font-bold shadow-sm hover:bg-amber-50"
-    >
-      <ArrowLeft className="w-4 h-4" /> Quay về trang chủ
-    </button>
+  const pageHeader = (
+    <StudentPageHeader title="Sự kiện theo mùa" subtitle="Sự kiện đang diễn ra và tiến độ của bé" />
   );
 
   if (!userAuth) {
     return (
-      <div className="max-w-2xl mx-auto p-6 text-center">
-        <div className="text-left">{backHome}</div>
+      <StudentPageLayout widthClass="max-w-3xl" className="text-center">
+        <div className="text-left">{pageHeader}</div>
         <CalendarRange className="w-10 h-10 text-amber-400 mx-auto" />
-        <h1 className="font-display text-2xl text-ink mt-3">Sự kiện theo mùa</h1>
         <p className="text-slate-500 mt-2">Bé cần đăng nhập để xem các sự kiện đang diễn ra và tiến độ của mình.</p>
         {onUserLogin && (
           <button type="button" onClick={onUserLogin} className="mt-4 px-5 py-2.5 rounded-xl bg-amber-400 text-white font-bold shadow hover:bg-amber-500">
             Đăng nhập
           </button>
         )}
-      </div>
+      </StudentPageLayout>
     );
   }
 
   return (
-    <div className="max-w-3xl mx-auto p-4 md:p-6">
-      <div className="mb-3">{backHome}</div>
-      <h1 className="font-display text-2xl md:text-3xl text-ink flex items-center gap-2">
-        <CalendarRange className="w-7 h-7 text-amber-500" /> Sự kiện theo mùa
-      </h1>
+    <StudentPageLayout widthClass="max-w-3xl">
+      {pageHeader}
       {error ? (
         <div className="mt-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 text-sm">{error}</div>
       ) : views === null ? (
@@ -136,6 +127,6 @@ export default function StudentEventsPage({ userAuth, eventId, onUserLogin }) {
           ))}
         </div>
       )}
-    </div>
+    </StudentPageLayout>
   );
 }

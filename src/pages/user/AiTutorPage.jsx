@@ -12,7 +12,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft, Bot, LoaderCircle, Menu, MessageSquarePlus, Send,
-  Sparkles, Trash2, X,
+  Trash2, X,
 } from "lucide-react";
 import { navigate } from "../../lib/router.js";
 import { uid } from "../../services/api.js";
@@ -22,6 +22,7 @@ import {
 import AiMarkdown from "../../components/ai/AiMarkdown.jsx";
 import { aiErrorText } from "../../components/ai/aiErrorText.js";
 import { ConfirmModal } from "../../components/ui";
+import StudentPageHeader from "../../components/student/StudentPageHeader.jsx";
 
 const SUGGESTIONS = [
   "Giải thích phép nhân qua một ví dụ thực tế",
@@ -294,31 +295,25 @@ export default function AiTutorPage({ userAuth, onUserLogin }) {
       )}
 
       <main className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center gap-2 border-b border-black/5 bg-white/70 px-4 py-3 backdrop-blur">
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(true)}
-            aria-label="Mở lịch sử trò chuyện"
-            className="grid h-10 w-10 place-items-center rounded-full hover:bg-black/5 lg:hidden"
-          >
-            <Menu className="h-5 w-5" aria-hidden="true" />
-          </button>
-          <span className="grid h-10 w-10 place-items-center rounded-full bg-violet-600 text-white">
-            <Sparkles className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <div className="min-w-0">
-            <h1 className="font-display text-lg font-bold leading-tight text-ink">AI Gia Sư</h1>
-            <p className="truncate text-xs text-[#8A7C63]">Hỏi bài, giải thích kiến thức, luyện tập cùng AI</p>
-          </div>
-          <button
-            type="button"
-            onClick={newChat}
-            className="ml-auto flex items-center gap-1.5 rounded-full bg-violet-100 px-3.5 py-2 text-sm font-bold text-violet-700 hover:bg-violet-200"
-          >
-            <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
-            <span className="max-sm:hidden">Trò chuyện mới</span>
-          </button>
-        </header>
+        <div className="border-b border-black/5 bg-white/70 px-4 pt-5 backdrop-blur">
+          <StudentPageHeader
+            title="AI Gia Sư"
+            subtitle="Hỏi bài, giải thích kiến thức, luyện tập cùng AI"
+            onBack={() => navigate("/")}
+            className="mb-3"
+            actions={(
+              <>
+                <button type="button" onClick={() => setSidebarOpen(true)} aria-label="Mở lịch sử trò chuyện" className="grid h-10 w-10 place-items-center rounded-full hover:bg-black/5 lg:hidden">
+                  <Menu className="h-5 w-5" aria-hidden="true" />
+                </button>
+                <button type="button" onClick={newChat} className="flex items-center gap-1.5 rounded-full bg-violet-100 px-3.5 py-2 text-sm font-bold text-violet-700 hover:bg-violet-200">
+                  <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
+                  <span className="max-sm:hidden">Trò chuyện mới</span>
+                </button>
+              </>
+            )}
+          />
+        </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5">
           <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">

@@ -3,6 +3,7 @@ import { Trophy, Coins, Medal } from "lucide-react";
 import { leaderboardService } from "../../services/api.js";
 import { getLevelProgress, getLevelTitle } from "../../lib/utils.js";
 import { PrimaryButton, Loader, ErrorState, EmptyState } from "../../components/ui";
+import StudentPageHeader, { StudentPageLayout } from "../../components/student/StudentPageHeader.jsx";
 
 const TOP_N = 50;
 const RANK_MEDAL_COLOR = ["text-amber-400", "text-slate-400", "text-orange-700"];
@@ -50,17 +51,8 @@ export default function LeaderboardPage({ userAuth, onBack }) {
     (myUsername && u?.username === myUsername);
 
   return (
-    <div className="flex-1 px-4 sm:px-6 py-6 sm:py-10 w-full w-full">
-      <button onClick={onBack} className="text-sm text-[#8A7C63] hover:text-ink transition inline-flex items-center gap-1 mb-6">
-        ← Về trang chủ
-      </button>
-
-      <div className="mb-6">
-        <h1 className="font-display text-2xl sm:text-3xl text-ink flex items-center gap-2">
-          <Trophy className="w-7 h-7 text-amber-500" /> Bảng xếp hạng
-        </h1>
-        <p className="text-sm text-[#8A7C63] mt-1">Top {TOP_N} người chơi nhiều xu nhất</p>
-      </div>
+    <StudentPageLayout widthClass="max-w-6xl">
+      <StudentPageHeader title="Bảng xếp hạng" subtitle={`Top ${TOP_N} người chơi nhiều xu nhất`} onBack={onBack} />
 
       {users === null ? (
         <div className="flex justify-center py-10"><Loader label="Đang tải bảng xếp hạng..." /></div>
@@ -111,6 +103,6 @@ export default function LeaderboardPage({ userAuth, onBack }) {
           </ul>
         </div>
       )}
-    </div>
+    </StudentPageLayout>
   );
 }

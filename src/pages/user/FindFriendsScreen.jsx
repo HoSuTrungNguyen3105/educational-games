@@ -9,6 +9,7 @@ import { useConfirm } from "../../hooks/useConfirm.js";
 import { useIsOnline } from "../../stores/presence.store.js";
 import { navigate } from "../../lib/router.js";
 import DMChatScreen from "./DMChatScreen.jsx";
+import StudentPageHeader, { StudentPageLayout } from "../../components/student/StudentPageHeader.jsx";
 
 // Trang Tìm bạn (đợt 3 — đã nối API bạn bè thật ở /api/friends):
 //   - Bạn bè: danh sách đã kết nối (friendApi.overview) — Chat / Hủy kết bạn.
@@ -340,10 +341,9 @@ export default function FindFriendsScreen({ userAuth }) {
   const hasSuggestions = classGroups.length > 0 || recentChats.length > 0 || friends.length > 0 || incoming.length > 0 || outgoing.length > 0 || heldOutgoing.length > 0 || blocked.length > 0;
 
   return (
-    <div className="max-w-lg mx-auto px-4 py-5 w-full">
+    <StudentPageLayout widthClass="max-w-lg">
       <ConfirmModal {...confirmProps} />
-      <h1 className="font-display text-xl text-ink mb-1">Tìm bạn</h1>
-      <p className="text-sm text-[#8A7C63] mb-4">Kết bạn và trò chuyện cùng bạn bè</p>
+      <StudentPageHeader title="Tìm bạn" subtitle="Kết bạn và trò chuyện cùng bạn bè" />
 
       {/* Search */}
       <div className="relative mb-2">
@@ -518,6 +518,6 @@ export default function FindFriendsScreen({ userAuth }) {
           ))}
         </>
       )}
-    </div>
+    </StudentPageLayout>
   );
 }

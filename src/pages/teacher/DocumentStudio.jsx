@@ -206,15 +206,15 @@ export default function DocumentStudio({ showToast }) {
     <div>
       <ManagementHeader title="Soạn tài liệu" subtitle="Soạn tài liệu Word (trang A4, xuất .docx thật) và PowerPoint bằng mã HTML/CSS hoặc JSON — xem trước trực tiếp khi soạn">
         <button type="button" onClick={() => navigate("/dashboard/documents/templates")}
-          className="note-card inline-flex items-center gap-1.5 px-3 py-2 text-sm font-body font-semibold border-ink/10 bg-white hover:bg-paper2 transition">
-          <LayoutTemplate className="w-4 h-4" /> Thư viện mẫu
+          className="note-card edu-inline-flex edu-items-center edu-gap-1-5 edu-px-3 edu-py-2 edu-text-sm edu-font-body edu-font-semibold edu-border-ink-10 edu-bg-white edu-hover-bg-paper2 edu-transition">
+          <LayoutTemplate className="edu-w-4 edu-h-4" /> Thư viện mẫu
         </button>
         <button type="button" onClick={() => setUploadOpen(true)}
-          className="note-card inline-flex items-center gap-1.5 px-3 py-2 text-sm font-body font-semibold border-ink/10 bg-white hover:bg-paper2 transition">
-          <Upload className="w-4 h-4" /> Tải file lên
+          className="note-card edu-inline-flex edu-items-center edu-gap-1-5 edu-px-3 edu-py-2 edu-text-sm edu-font-body edu-font-semibold edu-border-ink-10 edu-bg-white edu-hover-bg-paper2 edu-transition">
+          <Upload className="edu-w-4 edu-h-4" /> Tải file lên
         </button>
         <select value={typeFilter} onChange={(e) => { setTypeFilter(e.target.value); pager.setPage(1); }}
-          className="note-card px-3 py-2 text-sm border-ink/10 bg-paper2">
+          className="note-card edu-px-3 edu-py-2 edu-text-sm edu-border-ink-10 edu-bg-paper2">
           <option value="all">Tất cả loại</option>
           <option value="word">Word</option>
           <option value="powerpoint">PowerPoint</option>
@@ -255,22 +255,22 @@ export default function DocumentStudio({ showToast }) {
           />
         )}
         renderRow={(doc) => (
-          <tr key={doc.id} className="border-b border-ink/5 last:border-0">
-            <td className="px-5 py-3">
+          <tr key={doc.id} className="edu-border-b edu-border-ink-5 edu-last-border-0">
+            <td className="edu-px-5 edu-py-3">
               <Checkbox checked={sel.isSelected(doc.id)} onChange={() => sel.toggle(doc.id)} />
             </td>
-            <td className="px-5 py-3 font-body font-semibold text-ink">
-              <span className="inline-flex items-center gap-2">
-                {doc.docType === "powerpoint" ? <Presentation className="w-4 h-4 text-ink/50" /> : <FileText className="w-4 h-4 text-ink/50" />}
+            <td className="edu-px-5 edu-py-3 edu-font-body edu-font-semibold edu-text-ink">
+              <span className="edu-inline-flex edu-items-center edu-gap-2">
+                {doc.docType === "powerpoint" ? <Presentation className="edu-w-4 edu-h-4 edu-text-ink-50" /> : <FileText className="edu-w-4 edu-h-4 edu-text-ink-50" />}
                 {doc.name || "(Chưa có tên)"}
               </span>
             </td>
-            <td className="px-5 py-3 font-body text-ink">{typeLabel(doc.docType)}</td>
-            <td className="px-5 py-3 font-body text-ink">{modeLabel(doc.mode)}</td>
-            <td className="px-5 py-3 font-body text-ink">{fmtSize(doc.sourceBytes)}</td>
-            <td className="px-5 py-3 font-body text-ink">{fmtDate(doc.updatedAt)}</td>
-            <td className="px-5 py-3">
-              <div className="flex items-center justify-end gap-2">
+            <td className="edu-px-5 edu-py-3 edu-font-body edu-text-ink">{typeLabel(doc.docType)}</td>
+            <td className="edu-px-5 edu-py-3 edu-font-body edu-text-ink">{modeLabel(doc.mode)}</td>
+            <td className="edu-px-5 edu-py-3 edu-font-body edu-text-ink">{fmtSize(doc.sourceBytes)}</td>
+            <td className="edu-px-5 edu-py-3 edu-font-body edu-text-ink">{fmtDate(doc.updatedAt)}</td>
+            <td className="edu-px-5 edu-py-3">
+              <div className="edu-flex edu-items-center edu-justify-end edu-gap-2">
                 <IconButton title="Soạn thảo" onClick={() => navigate(`/dashboard/documents/${doc.id}`)}><Pencil /></IconButton>
                 <IconButton title="Nhân bản" onClick={() => duplicate(doc)}><Copy /></IconButton>
                 <IconButton title="Xoá" tone="danger" onClick={() => askRemove(doc)}><Trash2 /></IconButton>

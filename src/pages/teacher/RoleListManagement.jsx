@@ -47,27 +47,27 @@ function roleIcon(key) {
   return Shield;
 }
 
-const iconBtn = "w-8 h-8 rounded-lg inline-flex items-center justify-center text-ink/55 hover:text-teal hover:bg-teal/10 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal/50";
-const dangerBtn = `${iconBtn} hover:!text-ticket hover:!bg-ticket/10`;
-const toolIconBtn = "w-9 h-9 rounded-lg border border-ink/15 bg-paper inline-flex items-center justify-center text-ink/60 hover:border-ink/35 disabled:opacity-40 transition";
+const iconBtn = "edu-w-8 edu-h-8 edu-rounded-lg edu-inline-flex edu-items-center edu-justify-center edu-text-ink-55 edu-hover-text-teal edu-hover-bg-teal-10 edu-transition edu-focus-visible-outline-none edu-focus-visible-ring-2 edu-focus-visible-ring-teal-50";
+const dangerBtn = `${iconBtn} edu-hover-imp-text-ticket edu-hover-imp-bg-ticket-10`;
+const toolIconBtn = "edu-w-9 edu-h-9 edu-rounded-lg edu-border edu-border-ink-15 edu-bg-paper edu-inline-flex edu-items-center edu-justify-center edu-text-ink-60 edu-hover-border-ink-35 edu-disabled-opacity-40 edu-transition";
 
 function StatTile({ title, value, hint }) {
   return (
-    <div className="note-card p-3">
-      <p className="text-[11px] font-mono text-[#8A7C63]">{title}</p>
-      <p className="font-display text-2xl leading-tight text-ink">{value}</p>
-      <p className="text-[11px] text-[#8A7C63] font-body">{hint}</p>
+    <div className="note-card edu-p-3">
+      <p className="edu-text-11px edu-font-mono edu-text-8a7c63">{title}</p>
+      <p className="edu-font-display edu-text-2xl edu-leading-tight edu-text-ink">{value}</p>
+      <p className="edu-text-11px edu-text-8a7c63 edu-font-body">{hint}</p>
     </div>
   );
 }
 
 function TypeBadge({ builtin }) {
   return builtin ? (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-ink/5 text-ink/70 text-[11px] font-body whitespace-nowrap">
-      <Lock className="w-3 h-3" /> Hệ thống
+    <span className="edu-inline-flex edu-items-center edu-gap-1 edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-ink-5 edu-text-ink-70 edu-text-11px edu-font-body edu-whitespace-nowrap">
+      <Lock className="edu-w-3 edu-h-3" /> Hệ thống
     </span>
   ) : (
-    <span className="inline-flex px-2 py-0.5 rounded-full bg-teal/10 text-teal text-[11px] font-body whitespace-nowrap">Tùy chỉnh</span>
+    <span className="edu-inline-flex edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-teal-10 edu-text-teal edu-text-11px edu-font-body edu-whitespace-nowrap">Tùy chỉnh</span>
   );
 }
 
@@ -498,8 +498,8 @@ export default function RoleListManagement({ user, showToast }) {
     return (
       <div>
         <ManagementHeader subtitle="Hệ thống" title="Vai trò" />
-        <div className="note-card p-6 text-sm text-[#8A7C63] font-body">
-          Chỉ tài khoản <span className="font-mono text-ink">admin</span> mới xem được trang này.
+        <div className="note-card edu-p-6 edu-text-sm edu-text-8a7c63 edu-font-body">
+          Chỉ tài khoản <span className="edu-font-mono edu-text-ink">admin</span> mới xem được trang này.
         </div>
       </div>
     );
@@ -507,7 +507,7 @@ export default function RoleListManagement({ user, showToast }) {
 
   const filterActive = keyword || Object.values(filters).some((v) => v);
   const clearFilters = () => { setKeyword(""); setFilters(EMPTY_FILTERS); setPage(1); };
-  const cellInput = "w-full rounded-lg border border-ink/15 bg-paper px-2.5 py-1.5 text-xs font-body outline-none focus:border-teal";
+  const cellInput = "edu-w-full edu-rounded-lg edu-border edu-border-ink-15 edu-bg-paper edu-px-2-5 edu-py-1-5 edu-text-xs edu-font-body edu-outline-none edu-focus-border-teal";
 
   const roleList = roleMap ? Object.values(roleMap) : null;
   const builtinCount = roleList ? roleList.filter((r) => r.isBuiltIn).length : "—";
@@ -523,46 +523,46 @@ export default function RoleListManagement({ user, showToast }) {
   const stop = (fn) => (e) => { e.stopPropagation(); fn(); };
   const rowActions = (r, builtin) => !builtin && (
     <>
-      <button type="button" onClick={stop(() => openEdit(r))} title="Sửa vai trò" aria-label="Sửa vai trò" className={iconBtn}><Pencil className="w-4 h-4" /></button>
-      <button type="button" onClick={stop(() => setDeleteTarget(r))} title="Xóa vai trò" aria-label="Xóa vai trò" className={dangerBtn}><Trash2 className="w-4 h-4" /></button>
+      <button type="button" onClick={stop(() => openEdit(r))} title="Sửa vai trò" aria-label="Sửa vai trò" className={iconBtn}><Pencil className="edu-w-4 edu-h-4" /></button>
+      <button type="button" onClick={stop(() => setDeleteTarget(r))} title="Xóa vai trò" aria-label="Xóa vai trò" className={dangerBtn}><Trash2 className="edu-w-4 edu-h-4" /></button>
     </>
   );
   const permButton = (r) => (
     <button type="button" onClick={stop(() => openPermissions(r))}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-teal/30 bg-teal/10 px-2.5 py-1 text-xs font-body font-semibold text-teal hover:bg-teal/20 transition whitespace-nowrap">
-      <KeyRound className="w-3.5 h-3.5" /> Phân quyền
+      className="edu-inline-flex edu-items-center edu-gap-1-5 edu-rounded-lg edu-border edu-border-teal-30 edu-bg-teal-10 edu-px-2-5 edu-py-1 edu-text-xs edu-font-body edu-font-semibold edu-text-teal edu-hover-bg-teal-20 edu-transition edu-whitespace-nowrap">
+      <KeyRound className="edu-w-3-5 edu-h-3-5" /> Phân quyền
     </button>
   );
 
   return (
-    <div className="space-y-4">
+    <div className="edu-space-y-4">
       <div className="edu-page-head-row">
         <ManagementHeader subtitle="Hệ thống" title="Vai trò" />
         <div className="edu-page-title__actions">
-          <PrimaryButton onClick={openCreate} className="!px-4 !py-2 text-sm flex items-center gap-1.5">
-            <Plus className="w-4 h-4" /> Thêm vai trò
+          <PrimaryButton onClick={openCreate} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-flex edu-items-center edu-gap-1-5">
+            <Plus className="edu-w-4 edu-h-4" /> Thêm vai trò
           </PrimaryButton>
         </div>
       </div>
-      <p className="text-sm text-[#8A7C63] font-body">
-        Mỗi vai trò là một nhóm quyền gán cho tài khoản. Bấm <strong className="text-ink">Phân quyền</strong> để chọn vai trò đó được làm gì.
-        Vai trò <strong className="text-ink">Hệ thống</strong> không thể sửa tên hoặc xóa.
+      <p className="edu-text-sm edu-text-8a7c63 edu-font-body">
+        Mỗi vai trò là một nhóm quyền gán cho tài khoản. Bấm <strong className="edu-text-ink">Phân quyền</strong> để chọn vai trò đó được làm gì.
+        Vai trò <strong className="edu-text-ink">Hệ thống</strong> không thể sửa tên hoặc xóa.
       </p>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+      <div className="edu-grid edu-grid-cols-2 edu-lg-grid-cols-4 edu-gap-2-5">
         <StatTile title="Vai trò" value={pagination?.total ?? "—"} hint={debouncedKeyword ? "khớp từ khóa" : "tổng số"} />
         <StatTile title="Vai trò hệ thống" value={builtinCount} hint="được bảo vệ" />
         <StatTile title="Tài khoản" value={accountTotal} hint="lượt giữ vai trò" />
         <StatTile title="Quyền hạn" value={catalog ? catalog.length : "—"} hint="trong danh mục" />
       </div>
 
-      <div className="note-card p-2.5 flex flex-wrap items-center gap-2">
-        <SearchInput value={keyword} onChange={setKeyword} placeholder="Tìm vai trò" className="flex-1 min-w-[180px]" />
+      <div className="note-card edu-p-2-5 edu-flex edu-flex-wrap edu-items-center edu-gap-2">
+        <SearchInput value={keyword} onChange={setKeyword} placeholder="Tìm vai trò" className="edu-flex-1 edu-min-w-180px" />
         <button type="button" onClick={clearFilters} disabled={!filterActive} title="Xoá bộ lọc" aria-label="Xoá bộ lọc" className={toolIconBtn}>
-          <Filter className="w-4 h-4" />
+          <Filter className="edu-w-4 edu-h-4" />
         </button>
         <button type="button" onClick={exportCsv} disabled={!filtered.length} title="Xuất CSV (trang đang xem)" aria-label="Xuất CSV" className={toolIconBtn}>
-          <Download className="w-4 h-4" />
+          <Download className="edu-w-4 edu-h-4" />
         </button>
         <ViewToggle mode={mode} onChange={setMode} />
         <RangePagination
@@ -583,51 +583,51 @@ export default function RoleListManagement({ user, showToast }) {
       ) : (
         <>
           {/* Bảng vẫn hiện khi lọc ra rỗng, để còn sửa được ô lọc */}
-          <div className={`note-card overflow-x-auto ${tableWrapClass(mode)}`}>
-            <table className="w-full min-w-[980px]">
+          <div className={`note-card edu-overflow-x-auto ${tableWrapClass(mode)}`}>
+            <table className="edu-w-full edu-min-w-980px">
               <thead>
-                <tr className="text-left text-[#8A7C63] font-mono text-[11px] uppercase border-b border-ink/10">
-                  <th className="py-2.5 pl-4 pr-3 font-medium w-20">ID</th>
-                  <th className="py-2.5 pr-3 font-medium">Tên vai trò</th>
-                  <th className="py-2.5 pr-3 font-medium w-40">Mã vai trò</th>
-                  <th className="py-2.5 px-3 font-medium w-24 text-center">Số quyền</th>
-                  <th className="py-2.5 px-3 font-medium w-24 text-center">Tài khoản</th>
-                  <th className="py-2.5 px-3 font-medium w-44">Cập nhật</th>
-                  <th className="py-2.5 pl-3 pr-4 font-medium w-56 text-right">Thao tác</th>
+                <tr className="edu-text-left edu-text-8a7c63 edu-font-mono edu-text-11px edu-uppercase edu-border-b edu-border-ink-10">
+                  <th className="edu-py-2-5 edu-pl-4 edu-pr-3 edu-font-medium edu-w-20">ID</th>
+                  <th className="edu-py-2-5 edu-pr-3 edu-font-medium">Tên vai trò</th>
+                  <th className="edu-py-2-5 edu-pr-3 edu-font-medium edu-w-40">Mã vai trò</th>
+                  <th className="edu-py-2-5 edu-px-3 edu-font-medium edu-w-24 edu-text-center">Số quyền</th>
+                  <th className="edu-py-2-5 edu-px-3 edu-font-medium edu-w-24 edu-text-center">Tài khoản</th>
+                  <th className="edu-py-2-5 edu-px-3 edu-font-medium edu-w-44">Cập nhật</th>
+                  <th className="edu-py-2-5 edu-pl-3 edu-pr-4 edu-font-medium edu-w-56 edu-text-right">Thao tác</th>
                 </tr>
-                <tr className="border-b border-ink/10 bg-ink/[0.02]">
+                <tr className="edu-border-b edu-border-ink-10 edu-bg-ink-0-02">
                   {[["id", "ID"], ["name", "Lọc theo tên"], ["slug", "Lọc theo mã"], ["total_permissions", "Lọc số"]].map(([k, ph], i) => (
-                    <td key={k} className={`py-2 ${i ? "pr-3" : "pl-4 pr-3"}`}>
+                    <td key={k} className={`edu-py-2 ${i ? "edu-pr-3" : "edu-pl-4 edu-pr-3"}`}>
                       <input className={cellInput} placeholder={ph} aria-label={ph} value={filters[k]} onChange={(e) => setFilter(k, e.target.value)} />
                     </td>
                   ))}
-                  <td colSpan={3} className="py-2 px-3 text-[11px] text-[#8A7C63] font-body">Các ô này lọc trong trang đang xem</td>
+                  <td colSpan={3} className="edu-py-2 edu-px-3 edu-text-11px edu-text-8a7c63 edu-font-body">Các ô này lọc trong trang đang xem</td>
                 </tr>
               </thead>
               <tbody>
                 {filtered.length === 0 && (
-                  <tr><td colSpan={7} className="py-12 text-center text-sm text-[#8A7C63] font-body">Không có vai trò nào khớp bộ lọc.</td></tr>
+                  <tr><td colSpan={7} className="edu-py-12 edu-text-center edu-text-sm edu-text-8a7c63 edu-font-body">Không có vai trò nào khớp bộ lọc.</td></tr>
                 )}
                 {filtered.map((r) => {
                   const { Icon, builtin, permCount, accounts } = view(r);
                   return (
-                    <tr key={r.slug} className="border-b border-ink/5 last:border-0 hover:bg-teal/5 cursor-pointer transition" onClick={() => openDetail(r)}>
-                      <td className="py-3 pl-4 pr-3 text-xs font-mono text-[#8A7C63]">{r.id}</td>
-                      <td className="py-3 pr-3">
-                        <div className="flex items-center gap-3">
-                          <span className="w-9 h-9 rounded-xl bg-teal/10 text-teal flex items-center justify-center shrink-0"><Icon className="w-4 h-4" /></span>
-                          <div className="min-w-0">
-                            <p className="flex items-center gap-2 font-display text-sm text-ink">{r.name_vi} <TypeBadge builtin={builtin} /></p>
-                            <p className="text-[11px] text-[#8A7C63] font-body truncate">{r.name_en || "—"}</p>
+                    <tr key={r.slug} className="edu-border-b edu-border-ink-5 edu-last-border-0 edu-hover-bg-teal-5 edu-cursor-pointer edu-transition" onClick={() => openDetail(r)}>
+                      <td className="edu-py-3 edu-pl-4 edu-pr-3 edu-text-xs edu-font-mono edu-text-8a7c63">{r.id}</td>
+                      <td className="edu-py-3 edu-pr-3">
+                        <div className="edu-flex edu-items-center edu-gap-3">
+                          <span className="edu-w-9 edu-h-9 edu-rounded-xl edu-bg-teal-10 edu-text-teal edu-flex edu-items-center edu-justify-center edu-shrink-0"><Icon className="edu-w-4 edu-h-4" /></span>
+                          <div className="edu-min-w-0-179d12">
+                            <p className="edu-flex edu-items-center edu-gap-2 edu-font-display edu-text-sm edu-text-ink">{r.name_vi} <TypeBadge builtin={builtin} /></p>
+                            <p className="edu-text-11px edu-text-8a7c63 edu-font-body edu-truncate">{r.name_en || "—"}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="py-3 pr-3 text-xs font-mono text-ink/70">{r.slug}</td>
-                      <td className="py-3 px-3 text-center text-sm font-mono font-semibold text-ink">{permCount}</td>
-                      <td className="py-3 px-3 text-center text-sm font-mono text-ink/70">{accounts}</td>
-                      <td className="py-3 px-3 text-xs text-[#8A7C63] font-body whitespace-nowrap" title={`Tạo: ${r.created_at}`}>{r.updated_at}</td>
-                      <td className="py-3 pl-3 pr-4">
-                        <div className="flex items-center justify-end gap-1">{permButton(r)}{rowActions(r, builtin)}</div>
+                      <td className="edu-py-3 edu-pr-3 edu-text-xs edu-font-mono edu-text-ink-70">{r.slug}</td>
+                      <td className="edu-py-3 edu-px-3 edu-text-center edu-text-sm edu-font-mono edu-font-semibold edu-text-ink">{permCount}</td>
+                      <td className="edu-py-3 edu-px-3 edu-text-center edu-text-sm edu-font-mono edu-text-ink-70">{accounts}</td>
+                      <td className="edu-py-3 edu-px-3 edu-text-xs edu-text-8a7c63 edu-font-body edu-whitespace-nowrap" title={`Tạo: ${r.created_at}`}>{r.updated_at}</td>
+                      <td className="edu-py-3 edu-pl-3 edu-pr-4">
+                        <div className="edu-flex edu-items-center edu-justify-end edu-gap-1">{permButton(r)}{rowActions(r, builtin)}</div>
                       </td>
                     </tr>
                   );
@@ -636,36 +636,36 @@ export default function RoleListManagement({ user, showToast }) {
             </table>
           </div>
 
-          <div className={`edu-grid ${mode === "list" ? "md:hidden" : ""}`}>
+          <div className={`edu-management-grid ${mode === "list" ? "edu-md-hidden" : ""}`}>
             {filtered.length === 0 && (
-              <div className={`note-card py-12 text-center text-sm text-[#8A7C63] font-body ${mode === "list" ? "" : "col-span-full"}`}>Không có vai trò nào khớp bộ lọc.</div>
+              <div className={`note-card edu-py-12 edu-text-center edu-text-sm edu-text-8a7c63 edu-font-body ${mode === "list" ? "" : "edu-col-span-full"}`}>Không có vai trò nào khớp bộ lọc.</div>
             )}
             {filtered.map((r) => {
               const { Icon, builtin, permCount, accounts } = view(r);
               return (
-                <article key={r.slug} onClick={() => openDetail(r)} className="note-card p-4 flex flex-col gap-3 cursor-pointer transition hover:-translate-y-0.5 hover:shadow-md">
-                  <div className="flex items-start gap-3">
-                    <span className="w-11 h-11 rounded-2xl bg-teal/10 text-teal flex items-center justify-center shrink-0"><Icon className="w-5 h-5" /></span>
-                    <div className="min-w-0 flex-1">
-                      <button type="button" onClick={stop(() => openDetail(r))} className="block max-w-full truncate text-left font-display text-base text-ink hover:underline">{r.name_vi}</button>
-                      <p className="text-[11px] text-[#8A7C63] font-mono truncate">{r.slug}</p>
+                <article key={r.slug} onClick={() => openDetail(r)} className="note-card edu-p-4 edu-flex edu-flex-col edu-gap-3 edu-cursor-pointer edu-transition edu-hover-translate-y-0-5 edu-hover-shadow-md">
+                  <div className="edu-flex edu-items-start edu-gap-3">
+                    <span className="edu-w-11 edu-h-11 edu-rounded-2xl edu-bg-teal-10 edu-text-teal edu-flex edu-items-center edu-justify-center edu-shrink-0"><Icon className="edu-w-5 edu-h-5" /></span>
+                    <div className="edu-min-w-0-179d12 edu-flex-1">
+                      <button type="button" onClick={stop(() => openDetail(r))} className="edu-block edu-max-w-full edu-truncate edu-text-left edu-font-display edu-text-base edu-text-ink edu-hover-underline">{r.name_vi}</button>
+                      <p className="edu-text-11px edu-text-8a7c63 edu-font-mono edu-truncate">{r.slug}</p>
                     </div>
                     <TypeBadge builtin={builtin} />
                   </div>
-                  <p className="text-xs text-[#8A7C63] font-body truncate">{r.name_en || "—"}</p>
-                  <div className="grid grid-cols-2 gap-2 text-center">
-                    <div className="rounded-xl bg-ink/5 py-2">
-                      <p className="font-display text-lg text-ink leading-none">{permCount}</p>
-                      <p className="mt-1 text-[11px] text-[#8A7C63] inline-flex items-center gap-1"><KeyRound className="w-3 h-3" /> quyền</p>
+                  <p className="edu-text-xs edu-text-8a7c63 edu-font-body edu-truncate">{r.name_en || "—"}</p>
+                  <div className="edu-grid edu-grid-cols-2 edu-gap-2 edu-text-center">
+                    <div className="edu-rounded-xl edu-bg-ink-5 edu-py-2">
+                      <p className="edu-font-display edu-text-lg edu-text-ink edu-leading-none">{permCount}</p>
+                      <p className="edu-mt-1-cc2c9a edu-text-11px edu-text-8a7c63 edu-inline-flex edu-items-center edu-gap-1"><KeyRound className="edu-w-3 edu-h-3" /> quyền</p>
                     </div>
-                    <div className="rounded-xl bg-ink/5 py-2">
-                      <p className="font-display text-lg text-ink leading-none">{accounts}</p>
-                      <p className="mt-1 text-[11px] text-[#8A7C63] inline-flex items-center gap-1"><Users className="w-3 h-3" /> tài khoản</p>
+                    <div className="edu-rounded-xl edu-bg-ink-5 edu-py-2">
+                      <p className="edu-font-display edu-text-lg edu-text-ink edu-leading-none">{accounts}</p>
+                      <p className="edu-mt-1-cc2c9a edu-text-11px edu-text-8a7c63 edu-inline-flex edu-items-center edu-gap-1"><Users className="edu-w-3 edu-h-3" /> tài khoản</p>
                     </div>
                   </div>
-                  <p className="text-[11px] text-[#8A7C63] font-body">Cập nhật: {r.updated_at}</p>
-                  <div className="flex items-center gap-1 mt-auto pt-2 border-t border-ink/10">
-                    {permButton(r)}<span className="flex-1" />{rowActions(r, builtin)}
+                  <p className="edu-text-11px edu-text-8a7c63 edu-font-body">Cập nhật: {r.updated_at}</p>
+                  <div className="edu-flex edu-items-center edu-gap-1 edu-mt-auto edu-pt-2 edu-border-t edu-border-ink-10">
+                    {permButton(r)}<span className="edu-flex-1" />{rowActions(r, builtin)}
                   </div>
                 </article>
               );
@@ -676,57 +676,57 @@ export default function RoleListManagement({ user, showToast }) {
 
       {detail && (
         <Modal onClose={closeDetail} contentStyle={{ maxWidth: "min(560px, 95vw)" }}>
-          <div className="flex items-start justify-between gap-3">
+          <div className="edu-flex edu-items-start edu-justify-between edu-gap-3">
             <div>
-              <h3 className="font-display text-xl text-ink">{detail.name_vi}</h3>
-              <p className="text-xs font-mono text-teal mt-0.5">{detail.slug}</p>
+              <h3 className="edu-font-display edu-text-xl edu-text-ink">{detail.name_vi}</h3>
+              <p className="edu-text-xs edu-font-mono edu-text-teal edu-mt-0-5-f8e47d">{detail.slug}</p>
             </div>
-            <button type="button" onClick={closeDetail} title="Đóng" className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-ink/45 hover:text-ticket hover:bg-ticket/10 transition">
-              <IconClose className="w-5 h-5" />
+            <button type="button" onClick={closeDetail} title="Đóng" className="edu-w-8 edu-h-8 edu-rounded-lg edu-inline-flex edu-items-center edu-justify-center edu-text-ink-45 edu-hover-text-ticket edu-hover-bg-ticket-10 edu-transition">
+              <IconClose className="edu-w-5 edu-h-5" />
             </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-6 gap-y-4 mt-4">
+          <div className="edu-grid edu-grid-cols-2 edu-gap-x-6 edu-gap-y-4 edu-mt-4">
             <div>
-              <p className="text-[11px] font-mono uppercase text-[#8A7C63]">ID</p>
-              <p className="text-sm font-mono text-ink mt-0.5">{detail.id}</p>
+              <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">ID</p>
+              <p className="edu-text-sm edu-font-mono edu-text-ink edu-mt-0-5-f8e47d">{detail.id}</p>
             </div>
             <div>
-              <p className="text-[11px] font-mono uppercase text-[#8A7C63]">Số quyền</p>
-              <p className="text-sm font-mono text-ink mt-0.5">{detail.total_permissions}</p>
+              <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">Số quyền</p>
+              <p className="edu-text-sm edu-font-mono edu-text-ink edu-mt-0-5-f8e47d">{detail.total_permissions}</p>
             </div>
             <div>
-              <p className="text-[11px] font-mono uppercase text-[#8A7C63]">Tên Việt</p>
-              <p className="text-sm font-body text-ink mt-0.5">{detail.name_vi}</p>
+              <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">Tên Việt</p>
+              <p className="edu-text-sm edu-font-body edu-text-ink edu-mt-0-5-f8e47d">{detail.name_vi}</p>
             </div>
             <div>
-              <p className="text-[11px] font-mono uppercase text-[#8A7C63]">Tên Anh</p>
-              <p className="text-sm font-body text-ink mt-0.5">{detail.name_en}</p>
+              <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">Tên Anh</p>
+              <p className="edu-text-sm edu-font-body edu-text-ink edu-mt-0-5-f8e47d">{detail.name_en}</p>
             </div>
             <div>
-              <p className="text-[11px] font-mono uppercase text-[#8A7C63]">Ngày tạo</p>
-              <p className="text-sm font-body text-ink mt-0.5">{detail.created_at}</p>
+              <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">Ngày tạo</p>
+              <p className="edu-text-sm edu-font-body edu-text-ink edu-mt-0-5-f8e47d">{detail.created_at}</p>
             </div>
             <div>
-              <p className="text-[11px] font-mono uppercase text-[#8A7C63]">Cập nhật</p>
-              <p className="text-sm font-body text-ink mt-0.5">{detail.updated_at}</p>
+              <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">Cập nhật</p>
+              <p className="edu-text-sm edu-font-body edu-text-ink edu-mt-0-5-f8e47d">{detail.updated_at}</p>
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 mt-5">
+          <div className="edu-flex edu-items-center edu-justify-end edu-gap-2 edu-mt-5">
             <GhostButton onClick={closeDetail}>Đóng</GhostButton>
             {!isBuiltin(detail) && (
               <>
-                <GhostButton onClick={() => { closeDetail(); openEdit(detail); }} className="flex items-center gap-1.5">
-                  <Pencil className="w-4 h-4" /> Sửa
+                <GhostButton onClick={() => { closeDetail(); openEdit(detail); }} className="edu-flex edu-items-center edu-gap-1-5">
+                  <Pencil className="edu-w-4 edu-h-4" /> Sửa
                 </GhostButton>
-                <GhostButton onClick={() => setDeleteTarget(detail)} className="flex items-center gap-1.5 !text-ticket">
-                  <Trash2 className="w-4 h-4" /> Xóa
+                <GhostButton onClick={() => setDeleteTarget(detail)} className="edu-flex edu-items-center edu-gap-1-5 edu-imp-text-ticket">
+                  <Trash2 className="edu-w-4 edu-h-4" /> Xóa
                 </GhostButton>
               </>
             )}
-            <PrimaryButton onClick={() => { closeDetail(); openPermissions(detail); }} className="flex items-center gap-1.5">
-              <KeyRound className="w-4 h-4" />
+            <PrimaryButton onClick={() => { closeDetail(); openPermissions(detail); }} className="edu-flex edu-items-center edu-gap-1-5">
+              <KeyRound className="edu-w-4 edu-h-4" />
               Phân quyền
             </PrimaryButton>
           </div>
@@ -736,34 +736,34 @@ export default function RoleListManagement({ user, showToast }) {
       {/* ── Ma trận quyền (?m=rolePerms&role=…) — gộp từ /dashboard/roles-matrix ── */}
       {permOpen && (
         <Modal onClose={closePermissions} wide contentStyle={{ maxWidth: "min(880px, 95vw)" }}>
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h3 className="font-display text-xl text-ink">Phân quyền: {permRole?.name_vi || permRole?.label || permRole?.key || "—"}</h3>
-              <p className="text-xs text-[#8A7C63] font-body mt-0.5">
-                <span className="font-mono">{permRole?.key}</span>
+          <div className="edu-flex edu-items-start edu-justify-between edu-gap-3">
+            <div className="edu-min-w-0-179d12">
+              <h3 className="edu-font-display edu-text-xl edu-text-ink">Phân quyền: {permRole?.name_vi || permRole?.label || permRole?.key || "—"}</h3>
+              <p className="edu-text-xs edu-text-8a7c63 edu-font-body edu-mt-0-5-f8e47d">
+                <span className="edu-font-mono">{permRole?.key}</span>
                 {" · "}
                 {canEditPermissions ? "Tick quyền cần cấp rồi bấm Lưu." : "Chỉ xem, không chỉnh sửa được vai trò này."}
               </p>
             </div>
             <button type="button" onClick={closePermissions} className={dangerBtn} title="Đóng" aria-label="Đóng">
-              <IconClose className="w-5 h-5" />
+              <IconClose className="edu-w-5 edu-h-5" />
             </button>
           </div>
 
-          <div className="mt-4">
-            <div className="flex justify-between text-xs font-body text-[#8A7C63]">
-              <span>Đã cấp <strong className="text-ink">{grantedCount}</strong> / {(catalog || []).length} quyền</span>
+          <div className="edu-mt-4">
+            <div className="edu-flex edu-justify-between edu-text-xs edu-font-body edu-text-8a7c63">
+              <span>Đã cấp <strong className="edu-text-ink">{grantedCount}</strong> / {(catalog || []).length} quyền</span>
               <span>
-                {addedCount > 0 && <span className="text-teal font-semibold">+{addedCount} thêm </span>}
-                {removedCount > 0 && <span className="text-ticket font-semibold">−{removedCount} bớt</span>}
+                {addedCount > 0 && <span className="edu-text-teal edu-font-semibold">+{addedCount} thêm </span>}
+                {removedCount > 0 && <span className="edu-text-ticket edu-font-semibold">−{removedCount} bớt</span>}
               </span>
             </div>
-            <div className="h-2 mt-1 rounded-full bg-ink/10 overflow-hidden">
-              <div className="h-full bg-teal transition-all" style={{ width: `${catalog?.length ? (grantedCount / catalog.length) * 100 : 0}%` }} />
+            <div className="edu-h-2 edu-mt-1-cc2c9a edu-rounded-full edu-bg-ink-10 edu-overflow-hidden">
+              <div className="edu-h-full edu-bg-teal edu-transition-all" style={{ width: `${catalog?.length ? (grantedCount / catalog.length) * 100 : 0}%` }} />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_160px_200px] gap-2 mt-3">
+          <div className="edu-grid edu-grid-cols-1 edu-sm-grid-cols-minmax-0-1fr-160px-200px edu-gap-2 edu-mt-3">
             <SearchInput value={permSearch} onChange={setPermSearch} placeholder="Tìm quyền hạn..." />
             <Select
               value={permStatus}
@@ -780,45 +780,45 @@ export default function RoleListManagement({ user, showToast }) {
           {permLoading ? (
             <Loader label="Đang tải quyền..." />
           ) : permError ? (
-            <div className="py-8 text-center text-sm text-ticket font-body">{permError}</div>
+            <div className="edu-py-8 edu-text-center edu-text-sm edu-text-ticket edu-font-body">{permError}</div>
           ) : (
-            <div className="mt-3 max-h-[48vh] overflow-y-auto space-y-3 pr-1">
+            <div className="edu-mt-3 edu-max-h-48vh edu-overflow-y-auto edu-space-y-3 edu-pr-1">
               {permGroups.length === 0 && (
-                <p className="py-10 text-center text-sm text-[#8A7C63] font-body">Không có quyền phù hợp bộ lọc.</p>
+                <p className="edu-py-10 edu-text-center edu-text-sm edu-text-8a7c63 edu-font-body">Không có quyền phù hợp bộ lọc.</p>
               )}
               {permGroups.map((g) => {
                 const editable = g.items.filter((p) => !p.is_base);
                 const allOn = editable.length > 0 && editable.every((p) => granted.has(p.id));
                 return (
-                    <section key={g.key} className="rounded-xl border border-ink/10">
-                      <header className="flex items-center justify-between gap-2 px-3 py-2 bg-paper2 rounded-t-xl">
-                        <h4 className="font-display text-sm text-ink">
+                    <section key={g.key} className="edu-rounded-xl edu-border edu-border-ink-10">
+                      <header className="edu-flex edu-items-center edu-justify-between edu-gap-2 edu-px-3 edu-py-2 edu-bg-paper2 edu-rounded-t-xl">
+                        <h4 className="edu-font-display edu-text-sm edu-text-ink">
                           {g.label}
-                          <span className="ml-2 font-mono text-[11px] text-[#8A7C63]">{g.items.filter((p) => granted.has(p.id)).length}/{g.items.length}</span>
+                          <span className="edu-ml-2 edu-font-mono edu-text-11px edu-text-8a7c63">{g.items.filter((p) => granted.has(p.id)).length}/{g.items.length}</span>
                         </h4>
                         {canEditPermissions && editable.length > 0 && (
                           <button type="button" disabled={permSaving} onClick={() => toggleGroup(g.items, !allOn)}
-                            className="text-xs font-body font-semibold text-teal hover:underline disabled:opacity-50">
+                            className="edu-text-xs edu-font-body edu-font-semibold edu-text-teal edu-hover-underline edu-disabled-opacity-50">
                             {allOn ? "Bỏ chọn" : "Chọn tất cả"}
                           </button>
                         )}
                       </header>
-                      <div className="grid sm:grid-cols-2 gap-1.5 p-2">
+                      <div className="edu-grid edu-sm-grid-cols-2 edu-gap-1-5 edu-p-2">
                         {g.items.map((permission) => {
                           const checked = granted.has(permission.id);
                           const locked = !canEditPermissions || permission.is_base || permSaving;
                           return (
                             <label key={permission.slug}
-                              className={`flex items-start gap-2.5 rounded-lg border px-2.5 py-2 transition ${checked ? "border-teal/40 bg-teal/10" : "border-ink/10"} ${locked ? "cursor-default" : "cursor-pointer hover:border-ink/35"}`}>
+                              className={`edu-flex edu-items-start edu-gap-2-5 edu-rounded-lg edu-border edu-px-2-5 edu-py-2 edu-transition ${checked ? "edu-border-teal-40 edu-bg-teal-10" : "edu-border-ink-10"} ${locked ? "edu-cursor-default" : "edu-cursor-pointer edu-hover-border-ink-35"}`}>
                               <input type="checkbox" checked={checked} disabled={locked} onChange={() => togglePermission(permission)}
-                                className="mt-0.5 w-4 h-4 accent-teal disabled:opacity-50" />
-                              <span className="min-w-0">
-                                <span className="block text-sm font-body text-ink">
+                                className="edu-mt-0-5-f8e47d edu-w-4 edu-h-4 edu-accent-teal edu-disabled-opacity-50" />
+                              <span className="edu-min-w-0-179d12">
+                                <span className="edu-block edu-text-sm edu-font-body edu-text-ink">
                                   {permission.name_vi}
-                                  {permission.is_base && <span className="ml-1.5 text-[10px] font-mono uppercase text-[#8A7C63]">mặc định</span>}
+                                  {permission.is_base && <span className="edu-ml-1-5 edu-text-10px edu-font-mono edu-uppercase edu-text-8a7c63">mặc định</span>}
                                 </span>
-                                <span className="block text-[11px] font-body text-[#8A7C63]">{permission.name_en}</span>
-                                <span className="block text-[10px] font-mono text-[#8A7C63] break-all">{permission.slug}</span>
+                                <span className="edu-block edu-text-11px edu-font-body edu-text-8a7c63">{permission.name_en}</span>
+                                <span className="edu-block edu-text-10px edu-font-mono edu-text-8a7c63 edu-break-all">{permission.slug}</span>
                               </span>
                             </label>
                           );
@@ -830,11 +830,11 @@ export default function RoleListManagement({ user, showToast }) {
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-2 mt-4">
-            <p className="text-[11px] text-[#8A7C63] font-body">
-              Quyền có nhãn <span className="font-mono uppercase">mặc định</span> luôn được cấp cho mọi vai trò.
+          <div className="edu-flex edu-flex-wrap edu-items-center edu-justify-between edu-gap-2 edu-mt-4">
+            <p className="edu-text-11px edu-text-8a7c63 edu-font-body">
+              Quyền có nhãn <span className="edu-font-mono edu-uppercase">mặc định</span> luôn được cấp cho mọi vai trò.
             </p>
-            <div className="flex items-center gap-2">
+            <div className="edu-flex edu-items-center edu-gap-2">
               <GhostButton onClick={closePermissions}>Đóng</GhostButton>
               {canEditPermissions && (
                 <PrimaryButton onClick={savePermissions} disabled={permSaving || permLoading || !!permError}>

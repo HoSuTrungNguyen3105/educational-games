@@ -15,20 +15,20 @@ const PAGE_SIZE = 12;
 
 function StatCard({ icon: Icon, label, value, tone = "ink", hint }) {
   const tones = {
-    ink: "bg-[#f0f6fc] text-[#2271b1] border-[#c3c4c7]",
-    teal: "bg-teal/10 text-teal border-teal/30",
-    gold: "bg-gold/15 text-[#8a6a10] border-gold/40",
-    ticket: "bg-ticket/10 text-ticket border-ticket/30",
+    ink: "edu-bg-f0f6fc edu-text-2271b1 edu-border-c3c4c7",
+    teal: "edu-bg-teal-10 edu-text-teal edu-border-teal-30",
+    gold: "edu-bg-gold-15 edu-text-8a6a10 edu-border-gold-40",
+    ticket: "edu-bg-ticket-10 edu-text-ticket edu-border-ticket-30",
   };
   return (
-    <div className="note-card p-3 sm:p-4 flex items-center gap-3">
-      <div className={`w-10 h-10 rounded flex items-center justify-center border shrink-0 ${tones[tone] || tones.ink}`}>
-        <Icon className="w-5 h-5" />
+    <div className="note-card edu-p-3 edu-sm-p-4 edu-flex edu-items-center edu-gap-3">
+      <div className={`edu-w-10 edu-h-10 edu-rounded edu-flex edu-items-center edu-justify-center edu-border edu-shrink-0 ${tones[tone] || tones.ink}`}>
+        <Icon className="edu-w-5 edu-h-5" />
       </div>
-      <div className="min-w-0 flex-1">
-        <p className="text-[11px] text-[#8A7C63] leading-tight break-words">{label}</p>
-        <p className="text-xl sm:text-2xl text-ink leading-tight whitespace-nowrap">{value}</p>
-        {hint && <p className="text-[10px] text-[#B7A987] leading-tight break-words">{hint}</p>}
+      <div className="edu-min-w-0-179d12 edu-flex-1">
+        <p className="edu-text-11px edu-text-8a7c63 edu-leading-tight edu-break-words">{label}</p>
+        <p className="edu-text-xl edu-sm-text-2xl edu-text-ink edu-leading-tight edu-whitespace-nowrap">{value}</p>
+        {hint && <p className="edu-text-10px edu-text-b7a987 edu-leading-tight edu-break-words">{hint}</p>}
       </div>
     </div>
   );
@@ -50,67 +50,67 @@ function ManagementGameCard({ game, templates, publishedVersion, onEdit, onResul
   const { tplId, tpl } = templateOf(game, templates);
 
   return (
-    <div className="note-card p-4 flex flex-col gap-3 anim-pop hover:-translate-y-0.5 transition shadow-[0_2px_0_rgba(0,0,0,0.06)]">
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex items-start gap-2">
+    <div className="note-card edu-p-4 edu-flex edu-flex-col edu-gap-3 anim-pop edu-hover-translate-y-0-5 edu-transition edu-shadow-0-2px-0-rgba-0-0-0-0-06">
+      <div className="edu-flex edu-items-start edu-justify-between edu-gap-2">
+        <div className="edu-flex edu-items-start edu-gap-2">
           {onToggleSelect && <Checkbox checked={!!selected} onChange={() => onToggleSelect()} />}
           <TemplateThumb thumbnail={tpl?.thumbnail} name={tpl?.name || game.name} ring={tpl ? tpl.ring : "#1D2E4A"} size={44} />
         </div>
         <StatusBadge status={game.status} />
       </div>
       <div>
-        <h3 className="font-display text-base sm:text-lg text-ink leading-snug clamp-2">{game.name}</h3>
+        <h3 className="edu-font-display edu-text-base edu-sm-text-lg edu-text-ink edu-leading-snug clamp-2">{game.name}</h3>
         {tpl ? (
           <button onClick={() => navigate(`/dashboard/templates/${tpl._id}`)} title="Xem template gốc"
-            className="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-body font-semibold bg-ink/5 text-ink/70 border border-ink/15 hover:border-ink/35 transition max-w-full">
-            <Layers className="w-3 h-3 shrink-0" />
-            <span className="truncate">{tpl.name}</span>
+            className="edu-mt-1-5 edu-inline-flex edu-items-center edu-gap-1 edu-px-2 edu-py-0-5 edu-rounded-full edu-text-11px edu-font-body edu-font-semibold edu-bg-ink-5 edu-text-ink-70 edu-border edu-border-ink-15 edu-hover-border-ink-35 edu-transition edu-max-w-full">
+            <Layers className="edu-w-3 edu-h-3 edu-shrink-0" />
+            <span className="edu-truncate">{tpl.name}</span>
           </button>
         ) : (tplId && templates.length > 0 ? (
-          <p className="mt-1.5 text-[11px] text-[#B7A987] italic">Template không tồn tại</p>
+          <p className="edu-mt-1-5 edu-text-11px edu-text-b7a987 edu-italic">Template không tồn tại</p>
         ) : null)}
-        <div className="flex flex-wrap items-center gap-2 mt-2">
-          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-body font-semibold bg-teal/10 text-teal border border-teal/20">
+        <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2 edu-mt-2-2c9310">
+          <span className="edu-px-2-5 edu-py-0-5 edu-rounded-full edu-text-11px edu-font-body edu-font-semibold edu-bg-teal-10 edu-text-teal edu-border edu-border-teal-20">
             {game.subject || "Khác"}
           </span>
-          <span className="text-[11px] font-mono text-[#8A7C63]">
+          <span className="edu-text-11px edu-font-mono edu-text-8a7c63">
             {game.questionsCount || 0} câu hỏi
           </span>
           {game.deliveryMode && (
             <span
               title={game.deliveryMode === "offline" ? "Học sinh chơi được khi mất mạng (cache IndexedDB)" : "Luôn tải dữ liệu từ server khi chơi"}
-              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono uppercase border ${game.deliveryMode === "offline" ? "bg-gold/15 text-[#8a6a10] border-gold/40" : "bg-ticket/10 text-ticket border-ticket/30"}`}
+              className={`edu-inline-flex edu-items-center edu-gap-1 edu-px-2 edu-py-0-5 edu-rounded-full edu-text-10px edu-font-mono edu-uppercase edu-border ${game.deliveryMode === "offline" ? "edu-bg-gold-15 edu-text-8a6a10 edu-border-gold-40" : "edu-bg-ticket-10 edu-text-ticket edu-border-ticket-30"}`}
             >
-              {game.deliveryMode === "offline" ? <WifiOff className="w-3 h-3" /> : <Wifi className="w-3 h-3" />}
+              {game.deliveryMode === "offline" ? <WifiOff className="edu-w-3 edu-h-3" /> : <Wifi className="edu-w-3 edu-h-3" />}
               {game.deliveryMode}
             </span>
           )}
           {publishedVersion > 0 && (
-            <span className="text-[11px] font-mono text-[#8A7C63]" title="Phiên bản đã xuất bản mới nhất">v{publishedVersion}</span>
+            <span className="edu-text-11px edu-font-mono edu-text-8a7c63" title="Phiên bản đã xuất bản mới nhất">v{publishedVersion}</span>
           )}
         </div>
       </div>
-      <div className="flex items-center gap-2 text-xs text-[#8A7C63] font-mono">
-        <IconPlay className="w-3.5 h-3.5" />
+      <div className="edu-flex edu-items-center edu-gap-2 edu-text-xs edu-text-8a7c63 edu-font-mono">
+        <IconPlay className="edu-w-3-5 edu-h-3-5" />
         <span title="Ván đã được máy chủ chấm, toàn thời gian">{Number(game.playersCount) || 0} ván đã chấm</span>
       </div>
-      <hr className="dash-rule my-1" />
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <hr className="dash-rule edu-my-1" />
+      <div className="edu-flex edu-flex-wrap edu-items-center edu-justify-between edu-gap-2">
         <RowActions variant="icon" actions={[
-          { label: "Chỉnh sửa", icon: <IconEdit className="w-5 h-5" />, onClick: onEdit, tone: "muted" },
-          { label: "Nhân bản", icon: <Copy className="w-5 h-5" />, onClick: onDuplicate, tone: "muted" },
-          { label: "Xuất bản phiên bản mới", icon: <Rocket className="w-5 h-5" />, onClick: onPublish, tone: "muted" },
-          { label: "Lịch sử phiên bản", icon: <ClockFading className="w-5 h-5" />, onClick: onVersions, tone: "muted" },
-          ...(onShare && game.status === "published" ? [{ label: "Chia sẻ", icon: <Ticket className="w-5 h-5" />, onClick: onShare, tone: "muted" }] : []),
-          { label: "Xóa", icon: <IconTrash className="w-5 h-5" />, onClick: onDelete, tone: "red" },
+          { label: "Chỉnh sửa", icon: <IconEdit className="edu-w-5 edu-h-5" />, onClick: onEdit, tone: "muted" },
+          { label: "Nhân bản", icon: <Copy className="edu-w-5 edu-h-5" />, onClick: onDuplicate, tone: "muted" },
+          { label: "Xuất bản phiên bản mới", icon: <Rocket className="edu-w-5 edu-h-5" />, onClick: onPublish, tone: "muted" },
+          { label: "Lịch sử phiên bản", icon: <ClockFading className="edu-w-5 edu-h-5" />, onClick: onVersions, tone: "muted" },
+          ...(onShare && game.status === "published" ? [{ label: "Chia sẻ", icon: <Ticket className="edu-w-5 edu-h-5" />, onClick: onShare, tone: "muted" }] : []),
+          { label: "Xóa", icon: <IconTrash className="edu-w-5 edu-h-5" />, onClick: onDelete, tone: "red" },
         ]} />
-        <button onClick={onResults} className="text-xs sm:text-sm font-semibold text-ticket hover:underline whitespace-nowrap">
+        <button onClick={onResults} className="edu-text-xs edu-sm-text-sm edu-font-semibold edu-text-ticket edu-hover-underline edu-whitespace-nowrap">
           Kết quả →
         </button>
       </div>
       {onLive && game.status === "published" && (
-        <button onClick={onLive} className="text-xs font-semibold text-teal hover:underline self-start">
-          Phát trực tiếp <IconCast className="w-3 h-3 inline ml-1" />
+        <button onClick={onLive} className="edu-text-xs edu-font-semibold edu-text-teal edu-hover-underline edu-self-start">
+          Phát trực tiếp <IconCast className="edu-w-3 edu-h-3 edu-inline edu-ml-1" />
         </button>
       )}
     </div>
@@ -304,7 +304,7 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
   const handleNext = () => setFrom(f => Math.min(f + PAGE_SIZE, total));
 
   return (
-    <div className="space-y-5">
+    <div className="edu-space-y-5">
       <div className="edu-page-head-row">
         <ManagementHeader subtitle="Quản lý nội dung" title="Trò chơi" />
         <div className="edu-page-title__actions">
@@ -312,40 +312,40 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
         </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="edu-grid edu-grid-cols-2 edu-lg-grid-cols-4 edu-gap-3">
         <StatCard icon={Layers} label="Trò chơi trong kho quản trị" hint="Không gồm game offline có sẵn" value={stats ? stats.total : "—"} tone="ink" />
         <StatCard icon={Rocket} label="Đã xuất bản" value={stats ? stats.published : "—"} tone="teal" />
         <StatCard icon={FilePen} label="Bản nháp" value={stats ? stats.drafts : "—"} tone="gold" />
         <StatCard icon={TrendingUp} label="Ván đã chấm / 7 ngày" hint="7 ngày lịch gồm hôm nay, giờ VN" value={stats ? formatNumberVN(stats.weeklyPlays) : "—"} tone="ticket" />
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
-        <div className="relative flex-[1_1_260px] min-w-[min(260px,100%)]">
-          <Search className="w-4 h-4 shrink-0 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#B7A987] pointer-events-none" aria-hidden="true" />
+      <div className="edu-flex edu-flex-col edu-sm-flex-row edu-sm-flex-wrap edu-gap-3">
+        <div className="edu-relative edu-flex-1-1-260px edu-min-w-min-260px-100">
+          <Search className="edu-w-4 edu-h-4 edu-shrink-0 edu-absolute edu-left-3-5 edu-top-1-2 edu-translate-y-1-2 edu-text-b7a987 edu-pointer-events-none" aria-hidden="true" />
           <input value={query} onChange={e => onQueryChange(e.target.value)} placeholder="Tìm theo tên hoặc chủ đề..."
             aria-label="Tìm trò chơi theo tên hoặc chủ đề"
-            className="w-full min-w-0 note-card pl-10 pr-4 py-2.5 text-sm placeholder:text-[#B7A987]" />
+            className="edu-w-full edu-min-w-0-179d12 note-card edu-pl-10 edu-pr-4 edu-py-2-5 edu-text-sm edu-placeholder-text-b7a987" />
         </div>
-        <select value={subject} onChange={e => onSubjectChange(e.target.value)} aria-label="Lọc theo môn học" className="note-card px-4 py-2.5 text-sm min-w-0 max-w-full flex-[0_1_200px]">
+        <select value={subject} onChange={e => onSubjectChange(e.target.value)} aria-label="Lọc theo môn học" className="note-card edu-px-4 edu-py-2-5 edu-text-sm edu-min-w-0-179d12 edu-max-w-full edu-flex-0-1-200px">
           <option value="all">Tất cả môn học</option>
           {subjects.map(s => <option key={s} value={s}>{s}</option>)}
         </select>
-        <select value={status} onChange={e => onStatusChange(e.target.value)} aria-label="Lọc theo trạng thái" className="note-card px-4 py-2.5 text-sm min-w-0 max-w-full flex-[0_1_200px]">
+        <select value={status} onChange={e => onStatusChange(e.target.value)} aria-label="Lọc theo trạng thái" className="note-card edu-px-4 edu-py-2-5 edu-text-sm edu-min-w-0-179d12 edu-max-w-full edu-flex-0-1-200px">
           <option value="all">Tất cả trạng thái</option>
           <option value="published">Đã xuất bản</option>
           <option value="draft">Bản nháp</option>
         </select>
-        <select value={templateFilter} onChange={e => onTemplateChange(e.target.value)} aria-label="Lọc theo template" className="note-card px-4 py-2.5 text-sm min-w-0 max-w-full flex-[1_1_200px]">
+        <select value={templateFilter} onChange={e => onTemplateChange(e.target.value)} aria-label="Lọc theo template" className="note-card edu-px-4 edu-py-2-5 edu-text-sm edu-min-w-0-179d12 edu-max-w-full edu-flex-1-1-200px">
           <option value="all">Tất cả template</option>
           {templates.map(t => <option key={t._id} value={t._id}>{t.name}</option>)}
         </select>
-        <ViewToggle mode={mode} onChange={setMode} className="inline-flex self-center shrink-0" />
+        <ViewToggle mode={mode} onChange={setMode} className="edu-inline-flex edu-self-center edu-shrink-0" />
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="edu-flex edu-flex-wrap edu-gap-2">
         {categories.map(c => (
           <button key={c.id} onClick={() => onCategoryChange(c.id)}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-body border transition ${category === c.id ? "bg-ink text-paper border-ink" : "border-ink/15 text-ink/70 hover:border-ink/35"}`}>
+            className={`edu-px-3-5 edu-py-1-5 edu-rounded-full edu-text-xs edu-font-body edu-border edu-transition ${category === c.id ? "edu-bg-ink edu-text-paper edu-border-ink" : "edu-border-ink-15 edu-text-ink-70 edu-hover-border-ink-35"}`}>
             {c.label}
           </button>
         ))}
@@ -366,7 +366,7 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
       {!error && games && games.length > 0 && (
         <>
           {mode === "grid" ? (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="edu-grid edu-sm-grid-cols-2 edu-lg-grid-cols-3 edu-gap-5">
             {games.map(g => {
               const gid = g._id?.toString() || g.id;
               return (
@@ -410,15 +410,15 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
                   return (
                     <tr key={gid}>
                       <td><Checkbox checked={sel.isSelected(gid)} onChange={() => sel.toggle(gid)} /></td>
-                      <td className="font-semibold">
+                      <td className="edu-font-semibold">
                         {g.name}
                         {rowTpl ? (
                           <button onClick={() => navigate(`/dashboard/templates/${rowTpl._id}`)} title="Xem template gốc"
-                            className="block text-[11px] font-body font-semibold text-ink/50 hover:text-ticket hover:underline mt-0.5">
+                            className="edu-block edu-text-11px edu-font-body edu-font-semibold edu-text-ink-50 edu-hover-text-ticket edu-hover-underline edu-mt-0-5-f8e47d">
                             {rowTpl.name}
                           </button>
                         ) : (rowTplId && templates.length > 0 ? (
-                          <span className="block text-[11px] font-normal text-[#B7A987] italic mt-0.5">Template không tồn tại</span>
+                          <span className="edu-block edu-text-11px edu-font-normal edu-text-b7a987 edu-italic edu-mt-0-5-f8e47d">Template không tồn tại</span>
                         ) : null)}
                       </td>
                       <td><StatusBadge status={g.status} /></td>
@@ -426,19 +426,19 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
                       <td>{g.questionsCount || 0}</td>
                       <td>{Number(g.playersCount) || 0}</td>
                       <td>
-                        <div className="flex items-center justify-end gap-3 whitespace-nowrap">
-                          <button onClick={() => onEdit(gid)} className="text-xs font-semibold text-[#2271b1] hover:underline">Sửa</button>
-                          <button onClick={() => handleDuplicate(gid)} className="text-xs font-semibold text-ink/60 hover:underline">Nhân bản</button>
-                          <button onClick={() => setPublishGame(g)} className="text-xs font-semibold text-ink/60 hover:underline">Xuất bản</button>
-                          <button onClick={() => openVersions(g)} className="text-xs font-semibold text-ink/60 hover:underline">Phiên bản</button>
+                        <div className="edu-flex edu-items-center edu-justify-end edu-gap-3 edu-whitespace-nowrap">
+                          <button onClick={() => onEdit(gid)} className="edu-text-xs edu-font-semibold edu-text-2271b1 edu-hover-underline">Sửa</button>
+                          <button onClick={() => handleDuplicate(gid)} className="edu-text-xs edu-font-semibold edu-text-ink-60 edu-hover-underline">Nhân bản</button>
+                          <button onClick={() => setPublishGame(g)} className="edu-text-xs edu-font-semibold edu-text-ink-60 edu-hover-underline">Xuất bản</button>
+                          <button onClick={() => openVersions(g)} className="edu-text-xs edu-font-semibold edu-text-ink-60 edu-hover-underline">Phiên bản</button>
                           {g.status === "published" && (
-                            <button onClick={() => setShareGame(g)} className="text-xs font-semibold text-ink/60 hover:underline">Chia sẻ</button>
+                            <button onClick={() => setShareGame(g)} className="edu-text-xs edu-font-semibold edu-text-ink-60 edu-hover-underline">Chia sẻ</button>
                           )}
-                          <button onClick={() => onResults(gid)} className="text-xs font-semibold text-ticket hover:underline">Kết quả</button>
+                          <button onClick={() => onResults(gid)} className="edu-text-xs edu-font-semibold edu-text-ticket edu-hover-underline">Kết quả</button>
                           {g.status === "published" && (
-                            <button onClick={() => handleLive(g)} className="text-xs font-semibold text-teal hover:underline">Phát trực tiếp</button>
+                            <button onClick={() => handleLive(g)} className="edu-text-xs edu-font-semibold edu-text-teal edu-hover-underline">Phát trực tiếp</button>
                           )}
-                          <button onClick={() => setConfirmDelete(g)} className="text-xs font-semibold text-red-400 hover:underline">Xoá</button>
+                          <button onClick={() => setConfirmDelete(g)} className="edu-text-xs edu-font-semibold edu-text-red-400 edu-hover-underline">Xoá</button>
                         </div>
                       </td>
                     </tr>
@@ -449,7 +449,7 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
           </div>
           )}
           {total > PAGE_SIZE && (
-            <div className="flex justify-center pt-2">
+            <div className="edu-flex edu-justify-center edu-pt-2">
               <RangePagination
                 fromRecord={from}
                 toRecord={Math.min(to, total)}
@@ -465,35 +465,35 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
 
       {confirmDelete && (
         <Modal onClose={() => setConfirmDelete(null)}>
-          <h3 className="font-display text-xl text-ink mb-2">Xóa "{confirmDelete.name}"?</h3>
-          <p className="text-sm text-[#8A7C63] mb-6">Thao tác này không thể hoàn tác. Toàn bộ câu hỏi và kết quả liên quan sẽ bị xóa.</p>
-          <div className="flex justify-end gap-3">
+          <h3 className="edu-font-display edu-text-xl edu-text-ink edu-mb-2">Xóa "{confirmDelete.name}"?</h3>
+          <p className="edu-text-sm edu-text-8a7c63 edu-mb-6">Thao tác này không thể hoàn tác. Toàn bộ câu hỏi và kết quả liên quan sẽ bị xóa.</p>
+          <div className="edu-flex edu-justify-end edu-gap-3">
             <GhostButton onClick={() => setConfirmDelete(null)}>Hủy</GhostButton>
-            <PrimaryButton onClick={() => handleDelete(confirmDelete._id?.toString() || confirmDelete.id)} className="!bg-ticket">Xóa trò chơi</PrimaryButton>
+            <PrimaryButton onClick={() => handleDelete(confirmDelete._id?.toString() || confirmDelete.id)} className="edu-imp-bg-ticket">Xóa trò chơi</PrimaryButton>
           </div>
         </Modal>
       )}
       {shareGame && (
         <Modal onClose={() => setShareGame(null)}>
-          <h3 className="font-display text-xl text-ink mb-2">Vé mời "{shareGame.name}"</h3>
-          <p className="text-sm text-[#8A7C63] mb-4">Học sinh nhập mã vé sau tại màn hình "Tham gia trò chơi":</p>
-          <TicketStub icon={<Ticket className="w-4 h-4" />} code={shareGame.code} notchBg="#FFFBF2" />
-          <div className="flex justify-end mt-6">
+          <h3 className="edu-font-display edu-text-xl edu-text-ink edu-mb-2">Vé mời "{shareGame.name}"</h3>
+          <p className="edu-text-sm edu-text-8a7c63 edu-mb-4">Học sinh nhập mã vé sau tại màn hình "Tham gia trò chơi":</p>
+          <TicketStub icon={<Ticket className="edu-w-4 edu-h-4" />} code={shareGame.code} notchBg="#FFFBF2" />
+          <div className="edu-flex edu-justify-end edu-mt-6">
             <PrimaryButton onClick={() => setShareGame(null)}>Đã hiểu</PrimaryButton>
           </div>
         </Modal>
       )}
       {publishGame && (
         <Modal onClose={() => !publishing && setPublishGame(null)}>
-          <h3 className="font-display text-xl text-ink mb-2">Xuất bản "{publishGame.name}"?</h3>
-          <p className="text-sm text-[#8A7C63] mb-2">
+          <h3 className="edu-font-display edu-text-xl edu-text-ink edu-mb-2">Xuất bản "{publishGame.name}"?</h3>
+          <p className="edu-text-sm edu-text-8a7c63 edu-mb-2">
             Bản current ({publishGame.questionsCount || 0} câu hỏi) sẽ được chốt thành một phiên bản mới.
             Học sinh đang online sẽ nhận được thông báo cập nhật và tải bản mới cho lượt chơi kế tiếp.
           </p>
-          <p className="text-sm text-[#8A7C63] mb-6">Ván đang chơi vẫn dùng phiên bản cũ cho tới khi kết thúc.</p>
-          <div className="flex justify-end gap-3">
+          <p className="edu-text-sm edu-text-8a7c63 edu-mb-6">Ván đang chơi vẫn dùng phiên bản cũ cho tới khi kết thúc.</p>
+          <div className="edu-flex edu-justify-end edu-gap-3">
             <GhostButton onClick={() => setPublishGame(null)} disabled={publishing}>Hủy</GhostButton>
-            <PrimaryButton onClick={handlePublish} disabled={publishing} className="!bg-teal">
+            <PrimaryButton onClick={handlePublish} disabled={publishing} className="edu-imp-bg-teal">
               {publishing ? "Đang xuất bản..." : "Xuất bản"}
             </PrimaryButton>
           </div>
@@ -501,24 +501,24 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
       )}
       {versionsGame && (
         <Modal onClose={() => setVersionsGame(null)}>
-          <h3 className="font-display text-xl text-ink mb-4">Lịch sử phiên bản "{versionsGame.name}"</h3>
+          <h3 className="edu-font-display edu-text-xl edu-text-ink edu-mb-4">Lịch sử phiên bản "{versionsGame.name}"</h3>
           {versionsError && <ErrorState subtitle={versionsError} onRetry={() => openVersions(versionsGame)} />}
           {!versionsError && !versions && <Loader label="Đang tải lịch sử..." />}
           {!versionsError && versions && versions.length === 0 && (
             <EmptyState icon={<FolderOpen />} title="Chưa có phiên bản nào" subtitle="Bấm nút Xuất bản trên thẻ trò chơi để tạo phiên bản đầu tiên." />
           )}
           {!versionsError && versions && versions.length > 0 && (
-            <div className="max-h-[50vh] overflow-y-auto space-y-2 mb-4">
+            <div className="edu-max-h-50vh edu-overflow-y-auto edu-space-y-2 edu-mb-4">
               {versions.map(v => (
-                <div key={v.id || v._id} className="note-card p-3 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="font-display text-base text-ink">
+                <div key={v.id || v._id} className="note-card edu-p-3 edu-flex edu-items-center edu-justify-between edu-gap-3">
+                  <div className="edu-min-w-0-179d12">
+                    <p className="edu-font-display edu-text-base edu-text-ink">
                       v{v.version}
                       {publishedVersions[versionsGame._id?.toString() || versionsGame.id] === v.version && (
-                        <span className="ml-2 text-[10px] font-mono uppercase px-1.5 py-0.5 rounded-full bg-teal/15 text-teal border border-teal/30 align-middle">hiện hành</span>
+                        <span className="edu-ml-2 edu-text-10px edu-font-mono edu-uppercase edu-px-1-5 edu-py-0-5 edu-rounded-full edu-bg-teal-15 edu-text-teal edu-border edu-border-teal-30 edu-align-middle">hiện hành</span>
                       )}
                     </p>
-                    <p className="text-[11px] font-mono text-[#8A7C63]">
+                    <p className="edu-text-11px edu-font-mono edu-text-8a7c63">
                       {v.questionsCount || 0} câu hỏi · {v.publishedAt ? formatDateTimeVN(v.publishedAt) : "—"}
                       {v.publishedBy?.name ? ` · ${v.publishedBy.name}` : ""}
                     </p>
@@ -526,7 +526,7 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
                   <button
                     onClick={() => handleRestore(v.version)}
                     disabled={restoring !== null}
-                    className="text-xs sm:text-sm font-semibold text-ticket hover:underline whitespace-nowrap disabled:opacity-50"
+                    className="edu-text-xs edu-sm-text-sm edu-font-semibold edu-text-ticket edu-hover-underline edu-whitespace-nowrap edu-disabled-opacity-50"
                   >
                     {restoring === v.version ? "Đang khôi phục..." : "Khôi phục"}
                   </button>
@@ -534,7 +534,7 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
               ))}
             </div>
           )}
-          <div className="flex justify-end">
+          <div className="edu-flex edu-justify-end">
             <GhostButton onClick={() => setVersionsGame(null)}>Đóng</GhostButton>
           </div>
         </Modal>

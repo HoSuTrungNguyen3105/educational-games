@@ -28,27 +28,27 @@ function getRepeatLabel(v) {
 }
 
 function getTimeStatus(remindAt, triggered) {
-  if (triggered) return { label: "Đã nhắc", color: "text-green-600 bg-green-50", icon: IconCheckCircle };
+  if (triggered) return { label: "Đã nhắc", color: "edu-text-green-600 edu-bg-green-50", icon: IconCheckCircle };
   const now = new Date();
   const target = new Date(remindAt);
   const diff = target - now;
-  if (diff < 0) return { label: "Đến giờ!", color: "text-red-600 bg-red-50", icon: CircleAlert };
-  if (diff < 3600000) return { label: `Còn ${Math.ceil(diff / 60000)} phút`, color: "text-amber-600 bg-amber-50", icon: Clock };
-  if (diff < 86400000) return { label: `Còn ${Math.floor(diff / 3600000)} giờ`, color: "text-blue-600 bg-blue-50", icon: Clock };
-  return { label: `Còn ${Math.floor(diff / 86400000)} ngày`, color: "text-gray-600 bg-gray-50", icon: Clock };
+  if (diff < 0) return { label: "Đến giờ!", color: "edu-text-red-600 edu-bg-red-50", icon: CircleAlert };
+  if (diff < 3600000) return { label: `Còn ${Math.ceil(diff / 60000)} phút`, color: "edu-text-amber-600 edu-bg-amber-50", icon: Clock };
+  if (diff < 86400000) return { label: `Còn ${Math.floor(diff / 3600000)} giờ`, color: "edu-text-blue-600 edu-bg-blue-50", icon: Clock };
+  return { label: `Còn ${Math.floor(diff / 86400000)} ngày`, color: "edu-text-gray-600 edu-bg-gray-50", icon: Clock };
 }
 
 function Toggle({ checked, onChange, label }) {
   return (
-    <label className="flex items-center gap-2 cursor-pointer select-none">
+    <label className="edu-flex edu-items-center edu-gap-2 edu-cursor-pointer edu-select-none">
       <button
         type="button"
         onClick={() => onChange(!checked)}
-        className={`relative w-10 h-5 rounded-full transition-colors ${checked ? "bg-gold" : "bg-gray-300"}`}
+        className={`edu-relative edu-w-10 edu-h-5 edu-rounded-full edu-transition-colors ${checked ? "edu-bg-gold" : "edu-bg-gray-300"}`}
       >
-        <span className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${checked ? "translate-x-5" : ""}`} />
+        <span className={`edu-absolute edu-top-0-5 edu-left-0-5 edu-w-4 edu-h-4 edu-bg-white edu-rounded-full edu-shadow edu-transition-transform ${checked ? "edu-translate-x-5" : ""}`} />
       </button>
-      <span className="text-sm text-ink">{label}</span>
+      <span className="edu-text-sm edu-text-ink">{label}</span>
     </label>
   );
 }
@@ -293,7 +293,7 @@ export default function ReminderManagement({ showToast }) {
     const totalPages = Math.ceil(total / PER_PAGE) || 1;
     const r = rangeForPage(page, PER_PAGE);
     return (
-      <div className="flex items-center justify-end gap-3 mt-3">
+      <div className="edu-flex edu-items-center edu-justify-end edu-gap-3 edu-mt-3">
         <RangePagination
           fromRecord={total === 0 ? 1 : r.from}
           toRecord={Math.min(r.to, total)}
@@ -316,25 +316,25 @@ export default function ReminderManagement({ showToast }) {
     return "gray";
   };
 
-  if (loading) return <div className="flex items-center justify-center p-12"><Loader label="Đang tải..." /></div>;
+  if (loading) return <div className="edu-flex edu-items-center edu-justify-center edu-p-12"><Loader label="Đang tải..." /></div>;
 
   return (
-    <div className="space-y-6">
+    <div className="edu-space-y-6">
       {dueAlert && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="bg-white rounded-2xl p-6 max-w-sm w-full mx-4 shadow-2xl animate-[popIn_.3s_ease]">
-            <div className="text-center mb-4">
-              <div className="w-16 h-16 rounded-full bg-amber-100 flex items-center justify-center mx-auto mb-3">
-                <IconBell className="w-8 h-8 text-amber-500" />
+        <div className="edu-fixed edu-inset-0 edu-z-50 edu-flex edu-items-center edu-justify-center edu-bg-black-40">
+          <div className="edu-bg-white edu-rounded-2xl edu-p-6 edu-max-w-sm edu-w-full edu-mx-4-16731e edu-shadow-2xl edu-animate-popin-3s-ease">
+            <div className="edu-text-center edu-mb-4">
+              <div className="edu-w-16 edu-h-16 edu-rounded-full edu-bg-amber-100 edu-flex edu-items-center edu-justify-center edu-mx-auto edu-mb-3">
+                <IconBell className="edu-w-8 edu-h-8 edu-text-amber-500" />
               </div>
-              <h3 className="text-lg font-bold text-ink">Nhắc nhở!</h3>
+              <h3 className="edu-text-lg edu-font-bold edu-text-ink">Nhắc nhở!</h3>
             </div>
-            <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-4">
-              <p className="font-semibold text-ink">{dueAlert.title}</p>
-              {dueAlert.message && <p className="text-sm text-gray-600 mt-1">{dueAlert.message}</p>}
-              <p className="text-xs text-gray-400 mt-2">{formatDateTime(dueAlert.remindAt)}</p>
+            <div className="edu-bg-amber-50 edu-border edu-border-amber-200 edu-rounded-xl edu-p-4 edu-mb-4">
+              <p className="edu-font-semibold edu-text-ink">{dueAlert.title}</p>
+              {dueAlert.message && <p className="edu-text-sm edu-text-gray-600 edu-mt-1-cc2c9a">{dueAlert.message}</p>}
+              <p className="edu-text-xs edu-text-gray-400 edu-mt-2-2c9310">{formatDateTime(dueAlert.remindAt)}</p>
             </div>
-            <button onClick={handleDismissDue} className="w-full py-2.5 bg-amber-500 text-white rounded-xl font-semibold hover:bg-amber-600 transition">
+            <button onClick={handleDismissDue} className="edu-w-full edu-py-2-5 edu-bg-amber-500 edu-text-white edu-rounded-xl edu-font-semibold edu-hover-bg-amber-600 edu-transition">
               Đã nhớ!
             </button>
           </div>
@@ -342,8 +342,8 @@ export default function ReminderManagement({ showToast }) {
       )}
 
       <ManagementHeader subtitle="Quản lý thời gian biểu và nhắc nhở cá nhân" title="Nhắc nhở">
-        <button onClick={openCreate} className="flex items-center gap-2 px-4 py-2.5 bg-gold text-white rounded-xl font-semibold text-sm hover:bg-gold/90 transition">
-          <IconAdd className="w-4 h-4" />
+        <button onClick={openCreate} className="edu-flex edu-items-center edu-gap-2 edu-px-4 edu-py-2-5 edu-bg-gold edu-text-white edu-rounded-xl edu-font-semibold edu-text-sm edu-hover-bg-gold-90 edu-transition">
+          <IconAdd className="edu-w-4 edu-h-4" />
           Tạo nhắc nhở
         </button>
       </ManagementHeader>
@@ -362,7 +362,7 @@ export default function ReminderManagement({ showToast }) {
           { key: "off", label: "Tắt", onAction: doBulkActive(false) },
         ]} />
       {hasReminders && (
-        <label className="flex items-center gap-2 text-sm font-body text-ink/70 cursor-pointer">
+        <label className="edu-flex edu-items-center edu-gap-2 edu-text-sm edu-font-body edu-text-ink-70 edu-cursor-pointer">
           <Checkbox checked={sel.allSelected(allVisibleIds)} onChange={() => sel.toggleAll(allVisibleIds)} />
           Chọn tất cả nhắc nhở đang hiển thị
         </label>
@@ -372,39 +372,39 @@ export default function ReminderManagement({ showToast }) {
       )}
 
       {showForm && (
-        <div className="bg-white rounded-2xl border border-ink/10 p-6 space-y-4">
-          <h3 className="font-bold text-ink">{editingId ? "Sửa nhắc nhở" : "Thêm nhắc nhở mới"}</h3>
+        <div className="edu-bg-white edu-rounded-2xl edu-border edu-border-ink-10 edu-p-6 edu-space-y-4">
+          <h3 className="edu-font-bold edu-text-ink">{editingId ? "Sửa nhắc nhở" : "Thêm nhắc nhở mới"}</h3>
           <div>
-            <label className="block text-sm font-medium text-ink mb-1">Tiêu đề *</label>
+            <label className="edu-block edu-text-sm edu-font-medium edu-text-ink edu-mb-1">Tiêu đề *</label>
             <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })}
-              className="w-full px-3 py-2 border border-ink/10 rounded-xl text-sm focus:border-gold outline-none"
+              className="edu-w-full edu-px-3 edu-py-2 edu-border edu-border-ink-10 edu-rounded-xl edu-text-sm edu-focus-border-gold edu-outline-none"
               placeholder="VD: Kiểm tra bài tập lớp 3A" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-ink mb-1">Ghi chú</label>
+            <label className="edu-block edu-text-sm edu-font-medium edu-text-ink edu-mb-1">Ghi chú</label>
             <textarea value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })}
-              className="w-full px-3 py-2 border border-ink/10 rounded-xl text-sm focus:border-gold outline-none resize-none"
+              className="edu-w-full edu-px-3 edu-py-2 edu-border edu-border-ink-10 edu-rounded-xl edu-text-sm edu-focus-border-gold edu-outline-none edu-resize-none"
               rows={2} placeholder="Chi tiết (tùy chọn)..." />
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="edu-grid edu-grid-cols-1 edu-sm-grid-cols-2 edu-gap-4">
             <div>
-              <label className="block text-sm font-medium text-ink mb-1">Thời gian nhắc *</label>
+              <label className="edu-block edu-text-sm edu-font-medium edu-text-ink edu-mb-1">Thời gian nhắc *</label>
               <DateTimePicker
                 value={form.remindAt}
                 onChange={(v) => setForm({ ...form, remindAt: v })}
                 placeholder="Chọn ngày giờ nhắc"
               />
-              <p className="text-[10px] text-gray-400 mt-1">Theo giờ trên thiết bị của bạn.</p>
+              <p className="edu-text-10px edu-text-gray-400 edu-mt-1-cc2c9a">Theo giờ trên thiết bị của bạn.</p>
             </div>
             <div>
-              <label className="block text-sm font-medium text-ink mb-1">Lặp lại</label>
+              <label className="edu-block edu-text-sm edu-font-medium edu-text-ink edu-mb-1">Lặp lại</label>
               <select value={form.repeat} onChange={(e) => setForm({ ...form, repeat: e.target.value })}
-                className="w-full px-3 py-2 border border-ink/10 rounded-xl text-sm focus:border-gold outline-none bg-white">
+                className="edu-w-full edu-px-3 edu-py-2 edu-border edu-border-ink-10 edu-rounded-xl edu-text-sm edu-focus-border-gold edu-outline-none edu-bg-white">
                 {REPEAT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select>
             </div>
           </div>
-          <div className="flex items-center gap-6 pt-1">
+          <div className="edu-flex edu-items-center edu-gap-6 edu-pt-1">
             <Toggle checked={form.vibrate} onChange={(v) => setForm({ ...form, vibrate: v })} label="Rung" />
             <Toggle checked={form.sound} onChange={(v) => setForm({ ...form, sound: v })} label="Âm thanh" />
           </div>
@@ -413,10 +413,10 @@ export default function ReminderManagement({ showToast }) {
             onChange={(v) => setForm({ ...form, vibratePattern: v })}
             enabled={form.vibrate}
           />
-          <div className="flex gap-2 justify-end">
-            <button onClick={() => { setShowForm(false); setEditingId(null); }} className="px-4 py-2 text-sm text-gray-500 hover:text-ink transition">Hủy</button>
+          <div className="edu-flex edu-gap-2 edu-justify-end">
+            <button onClick={() => { setShowForm(false); setEditingId(null); }} className="edu-px-4 edu-py-2 edu-text-sm edu-text-gray-500 edu-hover-text-ink edu-transition">Hủy</button>
             <button onClick={handleSave} disabled={saving}
-              className="px-5 py-2 bg-gold text-white rounded-xl text-sm font-semibold hover:bg-gold/90 transition disabled:opacity-50">
+              className="edu-px-5 edu-py-2 edu-bg-gold edu-text-white edu-rounded-xl edu-text-sm edu-font-semibold edu-hover-bg-gold-90 edu-transition edu-disabled-opacity-50">
               {saving ? "Đang lưu..." : editingId ? "Cập nhật" : "Tạo nhắc nhở"}
             </button>
           </div>
@@ -433,9 +433,9 @@ export default function ReminderManagement({ showToast }) {
 
       {activeReminders.length > 0 && (
         <div>
-          <h2 className="text-sm font-semibold text-gray-500 uppercase mb-3">Sắp tới ({activeTotal})</h2>
+          <h2 className="edu-text-sm edu-font-semibold edu-text-gray-500 edu-uppercase edu-mb-3">Sắp tới ({activeTotal})</h2>
           {mode === "grid" ? (
-            <div className="edu-grid">
+            <div className="edu-management-grid">
               {activeReminders.map((r) => {
                 const status = getTimeStatus(r.remindAt, r.triggered);
                 return (
@@ -446,11 +446,11 @@ export default function ReminderManagement({ showToast }) {
                     description={r.message || undefined}
                     meta={`${formatDateTime(r.remindAt)} · ${getRepeatLabel(r.repeat)}`}
                     extra={(
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="edu-flex edu-items-center edu-justify-between edu-gap-2">
                         <Checkbox checked={sel.isSelected(r.id)} onChange={() => sel.toggle(r.id)} />
-                        <span className="flex items-center gap-1.5 text-ink/40">
-                          {r.vibrate !== false && <Smartphone className="w-3.5 h-3.5" />}
-                          {r.sound !== false && <Bell className="w-3.5 h-3.5" />}
+                        <span className="edu-flex edu-items-center edu-gap-1-5 edu-text-ink-40">
+                          {r.vibrate !== false && <Smartphone className="edu-w-3-5 edu-h-3-5" />}
+                          {r.sound !== false && <Bell className="edu-w-3-5 edu-h-3-5" />}
                         </span>
                         {renderActiveToggle(r)}
                       </div>
@@ -464,38 +464,38 @@ export default function ReminderManagement({ showToast }) {
               })}
             </div>
           ) : (
-          <div className="space-y-2">
+          <div className="edu-space-y-2">
             {activeReminders.map((r) => {
               const status = getTimeStatus(r.remindAt, r.triggered);
               const StatusIcon = status.icon;
               return (
-                <div key={r.id} className={`flex items-center gap-3 bg-white border border-ink/5 rounded-xl p-4 hover:border-ink/10 transition ${r.isActive === false ? "opacity-60" : ""}`}>
+                <div key={r.id} className={`edu-flex edu-items-center edu-gap-3 edu-bg-white edu-border edu-border-ink-5 edu-rounded-xl edu-p-4 edu-hover-border-ink-10 edu-transition ${r.isActive === false ? "edu-opacity-60" : ""}`}>
                   <Checkbox checked={sel.isSelected(r.id)} onChange={() => sel.toggle(r.id)} />
-                  <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${status.color}`}>
-                    <StatusIcon className="w-5 h-5" />
+                  <div className={`edu-w-10 edu-h-10 edu-rounded-full edu-flex edu-items-center edu-justify-center edu-flex-shrink-0 ${status.color}`}>
+                    <StatusIcon className="edu-w-5 edu-h-5" />
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-ink text-sm truncate">{r.title}</p>
-                    {r.message && <p className="text-xs text-gray-500 truncate mt-0.5">{r.message}</p>}
-                    <div className="flex items-center gap-3 mt-1">
-                      <span className="text-xs text-gray-400">{formatDateTime(r.remindAt)}</span>
+                  <div className="edu-flex-1 edu-min-w-0-179d12">
+                    <p className="edu-font-semibold edu-text-ink edu-text-sm edu-truncate">{r.title}</p>
+                    {r.message && <p className="edu-text-xs edu-text-gray-500 edu-truncate edu-mt-0-5-f8e47d">{r.message}</p>}
+                    <div className="edu-flex edu-items-center edu-gap-3 edu-mt-1-cc2c9a">
+                      <span className="edu-text-xs edu-text-gray-400">{formatDateTime(r.remindAt)}</span>
                       {r.repeat !== "none" && (
-                        <span className="text-xs text-blue-500 flex items-center gap-1">
-                          <RotateCcw className="w-3 h-3" /> {getRepeatLabel(r.repeat)}
+                        <span className="edu-text-xs edu-text-blue-500 edu-flex edu-items-center edu-gap-1">
+                          <RotateCcw className="edu-w-3 edu-h-3" /> {getRepeatLabel(r.repeat)}
                         </span>
                       )}
-                      <span className="text-xs flex items-center gap-1 text-ink/40">
-                        {r.vibrate !== false && <Smartphone className="w-3 h-3" />}
-                        {r.sound !== false && <Bell className="w-3 h-3" />}
+                      <span className="edu-text-xs edu-flex edu-items-center edu-gap-1 edu-text-ink-40">
+                        {r.vibrate !== false && <Smartphone className="edu-w-3 edu-h-3" />}
+                        {r.sound !== false && <Bell className="edu-w-3 edu-h-3" />}
                       </span>
                     </div>
                   </div>
                   {renderActiveToggle(r)}
-                  <button onClick={() => openEdit(r)} className="text-gray-300 hover:text-gold transition p-1" title="Sửa">
-                    <IconEdit className="w-4 h-4" />
+                  <button onClick={() => openEdit(r)} className="edu-text-gray-300 edu-hover-text-gold edu-transition edu-p-1" title="Sửa">
+                    <IconEdit className="edu-w-4 edu-h-4" />
                   </button>
-                  <button onClick={() => handleDelete(r.id, r.title)} className="text-gray-300 hover:text-red-500 transition p-1" title="Xóa">
-                    <IconTrash className="w-4 h-4" />
+                  <button onClick={() => handleDelete(r.id, r.title)} className="edu-text-gray-300 edu-hover-text-red-500 edu-transition edu-p-1" title="Xóa">
+                    <IconTrash className="edu-w-4 edu-h-4" />
                   </button>
                 </div>
               );
@@ -508,9 +508,9 @@ export default function ReminderManagement({ showToast }) {
 
       {pastReminders.length > 0 && (
         <div>
-          <h2 className="text-sm font-semibold text-gray-500 uppercase mb-3">Đã nhắc ({pastTotal})</h2>
+          <h2 className="edu-text-sm edu-font-semibold edu-text-gray-500 edu-uppercase edu-mb-3">Đã nhắc ({pastTotal})</h2>
           {mode === "grid" ? (
-            <div className="edu-grid">
+            <div className="edu-management-grid">
               {pastReminders.map((r) => (
                 <GridCard
                   key={r.id}
@@ -519,7 +519,7 @@ export default function ReminderManagement({ showToast }) {
                   description={r.message || undefined}
                   meta={`${formatDateTime(r.remindAt)} · ${getRepeatLabel(r.repeat)}`}
                   extra={(
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="edu-flex edu-items-center edu-justify-between edu-gap-2">
                       <Checkbox checked={sel.isSelected(r.id)} onChange={() => sel.toggle(r.id)} />
                       {renderActiveToggle(r)}
                     </div>
@@ -531,20 +531,20 @@ export default function ReminderManagement({ showToast }) {
               ))}
             </div>
           ) : (
-          <div className="space-y-2">
+          <div className="edu-space-y-2">
             {pastReminders.map((r) => (
-              <div key={r.id} className="flex items-center gap-3 bg-gray-50 border border-ink/5 rounded-xl p-4 opacity-60">
+              <div key={r.id} className="edu-flex edu-items-center edu-gap-3 edu-bg-gray-50 edu-border edu-border-ink-5 edu-rounded-xl edu-p-4 edu-opacity-60">
                 <Checkbox checked={sel.isSelected(r.id)} onChange={() => sel.toggle(r.id)} />
-                <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 bg-green-50 text-green-600">
-                  <IconCheckCircle className="w-5 h-5" />
+                <div className="edu-w-10 edu-h-10 edu-rounded-full edu-flex edu-items-center edu-justify-center edu-flex-shrink-0 edu-bg-green-50 edu-text-green-600">
+                  <IconCheckCircle className="edu-w-5 edu-h-5" />
                 </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium text-ink text-sm truncate line-through">{r.title}</p>
-                  <span className="text-xs text-gray-400">{formatDateTime(r.remindAt)}</span>
+                <div className="edu-flex-1 edu-min-w-0-179d12">
+                  <p className="edu-font-medium edu-text-ink edu-text-sm edu-truncate edu-line-through">{r.title}</p>
+                  <span className="edu-text-xs edu-text-gray-400">{formatDateTime(r.remindAt)}</span>
                 </div>
                 {renderActiveToggle(r)}
-                <button onClick={() => handleDelete(r.id, r.title)} className="text-gray-300 hover:text-red-500 transition p-1" title="Xóa">
-                  <IconTrash className="w-4 h-4" />
+                <button onClick={() => handleDelete(r.id, r.title)} className="edu-text-gray-300 edu-hover-text-red-500 edu-transition edu-p-1" title="Xóa">
+                  <IconTrash className="edu-w-4 edu-h-4" />
                 </button>
               </div>
             ))}

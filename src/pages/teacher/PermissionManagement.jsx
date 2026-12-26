@@ -215,8 +215,8 @@ export default function PermissionManagement({ user, showToast }) {
     return (
       <div>
         <ManagementHeader subtitle="Hệ thống" title="Quyền hạn" />
-        <div className="note-card p-6 text-sm text-[#8A7C63] font-body">
-          Trang này chỉ dành cho tài khoản <span className="font-mono text-ink">admin</span> / <span className="font-mono text-ink">teacher</span>.
+        <div className="note-card edu-p-6 edu-text-sm edu-text-8a7c63 edu-font-body">
+          Trang này chỉ dành cho tài khoản <span className="edu-font-mono edu-text-ink">admin</span> / <span className="edu-font-mono edu-text-ink">teacher</span>.
         </div>
       </div>
     );
@@ -224,37 +224,37 @@ export default function PermissionManagement({ user, showToast }) {
 
   const filterActive = keyword || Object.entries(filters).some(([k, v]) => (k === "module" ? v !== "all" : v));
   const clearFilters = () => { setKeyword(""); setFilters(EMPTY_FILTERS); setPage(1); };
-  const cellInput = "w-full rounded-lg border border-ink/15 bg-paper px-2.5 py-1.5 text-xs font-body outline-none focus:border-teal";
+  const cellInput = "edu-w-full edu-rounded-lg edu-border edu-border-ink-15 edu-bg-paper edu-px-2-5 edu-py-1-5 edu-text-xs edu-font-body edu-outline-none edu-focus-border-teal";
 
   return (
-    <div className="space-y-4">
+    <div className="edu-space-y-4">
       <div className="edu-page-head-row">
         <ManagementHeader subtitle="Hệ thống" title="Quyền hạn" />
         <div className="edu-page-title__actions">
           {isAdmin && (
-            <PrimaryButton onClick={openCreate} className="!px-4 !py-2 text-sm flex items-center gap-1.5">
-              <Plus className="w-4 h-4" />
+            <PrimaryButton onClick={openCreate} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-flex edu-items-center edu-gap-1-5">
+              <Plus className="edu-w-4 edu-h-4" />
               Tạo Quyền hạn
             </PrimaryButton>
           )}
-          <SearchInput value={keyword} onChange={setKeyword} placeholder="Tìm quyền hạn" className="w-48" />
+          <SearchInput value={keyword} onChange={setKeyword} placeholder="Tìm quyền hạn" className="edu-w-48" />
           <button
             type="button"
             onClick={exportCsv}
             disabled={!filtered.length}
             title="Xuất CSV"
-            className="w-9 h-9 rounded-lg border border-ink/15 bg-paper inline-flex items-center justify-center text-ink/60 hover:text-teal disabled:opacity-40 transition"
+            className="edu-w-9 edu-h-9 edu-rounded-lg edu-border edu-border-ink-15 edu-bg-paper edu-inline-flex edu-items-center edu-justify-center edu-text-ink-60 edu-hover-text-teal edu-disabled-opacity-40 edu-transition"
           >
-            <Download className="w-4 h-4" />
+            <Download className="edu-w-4 edu-h-4" />
           </button>
           <button
             type="button"
             onClick={clearFilters}
             disabled={!filterActive}
             title="Xoá bộ lọc"
-            className="w-9 h-9 rounded-lg border border-ink/15 bg-paper inline-flex items-center justify-center text-ink/60 hover:text-ticket disabled:opacity-40 transition"
+            className="edu-w-9 edu-h-9 edu-rounded-lg edu-border edu-border-ink-15 edu-bg-paper edu-inline-flex edu-items-center edu-justify-center edu-text-ink-60 edu-hover-text-ticket edu-disabled-opacity-40 edu-transition"
           >
-            <Filter className="w-4 h-4" />
+            <Filter className="edu-w-4 edu-h-4" />
           </button>
           <ViewToggle mode={mode} onChange={setMode} />
           <RangePagination
@@ -284,63 +284,63 @@ export default function PermissionManagement({ user, showToast }) {
       ) : rows === null ? (
         <Loader label="Đang tải quyền hạn..." />
       ) : filtered.length === 0 ? (
-        <div className="note-card py-14 text-center text-sm text-[#8A7C63] font-body">
+        <div className="note-card edu-py-14 edu-text-center edu-text-sm edu-text-8a7c63 edu-font-body">
           Không có quyền hạn nào khớp bộ lọc.
         </div>
       ) : (
         <>
-          <div className={`note-card overflow-x-auto ${tableWrapClass(mode)}`}>
-            <table className="w-full min-w-[1060px]">
+          <div className={`note-card edu-overflow-x-auto ${tableWrapClass(mode)}`}>
+            <table className="edu-w-full edu-min-w-1060px">
               <thead>
-                <tr className="text-left text-[#8A7C63] font-mono text-[11px] uppercase border-b border-ink/10">
-                  <th className="py-2.5 pl-4 pr-3 font-medium w-20">ID</th>
-                  <th className="py-2.5 pr-3 font-medium w-56">Slug</th>
-                  <th className="py-2.5 pr-3 font-medium">Tên Việt</th>
-                  <th className="py-2.5 pr-3 font-medium">Tên Anh</th>
-                  <th className="py-2.5 px-3 font-medium w-40">Mô-đun</th>
-                  <th className="py-2.5 px-3 font-medium w-40">Ngày tạo</th>
-                  <th className="py-2.5 px-3 font-medium w-40">Cập nhật</th>
-                  {isAdmin && <th className="py-2.5 px-3 font-medium w-28">Thao tác</th>}
+                <tr className="edu-text-left edu-text-8a7c63 edu-font-mono edu-text-11px edu-uppercase edu-border-b edu-border-ink-10">
+                  <th className="edu-py-2-5 edu-pl-4 edu-pr-3 edu-font-medium edu-w-20">ID</th>
+                  <th className="edu-py-2-5 edu-pr-3 edu-font-medium edu-w-56">Slug</th>
+                  <th className="edu-py-2-5 edu-pr-3 edu-font-medium">Tên Việt</th>
+                  <th className="edu-py-2-5 edu-pr-3 edu-font-medium">Tên Anh</th>
+                  <th className="edu-py-2-5 edu-px-3 edu-font-medium edu-w-40">Mô-đun</th>
+                  <th className="edu-py-2-5 edu-px-3 edu-font-medium edu-w-40">Ngày tạo</th>
+                  <th className="edu-py-2-5 edu-px-3 edu-font-medium edu-w-40">Cập nhật</th>
+                  {isAdmin && <th className="edu-py-2-5 edu-px-3 edu-font-medium edu-w-28">Thao tác</th>}
                 </tr>
-                <tr className="border-b border-ink/10">
-                  <td className="py-2 pl-4 pr-3">
+                <tr className="edu-border-b edu-border-ink-10">
+                  <td className="edu-py-2 edu-pl-4 edu-pr-3">
                     <input className={cellInput} placeholder="Tìm kiếm" value={filters.id} onChange={(e) => setFilter("id", e.target.value)} />
                   </td>
-                  <td className="py-2 pr-3">
+                  <td className="edu-py-2 edu-pr-3">
                     <input className={cellInput} placeholder="Tìm kiếm" value={filters.slug} onChange={(e) => setFilter("slug", e.target.value)} />
                   </td>
-                  <td className="py-2 pr-3">
+                  <td className="edu-py-2 edu-pr-3">
                     <input className={cellInput} placeholder="Tìm kiếm" value={filters.name_vi} onChange={(e) => setFilter("name_vi", e.target.value)} />
                   </td>
-                  <td className="py-2 pr-3">
+                  <td className="edu-py-2 edu-pr-3">
                     <input className={cellInput} placeholder="Tìm kiếm" value={filters.name_en} onChange={(e) => setFilter("name_en", e.target.value)} />
                   </td>
-                  <td className="py-2 px-3">
+                  <td className="edu-py-2 edu-px-3">
                     <Select className={cellInput} value={filters.module} onChange={(v) => setFilter("module", v)} options={moduleOptions} />
                   </td>
-                  <td className="py-2 px-3" />
-                  <td className="py-2 px-3" />
-                  {isAdmin && <td className="py-2 px-3" />}
+                  <td className="edu-py-2 edu-px-3" />
+                  <td className="edu-py-2 edu-px-3" />
+                  {isAdmin && <td className="edu-py-2 edu-px-3" />}
                 </tr>
               </thead>
               <tbody>
                 {filtered.map((r) => (
-                  <tr key={r.slug} className="border-b border-ink/5 last:border-0 hover:bg-ink/[0.02] cursor-pointer" onClick={() => openDetail(r)}>
-                    <td className="py-3 pl-4 pr-3 text-xs font-mono text-ink">{r.id}</td>
-                    <td className="py-3 pr-3 text-xs font-mono text-teal truncate" title={r.slug}>{r.slug}</td>
-                    <td className="py-3 pr-3 text-sm font-body text-ink max-w-[240px] truncate" title={r.name_vi}>{r.name_vi}</td>
-                    <td className="py-3 pr-3 text-sm font-body text-ink/70 max-w-[240px] truncate" title={r.name_en}>{r.name_en}</td>
-                    <td className="py-3 px-3 text-xs font-mono text-ink/60 truncate" title={r.module}>{r.module}</td>
-                    <td className="py-3 px-3 text-xs text-[#8A7C63] font-body whitespace-nowrap">{r.created_at}</td>
-                    <td className="py-3 px-3 text-xs text-[#8A7C63] font-body whitespace-nowrap">{r.updated_at}</td>
+                  <tr key={r.slug} className="edu-border-b edu-border-ink-5 edu-last-border-0 edu-hover-bg-ink-0-02 edu-cursor-pointer" onClick={() => openDetail(r)}>
+                    <td className="edu-py-3 edu-pl-4 edu-pr-3 edu-text-xs edu-font-mono edu-text-ink">{r.id}</td>
+                    <td className="edu-py-3 edu-pr-3 edu-text-xs edu-font-mono edu-text-teal edu-truncate" title={r.slug}>{r.slug}</td>
+                    <td className="edu-py-3 edu-pr-3 edu-text-sm edu-font-body edu-text-ink edu-max-w-240px edu-truncate" title={r.name_vi}>{r.name_vi}</td>
+                    <td className="edu-py-3 edu-pr-3 edu-text-sm edu-font-body edu-text-ink-70 edu-max-w-240px edu-truncate" title={r.name_en}>{r.name_en}</td>
+                    <td className="edu-py-3 edu-px-3 edu-text-xs edu-font-mono edu-text-ink-60 edu-truncate" title={r.module}>{r.module}</td>
+                    <td className="edu-py-3 edu-px-3 edu-text-xs edu-text-8a7c63 edu-font-body edu-whitespace-nowrap">{r.created_at}</td>
+                    <td className="edu-py-3 edu-px-3 edu-text-xs edu-text-8a7c63 edu-font-body edu-whitespace-nowrap">{r.updated_at}</td>
                     {isAdmin && (
-                      <td className="py-3 px-3">
+                      <td className="edu-py-3 edu-px-3">
                         <button
                           type="button"
                           onClick={(e) => { e.stopPropagation(); openEdit(r); }}
-                          className="inline-flex items-center gap-1 rounded-lg border border-ink/15 bg-paper px-2.5 py-1.5 text-xs font-semibold text-teal hover:border-teal transition"
+                          className="edu-inline-flex edu-items-center edu-gap-1 edu-rounded-lg edu-border edu-border-ink-15 edu-bg-paper edu-px-2-5 edu-py-1-5 edu-text-xs edu-font-semibold edu-text-teal edu-hover-border-teal edu-transition"
                         >
-                          <Pencil className="w-3.5 h-3.5" /> Cập nhật
+                          <Pencil className="edu-w-3-5 edu-h-3-5" /> Cập nhật
                         </button>
                       </td>
                     )}
@@ -350,7 +350,7 @@ export default function PermissionManagement({ user, showToast }) {
             </table>
           </div>
 
-          <div className={`edu-grid ${mode === "list" ? "md:hidden" : ""}`}>
+          <div className={`edu-management-grid ${mode === "list" ? "edu-md-hidden" : ""}`}>
             {filtered.map((r) => (
               <GridCard
                 key={r.slug}
@@ -371,48 +371,48 @@ export default function PermissionManagement({ user, showToast }) {
 
       {detail && (
         <Modal onClose={closeDetail} contentStyle={{ maxWidth: "min(560px, 95vw)" }}>
-          <div className="flex items-start justify-between gap-3">
+          <div className="edu-flex edu-items-start edu-justify-between edu-gap-3">
             <div>
-              <h3 className="font-display text-xl text-ink">{detail.name_vi}</h3>
-              <p className="text-xs font-mono text-teal mt-0.5">{detail.slug}</p>
+              <h3 className="edu-font-display edu-text-xl edu-text-ink">{detail.name_vi}</h3>
+              <p className="edu-text-xs edu-font-mono edu-text-teal edu-mt-0-5-f8e47d">{detail.slug}</p>
             </div>
-            <button type="button" onClick={closeDetail} title="Đóng" className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-ink/45 hover:text-ticket hover:bg-ticket/10 transition">
-              <IconClose className="w-5 h-5" />
+            <button type="button" onClick={closeDetail} title="Đóng" className="edu-w-8 edu-h-8 edu-rounded-lg edu-inline-flex edu-items-center edu-justify-center edu-text-ink-45 edu-hover-text-ticket edu-hover-bg-ticket-10 edu-transition">
+              <IconClose className="edu-w-5 edu-h-5" />
             </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-6 gap-y-4 mt-4">
+          <div className="edu-grid edu-grid-cols-2 edu-gap-x-6 edu-gap-y-4 edu-mt-4">
             <div>
-              <p className="text-[11px] font-mono uppercase text-[#8A7C63]">ID</p>
-              <p className="text-sm font-mono text-ink mt-0.5">{detail.id}</p>
+              <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">ID</p>
+              <p className="edu-text-sm edu-font-mono edu-text-ink edu-mt-0-5-f8e47d">{detail.id}</p>
             </div>
             <div>
-              <p className="text-[11px] font-mono uppercase text-[#8A7C63]">Mô-đun</p>
-              <p className="text-sm font-mono text-ink mt-0.5">{detail.module}</p>
+              <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">Mô-đun</p>
+              <p className="edu-text-sm edu-font-mono edu-text-ink edu-mt-0-5-f8e47d">{detail.module}</p>
             </div>
             <div>
-              <p className="text-[11px] font-mono uppercase text-[#8A7C63]">Tên Việt</p>
-              <p className="text-sm font-body text-ink mt-0.5">{detail.name_vi}</p>
+              <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">Tên Việt</p>
+              <p className="edu-text-sm edu-font-body edu-text-ink edu-mt-0-5-f8e47d">{detail.name_vi}</p>
             </div>
             <div>
-              <p className="text-[11px] font-mono uppercase text-[#8A7C63]">Tên Anh</p>
-              <p className="text-sm font-body text-ink mt-0.5">{detail.name_en}</p>
+              <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">Tên Anh</p>
+              <p className="edu-text-sm edu-font-body edu-text-ink edu-mt-0-5-f8e47d">{detail.name_en}</p>
             </div>
             <div>
-              <p className="text-[11px] font-mono uppercase text-[#8A7C63]">Ngày tạo</p>
-              <p className="text-sm font-body text-ink mt-0.5">{detail.created_at}</p>
+              <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">Ngày tạo</p>
+              <p className="edu-text-sm edu-font-body edu-text-ink edu-mt-0-5-f8e47d">{detail.created_at}</p>
             </div>
             <div>
-              <p className="text-[11px] font-mono uppercase text-[#8A7C63]">Cập nhật</p>
-              <p className="text-sm font-body text-ink mt-0.5">{detail.updated_at}</p>
+              <p className="edu-text-11px edu-font-mono edu-uppercase edu-text-8a7c63">Cập nhật</p>
+              <p className="edu-text-sm edu-font-body edu-text-ink edu-mt-0-5-f8e47d">{detail.updated_at}</p>
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 mt-5">
+          <div className="edu-flex edu-items-center edu-justify-end edu-gap-2 edu-mt-5">
             <GhostButton onClick={closeDetail}>Đóng</GhostButton>
             {isAdmin && (
-              <PrimaryButton onClick={() => openEdit(detail)} className="inline-flex items-center gap-1.5">
-                <Pencil className="w-4 h-4" /> Cập nhật
+              <PrimaryButton onClick={() => openEdit(detail)} className="edu-inline-flex edu-items-center edu-gap-1-5">
+                <Pencil className="edu-w-4 edu-h-4" /> Cập nhật
               </PrimaryButton>
             )}
           </div>
@@ -422,24 +422,24 @@ export default function PermissionManagement({ user, showToast }) {
       {form && (
         <Modal onClose={closeForm} contentStyle={{ maxWidth: "min(560px, 95vw)" }}>
           <form onSubmit={submitForm}>
-            <div className="flex items-start justify-between gap-3">
+            <div className="edu-flex edu-items-start edu-justify-between edu-gap-3">
               <div>
-                <h3 className="font-display text-xl text-ink">
+                <h3 className="edu-font-display edu-text-xl edu-text-ink">
                   {form.mode === "create" ? "Tạo Quyền hạn" : "Cập nhật Quyền hạn"}
                 </h3>
-                <p className="text-xs text-[#8A7C63] font-body mt-0.5">
+                <p className="edu-text-xs edu-text-8a7c63 edu-font-body edu-mt-0-5-f8e47d">
                   {form.mode === "create"
                     ? "Quyền mới vào catalog thật; cấp cho vai trò ở trang Vai trò."
                     : "Slug giữ nguyên để không mất quyền đã cấp cho vai trò."}
                 </p>
               </div>
-              <button type="button" onClick={closeForm} title="Đóng" className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-ink/45 hover:text-ticket hover:bg-ticket/10 transition">
-                <IconClose className="w-5 h-5" />
+              <button type="button" onClick={closeForm} title="Đóng" className="edu-w-8 edu-h-8 edu-rounded-lg edu-inline-flex edu-items-center edu-justify-center edu-text-ink-45 edu-hover-text-ticket edu-hover-bg-ticket-10 edu-transition">
+                <IconClose className="edu-w-5 edu-h-5" />
               </button>
             </div>
 
-            <div className="grid gap-3 mt-4">
-              <label className="grid gap-1 text-xs font-semibold text-ink">
+            <div className="edu-grid edu-gap-3 edu-mt-4">
+              <label className="edu-grid edu-gap-1 edu-text-xs edu-font-semibold edu-text-ink">
                 Slug quyền *
                 <input
                   className={cellInput}
@@ -450,7 +450,7 @@ export default function PermissionManagement({ user, showToast }) {
                   required
                 />
               </label>
-              <label className="grid gap-1 text-xs font-semibold text-ink">
+              <label className="edu-grid edu-gap-1 edu-text-xs edu-font-semibold edu-text-ink">
                 Tên Việt *
                 <input
                   className={cellInput}
@@ -460,7 +460,7 @@ export default function PermissionManagement({ user, showToast }) {
                   required
                 />
               </label>
-              <label className="grid gap-1 text-xs font-semibold text-ink">
+              <label className="edu-grid edu-gap-1 edu-text-xs edu-font-semibold edu-text-ink">
                 Tên Anh *
                 <input
                   className={cellInput}
@@ -470,7 +470,7 @@ export default function PermissionManagement({ user, showToast }) {
                   required
                 />
               </label>
-              <label className="grid gap-1 text-xs font-semibold text-ink">
+              <label className="edu-grid edu-gap-1 edu-text-xs edu-font-semibold edu-text-ink">
                 Mô-đun *
                 <input
                   className={cellInput}
@@ -487,11 +487,11 @@ export default function PermissionManagement({ user, showToast }) {
                 </datalist>
               </label>
               {formError && (
-                <p className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs font-semibold text-red-600">{formError}</p>
+                <p className="edu-rounded-lg edu-bg-red-50 edu-border edu-border-red-200 edu-px-3 edu-py-2 edu-text-xs edu-font-semibold edu-text-red-600">{formError}</p>
               )}
             </div>
 
-            <div className="flex items-center justify-end gap-2 mt-5">
+            <div className="edu-flex edu-items-center edu-justify-end edu-gap-2 edu-mt-5">
               <GhostButton type="button" onClick={closeForm}>Huỷ</GhostButton>
               <PrimaryButton type="submit" disabled={savingForm}>
                 {savingForm ? "Đang lưu..." : form.mode === "create" ? "Tạo Quyền hạn" : "Cập nhật"}

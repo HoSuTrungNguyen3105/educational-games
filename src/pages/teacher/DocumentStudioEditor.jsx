@@ -1543,14 +1543,14 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
   };
 
   if (loading) {
-    return <div className="docstudio-screen" style={themeStyle}><div className="p-10 font-body text-ink/60">Đang tải tài liệu…</div></div>;
+    return <div className="docstudio-screen" style={themeStyle}><div className="edu-p-10 edu-font-body edu-text-ink-60">Đang tải tài liệu…</div></div>;
   }
   if (loadError) {
     return (
       <div className="docstudio-screen" style={themeStyle}>
-        <div className="p-10">
-          <p className="font-body text-ink mb-4">{loadError}</p>
-          <button type="button" onClick={goList} className="px-4 py-2 rounded-full text-sm font-semibold bg-ink text-paper">Về danh sách</button>
+        <div className="edu-p-10">
+          <p className="edu-font-body edu-text-ink edu-mb-4">{loadError}</p>
+          <button type="button" onClick={goList} className="edu-px-4 edu-py-2 edu-rounded-full edu-text-sm edu-font-semibold edu-bg-ink edu-text-paper">Về danh sách</button>
         </div>
       </div>
     );
@@ -1572,7 +1572,7 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
             {list.length} mẫu thiết kế riêng. Nạp mẫu sẽ thay thế nội dung đang soạn sau khi bạn xác nhận.
           </p>
           <label className="docstudio-template-search">
-            <Search className="w-3.5 h-3.5" />
+            <Search className="edu-w-3-5 edu-h-3-5" />
             <input value={templateQuery} onChange={(e) => setTemplateQuery(e.target.value)}
               placeholder="Tìm mẫu theo tên, môn…" aria-label="Tìm mẫu" />
           </label>
@@ -1588,7 +1588,7 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
                 }} aria-hidden="true">
                   <i /><i /><i />
                 </span>
-                <span className="min-w-0 text-left">
+                <span className="edu-min-w-0-179d12 edu-text-left">
                   <b>{tpl.name}</b>
                   <small>{tpl.categoryLabel} · {modeName(tpl.defaultMode)} · {tpl.gradeRange}</small>
                 </span>
@@ -1599,10 +1599,10 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
             )}
           </div>
           <button type="button" className="docstudio-btn-primary" onClick={() => leaveTo("/dashboard/documents/templates")}>
-            <LayoutTemplate className="w-4 h-4" /> Mở thư viện đầy đủ
+            <LayoutTemplate className="edu-w-4 edu-h-4" /> Mở thư viện đầy đủ
           </button>
           <button type="button" className="docstudio-btn-ghost" onClick={() => setUploadOpen(true)}>
-            <Upload className="w-4 h-4" /> Tải file lên (DOCX/PPTX/HTML/JSON)
+            <Upload className="edu-w-4 edu-h-4" /> Tải file lên (DOCX/PPTX/HTML/JSON)
           </button>
         </aside>
       );
@@ -1645,16 +1645,16 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
             Tự động lưu bản nháp khi soạn
           </label>
 
-          <div className="border-t border-ink/10 pt-3 mt-3">
+          <div className="edu-border-t edu-border-ink-10 edu-pt-3 edu-mt-3">
             <span className="docstudio-label">Tạo nội dung với AI</span>
-            <p className="docstudio-flyout-hint mb-2">
+            <p className="docstudio-flyout-hint edu-mb-2">
               {docType === "word"
                 ? "Nhập yêu cầu, AI sẽ sinh mã HTML hoặc JSON phù hợp cho loại tài liệu hiện tại."
                 : "Nhập yêu cầu, AI sẽ tạo slide PowerPoint với nội dung phù hợp."}
             </p>
 
-            <div className="mb-2">
-              <div className="flex flex-wrap gap-1 mb-2">
+            <div className="edu-mb-2">
+              <div className="edu-flex edu-flex-wrap edu-gap-1 edu-mb-2">
                 <button type="button" className="docstudio-btn-small" onClick={() => setAiPrompt("Tạo giáo án bài toán lớp 3 về phép nhân")}>
                   Toán học
                 </button>
@@ -1670,20 +1670,20 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
               </div>
             </div>
 
-            <div className="flex gap-2">
-              <textarea id="docstudio-ai-prompt" className="docstudio-input flex-1 min-h-[80px]"
+            <div className="edu-flex edu-gap-2">
+              <textarea id="docstudio-ai-prompt" className="docstudio-input edu-flex-1 edu-min-h-80px"
                 value={aiPrompt}
                 onChange={(e) => setAiPrompt(e.target.value)}
                 placeholder="Nhập yêu cầu chi tiết... VD: Tạo giáo án bài toán lớp 3 về phép nhân với 3 ví dụ minh họa và bài tập thực hành..." />
             </div>
 
-            <div className="flex gap-2 mt-2">
-              <button type="button" className="docstudio-btn-primary flex-1" onClick={handleAiGenerate} disabled={generating}>
-                <Sparkles className="w-4 h-4" /> {generating ? "Đang tạo…" : `Tạo ${docType === "word" ? "Word" : "PowerPoint"}`}
+            <div className="edu-flex edu-gap-2 edu-mt-2-2c9310">
+              <button type="button" className="docstudio-btn-primary edu-flex-1" onClick={handleAiGenerate} disabled={generating}>
+                <Sparkles className="edu-w-4 edu-h-4" /> {generating ? "Đang tạo…" : `Tạo ${docType === "word" ? "Word" : "PowerPoint"}`}
               </button>
             </div>
 
-            <p className="docstudio-flyout-hint mt-2 text-xs">
+            <p className="docstudio-flyout-hint edu-mt-2-2c9310 edu-text-xs">
               {docType === "word"
                 ? <>AI sẽ tạo nội dung phù hợp với chế độ <strong>{mode === "html" ? "HTML/CSS" : "Normal"}</strong> và loại tài liệu <strong>Word</strong>.</>
                 : <>AI sẽ tạo nội dung cho <strong>PowerPoint</strong> với các slide được thiết kế sẵn.</>}
@@ -1691,16 +1691,16 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
           </div>
 
           <button type="button" className="docstudio-btn-primary" onClick={handleSave} disabled={saving}>
-            <Save className="w-4 h-4" /> {saving ? "Đang lưu…" : "Lưu tài liệu"}
+            <Save className="edu-w-4 edu-h-4" /> {saving ? "Đang lưu…" : "Lưu tài liệu"}
           </button>
           <button type="button" className="docstudio-btn-ghost" onClick={handleDuplicate} disabled={duplicating}>
-            <Copy className="w-4 h-4" /> {duplicating ? "Đang nhân bản…" : "Nhân bản tài liệu"}
+            <Copy className="edu-w-4 edu-h-4" /> {duplicating ? "Đang nhân bản…" : "Nhân bản tài liệu"}
           </button>
           <button type="button" className="docstudio-btn-ghost" onClick={convertIntoCurrent}>
-            <ArrowLeftRight className="w-4 h-4" /> Chuyển đổi từ {modeName(mode === "html" ? "json" : "html")}
+            <ArrowLeftRight className="edu-w-4 edu-h-4" /> Chuyển đổi từ {modeName(mode === "html" ? "json" : "html")}
           </button>
           <button type="button" className="docstudio-btn-ghost" onClick={leaveEditor}>
-            <ArrowLeft className="w-4 h-4" /> Về danh sách tài liệu
+            <ArrowLeft className="edu-w-4 edu-h-4" /> Về danh sách tài liệu
           </button>
         </aside>
       );
@@ -1715,7 +1715,7 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
             {mode === "html" ? "Chèn thẻ <img> tại vị trí con trỏ." : docType === "word" ? "Thêm một khối hình ảnh vào cuối tài liệu." : "Thêm một slide hình ảnh vào cuối bài."}
           </p>
           <button type="button" className="docstudio-btn-ghost" onClick={() => setImagePickerOpen(true)}>
-            <ImageIcon className="w-4 h-4" /> Thư viện ảnh / tải lên / dán link…
+            <ImageIcon className="edu-w-4 edu-h-4" /> Thư viện ảnh / tải lên / dán link…
           </button>
           <p className="docstudio-flyout-hint">
             Chọn ảnh có sẵn trong thư viện ảnh dùng chung, tải ảnh mới lên thư viện, hoặc dán link ảnh — tài liệu chỉ lưu đường dẫn nên không bị nặng file.
@@ -1749,7 +1749,7 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
             onChange={(e) => setToolForm((f) => ({ ...f, alt: e.target.value }))}
             placeholder="Mô tả ngắn cho ảnh" />
           <button type="button" className="docstudio-btn-primary" onClick={handleInsertImage}>
-            <ImageIcon className="w-4 h-4" /> Chèn hình ảnh
+            <ImageIcon className="edu-w-4 edu-h-4" /> Chèn hình ảnh
           </button>
         </aside>
       );
@@ -1763,7 +1763,7 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
       return (
         <aside className="docstudio-flyout">
           <button type="button" className="docstudio-comp-back" onClick={() => setCustomKind(null)}>
-            <ArrowLeft className="w-3.5 h-3.5" /> Thư viện thành phần
+            <ArrowLeft className="edu-w-3-5 edu-h-3-5" /> Thư viện thành phần
           </button>
           <h3>{kindLabel}</h3>
           <p className="docstudio-flyout-hint">
@@ -1795,7 +1795,7 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
           <button type="button" className="docstudio-btn-primary" onClick={
             isTable ? handleInsertTable : kind === "list" ? handleInsertList : handleInsertQuote
           }>
-            <Play className="w-4 h-4" /> Chèn vào tài liệu
+            <Play className="edu-w-4 edu-h-4" /> Chèn vào tài liệu
           </button>
         </aside>
       );
@@ -1823,7 +1823,7 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
             {" "}Mẫu đã có trong tài liệu hiện nút <strong>Cập nhật</strong> — bấm để cập nhật đúng phần tử đó tại chỗ, không chèn thêm bản nữa; mẫu chưa có hiện nút <strong>Tạo mới</strong> — bấm rồi di chuột trong khung Xem trước tới vị trí muốn chèn và bấm để đặt. Nội dung chèn xong sửa lại như nội dung thường.
           </p>
           <label className="docstudio-template-search">
-            <Search className="w-3.5 h-3.5" />
+            <Search className="edu-w-3-5 edu-h-3-5" />
             <input value={componentQuery} onChange={(e) => setComponentQuery(e.target.value)}
               placeholder="Tìm thành phần (gõ không dấu cũng được)…" aria-label="Tìm thành phần" />
           </label>
@@ -1881,19 +1881,19 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
       {/* ── Thanh trên cùng ─────────────────────────────────────────── */}
       <header className="docstudio-topbar">
         <button type="button" onClick={leaveEditor} className="docstudio-ghost-btn" title="Quay lại danh sách tài liệu">
-          <ArrowLeft className="w-4 h-4" /> <span className="hidden sm:inline">Quay lại</span>
+          <ArrowLeft className="edu-w-4 edu-h-4" /> <span className="edu-hidden edu-sm-inline">Quay lại</span>
         </button>
         <button type="button" onClick={leaveEditor} className="docstudio-logo" title="Về danh sách tài liệu">
-          <BookOpen className="w-5 h-5" />
+          <BookOpen className="edu-w-5 edu-h-5" />
         </button>
-        <span className="docstudio-topbar-sep hidden sm:block" />
-        <div className="min-w-0">
+        <span className="docstudio-topbar-sep edu-hidden edu-sm-block" />
+        <div className="edu-min-w-0-179d12">
           <h1 className="docstudio-topbar-title">Teacher Document Studio</h1>
           <input value={name} onChange={(e) => setName(e.target.value)}
             className="docstudio-name-input" placeholder="Tên tài liệu…" aria-label="Tên tài liệu" />
         </div>
 
-        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+        <div className="edu-ml-auto edu-flex edu-items-center edu-gap-1-5 edu-sm-gap-2">
           <span className={`docstudio-save-state ${saveFailed && isDirty ? "is-failed" : isDirty ? "is-dirty" : "is-saved"}`}
             title={saveFailed ? "Lần lưu gần nhất thất bại — kiểm tra kết nối mạng rồi bấm Lưu lại" : undefined}>
             {saving ? "Đang lưu…"
@@ -1904,25 +1904,25 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
                     : "✓ Đã lưu"}
           </span>
           <button type="button" className="docstudio-ai-btn" onClick={() => setAiOpen(true)}>
-            <Sparkles className="w-4 h-4" /> <span className="hidden sm:inline">Trợ lý AI</span>
+            <Sparkles className="edu-w-4 edu-h-4" /> <span className="edu-hidden edu-sm-inline">Trợ lý AI</span>
           </button>
           <button type="button" className="docstudio-ghost-btn" onClick={leaveEditor}>
-            <FolderOpen className="w-4 h-4" /> <span className="hidden md:inline">Tài liệu của tôi</span>
+            <FolderOpen className="edu-w-4 edu-h-4" /> <span className="edu-hidden edu-md-inline">Tài liệu của tôi</span>
           </button>
-          <span className="docstudio-avatar" title="Giáo viên"><UserRound className="w-4 h-4" /></span>
-          <button type="button" className="docstudio-export-btn hidden lg:inline-flex" onClick={handleExport} disabled={exporting}
+          <span className="docstudio-avatar" title="Giáo viên"><UserRound className="edu-w-4 edu-h-4" /></span>
+          <button type="button" className="docstudio-export-btn edu-hidden edu-lg-inline-flex" onClick={handleExport} disabled={exporting}
             title={`Xuất file ${docType === "word" ? ".docx" : ".pptx"} thật`}>
-            <Download className="w-4 h-4" /> {exporting ? "Đang xuất…" : theme.exportLabel}
+            <Download className="edu-w-4 edu-h-4" /> {exporting ? "Đang xuất…" : theme.exportLabel}
           </button>
           <button type="button" className="docstudio-save-btn" onClick={handleSave} disabled={saving}>
-            <Save className="w-4 h-4" /> <span className="hidden sm:inline">Lưu</span>
+            <Save className="edu-w-4 edu-h-4" /> <span className="edu-hidden edu-sm-inline">Lưu</span>
           </button>
         </div>
       </header>
 
       {pendingPlace && (
         <div className="docstudio-placebar" role="status">
-          <MousePointerClick className="w-4 h-4" />
+          <MousePointerClick className="edu-w-4 edu-h-4" />
           <span>
             Đang đặt: <strong>{pendingPlace.comp.name}</strong> — di chuột trong khung
             Xem trước tới vị trí muốn chèn rồi bấm để đặt phần tử vào đó.
@@ -1965,7 +1965,7 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
           <div ref={splitRef} className={`docstudio-split ${previewOpen ? "" : "is-preview-closed"}`}>
             {!(docType === "powerpoint" && previewOpen) && (
               <section
-                className={`docstudio-editor docstudio-split-editor ${showPreviewMobile ? "hidden lg:flex" : "flex"}`}
+                className={`docstudio-editor docstudio-split-editor ${showPreviewMobile ? "edu-hidden edu-lg-flex" : "edu-flex"}`}
                 style={{ "--split-pct": `${split}%` }}>
               <div className="docstudio-editor-head">
                 {docType === "word" ? (
@@ -1980,28 +1980,28 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
                         </button>
                       ))}
                     </div>
-                    <span className="flex-1" />
+                    <span className="edu-flex-1" />
                     {!previewOpen && (
                       <button type="button" className="docstudio-tool-btn" onClick={openPreview}
                         title="Mở lại khung xem trước">
-                        <Eye className="w-3.5 h-3.5" /> Xem trước
+                        <Eye className="edu-w-3-5 edu-h-3-5" /> Xem trước
                       </button>
                     )}
                     <button type="button" className="docstudio-tool-btn" onClick={() => editorRef.current?.openSearch()} title="Tìm & thay thế (Ctrl+F / Ctrl+H)">
-                      <Search className="w-3.5 h-3.5" /> Tìm
+                      <Search className="edu-w-3-5 edu-h-3-5" /> Tìm
                     </button>
                     <button type="button" className="docstudio-tool-btn" onClick={handleFormat} title="Định dạng mã nguồn">
-                      <Wand2 className="w-3.5 h-3.5" /> Format
+                      <Wand2 className="edu-w-3-5 edu-h-3-5" /> Format
                     </button>
                   </>
                 ) : (
                   // PowerPoint: chỉ hiển thị nút Xem trước
                   <>
-                    <span className="flex-1" />
+                    <span className="edu-flex-1" />
                     {!previewOpen && (
                       <button type="button" className="docstudio-tool-btn" onClick={openPreview}
                         title="Mở lại khung xem trước">
-                        <Eye className="w-3.5 h-3.5" /> Xem trước
+                        <Eye className="edu-w-3-5 edu-h-3-5" /> Xem trước
                       </button>
                     )}
                   </>
@@ -2035,7 +2035,7 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
 
                   <div className="docstudio-editor-foot">
                     <span className={`docstudio-valid ${applyErrors.length ? "is-error" : ""}`}>
-                      {applyErrors.length ? <FileWarning className="w-4 h-4" /> : <Check className="w-4 h-4" />}
+                      {applyErrors.length ? <FileWarning className="edu-w-4 edu-h-4" /> : <Check className="edu-w-4 edu-h-4" />}
                       {applyErrors.length ? "Mã nguồn có lỗi" : "Mã nguồn hợp lệ"}
                     </span>
                     {applyStatus === "error" && <span className="docstudio-stale">• Chưa áp dụng được — lỗi cú pháp</span>}
@@ -2047,7 +2047,7 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
                         {` · ≈ ${docStats.words} từ · nháp ${draftKb >= 100 ? Math.round(draftKb) : draftKb.toFixed(1)} KB`}
                       </span>
                     )} */}
-                    <span className="flex-1" />
+                    <span className="edu-flex-1" />
                     {/* <button type="button" className="docstudio-convert-btn" onClick={convertIntoCurrent}
                       title={`Chuyển đổi nội dung từ ${modeName(mode === "html" ? "json" : "html")} sang chế độ hiện tại`}>
                       <ArrowLeftRight className="w-3.5 h-3.5" />
@@ -2061,11 +2061,11 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
 
           {previewOpen && (
               <div role="separator" aria-orientation="vertical" onPointerDown={startDrag}
-                className="hidden lg:block docstudio-divider" />
+                className="edu-hidden edu-lg-block docstudio-divider" />
             )}
 
             <section ref={previewRef} aria-hidden={!previewOpen}
-              className={`docstudio-preview ${showPreviewMobile ? "flex" : "hidden lg:flex"} ${previewOpen ? "" : "is-closed"}`}>
+              className={`docstudio-preview ${showPreviewMobile ? "edu-flex" : "edu-hidden edu-lg-flex"} ${previewOpen ? "" : "is-closed"}`}>
               <div className="docstudio-preview-head">
                 {docType === "word" && (
                   <>
@@ -2079,11 +2079,11 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
                     )}
                   </>
                 )}
-                <span className="flex-1" />
+                <span className="edu-flex-1" />
                 {docType === "word" && (
                   <button type="button" className="docstudio-zoom-btn"
                     onClick={closePreview} title="Đóng khung xem trước" aria-label="Đóng khung xem trước">
-                    <X className="w-4 h-4" />
+                    <X className="edu-w-4 edu-h-4" />
                   </button>
                 )}
               </div>
@@ -2147,20 +2147,20 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
               <div className="docstudio-preview-foot">
                 <button type="button" className="docstudio-zoom-btn" aria-label="Thu nhỏ"
                   onClick={() => setZoom((z) => Math.max(0.5, +(z - 0.1).toFixed(2)))}>
-                  <ZoomOut className="w-4 h-4" />
+                  <ZoomOut className="edu-w-4 edu-h-4" />
                 </button>
                 <span className="docstudio-zoom-val">{Math.round(zoom * 100)}%</span>
                 <button type="button" className="docstudio-zoom-btn" aria-label="Phóng to"
                   onClick={() => setZoom((z) => Math.min(MAX_PREVIEW_ZOOM, +(z + 0.1).toFixed(2)))}>
-                  <ZoomIn className="w-4 h-4" />
+                  <ZoomIn className="edu-w-4 edu-h-4" />
                 </button>
                 <button type="button" className="docstudio-zoom-btn" aria-label="Toàn màn hình" onClick={toggleFullscreen}>
-                  <Expand className="w-4 h-4" />
+                  <Expand className="edu-w-4 edu-h-4" />
                 </button>
                 {(docType === "word" || mode === "html") && !interactivePreview && (
                   <button type="button" className="docstudio-zoom-btn" aria-label="In / lưu PDF" onClick={handlePrintPreview}
                     title="In hoặc lưu PDF qua hộp thoại in của trình duyệt">
-                    <Printer className="w-4 h-4" />
+                    <Printer className="edu-w-4 edu-h-4" />
                   </button>
                 )}
               </div>
@@ -2225,7 +2225,7 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
               <div className="docstudio-mobile-sheet-body">
                 {renderToolPanel()}
                 <button type="button" className="docstudio-btn-ghost" onClick={() => { setMobileSheet(null); setUploadOpen(true); }}>
-                  <Upload className="w-4 h-4" /> Tải file lên (DOCX/PPTX/HTML/JSON)
+                  <Upload className="edu-w-4 edu-h-4" /> Tải file lên (DOCX/PPTX/HTML/JSON)
                 </button>
               </div>
             </section>
@@ -2253,23 +2253,23 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
       {
         exportReport && (
           <Modal onClose={() => setExportReport(null)}>
-            <h3 className="font-display text-xl text-ink mb-1">
+            <h3 className="edu-font-display edu-text-xl edu-text-ink edu-mb-1">
               {exportReport.ok ? "Xuất file thành công" : "Xuất file thất bại"}
             </h3>
-            <p className="text-sm font-body text-ink/70 mb-3">{exportReport.message}</p>
+            <p className="edu-text-sm edu-font-body edu-text-ink-70 edu-mb-3">{exportReport.message}</p>
             {exportReport.warnings?.length > 0 && (
-              <details className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2">
-                <summary className="cursor-pointer text-[13px] font-semibold text-amber-800">
+              <details className="edu-mb-3 edu-rounded-xl edu-border edu-border-amber-200 edu-bg-amber-50 edu-px-3 edu-py-2">
+                <summary className="edu-cursor-pointer edu-text-13px edu-font-semibold edu-text-amber-800">
                   {exportReport.warnings.length} cảnh báo chuyển đổi
                 </summary>
-                <ul className="mt-2 list-disc space-y-1 pl-4 text-[12.5px] text-amber-900/90">
+                <ul className="edu-mt-2-2c9310 edu-list-disc edu-space-y-1 edu-pl-4 edu-text-12-5px edu-text-amber-900-90">
                   {exportReport.warnings.map((w, i) => <li key={i}>{w}</li>)}
                 </ul>
               </details>
             )}
-            <div className="flex justify-end">
+            <div className="edu-flex edu-justify-end">
               <button type="button" onClick={() => setExportReport(null)}
-                className="px-4 py-2 rounded-full text-sm font-semibold bg-ink text-paper">Đóng</button>
+                className="edu-px-4 edu-py-2 edu-rounded-full edu-text-sm edu-font-semibold edu-bg-ink edu-text-paper">Đóng</button>
             </div>
           </Modal>
         )
@@ -2279,34 +2279,34 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
       {
         aiOpen && (
           <Modal onClose={() => setAiOpen(false)}>
-            <h3 className="font-display text-xl text-ink mb-1">Trợ lý AI</h3>
-            <p className="text-sm font-body text-ink/60 mb-4">
+            <h3 className="edu-font-display edu-text-xl edu-text-ink edu-mb-1">Trợ lý AI</h3>
+            <p className="edu-text-sm edu-font-body edu-text-ink-60 edu-mb-4">
               Trợ lý AI tự soạn nội dung đang được phát triển. Trong lúc chờ, bạn có thể bắt đầu từ một mẫu thiết kế sẵn:
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="edu-grid edu-grid-cols-1 edu-sm-grid-cols-2 edu-gap-2">
               {templatesFor(docType).slice(0, 4).map((tpl) => (
                 <button key={tpl.id} type="button"
-                  className="flex items-center gap-2.5 rounded-xl border border-ink/10 bg-paper2 px-3 py-2.5 text-left hover:border-ink/25"
+                  className="edu-flex edu-items-center edu-gap-2-5 edu-rounded-xl edu-border edu-border-ink-10 edu-bg-paper2 edu-px-3 edu-py-2-5 edu-text-left edu-hover-border-ink-25"
                   onClick={() => { setAiOpen(false); loadCatalogTemplate(tpl); }}>
                   <span className="docstudio-template-swatch" style={{
                     "--sw-a": tpl.theme.accent,
                     "--sw-b": tpl.theme.accent2,
                     "--sw-soft": tpl.theme.soft,
                   }} aria-hidden="true"><i /><i /><i /></span>
-                  <span className="min-w-0">
-                    <b className="block text-[13.5px] text-ink">{tpl.name}</b>
-                    <small className="block text-[12px] text-ink/55">{tpl.categoryLabel} · {tpl.gradeRange}</small>
+                  <span className="edu-min-w-0-179d12">
+                    <b className="edu-block edu-text-13-5px edu-text-ink">{tpl.name}</b>
+                    <small className="edu-block edu-text-12px edu-text-ink-55">{tpl.categoryLabel} · {tpl.gradeRange}</small>
                   </span>
                 </button>
               ))}
             </div>
-            <div className="mt-4 flex flex-wrap justify-end gap-2">
+            <div className="edu-mt-4 edu-flex edu-flex-wrap edu-justify-end edu-gap-2">
               <button type="button" onClick={() => { setAiOpen(false); leaveTo("/dashboard/documents/templates"); }}
-                className="px-4 py-2 rounded-full text-sm font-semibold border border-ink/15 bg-white text-ink">
+                className="edu-px-4 edu-py-2 edu-rounded-full edu-text-sm edu-font-semibold edu-border edu-border-ink-15 edu-bg-white edu-text-ink">
                 Mở thư viện mẫu
               </button>
               <button type="button" onClick={() => setAiOpen(false)}
-                className="px-4 py-2 rounded-full text-sm font-semibold bg-ink text-paper">Đóng</button>
+                className="edu-px-4 edu-py-2 edu-rounded-full edu-text-sm edu-font-semibold edu-bg-ink edu-text-paper">Đóng</button>
             </div>
           </Modal>
         )

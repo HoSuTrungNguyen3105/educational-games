@@ -27,12 +27,12 @@ function formatDate(d) {
 function UrlRow({ url, onCopy, dark = false }) {
   if (!url) return null;
   return (
-    <div className={`flex items-center gap-1.5 min-w-0 ${dark ? "text-white/85" : "text-ink/55"}`}
+    <div className={`edu-flex edu-items-center edu-gap-1-5 edu-min-w-0-179d12 ${dark ? "edu-text-white-85" : "edu-text-ink-55"}`}
       onClick={e => e.stopPropagation()}>
-      <span className="font-mono text-[10px] truncate flex-1 min-w-0" title={url}>{url}</span>
+      <span className="edu-font-mono edu-text-10px edu-truncate edu-flex-1 edu-min-w-0-179d12" title={url}>{url}</span>
       <button onClick={() => onCopy(url)} title="Copy URL ảnh" aria-label="Copy URL ảnh"
-        className={`shrink-0 w-6 h-6 rounded grid place-items-center transition ${dark ? "bg-white/20 hover:bg-white/40 text-white" : "bg-ink/5 hover:bg-ink/10 text-ink/60"}`}>
-        <Copy className="w-3 h-3" />
+        className={`edu-shrink-0 edu-w-6 edu-h-6 edu-rounded edu-grid edu-place-items-center edu-transition ${dark ? "edu-bg-white-20 edu-hover-bg-white-40 edu-text-white" : "edu-bg-ink-5 edu-hover-bg-ink-10 edu-text-ink-60"}`}>
+        <Copy className="edu-w-3 edu-h-3" />
       </button>
     </div>
   );
@@ -213,95 +213,95 @@ export default function ImageLibrary({ user, showToast }) {
   // các lần nạp sau (đổi trang/folder) giữ nguyên danh sách đang xem, thanh
   // phân trang tạm khoá — tránh cả trang chớp tắt mỗi lần chuyển trang.
   if (loading && images.length === 0) return <Loader label="Đang tải thư viện ảnh..." />;
-  if (error && images.length === 0) return <div className="p-8 text-center text-red-500">{error}</div>;
+  if (error && images.length === 0) return <div className="edu-p-8 edu-text-center edu-text-red-500">{error}</div>;
 
   return (
-    <div className="space-y-4">
+    <div className="edu-space-y-4">
       <ManagementHeader title="Thư viện ảnh" subtitle="Tải lên và quản lý ảnh dùng trong trò chơi">
-        <ViewToggle mode={viewMode} onChange={setViewMode} className="inline-flex" />
+        <ViewToggle mode={viewMode} onChange={setViewMode} className="edu-inline-flex" />
         <button onClick={() => fileInput.current?.click()} disabled={uploading}
-          className="px-4 py-2 bg-ink text-paper rounded-xl text-sm font-semibold transition disabled:opacity-50 flex items-center gap-2">
-          <IconUpload className="w-4 h-4" />
+          className="edu-px-4 edu-py-2 edu-bg-ink edu-text-paper edu-rounded-xl edu-text-sm edu-font-semibold edu-transition edu-disabled-opacity-50 edu-flex edu-items-center edu-gap-2">
+          <IconUpload className="edu-w-4 edu-h-4" />
           {uploading ? "Đang tải lên..." : "Tải ảnh lên"}
         </button>
-        <input ref={fileInput} type="file" accept="image/*" className="hidden" onChange={e => handleUpload(e.target.files)} />
-        <input ref={multiInput} type="file" accept="image/*" multiple className="hidden" onChange={e => handleUpload(e.target.files)} />
+        <input ref={fileInput} type="file" accept="image/*" className="edu-hidden" onChange={e => handleUpload(e.target.files)} />
+        <input ref={multiInput} type="file" accept="image/*" multiple className="edu-hidden" onChange={e => handleUpload(e.target.files)} />
         {isAdmin && (
           <button onClick={handleSync} disabled={syncing}
-            className="px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-semibold transition disabled:opacity-50 flex items-center gap-2 hover:bg-blue-700">
-            <RefreshCw className={`w-4 h-4 ${syncing ? "animate-spin" : ""}`} />
+            className="edu-px-4 edu-py-2 edu-bg-blue-600 edu-text-white edu-rounded-xl edu-text-sm edu-font-semibold edu-transition edu-disabled-opacity-50 edu-flex edu-items-center edu-gap-2 edu-hover-bg-blue-700">
+            <RefreshCw className={`edu-w-4 edu-h-4 ${syncing ? "edu-animate-spin" : ""}`} />
             {syncing ? "Đang đồng bộ..." : "Đồng bộ"}
           </button>
         )}
       </ManagementHeader>
 
       {syncMsg && (
-        <div className={`flex items-start gap-3 px-4 py-3 rounded-xl border text-sm ${syncMsg.type === "success" ? "bg-green-50 border-green-200 text-green-800" : "bg-red-50 border-red-200 text-red-700"}`}>
-          <span className="flex-1">{syncMsg.text}</span>
-          <button onClick={() => setSyncMsg(null)} className="shrink-0 opacity-60 hover:opacity-100 transition">
-            <X className="w-4 h-4" />
+        <div className={`edu-flex edu-items-start edu-gap-3 edu-px-4 edu-py-3 edu-rounded-xl edu-border edu-text-sm ${syncMsg.type === "success" ? "edu-bg-green-50 edu-border-green-200 edu-text-green-800" : "edu-bg-red-50 edu-border-red-200 edu-text-red-700"}`}>
+          <span className="edu-flex-1">{syncMsg.text}</span>
+          <button onClick={() => setSyncMsg(null)} className="edu-shrink-0 edu-opacity-60 edu-hover-opacity-100 edu-transition">
+            <X className="edu-w-4 edu-h-4" />
           </button>
         </div>
       )}
 
-      <div className="flex items-center gap-3">
+      <div className="edu-flex edu-items-center edu-gap-3">
         <SearchInput value={searchQuery} onChange={setSearchQuery}
           onKeyDown={e => e.key === "Enter" && handleSearch()}
           placeholder="Tìm ảnh theo tag, folder..."
-          className="flex-1" />
+          className="edu-flex-1" />
         <button onClick={handleSearch} disabled={searching}
-          className="px-4 py-2.5 bg-ink/5 rounded-xl text-sm font-medium hover:bg-ink/10 transition disabled:opacity-50">
+          className="edu-px-4 edu-py-2-5 edu-bg-ink-5 edu-rounded-xl edu-text-sm edu-font-medium edu-hover-bg-ink-10 edu-transition edu-disabled-opacity-50">
           {searching ? "Đang tìm..." : "Tìm kiếm"}
         </button>
-        <div className="flex items-center gap-1 ml-2">
-          <FolderOpen className="w-4 h-4 text-ink/40" />
+        <div className="edu-flex edu-items-center edu-gap-1 edu-ml-2">
+          <FolderOpen className="edu-w-4 edu-h-4 edu-text-ink-40" />
           <input value={folder} onChange={e => handleFolderChange(e.target.value)}
-            className="px-3 py-2 rounded-xl border border-ink/15 text-sm w-36 focus:border-blue-400 outline-none" placeholder="edu-game" />
+            className="edu-px-3 edu-py-2 edu-rounded-xl edu-border edu-border-ink-15 edu-text-sm edu-w-36 edu-focus-border-blue-400 edu-outline-none" placeholder="edu-game" />
         </div>
       </div>
 
       {selected.length > 0 && (
-        <div className="flex items-center gap-3 px-4 py-2 bg-blue-50 rounded-xl border border-blue-200">
-          <span className="text-sm text-blue-700 font-medium">Đã chọn {selected.length} ảnh</span>
+        <div className="edu-flex edu-items-center edu-gap-3 edu-px-4 edu-py-2 edu-bg-blue-50 edu-rounded-xl edu-border edu-border-blue-200">
+          <span className="edu-text-sm edu-text-blue-700 edu-font-medium">Đã chọn {selected.length} ảnh</span>
           <button onClick={handleDeleteSelected}
-            className="px-3 py-1 bg-red-500 text-white rounded-lg text-xs font-semibold hover:bg-red-600 transition flex items-center gap-1">
-            <IconTrash className="w-3 h-3" /> Xóa
+            className="edu-px-3 edu-py-1 edu-bg-red-500 edu-text-white edu-rounded-lg edu-text-xs edu-font-semibold edu-hover-bg-red-600 edu-transition edu-flex edu-items-center edu-gap-1">
+            <IconTrash className="edu-w-3 edu-h-3" /> Xóa
           </button>
-          <button onClick={() => setSelected([])} className="text-xs text-blue-500 hover:text-blue-700 transition">Bỏ chọn</button>
+          <button onClick={() => setSelected([])} className="edu-text-xs edu-text-blue-500 edu-hover-text-blue-700 edu-transition">Bỏ chọn</button>
         </div>
       )}
 
       {images.length === 0 ? (
         <EmptyState icon={<Image />} title="Chưa có ảnh nào" subtitle="Tải ảnh lên để bắt đầu sử dụng thư viện" />
       ) : viewMode === "grid" ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+        <div className="edu-grid edu-grid-cols-2 edu-sm-grid-cols-3 edu-md-grid-cols-4 edu-lg-grid-cols-5 edu-gap-3">
           {images.map(img => (
             <div key={img.publicId}
-              className={`relative group rounded-xl border-2 overflow-hidden cursor-pointer transition
-                ${selected.includes(img.publicId) ? "border-blue-500 ring-2 ring-blue-500/30" : "border-ink/10 hover:border-ink/25"}`}
+              className={`edu-relative edu-group edu-rounded-xl edu-border-2 edu-overflow-hidden edu-cursor-pointer edu-transition
+                ${selected.includes(img.publicId) ? "edu-border-blue-500 edu-ring-2 edu-ring-blue-500-30" : "edu-border-ink-10 edu-hover-border-ink-25"}`}
               onClick={() => setPreview(img)}>
-              <div className="aspect-square bg-ink/5 flex items-center justify-center overflow-hidden">
-                <img src={img.url} alt={img.publicId} className="w-full h-full object-cover" loading="lazy" />
+              <div className="edu-aspect-square edu-bg-ink-5 edu-flex edu-items-center edu-justify-center edu-overflow-hidden">
+                <img src={img.url} alt={img.publicId} className="edu-w-full edu-h-full edu-object-cover" loading="lazy" />
               </div>
-              <div className="absolute top-2 left-2">
+              <div className="edu-absolute edu-top-2 edu-left-2">
                 <input type="checkbox" checked={selected.includes(img.publicId)}
                   onChange={e => { e.stopPropagation(); toggleSelect(img.publicId); }}
-                  className="w-4 h-4 rounded accent-blue-500 cursor-pointer" />
+                  className="edu-w-4 edu-h-4 edu-rounded edu-accent-blue-500 edu-cursor-pointer" />
               </div>
               {img.ownerId == null && (
-                <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-amber-400 text-amber-950 text-[10px] font-semibold shadow">
+                <span className="edu-absolute edu-top-2 edu-right-2 edu-px-1-5 edu-py-0-5 edu-rounded-md edu-bg-amber-400 edu-text-amber-950 edu-text-10px edu-font-semibold edu-shadow">
                   Chưa có chủ
                 </span>
               )}
               {/* URL hiện sẵn dưới ảnh (không cần hover/mở chi tiết) để copy
                   dán vào thumbnail game; nút xóa hiện khi hover như cũ. */}
-              <div className="px-2 py-1.5 bg-ink/[0.03] border-t border-ink/10">
+              <div className="edu-px-2 edu-py-1-5 edu-bg-ink-0-03 edu-border-t edu-border-ink-10">
                 <UrlRow url={img.url} onCopy={copyUrl} />
-                <div className="flex items-center justify-between mt-0.5">
-                  <span className="text-[10px] text-ink/45">{img.format} · {formatBytes(img.bytes)} · {img.width}×{img.height}</span>
+                <div className="edu-flex edu-items-center edu-justify-between edu-mt-0-5-f8e47d">
+                  <span className="edu-text-10px edu-text-ink-45">{img.format} · {formatBytes(img.bytes)} · {img.width}×{img.height}</span>
                   <button onClick={e => { e.stopPropagation(); handleDelete(img); }} title="Xóa ảnh" aria-label="Xóa ảnh"
-                    className="w-6 h-6 rounded bg-red-50 hover:bg-red-100 flex items-center justify-center text-red-500 transition opacity-0 group-hover:opacity-100">
-                    <IconTrash className="w-3 h-3" />
+                    className="edu-w-6 edu-h-6 edu-rounded edu-bg-red-50 edu-hover-bg-red-100 edu-flex edu-items-center edu-justify-center edu-text-red-500 edu-transition edu-opacity-0 edu-group-hover-opacity-100">
+                    <IconTrash className="edu-w-3 edu-h-3" />
                   </button>
                 </div>
               </div>
@@ -311,28 +311,28 @@ export default function ImageLibrary({ user, showToast }) {
       ) : (
         <>
           {/* Mobile: mỗi ảnh một card ngang */}
-          <div className="md:hidden space-y-2">
+          <div className="edu-md-hidden edu-space-y-2">
             {images.map(img => (
-              <div key={img.publicId} className="bg-paper border border-ink/10 rounded-xl p-2.5 flex items-center gap-3 cursor-pointer"
+              <div key={img.publicId} className="edu-bg-paper edu-border edu-border-ink-10 edu-rounded-xl edu-p-2-5 edu-flex edu-items-center edu-gap-3 edu-cursor-pointer"
                 onClick={() => setPreview(img)}>
                 <input type="checkbox" checked={selected.includes(img.publicId)}
                   onChange={e => { e.stopPropagation(); toggleSelect(img.publicId); }}
                   onClick={e => e.stopPropagation()}
-                  className="w-4 h-4 rounded accent-blue-500 cursor-pointer shrink-0" />
-                <img src={img.url} alt="" className="w-12 h-12 rounded-lg object-cover shrink-0" loading="lazy" />
-                <div className="flex-1 min-w-0">
-                  <p className="font-mono text-xs text-ink truncate">{img.format} · {formatBytes(img.bytes)} · {img.width}×{img.height}</p>
-                  <p className="font-mono text-[10px] text-ink/45 truncate">{img.publicId}</p>
+                  className="edu-w-4 edu-h-4 edu-rounded edu-accent-blue-500 edu-cursor-pointer edu-shrink-0" />
+                <img src={img.url} alt="" className="edu-w-12 edu-h-12 edu-rounded-lg edu-object-cover edu-shrink-0" loading="lazy" />
+                <div className="edu-flex-1 edu-min-w-0-179d12">
+                  <p className="edu-font-mono edu-text-xs edu-text-ink edu-truncate">{img.format} · {formatBytes(img.bytes)} · {img.width}×{img.height}</p>
+                  <p className="edu-font-mono edu-text-10px edu-text-ink-45 edu-truncate">{img.publicId}</p>
                   <UrlRow url={img.url} onCopy={copyUrl} />
-                  {img.ownerId == null && <p className="text-[10px] font-semibold text-amber-600">Chưa có chủ</p>}
-                  <p className="text-[10px] text-ink/40">{formatDate(img.createdAt)}</p>
+                  {img.ownerId == null && <p className="edu-text-10px edu-font-semibold edu-text-amber-600">Chưa có chủ</p>}
+                  <p className="edu-text-10px edu-text-ink-40">{formatDate(img.createdAt)}</p>
                 </div>
-                <div className="flex gap-1 shrink-0" onClick={e => e.stopPropagation()}>
-                  <button onClick={() => copyUrl(img.url)} className="w-8 h-8 grid place-items-center rounded-lg bg-ink/5 hover:bg-ink/10 text-ink/60 transition">
-                    <Copy className="w-3.5 h-3.5" />
+                <div className="edu-flex edu-gap-1 edu-shrink-0" onClick={e => e.stopPropagation()}>
+                  <button onClick={() => copyUrl(img.url)} className="edu-w-8 edu-h-8 edu-grid edu-place-items-center edu-rounded-lg edu-bg-ink-5 edu-hover-bg-ink-10 edu-text-ink-60 edu-transition">
+                    <Copy className="edu-w-3-5 edu-h-3-5" />
                   </button>
-                  <button onClick={() => handleDelete(img)} className="w-8 h-8 grid place-items-center rounded-lg bg-red-50 hover:bg-red-100 text-red-500 transition">
-                    <IconTrash className="w-3.5 h-3.5" />
+                  <button onClick={() => handleDelete(img)} className="edu-w-8 edu-h-8 edu-grid edu-place-items-center edu-rounded-lg edu-bg-red-50 edu-hover-bg-red-100 edu-text-red-500 edu-transition">
+                    <IconTrash className="edu-w-3-5 edu-h-3-5" />
                   </button>
                 </div>
               </div>
@@ -340,49 +340,49 @@ export default function ImageLibrary({ user, showToast }) {
           </div>
 
           {/* Desktop: bảng danh sách */}
-          <div className="hidden md:block rounded-xl border overflow-hidden" style={{ borderColor: "var(--line)" }}>
-            <table className="w-full text-sm">
+          <div className="edu-hidden edu-md-block edu-rounded-xl edu-border edu-overflow-hidden" style={{ borderColor: "var(--line)" }}>
+            <table className="edu-w-full edu-text-sm">
             <thead>
-              <tr className="bg-ink/5 text-left text-ink/60 text-xs font-semibold">
-                <th className="px-3 py-2 w-8">
+              <tr className="edu-bg-ink-5 edu-text-left edu-text-ink-60 edu-text-xs edu-font-semibold">
+                <th className="edu-px-3 edu-py-2 edu-w-8">
                   <input type="checkbox" checked={selected.length === images.length && images.length > 0}
-                    onChange={toggleSelectAll} className="accent-blue-500" />
+                    onChange={toggleSelectAll} className="edu-accent-blue-500" />
                 </th>
-                <th className="px-3 py-2">Ảnh</th>
-                <th className="px-3 py-2">File</th>
-                <th className="px-3 py-2">Kích thước</th>
-                <th className="px-3 py-2">Public ID</th>
-                <th className="px-3 py-2">URL ảnh</th>
-                <th className="px-3 py-2">Ngày tạo</th>
-                <th className="px-3 py-2">Thao tác</th>
+                <th className="edu-px-3 edu-py-2">Ảnh</th>
+                <th className="edu-px-3 edu-py-2">File</th>
+                <th className="edu-px-3 edu-py-2">Kích thước</th>
+                <th className="edu-px-3 edu-py-2">Public ID</th>
+                <th className="edu-px-3 edu-py-2">URL ảnh</th>
+                <th className="edu-px-3 edu-py-2">Ngày tạo</th>
+                <th className="edu-px-3 edu-py-2">Thao tác</th>
               </tr>
             </thead>
             <tbody>
               {images.map(img => (
-                <tr key={img.publicId} className="border-t hover:bg-ink/[0.02] transition cursor-pointer"
+                <tr key={img.publicId} className="edu-border-t edu-hover-bg-ink-0-02 edu-transition edu-cursor-pointer"
                   onClick={() => setPreview(img)}>
-                  <td className="px-3 py-2" onClick={e => e.stopPropagation()}>
+                  <td className="edu-px-3 edu-py-2" onClick={e => e.stopPropagation()}>
                     <input type="checkbox" checked={selected.includes(img.publicId)}
-                      onChange={() => toggleSelect(img.publicId)} className="accent-blue-500" />
+                      onChange={() => toggleSelect(img.publicId)} className="edu-accent-blue-500" />
                   </td>
-                  <td className="px-3 py-2">
-                    <img src={img.url} alt="" className="w-10 h-10 rounded-lg object-cover" />
+                  <td className="edu-px-3 edu-py-2">
+                    <img src={img.url} alt="" className="edu-w-10 edu-h-10 edu-rounded-lg edu-object-cover" />
                   </td>
-                  <td className="px-3 py-2 font-mono text-xs">{img.format} · {formatBytes(img.bytes)}</td>
-                  <td className="px-3 py-2 text-ink/60">{img.width}×{img.height}</td>
-                  <td className="px-3 py-2 font-mono text-[10px] text-ink/50 max-w-[200px] truncate">
+                  <td className="edu-px-3 edu-py-2 edu-font-mono edu-text-xs">{img.format} · {formatBytes(img.bytes)}</td>
+                  <td className="edu-px-3 edu-py-2 edu-text-ink-60">{img.width}×{img.height}</td>
+                  <td className="edu-px-3 edu-py-2 edu-font-mono edu-text-10px edu-text-ink-50 edu-max-w-200px edu-truncate">
                     {img.publicId}
-                    {img.ownerId == null && <span className="block font-sans font-semibold text-amber-600">Chưa có chủ</span>}
+                    {img.ownerId == null && <span className="edu-block edu-font-sans edu-font-semibold edu-text-amber-600">Chưa có chủ</span>}
                   </td>
-                  <td className="px-3 py-2 max-w-[260px]"><UrlRow url={img.url} onCopy={copyUrl} /></td>
-                  <td className="px-3 py-2 text-ink/50 text-xs">{formatDate(img.createdAt)}</td>
-                  <td className="px-3 py-2" onClick={e => e.stopPropagation()}>
-                    <div className="flex gap-1">
-                      <button onClick={() => copyUrl(img.url)} className="px-2 py-1 text-xs rounded bg-ink/5 hover:bg-ink/10 text-ink/60 transition">
-                        <Copy className="w-3 h-3" />
+                  <td className="edu-px-3 edu-py-2 edu-max-w-260px"><UrlRow url={img.url} onCopy={copyUrl} /></td>
+                  <td className="edu-px-3 edu-py-2 edu-text-ink-50 edu-text-xs">{formatDate(img.createdAt)}</td>
+                  <td className="edu-px-3 edu-py-2" onClick={e => e.stopPropagation()}>
+                    <div className="edu-flex edu-gap-1">
+                      <button onClick={() => copyUrl(img.url)} className="edu-px-2 edu-py-1 edu-text-xs edu-rounded edu-bg-ink-5 edu-hover-bg-ink-10 edu-text-ink-60 edu-transition">
+                        <Copy className="edu-w-3 edu-h-3" />
                       </button>
-                      <button onClick={() => handleDelete(img)} className="px-2 py-1 text-xs rounded bg-red-50 hover:bg-red-100 text-red-500 transition">
-                        <IconTrash className="w-3 h-3" />
+                      <button onClick={() => handleDelete(img)} className="edu-px-2 edu-py-1 edu-text-xs edu-rounded edu-bg-red-50 edu-hover-bg-red-100 edu-text-red-500 edu-transition">
+                        <IconTrash className="edu-w-3 edu-h-3" />
                       </button>
                     </div>
                   </td>
@@ -395,13 +395,13 @@ export default function ImageLibrary({ user, showToast }) {
       )}
 
       {searchMode ? (
-        <div className="flex items-center gap-3 px-4 py-2 bg-ink/5 rounded-xl border border-ink/10 text-sm text-ink/60">
-          <span className="flex-1">Đang xem {images.length} kết quả tìm kiếm (tìm kiếm không phân trang).</span>
+        <div className="edu-flex edu-items-center edu-gap-3 edu-px-4 edu-py-2 edu-bg-ink-5 edu-rounded-xl edu-border edu-border-ink-10 edu-text-sm edu-text-ink-60">
+          <span className="edu-flex-1">Đang xem {images.length} kết quả tìm kiếm (tìm kiếm không phân trang).</span>
           <button onClick={() => { setSearchQuery(""); setSearchMode(false); setPage(1); }}
-            className="text-xs font-semibold text-blue-600 hover:text-blue-800 transition">Quay lại danh sách</button>
+            className="edu-text-xs edu-font-semibold edu-text-blue-600 edu-hover-text-blue-800 edu-transition">Quay lại danh sách</button>
         </div>
       ) : images.length > 0 ? (
-        <div className="flex items-center justify-end gap-3 pt-1">
+        <div className="edu-flex edu-items-center edu-justify-end edu-gap-3 edu-pt-1">
           <RangePagination
             fromRecord={fromRecord}
             toRecord={toRecord}
@@ -416,31 +416,31 @@ export default function ImageLibrary({ user, showToast }) {
 
       {preview && (
         <Modal onClose={() => setPreview(null)} wide>
-          <div className="flex flex-col md:flex-row gap-4">
-            <div className="flex-1 flex items-center justify-center bg-ink/5 rounded-xl overflow-hidden min-h-[300px]">
-              <img src={preview.url} alt={preview.publicId} className="max-w-full max-h-[70vh] object-contain" />
+          <div className="edu-flex edu-flex-col edu-md-flex-row edu-gap-4">
+            <div className="edu-flex-1 edu-flex edu-items-center edu-justify-center edu-bg-ink-5 edu-rounded-xl edu-overflow-hidden edu-min-h-300px">
+              <img src={preview.url} alt={preview.publicId} className="edu-max-w-full edu-max-h-70vh edu-object-contain" />
             </div>
-            <div className="w-full md:w-64 space-y-3">
-              <h3 className="font-display text-sm text-ink break-all">{preview.publicId}</h3>
-              <div className="space-y-2 text-xs text-ink/60">
-                <div className="flex justify-between"><span>Format</span><span className="font-mono">{preview.format}</span></div>
-                <div className="flex justify-between"><span>Kích thước</span><span className="font-mono">{preview.width}×{preview.height}</span></div>
-                <div className="flex justify-between"><span>Dung lượng</span><span className="font-mono">{formatBytes(preview.bytes)}</span></div>
-                <div className="flex justify-between"><span>Ngày tạo</span><span className="font-mono">{formatDate(preview.createdAt)}</span></div>
-                <div className="flex justify-between"><span>Chủ sở hữu</span><span className="font-mono">{preview.ownerId == null ? "Chưa có chủ" : "Của bạn"}</span></div>
+            <div className="edu-w-full edu-md-w-64 edu-space-y-3">
+              <h3 className="edu-font-display edu-text-sm edu-text-ink edu-break-all">{preview.publicId}</h3>
+              <div className="edu-space-y-2 edu-text-xs edu-text-ink-60">
+                <div className="edu-flex edu-justify-between"><span>Format</span><span className="edu-font-mono">{preview.format}</span></div>
+                <div className="edu-flex edu-justify-between"><span>Kích thước</span><span className="edu-font-mono">{preview.width}×{preview.height}</span></div>
+                <div className="edu-flex edu-justify-between"><span>Dung lượng</span><span className="edu-font-mono">{formatBytes(preview.bytes)}</span></div>
+                <div className="edu-flex edu-justify-between"><span>Ngày tạo</span><span className="edu-font-mono">{formatDate(preview.createdAt)}</span></div>
+                <div className="edu-flex edu-justify-between"><span>Chủ sở hữu</span><span className="edu-font-mono">{preview.ownerId == null ? "Chưa có chủ" : "Của bạn"}</span></div>
               </div>
-              <div className="rounded-xl bg-ink/[0.04] border border-ink/10 px-2.5 py-2">
-                <p className="text-[10px] font-semibold text-ink/45 mb-1">URL ảnh</p>
-                <p className="font-mono text-[11px] text-ink/70 break-all select-all">{preview.url}</p>
+              <div className="edu-rounded-xl edu-bg-ink-0-04 edu-border edu-border-ink-10 edu-px-2-5 edu-py-2">
+                <p className="edu-text-10px edu-font-semibold edu-text-ink-45 edu-mb-1">URL ảnh</p>
+                <p className="edu-font-mono edu-text-11px edu-text-ink-70 edu-break-all edu-select-all">{preview.url}</p>
               </div>
-              <div className="pt-2 space-y-2">
+              <div className="edu-pt-2 edu-space-y-2">
                 <button onClick={() => copyUrl(preview.url)}
-                  className="w-full px-3 py-2 bg-ink/5 rounded-xl text-sm font-medium hover:bg-ink/10 transition flex items-center justify-center gap-2">
-                  <Copy className="w-4 h-4" /> Copy URL
+                  className="edu-w-full edu-px-3 edu-py-2 edu-bg-ink-5 edu-rounded-xl edu-text-sm edu-font-medium edu-hover-bg-ink-10 edu-transition edu-flex edu-items-center edu-justify-center edu-gap-2">
+                  <Copy className="edu-w-4 edu-h-4" /> Copy URL
                 </button>
                 <button onClick={() => { handleDelete(preview); setPreview(null); }}
-                  className="w-full px-3 py-2 bg-red-50 text-red-500 rounded-xl text-sm font-medium hover:bg-red-100 transition flex items-center justify-center gap-2">
-                  <IconTrash className="w-4 h-4" /> Xóa ảnh
+                  className="edu-w-full edu-px-3 edu-py-2 edu-bg-red-50 edu-text-red-500 edu-rounded-xl edu-text-sm edu-font-medium edu-hover-bg-red-100 edu-transition edu-flex edu-items-center edu-justify-center edu-gap-2">
+                  <IconTrash className="edu-w-4 edu-h-4" /> Xóa ảnh
                 </button>
               </div>
             </div>

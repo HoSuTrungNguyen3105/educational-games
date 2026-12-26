@@ -27,7 +27,7 @@ const FILTERS = [
   { key: "unassigned", label: "Chưa có nhóm" },
 ];
 
-const cellSelectClass = "w-full rounded-lg border border-ink/15 bg-paper px-2 py-1.5 text-xs font-body outline-none";
+const cellSelectClass = "edu-w-full edu-rounded-lg edu-border edu-border-ink-15 edu-bg-paper edu-px-2 edu-py-1-5 edu-text-xs edu-font-body edu-outline-none";
 
 export default function GroupsTab({ roster, showToast }) {
   const { activeClass } = roster;
@@ -105,13 +105,13 @@ export default function GroupsTab({ roster, showToast }) {
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <section className="bg-white rounded-3xl border border-ink/10 shadow-sm p-4 sm:p-5 flex flex-col gap-4">
-        <div className="flex items-center gap-x-4 gap-y-3 flex-wrap">
+    <div className="edu-flex edu-flex-col edu-gap-4">
+      <section className="edu-bg-white edu-rounded-3xl edu-border edu-border-ink-10 edu-shadow-sm edu-p-4 edu-sm-p-5 edu-flex edu-flex-col edu-gap-4">
+        <div className="edu-flex edu-items-center edu-gap-x-4 edu-gap-y-3 edu-flex-wrap">
           <ClassPicker roster={roster} />
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-semibold text-ink/60">Số nhóm:</span>
-            <div className="w-24">
+          <div className="edu-flex edu-items-center edu-gap-2">
+            <span className="edu-text-sm edu-font-semibold edu-text-ink-60">Số nhóm:</span>
+            <div className="edu-w-24">
               <Select
                 value={String(groupCount)}
                 onChange={(v) => groupsApi.setGroupCount(Number(v))}
@@ -122,64 +122,64 @@ export default function GroupsTab({ roster, showToast }) {
               />
             </div>
           </div>
-          <div className="flex items-center gap-2 flex-wrap ml-auto">
+          <div className="edu-flex edu-items-center edu-gap-2 edu-flex-wrap edu-ml-auto">
             <button type="button" onClick={handleRandomize} disabled={participating.length === 0}
-              className="inline-flex items-center gap-1.5 font-display font-semibold text-sm rounded-2xl px-4 py-2.5 bg-emerald-600 text-white hover:bg-emerald-700 active:scale-[0.98] transition disabled:opacity-40 shadow-[0_3px_0_rgba(0,0,0,0.18)]">
-              <Shuffle className="w-4 h-4" /> Chia nhóm ngẫu nhiên
+              className="edu-inline-flex edu-items-center edu-gap-1-5 edu-font-display edu-font-semibold edu-text-sm edu-rounded-2xl edu-px-4 edu-py-2-5 edu-bg-emerald-600 edu-text-white edu-hover-bg-emerald-700 edu-active-scale-0-98 edu-transition edu-disabled-opacity-40 edu-shadow-0-3px-0-rgba-0-0-0-0-18">
+              <Shuffle className="edu-w-4 edu-h-4" /> Chia nhóm ngẫu nhiên
             </button>
             <button type="button" onClick={handleAssignRoles} disabled={participating.length === 0}
-              className="inline-flex items-center gap-1.5 font-display font-semibold text-sm rounded-2xl px-4 py-2.5 bg-white text-ink border border-ink/20 hover:bg-ink/5 active:scale-[0.98] transition disabled:opacity-40">
-              <Users className="w-4 h-4" /> Giao vai trò ngẫu nhiên
+              className="edu-inline-flex edu-items-center edu-gap-1-5 edu-font-display edu-font-semibold edu-text-sm edu-rounded-2xl edu-px-4 edu-py-2-5 edu-bg-white edu-text-ink edu-border edu-border-ink-20 edu-hover-bg-ink-5 edu-active-scale-0-98 edu-transition edu-disabled-opacity-40">
+              <Users className="edu-w-4 edu-h-4" /> Giao vai trò ngẫu nhiên
             </button>
             <button type="button" onClick={handleClearRoles} disabled={!hasAnyRole}
-              className="inline-flex items-center gap-1.5 font-display font-semibold text-sm rounded-2xl px-4 py-2.5 bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 active:scale-[0.98] transition disabled:opacity-40">
-              <Eraser className="w-4 h-4" /> Bỏ hết vai trò
+              className="edu-inline-flex edu-items-center edu-gap-1-5 edu-font-display edu-font-semibold edu-text-sm edu-rounded-2xl edu-px-4 edu-py-2-5 edu-bg-rose-50 edu-text-rose-600 edu-border edu-border-rose-200 edu-hover-bg-rose-100 edu-active-scale-0-98 edu-transition edu-disabled-opacity-40">
+              <Eraser className="edu-w-4 edu-h-4" /> Bỏ hết vai trò
             </button>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 flex-wrap text-xs">
-          <span className="font-semibold text-ink/50 mr-1">Vai trò đã giao:</span>
+        <div className="edu-flex edu-items-center edu-gap-1-5 edu-flex-wrap edu-text-xs">
+          <span className="edu-font-semibold edu-text-ink-50 edu-mr-1">Vai trò đã giao:</span>
           {roleSummary.map((r) => (
-            <span key={r.id} className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-paper2 px-2.5 py-1 font-semibold text-ink/70">
-              <span className="w-2 h-2 rounded-full" style={{ background: r.color }} />
+            <span key={r.id} className="edu-inline-flex edu-items-center edu-gap-1-5 edu-rounded-full edu-border edu-border-ink-10 edu-bg-paper2 edu-px-2-5 edu-py-1 edu-font-semibold edu-text-ink-70">
+              <span className="edu-w-2 edu-h-2 edu-rounded-full" style={{ background: r.color }} />
               {r.label} {r.count}/{groupCount}
             </span>
           ))}
         </div>
 
         {students.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-ink/20 bg-paper2/60 px-4 py-10 text-center">
-            <p className="font-display font-bold text-ink">Lớp chưa có học sinh nào</p>
-            <p className="text-sm text-ink/55 mt-1">Nạp danh sách lớp ở tab “Gọi tên” (panel Danh sách lớp) rồi quay lại đây để chia nhóm.</p>
+          <div className="edu-rounded-2xl edu-border edu-border-dashed edu-border-ink-20 edu-bg-paper2-60 edu-px-4 edu-py-10 edu-text-center">
+            <p className="edu-font-display edu-font-bold edu-text-ink">Lớp chưa có học sinh nào</p>
+            <p className="edu-text-sm edu-text-ink-55 edu-mt-1-cc2c9a">Nạp danh sách lớp ở tab “Gọi tên” (panel Danh sách lớp) rồi quay lại đây để chia nhóm.</p>
           </div>
         ) : (
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+          <div className="edu-grid edu-gap-3 edu-md-grid-cols-2 edu-xl-grid-cols-4">
             {membersByGroup.map((members, gi) => {
               const color = groupColor(gi);
               const male = members.filter((s) => s.gender === "male").length;
               const female = members.filter((s) => s.gender === "female").length;
               return (
-                <article key={gi} className="min-w-0 rounded-2xl border-2 overflow-hidden flex flex-col" style={{ borderColor: color.border, background: "#fff" }}>
-                  <header className="px-3 py-2.5 flex items-center gap-2" style={{ background: color.bg }}>
-                    <span className="w-7 h-7 grid place-items-center rounded-full text-white font-display font-bold text-sm shrink-0" style={{ background: color.border }}>
+                <article key={gi} className="edu-min-w-0-179d12 edu-rounded-2xl edu-border-2 edu-overflow-hidden edu-flex edu-flex-col" style={{ borderColor: color.border, background: "#fff" }}>
+                  <header className="edu-px-3 edu-py-2-5 edu-flex edu-items-center edu-gap-2" style={{ background: color.bg }}>
+                    <span className="edu-w-7 edu-h-7 edu-grid edu-place-items-center edu-rounded-full edu-text-white edu-font-display edu-font-bold edu-text-sm edu-shrink-0" style={{ background: color.border }}>
                       {gi + 1}
                     </span>
-                    <div className="min-w-0">
-                      <p className="font-display font-bold text-ink leading-tight">Nhóm {gi + 1}</p>
-                      <p className="text-[11px] font-semibold" style={{ color: color.deep }}>
+                    <div className="edu-min-w-0-179d12">
+                      <p className="edu-font-display edu-font-bold edu-text-ink edu-leading-tight">Nhóm {gi + 1}</p>
+                      <p className="edu-text-11px edu-font-semibold" style={{ color: color.deep }}>
                         {members.length} bạn{members.length ? ` • ${male} nam • ${female} nữ` : ""}
                       </p>
                     </div>
                   </header>
                   {members.length === 0 ? (
-                    <p className="px-3 py-3 text-xs text-ink/40">Chưa có thành viên</p>
+                    <p className="edu-px-3 edu-py-3 edu-text-xs edu-text-ink-40">Chưa có thành viên</p>
                   ) : (
-                    <ul className="px-2 py-2 flex flex-col gap-1">
+                    <ul className="edu-px-2 edu-py-2 edu-flex edu-flex-col edu-gap-1">
                       {members.map((s) => (
-                        <li key={s.id} className="flex items-center gap-2 rounded-xl px-1.5 py-1 hover:bg-ink/[0.03]">
+                        <li key={s.id} className="edu-flex edu-items-center edu-gap-2 edu-rounded-xl edu-px-1-5 edu-py-1 edu-hover-bg-ink-0-03">
                           <InitialAvatar name={s.name} size={28} />
-                          <StudentName student={s} className="flex-1 text-[13px] font-semibold text-ink" />
+                          <StudentName student={s} className="edu-flex-1 edu-text-13px edu-font-semibold edu-text-ink" />
                           <RoleBadge roleId={roles[s.id]} />
                         </li>
                       ))}
@@ -193,49 +193,49 @@ export default function GroupsTab({ roster, showToast }) {
       </section>
 
       {students.length > 0 && (
-        <section className="bg-white rounded-3xl border border-ink/10 shadow-sm p-4 sm:p-5 flex flex-col gap-3">
-          <div className="flex items-center gap-3 flex-wrap">
-            <h3 className="font-display font-bold text-ink">
+        <section className="edu-bg-white edu-rounded-3xl edu-border edu-border-ink-10 edu-shadow-sm edu-p-4 edu-sm-p-5 edu-flex edu-flex-col edu-gap-3">
+          <div className="edu-flex edu-items-center edu-gap-3 edu-flex-wrap">
+            <h3 className="edu-font-display edu-font-bold edu-text-ink">
               Danh sách toàn bộ học sinh {participating.length}/{students.length}
             </h3>
-            <div className="w-56 max-w-full">
+            <div className="edu-w-56 edu-max-w-full">
               <SearchInput value={query} onChange={setQuery} placeholder="Tìm tên học sinh…" />
             </div>
-            <div className="flex max-w-full min-w-0 flex-wrap gap-1 rounded-2xl bg-ink/5 p-1 sm:ml-auto">
+            <div className="edu-flex edu-max-w-full edu-min-w-0-179d12 edu-flex-wrap edu-gap-1 edu-rounded-2xl edu-bg-ink-5 edu-p-1 edu-sm-ml-auto">
               {FILTERS.map((f) => (
                 <button key={f.key} type="button" onClick={() => setFilter(f.key)}
-                  className={`text-xs font-display font-semibold rounded-full px-3 py-1.5 transition ${filter === f.key ? "bg-white text-ink shadow-sm" : "text-ink/50 hover:text-ink"}`}>
+                  className={`edu-text-xs edu-font-display edu-font-semibold edu-rounded-full edu-px-3 edu-py-1-5 edu-transition ${filter === f.key ? "edu-bg-white edu-text-ink edu-shadow-sm" : "edu-text-ink-50 edu-hover-text-ink"}`}>
                   {f.label}
                 </button>
               ))}
             </div>
           </div>
 
-          <p className="text-xs text-ink/50 leading-relaxed">
+          <p className="edu-text-xs edu-text-ink-50 edu-leading-relaxed">
             Bấm vào vòng tròn để giao vai trò — mỗi bạn chỉ giữ một vai trò, mỗi nhóm tối đa một người cho mỗi vai trò
             (giao trùng thì bạn giữ trước sẽ nhường). Bấm lại vào vai trò đang giữ để bỏ.
-            Chọn nhóm ở cột Ghim <Pin className="inline w-3 h-3 -mt-0.5" /> để các lượt chia ngẫu nhiên sau luôn giữ bạn đó ở nhóm đã ghim.
+            Chọn nhóm ở cột Ghim <Pin className="edu-inline edu-w-3 edu-h-3 edu-mt-0-5" /> để các lượt chia ngẫu nhiên sau luôn giữ bạn đó ở nhóm đã ghim.
           </p>
 
-          <div className="overflow-x-auto -mx-1 px-1">
-            <table className="w-full min-w-[1060px] text-sm border-collapse">
+          <div className="edu-overflow-x-auto edu-mx-1 edu-px-1">
+            <table className="edu-w-full edu-min-w-1060px edu-text-sm edu-border-collapse">
               <thead>
-                <tr className="text-left text-[11px] uppercase tracking-wide text-ink/45 border-b border-ink/10">
-                  <th className="py-2 pr-2 font-semibold">Tham gia</th>
-                  <th className="py-2 pr-2 font-semibold w-10">STT</th>
-                  <th className="py-2 pr-2 font-semibold">Họ và tên</th>
-                  <th className="py-2 pr-2 font-semibold">Giới</th>
+                <tr className="edu-text-left edu-text-11px edu-uppercase edu-tracking-wide edu-text-ink-45 edu-border-b edu-border-ink-10">
+                  <th className="edu-py-2 edu-pr-2 edu-font-semibold">Tham gia</th>
+                  <th className="edu-py-2 edu-pr-2 edu-font-semibold edu-w-10">STT</th>
+                  <th className="edu-py-2 edu-pr-2 edu-font-semibold">Họ và tên</th>
+                  <th className="edu-py-2 edu-pr-2 edu-font-semibold">Giới</th>
                   {ROLES.map((r) => (
-                    <th key={r.id} className="py-2 px-1 font-semibold text-center w-[74px]">
-                      <span className="inline-flex items-center gap-1 normal-case tracking-normal text-[11px]" style={{ color: r.color }}>
-                        <span className="w-2 h-2 rounded-full shrink-0" style={{ background: r.color }} />
+                    <th key={r.id} className="edu-py-2 edu-px-1 edu-font-semibold edu-text-center edu-w-74px">
+                      <span className="edu-inline-flex edu-items-center edu-gap-1 edu-normal-case edu-tracking-normal edu-text-11px" style={{ color: r.color }}>
+                        <span className="edu-w-2 edu-h-2 edu-rounded-full edu-shrink-0" style={{ background: r.color }} />
                         {r.label}
                       </span>
                     </th>
                   ))}
-                  <th className="py-2 px-2 font-semibold text-center w-14">Điểm</th>
-                  <th className="py-2 px-1 font-semibold w-[104px]">Nhóm</th>
-                  <th className="py-2 pl-1 font-semibold w-[128px]">Ghim</th>
+                  <th className="edu-py-2 edu-px-2 edu-font-semibold edu-text-center edu-w-14">Điểm</th>
+                  <th className="edu-py-2 edu-px-1 edu-font-semibold edu-w-104px">Nhóm</th>
+                  <th className="edu-py-2 edu-pl-1 edu-font-semibold edu-w-128px">Ghim</th>
                 </tr>
               </thead>
               <tbody>
@@ -243,41 +243,41 @@ export default function GroupsTab({ roster, showToast }) {
                   const gi = assignments[s.id];
                   const isOut = Boolean(excluded[s.id]);
                   return (
-                    <tr key={s.id} className={`border-b border-ink/5 ${isOut ? "opacity-45" : ""}`}>
-                      <td className="py-1.5 pr-2">
+                    <tr key={s.id} className={`edu-border-b edu-border-ink-5 ${isOut ? "edu-opacity-45" : ""}`}>
+                      <td className="edu-py-1-5 edu-pr-2">
                         <ToggleSwitch checked={!isOut} onChange={(v) => groupsApi.setExcluded(s.id, !v)} />
                       </td>
-                      <td className="py-1.5 pr-2 text-ink/45 font-semibold text-xs">{idx + 1}</td>
-                      <td className="py-1.5 pr-2">
-                        <span className="flex items-center gap-2 min-w-0">
+                      <td className="edu-py-1-5 edu-pr-2 edu-text-ink-45 edu-font-semibold edu-text-xs">{idx + 1}</td>
+                      <td className="edu-py-1-5 edu-pr-2">
+                        <span className="edu-flex edu-items-center edu-gap-2 edu-min-w-0-179d12">
                           <InitialAvatar name={s.name} size={26} />
-                          <StudentName student={s} className="font-semibold text-ink text-[13px]" />
+                          <StudentName student={s} className="edu-font-semibold edu-text-ink edu-text-13px" />
                         </span>
                       </td>
-                      <td className="py-1.5 pr-2"><GenderBadge gender={s.gender} /></td>
+                      <td className="edu-py-1-5 edu-pr-2"><GenderBadge gender={s.gender} /></td>
                       {ROLES.map((r) => {
                         const held = roles[s.id] === r.id;
                         return (
-                          <td key={r.id} className="py-1.5 px-1 text-center">
+                          <td key={r.id} className="edu-py-1-5 edu-px-1 edu-text-center">
                             <button type="button" disabled={gi === undefined}
                               onClick={() => groupsApi.toggleRole(s.id, r.id)}
                               title={gi === undefined ? "Bạn này chưa có nhóm" : held ? `Bỏ vai trò ${r.label}` : `Giao vai trò ${r.label}`}
-                              className="w-7 h-7 rounded-full inline-grid place-items-center border-2 transition active:scale-90 disabled:opacity-30"
+                              className="edu-w-7 edu-h-7 edu-rounded-full edu-inline-grid edu-place-items-center edu-border-2 edu-transition edu-active-scale-90 edu-disabled-opacity-30"
                               style={held
                                 ? { background: r.color, borderColor: r.color }
                                 : { borderColor: `${r.color}59`, background: "transparent" }}>
-                              {held && <Check className="w-4 h-4 text-white" strokeWidth={3} />}
+                              {held && <Check className="edu-w-4 edu-h-4 edu-text-white" strokeWidth={3} />}
                             </button>
                           </td>
                         );
                       })}
-                      <td className="py-1.5 px-2 text-center font-bold text-ink">{s.points}</td>
-                      <td className="py-1.5 px-1">
+                      <td className="edu-py-1-5 edu-px-2 edu-text-center edu-font-bold edu-text-ink">{s.points}</td>
+                      <td className="edu-py-1-5 edu-px-1">
                         <Select className={cellSelectClass} value={gi === undefined ? "" : String(gi)}
                           onChange={(v) => groupsApi.moveStudent(s.id, v === "" ? null : Number(v))}
                           options={groupOptions} disabled={isOut} />
                       </td>
-                      <td className="py-1.5 pl-1">
+                      <td className="edu-py-1-5 edu-pl-1">
                         <Select className={cellSelectClass} value={pinned[s.id] === undefined ? "" : String(pinned[s.id])}
                           onChange={(v) => groupsApi.setPinned(s.id, v === "" ? null : Number(v))}
                           options={pinOptions} disabled={isOut} />
@@ -287,7 +287,7 @@ export default function GroupsTab({ roster, showToast }) {
                 })}
                 {visibleStudents.length === 0 && (
                   <tr>
-                    <td colSpan={6 + ROLES.length} className="py-8 text-center text-sm text-ink/45">
+                    <td colSpan={6 + ROLES.length} className="edu-py-8 edu-text-center edu-text-sm edu-text-ink-45">
                       Không có học sinh nào khớp bộ lọc / từ khoá tìm kiếm.
                     </td>
                   </tr>

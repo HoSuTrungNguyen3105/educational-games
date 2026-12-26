@@ -20,24 +20,24 @@ export default function LoginHistorySection({ child, showToast }) {
     } finally { setBusy(false); }
   }
   return (
-    <div className="space-y-4 max-w-3xl">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-bold text-[#1E293B]">Lịch sử đăng nhập của con</h1>
+    <div className="edu-space-y-4 edu-max-w-3xl">
+      <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-3">
+        <h1 className="edu-text-xl edu-font-bold edu-text-1e293b">Lịch sử đăng nhập của con</h1>
         <button onClick={revoke} disabled={busy}
-          className="ml-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-red-50 text-red-600 text-sm font-bold hover:bg-red-100 disabled:opacity-50">
-          <LogOut className="w-4 h-4" /> {busy ? "Đang xử lý..." : "Đăng xuất mọi thiết bị"}
+          className="edu-ml-auto edu-inline-flex edu-items-center edu-gap-1-5 edu-px-4 edu-py-2 edu-rounded-full edu-bg-red-50 edu-text-red-600 edu-text-sm edu-font-bold edu-hover-bg-red-100 edu-disabled-opacity-50">
+          <LogOut className="edu-w-4 edu-h-4" /> {busy ? "Đang xử lý..." : "Đăng xuất mọi thiết bị"}
         </button>
       </div>
       <SectionState loading={loading} error={error} onRetry={reload}>
-        <div className={`${cardCls} p-5`}>
+        <div className={`${cardCls} edu-p-5`}>
           {!data?.length ? (
             <EmptyState title="Chưa có lịch sử đăng nhập" subtitle="Từ lần đăng nhập tiếp theo, thời gian và thiết bị của con sẽ hiện ở đây." />
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="edu-divide-y edu-divide-slate-100">
               {data.map((r, i) => (
-                <div key={r.id || i} className="py-2.5">
-                  <p className="font-semibold text-sm text-[#1E293B]">{formatDateTimeVN(r.at)}</p>
-                  <p className="text-xs text-slate-400 truncate">{r.ua || "Thiết bị không rõ"}{r.ip ? ` · IP ${r.ip}` : ""}</p>
+                <div key={r.id || i} className="edu-py-2-5">
+                  <p className="edu-font-semibold edu-text-sm edu-text-1e293b">{formatDateTimeVN(r.at)}</p>
+                  <p className="edu-text-xs edu-text-slate-400 edu-truncate">{r.ua || "Thiết bị không rõ"}{r.ip ? ` · IP ${r.ip}` : ""}</p>
                 </div>
               ))}
             </div>

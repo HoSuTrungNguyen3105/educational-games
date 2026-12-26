@@ -159,15 +159,15 @@ export default function CreateGameFlow({ gameId, onDone, onCancel, showToast }) 
   if (loading) return <Loader label="Đang tải trò chơi..." />;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="font-display text-3xl text-ink">{gameId ? "Chỉnh sửa trò chơi" : "Tạo trò chơi mới"}</h1>
-        <button onClick={onCancel} className="text-sm text-[#8A7C63] hover:text-ink">Hủy</button>
+    <div className="edu-space-y-6">
+      <div className="edu-flex edu-items-center edu-justify-between">
+        <h1 className="edu-font-display edu-text-3xl edu-text-ink">{gameId ? "Chỉnh sửa trò chơi" : "Tạo trò chơi mới"}</h1>
+        <button onClick={onCancel} className="edu-text-sm edu-text-8a7c63 edu-hover-text-ink">Hủy</button>
       </div>
 
       <Stepper steps={steps} activeIdx={stepIdx} onJump={(i) => i < stepIdx && setStepIdx(i)} />
 
-      <div className="note-card p-6 md:p-8 min-h-[380px]">
+      <div className="note-card edu-p-6 edu-md-p-8 edu-min-h-380px">
         {step.id === "template" && <StepTemplate form={form} setForm={setForm} templates={templates} categories={categories} configKey={configKey} />}
         {step.id === "info" && (
           <StepInfo
@@ -189,9 +189,9 @@ export default function CreateGameFlow({ gameId, onDone, onCancel, showToast }) 
         )}
       </div>
 
-      <div className="flex items-center justify-between">
+      <div className="edu-flex edu-items-center edu-justify-between">
         <GhostButton onClick={() => setStepIdx(i => Math.max(0, i - 1))} disabled={stepIdx === 0}>← Quay lại</GhostButton>
-        <div className="flex gap-3">
+        <div className="edu-flex edu-gap-3">
           {step.id === "preview" ? (
             <>
               <GhostButton onClick={() => persist("draft")} disabled={savingStatus !== null}>{savingStatus === "draft" ? "Đang lưu..." : "Lưu bản nháp"}</GhostButton>
@@ -208,15 +208,15 @@ export default function CreateGameFlow({ gameId, onDone, onCancel, showToast }) 
 
 function Stepper({ steps, activeIdx, onJump }) {
   return (
-    <div className="flex items-center gap-1 sm:gap-2 overflow-x-auto pb-1">
+    <div className="edu-flex edu-items-center edu-gap-1 edu-sm-gap-2 edu-overflow-x-auto edu-pb-1">
       {steps.map((s, i) => (
         <Fragment key={s.id}>
           <button onClick={() => onJump(i)}
-            className={`flex items-center gap-2 px-3 py-2 rounded-full text-xs sm:text-sm whitespace-nowrap font-body transition
-              ${i === activeIdx ? "bg-ink text-paper font-semibold" : i < activeIdx ? "bg-teal/15 text-teal" : "bg-ink/5 text-[#8A7C63]"}`}>
-            <span className="font-mono">{i + 1}</span>{s.label}
+            className={`edu-flex edu-items-center edu-gap-2 edu-px-3 edu-py-2 edu-rounded-full edu-text-xs edu-sm-text-sm edu-whitespace-nowrap edu-font-body edu-transition
+              ${i === activeIdx ? "edu-bg-ink edu-text-paper edu-font-semibold" : i < activeIdx ? "edu-bg-teal-15 edu-text-teal" : "edu-bg-ink-5 edu-text-8a7c63"}`}>
+            <span className="edu-font-mono">{i + 1}</span>{s.label}
           </button>
-          {i < steps.length - 1 && <div className="w-4 sm:w-8 h-px dash-rule flex-shrink-0"></div>}
+          {i < steps.length - 1 && <div className="edu-w-4 edu-sm-w-8 edu-h-px dash-rule edu-flex-shrink-0"></div>}
         </Fragment>
       ))}
     </div>
@@ -265,16 +265,16 @@ function StepTemplate({ form, setForm, templates, categories }) {
     (a.id === "all" ? -1 : b.id === "all" ? 1 : 0));
   return (
     <div>
-      <h2 className="font-display text-xl text-ink mb-1">Chọn mẫu trò chơi</h2>
-      <p className="text-sm text-[#8A7C63] mb-4">Mỗi mẫu mang một cách chơi khác nhau — chọn mẫu phù hợp với nội dung ôn tập của bạn.</p>
-      <div className="mb-5">
-        <p className="text-xs font-bold text-[#8A7C63] uppercase tracking-wide mb-2">Game có sẵn mới — mở chơi ngay</p>
-        <div className="grid sm:grid-cols-2 gap-3">
+      <h2 className="edu-font-display edu-text-xl edu-text-ink edu-mb-1">Chọn mẫu trò chơi</h2>
+      <p className="edu-text-sm edu-text-8a7c63 edu-mb-4">Mỗi mẫu mang một cách chơi khác nhau — chọn mẫu phù hợp với nội dung ôn tập của bạn.</p>
+      <div className="edu-mb-5">
+        <p className="edu-text-xs edu-font-bold edu-text-8a7c63 edu-uppercase edu-tracking-wide edu-mb-2">Game có sẵn mới — mở chơi ngay</p>
+        <div className="edu-grid edu-sm-grid-cols-2 edu-gap-3">
           {READY_GAMES.map(g => (
             <button key={g.name} type="button" onClick={() => navigate(g.route)}
-              className="text-left px-4 py-3 rounded-2xl border border-teal/30 bg-teal/5 hover:border-teal/60 transition">
-              <span className="font-display text-sm text-ink">{g.name}</span>
-              <span className="block text-xs text-[#8A7C63] mt-0.5">{g.desc} →</span>
+              className="edu-text-left edu-px-4 edu-py-3 edu-rounded-2xl edu-border edu-border-teal-30 edu-bg-teal-5 edu-hover-border-teal-60 edu-transition">
+              <span className="edu-font-display edu-text-sm edu-text-ink">{g.name}</span>
+              <span className="edu-block edu-text-xs edu-text-8a7c63 edu-mt-0-5-f8e47d">{g.desc} →</span>
             </button>
           ))}
         </div>
@@ -283,24 +283,24 @@ function StepTemplate({ form, setForm, templates, categories }) {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Tìm mẫu trò chơi theo tên…"
-        className="w-full note-card px-4 py-2.5 text-sm border-ink/10 focus:border-ticket mb-4"
+        className="edu-w-full note-card edu-px-4 edu-py-2-5 edu-text-sm edu-border-ink-10 edu-focus-border-ticket edu-mb-4"
       />
       {templates.length === 0 ? (
-        <div className="py-10 text-center text-sm text-[#8A7C63]">Đang tải mẫu trò chơi...</div>
+        <div className="edu-py-10 edu-text-center edu-text-sm edu-text-8a7c63">Đang tải mẫu trò chơi...</div>
       ) : (
         <>
-      <div className="flex flex-wrap gap-2 mb-6">
+      <div className="edu-flex edu-flex-wrap edu-gap-2 edu-mb-6">
         {orderedCategories.map(c => (
           <button key={c.id} onClick={() => setFilter(c.id)}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-body border transition ${filter === c.id ? "bg-ink text-paper border-ink" : "border-ink/15 text-ink/70 hover:border-ink/35"}`}>
+            className={`edu-px-3-5 edu-py-1-5 edu-rounded-full edu-text-xs edu-font-body edu-border edu-transition ${filter === c.id ? "edu-bg-ink edu-text-paper edu-border-ink" : "edu-border-ink-15 edu-text-ink-70 edu-hover-border-ink-35"}`}>
             {categoryLabel(c)}
           </button>
         ))}
       </div>
       {list.length === 0 && (
-        <div className="py-10 text-center text-sm text-[#8A7C63]">Không có mẫu nào khớp — thử xoá từ khoá hoặc chọn nhóm khác.</div>
+        <div className="edu-py-10 edu-text-center edu-text-sm edu-text-8a7c63">Không có mẫu nào khớp — thử xoá từ khoá hoặc chọn nhóm khác.</div>
       )}
-      <div className="grid sm:grid-cols-2 gap-4">
+      <div className="edu-grid edu-sm-grid-cols-2 edu-gap-4">
         {list.map(t => {
           const tplConfig = matchGameDef({ template: t });
           // Template chưa published (draft/inactive) KHÔNG chọn được để tạo
@@ -311,28 +311,28 @@ function StepTemplate({ form, setForm, templates, categories }) {
           const statusLabel = t.status === "inactive" ? "Đã tắt" : t.status === "draft" ? "Bản nháp" : null;
           return (
           <button key={t._id} disabled={locked} onClick={() => { if (!locked) setForm(f => ({ ...f, templateId: t._id })); }}
-            className={`text-left p-5 rounded-2xl border-2 transition flex gap-4 items-start
-              ${isCurrent ? "border-ticket bg-ticket/5" : "border-ink/10 hover:border-ink/25"}
-              ${locked ? "opacity-50 cursor-not-allowed hover:border-ink/10" : ""}`}>
+            className={`edu-text-left edu-p-5 edu-rounded-2xl edu-border-2 edu-transition edu-flex edu-gap-4 edu-items-start
+              ${isCurrent ? "edu-border-ticket edu-bg-ticket-5" : "edu-border-ink-10 edu-hover-border-ink-25"}
+              ${locked ? "edu-opacity-50 edu-cursor-not-allowed edu-hover-border-ink-10" : ""}`}>
             <TemplateThumb thumbnail={t.thumbnail} name={t.name} ring={t.ring} size={48} />
-            <div className="min-w-0">
-              <h3 className="font-display text-base text-ink">{t.name}</h3>
-              <p className="text-sm text-[#8A7C63] mt-1">{t.description}</p>
-              <div className="flex flex-wrap items-center gap-2 mt-2">
-                <span className="inline-block text-[10px] font-semibold text-[#B7A987]">{CATEGORY_LABELS[t.category] || t.category}</span>
+            <div className="edu-min-w-0-179d12">
+              <h3 className="edu-font-display edu-text-base edu-text-ink">{t.name}</h3>
+              <p className="edu-text-sm edu-text-8a7c63 edu-mt-1-cc2c9a">{t.description}</p>
+              <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2 edu-mt-2-2c9310">
+                <span className="edu-inline-block edu-text-10px edu-font-semibold edu-text-b7a987">{CATEGORY_LABELS[t.category] || t.category}</span>
                 {statusLabel && (
-                  <span className={`inline-flex items-center text-[10px] font-mono px-1.5 py-0.5 rounded ${t.status === "inactive" ? "bg-ink/10 text-ink/50" : "bg-gold/15 text-[#8a6a10]"}`}>
+                  <span className={`edu-inline-flex edu-items-center edu-text-10px edu-font-mono edu-px-1-5 edu-py-0-5 edu-rounded ${t.status === "inactive" ? "edu-bg-ink-10 edu-text-ink-50" : "edu-bg-gold-15 edu-text-8a6a10"}`}>
                     {statusLabel}
                   </span>
                 )}
                 {tplConfig && (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-teal/10 text-teal">
-                    <Settings className="w-3 h-3" /> {tplConfig.icon} {tplConfig.name}
+                  <span className="edu-inline-flex edu-items-center edu-gap-1 edu-text-10px edu-font-mono edu-px-1-5 edu-py-0-5 edu-rounded edu-bg-teal-10 edu-text-teal">
+                    <Settings className="edu-w-3 edu-h-3" /> {tplConfig.icon} {tplConfig.name}
                   </span>
                 )}
               </div>
               {isCurrent && t.status !== "published" && (
-                <p className="text-[11px] text-[#8a6a10] mt-1.5">Mẫu hiện tại (đã tắt/chưa xuất bản) — giữ nguyên cho game này</p>
+                <p className="edu-text-11px edu-text-8a6a10 edu-mt-1-5">Mẫu hiện tại (đã tắt/chưa xuất bản) — giữ nguyên cho game này</p>
               )}
             </div>
           </button>
@@ -345,7 +345,7 @@ function StepTemplate({ form, setForm, templates, categories }) {
   );
 }
 
-const inputCls = "w-full note-card px-4 py-2.5 text-sm border-ink/10 focus:border-ticket";
+const inputCls = "edu-w-full note-card edu-px-4 edu-py-2-5 edu-text-sm edu-border-ink-10 edu-focus-border-ticket";
 
 function StepInfo({ form, setForm, subjectOptions, templates, configKey, onConfigKey, configDef, configIssues, configErrorCount, savedConfig, gameId }) {
   const currentTpl = templates.find(t => t._id === form.templateId);
@@ -359,10 +359,10 @@ function StepInfo({ form, setForm, subjectOptions, templates, configKey, onConfi
   const onForm = (key, val) => setForm(f => ({ ...f, [key]: val }));
   return (
     <div>
-      <h2 className="font-display text-xl text-ink mb-6">Nhập thông tin trò chơi</h2>
+      <h2 className="edu-font-display edu-text-xl edu-text-ink edu-mb-6">Nhập thông tin trò chơi</h2>
 
       {templates.length > 0 && (
-        <div className="mb-6">
+        <div className="edu-mb-6">
           <Field label="Mẫu trò chơi" hint="Đổi mẫu sẽ thay đổi cách chơi của trò chơi này">
             <select
               className={inputCls}
@@ -378,12 +378,12 @@ function StepInfo({ form, setForm, subjectOptions, templates, configKey, onConfi
             </select>
           </Field>
           {currentTpl?.htmlUrl && (
-            <p className="text-xs text-teal mt-1.5 inline-flex items-center gap-1"><Check className="w-3.5 h-3.5" /> Mẫu này có giao diện chơi riêng (v{currentTpl.version || 1})</p>
+            <p className="edu-text-xs edu-text-teal edu-mt-1-5 edu-inline-flex edu-items-center edu-gap-1"><Check className="edu-w-3-5 edu-h-3-5" /> Mẫu này có giao diện chơi riêng (v{currentTpl.version || 1})</p>
           )}
           {currentTpl?.playMode === "classroom" && (
-            <p className="text-xs text-ticket mt-1.5 font-semibold inline-flex items-center gap-1"><GraduationCap className="w-3.5 h-3.5" /> Chế độ lớp học — giáo viên điều khiển, học sinh lên chơi</p>
+            <p className="edu-text-xs edu-text-ticket edu-mt-1-5 edu-font-semibold edu-inline-flex edu-items-center edu-gap-1"><GraduationCap className="edu-w-3-5 edu-h-3-5" /> Chế độ lớp học — giáo viên điều khiển, học sinh lên chơi</p>
           )}
-          <div className="mt-4">
+          <div className="edu-mt-4">
             <Field
               label="Nguồn nội dung game"
               hint="Quiz dùng bộ câu hỏi trong DB. Game tự chơi (custom) nhận JSON cấu hình và tự sinh câu hỏi — không cần nhập câu hỏi."
@@ -394,8 +394,8 @@ function StepInfo({ form, setForm, subjectOptions, templates, configKey, onConfi
               </select>
             </Field>
             {isCustomGame && (
-              <p className="text-xs text-teal mt-1.5 inline-flex items-start gap-1">
-                <Check className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              <p className="edu-text-xs edu-text-teal edu-mt-1-5 edu-inline-flex edu-items-start edu-gap-1">
+                <Check className="edu-w-3-5 edu-h-3-5 edu-shrink-0 edu-mt-0-5-f8e47d" />
                 <span>Game sẽ nhận <code>config</code> trong <code>init</code> và tự sinh nội dung. Bước "Câu hỏi" sẽ bỏ qua.</span>
               </p>
             )}
@@ -404,7 +404,7 @@ function StepInfo({ form, setForm, subjectOptions, templates, configKey, onConfi
       )}
 
       {templates.length > 0 && currentTpl?.htmlUrl && (
-        <div className="mb-6 p-4 rounded-2xl bg-ink/[0.03] border border-ink/10">
+        <div className="edu-mb-6 edu-p-4 edu-rounded-2xl edu-bg-ink-0-03 edu-border edu-border-ink-10">
           <Field
             label="Loại cấu hình game"
             hint="Chỉ game có HTML riêng mới cần cấu hình. Mỗi loại có một chuỗi JSON riêng (luật chơi, danh sách emoji/từ vựng…) lưu riêng cho game này — game khác không bị ảnh hưởng."
@@ -416,41 +416,41 @@ function StepInfo({ form, setForm, subjectOptions, templates, configKey, onConfi
           </Field>
 
           {!configDef && (
-            <p className="text-xs text-[#8A7C63] -mt-2">
+            <p className="edu-text-xs edu-text-8a7c63 edu-mt-2">
               Mẫu này chưa có cấu hình riêng — game sẽ chạy theo mặc định của mẫu.
             </p>
           )}
 
           {configDef && (
             <>
-              <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#8A7C63]">
+              <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2 edu-text-xs edu-font-mono edu-text-8a7c63">
                 
                 <span>{settingCount} luật chơi</span>
                 <span>{listCount} danh sách</span>
-                <span className={`inline-flex items-center gap-1 ${configErrorCount ? "text-ticket" : "text-teal"}`}>
+                <span className={`edu-inline-flex edu-items-center edu-gap-1 ${configErrorCount ? "edu-text-ticket" : "edu-text-teal"}`}>
                   {configErrorCount
-                    ? <><AlertTriangle className="w-3 h-3" /> {configErrorCount} mục chưa hợp lệ</>
-                    : <><Check className="w-3 h-3" /> dữ liệu mặc định hợp lệ</>}
+                    ? <><AlertTriangle className="edu-w-3 edu-h-3" /> {configErrorCount} mục chưa hợp lệ</>
+                    : <><Check className="edu-w-3 edu-h-3" /> dữ liệu mặc định hợp lệ</>}
                 </span>
               </div>
               {savedKey === configKey && Object.keys(savedValues).length > 0 && (
-                <p className="text-xs text-teal mt-2 inline-flex items-center gap-1">
-                  <Check className="w-3.5 h-3.5" /> Giữ nguyên cấu hình đã lưu của game này ({configDef.name})
+                <p className="edu-text-xs edu-text-teal edu-mt-2-2c9310 edu-inline-flex edu-items-center edu-gap-1">
+                  <Check className="edu-w-3-5 edu-h-3-5" /> Giữ nguyên cấu hình đã lưu của game này ({configDef.name})
                 </p>
               )}
               {configIssues.filter(i => i.level === "error").slice(0, 3).map((i, idx) => (
-                <p key={idx} className="text-xs text-ticket mt-1 inline-flex items-start gap-1"><X className="w-3.5 h-3.5 shrink-0 mt-0.5" /> {i.message}</p>
+                <p key={idx} className="edu-text-xs edu-text-ticket edu-mt-1-cc2c9a edu-inline-flex edu-items-start edu-gap-1"><X className="edu-w-3-5 edu-h-3-5 edu-shrink-0 edu-mt-0-5-f8e47d" /> {i.message}</p>
               ))}
-              <div className="flex flex-wrap gap-2 mt-3">
+              <div className="edu-flex edu-flex-wrap edu-gap-2 edu-mt-3">
                 {gameId ? (
                   <button
                     onClick={() => navigate("/dashboard/game-config")}
-                    className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-ink text-paper hover:bg-ink2"
+                    className="edu-text-xs edu-font-semibold edu-px-3 edu-py-1-5 edu-rounded-lg edu-bg-ink edu-text-paper edu-hover-bg-ink2"
                   >
                     Mở trang cấu hình để chỉnh chi tiết →
                   </button>
                 ) : (
-                  <span className="text-xs text-[#B7A987]">Lưu game xong rồi bạn có thể chỉnh chi tiết ở trang “Cấu hình game”.</span>
+                  <span className="edu-text-xs edu-text-b7a987">Lưu game xong rồi bạn có thể chỉnh chi tiết ở trang “Cấu hình game”.</span>
                 )}
               </div>
             </>
@@ -458,7 +458,7 @@ function StepInfo({ form, setForm, subjectOptions, templates, configKey, onConfi
         </div>
       )}
 
-      <div className="grid sm:grid-cols-2 gap-x-6">
+      <div className="edu-grid edu-sm-grid-cols-2 edu-gap-x-6">
         <Field label="Tên trò chơi">
           <input className={inputCls} value={form.name} maxLength={80} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Ví dụ: Ôn tập Toán lớp 3" />
         </Field>
@@ -491,7 +491,7 @@ function StepInfo({ form, setForm, subjectOptions, templates, configKey, onConfi
         </Field>
       </div>
       <Field label="Mô tả">
-        <textarea className={inputCls + " min-h-[90px]"} value={form.description} maxLength={200} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Mô tả ngắn gọn nội dung trò chơi..." />
+        <textarea className={inputCls + " edu-min-h-90px"} value={form.description} maxLength={200} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Mô tả ngắn gọn nội dung trò chơi..." />
       </Field>
     </div>
   );
@@ -547,9 +547,9 @@ function StepQuestions({ questions, setQuestions, form, showToast }) {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="font-display text-xl text-ink">Quản lý câu hỏi</h2>
-        <span className="text-xs font-mono text-[#8A7C63]">{questions.length} câu hỏi</span>
+      <div className="edu-flex edu-items-center edu-justify-between edu-mb-6">
+        <h2 className="edu-font-display edu-text-xl edu-text-ink">Quản lý câu hỏi</h2>
+        <span className="edu-text-xs edu-font-mono edu-text-8a7c63">{questions.length} câu hỏi</span>
       </div>
       <AiQuestionPanel
         form={form}
@@ -559,36 +559,36 @@ function StepQuestions({ questions, setQuestions, form, showToast }) {
           setOpenIdx(questions.length === 1 && questions[0].content === "" ? 0 : questions.length);
         }}
       />
-      <div className="flex gap-3 mb-4">
-        <GhostButton onClick={addQuestion} className="flex-1">+ Thêm câu hỏi</GhostButton>
-        <PrimaryButton onClick={() => setShowPicker(true)} className="flex-1">Chọn từ câu hỏi có sẵn</PrimaryButton>
-        <PrimaryButton onClick={() => setShowImportModal(true)} className="flex-1">Import câu hỏi</PrimaryButton>
+      <div className="edu-flex edu-gap-3 edu-mb-4">
+        <GhostButton onClick={addQuestion} className="edu-flex-1">+ Thêm câu hỏi</GhostButton>
+        <PrimaryButton onClick={() => setShowPicker(true)} className="edu-flex-1">Chọn từ câu hỏi có sẵn</PrimaryButton>
+        <PrimaryButton onClick={() => setShowImportModal(true)} className="edu-flex-1">Import câu hỏi</PrimaryButton>
       </div>
-      <div className="space-y-3">
+      <div className="edu-space-y-3">
         {questions.map((q, idx) => {
           const isInputMode = q.inputMode === "input";
           return (
-          <div key={q.id} className="border border-ink/10 rounded-2xl overflow-hidden">
-            <button onClick={() => setOpenIdx(openIdx === idx ? -1 : idx)} className="w-full flex items-center justify-between px-4 py-3 bg-ink/[0.03] text-left">
-              <span className="flex items-center gap-3 min-w-0">
-                <span className="w-7 h-7 rounded-full bg-ink text-paper text-xs flex items-center justify-center font-mono flex-shrink-0">{idx + 1}</span>
-                <span className="font-body text-sm text-ink truncate">{q.content || "Câu hỏi mới — nhấn để chỉnh sửa"}</span>
-                {isInputMode && <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-teal/15 text-teal flex-shrink-0">INPUT</span>}
+          <div key={q.id} className="edu-border edu-border-ink-10 edu-rounded-2xl edu-overflow-hidden">
+            <button onClick={() => setOpenIdx(openIdx === idx ? -1 : idx)} className="edu-w-full edu-flex edu-items-center edu-justify-between edu-px-4 edu-py-3 edu-bg-ink-0-03 edu-text-left">
+              <span className="edu-flex edu-items-center edu-gap-3 edu-min-w-0-179d12">
+                <span className="edu-w-7 edu-h-7 edu-rounded-full edu-bg-ink edu-text-paper edu-text-xs edu-flex edu-items-center edu-justify-center edu-font-mono edu-flex-shrink-0">{idx + 1}</span>
+                <span className="edu-font-body edu-text-sm edu-text-ink edu-truncate">{q.content || "Câu hỏi mới — nhấn để chỉnh sửa"}</span>
+                {isInputMode && <span className="edu-text-10px edu-font-mono edu-px-1-5 edu-py-0-5 edu-rounded edu-bg-teal-15 edu-text-teal edu-flex-shrink-0">INPUT</span>}
               </span>
-              <span className="text-[#8A7C63] text-xs flex-shrink-0 ml-2">{openIdx === idx ? "▲" : "▼"}</span>
+              <span className="edu-text-8a7c63 edu-text-xs edu-flex-shrink-0 edu-ml-2">{openIdx === idx ? "▲" : "▼"}</span>
             </button>
             {openIdx === idx && (
-              <div className="p-4 sm:p-5 border-t border-ink/10 space-y-4">
-                <div className="flex items-center gap-3">
-                  <span className="text-sm font-semibold text-ink">Loại câu hỏi:</span>
-                  <div className="flex gap-2">
+              <div className="edu-p-4 edu-sm-p-5 edu-border-t edu-border-ink-10 edu-space-y-4">
+                <div className="edu-flex edu-items-center edu-gap-3">
+                  <span className="edu-text-sm edu-font-semibold edu-text-ink">Loại câu hỏi:</span>
+                  <div className="edu-flex edu-gap-2">
                     <button onClick={() => update(idx, { inputMode: "choice", correctAnswer: null })}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border ${!isInputMode ? "bg-ink text-paper border-ink" : "border-ink/15 text-ink/60 hover:border-ink/35"}`}>
-                      <ClipboardList className="w-3.5 h-3.5" /> Trắc nghiệm
+                      className={`edu-inline-flex edu-items-center edu-gap-1-5 edu-px-3 edu-py-1-5 edu-rounded-lg edu-text-xs edu-font-semibold edu-transition edu-border ${!isInputMode ? "edu-bg-ink edu-text-paper edu-border-ink" : "edu-border-ink-15 edu-text-ink-60 edu-hover-border-ink-35"}`}>
+                      <ClipboardList className="edu-w-3-5 edu-h-3-5" /> Trắc nghiệm
                     </button>
                     <button onClick={() => update(idx, { inputMode: "input", correctAnswer: "", options: [] })}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border ${isInputMode ? "bg-teal text-white border-teal" : "border-ink/15 text-ink/60 hover:border-ink/35"}`}>
-                      <SquarePen className="w-3.5 h-3.5" /> Nhập đáp án
+                      className={`edu-inline-flex edu-items-center edu-gap-1-5 edu-px-3 edu-py-1-5 edu-rounded-lg edu-text-xs edu-font-semibold edu-transition edu-border ${isInputMode ? "edu-bg-teal edu-text-white edu-border-teal" : "edu-border-ink-15 edu-text-ink-60 edu-hover-border-ink-35"}`}>
+                      <SquarePen className="edu-w-3-5 edu-h-3-5" /> Nhập đáp án
                     </button>
                   </div>
                 </div>
@@ -598,20 +598,20 @@ function StepQuestions({ questions, setQuestions, form, showToast }) {
 
                 {!isInputMode ? (
                   <div>
-                    <span className="block text-sm font-semibold text-ink mb-2">Phương án trả lời (chọn ô tròn cho đáp án đúng)</span>
-                    <div className="space-y-2">
+                    <span className="edu-block edu-text-sm edu-font-semibold edu-text-ink edu-mb-2">Phương án trả lời (chọn ô tròn cho đáp án đúng)</span>
+                    <div className="edu-space-y-2">
                       {q.options.map(o => (
-                        <div key={o.id} className="flex items-center gap-2">
+                        <div key={o.id} className="edu-flex edu-items-center edu-gap-2">
                           <button onClick={() => update(idx, { correctAnswer: o.id })}
-                            className={`w-6 h-6 rounded-full border-2 flex-shrink-0 flex items-center justify-center transition ${q.correctAnswer === o.id ? "bg-teal border-teal text-white" : "border-ink/25"}`}>
-                            {q.correctAnswer === o.id && <Check className="w-3.5 h-3.5" />}
+                            className={`edu-w-6 edu-h-6 edu-rounded-full edu-border-2 edu-flex-shrink-0 edu-flex edu-items-center edu-justify-center edu-transition ${q.correctAnswer === o.id ? "edu-bg-teal edu-border-teal edu-text-white" : "edu-border-ink-25"}`}>
+                            {q.correctAnswer === o.id && <Check className="edu-w-3-5 edu-h-3-5" />}
                           </button>
                           <input className={inputCls} value={o.content} onChange={e => updateOption(idx, o.id, e.target.value)} placeholder="Nội dung đáp án" />
-                          {q.options.length > 2 && <button onClick={() => removeOption(idx, o.id)} title="Xóa đáp án" className="text-[#B7A987] hover:text-ticket px-1"><X className="w-4 h-4" /></button>}
+                          {q.options.length > 2 && <button onClick={() => removeOption(idx, o.id)} title="Xóa đáp án" className="edu-text-b7a987 edu-hover-text-ticket edu-px-1"><X className="edu-w-4 edu-h-4" /></button>}
                         </div>
                       ))}
                     </div>
-                    {q.options.length < 4 && <button onClick={() => addOption(idx)} className="text-sm text-ticket font-semibold mt-2 hover:underline">+ Thêm đáp án</button>}
+                    {q.options.length < 4 && <button onClick={() => addOption(idx)} className="edu-text-sm edu-text-ticket edu-font-semibold edu-mt-2-2c9310 edu-hover-underline">+ Thêm đáp án</button>}
                   </div>
                 ) : (
                   <Field label="Đáp án đúng (học sinh sẽ nhập nội dung này)">
@@ -619,7 +619,7 @@ function StepQuestions({ questions, setQuestions, form, showToast }) {
                   </Field>
                 )}
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="edu-grid edu-grid-cols-2 edu-gap-4">
                   <Field label="Thời gian trả lời (giây)">
                     <input type="number" min={5} max={120} className={inputCls} value={q.timeLimit} onChange={e => update(idx, { timeLimit: Number(e.target.value) || 5 })} />
                   </Field>
@@ -627,12 +627,12 @@ function StepQuestions({ questions, setQuestions, form, showToast }) {
                     <input type="number" min={10} step={10} className={inputCls} value={q.points} onChange={e => update(idx, { points: Number(e.target.value) || 10 })} />
                   </Field>
                 </div>
-                <div className="flex items-center justify-between pt-1">
-                  <div className="flex gap-2">
+                <div className="edu-flex edu-items-center edu-justify-between edu-pt-1">
+                  <div className="edu-flex edu-gap-2">
                     <IconButton title="Di chuyển lên" onClick={() => move(idx, -1)}><ArrowUp /></IconButton>
                     <IconButton title="Di chuyển xuống" onClick={() => move(idx, 1)}><ArrowDown /></IconButton>
                   </div>
-                  {questions.length > 1 && <button onClick={() => removeQuestion(idx)} className="text-sm text-ticket font-semibold hover:underline">Xóa câu hỏi</button>}
+                  {questions.length > 1 && <button onClick={() => removeQuestion(idx)} className="edu-text-sm edu-text-ticket edu-font-semibold edu-hover-underline">Xóa câu hỏi</button>}
                 </div>
               </div>
             )}
@@ -745,21 +745,21 @@ function QuestionPickerModal({ onClose, onPick }) {
 
   return (
     <Modal wide open onClose={onClose}>
-      <div className="p-5 sm:p-6 space-y-4">
-        <h2 className="font-display text-lg text-ink">Chọn câu hỏi có sẵn</h2>
+      <div className="edu-p-5 edu-sm-p-6 edu-space-y-4">
+        <h2 className="edu-font-display edu-text-lg edu-text-ink">Chọn câu hỏi có sẵn</h2>
 
-        <div className="flex flex-wrap gap-3">
+        <div className="edu-flex edu-flex-wrap edu-gap-3">
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Tìm nội dung câu hỏi..."
-            className="flex-1 min-w-[180px] px-3 py-2 rounded-lg border border-ink/10 bg-white text-sm"
+            className="edu-flex-1 edu-min-w-180px edu-px-3 edu-py-2 edu-rounded-lg edu-border edu-border-ink-10 edu-bg-white edu-text-sm"
           />
           <select
             value={filterGame}
             onChange={(e) => setFilterGame(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-ink/10 bg-white text-sm"
+            className="edu-px-3 edu-py-2 edu-rounded-lg edu-border edu-border-ink-10 edu-bg-white edu-text-sm"
           >
             <option value="">-- Tất cả game --</option>
             {games?.map(g => (
@@ -768,48 +768,48 @@ function QuestionPickerModal({ onClose, onPick }) {
           </select>
         </div>
 
-        <div className="flex items-center justify-between text-xs text-[#8A7C63]">
-          <label className="flex items-center gap-2 cursor-pointer">
+        <div className="edu-flex edu-items-center edu-justify-between edu-text-xs edu-text-8a7c63">
+          <label className="edu-flex edu-items-center edu-gap-2 edu-cursor-pointer">
             <input
               type="checkbox"
               checked={filtered.length > 0 && selected.size === filtered.length}
               onChange={toggleAll}
-              className="accent-teal"
+              className="edu-accent-teal"
             />
             Chọn tất cả ({filtered.length})
           </label>
           <span>Đã chọn: {selected.size}</span>
         </div>
 
-        {error && <p className="text-ticket text-sm">{error}</p>}
+        {error && <p className="edu-text-ticket edu-text-sm">{error}</p>}
 
         {!allQuestions ? (
           <Loader label="Đang tải câu hỏi..." />
         ) : filtered.length === 0 ? (
-          <div className="py-8 text-center text-sm text-[#8A7C63]">Không có câu hỏi nào phù hợp.</div>
+          <div className="edu-py-8 edu-text-center edu-text-sm edu-text-8a7c63">Không có câu hỏi nào phù hợp.</div>
         ) : (
-          <div className="max-h-[50vh] overflow-y-auto space-y-2 pr-1">
+          <div className="edu-max-h-50vh edu-overflow-y-auto edu-space-y-2 edu-pr-1">
             {filtered.map(q => (
               <label
                 key={q.id}
-                className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition
-                  ${selected.has(q.id) ? "border-teal bg-teal/5" : "border-ink/10 hover:border-ink/20"}`}
+                className={`edu-flex edu-items-start edu-gap-3 edu-p-3 edu-rounded-xl edu-border edu-cursor-pointer edu-transition
+                  ${selected.has(q.id) ? "edu-border-teal edu-bg-teal-5" : "edu-border-ink-10 edu-hover-border-ink-20"}`}
               >
                 <input
                   type="checkbox"
                   checked={selected.has(q.id)}
                   onChange={() => toggle(q.id)}
-                  className="mt-0.5 accent-teal shrink-0"
+                  className="edu-mt-0-5-f8e47d edu-accent-teal edu-shrink-0"
                 />
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm text-ink line-clamp-2">{q.content}</p>
-                  <div className="flex items-center gap-2 mt-1 text-[10px] text-[#8A7C63]">
-                    <span className="inline-block px-1.5 py-0.5 rounded bg-teal/10 text-teal font-medium max-w-[100px] truncate">
+                <div className="edu-flex-1 edu-min-w-0-179d12">
+                  <p className="edu-text-sm edu-text-ink edu-line-clamp-2">{q.content}</p>
+                  <div className="edu-flex edu-items-center edu-gap-2 edu-mt-1-cc2c9a edu-text-10px edu-text-8a7c63">
+                    <span className="edu-inline-block edu-px-1-5 edu-py-0-5 edu-rounded edu-bg-teal-10 edu-text-teal edu-font-medium edu-max-w-100px edu-truncate">
                       {gameMap[q.gameId] || "—"}
                     </span>
                     <span>{q.options?.length || 0} đáp án</span>
-                    <span className="inline-flex items-center gap-0.5"><Timer className="w-3 h-3" /> {q.timeLimit}s</span>
-                    <span className="inline-flex items-center gap-0.5"><Star className="w-3 h-3" /> {q.points}</span>
+                    <span className="edu-inline-flex edu-items-center edu-gap-0-5"><Timer className="edu-w-3 edu-h-3" /> {q.timeLimit}s</span>
+                    <span className="edu-inline-flex edu-items-center edu-gap-0-5"><Star className="edu-w-3 edu-h-3" /> {q.points}</span>
                   </div>
                 </div>
               </label>
@@ -817,7 +817,7 @@ function QuestionPickerModal({ onClose, onPick }) {
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-2 pt-3 border-t border-ink/5">
+        <div className="edu-flex edu-items-center edu-justify-end edu-gap-2 edu-pt-3 edu-border-t edu-border-ink-5">
           <GhostButton onClick={onClose}>Hủy</GhostButton>
           <PrimaryButton onClick={handleConfirm} disabled={selected.size === 0}>
             Thêm {selected.size > 0 ? `(${selected.size})` : ""} câu hỏi
@@ -831,14 +831,14 @@ function QuestionPickerModal({ onClose, onPick }) {
 function StepCustomize({ form, setForm }) {
   return (
     <div>
-      <h2 className="font-display text-xl text-ink mb-1">Tùy chỉnh giao diện</h2>
-      <p className="text-sm text-[#8A7C63] mb-6">Chọn tông màu vé sẽ hiển thị cho học sinh khi chơi.</p>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <h2 className="edu-font-display edu-text-xl edu-text-ink edu-mb-1">Tùy chỉnh giao diện</h2>
+      <p className="edu-text-sm edu-text-8a7c63 edu-mb-6">Chọn tông màu vé sẽ hiển thị cho học sinh khi chơi.</p>
+      <div className="edu-grid edu-grid-cols-2 edu-sm-grid-cols-4 edu-gap-4">
         {THEMES.map(t => (
           <button key={t.id} onClick={() => setForm(f => ({ ...f, theme: t.id }))}
-            className={`p-4 rounded-2xl border-2 flex flex-col items-center gap-3 transition ${form.theme === t.id ? "border-ink" : "border-ink/10 hover:border-ink/25"}`}>
-            <div className="w-12 h-12 rounded-full stamp-token" style={{ "--ring": t.color, background: t.color + "22" }}></div>
-            <span className="text-sm font-body">{t.label}</span>
+            className={`edu-p-4 edu-rounded-2xl edu-border-2 edu-flex edu-flex-col edu-items-center edu-gap-3 edu-transition ${form.theme === t.id ? "edu-border-ink" : "edu-border-ink-10 edu-hover-border-ink-25"}`}>
+            <div className="edu-w-12 edu-h-12 edu-rounded-full stamp-token" style={{ "--ring": t.color, background: t.color + "22" }}></div>
+            <span className="edu-text-sm edu-font-body">{t.label}</span>
           </button>
         ))}
       </div>
@@ -860,59 +860,59 @@ function StepPreview({ form, questions, templates, isPlayToWin, configKey, confi
 
   return (
     <div>
-      <h2 className="font-display text-xl text-ink mb-6">Xem trước</h2>
-      <div className="rounded-3xl p-6 sm:p-8" style={{ background: `${themeColor}14` }}>
-        <div className="flex items-center gap-4 mb-6">
+      <h2 className="edu-font-display edu-text-xl edu-text-ink edu-mb-6">Xem trước</h2>
+      <div className="edu-rounded-3xl edu-p-6 edu-sm-p-8" style={{ background: `${themeColor}14` }}>
+        <div className="edu-flex edu-items-center edu-gap-4 edu-mb-6">
           <TemplateThumb thumbnail={tpl?.thumbnail} name={tpl?.name || form.name} ring={themeColor} size={56} />
           <div>
-            <h3 className="font-display text-2xl text-ink">{form.name || "Tên trò chơi"}</h3>
-            <p className="text-sm text-[#8A7C63]">{form.subject} · {form.topic || "Chủ đề"}</p>
+            <h3 className="edu-font-display edu-text-2xl edu-text-ink">{form.name || "Tên trò chơi"}</h3>
+            <p className="edu-text-sm edu-text-8a7c63">{form.subject} · {form.topic || "Chủ đề"}</p>
           </div>
         </div>
-        <p className="text-sm text-[#8A7C63] mb-4">{form.description || "Chưa có mô tả."}</p>
-        <div className="mb-6">
-          <span className={`inline-block px-3 py-1 rounded-full text-xs font-mono ${form.status === "published" ? "bg-teal/15 text-teal" : "bg-ink/10 text-ink/60"}`}>
-            {form.status === "published" ? <span className="inline-flex items-center gap-1"><Check className="w-3 h-3" /> Xuất bản</span> : "Nháp"}
+        <p className="edu-text-sm edu-text-8a7c63 edu-mb-4">{form.description || "Chưa có mô tả."}</p>
+        <div className="edu-mb-6">
+          <span className={`edu-inline-block edu-px-3 edu-py-1 edu-rounded-full edu-text-xs edu-font-mono ${form.status === "published" ? "edu-bg-teal-15 edu-text-teal" : "edu-bg-ink-10 edu-text-ink-60"}`}>
+            {form.status === "published" ? <span className="edu-inline-flex edu-items-center edu-gap-1"><Check className="edu-w-3 edu-h-3" /> Xuất bản</span> : "Nháp"}
           </span>
         </div>
 
         {hasHtml && (
-          <div className="mb-6">
-            <span className="text-xs font-mono text-[#8A7C63] uppercase mb-2 block">
+          <div className="edu-mb-6">
+            <span className="edu-text-xs edu-font-mono edu-text-8a7c63 edu-uppercase edu-mb-2 edu-block">
               HTML Preview{configDef ? ` — đã nạp cấu hình “${configDef.name}”` : ""}
             </span>
-            <div className="rounded-2xl overflow-hidden border-2 border-ink/10" style={{ height: 420 }}>
-              <iframe srcDoc={previewHtml} className="w-full h-full border-0" title="HTML Preview" sandbox="allow-scripts" />
+            <div className="edu-rounded-2xl edu-overflow-hidden edu-border-2 edu-border-ink-10" style={{ height: 420 }}>
+              <iframe srcDoc={previewHtml} className="edu-w-full edu-h-full edu-border-0" title="HTML Preview" sandbox="allow-scripts" />
             </div>
           </div>
         )}
 
         {!hasHtml && (
-          <div className="mb-6 p-4 rounded-2xl bg-ink/5 text-sm text-[#8A7C63]">
+          <div className="edu-mb-6 edu-p-4 edu-rounded-2xl edu-bg-ink-5 edu-text-sm edu-text-8a7c63">
             Mẫu này chưa có HTML. Hãy cập nhật HTML trong trang quản lý mẫu trò chơi.
           </div>
         )}
 
-        <div className="mb-6">
-          <span className="text-xs font-mono text-[#8A7C63] uppercase mb-3 block">Cấu hình game</span>
+        <div className="edu-mb-6">
+          <span className="edu-text-xs edu-font-mono edu-text-8a7c63 edu-uppercase edu-mb-3 edu-block">Cấu hình game</span>
           {configDef ? (
-            <div className="p-4 rounded-2xl border border-ink/10 bg-ink/[0.03]">
-              <div className="flex items-center gap-2 mb-2">
-                <span className="text-xl leading-none">{configDef.icon}</span>
-                <span className="font-display text-sm text-ink">{configDef.name}</span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-ink/10 text-ink/60">{configDef.key}</span>
+            <div className="edu-p-4 edu-rounded-2xl edu-border edu-border-ink-10 edu-bg-ink-0-03">
+              <div className="edu-flex edu-items-center edu-gap-2 edu-mb-2">
+                <span className="edu-text-xl edu-leading-none">{configDef.icon}</span>
+                <span className="edu-font-display edu-text-sm edu-text-ink">{configDef.name}</span>
+                <span className="edu-text-10px edu-font-mono edu-px-1-5 edu-py-0-5 edu-rounded edu-bg-ink-10 edu-text-ink-60">{configDef.key}</span>
               </div>
-              <p className="text-xs text-[#8A7C63]">
+              <p className="edu-text-xs edu-text-8a7c63">
                 Lưu riêng cho game này: {(configDef.settings || []).length} luật chơi, {(configDef.lists || []).length} danh sách dữ liệu.
               </p>
-              <p className={`text-xs mt-1 inline-flex items-center gap-1 ${configErrorCount ? "text-ticket" : "text-teal"}`}>
+              <p className={`edu-text-xs edu-mt-1-cc2c9a edu-inline-flex edu-items-center edu-gap-1 ${configErrorCount ? "edu-text-ticket" : "edu-text-teal"}`}>
                 {configErrorCount
-                  ? <><AlertTriangle className="w-3.5 h-3.5" /> Còn {configErrorCount} mục chưa hợp lệ — xem trang “Cấu hình game”</>
-                  : <><Check className="w-3.5 h-3.5" /> Dữ liệu hợp lệ</>}
+                  ? <><AlertTriangle className="edu-w-3-5 edu-h-3-5" /> Còn {configErrorCount} mục chưa hợp lệ — xem trang “Cấu hình game”</>
+                  : <><Check className="edu-w-3-5 edu-h-3-5" /> Dữ liệu hợp lệ</>}
               </p>
             </div>
           ) : (
-            <div className="p-4 rounded-2xl bg-ink/5 text-sm text-[#8A7C63]">
+            <div className="edu-p-4 edu-rounded-2xl edu-bg-ink-5 edu-text-sm edu-text-8a7c63">
               Game chạy theo mặc định nằm trong file HTML (không có chuỗi JSON riêng).
             </div>
           )}
@@ -920,18 +920,18 @@ function StepPreview({ form, questions, templates, isPlayToWin, configKey, confi
 
         {!isPlayToWin && questions.length > 0 && (
           <div>
-            <span className="text-xs font-mono text-[#8A7C63] uppercase mb-3 block">Danh sách câu hỏi ({questions.length})</span>
-            <div className="space-y-2">
+            <span className="edu-text-xs edu-font-mono edu-text-8a7c63 edu-uppercase edu-mb-3 edu-block">Danh sách câu hỏi ({questions.length})</span>
+            <div className="edu-space-y-2">
               {questions.map((q, idx) => (
-                <div key={q.id || idx} className="note-card p-4">
-                  <div className="flex justify-between items-start mb-2">
-                    <span className="w-6 h-6 rounded-full bg-ink text-paper text-xs flex items-center justify-center font-mono flex-shrink-0">{idx + 1}</span>
-                    <span className="inline-flex items-center gap-0.5 text-xs font-mono text-[#8A7C63]"><Timer className="w-3 h-3" /> {q.timeLimit}s · <Star className="w-3 h-3" /> {q.points}</span>
+                <div key={q.id || idx} className="note-card edu-p-4">
+                  <div className="edu-flex edu-justify-between edu-items-start edu-mb-2">
+                    <span className="edu-w-6 edu-h-6 edu-rounded-full edu-bg-ink edu-text-paper edu-text-xs edu-flex edu-items-center edu-justify-center edu-font-mono edu-flex-shrink-0">{idx + 1}</span>
+                    <span className="edu-inline-flex edu-items-center edu-gap-0-5 edu-text-xs edu-font-mono edu-text-8a7c63"><Timer className="edu-w-3 edu-h-3" /> {q.timeLimit}s · <Star className="edu-w-3 edu-h-3" /> {q.points}</span>
                   </div>
-                  <p className="font-body text-sm text-ink mb-2">{q.content || "—"}</p>
-                  <div className="grid grid-cols-2 gap-2">
+                  <p className="edu-font-body edu-text-sm edu-text-ink edu-mb-2">{q.content || "—"}</p>
+                  <div className="edu-grid edu-grid-cols-2 edu-gap-2">
                     {q.options.map((o, i) => (
-                      <div key={o.id} className="text-xs px-3 py-1.5 rounded-lg border" style={{ borderColor: o.id === q.correctAnswer ? "#1B998B" : "#E7D9BE", background: o.id === q.correctAnswer ? "#1B998B15" : "transparent" }}>
+                      <div key={o.id} className="edu-text-xs edu-px-3 edu-py-1-5 edu-rounded-lg edu-border" style={{ borderColor: o.id === q.correctAnswer ? "#1B998B" : "#E7D9BE", background: o.id === q.correctAnswer ? "#1B998B15" : "transparent" }}>
                         {String.fromCharCode(65 + i)}. {o.content || "—"}
                       </div>
                     ))}
@@ -943,7 +943,7 @@ function StepPreview({ form, questions, templates, isPlayToWin, configKey, confi
         )}
 
         {!isPlayToWin && questions.length === 0 && (
-          <div className="p-4 rounded-2xl bg-ink/5 text-sm text-[#8A7C63]">
+          <div className="edu-p-4 edu-rounded-2xl edu-bg-ink-5 edu-text-sm edu-text-8a7c63">
             Chưa có câu hỏi nào. Hãy quay lại bước "Câu hỏi" để thêm.
           </div>
         )}

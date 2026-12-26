@@ -54,51 +54,51 @@ export function TableTools({ block, onOp, onSaveTemplate, searchQuery, onSearchC
         Bảng đang chọn · {rowCount} hàng × {headers.length} cột
       </span>
       <ToolButton title="Thêm một hàng trống vào cuối bảng" onClick={() => onOp({ kind: "addRow" })}>
-        <Rows3 className="w-4 h-4" /> <span>Thêm hàng</span>
+        <Rows3 className="edu-w-4 edu-h-4" /> <span>Thêm hàng</span>
       </ToolButton>
       <ToolButton title="Xoá hàng cuối của bảng" disabled={rowCount <= 1}
         onClick={() => onOp({ kind: "removeRow" })}>
-        <Trash2 className="w-4 h-4" /> <span>Xoá hàng cuối</span>
+        <Trash2 className="edu-w-4 edu-h-4" /> <span>Xoá hàng cuối</span>
       </ToolButton>
       <ToolButton title="Thêm một cột trống vào cuối bảng" onClick={() => onOp({ kind: "addCol" })}>
-        <Columns3 className="w-4 h-4" /> <span>Thêm cột</span>
+        <Columns3 className="edu-w-4 edu-h-4" /> <span>Thêm cột</span>
       </ToolButton>
       <ToolButton title="Xoá cột cuối của bảng" disabled={headers.length <= 1}
         onClick={() => onOp({ kind: "removeCol" })}>
-        <Trash2 className="w-4 h-4" /> <span>Xoá cột cuối</span>
+        <Trash2 className="edu-w-4 edu-h-4" /> <span>Xoá cột cuối</span>
       </ToolButton>
       <span className="ds-fmt-sep" aria-hidden="true" />
       {colSelect(sortCol, setSortCol, "Cột dùng để sắp xếp")}
       <ToolButton title="Sắp xếp tăng dần theo cột đã chọn (hàng tiêu đề giữ nguyên)"
         onClick={() => onOp({ kind: "sort", col: sortCol, dir: "asc" })}>
-        <ArrowUpNarrowWide className="w-4 h-4" /> <span>Tăng</span>
+        <ArrowUpNarrowWide className="edu-w-4 edu-h-4" /> <span>Tăng</span>
       </ToolButton>
       <ToolButton title="Sắp xếp giảm dần theo cột đã chọn (hàng tiêu đề giữ nguyên)"
         onClick={() => onOp({ kind: "sort", col: sortCol, dir: "desc" })}>
-        <ArrowDownWideNarrow className="w-4 h-4" /> <span>Giảm</span>
+        <ArrowDownWideNarrow className="edu-w-4 edu-h-4" /> <span>Giảm</span>
       </ToolButton>
       <ToolButton title="Thêm cột STT đánh số 1, 2, 3… (bảng đã có cột STT thì đánh số lại)"
         onClick={() => onOp({ kind: "stt" })}>
-        <ListOrdered className="w-4 h-4" /> <span>Cột STT</span>
+        <ListOrdered className="edu-w-4 edu-h-4" /> <span>Cột STT</span>
       </ToolButton>
       <span className="ds-fmt-sep" aria-hidden="true" />
       {colSelect(statsCol, setStatsCol, "Cột số dùng để tính tổng/trung bình")}
       <ToolButton title={stats ? "Thêm hàng Tổng cho cột số đã chọn" : "Cột đã chọn chưa có ô số nào để tính tổng"}
         disabled={!stats} onClick={() => onOp({ kind: "statsRow", col: statsCol, statKind: "sum" })}>
-        <Sigma className="w-4 h-4" /> <span>Tổng</span>
+        <Sigma className="edu-w-4 edu-h-4" /> <span>Tổng</span>
       </ToolButton>
       <ToolButton title={stats ? "Thêm hàng Trung bình cho cột số đã chọn" : "Cột đã chọn chưa có ô số nào để tính trung bình"}
         disabled={!stats} onClick={() => onOp({ kind: "statsRow", col: statsCol, statKind: "avg" })}>
-        <Sigma className="w-4 h-4" /> <span>Trung bình</span>
+        <Sigma className="edu-w-4 edu-h-4" /> <span>Trung bình</span>
       </ToolButton>
       <span className="ds-fmt-sep" aria-hidden="true" />
       <label className="docstudio-tabletools-search" title="Tìm trong bảng — các hàng khớp sẽ được tô sáng ở bản xem trước, dữ liệu không đổi">
-        <Search className="w-3.5 h-3.5" />
+        <Search className="edu-w-3-5 edu-h-3-5" />
         <input value={searchQuery} onChange={(e) => onSearchChange(e.target.value)}
           placeholder="Tìm trong bảng…" aria-label="Tìm trong bảng" />
         {searchQuery && (
           <button type="button" onClick={() => onSearchChange("")} title="Xoá tìm kiếm" aria-label="Xoá tìm kiếm">
-            <X className="w-3.5 h-3.5" />
+            <X className="edu-w-3-5 edu-h-3-5" />
           </button>
         )}
       </label>
@@ -109,10 +109,10 @@ export function TableTools({ block, onOp, onSaveTemplate, searchQuery, onSearchC
       )}
       <ToolButton title="Nhân bản bảng này thành một bảng giống hệt ngay bên dưới"
         onClick={() => onOp({ kind: "duplicate" })}>
-        <Copy className="w-4 h-4" /> <span>Nhân bản</span>
+        <Copy className="edu-w-4 edu-h-4" /> <span>Nhân bản</span>
       </ToolButton>
       <ToolButton title="Chia đều bề rộng cho mọi cột" onClick={() => onOp({ kind: "equalize" })}>
-        <Scale className="w-4 h-4" /> <span>Chia đều cột</span>
+        <Scale className="edu-w-4 edu-h-4" /> <span>Chia đều cột</span>
       </ToolButton>
       {tplOpen ? (
         <span className="docstudio-tabletools-tpl">
@@ -120,13 +120,13 @@ export function TableTools({ block, onOp, onSaveTemplate, searchQuery, onSearchC
             placeholder="Tên mẫu bảng…" aria-label="Tên mẫu bảng" autoFocus />
           <ToolButton title="Lưu bảng này làm mẫu cá nhân (chèn lại từ tab Thành phần)"
             onClick={() => { onSaveTemplate(tplName); setTplOpen(false); setTplName(""); }}>
-            <Save className="w-4 h-4" /> <span>Lưu mẫu</span>
+            <Save className="edu-w-4 edu-h-4" /> <span>Lưu mẫu</span>
           </ToolButton>
         </span>
       ) : (
         <ToolButton title="Lưu bảng này làm mẫu cá nhân để chèn lại từ tab Thành phần"
           onClick={() => setTplOpen(true)}>
-          <Save className="w-4 h-4" /> <span>Lưu mẫu bảng</span>
+          <Save className="edu-w-4 edu-h-4" /> <span>Lưu mẫu bảng</span>
         </ToolButton>
       )}
     </div>
@@ -143,13 +143,13 @@ export function TableToolsDisabled() {
     <div className="docstudio-tabletools is-disabled" aria-label="Công cụ bảng">
       <span className="docstudio-tabletools-title">Bảng trong tài liệu</span>
       <ToolButton title="Dùng ở chế độ Normal" disabled>
-        <ArrowUpNarrowWide className="w-4 h-4" /> <span>Sắp xếp</span>
+        <ArrowUpNarrowWide className="edu-w-4 edu-h-4" /> <span>Sắp xếp</span>
       </ToolButton>
       <ToolButton title="Dùng ở chế độ Normal" disabled>
-        <Sigma className="w-4 h-4" /> <span>Tổng / Trung bình</span>
+        <Sigma className="edu-w-4 edu-h-4" /> <span>Tổng / Trung bình</span>
       </ToolButton>
       <ToolButton title="Dùng ở chế độ Normal" disabled>
-        <ListOrdered className="w-4 h-4" /> <span>Cột STT</span>
+        <ListOrdered className="edu-w-4 edu-h-4" /> <span>Cột STT</span>
       </ToolButton>
       <span className="docstudio-tabletools-count">
         Thống kê, sắp xếp và các thao tác bảng dùng ở chế độ Normal — ở HTML/CSS, chèn bảng HTML vẫn hoạt động bình thường.
@@ -174,7 +174,7 @@ export function TableTemplateList({ templates, onInsert, onRemove }) {
       <div className="docstudio-mytpl-list">
         {templates.map((tpl) => (
           <div key={tpl.id} className="docstudio-mytpl-item">
-            <span className="min-w-0">
+            <span className="edu-min-w-0-179d12">
               <b>{tpl.name}</b>
               <small>{tpl.rows.length} hàng × {Math.max(0, ...tpl.rows.map((r) => r.length))} cột</small>
             </span>

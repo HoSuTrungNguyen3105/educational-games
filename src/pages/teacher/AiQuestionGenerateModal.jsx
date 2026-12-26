@@ -33,7 +33,7 @@ export default function AiQuestionGenerateModal({ gameId, gameName = '', gameSub
     <AiGenerateQuestionsModal
       description={(
         <>
-          AI sinh câu hỏi trắc nghiệm cho game <strong className="text-ink">{gameName}</strong>.
+          AI sinh câu hỏi trắc nghiệm cho game <strong className="edu-text-ink">{gameName}</strong>.
           Bạn duyệt từng câu rồi mới thêm vào game — AI không tự thêm hay sửa câu hỏi sẵn có.
         </>
       )}

@@ -9,12 +9,12 @@ export function TemplateThumb({ thumbnail, name = "", ring = "#F4B942", size = 5
 
   if (thumbnail) {
     return (
-      <div className={`stamp-token overflow-hidden ${className}`} style={style}>
+      <div className={`stamp-token edu-overflow-hidden ${className}`} style={style}>
         <img
           src={thumbnail}
           alt={imgAlt ?? (name || "Ảnh đại diện")}
           loading="lazy"
-          className="w-full h-full object-cover rounded-full"
+          className="edu-w-full edu-h-full edu-object-cover edu-rounded-full"
         />
       </div>
     );

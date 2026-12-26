@@ -34,7 +34,7 @@ const scopeLabel = (task) => TASK_SCOPES.find((s) => s.value === task.scope)?.la
 const emptyForm = { code: "", name: "", description: "", type: "GAME_PLAYED", target: 1, rewardCoin: 10, rewardXp: 0, scope: "DAILY", gameId: null, isActive: true, sortOrder: 0 };
 
 export default function DailyTaskManagement({ showToast }) {
-  const cellCls = "py-2.5 px-3 text-sm font-mono text-ink";
+  const cellCls = "edu-py-2-5 edu-px-3 edu-text-sm edu-font-mono edu-text-ink";
 
   return (
     <CrudManagementPage
@@ -48,7 +48,7 @@ export default function DailyTaskManagement({ showToast }) {
       hideCreateInTable
       actions="text"
       actionsHeader="Thao tác"
-      rowClassName="border-t border-ink/5 hover:bg-ink/[0.02] transition"
+      rowClassName="edu-border-t edu-border-ink-5 edu-hover-bg-ink-0-02 edu-transition"
       emptyForm={emptyForm}
       headerActions={({ openCreate }) => (
         <PrimaryButton onClick={openCreate}>+ Tạo nhiệm vụ</PrimaryButton>
@@ -67,20 +67,20 @@ export default function DailyTaskManagement({ showToast }) {
             { label: "Nhiệm vụ", value: stats?.totalTasks ?? (error ? "—" : "..."), icon: <ClipboardList /> },
           ]} />
           {(stats?.rewardWarnings || []).length > 0 && (
-            <div className="p-4 rounded-xl bg-red-50 border border-red-200 flex items-start gap-3">
-              <TriangleAlert className="w-6 h-6 text-red-500 shrink-0" />
-              <div className="text-sm font-semibold text-red-800">
+            <div className="edu-p-4 edu-rounded-xl edu-bg-red-50 edu-border edu-border-red-200 edu-flex edu-items-start edu-gap-3">
+              <TriangleAlert className="edu-w-6 edu-h-6 edu-text-red-500 edu-shrink-0" />
+              <div className="edu-text-sm edu-font-semibold edu-text-red-800">
                 <p>Có cấu hình thưởng bất thường vượt trần an toàn. Hệ thống không tự xoá/sửa dữ liệu cũ; học sinh chưa nhận được thưởng của nhiệm vụ này cho tới khi admin chỉnh lại.</p>
-                <ul className="mt-1 list-disc pl-5 font-normal">
+                <ul className="edu-mt-1-cc2c9a edu-list-disc edu-pl-5 edu-font-normal">
                   {stats.rewardWarnings.slice(0, 8).map((w, i) => <li key={`${w.taskId}-${i}`}>{w.name || w.code}: {w.message}</li>)}
                 </ul>
               </div>
             </div>
           )}
           {stats && !error && (stats.totalTasks ?? 0) === 0 && (
-            <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-3">
-              <TriangleAlert className="w-6 h-6 text-amber-500 shrink-0" />
-              <p className="font-body font-semibold text-amber-800">Chưa có nhiệm vụ nào trong hệ thống — bấm “+ Tạo nhiệm vụ” để tạo nhiệm vụ đầu tiên.</p>
+            <div className="edu-p-4 edu-rounded-xl edu-bg-amber-50 edu-border edu-border-amber-200 edu-flex edu-items-start edu-gap-3">
+              <TriangleAlert className="edu-w-6 edu-h-6 edu-text-amber-500 edu-shrink-0" />
+              <p className="edu-font-body edu-font-semibold edu-text-amber-800">Chưa có nhiệm vụ nào trong hệ thống — bấm “+ Tạo nhiệm vụ” để tạo nhiệm vụ đầu tiên.</p>
             </div>
           )}
         </>
@@ -142,13 +142,13 @@ export default function DailyTaskManagement({ showToast }) {
       columns={[
         {
           header: "Nhiệm vụ",
-          className: "py-2.5 px-3 text-sm font-body text-ink",
+          className: "edu-py-2-5 edu-px-3 edu-text-sm edu-font-body edu-text-ink",
           cell: (task) => (
-            <div className="flex items-center gap-2">
-              <TaskIcon code={task.code} type={task.type} className="w-5 h-5 shrink-0 text-ink/55" />
+            <div className="edu-flex edu-items-center edu-gap-2">
+              <TaskIcon code={task.code} type={task.type} className="edu-w-5 edu-h-5 edu-shrink-0 edu-text-ink-55" />
               <div>
-                <p className="font-semibold">{task.name}</p>
-                <p className="text-[10px] text-[#8A7C63]">{task.description || task.code}</p>
+                <p className="edu-font-semibold">{task.name}</p>
+                <p className="edu-text-10px edu-text-8a7c63">{task.description || task.code}</p>
               </div>
             </div>
           ),
@@ -158,16 +158,16 @@ export default function DailyTaskManagement({ showToast }) {
         { header: "Mục tiêu", className: cellCls, cell: (task) => task.target },
         {
           header: "Thưởng",
-          className: "py-2.5 px-3 text-sm font-mono font-bold text-gold",
+          className: "edu-py-2-5 edu-px-3 edu-text-sm edu-font-mono edu-font-bold edu-text-gold",
           cell: (task) => (
-            <span className="inline-flex flex-wrap items-center gap-1">+{formatNumberVN(Number(task.rewardCoin || 0))} <Coins className="w-3.5 h-3.5" />{(task.rewardWarnings || []).length > 0 && <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-extrabold text-red-700">Vượt trần</span>}</span>
+            <span className="edu-inline-flex edu-flex-wrap edu-items-center edu-gap-1">+{formatNumberVN(Number(task.rewardCoin || 0))} <Coins className="edu-w-3-5 edu-h-3-5" />{(task.rewardWarnings || []).length > 0 && <span className="edu-rounded-full edu-bg-red-100 edu-px-2 edu-py-0-5 edu-text-10px edu-font-extrabold edu-text-red-700">Vượt trần</span>}</span>
           ),
         },
         { header: "Hoàn thành", className: cellCls, cell: (task) => task.completedCount ?? 0 },
-        { header: "Đã nhận", className: "py-2.5 px-3 text-sm font-mono text-teal", cell: (task) => task.claimedCount ?? 0 },
+        { header: "Đã nhận", className: "edu-py-2-5 edu-px-3 edu-text-sm edu-font-mono edu-text-teal", cell: (task) => task.claimedCount ?? 0 },
       ]}
       card={{
-        media: (task) => <TaskIcon code={task.code} type={task.type} className="w-8 h-8 shrink-0 text-ink/55" />,
+        media: (task) => <TaskIcon code={task.code} type={task.type} className="edu-w-8 edu-h-8 edu-shrink-0 edu-text-ink-55" />,
         title: (task) => task.name,
         badge: (task) => task.isActive !== false
           ? { label: "Đang hoạt động", tone: "mint" }
@@ -176,11 +176,11 @@ export default function DailyTaskManagement({ showToast }) {
         description: (task) => task.description || undefined,
         meta: (task) => `Thứ tự: ${task.sortOrder ?? 0}`,
         extra: (task, _idx, { sel }) => (
-          <div className="text-xs text-[#646970] space-y-0.5">
+          <div className="edu-text-xs edu-text-646970 edu-space-y-0-5">
             <p>{typeLabel(task)} · {scopeLabel(task)} · Mục tiêu {task.target} · +{formatNumberVN(Number(task.rewardCoin || 0))} xu{task.rewardXp ? ` · +${task.rewardXp} XP` : ""}</p>
-            {(task.rewardWarnings || []).map((w) => <p key={w} className="font-bold text-red-600">⚠ {w}</p>)}
+            {(task.rewardWarnings || []).map((w) => <p key={w} className="edu-font-bold edu-text-red-600">⚠ {w}</p>)}
             <p>Hoàn thành {task.completedCount ?? 0} · Đã nhận {task.claimedCount ?? 0}</p>
-            <div className="pt-1">
+            <div className="edu-pt-1">
               <Checkbox checked={sel.isSelected(task.id)} onChange={() => sel.toggle(task.id)} label="Chọn để xóa" />
             </div>
           </div>
@@ -188,62 +188,62 @@ export default function DailyTaskManagement({ showToast }) {
       }}
       renderForm={({ form, setField, editingId, saving, submit, closeModal }) => (
         <Modal onClose={() => !saving && closeModal()}>
-          <div className="space-y-4">
-            <h3 className="font-display text-xl text-ink">{editingId ? "Sửa nhiệm vụ" : "Tạo nhiệm vụ mới"}</h3>
-            <div className="grid grid-cols-2 gap-3">
+          <div className="edu-space-y-4">
+            <h3 className="edu-font-display edu-text-xl edu-text-ink">{editingId ? "Sửa nhiệm vụ" : "Tạo nhiệm vụ mới"}</h3>
+            <div className="edu-grid edu-grid-cols-2 edu-gap-3">
               <div>
-                <label className="text-xs font-mono text-[#8A7C63] uppercase block mb-1">Mã nhiệm vụ *</label>
+                <label className="edu-text-xs edu-font-mono edu-text-8a7c63 edu-uppercase edu-block edu-mb-1">Mã nhiệm vụ *</label>
                 <input value={form.code} onChange={(e) => setField("code", e.target.value.toUpperCase())}
                   placeholder="VD: PLAY_5" disabled={!!editingId}
-                  className="w-full px-4 py-2.5 rounded-xl border border-ink/15 bg-paper text-ink text-sm font-mono focus:outline-none focus:border-ticket disabled:opacity-50" />
+                  className="edu-w-full edu-px-4 edu-py-2-5 edu-rounded-xl edu-border edu-border-ink-15 edu-bg-paper edu-text-ink edu-text-sm edu-font-mono edu-focus-outline-none edu-focus-border-ticket edu-disabled-opacity-50" />
               </div>
               <div>
-                <label className="text-xs font-mono text-[#8A7C63] uppercase block mb-1">Tên nhiệm vụ *</label>
+                <label className="edu-text-xs edu-font-mono edu-text-8a7c63 edu-uppercase edu-block edu-mb-1">Tên nhiệm vụ *</label>
                 <input value={form.name} onChange={(e) => setField("name", e.target.value)}
                   placeholder="VD: Chơi 5 trận game"
-                  className="w-full px-4 py-2.5 rounded-xl border border-ink/15 bg-paper text-ink text-sm font-body focus:outline-none focus:border-ticket" />
+                  className="edu-w-full edu-px-4 edu-py-2-5 edu-rounded-xl edu-border edu-border-ink-15 edu-bg-paper edu-text-ink edu-text-sm edu-font-body edu-focus-outline-none edu-focus-border-ticket" />
               </div>
             </div>
             <div>
-              <label className="text-xs font-mono text-[#8A7C63] uppercase block mb-1">Mô tả</label>
+              <label className="edu-text-xs edu-font-mono edu-text-8a7c63 edu-uppercase edu-block edu-mb-1">Mô tả</label>
               <input value={form.description} onChange={(e) => setField("description", e.target.value)}
                 placeholder="Mô tả ngắn"
-                className="w-full px-4 py-2.5 rounded-xl border border-ink/15 bg-paper text-ink text-sm font-body focus:outline-none focus:border-ticket" />
+                className="edu-w-full edu-px-4 edu-py-2-5 edu-rounded-xl edu-border edu-border-ink-15 edu-bg-paper edu-text-ink edu-text-sm edu-font-body edu-focus-outline-none edu-focus-border-ticket" />
             </div>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="edu-grid edu-grid-cols-3 edu-gap-3">
               <div>
-                <label className="text-xs font-mono text-[#8A7C63] uppercase block mb-1">Loại *</label>
+                <label className="edu-text-xs edu-font-mono edu-text-8a7c63 edu-uppercase edu-block edu-mb-1">Loại *</label>
                 <select value={form.type} onChange={(e) => setField("type", e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border border-ink/15 bg-paper text-ink text-sm font-body focus:outline-none focus:border-ticket">
+                  className="edu-w-full edu-px-4 edu-py-2-5 edu-rounded-xl edu-border edu-border-ink-15 edu-bg-paper edu-text-ink edu-text-sm edu-font-body edu-focus-outline-none edu-focus-border-ticket">
                   {TASK_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
                 </select>
               </div>
               <div>
-                <label className="text-xs font-mono text-[#8A7C63] uppercase block mb-1">Phạm vi *</label>
+                <label className="edu-text-xs edu-font-mono edu-text-8a7c63 edu-uppercase edu-block edu-mb-1">Phạm vi *</label>
                 <select value={form.scope} onChange={(e) => setField("scope", e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border border-ink/15 bg-paper text-ink text-sm font-body focus:outline-none focus:border-ticket">
+                  className="edu-w-full edu-px-4 edu-py-2-5 edu-rounded-xl edu-border edu-border-ink-15 edu-bg-paper edu-text-ink edu-text-sm edu-font-body edu-focus-outline-none edu-focus-border-ticket">
                   {TASK_SCOPES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                 </select>
               </div>
               <div>
-                <label className="text-xs font-mono text-[#8A7C63] uppercase block mb-1">Mục tiêu * (tối đa 10.000)</label>
+                <label className="edu-text-xs edu-font-mono edu-text-8a7c63 edu-uppercase edu-block edu-mb-1">Mục tiêu * (tối đa 10.000)</label>
                 <input type="number" min="1" max="10000" step="1" value={form.target} onChange={(e) => setField("target", Number(e.target.value))}
-                  className="w-full px-4 py-2.5 rounded-xl border border-ink/15 bg-paper text-ink text-sm font-body focus:outline-none focus:border-ticket" />
+                  className="edu-w-full edu-px-4 edu-py-2-5 edu-rounded-xl edu-border edu-border-ink-15 edu-bg-paper edu-text-ink edu-text-sm edu-font-body edu-focus-outline-none edu-focus-border-ticket" />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="edu-grid edu-grid-cols-2 edu-gap-3">
               <div>
-                <label className="text-xs font-mono text-[#8A7C63] uppercase block mb-1">Thưởng xu (tối đa 1.000)</label>
+                <label className="edu-text-xs edu-font-mono edu-text-8a7c63 edu-uppercase edu-block edu-mb-1">Thưởng xu (tối đa 1.000)</label>
                 <input type="number" min="0" max="1000" step="1" value={form.rewardCoin} onChange={(e) => setField("rewardCoin", Number(e.target.value))}
-                  className="w-full px-4 py-2.5 rounded-xl border border-ink/15 bg-paper text-ink text-sm font-body focus:outline-none focus:border-ticket" />
+                  className="edu-w-full edu-px-4 edu-py-2-5 edu-rounded-xl edu-border edu-border-ink-15 edu-bg-paper edu-text-ink edu-text-sm edu-font-body edu-focus-outline-none edu-focus-border-ticket" />
               </div>
               <div>
-                <label className="text-xs font-mono text-[#8A7C63] uppercase block mb-1">Thưởng XP (tối đa 1.000)</label>
+                <label className="edu-text-xs edu-font-mono edu-text-8a7c63 edu-uppercase edu-block edu-mb-1">Thưởng XP (tối đa 1.000)</label>
                 <input type="number" min="0" max="1000" step="1" value={form.rewardXp} onChange={(e) => setField("rewardXp", Number(e.target.value))}
-                  className="w-full px-4 py-2.5 rounded-xl border border-ink/15 bg-paper text-ink text-sm font-body focus:outline-none focus:border-ticket" />
+                  className="edu-w-full edu-px-4 edu-py-2-5 edu-rounded-xl edu-border edu-border-ink-15 edu-bg-paper edu-text-ink edu-text-sm edu-font-body edu-focus-outline-none edu-focus-border-ticket" />
               </div>
             </div>
-            <div className="flex flex-wrap justify-end gap-3 pt-2">
+            <div className="edu-flex edu-flex-wrap edu-justify-end edu-gap-3 edu-pt-2">
               <GhostButton onClick={closeModal} disabled={saving}>Hủy</GhostButton>
               <PrimaryButton onClick={submit} disabled={saving}>{saving ? "Đang lưu..." : editingId ? "Lưu thay đổi" : "Tạo mới"}</PrimaryButton>
             </div>

@@ -10,8 +10,8 @@ import {
 } from 'lucide-react'
 import { formatDateVN } from "../../lib/formatVi.js";
 
-const labelCls = 'text-[11px] leading-tight block mb-1 font-medium text-[#8A7C63]'
-const passwordFieldCls = 'w-full rounded-xl border border-ink/15 px-3 py-2 bg-paper2 text-ink font-body text-sm focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold/50 transition'
+const labelCls = "edu-text-11px edu-leading-tight edu-block edu-mb-1 edu-font-medium edu-text-8a7c63"
+const passwordFieldCls = "edu-w-full edu-rounded-xl edu-border edu-border-ink-15 edu-px-3 edu-py-2 edu-bg-paper2 edu-text-ink edu-font-body edu-text-sm edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40 edu-focus-border-gold-50 edu-transition"
 
 function initialsOf(name) {
   const parts = String(name || '?').trim().split(/\s+/)
@@ -120,58 +120,58 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
   ]
 
   return (
-    <div className="space-y-4">
+    <div className="edu-space-y-4">
       <ManagementHeader
         title="Hồ sơ cá nhân"
         subtitle="Quản lý thông tin tài khoản và bảo mật đăng nhập của bạn."
       >
-        <GhostButton onClick={() => navigate('/dashboard')} className="!px-4 !py-2 !text-sm">
+        <GhostButton onClick={() => navigate('/dashboard')} className="edu-imp-px-4 edu-imp-py-2 edu-imp-text-sm">
           Về dashboard
         </GhostButton>
       </ManagementHeader>
 
-      <div className="grid items-start gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
+      <div className="edu-grid edu-items-start edu-gap-4 edu-lg-grid-cols-320px-minmax-0-1fr">
         {/* Cột danh tính */}
-        <aside className="space-y-4">
-          <section className="note-card p-5">
-            <div className="flex flex-col items-center text-center">
+        <aside className="edu-space-y-4">
+          <section className="note-card edu-p-5">
+            <div className="edu-flex edu-flex-col edu-items-center edu-text-center">
               <div
-                className="grid h-20 w-20 shrink-0 place-items-center rounded-full text-2xl font-semibold text-white ring-4 ring-[#f0f6fc]"
+                className="edu-grid edu-h-20 edu-w-20 edu-shrink-0 edu-place-items-center edu-rounded-full edu-text-2xl edu-font-semibold edu-text-white edu-ring-4 edu-ring-f0f6fc"
                 style={{ background: 'var(--edu-blue, #2271b1)' }}
               >
                 {initialsOf(me?.name)}
               </div>
 
-              <h2 className="mt-3 text-lg font-semibold leading-snug text-ink">
+              <h2 className="edu-mt-3 edu-text-lg edu-font-semibold edu-leading-snug edu-text-ink">
                 {me?.name || 'Quản trị viên'}
               </h2>
 
-              <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#f0f6fc] px-2.5 py-1 text-[11px] font-medium text-[#135e96]">
-                <Shield className="h-3 w-3" />
+              <span className="edu-mt-1-5 edu-inline-flex edu-items-center edu-gap-1 edu-rounded-full edu-bg-f0f6fc edu-px-2-5 edu-py-1 edu-text-11px edu-font-medium edu-text-135e96">
+                <Shield className="edu-h-3 edu-w-3" />
                 {me?.role ? getRoleLabel(me.role) : '—'}
               </span>
 
               {me?.createdAt && (
-                <p className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] text-[#8A7C63]">
-                  <CalendarDays className="h-3.5 w-3.5" />
+                <p className="edu-mt-2-5 edu-inline-flex edu-items-center edu-gap-1-5 edu-text-11px edu-text-8a7c63">
+                  <CalendarDays className="edu-h-3-5 edu-w-3-5" />
                   Tham gia {fmtDate(me.createdAt)}
                 </p>
               )}
 
-              <div className="mt-4 grid w-full grid-cols-1 gap-2">
+              <div className="edu-mt-4 edu-grid edu-w-full edu-grid-cols-1 edu-gap-2">
                 {!editing && (
-                  <PrimaryButton onClick={startEdit} className="!w-full !px-4 !py-2 !text-sm">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Pencil className="h-4 w-4" /> Chỉnh sửa hồ sơ
+                  <PrimaryButton onClick={startEdit} className="edu-imp-w-full edu-imp-px-4 edu-imp-py-2 edu-imp-text-sm">
+                    <span className="edu-inline-flex edu-items-center edu-gap-1-5">
+                      <Pencil className="edu-h-4 edu-w-4" /> Chỉnh sửa hồ sơ
                     </span>
                   </PrimaryButton>
                 )}
                 <GhostButton
                   onClick={onLogout}
-                  className="!w-full !border-red-300 !px-4 !py-2 !text-sm !text-red-600 hover:!bg-red-50"
+                  className="edu-imp-w-full edu-imp-border-red-300 edu-imp-px-4 edu-imp-py-2 edu-imp-text-sm edu-imp-text-red-600 edu-hover-imp-bg-red-50"
                 >
-                  <span className="inline-flex items-center gap-1.5">
-                    <LogOut className="h-4 w-4" /> Đăng xuất
+                  <span className="edu-inline-flex edu-items-center edu-gap-1-5">
+                    <LogOut className="edu-h-4 edu-w-4" /> Đăng xuất
                   </span>
                 </GhostButton>
               </div>
@@ -180,23 +180,23 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
         </aside>
 
         {/* Cột thông tin & bảo mật */}
-        <div className="min-w-0 space-y-4">
-          <section className="note-card p-4 sm:p-5">
-            <div className="flex items-start gap-2.5">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#f0f6fc] text-[#2271b1]">
-                <UserRound className="h-4 w-4" />
+        <div className="edu-min-w-0-179d12 edu-space-y-4">
+          <section className="note-card edu-p-4 edu-sm-p-5">
+            <div className="edu-flex edu-items-start edu-gap-2-5">
+              <span className="edu-grid edu-h-9 edu-w-9 edu-shrink-0 edu-place-items-center edu-rounded-xl edu-bg-f0f6fc edu-text-2271b1">
+                <UserRound className="edu-h-4 edu-w-4" />
               </span>
-              <div className="min-w-0">
-                <h2 className="text-[15px] font-semibold text-ink">Thông tin tài khoản</h2>
-                <p className="mt-0.5 text-xs text-[#8A7C63]">
+              <div className="edu-min-w-0-179d12">
+                <h2 className="edu-text-15px edu-font-semibold edu-text-ink">Thông tin tài khoản</h2>
+                <p className="edu-mt-0-5-f8e47d edu-text-xs edu-text-8a7c63">
                   {editing ? 'Cập nhật tên hiển thị và thông tin liên hệ.' : 'Thông tin liên hệ và định danh tài khoản.'}
                 </p>
               </div>
             </div>
 
             {editing ? (
-              <div className="mt-4 space-y-3">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="edu-mt-4 edu-space-y-3">
+                <div className="edu-grid edu-grid-cols-1 edu-gap-3 edu-sm-grid-cols-2">
                   <Input
                     id="profile-name"
                     label="Tên hiển thị"
@@ -237,50 +237,50 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
                   />
                 </div>
 
-                <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
-                  <GhostButton onClick={() => setEditing(false)} disabled={saving} className="!px-4 !py-2 !text-sm">
+                <div className="edu-flex edu-flex-col-reverse edu-gap-2 edu-pt-1 edu-sm-flex-row edu-sm-justify-end">
+                  <GhostButton onClick={() => setEditing(false)} disabled={saving} className="edu-imp-px-4 edu-imp-py-2 edu-imp-text-sm">
                     Hủy
                   </GhostButton>
-                  <PrimaryButton onClick={saveInfo} disabled={saving} className="!px-4 !py-2 !text-sm">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Save className="h-4 w-4" /> {saving ? 'Đang lưu...' : 'Lưu thay đổi'}
+                  <PrimaryButton onClick={saveInfo} disabled={saving} className="edu-imp-px-4 edu-imp-py-2 edu-imp-text-sm">
+                    <span className="edu-inline-flex edu-items-center edu-gap-1-5">
+                      <Save className="edu-h-4 edu-w-4" /> {saving ? 'Đang lưu...' : 'Lưu thay đổi'}
                     </span>
                   </PrimaryButton>
                 </div>
               </div>
             ) : (
-              <dl className="mt-3 divide-y divide-ink/10">
+              <dl className="edu-mt-3 edu-divide-y edu-divide-ink-10">
                 {infoRows.map(({ icon: Icon, label, value }) => (
                   <div
                     key={label}
-                    className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-[160px_minmax(0,1fr)] sm:items-center sm:gap-4"
+                    className="edu-grid edu-grid-cols-1 edu-gap-1 edu-py-3 edu-sm-grid-cols-160px-minmax-0-1fr edu-sm-items-center edu-sm-gap-4"
                   >
-                    <dt className="inline-flex items-center gap-1.5 text-xs text-[#8A7C63]">
-                      <Icon className="h-3.5 w-3.5 shrink-0" />
+                    <dt className="edu-inline-flex edu-items-center edu-gap-1-5 edu-text-xs edu-text-8a7c63">
+                      <Icon className="edu-h-3-5 edu-w-3-5 edu-shrink-0" />
                       {label}
                     </dt>
-                    <dd className="min-w-0 break-words text-sm font-medium text-ink">{value}</dd>
+                    <dd className="edu-min-w-0-179d12 edu-break-words edu-text-sm edu-font-medium edu-text-ink">{value}</dd>
                   </div>
                 ))}
               </dl>
             )}
           </section>
 
-          <section className="note-card p-4 sm:p-5">
-            <div className="flex items-start gap-2.5">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#f0f6fc] text-[#2271b1]">
-                <KeyRound className="h-4 w-4" />
+          <section className="note-card edu-p-4 edu-sm-p-5">
+            <div className="edu-flex edu-items-start edu-gap-2-5">
+              <span className="edu-grid edu-h-9 edu-w-9 edu-shrink-0 edu-place-items-center edu-rounded-xl edu-bg-f0f6fc edu-text-2271b1">
+                <KeyRound className="edu-h-4 edu-w-4" />
               </span>
-              <div className="min-w-0">
-                <h2 className="text-[15px] font-semibold text-ink">Đổi mật khẩu</h2>
-                <p className="mt-0.5 text-xs leading-snug text-[#8A7C63]">
+              <div className="edu-min-w-0-179d12">
+                <h2 className="edu-text-15px edu-font-semibold edu-text-ink">Đổi mật khẩu</h2>
+                <p className="edu-mt-0-5-f8e47d edu-text-xs edu-leading-snug edu-text-8a7c63">
                   Đổi mật khẩu đăng nhập. Các thiết bị khác sẽ phải đăng nhập lại, máy này giữ nguyên phiên.
                 </p>
               </div>
             </div>
 
-            <div className="mt-4 space-y-3">
-              <label htmlFor="profile-pw-current" className="block">
+            <div className="edu-mt-4 edu-space-y-3">
+              <label htmlFor="profile-pw-current" className="edu-block">
                 <span className={labelCls}>Mật khẩu hiện tại</span>
                 <PasswordInput
                   id="profile-pw-current"
@@ -291,8 +291,8 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
                 />
               </label>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <label htmlFor="profile-pw-next" className="block">
+              <div className="edu-grid edu-grid-cols-1 edu-gap-3 edu-sm-grid-cols-2">
+                <label htmlFor="profile-pw-next" className="edu-block">
                   <span className={labelCls}>Mật khẩu mới (ít nhất 10 ký tự, gồm chữ và số)</span>
                   <PasswordInput
                     id="profile-pw-next"
@@ -302,7 +302,7 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
                     autoComplete="new-password"
                   />
                 </label>
-                <label htmlFor="profile-pw-again" className="block">
+                <label htmlFor="profile-pw-again" className="edu-block">
                   <span className={labelCls}>Nhập lại mật khẩu mới</span>
                   <PasswordInput
                     id="profile-pw-again"
@@ -317,99 +317,99 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
 
             {pwMsg && (
               <p
-                className={`mt-3 rounded-lg border px-3 py-2 text-xs font-medium ${
+                className={`edu-mt-3 edu-rounded-lg edu-border edu-px-3 edu-py-2 edu-text-xs edu-font-medium ${
                   pwMsg.type === 'ok'
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                    : 'border-red-200 bg-red-50 text-red-600'
+                    ? "edu-border-emerald-200 edu-bg-emerald-50 edu-text-emerald-700"
+                    : "edu-border-red-200 edu-bg-red-50 edu-text-red-600"
                 }`}
               >
                 {pwMsg.text}
               </p>
             )}
 
-            <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row">
+            <div className="edu-mt-4 edu-flex edu-flex-col-reverse edu-gap-2 edu-sm-flex-row">
               <GhostButton
                 onClick={() => { setPw({ current: '', next: '', again: '' }); setPwMsg(null) }}
                 disabled={pwBusy}
-                className="!px-4 !py-2 !text-sm"
+                className="edu-imp-px-4 edu-imp-py-2 edu-imp-text-sm"
               >
                 Xóa form
               </GhostButton>
-              <PrimaryButton onClick={savePassword} disabled={pwBusy} className="!px-4 !py-2 !text-sm">
-                <span className="inline-flex items-center gap-1.5">
-                  <KeyRound className="h-4 w-4" /> {pwBusy ? 'Đang đổi...' : 'Đổi mật khẩu'}
+              <PrimaryButton onClick={savePassword} disabled={pwBusy} className="edu-imp-px-4 edu-imp-py-2 edu-imp-text-sm">
+                <span className="edu-inline-flex edu-items-center edu-gap-1-5">
+                  <KeyRound className="edu-h-4 edu-w-4" /> {pwBusy ? 'Đang đổi...' : 'Đổi mật khẩu'}
                 </span>
               </PrimaryButton>
             </div>
           </section>
 
           {me?.role === 'admin' && (
-            <section className="note-card p-4 sm:p-5">
-              <div className="flex items-start gap-2.5">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-600">
-                  <ShieldCheck className="h-4 w-4" />
+            <section className="note-card edu-p-4 edu-sm-p-5">
+              <div className="edu-flex edu-items-start edu-gap-2-5">
+                <span className="edu-grid edu-h-9 edu-w-9 edu-shrink-0 edu-place-items-center edu-rounded-xl edu-bg-emerald-50 edu-text-emerald-600">
+                  <ShieldCheck className="edu-h-4 edu-w-4" />
                 </span>
-                <div className="min-w-0 flex-1">
-                  <h2 className="text-[15px] font-semibold text-ink">Xác thực 2 lớp (2FA)</h2>
-                  <p className="mt-0.5 text-xs leading-snug text-[#8A7C63]">
+                <div className="edu-min-w-0-179d12 edu-flex-1">
+                  <h2 className="edu-text-15px edu-font-semibold edu-text-ink">Xác thực 2 lớp (2FA)</h2>
+                  <p className="edu-mt-0-5-f8e47d edu-text-xs edu-leading-snug edu-text-8a7c63">
                     Chỉ tài khoản quản trị. Bật chủ động bằng ứng dụng Authenticator; lần đăng nhập sau sẽ cần mã 6 số hoặc mã khôi phục.
                   </p>
                 </div>
-                <span className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold ${twoFactor?.enabled ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
+                <span className={`edu-rounded-full edu-px-2-5 edu-py-1 edu-text-11px edu-font-extrabold ${twoFactor?.enabled ? "edu-bg-emerald-100 edu-text-emerald-700" : "edu-bg-slate-100 edu-text-slate-500"}`}>
                   {twoFactor?.enabled ? 'Đang bật' : 'Đang tắt'}
                 </span>
               </div>
 
               {twoFactor?.enabled && (
-                <p className="mt-3 text-xs font-semibold text-ink/60">
+                <p className="edu-mt-3 edu-text-xs edu-font-semibold edu-text-ink-60">
                   Mã khôi phục còn lại: {twoFactor.recoveryCodesRemaining ?? 0}. Mỗi mã chỉ dùng một lần.
                 </p>
               )}
 
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                <label className="block">
+              <div className="edu-mt-4 edu-grid edu-gap-3 edu-sm-grid-cols-2">
+                <label className="edu-block">
                   <span className={labelCls}>Mật khẩu hiện tại</span>
                   <PasswordInput value={twoFactorForm.currentPassword} onChange={e => setTwoFactorForm(f => ({ ...f, currentPassword: e.target.value }))} fieldClass={passwordFieldCls} autoComplete="current-password" />
                 </label>
-                <label className="block">
+                <label className="edu-block">
                   <span className={labelCls}>Mã 6 số / mã khôi phục</span>
                   <input value={twoFactorForm.code} onChange={e => setTwoFactorForm(f => ({ ...f, code: e.target.value }))} className={passwordFieldCls} inputMode="numeric" autoComplete="one-time-code" placeholder="123456" />
                 </label>
               </div>
 
               {twoFactorSetup && !twoFactor?.enabled && (
-                <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
-                  <p className="font-extrabold">Thêm khoá này vào ứng dụng Authenticator, rồi nhập mã 6 số để bật:</p>
-                  <p className="mt-1 break-all font-mono font-bold">{twoFactorSetup.secret}</p>
-                  <p className="mt-2 break-all"><span className="font-bold">Liên kết otpauth:</span> {twoFactorSetup.otpauthUrl}</p>
-                  <p className="mt-2 font-extrabold">Mã khôi phục — lưu ở nơi an toàn, chỉ hiện lần này:</p>
-                  <p className="mt-1 grid grid-cols-2 gap-1 font-mono font-bold sm:grid-cols-4">
+                <div className="edu-mt-4 edu-rounded-xl edu-border edu-border-amber-200 edu-bg-amber-50 edu-p-3 edu-text-xs edu-leading-relaxed edu-text-amber-900">
+                  <p className="edu-font-extrabold">Thêm khoá này vào ứng dụng Authenticator, rồi nhập mã 6 số để bật:</p>
+                  <p className="edu-mt-1-cc2c9a edu-break-all edu-font-mono edu-font-bold">{twoFactorSetup.secret}</p>
+                  <p className="edu-mt-2-2c9310 edu-break-all"><span className="edu-font-bold">Liên kết otpauth:</span> {twoFactorSetup.otpauthUrl}</p>
+                  <p className="edu-mt-2-2c9310 edu-font-extrabold">Mã khôi phục — lưu ở nơi an toàn, chỉ hiện lần này:</p>
+                  <p className="edu-mt-1-cc2c9a edu-grid edu-grid-cols-2 edu-gap-1 edu-font-mono edu-font-bold edu-sm-grid-cols-4">
                     {(twoFactorSetup.recoveryCodes || []).map(code => <span key={code}>{code}</span>)}
                   </p>
                 </div>
               )}
 
               {twoFactorMsg && (
-                <p className={`mt-3 rounded-lg border px-3 py-2 text-xs font-medium ${twoFactorMsg.type === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-red-200 bg-red-50 text-red-600'}`}>
+                <p className={`edu-mt-3 edu-rounded-lg edu-border edu-px-3 edu-py-2 edu-text-xs edu-font-medium ${twoFactorMsg.type === 'ok' ? "edu-border-emerald-200 edu-bg-emerald-50 edu-text-emerald-700" : "edu-border-red-200 edu-bg-red-50 edu-text-red-600"}`}>
                   {twoFactorMsg.text}
                 </p>
               )}
 
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="edu-mt-4 edu-flex edu-flex-wrap edu-gap-2">
                 {!twoFactor?.enabled && !twoFactorSetup && (
-                  <PrimaryButton disabled={twoFactorBusy} className="!px-4 !py-2 !text-sm" onClick={async () => {
+                  <PrimaryButton disabled={twoFactorBusy} className="edu-imp-px-4 edu-imp-py-2 edu-imp-text-sm" onClick={async () => {
                     const setup = await runTwoFactor(() => twoFactorService.setup(twoFactorForm.currentPassword))
                     if (setup) setTwoFactorSetup(setup)
                   }}>Thiết lập 2FA</PrimaryButton>
                 )}
                 {!twoFactor?.enabled && twoFactorSetup && (
-                  <PrimaryButton disabled={twoFactorBusy} className="!px-4 !py-2 !text-sm" onClick={async () => {
+                  <PrimaryButton disabled={twoFactorBusy} className="edu-imp-px-4 edu-imp-py-2 edu-imp-text-sm" onClick={async () => {
                     const status = await runTwoFactor(() => twoFactorService.enable(twoFactorForm.code), 'Đã bật xác thực 2 lớp.')
                     if (status) { setTwoFactor(status); setTwoFactorSetup(null); setTwoFactorForm({ currentPassword: '', code: '' }) }
                   }}>Bật 2FA</PrimaryButton>
                 )}
                 {twoFactor?.enabled && (
-                  <GhostButton disabled={twoFactorBusy} className="!border-red-300 !px-4 !py-2 !text-sm !text-red-600 hover:!bg-red-50" onClick={async () => {
+                  <GhostButton disabled={twoFactorBusy} className="edu-imp-border-red-300 edu-imp-px-4 edu-imp-py-2 edu-imp-text-sm edu-imp-text-red-600 edu-hover-imp-bg-red-50" onClick={async () => {
                     const status = await runTwoFactor(() => twoFactorService.disable(twoFactorForm.currentPassword, twoFactorForm.code), 'Đã tắt xác thực 2 lớp.')
                     if (status) { setTwoFactor(status); setTwoFactorForm({ currentPassword: '', code: '' }) }
                   }}>Tắt 2FA</GhostButton>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { BookOpenCheck, Check, Eye, EyeOff, RefreshCw, Trash2 } from "lucide-react";
 import { apiFetch } from "../../services/api.js";
 import { Loader, ErrorState, PrimaryButton } from "../../components/ui";
+import StudentPageHeader, { StudentPageLayout } from "../../components/student/StudentPageHeader.jsx";
 
 /**
  * Sổ câu sai — sai đâu ôn đó. Câu sai được lưu từ bài tập/game qua
@@ -68,18 +69,8 @@ export default function WrongAnswersPage({ userAuth, onBack, embedded = false })
   }
 
   return (
-    <div className={embedded ? "w-full" : "flex-1 px-4 sm:px-6 py-6 sm:py-10 w-full"}>
-      {!embedded && (
-        <>
-          <button onClick={onBack} className="text-sm text-[#8A7C63] hover:text-ink transition inline-flex items-center gap-1 mb-6">
-            ← Về trang chủ
-          </button>
-          <h1 className="flex items-center gap-2 font-display text-2xl sm:text-3xl text-ink mb-1">
-            <BookOpenCheck className="w-7 h-7 text-rose-500" /> Sổ câu sai
-          </h1>
-          <p className="text-sm text-[#8A7C63] mb-4">Sai đâu ôn đó — lật thẻ xem đáp án, thuộc rồi thì đánh dấu nhé!</p>
-        </>
-      )}
+    <StudentPageLayout embedded={embedded} widthClass="max-w-6xl">
+      {!embedded && <StudentPageHeader title="Sổ câu sai" subtitle="Sai đâu ôn đó — lật thẻ xem đáp án, thuộc rồi thì đánh dấu nhé!" onBack={onBack} />}
 
       {items !== null && items.length > 0 && (
         <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -177,6 +168,6 @@ export default function WrongAnswersPage({ userAuth, onBack, embedded = false })
           })}
         </div>
       )}
-    </div>
+    </StudentPageLayout>
   );
 }

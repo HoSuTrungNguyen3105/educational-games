@@ -34,20 +34,20 @@ const PER_PAGE = 20
 /* Cột CSV giống trang admin cũ — tệp xuất từ đó nhập sang đây không cần sửa. */
 const CSVH = ['mon', 'lop', 'cau_hoi', 'dap_an_dung', 'sai_1', 'sai_2', 'sai_3', 'bieu_tuong', 'giai_thich', 'ngon_ngu']
 
-const label = 'text-[11px] font-mono text-[#8A7C63] leading-tight block mb-1'
-const box = 'w-full rounded-lg border border-ink/15 px-2.5 py-1.5 bg-paper text-sm font-body focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold/60 transition'
-const toolBtn = 'px-3 py-1.5 rounded-lg border text-sm font-body transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60'
-const softBtn = `${toolBtn} inline-flex items-center gap-1.5 bg-paper text-ink border-ink/15 hover:border-ink/35 hover:bg-ink/5`
-const iconBtn = 'inline-flex items-center justify-center w-8 h-8 rounded-lg text-ink/60 hover:bg-ink/5 hover:text-ink transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60'
+const label = "edu-text-11px edu-font-mono edu-text-8a7c63 edu-leading-tight edu-block edu-mb-1"
+const box = "edu-w-full edu-rounded-lg edu-border edu-border-ink-15 edu-px-2-5 edu-py-1-5 edu-bg-paper edu-text-sm edu-font-body edu-focus-outline-none edu-focus-ring-2 edu-focus-ring-gold-40 edu-focus-border-gold-60 edu-transition"
+const toolBtn = "edu-px-3 edu-py-1-5 edu-rounded-lg edu-border edu-text-sm edu-font-body edu-transition edu-focus-visible-outline-none edu-focus-visible-ring-2 edu-focus-visible-ring-gold-60"
+const softBtn = `${toolBtn} edu-inline-flex edu-items-center edu-gap-1-5 edu-bg-paper edu-text-ink edu-border-ink-15 edu-hover-border-ink-35 edu-hover-bg-ink-5`
+const iconBtn = "edu-inline-flex edu-items-center edu-justify-center edu-w-8 edu-h-8 edu-rounded-lg edu-text-ink-60 edu-hover-bg-ink-5 edu-hover-text-ink edu-transition edu-focus-visible-outline-none edu-focus-visible-ring-2 edu-focus-visible-ring-gold-60"
 
 /* Ô số liệu đầu trang; có onClick thì là nút lọc nhanh. */
 function StatTile({ title, value, hint, tone = 'text-ink', onClick }) {
   const Tag = onClick ? 'button' : 'div'
   return (
-    <Tag onClick={onClick} className={`note-card p-3 text-left ${onClick ? 'hover:-translate-y-0.5 transition' : ''}`}>
-      <span className="block text-[11px] font-mono text-[#8A7C63]">{title}</span>
-      <span className={`block font-display text-2xl leading-tight ${tone}`}>{value}</span>
-      <span className="block text-[11px] text-[#8A7C63]">{hint}</span>
+    <Tag onClick={onClick} className={`note-card edu-p-3 edu-text-left ${onClick ? "edu-hover-translate-y-0-5 edu-transition" : ''}`}>
+      <span className="edu-block edu-text-11px edu-font-mono edu-text-8a7c63">{title}</span>
+      <span className={`edu-block edu-font-display edu-text-2xl edu-leading-tight ${tone}`}>{value}</span>
+      <span className="edu-block edu-text-11px edu-text-8a7c63">{hint}</span>
     </Tag>
   )
 }
@@ -473,7 +473,7 @@ export default function QuestionBankManagement({ showToast }) {
     return (
       <div>
         <ManagementHeader title="Ngân hàng câu hỏi" subtitle="Câu hỏi dùng chung cho các game — Phiêu Lưu Học Giỏi, kiểm tra, đề thi" />
-        <div className="py-16 flex justify-center"><Loader label="Đang đọc ngân hàng câu hỏi..." /></div>
+        <div className="edu-py-16 edu-flex edu-justify-center"><Loader label="Đang đọc ngân hàng câu hỏi..." /></div>
       </div>
     )
   }
@@ -486,24 +486,24 @@ export default function QuestionBankManagement({ showToast }) {
   const resetFilters = () => { setFSubj('all'); setFGrade(0); setFBad(false); setFUnused(false); setSearch(''); pager.setPage(1) }
   const filtering = fSubj !== 'all' || !!fGrade || fBad || fUnused || !!search.trim()
   const maxCell = Math.max(1, ...subjects.flatMap((s) => GRADES.map((g) => rows.filter((r) => r.s === s && (r.d.grade || 1) === g).length)))
-  const heat = (n) => (!n ? 'bg-red-50 text-red-500' : n / maxCell > 0.66 ? 'bg-teal/30 text-ink' : n / maxCell > 0.33 ? 'bg-teal/20 text-ink' : 'bg-teal/10 text-ink')
+  const heat = (n) => (!n ? "edu-bg-red-50 edu-text-red-500" : n / maxCell > 0.66 ? "edu-bg-teal-30 edu-text-ink" : n / maxCell > 0.33 ? "edu-bg-teal-20 edu-text-ink" : "edu-bg-teal-10 edu-text-ink")
 
   return (
-    <div className="space-y-4">
+    <div className="edu-space-y-4">
       <ManagementHeader
         title="Ngân hàng câu hỏi"
         subtitle="Chỉnh ở đây rồi liên kết vào game — sửa một câu, mọi bản sao đã liên kết tự cập nhật theo."
       >
         {tab === 'questions' && (
-          <button onClick={openCreate} className={`${toolBtn} inline-flex items-center gap-1.5 bg-ink text-paper border-ink font-semibold shadow-sm hover:opacity-90`}><Plus className="w-4 h-4" /> Thêm câu</button>
+          <button onClick={openCreate} className={`${toolBtn} edu-inline-flex edu-items-center edu-gap-1-5 edu-bg-ink edu-text-paper edu-border-ink edu-font-semibold edu-shadow-sm edu-hover-opacity-90`}><Plus className="edu-w-4 edu-h-4" /> Thêm câu</button>
         )}
       </ManagementHeader>
 
       {/* Tab: Câu hỏi | Bộ đề (combo) | Theo game */}
-      <div className="inline-flex gap-1 p-1 rounded-full bg-ink/5" role="tablist" aria-label="Ngân hàng câu hỏi">
+      <div className="edu-inline-flex edu-gap-1 edu-p-1 edu-rounded-full edu-bg-ink-5" role="tablist" aria-label="Ngân hàng câu hỏi">
         {[{ k: 'questions', t: 'Câu hỏi' }, { k: 'sets', t: 'Bộ đề' }, { k: 'byGame', t: 'Theo game' }].map(({ k, t }) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
-            className={`px-4 py-1.5 rounded-full text-sm font-body transition ${tab === k ? 'bg-ink text-paper font-semibold shadow-sm' : 'text-ink/70 hover:text-ink'}`}>
+            className={`edu-px-4 edu-py-1-5 edu-rounded-full edu-text-sm edu-font-body edu-transition ${tab === k ? "edu-bg-ink edu-text-paper edu-font-semibold edu-shadow-sm" : "edu-text-ink-70 edu-hover-text-ink"}`}>
             {t}
           </button>
         ))}
@@ -515,46 +515,46 @@ export default function QuestionBankManagement({ showToast }) {
         <GameQuestionsPanel showToast={showToast} bankDocs={docs} bankSubjects={subjects} />
       ) : (
       <>
-      <div className="flex flex-wrap items-center gap-2">
-        <button onClick={() => setAiOpen(true)} className={`${toolBtn} inline-flex items-center gap-1.5 bg-gold/20 text-ink border-gold/50 font-semibold hover:bg-gold/30`}><Sparkles className="w-3.5 h-3.5" /> Tạo câu hỏi bằng AI</button>
-        <button onClick={() => { setImpParsed(null); setImpOpen(true) }} className={softBtn}><Upload className="w-3.5 h-3.5" /> Nhập CSV/JSON</button>
-        <button onClick={doExportCSV} className={softBtn}><FileDown className="w-3.5 h-3.5" /> Xuất CSV</button>
-        <button onClick={doExportJSON} className={softBtn}><FileDown className="w-3.5 h-3.5" /> Xuất JSON</button>
-        <button onClick={reloadAll} className={softBtn}><RefreshCw className="w-3.5 h-3.5" /> Tải lại</button>
+      <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
+        <button onClick={() => setAiOpen(true)} className={`${toolBtn} edu-inline-flex edu-items-center edu-gap-1-5 edu-bg-gold-20 edu-text-ink edu-border-gold-50 edu-font-semibold edu-hover-bg-gold-30`}><Sparkles className="edu-w-3-5 edu-h-3-5" /> Tạo câu hỏi bằng AI</button>
+        <button onClick={() => { setImpParsed(null); setImpOpen(true) }} className={softBtn}><Upload className="edu-w-3-5 edu-h-3-5" /> Nhập CSV/JSON</button>
+        <button onClick={doExportCSV} className={softBtn}><FileDown className="edu-w-3-5 edu-h-3-5" /> Xuất CSV</button>
+        <button onClick={doExportJSON} className={softBtn}><FileDown className="edu-w-3-5 edu-h-3-5" /> Xuất JSON</button>
+        <button onClick={reloadAll} className={softBtn}><RefreshCw className="edu-w-3-5 edu-h-3-5" /> Tải lại</button>
         {docs.length > 0 && (
-          <button onClick={() => setConfirmWipe(true)} className={`${toolBtn} ml-auto inline-flex items-center gap-1.5 border-transparent text-red-600 hover:bg-red-50 hover:border-red-200`}><Trash2 className="w-3.5 h-3.5" /> Xóa tất cả</button>
+          <button onClick={() => setConfirmWipe(true)} className={`${toolBtn} edu-ml-auto edu-inline-flex edu-items-center edu-gap-1-5 edu-border-transparent edu-text-red-600 edu-hover-bg-red-50 edu-hover-border-red-200`}><Trash2 className="edu-w-3-5 edu-h-3-5" /> Xóa tất cả</button>
         )}
       </div>
 
-      {loadErr && <p className="note-card p-2.5 bg-red-50 border-red-200 text-sm text-red-700">{loadErr}</p>}
+      {loadErr && <p className="note-card edu-p-2-5 edu-bg-red-50 edu-border-red-200 edu-text-sm edu-text-red-700">{loadErr}</p>}
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+      <div className="edu-grid edu-grid-cols-2 edu-lg-grid-cols-4 edu-gap-2-5">
         <StatTile title="Tổng câu hỏi" value={stats?.total ?? docs.length} hint="trong ngân hàng" />
         <StatTile title="Bản sao liên kết" value={stats?.linkedCount ?? '—'} hint="trong các game" tone="text-teal" />
         <StatTile title="Câu đang dùng" value={stats?.usedQuestions ?? '—'}
           hint={stats ? `chưa dùng ${stats.unusedQuestions ?? 0} câu · bấm để lọc` : 'game hoặc bộ đề'}
           onClick={stats?.unusedQuestions ? () => { setFUnused(true); pager.setPage(1) } : undefined} />
-        <StatTile title="Câu lỗi" value={badN} tone={badN ? 'text-red-600' : 'text-teal'}
+        <StatTile title="Câu lỗi" value={badN} tone={badN ? "edu-text-red-600" : 'text-teal'}
           hint={badN ? 'bấm để lọc và sửa' : 'không có lỗi'}
           onClick={badN ? () => { setFBad(true); pager.setPage(1) } : undefined} />
       </div>
       {dupN > 0 && (
-        <p className="note-card p-2.5 bg-amber-50 border-amber-200 text-sm text-amber-800 flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 shrink-0" /> {dupN} câu hỏi bị trùng nội dung.
+        <p className="note-card edu-p-2-5 edu-bg-amber-50 edu-border-amber-200 edu-text-sm edu-text-amber-800 edu-flex edu-items-center edu-gap-2">
+          <AlertTriangle className="edu-w-4 edu-h-4 edu-shrink-0" /> {dupN} câu hỏi bị trùng nội dung.
         </p>
       )}
 
       {/* Ma trận phủ chương trình: môn × lớp */}
-      <div className="note-card p-3.5">
-        <h2 className="font-display text-base text-ink">Số câu theo môn và lớp</h2>
-        <p className="text-[11px] text-[#8A7C63]">Bấm vào ô để lọc. Ô đỏ là còn thiếu câu.</p>
-        <div className="overflow-x-auto -mx-1 px-1 mt-2">
-          <table className="w-full text-sm border-separate border-spacing-1 min-w-[420px]">
+      <div className="note-card edu-p-3-5">
+        <h2 className="edu-font-display edu-text-base edu-text-ink">Số câu theo môn và lớp</h2>
+        <p className="edu-text-11px edu-text-8a7c63">Bấm vào ô để lọc. Ô đỏ là còn thiếu câu.</p>
+        <div className="edu-overflow-x-auto edu-mx-1 edu-px-1 edu-mt-2-2c9310">
+          <table className="edu-w-full edu-text-sm edu-border-separate edu-border-spacing-1 edu-min-w-420px">
             <thead>
-              <tr className="text-[11px] font-mono text-[#8A7C63]">
-                <th className="text-left font-medium py-1 pr-2">Môn</th>
-                {GRADES.map((g) => <th key={g} className="font-medium py-1 px-1">Lớp {g}</th>)}
-                <th className="font-medium py-1 pl-2">Tổng</th>
+              <tr className="edu-text-11px edu-font-mono edu-text-8a7c63">
+                <th className="edu-text-left edu-font-medium edu-py-1 edu-pr-2">Môn</th>
+                {GRADES.map((g) => <th key={g} className="edu-font-medium edu-py-1 edu-px-1">Lớp {g}</th>)}
+                <th className="edu-font-medium edu-py-1 edu-pl-2">Tổng</th>
               </tr>
             </thead>
             <tbody>
@@ -562,9 +562,9 @@ export default function QuestionBankManagement({ showToast }) {
                 const list = rows.filter((r) => r.s === s)
                 return (
                   <tr key={s}>
-                    <td className="pr-2">
+                    <td className="edu-pr-2">
                       <button onClick={() => { setFSubj(fSubj === s ? 'all' : s); pager.setPage(1) }}
-                        className={`text-left hover:underline ${fSubj === s ? 'font-semibold text-ink' : 'text-ink/80'}`}>{subjLabel(s)}</button>
+                        className={`edu-text-left edu-hover-underline ${fSubj === s ? "edu-font-semibold edu-text-ink" : "edu-text-ink-80"}`}>{subjLabel(s)}</button>
                     </td>
                     {GRADES.map((g) => {
                       const n = list.filter((r) => (r.d.grade || 1) === g).length
@@ -573,13 +573,13 @@ export default function QuestionBankManagement({ showToast }) {
                         <td key={g}>
                           <button aria-pressed={on} aria-label={`${subjLabel(s)}, lớp ${g}: ${n} câu`}
                             onClick={() => { setFSubj(on ? 'all' : s); setFGrade(on ? 0 : g); pager.setPage(1) }}
-                            className={`w-full rounded-md py-1.5 font-mono transition hover:ring-2 hover:ring-gold/50 ${heat(n)} ${on ? 'ring-2 ring-ink' : ''}`}>
+                            className={`edu-w-full edu-rounded-md edu-py-1-5 edu-font-mono edu-transition edu-hover-ring-2 edu-hover-ring-gold-50 ${heat(n)} ${on ? "edu-ring-2 edu-ring-ink" : ''}`}>
                             {n}
                           </button>
                         </td>
                       )
                     })}
-                    <td className="text-center pl-2 font-mono font-semibold text-ink">{list.length}</td>
+                    <td className="edu-text-center edu-pl-2 edu-font-mono edu-font-semibold edu-text-ink">{list.length}</td>
                   </tr>
                 )
               })}
@@ -589,47 +589,47 @@ export default function QuestionBankManagement({ showToast }) {
       </div>
 
       {/* Bộ lọc */}
-      <div className="note-card p-3 space-y-2.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative flex-1 min-w-[180px]">
-            <Search className="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#8A7C63] pointer-events-none" />
+      <div className="note-card edu-p-3 edu-space-y-2-5">
+        <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
+          <div className="edu-relative edu-flex-1 edu-min-w-180px">
+            <Search className="edu-w-4 edu-h-4 edu-absolute edu-left-2-5 edu-top-1-2 edu-translate-y-1-2 edu-text-8a7c63 edu-pointer-events-none" />
             <input type="search" value={search} placeholder="Tìm câu hỏi..." aria-label="Tìm câu hỏi"
-              onChange={(e) => setSearch(e.target.value)} className={`${box} !pl-8`} />
+              onChange={(e) => setSearch(e.target.value)} className={`${box} edu-imp-pl-8`} />
           </div>
-          <select value={fGrade} aria-label="Lọc theo lớp" onChange={(e) => { setFGrade(Number(e.target.value)); pager.setPage(1) }} className={`${box} !w-auto`}>
+          <select value={fGrade} aria-label="Lọc theo lớp" onChange={(e) => { setFGrade(Number(e.target.value)); pager.setPage(1) }} className={`${box} edu-imp-w-auto`}>
             <option value={0}>Mọi lớp</option>
             {GRADES.map((g) => <option key={g} value={g}>Lớp {g}</option>)}
           </select>
           <button aria-pressed={fBad} onClick={() => { setFBad((v) => !v); pager.setPage(1) }}
-            className={`${toolBtn} inline-flex items-center gap-1.5 ${fBad ? 'bg-red-500/10 border-red-300 text-red-700' : 'bg-paper text-ink/70 border-ink/15 hover:border-ink/35'}`}>
-            <AlertTriangle className="w-3.5 h-3.5" /> Chỉ câu lỗi
+            className={`${toolBtn} edu-inline-flex edu-items-center edu-gap-1-5 ${fBad ? "edu-bg-red-500-10 edu-border-red-300 edu-text-red-700" : "edu-bg-paper edu-text-ink-70 edu-border-ink-15 edu-hover-border-ink-35"}`}>
+            <AlertTriangle className="edu-w-3-5 edu-h-3-5" /> Chỉ câu lỗi
           </button>
           <button aria-pressed={fUnused} onClick={() => { setFUnused((v) => !v); pager.setPage(1) }}
-            className={`${toolBtn} inline-flex items-center gap-1.5 ${fUnused ? 'bg-amber-500/10 border-amber-300 text-amber-700' : 'bg-paper text-ink/70 border-ink/15 hover:border-ink/35'}`}>
-            <Layers className="w-3.5 h-3.5" /> Chỉ câu chưa dùng
+            className={`${toolBtn} edu-inline-flex edu-items-center edu-gap-1-5 ${fUnused ? "edu-bg-amber-500-10 edu-border-amber-300 edu-text-amber-700" : "edu-bg-paper edu-text-ink-70 edu-border-ink-15 edu-hover-border-ink-35"}`}>
+            <Layers className="edu-w-3-5 edu-h-3-5" /> Chỉ câu chưa dùng
           </button>
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="edu-flex edu-flex-wrap edu-gap-1-5">
           {['all', ...subjects].map((s) => (
             <button key={s} aria-pressed={fSubj === s} onClick={() => { setFSubj(s); pager.setPage(1) }}
-              className={`px-3 py-1 rounded-full border text-sm transition ${fSubj === s ? 'bg-ink text-paper border-ink' : 'bg-paper text-ink/70 border-ink/15 hover:border-ink/35'}`}>
+              className={`edu-px-3 edu-py-1 edu-rounded-full edu-border edu-text-sm edu-transition ${fSubj === s ? "edu-bg-ink edu-text-paper edu-border-ink" : "edu-bg-paper edu-text-ink-70 edu-border-ink-15 edu-hover-border-ink-35"}`}>
               {s === 'all' ? 'Tất cả' : subjLabel(s)}
-              <span className="ml-1.5 font-mono text-[10px] opacity-60">{s === 'all' ? rows.length : rows.filter((r) => r.s === s).length}</span>
+              <span className="edu-ml-1-5 edu-font-mono edu-text-10px edu-opacity-60">{s === 'all' ? rows.length : rows.filter((r) => r.s === s).length}</span>
             </button>
           ))}
         </div>
-        <div className="flex items-center justify-between text-xs text-[#8A7C63]">
-          <span><strong className="text-ink">{listTotal}</strong> câu phù hợp</span>
-          {filtering && <button onClick={resetFilters} className="inline-flex items-center gap-1 hover:text-ink"><X className="w-3 h-3" /> Xóa bộ lọc</button>}
+        <div className="edu-flex edu-items-center edu-justify-between edu-text-xs edu-text-8a7c63">
+          <span><strong className="edu-text-ink">{listTotal}</strong> câu phù hợp</span>
+          {filtering && <button onClick={resetFilters} className="edu-inline-flex edu-items-center edu-gap-1 edu-hover-text-ink"><X className="edu-w-3 edu-h-3" /> Xóa bộ lọc</button>}
         </div>
       </div>
 
       {sel.count > 0 && (
-        <div className="sticky top-2 z-10 space-y-2">
-          <div className="note-card p-2.5 flex flex-wrap items-center gap-2 text-sm shadow-lg">
-            <span className="font-semibold text-ink">Đã chọn {sel.count} câu</span>
+        <div className="edu-sticky edu-top-2 edu-z-10 edu-space-y-2">
+          <div className="note-card edu-p-2-5 edu-flex edu-flex-wrap edu-items-center edu-gap-2 edu-text-sm edu-shadow-lg">
+            <span className="edu-font-semibold edu-text-ink">Đã chọn {sel.count} câu</span>
             <button onClick={() => { setLinkFor({ ids: sel.selected, title: `${sel.count} câu hỏi` }); setLinkGames([]) }}
-              className={`${toolBtn} inline-flex items-center gap-1 bg-ink text-paper border-ink`}><Rocket className="w-3.5 h-3.5" /> Áp dụng vào game</button>
+              className={`${toolBtn} edu-inline-flex edu-items-center edu-gap-1 edu-bg-ink edu-text-paper edu-border-ink`}><Rocket className="edu-w-3-5 edu-h-3-5" /> Áp dụng vào game</button>
           </div>
           <BulkDeleteBar count={sel.count} itemLabel="câu hỏi" deleting={bulkDeleting}
             onDeleteSelected={doBulkRemove} onClear={sel.clear} />
@@ -639,65 +639,65 @@ export default function QuestionBankManagement({ showToast }) {
       {/* Danh sách câu hỏi — một trang do server cắt, RangePagination
           dùng chung ở dưới lưới */}
       {pageDocs === null ? (
-        <div className="py-10 flex justify-center"><Loader label="Đang đọc danh sách câu hỏi..." /></div>
+        <div className="edu-py-10 edu-flex edu-justify-center"><Loader label="Đang đọc danh sách câu hỏi..." /></div>
       ) : shown.length === 0 ? (
-        <div className="note-card p-8 flex flex-col items-center gap-3 text-center text-sm text-[#8A7C63]">
-          <Layers className="w-8 h-8 opacity-50" />
+        <div className="note-card edu-p-8 edu-flex edu-flex-col edu-items-center edu-gap-3 edu-text-center edu-text-sm edu-text-8a7c63">
+          <Layers className="edu-w-8 edu-h-8 edu-opacity-50" />
           <p>{rows.length ? 'Không có câu hỏi phù hợp bộ lọc.' : 'Chưa có câu hỏi nào. Bấm “+ Thêm câu” hoặc “Nhập CSV/JSON”.'}</p>
           {rows.length > 0 && filtering && <button onClick={resetFilters} className={softBtn}>Xóa bộ lọc</button>}
         </div>
       ) : (
-        <div className="edu-grid">
+        <div className="edu-management-grid">
           {shown.map(({ d, s, bad }) => (
-            <article key={d.id} className={`note-card p-3.5 flex flex-col gap-2.5 transition hover:-translate-y-0.5 hover:shadow-md ${bad.length ? '!border-red-300' : ''} ${sel.isSelected(d.id) ? 'ring-2 ring-teal' : ''}`}>
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <input type="checkbox" checked={sel.isSelected(d.id)} onChange={() => sel.toggle(d.id)} className="accent-teal w-4 h-4" aria-label={`Chọn ${d.content}`} />
-                <span className="px-2 py-0.5 rounded-full bg-teal/10 text-teal text-[11px] font-semibold">{subjLabel(s)}</span>
-                <span className="px-2 py-0.5 rounded-full bg-ink/5 text-ink/70 text-[11px]">Lớp {d.grade || 1}</span>
+            <article key={d.id} className={`note-card edu-p-3-5 edu-flex edu-flex-col edu-gap-2-5 edu-transition edu-hover-translate-y-0-5 edu-hover-shadow-md ${bad.length ? "edu-imp-border-red-300" : ''} ${sel.isSelected(d.id) ? "edu-ring-2 edu-ring-teal" : ''}`}>
+              <div className="edu-flex edu-items-center edu-gap-1-5 edu-flex-wrap">
+                <input type="checkbox" checked={sel.isSelected(d.id)} onChange={() => sel.toggle(d.id)} className="edu-accent-teal edu-w-4 edu-h-4" aria-label={`Chọn ${d.content}`} />
+                <span className="edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-teal-10 edu-text-teal edu-text-11px edu-font-semibold">{subjLabel(s)}</span>
+                <span className="edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-ink-5 edu-text-ink-70 edu-text-11px">Lớp {d.grade || 1}</span>
                 {d.usage && (d.usage.used ? (
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 text-[11px] font-semibold"
+                  <span className="edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-emerald-500-10 edu-text-emerald-700 edu-text-11px edu-font-semibold"
                     title={`${d.usage.gameCopies} bản sao trong ${d.usage.games} game · ${d.usage.sets} bộ đề`}>
                     Đang dùng{d.usage.games ? ` · ${d.usage.games} game` : ''}{d.usage.sets ? ` · ${d.usage.sets} bộ đề` : ''}
                   </span>
                 ) : (
-                  <span className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 text-[11px] font-semibold"
+                  <span className="edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-amber-500-10 edu-text-amber-700 edu-text-11px edu-font-semibold"
                     title="Chưa game hay bộ đề nào dùng câu này">Chưa dùng</span>
                 ))}
-                {d.lang === 'en-US' && <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gold/20 text-[#7A5B12] text-[11px]"><Volume2 className="w-3 h-3" /> EN</span>}
-                <span className="flex-1" />
-                <span className="font-mono text-[10px] text-[#8A7C63]">{d.points || 100}đ · {d.timeLimit || 15}s</span>
+                {d.lang === 'en-US' && <span className="edu-inline-flex edu-items-center edu-gap-1 edu-px-2 edu-py-0-5 edu-rounded-full edu-bg-gold-20 edu-text-7a5b12 edu-text-11px"><Volume2 className="edu-w-3 edu-h-3" /> EN</span>}
+                <span className="edu-flex-1" />
+                <span className="edu-font-mono edu-text-10px edu-text-8a7c63">{d.points || 100}đ · {d.timeLimit || 15}s</span>
               </div>
 
-              <div className="flex items-start gap-2.5">
-                {d.icon && <span aria-hidden className="shrink-0 w-9 h-9 rounded-xl bg-gold/15 flex items-center justify-center text-lg">{d.icon}</span>}
-                <p className="font-display text-[15px] text-ink leading-snug">{d.content || <span className="text-red-500">(chưa nhập câu hỏi)</span>}</p>
+              <div className="edu-flex edu-items-start edu-gap-2-5">
+                {d.icon && <span aria-hidden className="edu-shrink-0 edu-w-9 edu-h-9 edu-rounded-xl edu-bg-gold-15 edu-flex edu-items-center edu-justify-center edu-text-lg">{d.icon}</span>}
+                <p className="edu-font-display edu-text-15px edu-text-ink edu-leading-snug">{d.content || <span className="edu-text-red-500">(chưa nhập câu hỏi)</span>}</p>
               </div>
 
-              <ol className="space-y-1 text-[13px]">
+              <ol className="edu-space-y-1 edu-text-13px">
                 {(d.options || []).map((o, i) => {
                   const ok = o.id === d.correctAnswer
                   return (
-                    <li key={o.id || i} className={`flex items-center gap-2 rounded-lg border px-2 py-1 ${ok ? 'bg-teal/10 border-teal/30 text-teal font-semibold' : 'border-ink/10 text-ink/75'}`}>
-                      <span className={`shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-mono ${ok ? 'bg-teal text-paper' : 'bg-ink/5 text-ink/60'}`}>{LET[i]}</span>
-                      <span className="flex-1 min-w-0 break-words">{o.content}</span>
-                      {ok && <Check className="w-3.5 h-3.5 shrink-0" aria-label="Đáp án đúng" />}
+                    <li key={o.id || i} className={`edu-flex edu-items-center edu-gap-2 edu-rounded-lg edu-border edu-px-2 edu-py-1 ${ok ? "edu-bg-teal-10 edu-border-teal-30 edu-text-teal edu-font-semibold" : "edu-border-ink-10 edu-text-ink-75"}`}>
+                      <span className={`edu-shrink-0 edu-w-5 edu-h-5 edu-rounded-full edu-flex edu-items-center edu-justify-center edu-text-11px edu-font-mono ${ok ? "edu-bg-teal edu-text-paper" : "edu-bg-ink-5 edu-text-ink-60"}`}>{LET[i]}</span>
+                      <span className="edu-flex-1 edu-min-w-0-179d12 edu-break-words">{o.content}</span>
+                      {ok && <Check className="edu-w-3-5 edu-h-3-5 edu-shrink-0" aria-label="Đáp án đúng" />}
                     </li>
                   )
                 })}
               </ol>
 
-              {d.explanation && <p className="text-[11px] text-[#8A7C63] flex items-start gap-1.5"><MessageSquare className="w-3 h-3 shrink-0 mt-0.5" /> {d.explanation}</p>}
-              {!!bad.length && <p className="text-[11px] text-red-600 bg-red-50 rounded-lg px-2 py-1 flex items-start gap-1.5"><AlertTriangle className="w-3 h-3 shrink-0 mt-0.5" /> {bad.join('; ')}</p>}
+              {d.explanation && <p className="edu-text-11px edu-text-8a7c63 edu-flex edu-items-start edu-gap-1-5"><MessageSquare className="edu-w-3 edu-h-3 edu-shrink-0 edu-mt-0-5-f8e47d" /> {d.explanation}</p>}
+              {!!bad.length && <p className="edu-text-11px edu-text-red-600 edu-bg-red-50 edu-rounded-lg edu-px-2 edu-py-1 edu-flex edu-items-start edu-gap-1-5"><AlertTriangle className="edu-w-3 edu-h-3 edu-shrink-0 edu-mt-0-5-f8e47d" /> {bad.join('; ')}</p>}
 
-              <div className="flex items-center gap-0.5 mt-auto pt-2 border-t border-ink/10">
+              <div className="edu-flex edu-items-center edu-gap-0-5 edu-mt-auto edu-pt-2 edu-border-t edu-border-ink-10">
                 <button onClick={() => { setLinkFor({ ids: [d.id], title: d.content }); setLinkGames([]) }}
-                  className={`${softBtn} !px-2.5 !py-1 !text-xs`}><Link2 className="w-3 h-3" /> Vào game</button>
-                <span className="flex-1" />
-                <button onClick={() => openEdit(d)} title="Sửa" aria-label="Sửa" className={iconBtn}><Pencil className="w-4 h-4" /></button>
-                <button onClick={() => duplicate(d)} title="Nhân bản" aria-label="Nhân bản" className={iconBtn}><Copy className="w-4 h-4" /></button>
-                <button onClick={() => syncOne(d)} title="Đồng bộ" aria-label="Đồng bộ" className={iconBtn}><RefreshCw className="w-4 h-4" /></button>
+                  className={`${softBtn} edu-imp-px-2-5 edu-imp-py-1 edu-imp-text-xs`}><Link2 className="edu-w-3 edu-h-3" /> Vào game</button>
+                <span className="edu-flex-1" />
+                <button onClick={() => openEdit(d)} title="Sửa" aria-label="Sửa" className={iconBtn}><Pencil className="edu-w-4 edu-h-4" /></button>
+                <button onClick={() => duplicate(d)} title="Nhân bản" aria-label="Nhân bản" className={iconBtn}><Copy className="edu-w-4 edu-h-4" /></button>
+                <button onClick={() => syncOne(d)} title="Đồng bộ" aria-label="Đồng bộ" className={iconBtn}><RefreshCw className="edu-w-4 edu-h-4" /></button>
                 <button onClick={() => setConfirmDel({ ids: [d.id], label: d.content })} title="Xóa" aria-label="Xóa"
-                  className={`${iconBtn} !text-red-600 hover:!bg-red-50`}><Trash2 className="w-4 h-4" /></button>
+                  className={`${iconBtn} edu-imp-text-red-600 edu-hover-imp-bg-red-50`}><Trash2 className="edu-w-4 edu-h-4" /></button>
               </div>
             </article>
           ))}
@@ -705,8 +705,8 @@ export default function QuestionBankManagement({ showToast }) {
       )}
 
       {listTotal > 0 && (
-        <div className="flex items-center justify-end gap-2">
-          <span className="text-xs text-[#8A7C63]">{listTotal} câu theo bộ lọc</span>
+        <div className="edu-flex edu-items-center edu-justify-end edu-gap-2">
+          <span className="edu-text-xs edu-text-8a7c63">{listTotal} câu theo bộ lọc</span>
           <RangePagination {...pager.props} />
         </div>
       )}
@@ -714,14 +714,14 @@ export default function QuestionBankManagement({ showToast }) {
       {/* Form thêm / sửa */}
       {formOpen && (
         <Modal open={formOpen} onClose={() => setFormOpen(false)} wide align="bottom"
-          contentClassName="max-w-2xl !max-h-[92vh]">
-          <div className="p-4 sm:p-5 space-y-3.5">
-            <h2 className="font-display text-lg text-ink">{editing ? 'Sửa câu hỏi' : 'Thêm câu hỏi'}</h2>
-            <p className="text-[11px] text-[#8A7C63] leading-snug">
+          contentClassName="edu-max-w-2xl edu-imp-max-h-92vh">
+          <div className="edu-p-4 edu-sm-p-5 edu-space-y-3-5">
+            <h2 className="edu-font-display edu-text-lg edu-text-ink">{editing ? 'Sửa câu hỏi' : 'Thêm câu hỏi'}</h2>
+            <p className="edu-text-11px edu-text-8a7c63 edu-leading-snug">
               Game tự xáo thứ tự đáp án khi chơi. Sửa câu đã liên kết thì mọi bản sao trong game cập nhật theo.
             </p>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div className="edu-grid edu-grid-cols-2 edu-sm-grid-cols-4 edu-gap-2-5">
               <label><span className={label}>Môn</span>
                 <select className={box} value={form.subject} onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))}>
                   {subjects.map((k) => <option key={k} value={k}>{subjLabel(k)}</option>)}
@@ -746,14 +746,14 @@ export default function QuestionBankManagement({ showToast }) {
               <textarea className={box} rows={2} value={form.content} onChange={(e) => setForm((f) => ({ ...f, content: e.target.value }))} />
             </label>
 
-            <div className="space-y-1.5">
+            <div className="edu-space-y-1-5">
               <span className={label}>Đáp án — chọn nút tròn ở đáp án đúng</span>
               {form.options.map((o, i) => (
-                <div key={o.id} className={`flex items-center gap-2 rounded-xl border px-2 py-1 transition ${form.correctAnswer === o.id ? 'bg-teal/10 border-teal/40' : 'border-transparent'}`}>
+                <div key={o.id} className={`edu-flex edu-items-center edu-gap-2 edu-rounded-xl edu-border edu-px-2 edu-py-1 edu-transition ${form.correctAnswer === o.id ? "edu-bg-teal-10 edu-border-teal-40" : "edu-border-transparent"}`}>
                   <input type="radio" name="qCorrect" checked={form.correctAnswer === o.id}
-                    onChange={() => setForm((f) => ({ ...f, correctAnswer: o.id }))} className="accent-teal shrink-0"
+                    onChange={() => setForm((f) => ({ ...f, correctAnswer: o.id }))} className="edu-accent-teal edu-shrink-0"
                     aria-label={`${LET[i]} là đáp án đúng`} />
-                  <span className="w-4 text-sm font-semibold text-ink/70 shrink-0">{LET[i]}</span>
+                  <span className="edu-w-4 edu-text-sm edu-font-semibold edu-text-ink-70 edu-shrink-0">{LET[i]}</span>
                   <input className={box} value={o.content} placeholder={`Đáp án ${LET[i]}${i < 2 ? '' : ' (tuỳ chọn)'}`}
                     onChange={(e) => setForm((f) => ({ ...f, options: f.options.map((x, k) => (k === i ? { ...x, content: e.target.value } : x)) }))} />
                 </div>
@@ -764,7 +764,7 @@ export default function QuestionBankManagement({ showToast }) {
               <input className={box} value={form.explanation} onChange={(e) => setForm((f) => ({ ...f, explanation: e.target.value }))} />
             </label>
 
-            <div className="grid grid-cols-3 gap-2.5">
+            <div className="edu-grid edu-grid-cols-3 edu-gap-2-5">
               <label><span className={label}>Độ khó</span>
                 <select className={box} value={form.difficulty} onChange={(e) => setForm((f) => ({ ...f, difficulty: e.target.value }))}>
                   <option value="easy">Dễ</option><option value="medium">Trung bình</option><option value="hard">Khó</option>
@@ -779,12 +779,12 @@ export default function QuestionBankManagement({ showToast }) {
             </div>
 
             {(formErr || formIssues.length > 0) && (
-              <p className="text-sm text-ticket">{formErr || formIssues.join(' · ')}</p>
+              <p className="edu-text-sm edu-text-ticket">{formErr || formIssues.join(' · ')}</p>
             )}
 
-            <div className="flex justify-end gap-2 pt-1">
-              <GhostButton onClick={() => setFormOpen(false)} className="!px-4 !py-2 text-sm rounded-lg">Hủy</GhostButton>
-              <PrimaryButton onClick={submit} disabled={saving || !!formIssues.length} className="!px-4 !py-2 text-sm rounded-lg">
+            <div className="edu-flex edu-justify-end edu-gap-2 edu-pt-1">
+              <GhostButton onClick={() => setFormOpen(false)} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">Hủy</GhostButton>
+              <PrimaryButton onClick={submit} disabled={saving || !!formIssues.length} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">
                 {saving ? 'Đang lưu...' : editing ? 'Cập nhật & Đồng bộ' : 'Thêm mới'}
               </PrimaryButton>
             </div>
@@ -795,24 +795,24 @@ export default function QuestionBankManagement({ showToast }) {
       {/* Liên kết vào game */}
       {linkFor && (
         <Modal open onClose={() => { setLinkFor(null); setLinkGames([]) }} align="bottom">
-          <div className="p-4 sm:p-5 space-y-3">
-            <h2 className="font-display text-lg text-ink">Áp dụng vào game</h2>
-            <p className="text-sm text-[#8A7C63] truncate">{linkFor.title}</p>
-            <div className="max-h-60 overflow-y-auto border border-ink/10 rounded-lg divide-y divide-ink/10">
+          <div className="edu-p-4 edu-sm-p-5 edu-space-y-3">
+            <h2 className="edu-font-display edu-text-lg edu-text-ink">Áp dụng vào game</h2>
+            <p className="edu-text-sm edu-text-8a7c63 edu-truncate">{linkFor.title}</p>
+            <div className="edu-max-h-60 edu-overflow-y-auto edu-border edu-border-ink-10 edu-rounded-lg edu-divide-y edu-divide-ink-10">
               {games.map((g) => (
-                <label key={g._id || g.id} className="flex items-center gap-2.5 px-3 py-2 hover:bg-ink/5 cursor-pointer">
+                <label key={g._id || g.id} className="edu-flex edu-items-center edu-gap-2-5 edu-px-3 edu-py-2 edu-hover-bg-ink-5 edu-cursor-pointer">
                   <input type="checkbox" checked={linkGames.includes(g._id || g.id)}
                     onChange={() => setLinkGames((s) => { const id = g._id || g.id; return s.includes(id) ? s.filter((x) => x !== id) : [...s, id] })}
-                    className="accent-teal" />
-                  <span className="text-sm flex-1 truncate">{g.name}</span>
-                  <span className="text-[11px] font-mono text-[#8A7C63]">{g.questionsCount || 0} câu</span>
+                    className="edu-accent-teal" />
+                  <span className="edu-text-sm edu-flex-1 edu-truncate">{g.name}</span>
+                  <span className="edu-text-11px edu-font-mono edu-text-8a7c63">{g.questionsCount || 0} câu</span>
                 </label>
               ))}
-              {!games.length && <p className="px-3 py-3 text-sm text-[#8A7C63]">Chưa tải được danh sách game.</p>}
+              {!games.length && <p className="edu-px-3 edu-py-3 edu-text-sm edu-text-8a7c63">Chưa tải được danh sách game.</p>}
             </div>
-            <div className="flex justify-end gap-2">
-              <GhostButton onClick={() => { setLinkFor(null); setLinkGames([]) }} className="!px-4 !py-2 text-sm rounded-lg">Hủy</GhostButton>
-              <PrimaryButton onClick={doLink} disabled={!linkGames.length} className="!px-4 !py-2 text-sm rounded-lg">
+            <div className="edu-flex edu-justify-end edu-gap-2">
+              <GhostButton onClick={() => { setLinkFor(null); setLinkGames([]) }} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">Hủy</GhostButton>
+              <PrimaryButton onClick={doLink} disabled={!linkGames.length} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">
                 Thêm vào {linkGames.length} game
               </PrimaryButton>
             </div>
@@ -823,32 +823,32 @@ export default function QuestionBankManagement({ showToast }) {
       {/* Nhập file */}
       {impOpen && (
         <Modal open onClose={() => setImpOpen(false)} align="bottom">
-          <div className="p-4 sm:p-5 space-y-3">
-            <h2 className="font-display text-lg text-ink">Nhập câu hỏi</h2>
-            <p className="text-sm text-[#8A7C63] leading-snug">
-              Chọn tệp <b>CSV</b> (cột: <span className="font-mono text-[11px]">{CSVH.join(', ')}</span>) hoặc <b>JSON</b> —
+          <div className="edu-p-4 edu-sm-p-5 edu-space-y-3">
+            <h2 className="edu-font-display edu-text-lg edu-text-ink">Nhập câu hỏi</h2>
+            <p className="edu-text-sm edu-text-8a7c63 edu-leading-snug">
+              Chọn tệp <b>CSV</b> (cột: <span className="edu-font-mono edu-text-11px">{CSVH.join(', ')}</span>) hoặc <b>JSON</b> —
               mảng câu hỏi của trang này hay ngân hàng theo môn của tool cũ đều nhập được.
             </p>
-            <div className="flex flex-wrap gap-2">
-              <button onClick={downloadTemplate} className={`${toolBtn} inline-flex items-center gap-1.5 bg-paper text-ink border-ink/15 hover:border-ink/35`}><FileDown className="w-3.5 h-3.5" /> Tải mẫu CSV</button>
-              <button onClick={pickFile} className={`${toolBtn} inline-flex items-center gap-1.5 bg-ink text-paper border-ink`}><FolderOpen className="w-3.5 h-3.5" /> Chọn tệp...</button>
+            <div className="edu-flex edu-flex-wrap edu-gap-2">
+              <button onClick={downloadTemplate} className={`${toolBtn} edu-inline-flex edu-items-center edu-gap-1-5 edu-bg-paper edu-text-ink edu-border-ink-15 edu-hover-border-ink-35`}><FileDown className="edu-w-3-5 edu-h-3-5" /> Tải mẫu CSV</button>
+              <button onClick={pickFile} className={`${toolBtn} edu-inline-flex edu-items-center edu-gap-1-5 edu-bg-ink edu-text-paper edu-border-ink`}><FolderOpen className="edu-w-3-5 edu-h-3-5" /> Chọn tệp...</button>
             </div>
-            <div className="flex gap-4 text-sm">
-              <label className="flex items-center gap-1.5"><input type="radio" name="impMode" checked={impMode === 'merge'} onChange={() => setImpMode('merge')} className="accent-teal" /> Thêm vào (giữ câu cũ)</label>
-              <label className="flex items-center gap-1.5"><input type="radio" name="impMode" checked={impMode === 'replace'} onChange={() => setImpMode('replace')} className="accent-teal" /> Thay thế toàn bộ</label>
+            <div className="edu-flex edu-gap-4 edu-text-sm">
+              <label className="edu-flex edu-items-center edu-gap-1-5"><input type="radio" name="impMode" checked={impMode === 'merge'} onChange={() => setImpMode('merge')} className="edu-accent-teal" /> Thêm vào (giữ câu cũ)</label>
+              <label className="edu-flex edu-items-center edu-gap-1-5"><input type="radio" name="impMode" checked={impMode === 'replace'} onChange={() => setImpMode('replace')} className="edu-accent-teal" /> Thay thế toàn bộ</label>
             </div>
-            {impParsed?.err && <p className="note-card p-2.5 bg-red-50 border-red-200 text-sm text-red-700 whitespace-pre-wrap">{impParsed.err}</p>}
+            {impParsed?.err && <p className="note-card edu-p-2-5 edu-bg-red-50 edu-border-red-200 edu-text-sm edu-text-red-700 edu-whitespace-pre-wrap">{impParsed.err}</p>}
             {impParsed && !impParsed.err && (
-              <div className="note-card p-2.5 text-sm space-y-2">
-                <p className="text-teal">{impParsed.count} câu hợp lệ{impParsed.skipped?.length ? ` · bỏ qua ${impParsed.skipped.length} dòng thiếu dữ liệu (dòng ${impParsed.skipped.slice(0, 8).join(', ')})` : ''}{impParsed.bad ? ` · ${impParsed.bad} câu còn lỗi` : ''}</p>
-                <PrimaryButton onClick={runImport} disabled={!impParsed.count || impBusy} className="!px-4 !py-2 text-sm rounded-lg">
+              <div className="note-card edu-p-2-5 edu-text-sm edu-space-y-2">
+                <p className="edu-text-teal">{impParsed.count} câu hợp lệ{impParsed.skipped?.length ? ` · bỏ qua ${impParsed.skipped.length} dòng thiếu dữ liệu (dòng ${impParsed.skipped.slice(0, 8).join(', ')})` : ''}{impParsed.bad ? ` · ${impParsed.bad} câu còn lỗi` : ''}</p>
+                <PrimaryButton onClick={runImport} disabled={!impParsed.count || impBusy} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">
                   {impBusy ? 'Đang nhập...' : `Nhập ${impParsed.count} câu (${impMode === 'replace' ? 'ghi đè' : 'thêm'})`}
                 </PrimaryButton>
-                {impMode === 'replace' && <p className="text-[11px] text-ticket">“Thay thế” xóa toàn bộ bank và cắt mọi liên kết bankId trong game.</p>}
+                {impMode === 'replace' && <p className="edu-text-11px edu-text-ticket">“Thay thế” xóa toàn bộ bank và cắt mọi liên kết bankId trong game.</p>}
               </div>
             )}
-            <div className="flex justify-end">
-              <GhostButton onClick={() => setImpOpen(false)} className="!px-4 !py-2 text-sm rounded-lg">Đóng</GhostButton>
+            <div className="edu-flex edu-justify-end">
+              <GhostButton onClick={() => setImpOpen(false)} className="edu-imp-px-4 edu-imp-py-2 edu-text-sm edu-rounded-lg">Đóng</GhostButton>
             </div>
           </div>
         </Modal>
@@ -859,7 +859,7 @@ export default function QuestionBankManagement({ showToast }) {
         <AiGenerateQuestionsModal
           description={(
             <>
-              AI sinh câu hỏi trắc nghiệm rồi thêm vào <strong className="text-ink">ngân hàng câu hỏi</strong>.
+              AI sinh câu hỏi trắc nghiệm rồi thêm vào <strong className="edu-text-ink">ngân hàng câu hỏi</strong>.
               Bạn duyệt từng câu rồi mới thêm — câu trùng với câu đã có trong ngân hàng sẽ tự bị bỏ qua.
             </>
           )}

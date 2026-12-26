@@ -22,6 +22,7 @@ import BottomNav from "../components/BottomNav.jsx";
 import useChatUnread from "../hooks/useChatUnread.js";
 import { EmptyState, ErrorState, Loader } from "../components/ui";
 import "./category-gq.css";
+import StudentPageHeader from "../components/student/StudentPageHeader.jsx";
 
 /* ════════════════════════════════════════════════════════════════════
    TRANG DANH MỤC BÀI HỌC & TRÒ CHƠI — route /categories (2026-11-09).
@@ -160,7 +161,7 @@ function buildCatalog(games, apiSubjects) {
   return { bySubject, subjects: ordered, sortTopics };
 }
 
-export default function CategoryPage({ onSelectGame, userAuth, hideBottomNav = false, showHomeLink = false }) {
+export default function CategoryPage({ onSelectGame, userAuth, hideBottomNav = false }) {
   const [games, setGames] = useState(null);
   const [apiSubjects, setApiSubjects] = useState([]);
   const [error, setError] = useState(null);
@@ -307,24 +308,11 @@ export default function CategoryPage({ onSelectGame, userAuth, hideBottomNav = f
             nào khác. CSS chỉ hiện nút này từ 1024px trở lên — mobile giữ
             nguyên hành vi cũ (về bằng BottomNav). Panel nhúng trong trang
             Bé không truyền showHomeLink nên không hiện. */}
-        {showHomeLink && (
-          <button type="button" className="cat-home-link" onClick={() => navigate("/")}>
-            <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-            <span>Về trang chủ</span>
-          </button>
-        )}
-        <header className="cat-head">
-          <h1 className="cat-title">
-            {tab === "games" ? "Game học tập 🎮" : tab === "relax" ? "Game thư giãn 🌿" : "Khám phá danh mục 📚"}
-          </h1>
-          <p className="cat-sub">
-            {tab === "games"
-              ? "Tất cả trò chơi học tập đang chờ bé!"
-              : tab === "relax"
-                ? "Chơi không cần mạng · tiến độ lưu trên máy"
-                : "Chọn môn học mà bé yêu thích nhé!"}
-          </p>
-        </header>
+        <StudentPageHeader
+          title={tab === "games" ? "Game học tập 🎮" : tab === "relax" ? "Game thư giãn 🌿" : "Khám phá danh mục 📚"}
+          subtitle={tab === "games" ? "Tất cả trò chơi học tập đang chờ bé!" : tab === "relax" ? "Chơi không cần mạng · tiến độ lưu trên máy" : "Chọn môn học mà bé yêu thích nhé!"}
+          showBack={!hideBottomNav}
+        />
 
         <div className="cat-tabs" role="tablist" aria-label="Danh mục">
           {CATEGORY_TABS.map((t) => (

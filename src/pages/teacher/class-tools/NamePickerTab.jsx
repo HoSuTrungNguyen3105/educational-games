@@ -56,13 +56,13 @@ function SpinWheel({ pool, rotation, spinning, numberById }) {
 
   return (
     <div
-      className="w-full h-full"
+      className="edu-w-full edu-h-full"
       style={{
         transform: `rotate(${rotation}deg)`,
         transition: spinning ? `transform ${SPIN_MS}ms cubic-bezier(0.12, 0.8, 0.08, 1)` : "none",
       }}
     >
-      <svg viewBox={`0 0 ${size} ${size}`} className="w-full h-full block">
+      <svg viewBox={`0 0 ${size} ${size}`} className="edu-w-full edu-h-full edu-block">
         {n === 1 ? (
           <circle cx={c} cy={c} r={r} fill={SERIES_COLORS[0]} stroke="#fff" strokeWidth="2" />
         ) : (
@@ -238,11 +238,11 @@ export default function NamePickerTab({ roster, showToast }) {
 
   const winnerIds = new Set(winners.map((w) => w.id));
   const numberTable = (
-    <aside className="rounded-2xl border border-ink/10 bg-paper2/50 overflow-hidden flex flex-col min-h-0">
-      <p className="px-3 py-2.5 text-xs font-display font-bold text-ink/70 border-b border-ink/10 bg-white/70">
+    <aside className="edu-rounded-2xl edu-border edu-border-ink-10 edu-bg-paper2-50 edu-overflow-hidden edu-flex edu-flex-col edu-min-h-0">
+      <p className="edu-px-3 edu-py-2-5 edu-text-xs edu-font-display edu-font-bold edu-text-ink-70 edu-border-b edu-border-ink-10 edu-bg-white-70">
         Bảng số thứ tự ({students.length} học sinh)
       </p>
-      <div className="overflow-y-auto max-h-[320px] lg:max-h-[440px]">
+      <div className="edu-overflow-y-auto edu-max-h-320px edu-lg-max-h-440px">
         {students.map((s, i) => {
           const isWinner = winnerIds.has(s.id) && !spinning;
           const wasCalled = calledIds.includes(s.id);
@@ -253,23 +253,23 @@ export default function NamePickerTab({ roster, showToast }) {
                 if (el) tableRowRefs.current.set(s.id, el);
                 else tableRowRefs.current.delete(s.id);
               }}
-              className={`flex items-center gap-2.5 px-3 py-1.5 text-sm border-b border-ink/5 last:border-0 transition ${
-                isWinner ? "bg-emerald-100 font-bold text-ink" : inScope ? "text-ink/80" : "text-ink/35"
+              className={`edu-flex edu-items-center edu-gap-2-5 edu-px-3 edu-py-1-5 edu-text-sm edu-border-b edu-border-ink-5 edu-last-border-0 edu-transition ${
+                isWinner ? "edu-bg-emerald-100 edu-font-bold edu-text-ink" : inScope ? "edu-text-ink-80" : "edu-text-ink-35"
               }`}>
-              <span className={`shrink-0 w-8 h-6 grid place-items-center rounded-md text-xs font-display font-extrabold ${
-                isWinner ? "bg-emerald-600 text-white" : "bg-white border border-ink/10 text-ink/60"
+              <span className={`edu-shrink-0 edu-w-8 edu-h-6 edu-grid edu-place-items-center edu-rounded-md edu-text-xs edu-font-display edu-font-extrabold ${
+                isWinner ? "edu-bg-emerald-600 edu-text-white" : "edu-bg-white edu-border edu-border-ink-10 edu-text-ink-60"
               }`}>
                 {i + 1}
               </span>
-              <span className="flex-1 min-w-0 truncate">{s.name}</span>
-              {s.star && <Star className="w-3.5 h-3.5 shrink-0 text-amber-500 fill-amber-400" aria-label="Đặc biệt" />}
+              <span className="edu-flex-1 edu-min-w-0-179d12 edu-truncate">{s.name}</span>
+              {s.star && <Star className="edu-w-3-5 edu-h-3-5 edu-shrink-0 edu-text-amber-500 edu-fill-amber-400" aria-label="Đặc biệt" />}
               {s.gender && (
-                <span className="shrink-0 text-[10px] font-semibold text-ink/40">
+                <span className="edu-shrink-0 edu-text-10px edu-font-semibold edu-text-ink-40">
                   {s.gender === "female" ? "Nữ" : "Nam"}
                 </span>
               )}
               {wasCalled && !isWinner && (
-                <span className="shrink-0 text-[10px] font-semibold text-ink/35">đã gọi</span>
+                <span className="edu-shrink-0 edu-text-10px edu-font-semibold edu-text-ink-35">đã gọi</span>
               )}
             </div>
           );
@@ -280,82 +280,82 @@ export default function NamePickerTab({ roster, showToast }) {
 
   return (
     <div>
-      <div className="grid gap-4 xl:grid-cols-[minmax(300px,380px)_minmax(0,1fr)] items-start">
+      <div className="edu-grid edu-gap-4 edu-xl-grid-cols-minmax-300px-380px-minmax-0-1fr edu-items-start">
         <RosterPanel roster={roster} showToast={showToast} />
 
         <section ref={zoneRef}
-          className={`bg-white rounded-3xl border border-ink/10 shadow-sm p-4 sm:p-5 flex flex-col gap-4 ${isFullscreen ? "overflow-y-auto !rounded-none" : ""}`}>
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex max-w-full flex-wrap rounded-xl bg-ink/5 p-1">
+          className={`edu-bg-white edu-rounded-3xl edu-border edu-border-ink-10 edu-shadow-sm edu-p-4 edu-sm-p-5 edu-flex edu-flex-col edu-gap-4 ${isFullscreen ? "edu-overflow-y-auto edu-imp-rounded-none" : ""}`}>
+          <div className="edu-flex edu-items-center edu-justify-between edu-gap-2 edu-flex-wrap">
+            <div className="edu-flex edu-max-w-full edu-flex-wrap edu-rounded-xl edu-bg-ink-5 edu-p-1">
               {[
                 { key: "wheel", label: "Vòng quay" },
                 { key: "draw", label: "Bốc thăm" },
               ].map((t) => (
                 <button key={t.key} type="button" disabled={spinning} onClick={() => setMode(t.key)}
-                  className={`text-sm font-display font-semibold rounded-lg px-4 py-2 transition ${mode === t.key ? "bg-emerald-600 text-white shadow-sm" : "text-ink/55 hover:text-ink"}`}>
+                  className={`edu-text-sm edu-font-display edu-font-semibold edu-rounded-lg edu-px-4 edu-py-2 edu-transition ${mode === t.key ? "edu-bg-emerald-600 edu-text-white edu-shadow-sm" : "edu-text-ink-55 edu-hover-text-ink"}`}>
                   {t.label}
                 </button>
               ))}
             </div>
             <button type="button" onClick={toggleFullscreen}
-              className="inline-flex items-center gap-1.5 text-xs font-display font-semibold rounded-xl px-3 py-2 border border-ink/15 text-ink/70 hover:bg-ink/5 transition">
-              {isFullscreen ? <Shrink className="w-4 h-4" /> : <Expand className="w-4 h-4" />}
+              className="edu-inline-flex edu-items-center edu-gap-1-5 edu-text-xs edu-font-display edu-font-semibold edu-rounded-xl edu-px-3 edu-py-2 edu-border edu-border-ink-15 edu-text-ink-70 edu-hover-bg-ink-5 edu-transition">
+              {isFullscreen ? <Shrink className="edu-w-4 edu-h-4" /> : <Expand className="edu-w-4 edu-h-4" />}
               {isFullscreen ? "Thu nhỏ" : "Toàn màn hình"}
             </button>
           </div>
 
-          <div className="flex items-center gap-x-5 gap-y-2 flex-wrap text-sm">
-            <div className="flex items-center gap-2">
-              <span className="font-semibold text-ink/60">Phạm vi quay:</span>
-              <div className="flex max-w-full flex-wrap rounded-2xl bg-ink/5 p-1 sm:rounded-full">
+          <div className="edu-flex edu-items-center edu-gap-x-5 edu-gap-y-2 edu-flex-wrap edu-text-sm">
+            <div className="edu-flex edu-items-center edu-gap-2">
+              <span className="edu-font-semibold edu-text-ink-60">Phạm vi quay:</span>
+              <div className="edu-flex edu-max-w-full edu-flex-wrap edu-rounded-2xl edu-bg-ink-5 edu-p-1 edu-sm-rounded-full">
                 <button type="button" disabled={spinning} onClick={() => setScope("all")}
-                  className={`text-xs font-display font-semibold rounded-full px-3 py-1.5 transition ${scope === "all" ? "bg-white text-ink shadow-sm" : "text-ink/50"}`}>
+                  className={`edu-text-xs edu-font-display edu-font-semibold edu-rounded-full edu-px-3 edu-py-1-5 edu-transition ${scope === "all" ? "edu-bg-white edu-text-ink edu-shadow-sm" : "edu-text-ink-50"}`}>
                   Tất cả ({students.length})
                 </button>
                 <button type="button" disabled={spinning || starCount === 0} onClick={() => setScope("star")}
                   title={starCount === 0 ? "Chưa có học sinh nào được đánh dấu sao đặc biệt" : ""}
-                  className={`text-xs font-display font-semibold rounded-full px-3 py-1.5 transition disabled:opacity-40 ${scope === "star" ? "bg-white text-ink shadow-sm" : "text-ink/50"}`}>
+                  className={`edu-text-xs edu-font-display edu-font-semibold edu-rounded-full edu-px-3 edu-py-1-5 edu-transition edu-disabled-opacity-40 ${scope === "star" ? "edu-bg-white edu-text-ink edu-shadow-sm" : "edu-text-ink-50"}`}>
                   Chỉ đặc biệt ({starCount})
                 </button>
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="font-semibold text-ink/60">Số lượng gọi:</span>
-              <div className="inline-flex items-center rounded-full bg-ink/5 p-1">
+            <div className="edu-flex edu-items-center edu-gap-2">
+              <span className="edu-font-semibold edu-text-ink-60">Số lượng gọi:</span>
+              <div className="edu-inline-flex edu-items-center edu-rounded-full edu-bg-ink-5 edu-p-1">
                 <button type="button" disabled={spinning} onClick={() => setCount((c) => Math.max(1, c - 1))}
-                  className="w-7 h-7 grid place-items-center rounded-full font-bold text-ink/60 hover:bg-white disabled:opacity-40">−</button>
-                <span className="w-7 text-center font-display font-bold text-ink">{count}</span>
+                  className="edu-w-7 edu-h-7 edu-grid edu-place-items-center edu-rounded-full edu-font-bold edu-text-ink-60 edu-hover-bg-white edu-disabled-opacity-40">−</button>
+                <span className="edu-w-7 edu-text-center edu-font-display edu-font-bold edu-text-ink">{count}</span>
                 <button type="button" disabled={spinning} onClick={() => setCount((c) => Math.min(5, c + 1))}
-                  className="w-7 h-7 grid place-items-center rounded-full font-bold text-ink/60 hover:bg-white disabled:opacity-40">+</button>
+                  className="edu-w-7 edu-h-7 edu-grid edu-place-items-center edu-rounded-full edu-font-bold edu-text-ink-60 edu-hover-bg-white edu-disabled-opacity-40">+</button>
               </div>
             </div>
             <Checkbox checked={noRepeat} onChange={setNoRepeat} label="Không gọi lại người đã gọi" />
           </div>
 
           {students.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-ink/20 bg-paper2/60 px-4 py-10 text-center">
-              <p className="font-display font-bold text-ink">Chưa có danh sách để gọi tên</p>
-              <p className="text-sm text-ink/55 mt-1">Nạp danh sách học sinh ở panel bên trái trước, rồi quay gọi tên tại đây.</p>
+            <div className="edu-rounded-2xl edu-border edu-border-dashed edu-border-ink-20 edu-bg-paper2-60 edu-px-4 edu-py-10 edu-text-center">
+              <p className="edu-font-display edu-font-bold edu-text-ink">Chưa có danh sách để gọi tên</p>
+              <p className="edu-text-sm edu-text-ink-55 edu-mt-1-cc2c9a">Nạp danh sách học sinh ở panel bên trái trước, rồi quay gọi tên tại đây.</p>
             </div>
           ) : allCalled ? (
-            <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-10 text-center">
-              <p className="font-display font-bold text-ink">Đã gọi hết học sinh trong phạm vi này</p>
-              <p className="text-sm text-ink/55 mt-1">Bỏ chọn “Không gọi lại người đã gọi” hoặc đặt lại lịch sử để gọi tiếp.</p>
+            <div className="edu-rounded-2xl edu-border edu-border-amber-200 edu-bg-amber-50 edu-px-4 edu-py-10 edu-text-center">
+              <p className="edu-font-display edu-font-bold edu-text-ink">Đã gọi hết học sinh trong phạm vi này</p>
+              <p className="edu-text-sm edu-text-ink-55 edu-mt-1-cc2c9a">Bỏ chọn “Không gọi lại người đã gọi” hoặc đặt lại lịch sử để gọi tiếp.</p>
               <button type="button" onClick={clearHistory}
-                className="mt-3 font-display font-semibold text-sm rounded-2xl px-4 py-2.5 bg-ink text-paper hover:bg-ink2 active:scale-[0.98] transition">
+                className="edu-mt-3 edu-font-display edu-font-semibold edu-text-sm edu-rounded-2xl edu-px-4 edu-py-2-5 edu-bg-ink edu-text-paper edu-hover-bg-ink2 edu-active-scale-0-98 edu-transition">
                 Đặt lại lịch sử gọi
               </button>
             </div>
           ) : mode === "wheel" ? (
             wheelPool.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-ink/20 bg-paper2/60 px-4 py-10 text-center">
-                <p className="font-display font-bold text-ink">Phạm vi này chưa có học sinh nào</p>
-                <p className="text-sm text-ink/55 mt-1">Đánh dấu sao “đặc biệt” cho học sinh ở panel danh sách, hoặc chuyển phạm vi về “Tất cả”.</p>
+              <div className="edu-rounded-2xl edu-border edu-border-dashed edu-border-ink-20 edu-bg-paper2-60 edu-px-4 edu-py-10 edu-text-center">
+                <p className="edu-font-display edu-font-bold edu-text-ink">Phạm vi này chưa có học sinh nào</p>
+                <p className="edu-text-sm edu-text-ink-55 edu-mt-1-cc2c9a">Đánh dấu sao “đặc biệt” cho học sinh ở panel danh sách, hoặc chuyển phạm vi về “Tất cả”.</p>
               </div>
             ) : (
-            <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_250px] items-start">
-              <div className="relative mx-auto w-full max-w-[440px] aspect-square">
-                <div className="absolute left-1/2 -translate-x-1/2 -top-1 z-10 pointer-events-none">
+            <div className="edu-grid edu-gap-4 edu-xl-grid-cols-minmax-0-1fr-250px edu-items-start">
+              <div className="edu-relative edu-mx-auto edu-w-full edu-max-w-440px edu-aspect-square">
+                <div className="edu-absolute edu-left-1-2 edu-translate-x-1-2 edu-top-1 edu-z-10 edu-pointer-events-none">
                   <svg width="34" height="30" viewBox="0 0 34 30">
                     <polygon points="17,28 3,4 31,4" fill="#E4572E" stroke="#fff" strokeWidth="2" />
                   </svg>
@@ -366,19 +366,19 @@ export default function NamePickerTab({ roster, showToast }) {
             </div>
             )
           ) : (
-            <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_250px] items-start">
-            <div className="rounded-2xl bg-gradient-to-br from-emerald-700 to-emerald-900 min-h-[300px] flex flex-col items-center justify-center px-4 py-10 text-center">
+            <div className="edu-grid edu-gap-4 edu-xl-grid-cols-minmax-0-1fr-250px edu-items-start">
+            <div className="edu-rounded-2xl edu-bg-gradient-to-br edu-from-emerald-700 edu-to-emerald-900 edu-min-h-300px edu-flex edu-flex-col edu-items-center edu-justify-center edu-px-4 edu-py-10 edu-text-center">
               {spinning && drawDisplay ? (
-                <p className="font-display font-bold text-4xl sm:text-5xl text-white/90">{drawDisplay}</p>
+                <p className="edu-font-display edu-font-bold edu-text-4xl edu-sm-text-5xl edu-text-white-90">{drawDisplay}</p>
               ) : winners.length ? (
                 <>
-                  <p className="text-emerald-100/80 text-sm font-semibold mb-2">Học sinh được bốc trúng</p>
-                  <p className="font-display font-bold text-4xl sm:text-5xl text-white leading-tight">
+                  <p className="edu-text-emerald-100-80 edu-text-sm edu-font-semibold edu-mb-2">Học sinh được bốc trúng</p>
+                  <p className="edu-font-display edu-font-bold edu-text-4xl edu-sm-text-5xl edu-text-white edu-leading-tight">
                     {winners.map((w) => numberLabel(w)).join("  •  ")}
                   </p>
                 </>
               ) : (
-                <p className="font-display font-bold text-3xl text-white/70">Bấm “BỐC THĂM NGAY” để bắt đầu</p>
+                <p className="edu-font-display edu-font-bold edu-text-3xl edu-text-white-70">Bấm “BỐC THĂM NGAY” để bắt đầu</p>
               )}
             </div>
             {numberTable}
@@ -387,7 +387,7 @@ export default function NamePickerTab({ roster, showToast }) {
 
           {students.length > 0 && !allCalled && (
             <button type="button" onClick={trigger} disabled={spinning || !eligiblePool.length}
-              className="mx-auto font-display font-bold text-base rounded-2xl px-8 py-3.5 bg-emerald-600 text-white hover:bg-emerald-700 active:scale-[0.98] transition disabled:opacity-40 shadow-[0_4px_0_rgba(0,0,0,0.2)]">
+              className="edu-mx-auto edu-font-display edu-font-bold edu-text-base edu-rounded-2xl edu-px-8 edu-py-3-5 edu-bg-emerald-600 edu-text-white edu-hover-bg-emerald-700 edu-active-scale-0-98 edu-transition edu-disabled-opacity-40 edu-shadow-0-4px-0-rgba-0-0-0-0-2">
               {spinning
                 ? mode === "wheel" ? "Đang quay…" : "Đang bốc…"
                 : mode === "wheel" ? "QUAY NGAY (Phím R)" : "BỐC THĂM NGAY (Phím R)"}
@@ -395,38 +395,38 @@ export default function NamePickerTab({ roster, showToast }) {
           )}
 
           {winners.length > 0 && !spinning && mode === "wheel" && (
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-center">
-              <p className="text-xs font-semibold text-emerald-700 flex items-center justify-center gap-1.5">
-                <Sparkles className="w-4 h-4" /> Học sinh được gọi
+            <div className="edu-rounded-2xl edu-border edu-border-emerald-200 edu-bg-emerald-50 edu-px-4 edu-py-3 edu-text-center">
+              <p className="edu-text-xs edu-font-semibold edu-text-emerald-700 edu-flex edu-items-center edu-justify-center edu-gap-1-5">
+                <Sparkles className="edu-w-4 edu-h-4" /> Học sinh được gọi
               </p>
-              <p className="font-display font-bold text-2xl text-ink mt-1">
+              <p className="edu-font-display edu-font-bold edu-text-2xl edu-text-ink edu-mt-1-cc2c9a">
                 {winners.map((w) => numberLabel(w)).join("  •  ")}
               </p>
             </div>
           )}
 
-          <div className="border-t border-ink/10 pt-3">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold text-ink/50 flex items-center gap-1.5">
-                <History className="w-3.5 h-3.5" />
+          <div className="edu-border-t edu-border-ink-10 edu-pt-3">
+            <div className="edu-flex edu-items-center edu-justify-between edu-gap-2">
+              <p className="edu-text-xs edu-font-semibold edu-text-ink-50 edu-flex edu-items-center edu-gap-1-5">
+                <History className="edu-w-3-5 edu-h-3-5" />
                 Đã được gọi gần đây ({calledStudents.length}):
               </p>
               {calledStudents.length > 0 && (
                 <button type="button" onClick={clearHistory}
-                  className="text-xs font-semibold text-rose-500 hover:text-rose-600">Xoá lịch sử</button>
+                  className="edu-text-xs edu-font-semibold edu-text-rose-500 edu-hover-text-rose-600">Xoá lịch sử</button>
               )}
             </div>
             {calledStudents.length === 0 ? (
-              <p className="text-xs text-ink/40 mt-1.5">Chưa ai được gọi trong phiên này.</p>
+              <p className="edu-text-xs edu-text-ink-40 edu-mt-1-5">Chưa ai được gọi trong phiên này.</p>
             ) : (
-              <div className="flex gap-1.5 flex-wrap mt-2">
+              <div className="edu-flex edu-gap-1-5 edu-flex-wrap edu-mt-2-2c9310">
                 {[...calledStudents].reverse().slice(0, 15).map((s, i) => (
-                  <span key={`${s.id}-${i}`} className="text-xs font-semibold bg-paper2 border border-ink/10 text-ink/70 rounded-full px-2.5 py-1">
+                  <span key={`${s.id}-${i}`} className="edu-text-xs edu-font-semibold edu-bg-paper2 edu-border edu-border-ink-10 edu-text-ink-70 edu-rounded-full edu-px-2-5 edu-py-1">
                     {numberById.get(s.id) ?? "?"} · {s.name}
                   </span>
                 ))}
                 {calledStudents.length > 15 && (
-                  <span className="text-xs text-ink/40 px-1 py-1">… và {calledStudents.length - 15} bạn nữa</span>
+                  <span className="edu-text-xs edu-text-ink-40 edu-px-1 edu-py-1">… và {calledStudents.length - 15} bạn nữa</span>
                 )}
               </div>
             )}
@@ -434,7 +434,7 @@ export default function NamePickerTab({ roster, showToast }) {
         </section>
       </div>
 
-      <div className="mt-4 grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+      <div className="edu-mt-4 edu-grid edu-gap-4 edu-md-grid-cols-2 edu-2xl-grid-cols-3">
         <DiceRoller />
         <CoinFlip />
         <NumberDraw />

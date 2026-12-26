@@ -1,0 +1,640 @@
+/* CSS nền dùng chung mọi vai (biến màu, focus, thẻ, animation) — không Tailwind. */
+
+:root{
+  /* Bộ ba RGB của 4 màu trung tính trong tailwind.config.js:
+     ink/ink2/paper/paper2 = rgb(var(--rgb-*) / <alpha-value>). Chế độ Tối
+     ([data-theme="dark"] ở cuối file) chỉ đổi các biến này + bộ hex bên dưới. */
+  --rgb-ink: 29 46 74;
+  --rgb-ink2: 22 35 58;
+  --rgb-paper: 255 246 231;
+  --rgb-paper2: 255 251 242;
+  --line:#E2D2B2;
+  /* Chữ phụ: #8A7C63 chỉ ≈4.0:1 trên thẻ kem → #71634C ≈5.6:1, dễ đọc hơn
+     cho bé + phụ huynh mà vẫn giữ tông nâu ấm. Dark có --muted riêng. */
+  --muted:#71634C;
+  --text-dark:#20283A;
+  /* Bảng màu trang web (khớp `tailwind.config.js`) dạng CSS var,
+   * để các trang dùng `style={{ background: "var(--card)" }}` — profile,
+   * modal tuỳ chỉnh avatar, điểm danh, quyên góp — có nền thật. */
+  --ink:#1D2E4A;
+  --bg:#FFF3DE;
+  --card:#FFFBF2;
+  --stage:#FFF6E7;
+  --accent:#1B998B;
+  --focus:#1B998B;
+  --focus-soft:rgba(27,153,139,.28);
+  --accent-bg:#DBF1EE;
+  --onaccent:#FFFFFF;
+  --gold:#F4B942;
+  --purple:#8B5CF6;
+  --pink:#FF6F91;
+  --sat: env(safe-area-inset-top);
+  --sab: env(safe-area-inset-bottom);
+  --sal: env(safe-area-inset-left);
+  --sar: env(safe-area-inset-right);
+}
+*{ -webkit-tap-highlight-color: transparent; }
+/* Nút bấm phản hồi tức thì trên cảm ứng + chặn double-tap-zoom làm gián đoạn bé chơi. */
+[role="button"], input[type="submit"] {
+  touch-action: manipulation;
+}
+/* Focus nhẹ màu ngọc khi điều hướng bằng bàn phím/remote — vẫn thấy rõ đang ở đâu. */
+:focus-visible{ outline: 2px solid var(--focus); outline-offset: 2px; }
+::selection{ background: #ffd45e; color: #1d2e4a; }
+html{ height:100%; max-width:100%;  overflow-x:clip; overflow-y:scroll; overscroll-behavior:none; }
+body{ height:100%; max-width:100%;  overflow-x:clip; background:var(--stage); color:var(--text-dark); font-family:'Be Vietnam Pro', sans-serif; padding-top: var(--sat); padding-left: var(--sal); padding-right: var(--sar); overscroll-behavior:none; }
+#root{  min-height:100dvh; width:100%; max-width:100%; }
+
+.dash-rule{ border:none; border-top:2px dashed var(--line); }
+.dash-rule-light{ border:none; border-top:2px dashed rgba(255,246,231,0.28); }
+
+.safe-area-top{ padding-top: env(safe-area-inset-top); }
+
+.stamp-token{
+  display:flex; align-items:center; justify-content:center;
+  border-radius:9999px;
+  border:3px dashed var(--ring, #F4B942);
+  background:var(--card);
+
+}
+
+.note-card{ background:var(--card); border:1px solid var(--line);  }
+
+.marquee-panel{
+  background: radial-gradient(120% 140% at 10% 0%, #2A4770 0%, #1D2E4A 45%, #16233A 100%);
+  position:relative;
+}
+.marquee-lights{
+  height:10px;
+  background-image: radial-gradient(circle, #F4B942 2.5px, transparent 2.6px);
+  background-size: 22px 10px;
+  background-position: center;
+  opacity:.85;
+  animation: bulb-flicker 1.6s steps(2) infinite;
+}
+@keyframes bulb-flicker{ 50%{ opacity:.35; } }
+
+.ticket-stub{
+  position:relative;
+  display:flex;
+  align-items:stretch;
+  background:var(--card);
+  border:2px dashed rgba(29,46,74,0.35);
+  border-radius:18px;
+  overflow:hidden;
+}
+.ticket-stub::before, .ticket-stub::after{
+  content:"";
+  position:absolute;
+  top:50%; transform:translateY(-50%);
+  width:26px; height:26px;
+  border-radius:9999px;
+  background: var(--notch-bg, var(--stage));
+  z-index:2;
+}
+.ticket-stub::before{ left:-13px; }
+.ticket-stub::after{ right:-13px; }
+.ticket-stub-tab{
+  flex-shrink:0;
+  width:64px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:26px;
+  border-right:2px dashed rgba(29,46,74,0.3);
+  background: rgba(244,185,66,0.16);
+}
+.ticket-stub-body{ flex:1; padding:14px 18px; }
+/* Modal nhập mã: bỏ viền cam/nét đứt quanh ô nhập; focus chỉ sáng nhẹ
+   bằng viền xanh ngọc mảnh + quầng mờ để bé vẫn thấy đang nhập ở đâu. */
+.ticket-stub.enter-code-field{
+  border:1px solid rgba(29,46,74,0.14);
+  box-shadow:0 1px 3px rgba(29,46,74,.05), 0 8px 18px rgba(29,46,74,.06);
+}
+.ticket-stub.enter-code-field:focus-within{
+  border-color:rgba(27,153,139,.45);
+  box-shadow:0 0 0 3px rgba(27,153,139,.14), 0 8px 18px rgba(29,46,74,.06);
+}
+.enter-code-field .ticket-stub-tab{ border-right:1px solid rgba(29,46,74,0.1); }
+.enter-code-field input:focus,
+.enter-code-field input:focus-visible{ outline:none; }
+
+::-webkit-scrollbar{ width:8px; height:8px; }
+::-webkit-scrollbar-thumb{ background:var(--line); border-radius:8px; }
+
+@keyframes pop-in{ 0%{ transform:scale(.92); opacity:0; } 100%{ transform:scale(1); opacity:1; } }
+.anim-pop{ animation: pop-in .28s cubic-bezier(.2,.9,.3,1.3) both; }
+
+@keyframes float-slow{ 0%,100%{ transform: translateY(0px) rotate(-1deg); } 50%{ transform: translateY(-6px) rotate(1deg); } }
+.float-slow{ animation: float-slow 3.6s ease-in-out infinite; }
+
+@keyframes spin-wheel {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.wheel-spinning { animation: spin-wheel 4s cubic-bezier(0.17, 0.67, 0.12, 0.99) forwards; }
+
+@keyframes bob-hero{ 0%,100%{ transform: translateY(0); } 50%{ transform: translateY(-10px); } }
+.bob-hero{ animation: bob-hero .9s ease-in-out infinite; }
+
+@keyframes run-cycle{ 0%,100%{ transform: translateY(0) rotate(0deg); } 50%{ transform: translateY(-4px) rotate(-4deg); } }
+.run-cycle{ animation: run-cycle .4s ease-in-out infinite; }
+
+@keyframes shake-hit{ 0%,100%{ transform: translateX(0); } 25%{ transform: translateX(-6px); } 75%{ transform: translateX(6px); } }
+.shake-hit{ animation: shake-hit .35s ease-in-out; }
+
+@media (prefers-reduced-motion: reduce){ .anim-pop, .float-slow, .marquee-lights, .wheel-spinning, .bob-hero, .run-cycle, .shake-hit, .animate-blob, .animate-float, .animate-gradient, .animate-fade-in-up, .animate-bounce-slow, .animate-sparkle{ animation:none !important; } }
+
+/* ============================================================
+   Màn hình Loading toàn màn hình (ServerWakeBanner)
+   - Phủ kín màn hình lúc mở app (splash) trong lúc chờ backend
+     Render "ngủ" dậy: thẻ tối ở giữa gồm nhân vật Sao đang chạy,
+     câu khích lệ, chữ "Loading" và vòng tròn tiến trình %.
+   - Pha "completing": opacity mờ dần nhưng delay .35s để người
+     dùng kịp thấy vòng chạy đủ 100% trước khi biến mất.
+   - Có nút "Chơi offline trong lúc chờ" để không chặn bé khi
+     máy chủ dậy chậm.
+   ============================================================ */
+.wake-screen{
+  position:fixed; inset:0; z-index:9990;
+  display:flex; align-items:center; justify-content:center;
+  padding:1rem;
+  background:
+    radial-gradient(60rem 30rem at 50% -10%, rgba(64,86,178,.45), transparent 60%),
+    linear-gradient(180deg, #141c3d 0%, #0d1330 55%, #090e22 100%);
+  opacity:1; transition:opacity .35s ease;
+}
+.wake-screen--completing{ opacity:0; transition-delay:.35s; pointer-events:none; }
+.wake-card{
+  display:flex; flex-direction:column; align-items:center;
+  text-align:center; max-width:22rem; width:100%;
+  color:#eef1ff;
+}
+.wake-star{ width:190px; max-width:60vw; height:auto; }
+/* Nhân vật Sao Vàng chạy: sheet 4 khung (68×76) chạy steps() ngay khi
+   hiện, không chờ JS nạp metadata. */
+.wake-mascot{
+  width:125px; height:140px;
+  background-repeat:no-repeat;
+  background-size:400% 100%;
+  image-rendering:pixelated;
+  animation:wake-run .58s steps(4) infinite;
+}
+@keyframes wake-run{ from{ background-position:0% 0; } to{ background-position:133.333% 0; } }
+.wake-star__body{ animation:wake-bob .44s ease-in-out infinite alternate; }
+.wake-star__shadow{ animation:wake-shadow .44s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; }
+.wake-limb{ transform-box:fill-box; }
+.wake-limb--front-l{ transform-origin:15% 10%; animation:wake-swing .44s ease-in-out infinite alternate; }
+.wake-limb--back-l{ transform-origin:85% 10%; animation:wake-swing .44s ease-in-out infinite alternate-reverse; }
+.wake-limb--front-r{ transform-origin:10% 90%; animation:wake-swing-arm .44s ease-in-out infinite alternate-reverse; }
+.wake-limb--back-r{ transform-origin:90% 90%; animation:wake-swing-arm .44s ease-in-out infinite alternate; }
+@keyframes wake-bob{ from{ transform:translateY(0); } to{ transform:translateY(-7px); } }
+@keyframes wake-shadow{ from{ transform:scaleX(1); opacity:.35; } to{ transform:scaleX(.78); opacity:.22; } }
+@keyframes wake-swing{ from{ transform:rotate(24deg); } to{ transform:rotate(-24deg); } }
+@keyframes wake-swing-arm{ from{ transform:rotate(18deg); } to{ transform:rotate(-18deg); } }
+.wake-quote{
+  margin-top:1.1rem; font-size:1.3rem; line-height:1.45; font-weight:600;
+  min-height:3.8rem; display:flex; align-items:flex-end; justify-content:center;
+}
+.wake-quote-by{ margin-top:.35rem; font-size:.95rem; color:#aab4e8; }
+.wake-loading{
+  margin-top:1.4rem; font-size:1rem; font-weight:600; letter-spacing:.14em;
+  text-transform:uppercase; color:#ffd23e;
+}
+.wake-dots span{ animation:wake-dot 1.2s infinite; }
+.wake-dots span:nth-child(2){ animation-delay:.2s; }
+.wake-dots span:nth-child(3){ animation-delay:.4s; }
+@keyframes wake-dot{ 0%, 60%, 100%{ opacity:.2; } 30%{ opacity:1; } }
+.wake-hint{ margin-top:.45rem; font-size:.85rem; line-height:1.5; color:#aab4e8; max-width:19rem; }
+.wake-ring{ position:relative; width:92px; height:92px; margin-top:1.5rem; }
+.wake-ring__svg{ width:100%; height:100%; display:block; }
+.wake-ring__value{ transition:stroke-dashoffset .25s ease; }
+.wake-ring__pct{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-size:1.05rem; font-weight:700; color:#eef1ff;
+}
+.wake-actions{ margin-top:1.5rem; display:flex; gap:.6rem; flex-wrap:wrap; justify-content:center; }
+.wake-btn{
+  border:1px solid rgba(255,255,255,.28); color:#eef1ff; background:transparent;
+  border-radius:9999px; padding:.5rem 1.1rem; font-size:.85rem; font-weight:600;
+  cursor:pointer;
+}
+.wake-btn--primary{ background:#ffd23e; border-color:#ffd23e; color:#26324d; }
+@media (prefers-reduced-motion: reduce){
+  .wake-screen, .wake-ring__value{ transition:none !important; }
+  .wake-star__body, .wake-star__shadow, .wake-limb, .wake-dots span, .wake-mascot{ animation:none !important; }
+}
+
+/* Ô nhập liệu: bỏ outline vàng/hồng dày, chỉ viền ngọc + quầng mềm.
+   :root nâng độ ưu tiên để ring Tailwind (focus:ring-gold…) cũng về cùng màu ngọc. */
+input:focus, select:focus, textarea:focus{
+  outline: 2px solid var(--focus-soft);
+  outline-offset: 1px;
+  border-color: var(--focus);
+}
+:root input:focus, :root select:focus, :root textarea:focus{ --tw-ring-color: var(--focus-soft); }
+input[type="checkbox"]:focus, input[type="radio"]:focus,
+input[type="range"]:focus, input[type="color"]:focus, input[type="file"]:focus{
+  outline: none; border-color: revert;
+}
+input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible,
+input[type="range"]:focus-visible{
+  outline: 2px solid var(--focus); outline-offset: 2px;
+}
+
+/* === KIDS-FRIENDLY ANIMATIONS === */
+
+/* Blob animation cho background gradients */
+@keyframes blob {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(20px, -30px) scale(1.1); }
+  50% { transform: translate(-20px, 20px) scale(0.9); }
+  75% { transform: translate(30px, 10px) scale(1.05); }
+}
+.animate-blob { animation: blob 8s ease-in-out infinite; }
+.animation-delay-2000 { animation-delay: 2s; }
+.animation-delay-4000 { animation-delay: 4s; }
+
+/* Float animation cho icons */
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.8; }
+  25% { transform: translateY(-20px) rotate(5deg); opacity: 1; }
+  50% { transform: translateY(-10px) rotate(-5deg); opacity: 0.9; }
+  75% { transform: translateY(-25px) rotate(3deg); opacity: 1; }
+}
+.animate-float { animation: float 4s ease-in-out infinite; }
+
+/* Gradient text animation */
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.animate-gradient {
+  background-size: 200% 200%;
+  animation: gradient-shift 4s ease infinite;
+}
+
+/* Fade in up animation */
+@keyframes fade-in-up {
+  0% { opacity: 0; transform: translateY(30px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in-up { animation: fade-in-up 0.6s ease-out both; }
+.animation-delay-300 { animation-delay: 0.3s; }
+.animation-delay-500 { animation-delay: 0.5s; }
+
+/* Bounce slow animation */
+@keyframes bounce-slow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.animate-bounce-slow { animation: bounce-slow 2s ease-in-out infinite; }
+
+/* Sparkle animation */
+@keyframes sparkle {
+  0%, 100% { opacity: 0; transform: scale(0.5) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.2) rotate(180deg); }
+}
+.animate-sparkle { animation: sparkle 1.5s ease-in-out infinite; }
+
+/* Pulse glow animation */
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(251, 146, 60, 0.5); }
+  50% { box-shadow: 0 0 40px rgba(251, 146, 60, 0.8); }
+}
+.animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+
+/* Line clamp utility */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Card hover effects */
+button.group:hover .group-hover\:scale-110 {
+  transform: scale(1.1);
+}
+
+.badge-status{ font-family:'JetBrains Mono', monospace; letter-spacing:.02em; }
+
+.clamp-2{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+
+/* Mobile improvements */
+@media (max-width: 640px) {
+  .container { padding: 16px; }
+  .game-card { margin-bottom: 12px; }
+  .wheel-container { transform: scale(0.85); margin: -20px auto; }
+  .btn-touch { min-height: 48px; min-width: 48px; }
+}
+
+/* Đáp án trong canvas thiết kế: tap nhanh, không bị double-tap-zoom trong iframe */
+.runtime-answer,
+.answer-chip {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* === CHỐNG ZOOM KHI CHẠM TRÊN MOBILE ===
+   - touch-action: manipulation: bỏ double-tap-zoom, tap 1 phát là phản hồi ngay
+   - font-size tối thiểu 16px: iOS không tự phóng to khi focus vào ô nhập liệu */
+button,
+a,
+input,
+select,
+textarea,
+label {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+input,
+select,
+textarea {
+  font-size: max(16px, 1em) !important;
+}
+
+/* PWA install prompt animation */
+@keyframes slideUp {
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.animate-slide-up {
+  animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ============================================================
+   iPhone PWA Safe Area (Status Bar)
+   - Chỉ áp dụng khi chạy dạng PWA (standalone)
+   - Không hardcode px, dùng env(safe-area-inset-top)
+   - Safe area phía trên luôn tím #a855f7
+   ============================================================ */
+@media (display-mode: standalone) {
+  body {
+    /* iOS PWA thường dùng viewport-fit=cover => nội dung có thể chui vào status bar nếu không đẩy xuống */
+    padding-top: env(safe-area-inset-top);
+    background: #a855f7;
+  }
+
+  /* Vùng nội dung bên dưới safe-area */
+  #root {
+    min-height: calc(100dvh - env(safe-area-inset-top));
+    background: #f8fafc;
+  }
+
+  /* Lớp phủ cố định để safe-area trên luôn cùng màu, kể cả khi scroll/overscroll */
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: env(safe-area-inset-top);
+    background: #a855f7;
+    z-index: 99999;
+    pointer-events: none;
+  }
+
+  /* Utility cho các phần tử fixed top-0 trên mobile (menu/header) */
+  .pwa-safe-top {
+    top: env(safe-area-inset-top) !important;
+  }
+  .pwa-safe-top-h {
+    height: calc(100% - env(safe-area-inset-top)) !important;
+  }
+}
+
+/* ============================================================
+   Hàng danh sách người ở màn hẹp (Tìm bạn, Bảng xếp hạng)
+   - Mẫu dùng chung cho hàng dạng [avatar + cột tên co giãn + phần tử
+     phụ kích thước cố định]: ở ≤480px phần tử phụ nhường dòng chính
+     cho tên để tên không bị ellipsis tới mức không đọc được.
+   - .person-actions: bọc cụm nút hành động của hàng. Ngoài 480px là
+     display:contents (vô hình về bố cục, desktop giữ nguyên); ở
+     ≤480px thành dòng 2 nằm dưới tên, thụt bằng bề rộng avatar.
+   - Bảng xếp hạng: ở ≤480px số xu (.lb-coin ở cuối hàng) ẩn khỏi
+     dòng chính và hiện ở dòng phụ (.lb-coin-sub) để tên + badge
+     "Bạn" có trọn bề rộng dòng.
+   ============================================================ */
+.person-actions{ display:contents; }
+.lb-coin{ display:inline-flex; }
+.lb-coin-sub{ display:none; }
+@media (max-width:480px){
+  .person-row{ flex-wrap:wrap; }
+  .person-actions{
+    display:flex; flex-wrap:wrap; align-items:center;
+    gap:.5rem; flex-basis:100%; padding-left:3.5rem;
+  }
+  .lb-coin{ display:none; }
+  .lb-coin-sub{ display:inline-flex; }
+}
+
+/* ============================================================
+   CHẾ ĐỘ TỐI (data-theme="dark" trên <html>)
+   - Bật/tắt bằng useTheme() (src/lib/hooks.js), lưu localStorage
+     "eduplay-theme"; script trong <head> của index.html áp sớm để
+     không nháy sáng. Mặc định là Sáng — KHÔNG tự theo hệ điều hành.
+   - Chỉ đổi màu TRUNG TÍNH (nền/chữ/viền qua bộ biến ở :root và 4 biến
+     --rgb-* nuôi tailwind.config). Màu nhấn thương hiệu (ticket cam,
+     gold, teal, pink, purple) giữ nguyên ở cả hai chế độ.
+   - Bề mặt riêng của trang chủ xử lý ở cuối home-gq.css, khu quản trị
+     ở admin.css ([data-theme="dark"] .edu-admin).
+   ============================================================ */
+[data-theme="dark"]{
+  --rgb-ink: 233 238 246;
+  --rgb-ink2: 203 213 229;
+  --rgb-paper: 15 23 38;
+  --rgb-paper2: 27 38 59;
+  --ink:#E9EEF6;
+  --bg:#0B1220;
+  --card:#1B263B;
+  --stage:#0F1726;
+  --line:#2A3A55;
+  --muted:#9AA7BC;
+  --text-dark:#E9EEF6;
+  --accent-bg:rgba(27,153,139,0.16);
+}
+
+/* Sửa chữ trắng không đọc được ở dark mode: đổi thành chữ tối khi nằm trên
+   bề mặt sáng/trung tính (không phải nút/badge có nền màu nhấn). */
+[data-theme="dark"] .text-white:not([class*="bg-ticket"]):not([class*="bg-gold"]):not([class*="bg-teal"]):not([class*="bg-pink"]):not([class*="bg-purple"]):not([class*="bg-accent"]):not([class*="bg-red"]):not([class*="bg-green"]):not([class*="bg-blue"]):not([class*="bg-orange"]):not([class*="bg-emerald"]):not([class*="bg-violet"]):not([class*="bg-sky"]):not([class*="bg-indigo"]):not([class*="bg-amber"]):not([class*="bg-rose"]):not([class*="bg-ink"]):not([class*="bg-black"]):not([class*="bg-\[#"]):not(button):not([role="button"]):not(a.rounded-full[class*="bg-"]) ,
+[data-theme="dark"] .edu-text-white:not([class*="edu-bg-ticket"]):not([class*="edu-bg-gold"]):not([class*="edu-bg-teal"]):not([class*="edu-bg-pink"]):not([class*="edu-bg-purple"]):not([class*="edu-bg-accent"]):not([class*="edu-bg-red"]):not([class*="edu-bg-green"]):not([class*="edu-bg-blue"]):not([class*="edu-bg-orange"]):not([class*="edu-bg-emerald"]):not([class*="edu-bg-violet"]):not([class*="edu-bg-sky"]):not([class*="edu-bg-indigo"]):not([class*="edu-bg-amber"]):not([class*="edu-bg-rose"]):not([class*="edu-bg-ink"]):not([class*="edu-bg-black"]):not([class*="edu-bg-\[#"]):not(button):not([role="button"]):not(a.edu-rounded-full[class*="edu-bg-"]) {
+  color: #111827 !important;
+}
+[data-theme="dark"] [style*="color:#fff"]:not([style*="background"]):not(button):not([role="button"]),
+[data-theme="dark"] [style*="color: #fff"]:not([style*="background"]):not(button):not([role="button"]),
+[data-theme="dark"] [style*="color:#ffffff"]:not([style*="background"]):not(button):not([role="button"]),
+[data-theme="dark"] [style*="color: white"]:not([style*="background"]):not(button):not([role="button"]) {
+  color: #111827 !important;
+}
+
+/* ============================================================
+   TINH CHỈNH THỊ GIÁC DÙNG CHUNG (Nguyên 20/12)
+   Áp cho mọi trang học sinh (Bài học/Bài tập/Nhiệm vụ/Bảng xếp
+   hạng/Hồ sơ/Tìm bạn…) qua token + class dùng chung — không sửa
+   từng trang JSX, không đổi layout. Trang quản trị có admin.css
+   riêng, các rule dưới đây không đụng cấu trúc của nó.
+   ============================================================ */
+
+/* Focus bàn phím/remote cho nút/link/ô nhập: vòng ngọc mảnh, không vàng.
+   Click chuột vào nút/link → không viền; ô nhập giữ quầng mềm ở rule trên. */
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible{
+  outline: 2px solid var(--focus); outline-offset: 2px;
+}
+button:focus:not(:focus-visible), a:focus:not(:focus-visible){ outline: none; }
+
+/* Thẻ ghi chú dùng chung: bo góc lớn hơn + bóng mềm như thẻ home */
+.note-card{
+  border-radius: 20px;
+  box-shadow: 0 1px 3px rgba(29,46,74,.05), 0 8px 18px rgba(29,46,74,.07);
+}
+[data-theme="dark"] .note-card{
+  box-shadow: 0 1px 3px rgba(0,0,0,.25), 0 8px 18px rgba(0,0,0,.3);
+}
+
+/* Vé/token: bóng mềm thay bóng cứng 2px */
+.stamp-token{ box-shadow: 0 2px 6px rgba(29,46,74,.1); }
+.ticket-stub{ box-shadow: 0 1px 3px rgba(29,46,74,.05), 0 8px 18px rgba(29,46,74,.07); }
+[data-theme="dark"] .ticket-stub{
+  box-shadow: 0 1px 3px rgba(0,0,0,.25), 0 8px 18px rgba(0,0,0,.3);
+}
+
+/* Tiêu đề hiển thị cân dòng (không đổi line-height toàn cục để
+   tránh xô lệch chiều cao các trang/game đang chạy ổn) */
+.font-display{ text-wrap: balance; }
+
+/* Scrollbar toàn cục: hover đậm hơn để biết kéo được */
+::-webkit-scrollbar-thumb:hover{ background: #d8c49a; }
+[data-theme="dark"] ::-webkit-scrollbar-thumb{ background: #2A3A55; }
+[data-theme="dark"] ::-webkit-scrollbar-thumb:hover{ background: #3B507A; }
+
+/* Reduced motion: bổ sung animation rule cũ chưa phủ */
+@media (prefers-reduced-motion: reduce){
+  .animate-pulse-glow, .animate-slide-up{ animation: none !important; }
+}
+
+/* In giấy khen thành tựu: chỉ in tờ giấy khen, ẩn toàn bộ giao diện còn lại.
+   Gốc lỗi bản cũ: giấy khen nằm trong Modal có animation transform +
+   overflow-y-auto nên khối position:fixed bị neo theo thẻ modal và bị cắt,
+   @page lồng trong @media print bị Chrome bỏ qua (in dọc, trắng/cắt), và
+   nền gradient không có print-color-adjust nên máy in bỏ màu. */
+@page certificate {
+  size: A4 landscape;
+  margin: 0;
+}
+@media print {
+  html, body {
+    width: 297mm !important;
+    height: 210mm !important;
+    overflow: hidden !important;
+    background: #fff !important;
+  }
+  body * { visibility: hidden !important; }
+  /* Gỡ mọi thứ ở tổ tiên của giấy khen có thể neo/cắt khối fixed khi in:
+     transform/animation của Modal (anim-pop), overflow cuộn, filter/blur. */
+  body *:has(.certificate-print) {
+    transform: none !important;
+    animation: none !important;
+    overflow: visible !important;
+    max-height: none !important;
+    filter: none !important;
+    backdrop-filter: none !important;
+    contain: none !important;
+  }
+  .certificate-print, .certificate-print * {
+    visibility: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .certificate-print {
+    page: certificate;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 297mm !important;
+    height: 210mm !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    padding: 10mm !important;
+    background: #fff !important;
+  }
+  /* Tờ khen vừa một trang A4 ngang, không kéo dài hết khổ giấy. */
+  .certificate-print .certificate-sheet {
+    width: 257mm !important;
+    max-width: 257mm !important;
+    min-height: 172mm !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    padding: 12mm 16mm !important;
+    box-shadow: none !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+  .certificate-print .certificate-icon { font-size: 34pt !important; line-height: 1 !important; }
+  .certificate-print .certificate-title { font-size: 30pt !important; line-height: 1.15 !important; }
+  .certificate-print .certificate-name { font-size: 24pt !important; line-height: 1.2 !important; }
+  .certificate-print .certificate-desc { font-size: 12.5pt !important; max-width: 170mm !important; }
+  .certificate-print .certificate-footer { font-size: 10.5pt !important; }
+}
+
+/* Loading ban đầu kiểu Vòng triệu hồi Anime Theme (admin chọn ở Cài đặt).
+   SSR render cả Sao pixel lẫn vòng; cờ html[data-anime-loading] do script
+   <head> đặt từ cache TRƯỚC khi body vẽ quyết định loader nào hiện ngay
+   khung đầu, class wake-screen--* đỡ trường hợp chưa có cache mà
+   public-config trả summon. Chọn vòng thì Sao pixel display:none từ đầu,
+   không flash chờ hydrate/API. */
+.wake-loader--summon{display:none}
+html[data-anime-loading="summon"] .wake-loader--summon,
+.wake-screen--summon .wake-loader--summon{display:grid}
+html[data-anime-loading="summon"] .wake-loader--current,
+.wake-screen--summon .wake-loader--current{display:none}
+.wake-loading__summon{display:none}
+html[data-anime-loading="summon"] .wake-loading__summon,
+.wake-screen--summon .wake-loading__summon{display:inline}
+html[data-anime-loading="summon"] .wake-loading__current,
+.wake-screen--summon .wake-loading__current{display:none}
+.wake-summon{--summon-hue:calc(257 + var(--edu-anime-hue-num,0));--summon-sat:var(--edu-anime-sat,1);--summon-light:var(--edu-anime-light,1);--summon-speed:var(--edu-anime-speed,1);position:relative;width:190px;height:190px;place-items:center}
+.wake-summon__runes{position:absolute;width:170px;height:170px;animation:wake-summon-spin calc(var(--summon-speed,1)*9s) linear infinite}
+.wake-summon__runes circle{fill:none;stroke:hsl(var(--summon-hue,257) calc(100%*var(--summon-sat,1)) calc(77%*var(--summon-light,1)));stroke-opacity:.4;stroke-width:1;stroke-dasharray:2 7}
+.wake-summon__arc{position:absolute;width:122px;height:122px;border-radius:50%;border:2px solid transparent;border-top-color:hsl(calc(var(--summon-hue,257) - 5) calc(95%*var(--summon-sat,1)) calc(85%*var(--summon-light,1)));border-right-color:hsl(calc(var(--summon-hue,257) + 5) calc(83%*var(--summon-sat,1)) calc(58%*var(--summon-light,1))/.65);animation:wake-summon-spin calc(var(--summon-speed,1)*1.5s) cubic-bezier(.5,.1,.3,.9) infinite;filter:drop-shadow(0 0 9px hsl(calc(var(--summon-hue,257) + 5) calc(83%*var(--summon-sat,1)) calc(58%*var(--summon-light,1))))}
+.wake-summon__arc--rev{width:88px;height:88px;border-top-color:hsl(calc(var(--summon-hue,257) - 70) calc(92%*var(--summon-sat,1)) calc(69%*var(--summon-light,1)));border-right-color:hsl(calc(var(--summon-hue,257) - 65) calc(91%*var(--summon-sat,1)) calc(36%*var(--summon-light,1))/.55);animation-duration:calc(var(--summon-speed,1)*2.1s);animation-direction:reverse}
+.wake-summon__core{position:absolute;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle,#fff,hsl(calc(var(--summon-hue,257) - 2) calc(92%*var(--summon-sat,1)) calc(76%*var(--summon-light,1))) 55%,hsl(calc(var(--summon-hue,257) + 7) calc(67%*var(--summon-sat,1)) calc(35%*var(--summon-light,1))));box-shadow:0 0 28px hsl(calc(var(--summon-hue,257) - 2) calc(92%*var(--summon-sat,1)) calc(76%*var(--summon-light,1))/.7);animation:wake-summon-core calc(var(--summon-speed,1)*1.9s) ease-in-out infinite}
+.wake-summon__star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 8px hsl(calc(var(--summon-hue,257) - 3) calc(100%*var(--summon-sat,1)) calc(85%*var(--summon-light,1)));animation:wake-summon-star calc(var(--summon-speed,1)*2.6s) ease-in-out infinite}
+.wake-summon__label{position:absolute;bottom:0;font-size:9.5px;font-weight:600;letter-spacing:3px;color:hsl(calc(var(--summon-hue,257) - 7) calc(70%*var(--summon-sat,1)) calc(78%*var(--summon-light,1)));animation:wake-dot 1.8s steps(2,end) infinite}
+@keyframes wake-summon-spin{to{rotate:360deg}}
+@keyframes wake-summon-core{0%,100%{scale:.85}50%{scale:1.16}}
+@keyframes wake-summon-star{0%,100%{opacity:.1;scale:.6}50%{opacity:1;scale:1.4}}
+@media (prefers-reduced-motion:reduce){.wake-summon__runes,.wake-summon__arc,.wake-summon__core,.wake-summon__star,.wake-summon__label{animation:none!important}}
+
+/* Modal tràn viền như trang mới trên mobile (prop mobileFullscreen của Modal).
+   Dưới 640px: phủ kín màn hình, không bo góc, không đệm, cao đúng 100dvh.
+   Từ 640px: trở lại dạng card giữa màn hình như Modal thường. */
+.edu-modal-fullscreen-overlay { align-items: stretch; padding: 0; }
+.edu-modal-fullscreen {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border-radius: 0 !important;
+  overflow: hidden;
+}
+@media (min-width: 640px) {
+  .edu-modal-fullscreen-overlay { align-items: center; padding: 1rem; }
+  .edu-modal-fullscreen {
+    display: block;
+    height: auto;
+    max-height: 90dvh;
+    padding: 1.5rem;
+    border-radius: 20px !important;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .edu-modal-fullscreen--wide { max-width: 95vw; }
+  .edu-modal-fullscreen:not(.edu-modal-fullscreen--wide) { max-width: 28rem; }
+}

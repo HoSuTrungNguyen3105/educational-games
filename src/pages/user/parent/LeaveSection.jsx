@@ -12,9 +12,9 @@ const fmtDate = (v) => {
 };
 
 const LEAVE_META = {
-  pending: { label: "Chờ duyệt", cls: "bg-amber-100 text-amber-700" },
-  approved: { label: "Đã duyệt", cls: "bg-emerald-100 text-emerald-700" },
-  rejected: { label: "Từ chối", cls: "bg-red-100 text-red-700" },
+  pending: { label: "Chờ duyệt", cls: "edu-bg-amber-100 edu-text-amber-700" },
+  approved: { label: "Đã duyệt", cls: "edu-bg-emerald-100 edu-text-emerald-700" },
+  rejected: { label: "Từ chối", cls: "edu-bg-red-100 edu-text-red-700" },
 };
 
 export default function LeaveSection({ child, showToast }) {
@@ -37,53 +37,53 @@ export default function LeaveSection({ child, showToast }) {
     } finally { setBusy(false); }
   }
   return (
-    <div className="space-y-4 max-w-3xl">
-      <h1 className="text-xl font-bold text-[#1E293B]">Xin nghỉ học cho con</h1>
-      <form onSubmit={submit} className={`${cardCls} p-5 space-y-4`}>
-        <div className="grid sm:grid-cols-2 gap-4">
+    <div className="edu-space-y-4 edu-max-w-3xl">
+      <h1 className="edu-text-xl edu-font-bold edu-text-1e293b">Xin nghỉ học cho con</h1>
+      <form onSubmit={submit} className={`${cardCls} edu-p-5 edu-space-y-4`}>
+        <div className="edu-grid edu-sm-grid-cols-2 edu-gap-4">
           <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">Từ ngày</label>
+            <label className="edu-block edu-text-xs edu-font-bold edu-text-slate-500 edu-uppercase edu-tracking-wide edu-mb-1-5">Từ ngày</label>
             <input type="date" required value={form.dateFrom}
               onChange={(e) => setForm({ ...form, dateFrom: e.target.value, dateTo: form.dateTo < e.target.value ? e.target.value : form.dateTo })}
               className={inputCls} />
           </div>
           <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">Đến ngày</label>
+            <label className="edu-block edu-text-xs edu-font-bold edu-text-slate-500 edu-uppercase edu-tracking-wide edu-mb-1-5">Đến ngày</label>
             <input type="date" required value={form.dateTo} min={form.dateFrom}
               onChange={(e) => setForm({ ...form, dateTo: e.target.value })} className={inputCls} />
           </div>
         </div>
         <div>
-          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">Lý do</label>
+          <label className="edu-block edu-text-xs edu-font-bold edu-text-slate-500 edu-uppercase edu-tracking-wide edu-mb-1-5">Lý do</label>
           <textarea required rows={3} maxLength={500} value={form.reason}
             onChange={(e) => setForm({ ...form, reason: e.target.value })}
             placeholder="Ví dụ: Con bị sốt, gia đình xin cho con nghỉ 1 ngày..."
-            className={`${inputCls} resize-y`} />
+            className={`${inputCls} edu-resize-y`} />
         </div>
-        {formError && <p className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold">{formError}</p>}
+        {formError && <p className="edu-px-3 edu-py-2 edu-rounded-xl edu-bg-red-50 edu-border edu-border-red-200 edu-text-red-600 edu-text-xs edu-font-semibold">{formError}</p>}
         <button type="submit" disabled={busy} className={btnPrimary}>
-          <Send className="w-4 h-4" /> {busy ? "Đang gửi..." : "Gửi đơn xin nghỉ"}
+          <Send className="edu-w-4 edu-h-4" /> {busy ? "Đang gửi..." : "Gửi đơn xin nghỉ"}
         </button>
       </form>
       <SectionState loading={loading} error={error} onRetry={reload}>
-        <div className={`${cardCls} p-5`}>
-          <h2 className="font-bold text-[#1E293B] mb-3">Đơn đã gửi</h2>
+        <div className={`${cardCls} edu-p-5`}>
+          <h2 className="edu-font-bold edu-text-1e293b edu-mb-3">Đơn đã gửi</h2>
           {mine.length === 0 ? (
             <EmptyState title="Chưa gửi đơn nào" subtitle="Đơn xin nghỉ của con sẽ hiện ở đây kèm kết quả duyệt của giáo viên." />
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="edu-divide-y edu-divide-slate-100">
               {mine.map((r) => (
-                <div key={r.id} className="py-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold text-sm text-[#1E293B]">
+                <div key={r.id} className="edu-py-3">
+                  <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
+                    <span className="edu-font-semibold edu-text-sm edu-text-1e293b">
                       {r.dateFrom === r.dateTo ? fmtDate(r.dateFrom) : `${fmtDate(r.dateFrom)} → ${fmtDate(r.dateTo)}`}
                     </span>
-                    <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${LEAVE_META[r.status]?.cls}`}>
+                    <span className={`edu-px-2-5 edu-py-0-5 edu-rounded-full edu-text-xs edu-font-bold ${LEAVE_META[r.status]?.cls}`}>
                       {LEAVE_META[r.status]?.label || r.status}
                     </span>
-                    {r.decidedByName && <span className="text-xs text-slate-400">bởi {r.decidedByName}</span>}
+                    {r.decidedByName && <span className="edu-text-xs edu-text-slate-400">bởi {r.decidedByName}</span>}
                   </div>
-                  <p className="text-sm text-slate-500 mt-0.5">{r.reason}</p>
+                  <p className="edu-text-sm edu-text-slate-500 edu-mt-0-5-f8e47d">{r.reason}</p>
                 </div>
               ))}
             </div>

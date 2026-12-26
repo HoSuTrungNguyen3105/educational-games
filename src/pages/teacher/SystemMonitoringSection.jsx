@@ -55,7 +55,7 @@ function MetricChart({ history, metric, threshold }) {
 
   if (points.length < 2) {
     return (
-      <p className="py-8 text-center text-sm text-ink/50">
+      <p className="edu-py-8 edu-text-center edu-text-sm edu-text-ink-50">
         Chưa đủ mẫu để vẽ biểu đồ — máy chủ lấy mẫu định kỳ, quay lại sau ít phút.
       </p>
     )
@@ -72,7 +72,7 @@ function MetricChart({ history, metric, threshold }) {
 
   return (
     <div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`Biểu đồ ${metric.label}`}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="edu-w-full" role="img" aria-label={`Biểu đồ ${metric.label}`}>
         {threshold != null && (
           <>
             <line
@@ -86,7 +86,7 @@ function MetricChart({ history, metric, threshold }) {
         )}
         <polyline points={line} fill="none" stroke={metric.color} strokeWidth="2" strokeLinejoin="round" />
       </svg>
-      <div className="flex justify-between text-xs text-ink/50">
+      <div className="edu-flex edu-justify-between edu-text-xs edu-text-ink-50">
         <span>{fmtTime(points[0].at)}</span>
         <span>
           Đỉnh {fmtNum(peak, metric.unit)} · {points.length} điểm
@@ -157,17 +157,17 @@ export default function SystemMonitoringSection({ canEdit, showToast }) {
   }
 
   return (
-    <section className="note-card mt-4 p-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-display text-sm text-ink">Lịch sử &amp; cảnh báo ngưỡng</h3>
-        <div className="flex flex-wrap items-center gap-2">
+    <section className="note-card edu-mt-4 edu-p-4">
+      <div className="edu-mb-3 edu-flex edu-flex-wrap edu-items-center edu-justify-between edu-gap-2">
+        <h3 className="edu-font-display edu-text-sm edu-text-ink">Lịch sử &amp; cảnh báo ngưỡng</h3>
+        <div className="edu-flex edu-flex-wrap edu-items-center edu-gap-2">
           {RANGES.map((r) => (
             <button
               key={r.hours}
               type="button"
               onClick={() => setHours(r.hours)}
-              className={`rounded-full px-3 py-1 text-xs font-extrabold ${
-                hours === r.hours ? 'bg-ink text-paper' : 'bg-slate-100 text-ink/60'
+              className={`edu-rounded-full edu-px-3 edu-py-1 edu-text-xs edu-font-extrabold ${
+                hours === r.hours ? "edu-bg-ink edu-text-paper" : "edu-bg-slate-100 edu-text-ink-60"
               }`}
             >
               {r.label}
@@ -181,12 +181,12 @@ export default function SystemMonitoringSection({ canEdit, showToast }) {
         </div>
       </div>
 
-      {error && <p className="mb-3 text-sm font-semibold text-rose-600">{error}</p>}
-      {!data && !error && <p className="py-6 text-center text-sm text-ink/50">Đang tải lịch sử giám sát…</p>}
+      {error && <p className="edu-mb-3 edu-text-sm edu-font-semibold edu-text-rose-600">{error}</p>}
+      {!data && !error && <p className="edu-py-6 edu-text-center edu-text-sm edu-text-ink-50">Đang tải lịch sử giám sát…</p>}
 
       {data && (
         <>
-          <p className="mb-3 text-xs text-ink/50">
+          <p className="edu-mb-3 edu-text-xs edu-text-ink-50">
             {thresholds.enabled === false
               ? 'Lấy mẫu định kỳ đang TẮT trong ngưỡng cấu hình bên dưới.'
               : `Máy chủ lấy mẫu mỗi ${thresholds.intervalSec} giây, giữ lịch sử ${thresholds.retentionDays} ngày.`}
@@ -194,10 +194,10 @@ export default function SystemMonitoringSection({ canEdit, showToast }) {
           </p>
 
           {openAlerts.length > 0 && (
-            <div className="mb-3 space-y-2">
+            <div className="edu-mb-3 edu-space-y-2">
               {openAlerts.map((a) => (
-                <div key={a.id} className="flex items-start gap-2 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700">
-                  <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
+                <div key={a.id} className="edu-flex edu-items-start edu-gap-2 edu-rounded-xl edu-bg-rose-50 edu-px-3 edu-py-2 edu-text-sm edu-text-rose-700">
+                  <TriangleAlert className="edu-mt-0-5-f8e47d edu-h-4 edu-w-4 edu-shrink-0" />
                   <span>
                     <strong>{a.label}:</strong> {a.message} · từ {fmtTime(a.startedAt)}
                     {a.reopenCount > 0 ? ` · đã mở lại ${a.reopenCount} lần` : ''}
@@ -207,14 +207,14 @@ export default function SystemMonitoringSection({ canEdit, showToast }) {
             </div>
           )}
 
-          <div className="mb-2 flex flex-wrap gap-2">
+          <div className="edu-mb-2 edu-flex edu-flex-wrap edu-gap-2">
             {CHART_METRICS.map((m) => (
               <button
                 key={m.key}
                 type="button"
                 onClick={() => setMetricKey(m.key)}
-                className={`rounded-full px-3 py-1 text-xs font-extrabold ${
-                  metricKey === m.key ? 'bg-ink text-paper' : 'bg-slate-100 text-ink/60'
+                className={`edu-rounded-full edu-px-3 edu-py-1 edu-text-xs edu-font-extrabold ${
+                  metricKey === m.key ? "edu-bg-ink edu-text-paper" : "edu-bg-slate-100 edu-text-ink-60"
                 }`}
               >
                 {m.label}
@@ -223,54 +223,54 @@ export default function SystemMonitoringSection({ canEdit, showToast }) {
           </div>
           <MetricChart history={data.history} metric={metric} threshold={thresholds[metric.thresholdKey]} />
 
-          <div className="mt-4 grid gap-4 lg:grid-cols-2">
-            <div className="overflow-x-auto">
-              <h4 className="mb-2 text-xs font-extrabold uppercase tracking-wide text-ink/50">
+          <div className="edu-mt-4 edu-grid edu-gap-4 edu-lg-grid-cols-2">
+            <div className="edu-overflow-x-auto">
+              <h4 className="edu-mb-2 edu-text-xs edu-font-extrabold edu-uppercase edu-tracking-wide edu-text-ink-50">
                 Mẫu gần nhất
               </h4>
-              <table className="w-full text-left text-xs">
+              <table className="edu-w-full edu-text-left edu-text-xs">
                 <thead>
-                  <tr className="text-ink/50">
-                    <th className="py-1 pr-2">Thời gian</th>
-                    <th className="py-1 pr-2">API p95</th>
-                    <th className="py-1 pr-2">DB</th>
-                    <th className="py-1 pr-2">Heap</th>
-                    <th className="py-1">Lỗi</th>
+                  <tr className="edu-text-ink-50">
+                    <th className="edu-py-1 edu-pr-2">Thời gian</th>
+                    <th className="edu-py-1 edu-pr-2">API p95</th>
+                    <th className="edu-py-1 edu-pr-2">DB</th>
+                    <th className="edu-py-1 edu-pr-2">Heap</th>
+                    <th className="edu-py-1">Lỗi</th>
                   </tr>
                 </thead>
                 <tbody>
                   {recentSamples.map((s, i) => (
-                    <tr key={`${s.at}-${i}`} className="border-t border-ink/5">
-                      <td className="py-1 pr-2 whitespace-nowrap">{fmtTime(s.at)}</td>
-                      <td className="py-1 pr-2">{fmtNum(s.apiP95Ms, 'ms')}</td>
-                      <td className="py-1 pr-2">{s.dbOk === false ? 'Mất kết nối' : fmtNum(s.dbLatencyMs, 'ms')}</td>
-                      <td className="py-1 pr-2">{fmtNum(s.heapUsedPct, '%')}</td>
-                      <td className="py-1">{(s.serverErrorCount ?? 0) + (s.clientErrorCount ?? 0)}</td>
+                    <tr key={`${s.at}-${i}`} className="edu-border-t edu-border-ink-5">
+                      <td className="edu-py-1 edu-pr-2 edu-whitespace-nowrap">{fmtTime(s.at)}</td>
+                      <td className="edu-py-1 edu-pr-2">{fmtNum(s.apiP95Ms, 'ms')}</td>
+                      <td className="edu-py-1 edu-pr-2">{s.dbOk === false ? 'Mất kết nối' : fmtNum(s.dbLatencyMs, 'ms')}</td>
+                      <td className="edu-py-1 edu-pr-2">{fmtNum(s.heapUsedPct, '%')}</td>
+                      <td className="edu-py-1">{(s.serverErrorCount ?? 0) + (s.clientErrorCount ?? 0)}</td>
                     </tr>
                   ))}
                   {recentSamples.length === 0 && (
-                    <tr><td colSpan={5} className="py-2 text-ink/50">Chưa có mẫu trong khoảng thời gian này.</td></tr>
+                    <tr><td colSpan={5} className="edu-py-2 edu-text-ink-50">Chưa có mẫu trong khoảng thời gian này.</td></tr>
                   )}
                 </tbody>
               </table>
             </div>
 
             <div>
-              <h4 className="mb-2 text-xs font-extrabold uppercase tracking-wide text-ink/50">
+              <h4 className="edu-mb-2 edu-text-xs edu-font-extrabold edu-uppercase edu-tracking-wide edu-text-ink-50">
                 Cảnh báo gần đây
               </h4>
-              <ul className="space-y-2 text-xs">
+              <ul className="edu-space-y-2 edu-text-xs">
                 {(data.alerts || []).slice(0, 10).map((a) => (
-                  <li key={a.id} className="rounded-xl bg-slate-50 px-3 py-2">
+                  <li key={a.id} className="edu-rounded-xl edu-bg-slate-50 edu-px-3 edu-py-2">
                     <span
-                      className={`mr-2 rounded-full px-2 py-0.5 font-extrabold ${
-                        a.state === 'open' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'
+                      className={`edu-mr-2 edu-rounded-full edu-px-2 edu-py-0-5 edu-font-extrabold ${
+                        a.state === 'open' ? "edu-bg-rose-100 edu-text-rose-700" : "edu-bg-emerald-100 edu-text-emerald-700"
                       }`}
                     >
                       {a.state === 'open' ? 'Đang mở' : 'Đã đóng'}
                     </span>
                     <strong>{a.label}</strong> — {a.message}
-                    <div className="mt-0.5 text-ink/50">
+                    <div className="edu-mt-0-5-f8e47d edu-text-ink-50">
                       {fmtTime(a.startedAt)}
                       {a.resolvedAt ? ` → ${fmtTime(a.resolvedAt)}` : ''}
                       {a.peakValue != null ? ` · đỉnh ${fmtNum(a.peakValue, a.unit)}` : ''}
@@ -278,19 +278,19 @@ export default function SystemMonitoringSection({ canEdit, showToast }) {
                   </li>
                 ))}
                 {(data.alerts || []).length === 0 && (
-                  <li className="text-ink/50">Chưa có cảnh báo nào — hệ thống đang trong ngưỡng.</li>
+                  <li className="edu-text-ink-50">Chưa có cảnh báo nào — hệ thống đang trong ngưỡng.</li>
                 )}
               </ul>
             </div>
           </div>
 
-          <div className="mt-4 border-t border-ink/5 pt-4">
-            <h4 className="mb-2 text-xs font-extrabold uppercase tracking-wide text-ink/50">
+          <div className="edu-mt-4 edu-border-t edu-border-ink-5 edu-pt-4">
+            <h4 className="edu-mb-2 edu-text-xs edu-font-extrabold edu-uppercase edu-tracking-wide edu-text-ink-50">
               Ngưỡng cảnh báo {canEdit ? '' : '(chỉ đọc — cần quyền settings.edit để sửa)'}
             </h4>
             {form && (
               <>
-                <label className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink">
+                <label className="edu-mb-3 edu-flex edu-items-center edu-gap-2 edu-text-sm edu-font-semibold edu-text-ink">
                   <input
                     type="checkbox"
                     checked={form.enabled !== false}
@@ -299,9 +299,9 @@ export default function SystemMonitoringSection({ canEdit, showToast }) {
                   />
                   Bật lấy mẫu định kỳ &amp; cảnh báo
                 </label>
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="edu-grid edu-gap-3 edu-sm-grid-cols-2 edu-lg-grid-cols-3">
                   {THRESHOLD_FIELDS.map((f) => (
-                    <label key={f.key} className="text-xs font-bold text-ink/60">
+                    <label key={f.key} className="edu-text-xs edu-font-bold edu-text-ink-60">
                       {f.label}
                       <Input
                         type="number"
@@ -310,13 +310,13 @@ export default function SystemMonitoringSection({ canEdit, showToast }) {
                         value={form[f.key] ?? ''}
                         disabled={!canEdit}
                         onChange={(v) => setForm({ ...form, [f.key]: v === '' ? '' : Number(v) })}
-                        className="mt-1"
+                        className="edu-mt-1-cc2c9a"
                       />
                     </label>
                   ))}
                 </div>
                 {canEdit && (
-                  <div className="mt-3">
+                  <div className="edu-mt-3">
                     <GhostButton onClick={saveThresholds} disabled={saving}>
                       {saving ? 'Đang lưu…' : 'Lưu ngưỡng'}
                     </GhostButton>
