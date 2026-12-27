@@ -645,6 +645,7 @@ export const questionBankService = {
   async createSet(data) { return apiFetch("/api/question-banks/sets", { method: "POST", body: data }); },
   async updateSet(id, data) { return apiFetch(`/api/question-banks/sets/${encodeURIComponent(id)}`, { method: "PUT", body: data }); },
   async removeSet(id) { return apiFetch(`/api/question-banks/sets/${encodeURIComponent(id)}`, { method: "DELETE" }); },
+  async bulkRemoveSets(ids) { return apiFetch("/api/question-banks/sets/bulk", { method: "DELETE", body: { ids } }); },
   async checkSetAnswer(setId, questionId, answer) { return apiFetch(`/api/question-banks/sets/${encodeURIComponent(setId)}/check`, { method: "POST", body: { questionId, answer } }); },
   async linkToGame(bankId, gameId) { return apiFetch(`/api/question-banks/${encodeURIComponent(bankId)}/link/${encodeURIComponent(gameId)}`, { method: "POST" }); },
   async bulkLink(bankIds, gameId) { return apiFetch("/api/question-banks/bulk-link", { method: "POST", body: { bankIds, gameId } }); },
@@ -653,8 +654,10 @@ export const questionBankService = {
 };
 
 export const resultService = {
+  async listAll(range) { if (hasRange(range)) return fetchRangedList("/api/results", range); return apiFetch("/api/results") || []; },
   async listByGame(gameId, range) { if (hasRange(range)) return fetchRangedList(`/api/results/game/${gameId}`, range); return apiFetch(`/api/results/game/${gameId}`) || []; },
   async submit(result) { return apiFetch("/api/results", { method: "POST", body: result }); },
+  async deleteOrphans() { return apiFetch("/api/results/orphans", { method: "DELETE" }); },
 };
 
 export const gamePlayService = {
@@ -886,6 +889,7 @@ export const imageService = {
     return apiFetch(`/api/images${qs ? `?${qs}` : ""}`);
   },
   async search(q) { return apiFetch(`/api/images/search?q=${encodeURIComponent(q)}`); },
+  async get(publicId) { return apiFetch(`/api/images/${encodeURIComponent(publicId)}`); },
   async remove(publicId) { return apiFetch(`/api/images/${encodeURIComponent(publicId)}`, { method: "DELETE" }); },
   async removeMany(ids) { return apiFetch("/api/images", { method: "DELETE", body: { ids } }); },
   async claimUnowned(folder = "edu-game") { return apiFetch("/api/images/claim-unowned", { method: "POST", body: { folder } }); },
@@ -911,6 +915,7 @@ export const notificationService = {
   async registerDevice(token, deviceType = "WEB") { return apiFetch("/api/notifications/device-token", { method: "POST", body: { token, deviceType } }); },
   async removeDevice(token) { return apiFetch("/api/notifications/device-token", { method: "DELETE", body: { token } }); },
   async testPush() { return apiFetch("/api/notifications/test-push", { method: "POST" }); },
+  async bulkDelete(ids) { return apiFetch("/api/notifications/bulk", { method: "DELETE", body: { ids } }); },
   async deleteAll() { return apiFetch("/api/notifications/all", { method: "DELETE" }); },
   async resetDevices() { return apiFetch("/api/notifications/devices/reset", { method: "DELETE" }); },
 };
@@ -937,6 +942,7 @@ export const classService = {
     return apiFetch(`/api/classes/${id}/students`) || [];
   },
   async removeStudent(classId, studentId) { return apiFetch(`/api/classes/${classId}/students/${studentId}`, { method: "DELETE" }); },
+  async bulkRemoveStudents(classId, ids) { return apiFetch(`/api/classes/${classId}/students/bulk`, { method: "DELETE", body: { ids } }); },
   /** Học sinh chưa có lớp dùng được (định nghĩa chung phía server, khớp
    *  studentsWithoutClass ở Tổng quan) — Điểm danh dùng làm nhóm ảo. */
   async getUnassignedStudents() { return apiFetch("/api/classes/unassigned-students") || []; },
@@ -1029,6 +1035,10 @@ export const reminderService = {
     }
     return apiFetch("/api/reminders") || [];
   },
+  async create(data) { return apiFetch("/api/reminders", { method: "POST", body: data }); },
+  async update(id, data) { return apiFetch(`/api/reminders/${encodeURIComponent(id)}`, { method: "PUT", body: data }); },
+  async delete_(id) { return apiFetch(`/api/reminders/${encodeURIComponent(id)}`, { method: "DELETE" }); },
+  async trigger(id) { return apiFetch(`/api/reminders/${encodeURIComponent(id)}/trigger`, { method: "POST" }); },
   async getDue() { return apiFetch("/api/reminders/due") || []; },
   async getUpcoming(minutes) { return apiFetch(`/api/reminders/upcoming?minutes=${minutes || 60}`) || []; },
   async bulkRemove(ids) { return apiFetch("/api/reminders/bulk", { method: "DELETE", body: { ids } }); },
@@ -1090,6 +1100,10 @@ export const permissionService = {
     return apiFetch("/api/permissions/roles") || [];
   },
   async getRole(key) { return apiFetch(`/api/permissions/roles/${encodeURIComponent(key)}`); },
+  async createRole(data) { return apiFetch("/api/permissions/roles", { method: "POST", body: data }); },
+  async updateRole(key, data) { return apiFetch(`/api/permissions/roles/${encodeURIComponent(key)}`, { method: "PUT", body: data }); },
+  async deleteRole(key) { return apiFetch(`/api/permissions/roles/${encodeURIComponent(key)}`, { method: "DELETE" }); },
+  async bulkDeleteRoles(keys) { return apiFetch("/api/permissions/roles/bulk", { method: "DELETE", body: { ids: keys } }); },
   async rolesPaged(params = {}) {
     const qs = new URLSearchParams(params).toString();
     return apiFetch(`/api/roles${qs ? `?${qs}` : ""}`, { _withPagination: true });
@@ -1107,4 +1121,11 @@ export const permissionService = {
   async updatePermission(id, data) {
     return apiFetch(`/api/permissions/${encodeURIComponent(id)}`, { method: "PUT", body: data });
   },
+};
+
+export const wrongAnswersService = {
+  async list() { return apiFetch("/api/wrong-answers", { _noCache: true }); },
+  async create(payload) { return apiFetch("/api/wrong-answers", { method: "POST", body: payload }); },
+  async bulkRemove(ids) { return apiFetch("/api/wrong-answers/bulk", { method: "DELETE", body: { ids } }); },
+  async mastered(id) { return apiFetch(`/api/wrong-answers/${encodeURIComponent(id)}/mastered`, { method: "POST" }); },
 };

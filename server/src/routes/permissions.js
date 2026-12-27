@@ -6,7 +6,6 @@ import {
   createRole,
   updateRole,
   deleteRole,
-  getUserCounts,
   listPermissionsPaged,
   seedAllAccessPermissions,
   createPermission,
@@ -21,36 +20,6 @@ const router = Router();
 
 router.use(authenticate);
 
-// GET /api/permissions — danh sách quyền hạn phẳng, phân trang kiểu HiWeb:
-//   ?page=1&perPage=10&keyword=&sort_by=&sort_dir=&from_date=&to_date=&date_col=created_at
-// Mỗi bản ghi: { id, slug, name_vi, name_en, module, created_at, updated_at }
-// (route cũ /catalog vẫn giữ cho modal ma trận quyền.)
-router.get("/", requireRoles("admin", "teacher"), async (req, res, next) => {
-  try {
-    const q = req.query || {};
-    // ?from=&to= (phân đoạn bản ghi): hỗ trợ song song kiểu page/perPage cũ —
-    // thu thập qua listPermissionsPaged rồi cắt theo hợp đồng rangeList.
-    if (await respondWithPagedRange(req, res, async (p, pp) => {
-      const r = await listPermissionsPaged({ ...q, page: p, perPage: pp });
-      return { items: r.data, total: r.total };
-    })) return;
-    const { data, total, page, perPage } = await listPermissionsPaged(q);
-    sendSuccess(res, data, "success", buildPagination({
-      page,
-      perPage,
-      total,
-      keyword: String(q.keyword || "").trim(),
-      sortBy: String(q.sort_by || "").trim(),
-      sortDir: String(q.sort_dir || "DESC"),
-      fromDate: String(q.from_date || "").trim(),
-      toDate: String(q.to_date || "").trim(),
-      dateCol: String(q.date_col || "created_at"),
-    }));
-  } catch (e) {
-    next(e);
-  }
-});
-
 // POST /api/permissions — admin tạo quyền hạn mới.
 router.post("/", requireRoles("admin"), async (req, res, next) => {
   try {
@@ -63,7 +32,7 @@ router.post("/", requireRoles("admin"), async (req, res, next) => {
   }
 });
 
-// PUT/PATCH /api/permissions/:id — admin cập nhật tên/mô-đun (slug giữ nguyên).
+// PUT /api/permissions/:id — admin cập nhật tên/mô-đun (slug giữ nguyên).
 async function handleUpdatePermission(req, res, next) {
   try {
     const permission = await updatePermission(req.params.id, req.body || {});
@@ -75,7 +44,6 @@ async function handleUpdatePermission(req, res, next) {
   }
 }
 router.put("/:id", requireRoles("admin"), handleUpdatePermission);
-router.patch("/:id", requireRoles("admin"), handleUpdatePermission);
 
 // POST /api/permissions/all — admin tạo/seed các quyền `<module>_all` (toàn
 // quyền, chỉ admin tổng có) vào collection `permissions`. Chạy lại không sao cả
@@ -93,10 +61,9 @@ router.post("/all", requireRoles("admin"), async (req, res, next) => {
 // GET /api/permissions/catalog — Permission Catalog CHUẨN HOÁ: bản ghi
 // PHẲNG từng quyền { id, slug, name_vi, name_en, module, created_at,
 // updated_at } đọc từ collection `permissions`, có phân trang
-// (?from=&to= hoặc ?page=&perPage=, tìm kiếm ?keyword=) — cùng handler
-// với GET /api/permissions. (Endpoint /api/permissions/features cũ —
-// cấu trúc object {view, edit, delete} — ĐÃ BỊ LOẠI BỎ ở đợt refactor
-// Role & Permission; gọi vào sẽ 404.)
+// (?from=&to= hoặc ?page=&perPage=, tìm kiếm ?keyword=). (Endpoint
+// /api/permissions/features cũ — cấu trúc object {view, edit, delete} — ĐÃ BỊ
+// LOẠI BỎ ở đợt refactor Role & Permission; gọi vào sẽ 404.)
 router.get("/catalog", requireRoles("admin", "teacher"), async (req, res, next) => {
   try {
     const q = req.query || {};
@@ -143,16 +110,6 @@ router.get("/roles/:key", requireRoles("admin", "teacher"), async (req, res, nex
   }
 });
 
-// GET /api/permissions/counts — { admin: n, teacher: n, ... }
-router.get("/counts", requireRoles("admin", "teacher"), async (_req, res, next) => {
-  try {
-    const data = await getUserCounts();
-    sendSuccess(res, data);
-  } catch (e) {
-    next(e);
-  }
-});
-
 // POST /api/permissions/roles — create custom role
 router.post("/roles", requireRoles("admin"), async (req, res, next) => {
   try {
@@ -177,17 +134,6 @@ router.put("/roles/:key", requireRoles("admin"), async (req, res, next) => {
     sendSuccess(res, role, "Đã cập nhật vai trò");
   } catch (e) {
     audit({ req, action: AUDIT.ROLE_UPDATE, target: req.params.key, result: "fail", message: e.message }).catch(() => {});
-    sendError(res, e.message, 400);
-  }
-});
-
-// PATCH alias (some clients use PATCH)
-router.patch("/roles/:key", requireRoles("admin"), async (req, res, next) => {
-  try {
-    const role = await updateRole(req.params.key, req.body || {});
-    audit({ req, action: AUDIT.ROLE_UPDATE, target: req.params.key, message: "Cập nhật vai trò (PATCH)" }).catch(() => {});
-    sendSuccess(res, role, "Đã cập nhật vai trò");
-  } catch (e) {
     sendError(res, e.message, 400);
   }
 });

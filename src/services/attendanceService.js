@@ -79,6 +79,18 @@ export const attendanceService = {
   },
 
   /**
+   * Xóa nhiều bản ghi chấm công trong một request (chỉ admin/teacher)
+   * @param {string[]} ids - Danh sách ID bản ghi
+   * @returns {Promise<Object>}
+   */
+  async bulkDeleteRecords(ids) {
+    return apiFetch('/attendance/bulk', {
+      method: 'DELETE',
+      body: { ids },
+    });
+  },
+
+  /**
    * Cập nhật bản ghi chấm công (chỉ admin/teacher)
    * @param {string} attendanceId - ID của bản ghi
    * @param {Object} data - Dữ liệu cập nhật

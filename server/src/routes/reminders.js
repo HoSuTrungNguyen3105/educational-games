@@ -59,7 +59,7 @@ r.get("/upcoming", auth, async (req, res) => {
 // Get due reminders (for polling / trigger check)
 r.get("/due", auth, async (req, res) => {
   try {
-    const reminders = await reminderService.getDueReminders();
+    const reminders = await reminderService.getDueReminders(req.user.sub);
     sendSuccess(res, reminders);
   } catch (e) { sendError(res, e.message, 500); }
 });
@@ -113,6 +113,9 @@ r.put("/:id", auth, async (req, res) => {
 // Mark as triggered
 r.post("/:id/trigger", auth, async (req, res) => {
   try {
+    const existing = await reminderService.getReminderById(req.params.id);
+    if (!existing) return sendError(res, "Không tìm thấy nhắc nhở", 404);
+    if (existing.userId !== req.user.sub) return sendError(res, "Forbidden", 403);
     await reminderService.markTriggered(req.params.id);
     sendSuccess(res, { ok: true });
   } catch (e) { sendError(res, e.message, 400); }

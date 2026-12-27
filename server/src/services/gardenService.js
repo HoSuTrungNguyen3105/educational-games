@@ -551,11 +551,6 @@ export async function getAllPlantTypes() {
   return rows.map((row) => ({ ...row, rewardWarnings: rewardWarningsForPlantType(row) }));
 }
 
-export async function getPlantType(id) {
-  const col = getCollection("plantTypes");
-  return col.findOne({ id });
-}
-
 function validatePlantTypeRewards(data = {}) {
   const out = { ...data };
   if (out.harvestCoin !== undefined) out.harvestCoin = validateRewardNumber(out.harvestCoin, { label: "Xu thu hoạch", max: REWARD_LIMITS.plantHarvestCoin });

@@ -8,6 +8,8 @@ import { respondWithRange } from "../utils/response.js";
 
 const router = Router();
 
+const isStaff = (req) => Boolean(req.user && (req.user.role === "teacher" || req.user.role === "admin"));
+
 // Public read: list all. Staff (teacher/admin) đăng nhập thì kèm trạng
 // thái dùng/chưa dùng từng câu + lọc được ?usage=used|unused; khách và
 // phụ huynh/học sinh giữ nguyên danh sách cũ, không thấy trạng thái dùng.
@@ -20,15 +22,16 @@ router.get("/", optionalAuth, async (req, res, next) => {
     // đoạn nên pagination.total là tổng đã lọc.
     const { search, subject, category, grade, bad, usage, limit } = req.query;
     const cap = Math.min(5000, Math.max(1, Number(limit) || 500));
-    const staff = req.user && (req.user.role === "teacher" || req.user.role === "admin");
+    const staff = isStaff(req);
     const questions = await bankService.listAll({
       search, subject, category, grade, bad, limit: cap,
-      includeUsage: Boolean(staff),
+      includeUsage: staff,
       usage: staff && (usage === "used" || usage === "unused") ? usage : undefined,
     });
-    if (respondWithRange(req, res, questions)) return;
-    const pagination = buildPagination({ total: questions.length });
-    sendSuccess(res, questions, "success", pagination);
+    const visibleQuestions = staff ? questions : questions.map((q) => setService.stripBankQuestion(q));
+    if (respondWithRange(req, res, visibleQuestions)) return;
+    const pagination = buildPagination({ total: visibleQuestions.length });
+    sendSuccess(res, visibleQuestions, "success", pagination);
   } catch (e) { next(e); }
 });
 
@@ -37,8 +40,6 @@ router.get("/", optionalAuth, async (req, res, next) => {
 // câu hỏi. Học sinh đã đăng nhập xem + luyện tập được; tạo/sửa/xóa chỉ
 // teacher/admin (route chặn role, middleware permission chặn thêm quyền
 // question_bank.edit như mọi thao tác ghi của ngân hàng).
-const isStaff = (req) => req.user && (req.user.role === "teacher" || req.user.role === "admin");
-
 router.get("/sets", authenticate, async (req, res, next) => {
   try {
     const { subject, grade } = req.query;
@@ -122,11 +123,11 @@ router.get("/stats", authenticate, requireRoles("teacher", "admin"), async (req,
   } catch (e) { next(e); }
 });
 
-router.get("/:id", async (req, res, next) => {
+router.get("/:id", optionalAuth, async (req, res, next) => {
   try {
     const q = await bankService.getById(req.params.id);
     if (!q) return sendError(res, "Không tìm thấy câu hỏi", 404);
-    sendSuccess(res, q);
+    sendSuccess(res, isStaff(req) ? q : setService.stripBankQuestion(q));
   } catch (e) { next(e); }
 });
 

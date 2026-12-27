@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { authenticate, requireRoles } from "../middleware/auth.js";
-import { sendSuccess, sendError, buildPagination } from "../utils/response.js";
+import { sendSuccess, buildPagination } from "../utils/response.js";
 import * as auditService from "../services/auditService.js";
 
 const router = Router();
@@ -32,11 +32,6 @@ router.get("/", authenticate, requireRoles("admin"), async (req, res, next) => {
       fromDate: q.from || "", toDate: q.to || "", dateCol: "at",
     }));
   } catch (e) { next(e); }
-});
-
-/** Nhật ký thao tác không được xoá — giữ endpoint cũ để trả 403 rõ ràng. */
-router.delete("/bulk", authenticate, requireRoles("admin"), async (_req, res) => {
-  return sendError(res, "Nhật ký thao tác không được phép xoá", 403);
 });
 
 export default router;

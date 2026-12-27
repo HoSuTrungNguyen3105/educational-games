@@ -161,31 +161,12 @@ r.get("/:id/preview", auth, async (req, res) => {
   } catch (e) { sendError(res, e.message, 500); }
 });
 
-// Get assignment by id (auth required for full details, but also used by guest flow)
+// Get assignment by id (auth required)
 r.get("/:id", auth, async (req, res) => {
   try {
     const assignment = await assignmentService.getAssignmentById(req.params.id);
     if (!assignment) return sendError(res, "Không tìm thấy bài giao", 404);
     sendSuccess(res, assignment);
-  } catch (e) { sendError(res, e.message, 500); }
-});
-
-// Get assignment by id — guest/public variant (minimal info for guest flow)
-r.get("/:id/public", async (req, res) => {
-  try {
-    const assignment = await assignmentService.getAssignmentById(req.params.id);
-    if (!assignment) return sendError(res, "Không tìm thấy bài giao", 404);
-    if (assignment.status !== "ACTIVE") return sendError(res, "Bài giao đã đóng", 400);
-    sendSuccess(res, {
-      id: assignment.id,
-      code: assignment.code,
-      title: assignment.title,
-      description: assignment.description,
-      isExam: assignment.isExam,
-      examDuration: assignment.examDuration,
-      questionCount: assignment.questionIds?.length || 0,
-      status: assignment.status,
-    });
   } catch (e) { sendError(res, e.message, 500); }
 });
 

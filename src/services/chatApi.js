@@ -73,22 +73,25 @@ export const chatApi = {
     return apiFetch(`/chat/${encodeURIComponent(conversationId)}/messages${qs ? `?${qs}` : ""}`);
   },
 
-  async sendMessage(conversationId, { content, senderId, playerName, clientMessageId }) {
+  async sendMessage(conversationId, { content, clientMessageId, type } = {}) {
     return apiFetch(`/chat/${encodeURIComponent(conversationId)}/messages`, {
       method: "POST",
-      body: { content, senderId, playerName, clientMessageId },
+      body: { content, clientMessageId, ...(type ? { type } : {}) },
     });
   },
 
-  async markRead(conversationId, playerId, messageId) {
+  // Tương thích cả chữ ký cũ (conversationId, playerId, messageId) lẫn mới
+  // (conversationId, messageId): server luôn lấy danh tính từ token.
+  async markRead(conversationId, playerIdOrMessageId, maybeMessageId) {
+    const messageId = maybeMessageId ?? playerIdOrMessageId;
     return apiFetch(`/chat/${encodeURIComponent(conversationId)}/read`, {
       method: "POST",
-      body: { playerId, messageId },
+      body: { messageId },
     });
   },
 
-  async getUnread(conversationId, playerId) {
-    return apiFetch(`/chat/${encodeURIComponent(conversationId)}/unread?playerId=${encodeURIComponent(playerId)}`);
+  async getUnread(conversationId) {
+    return apiFetch(`/chat/${encodeURIComponent(conversationId)}/unread`);
   },
 
   async listDmMessages(targetUserId, { before, limit = 30 } = {}) {

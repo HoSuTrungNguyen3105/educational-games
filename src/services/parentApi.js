@@ -78,6 +78,10 @@ export const parentApi = {
       body: { enabled },
     });
   },
+  /** Admin chạy gửi báo cáo tuần ngay; force=true gửi lại cả tuần đã gửi. */
+  async runWeeklyReport({ force = false } = {}) {
+    return apiFetch("/parents/weekly-report/run", { method: "POST", body: { force: force === true } });
+  },
   /** Giới hạn giờ chơi phụ huynh đã đặt cho con. */
   async childControls(studentId) {
     return apiFetch(`/parents/children/${studentId}/controls`);
@@ -138,6 +142,9 @@ export const parentApi = {
   },
   async deleteGoal(goalId) {
     return apiFetch(`/contact-book/goals/${encodeURIComponent(goalId)}`, { method: "DELETE" });
+  },
+  async deleteGoals(ids) {
+    return apiFetch("/contact-book/goals/bulk", { method: "DELETE", body: { ids } });
   },
   async childLoginHistory(studentId) {
     return apiFetch(`/contact-book/children/${studentId}/login-history`) || [];

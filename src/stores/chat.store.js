@@ -4,6 +4,16 @@ import { socket } from "../socket/socket.js";
 import { SOCKET_EVENTS } from "../socket/socket.events.js";
 
 const MAX_MESSAGES = 200;
+const PAGE_SIZE = 30;
+
+// Route chat legacy trả mảng item qua apiFetch (không kèm items/hasMore như
+// chatService.listMessages). Chuẩn hoá cả hai dạng để lịch sử tin nhắn không
+// bị rỗng khi mở lại phòng.
+function normalizeMessagePage(res) {
+  const items = Array.isArray(res) ? res : Array.isArray(res?.items) ? res.items : [];
+  const hasMore = typeof res?.hasMore === "boolean" ? res.hasMore : items.length >= PAGE_SIZE;
+  return { items, hasMore };
+}
 
 export const useChatStore = create((set, get) => ({
   // State
@@ -47,7 +57,7 @@ export const useChatStore = create((set, get) => ({
       const { messages, gameId, playerId } = get();
       if (messages.length > 0 && gameId && playerId) {
         const last = messages[messages.length - 1];
-        chatApi.markRead(gameId, playerId, last.id).catch(() => {});
+        chatApi.markRead(gameId, last.id).catch(() => {});
         set({ unreadCount: 0 });
       }
     }
@@ -62,8 +72,9 @@ export const useChatStore = create((set, get) => ({
     if (!gameId || get().isLoading) return;
     set({ isLoading: true });
     try {
-      const res = await chatApi.listMessages(gameId, { limit: 30 });
-      set({ messages: res.items || [], hasMore: res.hasMore, isLoading: false });
+      const res = await chatApi.listMessages(gameId, { limit: PAGE_SIZE });
+      const { items, hasMore } = normalizeMessagePage(res);
+      set({ messages: items, hasMore, isLoading: false });
     } catch (e) {
       console.error("[chat] loadInitial error:", e);
       set({ isLoading: false });
@@ -77,11 +88,11 @@ export const useChatStore = create((set, get) => ({
     if (!oldest) return;
     set({ isLoadingMore: true });
     try {
-      const res = await chatApi.listMessages(gameId, { before: oldest.id, limit: 30 });
-      const older = res.items || [];
+      const res = await chatApi.listMessages(gameId, { before: oldest.id, limit: PAGE_SIZE });
+      const { items: older, hasMore } = normalizeMessagePage(res);
       set((s) => ({
         messages: [...older, ...s.messages].slice(-MAX_MESSAGES),
-        hasMore: res.hasMore,
+        hasMore,
         isLoadingMore: false,
       }));
     } catch {
@@ -113,8 +124,6 @@ export const useChatStore = create((set, get) => ({
       // Try REST first
       const saved = await chatApi.sendMessage(gameId, {
         content: content.trim(),
-        senderId: playerId,
-        playerName,
         clientMessageId,
       });
       // Replace optimistic with real

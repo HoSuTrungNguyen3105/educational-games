@@ -43,14 +43,12 @@ const RULES = [
   // ── API công khai: không đòi quyền ────────────────────────────────────
   { re: /^\/health$/, perms: [] },
   { re: /^\/auth\/(login|register|refresh|logout)$/, perms: [] },
-  { re: /^\/v1\/user\/refresh$/, perms: [] },                  // refresh v1 — cùng bản chất /auth/refresh: xác thực bằng cookie HttpOnly, không Bearer
   { re: /^\/ai\/health$/, perms: [] },
   { re: /^\/avatar\/categories$/, perms: [] },
 
   // ── Tài khoản của chính mình ─────────────────────────────────────────
   { re: /^\/home$/, m: "GET", perms: [PROFILE] }, // dữ liệu gộp trang chủ — mọi vai đăng nhập; khách không token đi qua, route tự lọc phần công khai
   { re: /^\/auth\/me/, perms: [PROFILE] },                 // /me, /me/wallet, /me/xp, change-password
-  { re: /^\/users\/me$/, perms: [PROFILE] },
   { re: /^\/users\/me\/games/, perms: [PLAY, "games.view"] },   // tiến độ game của bản thân
   { re: /^\/users\/me\/check-in/, perms: [PROFILE] },      // điểm danh mỗi ngày của bản thân (checkinService)
   { re: /^\/users\/me\/pet/, perms: [PROFILE] },           // thú cưng của bản thân (đã gộp từ /api/pet cũ)
@@ -67,7 +65,7 @@ const RULES = [
   { re: /^\/games\/code\//, perms: [PLAY, "games.view"] },
   { re: /^\/games\/[^/]+\/(data|version)$/, perms: [PLAY, "games.view"] },
   { re: /^\/games\/[^/]+\/config$/, m: "GET", perms: [PLAY, "game_config.view"] },
-  { re: /^\/games\/[^/]+\/players$/, perms: ["reports.view", "games.view"] },
+  { re: /^\/games\/[^/]+\/players$/, perms: [PLAY, "games.view", "reports.view"] },
   { re: /^\/games(\/|$)/, feature: "games" },
   { re: /^\/game-configs\/[^/]+$/, m: "GET", perms: [PLAY, "game_config.view"] }, // game tự nạp cấu hình
   { re: /^\/game-configs/, feature: "game_config" },
@@ -110,7 +108,6 @@ const RULES = [
   { re: /^\/classes/, m: "GET", perms: ["classes.view", PROFILE] },
   { re: /^\/classes/, feature: "classes" },
   { re: /^\/assignments\/resolve\//, perms: [] },                        // link phòng thi (ẩn danh)
-  { re: /^\/assignments\/[^/]+\/public$/, perms: [] },
   { re: /^\/assignments\/(my-completed|)$/, m: "GET", perms: [PROFILE, "assignments.view"] },
   { m: "POST", re: /^\/assignments\/[^/]+\/(start|submit)$/, perms: [PLAY, "assignments.edit"] },
   { m: "POST", re: /^\/assignments\/join$/, perms: [PROFILE] },

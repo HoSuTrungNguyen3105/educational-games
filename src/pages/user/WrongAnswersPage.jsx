@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { BookOpenCheck, Check, Eye, EyeOff, RefreshCw, Trash2 } from "lucide-react";
-import { apiFetch } from "../../services/api.js";
+import { wrongAnswersService } from "../../services/api.js";
 import { Loader, ErrorState, PrimaryButton } from "../../components/ui";
 import StudentPageHeader, { StudentPageLayout } from "../../components/student/StudentPageHeader.jsx";
 
@@ -19,7 +19,7 @@ export default function WrongAnswersPage({ userAuth, onBack, embedded = false })
 
   const load = useCallback(async () => {
     try {
-      const r = await apiFetch("/api/wrong-answers", { _noCache: true });
+      const r = await wrongAnswersService.list();
       setItems(Array.isArray(r?.items) ? r.items : []);
       setError(null);
     } catch (e) {
@@ -28,6 +28,7 @@ export default function WrongAnswersPage({ userAuth, onBack, embedded = false })
     }
   }, []);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { if (userAuth?.user) load(); }, [load, userAuth?.user]);
 
   const subjects = useMemo(
@@ -46,7 +47,7 @@ export default function WrongAnswersPage({ userAuth, onBack, embedded = false })
     if (busyId) return;
     setBusyId(item.id);
     try {
-      await apiFetch(`/api/wrong-answers/${encodeURIComponent(item.id)}/mastered`, { method: "POST" });
+      await wrongAnswersService.mastered(item.id);
       setItems((list) => list.filter((i) => i.id !== item.id));
     } catch (e) {
       setError(e?.message || "Chưa xoá được, bé thử lại nhé");

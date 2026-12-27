@@ -16,14 +16,6 @@ router.get("/", async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.get("/:id", async (req, res, next) => {
-  try {
-    const type = await plantTypeService.getPlantType(req.params.id);
-    if (!type) return sendError(res, "Không tìm thấy", 404);
-    sendSuccess(res, type);
-  } catch (e) { next(e); }
-});
-
 router.post("/", authenticate, requireRoles("admin"), async (req, res, next) => {
   try {
     const { id, name, icon, stages, growthTime, harvestCoin, seedPrice, rarity, palette } = req.body || {};

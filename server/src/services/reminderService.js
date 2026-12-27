@@ -35,7 +35,7 @@ export async function getReminderById(id) {
 }
 
 export async function updateReminder(id, data) {
-  const allowed = ["title", "message", "remindAt", "repeat", "type", "relatedId", "triggered", "isActive"];
+  const allowed = ["title", "message", "remindAt", "repeat", "type", "relatedId", "vibrate", "sound", "vibratePattern", "triggered", "isActive"];
   const update = {};
   for (const k of allowed) {
     if (data[k] !== undefined) update[k] = data[k];
@@ -50,17 +50,19 @@ export async function deleteReminder(id) {
   return true;
 }
 
-export async function getDueReminders() {
+// userId = null: toàn bộ user (background scheduler); truyền userId để lọc
+// đúng nhắc nhở của người dùng hiện tại (API polling / trang chủ).
+export async function getDueReminders(userId = null) {
   const now = new Date().toISOString();
-  return getCollection("reminders")
-    .find({
-      remindAt: { $lte: now },
-      triggered: false,
-      // Nhắc đã TẮT (isActive === false) không được dispatch tự động.
-      // $ne: false để dữ liệu cũ chưa có field isActive vẫn chạy như trước.
-      isActive: { $ne: false },
-    })
-    .toArray();
+  const filter = {
+    remindAt: { $lte: now },
+    triggered: false,
+    // Nhắc đã TẮT (isActive === false) không được dispatch tự động.
+    // $ne: false để dữ liệu cũ chưa có field isActive vẫn chạy như trước.
+    isActive: { $ne: false },
+  };
+  if (userId != null) filter.userId = userId;
+  return getCollection("reminders").find(filter).toArray();
 }
 
 export async function markTriggered(id) {
