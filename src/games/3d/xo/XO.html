@@ -1,648 +1,205 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>XO - Bàn cờ vô hạn</title>
-    <style>
-        :root {
-            --bg-canvas: #1a1a2e;
-            --grid-color: #2a2a5a;
-            --x-color: #ff6b6b;
-            --o-color: #4ecdc4;
-            --header-bg: #16213e;
-            --header-text: #ffffff;
-            --btn-bg: #e94560;
-            --btn-text: #ffffff;
-            --win-border: #e94560;
-            --win-bg: rgba(0, 0, 0, 0.85);
-            --panel-bg: #1e2a4a;
-            --panel-text: #eee;
-            --input-bg: #2a3a5a;
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
-        body { background: var(--bg-canvas); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: white; height: 100vh; overflow: hidden; }
-        #app { display: flex; flex-direction: column; height: 100vh; }
-        #header { padding: 10px 20px; background: var(--header-bg); color: var(--header-text); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 2px solid var(--grid-color); z-index: 10; flex-shrink: 0; }
-        #header .turn { font-size: 1.4rem; font-weight: 600; }
-        #header .turn span { padding: 6px 16px; border-radius: 30px; background: var(--grid-color); display: inline-block; color: var(--header-text); }
-        #header .score { font-size: 1.2rem; background: var(--grid-color); padding: 6px 16px; border-radius: 30px; color: var(--header-text); }
-        #header .score span { font-weight: 700; }
-        .btn-reset { background: var(--btn-bg); color: var(--btn-text); border: none; padding: 8px 24px; border-radius: 30px; font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
-        .btn-reset:hover { filter: brightness(1.1); transform: scale(1.02); }
-        #main { display: flex; flex: 1; overflow: hidden; position: relative; }
-        #canvas-wrap { flex: 1; position: relative; overflow: hidden; background: var(--bg-canvas); cursor: grab; min-width: 0; }
-        #canvas-wrap:active { cursor: grabbing; }
-        #gameCanvas { display: block; width: 100%; height: 100%; background: var(--bg-canvas); }
-        #color-panel { width: 260px; background: var(--panel-bg); color: var(--panel-text); padding: 16px 14px; overflow-y: auto; flex-shrink: 0; border-left: 2px solid var(--grid-color); display: flex; flex-direction: column; gap: 12px; transition: transform 0.3s ease, width 0.3s ease; }
-        #color-panel h3 { font-size: 1.1rem; text-align: center; letter-spacing: 1px; border-bottom: 1px solid var(--grid-color); padding-bottom: 8px; margin-bottom: 4px; color: var(--panel-text); }
-        .color-group { display: flex; flex-direction: column; gap: 4px; }
-        .color-group label { font-size: 0.85rem; font-weight: 500; display: flex; justify-content: space-between; align-items: center; padding: 2px 0; }
-        .color-group label input[type="color"] { width: 36px; height: 30px; border: none; background: var(--input-bg); border-radius: 6px; cursor: pointer; padding: 2px; }
-        .color-group label input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
-        .color-group label input[type="color"]::-webkit-color-swatch { border: 1px solid #555; border-radius: 4px; }
-        .panel-actions { display: flex; gap: 8px; margin-top: 6px; }
-        .panel-actions button { flex: 1; background: var(--btn-bg); color: var(--btn-text); border: none; padding: 8px 0; border-radius: 30px; font-weight: 600; cursor: pointer; transition: 0.2s; font-size: 0.9rem; }
-        .panel-actions button:hover { filter: brightness(1.1); }
-        .panel-actions button.secondary { background: var(--grid-color); color: var(--panel-text); }
-        .panel-toggle { display: none; background: var(--panel-bg); color: var(--panel-text); border: none; border-radius: 30px; padding: 6px 16px; font-size: 1rem; cursor: pointer; border: 1px solid var(--grid-color); }
-        .panel-toggle:hover { background: var(--grid-color); }
-        #win-message { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--win-bg); padding: 30px 50px; border-radius: 20px; text-align: center; pointer-events: none; opacity: 0; transition: opacity 0.4s; border: 2px solid var(--win-border); backdrop-filter: blur(4px); z-index: 20; color: white; }
-        #win-message.show { opacity: 1; pointer-events: auto; }
-        #win-message h2 { font-size: 2.8rem; margin-bottom: 10px; }
-        #win-message p { font-size: 1.2rem; opacity: 0.8; }
-        #win-message .coin-reward { font-size: 1.1rem; color: #f4b942; margin-top: 8px; font-weight: 700; }
-        #win-message .btn-again { margin-top: 20px; background: var(--btn-bg); color: var(--btn-text); border: none; padding: 10px 30px; border-radius: 30px; font-size: 1.2rem; cursor: pointer; transition: 0.2s; pointer-events: auto; }
-        #win-message .btn-again:hover { filter: brightness(1.1); }
-        @media (max-width: 800px) { #color-panel { width: 220px; padding: 12px 10px; } }
-        @media (max-width: 650px) {
-            #main { flex-direction: column; }
-            #color-panel { width: 100% !important; max-height: 200px; border-left: none; border-top: 2px solid var(--grid-color); flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 16px; padding: 10px 12px; overflow-y: auto; }
-            #color-panel h3 { display: none; }
-            .color-group { flex-direction: row; align-items: center; gap: 4px; }
-            .color-group label { font-size: 0.75rem; gap: 4px; }
-            .color-group label input[type="color"] { width: 28px; height: 24px; }
-            .panel-actions { order: 10; width: 100%; justify-content: center; }
-            .panel-actions button { padding: 4px 12px; font-size: 0.8rem; flex: 0 1 auto; }
-            #header .turn { font-size: 1rem; }
-            #header .score { font-size: 0.9rem; padding: 4px 12px; }
-            .btn-reset { padding: 6px 16px; font-size: 0.9rem; }
-        }
-        @media (max-width: 480px) { #color-panel { max-height: 160px; } #win-message { padding: 20px 30px; } #win-message h2 { font-size: 2rem; } }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>XO - Bàn cờ vô hạn</title>
+<style>
+:root{--bg-canvas:#1a1a2e;--grid-color:#2a2a5a;--x-color:#ff6b6b;--o-color:#4ecdc4;--header-bg:#16213e;--header-text:#fff;--btn-bg:#e94560;--btn-text:#fff;--win-bg:#000000;--win-border:#e94560}
+*{margin:0;padding:0;box-sizing:border-box;user-select:none}
+body{background:var(--bg-canvas);color:#fff;font-family:'Segoe UI',Arial,sans-serif;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+header,footer{background:var(--header-bg);color:var(--header-text);display:flex;flex-wrap:wrap;gap:6px;padding:8px;justify-content:center;align-items:center}
+button,select{background:var(--btn-bg);color:var(--btn-text);border:0;border-radius:20px;padding:7px 13px;font-family:inherit;font-weight:600;font-size:.9rem;cursor:pointer}
+button:disabled{opacity:.4}button.on{outline:3px solid #ffd23f}
+#wrap{flex:1;position:relative;min-height:0}
+canvas{position:absolute;width:100%;height:100%;touch-action:none;cursor:grab}
+.box{position:absolute;left:50%;transform:translateX(-50%);background:var(--win-bg);border:2px solid var(--win-border);border-radius:16px;padding:14px;text-align:center;display:none;width:min(92%,340px);max-height:95%;overflow:auto}
+#win{bottom:12px}#panel{top:8px}
+#panel label{display:flex;justify-content:space-between;margin:5px 0}
+#note{width:100%;text-align:center;font-size:.85rem;min-height:1.2em}
+</style>
 </head>
 <body>
-    <div id="app">
-        <div id="header">
-            <div class="turn">🎯 Lượt: <span id="turnDisplay">X</span></div>
-            <div class="score">🏆 X: <span id="scoreX">0</span> &nbsp;|&nbsp; O: <span id="scoreO">0</span></div>
-            <div style="display:flex; gap:8px; align-items:center;">
-                <span id="modeLabel" style="font-size:0.8rem; background:var(--grid-color); padding:4px 10px; border-radius:20px; display:none;"></span>
-                <button id="coopBtn" class="btn-reset" style="background:#4ecdc4; display:none;">👥 Mời bạn</button>
-                <button class="btn-reset" id="resetBtn">🔄 Bàn mới</button>
-                <button class="panel-toggle" id="panelToggle">🎨 Màu</button>
-            </div>
-        </div>
-        <div id="main">
-            <div id="canvas-wrap">
-                <canvas id="gameCanvas"></canvas>
-                <div id="win-message">
-                    <h2 id="winnerText">🎉 X thắng!</h2>
-                    <p id="winDesc">5 liên tiếp</p>
-                    <div class="coin-reward" id="coinReward" style="display:none">🪙 +50 xu</div>
-                    <button class="btn-again" id="playAgainBtn">🔄 Chơi tiếp</button>
-                </div>
-            </div>
-            <div id="color-panel">
-                <h3>🎨 Tùy chỉnh màu</h3>
-                <div class="color-group">
-                    <label>Nền canvas <input type="color" id="bgCanvas" value="#1a1a2e"></label>
-                    <label>Đường kẻ <input type="color" id="gridColor" value="#2a2a5a"></label>
-                </div>
-                <div class="color-group">
-                    <label>Quân X <input type="color" id="xColor" value="#ff6b6b"></label>
-                    <label>Quân O <input type="color" id="oColor" value="#4ecdc4"></label>
-                </div>
-                <div class="color-group">
-                    <label>Nền header <input type="color" id="headerBg" value="#16213e"></label>
-                    <label>Chữ header <input type="color" id="headerText" value="#ffffff"></label>
-                </div>
-                <div class="color-group">
-                    <label>Nút (nền) <input type="color" id="btnBg" value="#e94560"></label>
-                    <label>Nút (chữ) <input type="color" id="btnText" value="#ffffff"></label>
-                </div>
-                <div class="color-group">
-                    <label>Thông báo (nền) <input type="color" id="winBg" value="#000000"></label>
-                    <label>Thông báo (viền) <input type="color" id="winBorder" value="#e94560"></label>
-                </div>
-                <div class="panel-actions">
-                    <button class="secondary" id="resetColorsBtn">↺ Mặc định</button>
-                    <button id="closePanelBtn">✕ Ẩn</button>
-                </div>
-            </div>
-        </div>
-    </div>
+<header>
+<b id="turn"></b><span id="score"></span><span id="coins"></span>
+<select id="level" aria-label="Độ khó"><option value="1">Dễ</option><option value="2" selected>Thường</option><option value="3">Khó</option></select>
+<button id="reset">🔄 Bàn mới</button><button id="center">🎯 Về giữa</button><button id="colorBtn">🎨 Màu</button><button id="coop" hidden>👥 Mời bạn</button>
+</header>
+<div id="wrap"><canvas id="cv"></canvas>
+<div id="win" class="box"><h2 id="winText"></h2><p id="winDesc"></p><button id="again">Chơi tiếp</button></div>
+<div id="panel" class="box"></div>
+</div>
+<footer><div id="note"></div><div id="shop" style="display:contents"></div></footer>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d'),S=50,DIRS=[[1,0],[0,1],[1,1],[1,-1]];
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const send=(type,data)=>window.parent.postMessage({type,data},'*');
+const me=load('xo-shop',{coins:100,bag:{},streak:0,day:''});
+let grid={},turn='X',myP='X',mode='solo',over=false,score={X:0,O:0},ox=0,oy=0,last=null,winLine=[],hint=null,item=null,used=false,extra=0,hist=[],timer=0;
 
-    <script>
-    (function() {
-        'use strict';
+// id: [tên, giá, mô tả]
+const ITEMS={foe:['💥 Phá O',40,'Chạm quân O muốn phá'],own:['🧽 Gỡ X',15,'Chạm quân X muốn gỡ'],bomb:['💣 Bom 3×3',80,'Chạm tâm vùng muốn nổ'],
+stone:['🧱 Đá chặn',30,'Chạm ô trống để đặt đá'],two:['✌️ Đánh 2 lần',120,'Bạn được đánh 2 quân'],undo:['↶ Đi lại',25,''],hint:['💡 Gợi ý',20,'']};
 
-        // ===== postMessage Communication =====
-        let gameConfig = { mode: 'solo', gameId: null, playerName: 'Player', apiBase: '', authToken: null, userId: null, sessionId: null };
-        let bridgeReady = false;
-
-        window.parent.postMessage({ type: 'ready' }, '*');
-
-        window.addEventListener('message', function(e) {
-            var msg = e.data;
-            if (!msg || typeof msg !== 'object') return;
-
-            if (msg.type === 'init') {
-                var d = msg.data || {};
-                gameConfig.gameId = d.gameId || null;
-                gameConfig.playerName = d.playerName || 'Player';
-                gameConfig.apiBase = d.apiBase || '';
-                gameConfig.authToken = d.authToken || null;
-                gameConfig.userId = d.userId || null;
-                gameConfig.sessionId = d.sessionId || null;
-                var newMode = d.playMode || 'solo';
-                if (newMode !== gameConfig.mode) {
-                    gameConfig.mode = newMode;
-                    if (gameConfig.mode === 'multiplayer' && d.opponent) {
-                        gameConfig.opponent = d.opponent;
-                    }
-                }
-                bridgeReady = true;
-                updateModeLabel();
-                updateCoopBtn();
-            } else if (msg.type === 'multiplayer-start') {
-                var d = msg.data || {};
-                gameConfig.mode = 'multiplayer';
-                gameConfig.opponent = d.opponent;
-                if (d.sessionId) gameConfig.sessionId = d.sessionId;
-                updateModeLabel();
-            } else if (msg.type === 'invite-accepted') {
-                var d = msg.data || {};
-                gameConfig.mode = 'multiplayer';
-                gameConfig.opponent = d;
-                if (d.sessionId) gameConfig.sessionId = d.sessionId;
-                updateModeLabel();
-            } else if (msg.type === 'xo-sync') {
-                // Trạng thái CHUẨN từ server: mình là X hay O, bàn cờ hiện
-                // tại, ai đang tới lượt, điểm số. Đây là nguồn sự thật duy
-                // nhất cho ván multiplayer — kể cả sau khi tải lại trang
-                // hoặc mất kết nối rồi reconnect.
-                applyXoSync(msg.data || {});
-            } else if (msg.type === 'xo-move-result') {
-                var d = msg.data || {};
-                if (d.row !== undefined && d.col !== undefined) {
-                    handleOpponentMove(d.row, d.col);
-                }
-            } else if (msg.type === 'xo-result') {
-                handleXoResult(msg.data || {});
-            }
-        });
-
-        function sendToParent(type, data) {
-            window.parent.postMessage({ type: type, data: data }, '*');
-        }
-
-        function updateModeLabel() {
-            var label = document.getElementById('modeLabel');
-            if (gameConfig.mode === 'multiplayer') {
-                label.textContent = '👥 Chơi chung';
-                label.style.display = 'inline-block';
-            } else {
-                label.textContent = '🤖 Solo';
-                label.style.display = 'inline-block';
-            }
-        }
-
-        function updateCoopBtn() {
-            var btn = document.getElementById('coopBtn');
-            if (btn) {
-                btn.style.display = gameConfig.mode === 'multiplayer' ? 'none' : 'inline-block';
-            }
-        }
-
-        // ===== DOM refs =====
-        var canvas = document.getElementById('gameCanvas');
-        var ctx = canvas.getContext('2d');
-        var wrap = document.getElementById('canvas-wrap');
-        var turnDisplay = document.getElementById('turnDisplay');
-        var scoreXEl = document.getElementById('scoreX');
-        var scoreOEl = document.getElementById('scoreO');
-        var resetBtn = document.getElementById('resetBtn');
-        var playAgainBtn = document.getElementById('playAgainBtn');
-        var winMsg = document.getElementById('win-message');
-        var winnerText = document.getElementById('winnerText');
-        var winDesc = document.getElementById('winDesc');
-        var coinRewardEl = document.getElementById('coinReward');
-
-        var colorInputs = {
-            bgCanvas: document.getElementById('bgCanvas'),
-            gridColor: document.getElementById('gridColor'),
-            xColor: document.getElementById('xColor'),
-            oColor: document.getElementById('oColor'),
-            headerBg: document.getElementById('headerBg'),
-            headerText: document.getElementById('headerText'),
-            btnBg: document.getElementById('btnBg'),
-            btnText: document.getElementById('btnText'),
-            winBg: document.getElementById('winBg'),
-            winBorder: document.getElementById('winBorder'),
-        };
-        var panel = document.getElementById('color-panel');
-        var panelToggle = document.getElementById('panelToggle');
-        var closePanelBtn = document.getElementById('closePanelBtn');
-        var resetColorsBtn = document.getElementById('resetColorsBtn');
-
-        // ===== Settings =====
-        var DEFAULT_COLORS = {
-            bgCanvas: '#1a1a2e', gridColor: '#2a2a5a', xColor: '#ff6b6b', oColor: '#4ecdc4',
-            headerBg: '#16213e', headerText: '#ffffff', btnBg: '#e94560', btnText: '#ffffff',
-            winBg: '#000000', winBorder: '#e94560',
-        };
-        var colors = Object.assign({}, DEFAULT_COLORS);
-
-        // ===== Game state =====
-        var CELL_SIZE = 50;
-        var HALF = CELL_SIZE / 2;
-        var grid = {};
-        var currentPlayer = 'X';
-        var myPlayer = 'X';       // In multiplayer, which player am I?
-        var opponentPlayer = 'O'; // In multiplayer, which player is opponent?
-        var gameOver = false;
-        var scoreX = 0, scoreO = 0;
-        var totalGames = 0;
-
-        // Pan state
-        var offsetX = 0, offsetY = 0;
-        var isDragging = false;
-        var dragStartX = 0, dragStartY = 0;
-        var startOffsetX = 0, startOffsetY = 0;
-
-        // ===== AI Logic (for solo mode) =====
-        function getAIMove() {
-            var emptyCells = [];
-            for (var r = -15; r <= 15; r++) {
-                for (var c = -15; c <= 15; c++) {
-                    if (!grid[r + ',' + c]) emptyCells.push({ row: r, col: c });
-                }
-            }
-            if (emptyCells.length === 0) return null;
-
-            // 1. Check if AI can win
-            for (var i = 0; i < emptyCells.length; i++) {
-                var cell = emptyCells[i];
-                grid[cell.row + ',' + cell.col] = 'O';
-                if (checkWin(cell.row, cell.col, 'O')) {
-                    grid[cell.row + ',' + cell.col] = null;
-                    return cell;
-                }
-                grid[cell.row + ',' + cell.col] = null;
-            }
-
-            // 2. Check if player can win (block)
-            for (var i = 0; i < emptyCells.length; i++) {
-                var cell = emptyCells[i];
-                grid[cell.row + ',' + cell.col] = 'X';
-                if (checkWin(cell.row, cell.col, 'X')) {
-                    grid[cell.row + ',' + cell.col] = null;
-                    return cell;
-                }
-                grid[cell.row + ',' + cell.col] = null;
-            }
-
-            // 3. Prioritize center or cells near existing pieces
-            var scored = emptyCells.map(function(cell) {
-                var score = 0;
-                // Prefer cells near existing pieces
-                for (var dr = -2; dr <= 2; dr++) {
-                    for (var dc = -2; dc <= 2; dc++) {
-                        if (grid[(cell.row + dr) + ',' + (cell.col + dc)]) score += 5;
-                    }
-                }
-                // Prefer center
-                score -= Math.abs(cell.row) + Math.abs(cell.col);
-                // Add randomness
-                score += Math.random() * 3;
-                return { cell: cell, score: score };
-            });
-            scored.sort(function(a, b) { return b.score - a.score; });
-            return scored[0].cell;
-        }
-
-        function handleAIMove() {
-            if (gameOver || currentPlayer !== 'O') return;
-            var move = getAIMove();
-            if (!move) return;
-
-            setTimeout(function() {
-                grid[move.row + ',' + move.col] = 'O';
-                draw();
-
-                if (checkWin(move.row, move.col, 'O')) {
-                    gameOver = true;
-                    scoreO++;
-                    updateScore();
-                    showWinMessage('O');
-                    draw();
-                    return;
-                }
-
-                currentPlayer = 'X';
-                turnDisplay.textContent = currentPlayer;
-                draw();
-            }, 300 + Math.random() * 400);
-        }
-
-        // ===== Opponent move (multiplayer) =====
-        // ===== Đồng bộ chuẩn từ server (multiplayer) =====
-        function applyXoSync(data) {
-            if (data.youAre) {
-                myPlayer = data.youAre;
-                opponentPlayer = myPlayer === 'X' ? 'O' : 'X';
-            }
-            grid = {};
-            (data.cells || []).forEach(function(c) {
-                grid[c.row + ',' + c.col] = c.player;
-            });
-            currentPlayer = data.turn || 'X';
-            if (data.scores) {
-                scoreX = data.scores.X || 0;
-                scoreO = data.scores.O || 0;
-                updateScore();
-            }
-            gameOver = !!data.over;
-            turnDisplay.textContent = currentPlayer;
-            hideWinMessage();
-            draw();
-        }
-
-        function handleXoResult(data) {
-            gameOver = true;
-            if (data.scores) {
-                scoreX = data.scores.X || 0;
-                scoreO = data.scores.O || 0;
-                updateScore();
-            }
-            showWinMessage(data.winner);
-            if (data.winner === myPlayer) {
-                // Server đã tự cộng xu dựa trên kết quả nó tự xác thực —
-                // gọi game-over ở đây chỉ để ghi nhận lịch sử/kết quả ván
-                // đấu phía React, không cộng xu lần nữa.
-                sendToParent('game-over', { score: 50, correct: 1, totalQuestions: 1, timeUsed: 0, coinReward: 50 });
-                coinRewardEl.style.display = 'block';
-                coinRewardEl.textContent = '🪙 +50 xu';
-            } else {
-                coinRewardEl.style.display = 'none';
-            }
-        }
-
-        function handleOpponentMove(row, col) {
-            if (gameOver) return;
-            var key = row + ',' + col;
-            if (grid[key]) return;
-
-            grid[key] = opponentPlayer;
-            currentPlayer = myPlayer;
-            turnDisplay.textContent = currentPlayer;
-            draw();
-        }
-
-        // ===== Apply colors =====
-        function applyColors() {
-            var root = document.documentElement;
-            root.style.setProperty('--bg-canvas', colors.bgCanvas);
-            root.style.setProperty('--grid-color', colors.gridColor);
-            root.style.setProperty('--x-color', colors.xColor);
-            root.style.setProperty('--o-color', colors.oColor);
-            root.style.setProperty('--header-bg', colors.headerBg);
-            root.style.setProperty('--header-text', colors.headerText);
-            root.style.setProperty('--btn-bg', colors.btnBg);
-            root.style.setProperty('--btn-text', colors.btnText);
-            root.style.setProperty('--win-bg', colors.winBg);
-            root.style.setProperty('--win-border', colors.winBorder);
-            for (var key in colorInputs) {
-                if (colors[key] !== undefined) colorInputs[key].value = colors[key];
-            }
-            canvas.style.backgroundColor = colors.bgCanvas;
-            wrap.style.backgroundColor = colors.bgCanvas;
-            document.body.style.backgroundColor = colors.bgCanvas;
-            draw();
-        }
-
-        function saveColorsToStorage() { try { localStorage.setItem('xo-colors', JSON.stringify(colors)); } catch(e){} }
-        function loadColorsFromStorage() {
-            try {
-                var saved = localStorage.getItem('xo-colors');
-                if (saved) {
-                    var parsed = JSON.parse(saved);
-                    for (var key in colors) { if (parsed[key] !== undefined) { colors[key] = parsed[key]; } }
-                }
-            } catch(e){}
-        }
-
-        function onColorChange(e) { if (colors[e.target.id] !== undefined) { colors[e.target.id] = e.target.value; applyColors(); saveColorsToStorage(); } }
-        for (var key in colorInputs) { colorInputs[key].addEventListener('input', onColorChange); }
-
-        function resetColors() {
-            for (var key in DEFAULT_COLORS) { colors[key] = DEFAULT_COLORS[key]; colorInputs[key].value = DEFAULT_COLORS[key]; }
-            applyColors(); saveColorsToStorage();
-        }
-        resetColorsBtn.addEventListener('click', resetColors);
-        panelToggle.addEventListener('click', function() { panel.style.display = panel.style.display === 'none' ? '' : 'none'; });
-        closePanelBtn.addEventListener('click', function() { panel.style.display = 'none'; });
-
-        // ===== Canvas resize =====
-        function resizeCanvas() { var rect = wrap.getBoundingClientRect(); canvas.width = rect.width; canvas.height = rect.height; draw(); }
-        window.addEventListener('resize', resizeCanvas);
-
-        // ===== Game logic =====
-        function getCellFromPoint(cx, cy) {
-            var wx = cx - offsetX, wy = cy - offsetY;
-            return { row: Math.floor(wy / CELL_SIZE), col: Math.floor(wx / CELL_SIZE) };
-        }
-
-        function checkWin(row, col, player) {
-            var directions = [[1,0],[0,1],[1,1],[1,-1]];
-            for (var d = 0; d < directions.length; d++) {
-                var count = 1;
-                for (var step = 1; step < 5; step++) {
-                    if (grid[(row + directions[d][0]*step) + ',' + (col + directions[d][1]*step)] === player) count++;
-                    else break;
-                }
-                for (var step = 1; step < 5; step++) {
-                    if (grid[(row - directions[d][0]*step) + ',' + (col - directions[d][1]*step)] === player) count++;
-                    else break;
-                }
-                if (count >= 5) return true;
-            }
-            return false;
-        }
-
-        function handleCanvasClick(e) {
-            if (gameOver) return;
-            // In multiplayer, only allow move on my turn
-            if (gameConfig.mode === 'multiplayer' && currentPlayer !== myPlayer) return;
-
-            var rect = canvas.getBoundingClientRect();
-            var cx = e.clientX - rect.left, cy = e.clientY - rect.top;
-            var cell = getCellFromPoint(cx, cy);
-            var key = cell.row + ',' + cell.col;
-            if (grid[key]) return;
-
-            grid[key] = currentPlayer;
-            draw();
-
-            if (gameConfig.mode === 'multiplayer') {
-                // Server xác thực nước đi, tự tính thắng/thua và tự cộng
-                // xu — ở đây chỉ vẽ tạm (optimistic), chờ 'xo-move-result'
-                // / 'xo-result' để có kết quả chính thức.
-                sendToParent('xo-move', { row: cell.row, col: cell.col });
-                currentPlayer = opponentPlayer;
-                turnDisplay.textContent = currentPlayer;
-                return;
-            }
-
-            if (checkWin(cell.row, cell.col, currentPlayer)) {
-                gameOver = true;
-                totalGames++;
-                if (currentPlayer === 'X') scoreX++;
-                else scoreO++;
-                updateScore();
-                showWinMessage(currentPlayer);
-                draw();
-                // Solo luôn chơi với vai X, thắng AI không có thưởng xu.
-                coinRewardEl.style.display = 'none';
-                return;
-            }
-
-            currentPlayer = (currentPlayer === 'X' ? 'O' : 'X');
-            turnDisplay.textContent = currentPlayer;
-            draw();
-
-            // AI move in solo mode
-            if (gameConfig.mode === 'solo' && currentPlayer === 'O') {
-                handleAIMove();
-            }
-        }
-
-        // ===== Draw =====
-        function draw() {
-            var w = canvas.width, h = canvas.height;
-            ctx.clearRect(0, 0, w, h);
-            ctx.fillStyle = colors.bgCanvas;
-            ctx.fillRect(0, 0, w, h);
-            var startCol = Math.floor(-offsetX / CELL_SIZE) - 1;
-            var endCol = Math.ceil((w - offsetX) / CELL_SIZE) + 1;
-            var startRow = Math.floor(-offsetY / CELL_SIZE) - 1;
-            var endRow = Math.ceil((h - offsetY) / CELL_SIZE) + 1;
-            ctx.strokeStyle = colors.gridColor;
-            ctx.lineWidth = 1;
-            for (var r = startRow; r <= endRow; r++) {
-                for (var c = startCol; c <= endCol; c++) {
-                    var x = offsetX + c * CELL_SIZE, y = offsetY + r * CELL_SIZE;
-                    ctx.strokeRect(x, y, CELL_SIZE, CELL_SIZE);
-                    var val = grid[r + ',' + c];
-                    if (val) {
-                        ctx.font = (CELL_SIZE * 0.7) + 'px "Segoe UI", Arial, sans-serif';
-                        ctx.textAlign = 'center';
-                        ctx.textBaseline = 'middle';
-                        ctx.fillStyle = val === 'X' ? colors.xColor : colors.oColor;
-                        ctx.fillText(val, x + HALF, y + HALF + 2);
-                    }
-                }
-            }
-        }
-
-        // ===== Win message =====
-        function showWinMessage(player) {
-            winnerText.textContent = '🎉 ' + player + ' thắng!';
-            winDesc.textContent = '5 liên tiếp';
-            winMsg.classList.add('show');
-        }
-
-        function updateScore() { scoreXEl.textContent = scoreX; scoreOEl.textContent = scoreO; }
-
-        function resetGame() {
-            grid = {};
-            currentPlayer = 'X';
-            gameOver = false;
-            hideWinMessage();
-            turnDisplay.textContent = myPlayer;
-            coinRewardEl.style.display = 'none';
-            draw();
-        }
-
-        function hideWinMessage() { winMsg.classList.remove('show'); }
-
-        function fullReset() { scoreX = 0; scoreO = 0; totalGames = 0; updateScore(); resetGame(); }
-
-        // ===== Pan events =====
-        function onPointerDown(e) {
-            var clientX = e.clientX || (e.touches && e.touches[0] && e.touches[0].clientX);
-            var clientY = e.clientY || (e.touches && e.touches[0] && e.touches[0].clientY);
-            if (clientX === undefined) return;
-            isDragging = true;
-            dragStartX = clientX; dragStartY = clientY;
-            startOffsetX = offsetX; startOffsetY = offsetY;
-            canvas.style.cursor = 'grabbing';
-            e.preventDefault();
-        }
-        function onPointerMove(e) {
-            if (!isDragging) return;
-            var clientX = e.clientX || (e.touches && e.touches[0] && e.touches[0].clientX);
-            var clientY = e.clientY || (e.touches && e.touches[0] && e.touches[0].clientY);
-            if (clientX === undefined) return;
-            offsetX = startOffsetX + (clientX - dragStartX);
-            offsetY = startOffsetY + (clientY - dragStartY);
-            draw();
-            e.preventDefault();
-        }
-        function onPointerUp(e) {
-            if (isDragging) {
-                isDragging = false;
-                canvas.style.cursor = 'grab';
-                var clientX = e.clientX || (e.changedTouches && e.changedTouches[0] && e.changedTouches[0].clientX);
-                var clientY = e.clientY || (e.changedTouches && e.changedTouches[0] && e.changedTouches[0].clientY);
-                if (clientX !== undefined) {
-                    if (Math.abs(clientX - dragStartX) < 5 && Math.abs(clientY - dragStartY) < 5) {
-                        handleCanvasClick(e);
-                    }
-                }
-                e.preventDefault();
-            }
-        }
-
-        canvas.addEventListener('mousedown', onPointerDown);
-        window.addEventListener('mousemove', onPointerMove);
-        window.addEventListener('mouseup', onPointerUp);
-        canvas.addEventListener('touchstart', onPointerDown, { passive: false });
-        window.addEventListener('touchmove', onPointerMove, { passive: false });
-        window.addEventListener('touchend', onPointerUp, { passive: false });
-
-        resetBtn.addEventListener('click', function() {
-            if (gameConfig.mode === 'multiplayer') {
-                // Không tự ý xoá điểm/bàn cờ cục bộ trong multiplayer — sẽ
-                // làm lệch với trạng thái server đang giữ cho đối thủ.
-                sendToParent('xo-rematch', {});
-            } else {
-                fullReset();
-            }
-        });
-        playAgainBtn.addEventListener('click', function() {
-            if (gameConfig.mode === 'multiplayer') {
-                // Ván trước đã kết thúc ở server (match.over = true) — xin
-                // server reset lại bàn cho cả 2 người thay vì tự sửa trạng
-                // thái cục bộ, để 2 bên luôn đồng bộ.
-                sendToParent('xo-rematch', {});
-            } else {
-                resetGame();
-            }
-        });
-        var coopBtn = document.getElementById('coopBtn');
-        if (coopBtn) {
-            coopBtn.addEventListener('click', function() {
-                sendToParent('show-coop-panel', {});
-            });
-        }
-
-        // ===== Init =====
-        loadColorsFromStorage();
-        applyColors();
-        resizeCanvas();
-        updateScore();
-        turnDisplay.textContent = 'X';
-        updateModeLabel();
-        updateCoopBtn();
-        panel.style.display = '';
-        if (window.innerWidth < 650) panel.style.display = 'none';
-        panelToggle.style.display = (window.innerWidth < 650) ? 'inline-block' : 'none';
-        window.addEventListener('resize', function() {
-            panelToggle.style.display = (window.innerWidth < 650) ? 'inline-block' : 'none';
-        });
-    })();
-    </script>
+const K=(r,c)=>r+','+c,other=p=>p==='X'?'O':'X';
+function line(r,c,p){
+ for(const [a,b] of DIRS){const l=[[r,c]];
+  for(const s of [1,-1])for(let i=1;grid[K(r+a*i*s,c+b*i*s)]===p;i++)l.push([r+a*i*s,c+b*i*s]);
+  if(l.length>=5)return l}
+ return null;
+}
+// ===== Máy: chấm điểm mọi cửa sổ 5 ô =====
+const W=[0,2,14,120,1500,100000];
+function val(r,c,p){
+ let s=0;
+ for(const [a,b] of DIRS)for(let st=-4;st<=0;st++){
+  let n=0,i=0;
+  for(;i<5;i++){const j=st+i;if(!j)continue;const v=grid[K(r+a*j,c+b*j)];if(v===p)n++;else if(v)break}
+  if(i===5)s+=W[n+1];
+ }
+ return s;
+}
+function cands(){
+ const seen={},out=[];
+ for(const k in grid){if(!grid[k])continue;const [r,c]=k.split(',').map(Number);
+  for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const q=K(r+a,c+b);if(!grid[q]&&!seen[q]){seen[q]=1;out.push([r+a,c+b])}}}
+ return out.length?out:[[0,0]].filter(([r,c])=>!grid[K(r,c)]);
+}
+const top=(p,n)=>cands().map(([r,c])=>({r,c,g:val(r,c,p)*1.1+val(r,c,other(p))})).sort((a,b)=>b.g-a.g).slice(0,n);
+const wins=p=>cands().filter(([r,c])=>line(r,c,p));
+// Tìm chuỗi "nước 4" liên tiếp dẫn tới thắng chắc
+function force(p,d){
+ if(!d)return null;
+ for(const [r,c] of cands()){
+  if(val(r,c,p)<W[4])continue;
+  const k=K(r,c);grid[k]=p;const w=wins(p);let ok=w.length>1;
+  if(w.length===1){const q=K(...w[0]);grid[q]=other(p);if(!wins(other(p)).length)ok=!!force(p,d-1);delete grid[q]}
+  delete grid[k];
+  if(ok)return{r,c};
+ }
+ return null;
+}
+function search(p,d){
+ let best=-1e9;
+ for(const m of top(p,7)){
+  if(line(m.r,m.c,p))return 1e7;
+  let v=m.g;
+  if(d>1){grid[K(m.r,m.c)]=p;v-=.9*search(other(p),d-1);delete grid[K(m.r,m.c)]}
+  best=Math.max(best,v);
+ }
+ return best;
+}
+function think(p,lv){
+ const now=wins(p)[0]||(lv>1||Math.random()<.6?wins(other(p))[0]:null);
+ if(now)return{r:now[0],c:now[1]};
+ if(lv===1){const t=top(p,5);return t[Math.random()*t.length|0]}
+ if(lv===2)return top(p,1)[0];
+ const f=force(p,6)||force(other(p),4);if(f)return f;
+ let best,bv=-1e9;
+ for(const m of top(p,10)){const k=K(m.r,m.c);grid[k]=p;const v=m.g-.9*search(other(p),3);delete grid[k];if(v>bv){bv=v;best=m}}
+ return best;
+}
+// ===== Lượt chơi =====
+const solo=()=>mode==='solo';
+function ui(){
+ $('turn').textContent='Lượt: '+turn+(solo()&&turn==='O'&&!over?' (máy đang nghĩ)':'');
+ $('score').textContent=`X ${score.X} | O ${score.O}`;
+ $('coins').textContent=solo()?`🪙 ${me.coins} · 🔥 ${me.streak}`:'👥 Chơi chung';
+ $('level').hidden=!solo();$('coop').hidden=window.parent===window||!solo();
+ $('shop').innerHTML='';
+ if(solo())for(const id in ITEMS){const [name,price]=ITEMS[id],n=me.bag[id]||0,b=document.createElement('button');
+  b.textContent=name+(n?` ×${n}`:` 🪙${price}`);b.className=item===id?'on':'';
+  b.disabled=over||turn!=='X'||used||(!n&&me.coins<price)||(id==='undo'&&!hist.length);
+  b.onclick=()=>pick(id);$('shop').append(b)}
+ draw();
+}
+const note=t=>$('note').textContent=t;
+function pay(id){if(me.bag[id])me.bag[id]--;else me.coins-=ITEMS[id][1];used=true;item=null;save('xo-shop',me)}
+function pick(id){
+ if(item===id){item=null;note('');return ui()}
+ if(id==='undo'){const h=hist.pop();grid=h.g;last=h.l;extra=0;pay(id);note('Đã đi lại.')}
+ else if(id==='hint'){hint=think('X',3);pay(id);note('Ô viền vàng là nước nên đi.')}
+ else if(id==='two'){extra=1;pay(id);note(ITEMS.two[2])}
+ else{item=id;note(ITEMS[id][2]+' (bấm lại để hủy)')}
+ ui();
+}
+function useItem(r,c){
+ const k=K(r,c),v=grid[k];
+ if(item==='foe'&&v!=='O'||item==='own'&&v!=='X'||item==='stone'&&v)return note('Ô này không dùng được, chọn ô khác.');
+ hist.push({g:{...grid},l:last});
+ if(item==='stone')grid[k]='#';
+ else if(item==='bomb'){for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)delete grid[K(r+a,c+b)]}
+ else delete grid[k];
+ pay(item);hint=null;note('Xong! Giờ hãy đánh quân của bạn.');ui();
+}
+function finish(p,l){
+ over=true;winLine=l||[];score[p]++;
+ let msg='5 quân liên tiếp';
+ if(solo()){const won=p==='X',gain=won?[30,50,100][$('level').value-1]:10;me.coins+=gain;me.streak=won?me.streak+1:0;save('xo-shop',me);msg+=` · +${gain} xu`}
+ showWin(p,msg);
+}
+function showWin(p,msg){$('winText').textContent='🎉 '+p+' thắng!';$('winDesc').textContent=msg;$('win').style.display='block';ui()}
+function place(r,c,p){grid[K(r,c)]=p;last=[r,c];const l=line(r,c,p);if(l)finish(p,l);return l}
+function tap(r,c){
+ if(over||(solo()?turn!=='X':turn!==myP))return;
+ if(item)return useItem(r,c);
+ if(grid[K(r,c)])return;
+ if(!solo()){grid[K(r,c)]=turn;last=[r,c];send('xo-move',{row:r,col:c});turn=other(turn);return ui()}
+ hist.push({g:{...grid},l:last});hint=null;note('');
+ if(place(r,c,'X'))return;
+ if(extra){extra=0;note('Đánh thêm một quân nữa.');return ui()}
+ turn='O';ui();
+ timer=setTimeout(()=>{const m=think('O',+$('level').value);turn='X';used=false;if(m&&!place(m.r,m.c,'O'))ui()},250);
+}
+function reset(){clearTimeout(timer);grid={};turn='X';over=false;last=hint=item=null;used=false;extra=0;hist=[];winLine=[];$('win').style.display='none';note('');center();ui()}
+// ===== Vẽ và kéo bàn cờ =====
+function draw(){
+ const w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);ctx.lineWidth=1;ctx.font='35px Segoe UI,Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+ for(let r=Math.floor(-oy/S);r*S+oy<h;r++)for(let c=Math.floor(-ox/S);c*S+ox<w;c++){
+  const x=ox+c*S,y=oy+r*S,v=grid[K(r,c)],is=a=>a&&a[0]===r&&a[1]===c;
+  if(winLine.some(is)){ctx.fillStyle='#ffd23f55';ctx.fillRect(x,y,S,S)}
+  else if(is(last)){ctx.fillStyle='#ffffff22';ctx.fillRect(x,y,S,S)}
+  ctx.strokeStyle=colors.grid;ctx.strokeRect(x,y,S,S);
+  if(hint&&hint.r===r&&hint.c===c){ctx.strokeStyle='#ffd23f';ctx.lineWidth=3;ctx.strokeRect(x+3,y+3,S-6,S-6);ctx.lineWidth=1}
+  if(v){ctx.fillStyle=v==='X'?colors.x:colors.o;ctx.fillText(v==='#'?'🧱':v,x+S/2,y+S/2+2)}
+ }
+}
+function center(){const [r,c]=last||[0,0];ox=cv.width/2-c*S-S/2;oy=cv.height/2-r*S-S/2;draw()}
+let down=null;
+cv.onpointerdown=e=>{down={x:e.clientX,y:e.clientY,ox,oy,moved:false};cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.hypot(dx,dy)>8)down.moved=true;if(down.moved){ox=down.ox+dx;oy=down.oy+dy;draw()}};
+cv.onpointerup=e=>{if(down&&!down.moved){const b=cv.getBoundingClientRect();tap(Math.floor((e.clientY-b.top-oy)/S),Math.floor((e.clientX-b.left-ox)/S))}down=null};
+cv.onpointercancel=()=>down=null;
+new ResizeObserver(()=>{const first=!cv.dataset.ok;cv.dataset.ok=1;cv.width=cv.clientWidth;cv.height=cv.clientHeight;first?center():draw()}).observe($('wrap'));
+// ===== Màu =====
+const DEF={canvas:['--bg-canvas','Nền bàn cờ','#1a1a2e'],grid:['--grid-color','Đường kẻ','#2a2a5a'],x:['--x-color','Quân X','#ff6b6b'],o:['--o-color','Quân O','#4ecdc4'],head:['--header-bg','Nền thanh','#16213e'],headText:['--header-text','Chữ thanh','#ffffff'],btn:['--btn-bg','Nền nút','#e94560'],btnText:['--btn-text','Chữ nút','#ffffff'],win:['--win-bg','Nền thông báo','#000000'],border:['--win-border','Viền thông báo','#e94560']};
+const colors={};const old=load('xo-colors2',{});
+function paint(){for(const k in DEF)document.documentElement.style.setProperty(DEF[k][0],colors[k]);save('xo-colors2',colors);draw()}
+function panel(){$('panel').innerHTML=Object.keys(DEF).map(k=>`<label>${DEF[k][1]}<input type="color" data-c="${k}" value="${colors[k]}"></label>`).join('')+'<button id="def">↺ Mặc định</button> <button id="close">Đóng</button>';
+ $('def').onclick=()=>{for(const k in DEF)colors[k]=DEF[k][2];paint();panel()};$('close').onclick=()=>$('panel').style.display='none'}
+for(const k in DEF)colors[k]=old[k]||DEF[k][2];
+$('panel').oninput=e=>{colors[e.target.dataset.c]=e.target.value;paint()};
+$('colorBtn').onclick=()=>{panel();$('panel').style.display='block'};
+// ===== Nút và kết nối với trang cha =====
+const again=()=>solo()?reset():send('xo-rematch',{});
+$('again').onclick=again;
+$('reset').onclick=()=>{if(solo()&&!over)me.streak=Object.keys(grid).length?0:me.streak;again()};
+$('center').onclick=center;
+$('coop').onclick=()=>send('show-coop-panel',{});
+function goMulti(){clearTimeout(timer);mode='multiplayer';item=hint=null;winLine=[];ui()}
+addEventListener('message',e=>{
+ const m=e.data;if(!m||typeof m!=='object')return;const d=m.data||{};
+ if(m.type==='init'&&d.playMode==='multiplayer'||m.type==='multiplayer-start'||m.type==='invite-accepted')goMulti();
+ else if(m.type==='xo-sync'){if(solo())goMulti();if(d.youAre)myP=d.youAre;grid={};(d.cells||[]).forEach(c=>grid[K(c.row,c.col)]=c.player);turn=d.turn||'X';over=!!d.over;last=null;winLine=[];if(d.scores)score={X:d.scores.X||0,O:d.scores.O||0};$('win').style.display='none';ui()}
+ else if(m.type==='xo-move-result'){if(!over&&d.row!==undefined&&!grid[K(d.row,d.col)]){grid[K(d.row,d.col)]=other(myP);last=[d.row,d.col];turn=myP;ui()}}
+ else if(m.type==='xo-result'){over=true;if(d.scores)score={X:d.scores.X||0,O:d.scores.O||0};const won=d.winner===myP;if(won)send('game-over',{score:50,correct:1,totalQuestions:1,timeUsed:0,coinReward:50});showWin(d.winner,won?'🪙 +50 xu':'5 quân liên tiếp')}
+});
+const today=new Date().toDateString();
+if(me.day!==today){me.day=today;me.coins+=30;save('xo-shop',me);note('🎁 Quà hằng ngày: +30 xu')}
+paint();ui();send('ready');
+})();
+</script>
 </body>
 </html>

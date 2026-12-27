@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pixel Quest</title>
+<meta name="claude:search" content="Pixel Quest is a Vietnamese pixel-art dungeon adventure game. Collect keys, fight monsters and bosses across eight levels and pick upgrades between them. Works with keyboard or touch buttons.">
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#17142b;--ink:#f6f0d8;--gold:#ffc53d;--line:#4b4373;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
+body{background:var(--bg);color:var(--ink);font:20px 'VT323',monospace;max-width:640px;margin:auto;padding:8px}
+#hud{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:4px 0}
+#wrap{position:relative;border:4px solid var(--line)}
+canvas{display:block;width:100%;image-rendering:pixelated}
+#ov{position:absolute;inset:0;background:#17142bee;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:8px;text-align:center;padding:10px;overflow:auto}
+#ov h1{color:var(--gold);font-size:34px;font-weight:400}
+button{font:inherit;background:var(--gold);color:#17142b;border:3px solid #fff;padding:4px 14px;cursor:pointer;touch-action:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}button:disabled{opacity:.4}
+#bag{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:4px 0}#bag button{font-size:18px;padding:4px 8px}
+#msg{min-height:24px;text-align:center;color:var(--gold)}
+#pad{display:flex;justify-content:space-between;align-items:center}
+#dirs{display:grid;grid-template:repeat(2,56px)/repeat(3,56px);gap:4px}
+#atk{width:96px;height:96px;border-radius:50%;background:#e5484d;color:#fff}
+</style>
+</head>
+<body>
+<div id="hud"></div>
+<div id="wrap"><canvas id="cv" width="600" height="440"></canvas><div id="ov"></div></div>
+<div id="msg"></div>
+<div id="bag"></div>
+<div id="pad"><div id="dirs">
+<span></span><button data-k="0,-1" aria-label="Lên">▲</button><span></span>
+<button data-k="-1,0" aria-label="Trái">◀</button><button data-k="0,1" aria-label="Xuống">▼</button><button data-k="1,0" aria-label="Phải">▶</button>
+</div><button id="atk">Chém</button></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),T=40,W=15,H=11;
+const LV=[
+['Đồng cỏ','#2f5d3a','#1f3d2a',2,3,0,0,0],
+['Rừng sâu','#24503f','#143026',2,4,1,0,4],
+['Hang dơi','#3b3550','#6a5f86',3,1,5,0,4],
+['Đầm lầy: Vua Slime','#40503a','#26331f',2,3,1,0,3,10],
+['Sa mạc','#9a7a45','#6b4f28',3,4,2,1,7],
+['Hầm băng','#4d7894','#a9d4e8',3,3,3,2,8],
+['Nghĩa địa','#3a3a48','#77778c',3,2,3,4,9],
+['Lâu đài Rồng','#5a2e38','#8f4a50',3,3,2,2,10,22]];
+let n=0,S,m,foes,items,p,held=[],run=false,tick=0,best=0,ac;
+try{best=+localStorage.getItem('pq_best')||0}catch(e){}
+const newS=()=>({hp:4,max:4,dmg:1,reach:1,speed:16,score:0,bag:[1,1,1,1]});
+const ITEMS=[['potion','❤ Máu'],['bomb','💣 Bom'],['shield','🛡 Khiên'],['ice','❄ Băng']];
+let unlocked=1;try{unlocked=+localStorage.getItem('pq_open')||1}catch(e){}
+const rnd=a=>Math.random()*a|0;
+function beep(f,d=.08){try{ac=ac||new AudioContext();const o=ac.createOscillator(),v=ac.createGain();o.type='square';o.frequency.value=f;v.gain.value=.04;o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const say=t=>$('msg').textContent=t;
+
+// Tạo màn ngẫu nhiên, luôn đảm bảo đi tới được mọi ô trống
+function build(){
+ const [,,,keys,sl,bats,gh,walls,boss]=LV[n];
+ let free;
+ do{
+  m=[...Array(H)].map((_,y)=>[...Array(W)].map((_,x)=>x<1||y<1||x>W-2||y>H-2?1:0));
+  for(let i=0;i<walls*3;i++){let x=1+rnd(13),y=1+rnd(9);const h=rnd(2),t=i%4?1:2;
+   for(let j=0;j<2;j++){const a=x+(h?j:0),b=y+(h?0:j);if(a<14&&b<10&&a+b>4)m[b][a]=t}}
+  m[1][1]=0;
+  const seen=new Set(['1,1']),q=[[1,1]];
+  for(const [x,y] of q)for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const c=x+a,d=y+b,k=c+','+d;if(!m[d][c]&&!seen.has(k)){seen.add(k);q.push([c,d])}}
+  free=q.filter(([x,y])=>x+y>6);
+ }while(free.length<50);
+ const take=()=>{const [x,y]=free.splice(rnd(free.length),1)[0];return{x,y}};
+ items=[];foes=[];
+ const add=(t,c)=>{for(let i=0;i<c;i++)items.push({...take(),t})};
+ add('gate',1);add('chest',keys);add('coin',6);add('potion',1);add('bomb',1);add('shield',1);add('ice',1);add('spike',n);
+ const foe=(t,c,hp)=>{for(let i=0;i<c;i++){const s=take();foes.push({...s,px:s.x*T,py:s.y*T,t,hp,max:hp,cd:40+rnd(40)})}};
+ foe('slime',sl,2);foe('bat',bats,1);foe('ghost',gh,2);if(boss)foe('boss',1,boss);
+ p={x:1,y:1,px:T,py:T,dx:0,dy:1,cd:0,atk:0,inv:60,wait:0,tap:null,fresh:false,sh:0,ice:0,need:keys,keys:0};
+ say(boss?'Hạ trùm và lấy đủ chìa để mở cổng!':'Chạm vào rương để lấy chìa.');
+}
+function hud(){$('hud').innerHTML=`<span>Màn ${n+1}/8: ${LV[n][0]}</span><span style="color:#ff6b70">${'♥'.repeat(S.hp)}${'♡'.repeat(S.max-S.hp)}</span><span>Chìa ${p.keys}/${p.need}</span><span>Điểm ${S.score} (kỷ lục ${best})</span>`;
+ $('bag').innerHTML=ITEMS.map((it,i)=>`<button onclick="use(${i})" ${S.bag[i]?'':'disabled'}>${i+1}. ${it[1]} ×${S.bag[i]}</button>`).join('')+'<button onclick="levels()">☰ 8 màn</button>'}
+function use(i){
+ if(!run||!S.bag[i]||i==0&&S.hp>=S.max)return;
+ S.bag[i]--;beep(440,.2);
+ if(i==0){S.hp++;say('Hồi 1 tim.')}
+ if(i==1){for(const f of [...foes])if(Math.abs(f.x-p.x)<3&&Math.abs(f.y-p.y)<3){f.hp-=4;f.hit=15;if(f.hp<=0){foes.splice(foes.indexOf(f),1);S.score+=f.t=='boss'?500:20}}
+  for(let y=p.y-1;y<=p.y+1;y++)for(let x=p.x-1;x<=p.x+1;x++)if(x>0&&y>0&&x<14&&y<10&&m[y][x]==1)m[y][x]=0;
+  say('Bùm! Quái gần đó bị thương, tường bị phá.')}
+ if(i==2){p.sh=360;say('Khiên bảo vệ trong 6 giây.')}
+ if(i==3){p.ice=300;say('Quái bị đóng băng 5 giây.')}
+ hud();
+}
+function levels(){
+ screen('Chọn màn',`Có 8 màn. Đã mở ${unlocked}/8.`,LV.map((l,i)=>[`${i+1}. ${l[0].split(':')[0]}${i<unlocked?'':' 🔒'}`,()=>{n=i;S=newS();play()}]));
+ const box=document.createElement('div');box.className='grid';
+ [...$('ov').querySelectorAll('button')].forEach((b,i)=>{b.disabled=i>=unlocked;box.append(b)});
+ $('ov').append(box);
+}
+function screen(title,text,btns){
+ run=false;held=[];
+ $('ov').style.display='flex';
+ $('ov').innerHTML=`<h1>${title}</h1><p>${text}</p>`;
+ for(const [label,fn] of btns){const b=document.createElement('button');b.textContent=label;b.onclick=fn;$('ov').append(b)}
+}
+let saved;
+function play(){$('ov').style.display='none';saved={...S};build();hud();run=true}
+function start(){n=0;S=newS();play()}
+function record(){if(S.score>best){best=S.score;try{localStorage.setItem('pq_best',best)}catch(e){}}}
+function win(){
+ S.score+=100;record();beep(880,.3);
+ unlocked=Math.max(unlocked,Math.min(8,n+2));try{localStorage.setItem('pq_open',unlocked)}catch(e){}
+ if(n==7)return screen('Chiến thắng!',`Rồng đã bị hạ. Tổng điểm: ${S.score}`,[['Chơi lại',start]]);
+ const up=f=>()=>{f();n++;play()};
+ screen('Qua màn!','Chọn một nâng cấp',[
+  ['+1 tim tối đa, hồi đầy máu',up(()=>{S.max++;S.hp=S.max})],
+  ['Kiếm mạnh hơn (+1 sát thương)',up(()=>S.dmg++)],
+  S.reach<3?['Kiếm dài hơn (+1 ô)',up(()=>S.reach++)]:['Chạy nhanh hơn',up(()=>S.speed=Math.max(12,S.speed-2))]]);
+}
+const foeAt=(x,y)=>foes.find(f=>f.x==x&&f.y==y);
+const chestAt=(x,y)=>items.find(i=>i.t=='chest'&&i.x==x&&i.y==y);
+function open(c){items.splice(items.indexOf(c),1);p.keys++;S.score+=50;beep(660,.2);say('Đã lấy được chìa khóa!')}
+function attack(){
+ if(!run||p.cd>0)return;p.cd=18;p.atk=10;beep(220);
+ for(let r=1;r<=S.reach;r++){
+  const x=p.x+p.dx*r,y=p.y+p.dy*r,f=foeAt(x,y),c=chestAt(x,y);
+  if(c)open(c);
+  if(f){f.hp-=S.dmg;f.hit=10;if(f.hp<=0){foes.splice(foes.indexOf(f),1);S.score+=f.t=='boss'?500:20;say('Đã hạ quái!')}}
+ }
+ hud();
+}
+function update(){
+ tick++;p.cd--;p.atk--;p.inv--;p.wait--;p.sh--;p.ice--;
+ const v=S.speed,step=T/v,ease=(o,s)=>{o.px+=Math.sign(o.x*T-o.px)*Math.min(s,Math.abs(o.x*T-o.px));o.py+=Math.sign(o.y*T-o.py)*Math.min(s,Math.abs(o.y*T-o.py))};
+ ease(p,step);
+ const d=p.tap||held[held.length-1];
+ if(d&&p.wait<=0&&p.px==p.x*T&&p.py==p.y*T){
+  p.tap=null;p.wait=p.fresh?v+10:0;p.fresh=false;
+  [p.dx,p.dy]=d;const x=p.x+d[0],y=p.y+d[1],c=chestAt(x,y);
+  if(c){open(c);hud()}else if(!m[y][x]&&!foeAt(x,y)){p.x=x;p.y=y}
+ }
+ for(const i of [...items]){
+  if(i.x!=p.x||i.y!=p.y)continue;
+  if(i.t=='coin'){S.score+=10;beep(990);items.splice(items.indexOf(i),1);hud()}
+  const k=ITEMS.findIndex(a=>a[0]==i.t);
+  if(k>=0){S.bag[k]++;beep(520,.2);items.splice(items.indexOf(i),1);say('Nhặt được '+ITEMS[k][1]);hud()}
+  if(i.t=='spike'&&tick%120<60)hurt();
+  if(i.t=='gate'){if(p.keys>=p.need&&!foes.some(f=>f.t=='boss'))return win();say('Cổng còn khóa!')}
+ }
+ for(const f of foes){
+  f.hit--;ease(f,3);if(p.ice>0)continue;
+  if(--f.cd<=0){
+   f.cd=Math.max(16,({slime:48,bat:28,ghost:55,boss:34})[f.t]-n*2);
+   let ds=[[1,0],[-1,0],[0,1],[0,-1]].sort(()=>Math.random()-.5);
+   const dist=([a,b])=>Math.abs(f.x+a-p.x)+Math.abs(f.y+b-p.y);
+   if(dist([0,0])<(f.t=='boss'?20:6)&&Math.random()<.75)ds.sort((a,b)=>dist(a)-dist(b));
+   for(const [a,b] of ds){const x=f.x+a,y=f.y+b;
+    if(x<1||y<1||x>13||y>9||foeAt(x,y)||chestAt(x,y))continue;
+    if(f.t!='ghost'&&(m[y][x]==1||m[y][x]==2&&f.t!='bat'))continue;
+    if(x==p.x&&y==p.y){hurt();break}
+    f.x=x;f.y=y;break}
+  }
+  if(f.x==p.x&&f.y==p.y)hurt();
+ }
+}
+function hurt(){
+ if(p.inv>0||p.sh>0||!run)return;p.inv=60;S.hp--;beep(110,.25);hud();
+ if(S.hp<=0){record();screen('Bạn đã gục ngã',`Điểm: ${S.score}`,[['Chơi lại màn này',()=>{S={...saved,hp:saved.max};play()}],['Về màn 1',start]])}
+}
+const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+function draw(){
+ if(!m)return;const [,floor,wall]=LV[n];
+ m.forEach((row,y)=>row.forEach((t,x)=>{const X=x*T,Y=y*T;R(floor,X,Y,T,T);
+  if((x+y)%2)R('#0001',X,Y,T,T);
+  if(t==1){R(wall,X+1,Y+1,38,38);R('#0004',X+1,Y+28,38,11)}
+  if(t==2){R('#2375b8',X,Y,T,T);R('#8fd0ff',X+8+(tick/20|0)%3*4,Y+18,14,3)}}));
+ for(const i of items){const X=i.x*T,Y=i.y*T;
+  if(i.t=='coin'){R('#ffc53d',X+14,Y+12,12,16);R('#fff3b0',X+18,Y+16,4,8)}
+  if(i.t=='potion'){R('#ddd',X+17,Y+8,6,8);R('#ff4d6d',X+11,Y+16,18,18)}
+  if(i.t=='bomb'){R('#111',X+10,Y+14,20,20);R('#ff9f1c',X+22,Y+6,5,9)}
+  if(i.t=='shield'){R('#4cc9f0',X+10,Y+8,20,18);R('#4cc9f0',X+15,Y+26,10,8);R('#fff',X+18,Y+12,4,16)}
+  if(i.t=='ice'){R('#dff6ff',X+17,Y+6,6,28);R('#dff6ff',X+6,Y+17,28,6);R('#8fd0ff',X+12,Y+12,16,16)}
+  if(i.t=='chest'){R('#9c5a2c',X+6,Y+12,28,22);R('#ffc53d',X+6,Y+19,28,4);R('#ffc53d',X+17,Y+18,6,10)}
+  if(i.t=='spike')for(let k=0;k<3;k++)R(tick%120<60?'#eee':'#0006',X+8+k*10,Y+(tick%120<60?12:28),5,tick%120<60?22:6);
+  if(i.t=='gate'){const o=p.keys>=p.need&&!foes.some(f=>f.t=='boss');R(o?'#ffc53d':'#222',X+4,Y+2,32,36);R(o?'#fff':'#777',X+10,Y+8,4,30);R(o?'#fff':'#777',X+26,Y+8,4,30)}
+ }
+ for(const f of foes){const X=f.px,Y=f.py,b=f.t=='boss',c=f.hit>0?'#fff':{slime:'#62d84e',bat:'#8b5cf6',ghost:'#dbeafecc',boss:n==7?'#e5484d':'#3fae3f'}[f.t];
+  const s=b?8:0;
+  R(c,X+7-s,Y+10-s,26+s*2,24+s);R(c,X+11-s,Y+6-s,18+s*2,6);
+  if(f.t=='bat'){const w=tick%20<10?0:6;R(c,X-1,Y+10+w,10,8);R(c,X+31,Y+10+w,10,8)}
+  if(b){R('#ffc53d',X+5,Y-8,6,10);R('#ffc53d',X+17,Y-10,6,12);R('#ffc53d',X+29,Y-8,6,10)}
+  R('#111',X+13,Y+16,5,6);R('#111',X+23,Y+16,5,6);
+  R('#000',X+4,Y,32,4);R('#ff4d6d',X+4,Y,32*f.hp/f.max,4)}
+ if(p.inv<=0||tick%8<4){const X=p.px,Y=p.py;
+  R('#2e9e5b',X+9,Y+19,22,15);R('#f5d0b8',X+10,Y+8,20,13);R('#14653a',X+7,Y+4,26,7);R('#14653a',X+14,Y,12,5);
+  R('#111',X+15+p.dx*4,Y+12+p.dy*2,3,4);R('#111',X+23+p.dx*4,Y+12+p.dy*2,3,4);R('#5b3a1e',X+11,Y+34,6,5);R('#5b3a1e',X+23,Y+34,6,5)}
+ if(p.sh>0){g.strokeStyle='#4cc9f0';g.lineWidth=3;g.strokeRect(p.px+2,p.py-2,36,44)}
+ if(p.atk>0)for(let r=1;r<=S.reach;r++){const X=p.px+p.dx*r*T,Y=p.py+p.dy*r*T;R('#fff',X+(p.dx?6:17),Y+(p.dy?6:17),p.dx?28:6,p.dy?28:6)}
+}
+const K={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};
+const press=d=>{release(d);held.push(d);if(p){p.tap=d;p.fresh=true;p.wait=0}},release=d=>held=held.filter(h=>h+''!=d+'');
+const key=e=>K[e.key.length>1?e.key:e.key.toLowerCase()];
+addEventListener('keydown',e=>{const d=key(e);if(d){if(!e.repeat)press(d);e.preventDefault()}if(e.key>='1'&&e.key<='4')use(e.key-1);if(e.key==' '&&run){attack();e.preventDefault()}});
+addEventListener('keyup',e=>{const d=key(e);if(d)release(d)});
+addEventListener('blur',()=>held=[]);
+document.querySelectorAll('[data-k]').forEach(b=>{const d=b.dataset.k.split(',').map(Number);
+ b.onpointerdown=e=>{e.preventDefault();press(d)};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>release(d)});
+$('atk').onpointerdown=e=>{e.preventDefault();attack()};
+S=newS();build();hud();
+screen('Pixel Quest','Di chuyển: WASD / mũi tên. Chém: Space.<br>Lấy chìa trong rương, né gai, hạ trùm, vượt 8 màn.<br>Vật phẩm: phím 1–4 hoặc bấm vào túi.',[['Bắt đầu',start],['Xem 8 màn',levels]]);
+let last=0,acc=0;
+(function loop(t=0){acc+=Math.min(100,t-last);last=t;while(acc>16){if(run)update();acc-=16.67}draw();requestAnimationFrame(loop)})();
+</script>
+</body>
+</html>
