@@ -76,6 +76,26 @@ input[type=text]:focus{outline:2px solid var(--rail);border-color:transparent}
 #ring.warn{--ringc:#f5a623}#ring.danger{--ringc:#e5484d}
 #rnum{z-index:1}
 @media(max-width:520px){#hud{font-size:11px}.pill{padding:4px 8px}}
+
+/* Bố cục thi responsive: ảnh động trái, câu hỏi/đáp án phải */
+#stage{min-height:240px}
+#cv{position:relative;z-index:1}
+@media(min-width:900px){
+ body{align-items:flex-start;padding:16px}
+ #app{max-width:1240px;display:grid;grid-template-columns:minmax(440px,1.08fr) minmax(380px,.92fr);gap:16px;align-items:start}
+ #stage{grid-column:1;grid-row:1;position:sticky;top:16px;height:calc(100vh - 32px);min-height:560px;max-height:780px}
+ #cv{height:100%!important}
+ #s-start,#s-quiz,#s-review,#s-result{grid-column:2;grid-row:1;min-width:0}
+ #opts{grid-template-columns:1fr!important}
+ .card{padding:22px}
+}
+@media(max-width:899px){
+ #app{max-width:680px}
+ #stage{height:clamp(230px,36vh,320px)}
+ #cv{height:100%!important}
+ #opts{grid-template-columns:1fr!important}
+}
+@media(max-width:520px){body{padding:8px 8px 16px}#stage{height:clamp(210px,32vh,270px)}.card{padding:15px}.opt{font-size:16px}}
 </style>
 </head>
 <body>
@@ -201,7 +221,7 @@ const SC={t:0,pos:0,posT:0,wag:0,skip:[],sm:[],parts:[],texts:[],shake:0,speed:0
 function say(x,y,s,c,sz){SC.texts.push({x,y,s,c:c||'#fff',l:1,sz:sz||18})}
 function burst(x,y,n,cols,spd,emoji){for(let i=0;i<n;i++){const a=R()*TAU,v=(.3+R())*(spd||5);SC.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,l:1,c:cols[(R()*cols.length)|0],s:3+R()*4,e:emoji})}}
 /* đầu tàu neo ở 62% chiều ngang để cả đoàn 5 toa nằm gọn trong khung 366px */
-const ANCHOR=()=>W*.62;
+const ANCHOR=()=>W*.5;
 const trainXY=()=>[ANCHOR(),H*.76];
 function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.lineTo(x+w-r,y);cx.quadraticCurveTo(x+w,y,x+w,y+r);cx.lineTo(x+w,y+h-r);cx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);cx.lineTo(x+r,y+h);cx.quadraticCurveTo(x,y+h,x,y+h-r);cx.lineTo(x,y+r);cx.quadraticCurveTo(x,y,x+r,y);cx.closePath()}
 const staX=i=>ANCHOR()+(i-SC.pos)*STG; // ga hiện ra ngay dưới đầu tàu khi SC.pos = i
@@ -212,15 +232,20 @@ function wheel(x,y,r,ph){
  for(let i=0;i<4;i++){const a=ph+i*TAU/8;cx.beginPath();cx.moveTo(x-Math.cos(a)*r*.85,y-Math.sin(a)*r*.85);cx.lineTo(x+Math.cos(a)*r*.85,y+Math.sin(a)*r*.85);cx.stroke()}
 }
 function drawTrain(){
- if(!SPR.complete||!SPR.naturalWidth)return;
  const[x,ry]=trainXY();
  const moving=Math.abs(SC.posT-SC.pos)>.002||SC.speed>.05;
- const frame=Math.floor(SC.t*(moving?9:2.2))%4; /* bánh quay + khói + bé vẫy tay */
- const fullW=Math.min(W*.92,452),frac=.58+.084*Math.min(5,SC.wag); /* trả lời đúng nối thêm toa */
- const w=fullW*frac,h=fullW*185/384;
- const right=Math.min(W-4,x+88),bob=moving?Math.sin(SC.t*18)*1.6:Math.sin(SC.t*2)*.7;
- cx.save();cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(right-w/2,ry+15,w*.46,6,0,TAU);cx.fill();
- cx.drawImage(SPR,frame*384+384*(1-frac),96,384*frac,192,right-w,ry+16-h+bob,w,h);cx.restore();
+ const frame=Math.floor(SC.t*(moving?10:5))%4; /* luôn chạy khung: bánh quay, khói, bé vẫy tay */
+ const w=Math.min(W*.96,H*1.02,640),h=w*.5; /* sprite thật 384x384, nội dung tàu y=92..288 */
+ const cxTrain=W*.5,bob=Math.sin(SC.t*(moving?16:7))*(moving?1.8:1.1);
+ cx.save();cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(cxTrain,ry+18,w*.44,7,0,TAU);cx.fill();
+ if(SPR.complete&&SPR.naturalWidth)cx.drawImage(SPR,frame*384,72,384,216,cxTrain-w/2,ry+18-h*.5625+bob,w,h*.5625);
+ else{ /* dự phòng nhìn thấy ngay khi ảnh đang nạp */
+  cx.fillStyle='#1597a5';rr(cxTrain-w*.28,ry-72,w*.34,58,12);cx.fill();
+  cx.fillStyle='#f2c94c';rr(cxTrain-w*.48,ry-62,w*.2,48,10);cx.fill();
+  cx.fillStyle='#8e6cc8';rr(cxTrain-w*.68,ry-62,w*.2,48,10);cx.fill();
+  [ -.58,-.38,-.12,.02].forEach(k=>wheel(cxTrain+w*k,ry+2,13,SC.t*7));
+ }
+ cx.restore();
 }
 function drawStation(i){
  const sx=staX(i);if(sx<-70||sx>W+70)return;
@@ -264,7 +289,7 @@ function drawScene(dt){
  for(let i=0;i<4;i++){const c=((SC.t*(10+spd*70)+i*W/3.1)%(W+160))-80,y=18+i*15;
  cx.beginPath();cx.ellipse(c,y,28,9,0,0,TAU);cx.ellipse(c+17,y+2,18,7,0,0,TAU);cx.fill()}
  /* núi xa (parallax) */
- const off=SC.pos*STG;
+ const off=SC.pos*STG+SC.t*(14+spd*90); /* nền luôn trôi, tàu có cảm giác đang chạy */
  cx.fillStyle='#a9bcd0';cx.beginPath();cx.moveTo(0,H*.6);
  for(let x=0;x<=W+20;x+=20){const wx=(x+off*.12)*.02;cx.lineTo(x,H*.42+Math.sin(wx)*14+Math.cos(wx*1.7)*8)}
  cx.lineTo(W+20,H*.78);cx.lineTo(0,H*.78);cx.fill();
@@ -293,8 +318,8 @@ function drawScene(dt){
  drawCity();
  drawTrain();
  /* khói đầu máy */
- const[hx,hy]=[Math.min(W-4,trainXY()[0]+88)-64,H*.76-86]; // miệng ống khói (bx+22..bx+32, cao hơn thân 36px)
- if(SC.speed>.05&&SC.sm.length<26)SC.sm.push({x:hx,y:hy,r:4,l:1,vx:.3+SC.speed*1.6,vy:-.9});
+ const trainW=Math.min(W*.96,H*1.02,640),[hx,hy]=[W*.5+trainW*.31,H*.76-trainW*.24];
+ if(SC.sm.length<30&&Math.random()<.55)SC.sm.push({x:hx,y:hy,r:4,l:1,vx:.3+SC.speed*1.6,vy:-.9});
  for(let i=SC.sm.length-1;i>=0;i--){const p=SC.sm[i];p.x-=p.vx*60*dt;p.y+=p.vy;p.r+=dt*11;p.l-=dt*.5;
  if(p.l<=0||p.x<-30){SC.sm.splice(i,1);continue}
  cx.fillStyle='rgba(255,255,255,'+clamp(p.l*.8,0,.8)+')';cx.beginPath();cx.arc(p.x,p.y,p.r,0,TAU);cx.fill()}

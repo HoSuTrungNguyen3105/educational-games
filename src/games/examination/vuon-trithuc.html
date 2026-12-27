@@ -110,6 +110,26 @@ input[type=text]{font:inherit;font-size:16px;width:100%;min-height:54px;padding:
 #ring.warn{--ringc:#f5a623}#ring.danger{--ringc:#e5484d}
 #rnum{z-index:1}
 @media(max-width:520px){#hud{font-size:11px}.pill{padding:4px 8px}}
+
+/* Bố cục thi responsive: ảnh động trái, câu hỏi/đáp án phải */
+#stage{min-height:240px}
+#cv{position:relative;z-index:1}
+@media(min-width:900px){
+ body{align-items:flex-start;padding:16px}
+ #app{max-width:1240px;display:grid;grid-template-columns:minmax(440px,1.08fr) minmax(380px,.92fr);gap:16px;align-items:start}
+ #stage{grid-column:1;grid-row:1;position:sticky;top:16px;height:calc(100vh - 32px);min-height:560px;max-height:780px}
+ #cv{height:100%!important}
+ #s-start,#s-quiz,#s-review,#s-result{grid-column:2;grid-row:1;min-width:0}
+ #opts{grid-template-columns:1fr!important}
+ .card{padding:22px}
+}
+@media(max-width:899px){
+ #app{max-width:680px}
+ #stage{height:clamp(230px,36vh,320px)}
+ #cv{height:100%!important}
+ #opts{grid-template-columns:1fr!important}
+}
+@media(max-width:520px){body{padding:8px 8px 16px}#stage{height:clamp(210px,32vh,270px)}.card{padding:15px}.opt{font-size:16px}}
 </style>
 </head>
 <body>
@@ -279,30 +299,31 @@ function drawScene(dt){
  /* cây sprite 2D lớn theo tiến độ: mầm -> nụ -> hoa -> sai quả */
  const[bx,by]=baseXY();
  const stage=SC.fruits>0||SC.grow>=.8?3:SC.grow>=.45?2:SC.grow>=.18?1:0;
- const tSize=clamp(H*(.42+.36*SC.grow),104,238);
+ const tSize=clamp(H*(.58+.34*SC.grow),150,330)*(1+Math.sin(SC.t*2.2)*.012);
  const sway=Math.sin(SC.t*1.4)*.025+(SC.wilt>0?.13:0);
  cx.fillStyle='rgba(0,0,0,.16)';cx.beginPath();cx.ellipse(bx,by+5,tSize*.3,6,0,TAU);cx.fill();
- spr(stage,0,bx,by+10,tSize,tSize,SC.wilt>0?.78:1,sway);
+ spr(stage,0,bx,by+12,tSize,tSize,SC.wilt>0?.82:1,sway);
  /* tia nắng thu hoạch */
  if(SC.beam>0){SC.beam-=dt*2.2;const b=clamp(SC.beam,0,1);const[hx,hy]=headXY();
  cx.globalAlpha=b*.8;cx.strokeStyle='#ffe9a0';cx.lineWidth=8;cx.beginPath();cx.moveTo(sx,sy);cx.lineTo(hx,hy);cx.stroke();cx.globalAlpha=1}
  /* bé ong */
- const[bhx,bhy]=[bx+Math.sin(SC.t*1.6)*18,by-h-34+Math.sin(SC.t*2.3)*7];
- const beePos=SC.bee>0?[bhx,bhy]:[W*.18,H*.45+Math.sin(SC.t*1.5)*10];
- spr(Math.floor(SC.t*10)%2,1,beePos[0],beePos[1]+30,62,62,1,Math.sin(SC.t*3)*.06);
- /* bình tưới nghiêng đổ nước khi trả lời đúng, nghỉ cạnh gốc khi chờ */
- if(SC.bee>0)spr(2,1,bx-tSize*.34,by-tSize*.62,84,84,1,Math.sin(SC.t*7)*.05);
- else spr(3,1,bx-tSize*.52,by+8,58,58,1,0);
- if(SC.bee>0){SC.bee-=dt*.9;
+ const watering=SC.bee>0||(SC.t%4.2)<1.35; /* tưới định kỳ liên tục, đúng thì tưới mạnh hơn */
+ const[bhx,bhy]=[bx+Math.cos(SC.t*1.7)*Math.min(110,W*.22),by-tSize*.72+Math.sin(SC.t*2.6)*18];
+ const beePos=[bhx,bhy];
+ spr(Math.floor(SC.t*12)%2,1,beePos[0],beePos[1]+34,70,70,1,Math.sin(SC.t*3)*.08);
+ const canX=bx-tSize*.42+Math.sin(SC.t*1.8)*5,canY=by-tSize*.48+Math.cos(SC.t*2.4)*5;
+ spr(watering?2:3,1,canX,canY,92,92,1,watering?Math.sin(SC.t*7)*.06:Math.sin(SC.t*2)*.03);
+ if(SC.bee>0)SC.bee-=dt*.9;
+ if(watering){
  /* vạt nước tưới */
  cx.strokeStyle='rgba(62,168,224,.85)';cx.lineWidth=2;
- for(let i=0;i<7;i++){const t=(SC.t*3+i/7)%1;cx.beginPath();cx.moveTo(beePos[0]+i*2-6,beePos[1]+4+t*22);cx.lineTo(beePos[0]+i*2-6,beePos[1]+8+t*22);cx.stroke()}
+ for(let i=0;i<7;i++){const t=(SC.t*3+i/7)%1;cx.beginPath();cx.moveTo(canX+34+i*2-6,canY-18+t*34);cx.lineTo(canX+34+i*2-6,canY-12+t*34);cx.stroke()}
  }
  /* hạt + chữ bay */
  for(let i=SC.parts.length-1;i>=0;i--){const p=SC.parts[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.14;p.l-=dt*1.2;if(p.l<=0){SC.parts.splice(i,1);continue}cx.globalAlpha=clamp(p.l,0,1);{cx.fillStyle=p.c;cx.fillRect(p.x,p.y,p.s,p.s)}}cx.globalAlpha=1;
  for(let i=SC.texts.length-1;i>=0;i--){const t=SC.texts[i];t.y-=dt*32;t.l-=dt*.9;if(t.l<=0){SC.texts.splice(i,1);continue}cx.globalAlpha=clamp(t.l*1.6,0,1);cx.font=`900 ${t.sz}px system-ui`;cx.lineWidth=4;cx.strokeStyle='#2f5c39';cx.strokeText(t.s,t.x,t.y);cx.fillStyle=t.c;cx.fillText(t.s,t.x,t.y)}cx.globalAlpha=1;
  /* bướm */
- if(SC.bf.length<2&&SC.grow>.4)SC.bf.push({x:R()*W,y:H*.4+R()*H*.2,p:R()*TAU});
+ if(SC.bf.length<2)SC.bf.push({x:R()*W,y:H*.4+R()*H*.2,p:R()*TAU});
  for(const b of SC.bf){b.p+=dt*3;b.x+=Math.cos(b.p*.4)*.6;b.y+=Math.sin(b.p)*.4;if(b.x<0)b.x=W;if(b.x>W)b.x=0;
  const fl=Math.abs(Math.sin(b.p*2))*.9+.2;cx.fillStyle='rgba(255,180,80,.95)';
  cx.beginPath();cx.ellipse(b.x-4,b.y,4*fl,5,-.4,0,TAU);cx.fill();
