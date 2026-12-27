@@ -28,10 +28,10 @@ export default function HomeMenuSheet({
   return (
             <div className="gq-sheet gq-menu-root" role="dialog" aria-label="Menu" onMouseEnter={cancelMenuClose} onMouseLeave={scheduleMenuClose}>
         <div className="gq-sheet__head">
-          <div>
+          <div className="gq-sheet__head-main">
             <span className="gq-sheet__t">Menu</span>
             {userAuth?.user && (
-              <span className="flex items-center gap-1 text-[11px] font-semibold text-slate-400">
+              <span className="gq-sheet__meta">
                 {walletLoaded
                   ? <>{userAuth.user.name} · Lv {lv.level} · <Star className="w-3 h-3 text-amber-400" /> {stars}</>
                   : <>{userAuth.user.name} · Đang tải số dư…</>}
@@ -101,39 +101,45 @@ export default function HomeMenuSheet({
               </section>
             ))}
           </div>
-          <div className="gq-sheet__sep" />
-
-          {/* Hàng tiện ích: thông báo đẩy / cache. Tài khoản tách hàng riêng
-              bên dưới cho cân đối; Admin Dashboard đã có nút trên header. */}
-          <div className="gq-menu-utils">
-            {userAuth?.user && (
-              <MenuUtil tint={["#FFEDD5", "#EA580C"]} icon={<Bell className="gq-menu-util__svg" strokeWidth={2.1} aria-hidden="true" />}
-                label={testingPush ? "Đang bật..." : pushStatus.permission === "granted" ? "Đã bật thông báo đẩy" : "Bật thông báo đẩy"}
-                onClick={handleEnablePush} disabled={testingPush} />
-            )}
-            {userAuth?.user && pushStatus.permission === "granted" && (
-              <>
-                <MenuUtil tint={["#DBEAFE", "#2563EB"]} icon={<Send className="gq-menu-util__svg" strokeWidth={2.1} aria-hidden="true" />}
-                  label={testingPush ? "Đang gửi..." : "Gửi thử thông báo"} onClick={handleTestPush} disabled={testingPush} />
-                <MenuUtil tint={["#FFE4E6", "#E11D48"]} icon={<IconTrash className="gq-menu-util__svg" aria-hidden="true" />}
-                  label="Reset thiết bị" onClick={handleResetDevices} disabled={testingPush} />
-              </>
-            )}
-            <MenuUtil tint={["#CCFBF1", "#0F766E"]} icon={<RefreshCw className={`gq-menu-util__svg ${resettingCache ? "animate-spin" : ""}`} strokeWidth={2.1} aria-hidden="true" />}
-              label={resettingCache ? "Đang xóa cache..." : "Xóa cache"} onClick={handleResetCache} disabled={resettingCache} />
+          <div className="gq-menu-footer">
+            {/* Hàng tiện ích: thông báo đẩy. Xóa cache tách thành box riêng
+                bên dưới; Admin Dashboard đã có nút trên header. */}
+            <div className="gq-menu-utils">
+              {userAuth?.user && (
+                <MenuUtil tint={["#FFEDD5", "#EA580C"]} icon={<Bell className="gq-menu-util__svg" strokeWidth={2.1} aria-hidden="true" />}
+                  label={testingPush ? "Đang bật..." : pushStatus.permission === "granted" ? "Đã bật thông báo đẩy" : "Bật thông báo đẩy"}
+                  onClick={handleEnablePush} disabled={testingPush} />
+              )}
+              {userAuth?.user && pushStatus.permission === "granted" && (
+                <>
+                  <MenuUtil tint={["#DBEAFE", "#2563EB"]} icon={<Send className="gq-menu-util__svg" strokeWidth={2.1} aria-hidden="true" />}
+                    label={testingPush ? "Đang gửi..." : "Gửi thử thông báo"} onClick={handleTestPush} disabled={testingPush} />
+                  <MenuUtil tint={["#FFE4E6", "#E11D48"]} icon={<IconTrash className="gq-menu-util__svg" aria-hidden="true" />}
+                    label="Reset thiết bị" onClick={handleResetDevices} disabled={testingPush} />
+                </>
+              )}
+            </div>
+            <div className="gq-menu-account">
+              {userAuth?.user ? (
+                <MenuUtil variant="danger" tint={["#FFE4E6", "#E11D48"]} icon={<IconLogout className="gq-menu-util__svg" aria-hidden="true" />}
+                  label="Đăng xuất" onClick={() => { onUserLogout(); onClose(); }} />
+              ) : (
+                <>
+                  <MenuUtil variant="login" tint={["#DBEAFE", "#2563EB"]} icon={<KeyRound className="gq-menu-util__svg" strokeWidth={2.1} aria-hidden="true" />}
+                    label="Đăng nhập" onClick={() => { onClose(); onUserLogin(); }} />
+                  <MenuUtil variant="register" tint={["#FEF3C7", "#B45309"]} icon={<Sparkles className="gq-menu-util__svg" strokeWidth={2.1} aria-hidden="true" />}
+                    label="Đăng ký" onClick={() => { onClose(); onUserRegister(); }} />
+                </>
+              )}
+            </div>
           </div>
-          <div className="gq-menu-account">
-            {userAuth?.user ? (
-              <MenuUtil variant="danger" tint={["#FFE4E6", "#E11D48"]} icon={<IconLogout className="gq-menu-util__svg" aria-hidden="true" />}
-                label="Đăng xuất" onClick={() => { onUserLogout(); onClose(); }} />
-            ) : (
-              <>
-                <MenuUtil tint={["#DBEAFE", "#2563EB"]} icon={<KeyRound className="gq-menu-util__svg" strokeWidth={2.1} aria-hidden="true" />}
-                  label="Đăng nhập" onClick={() => { onClose(); onUserLogin(); }} />
-                <MenuUtil tint={["#FEF9C3", "#A16207"]} icon={<Sparkles className="gq-menu-util__svg" strokeWidth={2.1} aria-hidden="true" />}
-                  label="Đăng ký" onClick={() => { onClose(); onUserRegister(); }} />
-              </>
-            )}
+          <div className="gq-menu-cachebox">
+            <span className="gq-menu-cachebox__txt">
+              <b>Bộ nhớ tạm</b>
+              <small>Dọn dữ liệu tạm khi ứng dụng tải chậm.</small>
+            </span>
+            <MenuUtil variant="cache" tint={["#CCFBF1", "#0F766E"]} icon={<RefreshCw className={`gq-menu-util__svg ${resettingCache ? "animate-spin" : ""}`} strokeWidth={2.1} aria-hidden="true" />}
+              label={resettingCache ? "Đang xóa cache..." : "Xóa cache"} onClick={handleResetCache} disabled={resettingCache} />
           </div>
           {(pushMessage || cacheMsg) && (
             <p className="gq-menu-utils__msg">{pushMessage || cacheMsg}</p>
