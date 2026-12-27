@@ -6,6 +6,7 @@ import { EmptyState } from "../../../components/ui";
 import { btnPrimary, cardCls, inputCls } from "./parentStyles.js";
 import SectionState from "./SectionState.jsx";
 import { useChildData } from "./useChildData.js";
+import RemindChildButton from "./RemindChildButton.jsx";
 import { formatDateVN, formatNumberVN } from "../../../lib/formatVi.js";
 
 const GOAL_META = {
@@ -158,6 +159,9 @@ export default function GoalsSection({ child, showToast }) {
                         {GOAL_META[g.status]?.label || g.status}
                       </span>
                       <span className="goals-section__text--4">Thưởng {formatNumberVN(Number(g.rewardCoins || 0))} xu{g.rewardCoins > 5000 ? " · vượt trần, khi đạt chỉ phát 5.000 xu" : ""}</span>
+                      {g.status === "active" && (
+                        <RemindChildButton childId={child.id} kind="goal" refId={g.id} reminder={g.reminder} showToast={showToast} />
+                      )}
                       <span className="goals-section__text--5 admin-flex-row">
                         {g.status === "active" && (
                           <button onClick={() => startEdit(g)} aria-label="Sửa mục tiêu"

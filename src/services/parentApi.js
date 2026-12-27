@@ -58,6 +58,9 @@ export const parentApi = {
     return apiFetch(`/parents/children/${studentId}/assignments/${assignmentId}/detail`);
   },
   /** Nhiệm vụ ngày của con { scope, tasks, completedCount, totalCount }. */
+  async remindChild(studentId, kind, refId) {
+    return apiFetch(`/parents/children/${studentId}/reminders`, { method: "POST", body: { kind, refId } });
+  },
   async childDailyTasks(studentId) {
     return apiFetch(`/parents/children/${studentId}/daily-tasks`);
   },

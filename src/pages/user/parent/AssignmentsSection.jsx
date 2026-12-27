@@ -8,9 +8,10 @@ import { fmtDateTime } from "./fmtDateTime.js";
 import SectionState from "./SectionState.jsx";
 import { useChildData } from "./useChildData.js";
 import AssignmentDetailModal from "./AssignmentDetailModal.jsx";
+import RemindChildButton from "./RemindChildButton.jsx";
 
 // ── Bài tập cô giáo đã giao cho con ───────────────────────────────────────
-export default function AssignmentsSection({ child }) {
+export default function AssignmentsSection({ child, showToast }) {
   const { data, loading, error, reload } = useChildData(child.id, parentApi.childAssignments);
   const [filter, setFilter] = useState("all");
   const [detailFor, setDetailFor] = useState(null); // bài đã nộp đang xem chi tiết
@@ -81,13 +82,14 @@ export default function AssignmentsSection({ child }) {
                     </p>
                   </div>
                   <span className={`assignments-section__text--5 admin-pill ${chip.cls}`}>{chip.label}</span>
-                  {sub && (
-                    <button
-                      onClick={() => setDetailFor(a)}
-                      className="assignments-section__button--4 admin-white-text admin-bg-surface admin-pill"
-                    >
-                      Xem bài làm
-                    </button>
+                  <button
+                    onClick={() => setDetailFor(a)}
+                    className="assignments-section__button--4 admin-white-text admin-bg-surface admin-pill"
+                  >
+                    {sub ? "Xem bài làm" : "Xem chi tiết"}
+                  </button>
+                  {!sub && a.status !== "CLOSED" && (
+                    <RemindChildButton childId={child.id} kind="assignment" refId={a.id} reminder={a.reminder} showToast={showToast} label="Nhắc con làm" />
                   )}
                 </div>
               );

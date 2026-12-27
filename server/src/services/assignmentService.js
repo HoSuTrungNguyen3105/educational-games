@@ -180,7 +180,7 @@ async function loadAssignmentQuestions(assignment) {
  * đã đóng/hết hạn) kèm đáp án đúng để kiểm tra. Không tạo submission,
  * không chấm điểm — route chặn admin ở start/submit.
  */
-export async function getAssignmentPreview(codeOrId) {
+export async function getAssignmentPreview(codeOrId, { includeCorrectAnswer = true } = {}) {
   const assignment = (await getAssignmentById(codeOrId)) || (await getAssignmentByCode(codeOrId));
   if (!assignment) return null;
   const questions = await loadAssignmentQuestions(assignment);
@@ -202,8 +202,10 @@ export async function getAssignmentPreview(codeOrId) {
         content: q.content || q.question || "",
         type: q.questionType || q.type || "multiple_choice",
         options,
-        correctAnswer: correctOpt ? optionText(correctOpt) : (correctKey ?? null),
-        explanation: q.explanation || q.explain || null,
+        ...(includeCorrectAnswer ? {
+          correctAnswer: correctOpt ? optionText(correctOpt) : (correctKey ?? null),
+          explanation: q.explanation || q.explain || null,
+        } : {}),
       };
     }),
   };

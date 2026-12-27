@@ -398,6 +398,13 @@ router.get("/children/:studentId/assignments/:assignmentId/detail", authenticate
   }
 });
 
+// POST /api/parents/children/:studentId/reminders — nhắc con đã liên kết.
+router.post("/children/:studentId/reminders", authenticate, requireRoles("parent"), async (req, res) => {
+  try {
+    sendCreated(res, await parentService.remindChild(req.user, req.params.studentId, req.body || {}), "Đã nhắc con");
+  } catch (e) { return fail(res, e); }
+});
+
 // GET /api/parents/children/:studentId/daily-tasks — nhiệm vụ ngày của con.
 router.get("/children/:studentId/daily-tasks", authenticate, requireRoles("parent"), async (req, res) => {
   try {

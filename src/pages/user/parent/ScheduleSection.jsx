@@ -5,11 +5,12 @@ import { gradeForAgeCode } from "../../../lib/ageCodes.js";
 import { cardCls } from "./parentStyles.js";
 import SectionState from "./SectionState.jsx";
 import { useChildData } from "./useChildData.js";
+import RemindChildButton from "./RemindChildButton.jsx";
 
 // ── Lịch học tuần của lớp con (chỉ đọc) ───────────────────────────────────
 const WEEKDAYS = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật"];
 
-export default function ScheduleSection({ child }) {
+export default function ScheduleSection({ child, showToast }) {
   const { data, loading, error, reload } = useChildData(child.id, parentApi.childSchedule);
   const todayWeekday = ((new Date().getDay() + 6) % 7) + 1; // 1=Thứ 2 … 7=Chủ nhật
   return (
@@ -58,6 +59,9 @@ export default function ScheduleSection({ child }) {
                             <Clock className="schedule-section__clock" /> {e.startTime}–{e.endTime}
                           </p>
                           {e.note && <p className="schedule-section__text--9">{e.note}</p>}
+                          {weekday >= todayWeekday && (
+                            <RemindChildButton childId={child.id} kind="schedule" refId={e.id} reminder={e.reminder} showToast={showToast} label="Nhắc con học" />
+                          )}
                         </div>
                       ))}
                     </div>
