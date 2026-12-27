@@ -7,6 +7,42 @@ const TASKS_COL = "tasks";
 const PROGRESS_COL = "user_task_progress";
 const EVENTS_COL = "task_events";
 
+// PLAY_23: phần thưởng HIẾM của vòng quay (Nguyên chốt 27/12). Dữ liệu cũ
+// tên mã thô + thưởng 1.000.000 xu: chuẩn hoá khi trả API và khi nhận —
+// tên hiển thị rõ hiếm, thưởng hạ về mức hợp lí 100 xu (dưới trần
+// REWARD_LIMITS.taskCoin), ô vòng quay weight rất thấp nên khó trúng.
+export const RARE_TASK_CODE = "PLAY_23";
+export const RARE_TASK_REWARD_COIN = 100;
+const TASK_TYPE_LABEL = {
+  GAME_PLAYED: (t) => `Chơi ${t} trận`,
+  GAME_WON: (t) => `Thắng ${t} trận`,
+  QUESTION_ANSWERED: (t) => `Trả lời ${t} câu`,
+  ANSWER_CORRECT: (t) => `Trả lời đúng ${t} câu`,
+  XP_EARNED: (t) => `Kiếm ${t} XP`,
+  LOGIN: () => "Đăng nhập hôm nay",
+  SPIN: (t) => `Quay vòng may mắn ${t} lượt`,
+};
+export function taskDisplayName(task) {
+  if (task?.code === RARE_TASK_CODE) return "Phần thưởng hiếm — Thắng lớn vòng quay";
+  const name = String(task?.name || "").trim();
+  const code = String(task?.code || "").trim();
+  const looksLikeCode = !name || name === code || /^[A-Z][A-Z0-9_]*(_\d+)?$/.test(name);
+  if (!looksLikeCode) return name;
+  const label = TASK_TYPE_LABEL[task?.type];
+  return label ? label(task.target || 1) : "Nhiệm vụ học tập";
+}
+export function cappedTaskReward(task) {
+  const rare = task?.code === RARE_TASK_CODE;
+  return {
+    rewardCoin: rare
+      ? RARE_TASK_REWARD_COIN
+      : Math.min(REWARD_LIMITS.taskCoin, Math.max(0, Number(task?.rewardCoin) || 0)),
+    rewardXp: Math.min(REWARD_LIMITS.taskXp, Math.max(0, Number(task?.rewardXp) || 0)),
+    rarity: rare ? "rare" : null,
+    rewardAbnormal: !rare && rewardWarningsForTask(task || {}).length > 0,
+  };
+}
+
 // ── Scope helpers ──
 
 function todayKey() {
@@ -100,15 +136,14 @@ export async function getUserTaskProgress(userId, scope = "DAILY") {
     const result = {
       id: taskId,
       code: task.code,
-      name: task.name,
-      description: task.description,
+      name: taskDisplayName(task),
+      description: task.code === RARE_TASK_CODE ? "Phần thưởng hiếm, rất khó quay trúng ở vòng quay may mắn" : (task.description && task.description !== task.code ? task.description : taskDisplayName(task)),
       icon: task.icon,
       type: task.type,
       target: task.target,
       scope: task.scope,
       gameId: task.gameId,
-      rewardXp: task.rewardXp || 0,
-      rewardCoin: task.rewardCoin || 0,
+      ...cappedTaskReward(task),
       progress: Math.min(p.progress, task.target),
       completed: p.completed,
       claimed: p.claimed,
@@ -134,15 +169,14 @@ export async function getUserAllTaskStatus(userId) {
     results.push({
       id: task._id.toString(),
       code: task.code,
-      name: task.name,
-      description: task.description,
+      name: taskDisplayName(task),
+      description: task.code === RARE_TASK_CODE ? "Phần thưởng hiếm, rất khó quay trúng ở vòng quay may mắn" : (task.description && task.description !== task.code ? task.description : taskDisplayName(task)),
       icon: task.icon,
       type: task.type,
       target: task.target,
       scope: task.scope,
       gameId: task.gameId,
-      rewardXp: task.rewardXp || 0,
-      rewardCoin: task.rewardCoin || 0,
+      ...cappedTaskReward(task),
       progress: Math.min(p?.progress || 0, task.target),
       completed: p?.completed || false,
       claimed: p?.claimed || false,
@@ -235,7 +269,7 @@ export async function processTaskEvent(userId, { eventId, type, gameId, metadata
     updated++;
 
     if (isCompleted) {
-      completedTasks.push({ taskId, code: task.code, name: task.name });
+      completedTasks.push({ taskId, code: task.code, name: taskDisplayName(task) });
     }
   }
 
@@ -269,7 +303,7 @@ export async function claimTaskReward(userId, taskId) {
   if (!pDoc) throw new Error("Chưa có tiến độ nhiệm vụ");
   if (!pDoc.completed) throw new Error("Chưa hoàn thành nhiệm vụ");
   if (pDoc.claimed) throw new Error("Đã nhận thưởng rồi");
-  const warnings = rewardWarningsForTask(task);
+  const warnings = task.code === RARE_TASK_CODE ? [] : rewardWarningsForTask(task);
   if (warnings.length) {
     throw new Error(`Nhiệm vụ đang có cấu hình thưởng bất thường (${warnings.join("; ")}). Quản trị viên cần chỉnh lại trước khi nhận thưởng.`);
   }
@@ -281,9 +315,10 @@ export async function claimTaskReward(userId, taskId) {
   );
 
   // Add coins
+  const payout = cappedTaskReward(task);
   let newCoins = null;
-  if (task.rewardCoin > 0) {
-    newCoins = await addCoins(userId, task.rewardCoin);
+  if (payout.rewardCoin > 0) {
+    newCoins = await addCoins(userId, payout.rewardCoin);
   }
 
   // Cộng XP thưởng qua addXp — addXp ghi vào NGUỒN XP CHUẨN (stats.totalXP,
@@ -299,8 +334,9 @@ export async function claimTaskReward(userId, taskId) {
     taskId,
     code: task.code,
     name: task.name,
-    rewardXp: task.rewardXp || 0,
-    rewardCoin: task.rewardCoin || 0,
+    rewardXp: payout.rewardXp,
+    rewardCoin: payout.rewardCoin,
+    rarity: payout.rarity,
     newCoins,
     newXp: xpProfile ? xpProfile.xp : null,
   };

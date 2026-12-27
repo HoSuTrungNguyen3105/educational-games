@@ -92,7 +92,7 @@ export default function HomeHeader({
               onClick={() => goTo("/store")} ariaLabel={`Xu: ${wallet.coins} — mở cửa hàng`} title="Xu của bé — mở cửa hàng" />
             <WalletButton kind="star" icon={<Star className="w-4 h-4" fill="currentColor" />} value={wallet.stars} loaded={wallet.loaded}
               ariaLabel={`Sao: ${wallet.stars}`} title="Sao của bé" />
-            <button type="button" className="gq-kidchip" onClick={() => goTo("/kid-dashboard")} aria-label={`Hồ sơ của ${heroName}`} title="Hồ sơ của bé">
+            <button type="button" className="gq-kidchip" onClick={() => goTo("/kid-dashboard")} aria-label={`Hồ sơ của ${heroName}`} title={`Hồ sơ của ${heroName}`}>
               <span className="gq-kidchip__ava" aria-hidden="true"><IconUser className="w-4 h-4" /></span>
               <span className="gq-kidchip__name">{heroName}</span>
               <ChevronDown className="w-3.5 h-3.5 gq-kidchip__chev" aria-hidden="true" />

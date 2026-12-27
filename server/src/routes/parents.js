@@ -175,6 +175,12 @@ router.delete("/admin/parents/:parentId/children/:studentId", authenticate, requ
   } catch (e) { return fail(res, e); }
 });
 
+router.get("/admin/parents/:parentId/preview", authenticate, requireRoles("admin"), async (req, res) => {
+  try {
+    sendSuccess(res, await parentService.previewParentAdmin(req.params.parentId));
+  } catch (e) { return fail(res, e); }
+});
+
 router.patch("/admin/parents/:parentId", authenticate, requireRoles("admin"), async (req, res) => {
   try {
     const result = await parentService.updateParentAdmin(req.params.parentId, req.body || {});

@@ -1367,3 +1367,20 @@
 .edu-admin .user__panel,.edu-admin .user__panel--2,.edu-admin .user__panel--3{border:none;border-radius:20px;box-shadow:0 24px 60px rgb(15 23 42/.22)}
 .edu-admin .user__field,.edu-admin .user__select{border:1px solid rgb(var(--rgb-ink)/.12);background:rgb(var(--rgb-paper)/1)}
 .edu-admin .user__field:focus,.edu-admin .user__select:focus{border-color:#14b8a6;box-shadow:0 0 0 3px rgb(20 184 166/.18);outline:none}
+
+/* Đổi lớp trong danh sách học sinh của lớp (27/12) */
+.class-students__move-button{display:inline-flex;align-items:center;gap:.35rem;padding:.4rem .7rem;font-size:.8rem;font-weight:600;border:1px solid rgb(var(--rgb-ink)/.14);background:rgb(var(--rgb-paper));cursor:pointer}
+.class-students__move-button:hover{color:#0f766e;border-color:#99f6e4}
+.class-students__move-icon{width:.9rem;height:.9rem}
+.class-students__move-modal{display:flex;flex-direction:column;gap:.9rem;min-width:min(24rem,86vw)}
+.class-students__move-title{font-family:"Fredoka",sans-serif;font-size:1.2rem;margin:0}
+.class-students__move-text{margin:0;font-size:.9rem}
+.class-students__move-select{width:100%;padding:.65rem .8rem;border-radius:.75rem}
+.class-students__move-actions{display:flex;justify-content:flex-end;gap:.6rem}
+.parent-preview__modal{display:flex;flex-direction:column;gap:1rem;min-width:min(42rem,92vw);max-height:82vh;overflow:auto}
+.parent-preview__title{font-family:"Fredoka",sans-serif;font-size:1.25rem;margin:0}
+.parent-preview__note{margin:0;font-size:.88rem}
+.parent-preview__child{border:1px solid rgb(var(--rgb-ink)/.12);border-radius:1rem;padding:1rem;display:flex;flex-direction:column;gap:.55rem}
+.parent-preview__child-name{font-weight:800;margin:0}
+.parent-preview__row{display:flex;justify-content:space-between;gap:1rem;font-size:.9rem}
+.parent-preview__badge{font-size:.72rem;font-weight:800;padding:.2rem .55rem;border-radius:999px;background:#fef3c7;color:#92400e}

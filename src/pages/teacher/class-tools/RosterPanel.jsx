@@ -26,7 +26,7 @@ import { GENDER_BADGE, GENDER_LABEL } from "./shared.js";
  * (classService.list) và học sinh THẬT của lớp từ
  * /classes/:id/students (classService.getStudents) — không dữ liệu mẫu.
  * Lớp hệ thống đang dùng tự đồng bộ lại mỗi phiên mở trang; điểm/nhóm/
- * chỗ ngồi vận hành tại lớp vẫn lưu trên máy này.
+ * chỗ ngồi đồng bộ lên hệ thống để học sinh xem được.
  */
 
 function studentToLine(s) {
@@ -164,6 +164,18 @@ export default function RosterPanel({ roster, showToast }) {
       if (!silent) setSyncingId(null);
     }
   };
+
+  // Mặc định chọn lớp THẬT có học sinh khi lớp đang mở trống/local.
+  const autoPickedRef = useRef(false);
+  useEffect(() => {
+    if (autoPickedRef.current || !apiClasses?.length) return;
+    if (activeClass?.source === "api" && (activeClass.students?.length || 0) > 0) return;
+    const firstReal = apiClasses.find((c) => (c.studentCount || 0) > 0);
+    if (!firstReal) return;
+    autoPickedRef.current = true;
+    syncApiClass(firstReal, { silent: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [apiClasses]);
 
   // Lớp hệ thống đang dùng (kể cả bản sao mẫu cũ trong localStorage)
   // tự đồng bộ học sinh thật một lần mỗi phiên mở trang.
@@ -333,8 +345,8 @@ export default function RosterPanel({ roster, showToast }) {
           </div>
         )}
         <p className="class-tools-roster-panel__text--8">
-          Nạp lớp lấy danh sách học sinh thật của lớp trên hệ thống. Điểm, nhóm và chỗ ngồi
-          vận hành tại lớp chỉ lưu trên máy này, không ghi lên hệ thống.
+          Nạp lớp lấy danh sách học sinh thật của lớp trên hệ thống. Nhóm và chỗ ngồi
+          lưu lên hệ thống để học sinh xem được; điểm thi đua tại lớp lưu trên máy này.
         </p>
       </div>
 
@@ -346,7 +358,7 @@ export default function RosterPanel({ roster, showToast }) {
             {typeof activeClass.apiStudentCount === "number" && (
               <> ({activeClass.apiStudentCount} học sinh)</>
             )}
-            . Điểm, nhóm và chỗ ngồi tại lớp chỉ lưu trên máy này.
+            . Nhóm và chỗ ngồi lưu lên hệ thống để học sinh xem; điểm thi đua tại lớp lưu trên máy này.
           </p>
         </div>
       )}

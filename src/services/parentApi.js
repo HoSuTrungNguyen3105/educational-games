@@ -177,6 +177,9 @@ export const parentApi = {
   async adminUnlinkChild(parentId, studentId) {
     return apiFetch(`/parents/admin/parents/${encodeURIComponent(parentId)}/children/${encodeURIComponent(studentId)}`, { method: "DELETE" });
   },
+  async adminPreviewParent(parentId) {
+    return apiFetch(`/parents/admin/parents/${encodeURIComponent(parentId)}/preview`, { _noCache: true });
+  },
   async adminUpdateParent(parentId, data) {
     return apiFetch(`/parents/admin/parents/${encodeURIComponent(parentId)}`, { method: "PATCH", body: data });
   },

@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/set-state-in-effect -- tải danh sách phụ huynh theo bộ lọc */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Ban, Check, Link2, Mail, Pencil, Phone, Plus, RefreshCw,
+  Ban, Check, Eye, Link2, Mail, Pencil, Phone, Plus, RefreshCw,
   Search, Trash2, Unlock, UserRound, Users,
 } from "lucide-react";
 import { parentApi } from "../../services/parentApi.js";
@@ -60,6 +60,8 @@ export default function ParentManagement({ showToast }) {
   const [studentsLoading, setStudentsLoading] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [relationship, setRelationship] = useState("guardian");
+  const [preview, setPreview] = useState(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
   const { askConfirm, confirmProps } = useConfirm();
 
   const load = useCallback(async () => {
@@ -154,6 +156,20 @@ export default function ParentManagement({ showToast }) {
     if (ok) {
       setCreateOpen(false);
       setCreateForm({ username: "", password: "", name: "", fullName: "", phone: "", email: "" });
+    }
+  }
+
+  async function openPreview(parent) {
+    setPreview({ parent, data: null });
+    setPreviewLoading(true);
+    try {
+      const data = await parentApi.adminPreviewParent(parent.id);
+      setPreview({ parent, data });
+    } catch (e) {
+      showToast?.(e.message || "Không tải được bản xem trước", "error");
+      setPreview(null);
+    } finally {
+      setPreviewLoading(false);
     }
   }
 
@@ -272,6 +288,7 @@ export default function ParentManagement({ showToast }) {
                   </div>
                 </div>
                 <div className="parent__layout--5 admin-flex-row">
+                  <Button variant="ghost" onClick={() => openPreview(parent)}><Eye className="parent__pencil" /> Xem trước</Button>
                   <Button variant="ghost" onClick={() => openEdit(parent)}><Pencil className="parent__pencil" /> Sửa</Button>
                   <Button variant="ghost" onClick={() => openLink(parent)}><Link2 className="parent__link2" /> Liên kết con</Button>
                 </div>
@@ -346,6 +363,43 @@ export default function ParentManagement({ showToast }) {
             </article>
           ))}
         </div>
+      )}
+
+      {preview && (
+        <Modal onClose={() => setPreview(null)} wide>
+          <div className="parent-preview__modal">
+            <h2 className="parent-preview__title">Xem trước khu phụ huynh — {preview.parent.fullName || preview.parent.name}</h2>
+            <p className="parent-preview__note admin-muted-text">
+              Chỉ đọc đúng dữ liệu phụ huynh này thấy với con đã liên kết. Admin không nhắc bài, nộp bài hay sửa thay phụ huynh ở đây.
+            </p>
+            {previewLoading || !preview.data ? (
+              <Loader label="Đang tải bản xem trước..." />
+            ) : preview.data.children.length === 0 ? (
+              <p className="parent-preview__note">Phụ huynh chưa liên kết con đang hoạt động nào.</p>
+            ) : preview.data.children.map(({ child, assignments, dailyTasks, completedCount, totalCount }) => (
+              <section key={child.id} className="parent-preview__child">
+                <p className="parent-preview__child-name">{child.fullName || child.name} · {childClassLabel(child)}</p>
+                <div className="parent-preview__row"><span>Nhiệm vụ ngày</span><b>{completedCount}/{totalCount} đã hoàn thành</b></div>
+                {dailyTasks.map((t) => (
+                  <div key={t.id} className="parent-preview__row">
+                    <span>{t.name}{t.rarity === "rare" ? " " : ""}{t.rarity === "rare" && <span className="parent-preview__badge">HIẾM</span>}</span>
+                    <span>{t.progress}/{t.target}</span>
+                  </div>
+                ))}
+                <div className="parent-preview__row"><span>Bài tập đã giao</span><b>{assignments.length} bài</b></div>
+                {assignments.map((a) => (
+                  <div key={a.id} className="parent-preview__row">
+                    <span>{a.title}</span>
+                    <span>{a.submission ? "Đã nộp" : a.overdue ? "Quá hạn, chưa nộp" : "Chưa nộp"}</span>
+                  </div>
+                ))}
+              </section>
+            ))}
+            <div className="parent__layout--8 admin-flex-row">
+              <Button variant="ghost" type="button" onClick={() => setPreview(null)}>Đóng</Button>
+            </div>
+          </div>
+        </Modal>
       )}
 
       {editParent && (
