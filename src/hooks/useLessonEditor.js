@@ -374,10 +374,10 @@ export function useLessonEditor(lessonId) {
     if (!page || page.elements.length >= MAX_ELEMENTS_PER_PAGE) return null;
     const def = ELEMENT_DEFAULTS[type];
     if (!def) return null;
-    const maxZ = page.elements.reduce((m, el, i) => Math.max(m, el.z ?? i), -1);
+    const maxZ = page.elements.reduce((m, el, i) => Math.max(m, el.layout?.z ?? i), -1);
     const canonicalType = type === "image" ? "media" : type === "decor" ? "icon" : type;
     const el = { id: uid("el"), type: canonicalType, order: page.elements.length,
-      span: ["icon","note"].includes(canonicalType) ? "half" : "full", layout: {...def.geo}, ...def.geo, z: maxZ + 1,
+      span: ["icon","note"].includes(canonicalType) ? "half" : "full", layout: {...def.geo, z: maxZ + 1},
       props: { ...clone(def.props), ...propsOverride } };
     mutate((d) => ({
       ...d,
@@ -392,7 +392,19 @@ export function useLessonEditor(lessonId) {
       ...d,
       pages: d.pages.map((p) => ({
         ...p,
-        elements: p.elements.map((el) => { if(el.id!==elId) return el; const next={...el,...patch}; if(["x","y","w","h"].some(k=>k in patch)) next.layout={x:next.x,y:next.y,w:next.w,h:next.h}; return next; }),
+        elements: p.elements.map((el) => {
+          if (el.id !== elId) return el;
+          const { x, y, w, h, z, layout: patchLayout, ...restPatch } = patch || {};
+          const next = { ...el, ...restPatch };
+          if ([x, y, w, h, z].some((v) => v !== undefined) || patchLayout) {
+            next.layout = { ...(el.layout || {}), ...(patchLayout || {}) };
+            for (const [key, value] of Object.entries({ x, y, w, h, z })) {
+              if (value !== undefined) next.layout[key] = value;
+            }
+          }
+          delete next.x; delete next.y; delete next.w; delete next.h; delete next.z;
+          return next;
+        }),
       })),
     });
     if (transient) mutateTransient(applyFn); else mutate(applyFn);
@@ -422,8 +434,10 @@ export function useLessonEditor(lessonId) {
     const page = cur?.pages.find((p) => p.elements.some((el) => el.id === elId));
     if (!page || page.elements.length >= MAX_ELEMENTS_PER_PAGE) return;
     const src = page.elements.find((el) => el.id === elId);
-    const geo = clampGeo({ x: src.x + 24, y: src.y + 24, w: src.w, h: src.h }, src);
-    const copy = { ...clone(src), id: uid("el"), order: page.elements.length, ...geo, layout:{...geo} };
+    const srcLayout = src.layout || { x: 80, y: 80, w: 600, h: 180 };
+    const geo = clampGeo({ x: srcLayout.x + 24, y: srcLayout.y + 24, w: srcLayout.w, h: srcLayout.h }, srcLayout);
+    const copy = { ...clone(src), id: uid("el"), order: page.elements.length, layout: { ...geo, ...(srcLayout.z !== undefined ? { z: srcLayout.z } : {}) } };
+    delete copy.x; delete copy.y; delete copy.w; delete copy.h; delete copy.z;
     mutate((d) => ({
       ...d,
       pages: d.pages.map((p) => (p.id === page.id ? { ...p, elements: [...p.elements, copy] } : p)),
@@ -438,14 +452,14 @@ export function useLessonEditor(lessonId) {
       pages: d.pages.map((p) => {
         if (!p.elements.some((el) => el.id === elId)) return p;
         const sorted = p.elements
-          .map((el, i) => ({ el, z: el.z ?? i }))
+          .map((el, i) => ({ el, z: el.layout?.z ?? i }))
           .sort((a, b) => a.z - b.z);
         const idx = sorted.findIndex((s) => s.el.id === elId);
         const j = idx + dir;
         if (idx < 0 || j < 0 || j >= sorted.length) return p;
         [sorted[idx], sorted[j]] = [sorted[j], sorted[idx]];
         const zById = new Map(sorted.map((s, i) => [s.el.id, i]));
-        return { ...p, elements: p.elements.map((el) => ({ ...el, z: zById.get(el.id) })) };
+        return { ...p, elements: p.elements.map((el) => { const next = { ...el, layout: { ...(el.layout || {}), z: zById.get(el.id) } }; delete next.x; delete next.y; delete next.w; delete next.h; delete next.z; return next; }) };
       }),
     }));
   }, [mutate]);
@@ -482,10 +496,10 @@ export function useLessonEditor(lessonId) {
   const removeAsset = useCallback((assetId)=>mutate((d)=>({...d,assets:(d.assets||[]).filter(a=>a.id!==assetId)})),[mutate]);
   const alignSelected = useCallback((align)=>{
     const cur=docRef.current; const page=cur?.pages.find(p=>p.id===pageId); const el=page?.elements.find(e=>e.id===selectedId); if(!el)return;
-    const geo={x:el.x,y:el.y,w:el.w,h:el.h};
+    const geo={...(el.layout || { x: 80, y: 80, w: 600, h: 180 })};
     if(align==="left")geo.x=40; if(align==="center")geo.x=(CANVAS_W-geo.w)/2; if(align==="right")geo.x=CANVAS_W-geo.w-40;
     if(align==="top")geo.y=40; if(align==="middle")geo.y=(CANVAS_H-geo.h)/2; if(align==="bottom")geo.y=CANVAS_H-geo.h-40;
-    patchElement(el.id,clampGeo(geo,el));
+    patchElement(el.id,{ layout: { ...clampGeo(geo, geo), ...(geo.z !== undefined ? { z: geo.z } : {}) } });
   },[pageId,selectedId,patchElement]);
   const setMeta = useCallback((patch, transient = false) => {
     const applyFn = (d) => ({ ...d, ...patch });
