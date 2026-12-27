@@ -32,6 +32,8 @@
   --sab: env(safe-area-inset-bottom);
   --sal: env(safe-area-inset-left);
   --sar: env(safe-area-inset-right);
+  --bottom-nav-height: 60px;
+  --bottom-nav-total: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
 }
 *{ -webkit-tap-highlight-color: transparent; }
 /* Nút bấm phản hồi tức thì trên cảm ứng + chặn double-tap-zoom làm gián đoạn bé chơi. */
@@ -49,6 +51,8 @@ body{ height:100%; max-width:100%;  overflow-x:clip; background:var(--stage); co
 .dash-rule-light{ border:none; border-top:2px dashed rgba(255,246,231,0.28); }
 
 .safe-area-top{ padding-top: env(safe-area-inset-top); }
+.kid-dashboard-shell{ padding-bottom: calc(var(--bottom-nav-total) + 24px); }
+@media (min-width:1024px){ .kid-dashboard-shell{ padding-bottom:2rem; } }
 
 .stamp-token{
   display:flex; align-items:center; justify-content:center;

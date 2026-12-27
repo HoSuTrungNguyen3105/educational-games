@@ -79,7 +79,7 @@ export default function BottomNav({ userAuth, activeKey, onItemClick }) {
       style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
       aria-label="Điều hướng chính"
     >
-      <div className="flex justify-around items-center gap-1 px-2 h-[60px]">
+      <div className="flex justify-around items-center gap-1 px-2" style={{ height: "var(--bottom-nav-height)" }}>
         {BOTTOM_NAV_ITEMS(userAuth).filter((i) => i.show).map((item) => {
           const Icon = item.icon;
           const isActive = item.key === activeKey;

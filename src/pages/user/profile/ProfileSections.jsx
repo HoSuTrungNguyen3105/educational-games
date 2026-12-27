@@ -408,7 +408,7 @@ function deadlineLabel(deadline) {
   return { text: `Hạn nộp ${when} · ${left}`, tone: hours < 24 ? "text-amber-600 font-semibold" : "text-ink/45" };
 }
 
-function ClassInfoBlocks({ userId }) {
+function ClassInfoBlocks({ userId, classId }) {
   const [cls, setCls] = useState(undefined); // undefined = đang tải, null = lỗi/không có
   const [assignments, setAssignments] = useState(undefined);
   const [notices, setNotices] = useState(undefined);
@@ -422,7 +422,7 @@ function ClassInfoBlocks({ userId }) {
   useEffect(() => {
     let alive = true;
     classService.list()
-      .then((list) => { if (alive) setCls(Array.isArray(list) ? list[0] || null : null); })
+      .then((list) => { if (alive) { const rows = Array.isArray(list) ? list : []; setCls((classId ? rows.find((c) => String(c.id) === String(classId)) : null) || (rows.length === 1 ? rows[0] : null)); } })
       .catch(() => { if (alive) setCls(null); });
     Promise.all([
       assignmentService.list().catch(() => null),
@@ -442,7 +442,7 @@ function ClassInfoBlocks({ userId }) {
       setAssignments(sorted.slice(0, 5).map((a) => ({ ...a, done: doneById.get(a.id) || null })));
     });
     return () => { alive = false; };
-  }, []);
+  }, [classId]);
 
   useEffect(() => {
     if (cls === undefined) return;
@@ -585,7 +585,7 @@ function ClassInfoBlocks({ userId }) {
                 {hasSeats && cfg.cols && (
                   <div>
                     <p className="text-xs font-bold text-ink/50 mb-1.5">Sơ đồ chỗ ngồi (bảng ở phía trên)</p>
-                    <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${cfg.cols}, minmax(0, 1fr))` }}>
+                    <div className="overflow-x-auto pb-1"><div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${cfg.cols}, minmax(92px, 1fr))`, minWidth: cfg.cols * 100 }}>
                       {Array.from({ length: cfg.cols }, (_, col) => (
                         <div key={col} className="space-y-1.5">
                           {Array.from({ length: cfg.rows }, (_, row) => (
@@ -598,7 +598,7 @@ function ClassInfoBlocks({ userId }) {
                                   const sid = seating.seats[`c${col}r${row}s${slot}`];
                                   const mine = sid && String(sid) === String(userId);
                                   return (
-                                    <p key={slot} className={`text-[11px] leading-tight rounded px-1 py-0.5 truncate ${mine ? "bg-amber-200 font-bold text-amber-900" : "text-ink/65"}`} title={sid ? nameById[sid] : ""}>
+                                    <p key={slot} className={`break-words text-[11px] leading-tight rounded px-1 py-0.5 ${mine ? "bg-amber-200 font-bold text-amber-900" : "text-ink/65"}`} title={sid ? nameById[sid] : ""}>
                                       {sid ? nameById[sid] || "Bạn" : "—"}
                                     </p>
                                   );
@@ -608,7 +608,7 @@ function ClassInfoBlocks({ userId }) {
                           ))}
                         </div>
                       ))}
-                    </div>
+                    </div></div>
                   </div>
                 )}
               </div>
@@ -639,7 +639,7 @@ function ClassInfoBlocks({ userId }) {
                       className="w-full text-left rounded-xl p-3 flex items-center gap-3 hover:bg-ink/3 transition"
                       style={{ border: "1px solid var(--line)" }}>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-ink truncate">
+                        <p className="break-words text-sm font-semibold leading-snug text-ink">
                           {a.isExam ? "📝 " : ""}{a.title}
                         </p>
                         <p className={`text-xs mt-0.5 ${dl.tone}`}>
@@ -737,7 +737,7 @@ function ClassInfoBlocks({ userId }) {
                       style={isMe ? undefined : { border: "1px solid var(--line)" }}>
                       <span className="w-8 text-center font-display text-sm shrink-0">{medal || `#${r.rank}`}</span>
                       <div className="flex-1 min-w-0">
-                        <p className={`text-sm truncate ${isMe ? "font-bold text-ink" : "font-semibold text-ink"}`}>
+                        <p className={`break-words text-sm leading-snug ${isMe ? "font-bold text-ink" : "font-semibold text-ink"}`}>
                           {r.name}{isMe ? " (em)" : ""}
                         </p>
                         <p className="text-[11px] text-ink/45">
@@ -752,7 +752,7 @@ function ClassInfoBlocks({ userId }) {
                   <div className="flex items-center gap-3 rounded-xl px-3 py-2 bg-amber-50 border border-amber-200">
                     <span className="w-8 text-center font-display text-sm shrink-0">#{rankBoard.me.rank}</span>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-bold text-ink truncate">{rankBoard.me.name} (em)</p>
+                      <p className="break-words text-sm font-bold leading-snug text-ink">{rankBoard.me.name} (em)</p>
                       <p className="text-[11px] text-ink/45">
                         Game {rankBoard.me.rankGamePoints} · Kiểm tra {rankBoard.me.rankExamPoints} · {rankBoard.me.rankWins} trận thắng
                       </p>
@@ -780,7 +780,7 @@ function ClassInfoBlocks({ userId }) {
                     style={isMe ? undefined : { border: "1px solid var(--line)" }}>
                     <span className="w-8 text-center font-display text-sm shrink-0">{medal || `#${rank}`}</span>
                     <div className="flex-1 min-w-0">
-                      <p className={`text-sm truncate ${isMe ? "font-bold text-ink" : "font-semibold text-ink"}`}>
+                      <p className={`break-words text-sm leading-snug ${isMe ? "font-bold text-ink" : "font-semibold text-ink"}`}>
                         {u.name || u.username || "Người chơi"}{isMe ? " (em)" : ""}
                       </p>
                       <p className="text-[11px] text-ink/45">
@@ -875,7 +875,7 @@ export function ClassSection({ vm }) {
         {joinError && <p className="text-xs text-red-500 mt-1.5">{joinError}</p>}
       </div>
 
-      {className && <ClassInfoBlocks userId={user?.id} />}
+      {className && <ClassInfoBlocks userId={user?.id} classId={vm.classId} />}
 
       {/* ── TẠM TẮT ATTENDANCE (chấm công) theo yêu cầu 2026-11-18 — hiện
           không dùng. Bật lại bằng cách bỏ comment khối dưới + khôi phục

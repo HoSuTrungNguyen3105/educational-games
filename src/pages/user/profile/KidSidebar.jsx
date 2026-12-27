@@ -106,11 +106,11 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
           </div>
           {profileReady && <LevelBadge lv={lv} />}
         </div>
-        <h2 className="mt-3 font-display text-lg leading-tight text-ink truncate max-w-full">
+        <h2 className="mt-3 max-w-full break-words font-display text-lg leading-tight text-ink">
           {user.name || "Bé yêu"}
         </h2>
         {profileReady ? (
-          <p className="text-[11px] text-ink/50 truncate max-w-full">
+          <p className="max-w-full break-words text-[11px] text-ink/50">
             {className}
             {kid?.gender ? ` • ${kid.gender === "female" ? "Bé gái" : "Bé trai"}` : ""}
           </p>
@@ -125,7 +125,7 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
           ].map(([emoji, name, value, color]) => (
             <div key={name} className="min-w-0 rounded-2xl px-1 py-1.5"
               style={{ background: tint(color, 12), border: `1px solid ${tint(color, 35)}` }}>
-              <p className="truncate text-sm font-extrabold text-ink">
+              <p className="break-all text-sm font-extrabold text-ink">
                 <span aria-hidden="true">{emoji} </span>{walletLoading ? "…" : value.toLocaleString()}
               </p>
               <p className="text-[10px] font-bold text-ink/50">{name}</p>
@@ -156,7 +156,7 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
                 style={{ background: active ? "var(--accent)" : "var(--bg)", color: active ? "#fff" : "var(--ink, #1d2b52)" }}>
                 <Icon className="w-5 h-5" />
               </span>
-              <span className="truncate">{label}</span>
+              <span className="break-words leading-tight">{label}</span>
             </button>
           );
         })}
@@ -201,7 +201,7 @@ export default function KidSidebar({ vm, kid, activeId, onSelect, onExplore, onL
         style={{ border: "1px solid var(--line)" }}
       >
         <IconLogout className="w-5 h-5 shrink-0" />
-        <span className="truncate">Đăng xuất</span>
+        <span>Đăng xuất</span>
       </button>
     </aside>
   );

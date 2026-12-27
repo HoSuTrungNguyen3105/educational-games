@@ -24,7 +24,7 @@ export default function KidHomePanel({ vm, kid, onClaimed, onExplore }) {
     if (onExplore) onExplore(key);
     else navigate(path);
   };
-  const { user, coins, stars, walletLoading, lv } = vm;
+  const { user, lv } = vm;
   const className = vm.className || (kid?.grade ? `Lớp ${kid.grade}` : "");
 
   // ── Nhiệm vụ hôm nay (API thật) ──
@@ -94,10 +94,7 @@ export default function KidHomePanel({ vm, kid, onClaimed, onExplore }) {
                 {kid?.age ? ` • ${kid.age} tuổi` : ""} • Level {lv.level}
               </p>
             )}
-            <div className="mt-2 flex flex-wrap gap-2 text-sm font-bold">
-              <span className="rounded-full bg-white/25 px-3 py-1 backdrop-blur">🪙 {walletLoading ? "…" : coins.toLocaleString()} xu</span>
-              <span className="rounded-full bg-white/25 px-3 py-1 backdrop-blur">⭐ {walletLoading ? "…" : stars.toLocaleString()} sao</span>
-            </div>
+            <p className="mt-2 text-sm font-semibold text-white/90">Cùng hoàn thành nhiệm vụ và khám phá hôm nay nhé!</p>
           </div>
         </div>
       </section>
@@ -111,7 +108,7 @@ export default function KidHomePanel({ vm, kid, onClaimed, onExplore }) {
           <span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-100 text-emerald-600">
             <PartyPopper className="w-5 h-5" />
           </span>
-          <h2 className="flex-1 font-display text-lg text-ink">Nhiệm vụ hôm nay{tasks?.length ? ` · ${doneCount}/${tasks.length} hoàn thành` : ""}</h2>
+          <h2 className="min-w-0 flex-1 break-words font-display text-lg leading-tight text-ink">Nhiệm vụ hôm nay{tasks?.length ? ` · ${doneCount}/${tasks.length} hoàn thành` : ""}</h2>
           {pending > 0 && (
             <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-extrabold text-amber-600">
               {pending} phần thưởng chờ nhận
@@ -179,7 +176,7 @@ export default function KidHomePanel({ vm, kid, onClaimed, onExplore }) {
       {/* ── Lối tắt một chạm ── */}
       <section>
         <h2 className="mb-2 px-1 font-display text-lg text-ink">Khám phá nhanh</h2>
-        <div className="grid grid-cols-5 gap-1.5 sm:gap-3">
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 sm:gap-3">
           {SHORTCUTS.map(({ key, icon, label, path, tint }) => (
             <button
               key={key}
@@ -216,7 +213,7 @@ function TaskCard({ task, claiming, onSpeak, onClaim }) {
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
-          <p className="truncate text-sm font-bold text-ink">{task.name}</p>
+          <p className="break-words text-sm font-bold leading-snug text-ink">{task.name}</p>
           <button
             onClick={onSpeak}
             aria-label={`Đọc to: ${task.name}`}
@@ -226,7 +223,7 @@ function TaskCard({ task, claiming, onSpeak, onClaim }) {
           </button>
         </div>
         {task.description && (
-          <p className="truncate text-[11px] text-ink/50">{task.description}</p>
+          <p className="break-words text-[11px] leading-snug text-ink/50">{task.description}</p>
         )}
         <TaskProgress
           progress={task.progress}

@@ -219,7 +219,15 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
   const refreshProfile = useCallback(async () => {
     if (!userId) return;
     try {
-      const updated = await userService.getProfile();
+      const [updated, wallet] = await Promise.all([
+        userService.getProfile(),
+        walletService.get().catch(() => null),
+      ]);
+      if (wallet) {
+        setWalletStars(typeof wallet.stars === "number" ? wallet.stars : null);
+        setWalletCoins(typeof wallet.coins === "number" ? wallet.coins : null);
+        setWalletLoading(false);
+      }
       if (updated) { setProfile((prev) => ({ ...prev, ...updated })); setProfileLoaded(true); setProfileFailed(false); }
       syncKidFromAccount(updated);
     } catch { setProfileFailed(true); /* giữ bản cũ — số liệu phụ */ }
@@ -377,7 +385,8 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
     return unsubscribe;
   }, [userId]);
 
-  const lv = useMemo(() => getLevelProgress(profile?.coins || 0), [profile?.coins]);
+  const canonicalCoins = walletCoins ?? profile?.coins ?? 0;
+  const lv = useMemo(() => getLevelProgress(canonicalCoins), [canonicalCoins]);
 
   async function handleJoinClass(e) {
     e.preventDefault();
@@ -504,6 +513,7 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
   const user = profile || {};
   const stats = user.stats || { totalPlays: 0, totalXP: 0, gamesPlayed: 0 };
   const className = user.className || null;
+  const classId = user.classId || null;
   // Số dư dạng SỐ cho trang bé (hiện badge 🪙 ⭐, so sánh được) — mảng
   // `wallet` bên dưới là bản đã format chuỗi cho các hàng của ProfileSections.
   const coins = walletCoins ?? user.coins ?? 0;
@@ -519,7 +529,7 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
   // View-model dùng chung cho mọi khối ProfileSections: mọi state/handler/
   // dữ liệu của trang gói vào một chỗ, các khung trình bày chỉ lo markup.
   const vm = {
-    user, stats, className, wallet, coins, stars, walletLoading, lv, outfit, outfitReady, userAuth,
+    user, stats, className, classId, wallet, coins, stars, walletLoading, lv, outfit, outfitReady, userAuth,
     profileReady, profileLoaded, profileFailed,
     handleUpdateProfile, refreshProfile, apiErrorMessage,
     games, showGames, setShowGames,
