@@ -435,3 +435,19 @@ export async function buyFood(userId, foodId, qty = 1) {
   const coinsLeft = await addCoins(userId, -total);
   return { ok: true, pet: serialize(saved), coins: coinsLeft };
 }
+
+export async function applyInventoryPetItem(userId, effect) {
+  const pet = await getOrCreate(userId);
+  const care = applyDecay(normalizeCare(pet.care));
+  if (effect?.type === "pet_food") {
+    care.foodStock = { ...care.foodStock, dinhduong: (care.foodStock.dinhduong || 0) + (effect.amount || 2) };
+    care.lastCareAt = new Date().toISOString();
+    const saved = await saveCare(userId, pet, care, 0);
+    return serialize(saved);
+  }
+  care.happiness = clampCare(care.happiness + (effect?.amount || 15));
+  care.energy = clampCare(care.energy + 5);
+  care.lastCareAt = new Date().toISOString();
+  const saved = await saveCare(userId, pet, care, 2);
+  return serialize(saved);
+}

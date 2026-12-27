@@ -101,6 +101,7 @@ export const SECTIONS = [
       m('avatar-items', 'Vật phẩm Avatar', Shirt),
       m('pet-catalog', 'Danh mục Pet', PawPrint),
       m('plant-types', 'Danh mục cây', Leaf),
+      m('inventory-catalog', 'Catalog Kho đồ', Database, 'coins.manage', 'inventory-catalog', 'kho do phu kien catalog'),
       m('upload-items', 'Tách vật phẩm', Scissors),
     ],
   },

@@ -65,8 +65,8 @@ router.post("/remove", authenticate, async (req, res, next) => {
 
 router.get("/inventory", authenticate, async (req, res, next) => {
   try {
-    const inventory = await gardenService.getInventory(req.user.sub);
-    sendSuccess(res, { inventory });
+    const result = await gardenService.getInventory(req.user.sub);
+    sendSuccess(res, result);
   } catch (e) { next(e); }
 });
 
@@ -88,4 +88,10 @@ router.post("/use-item", authenticate, async (req, res, next) => {
   } catch (e) { sendError(res, e.message, 400); }
 });
 
+router.get("/catalog", authenticate, async (req,res,next)=>{ try{ sendSuccess(res,{catalog:await gardenService.getInventoryCatalog()}); }catch(e){next(e);} });
+router.put("/catalog/:itemId", authenticate, async (req,res,next)=>{
+  if (req.user.role !== "admin") return sendError(res,"Chỉ quản trị viên mới sửa catalog Kho đồ",403);
+  try{ sendSuccess(res,{item:await gardenService.updateInventoryCatalogItem(req.params.itemId, req.body||{})}); }catch(e){sendError(res,e.message,400);}
+});
+router.post("/consume-bonus-spin", authenticate, async (req,res,next)=>{ try{ sendSuccess(res, await gardenService.consumeBonusSpin(req.user.sub)); }catch(e){sendError(res,e.message,400);} });
 export default router;
