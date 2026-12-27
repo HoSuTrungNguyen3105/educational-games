@@ -103,6 +103,7 @@ const ROUTES = [
   { name: "admin-avatar-template", pattern: "/dashboard/avatar-template" },
   { name: "admin-pet-catalog", pattern: "/dashboard/pet-catalog" },
   { name: "admin-plant-types", pattern: "/dashboard/plant-types" },
+  { name: "admin-inventory-catalog", pattern: "/dashboard/inventory-catalog" },
   // Route cũ của trang Avatar đã gộp — giữ để link cũ không 404; TeacherApp
   // chuyển hướng về /dashboard/avatar-items?tab=body.
   { name: "admin-body-custom", pattern: "/dashboard/body-custom" },

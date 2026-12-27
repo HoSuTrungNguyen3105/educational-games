@@ -128,7 +128,10 @@ export async function performCheckin(userId) {
     };
   }
 
-  const newStreak = state.lastDate === shiftDate(today, -1) ? state.streak + 1 : 1;
+  const missedDays = state.lastDate ? Math.round((Date.parse(today) - Date.parse(state.lastDate)) / 86400_000) - 1 : 0;
+  const shields = Math.max(0, Number(user.streakShields) || 0);
+  const shieldUsed = state.streak > 0 && missedDays > 0 && missedDays <= shields ? missedDays : 0;
+  const newStreak = (state.lastDate === shiftDate(today, -1) || shieldUsed) ? state.streak + 1 : 1;
   const reward = rewardForStreak(newStreak);
   const next = {
     lastDate: today,
@@ -153,11 +156,14 @@ export async function performCheckin(userId) {
     };
   }
 
+  if (shieldUsed) await users.updateOne({ id: userId }, { $inc: { streakShields: -shieldUsed } });
   const coins = await addCoins(userId, reward);
   return {
     ...toStatus(next, today),
     alreadyCheckedIn: false,
     reward,
     coins,
+    shieldUsed,
+    streakShields: Math.max(0, shields - shieldUsed),
   };
 }

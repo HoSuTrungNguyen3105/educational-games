@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { Ban, CheckCircle2, Clover, Coins, Dices, Loader2, PartyPopper, ShipWheel, Trophy } from "lucide-react";
-import { walletService } from "../../services/api.js";
+import { gardenService, walletService } from "../../services/api.js";
 import { taskService, trackTaskEvent } from "../../services/taskService.js";
 import { Loader, Modal } from "../../components/ui";
 import StudentPageHeader from "../../components/student/StudentPageHeader.jsx";
@@ -48,6 +48,8 @@ export default function SpinWheel({ userAuth, onBack, showToast }) {
   const [rotation, setRotation] = useState(0);
   const [result, setResult] = useState(null);
   const [spinsLeft, setSpinsLeft] = useState(0);
+  const [taskSpins, setTaskSpins] = useState(0);
+  const [bonusSpins, setBonusSpins] = useState(0);
   const [coins, setCoins] = useState(0);
   const wheelRef = useRef(null);
 
@@ -66,19 +68,20 @@ export default function SpinWheel({ userAuth, onBack, showToast }) {
   const load = useCallback(async () => {
     if (!userAuth?.user) { setLoading(false); return; }
     try {
-      const [taskData, coinData] = await Promise.all([
+      const [taskData, coinData, invData] = await Promise.all([
         taskService.getTasks("DAILY").catch(() => ({ tasks: [] })),
         walletService.get().catch(() => ({ coins: 0 })),
+        gardenService.getInventory().catch(() => ({ bonusSpins: 0 })),
       ]);
+      const bonus = Math.max(0, Number(invData?.bonusSpins) || 0);
+      setBonusSpins(bonus);
       const taskList = taskData?.tasks || [];
       setCoins(coinData?.coins || 0);
 
       const spinTask = taskList.find(t => t.code === "SPIN_WHEEL");
-      if (spinTask) {
-        setSpinsLeft(spinTask.spinsLeft ?? Math.max(0, spinTask.target - (spinTask.progress || 0)));
-      } else {
-        setSpinsLeft(0);
-      }
+      const daily = spinTask ? (spinTask.spinsLeft ?? Math.max(0, spinTask.target - (spinTask.progress || 0))) : 0;
+      setTaskSpins(daily);
+      setSpinsLeft(daily + bonus);
     } catch {
       // ignore
     } finally {
@@ -90,6 +93,13 @@ export default function SpinWheel({ userAuth, onBack, showToast }) {
 
   const handleSpin = async () => {
     if (spinning || spinsLeft <= 0) return;
+    if (taskSpins <= 0 && bonusSpins > 0) {
+      try {
+        const consumed = await gardenService.consumeBonusSpin();
+        if (!consumed?.consumed) { showToast?.("Vé vòng quay đã hết", "error"); await load(); return; }
+        setBonusSpins(consumed.bonusSpins || 0);
+      } catch { showToast?.("Không dùng được vé vòng quay", "error"); return; }
+    }
     setSpinning(true);
     setResult(null);
 
@@ -103,7 +113,8 @@ export default function SpinWheel({ userAuth, onBack, showToast }) {
     setRotation(finalRotation);
 
     setTimeout(async () => {
-      setSpinsLeft(0);
+      setSpinsLeft((n) => Math.max(0, n - 1));
+      if (taskSpins > 0) setTaskSpins((n) => Math.max(0, n - 1));
       setResult(seg);
 
       if (seg.coins > 0) {
@@ -126,7 +137,9 @@ export default function SpinWheel({ userAuth, onBack, showToast }) {
         const res = await trackTaskEvent("SPIN", {});
         const spinTask = res?.completedTasks?.find(t => t.code === "SPIN_WHEEL");
         if (spinTask) {
-          setSpinsLeft(spinTask.spinsLeft ?? Math.max(0, spinTask.target - (spinTask.progress || 0)));
+          const daily = spinTask.spinsLeft ?? Math.max(0, spinTask.target - (spinTask.progress || 0));
+          setTaskSpins(daily);
+          setSpinsLeft(daily + Math.max(0, bonusSpins - (taskSpins <= 0 ? 1 : 0)));
         }
       } catch { /* ignore */ }
 

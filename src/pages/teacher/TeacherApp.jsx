@@ -50,6 +50,7 @@ const AvatarManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-avatar-items']);
 const PetCatalogManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-pet-catalog']);
 const UploadItems = lazy(ADMIN_PAGE_IMPORTERS['admin-upload-items']);
 const PlantTypeManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-plant-types']);
+const InventoryCatalogAdmin = lazy(ADMIN_PAGE_IMPORTERS['admin-inventory-catalog']);
 const ImageLibrary = lazy(ADMIN_PAGE_IMPORTERS['admin-images']);
 const ReminderManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-reminders']);
 const ContactBookPage = lazy(ADMIN_PAGE_IMPORTERS['admin-contact-book']);
@@ -221,6 +222,7 @@ export default function TeacherApp({ user, route, onLogout, showToast, toast }) 
         {page === "admin-avatar-template" && <AvatarManagement showToast={showToast} defaultTab="template" />}
         {page === "admin-pet-catalog" && <PetCatalogManagement showToast={showToast} />}
         {page === "admin-plant-types" && <PlantTypeManagement showToast={showToast} />}
+        {page === "admin-inventory-catalog" && <InventoryCatalogAdmin showToast={showToast} />}
         {page === "admin-body-custom" && <AvatarManagement showToast={showToast} defaultTab="body" />}
         {page === "admin-images" && <ImageLibrary user={user} showToast={showToast} />}
         {page === "admin-upload-items" && <UploadItems showToast={showToast} />}

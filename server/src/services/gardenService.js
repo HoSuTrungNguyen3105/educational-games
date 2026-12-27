@@ -1,26 +1,38 @@
 import { getCollection } from "../db.js";
-import { addCoins } from "./authService.js";
+import { addCoins, addXp, adjustWallet } from "./authService.js";
+import { INVENTORY_ITEMS, inventoryItemById } from "../lib/inventoryCatalog.js";
+import { applyInventoryPetItem } from "./petService.js";
 import { REWARD_LIMITS, validateRewardNumber, rewardWarningsForPlantType } from "../utils/rewardLimits.js";
 
 const GARDEN_SIZE = 12;
 const WATER_MAX = 50;
 const WATER_REGEN_MS = 5 * 60 * 1000; // 5 minutes per drop
 
-const GARDEN_ITEM_PRICES = {
-  basic_fertilizer: 20,
-  premium_fertilizer: 55,
-  miracle_fertilizer: 150,
-  golden_can: 300,
-  magic_lens: 150,
-};
 
 function ensureInventory(garden) {
-  if (!garden.inventory) garden.inventory = {};
-  const defaults = { basic_fertilizer: 0, premium_fertilizer: 0, miracle_fertilizer: 0, golden_can: 0, magic_lens: 0 };
-  for (const k of Object.keys(defaults)) {
-    if (typeof garden.inventory[k] !== 'number') garden.inventory[k] = defaults[k];
+  if (!garden.inventory || typeof garden.inventory !== "object") garden.inventory = {};
+  for (const item of INVENTORY_ITEMS) {
+    const n = Math.floor(Number(garden.inventory[item.id]));
+    garden.inventory[item.id] = Number.isFinite(n) && n > 0 ? n : 0;
   }
 }
+export async function getInventoryCatalog() {
+  const overrides = await getCollection("inventoryCatalog").find({}).toArray().catch(() => []);
+  const map = new Map(overrides.map(o => [o.id, o]));
+  return INVENTORY_ITEMS.map(item => {
+    const o = map.get(item.id) || {};
+    return { ...item, price: Number.isFinite(Number(o.price)) && o.price !== undefined ? Math.max(0, Math.floor(Number(o.price))) : item.price, active: o.active !== false };
+  });
+}
+export async function updateInventoryCatalogItem(id, { price, active } = {}) {
+  const item = inventoryItemById(id); if (!item) throw new Error("Vật phẩm không tồn tại");
+  const patch = { id, updatedAt: new Date().toISOString() };
+  if (price !== undefined) { const n=Math.floor(Number(price)); if(!Number.isFinite(n)||n<0||n>100000) throw new Error("Giá không hợp lệ"); patch.price=n; }
+  if (active !== undefined) patch.active = !!active;
+  await getCollection("inventoryCatalog").updateOne({ id }, { $set: patch }, { upsert: true });
+  return (await getInventoryCatalog()).find(i=>i.id===id);
+}
+async function catalogItem(id){ return (await getInventoryCatalog()).find(i=>i.id===id)||null; }
 
 function ensureWater(garden) {
   if (typeof garden.waterDrops !== 'number') garden.waterDrops = 5;
@@ -249,51 +261,71 @@ export async function getInventory(userId) {
     await col.insertOne(garden);
   }
   ensureInventory(garden);
-  return garden.inventory;
+  const user = await getCollection("users").findOne({ id: userId });
+  return { inventory: garden.inventory, catalog: await getInventoryCatalog(), seeds: garden.seeds || {}, waterDrops: garden.waterDrops ?? 5, bonusSpins: Math.max(0, Number(user?.bonusSpins)||0), streakShields: Math.max(0, Number(user?.streakShields)||0), lensUntil: garden.lensUntil || null };
 }
 
 export async function buyGardenItem(userId, itemId) {
-  const price = GARDEN_ITEM_PRICES[itemId];
-  if (price === undefined) throw new Error("ItemId không hợp lệ");
-
+  const item = await catalogItem(itemId);
+  if (!item || item.active === false) throw new Error("Vật phẩm không còn bán");
+  const price = item.price;
   const userCol = getCollection("users");
   const user = await userCol.findOne({ id: userId });
   if (!user) throw new Error("Không tìm thấy người dùng");
   if ((user.coins || 0) < price) throw new Error("Không đủ xu");
-
-  await addCoins(userId, -price);
-
   const col = getCollection("gardens");
   let garden = await col.findOne({ userId });
-  if (!garden) {
-    garden = { userId, slots: [], inventory: {}, createdAt: new Date().toISOString() };
-    ensureSlots(garden);
-    ensureInventory(garden);
-    await col.insertOne(garden);
-  }
+  if (!garden) { garden = { userId, slots: [], inventory: {}, createdAt: new Date().toISOString() }; ensureSlots(garden); ensureInventory(garden); await col.insertOne(garden); }
   ensureInventory(garden);
-
+  await addCoins(userId, -price);
   garden.inventory[itemId] = (garden.inventory[itemId] || 0) + 1;
   await col.updateOne({ userId }, { $set: { inventory: garden.inventory } });
-
-  return { success: true, inventory: garden.inventory, coins: (user.coins || 0) - price };
+  return { success: true, inventory: garden.inventory, coins: (user.coins || 0) - price, item };
 }
 
 export async function useGardenItem(userId, itemId) {
+  const item = inventoryItemById(itemId);
+  if (!item) throw new Error("Vật phẩm không hợp lệ");
   const col = getCollection("gardens");
   let garden = await col.findOne({ userId });
   if (!garden) throw new Error("Không tìm thấy khu vườn");
-  ensureInventory(garden);
-
-  if (!garden.inventory[itemId] || garden.inventory[itemId] <= 0) {
-    throw new Error("Không có vật phẩm này");
-  }
-
+  ensureSlots(garden); ensureInventory(garden); ensureWater(garden); calcWaterRegen(garden);
+  if (!garden.inventory[itemId]) throw new Error("Không có vật phẩm này");
+  const fx = item.effect; let message = `Đã dùng ${item.name}!`; const extra = {};
+  const growing = garden.slots.filter(slot => slot.plant);
+  if (fx.type === "boost" || fx.type === "lens") {
+    if (!growing.length && fx.type === "boost") throw new Error("Chưa có cây đang lớn để dùng vật phẩm này");
+    const typeMap = await getPlantTypeMap(); let boosted = 0;
+    for (const slot of growing) {
+      const pt = typeMap[slot.plant.plantType]; const gt = pt?.growthTime || 300000;
+      if (calcProgress(slot.plant, pt) >= 100) continue;
+      slot.plant.plantedAt = new Date(new Date(slot.plant.plantedAt).getTime() - gt * fx.percent / 100).toISOString(); boosted++;
+    }
+    if (!boosted && fx.type === "boost") throw new Error("Cây đã chín hết, hãy thu hoạch trước nhé");
+    if (fx.type === "lens") garden.lensUntil = new Date(Date.now() + 24*3600_000).toISOString();
+    message = fx.type === "lens" ? "Kính lúp đã bật 24 giờ, cây lớn thêm 5%!" : `${item.name} đã thúc ${boosted} cây thêm ${fx.percent}%!`;
+    extra.boosted = boosted;
+  } else if (fx.type === "water") {
+    if (garden.waterDrops >= WATER_MAX) throw new Error("Giọt nước đã đầy");
+    garden.waterDrops = Math.min(WATER_MAX, garden.waterDrops + fx.amount);
+    message = `Đã nhận giọt nước, hiện có ${garden.waterDrops}/${WATER_MAX}.`; extra.waterDrops = garden.waterDrops;
+  } else if (fx.type === "seeds") {
+    garden.seeds = { ...(garden.seeds || {}) };
+    for (const [k,v] of Object.entries(fx.seeds)) garden.seeds[k] = (Number(garden.seeds[k])||0) + v;
+    message = `Đã nhận hạt giống từ ${item.name}!`; extra.seeds = garden.seeds;
+  } else if (fx.type === "xp") { extra.xp = await addXp(userId, fx.amount); message = `Đã nhận +${fx.amount} XP!`; }
+  else if (fx.type === "star") { extra.wallet = await adjustWallet(userId, { stars: fx.amount }); message = `Đã nhận +${fx.amount} sao!`; }
+  else if (fx.type === "streak_shield") { await getCollection("users").updateOne({id:userId},{$inc:{streakShields:fx.amount}}); const u=await getCollection("users").findOne({id:userId}); extra.streakShields=u?.streakShields||fx.amount; message="Đã kích hoạt khiên giữ chuỗi điểm danh!"; }
+  else if (fx.type === "spin") { await getCollection("users").updateOne({id:userId},{$inc:{bonusSpins:fx.amount}}); const u=await getCollection("users").findOne({id:userId}); extra.bonusSpins=u?.bonusSpins||fx.amount; message="Đã thêm 1 lượt quay may mắn!"; }
+  else if (fx.type === "pet_food" || fx.type === "pet_toy") { extra.pet = await applyInventoryPetItem(userId, fx); message = fx.type==="pet_food" ? "Đã thêm thức ăn dinh dưỡng cho thú cưng!" : "Thú cưng chơi vui vẻ hơn!"; }
   garden.inventory[itemId] -= 1;
-  if (garden.inventory[itemId] <= 0) delete garden.inventory[itemId];
-  await col.updateOne({ userId }, { $set: { inventory: garden.inventory } });
-
-  return { success: true, inventory: garden.inventory };
+  await col.updateOne({ userId }, { $set: { inventory: garden.inventory, slots: garden.slots, seeds: garden.seeds || {}, waterDrops: garden.waterDrops, lastWaterRegenAt: garden.lastWaterRegenAt, lensUntil: garden.lensUntil || null } });
+  return { success: true, inventory: garden.inventory, item, message, ...extra };
+}
+export async function consumeBonusSpin(userId) {
+  const res = await getCollection("users").updateOne({ id: userId, bonusSpins: { $gt: 0 } }, { $inc: { bonusSpins: -1 } });
+  const user = await getCollection("users").findOne({ id: userId });
+  return { consumed: !!res.modifiedCount, bonusSpins: Math.max(0, Number(user?.bonusSpins)||0) };
 }
 
 export async function getWater(userId) {

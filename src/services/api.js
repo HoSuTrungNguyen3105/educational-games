@@ -1007,6 +1007,9 @@ export const gardenService = {
   async getInventory() { return apiFetch("/api/garden/inventory"); },
   async buyItem(itemId) { return apiFetch("/api/garden/buy-item", { method: "POST", body: { itemId } }); },
   async useItem(itemId) { return apiFetch("/api/garden/use-item", { method: "POST", body: { itemId } }); },
+  async getCatalog() { return apiFetch("/api/garden/catalog"); },
+  async updateCatalogItem(itemId, patch) { return apiFetch(`/api/garden/catalog/${encodeURIComponent(itemId)}`, { method: "PUT", body: patch }); },
+  async consumeBonusSpin() { return apiFetch("/api/garden/consume-bonus-spin", { method: "POST" }); },
   async getWater() { return apiFetch("/api/garden/water"); },
   async syncWater(waterDrops) { return apiFetch("/api/garden/water/sync", { method: "POST", body: { waterDrops } }); },
 };

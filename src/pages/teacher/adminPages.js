@@ -46,6 +46,7 @@ export const ADMIN_PAGE_IMPORTERS = {
   'admin-pet-catalog': () => import('./PetCatalogManagement.jsx'),
   'admin-upload-items': () => import('./UploadItems.jsx'),
   'admin-plant-types': () => import('./PlantTypeManagement.jsx'),
+  'admin-inventory-catalog': () => import('./InventoryCatalogAdmin.jsx'),
   'admin-images': () => import('./ImageLibrary.jsx'),
   'admin-reminders': () => import('./ReminderManagement.jsx'),
   'admin-notifications': () => import('./NotificationCenterPage.jsx'),
