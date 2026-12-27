@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, ImagePlus, Link2, Search, Upload } from "lucide-react";
 import { imageService } from "../../../services/api.js";
-import { Loader, Modal } from "../../../components/ui";
+import { Loader, Modal, Button, Input } from "../../../components/ui";
 import RangePagination from "../../../components/RangePagination.jsx";
 import { rangeForPage } from "../../../lib/rangePagination.js";
 
@@ -119,7 +119,7 @@ export function ImageLibraryGrid({ onPick }) {
       <div className="studio-image-picker__layout admin-flex-row">
         <div className="studio-image-picker__block admin-flex-grow admin-relative">
           <Search className="studio-image-picker__search admin-muted-text" />
-          <input
+          <Input variant="plain" eventChange
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") runSearch(); }}
@@ -128,13 +128,13 @@ export function ImageLibraryGrid({ onPick }) {
             style={{ paddingLeft: 32 }}
           />
         </div>
-        <button type="button" disabled={uploading}
+        <Button type="button" disabled={uploading}
           onClick={() => fileRef.current?.click()}
           className="studio-image-picker__button admin-white-text"
           style={{ background: "#1B998B" }}>
           <Upload className="studio-image-picker__upload" /> {uploading ? "Đang tải…" : "Tải lên"}
-        </button>
-        <input ref={fileRef} type="file" accept="image/*" className="studio-image-picker__field"
+        </Button>
+        <Input variant="plain" eventChange ref={fileRef} type="file" accept="image/*" className="studio-image-picker__field"
           onChange={(e) => { handleUpload(e.target.files?.[0]); e.target.value = ""; }} />
       </div>
 
@@ -142,9 +142,9 @@ export function ImageLibraryGrid({ onPick }) {
       {searching && (
         <p className="studio-image-picker__text--2 admin-muted-text">
           Đang xem kết quả tìm kiếm.{" "}
-          <button type="button" onClick={clearSearch} className="studio-image-picker__button--2">
+          <Button type="button" onClick={clearSearch} className="studio-image-picker__button--2">
             Xem toàn bộ thư viện
-          </button>
+          </Button>
         </p>
       )}
 
@@ -160,7 +160,7 @@ export function ImageLibraryGrid({ onPick }) {
         ) : (
           <div className="studio-image-picker__grid">
             {images.map((img) => (
-              <button key={img.publicId} type="button" onClick={() => onPick(img.url)}
+              <Button key={img.publicId} type="button" onClick={() => onPick(img.url)}
                 className="studio-image-picker__button--3 admin-hover-group admin-min-width-zero"
                 title={img.publicId}>
                 <span className="studio-image-picker__text--4 admin-relative">
@@ -169,7 +169,7 @@ export function ImageLibraryGrid({ onPick }) {
                 <span className="studio-image-picker__text--5 admin-muted-text">
                   {imageDisplayName(img)}
                 </span>
-              </button>
+              </Button>
             ))}
           </div>
         )}
@@ -191,7 +191,7 @@ export function ImageLibraryGrid({ onPick }) {
       <div className="studio-image-picker__layout--3 admin-flex-row">
         <div className="studio-image-picker__block admin-flex-grow admin-relative">
           <Link2 className="studio-image-picker__link2 admin-muted-text" />
-          <input value={url} onChange={(e) => handleUrlChange(e.target.value)}
+          <Input variant="plain" eventChange value={url} onChange={(e) => handleUrlChange(e.target.value)}
             placeholder="Hoặc dán URL ảnh…" className="studio-field" style={{ paddingLeft: 32 }} />
           {urlState === "checking" && (
             <p className="studio-image-picker__text--6 admin-muted-text">Đang kiểm tra link ảnh…</p>
@@ -214,11 +214,11 @@ export function ImageLibraryGrid({ onPick }) {
             className="studio-image-picker__image--2"
             style={urlState === "error" ? { display: "none" } : undefined} />
         )}
-        <button type="button" disabled={urlState !== "ok"} onClick={() => onPick(url.trim())}
+        <Button type="button" disabled={urlState !== "ok"} onClick={() => onPick(url.trim())}
           className="studio-image-picker__button--4 admin-white-text"
           style={{ background: "#2F6FED" }}>
           <ImagePlus className="studio-image-picker__image-plus" /> Dùng URL
-        </button>
+        </Button>
       </div>
     </div>
   );

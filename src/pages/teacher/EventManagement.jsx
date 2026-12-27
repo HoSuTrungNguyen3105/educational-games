@@ -19,7 +19,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { CalendarRange, Flag, Pencil, Plus, Power, Trash2, Trophy } from "lucide-react";
-import { BulkDeleteBar, Checkbox, ConfirmModal, Loader, Modal } from "../../components/ui";
+import { BulkDeleteBar, Checkbox, ConfirmModal, Loader, Modal, Button, Input, Select } from "../../components/ui";
 import { useBulkSelection, bulkInChunks } from "../../lib/hooks.js";
 import RangePagination from "../../components/RangePagination.jsx";
 import { useRangePager } from "../../hooks/useRangePager.js";
@@ -293,13 +293,13 @@ export default function EventManagement({ showToast }) {
             sự kiện kết thúc.
           </p>
         </div>
-        <button
+        <Button
           type="button"
           onClick={openCreate}
           className="event__button admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface"
         >
           <Plus className="event__plus" /> Tạo sự kiện
-        </button>
+        </Button>
       </div>
 
       {loading ? (
@@ -339,23 +339,23 @@ export default function EventManagement({ showToast }) {
                     </p>
                   </div>
                   <div className="event__layout--4 admin-flex-row">
-                    <button type="button" onClick={() => openBoard(ev)} className="event__button--2 admin-bg-surface admin-accent-surface">
+                    <Button type="button" onClick={() => openBoard(ev)} className="event__button--2 admin-bg-surface admin-accent-surface">
                       <Trophy className="event__trophy" /> Xếp hạng
-                    </button>
+                    </Button>
                     {st.key === "ended" && (
-                      <button type="button" onClick={() => setFinalizeTarget(ev)} className="event__button--3 admin-bg-surface admin-accent-surface">
+                      <Button type="button" onClick={() => setFinalizeTarget(ev)} className="event__button--3 admin-bg-surface admin-accent-surface">
                         <Flag className="event__flag" /> Tổng kết
-                      </button>
+                      </Button>
                     )}
-                    <button type="button" onClick={() => toggleEnabled(ev)} className={`event__button--4 ${ev.enabled ? "event__button--5 admin-bg-surface admin-accent-surface" : "event__button--6 admin-bg-surface"}`}>
+                    <Button type="button" onClick={() => toggleEnabled(ev)} className={`event__button--4 ${ev.enabled ? "event__button--5 admin-bg-surface admin-accent-surface" : "event__button--6 admin-bg-surface"}`}>
                       <Power className="event__power" /> {ev.enabled ? "Đang bật" : "Đang tắt"}
-                    </button>
-                    <button type="button" onClick={() => openEdit(ev)} className="event__button--7 admin-bg-surface admin-accent-surface">
+                    </Button>
+                    <Button type="button" onClick={() => openEdit(ev)} className="event__button--7 admin-bg-surface admin-accent-surface">
                       <Pencil className="event__pencil" /> Sửa
-                    </button>
-                    <button type="button" onClick={() => setDeleteTarget(ev)} className="event__button--8 admin-bg-surface admin-accent-surface">
+                    </Button>
+                    <Button type="button" onClick={() => setDeleteTarget(ev)} className="event__button--8 admin-bg-surface admin-accent-surface">
                       <Trash2 className="event__trash2" /> Xoá
-                    </button>
+                    </Button>
                   </div>
                 </div>
                 <div className="event__grid">
@@ -389,42 +389,42 @@ export default function EventManagement({ showToast }) {
             <div className="event__block--3">
               <label className="event__label--2">
                 <span className="event__text--8">Tên sự kiện *</span>
-                <input className="event__field" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Tuần lễ Vui Toán" />
+                <Input variant="plain" eventChange className="event__field" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Tuần lễ Vui Toán" />
               </label>
               <label className="event__label--2">
                 <span className="event__text--8">Mô tả</span>
-                <textarea className="event__textarea" rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+                <Input type="textarea" variant="plain" eventChange className="event__textarea" rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
               </label>
               <div className="event__grid--2">
                 <label className="event__label--2">
                   <span className="event__text--8">Bắt đầu *</span>
-                  <input type="datetime-local" className="event__field" value={form.startsAt} onChange={(e) => setForm({ ...form, startsAt: e.target.value })} />
+                  <Input variant="plain" eventChange type="datetime-local" className="event__field" value={form.startsAt} onChange={(e) => setForm({ ...form, startsAt: e.target.value })} />
                 </label>
                 <label className="event__label--2">
                   <span className="event__text--8">Kết thúc *</span>
-                  <input type="datetime-local" className="event__field" value={form.endsAt} onChange={(e) => setForm({ ...form, endsAt: e.target.value })} />
+                  <Input variant="plain" eventChange type="datetime-local" className="event__field" value={form.endsAt} onChange={(e) => setForm({ ...form, endsAt: e.target.value })} />
                 </label>
               </div>
               <div>
                 <span className="event__text--8">Phạm vi áp dụng</span>
                 <div className="event__layout--5 admin-flex-row">
                   {[["all", "Toàn trường"], ["grades", "Theo khối lớp"]].map(([v, label]) => (
-                    <button key={v} type="button" onClick={() => setForm({ ...form, scopeType: v })} className={`event__button--9 ${form.scopeType === v ? "event__button--10 admin-white-text admin-bg-surface admin-accent-surface" : "event__button--11 admin-bg-surface"}`}>
+                    <Button key={v} type="button" onClick={() => setForm({ ...form, scopeType: v })} className={`event__button--9 ${form.scopeType === v ? "event__button--10 admin-white-text admin-bg-surface admin-accent-surface" : "event__button--11 admin-bg-surface"}`}>
                       {label}
-                    </button>
+                    </Button>
                   ))}
                 </div>
                 {form.scopeType === "grades" && (
                   <div className="event__layout--6 admin-flex-row">
                     {[1, 2, 3, 4, 5].map((g) => (
-                      <button
+                      <Button
                         key={g}
                         type="button"
                         onClick={() => setForm((f) => ({ ...f, grades: f.grades.includes(g) ? f.grades.filter((x) => x !== g) : [...f.grades, g].sort() }))}
                         className={`event__button--12 ${form.grades.includes(g) ? "event__button--13 admin-white-text admin-bg-surface admin-accent-surface" : "event__button--14 admin-bg-surface"}`}
                       >
                         {g}
-                      </button>
+                      </Button>
                     ))}
                     <span className="event__text--9">Khối của học sinh suy từ mã tuổi trong hồ sơ.</span>
                   </div>
@@ -434,9 +434,9 @@ export default function EventManagement({ showToast }) {
               <div>
                 <div className="event__layout--7 admin-flex-row">
                   <span className="event__text--8">Chuỗi cột mốc nhiệm vụ *</span>
-                  <button type="button" onClick={() => setForm((f) => ({ ...f, quests: [...f.quests, emptyQuestForm()] }))} className="event__button--15">
+                  <Button type="button" onClick={() => setForm((f) => ({ ...f, quests: [...f.quests, emptyQuestForm()] }))} className="event__button--15">
                     <Plus className="event__plus" /> Thêm cột mốc
-                  </button>
+                  </Button>
                 </div>
                 <p className="event__text--4">
                   Chỉ có loại nhiệm vụ đo được từ lịch sử ván chơi thật. Không có nhiệm vụ “tích lũy Sao/coin”
@@ -447,40 +447,40 @@ export default function EventManagement({ showToast }) {
                   {form.quests.map((q, idx) => (
                     <div key={idx} className="event__panel--5 admin-bg-surface">
                       <div className="event__layout--8 admin-flex-row">
-                        <input className="event__field--2 admin-flex-grow" placeholder={`Tên cột mốc ${idx + 1}`} value={q.title} onChange={(e) => setQuest(idx, { title: e.target.value })} />
+                        <Input variant="plain" eventChange className="event__field--2 admin-flex-grow" placeholder={`Tên cột mốc ${idx + 1}`} value={q.title} onChange={(e) => setQuest(idx, { title: e.target.value })} />
                         {form.quests.length > 1 && (
-                          <button type="button" onClick={() => setForm((f) => ({ ...f, quests: f.quests.filter((_, i) => i !== idx) }))} className="event__button--16" aria-label="Xoá cột mốc">
+                          <Button type="button" onClick={() => setForm((f) => ({ ...f, quests: f.quests.filter((_, i) => i !== idx) }))} className="event__button--16" aria-label="Xoá cột mốc">
                             <Trash2 className="event__trash2" />
-                          </button>
+                          </Button>
                         )}
                       </div>
                       <div className="event__grid--3">
-                        <select className="event__select" value={q.type} onChange={(e) => setQuest(idx, { type: e.target.value })}>
+                        <Select variant="plain" eventChange className="event__select" value={q.type} onChange={(e) => setQuest(idx, { type: e.target.value })}>
                           {QUEST_TYPE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                        </select>
-                        <input type="number" min={1} className="event__field--3" value={q.target} onChange={(e) => setQuest(idx, { target: e.target.value })} placeholder="Chỉ tiêu" />
+                        </Select>
+                        <Input variant="plain" eventChange type="number" min={1} className="event__field--3" value={q.target} onChange={(e) => setQuest(idx, { target: e.target.value })} placeholder="Chỉ tiêu" />
                       </div>
                       {q.type === "topic_plays" && (
-                        <select className="event__select--2" value={q.topicKey} onChange={(e) => setQuest(idx, { topicKey: e.target.value })}>
+                        <Select variant="plain" eventChange className="event__select--2" value={q.topicKey} onChange={(e) => setQuest(idx, { topicKey: e.target.value })}>
                           <option value="">— Chọn chủ đề (từ các trò chơi hiện có) —</option>
                           {topics.map((t) => <option key={t} value={t}>{t}</option>)}
-                        </select>
+                        </Select>
                       )}
                       <div className="event__layout--3 admin-flex-row">
-                        <select className="event__select" value={q.rewardKind} onChange={(e) => setQuest(idx, { rewardKind: e.target.value })}>
+                        <Select variant="plain" eventChange className="event__select" value={q.rewardKind} onChange={(e) => setQuest(idx, { rewardKind: e.target.value })}>
                           <option value="badge">Thưởng: Huy hiệu</option>
                           <option value="seed">Thưởng: Hạt giống cây</option>
-                        </select>
+                        </Select>
                         {q.rewardKind === "badge" ? (
                           <>
-                            <input className="event__field--4" value={q.badgeIcon} onChange={(e) => setQuest(idx, { badgeIcon: e.target.value })} aria-label="Icon huy hiệu" />
-                            <input className="event__field--5 admin-flex-grow" placeholder="Tên huy hiệu" value={q.badgeName} onChange={(e) => setQuest(idx, { badgeName: e.target.value })} />
+                            <Input variant="plain" eventChange className="event__field--4" value={q.badgeIcon} onChange={(e) => setQuest(idx, { badgeIcon: e.target.value })} aria-label="Icon huy hiệu" />
+                            <Input variant="plain" eventChange className="event__field--5 admin-flex-grow" placeholder="Tên huy hiệu" value={q.badgeName} onChange={(e) => setQuest(idx, { badgeName: e.target.value })} />
                           </>
                         ) : (
-                          <select className="event__select--3 admin-flex-grow" value={q.plantTypeId} onChange={(e) => setQuest(idx, { plantTypeId: e.target.value })}>
+                          <Select variant="plain" eventChange className="event__select--3 admin-flex-grow" value={q.plantTypeId} onChange={(e) => setQuest(idx, { plantTypeId: e.target.value })}>
                             <option value="">— Chọn loại cây trong danh mục —</option>
                             {plantTypes.map((p) => <option key={p.id} value={p.id}>{p.icon || "🌱"} {p.name}{p.rarity ? ` (${p.rarity})` : ""}</option>)}
-                          </select>
+                          </Select>
                         )}
                       </div>
                     </div>
@@ -489,15 +489,15 @@ export default function EventManagement({ showToast }) {
               </div>
 
               <label className="event__label--3 admin-flex-row">
-                <input type="checkbox" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} className="event__field--6" />
+                <Input variant="plain" eventChange type="checkbox" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} className="event__field--6" />
                 <span className="event__text--10">Bật sự kiện ngay (học sinh thấy ở lần tải trang tiếp theo)</span>
               </label>
             </div>
             <div className="event__layout--9 admin-flex-row">
-              <button type="button" onClick={() => setFormOpen(false)} className="event__button--17 admin-bg-surface">Huỷ</button>
-              <button type="button" onClick={save} disabled={saving} className="event__button--18 admin-white-text admin-bg-surface admin-accent-surface">
+              <Button type="button" onClick={() => setFormOpen(false)} className="event__button--17 admin-bg-surface">Huỷ</Button>
+              <Button type="button" onClick={save} disabled={saving} className="event__button--18 admin-white-text admin-bg-surface admin-accent-surface">
                 {saving ? "Đang lưu…" : editingId ? "Lưu thay đổi" : "Tạo sự kiện"}
-              </button>
+              </Button>
             </div>
           </div>
         </Modal>
@@ -537,7 +537,7 @@ export default function EventManagement({ showToast }) {
               </table></div>
             )}
             <div className="event__layout--10 admin-flex-row">
-              <button type="button" onClick={() => setBoard(null)} className="event__button--17 admin-bg-surface">Đóng</button>
+              <Button type="button" onClick={() => setBoard(null)} className="event__button--17 admin-bg-surface">Đóng</Button>
             </div>
           </div>
         </Modal>

@@ -1,10 +1,10 @@
 import { useState, useRef, useEffect } from 'react';
+import { Button, Input, Select, Modal } from "../../components/ui";
 import { Check, FolderOpen, X } from 'lucide-react';
 import { useQuestionImportStore } from '../../stores/questionImportStore';
 import { parseExcel } from '../../services/question-import/excel.parser';
 import { parseWord } from '../../services/question-import/word.parser';
 import { validateQuestion } from '../../services/question-import/question.validator';
-import { Modal, PrimaryButton, GhostButton } from '../../components/ui';
 
 export default function QuestionImportModal({ onClose, onImport, onSaveSingle, gameId }) {
   const fileInputRef = useRef(null);
@@ -102,7 +102,7 @@ export default function QuestionImportModal({ onClose, onImport, onSaveSingle, g
         <div className="question-import-modal__block">
           <div>
             <label className="question-import-modal__label">Nội dung câu hỏi</label>
-            <textarea 
+            <Input type="textarea" variant="plain" eventChange 
               className="question-import-modal__textarea note-card" 
               value={editForm.question} 
               onChange={e => setEditForm({...editForm, question: e.target.value})} 
@@ -111,7 +111,7 @@ export default function QuestionImportModal({ onClose, onImport, onSaveSingle, g
           {editForm.answers.map((ans, i) => (
             <div key={i}>
               <label className="question-import-modal__label">Đáp án {ans.key}</label>
-              <input 
+              <Input variant="plain" eventChange 
                 className="question-import-modal__field note-card" 
                 value={ans.content} 
                 onChange={e => {
@@ -124,29 +124,29 @@ export default function QuestionImportModal({ onClose, onImport, onSaveSingle, g
           ))}
           <div>
             <label className="question-import-modal__label">Đáp án đúng</label>
-            <select 
+            <Select variant="plain" eventChange 
               className="question-import-modal__select note-card"
               value={editForm.correctAnswer || ""}
               onChange={e => setEditForm({...editForm, correctAnswer: e.target.value})}
             >
               <option value="">-- Chọn đáp án đúng --</option>
               {editForm.answers.map(a => <option key={a.key} value={a.key}>{a.key}</option>)}
-            </select>
+            </Select>
           </div>
           <div className="question-import-modal__grid">
             <div>
               <label className="question-import-modal__label">Thời gian</label>
-              <input type="number" className="question-import-modal__field note-card" value={editForm.time || ""} onChange={e => setEditForm({...editForm, time: Number(e.target.value)})} />
+              <Input variant="plain" eventChange type="number" className="question-import-modal__field note-card" value={editForm.time || ""} onChange={e => setEditForm({...editForm, time: Number(e.target.value)})} />
             </div>
             <div>
               <label className="question-import-modal__label">Điểm</label>
-              <input type="number" className="question-import-modal__field note-card" value={editForm.score || ""} onChange={e => setEditForm({...editForm, score: Number(e.target.value)})} />
+              <Input variant="plain" eventChange type="number" className="question-import-modal__field note-card" value={editForm.score || ""} onChange={e => setEditForm({...editForm, score: Number(e.target.value)})} />
             </div>
           </div>
         </div>
         <div className="question-import-modal__layout admin-flex-row">
-          <GhostButton onClick={() => setEditIdx(null)}>Hủy</GhostButton>
-          <PrimaryButton onClick={saveEdit}>Lưu</PrimaryButton>
+          <Button variant="ghost" onClick={() => setEditIdx(null)}>Hủy</Button>
+          <Button variant="primary" onClick={saveEdit}>Lưu</Button>
         </div>
       </Modal>
     );
@@ -169,7 +169,7 @@ export default function QuestionImportModal({ onClose, onImport, onSaveSingle, g
             <p className="question-import-modal__text--2 admin-muted-text">hoặc click để chọn file</p>
             <p className="question-import-modal__text--3 admin-muted-text">Hỗ trợ .xlsx, .xls, .docx (Max: 10MB)</p>
           </div>
-          <input 
+          <Input variant="plain" eventChange 
             type="file" 
             ref={fileInputRef} 
             className="question-import-modal__field--2" 
@@ -209,8 +209,8 @@ export default function QuestionImportModal({ onClose, onImport, onSaveSingle, g
                     {q.errors.map((e, ei) => <p key={ei} className="question-import-modal__text--11">- {e.message}</p>)}
                   </div>
                   <div className="question-import-modal__layout--5 admin-flex-row">
-                    <button onClick={() => startEdit(i)} className="question-import-modal__button">Sửa</button>
-                    <button onClick={() => removeQuestion(i)} className="question-import-modal__button--2">Xóa</button>
+                    <Button onClick={() => startEdit(i)} className="question-import-modal__button">Sửa</Button>
+                    <Button onClick={() => removeQuestion(i)} className="question-import-modal__button--2">Xóa</Button>
                   </div>
                 </div>
               </div>
@@ -218,10 +218,10 @@ export default function QuestionImportModal({ onClose, onImport, onSaveSingle, g
           </div>
 
           <div className="question-import-modal__layout--6 admin-flex-row">
-            <GhostButton onClick={clearImport} className="question-import-modal__ghost-button admin-flex-grow">Hủy bỏ</GhostButton>
-            <PrimaryButton onClick={handleConfirm} disabled={!isValid} className="question-import-modal__primary-button admin-flex-grow">
+            <Button variant="ghost" onClick={clearImport} className="question-import-modal__ghost-button admin-flex-grow">Hủy bỏ</Button>
+            <Button variant="primary" onClick={handleConfirm} disabled={!isValid} className="question-import-modal__primary-button admin-flex-grow">
               Confirm Import
-            </PrimaryButton>
+            </Button>
           </div>
         </>
       )}

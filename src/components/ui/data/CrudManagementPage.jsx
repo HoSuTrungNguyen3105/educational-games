@@ -14,6 +14,7 @@ import { useCrudList } from "../../../hooks/useCrudList.js";
 import { rangeForPage } from "../../../lib/rangePagination.js";
 import { useRangePager } from "../../../hooks/useRangePager.js";
 
+import { Button } from "../buttons/Button.jsx";
 /**
  * CrudManagementPage — trang quản trị CRUD dùng chung (danh sách + tìm kiếm
  * + lưới/bảng + chọn nhiều xoá hàng loạt + form thêm/sửa + xác nhận xoá).
@@ -216,7 +217,7 @@ export function CrudManagementPage({
     <div className="data-crud-management-page__block">
       <ManagementHeader subtitle={subtitle} title={title}>
         {headerActions ? headerActions(ctx) : (!hideCreateInTable && (
-          <PrimaryButton onClick={onCreate || openCreate}>{createLabel || "+ Thêm mới"}</PrimaryButton>
+          <Button variant="primary" onClick={onCreate || openCreate}>{createLabel || "+ Thêm mới"}</Button>
         ))}
       </ManagementHeader>
 
@@ -285,14 +286,14 @@ export function CrudManagementPage({
             <td className="data-crud-management-page__management-table--2">
               {actions === "text" ? (
                 <div className="data-crud-management-page__management-table--4 admin-flex-row">
-                  <button onClick={() => (onEditItem ? onEditItem(item) : openEdit(item))} className="data-crud-management-page__management-table--5">Sửa</button>
-                  <button onClick={() => askRemove(item)} className="data-crud-management-page__management-table--6">Xóa</button>
+                  <Button onClick={() => (onEditItem ? onEditItem(item) : openEdit(item))} className="data-crud-management-page__management-table--5">Sửa</Button>
+                  <Button onClick={() => askRemove(item)} className="data-crud-management-page__management-table--6">Xóa</Button>
                 </div>
               ) : (
                 <div className="data-crud-management-page__management-table--4 admin-flex-row">
                   {rowActions ? rowActions(item) : null}
-                  <IconButton title="Chỉnh sửa" onClick={() => (onEditItem ? onEditItem(item) : openEdit(item))}><Pencil /></IconButton>
-                  <IconButton title="Xóa" tone="danger" onClick={() => askRemove(item)}><Trash2 /></IconButton>
+                  <Button variant="icon" title="Chỉnh sửa" onClick={() => (onEditItem ? onEditItem(item) : openEdit(item))}><Pencil /></Button>
+                  <Button variant="icon" title="Xóa" tone="danger" onClick={() => askRemove(item)}><Trash2 /></Button>
                 </div>
               )}
             </td>

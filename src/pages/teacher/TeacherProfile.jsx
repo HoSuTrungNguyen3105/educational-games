@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react'
+import { Button, Input, ManagementHeader } from "../../components/ui";
 import { authService, twoFactorService, userService } from '../../services/api.js'
-import {
-  GhostButton, Input, ManagementHeader, PasswordInput, PrimaryButton,
-} from '../../components/ui'
 import { navigate } from '../../lib/router.js'
 import { getRoleLabel } from '../../config/roles.js'
 import {
@@ -125,9 +123,9 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
         title="Hồ sơ cá nhân"
         subtitle="Quản lý thông tin tài khoản và bảo mật đăng nhập của bạn."
       >
-        <GhostButton onClick={() => navigate('/dashboard')} className="teacher-profile__ghost-button">
+        <Button variant="ghost" onClick={() => navigate('/dashboard')} className="teacher-profile__ghost-button">
           Về dashboard
-        </GhostButton>
+        </Button>
       </ManagementHeader>
 
       <div className="teacher-profile__grid">
@@ -160,20 +158,20 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
 
               <div className="teacher-profile__grid--3">
                 {!editing && (
-                  <PrimaryButton onClick={startEdit} className="teacher-profile__primary-button">
+                  <Button variant="primary" onClick={startEdit} className="teacher-profile__primary-button">
                     <span className="teacher-profile__text--2">
                       <Pencil className="teacher-profile__pencil" /> Chỉnh sửa hồ sơ
                     </span>
-                  </PrimaryButton>
+                  </Button>
                 )}
-                <GhostButton
+                <Button variant="ghost"
                   onClick={onLogout}
                   className="teacher-profile__ghost-button--2"
                 >
                   <span className="teacher-profile__text--2">
                     <LogOut className="teacher-profile__log-out" /> Đăng xuất
                   </span>
-                </GhostButton>
+                </Button>
               </div>
             </div>
           </section>
@@ -238,14 +236,14 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
                 </div>
 
                 <div className="teacher-profile__layout--3 admin-flex-row">
-                  <GhostButton onClick={() => setEditing(false)} disabled={saving} className="teacher-profile__ghost-button">
+                  <Button variant="ghost" onClick={() => setEditing(false)} disabled={saving} className="teacher-profile__ghost-button">
                     Hủy
-                  </GhostButton>
-                  <PrimaryButton onClick={saveInfo} disabled={saving} className="teacher-profile__primary-button--2">
+                  </Button>
+                  <Button variant="primary" onClick={saveInfo} disabled={saving} className="teacher-profile__primary-button--2">
                     <span className="teacher-profile__text--2">
                       <Save className="teacher-profile__save" /> {saving ? 'Đang lưu...' : 'Lưu thay đổi'}
                     </span>
-                  </PrimaryButton>
+                  </Button>
                 </div>
               </div>
             ) : (
@@ -282,7 +280,7 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
             <div className="teacher-profile__block--4">
               <label htmlFor="profile-pw-current" className="teacher-profile__label--2">
                 <span className={labelCls}>Mật khẩu hiện tại</span>
-                <PasswordInput
+                <Input variant="password"
                   id="profile-pw-current"
                   value={pw.current}
                   onChange={e => setPw(p => ({ ...p, current: e.target.value }))}
@@ -294,7 +292,7 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
               <div className="teacher-profile__grid--4">
                 <label htmlFor="profile-pw-next" className="teacher-profile__label--2">
                   <span className={labelCls}>Mật khẩu mới (ít nhất 10 ký tự, gồm chữ và số)</span>
-                  <PasswordInput
+                  <Input variant="password"
                     id="profile-pw-next"
                     value={pw.next}
                     onChange={e => setPw(p => ({ ...p, next: e.target.value }))}
@@ -304,7 +302,7 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
                 </label>
                 <label htmlFor="profile-pw-again" className="teacher-profile__label--2">
                   <span className={labelCls}>Nhập lại mật khẩu mới</span>
-                  <PasswordInput
+                  <Input variant="password"
                     id="profile-pw-again"
                     value={pw.again}
                     onChange={e => setPw(p => ({ ...p, again: e.target.value }))}
@@ -328,18 +326,18 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
             )}
 
             <div className="teacher-profile__layout--5 admin-flex-row">
-              <GhostButton
+              <Button variant="ghost"
                 onClick={() => { setPw({ current: '', next: '', again: '' }); setPwMsg(null) }}
                 disabled={pwBusy}
                 className="teacher-profile__ghost-button"
               >
                 Xóa form
-              </GhostButton>
-              <PrimaryButton onClick={savePassword} disabled={pwBusy} className="teacher-profile__primary-button--2">
+              </Button>
+              <Button variant="primary" onClick={savePassword} disabled={pwBusy} className="teacher-profile__primary-button--2">
                 <span className="teacher-profile__text--2">
                   <KeyRound className="teacher-profile__key-round" /> {pwBusy ? 'Đang đổi...' : 'Đổi mật khẩu'}
                 </span>
-              </PrimaryButton>
+              </Button>
             </div>
           </section>
 
@@ -369,11 +367,11 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
               <div className="teacher-profile__grid--6">
                 <label className="teacher-profile__label--2">
                   <span className={labelCls}>Mật khẩu hiện tại</span>
-                  <PasswordInput value={twoFactorForm.currentPassword} onChange={e => setTwoFactorForm(f => ({ ...f, currentPassword: e.target.value }))} fieldClass={passwordFieldCls} autoComplete="current-password" />
+                  <Input variant="password" value={twoFactorForm.currentPassword} onChange={e => setTwoFactorForm(f => ({ ...f, currentPassword: e.target.value }))} fieldClass={passwordFieldCls} autoComplete="current-password" />
                 </label>
                 <label className="teacher-profile__label--2">
                   <span className={labelCls}>Mã 6 số / mã khôi phục</span>
-                  <input value={twoFactorForm.code} onChange={e => setTwoFactorForm(f => ({ ...f, code: e.target.value }))} className={passwordFieldCls} inputMode="numeric" autoComplete="one-time-code" placeholder="123456" />
+                  <Input variant="plain" eventChange value={twoFactorForm.code} onChange={e => setTwoFactorForm(f => ({ ...f, code: e.target.value }))} className={passwordFieldCls} inputMode="numeric" autoComplete="one-time-code" placeholder="123456" />
                 </label>
               </div>
 
@@ -397,22 +395,22 @@ export default function TeacherProfile({ user, onLogout, showToast }) {
 
               <div className="teacher-profile__layout--6 admin-flex-row">
                 {!twoFactor?.enabled && !twoFactorSetup && (
-                  <PrimaryButton disabled={twoFactorBusy} className="teacher-profile__primary-button--2" onClick={async () => {
+                  <Button variant="primary" disabled={twoFactorBusy} className="teacher-profile__primary-button--2" onClick={async () => {
                     const setup = await runTwoFactor(() => twoFactorService.setup(twoFactorForm.currentPassword))
                     if (setup) setTwoFactorSetup(setup)
-                  }}>Thiết lập 2FA</PrimaryButton>
+                  }}>Thiết lập 2FA</Button>
                 )}
                 {!twoFactor?.enabled && twoFactorSetup && (
-                  <PrimaryButton disabled={twoFactorBusy} className="teacher-profile__primary-button--2" onClick={async () => {
+                  <Button variant="primary" disabled={twoFactorBusy} className="teacher-profile__primary-button--2" onClick={async () => {
                     const status = await runTwoFactor(() => twoFactorService.enable(twoFactorForm.code), 'Đã bật xác thực 2 lớp.')
                     if (status) { setTwoFactor(status); setTwoFactorSetup(null); setTwoFactorForm({ currentPassword: '', code: '' }) }
-                  }}>Bật 2FA</PrimaryButton>
+                  }}>Bật 2FA</Button>
                 )}
                 {twoFactor?.enabled && (
-                  <GhostButton disabled={twoFactorBusy} className="teacher-profile__ghost-button--3" onClick={async () => {
+                  <Button variant="ghost" disabled={twoFactorBusy} className="teacher-profile__ghost-button--3" onClick={async () => {
                     const status = await runTwoFactor(() => twoFactorService.disable(twoFactorForm.currentPassword, twoFactorForm.code), 'Đã tắt xác thực 2 lớp.')
                     if (status) { setTwoFactor(status); setTwoFactorForm({ currentPassword: '', code: '' }) }
-                  }}>Tắt 2FA</GhostButton>
+                  }}>Tắt 2FA</Button>
                 )}
               </div>
             </section>

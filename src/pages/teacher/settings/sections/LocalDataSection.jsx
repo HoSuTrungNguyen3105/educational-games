@@ -1,5 +1,5 @@
 import { HardDrive } from 'lucide-react'
-import { GhostButton } from '../../../../components/ui'
+import { Button } from "../../../../components/ui";
 import { fmtB } from '../utils.js'
 import { Card } from '../components.jsx'
 
@@ -26,11 +26,11 @@ export default function LocalDataSection({ localData }) {
             <span className="local-data-section__text--4">{local.cache ? fmtB(local.cache.size) : '—'}</span>
           </div>
           <div className="local-data-section__layout--3 admin-flex-row">
-            <GhostButton onClick={readLocal} className="local-data-section__ghost-button">Đo lại</GhostButton>
-            <button onClick={clearCache} disabled={!local.cache?.count}
+            <Button variant="ghost" onClick={readLocal} className="local-data-section__ghost-button">Đo lại</Button>
+            <Button onClick={clearCache} disabled={!local.cache?.count}
               className="local-data-section__button admin-border-danger">
               Xóa bộ nhớ đệm game
-            </button>
+            </Button>
           </div>
         </div>
       )}

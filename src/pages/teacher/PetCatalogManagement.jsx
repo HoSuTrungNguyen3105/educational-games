@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Button, Input, Select, BulkDeleteBar, Checkbox, ConfirmModal, ErrorState, Field, GridCard, IconClose, Loader, ManagementHeader, ManagementTable, Modal, StatGrid } from "../../components/ui";
 import { apiFetch } from '../../services/api.js';
 import { useConfirm } from '../../hooks/useConfirm.js';
-import { BulkDeleteBar, Checkbox, ConfirmModal, ErrorState, Field, GhostButton, GridCard, IconClose, Loader, ManagementHeader, ManagementTable, Modal, PrimaryButton, StatGrid } from '../../components/ui';
 import { useBulkSelection, bulkInChunks } from '../../lib/hooks.js';
 import { matchesQuery } from '../../lib/searchText.js';
 import PetRenderer, { OutfitPreview } from '../../components/pet/PetRenderer.jsx';
@@ -265,8 +265,8 @@ export default function PetCatalogManagement({ showToast }) {
         </td>
         <td className="pet-catalog__cell">
           <div className="pet-catalog__layout admin-flex-row">
-            <button onClick={() => openEdit(entry)} className="pet-catalog__button">Sửa</button>
-            <button onClick={() => handleDelete(entry)} className="pet-catalog__button--2">Xóa</button>
+            <Button onClick={() => openEdit(entry)} className="pet-catalog__button">Sửa</Button>
+            <Button onClick={() => handleDelete(entry)} className="pet-catalog__button--2">Xóa</Button>
           </div>
         </td>
       </tr>
@@ -279,7 +279,7 @@ export default function PetCatalogManagement({ showToast }) {
     <div className="pet-catalog__block--2">
       <ManagementHeader subtitle="Thú cưng" title="Danh mục Pet">
         {data && (
-          <PrimaryButton onClick={openCreate}>{`+ Thêm ${TABS.find(t => t.kind === tab).label.toLowerCase()}`}</PrimaryButton>
+          <Button variant="primary" onClick={openCreate}>{`+ Thêm ${TABS.find(t => t.kind === tab).label.toLowerCase()}`}</Button>
         )}
       </ManagementHeader>
 
@@ -301,18 +301,18 @@ export default function PetCatalogManagement({ showToast }) {
         <>
           <div className="pet-catalog__layout--3 admin-flex-row">
             {TABS.map(t => (
-              <button key={t.kind} onClick={() => setTab(t.kind)}
+              <Button key={t.kind} onClick={() => setTab(t.kind)}
                 className={`pet-catalog__button--3 admin-flex-row ${tab === t.kind ? "pet-catalog__button--4 admin-white-text admin-bg-surface admin-accent-surface" : "pet-catalog__button--5 admin-muted-text admin-bg-surface admin-accent-surface"}`}>
                 {t.icon}
                 {t.label}
                 <span className="pet-catalog__text--14">({data[t.key]?.length ?? 0})</span>
-              </button>
+              </Button>
             ))}
-            <button onClick={handleReset} title="Xóa toàn bộ và nạp lại danh mục mặc định"
+            <Button onClick={handleReset} title="Xóa toàn bộ và nạp lại danh mục mặc định"
               className="pet-catalog__button--6 admin-muted-text admin-flex-row">
               <RotateCcw className="pet-catalog__rotate-ccw" />
               Khôi phục mặc định
-            </button>
+            </Button>
           </div>
 
           <BulkDeleteBar count={sel.count} itemLabel="mục" deleting={bulkDeleting}
@@ -369,46 +369,46 @@ export default function PetCatalogManagement({ showToast }) {
             <h3 className="pet-catalog__subsection-title">
               {editingId ? 'Sửa' : 'Thêm'} {TABS.find(t => t.kind === tab).label.toLowerCase()}
             </h3>
-            <button onClick={closeModal} className="pet-catalog__button--7"><IconClose className="pet-catalog__icon-close admin-muted-text" /></button>
+            <Button onClick={closeModal} className="pet-catalog__button--7"><IconClose className="pet-catalog__icon-close admin-muted-text" /></Button>
           </div>
 
           <div className="pet-catalog__grid">
             <Field label="ID *" hint={editingId ? 'ID không thể đổi sau khi phát hành' : 'chữ thường / số / gạch dưới'}>
-              <input value={form.id} onChange={e => setF('id', e.target.value)} disabled={!!editingId}
+              <Input variant="plain" eventChange value={form.id} onChange={e => setF('id', e.target.value)} disabled={!!editingId}
                 className={`${inputCls} pet-catalog__field--2`} placeholder="hat_wizard_01" />
             </Field>
             <Field label="Tên hiển thị *">
-              <input value={form.name} onChange={e => setF('name', e.target.value)} className={inputCls} placeholder="Mũ phù thủy" />
+              <Input variant="plain" eventChange value={form.name} onChange={e => setF('name', e.target.value)} className={inputCls} placeholder="Mũ phù thủy" />
             </Field>
 
             {tab === 'species' && (
               <>
                 <Field label="Emoji">
-                  <input value={form.emoji} onChange={e => setF('emoji', e.target.value)} className={`${inputCls} pet-catalog__field--3`} placeholder="🐶" />
+                  <Input variant="plain" eventChange value={form.emoji} onChange={e => setF('emoji', e.target.value)} className={`${inputCls} pet-catalog__field--3`} placeholder="🐶" />
                 </Field>
                 <Field label="Mã hình vẽ" hint="Khớp loại trong src/data/petAssets.js (dog, cat, …)">
-                  <input value={form.shape || ''} onChange={e => setF('shape', e.target.value)} className={`${inputCls} pet-catalog__field--2`} placeholder="dog" />
+                  <Input variant="plain" eventChange value={form.shape || ''} onChange={e => setF('shape', e.target.value)} className={`${inputCls} pet-catalog__field--2`} placeholder="dog" />
                 </Field>
                 <Field label="Có hình SVG?" hint="Bỏ trống = chỉ hiện emoji">
-                  <select value={form.art || ''} onChange={e => setF('art', e.target.value)} className={`${inputCls} pet-catalog__select admin-panel-surface admin-bg-surface`}>
+                  <Select variant="plain" eventChange value={form.art || ''} onChange={e => setF('art', e.target.value)} className={`${inputCls} pet-catalog__select admin-panel-surface admin-bg-surface`}>
                     <option value="">Không (chỉ emoji)</option>
                     <option value="svg">Có (vẽ bằng SVG)</option>
-                  </select>
+                  </Select>
                 </Field>
                 <Field label="Màu mặc định" hint={data?.colors?.map(c => c.id).join(', ')}>
-                  <select value={form.defaultColor || ''} onChange={e => setF('defaultColor', e.target.value)} className={`${inputCls} pet-catalog__select admin-panel-surface admin-bg-surface`}>
+                  <Select variant="plain" eventChange value={form.defaultColor || ''} onChange={e => setF('defaultColor', e.target.value)} className={`${inputCls} pet-catalog__select admin-panel-surface admin-bg-surface`}>
                     <option value="">— Mặc định —</option>
                     {(data?.colors || []).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                  </select>
+                  </Select>
                 </Field>
                 <Field label="Đặc điểm" className="pet-catalog__field--4">
-                  <input value={form.trait || ''} onChange={e => setF('trait', e.target.value)} className={inputCls} placeholder="Nhanh nhẹn · Trung thành" />
+                  <Input variant="plain" eventChange value={form.trait || ''} onChange={e => setF('trait', e.target.value)} className={inputCls} placeholder="Nhanh nhẹn · Trung thành" />
                 </Field>
                 <Field label="Mô tả" className="pet-catalog__field--4">
-                  <textarea value={form.desc || ''} onChange={e => setF('desc', e.target.value)} rows={2} className={`${inputCls} pet-catalog__textarea`} />
+                  <Input type="textarea" variant="plain" eventChange value={form.desc || ''} onChange={e => setF('desc', e.target.value)} rows={2} className={`${inputCls} pet-catalog__textarea`} />
                 </Field>
                 <Field label="Sở thích" hint="ngăn cách bằng dấu phẩy" className="pet-catalog__field--4">
-                  <input value={form.likes || ''} onChange={e => setF('likes', e.target.value)} className={inputCls} placeholder="bone, ball, walk" />
+                  <Input variant="plain" eventChange value={form.likes || ''} onChange={e => setF('likes', e.target.value)} className={inputCls} placeholder="bone, ball, walk" />
                 </Field>
               </>
             )}
@@ -417,14 +417,14 @@ export default function PetCatalogManagement({ showToast }) {
               <>
                 <Field label="Màu thân">
                   <div className="pet-catalog__layout--5 admin-flex-row">
-                    <input type="color" value={form.body} onChange={e => setF('body', e.target.value)} className="pet-catalog__field--5" />
-                    <input value={form.body} onChange={e => setF('body', e.target.value)} className={`${inputCls} pet-catalog__field--2`} />
+                    <Input variant="plain" eventChange type="color" value={form.body} onChange={e => setF('body', e.target.value)} className="pet-catalog__field--5" />
+                    <Input variant="plain" eventChange value={form.body} onChange={e => setF('body', e.target.value)} className={`${inputCls} pet-catalog__field--2`} />
                   </div>
                 </Field>
                 <Field label="Màu nhấn">
                   <div className="pet-catalog__layout--5 admin-flex-row">
-                    <input type="color" value={form.accent} onChange={e => setF('accent', e.target.value)} className="pet-catalog__field--5" />
-                    <input value={form.accent} onChange={e => setF('accent', e.target.value)} className={`${inputCls} pet-catalog__field--2`} />
+                    <Input variant="plain" eventChange type="color" value={form.accent} onChange={e => setF('accent', e.target.value)} className="pet-catalog__field--5" />
+                    <Input variant="plain" eventChange value={form.accent} onChange={e => setF('accent', e.target.value)} className={`${inputCls} pet-catalog__field--2`} />
                   </div>
                 </Field>
               </>
@@ -433,22 +433,22 @@ export default function PetCatalogManagement({ showToast }) {
             {tab === 'outfit' && (
               <>
                 <Field label="Ô trang phục *" hint="Ô này phải khớp OUTFIT_SLOTS ở frontend, nếu không sẽ không hiện">
-                  <select value={form.slot} onChange={e => setF('slot', e.target.value)} className={`${inputCls} pet-catalog__select admin-panel-surface admin-bg-surface`}>
+                  <Select variant="plain" eventChange value={form.slot} onChange={e => setF('slot', e.target.value)} className={`${inputCls} pet-catalog__select admin-panel-surface admin-bg-surface`}>
                     {slotOptions.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-                  </select>
+                  </Select>
                 </Field>
                 <Field label="Cấp mở khoá">
-                  <input type="number" min={1} value={form.minLevel} onChange={e => setF('minLevel', e.target.value)} className={inputCls} />
+                  <Input variant="plain" eventChange type="number" min={1} value={form.minLevel} onChange={e => setF('minLevel', e.target.value)} className={inputCls} />
                 </Field>
                 <Field label="Bảng màu *" hint="ngăn cách bằng dấu phẩy — phải khớp token trong SVG" className="pet-catalog__field--4">
-                  <input value={form.colors} onChange={e => setF('colors', e.target.value)} className={`${inputCls} pet-catalog__field--2`} placeholder="#FACC15, #FFD75E" />
+                  <Input variant="plain" eventChange value={form.colors} onChange={e => setF('colors', e.target.value)} className={`${inputCls} pet-catalog__field--2`} placeholder="#FACC15, #FFD75E" />
                 </Field>
               </>
             )}
 
             {tab !== 'outfit' && (
               <Field label="Cấp mở khoá">
-                <input type="number" min={1} value={form.minLevel} onChange={e => setF('minLevel', e.target.value)} className={inputCls} />
+                <Input variant="plain" eventChange type="number" min={1} value={form.minLevel} onChange={e => setF('minLevel', e.target.value)} className={inputCls} />
               </Field>
             )}
           </div>
@@ -472,10 +472,10 @@ export default function PetCatalogManagement({ showToast }) {
           {formError && <p className="pet-catalog__text--16">{formError}</p>}
 
           <div className="pet-catalog__layout--7 admin-flex-row">
-            <GhostButton onClick={closeModal}>Hủy</GhostButton>
-            <PrimaryButton onClick={handleSave} disabled={saving}>
+            <Button variant="ghost" onClick={closeModal}>Hủy</Button>
+            <Button variant="primary" onClick={handleSave} disabled={saving}>
               <span className="pet-catalog__text--17 admin-flex-row"><Save className="pet-catalog__save" />{saving ? 'Đang lưu...' : editingId ? 'Cập nhật' : 'Thêm mới'}</span>
-            </PrimaryButton>
+            </Button>
           </div>
         </Modal>
       )}

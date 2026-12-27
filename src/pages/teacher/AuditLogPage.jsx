@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Button, Input, Select, ManagementHeader, Loader, EmptyState } from "../../components/ui";
 import { RefreshCw, Search } from 'lucide-react'
 import { apiFetch } from '../../services/api.js'
-import {
-  ManagementHeader, GhostButton, Loader, EmptyState,
-} from '../../components/ui'
 import { formatDateTimeVN } from "../../lib/formatVi.js";
 
 const ACTION_LABELS = {
@@ -91,32 +89,32 @@ export default function AuditLogPage() {
         </span>
         <label className="audit-log__label admin-relative">
           <Search className="audit-log__search admin-muted-text" />
-          <input
+          <Input variant="plain" eventChange
             value={keyword}
             onChange={(e) => resetPage(setKeyword)(e.target.value)}
             placeholder="Tìm đối tượng, nội dung…"
             className={`${inputCls} audit-log__field--2`}
           />
         </label>
-        <input
+        <Input variant="plain" eventChange
           value={actor}
           onChange={(e) => resetPage(setActor)(e.target.value)}
           placeholder="Người thực hiện"
           className={inputCls}
         />
-        <select value={action} onChange={(e) => resetPage(setAction)(e.target.value)} className={inputCls}>
+        <Select variant="plain" eventChange value={action} onChange={(e) => resetPage(setAction)(e.target.value)} className={inputCls}>
           <option value="all">Mọi hành động</option>
           {data.actions.map((a) => (
             <option key={a} value={a}>{ACTION_LABELS[a] || a}</option>
           ))}
-        </select>
-        <select value={result} onChange={(e) => resetPage(setResult)(e.target.value)} className={inputCls}>
+        </Select>
+        <Select variant="plain" eventChange value={result} onChange={(e) => resetPage(setResult)(e.target.value)} className={inputCls}>
           <option value="all">Mọi kết quả</option>
           <option value="success">Thành công</option>
           <option value="fail">Thất bại</option>
-        </select>
+        </Select>
         <span className="audit-log__text">
-          <GhostButton onClick={load}><RefreshCw className="audit-log__refresh-cw" /> Làm mới</GhostButton>
+          <Button variant="ghost" onClick={load}><RefreshCw className="audit-log__refresh-cw" /> Làm mới</Button>
         </span>
       </div>
 
@@ -172,21 +170,21 @@ export default function AuditLogPage() {
 
       {data.totalPages > 1 && (
         <div className="audit-log__layout--2 admin-muted-text admin-flex-row">
-          <button
+          <Button
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page <= 1}
             className="audit-log__button admin-bg-surface"
           >
             ← Trước
-          </button>
+          </Button>
           <span>Trang {page}/{data.totalPages}</span>
-          <button
+          <Button
             onClick={() => setPage((p) => Math.min(data.totalPages, p + 1))}
             disabled={page >= data.totalPages}
             className="audit-log__button admin-bg-surface"
           >
             Sau →
-          </button>
+          </Button>
         </div>
       )}
     </div>

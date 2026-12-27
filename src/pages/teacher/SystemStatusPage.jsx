@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Button, ManagementHeader, Loader, ErrorState } from "../../components/ui";
 import { RefreshCw } from 'lucide-react'
 import { apiFetch } from '../../services/api.js'
-import { ManagementHeader, GhostButton, Loader, ErrorState } from '../../components/ui'
 import { formatDateTimeVN } from "../../lib/formatVi.js";
 import { hasUserPermission } from '../../config/roles.js'
 import SystemMonitoringSection from './SystemMonitoringSection.jsx'
@@ -123,9 +123,9 @@ export default function SystemStatusPage({ user, showToast }) {
         ))}
       </div>
       <div className="system-status__block">
-        <GhostButton onClick={() => load(true)} disabled={loading}>
+        <Button variant="ghost" onClick={() => load(true)} disabled={loading}>
           <RefreshCw className="system-status__refresh-cw" /> {loading ? 'Đang kiểm tra…' : 'Kiểm tra lại ngay'}
-        </GhostButton>
+        </Button>
       </div>
       <SystemMonitoringSection canEdit={canEditMonitoring} showToast={showToast} />
     </div>

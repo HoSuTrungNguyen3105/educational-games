@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import { parentApi } from "../../../services/parentApi.js";
 import { fmtDateTime } from "./fmtDateTime.js";
 
+import { Button } from "../../../components/ui";
 /** Modal chi tiết từng câu bài con đã nộp: câu hỏi, đáp án của con,
  * đáp án đúng, đúng/sai. Nhiều lượt nộp thì chọn lượt để xem. */
 export default function AssignmentDetailModal({ child, assignment, onClose }) {
@@ -43,22 +44,22 @@ export default function AssignmentDetailModal({ child, assignment, onClose }) {
               {sub ? ` · Nộp lúc ${fmtDateTime(sub.submittedAt)} · ${sub.score ?? "—"} điểm · Đúng ${correctCount}/${detail.length} câu` : " · Đáp án đúng chỉ hiện sau khi con nộp"}
             </p>
           </div>
-          <button onClick={onClose} aria-label="Đóng" className="assignment-detail-modal__button admin-bg-surface admin-pill">
+          <Button onClick={onClose} aria-label="Đóng" className="assignment-detail-modal__button admin-bg-surface admin-pill">
             <X className="assignment-detail-modal__x" />
-          </button>
+          </Button>
         </div>
 
         {attempts && attempts.length > 1 && (
           <div className="assignment-detail-modal__layout--3 admin-flex-row">
             {attempts.map((s, i) => (
-              <button
+              <Button
                 key={i}
                 onClick={() => setAttemptIdx(i)}
                 aria-pressed={attemptIdx === i}
                 className={`assignment-detail-modal__button--2 admin-pill ${attemptIdx === i ? "assignment-detail-modal__button--3 admin-white-text admin-bg-surface" : "assignment-detail-modal__button--4 admin-bg-surface"}`}
               >
                 Lượt {attempts.length - i} · {s.submission?.score ?? "—"} điểm
-              </button>
+              </Button>
             ))}
           </div>
         )}

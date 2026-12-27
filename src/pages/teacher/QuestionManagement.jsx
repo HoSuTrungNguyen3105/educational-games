@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Button, Input, Select, GridCard, ManagementHeader, ManagementTable, ConfirmModal, Modal, EmptyState, ErrorState } from "../../components/ui";
 import { FileText, Pencil, Sparkles, Trash2, X } from 'lucide-react'
 import { gameService, questionService } from '../../services/api.js'
 import { rangeAll } from '../../lib/rangePagination.js'
 import { gameLabel } from '../../lib/gameLabel.js'
-import { GridCard, IconButton, ManagementHeader, ManagementTable, ConfirmModal, Modal, PrimaryButton, GhostButton, EmptyState, ErrorState } from '../../components/ui'
 import QuestionImportModal from './QuestionImportModal.jsx'
 import BankQuestionPickerModal from './BankQuestionPickerModal.jsx'
 import AiQuestionGenerateModal from './AiQuestionGenerateModal.jsx'
@@ -174,7 +174,7 @@ export default function QuestionManagement({ showToast, bankDocs = [], bankSubje
   return (
     <div>
       <ManagementHeader subtitle="Quản lý câu hỏi" title="Câu hỏi">
-        {selectedGame && <PrimaryButton onClick={openCreate}>+ Thêm câu hỏi</PrimaryButton>}
+        {selectedGame && <Button variant="primary" onClick={openCreate}>+ Thêm câu hỏi</Button>}
       </ManagementHeader>
 
       {error && !games && (
@@ -183,7 +183,7 @@ export default function QuestionManagement({ showToast, bankDocs = [], bankSubje
 
       <div className="question__panel admin-panel-surface admin-bg-surface note-card">
         <label className="question__label admin-muted-text">Chọn trò chơi</label>
-        <select
+        <Select variant="plain" eventChange
           value={selectedGame || ""}
           onChange={(e) => selectGame(e.target.value)}
           className="question__select admin-bg-surface"
@@ -198,7 +198,7 @@ export default function QuestionManagement({ showToast, bankDocs = [], bankSubje
               <option key={g._id} value={g._id}>{gameLabel(g)} ({n} câu){n === 0 ? " — chưa có câu hỏi" : ""}</option>
             );
           })}
-        </select>
+        </Select>
       </div>
 
       {!selectedGame && games && (
@@ -220,14 +220,14 @@ export default function QuestionManagement({ showToast, bankDocs = [], bankSubje
                 hãy thêm câu hỏi đầu tiên bằng một trong các cách:
               </p>
               <div className="question__management-table--2 admin-flex-row">
-                <GhostButton onClick={() => setBankPickerOpen(true)}>Lấy từ ngân hàng câu hỏi</GhostButton>
+                <Button variant="ghost" onClick={() => setBankPickerOpen(true)}>Lấy từ ngân hàng câu hỏi</Button>
               </div>
             </div>
           ) : "Chưa có câu hỏi nào."}
           extraActions={(
-            <GhostButton onClick={() => setAiOpen(true)} disabled={!questions} title={questions ? 'Sinh câu hỏi trắc nghiệm bằng AI rồi thêm vào game này' : 'Đang tải câu hỏi của game…'}>
+            <Button variant="ghost" onClick={() => setAiOpen(true)} disabled={!questions} title={questions ? 'Sinh câu hỏi trắc nghiệm bằng AI rồi thêm vào game này' : 'Đang tải câu hỏi của game…'}>
               <Sparkles className="question__management-table--3" /> Tạo câu hỏi bằng AI
-            </GhostButton>
+            </Button>
           )}
           onImport={() => setImportOpen(true)}
           onRemoveAll={questions && questions.length > 0 ? confirmRemoveAll : null}
@@ -254,8 +254,8 @@ export default function QuestionManagement({ showToast, bankDocs = [], bankSubje
               <td className="question__management-table--7">{q.points}</td>
               <td className="question__management-table--8">
                 <div className="question__management-table--9 admin-flex-row">
-                  <IconButton title="Chỉnh sửa" onClick={() => openEdit(q, idx)}><Pencil /></IconButton>
-                  <IconButton title="Xóa" tone="danger" onClick={() => confirmRemove(q, idx)}><Trash2 /></IconButton>
+                  <Button variant="icon" title="Chỉnh sửa" onClick={() => openEdit(q, idx)}><Pencil /></Button>
+                  <Button variant="icon" title="Xóa" tone="danger" onClick={() => confirmRemove(q, idx)}><Trash2 /></Button>
                 </div>
               </td>
             </tr>
@@ -270,7 +270,7 @@ export default function QuestionManagement({ showToast, bankDocs = [], bankSubje
 
             <div>
               <label className="question__label admin-muted-text">Nội dung câu hỏi *</label>
-              <textarea
+              <Input type="textarea" variant="plain" eventChange
                 value={form.content}
                 onChange={(e) => { setForm(f => ({ ...f, content: e.target.value })); setError(null); }}
                 className="question__textarea admin-bg-surface"
@@ -283,7 +283,7 @@ export default function QuestionManagement({ showToast, bankDocs = [], bankSubje
               <label className="question__label admin-muted-text">Đáp án ({form.options.length})</label>
               {form.options.map((opt, i) => (
                 <div key={opt.id} className="question__layout admin-flex-row">
-                  <input
+                  <Input variant="plain" eventChange
                     type="radio"
                     name="correctAnswer"
                     checked={form.correctAnswer === opt.id}
@@ -291,24 +291,24 @@ export default function QuestionManagement({ showToast, bankDocs = [], bankSubje
                     className="question__field"
                     title="Đánh dấu là đáp án đúng"
                   />
-                  <input
+                  <Input variant="plain" eventChange
                     value={opt.content}
                     onChange={(e) => updateOption(i, "content", e.target.value)}
                     className="question__field--2 admin-flex-grow admin-bg-surface"
                     placeholder={`Đáp án ${i + 1}`}
                   />
                   {form.options.length > 2 && (
-                    <IconButton title="Xóa đáp án" tone="danger" onClick={() => removeOption(i)}><X /></IconButton>
+                    <Button variant="icon" title="Xóa đáp án" tone="danger" onClick={() => removeOption(i)}><X /></Button>
                   )}
                 </div>
               ))}
-              <button onClick={addOption} className="question__button">+ Thêm đáp án</button>
+              <Button onClick={addOption} className="question__button">+ Thêm đáp án</Button>
             </div>
 
             <div className="question__grid">
               <div>
                 <label className="question__label admin-muted-text">Thời gian (giây)</label>
-                <input type="number" min={5} max={120}
+                <Input variant="plain" eventChange type="number" min={5} max={120}
                   value={form.timeLimit}
                   onChange={(e) => { setForm(f => ({ ...f, timeLimit: e.target.value })); setError(null); }}
                   className="question__field--3 admin-bg-surface"
@@ -316,7 +316,7 @@ export default function QuestionManagement({ showToast, bankDocs = [], bankSubje
               </div>
               <div>
                 <label className="question__label admin-muted-text">Điểm</label>
-                <input type="number" min={10} max={500} step={10}
+                <Input variant="plain" eventChange type="number" min={10} max={500} step={10}
                   value={form.points}
                   onChange={(e) => { setForm(f => ({ ...f, points: e.target.value })); setError(null); }}
                   className="question__field--3 admin-bg-surface"
@@ -327,10 +327,10 @@ export default function QuestionManagement({ showToast, bankDocs = [], bankSubje
             {error && <p className="question__text">{error}</p>}
 
             <div className="question__layout--2 admin-flex-row">
-              <GhostButton onClick={closeModal}>Hủy</GhostButton>
-              <PrimaryButton onClick={submit} disabled={saving}>
+              <Button variant="ghost" onClick={closeModal}>Hủy</Button>
+              <Button variant="primary" onClick={submit} disabled={saving}>
                 {saving ? "Đang lưu..." : editingIdx !== null ? "Cập nhật" : "Thêm mới"}
-              </PrimaryButton>
+              </Button>
             </div>
           </div>
         </Modal>

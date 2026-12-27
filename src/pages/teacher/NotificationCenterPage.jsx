@@ -5,7 +5,7 @@ import { useUserSearch, ROLE_LABELS } from "../../hooks/useUserSearch.js";
 import { classService } from "../../services/api.js";
 import { adminNotifyApi } from "../../services/adminNotifyApi.js";
 import { useUserAuthStore } from "../../stores/userAuth.store.js";
-import { Loader, EmptyState, ErrorState, ConfirmModal } from "../../components/ui";
+import { Loader, EmptyState, ErrorState, ConfirmModal, Button, Input, Select } from "../../components/ui";
 import { formatDateTimeVN } from "../../lib/formatVi.js";
 
 // Trung tâm gửi thông báo (Nguyên giao 2026-12-11): admin/giáo viên gửi
@@ -307,12 +307,12 @@ export default function NotificationCenterPage({ showToast, embedded = false }) 
                 const Icon = a.icon;
                 const active = form.audience === a.id;
                 return (
-                  <button key={a.id} type="button" title={a.label} aria-pressed={active}
+                  <Button key={a.id} type="button" title={a.label} aria-pressed={active}
                     onClick={() => setForm({ ...form, audience: a.id })}
                     className={`notification-center__button admin-flex-row ${active ? "notification-center__button--2 admin-white-text admin-bg-surface admin-accent-surface" : "notification-center__button--3"}`}>
                     <Icon className="notification-center__icon" />
                     {a.short}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -326,10 +326,10 @@ export default function NotificationCenterPage({ showToast, embedded = false }) 
           {audience?.needsClass && (
             <div>
               <label className={labelCls}>Lớp</label>
-              <select value={form.classId} onChange={setField("classId")} className={inputCls}>
+              <Select variant="plain" eventChange value={form.classId} onChange={setField("classId")} className={inputCls}>
                 {classes.length === 0 && <option value="">Chưa có lớp nào</option>}
                 {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
+              </Select>
             </div>
           )}
 
@@ -338,7 +338,7 @@ export default function NotificationCenterPage({ showToast, embedded = false }) 
               <label className={labelCls}>Người nhận</label>
               <div className="notification-center__block--4 admin-relative">
                 <Search className="notification-center__search" />
-                <input value={userSearch.query} onChange={(e) => userSearch.onQueryChange(e.target.value)}
+                <Input variant="plain" eventChange value={userSearch.query} onChange={(e) => userSearch.onQueryChange(e.target.value)}
                   placeholder="Nhập tên hoặc tên đăng nhập…" className={`${inputCls} notification-center__field--2`} />
               </div>
               {recipients.length > 0 && (
@@ -346,9 +346,9 @@ export default function NotificationCenterPage({ showToast, embedded = false }) 
                   {recipients.map((u) => (
                     <span key={u.id} className="notification-center__badge--2 admin-bg-surface admin-accent-surface admin-pill">
                       {u.name || u.username} ({ROLE_LABELS[u.role] || u.role})
-                      <button type="button" aria-label={`Bỏ ${u.name || u.username}`} onClick={() => setRecipients(recipients.filter((x) => x.id !== u.id))}>
+                      <Button type="button" aria-label={`Bỏ ${u.name || u.username}`} onClick={() => setRecipients(recipients.filter((x) => x.id !== u.id))}>
                         <X className="notification-center__x" />
-                      </button>
+                      </Button>
                     </span>
                   ))}
                 </div>
@@ -362,13 +362,13 @@ export default function NotificationCenterPage({ showToast, embedded = false }) 
                   {userSearch.results.map((u) => {
                     const picked = recipients.some((x) => x.id === u.id);
                     return (
-                      <button key={u.id} type="button" disabled={picked}
+                      <Button key={u.id} type="button" disabled={picked}
                         onClick={() => { setRecipients([...recipients, u]); userSearch.reset(); }}
                         className="notification-center__button--4 admin-flex-row">
                         <span className="notification-center__text--6">{u.name || u.username}</span>
                         <span className="notification-center__text--7">@{u.username}, {ROLE_LABELS[u.role] || u.role}</span>
                         <span className="notification-center__text--8">{picked ? "Đã chọn" : "Chọn"}</span>
-                      </button>
+                      </Button>
                     );
                   })}
                 </div>
@@ -384,30 +384,30 @@ export default function NotificationCenterPage({ showToast, embedded = false }) 
               <label className={labelCls}>Tiêu đề</label>
               <span className="notification-center__text--10">{form.title.length}/120</span>
             </div>
-            <input value={form.title} onChange={setField("title")} placeholder="Ví dụ: 📢 Thông báo nghỉ học ngày mai" maxLength={120} className={inputCls} required />
+            <Input variant="plain" eventChange value={form.title} onChange={setField("title")} placeholder="Ví dụ: 📢 Thông báo nghỉ học ngày mai" maxLength={120} className={inputCls} required />
           </div>
           <div>
             <div className="notification-center__layout--4 admin-flex-row">
               <label className={labelCls}>Nội dung</label>
               <span className="notification-center__text--10">{form.message.length}/1000</span>
             </div>
-            <textarea value={form.message} onChange={setField("message")} placeholder="Nội dung thông báo gửi tới người nhận..." rows={5} maxLength={1000} className={`${inputCls} notification-center__textarea`} required />
+            <Input type="textarea" variant="plain" eventChange value={form.message} onChange={setField("message")} placeholder="Nội dung thông báo gửi tới người nhận..." rows={5} maxLength={1000} className={`${inputCls} notification-center__textarea`} required />
           </div>
           <div>
             <label className={labelCls}>Link khi bấm vào thông báo (không bắt buộc)</label>
-            <input value={form.link} onChange={setField("link")} placeholder="Ví dụ: #/parent/assignments" className={inputCls} />
+            <Input variant="plain" eventChange value={form.link} onChange={setField("link")} placeholder="Ví dụ: #/parent/assignments" className={inputCls} />
           </div>
           <div className="notification-center__grid--3">
             <div>
               <label className={labelCls}>Hẹn giờ gửi (để trống = gửi ngay)</label>
-              <input type="datetime-local" value={form.scheduleAt} onChange={setField("scheduleAt")} className={inputCls} />
+              <Input variant="plain" eventChange type="datetime-local" value={form.scheduleAt} onChange={setField("scheduleAt")} className={inputCls} />
             </div>
             <div>
               <label className={labelCls}>Lặp lại</label>
-              <select value={form.repeat} onChange={setField("repeat")} disabled={!form.scheduleAt} className={inputCls}>
+              <Select variant="plain" eventChange value={form.repeat} onChange={setField("repeat")} disabled={!form.scheduleAt} className={inputCls}>
                 <option value="none">Không lặp</option>
                 <option value="weekly">Hằng tuần (cùng giờ, cùng thứ)</option>
-              </select>
+              </Select>
             </div>
           </div>
         </div>
@@ -449,23 +449,23 @@ export default function NotificationCenterPage({ showToast, embedded = false }) 
             )}
           </div>
           {formError && <p role="alert" className="notification-center__badge--3 admin-border-danger admin-bg-surface admin-accent-surface">{formError}</p>}
-          <button type="submit"
+          <Button type="submit"
             disabled={busy || (audience?.needsClass && !form.classId) || (audience?.needsUser && recipients.length === 0)}
             className="notification-center__button--5 admin-white-text admin-bg-surface admin-accent-surface">
             {form.scheduleAt ? <CalendarClock className="notification-center__calendar-clock" /> : <Send className="notification-center__send" />}
             {busy ? "Đang xử lý..." : form.scheduleAt ? "Hẹn giờ gửi" : "Gửi thông báo"}
-          </button>
+          </Button>
           <div className="notification-center__grid--4">
-            <button type="button" disabled={!!savingDraft || (!form.title.trim() && !form.message.trim())}
+            <Button type="button" disabled={!!savingDraft || (!form.title.trim() && !form.message.trim())}
               onClick={() => saveDraft("draft")}
               className="notification-center__button--6 admin-bg-surface">
               <Save className="notification-center__save" /> {savingDraft === "draft" ? "Đang lưu..." : "Lưu nháp"}
-            </button>
-            <button type="button" disabled={!!savingDraft || (!form.title.trim() && !form.message.trim())}
+            </Button>
+            <Button type="button" disabled={!!savingDraft || (!form.title.trim() && !form.message.trim())}
               onClick={() => saveDraft("template")}
               className="notification-center__button--6 admin-bg-surface">
               <Bookmark className="notification-center__bookmark" /> {savingDraft === "template" ? "Đang lưu..." : "Lưu làm mẫu"}
-            </button>
+            </Button>
           </div>
         </aside>
       </form>
@@ -473,22 +473,22 @@ export default function NotificationCenterPage({ showToast, embedded = false }) 
       <section className={panelCls}>
         <div className="notification-center__layout--5 admin-flex-row">
           {[["history", "Đã gửi", History, history.length], ["scheduled", "Đang hẹn giờ", CalendarClock, scheduled.length], ["drafts", "Nháp", FilePenLine, draftItems.length], ["templates", "Mẫu", Bookmark, templateItems.length]].map(([id, label, Icon, count]) => (
-            <button key={id} type="button" onClick={() => setTab(id)} aria-pressed={tab === id}
+            <Button key={id} type="button" onClick={() => setTab(id)} aria-pressed={tab === id}
               className={`notification-center__button--7 admin-flex-row ${tab === id ? "notification-center__button--8" : "notification-center__button--9"}`}>
               <Icon className="notification-center__icon--2" /> {label}
               <span className="notification-center__badge--4 admin-bg-surface">{count}</span>
-            </button>
+            </Button>
           ))}
           {tab === "history" && history.length > 0 && (
             <div className="notification-center__layout--6 admin-flex-row">
               <label className="notification-center__label--2">
-                <input type="checkbox" checked={allSelected} onChange={toggleSelectAll} className="notification-center__field--3" />
+                <Input variant="plain" eventChange type="checkbox" checked={allSelected} onChange={toggleSelectAll} className="notification-center__field--3" />
                 Chọn tất cả
               </label>
-              <button type="button" disabled={selectedIds.size === 0 || deleting} onClick={() => askDeleteBroadcasts([...selectedIds])}
+              <Button type="button" disabled={selectedIds.size === 0 || deleting} onClick={() => askDeleteBroadcasts([...selectedIds])}
                 className="notification-center__button--10 admin-bg-surface admin-accent-surface">
                 <Trash2 className="notification-center__trash2" /> {deleting ? "Đang xoá..." : `Xoá đã chọn (${selectedIds.size})`}
-              </button>
+              </Button>
             </div>
           )}
         </div>
@@ -501,7 +501,7 @@ export default function NotificationCenterPage({ showToast, embedded = false }) 
             const Icon = AUDIENCE_BY_ID[h.audience]?.icon || Megaphone;
             return (
               <div key={h.id} className="notification-center__layout--7 admin-flex-row">
-                <input type="checkbox" aria-label={`Chọn thông báo ${h.title}`} checked={selectedIds.has(h.id)} onChange={() => toggleSelected(h.id)} className="notification-center__field--4" />
+                <Input variant="plain" eventChange type="checkbox" aria-label={`Chọn thông báo ${h.title}`} checked={selectedIds.has(h.id)} onChange={() => toggleSelected(h.id)} className="notification-center__field--4" />
                 <div className="notification-center__layout--8 admin-flex-row admin-bg-surface admin-accent-surface"><Icon className="notification-center__icon--2" /></div>
                 <div className="notification-center__block--6 admin-flex-grow admin-min-width-zero">
                   <p className="notification-center__text--19">{h.title}</p>
@@ -517,10 +517,10 @@ export default function NotificationCenterPage({ showToast, embedded = false }) 
                     {h.fromName && <span>Người gửi: {h.fromName}</span>}
                   </div>
                 </div>
-                <button type="button" aria-label={`Xoá thông báo ${h.title}`} disabled={deleting} onClick={() => askDeleteBroadcasts([h.id])}
+                <Button type="button" aria-label={`Xoá thông báo ${h.title}`} disabled={deleting} onClick={() => askDeleteBroadcasts([h.id])}
                   className="notification-center__button--11">
                   <Trash2 className="notification-center__trash2--2" />
-                </button>
+                </Button>
               </div>
             );
           })}
@@ -543,9 +543,9 @@ export default function NotificationCenterPage({ showToast, embedded = false }) 
                   {item.repeat === "weekly" && <span>Lặp hằng tuần</span>}
                 </div>
               </div>
-              <button type="button" onClick={() => cancelScheduled(item)} className="notification-center__button--12 admin-bg-surface admin-accent-surface">
+              <Button type="button" onClick={() => cancelScheduled(item)} className="notification-center__button--12 admin-bg-surface admin-accent-surface">
                 Huỷ lịch
-              </button>
+              </Button>
             </div>
           ))}
 
@@ -571,14 +571,14 @@ export default function NotificationCenterPage({ showToast, embedded = false }) 
                 </div>
               </div>
               <div className="notification-center__layout--12 admin-flex-row">
-                <button type="button" onClick={() => applyDraft(item)}
+                <Button type="button" onClick={() => applyDraft(item)}
                   className="notification-center__button--13 admin-bg-surface admin-accent-surface">
                   <Eye className="notification-center__eye" /> Dùng
-                </button>
-                <button type="button" onClick={() => removeDraft(item)} aria-label="Xoá nháp/mẫu"
+                </Button>
+                <Button type="button" onClick={() => removeDraft(item)} aria-label="Xoá nháp/mẫu"
                   className="notification-center__button--14">
                   <Trash2 className="notification-center__trash2--2" />
-                </button>
+                </Button>
               </div>
             </div>
           ))}

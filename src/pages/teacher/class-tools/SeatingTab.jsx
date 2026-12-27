@@ -2,10 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Armchair, ArrowLeftRight, FastForward, FlipHorizontal2, Lock, Pin, Printer, Shuffle, Undo2,
 } from "lucide-react";
-import { Checkbox, Input, Select } from "../../../components/ui";
+import { Checkbox, Input, Select, Button } from "../../../components/ui";
 import { useClassSeating, SWAP_SECONDS_OPTIONS } from "../../../hooks/useClassSeating.js";
 import { GROUP_COLORS, groupColor } from "./shared.js";
-import { ClassPicker, StudentName } from "./shared.jsx";
+import { ClassPicker, OrganizationSyncStatus, StudentName } from "./shared.jsx";
+import { useClassOrganizationSync } from "../../../hooks/useClassOrganizationSync.js";
 import { shortNameOf } from "./shared.js";
 import { shuffleWith } from "./groupUtils.js";
 import { assignSeatsRandomly, buildSeatIds, deskNumber, seatId, totalSeats } from "./seatingUtils.js";
@@ -46,6 +47,7 @@ export default function SeatingTab({ roster, showToast }) {
   const { activeClass } = roster;
   const students = useMemo(() => activeClass?.students ?? [], [activeClass]);
   const seatingApi = useClassSeating(roster);
+  const orgSync = useClassOrganizationSync(roster);
   const { config, seats, locked, pinned } = seatingApi;
 
   const [mode, setMode] = useState("swap");
@@ -228,7 +230,7 @@ export default function SeatingTab({ roster, showToast }) {
     const isPinned = occupant ? pinned[occupant.id] === sid : false;
     const isFirst = firstSeat === sid;
     return (
-      <button
+      <Button
         key={sid}
         type="button"
         onClick={() => handleSeatClick(sid)}
@@ -253,7 +255,7 @@ export default function SeatingTab({ roster, showToast }) {
         {isPinned && !isLocked && (
           <Pin className="class-tools-seating-tab__pin" />
         )}
-      </button>
+      </Button>
     );
   };
 
@@ -269,7 +271,8 @@ export default function SeatingTab({ roster, showToast }) {
       <div className="class-tools-seating-tab__layout admin-flex-row admin-min-width-zero">
         <section className="class-tools-seating-tab__section admin-flat-shadow admin-flex-row admin-bg-surface">
           <h3 className="class-tools-seating-tab__subsection-title">Thông tin lớp</h3>
-          <ClassPicker roster={roster} />
+          <ClassPicker roster={roster} apiOnly />
+          <OrganizationSyncStatus sync={orgSync} />
           <Input
             label="GVCN / Giáo viên"
             placeholder="Ví dụ: Cô Trần Thị B…"
@@ -327,10 +330,10 @@ export default function SeatingTab({ roster, showToast }) {
           <p className="class-tools-seating-tab__text--5 admin-muted-text">
             Tổng chỗ ngồi khả dụng: <b className="class-tools-seating-tab__text--7">{draftTotal}</b>
           </p>
-          <button type="button" onClick={handleApplyGrid}
+          <Button type="button" onClick={handleApplyGrid}
             className="class-tools-seating-tab__button--6 admin-white-text admin-bg-surface admin-accent-surface">
             Áp dụng cấu hình
-          </button>
+          </Button>
           <p className="class-tools-seating-tab__text--8 admin-muted-text">
             Khi áp dụng, học sinh ở chỗ còn tồn tại được giữ nguyên; chỗ biến mất thì bạn đó về danh sách chưa xếp.
           </p>
@@ -386,7 +389,7 @@ export default function SeatingTab({ roster, showToast }) {
           ) : (
             <div className="class-tools-seating-tab__layout--3 admin-flex-row">
               {unseatedStudents.map((s) => (
-                <button
+                <Button
                   key={s.id}
                   type="button"
                   onClick={() => {
@@ -400,7 +403,7 @@ export default function SeatingTab({ roster, showToast }) {
                   }`}
                 >
                   <StudentName student={s} />
-                </button>
+                </Button>
               ))}
             </div>
           )}
@@ -424,20 +427,20 @@ export default function SeatingTab({ roster, showToast }) {
             {config.note && <p className="class-tools-seating-tab__text--12 admin-muted-text">{config.note}</p>}
           </div>
           <div className="class-tools-seating-tab__layout--5 admin-flex-row">
-            <button type="button" onClick={seatingApi.undo} disabled={!seatingApi.canUndo || animating}
+            <Button type="button" onClick={seatingApi.undo} disabled={!seatingApi.canUndo || animating}
               className="class-tools-seating-tab__button--10 admin-bg-surface">
               <Undo2 className="class-tools-seating-tab__undo2" /> Hoàn tác
-            </button>
-            <button type="button" onClick={() => setFlipped((f) => !f)}
+            </Button>
+            <Button type="button" onClick={() => setFlipped((f) => !f)}
               className={`class-tools-seating-tab__button--11 ${
                 flipped ? "class-tools-seating-tab__button--12 admin-ink-surface admin-bg-surface admin-accent-surface" : "class-tools-seating-tab__button--13 admin-bg-surface"
               }`}>
               <FlipHorizontal2 className="class-tools-seating-tab__flip-horizontal2" /> Đảo góc nhìn
-            </button>
-            <button type="button" onClick={handlePrint} disabled={animating}
+            </Button>
+            <Button type="button" onClick={handlePrint} disabled={animating}
               className="class-tools-seating-tab__button--14 admin-white-text admin-bg-surface admin-accent-surface">
               <Printer className="class-tools-seating-tab__printer" /> Xuất / In
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -448,24 +451,24 @@ export default function SeatingTab({ roster, showToast }) {
               { key: "lock", label: "Khoá chỗ", icon: Lock },
               { key: "pin", label: "Ghim chỗ", icon: Pin },
             ].map(({ key, label, icon: Icon }) => (
-              <button key={key} type="button" onClick={() => changeMode(key)}
+              <Button key={key} type="button" onClick={() => changeMode(key)}
                 className={`class-tools-seating-tab__button--15 ${
                   mode === key ? "class-tools-seating-tab__button--16 admin-flat-shadow admin-bg-surface" : "class-tools-seating-tab__button--17 admin-muted-text"
                 }`}>
                 <Icon className="class-tools-seating-tab__icon" /> {label}
-              </button>
+              </Button>
             ))}
           </div>
           {animating ? (
-            <button type="button" onClick={finishShuffle}
+            <Button type="button" onClick={finishShuffle}
               className="class-tools-seating-tab__button--18 admin-white-text admin-bg-surface admin-accent-surface">
               <FastForward className="class-tools-seating-tab__fast-forward" /> Xem kết quả ngay
-            </button>
+            </Button>
           ) : (
-            <button type="button" onClick={startShuffle} disabled={students.length === 0}
+            <Button type="button" onClick={startShuffle} disabled={students.length === 0}
               className="class-tools-seating-tab__button--19 admin-white-text admin-bg-surface admin-accent-surface">
               <Shuffle className="class-tools-seating-tab__shuffle" /> Bắt đầu xếp ngẫu nhiên
-            </button>
+            </Button>
           )}
         </div>
 

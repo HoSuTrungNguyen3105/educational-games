@@ -8,7 +8,7 @@ import {
 import { parentApi } from "../../services/parentApi.js";
 import { thumbnailForGame } from "../../lib/gameThumbnail.js";
 import { EnterCodeModal } from "../../components/EnterCodeModal.jsx";
-import { Loader, EmptyState, ErrorState, PrimaryButton, ConfirmModal, Modal } from "../../components/ui";
+import { Loader, EmptyState, ErrorState, ConfirmModal, Modal, Button, Input } from "../../components/ui";
 import { useConfirm } from "../../hooks/useConfirm.js";
 import { navigate } from "../../lib/router.js";
 import { childClassLabel } from "./parent/childClassLabel.js";
@@ -136,13 +136,13 @@ function ParentRegister({ onLogin, showToast }) {
 
   return (
     <div className="parent__block--8">
-      <button
+      <Button
         type="button"
         onClick={() => navigate("/")}
         className="parent__button--9 admin-flat-shadow admin-bg-surface admin-pill"
       >
         <ArrowLeft className="parent__arrow-left" /> Quay về trang chủ học sinh
-      </button>
+      </Button>
       <div className="parent__grid--4">
         <div className="parent__panel--3 admin-relative admin-white-text admin-bg-surface">
           <div className="parent__panel--4 admin-bg-surface admin-pill" />
@@ -174,7 +174,7 @@ function ParentRegister({ onLogin, showToast }) {
               { key: "login", label: "Đăng nhập" },
               { key: "register", label: "Đăng ký" },
             ].map(({ key, label }) => (
-              <button
+              <Button
                 key={key}
                 type="button"
                 role="tab"
@@ -183,39 +183,39 @@ function ParentRegister({ onLogin, showToast }) {
                 className={`parent__button--10 ${tab === key ? "parent__button--11 admin-flat-shadow admin-bg-surface" : "parent__button--12"}`}
               >
                 {label}
-              </button>
+              </Button>
             ))}
           </div>
           {tab === "login" ? (
             <form onSubmit={submitLogin} className="parent__form--2">
               <h2 className="parent__section-title--4">Đăng nhập phụ huynh</h2>
-              <input value={form.username} onChange={set("username")} placeholder="Tên đăng nhập" className={inputCls} required autoComplete="username" />
-              <input value={form.password} onChange={set("password")} placeholder="Mật khẩu" type="password" className={inputCls} required autoComplete="current-password" />
+              <Input variant="plain" eventChange value={form.username} onChange={set("username")} placeholder="Tên đăng nhập" className={inputCls} required autoComplete="username" />
+              <Input variant="plain" eventChange value={form.password} onChange={set("password")} placeholder="Mật khẩu" type="password" className={inputCls} required autoComplete="current-password" />
               {error && <p className="parent__badge--5 admin-border-danger admin-bg-surface admin-accent-surface">{error}</p>}
-              <button type="submit" disabled={busy} className={`${btnPrimary} parent__button--13`}>
+              <Button type="submit" disabled={busy} className={`${btnPrimary} parent__button--13`}>
                 {busy ? "Đang đăng nhập..." : "Đăng nhập"}
-              </button>
+              </Button>
               <div className="parent__text--31"><ForgotPasswordLink identifier={form.username} /></div>
               <p className="parent__text--32">
                 Chưa có tài khoản?{" "}
-                <button type="button" onClick={() => { setTab("register"); setError(""); }} className="parent__button--14">Đăng ký ngay</button>
+                <Button type="button" onClick={() => { setTab("register"); setError(""); }} className="parent__button--14">Đăng ký ngay</Button>
               </p>
             </form>
           ) : (
             <form onSubmit={submit} className="parent__form--2">
               <h2 className="parent__section-title--4">Đăng ký tài khoản phụ huynh</h2>
-              <input value={form.name} onChange={set("name")} placeholder="Họ tên phụ huynh" className={inputCls} required />
-              <input value={form.phone} onChange={set("phone")} placeholder="Số điện thoại / Zalo (không bắt buộc)" type="tel" className={inputCls} autoComplete="tel" />
-              <input value={form.username} onChange={set("username")} placeholder={`Tên đăng nhập (${USERNAME_HINT})`} className={inputCls} required autoComplete="username" autoCapitalize="none" spellCheck={false} />
-              <input value={form.password} onChange={set("password")} placeholder="Mật khẩu (ít nhất 10 ký tự, gồm chữ và số)" type="password" className={inputCls} required autoComplete="new-password" />
-              <input value={form.linkCode} onChange={set("linkCode")} placeholder="Mã liên kết của con (6 số, không bắt buộc)" inputMode="numeric" maxLength={6} className={inputCls} />
+              <Input variant="plain" eventChange value={form.name} onChange={set("name")} placeholder="Họ tên phụ huynh" className={inputCls} required />
+              <Input variant="plain" eventChange value={form.phone} onChange={set("phone")} placeholder="Số điện thoại / Zalo (không bắt buộc)" type="tel" className={inputCls} autoComplete="tel" />
+              <Input variant="plain" eventChange value={form.username} onChange={set("username")} placeholder={`Tên đăng nhập (${USERNAME_HINT})`} className={inputCls} required autoComplete="username" autoCapitalize="none" spellCheck={false} />
+              <Input variant="plain" eventChange value={form.password} onChange={set("password")} placeholder="Mật khẩu (ít nhất 10 ký tự, gồm chữ và số)" type="password" className={inputCls} required autoComplete="new-password" />
+              <Input variant="plain" eventChange value={form.linkCode} onChange={set("linkCode")} placeholder="Mã liên kết của con (6 số, không bắt buộc)" inputMode="numeric" maxLength={6} className={inputCls} />
               {error && <p className="parent__badge--5 admin-border-danger admin-bg-surface admin-accent-surface">{error}</p>}
-              <button type="submit" disabled={busy} className={`${btnPrimary} parent__button--13`}>
+              <Button type="submit" disabled={busy} className={`${btnPrimary} parent__button--13`}>
                 {busy ? "Đang đăng ký..." : "Đăng ký tài khoản phụ huynh"}
-              </button>
+              </Button>
               <p className="parent__text--32">
                 Đã có tài khoản?{" "}
-                <button type="button" onClick={() => { setTab("login"); setError(""); }} className="parent__button--14">Đăng nhập</button>
+                <Button type="button" onClick={() => { setTab("login"); setError(""); }} className="parent__button--14">Đăng nhập</Button>
               </p>
             </form>
           )}
@@ -281,9 +281,9 @@ export function ChildReport({ report, onBack, showToast }) {
 
   return (
     <div>
-      <button onClick={onBack} className="parent__button--15 admin-flex-row">
+      <Button onClick={onBack} className="parent__button--15 admin-flex-row">
         <ArrowLeft className="parent__arrow-left" /> Danh sách con
-      </button>
+      </Button>
 
       <div className={`${cardCls} parent__layout--11 admin-flex-row`}>
         <div className="parent__layout--12 admin-flex-row admin-bg-surface admin-pill">
@@ -295,9 +295,9 @@ export function ChildReport({ report, onBack, showToast }) {
             @{s.username}{childClassLabel(s) ? ` · ${childClassLabel(s)}` : ""} · Cấp {s.level}
           </p>
         </div>
-        <button onClick={openReset} className={btnGhostSm}>
+        <Button onClick={openReset} className={btnGhostSm}>
           <KeyRound className="parent__key-round" /> Đặt lại mật khẩu cho con
-        </button>
+        </Button>
       </div>
 
       {pwOpen && (
@@ -307,7 +307,7 @@ export function ChildReport({ report, onBack, showToast }) {
             Đặt mật khẩu mới cho {s.name} (@{s.username}). Con sẽ phải đăng nhập lại bằng mật khẩu mới trên mọi thiết bị.
           </p>
           <form onSubmit={submitReset} className="parent__form--2">
-            <input
+            <Input variant="plain" eventChange
               type="password"
               value={pw}
               onChange={(e) => setPw(e.target.value)}
@@ -316,7 +316,7 @@ export function ChildReport({ report, onBack, showToast }) {
               autoComplete="new-password"
               autoFocus
             />
-            <input
+            <Input variant="plain" eventChange
               type="password"
               value={pw2}
               onChange={(e) => setPw2(e.target.value)}
@@ -326,12 +326,12 @@ export function ChildReport({ report, onBack, showToast }) {
             />
             {pwError && <p className="parent__badge--5 admin-border-danger admin-bg-surface admin-accent-surface">{pwError}</p>}
             <div className="parent__layout--13 admin-flex-row">
-              <button type="button" onClick={() => setPwOpen(false)} disabled={pwBusy} className={`${btnGhostSm} parent__button--16 admin-flex-grow`}>
+              <Button type="button" onClick={() => setPwOpen(false)} disabled={pwBusy} className={`${btnGhostSm} parent__button--16 admin-flex-grow`}>
                 Huỷ
-              </button>
-              <button type="submit" disabled={pwBusy} className={`${btnPrimary} parent__button--17 admin-flex-grow`}>
+              </Button>
+              <Button type="submit" disabled={pwBusy} className={`${btnPrimary} parent__button--17 admin-flex-grow`}>
                 {pwBusy ? "Đang đặt lại..." : "Đặt lại mật khẩu"}
-              </button>
+              </Button>
             </div>
           </form>
         </Modal>
@@ -375,7 +375,7 @@ export function ChildReport({ report, onBack, showToast }) {
       {blockedError && (
         <div className="parent__layout--15 admin-border-danger admin-flex-row admin-bg-surface admin-accent-surface">
           <span>{blockedError}</span>
-          <button type="button" onClick={loadBlocked} className="parent__button--18">Thử lại</button>
+          <Button type="button" onClick={loadBlocked} className="parent__button--18">Thử lại</Button>
         </div>
       )}
       {blocked && blocked.length === 0 && (
@@ -535,7 +535,7 @@ export function OfflineGamesBrowser({ user }) {
                 <p className="parent__text--46">
                   {g.tag || "Thư giãn"}{g.id === "fieldrunner" ? " · 💰 Dùng xu tài khoản" : ""}
                 </p>
-                <button
+                <Button
                   type="button"
                   disabled={!canPlay}
                   onClick={() => navigate(`/offline/${g.id}`)}
@@ -546,7 +546,7 @@ export function OfflineGamesBrowser({ user }) {
                   ) : (
                     <><Lock className="parent__lock--2" /> Đang khoá</>
                   )}
-                </button>
+                </Button>
               </div>
             </div>
           );
@@ -558,9 +558,9 @@ export function OfflineGamesBrowser({ user }) {
         <p className="parent__text--47 admin-flex-grow">
           <b>Game học tập</b> không mở tự do cho phụ huynh — khi bé muốn chơi cùng, bé sẽ đưa <b>mã game</b>, bố/mẹ nhập mã tại đây để vào chơi chung.
         </p>
-        <button type="button" onClick={() => setCodeOpen(true)} className={btnPrimary}>
+        <Button type="button" onClick={() => setCodeOpen(true)} className={btnPrimary}>
           <Ticket className="parent__ticket" /> Nhập mã game từ bé
-        </button>
+        </Button>
       </div>
       <EnterCodeModal open={codeOpen} onClose={() => setCodeOpen(false)} onFound={handleInviteFound} onInviteFound={handleInviteRoomFound} />
     </div>
@@ -727,13 +727,13 @@ export function ParentHome({ user, showToast, onLogout, embedded = false }) {
               <p className="parent__text--49">{children.length}</p>
               <p className="parent__text--50">Con đã liên kết</p>
             </div>
-            <button
+            <Button
               type="button"
               onClick={onLogout}
               className="parent__button--20 admin-bg-surface admin-pill"
             >
               <LogOut className="parent__log-out" /> Đăng xuất
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -749,16 +749,16 @@ export function ParentHome({ user, showToast, onLogout, embedded = false }) {
           <Link2 className="parent__link2--2" /> Liên kết với con bằng mã
         </label>
         <div className="parent__layout--26 admin-flex-row">
-          <input
+          <Input variant="plain" eventChange
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
             placeholder="Mã 6 số con đưa"
             inputMode="numeric"
             className={`${inputCls} parent__field--4`}
           />
-          <button type="submit" disabled={linkBusy || code.length !== 6} className={btnPrimary}>
+          <Button type="submit" disabled={linkBusy || code.length !== 6} className={btnPrimary}>
             {linkBusy ? "Đang gắn..." : "Liên kết"}
-          </button>
+          </Button>
         </div>
         <p className="parent__text--51">Con đăng nhập bằng tài khoản học sinh, mở trang Phụ huynh này → mục "Mã liên kết của em" để tạo mã, hoặc nhờ giáo viên tạo hộ.</p>
         {linkError && <p className="parent__badge--8 admin-border-danger admin-bg-surface admin-accent-surface">{linkError}</p>}
@@ -789,14 +789,14 @@ export function ParentHome({ user, showToast, onLogout, embedded = false }) {
                     <div className="parent__layout--30 admin-flex-row admin-bg-surface admin-pill">
                       {(child.name || "?").charAt(0).toUpperCase()}
                     </div>
-                    <button onClick={() => openReport(child)} className="parent__button--21 admin-flex-grow admin-min-width-zero">
+                    <Button onClick={() => openReport(child)} className="parent__button--21 admin-flex-grow admin-min-width-zero">
                       <p className="parent__text--52">{child.name}</p>
                       <p className="parent__text--39">
                         @{child.username}{childClassLabel(child) ? ` · ${childClassLabel(child)}` : ""} 
                       </p>
                       <span className="parent__text--53"><BarChart3 className="parent__bar-chart3--2" /> Xem báo cáo</span>
-                    </button>
-                    <button onClick={() => handleUnlink(child)} className={btnGhostSm}>Gỡ</button>
+                    </Button>
+                    <Button onClick={() => handleUnlink(child)} className={btnGhostSm}>Gỡ</Button>
                   </div>
 
                   {/* Duyệt kết bạn: công tắc theo từng con, mặc định tắt */}
@@ -811,7 +811,7 @@ export function ParentHome({ user, showToast, onLogout, embedded = false }) {
                             : "Con tự kết bạn như bình thường."}
                         </p>
                       </div>
-                      <button
+                      <Button
                         type="button"
                         role="switch"
                         aria-checked={!!child.friendApprovalRequired}
@@ -821,7 +821,7 @@ export function ParentHome({ user, showToast, onLogout, embedded = false }) {
                         className={`parent__button--22 admin-relative admin-pill ${child.friendApprovalRequired ? "parent__button--23 admin-bg-surface" : "parent__button--24 admin-bg-surface"}`}
                       >
                         <span className={`parent__badge--9 admin-flat-shadow admin-bg-surface admin-pill ${child.friendApprovalRequired ? "parent__text--55" : "parent__text--56"}`} />
-                      </button>
+                      </Button>
                     </div>
 
                     {pending.length > 0 && (
@@ -842,21 +842,21 @@ export function ParentHome({ user, showToast, onLogout, embedded = false }) {
                                   : `Bạn này muốn kết bạn với con · @${req.user?.username}`}
                               </p>
                             </div>
-                            <button
+                            <Button
                               onClick={() => decideRequest(child, req, true)}
                               disabled={ctl.busyReq === req.id}
                               className={btnPrimarySm}
                             >
                               <Check className="parent__check--3" /> Duyệt
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                               onClick={() => decideRequest(child, req, false)}
                               disabled={ctl.busyReq === req.id}
                               className={btnGhostSm}
                               aria-label="Từ chối lời mời"
                             >
                               <X className="parent__x" /> Từ chối
-                            </button>
+                            </Button>
                           </div>
                         ))}
                       </div>
@@ -974,9 +974,9 @@ function StudentLink() {
             ) : (
               <p className="parent__text--65">Em chưa có mã liên kết.</p>
             )}
-            <PrimaryButton onClick={handleGenerateClick} disabled={busy}>
+            <Button variant="primary" onClick={handleGenerateClick} disabled={busy}>
               {busy ? "Đang tạo..." : code ? "Tạo mã mới" : "Tạo mã liên kết"}
-            </PrimaryButton>
+            </Button>
           </div>
 
           <SectionTitle icon={<Users className="parent__section-title--6" />}>Phụ huynh đã liên kết · {parents.length}</SectionTitle>
@@ -997,7 +997,7 @@ function StudentLink() {
                     <p className="parent__text--38">{p.name}</p>
                     <p className="parent__text--39">@{p.username}</p>
                   </div>
-                  <button onClick={() => handleUnlinkParent(p)} className={btnGhostSm}>Gỡ</button>
+                  <Button onClick={() => handleUnlinkParent(p)} className={btnGhostSm}>Gỡ</Button>
                 </div>
               ))}
             </div>
@@ -1030,7 +1030,7 @@ export default function ParentPage({ userAuth, onLogin, onLogout, showToast, sec
       <p className="parent__text--67">
         Giáo viên có thể tạo mã liên kết hộ học sinh trong lớp qua API khi cần. Phụ huynh đăng ký tài khoản riêng rồi nhập mã của con để xem báo cáo.
       </p>
-      <PrimaryButton onClick={() => navigate("/")}>← Về trang chủ</PrimaryButton>
+      <Button variant="primary" onClick={() => navigate("/")}>← Về trang chủ</Button>
     </div>
   );
 }

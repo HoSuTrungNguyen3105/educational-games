@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Button, Input, Select, BulkDeleteBar, Checkbox, EmptyState, ErrorState, RowActions, IconCast, IconEdit, IconPlay, IconTrash, Loader, ManagementHeader, Modal, TemplateThumb, StatusBadge, TicketStub, useViewMode, ViewToggle } from "../../components/ui";
 import { gameService, statsService } from '../../services/api.js'
 import { navigate } from '../../lib/router.js'
 import { gameDataService } from '../../services/gameDataService.js'
 import { useSubjects, useCategories, useTemplates } from '../../lib/hooks.js'
-import { BulkDeleteBar, Checkbox, EmptyState, ErrorState, GhostButton, RowActions, IconCast, IconEdit, IconPlay, IconTrash, Loader, ManagementHeader, Modal, PrimaryButton, TemplateThumb, StatusBadge, TicketStub, useViewMode, ViewToggle } from '../../components/ui';
 import { useBulkSelection, bulkInChunks } from '../../lib/hooks.js';
 import { socket } from '../../socket/socket.js'
 import { SOCKET_EVENTS } from '../../socket/socket.events.js'
@@ -61,11 +61,11 @@ function ManagementGameCard({ game, templates, publishedVersion, onEdit, onResul
       <div>
         <h3 className="game-library__subsection-title clamp-2">{game.name}</h3>
         {tpl ? (
-          <button onClick={() => navigate(`/dashboard/templates/${tpl._id}`)} title="Xem template gốc"
+          <Button onClick={() => navigate(`/dashboard/templates/${tpl._id}`)} title="Xem template gốc"
             className="game-library__button admin-muted-text admin-bg-surface admin-accent-surface admin-pill">
             <Layers className="game-library__layers" />
             <span className="game-library__text--4">{tpl.name}</span>
-          </button>
+          </Button>
         ) : (tplId && templates.length > 0 ? (
           <p className="game-library__text--5 admin-muted-text">Template không tồn tại</p>
         ) : null)}
@@ -104,14 +104,14 @@ function ManagementGameCard({ game, templates, publishedVersion, onEdit, onResul
           ...(onShare && game.status === "published" ? [{ label: "Chia sẻ", icon: <Ticket className="game-library__row-actions" />, onClick: onShare, tone: "muted" }] : []),
           { label: "Xóa", icon: <IconTrash className="game-library__row-actions" />, onClick: onDelete, tone: "red" },
         ]} />
-        <button onClick={onResults} className="game-library__button--2">
+        <Button onClick={onResults} className="game-library__button--2">
           Kết quả →
-        </button>
+        </Button>
       </div>
       {onLive && game.status === "published" && (
-        <button onClick={onLive} className="game-library__button--3">
+        <Button onClick={onLive} className="game-library__button--3">
           Phát trực tiếp <IconCast className="game-library__icon-cast" />
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -308,7 +308,7 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
       <div className="edu-page-head-row">
         <ManagementHeader subtitle="Quản lý nội dung" title="Trò chơi" />
         <div className="edu-page-title__actions">
-          <PrimaryButton onClick={onCreate}>+ Tạo trò chơi</PrimaryButton>
+          <Button variant="primary" onClick={onCreate}>+ Tạo trò chơi</Button>
         </div>
       </div>
 
@@ -322,32 +322,32 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
       <div className="game-library__layout--9 admin-flex-row">
         <div className="game-library__block--4 admin-relative">
           <Search className="game-library__search admin-muted-text" aria-hidden="true" />
-          <input value={query} onChange={e => onQueryChange(e.target.value)} placeholder="Tìm theo tên hoặc chủ đề..."
+          <Input variant="plain" eventChange value={query} onChange={e => onQueryChange(e.target.value)} placeholder="Tìm theo tên hoặc chủ đề..."
             aria-label="Tìm trò chơi theo tên hoặc chủ đề"
             className="game-library__field admin-min-width-zero note-card" />
         </div>
-        <select value={subject} onChange={e => onSubjectChange(e.target.value)} aria-label="Lọc theo môn học" className="game-library__select admin-min-width-zero note-card">
+        <Select variant="plain" eventChange value={subject} onChange={e => onSubjectChange(e.target.value)} aria-label="Lọc theo môn học" className="game-library__select admin-min-width-zero note-card">
           <option value="all">Tất cả môn học</option>
           {subjects.map(s => <option key={s} value={s}>{s}</option>)}
-        </select>
-        <select value={status} onChange={e => onStatusChange(e.target.value)} aria-label="Lọc theo trạng thái" className="game-library__select admin-min-width-zero note-card">
+        </Select>
+        <Select variant="plain" eventChange value={status} onChange={e => onStatusChange(e.target.value)} aria-label="Lọc theo trạng thái" className="game-library__select admin-min-width-zero note-card">
           <option value="all">Tất cả trạng thái</option>
           <option value="published">Đã xuất bản</option>
           <option value="draft">Bản nháp</option>
-        </select>
-        <select value={templateFilter} onChange={e => onTemplateChange(e.target.value)} aria-label="Lọc theo template" className="game-library__select--2 admin-min-width-zero note-card">
+        </Select>
+        <Select variant="plain" eventChange value={templateFilter} onChange={e => onTemplateChange(e.target.value)} aria-label="Lọc theo template" className="game-library__select--2 admin-min-width-zero note-card">
           <option value="all">Tất cả template</option>
           {templates.map(t => <option key={t._id} value={t._id}>{t.name}</option>)}
-        </select>
+        </Select>
         <ViewToggle mode={mode} onChange={setMode} className="game-library__view-toggle" />
       </div>
 
       <div className="game-library__layout--10 admin-flex-row">
         {categories.map(c => (
-          <button key={c.id} onClick={() => onCategoryChange(c.id)}
+          <Button key={c.id} onClick={() => onCategoryChange(c.id)}
             className={`game-library__button--4 admin-pill ${category === c.id ? "game-library__button--5 admin-ink-surface admin-bg-surface admin-accent-surface" : "game-library__button--6 admin-muted-text"}`}>
             {c.label}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -413,10 +413,10 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
                       <td className="game-library__cell">
                         {g.name}
                         {rowTpl ? (
-                          <button onClick={() => navigate(`/dashboard/templates/${rowTpl._id}`)} title="Xem template gốc"
+                          <Button onClick={() => navigate(`/dashboard/templates/${rowTpl._id}`)} title="Xem template gốc"
                             className="game-library__button--7 admin-muted-text">
                             {rowTpl.name}
-                          </button>
+                          </Button>
                         ) : (rowTplId && templates.length > 0 ? (
                           <span className="game-library__text--10 admin-muted-text">Template không tồn tại</span>
                         ) : null)}
@@ -427,18 +427,18 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
                       <td>{Number(g.playersCount) || 0}</td>
                       <td>
                         <div className="game-library__layout--11 admin-flex-row">
-                          <button onClick={() => onEdit(gid)} className="game-library__button--8">Sửa</button>
-                          <button onClick={() => handleDuplicate(gid)} className="game-library__button--9 admin-muted-text">Nhân bản</button>
-                          <button onClick={() => setPublishGame(g)} className="game-library__button--9 admin-muted-text">Xuất bản</button>
-                          <button onClick={() => openVersions(g)} className="game-library__button--9 admin-muted-text">Phiên bản</button>
+                          <Button onClick={() => onEdit(gid)} className="game-library__button--8">Sửa</Button>
+                          <Button onClick={() => handleDuplicate(gid)} className="game-library__button--9 admin-muted-text">Nhân bản</Button>
+                          <Button onClick={() => setPublishGame(g)} className="game-library__button--9 admin-muted-text">Xuất bản</Button>
+                          <Button onClick={() => openVersions(g)} className="game-library__button--9 admin-muted-text">Phiên bản</Button>
                           {g.status === "published" && (
-                            <button onClick={() => setShareGame(g)} className="game-library__button--9 admin-muted-text">Chia sẻ</button>
+                            <Button onClick={() => setShareGame(g)} className="game-library__button--9 admin-muted-text">Chia sẻ</Button>
                           )}
-                          <button onClick={() => onResults(gid)} className="game-library__button--10">Kết quả</button>
+                          <Button onClick={() => onResults(gid)} className="game-library__button--10">Kết quả</Button>
                           {g.status === "published" && (
-                            <button onClick={() => handleLive(g)} className="game-library__button--11">Phát trực tiếp</button>
+                            <Button onClick={() => handleLive(g)} className="game-library__button--11">Phát trực tiếp</Button>
                           )}
-                          <button onClick={() => setConfirmDelete(g)} className="game-library__button--12">Xoá</button>
+                          <Button onClick={() => setConfirmDelete(g)} className="game-library__button--12">Xoá</Button>
                         </div>
                       </td>
                     </tr>
@@ -468,8 +468,8 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
           <h3 className="game-library__subsection-title--2">Xóa "{confirmDelete.name}"?</h3>
           <p className="game-library__text--11 admin-muted-text">Thao tác này không thể hoàn tác. Toàn bộ câu hỏi và kết quả liên quan sẽ bị xóa.</p>
           <div className="game-library__layout--13 admin-flex-row">
-            <GhostButton onClick={() => setConfirmDelete(null)}>Hủy</GhostButton>
-            <PrimaryButton onClick={() => handleDelete(confirmDelete._id?.toString() || confirmDelete.id)} className="game-library__primary-button">Xóa trò chơi</PrimaryButton>
+            <Button variant="ghost" onClick={() => setConfirmDelete(null)}>Hủy</Button>
+            <Button variant="primary" onClick={() => handleDelete(confirmDelete._id?.toString() || confirmDelete.id)} className="game-library__primary-button">Xóa trò chơi</Button>
           </div>
         </Modal>
       )}
@@ -479,7 +479,7 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
           <p className="game-library__text--12 admin-muted-text">Học sinh nhập mã vé sau tại màn hình "Tham gia trò chơi":</p>
           <TicketStub icon={<Ticket className="game-library__ticket-stub" />} code={shareGame.code} notchBg="#FFFBF2" />
           <div className="game-library__layout--14 admin-flex-row">
-            <PrimaryButton onClick={() => setShareGame(null)}>Đã hiểu</PrimaryButton>
+            <Button variant="primary" onClick={() => setShareGame(null)}>Đã hiểu</Button>
           </div>
         </Modal>
       )}
@@ -492,10 +492,10 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
           </p>
           <p className="game-library__text--11 admin-muted-text">Ván đang chơi vẫn dùng phiên bản cũ cho tới khi kết thúc.</p>
           <div className="game-library__layout--13 admin-flex-row">
-            <GhostButton onClick={() => setPublishGame(null)} disabled={publishing}>Hủy</GhostButton>
-            <PrimaryButton onClick={handlePublish} disabled={publishing} className="game-library__primary-button--2">
+            <Button variant="ghost" onClick={() => setPublishGame(null)} disabled={publishing}>Hủy</Button>
+            <Button variant="primary" onClick={handlePublish} disabled={publishing} className="game-library__primary-button--2">
               {publishing ? "Đang xuất bản..." : "Xuất bản"}
-            </PrimaryButton>
+            </Button>
           </div>
         </Modal>
       )}
@@ -523,19 +523,19 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
                       {v.publishedBy?.name ? ` · ${v.publishedBy.name}` : ""}
                     </p>
                   </div>
-                  <button
+                  <Button
                     onClick={() => handleRestore(v.version)}
                     disabled={restoring !== null}
                     className="game-library__button--13"
                   >
                     {restoring === v.version ? "Đang khôi phục..." : "Khôi phục"}
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>
           )}
           <div className="game-library__layout--16 admin-flex-row">
-            <GhostButton onClick={() => setVersionsGame(null)}>Đóng</GhostButton>
+            <Button variant="ghost" onClick={() => setVersionsGame(null)}>Đóng</Button>
           </div>
         </Modal>
       )}

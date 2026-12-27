@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import {
   AlarmClockCheck, Bell, BellRing, Dices, HandHeart, Music, Sparkles, Star, Timer, Trophy, Users,
 } from "lucide-react";
-import { Select } from "../../../components/ui";
+import { Select, Button } from "../../../components/ui";
 import { ClassPicker, InitialAvatar, StudentName } from "./shared.jsx";
 import { makePairs } from "./groupUtils.js";
 import { playTeacherSound } from "./sounds.js";
@@ -96,10 +96,10 @@ export default function RoutinesTab({ roster }) {
                 </h3>
                 <p className="class-tools-routines-tab__text admin-muted-text">Tự động bắt cặp 2 bạn để thảo luận nhanh.</p>
               </div>
-              <button type="button" onClick={() => setPairs(makePairs(students))} disabled={students.length < 2}
+              <Button type="button" onClick={() => setPairs(makePairs(students))} disabled={students.length < 2}
                 className="class-tools-routines-tab__button admin-white-text admin-bg-surface admin-accent-surface">
                 Ghép cặp ngay
-              </button>
+              </Button>
             </div>
 
             {students.length === 0 ? (
@@ -139,10 +139,10 @@ export default function RoutinesTab({ roster }) {
                 </h3>
                 <p className="class-tools-routines-tab__text admin-muted-text">{CHALLENGES.length} thẻ thử thách cho học sinh tiểu học.</p>
               </div>
-              <button type="button" onClick={drawCard} disabled={pool.length === 0}
+              <Button type="button" onClick={drawCard} disabled={pool.length === 0}
                 className="class-tools-routines-tab__button--2 admin-ink-surface admin-bg-surface admin-accent-surface">
                 <Dices className="class-tools-routines-tab__dices" /> Bốc ngẫu nhiên
-              </button>
+              </Button>
             </div>
 
             <div className="class-tools-routines-tab__grid--3 admin-min-width-zero">
@@ -211,7 +211,7 @@ export default function RoutinesTab({ roster }) {
 
           <div className="class-tools-routines-tab__grid--4 admin-min-width-zero">
             {SOUND_BUTTONS.map(({ kind, label, desc, icon: Icon, classes }) => (
-              <button
+              <Button
                 key={kind}
                 type="button"
                 onClick={() => playTeacherSound(kind)}
@@ -220,7 +220,7 @@ export default function RoutinesTab({ roster }) {
                 <Icon className="class-tools-routines-tab__icon" />
                 <span className="class-tools-routines-tab__text--12">{label}</span>
                 <span className="class-tools-routines-tab__text--13">{desc}</span>
-              </button>
+              </Button>
             ))}
           </div>
           <p className="class-tools-routines-tab__text--6 admin-muted-text">

@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Button, Input } from "../../components/ui";
 import { TriangleAlert } from 'lucide-react'
 import { apiFetch } from '../../services/api.js'
-import { GhostButton, Input } from '../../components/ui'
-
 /**
  * Khu "Lịch sử & cảnh báo ngưỡng" của trang Giám sát hệ thống (mục 16).
  * Dữ liệu thật từ GET /api/system/monitoring (settings.view): mẫu lấy định
@@ -162,7 +161,7 @@ export default function SystemMonitoringSection({ canEdit, showToast }) {
         <h3 className="system-monitoring-section__subsection-title">Lịch sử &amp; cảnh báo ngưỡng</h3>
         <div className="system-monitoring-section__layout--3 admin-flex-row">
           {RANGES.map((r) => (
-            <button
+            <Button
               key={r.hours}
               type="button"
               onClick={() => setHours(r.hours)}
@@ -171,12 +170,12 @@ export default function SystemMonitoringSection({ canEdit, showToast }) {
               }`}
             >
               {r.label}
-            </button>
+            </Button>
           ))}
           {canEdit && (
-            <GhostButton onClick={sampleNow} disabled={sampling}>
+            <Button variant="ghost" onClick={sampleNow} disabled={sampling}>
               {sampling ? 'Đang lấy mẫu…' : 'Lấy mẫu ngay'}
-            </GhostButton>
+            </Button>
           )}
         </div>
       </div>
@@ -209,7 +208,7 @@ export default function SystemMonitoringSection({ canEdit, showToast }) {
 
           <div className="system-monitoring-section__layout--5 admin-flex-row">
             {CHART_METRICS.map((m) => (
-              <button
+              <Button
                 key={m.key}
                 type="button"
                 onClick={() => setMetricKey(m.key)}
@@ -218,7 +217,7 @@ export default function SystemMonitoringSection({ canEdit, showToast }) {
                 }`}
               >
                 {m.label}
-              </button>
+              </Button>
             ))}
           </div>
           <MetricChart history={data.history} metric={metric} threshold={thresholds[metric.thresholdKey]} />
@@ -291,7 +290,7 @@ export default function SystemMonitoringSection({ canEdit, showToast }) {
             {form && (
               <>
                 <label className="system-monitoring-section__label admin-flex-row">
-                  <input
+                  <Input variant="plain" eventChange
                     type="checkbox"
                     checked={form.enabled !== false}
                     disabled={!canEdit}
@@ -317,9 +316,9 @@ export default function SystemMonitoringSection({ canEdit, showToast }) {
                 </div>
                 {canEdit && (
                   <div className="system-monitoring-section__block--3">
-                    <GhostButton onClick={saveThresholds} disabled={saving}>
+                    <Button variant="ghost" onClick={saveThresholds} disabled={saving}>
                       {saving ? 'Đang lưu…' : 'Lưu ngưỡng'}
-                    </GhostButton>
+                    </Button>
                   </div>
                 )}
               </>

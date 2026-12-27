@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ClipboardList } from "lucide-react";
 import { parentApi } from "../../../services/parentApi.js";
-import { EmptyState } from "../../../components/ui";
+import { EmptyState, Button } from "../../../components/ui";
 import { gradeForAgeCode } from "../../../lib/ageCodes.js";
 import { cardCls } from "./parentStyles.js";
 import { fmtDateTime } from "./fmtDateTime.js";
@@ -50,10 +50,10 @@ export default function AssignmentsSection({ child, showToast }) {
           {rows.length > 0 && (
             <div className="assignments-section__layout admin-flex-row" role="tablist" aria-label="Lọc bài tập">
               {[["all","Tất cả"],["todo","Chưa nộp"],["overdue","Quá hạn"],["done","Đã nộp"]].map(([id,label]) => (
-                <button key={id} onClick={() => setFilter(id)} aria-pressed={filter===id}
+                <Button key={id} onClick={() => setFilter(id)} aria-pressed={filter===id}
                   className={`assignments-section__button admin-pill ${filter===id ? "assignments-section__button--2 admin-white-text admin-bg-surface" : "assignments-section__button--3 admin-bg-surface"}`}>
                   {label} ({counts[id]})
-                </button>
+                </Button>
               ))}
             </div>
           )}
@@ -82,12 +82,12 @@ export default function AssignmentsSection({ child, showToast }) {
                     </p>
                   </div>
                   <span className={`assignments-section__text--5 admin-pill ${chip.cls}`}>{chip.label}</span>
-                  <button
+                  <Button
                     onClick={() => setDetailFor(a)}
                     className="assignments-section__button--4 admin-white-text admin-bg-surface admin-pill"
                   >
                     {sub ? "Xem bài làm" : "Xem chi tiết"}
-                  </button>
+                  </Button>
                   {!sub && a.status !== "CLOSED" && (
                     <RemindChildButton childId={child.id} kind="assignment" refId={a.id} reminder={a.reminder} showToast={showToast} label="Nhắc con làm" />
                   )}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy, Eye, EyeOff, Gamepad2, RefreshCw, RotateCcw, Save, TriangleAlert, X} from "lucide-react";
 import { API_BASE, gameService, templateService } from "../../services/api.js";
-import { ConfirmModal, EmptyState, IconDownload, IconPlay, IconUpload, Loader, ManagementHeader } from '../../components/ui';
+import { Button, Input, Select, ConfirmModal, EmptyState, IconDownload, IconPlay, IconUpload, Loader, ManagementHeader } from "../../components/ui";
 import { useConfirm } from "../../hooks/useConfirm.js";
 import {
   SCHEMA_VERSION,
@@ -81,7 +81,7 @@ function SettingRow({ def, value, onChange }) {
           <span className="game-config-editor__text">{def.label}</span>
           {def.help && <p className="game-config-editor__text--2 admin-muted-text">{def.help}</p>}
         </div>
-        <input
+        <Input variant="plain" eventChange
           type="checkbox"
           className="game-config-editor__field--2"
           checked={!!on}
@@ -99,7 +99,7 @@ function SettingRow({ def, value, onChange }) {
         <span className="game-config-editor__text--3">{formatSetting(def, num)}</span>
       </div>
       {def.help && <p className="game-config-editor__text--4 admin-muted-text">{def.help}</p>}
-      <input
+      <Input variant="plain" eventChange
         type="range"
         className="game-config-editor__field--3"
         min={def.min}
@@ -151,13 +151,13 @@ function EntitiesEditor({ list, table, onChange }) {
             {entries.length} mục
           </span>
           {advanced.length > 0 && (
-            <button
+            <Button
               type="button"
               onClick={() => setShowAdvanced((v) => !v)}
               className="game-config-editor__button admin-muted-text admin-bg-surface admin-accent-surface admin-pill"
             >
               {showAdvanced ? "− Ẩn nâng cao" : "+ Nâng cao"}
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -167,14 +167,14 @@ function EntitiesEditor({ list, table, onChange }) {
           <div key={id} className="game-config-editor__panel--2 admin-panel-surface admin-bg-surface">
             <div className="game-config-editor__layout--6 admin-flex-row">
               <span className="game-config-editor__text--8 admin-muted-text">{list.idLabel || "id"}</span>
-              <input
+              <Input variant="plain" eventChange
                 className={`${inputCls} game-config-editor__field--4`}
                 defaultValue={id}
                 aria-label={`${list.idLabel || "id"} ${id}`}
                 onBlur={(e) => { if (e.target.value !== id) { if (!rename(id, e.target.value)) e.target.value = id; } }}
                 onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
               />
-              <button
+              <Button
                 type="button"
                 className="game-config-editor__button--2 admin-paper-surface admin-flex-row admin-bg-surface"
                 title="Xoá mục này"
@@ -185,7 +185,7 @@ function EntitiesEditor({ list, table, onChange }) {
                 }}
               >
                 <X className="game-config-editor__x" />
-              </button>
+              </Button>
             </div>
             <div className="game-config-editor__grid">
               {[...core, ...(showAdvanced ? advanced : [])].map((f) => (
@@ -197,7 +197,7 @@ function EntitiesEditor({ list, table, onChange }) {
       </div>
 
       <div className="game-config-editor__layout--7 admin-flex-row">
-        <input
+        <Input variant="plain" eventChange
           className={`${inputCls} game-config-editor__field--5`}
           value={newId}
           onChange={(e) => setNewId(e.target.value)}
@@ -205,14 +205,14 @@ function EntitiesEditor({ list, table, onChange }) {
           placeholder={list.idHint || "id mới"}
           aria-label="id mới"
         />
-        <button type="button" className="game-config-editor__button--3 admin-ink-surface admin-bg-surface admin-accent-surface" onClick={addRow}>＋ Thêm</button>
-        <button
+        <Button type="button" className="game-config-editor__button--3 admin-ink-surface admin-bg-surface admin-accent-surface" onClick={addRow}>＋ Thêm</Button>
+        <Button
           type="button"
           className="game-config-editor__button--4 admin-muted-text admin-paper-surface admin-bg-surface"
           onClick={() => onChange(clone(list.rows || {}))}
         >
           <RotateCcw className="game-config-editor__rotate-ccw" /> Về mẫu
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -228,7 +228,7 @@ function FieldInput({ field, value, onChange }) {
   if (field.type === "toggle") {
     return (
       <label className="game-config-editor__label admin-muted-text admin-flex-row">
-        <input type="checkbox" className="game-config-editor__field--6" checked={!!value} onChange={(e) => onChange(e.target.checked)} />
+        <Input variant="plain" eventChange type="checkbox" className="game-config-editor__field--6" checked={!!value} onChange={(e) => onChange(e.target.checked)} />
         {field.label || field.key}
       </label>
     );
@@ -237,9 +237,9 @@ function FieldInput({ field, value, onChange }) {
     return (
       <label className="game-config-editor__label--2">
         {label}
-        <select className={inputCls} value={value ?? ""} onChange={(e) => onChange(e.target.value)}>
+        <Select variant="plain" eventChange className={inputCls} value={value ?? ""} onChange={(e) => onChange(e.target.value)}>
           {(field.options || []).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-        </select>
+        </Select>
       </label>
     );
   }
@@ -247,7 +247,7 @@ function FieldInput({ field, value, onChange }) {
     return (
       <label className="game-config-editor__label--2">
         {label}
-        <input
+        <Input variant="plain" eventChange
           type="number"
           className={inputCls}
           value={value === "" || value === undefined ? "" : value}
@@ -264,7 +264,7 @@ function FieldInput({ field, value, onChange }) {
   return (
     <label className={`game-config-editor__label--2 ${field.cls === "wide" ? "game-config-editor__label--3" : ""}`}>
       {label}
-      <input className={inputCls} value={value ?? ""} onChange={(e) => onChange(e.target.value)} />
+      <Input variant="plain" eventChange className={inputCls} value={value ?? ""} onChange={(e) => onChange(e.target.value)} />
     </label>
   );
 }
@@ -295,7 +295,7 @@ function JsonEditor({ list, value, onChange }) {
           {list.help && <p className="game-config-editor__text--2 admin-muted-text">{list.help}</p>}
         </div>
         <div className="game-config-editor__layout--8 admin-flex-row">
-          <button
+          <Button
             type="button"
             className="game-config-editor__button--5 admin-muted-text admin-paper-surface admin-bg-surface"
             onClick={() => {
@@ -307,8 +307,8 @@ function JsonEditor({ list, value, onChange }) {
             }}
           >
             <RotateCcw className="game-config-editor__rotate-ccw" /> Về mẫu
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             className="game-config-editor__button--6 admin-muted-text admin-bg-surface admin-accent-surface"
             onClick={() => {
@@ -320,10 +320,10 @@ function JsonEditor({ list, value, onChange }) {
             }}
           >
             Format
-          </button>
+          </Button>
         </div>
       </div>
-      <textarea
+      <Input type="textarea" variant="plain" eventChange
         value={text}
         onChange={(e) => {
           const t = e.target.value;
@@ -373,7 +373,7 @@ function RowsBlock({ list, rows, defaults, min, onChange }) {
                 ? "game-config-editor__cls admin-bg-surface"
                 : `${inputCls} ${f.cls === "em" ? "game-config-editor__cls--2" : ""} ${f.cls === "ltr" ? "game-config-editor__cls--3" : ""}`;
               return (
-                <input
+                <Input variant="plain" eventChange
                   key={f.key || fi}
                   className={cls}
                   type={f.type || "text"}
@@ -389,41 +389,41 @@ function RowsBlock({ list, rows, defaults, min, onChange }) {
                 />
               );
             })}
-            <button
+            <Button
               type="button"
               className="game-config-editor__button--7 admin-muted-text admin-paper-surface admin-flex-row admin-bg-surface"
               title="Nhân bản dòng này"
               onClick={() => onChange([...arr.slice(0, i + 1), clone(item), ...arr.slice(i + 1)])}
             >
               <Copy className="game-config-editor__copy" />
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               className="game-config-editor__button--8 admin-flex-row admin-bg-surface admin-accent-surface"
               title="Xoá dòng này"
               onClick={() => onChange(arr.filter((_, idx) => idx !== i))}
             >
               <X className="game-config-editor__x" />
-            </button>
+            </Button>
           </div>
         ))}
       </div>
 
       <div className="game-config-editor__layout--11 admin-flex-row">
-        <button
+        <Button
           type="button"
           className="game-config-editor__button--9 admin-ink-surface admin-bg-surface admin-accent-surface"
           onClick={() => onChange([...arr, list.itemType === "string" ? (list.newItem ?? "") : clone(list.newItem || {})])}
         >
           ＋ Thêm
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           className="game-config-editor__button--10 admin-muted-text admin-paper-surface admin-bg-surface"
           onClick={() => onChange(clone(Array.isArray(defaults) ? defaults : []))}
         >
           <RotateCcw className="game-config-editor__rotate-ccw" /> Về mẫu
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -677,7 +677,7 @@ export default function GameConfigEditor({ showToast }) {
         <EmptyState
           icon={<TriangleAlert />}
           title={status.error}
-          action={<button type="button" className="game-config-editor__empty-state" onClick={() => loadGames(editorGameId)}>Thử lại</button>}
+          action={<Button type="button" className="game-config-editor__empty-state" onClick={() => loadGames(editorGameId)}>Thử lại</Button>}
         />
       </div>
     );
@@ -689,7 +689,7 @@ export default function GameConfigEditor({ showToast }) {
 
       <div className="game-config-editor__layout--15 admin-flex-row note-card">
         <label className="game-config-editor__label--4 admin-muted-text" htmlFor="cfg-game">Trò chơi</label>
-        <select
+        <Select variant="plain" eventChange
           id="cfg-game"
           className={`${inputCls} game-config-editor__select admin-flex-grow`}
           value={editor.gameId || ""}
@@ -707,12 +707,12 @@ export default function GameConfigEditor({ showToast }) {
               {g.name}{g.code ? ` (${g.code})` : ""}{g.config?.key ? " · đã có cấu hình" : ""}
             </option>
           ))}
-        </select>
+        </Select>
 
         {configBusy && <span className="game-config-editor__text--14 admin-muted-text">⏳ Đang tải cấu hình…</span>}
 
         <label className="game-config-editor__label--4 admin-muted-text" htmlFor="cfg-key">Loại game</label>
-        <select
+        <Select variant="plain" eventChange
           id="cfg-key"
           className={`${inputCls} game-config-editor__select--2`}
           value={editor.key || ""}
@@ -721,40 +721,40 @@ export default function GameConfigEditor({ showToast }) {
         >
           <option value="">— Chưa gán —</option>
           {defs.map((d) => <option key={d.key} value={d.key}>{d.icon} {d.name}</option>)}
-        </select>
+        </Select>
 
-        <button
+        <Button
           type="button"
           disabled={!game || !editor.key || saving || !editor.dirty || configBusy}
           onClick={save}
           className="game-config-editor__button--11 admin-white-text admin-bg-surface admin-accent-surface"
         >
           <Save size={15} /> {saving ? "Đang lưu..." : "Lưu"}
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           disabled={!editor.key}
           onClick={resetValues}
           className="game-config-editor__button--12 admin-muted-text admin-paper-surface admin-bg-surface"
         >
           <RotateCcw size={15} /> Mặc định
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           disabled={previewBusy}
           onClick={() => (previewHtml ? setPreviewHtml(null) : openPreview())}
           className="game-config-editor__button--13 admin-ink-surface admin-bg-surface admin-accent-surface"
         >
           {previewHtml ? <EyeOff size={15} /> : <Eye size={15} />} {previewBusy ? "Đang tải..." : previewHtml ? "Ẩn xem thử" : "Xem thử"}
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           onClick={() => loadGames(editorGameId)}
           className="game-config-editor__button--14 admin-muted-text admin-paper-surface admin-bg-surface"
           title="Tải lại danh sách"
         >
           <RefreshCw size={15} />
-        </button>
+        </Button>
       </div>
 
       {!game && <EmptyState icon={<Gamepad2 />} title="Chưa có trò chơi nào" subtitle="Tạo trò chơi ở mục “Trò chơi” trước khi chỉnh cấu hình." />}
@@ -823,9 +823,9 @@ export default function GameConfigEditor({ showToast }) {
                   <span className="game-config-editor__text--19">
                     <IconPlay size={14} /> Xem thử
                   </span>
-                  <button type="button" onClick={postPreviewInit} className="game-config-editor__button--15 admin-muted-text">
+                  <Button type="button" onClick={postPreviewInit} className="game-config-editor__button--15 admin-muted-text">
                     Khởi động lại
-                  </button>
+                  </Button>
                 </div>
                 <iframe
                   ref={previewRef}
@@ -840,27 +840,27 @@ export default function GameConfigEditor({ showToast }) {
 
             <div className="game-config-editor__block--3 note-card">
               <div className="game-config-editor__layout--19 admin-flex-row">
-                <button
+                <Button
                   type="button"
                   className="game-config-editor__button--16"
                   onClick={() => setShowJson((v) => !v)}
                 >
                   {showJson ? <EyeOff size={14} /> : <Eye size={14} />} JSON của game
-                </button>
+                </Button>
                 <div className="game-config-editor__layout--20 admin-flex-row">
-                  <button type="button" onClick={copyJson} className="game-config-editor__button--17 admin-muted-text admin-paper-surface admin-bg-surface" title="Sao chép">
+                  <Button type="button" onClick={copyJson} className="game-config-editor__button--17 admin-muted-text admin-paper-surface admin-bg-surface" title="Sao chép">
                     <Copy size={14} />
-                  </button>
-                  <button type="button" onClick={downloadJson} className="game-config-editor__button--17 admin-muted-text admin-paper-surface admin-bg-surface" title="Tải file">
+                  </Button>
+                  <Button type="button" onClick={downloadJson} className="game-config-editor__button--17 admin-muted-text admin-paper-surface admin-bg-surface" title="Tải file">
                     <IconDownload size={14} />
-                  </button>
-                  <button type="button" onClick={() => fileRef.current?.click()} className="game-config-editor__button--17 admin-muted-text admin-paper-surface admin-bg-surface" title="Nhập từ file">
+                  </Button>
+                  <Button type="button" onClick={() => fileRef.current?.click()} className="game-config-editor__button--17 admin-muted-text admin-paper-surface admin-bg-surface" title="Nhập từ file">
                     <IconUpload size={14} />
-                  </button>
+                  </Button>
                 </div>
               </div>
               {showJson && (
-                <textarea
+                <Input type="textarea" variant="plain" eventChange
                   readOnly
                   value={payload ? JSON.stringify(payload, null, 2) : ""}
                   className="game-config-editor__textarea note-card"
@@ -868,7 +868,7 @@ export default function GameConfigEditor({ showToast }) {
               )}
             </div>
 
-            <input
+            <Input variant="plain" eventChange
               ref={fileRef}
               type="file"
               accept=".json,.txt,.js"

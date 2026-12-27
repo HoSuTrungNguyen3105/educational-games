@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ChevronLeft, ChevronRight, Copy, Plus, Trash2 } from "lucide-react";
 import LessonCanvas from "../../../components/studio/LessonCanvas.jsx";
 
+import { Button, Input } from "../../../components/ui";
 // PageStrip — dải trang phía dưới editor (§5.6 đặc tả): thumbnail render
 // bằng CHÍNH LessonCanvas ở chế độ tĩnh nên hình thu nhỏ không bao giờ
 // lệch với trang thật. Thao tác: chọn, thêm, nhân bản, xoá, đổi tên
@@ -20,7 +21,7 @@ function PageTitleInput({ value, onCommit }) {
     if (text.trim() !== (value || "").trim()) onCommit(text);
   };
   return (
-    <input
+    <Input variant="plain" eventChange
       value={text}
       onFocus={() => setFocused(true)}
       onChange={(e) => setText(e.target.value)}
@@ -35,12 +36,12 @@ function PageTitleInput({ value, onCommit }) {
 
 function MiniBtn({ title, onClick, disabled, danger, children }) {
   return (
-    <button type="button" title={title} disabled={disabled}
+    <Button type="button" title={title} disabled={disabled}
       onClick={(e) => { e.stopPropagation(); onClick(); }}
       className="studio-page-strip__button admin-bg-surface"
       style={{ color: danger ? "#D64545" : "#1D2E4A" }}>
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -77,12 +78,12 @@ export default function PageStrip({ ed, gameById }) {
             </div>
           </div>
         ))}
-        <button type="button" onClick={ed.addPage}
+        <Button type="button" onClick={ed.addPage}
           className="studio-page-strip__button--2 admin-outline-button admin-muted-text admin-flex-row"
           style={{ height: 94 }}>
           <Plus className="studio-page-strip__plus" />
           <span className="studio-page-strip__text--2">Thêm trang</span>
-        </button>
+        </Button>
       </div>
     </div>
   );

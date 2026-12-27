@@ -1,3 +1,4 @@
+import { Button } from "../../../components/ui";
 // ComponentPreview — hình xem trước NHỎ, tĩnh cho từng thẻ trong thư
 // viện "Thành phần" của Document Studio. Vẽ hoàn toàn bằng div/style
 // thu nhỏ (không dùng iframe sandbox cho từng thẻ — nhẹ và an toàn),
@@ -8,7 +9,7 @@
 export function ComponentCard({ comp, available, exists, onInsert }) {
   const Icon = comp.icon;
   return (
-    <button type="button"
+    <Button type="button"
       className={`docstudio-comp-card ${exists ? "is-existing" : ""}`}
       disabled={!available}
       title={!available
@@ -28,7 +29,7 @@ export function ComponentCard({ comp, available, exists, onInsert }) {
           </span>
         )
         : <small className="docstudio-comp-na">Chỉ cho Word</small>}
-    </button>
+    </Button>
   );
 }
 

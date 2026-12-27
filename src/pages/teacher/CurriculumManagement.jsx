@@ -1,5 +1,6 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Button, Input, Select, ManagementHeader, ConfirmModal, StatGrid, Loader } from "../../components/ui";
 import {
   ArrowDown, ArrowUp, BookOpen, Gamepad2, GraduationCap, Layers, Plus,
   RotateCcw, Save, Sparkles, Target, Trash2,
@@ -7,9 +8,6 @@ import {
 import { gameConfigStore } from '../../services/api.js'
 import { setupService } from '../../services/setupService.js'
 import { useDirtySnapshot } from '../../lib/hooks.js'
-import {
-  ManagementHeader, PrimaryButton, GhostButton, ConfirmModal, Input, Select, StatGrid, Loader,
-} from '../../components/ui'
 import {
   AGE_CURRICULUM_KEY, CURRICULUM_BY_GRADE, CURRICULUM_GRADES,
   normalizeCurriculum,
@@ -120,16 +118,16 @@ export default function CurriculumManagement({ showToast }) {
         title="Chương trình theo lớp"
         subtitle="Phần “Nên học gì ở Lớp…” trong Cài đặt của bé — sửa trọng tâm, thêm/xoá chủ đề, chọn đúng môn và game."
       >
-        <GhostButton onClick={() => setAskReset(true)} className="curriculum__ghost-button">
+        <Button variant="ghost" onClick={() => setAskReset(true)} className="curriculum__ghost-button">
           <span className="curriculum__text">
             <RotateCcw className="curriculum__rotate-ccw" /> Về mặc định
           </span>
-        </GhostButton>
-        <PrimaryButton onClick={save} disabled={saving || (fromServer && !dirty)} className="curriculum__primary-button">
+        </Button>
+        <Button variant="primary" onClick={save} disabled={saving || (fromServer && !dirty)} className="curriculum__primary-button">
           <span className="curriculum__text">
             <Save className="curriculum__save" /> {saving ? 'Đang lưu…' : dirty ? 'Lưu thay đổi' : fromServer ? 'Đã lưu' : 'Lưu bản mặc định'}
           </span>
-        </PrimaryButton>
+        </Button>
       </ManagementHeader>
 
       <section className="curriculum__section note-card">
@@ -138,7 +136,7 @@ export default function CurriculumManagement({ showToast }) {
             const active = grade === g
             const count = grades[g]?.topics?.length || 0
             return (
-              <button
+              <Button
                 key={g}
                 type="button"
                 onClick={() => setGrade(g)}
@@ -157,7 +155,7 @@ export default function CurriculumManagement({ showToast }) {
                 >
                   {count}
                 </span>
-              </button>
+              </Button>
             )
           })}
         </div>
@@ -254,7 +252,7 @@ export default function CurriculumManagement({ showToast }) {
                     </p>
                   </div>
                   <div className="curriculum__layout--6 admin-flex-row">
-                    <button
+                    <Button
                       type="button"
                       onClick={() => moveTopic(i, -1)}
                       disabled={i === 0}
@@ -263,8 +261,8 @@ export default function CurriculumManagement({ showToast }) {
                       className="curriculum__button--4 admin-muted-text admin-panel-surface admin-bg-surface"
                     >
                       <ArrowUp className="curriculum__arrow-up" />
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
                       onClick={() => moveTopic(i, 1)}
                       disabled={i === entry.topics.length - 1}
@@ -273,8 +271,8 @@ export default function CurriculumManagement({ showToast }) {
                       className="curriculum__button--4 admin-muted-text admin-panel-surface admin-bg-surface"
                     >
                       <ArrowDown className="curriculum__arrow-down" />
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
                       onClick={() => patchEntry({ ...entry, topics: entry.topics.filter((_, j) => j !== i) })}
                       disabled={entry.topics.length <= 1}
@@ -283,7 +281,7 @@ export default function CurriculumManagement({ showToast }) {
                       className="curriculum__button--5 admin-panel-surface admin-bg-surface"
                     >
                       <Trash2 className="curriculum__trash2" />
-                    </button>
+                    </Button>
                   </div>
                 </div>
 
@@ -333,7 +331,7 @@ export default function CurriculumManagement({ showToast }) {
           })}
         </div>
 
-        <button
+        <Button
           type="button"
           onClick={() => patchEntry({
             ...entry,
@@ -344,7 +342,7 @@ export default function CurriculumManagement({ showToast }) {
         >
           <Plus className="curriculum__plus" />
           {entry.topics.length >= 12 ? 'Đã đủ 12 chủ đề tối đa' : `Thêm chủ đề cho Lớp ${grade}`}
-        </button>
+        </Button>
         <p className="curriculum__text--16 admin-muted-text">
           Môn học chọn từ danh mục Môn học. Game chọn từ danh mục game offline
           phù hợp tiểu học lớp 1–5 (game kinh dị đã được lọc khỏi danh sách).

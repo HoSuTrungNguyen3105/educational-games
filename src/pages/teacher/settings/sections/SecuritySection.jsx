@@ -1,5 +1,5 @@
 import { RefreshCw, ShieldCheck } from 'lucide-react'
-import { GhostButton, ConfirmModal } from '../../../../components/ui'
+import { Button, ConfirmModal } from "../../../../components/ui";
 import { fmtTime, deviceName } from '../utils.js'
 import { Card, Row } from '../components.jsx'
 
@@ -11,13 +11,13 @@ export default function SecuritySection({ session }) {
         hint="Phiên đăng nhập lấy từ bảng refresh token thật của hệ thống (cookie HttpOnly + hash trong DB), không phải danh sách tự đặt."
         actions={
           <>
-            <GhostButton onClick={loadSessions} className="security-section__card--2">
+            <Button variant="ghost" onClick={loadSessions} className="security-section__card--2">
               <RefreshCw className={`security-section__card--3 ${sessionsLoading ? "security-section__card--4" : ''}`} />Làm mới
-            </GhostButton>
-            <button onClick={() => setConfirmLogoutAll(true)} disabled={revoking || !(sessions?.total > 1)}
+            </Button>
+            <Button onClick={() => setConfirmLogoutAll(true)} disabled={revoking || !(sessions?.total > 1)}
               className="security-section__card--5 admin-border-danger">
               Đăng xuất thiết bị khác
-            </button>
+            </Button>
           </>
         }>
         {sessions?.error && <p className="security-section__text">{sessions.error}</p>}

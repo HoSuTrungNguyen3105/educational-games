@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Button, Input, Select, IconDownload, IconPlay, IconUpload, ManagementHeader } from "../../components/ui";
 import { API_BASE } from '../../services/api.js';
 import { FULL_LIST_TO } from '../../lib/rangePagination.js';
-import { IconDownload, IconPlay, IconUpload, ManagementHeader } from '../../components/ui';
 import { Save, Plus, LoaderCircle, X, Coins } from 'lucide-react';
 
 function getAuthToken() {
@@ -284,7 +284,7 @@ export default function UploadItems({ showToast }) {
       <div className="upload-items__panel--2 admin-bg-surface">
         <div className="upload-items__layout admin-flex-row">
           <span className="upload-items__text admin-muted-text">Đã tải: {existingInfo}</span>
-          <button onClick={loadExisting} className="upload-items__button admin-muted-text admin-bg-surface admin-accent-surface">Reload</button>
+          <Button onClick={loadExisting} className="upload-items__button admin-muted-text admin-bg-surface admin-accent-surface">Reload</Button>
         </div>
 
         {/* Drop zone */}
@@ -295,7 +295,7 @@ export default function UploadItems({ showToast }) {
           onDragLeave={() => setDragOver(false)}
           onDrop={e => { e.preventDefault(); setDragOver(false); loadFile(e.dataTransfer.files[0]); }}
         >
-          <input ref={fileRef} type="file" accept="image/*" className="upload-items__field" onChange={e => loadFile(e.target.files[0])} />
+          <Input variant="plain" eventChange ref={fileRef} type="file" accept="image/*" className="upload-items__field" onChange={e => loadFile(e.target.files[0])} />
           <IconUpload className="upload-items__icon-upload admin-muted-text" />
           <p className="upload-items__text--2 admin-muted-text">Kéo thả sprite sheet vào đây hoặc bấm để chọn</p>
         </div>
@@ -310,26 +310,26 @@ export default function UploadItems({ showToast }) {
           ].map(s => (
             <div key={s.label} className="upload-items__layout--2 admin-flex-row">
               <label className="upload-items__label admin-muted-text admin-flex-row"><span>{s.label}</span><span className="upload-items__text--3">{s.value}</span></label>
-              <input type="range" min={s.min} max={s.max} value={s.value} onChange={e => s.set(Number(e.target.value))} className="upload-items__field--2" />
+              <Input variant="plain" eventChange type="range" min={s.min} max={s.max} value={s.value} onChange={e => s.set(Number(e.target.value))} className="upload-items__field--2" />
             </div>
           ))}
         </div>
 
         {/* Buttons */}
         <div className="upload-items__layout--3 admin-flex-row">
-          <button onClick={runDetection} disabled={!imgRef.current}
+          <Button onClick={runDetection} disabled={!imgRef.current}
             className="upload-items__button--2 admin-flex-row admin-white-text admin-bg-surface admin-accent-surface">
             <IconPlay className="upload-items__icon-play" /> Nhận diện
-          </button>
-          <button onClick={downloadAll} disabled={!detectedItems.length}
+          </Button>
+          <Button onClick={downloadAll} disabled={!detectedItems.length}
             className="upload-items__button--3 admin-flex-row admin-white-text admin-bg-surface admin-accent-surface">
             <IconDownload className="upload-items__icon-download" /> Download all ({detectedItems.filter(i => i.canvas && i.box).length})
-          </button>
-          <button onClick={saveAll} disabled={!detectedItems.length || saving}
+          </Button>
+          <Button onClick={saveAll} disabled={!detectedItems.length || saving}
             className="upload-items__button--4 admin-flex-row admin-white-text admin-bg-surface admin-accent-surface">
             {saving ? <LoaderCircle className="upload-items__loader-circle" /> : <Save className="upload-items__save" />}
             {saving ? 'Đang lưu...' : `Lưu tất cả (${detectedItems.length})`}
-          </button>
+          </Button>
           <span className="upload-items__text--4 admin-muted-text">{status}</span>
         </div>
       </div>
@@ -347,9 +347,9 @@ export default function UploadItems({ showToast }) {
         <div className="upload-items__panel--7 admin-bg-surface">
           <div className="upload-items__layout--4 admin-flex-row">
             <span className="upload-items__text--4 admin-muted-text">Tìm thấy <span className="upload-items__text--5">{detectedItems.length}</span> phần tử</span>
-            <button onClick={addItem} className="upload-items__button--5 admin-muted-text">
+            <Button onClick={addItem} className="upload-items__button--5 admin-muted-text">
               + Thêm thủ công
-            </button>
+            </Button>
           </div>
 
           <div className="upload-items__block--4">
@@ -366,21 +366,21 @@ export default function UploadItems({ showToast }) {
 
                 <div className="upload-items__block--6 admin-flex-grow admin-min-width-zero">
                   <div className="upload-items__layout--7 admin-flex-row">
-                    <input value={item.name} onChange={e => updateItem(idx, 'name', e.target.value)}
+                    <Input variant="plain" eventChange value={item.name} onChange={e => updateItem(idx, 'name', e.target.value)}
                       className="upload-items__field--3 admin-flex-grow admin-bg-surface" placeholder="Tên item..." />
                   </div>
                   <div className="upload-items__layout--8 admin-flex-row">
                     <Coins className="upload-items__coins admin-muted-text" />
-                    <input type="number" value={item.price} min={0} onChange={e => updateItem(idx, 'price', Math.max(0, Number(e.target.value) || 0))}
+                    <Input variant="plain" eventChange type="number" value={item.price} min={0} onChange={e => updateItem(idx, 'price', Math.max(0, Number(e.target.value) || 0))}
                       className="upload-items__field--4 admin-bg-surface" />
                     <label className="upload-items__label--2 admin-muted-text admin-flex-row">
-                      <input type="checkbox" checked={item.isDefault} onChange={e => updateItem(idx, 'isDefault', e.target.checked)} className="upload-items__field--5" />
+                      <Input variant="plain" eventChange type="checkbox" checked={item.isDefault} onChange={e => updateItem(idx, 'isDefault', e.target.checked)} className="upload-items__field--5" />
                       Mặc định
                     </label>
                   </div>
                   <div className="upload-items__layout--8 admin-flex-row">
                     <span className="upload-items__text--6 admin-muted-text">Gán</span>
-                    <select value={item.assignTo} onChange={e => {
+                    <Select variant="plain" eventChange value={item.assignTo} onChange={e => {
                       const val = e.target.value;
                       updateItem(idx, 'assignTo', val);
                       updateItem(idx, 'mode', val ? 'update' : 'create');
@@ -389,14 +389,14 @@ export default function UploadItems({ showToast }) {
                       {existingItems.map(ei => (
                         <option key={ei.code} value={ei.code}>{ei.name} ({ei.code})</option>
                       ))}
-                    </select>
+                    </Select>
                     <span className={`upload-items__text--7 ${item.mode === 'update' ? "upload-items__text--8 admin-bg-surface admin-accent-surface" : "upload-items__text--9 admin-bg-surface admin-accent-surface"}`}>
                       {item.mode === 'update' ? 'CẬP NHẬT' : 'TẠO MỚI'}
                     </span>
                   </div>
                 </div>
 
-                <button onClick={() => removeItem(idx)} title="Xóa" className="upload-items__button--6 admin-muted-text"><X className="upload-items__x" /></button>
+                <Button onClick={() => removeItem(idx)} title="Xóa" className="upload-items__button--6 admin-muted-text"><X className="upload-items__x" /></Button>
               </div>
             ))}
           </div>

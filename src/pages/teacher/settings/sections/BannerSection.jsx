@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
+import { Button, Input, ToggleSwitch } from "../../../../components/ui";
 import { Trash2, Image } from 'lucide-react'
 import { DEMON_KING_HOME_BACKGROUNDS, homeBackgroundAssetPath, normalizeHomeBackground } from '../../../../lib/homeBackgrounds.js'
-import { PrimaryButton, GhostButton, ToggleSwitch, Input } from '../../../../components/ui'
 import { label } from '../constants.js'
 import { Card } from '../components.jsx'
 
@@ -34,17 +34,17 @@ function BannerConfigSection({ title, hint, prefix, cfg, patchCfg, canEdit, cfgS
             )}
           </div>
           <div className="banner-section__layout--2 admin-flex-row">
-            <GhostButton onClick={() => fileRef.current?.click()} disabled={!canEdit} className="banner-section__ghost-button">
+            <Button variant="ghost" onClick={() => fileRef.current?.click()} disabled={!canEdit} className="banner-section__ghost-button">
               Chọn ảnh banner
-            </GhostButton>
+            </Button>
             {site[`${prefix}ImageUrl`] && (
-              <button onClick={() => set('ImageUrl', '')} disabled={!canEdit}
+              <Button onClick={() => set('ImageUrl', '')} disabled={!canEdit}
                 className="banner-section__button admin-border-danger">
                 <Trash2 className="banner-section__trash2" />Bỏ ảnh
-              </button>
+              </Button>
             )}
             <span className="banner-section__text--7 admin-muted-text">Ảnh ngang (vd 1600×450), nhỏ hơn 3 MB. Khi lưu, server đẩy lên Supabase và chỉ giữ link. Không có ảnh thì hiện nền màu + chữ.</span>
-            <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="banner-section__field"
+            <Input variant="plain" eventChange ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="banner-section__field"
               onChange={(e) => { const f = e.target.files?.[0]; pickImage(f, (dataUrl) => set('ImageUrl', dataUrl), 3); e.target.value = '' }} />
           </div>
           <div className="banner-section__grid">
@@ -80,11 +80,11 @@ export default function BannerSection({ canEdit, canViewDemonKingBackgrounds, sh
       hint="Công tắc và ảnh nền áp dụng ngay. Sửa ảnh, tiêu đề, link banner xong thì bấm “Lưu cấu hình”."
       actions={
         canEdit && (
-          <PrimaryButton disabled={cfgSaving || !cfg}
+          <Button variant="primary" disabled={cfgSaving || !cfg}
             onClick={() => saveConfig({ site: cfg.site, maintenance: cfg.maintenance })}
             className="banner-section__card--2">
             {cfgSaving ? 'Đang lưu…' : 'Lưu cấu hình'}
-          </PrimaryButton>
+          </Button>
         )
       }>
       {!cfg ? (
@@ -121,12 +121,12 @@ export default function BannerSection({ canEdit, canViewDemonKingBackgrounds, sh
                 ["school","Trường học cầu vồng (mặc định)"],["forest","Rừng cổ tích"],["hills","Đồi cỏ nắng"],["rainbow","Vườn cầu vồng"],["night","Đêm sao"],["sunmoon","Mặt trời & Mặt trăng"],["island","Đảo biển"],["volcano","Hoàng hôn núi lửa"],["alien","Hành tinh lạ"],["snow","Đồng tuyết"],["desert","Sa mạc ốc đảo"],["undersea","Đáy biển"],["waterfall","Thác nước"],["christmas","Giáng sinh"],
                 ...(canViewDemonKingBackgrounds ? DEMON_KING_HOME_BACKGROUNDS.map(({ id, name }) => [id, name]) : []),
               ].map(([id,name]) => (
-                <button key={id} type="button" disabled={!canEdit || cfgSaving}
+                <Button key={id} type="button" disabled={!canEdit || cfgSaving}
                   onClick={() => saveHomeBackground(id, name)} aria-pressed={normalizeHomeBackground(cfg.site.homeBackground) === id}
                   className={`banner-section__button--2 admin-outline-button ${normalizeHomeBackground(cfg.site.homeBackground) === id ? "banner-section__button--3" : "banner-section__button--4"}`}>
                   <img src={id === "school" ? `${import.meta.env.BASE_URL}cd961dc9-a056-4831-9e6a-cb62ccbada3f.png` : homeBackgroundAssetPath(id, import.meta.env.BASE_URL)} alt={name} className="banner-section__image--2" loading="lazy" />
                   <span className="banner-section__text--10">{name}{normalizeHomeBackground(cfg.site.homeBackground) === id ? " ✓ đang dùng" : ""}</span>
-                </button>
+                </Button>
               ))}
             </div>
             <div className="banner-section__layout--3 admin-flex-row">
@@ -136,7 +136,7 @@ export default function BannerSection({ canEdit, canViewDemonKingBackgrounds, sh
                   placeholder="https://…/anh-nen.jpg"
                   onChange={setDraft} maxLength={500} />
               </label>
-              <button type="button" disabled={!canEdit || cfgSaving}
+              <Button type="button" disabled={!canEdit || cfgSaving}
                 onClick={() => {
                   const v = linkDraft.trim()
                   if (!/^https:\/\/[^\s]+$/.test(v)) { showToast?.('Link ảnh phải bắt đầu bằng https://', 'error'); return }
@@ -144,12 +144,12 @@ export default function BannerSection({ canEdit, canViewDemonKingBackgrounds, sh
                 }}
                 className="banner-section__button--5 admin-bg-surface admin-accent-surface">
                 {cfgSaving ? 'Đang lưu…' : 'Áp dụng link'}
-              </button>
-              <button type="button" disabled={!canEdit || cfgSaving}
+              </Button>
+              <Button type="button" disabled={!canEdit || cfgSaving}
                 onClick={() => saveHomeBackground("none", "Không nền")} aria-pressed={cfg.site.homeBackground === "none"}
                 className={`banner-section__button--6 ${cfg.site.homeBackground === "none" ? "banner-section__button--7 admin-bg-surface admin-accent-surface" : "banner-section__button--8"}`}>
                 Không nền{cfg.site.homeBackground === "none" ? " ✓" : ""}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

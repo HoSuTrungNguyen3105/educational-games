@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { imageService } from "../../services/api.js";
-import { ConfirmModal, EmptyState, IconTrash, IconUpload, Loader, ManagementHeader, Modal, SearchInput, ViewToggle, useViewMode } from '../../components/ui';
+import { Button, Input, ConfirmModal, EmptyState, IconTrash, IconUpload, Loader, ManagementHeader, Modal, ViewToggle, useViewMode } from "../../components/ui";
 import { Image, Copy, X, FolderOpen, RefreshCw } from "lucide-react";
 import { useConfirm } from "../../hooks/useConfirm.js";
 import RangePagination from "../../components/RangePagination.jsx";
@@ -30,10 +30,10 @@ function UrlRow({ url, onCopy, dark = false }) {
     <div className={`image-library__layout admin-flex-row admin-min-width-zero ${dark ? "image-library__text" : "image-library__text--2 admin-muted-text"}`}
       onClick={e => e.stopPropagation()}>
       <span className="image-library__text--3 admin-flex-grow admin-min-width-zero" title={url}>{url}</span>
-      <button onClick={() => onCopy(url)} title="Copy URL ảnh" aria-label="Copy URL ảnh"
+      <Button onClick={() => onCopy(url)} title="Copy URL ảnh" aria-label="Copy URL ảnh"
         className={`image-library__button ${dark ? "image-library__button--2 admin-white-text admin-bg-surface" : "image-library__button--3 admin-muted-text admin-bg-surface admin-accent-surface"}`}>
         <Copy className="image-library__copy" />
-      </button>
+      </Button>
     </div>
   );
 }
@@ -219,43 +219,43 @@ export default function ImageLibrary({ user, showToast }) {
     <div className="image-library__block">
       <ManagementHeader title="Thư viện ảnh" subtitle="Tải lên và quản lý ảnh dùng trong trò chơi">
         <ViewToggle mode={viewMode} onChange={setViewMode} className="image-library__view-toggle" />
-        <button onClick={() => fileInput.current?.click()} disabled={uploading}
+        <Button onClick={() => fileInput.current?.click()} disabled={uploading}
           className="image-library__button--4 admin-ink-surface admin-flex-row admin-bg-surface admin-accent-surface">
           <IconUpload className="image-library__icon-upload" />
           {uploading ? "Đang tải lên..." : "Tải ảnh lên"}
-        </button>
-        <input ref={fileInput} type="file" accept="image/*" className="image-library__field" onChange={e => handleUpload(e.target.files)} />
-        <input ref={multiInput} type="file" accept="image/*" multiple className="image-library__field" onChange={e => handleUpload(e.target.files)} />
+        </Button>
+        <Input variant="plain" eventChange ref={fileInput} type="file" accept="image/*" className="image-library__field" onChange={e => handleUpload(e.target.files)} />
+        <Input variant="plain" eventChange ref={multiInput} type="file" accept="image/*" multiple className="image-library__field" onChange={e => handleUpload(e.target.files)} />
         {isAdmin && (
-          <button onClick={handleSync} disabled={syncing}
+          <Button onClick={handleSync} disabled={syncing}
             className="image-library__button--5 admin-flex-row admin-white-text admin-bg-surface admin-accent-surface">
             <RefreshCw className={`image-library__refresh-cw ${syncing ? "image-library__refresh-cw--2" : ""}`} />
             {syncing ? "Đang đồng bộ..." : "Đồng bộ"}
-          </button>
+          </Button>
         )}
       </ManagementHeader>
 
       {syncMsg && (
         <div className={`image-library__layout--2 admin-flex-row ${syncMsg.type === "success" ? "image-library__panel admin-bg-surface admin-accent-surface" : "image-library__panel--2 admin-border-danger admin-bg-surface admin-accent-surface"}`}>
           <span className="image-library__text--5 admin-flex-grow">{syncMsg.text}</span>
-          <button onClick={() => setSyncMsg(null)} className="image-library__button--6">
+          <Button onClick={() => setSyncMsg(null)} className="image-library__button--6">
             <X className="image-library__x" />
-          </button>
+          </Button>
         </div>
       )}
 
       <div className="image-library__layout--3 admin-flex-row">
-        <SearchInput value={searchQuery} onChange={setSearchQuery}
+        <Input variant="search" value={searchQuery} onChange={setSearchQuery}
           onKeyDown={e => e.key === "Enter" && handleSearch()}
           placeholder="Tìm ảnh theo tag, folder..."
           className="image-library__search-input admin-flex-grow" />
-        <button onClick={handleSearch} disabled={searching}
+        <Button onClick={handleSearch} disabled={searching}
           className="image-library__button--7 admin-bg-surface admin-accent-surface">
           {searching ? "Đang tìm..." : "Tìm kiếm"}
-        </button>
+        </Button>
         <div className="image-library__layout--4 admin-flex-row">
           <FolderOpen className="image-library__folder-open admin-muted-text" />
-          <input value={folder} onChange={e => handleFolderChange(e.target.value)}
+          <Input variant="plain" eventChange value={folder} onChange={e => handleFolderChange(e.target.value)}
             className="image-library__field--2" placeholder="edu-game" />
         </div>
       </div>
@@ -263,11 +263,11 @@ export default function ImageLibrary({ user, showToast }) {
       {selected.length > 0 && (
         <div className="image-library__layout--5 admin-flex-row admin-bg-surface admin-accent-surface">
           <span className="image-library__text--6">Đã chọn {selected.length} ảnh</span>
-          <button onClick={handleDeleteSelected}
+          <Button onClick={handleDeleteSelected}
             className="image-library__button--8 admin-flex-row admin-white-text admin-bg-surface admin-accent-surface">
             <IconTrash className="image-library__icon-trash" /> Xóa
-          </button>
-          <button onClick={() => setSelected([])} className="image-library__button--9">Bỏ chọn</button>
+          </Button>
+          <Button onClick={() => setSelected([])} className="image-library__button--9">Bỏ chọn</Button>
         </div>
       )}
 
@@ -283,7 +283,7 @@ export default function ImageLibrary({ user, showToast }) {
                 <img src={img.url} alt={img.publicId} className="image-library__image" loading="lazy" />
               </div>
               <div className="image-library__block--2">
-                <input type="checkbox" checked={selected.includes(img.publicId)}
+                <Input variant="plain" eventChange type="checkbox" checked={selected.includes(img.publicId)}
                   onChange={e => { e.stopPropagation(); toggleSelect(img.publicId); }}
                   className="image-library__field--3" />
               </div>
@@ -298,10 +298,10 @@ export default function ImageLibrary({ user, showToast }) {
                 <UrlRow url={img.url} onCopy={copyUrl} />
                 <div className="image-library__layout--7 admin-flex-row">
                   <span className="image-library__text--7 admin-muted-text">{img.format} · {formatBytes(img.bytes)} · {img.width}×{img.height}</span>
-                  <button onClick={e => { e.stopPropagation(); handleDelete(img); }} title="Xóa ảnh" aria-label="Xóa ảnh"
+                  <Button onClick={e => { e.stopPropagation(); handleDelete(img); }} title="Xóa ảnh" aria-label="Xóa ảnh"
                     className="image-library__button--10 admin-flex-row admin-bg-surface admin-accent-surface">
                     <IconTrash className="image-library__icon-trash" />
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>
@@ -314,7 +314,7 @@ export default function ImageLibrary({ user, showToast }) {
             {images.map(img => (
               <div key={img.publicId} className="image-library__layout--8 admin-paper-surface admin-flex-row admin-bg-surface"
                 onClick={() => setPreview(img)}>
-                <input type="checkbox" checked={selected.includes(img.publicId)}
+                <Input variant="plain" eventChange type="checkbox" checked={selected.includes(img.publicId)}
                   onChange={e => { e.stopPropagation(); toggleSelect(img.publicId); }}
                   onClick={e => e.stopPropagation()}
                   className="image-library__field--4" />
@@ -327,12 +327,12 @@ export default function ImageLibrary({ user, showToast }) {
                   <p className="image-library__text--11 admin-muted-text">{formatDate(img.createdAt)}</p>
                 </div>
                 <div className="image-library__layout--9 admin-flex-row" onClick={e => e.stopPropagation()}>
-                  <button onClick={() => copyUrl(img.url)} className="image-library__button--11 admin-muted-text admin-bg-surface admin-accent-surface">
+                  <Button onClick={() => copyUrl(img.url)} className="image-library__button--11 admin-muted-text admin-bg-surface admin-accent-surface">
                     <Copy className="image-library__copy--2" />
-                  </button>
-                  <button onClick={() => handleDelete(img)} className="image-library__button--12 admin-bg-surface admin-accent-surface">
+                  </Button>
+                  <Button onClick={() => handleDelete(img)} className="image-library__button--12 admin-bg-surface admin-accent-surface">
                     <IconTrash className="image-library__icon-trash--2" />
-                  </button>
+                  </Button>
                 </div>
               </div>
             ))}
@@ -344,7 +344,7 @@ export default function ImageLibrary({ user, showToast }) {
             <thead>
               <tr className="image-library__table-row admin-muted-text admin-bg-surface admin-accent-surface">
                 <th className="image-library__header-cell">
-                  <input type="checkbox" checked={selected.length === images.length && images.length > 0}
+                  <Input variant="plain" eventChange type="checkbox" checked={selected.length === images.length && images.length > 0}
                     onChange={toggleSelectAll} className="image-library__field--5" />
                 </th>
                 <th className="image-library__header-cell--2">Ảnh</th>
@@ -361,7 +361,7 @@ export default function ImageLibrary({ user, showToast }) {
                 <tr key={img.publicId} className="image-library__table-row--2"
                   onClick={() => setPreview(img)}>
                   <td className="image-library__cell" onClick={e => e.stopPropagation()}>
-                    <input type="checkbox" checked={selected.includes(img.publicId)}
+                    <Input variant="plain" eventChange type="checkbox" checked={selected.includes(img.publicId)}
                       onChange={() => toggleSelect(img.publicId)} className="image-library__field--5" />
                   </td>
                   <td className="image-library__cell">
@@ -377,12 +377,12 @@ export default function ImageLibrary({ user, showToast }) {
                   <td className="image-library__cell--6 admin-muted-text">{formatDate(img.createdAt)}</td>
                   <td className="image-library__cell" onClick={e => e.stopPropagation()}>
                     <div className="image-library__layout--10 admin-flex-row">
-                      <button onClick={() => copyUrl(img.url)} className="image-library__button--13 admin-muted-text admin-bg-surface admin-accent-surface">
+                      <Button onClick={() => copyUrl(img.url)} className="image-library__button--13 admin-muted-text admin-bg-surface admin-accent-surface">
                         <Copy className="image-library__copy" />
-                      </button>
-                      <button onClick={() => handleDelete(img)} className="image-library__button--14 admin-bg-surface admin-accent-surface">
+                      </Button>
+                      <Button onClick={() => handleDelete(img)} className="image-library__button--14 admin-bg-surface admin-accent-surface">
                         <IconTrash className="image-library__icon-trash" />
-                      </button>
+                      </Button>
                     </div>
                   </td>
                 </tr>
@@ -396,8 +396,8 @@ export default function ImageLibrary({ user, showToast }) {
       {searchMode ? (
         <div className="image-library__layout--11 admin-muted-text admin-flex-row admin-bg-surface admin-accent-surface">
           <span className="image-library__text--5 admin-flex-grow">Đang xem {images.length} kết quả tìm kiếm (tìm kiếm không phân trang).</span>
-          <button onClick={() => { setSearchQuery(""); setSearchMode(false); setPage(1); }}
-            className="image-library__button--15">Quay lại danh sách</button>
+          <Button onClick={() => { setSearchQuery(""); setSearchMode(false); setPage(1); }}
+            className="image-library__button--15">Quay lại danh sách</Button>
         </div>
       ) : images.length > 0 ? (
         <div className="image-library__layout--12 admin-flex-row">
@@ -433,14 +433,14 @@ export default function ImageLibrary({ user, showToast }) {
                 <p className="image-library__text--16 admin-muted-text">{preview.url}</p>
               </div>
               <div className="image-library__block--6">
-                <button onClick={() => copyUrl(preview.url)}
+                <Button onClick={() => copyUrl(preview.url)}
                   className="image-library__button--16 admin-flex-row admin-bg-surface admin-accent-surface">
                   <Copy className="image-library__copy--3" /> Copy URL
-                </button>
-                <button onClick={() => { handleDelete(preview); setPreview(null); }}
+                </Button>
+                <Button onClick={() => { handleDelete(preview); setPreview(null); }}
                   className="image-library__button--17 admin-flex-row admin-bg-surface admin-accent-surface">
                   <IconTrash className="image-library__icon-trash--3" /> Xóa ảnh
-                </button>
+                </Button>
               </div>
             </div>
           </div>

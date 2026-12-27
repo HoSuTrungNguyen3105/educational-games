@@ -9,7 +9,7 @@ import { navigate } from "../../lib/router.js";
 import { documentService } from "../../services/documentService.js";
 import { matchesQuery } from "../../lib/searchText.js";
 import { useConfirm } from "../../hooks/useConfirm.js";
-import { ConfirmModal, Modal } from "../../components/ui";
+import { ConfirmModal, Modal, Button, Input, Select } from "../../components/ui";
 import CodeEditor from "./documents/CodeEditor.jsx";
 import { ComponentCard } from "./documents/ComponentPreview.jsx";
 import WordPreview from "./documents/WordPreview.jsx";
@@ -1550,7 +1550,7 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
       <div className="docstudio-screen" style={themeStyle}>
         <div className="document-studio-editor__block">
           <p className="document-studio-editor__text--2">{loadError}</p>
-          <button type="button" onClick={goList} className="document-studio-editor__button admin-ink-surface admin-bg-surface admin-accent-surface admin-pill">Về danh sách</button>
+          <Button type="button" onClick={goList} className="document-studio-editor__button admin-ink-surface admin-bg-surface admin-accent-surface admin-pill">Về danh sách</Button>
         </div>
       </div>
     );
@@ -1573,12 +1573,12 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
           </p>
           <label className="docstudio-template-search">
             <Search className="document-studio-editor__search" />
-            <input value={templateQuery} onChange={(e) => setTemplateQuery(e.target.value)}
+            <Input variant="plain" eventChange value={templateQuery} onChange={(e) => setTemplateQuery(e.target.value)}
               placeholder="Tìm mẫu theo tên, môn…" aria-label="Tìm mẫu" />
           </label>
           <div className="docstudio-template-list">
             {matching.map((tpl) => (
-              <button key={tpl.id} type="button"
+              <Button key={tpl.id} type="button"
                 className="docstudio-template"
                 onClick={() => loadCatalogTemplate(tpl)}>
                 <span className="docstudio-template-swatch" style={{
@@ -1592,18 +1592,18 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
                   <b>{tpl.name}</b>
                   <small>{tpl.categoryLabel} · {modeName(tpl.defaultMode)} · {tpl.gradeRange}</small>
                 </span>
-              </button>
+              </Button>
             ))}
             {!matching.length && (
               <p className="docstudio-template-empty">Không có mẫu phù hợp từ khóa.</p>
             )}
           </div>
-          <button type="button" className="docstudio-btn-primary" onClick={() => leaveTo("/dashboard/documents/templates")}>
+          <Button type="button" className="docstudio-btn-primary" onClick={() => leaveTo("/dashboard/documents/templates")}>
             <LayoutTemplate className="document-studio-editor__layout-template" /> Mở thư viện đầy đủ
-          </button>
-          <button type="button" className="docstudio-btn-ghost" onClick={() => setUploadOpen(true)}>
+          </Button>
+          <Button type="button" className="docstudio-btn-ghost" onClick={() => setUploadOpen(true)}>
             <Upload className="document-studio-editor__upload" /> Tải file lên (DOCX/PPTX/HTML/JSON)
-          </button>
+          </Button>
         </aside>
       );
     }
@@ -1613,7 +1613,7 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
         <aside className="docstudio-flyout">
           <h3>Cài đặt tài liệu</h3>
           <label className="docstudio-label" htmlFor="docstudio-name">Tên tài liệu</label>
-          <input id="docstudio-name" className="docstudio-input" value={name}
+          <Input variant="plain" eventChange id="docstudio-name" className="docstudio-input" value={name}
             onChange={(e) => setName(e.target.value)} placeholder="Tên tài liệu…" />
 
           {docType === "word" && (
@@ -1631,16 +1631,16 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
           {docType === "powerpoint" && (
             <>
               <label className="docstudio-label" htmlFor="docstudio-ratio">Tỷ lệ slide</label>
-              <select id="docstudio-ratio" className="docstudio-select" value={ratio}
+              <Select variant="plain" eventChange id="docstudio-ratio" className="docstudio-select" value={ratio}
                 onChange={(e) => setRatio(e.target.value)}>
                 <option value="16:9">16:9 (mặc định)</option>
                 <option value="4:3">4:3</option>
-              </select>
+              </Select>
             </>
           )}
 
           <label className="docstudio-check">
-            <input type="checkbox" checked={autosave}
+            <Input variant="plain" eventChange type="checkbox" checked={autosave}
               onChange={(e) => setAutosave(e.target.checked)} />
             Tự động lưu bản nháp khi soạn
           </label>
@@ -1655,32 +1655,32 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
 
             <div className="document-studio-editor__block--2">
               <div className="document-studio-editor__layout admin-flex-row">
-                <button type="button" className="docstudio-btn-small" onClick={() => setAiPrompt("Tạo giáo án bài toán lớp 3 về phép nhân")}>
+                <Button type="button" className="docstudio-btn-small" onClick={() => setAiPrompt("Tạo giáo án bài toán lớp 3 về phép nhân")}>
                   Toán học
-                </button>
-                <button type="button" className="docstudio-btn-small" onClick={() => setAiPrompt("Tạo bài giảng ngữ văn về tác phẩm văn học")}>
+                </Button>
+                <Button type="button" className="docstudio-btn-small" onClick={() => setAiPrompt("Tạo bài giảng ngữ văn về tác phẩm văn học")}>
                   Ngữ văn
-                </button>
-                <button type="button" className="docstudio-btn-small" onClick={() => setAiPrompt("Tạo slide bài giảng khoa học tự nhiên")}>
+                </Button>
+                <Button type="button" className="docstudio-btn-small" onClick={() => setAiPrompt("Tạo slide bài giảng khoa học tự nhiên")}>
                   Khoa học
-                </button>
-                <button type="button" className="docstudio-btn-small" onClick={() => setAiPrompt("Tạo tài liệu ôn tập lịch sử")}>
+                </Button>
+                <Button type="button" className="docstudio-btn-small" onClick={() => setAiPrompt("Tạo tài liệu ôn tập lịch sử")}>
                   Lịch sử
-                </button>
+                </Button>
               </div>
             </div>
 
             <div className="document-studio-editor__layout--2 admin-flex-row">
-              <textarea id="docstudio-ai-prompt" className="document-studio-editor__textarea admin-flex-grow docstudio-input"
+              <Input type="textarea" variant="plain" eventChange id="docstudio-ai-prompt" className="document-studio-editor__textarea admin-flex-grow docstudio-input"
                 value={aiPrompt}
                 onChange={(e) => setAiPrompt(e.target.value)}
                 placeholder="Nhập yêu cầu chi tiết... VD: Tạo giáo án bài toán lớp 3 về phép nhân với 3 ví dụ minh họa và bài tập thực hành..." />
             </div>
 
             <div className="document-studio-editor__layout--3 admin-flex-row">
-              <button type="button" className="document-studio-editor__button--2 admin-flex-grow docstudio-btn-primary" onClick={handleAiGenerate} disabled={generating}>
+              <Button type="button" className="document-studio-editor__button--2 admin-flex-grow docstudio-btn-primary" onClick={handleAiGenerate} disabled={generating}>
                 <Sparkles className="document-studio-editor__sparkles" /> {generating ? "Đang tạo…" : `Tạo ${docType === "word" ? "Word" : "PowerPoint"}`}
-              </button>
+              </Button>
             </div>
 
             <p className="document-studio-editor__text--5 docstudio-flyout-hint">
@@ -1690,18 +1690,18 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
             </p>
           </div>
 
-          <button type="button" className="docstudio-btn-primary" onClick={handleSave} disabled={saving}>
+          <Button type="button" className="docstudio-btn-primary" onClick={handleSave} disabled={saving}>
             <Save className="document-studio-editor__save" /> {saving ? "Đang lưu…" : "Lưu tài liệu"}
-          </button>
-          <button type="button" className="docstudio-btn-ghost" onClick={handleDuplicate} disabled={duplicating}>
+          </Button>
+          <Button type="button" className="docstudio-btn-ghost" onClick={handleDuplicate} disabled={duplicating}>
             <Copy className="document-studio-editor__copy" /> {duplicating ? "Đang nhân bản…" : "Nhân bản tài liệu"}
-          </button>
-          <button type="button" className="docstudio-btn-ghost" onClick={convertIntoCurrent}>
+          </Button>
+          <Button type="button" className="docstudio-btn-ghost" onClick={convertIntoCurrent}>
             <ArrowLeftRight className="document-studio-editor__arrow-left-right" /> Chuyển đổi từ {modeName(mode === "html" ? "json" : "html")}
-          </button>
-          <button type="button" className="docstudio-btn-ghost" onClick={leaveEditor}>
+          </Button>
+          <Button type="button" className="docstudio-btn-ghost" onClick={leaveEditor}>
             <ArrowLeft className="document-studio-editor__arrow-left" /> Về danh sách tài liệu
-          </button>
+          </Button>
         </aside>
       );
     }
@@ -1714,14 +1714,14 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
           <p className="docstudio-flyout-hint">
             {mode === "html" ? "Chèn thẻ <img> tại vị trí con trỏ." : docType === "word" ? "Thêm một khối hình ảnh vào cuối tài liệu." : "Thêm một slide hình ảnh vào cuối bài."}
           </p>
-          <button type="button" className="docstudio-btn-ghost" onClick={() => setImagePickerOpen(true)}>
+          <Button type="button" className="docstudio-btn-ghost" onClick={() => setImagePickerOpen(true)}>
             <ImageIcon className="document-studio-editor__image-icon" /> Thư viện ảnh / tải lên / dán link…
-          </button>
+          </Button>
           <p className="docstudio-flyout-hint">
             Chọn ảnh có sẵn trong thư viện ảnh dùng chung, tải ảnh mới lên thư viện, hoặc dán link ảnh — tài liệu chỉ lưu đường dẫn nên không bị nặng file.
           </p>
           <label className="docstudio-label" htmlFor="docstudio-img-src">Đường dẫn ảnh</label>
-          <input id="docstudio-img-src" className="docstudio-input" value={toolForm.src}
+          <Input variant="plain" eventChange id="docstudio-img-src" className="docstudio-input" value={toolForm.src}
             onChange={(e) => { setSrcPreviewState("idle"); setToolForm((f) => ({ ...f, src: e.target.value })); }}
             placeholder="https://… hoặc /images/…" />
           {srcValue && (
@@ -1739,18 +1739,18 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
           {docType === "powerpoint" && mode === "json" && (
             <>
               <label className="docstudio-label" htmlFor="docstudio-img-title">Tiêu đề slide</label>
-              <input id="docstudio-img-title" className="docstudio-input" value={toolForm.title}
+              <Input variant="plain" eventChange id="docstudio-img-title" className="docstudio-input" value={toolForm.title}
                 onChange={(e) => setToolForm((f) => ({ ...f, title: e.target.value }))}
                 placeholder="VD: Hình minh hoạ" />
             </>
           )}
           <label className="docstudio-label" htmlFor="docstudio-img-alt">Mô tả ảnh (alt)</label>
-          <input id="docstudio-img-alt" className="docstudio-input" value={toolForm.alt}
+          <Input variant="plain" eventChange id="docstudio-img-alt" className="docstudio-input" value={toolForm.alt}
             onChange={(e) => setToolForm((f) => ({ ...f, alt: e.target.value }))}
             placeholder="Mô tả ngắn cho ảnh" />
-          <button type="button" className="docstudio-btn-primary" onClick={handleInsertImage}>
+          <Button type="button" className="docstudio-btn-primary" onClick={handleInsertImage}>
             <ImageIcon className="document-studio-editor__image-icon" /> Chèn hình ảnh
-          </button>
+          </Button>
         </aside>
       );
     }
@@ -1762,9 +1762,9 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
       const kindLabel = CUSTOM_FORM_KINDS.find((k) => k.id === kind)?.label || "Tuỳ chỉnh";
       return (
         <aside className="docstudio-flyout">
-          <button type="button" className="docstudio-comp-back" onClick={() => setCustomKind(null)}>
+          <Button type="button" className="docstudio-comp-back" onClick={() => setCustomKind(null)}>
             <ArrowLeft className="document-studio-editor__arrow-left--2" /> Thư viện thành phần
-          </button>
+          </Button>
           <h3>{kindLabel}</h3>
           <p className="docstudio-flyout-hint">
             {isTable
@@ -1774,7 +1774,7 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
           {(docType === "powerpoint" && mode === "json") && (
             <>
               <label className="docstudio-label" htmlFor="docstudio-tool-title">Tiêu đề slide</label>
-              <input id="docstudio-tool-title" className="docstudio-input" value={toolForm.title}
+              <Input variant="plain" eventChange id="docstudio-tool-title" className="docstudio-input" value={toolForm.title}
                 onChange={(e) => setToolForm((f) => ({ ...f, title: e.target.value }))}
                 placeholder={isTable ? "VD: Bảng so sánh" : "VD: Mục tiêu bài học"} />
             </>
@@ -1782,21 +1782,21 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
           <label className="docstudio-label" htmlFor="docstudio-tool-text">
             {isTable ? "Nội dung bảng" : kind === "quote" ? "Nội dung trích dẫn" : "Các mục"}
           </label>
-          <textarea id="docstudio-tool-text" className="docstudio-textarea" value={toolForm.text}
+          <Input type="textarea" variant="plain" eventChange id="docstudio-tool-text" className="docstudio-textarea" value={toolForm.text}
             onChange={(e) => setToolForm((f) => ({ ...f, text: e.target.value }))}
             placeholder={isTable ? "Cột 1 | Cột 2\nÔ 1 | Ô 2" : "Mục 1\nMục 2"} />
           {kind === "list" && (
             <label className="docstudio-check">
-              <input type="checkbox" checked={toolForm.ordered}
+              <Input variant="plain" eventChange type="checkbox" checked={toolForm.ordered}
                 onChange={(e) => setToolForm((f) => ({ ...f, ordered: e.target.checked }))} />
               Danh sách có thứ tự (1, 2, 3…)
             </label>
           )}
-          <button type="button" className="docstudio-btn-primary" onClick={
+          <Button type="button" className="docstudio-btn-primary" onClick={
             isTable ? handleInsertTable : kind === "list" ? handleInsertList : handleInsertQuote
           }>
             <Play className="document-studio-editor__play" /> Chèn vào tài liệu
-          </button>
+          </Button>
         </aside>
       );
     };
@@ -1824,16 +1824,16 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
           </p>
           <label className="docstudio-template-search">
             <Search className="document-studio-editor__search" />
-            <input value={componentQuery} onChange={(e) => setComponentQuery(e.target.value)}
+            <Input variant="plain" eventChange value={componentQuery} onChange={(e) => setComponentQuery(e.target.value)}
               placeholder="Tìm thành phần (gõ không dấu cũng được)…" aria-label="Tìm thành phần" />
           </label>
           <div className="docstudio-comp-chips" role="tablist" aria-label="Lọc theo nhóm thành phần">
             {[{ id: "all", label: "Tất cả" }, ...COMPONENT_GROUPS].map((g) => (
-              <button key={g.id} type="button" role="tab" aria-selected={componentGroup === g.id}
+              <Button key={g.id} type="button" role="tab" aria-selected={componentGroup === g.id}
                 className={`docstudio-comp-chip ${componentGroup === g.id ? "is-active" : ""}`}
                 onClick={() => setComponentGroup(g.id)}>
                 {g.label}
-              </button>
+              </Button>
             ))}
           </div>
           <div className="docstudio-comp-list">
@@ -1858,10 +1858,10 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
             <span className="docstudio-label">Hoặc tự tạo nội dung</span>
             <div className="docstudio-comp-custom-btns">
               {CUSTOM_FORM_KINDS.map((k) => (
-                <button key={k.id} type="button" className="docstudio-comp-custom-btn"
+                <Button key={k.id} type="button" className="docstudio-comp-custom-btn"
                   onClick={() => setCustomKind(k.id)}>
                   {k.label}…
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -1880,16 +1880,16 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
     <div className={`docstudio-screen ${docType === "powerpoint" ? "is-powerpoint" : "is-word"}`} style={themeStyle}>
       {/* ── Thanh trên cùng ─────────────────────────────────────────── */}
       <header className="docstudio-topbar">
-        <button type="button" onClick={leaveEditor} className="docstudio-ghost-btn" title="Quay lại danh sách tài liệu">
+        <Button type="button" onClick={leaveEditor} className="docstudio-ghost-btn" title="Quay lại danh sách tài liệu">
           <ArrowLeft className="document-studio-editor__arrow-left" /> <span className="document-studio-editor__text--6">Quay lại</span>
-        </button>
-        <button type="button" onClick={leaveEditor} className="docstudio-logo" title="Về danh sách tài liệu">
+        </Button>
+        <Button type="button" onClick={leaveEditor} className="docstudio-logo" title="Về danh sách tài liệu">
           <BookOpen className="document-studio-editor__book-open" />
-        </button>
+        </Button>
         <span className="document-studio-editor__text--7 docstudio-topbar-sep" />
         <div className="document-studio-editor__block--3 admin-min-width-zero">
           <h1 className="docstudio-topbar-title">Teacher Document Studio</h1>
-          <input value={name} onChange={(e) => setName(e.target.value)}
+          <Input variant="plain" eventChange value={name} onChange={(e) => setName(e.target.value)}
             className="docstudio-name-input" placeholder="Tên tài liệu…" aria-label="Tên tài liệu" />
         </div>
 
@@ -1903,20 +1903,20 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
                     ? `✓ Đã lưu${lastSaved.auto ? " tự động" : ""} lúc ${lastSaved.at.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`
                     : "✓ Đã lưu"}
           </span>
-          <button type="button" className="docstudio-ai-btn" onClick={() => setAiOpen(true)}>
+          <Button type="button" className="docstudio-ai-btn" onClick={() => setAiOpen(true)}>
             <Sparkles className="document-studio-editor__sparkles" /> <span className="document-studio-editor__text--6">Trợ lý AI</span>
-          </button>
-          <button type="button" className="docstudio-ghost-btn" onClick={leaveEditor}>
+          </Button>
+          <Button type="button" className="docstudio-ghost-btn" onClick={leaveEditor}>
             <FolderOpen className="document-studio-editor__folder-open" /> <span className="document-studio-editor__text--8">Tài liệu của tôi</span>
-          </button>
+          </Button>
           <span className="docstudio-avatar" title="Giáo viên"><UserRound className="document-studio-editor__user-round" /></span>
-          <button type="button" className="document-studio-editor__button--3 docstudio-export-btn" onClick={handleExport} disabled={exporting}
+          <Button type="button" className="document-studio-editor__button--3 docstudio-export-btn" onClick={handleExport} disabled={exporting}
             title={`Xuất file ${docType === "word" ? ".docx" : ".pptx"} thật`}>
             <Download className="document-studio-editor__download" /> {exporting ? "Đang xuất…" : theme.exportLabel}
-          </button>
-          <button type="button" className="docstudio-save-btn" onClick={handleSave} disabled={saving}>
+          </Button>
+          <Button type="button" className="docstudio-save-btn" onClick={handleSave} disabled={saving}>
             <Save className="document-studio-editor__save" /> <span className="document-studio-editor__text--6">Lưu</span>
-          </button>
+          </Button>
         </div>
       </header>
 
@@ -1927,16 +1927,16 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
             Đang đặt: <strong>{pendingPlace.comp.name}</strong> — di chuột trong khung
             Xem trước tới vị trí muốn chèn rồi bấm để đặt phần tử vào đó.
           </span>
-          <button type="button" onClick={() => setPendingPlace(null)}>Huỷ (Esc)</button>
+          <Button type="button" onClick={() => setPendingPlace(null)}>Huỷ (Esc)</Button>
         </div>
       )}
 
       {/* {notice && (
         <div className="mx-3 mt-2 flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-[13px] text-sky-900" role="status">
           <span className="flex-1">{notice}</span>
-          <button type="button" className="shrink-0" onClick={() => setNotice("")} aria-label="Đóng thông báo">
+          <Button type="button" className="shrink-0" onClick={() => setNotice("")} aria-label="Đóng thông báo">
             <X className="h-4 w-4" />
-          </button>
+          </Button>
         </div>
       )} */}
 
@@ -1948,14 +1948,14 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
               const Icon = item.icon;
               const active = tool === item.id;
               return (
-                <button key={item.id} type="button"
+                <Button key={item.id} type="button"
                   className={`docstudio-rail-btn ${active ? "is-active" : ""}`}
                   onClick={() => {
                     setTool(item.id);
                     if (item.id === "content") editorRef.current?.focus();
                   }}>
                   <Icon /> <span>{item.label}</span>
-                </button>
+                </Button>
               );
             })}
           </aside>
@@ -1973,36 +1973,36 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
                     <div className="docstudio-tabs" role="tablist" aria-label="Chế độ soạn"
                       style={{ "--seg-pos": mode === "json" ? 0 : 1 }}>
                       {[["json", "{ } Normal"], ["html", "<> HTML/CSS"]].map(([m, label]) => (
-                        <button key={m} type="button" role="tab" aria-selected={mode === m}
+                        <Button key={m} type="button" role="tab" aria-selected={mode === m}
                           className={`docstudio-tab ${mode === m ? "is-active" : ""}`}
                           onClick={() => switchMode(m)}>
                           {label}
-                        </button>
+                        </Button>
                       ))}
                     </div>
                     <span className="document-studio-editor__text--9 admin-flex-grow" />
                     {!previewOpen && (
-                      <button type="button" className="docstudio-tool-btn" onClick={openPreview}
+                      <Button type="button" className="docstudio-tool-btn" onClick={openPreview}
                         title="Mở lại khung xem trước">
                         <Eye className="document-studio-editor__eye" /> Xem trước
-                      </button>
+                      </Button>
                     )}
-                    <button type="button" className="docstudio-tool-btn" onClick={() => editorRef.current?.openSearch()} title="Tìm & thay thế (Ctrl+F / Ctrl+H)">
+                    <Button type="button" className="docstudio-tool-btn" onClick={() => editorRef.current?.openSearch()} title="Tìm & thay thế (Ctrl+F / Ctrl+H)">
                       <Search className="document-studio-editor__search" /> Tìm
-                    </button>
-                    <button type="button" className="docstudio-tool-btn" onClick={handleFormat} title="Định dạng mã nguồn">
+                    </Button>
+                    <Button type="button" className="docstudio-tool-btn" onClick={handleFormat} title="Định dạng mã nguồn">
                       <Wand2 className="document-studio-editor__wand2" /> Format
-                    </button>
+                    </Button>
                   </>
                 ) : (
                   // PowerPoint: chỉ hiển thị nút Xem trước
                   <>
                     <span className="document-studio-editor__text--9 admin-flex-grow" />
                     {!previewOpen && (
-                      <button type="button" className="docstudio-tool-btn" onClick={openPreview}
+                      <Button type="button" className="docstudio-tool-btn" onClick={openPreview}
                         title="Mở lại khung xem trước">
                         <Eye className="document-studio-editor__eye" /> Xem trước
-                      </button>
+                      </Button>
                     )}
                   </>
                 )}
@@ -2048,11 +2048,11 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
                       </span>
                     )} */}
                     <span className="document-studio-editor__text--9 admin-flex-grow" />
-                    {/* <button type="button" className="docstudio-convert-btn" onClick={convertIntoCurrent}
+                    {/* <Button type="button" className="docstudio-convert-btn" onClick={convertIntoCurrent}
                       title={`Chuyển đổi nội dung từ ${modeName(mode === "html" ? "json" : "html")} sang chế độ hiện tại`}>
                       <ArrowLeftRight className="w-3.5 h-3.5" />
                       <span className="hidden xl:inline">Chuyển đổi</span>
-                    </button> */}
+                    </Button> */}
                   </div>
                 </>
               ) : null /* PowerPoint: không hiển thị thông báo chỉnh sửa, slide sửa trực tiếp trên Preview bên phải */}
@@ -2081,10 +2081,10 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
                 )}
                 <span className="document-studio-editor__text--9 admin-flex-grow" />
                 {docType === "word" && (
-                  <button type="button" className="docstudio-zoom-btn"
+                  <Button type="button" className="docstudio-zoom-btn"
                     onClick={closePreview} title="Đóng khung xem trước" aria-label="Đóng khung xem trước">
                     <X className="document-studio-editor__x" />
-                  </button>
+                  </Button>
                 )}
               </div>
               <div className="docstudio-preview-body">
@@ -2145,23 +2145,23 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
                 )}
               </div>
               <div className="docstudio-preview-foot">
-                <button type="button" className="docstudio-zoom-btn" aria-label="Thu nhỏ"
+                <Button type="button" className="docstudio-zoom-btn" aria-label="Thu nhỏ"
                   onClick={() => setZoom((z) => Math.max(0.5, +(z - 0.1).toFixed(2)))}>
                   <ZoomOut className="document-studio-editor__zoom-out" />
-                </button>
+                </Button>
                 <span className="docstudio-zoom-val">{Math.round(zoom * 100)}%</span>
-                <button type="button" className="docstudio-zoom-btn" aria-label="Phóng to"
+                <Button type="button" className="docstudio-zoom-btn" aria-label="Phóng to"
                   onClick={() => setZoom((z) => Math.min(MAX_PREVIEW_ZOOM, +(z + 0.1).toFixed(2)))}>
                   <ZoomIn className="document-studio-editor__zoom-in" />
-                </button>
-                <button type="button" className="docstudio-zoom-btn" aria-label="Toàn màn hình" onClick={toggleFullscreen}>
+                </Button>
+                <Button type="button" className="docstudio-zoom-btn" aria-label="Toàn màn hình" onClick={toggleFullscreen}>
                   <Expand className="document-studio-editor__expand" />
-                </button>
+                </Button>
                 {(docType === "word" || mode === "html") && !interactivePreview && (
-                  <button type="button" className="docstudio-zoom-btn" aria-label="In / lưu PDF" onClick={handlePrintPreview}
+                  <Button type="button" className="docstudio-zoom-btn" aria-label="In / lưu PDF" onClick={handlePrintPreview}
                     title="In hoặc lưu PDF qua hộp thoại in của trình duyệt">
                     <Printer className="document-studio-editor__printer" />
-                  </button>
+                  </Button>
                 )}
               </div>
             </section>
@@ -2180,53 +2180,53 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
 
       {/* ── Điều hướng mobile: Soạn / Xem / Công cụ / Lưu / Xuất ─────── */}
       <nav className="docstudio-mobile-nav" aria-label="Thao tác soạn tài liệu">
-        <button type="button" className={!showPreviewMobile && !mobileSheet ? "is-active" : ""}
+        <Button type="button" className={!showPreviewMobile && !mobileSheet ? "is-active" : ""}
           onClick={() => { setShowPreviewMobile(false); setMobileSheet(null); setTool("content"); editorRef.current?.focus(); }}>
           <FileText /> <span>Soạn</span>
-        </button>
-        <button type="button" className={showPreviewMobile ? "is-active" : ""}
+        </Button>
+        <Button type="button" className={showPreviewMobile ? "is-active" : ""}
           onClick={() => { setShowPreviewMobile(true); setMobileSheet(null); }}>
           <Eye /> <span>Xem</span>
-        </button>
-        <button type="button" className={mobileSheet === "tools" ? "is-active" : ""}
+        </Button>
+        <Button type="button" className={mobileSheet === "tools" ? "is-active" : ""}
           onClick={() => setMobileSheet("tools")}>
           <Settings /> <span>Công cụ</span>
-        </button>
-        <button type="button" onClick={handleSave} disabled={saving}>
+        </Button>
+        <Button type="button" onClick={handleSave} disabled={saving}>
           <Save /> <span>{saving ? "Đang lưu" : "Lưu"}</span>
-        </button>
-        <button type="button" onClick={handleExport} disabled={exporting}>
+        </Button>
+        <Button type="button" onClick={handleExport} disabled={exporting}>
           <Download /> <span>{exporting ? "Đang xuất" : "Xuất"}</span>
-        </button>
+        </Button>
       </nav>
 
       {
         mobileSheet === "tools" && (
           <div className="docstudio-mobile-sheet-wrap">
-            <button type="button" className="docstudio-mobile-sheet-backdrop"
+            <Button type="button" className="docstudio-mobile-sheet-backdrop"
               onClick={() => setMobileSheet(null)} aria-label="Đóng bảng công cụ" />
             <section className="docstudio-mobile-sheet" role="dialog" aria-modal="true" aria-label="Công cụ soạn thảo">
               <header className="docstudio-mobile-sheet-head">
                 <strong>Công cụ soạn thảo</strong>
-                <button type="button" onClick={() => setMobileSheet(null)} aria-label="Đóng"><X /></button>
+                <Button type="button" onClick={() => setMobileSheet(null)} aria-label="Đóng"><X /></Button>
               </header>
               <div className="docstudio-mobile-sheet-tools">
                 {[...RAIL_ITEMS, { id: "templates", label: "Mẫu", icon: LayoutTemplate }].map((item) => {
                   const Icon = item.icon;
                   return (
-                    <button key={item.id} type="button"
+                    <Button key={item.id} type="button"
                       className={`docstudio-rail-btn ${tool === item.id ? "is-active" : ""}`}
                       onClick={() => setTool(item.id)}>
                       <Icon /> <span>{item.label}</span>
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
               <div className="docstudio-mobile-sheet-body">
                 {renderToolPanel()}
-                <button type="button" className="docstudio-btn-ghost" onClick={() => { setMobileSheet(null); setUploadOpen(true); }}>
+                <Button type="button" className="docstudio-btn-ghost" onClick={() => { setMobileSheet(null); setUploadOpen(true); }}>
                   <Upload className="document-studio-editor__upload" /> Tải file lên (DOCX/PPTX/HTML/JSON)
-                </button>
+                </Button>
               </div>
             </section>
           </div>
@@ -2268,8 +2268,8 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
               </details>
             )}
             <div className="document-studio-editor__layout--5 admin-flex-row">
-              <button type="button" onClick={() => setExportReport(null)}
-                className="document-studio-editor__button admin-ink-surface admin-bg-surface admin-accent-surface admin-pill">Đóng</button>
+              <Button type="button" onClick={() => setExportReport(null)}
+                className="document-studio-editor__button admin-ink-surface admin-bg-surface admin-accent-surface admin-pill">Đóng</Button>
             </div>
           </Modal>
         )
@@ -2285,7 +2285,7 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
             </p>
             <div className="document-studio-editor__grid">
               {templatesFor(docType).slice(0, 4).map((tpl) => (
-                <button key={tpl.id} type="button"
+                <Button key={tpl.id} type="button"
                   className="document-studio-editor__button--4 admin-panel-surface admin-flex-row admin-bg-surface"
                   onClick={() => { setAiOpen(false); loadCatalogTemplate(tpl); }}>
                   <span className="docstudio-template-swatch" style={{
@@ -2297,16 +2297,16 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
                     <b className="document-studio-editor__text--14">{tpl.name}</b>
                     <small className="document-studio-editor__note admin-muted-text">{tpl.categoryLabel} · {tpl.gradeRange}</small>
                   </span>
-                </button>
+                </Button>
               ))}
             </div>
             <div className="document-studio-editor__layout--6 admin-flex-row">
-              <button type="button" onClick={() => { setAiOpen(false); leaveTo("/dashboard/documents/templates"); }}
+              <Button type="button" onClick={() => { setAiOpen(false); leaveTo("/dashboard/documents/templates"); }}
                 className="document-studio-editor__button--5 admin-bg-surface admin-pill">
                 Mở thư viện mẫu
-              </button>
-              <button type="button" onClick={() => setAiOpen(false)}
-                className="document-studio-editor__button admin-ink-surface admin-bg-surface admin-accent-surface admin-pill">Đóng</button>
+              </Button>
+              <Button type="button" onClick={() => setAiOpen(false)}
+                className="document-studio-editor__button admin-ink-surface admin-bg-surface admin-accent-surface admin-pill">Đóng</Button>
             </div>
           </Modal>
         )

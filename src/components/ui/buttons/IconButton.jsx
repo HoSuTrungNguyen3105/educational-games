@@ -1,8 +1,6 @@
-export function IconButton({ children, onClick, title, className = "", tone = "default" }) {
-  return (
-    <button type="button" onClick={onClick} title={title} aria-label={title}
-      className={`buttons-icon-button__button admin-flex-row admin-pill edu-icon-btn ${tone === "danger" ? "edu-icon-danger" : ""} ${className}`}>
-      {children}
-    </button>
-  );
+import { Button } from "./Button.jsx";
+
+/** Wrapper mỏng giữ tương thích — code mới dùng <Button variant="icon">. */
+export function IconButton({ title, ...props }) {
+  return <Button variant="icon" title={title} aria-label={title} {...props} />;
 }

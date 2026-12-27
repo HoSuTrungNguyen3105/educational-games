@@ -2,9 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   FlaskConical, Info, MessagesSquare, Pencil, Save, Send, SlidersHorizontal, Trash2, Wrench, X,
 } from "lucide-react";
-import {
-  ConfirmModal, GhostButton, Input, ManagementHeader, PrimaryButton, Select, ToggleSwitch,
-} from "../../components/ui";
+import { ConfirmModal, Input, ManagementHeader, Select, ToggleSwitch, Button } from "../../components/ui";
 import { setupService } from "../../services/setupService.js";
 import {
   createCorrection, deleteCorrection, getTutorConfig, listCorrections,
@@ -420,7 +418,7 @@ export default function AiStudioPage({ showToast }) {
 
       <div className="ai-studio__layout--3 admin-flex-row admin-bg-surface admin-accent-surface" role="tablist" aria-label="Nhóm chức năng AI Studio">
         {TABS.map(({ key, label, icon: Icon }) => (
-          <button
+          <Button
             key={key}
             type="button"
             role="tab"
@@ -432,7 +430,7 @@ export default function AiStudioPage({ showToast }) {
           >
             <Icon className="ai-studio__icon" />
             {label}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -450,7 +448,7 @@ export default function AiStudioPage({ showToast }) {
                 className="ai-studio__label admin-muted-text">
                 Temperature (Độ sáng tạo): {temperature.toFixed(2)}
               </label>
-              <input
+              <Input variant="plain" eventChange
                 id="ai-studio-temperature"
                 type="range" min={0} max={0.5} step={0.05}
                 value={temperature}
@@ -473,10 +471,10 @@ export default function AiStudioPage({ showToast }) {
             </div>
             <div className="ai-studio__layout--5 admin-flex-row">
               {PROMPT_VARIABLES.map((token) => (
-                <button key={token} type="button" onClick={() => insertVariable(token)}
+                <Button key={token} type="button" onClick={() => insertVariable(token)}
                   className="ai-studio__button--4 admin-muted-text admin-panel-surface admin-bg-surface admin-pill">
                   {token}
-                </button>
+                </Button>
               ))}
             </div>
             <Input ref={promptRef} type="textarea" rows={7} value={prompt} onChange={setPrompt}
@@ -510,10 +508,10 @@ export default function AiStudioPage({ showToast }) {
                     ? `Phạm vi này ĐÃ có cấu hình riêng${cfgSavedAt ? ` (lưu lúc ${formatDateTimeVN(cfgSavedAt)})` : ""} — đang áp dụng cho chat thật.`
                     : "Phạm vi này CHƯA có cấu hình riêng — form đang hiển thị bộ mặc định. Bấm Lưu cấu hình để tạo và áp dụng cho chat thật."}
               </p>
-              <PrimaryButton onClick={saveConfig} disabled={cfgSaving || cfgLoading}
+              <Button variant="primary" onClick={saveConfig} disabled={cfgSaving || cfgLoading}
                 className="ai-studio__primary-button admin-flex-row">
                 <Save className="ai-studio__save" /> {cfgSaving ? "Đang lưu…" : "Lưu cấu hình"}
-              </PrimaryButton>
+              </Button>
             </div>
           </div>
         </div>
@@ -531,10 +529,10 @@ export default function AiStudioPage({ showToast }) {
                   Hãy viết nội dung kiến thức CHUẨN vào ô “Nội dung kiến thức chuẩn xác” bên dưới — đừng sao chép nguyên câu trả lời này.
                 </p>
               </div>
-              <button type="button" onClick={() => setReteachNote(null)} aria-label="Đóng ghi chú tham chiếu"
+              <Button type="button" onClick={() => setReteachNote(null)} aria-label="Đóng ghi chú tham chiếu"
                 className="ai-studio__button--5 admin-muted-text">
                 <X className="ai-studio__x" />
-              </button>
+              </Button>
             </div>
           )}
 
@@ -561,14 +559,14 @@ export default function AiStudioPage({ showToast }) {
               placeholder="Nhập nội dung đúng mà Gia sư AI phải dùng khi trả lời chủ đề trên…" full />
             <div className="ai-studio__layout--8 admin-flex-row">
               {editingId && (
-                <GhostButton onClick={resetOvForm} className="ai-studio__ghost-button">
+                <Button variant="ghost" onClick={resetOvForm} className="ai-studio__ghost-button">
                   Huỷ sửa
-                </GhostButton>
+                </Button>
               )}
-              <PrimaryButton onClick={submitCorrection} disabled={ovSaving}
+              <Button variant="primary" onClick={submitCorrection} disabled={ovSaving}
                 className="ai-studio__primary-button admin-flex-row">
                 <Save className="ai-studio__save" /> {ovSaving ? "Đang lưu…" : editingId ? "Cập nhật đính chính" : "Lưu đính chính"}
-              </PrimaryButton>
+              </Button>
             </div>
           </div>
 
@@ -605,12 +603,12 @@ export default function AiStudioPage({ showToast }) {
                       <ToggleSwitch checked={r.active === true}
                         onChange={() => toggleCorrectionActive(r)} />
                       <div className="ai-studio__layout--10 admin-flex-row">
-                        <GhostButton onClick={() => startEditCorrection(r)} className="ai-studio__ghost-button--2 admin-flex-row">
+                        <Button variant="ghost" onClick={() => startEditCorrection(r)} className="ai-studio__ghost-button--2 admin-flex-row">
                           <Pencil className="ai-studio__pencil" /> Sửa
-                        </GhostButton>
-                        <GhostButton onClick={() => setOvConfirmDelete(r)} className="ai-studio__ghost-button--2 admin-flex-row">
+                        </Button>
+                        <Button variant="ghost" onClick={() => setOvConfirmDelete(r)} className="ai-studio__ghost-button--2 admin-flex-row">
                           <Trash2 className="ai-studio__trash2" /> Xoá
-                        </GhostButton>
+                        </Button>
                       </div>
                     </div>
                   </li>
@@ -732,9 +730,9 @@ export default function AiStudioPage({ showToast }) {
           <form onSubmit={submitQuestion} className="ai-studio__form admin-flex-row">
             <Input value={draft} onChange={setDraft} full disabled={pgSending}
               placeholder="Nhập câu hỏi kiểm thử, VD: Tử số và mẫu số là gì?" />
-            <PrimaryButton type="submit" disabled={pgSending} className="ai-studio__primary-button--2 admin-flex-row">
+            <Button variant="primary" type="submit" disabled={pgSending} className="ai-studio__primary-button--2 admin-flex-row">
               <Send className="ai-studio__send" /> {pgSending ? "Đang gửi…" : "Gửi"}
-            </PrimaryButton>
+            </Button>
           </form>
 
           <div className="ai-studio__panel--11">

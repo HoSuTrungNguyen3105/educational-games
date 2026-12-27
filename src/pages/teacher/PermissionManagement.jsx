@@ -8,21 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { permissionService } from "../../services/api.js";
 import { navigate } from "../../lib/router.js";
 import { useModalParam } from "../../hooks/useModalParam.js";
-import {
-  ErrorState,
-  GhostButton,
-  GridCard,
-  IconClose,
-  Loader,
-  ManagementHeader,
-  Modal,
-  PrimaryButton,
-  SearchInput,
-  Select,
-  tableWrapClass,
-  useViewMode,
-  ViewToggle,
-} from "../../components/ui";
+import { ErrorState, GridCard, IconClose, Loader, ManagementHeader, Modal, Select, tableWrapClass, useViewMode, ViewToggle, Button, Input } from "../../components/ui";
 import RangePagination from "../../components/RangePagination.jsx";
 import { rangeForPage } from "../../lib/rangePagination.js";
 import { Download, Eye, Filter, Pencil, Plus } from "lucide-react";
@@ -232,13 +218,13 @@ export default function PermissionManagement({ user, showToast }) {
         <ManagementHeader subtitle="Hệ thống" title="Quyền hạn" />
         <div className="edu-page-title__actions">
           {isAdmin && (
-            <PrimaryButton onClick={openCreate} className="permission__primary-button admin-flex-row">
+            <Button variant="primary" onClick={openCreate} className="permission__primary-button admin-flex-row">
               <Plus className="permission__plus" />
               Tạo Quyền hạn
-            </PrimaryButton>
+            </Button>
           )}
-          <SearchInput value={keyword} onChange={setKeyword} placeholder="Tìm quyền hạn" className="permission__search-input" />
-          <button
+          <Input variant="search" value={keyword} onChange={setKeyword} placeholder="Tìm quyền hạn" className="permission__search-input" />
+          <Button
             type="button"
             onClick={exportCsv}
             disabled={!filtered.length}
@@ -246,8 +232,8 @@ export default function PermissionManagement({ user, showToast }) {
             className="permission__button admin-muted-text admin-paper-surface admin-bg-surface"
           >
             <Download className="permission__download" />
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={clearFilters}
             disabled={!filterActive}
@@ -255,7 +241,7 @@ export default function PermissionManagement({ user, showToast }) {
             className="permission__button--2 admin-muted-text admin-paper-surface admin-bg-surface"
           >
             <Filter className="permission__filter" />
-          </button>
+          </Button>
           <ViewToggle mode={mode} onChange={setMode} />
           <RangePagination
             fromRecord={fromRecord}
@@ -273,9 +259,9 @@ export default function PermissionManagement({ user, showToast }) {
         Danh mục quyền do <span className="font-semibold text-ink">hệ thống định nghĩa sẵn</span> — trang này
         chỉ để xem và tra cứu, không thêm/sửa/xóa quyền tại đây. Muốn cấp hoặc thu quyền cho từng vai trò,
         dùng trang{" "}
-        <button type="button" onClick={() => navigate("/dashboard/roles")} className="font-semibold text-teal hover:underline">
+        <Button type="button" onClick={() => navigate("/dashboard/roles")} className="font-semibold text-teal hover:underline">
           Vai trò
-        </button>
+        </Button>
         (mở "Ma trận quyền" từ cột Số quyền).
       </p> */}
 
@@ -304,16 +290,16 @@ export default function PermissionManagement({ user, showToast }) {
                 </tr>
                 <tr className="permission__table-row--2">
                   <td className="permission__cell">
-                    <input className={cellInput} placeholder="Tìm kiếm" value={filters.id} onChange={(e) => setFilter("id", e.target.value)} />
+                    <Input variant="plain" eventChange className={cellInput} placeholder="Tìm kiếm" value={filters.id} onChange={(e) => setFilter("id", e.target.value)} />
                   </td>
                   <td className="permission__cell--2">
-                    <input className={cellInput} placeholder="Tìm kiếm" value={filters.slug} onChange={(e) => setFilter("slug", e.target.value)} />
+                    <Input variant="plain" eventChange className={cellInput} placeholder="Tìm kiếm" value={filters.slug} onChange={(e) => setFilter("slug", e.target.value)} />
                   </td>
                   <td className="permission__cell--2">
-                    <input className={cellInput} placeholder="Tìm kiếm" value={filters.name_vi} onChange={(e) => setFilter("name_vi", e.target.value)} />
+                    <Input variant="plain" eventChange className={cellInput} placeholder="Tìm kiếm" value={filters.name_vi} onChange={(e) => setFilter("name_vi", e.target.value)} />
                   </td>
                   <td className="permission__cell--2">
-                    <input className={cellInput} placeholder="Tìm kiếm" value={filters.name_en} onChange={(e) => setFilter("name_en", e.target.value)} />
+                    <Input variant="plain" eventChange className={cellInput} placeholder="Tìm kiếm" value={filters.name_en} onChange={(e) => setFilter("name_en", e.target.value)} />
                   </td>
                   <td className="permission__cell--3">
                     <Select className={cellInput} value={filters.module} onChange={(v) => setFilter("module", v)} options={moduleOptions} />
@@ -335,13 +321,13 @@ export default function PermissionManagement({ user, showToast }) {
                     <td className="permission__cell--9 admin-muted-text">{r.updated_at}</td>
                     {isAdmin && (
                       <td className="permission__cell--10">
-                        <button
+                        <Button
                           type="button"
                           onClick={(e) => { e.stopPropagation(); openEdit(r); }}
                           className="permission__button--3 admin-paper-surface admin-bg-surface"
                         >
                           <Pencil className="permission__pencil" /> Cập nhật
-                        </button>
+                        </Button>
                       </td>
                     )}
                   </tr>
@@ -376,9 +362,9 @@ export default function PermissionManagement({ user, showToast }) {
               <h3 className="permission__subsection-title">{detail.name_vi}</h3>
               <p className="permission__text--4">{detail.slug}</p>
             </div>
-            <button type="button" onClick={closeDetail} title="Đóng" className="permission__button--4 admin-muted-text">
+            <Button type="button" onClick={closeDetail} title="Đóng" className="permission__button--4 admin-muted-text">
               <IconClose className="permission__icon-close" />
-            </button>
+            </Button>
           </div>
 
           <div className="permission__grid">
@@ -409,11 +395,11 @@ export default function PermissionManagement({ user, showToast }) {
           </div>
 
           <div className="permission__layout--2 admin-flex-row">
-            <GhostButton onClick={closeDetail}>Đóng</GhostButton>
+            <Button variant="ghost" onClick={closeDetail}>Đóng</Button>
             {isAdmin && (
-              <PrimaryButton onClick={() => openEdit(detail)} className="permission__primary-button--2">
+              <Button variant="primary" onClick={() => openEdit(detail)} className="permission__primary-button--2">
                 <Pencil className="permission__pencil--2" /> Cập nhật
-              </PrimaryButton>
+              </Button>
             )}
           </div>
         </Modal>
@@ -433,15 +419,15 @@ export default function PermissionManagement({ user, showToast }) {
                     : "Slug giữ nguyên để không mất quyền đã cấp cho vai trò."}
                 </p>
               </div>
-              <button type="button" onClick={closeForm} title="Đóng" className="permission__button--4 admin-muted-text">
+              <Button type="button" onClick={closeForm} title="Đóng" className="permission__button--4 admin-muted-text">
                 <IconClose className="permission__icon-close" />
-              </button>
+              </Button>
             </div>
 
             <div className="permission__grid--2">
               <label className="permission__label">
                 Slug quyền *
-                <input
+                <Input variant="plain" eventChange
                   className={cellInput}
                   value={form.slug}
                   onChange={(e) => setFormField("slug", e.target.value)}
@@ -452,7 +438,7 @@ export default function PermissionManagement({ user, showToast }) {
               </label>
               <label className="permission__label">
                 Tên Việt *
-                <input
+                <Input variant="plain" eventChange
                   className={cellInput}
                   value={form.name_vi}
                   onChange={(e) => setFormField("name_vi", e.target.value)}
@@ -462,7 +448,7 @@ export default function PermissionManagement({ user, showToast }) {
               </label>
               <label className="permission__label">
                 Tên Anh *
-                <input
+                <Input variant="plain" eventChange
                   className={cellInput}
                   value={form.name_en}
                   onChange={(e) => setFormField("name_en", e.target.value)}
@@ -472,7 +458,7 @@ export default function PermissionManagement({ user, showToast }) {
               </label>
               <label className="permission__label">
                 Mô-đun *
-                <input
+                <Input variant="plain" eventChange
                   className={cellInput}
                   value={form.module}
                   onChange={(e) => setFormField("module", e.target.value)}
@@ -492,10 +478,10 @@ export default function PermissionManagement({ user, showToast }) {
             </div>
 
             <div className="permission__layout--2 admin-flex-row">
-              <GhostButton type="button" onClick={closeForm}>Huỷ</GhostButton>
-              <PrimaryButton type="submit" disabled={savingForm}>
+              <Button variant="ghost" type="button" onClick={closeForm}>Huỷ</Button>
+              <Button variant="primary" type="submit" disabled={savingForm}>
                 {savingForm ? "Đang lưu..." : form.mode === "create" ? "Tạo Quyền hạn" : "Cập nhật"}
-              </PrimaryButton>
+              </Button>
             </div>
           </form>
         </Modal>

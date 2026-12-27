@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { tableColumnStats } from "../../../lib/documents/tableOps.js";
 
+import { Button, Input, Select } from "../../../components/ui";
 // TableTools — thanh thao tác trên KHỐI BẢNG đang chọn ở chế độ Normal
 // (Giai đoạn 1 §5). Component thuần hiển thị: mọi thao tác đi qua
 // `onOp(op)` về DocumentStudioEditor, nơi dữ liệu thật được sửa bằng
@@ -18,10 +19,10 @@ import { tableColumnStats } from "../../../lib/documents/tableOps.js";
 
 function ToolButton({ title, onClick, disabled = false, children }) {
   return (
-    <button type="button" className="ds-fmt-btn ds-fmt-btn-wide docstudio-tabletool-btn"
+    <Button type="button" className="ds-fmt-btn ds-fmt-btn-wide docstudio-tabletool-btn"
       title={title} disabled={disabled} onClick={onClick}>
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -41,11 +42,11 @@ export function TableTools({ block, onOp, onSaveTemplate, searchQuery, onSearchC
   const rowCount = block.rows?.length || 0;
 
   const colSelect = (value, onChange, label) => (
-    <select className="ds-fmt-fontsize ds-fmt-select-wide" aria-label={label} title={label}
+    <Select variant="plain" eventChange className="ds-fmt-fontsize ds-fmt-select-wide" aria-label={label} title={label}
       value={Math.min(value, Math.max(0, headers.length - 1))}
       onChange={(e) => onChange(Number(e.target.value))}>
       {headers.map((h, i) => <option key={i} value={i}>{h}</option>)}
-    </select>
+    </Select>
   );
 
   return (
@@ -94,12 +95,12 @@ export function TableTools({ block, onOp, onSaveTemplate, searchQuery, onSearchC
       <span className="ds-fmt-sep" aria-hidden="true" />
       <label className="docstudio-tabletools-search" title="Tìm trong bảng — các hàng khớp sẽ được tô sáng ở bản xem trước, dữ liệu không đổi">
         <Search className="documents-table-tools__search" />
-        <input value={searchQuery} onChange={(e) => onSearchChange(e.target.value)}
+        <Input variant="plain" eventChange value={searchQuery} onChange={(e) => onSearchChange(e.target.value)}
           placeholder="Tìm trong bảng…" aria-label="Tìm trong bảng" />
         {searchQuery && (
-          <button type="button" onClick={() => onSearchChange("")} title="Xoá tìm kiếm" aria-label="Xoá tìm kiếm">
+          <Button type="button" onClick={() => onSearchChange("")} title="Xoá tìm kiếm" aria-label="Xoá tìm kiếm">
             <X className="documents-table-tools__x" />
-          </button>
+          </Button>
         )}
       </label>
       {searchQuery && (
@@ -116,7 +117,7 @@ export function TableTools({ block, onOp, onSaveTemplate, searchQuery, onSearchC
       </ToolButton>
       {tplOpen ? (
         <span className="docstudio-tabletools-tpl">
-          <input value={tplName} onChange={(e) => setTplName(e.target.value)}
+          <Input variant="plain" eventChange value={tplName} onChange={(e) => setTplName(e.target.value)}
             placeholder="Tên mẫu bảng…" aria-label="Tên mẫu bảng" autoFocus />
           <ToolButton title="Lưu bảng này làm mẫu cá nhân (chèn lại từ tab Thành phần)"
             onClick={() => { onSaveTemplate(tplName); setTplOpen(false); setTplName(""); }}>
@@ -178,16 +179,16 @@ export function TableTemplateList({ templates, onInsert, onRemove }) {
               <b>{tpl.name}</b>
               <small>{tpl.rows.length} hàng × {Math.max(0, ...tpl.rows.map((r) => r.length))} cột</small>
             </span>
-            <button type="button" className="docstudio-btn-small"
+            <Button type="button" className="docstudio-btn-small"
               title="Chèn mẫu bảng này vào tài liệu"
               onClick={() => onInsert(tpl)}>
               Chèn
-            </button>
-            <button type="button" className="docstudio-btn-small"
+            </Button>
+            <Button type="button" className="docstudio-btn-small"
               title="Xoá mẫu bảng này khỏi máy"
               onClick={() => onRemove(tpl)}>
               Xoá
-            </button>
+            </Button>
           </div>
         ))}
       </div>

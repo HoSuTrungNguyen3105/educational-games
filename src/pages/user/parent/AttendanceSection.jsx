@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { parentApi } from "../../../services/parentApi.js";
-import { EmptyState } from "../../../components/ui";
+import { EmptyState, Input } from "../../../components/ui";
 import { cardCls } from "./parentStyles.js";
 import SectionState from "./SectionState.jsx";
 import { useChildData } from "./useChildData.js";
@@ -27,7 +27,7 @@ export default function AttendanceSection({ child }) {
     <div className="attendance-section__block">
       <div className="attendance-section__layout admin-flex-row">
         <h1 className="attendance-section__title">Điểm danh của con</h1>
-        <input type="month" value={month} onChange={(e) => setMonth(e.target.value)}
+        <Input variant="plain" eventChange type="month" value={month} onChange={(e) => setMonth(e.target.value)}
           className="attendance-section__field admin-bg-surface admin-pill" />
       </div>
       <div className="attendance-section__grid">

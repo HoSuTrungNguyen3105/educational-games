@@ -1,5 +1,5 @@
 import { LogOut } from "lucide-react";
-import { ThemeToggle } from "../../../components/ui";
+import { ThemeToggle, Button } from "../../../components/ui";
 import { HomeNotificationTicker } from "../../../components/HomeNotificationStrip.jsx";
 import { SidebarHeaderToggle } from "../../teacher/DashboardSidebar.jsx";
 
@@ -31,10 +31,10 @@ export default function ParentHeader({
           Xin chào, <b>{user?.name || "bạn"}</b>
         </span>
         <ThemeToggle className="edu-bar-btn" />
-        <button onClick={onLogout} title="Đăng xuất" className="edu-bar-btn">
+        <Button onClick={onLogout} title="Đăng xuất" className="edu-bar-btn">
           <LogOut />
           <span className="parent-header__text--5">Đăng xuất</span>
-        </button>
+        </Button>
       </div>
     </header>
   );

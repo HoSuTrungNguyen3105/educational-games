@@ -1,6 +1,7 @@
 // Nhom dieu khien (controls): nut, toggle, thanh chi so, loader, thong bao
 // mang ngon ngu thi giac cua game anime va giao dien he thong.
 import { useEffect, useState } from 'react';
+import { Button, Input } from "../../../../components/ui";
 
 export const MangaButton = () => (
   <div className="vfx-stage manga-btn-stage">
@@ -58,11 +59,11 @@ export const MangaButton = () => (
       @keyframes manga-btn-nudge { 0%, 100% { rotate: 0deg; } 50% { rotate: -1.2deg; } }
       @keyframes manga-btn-arrow { 0%, 100% { translate: 0 0; } 50% { translate: 4px 0; } }
     `}</style>
-    <button className="manga-btn">
+    <Button className="manga-btn">
       <span className="manga-btn-tag">MỚI</span>
       Bắt đầu hành trình
       <span className="manga-btn-arrow" aria-hidden="true">➜</span>
-    </button>
+    </Button>
   </div>
 );
 
@@ -119,14 +120,14 @@ export const HologramToggle = () => {
         .holo-label { display: grid; gap: 3px; text-align: left; }
         .holo-label small { font-size: 8px; letter-spacing: 2px; color: hsl(calc(197deg + (var(--tk-hue, 0) * 1deg)) calc(42% * var(--tk-sat, 1)) min(calc(42% * var(--tk-light, 1)), 97%)); }
       `}</style>
-      <button className="holo-toggle" onClick={() => setOn((value) => !value)} aria-pressed={on}>
+      <Button className="holo-toggle" onClick={() => setOn((value) => !value)} aria-pressed={on}>
         <span className={`holo-track${on ? ' holo-track--on' : ''}`}><span className="holo-knob" /></span>
         <span className="holo-label">
           <small>NGUỒN NĂNG LƯỢNG</small>
           <span>Lõi phản ứng</span>
         </span>
         <span className="holo-state">{on ? 'BẬT' : 'TẮT'}</span>
-      </button>
+      </Button>
     </div>
   );
 };
@@ -187,14 +188,14 @@ export const SkewNavBar = () => {
       `}</style>
       <nav className="skewnav" aria-label="Điều hướng mẫu">
         {items.map((item, index) => (
-          <button
+          <Button
             key={item}
             className={`skewnav-item${index === active ? ' skewnav-item--active' : ''}`}
             onClick={() => setActive(index)}
           >
             <span className="skewnav-bg" aria-hidden="true" />
             <span>{item}</span>
-          </button>
+          </Button>
         ))}
       </nav>
     </div>
@@ -434,7 +435,7 @@ export const ScanInput = () => (
       <span className="scan-icon" aria-hidden="true">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
       </span>
-      <input placeholder="Tra cứu nhân vật, kỹ năng..." aria-label="Ô tìm kiếm mẫu" />
+      <Input variant="plain" eventChange placeholder="Tra cứu nhân vật, kỹ năng..." aria-label="Ô tìm kiếm mẫu" />
       <span className="scan-key">⌘K</span>
       <span className="scan-corners" aria-hidden="true"><i /><i /><i /><i /></span>
     </label>

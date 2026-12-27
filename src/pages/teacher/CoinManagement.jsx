@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Button, Input, Select, GridCard, ManagementHeader, ManagementTable, Modal, ConfirmModal, StatGrid } from "../../components/ui";
 import { adminGameProgressService, userService } from '../../services/api.js'
 import { getLevelProgress, getLevelTitle, getLevelEmoji } from '../../lib/utils.js'
 import { getRoleLabel } from '../../config/roles.js'
 import { matchesQuery } from '../../lib/searchText.js'
 import { rangeAll } from '../../lib/rangePagination.js'
-import { GridCard, ManagementHeader, ManagementTable, Modal, GhostButton, PrimaryButton, ConfirmModal, StatGrid } from '../../components/ui'
 import { useConfirm } from '../../hooks/useConfirm.js'
 import { BarChart3, ClipboardList, Coins, Gamepad2, Pencil, Save, Trash2, Users } from 'lucide-react'
 import { formatDateTimeVN, formatNumberVN } from "../../lib/formatVi.js";
@@ -232,11 +232,11 @@ export default function CoinManagement({ user, showToast }) {
       <td className="coin__cell--5 admin-muted-text">{item.questsCompleted || 0}</td>
       <td className="coin__cell--4">
         <div className="coin__layout--3 admin-flex-row">
-          <button onClick={() => openEdit(item)} className="coin__button">Sửa</button>
+          <Button onClick={() => openEdit(item)} className="coin__button">Sửa</Button>
           {item.gameState?.entries && Object.keys(item.gameState.entries).length
-            ? <button onClick={() => openSave(item)} className="coin__button--2"><Save className="coin__save" /> Lưu</button>
+            ? <Button onClick={() => openSave(item)} className="coin__button--2"><Save className="coin__save" /> Lưu</Button>
             : <span className="coin__text--8 admin-muted-text">chưa có bản lưu</span>}
-          <button onClick={() => handleDelete(item)} className="coin__button--3">Xóa</button>
+          <Button onClick={() => handleDelete(item)} className="coin__button--3">Xóa</Button>
         </div>
       </td>
     </tr>
@@ -247,14 +247,14 @@ export default function CoinManagement({ user, showToast }) {
       <ManagementHeader subtitle="Quản trị" title="Xu & Tiến trình người chơi" />
 
       <div className="coin__layout--4 admin-flex-row">
-        <button onClick={() => setTab("users")}
+        <Button onClick={() => setTab("users")}
           className={`coin__button--4 ${tab === "users" ? "coin__button--5 admin-bg-surface admin-accent-surface" : "coin__button--6 admin-muted-text"}`}>
           <Users className="coin__users" /> Xu & Hạng
-        </button>
-        <button onClick={() => setTab("progress")}
+        </Button>
+        <Button onClick={() => setTab("progress")}
           className={`coin__button--4 ${tab === "progress" ? "coin__button--5 admin-bg-surface admin-accent-surface" : "coin__button--6 admin-muted-text"}`}>
           <BarChart3 className="coin__bar-chart3" /> Tiến trình game
-        </button>
+        </Button>
       </div>
 
       <StatGrid stats={[
@@ -301,23 +301,23 @@ export default function CoinManagement({ user, showToast }) {
       {tab === "progress" && (
         <>
           <div className="coin__layout--5 admin-flex-row">
-            <select value={filterUser} onChange={e => setFilterUser(e.target.value)}
+            <Select variant="plain" eventChange value={filterUser} onChange={e => setFilterUser(e.target.value)}
               className="coin__select note-card">
               <option value="">Tất cả người dùng</option>
               {allUserIds.map(uid => (
                 <option key={uid} value={uid}>{userMap[uid] || uid}</option>
               ))}
-            </select>
-            <select value={filterGame} onChange={e => setFilterGame(e.target.value)}
+            </Select>
+            <Select variant="plain" eventChange value={filterGame} onChange={e => setFilterGame(e.target.value)}
               className="coin__select note-card">
               <option value="">Tất cả game</option>
               {allGameIds.map(gid => (
                 <option key={gid} value={gid}>{getGameIcon(gid)} {getGameName(gid)}</option>
               ))}
-            </select>
+            </Select>
             {(filterUser || filterGame) && (
-              <button onClick={() => { setFilterUser(""); setFilterGame(""); }}
-                className="coin__button--7">Xóa bộ lọc</button>
+              <Button onClick={() => { setFilterUser(""); setFilterGame(""); }}
+                className="coin__button--7">Xóa bộ lọc</Button>
             )}
           </div>
           <ManagementTable
@@ -375,17 +375,17 @@ export default function CoinManagement({ user, showToast }) {
               ].map(f => (
                 <div key={f.key}>
                   <label className="coin__label admin-muted-text">{f.label}</label>
-                  <input type="number" value={editForm[f.key] ?? 0}
+                  <Input variant="plain" eventChange type="number" value={editForm[f.key] ?? 0}
                     onChange={e => setEditForm(prev => ({ ...prev, [f.key]: Number(e.target.value) }))}
                     className="coin__field admin-paper-surface admin-bg-surface" />
                 </div>
               ))}
             </div>
             <div className="coin__layout--6 admin-flex-row">
-              <GhostButton onClick={() => setEditItem(null)} disabled={saving}>Hủy</GhostButton>
-              <PrimaryButton onClick={handleSave} disabled={saving}>
+              <Button variant="ghost" onClick={() => setEditItem(null)} disabled={saving}>Hủy</Button>
+              <Button variant="primary" onClick={handleSave} disabled={saving}>
                 {saving ? "Đang lưu..." : "Lưu thay đổi"}
-              </PrimaryButton>
+              </Button>
             </div>
           </div>
         </Modal>
@@ -414,7 +414,7 @@ export default function CoinManagement({ user, showToast }) {
                       {d.text !== d.origText && <span className="coin__text--14"> · đã sửa</span>}
                     </span>
                   </div>
-                  <textarea
+                  <Input type="textarea" variant="plain" eventChange
                     value={d.text}
                     readOnly={!isAdmin}
                     onChange={(e) => setSaveDraft((prev) => prev.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))}
@@ -426,11 +426,11 @@ export default function CoinManagement({ user, showToast }) {
               ))}
             </div>
             <div className="coin__layout--6 admin-flex-row">
-              <GhostButton onClick={() => setSaveItem(null)} disabled={savingSave}>Đóng</GhostButton>
+              <Button variant="ghost" onClick={() => setSaveItem(null)} disabled={savingSave}>Đóng</Button>
               {isAdmin && (
-                <PrimaryButton onClick={handleSaveState} disabled={savingSave}>
+                <Button variant="primary" onClick={handleSaveState} disabled={savingSave}>
                   {savingSave ? "Đang lưu..." : "Lưu save"}
-                </PrimaryButton>
+                </Button>
               )}
             </div>
           </div>

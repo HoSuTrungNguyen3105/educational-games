@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { GhostButton, IconCheck, PrimaryButton, StatGrid } from '../../components/ui';
+import { Button, IconCheck, StatGrid } from "../../components/ui";
 import { Ban, BookOpen, Check, Layers, Lightbulb, Palette, PersonStanding, RotateCcw, X } from 'lucide-react';
 import {
   KID_LAYERS, kidAllTabs, kidApplyBody, kidBodies, kidBodySlots, kidCatalogStats, kidDefaults,
@@ -11,7 +11,7 @@ const DATA_FILE = 'src/games/_shared/lib/dressUpAvatarData.js';
 function ItemThumb({ cfg, id, selected, onClick }) {
   const vb = cfg.vbFor ? cfg.vbFor(id) : cfg.vb;
   return (
-    <button
+    <Button
       onClick={onClick}
       aria-pressed={selected}
       title={id === null ? 'Không dùng' : id}
@@ -32,7 +32,7 @@ function ItemThumb({ cfg, id, selected, onClick }) {
           <g dangerouslySetInnerHTML={{ __html: cfg.pv(id) }} />
         </svg>
       )}
-    </button>
+    </Button>
   );
 }
 
@@ -116,19 +116,19 @@ export default function AvatarItemManagement({ showToast, onSwitchTab }) {
           <div className="avatar-item__layout--2 admin-flex-row">
             {/* Một nút cho mỗi thân trong BODIES — thêm body mới là nút tự xuất hiện */}
             {kidPresets().map((preset) => (
-              <button key={preset.kind} onClick={() => applyPreset(preset.kind)}
+              <Button key={preset.kind} onClick={() => applyPreset(preset.kind)}
                 className={`avatar-item__button--4 ${
                   preset.overlays
                     ? "avatar-item__button--5 admin-muted-text admin-bg-surface admin-accent-surface"
                     : "avatar-item__button--6 admin-bg-surface admin-accent-surface"
                 }`}>
                 {preset.label}
-              </button>
+              </Button>
             ))}
-            <button onClick={reset}
+            <Button onClick={reset}
               className="avatar-item__button--7 admin-muted-text admin-flex-row admin-bg-surface admin-accent-surface">
               <RotateCcw className="avatar-item__rotate-ccw" /> Mặc lại
-            </button>
+            </Button>
           </div>
           <div className="avatar-item__panel--2">
             <div className="avatar-item__layout--3 admin-flex-row">
@@ -140,7 +140,7 @@ export default function AvatarItemManagement({ showToast, onSwitchTab }) {
                 const ok = slots.includes(item.k);
                 return (
                   <li key={item.k}>
-                    <button
+                    <Button
                       onClick={() => ok && setTab(item.k)}
                       disabled={!ok}
                       aria-pressed={item.k === activeTab?.k}
@@ -153,7 +153,7 @@ export default function AvatarItemManagement({ showToast, onSwitchTab }) {
                     >
                       {ok ? <Check className="avatar-item__check" /> : <X className="avatar-item__x admin-muted-text" />}
                       <span className="avatar-item__text--4">{item.l}</span>
-                    </button>
+                    </Button>
                   </li>
                 );
               })}
@@ -172,7 +172,7 @@ export default function AvatarItemManagement({ showToast, onSwitchTab }) {
         <div className="avatar-item__block--3 admin-min-width-zero note-card">
           <div className="avatar-item__layout--4 admin-flex-row admin-min-width-zero">
             {tabs.map((item) => (
-              <button
+              <Button
                 key={item.k}
                 onClick={() => setTab(item.k)}
                 className={`avatar-item__button--11 admin-pill ${
@@ -180,7 +180,7 @@ export default function AvatarItemManagement({ showToast, onSwitchTab }) {
                 }`}
               >
                 {item.l}
-              </button>
+              </Button>
             ))}
           </div>
 
@@ -245,12 +245,12 @@ export default function AvatarItemManagement({ showToast, onSwitchTab }) {
       </div>
 
       <div className="avatar-item__layout--2 admin-flex-row">
-        <GhostButton onClick={() => onSwitchTab?.('body')}>
+        <Button variant="ghost" onClick={() => onSwitchTab?.('body')}>
           Xem Thân Avatar
-        </GhostButton>
-        <PrimaryButton onClick={copyDataPath}>
+        </Button>
+        <Button variant="primary" onClick={copyDataPath}>
           Copy đường dẫn dữ liệu
-        </PrimaryButton>
+        </Button>
       </div>
 
       <div className="avatar-item__text--14 admin-muted-text">

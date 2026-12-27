@@ -21,6 +21,7 @@ import {
   loadPixelCharacter,
 } from "../../lib/pixelCharacters.js";
 
+import { Button, Input } from "../../components/ui";
 const CLIP_LABELS = { idle: "Đứng yên", walk: "Đi bộ", jump: "Nhảy" };
 const SPEEDS = [0.5, 1, 1.5, 2];
 const BACKGROUNDS = [
@@ -183,7 +184,7 @@ export default function SpriteCharacterStudio({ showToast, variant = "admin" }) 
               : ""}
           </span>
         </div>
-        <button
+        <Button
           type="button"
           title="Toàn màn hình"
           aria-label="Toàn màn hình"
@@ -191,13 +192,13 @@ export default function SpriteCharacterStudio({ showToast, variant = "admin" }) 
           className="sprite-character-studio__button admin-flat-shadow admin-bg-surface admin-pill"
         >
           <Maximize2 className="sprite-character-studio__maximize2" /> <span className="sprite-character-studio__text--3">Toàn màn hình</span>
-        </button>
+        </Button>
       </div>
 
       {/* ── Điều khiển mô phỏng ──────────────────────────────────── */}
       <div className="sprite-character-studio__layout--4 admin-flex-row">
         {clipNames.map((name) => (
-          <button
+          <Button
             key={name}
             type="button"
             onClick={() => playClip(name)}
@@ -206,17 +207,17 @@ export default function SpriteCharacterStudio({ showToast, variant = "admin" }) 
             }`}
           >
             {CLIP_LABELS[name] || name}
-          </button>
+          </Button>
         ))}
-        <button
+        <Button
           type="button"
           onClick={() => setPlaying((p) => !p)}
           className="sprite-character-studio__button--5 admin-muted-text admin-bg-surface admin-accent-surface admin-pill"
         >
           {playing ? <Pause className="sprite-character-studio__pause" /> : <Play className="sprite-character-studio__play" />}
           {playing ? "Tạm dừng" : "Chạy tiếp"}
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           onClick={() => {
             setWalkAcross((w) => !w);
@@ -227,24 +228,24 @@ export default function SpriteCharacterStudio({ showToast, variant = "admin" }) 
           }`}
         >
           Đi qua sân khấu
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           onClick={() => setFlip((f) => !f)}
           className="sprite-character-studio__button--7 admin-muted-text admin-bg-surface admin-accent-surface admin-pill"
         >
           Đảo hướng
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           onClick={randomCharacter}
           className="sprite-character-studio__button--5 admin-muted-text admin-bg-surface admin-accent-surface admin-pill"
         >
           <Shuffle className="sprite-character-studio__shuffle" /> Nhân vật ngẫu nhiên
-        </button>
+        </Button>
         <span className="sprite-character-studio__text--4 admin-muted-text">Tốc độ</span>
         {SPEEDS.map((s) => (
-          <button
+          <Button
             key={s}
             type="button"
             onClick={() => setSpeed(s)}
@@ -253,14 +254,14 @@ export default function SpriteCharacterStudio({ showToast, variant = "admin" }) 
             }`}
           >
             {s}×
-          </button>
+          </Button>
         ))}
       </div>
 
       <div className="sprite-character-studio__layout--4 admin-flex-row">
         <span className="sprite-character-studio__text--5 admin-muted-text">Nền</span>
         {BACKGROUNDS.map((b) => (
-          <button
+          <Button
             key={b.key}
             type="button"
             onClick={() => setBg(b)}
@@ -269,11 +270,11 @@ export default function SpriteCharacterStudio({ showToast, variant = "admin" }) 
             }`}
           >
             {b.label}
-          </button>
+          </Button>
         ))}
         <label className="sprite-character-studio__label admin-muted-text admin-flex-row">
           Kích thước
-          <input
+          <Input variant="plain" eventChange
             type="range"
             min="140"
             max="380"
@@ -299,7 +300,7 @@ export default function SpriteCharacterStudio({ showToast, variant = "admin" }) 
             <p>Đang nạp thông tin nhân vật… (không nạp được thì nhân vật này đang lỗi file)</p>
           )}
           <div className="sprite-character-studio__layout--5 admin-flex-row">
-            <button
+            <Button
               type="button"
               disabled={health.checking}
               onClick={checkAll}
@@ -309,7 +310,7 @@ export default function SpriteCharacterStudio({ showToast, variant = "admin" }) 
               {health.checking
                 ? `Đang kiểm tra ${health.done}/${PIXEL_CHARACTERS.length}…`
                 : `Kiểm tra toàn bộ ${PIXEL_CHARACTERS.length} nhân vật`}
-            </button>
+            </Button>
             {healthEntries.length > 0 && !health.checking && (
               <span>
                 {healthEntries.length - failedIds.length}/{healthEntries.length} tải tốt
@@ -323,7 +324,7 @@ export default function SpriteCharacterStudio({ showToast, variant = "admin" }) 
       {/* ── Kho nhân vật ─────────────────────────────────────────── */}
       <div className="sprite-character-studio__layout--4 admin-flex-row">
         {Object.entries(KIND_LABELS).map(([key, label]) => (
-          <button
+          <Button
             key={key}
             type="button"
             onClick={() => {
@@ -335,11 +336,11 @@ export default function SpriteCharacterStudio({ showToast, variant = "admin" }) 
             }`}
           >
             {label}
-          </button>
+          </Button>
         ))}
         <label className="sprite-character-studio__label--2 admin-flex-row admin-bg-surface admin-accent-surface admin-pill">
           <Search className="sprite-character-studio__search admin-muted-text" />
-          <input
+          <Input variant="plain" eventChange
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -353,7 +354,7 @@ export default function SpriteCharacterStudio({ showToast, variant = "admin" }) 
 
       <div className="sprite-character-studio__grid">
         {filtered.slice(0, visible).map((c) => (
-          <button
+          <Button
             key={c.id}
             type="button"
             onClick={() => pick(c.id)}
@@ -371,17 +372,17 @@ export default function SpriteCharacterStudio({ showToast, variant = "admin" }) 
                 {health.results[c.id] ? "✓ tải tốt" : "✗ lỗi tải"}
               </span>
             )}
-          </button>
+          </Button>
         ))}
       </div>
       {filtered.length > visible && (
-        <button
+        <Button
           type="button"
           onClick={() => setVisible((v) => v + PAGE_SIZE)}
           className="sprite-character-studio__button--16 admin-muted-text admin-bg-surface admin-accent-surface admin-pill"
         >
           Hiện thêm ({filtered.length - visible} nhân vật nữa)
-        </button>
+        </Button>
       )}
       {!filtered.length && <p className="sprite-character-studio__text--5 admin-muted-text">Không có nhân vật nào khớp.</p>}
     </div>

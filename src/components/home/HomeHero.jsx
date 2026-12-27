@@ -290,20 +290,22 @@ export default function HomeHero({
             <PlayButton variant="code" icon={<Ticket className="w-6 h-6" />} label="Nhập mã" onClick={onEnterCode} />
             <PlayButton variant="go" icon={<Play className="w-6 h-6" fill="currentColor" />} label="Chơi ngay" chevron={false} onClick={onRandomPlay} />
           </div>
-          <div className="gq-academy-rail" aria-label="Lối tắt">
-            <button type="button" onClick={requireLogin("/spin-wheel")}>
-              <ShipWheel aria-hidden="true" /><span>Vòng quay</span>
-            </button>
-            <button type="button" onClick={() => goTo("/leaderboard")}>
-              <Trophy aria-hidden="true" /><span>Bảng xếp hạng</span>
-            </button>
-            <button type="button" onClick={requireLogin("/inventory")}>
-              <Backpack aria-hidden="true" /><span>Túi đồ</span>
-            </button>
-            <button type="button" onClick={onOpenAi} title="AI Gia Sư — Học thông minh hơn!">
-              <Bot aria-hidden="true" /><span>AI Gia Sư</span>
-            </button>
-          </div>
+          {user && (
+            <div className="gq-academy-rail" aria-label="Lối tắt">
+              <button type="button" onClick={requireLogin("/spin-wheel")}>
+                <ShipWheel aria-hidden="true" /><span>Vòng quay</span>
+              </button>
+              <button type="button" onClick={() => goTo("/leaderboard")}>
+                <Trophy aria-hidden="true" /><span>Bảng xếp hạng</span>
+              </button>
+              <button type="button" onClick={requireLogin("/inventory")}>
+                <Backpack aria-hidden="true" /><span>Túi đồ</span>
+              </button>
+              <button type="button" onClick={onOpenAi} title="AI Gia Sư — Học thông minh hơn!">
+                <Bot aria-hidden="true" /><span>AI Gia Sư</span>
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="gq-academy__right">

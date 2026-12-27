@@ -1,6 +1,6 @@
 import { useRef } from 'react'
+import { Button, Input, ToggleSwitch } from "../../../../components/ui";
 import { SlidersHorizontal, Trash2 } from 'lucide-react'
-import { PrimaryButton, GhostButton, ToggleSwitch, Input } from '../../../../components/ui'
 import { label } from '../constants.js'
 import { Card } from '../components.jsx'
 
@@ -13,11 +13,11 @@ export default function GeneralSection({ canEdit, config }) {
       hint="Lưu ở MongoDB (collection system_config) nên mọi thiết bị dùng chung — không nằm trong localStorage."
       actions={
         canEdit && (
-          <PrimaryButton disabled={cfgSaving || !cfg}
+          <Button variant="primary" disabled={cfgSaving || !cfg}
             onClick={() => saveConfig({ site: cfg.site, maintenance: cfg.maintenance })}
             className="general-section__card--2">
             {cfgSaving ? 'Đang lưu…' : 'Lưu cấu hình'}
-          </PrimaryButton>
+          </Button>
         )
       }>
       {!cfg ? (
@@ -50,17 +50,17 @@ export default function GeneralSection({ canEdit, config }) {
                       : <span className="general-section__text--2 admin-muted-text">trống</span>}
                   </span>
                   <div className="general-section__layout--2 admin-flex-row">
-                    <GhostButton onClick={() => ref.current?.click()} disabled={!canEdit} className="general-section__ghost-button">
+                    <Button variant="ghost" onClick={() => ref.current?.click()} disabled={!canEdit} className="general-section__ghost-button">
                       Chọn ảnh
-                    </GhostButton>
+                    </Button>
                     {cfg.site[key] && (
-                      <button onClick={() => patchCfg((c) => { c.site[key] = ''; return c })} disabled={!canEdit}
+                      <Button onClick={() => patchCfg((c) => { c.site[key] = ''; return c })} disabled={!canEdit}
                         className="general-section__button admin-border-danger">
                         <Trash2 className="general-section__trash2" />Bỏ ảnh
-                      </button>
+                      </Button>
                     )}
                   </div>
-                  <input ref={ref} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="general-section__field"
+                  <Input variant="plain" eventChange ref={ref} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="general-section__field"
                     onChange={(e) => { const f = e.target.files?.[0]; pickImage(f, (dataUrl) => patchCfg((c) => { c.site[key] = dataUrl; return c })); e.target.value = '' }} />
                 </div>
                 <p className="general-section__text--3 admin-muted-text">Ảnh nhỏ hơn 1 MB. Khi lưu, server đẩy lên Supabase và chỉ giữ link.</p>

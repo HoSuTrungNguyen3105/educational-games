@@ -929,6 +929,9 @@ export const classService = {
   async promote(id, payload) { return apiFetch(`/api/classes/${id}/promote`, { method: "POST", body: payload }); },
   /** Báo cáo tổng hợp lớp (điểm bài tập + điểm danh) để xuất Excel. */
   async report(id) { return apiFetch(`/api/classes/${id}/report`); },
+  /** Chia nhóm + chỗ ngồi theo lớp thật: giáo viên/admin ghi, học sinh lớp mình đọc. */
+  async getOrganization(id) { return apiFetch(`/api/classes/${id}/organization`); },
+  async saveOrganization(id, payload) { return apiFetch(`/api/classes/${id}/organization`, { method: "PUT", body: payload }); },
 };
 
 export const heatmapService = {

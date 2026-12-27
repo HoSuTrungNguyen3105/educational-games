@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Button, Input, IconAdd, IconClose, IconLogout, IconUser } from "../../components/ui";
 import { ChevronDown, ChevronLeft, ChevronRight, House, Search } from 'lucide-react'
 import { navigate } from '../../lib/router.js'
 import { prefetchAdminPage } from './adminPages.js'
 import { getRoleLabel } from '../../config/roles.js'
 import { canSeeMenuItem } from '../../lib/adminAccess.js'
-import { IconAdd, IconClose, IconLogout, IconUser } from '../../components/ui/index.js'
 import { foldText } from '../../lib/searchText.js'
 
 /* ---------- helpers ---------- */
@@ -33,7 +33,7 @@ const Badge = ({ value, label, className = '' }) => (
 
 /** Mục menu desktop. */
 const MenuItem = ({ item: { id, label, icon: Icon, route, badge, badgeLabel }, active }) => (
-  <button
+  <Button
     data-menu-id={id}
     onClick={() => navigate(route)}
     onMouseEnter={() => prefetchAdminPage(id)}
@@ -45,21 +45,21 @@ const MenuItem = ({ item: { id, label, icon: Icon, route, badge, badgeLabel }, a
     <Icon />
     <span className="dashboard-sidebar__text admin-flex-grow">{label}</span>
     <Badge value={badge} label={badgeLabel} />
-  </button>
+  </Button>
 )
 
 /** Nhóm menu desktop, bấm tiêu đề để thu gọn / mở rộng. */
 const MenuSection = ({ section, activeId, collapsed, onToggle }) => (
   <div className="edu-menu-section">
     {section.label && (
-      <button
+      <Button
         onClick={onToggle}
         aria-expanded={!collapsed}
         className="dashboard-sidebar__button admin-flex-row edu-menu-label"
       >
         {section.label}
         <ChevronDown className={cx("dashboard-sidebar__chevron-down", collapsed && "dashboard-sidebar__chevron-down--2")} />
-      </button>
+      </Button>
     )}
     {!collapsed && section.items.map((item) => <MenuItem key={item.id} item={item} active={activeId === item.id} />)}
   </div>
@@ -67,26 +67,26 @@ const MenuSection = ({ section, activeId, collapsed, onToggle }) => (
 
 /** Ô vuông dùng cho panel "+" (mục menu, Về trang chủ, Đăng xuất). */
 const Tile = ({ icon: Icon, label, active, onClick, onTouchStart, style, badge, badgeLabel }) => (
-  <button onClick={onClick} onTouchStart={onTouchStart} style={style} className={cx('edu-more-tile', active && 'is-active')}
+  <Button onClick={onClick} onTouchStart={onTouchStart} style={style} className={cx('edu-more-tile', active && 'is-active')}
     aria-label={Number(badge) > 0 && badgeLabel ? `${label} — ${badge} ${badgeLabel}` : undefined}>
     <Badge value={badge} label={badgeLabel} className="edu-tile-badge" />
     <Icon />
     <span className="dashboard-sidebar__text--2">{label}</span>
-  </button>
+  </Button>
 )
 
 const TileGrid = ({ children }) => <div className="dashboard-sidebar__grid">{children}</div>
 
 /** Nút trên thanh điều hướng dưới (mobile). */
 const MobileTab = ({ item: { label, icon: Icon, route, badge, badgeLabel }, active }) => (
-  <button onClick={() => navigate(route)} className={cx('edu-mobile-nav-btn', active && 'is-active')}
+  <Button onClick={() => navigate(route)} className={cx('edu-mobile-nav-btn', active && 'is-active')}
     aria-label={Number(badge) > 0 && badgeLabel ? `${label} — ${badge} ${badgeLabel}` : undefined}>
     <span className="dashboard-sidebar__text--3 admin-relative">
       <Icon />
       <Badge value={badge} label={badgeLabel} className="edu-mobile-badge" />
     </span>
     <span className="dashboard-sidebar__text--4">{label}</span>
-  </button>
+  </Button>
 )
 
 const UserCard = ({ user, role }) => (
@@ -119,9 +119,9 @@ function MorePanel({ sections, count, activeId, user, onClose, onLogout, title, 
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
       <header className="dashboard-sidebar__header admin-flex-row edu-more-head">
-        <button onClick={onClose} aria-label="Đóng" className="dashboard-sidebar__button--2 admin-bg-surface">
+        <Button onClick={onClose} aria-label="Đóng" className="dashboard-sidebar__button--2 admin-bg-surface">
           <IconClose className="dashboard-sidebar__icon-close" />
-        </button>
+        </Button>
         <div className="dashboard-sidebar__block--2 admin-flex-grow admin-min-width-zero">
           <p className="edu-more-title">{title}</p>
           <p className="edu-more-sub">{count} mục</p>
@@ -131,13 +131,13 @@ function MorePanel({ sections, count, activeId, user, onClose, onLogout, title, 
       <div className="dashboard-sidebar__block--3">
         <label className="dashboard-sidebar__label admin-flex-row admin-bg-surface admin-accent-surface">
           <Search className="dashboard-sidebar__search" />
-          <input
+          <Input variant="plain" eventChange
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={searchPlaceholder}
             className="dashboard-sidebar__field admin-flex-grow admin-bg-surface"
           />
-          {q && <button onClick={() => setQ('')} aria-label="Xoá"><IconClose className="dashboard-sidebar__icon-close--2" /></button>}
+          {q && <Button onClick={() => setQ('')} aria-label="Xoá"><IconClose className="dashboard-sidebar__icon-close--2" /></Button>}
         </label>
       </div>
 
@@ -183,7 +183,7 @@ export function useSidebarMini() {
 
 export function SidebarHeaderToggle({ mini, onToggle }) {
   return (
-    <button
+    <Button
       type="button"
       className="sidebar-header-toggle"
       onClick={onToggle}
@@ -192,7 +192,7 @@ export function SidebarHeaderToggle({ mini, onToggle }) {
       title={mini ? 'Mở rộng menu' : 'Thu gọn menu'}
     >
       {mini ? <ChevronRight className="dashboard-sidebar__chevron-right" /> : <ChevronLeft className="dashboard-sidebar__chevron-left" />}
-    </button>
+    </Button>
   )
 }
 
@@ -269,12 +269,12 @@ export default function DashboardSidebar({
 
   const plusButton = (
     <div key="plus" className="dashboard-sidebar__layout--2 admin-flex-row admin-relative">
-      <button onClick={() => setMoreOpen((v) => !v)}
+      <Button onClick={() => setMoreOpen((v) => !v)}
         aria-label={todoTotal > 0 ? `Mở bảng quản lý — ${todoTotal} việc cần làm` : 'Mở bảng quản lý'}
         className={cx('edu-mobile-plus', moreOpen && 'is-open')}>
         <IconAdd />
         <Badge value={todoTotal} label="việc cần làm" className="edu-plus-badge" />
-      </button>
+      </Button>
     </div>
   )
 
@@ -292,7 +292,7 @@ export default function DashboardSidebar({
         <div className="dashboard-sidebar__layout--3 admin-flex-row">
           <div className="edu-menu-search">
             <Search className="edu-menu-search__icon" aria-hidden="true" />
-            <input
+            <Input variant="plain" eventChange
               value={menuQuery}
               onChange={(e) => setMenuQuery(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Escape') setMenuQuery('') }}
@@ -301,9 +301,9 @@ export default function DashboardSidebar({
               className="edu-menu-search__input"
             />
             {menuQuery && (
-              <button type="button" onClick={() => setMenuQuery('')} aria-label="Xoá tìm kiếm menu" className="edu-menu-search__clear">
+              <Button type="button" onClick={() => setMenuQuery('')} aria-label="Xoá tìm kiếm menu" className="edu-menu-search__clear">
                 <IconClose className="dashboard-sidebar__icon-close--3" />
-              </button>
+              </Button>
             )}
           </div>
           <nav className="dashboard-sidebar__nav admin-flex-grow edu-menu" ref={navRef}>

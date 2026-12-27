@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
 import { Check, Eraser, Pin, Shuffle, Users } from "lucide-react";
-import { ConfirmModal, SearchInput, Select, ToggleSwitch } from "../../../components/ui";
+import { ConfirmModal, Select, ToggleSwitch, Button, Input } from "../../../components/ui";
 import { useConfirm } from "../../../hooks/useConfirm.js";
 import { useClassGroups, MAX_GROUPS, MIN_GROUPS } from "../../../hooks/useClassGroups.js";
-import { ClassPicker, GenderBadge, InitialAvatar, RoleBadge, StudentName } from "./shared.jsx";
+import { ClassPicker, GenderBadge, InitialAvatar, OrganizationSyncStatus, RoleBadge, StudentName } from "./shared.jsx";
+import { useClassOrganizationSync } from "../../../hooks/useClassOrganizationSync.js";
 import { ROLES, groupColor } from "./shared.js";
 
 /**
@@ -33,6 +34,7 @@ export default function GroupsTab({ roster, showToast }) {
   const { activeClass } = roster;
   const students = useMemo(() => activeClass?.students ?? [], [activeClass]);
   const groupsApi = useClassGroups(roster);
+  const orgSync = useClassOrganizationSync(roster);
   const { groups } = groupsApi;
   const { askConfirm, confirmProps } = useConfirm();
   const [query, setQuery] = useState("");
@@ -108,7 +110,7 @@ export default function GroupsTab({ roster, showToast }) {
     <div className="class-tools-groups-tab__layout admin-flex-row">
       <section className="class-tools-groups-tab__section admin-flat-shadow admin-flex-row admin-bg-surface">
         <div className="class-tools-groups-tab__layout--2 admin-flex-row">
-          <ClassPicker roster={roster} />
+          <ClassPicker roster={roster} apiOnly />
           <div className="class-tools-groups-tab__layout--3 admin-flex-row">
             <span className="class-tools-groups-tab__text admin-muted-text">Số nhóm:</span>
             <div className="class-tools-groups-tab__block">
@@ -123,21 +125,22 @@ export default function GroupsTab({ roster, showToast }) {
             </div>
           </div>
           <div className="class-tools-groups-tab__layout--4 admin-flex-row">
-            <button type="button" onClick={handleRandomize} disabled={participating.length === 0}
+            <Button type="button" onClick={handleRandomize} disabled={participating.length === 0}
               className="class-tools-groups-tab__button admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface">
               <Shuffle className="class-tools-groups-tab__shuffle" /> Chia nhóm ngẫu nhiên
-            </button>
-            <button type="button" onClick={handleAssignRoles} disabled={participating.length === 0}
+            </Button>
+            <Button type="button" onClick={handleAssignRoles} disabled={participating.length === 0}
               className="class-tools-groups-tab__button--2 admin-bg-surface">
               <Users className="class-tools-groups-tab__users" /> Giao vai trò ngẫu nhiên
-            </button>
-            <button type="button" onClick={handleClearRoles} disabled={!hasAnyRole}
+            </Button>
+            <Button type="button" onClick={handleClearRoles} disabled={!hasAnyRole}
               className="class-tools-groups-tab__button--3 admin-bg-surface admin-accent-surface">
               <Eraser className="class-tools-groups-tab__eraser" /> Bỏ hết vai trò
-            </button>
+            </Button>
           </div>
         </div>
 
+        <OrganizationSyncStatus sync={orgSync} />
         <div className="class-tools-groups-tab__layout--5 admin-flex-row">
           <span className="class-tools-groups-tab__text--2 admin-muted-text">Vai trò đã giao:</span>
           {roleSummary.map((r) => (
@@ -199,14 +202,14 @@ export default function GroupsTab({ roster, showToast }) {
               Danh sách toàn bộ học sinh {participating.length}/{students.length}
             </h3>
             <div className="class-tools-groups-tab__block--3">
-              <SearchInput value={query} onChange={setQuery} placeholder="Tìm tên học sinh…" />
+              <Input variant="search" value={query} onChange={setQuery} placeholder="Tìm tên học sinh…" />
             </div>
             <div className="class-tools-groups-tab__layout--7 admin-flex-row admin-min-width-zero admin-bg-surface admin-accent-surface">
               {FILTERS.map((f) => (
-                <button key={f.key} type="button" onClick={() => setFilter(f.key)}
+                <Button key={f.key} type="button" onClick={() => setFilter(f.key)}
                   className={`class-tools-groups-tab__button--4 admin-pill ${filter === f.key ? "class-tools-groups-tab__button--5 admin-flat-shadow admin-bg-surface" : "class-tools-groups-tab__button--6 admin-muted-text"}`}>
                   {f.label}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -259,7 +262,7 @@ export default function GroupsTab({ roster, showToast }) {
                         const held = roles[s.id] === r.id;
                         return (
                           <td key={r.id} className="class-tools-groups-tab__cell--3">
-                            <button type="button" disabled={gi === undefined}
+                            <Button type="button" disabled={gi === undefined}
                               onClick={() => groupsApi.toggleRole(s.id, r.id)}
                               title={gi === undefined ? "Bạn này chưa có nhóm" : held ? `Bỏ vai trò ${r.label}` : `Giao vai trò ${r.label}`}
                               className="class-tools-groups-tab__button--7 admin-outline-button admin-pill"
@@ -267,7 +270,7 @@ export default function GroupsTab({ roster, showToast }) {
                                 ? { background: r.color, borderColor: r.color }
                                 : { borderColor: `${r.color}59`, background: "transparent" }}>
                               {held && <Check className="class-tools-groups-tab__check admin-white-text" strokeWidth={3} />}
-                            </button>
+                            </Button>
                           </td>
                         );
                       })}

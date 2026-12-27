@@ -6,10 +6,7 @@ import {
 } from "lucide-react";
 import { parentApi } from "../../services/parentApi.js";
 import { userService } from "../../services/api.js";
-import {
-  ConfirmModal, EmptyState, ErrorState, GhostButton, Loader,
-  ManagementHeader, Modal, PrimaryButton,
-} from "../../components/ui";
+import { ConfirmModal, EmptyState, ErrorState, Loader, ManagementHeader, Modal, Button, Input, Select } from "../../components/ui";
 import { useConfirm } from "../../hooks/useConfirm.js";
 import { gradeForAgeCode } from "../../lib/ageCodes.js";
 import { usernameError, USERNAME_HINT, normalizeUsername } from "../../lib/username.js";
@@ -202,8 +199,8 @@ export default function ParentManagement({ showToast }) {
         title="Quản lý phụ huynh"
         subtitle="Quản trị xem tất cả phụ huynh và con đã liên kết. Phụ huynh chỉ xem đúng con đang liên kết với mình."
       >
-        <GhostButton onClick={load} disabled={loading}><RefreshCw className="parent__refresh-cw" /> Làm mới</GhostButton>
-        <PrimaryButton onClick={() => setCreateOpen(true)}><Plus className="parent__plus" /> Thêm phụ huynh</PrimaryButton>
+        <Button variant="ghost" onClick={load} disabled={loading}><RefreshCw className="parent__refresh-cw" /> Làm mới</Button>
+        <Button variant="primary" onClick={() => setCreateOpen(true)}><Plus className="parent__plus" /> Thêm phụ huynh</Button>
       </ManagementHeader>
 
       <div className="parent__grid">
@@ -223,7 +220,7 @@ export default function ParentManagement({ showToast }) {
       <div className="parent__layout admin-flex-row">
         <label className="parent__label--2 admin-flex-grow admin-relative">
           <Search className="parent__search admin-muted-text" />
-          <input
+          <Input variant="plain" eventChange
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Tìm phụ huynh, SĐT, con, lớp..."
@@ -232,14 +229,14 @@ export default function ParentManagement({ showToast }) {
         </label>
         <div className="parent__layout--2 admin-flex-row">
           {FILTERS.map((f) => (
-            <button
+            <Button
               key={f.value}
               type="button"
               onClick={() => setStatus(f.value)}
               className={`parent__button admin-pill ${status === f.value ? "parent__button--2 admin-white-text admin-bg-surface admin-accent-surface" : "parent__button--3 admin-muted-text admin-bg-surface"}`}
             >
               {f.label}
-            </button>
+            </Button>
           ))}
         </div>
         {loading && <span className="parent__text--3 admin-muted-text">Đang tải...</span>}
@@ -275,8 +272,8 @@ export default function ParentManagement({ showToast }) {
                   </div>
                 </div>
                 <div className="parent__layout--5 admin-flex-row">
-                  <GhostButton onClick={() => openEdit(parent)}><Pencil className="parent__pencil" /> Sửa</GhostButton>
-                  <GhostButton onClick={() => openLink(parent)}><Link2 className="parent__link2" /> Liên kết con</GhostButton>
+                  <Button variant="ghost" onClick={() => openEdit(parent)}><Pencil className="parent__pencil" /> Sửa</Button>
+                  <Button variant="ghost" onClick={() => openLink(parent)}><Link2 className="parent__link2" /> Liên kết con</Button>
                 </div>
               </div>
 
@@ -297,7 +294,7 @@ export default function ParentManagement({ showToast }) {
                     </div>
                     <div className="parent__layout--7 admin-flex-row">
                       <label className="parent__label--3 admin-muted-text">Quan hệ</label>
-                      <select
+                      <Select variant="plain" eventChange
                         value={child.relationship || "guardian"}
                         disabled={busyKey === `rel-${parent.id}-${child.id}`}
                         onChange={(e) => run(
@@ -308,8 +305,8 @@ export default function ParentManagement({ showToast }) {
                         className="parent__select admin-bg-surface"
                       >
                         {RELATIONSHIPS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
-                      </select>
-                      <button
+                      </Select>
+                      <Button
                         type="button"
                         disabled={!!busyKey}
                         onClick={() => run(
@@ -321,15 +318,15 @@ export default function ParentManagement({ showToast }) {
                       >
                         {child.linkStatus === "paused" ? <Unlock className="parent__unlock" /> : <Ban className="parent__ban" />}
                         {child.linkStatus === "paused" ? "Kích hoạt" : "Tạm dừng"}
-                      </button>
-                      <button
+                      </Button>
+                      <Button
                         type="button"
                         disabled={!!busyKey}
                         onClick={() => unlink(parent, child)}
                         className="parent__button--5 admin-border-danger"
                       >
                         <Trash2 className="parent__trash2" /> Gỡ liên kết
-                      </button>
+                      </Button>
                       <span className="parent__text--15 admin-muted-text">{relationshipLabel(child.relationship)}</span>
                     </div>
                   </div>
@@ -355,23 +352,23 @@ export default function ParentManagement({ showToast }) {
         <Modal onClose={() => setEditParent(null)}>
           <form onSubmit={saveEdit} className="parent__form">
             <h2 className="parent__section-title--2">Sửa phụ huynh</h2>
-            <div><label className={labelCls}>Tên đăng nhập ({USERNAME_HINT})</label><input required autoCapitalize="none" spellCheck={false} value={editForm.username} onChange={(e) => setEditForm({ ...editForm, username: e.target.value })} className={inputCls} /></div>
-            <div><label className={labelCls}>Tên hiển thị</label><input required value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} className={inputCls} /></div>
-            <div><label className={labelCls}>Họ tên đầy đủ</label><input value={editForm.fullName} onChange={(e) => setEditForm({ ...editForm, fullName: e.target.value })} className={inputCls} /></div>
+            <div><label className={labelCls}>Tên đăng nhập ({USERNAME_HINT})</label><Input variant="plain" eventChange required autoCapitalize="none" spellCheck={false} value={editForm.username} onChange={(e) => setEditForm({ ...editForm, username: e.target.value })} className={inputCls} /></div>
+            <div><label className={labelCls}>Tên hiển thị</label><Input variant="plain" eventChange required value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} className={inputCls} /></div>
+            <div><label className={labelCls}>Họ tên đầy đủ</label><Input variant="plain" eventChange value={editForm.fullName} onChange={(e) => setEditForm({ ...editForm, fullName: e.target.value })} className={inputCls} /></div>
             <div className="parent__grid--3">
-              <div><label className={labelCls}>Số điện thoại / Zalo</label><input value={editForm.phone} onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })} className={inputCls} /></div>
-              <div><label className={labelCls}>Email</label><input type="email" value={editForm.email} onChange={(e) => setEditForm({ ...editForm, email: e.target.value })} className={inputCls} /></div>
+              <div><label className={labelCls}>Số điện thoại / Zalo</label><Input variant="plain" eventChange value={editForm.phone} onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })} className={inputCls} /></div>
+              <div><label className={labelCls}>Email</label><Input variant="plain" eventChange type="email" value={editForm.email} onChange={(e) => setEditForm({ ...editForm, email: e.target.value })} className={inputCls} /></div>
             </div>
             <div>
               <label className={labelCls}>Trạng thái tài khoản</label>
-              <select value={editForm.status} onChange={(e) => setEditForm({ ...editForm, status: e.target.value })} className={inputCls}>
+              <Select variant="plain" eventChange value={editForm.status} onChange={(e) => setEditForm({ ...editForm, status: e.target.value })} className={inputCls}>
                 <option value="active">Đang hoạt động</option>
                 <option value="suspended">Khoá tài khoản</option>
-              </select>
+              </Select>
             </div>
             <div className="parent__layout--8 admin-flex-row">
-              <GhostButton type="button" onClick={() => setEditParent(null)}>Huỷ</GhostButton>
-              <PrimaryButton type="submit" disabled={!!busyKey}><Check className="parent__check" /> Lưu</PrimaryButton>
+              <Button variant="ghost" type="button" onClick={() => setEditParent(null)}>Huỷ</Button>
+              <Button variant="primary" type="submit" disabled={!!busyKey}><Check className="parent__check" /> Lưu</Button>
             </div>
           </form>
         </Modal>
@@ -382,16 +379,16 @@ export default function ParentManagement({ showToast }) {
           <form onSubmit={createParent} className="parent__form">
             <h2 className="parent__section-title--2">Thêm tài khoản phụ huynh</h2>
             <div className="parent__grid--3">
-              <div><label className={labelCls}>Tên đăng nhập ({USERNAME_HINT})</label><input required autoCapitalize="none" spellCheck={false} value={createForm.username} onChange={(e) => setCreateForm({ ...createForm, username: e.target.value })} className={inputCls} /></div>
-              <div><label className={labelCls}>Mật khẩu (≥10 ký tự, chữ + số)</label><input required type="password" value={createForm.password} onChange={(e) => setCreateForm({ ...createForm, password: e.target.value })} className={inputCls} /></div>
-              <div><label className={labelCls}>Tên hiển thị</label><input required value={createForm.name} onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })} className={inputCls} /></div>
-              <div><label className={labelCls}>Họ tên đầy đủ</label><input value={createForm.fullName} onChange={(e) => setCreateForm({ ...createForm, fullName: e.target.value })} className={inputCls} /></div>
-              <div><label className={labelCls}>Số điện thoại / Zalo</label><input value={createForm.phone} onChange={(e) => setCreateForm({ ...createForm, phone: e.target.value })} className={inputCls} /></div>
-              <div><label className={labelCls}>Email</label><input type="email" value={createForm.email} onChange={(e) => setCreateForm({ ...createForm, email: e.target.value })} className={inputCls} /></div>
+              <div><label className={labelCls}>Tên đăng nhập ({USERNAME_HINT})</label><Input variant="plain" eventChange required autoCapitalize="none" spellCheck={false} value={createForm.username} onChange={(e) => setCreateForm({ ...createForm, username: e.target.value })} className={inputCls} /></div>
+              <div><label className={labelCls}>Mật khẩu (≥10 ký tự, chữ + số)</label><Input variant="plain" eventChange required type="password" value={createForm.password} onChange={(e) => setCreateForm({ ...createForm, password: e.target.value })} className={inputCls} /></div>
+              <div><label className={labelCls}>Tên hiển thị</label><Input variant="plain" eventChange required value={createForm.name} onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })} className={inputCls} /></div>
+              <div><label className={labelCls}>Họ tên đầy đủ</label><Input variant="plain" eventChange value={createForm.fullName} onChange={(e) => setCreateForm({ ...createForm, fullName: e.target.value })} className={inputCls} /></div>
+              <div><label className={labelCls}>Số điện thoại / Zalo</label><Input variant="plain" eventChange value={createForm.phone} onChange={(e) => setCreateForm({ ...createForm, phone: e.target.value })} className={inputCls} /></div>
+              <div><label className={labelCls}>Email</label><Input variant="plain" eventChange type="email" value={createForm.email} onChange={(e) => setCreateForm({ ...createForm, email: e.target.value })} className={inputCls} /></div>
             </div>
             <div className="parent__layout--8 admin-flex-row">
-              <GhostButton type="button" onClick={() => setCreateOpen(false)}>Huỷ</GhostButton>
-              <PrimaryButton type="submit" disabled={!!busyKey}><Plus className="parent__plus" /> Tạo phụ huynh</PrimaryButton>
+              <Button variant="ghost" type="button" onClick={() => setCreateOpen(false)}>Huỷ</Button>
+              <Button variant="primary" type="submit" disabled={!!busyKey}><Plus className="parent__plus" /> Tạo phụ huynh</Button>
             </div>
           </form>
         </Modal>
@@ -403,13 +400,13 @@ export default function ParentManagement({ showToast }) {
             <h2 className="parent__section-title--2">Liên kết con cho {linkParent.fullName || linkParent.name}</h2>
             <div>
               <label className={labelCls}>Tìm học sinh theo tên, tên đăng nhập hoặc mã học sinh</label>
-              <input value={studentQuery} onChange={(e) => setStudentQuery(e.target.value)} placeholder="Nhập tên học sinh..." className={inputCls} autoFocus />
+              <Input variant="plain" eventChange value={studentQuery} onChange={(e) => setStudentQuery(e.target.value)} placeholder="Nhập tên học sinh..." className={inputCls} autoFocus />
             </div>
             <div className="parent__block--5">
               {studentsLoading ? <p className="parent__text--17 admin-muted-text">Đang tìm học sinh...</p>
                 : students.length === 0 ? <p className="parent__text--18 admin-muted-text">Chưa có học sinh phù hợp.</p>
                   : students.map((student) => (
-                    <button
+                    <Button
                       key={student.id}
                       type="button"
                       onClick={() => setSelectedStudent(student)}
@@ -420,18 +417,18 @@ export default function ParentManagement({ showToast }) {
                         <span className="parent__text--21 admin-muted-text">@{student.username} · {childClassLabel(student)}</span>
                       </span>
                       {selectedStudent?.id === student.id && <Check className="parent__check--2" />}
-                    </button>
+                    </Button>
                   ))}
             </div>
             <div>
               <label className={labelCls}>Quan hệ với học sinh</label>
-              <select value={relationship} onChange={(e) => setRelationship(e.target.value)} className={inputCls}>
+              <Select variant="plain" eventChange value={relationship} onChange={(e) => setRelationship(e.target.value)} className={inputCls}>
                 {RELATIONSHIPS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
-              </select>
+              </Select>
             </div>
             <div className="parent__layout--8 admin-flex-row">
-              <GhostButton type="button" onClick={() => setLinkParent(null)}>Huỷ</GhostButton>
-              <PrimaryButton type="submit" disabled={!selectedStudent || !!busyKey}><Link2 className="parent__link2" /> Liên kết</PrimaryButton>
+              <Button variant="ghost" type="button" onClick={() => setLinkParent(null)}>Huỷ</Button>
+              <Button variant="primary" type="submit" disabled={!selectedStudent || !!busyKey}><Link2 className="parent__link2" /> Liên kết</Button>
             </div>
           </form>
         </Modal>

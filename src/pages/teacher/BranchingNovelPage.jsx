@@ -2,7 +2,7 @@
 // AI thật qua /api/branching-novels (Groq/Ollama phía server). Mọi nội dung
 // sửa tay được; khi gọi AI, bản sửa mới nhất được gửi kèm làm ngữ cảnh.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ConfirmModal, Loader } from "../../components/ui";
+import { ConfirmModal, Loader, Button, Input } from "../../components/ui";
 import { useConfirm } from "../../hooks/useConfirm.js";
 import { branchingNovelApi } from "../../services/branchingNovelApi.js";
 
@@ -16,20 +16,20 @@ function TreeNode({ story, node, depth, selectedId, onSelect }) {
   const choices = story.choices.filter((c) => c.nodeId === node.id);
   return (
     <div className={depth ? "branching-novel__panel" : ""}>
-      <button type="button" onClick={() => onSelect(node.id)}
+      <Button type="button" onClick={() => onSelect(node.id)}
         className={`branching-novel__button--2 ${selectedId === node.id ? "branching-novel__button--3 admin-bg-surface admin-accent-surface" : "branching-novel__button--4 admin-bg-surface"}`}>
         {depth === 0 ? "🌱 " : "🌿 "}{node.title || "Đoạn truyện"}
         {node.isEnding && <span className="branching-novel__badge admin-bg-surface admin-accent-surface admin-pill">KẾT THÚC</span>}
         <span className="branching-novel__text">{(node.content || "").slice(0, 90)}</span>
-      </button>
+      </Button>
       {choices.map((c) => {
         const child = c.childNodeId ? story.nodes.find((n) => n.id === c.childNodeId) : null;
         return (
           <div key={c.id} className="branching-novel__panel--2">
-            <button type="button" onClick={() => onSelect(node.id)}
+            <Button type="button" onClick={() => onSelect(node.id)}
               className="branching-novel__button--5 admin-bg-surface admin-accent-surface">
               <b>{c.label || "•"}.</b> {c.text || "(lựa chọn chưa có nội dung)"}{child ? "" : " — chưa viết nhánh"}
-            </button>
+            </Button>
             {child && <TreeNode story={story} node={child} depth={depth + 1} selectedId={selectedId} onSelect={onSelect} />}
           </div>
         );
@@ -172,8 +172,8 @@ export default function BranchingNovelPage({ showToast }) {
       {error && (
         <div className="branching-novel__layout--2 admin-border-danger admin-flex-row admin-bg-surface admin-accent-surface">
           <span className="branching-novel__text--3 admin-flex-grow">{error}</span>
-          {retryRef.current && <button className={ghostCls} onClick={() => retryRef.current?.()}>Thử lại</button>}
-          <button className={ghostCls} onClick={() => setError("")}>Đóng</button>
+          {retryRef.current && <Button className={ghostCls} onClick={() => retryRef.current?.()}>Thử lại</Button>}
+          <Button className={ghostCls} onClick={() => setError("")}>Đóng</Button>
         </div>
       )}
 
@@ -181,23 +181,23 @@ export default function BranchingNovelPage({ showToast }) {
         <div className="branching-novel__block--3">
           <section className="branching-novel__section admin-bg-surface">
             <h3 className="branching-novel__subsection-title">✨ Tạo cốt truyện bằng AI</h3>
-            <textarea className={inputCls} rows={4} maxLength={2000} value={prompt} onChange={(e) => setPrompt(e.target.value)}
+            <Input type="textarea" variant="plain" eventChange className={inputCls} rows={4} maxLength={2000} value={prompt} onChange={(e) => setPrompt(e.target.value)}
               placeholder="Ý tưởng / bối cảnh: vd. Một học sinh lớp 5 nhặt được chiếc la bàn chỉ về ký ức đã quên của trường…" />
-            <input className={inputCls} maxLength={120} value={genre} onChange={(e) => setGenre(e.target.value)} placeholder="Thể loại (tuỳ chọn): phiêu lưu, kỳ ảo, trinh thám…" />
-            <button className={`${btnCls} branching-novel__button--6`} disabled={busy === "generate" || prompt.trim().length < 10} onClick={generate}>
+            <Input variant="plain" eventChange className={inputCls} maxLength={120} value={genre} onChange={(e) => setGenre(e.target.value)} placeholder="Thể loại (tuỳ chọn): phiêu lưu, kỳ ảo, trinh thám…" />
+            <Button className={`${btnCls} branching-novel__button--6`} disabled={busy === "generate" || prompt.trim().length < 10} onClick={generate}>
               {busy === "generate" ? "AI đang sáng tạo cốt truyện…" : "Tạo cốt truyện"}
-            </button>
+            </Button>
             {busy === "generate" && <Loader label="AI đang viết tiêu đề, nhân vật, bối cảnh và đoạn mở đầu…" />}
           </section>
 
           <section className="branching-novel__section--2 admin-bg-surface">
             <h3 className="branching-novel__subsection-title">📚 Truyện đã lưu ({list.length})</h3>
             {list.map((s) => (
-              <button key={s.id} type="button" onClick={() => open(s.id)}
+              <Button key={s.id} type="button" onClick={() => open(s.id)}
                 className={`branching-novel__button--7 ${story?.id === s.id ? "branching-novel__button--8 admin-bg-surface admin-accent-surface" : "branching-novel__button--9"}`}>
                 <span className="branching-novel__text--4">{s.title}</span>
                 <span className="branching-novel__text--5">{s.genre || "Chưa rõ thể loại"} · {s.nodeCount} đoạn · {s.choiceCount} lựa chọn · {s.endingCount} kết thúc</span>
-              </button>
+              </Button>
             ))}
             {!list.length && <p className="branching-novel__text--6">Chưa có truyện nào. Nhập ý tưởng rồi bấm Tạo cốt truyện.</p>}
           </section>
@@ -221,33 +221,33 @@ export default function BranchingNovelPage({ showToast }) {
             <>
               <section className="branching-novel__section admin-bg-surface">
                 <div className="branching-novel__layout--3 admin-flex-row">
-                  <button className={btnCls} disabled={busy === "save" || !dirty} onClick={save}>{busy === "save" ? "Đang lưu…" : dirty ? "💾 Lưu tiến trình" : "Đã lưu"}</button>
-                  <button className={ghostCls} onClick={deleteStory}>Xoá truyện</button>
+                  <Button className={btnCls} disabled={busy === "save" || !dirty} onClick={save}>{busy === "save" ? "Đang lưu…" : dirty ? "💾 Lưu tiến trình" : "Đã lưu"}</Button>
+                  <Button className={ghostCls} onClick={deleteStory}>Xoá truyện</Button>
                   {dirty && <span className="branching-novel__text--7">Có thay đổi chưa lưu — AI vẫn dùng bản mới nhất này làm ngữ cảnh.</span>}
                 </div>
-                <input className={`${inputCls} branching-novel__field--2`} maxLength={200} value={story.title}
+                <Input variant="plain" eventChange className={`${inputCls} branching-novel__field--2`} maxLength={200} value={story.title}
                   onChange={(e) => patch((s) => ({ ...s, title: e.target.value }))} placeholder="Tiêu đề truyện" />
                 <div className="branching-novel__grid--2">
-                  <input className={inputCls} maxLength={120} value={story.genre || ""} placeholder="Thể loại"
+                  <Input variant="plain" eventChange className={inputCls} maxLength={120} value={story.genre || ""} placeholder="Thể loại"
                     onChange={(e) => patch((s) => ({ ...s, genre: e.target.value }))} />
-                  <input className={inputCls} maxLength={2000} value={story.setting || ""} placeholder="Bối cảnh"
+                  <Input variant="plain" eventChange className={inputCls} maxLength={2000} value={story.setting || ""} placeholder="Bối cảnh"
                     onChange={(e) => patch((s) => ({ ...s, setting: e.target.value }))} />
                 </div>
-                <textarea className={inputCls} rows={2} maxLength={2000} value={story.description || ""} placeholder="Mô tả cốt truyện"
+                <Input type="textarea" variant="plain" eventChange className={inputCls} rows={2} maxLength={2000} value={story.description || ""} placeholder="Mô tả cốt truyện"
                   onChange={(e) => patch((s) => ({ ...s, description: e.target.value }))} />
                 <div className="branching-novel__block--5">
                   <div className="branching-novel__layout--4 admin-flex-row">
                     <h4 className="branching-novel__heading admin-flex-grow">Nhân vật</h4>
-                    <button className={ghostCls} onClick={() => patch((s) => { s.characters = [...(s.characters || []), { name: "", description: "" }]; return s; })}>+ Nhân vật</button>
+                    <Button className={ghostCls} onClick={() => patch((s) => { s.characters = [...(s.characters || []), { name: "", description: "" }]; return s; })}>+ Nhân vật</Button>
                   </div>
                   {(story.characters || []).map((c, i) => (
                     <div key={i} className="branching-novel__layout--5 admin-flex-row">
-                      <input className={`${inputCls} branching-novel__field--3`} value={c.name} placeholder="Tên"
+                      <Input variant="plain" eventChange className={`${inputCls} branching-novel__field--3`} value={c.name} placeholder="Tên"
                         onChange={(e) => patch((s) => { s.characters[i].name = e.target.value; return s; })} />
-                      <input className={inputCls} value={c.description} placeholder="Mô tả nhân vật"
+                      <Input variant="plain" eventChange className={inputCls} value={c.description} placeholder="Mô tả nhân vật"
                         onChange={(e) => patch((s) => { s.characters[i].description = e.target.value; return s; })} />
-                      <button className={ghostCls} aria-label="Xoá nhân vật"
-                        onClick={() => patch((s) => { s.characters.splice(i, 1); return s; })}>✕</button>
+                      <Button className={ghostCls} aria-label="Xoá nhân vật"
+                        onClick={() => patch((s) => { s.characters.splice(i, 1); return s; })}>✕</Button>
                     </div>
                   ))}
                 </div>
@@ -257,17 +257,17 @@ export default function BranchingNovelPage({ showToast }) {
                 <div className="branching-novel__layout--6 admin-flex-row">
                   {path.map((n, i) => (
                     <span key={n.id}>{i > 0 && " → "}
-                      <button type="button" className="branching-novel__button--10" onClick={() => setSelectedId(n.id)}>{n.title}</button>
+                      <Button type="button" className="branching-novel__button--10" onClick={() => setSelectedId(n.id)}>{n.title}</Button>
                     </span>
                   ))}
                 </div>
-                <input className={`${inputCls} branching-novel__field--4`} maxLength={200} value={node.title} placeholder="Tiêu đề đoạn/nhánh"
+                <Input variant="plain" eventChange className={`${inputCls} branching-novel__field--4`} maxLength={200} value={node.title} placeholder="Tiêu đề đoạn/nhánh"
                   onChange={(e) => patch((s) => { s.nodes.find((n) => n.id === node.id).title = e.target.value; return s; })} />
-                <textarea className={`${inputCls} branching-novel__textarea`} rows={12} maxLength={12000} value={node.content}
+                <Input type="textarea" variant="plain" eventChange className={`${inputCls} branching-novel__textarea`} rows={12} maxLength={12000} value={node.content}
                   placeholder="Nội dung đoạn truyện…"
                   onChange={(e) => patch((s) => { s.nodes.find((n) => n.id === node.id).content = e.target.value; return s; })} />
                 <label className="branching-novel__label admin-flex-row">
-                  <input type="checkbox" checked={Boolean(node.isEnding)}
+                  <Input variant="plain" eventChange type="checkbox" checked={Boolean(node.isEnding)}
                     onChange={(e) => patch((s) => { s.nodes.find((n) => n.id === node.id).isEnding = e.target.checked; return s; })} />
                   Đây là kết thúc của nhánh này
                 </label>
@@ -276,32 +276,32 @@ export default function BranchingNovelPage({ showToast }) {
               <section className="branching-novel__section--5 admin-bg-surface">
                 <div className="branching-novel__layout--7 admin-flex-row">
                   <h3 className="branching-novel__subsection-title--3 admin-flex-grow">🔀 Lựa chọn từ đoạn này ({nodeChoices.length})</h3>
-                  <button className={btnCls} disabled={Boolean(busy)} onClick={() => genChoices(false)}>
+                  <Button className={btnCls} disabled={Boolean(busy)} onClick={() => genChoices(false)}>
                     {busy === "choices" ? "AI đang tạo lựa chọn…" : "+ Tạo lựa chọn"}
-                  </button>
+                  </Button>
                   {nodeChoices.some((c) => !c.childNodeId) && (
-                    <button className={ghostCls} disabled={Boolean(busy)} onClick={() => genChoices(true)}>Tạo lại bằng AI</button>
+                    <Button className={ghostCls} disabled={Boolean(busy)} onClick={() => genChoices(true)}>Tạo lại bằng AI</Button>
                   )}
-                  <button className={ghostCls} onClick={addChoice}>+ Thêm tay</button>
+                  <Button className={ghostCls} onClick={addChoice}>+ Thêm tay</Button>
                 </div>
                 {busy === "choices" && <Loader label="AI đang phân tích ngữ cảnh và tạo các hướng phát triển…" />}
                 {!nodeChoices.length && <p className="branching-novel__text--6">Chưa có lựa chọn. Bấm “+ Tạo lựa chọn” để AI đề xuất A–D, hoặc thêm tay.</p>}
                 {nodeChoices.map((c) => (
                   <article key={c.id} className="branching-novel__card admin-bg-surface admin-accent-surface">
                     <div className="branching-novel__layout--5 admin-flex-row">
-                      <input className={`${inputCls} branching-novel__field--5`} maxLength={40} value={c.label} placeholder="A"
+                      <Input variant="plain" eventChange className={`${inputCls} branching-novel__field--5`} maxLength={40} value={c.label} placeholder="A"
                         onChange={(e) => patch((s) => { s.choices.find((x) => x.id === c.id).label = e.target.value; return s; })} />
-                      <input className={inputCls} maxLength={500} value={c.text} placeholder="Nội dung lựa chọn người đọc bấm"
+                      <Input variant="plain" eventChange className={inputCls} maxLength={500} value={c.text} placeholder="Nội dung lựa chọn người đọc bấm"
                         onChange={(e) => patch((s) => { s.choices.find((x) => x.id === c.id).text = e.target.value; return s; })} />
                     </div>
-                    <textarea className={inputCls} rows={2} maxLength={1000} value={c.direction || ""} placeholder="Hướng phát triển / hệ quả của lựa chọn này"
+                    <Input type="textarea" variant="plain" eventChange className={inputCls} rows={2} maxLength={1000} value={c.direction || ""} placeholder="Hướng phát triển / hệ quả của lựa chọn này"
                       onChange={(e) => patch((s) => { s.choices.find((x) => x.id === c.id).direction = e.target.value; return s; })} />
                     <div className="branching-novel__layout--3 admin-flex-row">
-                      <button className={btnCls} disabled={Boolean(busy) || !c.text.trim()} onClick={() => expand(c)}>
+                      <Button className={btnCls} disabled={Boolean(busy) || !c.text.trim()} onClick={() => expand(c)}>
                         {busy === `expand:${c.id}` ? "AI đang viết tiếp…" : c.childNodeId ? "Mở nhánh này →" : "Chọn & AI viết tiếp"}
-                      </button>
-                      {!c.childNodeId && <button className={ghostCls} onClick={() => addManualBranch(c)}>Viết nhánh tay</button>}
-                      <button className={ghostCls} onClick={() => deleteChoice(c)}>Xoá lựa chọn</button>
+                      </Button>
+                      {!c.childNodeId && <Button className={ghostCls} onClick={() => addManualBranch(c)}>Viết nhánh tay</Button>}
+                      <Button className={ghostCls} onClick={() => deleteChoice(c)}>Xoá lựa chọn</Button>
                     </div>
                     {busy === `expand:${c.id}` && <Loader label="AI đang viết đoạn tiếp theo cho nhánh đã chọn…" />}
                   </article>

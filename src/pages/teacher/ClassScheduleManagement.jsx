@@ -3,10 +3,7 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { BookOpen, CalendarDays, Clock, Pencil, Plus, StickyNote, Timer, Trash2, Users } from "lucide-react";
 import { classService } from "../../services/api.js";
 import { scheduleApi } from "../../services/scheduleApi.js";
-import {
-  BulkDeleteBar, Checkbox, ConfirmModal, EmptyState, ErrorState, GhostButton, Input, Loader,
-  ManagementHeader, Modal, PrimaryButton, Select, StatGrid,
-} from "../../components/ui";
+import { BulkDeleteBar, Checkbox, ConfirmModal, EmptyState, ErrorState, Input, Loader, ManagementHeader, Modal, Select, StatGrid, Button } from "../../components/ui";
 import { useBulkSelection, bulkInChunks, useSubjectOptions } from "../../lib/hooks.js";
 import { useConfirm } from "../../hooks/useConfirm.js";
 
@@ -145,12 +142,12 @@ function EntryFormModal({ initial, className, busy, error, onClose, onSave }) {
           )}
 
           <div className="class-schedule__layout admin-flex-row">
-            <GhostButton type="button" onClick={onClose} className="class-schedule__ghost-button admin-flex-grow admin-min-width-zero">
+            <Button variant="ghost" type="button" onClick={onClose} className="class-schedule__ghost-button admin-flex-grow admin-min-width-zero">
               Hủy
-            </GhostButton>
-            <PrimaryButton type="submit" disabled={busy} className="class-schedule__primary-button admin-flex-grow admin-min-width-zero">
+            </Button>
+            <Button variant="primary" type="submit" disabled={busy} className="class-schedule__primary-button admin-flex-grow admin-min-width-zero">
               {busy ? "Đang lưu..." : "Lưu buổi học"}
-            </PrimaryButton>
+            </Button>
           </div>
         </div>
       </form>
@@ -304,13 +301,13 @@ export default function ClassScheduleManagement({ showToast }) {
         title="Lịch học tuần của lớp"
         subtitle="Giáo viên đặt lịch cho cả lớp — mọi học sinh trong lớp sẽ thấy lịch này ở trang Lịch học tuần của mình (chỉ xem, không tự tạo được)."
       >
-        <PrimaryButton
+        <Button variant="primary"
           onClick={() => { setFormError(""); setFormState({ ...EMPTY_FORM }); }}
           disabled={!classId}
           className="class-schedule__primary-button--2"
         >
           <span className="class-schedule__text--2 admin-flex-row"><Plus className="class-schedule__plus" /> Thêm buổi học</span>
-        </PrimaryButton>
+        </Button>
       </ManagementHeader>
 
       <section className="class-schedule__section note-card">
@@ -464,20 +461,20 @@ export default function ClassScheduleManagement({ showToast }) {
 
                         {entry.canEdit && (
                           <div className="class-schedule__layout--8 admin-flex-row">
-                            <button
+                            <Button
                               type="button"
                               onClick={() => openEdit(entry)}
                               className="class-schedule__button admin-panel-surface admin-flex-grow admin-bg-surface"
                             >
                               <Pencil className="class-schedule__pencil" /> Sửa
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                               type="button"
                               onClick={() => handleDelete(entry)}
                               className="class-schedule__button--2 admin-border-danger admin-panel-surface admin-flex-grow admin-bg-surface"
                             >
                               <Trash2 className="class-schedule__trash2" /> Xóa
-                            </button>
+                            </Button>
                           </div>
                         )}
                       </article>

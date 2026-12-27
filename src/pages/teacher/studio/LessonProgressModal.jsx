@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, CircleDashed, Gamepad2, Users } from "lucide-react";
-import { ErrorState, Loader, Modal } from "../../../components/ui";
+import { ErrorState, Loader, Modal, Button } from "../../../components/ui";
 import { lessonService } from "../../../services/lessonService.js";
 import { formatDateTimeVN } from "../../../lib/formatVi.js";
 
@@ -125,8 +125,8 @@ export default function LessonProgressModal({ lesson, onClose }) {
           )}
 
           <div className="studio-lesson-progress-modal__layout--3 admin-flex-row">
-            <button type="button" onClick={onClose}
-              className="studio-lesson-progress-modal__button admin-ink-surface admin-bg-surface admin-accent-surface admin-pill">Đóng</button>
+            <Button type="button" onClick={onClose}
+              className="studio-lesson-progress-modal__button admin-ink-surface admin-bg-surface admin-accent-surface admin-pill">Đóng</Button>
           </div>
         </>
       )}

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Send } from "lucide-react";
 import { parentApi } from "../../../services/parentApi.js";
-import { EmptyState } from "../../../components/ui";
+import { EmptyState, Button, Input } from "../../../components/ui";
 import { btnPrimary, cardCls, inputCls } from "./parentStyles.js";
 import SectionState from "./SectionState.jsx";
 import { useChildData } from "./useChildData.js";
@@ -47,11 +47,11 @@ export default function MessagesSection({ child, showToast }) {
             ))}
           </div>
           <form onSubmit={submit} className="messages-section__form admin-flex-row">
-            <input value={text} onChange={(e) => setText(e.target.value)} maxLength={1000}
+            <Input variant="plain" eventChange value={text} onChange={(e) => setText(e.target.value)} maxLength={1000}
               placeholder="Nhập tin nhắn tới giáo viên..." className={inputCls} />
-            <button type="submit" disabled={busy || !text.trim()} className={`${btnPrimary} messages-section__button`}>
+            <Button type="submit" disabled={busy || !text.trim()} className={`${btnPrimary} messages-section__button`}>
               <Send className="messages-section__send" /> Gửi
-            </button>
+            </Button>
           </form>
         </div>
       </SectionState>

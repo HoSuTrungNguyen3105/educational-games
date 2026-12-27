@@ -6,7 +6,7 @@ import { supportService } from "../../services/api.js";
 import { rangeAll } from "../../lib/rangePagination.js";
 import { socket } from "../../socket/socket.js";
 import { SOCKET_EVENTS } from "../../socket/socket.events.js";
-import { Loader } from "../../components/ui";
+import { Loader, Button } from "../../components/ui";
 
 // Trung tâm liên lạc — MỘT lối vào duy nhất gộp:
 //   · Tin nhắn (hộp thư trực tiếp)        — TeacherChat
@@ -131,13 +131,13 @@ export default function CommunicationCenterPage({ user, showToast, initialTab = 
 
       <div className="communication-center__layout admin-flex-row" role="tablist" aria-label="Trung tâm liên lạc">
         {tabs.map((t) => (
-          <button key={t.id} type="button" role="tab" aria-selected={tab === t.id}
+          <Button key={t.id} type="button" role="tab" aria-selected={tab === t.id}
             onClick={() => selectTab(t.id)}
             className={`communication-center__button admin-pill ${
               tab === t.id ? "communication-center__button--2 admin-white-text admin-bg-surface" : "communication-center__button--3 admin-bg-surface"
             }`}>
             <t.icon className="communication-center__block--2" /> {t.label} {badgeFor(t.id)}
-          </button>
+          </Button>
         ))}
       </div>
 

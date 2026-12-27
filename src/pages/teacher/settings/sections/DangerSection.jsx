@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Button, Input, ConfirmModal } from "../../../../components/ui";
 import { Trash2, TriangleAlert, Loader2, Download, ClipboardCheck, History, RotateCcw, Plus } from 'lucide-react'
 import { systemService } from '../../../../services/api.js'
-import { PrimaryButton, ConfirmModal, Input } from '../../../../components/ui'
 import { label, DANGER_SCOPES } from '../constants.js'
 import { Card } from '../components.jsx'
 
@@ -55,11 +55,11 @@ function DataQualityPanel() {
             câu ngân hàng chưa game dùng. Chỉ báo cáo — không tự gộp hay xoá dữ liệu cũ.
           </p>
         </div>
-        <button onClick={load} disabled={busy}
+        <Button onClick={load} disabled={busy}
           className="danger-section__button admin-outline-button">
           {busy ? <Loader2 className="danger-section__loader2" /> : <ClipboardCheck className="danger-section__clipboard-check" />}
           {busy ? 'Đang kiểm tra…' : report ? 'Kiểm tra lại' : 'Kiểm tra ngay'}
-        </button>
+        </Button>
       </div>
       {err && <p className="danger-section__text--5">{err}</p>}
       {report && (
@@ -142,12 +142,12 @@ function BackupTrashPanels() {
               không ghi đè tài khoản, vai trò/quyền và cấu hình.
             </p>
           </div>
-          <button onClick={() => run('create', () => systemService.createBackup(), () => 'Đã tạo bản sao lưu mới.')}
+          <Button onClick={() => run('create', () => systemService.createBackup(), () => 'Đã tạo bản sao lưu mới.')}
             disabled={Boolean(busy)}
             className="danger-section__button--2 admin-outline-button">
             {busy === 'create' ? <Loader2 className="danger-section__loader2" /> : <Plus className="danger-section__plus" />}
             Tạo bản sao lưu ngay
-          </button>
+          </Button>
         </div>
         {!backups ? <p className="danger-section__text--10 admin-muted-text">Đang tải…</p>
           : backups.snapshots.length === 0 ? <p className="danger-section__text--10 admin-muted-text">Chưa có bản sao lưu nào được lưu.</p>
@@ -161,16 +161,16 @@ function BackupTrashPanels() {
                     </div>
                     <div className="danger-section__text--12 admin-muted-text">{b.collections} collection · {b.totalDocs} bản ghi · {fmtBytes(b.bytes)}</div>
                   </div>
-                  <button onClick={() => run(`dl-${b.id}`, () => systemService.downloadBackupSnapshot(b.id), () => 'Đã tải bản sao lưu.')}
+                  <Button onClick={() => run(`dl-${b.id}`, () => systemService.downloadBackupSnapshot(b.id), () => 'Đã tải bản sao lưu.')}
                     disabled={Boolean(busy)}
                     className="danger-section__button--3">
                     <Download className="danger-section__download" />Tải
-                  </button>
-                  <button onClick={() => { setAction({ type: 'restore-backup', item: b }); setPhrase('') }}
+                  </Button>
+                  <Button onClick={() => { setAction({ type: 'restore-backup', item: b }); setPhrase('') }}
                     disabled={Boolean(busy)}
                     className="danger-section__button--4">
                     <RotateCcw className="danger-section__rotate-ccw" />Khôi phục
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
@@ -199,16 +199,16 @@ function BackupTrashPanels() {
                       {' · '}{Object.entries(b.collections).map(([k, v]) => `${k}: ${v}`).join(', ')}
                     </div>
                   </div>
-                  <button onClick={() => { setAction({ type: 'restore-trash', item: b }); setPhrase('') }}
+                  <Button onClick={() => { setAction({ type: 'restore-trash', item: b }); setPhrase('') }}
                     disabled={Boolean(busy)}
                     className="danger-section__button--3">
                     <RotateCcw className="danger-section__rotate-ccw" />Khôi phục
-                  </button>
-                  <button onClick={() => { setAction({ type: 'purge-trash', item: b }); setPhrase('') }}
+                  </Button>
+                  <Button onClick={() => { setAction({ type: 'purge-trash', item: b }); setPhrase('') }}
                     disabled={Boolean(busy)}
                     className="danger-section__button--5 admin-border-danger">
                     <Trash2 className="danger-section__trash2--2" />Xoá vĩnh viễn
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
@@ -256,10 +256,10 @@ export default function DangerSection({ isAdmin, tools }) {
                 <div className="danger-section__text--3">Sao lưu toàn bộ dữ liệu</div>
                 <p className="danger-section__text--4 admin-muted-text">Tải file JSON gồm mọi collection dữ liệu. Không gồm mật khẩu, phiên đăng nhập, token hay khóa bí mật.</p>
               </div>
-              <PrimaryButton onClick={downloadBackup} disabled={backupBusy || dangerBusy} className="danger-section__primary-button">
+              <Button variant="primary" onClick={downloadBackup} disabled={backupBusy || dangerBusy} className="danger-section__primary-button">
                 {backupBusy ? <Loader2 className="danger-section__loader2--2" /> : <Download className="danger-section__download--2" />}
                 {backupBusy ? 'Đang sao lưu…' : 'Tải bản sao lưu'}
-              </PrimaryButton>
+              </Button>
             </div>
             <BackupTrashPanels key={trashRefresh || 0} />
             <div className="danger-section__grid">
@@ -267,10 +267,10 @@ export default function DangerSection({ isAdmin, tools }) {
                 <div key={scope.id} className="danger-section__layout--3 admin-border-danger admin-flex-row admin-bg-surface admin-accent-surface">
                   <div className="danger-section__text--15">{scope.title}</div>
                   <p className="danger-section__text--16 admin-muted-text admin-flex-grow">{scope.desc}</p>
-                  <button onClick={() => { setDangerScope(scope); setDangerText('') }} disabled={dangerBusy || backupBusy}
+                  <Button onClick={() => { setDangerScope(scope); setDangerText('') }} disabled={dangerBusy || backupBusy}
                     className="danger-section__button--6 admin-outline-button admin-border-danger">
                     <Trash2 className="danger-section__trash2--2" />{scope.title}
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>

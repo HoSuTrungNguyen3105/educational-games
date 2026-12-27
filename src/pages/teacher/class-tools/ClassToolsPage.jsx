@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  Armchair, Dices, HandHeart, Palette, Presentation, Trophy, UsersRound,
+  Armchair, Dices, HandHeart, Presentation, Trophy, UsersRound,
 } from "lucide-react";
 import { useClassRoster } from "../../../hooks/useClassRoster.js";
 import NamePickerTab from "./NamePickerTab.jsx";
@@ -8,8 +8,8 @@ import GroupsTab from "./GroupsTab.jsx";
 import ScoreTab from "./ScoreTab.jsx";
 import SeatingTab from "./SeatingTab.jsx";
 import RoutinesTab from "./RoutinesTab.jsx";
-import SpriteCharacterStudio from "../SpriteCharacterStudio.jsx";
 
+import { Button } from "../../../components/ui";
 /**
  * ClassToolsPage — trang "Công cụ lớp học" ở /dashboard/class-tools
  * (menu nhóm Quản lý, ngay sau "Lớp học").
@@ -19,7 +19,7 @@ import SpriteCharacterStudio from "../SpriteCharacterStudio.jsx";
  * localStorage máy giáo viên qua hook useClassRoster.
  *
  * 6 công cụ được gộp thành 3 nhóm để thanh điều hướng gọn hơn:
- *   - Trình chiếu: Gọi tên, Nhân vật 2D
+ *   - Trình chiếu: Gọi tên
  *   - Tổ chức lớp: Chia nhóm, Chỗ ngồi
  *   - Thi đua & nề nếp: Bảng điểm, Nề nếp
  */
@@ -28,12 +28,11 @@ const GROUPS = [
   {
     key: "present",
     label: "Trình chiếu",
-    description: "Gọi tên & nhân vật 2D",
-    hint: "Gọi tên ngẫu nhiên, bốc thăm, xúc xắc / đồng xu và sân khấu nhân vật 2D.",
+    description: "Gọi tên ngẫu nhiên",
+    hint: "Gọi tên ngẫu nhiên, bốc thăm, xúc xắc / đồng xu.",
     icon: Presentation,
     tools: [
       { key: "picker", label: "Gọi tên", icon: Dices },
-      { key: "sprite", label: "Nhân vật", icon: Palette },
     ],
   },
   {
@@ -73,6 +72,16 @@ export default function ClassToolsPage({ showToast }) {
   const activeGroup = GROUPS.find((group) => group.tools.some((item) => item.key === tool)) || GROUPS[0];
   const activeTool = activeGroup.tools.find((item) => item.key === tool) || activeGroup.tools[0];
 
+  // Chia nhóm/Chỗ ngồi lưu theo lớp THẬT: đang chọn lớp local (vd lớp
+  // trống chưa đặt tên) mà đã nạp lớp hệ thống thì chuyển sang lớp hệ
+  // thống đầu tiên — select không còn hiện lớp chưa đặt tên ở hai tab này.
+  useEffect(() => {
+    if (tool !== "groups" && tool !== "seating") return;
+    if (activeClass?.source === "api") return;
+    const apiClass = roster.classes.find((c) => c.source === "api" && c.apiClassId);
+    if (apiClass) roster.setActiveClass(apiClass.id);
+  }, [tool, activeClass, roster]);
+
   const openGroup = (group) => {
     if (group.tools.some((item) => item.key === tool)) return;
     setTool(group.tools[0].key);
@@ -91,7 +100,7 @@ export default function ClassToolsPage({ showToast }) {
                 Công cụ lớp học
               </h1>
               <p className="class-tools-class-tools-page__text admin-muted-text">
-                Gọi tên ngẫu nhiên, chia nhóm, xếp chỗ ngồi, cộng điểm thi đua và các tiện ích nề nếp — dùng ngay với danh sách lớp đã lưu trên máy này.
+                Gọi tên ngẫu nhiên, chia nhóm, xếp chỗ ngồi, cộng điểm thi đua và các tiện ích nề nếp — chia nhóm/chỗ ngồi lưu lên hệ thống để học sinh xem được.
               </p>
             </div>
           </div>
@@ -118,7 +127,7 @@ export default function ClassToolsPage({ showToast }) {
           const isActive = activeGroup.key === group.key;
           const Icon = group.icon;
           return (
-            <button
+            <Button
               key={group.key}
               type="button"
               role="tab"
@@ -143,7 +152,7 @@ export default function ClassToolsPage({ showToast }) {
                 <span className="class-tools-class-tools-page__text--9">{group.label}</span>
                 <span className="class-tools-class-tools-page__text--10 admin-muted-text">{group.description}</span>
               </span>
-            </button>
+            </Button>
           );
         })}
       </div>
@@ -158,7 +167,7 @@ export default function ClassToolsPage({ showToast }) {
             const isActive = tool === item.key;
             const Icon = item.icon;
             return (
-              <button
+              <Button
                 key={item.key}
                 type="button"
                 role="tab"
@@ -170,7 +179,7 @@ export default function ClassToolsPage({ showToast }) {
               >
                 <Icon className="class-tools-class-tools-page__icon--2" />
                 {item.label}
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -186,7 +195,6 @@ export default function ClassToolsPage({ showToast }) {
         className="class-tools-class-tools-page__block admin-min-width-zero"
       >
         {activeTool.key === "picker" && <NamePickerTab roster={roster} showToast={showToast} />}
-        {activeTool.key === "sprite" && <SpriteCharacterStudio showToast={showToast} variant="class" />}
         {activeTool.key === "groups" && <GroupsTab roster={roster} showToast={showToast} />}
         {activeTool.key === "seating" && <SeatingTab roster={roster} showToast={showToast} />}
         {activeTool.key === "score" && <ScoreTab roster={roster} showToast={showToast} />}

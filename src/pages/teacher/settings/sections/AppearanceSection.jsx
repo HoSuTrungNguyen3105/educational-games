@@ -1,5 +1,5 @@
 import { Palette } from 'lucide-react'
-import { PrimaryButton, Input, ThemeToggle } from '../../../../components/ui'
+import { Button, Input, ThemeToggle } from "../../../../components/ui";
 import { useTheme } from '../../../../lib/hooks.js'
 import { Card } from '../components.jsx'
 
@@ -11,11 +11,11 @@ export default function AppearanceSection({ canEdit, config }) {
       hint="Chế độ Sáng/Tối áp dụng ngay, chỉ lưu trên máy này. Ba màu bên dưới lưu ở cấu hình hệ thống: áp dụng cho toàn bộ khu vực quản trị, mọi tài khoản giáo viên/quản trị. Để trống = màu mặc định theo chế độ Sáng/Tối."
       actions={
         canEdit && (
-          <PrimaryButton disabled={cfgSaving || !cfg}
+          <Button variant="primary" disabled={cfgSaving || !cfg}
             onClick={() => saveConfig({ appearance: cfg.appearance })}
             className="appearance-section__card--2">
             {cfgSaving ? 'Đang lưu…' : 'Lưu màu giao diện'}
-          </PrimaryButton>
+          </Button>
         )
       }>
       <div className="appearance-section__layout admin-flex-row">
@@ -46,18 +46,18 @@ export default function AppearanceSection({ canEdit, config }) {
                   <div className="appearance-section__text--2 admin-muted-text">{d}</div>
                   <div className="appearance-section__text--5 admin-muted-text">{val ? `Đang đặt: ${val}` : 'Đang dùng màu mặc định'}</div>
                 </div>
-                <input type="color" value={val || def} disabled={!canEdit || cfgSaving}
+                <Input variant="plain" eventChange type="color" value={val || def} disabled={!canEdit || cfgSaving}
                   onChange={(e) => patchCfg((c) => { c.appearance = { ...(c.appearance || {}), [key]: e.target.value }; return c })}
                   className="appearance-section__field admin-bg-surface" />
                 <div className="appearance-section__block--4">
                   <Input value={val} placeholder={def} disabled={!canEdit || cfgSaving} maxLength={7}
                     onChange={(v) => patchCfg((c) => { c.appearance = { ...(c.appearance || {}), [key]: v }; return c })} />
                 </div>
-                <button onClick={() => patchCfg((c) => { c.appearance = { ...(c.appearance || {}), [key]: '' }; return c })}
+                <Button onClick={() => patchCfg((c) => { c.appearance = { ...(c.appearance || {}), [key]: '' }; return c })}
                   disabled={!canEdit || cfgSaving || !val}
                   className="appearance-section__button">
                   Mặc định
-                </button>
+                </Button>
               </div>
             )
           })}

@@ -4,6 +4,7 @@ import {
   ADMIN_PAGE_PRESET, PAGE_SIZES, normalizePageConfig,
 } from "../../../lib/documents/pageConfig.js";
 
+import { Button, Input, Select } from "../../../components/ui";
 // PageSettings — mục "Cấu hình trang" trong tab Cài đặt, CHỈ cho tài
 // liệu Word (Giai đoạn 1 §1). Form giữ trạng thái nháp riêng; chỉ khi
 // giáo viên bấm một nút hành động thì cấu hình mới được ghi vào tài
@@ -55,25 +56,25 @@ export default function PageSettings({ value, hasTheme, savedDefault, onApply, o
       </p>
 
       <label className="docstudio-label" htmlFor="ds-page-size">Khổ giấy</label>
-      <select id="ds-page-size" className="docstudio-select" value={form.size || ""}
+      <Select variant="plain" eventChange id="ds-page-size" className="docstudio-select" value={form.size || ""}
         onChange={(e) => set({ size: e.target.value || undefined })}>
         <option value="">Mặc định (A4)</option>
         {Object.entries(PAGE_SIZES).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}
-      </select>
+      </Select>
 
       <label className="docstudio-label" htmlFor="ds-page-orient">Hướng giấy</label>
-      <select id="ds-page-orient" className="docstudio-select" value={form.orientation || ""}
+      <Select variant="plain" eventChange id="ds-page-orient" className="docstudio-select" value={form.orientation || ""}
         onChange={(e) => set({ orientation: e.target.value || undefined })}>
         <option value="">Mặc định (Dọc)</option>
         <option value="portrait">Dọc</option>
         <option value="landscape">Ngang</option>
-      </select>
+      </Select>
 
       <div className="documents-page-settings__grid">
         {SIDES.map(({ key, label }) => (
           <div key={key}>
             <label className="docstudio-label" htmlFor={`ds-margin-${key}`}>{label}</label>
-            <input id={`ds-margin-${key}`} className="docstudio-input" type="number"
+            <Input variant="plain" eventChange id={`ds-margin-${key}`} className="docstudio-input" type="number"
               min="0" max="10" step="0.1"
               value={numOrEmpty(form.margins?.[key])}
               onChange={(e) => setMargin(key, e.target.value)} placeholder="2,54" />
@@ -82,48 +83,48 @@ export default function PageSettings({ value, hasTheme, savedDefault, onApply, o
       </div>
 
       <label className="docstudio-label" htmlFor="ds-page-font">Phông chữ mặc định</label>
-      <select id="ds-page-font" className="docstudio-select" value={form.font || ""}
+      <Select variant="plain" eventChange id="ds-page-font" className="docstudio-select" value={form.font || ""}
         onChange={(e) => set({ font: e.target.value || undefined })}>
         <option value="">Mặc định (Arial)</option>
         {FONT_OPTIONS.map((f) => <option key={f} value={f}>{f}</option>)}
-      </select>
+      </Select>
 
       <div className="documents-page-settings__grid">
         <div>
           <label className="docstudio-label" htmlFor="ds-page-fontsize">Cỡ chữ (pt)</label>
-          <input id="ds-page-fontsize" className="docstudio-input" type="number" min="1" max="200" step="0.5"
+          <Input variant="plain" eventChange id="ds-page-fontsize" className="docstudio-input" type="number" min="1" max="200" step="0.5"
             value={numOrEmpty(form.fontSize)}
             onChange={(e) => set({ fontSize: e.target.value === "" ? undefined : Number(e.target.value) })}
             placeholder="12" />
         </div>
         <div>
           <label className="docstudio-label" htmlFor="ds-page-color">Màu chữ</label>
-          <input id="ds-page-color" className="docstudio-input" type="color"
+          <Input variant="plain" eventChange id="ds-page-color" className="docstudio-input" type="color"
             value={/^#[0-9a-f]{6}$/i.test(form.color || "") ? form.color : "#000000"}
             onChange={(e) => set({ color: e.target.value })} />
         </div>
       </div>
 
       <label className="docstudio-label" htmlFor="ds-page-align">Căn lề mặc định</label>
-      <select id="ds-page-align" className="docstudio-select" value={form.align || ""}
+      <Select variant="plain" eventChange id="ds-page-align" className="docstudio-select" value={form.align || ""}
         onChange={(e) => set({ align: e.target.value || undefined })}>
         <option value="">Mặc định (Căn trái)</option>
         {ALIGN_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-      </select>
+      </Select>
 
       <div className="documents-page-settings__grid">
         <div>
           <label className="docstudio-label" htmlFor="ds-page-lineheight">Giãn dòng</label>
-          <select id="ds-page-lineheight" className="docstudio-select"
+          <Select variant="plain" eventChange id="ds-page-lineheight" className="docstudio-select"
             value={form.lineHeight ?? ""}
             onChange={(e) => set({ lineHeight: e.target.value === "" ? undefined : Number(e.target.value) })}>
             <option value="">Mặc định</option>
             {LINE_HEIGHT_CHOICES.map((v) => <option key={v} value={v}>{String(v).replace(".", ",")}</option>)}
-          </select>
+          </Select>
         </div>
         <div>
           <label className="docstudio-label" htmlFor="ds-page-spacing">Sau đoạn (pt)</label>
-          <input id="ds-page-spacing" className="docstudio-input" type="number" min="0" max="200" step="1"
+          <Input variant="plain" eventChange id="ds-page-spacing" className="docstudio-input" type="number" min="0" max="200" step="1"
             value={numOrEmpty(form.spacingAfter)}
             onChange={(e) => set({ spacingAfter: e.target.value === "" ? undefined : Number(e.target.value) })}
             placeholder="6" />
@@ -131,7 +132,7 @@ export default function PageSettings({ value, hasTheme, savedDefault, onApply, o
       </div>
 
       <label className="docstudio-check">
-        <input type="checkbox" checked={Boolean(form.pageNumber)}
+        <Input variant="plain" eventChange type="checkbox" checked={Boolean(form.pageNumber)}
           onChange={(e) => set({ pageNumber: e.target.checked })} />
         Đánh số trang ở chân trang (file DOCX)
       </label>
@@ -140,25 +141,25 @@ export default function PageSettings({ value, hasTheme, savedDefault, onApply, o
         dài chưa chia trang nên chỉ hiện dòng chân “Số trang”.
       </p>
 
-      <button type="button" className="docstudio-btn-primary" onClick={() => onApply(build())}>
+      <Button type="button" className="docstudio-btn-primary" onClick={() => onApply(build())}>
         Áp dụng cấu hình trang
-      </button>
-      <button type="button" className="docstudio-btn-ghost"
+      </Button>
+      <Button type="button" className="docstudio-btn-ghost"
         onClick={() => { setForm(ADMIN_PAGE_PRESET); onApply(normalizePageConfig(ADMIN_PAGE_PRESET)); }}>
         Đặt theo chuẩn hành chính
-      </button>
-      <button type="button" className="docstudio-btn-ghost" onClick={() => onSaveDefault(build())}>
+      </Button>
+      <Button type="button" className="docstudio-btn-ghost" onClick={() => onSaveDefault(build())}>
         Lưu làm mặc định của tôi
-      </button>
-      <button type="button" className="docstudio-btn-ghost" disabled={!savedDefault}
+      </Button>
+      <Button type="button" className="docstudio-btn-ghost" disabled={!savedDefault}
         title={savedDefault ? "Ghi cấu hình mặc định đã lưu vào tài liệu đang mở" : "Chưa có cấu hình mặc định nào được lưu"}
         onClick={() => { if (savedDefault) { setForm(savedDefault); onApply(savedDefault); } }}>
         Áp dụng mặc định của tôi
-      </button>
+      </Button>
       {value && (
-        <button type="button" className="docstudio-btn-ghost" onClick={onClear}>
+        <Button type="button" className="docstudio-btn-ghost" onClick={onClear}>
           Xoá cấu hình trang (về mặc định cũ)
-        </button>
+        </Button>
       )}
     </div>
   );

@@ -1,7 +1,5 @@
 import { setupService } from '../../services/setupService.js'
-import { CrudManagementPage } from '../../components/ui'
-
-// Trang Môn học: toàn bộ logic danh sách/tìm kiếm/phân trang/xoá hàng
+import { CrudManagementPage } from '../../components/ui';// Trang Môn học: toàn bộ logic danh sách/tìm kiếm/phân trang/xoá hàng
 // loạt nằm ở CrudManagementPage dùng chung — ở đây chỉ khai cấu hình.
 // Môn học nhận diện bằng TÊN (idOf), endpoint bulk phía server cũng vậy.
 export default function SubjectManagement({ showToast }) {

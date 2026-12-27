@@ -5,9 +5,7 @@ import { documentService } from "../../services/documentService.js";
 import { templateSourceFor } from "../../lib/documents/templates.js";
 import { useConfirm } from "../../hooks/useConfirm.js";
 import { useBulkSelection, bulkInChunks } from "../../lib/hooks.js";
-import {
-  BulkDeleteBar, Checkbox, ConfirmModal, FormModal, GridCard, IconButton, ManagementHeader, ManagementTable,
-} from "../../components/ui";
+import { BulkDeleteBar, Checkbox, ConfirmModal, FormModal, GridCard, ManagementHeader, ManagementTable, Button, Select } from "../../components/ui";
 import DocumentUploadModal from "./documents/DocumentUploadModal.jsx";
 import { useRangePager } from "../../hooks/useRangePager.js";
 import { formatDateTimeVN } from "../../lib/formatVi.js";
@@ -205,20 +203,20 @@ export default function DocumentStudio({ showToast }) {
   return (
     <div>
       <ManagementHeader title="Soạn tài liệu" subtitle="Soạn tài liệu Word (trang A4, xuất .docx thật) và PowerPoint bằng mã HTML/CSS hoặc JSON — xem trước trực tiếp khi soạn">
-        <button type="button" onClick={() => navigate("/dashboard/documents/templates")}
+        <Button type="button" onClick={() => navigate("/dashboard/documents/templates")}
           className="document-studio__button admin-bg-surface note-card">
           <LayoutTemplate className="document-studio__layout-template" /> Thư viện mẫu
-        </button>
-        <button type="button" onClick={() => setUploadOpen(true)}
+        </Button>
+        <Button type="button" onClick={() => setUploadOpen(true)}
           className="document-studio__button admin-bg-surface note-card">
           <Upload className="document-studio__upload" /> Tải file lên
-        </button>
-        <select value={typeFilter} onChange={(e) => { setTypeFilter(e.target.value); pager.setPage(1); }}
+        </Button>
+        <Select variant="plain" eventChange value={typeFilter} onChange={(e) => { setTypeFilter(e.target.value); pager.setPage(1); }}
           className="document-studio__select admin-panel-surface admin-bg-surface note-card">
           <option value="all">Tất cả loại</option>
           <option value="word">Word</option>
           <option value="powerpoint">PowerPoint</option>
-        </select>
+        </Select>
       </ManagementHeader>
 
       <BulkDeleteBar count={sel.count} itemLabel="tài liệu" deleting={bulkDeleting}
@@ -271,9 +269,9 @@ export default function DocumentStudio({ showToast }) {
             <td className="document-studio__management-table--6">{fmtDate(doc.updatedAt)}</td>
             <td className="document-studio__management-table--2">
               <div className="document-studio__management-table--7 admin-flex-row">
-                <IconButton title="Soạn thảo" onClick={() => navigate(`/dashboard/documents/${doc.id}`)}><Pencil /></IconButton>
-                <IconButton title="Nhân bản" onClick={() => duplicate(doc)}><Copy /></IconButton>
-                <IconButton title="Xoá" tone="danger" onClick={() => askRemove(doc)}><Trash2 /></IconButton>
+                <Button variant="icon" title="Soạn thảo" onClick={() => navigate(`/dashboard/documents/${doc.id}`)}><Pencil /></Button>
+                <Button variant="icon" title="Nhân bản" onClick={() => duplicate(doc)}><Copy /></Button>
+                <Button variant="icon" title="Xoá" tone="danger" onClick={() => askRemove(doc)}><Trash2 /></Button>
               </div>
             </td>
           </tr>

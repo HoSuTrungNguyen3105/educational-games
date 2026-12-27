@@ -53,20 +53,55 @@ export function RoleBadge({ roleId }) {
   );
 }
 
-/** Bộ chọn lớp gọn cho các tab không có RosterPanel (Chia nhóm, Bảng điểm). */
-export function ClassPicker({ roster, className = "" }) {
+/**
+ * Bộ chọn lớp gọn cho các tab không có RosterPanel (Chia nhóm, Bảng điểm).
+ * apiOnly (Chia nhóm/Chỗ ngồi): chỉ lớp THẬT từ hệ thống — bỏ lớp local
+ * "chưa đặt tên" khỏi select vì nhóm/chỗ phải lưu theo lớp thật học sinh
+ * mới nhận được. Chưa nạp lớp hệ thống nào thì báo rõ cách nạp.
+ */
+export function ClassPicker({ roster, className = "", apiOnly = false }) {
   const { classes, activeClass } = roster;
-  if (!activeClass) return null;
+  const options = (apiOnly ? classes.filter((c) => c.source === "api" && c.apiClassId) : classes)
+    .map((c) => ({ value: c.id, label: c.name || "Lớp hệ thống" }));
+  if (!options.length) {
+    return (
+      <p className={`class-tools-shared__text--5 admin-muted-text ${className}`}>
+        Chưa có lớp hệ thống nào — nạp lớp ở tab “Gọi tên” (khu Lớp từ hệ thống EduPlay) rồi quay lại.
+      </p>
+    );
+  }
+  const value = options.some((o) => o.value === activeClass?.id) ? activeClass.id : options[0].value;
   return (
     <div className={`class-tools-shared__layout admin-flex-row admin-min-width-zero ${className}`}>
       <span className="class-tools-shared__text--5 admin-muted-text">Lớp:</span>
       <div className="class-tools-shared__block admin-min-width-zero">
         <Select
-          value={activeClass.id}
+          value={value}
           onChange={(id) => roster.setActiveClass(id)}
-          options={classes.map((c, i) => ({ value: c.id, label: c.name || `Lớp ${i + 1} (chưa đặt tên)` }))}
+          options={options}
         />
       </div>
     </div>
+  );
+}
+
+/** Trạng thái đồng bộ nhóm/chỗ ngồi lên hệ thống (useClassOrganizationSync). */
+export function OrganizationSyncStatus({ sync }) {
+  if (!sync?.isApiClass) {
+    return (
+      <p className="class-tools-shared__text--5 admin-muted-text">
+        Chọn một lớp hệ thống để chia nhóm/xếp chỗ — kết quả lưu lên hệ thống, học sinh xem được ở Trang của bé → Lớp học.
+      </p>
+    );
+  }
+  const { status } = sync;
+  if (!status?.message) return null;
+  const time = status.at
+    ? new Date(status.at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })
+    : "";
+  return (
+    <p className="class-tools-shared__text--5 admin-muted-text" role="status">
+      {status.message}{status.state === "saved" && time ? ` (${time})` : ""}
+    </p>
   );
 }

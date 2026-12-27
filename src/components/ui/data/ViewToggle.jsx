@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { LayoutGrid, List } from "lucide-react";
 
+import { Button } from "../buttons/Button.jsx";
 // Toàn bộ khu admin dùng CHUNG một chế độ xem (lưới/bảng) với mọi trang:
 // một key duy nhất — đổi ở trang này là áp dụng cho mọi trang admin khác.
 // Trước đây mỗi trang một key `edu_view_mode_<trang>`; các key cũ chỉ còn
@@ -117,16 +118,16 @@ export const tableWrapClass = (mode) => `edu-table-wrap ${mode === "list" ? "dat
 export function ViewToggle({ mode, onChange, className = "data-view-toggle__state" }) {
   return (
     <div className={`edu-view-toggle ${className}`}>
-      <button type="button" onClick={() => onChange("grid")} title="Dạng thẻ"
+      <Button type="button" onClick={() => onChange("grid")} title="Dạng thẻ"
         className={mode === "grid" ? "is-active" : ""}>
         <LayoutGrid />
         <span>Lưới</span>
-      </button>
-      <button type="button" onClick={() => onChange("list")} title="Dạng bảng"
+      </Button>
+      <Button type="button" onClick={() => onChange("list")} title="Dạng bảng"
         className={mode === "list" ? "is-active" : ""}>
         <List />
         <span>Bảng</span>
-      </button>
+      </Button>
     </div>
   );
 }

@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Button, ManagementHeader, ConfirmModal, Loader, EmptyState } from "../../components/ui";
 import { RefreshCw, Trash2 } from 'lucide-react'
 import { apiFetch } from '../../services/api.js'
-import {
-  ManagementHeader, PrimaryButton, GhostButton, ConfirmModal, Loader, EmptyState,
-} from '../../components/ui'
 import { formatDateTimeVN } from "../../lib/formatVi.js";
 
 /**
@@ -58,12 +56,12 @@ export default function ClientErrorsPage({ showToast }) {
           {data.total} lỗi đã ghi nhận
         </span>
         <span className="client-errors__text admin-flex-row">
-          <GhostButton onClick={load}>
+          <Button variant="ghost" onClick={load}>
             <RefreshCw className="client-errors__refresh-cw" /> Làm mới
-          </GhostButton>
-          <PrimaryButton onClick={() => setAskClear(true)} disabled={!data.total}>
+          </Button>
+          <Button variant="primary" onClick={() => setAskClear(true)} disabled={!data.total}>
             <Trash2 className="client-errors__trash2" /> Xoá hết
-          </PrimaryButton>
+          </Button>
         </span>
       </div>
 
@@ -85,12 +83,12 @@ export default function ClientErrorsPage({ showToast }) {
                   {it.source}
                 </span>
                 {it.stack && (
-                  <button
+                  <Button
                     onClick={() => setOpenId(openId === it.id ? null : it.id)}
                     className="client-errors__button"
                   >
                     {openId === it.id ? 'Ẩn chi tiết' : 'Xem stack'}
-                  </button>
+                  </Button>
                 )}
               </div>
               <p className="client-errors__text--3">{it.message}</p>

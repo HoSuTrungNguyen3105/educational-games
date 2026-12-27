@@ -8,21 +8,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supportService } from "../../services/api.js";
 import { useModalParam } from "../../hooks/useModalParam.js";
-import {
-  ErrorState,
-  GhostButton,
-  IconClose,
-  Loader,
-  ManagementHeader,
-  Modal,
-  PrimaryButton,
-  SearchInput,
-  Select,
-  cardGridClass,
-  tableWrapClass,
-  useViewMode,
-  ViewToggle,
-} from "../../components/ui";
+import { ErrorState, IconClose, Loader, ManagementHeader, Modal, Select, cardGridClass, tableWrapClass, useViewMode, ViewToggle, Button, Input } from "../../components/ui";
 import RangePagination from "../../components/RangePagination.jsx";
 import {
   TICKET_PAGE_SIZE, PRIORITY_OPTIONS, STATUS_OPTIONS, formatTicketDate, sameDay,
@@ -170,8 +156,8 @@ export default function TeacherSupportTickets({ user, showToast, embedded = fals
           ? <p className="teacher-support-tickets__text--3 admin-muted-text">Ticket được gán cho bạn phụ trách — lọc theo người gửi, trạng thái, ưu tiên và ngày.</p>
           : <ManagementHeader subtitle="Hệ thống" title="Hỗ trợ lớp" />}
         <div className="edu-page-title__actions">
-          <SearchInput value={search} onChange={setSearch} placeholder="Tìm ticket" className="teacher-support-tickets__search-input" />
-          <button
+          <Input variant="search" value={search} onChange={setSearch} placeholder="Tìm ticket" className="teacher-support-tickets__search-input" />
+          <Button
             type="button"
             onClick={clearFilters}
             disabled={!filterActive}
@@ -179,7 +165,7 @@ export default function TeacherSupportTickets({ user, showToast, embedded = fals
             className="teacher-support-tickets__button admin-muted-text admin-paper-surface admin-bg-surface"
           >
             <Filter className="teacher-support-tickets__filter" />
-          </button>
+          </Button>
           <ViewToggle mode={mode} onChange={setMode} />
           <RangePagination
             fromRecord={fromRecord}
@@ -222,13 +208,13 @@ export default function TeacherSupportTickets({ user, showToast, embedded = fals
                 </tr>
                 <tr className="teacher-support-tickets__table-row--2">
                   <td className="teacher-support-tickets__cell">
-                    <input className={cellInput} placeholder="Tìm kiếm" value={filters.code} onChange={(e) => setFilter("code", e.target.value)} />
+                    <Input variant="plain" eventChange className={cellInput} placeholder="Tìm kiếm" value={filters.code} onChange={(e) => setFilter("code", e.target.value)} />
                   </td>
                   <td className="teacher-support-tickets__cell--2">
-                    <input className={cellInput} placeholder="Tìm kiếm" value={filters.title} onChange={(e) => setFilter("title", e.target.value)} />
+                    <Input variant="plain" eventChange className={cellInput} placeholder="Tìm kiếm" value={filters.title} onChange={(e) => setFilter("title", e.target.value)} />
                   </td>
                   <td className="teacher-support-tickets__cell--2">
-                     <input className={cellInput} placeholder="Tìm kiếm" value={filters.content} onChange={(e) => setFilter("content", e.target.value)} />
+                     <Input variant="plain" eventChange className={cellInput} placeholder="Tìm kiếm" value={filters.content} onChange={(e) => setFilter("content", e.target.value)} />
                   </td>
                   <td className="teacher-support-tickets__cell--3">
                     <Select className={cellInput} value={filters.priority} onChange={(v) => setFilter("priority", v)} options={[{ value: "all", label: "Tất cả" }, ...PRIORITY_OPTIONS]} />
@@ -237,10 +223,10 @@ export default function TeacherSupportTickets({ user, showToast, embedded = fals
                     <Select className={cellInput} value={filters.status} onChange={(v) => setFilter("status", v)} options={[{ value: "all", label: "Tất cả" }, ...STATUS_OPTIONS]} />
                   </td>
                   <td className="teacher-support-tickets__cell--4">
-                    <input className={cellInput} placeholder="Tìm người gửi" value={filters.sender} onChange={(e) => setFilter("sender", e.target.value)} />
+                    <Input variant="plain" eventChange className={cellInput} placeholder="Tìm người gửi" value={filters.sender} onChange={(e) => setFilter("sender", e.target.value)} />
                   </td>
                   <td className="teacher-support-tickets__cell--4">
-                    <input type="date" className={cellInput} value={filters.createdDay} onChange={(e) => setFilter("createdDay", e.target.value)} />
+                    <Input variant="plain" eventChange type="date" className={cellInput} value={filters.createdDay} onChange={(e) => setFilter("createdDay", e.target.value)} />
                   </td>
                   <td className="teacher-support-tickets__cell--5" />
                 </tr>
@@ -259,9 +245,9 @@ export default function TeacherSupportTickets({ user, showToast, embedded = fals
                     </td>
                     <td className="teacher-support-tickets__cell--12 admin-muted-text">{formatTicketDate(t.createdAt)}</td>
                     <td className="teacher-support-tickets__cell--13" onClick={(e) => e.stopPropagation()}>
-                      <button type="button" onClick={() => openDetail(t)} title="Xem chi tiết" className="teacher-support-tickets__button--2 admin-muted-text">
+                      <Button type="button" onClick={() => openDetail(t)} title="Xem chi tiết" className="teacher-support-tickets__button--2 admin-muted-text">
                         <Eye className="teacher-support-tickets__eye" />
-                      </button>
+                      </Button>
                     </td>
                   </tr>
                 ))}
@@ -271,7 +257,7 @@ export default function TeacherSupportTickets({ user, showToast, embedded = fals
 
           <div className={cardGridClass(mode)}>
             {pageItems.map((t) => (
-              <button key={t.id} type="button" onClick={() => openDetail(t)} className="teacher-support-tickets__button--3 note-card">
+              <Button key={t.id} type="button" onClick={() => openDetail(t)} className="teacher-support-tickets__button--3 note-card">
                 <div className="teacher-support-tickets__layout admin-flex-row">
                   <span className="teacher-support-tickets__text--7">{t.code}</span>
                   <StatusBadge value={t.status} />
@@ -285,7 +271,7 @@ export default function TeacherSupportTickets({ user, showToast, embedded = fals
                   <PriorityBadge value={t.priority} />
                   <span className="teacher-support-tickets__text--11 admin-muted-text">{formatTicketDate(t.createdAt)}</span>
                 </div>
-              </button>
+              </Button>
             ))}
           </div>
         </>
@@ -300,9 +286,9 @@ export default function TeacherSupportTickets({ user, showToast, embedded = fals
                 Cập nhật trạng thái và trả lời cho {detail.userName || detail.username || "người gửi"}.
               </p>
             </div>
-            <button type="button" onClick={closeDetail} title="Đóng" className="teacher-support-tickets__button--4 admin-muted-text">
+            <Button type="button" onClick={closeDetail} title="Đóng" className="teacher-support-tickets__button--4 admin-muted-text">
               <IconClose className="teacher-support-tickets__icon-close" />
-            </button>
+            </Button>
           </div>
 
           <div className="teacher-support-tickets__grid">
@@ -349,7 +335,7 @@ export default function TeacherSupportTickets({ user, showToast, embedded = fals
             </div>
             <div className="teacher-support-tickets__block--3">
               <label className="teacher-support-tickets__label admin-muted-text">Phản hồi</label>
-              <textarea
+              <Input type="textarea" variant="plain" eventChange
                 value={detailForm.reply}
                 onChange={(e) => setDetailForm((f) => ({ ...f, reply: e.target.value }))}
                 rows={3}
@@ -362,10 +348,10 @@ export default function TeacherSupportTickets({ user, showToast, embedded = fals
           <div className="teacher-support-tickets__layout--4 admin-flex-row">
             <p className="teacher-support-tickets__text--11 admin-muted-text">Cập nhật lần gần nhất: {formatTicketDate(detail.updatedAt)}</p>
             <div className="teacher-support-tickets__layout--5 admin-flex-row">
-              <GhostButton onClick={closeDetail}>Đóng</GhostButton>
-              <PrimaryButton onClick={saveDetail} disabled={saving}>
+              <Button variant="ghost" onClick={closeDetail}>Đóng</Button>
+              <Button variant="primary" onClick={saveDetail} disabled={saving}>
                 {saving ? "Đang lưu..." : "Lưu"}
-              </PrimaryButton>
+              </Button>
             </div>
           </div>
         </Modal>

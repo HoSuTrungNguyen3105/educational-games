@@ -1,8 +1,7 @@
 import { useEffect, useState, lazy, Suspense } from 'react'
 import { navigate } from '../../lib/router.js'
 import TeacherLayout from './TeacherLayout.jsx'
-import { SystemToast } from '../../components/ui'
-import { ADMIN_PAGE_IMPORTERS, ADMIN_IDLE_PREFETCH, prefetchAdminPage } from './adminPages.js'
+import { SystemToast } from '../../components/ui';import { ADMIN_PAGE_IMPORTERS, ADMIN_IDLE_PREFETCH, prefetchAdminPage } from './adminPages.js'
 import NoAccessPage from '../NoAccessPage.jsx'
 import { adminPageGuard, canAccessAdminPage } from '../../lib/adminAccess.js'
 

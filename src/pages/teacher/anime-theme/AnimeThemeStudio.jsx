@@ -5,6 +5,7 @@
 // CSS scope dưới .anime-theme-studio (styles.css); wrapper kiểm quyền ở
 // ../AnimeThemePage.jsx (admin + anime_theme.view, backend chốt lại).
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Button, Input } from "../../../components/ui";
 import { components, countsByGroup, groups } from './registry.js';
 import {
   DEFAULT_THEME,
@@ -152,13 +153,13 @@ function DetailModal({ item, onClose, zoom, themeStyle }) {
             <h2>{item.title}</h2>
             <p><code>{item.slug}</code> · {item.tags.join(' · ')}</p>
           </div>
-          <button type="button" className="modal-close" onClick={onClose} aria-label="Đóng">✕</button>
+          <Button type="button" className="modal-close" onClick={onClose} aria-label="Đóng">✕</Button>
         </header>
 
         <div className="modal-tabs">
-          <button type="button" className={tab === 'preview' ? 'is-active' : ''} onClick={() => setTab('preview')}>Xem trước</button>
-          <button type="button" className={tab === 'code' ? 'is-active' : ''} onClick={() => setTab('code')}>Mã nguồn</button>
-          <button type="button" className="modal-copy" onClick={copy}>{copied ? 'Đã chép ✓' : 'Chép mã'}</button>
+          <Button type="button" className={tab === 'preview' ? 'is-active' : ''} onClick={() => setTab('preview')}>Xem trước</Button>
+          <Button type="button" className={tab === 'code' ? 'is-active' : ''} onClick={() => setTab('code')}>Mã nguồn</Button>
+          <Button type="button" className="modal-copy" onClick={copy}>{copied ? 'Đã chép ✓' : 'Chép mã'}</Button>
         </div>
 
         {tab === 'preview' ? (
@@ -275,9 +276,9 @@ export default function AnimeThemeStudio() {
           <span className={'theme-state' + (customised ? ' is-custom' : '')}>
             {customised ? (activePreset ? activePreset.name : 'Theme tuỳ chỉnh') : 'Bản gốc'}
           </span>
-          <button type="button" className="head-btn" onClick={() => setPanelOpen((value) => !value)}>
+          <Button type="button" className="head-btn" onClick={() => setPanelOpen((value) => !value)}>
             Bảng theme <kbd>T</kbd>
-          </button>
+          </Button>
         </div>
       </header>
 
@@ -291,8 +292,8 @@ export default function AnimeThemeStudio() {
           Khi vừa ý, xuất CSS hoặc JSON để dán vào dự án của bạn.
         </p>
         <div className="hero-actions">
-          <button type="button" className="cta" onClick={() => setPanelOpen(true)}>Mở bảng theme <span aria-hidden="true">→</span></button>
-          <button type="button" className="cta cta-ghost" onClick={() => document.getElementById('ats-gallery')?.scrollIntoView({ behavior: 'smooth' })}>Xem component</button>
+          <Button type="button" className="cta" onClick={() => setPanelOpen(true)}>Mở bảng theme <span aria-hidden="true">→</span></Button>
+          <Button type="button" className="cta cta-ghost" onClick={() => document.getElementById('ats-gallery')?.scrollIntoView({ behavior: 'smooth' })}>Xem component</Button>
         </div>
       </section>
 
@@ -302,17 +303,17 @@ export default function AnimeThemeStudio() {
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
           </svg>
-          <input
+          <Input variant="plain" eventChange
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Tìm theo tên, mã component hoặc thẻ..."
             aria-label="Tìm component"
           />
-          {query && <button type="button" className="search-clear" onClick={() => setQuery('')} aria-label="Xóa tìm kiếm">✕</button>}
+          {query && <Button type="button" className="search-clear" onClick={() => setQuery('')} aria-label="Xóa tìm kiếm">✕</Button>}
         </label>
 
         <div className="filters" role="tablist" aria-label="Lọc theo nhóm">
-          <button
+          <Button
             type="button"
             role="tab"
             aria-selected={group === 'all'}
@@ -320,9 +321,9 @@ export default function AnimeThemeStudio() {
             onClick={() => setGroup('all')}
           >
             Tất cả <b>{components.length}</b>
-          </button>
+          </Button>
           {groups.map((entry) => (
-            <button
+            <Button
               key={entry.id}
               type="button"
               role="tab"
@@ -332,13 +333,13 @@ export default function AnimeThemeStudio() {
               title={entry.note}
             >
               {entry.label} <b>{countsByGroup[entry.id]}</b>
-            </button>
+            </Button>
           ))}
         </div>
 
         <label className="zoom">
           <span>Phóng</span>
-          <input
+          <Input variant="plain" eventChange
             type="range"
             min="0.6"
             max="1.6"
@@ -362,7 +363,7 @@ export default function AnimeThemeStudio() {
           <div className="empty">
             <span aria-hidden="true">空</span>
             <p>Không có component nào khớp “{query}”.</p>
-            <button type="button" onClick={() => { setQuery(''); setGroup('all'); }}>Xóa bộ lọc</button>
+            <Button type="button" onClick={() => { setQuery(''); setGroup('all'); }}>Xóa bộ lọc</Button>
           </div>
         )}
       </div>

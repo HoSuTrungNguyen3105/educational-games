@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import {
   Check, CircleAlert, FileText, FileUp, Loader2, Presentation, UploadCloud, X,
 } from "lucide-react";
-import { Modal } from "../../../components/ui";
+import { Modal, Button, Input, Select } from "../../../components/ui";
 import { parseUploadedFile } from "../../../lib/documents/importers.js";
 import "./templateLibrary.css";
 
@@ -87,9 +87,9 @@ export default function DocumentUploadModal({
             <h2>Tải file lên để chuyển thành JSON hoặc HTML</h2>
             <p>Hỗ trợ .docx, .pptx, .html, .json, .txt/.md · tối đa 25 MB</p>
           </div>
-          <button type="button" className="doc-upload-close" onClick={onClose} aria-label="Đóng">
+          <Button type="button" className="doc-upload-close" onClick={onClose} aria-label="Đóng">
             <X className="documents-document-upload-modal__x" />
-          </button>
+          </Button>
         </div>
 
         <div className="doc-upload-body">
@@ -103,7 +103,7 @@ export default function DocumentUploadModal({
             onDrop={onDrop}
             className={`doc-upload-drop ${dragging ? "is-dragging" : ""} ${file ? "has-file" : ""}`}
           >
-            <input
+            <Input variant="plain" eventChange
               ref={inputRef}
               type="file"
               accept={ACCEPT}
@@ -135,19 +135,19 @@ export default function DocumentUploadModal({
             <div>
               <label className="doc-upload-label">Định dạng đầu ra</label>
               <div className="doc-upload-segment">
-                <button type="button" className={mode === "json" ? "is-active" : ""} onClick={() => { setMode("json"); resetResult(); }}>
+                <Button type="button" className={mode === "json" ? "is-active" : ""} onClick={() => { setMode("json"); resetResult(); }}>
                   JSON
                   <small>Cấu trúc dễ chỉnh</small>
-                </button>
-                <button type="button" className={mode === "html" ? "is-active" : ""} onClick={() => { setMode("html"); resetResult(); }}>
+                </Button>
+                <Button type="button" className={mode === "html" ? "is-active" : ""} onClick={() => { setMode("html"); resetResult(); }}>
                   HTML/CSS
                   <small>Giữ bố cục, tự do thiết kế</small>
-                </button>
+                </Button>
               </div>
             </div>
             <div>
               <label className="doc-upload-label" htmlFor="upload-doctype">Loại tài liệu</label>
-              <select
+              <Select variant="plain" eventChange
                 id="upload-doctype"
                 className="doc-upload-select"
                 value={docType}
@@ -156,7 +156,7 @@ export default function DocumentUploadModal({
                 <option value="auto">Tự động nhận diện</option>
                 <option value="word">Word — trang A4</option>
                 <option value="powerpoint">PowerPoint — slide</option>
-              </select>
+              </Select>
               <p className="doc-upload-hint">
                 {isDocx ? "File .docx luôn được nhập thành tài liệu Word." : isPptx ? "File .pptx luôn được nhập thành bài PowerPoint." : "Chọn loại tài liệu phù hợp với nội dung file."}
               </p>
@@ -183,7 +183,7 @@ export default function DocumentUploadModal({
                 </div>
               </div>
               <label className="doc-upload-label" htmlFor="upload-name">Tên tài liệu mới</label>
-              <input
+              <Input variant="plain" eventChange
                 id="upload-name"
                 className="doc-upload-name"
                 value={importName}
@@ -211,16 +211,16 @@ export default function DocumentUploadModal({
             <FileUp className="documents-document-upload-modal__file-up" /> Nội dung được phân tích ngay trên trình duyệt.
           </span>
           <div className="documents-document-upload-modal__layout admin-flex-row">
-            <button type="button" className="doc-upload-btn ghost" onClick={onClose}>Hủy</button>
+            <Button type="button" className="doc-upload-btn ghost" onClick={onClose}>Hủy</Button>
             {!result ? (
-              <button type="button" className="doc-upload-btn primary" onClick={parse} disabled={!file || parsing}>
+              <Button type="button" className="doc-upload-btn primary" onClick={parse} disabled={!file || parsing}>
                 {parsing ? <Loader2 className="documents-document-upload-modal__loader2" /> : <UploadCloud className="documents-document-upload-modal__upload-cloud--2" />}
                 {parsing ? "Đang phân tích…" : "Phân tích file"}
-              </button>
+              </Button>
             ) : (
-              <button type="button" className="doc-upload-btn primary" onClick={create} disabled={!importName.trim()}>
+              <Button type="button" className="doc-upload-btn primary" onClick={create} disabled={!importName.trim()}>
                 <Check className="documents-document-upload-modal__check--2" /> Tạo tài liệu
-              </button>
+              </Button>
             )}
           </div>
         </div>

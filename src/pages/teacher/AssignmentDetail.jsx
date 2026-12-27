@@ -1,10 +1,10 @@
 import { useState, useEffect, useMemo } from 'react';
+import { Button, Input, ConfirmModal, IconBack, IconChart, IconCheck, IconEdit, IconUsers, ViewToggle, cardGridClass, tableWrapClass, useViewMode } from "../../components/ui";
 import { assignmentService } from '../../services/api.js';
 import { navigate } from '../../lib/router.js';
 import { Copy, Trophy, Clock, FileQuestionMark, Lock, Repeat, Link2, Printer, Trash2 } from 'lucide-react';
 import { loadMergedQuestionPool } from '../../lib/questionPool.js';
 import AssignmentWorksheet from './AssignmentWorksheet.jsx';
-import { ConfirmModal, IconBack, IconChart, IconCheck, IconEdit, IconUsers, SearchInput, ViewToggle, cardGridClass, tableWrapClass, useViewMode } from '../../components/ui';
 import { useConfirm } from '../../hooks/useConfirm.js';
 import { useCopy } from '../../hooks/useCopy.js';
 import { rangeAll } from '../../lib/rangePagination.js';
@@ -136,14 +136,14 @@ export default function AssignmentDetail({ assignmentId }) {
       {/* Header */}
       <div className="assignment-detail__layout admin-flex-row">
         <div className="assignment-detail__layout--2 admin-flex-row admin-min-width-zero">
-          <button
+          <Button
             type="button"
             onClick={goBack}
             aria-label="Quay lại"
             className="assignment-detail__button admin-muted-text admin-flex-row admin-pill"
           >
             <IconBack className="assignment-detail__icon-back" />
-          </button>
+          </Button>
           <div className="assignment-detail__block--2 admin-min-width-zero">
             <h1 className="assignment-detail__title">{assignment.title}</h1>
             <div className="assignment-detail__layout--3 admin-flex-row">
@@ -163,23 +163,23 @@ export default function AssignmentDetail({ assignmentId }) {
         {/* Mobile: lưới 2 cột, nút lẻ cuối cùng chiếm cả hàng. Từ sm: xếp một hàng. */}
         <div className="assignment-detail__grid">
           {questionCount > 0 && (
-            <button type="button" onClick={handlePrintWorksheet} disabled={worksheet === 'loading'} className={`${ACTION_BTN} assignment-detail__button--2 admin-muted-text admin-bg-surface admin-accent-surface`}>
+            <Button type="button" onClick={handlePrintWorksheet} disabled={worksheet === 'loading'} className={`${ACTION_BTN} assignment-detail__button--2 admin-muted-text admin-bg-surface admin-accent-surface`}>
               <Printer className="assignment-detail__printer" /> {worksheet === 'loading' ? 'Đang tải...' : 'In phiếu'}
-            </button>
+            </Button>
           )}
           {isActive && (
             <>
-              <button type="button" onClick={() => navigate(`/dashboard/assignments/${assignmentId}/edit`)} className={`${ACTION_BTN} assignment-detail__button--2 admin-muted-text admin-bg-surface admin-accent-surface`}>
+              <Button type="button" onClick={() => navigate(`/dashboard/assignments/${assignmentId}/edit`)} className={`${ACTION_BTN} assignment-detail__button--2 admin-muted-text admin-bg-surface admin-accent-surface`}>
                 <IconEdit className="assignment-detail__icon-edit" /> Sửa
-              </button>
-              <button type="button" onClick={handleClose} className={`${ACTION_BTN} assignment-detail__button--3 admin-bg-surface admin-accent-surface`}>
+              </Button>
+              <Button type="button" onClick={handleClose} className={`${ACTION_BTN} assignment-detail__button--3 admin-bg-surface admin-accent-surface`}>
                 <Lock className="assignment-detail__lock" /> Đóng bài
-              </button>
+              </Button>
             </>
           )}
-          <button type="button" onClick={handleDelete} className={`${ACTION_BTN} assignment-detail__button--4 admin-muted-text`}>
+          <Button type="button" onClick={handleDelete} className={`${ACTION_BTN} assignment-detail__button--4 admin-muted-text`}>
             <Trash2 className="assignment-detail__trash2" /> Xóa
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -190,14 +190,14 @@ export default function AssignmentDetail({ assignmentId }) {
           <p className="assignment-detail__text--3">{assignment.code}</p>
         </div>
         <div className="assignment-detail__grid--2">
-          <button type="button" onClick={copyCode} className={`${ACTION_BTN} assignment-detail__button--5 admin-bg-surface admin-accent-surface`}>
+          <Button type="button" onClick={copyCode} className={`${ACTION_BTN} assignment-detail__button--5 admin-bg-surface admin-accent-surface`}>
             {copiedKey === 'code' ? <IconCheck className="assignment-detail__icon-check" /> : <Copy className="assignment-detail__copy" />}
             {copiedKey === 'code' ? 'Đã copy!' : 'Copy mã'}
-          </button>
-          <button type="button" onClick={copyLink} className={`${ACTION_BTN} assignment-detail__button--5 admin-bg-surface admin-accent-surface`}>
+          </Button>
+          <Button type="button" onClick={copyLink} className={`${ACTION_BTN} assignment-detail__button--5 admin-bg-surface admin-accent-surface`}>
             {copiedKey === 'link' ? <IconCheck className="assignment-detail__icon-check" /> : <Link2 className="assignment-detail__link2" />}
             {copiedKey === 'link' ? 'Đã copy!' : 'Copy link'}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -236,15 +236,15 @@ export default function AssignmentDetail({ assignmentId }) {
           {submissions.length > 0 && (
             <div className="assignment-detail__layout--6 admin-flex-row">
               <div className="assignment-detail__block--4 admin-flex-grow admin-min-width-zero">
-                <SearchInput value={query} onChange={setQuery} placeholder="Tìm học sinh..." className="assignment-detail__search-input" />
+                <Input variant="search" value={query} onChange={setQuery} placeholder="Tìm học sinh..." className="assignment-detail__search-input" />
               </div>
-              <button
+              <Button
                 type="button"
                 onClick={() => setSortDesc((v) => !v)}
                 className="assignment-detail__button--6 is-hidden-on-desktop admin-muted-text admin-bg-surface admin-accent-surface"
               >
                 Điểm {sortDesc ? '↓' : '↑'}
-              </button>
+              </Button>
               <ViewToggle mode={viewMode} onChange={setViewMode} />
             </div>
           )}
@@ -291,9 +291,9 @@ export default function AssignmentDetail({ assignmentId }) {
                       <th className="assignment-detail__header-cell--2">Học sinh</th>
                       <th className="assignment-detail__header-cell--2">Lần</th>
                       <th className="assignment-detail__header-cell--2" aria-sort={sortDesc ? 'descending' : 'ascending'}>
-                        <button type="button" onClick={() => setSortDesc((v) => !v)} className="assignment-detail__button--7">
+                        <Button type="button" onClick={() => setSortDesc((v) => !v)} className="assignment-detail__button--7">
                           Điểm {sortDesc ? '↓' : '↑'}
-                        </button>
+                        </Button>
                       </th>
                       <th className="assignment-detail__header-cell--3">Thời gian</th>
                     </tr>

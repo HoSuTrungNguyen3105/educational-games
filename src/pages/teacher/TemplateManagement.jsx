@@ -1,10 +1,8 @@
 import { useState } from 'react'
+import { Button, Select, CrudManagementPage, Checkbox, Modal, StatusBadge, TemplateThumb } from "../../components/ui";
 import { Eye } from 'lucide-react'
 import { navigate } from '../../lib/router.js'
 import { gameService, templateService } from '../../services/api.js'
-import {
-  CrudManagementPage, Checkbox, GhostButton, IconButton, Modal, StatusBadge, TemplateThumb,
-} from '../../components/ui'
 import { formatDateVN, formatDateTimeVN } from "../../lib/formatVi.js";
 
 // Trang Mẫu trò chơi: logic danh sách/phân trang server/tìm kiếm/xoá hàng
@@ -103,17 +101,17 @@ export default function TemplateManagement({ showToast }) {
       searchEmptyLabel="Không tìm thấy template nào khớp tìm kiếm."
       beforeTable={() => (
         <div className="template__crud-management-page admin-flex-row">
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="template__crud-management-page--2 note-card">
+          <Select variant="plain" eventChange value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="template__crud-management-page--2 note-card">
             <option value="all">Tất cả trạng thái</option>
             <option value="published">Hoạt động</option>
             <option value="draft">Bản nháp</option>
             <option value="inactive">Đã tắt</option>
-          </select>
-          <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="template__crud-management-page--2 note-card">
+          </Select>
+          <Select variant="plain" eventChange value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="template__crud-management-page--2 note-card">
             <option value="name">Tên A–Z</option>
             <option value="games">Nhiều game nhất</option>
             <option value="updated">Mới cập nhật</option>
-          </select>
+          </Select>
         </div>
       )}
       columns={[
@@ -146,9 +144,9 @@ export default function TemplateManagement({ showToast }) {
         {
           header: "Game dùng",
           cell: (t) => (t.gamesCount > 0 ? (
-            <button onClick={() => openGames(t)} className="template__crud-management-page--7">
+            <Button onClick={() => openGames(t)} className="template__crud-management-page--7">
               {t.gamesCount} game
-            </button>
+            </Button>
           ) : (
             <span className="template__crud-management-page--8 admin-muted-text">0 game</span>
           )),
@@ -156,7 +154,7 @@ export default function TemplateManagement({ showToast }) {
         { header: "Cập nhật", className: "template__crud-management-page--9 admin-muted-text", cell: (t) => updatedLabel(t, true) || "—" },
       ]}
       rowActions={(t) => (t.htmlUrl
-        ? <IconButton title="Xem trước" onClick={() => openPreview(t)}><Eye /></IconButton>
+        ? <Button variant="icon" title="Xem trước" onClick={() => openPreview(t)}><Eye /></Button>
         : null)}
       card={{
         media: (t) => <TemplateThumb thumbnail={t.thumbnail} name={t.name} ring={t.ring} size={40} className="template__crud-management-page--10" />,
@@ -172,16 +170,16 @@ export default function TemplateManagement({ showToast }) {
             </div>
             <div className="template__crud-management-page--13 admin-flex-row">
               {t.gamesCount > 0 ? (
-                <button onClick={() => openGames(t)} className="template__crud-management-page--15">
+                <Button onClick={() => openGames(t)} className="template__crud-management-page--15">
                   Đang dùng: {t.gamesCount} game
-                </button>
+                </Button>
               ) : (
                 <span className="template__crud-management-page--14">Đang dùng: 0 game</span>
               )}
               {t.htmlUrl && (
-                <button onClick={() => openPreview(t)} className="template__crud-management-page--16">
+                <Button onClick={() => openPreview(t)} className="template__crud-management-page--16">
                   <Eye className="template__crud-management-page--17" /> Xem trước
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -212,7 +210,7 @@ export default function TemplateManagement({ showToast }) {
             </div>
           )}
           <div className="template__crud-management-page--27 admin-flex-row">
-            <GhostButton onClick={() => setGamesTpl(null)}>Đóng</GhostButton>
+            <Button variant="ghost" onClick={() => setGamesTpl(null)}>Đóng</Button>
           </div>
         </Modal>
       ) : null}

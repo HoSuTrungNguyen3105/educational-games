@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { IconBack, IconUser as UIIconUser, IconLogout as UILogout, ThemeToggle } from '../../components/ui/index.js'
+import { Button, IconBack, IconUser as UIIconUser, IconLogout as UILogout, ThemeToggle } from "../../components/ui";
 import { ArrowRight, House } from 'lucide-react'
 import DashboardSidebar, { SidebarHeaderToggle, useSidebarMini } from './DashboardSidebar.jsx'
 import { SECTIONS as ADMIN_SECTIONS, MOBILE_MAIN as ADMIN_MOBILE_MAIN } from '../../lib/sidebarMenu.js'
@@ -66,29 +66,29 @@ export default function TeacherLayout({ screen, user, onLogout, children }) {
         </div>
 
         <div className="teacher-layout__layout--3 admin-flex-row admin-min-width-zero">
-          <button onClick={() => history.back()} title="Quay lại" className="teacher-layout__button edu-bar-btn">
+          <Button onClick={() => history.back()} title="Quay lại" className="teacher-layout__button edu-bar-btn">
             <IconBack />
-          </button>
-          <button onClick={() => history.forward()} title="Tiến" className="teacher-layout__button edu-bar-btn">
+          </Button>
+          <Button onClick={() => history.forward()} title="Tiến" className="teacher-layout__button edu-bar-btn">
             <ArrowRight />
-          </button>
-          <button onClick={() => navigate('/')} title="Về trang chủ" className="edu-bar-btn">
+          </Button>
+          <Button onClick={() => navigate('/')} title="Về trang chủ" className="edu-bar-btn">
             <House />
             <span className="teacher-layout__text--3">Về trang chủ</span>
-          </button>
-          <button onClick={() => navigate('/dashboard/profile')} title="Hồ sơ" className="edu-bar-btn">
+          </Button>
+          <Button onClick={() => navigate('/dashboard/profile')} title="Hồ sơ" className="edu-bar-btn">
             <UIIconUser />
             <span className="teacher-layout__text--3">Hồ sơ</span>
-          </button>
+          </Button>
           <span className="teacher-layout__text--4">|</span>
           <span className="teacher-layout__text--5 edu-bar-user">
             Xin chào, <b>{user?.name || 'bạn'}</b>
           </span>
           <ThemeToggle className="edu-bar-btn" />
-          <button onClick={onLogout} title="Đăng xuất" className="edu-bar-btn">
+          <Button onClick={onLogout} title="Đăng xuất" className="edu-bar-btn">
             <UILogout />
             <span className="teacher-layout__text--3">Đăng xuất</span>
-          </button>
+          </Button>
         </div>
       </header>
 

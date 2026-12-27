@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { GhostButton, PrimaryButton } from '../../components/ui';
+import { Button } from "../../components/ui";
 import { kidPresets, kidPreset, renderKid } from '../../lib/dressUpCatalog.js';
 
 const DATA_FILE = 'src/games/_shared/lib/dressUpAvatarData.js';
@@ -33,10 +33,10 @@ function BodyCard({ preview, onCopy, copied }) {
             )}
           </div>
         </div>
-        <button onClick={() => onCopy(preview.copyValue)}
+        <Button onClick={() => onCopy(preview.copyValue)}
           className="body-custom-import__button">
           {copied === preview.copyValue ? 'Đã copy' : 'Copy mã'}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -120,12 +120,12 @@ export default function BodyCustomImport({ showToast, onSwitchTab }) {
       </div>
 
       <div className="body-custom-import__layout--4 admin-flex-row">
-        <GhostButton onClick={() => onSwitchTab?.('items')}>
+        <Button variant="ghost" onClick={() => onSwitchTab?.('items')}>
           Xem Avatar Items
-        </GhostButton>
-        <PrimaryButton onClick={() => copy(DATA_FILE)}>
+        </Button>
+        <Button variant="primary" onClick={() => copy(DATA_FILE)}>
           Copy đường dẫn file
-        </PrimaryButton>
+        </Button>
       </div>
     </div>
   );

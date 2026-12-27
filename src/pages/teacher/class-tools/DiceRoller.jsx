@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Dices, Volume2, VolumeX, Maximize2, Minimize2, Timer, Trash2, History } from "lucide-react";
 import { randomInt } from "./randomUtils.js";
 
+import { Button, Input } from "../../../components/ui";
 /**
  * DiceRoller (bản cho giáo viên)
  * - 1–6 viên, loại xúc xắc d6 (mặt chấm) / d10 / d12 / d20 (mặt số)
@@ -177,14 +178,14 @@ export default function DiceRoller() {
           <p className="class-tools-dice-roller__text admin-muted-text">Chọn số viên, loại xúc xắc và thời gian ra số · Phím Space để tung</p>
         </div>
         <div className="class-tools-dice-roller__layout--2 admin-flex-row">
-          <button type="button" onClick={() => setSound((s) => !s)} title={sound ? "Tắt âm thanh" : "Bật âm thanh"}
+          <Button type="button" onClick={() => setSound((s) => !s)} title={sound ? "Tắt âm thanh" : "Bật âm thanh"}
             className="class-tools-dice-roller__button admin-muted-text admin-bg-surface admin-accent-surface">
             {sound ? <Volume2 className="class-tools-dice-roller__volume2" /> : <VolumeX className="class-tools-dice-roller__volume-x" />}
-          </button>
-          <button type="button" onClick={() => setBig((b) => !b)} title={big ? "Thu nhỏ (Esc)" : "Chế độ trình chiếu"}
+          </Button>
+          <Button type="button" onClick={() => setBig((b) => !b)} title={big ? "Thu nhỏ (Esc)" : "Chế độ trình chiếu"}
             className="class-tools-dice-roller__button admin-muted-text admin-bg-surface admin-accent-surface">
             {big ? <Minimize2 className="class-tools-dice-roller__minimize2" /> : <Maximize2 className="class-tools-dice-roller__maximize2" />}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -194,10 +195,10 @@ export default function DiceRoller() {
           <p className="class-tools-dice-roller__text--2 admin-muted-text">Số viên</p>
           <div className="class-tools-dice-roller__layout--4 admin-flex-row admin-bg-surface admin-accent-surface">
             {[1, 2, 3, 4, 5, 6].map((n) => (
-              <button key={n} type="button" disabled={rolling} onClick={() => setCount(n)}
+              <Button key={n} type="button" disabled={rolling} onClick={() => setCount(n)}
                 className={`class-tools-dice-roller__button--2 ${count === n ? "class-tools-dice-roller__button--3 admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface" : "class-tools-dice-roller__button--4 admin-muted-text"}`}>
                 {n}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -205,10 +206,10 @@ export default function DiceRoller() {
           <p className="class-tools-dice-roller__text--2 admin-muted-text">Loại xúc xắc</p>
           <div className="class-tools-dice-roller__layout--4 admin-flex-row admin-bg-surface admin-accent-surface">
             {SIDES.map((s) => (
-              <button key={s} type="button" disabled={rolling} onClick={() => setSides(s)}
+              <Button key={s} type="button" disabled={rolling} onClick={() => setSides(s)}
                 className={`class-tools-dice-roller__button--5 ${sides === s ? "class-tools-dice-roller__button--3 admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface" : "class-tools-dice-roller__button--4 admin-muted-text"}`}>
                 {s === 6 ? "6 mặt" : `d${s}`}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -216,16 +217,16 @@ export default function DiceRoller() {
           <p className="class-tools-dice-roller__text--3 admin-muted-text admin-flex-row"><Timer className="class-tools-dice-roller__timer" /> Thời gian ra số</p>
           <div className="class-tools-dice-roller__layout--4 admin-flex-row admin-bg-surface admin-accent-surface">
             {DURATIONS.map((d) => (
-              <button key={d.ms} type="button" disabled={rolling} onClick={() => setDurationMs(d.ms)}
+              <Button key={d.ms} type="button" disabled={rolling} onClick={() => setDurationMs(d.ms)}
                 className={`class-tools-dice-roller__button--5 ${durationMs === d.ms ? "class-tools-dice-roller__button--3 admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface" : "class-tools-dice-roller__button--4 admin-muted-text"}`}>
                 {d.label}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
       </div>
 
-      <input
+      <Input variant="plain" eventChange
         type="text" value={who} onChange={(e) => setWho(e.target.value)} disabled={rolling}
         placeholder="Tên học sinh / nhóm đang tung (không bắt buộc)"
         className="class-tools-dice-roller__field admin-bg-surface"
@@ -257,10 +258,10 @@ export default function DiceRoller() {
           TỔNG ĐIỂM{" "}
           <span className={`class-tools-dice-roller__text--6 ${big ? "class-tools-dice-roller__text--7" : "class-tools-dice-roller__text--8"}`}>{rolling ? "…" : total}</span>
         </p>
-        <button type="button" onClick={roll}
+        <Button type="button" onClick={roll}
           className="class-tools-dice-roller__button--6 admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface">
           {rolling ? "Bỏ qua · ra số ngay" : "Tung xúc xắc"}
-        </button>
+        </Button>
       </div>
 
       {/* Lịch sử */}
@@ -270,10 +271,10 @@ export default function DiceRoller() {
             <History className="class-tools-dice-roller__history" /> Lịch sử ({history.length} lượt{avg ? ` · TB ${avg} điểm` : ""})
           </p>
           {history.length > 0 && (
-            <button type="button" onClick={() => setHistory([])}
+            <Button type="button" onClick={() => setHistory([])}
               className="class-tools-dice-roller__button--7 admin-muted-text admin-flex-row">
               <Trash2 className="class-tools-dice-roller__trash2" /> Xoá
-            </button>
+            </Button>
           )}
         </div>
         {history.length === 0 ? (

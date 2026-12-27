@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Button, EmptyState, ErrorState, IconAdd, IconCheckCircle, IconEdit, IconTrash, IconUsers, Loader, Modal, TemplateThumb, StatusBadge, TicketStub, IconChart, IconCast } from "../../components/ui";
 import { apiFetch, gameService, statsService } from '../../services/api.js'
 import { navigate } from '../../lib/router.js'
 import { useTemplates } from '../../lib/hooks.js'
-import { EmptyState, ErrorState, GhostButton, IconAdd, IconButton, IconCheckCircle, IconEdit, IconTrash, IconUsers, Loader, Modal, PrimaryButton, TemplateThumb, StatusBadge, TicketStub, IconChart, IconCast } from '../../components/ui';
 import { socket } from '../../socket/socket.js'
 import { useSocketConnectionState } from '../../socket/socket.listeners.js'
 import { SOCKET_EVENTS } from '../../socket/socket.events.js'
@@ -54,14 +54,14 @@ export function GameCard({ game, onEdit, onResults, onDelete, onShare }) {
       <hr className="teacher-dashboard__block dash-rule" />
       <div className="teacher-dashboard__layout--4 admin-flex-row">
         <div className="teacher-dashboard__layout--5 admin-flex-row">
-          <IconButton title="Chỉnh sửa" onClick={onEdit}><IconEdit className="teacher-dashboard__icon-edit" /></IconButton>
-          {onShare && game.status === "published" && <IconButton title="Chia sẻ" onClick={onShare}><Ticket className="teacher-dashboard__ticket" /></IconButton>}
-          {onDelete && <IconButton title="Xóa" onClick={onDelete}><IconTrash className="teacher-dashboard__icon-trash" /></IconButton>}
+          <Button variant="icon" title="Chỉnh sửa" onClick={onEdit}><IconEdit className="teacher-dashboard__icon-edit" /></Button>
+          {onShare && game.status === "published" && <Button variant="icon" title="Chia sẻ" onClick={onShare}><Ticket className="teacher-dashboard__ticket" /></Button>}
+          {onDelete && <Button variant="icon" title="Xóa" onClick={onDelete}><IconTrash className="teacher-dashboard__icon-trash" /></Button>}
         </div>
         <div className="teacher-dashboard__layout--6 admin-flex-row">
-          <button onClick={onResults} className="teacher-dashboard__button">
+          <Button onClick={onResults} className="teacher-dashboard__button">
             Kết quả →
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -143,7 +143,7 @@ export default function TeacherDashboard({ user, onOpenLibrary, onCreate, onEdit
             <div className="teacher-dashboard__block--3">
               <div className="teacher-dashboard__layout--9 admin-flex-row">
                 <h2 className="teacher-dashboard__section-title--2">Trò chơi gần đây</h2>
-                <button onClick={onOpenLibrary} className="teacher-dashboard__button--2">Xem tất cả →</button>
+                <Button onClick={onOpenLibrary} className="teacher-dashboard__button--2">Xem tất cả →</Button>
               </div>
               {games.length === 0 ? (
                 <EmptyState icon={<Gamepad2 className="teacher-dashboard__empty-state" />} title="Chưa có trò chơi nào" subtitle="Bấm “Tạo trò chơi” ở Thao tác nhanh để bắt đầu ôn tập cùng học sinh." />
@@ -182,7 +182,7 @@ export default function TeacherDashboard({ user, onOpenLibrary, onCreate, onEdit
                         {draftGames.slice(0, 4).map(d => (
                           <li key={d.id} className="teacher-dashboard__list-item admin-paper-surface admin-flex-row admin-bg-surface">
                             <span className="teacher-dashboard__text--5">{d.name}</span>
-                            <button onClick={() => onEdit(d.id)} className="teacher-dashboard__button--3">Sửa →</button>
+                            <Button onClick={() => onEdit(d.id)} className="teacher-dashboard__button--3">Sửa →</Button>
                           </li>
                         ))}
                       </ul>
@@ -196,7 +196,7 @@ export default function TeacherDashboard({ user, onOpenLibrary, onCreate, onEdit
                         {neverPlayedGames.slice(0, 4).map(n => (
                           <li key={n.id} className="teacher-dashboard__list-item admin-paper-surface admin-flex-row admin-bg-surface">
                             <span className="teacher-dashboard__text--5">{n.name}</span>
-                            <button onClick={() => handleLive(n.raw)} className="teacher-dashboard__button--4">Phát ▶</button>
+                            <Button onClick={() => handleLive(n.raw)} className="teacher-dashboard__button--4">Phát ▶</Button>
                           </li>
                         ))}
                       </ul>
@@ -210,8 +210,8 @@ export default function TeacherDashboard({ user, onOpenLibrary, onCreate, onEdit
             {/* Thao tác nhanh */}
             <section className="teacher-dashboard__section--2 note-card">
               <h3 className="teacher-dashboard__subsection-title--3"><IconAdd className="teacher-dashboard__icon-add" /> Thao tác nhanh</h3>
-              <PrimaryButton onClick={onCreate} className="teacher-dashboard__primary-button"><IconAdd className="teacher-dashboard__icon-add--2" /> Tạo trò chơi</PrimaryButton>
-              <GhostButton onClick={onOpenLibrary} className="teacher-dashboard__ghost-button"><Library className="teacher-dashboard__library" /> Xem thư viện</GhostButton>
+              <Button variant="primary" onClick={onCreate} className="teacher-dashboard__primary-button"><IconAdd className="teacher-dashboard__icon-add--2" /> Tạo trò chơi</Button>
+              <Button variant="ghost" onClick={onOpenLibrary} className="teacher-dashboard__ghost-button"><Library className="teacher-dashboard__library" /> Xem thư viện</Button>
             </section>
 
             {/* Trạng thái hệ thống */}
@@ -261,8 +261,8 @@ export default function TeacherDashboard({ user, onOpenLibrary, onCreate, onEdit
             <p className="teacher-dashboard__text--4 admin-muted-text">Học sinh nhập mã vé sau tại màn hình "Tham gia trò chơi":</p>
             <TicketStub icon={<Ticket className="teacher-dashboard__ticket-stub" />} code={shareGame.code} notchBg="#FFFBF2" />
             <div className="teacher-dashboard__layout--11 admin-flex-row">
-              <GhostButton onClick={() => setShareGame(null)}>Đóng</GhostButton>
-              <PrimaryButton onClick={() => { handleLive(shareGame); setShareGame(null); }}>Phát trực tiếp <IconCast className="teacher-dashboard__icon-cast" /></PrimaryButton>
+              <Button variant="ghost" onClick={() => setShareGame(null)}>Đóng</Button>
+              <Button variant="primary" onClick={() => { handleLive(shareGame); setShareGame(null); }}>Phát trực tiếp <IconCast className="teacher-dashboard__icon-cast" /></Button>
             </div>
           </div>
         </Modal>
@@ -339,10 +339,10 @@ function RangePicker({ days, onChange }) {
   return (
     <div className="teacher-dashboard__layout--15 admin-paper-surface admin-flex-row admin-bg-surface">
       {RANGES.map((r) => (
-        <button key={r.days} onClick={() => onChange(r.days)}
+        <Button key={r.days} onClick={() => onChange(r.days)}
           className={`teacher-dashboard__button--5 ${days === r.days ? "teacher-dashboard__button--6 admin-ink-surface admin-bg-surface admin-accent-surface" : "teacher-dashboard__button--7 admin-muted-text"}`}>
           {r.label}
-        </button>
+        </Button>
       ))}
     </div>
   );
@@ -687,9 +687,9 @@ function TopGameActions({ games, onResults, onLive }) {
         <div key={g.id} className="teacher-dashboard__layout--20 admin-flex-row">
           <span className="teacher-dashboard__text--39 admin-flex-grow admin-min-width-zero">{g.name}</span>
           <span className="teacher-dashboard__text--40 admin-muted-text">{g.playedCount} ván đã chấm</span>
-          <button onClick={() => onResults(g.id)} className="teacher-dashboard__button--8">Kết quả</button>
+          <Button onClick={() => onResults(g.id)} className="teacher-dashboard__button--8">Kết quả</Button>
           {g.status === "published" && (
-            <button onClick={() => onLive(g)} className="teacher-dashboard__button--9">Phát <IconCast className="teacher-dashboard__icon-cast--2" /></button>
+            <Button onClick={() => onLive(g)} className="teacher-dashboard__button--9">Phát <IconCast className="teacher-dashboard__icon-cast--2" /></Button>
           )}
         </div>
       ))}
@@ -754,12 +754,12 @@ function DashboardAlerts({ alerts }) {
           <ul className="teacher-dashboard__list">
             {g.items.slice(0, 4).map((item, i) => (
               <li key={item.id || i}>
-                <button
+                <Button
                   onClick={() => g.go(item)}
                   className={`teacher-dashboard__button--10 ${g.tone}`}
                 >
                   {g.line(item)}
-                </button>
+                </Button>
               </li>
             ))}
           </ul>

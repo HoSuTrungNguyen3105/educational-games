@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Button, StampToken, StatusBadge, Loader, ErrorState, EmptyState, ViewToggle, useViewMode, cardGridClass, tableWrapClass } from "../../components/ui";
 import { gameService, resultService } from '../../services/api.js'
-import { StampToken, StatusBadge, Loader, ErrorState, EmptyState, ViewToggle, useViewMode, cardGridClass, tableWrapClass } from '../../components/ui'
 import { BarChart3, Download } from 'lucide-react'
 import { rankMedal } from '../../lib/utils.js'
 import { exportCsv } from '../../lib/exportCsv.js'
@@ -20,7 +20,7 @@ export default function TeacherResults({ gameId, onBack }) {
 
   return (
     <div className="teacher-results__block">
-      <button onClick={onBack} className="teacher-results__button admin-muted-text">← Thư viện trò chơi</button>
+      <Button onClick={onBack} className="teacher-results__button admin-muted-text">← Thư viện trò chơi</Button>
       {error && <ErrorState onRetry={load} subtitle="Không thể tải kết quả trò chơi." />}
       {!error && !results && <Loader label="Đang tải kết quả..." />}
       {!error && results && (
@@ -29,7 +29,7 @@ export default function TeacherResults({ gameId, onBack }) {
             <h1 className="teacher-results__title">{game ? game.name : "Kết quả"}</h1>
             <div className="teacher-results__layout--2 admin-flex-row">
               <StatusBadge status={game ? game.status : "draft"} />
-              <button
+              <Button
                 type="button"
                 onClick={() => exportCsv(
                   "results.csv",
@@ -49,7 +49,7 @@ export default function TeacherResults({ gameId, onBack }) {
                 className="teacher-results__button--2 admin-muted-text admin-paper-surface admin-bg-surface"
               >
                 <Download className="teacher-results__download" />
-              </button>
+              </Button>
             </div>
           </div>
           {results.length === 0 ? (

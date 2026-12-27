@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Target, Trash2 } from "lucide-react";
 import { parentApi } from "../../../services/parentApi.js";
 import { setupService } from "../../../services/setupService.js";
-import { EmptyState } from "../../../components/ui";
+import { EmptyState, Button, Input, Select } from "../../../components/ui";
 import { btnPrimary, cardCls, inputCls } from "./parentStyles.js";
 import SectionState from "./SectionState.jsx";
 import { useChildData } from "./useChildData.js";
@@ -97,45 +97,45 @@ export default function GoalsSection({ child, showToast }) {
         <div className="goals-section__grid">
           <div>
             <label className="goals-section__label">Loại mục tiêu</label>
-            <select value={form.metric} onChange={(e) => setForm({ ...form, metric: e.target.value })} className={inputCls}>
+            <Select variant="plain" eventChange value={form.metric} onChange={(e) => setForm({ ...form, metric: e.target.value })} className={inputCls}>
               <option value="assignments">Bài tập làm xong (chung)</option>
               <option value="games">Ván game đã chơi</option>
               <option value="subject_assignments">Số bài nộp theo môn</option>
               <option value="subject_avg">Điểm trung bình theo môn</option>
-            </select>
+            </Select>
           </div>
           {isSubjectMetric && (
             <div>
               <label className="goals-section__label">Môn học</label>
-              <select value={form.subject} required onChange={(e) => setForm({ ...form, subject: e.target.value })} className={inputCls}>
+              <Select variant="plain" eventChange value={form.subject} required onChange={(e) => setForm({ ...form, subject: e.target.value })} className={inputCls}>
                 {subjects.length === 0 && <option value="">Chưa có môn nào</option>}
                 {subjects.map((s) => <option key={s} value={s}>{s}</option>)}
-              </select>
+              </Select>
             </div>
           )}
           <div>
             <label className="goals-section__label">
               {form.metric === "subject_avg" ? "Điểm TB cần đạt" : "Số lượng cần đạt"}
             </label>
-            <input type="number" min="1" max={form.metric === "subject_avg" ? 100 : 200} required value={form.target}
+            <Input variant="plain" eventChange type="number" min="1" max={form.metric === "subject_avg" ? 100 : 200} required value={form.target}
               onChange={(e) => setForm({ ...form, target: e.target.value })} className={inputCls} />
           </div>
           <div>
             <label className="goals-section__label">Thưởng (xu, tối đa 5.000)</label>
-            <input type="number" min="0" max="5000" step="10" required value={form.rewardCoins}
+            <Input variant="plain" eventChange type="number" min="0" max="5000" step="10" required value={form.rewardCoins}
               onChange={(e) => setForm({ ...form, rewardCoins: e.target.value })} className={inputCls} />
           </div>
         </div>
         {formError && <p className="goals-section__badge admin-border-danger admin-bg-surface admin-accent-surface">{formError}</p>}
         <div className="goals-section__layout admin-flex-row">
-          <button type="submit" disabled={busy} className={btnPrimary}>
+          <Button type="submit" disabled={busy} className={btnPrimary}>
             <Target className="goals-section__target" /> {busy ? "Đang lưu..." : editing ? "Lưu mục tiêu" : "Đặt mục tiêu tuần này"}
-          </button>
+          </Button>
           {editing && (
-            <button type="button" onClick={() => setEditing(null)}
+            <Button type="button" onClick={() => setEditing(null)}
               className="goals-section__button">
               Huỷ sửa
-            </button>
+            </Button>
           )}
         </div>
       </form>
@@ -164,15 +164,15 @@ export default function GoalsSection({ child, showToast }) {
                       )}
                       <span className="goals-section__text--5 admin-flex-row">
                         {g.status === "active" && (
-                          <button onClick={() => startEdit(g)} aria-label="Sửa mục tiêu"
+                          <Button onClick={() => startEdit(g)} aria-label="Sửa mục tiêu"
                             className="goals-section__button--2">
                             Sửa
-                          </button>
+                          </Button>
                         )}
-                        <button onClick={() => remove(g)} aria-label="Xoá mục tiêu"
+                        <Button onClick={() => remove(g)} aria-label="Xoá mục tiêu"
                           className="goals-section__button--3">
                           <Trash2 className="goals-section__trash2" />
-                        </button>
+                        </Button>
                       </span>
                     </div>
                     <div className="goals-section__panel--2 admin-bg-surface admin-pill">

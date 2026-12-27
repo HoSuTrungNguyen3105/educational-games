@@ -1,5 +1,5 @@
 import { ShieldAlert, Home, LayoutDashboard, LogOut, Users } from "lucide-react";
-import { PrimaryButton, GhostButton } from "../components/ui";
+import { Button } from "../components/ui";
 import { navigate } from "../lib/router.js";
 import { getRoleLabel } from "../config/roles.js";
 
@@ -42,22 +42,22 @@ export default function NoAccessPage({ user, pageLabel, permission, inDashboard 
       <div className="no-access__layout--3 admin-flex-row">
         {inDashboard ? (
           <>
-            <PrimaryButton onClick={() => navigate("/dashboard")}>
+            <Button variant="primary" onClick={() => navigate("/dashboard")}>
               <LayoutDashboard className="no-access__layout-dashboard" /> Về Dashboard
-            </PrimaryButton>
-            <GhostButton onClick={() => navigate("/")}>
+            </Button>
+            <Button variant="ghost" onClick={() => navigate("/")}>
               <Home className="no-access__home" /> Về trang chủ
-            </GhostButton>
+            </Button>
           </>
         ) : (
           <>
-            <PrimaryButton onClick={() => navigate(homeTarget.route)}>
+            <Button variant="primary" onClick={() => navigate(homeTarget.route)}>
               <homeTarget.Icon className="no-access__block" /> {homeTarget.label}
-            </PrimaryButton>
+            </Button>
             {onLogoutAdmin && (
-              <GhostButton onClick={onLogoutAdmin}>
+              <Button variant="ghost" onClick={onLogoutAdmin}>
                 <LogOut className="no-access__log-out" /> Đăng xuất để đăng nhập quản trị
-              </GhostButton>
+              </Button>
             )}
           </>
         )}

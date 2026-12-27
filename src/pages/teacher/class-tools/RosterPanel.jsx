@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, ClipboardList, Download, Info, Loader2, Pencil, Plus, RotateCcw, School, Star, Trash2, Upload } from "lucide-react";
-import { ConfirmModal, GhostButton, Input, Modal, Select } from "../../../components/ui";
+import { ConfirmModal, Input, Modal, Select, Button } from "../../../components/ui";
 import { useConfirm } from "../../../hooks/useConfirm.js";
 import { genderFromWord, parseNameLine } from "../../../hooks/useClassRoster.js";
 import { classService } from "../../../services/api.js";
@@ -276,10 +276,10 @@ export default function RosterPanel({ roster, showToast }) {
             })}
           />
         </div>
-        <button type="button" title="Đổi tên lớp" onClick={() => setClassModal({ mode: "rename", name: activeClass.name })}
+        <Button type="button" title="Đổi tên lớp" onClick={() => setClassModal({ mode: "rename", name: activeClass.name })}
           className="class-tools-roster-panel__button admin-muted-text">
           <Pencil className="class-tools-roster-panel__pencil" />
-        </button>
+        </Button>
       </div>
 
       <div className="class-tools-roster-panel__layout--3 admin-flex-row admin-bg-surface admin-accent-surface">
@@ -301,7 +301,7 @@ export default function RosterPanel({ roster, showToast }) {
               const imported = classes.some((c) => c.id === localId);
               const isActive = activeClass.id === localId;
               return (
-                <button
+                <Button
                   key={cls.id}
                   type="button"
                   onClick={() => syncApiClass(cls)}
@@ -327,7 +327,7 @@ export default function RosterPanel({ roster, showToast }) {
                   ) : (
                     <span className="class-tools-roster-panel__text--7">Nạp lớp</span>
                   )}
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -352,11 +352,11 @@ export default function RosterPanel({ roster, showToast }) {
       )}
 
       <div className="class-tools-roster-panel__layout--7 admin-flex-row">
-        <button type="button" onClick={() => setClassModal({ mode: "add", name: "" })}
+        <Button type="button" onClick={() => setClassModal({ mode: "add", name: "" })}
           className="class-tools-roster-panel__button--5 admin-white-text admin-bg-surface admin-accent-surface">
           <Plus className="class-tools-roster-panel__plus" /> Lớp
-        </button>
-        <button type="button"
+        </Button>
+        <Button type="button"
           onClick={() => askConfirm({
             title: "Xoá lớp",
             message: `Xoá lớp "${activeClass.name || "(chưa đặt tên)"}" cùng toàn bộ danh sách và điểm của lớp này?`,
@@ -365,16 +365,16 @@ export default function RosterPanel({ roster, showToast }) {
           })}
           className="class-tools-roster-panel__button--6 admin-bg-surface admin-accent-surface">
           <Trash2 className="class-tools-roster-panel__trash2" /> Xoá
-        </button>
-        <button type="button" onClick={handleExport}
+        </Button>
+        <Button type="button" onClick={handleExport}
           className="class-tools-roster-panel__button--7 admin-bg-surface admin-accent-surface">
           <Download className="class-tools-roster-panel__download" /> Xuất Excel
-        </button>
-        <button type="button" onClick={() => fileRef.current?.click()}
+        </Button>
+        <Button type="button" onClick={() => fileRef.current?.click()}
           className="class-tools-roster-panel__button--8 admin-bg-surface admin-accent-surface">
           <Upload className="class-tools-roster-panel__upload" /> Nhập Excel
-        </button>
-        <input ref={fileRef} type="file" accept=".xlsx,.xls" className="class-tools-roster-panel__field" onChange={handleImportFile} />
+        </Button>
+        <Input variant="plain" eventChange ref={fileRef} type="file" accept=".xlsx,.xls" className="class-tools-roster-panel__field" onChange={handleImportFile} />
       </div>
 
       <div className="class-tools-roster-panel__layout--8 admin-flex-row">
@@ -383,13 +383,13 @@ export default function RosterPanel({ roster, showToast }) {
             { key: "points", label: "Điểm & Điểm danh" },
             { key: "edit", label: "Sửa danh sách" },
           ].map((t) => (
-            <button key={t.key} type="button" onClick={() => switchView(t.key)}
+            <Button key={t.key} type="button" onClick={() => switchView(t.key)}
               className={`class-tools-roster-panel__button--9 ${view === t.key ? "class-tools-roster-panel__button--10 admin-flat-shadow admin-bg-surface" : "class-tools-roster-panel__button--11 admin-muted-text"}`}>
               {t.label}
-            </button>
+            </Button>
           ))}
         </div>
-        <button type="button"
+        <Button type="button"
           onClick={() => askConfirm({
             title: "Đặt lại điểm",
             message: "Đưa điểm của toàn bộ học sinh trong lớp về 0?",
@@ -399,7 +399,7 @@ export default function RosterPanel({ roster, showToast }) {
           })}
           className="class-tools-roster-panel__button--12">
           <RotateCcw className="class-tools-roster-panel__rotate-ccw" /> Đặt lại điểm = 0
-        </button>
+        </Button>
       </div>
 
       {view === "points" ? (
@@ -421,11 +421,11 @@ export default function RosterPanel({ roster, showToast }) {
             {students.map((s, i) => (
               <li key={s.id} className={`class-tools-roster-panel__list-item admin-flex-row ${s.star ? "class-tools-roster-panel__list-item--2 admin-bg-surface admin-accent-surface" : "class-tools-roster-panel__list-item--3 admin-bg-surface"}`}>
                 <span className="class-tools-roster-panel__text--12 admin-muted-text">{i + 1}.</span>
-                <button type="button" title={s.star ? "Bỏ đánh dấu đặc biệt" : "Đánh dấu đặc biệt (ưu tiên khi gọi tên)"}
+                <Button type="button" title={s.star ? "Bỏ đánh dấu đặc biệt" : "Đánh dấu đặc biệt (ưu tiên khi gọi tên)"}
                   onClick={() => roster.updateStudent(s.id, { star: !s.star })}
                   className="class-tools-roster-panel__button--13">
                   <Star className={`class-tools-roster-panel__star ${s.star ? "class-tools-roster-panel__star--2" : "class-tools-roster-panel__star--3 admin-muted-text"}`} />
-                </button>
+                </Button>
                 <span className="class-tools-roster-panel__text--13 admin-flex-grow admin-min-width-zero">{s.name}</span>
                 {s.gender && (
                   <span className={`class-tools-roster-panel__text--14 admin-pill ${GENDER_BADGE[s.gender]}`}>
@@ -435,10 +435,10 @@ export default function RosterPanel({ roster, showToast }) {
                 <span className="class-tools-roster-panel__badge--2 admin-panel-surface admin-bg-surface">
                   {s.points}
                 </span>
-                <button type="button" onClick={() => roster.adjustPoints(s.id, 1)}
-                  className="class-tools-roster-panel__button--14 admin-white-text admin-bg-surface admin-accent-surface">+1</button>
-                <button type="button" onClick={() => roster.adjustPoints(s.id, -1)}
-                  className="class-tools-roster-panel__button--15 admin-bg-surface">−1</button>
+                <Button type="button" onClick={() => roster.adjustPoints(s.id, 1)}
+                  className="class-tools-roster-panel__button--14 admin-white-text admin-bg-surface admin-accent-surface">+1</Button>
+                <Button type="button" onClick={() => roster.adjustPoints(s.id, -1)}
+                  className="class-tools-roster-panel__button--15 admin-bg-surface">−1</Button>
               </li>
             ))}
           </ul>
@@ -457,7 +457,7 @@ export default function RosterPanel({ roster, showToast }) {
             Học sinh trùng tên với danh sách cũ được giữ nguyên điểm và dấu sao.
           </p>
           <div className="class-tools-roster-panel__layout--11 admin-flex-row">
-            <GhostButton onClick={applyEditText} className="class-tools-roster-panel__ghost-button">Áp dụng danh sách</GhostButton>
+            <Button variant="ghost" onClick={applyEditText} className="class-tools-roster-panel__ghost-button">Áp dụng danh sách</Button>
           </div>
         </div>
       )}
@@ -475,11 +475,11 @@ export default function RosterPanel({ roster, showToast }) {
             maxLength={40}
           />
           <div className="class-tools-roster-panel__layout--12 admin-flex-row">
-            <GhostButton onClick={() => setClassModal(null)}>Hủy</GhostButton>
-            <button type="button" onClick={submitClassModal}
+            <Button variant="ghost" onClick={() => setClassModal(null)}>Hủy</Button>
+            <Button type="button" onClick={submitClassModal}
               className="class-tools-roster-panel__button--16 admin-ink-surface admin-flat-shadow admin-bg-surface admin-accent-surface">
               {classModal.mode === "add" ? "Thêm lớp" : "Lưu tên"}
-            </button>
+            </Button>
           </div>
         </Modal>
       )}

@@ -359,6 +359,22 @@ async function _runHeavyInit(database) {
         },
       }
     },
+    // Chia nhóm + chỗ ngồi theo lớp thật (Công cụ lớp học → học sinh xem).
+    class_organizations: {
+      $jsonSchema: {
+        bsonType: "object",
+        required: ["id", "classId", "groups", "seating", "createdAt", "updatedAt"],
+        properties: {
+          id: { bsonType: "string" },
+          classId: { bsonType: "string" },
+          groups: { bsonType: "object" },
+          seating: { bsonType: "object" },
+          updatedBy: { bsonType: ["string", "null"] },
+          createdAt: { bsonType: "string" },
+          updatedAt: { bsonType: "string" },
+        },
+      }
+    },
     assignments: {
       $jsonSchema: {
         bsonType: "object",
@@ -977,6 +993,8 @@ async function _runHeavyInit(database) {
     ["teacher_classes", { teacherId: 1 }],
     ["teacher_classes", { classId: 1 }],
     ["teacher_classes", { teacherId: 1, classId: 1 }, { unique: true }],
+    ["class_organizations", { id: 1 }, { unique: true }],
+    ["class_organizations", { classId: 1 }, { unique: true }],
     // Assignment system indexes
     ["assignments", { id: 1 }, { unique: true }],
     ["assignments", { code: 1 }, { unique: true }],

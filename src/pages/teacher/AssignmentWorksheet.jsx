@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Button, Input } from "../../components/ui";
 import { createPortal } from 'react-dom';
 import { Printer, X } from 'lucide-react';
 import './worksheet-print.css';
@@ -99,7 +100,7 @@ export default function AssignmentWorksheet({ assignment, questions, totalQuesti
         <div className="assignment-worksheet__layout--2 admin-flex-row">
           <label className="assignment-worksheet__label admin-muted-text admin-flex-row">
             Bản cho học sinh
-            <input
+            <Input variant="plain" eventChange
               type="number" min={0} max={200} value={studentCopies}
               onChange={(e) => setStudentCopies(e.target.value)}
               className="assignment-worksheet__field"
@@ -107,25 +108,25 @@ export default function AssignmentWorksheet({ assignment, questions, totalQuesti
           </label>
           <label className="assignment-worksheet__label admin-muted-text admin-flex-row">
             Bản cho tôi (có đáp án)
-            <input
+            <Input variant="plain" eventChange
               type="number" min={0} max={200} value={teacherCopies}
               onChange={(e) => setTeacherCopies(e.target.value)}
               className="assignment-worksheet__field"
             />
           </label>
-          <button
+          <Button
             onClick={() => window.print()}
             disabled={loadError || questions.length === 0 || totalCopies === 0}
             className="assignment-worksheet__button admin-ink-surface admin-flex-row admin-white-text admin-bg-surface admin-accent-surface"
           >
             <Printer className="assignment-worksheet__printer" /> In phiếu ({totalCopies} bản)
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={onClose}
             className="assignment-worksheet__button--2 admin-muted-text admin-flex-row admin-bg-surface admin-accent-surface"
           >
             <X className="assignment-worksheet__x" /> Đóng
-          </button>
+          </Button>
         </div>
       </div>
 
