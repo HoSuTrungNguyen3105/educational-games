@@ -198,6 +198,11 @@ export default function RosterPanel({ roster, showToast }) {
   }, [activeApiClassId]);
 
   if (!activeClass) return null;
+  // Lớp hệ thống: roster chuẩn từ API — không sửa danh sách/nhập Excel/
+  // đổi tên/xoá ở local (hook useClassRoster cũng chặn), local chỉ giữ
+  // điểm thi đua + dấu sao theo từng học sinh thật.
+  const isApiClass = activeClass.source === "api";
+  const effectiveView = isApiClass ? "points" : view;
   const students = activeClass.students;
   const starCount = students.filter((s) => s.star).length;
 
@@ -288,10 +293,12 @@ export default function RosterPanel({ roster, showToast }) {
             })}
           />
         </div>
-        <Button type="button" title="Đổi tên lớp" onClick={() => setClassModal({ mode: "rename", name: activeClass.name })}
-          className="class-tools-roster-panel__button admin-muted-text">
-          <Pencil className="class-tools-roster-panel__pencil" />
-        </Button>
+        {!isApiClass && (
+          <Button type="button" title="Đổi tên lớp" onClick={() => setClassModal({ mode: "rename", name: activeClass.name })}
+            className="class-tools-roster-panel__button admin-muted-text">
+            <Pencil className="class-tools-roster-panel__pencil" />
+          </Button>
+        )}
       </div>
 
       <div className="class-tools-roster-panel__layout--3 admin-flex-row admin-bg-surface admin-accent-surface">
@@ -359,6 +366,7 @@ export default function RosterPanel({ roster, showToast }) {
               <> ({activeClass.apiStudentCount} học sinh)</>
             )}
             . Nhóm và chỗ ngồi lưu lên hệ thống để học sinh xem; điểm thi đua tại lớp lưu trên máy này.
+            Thêm/bớt học sinh làm ở Quản lý lớp rồi bấm Đồng bộ lại — danh sách ở đây không sửa tay được.
           </p>
         </div>
       )}
@@ -368,6 +376,7 @@ export default function RosterPanel({ roster, showToast }) {
           className="class-tools-roster-panel__button--5 admin-white-text admin-bg-surface admin-accent-surface">
           <Plus className="class-tools-roster-panel__plus" /> Lớp
         </Button>
+        {!isApiClass && (
         <Button type="button"
           onClick={() => askConfirm({
             title: "Xoá lớp",
@@ -378,14 +387,17 @@ export default function RosterPanel({ roster, showToast }) {
           className="class-tools-roster-panel__button--6 admin-bg-surface admin-accent-surface">
           <Trash2 className="class-tools-roster-panel__trash2" /> Xoá
         </Button>
+        )}
         <Button type="button" onClick={handleExport}
           className="class-tools-roster-panel__button--7 admin-bg-surface admin-accent-surface">
           <Download className="class-tools-roster-panel__download" /> Xuất Excel
         </Button>
-        <Button type="button" onClick={() => fileRef.current?.click()}
-          className="class-tools-roster-panel__button--8 admin-bg-surface admin-accent-surface">
-          <Upload className="class-tools-roster-panel__upload" /> Nhập Excel
-        </Button>
+        {!isApiClass && (
+          <Button type="button" onClick={() => fileRef.current?.click()}
+            className="class-tools-roster-panel__button--8 admin-bg-surface admin-accent-surface">
+            <Upload className="class-tools-roster-panel__upload" /> Nhập Excel
+          </Button>
+        )}
         <Input variant="plain" eventChange ref={fileRef} type="file" accept=".xlsx,.xls" className="class-tools-roster-panel__field" onChange={handleImportFile} />
       </div>
 
@@ -393,10 +405,10 @@ export default function RosterPanel({ roster, showToast }) {
         <div className="class-tools-roster-panel__layout--9 admin-flex-row admin-bg-surface admin-accent-surface">
           {[
             { key: "points", label: "Điểm & Điểm danh" },
-            { key: "edit", label: "Sửa danh sách" },
+            ...(isApiClass ? [] : [{ key: "edit", label: "Sửa danh sách" }]),
           ].map((t) => (
             <Button key={t.key} type="button" onClick={() => switchView(t.key)}
-              className={`class-tools-roster-panel__button--9 ${view === t.key ? "class-tools-roster-panel__button--10 admin-flat-shadow admin-bg-surface" : "class-tools-roster-panel__button--11 admin-muted-text"}`}>
+              className={`class-tools-roster-panel__button--9 ${effectiveView === t.key ? "class-tools-roster-panel__button--10 admin-flat-shadow admin-bg-surface" : "class-tools-roster-panel__button--11 admin-muted-text"}`}>
               {t.label}
             </Button>
           ))}
@@ -414,7 +426,7 @@ export default function RosterPanel({ roster, showToast }) {
         </Button>
       </div>
 
-      {view === "points" ? (
+      {effectiveView === "points" ? (
         students.length === 0 ? (
           <div className="class-tools-roster-panel__panel admin-bg-surface">
             <p className="class-tools-roster-panel__text--10">Lớp chưa có học sinh nào</p>

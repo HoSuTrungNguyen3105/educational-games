@@ -333,7 +333,7 @@ export async function claimTaskReward(userId, taskId) {
   return {
     taskId,
     code: task.code,
-    name: task.name,
+    name: taskDisplayName(task),
     rewardXp: payout.rewardXp,
     rewardCoin: payout.rewardCoin,
     rarity: payout.rarity,
@@ -350,15 +350,16 @@ export async function createTask({ code, name, description, icon, type, target, 
   const existing = await getCollection(TASKS_COL).findOne({ code });
   if (existing) throw new Error(`Mã nhiệm vụ "${code}" đã tồn tại`);
 
+  const rare = code === RARE_TASK_CODE;
   const doc = {
     code,
-    name,
-    description: description || "",
+    name: rare ? "Phần thưởng hiếm — Thắng lớn vòng quay" : name,
+    description: rare ? "Phần thưởng hiếm, rất khó quay trúng ở vòng quay may mắn" : (description || ""),
     icon: icon || "📋",
     type,
     target: validateRewardNumber(target, { label: "Mục tiêu nhiệm vụ", min: 1, max: REWARD_LIMITS.taskTarget }),
     rewardXp: validateRewardNumber(rewardXp || 0, { label: "Thưởng XP", max: REWARD_LIMITS.taskXp }),
-    rewardCoin: validateRewardNumber(rewardCoin || 0, { label: "Thưởng xu", max: REWARD_LIMITS.taskCoin }),
+    rewardCoin: rare ? RARE_TASK_REWARD_COIN : validateRewardNumber(rewardCoin || 0, { label: "Thưởng xu", max: REWARD_LIMITS.taskCoin }),
     scope: scope || "DAILY",
     gameId: gameId || null,
     isActive: isActive !== false,
@@ -374,15 +375,24 @@ export async function createTask({ code, name, description, icon, type, target, 
 export async function updateTask(taskId, data) {
   const { ObjectId } = await import("mongodb");
   const col = getCollection(TASKS_COL);
+  const existing = await col.findOne({ _id: new ObjectId(taskId) });
+  const rare = (data.code || existing?.code) === RARE_TASK_CODE;
   const update = {};
   const fields = ["code", "name", "description", "icon", "type", "target", "rewardXp", "rewardCoin", "scope", "gameId", "isActive", "sortOrder"];
   for (const f of fields) {
     if (data[f] !== undefined) {
       if (f === "target") update[f] = validateRewardNumber(data[f], { label: "Mục tiêu nhiệm vụ", min: 1, max: REWARD_LIMITS.taskTarget });
       else if (f === "rewardXp") update[f] = validateRewardNumber(data[f], { label: "Thưởng XP", max: REWARD_LIMITS.taskXp });
-      else if (f === "rewardCoin") update[f] = validateRewardNumber(data[f], { label: "Thưởng xu", max: REWARD_LIMITS.taskCoin });
+      else if (f === "rewardCoin") update[f] = rare ? RARE_TASK_REWARD_COIN : validateRewardNumber(data[f], { label: "Thưởng xu", max: REWARD_LIMITS.taskCoin });
+      else if (rare && f === "name") update[f] = "Phần thưởng hiếm — Thắng lớn vòng quay";
+      else if (rare && f === "description") update[f] = "Phần thưởng hiếm, rất khó quay trúng ở vòng quay may mắn";
       else update[f] = f === "sortOrder" ? Number(data[f]) : data[f];
     }
+  }
+  if (rare) {
+    update.name = "Phần thưởng hiếm — Thắng lớn vòng quay";
+    update.description = "Phần thưởng hiếm, rất khó quay trúng ở vòng quay may mắn";
+    update.rewardCoin = RARE_TASK_REWARD_COIN;
   }
   if (!Object.keys(update).length) return null;
   update.updatedAt = new Date().toISOString();
@@ -438,7 +448,7 @@ export async function getTaskStats() {
     if (p.userId) participants.add(p.userId);
     if (p.claimed) {
       totalClaimed += 1;
-      totalCoinsAwarded += taskById.get(p.taskId)?.rewardCoin || 0;
+      totalCoinsAwarded += cappedTaskReward(taskById.get(p.taskId) || {}).rewardCoin;
     }
     const key = `${p.taskId}|${p.periodKey}`;
     const agg = perTaskPeriod.get(key) || { completed: 0, claimed: 0 };
@@ -450,14 +460,23 @@ export async function getTaskStats() {
   const results = tasks.map((task) => {
     const periodKey = getPeriodKey(task.scope);
     const agg = perTaskPeriod.get(`${task._id.toString()}|${periodKey}`) || { completed: 0, claimed: 0 };
+    const payout = cappedTaskReward(task);
+    const rare = task.code === RARE_TASK_CODE;
     return {
       ...task,
       _id: undefined,
       id: task._id.toString(),
+      // Admin nhiệm vụ: PLAY_23 legacy hiện tên hiếm + 100 xu + rarity,
+      // không hiện tên mã thô/thưởng 1.000.000 cũ và không báo vượt trần.
+      name: taskDisplayName(task),
+      description: rare ? "Phần thưởng hiếm, rất khó quay trúng ở vòng quay may mắn" : task.description,
+      rewardCoin: payout.rewardCoin,
+      rewardXp: payout.rewardXp,
+      rarity: payout.rarity,
       completedCount: agg.completed,
       claimedCount: agg.claimed,
-      totalCoinsAwarded: agg.claimed * (task.rewardCoin || 0),
-      rewardWarnings: rewardWarningsForTask(task),
+      totalCoinsAwarded: agg.claimed * payout.rewardCoin,
+      rewardWarnings: rare ? [] : rewardWarningsForTask(task),
     };
   });
 

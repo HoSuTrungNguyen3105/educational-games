@@ -124,6 +124,18 @@ export async function getRelationsMap(meId, otherIds) {
   return map;
 }
 
+/** Chặn thao tác kết bạn với tài khoản đã bị xóa (không còn trong users). */
+async function assertUserExists(userId) {
+  const user = await getCollection("users").findOne(
+    { id: userId },
+    { projection: { _id: 0, id: 1 } },
+  );
+  if (!user) {
+    throw new Error("Người dùng này đã bị xóa tài khoản nên không kết bạn được nữa");
+  }
+  return user;
+}
+
 /**
  * Gửi lời mời kết bạn. Nếu phía bên kia ĐÃ gửi lời mời cho mình trước đó thì
  * lời mời này được hiểu là đồng ý → hai người thành bạn bè ngay (auto-accept),
@@ -143,8 +155,7 @@ export async function sendRequest(fromId, toId) {
   if (!toId) throw new Error("userId là bắt buộc");
   if (fromId === toId) throw new Error("Không thể kết bạn với chính mình");
 
-  const target = await getCollection("users").findOne({ id: toId });
-  if (!target) throw new Error("Người dùng không tồn tại");
+  await assertUserExists(toId);
 
   // Một trong hai phía đã chặn phía kia → không kết bạn lại được (thông báo
   // trung tính, không tiết lộ ai đã chặn ai — xem blockService).
@@ -195,6 +206,9 @@ export async function sendRequest(fromId, toId) {
  * giữ chờ phụ huynh duyệt thì phía học sinh coi như không tồn tại.
  */
 export async function acceptRequest(meId, fromId) {
+  // Người gửi đã bị xóa tài khoản (lời mời sót lại chưa được dọn) → không
+  // chấp nhận thành bạn bè với một tài khoản không còn tồn tại.
+  await assertUserExists(fromId);
   const doc = await getCollection(COLLECTION).findOne({
     requesterId: fromId, addresseeId: meId, status: "PENDING", gate: null,
   });

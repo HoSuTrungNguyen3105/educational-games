@@ -107,11 +107,12 @@ export async function sendMessage({ conversationId, senderId, playerName, conten
   // (REST /chat/dm, REST /chat/:id và socket) nên chặn tại đây là đủ; phòng
   // game (conversationId không có tiền tố "dm:") không bị ảnh hưởng. Lỗi
   // trung tính — người bị chặn không biết mình bị chặn (xem blockService).
+  let dmOtherId = null;
   if (conversationId.startsWith("dm:")) {
     const parts = conversationId.split(":");
     if (parts.length === 3 && (parts[1] === senderId || parts[2] === senderId)) {
-      const otherId = parts[1] === senderId ? parts[2] : parts[1];
-      if (await isBlockedBetween(senderId, otherId)) {
+      dmOtherId = parts[1] === senderId ? parts[2] : parts[1];
+      if (await isBlockedBetween(senderId, dmOtherId)) {
         throw new Error("Không thể gửi tin nhắn cho người này");
       }
     }
@@ -121,6 +122,21 @@ export async function sendMessage({ conversationId, senderId, playerName, conten
   if (clientMessageId) {
     const existing = await getCollection(MESSAGES).findOne({ clientMessageId });
     if (existing) return existing;
+  }
+
+  // Đối tác DM đã bị xóa tài khoản (không còn trong users) → không gửi
+  // thêm tin mới vào cuộc trò chuyện cũ. Đặt SAU idempotency để lần gửi
+  // lại của một tin ĐÃ lưu thành công vẫn trả về tin cũ thay vì lỗi.
+  // Đây là điểm chung của mọi đường gửi (REST + socket + sticker) nên
+  // chặn tại đây là đủ, kể cả khi client bỏ qua cờ `deleted`.
+  if (dmOtherId) {
+    const other = await getCollection("users").findOne(
+      { id: dmOtherId },
+      { projection: { _id: 0, id: 1 } },
+    );
+    if (!other) {
+      throw new Error("Người dùng này đã bị xóa tài khoản nên không gửi tin nhắn được nữa");
+    }
   }
 
   const msg = {

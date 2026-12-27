@@ -113,15 +113,28 @@ export function subscribeAuth(cb) {
 
 // ── Fetch Helpers ────────────────────────────────────────────────────────────
 
-async function fetchWithRetry(url, init, attempts = 3) {
-  const total = Math.max(1, Number(attempts) || 1);
+// Chỉ retry request IDEMPOTENT (GET/HEAD/OPTIONS/PUT/DELETE — gọi lại cho
+// cùng kết quả) khi server trả 502/503/504 (proxy/Render đang khởi động
+// lại) hoặc lỗi mạng. Mutation không idempotent (POST/PATCH: tạo bài, gửi
+// tin, xuất bản…) KHÔNG BAO GIỜ tự gửi lại — request đầu có thể đã tới
+// server và xử lý xong, gửi lại là nhân bản dữ liệu; lỗi trả thẳng cho
+// caller để người dùng tự quyết định thử lại.
+const IDEMPOTENT_METHODS = new Set(["GET", "HEAD", "OPTIONS", "PUT", "DELETE"]);
+const RETRYABLE_STATUSES = new Set([502, 503, 504]);
+
+async function fetchWithRetry(url, init, attempts = 3, method = init?.method || "GET") {
+  const idempotent = IDEMPOTENT_METHODS.has(String(method || "GET").toUpperCase());
+  const total = idempotent ? Math.max(1, Number(attempts) || 1) : 1;
   let res;
   for (let i = 0; i < total; i++) {
     try {
       res = await fetch(url, init);
-      if (res.status !== 503 || i === total - 1) return res;
+      if (!RETRYABLE_STATUSES.has(res.status) || i === total - 1) return res;
+      // Huỷ body của response sắp bỏ để giải phóng kết nối trước khi thử lại.
+      try { await res.body?.cancel(); } catch { /* body đã đóng */ }
     } catch (e) {
-      if (i === total - 1) throw e;
+      // Huỷ chủ động (timeout / caller abort) không phải lỗi mạng — không retry.
+      if (i === total - 1 || e?.name === "AbortError" || init?.signal?.aborted) throw e;
     }
     await new Promise((r) => setTimeout(r, Math.min(800 * 2 ** i, 5000)));
   }
@@ -204,7 +217,7 @@ async function apiFetchRaw(path, options = {}) {
   let res;
   
   try {
-    res = await fetchWithRetry(url, init, retries + 1);
+    res = await fetchWithRetry(url, init, retries + 1, method);
   } finally {
     if (timer) clearTimeout(timer);
     detach?.();
@@ -922,6 +935,9 @@ export const classService = {
     return apiFetch(`/api/classes/${id}/students`) || [];
   },
   async removeStudent(classId, studentId) { return apiFetch(`/api/classes/${classId}/students/${studentId}`, { method: "DELETE" }); },
+  /** Học sinh chưa có lớp dùng được (định nghĩa chung phía server, khớp
+   *  studentsWithoutClass ở Tổng quan) — Điểm danh dùng làm nhóm ảo. */
+  async getUnassignedStudents() { return apiFetch("/api/classes/unassigned-students") || []; },
   /** Đặt lại mật khẩu toàn bộ học sinh của lớp. payload { mode: "shared"|"random", password? }.
    *  Trả { count, students: [{ username, name, password }] }. */
   async resetStudentPasswords(id, payload) { return apiFetch(`/api/classes/${id}/reset-student-passwords`, { method: "POST", body: payload }); },

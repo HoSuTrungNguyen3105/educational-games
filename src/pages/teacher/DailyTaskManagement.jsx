@@ -4,6 +4,7 @@ import { TaskIcon } from "../../components/tasks/index.js";
 import { bulkInChunks } from "../../lib/hooks.js";
 import { CheckCircle2, ClipboardList, Coins, TriangleAlert, Users } from "lucide-react";
 import { formatNumberVN } from "../../lib/formatVi.js";
+import { isRareTask, normalizeRareTask, RARE_TASK_CODE } from "../../lib/spinWheel.js";
 
 // Trang Nhiệm vụ: logic danh sách/phân trang server/tìm kiếm/xoá hàng
 // loạt nằm ở CrudManagementPage dùng chung — ở đây chỉ khai cấu hình,
@@ -17,6 +18,7 @@ const TASK_TYPES = [
   { value: "XP_EARNED", label: "Kiếm XP" },
   { value: "GAME_WON", label: "Thắng game" },
   { value: "LOGIN", label: "Đăng nhập" },
+  { value: "SPIN", label: "Quay vòng may mắn" },
 ];
 
 const TASK_SCOPES = [
@@ -27,6 +29,11 @@ const TASK_SCOPES = [
 
 const typeLabel = (task) => TASK_TYPES.find((t) => t.value === task.type)?.label || task.type;
 const scopeLabel = (task) => TASK_SCOPES.find((s) => s.value === task.scope)?.label || task.scope;
+
+// PLAY_23 legacy: mọi bề mặt admin (bảng/thẻ/form/cảnh báo/xoá) hiện
+// "Phần thưởng hiếm — Thắng lớn vòng quay" + 100 xu + badge HIẾM, kể cả
+// khi API cũ còn trả tên mã thô/thưởng 1.000.000 (normalizeRareTask).
+const RareBadge = () => <span className="daily-task__rare-badge">HIẾM</span>;
 
 // Icon không còn là dữ liệu nhập tay: mọi chỗ đều vẽ SVG theo `code` (xem TaskIcon.jsx).
 const emptyForm = { code: "", name: "", description: "", type: "GAME_PLAYED", target: 1, rewardCoin: 10, rewardXp: 0, scope: "DAILY", gameId: null, isActive: true, sortOrder: 0 };
@@ -85,16 +92,25 @@ export default function DailyTaskManagement({ showToast }) {
       )}
       fetchPaged={async (range, { q }) => {
         const s = await taskService.adminStats({ ...range, q: q || undefined });
+        const extra = s ? {
+          ...s,
+          rewardWarnings: (s.rewardWarnings || []).filter((w) => w.code !== RARE_TASK_CODE),
+        } : s;
         return {
-          items: s?.tasks || [],
+          items: (s?.tasks || []).map(normalizeRareTask),
           total: s?.pagination?.total ?? s?.tasks?.length ?? 0,
           pagination: s?.pagination ?? null,
-          extra: s,
+          extra,
         };
       }}
-      onSave={(form, editingId) => editingId
-        ? taskService.adminUpdateTask(editingId, form)
-        : taskService.adminCreateTask(form)}
+      onSave={(form, editingId) => {
+        const payload = form.code === RARE_TASK_CODE
+          ? { ...form, name: "Phần thưởng hiếm — Thắng lớn vòng quay", rewardCoin: 100 }
+          : form;
+        return editingId
+          ? taskService.adminUpdateTask(editingId, payload)
+          : taskService.adminCreateTask(payload);
+      }}
       onRemove={(task) => taskService.adminDeleteTask(task.id)}
       onBulkRemove={(ids) => taskService.bulkRemoveAdmin(ids)}
       onBulkRemoveAll={async () => {
@@ -115,24 +131,24 @@ export default function DailyTaskManagement({ showToast }) {
         }
         return { message: `Đã xóa ${r.deleted.length} nhiệm vụ`, type: "success" };
       }}
-      toForm={(task) => ({
+      toForm={(rawTask) => { const task = normalizeRareTask(rawTask); return ({
         code: task.code || "", name: task.name, description: task.description || "",
         type: task.type, target: task.target, rewardCoin: task.rewardCoin || 0,
         rewardXp: task.rewardXp || 0, scope: task.scope || "DAILY",
         gameId: task.gameId || null, isActive: task.isActive !== false,
         sortOrder: task.sortOrder || 0,
-      })}
+      }); }}
       validate={(form) => {
         if (!form.code.trim() || !form.name.trim() || !form.type) {
           showToast("Thiếu mã, tên hoặc loại nhiệm vụ", "error");
           return "Thiếu mã, tên hoặc loại nhiệm vụ";
         }
         if (!Number.isInteger(Number(form.target)) || Number(form.target) < 1 || Number(form.target) > 10000) return "Mục tiêu phải từ 1 đến 10.000";
-        if (!Number.isInteger(Number(form.rewardCoin)) || Number(form.rewardCoin) < 0 || Number(form.rewardCoin) > 1000) return "Thưởng xu tối đa 1.000";
+        if (form.code !== RARE_TASK_CODE && (!Number.isInteger(Number(form.rewardCoin)) || Number(form.rewardCoin) < 0 || Number(form.rewardCoin) > 1000)) return "Thưởng xu tối đa 1.000";
         if (!Number.isInteger(Number(form.rewardXp)) || Number(form.rewardXp) < 0 || Number(form.rewardXp) > 1000) return "Thưởng XP tối đa 1.000";
         return null;
       }}
-      describe={(task) => `nhiệm vụ "${task.name}"`}
+      describe={(task) => `nhiệm vụ "${normalizeRareTask(task).name}"${isRareTask(task) ? " (HIẾM)" : ""}`}
       removeTitle="Xóa nhiệm vụ"
       messages={{ created: "Đã tạo nhiệm vụ mới!", updated: "Đã cập nhật!", removed: "Đã xóa!" }}
       emptyLabel="Chưa có dữ liệu"
@@ -145,8 +161,8 @@ export default function DailyTaskManagement({ showToast }) {
             <div className="daily-task__crud-management-page--10 admin-flex-row">
               <TaskIcon code={task.code} type={task.type} className="daily-task__crud-management-page--11 admin-muted-text" />
               <div>
-                <p className="daily-task__crud-management-page--12">{task.name}</p>
-                <p className="daily-task__crud-management-page--13 admin-muted-text">{task.description || task.code}</p>
+                <p className="daily-task__crud-management-page--12">{normalizeRareTask(task).name} {isRareTask(task) && <RareBadge />}</p>
+                <p className="daily-task__crud-management-page--13 admin-muted-text">{normalizeRareTask(task).description || task.code}</p>
               </div>
             </div>
           ),
@@ -158,7 +174,7 @@ export default function DailyTaskManagement({ showToast }) {
           header: "Thưởng",
           className: "daily-task__crud-management-page--14",
           cell: (task) => (
-            <span className="daily-task__crud-management-page--15">+{formatNumberVN(Number(task.rewardCoin || 0))} <Coins className="daily-task__crud-management-page--16" />{(task.rewardWarnings || []).length > 0 && <span className="daily-task__crud-management-page--17 admin-bg-surface admin-accent-surface admin-pill">Vượt trần</span>}</span>
+            <span className="daily-task__crud-management-page--15">+{formatNumberVN(Number(normalizeRareTask(task).rewardCoin || 0))} <Coins className="daily-task__crud-management-page--16" />{isRareTask(task) ? <RareBadge /> : (task.rewardWarnings || []).length > 0 && <span className="daily-task__crud-management-page--17 admin-bg-surface admin-accent-surface admin-pill">Vượt trần</span>}</span>
           ),
         },
         { header: "Hoàn thành", className: cellCls, cell: (task) => task.completedCount ?? 0 },
@@ -166,17 +182,19 @@ export default function DailyTaskManagement({ showToast }) {
       ]}
       card={{
         media: (task) => <TaskIcon code={task.code} type={task.type} className="daily-task__crud-management-page--19 admin-muted-text" />,
-        title: (task) => task.name,
-        badge: (task) => task.isActive !== false
-          ? { label: "Đang hoạt động", tone: "mint" }
-          : { label: "Đã tắt", tone: "gray" },
+        title: (task) => normalizeRareTask(task).name,
+        badge: (task) => isRareTask(task)
+          ? { label: "HIẾM · 100 xu", tone: "red" }
+          : task.isActive !== false
+            ? { label: "Đang hoạt động", tone: "mint" }
+            : { label: "Đã tắt", tone: "gray" },
         mono: (task) => task.code,
-        description: (task) => task.description || undefined,
+        description: (task) => normalizeRareTask(task).description || undefined,
         meta: (task) => `Thứ tự: ${task.sortOrder ?? 0}`,
         extra: (task, _idx, { sel }) => (
           <div className="daily-task__crud-management-page--20">
-            <p>{typeLabel(task)} · {scopeLabel(task)} · Mục tiêu {task.target} · +{formatNumberVN(Number(task.rewardCoin || 0))} xu{task.rewardXp ? ` · +${task.rewardXp} XP` : ""}</p>
-            {(task.rewardWarnings || []).map((w) => <p key={w} className="daily-task__crud-management-page--21">⚠ {w}</p>)}
+            <p>{typeLabel(task)} · {scopeLabel(task)} · Mục tiêu {task.target} · +{formatNumberVN(Number(normalizeRareTask(task).rewardCoin || 0))} xu{task.rewardXp ? ` · +${task.rewardXp} XP` : ""} {isRareTask(task) && <RareBadge />}</p>
+            {!isRareTask(task) && (task.rewardWarnings || []).map((w) => <p key={w} className="daily-task__crud-management-page--21">⚠ {w}</p>)}
             <p>Hoàn thành {task.completedCount ?? 0} · Đã nhận {task.claimedCount ?? 0}</p>
             <div className="daily-task__crud-management-page--22">
               <Checkbox checked={sel.isSelected(task.id)} onChange={() => sel.toggle(task.id)} label="Chọn để xóa" />
@@ -187,7 +205,10 @@ export default function DailyTaskManagement({ showToast }) {
       renderForm={({ form, setField, editingId, saving, submit, closeModal }) => (
         <Modal onClose={() => !saving && closeModal()}>
           <div className="daily-task__crud-management-page--23">
-            <h3 className="daily-task__crud-management-page--24">{editingId ? "Sửa nhiệm vụ" : "Tạo nhiệm vụ mới"}</h3>
+            <h3 className="daily-task__crud-management-page--24">{editingId ? "Sửa nhiệm vụ" : "Tạo nhiệm vụ mới"} {form.code === RARE_TASK_CODE && <RareBadge />}</h3>
+            {form.code === RARE_TASK_CODE && (
+              <p className="daily-task__rare-note">Phần thưởng hiếm của vòng quay: thưởng cố định <b>100 xu</b>, rất khó quay trúng. Tên/thưởng cũ (nếu có) sẽ được chuẩn hoá khi lưu.</p>
+            )}
             <div className="daily-task__crud-management-page--25">
               <div>
                 <label className="daily-task__crud-management-page--26 admin-muted-text">Mã nhiệm vụ *</label>
@@ -232,7 +253,7 @@ export default function DailyTaskManagement({ showToast }) {
             <div className="daily-task__crud-management-page--25">
               <div>
                 <label className="daily-task__crud-management-page--26 admin-muted-text">Thưởng xu (tối đa 1.000)</label>
-                <Input variant="plain" eventChange type="number" min="0" max="1000" step="1" value={form.rewardCoin} onChange={(e) => setField("rewardCoin", Number(e.target.value))}
+                <Input variant="plain" eventChange type="number" min="0" max="1000" step="1" value={form.code === RARE_TASK_CODE ? 100 : form.rewardCoin} disabled={form.code === RARE_TASK_CODE} onChange={(e) => setField("rewardCoin", Number(e.target.value))}
                   className="daily-task__crud-management-page--28 admin-paper-surface admin-bg-surface" />
               </div>
               <div>

@@ -28,6 +28,7 @@ export default function ClassStudents({ classId }) {
   const [moveTarget, setMoveTarget] = useState(null);
   const [moveClasses, setMoveClasses] = useState(null);
   const [moveClassId, setMoveClassId] = useState('');
+  const [moveError, setMoveError] = useState('');
   const [moving, setMoving] = useState(false);
   const { askConfirm, confirmProps } = useConfirm();
   const pager = useRangePager(total, pageSize);
@@ -132,19 +133,34 @@ export default function ClassStudents({ classId }) {
 
   async function openMove(s) {
     setMoveTarget(s);
-    setMoveClassId('');
+    // Mặc định chọn LỚP HIỆN TẠI: trước đây mặc định '' (Chưa xếp lớp)
+    // và nút Đổi lớp bật ngay khi tải xong nên bấm nhầm là gỡ em khỏi lớp.
+    setMoveClassId(String(classId));
     setMoveClasses(null);
+    setMoveError('');
     try {
       const list = await classService.list();
-      setMoveClasses((Array.isArray(list) ? list : []).filter((c) => String(c.id) !== String(classId)));
+      const classes = Array.isArray(list) ? list : [];
+      // Lớp hiện tại luôn có mặt để làm lựa chọn mặc định, kể cả khi
+      // danh sách API không trả nó (vd lớp đã lưu trữ).
+      if (!classes.some((c) => String(c.id) === String(classId))) {
+        classes.unshift({ id: classId, name: cls?.name || 'Lớp hiện tại', code: cls?.code, studentCount: cls?.studentCount });
+      }
+      setMoveClasses(classes);
     } catch (e) {
-      setMoveClasses([]);
-      setError(e?.message || 'Không tải được danh sách lớp.');
+      // Lỗi tải: giữ moveClasses = null để select + nút Đổi lớp khoá,
+      // hiện lỗi ngay trong modal kèm nút thử lại.
+      setMoveError(e?.message || 'Không tải được danh sách lớp.');
     }
   }
 
+  // Chỉ được xác nhận khi đã tải xong, không lỗi, và lựa chọn KHÁC lớp
+  // hiện tại (chọn lớp khác, hoặc chủ động chọn Chưa xếp lớp = '').
+  const moveChanged = String(moveClassId) !== String(classId);
+  const canMove = Boolean(moveClasses) && !moveError && !moving && moveChanged;
+
   async function handleMoveClass() {
-    if (!moveTarget || moving) return;
+    if (!moveTarget || !canMove) return;
     setMoving(true);
     try {
       await userService.update(moveTarget.id, { classId: moveClassId || null });
@@ -332,14 +348,25 @@ export default function ClassStudents({ classId }) {
             <Select variant="plain" eventChange value={moveClassId} disabled={!moveClasses || moving}
               onChange={(e) => setMoveClassId(e.target.value)} aria-label="Lớp mới"
               className="class-students__move-select admin-paper-surface admin-bg-surface">
-              <option value="">{moveClasses ? 'Chưa xếp lớp' : 'Đang tải danh sách lớp…'}</option>
+              {!moveClasses && (
+                <option value={classId}>{moveError ? `${cls?.name || 'Lớp hiện tại'} (lớp hiện tại)` : 'Đang tải danh sách lớp…'}</option>
+              )}
+              {moveClasses && <option value="">Chưa xếp lớp</option>}
               {(moveClasses || []).map((c) => (
-                <option key={c.id} value={c.id}>{c.name}{c.code && c.code !== c.name ? ` · ${c.code}` : ''}{typeof c.studentCount === 'number' ? ` · ${c.studentCount} HS` : ''}</option>
+                <option key={c.id} value={c.id}>{c.name}{String(c.id) === String(classId) ? ' (lớp hiện tại)' : ''}{c.code && c.code !== c.name ? ` · ${c.code}` : ''}{typeof c.studentCount === 'number' ? ` · ${c.studentCount} HS` : ''}</option>
               ))}
             </Select>
+            {moveError && (
+              <p className="class-students__move-text admin-muted-text" role="alert">
+                {moveError} Chưa đổi lớp được — bấm Thử lại hoặc Huỷ.
+              </p>
+            )}
             <div className="class-students__move-actions admin-flex-row">
               <Button variant="ghost" type="button" disabled={moving} onClick={() => setMoveTarget(null)}>Huỷ</Button>
-              <Button variant="primary" type="button" disabled={!moveClasses || moving} onClick={handleMoveClass}>
+              {moveError && (
+                <Button variant="ghost" type="button" disabled={moving} onClick={() => openMove(moveTarget)}>Thử lại</Button>
+              )}
+              <Button variant="primary" type="button" disabled={!canMove} onClick={handleMoveClass}>
                 {moving ? 'Đang đổi…' : 'Đổi lớp'}
               </Button>
             </div>

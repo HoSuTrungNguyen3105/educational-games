@@ -1,8 +1,10 @@
 import { Router } from "express";
 import * as lessonService from "../services/lessonService.js";
 import { authenticate, requireRoles } from "../middleware/auth.js";
-import { sendSuccess, sendCreated, sendError, buildPagination } from "../utils/response.js";
-import { respondWithPagedRange } from "../utils/response.js";
+import {
+  sendSuccess, sendCreated, sendError, buildPagination,
+  parseRange, collectPagedRange, sliceRange, sendRangedList,
+} from "../utils/response.js";
 import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 import { parseBulkUpdate, runBulkUpdate, bulkUpdatePayload } from "../utils/bulkDelete.js";
 import { getDb } from "../db.js";
@@ -97,17 +99,34 @@ router.post("/published/:id/played", authenticate, async (req, res) => {
   } catch (e) { handleError(res, e); }
 });
 
-// ── Phía giáo viên: bài của tôi ──────────────────────────────────────────
+// ── Phía giáo viên: bài trong phạm vi vai trò ────────────────────────────
+// Admin thấy TOÀN BỘ bài học (khớp tổng ở metrics/Tổng quan), giáo viên
+// chỉ bài của mình. pagination.lessonCounts = { total, published, draft,
+// scope } đếm trên toàn phạm vi (không theo bộ lọc) để Studio ghi rõ
+// nhãn tổng/xuất bản/nháp, tránh lệch số với trang Tổng quan.
 router.get("/mine", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
   try {
     const { search, status, page, perPage } = req.query;
+    const actor = actorOf(req);
     // ?from=&to= (phân đoạn bản ghi cho dashboard): thu thập qua các trang
-    // page/perPage của service rồi cắt theo hợp đồng rangeList.
-    if (await respondWithPagedRange(req, res, (p, pp) =>
-      lessonService.listMyLessons(req.user.sub, { search, status, page: p, perPage: pp }))) return;
-    const { items, total } = await lessonService.listMyLessons(req.user.sub, { search, status, page, perPage });
-    sendSuccess(res, items, "success",
-      buildPagination({ page, perPage, total, keyword: search || "" }));
+    // page/perPage của service rồi cắt theo hợp đồng rangeList; tự xử lý
+    // tại đây (thay respondWithPagedRange) để gắn thêm lessonCounts.
+    const range = parseRange(req.query);
+    if (range.present) {
+      if (range.error) return sendError(res, range.error, 400);
+      let lessonCounts = null;
+      const { items, total } = await collectPagedRange(async (p, pp) => {
+        const r = await lessonService.listMyLessons(actor, { search, status, page: p, perPage: pp });
+        lessonCounts = r.counts;
+        return r;
+      }, range);
+      return sendRangedList(res, sliceRange(items, range), range, total, "success", { lessonCounts });
+    }
+    const { items, total, counts } = await lessonService.listMyLessons(actor, { search, status, page, perPage });
+    sendSuccess(res, items, "success", {
+      ...buildPagination({ page, perPage, total, keyword: search || "" }),
+      lessonCounts: counts,
+    });
   } catch (e) { handleError(res, e); }
 });
 

@@ -33,6 +33,7 @@ const QuestionBankManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-question-bank'])
 const GameLibraryManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-library']);
 const CoinManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-coins']);
 const DailyTaskManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-daily-tasks']);
+const SpinWheelAdmin = lazy(ADMIN_PAGE_IMPORTERS['admin-spin-wheel']);
 const CommunicationCenterPage = lazy(ADMIN_PAGE_IMPORTERS['admin-communication']);
 const TeacherProfile = lazy(ADMIN_PAGE_IMPORTERS['admin-profile']);
 const ClassManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-classes']);
@@ -168,6 +169,7 @@ export default function TeacherApp({ user, route, onLogout, showToast, toast }) 
         {page === "admin-permissions" && <PermissionManagement user={user} showToast={showToast} />}
         {page === "admin-coins" && <CoinManagement user={user} showToast={showToast} />}
         {page === "admin-daily-tasks" && <DailyTaskManagement showToast={showToast} />}
+        {page === "admin-spin-wheel" && <SpinWheelAdmin showToast={showToast} />}
         {page === "admin-templates" && <TemplateManagement showToast={showToast} />}
         {page === "admin-template-storage" && <TemplateStoragePage showToast={showToast} />}
         {page === "admin-template-new" && <TemplateFormPage showToast={showToast} />}

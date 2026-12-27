@@ -1,6 +1,7 @@
 import { getCollection } from "../db.js";
 
 import { uid } from "../utils/id.js";
+import { countClassSizes, isEnrolledStudent, isUsableClass } from "./metricsDefinitions.js";
 /** Bỏ `_id` khỏi response: lớp học chỉ còn MỘT định danh `id` (trước đây doc
  *  mang 2 uid khác nhau ở `_id` và `id` — cùng lỗi đã sửa ở assignments). */
 export function normalizeSchoolYear(value) {
@@ -80,8 +81,10 @@ export async function createClass({ name, code, schoolYear }) {
  *    `code`: getClassStudents truy vấn users theo đúng classId route nhận
  *    (client truyền cls.id), route /join gọi setStudentClass(cls.id), và
  *    getStudentClass tra lớp bằng { id: user.classId }.
- *  - Sĩ số đếm đúng định nghĩa của getClassStudents: classId khớp + role
- *    "student".
+ *  - Sĩ số đếm theo MỘT định nghĩa dùng chung countClassSizes
+ *    (metricsDefinitions, cùng Tổng quan): học sinh ghi danh
+ *    (isEnrolledStudent — gồm em bị khoá tạm, loại bản ghi đã xoá nếu có)
+ *    có classId khớp lớp; khớp đúng độ dài roster getClassStudents.
  *  - `teacher_classes.classId` cũng lưu classes.id, `teacherId` lưu users.id.
  *    Lớp có thể có nhiều GV — lấy GV ĐẦU TIÊN theo thứ tự mapping và chỉ hiện
  *    tên người đó (teacherName = null khi lớp chưa có GV).
@@ -92,12 +95,9 @@ async function enrichClasses(docs) {
 
   const students = await getCollection("users")
     .find({ classId: { $in: classIds }, role: "student" })
-    .project({ classId: 1 })
+    .project({ classId: 1, role: 1, suspendedAt: 1, deletedAt: 1, isDeleted: 1, status: 1 })
     .toArray();
-  const countByClass = new Map();
-  for (const s of students) {
-    countByClass.set(s.classId, (countByClass.get(s.classId) || 0) + 1);
-  }
+  const { sizeByClass: countByClass } = countClassSizes(students, docs);
 
   const mappings = await getCollection("teacher_classes")
     .find({ classId: { $in: classIds } })
@@ -121,7 +121,7 @@ async function enrichClasses(docs) {
 
   return docs.map((c) => ({
     ...publicClass(c),
-    studentCount: countByClass.get(c.id) || 0,
+    studentCount: countByClass.get(String(c.id)) || 0,
     teacherName: nameByTeacherId.get(firstTeacherByClass.get(c.id)) || null,
   }));
 }
@@ -239,7 +239,28 @@ export async function getTeacherClasses(teacherId) {
 // ── Students in class ──
 
 export async function getClassStudents(classId) {
-  return getCollection("users").find({ classId, role: "student" }).project({ passwordHash: 0 }).toArray();
+  const students = await getCollection("users")
+    .find({ classId, role: "student" }).project({ passwordHash: 0 }).toArray();
+  // Cùng định nghĩa ghi danh với sĩ số: độ dài roster = studentCount.
+  return students.filter(isEnrolledStudent);
+}
+
+/**
+ * Học sinh chưa có lớp dùng được (đúng định nghĩa studentsWithoutClass
+ * của Tổng quan): ghi danh nhưng classId trống / trỏ lớp đã mất / trỏ
+ * lớp ARCHIVED. Trang Điểm danh dùng danh sách này làm nhóm ảo thay vì
+ * tự suy từ toàn bộ users phía client (trước đây chỉ bắt !classId nên
+ * em ở lớp đã lưu trữ biến mất khỏi điểm danh, và phải tải mọi tài khoản).
+ */
+export async function getUnassignedStudents() {
+  const [classes, students] = await Promise.all([
+    getCollection("classes").find({}).project({ id: 1, status: 1 }).toArray(),
+    getCollection("users").find({ role: "student" }).project({ passwordHash: 0 }).toArray(),
+  ]);
+  const usableClassIds = new Set(classes.filter(isUsableClass).map((c) => String(c.id)));
+  return students
+    .filter((s) => isEnrolledStudent(s) && (!s.classId || !usableClassIds.has(String(s.classId))))
+    .sort((a, b) => String(a.name || a.username || "").localeCompare(String(b.name || b.username || ""), "vi"));
 }
 
 export async function getStudentClass(studentId) {
@@ -326,10 +347,10 @@ export async function promoteClass(classId, { name, code, schoolYear, archiveOld
 export async function classReport(classId) {
   const cls = await getCollection("classes").findOne({ id: classId });
   if (!cls) throw new Error("Không tìm thấy lớp");
-  const students = await getCollection("users")
+  const students = (await getCollection("users")
     .find({ classId, role: "student" })
     .project({ passwordHash: 0 })
-    .toArray();
+    .toArray()).filter(isEnrolledStudent);
   const assignments = await getCollection("assignments").find({ classId }).toArray();
   const assignmentIds = assignments.map((a) => a.id);
   const submissions = assignmentIds.length

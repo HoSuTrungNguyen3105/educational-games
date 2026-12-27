@@ -3,7 +3,7 @@ import {
   House, MessageCircle, GraduationCap, Dices, Flame, CalendarRange, CalendarDays, Shirt, Scissors,
   Leaf, Image, Lock, PenLine, Sparkles, BrainCircuit, GitBranch, History, Cake, PawPrint, Sprout,
   Settings2, FileText, FilePenLine, LayoutTemplate, KeyRound, TriangleAlert,
-  CalendarCheck, NotebookPen, Activity,
+  CalendarCheck, NotebookPen, Activity, ShipWheel,
 } from 'lucide-react'
 import { IconAdd, IconBell, IconFile, IconSettings, IconUsers } from '../components/ui/index.js'
 
@@ -97,6 +97,7 @@ export const SECTIONS = [
     items: [
       m('coins', 'Xu và tiến độ', Coins, 'coins.manage'),
       m('daily-tasks', 'Nhiệm vụ ngày', ClipboardList, 'daily-tasks.manage'),
+      m('spin-wheel', 'Vòng quay may mắn', ShipWheel, 'daily-tasks.manage', 'spin-wheel', 'vong quay hiem PLAY_23 phan thuong'),
       m('avatar-items', 'Vật phẩm Avatar', Shirt),
       m('pet-catalog', 'Danh mục Pet', PawPrint),
       m('plant-types', 'Danh mục cây', Leaf),

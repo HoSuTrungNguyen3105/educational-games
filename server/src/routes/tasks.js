@@ -81,6 +81,7 @@ const TASK_TYPE_LABELS = {
   XP_EARNED: "Kiếm XP",
   GAME_WON: "Thắng game",
   LOGIN: "Đăng nhập",
+  SPIN: "Quay vòng may mắn",
 };
 const TASK_SCOPE_LABELS = { DAILY: "Hàng ngày", WEEKLY: "Hàng tuần", TOTAL: "Tổng cộng" };
 
@@ -95,7 +96,8 @@ router.get("/admin/stats", authenticate, requireRoles("admin"), async (req, res,
     let tasks = stats.tasks || [];
     if (req.query.q !== undefined) {
       tasks = tasks.filter((t) => matchesFolded(req.query.q,
-        t.name, t.code, t.description, TASK_TYPE_LABELS[t.type], TASK_SCOPE_LABELS[t.scope]));
+        t.name, t.code, t.description, TASK_TYPE_LABELS[t.type], TASK_SCOPE_LABELS[t.scope],
+        t.rarity === "rare" || t.code === "PLAY_23" ? "HIẾM phần thưởng hiếm vòng quay" : ""));
     }
     const total = tasks.length;
     if (range.present) tasks = sliceRange(tasks, range);

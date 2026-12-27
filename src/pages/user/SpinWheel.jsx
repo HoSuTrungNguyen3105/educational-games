@@ -4,19 +4,11 @@ import { walletService } from "../../services/api.js";
 import { taskService, trackTaskEvent } from "../../services/taskService.js";
 import { Loader, Modal } from "../../components/ui";
 import StudentPageHeader from "../../components/student/StudentPageHeader.jsx";
+import { SPIN_WHEEL_SEGMENTS as SEGMENTS } from "../../lib/spinWheel.js";
 // Optional: nếu muốn confetti, cài đặt canvas-confetti và import
 // import confetti from "canvas-confetti";
 
-const SEGMENTS = [
-  { id: "coin_5", label: "+5 Xu", coins: 5, color: "#4ade80", icon: "🪙", weight: 25 },
-  { id: "coin_10", label: "+10 Xu", coins: 10, color: "#38bdf8", icon: "💰", weight: 20 },
-  { id: "coin_15", label: "+15 Xu", coins: 15, color: "#a78bfa", icon: "💎", weight: 15 },
-  { id: "coin_20", label: "+20 Xu", coins: 20, color: "#f472b6", icon: "🎁", weight: 12 },
-  { id: "coin_30", label: "+30 Xu", coins: 30, color: "#fbbf24", icon: "👑", weight: 8 },
-  { id: "coin_50", label: "+50 Xu", coins: 50, color: "#f97316", icon: "🌟", weight: 5 },
-  { id: "play_23", label: "HIẾM +100 Xu", coins: 100, color: "#ef4444", icon: "🏆", weight: 0.2, jackpot: true, rarity: "rare" },
-  { id: "coin_0", label: "May mắn!", coins: 0, color: "#6b7280", icon: "🍀", weight: 14 },
-];
+// Ô thưởng/weight: nguồn dùng chung src/lib/spinWheel.js (admin xem cùng số).
 
 const SEGMENT_ANGLE = 360 / SEGMENTS.length;
 const RIM_LIGHT_COUNT = 16;
