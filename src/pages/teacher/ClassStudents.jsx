@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
-import { Button, Input, Select, ConfirmModal, EmptyState, IconBack, IconMail, IconUsers, Loader } from "../../components/ui";
-import { classService } from '../../services/api.js';
+import { Button, Input, Select, ConfirmModal, EmptyState, IconBack, IconMail, IconUsers, Loader, Modal } from "../../components/ui";
+import { classService, userService } from '../../services/api.js';
 import { navigate } from '../../lib/router.js';
-import { CircleUserRound, Download, Hash, School, Search, UserMinus } from 'lucide-react';
+import { ArrowRightLeft, CircleUserRound, Download, Hash, School, Search, UserMinus } from 'lucide-react';
 import RangePagination from '../../components/RangePagination.jsx';
 import { useConfirm } from '../../hooks/useConfirm.js';
 import { useRangePager } from '../../hooks/useRangePager.js';
@@ -25,6 +25,10 @@ export default function ClassStudents({ classId }) {
   const [reloadKey, setReloadKey] = useState(0);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState('');
+  const [moveTarget, setMoveTarget] = useState(null);
+  const [moveClasses, setMoveClasses] = useState(null);
+  const [moveClassId, setMoveClassId] = useState('');
+  const [moving, setMoving] = useState(false);
   const { askConfirm, confirmProps } = useConfirm();
   const pager = useRangePager(total, pageSize);
   const requestRef = useRef(0);
@@ -124,6 +128,35 @@ export default function ClassStudents({ classId }) {
         }
       },
     });
+  }
+
+  async function openMove(s) {
+    setMoveTarget(s);
+    setMoveClassId('');
+    setMoveClasses(null);
+    try {
+      const list = await classService.list();
+      setMoveClasses((Array.isArray(list) ? list : []).filter((c) => String(c.id) !== String(classId)));
+    } catch (e) {
+      setMoveClasses([]);
+      setError(e?.message || 'Không tải được danh sách lớp.');
+    }
+  }
+
+  async function handleMoveClass() {
+    if (!moveTarget || moving) return;
+    setMoving(true);
+    try {
+      await userService.update(moveTarget.id, { classId: moveClassId || null });
+      setMoveTarget(null);
+      setLoadingStudents(true);
+      if (students.length === 1 && pager.page > 1) pager.setPage(pager.page - 1);
+      else setReloadKey((k) => k + 1);
+    } catch (e) {
+      setError(e?.message || 'Không đổi được lớp cho học sinh.');
+    } finally {
+      setMoving(false);
+    }
   }
 
   async function handleExportCsv() {
@@ -247,6 +280,14 @@ export default function ClassStudents({ classId }) {
                   </p>
                 )}
               </div>
+              <Button
+                onClick={() => openMove(s)}
+                title="Đổi lớp"
+                aria-label={`Đổi lớp cho ${s.displayName || s.name || 'học sinh'}`}
+                className="class-students__move-button admin-muted-text admin-flex-row admin-pill"
+              >
+                <ArrowRightLeft className="class-students__move-icon" /> Đổi lớp
+              </Button>
               {/* Gỡ khỏi lớp — server chỉ cho giáo viên của lớp hoặc admin */}
               <Button
                 onClick={() => handleRemoveStudent(s)}
@@ -281,6 +322,30 @@ export default function ClassStudents({ classId }) {
         </div>
       )}
 
+      {moveTarget && (
+        <Modal onClose={() => !moving && setMoveTarget(null)}>
+          <div className="class-students__move-modal">
+            <h2 className="class-students__move-title">Đổi lớp cho {moveTarget.displayName || moveTarget.name}</h2>
+            <p className="class-students__move-text admin-muted-text">
+              Lớp hiện tại: {cls?.name || '—'}. Chọn lớp mới hoặc để chưa xếp lớp.
+            </p>
+            <Select variant="plain" eventChange value={moveClassId} disabled={!moveClasses || moving}
+              onChange={(e) => setMoveClassId(e.target.value)} aria-label="Lớp mới"
+              className="class-students__move-select admin-paper-surface admin-bg-surface">
+              <option value="">{moveClasses ? 'Chưa xếp lớp' : 'Đang tải danh sách lớp…'}</option>
+              {(moveClasses || []).map((c) => (
+                <option key={c.id} value={c.id}>{c.name}{c.code && c.code !== c.name ? ` · ${c.code}` : ''}{typeof c.studentCount === 'number' ? ` · ${c.studentCount} HS` : ''}</option>
+              ))}
+            </Select>
+            <div className="class-students__move-actions admin-flex-row">
+              <Button variant="ghost" type="button" disabled={moving} onClick={() => setMoveTarget(null)}>Huỷ</Button>
+              <Button variant="primary" type="button" disabled={!moveClasses || moving} onClick={handleMoveClass}>
+                {moving ? 'Đang đổi…' : 'Đổi lớp'}
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
       <ConfirmModal {...confirmProps} />
     </div>
   );

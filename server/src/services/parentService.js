@@ -1162,3 +1162,39 @@ export async function getChildWeeklyReport(parentId, studentId) {
     strongest,
   };
 }
+
+
+/**
+ * Xem trước khu phụ huynh cho admin (chỉ đọc): đúng dữ liệu phụ huynh đó
+ * nhìn thấy với con ĐÃ LIÊN KẾT active — bài tập + nhiệm vụ ngày. Không
+ * giả lập phiên phụ huynh, không thao tác thay (nhắc/nộp/sửa đều không có
+ * ở đây); route chốt requireRoles("admin").
+ */
+export async function previewParentAdmin(parentId) {
+  const parent = await findUserByAnyId(parentId);
+  if (!parent || parent.role !== "parent") {
+    const e = new Error("Không tìm thấy phụ huynh");
+    e.status = 404;
+    throw e;
+  }
+  const children = await listChildren(parent.id);
+  const previews = [];
+  for (const child of children) {
+    const [assignments, daily] = await Promise.all([
+      getChildAssignments(parent.id, child.id).catch(() => ({ assignments: [] })),
+      getChildDailyTasks(parent.id, child.id).catch(() => ({ tasks: [], completedCount: 0, totalCount: 0 })),
+    ]);
+    previews.push({
+      child,
+      assignments: assignments.assignments || [],
+      dailyTasks: daily.tasks || [],
+      completedCount: daily.completedCount || 0,
+      totalCount: daily.totalCount || 0,
+    });
+  }
+  return {
+    readOnly: true,
+    parent: { id: parent.id, name: parent.fullName || parent.name, username: parent.username },
+    children: previews,
+  };
+}

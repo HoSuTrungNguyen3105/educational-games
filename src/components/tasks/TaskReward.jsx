@@ -23,7 +23,7 @@ export default function TaskReward({ rewardCoin, completed, claimed, onClaim, cl
 
   return (
     <span className="text-sm font-bold text-gold inline-flex items-center gap-1">
-      +{rewardCoin} <Coins className="w-3.5 h-3.5" />
+      +{Number(rewardCoin||0).toLocaleString("vi-VN")} <Coins className="w-3.5 h-3.5" />
     </span>
   );
 }

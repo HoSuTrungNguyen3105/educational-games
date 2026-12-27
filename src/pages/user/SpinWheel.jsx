@@ -14,7 +14,7 @@ const SEGMENTS = [
   { id: "coin_20", label: "+20 Xu", coins: 20, color: "#f472b6", icon: "🎁", weight: 12 },
   { id: "coin_30", label: "+30 Xu", coins: 30, color: "#fbbf24", icon: "👑", weight: 8 },
   { id: "coin_50", label: "+50 Xu", coins: 50, color: "#f97316", icon: "🌟", weight: 5 },
-  { id: "play_23", label: "THẮNG LỚN!", coins: 100, color: "#ef4444", icon: "🏆", weight: 1, jackpot: true },
+  { id: "play_23", label: "HIẾM +100 Xu", coins: 100, color: "#ef4444", icon: "🏆", weight: 0.2, jackpot: true, rarity: "rare" },
   { id: "coin_0", label: "May mắn!", coins: 0, color: "#6b7280", icon: "🍀", weight: 14 },
 ];
 
@@ -119,7 +119,7 @@ export default function SpinWheel({ userAuth, onBack, showToast }) {
           await walletService.addCoins(seg.coins);
           setCoins(c => c + seg.coins);
           if (seg.jackpot) {
-            showToast?.(`🏆 THẮNG LỚN! +${seg.coins} xu!`, "success");
+            showToast?.(`🏆 PHẦN THƯỞNG HIẾM! +${seg.coins} xu!`, "success");
           } else {
             showToast?.(`🎉 +${seg.coins} xu!`, "success");
           }
@@ -192,7 +192,7 @@ export default function SpinWheel({ userAuth, onBack, showToast }) {
       <div className="w-full px-4 pt-5 relative z-10" style={{ background: "rgba(255,255,255,0.06)", backdropFilter: "blur(8px)", borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
         <StudentPageHeader
           title="Vòng Quay May Mắn"
-          subtitle="Quay để nhận xu thưởng"
+          subtitle="Quay để nhận xu thưởng · ô HIẾM +100 xu rất khó trúng"
           onBack={onBack}
           tone="dark"
           className="mb-3"

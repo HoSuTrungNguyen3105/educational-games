@@ -311,10 +311,9 @@
 .gq-kidchip__name {
 
   font-weight: 800;
-  max-width: 12ch;
-  overflow: hidden;
+  max-width: 22ch;
+  overflow: visible;
   white-space: nowrap;
-  text-overflow: ellipsis;
 }
 .gq-kidchip__chev { flex: 0 0 auto; color: var(--gq-mute); margin-left: -3px; }
 
@@ -3133,7 +3132,7 @@
   .gq-top .gq-adminbtn{width:48px;padding:0;justify-content:center}
   .gq-top .gq-adminbtn span{display:none}
   .gq-top .gq-petchip__sub{display:none}
-  .gq-top .gq-kidchip__name{max-width:9ch}
+  .gq-top .gq-kidchip__name{max-width:22ch}
 }
 @media (max-width:1199px){
   .gq-searchbar--head{max-width:250px}
