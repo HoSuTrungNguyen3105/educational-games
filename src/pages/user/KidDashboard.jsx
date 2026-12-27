@@ -24,6 +24,8 @@ import { useKidSettings } from "../../lib/kidSettings.js";
 import BottomNav from "../../components/BottomNav.jsx";
 import useChatUnread from "../../hooks/useChatUnread.js";
 import useHashPanel from "../../hooks/useHashPanel.js";
+import { resetStaleScrollLock } from "../../hooks/useScrollLock.js";
+import { useEffect } from "react";
 import DressUpCustomizer from "../../components/avatar/DressUpCustomizer.jsx";
 import useProfileVm from "./profile/useProfileVm.jsx";
 import KidSidebar from "./profile/KidSidebar.jsx";
@@ -49,6 +51,12 @@ const panelCls = (activeId, id) => (activeId === id ? undefined : "hidden");
 
 export default function KidDashboard({ userAuth, onLogout, onUserLogin, showToast, onSelectGame }) {
   const kid = useKidSettings();
+  // Vào Trang của bé luôn bắt đầu ở phần trên (header + thẻ danh tính
+  // chuẩn) và nhả khóa cuộn còn sót từ modal/overlay của trang trước.
+  useEffect(() => {
+    resetStaleScrollLock();
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, []);
   const { chatUnread } = useChatUnread(userAuth);
 
   const {
@@ -134,7 +142,7 @@ export default function KidDashboard({ userAuth, onLogout, onUserLogin, showToas
   }
 
   return (
-    <div className="kid-dashboard-shell min-h-dvh overflow-x-clip bg-gradient-to-b from-sky-200 via-amber-100 to-emerald-100 px-3 pt-4 min-[390px]:px-4 sm:px-6 sm:pt-8">
+    <div className="kid-dashboard-shell min-h-dvh bg-gradient-to-b from-sky-200 via-amber-100 to-emerald-100 px-3 pt-4 min-[390px]:px-4 sm:px-6 sm:pt-8">
       <div className="max-w-6xl mx-auto">
         {/* ── Foreground toast (tin push khi app đang mở) ── */}
         {fgToast && (

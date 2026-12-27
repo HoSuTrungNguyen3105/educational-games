@@ -13,7 +13,6 @@ import { navigate } from "../../../lib/router.js";
 import { assignmentService, classService, notificationService, leaderboardService, authService } from "../../../services/api.js";
 import DressUpAvatar, { DressUpAvatarSmall } from "../../../components/avatar/DressUpAvatar.jsx";
 import KidSettingsCard from "../../../components/profile/KidSettingsCard.jsx";
-import { getRoleLabel } from "../../../config/roles.js";
 import { getLevelProgress } from "../../../lib/utils.js";
 import { AGE_CODES, gradeForAgeCode, ageCodeForGrade, gradeFromClassName } from "../../../lib/ageCodes.js";
 import { gradeLabel, ageForGrade, useKidSettings } from "../../../lib/kidSettings.js";
@@ -48,24 +47,6 @@ export function AvatarWithBadge({ vm, size = 56 }) {
         )}
       </div>
       {profileReady && <LevelBadge lv={lv} />}
-    </div>
-  );
-}
-
-/** Tóm tắt danh tính (avatar + tên + @username + chip vai trò) — sidebar desktop. */
-export function IdentitySummary({ vm }) {
-  const { user } = vm;
-  return (
-    <div className="flex items-center gap-3">
-      <AvatarWithBadge vm={vm} size={56} />
-      <div className="flex-1 min-w-0">
-        <h1 className="font-display text-base text-ink truncate">{user.name}</h1>
-        <p className="text-[11px] font-mono text-ink/40 truncate">@{user.username}</p>
-        <span className="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold"
-          style={{ background: "var(--accent-bg, #dbeafe)", color: "var(--accent)" }}>
-          {getRoleLabel(user.role)}
-        </span>
-      </div>
     </div>
   );
 }
@@ -145,15 +126,16 @@ const PROFILE_FIELD_CLS = "w-full px-3 py-2 rounded-lg bg-ink/5 border border-in
 const PROFILE_LABEL_CLS = "block text-[11px] font-bold text-ink/50 mb-1";
 
 /**
- * Thẻ "Thông tin cá nhân" — dùng chung desktop (tab Tổng quan) và mobile:
- * FORM sửa tên hiển thị / email / lớp / (danh tính + cấp độ chỉ hiện
- * mobile, desktop đã có ở cột trái — tránh lặp, Nguyên 21/12/2026)
- * giới tính, lưu qua `vm.handleUpdateProfile` (PUT /auth/me ở container).
+ * Thẻ "Thông tin cá nhân" — CHỈ chứa form sửa tên hiển thị / email /
+ * lớp / giới tính, lưu qua `vm.handleUpdateProfile` (PUT /auth/me ở
+ * container). Danh tính chuẩn (avatar/tên/Lv/xu/sao) chỉ hiện một lần:
+ * thẻ trên cùng ở mobile, sidebar ở desktop — không lặp trong panel
+ * Hồ sơ (Nguyên đính chính 27/12/2026).
  * Email để trống nghĩa là giữ nguyên email hiện tại (đúng ngữ nghĩa của
  * server: field email rỗng thì không cập nhật) — chỉ gửi khi có nhập.
  */
 export function PersonalInfoCard({ vm }) {
-  const { user, lv, handleUpdateProfile, apiErrorMessage } = vm;
+  const { user, handleUpdateProfile, apiErrorMessage } = vm;
   const kid = useKidSettings();
   const [draft, setDraft] = useState(() => profileDraftFrom(user, kid));
   const [saving, setSaving] = useState(false);
@@ -243,29 +225,9 @@ export function PersonalInfoCard({ vm }) {
           <User className="w-4 h-4" style={{ color: "var(--accent)" }} />
         </span>
         <span className="font-display text-sm text-ink">Thông tin cá nhân</span>
-        {/* @username + vai trò: cột trái desktop chưa có hai thông tin
-            này nên giữ gọn cạnh tiêu đề thẻ (Nguyên 21/12/2026: bỏ
-            lặp avatar/tên/Lv/xu đã có ở cột trái). */}
-        <span className="ml-auto flex min-w-0 items-center gap-1.5">
-          <span className="truncate text-[11px] font-mono text-ink/40">@{user.username}</span>
-          <span className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold"
-            style={{ background: "var(--accent-bg, #dbeafe)", color: "var(--accent)" }}>
-            {getRoleLabel(user.role)}
-          </span>
-        </span>
       </div>
 
-      {/* Danh tính + cấp độ chỉ hiện trên mobile (không có cột trái);
-          desktop cột trái đã hiện avatar/tên/xu/sao/Lv nên ẩn để
-          không lặp nội dung. */}
-      <div className="lg:hidden">
-        <IdentitySummary vm={vm} />
-        <div className="mt-3">
-          <LevelBar lv={lv} loading={vm.profileReady === false} />
-        </div>
-      </div>
-
-      <form onSubmit={handleSave} className="mt-4 pt-4 space-y-3" style={{ borderTop: "1px solid var(--line)" }}>
+      <form onSubmit={handleSave} className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <label className={PROFILE_LABEL_CLS} htmlFor="pf-name">Tên hiển thị</label>
