@@ -77,7 +77,33 @@ export function normalizeLessonAssets(raw) {
 function layoutOf(el) {
   const l=el?.layout&&typeof el.layout==="object"?el.layout:el||{};
   const n=(v,d)=>Number.isFinite(Number(v))?Number(v):d;
-  return {x:Math.max(0,n(l.x,80)),y:Math.max(0,n(l.y,80)),w:Math.max(20,n(l.w,600)),h:Math.max(20,n(l.h,180))};
+  const zRaw=l.z??el?.z;
+  const layout={x:Math.max(0,n(l.x,80)),y:Math.max(0,n(l.y,80)),w:Math.max(20,n(l.w,600)),h:Math.max(20,n(l.h,180))};
+  if(Number.isInteger(Number(zRaw))&&Number(zRaw)>=0) layout.z=Number(zRaw);
+  return layout;
+}
+const stripHtmlText=(html)=>text(html,12000).replace(/<[^>]*>/g," ").replace(/&nbsp;/gi," ").replace(/&amp;/gi,"&").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/\s+/g," ").trim();
+export function normalizeLessonNarration(rawNarration, elements=[]) {
+  const raw=text(rawNarration,4000).trim();
+  if(raw&&!/^ghi chú\s*(?:…|\.\.\.)?$/i.test(raw)) return raw;
+  return (elements||[]).flatMap((e)=>{
+    if(["title","text","note"].includes(e.type)) return [text(e.props?.text,1000).trim()];
+    if(e.type==="rich_html") return [stripHtmlText(e.props?.html||"")];
+    return [];
+  }).filter((s)=>s&&!/^ghi chú\s*(?:…|\.\.\.)?$/i.test(s)).join(". ").slice(0,4000);
+}
+export function dedupeAdjacentRichHtml(elements=[]) {
+  const out=[];
+  for(const el of elements||[]){
+    if(el?.type==="rich_html"){
+      const html=sanitizeRichHtml(el.props?.html||el.props?.text||"");
+      if(!html) continue;
+      const prev=out[out.length-1];
+      if(prev?.type==="rich_html"&&sanitizeRichHtml(prev.props?.html||prev.props?.text||"")===html) continue;
+      out.push({...el,props:{...(el.props||{}),html}});
+    } else out.push(el);
+  }
+  return out.map((el,i)=>({...el,order:i}));
 }
 function inferTemplate(page,index) {
   if(LESSON_TEMPLATES.includes(page.template)) return page.template;
@@ -107,7 +133,7 @@ export function migrateFreeToFlow(lessonData={}) {
       if(Number.isFinite(a.order)&&Number.isFinite(b.order)&&a.order!==b.order)return a.order-b.order;
       return (Number(a.y??a.layout?.y)||0)-(Number(b.y??b.layout?.y)||0)||(Number(a.x??a.layout?.x)||0)-(Number(b.x??b.layout?.x)||0);
     });
-    const elements=rawEls.map((raw,ei)=>{
+    const mappedElements=rawEls.map((raw,ei)=>{
       let type=raw.type==="image"?"media":raw.type==="decor"?"icon":raw.type;
       if(!LESSON_ELEMENT_TYPES.includes(type)) type="text";
       const layout=layoutOf(raw); const props={...(raw.props||{})};
@@ -123,9 +149,11 @@ export function migrateFreeToFlow(lessonData={}) {
         delete props.emoji;
       }
       if(type==="rich_html") props.html=sanitizeRichHtml(props.html||props.text||"");
-      return {...raw,id:text(raw.id,100)||`el-${pi}-${ei}`,type,order:ei,span:raw.span==="half"||(!raw.span&&layout.w<560&&!["title","question"].includes(type))?"half":"full",layout,x:layout.x,y:layout.y,w:layout.w,h:layout.h,props};
+      const {x:_x,y:_y,w:_w,h:_h,z:_z,...cleanRaw}=raw;
+      return {...cleanRaw,id:text(raw.id,100)||`el-${pi}-${ei}`,type,order:ei,span:raw.span==="half"||(!raw.span&&layout.w<560&&!["title","question"].includes(type))?"half":"full",layout,props};
     });
-    const narration=text(page.narration,4000)||elements.filter(e=>["title","text","note"].includes(e.type)).map(e=>e.props?.text).filter(Boolean).join(". ").slice(0,4000);
+    const elements=dedupeAdjacentRichHtml(mappedElements);
+    const narration=normalizeLessonNarration(page.narration,elements);
     return {...page,id:text(page.id,100)||`page-${pi}`,order:Number.isFinite(page.order)?page.order:pi,title:text(page.title,200),template:inferTemplate({...page,elements},pi),layoutMode:LESSON_LAYOUT_MODES.includes(page.layoutMode)?page.layoutMode:"flow",background:normalizeLessonBackground(page.background),narration,elements};
   }).sort((a,b)=>a.order-b.order);
   return {...src,schemaVersion:2,objectives:normalizeObjectives(src.objectives),assets,pages:reindexLessonPages(pages)};

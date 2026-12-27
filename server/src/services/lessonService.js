@@ -24,7 +24,7 @@ export const LESSON_PROGRESS_COLLECTION = "lessonProgress";
 
 import { uid } from "../utils/id.js";
 import { matchesFolded } from "../utils/textFold.js";
-import { migrateFreeToFlow, normalizeLessonAssets, normalizeLessonBackground, normalizeObjectives as normalizeObjectivesV2, sanitizeRichHtml, LESSON_TEMPLATES, LESSON_LAYOUT_MODES } from "../lib/lessonV2.js";
+import { dedupeAdjacentRichHtml, migrateFreeToFlow, normalizeLessonAssets, normalizeLessonBackground, normalizeLessonNarration, normalizeObjectives as normalizeObjectivesV2, sanitizeRichHtml, LESSON_TEMPLATES, LESSON_LAYOUT_MODES } from "../lib/lessonV2.js";
 
 // ── Hệ toạ độ canvas + giới hạn ─────────────────────────────────────────
 // Canvas logic CỐ ĐỊNH 1280×720 (tỉ lệ 16:9). Client Studio (đợt 2) vẽ
@@ -233,7 +233,7 @@ function normalizeSimulationVisual(raw) {
   return undefined;
 }
 
-function normalizeElement(raw, pageLabel) {
+function normalizeElement(raw, pageLabel, layoutMode = "flow") {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     throw fail(400, `${pageLabel}: mỗi phần tử phải là một đối tượng`);
   }
@@ -244,18 +244,29 @@ function normalizeElement(raw, pageLabel) {
     throw fail(400, `${elLabel}: type "${type || "(trống)"}" không hợp lệ — chỉ nhận ${ELEMENT_TYPES.join(", ")}`);
   }
   const layoutRaw = raw.layout && typeof raw.layout === "object" ? raw.layout : raw;
-  const x = Number(layoutRaw.x ?? 80), y = Number(layoutRaw.y ?? 80), w = Number(layoutRaw.w ?? 600), h = Number(layoutRaw.h ?? 180);
+  let x = Number(layoutRaw.x ?? 80), y = Number(layoutRaw.y ?? 80), w = Number(layoutRaw.w ?? 600), h = Number(layoutRaw.h ?? 180);
   if (![x, y, w, h].every(Number.isFinite)) throw fail(400, `${elLabel}: layout x, y, w, h phải là số`);
-  if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > CANVAS.width || y + h > CANVAS.height) {
-    throw fail(400, `${elLabel}: hình học ngoài biên canvas ${CANVAS.width}×${CANVAS.height} (x=${x}, y=${y}, w=${w}, h=${h})`);
+  if (layoutMode === "free") {
+    if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > CANVAS.width || y + h > CANVAS.height) {
+      throw fail(400, `${elLabel}: hình học ngoài biên canvas ${CANVAS.width}×${CANVAS.height} (x=${x}, y=${y}, w=${w}, h=${h})`);
+    }
+  } else {
+    // Flow không dùng tọa độ để render; layout chỉ là fallback khi chuyển
+    // sang free nên kẹp về biên thay vì làm hỏng lần lưu nháp.
+    w = Math.min(Math.max(w, 20), CANVAS.width);
+    h = Math.min(Math.max(h, 20), CANVAS.height);
+    x = Math.min(Math.max(x, 0), CANVAS.width - w);
+    y = Math.min(Math.max(y, 0), CANVAS.height - h);
   }
   const canonicalType = type === "image" ? "media" : type === "decor" ? "icon" : type;
-  const el = { id, type: canonicalType, order: Number.isFinite(Number(raw.order)) ? Number(raw.order) : 0, span: raw.span === "half" ? "half" : "full", layout: {x,y,w,h}, x, y, w, h };
-  if (raw.z !== undefined && raw.z !== null) {
-    const z = Number(raw.z);
-    if (!Number.isInteger(z) || z < 0) throw fail(400, `${elLabel}: z phải là số nguyên ≥ 0`);
-    el.z = z;
+  const layout = { x, y, w, h };
+  const zRaw = layoutRaw.z ?? raw.z;
+  if (zRaw !== undefined && zRaw !== null) {
+    const z = Number(zRaw);
+    if (!Number.isInteger(z) || z < 0) throw fail(400, `${elLabel}: layout.z phải là số nguyên ≥ 0`);
+    layout.z = z;
   }
+  const el = { id, type: canonicalType, order: Number.isFinite(Number(raw.order)) ? Number(raw.order) : 0, span: raw.span === "half" ? "half" : "full", layout };
   el.props = normalizeProps(canonicalType, raw.props, elLabel);
   return el;
 }
@@ -289,7 +300,9 @@ function normalizePages(rawPages) {
     if (rawElements.length > MAX_ELEMENTS_PER_PAGE) {
       throw fail(400, `Trang ${pi + 1} (${id}): tối đa ${MAX_ELEMENTS_PER_PAGE} phần tử mỗi trang (nhận ${rawElements.length})`);
     }
-    const elements = rawElements.map((el, ei) => ({...normalizeElement(el, `Trang ${pi + 1} (${id})`), order: Number.isFinite(Number(el.order)) ? Number(el.order) : ei})).sort((a,b)=>a.order-b.order).map((el,ei)=>({...el,order:ei}));
+    const layoutMode = LESSON_LAYOUT_MODES.includes(rawPage.layoutMode) ? rawPage.layoutMode : "flow";
+    const normalizedElements = rawElements.map((el, ei) => ({...normalizeElement(el, `Trang ${pi + 1} (${id})`, layoutMode), order: Number.isFinite(Number(el.order)) ? Number(el.order) : ei})).sort((a,b)=>a.order-b.order);
+    const elements = dedupeAdjacentRichHtml(normalizedElements);
     for (const el of elements) {
       if (elementIds.has(el.id)) {
         throw fail(400, `Trùng id phần tử "${el.id}" trong cùng bài học`);
@@ -297,7 +310,7 @@ function normalizePages(rawPages) {
       elementIds.add(el.id);
     }
     const background = normalizeBackground(rawPage.background);
-    return { id, order: Number.isFinite(Number(rawPage.order)) ? Number(rawPage.order) : pi, title: normText(rawPage.title, 200), template: LESSON_TEMPLATES.includes(rawPage.template) ? rawPage.template : "split_visual", layoutMode: LESSON_LAYOUT_MODES.includes(rawPage.layoutMode) ? rawPage.layoutMode : "flow", background, narration: normText(rawPage.narration,4000), elements };
+    return { id, order: Number.isFinite(Number(rawPage.order)) ? Number(rawPage.order) : pi, title: normText(rawPage.title, 200), template: LESSON_TEMPLATES.includes(rawPage.template) ? rawPage.template : "split_visual", layoutMode, background, narration: normalizeLessonNarration(rawPage.narration, elements), elements };
   });
   pages.sort((a,b)=>a.order-b.order).forEach((p,i)=>{p.order=i;});
   const bytes = Buffer.byteLength(JSON.stringify(pages), "utf8");
@@ -542,6 +555,8 @@ export async function collectPublishErrors(doc) {
   if (!String(doc.title || "").trim()) {
     errors.push({ field: "title", message: "Bài học chưa có tiêu đề" });
   }
+  if (!String(doc.description || "").trim()) errors.push({ field: "description", message: "Bài học chưa có mô tả" });
+  if (normalizeObjectivesV2(doc.objectives).length === 0) errors.push({ field: "objectives", message: "Bài học chưa có mục tiêu học tập" });
   if (!doc.subjectId) errors.push({ field: "subjectId", message: "Bài học chưa chọn môn học" });
   if (!GRADES.includes(Number(doc.grade))) errors.push({ field: "grade", message: "Bài học chưa chọn lớp 1–5" });
   const pages = Array.isArray(doc.pages) ? doc.pages : [];

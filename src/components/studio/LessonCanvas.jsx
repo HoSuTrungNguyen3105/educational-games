@@ -22,7 +22,7 @@ function pageBackgroundStyle(page) { return presetBackgroundStyle(page?.backgrou
 
 function sortedElements(page) {
   return (page?.elements || [])
-    .map((el, i) => ({ el, z: el.z ?? i }))
+    .map((el, i) => ({ el, z: el.layout?.z ?? i }))
     .sort((a, b) => a.z - b.z)
     .map((s) => s.el);
 }
@@ -103,7 +103,7 @@ export default function LessonCanvas({
     dragRef.current = {
       id: el.id, kind,
       startX: e.clientX, startY: e.clientY,
-      orig: { x: el.layout?.x ?? el.x, y: el.layout?.y ?? el.y, w: el.layout?.w ?? el.w, h: el.layout?.h ?? el.h },
+      orig: { x: el.layout?.x ?? 80, y: el.layout?.y ?? 80, w: el.layout?.w ?? 600, h: el.layout?.h ?? 180 },
       scale,
     };
   };
@@ -133,7 +133,7 @@ export default function LessonCanvas({
                 onPointerDown={editable ? (e) => startDrag(e, el, "move") : undefined}
                 onClick={mode === "play" && onElementClick ? () => onElementClick(el) : undefined}
                 style={{
-                  position: "absolute", left: el.layout?.x ?? el.x, top: el.layout?.y ?? el.y, width: el.layout?.w ?? el.w, height: el.layout?.h ?? el.h,
+                  position: "absolute", left: el.layout?.x ?? 80, top: el.layout?.y ?? 80, width: el.layout?.w ?? 600, height: el.layout?.h ?? 180,
                   cursor: editable ? "move" : undefined,
                   outline: selected ? "3px solid #2F6FED" : highlighted ? "3px solid #8B5CF6" : undefined,
                   outlineOffset: 0,

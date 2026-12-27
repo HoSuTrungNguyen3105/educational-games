@@ -52,7 +52,7 @@ function GeometryFields({ ed, el }) {
   const setGeo = (key) => (v, commit) => {
     if (v !== null && Number.isFinite(v)) {
       if (key === "z") ed.patchElement(el.id, { z: Math.max(0, Math.round(v)) }, true);
-      else ed.patchElement(el.id, clampGeo({ x: el.layout?.x??el.x, y: el.layout?.y??el.y, w: el.layout?.w??el.w, h: el.layout?.h??el.h, [key]: v }, el), true);
+      else ed.patchElement(el.id, clampGeo({ x: el.layout?.x??80, y: el.layout?.y??80, w: el.layout?.w??600, h: el.layout?.h??180, [key]: v }, el.layout || {}), true);
     }
     if (commit) ed.endTransient();
   };
@@ -60,11 +60,11 @@ function GeometryFields({ ed, el }) {
     <div>
       <span className="studio-field-label">Vị trí & kích thước (canvas 1280×720)</span>
       <div className="studio-props-panel__grid">
-        <NumField label="X" value={el.layout?.x??el.x} onValue={setGeo("x")} />
-        <NumField label="Y" value={el.layout?.y??el.y} onValue={setGeo("y")} />
-        <NumField label="Rộng" value={el.layout?.w??el.w} onValue={setGeo("w")} />
-        <NumField label="Cao" value={el.layout?.h??el.h} onValue={setGeo("h")} />
-        <NumField label="Lớp (z)" value={el.z ?? 0} onValue={setGeo("z")} />
+        <NumField label="X" value={el.layout?.x??80} onValue={setGeo("x")} />
+        <NumField label="Y" value={el.layout?.y??80} onValue={setGeo("y")} />
+        <NumField label="Rộng" value={el.layout?.w??600} onValue={setGeo("w")} />
+        <NumField label="Cao" value={el.layout?.h??180} onValue={setGeo("h")} />
+        <NumField label="Lớp (z)" value={el.layout?.z ?? 0} onValue={setGeo("z")} />
       </div>
     </div>
   );
