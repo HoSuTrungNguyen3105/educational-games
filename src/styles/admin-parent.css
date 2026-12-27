@@ -471,7 +471,7 @@
 .assignment-detail-modal__text--7{background-color: rgb(239 68 68 / var(--tw-bg-opacity, 1))}
 .assignment-detail-modal__text--8{flex: 1 1 0%;font-size: 0.875rem;font-weight: 600;line-height: 1.375;color: rgb(30 41 59 / var(--tw-text-opacity, 1))}
 .assignment-detail-modal__text--9,.heatmap-section__text--5{flex-shrink: 0;border-radius: 9999px;font-size: 11px;font-weight: 700;padding:0.25rem 0.625rem}
-.assignment-edit__block{margin-left: auto;margin-right: auto;max-width: 48rem}
+.assignment-edit__block{width:100%}
 .assignment-edit__button{display: flex;height: 2.5rem;width: 2.5rem;align-items: center;justify-content: center;border-radius: 0.75rem;background-color: rgb(var(--rgb-ink) / 0.05);transition-property: all;transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);transition-duration: 150ms}
 .assignment-edit__button--2{display: flex;align-items: center;gap: 0.5rem;font-family: "Be Vietnam Pro", sans-serif;font-size: 0.75rem;line-height: 1rem;color: rgb(244 185 66 / var(--tw-text-opacity, 1));transition-property: all;transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);transition-duration: 150ms}
 .assignment-edit__button--2:hover{color: rgb(244 185 66 / 0.8)}
@@ -559,7 +559,7 @@
 .attendance__text--7,.gradebook__score--3{font-weight: 700;color: rgb(217 119 6 / var(--tw-text-opacity, 1))}
 .attendance__text--8{font-weight: 700;color: rgb(239 68 68 / var(--tw-text-opacity, 1))}
 .attendance__title,.communication-center__title,.contact-book__title,.student-alerts__title{display: flex;align-items: center;gap: 0.5rem;font-size: 1.25rem;line-height: 1.75rem;font-weight: 700;color: rgb(30 41 59 / var(--tw-text-opacity, 1))}
-.attendance-section__block,.comments-section__block,.goals-section__block,.leave-section__block,.login-history-section__block,.messages-section__block{max-width: 48rem}
+.attendance-section__block,.comments-section__block,.goals-section__block,.leave-section__block,.login-history-section__block,.messages-section__block{width:100%}
 .attendance-section__block--2,.attendance__block--2,.class__block--3,.comments-section__block--2,.contact-book__block--15,.contact-book__block--5,.controls-section__block,.create-game-flow__block--10,.event__block--7,.goals-section__block--2,.goals-section__form,.heatmap-section__block--3,.leave-section__block--2,.leave-section__form,.login-history-section__block--2,.messages-section__block--2,.notification-center__block--3,.parent__block--18,.settings-section__form,.teacher-profile__section,.weekly-report-section__block--4{padding: 1.25rem}
 .attendance-section__field:focus,.attendance__field:focus,.child-scope-bar__select:focus,.contact-book__field:focus,.contact-book__field--3:focus,.contact-book__select:focus{border-color: rgb(59 130 246 / var(--tw-border-opacity, 1))}
 .attendance-section__field{margin-left: auto;border-radius: 9999px;border-width: 1px;border-color: rgb(226 232 240 / var(--tw-border-opacity, 1));background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));font-size: 0.875rem;line-height: 1.25rem;font-weight: 600;outline: 2px solid transparent;outline-offset: 2px;padding:0.5rem 0.875rem}
@@ -688,7 +688,7 @@
 .banner-section__text--7,.general-section__text--2{font-size: 10px;color: rgb(183 169 135 / var(--tw-text-opacity, 1))}
 .banner-section__text--9{margin-bottom: 0.5rem;max-width: 28rem;font-size: 11px;line-height: 1.375;color: rgb(138 124 99 / var(--tw-text-opacity, 1))}
 .banner-section__trash2,.danger-section__clipboard-check,.danger-section__download,.danger-section__plus,.danger-section__rotate-ccw,.danger-section__trash2--2,.game-config-editor__rotate-ccw,.general-section__trash2,.teacher-dashboard__triangle-alert{margin-right: 0.25rem;display: inline;height: 0.875rem;width: 0.875rem}
-.birthday-page__block{margin-left: auto;margin-right: auto;max-width: 64rem}
+.birthday-page__block{width:100%}
 .birthday-page__block--4{word-break: break-all}
 .birthday-page__cake,.birthday-page__eye,.birthday-page__file-up,.birthday-page__pencil-line,.components__icon,.studio-lesson-progress-modal__gamepad2{height: 1rem;width: 1rem;color: rgb(138 124 99 / var(--tw-text-opacity, 1))}
 .birthday-page__field,.constants__field{width: 100%;border-radius: 0.5rem;border-width: 1px;border-color: rgb(var(--rgb-ink) / 0.15);background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));font-family: "Be Vietnam Pro", sans-serif;font-size: 0.875rem;line-height: 1.25rem;transition-property: all;transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);transition-duration: 150ms;padding:0.5rem 0.75rem}
@@ -1384,7 +1384,7 @@
 .contact-book__block--12,.create-game-flow__block--11,.messages-section__block--3{max-height: 50vh;overflow-y: auto;padding-right: 0.25rem}
 .contact-book__block--13,.messages-section__block--4{justify-content: flex-end}
 .contact-book__block--14,.messages-section__block--5{justify-content: flex-start}
-.contact-book__block--2{max-width: 64rem}
+.contact-book__block--2{width:100%}
 .contact-book__button--11{display: inline-flex;align-items: center;gap: 0.25rem;border-radius: 9999px;background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));font-size: 0.75rem;line-height: 1rem;font-weight: 700;color: rgb(71 85 105 / var(--tw-text-opacity, 1));padding:0.375rem 0.75rem}
 .contact-book__button--11:hover,.event__button--6:hover,.knowledge-heatmap__cell--4:hover,.template-storage__button:hover,.template-storage__link--3:hover{background-color: rgb(226 232 240 / var(--tw-bg-opacity, 1))}
 .contact-book__button--12{display: inline-flex;align-items: center;gap: 0.25rem;border-radius: 9999px;background-color: rgb(5 150 105 / var(--tw-bg-opacity, 1));font-size: 0.75rem;line-height: 1rem;font-weight: 700;color: rgb(255 255 255 / var(--tw-text-opacity, 1));padding:0.375rem 0.75rem}
@@ -1435,7 +1435,7 @@
 .controls-section__button--8{border-radius: 9999px;border-width: 1px;border-color: rgb(226 232 240 / var(--tw-border-opacity, 1));background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));font-size: 0.75rem;line-height: 1rem;font-weight: 800;color: rgb(30 41 59 / var(--tw-text-opacity, 1));padding:0.375rem 0.75rem}
 .controls-section__button--9{display: inline-flex;align-items: center;gap: 0.375rem;border-radius: 9999px;border-width: 1px;font-size: 0.75rem;line-height: 1rem;font-weight: 700;transition-property: all;transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);transition-duration: 150ms;padding:0.375rem 0.875rem}
 .controls-section__field{width: 7rem;border-radius: 0.75rem;border-width: 1px;border-color: rgb(226 232 240 / var(--tw-border-opacity, 1));font-size: 0.875rem;line-height: 1.25rem;font-weight: 600;padding:0.5rem 0.75rem}
-.controls-section__form,.settings-section__block{max-width: 42rem}
+.controls-section__form,.settings-section__block{width:100%}
 .controls-section__layout{display: flex;flex-wrap: wrap;align-items: center;gap: 0.75rem;border-radius: 1rem;border-width: 1px;border-color: rgb(167 243 208 / var(--tw-border-opacity, 1));background-color: rgb(236 253 245 / var(--tw-bg-opacity, 1));font-size: 0.875rem;line-height: 1.25rem;font-weight: 600;color: rgb(6 95 70 / var(--tw-text-opacity, 1));padding:0.75rem 1rem}
 .controls-section__layout--3{margin-top: 1rem;display: flex;flex-wrap: wrap;align-items: center;gap: 0.625rem}
 .controls-section__layout--4{margin-top: 0.75rem;display: flex;flex-wrap: wrap;align-items: center;gap: 0.625rem}
@@ -1825,7 +1825,7 @@
 .documents-power-point-preview__text--9{border-bottom-width: 1px;border-color: rgb(var(--rgb-ink) / 0.1);background-color: rgb(var(--rgb-paper2) / var(--tw-bg-opacity, 1));font-family: "Be Vietnam Pro", sans-serif;font-size: 0.75rem;line-height: 1rem;color: rgb(var(--rgb-ink) / 0.6);padding:0.5rem 1rem}
 .documents-sandbox-frame__block{margin-left: auto;margin-right: auto;flex-shrink: 0}
 .documents-word-preview__panel{min-height: 100%;width: 100%;background-color: rgb(207 201 187 / var(--tw-bg-opacity, 1));padding: 0.75rem}
-.event__block{margin-left: auto;margin-right: auto;max-width: 72rem;padding: 1rem}
+.event__block{width:100%;padding: 1rem}
 .event__block--5{max-height: 85vh;overflow-y: auto;padding: 1.25rem}
 .event__button{display: inline-flex;align-items: center;gap: 0.375rem;border-radius: 0.75rem;background-color: rgb(244 185 66 / var(--tw-bg-opacity, 1));font-weight: 600;color: rgb(255 255 255 / var(--tw-text-opacity, 1));--tw-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored: 0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);padding:0.5rem 1rem}
 .event__button:hover,.question-bank__button:hover{opacity: 0.9}
@@ -2274,7 +2274,7 @@
 .notification-center__badge--2{display: inline-flex;align-items: center;gap: 0.25rem;border-radius: 9999px;background-color: rgb(239 246 255 / var(--tw-bg-opacity, 1));font-size: 0.75rem;line-height: 1rem;font-weight: 700;color: rgb(29 78 216 / var(--tw-text-opacity, 1));padding:0.25rem 0.625rem}
 .notification-center__badge--3{border-radius: 0.5rem;border-width: 1px;border-color: rgb(254 202 202 / var(--tw-border-opacity, 1));background-color: rgb(254 242 242 / var(--tw-bg-opacity, 1));font-size: 0.875rem;line-height: 1.25rem;font-weight: 600;color: rgb(220 38 38 / var(--tw-text-opacity, 1));padding:0.5rem 0.75rem}
 .notification-center__badge--4{border-radius: 0.375rem;background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));padding-left: 0.375rem;padding-right: 0.375rem;font-size: 0.75rem;line-height: 1rem;color: rgb(71 85 105 / var(--tw-text-opacity, 1))}
-.notification-center__block{max-width: 72rem}
+.notification-center__block{width:100%}
 .notification-center__block--5{padding-left: 1.25rem;padding-right: 1.25rem}
 .notification-center__button{display: flex;flex-direction: column;align-items: flex-start;gap: 0.5rem;border-radius: 0.75rem;border-width: 1px;padding: 0.75rem;text-align: left;font-size: 0.875rem;line-height: 1.25rem;font-weight: 600;outline: 2px solid transparent;outline-offset: 2px;transition-property: all;transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);transition-duration: 150ms}
 .notification-center__button:focus-visible{--tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(4px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);--tw-ring-opacity: 1;--tw-ring-color: rgb(191 219 254 / var(--tw-ring-opacity, 1))}
@@ -2426,7 +2426,7 @@
 .parent__block--20{margin-left: auto;margin-right: auto;width: 100%;max-width: 42rem;padding:1.5rem 1rem}
 .parent__block--5{max-height: 18rem;overflow-y: auto;padding-right: 0.25rem}
 .parent__block--7{margin-bottom: 1rem;margin-top: 2.5rem}
-.parent__block--8{margin-left: auto;margin-right: auto;width: 100%;max-width: 64rem;padding:1.5rem 1rem}
+.parent__block--8{width: 100%;padding:1.5rem 1rem}
 .parent__blue{background-color: rgb(219 234 254 / var(--tw-bg-opacity, 1));color: rgb(37 99 235 / var(--tw-text-opacity, 1))}
 .parent__book-open,.parent__lock,.remediation-pack-modal__alert-triangle,.system-monitoring-section__triangle-alert{margin-top: 0.125rem;height: 1rem;width: 1rem;flex-shrink: 0}
 .parent__btn-ghost-sm:active,.parent__btn-primary:active,.parent__btn-primary-sm:active{--tw-scale-x: 0.97;--tw-scale-y: 0.97;transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}
@@ -3456,7 +3456,7 @@
 .template__crud-management-page--4,.user__management-table--14{border-radius: 9999px;border-width: 1px;font-family: "JetBrains Mono", monospace;font-size: 11px;text-transform: uppercase;padding:0.25rem 0.625rem}
 .template__crud-management-page--6,.user__role-pill--2{border-color: rgb(228 87 46 / 0.3);background-color: rgb(228 87 46 / 0.15);color: rgb(228 87 46 / var(--tw-text-opacity, 1))}
 .template__crud-management-page--9{font-size: 0.875rem;line-height: 1.25rem;color: rgb(138 124 99 / var(--tw-text-opacity, 1));padding:0.75rem 1.25rem}
-.template-form__block{margin-left: auto;margin-right: auto;max-width: 72rem}
+.template-form__block{width:100%}
 .template-form__button{margin-bottom: -1px;border-bottom-width: 2px;font-family: "Be Vietnam Pro", sans-serif;font-size: 0.875rem;line-height: 1.25rem;transition-property: all;transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);transition-duration: 150ms;padding:0.5rem 1rem}
 .template-form__button--2{border-color: rgb(228 87 46 / var(--tw-border-opacity, 1));font-weight: 600;color: rgb(228 87 46 / var(--tw-text-opacity, 1))}
 .template-form__button--3{border-color: transparent;color: rgb(var(--rgb-ink) / 0.5)}
@@ -3486,7 +3486,7 @@
 .template-storage__badge--4{border-radius: 9999px;border-width: 1px;border-color: rgb(254 205 211 / var(--tw-border-opacity, 1));background-color: rgb(255 241 242 / var(--tw-bg-opacity, 1));font-size: 12.5px;font-weight: 700;color: rgb(190 18 60 / var(--tw-text-opacity, 1));--tw-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored: 0 1px 2px 0 var(--tw-shadow-color);box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);padding:0.25rem 0.75rem}
 .template-storage__badge--6{background-color: rgb(219 234 254 / var(--tw-bg-opacity, 1));color: rgb(30 64 175 / var(--tw-text-opacity, 1))}
 .template-storage__badge--8{border-radius: 9999px;background-color: rgb(209 250 229 / var(--tw-bg-opacity, 1));font-size: 11px;font-weight: 700;color: rgb(6 95 70 / var(--tw-text-opacity, 1));padding:0.125rem 0.5rem}
-.template-storage__block--2{margin-left: auto;margin-right: auto;max-width: 72rem;padding:1.25rem 1rem}
+.template-storage__block--2{width:100%;padding:1.25rem 1rem}
 .template-storage__button{display: inline-flex;align-items: center;gap: 0.375rem;border-radius: 0.5rem;background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));font-size: 13px;font-weight: 700;color: rgb(51 65 85 / var(--tw-text-opacity, 1));padding:0.5rem 0.75rem}
 .template-storage__button--2{display: inline-flex;align-items: center;gap: 0.375rem;border-radius: 0.5rem;background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));font-size: 12.5px;font-weight: 700;color: rgb(255 255 255 / var(--tw-text-opacity, 1));padding:0.375rem 0.75rem}
 .template-storage__button--2:hover{background-color: rgb(15 23 42 / var(--tw-bg-opacity, 1))}
@@ -3815,3 +3815,16 @@
 
 .curriculum__icon-field{display:flex;flex-direction:column;gap:.5rem;min-width:0;width:100%}
 .curriculum__icon-preview{width:72px;height:72px;object-fit:cover;border-radius:1rem;border:1px solid rgb(var(--rgb-ink)/.1);background:#fff}
+
+/* Phụ huynh nhắc con + xem bài chưa nộp (chỉ đọc). */
+.parent-remind{display:inline-flex;flex-direction:column;align-items:flex-end;gap:.25rem}
+.parent-remind__button{display:inline-flex;align-items:center;gap:.4rem;border:1px solid #f59e0b;border-radius:999px;background:#fffbeb;color:#92400e;padding:.45rem .8rem;font-weight:700;cursor:pointer}
+.parent-remind__button:hover:not(:disabled){background:#fef3c7}
+.parent-remind__button:disabled{cursor:default;opacity:.72}
+.parent-remind__icon{width:1rem;height:1rem}
+.parent-remind__status,.parent-remind__error{font-size:.75rem;line-height:1.25;text-align:right}
+.parent-remind__status{color:#64748b}.parent-remind__error{color:#dc2626}
+.assignment-detail-modal__list-item--preview{border:1px solid #e2e8f0;background:#fff}
+.assignment-detail-modal__text--preview{background:#e0f2fe;color:#075985}
+.assignment-detail-modal__options{display:grid;gap:.35rem;margin:.65rem 0 0 2.25rem;padding:0;list-style:upper-alpha;color:#334155;font-size:.875rem}
+@media (max-width:639px){.parent-remind{align-items:flex-start}.parent-remind__status,.parent-remind__error{text-align:left}}

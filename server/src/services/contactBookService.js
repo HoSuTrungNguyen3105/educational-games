@@ -685,6 +685,18 @@ export async function listParentGoals(parent, studentId) {
   await requireLinkedParent(parent.sub, studentId);
   const docs = await getCollection("parent_goals")
     .find({ studentId }).sort({ createdAt: -1 }).limit(50).toArray();
+  const reminderDocs = docs.length ? await getCollection("notifications").find({
+    fromUserId: parent.sub, toUserId: studentId, type: "PARENT_REMINDER",
+    "data.reminderKey": { $in: docs.map((d) => `goal:${d.id}`) },
+  }).sort({ createdAt: -1 }).toArray().catch(() => []) : [];
+  const reminderByGoal = new Map();
+  for (const n of reminderDocs) {
+    const key = n.data?.reminderKey;
+    if (key && !reminderByGoal.has(key)) {
+      const next = new Date(new Date(n.createdAt).getTime() + 6 * 60 * 60 * 1000);
+      reminderByGoal.set(key, { lastRemindedAt: n.createdAt, nextAvailableAt: next.getTime() > Date.now() ? next.toISOString() : null, cooldownHours: 6 });
+    }
+  }
   const out = [];
   for (const doc of docs) {
     let current = doc;
@@ -713,7 +725,7 @@ export async function listParentGoals(parent, studentId) {
       );
       current = { ...doc, status: "expired" };
     }
-    out.push({ ...clean(current), progress });
+    out.push({ ...clean(current), progress, reminder: reminderByGoal.get(`goal:${doc.id}`) || { lastRemindedAt: null, nextAvailableAt: null, cooldownHours: 6 } });
   }
   return out;
 }

@@ -4,9 +4,10 @@ import { EmptyState } from "../../../components/ui";
 import { cardCls } from "./parentStyles.js";
 import SectionState from "./SectionState.jsx";
 import { useChildData } from "./useChildData.js";
+import RemindChildButton from "./RemindChildButton.jsx";
 
 // ── Nhiệm vụ ngày của con ─────────────────────────────────────────────────
-export default function DailyTasksSection({ child }) {
+export default function DailyTasksSection({ child, showToast }) {
   const { data, loading, error, reload } = useChildData(child.id, parentApi.childDailyTasks);
   return (
     <SectionState loading={loading} error={error} onRetry={reload}>
@@ -47,7 +48,9 @@ export default function DailyTasksSection({ child }) {
                       <span className="daily-tasks-section__badge--2 admin-bg-surface admin-accent-surface admin-pill">
                         Xong, chờ nhận thưởng
                       </span>
-                    ) : null}
+                    ) : (
+                      <RemindChildButton childId={child.id} kind="task" refId={t.id} reminder={t.reminder} showToast={showToast} />
+                    )}
                   </div>
                   <div className="daily-tasks-section__layout--2 admin-flex-row">
                     <div className="daily-tasks-section__panel admin-flex-grow admin-bg-surface admin-pill">

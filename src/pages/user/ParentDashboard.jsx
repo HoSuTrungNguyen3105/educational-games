@@ -118,9 +118,9 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
                 {active === "weekly-report" && <WeeklyReportSection child={child} />}
                 {active === "controls" && <ControlsSection child={child} showToast={showToast} />}
                 {active === "heatmap" && <HeatmapSection child={child} />}
-                {active === "schedule" && <ScheduleSection child={child} />}
-                {active === "assignments" && <AssignmentsSection child={child} />}
-                {active === "daily-tasks" && <DailyTasksSection child={child} />}
+                {active === "schedule" && <ScheduleSection child={child} showToast={showToast} />}
+                {active === "assignments" && <AssignmentsSection child={child} showToast={showToast} />}
+                {active === "daily-tasks" && <DailyTasksSection child={child} showToast={showToast} />}
                 {active === "attendance" && <AttendanceSection child={child} />}
                 {active === "leave" && <LeaveSection child={child} showToast={showToast} />}
                 {active === "comments" && <CommentsSection child={child} />}

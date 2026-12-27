@@ -8,7 +8,8 @@ import { getStudentHeatmap } from "./heatmapService.js";
 import { getClassById, getTeacherClasses, getClassStudents } from "./classService.js";
 import * as friendService from "./friendService.js";
 import * as blockService from "./blockService.js";
-import { getAssignmentResult } from "./assignmentService.js";
+import { getAssignmentPreview, getAssignmentResult } from "./assignmentService.js";
+import { createNotification } from "./notificationService.js";
 import { validateUsername, normalizeUsername } from "../utils/username.js";
 
 // ── Phụ huynh ↔ Học sinh ──────────────────────────────────────────────────
@@ -251,6 +252,27 @@ export async function resetChildPassword(parentId, studentId, newPassword) {
 // Chỉ phụ huynh ĐÃ LIÊN KẾT mới bật/tắt/duyệt được cho đúng con đó (403
 // nếu chưa liên kết); học sinh không có đường nào tự đổi cờ này.
 // Cơ chế giữ/thả lời mời nằm ở friendService (trường `gate` của friendships).
+
+export const PARENT_REMINDER_COOLDOWN_MS = 6 * 60 * 60 * 1000;
+function reminderKey(kind, refId) { return `${kind}:${refId}`; }
+function reminderState(lastAt) {
+  if (!lastAt) return { lastRemindedAt: null, nextAvailableAt: null, cooldownHours: 6 };
+  const next = new Date(new Date(lastAt).getTime() + PARENT_REMINDER_COOLDOWN_MS);
+  return { lastRemindedAt: lastAt, nextAvailableAt: next.getTime() > Date.now() ? next.toISOString() : null, cooldownHours: 6 };
+}
+async function reminderStates(parentId, studentId, keys) {
+  if (!keys.length) return new Map();
+  const docs = await getCollection("notifications").find({
+    fromUserId: parentId, toUserId: studentId, type: "PARENT_REMINDER",
+    "data.reminderKey": { $in: keys },
+  }).sort({ createdAt: -1 }).toArray().catch(() => []);
+  const out = new Map();
+  for (const d of docs) {
+    const key = d.data?.reminderKey;
+    if (key && !out.has(key)) out.set(key, reminderState(d.createdAt || d.sentAt));
+  }
+  return out;
+}
 
 async function requireLinkedStudent(parentId, studentId) {
   if (!(await isLinked(parentId, studentId))) {
@@ -810,6 +832,7 @@ export async function getChildSchedule(parentId, studentId) {
   const docs = await getCollection("scheduleEntries")
     .find({ scope: "class", classId })
     .toArray();
+  const reminders = await reminderStates(parentId, studentId, docs.map((d) => reminderKey("schedule", d.id)));
   const entries = docs
     .map((d) => ({
       id: d.id,
@@ -819,6 +842,7 @@ export async function getChildSchedule(parentId, studentId) {
       startTime: d.startTime,
       endTime: d.endTime,
       note: d.note || null,
+      reminder: reminders.get(reminderKey("schedule", d.id)) || reminderState(null),
     }))
     .sort((a, b) => a.weekday - b.weekday || String(a.startTime).localeCompare(String(b.startTime)));
   return {
@@ -860,6 +884,7 @@ export async function getChildAssignments(parentId, studentId) {
     subByAssignment.set(sub.assignmentId, cur);
   }
   const now = Date.now();
+  const reminders = await reminderStates(parentId, studentId, visible.map((a) => reminderKey("assignment", a.id)));
   const assignments = visible.map((a) => {
     const sub = subByAssignment.get(a.id);
     const latest = sub?.latest || null;
@@ -874,6 +899,7 @@ export async function getChildAssignments(parentId, studentId) {
       overdue: !latest && a.deadline ? new Date(a.deadline).getTime() < now : false,
       questionCount: (a.questionIds || []).length,
       createdAt: a.createdAt || null,
+      reminder: reminders.get(reminderKey("assignment", a.id)) || reminderState(null),
       submission: latest
         ? {
             status: latest.status,
@@ -907,16 +933,35 @@ export async function getChildAssignmentDetail(parentId, studentId, assignmentId
   );
   if (!visible) throw httpError("Không tìm thấy bài tập của con", 404);
   const result = await getAssignmentResult(assignmentId, studentId, { showCorrectAnswer: true });
-  if (!result) throw httpError("Con chưa nộp bài này", 404);
+  const assignmentInfo = {
+    id: assignment.id,
+    title: assignment.title,
+    description: assignment.description || "",
+    subject: assignment.subject || null,
+    deadline: assignment.deadline || null,
+    status: assignment.status || "ACTIVE",
+    isExam: !!assignment.isExam,
+  };
+  if (!result) {
+    const preview = await getAssignmentPreview(assignmentId, { includeCorrectAnswer: false });
+    return {
+      assignment: assignmentInfo,
+      readOnly: true,
+      submitted: false,
+      submission: null,
+      submissions: [],
+      detail: (preview?.questions || []).map((q) => ({
+        questionId: q.id, question: q.content, type: q.type, options: q.options || [],
+        userAnswer: null, isCorrect: null,
+      })),
+      submittedCount: 0,
+      maxAttempts: assignment.maxAttempts ?? 1,
+    };
+  }
   return {
-    assignment: {
-      id: assignment.id,
-      title: assignment.title,
-      description: assignment.description || "",
-      subject: assignment.subject || null,
-      deadline: assignment.deadline || null,
-      isExam: !!assignment.isExam,
-    },
+    assignment: assignmentInfo,
+    readOnly: true,
+    submitted: true,
     submission: result.submission,
     submissions: result.submissions,
     detail: result.detail,
@@ -925,10 +970,83 @@ export async function getChildAssignmentDetail(parentId, studentId, assignmentId
   };
 }
 
+/**
+ * Phụ huynh nhắc con đã liên kết: bài tập / nhiệm vụ ngày / lịch học / mục tiêu.
+ * Backend tự kiểm tra đối tượng thuộc con, chống spam 6 giờ cho cùng một mục.
+ */
+export async function remindChild(parent, studentId, { kind, refId } = {}) {
+  const parentId = parent?.sub || parent?.id;
+  const student = await requireLinkedStudent(parentId, studentId);
+  const type = String(kind || "");
+  const id = String(refId || "");
+  if (!["assignment", "task", "schedule", "goal"].includes(type) || !id) {
+    throw httpError("Loại nhắc nhở không hợp lệ", 400);
+  }
+  let title = "Bố/mẹ nhắc con";
+  let message = "";
+  let link = "#/";
+  if (type === "assignment") {
+    const a = await getCollection("assignments").findOne({ id });
+    const visible = a && ((student.classId && a.classId === student.classId)
+      || (a.targetStudentIds || []).includes(studentId));
+    if (!visible) throw httpError("Không tìm thấy bài tập của con", 404);
+    const submitted = await getCollection("submissions").findOne({ assignmentId: id, studentId, status: "SUBMITTED" });
+    if (submitted) throw httpError("Con đã nộp bài này rồi", 400);
+    title = "Bố/mẹ nhắc làm bài tập";
+    message = `Con nhớ làm bài “${a.title}”${a.deadline ? ` trước ${new Date(a.deadline).toLocaleString("vi-VN")}` : ""} nhé!`;
+    link = `#/assignment/${encodeURIComponent(id)}`;
+  } else if (type === "task") {
+    const tasks = await getUserTaskProgress(studentId, "DAILY");
+    const task = tasks.find((t) => String(t.id) === id);
+    if (!task) throw httpError("Không tìm thấy nhiệm vụ của con", 404);
+    if (task.completed || task.claimed) throw httpError("Con đã hoàn thành nhiệm vụ này", 400);
+    title = "Bố/mẹ nhắc nhiệm vụ hôm nay";
+    message = `Con còn nhiệm vụ “${task.name}” (${task.progress}/${task.target}), cố gắng hoàn thành nhé!`;
+    link = "#/daily-tasks";
+  } else if (type === "schedule") {
+    const entry = await getCollection("scheduleEntries").findOne({ id, scope: "class", classId: student.classId || "" });
+    if (!entry) throw httpError("Không tìm thấy buổi học của con", 404);
+    title = "Bố/mẹ nhắc lịch học";
+    message = `Con nhớ buổi học “${entry.title}” lúc ${entry.startTime}–${entry.endTime} nhé!`;
+    link = "#/schedule";
+  } else {
+    const goal = await getCollection("parent_goals").findOne({ id, studentId });
+    if (!goal) throw httpError("Không tìm thấy mục tiêu của con", 404);
+    if (goal.status !== "active") throw httpError("Mục tiêu này không còn đang thực hiện", 400);
+    title = "Bố/mẹ nhắc mục tiêu tuần";
+    message = `Con cố gắng hoàn thành mục tiêu tuần này để nhận ${goal.rewardCoins || 0} xu thưởng nhé!`;
+    link = "#/daily-tasks";
+  }
+  const key = reminderKey(type, id);
+  const states = await reminderStates(parentId, studentId, [key]);
+  const state = states.get(key);
+  if (state?.nextAvailableAt) {
+    const err = httpError("Vừa nhắc con rồi, hãy chờ thêm trước khi nhắc lại", 429);
+    err.reminder = state;
+    throw err;
+  }
+  const parentDoc = await getCollection(USERS).findOne({ id: parentId }).catch(() => null);
+  const notification = await createNotification({
+    fromUserId: parentId,
+    fromUsername: parent?.username || parentDoc?.username || "",
+    fromName: parent?.name || parentDoc?.name || "Bố/mẹ",
+    toUserId: studentId,
+    type: "PARENT_REMINDER",
+    title,
+    message,
+    link,
+    data: { reminderKey: key, kind: type, refId: id, link },
+  });
+  if (!notification) throw httpError("Thông báo đang bị tắt trong cấu hình hệ thống", 503);
+  return { ok: true, notificationId: notification.id, reminder: reminderState(notification.createdAt) };
+}
+
 /** Nhiệm vụ ngày của con — cùng tập + hình dạng học sinh thấy ở /tasks/me. */
 export async function getChildDailyTasks(parentId, studentId) {
   await requireLinkedStudent(parentId, studentId);
-  const tasks = await getUserTaskProgress(studentId, "DAILY");
+  const rawTasks = await getUserTaskProgress(studentId, "DAILY");
+  const reminders = await reminderStates(parentId, studentId, rawTasks.map((t) => reminderKey("task", t.id)));
+  const tasks = rawTasks.map((t) => ({ ...t, reminder: reminders.get(reminderKey("task", t.id)) || reminderState(null) }));
   return {
     scope: "DAILY",
     tasks,

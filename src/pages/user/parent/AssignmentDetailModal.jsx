@@ -22,6 +22,7 @@ export default function AssignmentDetailModal({ child, assignment, onClose }) {
   const current = attempts ? attempts[Math.min(attemptIdx, attempts.length - 1)] : null;
   const detail = current?.detail || data?.detail || [];
   const sub = current?.submission || data?.submission;
+  const submitted = data?.submitted !== false && !!sub;
   const correctCount = detail.filter((d) => d.isCorrect).length;
 
   return (
@@ -31,15 +32,15 @@ export default function AssignmentDetailModal({ child, assignment, onClose }) {
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-label={`Bài làm: ${assignment.title}`}
+        aria-label={`Chi tiết bài tập: ${assignment.title}`}
       >
         <div className="assignment-detail-modal__layout--2 admin-flex-row">
           <div className="assignment-detail-modal__block admin-flex-grow admin-min-width-zero">
             <h2 className="assignment-detail-modal__section-title">{assignment.title}</h2>
             <p className="assignment-detail-modal__text">
-              Bài làm của {child.name}
+              {submitted ? `Bài làm của ${child.name}` : `Xem trước chỉ đọc · ${child.name} chưa nộp`}
               {assignment.subject ? ` · ${assignment.subject}` : ""}
-              {sub ? ` · Nộp lúc ${fmtDateTime(sub.submittedAt)} · ${sub.score ?? "—"} điểm · Đúng ${correctCount}/${detail.length} câu` : ""}
+              {sub ? ` · Nộp lúc ${fmtDateTime(sub.submittedAt)} · ${sub.score ?? "—"} điểm · Đúng ${correctCount}/${detail.length} câu` : " · Đáp án đúng chỉ hiện sau khi con nộp"}
             </p>
           </div>
           <button onClick={onClose} aria-label="Đóng" className="assignment-detail-modal__button admin-bg-surface admin-pill">
@@ -62,7 +63,7 @@ export default function AssignmentDetailModal({ child, assignment, onClose }) {
           </div>
         )}
 
-        {!data && !error && <p className="assignment-detail-modal__text--2">Đang tải bài làm của con…</p>}
+        {!data && !error && <p className="assignment-detail-modal__text--2">Đang tải chi tiết bài tập…</p>}
         {error && <p className="assignment-detail-modal__text--3">{error}</p>}
         {data && detail.length === 0 && (
           <p className="assignment-detail-modal__text--4">Bài này không có câu hỏi chi tiết để hiển thị.</p>
@@ -72,18 +73,23 @@ export default function AssignmentDetailModal({ child, assignment, onClose }) {
           {detail.map((d, i) => (
             <li
               key={d.questionId || i}
-              className={`assignment-detail-modal__list-item ${d.isCorrect ? "assignment-detail-modal__list-item--2 admin-bg-surface admin-accent-surface" : "assignment-detail-modal__list-item--3 admin-border-danger admin-bg-surface admin-accent-surface"}`}
+              className={`assignment-detail-modal__list-item ${!submitted ? "assignment-detail-modal__list-item--preview" : d.isCorrect ? "assignment-detail-modal__list-item--2 admin-bg-surface admin-accent-surface" : "assignment-detail-modal__list-item--3 admin-border-danger admin-bg-surface admin-accent-surface"}`}
             >
               <div className="assignment-detail-modal__layout--4 admin-flex-row">
-                <span className={`assignment-detail-modal__text--5 admin-white-text admin-pill ${d.isCorrect ? "assignment-detail-modal__text--6 admin-bg-surface admin-accent-surface" : "assignment-detail-modal__text--7 admin-bg-surface admin-accent-surface"}`}>
+                <span className={`assignment-detail-modal__text--5 admin-white-text admin-pill ${!submitted ? "assignment-detail-modal__text--preview" : d.isCorrect ? "assignment-detail-modal__text--6 admin-bg-surface admin-accent-surface" : "assignment-detail-modal__text--7 admin-bg-surface admin-accent-surface"}`}>
                   {i + 1}
                 </span>
                 <p className="assignment-detail-modal__text--8 admin-flex-grow">{d.question || `Câu ${i + 1}`}</p>
-                <span className={`assignment-detail-modal__text--9 admin-pill ${d.isCorrect ? "assignment-detail-modal__text--10 admin-bg-surface admin-accent-surface" : "assignment-detail-modal__text--11 admin-bg-surface admin-accent-surface"}`}>
-                  {d.isCorrect ? "Đúng" : "Sai"}
+                <span className={`assignment-detail-modal__text--9 admin-pill ${!submitted ? "assignment-detail-modal__text--preview" : d.isCorrect ? "assignment-detail-modal__text--10 admin-bg-surface admin-accent-surface" : "assignment-detail-modal__text--11 admin-bg-surface admin-accent-surface"}`}>
+                  {!submitted ? "Chưa nộp" : d.isCorrect ? "Đúng" : "Sai"}
                 </span>
               </div>
-              <div className="assignment-detail-modal__text--12">
+              {!!d.options?.length && (
+                <ul className="assignment-detail-modal__options">
+                  {d.options.map((option, optionIndex) => <li key={optionIndex}>{String(option)}</li>)}
+                </ul>
+              )}
+              {submitted && <div className="assignment-detail-modal__text--12">
                 <p className="assignment-detail-modal__text--13">
                   <span className="assignment-detail-modal__text--14">Con trả lời:</span>{" "}
                   {d.userAnswer != null && d.userAnswer !== "" ? String(d.userAnswer) : <em className="assignment-detail-modal__emphasis">chưa trả lời</em>}
@@ -93,7 +99,7 @@ export default function AssignmentDetailModal({ child, assignment, onClose }) {
                     <span className="assignment-detail-modal__text--14">Đáp án đúng:</span> {String(d.correctAnswer)}
                   </p>
                 )}
-              </div>
+              </div>}
             </li>
           ))}
         </ol>
