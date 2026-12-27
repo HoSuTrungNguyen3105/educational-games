@@ -35,6 +35,8 @@ export const METRIC_DEFINITIONS = {
   playEvents: "Sự kiện GAME_PLAYED trong cửa sổ ngày (gồm coop/offline/ván chưa chấm) — tín hiệu hoạt động, có thể lệch số ván đã chấm.",
   weeklyVerifiedPlays: "Ván đã chấm trong 7 ngày lịch gần nhất gồm hôm nay (giờ Việt Nam); phiếu cũ thiếu ngày không tính.",
   accounts: "Tài khoản trong collection users; tổng gồm cả vai trò tuỳ chỉnh/không rõ vai trò.",
+  classSize: "Sĩ số lớp = học sinh ghi danh (role student, chưa bị xoá) có classId trỏ tới lớp đó; học sinh bị khoá tạm (suspendedAt) vẫn tính vì vẫn thuộc lớp và còn hiện trong danh sách lớp để giáo viên quản lý/mở khoá.",
+  studentsWithoutClass: "Học sinh ghi danh chưa có lớp dùng được: classId trống, trỏ tới lớp không còn tồn tại, hoặc trỏ tới lớp đã lưu trữ (ARCHIVED).",
   parentLinks: "Cặp phụ huynh–học sinh duy nhất đang active và còn tồn tại đúng vai trò.",
   lessons: "Bài học trong collection lessons; tổng gồm cả bản nháp.",
   attendanceToday: "Học sinh có mặt/đi muộn trong sổ điểm danh lớp hôm nay (giờ Việt Nam).",
@@ -88,6 +90,50 @@ export function countAccounts(users = []) {
 }
 
 export const userKeys = (u) => [u?.id, u?._id].filter((v) => v != null && String(v) !== "").map(String);
+
+/**
+ * MỘT định nghĩa "học sinh ghi danh" cho mọi sĩ số (Quản lý lớp, Học sinh
+ * của lớp, Tổng quan, Điểm danh chưa xếp lớp, Công cụ lớp học):
+ * role === "student" và chưa bị xoá. Collection users hiện KHÔNG có field
+ * status/deleted (xoá tài khoản là xoá cứng, thùng rác nằm ở collection
+ * riêng) nên các cờ deletedAt/isDeleted/status="deleted" chỉ là phòng thủ
+ * cho dữ liệu cũ nếu sau này có xoá mềm. `suspendedAt` (khoá tạm) KHÔNG
+ * loại khỏi sĩ số: em đó vẫn thuộc lớp, vẫn hiện trong roster để giáo
+ * viên điểm danh/đổi lớp/mở khoá — loại khỏi số đếm mà roster vẫn hiện
+ * sẽ làm sĩ số lệch danh sách, đúng lỗi cần tránh.
+ */
+export function isEnrolledStudent(u) {
+  if (u?.role !== "student") return false;
+  if (u.deletedAt || u.isDeleted) return false;
+  if (String(u.status || "").trim().toLowerCase() === "deleted") return false;
+  return true;
+}
+
+/** Lớp dùng được để xếp học sinh/đếm sĩ số hệ thống: chưa lưu trữ. */
+export function isUsableClass(c) {
+  return (c?.status || "ACTIVE") !== "ARCHIVED";
+}
+
+/**
+ * Đếm sĩ số theo lớp + học sinh chưa có lớp dùng được, từ cùng một tập
+ * users/classes. `sizeByClass` đếm roster thật của TỪNG lớp kể cả lớp
+ * ARCHIVED (trang chi tiết lớp lưu trữ vẫn hiện đúng danh sách của nó),
+ * còn `studentsWithoutClass` chỉ xét lớp dùng được — nên tổng sĩ số các
+ * lớp chưa lưu trữ + studentsWithoutClass = tổng học sinh ghi danh.
+ */
+export function countClassSizes(users = [], classes = []) {
+  const usableClassIds = new Set(classes.filter(isUsableClass).map((c) => String(c.id)));
+  const sizeByClass = new Map();
+  let studentsWithoutClass = 0;
+  let enrolledStudents = 0;
+  for (const u of users) {
+    if (!isEnrolledStudent(u)) continue;
+    enrolledStudents += 1;
+    if (u.classId) sizeByClass.set(String(u.classId), (sizeByClass.get(String(u.classId)) || 0) + 1);
+    if (!u.classId || !usableClassIds.has(String(u.classId))) studentsWithoutClass += 1;
+  }
+  return { sizeByClass, studentsWithoutClass, enrolledStudents };
+}
 
 /**
  * Liên kết phụ huynh–học sinh HỢP LỆ: active (thiếu status = active),

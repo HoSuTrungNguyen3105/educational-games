@@ -10,7 +10,7 @@ assert.equal(cappedTaskReward(rare).rarity, "rare");
 assert.equal(cappedTaskReward(rare).rewardAbnormal, false);
 assert.equal(taskDisplayName({ code: "PLAY_3", name: "PLAY_3", type: "GAME_PLAYED", target: 3 }), "Chơi 3 trận");
 assert.ok(cappedTaskReward({ code: "X", rewardCoin: 1000000 }).rewardCoin <= 1000);
-const spin = fs.readFileSync(new URL("../src/pages/user/SpinWheel.jsx", import.meta.url), "utf8");
+const spin = fs.readFileSync(new URL("../src/lib/spinWheel.js", import.meta.url), "utf8");
 assert.match(spin, /HIẾM \+100 Xu/);
 assert.match(spin, /weight: 0\.2/);
 const roster = fs.readFileSync(new URL("../src/pages/teacher/class-tools/RosterPanel.jsx", import.meta.url), "utf8");

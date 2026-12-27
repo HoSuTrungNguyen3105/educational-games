@@ -442,11 +442,16 @@ export default function DMChatScreen({ targetUser, userAuth, onBack }) {
   }
 
   return (
-    <div className="h-full flex flex-col min-h-0 bg-paper/30 overflow-hidden">
+    // flex-1 + min-h-0 + w-full: lấp đầy khung cha (toàn màn hình khi mở
+    // từ Bạn bè, cột phải khi ở danh sách hội thoại) — header/composer
+    // shrink-0 neo trên/dưới, chỉ danh sách tin cuộn ở giữa.
+    <div className="flex w-full flex-1 flex-col min-h-0 bg-paper/30 overflow-hidden">
       {/* Header */}
       <div className="flex items-center gap-3 px-3 py-2.5 bg-paper border-b border-ink/8 shrink-0 pb-[max(env(safe-area-inset-top),8px)]">
-        <button onClick={onBack}
-          className="p-1.5 rounded-xl hover:bg-ink/5 transition text-ink/60 hover:text-ink md:hidden">
+        {/* Nút quay lại LUÔN thấy ở mọi bề ngang (trước đây md:hidden nên
+            desktop mở chat từ Bạn bè không có đường quay lại danh sách). */}
+        <button onClick={onBack} type="button" aria-label="Quay lại" title="Quay lại"
+          className="shrink-0 p-1.5 rounded-xl hover:bg-ink/5 transition text-ink/60 hover:text-ink">
           <IconBack className="w-5 h-5" />
         </button>
         <div className="relative shrink-0">
@@ -496,11 +501,11 @@ export default function DMChatScreen({ targetUser, userAuth, onBack }) {
 
       {/* Messages */}
       {loading ? (
-        <div className="flex-1 flex items-center justify-center">
+        <div className="flex-1 min-h-0 flex items-center justify-center">
           <Loader label="Đang tải tin nhắn..." />
         </div>
       ) : messages.length === 0 ? (
-        <div className="flex-1 flex flex-col items-center justify-center text-center px-4 py-8 gap-3">
+        <div className="flex-1 min-h-0 flex flex-col items-center justify-center text-center px-4 py-8 gap-3">
           <div className="w-16 h-16 rounded-full bg-gradient-to-br from-purple-50 to-pink-50 flex items-center justify-center">
             <IconSmile className="w-8 h-8 text-purple-300" />
           </div>
@@ -510,7 +515,7 @@ export default function DMChatScreen({ targetUser, userAuth, onBack }) {
           </div>
         </div>
       ) : (
-        <div ref={listRef} className="h-0 flex-1 overflow-y-auto overflow-x-hidden px-3 py-3 space-y-1">
+        <div ref={listRef} className="h-0 min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-3 py-3 space-y-1">
           {groupedMessages.map((item, i) => {
             if (item.type === "date") {
               return (
@@ -627,13 +632,13 @@ export default function DMChatScreen({ targetUser, userAuth, onBack }) {
 
       {/* Composer */}
       {targetUser?.deleted ? (
-        <div className="px-4 py-3 bg-ink/5 border-t border-ink/10 shrink-0 pb-[max(env(safe-area-inset-bottom),12px)]">
+        <div className="sticky bottom-0 px-4 py-3 bg-ink/5 border-t border-ink/10 shrink-0 pb-[max(env(safe-area-inset-bottom),12px)]">
           <p className="text-xs font-body text-ink/50 text-center">
             Người dùng này đã bị xóa tài khoản. Bạn chỉ có thể xem lại tin nhắn cũ, không gửi thêm được nữa.
           </p>
         </div>
       ) : blockedByMe ? (
-        <div className="px-4 py-3 bg-red-50 border-t border-red-100 shrink-0 pb-[max(env(safe-area-inset-bottom),12px)]">
+        <div className="sticky bottom-0 px-4 py-3 bg-red-50 border-t border-red-100 shrink-0 pb-[max(env(safe-area-inset-bottom),12px)]">
           <p className="text-xs font-body text-red-600 text-center">
             Bạn đã chặn {targetUser.name} nên không nhắn tin được nữa. Bỏ chặn ở trang Tìm bạn để trò chuyện lại.
           </p>
@@ -651,7 +656,7 @@ export default function DMChatScreen({ targetUser, userAuth, onBack }) {
           </div>
         )}
         <form onSubmit={handleSend}
-          className={`flex items-end gap-2 p-2 bg-paper shrink-0 pb-[max(env(safe-area-inset-bottom),8px)] ${stickerPickerOpen ? "" : "border-t border-ink/8"}`}>
+          className={`sticky bottom-0 flex items-end gap-2 p-2 bg-paper shrink-0 pb-[max(env(safe-area-inset-bottom),8px)] ${stickerPickerOpen ? "" : "border-t border-ink/8"}`}>
           <button
             type="button"
             aria-label="Gửi biểu tượng cảm xúc"

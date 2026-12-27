@@ -60,6 +60,15 @@ r.get("/", auth, async (req, res) => {
   } catch (e) { sendError(res, e.message, 500); }
 });
 
+// Học sinh chưa có lớp dùng được (cùng định nghĩa studentsWithoutClass
+// của Tổng quan) — Điểm danh dùng làm nhóm ảo; khai báo TRƯỚC "/:id" để
+// không bị hiểu là id lớp. Giáo viên/admin như danh sách người dùng cũ.
+r.get("/unassigned-students", auth, requireTeacher, async (req, res) => {
+  try {
+    sendSuccess(res, await classService.getUnassignedStudents());
+  } catch (e) { sendError(res, e.message, 500); }
+});
+
 async function canReadClass(user, classId) {
   if (user.role === "admin") return true;
   if (user.role === "teacher") return classService.isClassTeacher(user.sub, classId);

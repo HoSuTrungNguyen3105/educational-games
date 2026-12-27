@@ -1,6 +1,7 @@
 import { getCollection } from "../db.js";
 import {
-  METRIC_DEFINITIONS, TICKET_OPEN_STATUSES, countAccounts, validParentLinks,
+  METRIC_DEFINITIONS, TICKET_OPEN_STATUSES, countAccounts, countClassSizes,
+  isEnrolledStudent, isUsableClass, validParentLinks,
   summarizeResults, countSubmissionsInWindow, summarizeAttendance,
   vnDayKey, vnDayStart, vnDayKeyOffset, userKeys,
 } from "./metricsDefinitions.js";
@@ -128,7 +129,7 @@ export async function getOverview(actor = null) {
   const toMs = vnDayStart(1).getTime();
   const [users, classes, lessons, lessonsPublished, links, attendance, submissions, todo] = await Promise.all([
     getCollection("users").find({})
-      .project({ id: 1, role: 1, classId: 1, createdAt: 1, dailyCheckin: 1 })
+      .project({ id: 1, role: 1, classId: 1, createdAt: 1, dailyCheckin: 1, suspendedAt: 1, deletedAt: 1, isDeleted: 1, status: 1 })
       .toArray().catch(() => []),
     getCollection("classes").find({}).project({ id: 1, name: 1, code: 1, status: 1 }).toArray().catch(() => []),
     getCollection("lessons").countDocuments({}).catch(() => 0),
@@ -141,25 +142,16 @@ export async function getOverview(actor = null) {
 
   const accounts = countAccounts(users);
   const validLinks = validParentLinks(users, links);
-  const usableClassIds = new Set(
-    classes.filter((c) => (c.status || "ACTIVE") !== "ARCHIVED").map((c) => c.id),
-  );
-  const sizeByClass = new Map();
-  let studentsWithoutClass = 0;
+  // Một nguồn sĩ số dùng chung với Quản lý lớp (classService.enrichClasses):
+  // countClassSizes ở metricsDefinitions — không tự đếm lại ở đây.
+  const { sizeByClass, studentsWithoutClass } = countClassSizes(users, classes);
   let appCheckinsToday = 0;
   const newByRole = { student: 0, teacher: 0, parent: 0, admin: 0, other: 0 };
   let newLast7Days = 0;
   let newLast30Days = 0;
   const signupByDay = new Map();
   for (const u of users) {
-    if (u.role === "student") {
-      if (u.classId && usableClassIds.has(u.classId)) {
-        sizeByClass.set(u.classId, (sizeByClass.get(u.classId) || 0) + 1);
-      } else {
-        studentsWithoutClass += 1;
-      }
-      if (u.dailyCheckin?.lastDate === today) appCheckinsToday += 1;
-    }
+    if (isEnrolledStudent(u) && u.dailyCheckin?.lastDate === today) appCheckinsToday += 1;
     const created = vnDayKey(u.createdAt);
     if (!created) continue;
     const ageDays = Math.round((vnDayStart(0).getTime() - vnDayStart(0, new Date(`${created}T00:00:00+07:00`)).getTime()) / 86400_000);
@@ -181,8 +173,8 @@ export async function getOverview(actor = null) {
   }
 
   const classSizes = classes
-    .filter((c) => (c.status || "ACTIVE") !== "ARCHIVED")
-    .map((c) => ({ name: c.name, code: c.code, status: c.status || "ACTIVE", studentCount: sizeByClass.get(c.id) || 0 }))
+    .filter(isUsableClass)
+    .map((c) => ({ name: c.name, code: c.code, status: c.status || "ACTIVE", studentCount: sizeByClass.get(String(c.id)) || 0 }))
     .sort((a, b) => b.studentCount - a.studentCount);
   const attendanceToday = summarizeAttendance(attendance, today);
   const submissionsToday = countSubmissionsInWindow(submissions, fromMs, toMs);

@@ -112,12 +112,18 @@ function emptyClass(name = "") {
 function normalizeStudent(s) {
   return {
     id: s?.id || uid(),
+    // studentId hệ thống (lớp source="api"): khoá khớp dữ liệu phụ trợ
+    // local (điểm/sao) với học sinh thật khi đồng bộ lại roster API.
+    ...(s?.studentId ? { studentId: String(s.studentId) } : {}),
     name: String(s?.name ?? "").trim(),
     gender: s?.gender === "male" || s?.gender === "female" ? s.gender : null,
     star: Boolean(s?.star),
     points: Number.isFinite(Number(s?.points)) ? Number(s.points) : 0,
   };
 }
+
+/** Lớp hệ thống: roster chuẩn là API, local chỉ giữ điểm/sao theo studentId. */
+const isApiClass = (c) => c?.source === "api";
 
 function loadInitialState() {
   try {
@@ -194,6 +200,8 @@ export function useClassRoster() {
 
   const removeClass = useCallback((id) => {
     setState((prev) => {
+      // Lớp hệ thống không xoá ở local (xoá/lưu trữ ở Quản lý lớp).
+      if (isApiClass(prev.classes.find((c) => c.id === id))) return prev;
       const rest = prev.classes.filter((c) => c.id !== id);
       if (!rest.length) {
         const fresh = emptyClass("");
@@ -207,7 +215,7 @@ export function useClassRoster() {
   }, []);
 
   const renameClass = useCallback(
-    (id, name) => patchClass(id, (c) => ({ ...c, name: String(name ?? "").trim() })),
+    (id, name) => patchClass(id, (c) => (isApiClass(c) ? c : { ...c, name: String(name ?? "").trim() })),
     [patchClass],
   );
 
@@ -244,6 +252,9 @@ export function useClassRoster() {
    */
   const setStudents = useCallback(
     (list) => {
+      // Lớp hệ thống: không thay roster bằng danh sách local (thêm/bớt
+      // học sinh làm ở Quản lý lớp rồi Đồng bộ lại).
+      if (isApiClass(activeClass)) return;
       patchActive((c) => {
         const used = new Set();
         const students = (Array.isArray(list) ? list : [])
@@ -262,11 +273,12 @@ export function useClassRoster() {
         return { ...c, students };
       });
     },
-    [patchActive],
+    [patchActive, activeClass],
   );
 
   const addStudent = useCallback(
     (name, gender = null) => {
+      if (isApiClass(activeClass)) return;
       const trimmed = String(name ?? "").trim();
       if (!trimmed) return;
       patchActive((c) => ({
@@ -274,21 +286,28 @@ export function useClassRoster() {
         students: [...c.students, { id: uid(), name: trimmed, gender, star: false, points: 0 }],
       }));
     },
-    [patchActive],
+    [patchActive, activeClass],
   );
 
   const removeStudent = useCallback(
     (studentId) => {
+      if (isApiClass(activeClass)) return;
       patchActive((c) => ({ ...c, students: c.students.filter((s) => s.id !== studentId) }));
     },
-    [patchActive],
+    [patchActive, activeClass],
   );
 
   const updateStudent = useCallback(
     (studentId, patch) => {
       patchActive((c) => ({
         ...c,
-        students: c.students.map((s) => (s.id === studentId ? normalizeStudent({ ...s, ...patch, id: s.id }) : s)),
+        students: c.students.map((s) => {
+          if (s.id !== studentId) return s;
+          // Lớp hệ thống: tên/studentId lấy từ API, local chỉ sửa phụ trợ
+          // (sao, giới tính, điểm) theo đúng học sinh đó.
+          const safePatch = isApiClass(c) ? { ...patch, name: s.name, studentId: s.studentId } : patch;
+          return normalizeStudent({ ...s, ...safePatch, id: s.id });
+        }),
       }));
     },
     [patchActive],
@@ -318,6 +337,7 @@ export function useClassRoster() {
    */
   const importStudents = useCallback(
     (entries, { replace = false } = {}) => {
+      if (isApiClass(activeClass)) return 0;
       const parsed = (Array.isArray(entries) ? entries : [])
         .map((e) => (typeof e === "string" ? parseNameLine(e) : e && e.name ? { name: String(e.name).trim(), gender: e.gender ?? null } : null))
         .filter((e) => e && e.name);
@@ -335,7 +355,7 @@ export function useClassRoster() {
       }
       return parsed.length;
     },
-    [patchActive, setStudents],
+    [patchActive, setStudents, activeClass],
   );
 
   return {

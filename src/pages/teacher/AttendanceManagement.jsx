@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { CalendarCheck, Check, X, Clock, FileSpreadsheet, Users } from "lucide-react";
-import { classService, userService } from "../../services/api.js";
+import { classService } from "../../services/api.js";
 import { gradeForAgeCode } from "../../lib/ageCodes.js";
 import { attendanceService } from "../../services/attendanceService.js";
 import { Loader, EmptyState, ErrorState, Button, Input, Select } from "../../components/ui";
@@ -50,16 +50,16 @@ export default function AttendanceManagement({ showToast }) {
     try {
       // Không nuốt lỗi thành []: lỗi API từng hiện sai "Chưa có lớp nào"
       // trong khi Quản lý lớp vẫn có lớp. Hiện lỗi thật + nút thử lại.
-      const [cls, users] = await Promise.all([
+      const [cls, unassignedRes] = await Promise.all([
         classService.list(),
-        userService.list(),
+        classService.getUnassignedStudents(),
       ]);
       const list = Array.isArray(cls) ? cls : cls?.items || [];
-      // Nhóm ảo theo khối lớp cho học sinh chưa xếp lớp học cụ thể
-      // (chỉ có ageCode Lớp 2…) + nhóm chưa rõ khối: điểm danh được
-      // như lớp thật, không em nào bị mất khỏi danh sách.
-      const allUsers = Array.isArray(users) ? users : users?.items || [];
-      const unassigned = allUsers.filter((u) => u.role === "student" && !u.classId);
+      // Nhóm ảo theo khối lớp cho học sinh chưa có lớp dùng được — danh
+      // sách do server định nghĩa một nguồn (khớp studentsWithoutClass ở
+      // Tổng quan: gồm cả em classId trỏ lớp đã lưu trữ/đã mất, trước đây
+      // client tự suy !classId từ toàn bộ users nên các em đó biến mất).
+      const unassigned = Array.isArray(unassignedRes) ? unassignedRes : unassignedRes?.items || [];
       const byGrade = new Map();
       for (const u of unassigned) {
         const grade = gradeForAgeCode(u.ageCode);

@@ -20,7 +20,10 @@ import { formatDateTimeVN } from "../../lib/formatVi.js";
 // Phân trang PHÍA SERVER theo mẫu trang /dashboard/permissions: trang
 // gọi listMine kèm ?from=&to= + search/status (server đã hỗ trợ sẵn) và
 // hiện cụm RangePagination dùng chung qua prop serverPager của
-// ManagementTable — tìm kiếm/lọc chạy trên toàn bộ bài của giáo viên.
+// ManagementTable — tìm kiếm/lọc chạy trên toàn phạm vi vai trò: admin
+// thấy mọi bài học (khớp tổng ở Tổng quan/metrics), giáo viên chỉ bài
+// của mình; subtitle hiện tổng/xuất bản/nháp của đúng phạm vi đó
+// (pagination.lessonCounts, không đổi theo bộ lọc).
 
 const PER_PAGE = 10;
 
@@ -49,6 +52,9 @@ function StatusBadge({ status }) {
 export default function StudioLessons({ showToast }) {
   const [lessons, setLessons] = useState(null);
   const [total, setTotal] = useState(0);
+  // Đếm trên TOÀN phạm vi vai trò (admin: toàn hệ thống — khớp Tổng quan;
+  // giáo viên: bài của mình), không theo tìm kiếm/lọc trạng thái.
+  const [counts, setCounts] = useState(null);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
@@ -120,6 +126,7 @@ export default function StudioLessons({ showToast }) {
       });
       setLessons(res?.data || []);
       setTotal(res?.pagination?.total ?? (res?.data || []).length);
+      if (res?.pagination?.lessonCounts) setCounts(res.pagination.lessonCounts);
       setError("");
     } catch (e) {
       setError(e?.message || "Không tải được danh sách bài học");
@@ -209,7 +216,9 @@ export default function StudioLessons({ showToast }) {
 
   return (
     <div>
-      <ManagementHeader title="Tạo bài học" subtitle="Soạn bài học tương tác: trang, câu hỏi và game — xuất bản cho học sinh học ngay trong EduPlay">
+      <ManagementHeader title="Tạo bài học" subtitle={counts
+        ? `${counts.scope === "all" ? "Toàn hệ thống" : "Bài của tôi"}: tổng ${counts.total} bài học · ${counts.published} đã xuất bản · ${counts.draft} nháp`
+        : "Soạn bài học tương tác: trang, câu hỏi và game — xuất bản cho học sinh học ngay trong EduPlay"}>
         <Button variant="primary" className="studio-lessons__primary-button" onClick={() => navigate("/dashboard/ai-lesson-creator/generate")}>
           <Sparkles className="studio-lessons__sparkles" /> Tạo bài học với AI
         </Button>

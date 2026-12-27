@@ -28,6 +28,7 @@ export const ADMIN_PAGE_IMPORTERS = {
   'admin-library': () => import('./GameLibraryManagement.jsx'),
   'admin-coins': () => import('./CoinManagement.jsx'),
   'admin-daily-tasks': () => import('./DailyTaskManagement.jsx'),
+  'admin-spin-wheel': () => import('./SpinWheelAdmin.jsx'),
   'admin-chat': () => import('./TeacherChat.jsx'),
   'admin-communication': () => import('./CommunicationCenterPage.jsx'),
   'admin-profile': () => import('./TeacherProfile.jsx'),

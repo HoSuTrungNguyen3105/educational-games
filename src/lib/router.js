@@ -81,6 +81,7 @@ const ROUTES = [
   { name: "admin-results",   pattern: "/dashboard/results/:gameId" },
   { name: "admin-coins",     pattern: "/dashboard/coins" },
   { name: "admin-daily-tasks", pattern: "/dashboard/daily-tasks" },
+  { name: "admin-spin-wheel", pattern: "/dashboard/spin-wheel" },
   { name: "admin-classes", pattern: "/dashboard/classes" },
   // Công cụ lớp học (gọi tên, điểm thi đua tại lớp…): dữ liệu roster lưu
   // localStorage máy giáo viên, không qua API.

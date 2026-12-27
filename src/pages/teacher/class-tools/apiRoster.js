@@ -43,6 +43,7 @@ export function normalizeApiStudent(apiClassId, raw) {
   if (!apiStudentId || !name) return null;
   return {
     id: apiLocalStudentId(apiClassId, apiStudentId),
+    studentId: apiStudentId,
     name,
     gender: normalizeGender(raw?.gender),
   };
@@ -70,10 +71,13 @@ export function buildApiClassEntry(apiClass, apiStudents, existing = null) {
   const localId = apiLocalClassId(apiClassId);
   const name = String(apiClass?.name ?? "").trim() || "Lớp (chưa đặt tên)";
 
-  const prevById = new Map(
-    (existing?.students ?? [])
-      .filter((s) => s && !MOCK_STUDENT_ID.test(String(s.id ?? "")))
-      .map((s) => [s.id, s]),
+  const prevStudents = (existing?.students ?? [])
+    .filter((s) => s && !MOCK_STUDENT_ID.test(String(s.id ?? "")));
+  const prevById = new Map(prevStudents.map((s) => [s.id, s]));
+  // Dữ liệu phụ trợ local khớp theo studentId hệ thống (bản cũ chưa có
+  // studentId thì khớp qua id local đã mã hoá studentId như trước).
+  const prevByStudentId = new Map(
+    prevStudents.filter((s) => s.studentId).map((s) => [String(s.studentId), s]),
   );
 
   const seen = new Set();
@@ -81,7 +85,7 @@ export function buildApiClassEntry(apiClass, apiStudents, existing = null) {
     .map((raw) => normalizeApiStudent(apiClassId, raw))
     .filter((s) => s && !seen.has(s.id) && seen.add(s.id))
     .map((s) => {
-      const prev = prevById.get(s.id);
+      const prev = prevByStudentId.get(s.studentId) || prevById.get(s.id);
       return {
         ...s,
         gender: s.gender ?? prev?.gender ?? null,
@@ -94,7 +98,7 @@ export function buildApiClassEntry(apiClass, apiStudents, existing = null) {
   // Ánh xạ id cũ → id mới cho học sinh còn trong lớp (id ổn định nên
   // thực chất là identity, nhưng vẫn qua map để lọc học sinh đã rời
   // lớp / học sinh mẫu khỏi nhóm và sơ đồ).
-  const idMap = new Map(students.filter((s) => prevById.has(s.id)).map((s) => [s.id, s.id]));
+  const idMap = new Map(students.filter((s) => prevById.has(s.id) || prevByStudentId.has(s.studentId)).map((s) => [s.id, s.id]));
 
   const entry = {
     ...(existing && existing.id === localId ? existing : {}),

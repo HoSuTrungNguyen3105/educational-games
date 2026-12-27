@@ -479,15 +479,37 @@ function searchFilter(search) {
   return { title: rx };
 }
 
-export async function listMyLessons(ownerId, { search, status, page = 1, perPage = 20 } = {}) {
+/**
+ * Danh sách bài học phía Studio theo PHẠM VI vai trò: admin thấy TOÀN BỘ
+ * bài học (khớp số tổng ở metrics/Tổng quan vốn đếm mọi bài), giáo viên
+ * chỉ bài của mình. `actor` là { id, role } (chuỗi id cũ vẫn nhận, coi
+ * như giáo viên). Trả kèm `counts` { total, published, draft, scope }
+ * đếm trên TOÀN phạm vi (không theo search/status đang lọc) để giao diện
+ * ghi rõ tổng/xuất bản/nháp; `total` vẫn là tổng SAU lọc cho phân trang.
+ * draft = total − published, cùng công thức metricsService.
+ */
+export async function listMyLessons(actor, { search, status, page = 1, perPage = 20 } = {}) {
   const coll = getCollection(LESSONS_COLLECTION);
-  const filter = { ownerId };
+  const ownerId = typeof actor === "string" ? actor : actor?.id;
+  const scope = actor?.role === "admin" ? "all" : "own";
+  const scopeFilter = scope === "all" ? {} : { ownerId };
+  const [countTotal, countPublished] = await Promise.all([
+    coll.countDocuments(scopeFilter),
+    coll.countDocuments({ ...scopeFilter, status: "published" }),
+  ]);
+  const counts = {
+    total: countTotal,
+    published: countPublished,
+    draft: Math.max(0, countTotal - countPublished),
+    scope,
+  };
+  const filter = { ...scopeFilter };
   if (status === "draft" || status === "published") filter.status = status;
   const p = Math.max(1, Number(page) || 1);
   const pp = Math.min(100, Math.max(1, Number(perPage) || 20));
   const s = String(search || "").trim();
   if (s) {
-    // Có từ khoá: lọc GẬP DẤU trong bộ nhớ trên bài của chính chủ sở hữu
+    // Có từ khoá: lọc GẬP DẤU trong bộ nhớ trên bài trong phạm vi vai trò
     // (theo tiêu đề + môn học) — giữ đúng ngữ nghĩa ô tìm kiếm của trang
     // /dashboard/ai-lesson-creator vốn lọc bằng matchesQuery phía client
     // trước khi trang chuyển phân trang xuống server. Regex cũ
@@ -498,6 +520,7 @@ export async function listMyLessons(ownerId, { search, status, page = 1, perPage
     return {
       items: matched.slice((p - 1) * pp, p * pp).map(serializeMeta),
       total: matched.length,
+      counts,
     };
   }
   const total = await coll.countDocuments(filter);
@@ -506,7 +529,7 @@ export async function listMyLessons(ownerId, { search, status, page = 1, perPage
     .skip((p - 1) * pp)
     .limit(pp)
     .toArray();
-  return { items: docs.map(serializeMeta), total };
+  return { items: docs.map(serializeMeta), total, counts };
 }
 
 /** Bản đầy đủ cho chủ sở hữu/admin — GỒM correctAnswer (chỉ vai này được thấy). */

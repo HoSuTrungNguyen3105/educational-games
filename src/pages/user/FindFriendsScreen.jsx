@@ -65,11 +65,16 @@ function PersonRow({ user, subtitle, relation, variant, busy, onChat, onAdd, onA
   // Chấm xanh hiện diện thật (presence store) — hàng không bao giờ là
   // chính mình nên không cần tự loại trừ ở đây.
   const online = useIsOnline(user?.id);
+  // Tài khoản đã bị xóa (placeholder `deleted` từ DTO hội thoại) hoặc bản
+  // ghi thiếu user: chỉ hiện hàng thông tin, KHÔNG nút Kết bạn/Chat (và
+  // mọi thao tác quan hệ khác) — server cũng chặn mời/chat với người này.
+  const unavailable = !user || user.id == null || user.deleted;
+  const displayName = user?.name || "Người dùng đã bị xóa";
   return (
     <div className="person-row flex items-center gap-3 p-3 bg-white rounded-2xl border border-[#E7D9BE]">
       <div className="relative shrink-0">
-        <Avatar name={user.name} />
-        {online && (
+        <Avatar name={displayName} />
+        {online && !unavailable && (
           <span
             className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-green-500 border-2 border-white"
             title="Đang online"
@@ -78,11 +83,19 @@ function PersonRow({ user, subtitle, relation, variant, busy, onChat, onAdd, onA
         )}
       </div>
       <div className="flex-1 min-w-0">
-        <p className="font-semibold text-sm text-[#20283A] truncate">{user.name}</p>
-        <p className="text-xs text-[#8A7C63] truncate">{subtitle || `@${user.username}`}</p>
+        <p className="font-semibold text-sm text-[#20283A] truncate">{displayName}</p>
+        <p className="text-xs text-[#8A7C63] truncate">
+          {unavailable ? "Tài khoản đã bị xóa" : subtitle || (user.username ? `@${user.username}` : "")}
+        </p>
       </div>
 
-      {variant === "incoming" && (
+      {unavailable && (
+        <div className="person-actions">
+          <span className={btnMuted}>Đã bị xóa</span>
+        </div>
+      )}
+
+      {!unavailable && variant === "incoming" && (
         <div className="person-actions">
           <button onClick={() => onAccept(user)} disabled={busy} className={btnTeal}>
             <UserCheck className="w-3.5 h-3.5" /> Chấp nhận
@@ -93,7 +106,7 @@ function PersonRow({ user, subtitle, relation, variant, busy, onChat, onAdd, onA
         </div>
       )}
 
-      {variant === "outgoing" && (
+      {!unavailable && variant === "outgoing" && (
         <div className="person-actions">
           <button onClick={() => onCancel(user)} disabled={busy} className={btnGhost}>
             <Clock className="w-3.5 h-3.5" /> Hủy lời mời
@@ -101,7 +114,7 @@ function PersonRow({ user, subtitle, relation, variant, busy, onChat, onAdd, onA
         </div>
       )}
 
-      {variant === "held" && (
+      {!unavailable && variant === "held" && (
         <div className="person-actions">
           <span className={btnMuted}><Shield className="w-3.5 h-3.5" /> Chờ phụ huynh duyệt</span>
           <button onClick={() => onCancel(user)} disabled={busy} className={btnGhost}>
@@ -110,7 +123,7 @@ function PersonRow({ user, subtitle, relation, variant, busy, onChat, onAdd, onA
         </div>
       )}
 
-      {variant === "friend" && (
+      {!unavailable && variant === "friend" && (
         <div className="person-actions">
           <button onClick={() => onChat(user)} className={btnTeal}>
             <MessageCircle className="w-3.5 h-3.5" /> Chat
@@ -121,7 +134,7 @@ function PersonRow({ user, subtitle, relation, variant, busy, onChat, onAdd, onA
         </div>
       )}
 
-      {!variant && (
+      {!unavailable && !variant && (
         <div className="person-actions">
           {relation === "friends" && (
             <span className={btnMuted}><UserCheck className="w-3.5 h-3.5" /> Bạn bè</span>
@@ -324,12 +337,19 @@ export default function FindFriendsScreen({ userAuth }) {
   }
 
   if (chatTarget) {
+    // Chat từ Bạn bè chiếm TOÀN BỘ bề ngang + chiều cao màn hình (route
+    // find-friends không có fullHeight như route chat, danh sách lại bị
+    // bóp max-w-lg): khung h-[100dvh] + overflow-hidden để danh sách tin
+    // cuộn bên trong, ô nhập neo đáy và nút quay lại luôn thấy — trang
+    // ngoài không cuộn theo tin nhắn.
     return (
-      <DMChatScreen
-        targetUser={chatTarget}
-        userAuth={userAuth}
-        onBack={() => { setChatTarget(null); setReloadKey((k) => k + 1); }}
-      />
+      <div className="flex h-[100dvh] max-h-[100dvh] w-full min-h-0 flex-col overflow-hidden">
+        <DMChatScreen
+          targetUser={chatTarget}
+          userAuth={userAuth}
+          onBack={() => { setChatTarget(null); setReloadKey((k) => k + 1); }}
+        />
+      </div>
     );
   }
 
