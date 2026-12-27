@@ -159,7 +159,7 @@ function buildSavePayload(draft, bindings) {
     subjectId: payload.subjectId || null,
     grade: payload.grade,
     description: payload.description || "",
-    objectives: payload.objectives || "",
+    objectives: Array.isArray(payload.objectives)?payload.objectives:String(payload.objectives||"").split("\n").filter(Boolean), schemaVersion:2, assets:payload.assets||[],
     coverImage: payload.coverImage || "",
     pages: payload.pages,
   };
@@ -535,8 +535,8 @@ export default function AiLessonGenerator({ showToast }) {
                 onChange={(e) => setMetaField("description", e.target.value)} maxLength={2000} />
 
               <span className="studio-field-label">Mục tiêu học tập (mỗi mục tiêu một dòng)</span>
-              <Input type="textarea" variant="plain" eventChange className="studio-field" rows={3} value={draft.objectives || ""}
-                onChange={(e) => setMetaField("objectives", e.target.value)} />
+              <Input type="textarea" variant="plain" eventChange className="studio-field" rows={3} value={(draft.objectives||[]).join("\n")}
+                onChange={(e) => setMetaField("objectives", e.target.value.split("\n").map(x=>x.trim()).filter(Boolean))} />
 
               {bindings.sections.map((s, i) => {
                 const headingEl = s.headingElId ? findElement(draft, s.headingElId) : null;

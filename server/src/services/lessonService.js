@@ -24,6 +24,7 @@ export const LESSON_PROGRESS_COLLECTION = "lessonProgress";
 
 import { uid } from "../utils/id.js";
 import { matchesFolded } from "../utils/textFold.js";
+import { migrateFreeToFlow, normalizeLessonAssets, normalizeLessonBackground, normalizeObjectives as normalizeObjectivesV2, sanitizeRichHtml, LESSON_TEMPLATES, LESSON_LAYOUT_MODES } from "../lib/lessonV2.js";
 
 // ── Hệ toạ độ canvas + giới hạn ─────────────────────────────────────────
 // Canvas logic CỐ ĐỊNH 1280×720 (tỉ lệ 16:9). Client Studio (đợt 2) vẽ
@@ -38,7 +39,7 @@ export const MAX_ELEMENTS_PER_PAGE = 100;    // tối đa 100 phần tử / tran
 export const MAX_PAGES_JSON_BYTES = 2 * 1024 * 1024;
 export const MAX_OPTIONS_PER_QUESTION = 10;
 
-export const ELEMENT_TYPES = ["title", "text", "note", "image", "question", "game", "decor", "simulation"];
+export const ELEMENT_TYPES = ["title", "text", "note", "media", "icon", "question", "game", "simulation", "rich_html", "image", "decor"];
 export const QUESTION_TYPES = ["single", "fill"];
 const TEXT_ALIGNS = ["left", "center", "right"];
 const GRADES = [1, 2, 3, 4, 5];
@@ -61,10 +62,7 @@ function normText(v, max) {
   return String(v ?? "").slice(0, max);
 }
 
-function normObjectives(v) {
-  if (Array.isArray(v)) return v.map((s) => String(s ?? "")).join("\n").slice(0, 2000);
-  return normText(v, 2000);
-}
+function normObjectives(v) { return normalizeObjectivesV2(v); }
 
 // ── Chuẩn hoá + validate cấu trúc (dùng cho CẢ tạo mới lẫn cập nhật) ────
 // Nguyên tắc: draft được phép THIẾU nội dung (chưa có đáp án, chưa chọn
@@ -86,7 +84,7 @@ function normalizeProps(type, rawProps, elLabel) {
   const props = rawProps && typeof rawProps === "object" && !Array.isArray(rawProps) ? rawProps : {};
 
   if (type === "title" || type === "text" || type === "note") {
-    const out = { text: normText(props.text, 5000) };
+    const out = { variant: normText(props.variant || "default",40), text: normText(props.text, 5000) };
     if (props.fontSize !== undefined && props.fontSize !== null) {
       const fs = Number(props.fontSize);
       if (!Number.isFinite(fs) || fs < 8 || fs > 120) {
@@ -101,6 +99,14 @@ function normalizeProps(type, rawProps, elLabel) {
     return out;
   }
 
+  const variant = normText(props.variant || "default", 40);
+  if (type === "media" || type === "image") {
+    return { variant, assetId: normText(props.assetId,100), imageUrl: normText(props.imageUrl || props.url, 300000), alt: normText(props.alt,300) };
+  }
+  if (type === "icon" || type === "decor") {
+    return { variant, assetId: normText(props.assetId,100), iconName: normText(props.iconName || "icon-star",100), alt: normText(props.alt,300) };
+  }
+  if (type === "rich_html") return { variant, html: sanitizeRichHtml(props.html || props.text || "") };
   if (type === "image") {
     // imageUrl lấy từ Thư viện ảnh hiện có (images API) — chỉ lưu link.
     return {
@@ -123,7 +129,7 @@ function normalizeProps(type, rawProps, elLabel) {
     if (!QUESTION_TYPES.includes(qtype)) {
       throw fail(400, `${elLabel}: qtype chỉ nhận "single" hoặc "fill" (nhận "${qtype}")`);
     }
-    const out = { prompt: normText(props.prompt, 2000), qtype };
+    const out = { variant: normText(props.variant || "default",40), prompt: normText(props.prompt, 2000), qtype };
     if (qtype === "single") {
       const rawOptions = Array.isArray(props.options) ? props.options : [];
       if (rawOptions.length > MAX_OPTIONS_PER_QUESTION) {
@@ -164,7 +170,7 @@ function normalizeProps(type, rawProps, elLabel) {
     if (!title) {
       throw fail(400, `${elLabel}: mô phỏng phải có tiêu đề (tối đa 120 ký tự)`);
     }
-    const out = { title };
+    const out = { variant: normText(props.variant || "default",40), title };
     const intro = normText(props.intro, 300).trim();
     if (intro) out.intro = intro;
     if (!Array.isArray(props.steps)) {
@@ -184,7 +190,7 @@ function normalizeProps(type, rawProps, elLabel) {
 
   // type === "game": CHỈ giữ tham chiếu gameId (game online trong collection
   // `games`) — không chép HTML/config vào bài học. Runtime thuộc đợt 3.
-  return { gameId: normText(props.gameId, 64).trim() };
+  return { variant: normText(props.variant || "default",40), gameId: normText(props.gameId, 64).trim() };
 }
 
 /**
@@ -237,20 +243,20 @@ function normalizeElement(raw, pageLabel) {
   if (!ELEMENT_TYPES.includes(type)) {
     throw fail(400, `${elLabel}: type "${type || "(trống)"}" không hợp lệ — chỉ nhận ${ELEMENT_TYPES.join(", ")}`);
   }
-  const x = Number(raw.x), y = Number(raw.y), w = Number(raw.w), h = Number(raw.h);
-  if (![x, y, w, h].every(Number.isFinite)) {
-    throw fail(400, `${elLabel}: x, y, w, h phải là số`);
-  }
+  const layoutRaw = raw.layout && typeof raw.layout === "object" ? raw.layout : raw;
+  const x = Number(layoutRaw.x ?? 80), y = Number(layoutRaw.y ?? 80), w = Number(layoutRaw.w ?? 600), h = Number(layoutRaw.h ?? 180);
+  if (![x, y, w, h].every(Number.isFinite)) throw fail(400, `${elLabel}: layout x, y, w, h phải là số`);
   if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > CANVAS.width || y + h > CANVAS.height) {
     throw fail(400, `${elLabel}: hình học ngoài biên canvas ${CANVAS.width}×${CANVAS.height} (x=${x}, y=${y}, w=${w}, h=${h})`);
   }
-  const el = { id, type, x, y, w, h };
+  const canonicalType = type === "image" ? "media" : type === "decor" ? "icon" : type;
+  const el = { id, type: canonicalType, order: Number.isFinite(Number(raw.order)) ? Number(raw.order) : 0, span: raw.span === "half" ? "half" : "full", layout: {x,y,w,h}, x, y, w, h };
   if (raw.z !== undefined && raw.z !== null) {
     const z = Number(raw.z);
     if (!Number.isInteger(z) || z < 0) throw fail(400, `${elLabel}: z phải là số nguyên ≥ 0`);
     el.z = z;
   }
-  el.props = normalizeProps(type, raw.props, elLabel);
+  el.props = normalizeProps(canonicalType, raw.props, elLabel);
   return el;
 }
 
@@ -261,14 +267,7 @@ function normalizeElement(raw, pageLabel) {
  * chặn cả lần lưu, để một giá trị nền lỗi không bao giờ làm hỏng
  * autosave của toàn bài. Không gửi nền → trang không có khoá background.
  */
-function normalizeBackground(raw) {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
-  const type = String(raw.type || "");
-  const value = normText(raw.value, 2048);
-  if (type === "color" && /^#[0-9a-fA-F]{6}$/.test(value)) return { type, value };
-  if (type === "image" && value) return { type, value };
-  return undefined;
-}
+function normalizeBackground(raw) { return normalizeLessonBackground(raw); }
 
 function normalizePages(rawPages) {
   if (rawPages === undefined || rawPages === null) return [];
@@ -290,7 +289,7 @@ function normalizePages(rawPages) {
     if (rawElements.length > MAX_ELEMENTS_PER_PAGE) {
       throw fail(400, `Trang ${pi + 1} (${id}): tối đa ${MAX_ELEMENTS_PER_PAGE} phần tử mỗi trang (nhận ${rawElements.length})`);
     }
-    const elements = rawElements.map((el) => normalizeElement(el, `Trang ${pi + 1} (${id})`));
+    const elements = rawElements.map((el, ei) => ({...normalizeElement(el, `Trang ${pi + 1} (${id})`), order: Number.isFinite(Number(el.order)) ? Number(el.order) : ei})).sort((a,b)=>a.order-b.order).map((el,ei)=>({...el,order:ei}));
     for (const el of elements) {
       if (elementIds.has(el.id)) {
         throw fail(400, `Trùng id phần tử "${el.id}" trong cùng bài học`);
@@ -298,8 +297,9 @@ function normalizePages(rawPages) {
       elementIds.add(el.id);
     }
     const background = normalizeBackground(rawPage.background);
-    return { id, title: normText(rawPage.title, 200), ...(background ? { background } : {}), elements };
+    return { id, order: Number.isFinite(Number(rawPage.order)) ? Number(rawPage.order) : pi, title: normText(rawPage.title, 200), template: LESSON_TEMPLATES.includes(rawPage.template) ? rawPage.template : "split_visual", layoutMode: LESSON_LAYOUT_MODES.includes(rawPage.layoutMode) ? rawPage.layoutMode : "flow", background, narration: normText(rawPage.narration,4000), elements };
   });
+  pages.sort((a,b)=>a.order-b.order).forEach((p,i)=>{p.order=i;});
   const bytes = Buffer.byteLength(JSON.stringify(pages), "utf8");
   if (bytes > MAX_PAGES_JSON_BYTES) {
     throw fail(400, `Nội dung bài học quá lớn (${Math.round(bytes / 1024)}KB > ${MAX_PAGES_JSON_BYTES / 1024 / 1024}MB)`);
@@ -317,6 +317,8 @@ function normalizeMeta(data = {}) {
     // Ảnh bìa: chỉ lưu URL (từ Thư viện ảnh hiện có hoặc dán link) — đợt
     // nâng cấp AI Studio; bài cũ không có trường này thì coi như "".
     coverImage: normText(data.coverImage, 2048).trim(),
+    schemaVersion: 2,
+    assets: normalizeLessonAssets(data.assets),
   };
 }
 // ── Môn học của bài: CHỈ giữ subjectId (Nguyên chốt 08/12) ───────────
@@ -381,7 +383,7 @@ function serialize(doc) {
   // `subject` (tên môn dạng chữ) đã bỏ hẳn khỏi API: bản ghi cũ trong DB
   // còn field này thì cũng không trả ra nữa — chỉ còn subjectId.
   const { _id, subject, ...rest } = doc;
-  return rest;
+  return migrateFreeToFlow(rest);
 }
 
 /** DTO danh sách (giáo viên + học sinh): metadata tối thiểu, không kèm pages. */
@@ -393,7 +395,9 @@ function serializeMeta(doc) {
     subjectId: doc.subjectId ?? null,
     grade: doc.grade ?? null,
     description: doc.description || "",
-    objectives: doc.objectives || "",
+    schemaVersion: 2,
+    objectives: normalizeObjectivesV2(doc.objectives),
+    assets: normalizeLessonAssets(doc.assets),
     coverImage: doc.coverImage || "",
     ownerId: doc.ownerId,
     status: doc.status,
@@ -507,7 +511,7 @@ export async function updateLesson(id, actor, data = {}) {
   const current = await loadOwnedLesson(id, actor);
   const set = { updatedAt: new Date().toISOString() };
   if (data.title !== undefined || data.subject !== undefined || data.subjectId !== undefined || data.grade !== undefined
-    || data.description !== undefined || data.objectives !== undefined || data.coverImage !== undefined) {
+    || data.description !== undefined || data.objectives !== undefined || data.coverImage !== undefined || data.assets !== undefined || data.schemaVersion !== undefined) {
     const merged = { ...current, ...data };
     const meta = normalizeMeta(merged);
     meta.subjectId = await resolveSubjectIdAsync(merged);
@@ -538,6 +542,8 @@ export async function collectPublishErrors(doc) {
   if (!String(doc.title || "").trim()) {
     errors.push({ field: "title", message: "Bài học chưa có tiêu đề" });
   }
+  if (!doc.subjectId) errors.push({ field: "subjectId", message: "Bài học chưa chọn môn học" });
+  if (!GRADES.includes(Number(doc.grade))) errors.push({ field: "grade", message: "Bài học chưa chọn lớp 1–5" });
   const pages = Array.isArray(doc.pages) ? doc.pages : [];
   if (pages.length === 0) {
     errors.push({ field: "pages", message: "Bài học chưa có trang nào" });
@@ -548,6 +554,9 @@ export async function collectPublishErrors(doc) {
       const at = { pageId: page.id, pageIndex: pi, elementId: el.id, elementIndex: ei };
       if (el.type === "question") {
         const q = el.props || {};
+        if (!Number.isFinite(Number(q.points)) || Number(q.points) <= 0) {
+          errors.push({ ...at, field: "points", message: "Câu hỏi phải có points lớn hơn 0" });
+        }
         if (!String(q.prompt || "").trim()) {
           errors.push({ ...at, field: "prompt", message: "Câu hỏi chưa có nội dung" });
         }

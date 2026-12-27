@@ -1754,7 +1754,9 @@ async function directGenerateLesson(body) {
       description: normalized.estimatedTime ? `Thời lượng dự kiến: ${normalized.estimatedTime}` : "",
       // objectives của schema thật là MỘT chuỗi — nối mỗi mục tiêu một dòng
       // (đúng cách normObjectives phía lessonService chuẩn hoá khi lưu).
-      objectives: normalized.objectives.join("\n"),
+      objectives: normalized.objectives,
+      schemaVersion: 2,
+      assets: [],
       coverImage: "",
       status: "draft",
       pages,

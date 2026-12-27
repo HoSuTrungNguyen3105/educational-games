@@ -11,7 +11,8 @@ import StudioAiPanel from "./StudioAiPanel.jsx";
 import { ConfirmModal, Button, Input } from "../../../components/ui";
 import { useConfirm } from "../../../hooks/useConfirm.js";
 import { PAGE_BACKGROUNDS } from "../../../components/studio/pageBackgrounds.jsx";
-import { DECOR_EMOJIS, PAGE_TEMPLATES } from "./pageTemplates.js";
+import { PAGE_TEMPLATES } from "./pageTemplates.js";
+import { CUSTOM_LESSON_ICONS, sanitizeSvgMarkup } from "../../../lib/lessonV2.js";
 
 // EditorLibrary — thanh công cụ dọc + thư viện theo tab bên trái editor
 // (§5.2/§5.3 đặc tả). CHỈ có các tab có chức năng thật: Trang, Nội dung,
@@ -45,7 +46,7 @@ const PAGE_BG_PRESETS = ["#FFFFFF", "#FFF7E0", "#FDECEC", "#E8F5E9", "#E3F2FD", 
 
 export default function EditorLibrary({ ed, games, gamesLoading, gamesError, onAddImage, onPickImageUrl, onPickBackground, showToast }) {
   const [tab, setTab] = useState("content");
-  const [gameQuery, setGameQuery] = useState("");
+  const [gameQuery, setGameQuery] = useState(""); const [svgText,setSvgText]=useState("");
   const { askConfirm, confirmProps } = useConfirm();
 
   const filteredGames = useMemo(
@@ -206,21 +207,8 @@ export default function EditorLibrary({ ed, games, gamesLoading, gamesError, onA
         )}
 
         {tab === "decor" && (
-          <div>
-            <span className="studio-field-label">Bấm để thêm hình trang trí</span>
-            <div className="studio-editor-library__grid--2">
-              {DECOR_EMOJIS.map((d) => (
-                <Button key={d.emoji} type="button" title={d.label}
-                  onClick={() => ed.addElement("decor", { emoji: d.emoji })}
-                  className="studio-editor-library__button--7 admin-bg-surface">
-                  {d.emoji}
-                </Button>
-              ))}
-            </div>
-            <p className="studio-editor-library__text--8 admin-muted-text">
-              Hình trang trí đứng riêng trên trang: kéo để đổi chỗ, kéo góc để phóng to.
-              Đổi emoji khác ở panel thuộc tính bên phải.
-            </p>
+          <div><span className="studio-field-label">Icon tự tạo — bấm để thêm</span>
+            <div className="lesson-asset-grid">{CUSTOM_LESSON_ICONS.map(a=><Button key={a.id} type="button" title={a.alt} className="lesson-asset-tile" onClick={()=>{ed.addAsset(a);ed.addElement("icon",{assetId:a.id,iconName:a.id,alt:a.alt});}}><span dangerouslySetInnerHTML={{__html:a.svgMarkup}} /><small>{a.alt}</small></Button>)}</div>
           </div>
         )}
 
@@ -230,6 +218,9 @@ export default function EditorLibrary({ ed, games, gamesLoading, gamesError, onA
             <AddTile icon={Type} title="Đoạn văn" desc="Nội dung kiến thức" onClick={() => ed.addElement("text")} />
             <AddTile icon={StickyNote} title="Ghi chú" desc="Khung ghi chú nổi bật" onClick={() => ed.addElement("note")} />
             <AddTile icon={ImageIcon} title="Hình ảnh" desc="Chọn từ thư viện ảnh" onClick={onAddImage} />
+            <AddTile icon={Sticker} title="Icon tự tạo" desc="SVG riêng của bài học" onClick={()=>{const a=CUSTOM_LESSON_ICONS[0];ed.addAsset(a);ed.addElement("icon",{assetId:a.id,iconName:a.id,alt:a.alt});}} />
+            <AddTile icon={Sparkles} title="Mô phỏng" desc="Các bước tương tác" onClick={()=>ed.addElement("simulation")} />
+            <AddTile icon={Type} title="HTML nhỏ" desc="Đoạn rich_html đã sanitize" onClick={()=>ed.addElement("rich_html")} />
           </div>
         )}
 
@@ -301,7 +292,25 @@ export default function EditorLibrary({ ed, games, gamesLoading, gamesError, onA
         )}
 
         {tab === "images" && (
-          <ImageLibraryGrid onPick={onPickImageUrl} />
+          <div className="lesson-asset-manager">
+            <span className="studio-field-label">Asset riêng của bài học ({ed.doc.assets?.length||0})</span>
+            <div className="lesson-asset-grid">
+              {(ed.doc.assets||[]).map(a=><div key={a.id} className="lesson-asset-tile">
+                {a.kind==="svg_icon" ? <span dangerouslySetInnerHTML={{__html:a.svgMarkup}} /> : <img src={a.url} alt={a.alt||""} />}
+                <small>{a.alt||a.id}</small>
+                <Button type="button" onClick={()=>a.kind==="svg_icon"?ed.addElement("icon",{assetId:a.id,iconName:a.id,alt:a.alt}):ed.addElement("media",{assetId:a.id,imageUrl:a.url,alt:a.alt})}>Thêm vào trang</Button>
+                <Button type="button" onClick={()=>ed.removeAsset(a.id)}>Xoá asset</Button>
+              </div>)}
+            </div>
+            <label className="studio-field-label">Upload ảnh vào bài học
+              <Input variant="plain" eventChange type="file" accept="image/*" className="studio-field" onChange={(e)=>{const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{const id=`asset-${Date.now()}`;ed.addAsset({id,kind:"image",url:String(r.result),alt:f.name});};r.readAsDataURL(f);}} />
+            </label>
+            <span className="studio-field-label">Thêm SVG/icon tự tạo</span>
+            <Input type="textarea" variant="plain" eventChange className="studio-field" rows={5} value={svgText} onChange={e=>setSvgText(e.target.value)} placeholder="<svg ...>...</svg>" />
+            <Button type="button" className="studio-add-tile" onClick={()=>{const markup=sanitizeSvgMarkup(svgText);if(!markup){showToast?.("SVG không hợp lệ","error");return;}const id=`icon-${Date.now()}`;ed.addAsset({id,kind:"svg_icon",svgMarkup:markup,alt:"Icon tự tạo"});setSvgText("");}}>Lưu SVG vào bài học</Button>
+            <span className="studio-field-label">Thư viện ảnh hệ thống</span>
+            <ImageLibraryGrid onPick={onPickImageUrl} />
+          </div>
         )}
 
         {tab === "ai" && (

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Flag, FlaskConical, Gamepad2, ImageOff, CircleHelp, MousePointerClick, PenLine, RotateCcw } from "lucide-react";
 import { thumbnailForGame } from "../../lib/gameThumbnail.js";
+import { CUSTOM_LESSON_ICONS, sanitizeRichHtml, sanitizeSvgMarkup } from "../../lib/lessonV2.js";
 
 // LessonElementView — render MỘT phần tử bài học theo đúng dữ liệu JSON
 // (hệ toạ độ canvas 1280×720, kích thước là px logic — stage cha tự scale).
@@ -29,7 +30,7 @@ const baseTextStyle = (el, fallbackSize, fallbackColor) => ({
   overflow: "hidden",
   lineHeight: 1.25,
   width: "100%",
-  height: "100%",
+  minHeight: "100%",
 });
 
 export function QuestionBadge({ qtype }) {
@@ -151,8 +152,8 @@ function SimulationView({ el }) {
   const visual = p.visual && typeof p.visual === "object" ? p.visual : null;
 
   return (
-    <div className="w-full h-full flex flex-col rounded-2xl overflow-hidden"
-      style={{ background: "#FFFFFF", border: "2px solid #E3D9C6", boxShadow: "0 4px 14px rgba(29,46,74,0.08)" }}>
+    <div className="lesson-simulation"
+      style={{ minHeight: 420, background: "#FFFFFF", border: "2px solid #E3D9C6", boxShadow: "0 4px 14px rgba(29,46,74,0.08)", borderRadius:16, display:"flex", flexDirection:"column", overflow:"visible" }}>
       <div className="flex items-center gap-2.5 px-4 pt-3.5">
         <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-bold text-white"
           style={{ background: "linear-gradient(90deg,#0E7490,#1B998B)" }}>
@@ -167,7 +168,7 @@ function SimulationView({ el }) {
         <div className="px-4 pt-1" style={{ fontSize: 19, color: "#52606D", lineHeight: 1.35 }}>{p.intro}</div>
       ) : null}
 
-      <div className="flex-1 grid place-items-center px-4 py-3 min-h-0 overflow-hidden">
+      <div className="grid place-items-center px-4 py-3" style={{minHeight:190}}>
         {visual?.kind === "fraction" && <FractionVisual visual={visual} t={t} />}
         {visual?.kind === "groups" && <GroupsVisual visual={visual} t={t} />}
         {visual?.kind === "numberline" && <NumberlineVisual visual={visual} t={t} />}
@@ -219,7 +220,7 @@ function SimulationView({ el }) {
   );
 }
 
-export default function LessonElementView({ el, game = null, showAnswer = false }) {
+export default function LessonElementView({ el, game = null, showAnswer = false, assets = [] }) {
   const p = el.props || {};
 
   if (el.type === "title") {
@@ -263,8 +264,8 @@ export default function LessonElementView({ el, game = null, showAnswer = false 
     );
   }
 
-  if (el.type === "image") {
-    if (!p.imageUrl) {
+  if (el.type === "media" || el.type === "image") {
+    const asset = assets.find((a)=>a.id===p.assetId); const src = p.imageUrl || asset?.url || ""; if (!src) {
       return (
         <div className="w-full h-full flex flex-col items-center justify-center gap-2 rounded-xl text-[#8A7C63]"
           style={{ border: "2px dashed #C9BBA0", background: "#FFFBF2" }}>
@@ -274,8 +275,8 @@ export default function LessonElementView({ el, game = null, showAnswer = false 
       );
     }
     return (
-      <img src={p.imageUrl} alt={p.alt || ""} draggable={false}
-        className="w-full h-full rounded-lg" style={{ objectFit: "cover" }} />
+      <img src={src} alt={p.alt || asset?.alt || ""} draggable={false}
+        className="w-full h-full rounded-lg" style={{ objectFit: "contain", minHeight:180, background:"#FFFDF7" }} />
     );
   }
 
@@ -332,24 +333,13 @@ export default function LessonElementView({ el, game = null, showAnswer = false 
     );
   }
 
-  if (el.type === "decor") {
-    // Phần tử trang trí: emoji lớn vừa khung (xe buýt, thước, máy bay giấy,
-    // ngôi sao, trái tim, mặt cười, bút chì…). Chỉ là hình ảnh, không chấm điểm.
-    const glyph = (p.emoji || "⭐").trim() || "⭐";
-    return (
-      <div
-        className="w-full h-full flex items-center justify-center select-none"
-        style={{
-          fontSize: Math.max(12, Math.min(el.w, el.h) * 0.86),
-          lineHeight: 1,
-          filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.16))",
-          overflow: "hidden",
-        }}
-        aria-hidden="true"
-      >
-        {glyph}
-      </div>
-    );
+  if (el.type === "icon" || el.type === "decor") {
+    const asset = assets.find((a)=>a.id===p.assetId) || CUSTOM_LESSON_ICONS.find((a)=>a.id===(p.iconName||p.assetId)) || CUSTOM_LESSON_ICONS[0];
+    const markup = sanitizeSvgMarkup(asset?.svgMarkup || "");
+    return <div className="lesson-custom-icon" role="img" aria-label={p.alt || asset?.alt || "Biểu tượng bài học"} dangerouslySetInnerHTML={{__html:markup}} />;
+  }
+  if (el.type === "rich_html") {
+    return <div className="lesson-rich-html" dangerouslySetInnerHTML={{__html:sanitizeRichHtml(p.html || "")}} />;
   }
 
   if (el.type === "game") {

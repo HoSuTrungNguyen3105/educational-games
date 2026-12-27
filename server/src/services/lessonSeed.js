@@ -1281,7 +1281,7 @@ export function buildCoreLessonDocs({ownerId,subjectIdByName,now}){
  return CORE_LESSONS.filter(l=>subjectIdByName.get(l[1])).map(l=>({
   id:`lesson-seed-${l[0]}`,seedKey:`core-lesson-${l[0]}`,ownerId,
   title:l[4],subjectId:subjectIdByName.get(l[1]),grade:l[2],description:l[5],
-  objectives:l[6].join("\n"),coverImage:"",status:"published",pages:buildPages(l),
+  objectives:l[6],schemaVersion:2,assets:[],coverImage:"",status:"published",pages:buildPages(l),
   publishedAt:now,createdAt:now,updatedAt:now}));
 }
 export { CORE_LESSONS };
