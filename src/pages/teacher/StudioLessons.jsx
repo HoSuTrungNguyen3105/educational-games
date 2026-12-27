@@ -180,7 +180,7 @@ export default function StudioLessons({ showToast }) {
         subjectId: full.subjectId || null,
         grade: full.grade ?? null,
         description: full.description || "",
-        objectives: full.objectives || "",
+        objectives: Array.isArray(full.objectives)?full.objectives:[], schemaVersion:2, assets:full.assets||[],
         pages: full.pages || [],
       });
       showToast?.("Đã nhân bản bài học", "success");

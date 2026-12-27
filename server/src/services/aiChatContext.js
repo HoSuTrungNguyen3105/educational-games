@@ -198,7 +198,7 @@ export function lessonTextChunks(lesson) {
   const chunks = [];
   if (lesson.title) chunks.push(String(lesson.title));
   if (lesson.description) chunks.push(String(lesson.description));
-  if (lesson.objectives) chunks.push(String(lesson.objectives));
+  if (lesson.objectives) chunks.push(Array.isArray(lesson.objectives) ? lesson.objectives.join("\n") : String(lesson.objectives));
   for (const page of Array.isArray(lesson.pages) ? lesson.pages : []) {
     for (const el of Array.isArray(page?.elements) ? page.elements : []) {
       if (TEXT_ELEMENT_TYPES.has(el?.type) && typeof el?.props?.text === "string") {

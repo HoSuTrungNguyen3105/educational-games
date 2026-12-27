@@ -17,7 +17,7 @@ import { Button, Input, Select } from "../../../components/ui";
 
 const TYPE_LABELS = {
   title: "Tiêu đề", text: "Đoạn văn", note: "Ghi chú",
-  image: "Hình ảnh", question: "Câu hỏi", game: "Trò chơi", decor: "Trang trí",
+  media:"Hình ảnh", image: "Hình ảnh", icon:"Biểu tượng tự tạo", rich_html:"HTML nhỏ", question: "Câu hỏi", game: "Trò chơi", decor: "Biểu tượng",
   simulation: "Mô phỏng",
 };
 
@@ -52,7 +52,7 @@ function GeometryFields({ ed, el }) {
   const setGeo = (key) => (v, commit) => {
     if (v !== null && Number.isFinite(v)) {
       if (key === "z") ed.patchElement(el.id, { z: Math.max(0, Math.round(v)) }, true);
-      else ed.patchElement(el.id, clampGeo({ x: el.x, y: el.y, w: el.w, h: el.h, [key]: v }, el), true);
+      else ed.patchElement(el.id, clampGeo({ x: el.layout?.x??el.x, y: el.layout?.y??el.y, w: el.layout?.w??el.w, h: el.layout?.h??el.h, [key]: v }, el), true);
     }
     if (commit) ed.endTransient();
   };
@@ -60,10 +60,10 @@ function GeometryFields({ ed, el }) {
     <div>
       <span className="studio-field-label">Vị trí & kích thước (canvas 1280×720)</span>
       <div className="studio-props-panel__grid">
-        <NumField label="X" value={el.x} onValue={setGeo("x")} />
-        <NumField label="Y" value={el.y} onValue={setGeo("y")} />
-        <NumField label="Rộng" value={el.w} onValue={setGeo("w")} />
-        <NumField label="Cao" value={el.h} onValue={setGeo("h")} />
+        <NumField label="X" value={el.layout?.x??el.x} onValue={setGeo("x")} />
+        <NumField label="Y" value={el.layout?.y??el.y} onValue={setGeo("y")} />
+        <NumField label="Rộng" value={el.layout?.w??el.w} onValue={setGeo("w")} />
+        <NumField label="Cao" value={el.layout?.h??el.h} onValue={setGeo("h")} />
         <NumField label="Lớp (z)" value={el.z ?? 0} onValue={setGeo("z")} />
       </div>
     </div>
@@ -305,6 +305,25 @@ function GameFields({ ed, el, games, gameById }) {
   );
 }
 
+function IconFields({ed,el}) {
+  return <div><span className="studio-field-label">Icon tự tạo của bài học</span>
+    <div className="lesson-asset-grid">{(ed.customIcons||[]).map(a=><Button key={a.id} type="button" title={a.alt} onClick={()=>{ed.addAsset(a);ed.patchElementProps(el.id,{assetId:a.id,iconName:a.id,alt:a.alt});}} className="lesson-asset-tile"><span dangerouslySetInnerHTML={{__html:a.svgMarkup}} /><small>{a.alt}</small></Button>)}</div>
+  </div>;
+}
+function RichHtmlFields({ed,el}) {
+  return <div><span className="studio-field-label">HTML nhỏ (đã sanitize khi lưu)</span>
+    <Input type="textarea" variant="plain" eventChange className="studio-field" rows={6} value={el.props.html||""}
+      onChange={(e)=>ed.patchElementProps(el.id,{html:e.target.value},true)} onBlur={()=>ed.endTransient()} />
+  </div>;
+}
+function SimulationFields({ed,el}) {
+  const p=el.props; const set=(patch,t=false)=>ed.patchElementProps(el.id,patch,t);
+  return <div>
+    <span className="studio-field-label">Tiêu đề mô phỏng</span><Input variant="plain" eventChange className="studio-field" value={p.title||""} onChange={e=>set({title:e.target.value},true)} onBlur={()=>ed.endTransient()} />
+    <span className="studio-field-label">Giới thiệu</span><Input type="textarea" variant="plain" eventChange className="studio-field" rows={2} value={p.intro||""} onChange={e=>set({intro:e.target.value},true)} onBlur={()=>ed.endTransient()} />
+    <span className="studio-field-label">Các bước (mỗi dòng một bước)</span><Input type="textarea" variant="plain" eventChange className="studio-field" rows={5} value={(p.steps||[]).join("\n")} onChange={e=>set({steps:e.target.value.split("\n")},true)} onBlur={()=>ed.endTransient()} />
+  </div>;
+}
 function LessonMetaFields({ ed, subjects, onPickCover }) {
   const doc = ed.doc;
   const totalElements = ed.pages.reduce((n, p) => n + p.elements.length, 0);
@@ -327,6 +346,18 @@ function LessonMetaFields({ ed, subjects, onPickCover }) {
           );
         })}
       </div>
+      <span className="studio-field-label">Mẫu trang / bố cục</span>
+      <div className="studio-props-panel__grid">
+        <Select variant="plain" eventChange className="studio-field" value={ed.currentPage?.template||"split_visual"} onChange={(e)=>ed.patchPage({template:e.target.value})}>
+          <option value="hero_card">Hero card</option><option value="split_visual">Split visual</option><option value="step_lab">Step lab</option><option value="quiz_focus">Quiz focus</option>
+        </Select>
+        <Select variant="plain" eventChange className="studio-field" value={ed.currentPage?.layoutMode||"flow"} onChange={(e)=>ed.patchPage({layoutMode:e.target.value})}>
+          <option value="flow">Flow</option><option value="free">Free 1280×720</option>
+        </Select>
+      </div>
+      <span className="studio-field-label">Lời đọc cả trang (narration)</span>
+      <Input type="textarea" variant="plain" eventChange className="studio-field" rows={3} value={ed.currentPage?.narration||""}
+        onChange={(e)=>ed.patchPage({narration:e.target.value})} placeholder="Để trống sẽ tự đọc nội dung trang" />
       <span className="studio-field-label">Tiêu đề bài học</span>
       <Input variant="plain" eventChange className="studio-field" value={doc.title}
         onChange={(e) => ed.setMeta({ title: e.target.value }, true)}
@@ -352,8 +383,8 @@ function LessonMetaFields({ ed, subjects, onPickCover }) {
         onChange={(e) => ed.setMeta({ description: e.target.value }, true)}
         onBlur={() => ed.endTransient()} />
       <span className="studio-field-label">Mục tiêu học tập</span>
-      <Input type="textarea" variant="plain" eventChange className="studio-field" rows={3} value={doc.objectives}
-        onChange={(e) => ed.setMeta({ objectives: e.target.value }, true)}
+      <Input type="textarea" variant="plain" eventChange className="studio-field" rows={3} value={(doc.objectives||[]).join("\n")}
+        onChange={(e) => ed.setMeta({ objectives: e.target.value.split("\n").map(x=>x.trim()).filter(Boolean) }, true)}
         onBlur={() => ed.endTransient()} placeholder="Mỗi mục tiêu một dòng…" />
       <span className="studio-field-label">Ảnh bìa</span>
       {doc.coverImage ? (
@@ -388,10 +419,16 @@ function LessonMetaFields({ ed, subjects, onPickCover }) {
 
 export default function PropsPanel({ ed, games, gameById, subjects, onPickImage, onPickCover }) {
   const el = ed.selectedElement;
+  const [tab,setTab]=useState("lesson");
+  const activeTab = el && tab==="element" ? "element" : "lesson";
   return (
     <aside className="studio-props-panel__sidebar admin-bg-surface studio-props">
+      <div className="lesson-inspector-tabs" role="tablist">
+        <Button type="button" className={activeTab==="lesson"?"is-active":""} onClick={()=>setTab("lesson")}>Bài học</Button>
+        <Button type="button" disabled={!el} className={activeTab==="element"?"is-active":""} onClick={()=>setTab("element")}>Phần tử</Button>
+      </div>
       <div className="studio-props-panel__block--3">
-        {el ? (
+        {activeTab==="element" && el ? (
           <>
             <div className="studio-props-panel__layout--2 admin-flex-row">
               <h3 className="studio-props-panel__subsection-title admin-flex-grow">{TYPE_LABELS[el.type] || el.type}</h3>
@@ -419,9 +456,11 @@ export default function PropsPanel({ ed, games, gameById, subjects, onPickImage,
               {el.type === "game" && <GameFields ed={ed} el={el} games={games} gameById={gameById} />}
               {el.type === "decor" && <DecorFields ed={ed} el={el} />}
             </div>
-            <div className="studio-props-panel__panel--3">
-              <GeometryFields ed={ed} el={el} />
+            <div className="studio-props-panel__grid">
+              <label><span className="studio-field-label">Độ rộng Flow</span><Select variant="plain" eventChange className="studio-field" value={el.span||"full"} onChange={e=>ed.patchElement(el.id,{span:e.target.value})}><option value="full">Toàn hàng</option><option value="half">Nửa hàng</option></Select></label>
+              <label><span className="studio-field-label">Variant</span><Input variant="plain" eventChange className="studio-field" value={el.props.variant||"default"} onChange={e=>ed.patchElementProps(el.id,{variant:e.target.value},true)} onBlur={()=>ed.endTransient()} /></label>
             </div>
+            {ed.currentPage?.layoutMode==="free" && <div className="studio-props-panel__panel--3"><GeometryFields ed={ed} el={el} /></div>}
           </>
         ) : (
           <>

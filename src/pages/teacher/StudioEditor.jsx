@@ -15,6 +15,8 @@ import { isLessonAnswerCorrect } from "../../components/studio/lessonAnswer.js";
 import EditorLibrary from "./studio/EditorLibrary.jsx";
 import PropsPanel from "./studio/PropsPanel.jsx";
 import PageStrip from "./studio/PageStrip.jsx";
+import LessonFlowEditor from "./studio/LessonFlowEditor.jsx";
+import { DndContext, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
 import ImagePickerModal from "./studio/ImagePicker.jsx";
 import "./studio/studio.css";
 
@@ -30,7 +32,7 @@ import "./studio/studio.css";
 
 const TYPE_LABELS = {
   title: "Tiêu đề", text: "Đoạn văn", note: "Ghi chú",
-  image: "Hình ảnh", question: "Câu hỏi", game: "Trò chơi",
+  media:"Hình ảnh", image: "Hình ảnh", icon:"Biểu tượng", rich_html:"HTML nhỏ", simulation:"Mô phỏng", question: "Câu hỏi", game: "Trò chơi",
 };
 
 export default function StudioEditor({ lessonId, showToast }) {
@@ -70,6 +72,19 @@ export default function StudioEditor({ lessonId, showToast }) {
     return map;
   }, [games]);
 
+  const sensors = useSensors(useSensor(PointerSensor,{activationConstraint:{distance:6}}));
+  const handleDragEnd = ({active,over}) => {
+    if(!over || active.id===over.id) return;
+    const [aKind,aId]=String(active.id).split(/:(.+)/); const [oKind,oId]=String(over.id).split(/:(.+)/);
+    if(aKind==="page" && oKind==="page") ed.reorderPages(aId,oId);
+    else if(aKind==="element" && oKind==="element") {
+      const from=ed.pages.find(p=>p.elements.some(e=>e.id===aId));
+      const to=ed.pages.find(p=>p.elements.some(e=>e.id===oId));
+      if(from&&to&&from.id!==to.id) ed.moveElementToPage(aId,to.id,to.elements.findIndex(e=>e.id===oId));
+      else ed.reorderElements(aId,oId);
+    } else if(aKind==="element" && oKind==="page-drop") ed.moveElementToPage(aId,oId);
+    else if(aKind==="element" && oKind==="page") ed.moveElementToPage(aId,oId);
+  };
   useEffect(() => {
     if (!notice || notice.tone !== "success") return;
     const t = setTimeout(() => setNotice(null), 6000);
@@ -137,11 +152,16 @@ export default function StudioEditor({ lessonId, showToast }) {
 
   // ── Thao tác ─────────────────────────────────────────────────────────
   const addImageWithPicker = useCallback(() => {
-    const id = ed.addElement("image");
+    const id = ed.addElement("media");
     if (id) setPicker({ open: true, targetId: id });
   }, [ed]);
 
   const handlePublish = async () => {
+    const errors=[];
+    if(!ed.doc.subjectId) errors.push({field:"subjectId",message:"Chưa chọn môn học"});
+    if(!ed.doc.grade) errors.push({field:"grade",message:"Chưa chọn lớp"});
+    ed.pages.forEach((page,pageIndex)=>page.elements.forEach((el,elementIndex)=>{if(el.type==="question"&&!(Number(el.props?.points)>0))errors.push({pageId:page.id,pageIndex,elementId:el.id,elementIndex,field:"points",message:"Câu hỏi phải có points lớn hơn 0"});}));
+    if(errors.length){setPublishErrors(errors);return;}
     setPublishing(true);
     setNotice(null);
     const res = await ed.publish();
@@ -185,6 +205,7 @@ export default function StudioEditor({ lessonId, showToast }) {
   const pageElements = ed.currentPage?.elements.length || 0;
 
   return (
+    <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
     <div className="studio-editor">
       {/* ── Header (§5.1) ─────────────────────────────────────────── */}
       <header className="studio-editor__header admin-flex-row admin-bg-surface studio-header">
@@ -280,14 +301,21 @@ export default function StudioEditor({ lessonId, showToast }) {
           ed={ed}
           games={games} gamesLoading={gamesLoading} gamesError={gamesError}
           onAddImage={addImageWithPicker}
-          onPickImageUrl={(url) => ed.addElement("image", { imageUrl: url })}
+          onPickImageUrl={(url) => { const assetId=`asset-${Date.now()}`; ed.addAsset({id:assetId,kind:"image",url,alt:"Ảnh bài học"}); ed.addElement("media", { assetId, imageUrl: url }); }}
           onPickBackground={() => setPicker({ open: true, targetId: "__background__" })}
           showToast={showToast}
         />
         <div className="studio-editor__layout--5 admin-flex-row admin-flex-grow admin-min-width-zero">
           <div className="studio-canvas-scroll">
+            <div className="lesson-editor-modebar">
+              <Button type="button" className={ed.currentPage?.layoutMode!=="free"?"is-active":""} onClick={()=>ed.patchPage({layoutMode:"flow"})}>Flow</Button>
+              <Button type="button" className={ed.currentPage?.layoutMode==="free"?"is-active":""} onClick={()=>ed.patchPage({layoutMode:"free"})}>Free 1280×720</Button>
+              <Button type="button" onClick={ed.resetDefault}>Đặt lại mặc định</Button>
+              {ed.currentPage?.layoutMode==="free" && ["left","center","right","top","middle","bottom"].map(a=><Button key={a} type="button" disabled={!ed.selectedElement} onClick={()=>ed.alignSelected(a)}>{a}</Button>)}
+              <span>{ed.currentPage?.layoutMode==="free"?"Snap lưới 20px":"Kéo tay cầm để sắp xếp, không đè chữ"}</span>
+            </div>
             <div className="studio-canvas-frame" style={{ maxWidth: 1120, margin: "0 auto" }}>
-              <LessonCanvas
+              {ed.currentPage?.layoutMode==="free" ? <LessonCanvas
                 page={ed.currentPage}
                 gameById={gameById}
                 showAnswer
@@ -297,12 +325,12 @@ export default function StudioEditor({ lessonId, showToast }) {
                 onGeoStart={ed.beginTransient}
                 onGeoChange={(id, geo) => ed.patchElement(id, geo, true)}
                 onGeoEnd={ed.endTransient}
-              />
+              /> : <LessonFlowEditor ed={ed} gameById={gameById} />}
             </div>
           </div>
           {/* Thanh trạng thái (§5.7) */}
           <div className="studio-editor__layout--6 admin-muted-text admin-flex-row admin-bg-surface studio-statusbar">
-            <span>Canvas 1280 × 720</span>
+            <span>{ed.currentPage?.layoutMode==="free"?"Canvas 1280 × 720":"Flow · tự giãn chiều cao"}</span>
             <span>Trang {(ed.pages.findIndex((p) => p.id === ed.currentPage?.id) + 1) || 1}/{ed.pages.length}</span>
             <span>{pageElements} phần tử ở trang này</span>
             <span className="studio-editor__text--5">
@@ -365,7 +393,7 @@ export default function StudioEditor({ lessonId, showToast }) {
                   ed={ed}
                   games={games} gamesLoading={gamesLoading} gamesError={gamesError}
                   onAddImage={addImageWithPicker}
-                  onPickImageUrl={(url) => ed.addElement("image", { imageUrl: url })}
+                  onPickImageUrl={(url) => { const assetId=`asset-${Date.now()}`; ed.addAsset({id:assetId,kind:"image",url,alt:"Ảnh bài học"}); ed.addElement("media", { assetId, imageUrl: url }); }}
                   onPickBackground={() => setPicker({ open: true, targetId: "__background__" })}
                   showToast={showToast}
                 />
@@ -395,7 +423,7 @@ export default function StudioEditor({ lessonId, showToast }) {
           else if (picker.targetId === "__background__") {
             if (ed.currentPage) ed.setPageBackground(ed.currentPage.id, { type: "image", value: url });
           }
-          else if (picker.targetId) ed.patchElementProps(picker.targetId, { imageUrl: url });
+          else if (picker.targetId) { const assetId=`asset-${Date.now()}`; ed.addAsset({id:assetId,kind:"image",url,alt:"Ảnh bài học"}); ed.patchElementProps(picker.targetId, { assetId, imageUrl: url }); }
         }}
       />
 
@@ -439,5 +467,6 @@ export default function StudioEditor({ lessonId, showToast }) {
 
       <ConfirmModal {...confirmProps} />
     </div>
+    </DndContext>
   );
 }

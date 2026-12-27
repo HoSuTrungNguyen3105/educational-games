@@ -11,6 +11,7 @@
  * Preset nền — `preview` dùng cho ô chọn nhỏ ở sidebar, `style` dùng cho canvas.
  */
 export const PAGE_BACKGROUNDS = [
+  { id:"cream", label:"Giấy kem", hint:"Nền mặc định #FAF6EE", preview:{background:"#FAF6EE"}, style:{background:"#FAF6EE"} },
   {
     id: "white",
     label: "Trắng",
@@ -92,12 +93,16 @@ export const PAGE_BACKGROUNDS = [
 const BY_ID = new Map(PAGE_BACKGROUNDS.map((b) => [b.id, b]));
 
 export function getPageBackground(id) {
-  return BY_ID.get(id) || BY_ID.get("white");
+  return BY_ID.get(id) || BY_ID.get("cream");
 }
 
 /** Style nền để gắn thẳng vào stage 1280×720. */
-export function pageBackgroundStyle(id) {
-  return getPageBackground(id).style;
+export function pageBackgroundStyle(bg) {
+  if (bg && typeof bg === "object") {
+    if (bg.type === "color") return { background: bg.value || "#FAF6EE" };
+    if (bg.type === "image") return { background:"#FAF6EE", backgroundImage:`url("${String(bg.value||"").replace(/"/g,"%22")}")`, backgroundSize:"cover", backgroundPosition:"center" };
+  }
+  return getPageBackground(bg).style;
 }
 
 /** Style lớp phủ thêm của nền (viền phấn đứt nét cho bảng xanh). */

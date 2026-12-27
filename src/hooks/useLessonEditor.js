@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { lessonService, publishErrorsOf } from "../services/lessonService.js";
 import { uid } from "../services/api.js";
+import { migrateFreeToFlow, moveElementBetweenPages, reindexLessonPages, CUSTOM_LESSON_ICONS } from "../lib/lessonV2.js";
 
 // ── Hằng số canvas — KHỚP ĐÚNG validate phía server (lessonService.js):
 // canvas logic cố định 1280×720, mọi phần tử phải nằm trọn trong biên.
@@ -28,31 +29,24 @@ const ELEMENT_DEFAULTS = {
   title: { geo: { x: 140, y: 56, w: 1000, h: 110 }, props: { text: "Tiêu đề mới", fontSize: 48, align: "center" } },
   text: { geo: { x: 140, y: 200, w: 1000, h: 170 }, props: { text: "Nhập nội dung…", fontSize: 24 } },
   note: { geo: { x: 140, y: 200, w: 620, h: 160 }, props: { text: "Ghi chú…", fontSize: 20 } },
-  image: { geo: { x: 340, y: 130, w: 600, h: 460 }, props: { imageUrl: "", alt: "" } },
+  media: { geo: { x: 340, y: 130, w: 600, h: 460 }, props: { variant:"default", assetId:"", imageUrl: "", alt: "" } },
+  image: { geo: { x: 340, y: 130, w: 600, h: 460 }, props: { variant:"default", assetId:"", imageUrl: "", alt: "" } },
+  icon: { geo: { x: 560, y: 300, w: 140, h: 140 }, props: { variant:"default", assetId:"icon-star", iconName:"icon-star", alt:"Ngôi sao EduPlay" } },
+  rich_html: { geo: { x: 140, y: 200, w: 1000, h: 220 }, props: { variant:"default", html:"<p><strong>Nội dung nổi bật</strong></p>" } },
+  simulation: { geo: { x: 190, y: 110, w: 900, h: 500 }, props: { variant:"default", title:"Mô phỏng", intro:"", steps:["Quan sát","Kết luận"] } },
   question: { geo: { x: 190, y: 130, w: 900, h: 460 }, props: { prompt: "", qtype: "single", options: [], correctAnswer: "", points: 10 } },
   game: { geo: { x: 290, y: 100, w: 700, h: 520 }, props: { gameId: "" } },
   decor: { geo: { x: 560, y: 300, w: 120, h: 120 }, props: { emoji: "⭐" } },
 };
 
-const NEW_PAGE = () => ({
-  id: uid("page"),
-  title: "Trang 1",
-  background: "white",
-  elements: [],
-});
+const NEW_PAGE = (order=0) => ({ id: uid("page"), order, title: `Trang ${order+1}`, template:"split_visual", layoutMode:"flow", background:"cream", narration:"", elements: [] });
 
-const docOf = (lesson) => ({
-  title: lesson?.title || "",
-  subjectId: lesson?.subjectId || "",
-  grade: lesson?.grade ?? null,
-  description: lesson?.description || "",
-  objectives: lesson?.objectives || "",
-  coverImage: lesson?.coverImage || "",
-  pages: Array.isArray(lesson?.pages) && lesson.pages.length > 0
-    // Bài cũ chưa có `background` → mặc định nền trắng.
-    ? clone(lesson.pages).map((p) => ({ background: "white", ...p }))
-    : [NEW_PAGE()],
-});
+const docOf = (lesson) => {
+  const migrated = migrateFreeToFlow(lesson || {});
+  return { schemaVersion:2, title:migrated.title||"", subjectId:migrated.subjectId||"", grade:migrated.grade??null,
+    description:migrated.description||"", objectives:migrated.objectives||[], coverImage:migrated.coverImage||"",
+    assets:migrated.assets||[], pages:migrated.pages?.length?migrated.pages:[NEW_PAGE(0)] };
+};
 
 /**
  * useLessonEditor — toàn bộ trạng thái soạn bài học của AI Studio.
@@ -171,7 +165,7 @@ export function useLessonEditor(lessonId) {
       transientBaseRef.current = null;
     }
     pushHistory(clone(cur));
-    setDocBoth(fn(clone(cur)));
+    const next=fn(clone(cur)); if(next?.pages) next.pages=reindexLessonPages(next.pages); setDocBoth(next);
   }, [pushHistory, setDocBoth]);
 
   const beginTransient = useCallback(() => {
@@ -184,7 +178,7 @@ export function useLessonEditor(lessonId) {
     const cur = docRef.current;
     if (!cur) return;
     beginTransient();
-    setDocBoth(fn(clone(cur)));
+    const next=fn(clone(cur)); if(next?.pages) next.pages=reindexLessonPages(next.pages); setDocBoth(next);
   }, [beginTransient, setDocBoth]);
 
   const endTransient = useCallback(() => {
@@ -300,12 +294,7 @@ export function useLessonEditor(lessonId) {
     // Trang mới KẾ THỪA nền của trang đang chọn/đang xem (deep copy):
     // giáo viên đã áp nền cho bài thì thêm trang không phải áp lại.
     const src = cur.pages.find((p) => p.id === pageId) || cur.pages[0];
-    const page = {
-      id: uid("page"),
-      title: `Trang ${cur.pages.length + 1}`,
-      ...(src?.background ? { background: clone(src.background) } : {}),
-      elements: [],
-    };
+    const page = { ...NEW_PAGE(cur.pages.length), background: clone(src?.background || "cream"), layoutMode: src?.layoutMode || "flow", template: src?.template || "split_visual" };
     mutate((d) => ({ ...d, pages: [...d.pages, page] }));
     setPageId(page.id);
     setSelectedId(null);
@@ -316,7 +305,7 @@ export function useLessonEditor(lessonId) {
     if (!cur || cur.pages.length >= MAX_PAGES) return;
     const src = cur.pages.find((p) => p.id === id);
     if (!src) return;
-    const page = {
+    const page = { ...clone(src),
       id: uid("page"),
       title: `${src.title} (bản sao)`.slice(0, 200),
       // Nền trang đi theo bản sao (trước đây object dựng tay làm rơi nền).
@@ -386,12 +375,10 @@ export function useLessonEditor(lessonId) {
     const def = ELEMENT_DEFAULTS[type];
     if (!def) return null;
     const maxZ = page.elements.reduce((m, el, i) => Math.max(m, el.z ?? i), -1);
-    const el = {
-      id: uid("el"), type,
-      ...def.geo,
-      z: maxZ + 1,
-      props: { ...clone(def.props), ...propsOverride },
-    };
+    const canonicalType = type === "image" ? "media" : type === "decor" ? "icon" : type;
+    const el = { id: uid("el"), type: canonicalType, order: page.elements.length,
+      span: ["icon","note"].includes(canonicalType) ? "half" : "full", layout: {...def.geo}, ...def.geo, z: maxZ + 1,
+      props: { ...clone(def.props), ...propsOverride } };
     mutate((d) => ({
       ...d,
       pages: d.pages.map((p) => (p.id === page.id ? { ...p, elements: [...p.elements, el] } : p)),
@@ -405,7 +392,7 @@ export function useLessonEditor(lessonId) {
       ...d,
       pages: d.pages.map((p) => ({
         ...p,
-        elements: p.elements.map((el) => (el.id === elId ? { ...el, ...patch } : el)),
+        elements: p.elements.map((el) => { if(el.id!==elId) return el; const next={...el,...patch}; if(["x","y","w","h"].some(k=>k in patch)) next.layout={x:next.x,y:next.y,w:next.w,h:next.h}; return next; }),
       })),
     });
     if (transient) mutateTransient(applyFn); else mutate(applyFn);
@@ -436,7 +423,7 @@ export function useLessonEditor(lessonId) {
     if (!page || page.elements.length >= MAX_ELEMENTS_PER_PAGE) return;
     const src = page.elements.find((el) => el.id === elId);
     const geo = clampGeo({ x: src.x + 24, y: src.y + 24, w: src.w, h: src.h }, src);
-    const copy = { ...clone(src), id: uid("el"), ...geo };
+    const copy = { ...clone(src), id: uid("el"), order: page.elements.length, ...geo, layout:{...geo} };
     mutate((d) => ({
       ...d,
       pages: d.pages.map((p) => (p.id === page.id ? { ...p, elements: [...p.elements, copy] } : p)),
@@ -463,6 +450,43 @@ export function useLessonEditor(lessonId) {
     }));
   }, [mutate]);
 
+
+  const patchPage = useCallback((patch, pageIdArg) => {
+    const id = pageIdArg || pageId;
+    mutate((d)=>({...d,pages:d.pages.map(p=>p.id===id?{...p,...patch}:p)}));
+  },[mutate,pageId]);
+  const applyPageTemplate = useCallback((tpl) => {
+    const id=pageId; if(!id||!tpl) return;
+    const elements=(tpl.elements||[]).map((el,i)=>{const m=migrateFreeToFlow({pages:[{id:"tmp",elements:[{...el,id:uid("el")}]}]});return {...m.pages[0].elements[0],order:i};});
+    mutate((d)=>({...d,pages:d.pages.map(p=>p.id===id?{...p,title:tpl.title||p.title,background:tpl.background||p.background,template:tpl.template||p.template,layoutMode:tpl.layoutMode||"flow",narration:tpl.narration||"",elements}:p)}));
+    setSelectedId(null);
+  },[mutate,pageId]);
+  const reorderPages = useCallback((activeId,overId)=>{
+    mutate((d)=>{const pages=[...d.pages];const from=pages.findIndex(p=>p.id===activeId);const to=pages.findIndex(p=>p.id===overId);if(from<0||to<0)return d;const [p]=pages.splice(from,1);pages.splice(to,0,p);return {...d,pages};});
+  },[mutate]);
+  const reorderElements = useCallback((activeId,overId)=>{
+    mutate((d)=>({...d,pages:d.pages.map(p=>{if(!p.elements.some(e=>e.id===activeId))return p;const els=[...p.elements].sort((a,b)=>a.order-b.order);const from=els.findIndex(e=>e.id===activeId);const to=els.findIndex(e=>e.id===overId);if(from<0||to<0)return p;const [el]=els.splice(from,1);els.splice(to,0,el);return {...p,elements:els.map((e,i)=>({...e,order:i}))};})}));
+  },[mutate]);
+  const moveElementToPage = useCallback((elementId,toPageId,toIndex)=>{
+    mutate((d)=>({...d,pages:moveElementBetweenPages(d.pages,{elementId,toPageId,toIndex})}));
+  },[mutate]);
+  const resetDefault = useCallback(()=>{
+    mutate((d)=>({...d,pages:d.pages.map((p,i)=>({...p,order:i,layoutMode:"flow",background:p.background||"cream",elements:[...p.elements].sort((a,b)=>a.order-b.order).map((e,ei)=>({...e,order:ei,span:e.span||"full"}))}))}));
+    setSelectedId(null);
+  },[mutate]);
+  const addAsset = useCallback((asset)=>{
+    if(!asset?.id) return null;
+    mutate((d)=>({...d,assets:[...(d.assets||[]).filter(a=>a.id!==asset.id),asset]}));
+    return asset.id;
+  },[mutate]);
+  const removeAsset = useCallback((assetId)=>mutate((d)=>({...d,assets:(d.assets||[]).filter(a=>a.id!==assetId)})),[mutate]);
+  const alignSelected = useCallback((align)=>{
+    const cur=docRef.current; const page=cur?.pages.find(p=>p.id===pageId); const el=page?.elements.find(e=>e.id===selectedId); if(!el)return;
+    const geo={x:el.x,y:el.y,w:el.w,h:el.h};
+    if(align==="left")geo.x=40; if(align==="center")geo.x=(CANVAS_W-geo.w)/2; if(align==="right")geo.x=CANVAS_W-geo.w-40;
+    if(align==="top")geo.y=40; if(align==="middle")geo.y=(CANVAS_H-geo.h)/2; if(align==="bottom")geo.y=CANVAS_H-geo.h-40;
+    patchElement(el.id,clampGeo(geo,el));
+  },[pageId,selectedId,patchElement]);
   const setMeta = useCallback((patch, transient = false) => {
     const applyFn = (d) => ({ ...d, ...patch });
     if (transient) mutateTransient(applyFn); else mutate(applyFn);
@@ -487,7 +511,7 @@ export function useLessonEditor(lessonId) {
     undo, redo,
     beginTransient, endTransient,
     setMeta,
-    addPage, duplicatePage, removePage, renamePage, movePage, setPageBackground,
+    addPage, duplicatePage, removePage, renamePage, movePage, setPageBackground, patchPage, applyPageTemplate, reorderPages, reorderElements, moveElementToPage, resetDefault, addAsset, removeAsset, alignSelected, customIcons:CUSTOM_LESSON_ICONS,
     addElement, patchElement, patchElementProps, removeElement, duplicateElement, moveElementLayer,
     publish, unpublish,
   };

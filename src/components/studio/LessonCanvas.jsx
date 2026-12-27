@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import LessonElementView from "./LessonElementView.jsx";
-import { pageBackgroundOverlayStyle } from "./pageBackgrounds.jsx";
+import { pageBackgroundOverlayStyle, pageBackgroundStyle as presetBackgroundStyle } from "./pageBackgrounds.jsx";
 import { CANVAS_W, CANVAS_H, clampGeo } from "../../hooks/useLessonEditor.js";
 
 // LessonCanvas — stage vẽ MỘT trang bài học theo hệ toạ độ logic
@@ -18,19 +18,7 @@ import { CANVAS_W, CANVAS_H, clampGeo } from "../../hooks/useLessonEditor.js";
 /** Style nền của trang từ page.background ({ type: "color"|"image", value });
  *  không có nền → trắng mặc định như trước. Dùng cho CẢ 3 chế độ vì mọi
  *  nơi đều vẽ qua LessonCanvas (editor, player, thumbnail dải trang). */
-function pageBackgroundStyle(page) {
-  const bg = page?.background;
-  if (bg?.type === "color" && bg.value) return { background: bg.value };
-  if (bg?.type === "image" && bg.value) {
-    return {
-      background: "#FFFFFF",
-      backgroundImage: `url("${String(bg.value).replace(/"/g, "%22")}")`,
-      backgroundSize: "cover",
-      backgroundPosition: "center",
-    };
-  }
-  return { background: "#FFFFFF" };
-}
+function pageBackgroundStyle(page) { return presetBackgroundStyle(page?.background || "cream"); }
 
 function sortedElements(page) {
   return (page?.elements || [])
@@ -86,9 +74,9 @@ export default function LessonCanvas({
       const dy = (e.clientY - d.startY) / (d.scale || 1);
       let geo;
       if (d.kind === "move") {
-        geo = clampGeo({ x: d.orig.x + dx, y: d.orig.y + dy, w: d.orig.w, h: d.orig.h }, d.orig);
+        geo = clampGeo({ x: Math.round((d.orig.x + dx)/20)*20, y: Math.round((d.orig.y + dy)/20)*20, w: d.orig.w, h: d.orig.h }, d.orig);
       } else {
-        geo = clampGeo({ x: d.orig.x, y: d.orig.y, w: d.orig.w + dx, h: d.orig.h + dy }, d.orig);
+        geo = clampGeo({ x: d.orig.x, y: d.orig.y, w: Math.round((d.orig.w + dx)/20)*20, h: Math.round((d.orig.h + dy)/20)*20 }, d.orig);
       }
       onGeoChange?.(d.id, geo);
     };
@@ -115,7 +103,7 @@ export default function LessonCanvas({
     dragRef.current = {
       id: el.id, kind,
       startX: e.clientX, startY: e.clientY,
-      orig: { x: el.x, y: el.y, w: el.w, h: el.h },
+      orig: { x: el.layout?.x ?? el.x, y: el.layout?.y ?? el.y, w: el.layout?.w ?? el.w, h: el.layout?.h ?? el.h },
       scale,
     };
   };
@@ -145,7 +133,7 @@ export default function LessonCanvas({
                 onPointerDown={editable ? (e) => startDrag(e, el, "move") : undefined}
                 onClick={mode === "play" && onElementClick ? () => onElementClick(el) : undefined}
                 style={{
-                  position: "absolute", left: el.x, top: el.y, width: el.w, height: el.h,
+                  position: "absolute", left: el.layout?.x ?? el.x, top: el.layout?.y ?? el.y, width: el.layout?.w ?? el.w, height: el.layout?.h ?? el.h,
                   cursor: editable ? "move" : undefined,
                   outline: selected ? "3px solid #2F6FED" : highlighted ? "3px solid #8B5CF6" : undefined,
                   outlineOffset: 0,

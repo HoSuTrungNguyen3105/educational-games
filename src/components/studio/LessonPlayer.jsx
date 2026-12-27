@@ -3,6 +3,9 @@ import { ArrowLeft, ArrowRight, Check, Gamepad2, RotateCcw, Volume2, VolumeX, X 
 import LessonCanvas from "./LessonCanvas.jsx";
 import LessonElementView from "./LessonElementView.jsx";
 import { speakVi, speechSupported, stopSpeak } from "../../lib/speech.js";
+import { migrateFreeToFlow } from "../../lib/lessonV2.js";
+import { pageBackgroundStyle } from "./pageBackgrounds.jsx";
+import "./lessonFlow.css";
 
 // LessonPlayer — khung HỌC một bài học (trang/phần tử JSON), dùng chung:
 //   • Đợt 2: chế độ "Xem trước như học sinh" trong Studio (giáo viên).
@@ -137,7 +140,6 @@ function QuestionPlay({ el, state, onChange, checkAnswer }) {
         <div className="flex-1 min-w-0 font-semibold" style={{ fontSize: 23, color: "#1D2E4A", whiteSpace: "pre-wrap", wordBreak: "break-word", overflowWrap: "anywhere", boxSizing: "border-box", paddingRight: 4 }}>
           {p.prompt || ""}
         </div>
-        <SpeakButton text={questionSpeechText(p)} />
       </div>
 
       <div className="px-4 py-2 flex-1 overflow-auto">
@@ -229,7 +231,7 @@ function QuestionPlay({ el, state, onChange, checkAnswer }) {
  */
 export function LessonPageView({
   page, gameById = {}, answers = {}, onAnswerChange, checkAnswer, onPlayGame,
-  playedGameIds = null, onElementClick = null, highlightId = null,
+  playedGameIds = null, onElementClick = null, highlightId = null, assets = [],
 }) {
   const renderElement = (el) => {
     if (el.type === "question") {
@@ -247,7 +249,7 @@ export function LessonPageView({
       const played = Boolean(playedGameIds && typeof playedGameIds.has === "function" && playedGameIds.has(el.id));
       return (
         <div className="relative w-full h-full">
-          <LessonElementView el={el} game={game} />
+          <LessonElementView el={el} game={game} assets={assets} />
           {played && (
             <span className="absolute left-3 top-3 inline-flex items-center gap-1 px-3 py-1.5 rounded-full font-semibold text-white text-[13px] shadow"
               style={{ background: "#1B998B" }}>
@@ -266,23 +268,26 @@ export function LessonPageView({
         </div>
       );
     }
-    const speechText = elementSpeechText(el);
-    if (speechText && speechText.trim()) {
-      return (
-        <div className="relative w-full h-full" style={{ boxSizing: "border-box" }}>
-          {/* Chừa 42px bên phải cho nút loa (30px + lề): trước đây chữ
-              chạy hết chiều rộng nên nút loa đè lên chữ và mép phải bị
-              cắt ("đếm tất c…"). */}
-          <div className="w-full h-full" style={{ boxSizing: "border-box", paddingRight: 42 }}>
-            <LessonElementView el={el} game={gameById[el.props?.gameId] || null} />
-          </div>
-          <SpeakButton text={speechText} className="absolute right-1.5 top-1.5" />
-        </div>
-      );
-    }
-    return <LessonElementView el={el} game={gameById[el.props?.gameId] || null} />;
+    return <LessonElementView el={el} game={gameById[el.props?.gameId] || null} assets={assets} />;
   };
 
+  if ((page?.layoutMode || "flow") === "flow") {
+    const elements=[...(page?.elements||[])].sort((a,b)=>(a.order??0)-(b.order??0));
+    return (
+      <section className={`lesson-flow lesson-flow--${page?.template||"split_visual"}`} style={pageBackgroundStyle(page?.background||"cream")}>
+        {page?.title ? <h2 className="lesson-flow__page-title">{page.title}</h2> : null}
+        <div className="lesson-flow__grid">
+          {elements.map((el)=>(
+            <article key={el.id} data-element-id={el.id} onClick={onElementClick?()=>onElementClick(el):undefined}
+              className={`lesson-flow__card lesson-flow__card--${el.type} ${el.span==="half"?"is-half":"is-full"} ${highlightId===el.id?"is-highlight":""}`}>
+              {renderElement(el)}
+            </article>
+          ))}
+          {!elements.length && <p className="lesson-flow__empty">Trang này chưa có nội dung.</p>}
+        </div>
+      </section>
+    );
+  }
   return (
     <LessonCanvas page={page} gameById={gameById} mode="play"
       renderElement={renderElement} onElementClick={onElementClick} highlightId={highlightId} />
@@ -294,7 +299,7 @@ export default function LessonPlayer({
   initialAnswers = {}, onAnswerChecked, onPageChange, playedGameIds = null, headerExtra = null,
   embedded = false, onElementClick = null,
 }) {
-  const pages = useMemo(() => (Array.isArray(lesson?.pages) ? lesson.pages : []), [lesson]);
+  const migrated = useMemo(()=>migrateFreeToFlow(lesson||{}),[lesson]); const pages = migrated.pages || []; const assets = migrated.assets || [];
   const [pageIdx, setPageIdx] = useState(0);
   const [reading, setReading] = useState(false);
   const [answers, setAnswers] = useState(() => initialAnswers || {});
@@ -330,6 +335,7 @@ export default function LessonPlayer({
   // (trang đầu đọc thêm tiêu đề bài). Đổi trang / đóng player thì dừng.
   const pageSpeechText = useMemo(() => {
     if (!page) return "";
+    if (page.narration) return page.narration;
     const parts = [];
     if (safeIdx === 0 && lesson?.title) parts.push(lesson.title);
     for (const el of page.elements || []) {
@@ -401,7 +407,7 @@ export default function LessonPlayer({
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-semibold text-white shrink-0"
             style={{ background: reading ? "#E4572E" : "#F08A24" }}>
             {reading ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-            {reading ? "Dừng đọc" : "Nghe đọc"}
+            {reading ? "Dừng đọc trang" : "Nghe đọc trang"}
           </button>
         )}
         {headerExtra}
@@ -417,7 +423,7 @@ export default function LessonPlayer({
         <div className="w-full" style={{ maxWidth: 1024 }}>
           {page
             ? <LessonPageView page={page} gameById={gameById} answers={answers} onAnswerChange={onAnswerChange}
-                checkAnswer={checkAnswer} onPlayGame={onPlayGame} playedGameIds={playedGameIds} onElementClick={onElementClick} />
+                checkAnswer={checkAnswer} onPlayGame={onPlayGame} playedGameIds={playedGameIds} onElementClick={onElementClick} assets={assets} />
             : <p className="text-center text-[#8A7C63] py-16">Bài học chưa có trang nào.</p>}
         </div>
 
