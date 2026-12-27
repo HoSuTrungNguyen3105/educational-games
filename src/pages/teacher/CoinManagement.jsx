@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Button, Input, Select, GridCard, ManagementHeader, ManagementTable, Modal, ConfirmModal, StatGrid } from "../../components/ui";
-import { adminGameProgressService, userService } from '../../services/api.js'
-import { getLevelProgress, getLevelTitle, getLevelEmoji } from '../../lib/utils.js'
+import { adminGameProgressService, statsService, userService } from '../../services/api.js'
+import { getLevelTitle, getLevelEmoji } from '../../lib/utils.js'
 import { getRoleLabel } from '../../config/roles.js'
 import { matchesQuery } from '../../lib/searchText.js'
 import { rangeAll } from '../../lib/rangePagination.js'
@@ -30,6 +30,9 @@ const GAME_NAMES = {
 };
 
 function getGameName(gameId) { return GAME_NAMES[gameId] || gameId; }
+// Sổ XP server thưởng không phải game thật (metricsDefinitions): loại khỏi
+// bảng/bộ lọc tiến trình, nhưng XP của nó vẫn nằm trong XP chuẩn ở summary.
+const XP_LEDGER_GAME_ID = "__xp_ledger__";
 /** Tên hiển thị: ưu tiên gameName đã lưu trên bản ghi (save offline game…). */
 function itemGameName(item) { return GAME_NAMES[item.gameId] || item.gameName || item.gameId; }
 function tryPretty(s) { try { return JSON.stringify(JSON.parse(s), null, 2); } catch { return s; } }
@@ -50,6 +53,7 @@ export default function CoinManagement({ user, showToast }) {
   const isAdmin = user?.role === "admin";
   const [progress, setProgress] = useState(null);
   const [users, setUsers] = useState([]);
+  const [summary, setSummary] = useState(null);
   const [error, setError] = useState(null);
   const [editItem, setEditItem] = useState(null);
   const [editForm, setEditForm] = useState({});
@@ -64,18 +68,27 @@ export default function CoinManagement({ user, showToast }) {
 
   const load = useCallback(() => {
     setProgress(null); setError(null);
-    // Tổng xu toàn hệ thống + tổng lượt chơi tính trên TOÀN BỘ bản ghi ở
-    // client → cả hai list đều xin khoảng "lấy tất cả" qua from/to.
-    Promise.all([adminGameProgressService.listAll(rangeAll()), userService.list(rangeAll())])
-      .then(([p, u]) => { setProgress(p.items); setUsers(u.items); })
+    // Hai list xin khoảng "lấy tất cả" cho bảng; SỐ TỔNG + XP/cấp từng người
+    // lấy từ summary một nguồn ở server (/stats/coin-progress: xu/sao từ ví
+    // users.coins/stars, XP chuẩn như /auth/me, progress loại sổ XP) thay vì
+    // client tự cộng — tự cộng từng lệch Hồ sơ ở XP cũ + tính cả sổ XP.
+    Promise.all([
+      adminGameProgressService.listAll(rangeAll()),
+      userService.list(rangeAll()),
+      statsService.coinProgress().catch(() => null),
+    ])
+      .then(([p, u, sum]) => { setProgress(p.items); setUsers(u.items); setSummary(sum); })
       .catch(e => setError(e.message || "Lỗi tải dữ liệu"));
   }, []);
   useEffect(() => { load(); }, [load]);
 
   const userMap = {};
   users.forEach(u => { userMap[u.id] = u.name || u.username; });
+  // Progress của tài khoản đã xoá: gắn nhãn rõ thay vì in userId thô.
+  const userLabel = (userId) => userMap[userId] || "Người dùng đã xoá";
+  const realProgress = (progress || []).filter(p => p.gameId !== XP_LEDGER_GAME_ID);
 
-  const filtered = (progress || []).filter(p => {
+  const filtered = realProgress.filter(p => {
     if (filterUser && p.userId !== filterUser) return false;
     if (filterGame && p.gameId !== filterGame) return false;
     return true;
@@ -89,16 +102,28 @@ export default function CoinManagement({ user, showToast }) {
 
   const [queryProgress, setQueryProgress] = useState("");
   const filteredProgress = useMemo(
-    () => filtered.filter((p) => matchesQuery(queryProgress, userMap[p.userId], p.userId, itemGameName(p), p.gameId)),
+    () => filtered.filter((p) => matchesQuery(queryProgress, userLabel(p.userId), p.userId, itemGameName(p), p.gameId)),
     // userMap dựng lại mỗi render từ users — deps theo users là đủ
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [filtered, queryProgress, users]
   );
 
-  const allGameIds = [...new Set((progress || []).map(p => p.gameId))];
-  const allUserIds = [...new Set((progress || []).map(p => p.userId))];
-  const totalGlobalCoins = users.reduce((s, u) => s + (u.coins || 0), 0);
-  const totalPlays = filtered.reduce((s, p) => s + (p.gamesPlayed || 0), 0);
+  const allGameIds = [...new Set(realProgress.map(p => p.gameId))];
+  const allUserIds = [...new Set(realProgress.map(p => p.userId))];
+  // Fallback khi summary lỗi: cùng định nghĩa trên hai list đã tải (xu ví,
+  // progress game thật); chỉ XP cũ users.xp là không khôi phục được ở client
+  // vì listUsers đã ghi đè xp = tổng progress.
+  const totalGlobalCoins = summary?.totalCoins ?? users.reduce((s, u) => s + Math.max(0, u.coins || 0), 0);
+  const totalXp = summary?.totalXp ?? users.reduce((s, u) => s + Math.max(0, u.xp || 0), 0);
+  const progressRecordCount = summary?.progressRecords ?? realProgress.length;
+  const totalPlays = summary?.totalGamesPlayed
+    ?? realProgress.reduce((s, p) => s + Math.max(0, p.gamesPlayed || 0), 0);
+  const walletOf = (u) => summary?.byUser?.[String(u.id)] || {
+    coins: Math.max(0, u.coins || 0),
+    stars: Math.max(0, u.stars || 0),
+    xp: Math.max(0, u.xp || 0),
+    level: Math.floor(Math.max(0, u.xp || 0) / 120) + 1,
+  };
 
   const openEdit = (item) => {
     setEditItem(item);
@@ -128,7 +153,7 @@ export default function CoinManagement({ user, showToast }) {
   const handleDelete = (item) => {
     askConfirm({
       title: "Xóa tiến trình",
-      message: `Xóa tiến trình của "${userMap[item.userId] || item.userId}" trong game "${itemGameName(item)}"?`,
+      message: `Xóa tiến trình của "${userLabel(item.userId)}" trong game "${itemGameName(item)}"?`,
       onConfirm: async () => {
         try {
           await adminGameProgressService.removeProgress(item._id);
@@ -180,9 +205,9 @@ export default function CoinManagement({ user, showToast }) {
     }
   };
 
-  const userHeaders = ["Người dùng", "Vai trò", "Xu", "Hạng"];
+  const userHeaders = ["Người dùng", "Vai trò", "Xu (ví)", "Sao (ví)", "XP chuẩn", "Cấp (theo XP)"];
   const renderUserRow = (u) => {
-    const lv = getLevelProgress(u.coins || 0);
+    const w = walletOf(u);
     return (
       <tr key={u.id} className="coin__table-row">
         <td className="coin__cell">
@@ -197,12 +222,14 @@ export default function CoinManagement({ user, showToast }) {
           </div>
         </td>
         <td className="coin__cell--2">{getRoleLabel(u.role)}</td>
-        <td className="coin__cell--3">{formatNumberVN((u.coins || 0))}</td>
+        <td className="coin__cell--3">{formatNumberVN(w.coins)}</td>
+        <td className="coin__cell--3">{formatNumberVN(w.stars)}</td>
+        <td className="coin__cell--3">{formatNumberVN(w.xp)}</td>
         <td className="coin__cell--4">
           <div className="coin__layout--3 admin-flex-row">
-            <span>{getLevelEmoji(lv.level)}</span>
-            <span className="coin__text--3">Lv.{lv.level}</span>
-            <span className="coin__text--4 admin-muted-text">{getLevelTitle(lv.level)}</span>
+            <span>{getLevelEmoji(w.level)}</span>
+            <span className="coin__text--3">Lv.{w.level}</span>
+            <span className="coin__text--4 admin-muted-text">{getLevelTitle(w.level)}</span>
           </div>
         </td>
       </tr>
@@ -215,9 +242,9 @@ export default function CoinManagement({ user, showToast }) {
       <td className="coin__cell">
         <div className="coin__layout admin-flex-row">
           <div className="coin__layout--2 admin-gradient-surface admin-flex-row admin-white-text admin-bg-surface admin-pill">
-            {(userMap[item.userId] || "?").charAt(0).toUpperCase()}
+            {userLabel(item.userId).charAt(0).toUpperCase()}
           </div>
-          <p className="coin__text--5">{userMap[item.userId] || item.userId}</p>
+          <p className="coin__text--5">{userLabel(item.userId)}</p>
         </div>
       </td>
       <td className="coin__cell">
@@ -257,11 +284,19 @@ export default function CoinManagement({ user, showToast }) {
         </Button>
       </div>
 
+      <p className="coin__text--9 admin-muted-text">
+        Một nguồn số: xu/sao từ ví tài khoản, XP chuẩn như Hồ sơ (gồm sổ XP server thưởng),
+        bản ghi/lượt chơi chỉ tính game thật — không đổi theo bộ lọc bên dưới.
+        {summary?.orphanProgressRecords > 0
+          ? ` Có ${formatNumberVN(summary.orphanProgressRecords)} bản ghi của ${formatNumberVN(summary.orphanUsers)} người dùng đã xoá.`
+          : ""}
+      </p>
       <StatGrid stats={[
-        { label: "Người dùng", value: users.length, icon: <Users /> },
-        { label: "Tổng xu", value: formatNumberVN(totalGlobalCoins), icon: <Coins /> },
-        { label: "Bản ghi tiến trình", value: filtered.length, icon: <ClipboardList /> },
-        { label: "Tổng lượt chơi", value: formatNumberVN(totalPlays), icon: <Gamepad2 /> },
+        { label: "Người dùng", value: summary?.users ?? users.length, icon: <Users /> },
+        { label: "Tổng xu (ví)", value: formatNumberVN(totalGlobalCoins), icon: <Coins /> },
+        { label: "Tổng XP chuẩn", value: formatNumberVN(totalXp), icon: <BarChart3 /> },
+        { label: "Bản ghi tiến trình (game thật)", value: formatNumberVN(progressRecordCount), icon: <ClipboardList /> },
+        { label: "Tổng lượt chơi (tiến trình)", value: formatNumberVN(totalPlays), icon: <Gamepad2 /> },
       ]} />
 
       {tab === "users" && (
@@ -277,7 +312,7 @@ export default function CoinManagement({ user, showToast }) {
           headers={userHeaders}
           renderRow={renderUserRow}
           renderGridCard={(u) => {
-            const lv = getLevelProgress(u.coins || 0);
+            const w = walletOf(u);
             const tone = u.role === "admin" ? "gold" : u.role === "teacher" ? "blue" : "mint";
             return (
               <GridCard
@@ -290,8 +325,8 @@ export default function CoinManagement({ user, showToast }) {
                     {(u.name || "?").charAt(0).toUpperCase()}
                   </div>
                 )}
-                description={`${formatNumberVN((u.coins || 0))} xu`}
-                meta={`${getLevelEmoji(lv.level)} Lv.${lv.level} · ${getLevelTitle(lv.level)}`}
+                description={`${formatNumberVN(w.coins)} xu · ${formatNumberVN(w.stars)} sao · ${formatNumberVN(w.xp)} XP`}
+                meta={`${getLevelEmoji(w.level)} Lv.${w.level} · ${getLevelTitle(w.level)}`}
               />
             );
           }}
@@ -305,7 +340,7 @@ export default function CoinManagement({ user, showToast }) {
               className="coin__select note-card">
               <option value="">Tất cả người dùng</option>
               {allUserIds.map(uid => (
-                <option key={uid} value={uid}>{userMap[uid] || uid}</option>
+                <option key={uid} value={uid}>{userLabel(uid)}</option>
               ))}
             </Select>
             <Select variant="plain" eventChange value={filterGame} onChange={e => setFilterGame(e.target.value)}
@@ -341,11 +376,11 @@ export default function CoinManagement({ user, showToast }) {
               return (
                 <GridCard
                   key={item._id}
-                  title={userMap[item.userId] || item.userId}
+                  title={userLabel(item.userId)}
                   mono={item.gameId}
                   media={(
                     <div className="coin__management-table admin-gradient-surface admin-flex-row admin-white-text admin-bg-surface admin-pill">
-                      {(userMap[item.userId] || "?").charAt(0).toUpperCase()}
+                      {userLabel(item.userId).charAt(0).toUpperCase()}
                     </div>
                   )}
                   description={`${getGameIcon(item.gameId)} ${itemGameName(item)}`}
@@ -363,7 +398,7 @@ export default function CoinManagement({ user, showToast }) {
           <div className="coin__block--2">
             <h3 className="coin__subsection-title">Sửa tiến trình</h3>
             <p className="coin__text--9 admin-muted-text">
-              {userMap[editItem.userId] || editItem.userId} — {getGameIcon(editItem.gameId)} {getGameName(editItem.gameId)}
+              {userLabel(editItem.userId)} — {getGameIcon(editItem.gameId)} {getGameName(editItem.gameId)}
             </p>
             <div className="coin__grid">
               {[
@@ -397,7 +432,7 @@ export default function CoinManagement({ user, showToast }) {
             <div>
               <h3 className="coin__subsection-title">{"\u{1F4BE}"} Save — {itemGameName(saveItem)}</h3>
               <p className="coin__text--9 admin-muted-text">
-                {userMap[saveItem.userId] || saveItem.userId} · <span className="coin__text--10">{saveItem.gameId}</span>
+                {userLabel(saveItem.userId)} · <span className="coin__text--10">{saveItem.gameId}</span>
                 {saveItem.lastPlayedAt ? ` · chơi gần nhất: ${formatDateTimeVN(saveItem.lastPlayedAt)}` : ""}
               </p>
               {!isAdmin && (

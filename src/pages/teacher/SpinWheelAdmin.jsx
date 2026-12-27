@@ -1,40 +1,43 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AlertTriangle, ClipboardList, Coins, RefreshCw, ShipWheel, Trophy } from "lucide-react";
+import { AlertTriangle, ClipboardList, Coins, RefreshCw, RotateCcw, Save, ShipWheel, Trophy } from "lucide-react";
 import { Button, EmptyState, ErrorState, Input, Loader, Select, StatGrid } from "../../components/ui";
 import { taskService } from "../../services/taskService.js";
+import { gameConfigStore } from "../../services/api.js";
 import { navigate } from "../../lib/router.js";
-import { formatNumberVN } from "../../lib/formatVi.js";
+import { formatNumberVN, enumLabel, TASK_SCOPE_LABEL } from "../../lib/formatVi.js";
 import {
-  SPIN_WHEEL_SEGMENTS, SPIN_WHEEL_TOTAL_WEIGHT,
-  isRareTask, normalizeRareTask, RARE_TASK_CODE,
+  SPIN_WHEEL_SEGMENTS, SPIN_WHEEL_CONFIG_KEY,
+  normalizeSpinSegments, spinTotalWeight,
+  isRareTask, normalizeRareTask, RARE_TASK_CODE, RARE_TASK_REWARD_COIN,
 } from "../../lib/spinWheel.js";
 
-// Khu quản lý vòng quay may mắn (admin): xem ô thưởng/weight/xác suất/ô
-// HIẾM và nhiệm vụ liên quan. Ô thưởng lấy từ cấu hình dùng chung
-// src/lib/spinWheel.js — đúng số trang học sinh đang quay; server chưa có
-// API cấu hình vòng quay nên trang này chỉ xem/lọc, không có nút lưu giả.
-// Nhiệm vụ liên quan lấy từ API hiện có GET /tasks/admin/stats
-// (taskService.adminStats): SPIN_WHEEL (lượt quay) + PLAY_23 (ô hiếm).
+// Khu quản lý vòng quay may mắn (admin): sửa ô thưởng/weight/xác suất/ô
+// HIẾM và xem nhiệm vụ liên quan. Lưu qua PUT /api/game-configs/spin-wheel
+// (server validate + ghi nhật ký); trang học sinh đọc cùng key này, chưa
+// có bản lưu thì dùng mặc định src/lib/spinWheel.js. Ô HIẾM cố định
+// 100 xu theo nhiệm vụ PLAY_23 — chỉ sửa được weight/nhãn/màu/icon.
+// Nhiệm vụ liên quan lấy từ GET /tasks/admin/stats (taskService.adminStats).
 
 const RELATED_CODES = ["SPIN_WHEEL", RARE_TASK_CODE];
-const SCOPE_LABEL = { DAILY: "Hàng ngày", WEEKLY: "Hàng tuần", TOTAL: "Tổng cộng" };
 
 const fold = (value) => String(value || "")
   .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D")
   .toLowerCase();
 
-function probability(weight) {
-  return SPIN_WHEEL_TOTAL_WEIGHT > 0 ? (weight / SPIN_WHEEL_TOTAL_WEIGHT) * 100 : 0;
-}
-
-function formatProbability(weight) {
-  const pct = probability(weight);
+function formatProbability(weight, total) {
+  const pct = total > 0 ? (weight / total) * 100 : 0;
   return `${(pct < 1 ? pct.toFixed(2) : pct.toFixed(1)).replace(".", ",")}%`;
 }
 
+const cloneSegments = (list) => list.map((seg) => ({ ...seg }));
+
 export default function SpinWheelAdmin({ showToast }) {
   const [tasks, setTasks] = useState(null);
+  const [segments, setSegments] = useState(() => cloneSegments(SPIN_WHEEL_SEGMENTS));
+  const [savedSegments, setSavedSegments] = useState(() => cloneSegments(SPIN_WHEEL_SEGMENTS));
+  const [fromStore, setFromStore] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState("all"); // all | rare | coin | empty
@@ -44,10 +47,18 @@ export default function SpinWheelAdmin({ showToast }) {
     setLoading(true);
     setError("");
     try {
-      const stats = await taskService.adminStats();
+      const [stats, cfg] = await Promise.all([
+        taskService.adminStats(),
+        gameConfigStore.get(SPIN_WHEEL_CONFIG_KEY).catch(() => null),
+      ]);
       setTasks((stats?.tasks || []).map(normalizeRareTask));
+      const values = cfg?.config?.values;
+      const loaded = normalizeSpinSegments(values);
+      setSegments(cloneSegments(loaded));
+      setSavedSegments(cloneSegments(loaded));
+      setFromStore(Boolean(values?.segments));
     } catch (e) {
-      setError(e?.message || "Không tải được nhiệm vụ liên quan tới vòng quay");
+      setError(e?.message || "Không tải được cấu hình vòng quay");
     } finally {
       setLoading(false);
     }
@@ -55,17 +66,64 @@ export default function SpinWheelAdmin({ showToast }) {
 
   useEffect(() => { load(); }, [load]);
 
+  const dirty = JSON.stringify(segments) !== JSON.stringify(savedSegments);
+  const totalWeight = spinTotalWeight(segments);
+
+  const validationError = useMemo(() => {
+    for (const [i, seg] of segments.entries()) {
+      if (!String(seg.label || "").trim()) return `Ô ${i + 1}: nhãn không được trống`;
+      const coins = Number(seg.coins);
+      if (!Number.isInteger(coins) || coins < 0 || coins > 1000) return `Ô ${i + 1}: xu phải là số nguyên 0–1000`;
+      if (seg.rarity === "rare" && coins !== RARE_TASK_REWARD_COIN) return `Ô HIẾM cố định ${RARE_TASK_REWARD_COIN} xu`;
+      const weight = Number(seg.weight);
+      if (!Number.isFinite(weight) || weight <= 0 || weight > 1000) return `Ô ${i + 1}: weight phải > 0 và ≤ 1000`;
+      if (!/^#[0-9a-fA-F]{6}$/.test(String(seg.color || ""))) return `Ô ${i + 1}: màu phải dạng #rrggbb`;
+    }
+    return "";
+  }, [segments]);
+
+  const patchSegment = (id, patch) => {
+    setSegments((list) => list.map((seg) => (seg.id === id ? { ...seg, ...patch } : seg)));
+  };
+
+  const save = async () => {
+    if (validationError) { showToast?.(validationError, "error"); return; }
+    setSaving(true);
+    try {
+      const values = {
+        segments: segments.map((seg) => ({
+          id: seg.id,
+          label: String(seg.label).trim(),
+          coins: Number(seg.coins),
+          weight: Number(seg.weight),
+          color: seg.color,
+          icon: String(seg.icon || "").trim() || "🪙",
+        })),
+      };
+      const saved = await gameConfigStore.set(SPIN_WHEEL_CONFIG_KEY, values);
+      const confirmed = normalizeSpinSegments(saved?.config?.values);
+      setSegments(cloneSegments(confirmed));
+      setSavedSegments(cloneSegments(confirmed));
+      setFromStore(true);
+      showToast?.("Đã lưu cấu hình vòng quay — học sinh quay theo bản mới", "success");
+    } catch (e) {
+      showToast?.(e?.message || "Không lưu được cấu hình vòng quay", "error");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const relatedTasks = useMemo(
     () => (tasks || []).filter((t) => RELATED_CODES.includes(t.code) || t.type === "SPIN"),
     [tasks],
   );
   const spinTask = relatedTasks.find((t) => t.code === "SPIN_WHEEL");
   const rareTask = relatedTasks.find((t) => t.code === RARE_TASK_CODE);
-  const rareSegment = SPIN_WHEEL_SEGMENTS.find((seg) => seg.rarity === "rare");
+  const rareSegment = segments.find((seg) => seg.rarity === "rare");
 
-  const segments = useMemo(() => {
+  const shownSegments = useMemo(() => {
     const q = fold(query.trim());
-    const filtered = SPIN_WHEEL_SEGMENTS.filter((seg) => {
+    const filtered = segments.filter((seg) => {
       if (kind === "rare" && seg.rarity !== "rare") return false;
       if (kind === "coin" && !(seg.coins > 0 && seg.rarity !== "rare")) return false;
       if (kind === "empty" && seg.coins !== 0) return false;
@@ -75,7 +133,7 @@ export default function SpinWheelAdmin({ showToast }) {
     if (sort === "weight") return [...filtered].sort((a, b) => b.weight - a.weight);
     if (sort === "coins") return [...filtered].sort((a, b) => b.coins - a.coins);
     return filtered;
-  }, [query, kind, sort]);
+  }, [segments, query, kind, sort]);
 
   if (loading && !tasks) return <Loader label="Đang tải vòng quay…" />;
 
@@ -87,26 +145,33 @@ export default function SpinWheelAdmin({ showToast }) {
             <ShipWheel className="spin-wheel-admin__title-icon" /> Vòng quay may mắn
           </h1>
           <p className="spin-wheel-admin__subtitle">
-            Ô thưởng, weight và xác suất trúng đang áp dụng cho học sinh, cùng nhiệm vụ liên quan.
-            Cấu hình ô thưởng dùng chung với trang học sinh; hiện chưa có API sửa cấu hình nên khu này chỉ xem.
+            Sửa nhãn, xu, weight, màu và icon của từng ô rồi bấm Lưu — học sinh quay theo bản đã lưu trên máy chủ.
+            {fromStore ? " Đang dùng bản đã lưu." : " Máy chủ chưa có bản lưu, đang hiện mặc định."}
+            {dirty ? " Có thay đổi chưa lưu." : ""}
           </p>
         </div>
         <div className="spin-wheel-admin__header-actions">
           <Button variant="ghost" onClick={() => navigate("/dashboard/daily-tasks")}>
             <ClipboardList className="spin-wheel-admin__button-icon" /> Nhiệm vụ ngày
           </Button>
-          <Button variant="primary" onClick={load} disabled={loading}>
+          <Button variant="ghost" onClick={() => setSegments(cloneSegments(SPIN_WHEEL_SEGMENTS))} disabled={saving}>
+            <RotateCcw className="spin-wheel-admin__button-icon" /> Mặc định
+          </Button>
+          <Button variant="ghost" onClick={load} disabled={loading || saving}>
             <RefreshCw className="spin-wheel-admin__button-icon" /> {loading ? "Đang tải…" : "Tải lại"}
+          </Button>
+          <Button variant="primary" onClick={save} disabled={saving || !dirty || Boolean(validationError)}>
+            <Save className="spin-wheel-admin__button-icon" /> {saving ? "Đang lưu…" : "Lưu cấu hình"}
           </Button>
         </div>
       </div>
 
       <StatGrid stats={[
-        { label: "Ô thưởng", value: SPIN_WHEEL_SEGMENTS.length, icon: <ShipWheel /> },
-        { label: "Tổng weight", value: formatNumberVN(SPIN_WHEEL_TOTAL_WEIGHT), icon: <Coins /> },
+        { label: "Ô thưởng", value: segments.length, icon: <ShipWheel /> },
+        { label: "Tổng weight", value: formatNumberVN(totalWeight), icon: <Coins /> },
         {
           label: "Ô HIẾM",
-          value: rareSegment ? `+${rareSegment.coins} xu · ${formatProbability(rareSegment.weight)}` : "—",
+          value: rareSegment ? `+${rareSegment.coins} xu · ${formatProbability(rareSegment.weight, totalWeight)}` : "—",
           icon: <Trophy />,
         },
         {
@@ -129,8 +194,8 @@ export default function SpinWheelAdmin({ showToast }) {
           <AlertTriangle className="spin-wheel-admin__warning-icon" />
           <p>
             {!spinTask && <>Chưa thấy nhiệm vụ <b>SPIN_WHEEL</b> (lượt quay mỗi ngày). </>}
-            {!rareTask && <>Chưa thấy nhiệm vụ <b>{RARE_TASK_CODE}</b> — Phần thưởng hiếm 100 xu. </>}
-            Kiểm tra ở trang Nhiệm vụ ngày; vòng quay vẫn hiển thị ô thưởng theo cấu hình dùng chung.
+            {!rareTask && <>Chưa thấy nhiệm vụ <b>{RARE_TASK_CODE}</b> — Phần thưởng hiếm {RARE_TASK_REWARD_COIN} xu. </>}
+            Kiểm tra ở trang Nhiệm vụ ngày; vòng quay vẫn dùng cấu hình ô thưởng ở dưới.
           </p>
         </div>
       )}
@@ -139,13 +204,12 @@ export default function SpinWheelAdmin({ showToast }) {
         <h2 className="spin-wheel-admin__section-title">Ô thưởng &amp; weight</h2>
         <div className="spin-wheel-admin__toolbar">
           <Input
-            variant="plain"
-            eventChange
+            variant="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={setQuery}
             placeholder="Tìm ô thưởng… (vd: hiếm, 100)"
             aria-label="Tìm ô thưởng"
-            className="spin-wheel-admin__field"
+            className="spin-wheel-admin__search"
           />
           <Select
             variant="plain"
@@ -174,14 +238,18 @@ export default function SpinWheelAdmin({ showToast }) {
           </Select>
         </div>
 
-        {segments.length === 0 ? (
+        {validationError && <p className="spin-wheel-admin__error" role="alert">{validationError}</p>}
+
+        {shownSegments.length === 0 ? (
           <EmptyState title="Không có ô thưởng nào khớp bộ lọc" />
         ) : (
           <div className="spin-wheel-admin__table-wrap">
             <table className="spin-wheel-admin__table">
               <thead>
                 <tr>
-                  <th>Ô thưởng</th>
+                  <th>Nhãn ô</th>
+                  <th>Icon</th>
+                  <th>Màu</th>
                   <th>Xu</th>
                   <th>Weight</th>
                   <th>Xác suất</th>
@@ -189,7 +257,7 @@ export default function SpinWheelAdmin({ showToast }) {
                 </tr>
               </thead>
               <tbody>
-                {segments.map((seg) => (
+                {shownSegments.map((seg) => (
                   <tr key={seg.id} className={seg.rarity === "rare" ? "spin-wheel-admin__row--rare" : undefined}>
                     <td>
                       <span className="spin-wheel-admin__segment">
@@ -198,12 +266,70 @@ export default function SpinWheelAdmin({ showToast }) {
                           style={{ backgroundColor: seg.color }}
                           aria-hidden="true"
                         />
-                        <span aria-hidden="true">{seg.icon}</span> {seg.label}
+                        <Input
+                          variant="plain"
+                          eventChange
+                          value={seg.label}
+                          maxLength={30}
+                          aria-label={`Nhãn ô ${seg.id}`}
+                          className="spin-wheel-admin__edit-field spin-wheel-admin__edit-field--label"
+                          onChange={(e) => patchSegment(seg.id, { label: e.target.value })}
+                        />
                       </span>
                     </td>
-                    <td>{seg.coins > 0 ? `+${formatNumberVN(seg.coins)}` : "0"}</td>
-                    <td>{formatNumberVN(seg.weight)}</td>
-                    <td>{formatProbability(seg.weight)}</td>
+                    <td>
+                      <Input
+                        variant="plain"
+                        eventChange
+                        value={seg.icon}
+                        maxLength={8}
+                        aria-label={`Icon ô ${seg.id}`}
+                        className="spin-wheel-admin__edit-field spin-wheel-admin__edit-field--icon"
+                        onChange={(e) => patchSegment(seg.id, { icon: e.target.value })}
+                      />
+                    </td>
+                    <td>
+                      <Input
+                        variant="plain"
+                        eventChange
+                        type="color"
+                        value={seg.color}
+                        aria-label={`Màu ô ${seg.id}`}
+                        className="spin-wheel-admin__edit-field spin-wheel-admin__edit-field--color"
+                        onChange={(e) => patchSegment(seg.id, { color: e.target.value })}
+                      />
+                    </td>
+                    <td>
+                      <Input
+                        variant="plain"
+                        eventChange
+                        type="number"
+                        min={0}
+                        max={1000}
+                        step={1}
+                        value={seg.coins}
+                        disabled={seg.rarity === "rare"}
+                        title={seg.rarity === "rare" ? `Ô HIẾM cố định ${RARE_TASK_REWARD_COIN} xu` : undefined}
+                        aria-label={`Xu ô ${seg.id}`}
+                        className="spin-wheel-admin__edit-field spin-wheel-admin__edit-field--number"
+                        onChange={(e) => patchSegment(seg.id, { coins: e.target.value })}
+                      />
+                    </td>
+                    <td>
+                      <Input
+                        variant="plain"
+                        eventChange
+                        type="number"
+                        min={0}
+                        max={1000}
+                        step={0.1}
+                        value={seg.weight}
+                        aria-label={`Weight ô ${seg.id}`}
+                        className="spin-wheel-admin__edit-field spin-wheel-admin__edit-field--number"
+                        onChange={(e) => patchSegment(seg.id, { weight: e.target.value })}
+                      />
+                    </td>
+                    <td>{formatProbability(Number(seg.weight) || 0, totalWeight)}</td>
                     <td>
                       {seg.rarity === "rare"
                         ? <span className="spin-wheel-admin__rare-badge">HIẾM</span>
@@ -216,8 +342,9 @@ export default function SpinWheelAdmin({ showToast }) {
           </div>
         )}
         <p className="spin-wheel-admin__note">
-          Xác suất = weight của ô ÷ tổng weight ({formatNumberVN(SPIN_WHEEL_TOTAL_WEIGHT)}).
-          Ô HIẾM +100 xu có weight {rareSegment ? formatNumberVN(rareSegment.weight) : "—"} nên rất khó quay trúng.
+          Xác suất = weight của ô ÷ tổng weight ({formatNumberVN(totalWeight)}).
+          Ô HIẾM +{RARE_TASK_REWARD_COIN} xu có weight {rareSegment ? formatNumberVN(rareSegment.weight) : "—"} nên rất khó quay trúng.
+          Sửa xong bấm “Lưu cấu hình” để ghi lên máy chủ.
         </p>
       </section>
 
@@ -233,7 +360,7 @@ export default function SpinWheelAdmin({ showToast }) {
                   <h3 className="spin-wheel-admin__task-name">{task.name}</h3>
                   {isRareTask(task) && <span className="spin-wheel-admin__rare-badge">HIẾM</span>}
                 </div>
-                <p className="spin-wheel-admin__task-code">{task.code} · {SCOPE_LABEL[task.scope] || task.scope}</p>
+                <p className="spin-wheel-admin__task-code">{task.code} · {enumLabel(TASK_SCOPE_LABEL, task.scope)}</p>
                 {task.description && <p className="spin-wheel-admin__task-desc">{task.description}</p>}
                 <p className="spin-wheel-admin__task-meta">
                   Mục tiêu {task.target} · Thưởng +{formatNumberVN(Number(task.rewardCoin || 0))} xu

@@ -212,14 +212,13 @@ export async function listUsers() {
     .toArray()
     .catch(() => []);
   const xpMap = new Map(xpRows.map((r) => [r._id, r.total || 0]));
-  return docs.map(({ _id, passwordHash, ...rest }) => {
+  return docs.map(({ _id, passwordHash, generatedPassword: _generatedPassword, ...rest }) => {
     const cls = rest.classId ? classMap.get(rest.classId) : null;
     return {
       ...rest,
       fullName: rest.fullName || rest.name || null,
       phone: rest.phone || null,
       xp: xpMap.get(rest.id) || 0,
-      generatedPassword: rest.generatedPassword || null,
       className: cls?.name || null,
       classCode: cls?.code || null,
     };
@@ -486,9 +485,9 @@ export async function resetPassword(userId, newPassword) {
  *   mode "shared": cả lớp dùng chung một mật khẩu giáo viên tự đặt (≥6 ký tự).
  *   mode "random": mỗi em một mật khẩu riêng 6 chữ số tự sinh (dễ gõ cho
  *                  học sinh nhỏ, không trùng trong lớp).
- * Khác resetPassword đơn lẻ (generatedPassword = null): ở đây ghi
- * generatedPassword = mật khẩu mới để giáo viên xem lại ở cột Mật khẩu
- * trang Người dùng và phát cho học sinh — cùng cơ chế seed học sinh mẫu.
+ * generatedPassword chỉ còn lưu nội bộ để biết mật khẩu do hệ thống sinh;
+ * không hiện ở bảng Người dùng/API danh sách — giáo viên phát mật khẩu
+ * từ bảng kết quả ngay sau khi đặt lại (hiện một lần).
  * Chỉ đụng tài khoản role "student" đang thuộc lớp; trả
  * { count, students: [{ username, name, password }] } sắp theo họ tên.
  */

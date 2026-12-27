@@ -90,7 +90,7 @@ r.get("/", auth, async (req, res) => {
     let assignments;
     if (req.user.role === "teacher" || req.user.role === "admin") {
       assignments = await assignmentService.listAssignments({
-        classId, teacherId: req.user.sub, status,
+        classId, teacherId: req.user.sub, status, includeProgress: true,
       });
     } else {
       // Student: get assignments from their class

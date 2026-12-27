@@ -126,6 +126,9 @@ export function useClassOrganizationSync(roster) {
   // Tự lưu khi local thay đổi (sau khi đã tải xong bản server).
   useEffect(() => {
     if (!apiClassId || loadedForRef.current !== apiClassId || !localJson) return undefined;
+    // Roster chưa tải xong (students rỗng nhưng lớp có sĩ số hệ thống):
+    // normalize sẽ làm rỗng nhóm/ghế — tuyệt đối không lưu đè bản server.
+    if (!students.length && (activeClass?.apiStudentCount || 0) > 0) return undefined;
     if (localJson === lastSyncedRef.current) return undefined;
     const hasData = Object.keys(localPayload.groups.assignments).length > 0
       || Object.keys(localPayload.seating.seats).length > 0;
@@ -149,7 +152,7 @@ export function useClassOrganizationSync(roster) {
         });
     }, 800);
     return () => clearTimeout(timerRef.current);
-  }, [apiClassId, localJson, localPayload]);
+  }, [apiClassId, localJson, localPayload, students.length, activeClass?.apiStudentCount]);
 
   return { status, isApiClass: Boolean(apiClassId) };
 }

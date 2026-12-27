@@ -47,7 +47,16 @@ export const METRIC_DEFINITIONS = {
   notificationsUnread: "Thông báo chưa đọc của chính tài khoản đang đăng nhập.",
   aiAccuracy: "Tỷ lệ câu đúng chung = tổng câu đúng / tổng câu đã ra, từ ván đã chấm toàn thời gian.",
   dashboardAccuracy: "Trung bình độ chính xác của từng ván đã chấm trong cửa sổ ngày đang xem.",
+  walletCoins: "Số dư xu trong ví tài khoản (users.coins) — cùng nguồn GET /auth/me/wallet; không cộng xu ghi trong save từng game.",
+  walletStars: "Số dư sao trong ví tài khoản (users.stars) — cùng nguồn GET /auth/me/wallet.",
+  totalXp: "XP chuẩn của một tài khoản = max(tổng experience mọi bản ghi userGameProgress gồm sổ XP server thưởng, users.xp cũ) như GET /auth/me; cấp = floor(XP/120)+1.",
+  progressRecords: "Bản ghi tiến trình game thật trong userGameProgress, không tính bản ghi sổ XP __xp_ledger__.",
+  progressPlays: "Tổng gamesPlayed trên bản ghi tiến trình game thật (không tính sổ XP); khác ván đã chấm results.verified ở Dashboard.",
 };
+
+export const XP_LEDGER_GAME_ID = "__xp_ledger__";
+export const XP_PER_LEVEL = 120;
+export const levelFromXp = (xp) => Math.floor(Math.max(0, Number(xp) || 0) / XP_PER_LEVEL) + 1;
 
 const TZ_OFFSET_MS = 7 * 60 * 60 * 1000;
 const pad = (n) => String(n).padStart(2, "0");
@@ -203,3 +212,162 @@ export function summarizeAttendance(records = [], date) {
 
 /** Ticket còn chờ xử lý (chưa done/closed) — supportService dùng lại. */
 export const TICKET_OPEN_STATUSES = ["open", "processing", "pending"];
+
+const nonNegative = (v) => Math.max(0, Number(v) || 0);
+
+/**
+ * MỘT nguồn số Xu & Tiến trình cho CoinManagement/metrics/ví:
+ *  · xu/sao CHỈ từ ví tài khoản users.coins/users.stars (GET /auth/me/wallet),
+ *    không cộng xu nằm trong save/gameState từng game;
+ *  · XP chuẩn = max(tổng experience userGameProgress GỒM sổ XP, users.xp cũ)
+ *    đúng GET /auth/me — danh sách người dùng trước đây chỉ cộng progress nên
+ *    tài khoản còn XP cũ hiện thấp hơn Hồ sơ;
+ *  · bản ghi/lượt chơi/nhiệm vụ chỉ tính game thật, loại sổ __xp_ledger__;
+ *  · progress của userId không còn tài khoản đếm riêng orphan* để UI gắn
+ *    nhãn "đã xoá" thay vì in id thô, và không cộng XP của họ vào tổng XP
+ *    tài khoản hiện còn (vẫn đếm bản ghi/lượt chơi thật của hệ thống).
+ * `byUser` khoá theo users.id để UI tra XP/cấp/xu/sao của từng dòng.
+ */
+export function summarizeCoinProgress(users = [], progress = []) {
+  const userByKey = new Map();
+  for (const u of users) for (const k of userKeys(u)) userByKey.set(k, u);
+
+  const xpProgressByUser = new Map();
+  let progressRecords = 0;
+  let totalGamesPlayed = 0;
+  let totalQuestsCompleted = 0;
+  let ledgerRecords = 0;
+  let ledgerXp = 0;
+  let orphanProgressRecords = 0;
+  const orphanUserIds = new Set();
+
+  for (const p of progress) {
+    const owner = userByKey.get(String(p?.userId ?? ""));
+    const xp = nonNegative(p?.experience);
+    if (owner) {
+      const key = String(owner.id);
+      xpProgressByUser.set(key, (xpProgressByUser.get(key) || 0) + xp);
+    }
+    if (p?.gameId === XP_LEDGER_GAME_ID) {
+      ledgerRecords += 1;
+      ledgerXp += xp;
+      continue;
+    }
+    progressRecords += 1;
+    totalGamesPlayed += nonNegative(p?.gamesPlayed);
+    totalQuestsCompleted += nonNegative(p?.questsCompleted);
+    if (!owner) {
+      orphanProgressRecords += 1;
+      if (p?.userId != null && String(p.userId) !== "") orphanUserIds.add(String(p.userId));
+    }
+  }
+
+  const byUser = {};
+  let totalCoins = 0;
+  let totalStars = 0;
+  let totalXp = 0;
+  for (const u of users) {
+    const coins = nonNegative(u?.coins);
+    const stars = nonNegative(u?.stars);
+    const xp = Math.max(xpProgressByUser.get(String(u.id)) || 0, nonNegative(u?.xp));
+    totalCoins += coins;
+    totalStars += stars;
+    totalXp += xp;
+    byUser[String(u.id)] = { coins, stars, xp, level: levelFromXp(xp) };
+  }
+
+  return {
+    users: users.length,
+    totalCoins,
+    totalStars,
+    totalXp,
+    progressRecords,
+    totalGamesPlayed,
+    totalQuestsCompleted,
+    ledgerRecords,
+    ledgerXp,
+    orphanProgressRecords,
+    orphanUsers: orphanUserIds.size,
+    byUser,
+    definitions: {
+      walletCoins: METRIC_DEFINITIONS.walletCoins,
+      walletStars: METRIC_DEFINITIONS.walletStars,
+      totalXp: METRIC_DEFINITIONS.totalXp,
+      progressRecords: METRIC_DEFINITIONS.progressRecords,
+      progressPlays: METRIC_DEFINITIONS.progressPlays,
+    },
+  };
+}
+
+/**
+ * Tiến độ nộp của MỘT bài giao — một định nghĩa dùng cho danh sách +
+ * trang chi tiết: mẫu số là học sinh ghi danh hiện còn trong lớp, bài
+ * đích danh chỉ tính targetStudentIds còn trong lớp; tử số là SỐ HỌC SINH
+ * có ít nhất một bài SUBMITTED (làm nhiều lượt không nhân %); IN_PROGRESS
+ * chưa tính. Lớp không còn tồn tại → classMissing, mẫu số 0, % = null
+ * (UI hiện "—" thay vì bịa 0%).
+ */
+export function assignmentProgress(assignment, { students = [], submissions = [], classes = [], now = Date.now() } = {}) {
+  const cls = classes.find((c) => String(c.id) === String(assignment?.classId));
+  const roster = students.filter(
+    (u) => isEnrolledStudent(u) && String(u.classId) === String(assignment?.classId),
+  );
+  const targets = assignment?.targetStudentIds?.length
+    ? roster.filter((u) => assignment.targetStudentIds.includes(u.id))
+    : roster;
+  const targetIds = new Set(targets.map((u) => String(u.id)));
+  const submitted = submissions.filter(
+    (sub) => String(sub.assignmentId) === String(assignment?.id) && sub.status === "SUBMITTED",
+  );
+  const submittedStudentIds = new Set(
+    submitted.map((sub) => String(sub.studentId)).filter((id) => targetIds.has(id)),
+  );
+  const deadlineMs = assignment?.deadline ? new Date(assignment.deadline).getTime() : NaN;
+  const dueState = !Number.isFinite(deadlineMs)
+    ? "no-deadline"
+    : assignment?.status !== "ACTIVE"
+      ? "closed"
+      : deadlineMs < now
+        ? "overdue"
+        : deadlineMs - now <= 48 * 3600 * 1000
+          ? "due-soon"
+          : "open";
+  return {
+    className: cls?.name || null,
+    classMissing: !cls,
+    targetCount: targets.length,
+    submittedStudents: submittedStudentIds.size,
+    submittedPercent: targets.length
+      ? Math.round((submittedStudentIds.size / targets.length) * 100)
+      : null,
+    submissionCount: submitted.length,
+    dueState,
+  };
+}
+
+export const STUDENT_ALERT_DEFAULTS = {
+  inactiveDays: 7,
+  overdueMin: 2,
+  dropPoints: 20,
+  minAnswered: 10,
+};
+
+/**
+ * Ngưỡng cảnh báo giáo viên chỉnh được qua query, luôn kẹp về khoảng an
+ * toàn; giá trị rác/thiếu → mặc định. Trả kèm trong response để UI ghi
+ * đúng tiêu chí đang áp thay vì chữ cứng lệch số thật.
+ */
+export function normalizeStudentAlertThresholds(input = {}) {
+  const pick = (key, min, max) => {
+    const n = Math.round(Number(input?.[key]));
+    return Number.isFinite(n) && n > 0
+      ? Math.min(max, Math.max(min, n))
+      : STUDENT_ALERT_DEFAULTS[key];
+  };
+  return {
+    inactiveDays: pick("inactiveDays", 1, 90),
+    overdueMin: pick("overdueMin", 1, 20),
+    dropPoints: pick("dropPoints", 1, 100),
+    minAnswered: pick("minAnswered", 1, 200),
+  };
+}

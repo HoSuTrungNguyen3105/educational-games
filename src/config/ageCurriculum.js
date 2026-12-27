@@ -85,6 +85,9 @@ export function normalizeCurriculum(values) {
         iconUrl: String(t?.iconUrl || curriculumIconUrl(resolveCurriculumIconKey(t))),
         name: String(t?.name || ""),
         sub: String(t?.sub || ""),
+        subjectId: t?.subjectId ? String(t.subjectId) : null,
+        lessonId: t?.lessonId ? String(t.lessonId) : null,
+        lessonTitle: t?.lessonTitle ? String(t.lessonTitle) : null,
         gameId: String(t?.gameId || ""),
       })).filter((t) => t.name && t.gameId),
     };

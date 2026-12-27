@@ -107,12 +107,15 @@ function gameResolver(games, sessions, progress) {
       if (!by.has(key)) by.set(key, info);
     }
   };
-  for (const g of games) put([g._id?.toString(), g.id, g.code], { id: String(g._id?.toString() || g.id), name: g.name, code: g.code || null, status: g.status || null, subject: g.subject || null });
-  for (const s of sessions) if (s.gameName) put([s.gameId], { id: String(s.gameId), name: s.gameName, code: s.gameCode || null, status: null, subject: null });
-  for (const p of progress) if (p.gameName) put([p.gameId], { id: String(p.gameId), name: p.gameName, code: null, status: null, subject: null });
+  // orphan = phiếu kết quả còn đó nhưng game không còn trong kho quản trị:
+  // tên lấy từ session/progress chỉ để đọc được, UI phải gắn nhãn "đã gỡ"
+  // và không mở Kết quả/Phát cho id không còn tồn tại.
+  for (const g of games) put([g._id?.toString(), g.id, g.code], { id: String(g._id?.toString() || g.id), name: g.name, code: g.code || null, status: g.status || null, subject: g.subject || null, orphan: false });
+  for (const s of sessions) if (s.gameName) put([s.gameId], { id: String(s.gameId), name: s.gameName, code: s.gameCode || null, status: null, subject: null, orphan: true });
+  for (const p of progress) if (p.gameName) put([p.gameId], { id: String(p.gameId), name: p.gameName, code: null, status: null, subject: null, orphan: true });
   return (gameId) => {
     if (gameId == null) return null;
-    return by.get(String(gameId)) || { id: String(gameId), name: `Trò chơi đã gỡ · ${String(gameId).slice(0, 8)}`, code: null, status: null, subject: null };
+    return by.get(String(gameId)) || { id: String(gameId), name: `Trò chơi đã gỡ · ${String(gameId).slice(0, 8)}`, code: null, status: null, subject: null, orphan: true };
   };
 }
 
@@ -451,9 +454,10 @@ export async function getStats({ days = DEFAULT_DAYS } = {}) {
       },
       accuracyBands,
       topGames: {
-        labels: topGames.slice(0, 8).map((g) => g.name),
+        labels: topGames.slice(0, 8).map((g) => (g.orphan && !/đã gỡ/i.test(g.name) ? `${g.name} (đã gỡ)` : g.name)),
         values: topGames.slice(0, 8).map((g) => g.playedCount),
         ids: topGames.slice(0, 8).map((g) => g.id),
+        orphans: topGames.slice(0, 8).map((g) => Boolean(g.orphan)),
       },
       assignments: {
         labels: assignmentSeries.map((a) => a.title),
@@ -463,7 +467,7 @@ export async function getStats({ days = DEFAULT_DAYS } = {}) {
       },
     },
     topPlayers,
-    topGames: topGames.slice(0, 5).map(({ id, name, code, status, playedCount }) => ({ id, name, code, status, playedCount })),
+    topGames: topGames.slice(0, 5).map(({ id, name, code, status, playedCount, orphan }) => ({ id, name, code, status, playedCount, orphan: Boolean(orphan) })),
     subjects: subjects.map(({ name, count }) => ({ name, count })),
     attention: { drafts, neverPlayed },
   };

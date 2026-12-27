@@ -24,10 +24,34 @@ const SECRET_KEY_RE = /(password|passwd|pwd|secret|token|authorization|cookie|ap
 const MAX_STRING = 240;
 const MAX_DEPTH = 3;
 
+/** Che IP trong nhật ký: IPv4 giữ 3 octet đầu, IPv6 giữ 3 nhóm đầu.
+ *  Đủ để nhận diện dải mạng khi truy vết, không lộ địa chỉ đầy đủ. */
+export function maskIp(ip) {
+  const value = String(ip || "").trim().replace(/^::ffff:/i, "");
+  if (!value) return value;
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(value)) {
+    const parts = value.split(".");
+    return `${parts[0]}.${parts[1]}.${parts[2]}.*`;
+  }
+  if (value.includes(":")) {
+    const groups = value.split(":").filter(Boolean);
+    return groups.length ? `${groups.slice(0, 3).join(":")}::*` : "*";
+  }
+  return "*";
+}
+
+const maskEmail = (value) => String(value || "").replace(
+  /([A-Za-z0-9._%+-])[A-Za-z0-9._%+-]*(@[^\s@]+)/g,
+  "$1***$2",
+);
+
 /** Đệ quy loại khoá nhạy cảm + cắt chuỗi quá dài. */
 export function sanitize(value, depth = 0) {
   if (value == null) return value;
-  if (typeof value === "string") return value.length > MAX_STRING ? `${value.slice(0, MAX_STRING)}…(${value.length})` : value;
+  if (typeof value === "string") {
+    const masked = maskEmail(value);
+    return masked.length > MAX_STRING ? `${masked.slice(0, MAX_STRING)}…(${masked.length})` : masked;
+  }
   if (typeof value !== "object") return value;
   if (depth >= MAX_DEPTH) return Array.isArray(value) ? `[${value.length}]` : "{…}";
   if (Array.isArray(value)) {
@@ -36,6 +60,7 @@ export function sanitize(value, depth = 0) {
   const out = {};
   for (const [k, v] of Object.entries(value)) {
     if (SECRET_KEY_RE.test(k)) { out[k] = "[đã ẩn]"; continue; }
+    if (/^(ip|clientIp|remoteAddress)$/i.test(k)) { out[k] = maskIp(v); continue; }
     out[k] = sanitize(v, depth + 1);
   }
   return out;
@@ -105,6 +130,10 @@ export const AUDIT = {
   PARENT_LINK: "parent.link",
   PARENT_UNLINK: "parent.unlink",
   PARENT_UPDATE: "parent.update",
+  INVENTORY_CATALOG_CREATE: "inventory_catalog.create",
+  INVENTORY_CATALOG_UPDATE: "inventory_catalog.update",
+  INVENTORY_CATALOG_DELETE: "inventory_catalog.delete",
+  INVENTORY_CATALOG_RESTORE: "inventory_catalog.restore",
 };
 
 /**
@@ -123,13 +152,13 @@ export async function record({ req, action, target = "", result = "success", mes
       id: stampUid("log"),
       at: new Date(),
       action: String(action || "unknown").slice(0, 60),
-      target: String(target || "").slice(0, 200),
+      target: maskEmail(String(target || "")).slice(0, 200),
       result: result === "fail" ? "fail" : "success",
-      message: String(message || "").slice(0, 300),
+      message: maskEmail(String(message || "")).slice(0, 300),
       actorId: u?.sub || u?.id || u?.userId || null,
       actorName: u?.name || u?.username || null,
       actorRole: u?.role || null,
-      ip: clientIp(req) || null,
+      ip: maskIp(clientIp(req)) || null,
       userAgent: req?.headers?.["user-agent"] ? String(req.headers["user-agent"]).slice(0, 180) : null,
     };
     const clean = sanitize(meta);
@@ -209,9 +238,9 @@ export async function list(q = {}) {
       message: r.message || "",
       actorName: r.actorName || actorById.get(r.actorId)?.name || actorById.get(r.actorId)?.username || "—",
       actorRole: r.actorRole || actorById.get(r.actorId)?.role || "",
-      ip: r.ip || "",
+      ip: maskIp(r.ip), // bản ghi cũ còn IP đầy đủ cũng bị che khi đọc
       userAgent: r.userAgent || "",
-      meta: r.meta || null,
+      meta: r.meta ? sanitize(r.meta) : null,
     })),
     total,
     page,

@@ -41,6 +41,40 @@ export const BUILTIN_ROLES = Object.entries(ROLES).map(([key, role]) => ({
   seedVersion: ROLES_SEED_VERSION,
 }));
 
+/** Quyền cho route/trang mới chưa có ô ma trận trong FEATURES
+ *  (lessons/documents/gradebook/curriculum/class-tools/audit/automation/
+ *  novels/client-errors/dashboard). Seed vào catalog `permissions` để
+ *  trang Phân quyền nhìn thấy/gán được; đồng thời là quyền nền theo vai
+ *  trò trong getRolePermissions để route mới không rơi về `profile`
+ *  (mọi tài khoản đăng nhập) trước khi admin gán tay. Giáo viên KHÔNG có
+ *  audit/automation/novels — các route đó chỉ admin. */
+export const EXTRA_ROUTE_PERMISSIONS = [
+  ["lessons.view", "Bài học - Xem", "lessons"], ["lessons.edit", "Bài học - Sửa", "lessons"], ["lessons.delete", "Bài học - Xóa", "lessons"],
+  ["documents.view", "Tài liệu - Xem", "documents"], ["documents.edit", "Tài liệu - Sửa", "documents"], ["documents.delete", "Tài liệu - Xóa", "documents"],
+  ["gradebook.view", "Sổ điểm - Xem", "gradebook"],
+  ["curriculum.view", "Chương trình học - Xem", "curriculum"], ["curriculum.edit", "Chương trình học - Sửa", "curriculum"],
+  ["class_tools.view", "Công cụ lớp học - Xem", "class_tools"], ["class_tools.edit", "Công cụ lớp học - Sửa", "class_tools"],
+  ["dashboard.view", "Tổng quan quản trị - Xem", "dashboard"],
+  ["client_errors.view", "Lỗi hệ thống - Xem", "client_errors"], ["client_errors.delete", "Lỗi hệ thống - Xóa", "client_errors"],
+  ["audit_logs.view", "Nhật ký thao tác - Xem", "audit_logs"],
+  ["automation.view", "Tự động hoá - Xem", "automation"], ["automation.edit", "Tự động hoá - Sửa", "automation"],
+  ["novels.view", "Truyện AI - Xem", "novels"], ["novels.edit", "Truyện AI - Sửa", "novels"], ["novels.delete", "Truyện AI - Xóa", "novels"],
+].map(([slug, name_vi, module]) => ({
+  id: slug, slug, name_vi, name_en: slug, module,
+  module_vi: module, module_en: module, feature_key: null, action: null,
+  is_base: false, is_standalone: true,
+}));
+
+const TEACHER_ROUTE_PERMISSIONS = EXTRA_ROUTE_PERMISSIONS
+  .map((p) => p.slug)
+  .filter((slug) => !/^(audit_logs|automation|novels)\./.test(slug) && slug !== "client_errors.delete");
+
+export function routePermissionsForRole(roleKey) {
+  if (roleKey === "admin") return EXTRA_ROUTE_PERMISSIONS.map((p) => p.slug);
+  if (roleKey === "teacher") return [...TEACHER_ROUTE_PERMISSIONS];
+  return [];
+}
+
 async function ensureSeeded() {
   const col = getCollection(COLLECTION);
   const keys = BUILTIN_ROLES.map((r) => r.key);
@@ -377,13 +411,13 @@ export async function getRolePermissions(roleKey) {
       // toàn bộ /api/parents bị 403 dù đã liên kết con. Gộp quyền cơ bản khi đọc
       // để bất biến đúng cả với dữ liệu cũ; vai trò built-in mà bảng gán rỗng
       // hẳn thì rơi về cấu hình tĩnh thay vì trả mảng rỗng.
-      if (!slugs.length && ROLES[key]) return [...new Set([...ROLES[key].permissions, ...basePermissionsForRole(key)])];
-      return [...new Set([...slugs, ...basePermissionsForRole(key)])];
+      if (!slugs.length && ROLES[key]) return [...new Set([...ROLES[key].permissions, ...basePermissionsForRole(key), ...routePermissionsForRole(key)])];
+      return [...new Set([...slugs, ...basePermissionsForRole(key), ...routePermissionsForRole(key)])];
     }
   } catch {
     /* DB lỗi/collections trống → dùng cấu hình tĩnh bên dưới */
   }
-  return [...(ROLES[key]?.permissions || [])];
+  return [...new Set([...(ROLES[key]?.permissions || []), ...routePermissionsForRole(key)])];
 }
 
 // ── role_permissions: bảng gán quyền cho từng vai trò ──────────────────
@@ -688,7 +722,7 @@ export async function getRolePermissionsCached(roleKey) {
 const PERMISSIONS_COLLECTION = "permissions";
 
 /** Meta tĩnh theo slug (nhãn mô-đun, cờ quyền cơ bản) để bổ sung vào bản ghi catalog đọc từ DB. */
-const CATALOG_META_BY_SLUG = new Map(PERMISSION_CATALOG.map((p) => [p.slug, p]));
+const CATALOG_META_BY_SLUG = new Map([...PERMISSION_CATALOG, ...EXTRA_ROUTE_PERMISSIONS].map((p) => [p.slug, p]));
 
 function fmtDateTime(value) {
   const d = value ? new Date(value) : new Date();
@@ -734,7 +768,7 @@ function mergeFilters(...filters) {
 async function ensurePermissionsSeeded() {
   const col = getCollection(PERMISSIONS_COLLECTION);
   const existing = new Set((await col.find({}, { projection: { slug: 1 } }).toArray()).map((d) => d.slug));
-  const missing = PERMISSION_CATALOG.filter((p) => !existing.has(p.slug));
+  const missing = [...PERMISSION_CATALOG, ...EXTRA_ROUTE_PERMISSIONS].filter((p) => !existing.has(p.slug));
   if (!missing.length) return col;
   const top = await col.find({}, { projection: { id: 1 } }).sort({ id: -1 }).limit(1).toArray();
   let seq = (top[0]?.id || 0) + 1;

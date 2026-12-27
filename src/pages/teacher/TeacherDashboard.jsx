@@ -43,9 +43,9 @@ export function GameCard({ game, onEdit, onResults, onDelete, onShare }) {
         <p className="teacher-dashboard__text admin-muted-text clamp-2">{game.description}</p>
       </div>
       <div className="teacher-dashboard__layout--3 admin-muted-text admin-flex-row">
-        <span>{game.subject}</span>
+        <span>{game.subject || "Chưa phân môn"}</span>
         <span>·</span>
-        <span>{tpl ? tpl.category : ""}</span>
+        <span>{tpl ? tpl.category : "Mẫu đã gỡ"}</span>
         <span>·</span>
         <span>{game.questionsCount} câu hỏi</span>
         <span>·</span>
@@ -541,7 +541,7 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
           title="Trò chơi nhiều ván đã chấm nhất"
           icon={<Gamepad2 className="teacher-dashboard__chart-card--2" />}
           footer={<TopGameActions games={stats.topGames} onResults={onResults} onLive={onLive} />}
-          caption="Toàn thời gian · chỉ ván đã được máy chủ chấm, khớp thẻ game ở Kho trò chơi."
+          caption="Toàn thời gian · chỉ ván đã được máy chủ chấm, khớp thẻ game ở Kho trò chơi. Game ghi (đã gỡ) là phiếu cũ của trò chơi không còn trong kho — chỉ để đọc lịch sử."
         >
           <BarsChart
             labels={s.topGames.labels}
@@ -685,10 +685,17 @@ function TopGameActions({ games, onResults, onLive }) {
     <div className="teacher-dashboard__block--8">
       {list.map((g) => (
         <div key={g.id} className="teacher-dashboard__layout--20 admin-flex-row">
-          <span className="teacher-dashboard__text--39 admin-flex-grow admin-min-width-zero">{g.name}</span>
+          <span className="teacher-dashboard__text--39 admin-flex-grow admin-min-width-zero">
+            {g.name}
+            {g.orphan && (
+              <span className="teacher-dashboard__badge admin-bg-surface admin-accent-surface admin-pill" title="Trò chơi không còn trong kho quản trị — phiếu kết quả cũ vẫn được tính vào lịch sử">
+                Đã gỡ khỏi kho
+              </span>
+            )}
+          </span>
           <span className="teacher-dashboard__text--40 admin-muted-text">{g.playedCount} ván đã chấm</span>
-          <Button onClick={() => onResults(g.id)} className="teacher-dashboard__button--8">Kết quả</Button>
-          {g.status === "published" && (
+          {!g.orphan && <Button onClick={() => onResults(g.id)} className="teacher-dashboard__button--8">Kết quả</Button>}
+          {!g.orphan && g.status === "published" && (
             <Button onClick={() => onLive(g)} className="teacher-dashboard__button--9">Phát <IconCast className="teacher-dashboard__icon-cast--2" /></Button>
           )}
         </div>

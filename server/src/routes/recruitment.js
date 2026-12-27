@@ -43,14 +43,10 @@ function rateLimited(userId) {
 
 const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/;
 
-// Trang tuyển dụng hỏi endpoint này để hiện hộp xem trước: thư sẽ gửi TỪ
-// Gmail nào + server đã cấu hình gửi hay chưa (chưa thì báo trung thực).
+// Trang tuyển dụng hỏi endpoint này để biết server đã cấu hình gửi thư
+// hay chưa. KHÔNG trả địa chỉ email gửi nội bộ ra client.
 router.get("/config", (_req, res) => {
-  const configured = isMailConfigured();
-  sendSuccess(res, {
-    configured,
-    from: configured ? process.env.EMAIL_USER || null : null,
-  });
+  sendSuccess(res, { configured: isMailConfigured(), from: null });
 });
 
 router.post("/send-application", uploadCv, async (req, res) => {
@@ -58,7 +54,7 @@ router.post("/send-application", uploadCv, async (req, res) => {
     if (!isMailConfigured()) {
       return sendError(
         res,
-        "Server chưa cấu hình email gửi (thiếu EMAIL_USER/EMAIL_PASS trên Render) — chưa gửi được thư.",
+        "Server chưa cấu hình email gửi — chưa gửi được thư.",
         503
       );
     }

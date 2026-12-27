@@ -1,4 +1,6 @@
 import { getCollection } from "../db.js";
+import { normalizeStudentAlertThresholds } from "./metricsDefinitions.js";
+export { normalizeStudentAlertThresholds, STUDENT_ALERT_DEFAULTS } from "./metricsDefinitions.js";
 
 // ── Cảnh báo học sinh cần chú ý (Nguyên giao 2026-12-11) ─────────────────
 // Gom học sinh có dấu hiệu cần giáo viên can thiệp, từ dữ liệu thật:
@@ -11,12 +13,10 @@ import { getCollection } from "../db.js";
 // (teacher_classes, cùng quy ước với bản đồ nhiệt).
 
 const DAY = 24 * 3600 * 1000;
-const INACTIVE_DAYS = 7;
-const OVERDUE_MIN = 2;
-const DROP_MIN_POINTS = 20;
-const MIN_ANSWERED = 10;
 
-export async function getStudentAlerts(requester) {
+export async function getStudentAlerts(requester, options = {}) {
+  const thresholds = normalizeStudentAlertThresholds(options);
+  const { inactiveDays: INACTIVE_DAYS, overdueMin: OVERDUE_MIN, dropPoints: DROP_MIN_POINTS, minAnswered: MIN_ANSWERED } = thresholds;
   let classIds = null; // null = mọi lớp (admin)
   if (requester.role !== "admin") {
     const mappings = await getCollection("teacher_classes")
@@ -24,14 +24,14 @@ export async function getStudentAlerts(requester) {
       .toArray();
     classIds = mappings.map((m) => m.classId);
     if (!classIds.length) {
-      return { alerts: [], scope: "own-classes", classCount: 0, generatedAt: new Date().toISOString() };
+      return { alerts: [], scope: "own-classes", classCount: 0, thresholds, counts: { total: 0, inactive: 0, overdue: 0, "accuracy-drop": 0, high: 0 }, generatedAt: new Date().toISOString() };
     }
   }
 
   const studentQuery = { role: "student", ...(classIds ? { classId: { $in: classIds } } : {}) };
   const students = await getCollection("users").find(studentQuery).toArray();
   if (!students.length) {
-    return { alerts: [], scope: classIds ? "own-classes" : "all", classCount: classIds?.length ?? null, generatedAt: new Date().toISOString() };
+    return { alerts: [], scope: classIds ? "own-classes" : "all", classCount: classIds?.length ?? null, thresholds, counts: { total: 0, inactive: 0, overdue: 0, "accuracy-drop": 0, high: 0 }, generatedAt: new Date().toISOString() };
   }
   const studentIds = students.map((s) => s.id);
   const now = Date.now();
@@ -162,10 +162,19 @@ export async function getStudentAlerts(requester) {
   }
 
   alerts.sort((a, b) => b.reasons.length - a.reasons.length || a.name.localeCompare(b.name, "vi"));
+  const countReason = (type) => alerts.filter((a) => a.reasons.some((r) => r.type === type)).length;
   return {
     alerts,
     scope: classIds ? "own-classes" : "all",
     classCount: classIds ? classIds.length : classes.length,
+    thresholds,
+    counts: {
+      total: alerts.length,
+      inactive: countReason("inactive"),
+      overdue: countReason("overdue"),
+      "accuracy-drop": countReason("accuracy-drop"),
+      high: alerts.filter((a) => a.severity === "high").length,
+    },
     generatedAt: nowIso,
   };
 }

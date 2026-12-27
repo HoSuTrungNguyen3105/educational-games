@@ -133,3 +133,35 @@ export function buildApiClassEntry(apiClass, apiStudents, existing = null) {
   }
   return entry;
 }
+
+/** Áp organization trên server (id học sinh thật) xuống entry local
+ *  (id api-<classId>-<studentId>). Server trống → giữ bản local để hook
+ *  đồng bộ đẩy lên khi mở tab Chia nhóm/Chỗ ngồi. */
+export function applyRemoteOrganization(entry, remote) {
+  if (!remote || !entry?.apiClassId) return entry;
+  const localId = (realId) => apiLocalStudentId(entry.apiClassId, realId);
+  const mapObj = (obj) => Object.fromEntries(
+    Object.entries(obj ?? {}).map(([id, v]) => [localId(id), v]),
+  );
+  const groups = remote.groups ? {
+    ...remote.groups,
+    assignments: mapObj(remote.groups.assignments),
+    roles: mapObj(remote.groups.roles),
+    pinned: mapObj(remote.groups.pinned),
+    excluded: mapObj(remote.groups.excluded),
+  } : null;
+  const seating = remote.seating ? {
+    ...remote.seating,
+    seats: Object.fromEntries(Object.entries(remote.seating.seats ?? {}).map(([seat, id]) => [seat, localId(id)])),
+    pinned: mapObj(remote.seating.pinned),
+  } : null;
+  const hasRemote = Object.keys(groups?.assignments ?? {}).length > 0
+    || Object.keys(seating?.seats ?? {}).length > 0;
+  if (!hasRemote) return entry;
+  return {
+    ...entry,
+    ...(groups ? { groups } : {}),
+    ...(seating ? { seating } : {}),
+    organizationUpdatedAt: remote.updatedAt || null,
+  };
+}

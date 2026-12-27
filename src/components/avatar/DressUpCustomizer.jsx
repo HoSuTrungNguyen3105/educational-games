@@ -13,7 +13,9 @@ import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import {
   getDressUp, sanitizeFor, renderDressUpSvg,
   itemLabel, outfitKey, ensureDressUpCss, kidDefaultOutfit,
+  AVATAR_ITEMS_CONFIG_KEY, setAvatarItemOverrides, isAvatarItemHidden,
 } from "../../lib/dressUpAvatar.js";
+import { gameConfigStore } from "../../services/api.js";
 import { PrimaryButton, GhostButton } from "../ui";
 import { Ban, Check, Dices, Eye, Rotate3d, RotateCcw, Save, X } from "lucide-react";
 import CharacterStage from "../character/CharacterStage.jsx";
@@ -254,6 +256,20 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  const [, setOverridesVersion] = useState(0);
+  useEffect(() => {
+    if (kind !== "avatar") return undefined;
+    let alive = true;
+    gameConfigStore.get(AVATAR_ITEMS_CONFIG_KEY)
+      .then((r) => {
+        if (!alive) return;
+        setAvatarItemOverrides(r?.config?.values?.overrides);
+        setOverridesVersion((v) => v + 1);
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [kind]);
+
   const tabs = useMemo(() => cfg.tabs(draft), [cfg, draft]);
   /* Hàng tab của chế độ 2D hiện tại — tab 🎨 2D đã thành chế độ riêng. */
   const svgTabs = useMemo(() => tabs.filter((t) => t.k !== "pixel"), [tabs]);
@@ -310,7 +326,10 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
     for (const t of cfg.tabs(draft)) {
       if (keep.includes(t.k) || t.k === "pixel") continue;
       const c = cfg.cfg(t.k, draft);
-      next[t.k] = pickOne(c.nullable ? [null, ...c.ids] : c.ids);
+      const visibleIds = kind === "avatar"
+        ? c.ids.filter((id) => !isAvatarItemHidden(t.k, id) || draft[t.k] === id)
+        : c.ids;
+      next[t.k] = pickOne(c.nullable ? [null, ...visibleIds] : visibleIds);
     }
     setDraft(cfg.sanitize(next));
     setJumpKey((k) => k + 1);
@@ -349,7 +368,9 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
     }
   }
 
-  const ids = activeCfg?.ids || [];
+  const ids = (activeCfg?.ids || []).filter(
+    (id) => kind !== "avatar" || !isAvatarItemHidden(field, id) || draft[field] === id,
+  );
   const svg = useMemo(() => renderDressUpSvg(kind, draft), [kind, draft]);
 
   return (

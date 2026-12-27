@@ -2,6 +2,7 @@ import { Router } from "express";
 import { authenticate } from "../middleware/auth.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 import * as gardenService from "../services/gardenService.js";
+import { record as audit, AUDIT } from "../services/auditService.js";
 
 const router = Router();
 
@@ -88,10 +89,43 @@ router.post("/use-item", authenticate, async (req, res, next) => {
   } catch (e) { sendError(res, e.message, 400); }
 });
 
-router.get("/catalog", authenticate, async (req,res,next)=>{ try{ sendSuccess(res,{catalog:await gardenService.getInventoryCatalog()}); }catch(e){next(e);} });
+router.get("/catalog", authenticate, async (req,res,next)=>{
+  try{
+    const catalog = await gardenService.getInventoryCatalog();
+    // Danh sách đã xoá chỉ admin cần (khôi phục) — không lộ cho học sinh.
+    const deletedItems = req.user.role === "admin" ? await gardenService.getDeletedInventoryItems() : [];
+    sendSuccess(res,{catalog, deletedItems});
+  }catch(e){next(e);}
+});
+const catalogAdminOnly = (req,res) => {
+  if (req.user.role === "admin") return true;
+  sendError(res,"Chỉ quản trị viên mới sửa catalog Kho đồ",403);
+  return false;
+};
+router.post("/catalog", authenticate, async (req,res,next)=>{
+  if (!catalogAdminOnly(req,res)) return;
+  try{
+    const item = await gardenService.createInventoryCatalogItem(req.body||{});
+    audit({ req, action: AUDIT.INVENTORY_CATALOG_CREATE, target: `inventory:${item.id}`, message: `Thêm vật phẩm Kho đồ "${item.name}" (${item.price} xu)` }).catch(()=>{});
+    sendSuccess(res,{item});
+  }catch(e){sendError(res,e.message,400);}
+});
 router.put("/catalog/:itemId", authenticate, async (req,res,next)=>{
-  if (req.user.role !== "admin") return sendError(res,"Chỉ quản trị viên mới sửa catalog Kho đồ",403);
-  try{ sendSuccess(res,{item:await gardenService.updateInventoryCatalogItem(req.params.itemId, req.body||{})}); }catch(e){sendError(res,e.message,400);}
+  if (!catalogAdminOnly(req,res)) return;
+  try{
+    const item = await gardenService.updateInventoryCatalogItem(req.params.itemId, req.body||{});
+    const restored = req.body?.deleted === false;
+    audit({ req, action: restored ? AUDIT.INVENTORY_CATALOG_RESTORE : AUDIT.INVENTORY_CATALOG_UPDATE, target: `inventory:${item.id}`, message: `${restored ? "Khôi phục" : "Sửa"} vật phẩm Kho đồ "${item.name}"` }).catch(()=>{});
+    sendSuccess(res,{item});
+  }catch(e){sendError(res,e.message,400);}
+});
+router.delete("/catalog/:itemId", authenticate, async (req,res,next)=>{
+  if (!catalogAdminOnly(req,res)) return;
+  try{
+    const result = await gardenService.deleteInventoryCatalogItem(req.params.itemId);
+    audit({ req, action: AUDIT.INVENTORY_CATALOG_DELETE, target: `inventory:${result.id}`, message: `Xoá vật phẩm Kho đồ "${result.name}" khỏi cửa hàng` }).catch(()=>{});
+    sendSuccess(res,result);
+  }catch(e){sendError(res,e.message,400);}
 });
 router.post("/consume-bonus-spin", authenticate, async (req,res,next)=>{ try{ sendSuccess(res, await gardenService.consumeBonusSpin(req.user.sub)); }catch(e){sendError(res,e.message,400);} });
 export default router;

@@ -34,7 +34,12 @@ export const adminNotifyApi = {
   async deleteDraft(id) {
     return apiFetch(`/notifications/broadcast-drafts/${encodeURIComponent(id)}`, { method: "DELETE" });
   },
-  async studentAlerts() {
-    return apiFetch("/stats/student-alerts");
+  async studentAlerts(thresholds = {}) {
+    const p = new URLSearchParams();
+    for (const key of ["inactiveDays", "overdueMin", "dropPoints", "minAnswered"]) {
+      if (thresholds[key] != null && thresholds[key] !== "") p.set(key, thresholds[key]);
+    }
+    const qs = p.toString();
+    return apiFetch(`/stats/student-alerts${qs ? `?${qs}` : ""}`);
   },
 };

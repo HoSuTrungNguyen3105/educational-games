@@ -15,24 +15,181 @@ function ensureInventory(garden) {
     const n = Math.floor(Number(garden.inventory[item.id]));
     garden.inventory[item.id] = Number.isFinite(n) && n > 0 ? n : 0;
   }
+  // Vật phẩm admin tự thêm (custom) không nằm trong INVENTORY_ITEMS: giữ
+  // số lượng đã sở hữu, chỉ chuẩn hoá về số nguyên >= 0.
+  for (const [id, qty] of Object.entries(garden.inventory)) {
+    const n = Math.floor(Number(qty));
+    garden.inventory[id] = Number.isFinite(n) && n > 0 ? n : 0;
+  }
 }
+
+/* ── Catalog Kho đồ: mặc định trong code + bản ghi admin trong
+   collection inventoryCatalog. Bản ghi có thể là:
+   - override vật phẩm mặc định { id, price?, active?, name?, ... }
+   - vật phẩm tự thêm { id, custom:true, name, desc, category, rarity,
+     price, icon, tone, effect, active }
+   - bia mộ xoá vật phẩm mặc định { id, deleted:true } (khôi phục được;
+     học sinh đã sở hữu vẫn dùng được vì useGardenItem tra cả bản đã xoá). */
+const INVENTORY_CATEGORIES = new Set(["garden", "study", "pet", "special"]);
+const INVENTORY_RARITIES = new Set(["common", "rare", "epic", "legendary"]);
+const INVENTORY_ICONS = new Set(INVENTORY_ITEMS.map((i) => i.icon));
+// Trần hiệu ứng theo loại — khớp cách useGardenItem áp hiệu ứng thật.
+const EFFECT_LIMITS = {
+  boost: ["percent", 1, 100], lens: ["percent", 0, 100],
+  water: ["amount", 1, 50], xp: ["amount", 1, 1000], star: ["amount", 1, 10],
+  streak_shield: ["amount", 1, 10], spin: ["amount", 1, 10],
+  pet_food: ["amount", 1, 20], pet_toy: ["amount", 1, 100],
+};
+
+export function validateInventoryEffect(effect) {
+  if (!effect || typeof effect !== "object" || Array.isArray(effect)) throw new Error("Hiệu ứng không hợp lệ");
+  if (effect.type === "seeds") {
+    const seeds = effect.seeds;
+    if (!seeds || typeof seeds !== "object" || Array.isArray(seeds) || !Object.keys(seeds).length) {
+      throw new Error("Hiệu ứng hạt giống cần danh sách hạt");
+    }
+    const out = {};
+    for (const [plantId, count] of Object.entries(seeds)) {
+      if (!/^[a-z][a-z0-9_]{0,39}$/.test(plantId)) throw new Error(`Mã hạt giống không hợp lệ: ${plantId}`);
+      const n = Math.floor(Number(count));
+      if (!Number.isFinite(n) || n < 1 || n > 10) throw new Error("Số hạt mỗi loại phải là 1–10");
+      out[plantId] = n;
+    }
+    return { type: "seeds", seeds: out };
+  }
+  const limit = EFFECT_LIMITS[effect.type];
+  if (!limit) throw new Error(`Loại hiệu ứng không hỗ trợ: ${effect.type || "(trống)"}`);
+  const [field, min, max] = limit;
+  const n = Math.floor(Number(effect[field]));
+  if (!Number.isFinite(n) || n < min || n > max) throw new Error(`Hiệu ứng ${effect.type}: ${field} phải là ${min}–${max}`);
+  return { type: effect.type, [field]: n };
+}
+
+/** Chuẩn hoá field vật phẩm; partial=true chỉ lấy field có mặt (sửa). */
+export function validateInventoryItemInput(input = {}, { partial = false } = {}) {
+  const out = {};
+  const has = (k) => input[k] !== undefined;
+  const need = (k) => { if (!partial && !has(k)) throw new Error(`Thiếu ${k}`); return has(k); };
+  if (need("name")) {
+    out.name = String(input.name || "").trim().slice(0, 80);
+    if (!out.name) throw new Error("Tên vật phẩm không được trống");
+  }
+  if (has("desc")) out.desc = String(input.desc || "").trim().slice(0, 300);
+  else if (!partial) out.desc = "";
+  if (need("category")) {
+    if (!INVENTORY_CATEGORIES.has(input.category)) throw new Error("Danh mục không hợp lệ");
+    out.category = input.category;
+  }
+  if (has("rarity")) {
+    if (!INVENTORY_RARITIES.has(input.rarity)) throw new Error("Độ hiếm không hợp lệ");
+    out.rarity = input.rarity;
+  } else if (!partial) out.rarity = "common";
+  if (need("price")) {
+    const n = Math.floor(Number(input.price));
+    if (!Number.isFinite(n) || n < 0 || n > 100000) throw new Error("Giá phải là số nguyên 0–100.000 xu");
+    out.price = n;
+  }
+  if (has("icon")) {
+    if (!INVENTORY_ICONS.has(input.icon)) throw new Error("Icon không hợp lệ");
+    out.icon = input.icon;
+  } else if (!partial) out.icon = "star";
+  if (has("tone")) {
+    if (!/^#[0-9a-fA-F]{6}$/.test(String(input.tone || ""))) throw new Error("Màu phải dạng #rrggbb");
+    out.tone = String(input.tone).toLowerCase();
+  } else if (!partial) out.tone = "#0f766e";
+  if (need("effect")) out.effect = validateInventoryEffect(input.effect);
+  if (has("active")) out.active = input.active !== false;
+  return out;
+}
+
+async function inventoryCatalogDocs() {
+  return getCollection("inventoryCatalog").find({}).toArray().catch(() => []);
+}
+
+function mergeCatalogItem(base, doc) {
+  const merged = { ...base };
+  for (const k of ["name", "desc", "category", "rarity", "icon", "tone", "effect"]) {
+    if (doc?.[k] !== undefined) merged[k] = doc[k];
+  }
+  if (doc?.price !== undefined && Number.isFinite(Number(doc.price))) {
+    merged.price = Math.max(0, Math.floor(Number(doc.price)));
+  }
+  merged.active = doc?.active !== false;
+  merged.custom = doc?.custom === true;
+  merged.deleted = doc?.deleted === true;
+  return merged;
+}
+
+/** Catalog đang bán/hiển thị (không gồm vật phẩm đã xoá). */
 export async function getInventoryCatalog() {
-  const overrides = await getCollection("inventoryCatalog").find({}).toArray().catch(() => []);
-  const map = new Map(overrides.map(o => [o.id, o]));
-  return INVENTORY_ITEMS.map(item => {
-    const o = map.get(item.id) || {};
-    return { ...item, price: Number.isFinite(Number(o.price)) && o.price !== undefined ? Math.max(0, Math.floor(Number(o.price))) : item.price, active: o.active !== false };
-  });
+  const docs = await inventoryCatalogDocs();
+  const map = new Map(docs.map((o) => [o.id, o]));
+  const builtins = INVENTORY_ITEMS
+    .map((item) => mergeCatalogItem(item, map.get(item.id)))
+    .filter((item) => !item.deleted);
+  const customs = docs
+    .filter((doc) => doc.custom === true && doc.deleted !== true && !inventoryItemById(doc.id))
+    .map((doc) => mergeCatalogItem({ id: doc.id }, doc));
+  return [...builtins, ...customs].map(({ deleted, ...item }) => item);
 }
-export async function updateInventoryCatalogItem(id, { price, active } = {}) {
-  const item = inventoryItemById(id); if (!item) throw new Error("Vật phẩm không tồn tại");
+
+/** Vật phẩm đã xoá (admin khôi phục) — chỉ id + tên. */
+export async function getDeletedInventoryItems() {
+  const docs = await inventoryCatalogDocs();
+  return docs.filter((doc) => doc.deleted === true).map((doc) => ({
+    id: doc.id,
+    name: doc.name || inventoryItemById(doc.id)?.name || doc.id,
+    custom: doc.custom === true,
+  }));
+}
+
+async function catalogItem(id, { includeDeleted = false } = {}) {
+  const doc = (await inventoryCatalogDocs()).find((o) => o.id === id) || null;
+  const base = inventoryItemById(id) || (doc?.custom ? { id } : null);
+  if (!base) return null;
+  const item = mergeCatalogItem(base, doc);
+  if (item.deleted && !includeDeleted) return null;
+  return item;
+}
+
+export async function createInventoryCatalogItem(input = {}) {
+  const id = String(input.id || "").trim().toLowerCase();
+  if (!/^[a-z][a-z0-9_]{2,59}$/.test(id)) {
+    throw new Error("Mã vật phẩm phải là chữ thường/số/gạch dưới, bắt đầu bằng chữ, 3–60 ký tự");
+  }
+  if (inventoryItemById(id)) throw new Error("Mã vật phẩm đã tồn tại trong catalog mặc định");
+  const existing = await getCollection("inventoryCatalog").findOne({ id });
+  if (existing && existing.deleted !== true) throw new Error("Mã vật phẩm đã tồn tại");
+  const item = { id, custom: true, deleted: false, active: true, ...validateInventoryItemInput(input), updatedAt: new Date().toISOString() };
+  await getCollection("inventoryCatalog").updateOne({ id }, { $set: item }, { upsert: true });
+  return catalogItem(id);
+}
+
+export async function updateInventoryCatalogItem(id, input = {}) {
+  const current = await catalogItem(id, { includeDeleted: true });
+  if (!current) throw new Error("Vật phẩm không tồn tại");
+  if (current.deleted && input.deleted !== false) throw new Error("Vật phẩm đã xoá — khôi phục trước khi sửa");
   const patch = { id, updatedAt: new Date().toISOString() };
-  if (price !== undefined) { const n=Math.floor(Number(price)); if(!Number.isFinite(n)||n<0||n>100000) throw new Error("Giá không hợp lệ"); patch.price=n; }
-  if (active !== undefined) patch.active = !!active;
+  if (input.deleted === false) patch.deleted = false;
+  Object.assign(patch, validateInventoryItemInput(input, { partial: true }));
+  if (Object.keys(patch).length <= 2) throw new Error("Không có gì để cập nhật");
   await getCollection("inventoryCatalog").updateOne({ id }, { $set: patch }, { upsert: true });
-  return (await getInventoryCatalog()).find(i=>i.id===id);
+  return catalogItem(id, { includeDeleted: true });
 }
-async function catalogItem(id){ return (await getInventoryCatalog()).find(i=>i.id===id)||null; }
+
+export async function deleteInventoryCatalogItem(id) {
+  const current = await catalogItem(id, { includeDeleted: true });
+  if (!current) throw new Error("Vật phẩm không tồn tại");
+  if (current.deleted) throw new Error("Vật phẩm đã xoá rồi");
+  // Xoá mềm cho cả custom lẫn mặc định: học sinh đã sở hữu vẫn dùng được,
+  // admin khôi phục được; chỉ gỡ khỏi cửa hàng/catalog hiển thị.
+  await getCollection("inventoryCatalog").updateOne(
+    { id },
+    { $set: { id, deleted: true, custom: current.custom === true, name: current.name, updatedAt: new Date().toISOString() } },
+    { upsert: true },
+  );
+  return { id, name: current.name, deleted: true };
+}
 
 function ensureWater(garden) {
   if (typeof garden.waterDrops !== 'number') garden.waterDrops = 5;
@@ -284,7 +441,7 @@ export async function buyGardenItem(userId, itemId) {
 }
 
 export async function useGardenItem(userId, itemId) {
-  const item = inventoryItemById(itemId);
+  const item = await catalogItem(itemId, { includeDeleted: true });
   if (!item) throw new Error("Vật phẩm không hợp lệ");
   const col = getCollection("gardens");
   let garden = await col.findOne({ userId });

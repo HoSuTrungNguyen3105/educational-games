@@ -29,6 +29,13 @@ function randomEmail(name) {
   return slug + num + "@" + randomItem(RANDOM_DOMAINS);
 }
 
+// Email nội bộ do seed sinh (@…eduplay.local) không phải hộp thư thật —
+// ẩn khỏi bảng/thẻ/CSV; form sửa vẫn giữ giá trị để không xoá âm thầm.
+const visibleEmail = (email) => {
+  const value = String(email || "").trim();
+  return /@[^\s@]+\.local$/i.test(value) ? "" : value;
+};
+
 const rolePillCls = (role) =>
   role === "admin" ? "user__role-pill admin-bg-surface admin-accent-surface"
     : role === "teacher" ? "user__role-pill--2 admin-border-ticket admin-bg-surface admin-accent-surface"
@@ -219,7 +226,7 @@ export default function UserManagement({ user, showToast }) {
       const lines = rows.map((u) => [
         u.fullName || u.name, u.name, u.phone || "", u.username, getRoleLabel(u.role), u.className || "",
         u.studentCode || "", u.gender === "boy" ? "Nam" : u.gender === "girl" ? "Nữ" : "",
-        u.email || "", u.createdAt ? formatDateVN(u.createdAt) : "",
+        visibleEmail(u.email), u.createdAt ? formatDateVN(u.createdAt) : "",
       ].map(esc).join(","));
       const blob = new Blob(["\uFEFF" + [header.map(esc).join(","), ...lines].join("\r\n")], { type: "text/csv;charset=utf-8" });
       const url = URL.createObjectURL(blob);
@@ -509,7 +516,7 @@ export default function UserManagement({ user, showToast }) {
         emptyLabel={query || roleFilter !== "all" ? "Không tìm thấy tài khoản nào khớp bộ lọc." : "Chưa có tài khoản nào."}
         onCreate={openCreate}
         search={{ value: query, onChange: setQuery, placeholder: "Tìm người dùng" }}
-        headers={[...(canBulk ? [<Checkbox key="sel-all" checked={sel.allSelected((users ?? []).map((u) => u.id))} onChange={() => sel.toggleAll((users ?? []).map((u) => u.id))} />] : []), "Họ tên", "Mật khẩu", "Tên đăng nhập", "Email", "Lớp", "Vai trò", "Ngày tạo", ""]}
+        headers={[...(canBulk ? [<Checkbox key="sel-all" checked={sel.allSelected((users ?? []).map((u) => u.id))} onChange={() => sel.toggleAll((users ?? []).map((u) => u.id))} />] : []), "Họ tên", "Tên đăng nhập", "Email", "Lớp", "Vai trò", "Ngày tạo", ""]}
         renderGridCard={(u) => {
           const isSelf = u.username === (user && user.username);
           const tone = u.role === "admin" ? "gold" : u.role === "teacher" ? "blue" : "mint";
@@ -527,7 +534,7 @@ export default function UserManagement({ user, showToast }) {
               title={u.fullName || u.name}
               badge={{ label: u.suspendedAt ? `${getRoleLabel(u.role)} · Đã khoá` : getRoleLabel(u.role), tone: u.suspendedAt ? "red" : tone }}
               mono={u.username}
-              description={[u.phone, u.email].filter(Boolean).join(" · ") || undefined}
+              description={[u.phone, visibleEmail(u.email)].filter(Boolean).join(" · ") || undefined}
               media={(
                 <div className="user__management-table admin-flex-row admin-bg-surface admin-accent-surface admin-pill">
                   {(u.name || u.username || "?").charAt(0).toUpperCase()}
@@ -553,20 +560,8 @@ export default function UserManagement({ user, showToast }) {
               {u.phone && <span className="user__management-table--5 admin-muted-text">{u.phone}</span>}
               {u.suspendedAt && <span className="user__management-table--6 admin-border-danger admin-bg-surface admin-accent-surface admin-pill">Đã khoá</span>}
             </td>
-            <td className="user__management-table--3">
-              {u.generatedPassword ? (
-                <code
-                  className="user__management-table--7 admin-bg-surface admin-accent-surface"
-                  title="Mật khẩu ngẫu nhiên được tạo tự động khi đăng ký"
-                >
-                  {u.generatedPassword}
-                </code>
-              ) : (
-                <span className="user__management-table--8 admin-muted-text">—</span>
-              )}
-            </td>
             <td className="user__management-table--9 admin-muted-text">{u.username}</td>
-            <td className="user__management-table--10 admin-muted-text">{u.email || "—"}</td>
+            <td className="user__management-table--10 admin-muted-text">{visibleEmail(u.email) || "—"}</td>
             <td className="user__management-table--11">
               {u.className ? (
                 <span className="user__management-table--12 admin-bg-surface admin-accent-surface admin-pill">

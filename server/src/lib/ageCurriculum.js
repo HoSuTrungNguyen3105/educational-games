@@ -97,6 +97,12 @@ export function validateAgeCurriculum(input) {
     const topics = topicsIn.slice(0, 12).map((t, i) => {
       const name = String(t?.name || "").trim().slice(0, 80);
       const sub = String(t?.sub || "").trim().slice(0, 60);
+      // Liên kết thật: môn theo subjectId (collection subjects), bài học
+      // theo lessonId (collection lessons, đã xuất bản), game offline theo
+      // gameId. `sub` giữ bản sao tên để client cũ/kid hiển thị không cần
+      // tra thêm; routes/gameConfigs kiểm tra tồn tại + đồng bộ tên khi lưu.
+      const subjectId = t?.subjectId ? String(t.subjectId).trim().slice(0, 80) : null;
+      const lessonId = t?.lessonId ? String(t.lessonId).trim().slice(0, 80) : null;
       const gameId = String(t?.gameId || "").trim().slice(0, 80);
       const icon = String(t?.icon || "⭐").trim().slice(0, 8) || "⭐";
       if (!name) errors.push(`Lớp ${g} chủ đề ${i + 1}: thiếu tên`);
@@ -106,7 +112,7 @@ export function validateAgeCurriculum(input) {
         errors.push(`Lớp ${g} chủ đề ${i + 1}: game kinh dị không phù hợp chương trình tiểu học lớp 1–5, hãy chọn game khác`);
       }
       const iconKey = resolveCurriculumIconKey(t);
-      return { icon, iconKey, name, sub, gameId };
+      return { icon, iconKey, name, sub, subjectId, lessonId, gameId };
     });
     // Trùng chủ đề / môn chồng dấu trong cùng một lớp ("Toán" + "Toan")
     // → báo rõ để sửa thành một tên chuẩn, không lưu hai bản chồng nhau.

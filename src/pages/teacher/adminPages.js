@@ -69,6 +69,19 @@ export const ADMIN_PAGE_IMPORTERS = {
   'admin-anime-theme': () => import('./AnimeThemePage.jsx'),
   'admin-support': () => import('./SupportTicketManagement.jsx'),
   'admin-teacher-support': () => import('./TeacherSupportTickets.jsx'),
+  // Alias theo đúng tên route (router.js) cho trang con/route cũ — prefetch
+  // và guard tra theo tên route không còn hụt chunk.
+  'admin-template-new': () => import('./TemplateFormPage.jsx'),
+  'admin-template-edit': () => import('./TemplateFormPage.jsx'),
+  'admin-lesson-creator-generate': () => import('./studio/AiLessonGenerator.jsx'),
+  'admin-lesson-creator-edit': () => import('./StudioEditor.jsx'),
+  'admin-pdf-editor-edit': () => import('./pdf-editor/PdfEditorPage.jsx'),
+  'admin-edit': () => import('./CreateGameFlow.jsx'),
+  'admin-studio': () => import('./AiStudioPage.jsx'),
+  'admin-studio-edit': () => import('./StudioEditor.jsx'),
+  'admin-all-questions': () => import('./QuestionBankManagement.jsx'),
+  'admin-avatar-template': () => import('./AvatarManagement.jsx'),
+  'admin-body-custom': () => import('./AvatarManagement.jsx'),
 };
 
 const prefetched = new Set();

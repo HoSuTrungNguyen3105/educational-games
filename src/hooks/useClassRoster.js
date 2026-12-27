@@ -226,22 +226,46 @@ export function useClassRoster() {
    * điểm/sơ đồ giáo viên đã chỉnh khi lớp đã tồn tại) — hook chỉ chuẩn
    * hoá học sinh và ghi vào state, không tự quyết nội dung.
    */
+  const normalizeEntry = (entry) => ({
+    ...entry,
+    id: String(entry.id),
+    name: String(entry.name ?? ""),
+    students: (Array.isArray(entry.students) ? entry.students : [])
+      .map(normalizeStudent)
+      .filter((s) => s.name),
+  });
+
   const upsertClass = useCallback((entry) => {
     if (!entry || typeof entry !== "object" || !entry.id) return;
-    const normalized = {
-      ...entry,
-      id: String(entry.id),
-      name: String(entry.name ?? ""),
-      students: (Array.isArray(entry.students) ? entry.students : [])
-        .map(normalizeStudent)
-        .filter((s) => s.name),
-    };
+    const normalized = normalizeEntry(entry);
     setState((prev) => {
       const exists = prev.classes.some((c) => c.id === normalized.id);
       const classes = exists
         ? prev.classes.map((c) => (c.id === normalized.id ? normalized : c))
         : [...prev.classes, normalized];
       return { classes, activeClassId: normalized.id };
+    });
+  }, []);
+
+  /** Nạp NHIỀU lớp hệ thống cùng lúc (admin thấy mọi lớp) mà không nhảy
+   *  lớp đang dùng theo từng lớp; activeId chỉ định rõ mới đổi. Lớp local
+   *  tự tạo được giữ nguyên. */
+  const upsertClasses = useCallback((entries, { activeId = null } = {}) => {
+    const normalized = (Array.isArray(entries) ? entries : [])
+      .filter((entry) => entry && typeof entry === "object" && entry.id)
+      .map(normalizeEntry);
+    if (!normalized.length) return;
+    setState((prev) => {
+      const byId = new Map(prev.classes.map((c) => [c.id, c]));
+      for (const entry of normalized) byId.set(entry.id, entry);
+      const classes = [...byId.values()];
+      const keepActive = classes.some((c) => c.id === prev.activeClassId);
+      return {
+        classes,
+        activeClassId: activeId && byId.has(activeId)
+          ? activeId
+          : keepActive ? prev.activeClassId : classes[0].id,
+      };
     });
   }, []);
 
@@ -371,6 +395,7 @@ export function useClassRoster() {
     removeClass,
     renameClass,
     upsertClass,
+    upsertClasses,
     setStudents,
     addStudent,
     removeStudent,

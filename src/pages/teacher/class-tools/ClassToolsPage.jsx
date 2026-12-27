@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Armchair, Dices, HandHeart, Presentation, Trophy, UsersRound,
 } from "lucide-react";
 import { useClassRoster } from "../../../hooks/useClassRoster.js";
+import { classService } from "../../../services/api.js";
+import { apiLocalClassId, applyRemoteOrganization, buildApiClassEntry } from "./apiRoster.js";
 import NamePickerTab from "./NamePickerTab.jsx";
 import GroupsTab from "./GroupsTab.jsx";
 import ScoreTab from "./ScoreTab.jsx";
@@ -82,6 +84,47 @@ export default function ClassToolsPage({ showToast }) {
     if (apiClass) roster.setActiveClass(apiClass.id);
   }, [tool, activeClass, roster]);
 
+  // Nạp TẤT CẢ lớp hệ thống + organization ngay khi mở trang (admin: mọi
+  // lớp, vd đủ 3 lớp; giáo viên: lớp mình phụ trách) — selector Chia
+  // nhóm/Chỗ ngồi có đủ lớp mà không phải bấm nạp từng lớp ở tab Gọi tên.
+  // Lớp đang dùng có học sinh thì giữ; lớp local trống thì chọn lớp hệ
+  // thống đầu tiên có học sinh. Lỗi từng lớp không chặn các lớp còn lại.
+  const preloadStartedRef = useRef(false);
+  const rosterRef = useRef(roster);
+  rosterRef.current = roster;
+  useEffect(() => {
+    if (preloadStartedRef.current) return;
+    preloadStartedRef.current = true;
+    let cancelled = false;
+    (async () => {
+      let apiClasses = [];
+      try {
+        const list = await classService.list();
+        apiClasses = Array.isArray(list) ? list : [];
+      } catch {
+        return; // RosterPanel báo lỗi + vẫn dùng lớp local
+      }
+      if (!apiClasses.length || cancelled) return;
+      const current = rosterRef.current;
+      const results = await Promise.allSettled(apiClasses.map(async (apiCls) => {
+        const existing = current.classes.find((c) => c.id === apiLocalClassId(apiCls.id)) || null;
+        const [students, org] = await Promise.all([
+          classService.getStudents(apiCls.id),
+          classService.getOrganization(apiCls.id).catch(() => null),
+        ]);
+        return applyRemoteOrganization(buildApiClassEntry(apiCls, students, existing), org);
+      }));
+      if (cancelled) return;
+      const entries = results.filter((r) => r.status === "fulfilled").map((r) => r.value);
+      if (!entries.length) return;
+      const active = rosterRef.current.activeClass;
+      const keepActive = active?.source === "api" || (active?.students?.length || 0) > 0;
+      const firstReal = entries.find((entry) => entry.students.length > 0) || entries[0];
+      rosterRef.current.upsertClasses(entries, { activeId: keepActive ? null : firstReal.id });
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
   const openGroup = (group) => {
     if (group.tools.some((item) => item.key === tool)) return;
     setTool(group.tools[0].key);
@@ -115,8 +158,8 @@ export default function ClassToolsPage({ showToast }) {
               <p className="class-tools-class-tools-page__text--4">{studentCount}</p>
             </div>
             <div className="class-tools-class-tools-page__panel--2 admin-panel-surface admin-min-width-zero admin-bg-surface">
-              <p className="class-tools-class-tools-page__text--2 admin-muted-text">Đã lưu</p>
-              <p className="class-tools-class-tools-page__text--4">{roster.classes.length} lớp</p>
+              <p className="class-tools-class-tools-page__text--2 admin-muted-text">Lớp hệ thống</p>
+              <p className="class-tools-class-tools-page__text--4">{roster.classes.filter((c) => c.source === "api").length} lớp</p>
             </div>
           </div>
         </div>

@@ -544,10 +544,10 @@ export default function TuyenDungPage() {
           <button className="td-btn td-save" type="button" onClick={saveDraft}>💾 Lưu thông tin & bản nháp</button>
         </div>
         {mailCfg && !mailCfg.configured && (
-          <div className="td-err">Server chưa cấu hình Gmail gửi (EMAIL_USER/EMAIL_PASS trên Render) — nút gửi sẽ báo lỗi cho tới khi cấu hình xong.</div>
+          <div className="td-err">Server chưa cấu hình hộp thư gửi — nút gửi sẽ báo lỗi cho tới khi cấu hình xong.</div>
         )}
-        {mailCfg?.from && (
-          <div className="td-note">Thư sẽ gửi từ Gmail: <b>{mailCfg.from}</b> — gửi ngay tại trang này, không cần qua trang Gmail.</div>
+        {mailCfg?.configured && (
+          <div className="td-note">Thư sẽ gửi qua hộp thư hệ thống — gửi ngay tại trang này, không cần qua trang Gmail.</div>
         )}
         {sendOk && <div className="td-note td-ok">{sendOk}</div>}
         {sendError && <div className="td-err">{sendError}</div>}

@@ -202,8 +202,33 @@ const KID_LABELS = {
   shirt: "shirtColors", dress: "dressColors", hairColor: "hairColors", skin: "skinTones",
 };
 
+/* ── Overlay admin sửa vật phẩm avatar ────────────────────────────────
+   Admin đổi tên hiển thị / ẩn món khỏi modal chọn đồ ở trang Vật phẩm
+   Avatar → lưu server key "avatar-items" (game-configs). Hình vẽ vẫn
+   theo registry frontend theo id: món đã ẩn mà bé đang mặc vẫn vẽ bình
+   thường, chỉ không chọn mới được nữa. */
+export const AVATAR_ITEMS_CONFIG_KEY = "avatar-items";
+let _avatarItemOverrides = {};
+export function setAvatarItemOverrides(overrides) {
+  _avatarItemOverrides = overrides && typeof overrides === "object" && !Array.isArray(overrides)
+    ? overrides : {};
+  return _avatarItemOverrides;
+}
+export function getAvatarItemOverrides() { return _avatarItemOverrides; }
+export function avatarItemOverride(field, id) {
+  if (!field || id == null) return null;
+  return _avatarItemOverrides[`${field}:${id}`] || null;
+}
+export function isAvatarItemHidden(field, id) {
+  return avatarItemOverride(field, id)?.hidden === true;
+}
+
 export function itemLabel(kind, field, id) {
   if (!id) return "Không dùng";
+  if (kind !== SCOPE_PET) {
+    const label = avatarItemOverride(field, id)?.label;
+    if (label) return label;
+  }
   const api = getDressUp();
   if (kind === SCOPE_PET) {
     const animals = api.pet.animals;

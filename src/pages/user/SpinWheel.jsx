@@ -1,23 +1,23 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { Ban, CheckCircle2, Clover, Coins, Dices, Loader2, PartyPopper, ShipWheel, Trophy } from "lucide-react";
-import { gardenService, walletService } from "../../services/api.js";
+import { gardenService, walletService, gameConfigStore } from "../../services/api.js";
 import { taskService, trackTaskEvent } from "../../services/taskService.js";
 import { Loader, Modal } from "../../components/ui";
 import StudentPageHeader from "../../components/student/StudentPageHeader.jsx";
-import { SPIN_WHEEL_SEGMENTS as SEGMENTS } from "../../lib/spinWheel.js";
+import { SPIN_WHEEL_SEGMENTS, SPIN_WHEEL_CONFIG_KEY, normalizeSpinSegments } from "../../lib/spinWheel.js";
 // Optional: nếu muốn confetti, cài đặt canvas-confetti và import
 // import confetti from "canvas-confetti";
 
-// Ô thưởng/weight: nguồn dùng chung src/lib/spinWheel.js (admin xem cùng số).
+// Ô thưởng/weight: admin sửa ở /dashboard/spin-wheel, lưu server
+// (game-configs/spin-wheel); chưa có bản lưu thì dùng mặc định dùng chung.
 
-const SEGMENT_ANGLE = 360 / SEGMENTS.length;
 const RIM_LIGHT_COUNT = 16;
 
-function getWeightedRandomIndex() {
-  const totalWeight = SEGMENTS.reduce((s, seg) => s + seg.weight, 0);
+function getWeightedRandomIndex(segments) {
+  const totalWeight = segments.reduce((s, seg) => s + seg.weight, 0);
   let r = Math.random() * totalWeight;
-  for (let i = 0; i < SEGMENTS.length; i++) {
-    r -= SEGMENTS[i].weight;
+  for (let i = 0; i < segments.length; i++) {
+    r -= segments[i].weight;
     if (r <= 0) return i;
   }
   return 0;
@@ -27,8 +27,8 @@ function getWeightedRandomIndex() {
 // rotated to the segment's angle. Flip those by 180° so every label on
 // the wheel stays horizontal and equally readable, all at the same
 // distance from the center.
-function getReadableRotation(i) {
-  const raw = (i + 0.5) * SEGMENT_ANGLE;
+function getReadableRotation(i, segmentAngle) {
+  const raw = (i + 0.5) * segmentAngle;
   const normalized = ((raw % 360) + 360) % 360;
   return normalized > 90 && normalized < 270 ? raw + 180 : raw;
 }
@@ -51,6 +51,9 @@ export default function SpinWheel({ userAuth, onBack, showToast }) {
   const [taskSpins, setTaskSpins] = useState(0);
   const [bonusSpins, setBonusSpins] = useState(0);
   const [coins, setCoins] = useState(0);
+  const [segments, setSegments] = useState(SPIN_WHEEL_SEGMENTS);
+  const segmentAngle = 360 / segments.length;
+  const rareSegment = segments.find((seg) => seg.rarity === "rare");
   const wheelRef = useRef(null);
 
   const stars = useMemo(() =>
@@ -68,11 +71,13 @@ export default function SpinWheel({ userAuth, onBack, showToast }) {
   const load = useCallback(async () => {
     if (!userAuth?.user) { setLoading(false); return; }
     try {
-      const [taskData, coinData, invData] = await Promise.all([
+      const [taskData, coinData, invData, spinCfg] = await Promise.all([
         taskService.getTasks("DAILY").catch(() => ({ tasks: [] })),
         walletService.get().catch(() => ({ coins: 0 })),
         gardenService.getInventory().catch(() => ({ bonusSpins: 0 })),
+        gameConfigStore.get(SPIN_WHEEL_CONFIG_KEY).catch(() => null),
       ]);
+      setSegments(normalizeSpinSegments(spinCfg?.config?.values));
       const bonus = Math.max(0, Number(invData?.bonusSpins) || 0);
       setBonusSpins(bonus);
       const taskList = taskData?.tasks || [];
@@ -103,10 +108,10 @@ export default function SpinWheel({ userAuth, onBack, showToast }) {
     setSpinning(true);
     setResult(null);
 
-    const winIndex = getWeightedRandomIndex();
-    const seg = SEGMENTS[winIndex];
+    const winIndex = getWeightedRandomIndex(segments);
+    const seg = segments[winIndex];
 
-    const targetAngle = 360 - (winIndex * SEGMENT_ANGLE + SEGMENT_ANGLE / 2);
+    const targetAngle = 360 - (winIndex * segmentAngle + segmentAngle / 2);
     const fullSpins = 5 + Math.floor(Math.random() * 3);
     const finalRotation = rotation + fullSpins * 360 + targetAngle - (rotation % 360);
 
@@ -197,7 +202,7 @@ export default function SpinWheel({ userAuth, onBack, showToast }) {
       <div className="w-full px-4 pt-5 relative z-10" style={{ background: "rgba(255,255,255,0.06)", backdropFilter: "blur(8px)", borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
         <StudentPageHeader
           title="Vòng Quay May Mắn"
-          subtitle="Quay để nhận xu thưởng · ô HIẾM +100 xu rất khó trúng"
+          subtitle={`Quay để nhận xu thưởng · ô HIẾM +${rareSegment?.coins ?? 100} xu rất khó trúng`}
           onBack={onBack}
           tone="dark"
           className="mb-3"
@@ -299,7 +304,7 @@ export default function SpinWheel({ userAuth, onBack, showToast }) {
             }}
           >
             <defs>
-              {SEGMENTS.map((seg, i) => (
+              {segments.map((seg, i) => (
                 <linearGradient key={`grad-${i}`} id={`grad-${i}`} x1="0%" y1="0%" x2="100%" y2="100%">
                   <stop offset="0%" stopColor={seg.color} stopOpacity="0.95" />
                   <stop offset="100%" stopColor={seg.color} stopOpacity="0.65" />
@@ -318,22 +323,22 @@ export default function SpinWheel({ userAuth, onBack, showToast }) {
             {/* Outer decorative ring */}
             <circle cx={cx} cy={cy} r={r + 3} fill="none" stroke="url(#centerStroke)" strokeWidth="2" opacity="0.8" />
 
-            {SEGMENTS.map((seg, i) => {
-              const startAngle = (i * SEGMENT_ANGLE - 90) * (Math.PI / 180);
-              const endAngle = ((i + 1) * SEGMENT_ANGLE - 90) * (Math.PI / 180);
+            {segments.map((seg, i) => {
+              const startAngle = (i * segmentAngle - 90) * (Math.PI / 180);
+              const endAngle = ((i + 1) * segmentAngle - 90) * (Math.PI / 180);
               const x1 = cx + r * Math.cos(startAngle);
               const y1 = cy + r * Math.sin(startAngle);
               const x2 = cx + r * Math.cos(endAngle);
               const y2 = cy + r * Math.sin(endAngle);
-              const largeArc = SEGMENT_ANGLE > 180 ? 1 : 0;
-              const midAngle = ((i + 0.5) * SEGMENT_ANGLE - 90) * (Math.PI / 180);
+              const largeArc = segmentAngle > 180 ? 1 : 0;
+              const midAngle = ((i + 0.5) * segmentAngle - 90) * (Math.PI / 180);
               const iconR = r * 0.58;
               const textR = r * 0.78;
               const ix = cx + iconR * Math.cos(midAngle);
               const iy = cy + iconR * Math.sin(midAngle);
               const tx = cx + textR * Math.cos(midAngle);
               const ty = cy + textR * Math.sin(midAngle);
-              const labelRotation = getReadableRotation(i);
+              const labelRotation = getReadableRotation(i, segmentAngle);
 
               return (
                 <g key={seg.id}>
@@ -442,7 +447,7 @@ export default function SpinWheel({ userAuth, onBack, showToast }) {
             </div>
           )}
           <div className="text-xs" style={{ color: "rgba(255,255,255,0.3)" }}>
-            <Trophy className="mr-1 inline h-3.5 w-3.5" /> Ô may mắn — Thắng lớn +100 xu (cực hiếm!)
+            <Trophy className="mr-1 inline h-3.5 w-3.5" /> Ô may mắn — Thắng lớn +{rareSegment?.coins ?? 100} xu (cực hiếm!)
           </div>
         </div>
 

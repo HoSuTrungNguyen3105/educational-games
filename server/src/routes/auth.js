@@ -119,6 +119,7 @@ router.post("/login", async (req, res, next) => {
     // Trả cờ máy đọc được để LoginScreen hiện ô mã rồi gửi lại cùng mật khẩu.
     if (user.role === "admin" && user.twoFactorEnabled) {
       if (!totpCode) {
+        audit({ req, actor: { sub: user.id, username: user.username, name: user.name, role: user.role }, action: AUDIT.LOGIN_FAIL, target: user.username || user.id, result: "fail", message: "Đăng nhập chờ mã xác thực 2 lớp" }).catch(() => {});
         return sendError(res, "Tài khoản quản trị đã bật xác thực 2 lớp. Hãy nhập mã 6 số trong ứng dụng Authenticator hoặc mã khôi phục.", 401, {
           requires2fa: true,
           errorCode: "TWO_FACTOR_REQUIRED",
@@ -315,7 +316,7 @@ router.post("/forgot-password", async (req, res, next) => {
     await requestPasswordReset(req.body?.identifier, origin).catch((e) => {
       console.warn("[forgot-password]", e.message);
     });
-    audit({ req, action: AUDIT.LOGIN_FAIL, target: String(req.body?.identifier || "").slice(0, 60), message: "Yêu cầu đặt lại mật khẩu qua email" }).catch(() => {});
+    audit({ req, action: AUDIT.PASSWORD_RESET_REQUEST, target: String(req.body?.identifier || "").slice(0, 60), message: "Yêu cầu đặt lại mật khẩu qua email" }).catch(() => {});
     sendSuccess(res, {
       message: "Nếu tài khoản có email, link đặt lại mật khẩu đã được gửi. Học sinh chưa có email hãy nhờ giáo viên/admin đặt lại trong trang Người dùng.",
     });
@@ -325,7 +326,7 @@ router.post("/forgot-password", async (req, res, next) => {
 router.post("/reset-password", async (req, res, next) => {
   try {
     const { userId } = await resetPasswordWithToken(req.body?.token, req.body?.password);
-    audit({ req, actor: { sub: userId }, action: AUDIT.LOGIN, target: userId, message: "Đặt lại mật khẩu qua email, thu hồi mọi phiên cũ" }).catch(() => {});
+    audit({ req, actor: { sub: userId }, action: AUDIT.PASSWORD_CHANGE, target: userId, message: "Đặt lại mật khẩu qua email, thu hồi mọi phiên cũ" }).catch(() => {});
     sendSuccess(res, { message: "Đã đặt mật khẩu mới. Hãy đăng nhập lại." });
   } catch (e) {
     if (e.status) return sendError(res, e.message, e.status);

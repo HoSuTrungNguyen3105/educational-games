@@ -1,6 +1,6 @@
 import { Router } from "express";
 import * as statsService from "../services/statsService.js";
-import { getTodoCounts } from "../services/metricsService.js";
+import { getTodoCounts, getCoinProgressSummary } from "../services/metricsService.js";
 import { getStudentAlerts } from "../services/studentAlertService.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 import { authenticate, requireRoles } from "../middleware/auth.js";
@@ -12,7 +12,7 @@ const router = Router();
 // chỉ lớp mình phụ trách.
 router.get("/student-alerts", authenticate, requireRoles("teacher", "admin"), async (req, res) => {
   try {
-    sendSuccess(res, await getStudentAlerts(req.user));
+    sendSuccess(res, await getStudentAlerts(req.user, req.query));
   } catch (e) {
     return sendError(res, e.message || "Không tải được cảnh báo học sinh", e.status || 400);
   }
@@ -35,6 +35,18 @@ router.get("/overview", authenticate, requireRoles("teacher", "admin", "parent")
 router.get("/todo-counts", authenticate, requireRoles("teacher", "admin", "parent"), async (req, res, next) => {
   try {
     sendSuccess(res, await getTodoCounts(req.user));
+  } catch (e) {
+    next(e);
+  }
+});
+
+// GET /api/stats/coin-progress — tổng Xu & Tiến trình MỘT nguồn
+// (metricsDefinitions.summarizeCoinProgress): xu/sao từ ví users.coins/stars,
+// XP chuẩn như /auth/me, progress loại sổ XP. Trang CoinManagement dùng số
+// này cho thẻ tổng + XP/cấp từng người thay vì tự cộng hai danh sách ở client.
+router.get("/coin-progress", authenticate, requireRoles("teacher", "admin"), async (req, res, next) => {
+  try {
+    sendSuccess(res, await getCoinProgressSummary(req.user));
   } catch (e) {
     next(e);
   }

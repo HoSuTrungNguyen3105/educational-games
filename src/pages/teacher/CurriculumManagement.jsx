@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import { gameConfigStore } from '../../services/api.js'
 import { setupService } from '../../services/setupService.js'
+import { lessonService } from '../../services/lessonService.js'
 import { useDirtySnapshot } from '../../lib/hooks.js'
 import {
   AGE_CURRICULUM_KEY, CURRICULUM_BY_GRADE, CURRICULUM_GRADES,
@@ -39,7 +40,8 @@ export default function CurriculumManagement({ showToast }) {
   const snap = useDirtySnapshot()
   const [fromServer, setFromServer] = useState(false)
   const [grade, setGrade] = useState(2)
-  const [subjects, setSubjects] = useState([])
+  const [subjects, setSubjects] = useState([]) // [{ id, name }] — nối bằng subjectId
+  const [lessons, setLessons] = useState([]) // bài đã xuất bản để gắn lessonId
   const [saving, setSaving] = useState(false)
   const [askReset, setAskReset] = useState(false)
 
@@ -61,21 +63,40 @@ export default function CurriculumManagement({ showToast }) {
     }
     try {
       const list = await setupService.listSubjects()
-      const names = (Array.isArray(list) ? list : list?.subjects || [])
-        .map((s) => (typeof s === 'string' ? s : s?.name)).filter(Boolean)
-      setSubjects(names)
+      const rows = (Array.isArray(list) ? list : list?.subjects || [])
+        .map((s) => (typeof s === 'string'
+          ? { id: null, name: s }
+          : { id: s?._id || s?.id || null, name: s?.name }))
+        .filter((s) => s.name)
+      setSubjects(rows)
     } catch { /* giữ môn cũ trong danh sách chọn */ }
+    try {
+      // Bài đã xuất bản mọi lớp (server chặn gắn bài nháp/sai lớp/sai môn
+      // khi lưu); nạp đủ các trang 100 để dropdown không thiếu bài.
+      const first = await lessonService.listPublished({ page: 1, perPage: 100 })
+      const items = [...(first?.data || [])]
+      const total = first?.pagination?.total ?? items.length
+      for (let page = 2; items.length < total && page <= 20; page += 1) {
+        const next = await lessonService.listPublished({ page, perPage: 100 })
+        if (!next?.data?.length) break
+        items.push(...next.data)
+      }
+      setLessons(items)
+    } catch { /* chưa nạp được bài học thì vẫn sửa môn/game như cũ */ }
   }, [showToast]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { load() }, [load])
 
   const entry = grades?.[grade]
   const dirty = snap.isDirty(grades)
-  const subjectOptions = useMemo(() => {
-    const set = new Set(subjects)
-    Object.values(grades || {}).forEach((e) => e.topics.forEach((t) => t.sub && set.add(t.sub)))
-    return [...set].sort((a, b) => a.localeCompare(b, 'vi'))
-  }, [subjects, grades])
+  const subjectById = useMemo(
+    () => new Map(subjects.filter((s) => s.id).map((s) => [String(s.id), s])),
+    [subjects],
+  )
+  const lessonById = useMemo(
+    () => new Map(lessons.map((l) => [String(l.id), l])),
+    [lessons],
+  )
 
   const patchEntry = (next) => setGrades((g) => ({ ...g, [grade]: next }))
   const patchTopic = (i, patch) => patchEntry({
@@ -111,6 +132,7 @@ export default function CurriculumManagement({ showToast }) {
     entry.topics.map((t) => (t.sub || '').trim() || 'Chưa gắn môn'),
   ).size
   const uniqueGames = new Set(entry.topics.map((t) => t.gameId).filter(Boolean)).size
+  const linkedLessons = entry.topics.filter((t) => t.lessonId).length
 
   return (
     <div className="curriculum__block">
@@ -179,6 +201,7 @@ export default function CurriculumManagement({ showToast }) {
           { icon: <Layers />, value: totalTopics, label: `Chủ đề Lớp ${grade}` },
           { icon: <BookOpen />, value: subjectCount, label: 'Môn học trong lớp' },
           { icon: <Gamepad2 />, value: uniqueGames, label: 'Game gợi ý' },
+          { icon: <BookOpen />, value: `${linkedLessons}/${totalTopics}`, label: 'Chủ đề đã gắn bài học' },
         ]}
       />
 
@@ -236,6 +259,29 @@ export default function CurriculumManagement({ showToast }) {
                 ? [{ value: t.gameId, label: `${game.name} · kinh dị — không phù hợp tiểu học, hãy đổi` }, ...GAME_OPTIONS]
                 : GAME_OPTIONS
 
+            const linkedLesson = t.lessonId ? lessonById.get(String(t.lessonId)) : null
+            const lessonOptions = [
+              { value: '', label: 'Chưa gắn bài học' },
+              ...(t.lessonId && !linkedLesson
+                ? [{ value: t.lessonId, label: `${t.lessonTitle || t.lessonId} (không còn / chưa xuất bản — hãy đổi)` }]
+                : []),
+              ...lessons
+                .filter((l) => Number(l.grade) === grade && (!t.subjectId || !l.subjectId || String(l.subjectId) === String(t.subjectId)))
+                .map((l) => ({ value: l.id, label: l.title })),
+            ]
+            const subjectValue = t.subjectId && subjectById.has(String(t.subjectId))
+              ? String(t.subjectId)
+              : `legacy:${t.sub || ''}`
+            const subjectOptions = [
+              ...subjects.map((sub) => ({
+                value: sub.id ? String(sub.id) : `legacy:${sub.name}`,
+                label: sub.name,
+              })),
+              ...(subjects.some((sub) => (sub.id && String(sub.id) === String(t.subjectId)) || sub.name === t.sub)
+                ? []
+                : [{ value: subjectValue, label: `${t.sub || 'Chưa gắn môn'} (chưa có trong danh mục)` }]),
+            ]
+
             return (
               <article key={i} className="curriculum__card admin-paper-surface admin-bg-surface">
                 <div className="curriculum__layout--5 admin-flex-row">
@@ -248,6 +294,17 @@ export default function CurriculumManagement({ showToast }) {
                       <Gamepad2 className="curriculum__gamepad2" />
                       <span className="curriculum__text--15" title={game ? `${game.name} · ${game.tag}` : 'Game không còn trong danh mục'}>
                         {game ? `${game.name} · ${game.tag}` : 'Game không còn trong danh mục'}
+                      </span>
+                    </p>
+                    <p className={`curriculum__text--12 admin-flex-row ${linkedLesson ? "curriculum__text--13 admin-muted-text" : "curriculum__text--14"}`}>
+                      <BookOpen className="curriculum__gamepad2" />
+                      <span className="curriculum__text--15">
+                        {linkedLesson
+                          ? `Bài học: ${linkedLesson.title}`
+                          : t.lessonId
+                            ? 'Bài học đã gắn không còn / chưa xuất bản'
+                            : 'Chưa gắn bài học'}
+                        {t.sub ? ` · Môn ${t.sub}` : ''}
                       </span>
                     </p>
                   </div>
@@ -312,10 +369,41 @@ export default function CurriculumManagement({ showToast }) {
                   />
                   <Select
                     label="Môn học"
-                    value={t.sub}
-                    onChange={(v) => patchTopic(i, { sub: v })}
-                    options={subjectOptions.map((name) => ({ value: name, label: name }))}
+                    value={subjectValue}
+                    onChange={(v) => {
+                      const picked = subjectById.get(String(v))
+                      const nextSubjectId = picked ? String(picked.id) : null
+                      const lesson = t.lessonId ? lessonById.get(String(t.lessonId)) : null
+                      patchTopic(i, {
+                        subjectId: nextSubjectId,
+                        sub: picked?.name || String(v).replace(/^legacy:/, ''),
+                        // Đổi môn mà bài đã gắn thuộc môn khác → gỡ gắn bài,
+                        // tránh lưu phải lỗi server chặn sai môn.
+                        ...(lesson?.subjectId && nextSubjectId && String(lesson.subjectId) !== nextSubjectId
+                          ? { lessonId: null, lessonTitle: null }
+                          : {}),
+                      })
+                    }}
+                    options={subjectOptions}
                     aria-label={`Môn học chủ đề ${i + 1}`}
+                    full
+                  />
+                  <Select
+                    label="Bài học đã xuất bản"
+                    value={t.lessonId || ''}
+                    onChange={(v) => {
+                      const lesson = v ? lessonById.get(String(v)) : null
+                      const lessonSubject = lesson?.subjectId ? subjectById.get(String(lesson.subjectId)) : null
+                      patchTopic(i, {
+                        lessonId: v || null,
+                        lessonTitle: lesson?.title || null,
+                        ...(lessonSubject
+                          ? { subjectId: String(lessonSubject.id), sub: lessonSubject.name }
+                          : {}),
+                      })
+                    }}
+                    options={lessonOptions}
+                    aria-label={`Bài học chủ đề ${i + 1}`}
                     full
                   />
                   <Select
@@ -335,7 +423,7 @@ export default function CurriculumManagement({ showToast }) {
           type="button"
           onClick={() => patchEntry({
             ...entry,
-            topics: [...entry.topics, { icon: '⭐', iconKey: 'default', iconUrl: curriculumIconUrl('default'), name: '', sub: subjectOptions[0] || '', gameId: GAME_OPTIONS[0]?.value || '' }],
+            topics: [...entry.topics, { icon: '⭐', iconKey: 'default', iconUrl: curriculumIconUrl('default'), name: '', sub: subjects[0]?.name || '', subjectId: subjects[0]?.id ? String(subjects[0].id) : null, lessonId: null, lessonTitle: null, gameId: GAME_OPTIONS[0]?.value || '' }],
           })}
           disabled={entry.topics.length >= 12}
           className="curriculum__button--6"
@@ -344,8 +432,10 @@ export default function CurriculumManagement({ showToast }) {
           {entry.topics.length >= 12 ? 'Đã đủ 12 chủ đề tối đa' : `Thêm chủ đề cho Lớp ${grade}`}
         </Button>
         <p className="curriculum__text--16 admin-muted-text">
-          Môn học chọn từ danh mục Môn học. Game chọn từ danh mục game offline
-          phù hợp tiểu học lớp 1–5 (game kinh dị đã được lọc khỏi danh sách).
+          Môn học nối bằng mã môn trong danh mục Môn học, bài học chỉ chọn bài
+          đã xuất bản đúng lớp/môn, game chọn từ danh mục game offline phù hợp
+          tiểu học lớp 1–5 (game kinh dị đã được lọc khỏi danh sách). Máy chủ
+          kiểm tra cả ba liên kết khi lưu.
         </p>
       </section>
 

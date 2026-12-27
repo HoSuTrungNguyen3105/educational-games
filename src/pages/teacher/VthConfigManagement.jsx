@@ -12,6 +12,11 @@ import { formatDateTimeVN, formatNumberVN } from "../../lib/formatVi.js";
 /* Màu chấm theo thứ tự quái — giống bảng MCOL trong trang admin cũ. */
 const MCOL = ['#ff758c', '#7ed957', '#ffb347', '#8e9bff', '#ffd43b', '#4cd6b3', '#f783ac', '#74c0fc'];
 const clone = (v) => JSON.parse(JSON.stringify(v));
+const stableJson = (v) => JSON.stringify(v, (_k, val) => (
+  val && typeof val === 'object' && !Array.isArray(val)
+    ? Object.fromEntries(Object.entries(val).sort(([a], [b]) => a.localeCompare(b)))
+    : val
+));
 
 const label = "vth-config__label admin-muted-text"
 const box = "vth-config__field admin-bg-surface"
@@ -168,14 +173,23 @@ export default function VthConfigManagement({ showToast }) {
   /* ── lưu / hoàn tác ── */
   const save = async () => {
     if (errors.length) { showToast?.('Còn lỗi, chưa lưu được', 'error'); return }
+    if (saving) return
     setSaving(true)
     try {
       const out = vthOut(cfg)
       const r = await gameConfigStore.set(VTH_CONFIG_KEY, out)
+      // Đọc lại từ máy chủ đối chiếu: chỉ báo "đã lưu" khi bản trên
+      // server đúng bản vừa gửi (server validate + chuẩn hoá trước khi ghi).
+      const back = await gameConfigStore.get(VTH_CONFIG_KEY)
+      const stored = back?.config?.values
+      if (!stored || validateVth(stored).length
+        || stableJson(vthOut({ ...stored, levels: (stored.levels || []).map(canonLevel) })) !== stableJson(out)) {
+        throw new Error('Máy chủ chưa ghi đúng cấu hình vừa gửi — tải lại trang để xem bản đang lưu')
+      }
       snap.markLoaded(cfg)
-      setUpdatedAt(r?.config?.updatedAt || null)
+      setUpdatedAt(back?.config?.updatedAt || r?.config?.updatedAt || null)
       setFromStore(true)
-      showToast?.('Đã lưu cấu hình. Game sẽ nạp bản mới khi mở lại.')
+      showToast?.('Đã lưu cấu hình lên máy chủ. Game sẽ nạp bản mới khi mở lại.')
     } catch (e) { showToast?.(e.message || 'Không lưu được', 'error') } finally { setSaving(false) }
   }
   const revert = () => {
@@ -236,7 +250,7 @@ export default function VthConfigManagement({ showToast }) {
     <div className="vth-config__layout--2 admin-flex-row">
       <Button variant="ghost" onClick={revert} className="vth-config__ghost-button" disabled={!dirty}>Hoàn tác</Button>
       <Button variant="ghost" onClick={() => setAskReset(true)} className="vth-config__ghost-button">Mặc định</Button>
-      <Button variant="primary" onClick={save} disabled={!!errors.length || (!dirty && fromStore)} className="vth-config__primary-button">
+      <Button variant="primary" onClick={save} disabled={saving || !!errors.length || (!dirty && fromStore)} className="vth-config__primary-button">
         {saving ? 'Đang lưu...' : <span className="vth-config__text--3"><Save className="vth-config__save" /> Lưu vào game</span>}
       </Button>
     </div>

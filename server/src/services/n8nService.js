@@ -3,7 +3,7 @@
 // Kết nối n8n tự host (máy nhà của admin, công khai qua Tailscale Funnel)
 // cho trang Quản lý AI & Tự động hoá:
 //   - URL n8n: system_config `automation.n8nUrl` (admin sửa được ở trang
-//     Quản lý AI; mặc định là link Funnel đang dùng cho các web khác).
+//     Quản lý AI; không hard-code địa chỉ nội bộ trong source).
 //   - API key: CHỈ ở biến môi trường N8N_API_KEY (secret, không lưu DB,
 //     không trả ra frontend). Tạo key trong n8n: Settings → n8n API.
 //   - Mọi lệnh gọi đi qua REST API v1 của n8n (/api/v1/...) với header
@@ -14,7 +14,6 @@
 import { config } from "../config.js";
 import { get as getConfigValue } from "./systemConfigService.js";
 
-const DEFAULT_N8N_URL = "https://desktop-pnqioet.tail3bc25f.ts.net";
 const TIMEOUT_MS = 12_000;
 
 export async function getN8nBaseUrl() {
@@ -22,9 +21,9 @@ export async function getN8nBaseUrl() {
     const v = String((await getConfigValue("automation.n8nUrl", { fresh: true })) || "").trim();
     if (/^https?:\/\/[^\s]+$/.test(v)) return v.replace(/\/+$/, "");
   } catch {
-    // đọc cấu hình lỗi → dùng mặc định
+    // đọc cấu hình lỗi → chưa cấu hình
   }
-  return DEFAULT_N8N_URL;
+  return "";
 }
 
 export function n8nConfigured() {
@@ -33,6 +32,7 @@ export function n8nConfigured() {
 
 async function n8nFetch(path, { method = "GET", body } = {}) {
   const base = await getN8nBaseUrl();
+  if (!base) throw new Error("Chưa cấu hình địa chỉ n8n — admin nhập ở trang Quản lý AI.");
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
   try {

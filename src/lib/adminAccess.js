@@ -7,22 +7,76 @@ import { hasPermission } from "../config/roles.js";
  * Trước đây hai nơi không dùng chung nên giáo viên thiếu quyền vẫn mở
  * được trang bằng link trực tiếp rồi mới thấy API báo lỗi bên trong.
  */
+/* Quyền dự phòng cho mục menu chưa khai `permission` trong sidebarMenu
+ * (route mới thêm sau): thu hồi quyền tương ứng thì menu + URL trực tiếp
+ * cùng bị chặn, không còn mặc định cho qua mọi vai trò vào được dashboard.
+ * Giá trị là danh sách quyền thay thế — có MỘT là đủ (quyền route mới
+ * kiểu lessons.view, hoặc quyền cũ tương đương để không khoá giáo viên
+ * trước khi catalog mới được seed). */
+const FALLBACK_PERMISSIONS = {
+  "admin-classes": ["classes.view"],
+  "admin-class-tools": ["class_tools.view", "classes.view"],
+  "admin-schedule": ["classes.view"],
+  "admin-attendance": ["attendance.view"],
+  "admin-assignments": ["assignments.view"],
+  "admin-contact-book": ["attendance.view", "reports.view"],
+  "admin-reminders": ["reminders.view"],
+  "admin-lesson-creator": ["lessons.view", "questions.view"],
+  "admin-documents": ["documents.view", "templates.view"],
+  "admin-document-templates": ["documents.view", "templates.view"],
+  "admin-pdf-editor": ["documents.view", "templates.view"],
+  "admin-images": ["images.view"],
+  "admin-avatar-items": ["avatar_items.view"],
+  "admin-pet-catalog": ["pet_catalog.view"],
+  "admin-plant-types": ["plant_types.view"],
+  "admin-upload-items": ["upload_items.view"],
+  "admin-ai-studio": ["reports.view"],
+  "admin-curriculum": ["curriculum.view", "games.manage"],
+  "admin-gradebook": ["gradebook.view", "games.manage"],
+  "admin-settings": ["settings.view"],
+  "admin-audit-logs": ["audit_logs.view"],
+  "admin-client-errors": ["client_errors.view", "games.manage"],
+  "admin-system-status": ["settings.view"],
+};
+
+/* Trang chỉ admin, kể cả khi vai trò khác được cấp quyền menu tương ứng
+ * (API phía server cũng chốt requireRoles("admin") cho các trang này). */
+const ADMIN_ONLY_PAGES = new Set([
+  "admin-parents",
+  "admin-audit-logs",
+  "admin-ai-manage",
+  "admin-ai-history",
+  "admin-novel-reader",
+  "admin-branching-novel",
+]);
+
 export function canSeeMenuItem(user, item) {
-  if (!item) return true;
+  if (!item) return false;
   const role = user?.role;
   const permissions = Array.isArray(user?.permissions) ? user.permissions : null;
   const features = Array.isArray(user?.features) ? user.features : null;
   // Anime Theme: chỉ admin + anime_theme.view — không cho đường tắt
   // `features` bỏ qua quyền (API /anime-theme/access chốt lại ở server).
   // Quản lý phụ huynh chứa SĐT/email + liên kết con: chỉ admin, khớp API.
-  if (item.id === "admin-parents") return role === "admin";
+  if (ADMIN_ONLY_PAGES.has(item.id)) {
+    if (role !== "admin") return false;
+    if (item.id === "admin-parents") return true;
+  }
   if (item.permission === "anime_theme.view") {
     return role === "admin" &&
       (permissions ? permissions.includes("*") || permissions.includes(item.permission) : hasPermission(role, item.permission));
   }
-  return Boolean(features?.includes(item.id)) ||
-    !item.permission ||
-    (permissions ? permissions.includes("*") || permissions.includes(item.permission) : hasPermission(role, item.permission));
+  if (features?.includes(item.id)) return true;
+  const required = item.permission
+    ? [item.permission, ...(FALLBACK_PERMISSIONS[item.id] || [])]
+    : (FALLBACK_PERMISSIONS[item.id] || []);
+  // Mục không khai quyền và không có dự phòng (Tổng quan): mọi vai trò
+  // vào được dashboard đều thấy — TeacherApp đã chặn vai trò ngoài.
+  if (!required.length) return role === "admin" || role === "teacher";
+  if (permissions) {
+    return permissions.includes("*") || required.some((perm) => permissions.includes(perm));
+  }
+  return required.some((perm) => hasPermission(role, perm));
 }
 
 const MENU_BY_ID = new Map(
@@ -58,7 +112,12 @@ const CHILD_PARENT = {
   // Trang Giám sát hệ thống: id menu không có tiền tố admin- nên phải ánh xạ
   // tay, nếu không guard không tìm thấy mục menu và cho qua mọi vai trò
   // (API /api/system/* vẫn chốt settings.view ở server).
-  "admin-system-status": "system-status",
+  // id menu thật là admin-system-status (factory m() tự thêm tiền tố) —
+  // ánh xạ cũ tới "system-status" không khớp mục nào nên guard cho qua.
+  "admin-template-form": "admin-templates",
+  "admin-lesson-generate": "admin-lesson-creator",
+  "admin-lesson-edit": "admin-lesson-creator",
+  "admin-profile": "admin-dashboard",
 };
 
 /** Mục menu (kèm quyền cần) của một trang admin, null nếu trang không gắn quyền menu. */
@@ -67,5 +126,9 @@ export function adminPageGuard(page) {
 }
 
 export function canAccessAdminPage(user, page) {
-  return canSeeMenuItem(user, adminPageGuard(page));
+  // Route admin mới chưa gắn menu/quyền: mặc định CHẶN (fail-closed)
+  // thay vì cho qua — thêm route phải khai menu hoặc CHILD_PARENT.
+  const guard = adminPageGuard(page);
+  if (!guard) return false;
+  return canSeeMenuItem(user, guard);
 }
