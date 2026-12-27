@@ -102,17 +102,17 @@ export default function KidSettingsCard({ accountName } = {}) {
               <button
                 key={`${course.grade}-${t.name}`}
                 type="button"
-                onClick={() => navigate(`/offline/${t.gameId}`)}
+                onClick={() => navigate(t.lessonId ? `/lessons/${t.lessonId}` : `/offline/${t.gameId}`)}
                 className="flex sm:flex-col items-center gap-3 sm:gap-2 rounded-2xl p-3 sm:py-4 text-left sm:text-center text-white transition hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:ring-4 focus-visible:ring-amber-300 outline-none motion-reduce:transform-none"
                 style={{ background: tone.bg, boxShadow: `0 4px 0 ${tone.edge}` }}
               >
                 <span className="grid place-items-center w-14 h-14 rounded-full bg-white shrink-0 overflow-hidden" aria-hidden="true"><img src={t.iconUrl || curriculumIconUrl(resolveCurriculumIconKey(t))} alt="" className="w-full h-full object-cover" loading="lazy" /></span>
                 <span className="flex-1 min-w-0">
                   <span className="block font-display text-base font-extrabold leading-snug">{t.name}</span>
-                  <span className="block text-xs text-white/90">{t.sub}</span>
+                  <span className="block text-xs text-white/90">{t.sub}{t.lessonTitle ? ` · ${t.lessonTitle}` : ""}</span>
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-extrabold shrink-0 sm:mt-auto" style={{ color: tone.edge }}>
-                  <Play className="w-3 h-3 fill-current" aria-hidden="true" /> Chơi
+                  <Play className="w-3 h-3 fill-current" aria-hidden="true" /> {t.lessonId ? "Học bài" : "Chơi"}
                 </span>
               </button>
             );

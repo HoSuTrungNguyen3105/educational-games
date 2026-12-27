@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Button, Input, BulkDeleteBar, Checkbox, ConfirmModal, EmptyState, GridCard, GridToolbar, Modal, RowActions, IconAdd, IconCheckCircle, Loader, ManagementHeader, useViewMode } from "../../components/ui";
+import { Button, Input, Select, BulkDeleteBar, Checkbox, ConfirmModal, EmptyState, GridCard, GridToolbar, Modal, RowActions, IconAdd, IconCheckCircle, Loader, ManagementHeader, useViewMode } from "../../components/ui";
 import { assignmentService, classService } from '../../services/api.js';
 import { navigate } from '../../lib/router.js';
 import { Clock, Users, CircleX, Eye, Link2, ClipboardList, Trash2, Download, Copy } from 'lucide-react';
@@ -11,6 +11,25 @@ import { matchesQuery } from '../../lib/searchText.js';
 import { templateLabel } from '../../components/exam/templateLabel.js';
 import { exportCsv } from '../../lib/exportCsv.js';
 import { rangeAll } from '../../lib/rangePagination.js';
+import { formatDateTimeVN } from '../../lib/formatVi.js';
+
+// Nhãn hạn nộp khớp dueState server tính (assignmentProgress): quá hạn /
+// sắp hết hạn 48h / còn hạn / không hạn / đã đóng.
+const DUE_LABEL = {
+  overdue: 'Quá hạn',
+  'due-soon': 'Sắp hết hạn (48h)',
+  open: 'Còn hạn',
+  'no-deadline': 'Không hạn',
+  closed: 'Đã đóng',
+};
+const classLabelOf = (a, classes) => a.className || classes[a.classId]
+  || (a.classMissing ? 'Lớp đã xoá' : a.classId || 'Chưa gắn lớp');
+const dueLabelOf = (a) => (a.deadline
+  ? `Hạn ${formatDateTimeVN(a.deadline)}${DUE_LABEL[a.dueState] ? ` · ${DUE_LABEL[a.dueState]}` : ''}`
+  : 'Không hạn nộp');
+const submittedLabelOf = (a) => (a.targetCount == null
+  ? 'Chưa có số đã nộp'
+  : `Đã nộp ${a.submittedStudents ?? 0}/${a.targetCount}${a.submittedPercent == null ? '' : ` (${a.submittedPercent}%)`}`);
 
 export default function AssignmentList({ showToast }) {
   const [assignments, setAssignments] = useState(null);
@@ -25,12 +44,18 @@ export default function AssignmentList({ showToast }) {
   const [dupDeadline, setDupDeadline] = useState('');
   const [dupBusy, setDupBusy] = useState(false);
   const [mode, setMode] = useViewMode('assignments');
+  const [classFilter, setClassFilter] = useState('');
+  const [dueFilter, setDueFilter] = useState('');
 
   const filtered = useMemo(
-    () => (assignments ?? []).filter((a) => matchesQuery(query, a.title, a.code, classes[a.classId], templateLabel(a.templateId))),
-    [assignments, query, classes]
+    () => (assignments ?? []).filter((a) => {
+      if (classFilter && String(a.classId) !== classFilter) return false;
+      if (dueFilter && a.dueState !== dueFilter) return false;
+      return matchesQuery(query, a.title, a.code, classLabelOf(a, classes), templateLabel(a.templateId), dueLabelOf(a), submittedLabelOf(a));
+    }),
+    [assignments, query, classes, classFilter, dueFilter]
   );
-  const pager = usePagedList(filtered, 12, query);
+  const pager = usePagedList(filtered, 12, `${query}|${classFilter}|${dueFilter}`);
 
   useEffect(() => { load(); }, []);
 
@@ -171,15 +196,19 @@ export default function AssignmentList({ showToast }) {
   function handleExportCsv() {
     exportCsv(
       'assignments.csv',
-      ['Tiêu đề', 'Lớp', 'Mã', 'Trạng thái', 'Loại', 'Mẫu game', 'Hạn nộp', 'Ngày tạo'],
+      ['Tiêu đề', 'Lớp', 'Mã', 'Trạng thái', 'Loại', 'Mẫu game', 'Hạn nộp', 'Tình trạng hạn', 'Đã nộp', 'Sĩ số được giao', '% đã nộp', 'Ngày tạo'],
       filtered.map((a) => [
         a.title,
-        classes[a.classId] || a.classId || '',
+        classLabelOf(a, classes),
         a.code || '',
         a.status === 'ACTIVE' ? 'Đang mở' : 'Đã đóng',
         a.isExam ? 'Bài thi' : 'Bài tập',
         templateLabel(a.templateId),
         a.deadline || '',
+        DUE_LABEL[a.dueState] || '',
+        a.submittedStudents ?? '',
+        a.targetCount ?? '',
+        a.submittedPercent == null ? '' : `${a.submittedPercent}%`,
         a.createdAt || '',
       ]),
     );
@@ -225,6 +254,35 @@ export default function AssignmentList({ showToast }) {
             onModeChange={setMode}
             pager={pager}
           />
+          <div className="assignment-list__layout--3 admin-flex-row">
+            <Select
+              value={classFilter}
+              onChange={setClassFilter}
+              aria-label="Lọc theo lớp"
+              options={[
+                { value: '', label: 'Tất cả lớp' },
+                ...Object.entries(classes).map(([id, name]) => ({ value: id, label: name })),
+              ]}
+            />
+            <Select
+              value={dueFilter}
+              onChange={setDueFilter}
+              aria-label="Lọc theo hạn nộp"
+              options={[
+                { value: '', label: 'Mọi hạn nộp' },
+                { value: 'overdue', label: 'Quá hạn' },
+                { value: 'due-soon', label: 'Sắp hết hạn (48h)' },
+                { value: 'open', label: 'Còn hạn' },
+                { value: 'no-deadline', label: 'Không hạn' },
+                { value: 'closed', label: 'Đã đóng' },
+              ]}
+            />
+            {(classFilter || dueFilter) && (
+              <Button onClick={() => { setClassFilter(''); setDueFilter(''); }} className="assignment-list__button--2">
+                Xoá lọc lớp/hạn
+              </Button>
+            )}
+          </div>
           <BulkDeleteBar count={sel.count} itemLabel="bài tập" deleting={bulkDeleting}
             onDeleteSelected={doBulkRemoveAssignments} onDeleteAll={doRemoveAllAssignments} onClear={sel.clear}
             actions={[
@@ -232,7 +290,7 @@ export default function AssignmentList({ showToast }) {
               { key: "reopen", label: "Mở lại", onAction: () => doBulkStatusAssignments("ACTIVE") },
             ]} />
           {filtered.length === 0 ? (
-            <div className="note-card edu-empty">Không tìm thấy bài tập nào khớp tìm kiếm.</div>
+            <div className="note-card edu-empty">Không tìm thấy bài tập nào khớp tìm kiếm/bộ lọc.</div>
           ) : mode === "grid" ? (
             <div className="edu-management-grid">
               {pager.pageItems.map(a => (
@@ -241,7 +299,7 @@ export default function AssignmentList({ showToast }) {
                   title={a.title}
                   badge={a.status === 'ACTIVE' ? { label: 'Đang mở', tone: 'mint' } : { label: 'Đã đóng', tone: 'red' }}
                   mono={a.code}
-                  meta={`${classes[a.classId] || a.classId} · ${templateLabel(a.templateId)}`}
+                  meta={`${classLabelOf(a, classes)} · ${templateLabel(a.templateId)} · ${dueLabelOf(a)} · ${submittedLabelOf(a)}`}
                   extra={(
                     <div className="assignment-list__grid-card admin-flex-row">
                       <Checkbox checked={sel.isSelected(a.id)} onChange={() => sel.toggle(a.id)} />
@@ -272,11 +330,15 @@ export default function AssignmentList({ showToast }) {
               </h3>
 
               <div className="assignment-list__layout--3 admin-muted-text admin-flex-row">
-                <span>{classes[a.classId] || a.classId}</span>
+                <span>{classLabelOf(a, classes)}</span>
                 <span>•</span>
                 <span>{templateLabel(a.templateId)}</span>
                 <span>•</span>
                 <span className="assignment-list__text">{a.code}</span>
+                <span>•</span>
+                <span><Clock className="assignment-list__row-actions" /> {dueLabelOf(a)}</span>
+                <span>•</span>
+                <span><Users className="assignment-list__row-actions" /> {submittedLabelOf(a)}</span>
               </div>
             </div>
 

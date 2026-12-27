@@ -1034,7 +1034,7 @@
   --line-soft: rgba(29, 46, 74, .09);
   --text: #1d2e4a;
   --text-dim: #51617a;
-  --text-faint: #7a879c;
+  --text-faint: #52637a;
   color-scheme: light;
   background: var(--edu-bg, #fffbf2);
   border: 1px solid var(--line-soft);
@@ -1044,7 +1044,7 @@
 }
 .anime-theme-studio .search,
 .anime-theme-studio .zoom { background: #fff; }
-.anime-theme-studio .search input::placeholder { color: #93a1b5; }
+.anime-theme-studio .search input::placeholder { color: #5f7089; }
 .anime-theme-studio .filters button,
 .anime-theme-studio .theme-state,
 .anime-theme-studio .head-btn,
@@ -1060,7 +1060,7 @@
 .anime-theme-studio .component-meta code,
 .anime-theme-studio .modal-head code { color: #5b5bd6; }
 .anime-theme-studio .component-index,
-.anime-theme-studio .site-foot { color: #93a1b5; }
+.anime-theme-studio .site-foot { color: #5f7089; }
 .anime-theme-studio .empty,
 .anime-theme-studio .about-grid div { background: rgba(255,255,255,.66); }
 .anime-theme-studio .empty span { color: #d8c9a8; }

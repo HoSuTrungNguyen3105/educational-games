@@ -231,7 +231,7 @@ const CATEGORY_LABELS = {
   strategy: "Chiến thuật", puzzle: "Ghép hình", coding: "Lập trình",
   arcade: "Trò chơi điện tử", group: "Theo nhóm", seasonal: "Lễ hội",
 };
-const categoryLabel = (c) => CATEGORY_LABELS[c?.id] || c?.label || c?.id || "";
+const categoryLabel = (c) => CATEGORY_LABELS[c?.id] || c?.label || "Khác";
 
 // Game có sẵn mới thêm (offline/coop) không nằm trong mẫu DB — để lối
 // router thẳng từ trang Tạo để giáo viên mở chơi/kiểm tra ngay.
@@ -242,20 +242,62 @@ const READY_GAMES = [
   { name: "Tất cả game", desc: "Mở danh mục game học sinh đang thấy", route: "/categories" },
 ];
 
+// Mẫu dùng được trong picker: có HTML thật (link/HTML thô/đường dẫn tĩnh)
+// hoặc HTML đóng gói coop|learning/<slug>.html; file:// coi như thiếu.
+export function templateHasUsableHtml(t) {
+  if (typeof t?.hasHtml === "boolean") return t.hasHtml;
+  const htmlUrl = String(t?.htmlUrl || "").trim();
+  if (htmlUrl && !/^file:\/\//i.test(htmlUrl)) return true;
+  return /^(coop|learning)\/[^/]+\.html$/i.test(String(t?.fileName || "").trim());
+}
+
+const foldTemplateName = (value) => String(value || "")
+  .toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d")
+  .replace(/[^a-z0-9]+/g, " ").trim();
+
+/** Dedupe picker + ẩn mẫu thiếu HTML. Bản đại diện ưu tiên mẫu đang gắn
+ *  với game đang sửa, rồi published + có HTML + thumbnail + nhiều game dùng.
+ *  Mẫu hiện tại luôn giữ lại (kể cả thiếu HTML/trùng) để sửa game cũ không
+ *  bị mất lựa chọn âm thầm. */
+export function pickerTemplates(templates, currentTemplateId = null) {
+  const groups = new Map();
+  for (const t of templates || []) {
+    const slug = String(t?.slug || "").trim().toLowerCase();
+    const key = slug
+      ? `slug:${slug}`
+      : `name:${foldTemplateName(t?.name)}|${String(t?.category || "").toLowerCase()}|${String(t?.type || "").toLowerCase()}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(t);
+  }
+  const rank = (t) => (t._id === currentTemplateId ? 100 : 0)
+    + (t.status === "published" ? 4 : t.status === "draft" ? 1 : 0)
+    + (templateHasUsableHtml(t) ? 2 : 0)
+    + (String(t.thumbnail || "").trim() && !/^file:\/\//i.test(String(t.thumbnail).trim()) ? 1 : 0);
+  const picked = [];
+  for (const group of groups.values()) {
+    const representative = [...group].sort((a, b) =>
+      rank(b) - rank(a)
+      || (b.gamesCount || 0) - (a.gamesCount || 0)
+      || String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")))[0];
+    if (templateHasUsableHtml(representative) || representative._id === currentTemplateId) {
+      picked.push(representative);
+    }
+  }
+  // Mẫu hiện tại có thể không phải đại diện nếu dữ liệu lạ — vẫn chèn lại.
+  const current = (templates || []).find((t) => t._id === currentTemplateId);
+  if (current && !picked.some((t) => t._id === current._id)) picked.unshift(current);
+  return picked;
+}
+
 function StepTemplate({ form, setForm, templates, categories }) {
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
-  // Bỏ mẫu trùng (cùng slug hoặc cùng tên + nhóm) khỏi danh sách chọn —
-  // dữ liệu seed cũ từng sinh bản trùng hiện hai thẻ giống hệt nhau.
-  const uniqueTemplates = useMemo(() => {
-    const seen = new Set();
-    return templates.filter((t) => {
-      const key = (t.slug || `${t.name}|${t.category}`).toLowerCase();
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-  }, [templates]);
+  // Bỏ mẫu trùng + ẩn mẫu thiếu HTML khỏi danh sách chọn (mẫu đang gắn
+  // với game đang sửa luôn giữ lại kèm ghi chú ở thẻ).
+  const uniqueTemplates = useMemo(
+    () => pickerTemplates(templates, form.templateId),
+    [templates, form.templateId],
+  );
   const q = query.trim().toLowerCase();
   const list = uniqueTemplates.filter(t =>
     (filter === "all" || t.category === filter) &&
@@ -284,8 +326,8 @@ function StepTemplate({ form, setForm, templates, categories }) {
         placeholder="Tìm mẫu trò chơi theo tên…"
         className="create-game-flow__field note-card"
       />
-      {templates.length === 0 ? (
-        <div className="create-game-flow__text--6 admin-muted-text">Đang tải mẫu trò chơi...</div>
+      {uniqueTemplates.length === 0 ? (
+        <div className="create-game-flow__text--6 admin-muted-text">Chưa có mẫu trò chơi dùng được (mẫu thiếu HTML đã được ẩn).</div>
       ) : (
         <>
       <div className="create-game-flow__layout--4 admin-flex-row">
@@ -317,7 +359,7 @@ function StepTemplate({ form, setForm, templates, categories }) {
               <h3 className="create-game-flow__subsection-title">{t.name}</h3>
               <p className="create-game-flow__text--7 admin-muted-text">{t.description}</p>
               <div className="create-game-flow__layout--5 admin-flex-row">
-                <span className="create-game-flow__text--8 admin-muted-text">{CATEGORY_LABELS[t.category] || t.category}</span>
+                <span className="create-game-flow__text--8 admin-muted-text">{CATEGORY_LABELS[t.category] || "Khác"}</span>
                 {statusLabel && (
                   <span className={`create-game-flow__text--9 ${t.status === "inactive" ? "create-game-flow__text--10 admin-muted-text admin-bg-surface admin-accent-surface" : "create-game-flow__text--11 admin-bg-surface admin-accent-surface"}`}>
                     {statusLabel}
@@ -329,8 +371,8 @@ function StepTemplate({ form, setForm, templates, categories }) {
                   </span>
                 )}
               </div>
-              {isCurrent && t.status !== "published" && (
-                <p className="create-game-flow__text--12">Mẫu hiện tại (đã tắt/chưa xuất bản) — giữ nguyên cho game này</p>
+              {isCurrent && (t.status !== "published" || !templateHasUsableHtml(t)) && (
+                <p className="create-game-flow__text--12">Mẫu hiện tại{!templateHasUsableHtml(t) ? " (thiếu HTML)" : " (đã tắt/chưa xuất bản)"} — giữ nguyên cho game này</p>
               )}
             </div>
           </Button>
@@ -347,6 +389,10 @@ const inputCls = "create-game-flow__field--2 note-card";
 
 function StepInfo({ form, setForm, subjectOptions, templates, configKey, onConfigKey, configDef, configIssues, configErrorCount, savedConfig, gameId }) {
   const currentTpl = templates.find(t => t._id === form.templateId);
+  const selectableTemplates = useMemo(
+    () => pickerTemplates(templates, form.templateId),
+    [templates, form.templateId],
+  );
   const defs = listGameDefs();
   const savedKey = readGameConfig(savedConfig).key;
   const savedValues = readGameConfig(savedConfig).values || {};
@@ -359,7 +405,7 @@ function StepInfo({ form, setForm, subjectOptions, templates, configKey, onConfi
     <div>
       <h2 className="create-game-flow__section-title--2">Nhập thông tin trò chơi</h2>
 
-      {templates.length > 0 && (
+      {selectableTemplates.length > 0 && (
         <div className="create-game-flow__block--6">
           <Field label="Mẫu trò chơi" hint="Đổi mẫu sẽ thay đổi cách chơi của trò chơi này">
             <Select variant="plain" eventChange
@@ -368,7 +414,7 @@ function StepInfo({ form, setForm, subjectOptions, templates, configKey, onConfi
               onChange={e => setForm(f => ({ ...f, templateId: e.target.value || null }))}
             >
               <option value="">— Chọn mẫu —</option>
-              {templates.map(t => (
+              {selectableTemplates.map(t => (
                 <option key={t._id} value={t._id}>
                   {t.name} ({t.type === "play-to-win" ? "chơi để thắng" : "học qua chơi"})
                 </option>

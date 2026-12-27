@@ -38,3 +38,12 @@ export function useScrollLock(active = true) {
 }
 
 export default useScrollLock;
+
+/** Nhả khóa cuộn còn sót khi chuyển route mà không còn overlay nào mở.
+ * Chỉ gọi ở điểm vào trang thường (vd KidDashboard): nếu refcount còn
+ * >0 nghĩa là modal thật đang mở thì giữ nguyên khóa. */
+export function resetStaleScrollLock() {
+  if (typeof document === "undefined" || lockCount > 0) return;
+  if (document.documentElement.style.overflow === "hidden") document.documentElement.style.overflow = "";
+  if (document.body.style.overflow === "hidden") document.body.style.overflow = "";
+}

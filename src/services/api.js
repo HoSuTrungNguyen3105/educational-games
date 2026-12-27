@@ -724,6 +724,8 @@ export const statsService = {
   async overview() { return apiFetch("/api/stats/overview"); },
   /** Badge việc cần làm ở menu: đơn chờ + ticket chưa xong + thông báo chưa đọc. */
   async todoCounts() { return apiFetch("/api/stats/todo-counts"); },
+  /** Tổng Xu & Tiến trình một nguồn (ví + XP chuẩn + progress) cho CoinManagement. */
+  async coinProgress() { return apiFetch("/api/stats/coin-progress"); },
 };
 
 export const templateService = {
@@ -1009,6 +1011,8 @@ export const gardenService = {
   async useItem(itemId) { return apiFetch("/api/garden/use-item", { method: "POST", body: { itemId } }); },
   async getCatalog() { return apiFetch("/api/garden/catalog"); },
   async updateCatalogItem(itemId, patch) { return apiFetch(`/api/garden/catalog/${encodeURIComponent(itemId)}`, { method: "PUT", body: patch }); },
+  async createCatalogItem(item) { return apiFetch("/api/garden/catalog", { method: "POST", body: item }); },
+  async deleteCatalogItem(itemId) { return apiFetch(`/api/garden/catalog/${encodeURIComponent(itemId)}`, { method: "DELETE" }); },
   async consumeBonusSpin() { return apiFetch("/api/garden/consume-bonus-spin", { method: "POST" }); },
   async getWater() { return apiFetch("/api/garden/water"); },
   async syncWater(waterDrops) { return apiFetch("/api/garden/water/sync", { method: "POST", body: { waterDrops } }); },

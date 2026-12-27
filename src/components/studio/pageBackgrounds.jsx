@@ -40,7 +40,7 @@ export const PAGE_BACKGROUNDS = [
   },
   {
     id: "paper",
-    label: "Giấy kem",
+    label: "Giấy kẻ dòng",
     hint: "Giấy ấm có dòng kẻ",
     preview: { background: "#FFFBF2" },
     style: {

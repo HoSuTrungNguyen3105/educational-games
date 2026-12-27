@@ -17,6 +17,10 @@ const STATUS_BADGE = {
 };
 const statusBadge = (t) => STATUS_BADGE[t.status] || { label: t.status, tone: "gray" };
 const typeLabel = (t) => (t.type === "play-to-win" ? "Chơi để thắng (Win)" : "Học tập (Learn)");
+const hasUsableHtml = (t) => (typeof t.hasHtml === "boolean"
+  ? t.hasHtml
+  : Boolean(String(t.htmlUrl || "").trim() && !/^file:\/\//i.test(String(t.htmlUrl).trim()))
+    || /^(coop|learning)\/[^/]+\.html$/i.test(String(t.fileName || "").trim()));
 const updatedLabel = (t, withTime) => (t.updatedAt
   ? (withTime ? formatDateTimeVN(t.updatedAt) : formatDateVN(t.updatedAt))
   : undefined);
@@ -39,7 +43,8 @@ export default function TemplateManagement({ showToast }) {
     }
   };
   const openPreview = (t) => {
-    if (t.htmlUrl) window.open(t.htmlUrl, "_blank", "noopener");
+    const url = String(t.htmlUrl || "").trim();
+    if (url && !/^file:\/\//i.test(url)) window.open(url, "_blank", "noopener");
   };
 
   const bulkStatus = (status, label) => ({
@@ -118,7 +123,9 @@ export default function TemplateManagement({ showToast }) {
         { header: "Ảnh", cell: (t) => <TemplateThumb thumbnail={t.thumbnail} name={t.name} ring={t.ring} size={36} /> },
         {
           header: "Tên",
-          cell: (t) => (<>{t.name}<span className="template__crud-management-page--3 admin-muted-text">v{t.version}</span></>),
+          cell: (t) => (<>{t.name}<span className="template__crud-management-page--3 admin-muted-text">v{t.version}</span>
+            {!hasUsableHtml(t) && <span className="edu-grid-badge edu-grid-badge--gold">Thiếu HTML</span>}
+            {t.duplicateCount > 1 && <span className="edu-grid-badge edu-grid-badge--gray">Trùng ×{t.duplicateCount}</span>}</>),
         },
         {
           header: "Loại",
@@ -153,7 +160,7 @@ export default function TemplateManagement({ showToast }) {
         },
         { header: "Cập nhật", className: "template__crud-management-page--9 admin-muted-text", cell: (t) => updatedLabel(t, true) || "—" },
       ]}
-      rowActions={(t) => (t.htmlUrl
+      rowActions={(t) => (String(t.htmlUrl || "").trim() && !/^file:\/\//i.test(String(t.htmlUrl).trim())
         ? <Button variant="icon" title="Xem trước" onClick={() => openPreview(t)}><Eye /></Button>
         : null)}
       card={{
@@ -161,7 +168,11 @@ export default function TemplateManagement({ showToast }) {
         title: (t) => (<>{t.name} <span className="template__crud-management-page--11 admin-muted-text">v{t.version}</span></>),
         badge: statusBadge,
         mono: (t) => t.category,
-        meta: (t) => (t.updatedAt ? `Cập nhật: ${updatedLabel(t, false)}` : undefined),
+        meta: (t) => [
+          !hasUsableHtml(t) ? "Thiếu HTML — ẩn khỏi picker tạo game" : null,
+          t.duplicateCount > 1 ? `Trùng ${t.duplicateCount} bản — picker chỉ hiện 1` : null,
+          t.updatedAt ? `Cập nhật: ${updatedLabel(t, false)}` : null,
+        ].filter(Boolean).join(" · ") || undefined,
         extra: (t, _idx, { sel }) => (
           <div className="template__crud-management-page--12">
             <div className="template__crud-management-page--13 admin-flex-row">
@@ -176,7 +187,7 @@ export default function TemplateManagement({ showToast }) {
               ) : (
                 <span className="template__crud-management-page--14">Đang dùng: 0 game</span>
               )}
-              {t.htmlUrl && (
+              {String(t.htmlUrl || "").trim() && !/^file:\/\//i.test(String(t.htmlUrl).trim()) && (
                 <Button onClick={() => openPreview(t)} className="template__crud-management-page--16">
                   <Eye className="template__crud-management-page--17" /> Xem trước
                 </Button>

@@ -13,6 +13,12 @@ import { rangeForPage } from '../../lib/rangePagination.js';
 // giáo viên cần xem nhiều hơn thì chọn 24/48 ở chân trang.
 const PAGE_SIZE_OPTIONS = [12, 24, 48];
 
+// Email nội bộ do seed sinh (@…eduplay.local) không hiện/xuất CSV.
+const visibleEmail = (email) => {
+  const value = String(email || "").trim();
+  return /@[^\s@]+\.local$/i.test(value) ? "" : value;
+};
+
 export default function ClassStudents({ classId }) {
   const [cls, setCls] = useState(null);
   const [students, setStudents] = useState([]);
@@ -191,7 +197,7 @@ export default function ClassStudents({ classId }) {
         (res.items || []).map((s) => [
           s.displayName || s.name || '',
           s.username || '',
-          s.email || '',
+          visibleEmail(s.email),
           s.role || '',
           s.coins ?? '',
           s.stars ?? '',
@@ -289,10 +295,10 @@ export default function ClassStudents({ classId }) {
                 <p className="class-students__text--2">
                   {s.displayName || s.name || 'Chưa có tên'}
                 </p>
-                {s.email && (
+                {visibleEmail(s.email) && (
                   <p className="class-students__text--3 admin-muted-text admin-flex-row">
                     <IconMail className="class-students__icon-mail" />
-                    {s.email}
+                    {visibleEmail(s.email)}
                   </p>
                 )}
               </div>

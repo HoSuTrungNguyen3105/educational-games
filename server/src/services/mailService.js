@@ -1,7 +1,7 @@
 // mailService.js — gửi email qua SMTP Gmail bằng nodemailer.
 //
 // Cấu hình qua biến môi trường trên Render:
-//   EMAIL_USER — địa chỉ Gmail dùng để gửi (vd trungnguyenhs3105@gmail.com)
+//   EMAIL_USER — địa chỉ Gmail dùng để gửi (chỉ đặt ở biến môi trường server)
 //   EMAIL_PASS — MẬT KHẨU ỨNG DỤNG (App Password) của Gmail đó, KHÔNG phải
 //                mật khẩu đăng nhập thường.
 // Chưa cấu hình → isMailConfigured() trả false và route gửi thư trả 503

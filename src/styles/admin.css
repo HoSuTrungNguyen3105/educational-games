@@ -1384,3 +1384,81 @@
 .parent-preview__child-name{font-weight:800;margin:0}
 .parent-preview__row{display:flex;justify-content:space-between;gap:1rem;font-size:.9rem}
 .parent-preview__badge{font-size:.72rem;font-weight:800;padding:.2rem .55rem;border-radius:999px;background:#fef3c7;color:#92400e}
+
+/* ── P1/P2: search không chồng icon ────────────────────────────────────
+   Input variant="search" icon nằm absolute bên trái, nút xoá bên phải:
+   chừa padding hai phía với specificity cao hơn rule input chung của
+   từng trang (admin.css nạp cuối) để chữ không chạy dưới icon. */
+.edu-admin .forms-search-input__field {
+  padding-left: 2.25rem;
+  padding-right: 2rem;
+}
+.edu-admin .forms-search-input__icon {
+  pointer-events: none;
+  z-index: 1;
+}
+.edu-admin .forms-search-input__clear {
+  z-index: 1;
+}
+.anime-theme-studio .search > svg {
+  flex: none;
+}
+.anime-theme-studio .search input {
+  min-width: 0;
+}
+
+/* ── Spin wheel admin: sửa cấu hình ô quay ─────────────────────────── */
+.spin-wheel-admin__search { max-width: 22rem; }
+.spin-wheel-admin__error { color: #b91c1c; font-size: .875rem; }
+.spin-wheel-admin__edit-field { width: 100%; min-width: 0; }
+.spin-wheel-admin__edit-field--color { min-height: 2.25rem; padding: .15rem; }
+.spin-wheel-admin__edit-field--number { max-width: 7rem; }
+
+/* ── Catalog Kho đồ: thêm/xoá/khôi phục ────────────────────────────── */
+.inventory-catalog-admin__header-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.inventory-catalog-admin__search { flex: 1 1 16rem; min-width: 0; }
+.inventory-catalog-admin__error { color: #b91c1c; font-size: .875rem; }
+.inventory-catalog-admin__add,
+.inventory-catalog-admin__deleted {
+  border: 1px solid rgb(30 41 59 / .08);
+  border-radius: 1rem;
+  background: #fff;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+.inventory-catalog-admin__add-title { margin: 0 0 .75rem; font-size: 1rem; font-weight: 800; color: rgb(30 41 59); }
+.inventory-catalog-admin__form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: .75rem;
+}
+.inventory-catalog-admin__form-actions,
+.inventory-catalog-admin__card-actions {
+  display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; margin-top: .75rem;
+}
+.inventory-catalog-admin__field--color { min-height: 2.25rem; padding: .15rem; }
+.inventory-catalog-admin__deleted-list { list-style: none; margin: .5rem 0 0; padding: 0; }
+.inventory-catalog-admin__deleted-row {
+  display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+  padding: .5rem 0; border-top: 1px solid rgb(30 41 59 / .08);
+}
+
+/* ── Vật phẩm Avatar: panel sửa tên/ẩn món ─────────────────────────── */
+.avatar-item__edit-panel { margin-top: 1rem; }
+.avatar-item__edit-row {
+  display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; margin-top: .5rem;
+}
+.avatar-item__edit-label {
+  display: flex; flex-direction: column; gap: .35rem;
+  flex: 1 1 16rem; font-size: .8125rem; font-weight: 700; color: #475569;
+}
+.avatar-item__edit-field { width: 100%; min-width: 0; }
+.avatar-item__edit-toggle {
+  display: inline-flex; align-items: center; gap: .45rem;
+  font-size: .875rem; color: #334155; padding-bottom: .45rem;
+}
+.avatar-item__edit-actions {
+  display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: .75rem; margin-top: .75rem;
+}
+.avatar-item__save-icon { width: 1rem; height: 1rem; }

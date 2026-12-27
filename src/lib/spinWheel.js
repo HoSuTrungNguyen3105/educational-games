@@ -1,8 +1,9 @@
 // Cấu hình vòng quay may mắn — NGUỒN DUY NHẤT dùng chung cho trang học
 // sinh (pages/user/SpinWheel.jsx) và trang quản trị
-// (pages/teacher/SpinWheelAdmin.jsx). Trước đây ô thưởng/weight nằm cứng
-// trong trang học sinh nên admin không xem được; chưa có API cấu hình
-// vòng quay ở server, nên sửa ô thưởng vẫn là sửa file này (admin chỉ xem).
+// (pages/teacher/SpinWheelAdmin.jsx). Admin sửa nhãn/xu/weight/màu/icon
+// ở trang quản trị → lưu server qua PUT /api/game-configs/spin-wheel
+// (server validate ở lib/gameConfigValidators.js); bản dưới đây là mặc
+// định khi server chưa có bản lưu hoặc bản lưu không hợp lệ.
 //
 // PLAY_23 là nhiệm vụ phần thưởng HIẾM gắn với ô jackpot: dữ liệu cũ có
 // thể còn tên mã thô "PLAY_23" + thưởng 1.000.000 xu — mọi bề mặt hiển
@@ -26,6 +27,44 @@ export const SPIN_WHEEL_SEGMENTS = [
 ];
 
 export const SPIN_WHEEL_TOTAL_WEIGHT = SPIN_WHEEL_SEGMENTS.reduce((sum, seg) => sum + seg.weight, 0);
+
+/** Key cấu hình server (GET/PUT /api/game-configs/<key>). */
+export const SPIN_WHEEL_CONFIG_KEY = "spin-wheel";
+
+/**
+ * Chuẩn hoá cấu hình vòng quay đọc từ server: đúng 8 ô, đúng id/thứ tự
+ * như mặc định, ô HIẾM cố định 100 xu. Sai bất kỳ ô nào → trả mặc định
+ * nguyên bộ (không trộn nửa vời khiến xác suất lệch khỏi admin đã xem).
+ */
+export function normalizeSpinSegments(values) {
+  const list = values?.segments;
+  if (!Array.isArray(list) || list.length !== SPIN_WHEEL_SEGMENTS.length) return SPIN_WHEEL_SEGMENTS;
+  const out = [];
+  for (let i = 0; i < SPIN_WHEEL_SEGMENTS.length; i++) {
+    const base = SPIN_WHEEL_SEGMENTS[i];
+    const seg = list[i] || {};
+    const coins = Number(seg.coins);
+    const weight = Number(seg.weight);
+    if (seg.id !== base.id) return SPIN_WHEEL_SEGMENTS;
+    if (!String(seg.label || "").trim()) return SPIN_WHEEL_SEGMENTS;
+    if (!Number.isInteger(coins) || coins < 0 || coins > 1000) return SPIN_WHEEL_SEGMENTS;
+    if (base.rarity === "rare" && coins !== RARE_TASK_REWARD_COIN) return SPIN_WHEEL_SEGMENTS;
+    if (!Number.isFinite(weight) || weight <= 0 || weight > 1000) return SPIN_WHEEL_SEGMENTS;
+    if (!/^#[0-9a-fA-F]{6}$/.test(String(seg.color || ""))) return SPIN_WHEEL_SEGMENTS;
+    out.push({
+      ...base,
+      label: String(seg.label).trim().slice(0, 30),
+      coins, weight,
+      color: String(seg.color),
+      icon: String(seg.icon || base.icon).slice(0, 8),
+    });
+  }
+  return out;
+}
+
+export function spinTotalWeight(segments) {
+  return (segments || []).reduce((sum, seg) => sum + (Number(seg.weight) || 0), 0);
+}
 
 export function isRareTask(task) {
   return task?.code === RARE_TASK_CODE || task?.rarity === "rare";

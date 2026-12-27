@@ -2,42 +2,8 @@
 export const label = "constants__label admin-muted-text"
 export const box = "constants__field admin-bg-surface"
 
-/** Nhãn tiếng Việt cho hành động trong nhật ký. */
-export const ACTION_LABELS = {
-  'auth.login': 'Đăng nhập',
-  'auth.login_fail': 'Đăng nhập thất bại',
-  'auth.logout': 'Đăng xuất',
-  'auth.register': 'Tạo tài khoản (đăng ký)',
-  'auth.password_change': 'Đổi mật khẩu',
-  'auth.sessions_revoke': 'Thu hồi phiên đăng nhập',
-  'template.create': 'Tạo game',
-  'template.update': 'Sửa game',
-  'template.delete': 'Xóa game',
-  'template.delete_all': 'Xóa toàn bộ game',
-  'game.create': 'Tạo trò chơi',
-  'game.update': 'Sửa trò chơi',
-  'game.delete': 'Xóa trò chơi',
-  'user.create': 'Tạo người dùng',
-  'user.update': 'Sửa người dùng',
-  'user.role': 'Đổi vai trò người dùng',
-  'user.delete': 'Xóa người dùng',
-  'user.reset_password': 'Đặt lại mật khẩu người dùng',
-  'role.create': 'Tạo vai trò',
-  'role.update': 'Sửa vai trò / quyền',
-  'role.delete': 'Xóa vai trò',
-  'role.all_permissions': 'Đồng bộ quyền toàn truy cập',
-  'config.update': 'Đổi cấu hình hệ thống',
-  'data.seed': 'Chạy seed dữ liệu',
-  'game_config.write': 'Lưu cấu hình game',
-  'game_config.delete': 'Xóa cấu hình game',
-  'support.update': 'Cập phiếu hỗ trợ',
-  'system.scan': 'Quét dữ liệu game',
-  'data.backup': 'Sao lưu dữ liệu',
-  'data.delete_scope': 'Xoá dữ liệu theo phạm vi',
-  'data.restore_snapshot': 'Khôi phục bản sao lưu',
-  'data.trash_restore': 'Khôi phục từ thùng rác',
-  'data.trash_purge': 'Xoá vĩnh viễn khỏi thùng rác',
-}
+/** Nhãn tiếng Việt cho hành động trong nhật ký — nguồn chung formatVi. */
+export { AUDIT_ACTION_LABEL as ACTION_LABELS } from "../../../lib/formatVi.js";
 export const DANGER_SCOPES = [
   { id: 'games', title: 'Xóa tất cả trò chơi', phrase: 'XOA TRO CHOI',
     desc: 'Trò chơi, câu hỏi trong game, kết quả chơi và lịch sử phiên bản game.' },

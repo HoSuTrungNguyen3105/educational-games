@@ -10,9 +10,56 @@ import { findNameDuplicate, duplicateNameError, nameKey } from "../utils/textFol
 // Trường `icon` (emoji) đã bị loại bỏ hoàn toàn theo spec — không còn trong
 // response, không nhận trong request, đã $unset trong dữ liệu cũ.
 const TEMPLATE_FIELDS = [
-  "name", "description", "type", "category", "ring",
+  "name", "description", "slug", "type", "category", "ring",
   "htmlUrl", "thumbnail", "fileName", "version", "status", "playMode", "createdAt", "updatedAt",
 ];
+
+/** HTML dùng được: link/đường dẫn/HTML thô thật, hoặc file đóng gói
+ *  coop/<slug>.html · learning/<slug>.html (htmlUrl trống theo thiết kế).
+ *  file:// là đường dẫn máy cá nhân — coi như thiếu HTML. */
+export function templateHasHtml(tpl) {
+  const htmlUrl = String(tpl?.htmlUrl || "").trim();
+  if (htmlUrl && !/^file:\/\//i.test(htmlUrl)) return true;
+  return /^(coop|learning)\/[^/]+\.html$/i.test(String(tpl?.fileName || "").trim());
+}
+
+function templateDuplicateKey(tpl) {
+  const slug = String(tpl?.slug || "").trim().toLowerCase();
+  if (slug) return `slug:${slug}`;
+  const name = nameKey(tpl?.name);
+  return name ? `name:${name}|${String(tpl?.category || "").trim().toLowerCase()}|${String(tpl?.type || "").trim().toLowerCase()}` : "";
+}
+
+function templateRank(tpl) {
+  return (tpl?.status === "published" ? 4 : tpl?.status === "draft" ? 1 : 0)
+    + (templateHasHtml(tpl) ? 2 : 0)
+    + (String(tpl?.thumbnail || "").trim() && !/^file:\/\//i.test(String(tpl.thumbnail).trim()) ? 1 : 0);
+}
+
+/** Gắn hasHtml + duplicateCount/duplicateOf (id bản đại diện tốt nhất).
+ *  Không xoá bản ghi: trang quản trị/kho vẫn thấy đủ để dọn, picker tự ẩn
+ *  bản trùng/thiếu HTML. */
+export function annotateTemplateDuplicates(list) {
+  const groups = new Map();
+  for (const tpl of list || []) {
+    tpl.hasHtml = templateHasHtml(tpl);
+    const key = templateDuplicateKey(tpl);
+    if (!key) continue;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(tpl);
+  }
+  for (const group of groups.values()) {
+    const representative = [...group].sort((a, b) =>
+      templateRank(b) - templateRank(a)
+      || (b.gamesCount || 0) - (a.gamesCount || 0)
+      || String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")))[0];
+    for (const tpl of group) {
+      tpl.duplicateCount = group.length;
+      tpl.duplicateOf = group.length > 1 && tpl._id !== representative._id ? representative._id : null;
+    }
+  }
+  return list;
+}
 
 // Chuẩn hóa về schema mới: bỏ trường cũ (id/slug/categoryLabel/icon/htmlTemplate)
 function serialize(doc) {
@@ -47,18 +94,18 @@ async function countGamesByTemplate() {
 export async function listTemplates() {
   const docs = await getCollection("templates").find({}).sort({ name: 1 }).toArray();
   const counts = await countGamesByTemplate();
-  return docs.map((d) => {
+  return annotateTemplateDuplicates(docs.map((d) => {
     const out = serialize(d);
     out.gamesCount = counts.get(out._id) || 0;
     return out;
-  });
+  }));
 }
 
 /** Bản gọn cho trang chủ: projection ngay ở Mongo, không đếm gamesCount. */
 export async function listTemplatesSlim() {
   const projection = { description: 0, createdAt: 0, updatedAt: 0 };
   const docs = await getCollection("templates").find({}, { projection }).sort({ name: 1 }).toArray();
-  return docs.map((d) => serialize(d));
+  return annotateTemplateDuplicates(docs.map((d) => serialize(d)));
 }
 
 export async function getTemplate(id) {
@@ -68,6 +115,7 @@ export async function getTemplate(id) {
     if (out) {
       const counts = await countGamesByTemplate();
       out.gamesCount = counts.get(out._id) || 0;
+      out.hasHtml = templateHasHtml(out);
     }
     return out;
   } catch {

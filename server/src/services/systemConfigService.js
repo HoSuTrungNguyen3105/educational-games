@@ -166,7 +166,9 @@ export const DEFAULTS = {
   // Tailscale Funnel. API key của n8n KHÔNG lưu ở đây (secret → biến môi
   // trường N8N_API_KEY trên server, xem n8nService).
   automation: {
-    n8nUrl: "https://desktop-pnqioet.tail3bc25f.ts.net",
+    // Không hard-code địa chỉ nội bộ (Tailscale/máy nhà) trong source:
+    // admin nhập ở trang Quản lý AI, giá trị lưu trong DB.
+    n8nUrl: "",
   },
 
   appearance: {
@@ -286,10 +288,10 @@ function coerce(path, value) {
     const s = value == null ? "" : String(value).trim();
     return s === "" || isGroqModelAllowed(s) ? s : "";
   }
-  // URL n8n: chỉ http(s), cắt ở 300 ký tự, bỏ "/" cuối; giá trị lạ → mặc định.
+  // URL n8n: chỉ http(s), cắt ở 300 ký tự, bỏ "/" cuối; giá trị lạ → rỗng.
   if (path === "automation.n8nUrl") {
     const s = value == null ? "" : String(value).trim().replace(/\/+$/, "").slice(0, 300);
-    return /^https?:\/\/[^\s]+$/.test(s) ? s : "https://desktop-pnqioet.tail3bc25f.ts.net";
+    return /^https?:\/\/[^\s]+$/.test(s) ? s : "";
   }
   // Ngưỡng điểm thấp: null/rỗng/không phải số = CHƯA CẤU HÌNH (giữ null để
   // tầng tra cứu AI biết phải hỏi lại admin). Số hợp lệ bị kẹp trong 0–100.
@@ -511,6 +513,23 @@ export async function updateConfig(patch, actor = null) {
       err.status = 403;
       throw err;
     }
+  }
+  // Địa chỉ tự động hoá nội bộ (n8n/Tailscale): chỉ admin được đổi,
+  // kể cả khi giáo viên có settings.edit và gửi patch thẳng qua API.
+  const touchesAutomation = Object.keys(patch || {}).some(
+    (k) => k === "automation" || k.startsWith("automation."),
+  );
+  if (touchesAutomation && actor?.role !== "admin") {
+    const requested = patch?.automation?.n8nUrl ?? patch?.["automation.n8nUrl"];
+    if (requested !== undefined && String(requested || "").trim() !== String(current.automation?.n8nUrl || "").trim()) {
+      const err = new Error("Chỉ quản trị viên mới được thay đổi địa chỉ tự động hoá nội bộ");
+      err.status = 403;
+      throw err;
+    }
+    // Gửi lại giá trị đã bị ẩn/rỗng từ client không phải admin: bỏ qua,
+    // không xoá địa chỉ đang lưu.
+    if (patch.automation) delete patch.automation;
+    delete patch["automation.n8nUrl"];
   }
   const { next, changed, ignored } = mergeConfig(current, patch);
   if (!changed.length) return { config: next, changed, ignored, updated: false };

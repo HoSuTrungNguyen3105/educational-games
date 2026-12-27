@@ -85,9 +85,16 @@ router.post("/scan", async (req, res, next) => {
 });
 
 // ── F/G. Cấu hình chung + thông báo ──────────────────────────────────────
-router.get("/config", async (_req, res, next) => {
+const redactConfigForRole = (config, role) => {
+  if (role === "admin" || !config) return config;
+  const copy = JSON.parse(JSON.stringify(config));
+  if (copy.automation) copy.automation = { ...copy.automation, n8nUrl: "" };
+  return copy;
+};
+
+router.get("/config", async (req, res, next) => {
   try {
-    sendSuccess(res, await systemConfig.getConfig());
+    sendSuccess(res, redactConfigForRole(await systemConfig.getConfig(), req.user?.role));
   } catch (e) { next(e); }
 });
 
@@ -116,7 +123,7 @@ router.put("/config", async (req, res, next) => {
       // Chỉ ghi TÊN khoá thay đổi — không ghi giá trị (ảnh/logo có thể là URL dài).
       meta: { changed: result.changed, ignored: result.ignored },
     });
-    sendSuccess(res, { config: result.config, changed: result.changed, ignored: result.ignored });
+    sendSuccess(res, { config: redactConfigForRole(result.config, req.user?.role), changed: result.changed, ignored: result.ignored });
   } catch (e) {
     if (/phải là ảnh|link http/i.test(e.message)) return sendError(res, e.message, 400);
     next(e);

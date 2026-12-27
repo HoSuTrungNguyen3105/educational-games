@@ -1,6 +1,8 @@
 import { getCollection } from "../db.js";
 import { isAnswerCorrect } from "../lib/gradeAnswer.js";
 import { getClassStudents } from "./classService.js";
+import { assignmentProgress } from "./metricsDefinitions.js";
+export { assignmentProgress };
 import { awardExamRank, ensureRankBackfill, getClassRankOf } from "./rankService.js";
 
 import { uid } from "../utils/id.js";
@@ -116,14 +118,32 @@ export async function getAssignmentByCode(code) {
   return withoutGame(await getCollection("assignments").findOne({ code: String(code) }));
 }
 
-export async function listAssignments({ classId, teacherId, templateId, status } = {}) {
+export async function listAssignments({ classId, teacherId, templateId, status, includeProgress = false } = {}) {
   const query = {};
   if (classId) query.classId = classId;
   if (teacherId) query.teacherId = teacherId;
   if (templateId) query.templateId = templateId;
   if (status) query.status = status;
   const docs = await getCollection("assignments").find(query).sort({ createdAt: -1 }).toArray();
-  return docs.map(withoutGame);
+  const items = docs.map(withoutGame);
+  if (!includeProgress || !items.length) return items;
+  // Chỉ phía giáo viên/admin xin includeProgress (route chặn): gắn sẵn
+  // lớp/hạn/% đã nộp để danh sách khỏi gọi stats từng bài (N+1).
+  const classIds = [...new Set(items.map((a) => a.classId).filter(Boolean))];
+  const [students, submissions, classes] = await Promise.all([
+    getCollection("users")
+      .find({ role: "student", classId: { $in: classIds } })
+      .project({ id: 1, role: 1, classId: 1, deletedAt: 1, isDeleted: 1, status: 1 })
+      .toArray().catch(() => []),
+    getCollection("submissions")
+      .find({ assignmentId: { $in: items.map((a) => a.id) }, status: "SUBMITTED" })
+      .project({ assignmentId: 1, studentId: 1, status: 1 })
+      .toArray().catch(() => []),
+    getCollection("classes").find({ id: { $in: classIds } })
+      .project({ id: 1, name: 1, status: 1 }).toArray().catch(() => []),
+  ]);
+  const now = Date.now();
+  return items.map((a) => ({ ...a, ...assignmentProgress(a, { students, submissions, classes, now }) }));
 }
 
 export async function updateAssignment(id, data = {}) {
@@ -558,7 +578,12 @@ export async function getAssignmentStats(assignmentId) {
   let submittedStudents = 0;
   let notSubmitted = [];
   if (assignment?.classId) {
-    const roster = await getClassStudents(assignment.classId);
+    const rosterAll = await getClassStudents(assignment.classId);
+    // Bài đích danh: mẫu số + danh sách chưa nộp chỉ gồm học sinh được
+    // giao (trước đây tính cả lớp → % nộp ở chi tiết thấp hơn danh sách).
+    const roster = assignment.targetStudentIds?.length
+      ? rosterAll.filter((u) => assignment.targetStudentIds.includes(u.id))
+      : rosterAll;
     const submittedIds = new Set(subs.map((s) => s.studentId));
     classTotal = roster.length;
     submittedStudents = roster.filter((u) => submittedIds.has(u.id)).length;
@@ -566,5 +591,6 @@ export async function getAssignmentStats(assignmentId) {
       .filter((u) => !submittedIds.has(u.id))
       .map((u) => ({ id: u.id, username: u.username, name: u.name, avatarLoadout: u.avatarLoadout || null }));
   }
-  return { ...base, classTotal, submittedStudents, notSubmitted };
+  const submittedPercent = classTotal ? Math.round((submittedStudents / classTotal) * 100) : null;
+  return { ...base, classTotal, submittedStudents, submittedPercent, notSubmitted };
 }

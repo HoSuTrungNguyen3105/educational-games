@@ -3,6 +3,7 @@ import {
   METRIC_DEFINITIONS, TICKET_OPEN_STATUSES, countAccounts, countClassSizes,
   isEnrolledStudent, isUsableClass, validParentLinks,
   summarizeResults, countSubmissionsInWindow, summarizeAttendance,
+  summarizeCoinProgress,
   vnDayKey, vnDayStart, vnDayKeyOffset, userKeys,
 } from "./metricsDefinitions.js";
 
@@ -218,5 +219,37 @@ export async function getOverview(actor = null) {
     parentLinksRaw: links.length,
     signups14d,
     definitions: METRIC_DEFINITIONS,
+  };
+}
+
+/**
+ * Tổng Xu & Tiến trình một nguồn (summarizeCoinProgress): admin/giáo viên
+ * toàn hệ thống như trang CoinManagement hiện tại; phụ huynh CHỈ con đã
+ * liên kết active. Đọc users.xp THÔ tại đây (không qua listUsers đã ghi đè
+ * xp = tổng progress) để XP chuẩn khớp GET /auth/me.
+ */
+export async function getCoinProgressSummary(actor = null) {
+  const [users, progress] = await Promise.all([
+    getCollection("users").find({})
+      .project({ id: 1, role: 1, coins: 1, stars: 1, xp: 1 })
+      .toArray().catch(() => []),
+    getCollection("userGameProgress").find({})
+      .project({ userId: 1, gameId: 1, experience: 1, gamesPlayed: 1, questsCompleted: 1 })
+      .toArray().catch(() => []),
+  ]);
+  if (actor?.role !== "parent") {
+    return {
+      scope: actor?.role === "admin" ? "all" : "system-aggregate",
+      generatedAt: new Date().toISOString(),
+      ...summarizeCoinProgress(users, progress),
+    };
+  }
+  const childIds = new Set(await linkedStudentIds(actor.sub));
+  const scopedUsers = users.filter((u) => childIds.has(String(u.id)));
+  const scopedProgress = progress.filter((p) => childIds.has(String(p.userId)));
+  return {
+    scope: "own-children",
+    generatedAt: new Date().toISOString(),
+    ...summarizeCoinProgress(scopedUsers, scopedProgress),
   };
 }

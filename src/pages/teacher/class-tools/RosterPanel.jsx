@@ -4,7 +4,7 @@ import { ConfirmModal, Input, Modal, Select, Button } from "../../../components/
 import { useConfirm } from "../../../hooks/useConfirm.js";
 import { genderFromWord, parseNameLine } from "../../../hooks/useClassRoster.js";
 import { classService } from "../../../services/api.js";
-import { apiLocalClassId, buildApiClassEntry } from "./apiRoster.js";
+import { apiLocalClassId, applyRemoteOrganization, buildApiClassEntry } from "./apiRoster.js";
 import { GENDER_BADGE, GENDER_LABEL } from "./shared.js";
 
 /**
@@ -130,21 +130,26 @@ export default function RosterPanel({ roster, showToast }) {
     };
   }, []);
 
-  /**
-   * Đồng bộ một lớp hệ thống: lấy học sinh THẬT từ
-   * /classes/:id/students (không phân trang — lấy đủ sĩ số) rồi dựng
-   * bản sao local qua buildApiClassEntry (giữ điểm/sao/nhóm/chỗ ngồi
-   * của học sinh khớp, loại dữ liệu mẫu cũ). Lớp chưa có học sinh thì
-   * danh sách rỗng và báo rõ, không bịa. Lỗi API: giữ nguyên bản local
-   * hiện có và báo lỗi, không thay bằng dữ liệu giả.
-   */
-  const syncApiClass = async (apiCls, { silent = false } = {}) => {
+  /** Tải học sinh thật + organization của một lớp hệ thống → entry local. */
+  const fetchApiClassEntry = async (apiCls) => {
     const localId = apiLocalClassId(apiCls.id);
     const existing = classes.find((c) => c.id === localId) || null;
+    const [apiStudents, remoteOrg] = await Promise.all([
+      classService.getStudents(apiCls.id),
+      classService.getOrganization(apiCls.id).catch(() => null),
+    ]);
+    return applyRemoteOrganization(buildApiClassEntry(apiCls, apiStudents, existing), remoteOrg);
+  };
+
+  /**
+   * Đồng bộ một lớp hệ thống (bấm tay): học sinh THẬT + nhóm/chỗ ngồi
+   * trên server. Lớp chưa có học sinh thì danh sách rỗng và báo rõ,
+   * không bịa. Lỗi API: giữ nguyên bản local hiện có và báo lỗi.
+   */
+  const syncApiClass = async (apiCls, { silent = false } = {}) => {
     if (!silent) setSyncingId(String(apiCls.id));
     try {
-      const apiStudents = await classService.getStudents(apiCls.id);
-      const entry = buildApiClassEntry(apiCls, apiStudents, existing);
+      const entry = await fetchApiClassEntry(apiCls);
       roster.upsertClass(entry);
       syncedApiClasses.add(String(apiCls.id));
       if (!silent) {
@@ -164,38 +169,6 @@ export default function RosterPanel({ roster, showToast }) {
       if (!silent) setSyncingId(null);
     }
   };
-
-  // Mặc định chọn lớp THẬT có học sinh khi lớp đang mở trống/local.
-  const autoPickedRef = useRef(false);
-  useEffect(() => {
-    if (autoPickedRef.current || !apiClasses?.length) return;
-    if (activeClass?.source === "api" && (activeClass.students?.length || 0) > 0) return;
-    const firstReal = apiClasses.find((c) => (c.studentCount || 0) > 0);
-    if (!firstReal) return;
-    autoPickedRef.current = true;
-    syncApiClass(firstReal, { silent: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [apiClasses]);
-
-  // Lớp hệ thống đang dùng (kể cả bản sao mẫu cũ trong localStorage)
-  // tự đồng bộ học sinh thật một lần mỗi phiên mở trang.
-  const activeApiClassId = activeClass?.source === "api" ? activeClass.apiClassId : null;
-  useEffect(() => {
-    if (!activeApiClassId || syncedApiClasses.has(String(activeApiClassId))) return;
-    syncedApiClasses.add(String(activeApiClassId)); // tránh gọi trùng khi đổi tab
-    // Đồng bộ với hệ thống bên ngoài (API học sinh) — setState chỉ ở callback sau fetch.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    syncApiClass(
-      { id: activeApiClassId, name: activeClass?.name },
-      { silent: true },
-    ).then((ok) => {
-      if (!ok) {
-        syncedApiClasses.delete(String(activeApiClassId));
-        setApiError("Không đồng bộ được học sinh thật của lớp đang dùng. Bấm vào lớp ở trên để thử lại.");
-      }
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeApiClassId]);
 
   if (!activeClass) return null;
   // Lớp hệ thống: roster chuẩn từ API — không sửa danh sách/nhập Excel/

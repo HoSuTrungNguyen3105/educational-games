@@ -27,8 +27,8 @@ const TASK_SCOPES = [
   { value: "TOTAL", label: "Tổng cộng" },
 ];
 
-const typeLabel = (task) => TASK_TYPES.find((t) => t.value === task.type)?.label || task.type;
-const scopeLabel = (task) => TASK_SCOPES.find((s) => s.value === task.scope)?.label || task.scope;
+const typeLabel = (task) => TASK_TYPES.find((t) => t.value === task.type)?.label || "Chưa rõ";
+const scopeLabel = (task) => TASK_SCOPES.find((s) => s.value === task.scope)?.label || "Chưa rõ";
 
 // PLAY_23 legacy: mọi bề mặt admin (bảng/thẻ/form/cảnh báo/xoá) hiện
 // "Phần thưởng hiếm — Thắng lớn vòng quay" + 100 xu + badge HIẾM, kể cả

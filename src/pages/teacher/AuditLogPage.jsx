@@ -2,33 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { Button, Input, Select, ManagementHeader, Loader, EmptyState } from "../../components/ui";
 import { RefreshCw, Search } from 'lucide-react'
 import { apiFetch } from '../../services/api.js'
-import { formatDateTimeVN } from "../../lib/formatVi.js";
+import { formatDateTimeVN, enumLabel, AUDIT_ACTION_LABEL } from "../../lib/formatVi.js";
 
-const ACTION_LABELS = {
-  'auth.login': 'Đăng nhập',
-  'auth.login_fail': 'Đăng nhập thất bại',
-  'auth.logout': 'Đăng xuất',
-  'auth.register': 'Đăng ký',
-  'auth.password_change': 'Đổi mật khẩu',
-  'auth.sessions_revoke': 'Thu hồi phiên',
-  'template.create': 'Tạo mẫu',
-  'template.update': 'Sửa mẫu',
-  'template.delete': 'Xoá mẫu',
-  'game.create': 'Tạo trò chơi',
-  'game.update': 'Sửa trò chơi',
-  'game.delete': 'Xoá trò chơi',
-  'user.create': 'Tạo tài khoản',
-  'user.update': 'Sửa tài khoản',
-  'user.role': 'Đổi vai trò',
-  'user.delete': 'Xoá tài khoản',
-  'config.update': 'Sửa cấu hình',
-  'game_config.write': 'Lưu cấu hình game',
-  'data.seed': 'Chạy seed dữ liệu',
-  'parent.link': 'Liên kết phụ huynh - học sinh',
-  'parent.unlink': 'Gỡ liên kết phụ huynh - học sinh',
-  'parent.update': 'Cập nhật phụ huynh / liên kết',
-  'system.scan': 'Quét hệ thống',
-}
 const PER_PAGE = 30
 
 /**
@@ -105,7 +80,7 @@ export default function AuditLogPage() {
         <Select variant="plain" eventChange value={action} onChange={(e) => resetPage(setAction)(e.target.value)} className={inputCls}>
           <option value="all">Mọi hành động</option>
           {data.actions.map((a) => (
-            <option key={a} value={a}>{ACTION_LABELS[a] || a}</option>
+            <option key={a} value={a}>{enumLabel(AUDIT_ACTION_LABEL, a)}</option>
           ))}
         </Select>
         <Select variant="plain" eventChange value={result} onChange={(e) => resetPage(setResult)(e.target.value)} className={inputCls}>
@@ -145,11 +120,11 @@ export default function AuditLogPage() {
                   </td>
                   <td className="audit-log__cell--2">
                     <span className="audit-log__text--2">{r.actorName}</span>
-                    {(r.actorRole || r.ip || r.userAgent) && <span className="audit-log__text--3 admin-muted-text" title={r.userAgent || ''}>{[r.actorRole, r.ip].filter(Boolean).join(' · ')}{r.userAgent ? ` · ${r.userAgent}` : ''}</span>}
+                    {(r.actorRole || r.ip) && <span className="audit-log__text--3 admin-muted-text">{[r.actorRole, r.ip ? `IP ${r.ip}` : null].filter(Boolean).join(' · ')}</span>}
                   </td>
                   <td className="audit-log__cell--2">
                     <span className="audit-log__badge--3 admin-bg-surface admin-accent-surface admin-pill">
-                      {ACTION_LABELS[r.action] || r.action}
+                      <span title={r.action}>{enumLabel(AUDIT_ACTION_LABEL, r.action)}</span>
                     </span>
                   </td>
                   <td className="audit-log__cell--3 admin-muted-text">

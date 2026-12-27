@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { enumLabel, PUBLISH_STATUS_LABEL } from "../../lib/formatVi.js";
 import {
   AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, Database, ExternalLink, FileCode2,
   Image as ImageIcon, Link2, Lock, RefreshCw,
@@ -11,9 +12,7 @@ import { Loader, EmptyState, Button, Input, Select } from "../../components/ui";
 // chính dữ liệu API /templates. Ảnh/link nào hỏng sẽ được đánh dấu đỏ để
 // admin biết mà sửa, thay vì phải đoán template nào đang trỏ đi đâu.
 
-const SUPABASE_HOST = "jztnkwssoluetuxodqpo.supabase.co";
-const SUPABASE_DASHBOARD_URL =
-  "https://supabase.com/dashboard/project/jztnkwssoluetuxodqpo/storage/files/buckets/edu-game-templates";
+// Không hard-code địa chỉ/project nội bộ của kho lưu trữ vào frontend.
 
 const isFileUrl = (url) => /^file:\/\//i.test(String(url || "").trim());
 const isBlank = (url) => !String(url || "").trim();
@@ -21,7 +20,7 @@ const isBlank = (url) => !String(url || "").trim();
 function hostOf(url) {
   if (isBlank(url)) return "empty";
   if (isFileUrl(url)) return "file";
-  if (url.includes(SUPABASE_HOST)) return "supabase";
+  if (/\.supabase\.co(?:\/|$)/i.test(url)) return "supabase";
   if (url.includes("cloudinary.com")) return "cloudinary";
   return "other";
 }
@@ -35,12 +34,19 @@ const ISSUE_LABEL = {
   "missing-thumb": "Thiếu thumbnail",
   "broken-thumb": "Ảnh không tải được",
   "broken-html": "HTML không mở được",
+  duplicate: "Bản trùng",
 };
+
+const hasBuiltInHtml = (tpl) => /^(coop|learning)\/[^/]+\.html$/i.test(String(tpl?.fileName || "").trim());
 
 function issuesOf(tpl, brokenThumbs, htmlStatus) {
   const issues = [];
   if (isFileUrl(tpl.thumbnail) || isFileUrl(tpl.htmlUrl)) issues.push("file");
-  if (isBlank(tpl.htmlUrl)) issues.push("missing-html");
+  // Mẫu đóng gói sẵn (coop/learning) trống htmlUrl theo thiết kế — không
+  // phải thiếu HTML. duplicateOf do API gắn: chỉ bản thừa mới vào Cần dọn,
+  // bản đại diện vẫn ở nhóm Dùng được (picker dedupe cùng quy tắc).
+  if (tpl.duplicateOf) issues.push("duplicate");
+  if (isBlank(tpl.htmlUrl) && !hasBuiltInHtml(tpl)) issues.push("missing-html");
   if (isBlank(tpl.thumbnail)) issues.push("missing-thumb");
   else if (!isFileUrl(tpl.thumbnail) && brokenThumbs?.has(tpl._id)) issues.push("broken-thumb");
   if (htmlStatus?.[tpl._id] === "bad") issues.push("broken-html");
@@ -88,8 +94,8 @@ function ThumbCard({ tpl, issues = [], onBroken }) {
         <div className="template-storage__text" title={tpl.name}>{tpl.name}</div>
         <IssueBadges issues={issues} />
         {thumbLocked ? (
-          <span className="template-storage__locked-link" title={tpl.thumbnail}>
-            <Lock className="template-storage__issue-icon" /> Đã khoá mở file:// — {tpl.thumbnail}
+          <span className="template-storage__locked-link">
+            <Lock className="template-storage__issue-icon" /> Đã khoá mở file:// (đường dẫn nội bộ đã ẩn)
           </span>
         ) : tpl.thumbnail ? (
           <a
@@ -156,7 +162,7 @@ export default function TemplateStoragePage({ showToast }) {
     [items, issuesById],
   );
   const issueCounts = useMemo(() => {
-    const counts = { file: 0, "missing-html": 0, "missing-thumb": 0 };
+    const counts = { file: 0, "missing-html": 0, "missing-thumb": 0, duplicate: 0 };
     for (const issues of issuesById.values()) {
       for (const issue of issues) if (issue in counts) counts[issue] += 1;
     }
@@ -236,14 +242,6 @@ export default function TemplateStoragePage({ showToast }) {
           <Database className="template-storage__database" /> Kho template
         </h1>
         <span className="template-storage__text--2 admin-flex-grow" />
-        <a
-          href={SUPABASE_DASHBOARD_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="template-storage__link--2 admin-white-text admin-bg-surface admin-accent-surface"
-        >
-          <ExternalLink className="template-storage__external-link" /> Mở kho Supabase
-        </a>
         <Button
           type="button"
           onClick={load}
@@ -272,6 +270,7 @@ export default function TemplateStoragePage({ showToast }) {
             <span className="template-storage__badge--4 admin-flat-shadow admin-bg-surface admin-accent-surface admin-pill">Link file://: <b>{issueCounts.file}</b></span>
             <span className="template-storage__badge--4 admin-flat-shadow admin-bg-surface admin-accent-surface admin-pill">Thiếu HTML: <b>{issueCounts["missing-html"]}</b></span>
             <span className="template-storage__badge--4 admin-flat-shadow admin-bg-surface admin-accent-surface admin-pill">Thiếu thumbnail: <b>{issueCounts["missing-thumb"]}</b></span>
+            <span className="template-storage__badge--4 admin-flat-shadow admin-bg-surface admin-accent-surface admin-pill">Bản trùng: <b>{issueCounts.duplicate}</b></span>
             <span className="template-storage__badge admin-flat-shadow admin-bg-surface admin-pill">File HTML trên Supabase: <b>{htmlCount}</b></span>
             {brokenThumbs.size > 0 && (
               <span className="template-storage__badge--4 admin-flat-shadow admin-bg-surface admin-accent-surface admin-pill">Ảnh hỏng: {brokenThumbs.size}</span>
@@ -327,6 +326,7 @@ export default function TemplateStoragePage({ showToast }) {
               <option value="missing-thumb">Thiếu thumbnail</option>
               <option value="broken-thumb">Ảnh không tải được</option>
               <option value="broken-html">HTML không mở được</option>
+              <option value="duplicate">Bản trùng</option>
             </Select>
             <Input
               variant="plain"
@@ -401,7 +401,7 @@ export default function TemplateStoragePage({ showToast }) {
                     <span className="template-storage__text--5 admin-flex-grow admin-min-width-zero">
                       <span className="template-storage__text--6" title={t.name}>{t.name}</span>
                       <span className="template-storage__text--7" title={t.htmlUrl || ""}>
-                        {t.fileName || "—"} · {HOST_LABEL[hostOf(t.htmlUrl)]} · v{t.version ?? 1} · {t.status} · {t.gamesCount ?? 0} game
+                        {t.fileName || "—"} · {HOST_LABEL[hostOf(t.htmlUrl)]} · v{t.version ?? 1} · {enumLabel(PUBLISH_STATUS_LABEL, t.status)} · {t.gamesCount ?? 0} game
                       </span>
                       <IssueBadges issues={issuesById.get(t._id) || []} />
                     </span>
@@ -409,7 +409,7 @@ export default function TemplateStoragePage({ showToast }) {
                     {st === "bad" && <span className="template-storage__text--9"><AlertTriangle className="template-storage__alert-triangle--2" /> Không mở được</span>}
                     {st === "unknown" && <span className="template-storage__text--10">Chưa xác minh</span>}
                     {(st === "locked" || isFileUrl(t.htmlUrl)) ? (
-                      <span className="template-storage__locked-link" title={t.htmlUrl}>
+                      <span className="template-storage__locked-link">
                         <Lock className="template-storage__issue-icon" /> Đã khoá mở file://
                       </span>
                     ) : t.htmlUrl ? (
@@ -421,6 +421,8 @@ export default function TemplateStoragePage({ showToast }) {
                       >
                         <ExternalLink className="template-storage__external-link--2" /> Mở file
                       </a>
+                    ) : hasBuiltInHtml(t) ? (
+                      <span className="template-storage__locked-link">HTML đóng gói sẵn</span>
                     ) : (
                       <span className="template-storage__locked-link">Thiếu HTML</span>
                     )}

@@ -7,6 +7,7 @@
 //
 // Mobile: tìm kiếm full-width, danh sách cuộn trong khung giới hạn chiều cao, nút bấm ≥ 44px.
 
+import { enumLabel, ROLE_LABEL } from "../../lib/formatVi.js";
 import { useEffect, useState } from "react";
 import { Bot, CheckCircle2, Gamepad2, Star, Users } from "lucide-react";
 import AiChatWidget from "../../components/ai/AiChatWidget.jsx";
@@ -122,7 +123,7 @@ export default function AiStudentAnalysisPage() {
                     {u.name || u.username}
                   </span>
                   <span className="ai-student-analysis__text--6 admin-muted-text">
-                    {u.username} · {u.role}
+                    {u.username} · {enumLabel(ROLE_LABEL, u.role)}
                   </span>
                 </Button>
               </li>

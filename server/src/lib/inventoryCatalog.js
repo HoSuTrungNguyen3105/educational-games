@@ -23,4 +23,4 @@ export const INVENTORY_ITEMS=[
  {id:"pet_toy",name:"Đồ chơi thú cưng",desc:"Thú cưng vui vẻ +15, gắn kết +2.",category:"pet",rarity:"rare",price:75,icon:"toy",tone:"#db2777",effect:{type:"pet_toy",amount:15}},
 ];
 export const inventoryItemById=(id)=>INVENTORY_ITEMS.find(i=>i.id===id)||null;
-export const RARITY_LABEL={common:"Thường",rare:"Hiếm",epic:"Sử thi"};
+export const RARITY_LABEL={common:"Thường",rare:"Hiếm",epic:"Sử thi",legendary:"Huyền thoại"};

@@ -1,10 +1,14 @@
-import { useState } from 'react';
-import { Button, IconCheck, StatGrid } from "../../components/ui";
-import { Ban, BookOpen, Check, Layers, Lightbulb, Palette, PersonStanding, RotateCcw, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Button, IconCheck, Input, StatGrid } from "../../components/ui";
+import { Ban, BookOpen, Check, Layers, Lightbulb, Palette, PersonStanding, RotateCcw, Save, X } from 'lucide-react';
 import {
   KID_LAYERS, kidAllTabs, kidApplyBody, kidBodies, kidBodySlots, kidCatalogStats, kidDefaults,
   kidItemLabel, kidPreset, kidPresets, kidTabCfg, kidTabs, renderKid, sanitizeKid,
 } from '../../lib/dressUpCatalog.js';
+import {
+  AVATAR_ITEMS_CONFIG_KEY, setAvatarItemOverrides,
+} from '../../lib/dressUpAvatar.js';
+import { gameConfigStore } from '../../services/api.js';
 
 const DATA_FILE = 'src/games/_shared/lib/dressUpAvatarData.js';
 
@@ -41,6 +45,24 @@ function ItemThumb({ cfg, id, selected, onClick }) {
 export default function AvatarItemManagement({ showToast, onSwitchTab }) {
   const [state, setState] = useState(() => kidDefaults());
   const [tab, setTab] = useState('body');
+  // Overlay admin sửa tên/ẩn món — lưu server (game-configs/avatar-items),
+  // modal chọn đồ của học sinh đọc cùng bản này.
+  const [overrides, setOverrides] = useState({});
+  const [savedOverrides, setSavedOverrides] = useState({});
+  const [savingOverrides, setSavingOverrides] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    gameConfigStore.get(AVATAR_ITEMS_CONFIG_KEY)
+      .then((r) => {
+        if (!alive) return;
+        const loaded = r?.config?.values?.overrides || {};
+        setOverrides(loaded);
+        setSavedOverrides(loaded);
+        setAvatarItemOverrides(loaded);
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
 
   const tabs = kidTabs(state);
   const activeTab = tabs.find((item) => item.k === tab) || tabs[0];
@@ -76,6 +98,36 @@ export default function AvatarItemManagement({ showToast, onSwitchTab }) {
     setTab('body');
   };
 
+  const selectedId = activeTab ? state[activeTab.k] : null;
+  const selectedKey = activeTab && selectedId != null ? `${activeTab.k}:${selectedId}` : null;
+  const selectedOverride = selectedKey ? (overrides[selectedKey] || {}) : {};
+  const overridesDirty = JSON.stringify(overrides) !== JSON.stringify(savedOverrides);
+  const patchOverride = (patch) => {
+    if (!selectedKey) return;
+    setOverrides((current) => {
+      const next = { ...current };
+      const merged = { ...(next[selectedKey] || {}), ...patch };
+      if (!String(merged.label || '').trim()) delete merged.label;
+      if (!merged.hidden) delete merged.hidden;
+      if (Object.keys(merged).length) next[selectedKey] = merged;
+      else delete next[selectedKey];
+      return next;
+    });
+  };
+  const saveOverrides = async () => {
+    setSavingOverrides(true);
+    try {
+      const saved = await gameConfigStore.set(AVATAR_ITEMS_CONFIG_KEY, { overrides });
+      const confirmed = saved?.config?.values?.overrides || {};
+      setOverrides(confirmed);
+      setSavedOverrides(confirmed);
+      setAvatarItemOverrides(confirmed);
+      showToast?.('Đã lưu tên/hiển thị vật phẩm — modal chọn đồ của học sinh dùng bản mới', 'success');
+    } catch (e) {
+      showToast?.(e?.message || 'Không lưu được vật phẩm avatar', 'error');
+    } finally { setSavingOverrides(false); }
+  };
+
   const copyDataPath = async () => {
     try {
       await navigator.clipboard.writeText(DATA_FILE);
@@ -90,11 +142,11 @@ export default function AvatarItemManagement({ showToast, onSwitchTab }) {
       <div className="avatar-item__layout admin-muted-text admin-flex-row note-card">
         <Lightbulb className="avatar-item__lightbulb" />
         <span>
-          Chỉ tham khảo — dữ liệu nằm trong file mã nguồn (dressUpAvatarData.js), muốn thay đổi phải sửa file rồi build lại.
+          Hình vẽ nằm trong file mã nguồn (dressUpAvatarData.js); tên hiển thị và ẩn/hiện món sửa ngay ở panel dưới và lưu lên máy chủ.
           Đây là danh mục phụ kiện của hệ avatar mới. Mắt, mũi, miệng, lông mày, má nằm trong tab <strong>Mặt</strong>.
           Không phải thân nào cũng mặc được mọi thứ — bảng <strong>Linh kiện của {bodyName}</strong> bên cạnh cho biết
           thân đang chọn nhận nhóm nào, và tab chỉ hiện đúng các nhóm đó.
-          Dữ liệu nằm trong mã frontend <code className="avatar-item__text--2">{DATA_FILE}</code>, không lưu database.
+          Hình vẽ nằm trong mã frontend <code className="avatar-item__text--2">{DATA_FILE}</code>; tên/ẩn món lưu ở máy chủ (game-configs/avatar-items).
           Hồ sơ người chơi chỉ lưu <strong>ID</strong> món đồ; client tự render bằng đúng bộ dữ liệu này nên
           admin và trang cá nhân luôn khớp nhau — không phụ thuộc markup từ backend.
         </span>
@@ -244,6 +296,42 @@ export default function AvatarItemManagement({ showToast, onSwitchTab }) {
         </div>
       </div>
 
+      <div className="avatar-item__edit-panel note-card">
+        <h3 className="avatar-item__subsection-title--2">Sửa vật phẩm đang chọn</h3>
+        {selectedId == null ? (
+          <p className="avatar-item__text--14 admin-muted-text">Chọn một món ở lưới trên để đổi tên hiển thị hoặc ẩn khỏi modal chọn đồ của học sinh.</p>
+        ) : (
+          <>
+            <p className="avatar-item__text--14 admin-muted-text">
+              {activeTab?.l}: <strong>{kidItemLabel(activeTab.k, selectedId)}</strong> ({String(selectedId)})
+              {selectedOverride.hidden ? ' — đang ẩn khỏi modal chọn đồ' : ''}
+            </p>
+            <div className="avatar-item__edit-row">
+              <label className="avatar-item__edit-label">
+                Tên hiển thị (để trống = tên gốc)
+                <Input variant="plain" eventChange value={selectedOverride.label || ''}
+                  placeholder={kidItemLabel(activeTab.k, selectedId)} maxLength={60}
+                  onChange={(e) => patchOverride({ label: e.target.value })}
+                  className="avatar-item__edit-field" />
+              </label>
+              <label className="avatar-item__edit-toggle">
+                <Input variant="plain" eventChange type="checkbox" checked={Boolean(selectedOverride.hidden)}
+                  onChange={(e) => patchOverride({ hidden: e.target.checked })} />
+                Ẩn khỏi modal chọn đồ (bé đang mặc vẫn giữ nguyên)
+              </label>
+            </div>
+          </>
+        )}
+        <div className="avatar-item__edit-actions">
+          <span className="avatar-item__text--14 admin-muted-text">
+            {Object.keys(overrides).length} món đã sửa{overridesDirty ? ' · có thay đổi chưa lưu' : ''}
+          </span>
+          <Button variant="primary" disabled={!overridesDirty || savingOverrides} onClick={saveOverrides}>
+            <Save className="avatar-item__save-icon" /> {savingOverrides ? 'Đang lưu…' : 'Lưu lên máy chủ'}
+          </Button>
+        </div>
+      </div>
+
       <div className="avatar-item__layout--2 admin-flex-row">
         <Button variant="ghost" onClick={() => onSwitchTab?.('body')}>
           Xem Thân Avatar
@@ -254,7 +342,7 @@ export default function AvatarItemManagement({ showToast, onSwitchTab }) {
       </div>
 
       <div className="avatar-item__text--14 admin-muted-text">
-        Có {Object.keys(kidBodies()).length} body trong hệ DressUp. Thay đổi item/giá trị tại file dữ liệu rồi build lại.
+        Có {Object.keys(kidBodies()).length} body trong hệ DressUp. Thêm hình vẽ mới vẫn sửa file dữ liệu rồi build lại; đổi tên/ẩn món thì lưu ở panel trên.
       </div>
     </div>
   );

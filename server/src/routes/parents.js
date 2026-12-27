@@ -123,6 +123,13 @@ router.post("/register", async (req, res) => {
       meta: { ua: req.headers["user-agent"] || "", ip: req.ip || "" },
     });
     setRefreshCookie(res, refreshRaw);
+    audit({
+      req,
+      actor: { sub: result.user?.id, username: result.user?.username, name: result.user?.name, role: "parent" },
+      action: AUDIT.REGISTER,
+      target: result.user?.username || "",
+      message: "Đăng ký tài khoản phụ huynh",
+    }).catch(() => {});
     sendCreated(res, { ...result, refreshToken: refreshRaw });
   } catch (e) {
     if ((e.message || "").includes("tồn tại") || (e.message || "").includes("được sử dụng")) {
