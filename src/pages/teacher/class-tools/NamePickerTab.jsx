@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Expand, History, Shrink, Sparkles, Star } from "lucide-react";
-import { Checkbox } from "../../../components/ui";
+import { Checkbox, Button } from "../../../components/ui";
 import { SERIES_COLORS } from "../../../components/charts/palette.js";
 import RosterPanel from "./RosterPanel.jsx";
 import DiceRoller from "./DiceRoller.jsx";
@@ -291,42 +291,42 @@ export default function NamePickerTab({ roster, showToast }) {
                 { key: "wheel", label: "Vòng quay" },
                 { key: "draw", label: "Bốc thăm" },
               ].map((t) => (
-                <button key={t.key} type="button" disabled={spinning} onClick={() => setMode(t.key)}
+                <Button key={t.key} type="button" disabled={spinning} onClick={() => setMode(t.key)}
                   className={`class-tools-name-picker-tab__button ${mode === t.key ? "class-tools-name-picker-tab__button--2 admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface" : "class-tools-name-picker-tab__button--3 admin-muted-text"}`}>
                   {t.label}
-                </button>
+                </Button>
               ))}
             </div>
-            <button type="button" onClick={toggleFullscreen}
+            <Button type="button" onClick={toggleFullscreen}
               className="class-tools-name-picker-tab__button--4 admin-muted-text">
               {isFullscreen ? <Shrink className="class-tools-name-picker-tab__shrink" /> : <Expand className="class-tools-name-picker-tab__expand" />}
               {isFullscreen ? "Thu nhỏ" : "Toàn màn hình"}
-            </button>
+            </Button>
           </div>
 
           <div className="class-tools-name-picker-tab__layout--4 admin-flex-row">
             <div className="class-tools-name-picker-tab__layout--5 admin-flex-row">
               <span className="class-tools-name-picker-tab__text--10 admin-muted-text">Phạm vi quay:</span>
               <div className="class-tools-name-picker-tab__layout--6 admin-flex-row admin-bg-surface admin-accent-surface">
-                <button type="button" disabled={spinning} onClick={() => setScope("all")}
+                <Button type="button" disabled={spinning} onClick={() => setScope("all")}
                   className={`class-tools-name-picker-tab__button--5 admin-pill ${scope === "all" ? "class-tools-name-picker-tab__button--6 admin-flat-shadow admin-bg-surface" : "class-tools-name-picker-tab__button--7 admin-muted-text"}`}>
                   Tất cả ({students.length})
-                </button>
-                <button type="button" disabled={spinning || starCount === 0} onClick={() => setScope("star")}
+                </Button>
+                <Button type="button" disabled={spinning || starCount === 0} onClick={() => setScope("star")}
                   title={starCount === 0 ? "Chưa có học sinh nào được đánh dấu sao đặc biệt" : ""}
                   className={`class-tools-name-picker-tab__button--8 admin-pill ${scope === "star" ? "class-tools-name-picker-tab__button--6 admin-flat-shadow admin-bg-surface" : "class-tools-name-picker-tab__button--7 admin-muted-text"}`}>
                   Chỉ đặc biệt ({starCount})
-                </button>
+                </Button>
               </div>
             </div>
             <div className="class-tools-name-picker-tab__layout--5 admin-flex-row">
               <span className="class-tools-name-picker-tab__text--10 admin-muted-text">Số lượng gọi:</span>
               <div className="class-tools-name-picker-tab__layout--7 admin-bg-surface admin-accent-surface admin-pill">
-                <button type="button" disabled={spinning} onClick={() => setCount((c) => Math.max(1, c - 1))}
-                  className="class-tools-name-picker-tab__button--9 admin-muted-text admin-pill">−</button>
+                <Button type="button" disabled={spinning} onClick={() => setCount((c) => Math.max(1, c - 1))}
+                  className="class-tools-name-picker-tab__button--9 admin-muted-text admin-pill">−</Button>
                 <span className="class-tools-name-picker-tab__text--11">{count}</span>
-                <button type="button" disabled={spinning} onClick={() => setCount((c) => Math.min(5, c + 1))}
-                  className="class-tools-name-picker-tab__button--9 admin-muted-text admin-pill">+</button>
+                <Button type="button" disabled={spinning} onClick={() => setCount((c) => Math.min(5, c + 1))}
+                  className="class-tools-name-picker-tab__button--9 admin-muted-text admin-pill">+</Button>
               </div>
             </div>
             <Checkbox checked={noRepeat} onChange={setNoRepeat} label="Không gọi lại người đã gọi" />
@@ -341,10 +341,10 @@ export default function NamePickerTab({ roster, showToast }) {
             <div className="class-tools-name-picker-tab__panel--3 admin-bg-surface admin-accent-surface">
               <p className="class-tools-name-picker-tab__text--12">Đã gọi hết học sinh trong phạm vi này</p>
               <p className="class-tools-name-picker-tab__text--13 admin-muted-text">Bỏ chọn “Không gọi lại người đã gọi” hoặc đặt lại lịch sử để gọi tiếp.</p>
-              <button type="button" onClick={clearHistory}
+              <Button type="button" onClick={clearHistory}
                 className="class-tools-name-picker-tab__button--10 admin-ink-surface admin-bg-surface admin-accent-surface">
                 Đặt lại lịch sử gọi
-              </button>
+              </Button>
             </div>
           ) : mode === "wheel" ? (
             wheelPool.length === 0 ? (
@@ -386,12 +386,12 @@ export default function NamePickerTab({ roster, showToast }) {
           )}
 
           {students.length > 0 && !allCalled && (
-            <button type="button" onClick={trigger} disabled={spinning || !eligiblePool.length}
+            <Button type="button" onClick={trigger} disabled={spinning || !eligiblePool.length}
               className="class-tools-name-picker-tab__button--11 admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface">
               {spinning
                 ? mode === "wheel" ? "Đang quay…" : "Đang bốc…"
                 : mode === "wheel" ? "QUAY NGAY (Phím R)" : "BỐC THĂM NGAY (Phím R)"}
-            </button>
+            </Button>
           )}
 
           {winners.length > 0 && !spinning && mode === "wheel" && (
@@ -412,8 +412,8 @@ export default function NamePickerTab({ roster, showToast }) {
                 Đã được gọi gần đây ({calledStudents.length}):
               </p>
               {calledStudents.length > 0 && (
-                <button type="button" onClick={clearHistory}
-                  className="class-tools-name-picker-tab__button--12">Xoá lịch sử</button>
+                <Button type="button" onClick={clearHistory}
+                  className="class-tools-name-picker-tab__button--12">Xoá lịch sử</Button>
               )}
             </div>
             {calledStudents.length === 0 ? (

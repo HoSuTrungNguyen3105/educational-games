@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { Button, Input, ManagementHeader, Loader } from "../../components/ui";
 import { Cake, ExternalLink, Eye, FileUp, Link2, PencilLine, RefreshCw, Save } from 'lucide-react'
-import { ManagementHeader, PrimaryButton, GhostButton, Loader } from '../../components/ui'
 import { navigate } from '../../lib/router.js'
 import { loadTemplateHtml } from '../../lib/hooks.js'
 import { API_BASE } from '../../services/api.js'
@@ -190,12 +190,12 @@ export default function BirthdayPageManagement({ showToast }) {
         title="Trang sinh nhật"
         subtitle="Nội dung trang chúc mừng sinh nhật ở #/sinh-nhat — tải file HTML lên là trang dùng ngay nội dung mới, không cần sửa code hay deploy lại."
       >
-        <GhostButton onClick={() => navigate('/sinh-nhat')}>
+        <Button variant="ghost" onClick={() => navigate('/sinh-nhat')}>
           <Eye /> Xem trang
-        </GhostButton>
-        <GhostButton onClick={load}>
+        </Button>
+        <Button variant="ghost" onClick={load}>
           <RefreshCw /> Tải lại
-        </GhostButton>
+        </Button>
       </ManagementHeader>
 
       {loading && (
@@ -206,7 +206,7 @@ export default function BirthdayPageManagement({ showToast }) {
         <section className="birthday-page__section note-card">
           <p className="birthday-page__text">Không tải được thông tin trang</p>
           <p className="birthday-page__text--2 admin-muted-text">{loadError}</p>
-          <PrimaryButton onClick={load}>Thử lại</PrimaryButton>
+          <Button variant="primary" onClick={load}>Thử lại</Button>
         </section>
       )}
 
@@ -248,9 +248,9 @@ export default function BirthdayPageManagement({ showToast }) {
               </p>
             )}
             <div className="birthday-page__layout--2 admin-flex-row">
-              <GhostButton onClick={() => navigate('/sinh-nhat')}>
+              <Button variant="ghost" onClick={() => navigate('/sinh-nhat')}>
                 <Eye /> Mở trang #/sinh-nhat
-              </GhostButton>
+              </Button>
               <a
                 href={rawUrl} target="_blank" rel="noreferrer"
                 className="birthday-page__link--2 admin-muted-text"
@@ -271,7 +271,7 @@ export default function BirthdayPageManagement({ showToast }) {
             <p className="birthday-page__text--5 admin-muted-text">
               Chọn file .html hoàn chỉnh từ máy (tối đa {HTML_MAX_MB}MB). File được gửi lên server, lưu thành file trên kho lưu trữ và thay nội dung trang ngay.
             </p>
-            <input
+            <Input variant="plain" eventChange
               ref={fileRef}
               type="file"
               accept=".html,.htm,text/html"
@@ -285,9 +285,9 @@ export default function BirthdayPageManagement({ showToast }) {
             )}
             {uploadError && <p className="birthday-page__text--7">{uploadError}</p>}
             <div className="birthday-page__block--5">
-              <PrimaryButton onClick={uploadPicked} disabled={!picked || uploading}>
+              <Button variant="primary" onClick={uploadPicked} disabled={!picked || uploading}>
                 <FileUp /> {uploading ? 'Đang tải lên...' : 'Tải lên & thay nội dung'}
-              </PrimaryButton>
+              </Button>
             </div>
           </section>
 
@@ -300,12 +300,12 @@ export default function BirthdayPageManagement({ showToast }) {
               Cách thứ hai, giống ô sửa nội dung tại trang #/sinh-nhat: dán toàn bộ mã HTML rồi lưu.
             </p>
             {!draftLoaded ? (
-              <GhostButton onClick={loadCurrentIntoDraft} disabled={draftLoading}>
+              <Button variant="ghost" onClick={loadCurrentIntoDraft} disabled={draftLoading}>
                 <PencilLine /> {draftLoading ? 'Đang nạp...' : 'Nạp nội dung hiện tại để sửa'}
-              </GhostButton>
+              </Button>
             ) : (
               <>
-                <textarea
+                <Input type="textarea" variant="plain" eventChange
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   disabled={savingPaste}
@@ -314,9 +314,9 @@ export default function BirthdayPageManagement({ showToast }) {
                 />
                 {pasteError && <p className="birthday-page__text--8">{pasteError}</p>}
                 <div className="birthday-page__block--5">
-                  <PrimaryButton onClick={savePaste} disabled={savingPaste || !draft.trim()}>
+                  <Button variant="primary" onClick={savePaste} disabled={savingPaste || !draft.trim()}>
                     <Save /> {savingPaste ? 'Đang lưu...' : 'Lưu nội dung đã dán'}
-                  </PrimaryButton>
+                  </Button>
                 </div>
               </>
             )}

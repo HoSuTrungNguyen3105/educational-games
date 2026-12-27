@@ -4,7 +4,7 @@ import {
   Image as ImageIcon, Link2, RefreshCw,
 } from "lucide-react";
 import { templateService } from "../../services/api.js";
-import { Loader, EmptyState } from "../../components/ui";
+import { Loader, EmptyState, Button } from "../../components/ui";
 
 // Trang "Kho template": xem toàn bộ nơi lưu trữ của template — ảnh thumbnail
 // (Supabase hay Cloudinary) và file HTML game (Supabase Storage) — gom từ
@@ -157,13 +157,13 @@ export default function TemplateStoragePage({ showToast }) {
         >
           <ExternalLink className="template-storage__external-link" /> Mở kho Supabase
         </a>
-        <button
+        <Button
           type="button"
           onClick={load}
           className="template-storage__button admin-bg-surface"
         >
           <RefreshCw className="template-storage__refresh-cw" /> Tải lại
-        </button>
+        </Button>
       </div>
       <p className="template-storage__text--3">
         Toàn bộ nơi lưu trữ của mẫu trò chơi: ảnh thumbnail và file HTML game. Mẫu cũ lưu ảnh trên Supabase,
@@ -218,14 +218,14 @@ export default function TemplateStoragePage({ showToast }) {
                 <span className="template-storage__badge--8 admin-bg-surface admin-accent-surface admin-pill">{items.length}</span>
               </h2>
               <span className="template-storage__text--2 admin-flex-grow" />
-              <button
+              <Button
                 type="button"
                 onClick={checkHtmlLinks}
                 disabled={checkingHtml}
                 className="template-storage__button--2 admin-white-text admin-bg-surface"
               >
                 <Link2 className="template-storage__link2" /> {checkingHtml ? "Đang kiểm tra…" : "Kiểm tra tất cả link HTML"}
-              </button>
+              </Button>
             </div>
             <div className="template-storage__panel--5 admin-flat-shadow admin-bg-surface">
               {items.map((t, i) => {

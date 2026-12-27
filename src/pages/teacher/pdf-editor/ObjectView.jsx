@@ -6,6 +6,7 @@
  * với lúc xuất pdf-lib nên màn hình và file xuất ra giống hệt nhau.
  */
 import { DEFAULT_LINE_HEIGHT, hexToRgb, wrapText } from "./model.js";
+import { Input } from "../../../components/ui";
 
 const RESIZE_HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
 
@@ -64,7 +65,7 @@ export default function ObjectView({
       opacity: obj.opacity ?? 1,
     };
     inner = editing ? (
-      <textarea
+      <Input type="textarea" variant="plain" eventChange
         className="edu-pdf-text-input"
         value={obj.text}
         style={textStyle}

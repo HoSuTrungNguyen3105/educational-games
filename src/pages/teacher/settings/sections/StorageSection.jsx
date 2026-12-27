@@ -1,5 +1,5 @@
 import { HardDrive, RefreshCw } from 'lucide-react'
-import { GhostButton } from '../../../../components/ui'
+import { Button } from "../../../../components/ui";
 import { fmtB } from '../utils.js'
 import { Card, Pill, Row, Metric } from '../components.jsx'
 
@@ -9,9 +9,9 @@ export default function StorageSection({ system }) {
     <Card id="sec-storage" className="storage-section__card" title="Lưu trữ game" icon={HardDrive}
       hint="Số liệu đếm trực tiếp từ MongoDB; dung lượng đọc từ metadata của Supabase Storage. Không có số liệu ước lượng."
       actions={
-        <GhostButton onClick={loadStorage} className="storage-section__card--2">
+        <Button variant="ghost" onClick={loadStorage} className="storage-section__card--2">
           <RefreshCw className={`storage-section__card--3 ${storageLoading ? "storage-section__card--4" : ''}`} />Kiểm tra lại
-        </GhostButton>
+        </Button>
       }>
       {storageError && <p className="storage-section__text">{storageError}</p>}
       {!storage && !storageLoading ? (

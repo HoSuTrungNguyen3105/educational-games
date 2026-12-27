@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Coins, Volume2, VolumeX, Maximize2, Minimize2, Timer, Trash2, History, Check, X } from "lucide-react";
 
+import { Button, Input } from "../../../components/ui";
 /**
  * CoinFlip (bản cho giáo viên) — tung 1–5 đồng xu với hiệu ứng lật 3D.
  * - THỜI GIAN RA KẾT QUẢ: 0,5s / 1s / 3s / 5s / 10s, có đếm ngược + thanh tiến trình,
@@ -209,14 +210,14 @@ export default function CoinFlip() {
           <p className="class-tools-coin-flip__text admin-muted-text">Lật 3D, chọn thời gian ra kết quả · Phím Space để tung</p>
         </div>
         <div className="class-tools-coin-flip__layout--2 admin-flex-row">
-          <button type="button" onClick={() => setSound((s) => !s)} title={sound ? "Tắt âm thanh" : "Bật âm thanh"}
+          <Button type="button" onClick={() => setSound((s) => !s)} title={sound ? "Tắt âm thanh" : "Bật âm thanh"}
             className="class-tools-coin-flip__button admin-muted-text admin-bg-surface admin-accent-surface">
             {sound ? <Volume2 className="class-tools-coin-flip__volume2" /> : <VolumeX className="class-tools-coin-flip__volume-x" />}
-          </button>
-          <button type="button" onClick={() => setBig((b) => !b)} title={big ? "Thu nhỏ (Esc)" : "Chế độ trình chiếu"}
+          </Button>
+          <Button type="button" onClick={() => setBig((b) => !b)} title={big ? "Thu nhỏ (Esc)" : "Chế độ trình chiếu"}
             className="class-tools-coin-flip__button admin-muted-text admin-bg-surface admin-accent-surface">
             {big ? <Minimize2 className="class-tools-coin-flip__minimize2" /> : <Maximize2 className="class-tools-coin-flip__maximize2" />}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -226,10 +227,10 @@ export default function CoinFlip() {
           <p className="class-tools-coin-flip__text--2 admin-muted-text">Số đồng xu</p>
           <div className="class-tools-coin-flip__layout--4 admin-flex-row admin-bg-surface admin-accent-surface">
             {[1, 2, 3, 4, 5].map((n) => (
-              <button key={n} type="button" disabled={flipping} onClick={() => setCount(n)}
+              <Button key={n} type="button" disabled={flipping} onClick={() => setCount(n)}
                 className={`class-tools-coin-flip__button--2 ${count === n ? "class-tools-coin-flip__button--3 admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface" : "class-tools-coin-flip__button--4 admin-muted-text"}`}>
                 {n}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -237,25 +238,25 @@ export default function CoinFlip() {
           <p className="class-tools-coin-flip__text--3 admin-muted-text admin-flex-row"><Timer className="class-tools-coin-flip__timer" /> Thời gian ra kết quả</p>
           <div className="class-tools-coin-flip__layout--4 admin-flex-row admin-bg-surface admin-accent-surface">
             {DURATIONS.map((d) => (
-              <button key={d.ms} type="button" disabled={flipping} onClick={() => setDurationMs(d.ms)}
+              <Button key={d.ms} type="button" disabled={flipping} onClick={() => setDurationMs(d.ms)}
                 className={`class-tools-coin-flip__button--5 ${durationMs === d.ms ? "class-tools-coin-flip__button--3 admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface" : "class-tools-coin-flip__button--4 admin-muted-text"}`}>
                 {d.label}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
       </div>
 
       <div className="class-tools-coin-flip__layout--5 admin-flex-row">
-        <input type="text" value={labels.sap} maxLength={8} disabled={flipping}
+        <Input variant="plain" eventChange type="text" value={labels.sap} maxLength={8} disabled={flipping}
           onChange={(e) => setLabels((l) => ({ ...l, sap: e.target.value.toUpperCase() || "SẤP" }))}
           title="Tên mặt thứ nhất"
           className="class-tools-coin-flip__field admin-min-width-zero" />
-        <input type="text" value={labels.ngua} maxLength={8} disabled={flipping}
+        <Input variant="plain" eventChange type="text" value={labels.ngua} maxLength={8} disabled={flipping}
           onChange={(e) => setLabels((l) => ({ ...l, ngua: e.target.value.toUpperCase() || "NGỬA" }))}
           title="Tên mặt thứ hai"
           className="class-tools-coin-flip__field admin-min-width-zero" />
-        <input type="text" value={who} onChange={(e) => setWho(e.target.value)} disabled={flipping}
+        <Input variant="plain" eventChange type="text" value={who} onChange={(e) => setWho(e.target.value)} disabled={flipping}
           placeholder="Tên học sinh / nhóm"
           className="class-tools-coin-flip__field--2 admin-min-width-zero" />
       </div>
@@ -265,10 +266,10 @@ export default function CoinFlip() {
         <div className="class-tools-coin-flip__layout--6 admin-flex-row">
           <span className="class-tools-coin-flip__text--4 admin-muted-text">Học sinh đoán:</span>
           {[["sap", labels.sap], ["ngua", labels.ngua]].map(([k, lb]) => (
-            <button key={k} type="button" disabled={flipping} onClick={() => setGuess((g) => (g === k ? null : k))}
+            <Button key={k} type="button" disabled={flipping} onClick={() => setGuess((g) => (g === k ? null : k))}
               className={`class-tools-coin-flip__button--6 ${guess === k ? "class-tools-coin-flip__button--7 admin-white-text admin-bg-surface admin-accent-surface" : "class-tools-coin-flip__button--8 admin-muted-text"}`}>
               {lb}
-            </button>
+            </Button>
           ))}
           {guessed.length > 0 && (
             <span className="class-tools-coin-flip__text--5 admin-muted-text">Đoán đúng <b className="class-tools-coin-flip__text--6">{guessRight}/{guessed.length}</b></span>
@@ -312,10 +313,10 @@ export default function CoinFlip() {
             <div className="class-tools-coin-flip__panel--5 admin-bg-surface admin-accent-surface" style={{ width: `${totalFlips ? 100 - pct(stats.sap) : 50}%`, opacity: totalFlips ? 1 : 0.25 }} />
           </div>
         </div>
-        <button type="button" onClick={flip}
+        <Button type="button" onClick={flip}
           className="class-tools-coin-flip__button--9 admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface">
           {flipping ? "Bỏ qua · ra ngay" : "Tung đồng xu"}
-        </button>
+        </Button>
       </div>
 
       {/* Lịch sử */}
@@ -325,10 +326,10 @@ export default function CoinFlip() {
             <History className="class-tools-coin-flip__history" /> Lịch sử ({history.length} lượt · {totalFlips} lần tung)
           </p>
           {(history.length > 0 || totalFlips > 0) && (
-            <button type="button" onClick={resetStats}
+            <Button type="button" onClick={resetStats}
               className="class-tools-coin-flip__button--10 admin-muted-text admin-flex-row">
               <Trash2 className="class-tools-coin-flip__trash2" /> Đặt lại
-            </button>
+            </Button>
           )}
         </div>
         {history.length === 0 ? (

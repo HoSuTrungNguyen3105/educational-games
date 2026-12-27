@@ -1,6 +1,6 @@
 import { useState } from 'react'
+import { Button, Select, ManagementHeader } from "../../components/ui";
 import { hasUserPermission } from '../../config/roles.js'
-import { ManagementHeader } from '../../components/ui'
 import { box, NAV } from './settings/constants.js'
 import { useActivityLogs } from './settings/hooks/useActivityLogs.js'
 import { useSessions } from './settings/hooks/useSessions.js'
@@ -94,13 +94,13 @@ export default function AdminSettings({ user, showToast }) {
 
       <div className="admin-settings__grid">
         {/* Màn nhỏ: một ô chọn; màn lớn: cây menu bên trái */}
-        <select aria-label="Chọn mục cài đặt" value={item.id} onChange={(e) => setPicked(e.target.value)} className={`${box} admin-settings__select`}>
+        <Select variant="plain" eventChange aria-label="Chọn mục cài đặt" value={item.id} onChange={(e) => setPicked(e.target.value)} className={`${box} admin-settings__select`}>
           {nav.map((g) => (
             <optgroup key={g.group} label={g.group}>
               {g.items.map((i) => <option key={i.id} value={i.id}>{i.label}</option>)}
             </optgroup>
           ))}
-        </select>
+        </Select>
 
         <nav aria-label="Mục cài đặt" className="admin-settings__nav note-card">
           {nav.map((g) => (
@@ -109,10 +109,10 @@ export default function AdminSettings({ user, showToast }) {
               <ul className="admin-settings__list">
                 {g.items.map((i) => (
                   <li key={i.id}>
-                    <button onClick={() => setPicked(i.id)} aria-current={item.id === i.id ? 'page' : undefined}
+                    <Button onClick={() => setPicked(i.id)} aria-current={item.id === i.id ? 'page' : undefined}
                       className={`admin-settings__button ${item.id === i.id ? "admin-settings__button--2 admin-bg-surface admin-accent-surface" : "admin-settings__button--3 admin-muted-text"}`}>
                       {i.label}
-                    </button>
+                    </Button>
                   </li>
                 ))}
               </ul>

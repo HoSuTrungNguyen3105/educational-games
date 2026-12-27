@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { Users } from "lucide-react";
-import { Loader, EmptyState, ErrorState } from "../../components/ui";
+import { Loader, EmptyState, ErrorState, Button } from "../../components/ui";
 import { navigate } from "../../lib/router.js";
 import { ParentHome } from "./ParentPage.jsx";
 import DashboardSidebar, { useSidebarMini } from "../teacher/DashboardSidebar.jsx";
@@ -109,7 +109,7 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
               <div className="parent-dashboard__block">
                 {noChildYet}
                 <div className="parent-dashboard__layout--3 admin-flex-row">
-                  <button onClick={() => go("children")} className={btnPrimary}>Tới mục Quản lí con</button>
+                  <Button onClick={() => go("children")} className={btnPrimary}>Tới mục Quản lí con</Button>
                 </div>
               </div>
             ) : (

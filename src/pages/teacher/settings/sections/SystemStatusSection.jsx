@@ -1,5 +1,5 @@
 import { Activity, RefreshCw, XCircle } from 'lucide-react'
-import { GhostButton } from '../../../../components/ui'
+import { Button } from "../../../../components/ui";
 import { fmtTime, stateOf } from '../utils.js'
 import { Card, Pill } from '../components.jsx'
 
@@ -10,9 +10,9 @@ export default function SystemStatusSection({ system }) {
     <Card id="sec-system" className="system-status-section__card" title="Tình trạng hệ thống" icon={Activity}
       hint="Kiểm tra qua Backend API. Secret key và chuỗi kết nối không bao giờ được gửi sang trình duyệt."
       actions={
-        <GhostButton onClick={() => loadStatus(true)} className="system-status-section__card--2">
+        <Button variant="ghost" onClick={() => loadStatus(true)} className="system-status-section__card--2">
           <RefreshCw className={`system-status-section__card--3 ${statusLoading ? "system-status-section__card--4" : ''}`} />Kiểm tra ngay
-        </GhostButton>
+        </Button>
       }>
       {statusError && (
         <p className="system-status-section__text admin-flex-row">

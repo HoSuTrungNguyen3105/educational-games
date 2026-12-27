@@ -31,8 +31,25 @@ function stripExpr(body) {
   }
   return out;
 }
+const RAW_TAG_ALLOW = new Set([
+  "src/components/ui/buttons/Button.jsx",
+  "src/components/ui/forms/Input.jsx",
+  "src/components/ui/forms/Select.jsx",
+]);
 function check(file) {
-  const src = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const src = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+  // Button/Input/Select dùng chung duy nhất: cấm thẻ thô và component
+  // cũ tách riêng (PrimaryButton/GhostButton/IconButton/SearchInput/
+  // PasswordInput) — khác biệt truyền qua props variant/size/className.
+  const normalized = file.replace(/\\/g, "/");
+  if (!RAW_TAG_ALLOW.has(normalized)) {
+    for (const m of src.matchAll(/<(button|input|select|textarea)[\s>]/g)) {
+      bad.push(`${file}: thẻ thô <${m[1]}> — dùng Button/Input/Select từ components/ui`);
+    }
+    for (const m of src.matchAll(/<(PrimaryButton|GhostButton|IconButton|SearchInput|PasswordInput)[\s>/]/g)) {
+      bad.push(`${file}: <${m[1]}> tách riêng — dùng Button/Input với variant`);
+    }
+  }
   // className trực tiếp (quét template lồng nhau đúng cách)
   for (const m of src.matchAll(/className=/g)) {
     let i = m.index + m[0].length;
@@ -77,4 +94,4 @@ for (const cssFile of ["src/styles/admin-parent.css", "src/styles/admin.css"]) {
   }
 }
 if (bad.length) { console.error("Class Tailwind/utility trong admin/phụ huynh:\n" + [...new Set(bad)].join("\n")); process.exit(1); }
-console.log("OK: admin/phụ huynh dùng class semantic CSS truyền thống, không Tailwind/utility edu-*");
+console.log("OK: admin/phụ huynh class semantic CSS truyền thống, Button/Input/Select dùng chung, không Tailwind/utility edu-*/thẻ thô");

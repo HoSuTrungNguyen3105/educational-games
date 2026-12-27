@@ -1,11 +1,15 @@
+import { Input } from "./Input.jsx";
+
+/** Checkbox = Input type="checkbox" dùng chung + nhãn, giao diện cũ. */
 export function Checkbox({ checked, onChange, className = "", disabled = false, label, id }) {
   return (
     <div className="forms-checkbox__layout admin-flex-row">
-      <input
+      <Input
+        variant="plain"
         type="checkbox"
         id={id}
         checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
+        onChange={onChange}
         disabled={disabled}
         className={`forms-checkbox__field ${disabled ? "forms-checkbox__field--2" : ""} ${className}`}
       />

@@ -1,9 +1,7 @@
 import { apiFetch, gardenService } from "../../services/api.js";
 import { matchesQuery } from "../../lib/searchText.js";
 import { rangeAll } from "../../lib/rangePagination.js";
-import {
-  CrudManagementPage, Modal, PrimaryButton, GhostButton, Field, Checkbox,
-} from "../../components/ui";
+import { CrudManagementPage, Modal, Field, Checkbox, Button, Input, Select } from "../../components/ui";
 import { formatNumberVN } from "../../lib/formatVi.js";
 
 // Trang Loại cây: logic danh sách/tìm kiếm/chọn nhiều/form nằm ở
@@ -140,44 +138,44 @@ export default function PlantTypeManagement({ showToast }) {
           <h3 className="plant-type__crud-management-page--9">{editingId ? "Sửa loại cây" : "Thêm loại cây"}</h3>
           <div className="plant-type__crud-management-page--10">
             <Field label="ID (không dấu, không khoảng trắng)">
-              <input value={form.id} onChange={(e) => setField("id", e.target.value)} disabled={!!editingId}
+              <Input variant="plain" eventChange value={form.id} onChange={(e) => setField("id", e.target.value)} disabled={!!editingId}
                 className={inputCls} placeholder="sunflower" />
             </Field>
             <Field label="Tên hiển thị">
-              <input value={form.name} onChange={(e) => setField("name", e.target.value)}
+              <Input variant="plain" eventChange value={form.name} onChange={(e) => setField("name", e.target.value)}
                 className={inputCls} placeholder="Hoa hướng dương" />
             </Field>
             <Field label="Biểu tượng">
-              <input value={form.icon} onChange={(e) => setField("icon", e.target.value)}
+              <Input variant="plain" eventChange value={form.icon} onChange={(e) => setField("icon", e.target.value)}
                 className={inputCls} placeholder="sunflower" />
             </Field>
             <Field label="Loại cây">
-              <select value={form.kind} onChange={(e) => setField("kind", e.target.value)} className={`${inputCls} plant-type__crud-management-page--11 admin-panel-surface admin-bg-surface`}>
+              <Select variant="plain" eventChange value={form.kind} onChange={(e) => setField("kind", e.target.value)} className={`${inputCls} plant-type__crud-management-page--11 admin-panel-surface admin-bg-surface`}>
                 {PLANT_KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
-              </select>
+              </Select>
             </Field>
             <Field label="Số giai đoạn">
-              <input type="number" min={2} max={6} value={form.stages} onChange={(e) => setField("stages", +e.target.value)} className={inputCls} />
+              <Input variant="plain" eventChange type="number" min={2} max={6} value={form.stages} onChange={(e) => setField("stages", +e.target.value)} className={inputCls} />
             </Field>
             <Field label="Độ hiếm">
-              <select value={form.rarity} onChange={(e) => setField("rarity", e.target.value)} className={`${inputCls} plant-type__crud-management-page--11 admin-panel-surface admin-bg-surface`}>
+              <Select variant="plain" eventChange value={form.rarity} onChange={(e) => setField("rarity", e.target.value)} className={`${inputCls} plant-type__crud-management-page--11 admin-panel-surface admin-bg-surface`}>
                 {RARITY_OPTIONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
-              </select>
+              </Select>
             </Field>
             <Field label="Thời gian mọc (ms)" hint={`≈ ${formatMs(form.growthTime)}`}>
-              <input type="number" value={form.growthTime} onChange={(e) => setField("growthTime", +e.target.value)} className={inputCls} />
+              <Input variant="plain" eventChange type="number" value={form.growthTime} onChange={(e) => setField("growthTime", +e.target.value)} className={inputCls} />
             </Field>
             <Field label="Giá hạt giống (tối đa 5.000)">
-              <input type="number" min="0" max="5000" step="1" value={form.seedPrice} onChange={(e) => setField("seedPrice", +e.target.value)} className={inputCls} />
+              <Input variant="plain" eventChange type="number" min="0" max="5000" step="1" value={form.seedPrice} onChange={(e) => setField("seedPrice", +e.target.value)} className={inputCls} />
             </Field>
             <Field label="Xu thu hoạch (tối đa 5.000)">
-              <input type="number" min="0" max="5000" step="1" value={form.harvestCoin} onChange={(e) => setField("harvestCoin", +e.target.value)} className={inputCls} />
+              <Input variant="plain" eventChange type="number" min="0" max="5000" step="1" value={form.harvestCoin} onChange={(e) => setField("harvestCoin", +e.target.value)} className={inputCls} />
             </Field>
             <Field label="Bảng màu SVG" className="plant-type__crud-management-page--12">
               <div className="plant-type__crud-management-page--13">
                 {Object.keys(DEFAULT_PALETTE).map((key) => (
                   <div key={key} className="plant-type__crud-management-page--14 admin-flex-row">
-                    <input type="color" value={form.palette[key] || "#000000"}
+                    <Input variant="plain" eventChange type="color" value={form.palette[key] || "#000000"}
                       onChange={(e) => setField("palette", { ...form.palette, [key]: e.target.value })}
                       className="plant-type__crud-management-page--15" />
                     <span className="plant-type__crud-management-page--16 admin-muted-text">{key}</span>
@@ -187,10 +185,10 @@ export default function PlantTypeManagement({ showToast }) {
             </Field>
           </div>
           <div className="plant-type__crud-management-page--17 admin-flex-row">
-            <GhostButton onClick={closeModal}>Hủy</GhostButton>
-            <PrimaryButton onClick={submit} disabled={saving}>
+            <Button variant="ghost" onClick={closeModal}>Hủy</Button>
+            <Button variant="primary" onClick={submit} disabled={saving}>
               {saving ? "Đang lưu..." : editingId ? "Cập nhật" : "Tạo mới"}
-            </PrimaryButton>
+            </Button>
           </div>
         </Modal>
       )}

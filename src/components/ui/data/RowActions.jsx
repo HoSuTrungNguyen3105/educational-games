@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { MoreVertical } from "lucide-react";
 
+import { Button } from "../buttons/Button.jsx";
 /**
  * RowActions — hàng hành động dùng chung cho thẻ/bảng admin.
  *
@@ -80,34 +81,34 @@ export function RowActions({ actions, variant = "row", className = "" }) {
   const renderVisible = (a, i) => {
     if (variant === "foot") {
       return (
-        <button key={i} type="button" disabled={a.disabled} title={a.title}
+        <Button key={i} type="button" disabled={a.disabled} title={a.title}
           onClick={run(a)} className={`edu-grid-foot--${toneCls(a)}`}>
           {a.icon}
           <span>{a.label}</span>
-        </button>
+        </Button>
       );
     }
     if (variant === "icon") {
       return (
-        <button key={i} type="button" disabled={a.disabled} title={a.title || a.label} aria-label={a.title || a.label}
+        <Button key={i} type="button" disabled={a.disabled} title={a.title || a.label} aria-label={a.title || a.label}
           onClick={run(a)}
           className={`data-row-actions__button admin-flex-row admin-pill edu-icon-btn ${a.tone === "red" ? "edu-icon-danger" : ""}`}>
           {a.icon}
-        </button>
+        </Button>
       );
     }
     return (
-      <button key={i} type="button" disabled={a.disabled} title={a.title}
+      <Button key={i} type="button" disabled={a.disabled} title={a.title}
         onClick={run(a)}
         className={`data-row-actions__button--2 ${a.tone === "blue" ? "data-row-actions__button--3" : a.tone === "red" ? "data-row-actions__button--4" : "data-row-actions__button--5 admin-muted-text"}`}>
         {a.icon}
         <span>{a.label}</span>
-      </button>
+      </Button>
     );
   };
 
   const moreBtn = collapsed && (
-    <button
+    <Button
       ref={btnRef}
       type="button"
       aria-haspopup="menu"
@@ -124,7 +125,7 @@ export function RowActions({ actions, variant = "row", className = "" }) {
       }
     >
       <MoreVertical className={variant === "foot" ? undefined : "data-row-actions__more-vertical"} />
-    </button>
+    </Button>
   );
 
   const menu = open && collapsed && pos && (
@@ -136,7 +137,7 @@ export function RowActions({ actions, variant = "row", className = "" }) {
       onClick={(e) => e.stopPropagation()}
     >
       {overflow.map((a, i) => (
-        <button
+        <Button
           key={i}
           type="button"
           role="menuitem"
@@ -146,7 +147,7 @@ export function RowActions({ actions, variant = "row", className = "" }) {
         >
           {a.icon}
           <span>{a.label}</span>
-        </button>
+        </Button>
       ))}
     </div>
   );

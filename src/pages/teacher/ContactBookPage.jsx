@@ -7,7 +7,7 @@ import {
 import { classService, statsService } from "../../services/api.js";
 import { contactBookApi } from "../../services/parentApi.js";
 import { useUserAuthStore } from "../../stores/userAuth.store.js";
-import { Loader, EmptyState, ErrorState } from "../../components/ui";
+import { Loader, EmptyState, ErrorState, Button, Input, Select } from "../../components/ui";
 import { formatDateVN, formatDateTimeVN } from "../../lib/formatVi.js";
 
 // Sổ liên lạc điện tử phía giáo viên/admin: duyệt đơn xin nghỉ của phụ
@@ -57,7 +57,7 @@ function FilterBar({ search, setSearch, searchPlaceholder, children }) {
     <div className="contact-book__layout admin-flex-row">
       <div className="contact-book__block admin-flex-grow admin-relative">
         <Search className="contact-book__search" />
-        <input value={search} onChange={(e) => setSearch(e.target.value)}
+        <Input variant="plain" eventChange value={search} onChange={(e) => setSearch(e.target.value)}
           placeholder={searchPlaceholder} className={`${inputCls} contact-book__field--2`} />
       </div>
       {children}
@@ -127,10 +127,10 @@ export default function ContactBookPage({ showToast, initialTab = "leave" }) {
           { id: "messages", label: "Tin nhắn phụ huynh", icon: MessageCircle, count: unreadCount, tone: "contact-book__tone--2 admin-white-text admin-bg-surface admin-accent-surface" },
           { id: "comments", label: "Nhận xét học sinh", icon: NotebookPen, count: 0, tone: "" },
         ].map((t) => (
-          <button key={t.id} onClick={() => setTab(t.id)}
+          <Button key={t.id} onClick={() => setTab(t.id)}
             className={`contact-book__button admin-pill ${tab === t.id ? "contact-book__button--2 admin-white-text admin-bg-surface" : "contact-book__button--3 admin-bg-surface"}`}>
             <t.icon className="contact-book__block--3" /> {t.label} {badge(t.count, tab === t.id ? "contact-book__badge admin-bg-surface" : t.tone)}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -181,17 +181,17 @@ function LeaveTab({ leave, classes, reload, showToast }) {
   return (
     <div className="contact-book__block--4">
       <FilterBar search={search} setSearch={setSearch} searchPlaceholder="Tìm học sinh, phụ huynh, lý do...">
-        <select value={classId} onChange={(e) => setClassId(e.target.value)} className={selectCls} aria-label="Lọc theo lớp">
+        <Select variant="plain" eventChange value={classId} onChange={(e) => setClassId(e.target.value)} className={selectCls} aria-label="Lọc theo lớp">
           <option value="">Mọi lớp</option>
           {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </select>
-        <select value={status} onChange={(e) => setStatus(e.target.value)} className={selectCls} aria-label="Lọc theo trạng thái">
+        </Select>
+        <Select variant="plain" eventChange value={status} onChange={(e) => setStatus(e.target.value)} className={selectCls} aria-label="Lọc theo trạng thái">
           <option value="all">Mọi trạng thái</option>
           <option value="pending">Chờ duyệt</option>
           <option value="approved">Đã duyệt</option>
           <option value="rejected">Từ chối</option>
-        </select>
-        <input type="date" value={day} onChange={(e) => setDay(e.target.value)} className={selectCls}
+        </Select>
+        <Input variant="plain" eventChange type="date" value={day} onChange={(e) => setDay(e.target.value)} className={selectCls}
           aria-label="Lọc đơn có ngày nghỉ này" title="Đơn có ngày nghỉ này" />
       </FilterBar>
       <div className={`${cardCls} contact-book__block--5`}>
@@ -220,14 +220,14 @@ function LeaveTab({ leave, classes, reload, showToast }) {
                 </div>
                 {r.status === "pending" && (
                   <div className="contact-book__layout--5 admin-flex-row">
-                    <button onClick={() => decide(r, true)} disabled={busyId === r.id}
+                    <Button onClick={() => decide(r, true)} disabled={busyId === r.id}
                       className="contact-book__button--4 admin-white-text admin-bg-surface admin-accent-surface admin-pill">
                       <Check className="contact-book__check" /> Duyệt
-                    </button>
-                    <button onClick={() => decide(r, false)} disabled={busyId === r.id}
+                    </Button>
+                    <Button onClick={() => decide(r, false)} disabled={busyId === r.id}
                       className="contact-book__button--5 admin-bg-surface admin-accent-surface admin-pill">
                       <X className="contact-book__x" /> Từ chối
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>
@@ -359,28 +359,28 @@ export function ParentMessagesPanel({ inbox: inboxProp, classes: classesProp, us
   return (
     <div className="contact-book__block--4">
       <FilterBar search={search} setSearch={setSearch} searchPlaceholder="Tìm học sinh, phụ huynh, nội dung...">
-        <select value={classId} onChange={(e) => setClassId(e.target.value)} className={selectCls} aria-label="Lọc theo lớp">
+        <Select variant="plain" eventChange value={classId} onChange={(e) => setClassId(e.target.value)} className={selectCls} aria-label="Lọc theo lớp">
           <option value="">Mọi lớp</option>
           {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </select>
-        <select value={handledFilter} onChange={(e) => setHandledFilter(e.target.value)} className={selectCls} aria-label="Lọc trạng thái xử lý">
+        </Select>
+        <Select variant="plain" eventChange value={handledFilter} onChange={(e) => setHandledFilter(e.target.value)} className={selectCls} aria-label="Lọc trạng thái xử lý">
           <option value="all">Mọi trạng thái</option>
           <option value="open">Chưa xử lý</option>
           <option value="handled">Đã xử lý</option>
-        </select>
-        <input type="date" value={day} onChange={(e) => setDay(e.target.value)} className={selectCls}
+        </Select>
+        <Input variant="plain" eventChange type="date" value={day} onChange={(e) => setDay(e.target.value)} className={selectCls}
           aria-label="Lọc theo ngày tin cuối" title="Ngày tin nhắn cuối" />
-        <button type="button" onClick={() => setDirectoryOpen((v) => !v)}
+        <Button type="button" onClick={() => setDirectoryOpen((v) => !v)}
           className="contact-book__button--6 admin-white-text admin-bg-surface">
           <UserPlus className="contact-book__user-plus" /> Nhắn phụ huynh học sinh
-        </button>
+        </Button>
       </FilterBar>
 
       {directoryOpen && (
         <div className={`${cardCls} contact-book__block--8`}>
           <div className="contact-book__block--9 admin-relative">
             <Search className="contact-book__search" />
-            <input value={directoryQuery} onChange={(e) => setDirectoryQuery(e.target.value)} autoFocus
+            <Input variant="plain" eventChange value={directoryQuery} onChange={(e) => setDirectoryQuery(e.target.value)} autoFocus
               placeholder="Tìm học sinh trong phạm vi của bạn..." className={`${inputCls} contact-book__field--2`} />
           </div>
           {directoryLoading ? (
@@ -398,7 +398,7 @@ export function ParentMessagesPanel({ inbox: inboxProp, classes: classesProp, us
                   {st.parents.length === 0 ? (
                     <span className="contact-book__text--4">Chưa có phụ huynh liên kết</span>
                   ) : st.parents.map((parent) => (
-                    <button key={parent.id} type="button"
+                    <Button key={parent.id} type="button"
                       onClick={() => {
                         setDirectoryOpen(false);
                         openThread({
@@ -410,7 +410,7 @@ export function ParentMessagesPanel({ inbox: inboxProp, classes: classesProp, us
                       }}
                       className="contact-book__button--7 admin-bg-surface admin-accent-surface admin-pill">
                       <MessageCircle className="contact-book__message-circle" /> {parent.name}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               ))}
@@ -425,7 +425,7 @@ export function ParentMessagesPanel({ inbox: inboxProp, classes: classesProp, us
             <EmptyState title={inbox.length ? "Không có luồng nào khớp bộ lọc" : "Chưa có tin nhắn phụ huynh nào"}
               subtitle={inbox.length ? "Thử xoá bớt điều kiện lọc." : "Phụ huynh nhắn từ trang Phụ huynh sẽ hiện ở đây, hoặc bấm “Nhắn phụ huynh học sinh” để nhắn trước."} />
           ) : filtered.map((item) => (
-            <button key={threadKeyOf(item)} onClick={() => openThread(item)}
+            <Button key={threadKeyOf(item)} onClick={() => openThread(item)}
               className={`contact-book__button--8 ${active && threadKeyOf(active) === threadKeyOf(item) ? "contact-book__button--9 admin-bg-surface admin-accent-surface" : "contact-book__button--10"}`}>
               <span className="contact-book__text--9 admin-flex-row">
                 <span className="contact-book__text--10 admin-flex-grow">
@@ -448,7 +448,7 @@ export function ParentMessagesPanel({ inbox: inboxProp, classes: classesProp, us
                   : <span className="contact-book__text--14">Chưa xử lý</span>}
                 {item.assigneeName && <span>· Giao: {item.assigneeName}</span>}
               </span>
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -473,24 +473,24 @@ export function ParentMessagesPanel({ inbox: inboxProp, classes: classesProp, us
                 <div className="contact-book__layout--4 admin-flex-row">
                   <label className="contact-book__label">
                     <UserRoundCheck className="contact-book__user-round-check" /> Giao việc
-                    <select value={active.assigneeId || ""} disabled={busy}
+                    <Select variant="plain" eventChange value={active.assigneeId || ""} disabled={busy}
                       onChange={(e) => patchThread({ assigneeId: e.target.value || null },
                         e.target.value ? "Đã giao việc xử lý luồng này" : "Đã bỏ giao việc")}
                       className="contact-book__select--2 admin-bg-surface">
                       <option value="">Chưa giao</option>
                       {assignOptions.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
-                    </select>
+                    </Select>
                   </label>
                   {active.handled ? (
-                    <button type="button" disabled={busy} onClick={() => patchThread({ handled: false }, "Đã mở lại luồng")}
+                    <Button type="button" disabled={busy} onClick={() => patchThread({ handled: false }, "Đã mở lại luồng")}
                       className="contact-book__button--11 admin-bg-surface admin-pill">
                       <RotateCcw className="contact-book__rotate-ccw" /> Mở lại
-                    </button>
+                    </Button>
                   ) : (
-                    <button type="button" disabled={busy} onClick={() => patchThread({ handled: true }, "Đã đánh dấu đã xử lý")}
+                    <Button type="button" disabled={busy} onClick={() => patchThread({ handled: true }, "Đã đánh dấu đã xử lý")}
                       className="contact-book__button--12 admin-white-text admin-bg-surface admin-accent-surface admin-pill">
                       <CheckCircle2 className="contact-book__check-circle2" /> Đã xử lý
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
@@ -510,12 +510,12 @@ export function ParentMessagesPanel({ inbox: inboxProp, classes: classesProp, us
                 ))}
               </div>
               <form onSubmit={submit} className="contact-book__form admin-flex-row">
-                <input value={text} onChange={(e) => setText(e.target.value)} maxLength={1000}
+                <Input variant="plain" eventChange value={text} onChange={(e) => setText(e.target.value)} maxLength={1000}
                   placeholder={`Trả lời ${active.parentName || "phụ huynh"}...`} className={inputCls} />
-                <button type="submit" disabled={busy || !text.trim()}
+                <Button type="submit" disabled={busy || !text.trim()}
                   className="contact-book__button--13 admin-white-text admin-bg-surface admin-pill">
                   <Send className="contact-book__send" /> Gửi
-                </button>
+                </Button>
               </form>
             </>
           )}
@@ -583,39 +583,39 @@ function CommentsTab({ classes, showToast }) {
       <div className="contact-book__grid--2">
         <div>
           <label className="contact-book__label--2">Lớp</label>
-          <select value={classId} onChange={(e) => setClassId(e.target.value)} className={inputCls}>
+          <Select variant="plain" eventChange value={classId} onChange={(e) => setClassId(e.target.value)} className={inputCls}>
             {classes.length === 0 && <option value="">Chưa có lớp nào</option>}
             {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          </Select>
         </div>
         <div>
           <label className="contact-book__label--2">Tìm học sinh</label>
-          <input value={studentSearch} onChange={(e) => setStudentSearch(e.target.value)}
+          <Input variant="plain" eventChange value={studentSearch} onChange={(e) => setStudentSearch(e.target.value)}
             placeholder="Nhập tên học sinh..." className={inputCls} />
         </div>
         <div>
           <label className="contact-book__label--2">Học sinh</label>
-          <select value={studentId} onChange={(e) => setStudentId(e.target.value)} className={inputCls}>
+          <Select variant="plain" eventChange value={studentId} onChange={(e) => setStudentId(e.target.value)} className={inputCls}>
             {visibleStudents.length === 0 && <option value="">Không có học sinh khớp</option>}
             {visibleStudents.map((s) => <option key={s.id} value={s.id}>{s.fullName || s.name}</option>)}
-          </select>
+          </Select>
         </div>
       </div>
       <form onSubmit={submit} className="contact-book__form--2">
-        <textarea required rows={3} maxLength={1000} value={content}
+        <Input type="textarea" variant="plain" eventChange required rows={3} maxLength={1000} value={content}
           onChange={(e) => setContent(e.target.value)}
           placeholder="Nhận xét về học tập, chuyên cần, thái độ của học sinh... Phụ huynh sẽ nhận thông báo ngay."
           className={`${inputCls} contact-book__textarea`} />
-        <button type="submit" disabled={busy || !studentId || !content.trim()}
+        <Button type="submit" disabled={busy || !studentId || !content.trim()}
           className="contact-book__button--14 admin-white-text admin-bg-surface admin-pill">
           <Send className="contact-book__send" /> {busy ? "Đang gửi..." : "Gửi nhận xét"}
-        </button>
+        </Button>
       </form>
       {comments.length > 0 && (
         <div className="contact-book__block--4">
           <div className="contact-book__layout--9 admin-flex-row">
             <h3 className="contact-book__subsection-title">Nhận xét đã gửi</h3>
-            <input value={commentSearch} onChange={(e) => setCommentSearch(e.target.value)}
+            <Input variant="plain" eventChange value={commentSearch} onChange={(e) => setCommentSearch(e.target.value)}
               placeholder="Tìm trong nhận xét..." className="contact-book__field--3" />
           </div>
           {visibleComments.length === 0 && <p className="contact-book__text--8">Không có nhận xét nào khớp.</p>}

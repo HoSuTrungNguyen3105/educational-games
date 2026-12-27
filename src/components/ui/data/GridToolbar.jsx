@@ -4,6 +4,8 @@ import { ViewToggle } from "./ViewToggle.jsx";
 import { GridPager } from "./GridPager.jsx";
 import RangePagination from "../../RangePagination.jsx";
 
+import { Button } from "../buttons/Button.jsx";
+import { Input } from "../forms/Input.jsx";
 /**
  * GridToolbar — thanh công cụ dùng chung phía trên danh sách quản lý:
  * ô tìm kiếm · cặp nút chuyển Lưới/Bảng · nút "Thêm" xanh lá · phân trang.
@@ -27,7 +29,7 @@ export function GridToolbar({ search, mode, onModeChange, onAdd, addLabel = "Th�
   return (
     <div className="data-grid-toolbar__layout admin-flex-row">
       {search && (
-        <SearchInput
+        <Input variant="search"
           value={search.value}
           onChange={search.onChange}
           placeholder={search.placeholder || "Tìm kiếm"}
@@ -38,10 +40,10 @@ export function GridToolbar({ search, mode, onModeChange, onAdd, addLabel = "Th�
         {children}
         {mode !== undefined && onModeChange && <ViewToggle mode={mode} onChange={onModeChange} className="data-grid-toolbar__view-toggle" />}
         {onAdd && (
-          <button type="button" className="edu-add-btn" onClick={onAdd}>
+          <Button type="button" className="edu-add-btn" onClick={onAdd}>
             <Plus />
             <span>{addLabel}</span>
-          </button>
+          </Button>
         )}
         {rangePager ? (
           <RangePagination

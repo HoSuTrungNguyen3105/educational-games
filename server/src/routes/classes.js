@@ -1,5 +1,6 @@
 import { Router } from "express";
 import * as classService from "../services/classService.js";
+import * as classOrganizationService from "../services/classOrganizationService.js";
 import { verifyToken, resetClassStudentPasswords } from "../services/authService.js";
 import { record as audit, AUDIT } from "../services/auditService.js";
 import { sendSuccess, sendCreated, sendError } from "../utils/response.js";
@@ -95,6 +96,39 @@ r.get("/:id/students", auth, async (req, res) => {
     if (respondWithRange(req, res, students)) return;
     sendSuccess(res, students);
   } catch (e) { sendError(res, e.message, 500); }
+});
+
+// Chia nhóm + sơ đồ chỗ ngồi theo lớp thật (Công cụ lớp học lưu lên API,
+// học sinh của lớp đọc được nhóm/chỗ của mình ở Trang bé → Lớp học).
+// Đọc: admin mọi lớp, giáo viên lớp mình phụ trách, học sinh lớp mình.
+// Ghi: admin mọi lớp, giáo viên chỉ lớp mình phụ trách.
+r.get("/:id/organization", auth, async (req, res) => {
+  try {
+    const cls = await classService.getClassById(req.params.id);
+    if (!cls) return sendError(res, "Không tìm thấy lớp", 404);
+    if (!(await canReadClass(req.user, req.params.id))) return sendError(res, "Bạn không có quyền xem tổ chức của lớp này", 403);
+    sendSuccess(res, await classOrganizationService.getOrganization(req.params.id));
+  } catch (e) { sendError(res, e.message, 500); }
+});
+
+r.put("/:id/organization", auth, requireTeacher, async (req, res) => {
+  try {
+    const cls = await classService.getClassById(req.params.id);
+    if (!cls) return sendError(res, "Không tìm thấy lớp", 404);
+    if (req.user.role !== "admin" && !(await classService.isClassTeacher(req.user.sub, req.params.id))) {
+      return sendError(res, "Chỉ giáo viên của lớp mới chia nhóm / xếp chỗ ngồi cho lớp này", 403);
+    }
+    const { groups, seating } = req.body || {};
+    if (groups === undefined && seating === undefined) return sendError(res, "Thiếu dữ liệu groups/seating", 400);
+    const result = await classOrganizationService.saveOrganization(
+      req.params.id, { groups, seating }, req.user,
+    );
+    audit({
+      req, action: AUDIT.CLASS_ORGANIZATION_UPDATE, target: `class:${cls.id}`,
+      message: `Cập nhật ${groups !== undefined ? "chia nhóm" : ""}${groups !== undefined && seating !== undefined ? " + " : ""}${seating !== undefined ? "chỗ ngồi" : ""} lớp ${cls.name}, thông báo ${result.notified} học sinh thay đổi`,
+    }).catch(() => {});
+    sendSuccess(res, result, "Đã lưu tổ chức lớp, học sinh xem được ngay");
+  } catch (e) { sendError(res, e.message, e.statusCode || 400); }
 });
 
 // Remove a student from class (teacher assigned to the class, or admin).

@@ -6,6 +6,7 @@ import { fitScale, useContainerWidth } from "./useContainerWidth.js";
 import { useFrameReveal } from "./frameReveal.js";
 import { SLIDE_TYPE_OPTIONS } from "../../../lib/documents/slideOps.js";
 
+import { Button, Select } from "../../../components/ui";
 // PowerPointPreview — xem trước bài PowerPoint:
 //   • Chế độ JSON: render từng slide theo `type` từ mô hình trung gian —
 //     1 slide lớn (16:9 hoặc 4:3) + dải thumbnail + nút trước/sau/chọn
@@ -216,14 +217,14 @@ export default function PowerPointPreview({
       <div className="documents-power-point-preview__layout--3 admin-panel-surface admin-flex-row admin-bg-surface">
         <span className="documents-power-point-preview__text--10 admin-muted-text">Kiểu xem:</span>
         <div className="documents-power-point-preview__layout--4 admin-flex-row admin-bg-surface admin-accent-surface admin-pill" role="tablist" aria-label="Chế độ xem trước slide">
-          <button type="button" role="tab" aria-selected={viewMode === "single"}
+          <Button type="button" role="tab" aria-selected={viewMode === "single"}
             className={segBtn(viewMode === "single")} onClick={() => setViewMode("single")}>
             Từng slide
-          </button>
-          <button type="button" role="tab" aria-selected={viewMode === "scroll"}
+          </Button>
+          <Button type="button" role="tab" aria-selected={viewMode === "scroll"}
             className={segBtn(viewMode === "scroll")} onClick={() => setViewMode("scroll")}>
             Cuộn xuống
-          </button>
+          </Button>
         </div>
       </div>
       <div ref={stageRef} className="documents-power-point-preview__block--4 admin-flex-grow">
@@ -265,45 +266,45 @@ export default function PowerPointPreview({
         {editable && (
           <div className="documents-power-point-preview__layout--7 admin-flex-row" aria-label="Thao tác slide">
             <span className="documents-power-point-preview__text--12 admin-muted-text">Slide hiện tại:</span>
-            <select value={newSlideType} onChange={(e) => setNewSlideType(e.target.value)}
+            <Select variant="plain" eventChange value={newSlideType} onChange={(e) => setNewSlideType(e.target.value)}
               className="documents-power-point-preview__select admin-bg-surface note-card" aria-label="Loại slide mới">
               {SLIDE_TYPE_OPTIONS.map((o) => <option key={o.type} value={o.type}>{o.label}</option>)}
-            </select>
-            <button type="button" className={opBtn} onClick={() => onSlideOp?.("add", newSlideType)}>
+            </Select>
+            <Button type="button" className={opBtn} onClick={() => onSlideOp?.("add", newSlideType)}>
               <Plus className="documents-power-point-preview__plus" /> Thêm slide
-            </button>
-            <button type="button" className={opBtn} disabled={!slides.length}
+            </Button>
+            <Button type="button" className={opBtn} disabled={!slides.length}
               onClick={() => onSlideOp?.("duplicate")} title="Nhân bản slide hiện tại">
               <Copy className="documents-power-point-preview__copy" /> Nhân bản
-            </button>
-            <button type="button" className={opBtn} disabled={safeIndex <= 0}
+            </Button>
+            <Button type="button" className={opBtn} disabled={safeIndex <= 0}
               onClick={() => onSlideOp?.("move", -1)} title="Di chuyển slide lên trước">
               <ArrowUp className="documents-power-point-preview__arrow-up" /> Lên
-            </button>
-            <button type="button" className={opBtn} disabled={safeIndex >= slides.length - 1}
+            </Button>
+            <Button type="button" className={opBtn} disabled={safeIndex >= slides.length - 1}
               onClick={() => onSlideOp?.("move", 1)} title="Di chuyển slide xuống sau">
               <ArrowDown className="documents-power-point-preview__arrow-down" /> Xuống
-            </button>
-            <button type="button" className={`${opBtn} documents-power-point-preview__button admin-border-danger`}
+            </Button>
+            <Button type="button" className={`${opBtn} documents-power-point-preview__button admin-border-danger`}
               disabled={slides.length <= 1} onClick={() => onSlideOp?.("delete")}
               title={slides.length <= 1 ? "Không xoá được slide cuối cùng" : "Xoá slide hiện tại"}>
               <Trash2 className="documents-power-point-preview__trash2" /> Xoá slide
-            </button>
+            </Button>
           </div>
         )}
         <div className="documents-power-point-preview__layout--8 admin-flex-row">
-          <button type="button" aria-label="Slide trước" disabled={safeIndex <= 0}
+          <Button type="button" aria-label="Slide trước" disabled={safeIndex <= 0}
             onClick={() => setIndex(Math.max(0, safeIndex - 1))}
-            className="documents-power-point-preview__button--2 admin-pill"><ChevronLeft className="documents-power-point-preview__chevron-left" /></button>
+            className="documents-power-point-preview__button--2 admin-pill"><ChevronLeft className="documents-power-point-preview__chevron-left" /></Button>
           <span className="documents-power-point-preview__text--13 admin-muted-text">
             {slides.length ? `Slide ${safeIndex + 1} / ${slides.length}` : "0 slide"}
           </span>
-          <button type="button" aria-label="Slide sau" disabled={safeIndex >= slides.length - 1}
+          <Button type="button" aria-label="Slide sau" disabled={safeIndex >= slides.length - 1}
             onClick={() => setIndex(Math.min(slides.length - 1, safeIndex + 1))}
-            className="documents-power-point-preview__button--2 admin-pill"><ChevronRight className="documents-power-point-preview__chevron-right" /></button>
+            className="documents-power-point-preview__button--2 admin-pill"><ChevronRight className="documents-power-point-preview__chevron-right" /></Button>
           <div className="documents-power-point-preview__layout--9 admin-flex-row admin-flex-grow">
             {slides.map((s, i) => (
-              <button key={i} type="button" onClick={() => setIndex(i)}
+              <Button key={i} type="button" onClick={() => setIndex(i)}
                 title={editable ? `Slide ${i + 1}: ${s.title || s.type} — kéo thả để sắp xếp lại` : `Slide ${i + 1}: ${s.title || s.type}`}
                 draggable={editable}
                 onDragStart={editable ? (e) => {
@@ -330,14 +331,14 @@ export default function PowerPointPreview({
                 <div style={{ transform: `scale(${thumbScale})`, transformOrigin: "top left", width: SLIDE_W, pointerEvents: "none" }}>
                   <SlideView slide={s} ratio={ratio} theme={theme} />
                 </div>
-              </button>
+              </Button>
             ))}
           </div>
-          <select value={ratio} onChange={(e) => onRatioChange?.(e.target.value)}
+          <Select variant="plain" eventChange value={ratio} onChange={(e) => onRatioChange?.(e.target.value)}
             className="documents-power-point-preview__select--2 admin-bg-surface note-card" aria-label="Tỷ lệ slide">
             <option value="16:9">16:9</option>
             <option value="4:3">4:3</option>
-          </select>
+          </Select>
         </div>
       </div>
     </div>

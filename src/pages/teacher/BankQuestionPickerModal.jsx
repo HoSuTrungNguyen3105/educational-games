@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
+import { Button, Input, Select, Modal } from "../../components/ui";
 import { Check } from 'lucide-react'
 import { questionBankService } from '../../services/api.js'
-import { GhostButton, Modal, PrimaryButton } from '../../components/ui'
 import { GRADES, bankQuestionMatches, subjKey, subjLabel } from '../../lib/questionBankMeta.js'
 
 /*
@@ -85,25 +85,25 @@ export default function BankQuestionPickerModal({ docs = [], subjects = [], game
           <span className="bank-question-picker-modal__badge admin-bg-surface admin-accent-surface admin-pill">Đã chọn {pickedIds.length} câu</span>
           <span className="bank-question-picker-modal__text--2 admin-flex-grow" />
           {pickedIds.length > 0 && (
-            <button onClick={() => setPickedIds([])} className="bank-question-picker-modal__button">Bỏ chọn tất cả</button>
+            <Button onClick={() => setPickedIds([])} className="bank-question-picker-modal__button">Bỏ chọn tất cả</Button>
           )}
         </div>
 
         <div className="bank-question-picker-modal__layout admin-flex-row">
-          <select value={pSubj} onChange={(e) => setPSubj(e.target.value)} className={`${box} bank-question-picker-modal__select`} aria-label="Lọc theo môn">
+          <Select variant="plain" eventChange value={pSubj} onChange={(e) => setPSubj(e.target.value)} className={`${box} bank-question-picker-modal__select`} aria-label="Lọc theo môn">
             <option value="all">Tất cả môn</option>
             {subjects.map((k) => <option key={k} value={k}>{subjLabel(k)}</option>)}
-          </select>
-          <select value={pGrade} onChange={(e) => setPGrade(Number(e.target.value))} className={`${box} bank-question-picker-modal__select`} aria-label="Lọc theo lớp">
+          </Select>
+          <Select variant="plain" eventChange value={pGrade} onChange={(e) => setPGrade(Number(e.target.value))} className={`${box} bank-question-picker-modal__select`} aria-label="Lọc theo lớp">
             <option value={0}>Mọi lớp</option>
             {GRADES.map((g) => <option key={g} value={g}>Lớp {g}</option>)}
-          </select>
-          <input type="search" value={pSearch} placeholder="Tìm câu hỏi..." onChange={(e) => setPSearch(e.target.value)}
+          </Select>
+          <Input variant="plain" eventChange type="search" value={pSearch} placeholder="Tìm câu hỏi..." onChange={(e) => setPSearch(e.target.value)}
             className={`${box} bank-question-picker-modal__field--2 admin-flex-grow`} />
-          <button onClick={pickAllFiltered} disabled={!selectableRows.length}
+          <Button onClick={pickAllFiltered} disabled={!selectableRows.length}
             className={`${toolBtn} bank-question-picker-modal__button--2 admin-paper-surface admin-bg-surface`}>
             Chọn tất cả theo bộ lọc ({selectableRows.length})
-          </button>
+          </Button>
         </div>
 
         <div className="bank-question-picker-modal__panel">
@@ -111,7 +111,7 @@ export default function BankQuestionPickerModal({ docs = [], subjects = [], game
             const inGame = linked.has(d.id)
             return (
               <label key={d.id} className={`bank-question-picker-modal__label--2 admin-flex-row ${inGame ? "bank-question-picker-modal__label--3" : "bank-question-picker-modal__label--4"}`}>
-                <input type="checkbox" checked={inGame || picked.has(d.id)} disabled={inGame}
+                <Input variant="plain" eventChange type="checkbox" checked={inGame || picked.has(d.id)} disabled={inGame}
                   onChange={() => togglePick(d.id)} className="bank-question-picker-modal__field--3" />
                 <span className="bank-question-picker-modal__text--3 admin-flex-grow admin-min-width-zero">
                   <span className="bank-question-picker-modal__text--4">{d.content}</span>
@@ -135,10 +135,10 @@ export default function BankQuestionPickerModal({ docs = [], subjects = [], game
         {linkErr && <p className="bank-question-picker-modal__text--8">{linkErr}</p>}
 
         <div className="bank-question-picker-modal__layout--2 admin-flex-row">
-          <GhostButton onClick={onClose} className="bank-question-picker-modal__ghost-button">Hủy</GhostButton>
-          <PrimaryButton onClick={doLink} disabled={linking || !pickedIds.length} className="bank-question-picker-modal__primary-button">
+          <Button variant="ghost" onClick={onClose} className="bank-question-picker-modal__ghost-button">Hủy</Button>
+          <Button variant="primary" onClick={doLink} disabled={linking || !pickedIds.length} className="bank-question-picker-modal__primary-button">
             {linking ? 'Đang thêm...' : `Thêm ${pickedIds.length} câu vào game`}
-          </PrimaryButton>
+          </Button>
         </div>
       </div>
     </Modal>

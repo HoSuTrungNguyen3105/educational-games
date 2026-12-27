@@ -8,6 +8,7 @@ import { thumbnailForGame } from "../../../lib/gameThumbnail.js";
 import { PAGE_BACKGROUNDS } from "../../../components/studio/pageBackgrounds.jsx";
 import { DECOR_EMOJIS } from "./pageTemplates.js";
 
+import { Button, Input, Select } from "../../../components/ui";
 // PropsPanel — panel thuộc tính bên phải (§5.5 đặc tả).
 //   • Chưa chọn phần tử → thông tin bài học (tiêu đề/môn/lớp/mô tả/mục tiêu).
 //   • Đã chọn → thuộc tính theo loại phần tử + khối hình học dùng chung.
@@ -34,7 +35,7 @@ function NumField({ label, value, onValue }) {
   return (
     <label className="studio-props-panel__label admin-min-width-zero">
       <span className="studio-field-label" style={{ margin: "0 0 3px" }}>{label}</span>
-      <input type="number" className="studio-field" value={text}
+      <Input variant="plain" eventChange type="number" className="studio-field" value={text}
         onFocus={() => setFocused(true)}
         onBlur={() => { setFocused(false); onValue(text === "" ? null : Number(text), true); }}
         onChange={(e) => {
@@ -75,7 +76,7 @@ function TextFields({ ed, el, rows = 4 }) {
   return (
     <div>
       <span className="studio-field-label">Nội dung</span>
-      <textarea className="studio-field" rows={rows} value={p.text || ""}
+      <Input type="textarea" variant="plain" eventChange className="studio-field" rows={rows} value={p.text || ""}
         onChange={(e) => setProps({ text: e.target.value }, true)}
         onBlur={() => ed.endTransient()} />
       <div className="studio-props-panel__grid">
@@ -87,10 +88,10 @@ function TextFields({ ed, el, rows = 4 }) {
         <label className="studio-props-panel__label admin-min-width-zero">
           <span className="studio-field-label" style={{ margin: "0 0 3px" }}>Màu chữ</span>
           <span className="studio-props-panel__text admin-flex-row">
-            <input type="color" value={p.color || "#1D2E4A"} className="studio-props-panel__field admin-bg-surface"
+            <Input variant="plain" eventChange type="color" value={p.color || "#1D2E4A"} className="studio-props-panel__field admin-bg-surface"
               onChange={(e) => setProps({ color: e.target.value }, true)}
               onBlur={() => ed.endTransient()} />
-            <input className="studio-field" value={p.color || ""} placeholder="#1D2E4A"
+            <Input variant="plain" eventChange className="studio-field" value={p.color || ""} placeholder="#1D2E4A"
               onChange={(e) => setProps({ color: e.target.value }, true)}
               onBlur={() => ed.endTransient()} />
           </span>
@@ -99,7 +100,7 @@ function TextFields({ ed, el, rows = 4 }) {
       <span className="studio-field-label">Căn lề</span>
       <div className="studio-props-panel__layout admin-flex-row">
         {[{ v: "left", Icon: AlignLeft }, { v: "center", Icon: AlignCenter }, { v: "right", Icon: AlignRight }].map(({ v, Icon }) => (
-          <button key={v} type="button" onClick={() => setProps({ align: v })}
+          <Button key={v} type="button" onClick={() => setProps({ align: v })}
             className="studio-props-panel__button admin-flex-grow"
             style={{
               borderColor: (p.align || "left") === v ? "#2F6FED" : "#E7D9BE",
@@ -107,7 +108,7 @@ function TextFields({ ed, el, rows = 4 }) {
               color: "#1D2E4A",
             }}>
             <Icon className="studio-props-panel__icon" />
-          </button>
+          </Button>
         ))}
       </div>
     </div>
@@ -122,17 +123,17 @@ function ImageFields({ ed, el, onPickImage }) {
       {p.imageUrl && (
         <img src={p.imageUrl} alt={p.alt || ""} className="studio-props-panel__image" />
       )}
-      <button type="button" onClick={() => onPickImage(el.id)}
+      <Button type="button" onClick={() => onPickImage(el.id)}
         className="studio-props-panel__button--2 admin-white-text"
         style={{ background: "#1B998B" }}>
         <ImagePlus className="studio-props-panel__image-plus" /> Chọn ảnh từ thư viện
-      </button>
+      </Button>
       <span className="studio-field-label">URL ảnh</span>
-      <input className="studio-field" value={p.imageUrl || ""} placeholder="https://…"
+      <Input variant="plain" eventChange className="studio-field" value={p.imageUrl || ""} placeholder="https://…"
         onChange={(e) => setProps({ imageUrl: e.target.value }, true)}
         onBlur={() => ed.endTransient()} />
       <span className="studio-field-label">Chú thích ảnh (alt)</span>
-      <input className="studio-field" value={p.alt || ""}
+      <Input variant="plain" eventChange className="studio-field" value={p.alt || ""}
         onChange={(e) => setProps({ alt: e.target.value }, true)}
         onBlur={() => ed.endTransient()} />
     </div>
@@ -167,7 +168,7 @@ function QuestionFields({ ed, el }) {
       <span className="studio-field-label">Loại câu hỏi</span>
       <div className="studio-props-panel__layout admin-flex-row">
         {[{ v: "single", label: "Trắc nghiệm 1 đáp án" }, { v: "fill", label: "Điền từ" }].map(({ v, label }) => (
-          <button key={v} type="button" onClick={() => switchType(v)}
+          <Button key={v} type="button" onClick={() => switchType(v)}
             className="studio-props-panel__button--3 admin-flex-grow"
             style={{
               borderColor: p.qtype === v ? "#2F6FED" : "#E7D9BE",
@@ -175,12 +176,12 @@ function QuestionFields({ ed, el }) {
               color: "#1D2E4A",
             }}>
             {label}
-          </button>
+          </Button>
         ))}
       </div>
 
       <span className="studio-field-label">Nội dung câu hỏi</span>
-      <textarea className="studio-field" rows={3} value={p.prompt || ""} placeholder="VD: 3 × 4 = ?"
+      <Input type="textarea" variant="plain" eventChange className="studio-field" rows={3} value={p.prompt || ""} placeholder="VD: 3 × 4 = ?"
         onChange={(e) => setProps({ prompt: e.target.value }, true)}
         onBlur={() => ed.endTransient()} />
 
@@ -190,30 +191,30 @@ function QuestionFields({ ed, el }) {
           <div className="studio-props-panel__block">
             {options.map((opt, i) => (
               <div key={opt.id} className="studio-props-panel__layout--2 admin-flex-row">
-                <input type="radio" name={`correct-${el.id}`} className="studio-props-panel__field--2"
+                <Input variant="plain" eventChange type="radio" name={`correct-${el.id}`} className="studio-props-panel__field--2"
                   checked={p.correctAnswer === opt.id && !!p.correctAnswer}
                   onChange={() => setProps({ correctAnswer: opt.id })} />
-                <input className="studio-field" value={opt.content} placeholder={`Đáp án ${i + 1}`}
+                <Input variant="plain" eventChange className="studio-field" value={opt.content} placeholder={`Đáp án ${i + 1}`}
                   onChange={(e) => patchOption(opt.id, e.target.value)}
                   onBlur={() => ed.endTransient()} />
-                <button type="button" title="Xoá đáp án" onClick={() => removeOption(opt.id)}
+                <Button type="button" title="Xoá đáp án" onClick={() => removeOption(opt.id)}
                   className="studio-props-panel__button--4">
                   <Trash2 className="studio-props-panel__trash2" />
-                </button>
+                </Button>
               </div>
             ))}
           </div>
-          <button type="button" disabled={options.length >= 10}
+          <Button type="button" disabled={options.length >= 10}
             onClick={() => setProps({ options: [...options, { id: uid("opt"), content: "" }] })}
             className="studio-props-panel__button--5 admin-bg-surface admin-pill">
             <Plus className="studio-props-panel__plus" /> Thêm đáp án
-          </button>
+          </Button>
           {!p.correctAnswer && <p className="studio-props-panel__text--2">Chưa chọn đáp án đúng — sẽ không xuất bản được.</p>}
         </div>
       ) : (
         <div>
           <span className="studio-field-label">Đáp án đúng (chuỗi)</span>
-          <input className="studio-field" value={p.correctAnswer || ""} placeholder="VD: 12"
+          <Input variant="plain" eventChange className="studio-field" value={p.correctAnswer || ""} placeholder="VD: 12"
             onChange={(e) => setProps({ correctAnswer: e.target.value }, true)}
             onBlur={() => ed.endTransient()} />
           <p className="studio-props-panel__text--3 admin-muted-text">Chấm không phân biệt hoa thường, tự cắt khoảng trắng thừa.</p>
@@ -228,14 +229,14 @@ function QuestionFields({ ed, el }) {
           }} />
       </div>
       <span className="studio-field-label">Giải thích đáp án (hiện sau khi trả lời)</span>
-      <textarea className="studio-field" rows={2} value={p.explanation || ""}
+      <Input type="textarea" variant="plain" eventChange className="studio-field" rows={2} value={p.explanation || ""}
         onChange={(e) => setProps({ explanation: e.target.value }, true)}
         onBlur={() => ed.endTransient()} />
       <span className="studio-field-label">Phản hồi khi đúng / khi sai</span>
-      <input className="studio-field" value={p.feedbackCorrect || ""} placeholder="Khi đúng — VD: Giỏi lắm!"
+      <Input variant="plain" eventChange className="studio-field" value={p.feedbackCorrect || ""} placeholder="Khi đúng — VD: Giỏi lắm!"
         onChange={(e) => setProps({ feedbackCorrect: e.target.value }, true)}
         onBlur={() => ed.endTransient()} />
-      <input className="studio-props-panel__field--3 studio-field" value={p.feedbackWrong || ""} placeholder="Khi sai — VD: Gần đúng rồi, thử lại nhé"
+      <Input variant="plain" eventChange className="studio-props-panel__field--3 studio-field" value={p.feedbackWrong || ""} placeholder="Khi sai — VD: Gần đúng rồi, thử lại nhé"
         onChange={(e) => setProps({ feedbackWrong: e.target.value }, true)}
         onBlur={() => ed.endTransient()} />
     </div>
@@ -248,15 +249,15 @@ function DecorFields({ ed, el }) {
   return (
     <div>
       <span className="studio-field-label">Hình trang trí (emoji)</span>
-      <input className="studio-field" value={p.emoji || ""} maxLength={16}
+      <Input variant="plain" eventChange className="studio-field" value={p.emoji || ""} maxLength={16}
         onChange={(e) => ed.patchElementProps(el.id, { emoji: e.target.value }, true)}
         onBlur={() => ed.endTransient()} placeholder="VD: 🚌" />
       <div className="studio-props-panel__grid--2">
         {DECOR_EMOJIS.slice(0, 18).map((d) => (
-          <button key={d.emoji} type="button" title={d.label} onClick={() => setEmoji(d.emoji)}
+          <Button key={d.emoji} type="button" title={d.label} onClick={() => setEmoji(d.emoji)}
             className="studio-props-panel__button--6 admin-bg-surface">
             {d.emoji}
-          </button>
+          </Button>
         ))}
       </div>
       <p className="studio-props-panel__text--4 admin-muted-text">
@@ -290,13 +291,13 @@ function GameFields({ ed, el, games, gameById }) {
         </p>
       )}
       <span className="studio-field-label">Đổi game</span>
-      <select className="studio-field" value={p.gameId || ""}
+      <Select variant="plain" eventChange className="studio-field" value={p.gameId || ""}
         onChange={(e) => ed.patchElementProps(el.id, { gameId: e.target.value })}>
         <option value="">— Chọn game —</option>
         {(games || []).map((g) => (
           <option key={g._id} value={g._id}>{g.name}{g.subject ? ` (${g.subject})` : ""}</option>
         ))}
-      </select>
+      </Select>
       <p className="studio-props-panel__text--4 admin-muted-text">
         Phần tử chỉ giữ tham chiếu tới game trong thư viện. Khi học sinh bấm vào, game mở ở trang chơi riêng — điểm game chưa cộng vào bài học (sẽ làm ở đợt tích hợp runtime).
       </p>
@@ -316,22 +317,22 @@ function LessonMetaFields({ ed, subjects, onPickCover }) {
         {PAGE_BACKGROUNDS.map((b) => {
           const active = currentBg === b.id;
           return (
-            <button key={b.id} type="button" title={b.hint}
+            <Button key={b.id} type="button" title={b.hint}
               onClick={() => ed.patchPage({ background: b.id })}
               className="studio-props-panel__button--7"
               style={{ borderColor: active ? "#2F6FED" : "#E7D9BE", background: active ? "#F4F8FF" : "#fff" }}>
               <span className="studio-props-panel__text--8" style={b.preview} />
               <span className="studio-props-panel__text--9">{b.label}</span>
-            </button>
+            </Button>
           );
         })}
       </div>
       <span className="studio-field-label">Tiêu đề bài học</span>
-      <input className="studio-field" value={doc.title}
+      <Input variant="plain" eventChange className="studio-field" value={doc.title}
         onChange={(e) => ed.setMeta({ title: e.target.value }, true)}
         onBlur={() => ed.endTransient()} placeholder="VD: Bảng nhân 4 — Toán lớp 3" />
       <span className="studio-field-label">Môn học</span>
-      <select className="studio-field" value={doc.subjectId || ""}
+      <Select variant="plain" eventChange className="studio-field" value={doc.subjectId || ""}
         onChange={(e) => ed.setMeta({ subjectId: e.target.value || null })}>
         <option value="">— Chưa phân môn —</option>
         {(subjects || []).map((s) => {
@@ -339,19 +340,19 @@ function LessonMetaFields({ ed, subjects, onPickCover }) {
           const label = s.name || s.label || id;
           return id ? <option key={id} value={id}>{label}</option> : null;
         })}
-      </select>
+      </Select>
       <span className="studio-field-label">Lớp</span>
-      <select className="studio-field" value={doc.grade ?? ""}
+      <Select variant="plain" eventChange className="studio-field" value={doc.grade ?? ""}
         onChange={(e) => ed.setMeta({ grade: e.target.value === "" ? null : Number(e.target.value) })}>
         <option value="">Chưa phân lớp</option>
         {[1, 2, 3, 4, 5].map((g) => <option key={g} value={g}>Lớp {g}</option>)}
-      </select>
+      </Select>
       <span className="studio-field-label">Mô tả</span>
-      <textarea className="studio-field" rows={3} value={doc.description}
+      <Input type="textarea" variant="plain" eventChange className="studio-field" rows={3} value={doc.description}
         onChange={(e) => ed.setMeta({ description: e.target.value }, true)}
         onBlur={() => ed.endTransient()} />
       <span className="studio-field-label">Mục tiêu học tập</span>
-      <textarea className="studio-field" rows={3} value={doc.objectives}
+      <Input type="textarea" variant="plain" eventChange className="studio-field" rows={3} value={doc.objectives}
         onChange={(e) => ed.setMeta({ objectives: e.target.value }, true)}
         onBlur={() => ed.endTransient()} placeholder="Mỗi mục tiêu một dòng…" />
       <span className="studio-field-label">Ảnh bìa</span>
@@ -359,19 +360,19 @@ function LessonMetaFields({ ed, subjects, onPickCover }) {
         <img src={doc.coverImage} alt="" className="studio-props-panel__image--3" />
       ) : null}
       <div className="studio-props-panel__layout admin-flex-row">
-        <button type="button" onClick={onPickCover}
+        <Button type="button" onClick={onPickCover}
           className="studio-props-panel__button--8 admin-flex-grow admin-white-text"
           style={{ background: "#1B998B" }}>
           <ImagePlus className="studio-props-panel__image-plus" /> Chọn ảnh từ thư viện
-        </button>
+        </Button>
         {doc.coverImage ? (
-          <button type="button" onClick={() => ed.setMeta({ coverImage: "" })}
+          <Button type="button" onClick={() => ed.setMeta({ coverImage: "" })}
             className="studio-props-panel__button--9 admin-bg-surface">
             Xoá bìa
-          </button>
+          </Button>
         ) : null}
       </div>
-      <input className="studio-props-panel__field--3 studio-field" value={doc.coverImage || ""} placeholder="hoặc dán URL ảnh…"
+      <Input variant="plain" eventChange className="studio-props-panel__field--3 studio-field" value={doc.coverImage || ""} placeholder="hoặc dán URL ảnh…"
         onChange={(e) => ed.setMeta({ coverImage: e.target.value }, true)}
         onBlur={() => ed.endTransient()} />
       <div className="studio-props-panel__panel--2 admin-bg-surface">
@@ -394,22 +395,22 @@ export default function PropsPanel({ ed, games, gameById, subjects, onPickImage,
           <>
             <div className="studio-props-panel__layout--2 admin-flex-row">
               <h3 className="studio-props-panel__subsection-title admin-flex-grow">{TYPE_LABELS[el.type] || el.type}</h3>
-              <button type="button" title="Đưa xuống lớp dưới" onClick={() => ed.moveElementLayer(el.id, -1)}
+              <Button type="button" title="Đưa xuống lớp dưới" onClick={() => ed.moveElementLayer(el.id, -1)}
                 className="studio-props-panel__button--10 admin-bg-surface">
                 <ArrowDown className="studio-props-panel__arrow-down" />
-              </button>
-              <button type="button" title="Đưa lên lớp trên" onClick={() => ed.moveElementLayer(el.id, 1)}
+              </Button>
+              <Button type="button" title="Đưa lên lớp trên" onClick={() => ed.moveElementLayer(el.id, 1)}
                 className="studio-props-panel__button--10 admin-bg-surface">
                 <ArrowUp className="studio-props-panel__arrow-up" />
-              </button>
-              <button type="button" title="Nhân bản phần tử" onClick={() => ed.duplicateElement(el.id)}
+              </Button>
+              <Button type="button" title="Nhân bản phần tử" onClick={() => ed.duplicateElement(el.id)}
                 className="studio-props-panel__button--10 admin-bg-surface">
                 <Copy className="studio-props-panel__copy" />
-              </button>
-              <button type="button" title="Xoá phần tử" onClick={() => ed.removeElement(el.id)}
+              </Button>
+              <Button type="button" title="Xoá phần tử" onClick={() => ed.removeElement(el.id)}
                 className="studio-props-panel__button--11 admin-bg-surface">
                 <Trash2 className="studio-props-panel__trash2" />
-              </button>
+              </Button>
             </div>
             <div className="studio-props-panel__block--4">
               {(el.type === "title" || el.type === "text" || el.type === "note") && <TextFields ed={ed} el={el} rows={el.type === "title" ? 2 : 5} />}

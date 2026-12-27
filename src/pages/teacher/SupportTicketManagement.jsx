@@ -12,25 +12,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supportService } from "../../services/api.js";
 import { useModalParam } from "../../hooks/useModalParam.js";
-import {
-  BulkDeleteBar,
-  Checkbox,
-  ConfirmModal,
-  ErrorState,
-  GhostButton,
-  IconAdd,
-  IconClose,
-  Loader,
-  ManagementHeader,
-  Modal,
-  PrimaryButton,
-  SearchInput,
-  Select,
-  GridCard,
-  tableWrapClass,
-  useViewMode,
-  ViewToggle,
-} from "../../components/ui";
+import { BulkDeleteBar, Checkbox, ConfirmModal, ErrorState, IconAdd, IconClose, Loader, ManagementHeader, Modal, Select, GridCard, tableWrapClass, useViewMode, ViewToggle, Button, Input } from "../../components/ui";
 import { useBulkSelection, bulkInChunks } from "../../lib/hooks.js";
 import RangePagination from "../../components/RangePagination.jsx";
 import {
@@ -330,12 +312,12 @@ export default function SupportTicketManagement({ user, showToast, embedded = fa
           ? <p className="support-ticket__text--3 admin-muted-text">Mọi ticket hỗ trợ của mọi lớp — lọc theo người gửi, trạng thái, ưu tiên, người nhận và ngày.</p>
           : <ManagementHeader subtitle="Hệ thống" title="Quản lý hỗ trợ" />}
         <div className="edu-page-title__actions">
-          <SearchInput value={search} onChange={setSearch} placeholder="Tìm ticket" className="support-ticket__search-input" />
-          <PrimaryButton onClick={openCreate} className="support-ticket__primary-button admin-flex-row">
+          <Input variant="search" value={search} onChange={setSearch} placeholder="Tìm ticket" className="support-ticket__search-input" />
+          <Button variant="primary" onClick={openCreate} className="support-ticket__primary-button admin-flex-row">
             <IconAdd className="support-ticket__icon-add" />
             Tạo
-          </PrimaryButton>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={exportCsv}
             disabled={!total}
@@ -343,8 +325,8 @@ export default function SupportTicketManagement({ user, showToast, embedded = fa
             className="support-ticket__button admin-muted-text admin-paper-surface admin-bg-surface"
           >
             <Download className="support-ticket__download" />
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={clearFilters}
             disabled={!filterActive}
@@ -352,7 +334,7 @@ export default function SupportTicketManagement({ user, showToast, embedded = fa
             className="support-ticket__button--2 admin-muted-text admin-paper-surface admin-bg-surface"
           >
             <Filter className="support-ticket__filter" />
-          </button>
+          </Button>
           <ViewToggle mode={mode} onChange={setMode} />
           <RangePagination
             fromRecord={fromRecord}
@@ -406,13 +388,13 @@ export default function SupportTicketManagement({ user, showToast, embedded = fa
                 <tr className="support-ticket__table-row--2">
                   <td className="support-ticket__cell" />
                   <td className="support-ticket__cell--2">
-                    <input className={cellInput} placeholder="Tìm kiếm" value={filters.code} onChange={(e) => setFilter("code", e.target.value)} />
+                    <Input variant="plain" eventChange className={cellInput} placeholder="Tìm kiếm" value={filters.code} onChange={(e) => setFilter("code", e.target.value)} />
                   </td>
                   <td className="support-ticket__cell--3">
-                    <input className={cellInput} placeholder="Tìm kiếm" value={filters.title} onChange={(e) => setFilter("title", e.target.value)} />
+                    <Input variant="plain" eventChange className={cellInput} placeholder="Tìm kiếm" value={filters.title} onChange={(e) => setFilter("title", e.target.value)} />
                   </td>
                   <td className="support-ticket__cell--3">
-                    <input className={cellInput} placeholder="Tìm kiếm" value={filters.content} onChange={(e) => setFilter("content", e.target.value)} />
+                    <Input variant="plain" eventChange className={cellInput} placeholder="Tìm kiếm" value={filters.content} onChange={(e) => setFilter("content", e.target.value)} />
                   </td>
                   <td className="support-ticket__cell--4">
                     <Select className={cellInput} value={filters.priority} onChange={(v) => setFilter("priority", v)} options={[{ value: "all", label: "Tất cả" }, ...PRIORITY_OPTIONS]} />
@@ -421,16 +403,16 @@ export default function SupportTicketManagement({ user, showToast, embedded = fa
                     <Select className={cellInput} value={filters.status} onChange={(v) => setFilter("status", v)} options={[{ value: "all", label: "Tất cả" }, ...STATUS_OPTIONS]} />
                   </td>
                   <td className="support-ticket__cell--5">
-                    <input className={cellInput} placeholder="Tìm người gửi" value={filters.sender} onChange={(e) => setFilter("sender", e.target.value)} />
+                    <Input variant="plain" eventChange className={cellInput} placeholder="Tìm người gửi" value={filters.sender} onChange={(e) => setFilter("sender", e.target.value)} />
                   </td>
                   <td className="support-ticket__cell--5">
                     <Select className={cellInput} value={filters.assignee} onChange={(v) => setFilter("assignee", v)} options={ASSIGNEE_OPTIONS} />
                   </td>
                   <td className="support-ticket__cell--5">
-                    <input type="date" className={cellInput} value={filters.createdDay} onChange={(e) => setFilter("createdDay", e.target.value)} />
+                    <Input variant="plain" eventChange type="date" className={cellInput} value={filters.createdDay} onChange={(e) => setFilter("createdDay", e.target.value)} />
                   </td>
                   <td className="support-ticket__cell--5">
-                    <input type="date" className={cellInput} value={filters.updatedDay} onChange={(e) => setFilter("updatedDay", e.target.value)} />
+                    <Input variant="plain" eventChange type="date" className={cellInput} value={filters.updatedDay} onChange={(e) => setFilter("updatedDay", e.target.value)} />
                   </td>
                   <td className="support-ticket__cell--6" />
                 </tr>
@@ -455,12 +437,12 @@ export default function SupportTicketManagement({ user, showToast, embedded = fa
                     <td className="support-ticket__cell--15 admin-muted-text">{formatTicketDate(t.updatedAt)}</td>
                     <td className="support-ticket__cell--16" onClick={(e) => e.stopPropagation()}>
                       <div className="support-ticket__layout">
-                        <button type="button" onClick={() => openDetail(t)} title="Xem chi tiết" className="support-ticket__button--3 admin-muted-text">
+                        <Button type="button" onClick={() => openDetail(t)} title="Xem chi tiết" className="support-ticket__button--3 admin-muted-text">
                           <Eye className="support-ticket__eye" />
-                        </button>
-                        <button type="button" onClick={() => openDelete(t)} title="Xóa ticket" className="support-ticket__button--4 admin-muted-text">
+                        </Button>
+                        <Button type="button" onClick={() => openDelete(t)} title="Xóa ticket" className="support-ticket__button--4 admin-muted-text">
                           <Trash2 className="support-ticket__trash2" />
-                        </button>
+                        </Button>
                       </div>
                     </td>
                   </tr>
@@ -500,9 +482,9 @@ export default function SupportTicketManagement({ user, showToast, embedded = fa
                 Cập nhật trạng thái, ưu tiên và câu trả lời cho người gửi.
               </p>
             </div>
-            <button type="button" onClick={closeDetail} title="Đóng" className="support-ticket__button--4 admin-muted-text">
+            <Button type="button" onClick={closeDetail} title="Đóng" className="support-ticket__button--4 admin-muted-text">
               <IconClose className="support-ticket__icon-close" />
-            </button>
+            </Button>
           </div>
 
           <div className="support-ticket__grid">
@@ -553,7 +535,7 @@ export default function SupportTicketManagement({ user, showToast, embedded = fa
             </div>
             <div className="support-ticket__block--4">
               <label className="support-ticket__label admin-muted-text">Phản hồi</label>
-              <textarea
+              <Input type="textarea" variant="plain" eventChange
                 value={detailForm.reply}
                 onChange={(e) => setDetailForm((f) => ({ ...f, reply: e.target.value }))}
                 rows={3}
@@ -566,10 +548,10 @@ export default function SupportTicketManagement({ user, showToast, embedded = fa
           <div className="support-ticket__layout--3 admin-flex-row">
             <p className="support-ticket__text--12 admin-muted-text">Cập nhật lần gần nhất: {formatTicketDate(detail.updatedAt)}</p>
             <div className="support-ticket__layout--4 admin-flex-row">
-              <GhostButton onClick={closeDetail}>Đóng</GhostButton>
-              <PrimaryButton onClick={saveDetail} disabled={saving}>
+              <Button variant="ghost" onClick={closeDetail}>Đóng</Button>
+              <Button variant="primary" onClick={saveDetail} disabled={saving}>
                 {saving ? "Đang lưu..." : "Lưu"}
-              </PrimaryButton>
+              </Button>
             </div>
           </div>
         </Modal>
@@ -585,7 +567,7 @@ export default function SupportTicketManagement({ user, showToast, embedded = fa
           >
             <div>
               <label className="support-ticket__label--2 admin-muted-text">Tiêu đề</label>
-              <input
+              <Input variant="plain" eventChange
                 value={createForm.title}
                 onChange={(e) => setCreateForm((f) => ({ ...f, title: e.target.value }))}
                 placeholder="VD: Không vào được game Vườn Thủ Hộ"
@@ -595,7 +577,7 @@ export default function SupportTicketManagement({ user, showToast, embedded = fa
             </div>
             <div>
               <label className="support-ticket__label--2 admin-muted-text">Nội dung</label>
-              <textarea
+              <Input type="textarea" variant="plain" eventChange
                 value={createForm.content}
                 onChange={(e) => setCreateForm((f) => ({ ...f, content: e.target.value }))}
                 rows={4}
@@ -611,10 +593,10 @@ export default function SupportTicketManagement({ user, showToast, embedded = fa
             />
             {createError && <p className="support-ticket__text--13">{createError}</p>}
             <div className="support-ticket__layout--5 admin-flex-row">
-              <GhostButton type="button" onClick={closeCreate}>Hủy</GhostButton>
-              <PrimaryButton type="submit" disabled={creating}>
+              <Button variant="ghost" type="button" onClick={closeCreate}>Hủy</Button>
+              <Button variant="primary" type="submit" disabled={creating}>
                 {creating ? "Đang tạo..." : "Tạo ticket"}
-              </PrimaryButton>
+              </Button>
             </div>
           </form>
         </Modal>
@@ -704,14 +686,14 @@ function UserReportsSection({ showToast }) {
               {r.status === "resolved" ? (
                 <>
                   <span className="support-ticket__badge admin-bg-surface">Đã xử lý</span>
-                  <GhostButton onClick={() => setStatus(r, "open")} disabled={busyId === r.id}>Mở lại</GhostButton>
+                  <Button variant="ghost" onClick={() => setStatus(r, "open")} disabled={busyId === r.id}>Mở lại</Button>
                 </>
               ) : (
                 <>
                   <span className="support-ticket__badge--2 admin-bg-surface admin-accent-surface">Chưa xử lý</span>
-                  <PrimaryButton onClick={() => setStatus(r, "resolved")} disabled={busyId === r.id} className="support-ticket__primary-button--2">
+                  <Button variant="primary" onClick={() => setStatus(r, "resolved")} disabled={busyId === r.id} className="support-ticket__primary-button--2">
                     Đánh dấu đã xử lý
-                  </PrimaryButton>
+                  </Button>
                 </>
               )}
             </div>

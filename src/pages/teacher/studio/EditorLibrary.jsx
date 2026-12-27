@@ -8,7 +8,7 @@ import { thumbnailForGame } from "../../../lib/gameThumbnail.js";
 import { matchesQuery } from "../../../lib/searchText.js";
 import { ImageLibraryGrid } from "./ImagePicker.jsx";
 import StudioAiPanel from "./StudioAiPanel.jsx";
-import { ConfirmModal } from "../../../components/ui";
+import { ConfirmModal, Button, Input } from "../../../components/ui";
 import { useConfirm } from "../../../hooks/useConfirm.js";
 import { PAGE_BACKGROUNDS } from "../../../components/studio/pageBackgrounds.jsx";
 import { DECOR_EMOJIS, PAGE_TEMPLATES } from "./pageTemplates.js";
@@ -33,10 +33,10 @@ const TABS = [
 
 function AddTile({ icon: Icon, title, desc, onClick }) {
   return (
-    <button type="button" className="studio-add-tile" onClick={onClick}>
+    <Button type="button" className="studio-add-tile" onClick={onClick}>
       <Icon />
       <span>{title}{desc && <small>{desc}</small>}</span>
-    </button>
+    </Button>
   );
 }
 
@@ -77,11 +77,11 @@ export default function EditorLibrary({ ed, games, gamesLoading, gamesError, onA
         {TABS.map((t) => {
           const Icon = t.icon;
           return (
-            <button key={t.id} type="button" onClick={() => setTab(t.id)}
+            <Button key={t.id} type="button" onClick={() => setTab(t.id)}
               className={`studio-rail-btn ${tab === t.id ? "is-active" : ""}`}>
               <Icon />
               <span>{t.label}</span>
-            </button>
+            </Button>
           );
         })}
       </div>
@@ -90,13 +90,13 @@ export default function EditorLibrary({ ed, games, gamesLoading, gamesError, onA
       <div className="studio-editor-library__block studio-library-panel">
         {tab === "pages" && (
           <div>
-            <button type="button" className="studio-add-tile" onClick={ed.addPage}>
+            <Button type="button" className="studio-add-tile" onClick={ed.addPage}>
               <Plus />
               <span>Thêm trang mới</span>
-            </button>
+            </Button>
             <div className="studio-editor-library__block--2">
               {ed.pages.map((p, i) => (
-                <button key={p.id} type="button" onClick={() => ed.selectPage(p.id)}
+                <Button key={p.id} type="button" onClick={() => ed.selectPage(p.id)}
                   className="studio-editor-library__button"
                   style={{
                     borderColor: ed.currentPage?.id === p.id ? "#2F6FED" : "#E7D9BE",
@@ -106,7 +106,7 @@ export default function EditorLibrary({ ed, games, gamesLoading, gamesError, onA
                     {i + 1}. {p.title || `Trang ${i + 1}`}
                   </span>
                   <span className="studio-editor-library__text--2 admin-muted-text">{p.elements.length} phần tử</span>
-                </button>
+                </Button>
               ))}
             </div>
             <p className="studio-editor-library__text--3 admin-muted-text">
@@ -119,7 +119,7 @@ export default function EditorLibrary({ ed, games, gamesLoading, gamesError, onA
                 <span className="studio-field-label">Nền trang đang chọn</span>
                 <div className="studio-editor-library__layout--3 admin-flex-row">
                   {PAGE_BG_PRESETS.map((c) => (
-                    <button key={c} type="button" title={`Nền ${c}`}
+                    <Button key={c} type="button" title={`Nền ${c}`}
                       onClick={() => ed.setPageBackground(ed.currentPage.id, { type: "color", value: c })}
                       className="studio-editor-library__button--2"
                       style={{
@@ -128,26 +128,26 @@ export default function EditorLibrary({ ed, games, gamesLoading, gamesError, onA
                         boxShadow: ed.currentPage.background?.type === "color" && ed.currentPage.background?.value === c ? "0 0 0 2px #Bcd2fb" : undefined,
                       }} />
                   ))}
-                  <input type="color" title="Màu tuỳ chọn"
+                  <Input variant="plain" eventChange type="color" title="Màu tuỳ chọn"
                     value={ed.currentPage.background?.type === "color" ? ed.currentPage.background.value : "#FFFFFF"}
                     onChange={(e) => ed.setPageBackground(ed.currentPage.id, { type: "color", value: e.target.value })}
                     className="studio-editor-library__field admin-bg-surface" />
                 </div>
                 {onPickBackground && (
-                  <button type="button" onClick={onPickBackground}
+                  <Button type="button" onClick={onPickBackground}
                     className="studio-editor-library__button--3 admin-bg-surface">
                     <ImageIcon className="studio-editor-library__image-icon" /> Chọn ảnh làm nền
-                  </button>
+                  </Button>
                 )}
                 {ed.currentPage.background?.type === "image" && ed.currentPage.background?.value && (
                   <img src={ed.currentPage.background.value} alt="" className="studio-editor-library__image" />
                 )}
                 {ed.currentPage.background ? (
-                  <button type="button"
+                  <Button type="button"
                     onClick={() => ed.setPageBackground(ed.currentPage.id, null)}
                     className="studio-editor-library__button--4">
                     Xoá nền (về trắng mặc định)
-                  </button>
+                  </Button>
                 ) : null}
                 <p className="studio-editor-library__text--4 admin-muted-text">
                   Nền áp cho trang đang chọn. Bấm “Thêm trang”, trang mới sẽ dùng ngay nền này.
@@ -164,7 +164,7 @@ export default function EditorLibrary({ ed, games, gamesLoading, gamesError, onA
               {PAGE_BACKGROUNDS.map((b) => {
                 const active = currentBg === b.id;
                 return (
-                  <button key={b.id} type="button" onClick={() => ed.patchPage({ background: b.id })}
+                  <Button key={b.id} type="button" onClick={() => ed.patchPage({ background: b.id })}
                     className="studio-editor-library__button--5"
                     style={{
                       borderColor: active ? "#2F6FED" : "#E7D9BE",
@@ -175,7 +175,7 @@ export default function EditorLibrary({ ed, games, gamesLoading, gamesError, onA
                       style={b.preview} />
                     <span className="studio-editor-library__text--6">{b.label}</span>
                     <span className="studio-editor-library__text--7 admin-muted-text">{b.hint}</span>
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -187,7 +187,7 @@ export default function EditorLibrary({ ed, games, gamesLoading, gamesError, onA
             <span className="studio-field-label" style={{ marginTop: 12 }}>Mẫu trang dựng sẵn</span>
             <div className="studio-editor-library__block--3">
               {PAGE_TEMPLATES.map((tpl) => (
-                <button key={tpl.id} type="button" onClick={() => applyTemplate(tpl)}
+                <Button key={tpl.id} type="button" onClick={() => applyTemplate(tpl)}
                   className="studio-editor-library__button--6 admin-flex-row admin-bg-surface">
                   <span className="studio-editor-library__text--9"
                     style={PAGE_BACKGROUNDS.find((b) => b.id === tpl.background)?.preview} />
@@ -195,7 +195,7 @@ export default function EditorLibrary({ ed, games, gamesLoading, gamesError, onA
                     <span className="studio-editor-library__text--11">{tpl.name}</span>
                     <span className="studio-editor-library__text--12 admin-muted-text">{tpl.desc}</span>
                   </span>
-                </button>
+                </Button>
               ))}
             </div>
             <p className="studio-editor-library__text--8 admin-muted-text">
@@ -210,11 +210,11 @@ export default function EditorLibrary({ ed, games, gamesLoading, gamesError, onA
             <span className="studio-field-label">Bấm để thêm hình trang trí</span>
             <div className="studio-editor-library__grid--2">
               {DECOR_EMOJIS.map((d) => (
-                <button key={d.emoji} type="button" title={d.label}
+                <Button key={d.emoji} type="button" title={d.label}
                   onClick={() => ed.addElement("decor", { emoji: d.emoji })}
                   className="studio-editor-library__button--7 admin-bg-surface">
                   {d.emoji}
-                </button>
+                </Button>
               ))}
             </div>
             <p className="studio-editor-library__text--8 admin-muted-text">
@@ -263,7 +263,7 @@ export default function EditorLibrary({ ed, games, gamesLoading, gamesError, onA
           <div>
             <div className="studio-editor-library__block--5 admin-relative">
               <Search className="studio-editor-library__search admin-muted-text" />
-              <input value={gameQuery} onChange={(e) => setGameQuery(e.target.value)}
+              <Input variant="plain" eventChange value={gameQuery} onChange={(e) => setGameQuery(e.target.value)}
                 placeholder="Tìm game…" className="studio-field" style={{ paddingLeft: 32 }} />
             </div>
             <div className="studio-editor-library__block--6">
@@ -285,11 +285,11 @@ export default function EditorLibrary({ ed, games, gamesLoading, gamesError, onA
                       <p className="studio-editor-library__text--16">{g.name}</p>
                       <p className="studio-editor-library__text--17 admin-muted-text">{g.subject || "—"}</p>
                     </div>
-                    <button type="button" onClick={() => ed.addElement("game", { gameId: g._id })}
+                    <Button type="button" onClick={() => ed.addElement("game", { gameId: g._id })}
                       className="studio-editor-library__button--8 admin-white-text admin-pill"
                       style={{ background: "#1B998B" }}>
                       <Plus className="studio-editor-library__plus" /> Thêm
-                    </button>
+                    </Button>
                   </div>
                 );
               })}

@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Button, Input, ManagementHeader, ConfirmModal, Loader } from "../../components/ui";
 import { Copy, Plus, Save, Trash2 } from 'lucide-react'
 import { gameConfigStore } from '../../services/api.js'
-import {
-  ManagementHeader, PrimaryButton, GhostButton, ConfirmModal, Loader,
-} from '../../components/ui'
 import {
   KURODA_STORIES_KEY, DEFAULT_KURODA_STORIES,
   validateKurodaStories, blankKurodaStory,
@@ -130,7 +128,7 @@ export default function KurodaStoryManagement({ showToast }) {
         title="Cốt truyện Kuroda"
         subtitle="Sửa/thêm cốt truyện game Vụ Án Trang Viên Kuroda dạng JSON"
       >
-        <GhostButton onClick={addStory}><Plus className="kuroda-story__plus" /> Thêm cốt truyện</GhostButton>
+        <Button variant="ghost" onClick={addStory}><Plus className="kuroda-story__plus" /> Thêm cốt truyện</Button>
       </ManagementHeader>
 
       <div className="kuroda-story__text admin-muted-text note-card">
@@ -145,20 +143,20 @@ export default function KurodaStoryManagement({ showToast }) {
 
       <div className="kuroda-story__layout--2 admin-flex-row">
         {stories.map((s, i) => (
-          <button
+          <Button
             key={`${s.id}-${i}`}
             type="button"
             onClick={() => { setIdx(i); setJsonDraft(null); setJsonErr('') }}
             className={`kuroda-story__button admin-pill ${i === idx ? "kuroda-story__button--2 admin-ink-surface admin-bg-surface admin-accent-surface" : "kuroda-story__button--3 admin-muted-text admin-bg-surface"}`}
           >
             📖 {s.title || s.id}
-          </button>
+          </Button>
         ))}
-        <GhostButton onClick={duplicateStory}><Copy className="kuroda-story__copy" /> Nhân bản</GhostButton>
+        <Button variant="ghost" onClick={duplicateStory}><Copy className="kuroda-story__copy" /> Nhân bản</Button>
         {stories.length > 1 && (
-          <GhostButton onClick={() => setAskDelete(true)}>
+          <Button variant="ghost" onClick={() => setAskDelete(true)}>
             <Trash2 className="kuroda-story__trash2" /> Xoá cốt truyện này
-          </GhostButton>
+          </Button>
         )}
       </div>
 
@@ -166,7 +164,7 @@ export default function KurodaStoryManagement({ showToast }) {
         <div className="kuroda-story__grid">
           <label className="kuroda-story__label">
             <span className="kuroda-story__text--2 admin-muted-text">Tiêu đề cốt truyện</span>
-            <input
+            <Input variant="plain" eventChange
               value={story.title || ''}
               onChange={(e) => { patchStory({ ...story, title: e.target.value }); setJsonDraft(null) }}
               className="kuroda-story__field admin-bg-surface"
@@ -174,7 +172,7 @@ export default function KurodaStoryManagement({ showToast }) {
           </label>
           <label className="kuroda-story__label">
             <span className="kuroda-story__text--2 admin-muted-text">ID (không dấu, không trùng)</span>
-            <input
+            <Input variant="plain" eventChange
               value={story.id || ''}
               onChange={(e) => { patchStory({ ...story, id: e.target.value.trim() }); setJsonDraft(null) }}
               className="kuroda-story__field--2 admin-bg-surface"
@@ -187,7 +185,7 @@ export default function KurodaStoryManagement({ showToast }) {
         <span className="kuroda-story__text--2 admin-muted-text">
           JSON cốt truyện đang chọn (nghi phạm, hung khí, phòng, manh mối, dẫn truyện, độ khó…)
         </span>
-        <textarea
+        <Input type="textarea" variant="plain" eventChange
           value={jsonView}
           onChange={(e) => setJsonDraft(e.target.value)}
           spellCheck={false}
@@ -202,12 +200,12 @@ export default function KurodaStoryManagement({ showToast }) {
       </div>
 
       <div className="kuroda-story__layout--2 admin-flex-row">
-        <GhostButton onClick={applyJson} disabled={jsonDraft === null}>
+        <Button variant="ghost" onClick={applyJson} disabled={jsonDraft === null}>
           Cập nhật từ JSON
-        </GhostButton>
-        <PrimaryButton onClick={save} disabled={saving || !dirty || errors.length > 0}>
+        </Button>
+        <Button variant="primary" onClick={save} disabled={saving || !dirty || errors.length > 0}>
           <Save className="kuroda-story__save" /> {saving ? 'Đang lưu...' : 'Lưu cốt truyện'}
-        </PrimaryButton>
+        </Button>
         {dirty && <span className="kuroda-story__text--5">Có thay đổi chưa lưu</span>}
       </div>
 

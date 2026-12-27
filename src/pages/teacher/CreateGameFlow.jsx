@@ -1,11 +1,11 @@
 import { Fragment, useMemo, useEffect, useState, useCallback, useRef } from 'react'
+import { Button, Input, Select, Loader, Modal } from "../../components/ui";
 import { AlertTriangle, ArrowDown, ArrowUp, Check, ClipboardList, GraduationCap, Settings, SquarePen, Star, Timer, X } from 'lucide-react'
 import { gameService, questionService, uid } from '../../services/api.js'
 import { THEMES } from '../../lib/setupConstants.js'
 import { useTemplates, useSubjects, useSubjectOptions, useCategories, useTemplateHtml } from '../../lib/hooks.js'
 import { emptyQuestion } from '../../lib/utils.js'
 import { rangeAll } from '../../lib/rangePagination.js'
-import { PrimaryButton, GhostButton, IconButton, Loader, Modal } from '../../components/ui'
 import Field, { TemplateThumb } from '../../components/fields.jsx'
 import QuestionImportModal from './QuestionImportModal.jsx'
 import AiQuestionPanel from '../../components/AiQuestionPanel.jsx'
@@ -162,7 +162,7 @@ export default function CreateGameFlow({ gameId, onDone, onCancel, showToast }) 
     <div className="create-game-flow__block">
       <div className="create-game-flow__layout admin-flex-row">
         <h1 className="create-game-flow__title">{gameId ? "Chỉnh sửa trò chơi" : "Tạo trò chơi mới"}</h1>
-        <button onClick={onCancel} className="create-game-flow__button admin-muted-text">Hủy</button>
+        <Button onClick={onCancel} className="create-game-flow__button admin-muted-text">Hủy</Button>
       </div>
 
       <Stepper steps={steps} activeIdx={stepIdx} onJump={(i) => i < stepIdx && setStepIdx(i)} />
@@ -190,15 +190,15 @@ export default function CreateGameFlow({ gameId, onDone, onCancel, showToast }) 
       </div>
 
       <div className="create-game-flow__layout admin-flex-row">
-        <GhostButton onClick={() => setStepIdx(i => Math.max(0, i - 1))} disabled={stepIdx === 0}>← Quay lại</GhostButton>
+        <Button variant="ghost" onClick={() => setStepIdx(i => Math.max(0, i - 1))} disabled={stepIdx === 0}>← Quay lại</Button>
         <div className="create-game-flow__layout--2 admin-flex-row">
           {step.id === "preview" ? (
             <>
-              <GhostButton onClick={() => persist("draft")} disabled={savingStatus !== null}>{savingStatus === "draft" ? "Đang lưu..." : "Lưu bản nháp"}</GhostButton>
-              <PrimaryButton onClick={() => persist("published")} disabled={savingStatus !== null}>{savingStatus === "published" ? "Đang xuất bản..." : "Xuất bản"}</PrimaryButton>
+              <Button variant="ghost" onClick={() => persist("draft")} disabled={savingStatus !== null}>{savingStatus === "draft" ? "Đang lưu..." : "Lưu bản nháp"}</Button>
+              <Button variant="primary" onClick={() => persist("published")} disabled={savingStatus !== null}>{savingStatus === "published" ? "Đang xuất bản..." : "Xuất bản"}</Button>
             </>
           ) : (
-            <PrimaryButton onClick={() => setStepIdx(i => Math.min(steps.length - 1, i + 1))} disabled={!canNext}>Tiếp tục →</PrimaryButton>
+            <Button variant="primary" onClick={() => setStepIdx(i => Math.min(steps.length - 1, i + 1))} disabled={!canNext}>Tiếp tục →</Button>
           )}
         </div>
       </div>
@@ -211,10 +211,10 @@ function Stepper({ steps, activeIdx, onJump }) {
     <div className="create-game-flow__layout--3 admin-flex-row">
       {steps.map((s, i) => (
         <Fragment key={s.id}>
-          <button onClick={() => onJump(i)}
+          <Button onClick={() => onJump(i)}
             className={`create-game-flow__button--2 admin-flex-row admin-pill ${i === activeIdx ? "create-game-flow__button--3 admin-ink-surface admin-bg-surface admin-accent-surface" : i < activeIdx ? "create-game-flow__button--4 admin-bg-surface admin-accent-surface" : "create-game-flow__button--5 admin-muted-text admin-bg-surface admin-accent-surface"}`}>
             <span className="create-game-flow__text">{i + 1}</span>{s.label}
-          </button>
+          </Button>
           {i < steps.length - 1 && <div className="create-game-flow__block--3 dash-rule"></div>}
         </Fragment>
       ))}
@@ -270,15 +270,15 @@ function StepTemplate({ form, setForm, templates, categories }) {
         <p className="create-game-flow__text--3 admin-muted-text">Game có sẵn mới — mở chơi ngay</p>
         <div className="create-game-flow__grid">
           {READY_GAMES.map(g => (
-            <button key={g.name} type="button" onClick={() => navigate(g.route)}
+            <Button key={g.name} type="button" onClick={() => navigate(g.route)}
               className="create-game-flow__button--6 admin-bg-surface admin-accent-surface">
               <span className="create-game-flow__text--4">{g.name}</span>
               <span className="create-game-flow__text--5 admin-muted-text">{g.desc} →</span>
-            </button>
+            </Button>
           ))}
         </div>
       </div>
-      <input
+      <Input variant="plain" eventChange
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Tìm mẫu trò chơi theo tên…"
@@ -290,10 +290,10 @@ function StepTemplate({ form, setForm, templates, categories }) {
         <>
       <div className="create-game-flow__layout--4 admin-flex-row">
         {orderedCategories.map(c => (
-          <button key={c.id} onClick={() => setFilter(c.id)}
+          <Button key={c.id} onClick={() => setFilter(c.id)}
             className={`create-game-flow__button--7 admin-pill ${filter === c.id ? "create-game-flow__button--8 admin-ink-surface admin-bg-surface admin-accent-surface" : "create-game-flow__button--9 admin-muted-text"}`}>
             {categoryLabel(c)}
-          </button>
+          </Button>
         ))}
       </div>
       {list.length === 0 && (
@@ -309,7 +309,7 @@ function StepTemplate({ form, setForm, templates, categories }) {
           const locked = t.status !== "published" && !isCurrent;
           const statusLabel = t.status === "inactive" ? "Đã tắt" : t.status === "draft" ? "Bản nháp" : null;
           return (
-          <button key={t._id} disabled={locked} onClick={() => { if (!locked) setForm(f => ({ ...f, templateId: t._id })); }}
+          <Button key={t._id} disabled={locked} onClick={() => { if (!locked) setForm(f => ({ ...f, templateId: t._id })); }}
             className={`create-game-flow__button--10 admin-outline-button admin-flex-row ${isCurrent ? "create-game-flow__button--11 admin-border-ticket admin-bg-surface admin-accent-surface" : "create-game-flow__button--12"}
               ${locked ? "create-game-flow__button--13" : ""}`}>
             <TemplateThumb thumbnail={t.thumbnail} name={t.name} ring={t.ring} size={48} />
@@ -333,7 +333,7 @@ function StepTemplate({ form, setForm, templates, categories }) {
                 <p className="create-game-flow__text--12">Mẫu hiện tại (đã tắt/chưa xuất bản) — giữ nguyên cho game này</p>
               )}
             </div>
-          </button>
+          </Button>
           );
         })}
       </div>
@@ -362,7 +362,7 @@ function StepInfo({ form, setForm, subjectOptions, templates, configKey, onConfi
       {templates.length > 0 && (
         <div className="create-game-flow__block--6">
           <Field label="Mẫu trò chơi" hint="Đổi mẫu sẽ thay đổi cách chơi của trò chơi này">
-            <select
+            <Select variant="plain" eventChange
               className={inputCls}
               value={form.templateId || ""}
               onChange={e => setForm(f => ({ ...f, templateId: e.target.value || null }))}
@@ -373,7 +373,7 @@ function StepInfo({ form, setForm, subjectOptions, templates, configKey, onConfi
                   {t.name} ({t.type === "play-to-win" ? "chơi để thắng" : "học qua chơi"})
                 </option>
               ))}
-            </select>
+            </Select>
           </Field>
           {currentTpl?.htmlUrl && (
             <p className="create-game-flow__text--13"><Check className="create-game-flow__check" /> Mẫu này có giao diện chơi riêng (v{currentTpl.version || 1})</p>
@@ -386,10 +386,10 @@ function StepInfo({ form, setForm, subjectOptions, templates, configKey, onConfi
               label="Nguồn nội dung game"
               hint="Quiz dùng bộ câu hỏi trong DB. Game tự chơi (custom) nhận JSON cấu hình và tự sinh câu hỏi — không cần nhập câu hỏi."
             >
-              <select className={inputCls} value={gameMode} onChange={e => onForm?.("gameMode", e.target.value)}>
+              <Select variant="plain" eventChange className={inputCls} value={gameMode} onChange={e => onForm?.("gameMode", e.target.value)}>
                 <option value="quiz">Quiz — dùng câu hỏi trong DB</option>
                 <option value="custom">Game tự chơi — nhận JSON cấu hình</option>
-              </select>
+              </Select>
             </Field>
             {isCustomGame && (
               <p className="create-game-flow__text--15">
@@ -407,10 +407,10 @@ function StepInfo({ form, setForm, subjectOptions, templates, configKey, onConfi
             label="Loại cấu hình game"
             hint="Chỉ game có HTML riêng mới cần cấu hình. Mỗi loại có một chuỗi JSON riêng (luật chơi, danh sách emoji/từ vựng…) lưu riêng cho game này — game khác không bị ảnh hưởng."
           >
-            <select className={inputCls} value={configKey || ""} onChange={e => onConfigKey(e.target.value || null)}>
+            <Select variant="plain" eventChange className={inputCls} value={configKey || ""} onChange={e => onConfigKey(e.target.value || null)}>
               <option value="">— Không dùng cấu hình riêng —</option>
               {defs.map(d => <option key={d.key} value={d.key}>{d.icon} {d.name}</option>)}
-            </select>
+            </Select>
           </Field>
 
           {!configDef && (
@@ -441,12 +441,12 @@ function StepInfo({ form, setForm, subjectOptions, templates, configKey, onConfi
               ))}
               <div className="create-game-flow__layout--7 admin-flex-row">
                 {gameId ? (
-                  <button
+                  <Button
                     onClick={() => navigate("/dashboard/game-config")}
                     className="create-game-flow__button--14 admin-ink-surface admin-bg-surface admin-accent-surface"
                   >
                     Mở trang cấu hình để chỉnh chi tiết →
-                  </button>
+                  </Button>
                 ) : (
                   <span className="create-game-flow__text--22 admin-muted-text">Lưu game xong rồi bạn có thể chỉnh chi tiết ở trang “Cấu hình game”.</span>
                 )}
@@ -458,10 +458,10 @@ function StepInfo({ form, setForm, subjectOptions, templates, configKey, onConfi
 
       <div className="create-game-flow__grid--3">
         <Field label="Tên trò chơi">
-          <input className={inputCls} value={form.name} maxLength={80} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Ví dụ: Ôn tập Toán lớp 3" />
+          <Input variant="plain" eventChange className={inputCls} value={form.name} maxLength={80} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Ví dụ: Ôn tập Toán lớp 3" />
         </Field>
         <Field label="Môn học">
-          <select
+          <Select variant="plain" eventChange
             className={inputCls}
             value={form.subjectId || subjectOptions.find(s => s.name === form.subject)?.id || (subjectOptions[0]?.id || "")}
             onChange={e => {
@@ -470,26 +470,26 @@ function StepInfo({ form, setForm, subjectOptions, templates, configKey, onConfi
             }}
           >
             {subjectOptions.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-          </select>
+          </Select>
         </Field>
         <Field label="Chủ đề" hint="Chủ đề cụ thể của bài ôn tập">
-          <input className={inputCls} value={form.topic} onChange={e => setForm(f => ({ ...f, topic: e.target.value }))} placeholder="Ví dụ: Phép cộng và phép trừ" />
+          <Input variant="plain" eventChange className={inputCls} value={form.topic} onChange={e => setForm(f => ({ ...f, topic: e.target.value }))} placeholder="Ví dụ: Phép cộng và phép trừ" />
         </Field>
         <Field label="Ngôn ngữ">
-          <select className={inputCls} value={form.language || "vi"} onChange={e => setForm(f => ({ ...f, language: e.target.value }))}>
+          <Select variant="plain" eventChange className={inputCls} value={form.language || "vi"} onChange={e => setForm(f => ({ ...f, language: e.target.value }))}>
             <option value="vi">Tiếng Việt</option>
             <option value="en">Tiếng Anh</option>
-          </select>
+          </Select>
         </Field>
         <Field label="Trạng thái">
-          <select className={inputCls} value={form.status || "draft"} onChange={e => setForm(f => ({ ...f, status: e.target.value }))}>
+          <Select variant="plain" eventChange className={inputCls} value={form.status || "draft"} onChange={e => setForm(f => ({ ...f, status: e.target.value }))}>
             <option value="draft">Nháp</option>
             <option value="published">Xuất bản</option>
-          </select>
+          </Select>
         </Field>
       </div>
       <Field label="Mô tả">
-        <textarea className={inputCls + " create-game-flow__textarea"} value={form.description} maxLength={200} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Mô tả ngắn gọn nội dung trò chơi..." />
+        <Input type="textarea" variant="plain" eventChange className={inputCls + " create-game-flow__textarea"} value={form.description} maxLength={200} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Mô tả ngắn gọn nội dung trò chơi..." />
       </Field>
     </div>
   );
@@ -558,40 +558,40 @@ function StepQuestions({ questions, setQuestions, form, showToast }) {
         }}
       />
       <div className="create-game-flow__layout--9 admin-flex-row">
-        <GhostButton onClick={addQuestion} className="create-game-flow__ghost-button admin-flex-grow">+ Thêm câu hỏi</GhostButton>
-        <PrimaryButton onClick={() => setShowPicker(true)} className="create-game-flow__primary-button admin-flex-grow">Chọn từ câu hỏi có sẵn</PrimaryButton>
-        <PrimaryButton onClick={() => setShowImportModal(true)} className="create-game-flow__primary-button admin-flex-grow">Import câu hỏi</PrimaryButton>
+        <Button variant="ghost" onClick={addQuestion} className="create-game-flow__ghost-button admin-flex-grow">+ Thêm câu hỏi</Button>
+        <Button variant="primary" onClick={() => setShowPicker(true)} className="create-game-flow__primary-button admin-flex-grow">Chọn từ câu hỏi có sẵn</Button>
+        <Button variant="primary" onClick={() => setShowImportModal(true)} className="create-game-flow__primary-button admin-flex-grow">Import câu hỏi</Button>
       </div>
       <div className="create-game-flow__block--8">
         {questions.map((q, idx) => {
           const isInputMode = q.inputMode === "input";
           return (
           <div key={q.id} className="create-game-flow__panel--2">
-            <button onClick={() => setOpenIdx(openIdx === idx ? -1 : idx)} className="create-game-flow__button--15 admin-flex-row admin-bg-surface admin-accent-surface">
+            <Button onClick={() => setOpenIdx(openIdx === idx ? -1 : idx)} className="create-game-flow__button--15 admin-flex-row admin-bg-surface admin-accent-surface">
               <span className="create-game-flow__text--24 admin-flex-row admin-min-width-zero">
                 <span className="create-game-flow__badge--2 admin-ink-surface admin-flex-row admin-bg-surface admin-accent-surface admin-pill">{idx + 1}</span>
                 <span className="create-game-flow__text--25">{q.content || "Câu hỏi mới — nhấn để chỉnh sửa"}</span>
                 {isInputMode && <span className="create-game-flow__badge--3 admin-bg-surface admin-accent-surface">INPUT</span>}
               </span>
               <span className="create-game-flow__text--26 admin-muted-text">{openIdx === idx ? "▲" : "▼"}</span>
-            </button>
+            </Button>
             {openIdx === idx && (
               <div className="create-game-flow__panel--3">
                 <div className="create-game-flow__layout--10 admin-flex-row">
                   <span className="create-game-flow__text--27">Loại câu hỏi:</span>
                   <div className="create-game-flow__layout--11 admin-flex-row">
-                    <button onClick={() => update(idx, { inputMode: "choice", correctAnswer: null })}
+                    <Button onClick={() => update(idx, { inputMode: "choice", correctAnswer: null })}
                       className={`create-game-flow__button--16 ${!isInputMode ? "create-game-flow__button--8 admin-ink-surface admin-bg-surface admin-accent-surface" : "create-game-flow__button--17 admin-muted-text"}`}>
                       <ClipboardList className="create-game-flow__clipboard-list" /> Trắc nghiệm
-                    </button>
-                    <button onClick={() => update(idx, { inputMode: "input", correctAnswer: "", options: [] })}
+                    </Button>
+                    <Button onClick={() => update(idx, { inputMode: "input", correctAnswer: "", options: [] })}
                       className={`create-game-flow__button--16 ${isInputMode ? "create-game-flow__button--18 admin-white-text admin-bg-surface admin-accent-surface" : "create-game-flow__button--17 admin-muted-text"}`}>
                       <SquarePen className="create-game-flow__square-pen" /> Nhập đáp án
-                    </button>
+                    </Button>
                   </div>
                 </div>
                 <Field label="Nội dung câu hỏi">
-                  <textarea className={inputCls} value={q.content} onChange={e => update(idx, { content: e.target.value })} placeholder="Nhập câu hỏi..." />
+                  <Input type="textarea" variant="plain" eventChange className={inputCls} value={q.content} onChange={e => update(idx, { content: e.target.value })} placeholder="Nhập câu hỏi..." />
                 </Field>
 
                 {!isInputMode ? (
@@ -600,37 +600,37 @@ function StepQuestions({ questions, setQuestions, form, showToast }) {
                     <div className="create-game-flow__block--9">
                       {q.options.map(o => (
                         <div key={o.id} className="create-game-flow__layout--12 admin-flex-row">
-                          <button onClick={() => update(idx, { correctAnswer: o.id })}
+                          <Button onClick={() => update(idx, { correctAnswer: o.id })}
                             className={`create-game-flow__button--19 admin-outline-button admin-flex-row admin-pill ${q.correctAnswer === o.id ? "create-game-flow__button--20 admin-white-text admin-bg-surface admin-accent-surface" : "create-game-flow__button--21"}`}>
                             {q.correctAnswer === o.id && <Check className="create-game-flow__check" />}
-                          </button>
-                          <input className={inputCls} value={o.content} onChange={e => updateOption(idx, o.id, e.target.value)} placeholder="Nội dung đáp án" />
-                          {q.options.length > 2 && <button onClick={() => removeOption(idx, o.id)} title="Xóa đáp án" className="create-game-flow__button--22 admin-muted-text"><X className="create-game-flow__x--2" /></button>}
+                          </Button>
+                          <Input variant="plain" eventChange className={inputCls} value={o.content} onChange={e => updateOption(idx, o.id, e.target.value)} placeholder="Nội dung đáp án" />
+                          {q.options.length > 2 && <Button onClick={() => removeOption(idx, o.id)} title="Xóa đáp án" className="create-game-flow__button--22 admin-muted-text"><X className="create-game-flow__x--2" /></Button>}
                         </div>
                       ))}
                     </div>
-                    {q.options.length < 4 && <button onClick={() => addOption(idx)} className="create-game-flow__button--23">+ Thêm đáp án</button>}
+                    {q.options.length < 4 && <Button onClick={() => addOption(idx)} className="create-game-flow__button--23">+ Thêm đáp án</Button>}
                   </div>
                 ) : (
                   <Field label="Đáp án đúng (học sinh sẽ nhập nội dung này)">
-                    <input className={inputCls} value={q.correctAnswer || ""} onChange={e => update(idx, { correctAnswer: e.target.value })} placeholder="Ví dụ: 90, 3/4, x=5..." />
+                    <Input variant="plain" eventChange className={inputCls} value={q.correctAnswer || ""} onChange={e => update(idx, { correctAnswer: e.target.value })} placeholder="Ví dụ: 90, 3/4, x=5..." />
                   </Field>
                 )}
 
                 <div className="create-game-flow__grid--4">
                   <Field label="Thời gian trả lời (giây)">
-                    <input type="number" min={5} max={120} className={inputCls} value={q.timeLimit} onChange={e => update(idx, { timeLimit: Number(e.target.value) || 5 })} />
+                    <Input variant="plain" eventChange type="number" min={5} max={120} className={inputCls} value={q.timeLimit} onChange={e => update(idx, { timeLimit: Number(e.target.value) || 5 })} />
                   </Field>
                   <Field label="Điểm số">
-                    <input type="number" min={10} step={10} className={inputCls} value={q.points} onChange={e => update(idx, { points: Number(e.target.value) || 10 })} />
+                    <Input variant="plain" eventChange type="number" min={10} step={10} className={inputCls} value={q.points} onChange={e => update(idx, { points: Number(e.target.value) || 10 })} />
                   </Field>
                 </div>
                 <div className="create-game-flow__layout--13 admin-flex-row">
                   <div className="create-game-flow__layout--11 admin-flex-row">
-                    <IconButton title="Di chuyển lên" onClick={() => move(idx, -1)}><ArrowUp /></IconButton>
-                    <IconButton title="Di chuyển xuống" onClick={() => move(idx, 1)}><ArrowDown /></IconButton>
+                    <Button variant="icon" title="Di chuyển lên" onClick={() => move(idx, -1)}><ArrowUp /></Button>
+                    <Button variant="icon" title="Di chuyển xuống" onClick={() => move(idx, 1)}><ArrowDown /></Button>
                   </div>
-                  {questions.length > 1 && <button onClick={() => removeQuestion(idx)} className="create-game-flow__button--24">Xóa câu hỏi</button>}
+                  {questions.length > 1 && <Button onClick={() => removeQuestion(idx)} className="create-game-flow__button--24">Xóa câu hỏi</Button>}
                 </div>
               </div>
             )}
@@ -747,14 +747,14 @@ function QuestionPickerModal({ onClose, onPick }) {
         <h2 className="create-game-flow__section-title--4">Chọn câu hỏi có sẵn</h2>
 
         <div className="create-game-flow__layout--14 admin-flex-row">
-          <input
+          <Input variant="plain" eventChange
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Tìm nội dung câu hỏi..."
             className="create-game-flow__field--3 admin-flex-grow admin-bg-surface"
           />
-          <select
+          <Select variant="plain" eventChange
             value={filterGame}
             onChange={(e) => setFilterGame(e.target.value)}
             className="create-game-flow__select admin-bg-surface"
@@ -763,12 +763,12 @@ function QuestionPickerModal({ onClose, onPick }) {
             {games?.map(g => (
               <option key={g._id} value={g._id}>{g.name}</option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <div className="create-game-flow__layout--15 admin-muted-text admin-flex-row">
           <label className="create-game-flow__label admin-flex-row">
-            <input
+            <Input variant="plain" eventChange
               type="checkbox"
               checked={filtered.length > 0 && selected.size === filtered.length}
               onChange={toggleAll}
@@ -792,7 +792,7 @@ function QuestionPickerModal({ onClose, onPick }) {
                 key={q.id}
                 className={`create-game-flow__label--2 admin-flex-row ${selected.has(q.id) ? "create-game-flow__label--3 admin-bg-surface admin-accent-surface" : "create-game-flow__label--4"}`}
               >
-                <input
+                <Input variant="plain" eventChange
                   type="checkbox"
                   checked={selected.has(q.id)}
                   onChange={() => toggle(q.id)}
@@ -815,10 +815,10 @@ function QuestionPickerModal({ onClose, onPick }) {
         )}
 
         <div className="create-game-flow__layout--17 admin-flex-row">
-          <GhostButton onClick={onClose}>Hủy</GhostButton>
-          <PrimaryButton onClick={handleConfirm} disabled={selected.size === 0}>
+          <Button variant="ghost" onClick={onClose}>Hủy</Button>
+          <Button variant="primary" onClick={handleConfirm} disabled={selected.size === 0}>
             Thêm {selected.size > 0 ? `(${selected.size})` : ""} câu hỏi
-          </PrimaryButton>
+          </Button>
         </div>
       </div>
     </Modal>
@@ -832,11 +832,11 @@ function StepCustomize({ form, setForm }) {
       <p className="create-game-flow__text--33 admin-muted-text">Chọn tông màu vé sẽ hiển thị cho học sinh khi chơi.</p>
       <div className="create-game-flow__grid--5">
         {THEMES.map(t => (
-          <button key={t.id} onClick={() => setForm(f => ({ ...f, theme: t.id }))}
+          <Button key={t.id} onClick={() => setForm(f => ({ ...f, theme: t.id }))}
             className={`create-game-flow__button--25 admin-outline-button admin-flex-row ${form.theme === t.id ? "create-game-flow__button--26" : "create-game-flow__button--12"}`}>
             <div className="create-game-flow__panel--4 admin-pill stamp-token" style={{ "--ring": t.color, background: t.color + "22" }}></div>
             <span className="create-game-flow__text--34">{t.label}</span>
-          </button>
+          </Button>
         ))}
       </div>
     </div>

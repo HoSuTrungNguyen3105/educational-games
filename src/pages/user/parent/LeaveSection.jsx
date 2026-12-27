@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Send } from "lucide-react";
 import { parentApi } from "../../../services/parentApi.js";
-import { EmptyState } from "../../../components/ui";
+import { EmptyState, Button, Input } from "../../../components/ui";
 import { btnPrimary, cardCls, inputCls } from "./parentStyles.js";
 import SectionState from "./SectionState.jsx";
 import { useChildData } from "./useChildData.js";
@@ -43,27 +43,27 @@ export default function LeaveSection({ child, showToast }) {
         <div className="leave-section__grid">
           <div>
             <label className="leave-section__label">Từ ngày</label>
-            <input type="date" required value={form.dateFrom}
+            <Input variant="plain" eventChange type="date" required value={form.dateFrom}
               onChange={(e) => setForm({ ...form, dateFrom: e.target.value, dateTo: form.dateTo < e.target.value ? e.target.value : form.dateTo })}
               className={inputCls} />
           </div>
           <div>
             <label className="leave-section__label">Đến ngày</label>
-            <input type="date" required value={form.dateTo} min={form.dateFrom}
+            <Input variant="plain" eventChange type="date" required value={form.dateTo} min={form.dateFrom}
               onChange={(e) => setForm({ ...form, dateTo: e.target.value })} className={inputCls} />
           </div>
         </div>
         <div>
           <label className="leave-section__label">Lý do</label>
-          <textarea required rows={3} maxLength={500} value={form.reason}
+          <Input type="textarea" variant="plain" eventChange required rows={3} maxLength={500} value={form.reason}
             onChange={(e) => setForm({ ...form, reason: e.target.value })}
             placeholder="Ví dụ: Con bị sốt, gia đình xin cho con nghỉ 1 ngày..."
             className={`${inputCls} leave-section__textarea`} />
         </div>
         {formError && <p className="leave-section__badge admin-border-danger admin-bg-surface admin-accent-surface">{formError}</p>}
-        <button type="submit" disabled={busy} className={btnPrimary}>
+        <Button type="submit" disabled={busy} className={btnPrimary}>
           <Send className="leave-section__send" /> {busy ? "Đang gửi..." : "Gửi đơn xin nghỉ"}
-        </button>
+        </Button>
       </form>
       <SectionState loading={loading} error={error} onRetry={reload}>
         <div className={`${cardCls} leave-section__block--2`}>

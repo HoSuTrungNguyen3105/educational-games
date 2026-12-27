@@ -5,6 +5,7 @@ import { markAiFailed, markAiReady, useAiAvailability } from "../../../hooks/use
 import { AiNotReadyNotice } from "../../../components/ai/AiNotReadyNotice.jsx";
 import { aiErrorText } from "../../../components/ai/aiErrorText.js";
 
+import { Button, Input, Select } from "../../../components/ui";
 // StudioAiPanel — tab AI trong editor AI Studio (đợt nâng cấp, mục (a)
 // của phân tích khoảng thiếu; đặc tả §6/§8). Gắn vào endpoint AI THẬT
 // POST /api/ai/quizzes/generate qua services/aiApi dùng chung — cùng
@@ -165,27 +166,27 @@ export default function StudioAiPanel({ ed, showToast }) {
       </p>
 
       <span className="studio-field-label">Môn học</span>
-      <input className="studio-field" value={subject}
+      <Input variant="plain" eventChange className="studio-field" value={subject}
         onChange={(e) => setSubject(e.target.value)} placeholder={ed.doc.subject || "VD: Toán"} />
       <span className="studio-field-label">Chủ đề</span>
-      <input className="studio-field" value={topic}
+      <Input variant="plain" eventChange className="studio-field" value={topic}
         onChange={(e) => setTopic(e.target.value)} placeholder="VD: Bảng nhân 4" />
       <div className="studio-studio-ai-panel__grid">
         <label className="studio-studio-ai-panel__label admin-min-width-zero">
           <span className="studio-field-label" style={{ margin: "0 0 3px" }}>Lớp</span>
-          <select className="studio-field" value={grade} onChange={(e) => setGrade(Number(e.target.value))}>
+          <Select variant="plain" eventChange className="studio-field" value={grade} onChange={(e) => setGrade(Number(e.target.value))}>
             {[1, 2, 3, 4, 5].map((g) => <option key={g} value={g}>{g}</option>)}
-          </select>
+          </Select>
         </label>
         <label className="studio-studio-ai-panel__label admin-min-width-zero">
           <span className="studio-field-label" style={{ margin: "0 0 3px" }}>Độ khó</span>
-          <select className="studio-field" value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
+          <Select variant="plain" eventChange className="studio-field" value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
             {DIFFICULTIES.map((d) => <option key={d.id} value={d.id}>{d.label}</option>)}
-          </select>
+          </Select>
         </label>
         <label className="studio-studio-ai-panel__label admin-min-width-zero">
           <span className="studio-field-label" style={{ margin: "0 0 3px" }}>Số câu</span>
-          <input type="number" min={1} max={20} className="studio-field" value={count}
+          <Input variant="plain" eventChange type="number" min={1} max={20} className="studio-field" value={count}
             onChange={(e) => setCount(Math.max(1, Math.min(20, Number(e.target.value) || 1)))} />
         </label>
       </div>
@@ -198,16 +199,16 @@ export default function StudioAiPanel({ ed, showToast }) {
 
       <div className="studio-studio-ai-panel__block">
         {busy ? (
-          <button type="button" onClick={() => abortRef.current?.abort()}
+          <Button type="button" onClick={() => abortRef.current?.abort()}
             className="studio-studio-ai-panel__button admin-bg-surface">
             <X className="studio-studio-ai-panel__x" /> Huỷ đang sinh…
-          </button>
+          </Button>
         ) : (
-          <button type="button" onClick={run} disabled={ai.showNotice || !!job}
+          <Button type="button" onClick={run} disabled={ai.showNotice || !!job}
             className="studio-studio-ai-panel__button--2 admin-white-text"
             style={{ background: "#8B5CF6" }}>
             <Sparkles className="studio-studio-ai-panel__sparkles" /> Sinh câu hỏi
-          </button>
+          </Button>
         )}
       </div>
       {busy && <p className="studio-studio-ai-panel__text--2 admin-muted-text">Đang chờ AI (có thể mất 10–60 giây tuỳ model).</p>}
@@ -230,13 +231,13 @@ export default function StudioAiPanel({ ed, showToast }) {
               AI sinh {total} câu
               {result.skipped > 0 && <span className="studio-studio-ai-panel__text--6"> · {result.skipped} câu lỗi đã bỏ</span>}
             </p>
-            <button type="button" className="studio-studio-ai-panel__button--3"
+            <Button type="button" className="studio-studio-ai-panel__button--3"
               onClick={() => {
                 if (chosen.length === total) setPicked({});
                 else { const all = {}; for (const q of result.questions) all[q.id] = true; setPicked(all); }
               }}>
               {chosen.length === total ? "Bỏ chọn hết" : "Chọn tất cả"}
-            </button>
+            </Button>
           </div>
 
           {result.needsManualAnswer > 0 && (
@@ -254,7 +255,7 @@ export default function StudioAiPanel({ ed, showToast }) {
                   borderColor: picked[q.id] ? "#8B5CF6" : "#E7D9BE",
                   background: picked[q.id] ? "#F6F2FF" : "#fff",
                 }}>
-                <input type="checkbox" className="studio-studio-ai-panel__field"
+                <Input variant="plain" eventChange type="checkbox" className="studio-studio-ai-panel__field"
                   checked={!!picked[q.id]}
                   onChange={(e) => setPicked((s) => ({ ...s, [q.id]: e.target.checked }))} />
                 <span className="studio-studio-ai-panel__text--7 admin-flex-grow admin-min-width-zero">
@@ -281,19 +282,19 @@ export default function StudioAiPanel({ ed, showToast }) {
           </div>
 
           <div className="studio-studio-ai-panel__block--3">
-            <button type="button" onClick={insertAsNewPages} disabled={!chosen.length || !!job}
+            <Button type="button" onClick={insertAsNewPages} disabled={!chosen.length || !!job}
               className="studio-studio-ai-panel__button--4 admin-white-text"
               style={{ background: "#1B998B" }}>
               Chèn {chosen.length || ""} câu — mỗi câu một trang mới
-            </button>
-            <button type="button" onClick={insertIntoCurrentPage} disabled={!chosen.length || !!job}
+            </Button>
+            <Button type="button" onClick={insertIntoCurrentPage} disabled={!chosen.length || !!job}
               className="studio-studio-ai-panel__button--5 admin-bg-surface">
               Chèn vào trang hiện tại
-            </button>
-            <button type="button" onClick={() => { setResult(null); setPicked({}); }}
+            </Button>
+            <Button type="button" onClick={() => { setResult(null); setPicked({}); }}
               className="studio-studio-ai-panel__button--6 admin-muted-text">
               Bỏ qua kết quả này
-            </button>
+            </Button>
           </div>
         </div>
       )}

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Pencil, Plus, Printer, RotateCcw, Trophy, X } from "lucide-react";
-import { ConfirmModal, GhostButton, Input, Modal, SearchInput } from "../../../components/ui";
+import { ConfirmModal, Input, Modal, Button } from "../../../components/ui";
 import { useConfirm } from "../../../hooks/useConfirm.js";
 import { useClassTeams } from "../../../hooks/useClassTeams.js";
 import { ClassPicker, GenderBadge, InitialAvatar, StudentName } from "./shared.jsx";
@@ -88,10 +88,10 @@ export default function ScoreTab({ roster, showToast }) {
             { key: "teams", label: "Điểm các Đội" },
             { key: "honor", label: "Bảng vàng Cá nhân" },
           ].map((t) => (
-            <button key={t.key} type="button" onClick={() => setSub(t.key)}
+            <Button key={t.key} type="button" onClick={() => setSub(t.key)}
               className={`class-tools-score-tab__button ${sub === t.key ? "class-tools-score-tab__button--2 admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface" : "class-tools-score-tab__button--3 admin-muted-text"}`}>
               {t.label}
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -100,18 +100,18 @@ export default function ScoreTab({ roster, showToast }) {
             <div className="class-tools-score-tab__layout--4 admin-flex-row">
               <p className="class-tools-score-tab__text admin-muted-text">Danh sách các đội thi đua</p>
               <div className="class-tools-score-tab__layout--5 admin-flex-row">
-                <button type="button" onClick={() => { teamsApi.addTeam(); showToast?.("Đã thêm đội mới"); }}
+                <Button type="button" onClick={() => { teamsApi.addTeam(); showToast?.("Đã thêm đội mới"); }}
                   className="class-tools-score-tab__button--4 admin-white-text admin-bg-surface admin-accent-surface">
                   <Plus className="class-tools-score-tab__plus" /> Thêm Đội
-                </button>
-                <button type="button" onClick={() => setPrintJob({ kind: "teams", teams })} disabled={teams.length === 0}
+                </Button>
+                <Button type="button" onClick={() => setPrintJob({ kind: "teams", teams })} disabled={teams.length === 0}
                   className="class-tools-score-tab__button--5 admin-white-text admin-bg-surface admin-accent-surface">
                   <Printer className="class-tools-score-tab__printer" /> Xuất PDF Đội
-                </button>
-                <button type="button" onClick={handleResetTeams} disabled={teams.length === 0}
+                </Button>
+                <Button type="button" onClick={handleResetTeams} disabled={teams.length === 0}
                   className="class-tools-score-tab__button--6 admin-bg-surface admin-accent-surface">
                   <RotateCcw className="class-tools-score-tab__rotate-ccw" /> Đặt lại điểm 0
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -127,7 +127,7 @@ export default function ScoreTab({ roster, showToast }) {
                   return (
                     <article key={t.id} className="class-tools-score-tab__card admin-outline-button admin-relative admin-min-width-zero"
                       style={{ borderColor: color.border, background: color.bg }}>
-                      <button type="button" title="Xoá đội"
+                      <Button type="button" title="Xoá đội"
                         onClick={() => askConfirm({
                           title: "Xoá đội",
                           message: `Xoá đội "${t.name}" khỏi bảng điểm của lớp này?`,
@@ -136,25 +136,25 @@ export default function ScoreTab({ roster, showToast }) {
                         })}
                         className="class-tools-score-tab__button--7 admin-muted-text admin-pill">
                         <X className="class-tools-score-tab__x" />
-                      </button>
+                      </Button>
                       <div className="class-tools-score-tab__layout--6 admin-flex-row">
                         <p className="class-tools-score-tab__text--4" style={{ color: color.deep }}>{t.name}</p>
-                        <button type="button" title="Đổi tên đội"
+                        <Button type="button" title="Đổi tên đội"
                           onClick={() => setRenameModal({ id: t.id, name: t.name })}
                           className="class-tools-score-tab__button--8 admin-muted-text admin-pill">
                           <Pencil className="class-tools-score-tab__pencil" />
-                        </button>
+                        </Button>
                       </div>
                       <p className="class-tools-score-tab__text--5" style={{ color: color.deep }}>
                         {t.points}
                       </p>
                       <div className="class-tools-score-tab__layout--7 admin-flex-row">
-                        <button type="button" onClick={() => teamsApi.adjustTeamPoints(t.id, 1)}
-                          className="class-tools-score-tab__button--9 admin-white-text admin-bg-surface admin-accent-surface">+1</button>
-                        <button type="button" onClick={() => teamsApi.adjustTeamPoints(t.id, 5)}
-                          className="class-tools-score-tab__button--10 admin-bg-surface admin-accent-surface">+5</button>
-                        <button type="button" onClick={() => teamsApi.adjustTeamPoints(t.id, -1)}
-                          className="class-tools-score-tab__button--11 admin-bg-surface">−1</button>
+                        <Button type="button" onClick={() => teamsApi.adjustTeamPoints(t.id, 1)}
+                          className="class-tools-score-tab__button--9 admin-white-text admin-bg-surface admin-accent-surface">+1</Button>
+                        <Button type="button" onClick={() => teamsApi.adjustTeamPoints(t.id, 5)}
+                          className="class-tools-score-tab__button--10 admin-bg-surface admin-accent-surface">+5</Button>
+                        <Button type="button" onClick={() => teamsApi.adjustTeamPoints(t.id, -1)}
+                          className="class-tools-score-tab__button--11 admin-bg-surface">−1</Button>
                       </div>
                     </article>
                   );
@@ -175,12 +175,12 @@ export default function ScoreTab({ roster, showToast }) {
               </p>
               <div className="class-tools-score-tab__layout--8 admin-flex-row admin-min-width-zero">
                 <div className="class-tools-score-tab__block admin-min-width-zero">
-                  <SearchInput value={query} onChange={setQuery} placeholder="Tìm tên học sinh…" />
+                  <Input variant="search" value={query} onChange={setQuery} placeholder="Tìm tên học sinh…" />
                 </div>
-                <button type="button" onClick={() => setPrintJob({ kind: "honor", rows: honorRows })} disabled={students.length === 0}
+                <Button type="button" onClick={() => setPrintJob({ kind: "honor", rows: honorRows })} disabled={students.length === 0}
                   className="class-tools-score-tab__button--5 admin-white-text admin-bg-surface admin-accent-surface">
                   <Printer className="class-tools-score-tab__printer" /> Xuất PDF
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -230,10 +230,10 @@ export default function ScoreTab({ roster, showToast }) {
                           <td className="class-tools-score-tab__cell--3">{s.points}</td>
                           <td className="class-tools-score-tab__cell--4">
                             <span className="class-tools-score-tab__text--12">
-                              <button type="button" onClick={() => roster.adjustPoints(s.id, 1)}
-                                className="class-tools-score-tab__button--12 admin-white-text admin-bg-surface admin-accent-surface">+1</button>
-                              <button type="button" onClick={() => roster.adjustPoints(s.id, -1)}
-                                className="class-tools-score-tab__button--13 admin-bg-surface">−1</button>
+                              <Button type="button" onClick={() => roster.adjustPoints(s.id, 1)}
+                                className="class-tools-score-tab__button--12 admin-white-text admin-bg-surface admin-accent-surface">+1</Button>
+                              <Button type="button" onClick={() => roster.adjustPoints(s.id, -1)}
+                                className="class-tools-score-tab__button--13 admin-bg-surface">−1</Button>
                             </span>
                           </td>
                         </tr>
@@ -265,11 +265,11 @@ export default function ScoreTab({ roster, showToast }) {
             maxLength={40}
           />
           <div className="class-tools-score-tab__layout--9 admin-flex-row">
-            <GhostButton onClick={() => setRenameModal(null)}>Hủy</GhostButton>
-            <button type="button" onClick={submitRename}
+            <Button variant="ghost" onClick={() => setRenameModal(null)}>Hủy</Button>
+            <Button type="button" onClick={submitRename}
               className="class-tools-score-tab__button--14 admin-ink-surface admin-flat-shadow admin-bg-surface admin-accent-surface">
               Lưu tên
-            </button>
+            </Button>
           </div>
         </Modal>
       )}

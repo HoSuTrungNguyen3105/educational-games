@@ -4,7 +4,7 @@ import { CalendarCheck, Check, X, Clock, FileSpreadsheet, Users } from "lucide-r
 import { classService, userService } from "../../services/api.js";
 import { gradeForAgeCode } from "../../lib/ageCodes.js";
 import { attendanceService } from "../../services/attendanceService.js";
-import { Loader, EmptyState, ErrorState } from "../../components/ui";
+import { Loader, EmptyState, ErrorState, Button, Input, Select } from "../../components/ui";
 
 // Điểm danh lớp cho giáo viên/admin (Nguyên giao 2026-12-11): dùng API
 // chấm công sẵn có (server/src/routes/attendance.js — giáo viên chấm cho
@@ -219,7 +219,7 @@ export default function AttendanceManagement({ showToast }) {
       </div>
 
       <div className="attendance__layout admin-flex-row">
-        <select value={classId} onChange={(e) => setClassId(e.target.value)} disabled={!classesLoaded} className={`${inputCls} attendance__select`}>
+        <Select variant="plain" eventChange value={classId} onChange={(e) => setClassId(e.target.value)} disabled={!classesLoaded} className={`${inputCls} attendance__select`}>
           {!classesLoaded && <option value="">Đang tải lớp…</option>}
           {classesLoaded && classes.length === 0 && <option value="">Chưa có lớp nào</option>}
           {classes.map((c) => (
@@ -227,22 +227,22 @@ export default function AttendanceManagement({ showToast }) {
               {c.name}{c.code && c.code !== c.name ? ` · Mã ${c.code}` : ""}{typeof c.studentCount === "number" ? ` · ${c.studentCount} học sinh` : c.virtual ? ` · ${c.students?.length || 0} học sinh` : ""}
             </option>
           ))}
-        </select>
-        <input type="date" value={date} max={todayKey()} onChange={(e) => setDate(e.target.value)} className={inputCls} />
-        <button
+        </Select>
+        <Input variant="plain" eventChange type="date" value={date} max={todayKey()} onChange={(e) => setDate(e.target.value)} className={inputCls} />
+        <Button
           onClick={markAllPresent}
           disabled={!students.length || busyId === "all"}
           className="attendance__button admin-white-text admin-bg-surface admin-accent-surface admin-pill"
         >
           <Users className="attendance__users" /> {busyId === "all" ? "Đang điểm danh..." : "Tất cả có mặt"}
-        </button>
-        <button
+        </Button>
+        <Button
           onClick={exportExcel}
           disabled={!students.length || exporting}
           className="attendance__button--2 admin-bg-surface admin-pill"
         >
           <FileSpreadsheet className="attendance__file-spreadsheet" /> {exporting ? "Đang xuất..." : "Xuất Excel"}
-        </button>
+        </Button>
         {students.length > 0 && (
           <span className="attendance__text--2">
             Đã điểm danh {marked}/{students.length}
@@ -290,7 +290,7 @@ export default function AttendanceManagement({ showToast }) {
                             const Icon = stt.icon;
                             const active = current === stt.id;
                             return (
-                              <button
+                              <Button
                                 key={stt.id}
                                 onClick={() => mark(s, stt.id)}
                                 disabled={busyId === s.id || busyId === "all"}
@@ -299,7 +299,7 @@ export default function AttendanceManagement({ showToast }) {
                                 }`}
                               >
                                 <Icon className="attendance__icon" /> {stt.label}
-                              </button>
+                              </Button>
                             );
                           })}
                         </div>

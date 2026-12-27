@@ -1,6 +1,5 @@
 import { SlidersHorizontal } from 'lucide-react'
-import { ToggleSwitch } from '../../../../components/ui'
-import { Card } from '../components.jsx'
+import { ToggleSwitch } from '../../../../components/ui';import { Card } from '../components.jsx'
 
 export default function NotificationsSection({ canEdit, config }) {
   const { cfg, cfgLoading, cfgSaving, cfgError, patchCfg, saveToggle } = config

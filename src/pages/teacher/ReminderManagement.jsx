@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Bell, Smartphone } from "lucide-react";
 import { reminderService } from "../../services/api.js";
-import { BulkDeleteBar, Checkbox, ConfirmModal, EmptyState, GridCard, GridToolbar, IconAdd, IconBell, IconCheckCircle, IconEdit, IconTrash, Loader, ManagementHeader, ToggleSwitch, useViewMode } from '../../components/ui';
+import { Button, Input, Select, BulkDeleteBar, Checkbox, ConfirmModal, EmptyState, GridCard, GridToolbar, IconAdd, IconBell, IconCheckCircle, IconEdit, IconTrash, Loader, ManagementHeader, ToggleSwitch, useViewMode } from "../../components/ui";
 import { useBulkSelection, bulkInChunks } from '../../lib/hooks.js';
 import RangePagination from "../../components/RangePagination.jsx";
 import { rangeForPage, rangeTotal } from "../../lib/rangePagination.js";
@@ -41,13 +41,13 @@ function getTimeStatus(remindAt, triggered) {
 function Toggle({ checked, onChange, label }) {
   return (
     <label className="reminder__label admin-flex-row">
-      <button
+      <Button
         type="button"
         onClick={() => onChange(!checked)}
         className={`reminder__button admin-relative admin-pill ${checked ? "reminder__button--2 admin-bg-surface admin-accent-surface" : "reminder__button--3 admin-bg-surface"}`}
       >
         <span className={`reminder__badge admin-flat-shadow admin-bg-surface admin-pill ${checked ? "reminder__text" : ""}`} />
-      </button>
+      </Button>
       <span className="reminder__text--2">{label}</span>
     </label>
   );
@@ -334,18 +334,18 @@ export default function ReminderManagement({ showToast }) {
               {dueAlert.message && <p className="reminder__text--5">{dueAlert.message}</p>}
               <p className="reminder__text--6">{formatDateTime(dueAlert.remindAt)}</p>
             </div>
-            <button onClick={handleDismissDue} className="reminder__button--4 admin-white-text admin-bg-surface admin-accent-surface">
+            <Button onClick={handleDismissDue} className="reminder__button--4 admin-white-text admin-bg-surface admin-accent-surface">
               Đã nhớ!
-            </button>
+            </Button>
           </div>
         </div>
       )}
 
       <ManagementHeader subtitle="Quản lý thời gian biểu và nhắc nhở cá nhân" title="Nhắc nhở">
-        <button onClick={openCreate} className="reminder__button--5 admin-flex-row admin-white-text admin-bg-surface admin-accent-surface">
+        <Button onClick={openCreate} className="reminder__button--5 admin-flex-row admin-white-text admin-bg-surface admin-accent-surface">
           <IconAdd className="reminder__icon-add" />
           Tạo nhắc nhở
-        </button>
+        </Button>
       </ManagementHeader>
 
       {(hasReminders || query) && (
@@ -376,13 +376,13 @@ export default function ReminderManagement({ showToast }) {
           <h3 className="reminder__subsection-title--2">{editingId ? "Sửa nhắc nhở" : "Thêm nhắc nhở mới"}</h3>
           <div>
             <label className="reminder__label--3">Tiêu đề *</label>
-            <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })}
+            <Input variant="plain" eventChange value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })}
               className="reminder__field"
               placeholder="VD: Kiểm tra bài tập lớp 3A" />
           </div>
           <div>
             <label className="reminder__label--3">Ghi chú</label>
-            <textarea value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })}
+            <Input type="textarea" variant="plain" eventChange value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })}
               className="reminder__textarea"
               rows={2} placeholder="Chi tiết (tùy chọn)..." />
           </div>
@@ -398,10 +398,10 @@ export default function ReminderManagement({ showToast }) {
             </div>
             <div>
               <label className="reminder__label--3">Lặp lại</label>
-              <select value={form.repeat} onChange={(e) => setForm({ ...form, repeat: e.target.value })}
+              <Select variant="plain" eventChange value={form.repeat} onChange={(e) => setForm({ ...form, repeat: e.target.value })}
                 className="reminder__select admin-bg-surface">
                 {REPEAT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-              </select>
+              </Select>
             </div>
           </div>
           <div className="reminder__layout--5 admin-flex-row">
@@ -414,11 +414,11 @@ export default function ReminderManagement({ showToast }) {
             enabled={form.vibrate}
           />
           <div className="reminder__layout--6 admin-flex-row">
-            <button onClick={() => { setShowForm(false); setEditingId(null); }} className="reminder__button--6">Hủy</button>
-            <button onClick={handleSave} disabled={saving}
+            <Button onClick={() => { setShowForm(false); setEditingId(null); }} className="reminder__button--6">Hủy</Button>
+            <Button onClick={handleSave} disabled={saving}
               className="reminder__button--7 admin-white-text admin-bg-surface admin-accent-surface">
               {saving ? "Đang lưu..." : editingId ? "Cập nhật" : "Tạo nhắc nhở"}
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -491,12 +491,12 @@ export default function ReminderManagement({ showToast }) {
                     </div>
                   </div>
                   {renderActiveToggle(r)}
-                  <button onClick={() => openEdit(r)} className="reminder__button--8" title="Sửa">
+                  <Button onClick={() => openEdit(r)} className="reminder__button--8" title="Sửa">
                     <IconEdit className="reminder__icon-edit" />
-                  </button>
-                  <button onClick={() => handleDelete(r.id, r.title)} className="reminder__button--9" title="Xóa">
+                  </Button>
+                  <Button onClick={() => handleDelete(r.id, r.title)} className="reminder__button--9" title="Xóa">
                     <IconTrash className="reminder__icon-trash" />
-                  </button>
+                  </Button>
                 </div>
               );
             })}
@@ -543,9 +543,9 @@ export default function ReminderManagement({ showToast }) {
                   <span className="reminder__text--10">{formatDateTime(r.remindAt)}</span>
                 </div>
                 {renderActiveToggle(r)}
-                <button onClick={() => handleDelete(r.id, r.title)} className="reminder__button--9" title="Xóa">
+                <Button onClick={() => handleDelete(r.id, r.title)} className="reminder__button--9" title="Xóa">
                   <IconTrash className="reminder__icon-trash" />
-                </button>
+                </Button>
               </div>
             ))}
           </div>

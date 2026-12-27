@@ -1,5 +1,5 @@
 import { Sparkles } from 'lucide-react'
-import { PrimaryButton, GhostButton, ToggleSwitch } from '../../../../components/ui'
+import { Button, Input, ToggleSwitch } from "../../../../components/ui";
 import { PRESETS } from '../../anime-theme/theme/theme.js'
 import { normalizeAnimeTheme } from '../../../../lib/animeTheme.js'
 import { Card } from '../components.jsx'
@@ -11,11 +11,11 @@ export default function AnimeThemeSection({ canEdit, config, showToast }) {
       hint="Chỉnh token rồi lưu API để áp dụng thật cho trang chủ, thông báo hệ thống và màn hình loading ban đầu trên mọi thiết bị. Chỉ admin có quyền anime_theme.view mới thấy và lưu được mục này."
       actions={
         canEdit && (
-          <PrimaryButton disabled={cfgSaving || !cfg}
+          <Button variant="primary" disabled={cfgSaving || !cfg}
             onClick={() => saveConfig({ animeTheme: normalizeAnimeTheme(cfg.animeTheme) })}
             className="anime-theme-section__card--2">
             {cfgSaving ? 'Đang lưu…' : 'Lưu & áp dụng'}
-          </PrimaryButton>
+          </Button>
         )
       }>
       {!cfg ? (
@@ -59,14 +59,14 @@ export default function AnimeThemeSection({ canEdit, config, showToast }) {
                   ['current', 'Loading hiện tại', 'Sao Vàng chạy + vòng tiến trình %.'],
                   ['summon', 'Vòng triệu hồi Anime Theme', 'Vòng rune triệu hồi theo màu/tốc độ theme đang chọn.'],
                 ].map(([value, title, desc]) => (
-                  <button key={value} type="button" role="radio" aria-checked={at.loadingStyle === value}
+                  <Button key={value} type="button" role="radio" aria-checked={at.loadingStyle === value}
                     disabled={!canEdit || cfgSaving} onClick={() => setAt({ loadingStyle: value })}
                     className={`anime-theme-section__button ${at.loadingStyle === value ? "anime-theme-section__button--2 admin-bg-surface admin-accent-surface" : "anime-theme-section__button--3 admin-bg-surface"}`}>
                     <span className="anime-theme-section__text--5 admin-flex-row">
                       {title}<span aria-hidden="true">{at.loadingStyle === value ? '●' : '○'}</span>
                     </span>
                     <span className="anime-theme-section__text--6 admin-muted-text">{desc}</span>
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -74,7 +74,7 @@ export default function AnimeThemeSection({ canEdit, config, showToast }) {
               <div className="anime-theme-section__text--4">Gói theme sẵn</div>
               <div className="anime-theme-section__layout--2 admin-flex-row">
                 {PRESETS.map((preset) => (
-                  <button key={preset.id} type="button" disabled={!canEdit || cfgSaving} title={preset.note}
+                  <Button key={preset.id} type="button" disabled={!canEdit || cfgSaving} title={preset.note}
                     onClick={() => setAt({
                       preset: preset.id,
                       hue: preset.theme['--tk-hue'], sat: preset.theme['--tk-sat'],
@@ -83,7 +83,7 @@ export default function AnimeThemeSection({ canEdit, config, showToast }) {
                     })}
                     className={`anime-theme-section__button--4 ${at.preset === preset.id ? "anime-theme-section__button--5 admin-bg-surface admin-accent-surface" : "anime-theme-section__button--6 admin-bg-surface"}`}>
                     {preset.name}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -99,7 +99,7 @@ export default function AnimeThemeSection({ canEdit, config, showToast }) {
                   <span className="anime-theme-section__text--7 admin-flex-row">
                     <b>{title}</b><span className="anime-theme-section__text--8">{at[key]}{unit}</span>
                   </span>
-                  <input type="range" min={min} max={max} step={step} value={at[key]}
+                  <Input variant="plain" eventChange type="range" min={min} max={max} step={step} value={at[key]}
                     disabled={!canEdit || cfgSaving}
                     onChange={(e) => setAt({ [key]: Number(e.target.value), preset: 'tuỳ chỉnh' })}
                     className="anime-theme-section__field" />
@@ -107,8 +107,8 @@ export default function AnimeThemeSection({ canEdit, config, showToast }) {
               ))}
             </div>
             <div className="anime-theme-section__layout--2 admin-flex-row">
-              <GhostButton onClick={() => showToast?.('Đây là thông báo hệ thống theo Anime Theme đang chỉnh', 'info', { animeTheme: { ...at, enabled: true, applyToast: true } })}
-                className="anime-theme-section__ghost-button">Thử thông báo</GhostButton>
+              <Button variant="ghost" onClick={() => showToast?.('Đây là thông báo hệ thống theo Anime Theme đang chỉnh', 'info', { animeTheme: { ...at, enabled: true, applyToast: true } })}
+                className="anime-theme-section__ghost-button">Thử thông báo</Button>
               <a href="#/dashboard/anime-theme"
                 className="anime-theme-section__link admin-bg-surface">
                 Mở Anime Theme Studio

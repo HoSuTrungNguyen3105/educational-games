@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
-import { PasswordInput, PrimaryButton } from '../components/ui'
-import { navigate } from '../lib/router.js'
+import { Button, Input } from '../components/ui';import { navigate } from '../lib/router.js'
 import ForgotPasswordLink from '../components/ForgotPasswordLink.jsx'
 
 /**
@@ -39,7 +38,7 @@ export default function LoginScreen({ onBack, onLogin, showToast }) {
     <div className="login-screen__layout admin-flex-row admin-bg-surface">
       <div className="login-screen__block anim-pop">
         <div className="login-screen__panel admin-flat-shadow admin-bg-surface">
-          <button onClick={onBack} className="login-screen__button admin-muted-text">← Về trang chủ</button>
+          <Button onClick={onBack} className="login-screen__button admin-muted-text">← Về trang chủ</Button>
           <div className="login-screen__text">
             <div className="login-screen__layout--2 admin-flex-row">
               <span className="login-screen__badge admin-gradient-surface admin-flex-row admin-white-text admin-bg-surface">
@@ -52,17 +51,17 @@ export default function LoginScreen({ onBack, onLogin, showToast }) {
           <form onSubmit={submit} className="login-screen__form">
             <div>
               <label className="login-screen__label admin-muted-text">Tên đăng nhập</label>
-              <input value={username} onChange={e => { setUsername(e.target.value); setError(null); }}
+              <Input variant="plain" eventChange value={username} onChange={e => { setUsername(e.target.value); setError(null); }}
                 className="login-screen__field note-card" autoComplete="username" autoFocus />
             </div>
             <div>
               <label className="login-screen__label admin-muted-text">Mật khẩu</label>
-              <PasswordInput value={password} onChange={e => { setPassword(e.target.value); setError(null); }} autoComplete="current-password" />
+              <Input variant="password" value={password} onChange={e => { setPassword(e.target.value); setError(null); }} autoComplete="current-password" />
             </div>
             {needs2fa && (
               <div>
                 <label className="login-screen__label admin-muted-text">Mã xác thực 2 lớp / mã khôi phục</label>
-                <input
+                <Input variant="plain" eventChange
                   value={totpCode}
                   onChange={e => { setTotpCode(e.target.value); setError(null); }}
                   className="login-screen__field--2 note-card"
@@ -75,12 +74,12 @@ export default function LoginScreen({ onBack, onLogin, showToast }) {
               </div>
             )}
             {error && <p className="login-screen__text--4">{error}</p>}
-            <PrimaryButton type="submit" className="login-screen__primary-button" disabled={loading}>{loading ? "Đang đăng nhập..." : needs2fa ? "Xác nhận mã và vào quản trị →" : "Vào trang quản trị →"}</PrimaryButton>
+            <Button variant="primary" type="submit" className="login-screen__primary-button" disabled={loading}>{loading ? "Đang đăng nhập..." : needs2fa ? "Xác nhận mã và vào quản trị →" : "Vào trang quản trị →"}</Button>
           </form>
           <div className="login-screen__text--5"><ForgotPasswordLink identifier={username} /></div>
           <div className="login-screen__layout--3 admin-flex-row">
-            <button onClick={() => navigate("/")} className="login-screen__button--2">Học sinh đăng nhập</button>
-            <button onClick={() => navigate("/parent")} className="login-screen__button--2">Phụ huynh đăng nhập</button>
+            <Button onClick={() => navigate("/")} className="login-screen__button--2">Học sinh đăng nhập</Button>
+            <Button onClick={() => navigate("/parent")} className="login-screen__button--2">Phụ huynh đăng nhập</Button>
           </div>
         </div>
       </div>

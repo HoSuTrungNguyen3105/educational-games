@@ -1,4 +1,4 @@
-import { IconBack, IconFile } from '../../components/ui/index.js';
+import { IconBack, IconFile, Button, Input, Select } from '../../components/ui/index.js';
 import { useState, useEffect, useMemo } from 'react';
 import { classService, assignmentService } from '../../services/api.js';
 import { loadMergedQuestionPool } from '../../lib/questionPool.js';
@@ -149,10 +149,10 @@ export default function AssignmentEdit({ assignmentId }) {
   return (
     <div className="assignment-edit__block">
       <div className="assignment-edit__layout admin-flex-row">
-        <button onClick={() => navigate(`/dashboard/assignments/${assignmentId}`)}
+        <Button onClick={() => navigate(`/dashboard/assignments/${assignmentId}`)}
           className="assignment-edit__button admin-flex-row admin-bg-surface admin-accent-surface">
           <IconBack className="assignment-edit__icon-back admin-muted-text" />
-        </button>
+        </Button>
         <div className="assignment-edit__layout--2 admin-flex-row admin-bg-surface admin-accent-surface">
           <IconFile className="assignment-edit__icon-file" />
         </div>
@@ -171,25 +171,25 @@ export default function AssignmentEdit({ assignmentId }) {
       <form onSubmit={handleSubmit} className="assignment-edit__form">
         <div>
           <label className="assignment-edit__label admin-muted-text">Tiêu đề bài thi *</label>
-          <input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })}
+          <Input variant="plain" eventChange value={form.title} onChange={e => setForm({ ...form, title: e.target.value })}
             className="assignment-edit__field admin-panel-surface admin-bg-surface"
             placeholder="VD: Bài kiểm tra Toán chương 1" required />
         </div>
 
         <div>
           <label className="assignment-edit__label admin-muted-text">Mô tả</label>
-          <textarea value={form.description} onChange={e => setForm({ ...form, description: e.target.value })}
+          <Input type="textarea" variant="plain" eventChange value={form.description} onChange={e => setForm({ ...form, description: e.target.value })}
             className="assignment-edit__textarea admin-panel-surface admin-bg-surface"
             rows={2} placeholder="Mô tả bài thi (không bắt buộc)" />
         </div>
 
         <div>
           <label className="assignment-edit__label admin-muted-text">Lớp *</label>
-          <select value={form.classId} onChange={e => setForm({ ...form, classId: e.target.value })}
+          <Select variant="plain" eventChange value={form.classId} onChange={e => setForm({ ...form, classId: e.target.value })}
             className="assignment-edit__select admin-panel-surface admin-bg-surface">
             <option value="">Chọn lớp</option>
             {classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          </Select>
         </div>
 
         <div className="assignment-edit__panel admin-panel-surface admin-bg-surface">
@@ -205,12 +205,12 @@ export default function AssignmentEdit({ assignmentId }) {
 
           <div className="assignment-edit__block--2 admin-relative">
             <Search className="assignment-edit__search admin-muted-text" />
-            <input value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
+            <Input variant="plain" eventChange value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
               placeholder="Tìm câu hỏi..."
               className="assignment-edit__field--2 admin-bg-surface" />
           </div>
 
-          <button type="button" onClick={toggleAll}
+          <Button type="button" onClick={toggleAll}
             className="assignment-edit__button--2 admin-flex-row">
             {selectedQuestions.size === filteredQuestions.length ? (
               <SquareCheck className="assignment-edit__square-check--2" />
@@ -218,14 +218,14 @@ export default function AssignmentEdit({ assignmentId }) {
               <Square className="assignment-edit__square" />
             )}
             {selectedQuestions.size === filteredQuestions.length ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
-          </button>
+          </Button>
 
           <div className="assignment-edit__block--3">
             {filteredQuestions.length === 0 ? (
               <p className="assignment-edit__text--5 admin-muted-text">Không có câu hỏi nào</p>
             ) : (
               filteredQuestions.map(q => (
-                <button key={q.id} type="button" onClick={() => toggleQuestion(q.id)}
+                <Button key={q.id} type="button" onClick={() => toggleQuestion(q.id)}
                   className={`assignment-edit__button--3 ${
                     selectedQuestions.has(q.id)
                       ? "assignment-edit__button--4 admin-bg-surface admin-accent-surface"
@@ -247,7 +247,7 @@ export default function AssignmentEdit({ assignmentId }) {
                       </div>
                     </div>
                   </div>
-                </button>
+                </Button>
               ))
             )}
           </div>
@@ -262,21 +262,21 @@ export default function AssignmentEdit({ assignmentId }) {
           <TemplatePicker value={form.templateId} onChange={templateId => setForm({ ...form, templateId })} />
           <div>
             <label className="assignment-edit__label admin-muted-text">Môn học</label>
-            <select value={form.subjectId || subjectOptions.find(s => s.name === form.subject)?.id || ''} onChange={e => {
+            <Select variant="plain" eventChange value={form.subjectId || subjectOptions.find(s => s.name === form.subject)?.id || ''} onChange={e => {
               const opt = subjectOptions.find(s => s.id === e.target.value);
               setForm({ ...form, subjectId: e.target.value, subject: opt ? opt.name : form.subject });
             }}
               className="assignment-edit__select--2 admin-bg-surface">
               <option value="">— Chọn môn học —</option>
               {subjectOptions.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-            </select>
+            </Select>
           </div>
 
           <div>
             <label className="assignment-edit__label--2 admin-muted-text">Thời gian làm bài *</label>
             <div className="assignment-edit__grid">
               {TIME_OPTIONS.map(opt => (
-                <button key={opt.value} type="button"
+                <Button key={opt.value} type="button"
                   onClick={() => setForm({ ...form, examDuration: opt.value })}
                   className={`assignment-edit__button--6 ${
                     form.examDuration === opt.value
@@ -284,14 +284,14 @@ export default function AssignmentEdit({ assignmentId }) {
                       : "assignment-edit__button--8 admin-bg-surface"
                   }`}>
                   {opt.label}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
 
           <div>
             <label className="assignment-edit__label admin-muted-text">Hạn nộp (tùy chọn)</label>
-            <input type="datetime-local" value={form.deadline}
+            <Input variant="plain" eventChange type="datetime-local" value={form.deadline}
               onChange={e => setForm({ ...form, deadline: e.target.value })}
               className="assignment-edit__field--3 admin-bg-surface" />
           </div>
@@ -300,14 +300,14 @@ export default function AssignmentEdit({ assignmentId }) {
             <label className="assignment-edit__label--2 admin-muted-text">Số lần làm bài</label>
             <div className="assignment-edit__grid--2">
               {ATTEMPT_OPTIONS.map(opt => (
-                <button key={opt.value} type="button"
+                <Button key={opt.value} type="button"
                   onClick={() => setForm({ ...form, maxAttempts: opt.value })}
                   className={`assignment-edit__button--6 ${form.maxAttempts === opt.value
                     ? "assignment-edit__button--7 admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface"
                     : "assignment-edit__button--8 admin-bg-surface"
                     }`}>
                   {opt.label}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -322,14 +322,14 @@ export default function AssignmentEdit({ assignmentId }) {
         )}
 
         <div className="assignment-edit__layout--8 admin-flex-row">
-          <button type="submit" disabled={submitting || !form.classId || !form.title || selectedQuestions.size === 0}
+          <Button type="submit" disabled={submitting || !form.classId || !form.title || selectedQuestions.size === 0}
             className="assignment-edit__button--9 admin-white-text admin-bg-surface admin-accent-surface">
             {submitting ? 'Đang lưu...' : 'Lưu thay đổi'}
-          </button>
-          <button type="button" onClick={() => navigate(`/dashboard/assignments/${assignmentId}`)}
+          </Button>
+          <Button type="button" onClick={() => navigate(`/dashboard/assignments/${assignmentId}`)}
             className="assignment-edit__button--10 admin-muted-text admin-bg-surface admin-accent-surface">
             Hủy
-          </button>
+          </Button>
         </div>
       </form>
     </div>

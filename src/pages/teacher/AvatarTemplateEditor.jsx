@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { GhostButton } from '../../components/ui';
+import { Button } from "../../components/ui";
 import { KID_LAYERS, kidPresets, kidPreset, renderKid } from '../../lib/dressUpCatalog.js';
 
 /* Panel tab "Mẫu Avatar" của trang gộp AvatarManagement — trước đây là trang
@@ -28,7 +28,7 @@ export default function AvatarTemplateEditor({ onSwitchTab }) {
           <div className="avatar-template-editor__layout admin-flex-row">
             {/* Preset lấy thẳng từ BODIES (slug) → thêm thân mới là nút tự xuất hiện */}
             {kidPresets().map((preset) => (
-              <button
+              <Button
                 key={preset.kind}
                 onClick={() => setKind(preset.kind)}
                 className={`avatar-template-editor__button ${
@@ -36,7 +36,7 @@ export default function AvatarTemplateEditor({ onSwitchTab }) {
                 }`}
               >
                 {preset.label}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -64,9 +64,9 @@ export default function AvatarTemplateEditor({ onSwitchTab }) {
         <p className="avatar-template-editor__text--7">Body rồng bỏ qua toàn bộ lớp phụ kiện. Mặc váy sẽ tự ẩn lớp quần.</p>
       </div>
 
-      <GhostButton onClick={() => onSwitchTab?.('items')}>
+      <Button variant="ghost" onClick={() => onSwitchTab?.('items')}>
         Mở Avatar Items
-      </GhostButton>
+      </Button>
     </div>
   );
 }

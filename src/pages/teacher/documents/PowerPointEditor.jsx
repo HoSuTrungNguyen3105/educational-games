@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Copy, Plus, Trash2, Type
 import { SLIDE_TYPE_OPTIONS, emptySlide, insertSlideAfter, duplicateSlide, removeSlide, moveSlide, moveSlideTo } from "../../../lib/documents/slideOps.js";
 import ImagePickerModal from "../studio/ImagePicker.jsx";
 
+import { Button, Input, Select } from "../../../components/ui";
 const SLIDE_W = 920;
 
 const DEFAULT_PPT_THEME = {
@@ -45,7 +46,7 @@ function EditableText({ value, onChange, placeholder, style, className, multilin
 
   if (isEditing) {
     return multiline ? (
-      <textarea
+      <Input type="textarea" variant="plain" eventChange
         ref={inputRef}
         value={editValue}
         onChange={(e) => setEditValue(e.target.value)}
@@ -57,7 +58,7 @@ function EditableText({ value, onChange, placeholder, style, className, multilin
         spellCheck={false}
       />
     ) : (
-      <input
+      <Input variant="plain" eventChange
         ref={inputRef}
         type="text"
         value={editValue}
@@ -126,23 +127,23 @@ function EditableBulletList({ items, onChange, placeholder, markerColor, style }
             multiline={true}
             className="documents-power-point-editor__editable-text admin-flex-grow"
           />
-          <button
+          <Button
             type="button"
             className="documents-power-point-editor__button"
             onClick={() => removeItem(i)}
             title="Xóa mục này"
           >
             <Trash2 className="documents-power-point-editor__trash2" />
-          </button>
+          </Button>
         </li>
       ))}
-      <button
+      <Button
         type="button"
         className="documents-power-point-editor__button--2 admin-flex-row"
         onClick={addItem}
       >
         <Plus className="documents-power-point-editor__plus" /> Thêm mục
-      </button>
+      </Button>
     </ul>
   );
 }
@@ -239,15 +240,15 @@ function EditableTable({ rows, onChange, style }) {
                 </td>
               ))}
               <td style={{ border: 'none', padding: '0 8px', width: '40px' }}>
-                <button onClick={() => removeRow(ri)} className="documents-power-point-editor__button--3" title="Xóa hàng"><Trash2 className="documents-power-point-editor__trash2" /></button>
+                <Button onClick={() => removeRow(ri)} className="documents-power-point-editor__button--3" title="Xóa hàng"><Trash2 className="documents-power-point-editor__trash2" /></Button>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
       <div className="documents-power-point-editor__layout admin-flex-row">
-        <button onClick={addRow} className="documents-power-point-editor__button--4"><Plus className="documents-power-point-editor__plus--2" /> Thêm hàng</button>
-        <button onClick={addCol} className="documents-power-point-editor__button--4"><Plus className="documents-power-point-editor__plus--2" /> Thêm cột</button>
+        <Button onClick={addRow} className="documents-power-point-editor__button--4"><Plus className="documents-power-point-editor__plus--2" /> Thêm hàng</Button>
+        <Button onClick={addCol} className="documents-power-point-editor__button--4"><Plus className="documents-power-point-editor__plus--2" /> Thêm cột</Button>
       </div>
     </div>
   );
@@ -293,13 +294,13 @@ function ImageInput({ src, onChange, alt, onAltChange, style }) {
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', background: '#f3f4f6', border: '2px dashed #d1d5db', borderRadius: '8px', color: '#9ca3af', gap: '8px' }}>
           <ImageIcon className="documents-power-point-editor__image-icon" />
           <span>Chưa có hình ảnh</span>
-          <button type="button" onClick={() => setPickerOpen(true)} className="documents-power-point-editor__button--5 admin-white-text admin-bg-surface admin-accent-surface">Chọn ảnh</button>
+          <Button type="button" onClick={() => setPickerOpen(true)} className="documents-power-point-editor__button--5 admin-white-text admin-bg-surface admin-accent-surface">Chọn ảnh</Button>
           <span style={{ fontSize: '11px' }}>Thư viện ảnh · dán link · tải lên</span>
         </div>
       )}
       {src && (
         <>
-          <input
+          <Input variant="plain" eventChange
             type="text"
             value={alt || ""}
             onChange={(e) => onAltChange(e.target.value)}
@@ -308,8 +309,8 @@ function ImageInput({ src, onChange, alt, onAltChange, style }) {
             style={{ marginLeft: 'auto', marginRight: 'auto', display: 'block' }}
           />
           <div className="documents-power-point-editor__layout--2 admin-flex-row">
-            <button type="button" onClick={() => setPickerOpen(true)} className="documents-power-point-editor__button--5 admin-white-text admin-bg-surface admin-accent-surface">Đổi ảnh</button>
-            <button type="button" onClick={() => onChange("")} className="documents-power-point-editor__button--6">Xoá ảnh</button>
+            <Button type="button" onClick={() => setPickerOpen(true)} className="documents-power-point-editor__button--5 admin-white-text admin-bg-surface admin-accent-surface">Đổi ảnh</Button>
+            <Button type="button" onClick={() => onChange("")} className="documents-power-point-editor__button--6">Xoá ảnh</Button>
           </div>
         </>
       )}
@@ -535,16 +536,16 @@ export default function PowerPointEditor({
         <div className="documents-power-point-editor__layout--6 admin-flex-row">
           <span className="documents-power-point-editor__text--9 admin-muted-text">Kiểu xem:</span>
           <div className="documents-power-point-editor__layout--7 admin-flex-row admin-bg-surface admin-accent-surface admin-pill" role="tablist">
-            <button type="button" role="tab" aria-selected={viewMode === "single"}
+            <Button type="button" role="tab" aria-selected={viewMode === "single"}
               className={`documents-power-point-editor__button--7 admin-pill ${viewMode === "single" ? "documents-power-point-editor__button--8 admin-flat-shadow admin-bg-surface" : "documents-power-point-editor__button--9 admin-muted-text"}`}
               onClick={() => setViewMode("single")}>
               Từng slide
-            </button>
-            <button type="button" role="tab" aria-selected={viewMode === "scroll"}
+            </Button>
+            <Button type="button" role="tab" aria-selected={viewMode === "scroll"}
               className={`documents-power-point-editor__button--7 admin-pill ${viewMode === "scroll" ? "documents-power-point-editor__button--8 admin-flat-shadow admin-bg-surface" : "documents-power-point-editor__button--9 admin-muted-text"}`}
               onClick={() => setViewMode("scroll")}>
               Cuộn xuống
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -552,29 +553,29 @@ export default function PowerPointEditor({
           <span className="documents-power-point-editor__text--10">
             Slide {safeIndex + 1} / {slides.length}
           </span>
-          <button
+          <Button
             type="button"
             disabled={safeIndex <= 0}
             onClick={() => onIndexChange?.(Math.max(0, safeIndex - 1))}
             className="documents-power-point-editor__button--10"
           >
             <ChevronLeft className="documents-power-point-editor__chevron-left" />
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             disabled={safeIndex >= slides.length - 1}
             onClick={() => onIndexChange?.(Math.min(slides.length - 1, safeIndex + 1))}
             className="documents-power-point-editor__button--10"
           >
             <ChevronRight className="documents-power-point-editor__chevron-right" />
-          </button>
+          </Button>
         </div>
 
         <div className="documents-power-point-editor__layout--9 admin-flex-row">
-          <select value={ratio} onChange={(e) => onRatioChange?.(e.target.value)} className="documents-power-point-editor__select" style={{minWidth: '60px'}}>
+          <Select variant="plain" eventChange value={ratio} onChange={(e) => onRatioChange?.(e.target.value)} className="documents-power-point-editor__select" style={{minWidth: '60px'}}>
             <option value="16:9">16:9</option>
             <option value="4:3">4:3</option>
-          </select>
+          </Select>
         </div>
       </div>
 
@@ -629,45 +630,45 @@ export default function PowerPointEditor({
         {editable && (
           <div className="documents-power-point-editor__layout--12 admin-flex-row" aria-label="Thao tác slide">
             <span className="documents-power-point-editor__text--12 admin-muted-text">Thêm slide:</span>
-            <select value={newSlideType} onChange={(e) => setNewSlideType(e.target.value)}
+            <Select variant="plain" eventChange value={newSlideType} onChange={(e) => setNewSlideType(e.target.value)}
               className="documents-power-point-editor__select--2 admin-bg-surface" aria-label="Loại slide mới" style={{minWidth: '160px'}}>
               {SLIDE_TYPE_OPTIONS.map((o) => <option key={o.type} value={o.type}>{o.label}</option>)}
-            </select>
-            <button type="button" className="documents-power-point-editor__button--11 admin-bg-surface admin-pill" onClick={() => handleSlideOp("add", newSlideType)}>
+            </Select>
+            <Button type="button" className="documents-power-point-editor__button--11 admin-bg-surface admin-pill" onClick={() => handleSlideOp("add", newSlideType)}>
               <Plus className="documents-power-point-editor__plus--3" /> Thêm
-            </button>
-            <button type="button" className="documents-power-point-editor__button--11 admin-bg-surface admin-pill" disabled={!slides.length}
+            </Button>
+            <Button type="button" className="documents-power-point-editor__button--11 admin-bg-surface admin-pill" disabled={!slides.length}
               onClick={() => handleSlideOp("duplicate")} title="Nhân bản slide hiện tại">
               <DuplicateIcon className="documents-power-point-editor__duplicate-icon" /> Nhân bản
-            </button>
-            <button type="button" className="documents-power-point-editor__button--11 admin-bg-surface admin-pill" disabled={safeIndex <= 0}
+            </Button>
+            <Button type="button" className="documents-power-point-editor__button--11 admin-bg-surface admin-pill" disabled={safeIndex <= 0}
               onClick={() => handleSlideOp("move", -1)} title="Di chuyển slide lên trước">
               <ArrowUp className="documents-power-point-editor__arrow-up" /> Lên
-            </button>
-            <button type="button" className="documents-power-point-editor__button--11 admin-bg-surface admin-pill" disabled={safeIndex >= slides.length - 1}
+            </Button>
+            <Button type="button" className="documents-power-point-editor__button--11 admin-bg-surface admin-pill" disabled={safeIndex >= slides.length - 1}
               onClick={() => handleSlideOp("move", 1)} title="Di chuyển slide xuống sau">
               <ArrowDown className="documents-power-point-editor__arrow-down" /> Xuống
-            </button>
-            <button type="button" className="documents-power-point-editor__button--12 admin-border-danger admin-bg-surface admin-accent-surface admin-pill" disabled={slides.length <= 1}
+            </Button>
+            <Button type="button" className="documents-power-point-editor__button--12 admin-border-danger admin-bg-surface admin-accent-surface admin-pill" disabled={slides.length <= 1}
               onClick={() => handleSlideOp("delete")}
               title={slides.length <= 1 ? "Không xoá được slide cuối cùng" : "Xoá slide hiện tại"}>
               <Trash2 className="documents-power-point-editor__trash2--2" /> Xoá
-            </button>
+            </Button>
           </div>
         )}
         <div className="documents-power-point-editor__layout--13 admin-flex-row">
-          <button type="button" aria-label="Slide trước" disabled={safeIndex <= 0}
+          <Button type="button" aria-label="Slide trước" disabled={safeIndex <= 0}
             onClick={() => onIndexChange?.(Math.max(0, safeIndex - 1))}
-            className="documents-power-point-editor__button--13 admin-pill"><ChevronLeft className="documents-power-point-editor__chevron-left" /></button>
+            className="documents-power-point-editor__button--13 admin-pill"><ChevronLeft className="documents-power-point-editor__chevron-left" /></Button>
           <span className="documents-power-point-editor__text--13 admin-muted-text">
             {slides.length ? `Slide ${safeIndex + 1} / ${slides.length}` : "0 slide"}
           </span>
-          <button type="button" aria-label="Slide sau" disabled={safeIndex >= slides.length - 1}
+          <Button type="button" aria-label="Slide sau" disabled={safeIndex >= slides.length - 1}
             onClick={() => onIndexChange?.(Math.min(slides.length - 1, safeIndex + 1))}
-            className="documents-power-point-editor__button--13 admin-pill"><ChevronRight className="documents-power-point-editor__chevron-right" /></button>
+            className="documents-power-point-editor__button--13 admin-pill"><ChevronRight className="documents-power-point-editor__chevron-right" /></Button>
           <div className="documents-power-point-editor__layout--14 admin-flex-row admin-flex-grow">
             {slides.map((s, i) => (
-              <button key={i} type="button" onClick={() => onIndexChange?.(i)}
+              <Button key={i} type="button" onClick={() => onIndexChange?.(i)}
                 title={`Slide ${i + 1}: ${s.title || s.type}`}
                 draggable={editable}
                 onDragStart={editable ? (e) => {
@@ -694,7 +695,7 @@ export default function PowerPointEditor({
                   <SlideView slide={s} ratio={ratio} theme={theme} />
                 </div>
                 <span className="documents-power-point-editor__text--14">{i + 1}</span>
-              </button>
+              </Button>
             ))}
           </div>
         </div>

@@ -3,6 +3,7 @@ import { userService } from "../../../services/api.js";
 import { ChangePasswordCard } from "../profile/ProfileSections.jsx";
 import { btnPrimary, cardCls, inputCls } from "./parentStyles.js";
 
+import { Button, Input } from "../../../components/ui";
 // ── Cài đặt tài khoản ─────────────────────────────────────────────────────
 export default function SettingsSection({ user, showToast }) {
   const [name, setName] = useState(user?.name || "");
@@ -47,19 +48,19 @@ export default function SettingsSection({ user, showToast }) {
       <form onSubmit={saveProfile} className={`${cardCls} settings-section__form`}>
         <h2 className="settings-section__section-title">Thông tin cá nhân</h2>
         <label className="settings-section__label">Tên hiển thị
-          <input value={name} onChange={(e) => setName(e.target.value)} className={`${inputCls} settings-section__field`} autoComplete="nickname" required />
+          <Input variant="plain" eventChange value={name} onChange={(e) => setName(e.target.value)} className={`${inputCls} settings-section__field`} autoComplete="nickname" required />
         </label>
         <label className="settings-section__label">Họ tên đầy đủ
-          <input value={fullName} onChange={(e) => setFullName(e.target.value)} className={`${inputCls} settings-section__field`} autoComplete="name" required />
+          <Input variant="plain" eventChange value={fullName} onChange={(e) => setFullName(e.target.value)} className={`${inputCls} settings-section__field`} autoComplete="name" required />
         </label>
         <label className="settings-section__label">Số điện thoại / Zalo
-          <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className={`${inputCls} settings-section__field`} autoComplete="tel" placeholder="0901234567" />
+          <Input variant="plain" eventChange type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className={`${inputCls} settings-section__field`} autoComplete="tel" placeholder="0901234567" />
         </label>
         <label className="settings-section__label">Email
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={`${inputCls} settings-section__field`} autoComplete="email" placeholder="email@vidu.vn" />
+          <Input variant="plain" eventChange type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={`${inputCls} settings-section__field`} autoComplete="email" placeholder="email@vidu.vn" />
         </label>
         {profileError && <p className="settings-section__badge admin-border-danger admin-bg-surface admin-accent-surface">{profileError}</p>}
-        <button type="submit" disabled={savingProfile} className={btnPrimary}>{savingProfile ? "Đang lưu..." : "Lưu thông tin"}</button>
+        <Button type="submit" disabled={savingProfile} className={btnPrimary}>{savingProfile ? "Đang lưu..." : "Lưu thông tin"}</Button>
       </form>
       <ChangePasswordCard
         variant="parent"

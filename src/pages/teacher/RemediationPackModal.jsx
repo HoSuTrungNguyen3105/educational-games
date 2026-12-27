@@ -15,7 +15,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, BookOpen, PackagePlus, Search } from "lucide-react";
-import { Loader, Modal } from "../../components/ui";
+import { Loader, Modal, Button, Input } from "../../components/ui";
 import { remediationService } from "../../services/api.js";
 
 export default function RemediationPackModal({ classId, topic, students, onClose, onCreated }) {
@@ -96,7 +96,7 @@ export default function RemediationPackModal({ classId, topic, students, onClose
           </p>
           <label className="remediation-pack-modal__label admin-flex-row admin-bg-surface">
             <Search className="remediation-pack-modal__search" />
-            <input
+            <Input variant="plain" eventChange
               type="text"
               value={lessonQuery}
               onChange={(e) => setLessonQuery(e.target.value)}
@@ -105,7 +105,7 @@ export default function RemediationPackModal({ classId, topic, students, onClose
             />
           </label>
           <div className="remediation-pack-modal__layout--5 admin-flex-row">
-            <button
+            <Button
               type="button"
               onClick={() => setLessonId(null)}
               className={`remediation-pack-modal__button ${
@@ -124,7 +124,7 @@ export default function RemediationPackModal({ classId, topic, students, onClose
                       ? "Ngân hàng chưa có câu cơ bản nào cho chủ đề này"
                       : `Sẽ trích ${preview.willUse} câu cơ bản cùng chủ đề${preview.totalFound > preview.willUse ? ` (ngân hàng có ${preview.totalFound} câu)` : ""}`}
               </span>
-            </button>
+            </Button>
             {preview && shownLessons.length === 0 && (
               <p className="remediation-pack-modal__text--7">
                 {lessons.length === 0
@@ -135,7 +135,7 @@ export default function RemediationPackModal({ classId, topic, students, onClose
             {shownLessons.map((l) => {
               const active = lessonId === l.id;
               return (
-                <button
+                <Button
                   key={l.id}
                   type="button"
                   onClick={() => setLessonId(l.id)}
@@ -160,7 +160,7 @@ export default function RemediationPackModal({ classId, topic, students, onClose
                       ? `${l.questionCount} câu trắc nghiệm`
                       : "chưa có câu trắc nghiệm"}
                   </span>
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -205,15 +205,15 @@ export default function RemediationPackModal({ classId, topic, students, onClose
         )}
 
         <div className="remediation-pack-modal__layout--6 admin-flex-row">
-          <button
+          <Button
             type="button"
             className="remediation-pack-modal__button--4"
             onClick={onClose}
             disabled={creating}
           >
             Huỷ
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             className="remediation-pack-modal__button--5 admin-white-text admin-bg-surface admin-accent-surface"
             onClick={create}
@@ -221,7 +221,7 @@ export default function RemediationPackModal({ classId, topic, students, onClose
           >
             {creating ? <Loader /> : null}
             {creating ? "Đang tạo gói…" : "Tạo gói ôn tập"}
-          </button>
+          </Button>
         </div>
       </div>
     </Modal>

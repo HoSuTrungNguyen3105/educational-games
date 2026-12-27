@@ -1,4 +1,4 @@
-import { IconFile } from '../../components/ui/index.js';
+import { IconFile, Button, Input, Select } from '../../components/ui/index.js';
 import { useState, useEffect, useMemo } from 'react';
 import { classService, assignmentService, questionBankService } from '../../services/api.js';
 import { navigate } from '../../lib/router.js';
@@ -188,25 +188,25 @@ export default function AssignmentCreate() {
       <form onSubmit={handleSubmit} className="assignment-create__form">
         <div>
           <label className="assignment-create__label admin-muted-text">Tiêu đề bài thi *</label>
-          <input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })}
+          <Input variant="plain" eventChange value={form.title} onChange={e => setForm({ ...form, title: e.target.value })}
             className="assignment-create__field admin-panel-surface admin-bg-surface"
             placeholder="VD: Bài kiểm tra Toán chương 1" required />
         </div>
 
         <div>
           <label className="assignment-create__label admin-muted-text">Mô tả</label>
-          <textarea value={form.description} onChange={e => setForm({ ...form, description: e.target.value })}
+          <Input type="textarea" variant="plain" eventChange value={form.description} onChange={e => setForm({ ...form, description: e.target.value })}
             className="assignment-create__textarea admin-panel-surface admin-bg-surface"
             rows={2} placeholder="Mô tả bài thi (không bắt buộc)" />
         </div>
 
         <div>
           <label className="assignment-create__label admin-muted-text">Lớp *</label>
-          <select value={form.classId} onChange={e => setForm({ ...form, classId: e.target.value })}
+          <Select variant="plain" eventChange value={form.classId} onChange={e => setForm({ ...form, classId: e.target.value })}
             className="assignment-create__select admin-panel-surface admin-bg-surface">
             <option value="">Chọn lớp</option>
             {classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          </Select>
         </div>
 
         <div className="assignment-create__panel admin-panel-surface admin-bg-surface">
@@ -222,27 +222,27 @@ export default function AssignmentCreate() {
 
           <div className="assignment-create__block--2 admin-relative">
             <Search className="assignment-create__search admin-muted-text" />
-            <input value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
+            <Input variant="plain" eventChange value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
               placeholder="Tìm câu hỏi..."
               className="assignment-create__field--2 admin-bg-surface" />
           </div>
 
           {/* Phần chọn nhanh theo khoảng */}
           <div className="assignment-create__layout--6 admin-flex-row">
-            <input
+            <Input variant="plain" eventChange
               value={rangeInput}
               onChange={e => setRangeInput(e.target.value)}
               placeholder="VD: 1-20, 30-56"
               className="assignment-create__field--3 admin-flex-grow admin-bg-surface"
             />
-            <button
+            <Button
               type="button"
               onClick={handleRangeSelect}
               className="assignment-create__button admin-bg-surface admin-accent-surface"
             >
               Chọn khoảng
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               onClick={toggleAll}
               className="assignment-create__button--2 admin-muted-text admin-flex-row"
@@ -253,7 +253,7 @@ export default function AssignmentCreate() {
                 <Square className="assignment-create__square" />
               )}
               {selectedQuestions.size === filteredQuestions.length ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
-            </button>
+            </Button>
           </div>
           {rangeError && (
             <p className="assignment-create__text--4">{rangeError}</p>
@@ -268,10 +268,10 @@ export default function AssignmentCreate() {
             ) : questionsError ? (
               <div className="assignment-create__text--7">
                 <p className="assignment-create__text--8">Không tải được câu hỏi từ Ngân hàng câu hỏi: {questionsError}</p>
-                <button type="button" onClick={loadQuestions}
+                <Button type="button" onClick={loadQuestions}
                   className="assignment-create__button admin-bg-surface admin-accent-surface">
                   Thử lại
-                </button>
+                </Button>
               </div>
             ) : filteredQuestions.length === 0 ? (
               <p className="assignment-create__text--6 admin-muted-text">
@@ -281,7 +281,7 @@ export default function AssignmentCreate() {
               </p>
             ) : (
               filteredQuestions.map((q, index) => (
-                <button key={q.id} type="button" onClick={() => toggleQuestion(q.id)}
+                <Button key={q.id} type="button" onClick={() => toggleQuestion(q.id)}
                   className={`assignment-create__button--3 ${selectedQuestions.has(q.id)
                     ? "assignment-create__button--4 admin-bg-surface admin-accent-surface"
                     : "assignment-create__button--5 admin-bg-surface"
@@ -311,7 +311,7 @@ export default function AssignmentCreate() {
                       </div>
                     </div>
                   </div>
-                </button>
+                </Button>
               ))
             )}
           </div>
@@ -326,35 +326,35 @@ export default function AssignmentCreate() {
           <TemplatePicker value={form.templateId} onChange={templateId => setForm({ ...form, templateId })} />
           <div>
             <label className="assignment-create__label admin-muted-text">Môn học</label>
-            <select value={form.subjectId} onChange={e => {
+            <Select variant="plain" eventChange value={form.subjectId} onChange={e => {
               const opt = subjectOptions.find(s => s.id === e.target.value);
               setForm({ ...form, subjectId: e.target.value, subject: opt ? opt.name : form.subject });
             }}
               className="assignment-create__select--2 admin-bg-surface">
               <option value="">— Chọn môn học —</option>
               {subjectOptions.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-            </select>
+            </Select>
           </div>
 
           <div>
             <label className="assignment-create__label--2 admin-muted-text">Thời gian làm bài *</label>
             <div className="assignment-create__grid">
               {TIME_OPTIONS.map(opt => (
-                <button key={opt.value} type="button"
+                <Button key={opt.value} type="button"
                   onClick={() => setForm({ ...form, examDuration: opt.value })}
                   className={`assignment-create__button--6 ${form.examDuration === opt.value
                     ? "assignment-create__button--7 admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface"
                     : "assignment-create__button--8 admin-bg-surface"
                     }`}>
                   {opt.label}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
 
           <div>
             <label className="assignment-create__label admin-muted-text">Hạn nộp (tùy chọn)</label>
-            <input type="datetime-local" value={form.deadline}
+            <Input variant="plain" eventChange type="datetime-local" value={form.deadline}
               onChange={e => setForm({ ...form, deadline: e.target.value })}
               className="assignment-create__field--4 admin-bg-surface" />
           </div>
@@ -363,14 +363,14 @@ export default function AssignmentCreate() {
             <label className="assignment-create__label--2 admin-muted-text">Số lần làm bài</label>
             <div className="assignment-create__grid--2">
               {ATTEMPT_OPTIONS.map(opt => (
-                <button key={opt.value} type="button"
+                <Button key={opt.value} type="button"
                   onClick={() => setForm({ ...form, maxAttempts: opt.value })}
                   className={`assignment-create__button--6 ${form.maxAttempts === opt.value
                     ? "assignment-create__button--7 admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface"
                     : "assignment-create__button--8 admin-bg-surface"
                     }`}>
                   {opt.label}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -385,14 +385,14 @@ export default function AssignmentCreate() {
         )}
 
         <div className="assignment-create__layout--9 admin-flex-row">
-          <button type="submit" disabled={submitting || !form.classId || !form.title || selectedQuestions.size === 0}
+          <Button type="submit" disabled={submitting || !form.classId || !form.title || selectedQuestions.size === 0}
             className="assignment-create__button--9 admin-white-text admin-bg-surface admin-accent-surface">
             {submitting ? 'Đang tạo...' : 'Tạo bài thi'}
-          </button>
-          <button type="button" onClick={() => navigate('/dashboard/assignments')}
+          </Button>
+          <Button type="button" onClick={() => navigate('/dashboard/assignments')}
             className="assignment-create__button--10 admin-muted-text admin-bg-surface admin-accent-surface">
             Hủy
-          </button>
+          </Button>
         </div>
       </form>
     </div>

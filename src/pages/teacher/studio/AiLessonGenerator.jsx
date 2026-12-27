@@ -6,7 +6,7 @@ import { lessonService } from "../../../services/lessonService.js";
 import { setupService } from "../../../services/setupService.js";
 import { isLessonAnswerCorrect } from "../../../components/studio/lessonAnswer.js";
 import { LessonPageView } from "../../../components/studio/LessonPlayer.jsx";
-import { ConfirmModal, GhostButton, PrimaryButton, Select } from "../../../components/ui";
+import { ConfirmModal, Select, Button, Input } from "../../../components/ui";
 import { useConfirm } from "../../../hooks/useConfirm.js";
 import "./studio.css";
 
@@ -403,9 +403,9 @@ export default function AiLessonGenerator({ showToast }) {
   return (
     <div>
       <div className="studio-ai-lesson-generator__layout--2 admin-flex-row">
-        <GhostButton onClick={() => navigate("/dashboard/ai-lesson-creator")} className="studio-ai-lesson-generator__ghost-button">
+        <Button variant="ghost" onClick={() => navigate("/dashboard/ai-lesson-creator")} className="studio-ai-lesson-generator__ghost-button">
           <ArrowLeft className="studio-ai-lesson-generator__arrow-left" /> Danh sách bài học
-        </GhostButton>
+        </Button>
         <div className="studio-ai-lesson-generator__block--2 admin-flex-grow admin-min-width-zero">
           <h1 className="studio-ai-lesson-generator__title admin-flex-row">
             <Sparkles className="studio-ai-lesson-generator__sparkles" /> Tạo bài học với AI
@@ -416,12 +416,12 @@ export default function AiLessonGenerator({ showToast }) {
         </div>
         {draft && (
           <div className="studio-ai-lesson-generator__layout--3 admin-flex-row">
-            <GhostButton onClick={handleRegenerate} disabled={generating} className="studio-ai-lesson-generator__ghost-button">
+            <Button variant="ghost" onClick={handleRegenerate} disabled={generating} className="studio-ai-lesson-generator__ghost-button">
               <RotateCcw className="studio-ai-lesson-generator__rotate-ccw" /> Tạo lại
-            </GhostButton>
-            <PrimaryButton onClick={handleSave} disabled={saving || generating} className="studio-ai-lesson-generator__primary-button">
+            </Button>
+            <Button variant="primary" onClick={handleSave} disabled={saving || generating} className="studio-ai-lesson-generator__primary-button">
               <Save className="studio-ai-lesson-generator__save" /> {saving ? "Đang lưu…" : "Lưu vào danh sách bài học"}
-            </PrimaryButton>
+            </Button>
           </div>
         )}
       </div>
@@ -445,7 +445,7 @@ export default function AiLessonGenerator({ showToast }) {
                   options={subjects.map((s) => ({ value: s.name, label: s.name }))}
                 />
               ) : (
-                <input className="studio-field" value={form.subject}
+                <Input variant="plain" eventChange className="studio-field" value={form.subject}
                   onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))}
                   placeholder="VD: Toán" />
               )}
@@ -460,7 +460,7 @@ export default function AiLessonGenerator({ showToast }) {
               <span className="studio-field-label">Độ dài bài học</span>
               <div className="studio-ai-lesson-generator__grid--2">
                 {LENGTH_OPTIONS.map((opt) => (
-                  <button key={opt.id} type="button"
+                  <Button key={opt.id} type="button"
                     onClick={() => setForm((f) => ({ ...f, length: opt.id }))}
                     className={`studio-ai-lesson-generator__button ${
                       form.length === opt.id
@@ -469,28 +469,28 @@ export default function AiLessonGenerator({ showToast }) {
                     }`}>
                     <span className="studio-ai-lesson-generator__text--5">{opt.label}</span>
                     <span className="studio-ai-lesson-generator__text--6 admin-muted-text">{opt.hint}</span>
-                  </button>
+                  </Button>
                 ))}
               </div>
 
               <span className="studio-field-label">Bạn muốn AI soạn bài gì?</span>
-              <textarea className="studio-field" rows={6} value={form.prompt}
+              <Input type="textarea" variant="plain" eventChange className="studio-field" rows={6} value={form.prompt}
                 onChange={(e) => setForm((f) => ({ ...f, prompt: e.target.value }))}
                 placeholder="VD: Soạn bài về phép nhân với số có một chữ số, nhiều ví dụ gần gũi, câu hỏi kiểm tra ở mức vừa…" />
               <div className="studio-ai-lesson-generator__layout--4 admin-flex-row">
                 {PROMPT_SUGGESTIONS.map((s) => (
-                  <button key={s} type="button"
+                  <Button key={s} type="button"
                     onClick={() => setForm((f) => ({ ...f, prompt: s }))}
                     className="studio-ai-lesson-generator__button--4 admin-muted-text admin-panel-surface admin-bg-surface admin-pill">
                     {s}
-                  </button>
+                  </Button>
                 ))}
               </div>
 
-              <PrimaryButton onClick={doGenerate} disabled={generating}
+              <Button variant="primary" onClick={doGenerate} disabled={generating}
                 className="studio-ai-lesson-generator__primary-button--2">
                 <Sparkles className="studio-ai-lesson-generator__sparkles--2" /> {generating ? "AI đang soạn bài…" : "✨ Tạo bài học với AI"}
-              </PrimaryButton>
+              </Button>
               <p className="studio-ai-lesson-generator__text--7 admin-muted-text">
                 Bài AI soạn chỉ là bản nháp — bạn xem trước, chỉnh sửa rồi mới lưu. Nội dung chưa kiểm chứng, hãy đọc lại trước khi xuất bản cho học sinh.
               </p>
@@ -499,43 +499,43 @@ export default function AiLessonGenerator({ showToast }) {
             <div>
               <div className="studio-ai-lesson-generator__layout--5 admin-flex-row">
                 <h2 className="studio-ai-lesson-generator__section-title admin-flex-grow">Chỉnh sửa bản nháp</h2>
-                <GhostButton onClick={handleBackToForm} className="studio-ai-lesson-generator__ghost-button">
+                <Button variant="ghost" onClick={handleBackToForm} className="studio-ai-lesson-generator__ghost-button">
                   <FileText className="studio-ai-lesson-generator__file-text" /> Soạn yêu cầu mới
-                </GhostButton>
+                </Button>
               </div>
               <p className="studio-ai-lesson-generator__text--8 admin-muted-text">
                 Mẹo: bấm vào bất kỳ phần tử nào trong bản xem trước bên phải để nhảy tới đúng chỗ sửa của phần tử đó.
               </p>
 
               <span className="studio-field-label">Tiêu đề bài học</span>
-              <input className="studio-field" value={draft.title}
+              <Input variant="plain" eventChange className="studio-field" value={draft.title}
                 onChange={(e) => setMetaField("title", e.target.value)} maxLength={200} />
 
               <div className="studio-ai-lesson-generator__grid--3">
                 <div>
                   <span className="studio-field-label">Môn học</span>
-                  <select className="studio-field" value={draft.subjectId || ""}
+                  <Select variant="plain" eventChange className="studio-field" value={draft.subjectId || ""}
                     onChange={(e) => setMetaField("subjectId", e.target.value || null)}>
                     <option value="">— Chưa phân môn —</option>
                     {subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-                  </select>
+                  </Select>
                 </div>
                 <div>
                   <span className="studio-field-label">Lớp</span>
-                  <select className="studio-field" value={draft.grade ?? ""}
+                  <Select variant="plain" eventChange className="studio-field" value={draft.grade ?? ""}
                     onChange={(e) => setMetaField("grade", e.target.value === "" ? null : Number(e.target.value))}>
                     <option value="">Chưa phân lớp</option>
                     {[1, 2, 3, 4, 5].map((g) => <option key={g} value={g}>Lớp {g}</option>)}
-                  </select>
+                  </Select>
                 </div>
               </div>
 
               <span className="studio-field-label">Mô tả</span>
-              <input className="studio-field" value={draft.description || ""}
+              <Input variant="plain" eventChange className="studio-field" value={draft.description || ""}
                 onChange={(e) => setMetaField("description", e.target.value)} maxLength={2000} />
 
               <span className="studio-field-label">Mục tiêu học tập (mỗi mục tiêu một dòng)</span>
-              <textarea className="studio-field" rows={3} value={draft.objectives || ""}
+              <Input type="textarea" variant="plain" eventChange className="studio-field" rows={3} value={draft.objectives || ""}
                 onChange={(e) => setMetaField("objectives", e.target.value)} />
 
               {bindings.sections.map((s, i) => {
@@ -550,35 +550,35 @@ export default function AiLessonGenerator({ showToast }) {
                     {headingEl && (
                       <div className={fieldWrapClass(s.headingElId)}>
                         <span className="studio-field-label">Tiêu đề phần</span>
-                        <input className="studio-field" ref={refFor(s.headingElId)} value={headingEl.props?.text || ""}
+                        <Input variant="plain" eventChange className="studio-field" ref={refFor(s.headingElId)} value={headingEl.props?.text || ""}
                           onChange={(e) => setElementText(s.headingElId, e.target.value)} maxLength={200} />
                       </div>
                     )}
                     {hookEl && (
                       <div className={fieldWrapClass(s.hookElId)}>
                         <span className="studio-field-label">Câu dẫn nhập (xoá trắng nếu không cần)</span>
-                        <textarea className="studio-field" ref={refFor(s.hookElId)} rows={2} value={hookEl.props?.text || ""}
+                        <Input type="textarea" variant="plain" eventChange className="studio-field" ref={refFor(s.hookElId)} rows={2} value={hookEl.props?.text || ""}
                           onChange={(e) => setElementText(s.hookElId, e.target.value)} />
                       </div>
                     )}
                     {contentEl && (
                       <div className={fieldWrapClass(s.contentElId)}>
                         <span className="studio-field-label">Nội dung</span>
-                        <textarea className="studio-field" ref={refFor(s.contentElId)} rows={6} value={contentEl.props?.text || ""}
+                        <Input type="textarea" variant="plain" eventChange className="studio-field" ref={refFor(s.contentElId)} rows={6} value={contentEl.props?.text || ""}
                           onChange={(e) => setElementText(s.contentElId, e.target.value)} />
                       </div>
                     )}
                     {exampleEl && (
                       <div className={fieldWrapClass(s.exampleElId)}>
                         <span className="studio-field-label">Ví dụ minh hoạ (xoá trắng nếu không cần)</span>
-                        <textarea className="studio-field" ref={refFor(s.exampleElId)} rows={3} value={exampleEl.props?.text || ""}
+                        <Input type="textarea" variant="plain" eventChange className="studio-field" ref={refFor(s.exampleElId)} rows={3} value={exampleEl.props?.text || ""}
                           onChange={(e) => setElementText(s.exampleElId, e.target.value)} />
                       </div>
                     )}
                     {takeawayEl && (
                       <div className={fieldWrapClass(s.takeawayElId)}>
                         <span className="studio-field-label">Điểm cần ghi nhớ (xoá trắng nếu không cần)</span>
-                        <textarea className="studio-field" ref={refFor(s.takeawayElId)} rows={2} value={takeawayEl.props?.text || ""}
+                        <Input type="textarea" variant="plain" eventChange className="studio-field" ref={refFor(s.takeawayElId)} rows={2} value={takeawayEl.props?.text || ""}
                           onChange={(e) => setElementText(s.takeawayElId, e.target.value)} />
                       </div>
                     )}
@@ -600,13 +600,13 @@ export default function AiLessonGenerator({ showToast }) {
                       <span className="studio-ai-lesson-generator__text--11 admin-muted-text">— nằm ở trang riêng ngay sau phần của nó, bấm từng bước ngay trong bản xem trước</span>
                     </p>
                     <span className="studio-field-label">Tiêu đề mô phỏng</span>
-                    <input className="studio-field" value={p.title || ""}
+                    <Input variant="plain" eventChange className="studio-field" value={p.title || ""}
                       onChange={(e) => setSimulationProps(sim.elId, { title: e.target.value })} maxLength={120} />
                     <span className="studio-field-label">Giới thiệu (có thể để trống)</span>
-                    <input className="studio-field" value={p.intro || ""}
+                    <Input variant="plain" eventChange className="studio-field" value={p.intro || ""}
                       onChange={(e) => setSimulationProps(sim.elId, { intro: e.target.value })} maxLength={300} />
                     <span className="studio-field-label">Các bước mô phỏng (mỗi dòng một bước, từ 2 đến 5 bước)</span>
-                    <textarea className="studio-field" rows={5}
+                    <Input type="textarea" variant="plain" eventChange className="studio-field" rows={5}
                       value={(Array.isArray(p.steps) ? p.steps : []).join("\n")}
                       onChange={(e) => setSimulationProps(sim.elId, { steps: e.target.value.split("\n") })} />
                     {p.visual && (
@@ -628,7 +628,7 @@ export default function AiLessonGenerator({ showToast }) {
                 return summaryEl ? (
                   <div className={`studio-ai-lesson-generator__panel--3 admin-bg-surface ${fieldWrapClass(bindings.summary.textElId)}`}>
                     <span className="studio-field-label">Tổng kết bài học (trang cuối phần nội dung)</span>
-                    <textarea className="studio-field" ref={refFor(bindings.summary.textElId)} rows={4}
+                    <Input type="textarea" variant="plain" eventChange className="studio-field" ref={refFor(bindings.summary.textElId)} rows={4}
                       value={summaryEl.props?.text || ""}
                       onChange={(e) => setElementText(bindings.summary.textElId, e.target.value)} />
                   </div>
@@ -650,22 +650,22 @@ export default function AiLessonGenerator({ showToast }) {
                           selectedElId === q.elId ? "studio-ai-lesson-generator__panel--8" : "studio-ai-lesson-generator__panel--6"
                         }`}>
                         <span className="studio-field-label">Câu {qi + 1}</span>
-                        <textarea className="studio-field" rows={2} value={p.prompt || ""}
+                        <Input type="textarea" variant="plain" eventChange className="studio-field" rows={2} value={p.prompt || ""}
                           onChange={(e) => setQuestionProps(q.elId, { prompt: e.target.value })} />
                         <div className="studio-ai-lesson-generator__block--4">
                           {(p.options || []).map((opt, oi) => (
                             <label key={opt.id} className="studio-ai-lesson-generator__label admin-flex-row">
-                              <input type="radio" name={`correct-${q.elId}`} checked={p.correctAnswer === opt.id}
+                              <Input variant="plain" eventChange type="radio" name={`correct-${q.elId}`} checked={p.correctAnswer === opt.id}
                                 onChange={() => setQuestionProps(q.elId, { correctAnswer: opt.id })}
                                 className="studio-ai-lesson-generator__field" />
                               <span className="studio-ai-lesson-generator__text--13 admin-muted-text">{LETTERS[oi]}</span>
-                              <input className="studio-ai-lesson-generator__field--2 admin-flex-grow studio-field" value={opt.content}
+                              <Input variant="plain" eventChange className="studio-ai-lesson-generator__field--2 admin-flex-grow studio-field" value={opt.content}
                                 onChange={(e) => setOptionContent(q.elId, opt.id, e.target.value)} maxLength={500} />
                             </label>
                           ))}
                         </div>
                         <span className="studio-field-label">Giải thích đáp án</span>
-                        <input className="studio-field" value={p.explanation || ""}
+                        <Input variant="plain" eventChange className="studio-field" value={p.explanation || ""}
                           onChange={(e) => setQuestionProps(q.elId, { explanation: e.target.value })} maxLength={1000} />
                       </div>
                     );

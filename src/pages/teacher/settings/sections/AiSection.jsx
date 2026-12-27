@@ -1,7 +1,7 @@
 import { Sparkles } from 'lucide-react'
+import { Button, Input, ToggleSwitch } from "../../../../components/ui";
 import { invalidateAiAvailability } from '../../../../hooks/useAiAvailability.js'
 import { clampLowScoreThreshold } from '../../../../lib/aiThreshold.js'
-import { PrimaryButton, ToggleSwitch, Input } from '../../../../components/ui'
 import { stateOf } from '../utils.js'
 import { Card, Pill } from '../components.jsx'
 
@@ -38,9 +38,9 @@ export default function AiSection({ canEdit, config, system }) {
       hint="AI chạy qua nhà cung cấp Groq (đám mây, miễn phí) và chỉ Backend API gọi tới — trình duyệt không biết khóa truy cập của nó. Bật công tắc bên dưới thì các tính năng AI mới hoạt động; chọn model ngay trong thẻ này."
       actions={
         canEdit && (
-          <PrimaryButton disabled={cfgSaving || !cfg} onClick={saveAi} className="ai-section__card--2">
+          <Button variant="primary" disabled={cfgSaving || !cfg} onClick={saveAi} className="ai-section__card--2">
             {cfgSaving ? 'Đang lưu…' : 'Lưu cấu hình AI'}
-          </PrimaryButton>
+          </Button>
         )
       }>
       <div className="ai-section__layout admin-flex-row">
@@ -105,7 +105,7 @@ export default function AiSection({ canEdit, config, system }) {
             {(cfg?.ai?.modelOptions || []).map((m) => {
               const selected = (cfg?.ai?.model || cfg.ai.modelOptions[0]?.id) === m.id
               return (
-                <button key={m.id} type="button" role="radio" aria-checked={selected}
+                <Button key={m.id} type="button" role="radio" aria-checked={selected}
                   disabled={!canEdit || cfgSaving}
                   onClick={() => patchCfg((c) => { c.ai = { ...(c.ai || {}), model: m.id }; return c })}
                   className={`ai-section__button ${selected ? "ai-section__button--2 admin-bg-surface admin-accent-surface" : "ai-section__button--3 admin-bg-surface"} ${!canEdit || cfgSaving ? "ai-section__button--4" : "ai-section__button--5"}`}>
@@ -116,7 +116,7 @@ export default function AiSection({ canEdit, config, system }) {
                   <div className="ai-section__text--10 admin-muted-text">{m.id}</div>
                   <div className="ai-section__text--11 admin-muted-text">{m.note}</div>
                   <div className="ai-section__text--12 admin-muted-text">{m.limits}</div>
-                </button>
+                </Button>
               )
             })}
           </div>

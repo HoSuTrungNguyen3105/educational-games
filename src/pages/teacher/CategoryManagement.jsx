@@ -1,7 +1,5 @@
 import { setupService } from '../../services/setupService.js'
-import { CrudManagementPage } from '../../components/ui'
-
-// Trang Danh mục: toàn bộ logic danh sách/tìm kiếm/phân trang/xoá hàng
+import { CrudManagementPage } from '../../components/ui';// Trang Danh mục: toàn bộ logic danh sách/tìm kiếm/phân trang/xoá hàng
 // loạt nằm ở CrudManagementPage dùng chung — ở đây chỉ khai cấu hình.
 export default function CategoryManagement({ showToast }) {
   return (

@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Button, Input, Select, ManagementHeader, ConfirmModal, Loader } from "../../components/ui";
 import { Copy, Download, FolderOpen, Save, SlidersHorizontal, X } from 'lucide-react'
 import { gameConfigStore } from '../../services/api.js'
 import { useDirtySnapshot } from '../../lib/hooks.js'
-import {
-  ManagementHeader, PrimaryButton, GhostButton, IconButton, ConfirmModal, Loader,
-} from '../../components/ui'
 import {
   VTH_CONFIG_KEY, defaultVth, resolveCfg, validateVth, canonLevel, vthOut,
   prettyJ, blankLevel, blankSpawn, levelStats, THEMES, KIND_LABEL,
@@ -236,11 +234,11 @@ export default function VthConfigManagement({ showToast }) {
 
   const topActions = (
     <div className="vth-config__layout--2 admin-flex-row">
-      <GhostButton onClick={revert} className="vth-config__ghost-button" disabled={!dirty}>Hoàn tác</GhostButton>
-      <GhostButton onClick={() => setAskReset(true)} className="vth-config__ghost-button">Mặc định</GhostButton>
-      <PrimaryButton onClick={save} disabled={!!errors.length || (!dirty && fromStore)} className="vth-config__primary-button">
+      <Button variant="ghost" onClick={revert} className="vth-config__ghost-button" disabled={!dirty}>Hoàn tác</Button>
+      <Button variant="ghost" onClick={() => setAskReset(true)} className="vth-config__ghost-button">Mặc định</Button>
+      <Button variant="primary" onClick={save} disabled={!!errors.length || (!dirty && fromStore)} className="vth-config__primary-button">
         {saving ? 'Đang lưu...' : <span className="vth-config__text--3"><Save className="vth-config__save" /> Lưu vào game</span>}
-      </PrimaryButton>
+      </Button>
     </div>
   )
 
@@ -269,23 +267,23 @@ export default function VthConfigManagement({ showToast }) {
       )}
 
       <div className="vth-config__layout--4 admin-flex-row">
-        <button onClick={() => setTab('visual')} className={chipCls(tab === 'visual')}><span className="vth-config__text--3"><SlidersHorizontal className="vth-config__sliders-horizontal" /> Trực quan</span></button>
-        <button onClick={() => setTab('json')} className={chipCls(tab === 'json')}>{'{ } JSON'}</button>
+        <Button onClick={() => setTab('visual')} className={chipCls(tab === 'visual')}><span className="vth-config__text--3"><SlidersHorizontal className="vth-config__sliders-horizontal" /> Trực quan</span></Button>
+        <Button onClick={() => setTab('json')} className={chipCls(tab === 'json')}>{'{ } JSON'}</Button>
       </div>
 
       {tab === 'json' ? (
         <div className="vth-config__block--2">
-          <textarea
+          <Input type="textarea" variant="plain" eventChange
             value={jsonView}
             onChange={(e) => { setJsonDraft(e.target.value); setJsonErr('') }}
             spellCheck={false}
             className="vth-config__textarea admin-bg-surface"
           />
           <div className="vth-config__layout--2 admin-flex-row">
-            <PrimaryButton onClick={applyJson} className="vth-config__primary-button">Cập nhật từ JSON</PrimaryButton>
-            <GhostButton onClick={copyJson} className="vth-config__ghost-button"><span className="vth-config__text--3"><Copy className="vth-config__copy" /> Sao chép</span></GhostButton>
-            <GhostButton onClick={downloadJson} className="vth-config__ghost-button"><span className="vth-config__text--3"><Download className="vth-config__download" /> Tải xuống</span></GhostButton>
-            <GhostButton onClick={pickJson} className="vth-config__ghost-button"><span className="vth-config__text--3"><FolderOpen className="vth-config__folder-open" /> Nạp file</span></GhostButton>
+            <Button variant="primary" onClick={applyJson} className="vth-config__primary-button">Cập nhật từ JSON</Button>
+            <Button variant="ghost" onClick={copyJson} className="vth-config__ghost-button"><span className="vth-config__text--3"><Copy className="vth-config__copy" /> Sao chép</span></Button>
+            <Button variant="ghost" onClick={downloadJson} className="vth-config__ghost-button"><span className="vth-config__text--3"><Download className="vth-config__download" /> Tải xuống</span></Button>
+            <Button variant="ghost" onClick={pickJson} className="vth-config__ghost-button"><span className="vth-config__text--3"><FolderOpen className="vth-config__folder-open" /> Nạp file</span></Button>
           </div>
           {jsonErr && <pre className="vth-config__panel--2 admin-border-danger admin-bg-surface admin-accent-surface note-card">{jsonErr}</pre>}
         </div>
@@ -293,10 +291,10 @@ export default function VthConfigManagement({ showToast }) {
         <>
           <div className="vth-config__layout--5 admin-flex-row">
             {cfg.levels.map((l, i) => (
-              <button key={i} onClick={() => setLvl(i)} className={chipCls(i === lvl)}>Màn {i + 1}</button>
+              <Button key={i} onClick={() => setLvl(i)} className={chipCls(i === lvl)}>Màn {i + 1}</Button>
             ))}
-            <button onClick={() => { patchLevels((ls) => ls.push(blankLevel())); setLvl(cfg.levels.length) }}
-              className={chipCls(false)}>+ Thêm</button>
+            <Button onClick={() => { patchLevels((ls) => ls.push(blankLevel())); setLvl(cfg.levels.length) }}
+              className={chipCls(false)}>+ Thêm</Button>
           </div>
 
           {!L ? (
@@ -307,28 +305,28 @@ export default function VthConfigManagement({ showToast }) {
                 <div className="vth-config__layout--6 admin-flex-row">
                   <h3 className="vth-config__subsection-title">Màn {lvl + 1}</h3>
                   <div className="vth-config__layout--7 admin-flex-row">
-                    <button onClick={() => { patchLevels((ls) => { const n = clone(ls[lvl]); n.name = (n.name || 'Màn') + ' (bản sao)'; ls.splice(lvl + 1, 0, n) }); setLvl(lvl + 1) }}
-                      className="vth-config__button">Nhân bản</button>
-                    <button onClick={() => setAskDelLvl(true)} disabled={cfg.levels.length < 2}
-                      className="vth-config__button--2 admin-border-danger">Xóa màn</button>
+                    <Button onClick={() => { patchLevels((ls) => { const n = clone(ls[lvl]); n.name = (n.name || 'Màn') + ' (bản sao)'; ls.splice(lvl + 1, 0, n) }); setLvl(lvl + 1) }}
+                      className="vth-config__button">Nhân bản</Button>
+                    <Button onClick={() => setAskDelLvl(true)} disabled={cfg.levels.length < 2}
+                      className="vth-config__button--2 admin-border-danger">Xóa màn</Button>
                   </div>
                 </div>
 
                 <div className="vth-config__grid">
-                  <F label="Tên màn"><input className={box} value={L.name || ''} onChange={(e) => setField('name', e.target.value)} /></F>
+                  <F label="Tên màn"><Input variant="plain" eventChange className={box} value={L.name || ''} onChange={(e) => setField('name', e.target.value)} /></F>
                   <F label="Bối cảnh">
-                    <select className={box} value={L.theme || 'day'} onChange={(e) => setField('theme', e.target.value)}>
+                    <Select variant="plain" eventChange className={box} value={L.theme || 'day'} onChange={(e) => setField('theme', e.target.value)}>
                       {Object.keys(THEMES).map((k) => <option key={k} value={k}>{THEMES[k]}</option>)}
-                    </select>
+                    </Select>
                   </F>
                   <F label="Số hàng cỏ (3–6)">
-                    <input type="number" min={3} max={6} className={box} value={L.rows ?? 5}
+                    <Input variant="plain" eventChange type="number" min={3} max={6} className={box} value={L.rows ?? 5}
                       onChange={(e) => setField('rows', Math.min(6, Math.max(3, Math.round(num(e.target.value, 5)))))} />
                   </F>
-                  <F label="Nắng ban đầu"><input type="number" min={0} className={box} value={L.startSun ?? 150} onChange={(e) => setField('startSun', Math.round(num(e.target.value, 150)))} /></F>
-                  <F label="Nắng rơi: lần đầu (s)"><input type="number" min={0} className={box} value={L.skySun?.first ?? 6} onChange={(e) => setSky('first', e.target.value)} /></F>
-                  <F label="Nắng rơi: mỗi (s)" hint="0 = không có nắng rơi"><input type="number" min={0} className={box} value={L.skySun?.every ?? 9} onChange={(e) => setSky('every', e.target.value)} /></F>
-                  <F label="Nắng mỗi lần"><input type="number" min={1} className={box} value={L.skySun?.amount ?? 25} onChange={(e) => setSky('amount', e.target.value)} /></F>
+                  <F label="Nắng ban đầu"><Input variant="plain" eventChange type="number" min={0} className={box} value={L.startSun ?? 150} onChange={(e) => setField('startSun', Math.round(num(e.target.value, 150)))} /></F>
+                  <F label="Nắng rơi: lần đầu (s)"><Input variant="plain" eventChange type="number" min={0} className={box} value={L.skySun?.first ?? 6} onChange={(e) => setSky('first', e.target.value)} /></F>
+                  <F label="Nắng rơi: mỗi (s)" hint="0 = không có nắng rơi"><Input variant="plain" eventChange type="number" min={0} className={box} value={L.skySun?.every ?? 9} onChange={(e) => setSky('every', e.target.value)} /></F>
+                  <F label="Nắng mỗi lần"><Input variant="plain" eventChange type="number" min={1} className={box} value={L.skySun?.amount ?? 25} onChange={(e) => setSky('amount', e.target.value)} /></F>
                 </div>
 
                 <div>
@@ -337,10 +335,10 @@ export default function VthConfigManagement({ showToast }) {
                     {Object.entries(c.plants).map(([p, info]) => {
                       const on = (L.plants || []).includes(p)
                       return (
-                        <button key={p} onClick={() => togglePlant(p)}
+                        <Button key={p} onClick={() => togglePlant(p)}
                           className={`vth-config__button--3 admin-pill ${on ? "vth-config__button--4 admin-bg-surface admin-accent-surface" : "vth-config__button--5 admin-muted-text admin-bg-surface"}`}>
                           {info.icon} {info.name}
-                        </button>
+                        </Button>
                       )
                     })}
                   </div>
@@ -368,48 +366,48 @@ export default function VthConfigManagement({ showToast }) {
 
               <div className="vth-config__layout--8 admin-flex-row">
                 <h3 className="vth-config__subsection-title">Danh sách sự kiện ({L.timeline.length})</h3>
-                <button onClick={addEvent} className="vth-config__button--6 admin-ink-surface admin-bg-surface admin-accent-surface">+ Thêm sự kiện</button>
+                <Button onClick={addEvent} className="vth-config__button--6 admin-ink-surface admin-bg-surface admin-accent-surface">+ Thêm sự kiện</Button>
               </div>
 
               <div className="vth-config__block--6">
                 {L.timeline.map((e, i) => (
                   <div key={i} className="vth-config__block--7 note-card">
                     <div className="vth-config__grid--3">
-                      <F label="Giây"><input type="number" min={0} step={0.5} className={box} value={e.t} onChange={(ev) => setEvent(i, 't', ev.target.value)} /></F>
+                      <F label="Giây"><Input variant="plain" eventChange type="number" min={0} step={0.5} className={box} value={e.t} onChange={(ev) => setEvent(i, 't', ev.target.value)} /></F>
                       <F label="Thông báo giữa màn hình (tuỳ chọn)">
-                        <input className={box} value={e.banner || ''} placeholder="Ví dụ: Đợt quái lớn!" onChange={(ev) => setEvent(i, 'banner', ev.target.value)} />
+                        <Input variant="plain" eventChange className={box} value={e.banner || ''} placeholder="Ví dụ: Đợt quái lớn!" onChange={(ev) => setEvent(i, 'banner', ev.target.value)} />
                       </F>
                       <label className="vth-config__label--3 admin-flex-row">
-                        <input type="checkbox" checked={!!e.flag} onChange={(ev) => setEvent(i, 'flag', ev.target.checked)} className="vth-config__field--2" /> Cờ
+                        <Input variant="plain" eventChange type="checkbox" checked={!!e.flag} onChange={(ev) => setEvent(i, 'flag', ev.target.checked)} className="vth-config__field--2" /> Cờ
                       </label>
-                      <button onClick={() => patchEvents((tl) => tl.splice(i, 1))}
-                        className="vth-config__button--7 admin-border-danger">Xóa</button>
+                      <Button onClick={() => patchEvents((tl) => tl.splice(i, 1))}
+                        className="vth-config__button--7 admin-border-danger">Xóa</Button>
                     </div>
 
                     {e.spawn.map((s, j) => (
                       <div key={j} className="vth-config__grid--4">
                         <F label="Quái">
-                          <select className={box} value={s.monster} onChange={(ev) => setSpawn(i, j, 'monster', ev.target.value)}>
+                          <Select variant="plain" eventChange className={box} value={s.monster} onChange={(ev) => setSpawn(i, j, 'monster', ev.target.value)}>
                             {monsters.map((m) => <option key={m} value={m}>{c.monsters[m].icon} {c.monsters[m].name} ({m})</option>)}
-                          </select>
+                          </Select>
                         </F>
                         <F label="Hàng">
-                          <select className={box} value={String(s.row)} onChange={(ev) => setSpawn(i, j, 'row', ev.target.value)}>
+                          <Select variant="plain" eventChange className={box} value={String(s.row)} onChange={(ev) => setSpawn(i, j, 'row', ev.target.value)}>
                             <option value="random">Ngẫu nhiên</option>
                             <option value="all">Tất cả hàng</option>
                             {Array.from({ length: L.rows || 5 }, (_, r) => <option key={r} value={String(r + 1)}>Hàng {r + 1}</option>)}
-                          </select>
+                          </Select>
                         </F>
-                        <F label="Số con"><input type="number" min={1} className={box} value={s.count} onChange={(ev) => setSpawn(i, j, 'count', ev.target.value)} /></F>
-                        <F label="Cách nhau (s)"><input type="number" min={0} step={0.5} className={box} value={s.gap} onChange={(ev) => setSpawn(i, j, 'gap', ev.target.value)} /></F>
-                        <F label="Chờ thêm (s)"><input type="number" min={0} step={0.5} className={box} value={s.delay} onChange={(ev) => setSpawn(i, j, 'delay', ev.target.value)} /></F>
-                        <IconButton title="Xóa dòng quái" className="vth-config__icon-button"
+                        <F label="Số con"><Input variant="plain" eventChange type="number" min={1} className={box} value={s.count} onChange={(ev) => setSpawn(i, j, 'count', ev.target.value)} /></F>
+                        <F label="Cách nhau (s)"><Input variant="plain" eventChange type="number" min={0} step={0.5} className={box} value={s.gap} onChange={(ev) => setSpawn(i, j, 'gap', ev.target.value)} /></F>
+                        <F label="Chờ thêm (s)"><Input variant="plain" eventChange type="number" min={0} step={0.5} className={box} value={s.delay} onChange={(ev) => setSpawn(i, j, 'delay', ev.target.value)} /></F>
+                        <Button variant="icon" title="Xóa dòng quái" className="vth-config__icon-button"
                           onClick={() => patchEvents((tl) => { const ev2 = { ...tl[i] }; ev2.spawn = ev2.spawn.filter((_, k) => k !== j); tl[i] = ev2 })}>
                           {e.spawn.length < 2 ? <span className="vth-config__text--10">·</span> : <X className="vth-config__x" />}
-                        </IconButton>
+                        </Button>
                       </div>
                     ))}
-                    <button onClick={() => addSpawn(i)} className="vth-config__button--8">+ Thêm loại quái vào đợt này</button>
+                    <Button onClick={() => addSpawn(i)} className="vth-config__button--8">+ Thêm loại quái vào đợt này</Button>
                   </div>
                 ))}
               </div>

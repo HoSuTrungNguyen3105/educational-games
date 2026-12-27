@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { apiFetch } from '../../services/api.js'
 import { hasUserPermission } from '../../config/roles.js'
-import { Loader, ErrorState } from '../../components/ui'
-import AnimeThemeStudio from './anime-theme/AnimeThemeStudio.jsx'
+import { Loader, ErrorState } from '../../components/ui';import AnimeThemeStudio from './anime-theme/AnimeThemeStudio.jsx'
 
 /**
  * Trang Anime Theme Studio trong khu quản trị (#/dashboard/anime-theme),

@@ -8,7 +8,7 @@ import { gameService } from "../../services/api.js";
 import { setupService } from "../../services/setupService.js";
 import { useLessonEditor } from "../../hooks/useLessonEditor.js";
 import { useConfirm } from "../../hooks/useConfirm.js";
-import { ConfirmModal, ErrorState, Loader, Modal } from "../../components/ui";
+import { ConfirmModal, ErrorState, Loader, Modal, Button, Input } from "../../components/ui";
 import LessonCanvas from "../../components/studio/LessonCanvas.jsx";
 import LessonPlayer from "../../components/studio/LessonPlayer.jsx";
 import { isLessonAnswerCorrect } from "../../components/studio/lessonAnswer.js";
@@ -188,14 +188,14 @@ export default function StudioEditor({ lessonId, showToast }) {
     <div className="studio-editor">
       {/* ── Header (§5.1) ─────────────────────────────────────────── */}
       <header className="studio-editor__header admin-flex-row admin-bg-surface studio-header">
-        <button type="button" onClick={goBack}
+        <Button type="button" onClick={goBack}
           className="studio-editor__button">
           <ArrowLeft className="studio-editor__arrow-left" /> Danh sách
-        </button>
+        </Button>
         <span className="studio-editor__text studio-header-brand">
           <Sparkles className="studio-editor__sparkles" style={{ color: "#8B5CF6" }} /> Tạo bài học
         </span>
-        <input
+        <Input variant="plain" eventChange
           value={ed.doc.title}
           onChange={(e) => ed.setMeta({ title: e.target.value }, true)}
           onBlur={() => ed.endTransient()}
@@ -211,34 +211,34 @@ export default function StudioEditor({ lessonId, showToast }) {
           {saveLabel}
         </span>
         <div className="studio-editor__layout--2 admin-flex-row">
-          <button type="button" title="Hoàn tác (Ctrl+Z)" disabled={!ed.canUndo} onClick={ed.undo}
+          <Button type="button" title="Hoàn tác (Ctrl+Z)" disabled={!ed.canUndo} onClick={ed.undo}
             className="studio-editor__button--2 admin-bg-surface studio-header-undo">
             <Undo2 className="studio-editor__undo2" />
-          </button>
-          <button type="button" title="Làm lại (Ctrl+Shift+Z)" disabled={!ed.canRedo} onClick={ed.redo}
+          </Button>
+          <Button type="button" title="Làm lại (Ctrl+Shift+Z)" disabled={!ed.canRedo} onClick={ed.redo}
             className="studio-editor__button--2 admin-bg-surface studio-header-redo">
             <Redo2 className="studio-editor__redo2" />
-          </button>
-          <button type="button" onClick={() => ed.save()} disabled={!ed.dirty || ed.saving}
+          </Button>
+          <Button type="button" onClick={() => ed.save()} disabled={!ed.dirty || ed.saving}
             className="studio-editor__button--3 admin-bg-surface studio-header-save">
             <Save className="studio-editor__save" /> Lưu nháp
-          </button>
-          <button type="button" onClick={() => setPreviewOpen(true)}
+          </Button>
+          <Button type="button" onClick={() => setPreviewOpen(true)}
             className="studio-editor__button--4 admin-white-text studio-header-preview"
             style={{ background: "#8B5CF6" }}>
             <Eye className="studio-editor__eye" /> Xem trước
-          </button>
+          </Button>
           {ed.status === "published" ? (
-            <button type="button" onClick={handleUnpublish} disabled={publishing}
+            <Button type="button" onClick={handleUnpublish} disabled={publishing}
               className="studio-editor__button--5 admin-bg-surface studio-header-publish">
               <Undo className="studio-editor__undo" /> Gỡ xuất bản
-            </button>
+            </Button>
           ) : (
-            <button type="button" onClick={handlePublish} disabled={publishing}
+            <Button type="button" onClick={handlePublish} disabled={publishing}
               className="studio-editor__button--6 admin-white-text studio-header-publish"
               style={{ background: "#1B998B" }}>
               <Globe className="studio-editor__globe" /> {publishing ? "Đang xử lý…" : "Xuất bản"}
-            </button>
+            </Button>
           )}
         </div>
       </header>
@@ -254,21 +254,21 @@ export default function StudioEditor({ lessonId, showToast }) {
               }}>
               {notice.tone === "success" ? <CircleCheck className="studio-editor__circle-check" /> : <CircleAlert className="studio-editor__circle-alert" />}
               <span className="studio-editor__text--4 admin-flex-grow">{notice.text}</span>
-              <button type="button" onClick={() => setNotice(null)} className="studio-editor__button--7">×</button>
+              <Button type="button" onClick={() => setNotice(null)} className="studio-editor__button--7">×</Button>
             </div>
           )}
           {ed.saveError && (
             <div className="studio-editor__layout--3 admin-flex-row" style={{ background: "#FDECEC", color: "#7A1F1F" }}>
               <CircleAlert className="studio-editor__circle-alert" />
               <span className="studio-editor__text--4 admin-flex-grow">Lưu thất bại: {ed.saveError}</span>
-              <button type="button" onClick={() => ed.save()} className="studio-editor__button--8">Thử lưu lại</button>
+              <Button type="button" onClick={() => ed.save()} className="studio-editor__button--8">Thử lưu lại</Button>
             </div>
           )}
           {ed.restoredDraft && !hideRestored && (
             <div className="studio-editor__layout--3 admin-flex-row" style={{ background: "#FFF3C4", color: "#5B4A12" }}>
               <CircleAlert className="studio-editor__circle-alert" />
               <span className="studio-editor__text--4 admin-flex-grow">Đã khôi phục bản chưa lưu từ lần soạn trước trong trình duyệt này.</span>
-              <button type="button" onClick={() => setHideRestored(true)} className="studio-editor__button--7">×</button>
+              <Button type="button" onClick={() => setHideRestored(true)} className="studio-editor__button--7">×</Button>
             </div>
           )}
         </div>
@@ -324,29 +324,29 @@ export default function StudioEditor({ lessonId, showToast }) {
 
       {/* ── Điều hướng mobile: Trang / Thêm / Sửa / Xem / Lưu ─────── */}
       <nav className="studio-mobile-nav" aria-label="Thao tác soạn bài">
-        <button type="button" className={mobileSheet === "pages" ? "is-active" : ""}
+        <Button type="button" className={mobileSheet === "pages" ? "is-active" : ""}
           onClick={() => setMobileSheet("pages")}>
           <LayoutList /> <span>Trang</span>
-        </button>
-        <button type="button" className={mobileSheet === "add" ? "is-active" : ""}
+        </Button>
+        <Button type="button" className={mobileSheet === "add" ? "is-active" : ""}
           onClick={() => setMobileSheet("add")}>
           <Plus /> <span>Thêm</span>
-        </button>
-        <button type="button" className={mobileSheet === "props" ? "is-active" : ""}
+        </Button>
+        <Button type="button" className={mobileSheet === "props" ? "is-active" : ""}
           onClick={() => setMobileSheet("props")}>
           <SlidersHorizontal /> <span>Sửa</span>
-        </button>
-        <button type="button" onClick={() => setPreviewOpen(true)}>
+        </Button>
+        <Button type="button" onClick={() => setPreviewOpen(true)}>
           <Eye /> <span>Xem</span>
-        </button>
-        <button type="button" onClick={() => ed.save()} disabled={!ed.dirty || ed.saving}>
+        </Button>
+        <Button type="button" onClick={() => ed.save()} disabled={!ed.dirty || ed.saving}>
           <Save /> <span>{ed.saving ? "Đang lưu" : "Lưu"}</span>
-        </button>
+        </Button>
       </nav>
 
       {mobileSheet && (
         <div className="studio-mobile-sheet-wrap">
-          <button type="button" className="studio-mobile-sheet-backdrop"
+          <Button type="button" className="studio-mobile-sheet-backdrop"
             onClick={() => setMobileSheet(null)} aria-label="Đóng bảng" />
           <section className="studio-mobile-sheet" role="dialog" aria-modal="true"
             aria-label={mobileSheet === "pages" ? "Danh sách trang" : mobileSheet === "add" ? "Thêm nội dung" : "Thuộc tính"}>
@@ -354,9 +354,9 @@ export default function StudioEditor({ lessonId, showToast }) {
               <strong>
                 {mobileSheet === "pages" ? "Trang học" : mobileSheet === "add" ? "Thêm nội dung" : "Thuộc tính & thông tin"}
               </strong>
-              <button type="button" onClick={() => setMobileSheet(null)} aria-label="Đóng">
+              <Button type="button" onClick={() => setMobileSheet(null)} aria-label="Đóng">
                 <X />
-              </button>
+              </Button>
             </header>
             <div className="studio-mobile-sheet-body">
               {mobileSheet === "pages" && <PageStrip ed={ed} gameById={gameById} />}
@@ -408,19 +408,19 @@ export default function StudioEditor({ lessonId, showToast }) {
           </p>
           <div className="studio-editor__block--2">
             {publishErrors.map((err, i) => (
-              <button key={i} type="button" onClick={() => gotoPublishError(err)}
+              <Button key={i} type="button" onClick={() => gotoPublishError(err)}
                 className="studio-editor__button--9 admin-bg-surface">
                 <span className="studio-editor__text--8">
                   {typeof err.pageIndex === "number" ? `Trang ${err.pageIndex + 1}` : "Thông tin bài học"}
                   {err.field ? ` · ${err.field}` : ""}
                 </span>
                 <span className="studio-editor__text--9">{err.message}</span>
-              </button>
+              </Button>
             ))}
           </div>
           <div className="studio-editor__layout--7 admin-flex-row">
-            <button type="button" onClick={() => setPublishErrors(null)}
-              className="studio-editor__button--10 admin-ink-surface admin-bg-surface admin-accent-surface admin-pill">Đã hiểu</button>
+            <Button type="button" onClick={() => setPublishErrors(null)}
+              className="studio-editor__button--10 admin-ink-surface admin-bg-surface admin-accent-surface admin-pill">Đã hiểu</Button>
           </div>
         </Modal>
       )}

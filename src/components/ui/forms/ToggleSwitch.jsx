@@ -1,8 +1,9 @@
+import { Button } from "../buttons/Button.jsx";
+
 export function ToggleSwitch({ checked, onChange, className = "", disabled = false, label, id }) {
   return (
     <div className="forms-toggle-switch__layout admin-flex-row">
-      <button
-        type="button"
+      <Button
         id={id}
         onClick={() => onChange(!checked)}
         disabled={disabled}
@@ -18,7 +19,7 @@ export function ToggleSwitch({ checked, onChange, className = "", disabled = fal
             checked ? "forms-toggle-switch__text" : "forms-toggle-switch__text--2"
           }`}
         />
-      </button>
+      </Button>
       {label && (
         <label htmlFor={id} className={`forms-toggle-switch__label ${disabled ? "forms-toggle-switch__label--2" : "forms-toggle-switch__label--3"}`}>
           {label}

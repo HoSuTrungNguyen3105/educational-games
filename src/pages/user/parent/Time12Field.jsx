@@ -1,4 +1,5 @@
 import { to12h, to24h } from "./timeFormat.js";
+import { Button, Select } from "../../../components/ui";
 
 export default function Time12Field({ value, disabled, onChange, label }) {
   const { hour, minute, period } = to12h(value);
@@ -7,7 +8,7 @@ export default function Time12Field({ value, disabled, onChange, label }) {
     "time12-field__select admin-bg-surface";
   return (
     <span className="time12-field__text">
-      <select
+      <Select variant="plain" eventChange
         aria-label={`${label} — giờ`}
         value={hour}
         disabled={disabled}
@@ -17,9 +18,9 @@ export default function Time12Field({ value, disabled, onChange, label }) {
         {Array.from({ length: 12 }, (_, i) => i + 1).map((h) => (
           <option key={h} value={h}>{String(h).padStart(2, "0")}</option>
         ))}
-      </select>
+      </Select>
       <span className="time12-field__text--2">:</span>
-      <select
+      <Select variant="plain" eventChange
         aria-label={`${label} — phút`}
         value={minute}
         disabled={disabled}
@@ -29,9 +30,9 @@ export default function Time12Field({ value, disabled, onChange, label }) {
         {Array.from({ length: 60 }, (_, i) => i).map((mi) => (
           <option key={mi} value={mi}>{String(mi).padStart(2, "0")}</option>
         ))}
-      </select>
+      </Select>
       {/* Switch gạt Sáng ⇄ Chiều */}
-      <button
+      <Button
         type="button"
         role="switch"
         aria-checked={isChieu}
@@ -50,7 +51,7 @@ export default function Time12Field({ value, disabled, onChange, label }) {
             isChieu ? "time12-field__text--9" : "time12-field__text--10"
           }`}
         />
-      </button>
+      </Button>
     </span>
   );
 }

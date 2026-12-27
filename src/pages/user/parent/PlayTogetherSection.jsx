@@ -7,6 +7,7 @@ import { cardCls } from "./parentStyles.js";
 import { fmtDateTime } from "./fmtDateTime.js";
 import { joinInviteRoom } from "./joinInviteRoom.js";
 
+import { Button } from "../../../components/ui";
 // ── Chơi cùng con: lời mời đang chờ của con + game offline ───────────────
 export default function PlayTogetherSection({ user, showToast }) {
   const [invites, setInvites] = useState([]);
@@ -99,7 +100,7 @@ export default function PlayTogetherSection({ user, showToast }) {
                   {expired ? (
                     <p className="play-together-section__text--5">Phòng này đã hết hạn — nhờ con tạo phòng mới nhé.</p>
                   ) : (
-                    <button
+                    <Button
                       type="button"
                       disabled={joining === inv.sessionId}
                       onClick={() => join(inv)}
@@ -107,7 +108,7 @@ export default function PlayTogetherSection({ user, showToast }) {
                     >
                       <Gamepad2 className="play-together-section__gamepad2" />
                       {joining === inv.sessionId ? "Đang vào phòng..." : "Vào chơi cùng con"}
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>

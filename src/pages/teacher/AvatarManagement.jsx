@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ManagementHeader } from '../../components/ui';
+import { Button, ManagementHeader } from "../../components/ui";
 import { LayoutTemplate, PersonStanding, Shirt, Sparkles } from 'lucide-react';
 import AvatarItemManagement from './AvatarItemManagement.jsx';
 import AvatarTemplateEditor from './AvatarTemplateEditor.jsx';
@@ -59,7 +59,7 @@ export default function AvatarManagement({ showToast, defaultTab = 'items' }) {
 
       <div className="avatar__layout admin-flex-row admin-bg-surface admin-accent-surface" role="tablist" aria-label="Nhóm quản lí Avatar">
         {TABS.map(({ key, label, icon: Icon }) => (
-          <button
+          <Button
             key={key}
             type="button"
             role="tab"
@@ -71,7 +71,7 @@ export default function AvatarManagement({ showToast, defaultTab = 'items' }) {
           >
             <Icon className="avatar__icon" />
             {label}
-          </button>
+          </Button>
         ))}
       </div>
 

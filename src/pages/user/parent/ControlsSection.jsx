@@ -8,6 +8,7 @@ import SectionState from "./SectionState.jsx";
 import Time12Field from "./Time12Field.jsx";
 import { useChildData } from "./useChildData.js";
 
+import { Button, Input } from "../../../components/ui";
 const DEFAULTS = {
   curfewEnabled: false,
   curfewStart: "21:00",
@@ -150,14 +151,14 @@ export default function ControlsSection({ child, showToast }) {
               <Check className="controls-section__check" />
               <span className="controls-section__text--2 admin-flex-grow">Đã lưu giới hạn cho {child.name}.</span>
               {previous && (
-                <button
+                <Button
                   type="button"
                   disabled={busy}
                   onClick={() => saveControls(previous, { undo: true })}
                   className="controls-section__button admin-bg-surface admin-pill"
                 >
                   <Undo2 className="controls-section__undo2" /> Hoàn tác
-                </button>
+                </Button>
               )}
             </div>
           )}
@@ -172,7 +173,7 @@ export default function ControlsSection({ child, showToast }) {
               <span className={`controls-section__text--5 admin-pill ${form.curfewEnabled ? "controls-section__text--6 admin-bg-surface admin-accent-surface" : "controls-section__text--7 admin-bg-surface"}`}>
                 {form.curfewEnabled ? "Đang bật" : "Đang tắt"}
               </span>
-              <button
+              <Button
                 type="button"
                 role="switch"
                 aria-checked={!!form.curfewEnabled}
@@ -181,7 +182,7 @@ export default function ControlsSection({ child, showToast }) {
                 className={`controls-section__button--2 admin-relative admin-pill ${form.curfewEnabled ? "controls-section__button--3 admin-bg-surface" : "controls-section__button--4 admin-bg-surface"}`}
               >
                 <span className={`controls-section__badge admin-flat-shadow admin-bg-surface admin-pill ${form.curfewEnabled ? "controls-section__text--8" : "controls-section__text--9"}`} />
-              </button>
+              </Button>
             </div>
             <div className="controls-section__layout--3 admin-flex-row">
               <label className="controls-section__label">Từ</label>
@@ -204,7 +205,7 @@ export default function ControlsSection({ child, showToast }) {
               Muốn bỏ giới hạn hãy bấm rõ nút “Không giới hạn”.
             </p>
             <div className="controls-section__layout--4 admin-flex-row">
-              <input
+              <Input variant="plain" eventChange
                 type="number"
                 min="0"
                 max="1440"
@@ -216,14 +217,14 @@ export default function ControlsSection({ child, showToast }) {
               />
               <span className="controls-section__text--12">phút/ngày</span>
               {[0, 30, 60, 90, 120].map((m) => (
-                <button
+                <Button
                   key={m}
                   type="button"
                   onClick={() => setForm({ ...form, dailyLimitMinutes: m })}
                   className={`controls-section__button--5 admin-pill ${Number(form.dailyLimitMinutes) === m && form.dailyLimitMinutes !== "" ? "controls-section__button--6 admin-white-text admin-bg-surface" : "controls-section__button--7 admin-bg-surface"}`}
                 >
                   {m === 0 ? "Không giới hạn" : `${m} phút`}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -241,14 +242,14 @@ export default function ControlsSection({ child, showToast }) {
             ) : subjects.length === 0 && !(form.blockedSubjects || []).length ? (
               <div className="controls-section__layout--5 admin-flex-row">
                 <p className="controls-section__text--15">Chưa tải được danh sách môn học.</p>
-                <button type="button" onClick={loadSubjects} className="controls-section__button--8 admin-bg-surface admin-pill">Thử lại</button>
+                <Button type="button" onClick={loadSubjects} className="controls-section__button--8 admin-bg-surface admin-pill">Thử lại</Button>
               </div>
             ) : (
               <div className="controls-section__layout--6 admin-flex-row">
                 {[...new Set([...subjects, ...(form.blockedSubjects || [])])].map((name) => {
                   const blocked = (form.blockedSubjects || []).includes(name);
                   return (
-                    <button
+                    <Button
                       key={name}
                       type="button"
                       aria-pressed={blocked}
@@ -262,7 +263,7 @@ export default function ControlsSection({ child, showToast }) {
                     >
                       {blocked ? <Ban className="controls-section__ban--2" /> : <Check className="controls-section__check--2" />}
                       {blocked ? `Đang chặn: ${name}` : `Đang cho phép: ${name}`}
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
@@ -300,17 +301,17 @@ export default function ControlsSection({ child, showToast }) {
             </p>
           )}
           <div className="controls-section__layout--7 admin-flex-row">
-            <button type="submit" disabled={busy || !dirty || !!validationError} className={`${btnPrimary} controls-section__button--12`}>
+            <Button type="submit" disabled={busy || !dirty || !!validationError} className={`${btnPrimary} controls-section__button--12`}>
               {busy ? "Đang lưu..." : dirty ? "Lưu giới hạn" : "Chưa có thay đổi"}
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               disabled={busy || !dirty}
               onClick={() => { setForm(baseline); setSaveError(""); }}
               className="controls-section__button--13 admin-bg-surface admin-pill"
             >
               <RotateCcw className="controls-section__rotate-ccw" /> Đặt lại
-            </button>
+            </Button>
           </div>
         </form>
       )}

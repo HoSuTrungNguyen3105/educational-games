@@ -81,6 +81,7 @@ export const AUDIT = {
   ROLE_PERMISSIONS_SYNC: "role.permissions.sync",
   ROLE_PERMISSIONS_REVOKE: "role.permissions.revoke",
   CONFIG_UPDATE: "config.update",
+  CLASS_ORGANIZATION_UPDATE: "class.organization_update",
   // Tra cứu dữ liệu quản trị qua chat AI (update_features.md §4): chỉ ghi
   // LOẠI truy vấn + số kết quả vào meta — không ghi nội dung câu hỏi đầy
   // đủ, không ghi dữ liệu cá nhân của học sinh.

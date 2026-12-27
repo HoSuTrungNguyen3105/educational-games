@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
+import { Button, Input, Select, ConfirmModal, EmptyState, IconBack, IconMail, IconUsers, Loader } from "../../components/ui";
 import { classService } from '../../services/api.js';
 import { navigate } from '../../lib/router.js';
 import { CircleUserRound, Download, Hash, School, Search, UserMinus } from 'lucide-react';
-import { ConfirmModal, EmptyState, IconBack, IconMail, IconUsers, Loader, SearchInput } from '../../components/ui';
 import RangePagination from '../../components/RangePagination.jsx';
 import { useConfirm } from '../../hooks/useConfirm.js';
 import { useRangePager } from '../../hooks/useRangePager.js';
@@ -163,13 +163,13 @@ export default function ClassStudents({ classId }) {
     <div className="class-students__block">
       {/* Header */}
       <div className="class-students__layout admin-flex-row">
-        <button
+        <Button
           onClick={() => navigate('/dashboard/classes')}
           className="class-students__button admin-muted-text admin-flex-row"
         >
           <IconBack className="class-students__icon-back" />
           Quay lại
-        </button>
+        </Button>
         <div className="class-students__block--2 admin-flex-grow">
           <h1 className="class-students__title admin-flex-row">
             <IconUsers className="class-students__icon-users" />
@@ -183,7 +183,7 @@ export default function ClassStudents({ classId }) {
           <Hash className="class-students__hash" />
           {cls?.code ?? '—'}
         </div>
-        <button
+        <Button
           type="button"
           onClick={handleExportCsv}
           disabled={!total || exporting}
@@ -191,7 +191,7 @@ export default function ClassStudents({ classId }) {
           className="class-students__button--2 admin-muted-text admin-paper-surface admin-bg-surface"
         >
           <Download className="class-students__download" />
-        </button>
+        </Button>
       </div>
 
       {/* Error */}
@@ -203,7 +203,7 @@ export default function ClassStudents({ classId }) {
 
       {/* Search — giữ ô tìm kiếm khi đang lọc để xoá từ khoá được */}
       {!initialLoading && (total > 0 || search) && (
-        <SearchInput value={search} onChange={setSearch} placeholder="Tìm học sinh..." className="class-students__search-input" />
+        <Input variant="search" value={search} onChange={setSearch} placeholder="Tìm học sinh..." className="class-students__search-input" />
       )}
 
       {/* Content */}
@@ -248,14 +248,14 @@ export default function ClassStudents({ classId }) {
                 )}
               </div>
               {/* Gỡ khỏi lớp — server chỉ cho giáo viên của lớp hoặc admin */}
-              <button
+              <Button
                 onClick={() => handleRemoveStudent(s)}
                 title="Gỡ khỏi lớp"
                 aria-label={`Gỡ ${s.displayName || s.name || 'học sinh'} khỏi lớp`}
                 className="class-students__button--3 admin-muted-text admin-flex-row admin-pill"
               >
                 <UserMinus className="class-students__user-minus" />
-              </button>
+              </Button>
             </div>
           ))}
         </div>
@@ -266,7 +266,7 @@ export default function ClassStudents({ classId }) {
         <div className="class-students__layout--5 admin-flex-row">
           <label className="class-students__label admin-muted-text admin-flex-row">
             Hiển thị
-            <select
+            <Select variant="plain" eventChange
               value={pageSize}
               onChange={handlePageSizeChange}
               aria-label="Số học sinh mỗi trang"
@@ -275,7 +275,7 @@ export default function ClassStudents({ classId }) {
               {PAGE_SIZE_OPTIONS.map((n) => (
                 <option key={n} value={n}>{n} học sinh / trang</option>
               ))}
-            </select>
+            </Select>
           </label>
           <RangePagination {...pagerProps} disabled={loadingStudents} />
         </div>

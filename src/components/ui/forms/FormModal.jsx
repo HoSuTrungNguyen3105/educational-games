@@ -4,6 +4,7 @@ import { FormField } from "./FormField.jsx";
 import { GhostButton } from "../buttons/GhostButton.jsx";
 import { PrimaryButton } from "../buttons/PrimaryButton.jsx";
 
+import { Button } from "../buttons/Button.jsx";
 export function FormModal({ open, title, fields, values, onChange, onSubmit, onClose, error, saving, editId, savingLabel, wide, extraButtons }) {
   if (!open) return null;
   return (
@@ -20,8 +21,8 @@ export function FormModal({ open, title, fields, values, onChange, onSubmit, onC
         {error && <p className="forms-form-modal__text">{error}</p>}
         <div className="forms-form-modal__layout admin-flex-row">
           {extraButtons}
-          <GhostButton onClick={onClose} type="button">Hủy</GhostButton>
-          <PrimaryButton type="submit" disabled={saving}>{saving ? (savingLabel || "Đang lưu...") : editId ? "Cập nhật" : "Thêm mới"}</PrimaryButton>
+          <Button variant="ghost" onClick={onClose} type="button">Hủy</Button>
+          <Button variant="primary" type="submit" disabled={saving}>{saving ? (savingLabel || "Đang lưu...") : editId ? "Cập nhật" : "Thêm mới"}</Button>
         </div>
       </form>
     </Modal>

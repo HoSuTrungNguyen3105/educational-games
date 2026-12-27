@@ -1,3 +1,4 @@
+import { Button } from "../../../../components/ui";
 // Nhom the (card): cam hung tu man hinh chon nhan vat, bang ky nang va the bai trong game/anime.
 
 export const DuelCard = () => (
@@ -367,7 +368,7 @@ export const QuestCard = () => (
         ))}
         <div className="quest-foot">
           <span className="quest-reward">◈ 1.200 vàng · 2 kỹ năng</span>
-          <button className="quest-btn">Nhận nhiệm vụ</button>
+          <Button className="quest-btn">Nhận nhiệm vụ</Button>
         </div>
       </div>
     </div>
@@ -528,7 +529,7 @@ export const EpisodeCard = () => (
         <span className="episode-hill episode-hill--back" />
         <span className="episode-hill" />
         <span className="episode-ep">TẬP 08</span>
-        <button className="episode-play" aria-label="Phát tập 8" />
+        <Button className="episode-play" aria-label="Phát tập 8" />
         <span className="episode-dur">24:10</span>
         <span className="episode-progress"><i /></span>
       </div>

@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Clock, X } from "lucide-react";
 import { VI_MONTHS, VI_WEEKDAYS, formatDate, formatTime } from "../../../lib/reminderUtils.js";
 import { Select } from "./Select.jsx";
 
+import { Button } from "../buttons/Button.jsx";
 const pad = (n) => String(n).padStart(2, "0");
 
 /**
@@ -103,28 +104,28 @@ export default function DateTimePicker({ value, onChange, placeholder = "Chọn 
 
   return (
     <div className="forms-date-time-picker__block admin-relative" ref={panelRef}>
-      <button
+      <Button
         type="button"
         onClick={() => setOpen((o) => !o)}
         className="forms-date-time-picker__button admin-flex-row admin-bg-surface"
       >
         <IconCalendar className="forms-date-time-picker__icon-calendar" />
         <span className={display ? "forms-date-time-picker__text" : "forms-date-time-picker__text--2"}>{display || placeholder}</span>
-      </button>
+      </Button>
 
       {open && (
         <div className="forms-date-time-picker__panel admin-flat-shadow admin-bg-surface anim-pop">
           {/* Header tháng */}
           <div className="forms-date-time-picker__layout admin-flex-row">
-            <button type="button" onClick={() => shiftMonth(-1)} className="forms-date-time-picker__button--2">
+            <Button type="button" onClick={() => shiftMonth(-1)} className="forms-date-time-picker__button--2">
               <ChevronLeft className="forms-date-time-picker__chevron-left admin-muted-text" />
-            </button>
+            </Button>
             <p className="forms-date-time-picker__text--3">
               {VI_MONTHS[view.m]} {view.y}
             </p>
-            <button type="button" onClick={() => shiftMonth(1)} className="forms-date-time-picker__button--2">
+            <Button type="button" onClick={() => shiftMonth(1)} className="forms-date-time-picker__button--2">
               <ChevronRight className="forms-date-time-picker__chevron-right admin-muted-text" />
-            </button>
+            </Button>
           </div>
 
           {/* Lưới ngày */}
@@ -135,7 +136,7 @@ export default function DateTimePicker({ value, onChange, placeholder = "Chọn 
           </div>
           <div className="forms-date-time-picker__grid--2">
             {days.map((d, i) => (
-              <button
+              <Button
                 key={i}
                 type="button"
                 disabled={!d}
@@ -148,7 +149,7 @@ export default function DateTimePicker({ value, onChange, placeholder = "Chọn 
                 }`}
               >
                 {d}
-              </button>
+              </Button>
             ))}
           </div>
 
@@ -180,33 +181,33 @@ export default function DateTimePicker({ value, onChange, placeholder = "Chọn 
               { label: "Ngày mai 8:00", fn: (n) => { const t = new Date(n); t.setDate(t.getDate() + 1); t.setHours(8, 0, 0, 0); return t; } },
               { label: "Tối nay 20:00", fn: (n) => { const t = new Date(n); t.setHours(20, 0, 0, 0); return t; } },
             ].map((q) => (
-              <button
+              <Button
                 key={q.label}
                 type="button"
                 onClick={() => applyQuick(q.fn)}
                 className="forms-date-time-picker__button--8 admin-muted-text admin-bg-surface admin-accent-surface admin-pill"
               >
                 {q.label}
-              </button>
+              </Button>
             ))}
           </div>
 
           {/* Actions */}
           <div className="forms-date-time-picker__layout--5 admin-flex-row">
-            <button
+            <Button
               type="button"
               onClick={() => setOpen(false)}
               className="forms-date-time-picker__button--9 admin-flex-grow"
             >
               Hủy
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               onClick={confirm}
               className="forms-date-time-picker__button--10 admin-flat-shadow admin-flex-grow admin-white-text admin-bg-surface admin-accent-surface"
             >
               Xong
-            </button>
+            </Button>
           </div>
         </div>
       )}

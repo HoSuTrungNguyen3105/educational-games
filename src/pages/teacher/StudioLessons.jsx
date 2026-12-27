@@ -4,9 +4,7 @@ import { navigate } from "../../lib/router.js";
 import { lessonService } from "../../services/lessonService.js";
 import { useSubjectOptions, useBulkSelection, bulkInChunks } from "../../lib/hooks.js";
 import { useConfirm } from "../../hooks/useConfirm.js";
-import {
-  BulkDeleteBar, Checkbox, ConfirmModal, FormModal, GridCard, RowActions, ManagementHeader, ManagementTable, PrimaryButton,
-} from "../../components/ui";
+import { BulkDeleteBar, Checkbox, ConfirmModal, FormModal, GridCard, RowActions, ManagementHeader, ManagementTable, Button, Select } from "../../components/ui";
 import LessonProgressModal from "./studio/LessonProgressModal.jsx";
 import "./studio/studio.css";
 import { useRangePager } from "../../hooks/useRangePager.js";
@@ -212,15 +210,15 @@ export default function StudioLessons({ showToast }) {
   return (
     <div>
       <ManagementHeader title="Tạo bài học" subtitle="Soạn bài học tương tác: trang, câu hỏi và game — xuất bản cho học sinh học ngay trong EduPlay">
-        <PrimaryButton className="studio-lessons__primary-button" onClick={() => navigate("/dashboard/ai-lesson-creator/generate")}>
+        <Button variant="primary" className="studio-lessons__primary-button" onClick={() => navigate("/dashboard/ai-lesson-creator/generate")}>
           <Sparkles className="studio-lessons__sparkles" /> Tạo bài học với AI
-        </PrimaryButton>
-        <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); pager.setPage(1); }}
+        </Button>
+        <Select variant="plain" eventChange value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); pager.setPage(1); }}
           className="studio-lessons__select admin-panel-surface admin-bg-surface note-card">
           <option value="all">Tất cả trạng thái</option>
           <option value="draft">Bản nháp</option>
           <option value="published">Đã xuất bản</option>
-        </select>
+        </Select>
       </ManagementHeader>
 
       <BulkDeleteBar count={sel.count} itemLabel="bài học" deleting={bulkBusy}
@@ -259,10 +257,10 @@ export default function StudioLessons({ showToast }) {
               <div className="studio-lessons__management-table--2 admin-flex-row">
                 <Checkbox checked={sel.isSelected(lesson.id)} onChange={() => sel.toggle(lesson.id)} label="Chọn để xóa / cập nhật" />
                 {lesson.status === "published" && (
-                  <button type="button" onClick={() => copyLink(lesson)}
+                  <Button type="button" onClick={() => copyLink(lesson)}
                     className="studio-lessons__management-table--3">
                     <Link2 className="studio-lessons__management-table--4" /> Sao chép link cho học sinh
-                  </button>
+                  </Button>
                 )}
               </div>
             )}

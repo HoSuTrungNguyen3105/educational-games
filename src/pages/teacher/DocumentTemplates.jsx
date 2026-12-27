@@ -14,7 +14,7 @@ import {
   WORD_CATEGORY_FILTERS,
   WORD_TEMPLATES,
 } from "../../lib/documents/templates.js";
-import { Modal } from "../../components/ui";
+import { Modal, Button, Input } from "../../components/ui";
 import WordPreview from "./documents/WordPreview.jsx";
 import PowerPointPreview from "./documents/PowerPointPreview.jsx";
 import TemplateThumbnail from "./documents/TemplateThumbnail.jsx";
@@ -121,17 +121,17 @@ export default function DocumentTemplates({ showToast }) {
           ngay ở cả chế độ HTML/CSS lẫn JSON.
         </p>
         <div className="tpl-library-hero-actions">
-          <button type="button" className="tpl-library-btn ghost" onClick={() => navigate("/dashboard/documents")}>
+          <Button type="button" className="tpl-library-btn ghost" onClick={() => navigate("/dashboard/documents")}>
             <ArrowLeft className="document-templates__arrow-left" /> Về danh sách tài liệu
-          </button>
-          <button type="button" className="tpl-library-btn primary" onClick={() => setUploadOpen(true)}>
+          </Button>
+          <Button type="button" className="tpl-library-btn primary" onClick={() => setUploadOpen(true)}>
             <Upload className="document-templates__upload" /> Tải file lên
-          </button>
+          </Button>
         </div>
       </section>
 
       <div className="tpl-library-tabs" role="tablist" aria-label="Loại mẫu tài liệu">
-        <button
+        <Button
           type="button"
           role="tab"
           aria-selected={docType === "word"}
@@ -139,8 +139,8 @@ export default function DocumentTemplates({ showToast }) {
           onClick={() => changeType("word")}
         >
           <FileText className="document-templates__file-text" /> Mẫu Word <span className="count">{WORD_TEMPLATES.length}</span>
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           role="tab"
           aria-selected={docType === "powerpoint"}
@@ -148,13 +148,13 @@ export default function DocumentTemplates({ showToast }) {
           onClick={() => changeType("powerpoint")}
         >
           <Presentation className="document-templates__presentation" /> Mẫu PowerPoint <span className="count">{POWERPOINT_TEMPLATES.length}</span>
-        </button>
+        </Button>
       </div>
 
       <div className="tpl-library-tools">
         <label className="tpl-library-search">
           <Search />
-          <input
+          <Input variant="plain" eventChange
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={`Tìm ${docType === "word" ? "mẫu Word" : "mẫu PowerPoint"} theo tên, môn, chủ đề…`}
@@ -165,7 +165,7 @@ export default function DocumentTemplates({ showToast }) {
           <div className="tpl-chip-row">
             <span>Danh mục</span>
             {categories.map((c) => (
-              <button
+              <Button
                 key={c.id}
                 type="button"
                 className={`tpl-chip ${category === c.id ? "is-active" : ""}`}
@@ -173,20 +173,20 @@ export default function DocumentTemplates({ showToast }) {
               >
                 {c.label}
                 {c.id !== "all" && <span className="tpl-chip-count">{countBy(catalog, c.id)}</span>}
-              </button>
+              </Button>
             ))}
           </div>
           <div className="tpl-chip-row">
             <span>Cấp học</span>
             {GRADE_FILTERS.map((g) => (
-              <button
+              <Button
                 key={g.id}
                 type="button"
                 className={`tpl-chip ${grade === g.id ? "is-active" : ""}`}
                 onClick={() => setGrade(g.id)}
               >
                 {g.label}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -227,12 +227,12 @@ export default function DocumentTemplates({ showToast }) {
                   <span>{t.kind === "word" ? `${t.pageCount} trang mẫu` : `${t.slideCount} slide · 16:9/4:3`}</span>
                 </div>
                 <div className="tpl-card-actions">
-                  <button type="button" className="tpl-card-btn" onClick={() => setPreview(t)}>
+                  <Button type="button" className="tpl-card-btn" onClick={() => setPreview(t)}>
                     <Eye className="document-templates__eye" /> Xem trước
-                  </button>
-                  <button type="button" className="tpl-card-btn primary" onClick={() => createFromTemplate(t)} disabled={creatingId === t.id}>
+                  </Button>
+                  <Button type="button" className="tpl-card-btn primary" onClick={() => createFromTemplate(t)} disabled={creatingId === t.id}>
                     {creatingId === t.id ? "Đang tạo…" : <><Sparkles className="document-templates__sparkles" /> Dùng mẫu</>}
-                  </button>
+                  </Button>
                 </div>
               </div>
             </article>
@@ -258,9 +258,9 @@ export default function DocumentTemplates({ showToast }) {
               <h3>{preview.name}</h3>
               <p>{preview.subjects} · {preview.kind === "word" ? `${preview.pageCount} trang mẫu` : `${preview.slideCount} slide`}</p>
             </div>
-            <button type="button" className="tpl-preview-close" onClick={() => setPreview(null)} aria-label="Đóng">
+            <Button type="button" className="tpl-preview-close" onClick={() => setPreview(null)} aria-label="Đóng">
               <Plus className="document-templates__plus" />
-            </button>
+            </Button>
           </div>
           <div className="tpl-preview-body">
             {previewData?.error ? (
@@ -275,15 +275,15 @@ export default function DocumentTemplates({ showToast }) {
             ) : null}
           </div>
           <div className="tpl-preview-foot">
-            <button type="button" className="tpl-library-btn ghost" onClick={() => setPreview(null)}>Đóng</button>
-            <button
+            <Button type="button" className="tpl-library-btn ghost" onClick={() => setPreview(null)}>Đóng</Button>
+            <Button
               type="button"
               className="tpl-library-btn primary"
               onClick={() => { const t = preview; setPreview(null); createFromTemplate(t); }}
               disabled={creatingId === preview.id}
             >
               <Sparkles className="document-templates__sparkles" /> {creatingId === preview.id ? "Đang tạo…" : "Dùng mẫu này"}
-            </button>
+            </Button>
           </div>
         </Modal>
       )}

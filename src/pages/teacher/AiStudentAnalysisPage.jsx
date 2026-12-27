@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 import { Bot, CheckCircle2, Gamepad2, Star, Users } from "lucide-react";
 import AiChatWidget from "../../components/ai/AiChatWidget.jsx";
 import AiLearningAnalysisPanel from "../../components/ai/AiLearningAnalysisPanel.jsx";
-import { GhostButton, Loader, PrimaryButton, StatGrid } from "../../components/ui";
+import { Loader, StatGrid, Button, Input } from "../../components/ui";
 import { getClassOverview } from "../../services/aiApi.js";
 import { userService } from "../../services/api.js";
 
@@ -71,7 +71,7 @@ export default function AiStudentAnalysisPage() {
             <span className="ai-student-analysis__text--2 admin-muted-text">
               Tìm học sinh
             </span>
-            <input
+            <Input variant="plain" eventChange
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Tên hoặc tên đăng nhập…"
@@ -80,11 +80,11 @@ export default function AiStudentAnalysisPage() {
             />
           </label>
           <div className="ai-student-analysis__layout admin-flex-row">
-            <PrimaryButton onClick={search} disabled={busy} className="ai-student-analysis__primary-button admin-flex-grow">
+            <Button variant="primary" onClick={search} disabled={busy} className="ai-student-analysis__primary-button admin-flex-grow">
               {busy ? "Đang tìm…" : "Tìm"}
-            </PrimaryButton>
+            </Button>
             {selected && (
-              <GhostButton
+              <Button variant="ghost"
                 onClick={() => {
                   setSelected(null);
                   setCandidates(null);
@@ -92,7 +92,7 @@ export default function AiStudentAnalysisPage() {
                 className="ai-student-analysis__ghost-button admin-flex-grow"
               >
                 Bỏ chọn
-              </GhostButton>
+              </Button>
             )}
           </div>
         </form>
@@ -111,7 +111,7 @@ export default function AiStudentAnalysisPage() {
           <ul className="ai-student-analysis__list">
             {candidates.map((u) => (
               <li key={u.id}>
-                <button
+                <Button
                   type="button"
                   onClick={() => setSelected(u)}
                   className={`ai-student-analysis__button note-card ${
@@ -124,7 +124,7 @@ export default function AiStudentAnalysisPage() {
                   <span className="ai-student-analysis__text--6 admin-muted-text">
                     {u.username} · {u.role}
                   </span>
-                </button>
+                </Button>
               </li>
             ))}
           </ul>

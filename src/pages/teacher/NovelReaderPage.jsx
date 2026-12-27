@@ -8,7 +8,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import JSZip from "jszip";
-import { ConfirmModal, Loader } from "../../components/ui";
+import { ConfirmModal, Loader, Button, Input, Select } from "../../components/ui";
 import { useConfirm } from "../../hooks/useConfirm.js";
 import { novelApi } from "../../services/novelApi.js";
 import { speakVi, stopSpeak, speechSupported } from "../../lib/speech.js";
@@ -213,7 +213,7 @@ function ReaderView({ novel, startChapterId, startPage, settings, showToast, onC
   if (!data) return (
     <div className="novel-reader__text">
       <p className="novel-reader__text--2">Không tải được nội dung.</p>
-      <button className={ghostCls} onClick={onClose}>← Quay lại thư viện</button>
+      <Button className={ghostCls} onClick={onClose}>← Quay lại thư viện</Button>
     </div>
   );
 
@@ -222,19 +222,19 @@ function ReaderView({ novel, startChapterId, startPage, settings, showToast, onC
   return (
     <div className="novel-reader__block">
       <div className="novel-reader__layout--2 admin-flex-row">
-        <button className={ghostCls} onClick={() => { stopAll(); onClose(); }}>← Thư viện</button>
+        <Button className={ghostCls} onClick={() => { stopAll(); onClose(); }}>← Thư viện</Button>
         <div className="novel-reader__block--2 admin-min-width-zero">
           <h3 className="novel-reader__subsection-title">{data.novelTitle}</h3>
           <p className="novel-reader__text--3">{data.chapterTitle} · Trang {data.page}/{data.totalPages} · Trạng thái nghe: {stateLabel}</p>
         </div>
         <div className="novel-reader__layout--3 admin-flex-row">
           <label className="novel-reader__label">Cỡ chữ</label>
-          <input type="range" min={15} max={28} value={fontSize} onChange={(e) => setFontSize(Number(e.target.value))} />
-          <select className="novel-reader__select" value={theme} onChange={(e) => setTheme(e.target.value)}>
+          <Input variant="plain" eventChange type="range" min={15} max={28} value={fontSize} onChange={(e) => setFontSize(Number(e.target.value))} />
+          <Select variant="plain" eventChange className="novel-reader__select" value={theme} onChange={(e) => setTheme(e.target.value)}>
             <option value="light">Nền trắng</option>
             <option value="sepia">Nền vàng giấy</option>
             <option value="dark">Nền tối</option>
-          </select>
+          </Select>
         </div>
       </div>
 
@@ -244,41 +244,41 @@ function ReaderView({ novel, startChapterId, startPage, settings, showToast, onC
           {data.paragraphs.map((p, i) => <p key={i} className="novel-reader__text--4">{p}</p>)}
         </div>
         <div className="novel-reader__layout--4 admin-flex-row">
-          <button className={ghostCls} disabled={data.page <= 1} onClick={() => { stopAll(); load(data.chapterId, data.page - 1); }}>← Trang trước</button>
+          <Button className={ghostCls} disabled={data.page <= 1} onClick={() => { stopAll(); load(data.chapterId, data.page - 1); }}>← Trang trước</Button>
           <span className="novel-reader__text--5">Trang {data.page}/{data.totalPages}</span>
-          <button className={ghostCls} disabled={data.page >= data.totalPages} onClick={() => { stopAll(); load(data.chapterId, data.page + 1); }}>Trang sau →</button>
+          <Button className={ghostCls} disabled={data.page >= data.totalPages} onClick={() => { stopAll(); load(data.chapterId, data.page + 1); }}>Trang sau →</Button>
         </div>
       </div>
 
       <div className="novel-reader__panel--2 admin-bg-surface">
         <div className="novel-reader__layout--2 admin-flex-row">
           {listen === "live" ? (
-            <button className={btnCls} onClick={() => { window.speechSynthesis?.pause(); setListen("paused-live"); }}>⏸ Tạm dừng</button>
+            <Button className={btnCls} onClick={() => { window.speechSynthesis?.pause(); setListen("paused-live"); }}>⏸ Tạm dừng</Button>
           ) : listen === "paused-live" ? (
-            <button className={btnCls} onClick={() => { window.speechSynthesis?.resume(); setListen("live"); }}>▶ Đọc tiếp</button>
+            <Button className={btnCls} onClick={() => { window.speechSynthesis?.resume(); setListen("live"); }}>▶ Đọc tiếp</Button>
           ) : (
-            <button className={btnCls} onClick={startLive}>🔊 Nghe đọc ngay (giọng máy)</button>
+            <Button className={btnCls} onClick={startLive}>🔊 Nghe đọc ngay (giọng máy)</Button>
           )}
           {chapterAudio ? (
-            <button className={ghostCls} onClick={startMp3}>🎧 Nghe MP3 của chương</button>
+            <Button className={ghostCls} onClick={startMp3}>🎧 Nghe MP3 của chương</Button>
           ) : (
             <>
-              <button className={ghostCls} onClick={() => generateForChapter("page")}>Tạo MP3 trang này</button>
-              <button className={ghostCls} onClick={() => generateForChapter("chapter")}>Tạo MP3 cả chương</button>
+              <Button className={ghostCls} onClick={() => generateForChapter("page")}>Tạo MP3 trang này</Button>
+              <Button className={ghostCls} onClick={() => generateForChapter("chapter")}>Tạo MP3 cả chương</Button>
             </>
           )}
-          {(listen !== "idle") && <button className={ghostCls} onClick={stopAll}>⏹ Dừng</button>}
+          {(listen !== "idle") && <Button className={ghostCls} onClick={stopAll}>⏹ Dừng</Button>}
           <label className="novel-reader__label--2">Tốc độ MP3</label>
-          <select className="novel-reader__select" value={speed} onChange={(e) => { const v = Number(e.target.value); setSpeed(v); if (audioRef.current) audioRef.current.playbackRate = v; }}>
+          <Select variant="plain" eventChange className="novel-reader__select" value={speed} onChange={(e) => { const v = Number(e.target.value); setSpeed(v); if (audioRef.current) audioRef.current.playbackRate = v; }}>
             {[0.75, 1, 1.25, 1.5, 2].map((v) => <option key={v} value={v}>{v}×</option>)}
-          </select>
+          </Select>
           <label className="novel-reader__label">Hẹn giờ tắt</label>
-          <select className="novel-reader__select" value={sleepMin} onChange={(e) => setSleepMin(Number(e.target.value))}>
+          <Select variant="plain" eventChange className="novel-reader__select" value={sleepMin} onChange={(e) => setSleepMin(Number(e.target.value))}>
             <option value={0}>Không hẹn</option>
             <option value={15}>15 phút</option>
             <option value={30}>30 phút</option>
             <option value={60}>60 phút</option>
-          </select>
+          </Select>
         </div>
         {chapterAudio && (
           <audio ref={audioRef} controls className="novel-reader__block--4" src={chapterAudio.url}
@@ -287,8 +287,8 @@ function ReaderView({ novel, startChapterId, startPage, settings, showToast, onC
             onTimeUpdate={() => { if (audioRef.current && Math.floor(audioRef.current.currentTime) % 15 === 0) saveProgress(dataRef.current, audioRef.current.currentTime); }} />
         )}
         <div className="novel-reader__layout--5 admin-flex-row">
-          <button className={ghostCls} disabled={!data.prevChapterId} onClick={() => { stopAll(); load(data.prevChapterId, 1); }}>⏮ Chương trước</button>
-          <button className={ghostCls} disabled={!data.nextChapterId} onClick={() => { stopAll(); load(data.nextChapterId, 1); }}>Chương sau ⏭</button>
+          <Button className={ghostCls} disabled={!data.prevChapterId} onClick={() => { stopAll(); load(data.prevChapterId, 1); }}>⏮ Chương trước</Button>
+          <Button className={ghostCls} disabled={!data.nextChapterId} onClick={() => { stopAll(); load(data.nextChapterId, 1); }}>Chương sau ⏭</Button>
         </div>
       </div>
     </div>
@@ -516,10 +516,10 @@ export default function NovelReaderPage({ showToast }) {
 
       <div className="novel-reader__layout--6 admin-flex-row">
         {TABS.map((t) => (
-          <button key={t.id} onClick={() => setTab(t.id)}
+          <Button key={t.id} onClick={() => setTab(t.id)}
             className={`novel-reader__button--2 admin-pill ${tab === t.id ? "novel-reader__button--3 admin-white-text admin-bg-surface admin-accent-surface" : "novel-reader__button--4 admin-bg-surface"}`}>
             {t.label}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -540,8 +540,8 @@ export default function NovelReaderPage({ showToast }) {
                       <h3 className="novel-reader__subsection-title--2">{n.title}</h3>
                       <p className="novel-reader__text--7">{n.chapterCount} chương · Nhập {fmtDate(n.createdAt)}</p>
                       <div className="novel-reader__layout--9 admin-flex-row">
-                        <button className={btnCls} onClick={() => openNovel(n.id)}>Mở truyện</button>
-                        <button className={ghostCls} onClick={() => askConfirm({ title: "Xoá truyện?", message: `Xoá truyện "${n.title}" khỏi thư viện?`, confirmLabel: "Xoá", onConfirm: async () => { await novelApi.deleteNovel(n.id); showToast("Đã xoá truyện."); loadNovels(); } })}>Xoá</button>
+                        <Button className={btnCls} onClick={() => openNovel(n.id)}>Mở truyện</Button>
+                        <Button className={ghostCls} onClick={() => askConfirm({ title: "Xoá truyện?", message: `Xoá truyện "${n.title}" khỏi thư viện?`, confirmLabel: "Xoá", onConfirm: async () => { await novelApi.deleteNovel(n.id); showToast("Đã xoá truyện."); loadNovels(); } })}>Xoá</Button>
                       </div>
                     </div>
                   </div>
@@ -556,16 +556,16 @@ export default function NovelReaderPage({ showToast }) {
                   <h3 className="novel-reader__subsection-title--3">{detail.title}</h3>
                   <p className="novel-reader__text--8">Nguồn: {detail.sourceUrl}</p>
                 </div>
-                <button className={ghostCls} onClick={() => setDetail(null)}>← Tất cả truyện</button>
+                <Button className={ghostCls} onClick={() => setDetail(null)}>← Tất cả truyện</Button>
               </div>
               {busy === "detail" ? <div className="novel-reader__layout--11 admin-flex-row"><Loader label="Đang tải danh sách chương..." /></div> : (
                 <div className="novel-reader__grid--2">
                   {(detail.chapters || []).map((c) => (
-                    <button key={c.id} onClick={() => setReading({ novel: detail, chapterId: c.id, page: 1 })}
+                    <Button key={c.id} onClick={() => setReading({ novel: detail, chapterId: c.id, page: 1 })}
                       className="novel-reader__button--5">
                       <span className="novel-reader__text--9">{c.title}</span>
                       <span className="novel-reader__text--10">{c.hasAudio ? "🎧 Đã có MP3" : c.status === "fetched" ? "Đã tải nội dung" : "Chưa tải"}</span>
-                    </button>
+                    </Button>
                   ))}
                 </div>
               )}
@@ -578,10 +578,10 @@ export default function NovelReaderPage({ showToast }) {
         <div className="novel-reader__grid--3">
           <div className="novel-reader__panel--5 admin-bg-surface">
             <h3 className="novel-reader__subsection-title--4">Kiểm tra &amp; nhập truyện</h3>
-            <input className={inputCls} placeholder="Dán URL trang mục lục hoặc trang chương..." value={testUrl} onChange={(e) => setTestUrl(e.target.value)} />
+            <Input variant="plain" eventChange className={inputCls} placeholder="Dán URL trang mục lục hoặc trang chương..." value={testUrl} onChange={(e) => setTestUrl(e.target.value)} />
             <div className="novel-reader__layout--12 admin-flex-row">
-              <button className={ghostCls} disabled={busy === "test"} onClick={doTest}>{busy === "test" ? "Đang kiểm tra..." : "Kiểm tra URL"}</button>
-              <button className={btnCls} disabled={busy === "import"} onClick={() => doImport(testUrl)}>{busy === "import" ? "Đang nhập..." : "Nhập URL này"}</button>
+              <Button className={ghostCls} disabled={busy === "test"} onClick={doTest}>{busy === "test" ? "Đang kiểm tra..." : "Kiểm tra URL"}</Button>
+              <Button className={btnCls} disabled={busy === "import"} onClick={() => doImport(testUrl)}>{busy === "import" ? "Đang nhập..." : "Nhập URL này"}</Button>
             </div>
             {testResult && (
               <div className="novel-reader__panel--6 admin-bg-surface">
@@ -601,24 +601,24 @@ export default function NovelReaderPage({ showToast }) {
             )}
             <div className="novel-reader__panel--7">
               <label className="novel-reader__label--3">Nhập từ nguồn đã lưu (tuỳ chọn)</label>
-              <select className={inputCls} value={importSourceId} onChange={(e) => setImportSourceId(e.target.value)}>
+              <Select variant="plain" eventChange className={inputCls} value={importSourceId} onChange={(e) => setImportSourceId(e.target.value)}>
                 <option value="">— Không gắn nguồn —</option>
                 {sources.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-              </select>
-              <input className={inputCls} placeholder="Hoặc dán URL khác để nhập..." value={importUrl} onChange={(e) => setImportUrl(e.target.value)} />
-              <button className={btnCls} disabled={busy === "import"} onClick={() => doImport()}>Nhập truyện vào thư viện</button>
+              </Select>
+              <Input variant="plain" eventChange className={inputCls} placeholder="Hoặc dán URL khác để nhập..." value={importUrl} onChange={(e) => setImportUrl(e.target.value)} />
+              <Button className={btnCls} disabled={busy === "import"} onClick={() => doImport()}>Nhập truyện vào thư viện</Button>
               <p className="novel-reader__text--13">Chỉ nhập nội dung được phép (phạm vi công cộng hoặc có quyền sử dụng). Hệ thống không vượt paywall, CAPTCHA hay cơ chế chống bot, và chỉ tải khi quản trị viên yêu cầu.</p>
             </div>
             <div className="novel-reader__panel--7">
               <h4 className="novel-reader__heading--2">🔁 Chuyển cả khoảng chương theo số — tự qua tab AI Audio Studio</h4>
               <p className="novel-reader__text--13">Dán URL có số chương ở cuối (vd .../chuong/1), nhập <b>Từ chương</b> và <b>Đến chương</b>: hệ thống tự thay số cuối URL (1 → 2 → ... → 100) và chuyển hết các chương đó ở nền. Chuyển xong sẽ <b>tự mở tab AI Audio Studio</b> với toàn bộ chương đã tick sẵn để tạo giọng đọc.</p>
-              <input className={inputCls} placeholder="URL chương (vd: https://.../chuong/1)" value={rangeUrl} onChange={(e) => setRangeUrl(e.target.value)} />
+              <Input variant="plain" eventChange className={inputCls} placeholder="URL chương (vd: https://.../chuong/1)" value={rangeUrl} onChange={(e) => setRangeUrl(e.target.value)} />
               <div className="novel-reader__layout--13 admin-flex-row">
                 <label className="novel-reader__label--4">Từ chương</label>
-                <input type="number" min={1} max={9999} className={inputCls} value={rangeFrom} onChange={(e) => setRangeFrom(e.target.value)} />
+                <Input variant="plain" eventChange type="number" min={1} max={9999} className={inputCls} value={rangeFrom} onChange={(e) => setRangeFrom(e.target.value)} />
                 <label className="novel-reader__label--4">Đến chương</label>
-                <input type="number" min={1} max={9999} className={inputCls} value={rangeTo} onChange={(e) => setRangeTo(e.target.value)} />
-                <button className={btnCls} disabled={busy === "range" || rangeJob?.status === "running"} onClick={startRange}>{busy === "range" ? "Đang bắt đầu..." : "Chuyển hết"}</button>
+                <Input variant="plain" eventChange type="number" min={1} max={9999} className={inputCls} value={rangeTo} onChange={(e) => setRangeTo(e.target.value)} />
+                <Button className={btnCls} disabled={busy === "range" || rangeJob?.status === "running"} onClick={startRange}>{busy === "range" ? "Đang bắt đầu..." : "Chuyển hết"}</Button>
               </div>
               {rangeJob && (
                 <div className="novel-reader__panel--8 admin-bg-surface">
@@ -642,13 +642,13 @@ export default function NovelReaderPage({ showToast }) {
           <div className="novel-reader__panel--5 admin-bg-surface">
             <h3 className="novel-reader__subsection-title--4">Nguồn truyện đã lưu</h3>
             <div className="novel-reader__grid--4">
-              <input className={inputCls} placeholder="Tên nguồn (vd: Wikisource)" value={srcForm.name} onChange={(e) => setSrcForm({ ...srcForm, name: e.target.value })} />
-              <input className={inputCls} placeholder="URL gốc (vd: https://vi.wikisource.org)" value={srcForm.baseUrl} onChange={(e) => setSrcForm({ ...srcForm, baseUrl: e.target.value })} />
-              <input className={inputCls} placeholder="Ghi chú (tuỳ chọn)" value={srcForm.note} onChange={(e) => setSrcForm({ ...srcForm, note: e.target.value })} />
-              <button className={btnCls} onClick={async () => {
+              <Input variant="plain" eventChange className={inputCls} placeholder="Tên nguồn (vd: Wikisource)" value={srcForm.name} onChange={(e) => setSrcForm({ ...srcForm, name: e.target.value })} />
+              <Input variant="plain" eventChange className={inputCls} placeholder="URL gốc (vd: https://vi.wikisource.org)" value={srcForm.baseUrl} onChange={(e) => setSrcForm({ ...srcForm, baseUrl: e.target.value })} />
+              <Input variant="plain" eventChange className={inputCls} placeholder="Ghi chú (tuỳ chọn)" value={srcForm.note} onChange={(e) => setSrcForm({ ...srcForm, note: e.target.value })} />
+              <Button className={btnCls} onClick={async () => {
                 if (!srcForm.name || !srcForm.baseUrl) { showToast("Nhập tên nguồn và URL gốc."); return; }
                 await novelApi.addSource(srcForm); setSrcForm({ name: "", baseUrl: "", note: "" }); loadSources(); showToast("Đã thêm nguồn.");
-              }}>Thêm nguồn</button>
+              }}>Thêm nguồn</Button>
             </div>
             <div className="novel-reader__block--7">
               {sources.map((s) => (
@@ -657,8 +657,8 @@ export default function NovelReaderPage({ showToast }) {
                     <p className="novel-reader__text--16">{s.name}</p>
                     <p className="novel-reader__text--17">{s.baseUrl}{s.note ? ` · ${s.note}` : ""}</p>
                   </div>
-                  <button className={ghostCls} onClick={() => setTestUrl(s.baseUrl)}>Dùng</button>
-                  <button className={ghostCls} onClick={async () => { await novelApi.deleteSource(s.id); loadSources(); }}>Xoá</button>
+                  <Button className={ghostCls} onClick={() => setTestUrl(s.baseUrl)}>Dùng</Button>
+                  <Button className={ghostCls} onClick={async () => { await novelApi.deleteSource(s.id); loadSources(); }}>Xoá</Button>
                 </div>
               ))}
               {sources.length === 0 && <p className="novel-reader__text--18">Chưa có nguồn nào.</p>}
@@ -671,34 +671,34 @@ export default function NovelReaderPage({ showToast }) {
         <div className="novel-reader__panel--11 admin-bg-surface">
           <h3 className="novel-reader__subsection-title--4">AI Audio Studio — tạo file MP3 từ chương truyện</h3>
           <div className="novel-reader__grid--5">
-            <select className={inputCls} value={studioNovelId} onChange={(e) => openStudioChapters(e.target.value)}>
+            <Select variant="plain" eventChange className={inputCls} value={studioNovelId} onChange={(e) => openStudioChapters(e.target.value)}>
               <option value="">— Chọn truyện —</option>
               {novels.map((n) => <option key={n.id} value={n.id}>{n.title}</option>)}
-            </select>
-            <select className={inputCls} value={voiceForm.voiceId} onChange={(e) => setVoiceForm({ ...voiceForm, voiceId: e.target.value })}>
+            </Select>
+            <Select variant="plain" eventChange className={inputCls} value={voiceForm.voiceId} onChange={(e) => setVoiceForm({ ...voiceForm, voiceId: e.target.value })}>
               {(settings?.voices || []).map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
-            </select>
+            </Select>
             <label className="novel-reader__label">Tốc độ: {voiceForm.rate}×
-              <input type="range" min={0.5} max={2} step={0.1} value={voiceForm.rate} onChange={(e) => setVoiceForm({ ...voiceForm, rate: Number(e.target.value) })} className="novel-reader__field--2" />
+              <Input variant="plain" eventChange type="range" min={0.5} max={2} step={0.1} value={voiceForm.rate} onChange={(e) => setVoiceForm({ ...voiceForm, rate: Number(e.target.value) })} className="novel-reader__field--2" />
             </label>
             <label className="novel-reader__label">Cao độ: {voiceForm.pitch}
-              <input type="range" min={-50} max={50} step={5} value={voiceForm.pitch} onChange={(e) => setVoiceForm({ ...voiceForm, pitch: Number(e.target.value) })} className="novel-reader__field--2" />
+              <Input variant="plain" eventChange type="range" min={-50} max={50} step={5} value={voiceForm.pitch} onChange={(e) => setVoiceForm({ ...voiceForm, pitch: Number(e.target.value) })} className="novel-reader__field--2" />
             </label>
           </div>
           <div className="novel-reader__layout--6 admin-flex-row">
-            <button className={ghostCls} disabled={busy === "preview"} onClick={doPreview}>{busy === "preview" ? "Đang tạo giọng thử..." : "▶ Nghe thử giọng"}</button>
-            <button className={btnCls} disabled={generating} onClick={() => doGenerate("chapter")}>{generating ? (genNote || "Đang tạo MP3...") : "Tạo MP3 cả chương đã chọn"}</button>
-            <button className={ghostCls} disabled={generating} onClick={() => doGenerate("page")}>Tạo MP3 trang 1</button>
-            {generating && <button className={ghostCls} onClick={() => { genStopRef.current = true; }}>⏹ Dừng tạo</button>}
+            <Button className={ghostCls} disabled={busy === "preview"} onClick={doPreview}>{busy === "preview" ? "Đang tạo giọng thử..." : "▶ Nghe thử giọng"}</Button>
+            <Button className={btnCls} disabled={generating} onClick={() => doGenerate("chapter")}>{generating ? (genNote || "Đang tạo MP3...") : "Tạo MP3 cả chương đã chọn"}</Button>
+            <Button className={ghostCls} disabled={generating} onClick={() => doGenerate("page")}>Tạo MP3 trang 1</Button>
+            {generating && <Button className={ghostCls} onClick={() => { genStopRef.current = true; }}>⏹ Dừng tạo</Button>}
           </div>
           {studioChapters.length > 0 && (
             <div className="novel-reader__layout--6 admin-flex-row">
-              <button className={ghostCls} onClick={() => {
+              <Button className={ghostCls} onClick={() => {
                 const next = {};
                 studioChapters.filter((c) => !c.hasAudio).slice(0, 200).forEach((c) => { next[c.id] = true; });
                 setPicked(next);
-              }}>Chọn tất cả chương chưa có MP3 (tối đa 200)</button>
-              <button className={ghostCls} onClick={() => setPicked({})}>Bỏ chọn hết</button>
+              }}>Chọn tất cả chương chưa có MP3 (tối đa 200)</Button>
+              <Button className={ghostCls} onClick={() => setPicked({})}>Bỏ chọn hết</Button>
               <span className="novel-reader__text--19">Đã chọn {Object.keys(picked).filter((k) => picked[k]).length} chương</span>
             </div>
           )}
@@ -706,7 +706,7 @@ export default function NovelReaderPage({ showToast }) {
             <div className="novel-reader__grid--6">
               {studioChapters.map((c) => (
                 <label key={c.id} className="novel-reader__label--5 admin-flex-row">
-                  <input type="checkbox" checked={Boolean(picked[c.id])} onChange={(e) => setPicked({ ...picked, [c.id]: e.target.checked })} />
+                  <Input variant="plain" eventChange type="checkbox" checked={Boolean(picked[c.id])} onChange={(e) => setPicked({ ...picked, [c.id]: e.target.checked })} />
                   <span className="novel-reader__text--20 admin-flex-grow">{c.title}</span>
                   {c.hasAudio && <span className="novel-reader__text--21">đã có MP3</span>}
                 </label>
@@ -721,7 +721,7 @@ export default function NovelReaderPage({ showToast }) {
         <div className="novel-reader__panel--5 admin-bg-surface">
           <div className="novel-reader__layout--13 admin-flex-row">
             <h3 className="novel-reader__subsection-title--5 admin-flex-grow">Thư viện audio ({audios.length} file)</h3>
-            <button className={ghostCls} disabled={busy === "zip" || !audios.length} onClick={downloadZip}>{busy === "zip" ? "Đang nén ZIP..." : "⬇ Tải tất cả (ZIP)"}</button>
+            <Button className={ghostCls} disabled={busy === "zip" || !audios.length} onClick={downloadZip}>{busy === "zip" ? "Đang nén ZIP..." : "⬇ Tải tất cả (ZIP)"}</Button>
           </div>
           {audios.map((a) => (
             <div key={a.id} className="novel-reader__panel--12">
@@ -731,11 +731,11 @@ export default function NovelReaderPage({ showToast }) {
                   <p className="novel-reader__text--13">{fmtDuration(a.durationSec)} (ước lượng) · {fmtSize(a.sizeBytes)} · Giọng {a.voiceId} · {a.provider} · {fmtDate(a.createdAt)}</p>
                 </div>
                 <a className={ghostCls} href={a.url} download target="_blank" rel="noreferrer">⬇ MP3</a>
-                <button className={ghostCls} onClick={async () => {
+                <Button className={ghostCls} onClick={async () => {
                   try { await novelApi.generateAudio({ chapterId: a.chapterId, scope: a.scope, page: a.page || 1, voiceId: a.voiceId, force: true }); showToast("Đã tạo lại file audio."); loadAudios(); }
                   catch (e) { showToast(e.message); }
-                }}>Tạo lại</button>
-                <button className={ghostCls} onClick={() => askConfirm({ title: "Xoá file audio?", message: "Xoá file audio này?", confirmLabel: "Xoá", onConfirm: async () => { await novelApi.deleteAudio(a.id); loadAudios(); } })}>Xoá</button>
+                }}>Tạo lại</Button>
+                <Button className={ghostCls} onClick={() => askConfirm({ title: "Xoá file audio?", message: "Xoá file audio này?", confirmLabel: "Xoá", onConfirm: async () => { await novelApi.deleteAudio(a.id); loadAudios(); } })}>Xoá</Button>
               </div>
               <audio controls className="novel-reader__block--4" src={a.url} preload="none" />
             </div>
@@ -754,11 +754,11 @@ export default function NovelReaderPage({ showToast }) {
                 <p className="novel-reader__text--16">{p.novelTitle}</p>
                 <p className="novel-reader__text--17">{p.chapterTitle} · Trang {p.page} · Cập nhật {fmtDate(p.updatedAt)}</p>
               </div>
-              <button className={btnCls} onClick={async () => {
+              <Button className={btnCls} onClick={async () => {
                 const novel = novels.find((n) => n.id === p.novelId);
                 if (novel) setReading({ novel, chapterId: p.chapterId, page: p.page });
                 else { const d = await novelApi.getNovel(p.novelId).catch(() => null); if (d) setReading({ novel: d, chapterId: p.chapterId, page: p.page }); }
-              }}>Đọc tiếp</button>
+              }}>Đọc tiếp</Button>
             </div>
           ))}
           {progress.length === 0 && <p className="novel-reader__text--22">Chưa có lịch sử đọc.</p>}
@@ -769,18 +769,18 @@ export default function NovelReaderPage({ showToast }) {
         <div className="novel-reader__panel--14 admin-bg-surface">
           <h3 className="novel-reader__subsection-title--4">Cài đặt giọng đọc mặc định</h3>
           <label className="novel-reader__label--6">Giọng mặc định</label>
-          <select className={inputCls} value={voiceForm.voiceId} onChange={(e) => setVoiceForm({ ...voiceForm, voiceId: e.target.value })}>
+          <Select variant="plain" eventChange className={inputCls} value={voiceForm.voiceId} onChange={(e) => setVoiceForm({ ...voiceForm, voiceId: e.target.value })}>
             {(settings?.voices || []).map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
-          </select>
+          </Select>
           <label className="novel-reader__label--6">Tốc độ mặc định: {voiceForm.rate}×</label>
-          <input type="range" min={0.5} max={2} step={0.1} value={voiceForm.rate} onChange={(e) => setVoiceForm({ ...voiceForm, rate: Number(e.target.value) })} className="novel-reader__field--2" />
+          <Input variant="plain" eventChange type="range" min={0.5} max={2} step={0.1} value={voiceForm.rate} onChange={(e) => setVoiceForm({ ...voiceForm, rate: Number(e.target.value) })} className="novel-reader__field--2" />
           <label className="novel-reader__label--6">Cao độ mặc định: {voiceForm.pitch}</label>
-          <input type="range" min={-50} max={50} step={5} value={voiceForm.pitch} onChange={(e) => setVoiceForm({ ...voiceForm, pitch: Number(e.target.value) })} className="novel-reader__field--2" />
+          <Input variant="plain" eventChange type="range" min={-50} max={50} step={5} value={voiceForm.pitch} onChange={(e) => setVoiceForm({ ...voiceForm, pitch: Number(e.target.value) })} className="novel-reader__field--2" />
           <label className="novel-reader__label--7 admin-flex-row">
-            <input type="checkbox" checked={settings?.autoNextChapter !== false} onChange={(e) => setSettings({ ...settings, autoNextChapter: e.target.checked })} />
+            <Input variant="plain" eventChange type="checkbox" checked={settings?.autoNextChapter !== false} onChange={(e) => setSettings({ ...settings, autoNextChapter: e.target.checked })} />
             Tự chuyển chương khi nghe hết chương (AI Auto Reader)
           </label>
-          <button className={btnCls} disabled={busy === "settings"} onClick={saveSettings}>Lưu cài đặt</button>
+          <Button className={btnCls} disabled={busy === "settings"} onClick={saveSettings}>Lưu cài đặt</Button>
           <div className="novel-reader__panel--15 admin-bg-surface">
             <p><b>Provider TTS:</b> Microsoft Edge TTS (chính, không cần key) → Google Dịch TTS (dự phòng). Key của mọi provider (nếu thêm sau này) chỉ đặt ở biến môi trường phía server, không nhập trong trang này.</p>
             <p><b>Lưu trữ MP3:</b> Supabase Storage, thư mục <code>audiobooks/</code> — trạng thái cấu hình: {settings?.supabaseConfigured ? "đã sẵn sàng" : "CHƯA cấu hình (kiểm tra SUPABASE_URL / SUPABASE_SECRET_KEY trên Render)"}.</p>

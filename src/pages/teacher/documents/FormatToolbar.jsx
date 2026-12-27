@@ -9,6 +9,7 @@ import {
   FONT_OPTIONS, FONT_SIZE_OPTIONS, HIGHLIGHT_PRESETS, TEXT_COLOR_PRESETS,
 } from "../../../lib/documents/textFormat.js";
 
+import { Button, Input, Select } from "../../../components/ui";
 // FormatToolbar — THANH ĐỊNH DẠNG CHỮ dùng chung của Teacher Document
 // Studio (đúng tinh thần ảnh mẫu Word mobile của Nguyên):
 //   • Desktop: một thanh ngang ngay trên khung soạn (FormatControls
@@ -82,33 +83,33 @@ function HistoryButtons({ history, wide = false }) {
 function HeadingSelect({ state, onFormat, htmlMode, wide = false }) {
   const disabled = !htmlMode && !state?.canBlock;
   return (
-    <select className={`ds-fmt-fontsize ds-fmt-heading ${wide ? "ds-fmt-select-wide" : ""}`}
+    <Select variant="plain" eventChange className={`ds-fmt-fontsize ds-fmt-heading ${wide ? "ds-fmt-select-wide" : ""}`}
       aria-label="Kiểu tiêu đề" title="Kiểu tiêu đề — đổi đoạn văn thành tiêu đề 1/2/3 hoặc ngược lại"
       disabled={disabled}
       value={state?.headingLevel ?? 0}
       onChange={(e) => onFormat({ type: "heading", value: Number(e.target.value) || null })}>
       {HEADING_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-    </select>
+    </Select>
   );
 }
 
 function LineHeightSelect({ state, onFormat, htmlMode, wide = false }) {
   const disabled = !htmlMode && !state?.canBlock;
   return (
-    <select className={`ds-fmt-fontsize ds-fmt-lineheight ${wide ? "ds-fmt-select-wide" : ""}`}
+    <Select variant="plain" eventChange className={`ds-fmt-fontsize ds-fmt-lineheight ${wide ? "ds-fmt-select-wide" : ""}`}
       aria-label="Giãn dòng" title="Giãn dòng cho khối đang chọn"
       disabled={disabled}
       value={state?.lineHeight ?? ""}
       onChange={(e) => onFormat({ type: "lineHeight", value: e.target.value ? Number(e.target.value) : null })}>
       <option value="">Dòng…</option>
       {LINE_HEIGHT_OPTIONS.map((v) => <option key={v} value={v}>{String(v).replace(".", ",")}</option>)}
-    </select>
+    </Select>
   );
 }
 
 function SpacingSelect({ state, onFormat, htmlMode, wide = false }) {
   return (
-    <select className={`ds-fmt-fontsize ds-fmt-spacing ${wide ? "ds-fmt-select-wide" : ""}`}
+    <Select variant="plain" eventChange className={`ds-fmt-fontsize ds-fmt-spacing ${wide ? "ds-fmt-select-wide" : ""}`}
       aria-label="Khoảng cách sau đoạn"
       title={htmlMode
         ? "Khoảng cách sau đoạn — ở chế độ HTML/CSS hãy sửa trực tiếp trong mã HTML"
@@ -118,7 +119,7 @@ function SpacingSelect({ state, onFormat, htmlMode, wide = false }) {
       onChange={(e) => onFormat({ type: "spacingAfter", value: e.target.value === "" ? null : Number(e.target.value) })}>
       <option value="">Sau…</option>
       {SPACING_AFTER_OPTIONS.map((v) => <option key={v} value={v}>{v} pt</option>)}
-    </select>
+    </Select>
   );
 }
 
@@ -135,15 +136,15 @@ function InsertMenu({ onInsertItem, pageNumberOn }) {
       </FmtButton>
       {open && (
         <>
-          <button type="button" className="ds-fmt-pop-backdrop" aria-hidden="true" tabIndex={-1}
+          <Button type="button" className="ds-fmt-pop-backdrop" aria-hidden="true" tabIndex={-1}
             onClick={() => setOpen(false)} />
           <div className="ds-fmt-pop ds-fmt-menu" role="menu" aria-label="Chèn nội dung">
             {INSERT_ITEMS.map(({ id, label, Icon, title }) => (
-              <button key={id} type="button" role="menuitem" className="ds-fmt-menu-item"
+              <Button key={id} type="button" role="menuitem" className="ds-fmt-menu-item"
                 title={title} onClick={() => pick(id)}>
                 <Icon className="documents-format-toolbar__icon" /> <span>{label}</span>
                 {id === "pageNumber" && pageNumberOn && <Check className="documents-format-toolbar__check ds-fmt-menu-check" />}
-              </button>
+              </Button>
             ))}
           </div>
         </>
@@ -158,11 +159,11 @@ function InsertButtons({ onInsertItem, pageNumberOn }) {
   return (
     <div className="ds-fmt-insert-grid">
       {INSERT_ITEMS.map(({ id, label, Icon, title }) => (
-        <button key={id} type="button" className="ds-fmt-btn ds-fmt-btn-wide ds-fmt-insert-btn"
+        <Button key={id} type="button" className="ds-fmt-btn ds-fmt-btn-wide ds-fmt-insert-btn"
           title={title} onClick={() => onInsertItem(id)}>
           <Icon className="documents-format-toolbar__icon" /> <span>{label}</span>
           {id === "pageNumber" && pageNumberOn && <Check className="documents-format-toolbar__check" />}
-        </button>
+        </Button>
       ))}
     </div>
   );
@@ -170,10 +171,10 @@ function InsertButtons({ onInsertItem, pageNumberOn }) {
 
 function FmtButton({ active = false, disabled = false, onClick, title, children, className = "" }) {
   return (
-    <button type="button" className={`ds-fmt-btn ${active ? "is-active" : ""} ${className}`}
+    <Button type="button" className={`ds-fmt-btn ${active ? "is-active" : ""} ${className}`}
       aria-pressed={active} disabled={disabled} onClick={onClick} title={title}>
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -221,18 +222,18 @@ function SwatchRow({ presets, value, onPick, allowNone, noneTitle }) {
   return (
     <div className="ds-fmt-swatches">
       {allowNone && (
-        <button type="button" className={`ds-fmt-swatch ds-fmt-swatch-none ${!value ? "is-active" : ""}`}
+        <Button type="button" className={`ds-fmt-swatch ds-fmt-swatch-none ${!value ? "is-active" : ""}`}
           title={noneTitle} aria-label={noneTitle} onClick={() => onPick(null)}>
           <X className="documents-format-toolbar__x" />
-        </button>
+        </Button>
       )}
       {presets.map((c) => (
-        <button key={c} type="button" className={`ds-fmt-swatch ${norm(value) === norm(c) ? "is-active" : ""}`}
+        <Button key={c} type="button" className={`ds-fmt-swatch ${norm(value) === norm(c) ? "is-active" : ""}`}
           style={{ background: c }} title={`Màu ${c}`} aria-label={`Màu ${c}`}
           onClick={() => onPick(c)} />
       ))}
       <label className="ds-fmt-custom" title="Màu tuỳ chọn">
-        <input type="color"
+        <Input variant="plain" eventChange type="color"
           value={/^#[0-9a-f]{6}$/i.test(value || "") ? value : "#000000"}
           onChange={(e) => onPick(e.target.value)} aria-label="Màu tuỳ chọn" />
         <span>Tuỳ chọn</span>
@@ -261,7 +262,7 @@ function ColorPopoverButton({ kind, state, onFormat, htmlMode }) {
       </FmtButton>
       {open && !disabled && (
         <>
-          <button type="button" className="ds-fmt-pop-backdrop" aria-hidden="true" tabIndex={-1}
+          <Button type="button" className="ds-fmt-pop-backdrop" aria-hidden="true" tabIndex={-1}
             onClick={() => setOpen(false)} />
           <div className="ds-fmt-pop" role="dialog" aria-label={isColor ? "Chọn màu chữ" : "Chọn màu tô sáng"}>
             <SwatchRow presets={isColor ? TEXT_COLOR_PRESETS : HIGHLIGHT_PRESETS}
@@ -276,25 +277,25 @@ function ColorPopoverButton({ kind, state, onFormat, htmlMode }) {
 
 function FontSelect({ state, onFormat, htmlMode }) {
   return (
-    <select className="ds-fmt-font" aria-label="Phông chữ"
+    <Select variant="plain" eventChange className="ds-fmt-font" aria-label="Phông chữ"
       disabled={!state?.canText}
       value={state?.font || ""}
       onChange={(e) => onFormat({ type: "font", value: e.target.value || null })}>
       <option value="">{htmlMode ? "Phông chữ…" : "Mặc định (theo mẫu)"}</option>
       {FONT_OPTIONS.map((f) => <option key={f} value={f}>{f}</option>)}
-    </select>
+    </Select>
   );
 }
 
 function FontSizeSelect({ state, onFormat }) {
   return (
-    <select className="ds-fmt-fontsize" aria-label="Cỡ chữ"
+    <Select variant="plain" eventChange className="ds-fmt-fontsize" aria-label="Cỡ chữ"
       disabled={!state?.canText}
       value={state?.fontSize || ""}
       onChange={(e) => onFormat({ type: "fontSize", value: e.target.value ? Number(e.target.value) : null })}>
       <option value="">Cỡ…</option>
       {FONT_SIZE_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
-    </select>
+    </Select>
   );
 }
 
@@ -451,25 +452,25 @@ export function FormatControls({
 export function MobileFormatBar({ state, onFormat, onInsert, onOpenPanel }) {
   return (
     <div className="docstudio-formatbar-mobile" role="toolbar" aria-label="Định dạng chữ">
-      <button type="button" className="ds-fmt-mbtn" onClick={onInsert} title="Chèn thành phần" aria-label="Chèn thành phần">
+      <Button type="button" className="ds-fmt-mbtn" onClick={onInsert} title="Chèn thành phần" aria-label="Chèn thành phần">
         <Plus className="documents-format-toolbar__plus--2" />
-      </button>
+      </Button>
       {MARK_DEFS.map(({ mark, label, Icon }) => (
-        <button key={mark} type="button" className={`ds-fmt-mbtn ${state?.marks?.[mark] ? "is-active" : ""}`}
+        <Button key={mark} type="button" className={`ds-fmt-mbtn ${state?.marks?.[mark] ? "is-active" : ""}`}
           aria-pressed={Boolean(state?.marks?.[mark])} disabled={!state?.canText}
           onClick={() => onFormat({ type: "mark", mark })} title={label} aria-label={label}>
           <Icon className="documents-format-toolbar__icon--2" />
-        </button>
+        </Button>
       ))}
-      <button type="button" className="ds-fmt-mbtn" onClick={onOpenPanel} title="Màu chữ" aria-label="Màu chữ">
+      <Button type="button" className="ds-fmt-mbtn" onClick={onOpenPanel} title="Màu chữ" aria-label="Màu chữ">
         <span className="ds-fmt-a ds-fmt-a-lg" aria-hidden="true">A<i style={{ background: state?.color || "#111827" }} /></span>
-      </button>
-      <button type="button" className="ds-fmt-mbtn" onClick={onOpenPanel} title="Màu tô sáng" aria-label="Màu tô sáng">
+      </Button>
+      <Button type="button" className="ds-fmt-mbtn" onClick={onOpenPanel} title="Màu tô sáng" aria-label="Màu tô sáng">
         <Highlighter className="documents-format-toolbar__highlighter--2" />
-      </button>
-      <button type="button" className="ds-fmt-mbtn" onClick={onOpenPanel} title="Thêm định dạng" aria-label="Mở bảng định dạng">
+      </Button>
+      <Button type="button" className="ds-fmt-mbtn" onClick={onOpenPanel} title="Thêm định dạng" aria-label="Mở bảng định dạng">
         <MoreHorizontal className="documents-format-toolbar__more-horizontal" />
-      </button>
+      </Button>
     </div>
   );
 }
@@ -481,12 +482,12 @@ export function FormatSheet({
 }) {
   return (
     <div className="docstudio-mobile-sheet-wrap">
-      <button type="button" className="docstudio-mobile-sheet-backdrop"
+      <Button type="button" className="docstudio-mobile-sheet-backdrop"
         onClick={onClose} aria-label="Đóng bảng định dạng" />
       <section className="docstudio-mobile-sheet" role="dialog" aria-modal="true" aria-label="Định dạng chữ">
         <header className="docstudio-mobile-sheet-head">
           <strong>Định dạng</strong>
-          <button type="button" onClick={onClose} aria-label="Đóng"><X /></button>
+          <Button type="button" onClick={onClose} aria-label="Đóng"><X /></Button>
         </header>
         <div className="docstudio-mobile-sheet-body">
           {hint && <p className="ds-fmt-hint">{hint}</p>}

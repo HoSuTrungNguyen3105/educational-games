@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { ConfirmModal } from "../overlay/ConfirmModal.jsx";
 
+import { Button } from "../buttons/Button.jsx";
 /**
  * BulkDeleteBar — thanh "chọn nhiều để xoá" DÙNG CHUNG cho các trang quản
  * lý dashboard, đi cặp với hook useBulkSelection (src/lib/hooks.js).
@@ -37,7 +38,7 @@ export function BulkDeleteBar({ count, onDeleteSelected, onDeleteAll, onClear, d
     <div className="data-bulk-delete-bar__layout admin-flex-row admin-bg-surface admin-accent-surface note-card">
       <span className="data-bulk-delete-bar__text">Đã chọn {count} {itemLabel}</span>
       {actions.map((a) => (
-        <button
+        <Button
           key={a.key}
           type="button"
           disabled={deleting}
@@ -45,34 +46,34 @@ export function BulkDeleteBar({ count, onDeleteSelected, onDeleteAll, onClear, d
           className={`${btnBase} data-bulk-delete-bar__button admin-bg-surface`}
         >
           {a.label}
-        </button>
+        </Button>
       ))}
-      <button
+      <Button
         type="button"
         disabled={deleting}
         onClick={() => setConfirmKind("selected")}
         className={`${btnBase} data-bulk-delete-bar__button--2 admin-border-danger admin-bg-surface`}
       >
         <Trash2 className="data-bulk-delete-bar__trash2" /> {deleting ? "Đang xóa..." : "Xóa đã chọn"}
-      </button>
+      </Button>
       {onDeleteAll && (
-        <button
+        <Button
           type="button"
           disabled={deleting}
           onClick={() => setConfirmKind("all")}
           className={`${btnBase} data-bulk-delete-bar__button--3 admin-border-ticket admin-white-text admin-bg-surface admin-accent-surface`}
         >
           <Trash2 className="data-bulk-delete-bar__trash2" /> Xóa tất cả
-        </button>
+        </Button>
       )}
-      <button
+      <Button
         type="button"
         disabled={deleting}
         onClick={onClear}
         className={`${btnBase} data-bulk-delete-bar__button--4 admin-muted-text admin-bg-surface`}
       >
         Bỏ chọn
-      </button>
+      </Button>
 
       <ConfirmModal
         open={confirmKind === "selected"}

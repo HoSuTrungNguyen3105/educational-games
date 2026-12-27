@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Button, Input, Select, BulkDeleteBar, Checkbox, GridCard, RowActions, ManagementHeader, ManagementTable, ConfirmModal, FormModal, Modal } from "../../components/ui";
 import { Ban, Dices, Download, KeyRound, Pencil, RefreshCw, Trash2, Unlock, Upload } from 'lucide-react'
 import { userService, classService } from '../../services/api.js'
 import { hasPermission, getRoleLabel, ROLES } from '../../config/roles.js'
-import { BulkDeleteBar, Checkbox, GhostButton, GridCard, RowActions, ManagementHeader, ManagementTable, ConfirmModal, FormModal, Modal } from '../../components/ui'
 import { useConfirm } from '../../hooks/useConfirm.js'
 import { useBulkSelection, bulkInChunks } from '../../lib/hooks.js'
 import { useRangePager } from '../../hooks/useRangePager.js'
@@ -458,13 +458,13 @@ export default function UserManagement({ user, showToast }) {
     <div>
       <ManagementHeader subtitle="Quản lý tài khoản" title="Người dùng">
         {canImport && (
-          <GhostButton className="user__ghost-button" onClick={() => { setImportOpen(true); setImportResult(null); setImportRows(null); setImportError(""); }}>
+          <Button variant="ghost" className="user__ghost-button" onClick={() => { setImportOpen(true); setImportResult(null); setImportRows(null); setImportError(""); }}>
             <Upload className="user__upload" /> Nhập CSV
-          </GhostButton>
+          </Button>
         )}
-        <GhostButton className="user__ghost-button" onClick={exportCsv} disabled={exporting}>
+        <Button variant="ghost" className="user__ghost-button" onClick={exportCsv} disabled={exporting}>
           <Download className="user__download" /> {exporting ? "Đang xuất…" : "Xuất CSV"}
-        </GhostButton>
+        </Button>
       </ManagementHeader>
 
       {canBulk && (
@@ -484,7 +484,7 @@ export default function UserManagement({ user, showToast }) {
           const active = roleFilter === f.key;
           const count = roleCounts?.[f.key];
           return (
-            <button key={f.key} type="button" role="tab" aria-selected={active}
+            <Button key={f.key} type="button" role="tab" aria-selected={active}
               onClick={() => pickRoleFilter(f.key)}
               className={`user__button admin-pill ${active
                 ? "user__button--2 admin-flat-shadow admin-white-text admin-bg-surface admin-accent-surface"
@@ -493,7 +493,7 @@ export default function UserManagement({ user, showToast }) {
               {typeof count === "number" && (
                 <span className={`user__text admin-pill ${active ? "user__text--2 admin-white-text admin-bg-surface" : "user__text--3 admin-muted-text admin-bg-surface admin-accent-surface"}`}>{count}</span>
               )}
-            </button>
+            </Button>
           );
         })}
       </div>
@@ -603,10 +603,10 @@ export default function UserManagement({ user, showToast }) {
       <FormModal open={modalOpen} title="Tài khoản mới" fields={FIELDS} values={form} onChange={onChange}
         onSubmit={submit} onClose={closeModal} error={error} saving={saving} savingLabel="Đang tạo..."
         extraButtons={
-          <button type="button" onClick={handleRandomFill}
+          <Button type="button" onClick={handleRandomFill}
             className="user__form-modal admin-muted-text">
             <Dices className="user__form-modal--2" /> Ngẫu nhiên
-          </button>
+          </Button>
         } />
 
       <ConfirmModal open={confirm.open} title="Xóa tài khoản"
@@ -623,7 +623,7 @@ export default function UserManagement({ user, showToast }) {
               Đặt lại mật khẩu cho <span className="user__text--5">{resetTarget.name}</span> ({resetTarget.username})
             </p>
             <label className="user__label">Mật khẩu mới</label>
-            <input
+            <Input variant="plain" eventChange
               type="password"
               value={resetPwd}
               onChange={(e) => { setResetPwd(e.target.value); setResetError(""); }}
@@ -634,14 +634,14 @@ export default function UserManagement({ user, showToast }) {
             />
             {resetError && <p className="user__text--6">{resetError}</p>}
             <div className="user__layout--2 admin-flex-row">
-              <button onClick={closeReset}
+              <Button onClick={closeReset}
                 className="user__button--4 admin-muted-text admin-flex-grow">
                 Hủy
-              </button>
-              <button onClick={doReset} disabled={resetSaving}
+              </Button>
+              <Button onClick={doReset} disabled={resetSaving}
                 className="user__button--5 admin-gradient-surface admin-flat-shadow admin-flex-grow admin-white-text admin-bg-surface">
                 {resetSaving ? "Đang lưu..." : "Đổi mật khẩu"}
-              </button>
+              </Button>
             </div>
           </div>
         </Modal>
@@ -655,7 +655,7 @@ export default function UserManagement({ user, showToast }) {
               Thay đổi vai trò cho <span className="user__text--5">{roleTarget.name}</span> ({roleTarget.username})
             </p>
             <label className="user__label">Vai trò mới</label>
-            <select
+            <Select variant="plain" eventChange
               value={roleTarget.newRole}
               onChange={(e) => { setRoleTarget(r => ({ ...r, newRole: e.target.value })); setRoleError(""); }}
               className="user__select"
@@ -663,17 +663,17 @@ export default function UserManagement({ user, showToast }) {
               {ROLE_OPTIONS.map(o => (
                 <option key={o.value} value={o.value}>{o.label}</option>
               ))}
-            </select>
+            </Select>
             {roleError && <p className="user__text--6">{roleError}</p>}
             <div className="user__layout--2 admin-flex-row">
-              <button onClick={closeRoleChange}
+              <Button onClick={closeRoleChange}
                 className="user__button--4 admin-muted-text admin-flex-grow">
                 Hủy
-              </button>
-              <button onClick={doRoleChange} disabled={roleSaving || roleTarget.newRole === roleTarget.role}
+              </Button>
+              <Button onClick={doRoleChange} disabled={roleSaving || roleTarget.newRole === roleTarget.role}
                 className="user__button--5 admin-gradient-surface admin-flat-shadow admin-flex-grow admin-white-text admin-bg-surface">
                 {roleSaving ? "Đang lưu..." : "Lưu vai trò"}
-              </button>
+              </Button>
             </div>
           </div>
         </Modal>
@@ -689,7 +689,7 @@ export default function UserManagement({ user, showToast }) {
             <div className="user__block--2">
               <div>
                 <label className="user__label">Tên đăng nhập ({USERNAME_HINT})</label>
-                <input
+                <Input variant="plain" eventChange
                   type="text"
                   value={editForm.username}
                   onChange={(e) => { setEditForm(f => ({ ...f, username: e.target.value })); setEditError(""); }}
@@ -701,7 +701,7 @@ export default function UserManagement({ user, showToast }) {
               </div>
               <div>
                 <label className="user__label">Tên hiển thị</label>
-                <input
+                <Input variant="plain" eventChange
                   type="text"
                   value={editForm.name}
                   onChange={(e) => { setEditForm(f => ({ ...f, name: e.target.value })); setEditError(""); }}
@@ -711,15 +711,15 @@ export default function UserManagement({ user, showToast }) {
               </div>
               <div>
                 <label className="user__label">Họ tên đầy đủ</label>
-                <input type="text" value={editForm.fullName} onChange={(e) => { setEditForm(f => ({ ...f, fullName: e.target.value })); setEditError(""); }} className="user__field" autoComplete="name" />
+                <Input variant="plain" eventChange type="text" value={editForm.fullName} onChange={(e) => { setEditForm(f => ({ ...f, fullName: e.target.value })); setEditError(""); }} className="user__field" autoComplete="name" />
               </div>
               <div>
                 <label className="user__label">Số điện thoại / Zalo</label>
-                <input type="tel" value={editForm.phone} onChange={(e) => { setEditForm(f => ({ ...f, phone: e.target.value })); setEditError(""); }} className="user__field" autoComplete="tel" placeholder="0901234567" />
+                <Input variant="plain" eventChange type="tel" value={editForm.phone} onChange={(e) => { setEditForm(f => ({ ...f, phone: e.target.value })); setEditError(""); }} className="user__field" autoComplete="tel" placeholder="0901234567" />
               </div>
               <div>
                 <label className="user__label">Email</label>
-                <input
+                <Input variant="plain" eventChange
                   type="email"
                   value={editForm.email}
                   onChange={(e) => { setEditForm(f => ({ ...f, email: e.target.value })); setEditError(""); }}
@@ -729,12 +729,12 @@ export default function UserManagement({ user, showToast }) {
               {editTarget.role === "student" && (
                 <div>
                   <label className="user__label">Lớp học</label>
-                  <select value={editForm.classId || ""} disabled={!editClasses}
+                  <Select variant="plain" eventChange value={editForm.classId || ""} disabled={!editClasses}
                     onChange={(e) => { setEditForm(f => ({ ...f, classId: e.target.value })); setEditError(""); }}
                     className="user__select">
                     <option value="">Chưa xếp lớp</option>
                     {(editClasses || []).map(c => <option key={c.id} value={c.id}>{c.name}{c.code && c.code !== c.name ? ` · ${c.code}` : ""}{c.studentCount != null ? ` · ${c.studentCount} học sinh` : ""}</option>)}
-                  </select>
+                  </Select>
                   {!editClasses && !editClassesError && <p className="user__text--4 admin-muted-text">Đang tải danh sách lớp…</p>}
                   {editClassesError && <p className="user__text--6">{editClassesError}</p>}
                 </div>
@@ -742,19 +742,19 @@ export default function UserManagement({ user, showToast }) {
             </div>
             {editError && <p className="user__text--6">{editError}</p>}
             <div className="user__layout--2 admin-flex-row">
-              <button type="button" onClick={handleRandomEdit}
+              <Button type="button" onClick={handleRandomEdit}
                 className="user__button--6 admin-muted-text">
                 <Dices className="user__dices" /> Ngẫu nhiên
-              </button>
+              </Button>
               <div className="user__block--3 admin-flex-grow" />
-              <button onClick={closeEdit}
+              <Button onClick={closeEdit}
                 className="user__button--7 admin-muted-text">
                 Hủy
-              </button>
-              <button onClick={doEdit} disabled={editSaving || (editTarget.role === "student" && !editClasses)}
+              </Button>
+              <Button onClick={doEdit} disabled={editSaving || (editTarget.role === "student" && !editClasses)}
                 className="user__button--8 admin-gradient-surface admin-flat-shadow admin-white-text admin-bg-surface">
                 {editSaving ? "Đang lưu..." : "Lưu"}
-              </button>
+              </Button>
             </div>
           </div>
         </Modal>
@@ -772,11 +772,11 @@ export default function UserManagement({ user, showToast }) {
               <div className="user__layout--3 admin-flex-row">
                 <label className="user__label--2 admin-gradient-surface admin-white-text admin-bg-surface">
                   <Upload className="user__upload" /> Chọn file CSV
-                  <input type="file" accept=".csv,text/csv" className="user__field--2" onChange={onImportFile} />
+                  <Input variant="plain" eventChange type="file" accept=".csv,text/csv" className="user__field--2" onChange={onImportFile} />
                 </label>
-                <button onClick={downloadImportTemplate} className="user__button--9 admin-muted-text">
+                <Button onClick={downloadImportTemplate} className="user__button--9 admin-muted-text">
                   <Download className="user__download" /> Tải file mẫu
-                </button>
+                </Button>
                 {importRows && <span className="user__text--7">{importFileName}: <b>{importRows.length} dòng</b> sẵn sàng nhập</span>}
               </div>
             )}
@@ -822,7 +822,7 @@ export default function UserManagement({ user, showToast }) {
                         </tbody>
                       </table>
                     </div>
-                    <button onClick={copyImportResult} className="user__button--10">Sao chép danh sách tài khoản</button>
+                    <Button onClick={copyImportResult} className="user__button--10">Sao chép danh sách tài khoản</Button>
                   </>
                 )}
                 {importResult.errors.length > 0 && (
@@ -834,11 +834,11 @@ export default function UserManagement({ user, showToast }) {
             )}
             {importError && <p className="user__text--10">{importError}</p>}
             <div className="user__layout--4 admin-flex-row">
-              <button onClick={() => setImportOpen(false)} className="user__button--4 admin-muted-text admin-flex-grow">Đóng</button>
+              <Button onClick={() => setImportOpen(false)} className="user__button--4 admin-muted-text admin-flex-grow">Đóng</Button>
               {!importResult && (
-                <button onClick={doImport} disabled={importing || !importRows?.length} className="user__button--11 admin-gradient-surface admin-flat-shadow admin-flex-grow admin-white-text admin-bg-surface">
+                <Button onClick={doImport} disabled={importing || !importRows?.length} className="user__button--11 admin-gradient-surface admin-flat-shadow admin-flex-grow admin-white-text admin-bg-surface">
                   {importing ? "Đang nhập..." : `Nhập ${importRows?.length || 0} tài khoản`}
-                </button>
+                </Button>
               )}
             </div>
           </div>

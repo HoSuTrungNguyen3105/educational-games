@@ -9,6 +9,8 @@ import { GridPager } from "./GridPager.jsx";
 import RangePagination from "../../RangePagination.jsx";
 import { usePagedList } from "../../../hooks/usePagedList.js";
 
+import { Button } from "../buttons/Button.jsx";
+import { Input } from "../forms/Input.jsx";
 /**
  * ManagementTable — khung danh sách quản lý dùng chung (bảng + thẻ).
  *
@@ -52,7 +54,7 @@ export function ManagementTable({ title, count, data, error, onRetry, emptyLabel
         <h2 className="edu-list-title">{title}{count !== undefined ? ` (${count})` : ""}</h2>
         <div className="data-management-table__layout admin-flex-row edu-list-tools">
           {search && (
-            <SearchInput
+            <Input variant="search"
               value={search.value}
               onChange={handleSearch}
               placeholder={search.placeholder || "Tìm kiếm"}
@@ -61,15 +63,15 @@ export function ManagementTable({ title, count, data, error, onRetry, emptyLabel
           )}
           {hasCards && <ViewToggle mode={mode} onChange={setMode} />}
           {extraActions}
-          {onRemoveAll && <button onClick={onRemoveAll} className="data-management-table__button">{removeAllLabel || "Xóa tất cả"}</button>}
-          {onImport && <GhostButton onClick={onImport}>{importLabel || "Import"}</GhostButton>}
+          {onRemoveAll && <Button onClick={onRemoveAll} className="data-management-table__button">{removeAllLabel || "Xóa tất cả"}</Button>}
+          {onImport && <Button variant="ghost" onClick={onImport}>{importLabel || "Import"}</Button>}
           {onCreate && (gridMode ? (
-            <button type="button" className="edu-add-btn" onClick={onCreate}>
+            <Button type="button" className="edu-add-btn" onClick={onCreate}>
               <Plus />
               <span>{addLabel || createLabel || "Thêm"}</span>
-            </button>
+            </Button>
           ) : (
-            <PrimaryButton onClick={onCreate}>{createLabel || "+ Thêm mới"}</PrimaryButton>
+            <Button variant="primary" onClick={onCreate}>{createLabel || "+ Thêm mới"}</Button>
           ))}
           {serverPager && data != null && (
             <RangePagination

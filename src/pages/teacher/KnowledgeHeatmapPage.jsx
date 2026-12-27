@@ -17,7 +17,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, Flame, Info, PackagePlus } from "lucide-react";
-import { Loader } from "../../components/ui";
+import { Loader, Button, Input, Select } from "../../components/ui";
 import { classService, heatmapService } from "../../services/api.js";
 import RemediationPackModal from "./RemediationPackModal.jsx";
 import { formatDateVN } from "../../lib/formatVi.js";
@@ -152,7 +152,7 @@ export default function KnowledgeHeatmapPage({ showToast }) {
         </h1>
         <label className="knowledge-heatmap__label admin-flex-row">
           Lớp:
-          <select
+          <Select variant="plain" eventChange
             className="knowledge-heatmap__select admin-bg-surface"
             value={classId}
             onChange={(e) => changeClass(e.target.value)}
@@ -161,7 +161,7 @@ export default function KnowledgeHeatmapPage({ showToast }) {
             {(classes || []).map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
-          </select>
+          </Select>
         </label>
       </header>
 
@@ -227,7 +227,7 @@ export default function KnowledgeHeatmapPage({ showToast }) {
               </span>
               <label className="knowledge-heatmap__label--2 admin-flex-row">
                 Chủ đề ôn tập:
-                <select
+                <Select variant="plain" eventChange
                   className="knowledge-heatmap__select--2 admin-bg-surface"
                   value={packTopicKey}
                   onChange={(e) => setPackTopicKey(e.target.value)}
@@ -237,9 +237,9 @@ export default function KnowledgeHeatmapPage({ showToast }) {
                   {data.topics.map((t) => (
                     <option key={t.key} value={t.key}>{t.label}</option>
                   ))}
-                </select>
+                </Select>
               </label>
-              <button
+              <Button
                 type="button"
                 className="knowledge-heatmap__button admin-white-text admin-bg-surface admin-accent-surface"
                 onClick={() => setPackOpen(true)}
@@ -248,14 +248,14 @@ export default function KnowledgeHeatmapPage({ showToast }) {
               >
                 <PackagePlus className="knowledge-heatmap__package-plus" />
                 Tạo gói ôn tập 1 chạm
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 className="knowledge-heatmap__button--2"
                 onClick={() => { setSelectedIds(new Set()); setPackTopicKey(""); }}
               >
                 Bỏ chọn tất cả
-              </button>
+              </Button>
             </div>
           )}
 
@@ -276,9 +276,9 @@ export default function KnowledgeHeatmapPage({ showToast }) {
               >
                 Mở bài (mã {lastPack.code})
               </a>
-              <button type="button" className="knowledge-heatmap__button--3" onClick={() => setLastPack(null)}>
+              <Button type="button" className="knowledge-heatmap__button--3" onClick={() => setLastPack(null)}>
                 Đóng
-              </button>
+              </Button>
             </div>
           )}
 
@@ -302,7 +302,7 @@ export default function KnowledgeHeatmapPage({ showToast }) {
                   <tr key={s.id} className="knowledge-heatmap__table-row">
                     <th className="knowledge-heatmap__header-cell--3 admin-bg-surface">
                       <label className="knowledge-heatmap__label--3 admin-flex-row">
-                        <input
+                        <Input variant="plain" eventChange
                           type="checkbox"
                           className="knowledge-heatmap__field"
                           checked={selectedIds.has(s.id)}
@@ -317,14 +317,14 @@ export default function KnowledgeHeatmapPage({ showToast }) {
                       const meta = LEVEL_META[cell.level];
                       return (
                         <td key={t.key} className="knowledge-heatmap__cell--6">
-                          <button
+                          <Button
                             type="button"
                             className={`knowledge-heatmap__button--4 ${meta.cell}`}
                             onClick={() => setDetail({ student: s, topic: t, cell })}
                             title={`${s.name} — ${t.label}: ${meta.label}`}
                           >
                             {cell.level === "none" ? "—" : `${cell.accuracy}%`}
-                          </button>
+                          </Button>
                         </td>
                       );
                     })}
@@ -349,9 +349,9 @@ export default function KnowledgeHeatmapPage({ showToast }) {
                 <span className={`knowledge-heatmap__text--7 admin-pill ${LEVEL_META[detail.cell.level].cell}`}>
                   {LEVEL_META[detail.cell.level].label}
                 </span>
-                <button type="button" className="knowledge-heatmap__button--5" onClick={() => setDetail(null)}>
+                <Button type="button" className="knowledge-heatmap__button--5" onClick={() => setDetail(null)}>
                   Đóng
-                </button>
+                </Button>
               </div>
               <dl className="knowledge-heatmap__grid">
                 <div><dt className="knowledge-heatmap__text--5">Số câu đã làm</dt><dd className="knowledge-heatmap__text--8">{detail.cell.answered}</dd></div>
@@ -361,20 +361,20 @@ export default function KnowledgeHeatmapPage({ showToast }) {
               </dl>
 
               <div className="knowledge-heatmap__layout--7 admin-flex-row">
-                <button
+                <Button
                   type="button"
                   className="knowledge-heatmap__button--6 admin-bg-surface admin-accent-surface"
                   onClick={() => selectByTopicLevel(detail.topic.key, ["red"])}
                 >
                   Chọn học sinh vùng đỏ của chủ đề này
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
                   className="knowledge-heatmap__button--7 admin-bg-surface admin-accent-surface"
                   onClick={() => selectByTopicLevel(detail.topic.key, ["yellow"])}
                 >
                   Chọn học sinh vùng vàng của chủ đề này
-                </button>
+                </Button>
               </div>
 
               <div>

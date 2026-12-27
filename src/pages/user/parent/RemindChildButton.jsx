@@ -3,6 +3,7 @@ import { BellRing, Check } from "lucide-react";
 import { parentApi } from "../../../services/parentApi.js";
 import { fmtDateTime } from "./fmtDateTime.js";
 
+import { Button } from "../../../components/ui";
 /** Nút phụ huynh nhắc con; backend chốt liên kết + cooldown 6 giờ. */
 export default function RemindChildButton({ childId, kind, refId, reminder, showToast, label = "Nhắc con" }) {
   const [state, setState] = useState(reminder || null);
@@ -25,10 +26,10 @@ export default function RemindChildButton({ childId, kind, refId, reminder, show
 
   return (
     <span className="parent-remind">
-      <button type="button" onClick={remind} disabled={busy || waiting} className="parent-remind__button">
+      <Button type="button" onClick={remind} disabled={busy || waiting} className="parent-remind__button">
         {waiting ? <Check className="parent-remind__icon" /> : <BellRing className="parent-remind__icon" />}
         {busy ? "Đang nhắc…" : waiting ? "Đã nhắc" : label}
-      </button>
+      </Button>
       {state?.lastRemindedAt && (
         <span className="parent-remind__status">
           Đã nhắc lúc {fmtDateTime(state.lastRemindedAt)}

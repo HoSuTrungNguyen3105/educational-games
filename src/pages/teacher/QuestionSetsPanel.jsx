@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Button, Input, Select, ConfirmModal, Loader, Modal } from "../../components/ui";
 import { Check, Eye, Layers, Pencil, RefreshCw, Sparkles, Trash2 } from 'lucide-react'
 import { questionBankService } from '../../services/api.js'
-import { ConfirmModal, GhostButton, Loader, Modal, PrimaryButton } from '../../components/ui'
 import RangePagination from '../../components/RangePagination.jsx'
 import { useRangePager } from '../../hooks/useRangePager.js'
 import { GRADES, bankQuestionMatches, subjKey, subjLabel } from '../../lib/questionBankMeta.js'
@@ -242,9 +242,9 @@ export default function QuestionSetsPanel({ docs = [], subjects = [], showToast,
   return (
     <div className="question-sets-panel__block">
       <div className="question-sets-panel__layout--2 admin-flex-row">
-        <button onClick={openCreate} className={`${toolBtn} question-sets-panel__button admin-ink-surface admin-bg-surface admin-accent-surface`}>+ Tạo bộ đề</button>
-        <button onClick={() => { setAiTargetSetId(''); setAiNewSetName(''); setAiCtx('panel') }} className={`${toolBtn} question-sets-panel__button--2 admin-paper-surface admin-bg-surface`}><Sparkles className="question-sets-panel__sparkles" /> Tạo câu hỏi bằng AI</button>
-        <button onClick={load} className={`${toolBtn} question-sets-panel__button--3 admin-muted-text admin-paper-surface admin-bg-surface`}><RefreshCw className="question-sets-panel__refresh-cw" /> Tải lại</button>
+        <Button onClick={openCreate} className={`${toolBtn} question-sets-panel__button admin-ink-surface admin-bg-surface admin-accent-surface`}>+ Tạo bộ đề</Button>
+        <Button onClick={() => { setAiTargetSetId(''); setAiNewSetName(''); setAiCtx('panel') }} className={`${toolBtn} question-sets-panel__button--2 admin-paper-surface admin-bg-surface`}><Sparkles className="question-sets-panel__sparkles" /> Tạo câu hỏi bằng AI</Button>
+        <Button onClick={load} className={`${toolBtn} question-sets-panel__button--3 admin-muted-text admin-paper-surface admin-bg-surface`}><RefreshCw className="question-sets-panel__refresh-cw" /> Tải lại</Button>
       </div>
 
       {loadErr && <p className="question-sets-panel__text admin-border-danger admin-bg-surface admin-accent-surface note-card">{loadErr}</p>}
@@ -276,12 +276,12 @@ export default function QuestionSetsPanel({ docs = [], subjects = [], showToast,
               {s.description && <p className="question-sets-panel__text--5 admin-muted-text">{s.description}</p>}
 
               <div className="question-sets-panel__layout--4 admin-flex-row">
-                <button onClick={() => openView(s)} disabled={viewBusy}
-                  className={`${toolBtn} question-sets-panel__button--4 admin-paper-surface admin-bg-surface`}><Eye className="question-sets-panel__eye" /> Xem câu trong bộ</button>
-                <button onClick={() => openEdit(s)}
-                  className={`${toolBtn} question-sets-panel__button--4 admin-paper-surface admin-bg-surface`}><Pencil className="question-sets-panel__pencil" /> Sửa</button>
-                <button onClick={() => setConfirmDel(s)}
-                  className={`${toolBtn} question-sets-panel__button--5 admin-border-danger admin-paper-surface admin-bg-surface`}><Trash2 className="question-sets-panel__trash2" /> Xóa</button>
+                <Button onClick={() => openView(s)} disabled={viewBusy}
+                  className={`${toolBtn} question-sets-panel__button--4 admin-paper-surface admin-bg-surface`}><Eye className="question-sets-panel__eye" /> Xem câu trong bộ</Button>
+                <Button onClick={() => openEdit(s)}
+                  className={`${toolBtn} question-sets-panel__button--4 admin-paper-surface admin-bg-surface`}><Pencil className="question-sets-panel__pencil" /> Sửa</Button>
+                <Button onClick={() => setConfirmDel(s)}
+                  className={`${toolBtn} question-sets-panel__button--5 admin-border-danger admin-paper-surface admin-bg-surface`}><Trash2 className="question-sets-panel__trash2" /> Xóa</Button>
               </div>
             </article>
           ))}
@@ -302,26 +302,26 @@ export default function QuestionSetsPanel({ docs = [], subjects = [], showToast,
             <h2 className="question-sets-panel__section-title">{editing === 'new' ? 'Tạo bộ đề' : 'Sửa bộ đề'}</h2>
 
             <label><span className={label}>Tên bộ đề *</span>
-              <input className={box} value={form.name} placeholder="VD: Tiếng Việt lớp 3 — Ôn tập tuần 5"
+              <Input variant="plain" eventChange className={box} value={form.name} placeholder="VD: Tiếng Việt lớp 3 — Ôn tập tuần 5"
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
             </label>
 
             <div className="question-sets-panel__grid">
               <label><span className={label}>Môn</span>
-                <select className={box} value={form.subject} onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))}>
+                <Select variant="plain" eventChange className={box} value={form.subject} onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))}>
                   {subjects.map((k) => <option key={k} value={k}>{subjLabel(k)}</option>)}
-                </select>
+                </Select>
               </label>
               <label><span className={label}>Lớp</span>
-                <select className={box} value={form.grade} onChange={(e) => setForm((f) => ({ ...f, grade: e.target.value }))}>
+                <Select variant="plain" eventChange className={box} value={form.grade} onChange={(e) => setForm((f) => ({ ...f, grade: e.target.value }))}>
                   <option value="">Chưa phân lớp</option>
                   {GRADES.map((g) => <option key={g} value={g}>Lớp {g}</option>)}
-                </select>
+                </Select>
               </label>
             </div>
 
             <label><span className={label}>Mô tả (tuỳ chọn)</span>
-              <input className={box} value={form.description} placeholder="VD: Luyện từ và câu — chủ điểm gia đình"
+              <Input variant="plain" eventChange className={box} value={form.description} placeholder="VD: Luyện từ và câu — chủ điểm gia đình"
                 onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} />
             </label>
 
@@ -331,34 +331,34 @@ export default function QuestionSetsPanel({ docs = [], subjects = [], showToast,
                 <span className={label + " question-sets-panel__text--7"}>Câu hỏi trong bộ</span>
                 <span className="question-sets-panel__badge--3 admin-bg-surface admin-accent-surface admin-pill">Đã chọn {form.questionIds.length} câu</span>
                 <span className="question-sets-panel__text--4 admin-flex-grow" />
-                <button onClick={() => setAiCtx('form')} className="question-sets-panel__button--6">
+                <Button onClick={() => setAiCtx('form')} className="question-sets-panel__button--6">
                   <Sparkles className="question-sets-panel__sparkles--2" /> Tạo bằng AI
-                </button>
+                </Button>
                 {form.questionIds.length > 0 && (
-                  <button onClick={() => setForm((f) => ({ ...f, questionIds: [] }))}
-                    className="question-sets-panel__button--7">Bỏ chọn tất cả</button>
+                  <Button onClick={() => setForm((f) => ({ ...f, questionIds: [] }))}
+                    className="question-sets-panel__button--7">Bỏ chọn tất cả</Button>
                 )}
               </div>
               <div className="question-sets-panel__layout--6 admin-flex-row">
-                <select value={pSubj} onChange={(e) => setPSubj(e.target.value)} className={`${box} question-sets-panel__select`} aria-label="Lọc theo môn">
+                <Select variant="plain" eventChange value={pSubj} onChange={(e) => setPSubj(e.target.value)} className={`${box} question-sets-panel__select`} aria-label="Lọc theo môn">
                   <option value="all">Tất cả môn</option>
                   {subjects.map((k) => <option key={k} value={k}>{subjLabel(k)}</option>)}
-                </select>
-                <select value={pGrade} onChange={(e) => setPGrade(Number(e.target.value))} className={`${box} question-sets-panel__select`} aria-label="Lọc theo lớp">
+                </Select>
+                <Select variant="plain" eventChange value={pGrade} onChange={(e) => setPGrade(Number(e.target.value))} className={`${box} question-sets-panel__select`} aria-label="Lọc theo lớp">
                   <option value={0}>Mọi lớp</option>
                   {GRADES.map((g) => <option key={g} value={g}>Lớp {g}</option>)}
-                </select>
-                <input type="search" value={pSearch} placeholder="Tìm câu hỏi..." onChange={(e) => setPSearch(e.target.value)}
+                </Select>
+                <Input variant="plain" eventChange type="search" value={pSearch} placeholder="Tìm câu hỏi..." onChange={(e) => setPSearch(e.target.value)}
                   className={`${box} question-sets-panel__field--2 admin-flex-grow`} />
-                <button onClick={pickAllFiltered} disabled={!pickRows.length}
+                <Button onClick={pickAllFiltered} disabled={!pickRows.length}
                   className={`${toolBtn} question-sets-panel__button--8 admin-paper-surface admin-bg-surface`}>
                   Chọn tất cả theo bộ lọc ({pickRows.length})
-                </button>
+                </Button>
               </div>
               <div className="question-sets-panel__panel">
                 {pickShown.map((d) => (
                   <label key={d.id} className="question-sets-panel__label--2 admin-flex-row">
-                    <input type="checkbox" checked={picked.has(d.id)} onChange={() => togglePick(d.id)} className="question-sets-panel__field--3" />
+                    <Input variant="plain" eventChange type="checkbox" checked={picked.has(d.id)} onChange={() => togglePick(d.id)} className="question-sets-panel__field--3" />
                     <span className="question-sets-panel__text--8 admin-flex-grow admin-min-width-zero">
                       <span className="question-sets-panel__text--9">{d.content}</span>
                       <span className="question-sets-panel__text--10 admin-muted-text">{subjLabel(subjKey(d))} · Lớp {d.grade || 1}</span>
@@ -375,10 +375,10 @@ export default function QuestionSetsPanel({ docs = [], subjects = [], showToast,
             {formErr && <p className="question-sets-panel__text--13">{formErr}</p>}
 
             <div className="question-sets-panel__layout--7 admin-flex-row">
-              <GhostButton onClick={() => setEditing(null)} className="question-sets-panel__ghost-button">Hủy</GhostButton>
-              <PrimaryButton onClick={submit} disabled={saving || !form.name.trim()} className="question-sets-panel__primary-button">
+              <Button variant="ghost" onClick={() => setEditing(null)} className="question-sets-panel__ghost-button">Hủy</Button>
+              <Button variant="primary" onClick={submit} disabled={saving || !form.name.trim()} className="question-sets-panel__primary-button">
                 {saving ? 'Đang lưu...' : editing === 'new' ? 'Tạo bộ đề' : 'Cập nhật bộ đề'}
-              </PrimaryButton>
+              </Button>
             </div>
           </div>
         </Modal>
@@ -414,7 +414,7 @@ export default function QuestionSetsPanel({ docs = [], subjects = [], showToast,
               )}
             </div>
             <div className="question-sets-panel__layout--8 admin-flex-row">
-              <GhostButton onClick={() => setViewSet(null)} className="question-sets-panel__ghost-button">Đóng</GhostButton>
+              <Button variant="ghost" onClick={() => setViewSet(null)} className="question-sets-panel__ghost-button">Đóng</Button>
             </div>
           </div>
         </Modal>
@@ -447,7 +447,7 @@ export default function QuestionSetsPanel({ docs = [], subjects = [], showToast,
           {aiCtx === 'panel' && (
             <div>
               <label className={label} htmlFor="ai-gen-target-set">Đồng thời thêm vào bộ đề</label>
-              <select
+              <Select variant="plain" eventChange
                 id="ai-gen-target-set"
                 value={aiTargetSetId}
                 onChange={(e) => {
@@ -464,11 +464,11 @@ export default function QuestionSetsPanel({ docs = [], subjects = [], showToast,
                 {allSets.map((s) => (
                   <option key={s.id} value={s.id}>{s.name} ({s.questionCount || 0} câu)</option>
                 ))}
-              </select>
+              </Select>
               {aiTargetSetId === NEW_SET_VALUE && (
                 <div className="question-sets-panel__block--7">
                   <label className={label} htmlFor="ai-gen-new-set-name">Tên bộ đề mới *</label>
-                  <input
+                  <Input variant="plain" eventChange
                     id="ai-gen-new-set-name"
                     value={aiNewSetName}
                     onChange={(e) => setAiNewSetName(e.target.value)}

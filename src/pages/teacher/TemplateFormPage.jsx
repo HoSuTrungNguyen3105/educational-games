@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
+import { Button, Input, Select, Field, TemplateThumb } from "../../components/ui";
 import { navigate } from '../../lib/router.js'
 import { templateService } from '../../services/api.js'
 import { injectApiBridge, detectApiMarkers } from '../../lib/apiBridge.js'
 import { processGameHtml } from '../../game-html/injectTaskBridge.js'
 import { loadTemplateHtml, isHtmlUrl } from '../../lib/hooks.js'
-import { PrimaryButton, GhostButton, Field, TemplateThumb, Input } from '../../components/ui'
 import ImagePickerModal from './studio/ImagePicker.jsx'
 import { Image as ImageIcon } from 'lucide-react'
 
@@ -166,80 +166,80 @@ export default function TemplateFormPage({ showToast, route }) {
     <div className="template-form__block">
       <div className="template-form__layout admin-flex-row">
         <h1 className="template-form__title">{isEdit ? "Sửa mẫu trò chơi" : "Thêm mẫu trò chơi"}</h1>
-        <GhostButton onClick={() => navigate("/dashboard/templates")}>← Quay lại</GhostButton>
+        <Button variant="ghost" onClick={() => navigate("/dashboard/templates")}>← Quay lại</Button>
       </div>
 
       <div className="template-form__layout--2 admin-flex-row">
         {TABS.map(tab => (
-          <button key={tab.key} onClick={() => setActiveTab(tab.key)}
+          <Button key={tab.key} onClick={() => setActiveTab(tab.key)}
             className={`template-form__button ${activeTab === tab.key ? "template-form__button--2 admin-border-ticket" : "template-form__button--3 admin-muted-text"}`}>
             {tab.label}
-          </button>
+          </Button>
         ))}
       </div>
 
       {activeTab === "info" && (
         <div className="template-form__grid">
           <Field label="Tên template">
-            <input value={form.name} onChange={e => onChange("name", e.target.value)}
+            <Input variant="plain" eventChange value={form.name} onChange={e => onChange("name", e.target.value)}
               className="template-form__field note-card" autoComplete="off" />
           </Field>
           <Field label="Loại">
-            <select value={form.type} onChange={e => onChange("type", e.target.value)}
+            <Select variant="plain" eventChange value={form.type} onChange={e => onChange("type", e.target.value)}
               className="template-form__select admin-panel-surface admin-bg-surface note-card">
               <option value="play-to-learn">Play-to-Learn</option>
               <option value="play-to-win">Play-to-Win</option>
-            </select>
+            </Select>
           </Field>
           <Field label="Thể loại">
-            <select value={form.category} onChange={e => onChange("category", e.target.value)}
+            <Select variant="plain" eventChange value={form.category} onChange={e => onChange("category", e.target.value)}
               className="template-form__select admin-panel-surface admin-bg-surface note-card">
               {CATEGORY_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-            </select>
+            </Select>
           </Field>
           <Field label="Trạng thái">
-            <select value={form.status} onChange={e => onChange("status", e.target.value)}
+            <Select variant="plain" eventChange value={form.status} onChange={e => onChange("status", e.target.value)}
               className="template-form__select admin-panel-surface admin-bg-surface note-card">
               <option value="draft">Bản nháp</option>
               <option value="published">Xuất bản</option>
               <option value="inactive">Vô hiệu</option>
-            </select>
+            </Select>
           </Field>
           <Field label="Chế độ chơi">
-            <select value={form.playMode} onChange={e => onChange("playMode", e.target.value)}
+            <Select variant="plain" eventChange value={form.playMode} onChange={e => onChange("playMode", e.target.value)}
               className="template-form__select admin-panel-surface admin-bg-surface note-card">
               <option value="solo">Cá nhân (học sinh tự chơi)</option>
               <option value="coop">Co-op (chơi cùng bạn)</option>
               <option value="classroom">Lớp học (giáo viên điều khiển)</option>
-            </select>
+            </Select>
           </Field>
           <Field label="Ảnh thumbnail" hint="PNG/JPG/WebP/GIF, tối đa 2 MB — lưu lên Supabase, MongoDB chỉ giữ URL. Cũng có thể dán URL ảnh hoặc chọn từ Thư viện ảnh.">
             <div className="template-form__block--2">
               <div className="template-form__layout--3 admin-flex-row">
                 <TemplateThumb thumbnail={form.thumbnail} name={form.name} ring={form.ring} size={56} className="template-form__template-thumb" />
-                <input type="file" accept={THUMB_TYPES.join(",")} onChange={e => onThumbFile(e.target.files?.[0])}
+                <Input variant="plain" eventChange type="file" accept={THUMB_TYPES.join(",")} onChange={e => onThumbFile(e.target.files?.[0])}
                   className="template-form__field--2 note-card" />
                 {form.thumbnail && (
-                  <button type="button" onClick={clearThumbnail}
-                    className="template-form__button--4 admin-muted-text">Xóa ảnh</button>
+                  <Button type="button" onClick={clearThumbnail}
+                    className="template-form__button--4 admin-muted-text">Xóa ảnh</Button>
                 )}
               </div>
               <Input value={thumbUrlInput} onChange={onThumbUrl} placeholder="Hoặc dán URL ảnh https://…" autoComplete="off" />
               {thumbUrlError && <p className="template-form__text--2">{thumbUrlError}</p>}
-              <button type="button" onClick={() => setShowImagePicker(true)}
+              <Button type="button" onClick={() => setShowImagePicker(true)}
                 className="template-form__button--5 admin-muted-text admin-paper-surface admin-bg-surface">
                 <ImageIcon className="template-form__image-icon" /> Chọn từ Thư viện ảnh
-              </button>
+              </Button>
             </div>
           </Field>
           <Field label="Màu viền">
             <div className="template-form__layout--4 admin-flex-row">
-              <input type="color" value={form.ring} onChange={e => onChange("ring", e.target.value)} className="template-form__field--3" />
-              <input value={form.ring} onChange={e => onChange("ring", e.target.value)} className="template-form__field--4 note-card" autoComplete="off" />
+              <Input variant="plain" eventChange type="color" value={form.ring} onChange={e => onChange("ring", e.target.value)} className="template-form__field--3" />
+              <Input variant="plain" eventChange value={form.ring} onChange={e => onChange("ring", e.target.value)} className="template-form__field--4 note-card" autoComplete="off" />
             </div>
           </Field>
           <Field label="Mô tả" className="template-form__field--5">
-            <textarea value={form.description} onChange={e => onChange("description", e.target.value)}
+            <Input type="textarea" variant="plain" eventChange value={form.description} onChange={e => onChange("description", e.target.value)}
               className="template-form__textarea note-card" />
           </Field>
         </div>
@@ -247,7 +247,7 @@ export default function TemplateFormPage({ showToast, route }) {
 
       {activeTab === "html" && (
         <div className="template-form__layout--5 admin-flex-row">
-          <textarea value={form.htmlUrl} onChange={e => onChange("htmlUrl", e.target.value)}
+          <Input type="textarea" variant="plain" eventChange value={form.htmlUrl} onChange={e => onChange("htmlUrl", e.target.value)}
             placeholder="Dán HTML template vào đây..."
             className="template-form__textarea--2 admin-flex-grow note-card" />
           <p className="template-form__text--3 admin-muted-text">Sử dụng markers: <code>GAME_API_INJECT</code>, <code>GAME_PROGRESS_INJECT</code>, <code>GAME_TASK_INJECT</code> để tự inject bridge.</p>
@@ -267,8 +267,8 @@ export default function TemplateFormPage({ showToast, route }) {
       {error && <p className="template-form__text--4">{error}</p>}
 
       <div className="template-form__layout--7 admin-flex-row">
-        <GhostButton onClick={() => navigate("/dashboard/templates")}>Hủy</GhostButton>
-        <PrimaryButton onClick={submit} disabled={saving}>{saving ? "Đang lưu..." : isEdit ? "Cập nhật" : "Thêm mới"}</PrimaryButton>
+        <Button variant="ghost" onClick={() => navigate("/dashboard/templates")}>Hủy</Button>
+        <Button variant="primary" onClick={submit} disabled={saving}>{saving ? "Đang lưu..." : isEdit ? "Cập nhật" : "Thêm mới"}</Button>
       </div>
 
       <ImagePickerModal open={showImagePicker} onClose={() => setShowImagePicker(false)} onPick={onPickLibraryImage} />

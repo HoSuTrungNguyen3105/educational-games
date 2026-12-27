@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { parentApi } from "../../../services/parentApi.js";
 import { cardCls } from "./parentStyles.js";
 
+import { Button } from "../../../components/ui";
 /** Công tắc nhận báo cáo tuần tự động (thông báo + email mỗi thứ Hai). */
 export default function WeeklyReportToggle() {
   const [pref, setPref] = useState(null);
@@ -32,7 +33,7 @@ export default function WeeklyReportToggle() {
           {pref.email ? ` và email ${pref.email}` : " (thêm email ở Cài đặt tài khoản để nhận qua email)"}.
         </p>
       </div>
-      <button
+      <Button
         type="button"
         role="switch"
         aria-checked={pref.enabled}
@@ -42,7 +43,7 @@ export default function WeeklyReportToggle() {
         className={`weekly-report-toggle__button admin-relative admin-pill ${pref.enabled ? "weekly-report-toggle__button--2 admin-bg-surface" : "weekly-report-toggle__button--3 admin-bg-surface"}`}
       >
         <span className={`weekly-report-toggle__badge admin-flat-shadow admin-bg-surface admin-pill ${pref.enabled ? "weekly-report-toggle__text--3" : "weekly-report-toggle__text--4"}`} />
-      </button>
+      </Button>
       <span className="weekly-report-toggle__text--5">{pref.enabled ? "Đang bật" : "Đã tắt"}</span>
     </div>
   );

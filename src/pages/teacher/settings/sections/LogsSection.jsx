@@ -1,6 +1,6 @@
 import { History, RefreshCw, Search, Loader2 } from 'lucide-react'
+import { Button, Input, Select, EmptyState } from "../../../../components/ui";
 import { getRoleLabel } from '../../../../config/roles.js'
-import { PrimaryButton, GhostButton, Input, Select, EmptyState } from '../../../../components/ui'
 import { fmtTime, actionLabel } from '../utils.js'
 import { Card, Pill } from '../components.jsx'
 
@@ -10,18 +10,18 @@ export default function LogsSection({ activity }) {
     <Card id="sec-logs" className="logs-section__card" title="Nhật ký hoạt động" icon={History}
       hint="Các thao tác: đăng nhập/đăng xuất, tạo–sửa–xóa game, người dùng, vai trò, quyền, cấu hình. Không ghi mật khẩu hay token."
       actions={
-        <GhostButton onClick={() => loadLogs(1)} className="logs-section__card--2">
+        <Button variant="ghost" onClick={() => loadLogs(1)} className="logs-section__card--2">
           <RefreshCw className={`logs-section__card--3 ${logLoading ? "logs-section__card--4" : ''}`} />Làm mới
-        </GhostButton>
+        </Button>
       }>
       <div className="logs-section__grid">
         <Input value={logKeyword} placeholder="Tìm tên, đối tượng…" onChange={(v) => setLogKeyword(v)} />
         <Select value={logAction} onChange={setLogAction} options={logActionOptions} />
         <Input type="date" value={logFrom} onChange={(v) => setLogFrom(v)} />
         <Input type="date" value={logTo} onChange={(v) => setLogTo(v)} />
-        <PrimaryButton onClick={() => loadLogs(1)} disabled={logLoading} className="logs-section__primary-button">
+        <Button variant="primary" onClick={() => loadLogs(1)} disabled={logLoading} className="logs-section__primary-button">
           <Search className="logs-section__search" />Tìm
-        </PrimaryButton>
+        </Button>
       </div>
 
       {logLoading && !logs ? (
@@ -52,10 +52,10 @@ export default function LogsSection({ activity }) {
               {logs.pagination?.total ?? logs.data.total} bản ghi · trang {logs.data.page}/{logs.data.totalPages}
             </span>
             <div className="logs-section__layout--2 admin-flex-row">
-              <GhostButton disabled={logPage <= 1 || logLoading} onClick={() => loadLogs(logPage - 1)}
-                className="logs-section__ghost-button">Trước</GhostButton>
-              <GhostButton disabled={logPage >= (logs.data.totalPages || 1) || logLoading} onClick={() => loadLogs(logPage + 1)}
-                className="logs-section__ghost-button">Sau</GhostButton>
+              <Button variant="ghost" disabled={logPage <= 1 || logLoading} onClick={() => loadLogs(logPage - 1)}
+                className="logs-section__ghost-button">Trước</Button>
+              <Button variant="ghost" disabled={logPage >= (logs.data.totalPages || 1) || logLoading} onClick={() => loadLogs(logPage + 1)}
+                className="logs-section__ghost-button">Sau</Button>
             </div>
           </div>
         </>

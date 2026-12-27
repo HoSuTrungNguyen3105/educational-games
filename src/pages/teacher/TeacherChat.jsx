@@ -2,7 +2,7 @@ import { useEffect, useState, useRef, useCallback } from "react";
 import { conversationApi } from "../../services/conversationApi.js";
 import { ensureChatIdentity } from "../../services/chatApi.js";
 import { userService } from "../../services/api.js";
-import { Loader, ErrorState } from "../../components/ui";
+import { Loader, ErrorState, Button, Input } from "../../components/ui";
 import DMChatScreen from "../user/DMChatScreen.jsx";
 import { socket } from "../../socket/socket.js";
 import { SOCKET_EVENTS } from "../../socket/socket.events.js";
@@ -116,26 +116,26 @@ export default function TeacherChat({ user, showToast }) {
         {/* Sidebar Header */}
         <div className="teacher-chat__layout--2 admin-flex-row">
           <h1 className="teacher-chat__title">Tin nhắn</h1>
-          <button onClick={() => setSidebarOpen(!sidebarOpen)} className="teacher-chat__button admin-muted-text admin-flex-row">
+          <Button onClick={() => setSidebarOpen(!sidebarOpen)} className="teacher-chat__button admin-muted-text admin-flex-row">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
-          </button>
+          </Button>
         </div>
 
         {/* New Chat + Search */}
         <div className="teacher-chat__layout--3 admin-flex-row">
-          <button onClick={handleNewChat} className="teacher-chat__button--2 admin-flex-row admin-flex-grow admin-bg-surface admin-accent-surface">
+          <Button onClick={handleNewChat} className="teacher-chat__button--2 admin-flex-row admin-flex-grow admin-bg-surface admin-accent-surface">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
             Cuộc trò chuyện mới
-          </button>
-          <button onClick={() => setShowSearch(!showSearch)} className={`teacher-chat__button--3 admin-flex-row ${showSearch ? "teacher-chat__button--4 admin-ink-surface admin-bg-surface admin-accent-surface" : "teacher-chat__button--5 admin-muted-text admin-bg-surface admin-accent-surface"}`}>
+          </Button>
+          <Button onClick={() => setShowSearch(!showSearch)} className={`teacher-chat__button--3 admin-flex-row ${showSearch ? "teacher-chat__button--4 admin-ink-surface admin-bg-surface admin-accent-surface" : "teacher-chat__button--5 admin-muted-text admin-bg-surface admin-accent-surface"}`}>
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
-          </button>
+          </Button>
         </div>
 
         {/* Search Panel */}
         {showSearch && (
           <div className="teacher-chat__panel">
-            <input
+            <Input variant="plain" eventChange
               value={searchQuery}
               onChange={(e) => handleSearch(e.target.value)}
               placeholder="Tìm người để nhắn tin..."
@@ -146,7 +146,7 @@ export default function TeacherChat({ user, showToast }) {
             {searchResults.length > 0 && (
               <div className="teacher-chat__block">
                 {searchResults.map((u) => (
-                  <button
+                  <Button
                     key={u.id}
                     onClick={() => handleStartChat(u)}
                     className="teacher-chat__button--6 admin-flex-row"
@@ -158,7 +158,7 @@ export default function TeacherChat({ user, showToast }) {
                       <p className="teacher-chat__text--2">{u.name}</p>
                       <p className="teacher-chat__text--3 admin-muted-text">@{u.username}{u.role ? ` · ${{ admin: "Quản trị viên", teacher: "Giáo viên", parent: "Phụ huynh", student: "Học sinh" }[u.role] || u.role}` : ""}</p>
                     </div>
-                  </button>
+                  </Button>
                 ))}
               </div>
             )}
@@ -170,7 +170,7 @@ export default function TeacherChat({ user, showToast }) {
 
         {/* Lọc nhanh danh sách gần đây */}
         <div className="teacher-chat__block--3">
-          <input value={listQuery} onChange={(e) => setListQuery(e.target.value)}
+          <Input variant="plain" eventChange value={listQuery} onChange={(e) => setListQuery(e.target.value)}
             placeholder="Lọc cuộc trò chuyện..."
             className="teacher-chat__field admin-bg-surface admin-accent-surface" />
         </div>
@@ -294,7 +294,7 @@ function ConversationItem({ conversation, currentUser, onClick, isActive }) {
   const unread = conversation.unread || 0;
 
   return (
-    <button
+    <Button
       onClick={onClick}
       className={`teacher-chat__button--7 admin-flex-row ${
         isActive
@@ -337,6 +337,6 @@ function ConversationItem({ conversation, currentUser, onClick, isActive }) {
           )}
         </div>
       )}
-    </button>
+    </Button>
   );
 }

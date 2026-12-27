@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { TriangleAlert, MoonStar, ClipboardX, TrendingDown, RefreshCw, PartyPopper } from "lucide-react";
 import { adminNotifyApi } from "../../services/adminNotifyApi.js";
 import { navigate } from "../../lib/router.js";
-import { Loader, ErrorState } from "../../components/ui";
+import { Loader, ErrorState, Button } from "../../components/ui";
 
 // Cảnh báo học sinh cần chú ý (Nguyên giao 2026-12-11): tự gom học sinh
 // không hoạt động ≥7 ngày, ≥2 bài quá hạn chưa nộp, độ chính xác tụt mạnh.
@@ -70,12 +70,12 @@ export default function StudentAlertsPage() {
             Tiêu chí: không hoạt động từ 7 ngày, từ 2 bài quá hạn chưa nộp, độ chính xác tụt từ 20 điểm % so với tuần trước.
           </p>
         </div>
-        <button
+        <Button
           onClick={load}
           className="student-alerts__button admin-bg-surface admin-pill"
         >
           <RefreshCw className="student-alerts__refresh-cw" /> Rà soát lại
-        </button>
+        </Button>
       </div>
 
       <div className="student-alerts__layout--3 admin-flex-row">
@@ -85,7 +85,7 @@ export default function StudentAlertsPage() {
           { id: "overdue", label: `Bài quá hạn (${counts.overdue})` },
           { id: "accuracy-drop", label: `Độ chính xác tụt (${counts["accuracy-drop"]})` },
         ].map((f) => (
-          <button
+          <Button
             key={f.id}
             onClick={() => setFilter(f.id)}
             className={`student-alerts__button--2 admin-pill ${
@@ -95,7 +95,7 @@ export default function StudentAlertsPage() {
             }`}
           >
             {f.label}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -152,19 +152,19 @@ export default function StudentAlertsPage() {
               })}
             </div>
             <div className="student-alerts__layout--6 admin-flex-row">
-              <button
+              <Button
                 onClick={() => navigate("/dashboard/heatmap")}
                 className="student-alerts__button--5"
               >
                 Xem bản đồ nhiệt
-              </button>
+              </Button>
               <span className="student-alerts__text--8">|</span>
-              <button
+              <Button
                 onClick={() => navigate("/dashboard/communication?tab=broadcast")}
                 className="student-alerts__button--5"
               >
                 Gửi thông báo cho lớp
-              </button>
+              </Button>
             </div>
           </div>
         ))}

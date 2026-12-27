@@ -1,4 +1,5 @@
 import { childClassLabel } from "./childClassLabel.js";
+import { Select } from "../../../components/ui";
 
 // Hiển thị con đang xem cho các mục theo con: 1 con thì nhãn tĩnh, nhiều con
 // thì select để chọn. Chỉ render khi đang ở mục childScoped.
@@ -21,7 +22,7 @@ export default function ChildScopeBar({ children, child, onPick }) {
         <label htmlFor="parent-child-picker" className="child-scope-bar__label">
           Đang xem con:
         </label>
-        <select
+        <Select variant="plain" eventChange
           id="parent-child-picker"
           value={child.id || ""}
           onChange={(e) => onPick(e.target.value)}
@@ -35,7 +36,7 @@ export default function ChildScopeBar({ children, child, onPick }) {
               </option>
             );
           })}
-        </select>
+        </Select>
       </div>
     );
   }

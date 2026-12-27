@@ -1,8 +1,8 @@
 import { useState, useEffect, useMemo } from 'react';
+import { Button, Input, BulkDeleteBar, Checkbox, ConfirmModal, EmptyState, GridCard, GridToolbar, Modal, RowActions, IconAdd, IconCheckCircle, Loader, ManagementHeader, useViewMode } from "../../components/ui";
 import { assignmentService, classService } from '../../services/api.js';
 import { navigate } from '../../lib/router.js';
 import { Clock, Users, CircleX, Eye, Link2, ClipboardList, Trash2, Download, Copy } from 'lucide-react';
-import { BulkDeleteBar, Checkbox, ConfirmModal, EmptyState, GridCard, GridToolbar, Modal, RowActions, IconAdd, IconCheckCircle, Loader, ManagementHeader, PrimaryButton, useViewMode } from '../../components/ui';
 import { useBulkSelection, bulkInChunks } from '../../lib/hooks.js';
 import { useConfirm } from '../../hooks/useConfirm.js';
 import { useCopy } from '../../hooks/useCopy.js';
@@ -190,7 +190,7 @@ export default function AssignmentList({ showToast }) {
       <div className="edu-page-head-row">
         <ManagementHeader subtitle="Quản lý bài tập" title="Bài tập đã giao" />
         <div className="edu-page-title__actions">
-          <button
+          <Button
             type="button"
             onClick={handleExportCsv}
             disabled={!filtered.length}
@@ -198,24 +198,24 @@ export default function AssignmentList({ showToast }) {
             className="assignment-list__button admin-muted-text admin-paper-surface admin-bg-surface"
           >
             <Download className="assignment-list__download" />
-          </button>
-          <PrimaryButton onClick={() => navigate('/dashboard/assignments/new')} className="assignment-list__primary-button admin-flex-row">
+          </Button>
+          <Button variant="primary" onClick={() => navigate('/dashboard/assignments/new')} className="assignment-list__primary-button admin-flex-row">
             <IconAdd className="assignment-list__icon-add" /> Tạo bài tập
-          </PrimaryButton>
+          </Button>
         </div>
       </div>
 
       {error && !assignments && (
         <div className="assignment-list__layout admin-flex-row admin-bg-surface admin-accent-surface">
           <span>{error}</span>
-          <button onClick={load} className="assignment-list__button--2">Thử lại</button>
+          <Button onClick={load} className="assignment-list__button--2">Thử lại</Button>
         </div>
       )}
       {!error && !assignments && <Loader label="Đang tải bài tập..." />}
       {!error && assignments && assignments.length === 0 && (
         <EmptyState icon={<ClipboardList />} title="Chưa có bài tập nào"
           subtitle="Tạo bài tập đầu tiên để giao cho học sinh."
-          action={<PrimaryButton onClick={() => navigate('/dashboard/assignments/new')} className="assignment-list__empty-state">+ Tạo bài tập</PrimaryButton>} />
+          action={<Button variant="primary" onClick={() => navigate('/dashboard/assignments/new')} className="assignment-list__empty-state">+ Tạo bài tập</Button>} />
       )}
       {!error && assignments && assignments.length > 0 && (
         <div className="assignment-list__block--2">
@@ -340,24 +340,24 @@ export default function AssignmentList({ showToast }) {
             <label className="assignment-list__label--2 admin-muted-text">
               Hạn nộp cho bản sao (để trống = không hạn)
             </label>
-            <input
+            <Input variant="plain" eventChange
               type="datetime-local"
               value={dupDeadline}
               onChange={(e) => setDupDeadline(e.target.value)}
               className="assignment-list__field"
             />
             <div className="assignment-list__layout--5 admin-flex-row">
-              <button
+              <Button
                 type="button"
                 onClick={() => setDupTarget(null)}
                 disabled={dupBusy}
                 className="assignment-list__button--3 admin-muted-text"
               >
                 Huỷ
-              </button>
-              <PrimaryButton onClick={doDuplicate} disabled={dupBusy || !dupClassIds.length}>
+              </Button>
+              <Button variant="primary" onClick={doDuplicate} disabled={dupBusy || !dupClassIds.length}>
                 {dupBusy ? 'Đang nhân bản…' : `Nhân bản sang ${dupClassIds.length || ''} lớp`}
-              </PrimaryButton>
+              </Button>
             </div>
           </div>
         </Modal>

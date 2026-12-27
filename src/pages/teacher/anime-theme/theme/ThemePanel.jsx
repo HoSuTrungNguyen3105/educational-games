@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Button, Input } from "../../../../components/ui";
 import {
   PRESETS,
   TOKENS,
@@ -16,16 +17,16 @@ function Slider({ token, value, onChange }) {
     <div className="token">
       <div className="token-head">
         <label htmlFor={id}>{token.label}</label>
-        <button
+        <Button
           type="button"
           className="token-value"
           title="Bấm để trả về giá trị gốc"
           onClick={() => onChange(token.neutral)}
         >
           {tokenLabel(token, { [token.key]: value })}
-        </button>
+        </Button>
       </div>
-      <input
+      <Input variant="plain" eventChange
         id={id}
         type="range"
         min={token.min}
@@ -63,7 +64,7 @@ export default function ThemePanel({ theme, setToken, applyPreset, reset, scope,
           <h2>Theme Studio</h2>
           <p>Chỉnh token, xem 46 component đổi theo thời gian thực.</p>
         </div>
-        <button type="button" className="panel-close" onClick={onClose} aria-label="Đóng bảng theme">✕</button>
+        <Button type="button" className="panel-close" onClick={onClose} aria-label="Đóng bảng theme">✕</Button>
       </div>
 
       <section className="panel-block">
@@ -79,7 +80,7 @@ export default function ThemePanel({ theme, setToken, applyPreset, reset, scope,
         <h3>Gói sẵn</h3>
         <div className="preset-grid">
           {PRESETS.map((preset) => (
-            <button
+            <Button
               key={preset.id}
               type="button"
               className={'preset' + (presetMatches(theme, preset) ? ' is-active' : '')}
@@ -92,7 +93,7 @@ export default function ThemePanel({ theme, setToken, applyPreset, reset, scope,
                 ))}
               </span>
               <span className="preset-name">{preset.name}</span>
-            </button>
+            </Button>
           ))}
         </div>
       </section>
@@ -112,20 +113,20 @@ export default function ThemePanel({ theme, setToken, applyPreset, reset, scope,
       <section className="panel-block">
         <h3>Phạm vi áp dụng</h3>
         <div className="segmented" role="group" aria-label="Phạm vi áp dụng theme">
-          <button
+          <Button
             type="button"
             className={scope === 'preview' ? 'is-active' : ''}
             onClick={() => setScope('preview')}
           >
             Chỉ khung xem trước
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             className={scope === 'all' ? 'is-active' : ''}
             onClick={() => setScope('all')}
           >
             Toàn trang
-          </button>
+          </Button>
         </div>
         <p className="token-hint">
           Đặt vào khung xem trước để so sánh trực tiếp với giao diện gốc của gallery.
@@ -136,23 +137,23 @@ export default function ThemePanel({ theme, setToken, applyPreset, reset, scope,
         <h3>Áp dụng vào web</h3>
         <div className="apply-web">
           <label>
-            <input type="checkbox" checked={Boolean(applyWeb?.enabled)}
+            <Input variant="plain" eventChange type="checkbox" checked={Boolean(applyWeb?.enabled)}
               onChange={(e) => setApplyWeb?.({ ...applyWeb, enabled: e.target.checked })} />
             Bật Anime Theme trên web
           </label>
           <label>
-            <input type="checkbox" checked={applyWeb?.applyHome !== false}
+            <Input variant="plain" eventChange type="checkbox" checked={applyWeb?.applyHome !== false}
               onChange={(e) => setApplyWeb?.({ ...applyWeb, applyHome: e.target.checked })} />
             Áp dụng cho trang chủ
           </label>
           <label>
-            <input type="checkbox" checked={applyWeb?.applyToast !== false}
+            <Input variant="plain" eventChange type="checkbox" checked={applyWeb?.applyToast !== false}
               onChange={(e) => setApplyWeb?.({ ...applyWeb, applyToast: e.target.checked })} />
             Áp dụng cho thông báo hệ thống
           </label>
-          <button type="button" onClick={onApplyWeb} disabled={applyStatus === 'saving'}>
+          <Button type="button" onClick={onApplyWeb} disabled={applyStatus === 'saving'}>
             {applyStatus === 'saving' ? 'Đang lưu…' : 'Lưu & áp dụng vào web'}
-          </button>
+          </Button>
           <p>{applyStatus === 'saved'
             ? 'Đã lưu API — trang chủ và thông báo hệ thống nhận theme ngay.'
             : applyStatus && applyStatus !== 'saving'
@@ -164,28 +165,28 @@ export default function ThemePanel({ theme, setToken, applyPreset, reset, scope,
       <section className="panel-block">
         <h3>Xuất</h3>
         <div className="export-grid">
-          <button type="button" className="export-btn" onClick={() => copy('css')}>
+          <Button type="button" className="export-btn" onClick={() => copy('css')}>
             {copied === 'css' ? 'Đã chép ✓' : 'Chép CSS'}
-          </button>
-          <button type="button" className="export-btn" onClick={() => copy('json')}>
+          </Button>
+          <Button type="button" className="export-btn" onClick={() => copy('json')}>
             {copied === 'json' ? 'Đã chép ✓' : 'Chép JSON'}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             className="export-btn"
             onClick={() => download('anime-ui-theme.css', serializeCss(theme), 'text/css;charset=utf-8')}
           >
             Tải .css
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             className="export-btn"
             onClick={() => download('anime-ui-theme.json', serializeJson(theme), 'application/json')}
           >
             Tải .json
-          </button>
+          </Button>
         </div>
-        <button type="button" className="reset-btn" onClick={reset}>Trả về bản gốc</button>
+        <Button type="button" className="reset-btn" onClick={reset}>Trả về bản gốc</Button>
       </section>
     </aside>
   );

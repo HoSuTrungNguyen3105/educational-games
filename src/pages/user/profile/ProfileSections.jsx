@@ -408,7 +408,7 @@ function deadlineLabel(deadline) {
   return { text: `Hạn nộp ${when} · ${left}`, tone: hours < 24 ? "text-amber-600 font-semibold" : "text-ink/45" };
 }
 
-function ClassInfoBlocks() {
+function ClassInfoBlocks({ userId }) {
   const [cls, setCls] = useState(undefined); // undefined = đang tải, null = lỗi/không có
   const [assignments, setAssignments] = useState(undefined);
   const [notices, setNotices] = useState(undefined);
@@ -416,6 +416,7 @@ function ClassInfoBlocks() {
   // Bảng vàng toàn trường gộp vào khối xếp hạng này thành tab thứ hai
   // (Nguyên 20/12/2026 tối: xóa mục Bảng vàng riêng ở sidebar Hồ sơ).
   const [rankTab, setRankTab] = useState("class"); // "class" | "school"
+  const [organization, setOrganization] = useState(undefined); // nhóm + chỗ ngồi cô/thầy xếp
   const [schoolBoard, setSchoolBoard] = useState(undefined); // undefined = chưa tải
 
   useEffect(() => {
@@ -457,6 +458,22 @@ function ClassInfoBlocks() {
       .catch(() => { if (alive) setNotices(null); });
     return () => { alive = false; };
   }, [cls]);
+
+  // Nhóm & chỗ ngồi: cô/thầy chia ở Công cụ lớp học, lưu API theo lớp.
+  useEffect(() => {
+    if (!cls?.id) return undefined;
+    let alive = true;
+    Promise.all([
+      classService.getOrganization(cls.id).catch(() => null),
+      classService.getStudents(cls.id).catch(() => []),
+    ]).then(([org, students]) => {
+      if (!alive) return;
+      if (!org) { setOrganization(null); return; }
+      const nameById = Object.fromEntries((students || []).map((s) => [String(s.id), s.displayName || s.name || s.username || "Bạn"]));
+      setOrganization({ ...org, nameById });
+    });
+    return () => { alive = false; };
+  }, [cls?.id]);
 
   useEffect(() => {
     let alive = true;
@@ -508,6 +525,95 @@ function ClassInfoBlocks() {
               <GraduationCap className="w-3.5 h-3.5 text-gold" /> Năm học {cls.schoolYear}
             </span>
           )}
+        </div>
+      )}
+
+      {organization !== null && (
+        <div className={cardCls} style={cardStyle}>
+          <div className="flex items-center gap-2 mb-3">
+            <Users className="w-4 h-4 text-gold" />
+            <span className="font-display text-sm text-ink">Nhóm &amp; chỗ ngồi của lớp</span>
+            {organization?.updatedAt && (
+              <span className="ml-auto text-[11px] text-ink/40">
+                Cập nhật {new Date(organization.updatedAt).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
+              </span>
+            )}
+          </div>
+          {organization === undefined ? skeleton : (() => {
+            const { groups, seating, nameById } = organization;
+            const myGroup = groups?.assignments?.[userId];
+            const roleLabels = { leader: "Trưởng nhóm", secretary: "Thư ký", reporter: "Báo cáo viên", timer: "Giữ thời gian", logistics: "Hậu cần", critic: "Phản biện" };
+            const mySeat = Object.entries(seating?.seats || {}).find(([, id]) => String(id) === String(userId))?.[0];
+            const seatMatch = /^c(\d+)r(\d+)s(\d+)$/.exec(mySeat || "");
+            const cfg = seating?.config || {};
+            const desk = seatMatch ? (cfg.numberFrom === "back" ? cfg.rows - Number(seatMatch[2]) : Number(seatMatch[2]) + 1) : null;
+            const hasGroups = Object.keys(groups?.assignments || {}).length > 0;
+            const hasSeats = Object.keys(seating?.seats || {}).length > 0;
+            if (!hasGroups && !hasSeats) {
+              return <p className="text-sm text-ink/45 py-2">Cô/thầy chưa chia nhóm hay xếp chỗ ngồi cho lớp.</p>;
+            }
+            return (
+              <div className="space-y-3">
+                {(myGroup !== undefined || mySeat) && (
+                  <p className="text-sm font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2">
+                    Em{myGroup !== undefined ? ` ở Nhóm ${myGroup + 1}` : ""}
+                    {groups?.roles?.[userId] ? ` · ${roleLabels[groups.roles[userId]] || ""}` : ""}
+                    {seatMatch ? ` · chỗ ngồi: dãy ${Number(seatMatch[1]) + 1}, bàn ${desk}, chỗ ${Number(seatMatch[3]) + 1}` : ""}
+                  </p>
+                )}
+                {hasGroups && (
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {Array.from({ length: groups.groupCount || 0 }, (_, gi) => {
+                      const members = Object.entries(groups.assignments).filter(([, g]) => g === gi).map(([id]) => id);
+                      if (!members.length) return null;
+                      return (
+                        <div key={gi} className={`rounded-xl p-3 ${gi === myGroup ? "bg-amber-50 border border-amber-200" : ""}`} style={gi === myGroup ? undefined : { border: "1px solid var(--line)" }}>
+                          <p className="text-sm font-bold text-ink mb-1.5">Nhóm {gi + 1} · {members.length} bạn</p>
+                          <ul className="space-y-1">
+                            {members.map((id) => (
+                              <li key={id} className={`text-sm ${String(id) === String(userId) ? "font-bold text-amber-700" : "text-ink/70"}`}>
+                                {nameById[id] || "Bạn"}{String(id) === String(userId) ? " (em)" : ""}
+                                {groups.roles?.[id] ? <span className="text-xs text-ink/45"> · {roleLabels[groups.roles[id]]}</span> : null}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+                {hasSeats && cfg.cols && (
+                  <div>
+                    <p className="text-xs font-bold text-ink/50 mb-1.5">Sơ đồ chỗ ngồi (bảng ở phía trên)</p>
+                    <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${cfg.cols}, minmax(0, 1fr))` }}>
+                      {Array.from({ length: cfg.cols }, (_, col) => (
+                        <div key={col} className="space-y-1.5">
+                          {Array.from({ length: cfg.rows }, (_, row) => (
+                            <div key={row} className="rounded-lg p-1.5" style={{ border: "1px solid var(--line)" }}>
+                              <p className="text-[10px] font-bold text-ink/40 mb-1">
+                                Bàn {cfg.numberFrom === "back" ? cfg.rows - row : row + 1}
+                              </p>
+                              <div className="space-y-1">
+                                {Array.from({ length: cfg.perDesk }, (_, slot) => {
+                                  const sid = seating.seats[`c${col}r${row}s${slot}`];
+                                  const mine = sid && String(sid) === String(userId);
+                                  return (
+                                    <p key={slot} className={`text-[11px] leading-tight rounded px-1 py-0.5 truncate ${mine ? "bg-amber-200 font-bold text-amber-900" : "text-ink/65"}`} title={sid ? nameById[sid] : ""}>
+                                      {sid ? nameById[sid] || "Bạn" : "—"}
+                                    </p>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
         </div>
       )}
 
@@ -769,7 +875,7 @@ export function ClassSection({ vm }) {
         {joinError && <p className="text-xs text-red-500 mt-1.5">{joinError}</p>}
       </div>
 
-      {className && <ClassInfoBlocks />}
+      {className && <ClassInfoBlocks userId={user?.id} />}
 
       {/* ── TẠM TẮT ATTENDANCE (chấm công) theo yêu cầu 2026-11-18 — hiện
           không dùng. Bật lại bằng cách bỏ comment khối dưới + khôi phục

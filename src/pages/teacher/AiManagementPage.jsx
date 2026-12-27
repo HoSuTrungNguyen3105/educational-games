@@ -20,7 +20,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   Bot, Coins, Cpu, ExternalLink, GraduationCap, History, RefreshCw, Save, Sparkles, Workflow, Wrench,
 } from "lucide-react";
-import { EmptyState, GhostButton, Input, Loader, PrimaryButton, Select } from "../../components/ui";
+import { EmptyState, Input, Loader, Select, Button } from "../../components/ui";
 import { apiFetch, systemService } from "../../services/api.js";
 import { getCreditStatus } from "../../services/aiApi.js";
 import { navigate } from "../../lib/router.js";
@@ -229,12 +229,12 @@ export default function AiManagementPage({ showToast }) {
           <div className="ai-management__panel admin-bg-surface">
             <div className="ai-management__text--2">Tra cứu nhanh</div>
             <div className="ai-management__layout--2 admin-flex-row">
-              <GhostButton onClick={() => navigate("/dashboard/ai-studio")} className="ai-management__ghost-button">
+              <Button variant="ghost" onClick={() => navigate("/dashboard/ai-studio")} className="ai-management__ghost-button">
                 <Sparkles className="ai-management__sparkles" />AI Studio
-              </GhostButton>
-              <GhostButton onClick={() => navigate("/dashboard/ai-history")} className="ai-management__ghost-button">
+              </Button>
+              <Button variant="ghost" onClick={() => navigate("/dashboard/ai-history")} className="ai-management__ghost-button">
                 <History className="ai-management__history" />Lịch sử hỏi AI
-              </GhostButton>
+              </Button>
             </div>
           </div>
         </div>
@@ -280,9 +280,9 @@ export default function AiManagementPage({ showToast }) {
         </div>
 
         <div className="ai-management__block--6">
-          <PrimaryButton onClick={saveAi} disabled={saving} className="ai-management__primary-button">
+          <Button variant="primary" onClick={saveAi} disabled={saving} className="ai-management__primary-button">
             <Save className="ai-management__save" />{saving ? "Đang lưu…" : "Lưu cấu hình AI"}
-          </PrimaryButton>
+          </Button>
         </div>
       </section>
 
@@ -299,12 +299,12 @@ export default function AiManagementPage({ showToast }) {
             <Input value={n8nUrl} onChange={setN8nUrl} placeholder="https://…ts.net" />
           </label>
           <div className="ai-management__layout--4 admin-flex-row">
-            <PrimaryButton onClick={saveN8nUrl} disabled={n8nBusy} className="ai-management__primary-button">
+            <Button variant="primary" onClick={saveN8nUrl} disabled={n8nBusy} className="ai-management__primary-button">
               <Save className="ai-management__save" />Lưu địa chỉ
-            </PrimaryButton>
-            <GhostButton onClick={loadN8n} disabled={n8nBusy} className="ai-management__ghost-button--2">
+            </Button>
+            <Button variant="ghost" onClick={loadN8n} disabled={n8nBusy} className="ai-management__ghost-button--2">
               <RefreshCw className="ai-management__refresh-cw" />Kiểm tra lại
-            </GhostButton>
+            </Button>
             {n8nUrl && (
               <a href={n8nUrl} target="_blank" rel="noreferrer" className="ai-management__link">
                 <ExternalLink className="ai-management__external-link" />Mở n8n
@@ -339,13 +339,13 @@ export default function AiManagementPage({ showToast }) {
                 <span className={`ai-management__text--14 admin-pill ${wf.active ? "ai-management__text--11 admin-bg-surface admin-accent-surface" : "ai-management__text--15 admin-bg-surface"}`}>
                   {wf.active ? "Đang bật" : "Đang tắt"}
                 </span>
-                <GhostButton
+                <Button variant="ghost"
                   onClick={() => toggleWorkflow(wf)}
                   disabled={togglingId === wf.id}
                   className="ai-management__ghost-button"
                 >
                   {togglingId === wf.id ? "Đang đổi…" : wf.active ? "Tắt" : "Bật"}
-                </GhostButton>
+                </Button>
               </div>
             ))}
           </div>

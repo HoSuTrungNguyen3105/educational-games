@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Bell, Trash2 } from "lucide-react";
 import { notificationService } from "../../../services/api.js";
 import { navigate } from "../../../lib/router.js";
-import { EmptyState } from "../../../components/ui";
+import { EmptyState, Button } from "../../../components/ui";
 import { btnGhostSm, cardCls } from "./parentStyles.js";
 import { fmtDateTime } from "./fmtDateTime.js";
 import { joinInviteRoom } from "./joinInviteRoom.js";
@@ -83,11 +83,11 @@ export default function NotificationsSection({ showToast }) {
               {unread > 0 ? `Bạn có ${unread} thông báo chưa đọc.` : "Bạn đã đọc hết thông báo."}
             </p>
           </div>
-          {unread > 0 && <button onClick={markAll} className={btnGhostSm}>Đánh dấu đã đọc tất cả</button>}
+          {unread > 0 && <Button onClick={markAll} className={btnGhostSm}>Đánh dấu đã đọc tất cả</Button>}
           {items.length > 0 && (
-            <button onClick={clearAll} className={`${btnGhostSm} ${confirmClear ? "notifications-section__button" : ""}`}>
+            <Button onClick={clearAll} className={`${btnGhostSm} ${confirmClear ? "notifications-section__button" : ""}`}>
               <Trash2 className="notifications-section__trash2" />{confirmClear ? "Bấm nữa để xoá hết" : "Xoá tất cả"}
-            </button>
+            </Button>
           )}
         </div>
         {items.length === 0 && (
@@ -100,15 +100,15 @@ export default function NotificationsSection({ showToast }) {
         {items.length > 0 && (
           <div className="notifications-section__layout--3 admin-flex-row">
             {[["all",`Tất cả (${items.length})`],["unread",`Chưa đọc (${unread})`]].map(([id,label]) => (
-              <button key={id} onClick={() => setFilter(id)} aria-pressed={filter===id}
-                className={`notifications-section__button--2 admin-pill ${filter===id ? "notifications-section__button--3 admin-white-text admin-bg-surface" : "notifications-section__button--4 admin-bg-surface"}`}>{label}</button>
+              <Button key={id} onClick={() => setFilter(id)} aria-pressed={filter===id}
+                className={`notifications-section__button--2 admin-pill ${filter===id ? "notifications-section__button--3 admin-white-text admin-bg-surface" : "notifications-section__button--4 admin-bg-surface"}`}>{label}</Button>
             ))}
           </div>
         )}
         {items.length > 0 && visibleItems.length === 0 && <p className="notifications-section__text--6">Không còn thông báo chưa đọc.</p>}
         <div className="notifications-section__block--4">
           {visibleItems.map((n) => (
-            <button
+            <Button
               key={n.id}
               onClick={() => openItem(n)}
               className={`${cardCls} notifications-section__button--5 admin-flex-row ${n.read ? "notifications-section__button--6" : ""}`}
@@ -119,7 +119,7 @@ export default function NotificationsSection({ showToast }) {
                 {n.message && <span className="notifications-section__text--12">{n.message}</span>}
                 <span className="notifications-section__text--13">{fmtDateTime(n.createdAt)}</span>
               </span>
-            </button>
+            </Button>
           ))}
         </div>
       </div>

@@ -1,11 +1,6 @@
-export function PrimaryButton({ children, onClick, className = "", disabled, type = "button" }) {
-  return (
-    <button type={type} onClick={onClick} disabled={disabled}
-    style={{
-      display:"flex", justifyContent:"center"
-    }}
-      className={`buttons-primary-button__button admin-ink-surface admin-flat-shadow admin-bg-surface admin-accent-surface ${className}`}>
-      {children}
-    </button>
-  );
+import { Button } from "./Button.jsx";
+
+/** Wrapper mỏng giữ tương thích — code mới dùng <Button variant="primary">. */
+export function PrimaryButton(props) {
+  return <Button variant="primary" {...props} />;
 }

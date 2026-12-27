@@ -42,7 +42,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { ConfirmModal, Loader, ManagementHeader, Modal } from "../../../components/ui";
+import { ConfirmModal, Loader, ManagementHeader, Modal, Button, Input, Select } from "../../../components/ui";
 import { useConfirm } from "../../../hooks/useConfirm.js";
 import {
   destroyPdf,
@@ -117,7 +117,7 @@ const TEXT_ALIGN = [
 
 function ToolButton({ active, disabled, title, onClick, Icon, label }) {
   return (
-    <button
+    <Button
       type="button"
       className={`edu-pdf-tool ${active ? "is-active" : ""}`}
       onClick={onClick}
@@ -127,7 +127,7 @@ function ToolButton({ active, disabled, title, onClick, Icon, label }) {
     >
       <Icon />
       <span>{label}</span>
-    </button>
+    </Button>
   );
 }
 
@@ -1132,7 +1132,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
   /* ── Vẽ ──────────────────────────────────────────────────────────────── */
   // Input chọn file PDF — dùng chung cho 2 trạng thái (mới mở / đang chỉnh).
   const pdfInput = (
-    <input
+    <Input variant="plain" eventChange
       ref={pdfInputRef}
       type="file"
       accept="application/pdf,.pdf"
@@ -1143,17 +1143,17 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
 
   const header = fileId ? (
     <div className="edu-pdf-fullhead">
-      <button type="button" className="edu-pdf-btn" onClick={() => navigate("/dashboard/pdf-editor")}>
+      <Button type="button" className="edu-pdf-btn" onClick={() => navigate("/dashboard/pdf-editor")}>
         <ArrowLeft /><span>Thư viện PDF</span>
-      </button>
+      </Button>
       <span className="edu-pdf-fullhead-name" title={fileName}>{fileName || "Chỉnh sửa PDF"}</span>
-      <button type="button" className="edu-pdf-btn" onClick={() => setHelpOpen(true)}>
+      <Button type="button" className="edu-pdf-btn" onClick={() => setHelpOpen(true)}>
         <CircleQuestionMark /><span>Hướng dẫn</span>
-      </button>
+      </Button>
       {status === "ready" && (
-        <button type="button" className="edu-pdf-btn edu-pdf-btn--primary" onClick={handleExport} disabled={exporting}>
+        <Button type="button" className="edu-pdf-btn edu-pdf-btn--primary" onClick={handleExport} disabled={exporting}>
           <FileDown /><span>{exporting ? "Đang xuất..." : "Xuất PDF"}</span>
-        </button>
+        </Button>
       )}
     </div>
   ) : (
@@ -1161,12 +1161,12 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
       title="Chỉnh sửa PDF"
       subtitle="Tải tài liệu lên, sửa chữ hoặc thêm đối tượng rồi xuất file PDF mới — file gốc không bị thay đổi."
     >
-      <button type="button" className="edu-pdf-btn" onClick={() => setHelpOpen(true)}>
+      <Button type="button" className="edu-pdf-btn" onClick={() => setHelpOpen(true)}>
         <CircleQuestionMark />
         <span>Hướng dẫn</span>
-      </button>
+      </Button>
       {status === "ready" && (
-        <button
+        <Button
           type="button"
           className="edu-pdf-btn edu-pdf-btn--primary"
           onClick={handleExport}
@@ -1174,7 +1174,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
         >
           <FileDown />
           <span>{exporting ? "Đang xuất..." : "Xuất PDF"}</span>
-        </button>
+        </Button>
       )}
     </ManagementHeader>
   );
@@ -1190,9 +1190,9 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
               <p className="edu-pdf-alert-title">Không mở được tài liệu</p>
               <p className="edu-pdf-alert-text">{error}</p>
             </div>
-            <button type="button" className="edu-pdf-btn" onClick={resetToIdle}>
+            <Button type="button" className="edu-pdf-btn" onClick={resetToIdle}>
               Chọn file khác
-            </button>
+            </Button>
           </div>
         )}
         <div
@@ -1207,13 +1207,13 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
             hoặc nhấp để chọn file từ thiết bị · tối đa {formatSize(30 * 1024 * 1024)} · xử lý
             hoàn toàn trên máy bạn, không tải lên server
           </p>
-          <button
+          <Button
             type="button"
             className="edu-pdf-btn edu-pdf-btn--primary"
             onClick={pickPdf}
           >
             Chọn file PDF
-          </button>
+          </Button>
           {pdfInput}
         </div>
         {library.length > 0 && (
@@ -1240,11 +1240,11 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
                       {entry.handle ? "File trên máy tính này" : "Bản sao lưu trong trình duyệt"}
                     </p>
                   </div>
-                  <button type="button" className="edu-pdf-filecard-del" title="Bỏ khỏi thư viện"
+                  <Button type="button" className="edu-pdf-filecard-del" title="Bỏ khỏi thư viện"
                     aria-label={`Bỏ ${entry.name} khỏi thư viện`}
                     onClick={(e) => { e.stopPropagation(); deleteLibraryEntry(entry); }}>
                     <Trash2 />
-                  </button>
+                  </Button>
                 </article>
               ))}
             </div>
@@ -1271,9 +1271,9 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
             <div className="edu-pdf-perm">
               <FileText />
               <p>Trình duyệt cần bạn cấp lại quyền đọc <b>{needPermEntry.name}</b> trên máy để mở file này.</p>
-              <button type="button" className="edu-pdf-btn edu-pdf-btn--primary" onClick={grantAndOpen}>
+              <Button type="button" className="edu-pdf-btn edu-pdf-btn--primary" onClick={grantAndOpen}>
                 Cấp quyền và mở file
-              </button>
+              </Button>
             </div>
           ) : status === "error" ? (
             <div className="edu-pdf-alert" role="alert">
@@ -1282,9 +1282,9 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
                 <p className="edu-pdf-alert-title">Không mở được tài liệu</p>
                 <p className="edu-pdf-alert-text">{error}</p>
               </div>
-              <button type="button" className="edu-pdf-btn" onClick={() => navigate("/dashboard/pdf-editor")}>
+              <Button type="button" className="edu-pdf-btn" onClick={() => navigate("/dashboard/pdf-editor")}>
                 Về thư viện PDF
-              </button>
+              </Button>
             </div>
           ) : (
             <Loader label="Đang mở tài liệu PDF..." />
@@ -1393,7 +1393,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
             </div>
 
             <div className="edu-pdf-nav">
-              <button
+              <Button
                 type="button"
                 className="edu-pdf-icon-btn"
                 onClick={() => gotoPage(safeIndex - 1)}
@@ -1401,10 +1401,10 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
                 title="Trang trước"
               >
                 <ChevronLeft />
-              </button>
+              </Button>
               <span className="edu-pdf-pageinput">
                 Trang
-                <input
+                <Input variant="plain" eventChange
                   value={pageInput}
                   inputMode="numeric"
                   onChange={(e) => setPageInput(e.target.value.replace(/[^0-9]/g, ""))}
@@ -1414,7 +1414,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
                 />
                 <b>/ {order.length}</b>
               </span>
-              <button
+              <Button
                 type="button"
                 className="edu-pdf-icon-btn"
                 onClick={() => gotoPage(safeIndex + 1)}
@@ -1422,31 +1422,31 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
                 title="Trang sau"
               >
                 <ChevronRight />
-              </button>
+              </Button>
 
               <span className="edu-pdf-sep" />
 
-              <button type="button" className="edu-pdf-icon-btn" onClick={() => zoomBy(1 / 1.25)} title="Thu nhỏ">
+              <Button type="button" className="edu-pdf-icon-btn" onClick={() => zoomBy(1 / 1.25)} title="Thu nhỏ">
                 <ZoomOut />
-              </button>
+              </Button>
               <span className="edu-pdf-zoom">{Math.round(scale * 100)}%</span>
-              <button type="button" className="edu-pdf-icon-btn" onClick={() => zoomBy(1.25)} title="Phóng to">
+              <Button type="button" className="edu-pdf-icon-btn" onClick={() => zoomBy(1.25)} title="Phóng to">
                 <ZoomIn />
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 className="edu-pdf-chip"
                 onClick={() => setZoom({ mode: "fit-width", scale: 1 })}
               >
                 Vừa ngang
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 className="edu-pdf-chip"
                 onClick={() => setZoom({ mode: "fit-page", scale: 1 })}
               >
                 <Maximize /> Vừa trang
-              </button>
+              </Button>
 
               <span className="edu-pdf-filename" title={fileName}>{fileName}</span>
               <span className={`edu-pdf-dirty ${dirty ? "is-on" : ""}`}>
@@ -1459,7 +1459,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
           <aside className="edu-pdf-side">
             <div className="edu-pdf-tabs" role="tablist">
               {tabDefs.map((t) => (
-                <button
+                <Button
                   key={t.id}
                   type="button"
                   role="tab"
@@ -1469,7 +1469,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
                 >
                   <t.Icon />
                   <span>{t.label}</span>
-                </button>
+                </Button>
               ))}
             </div>
 
@@ -1481,7 +1481,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
         </div>
 
         {pdfInput}
-        <input
+        <Input variant="plain" eventChange
           ref={imageInputRef}
           type="file"
           accept="image/png,image/jpeg,image/gif,image/webp,image/bmp,image/svg+xml"
@@ -1538,9 +1538,9 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
           </ul>
 
           <div className="edu-pdf-help-foot">
-            <button type="button" className="edu-pdf-btn edu-pdf-btn--primary" onClick={() => setHelpOpen(false)}>
+            <Button type="button" className="edu-pdf-btn edu-pdf-btn--primary" onClick={() => setHelpOpen(false)}>
               Đã hiểu
-            </button>
+            </Button>
           </div>
         </Modal>
       )}
@@ -1598,7 +1598,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
           <>
             <label className="edu-pdf-prop edu-pdf-prop--block">
               <span className="edu-pdf-prop-label">Nội dung</span>
-              <textarea
+              <Input type="textarea" variant="plain" eventChange
                 rows={3}
                 value={selected.text}
                 placeholder="Nhập văn bản…"
@@ -1609,7 +1609,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
             </label>
 
             <PropRow label="Font chữ">
-              <select
+              <Select variant="plain" eventChange
                 value={srcIntent ? "__src" : selected.fontFamily}
                 onChange={(e) =>
                   e.target.value === "__src"
@@ -1623,7 +1623,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
                 {FONT_FAMILIES.map((f) => (
                   <option key={f.id} value={f.id}>{f.label}</option>
                 ))}
-              </select>
+              </Select>
             </PropRow>
 
             {srcIntent && (
@@ -1641,7 +1641,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
 
             <div className="edu-pdf-prop-row">
               <PropRow label="Cỡ chữ">
-                <input
+                <Input variant="plain" eventChange
                   type="number"
                   min={6}
                   max={200}
@@ -1658,7 +1658,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
                 />
               </PropRow>
               <PropRow label="Màu chữ">
-                <input
+                <Input variant="plain" eventChange
                   type="color"
                   value={selected.color || "#1d2327"}
                   onFocus={() => beginCont(`color:${selected.id}`)}
@@ -1672,7 +1672,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
               <div className="edu-pdf-prop">
                 <span className="edu-pdf-prop-label">Kiểu chữ</span>
                 <span className="edu-pdf-prop-control edu-pdf-btnrow">
-                  <button
+                  <Button
                     type="button"
                     className={`edu-pdf-mini ${selected.bold ? "is-active" : ""}`}
                     disabled={!hasFace(familyById(selected.fontFamily), true, selected.italic)}
@@ -1680,8 +1680,8 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
                     onClick={() => changeFontProp({ bold: !selected.bold })}
                   >
                     <Bold />
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
                     className={`edu-pdf-mini ${selected.italic ? "is-active" : ""}`}
                     disabled={!hasFace(familyById(selected.fontFamily), selected.bold, true)}
@@ -1689,14 +1689,14 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
                     onClick={() => changeFontProp({ italic: !selected.italic })}
                   >
                     <Italic />
-                  </button>
+                  </Button>
                 </span>
               </div>
               <div className="edu-pdf-prop">
                 <span className="edu-pdf-prop-label">Căn lề</span>
                 <span className="edu-pdf-prop-control edu-pdf-btnrow">
                   {TEXT_ALIGN.map((a) => (
-                    <button
+                    <Button
                       key={a.id}
                       type="button"
                       className={`edu-pdf-mini ${selected.align === a.id ? "is-active" : ""}`}
@@ -1704,14 +1704,14 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
                       onClick={() => updateSelected({ align: a.id })}
                     >
                       <a.Icon />
-                    </button>
+                    </Button>
                   ))}
                 </span>
               </div>
             </div>
 
             <PropRow label="Bề rộng khung (pt)">
-              <input
+              <Input variant="plain" eventChange
                 type="number"
                 min={24}
                 max={2000}
@@ -1727,7 +1727,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
         {selected.type === "image" && (
           <div className="edu-pdf-prop-row">
             <PropRow label="Rộng (pt)">
-              <input
+              <Input variant="plain" eventChange
                 type="number"
                 min={8}
                 max={4000}
@@ -1738,7 +1738,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
               />
             </PropRow>
             <PropRow label="Cao (pt)">
-              <input
+              <Input variant="plain" eventChange
                 type="number"
                 min={8}
                 max={4000}
@@ -1754,7 +1754,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
         {selected.type === "rect" && (
           <>
             <label className="edu-pdf-check">
-              <input
+              <Input variant="plain" eventChange
                 type="checkbox"
                 checked={Boolean(selected.fill)}
                 onChange={(e) =>
@@ -1765,7 +1765,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
             </label>
             <div className="edu-pdf-prop-row">
               <PropRow label="Màu nền">
-                <input
+                <Input variant="plain" eventChange
                   type="color"
                   value={selected.fill || "#fde047"}
                   disabled={!selected.fill}
@@ -1775,7 +1775,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
                 />
               </PropRow>
               <PropRow label="Độ trong (%)">
-                <input
+                <Input variant="plain" eventChange
                   type="number"
                   min={5}
                   max={100}
@@ -1794,7 +1794,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
             </div>
             <div className="edu-pdf-prop-row">
               <PropRow label="Màu viền">
-                <input
+                <Input variant="plain" eventChange
                   type="color"
                   value={selected.stroke || "#1d2327"}
                   disabled={!selected.stroke}
@@ -1804,7 +1804,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
                 />
               </PropRow>
               <PropRow label="Độ dày viền">
-                <input
+                <Input variant="plain" eventChange
                   type="number"
                   min={0}
                   max={40}
@@ -1819,7 +1819,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
               </PropRow>
             </div>
             <label className="edu-pdf-check">
-              <input
+              <Input variant="plain" eventChange
                 type="checkbox"
                 checked={!selected.stroke}
                 onChange={(e) => updateSelected({ stroke: e.target.checked ? null : "#1d2327", strokeWidth: e.target.checked ? 0 : 2 })}
@@ -1836,7 +1836,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
               tới các phần còn lại.
             </div>
             <PropRow label="Màu che">
-              <input
+              <Input variant="plain" eventChange
                 type="color"
                 value={selected.fill || "#ffffff"}
                 onFocus={() => beginCont(`rf:${selected.id}`)}
@@ -1850,7 +1850,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
         {selected.type === "line" && (
           <div className="edu-pdf-prop-row">
             <PropRow label="Màu đường">
-              <input
+              <Input variant="plain" eventChange
                 type="color"
                 value={selected.stroke || "#1d2327"}
                 onFocus={() => beginCont(`lc:${selected.id}`)}
@@ -1859,7 +1859,7 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
               />
             </PropRow>
             <PropRow label="Độ dày">
-              <input
+              <Input variant="plain" eventChange
                 type="number"
                 min={1}
                 max={40}
@@ -1876,17 +1876,17 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
 
         <div className="edu-pdf-props-foot">
           {selected.type === "text" && (
-            <button type="button" className="edu-pdf-btn" onClick={() => startTextEdit(selected.id)}>
+            <Button type="button" className="edu-pdf-btn" onClick={() => startTextEdit(selected.id)}>
               Sửa chữ
-            </button>
+            </Button>
           )}
-          <button
+          <Button
             type="button"
             className="edu-pdf-btn edu-pdf-btn--danger"
             onClick={() => deleteObject(selected.id)}
           >
             <Trash2 /> Xoá đối tượng
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -1900,36 +1900,36 @@ export default function PdfEditorPage({ showToast, fileId = null }) {
         </p>
         {order.map((p, i) => (
           <div key={`page-${p}-${i}`} className={`edu-pdf-pageitem ${i === safeIndex ? "is-active" : ""}`}>
-            <button type="button" className="edu-pdf-pageitem-main" onClick={() => gotoPage(i)}>
+            <Button type="button" className="edu-pdf-pageitem-main" onClick={() => gotoPage(i)}>
               <span className="edu-pdf-pageitem-no">{i + 1}</span>
               <span className="edu-pdf-pageitem-meta">
                 {Math.round(doc.pages[p].width)}×{Math.round(doc.pages[p].height)} pt
                 {((doc.deltas[p] || 0) % 360) !== 0 && ` · xoay ${((doc.deltas[p] || 0) % 360)}°`}
               </span>
-            </button>
+            </Button>
             <div className="edu-pdf-pageitem-acts">
-              <button type="button" title="Lên" disabled={i === 0} onClick={() => movePageAt(i, -1)}>
+              <Button type="button" title="Lên" disabled={i === 0} onClick={() => movePageAt(i, -1)}>
                 <ChevronUp />
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 title="Xuống"
                 disabled={i === order.length - 1}
                 onClick={() => movePageAt(i, 1)}
               >
                 <ChevronDown />
-              </button>
-              <button type="button" title="Xoay 90°" onClick={() => rotatePageAt(i)}>
+              </Button>
+              <Button type="button" title="Xoay 90°" onClick={() => rotatePageAt(i)}>
                 <RotateCw />
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 title="Xoá trang"
                 disabled={order.length <= 1}
                 onClick={() => deletePageAt(i)}
               >
                 <Trash2 />
-              </button>
+              </Button>
             </div>
           </div>
         ))}

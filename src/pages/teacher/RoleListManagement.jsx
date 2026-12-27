@@ -14,22 +14,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { permissionService } from "../../services/api.js";
 import { useModalParam } from "../../hooks/useModalParam.js";
-import {
-  ConfirmModal,
-  ErrorState,
-  FormModal,
-  GhostButton,
-  IconClose,
-  Loader,
-  ManagementHeader,
-  Modal,
-  PrimaryButton,
-  SearchInput,
-  Select,
-  tableWrapClass,
-  useViewMode,
-  ViewToggle,
-} from "../../components/ui";
+import { ConfirmModal, ErrorState, FormModal, IconClose, Loader, ManagementHeader, Modal, Select, tableWrapClass, useViewMode, ViewToggle, Button, Input } from "../../components/ui";
 import RangePagination from "../../components/RangePagination.jsx";
 import { rangeAll, rangeForPage } from "../../lib/rangePagination.js";
 import { Crown, Download, Filter, GraduationCap, KeyRound, Lock, Pencil, Plus, Shield, Trash2, Users } from "lucide-react";
@@ -523,15 +508,15 @@ export default function RoleListManagement({ user, showToast }) {
   const stop = (fn) => (e) => { e.stopPropagation(); fn(); };
   const rowActions = (r, builtin) => !builtin && (
     <>
-      <button type="button" onClick={stop(() => openEdit(r))} title="Sửa vai trò" aria-label="Sửa vai trò" className={iconBtn}><Pencil className="role-list__pencil" /></button>
-      <button type="button" onClick={stop(() => setDeleteTarget(r))} title="Xóa vai trò" aria-label="Xóa vai trò" className={dangerBtn}><Trash2 className="role-list__trash2" /></button>
+      <Button type="button" onClick={stop(() => openEdit(r))} title="Sửa vai trò" aria-label="Sửa vai trò" className={iconBtn}><Pencil className="role-list__pencil" /></Button>
+      <Button type="button" onClick={stop(() => setDeleteTarget(r))} title="Xóa vai trò" aria-label="Xóa vai trò" className={dangerBtn}><Trash2 className="role-list__trash2" /></Button>
     </>
   );
   const permButton = (r) => (
-    <button type="button" onClick={stop(() => openPermissions(r))}
+    <Button type="button" onClick={stop(() => openPermissions(r))}
       className="role-list__button admin-bg-surface admin-accent-surface">
       <KeyRound className="role-list__key-round" /> Phân quyền
-    </button>
+    </Button>
   );
 
   return (
@@ -539,9 +524,9 @@ export default function RoleListManagement({ user, showToast }) {
       <div className="edu-page-head-row">
         <ManagementHeader subtitle="Hệ thống" title="Vai trò" />
         <div className="edu-page-title__actions">
-          <PrimaryButton onClick={openCreate} className="role-list__primary-button admin-flex-row">
+          <Button variant="primary" onClick={openCreate} className="role-list__primary-button admin-flex-row">
             <Plus className="role-list__plus" /> Thêm vai trò
-          </PrimaryButton>
+          </Button>
         </div>
       </div>
       <p className="role-list__text--6 admin-muted-text">
@@ -557,13 +542,13 @@ export default function RoleListManagement({ user, showToast }) {
       </div>
 
       <div className="role-list__layout admin-flex-row note-card">
-        <SearchInput value={keyword} onChange={setKeyword} placeholder="Tìm vai trò" className="role-list__search-input admin-flex-grow" />
-        <button type="button" onClick={clearFilters} disabled={!filterActive} title="Xoá bộ lọc" aria-label="Xoá bộ lọc" className={toolIconBtn}>
+        <Input variant="search" value={keyword} onChange={setKeyword} placeholder="Tìm vai trò" className="role-list__search-input admin-flex-grow" />
+        <Button type="button" onClick={clearFilters} disabled={!filterActive} title="Xoá bộ lọc" aria-label="Xoá bộ lọc" className={toolIconBtn}>
           <Filter className="role-list__filter" />
-        </button>
-        <button type="button" onClick={exportCsv} disabled={!filtered.length} title="Xuất CSV (trang đang xem)" aria-label="Xuất CSV" className={toolIconBtn}>
+        </Button>
+        <Button type="button" onClick={exportCsv} disabled={!filtered.length} title="Xuất CSV (trang đang xem)" aria-label="Xuất CSV" className={toolIconBtn}>
           <Download className="role-list__download" />
-        </button>
+        </Button>
         <ViewToggle mode={mode} onChange={setMode} />
         <RangePagination
           fromRecord={fromRecord}
@@ -598,7 +583,7 @@ export default function RoleListManagement({ user, showToast }) {
                 <tr className="role-list__table-row--2 admin-bg-surface admin-accent-surface">
                   {[["id", "ID"], ["name", "Lọc theo tên"], ["slug", "Lọc theo mã"], ["total_permissions", "Lọc số"]].map(([k, ph], i) => (
                     <td key={k} className={`role-list__cell ${i ? "role-list__cell--2" : "role-list__cell--3"}`}>
-                      <input className={cellInput} placeholder={ph} aria-label={ph} value={filters[k]} onChange={(e) => setFilter(k, e.target.value)} />
+                      <Input variant="plain" eventChange className={cellInput} placeholder={ph} aria-label={ph} value={filters[k]} onChange={(e) => setFilter(k, e.target.value)} />
                     </td>
                   ))}
                   <td colSpan={3} className="role-list__cell--4 admin-muted-text">Các ô này lọc trong trang đang xem</td>
@@ -647,7 +632,7 @@ export default function RoleListManagement({ user, showToast }) {
                   <div className="role-list__layout--4 admin-flex-row">
                     <span className="role-list__badge--4 admin-flex-row admin-bg-surface admin-accent-surface"><Icon className="role-list__icon--2" /></span>
                     <div className="role-list__block--7 admin-flex-grow admin-min-width-zero">
-                      <button type="button" onClick={stop(() => openDetail(r))} className="role-list__button--2">{r.name_vi}</button>
+                      <Button type="button" onClick={stop(() => openDetail(r))} className="role-list__button--2">{r.name_vi}</Button>
                       <p className="role-list__text--10 admin-muted-text">{r.slug}</p>
                     </div>
                     <TypeBadge builtin={builtin} />
@@ -681,9 +666,9 @@ export default function RoleListManagement({ user, showToast }) {
               <h3 className="role-list__subsection-title">{detail.name_vi}</h3>
               <p className="role-list__text--15">{detail.slug}</p>
             </div>
-            <button type="button" onClick={closeDetail} title="Đóng" className="role-list__button--3 admin-muted-text">
+            <Button type="button" onClick={closeDetail} title="Đóng" className="role-list__button--3 admin-muted-text">
               <IconClose className="role-list__icon-close" />
-            </button>
+            </Button>
           </div>
 
           <div className="role-list__grid--3">
@@ -714,21 +699,21 @@ export default function RoleListManagement({ user, showToast }) {
           </div>
 
           <div className="role-list__layout--7 admin-flex-row">
-            <GhostButton onClick={closeDetail}>Đóng</GhostButton>
+            <Button variant="ghost" onClick={closeDetail}>Đóng</Button>
             {!isBuiltin(detail) && (
               <>
-                <GhostButton onClick={() => { closeDetail(); openEdit(detail); }} className="role-list__ghost-button admin-flex-row">
+                <Button variant="ghost" onClick={() => { closeDetail(); openEdit(detail); }} className="role-list__ghost-button admin-flex-row">
                   <Pencil className="role-list__pencil" /> Sửa
-                </GhostButton>
-                <GhostButton onClick={() => setDeleteTarget(detail)} className="role-list__ghost-button--2 admin-flex-row">
+                </Button>
+                <Button variant="ghost" onClick={() => setDeleteTarget(detail)} className="role-list__ghost-button--2 admin-flex-row">
                   <Trash2 className="role-list__trash2" /> Xóa
-                </GhostButton>
+                </Button>
               </>
             )}
-            <PrimaryButton onClick={() => { closeDetail(); openPermissions(detail); }} className="role-list__primary-button--2 admin-flex-row">
+            <Button variant="primary" onClick={() => { closeDetail(); openPermissions(detail); }} className="role-list__primary-button--2 admin-flex-row">
               <KeyRound className="role-list__key-round--3" />
               Phân quyền
-            </PrimaryButton>
+            </Button>
           </div>
         </Modal>
       )}
@@ -745,9 +730,9 @@ export default function RoleListManagement({ user, showToast }) {
                 {canEditPermissions ? "Tick quyền cần cấp rồi bấm Lưu." : "Chỉ xem, không chỉnh sửa được vai trò này."}
               </p>
             </div>
-            <button type="button" onClick={closePermissions} className={dangerBtn} title="Đóng" aria-label="Đóng">
+            <Button type="button" onClick={closePermissions} className={dangerBtn} title="Đóng" aria-label="Đóng">
               <IconClose className="role-list__icon-close" />
-            </button>
+            </Button>
           </div>
 
           <div className="role-list__block--8">
@@ -764,7 +749,7 @@ export default function RoleListManagement({ user, showToast }) {
           </div>
 
           <div className="role-list__grid--4">
-            <SearchInput value={permSearch} onChange={setPermSearch} placeholder="Tìm quyền hạn..." />
+            <Input variant="search" value={permSearch} onChange={setPermSearch} placeholder="Tìm quyền hạn..." />
             <Select
               value={permStatus}
               onChange={setPermStatus}
@@ -797,10 +782,10 @@ export default function RoleListManagement({ user, showToast }) {
                           <span className="role-list__text--25 admin-muted-text">{g.items.filter((p) => granted.has(p.id)).length}/{g.items.length}</span>
                         </h4>
                         {canEditPermissions && editable.length > 0 && (
-                          <button type="button" disabled={permSaving} onClick={() => toggleGroup(g.items, !allOn)}
+                          <Button type="button" disabled={permSaving} onClick={() => toggleGroup(g.items, !allOn)}
                             className="role-list__button--4">
                             {allOn ? "Bỏ chọn" : "Chọn tất cả"}
-                          </button>
+                          </Button>
                         )}
                       </header>
                       <div className="role-list__grid--5">
@@ -810,7 +795,7 @@ export default function RoleListManagement({ user, showToast }) {
                           return (
                             <label key={permission.slug}
                               className={`role-list__label admin-flex-row ${checked ? "role-list__label--2 admin-bg-surface admin-accent-surface" : "role-list__label--3"} ${locked ? "role-list__label--4" : "role-list__label--5"}`}>
-                              <input type="checkbox" checked={checked} disabled={locked} onChange={() => togglePermission(permission)}
+                              <Input variant="plain" eventChange type="checkbox" checked={checked} disabled={locked} onChange={() => togglePermission(permission)}
                                 className="role-list__field" />
                               <span className="role-list__text--26 admin-min-width-zero">
                                 <span className="role-list__text--27">
@@ -835,11 +820,11 @@ export default function RoleListManagement({ user, showToast }) {
               Quyền có nhãn <span className="role-list__text--31">mặc định</span> luôn được cấp cho mọi vai trò.
             </p>
             <div className="role-list__layout--10 admin-flex-row">
-              <GhostButton onClick={closePermissions}>Đóng</GhostButton>
+              <Button variant="ghost" onClick={closePermissions}>Đóng</Button>
               {canEditPermissions && (
-                <PrimaryButton onClick={savePermissions} disabled={permSaving || permLoading || !!permError}>
+                <Button variant="primary" onClick={savePermissions} disabled={permSaving || permLoading || !!permError}>
                   {permSaving ? "Đang lưu..." : "Lưu"}
-                </PrimaryButton>
+                </Button>
               )}
             </div>
           </div>

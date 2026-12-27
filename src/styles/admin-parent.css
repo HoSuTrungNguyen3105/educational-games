@@ -3828,3 +3828,9 @@
 .assignment-detail-modal__text--preview{background:#e0f2fe;color:#075985}
 .assignment-detail-modal__options{display:grid;gap:.35rem;margin:.65rem 0 0 2.25rem;padding:0;list-style:upper-alpha;color:#334155;font-size:.875rem}
 @media (max-width:639px){.parent-remind{align-items:flex-start}.parent-remind__status,.parent-remind__error{text-align:left}}
+/* Button dùng chung (components/ui/buttons/Button.jsx): size qua props,
+   variant primary/ghost/icon tái dùng class semantic cũ ở trên. */
+.ui-button--sm{padding:.35rem .7rem;font-size:.8125rem}
+.ui-button--md{padding:.55rem 1rem;font-size:.875rem}
+.ui-button--lg{padding:.75rem 1.35rem;font-size:1rem}
+.ui-button--danger{color:#b32d2e}

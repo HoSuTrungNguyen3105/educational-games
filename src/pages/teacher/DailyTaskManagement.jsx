@@ -1,7 +1,5 @@
 import { taskService } from "../../services/taskService.js";
-import {
-  CrudManagementPage, Checkbox, Modal, GhostButton, PrimaryButton, StatGrid, ErrorState,
-} from "../../components/ui";
+import { CrudManagementPage, Checkbox, Modal, StatGrid, ErrorState, Button, Input, Select } from "../../components/ui";
 import { TaskIcon } from "../../components/tasks/index.js";
 import { bulkInChunks } from "../../lib/hooks.js";
 import { CheckCircle2, ClipboardList, Coins, TriangleAlert, Users } from "lucide-react";
@@ -51,7 +49,7 @@ export default function DailyTaskManagement({ showToast }) {
       rowClassName="daily-task__crud-management-page"
       emptyForm={emptyForm}
       headerActions={({ openCreate }) => (
-        <PrimaryButton onClick={openCreate}>+ Tạo nhiệm vụ</PrimaryButton>
+        <Button variant="primary" onClick={openCreate}>+ Tạo nhiệm vụ</Button>
       )}
       beforeTable={({ extra: stats, error, load }) => (
         <>
@@ -193,59 +191,59 @@ export default function DailyTaskManagement({ showToast }) {
             <div className="daily-task__crud-management-page--25">
               <div>
                 <label className="daily-task__crud-management-page--26 admin-muted-text">Mã nhiệm vụ *</label>
-                <input value={form.code} onChange={(e) => setField("code", e.target.value.toUpperCase())}
+                <Input variant="plain" eventChange value={form.code} onChange={(e) => setField("code", e.target.value.toUpperCase())}
                   placeholder="VD: PLAY_5" disabled={!!editingId}
                   className="daily-task__crud-management-page--27 admin-paper-surface admin-bg-surface" />
               </div>
               <div>
                 <label className="daily-task__crud-management-page--26 admin-muted-text">Tên nhiệm vụ *</label>
-                <input value={form.name} onChange={(e) => setField("name", e.target.value)}
+                <Input variant="plain" eventChange value={form.name} onChange={(e) => setField("name", e.target.value)}
                   placeholder="VD: Chơi 5 trận game"
                   className="daily-task__crud-management-page--28 admin-paper-surface admin-bg-surface" />
               </div>
             </div>
             <div>
               <label className="daily-task__crud-management-page--26 admin-muted-text">Mô tả</label>
-              <input value={form.description} onChange={(e) => setField("description", e.target.value)}
+              <Input variant="plain" eventChange value={form.description} onChange={(e) => setField("description", e.target.value)}
                 placeholder="Mô tả ngắn"
                 className="daily-task__crud-management-page--28 admin-paper-surface admin-bg-surface" />
             </div>
             <div className="daily-task__crud-management-page--29">
               <div>
                 <label className="daily-task__crud-management-page--26 admin-muted-text">Loại *</label>
-                <select value={form.type} onChange={(e) => setField("type", e.target.value)}
+                <Select variant="plain" eventChange value={form.type} onChange={(e) => setField("type", e.target.value)}
                   className="daily-task__crud-management-page--28 admin-paper-surface admin-bg-surface">
                   {TASK_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
-                </select>
+                </Select>
               </div>
               <div>
                 <label className="daily-task__crud-management-page--26 admin-muted-text">Phạm vi *</label>
-                <select value={form.scope} onChange={(e) => setField("scope", e.target.value)}
+                <Select variant="plain" eventChange value={form.scope} onChange={(e) => setField("scope", e.target.value)}
                   className="daily-task__crud-management-page--28 admin-paper-surface admin-bg-surface">
                   {TASK_SCOPES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-                </select>
+                </Select>
               </div>
               <div>
                 <label className="daily-task__crud-management-page--26 admin-muted-text">Mục tiêu * (tối đa 10.000)</label>
-                <input type="number" min="1" max="10000" step="1" value={form.target} onChange={(e) => setField("target", Number(e.target.value))}
+                <Input variant="plain" eventChange type="number" min="1" max="10000" step="1" value={form.target} onChange={(e) => setField("target", Number(e.target.value))}
                   className="daily-task__crud-management-page--28 admin-paper-surface admin-bg-surface" />
               </div>
             </div>
             <div className="daily-task__crud-management-page--25">
               <div>
                 <label className="daily-task__crud-management-page--26 admin-muted-text">Thưởng xu (tối đa 1.000)</label>
-                <input type="number" min="0" max="1000" step="1" value={form.rewardCoin} onChange={(e) => setField("rewardCoin", Number(e.target.value))}
+                <Input variant="plain" eventChange type="number" min="0" max="1000" step="1" value={form.rewardCoin} onChange={(e) => setField("rewardCoin", Number(e.target.value))}
                   className="daily-task__crud-management-page--28 admin-paper-surface admin-bg-surface" />
               </div>
               <div>
                 <label className="daily-task__crud-management-page--26 admin-muted-text">Thưởng XP (tối đa 1.000)</label>
-                <input type="number" min="0" max="1000" step="1" value={form.rewardXp} onChange={(e) => setField("rewardXp", Number(e.target.value))}
+                <Input variant="plain" eventChange type="number" min="0" max="1000" step="1" value={form.rewardXp} onChange={(e) => setField("rewardXp", Number(e.target.value))}
                   className="daily-task__crud-management-page--28 admin-paper-surface admin-bg-surface" />
               </div>
             </div>
             <div className="daily-task__crud-management-page--30 admin-flex-row">
-              <GhostButton onClick={closeModal} disabled={saving}>Hủy</GhostButton>
-              <PrimaryButton onClick={submit} disabled={saving}>{saving ? "Đang lưu..." : editingId ? "Lưu thay đổi" : "Tạo mới"}</PrimaryButton>
+              <Button variant="ghost" onClick={closeModal} disabled={saving}>Hủy</Button>
+              <Button variant="primary" onClick={submit} disabled={saving}>{saving ? "Đang lưu..." : editingId ? "Lưu thay đổi" : "Tạo mới"}</Button>
             </div>
           </div>
         </Modal>

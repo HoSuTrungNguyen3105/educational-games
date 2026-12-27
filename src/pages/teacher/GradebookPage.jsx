@@ -1,10 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Button, Input, Select, ManagementHeader, Loader, EmptyState, ErrorState } from "../../components/ui";
 import { Download, RefreshCw } from 'lucide-react'
 import { apiFetch, classService, APP_BASE, getStoredSessionToken } from '../../services/api.js'
-import {
-  ManagementHeader, PrimaryButton, GhostButton, Loader, EmptyState, ErrorState,
-} from '../../components/ui'
-
 /**
  * Trang admin "Sổ điểm": chọn lớp → bảng học sinh × bài tập đã giao
  * (điểm % lần nộp cao nhất, chưa nộp = —, bài đích danh không giao
@@ -95,7 +92,7 @@ export default function GradebookPage({ showToast }) {
         subtitle="Điểm từng bài tập đã giao theo lớp — ô điểm là lần nộp cao nhất, chưa nộp hiện —."
       />
       <div className="gradebook__layout admin-flex-row">
-        <select
+        <Select variant="plain" eventChange
           className="gradebook__select admin-bg-surface"
           value={classId}
           onChange={(e) => setClassId(e.target.value)}
@@ -106,20 +103,20 @@ export default function GradebookPage({ showToast }) {
               {c.name}{c.code ? ` (${c.code})` : ''}{c.studentCount != null ? ` · ${c.studentCount} HS` : ''}
             </option>
           ))}
-        </select>
-        <input
+        </Select>
+        <Input variant="plain" eventChange
           className="gradebook__field admin-bg-surface"
           placeholder="Tìm học sinh…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
         <span className="gradebook__text admin-flex-row">
-          <GhostButton onClick={load} disabled={loading || !classId}>
+          <Button variant="ghost" onClick={load} disabled={loading || !classId}>
             <RefreshCw className="gradebook__refresh-cw" /> Làm mới
-          </GhostButton>
-          <PrimaryButton onClick={exportCsv} disabled={exporting || !data}>
+          </Button>
+          <Button variant="primary" onClick={exportCsv} disabled={exporting || !data}>
             <Download className="gradebook__download" /> {exporting ? 'Đang xuất…' : 'Xuất Excel (CSV)'}
-          </PrimaryButton>
+          </Button>
         </span>
       </div>
 

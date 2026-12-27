@@ -16,9 +16,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { GraduationCap, History, RefreshCw, Search, Trash2 } from "lucide-react";
-import {
-  BulkDeleteBar, Checkbox, ConfirmModal, EmptyState, GhostButton, Input, Loader, Modal, PrimaryButton, Select,
-} from "../../components/ui";
+import { BulkDeleteBar, Checkbox, ConfirmModal, EmptyState, Input, Loader, Modal, Select, Button } from "../../components/ui";
 import { useBulkSelection, bulkInChunks } from "../../lib/hooks.js";
 import AiMarkdown from "../../components/ai/AiMarkdown.jsx";
 import { bulkDeleteChatLogs, deleteChatLogs, listChatLogs } from "../../services/aiApi.js";
@@ -183,17 +181,17 @@ export default function AiChatHistoryPage({ showToast }) {
         <div className="ai-chat-history__layout admin-flex-row">
           <h2 className="ai-chat-history__section-title">Bộ lọc</h2>
           <div className="ai-chat-history__layout--2 admin-flex-row">
-            <GhostButton onClick={() => load(1, applied)} disabled={loading} className="ai-chat-history__ghost-button">
+            <Button variant="ghost" onClick={() => load(1, applied)} disabled={loading} className="ai-chat-history__ghost-button">
               <RefreshCw className={`ai-chat-history__refresh-cw ${loading ? "ai-chat-history__refresh-cw--2" : ""}`} />Làm mới
-            </GhostButton>
-            <button
+            </Button>
+            <Button
               onClick={() => canDelete && setConfirmDelete(true)}
               disabled={!canDelete || deleting}
               title={deleteHint}
               className="ai-chat-history__button admin-white-text admin-bg-surface admin-accent-surface"
             >
               <Trash2 className="ai-chat-history__trash2" />Xóa theo bộ lọc
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -204,9 +202,9 @@ export default function AiChatHistoryPage({ showToast }) {
           <Select value={kind} onChange={setKind} options={KIND_OPTIONS} />
           <Input type="date" value={from} onChange={setFrom} />
           <Input type="date" value={to} onChange={setTo} />
-          <PrimaryButton onClick={applyFilters} disabled={loading} className="ai-chat-history__primary-button">
+          <Button variant="primary" onClick={applyFilters} disabled={loading} className="ai-chat-history__primary-button">
             <Search className="ai-chat-history__search" />Tìm
-          </PrimaryButton>
+          </Button>
         </div>
         <p className="ai-chat-history__text--2 admin-muted-text">{deleteHint}</p>
 
@@ -237,7 +235,7 @@ export default function AiChatHistoryPage({ showToast }) {
                 {data.items.map((r) => (
                   <li key={r.id} className="ai-chat-history__list-item admin-flex-row">
                     <Checkbox checked={sel.isSelected(r.id)} onChange={() => sel.toggle(r.id)} />
-                    <button
+                    <Button
                       type="button"
                       onClick={() => setSelected(r)}
                       className="ai-chat-history__button--2 admin-flex-row"
@@ -257,7 +255,7 @@ export default function AiChatHistoryPage({ showToast }) {
                         </span>
                       </span>
                       <span className="ai-chat-history__text--10 admin-muted-text">{fmtTime(r.createdAt)}</span>
-                    </button>
+                    </Button>
                   </li>
                 ))}
               </ul>
@@ -266,10 +264,10 @@ export default function AiChatHistoryPage({ showToast }) {
                   {data.total} bản ghi · trang {data.page}/{data.totalPages}
                 </span>
                 <div className="ai-chat-history__layout--5 admin-flex-row">
-                  <GhostButton disabled={page <= 1 || loading} onClick={() => load(page - 1, applied)}
-                    className="ai-chat-history__ghost-button">Trước</GhostButton>
-                  <GhostButton disabled={page >= (data.totalPages || 1) || loading} onClick={() => load(page + 1, applied)}
-                    className="ai-chat-history__ghost-button">Sau</GhostButton>
+                  <Button variant="ghost" disabled={page <= 1 || loading} onClick={() => load(page - 1, applied)}
+                    className="ai-chat-history__ghost-button">Trước</Button>
+                  <Button variant="ghost" disabled={page >= (data.totalPages || 1) || loading} onClick={() => load(page + 1, applied)}
+                    className="ai-chat-history__ghost-button">Sau</Button>
                 </div>
               </div>
             </>
@@ -302,10 +300,10 @@ export default function AiChatHistoryPage({ showToast }) {
             )}
           </div>
           <div className="ai-chat-history__layout--6 admin-flex-row">
-            <PrimaryButton onClick={() => reteach(selected)} className="ai-chat-history__primary-button">
+            <Button variant="primary" onClick={() => reteach(selected)} className="ai-chat-history__primary-button">
               <GraduationCap className="ai-chat-history__graduation-cap" />Dạy lại AI
-            </PrimaryButton>
-            <GhostButton onClick={() => setSelected(null)}>Đóng</GhostButton>
+            </Button>
+            <Button variant="ghost" onClick={() => setSelected(null)}>Đóng</Button>
           </div>
         </Modal>
       )}

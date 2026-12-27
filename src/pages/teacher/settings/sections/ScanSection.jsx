@@ -1,5 +1,5 @@
 import { Database, Loader2 } from 'lucide-react'
-import { PrimaryButton, GhostButton } from '../../../../components/ui'
+import { Button } from "../../../../components/ui";
 import { fmtTime, stateOf } from '../utils.js'
 import { Card, Pill, Metric } from '../components.jsx'
 
@@ -9,9 +9,9 @@ export default function ScanSection({ gameScan }) {
     <Card id="sec-scan" className="scan-section__card" title="Kiểm tra dữ liệu game" icon={Database}
       hint="Quét 20 template mỗi lần: kiểm link HTML và thumbnail có truy cập được không. Chỉ đọc — không xóa file, không sửa dữ liệu."
       actions={
-        <PrimaryButton onClick={() => runScan(1, true)} disabled={scanning} className="scan-section__card--2">
+        <Button variant="primary" onClick={() => runScan(1, true)} disabled={scanning} className="scan-section__card--2">
           {scanning ? <><Loader2 className="scan-section__card--3" />Đang quét…</> : 'Quét toàn bộ game'}
-        </PrimaryButton>
+        </Button>
       }>
       {scanError && <p className="scan-section__text">{scanError}</p>}
       {!scan ? (
@@ -89,10 +89,10 @@ export default function ScanSection({ gameScan }) {
             <div className="scan-section__layout--2 admin-flex-row">
               <span className="scan-section__text--5 admin-muted-text">Trang {scan.page}/{scan.totalPages}</span>
               <div className="scan-section__layout--3 admin-flex-row">
-                <GhostButton disabled={scan.page <= 1 || scanning} onClick={() => runScan(scan.page - 1)}
-                  className="scan-section__ghost-button">Trước</GhostButton>
-                <GhostButton disabled={scan.page >= scan.totalPages || scanning} onClick={() => runScan(scan.page + 1)}
-                  className="scan-section__ghost-button">Sau</GhostButton>
+                <Button variant="ghost" disabled={scan.page <= 1 || scanning} onClick={() => runScan(scan.page - 1)}
+                  className="scan-section__ghost-button">Trước</Button>
+                <Button variant="ghost" disabled={scan.page >= scan.totalPages || scanning} onClick={() => runScan(scan.page + 1)}
+                  className="scan-section__ghost-button">Sau</Button>
               </div>
             </div>
           )}
