@@ -28,6 +28,7 @@ import DressUpCustomizer from "../../components/avatar/DressUpCustomizer.jsx";
 import useProfileVm from "./profile/useProfileVm.jsx";
 import KidSidebar from "./profile/KidSidebar.jsx";
 import KidHomePanel from "./kid/KidHomePanel.jsx";
+import { KidIdentityCard, KidPanelNav } from "./kid/KidDashboardLayout.jsx";
 import {
   PANELS, PANEL_IDS, PANEL_ALIASES, SHORTCUT_ICONS,
   exploreId, exploreKeyOf, shortcutByKey,
@@ -133,7 +134,7 @@ export default function KidDashboard({ userAuth, onLogout, onUserLogin, showToas
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-sky-200 via-amber-100 to-emerald-100 px-4 py-5 pb-24 sm:px-6 sm:py-8 sm:pb-24">
+    <div className="kid-dashboard-shell min-h-dvh overflow-x-clip bg-gradient-to-b from-sky-200 via-amber-100 to-emerald-100 px-3 pt-4 min-[390px]:px-4 sm:px-6 sm:pt-8">
       <div className="max-w-6xl mx-auto">
         {/* ── Foreground toast (tin push khi app đang mở) ── */}
         {fgToast && (
@@ -146,7 +147,7 @@ export default function KidDashboard({ userAuth, onLogout, onUserLogin, showToas
                 <Bell className="w-5 h-5" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-ink">{fgToast.title}</p>
+                <p className="break-words text-sm font-bold text-ink">{fgToast.title}</p>
                 <p className="line-clamp-2 text-xs text-ink/60">{fgToast.body}</p>
               </div>
               <button onClick={clearFgToast} className="text-ink/40 hover:text-ink">
@@ -180,28 +181,8 @@ export default function KidDashboard({ userAuth, onLogout, onUserLogin, showToas
               className="mb-3"
             />
 
-            {/* ── Hàng chip chọn mục (mobile, thay cho sidebar) ── */}
-            <nav
-              className="-mx-3 mb-3 flex gap-2 overflow-x-auto px-3 pb-1.5 lg:hidden"
-              aria-label="Khu vực trong trang"
-            >
-              {PANELS.map(({ id, label, Icon }) => {
-                const active = id === activeId;
-                return (
-                  <button
-                    key={id}
-                    onClick={() => setActiveId(id)}
-                    aria-current={active ? "page" : undefined}
-                    className="flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2.5 text-[13px] font-extrabold transition"
-                    style={active
-                      ? { background: "var(--accent)", color: "#fff" }
-                      : { background: "var(--card)", color: "var(--ink, #1d2b52)", border: "1px solid var(--line)" }}
-                  >
-                    <Icon className="w-4 h-4" /> {label}
-                  </button>
-                );
-              })}
-            </nav>
+            <KidIdentityCard vm={vm} kid={kid} />
+            <KidPanelNav activeId={activeId} onSelect={setActiveId} />
 
             {/* ── PANEL: Hôm nay ── */}
             <div id="home" className={panelCls(activeId, "home")}>
