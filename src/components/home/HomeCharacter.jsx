@@ -25,7 +25,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import CharacterStage from "../character/CharacterStage.jsx";
 import PixelSprite from "../avatar/PixelSprite.jsx";
 import { pixelCharacterById } from "../../lib/pixelCharacters.js";
-import { outfitName, getDressUp, kidDefaultOutfit } from "../../lib/dressUpAvatar.js";
+import { outfitName, getDressUp, kidDefaultOutfit, defaultPixelCharacterId } from "../../lib/dressUpAvatar.js";
 import useCurrentAvatarOutfit from "../../hooks/useCurrentAvatarOutfit.js";
 
 export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
@@ -34,10 +34,12 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
   /* Avatar lấy từ hook dùng chung: nạp tươi /api/auth/me, chờ API xong
    * mới vẽ (phiên BFF không có avatar — đọc user.avatar là rơi về cache
    * cũ, gốc vụ Home hiện Alien/Rider lệch Hồ sơ và trang Pet). */
-  const { avatarState, ready } = useCurrentAvatarOutfit();
+  const { avatarState, ready, hasSelection } = useCurrentAvatarOutfit();
   const saved = user && ready ? avatarState : null;
-  /* Nhân vật Bản 3 đã chọn (nếu có): hero hiện sprite nguyên bản. */
-  const spriteId = saved?.pixelCharacter || null;
+  /* Nhận đúng nhân vật đã chọn; chưa từng chọn thì mặc định cậu bé
+   * 01_v3 / cô bé girl_v3 theo giới tính, không mặc định Ninja. */
+  const spriteId = saved?.pixelCharacter
+    || (saved && !hasSelection ? defaultPixelCharacterId(saved, user?.gender) : null);
 
   const outfit = useMemo(() => {
     if (!saved || spriteId) return null;
@@ -58,10 +60,11 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
    *  · 10 nhân vật đã vẽ lại style 2.5D (Nguyên duyệt 2026-12-25):
    *    ưu tiên bản `<id>_v6.svg` (SVG bọc WebP trong suốt như
    *    hero-mascot.svg, đúng tỉ lệ gốc — Ghost/Santa không bị bóp
-   *    width), lỗi thì về `<id>_v3.png` rồi `<id>_v3.svg` cũ.
+   *    width), lỗi thì về `<id>_v3.svg`.
    *  · Ninja: bản `ninja_v7.svg` style Sao Vàng mascot, giữ mặt v3
    *    (Nguyên duyệt 2026-12-28), không ghi đè `ninja_v3.svg`.
-   *  · Nhân vật còn lại: `<id>_v3.png` -> `<id>_v3.svg` như cũ.
+   *  · Nhân vật còn lại: `<id>_v3.svg` (toàn bộ avatar_home đã
+   *    chuyển PNG sang SVG bọc WebP, Nguyên chốt 2026-12-28).
    * Hết ứng viên thì rơi về sprite Bản 3. */
   const heroCandidates = useMemo(() => {
     if (!spriteId) return [];
@@ -70,15 +73,16 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
     if (anos) return [`${base}${anos}.svg?v=20261222-restore-old`];
     const v6 = new Set([
       "artist_v3", "astronaut_v3", "ballerina_v3", "fairy_v3",
-      "ghost_halloween_v3", "girl_v3", "princess_v3", "vampire_v3",
+      "ghost_halloween_v3", "princess_v3", "vampire_v3",
       "santa_v3", "scientist_v3",
     ]);
+    if (spriteId === "girl_v3") return [`${base}girl_v3.svg?v=20261228-girl-mascot`];
     const list = spriteId === "ninja_v3"
       ? [`${base}ninja_v7.svg?v=20261228-ninja-mascot`]
       : v6.has(spriteId)
         ? [`${base}${spriteId.replace(/_v3$/, "_v6")}.svg?v=20261225-v6`]
         : [];
-    list.push(`${base}${spriteId}.png`, `${base}${spriteId}.svg`);
+    list.push(`${base}${spriteId}.svg?v=20261228-avatar-svg`);
     return list;
   }, [spriteId]);
   /* Ứng viên đang thử, gắn theo spriteId: đổi nhân vật tự về 0. */
