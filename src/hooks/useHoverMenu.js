@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 /** Trạng thái popover Menu: hover, click, ESC, bấm ra ngoài. */
 export default function useHoverMenu(onOpen) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [menuNotifOpen, setMenuNotifOpen] = useState(false);
 
   // Sheet menu ⚙️ đóng bằng ESC như các modal khác của app (trước đây chỉ
   // đóng được bằng nút X hoặc bấm ra ngoài nền).
@@ -26,7 +25,6 @@ export default function useHoverMenu(onOpen) {
   // Bảo đảm dữ liệu nạp được ngay khi mở sheet (nếu chưa từng nạp).
   const openMenu = () => {
     setMenuOpen(true);
-    setMenuNotifOpen(false);
     onOpen?.();
   };
 
@@ -51,5 +49,5 @@ export default function useHoverMenu(onOpen) {
   // hoac bam vao mot muc. Click vao nut chi MO (khong toggle) de cham
   // cam ung (vua mouseenter vua click) khong bi tat ngay.
 
-  return { menuOpen, setMenuOpen, menuNotifOpen, setMenuNotifOpen, openMenu, openMenuHover, cancelMenuClose, scheduleMenuClose };
+  return { menuOpen, setMenuOpen, openMenu, openMenuHover, cancelMenuClose, scheduleMenuClose };
 }

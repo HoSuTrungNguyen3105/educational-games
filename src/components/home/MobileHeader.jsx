@@ -2,9 +2,10 @@ import { Coins, Grip, Star } from "lucide-react";
 import { ThemeToggle } from "../ui";
 import { logoSrc, shortCount } from "../../lib/homeUtils.js";
 import GameSearchInput from "./GameSearchInput.jsx";
+import HomeNotificationBell from "./HomeNotificationBell.jsx";
 
 export default function MobileHeader({
-  userAuth, homeBgUrl, unreadCount, menuOpen, openMenu, query, onQueryChange,
+  userAuth, homeBgUrl, unreadCount, notifOpen, onToggleNotifs, menuOpen, openMenu, query, onQueryChange,
   heroName, wallet, gameCount, petName, pet, goTo, onUserLogin, onRandomPlay: handleRandomPlay,
 }) {
   return (
@@ -21,7 +22,6 @@ export default function MobileHeader({
         <div className="gq-mxmas__top">
           <button className="gq-mxmas__iconbtn gq-menu-root" onClick={openMenu} aria-label="Menu" aria-expanded={menuOpen}>
             <Grip className="w-5 h-5" />
-            {unreadCount > 0 && <span className="gq-iconbtn__n">{unreadCount}</span>}
           </button>
           <span className="gq-mxmas__logo">
             <img src={logoSrc()} alt="EduPlay" fetchPriority="high" decoding="async" />
@@ -35,6 +35,9 @@ export default function MobileHeader({
             clearClass={null}
             placeholder="Tìm trò chơi, bài học…"
           />
+          {userAuth?.user && (
+            <HomeNotificationBell className="gq-mxmas__iconbtn" unreadCount={unreadCount} open={notifOpen} onToggle={onToggleNotifs} />
+          )}
           <ThemeToggle className="gq-mxmas__iconbtn" />
         </div>
 

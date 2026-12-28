@@ -43,6 +43,7 @@ import HomeHeader from "../components/home/HomeHeader.jsx";
 import HomeHero from "../components/home/HomeHero.jsx";
 import HomeAcademyCategories from "../components/home/HomeAcademyCategories.jsx";
 import HomeMenuSheet from "../components/home/HomeMenuSheet.jsx";
+import MenuNotifications from "../components/home/MenuNotifications.jsx";
 import HomeRail from "../components/home/HomeRail.jsx";
 import HomeSectionHead from "../components/home/HomeSectionHead.jsx";
 import MobileHeader from "../components/home/MobileHeader.jsx";
@@ -81,6 +82,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   // Môn đang lọc ở khu Game học tập — đặt khi bấm vào thẻ môn ở bảng Môn học.
   const [subjectFilter, setSubjectFilter] = useState(null);
   const [selectedNotif, setSelectedNotif] = useState(null);
+  const [notifOpen, setNotifOpen] = useState(false);
 
   const pet = usePet();
   // Tên hiển thị theo catalog diện mạo (c=206 → "Cáo"), khớp Hồ sơ —
@@ -125,7 +127,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   );
 
   const {
-    menuOpen, setMenuOpen, menuNotifOpen, setMenuNotifOpen,
+    menuOpen, setMenuOpen,
     openMenu, openMenuHover, cancelMenuClose, scheduleMenuClose,
   } = useHoverMenu(() => {
     if (!userAuth?.user) return;
@@ -136,18 +138,46 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   const goTo = (path) => {
     navigate(path);
     setMenuOpen(false);
+    setNotifOpen(false);
   };
+
+  // Chuông ở header: bấm mở/đóng panel thông báo ngay dưới header,
+  // đóng modal Menu để không chồng hai panel.
+  const toggleNotifs = () => {
+    setMenuOpen(false);
+    setNotifOpen((v) => {
+      if (!v) notif.loadNotifications();
+      return !v;
+    });
+  };
+  const openMenuOnly = () => { setNotifOpen(false); openMenu(); };
+  const openMenuHoverOnly = () => { setNotifOpen(false); openMenuHover(); };
+
+  // Đóng panel thông báo bằng ESC / bấm ra ngoài chuông + panel.
+  useEffect(() => {
+    if (!notifOpen) return undefined;
+    const onKey = (e) => { if (e.key === "Escape") setNotifOpen(false); };
+    const onDown = (e) => {
+      if (!e.target.closest(".gq-notif-bell, .gq-notif-popover")) setNotifOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onDown);
+    };
+  }, [notifOpen]);
 
   // Bấm một thông báo ở góc Menu: đánh dấu đã đọc ngay rồi đi tới đích nếu có.
   const openMenuNotif = (n) => {
     notif.markRead(n);
     const opened = openNotifTarget(n, {
-      onPath: (dest) => { setMenuNotifOpen(false); goTo(dest); },
-      onExternal: () => { setMenuNotifOpen(false); setMenuOpen(false); },
+      onPath: (dest) => { goTo(dest); },
+      onExternal: () => { setNotifOpen(false); setMenuOpen(false); },
     });
     // Thông báo không có trang đích (broadcast "mai nghỉ"...) thì mở
     // chi tiết ngay — bấm vào phải thấy nội dung, không đứng yên.
-    if (!opened) { setMenuNotifOpen(false); setMenuOpen(false); setSelectedNotif(n); }
+    if (!opened) { setNotifOpen(false); setMenuOpen(false); setSelectedNotif(n); }
   };
 
   // Cuộn tới section trên trang chủ.
@@ -272,7 +302,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   const seasonalSeeds = { seedViews: homeSeed(homeData?.events), seedPlantTypes: homeSeed(homeData?.plantTypes) };
   const headerProps = {
     userAuth, query, onQueryChange: setQuery, wallet, pet, petName, heroName, goTo,
-    unreadCount: notif.unreadCount, menuOpen, openMenu,
+    unreadCount: notif.unreadCount, notifOpen, onToggleNotifs: toggleNotifs, menuOpen, openMenu: openMenuOnly,
   };
 
   return (
@@ -332,7 +362,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
           {/* Lớp nền riêng để Anime Theme chỉ đổi màu tranh nền hero,
               không lọc nút/chữ/nhân vật/asset nằm phía trên. */}
           <div className="gq-scene__bg" aria-hidden="true" />
-          <HomeHeader {...headerProps} onUserLogin={onUserLogin} openMenuHover={openMenuHover} scheduleMenuClose={scheduleMenuClose} />
+          <HomeHeader {...headerProps} onUserLogin={onUserLogin} openMenuHover={openMenuHoverOnly} scheduleMenuClose={scheduleMenuClose} />
           <HomeHero
             userAuth={userAuth}
             loading={games === null}
@@ -535,18 +565,18 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
       <Suspense fallback={null}><SupportRequestWidget userAuth={userAuth} onRequireLogin={onUserLogin} /></Suspense>
       <Suspense fallback={null}><AiChatWidget title="AI Bạn Học" /></Suspense>
 
+      {notifOpen && userAuth?.user && (
+        <div className="gq-notif-popover" role="dialog" aria-label="Thông báo">
+          <MenuNotifications notifications={notif.notifications} unreadCount={notif.unreadCount} onOpen={openMenuNotif} onMarkAll={notif.markAllRead} />
+        </div>
+      )}
+
       {menuOpen && (
         <HomeMenuSheet
           userAuth={userAuth}
           coins={userCoins}
           stars={userStars}
           walletLoaded={walletLoaded}
-          notifications={notif.notifications}
-          unreadCount={notif.unreadCount}
-          menuNotifOpen={menuNotifOpen}
-          onToggleNotifs={() => { setMenuNotifOpen((v) => !v); notif.loadNotifications(); }}
-          onOpenNotif={openMenuNotif}
-          onMarkAllRead={notif.markAllRead}
           chatUnread={chatUnread}
           pendingTaskCount={(dailyTasks || []).filter((t) => !t.claimed).length}
           onNavClick={handleNavClick}
