@@ -59,6 +59,8 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
    *    ưu tiên bản `<id>_v6.svg` (SVG bọc WebP trong suốt như
    *    hero-mascot.svg, đúng tỉ lệ gốc — Ghost/Santa không bị bóp
    *    width), lỗi thì về `<id>_v3.png` rồi `<id>_v3.svg` cũ.
+   *  · Ninja: bản `ninja_v7.svg` style Sao Vàng mascot, giữ mặt v3
+   *    (Nguyên duyệt 2026-12-28), không ghi đè `ninja_v3.svg`.
    *  · Nhân vật còn lại: `<id>_v3.png` -> `<id>_v3.svg` như cũ.
    * Hết ứng viên thì rơi về sprite Bản 3. */
   const heroCandidates = useMemo(() => {
@@ -71,9 +73,11 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
       "ghost_halloween_v3", "girl_v3", "princess_v3", "vampire_v3",
       "santa_v3", "scientist_v3",
     ]);
-    const list = v6.has(spriteId)
-      ? [`${base}${spriteId.replace(/_v3$/, "_v6")}.svg?v=20261225-v6`]
-      : [];
+    const list = spriteId === "ninja_v3"
+      ? [`${base}ninja_v7.svg?v=20261228-ninja-mascot`]
+      : v6.has(spriteId)
+        ? [`${base}${spriteId.replace(/_v3$/, "_v6")}.svg?v=20261225-v6`]
+        : [];
     list.push(`${base}${spriteId}.png`, `${base}${spriteId}.svg`);
     return list;
   }, [spriteId]);
