@@ -57,10 +57,10 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
   /* Ảnh hero theo thứ tự ưu tiên, lỗi tải thì rơi xuống ứng viên kế:
    *  · Anos giữ nguyên bản chibi cũ: Base v6 / Demon King v7 (bản tall
    *    tách riêng v8, không ghi đè hai file cũ này).
-   *  · 10 nhân vật đã vẽ lại style 2.5D (Nguyên duyệt 2026-12-25):
-   *    ưu tiên bản `<id>_v6.svg` (SVG bọc WebP trong suốt như
-   *    hero-mascot.svg, đúng tỉ lệ gốc — Ghost/Santa không bị bóp
-   *    width), lỗi thì về `<id>_v3.svg`.
+   *  · Nhân vật thường chỉ còn một bản `<id>_v3.svg` (Nguyên chốt
+   *    2026-12-29: bản v6 cũ đổi thành v3, xoá v3 cũ; Vampire/Fairy/
+   *    Popstar/Astronaut là bản vẽ lại đã duyệt, SVG bọc WebP trong
+   *    suốt đúng tỉ lệ gốc — Ghost/Santa không bị bóp width).
    *  · Ninja: bản `ninja_v7.svg` style Sao Vàng mascot, giữ mặt v3
    *    (Nguyên duyệt 2026-12-28), không ghi đè `ninja_v3.svg`.
    *  · Nhân vật còn lại: `<id>_v3.svg` (toàn bộ avatar_home đã
@@ -71,18 +71,11 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
     const base = `${import.meta.env.BASE_URL}avatars/avatar_home/`;
     const anos = { anos_base_v3: "anos_base_v6", anos_demon_v3: "anos_demon_v7" }[spriteId];
     if (anos) return [`${base}${anos}.svg?v=20261222-restore-old`];
-    const v6 = new Set([
-      "artist_v3", "astronaut_v3", "ballerina_v3", "fairy_v3",
-      "ghost_halloween_v3", "princess_v3", "vampire_v3",
-      "santa_v3", "scientist_v3",
-    ]);
     if (spriteId === "girl_v3") return [`${base}girl_v3.svg?v=20261228-girl-mascot`];
     const list = spriteId === "ninja_v3"
       ? [`${base}ninja_v7.svg?v=20261228-ninja-mascot`]
-      : v6.has(spriteId)
-        ? [`${base}${spriteId.replace(/_v3$/, "_v6")}.svg?v=20261225-v6`]
-        : [];
-    list.push(`${base}${spriteId}.svg?v=20261228-avatar-svg`);
+      : [];
+    list.push(`${base}${spriteId}.svg?v=20261229-avatar-v3`);
     return list;
   }, [spriteId]);
   /* Ứng viên đang thử, gắn theo spriteId: đổi nhân vật tự về 0. */
