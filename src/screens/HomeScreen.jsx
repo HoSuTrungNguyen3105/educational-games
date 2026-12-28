@@ -62,7 +62,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   const {
     games, error, loadGames, templates, homeData, homeSeed, loadTasks, dailyTasks, recentProgress,
     userCoins, userStars, walletLoaded, updateCoins, gift, setGift,
-  } = useHomeData(userAuth, notif);
+  } = useHomeData(userAuth);
   const { dueReminder, handleDismissDue } = useReminderAlert(
     userAuth?.user?.id || null,
     userAuth?.user ? homeSeed(homeData?.dueReminders) : undefined
