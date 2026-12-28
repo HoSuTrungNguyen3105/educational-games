@@ -9,31 +9,40 @@
  * nếu có) + email nếu phụ huynh có email và máy chủ đã cấu hình mail.
  *
  * Chống gửi trùng: đánh dấu `weeklyReportLastWeek` (ngày thứ Hai của
- * tuần, giờ VN) trên user sau khi gửi; scheduler quét mỗi giờ nhưng
- * mỗi phụ huynh chỉ nhận 1 lần/tuần. Server tắt đúng sáng thứ Hai thì
- * lượt quét sau (cùng tuần) vẫn gửi bù.
+ * tuần, giờ VN) trên user sau khi gửi; scheduler quét lặp nhưng mỗi phụ
+ * huynh chỉ nhận 1 lần/tuần.
+ *
+ * Đợt automation 1: mốc gửi do admin cấu hình (automation.weeklyReportDay/
+ * Hour, mặc định Chủ nhật 19:00 giờ VN) — automationService truyền day/hour
+ * vào đây, cửa sổ gửi bù 48 giờ sau mốc (weeklyReportSlot ở
+ * automationLogic). Gọi không kèm day/hour (route cũ) giữ mốc cũ 07:00
+ * thứ Hai + gửi bù trong tuần.
  */
 import { getCollection } from "../db.js";
 import * as parentService from "./parentService.js";
 import * as notificationService from "./notificationService.js";
 import { isMailConfigured, sendMail } from "./mailService.js";
+import { weekKeyVn, weeklyReportSlot } from "./automationLogic.js";
 
 const VN_OFFSET_MS = 7 * 3600 * 1000;
 
-/** Ngày thứ Hai (YYYY-MM-DD, giờ VN) của tuần chứa `date` — khoá chống trùng. */
-export function weekKeyVn(date = new Date()) {
-  const vn = new Date(date.getTime() + VN_OFFSET_MS);
-  const dow = vn.getUTCDay(); // 0=CN … 6=T7 (đã dịch sang giờ VN)
-  const monday = new Date(vn.getTime() - ((dow + 6) % 7) * 24 * 3600 * 1000);
-  return monday.toISOString().slice(0, 10);
-}
+// weekKeyVn sống ở automationLogic (logic thuần dùng chung với
+// automationService) — re-export để caller cũ không đổi đường import.
+export { weekKeyVn };
 
-/** Đã tới giờ gửi của tuần này chưa: từ 07:00 thứ Hai giờ VN trở đi. */
-export function isDigestDue(date = new Date()) {
+/**
+ * Đã tới giờ gửi chưa.
+ * - Có { day, hour } (automation cấu hình): theo weeklyReportSlot —
+ *   từ mốc giờ VN đó + 48 giờ gửi bù.
+ * - Không có (đường cũ): từ 07:00 thứ Hai giờ VN trở đi, gửi bù cả tuần.
+ */
+export function isDigestDue(date = new Date(), { day, hour } = {}) {
+  if (day !== undefined || hour !== undefined) {
+    return weeklyReportSlot(date, day ?? 0, hour ?? 19).due;
+  }
   const vn = new Date(date.getTime() + VN_OFFSET_MS);
   const dow = vn.getUTCDay();
   if (dow === 1 && vn.getUTCHours() < 7) return false; // sáng thứ Hai trước 7h
-  if (dow === 0) return true; // chủ nhật: gửi bù tuần đang chạy nếu chưa gửi
   return true;
 }
 
@@ -77,13 +86,23 @@ function childLines(child, report) {
 
 /**
  * Quét và gửi báo cáo tuần cho phụ huynh đến hạn.
- * opts.force: bỏ qua giờ gửi + dấu đã gửi (admin bấm chạy tay / cron).
- * Trả { week, parents, sent, emails, skipped }.
+ * opts.force: bỏ qua giờ gửi + dấu đã gửi trong tuần (admin chạy tay kèm force).
+ * opts.ignoreSchedule: bỏ qua giờ gửi nhưng VẪN chống trùng theo tuần
+ *   (admin bấm chạy sớm; tới mốc thật không gửi lại).
+ * opts.day/hour: mốc gửi cấu hình (0=Chủ nhật, giờ VN) — tuần chống trùng
+ *   tính theo mốc đó (gửi bù sáng thứ Hai vẫn thuộc tuần vừa kết thúc).
+ * opts.now: thời điểm quét (automationService truyền để một lượt chạy
+ *   dùng chung một mốc thời gian).
+ * Trả { week, parents, sent, emails, skipped, errors }.
  */
-export async function processWeeklyReportDigests({ force = false } = {}) {
-  const week = weekKeyVn();
-  const result = { week, parents: 0, sent: 0, emails: 0, skipped: 0 };
-  if (!force && !isDigestDue()) return result;
+export async function processWeeklyReportDigests({
+  force = false, ignoreSchedule = false, day, hour, now = new Date(),
+} = {}) {
+  const configured = day !== undefined || hour !== undefined;
+  const slot = configured ? weeklyReportSlot(now, day ?? 0, hour ?? 19) : null;
+  const week = slot ? slot.weekKey : weekKeyVn(now);
+  const result = { week, parents: 0, sent: 0, emails: 0, skipped: 0, errors: 0 };
+  if (!force && !ignoreSchedule && !isDigestDue(now, { day, hour })) return result;
 
   const parents = await getCollection("users")
     .find({ role: "parent", weeklyReportEnabled: { $ne: false } })
@@ -143,7 +162,7 @@ export async function processWeeklyReportDigests({ force = false } = {}) {
       );
     } catch (e) {
       console.error(`[WeeklyReport] Phụ huynh ${parent.id}:`, e.message);
-      result.skipped += 1;
+      result.errors += 1;
     }
   }
   return result;

@@ -24,6 +24,7 @@ import { EmptyState, Input, Loader, Select, Button } from "../../components/ui";
 import { apiFetch, systemService } from "../../services/api.js";
 import { getCreditStatus } from "../../services/aiApi.js";
 import { navigate } from "../../lib/router.js";
+import AutomationPanel from "./AutomationPanel.jsx";
 import { formatDateTimeVN, formatNumberVN } from "../../lib/formatVi.js";
 
 const PURPOSE_ROWS = [
@@ -285,6 +286,8 @@ export default function AiManagementPage({ showToast }) {
           </Button>
         </div>
       </section>
+
+      <AutomationPanel showToast={showToast} />
 
       {/* ── Tự động hoá n8n ────────────────────────────────────── */}
       <section className="ai-management__section admin-bg-surface">

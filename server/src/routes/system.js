@@ -88,7 +88,8 @@ router.post("/scan", async (req, res, next) => {
 const redactConfigForRole = (config, role) => {
   if (role === "admin" || !config) return config;
   const copy = JSON.parse(JSON.stringify(config));
-  if (copy.automation) copy.automation = { ...copy.automation, n8nUrl: "" };
+  // Địa chỉ nội bộ (n8n/webhook) chỉ admin thấy; vai khác nhận rỗng.
+  if (copy.automation) copy.automation = { ...copy.automation, n8nUrl: "", webhookUrl: "" };
   return copy;
 };
 

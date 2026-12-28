@@ -1052,6 +1052,16 @@ async function _runHeavyInit(database) {
     // system_config — kho cấu hình chung, đúng 1 document key="global"
     ["system_config", { key: 1 }, { unique: true }],
 
+    // automation_deliveries — một bản ghi cho mỗi dedupeKey (kind+bài+em+
+    // người nhận / tuần+người nhận): unique là chốt chống gửi trùng khi
+    // scheduler quét lặp, restart, hoặc nhiều tiến trình cùng chạy;
+    // lastSentAt là mốc tính cooldown. automation_runs — lịch sử lượt
+    // chạy, admin đọc mới nhất trước, lọc theo kind.
+    ["automation_deliveries", { dedupeKey: 1 }, { unique: true }],
+    ["automation_deliveries", { recipientId: 1, lastSentAt: -1 }],
+    ["automation_runs", { startedAt: -1 }],
+    ["automation_runs", { kind: 1, startedAt: -1 }],
+
     // system_metrics — mẫu giám sát hệ thống (độ trễ API/DB, bộ nhớ, lỗi).
     // Đọc lịch sử mới→cũ; TTL 30 ngày dự phòng (tỉa chính theo
     // monitoring.retentionDays trong monitoringService).

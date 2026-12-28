@@ -106,6 +106,8 @@ export const AUDIT = {
   ROLE_PERMISSIONS_SYNC: "role.permissions.sync",
   ROLE_PERMISSIONS_REVOKE: "role.permissions.revoke",
   CONFIG_UPDATE: "config.update",
+  AUTOMATION_RUN: "automation.run",
+  AUTOMATION_WEBHOOK_TEST: "automation.webhook_test",
   CLASS_ORGANIZATION_UPDATE: "class.organization_update",
   // Tra cứu dữ liệu quản trị qua chat AI (update_features.md §4): chỉ ghi
   // LOẠI truy vấn + số kết quả vào meta — không ghi nội dung câu hỏi đầy

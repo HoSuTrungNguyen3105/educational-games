@@ -7,13 +7,11 @@ import { setChatIO } from "./routes/chat.js";
 import { initDatabase, close } from "./db.js";
 import { connectBffSessions } from "../bff/index.js";
 import { initPlantTypes } from "./services/gardenService.js";
-import { checkDeadlineReminders, setNotificationIO } from "./services/notificationService.js";
+import { setNotificationIO } from "./services/notificationService.js";
 import { setGameVersionIO } from "./services/gameVersionService.js";
 import * as templateStorage from "./services/templateStorageService.js";
 import * as setupService from "./services/setupService.js";
 import * as pageService from "./services/pageService.js";
-
-const DEADLINE_CHECK_INTERVAL = 60 * 60 * 1000; // 1 hour
 
 async function main() {
   const httpServer = createServer(app);
@@ -62,12 +60,10 @@ async function main() {
       console.warn("[server] Seed trang sinh nhật thất bại:", e.message);
     });
 
-    // Run deadline reminder check immediately, then every hour
-    checkDeadlineReminders().catch(e => console.error("[server] Deadline reminder error:", e.message));
-    setInterval(() => {
-      checkDeadlineReminders().catch(e => console.error("[server] Deadline reminder error:", e.message));
-    }, DEADLINE_CHECK_INTERVAL);
-    console.log(`[server] Deadline reminder check chạy mỗi ${DEADLINE_CHECK_INTERVAL / 60000} phút`);
+    // Nhắc bài sắp hết hạn (học sinh + phụ huynh), báo quá hạn và báo cáo
+    // tuần chạy ở scheduler tự động hoá trong app.js (mỗi 10 phút,
+    // automationService.runDueAutomations) — không còn vòng quét riêng ở
+    // đây để tránh gửi trùng hai đường.
   };
   (async () => {
     for (;;) {
