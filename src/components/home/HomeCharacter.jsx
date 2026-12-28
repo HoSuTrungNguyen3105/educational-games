@@ -60,10 +60,11 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
    *  · 10 nhân vật đã vẽ lại style 2.5D (Nguyên duyệt 2026-12-25):
    *    ưu tiên bản `<id>_v6.svg` (SVG bọc WebP trong suốt như
    *    hero-mascot.svg, đúng tỉ lệ gốc — Ghost/Santa không bị bóp
-   *    width), lỗi thì về `<id>_v3.png` rồi `<id>_v3.svg` cũ.
+   *    width), lỗi thì về `<id>_v3.svg`.
    *  · Ninja: bản `ninja_v7.svg` style Sao Vàng mascot, giữ mặt v3
    *    (Nguyên duyệt 2026-12-28), không ghi đè `ninja_v3.svg`.
-   *  · Nhân vật còn lại: `<id>_v3.png` -> `<id>_v3.svg` như cũ.
+   *  · Nhân vật còn lại: `<id>_v3.svg` (toàn bộ avatar_home đã
+   *    chuyển PNG sang SVG bọc WebP, Nguyên chốt 2026-12-28).
    * Hết ứng viên thì rơi về sprite Bản 3. */
   const heroCandidates = useMemo(() => {
     if (!spriteId) return [];
@@ -81,7 +82,7 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
       : v6.has(spriteId)
         ? [`${base}${spriteId.replace(/_v3$/, "_v6")}.svg?v=20261225-v6`]
         : [];
-    list.push(`${base}${spriteId}.png`, `${base}${spriteId}.svg`);
+    list.push(`${base}${spriteId}.svg?v=20261228-avatar-svg`);
     return list;
   }, [spriteId]);
   /* Ứng viên đang thử, gắn theo spriteId: đổi nhân vật tự về 0. */
