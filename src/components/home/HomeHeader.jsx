@@ -5,6 +5,7 @@ import {
 import { IconUser, ThemeToggle } from "../ui";
 import { logoSrc, shortCount } from "../../lib/homeUtils.js";
 import { canAccessDashboard } from "../../config/roles.js";
+import HomeNotificationBell from "./HomeNotificationBell.jsx";
 
 function WalletButton({ kind, icon, value, loaded, onClick, ariaLabel, title }) {
   const inner = (
@@ -29,7 +30,7 @@ function WalletButton({ kind, icon, value, loaded, onClick, ariaLabel, title }) 
 
 export default function HomeHeader({
   userAuth, wallet, heroName, goTo,
-  unreadCount, menuOpen, openMenu, openMenuHover, scheduleMenuClose,
+  unreadCount, notifOpen, onToggleNotifs, menuOpen, openMenu, openMenuHover, scheduleMenuClose,
 }) {
   /* Nav pill giữa header: Trang chủ / (Phụ huynh nếu role=parent) /
    * (Dashboard nếu có quyền vào khu quản trị) / Cài đặt (mở modal Menu).
@@ -77,9 +78,6 @@ export default function HomeHeader({
             >
               <Icon aria-hidden="true" />
               <span>{label}</span>
-              {key === "settings" && unreadCount > 0 && (
-                <span className="gq-iconbtn__n">{unreadCount}</span>
-              )}
             </button>
           ))}
         </nav>
@@ -105,6 +103,9 @@ export default function HomeHeader({
           </button> */}
           {/* Chuyển Sáng/Tối — lưu trên máy này (useTheme), áp cho cả
               trang chủ lẫn khu quản trị. */}
+          {userAuth?.user && (
+            <HomeNotificationBell className="gq-iconbtn" unreadCount={unreadCount} open={notifOpen} onToggle={onToggleNotifs} />
+          )}
           <ThemeToggle className="gq-iconbtn" />
           {/* Không còn nút bánh răng riêng bên phải: tab Cài đặt ở nav
               giữa đã mở đúng modal Menu này (Nguyên 23/12). */}

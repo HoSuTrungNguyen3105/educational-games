@@ -2,7 +2,6 @@ import { Bell, KeyRound, RefreshCw, Send, Sparkles, Star, X } from "lucide-react
 import { IconLogout, IconTrash } from "../ui";
 import { getLevelProgress } from "../../lib/utils.js";
 import { buildMenuGroups, MENU_TINTS } from "./menuConfig.js";
-import MenuNotifications from "./MenuNotifications.jsx";
 
 function MenuUtil({ variant, tint: [bg, color], icon, label, onClick, disabled }) {
   return (
@@ -14,8 +13,7 @@ function MenuUtil({ variant, tint: [bg, color], icon, label, onClick, disabled }
 }
 
 export default function HomeMenuSheet({
-  userAuth, coins, stars, walletLoaded, notifications, unreadCount, menuNotifOpen, onToggleNotifs,
-  onOpenNotif, onMarkAllRead, chatUnread, pendingTaskCount, onNavClick, onClose,
+  userAuth, coins, stars, walletLoaded, chatUnread, pendingTaskCount, onNavClick, onClose,
   onUserLogin, onUserRegister, onUserLogout, cancelMenuClose, scheduleMenuClose, push,
 }) {
   const {
@@ -39,29 +37,10 @@ export default function HomeMenuSheet({
             )}
           </div>
           <div className="gq-sheet__head-actions">
-            {/* Thông báo ở một góc riêng nhỏ (Nguyên 20/12 tối): chuông
-                cạnh nút đóng kèm badge chưa đọc, bấm mở panel nhỏ ngay
-                dưới đầu Menu — không chiếm khối lớn dưới lưới nữa. */}
-            {userAuth?.user && (
-              <button
-                type="button"
-                className={`gq-sheet__iconbtn${menuNotifOpen ? " gq-sheet__iconbtn--on" : ""}`}
-                onClick={() => { onToggleNotifs(); }}
-                aria-label={unreadCount > 0 ? `Thông báo, ${unreadCount} chưa đọc` : "Thông báo"}
-                aria-expanded={menuNotifOpen}
-                title="Thông báo"
-              >
-                <Bell className="w-5 h-5" aria-hidden="true" />
-                {unreadCount > 0 && <span className="gq-sheet__iconbtn-n">{unreadCount > 99 ? "99+" : unreadCount}</span>}
-              </button>
-            )}
             <button type="button" onClick={() => onClose()} className="gq-sheet__iconbtn" aria-label="Đóng"><X className="w-5 h-5" /></button>
           </div>
         </div>
         <div className="gq-sheet__body">
-          {menuNotifOpen && userAuth?.user && (
-            <MenuNotifications notifications={notifications} unreadCount={unreadCount} onOpen={onOpenNotif} onMarkAll={onMarkAllRead} />
-          )}
           {/* Khám phá — TOÀN BỘ điểm đến điều hướng. Hàng tab ngang trên
               header đã bỏ (2026-11-09) nên danh sách này là nơi giữ mọi
               mục của hàng tab cũ + popover "Thêm": không mất điểm đến
