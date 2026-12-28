@@ -40,7 +40,7 @@ import GamesState from "../components/home/GamesState.jsx";
 import HeroBanner from "../components/home/HeroBanner.jsx";
 import HomeGameCard, { HomeGameCards } from "../components/home/HomeGameCard.jsx";
 import HomeHeader from "../components/home/HomeHeader.jsx";
-import HomeHero from "../components/home/HomeHero.jsx";
+import HomeHero, { UpcomingAssignmentsPanel } from "../components/home/HomeHero.jsx";
 import HomeAcademyCategories from "../components/home/HomeAcademyCategories.jsx";
 import HomeMenuSheet from "../components/home/HomeMenuSheet.jsx";
 import MenuNotifications from "../components/home/MenuNotifications.jsx";
@@ -353,6 +353,14 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
             ))}
           </div>
 
+          <UpcomingAssignmentsPanel
+            user={userAuth?.user}
+            data={homeData && homeData !== false ? homeData.upcomingAssignments : null}
+            loading={homeData === null}
+            goTo={goTo}
+            onUserLogin={onUserLogin}
+            className="gq-upcoming--mobile"
+          />
           <HomeAcademyCategories goTo={goTo} scrollTo={scrollTo} className="gq-academy-cats--mobile" />
           <SeasonalEventBlock userAuth={userAuth} {...seasonalSeeds} />
         </div>
@@ -378,6 +386,8 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
             events={homeData?.events}
             continueLesson={homeData && homeData !== false ? homeData.continueLesson : null}
             continueLoading={homeData === null}
+            upcomingAssignments={homeData && homeData !== false ? homeData.upcomingAssignments : null}
+            upcomingLoading={homeData === null}
             goTo={goTo}
             scrollTo={scrollTo}
             onOpenAi={() => (userAuth?.user ? goTo("/ai-tutor") : onUserLogin())}

@@ -17,7 +17,7 @@ assert.deepEqual(HOME_CATALOG_GROUPS, ["games", "templates", "plantTypes"]);
 assert.deepEqual(HOME_GROUPS, [
   "games", "templates", "plantTypes", "wallet", "dailyTasks",
   "recentProgress", "continueLesson", "events", "pet", "chatUnread",
-  "dueReminders",
+  "dueReminders", "upcomingAssignments",
 ]);
 assert.ok(!HOME_GROUPS.includes("notifications"), "notifications không nằm trong /home");
 
@@ -83,7 +83,7 @@ assert.ok(cache.includes("cached ? cached.value : homeGroupDefault(group)"),
 assert.ok(cache.includes("isValidValue(group, parsed.value)"), "cache hỏng bị loại");
 for (const api of [
   "walletService.get()", "taskService.getTasks", "gameProgressService.listGames()",
-  "lessonService.continueLesson()", "eventService.active()", "myPetService.get()",
+  "lessonService.continueLesson()", "eventService.active()", "myPetService.get()", "assignmentService.list()", "assignmentService.getMyCompleted()",
   "conversationApi.list()", "reminderService.getDue()",
 ]) {
   assert.ok(cache.includes(api), `API riêng ${api}`);
@@ -126,5 +126,20 @@ assert.ok(users.includes('router.get("/me/check-in", requireRoles("student")'));
 assert.ok(users.includes('router.post("/me/check-in", requireRoles("student")'));
 const auth = read("server/src/routes/auth.js");
 assert.ok(auth.includes('"/me/wallet/daily-gift", authenticate, requireRoles("student")'));
+
+
+// Section Bài tập sắp hạn dưới Học tiếp: panel sau ContinueLessonPanel ở
+// cột phải, mobile dưới Tiện ích, điều hướng đúng từng vai.
+const hero = read("src/components/home/HomeHero.jsx");
+assert.ok(hero.includes("UpcomingAssignmentsPanel"), "có panel Bài tập sắp hạn");
+assert.ok(hero.indexOf("<ContinueLessonPanel") < hero.indexOf("<UpcomingAssignmentsPanel\n            user={user}"),
+  "panel nằm dưới Học tiếp ở cột phải");
+for (const dest of ["/assignment/${next.code || next.id}", "/dashboard/assignments/${next.id}", "/parent/assignments"]) {
+  assert.ok(hero.includes(dest), `điều hướng ${dest}`);
+}
+assert.ok(homeScreen.includes("gq-upcoming--mobile"), "mobile có section Bài tập sắp hạn");
+assert.ok(home.includes('case "upcomingAssignments":'), "server switch/case upcomingAssignments");
+const homeCss = read("src/pages/home-gq.css");
+assert.ok(homeCss.includes(".gq-upcoming--mobile"), "CSS mobile cho section mới");
 
 console.log("check-home-catalog: OK");

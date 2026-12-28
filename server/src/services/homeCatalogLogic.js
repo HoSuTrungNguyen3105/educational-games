@@ -20,6 +20,7 @@ export const HOME_GROUPS = [
   "pet",
   "chatUnread",
   "dueReminders",
+  "upcomingAssignments",
 ];
 
 function latestUpdatedAt(value, seen = new Set()) {

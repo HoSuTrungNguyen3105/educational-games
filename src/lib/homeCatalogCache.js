@@ -21,6 +21,7 @@ import {
   myPetService,
   reminderService,
   walletService,
+  assignmentService,
 } from "../services/api.js";
 import { taskService } from "../services/taskService.js";
 import { lessonService } from "../services/lessonService.js";
@@ -37,6 +38,7 @@ export const HOME_GROUPS = [
   "pet",
   "chatUnread",
   "dueReminders",
+  "upcomingAssignments",
 ];
 
 const KEY_PREFIX = "eduplay:home-data:v2:";
@@ -74,6 +76,7 @@ export function homeGroupDefault(group) {
     case "dailyTasks":
     case "continueLesson":
     case "pet":
+    case "upcomingAssignments":
     default:
       return null;
   }
@@ -95,6 +98,7 @@ function isValidValue(group, value) {
     case "dailyTasks":
     case "continueLesson":
     case "pet":
+    case "upcomingAssignments":
       return value === null || (typeof value === "object" && !Array.isArray(value));
     default:
       return false;
@@ -142,7 +146,7 @@ export function writeHomeCache(group, user, entry) {
 }
 
 /** Gọi API GET riêng đúng một nhóm qua switch/case — nhóm lạ không gọi gì. */
-export async function fetchHomeGroup(group) {
+export async function fetchHomeGroup(group, user) {
   switch (group) {
     case "games": {
       const data = await homeService.catalog("games");
@@ -180,6 +184,16 @@ export async function fetchHomeGroup(group) {
       const list = await reminderService.getDue();
       return Array.isArray(list) ? list : [];
     }
+    case "upcomingAssignments": {
+      const assignments = await assignmentService.list();
+      const completed = user?.role === "student"
+        ? await assignmentService.getMyCompleted().catch(() => [])
+        : [];
+      return {
+        assignments: Array.isArray(assignments) ? assignments : [],
+        completedIds: (completed || []).map((c) => c.assignment?.id).filter(Boolean),
+      };
+    }
     default:
       throw new Error(`Nhóm dữ liệu trang chủ không hợp lệ: ${group}`);
   }
@@ -216,7 +230,7 @@ export async function resolveHomeData(versions, user) {
       if (!inflight.has(key)) {
         inflight.set(
           key,
-          fetchHomeGroup(group)
+          fetchHomeGroup(group, user)
             .then((value) => {
               const valid = isValidValue(group, value) ? value : homeGroupDefault(group);
               writeHomeCache(group, user, {
