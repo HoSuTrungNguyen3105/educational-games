@@ -1,7 +1,7 @@
 import { Router } from "express";
 import * as setupService from "../services/setupService.js";
 import * as gameService from "../services/gameService.js";
-import { authenticate, requireRoles } from "../middleware/auth.js";
+import { authenticate, optionalAuth, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendCreated, sendNoContent, sendError, buildPagination } from "../utils/response.js";
 import { respondWithRange } from "../utils/response.js";
 import { matchesFolded } from "../utils/textFold.js";
@@ -212,7 +212,7 @@ router.delete("/categories", authenticate, requireRoles("teacher", "admin"), asy
   }
 });
 
-router.get("/games/:gameId/players", async (req, res, next) => {
+router.get("/games/:gameId/players", optionalAuth, async (req, res, next) => {
   try {
     const { gameId } = req.params;
     const game = await gameService.get(gameId);

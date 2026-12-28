@@ -371,10 +371,6 @@ function buildMatrix({ matrix, permissions }) {
   return Array.isArray(permissions) ? permissionsToMatrix(permissions) : normalizeMatrix(matrix);
 }
 
-export async function getUserCounts() {
-  return countByRole();
-}
-
 /**
  * Mảng quyền của MỘT vai trò, đủ để client tự biết mình làm được gì mà không
  * phải tải cả ma trận: ["games.view", "games.manage", "chat", ...].

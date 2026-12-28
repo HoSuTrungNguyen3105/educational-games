@@ -109,7 +109,7 @@ router.get("/", optionalAuth, async (req, res, next) => {
             return (convs || []).reduce((sum, c) => sum + (c.unread || 0), 0);
           }
         : null,
-      dueReminders: userId ? () => getDueReminders() : null,
+      dueReminders: userId ? () => getDueReminders(userId) : null,
     };
 
     const keys = Object.keys(sections);

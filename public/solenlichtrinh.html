@@ -47,6 +47,7 @@ input,textarea,select{width:100%;font:inherit;padding:8px;border:1px solid var(-
     <button id="btnExport">Xuất JSON</button>
     <button id="btnInfo">Sửa tiêu đề</button>
     <button id="btnReset">Về mẫu</button>
+    <button id="btnDelete">Xoá trên tài khoản</button>
     <input type="file" id="file" accept=".json,application/json" hidden>
   </div>
 
@@ -320,6 +321,17 @@ $("btnInfo").onclick = () => openForm("Tiêu đề và ngày", [
   {key:"ngay",label:"Ngày",type:"date",value:data.ngay}
 ], v => { Object.assign(data,v); save(); });
 $("btnReset").onclick = () => ask("Xoá dữ liệu hiện tại và về bản mẫu?", () => { data = normalize(SAMPLE); save(); });
+$("btnDelete").onclick = () => ask("Xoá lịch trình đã lưu trên tài khoản? Dữ liệu trên máy này vẫn giữ nguyên.", async () => {
+  clearTimeout(syncTimer);
+  try{
+    await api("DELETE");
+    setSync("✓ Đã xoá lịch trình trên tài khoản.");
+  }catch(e){
+    setSync(e.status === 401
+      ? "Chưa đăng nhập — không có lịch trình nào để xoá trên tài khoản."
+      : "Không xoá được trên máy chủ ("+e.message+") — bản trên máy này vẫn còn.");
+  }
+});
 $("addStop").onclick = () => editStop(null);
 $("addExtra").onclick = () => editPlace(null, data.duPhongChung);
 render();

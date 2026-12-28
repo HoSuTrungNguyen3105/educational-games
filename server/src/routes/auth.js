@@ -171,13 +171,11 @@ router.post("/login", async (req, res, next) => {
 });
 
 /**
- * Lõi refresh DÙNG CHUNG cho POST /api/auth/refresh và POST /api/v1/user/refresh
- * (routes/v1User.js): kiểm tra origin → đọc refresh token (header
- * `x-refresh-token` → body `refreshToken` → cookie HttpOnly, xem
+ * Lõi refresh cho POST /api/auth/refresh: kiểm tra origin → đọc refresh token
+ * (header `x-refresh-token` → body `refreshToken` → cookie HttpOnly, xem
  * readRefreshToken) → xoay vòng qua refreshTokenService → set cookie mới +
  * trả token mới trong body để client không phụ thuộc cookie (iOS) cập nhật
- * bản lưu của mình. Hai endpoint chỉ khác nhau ở shape của response THÀNH
- * CÔNG; logic và response LỖI là một.
+ * bản lưu của mình.
  *
  * @returns {Promise<{token: string, refreshToken: string}|null>} access token
  *   + refresh token MỚI khi thành công; `null` khi thất bại — lúc đó response

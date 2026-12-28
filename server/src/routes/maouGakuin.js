@@ -63,7 +63,7 @@ function servePage(fileName) {
   };
 }
 
-router.get(["/", "/home_mgk.html"], authenticate, requireMaouGakuinPermission, servePage("home_mgk.html"));
+router.get("/home_mgk.html", authenticate, requireMaouGakuinPermission, servePage("home_mgk.html"));
 router.get("/:file", authenticate, requireMaouGakuinPermission, (req, res, next) => {
   const fileName = FILES[req.params.file];
   if (!fileName) return sendError(res, "Không tìm thấy trang Maou Gakuin", 404);

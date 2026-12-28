@@ -295,6 +295,15 @@ export async function deleteAiConversation(id) {
   return aiFetch(`/api/ai/conversations/${encodeURIComponent(id)}`, { method: "DELETE", timeoutMs: 30_000 });
 }
 
+/** Xoá nhiều hội thoại của chính mình trong một request. */
+export async function bulkDeleteAiConversations(ids) {
+  return aiFetch("/api/ai/conversations/bulk", {
+    method: "DELETE",
+    body: { ids },
+    timeoutMs: 30_000,
+  });
+}
+
 /**
  * Kiểm thử Gia sư AI ở trang AI Studio (Tab "Kiểm thử RAG") — CHỈ giáo
  * viên/admin. Gửi kèm `config` là BẢN NHÁP của Tab Cấu hình (chưa lưu ở
@@ -439,6 +448,15 @@ export async function updateCorrection(id, p = {}) {
 export async function deleteCorrection(id) {
   const json = await aiFetch(`/api/ai/corrections/${encodeURIComponent(id)}`, { method: "DELETE" });
   if (!json || !json.id) {
+    throw new AiServiceError("Không xoá được đính chính kiến thức.", { kind: "badResponse" });
+  }
+  return json;
+}
+
+/** Xoá nhiều bản ghi đính chính trong một request. */
+export async function bulkDeleteCorrections(ids) {
+  const json = await aiFetch("/api/ai/corrections/bulk", { method: "DELETE", body: { ids } });
+  if (!json || typeof json.deletedCount !== "number") {
     throw new AiServiceError("Không xoá được đính chính kiến thức.", { kind: "badResponse" });
   }
   return json;

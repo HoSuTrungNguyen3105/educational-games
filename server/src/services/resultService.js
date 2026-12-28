@@ -11,22 +11,40 @@ export async function listByGame(gameId) {
     .toArray();
 }
 
+const RESULT_INPUT_FIELDS = [
+  "gameId",
+  "playerId",
+  "playerName",
+  "gameType",
+  "score",
+  "correctAnswers",
+  "totalQuestions",
+  "accuracy",
+  "completionTime",
+];
+
 export async function submit(result) {
-  const entry = { id: uid("result"), ...result };
-  const { _id, ...rest } = entry;
-  const doc = { ...rest, createdAt: rest.createdAt || new Date().toISOString() };
+  const input = result && typeof result === "object" && !Array.isArray(result) ? result : {};
+  const safe = {};
+  for (const field of RESULT_INPUT_FIELDS) {
+    if (input[field] !== undefined) safe[field] = input[field];
+  }
+  // id/createdAt luôn do server sinh, không cho caller ghi đè.
+  const doc = { id: uid("result"), ...safe, createdAt: new Date().toISOString() };
   await getCollection(COLLECTION).insertOne(doc);
 
   // cập nhật player count nếu chưa có id người chơi này trong game
-  const existing = await getCollection(COLLECTION).countDocuments({
-    gameId: doc.gameId,
-    playerId: doc.playerId,
-  });
-  if (existing === 1) {
-    await getCollection("games").updateOne(
-      { id: doc.gameId },
-      { $inc: { playersCount: 1 } }
-    );
+  if (doc.gameId && doc.playerId) {
+    const existing = await getCollection(COLLECTION).countDocuments({
+      gameId: doc.gameId,
+      playerId: doc.playerId,
+    });
+    if (existing === 1) {
+      await getCollection("games").updateOne(
+        { id: doc.gameId },
+        { $inc: { playersCount: 1 } }
+      );
+    }
   }
   return doc;
 }

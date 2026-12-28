@@ -5,7 +5,6 @@ import * as reactionService from "../services/reactionService.js";
 import * as convService from "../services/conversationService.js";
 import * as notificationService from "../services/notificationService.js";
 import { sendSuccess, sendCreated, sendError, buildPagination } from "../utils/response.js";
-import { getCollection } from "../db.js";
 
 const router = Router();
 
@@ -49,6 +48,14 @@ async function ensureDmConversation(userId1, userId2) {
   await convService.addMember(conv.id, userId1);
   await convService.addMember(conv.id, userId2);
   return conv;
+}
+
+// Phòng chat game (id thường): mọi tài khoản đã đăng nhập đều đọc/gửi được.
+// Hội thoại DM (dm:userA:userB): chỉ hai người tham gia mới được truy cập.
+function canAccessConversation(req, conversationId) {
+  if (typeof conversationId !== "string" || !conversationId.startsWith("dm:")) return true;
+  const parts = conversationId.split(":");
+  return parts.length === 3 && (parts[1] === req.user?.sub || parts[2] === req.user?.sub);
 }
 
 router.get("/dm/:targetUserId/messages", authenticate, async (req, res, next) => {
@@ -122,9 +129,10 @@ router.post("/dm/:targetUserId/messages/:messageId/reaction", authenticate, asyn
   }
 });
 
-router.get("/:conversationId/messages", async (req, res, next) => {
+router.get("/:conversationId/messages", authenticate, async (req, res, next) => {
   try {
     const { conversationId } = req.params;
+    if (!canAccessConversation(req, conversationId)) return sendError(res, "Forbidden", 403);
     const { limit, before } = req.query;
     const result = await chatService.listMessages(conversationId, { before, limit: Number(limit) });
     sendSuccess(res, result.items || [], "success", buildPagination({ total: result.total || 0 }));
@@ -133,12 +141,18 @@ router.get("/:conversationId/messages", async (req, res, next) => {
   }
 });
 
-router.post("/:conversationId/messages", async (req, res, next) => {
+router.post("/:conversationId/messages", authenticate, async (req, res, next) => {
   try {
     const { conversationId } = req.params;
-    const { content, clientMessageId, playerName, senderId, type, enc } = req.body;
-    if (!senderId) return sendError(res, "Thiếu senderId", 400);
-    const msg = await chatService.sendMessage({ conversationId, senderId, playerName, content, clientMessageId, type, enc });
+    if (!canAccessConversation(req, conversationId)) return sendError(res, "Forbidden", 403);
+    const { content, clientMessageId, type, enc } = req.body || {};
+    const senderId = req.user.sub;
+    if (!senderId) return sendError(res, "Unauthorized", 401);
+    const userName = req.user.name || "Ẩn danh";
+    const userUsername = req.user.username || "";
+    const msg = await chatService.sendMessage({
+      conversationId, senderId, playerName: userName, content, clientMessageId, type, enc,
+    });
     emitDmMessage(conversationId, msg);
 
     // Create notification for DM conversations
@@ -146,16 +160,14 @@ router.post("/:conversationId/messages", async (req, res, next) => {
       const parts = conversationId.split(":");
       if (parts.length === 3) {
         const recipientId = parts[1] === senderId ? parts[2] : parts[1];
-        if (recipientId !== senderId) {
-          const senderDoc = await getCollection("users").findOne({ id: senderId }).catch(() => null);
-          const senderName = senderDoc?.name || playerName || "Ẩn danh";
+        if (recipientId && recipientId !== senderId) {
           notificationService.createNotification({
             fromUserId: senderId,
-            fromUsername: senderDoc?.username || "",
-            fromName: senderName,
+            fromUsername: userUsername,
+            fromName: userName,
             toUserId: recipientId,
             type: "chat_message",
-            title: `💬 ${senderName}`,
+            title: `💬 ${userName}`,
             message: msg.enc ? "🔒 Tin nhắn đã được mã hóa" : (content || "").substring(0, 100),
             gameId: conversationId,
             data: { conversationId },
@@ -170,24 +182,24 @@ router.post("/:conversationId/messages", async (req, res, next) => {
   }
 });
 
-router.post("/:conversationId/read", async (req, res, next) => {
+router.post("/:conversationId/read", authenticate, async (req, res, next) => {
   try {
     const { conversationId } = req.params;
-    const { playerId, messageId } = req.body;
-    if (!playerId || !messageId) return sendError(res, "Thiếu playerId hoặc messageId", 400);
-    await chatService.markRead(conversationId, playerId, messageId);
+    if (!canAccessConversation(req, conversationId)) return sendError(res, "Forbidden", 403);
+    const { messageId } = req.body || {};
+    if (!messageId) return sendError(res, "Thiếu messageId", 400);
+    await chatService.markRead(conversationId, req.user.sub, messageId);
     sendSuccess(res, { ok: true });
   } catch (e) {
     next(e);
   }
 });
 
-router.get("/:conversationId/unread", async (req, res, next) => {
+router.get("/:conversationId/unread", authenticate, async (req, res, next) => {
   try {
     const { conversationId } = req.params;
-    const { playerId } = req.query;
-    if (!playerId) return sendSuccess(res, { unread: 0 });
-    const unread = await chatService.getUnreadCount(conversationId, playerId);
+    if (!canAccessConversation(req, conversationId)) return sendError(res, "Forbidden", 403);
+    const unread = await chatService.getUnreadCount(conversationId, req.user.sub);
     sendSuccess(res, { unread });
   } catch (e) {
     next(e);

@@ -14,6 +14,11 @@ export const friendApi = {
     return apiFetch("/friends") || { friends: [], incoming: [], outgoing: [], heldOutgoing: [] };
   },
 
+  /** Trạng thái quan hệ với một người: none | friends | pending_in | pending_out | pending_parent. */
+  async relation(userId) {
+    return apiFetch(`/friends/relation/${encodeURIComponent(userId)}`) || { status: "none" };
+  },
+
   /** Gửi lời mời; nếu phía kia đã mời mình trước → server tự chấp nhận (status ACCEPTED). */
   async sendRequest(userId) {
     return apiFetch("/friends/requests", { method: "POST", body: { userId } });

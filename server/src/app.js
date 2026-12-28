@@ -21,7 +21,6 @@ import resultsRouter from "./routes/results.js";
 import gameAttemptsRouter from "./routes/gameAttempts.js";
 import setupRouter from "./routes/setup.js";
 import authRouter from "./routes/auth.js";
-import v1UserRouter from "./routes/v1User.js";
 import usersRouter from "./routes/users.js";
 import usersSearchRouter from "./routes/usersSearch.js";
 import usersDirectoryRouter from "./routes/usersDirectory.js";
@@ -75,13 +74,10 @@ import * as scheduledBroadcastService from "./services/broadcastService.js";
 import * as eventService from "./services/eventService.js";
 import * as parentNotifyService from "./services/notificationService.js";
 import * as weeklyReportDigestService from "./services/weeklyReportDigestService.js";
-import * as petService from "./services/petService.js";
 import * as dataAdminService from "./services/dataAdminService.js";
 import * as monitoringService from "./services/monitoringService.js";
 import { config } from "./config.js";
 import { createBffApp, connectBffSessions, config as bffConfig } from "../bff/index.js";
-import { verifyToken } from "./services/authService.js";
-import { getRoleIdentity } from "./services/permissionService.js";
 import { isAllowedOrigin } from "./services/refreshTokenService.js";
 import { mountSsr } from "./ssr.js";
 
@@ -156,7 +152,6 @@ app.use("/api", (_req, res, next) => {
 app.use("/api", permissionFilter);
 
 app.use("/api/auth", authRouter);
-app.use("/api/v1", v1UserRouter);
 app.use("/api/users", usersRouter);
 app.use("/api/users", gameProgressRouter);
 // Router học sinh phải mounts TRƯỚC các adminRouter — adminRouter dùng
@@ -169,35 +164,8 @@ app.use("/api/users", examResultsRouter);
 // path khác của /api/users.
 app.use("/api/users", usersDirectoryRouter);
 app.use("/api/users", adminRouter);
-// GET /api/users/me — current user profile. Phải đặt TRƯỚC usersSearchRouter
-// vì router đó có GET "/:id" và sẽ nuốt "/me" thành userId → 404.
-app.get("/api/users/me", async (req, res) => {
-  try {
-    const authHeader = req.headers.authorization;
-    if (!authHeader?.startsWith("Bearer ")) {
-      return sendError(res, "Unauthorized", 401);
-    }
-    const token = authHeader.slice(7);
-    const payload = verifyToken(token);
-    const roleIdentity = await getRoleIdentity(payload.role).catch(() => null);
-    // `pet` = trạng thái thú cưng ĐẦY ĐỦ (đã gộp từ /api/pet cũ): hồ sơ chỉ
-    // cần một lần đọc là đủ cả pet, client khỏi gọi thêm endpoint riêng.
-    const pet = await petService.getFullState(payload.sub).catch(() => null);
-    sendSuccess(res, {
-      id: payload.sub,
-      username: payload.username,
-      name: payload.name,
-      role: payload.role,
-      roles: roleIdentity ? [roleIdentity] : [],
-      pet,
-    });
-  } catch {
-    sendError(res, "Token không hợp lệ hoặc đã hết hạn", 401);
-  }
-});
-
 // usersSearchRouter có GET "/:id" — phải mount SAU các route admin có path
-// tĩnh (/game-progress…) và route "/me" ở trên, nếu không sẽ bị nuốt → 404.
+// tĩnh (/game-progress…), nếu không sẽ bị nuốt → 404.
 app.use("/api/users", usersSearchRouter);
 
 app.use("/api/games", gamesRouter);

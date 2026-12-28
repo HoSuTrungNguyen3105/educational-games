@@ -7,6 +7,7 @@ export const branchingNovelApi = {
   get: (id) => apiFetch(`/branching-novels/${id}`, { _noCache: true }),
   save: (id, body) => apiFetch(`/branching-novels/${id}`, { method: "PUT", body }),
   remove: (id) => apiFetch(`/branching-novels/${id}`, { method: "DELETE" }),
+  bulkRemove: (ids) => apiFetch("/branching-novels/bulk", { method: "DELETE", body: { ids } }),
   generateChoices: (id, nodeId, body) =>
     apiFetch(`/branching-novels/${id}/nodes/${nodeId}/choices/generate`, { method: "POST", body, timeoutMs: 180000, _retries: 0 }),
   expandChoice: (id, choiceId, body) =>

@@ -16,7 +16,7 @@ const pub = ({ _id, userId, ...rest }) => rest;
  *                                       cùng user+câu hỏi+đáp án đúng
  *                                       thì tăng count, cập nhật lastAt)
  *  GET    /api/wrong-answers?subject=   câu sai của mình, mới nhất trước
- *  DELETE /api/wrong-answers/:id        xoá khỏi sổ
+ *  DELETE /api/wrong-answers/bulk       xoá hàng loạt khỏi sổ
  *  POST   /api/wrong-answers/:id/mastered  đánh dấu đã thuộc (xoá khỏi sổ)
  * Mọi thao tác chỉ đụng dữ liệu của chính người đăng nhập.
  */
@@ -105,12 +105,6 @@ router.delete("/bulk", async (req, res, next) => {
     const set = new Set(deleted);
     const failed = parsed.ids.filter((id) => !set.has(id)).map((id) => ({ id, error: "Không tìm thấy câu sai này trong sổ của bé" }));
     sendSuccess(res, bulkResultPayload({ deleted, failed }), "Đã xử lý xóa hàng loạt");
-  } catch (e) { next(e); }
-});
-
-router.delete("/:id", async (req, res, next) => {
-  try {
-    if (await removeOwn(req, res)) sendSuccess(res, { deleted: true });
   } catch (e) { next(e); }
 });
 

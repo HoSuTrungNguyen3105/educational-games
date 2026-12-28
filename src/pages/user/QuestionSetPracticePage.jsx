@@ -1,11 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Check, CircleCheck, CircleX, RotateCcw, Trophy } from "lucide-react";
 import { ErrorState, Loader, PrimaryButton } from "../../components/ui";
-import { questionBankService } from "../../services/api.js";
+import { questionBankService, wrongAnswersService } from "../../services/api.js";
 import { QuestionItem, AnswerArea } from "../../components/quiz/QuestionCard.jsx";
 import { subjKey, subjLabel } from "../../lib/questionBankMeta.js";
 import { navigate } from "../../lib/router.js";
 import StudentPageHeader from "../../components/student/StudentPageHeader.jsx";
+
+function optionText(question, value) {
+  const hit = (question?.options || []).find((o) => (o.id || o.key || o) === value);
+  const text = typeof hit === "string" || typeof hit === "number"
+    ? hit
+    : hit?.content || hit?.text || hit?.label || value;
+  return String(text ?? "").trim();
+}
 
 // Làm CẢ BỘ ĐỀ (tự luyện) — route /question-sets/:setId.
 // Câu hỏi lấy từ GET /question-banks/sets/:id (server đã strip correctAnswer
@@ -149,8 +157,22 @@ export default function QuestionSetPracticePage({ setId, userAuth }) {
     if (!current || answers[current.id] == null || answers[current.id] === "") return;
     setChecking(true); setCheckErr("");
     try {
-      const r = await questionBankService.checkSetAnswer(setId, current.id, answers[current.id]);
+      const answerValue = answers[current.id];
+      const r = await questionBankService.checkSetAnswer(setId, current.id, answerValue);
       setResults((prev) => ({ ...prev, [current.id]: r }));
+      if (r && r.isCorrect === false) {
+        const questionText = String(current.content || current.question || "").trim();
+        const correctText = optionText(current, r.correctAnswer);
+        if (questionText && correctText) {
+          wrongAnswersService.create({
+            question: questionText,
+            correctAnswer: correctText,
+            yourAnswer: optionText(current, answerValue),
+            subject: subjLabel(subjKey(detail)),
+            source: detail?.name ? `Bộ đề: ${detail.name}` : "Bộ đề",
+          }).catch(() => {});
+        }
+      }
     } catch (e) {
       setCheckErr(e?.message || "Không kiểm tra được đáp án, thử lại nhé");
     } finally { setChecking(false); }

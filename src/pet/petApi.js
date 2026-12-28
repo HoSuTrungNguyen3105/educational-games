@@ -579,6 +579,17 @@ export async function cuddlePet(zone) {
   }
 }
 
+/** Đặt lại thú cưng về trạng thái ban đầu của tài khoản. */
+export async function resetPet() {
+  try {
+    const remote = await call("/reset", { method: "POST" });
+    if (remote) setState(remote);
+    return { ok: true, pet: state };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+}
+
 /**
  * Mua `qty` phần `foodId` bằng xu server. Trả { ok, pet, coins?, error? } —
  * `coins` là số xu còn lại do server trả về (nếu có).
