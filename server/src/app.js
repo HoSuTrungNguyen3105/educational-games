@@ -57,6 +57,7 @@ import rolePermissionsRouter from "./routes/rolePermissions.js";
 import supportRouter from "./routes/support.js";
 import aiRouter from "./routes/ai.js";
 import automationRouter from "./routes/automation.js";
+import aiDraftsRouter from "./routes/aiDrafts.js";
 import novelsRouter from "./routes/novels.js";
 import branchingNovelsRouter from "./routes/branchingNovels.js";
 import parentsRouter from "./routes/parents.js";
@@ -72,8 +73,7 @@ import systemRouter, { publicRouter as publicConfigRouter } from "./routes/syste
 import * as reminderService from "./services/reminderService.js";
 import * as scheduledBroadcastService from "./services/broadcastService.js";
 import * as eventService from "./services/eventService.js";
-import * as parentNotifyService from "./services/notificationService.js";
-import * as weeklyReportDigestService from "./services/weeklyReportDigestService.js";
+import * as automationService from "./services/automationService.js";
 import * as dataAdminService from "./services/dataAdminService.js";
 import * as monitoringService from "./services/monitoringService.js";
 import { config } from "./config.js";
@@ -211,6 +211,7 @@ app.use("/api/leaderboard", leaderboardRouter);
 // API trung gian cho AI — Frontend chỉ gọi vào đây, Backend chính mới gọi AI Service :8081.
 app.use("/api/ai", aiRouter);
 app.use("/api/automation", automationRouter);
+app.use("/api/ai-drafts", aiDraftsRouter);
 app.use("/api/novels", novelsRouter);
 app.use("/api/branching-novels", branchingNovelsRouter);
 // Phụ huynh: đăng ký tài khoản parent, liên kết con bằng mã, báo cáo học tập.
@@ -333,38 +334,29 @@ setInterval(() => {
 }, 30000);
 console.log("[ScheduledBroadcastScheduler] Started — checking every 30s");
 
-// ── Background scheduler: nhắc phụ huynh bài tập của con sắp hết hạn ──
-// Quét mỗi 10 phút: bài ACTIVE tới hạn trong 24 giờ mà con chưa nộp →
-// thông báo cho phụ huynh đã liên kết (chống trùng bằng dedupeKey nên
-// quét lặp không spam). Chạy một lượt ngay sau khi khởi động 30 giây.
-setInterval(() => {
-  parentNotifyService.processParentDeadlineReminders().catch((e) => {
-    console.error("[ParentDeadlineScheduler] Error:", e.message);
-  });
-}, 10 * 60 * 1000);
-setTimeout(() => {
-  parentNotifyService.processParentDeadlineReminders().catch((e) => {
-    console.error("[ParentDeadlineScheduler] Error:", e.message);
-  });
-}, 30000);
-console.log("[ParentDeadlineScheduler] Started — checking every 10m");
-
-// ── Background scheduler: báo cáo tuần tự động cho phụ huynh ──
-// Quét mỗi giờ (+ một lượt 60 giây sau khởi động để gửi bù nếu server
-// tắt đúng sáng thứ Hai). Service tự chống trùng theo tuần (giờ VN),
-// chỉ gửi từ 07:00 thứ Hai, mỗi phụ huynh 1 lần/tuần.
-setInterval(() => {
-  weeklyReportDigestService.processWeeklyReportDigests().catch((e) => {
-    console.error("[WeeklyReportScheduler] Error:", e.message);
-  });
-}, 60 * 60 * 1000);
-setTimeout(() => {
-  weeklyReportDigestService.processWeeklyReportDigests().catch((e) => {
-    console.error("[WeeklyReportScheduler] Error:", e.message);
-  });
-}, 60000);
-console.log("[WeeklyReportScheduler] Started — checking every 1h");
-
+// ── Background scheduler: tự động hoá đợt 1 ─────────────────────────────
+// Quét mỗi 10 phút (+ một lượt 30 giây sau khởi động): nhắc sắp hạn cho
+// học sinh + phụ huynh active, báo quá hạn cho học sinh/phụ huynh/giáo
+// viên, báo cáo tuần khi tới mốc cấu hình (mặc định Chủ nhật 19:00 giờ
+// VN). automationService tự chống trùng bằng dedupeKey + cooldown ở
+// collection automation_deliveries nên quét lặp/restart không spam, và
+// ghi lịch sử từng lượt ở automation_runs. Đây là đường DUY NHẤT cho ba
+// việc trên — hai scheduler cũ (nhắc phụ huynh sắp hạn, báo cáo tuần mỗi
+// giờ) đã gộp vào đây để không gửi trùng.
+const runAutomationScan = () => {
+  automationService.runDueAutomations()
+    .then(({ results }) => {
+      for (const r of results) {
+        if (r.sent > 0 || r.errors > 0) {
+          console.log(`[AutomationScheduler] ${r.kind}: gửi ${r.sent}, bỏ qua ${r.skipped}, lỗi ${r.errors}`);
+        }
+      }
+    })
+    .catch((e) => console.error("[AutomationScheduler] Error:", e.message));
+};
+setInterval(runAutomationScan, 10 * 60 * 1000);
+setTimeout(runAutomationScan, 30000);
+console.log("[AutomationScheduler] Started — checking every 10m");
 
 // ── Background scheduler: sao lưu tự động + dọn thùng rác (mục 13) ──────
 // Quét mỗi giờ (+ một lượt 2 phút sau khởi động): tới kỳ AUTO_BACKUP_
