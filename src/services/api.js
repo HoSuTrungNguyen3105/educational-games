@@ -815,10 +815,11 @@ export const examResultService = {
   async mine() { return apiFetch("/api/users/me/exam-results") || []; },
 };
 
-/** Trang chủ: /api/home trả dữ liệu nhẹ theo user + versions các nhóm
- *  catalog nặng (games/templates/plantTypes). Nhóm nào version lệch bản
- *  localStorage mới gọi catalog(group) — xem lib/homeCatalogCache.js.
- *  Điểm danh/quà ngày gọi API riêng, chỉ học sinh. */
+/** Trang chủ: /api/home chỉ trả updatedAt/checkedAt + versions từng
+ *  nhóm, không notifications/chi tiết. Nhóm nào version lệch bản
+ *  localStorage mới gọi API GET riêng của nhóm đó — xem
+ *  lib/homeCatalogCache.js. catalog(group) chỉ cho games/templates/
+ *  plantTypes; điểm danh/quà ngày API riêng, chỉ học sinh. */
 export const homeService = {
   async get() { return apiFetch("/api/home"); },
   async catalog(group) { return apiFetch(`/api/home/catalog/${encodeURIComponent(group)}`); },
@@ -1092,6 +1093,10 @@ export const permissionService = {
     return apiFetch("/api/permissions/roles") || [];
   },
   async getRole(key) { return apiFetch(`/api/permissions/roles/${encodeURIComponent(key)}`); },
+  async createRole(data) { return apiFetch("/api/permissions/roles", { method: "POST", body: data }); },
+  async updateRole(key, data) { return apiFetch(`/api/permissions/roles/${encodeURIComponent(key)}`, { method: "PUT", body: data }); },
+  async deleteRole(key) { return apiFetch(`/api/permissions/roles/${encodeURIComponent(key)}`, { method: "DELETE" }); },
+  async bulkDeleteRoles(keys) { return apiFetch("/api/permissions/roles/bulk", { method: "DELETE", body: { ids: keys } }); },
   async rolesPaged(params = {}) {
     const qs = new URLSearchParams(params).toString();
     return apiFetch(`/api/roles${qs ? `?${qs}` : ""}`, { _withPagination: true });
@@ -1109,4 +1114,11 @@ export const permissionService = {
   async updatePermission(id, data) {
     return apiFetch(`/api/permissions/${encodeURIComponent(id)}`, { method: "PUT", body: data });
   },
+};
+
+export const wrongAnswersService = {
+  async list() { return apiFetch("/api/wrong-answers", { _noCache: true }); },
+  async create(payload) { return apiFetch("/api/wrong-answers", { method: "POST", body: payload }); },
+  async bulkRemove(ids) { return apiFetch("/api/wrong-answers/bulk", { method: "DELETE", body: { ids } }); },
+  async mastered(id) { return apiFetch(`/api/wrong-answers/${encodeURIComponent(id)}/mastered`, { method: "POST" }); },
 };

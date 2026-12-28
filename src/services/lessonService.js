@@ -56,6 +56,10 @@ export const lessonService = {
   async getStudentProgress(id) {
     return apiFetch(`/lessons/${encodeURIComponent(id)}/progress`);
   },
+  /** Bài "Học tiếp" trang chủ học sinh (API riêng, xem routes/lessons.js). */
+  async continueLesson() {
+    return apiFetch("/lessons/continue");
+  },
   /** Danh sách bài đã xuất bản (phía học sinh). */
   async listPublished(params = {}) {
     return apiFetch(`/lessons/published${qs(params)}`, { _withPagination: true });
