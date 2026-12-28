@@ -87,13 +87,10 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
   // không dùng pet.name mặc định "Cún của tôi" khi đã đổi loài.
   const petName = petDisplayName(pet);
 
-  // Điểm danh mỗi ngày: chỉ học sinh mới tải trạng thái + thấy thẻ (server
-  // cho mọi tài khoản đăng nhập, nhưng UI chốt cho học sinh). Lỗi tải thì
-  // hook giữ status=null và CheckinCard tự ẩn.
-  const checkinState = useCheckin(
-    userAuth?.user?.role === "student",
-    userAuth?.user ? homeSeed(homeData?.checkin ?? null) : undefined
-  );
+  // Điểm danh mỗi ngày: API riêng /users/me/check-in, CHỈ học sinh mới
+  // gọi (không còn seed từ /api/home — Nguyên chốt 28/12/2026). Lỗi tải
+  // thì hook giữ status=null và CheckinCard tự ẩn.
+  const checkinState = useCheckin(userAuth?.user?.role === "student");
   // Điểm danh xong server trả số xu MỚI → cập nhật luôn pill ví trên header.
   const handleCheckedIn = useCallback((result) => {
     if (typeof result?.coins === "number") updateCoins(result.coins);

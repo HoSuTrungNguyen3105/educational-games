@@ -23,10 +23,10 @@ router.use(authenticate);
 const ROLE_LABELS = { admin: "Quản trị", teacher: "Giáo viên", student: "Học sinh", parent: "Phụ huynh" };
 
 // ── Điểm danh mỗi ngày (check-in nhận xu + chuỗi ngày liên tiếp) ────────
-// Mọi tài khoản đã đăng nhập đều gọi được; giao diện chỉ hiện thẻ cho học
-// sinh. Logic ở checkinService — KHÁC hệ điểm danh đi học của lớp
+// Chỉ học sinh (Nguyên chốt 28/12/2026: check-in tách khỏi /api/home,
+// gọi API riêng khi là học sinh). Logic ở checkinService — KHÁC hệ điểm danh đi học của lớp
 // (routes/attendance.js). Khai báo ở đầu để "/me/..." không lẫn với "/:id".
-router.get("/me/check-in", async (req, res) => {
+router.get("/me/check-in", requireRoles("student"), async (req, res) => {
   try {
     sendSuccess(res, await getCheckinStatus(req.user.sub));
   } catch (e) {
@@ -34,7 +34,7 @@ router.get("/me/check-in", async (req, res) => {
   }
 });
 
-router.post("/me/check-in", async (req, res) => {
+router.post("/me/check-in", requireRoles("student"), async (req, res) => {
   try {
     const result = await performCheckin(req.user.sub);
     sendSuccess(res, result, result.alreadyCheckedIn ? "Hôm nay đã điểm danh rồi" : "Điểm danh thành công");

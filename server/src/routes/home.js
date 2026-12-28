@@ -1,76 +1,104 @@
 import { Router } from "express";
 import { optionalAuth } from "../middleware/auth.js";
-import { sendSuccess } from "../utils/response.js";
+import { sendSuccess, sendError } from "../utils/response.js";
 import * as setupService from "../services/setupService.js";
 import * as notificationService from "../services/notificationService.js";
 import * as petService from "../services/petService.js";
 import * as gameProgressService from "../services/gameProgressService.js";
 import * as convService from "../services/conversationService.js";
-import { getWallet, claimDailyStarGift } from "../services/authService.js";
+import { getWallet } from "../services/authService.js";
 import { getUserTaskProgress } from "../services/taskEngineService.js";
 import { getActiveEventsForStudent } from "../services/eventService.js";
-import { getCheckinStatus } from "../services/checkinService.js";
 import { getDueReminders } from "../services/reminderService.js";
 import { getAllPlantTypes } from "../services/gardenService.js";
 import * as gameService from "../services/gameService.js";
 import { canAccessAgeRestrictedContent, isAgeRestrictedGameId } from "../lib/contentAgePolicy.js";
 import { getBlockedSubjects } from "../services/parentControlService.js";
 import { getContinueLessonForStudent } from "../services/lessonService.js";
+import { HOME_CATALOG_GROUPS, catalogVersionOf } from "../services/homeCatalogLogic.js";
 
 const router = Router();
 
 /**
- * GET /api/home — dữ liệu gộp cho trang chủ (Nguyên chốt 2026-12-11:
- * trang chủ chỉ gọi 2–3 API: games riêng + /home này + /auth/me ở tầng app).
+ * Nhóm catalog nặng của trang chủ (Nguyên yêu cầu 28/12/2026): /api/home
+ * KHÔNG trả thẳng games/templates/plantTypes nữa mà chỉ trả
+ * `versions.<group> = { version, updatedAt, count }`. Client so với bản
+ * đã lưu ở localStorage: khớp → dùng cache, không gọi thêm; lệch/thiếu/
+ * hỏng → gọi đúng `GET /api/home/catalog/<group>` của nhóm đó.
  *
- * Trước đây mở trang chủ là ~13 request rời: templates, thông báo, nhiệm
- * vụ ngày, ví, quà hằng ngày, tiến độ chơi, sự kiện mùa, loại cây (cho
- * khối sự kiện), pet, điểm danh, tin nhắn chưa đọc, nhắc việc tới hạn.
- * Nay tất cả nằm trong một response, mỗi mục một field; mục nào lỗi thì
- * field đó về null/rỗng (Promise.allSettled) chứ không sập cả trang chủ —
- * đúng hành vi "lỗi thì ẩn lặng lẽ" của từng hook cũ.
+ * `version` là hash nội dung đúng danh sách sẽ trả cho chính user này
+ * (games đã lọc môn bị chặn/khoá tuổi), nên admin sửa/xoá/đổi trạng thái
+ * bất kỳ mục nào cũng đổi version — không phụ thuộc việc mọi đường sửa
+ * có bump updatedAt hay không. `updatedAt` là mốc sửa mới nhất trong
+ * nhóm để client/debug nhìn thấy (vd "games cập nhật 28/12/2026").
+ */
+
+/** Nạp đúng một nhóm catalog theo switch/case — nhóm lạ trả null. */
+async function loadCatalogGroup(group, { userId, role }) {
+  switch (group) {
+    case "games": {
+      const listed = await gameService.list({ status: "published", rangeAll: true });
+      let items = listed.items || [];
+      if (!canAccessAgeRestrictedContent(role)) {
+        items = items.filter(
+          (g) => !isAgeRestrictedGameId(g?.id) && !isAgeRestrictedGameId(g?.code) && !isAgeRestrictedGameId(g?.slug)
+        );
+      }
+      if (role === "student" && userId) {
+        const blocked = await getBlockedSubjects(userId).catch(() => []);
+        if (blocked.length) items = items.filter((g) => !blocked.includes(g.subject));
+      }
+      return items;
+    }
+    case "templates":
+      return setupService.listTemplatesSlim();
+    case "plantTypes":
+      return getAllPlantTypes();
+    default:
+      return null;
+  }
+}
+
+
+/**
+ * GET /api/home/catalog/:group — dữ liệu đầy đủ của MỘT nhóm catalog,
+ * chỉ gọi khi version ở /api/home lệch bản localStorage của client.
+ * Trả kèm version/updatedAt để client lưu cache khớp đúng dữ liệu này.
+ */
+router.get("/catalog/:group", optionalAuth, async (req, res, next) => {
+  try {
+    const group = req.params.group;
+    if (!HOME_CATALOG_GROUPS.includes(group)) {
+      return sendError(res, "Nhóm dữ liệu trang chủ không hợp lệ", 404);
+    }
+    const items = await loadCatalogGroup(group, {
+      userId: req.user?.sub || null,
+      role: req.user?.role || null,
+    });
+    sendSuccess(res, { group, ...catalogVersionOf(items), items: items || [] });
+  } catch (e) {
+    next(e);
+  }
+});
+
+/**
+ * GET /api/home — dữ liệu nhẹ theo user cho trang chủ + version các nhóm
+ * catalog nặng (games/templates/plantTypes, xem trên). Mỗi mục lỗi thì
+ * field đó về null/rỗng (Promise.allSettled), không sập cả trang chủ.
  *
- * Khách chưa đăng nhập (optionalAuth): chỉ nhận phần công khai
- * (templates + plantTypes), các mục của user để null/rỗng — trang chủ
- * khách không cần gọi thêm API nào ngoài games + /home.
+ * Điểm danh (check-in) và quà hằng ngày KHÔNG còn nằm trong /home:
+ * client gọi API riêng và chỉ khi là học sinh —
+ * GET/POST /api/users/me/check-in, POST /api/auth/me/wallet/daily-gift.
  *
- * Lưu ý quà hằng ngày: trước đây client POST /auth/me/wallet/daily-gift
- * mỗi lần mở trang chủ; nay server nhận quà luôn trong lượt gọi này
- * (claimDailyStarGift idempotent theo ngày, admin không nhận) và trả kết
- * quả ở `dailyGift` để client hiện hộp quà như cũ. Ví đọc SAU khi nhận
- * quà nên số sao đã gồm quà hôm nay.
+ * Khách chưa đăng nhập (optionalAuth): chỉ nhận versions catalog công
+ * khai, các mục của user để null/rỗng.
  */
 router.get("/", optionalAuth, async (req, res, next) => {
   try {
     const userId = req.user?.sub || null;
     const role = req.user?.role || null;
 
-    // Quà hằng ngày nhận trước (tuần tự) để ví đọc sau đã đúng số sao.
-    let dailyGift = null;
-    if (userId && role !== "admin") {
-      dailyGift = await claimDailyStarGift(userId).catch(() => null);
-    }
-
     const sections = {
-      templates: async () => {
-        // Bản gọn cho trang chủ/danh mục/game (projection ở Mongo, không
-        // đếm gamesCount). Giữ htmlUrl/fileName vì StudentApp mở game từ
-        // chính danh sách này qua cache dùng chung.
-        return setupService.listTemplatesSlim();
-      },
-      plantTypes: () => getAllPlantTypes(),
-      // Game học tập đã xuất bản — gộp vào /home để trang chủ khỏi gọi
-      // riêng games?status=published (Nguyên yêu cầu 21/12). Học sinh bị
-      // phụ huynh chặn môn nào thì lọc như route /games.
-      games: async () => {
-        const listed = await gameService.list({ status: "published", rangeAll: true });
-        let items = listed.items || [];
-        if (role === "student" && userId) {
-          const blocked = await getBlockedSubjects(userId).catch(() => []);
-          if (blocked.length) items = items.filter((g) => !blocked.includes(g.subject));
-        }
-        return items;
-      },
       wallet: userId ? () => getWallet(userId) : null,
       notifications: userId ? () => notificationService.listByUser(userId, {}) : null,
       dailyTasks: userId
@@ -85,13 +113,8 @@ router.get("/", optionalAuth, async (req, res, next) => {
           }
         : null,
       recentProgress: userId ? () => recentProgress(userId, role) : null,
-      // Panel "Học tiếp" cột phải hero: chỉ học sinh mới có tiến độ bài
-      // học của chính mình; vai khác/khách nhận null, client hiện lối vào
-      // bài học/đăng nhập thay số liệu của người khác.
       continueLesson:
         userId && role === "student" ? () => getContinueLessonForStudent(userId) : null,
-      // Sự kiện mùa: route /events/active chỉ cho student/admin — giữ
-      // đúng phạm vi đó, vai khác nhận mảng rỗng.
       events:
         userId && (role === "student" || role === "admin")
           ? () => getActiveEventsForStudent(userId)
@@ -102,29 +125,40 @@ router.get("/", optionalAuth, async (req, res, next) => {
             return petService.serialize(pet, await petService.getLook(userId));
           }
         : null,
-      checkin: userId ? () => getCheckinStatus(userId) : null,
       chatUnread: userId
         ? async () => {
             const convs = await convService.listConversationsEnriched(userId);
             return (convs || []).reduce((sum, c) => sum + (c.unread || 0), 0);
           }
         : null,
-      dueReminders: userId ? () => getDueReminders(userId) : null,
+      dueReminders: userId ? () => getDueReminders() : null,
     };
 
     const keys = Object.keys(sections);
-    const settled = await Promise.allSettled(
-      keys.map((k) => (sections[k] ? sections[k]() : Promise.resolve(null)))
-    );
-    const data = { dailyGift };
+    const [settled, versionSettled] = await Promise.all([
+      Promise.allSettled(keys.map((k) => (sections[k] ? sections[k]() : Promise.resolve(null)))),
+      Promise.allSettled(
+        HOME_CATALOG_GROUPS.map((group) => loadCatalogGroup(group, { userId, role }))
+      ),
+    ]);
+    const data = {};
     keys.forEach((k, i) => {
       data[k] = settled[i].status === "fulfilled" ? settled[i].value : null;
     });
-    // Chuẩn hoá rỗng cho các mục danh sách để client khỏi tự phòng thủ.
-    for (const k of ["templates", "plantTypes", "games", "notifications", "recentProgress", "events", "dueReminders"]) {
+    for (const k of ["notifications", "recentProgress", "events", "dueReminders"]) {
       if (!Array.isArray(data[k])) data[k] = [];
     }
     if (typeof data.chatUnread !== "number") data.chatUnread = 0;
+
+    // Nhóm nào lỗi khi tính version → null: client giữ cache cũ (nếu có)
+    // và không gọi catalog nhóm đó trong lượt này.
+    data.versions = {};
+    HOME_CATALOG_GROUPS.forEach((group, i) => {
+      data.versions[group] =
+        versionSettled[i].status === "fulfilled"
+          ? catalogVersionOf(versionSettled[i].value)
+          : null;
+    });
 
     sendSuccess(res, data);
   } catch (e) {

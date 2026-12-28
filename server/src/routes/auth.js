@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { verifyCredentials, signToken, publicUser, registerUser, updateProfile, changePassword, getCoins, getWallet, adjustWallet, exchangeWallet, redeemAchievement, getXp, claimDailyStarGift, getTickets, addTickets, useTicket, levelFromXp } from "../services/authService.js";
 import { sanitizeAvatar, compactOutfit } from "../lib/outfitCatalog.js";
-import { authenticate, requireBff } from "../middleware/auth.js";
+import { authenticate, requireBff, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendCreated, sendError, clientIp } from "../utils/response.js";
 import { getByUser, XP_LEDGER_GAME_ID } from "../services/gameProgressService.js";
 import { getCollection } from "../db.js";
@@ -171,11 +171,13 @@ router.post("/login", async (req, res, next) => {
 });
 
 /**
- * Lõi refresh cho POST /api/auth/refresh: kiểm tra origin → đọc refresh token
- * (header `x-refresh-token` → body `refreshToken` → cookie HttpOnly, xem
+ * Lõi refresh DÙNG CHUNG cho POST /api/auth/refresh và POST /api/v1/user/refresh
+ * (routes/v1User.js): kiểm tra origin → đọc refresh token (header
+ * `x-refresh-token` → body `refreshToken` → cookie HttpOnly, xem
  * readRefreshToken) → xoay vòng qua refreshTokenService → set cookie mới +
  * trả token mới trong body để client không phụ thuộc cookie (iOS) cập nhật
- * bản lưu của mình.
+ * bản lưu của mình. Hai endpoint chỉ khác nhau ở shape của response THÀNH
+ * CÔNG; logic và response LỖI là một.
  *
  * @returns {Promise<{token: string, refreshToken: string}|null>} access token
  *   + refresh token MỚI khi thành công; `null` khi thất bại — lúc đó response
@@ -561,7 +563,8 @@ router.post("/me/wallet", authenticate, async (req, res, next) => {
 });
 
 // POST /api/auth/me/wallet/daily-gift — nhận quà sao, mỗi ngày 1 lần.
-router.post("/me/wallet/daily-gift", authenticate, async (req, res, next) => {
+// Chỉ học sinh (28/12/2026: tách khỏi /api/home, client gọi riêng).
+router.post("/me/wallet/daily-gift", authenticate, requireRoles("student"), async (req, res, next) => {
   try {
     sendSuccess(res, await claimDailyStarGift(req.user.sub));
   } catch (e) {
