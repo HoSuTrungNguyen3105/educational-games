@@ -5,6 +5,7 @@ import { useTemplates, seedTemplates, fetchTemplates } from "../lib/hooks.js";
 import { seedPet } from "../pet/petApi.js";
 import { subscribeWallet } from "../lib/coinWallet.js";
 import { requestNotificationPermission } from "../firebase/messaging.js";
+import { peekHomeCatalog, resolveHomeCatalog } from "../lib/homeCatalogCache.js";
 
 /** Nạp toàn bộ dữ liệu trang chủ (games, ví, quà ngày, nhiệm vụ, tiến độ). */
 export default function useHomeData(userAuth, { setNotifications, setBannerNotifications, loadNotifications }) {
@@ -37,7 +38,8 @@ export default function useHomeData(userAuth, { setNotifications, setBannerNotif
       setError(e.message);
     }
   };
-  // games lấy từ /api/home (gộp), chỉ gọi riêng khi API gộp lỗi/thiếu.
+  // games/templates/plantTypes: cache localStorage + version từ /api/home
+  // (lib/homeCatalogCache.js), chỉ gọi API nhóm nào version lệch.
 
   const loadTasks = async () => {
     if (!userAuth?.user) { setDailyTasks([]); return; }
@@ -47,14 +49,14 @@ export default function useHomeData(userAuth, { setNotifications, setBannerNotif
     } catch { setDailyTasks([]); }
   };
 
-  // ── Dữ liệu gộp trang chủ: MỘT lượt GET /api/home cho templates, thông
-  // báo, nhiệm vụ ngày, ví + quà ngày, tiến độ, sự kiện, pet, điểm danh,
-  // tin chưa đọc, nhắc việc (Nguyên chốt 2026-12-11: trang chủ chỉ còn
-  // games riêng + /home + /auth/me tầng app). API gộp lỗi (backend cũ
-  // chưa có route) → homeData=false, mọi mục quay về gọi lẻ như trước.
+  // ── Trang chủ (Nguyên chốt 28/12/2026): GET /api/home chỉ trả dữ liệu
+  // nhẹ theo user + versions games/templates/plantTypes. Nhóm nào version
+  // khớp localStorage thì dùng cache, lệch mới gọi /home/catalog/<group>.
+  // Điểm danh + quà ngày gọi API riêng, chỉ học sinh. /home lỗi →
+  // homeData=false, quay về gọi lẻ như trước (cache catalog vẫn hiện).
 
   const applyDailyGift = async (res) => {
-    if (typeof res?.stars === "number") setUserStars(res.stars);
+    if (typeof res?.stars === "number") setUserStars((prev) => Math.max(prev, res.stars));
     // claimed=true = đã nhận hôm nay (hoặc admin) → KHÔNG hiện hộp quà.
     // claimed=false kèm amount = vừa nhận xong → mở modal.
     if (res?.claimed === false && Number(res?.amount) > 0) {
@@ -85,80 +87,103 @@ export default function useHomeData(userAuth, { setNotifications, setBannerNotif
 
   useEffect(() => {
     let cancelled = false;
-    setHomeData(null);
-    if (!userAuth?.user) {
+    const user = userAuth?.user || null;
+
+    // Hiện ngay catalog đã cache (nếu có) trong lúc chờ /api/home đối
+    // chiếu version — mở lại trang chủ không trắng danh sách game.
+    const peeked = peekHomeCatalog(user);
+    if (peeked.games) setGames(peeked.games);
+    if (peeked.templates) seedTemplates(peeked.templates);
+
+    // Đối chiếu versions → dữ liệu catalog; backend cũ trả thẳng mảng
+    // games/templates/plantTypes thì dùng luôn (tương thích lúc deploy).
+    const applyCatalog = async (data) => {
+      if (Array.isArray(data?.games) || Array.isArray(data?.templates)) {
+        if (Array.isArray(data.games)) setGames(data.games);
+        if (Array.isArray(data.templates)) seedTemplates(data.templates);
+        return { games: data.games, templates: data.templates, plantTypes: data.plantTypes };
+      }
+      const catalog = await resolveHomeCatalog(data?.versions, user);
+      if (cancelled) return catalog;
+      setGames(catalog.games);
+      seedTemplates(catalog.templates);
+      return catalog;
+    };
+
+    if (!user) {
       setDailyTasks([]);
-      // Khách vẫn gọi /home một lượt để lấy templates công khai (seed
-      // cache dùng chung), không gọi lẻ /templates nữa.
+      setHomeData(null);
       homeService.get()
-        .then((data) => {
+        .then(async (data) => {
           if (cancelled) return;
-          seedTemplates(data?.templates);
-          if (Array.isArray(data?.games)) setGames(data.games); else loadGames();
-          setHomeData(data || {});
+          const catalog = await applyCatalog(data);
+          if (cancelled) return;
+          setHomeData({ ...(data || {}), ...catalog });
         })
         .catch(() => {
           if (cancelled) return;
           setHomeData(false);
-          loadGames();
-          fetchTemplates().catch(() => {});
+          if (!peeked.games) loadGames();
+          if (!peeked.templates) fetchTemplates().catch(() => {});
         });
       // Khách / vừa đăng xuất: xoá số ví của tài khoản trước khỏi state.
-      // Trước đây nhánh này bỏ trống nên header vẫn hiện Xu/Sao của người
-      // vừa đăng xuất (badge ở header chỉ xét userCoins > 0 chứ không xét
-      // đã đăng nhập hay chưa). walletLoaded=false vô hại với khách vì
-      // dấu "…" chỉ hiện khi có user; đăng nhập lại effect này tự nạp ví.
       setUserCoins(0);
       setUserStars(0);
       walletLoadedRef.current = false;
       setWalletLoaded(false);
       return () => { cancelled = true; };
     }
+
     walletLoadedRef.current = false;
     setWalletLoaded(false);
+    setHomeData(null);
+
+    // Quà hằng ngày: API riêng, CHỈ học sinh, song song với /api/home.
+    if (user.role === "student") {
+      walletService.claimDailyGift()
+        .then((res) => { if (!cancelled) applyDailyGift(res); })
+        .catch(() => {});
+    }
+
     homeService.get()
-      .then((data) => {
+      .then(async (data) => {
         if (cancelled) return;
-        seedTemplates(data?.templates);
-        if (Array.isArray(data?.games)) setGames(data.games); else loadGames();
         seedPet(data?.pet);
         setNotifications(Array.isArray(data?.notifications) ? data.notifications : []);
         notificationService.listBanner().then((b) => setBannerNotifications(Array.isArray(b) ? b : [])).catch(() => {});
         setDailyTasks(data?.dailyTasks?.tasks || []);
         if (data?.wallet && typeof data.wallet.coins === "number") {
           setUserCoins(data.wallet.coins);
-          setUserStars(typeof data.wallet.stars === "number" ? data.wallet.stars : 0);
+          // Quà ngày gọi song song có thể đã cộng sao trước: giữ số lớn hơn.
+          setUserStars((prev) => Math.max(prev, typeof data.wallet.stars === "number" ? data.wallet.stars : 0));
           markWalletLoaded();
         } else {
-          // /api/home thiếu ví (mục wallet lỗi) → giữ dấu chờ, gọi ví riêng,
-          // không hiện 0/0 như số thật.
           walletService.get().then((w) => {
             if (cancelled || typeof w?.coins !== "number") return;
             setUserCoins(w.coins);
-            setUserStars(typeof w.stars === "number" ? w.stars : 0);
+            setUserStars((prev) => Math.max(prev, typeof w.stars === "number" ? w.stars : 0));
             markWalletLoaded();
           }).catch(() => {});
         }
         setRecentProgress(Array.isArray(data?.recentProgress) ? data.recentProgress : null);
-        setHomeData(data || {});
-        // Quà hằng ngày server đã nhận luôn trong /api/home.
-        if (data?.dailyGift) applyDailyGift(data.dailyGift);
+        // Hiện phần nhẹ + catalog cache ngay, catalog mới về thì cập nhật.
+        setHomeData({ ...(data || {}), games: peeked.games || [], templates: peeked.templates || [], plantTypes: peeked.plantTypes || [] });
+        const catalog = await applyCatalog(data);
+        if (cancelled) return;
+        setHomeData({ ...(data || {}), ...catalog });
       })
       .catch(() => {
         if (cancelled) return;
-        // Dự phòng backend cũ: gọi lẻ từng mục như trước đây.
+        // Dự phòng: gọi lẻ từng mục như trước; catalog cache vẫn giữ.
         setHomeData(false);
-        loadGames();
-        fetchTemplates().catch(() => {});
+        if (!peeked.games) loadGames();
+        if (!peeked.templates) fetchTemplates().catch(() => {});
         loadNotifications();
         loadTasks();
-        walletService.get().then(w => { if (typeof w?.coins === "number") { setUserCoins(w.coins); setUserStars(typeof w.stars === "number" ? w.stars : 0); markWalletLoaded(); } }).catch(() => {});
+        walletService.get().then(w => { if (typeof w?.coins === "number") { setUserCoins(w.coins); setUserStars((prev) => Math.max(prev, typeof w.stars === "number" ? w.stars : 0)); markWalletLoaded(); } }).catch(() => {});
         gameProgressService.listGames()
           .then((list) => { if (!cancelled) setRecentProgress(Array.isArray(list) ? list : []); })
           .catch(() => { if (!cancelled) setRecentProgress(null); });
-        if (userAuth.user.role !== "admin") {
-          walletService.claimDailyGift().then((res) => { if (!cancelled) applyDailyGift(res); }).catch(() => {});
-        }
       });
 
     // Register FCM token if permission is already granted

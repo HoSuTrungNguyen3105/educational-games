@@ -103,7 +103,8 @@ export async function listTemplates() {
 
 /** Bản gọn cho trang chủ: projection ngay ở Mongo, không đếm gamesCount. */
 export async function listTemplatesSlim() {
-  const projection = { description: 0, createdAt: 0, updatedAt: 0 };
+  // Giữ updatedAt: /api/home dùng làm mốc version nhóm templates.
+  const projection = { description: 0, createdAt: 0 };
   const docs = await getCollection("templates").find({}, { projection }).sort({ name: 1 }).toArray();
   return annotateTemplateDuplicates(docs.map((d) => serialize(d)));
 }

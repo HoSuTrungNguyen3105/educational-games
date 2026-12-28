@@ -12,8 +12,8 @@ import { checkinService } from "../services/checkinService.js";
  *   toast và cập nhật ví; status được hợp nhất luôn từ kết quả đó.
  */
 export function useCheckin(enabled, seed) {
-  // seed !== undefined: trạng thái đã có từ API gộp /api/home (có thể null
-  // khi mục điểm danh lỗi) → không gọi /users/me/check-in riêng nữa.
+  // seed !== undefined: nơi gọi đã có sẵn trạng thái → không gọi API riêng.
+  // Trang chủ không truyền seed: học sinh gọi /users/me/check-in riêng.
   const [fetched, setFetched] = useState(null);
   const [checkingIn, setCheckingIn] = useState(false);
   const aliveRef = useRef(true);

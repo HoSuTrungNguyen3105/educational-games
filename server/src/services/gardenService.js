@@ -551,6 +551,11 @@ export async function getAllPlantTypes() {
   return rows.map((row) => ({ ...row, rewardWarnings: rewardWarningsForPlantType(row) }));
 }
 
+export async function getPlantType(id) {
+  const col = getCollection("plantTypes");
+  return col.findOne({ id });
+}
+
 function validatePlantTypeRewards(data = {}) {
   const out = { ...data };
   if (out.harvestCoin !== undefined) out.harvestCoin = validateRewardNumber(out.harvestCoin, { label: "Xu thu hoạch", max: REWARD_LIMITS.plantHarvestCoin });
@@ -564,7 +569,7 @@ export async function createPlantType(data) {
   const col = getCollection("plantTypes");
   const existing = await col.findOne({ id: data.id });
   if (existing) throw new Error("ID đã tồn tại");
-  const doc = validatePlantTypeRewards(data);
+  const doc = { ...validatePlantTypeRewards(data), updatedAt: new Date().toISOString() };
   await col.insertOne(doc);
   return { ...doc, rewardWarnings: rewardWarningsForPlantType(doc) };
 }
@@ -572,7 +577,7 @@ export async function createPlantType(data) {
 export async function updatePlantType(id, data) {
   const col = getCollection("plantTypes");
   const { _id, rewardWarnings: _ignoredWarnings, ...rawUpdate } = data || {};
-  const updateData = validatePlantTypeRewards(rawUpdate);
+  const updateData = { ...validatePlantTypeRewards(rawUpdate), updatedAt: new Date().toISOString() };
   const result = await col.findOneAndUpdate({ id }, { $set: updateData }, { returnDocument: "after" });
   if (!result) throw new Error("Không tìm thấy loại cây");
   return { ...result, rewardWarnings: rewardWarningsForPlantType(result) };
