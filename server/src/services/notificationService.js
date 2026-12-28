@@ -1,7 +1,7 @@
 import { getCollection } from "../db.js";
 import { sendPushToUser } from "./fcmService.js";
-import * as classService from "./classService.js";
 import { isOn } from "./systemConfigService.js";
+import { isActiveParentLink } from "./automationLogic.js";
 
 const COLLECTION = "notifications";
 import { uid } from "../utils/id.js";
@@ -196,74 +196,12 @@ export async function getUnreadCount(userId) {
   return getCollection(COLLECTION).countDocuments({ toUserId: userId, read: false });
 }
 
-// ── Deadline Reminder ──
-
-export async function checkDeadlineReminders() {
-  const now = new Date();
-  const oneDayLater = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-
-  // Find ACTIVE assignments with deadline within next 24 hours
-  const expiringAssignments = await getCollection("assignments").find({
-    status: "ACTIVE",
-    deadline: { $ne: null, $ne: "" },
-    $expr: {
-      $and: [
-        { $gte: [{ $toDate: "$deadline" }, now] },
-        { $lte: [{ $toDate: "$deadline" }, oneDayLater] },
-      ],
-    },
-  }).toArray();
-
-  for (const assignment of expiringAssignments) {
-    const deadlineDate = new Date(assignment.deadline);
-    const hoursLeft = Math.round((deadlineDate.getTime() - now.getTime()) / (1000 * 60 * 60));
-
-    // Get students in the class
-    let students = [];
-    try {
-      students = await classService.getClassStudents(assignment.classId);
-    } catch {
-      continue;
-    }
-
-    for (const student of students) {
-      // Check if reminder already sent for this assignment+student
-      const alreadyNotified = await getCollection(COLLECTION).findOne({
-        toUserId: student.id,
-        type: "DEADLINE_REMINDER",
-        "data.assignmentId": assignment.id,
-      });
-      if (alreadyNotified) continue;
-
-      // Check if student already submitted
-      const submitted = await getCollection("submissions").findOne({
-        assignmentId: assignment.id,
-        studentId: student.id,
-        status: "SUBMITTED",
-      });
-      if (submitted) continue;
-
-      const timeText = hoursLeft <= 1 ? "1 giờ" : `${hoursLeft} giờ`;
-
-      // Create notification + push
-      await createNotification({
-        toUserId: student.id,
-        type: "DEADLINE_REMINDER",
-        title: "⏰ Bài tập sắp hết hạn",
-        message: `Bài tập "${assignment.title}" sẽ hết hạn trong ${timeText}. Nhanh tay nộp bài nhé!`,
-        data: { assignmentId: assignment.id },
-        link: `#/assignment/${assignment.code}`,
-      });
-    }
-  }
-}
-
 // ── Gộp từ parentNotifyService.js (refactor giảm số file, giữ nguyên logic) ──
 // ── Thông báo chủ động cho phụ huynh (Nguyên giao 2026-12-11) ────────────
 // Ba sự kiện tự gửi tới phụ huynh ĐÃ LIÊN KẾT với học sinh:
 //   1. Cô giáo giao bài tập mới cho lớp của con (hook ở routes/assignments).
-//   2. Bài tập sắp hết hạn (trong 24 giờ) mà con chưa nộp — processor nền
-//      quét mỗi 10 phút (app.js), chống gửi trùng bằng dedupeKey.
+//   2. Bài tập sắp hết hạn / quá hạn mà con chưa nộp — automationService
+//      quét mỗi 10 phút (app.js), chống trùng bằng automation_deliveries.
 //   3. Con hoàn thành TOÀN BỘ nhiệm vụ ngày (hook ở taskEngineService).
 // Mọi thông báo đi qua createNotification dùng chung: lưu DB, đẩy realtime
 // socket + push FCM, tôn trọng công tắc cấu hình hệ thống.
@@ -272,7 +210,12 @@ const LINKS = "parentLinks";
 
 export async function getParentIdsOfStudent(studentId) {
   const links = await getCollection(LINKS).find({ studentId }).toArray();
-  return links.map((l) => l.parentId).filter(Boolean);
+  // Liên kết đang TẠM DỪNG (paused) không nhận thông báo chủ động nữa —
+  // trước đây hàm này lấy mọi liên kết nên phụ huynh bị tạm dừng vẫn bị
+  // nhắc bài/nhiệm vụ. Bản ghi cũ thiếu status vẫn coi là active.
+  return [...new Set(
+    links.filter((l) => isActiveParentLink(l)).map((l) => l.parentId).filter(Boolean),
+  )];
 }
 
 /**
@@ -328,44 +271,6 @@ export async function notifyParentsNewAssignment({ assignment, students, teacher
       link: "#/parent/assignments",
       dedupeKey: `parent-assignment:${assignment.id}:${student.id}`,
     });
-  }
-  return sent;
-}
-
-/**
- * 2) Sắp hết hạn chưa nộp: quét bài ACTIVE có deadline trong 24 giờ tới,
- * học sinh trong lớp chưa có bài nộp SUBMITTED → báo phụ huynh (1 lần/bài/con).
- */
-export async function processParentDeadlineReminders() {
-  const now = Date.now();
-  const horizon = new Date(now + 24 * 3600 * 1000).toISOString();
-  const assignments = await getCollection("assignments")
-    .find({ status: "ACTIVE", deadline: { $gt: new Date(now).toISOString(), $lte: horizon } })
-    .limit(200)
-    .toArray();
-  let sent = 0;
-  for (const a of assignments) {
-    const students = await getCollection("users")
-      .find({ role: "student", classId: a.classId })
-      .toArray();
-    const targets = a.targetStudentIds?.length
-      ? students.filter((s) => a.targetStudentIds.includes(s.id))
-      : students;
-    if (!targets.length) continue;
-    const subs = await getCollection("submissions")
-      .find({ assignmentId: a.id, status: "SUBMITTED", studentId: { $in: targets.map((s) => s.id) } })
-      .toArray();
-    const submittedIds = new Set(subs.map((s) => s.studentId));
-    for (const student of targets) {
-      if (submittedIds.has(student.id)) continue;
-      sent += await notifyParentsOfStudent(student.id, {
-        type: "PARENT_DEADLINE",
-        title: "⏰ Bài tập của con sắp hết hạn",
-        message: `${student.name || "Con"} chưa nộp bài "${a.title}", hạn nộp ${fmtDeadline(a.deadline)}. Bố/mẹ nhắc con làm bài nhé!`,
-        link: "#/parent/assignments",
-        dedupeKey: `parent-deadline:${a.id}:${student.id}`,
-      });
-    }
   }
   return sent;
 }

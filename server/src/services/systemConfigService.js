@@ -21,6 +21,9 @@ import { getRolePermissionsCached } from "./permissionService.js";
 // Ngưỡng giám sát hệ thống: mặc định + khoảng kẹp dùng chung với
 // monitoringService (monitoringLogic không import gì nên không vòng lặp).
 import { MONITORING_DEFAULTS, clampThresholdValue } from "./monitoringLogic.js";
+// Tự động hoá đợt 1: mặc định + ép kiểu lá automation.* dùng chung với
+// automationService (automationLogic không import gì nên không vòng lặp).
+import { AUTOMATION_DEFAULTS, clampAutomationValue } from "./automationLogic.js";
 
 const COLLECTION = "system_config";
 const DOC_KEY = "global";
@@ -169,6 +172,12 @@ export const DEFAULTS = {
     // Không hard-code địa chỉ nội bộ (Tailscale/máy nhà) trong source:
     // admin nhập ở trang Quản lý AI, giá trị lưu trong DB.
     n8nUrl: "",
+    // Tự động hoá đợt 1 (automationService): nhắc sắp hạn / báo quá hạn /
+    // báo cáo tuần (weeklyReportDay 0=Chủ nhật, weeklyReportHour giờ VN) /
+    // cửa sổ sắp hạn + cooldown chống spam / webhook n8n tuỳ chọn. Secret
+    // ký webhook KHÔNG lưu ở đây (env AUTOMATION_WEBHOOK_SECRET). Mặc định
+    // + khoảng kẹp ở automationLogic.js, ép kiểu ở coerce() bên dưới.
+    ...AUTOMATION_DEFAULTS,
   },
 
   appearance: {
@@ -292,6 +301,11 @@ function coerce(path, value) {
   if (path === "automation.n8nUrl") {
     const s = value == null ? "" : String(value).trim().replace(/\/+$/, "").slice(0, 300);
     return /^https?:\/\/[^\s]+$/.test(s) ? s : "";
+  }
+  // Lá tự động hoá đợt 1: boolean/số kẹp khoảng/URL webhook — một nguồn
+  // ép kiểu ở automationLogic (clampAutomationValue).
+  if (path.startsWith("automation.")) {
+    return clampAutomationValue(path.slice("automation.".length), value);
   }
   // Ngưỡng điểm thấp: null/rỗng/không phải số = CHƯA CẤU HÌNH (giữ null để
   // tầng tra cứu AI biết phải hỏi lại admin). Số hợp lệ bị kẹp trong 0–100.
@@ -520,16 +534,44 @@ export async function updateConfig(patch, actor = null) {
     (k) => k === "automation" || k.startsWith("automation."),
   );
   if (touchesAutomation && actor?.role !== "admin") {
-    const requested = patch?.automation?.n8nUrl ?? patch?.["automation.n8nUrl"];
-    if (requested !== undefined && String(requested || "").trim() !== String(current.automation?.n8nUrl || "").trim()) {
-      const err = new Error("Chỉ quản trị viên mới được thay đổi địa chỉ tự động hoá nội bộ");
-      err.status = 403;
-      throw err;
+    // Địa chỉ nội bộ (n8nUrl/webhookUrl) bị ẩn (rỗng) khi trả cho vai
+    // không phải admin — client gửi lại nguyên cấu hình thì hai trường
+    // này rỗng: đó là bản echo đã ẩn, bỏ qua chứ không coi là cố xoá.
+    // Chỉ khi gửi giá trị KHÁC RỖNG mà khác đang lưu mới là cố thay đổi.
+    for (const key of ["n8nUrl", "webhookUrl"]) {
+      const requested = patch?.automation?.[key] ?? patch?.[`automation.${key}`];
+      const req = String(requested || "").trim().replace(/\/+$/, "");
+      const cur = String(current.automation?.[key] || "").trim().replace(/\/+$/, "");
+      if (req && req !== cur) {
+        const err = new Error("Chỉ quản trị viên mới được thay đổi địa chỉ tự động hoá nội bộ");
+        err.status = 403;
+        throw err;
+      }
     }
-    // Gửi lại giá trị đã bị ẩn/rỗng từ client không phải admin: bỏ qua,
-    // không xoá địa chỉ đang lưu.
+    // Lá automation.* khác (công tắc/giờ/cooldown) mà gửi giá trị khác
+    // đang lưu cũng là cố thay đổi → 403 rõ ràng thay vì lặng lẽ bỏ qua
+    // khiến người gửi tưởng đã lưu. Gửi lại nguyên giá trị hiện hành
+    // (form cấu hình chung) thì không sao.
+    const requestedLeaves = { ...(patch.automation || {}) };
+    for (const k of Object.keys(patch)) {
+      if (k.startsWith("automation.")) requestedLeaves[k.slice("automation.".length)] = patch[k];
+    }
+    for (const [key, value] of Object.entries(requestedLeaves)) {
+      if (key === "n8nUrl" || key === "webhookUrl") continue;
+      const path = `automation.${key}`;
+      if (!LEAF_PATHS.includes(path)) continue;
+      if (clampAutomationValue(key, value) !== pick(current, path)) {
+        const err = new Error("Chỉ quản trị viên mới được thay đổi cấu hình tự động hoá");
+        err.status = 403;
+        throw err;
+      }
+    }
+    // Patch automation của vai khác bị bỏ qua toàn bộ nhánh (không
+    // xoá/ghi đè giá trị đang lưu).
     if (patch.automation) delete patch.automation;
-    delete patch["automation.n8nUrl"];
+    for (const k of Object.keys(patch)) {
+      if (k.startsWith("automation.")) delete patch[k];
+    }
   }
   const { next, changed, ignored } = mergeConfig(current, patch);
   if (!changed.length) return { config: next, changed, ignored, updated: false };
