@@ -8,6 +8,7 @@ import HomeCharacter from "./HomeCharacter.jsx";
 import PlayButton from "./PlayButton.jsx";
 import CheckinCard from "./CheckinCard.jsx";
 import HomeAcademyCategories from "./HomeAcademyCategories.jsx";
+import { formatDateVN, formatTimeVN, parseDateVN } from "../../lib/formatVi.js";
 
 /* Mascot Sao Vàng ở hero trang chủ: Nguyên chốt 2026-12-09 dùng lại
  * ảnh tĩnh cũ (mặt trời vàng), không dùng sprite/pixel nữa. */
@@ -142,7 +143,7 @@ export function UpcomingAssignmentsPanel({ user, data, loading, goTo, onUserLogi
   const completedIds = new Set((data?.completedIds || []).map(String));
   const now = Date.now();
   const deadlineMs = (a) => {
-    const ms = a?.deadline ? new Date(a.deadline).getTime() : NaN;
+    const ms = a?.deadline ? (parseDateVN(a.deadline)?.getTime() ?? NaN) : NaN;
     return Number.isFinite(ms) ? ms : null;
   };
   const active = assignments.filter((a) => a?.status === "ACTIVE");
@@ -163,9 +164,7 @@ export function UpcomingAssignmentsPanel({ user, data, loading, goTo, onUserLogi
   const dueSoon = next && !overdue && deadlineMs(next) != null
     && deadlineMs(next) - now <= 48 * 3600 * 1000;
   const dueText = next?.deadline
-    ? `Hạn ${new Date(next.deadline).toLocaleString("vi-VN", {
-        day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
-      })}`
+    ? `Hạn ${formatTimeVN(next.deadline)} ${formatDateVN(next.deadline).slice(0, 5)}`
     : "Không hạn nộp";
   const questionCount = next ? (next.questionIds?.length ?? next.questionCount ?? 0) : 0;
   const isStaff = user?.role === "teacher" || user?.role === "admin";

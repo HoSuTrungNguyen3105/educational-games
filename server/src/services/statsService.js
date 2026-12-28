@@ -277,9 +277,17 @@ export async function getStats({ days = DEFAULT_DAYS } = {}) {
   // tích AI. Sự kiện GAME_PLAYED không trộn vào đây nữa: nó chỉ là tín
   // hiệu hoạt động theo ngày, trộn max hai nguồn làm số không giải thích được.
   const playsByGame = new Map();
+  const gameInfoByKey = new Map();
   for (const r of verifiedResults) {
-    const g = resolveGame(r.gameId);
-    if (g) playsByGame.set(g.id, (playsByGame.get(g.id) || 0) + 1);
+    // Phiếu giao đề/bài kiểm tra không có gameId vẫn là ván đã chấm:
+    // gom vào một nhóm đọc được thay vì biến mất khỏi top/môn trong khi
+    // totals/topPlayers vẫn đếm (gốc mâu thuẫn dashboard).
+    const g = resolveGame(r.gameId) || {
+      id: "__assignment__", name: "Bài kiểm tra / giao đề", code: null,
+      status: null, subject: r.subject || null, orphan: true,
+    };
+    gameInfoByKey.set(g.id, g);
+    playsByGame.set(g.id, (playsByGame.get(g.id) || 0) + 1);
   }
 
   const subjectAgg = new Map();
@@ -297,8 +305,13 @@ export async function getStats({ days = DEFAULT_DAYS } = {}) {
   for (const r of verifiedResults) {
     // Result của bài kiểm tra theo template không có gameId → không gán môn nào.
     const g = resolveGame(r.gameId);
-    const s = subjectAgg.get((g && g.subject) || "___none___");
-    if (!s) { unmatchedResults += 1; continue; }
+    const subjectName = (g && g.subject) || r.subject || "Chưa phân môn";
+    let s = subjectAgg.get(subjectName);
+    if (!s) {
+      s = { name: subjectName, games: 0, published: 0, plays: 0, acc: [], score: [] };
+      subjectAgg.set(subjectName, s);
+    }
+    if (!g || g.orphan) { unmatchedResults += 1; s.plays += 1; }
     if (typeof r.accuracy === "number") s.acc.push(r.accuracy);
     if (typeof r.score === "number") s.score.push(r.score);
   }
@@ -325,7 +338,7 @@ export async function getStats({ days = DEFAULT_DAYS } = {}) {
 
   // ── top trò chơi được chơi nhiều ──
   const topGames = [...playsByGame.entries()]
-    .map(([key, count]) => ({ ...resolveGame(key), playedCount: count }))
+    .map(([key, count]) => ({ ...(gameInfoByKey.get(key) || resolveGame(key)), playedCount: count }))
     .filter((g) => g.playedCount > 0)
     .sort((a, b) => b.playedCount - a.playedCount);
 

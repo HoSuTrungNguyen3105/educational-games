@@ -11,7 +11,7 @@ import { matchesQuery } from '../../lib/searchText.js';
 import { templateLabel } from '../../components/exam/templateLabel.js';
 import { exportCsv } from '../../lib/exportCsv.js';
 import { rangeAll } from '../../lib/rangePagination.js';
-import { formatDateTimeVN } from '../../lib/formatVi.js';
+import { formatDateTimeVN, toDateTimeLocalVN } from '../../lib/formatVi.js';
 
 // Nhãn hạn nộp khớp dueState server tính (assignmentProgress): quá hạn /
 // sắp hết hạn 48h / còn hạn / không hạn / đã đóng.
@@ -161,7 +161,7 @@ export default function AssignmentList({ showToast }) {
   function openDuplicate(a) {
     setDupTarget(a);
     setDupClassIds([]);
-    setDupDeadline(a.deadline ? String(a.deadline).slice(0, 16) : '');
+    setDupDeadline(toDateTimeLocalVN(a.deadline));
   }
 
   async function doDuplicate() {

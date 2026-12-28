@@ -302,6 +302,9 @@ export function ChildReport({ report, onBack, showToast }) {
             @{s.username}{childClassLabel(s) ? ` · ${childClassLabel(s)}` : ""} · Cấp {s.level}
           </p>
         </div>
+        <Button onClick={() => navigate(`/portfolio/${s.id}`)} className={btnGhostSm}>
+          Portfolio của con
+        </Button>
         <Button onClick={openReset} className={btnGhostSm}>
           <KeyRound className="parent__key-round" /> Đặt lại mật khẩu cho con
         </Button>

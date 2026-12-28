@@ -91,7 +91,7 @@ export default function StudentEventsPage({ userAuth, eventId, onUserLogin }) {
   }, [userAuth, eventId]);
 
   const pageHeader = (
-    <StudentPageHeader title="Sự kiện theo mùa" subtitle="Sự kiện đang diễn ra và tiến độ của bé" />
+    <StudentPageHeader title="Sự kiện theo mùa" subtitle="Sự kiện đang diễn ra và tiến độ của bé" onBack={() => navigate(eventId ? "/events" : "/")} backLabel={eventId ? "Về danh sách sự kiện" : "Về trang chủ"} />
   );
 
   if (!userAuth) {

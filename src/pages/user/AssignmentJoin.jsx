@@ -4,11 +4,8 @@ import { navigate } from '../../lib/router.js';
 import { CircleAlert, LogIn, ClipboardList, CheckCircle2 } from 'lucide-react';
 import StudentPageHeader, { StudentPageLayout } from "../../components/student/StudentPageHeader.jsx";
 
-function formatDeadline(iso) {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-}
+import { formatDateTimeVN, parseDateVN } from "../../lib/formatVi.js";
+function formatDeadline(iso) { return formatDateTimeVN(iso, ''); }
 
 export default function AssignmentJoin({ userAuth }) {
   const [code, setCode] = useState('');
@@ -103,7 +100,7 @@ export default function AssignmentJoin({ userAuth }) {
               <div className="space-y-2">
                 {assigned.map((a) => {
                   const done = completedIds.has(a.id);
-                  const overdue = a.deadline && new Date(a.deadline) < new Date();
+                  const overdue = a.deadline && (parseDateVN(a.deadline)?.getTime() ?? Infinity) < Date.now();
                   const questionCount = a.questionIds?.length ?? a.questionCount ?? 0;
                   return (
                     <div key={a.id} className="note-card p-4 flex items-center gap-3">

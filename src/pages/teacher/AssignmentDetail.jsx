@@ -10,6 +10,7 @@ import { useCopy } from '../../hooks/useCopy.js';
 import { rangeAll } from '../../lib/rangePagination.js';
 import { DressUpAvatarSmall } from '../../components/avatar/DressUpAvatar.jsx';
 import { formatDateTimeVN } from '../../lib/formatVi.js';
+import QrCodeImage from '../../components/QrCodeImage.jsx';
 
 // Nút hành động: cao tối thiểu 40px để dễ bấm trên điện thoại.
 const ACTION_BTN = "assignment-detail__action-button";
@@ -75,9 +76,10 @@ export default function AssignmentDetail({ assignmentId }) {
     }
   }
 
+  const assignmentUrl = `${window.location.origin}${window.location.pathname}#/assignment/${assignment?.code || assignment?.id || ''}`;
+
   function copyLink() {
-    const url = `${window.location.origin}/educational-games/#/assignment/${assignment?.code || assignment?.id}`;
-    copy(url, 'link');
+    copy(assignmentUrl, 'link');
   }
 
   function handleClose() {
@@ -185,8 +187,9 @@ export default function AssignmentDetail({ assignmentId }) {
 
       {/* Chia sẻ bài giao */}
       <div className="assignment-detail__layout--4 admin-flex-row note-card">
+        <QrCodeImage value={assignmentUrl} size={132} alt="Mã QR mở bài giao" />
         <div className="assignment-detail__block--2 admin-min-width-zero">
-          <p className="assignment-detail__text--2 admin-muted-text">Mã bài giao</p>
+          <p className="assignment-detail__text--2 admin-muted-text">Mã bài giao — quét QR để mở bài</p>
           <p className="assignment-detail__text--3">{assignment.code}</p>
         </div>
         <div className="assignment-detail__grid--2">

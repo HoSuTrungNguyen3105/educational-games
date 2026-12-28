@@ -57,7 +57,7 @@ const { DEFAULTS, mergeConfig, CONFIG_LEAF_PATHS } = await import(
 for (const key of Object.keys(AUTOMATION_DEFAULTS)) {
   assert.ok(CONFIG_LEAF_PATHS.includes(`automation.${key}`), `thiếu lá automation.${key}`);
 }
-assert.equal(DEFAULTS.automation.n8nUrl, ""); // lá cũ giữ nguyên
+assert.ok(DEFAULTS.automation.n8nUrl.startsWith("https://")); // mặc định n8n Nguyên cung cấp, admin đổi được
 const merged = mergeConfig(DEFAULTS, {
   automation: {
     weeklyReportDay: 0, weeklyReportHour: 25, dueSoonHours: 0,

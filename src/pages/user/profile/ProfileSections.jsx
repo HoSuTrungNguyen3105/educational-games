@@ -18,6 +18,7 @@ import { AGE_CODES, gradeForAgeCode, ageCodeForGrade, gradeFromClassName } from 
 import { gradeLabel, ageForGrade, useKidSettings } from "../../../lib/kidSettings.js";
 import { getPushSupportStatus } from "../../../firebase/messaging.js";
 import { outfitName, describeOutfit } from "../../../lib/dressUpAvatar.js";
+import { formatDateVN, formatTimeVN, parseDateVN } from "../../../lib/formatVi.js";
 
 /** Huy hiệu cấp độ cạnh avatar (mầm / sao / vương miện theo Lv). */
 export function LevelBadge({ lv }) {
@@ -361,8 +362,8 @@ export function OutfitSection({ vm }) {
  * Khối nào lỗi API thì ẩn khối đó, không vỡ trang Hồ sơ. */
 function deadlineLabel(deadline) {
   if (!deadline) return { text: "Không có hạn nộp", tone: "text-ink/45" };
-  const ms = new Date(deadline).getTime() - Date.now();
-  const when = new Date(deadline).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  const ms = (parseDateVN(deadline)?.getTime() ?? NaN) - Date.now();
+  const when = `${formatTimeVN(deadline)} ${formatDateVN(deadline).slice(0, 5)}`;
   if (Number.isNaN(ms)) return { text: `Hạn nộp: ${when}`, tone: "text-ink/45" };
   if (ms < 0) return { text: `Quá hạn ${when}`, tone: "text-red-500 font-semibold" };
   const hours = Math.floor(ms / 3600000);
@@ -395,8 +396,8 @@ function ClassInfoBlocks({ userId, classId }) {
       const doneById = new Map((completed || []).map((c) => [c.assignment?.id, c]));
       const now = Date.now();
       const sorted = [...list].sort((a, b) => {
-        const da = a.deadline ? new Date(a.deadline).getTime() : Infinity;
-        const db = b.deadline ? new Date(b.deadline).getTime() : Infinity;
+        const da = a.deadline ? (parseDateVN(a.deadline)?.getTime() ?? Infinity) : Infinity;
+        const db = b.deadline ? (parseDateVN(b.deadline)?.getTime() ?? Infinity) : Infinity;
         const aPast = da < now, bPast = db < now;
         if (aPast !== bPast) return aPast ? 1 : -1; // sắp đến hạn trước, quá hạn xuống cuối
         return da - db;

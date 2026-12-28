@@ -75,19 +75,19 @@ export async function getN8nStatus() {
   const configured = n8nConfigured();
   if (!configured) {
     return {
-      url, configured: false, reachable: false, workflowCount: null,
+      configured: false, reachable: false, workflowCount: null,
       detail: "Chưa cấu hình N8N_API_KEY trên server (Render → Environment). Tạo API key trong n8n: Settings → n8n API, rồi đặt biến này và deploy lại backend.",
     };
   }
   try {
     await n8nFetch("/workflows?limit=1");
     return {
-      url, configured: true, reachable: true, workflowCount: null,
+      configured: true, reachable: true, workflowCount: null,
       detail: "Đã kết nối được n8n.",
     };
   } catch (e) {
     return {
-      url, configured: true, reachable: false, workflowCount: null,
+      configured: true, reachable: false, workflowCount: null,
       detail: e?.unreachable
         ? "Không kết nối được n8n — máy nhà đang tắt hoặc Funnel chưa chạy."
         : `n8n phản hồi lỗi: ${e?.message || e}`,
