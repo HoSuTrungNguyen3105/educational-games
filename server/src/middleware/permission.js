@@ -106,6 +106,10 @@ const RULES = [
 
   // ── Lớp học / bài tập ────────────────────────────────────────────────
   { m: "POST", re: /^\/classes\/join$/, perms: [PROFILE] },              // học sinh nhập mã lớp
+  // Mục 9: dùng/xem trước mã QR — học sinh (profile) + phụ huynh (liên kết con).
+  { re: /^\/class-access\/(redeem|peek)$/, perms: [PROFILE, "parent.children.view"] },
+  // Tạo/thu hồi mã + nhập Excel: giáo viên/admin theo quyền lớp học.
+  { re: /^\/class-access\/(codes|import)(\/|$)/, perms: ["classes.view", "classes.edit", PROFILE] },
   { re: /^\/classes/, m: "GET", perms: ["classes.view", PROFILE] },
   { re: /^\/classes/, feature: "classes" },
   { re: /^\/assignments\/resolve\//, perms: [] },                        // link phòng thi (ẩn danh)
@@ -120,6 +124,7 @@ const RULES = [
   { re: /^\/recruitment\//, perms: ["tuyen-dung"] },            // trang Tuyển dụng gửi email kèm CV — quyền tuyen-dung là quyền cơ bản mọi vai trò đều có; route còn bắt đăng nhập
   { m: "GET", re: /^\/remediation\//, perms: ["reports.view"] },         // gói can thiệp 1 chạm: xem trước câu cơ bản cùng chủ đề
   { m: "POST", re: /^\/remediation\//, perms: ["assignments.edit"] },    // gói can thiệp 1 chạm: tạo gói (route còn chặn requireRoles + phạm vi lớp)
+  { re: /^\/learning-path\//, perms: [PROFILE] },                        // lộ trình học của chính bé: bản đồ kỹ năng/xếp lớp/ôn câu sai đến hạn
   // Sự kiện theo mùa (Đợt 3): CRUD admin đòi quyền events.manage (chỉ
   // admin có — feature "events" trong src/config/roles.js); đường học
   // sinh đọc sự kiện chỉ cần quyền hồ sơ như các trang cá nhân khác.
@@ -195,6 +200,9 @@ const RULES = [
   // Phụ huynh: đăng ký là API công khai (giống /auth/register); mọi endpoint
   // còn lại chỉ cần đăng nhập — quyền xem ĐÚNG người con nào được route/service
   // kiểm tra theo bản ghi liên kết, không chỉ dựa vào middleware này.
+  // Portfolio của bé: mọi tài khoản đăng nhập tới được route, quyền xem
+  // ĐÚNG bé nào (chính mình/con đã liên kết/lớp mình dạy) service chốt tiếp.
+  { re: /^\/portfolio(\/|$)/, perms: [PROFILE, "parent.children.view"] },
   { re: /^\/parents\/register$/, perms: [] },
   { re: /^\/parents\/weekly-report\/run$/, perms: [] },
   { re: /^\/parents\/(children|link|weekly-report\/preference)(\/|$)/, perms: ["parent.children.view"] },

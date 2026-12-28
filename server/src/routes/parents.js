@@ -10,6 +10,11 @@ import {
   issueRefreshToken, setRefreshCookie,
 } from "../services/refreshTokenService.js";
 import { record as audit, AUDIT } from "../services/auditService.js";
+import {
+  assertCodeAttemptAllowed, recordCodeFailure, recordCodeSuccess,
+  peekAccessCode, redeemParentCode,
+} from "../services/classAccessService.js";
+import { isAccessCodeShape } from "../services/classAccessLogic.js";
 
 // ── Phụ huynh: /api/parents ───────────────────────────────────────────────
 // Liên kết bằng mã 6 số của học sinh (xem parentService). Mọi endpoint báo
@@ -116,7 +121,35 @@ router.post("/register", async (req, res) => {
     if (!username || !password || !name) {
       return sendError(res, "Vui lòng nhập đầy đủ thông tin", 400);
     }
-    const result = await parentService.registerParent({ username, email, password, name, linkCode });
+    // Mã QR có hạn (mục 9): kiểm trước khi tạo tài khoản (chống thử theo IP,
+    // mã sai không tạo tài khoản mồ côi), tạo xong mới tiêu lượt liên kết.
+    // Mã 6 số cũ đi đường registerParent như trước.
+    const accessCode = linkCode && isAccessCodeShape(linkCode) ? linkCode : null;
+    if (accessCode) {
+      assertCodeAttemptAllowed(req, null);
+      try {
+        const peek = await peekAccessCode(accessCode);
+        if (peek.kind !== "parent") throw Object.assign(new Error("Mã này không phải mã liên kết phụ huynh"), { status: 400 });
+      } catch (e) {
+        recordCodeFailure(req, null);
+        return fail(res, e);
+      }
+    }
+    const result = await parentService.registerParent({
+      username, email, password, name, linkCode: accessCode ? undefined : linkCode,
+    });
+    let linkWarning = null;
+    if (accessCode) {
+      try {
+        const linked = await redeemParentCode(result.user.id, accessCode);
+        result.linkedStudentId = linked.studentId;
+        recordCodeSuccess(req, null);
+      } catch (e) {
+        // Tài khoản đã tạo; mã vừa hết lượt giữa chừng thì báo rõ để phụ
+        // huynh xin mã mới và liên kết trong khu phụ huynh, không mất tài khoản.
+        linkWarning = e.message;
+      }
+    }
     // Kèm refreshToken trong body như /auth/login — client iOS giữ bản này
     // trong localStorage vì cookie bên thứ ba bị WebKit chặn.
     const refreshRaw = await issueRefreshToken(result.user, {
@@ -130,7 +163,7 @@ router.post("/register", async (req, res) => {
       target: result.user?.username || "",
       message: "Đăng ký tài khoản phụ huynh",
     }).catch(() => {});
-    sendCreated(res, { ...result, refreshToken: refreshRaw });
+    sendCreated(res, { ...result, refreshToken: refreshRaw, ...(linkWarning ? { linkWarning } : {}) });
   } catch (e) {
     if ((e.message || "").includes("tồn tại") || (e.message || "").includes("được sử dụng")) {
       return sendError(res, e.message, 409);
@@ -253,7 +286,18 @@ router.post("/link", authenticate, requireRoles("parent"), async (req, res) => {
   try {
     const { code } = req.body || {};
     if (!code) return sendError(res, "code là bắt buộc", 400);
-    sendSuccess(res, await parentService.linkByCode(req.user.sub, code));
+    // Chống thử mã cho cả mã 6 số cũ lẫn mã QR có hạn (mục 9).
+    assertCodeAttemptAllowed(req, req.user.sub);
+    try {
+      const result = isAccessCodeShape(code)
+        ? await redeemParentCode(req.user.sub, code)
+        : await parentService.linkByCode(req.user.sub, code);
+      recordCodeSuccess(req, req.user.sub);
+      sendSuccess(res, result);
+    } catch (e) {
+      if (e.status !== 409) recordCodeFailure(req, req.user.sub);
+      return fail(res, e);
+    }
   } catch (e) {
     return fail(res, e);
   }
