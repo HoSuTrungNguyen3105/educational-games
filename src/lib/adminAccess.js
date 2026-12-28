@@ -15,6 +15,7 @@ import { hasPermission } from "../config/roles.js";
  * trước khi catalog mới được seed). */
 const FALLBACK_PERMISSIONS = {
   "admin-classes": ["classes.view"],
+  "admin-class-access": ["classes.view"],
   "admin-class-tools": ["class_tools.view", "classes.view"],
   "admin-schedule": ["classes.view"],
   "admin-attendance": ["attendance.view"],

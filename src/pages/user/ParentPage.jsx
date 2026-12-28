@@ -6,6 +6,8 @@ import {
   Target, Ban, Lock, BookOpen, GraduationCap, Ticket, LogOut,
 } from "lucide-react";
 import { parentApi } from "../../services/parentApi.js";
+import { classAccessApi, joinCodeUrl, PENDING_JOIN_CODE_KEY } from "../../services/classAccessApi.js";
+import QrCodeImage from "../../components/QrCodeImage.jsx";
 import { thumbnailForGame } from "../../lib/gameThumbnail.js";
 import { EnterCodeModal } from "../../components/EnterCodeModal.jsx";
 import { Loader, EmptyState, ErrorState, ConfirmModal, Modal, Button, Input } from "../../components/ui";
@@ -77,8 +79,13 @@ function SectionTitle({ icon, children, sub }) {
 
 // ── Chưa đăng nhập: giới thiệu + đăng ký phụ huynh ────────────────────────
 function ParentRegister({ onLogin, showToast }) {
-  const [tab, setTab] = useState("login");
-  const [form, setForm] = useState({ name: "", phone: "", username: "", password: "", linkCode: "" });
+  // Quét mã QR phụ huynh rồi tới cổng này: mã chờ trong sessionStorage,
+  // mở sẵn tab Đăng ký + điền mã để bố/mẹ không phải gõ lại.
+  const pendingCode = (() => {
+    try { return sessionStorage.getItem(PENDING_JOIN_CODE_KEY) || ""; } catch { return ""; }
+  })();
+  const [tab, setTab] = useState(pendingCode ? "register" : "login");
+  const [form, setForm] = useState({ name: "", phone: "", username: "", password: "", linkCode: pendingCode });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -208,7 +215,7 @@ function ParentRegister({ onLogin, showToast }) {
               <Input variant="plain" eventChange value={form.phone} onChange={set("phone")} placeholder="Số điện thoại / Zalo (không bắt buộc)" type="tel" className={inputCls} autoComplete="tel" />
               <Input variant="plain" eventChange value={form.username} onChange={set("username")} placeholder={`Tên đăng nhập (${USERNAME_HINT})`} className={inputCls} required autoComplete="username" autoCapitalize="none" spellCheck={false} />
               <Input variant="plain" eventChange value={form.password} onChange={set("password")} placeholder="Mật khẩu (ít nhất 10 ký tự, gồm chữ và số)" type="password" className={inputCls} required autoComplete="new-password" />
-              <Input variant="plain" eventChange value={form.linkCode} onChange={set("linkCode")} placeholder="Mã liên kết của con (6 số, không bắt buộc)" inputMode="numeric" maxLength={6} className={inputCls} />
+              <Input variant="plain" eventChange value={form.linkCode} onChange={set("linkCode")} placeholder="Mã liên kết của con (mã QR hoặc 6 số, không bắt buộc)" maxLength={14} autoCapitalize="characters" className={inputCls} />
               {error && <p className="parent__badge--5 admin-border-danger admin-bg-surface admin-accent-surface">{error}</p>}
               <Button type="submit" disabled={busy} className={`${btnPrimary} parent__button--13`}>
                 {busy ? "Đang đăng ký..." : "Đăng ký tài khoản phụ huynh"}
@@ -751,16 +758,15 @@ export function ParentHome({ user, showToast, onLogout, embedded = false }) {
         <div className="parent__layout--26 admin-flex-row">
           <Input variant="plain" eventChange
             value={code}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-            placeholder="Mã 6 số con đưa"
-            inputMode="numeric"
+            onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 14))}
+            placeholder="Mã QR hoặc mã 6 số con đưa"
             className={`${inputCls} parent__field--4`}
           />
-          <Button type="submit" disabled={linkBusy || code.length !== 6} className={btnPrimary}>
+          <Button type="submit" disabled={linkBusy || code.replace(/-/g, "").length < 6} className={btnPrimary}>
             {linkBusy ? "Đang gắn..." : "Liên kết"}
           </Button>
         </div>
-        <p className="parent__text--51">Con đăng nhập bằng tài khoản học sinh, mở trang Phụ huynh này → mục "Mã liên kết của em" để tạo mã, hoặc nhờ giáo viên tạo hộ.</p>
+        <p className="parent__text--51">Quét mã QR con/giáo viên đưa là nhanh nhất. Không quét được thì nhập mã chữ trên QR, hoặc mã 6 số cũ của con.</p>
         {linkError && <p className="parent__badge--8 admin-border-danger admin-bg-surface admin-accent-surface">{linkError}</p>}
       </form>
 
@@ -887,6 +893,12 @@ export function ParentHome({ user, showToast, onLogout, embedded = false }) {
 // ── Góc học sinh: mã liên kết + phụ huynh đã gắn ─────────────────────────
 function StudentLink() {
   const [code, setCode] = useState(null);
+  // Mã QR có hạn (mục 9): tạo mới hiện QR ngay, danh sách mã cũ chỉ còn
+  // trạng thái để thu hồi; mã 6 số cũ phía dưới vẫn dùng được.
+  const [qrCreated, setQrCreated] = useState(null);
+  const [qrCodes, setQrCodes] = useState([]);
+  const [qrBusy, setQrBusy] = useState(false);
+  const [qrError, setQrError] = useState("");
   const [parents, setParents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -911,6 +923,46 @@ function StudentLink() {
   }, []);
 
   useEffect(() => { load(); }, [load]);
+
+  const loadQrCodes = useCallback(async () => {
+    try {
+      const list = await classAccessApi.listCodes();
+      setQrCodes(Array.isArray(list) ? list : []);
+    } catch { /* danh sách mã là phụ trợ, lỗi không chặn trang */ }
+  }, []);
+  useEffect(() => { loadQrCodes(); }, [loadQrCodes]);
+
+  async function createQrCode() {
+    setQrBusy(true);
+    setQrError("");
+    try {
+      const result = await classAccessApi.createCode({ kind: "parent", expiresInHours: 72, maxUses: 2 });
+      setQrCreated(result);
+      await loadQrCodes();
+    } catch (e) {
+      setQrError(e.message || "Tạo mã QR thất bại.");
+    } finally {
+      setQrBusy(false);
+    }
+  }
+
+  function revokeQrCode(id) {
+    askConfirm({
+      title: "Thu hồi mã QR",
+      message: "Mã QR này sẽ không dùng được nữa ngay lập tức. Phụ huynh đã liên kết rồi không bị ảnh hưởng.",
+      confirmLabel: "Thu hồi",
+      danger: true,
+      onConfirm: async () => {
+        try {
+          await classAccessApi.revokeCodes([id]);
+          if (qrCreated?.id === id) setQrCreated(null);
+          await loadQrCodes();
+        } catch (e) {
+          setQrError(e.message || "Thu hồi mã thất bại.");
+        }
+      },
+    });
+  }
 
   async function generate() {
     setBusy(true);
@@ -977,6 +1029,44 @@ function StudentLink() {
             <Button variant="primary" onClick={handleGenerateClick} disabled={busy}>
               {busy ? "Đang tạo..." : code ? "Tạo mã mới" : "Tạo mã liên kết"}
             </Button>
+          </div>
+
+          <div className={`${cardCls} parent__text--62`}>
+            <p className="parent__text--63 admin-flex-row">
+              <KeyRound className="parent__key-round--2" /> Mã QR cho bố/mẹ (có hạn 3 ngày, 2 lượt dùng)
+            </p>
+            {qrCreated ? (
+              <>
+                <QrCodeImage value={joinCodeUrl(qrCreated.code)} size={200} alt="Mã QR liên kết phụ huynh" />
+                <p className="parent__text--64">{qrCreated.code}</p>
+                <p className="parent__text--65">
+                  Bố/mẹ quét QR là tới trang liên kết. Hết hạn {fmtDate(qrCreated.expiresAt)}.
+                </p>
+              </>
+            ) : (
+              <p className="parent__text--65">
+                Tạo mã QR để bố/mẹ quét liên kết nhanh hơn gõ mã 6 số. Mã tự hết hạn sau 3 ngày.
+              </p>
+            )}
+            {qrError && <p className="parent__badge--8 admin-border-danger admin-bg-surface admin-accent-surface">{qrError}</p>}
+            <Button variant="primary" onClick={createQrCode} disabled={qrBusy}>
+              {qrBusy ? "Đang tạo..." : qrCreated ? "Tạo mã QR mới" : "Tạo mã QR"}
+            </Button>
+            {qrCodes.filter((c) => c.status === "active").length > 0 && (
+              <div className="parent__block--21">
+                {qrCodes.filter((c) => c.status === "active").map((c) => (
+                  <div key={c.id} className={`parent__layout--33 admin-flex-row ${cardCls}`}>
+                    <div className="parent__block--14 admin-flex-grow admin-min-width-zero">
+                      <p className="parent__text--38">Mã {c.codeHint}</p>
+                      <p className="parent__text--39">
+                        Đã dùng {c.usedCount}/{c.maxUses} lượt · hết hạn {fmtDate(c.expiresAt)}
+                      </p>
+                    </div>
+                    <Button onClick={() => revokeQrCode(c.id)} className={btnGhostSm}>Thu hồi</Button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <SectionTitle icon={<Users className="parent__section-title--6" />}>Phụ huynh đã liên kết · {parents.length}</SectionTitle>

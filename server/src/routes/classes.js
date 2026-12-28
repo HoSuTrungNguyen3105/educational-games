@@ -7,6 +7,10 @@ import { sendSuccess, sendCreated, sendError } from "../utils/response.js";
 import { respondWithRange } from "../utils/response.js";
 import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 import { matchesFolded } from "../utils/textFold.js";
+import {
+  assertCodeAttemptAllowed, recordCodeFailure, recordCodeSuccess, redeemClassCode,
+} from "../services/classAccessService.js";
+import { isAccessCodeShape } from "../services/classAccessLogic.js";
 
 const r = Router();
 
@@ -223,17 +227,37 @@ r.get("/:id/report", auth, requireTeacher, async (req, res) => {
   } catch (e) { sendError(res, e.message, 400); }
 });
 
-// Join class by code (student)
+// Join class by code (student): mã lớp cũ HOẶC mã QR có hạn (mục 9).
+// Cả hai đường đều qua chống thử mã — sai 8 lần/15 phút là khoá tạm,
+// thông báo lỗi gộp chung để không dò được mã nào tồn tại.
 r.post("/join", auth, async (req, res) => {
   try {
-    const { code } = req.body;
+    if (req.user.role !== "student") {
+      return sendError(res, "Chỉ tài khoản học sinh mới vào lớp bằng mã được", 403);
+    }
+    const { code } = req.body || {};
     if (!code) return sendError(res, "code là bắt buộc", 400);
-    const cls = await classService.getClassByCode(code);
-    if (!cls) return sendError(res, "Mã lớp không hợp lệ", 404);
-    if (cls.status !== "ACTIVE") return sendError(res, "Lớp đã đóng", 400);
-    await classService.setStudentClass(req.user.sub, cls.id);
-    sendSuccess(res, { classId: cls.id, className: cls.name, classCode: cls.code });
-  } catch (e) { sendError(res, e.message, 500); }
+    assertCodeAttemptAllowed(req, req.user.sub);
+    try {
+      if (isAccessCodeShape(code)) {
+        const result = await redeemClassCode(req.user.sub, code);
+        recordCodeSuccess(req, req.user.sub);
+        return sendSuccess(res, result);
+      }
+      const cls = await classService.getClassByCode(code);
+      if (!cls || cls.status !== "ACTIVE") {
+        throw Object.assign(new Error("Mã lớp không hợp lệ hoặc đã hết hạn"), { status: 404 });
+      }
+      await classService.setStudentClass(req.user.sub, cls.id);
+      recordCodeSuccess(req, req.user.sub);
+      return sendSuccess(res, { classId: cls.id, className: cls.name, classCode: cls.code });
+    } catch (e) {
+      recordCodeFailure(req, req.user.sub);
+      return sendError(res, "Mã lớp không hợp lệ hoặc đã hết hạn", e.status === 410 ? 410 : 404);
+    }
+  } catch (e) {
+    return sendError(res, e.message, e.status || 500, e.retryAfterSec ? { retryAfterSec: e.retryAfterSec } : null);
+  }
 });
 
 // Update class: admin mọi lớp; giáo viên chỉ lớp mình phụ trách. Riêng

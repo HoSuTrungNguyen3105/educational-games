@@ -39,6 +39,7 @@ import {
   resolveEffectiveTutorConfig, levelKeyForGrade, levelLabelForKey, levelKeyForLabel,
 } from "./aiTutorConfigService.js";
 import { recordChatLog } from "./aiChatLogService.js";
+import { classifyTutorTurn } from "./aiTutorGuardService.js";
 import { getEffectiveGroqModel } from "./aiModelConfig.js";
 import { config } from "../config.js";
 import { clientIp as clientIpOf } from "../utils/response.js";
@@ -280,6 +281,11 @@ async function directChat(body, req) {
       ? chatSystem(displayName, body.subject, body.topic, promptCtx)
       : studentSystemPrompt(displayName, body.subject, body.topic, promptCtx);
   const messages = chatMessages(history, message);
+  // Mục 4 — guard GỢI MỞ KHÔNG LỘ ĐÁP ÁN theo từng lượt hỏi của học sinh
+  // (aiTutorGuardService): chỉ thị được chèn CUỐI system prompt ở cả hai
+  // nhánh gọi model phía dưới, sau cả cấu hình Gia sư đã lưu, nên không
+  // cấu hình/yêu cầu nào ghi đè được. Giáo viên/admin không bị guard.
+  const tutorGuard = classifyTutorTurn(message, history, identityRole);
 
   // Cấu hình Gia sư ĐÃ LƯU (AI Studio Tab 1 → aiTutorConfigService): áp
   // cho học sinh/giáo viên (admin dùng prompt quản trị riêng, không áp).
@@ -323,8 +329,10 @@ async function directChat(body, req) {
       level: levelLabelForKey(tutorResolved.level),
       subject: chatSubject || tutorResolved.subject || null,
     }, context.materials);
+    if (tutorGuard.directive) system += tutorGuard.directive;
     answer = await llmCompleteWithOptions(system, messages, { temperature: tutorEntry.temperature, purpose: "tutor" });
   } else {
+    if (tutorGuard.directive) system += tutorGuard.directive;
     answer = await llmComplete(system, messages, "tutor");
   }
 
@@ -364,6 +372,10 @@ async function directChat(body, req) {
     answer: cleaned,
     conversationId,
     truncated,
+    // Mode gợi mở của lượt này (exam/solve/attempt/concept) + cấp gợi ý —
+    // UI hiện nhãn "AI gợi ý từng bước" đúng trạng thái Backend đã áp.
+    tutorMode: tutorGuard.mode || undefined,
+    hintLevel: tutorGuard.mode ? tutorGuard.hintLevel : undefined,
     // Nguồn bài học đã đưa vào ngữ cảnh (§5.5: hiển thị tham chiếu ở UI).
     // omitNulls bỏ field khi undefined — response cũ không đổi khi không có nguồn.
     sources: context.materials.length > 0

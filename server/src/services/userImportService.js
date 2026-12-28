@@ -10,28 +10,12 @@ import crypto from "node:crypto";
 import { getCollection } from "../db.js";
 import { createUser, findByUsername } from "./authService.js";
 import { httpError } from "../utils/response.js";
+import { usernameBase } from "./classAccessLogic.js";
+export { usernameBase };
 
 export const IMPORT_MAX_ROWS = 500;
 const ROLES = new Set(["student", "teacher", "parent", "admin"]);
 
-/** Họ tên → gốc tên đăng nhập: bỏ dấu, lấy tên + chữ cái đầu họ/đệm. */
-export function usernameBase(name) {
-  const parts = String(name || "")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/đ/g, "d")
-    .replace(/Đ/g, "D")
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter(Boolean);
-  if (!parts.length) return "user";
-  const last = parts[parts.length - 1];
-  const initials = parts.slice(0, -1).map((p) => p[0]).join("");
-  const base = `${last}${initials}`.slice(0, 24) || "user";
-  // Tên quá ngắn (vd họ tên "An") đệm số để đủ tối thiểu 3 ký tự của
-  // luật tên đăng nhập chuẩn, tránh dòng CSV tự sinh bị createUser chặn.
-  return base.length >= 3 ? base : `${base}123`.slice(0, 3);
-}
 
 async function uniqueUsername(base) {
   for (let attempt = 0; attempt < 50; attempt++) {

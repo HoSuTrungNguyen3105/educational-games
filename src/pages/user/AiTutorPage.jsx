@@ -24,11 +24,13 @@ import { aiErrorText } from "../../components/ai/aiErrorText.js";
 import { ConfirmModal } from "../../components/ui";
 import StudentPageHeader from "../../components/student/StudentPageHeader.jsx";
 
+// Gợi ý mở đầu theo đúng tinh thần GỢI MỞ: AI gợi ý từng bước để bé tự
+// làm, không làm hộ/lộ đáp án (guard ở Backend aiTutorGuardService).
 const SUGGESTIONS = [
+  "Gợi ý cho mình bước đầu tiên của bài toán này nhé",
   "Giải thích phép nhân qua một ví dụ thực tế",
   "Cách học từ vựng tiếng Anh nhớ lâu?",
-  "Vì sao bầu trời có màu xanh?",
-  "Tạo 5 câu luyện tập toán lớp của mình",
+  "Mình thử làm rồi, kiểm tra giúp mình đúng chưa?",
 ];
 
 function fmtDate(iso) {
@@ -142,6 +144,8 @@ export default function AiTutorPage({ userAuth, onUserLogin }) {
         role: "assistant",
         content: res.answer,
         sources: Array.isArray(res.sources) ? res.sources : [],
+        tutorMode: res.tutorMode || null,
+        hintLevel: res.hintLevel || null,
       }]);
       // Lượt vừa hỏi đã được backend ghi vào lịch sử → nạp lại sidebar.
       refreshList();
@@ -178,6 +182,36 @@ export default function AiTutorPage({ userAuth, onUserLogin }) {
               className="rounded-full bg-violet-600 px-5 py-2.5 font-semibold text-white shadow"
             >
               Đăng nhập
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Đúng quyền (mục 4): AI Gia Sư dành cho học sinh (giáo viên/admin kiểm
+  // thử); phụ huynh theo dõi con qua portfolio/báo cáo, không chat và
+  // không xem lịch sử AI của con — Backend cũng chặn 403 ở /api/ai/*.
+  if (user.role === "parent") {
+    return (
+      <div className="min-h-[100dvh] grid place-items-center bg-[#f6f3ec] px-4">
+        <div className="max-w-md text-center">
+          <span className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-violet-600 text-white">
+            <Bot className="h-8 w-8" aria-hidden="true" />
+          </span>
+          <h1 className="font-display text-2xl font-bold text-ink">AI Gia Sư dành cho bé</h1>
+          <p className="mt-2 text-sm text-[#8A7C63]">
+            Lịch sử hỏi AI là của riêng tài khoản của bé. Phụ huynh xem bài làm,
+            thành tích và nhận xét cho con ở Portfolio nhé.
+          </p>
+          <div className="mt-5 flex justify-center gap-2">
+            <button type="button" onClick={() => navigate("/parent")}
+              className="rounded-full bg-white px-5 py-2.5 font-semibold text-ink shadow">
+              Khu phụ huynh
+            </button>
+            <button type="button" onClick={() => navigate("/portfolio")}
+              className="rounded-full bg-violet-600 px-5 py-2.5 font-semibold text-white shadow">
+              Portfolio của con
             </button>
           </div>
         </div>
@@ -326,8 +360,9 @@ export default function AiTutorPage({ userAuth, onUserLogin }) {
                   Chào {user.name || "bạn nhỏ"}! Mình là AI Gia Sư
                 </h2>
                 <p className="mx-auto mt-2 max-w-md text-sm text-[#8A7C63]">
-                  Bé hỏi bất cứ điều gì về bài học nhé. Các cuộc trò chuyện trước
-                  nằm ở cột lịch sử bên trái.
+                  Bé hỏi bất cứ điều gì về bài học nhé. AI sẽ GỢI Ý TỪNG BƯỚC để
+                  bé tự tìm ra đáp án, không làm hộ bài đâu. Các cuộc trò chuyện
+                  trước nằm ở cột lịch sử bên trái.
                 </p>
                 <div className="mx-auto mt-6 grid max-w-xl gap-2 sm:grid-cols-2">
                   {SUGGESTIONS.map((q) => (
@@ -359,6 +394,11 @@ export default function AiTutorPage({ userAuth, onUserLogin }) {
                   }`}
                 >
                   {m.role === "assistant" ? <AiMarkdown>{m.content}</AiMarkdown> : m.content}
+                  {m.role === "assistant" && m.tutorMode === "solve" && (
+                    <p className="mt-2 border-t border-black/5 pt-2 text-xs font-semibold text-violet-600">
+                      Gợi ý cấp {m.hintLevel || 1} — bé thử làm bước tiếp theo rồi gửi lại nhé!
+                    </p>
+                  )}
                   {m.role === "assistant" && Array.isArray(m.sources) && m.sources.length > 0 && (
                     <p className="mt-2 border-t border-black/5 pt-2 text-xs text-[#8A7C63]">
                       Nguồn bài học: {m.sources.map((s) => (typeof s === "string" ? s : s.title)).filter(Boolean).join(" · ")}

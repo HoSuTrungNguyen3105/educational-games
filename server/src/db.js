@@ -1000,6 +1000,16 @@ async function _runHeavyInit(database) {
     ["teacher_classes", { teacherId: 1, classId: 1 }, { unique: true }],
     ["class_organizations", { id: 1 }, { unique: true }],
     ["class_organizations", { classId: 1 }, { unique: true }],
+    // Mục 9: mã QR có hạn — tra theo hash, liệt kê theo lớp/học sinh.
+    ["class_access_codes", { id: 1 }, { unique: true }],
+    ["class_access_codes", { codeHash: 1 }, { unique: true }],
+    ["class_access_codes", { classId: 1, createdAt: -1 }],
+    ["class_access_codes", { studentId: 1, createdAt: -1 }],
+    ["portfolio_entries", { studentId: 1, createdAt: -1 }],
+    ["portfolio_comments", { studentId: 1, createdAt: -1 }],
+    ["portfolio_state", { studentId: 1 }, { unique: true }],
+    ["learning_path_profiles", { studentId: 1 }, { unique: true }],
+    ["learning_path_attempts", { studentId: 1, createdAt: -1 }],
     // Assignment system indexes
     ["assignments", { id: 1 }, { unique: true }],
     ["assignments", { code: 1 }, { unique: true }],

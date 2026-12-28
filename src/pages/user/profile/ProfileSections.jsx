@@ -826,7 +826,7 @@ export function ClassSection({ vm }) {
         ) : (
           <form onSubmit={handleJoinClass} className="flex gap-2">
             <input value={joinCode} onChange={e => setJoinCode(e.target.value)}
-              placeholder="Nhập mã lớp..."
+              placeholder="Nhập mã lớp hoặc mã QR giáo viên đưa..."
               className="flex-1 min-w-0 px-3 py-2 rounded-lg bg-ink/5 border border-ink/10 text-sm font-body text-ink placeholder:text-ink/30 focus:outline-none focus:ring-2 focus:ring-gold/30" />
             <button type="submit" disabled={joining || !joinCode.trim()}
               className="px-4 py-2 bg-gold text-white rounded-lg text-sm font-semibold hover:bg-gold/80 transition disabled:opacity-50">

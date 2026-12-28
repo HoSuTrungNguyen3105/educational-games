@@ -3,7 +3,7 @@ import {
   House, MessageCircle, GraduationCap, Dices, Flame, CalendarRange, CalendarDays, Shirt, Scissors,
   Leaf, Image, Lock, PenLine, Sparkles, BrainCircuit, GitBranch, History, Cake, PawPrint, Sprout,
   Settings2, FileText, FilePenLine, LayoutTemplate, KeyRound, TriangleAlert,
-  CalendarCheck, NotebookPen, Activity, ShipWheel,
+  CalendarCheck, NotebookPen, Activity, ShipWheel, QrCode,
 } from 'lucide-react'
 import { IconAdd, IconBell, IconFile, IconSettings, IconUsers } from '../components/ui/index.js'
 
@@ -38,6 +38,7 @@ export const SECTIONS = [
     label: 'Lớp học',
     items: [
       m('classes', 'Quản lý lớp', GraduationCap),
+      m('class-access', 'Mã QR & nhập Excel', QrCode, null, 'class-access', 'qr ma vao lop phu huynh nhap excel danh sach'),
       m('schedule', 'Lịch học tuần', CalendarDays),
       m('attendance', 'Điểm danh lớp', CalendarCheck),
       m('assignments', 'Giao bài tập', IconFile),

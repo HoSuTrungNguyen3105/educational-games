@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Button, Input, BulkDeleteBar, Checkbox, ConfirmModal, EmptyState, FormModal, GridCard, GridToolbar, RowActions, IconAdd, IconCheck, IconClose, IconEdit, IconTrash, IconUsers, Loader, ManagementHeader, Modal, useViewMode } from "../../components/ui";
 import { classService } from '../../services/api.js';
 import { navigate } from '../../lib/router.js';
-import { ArrowUpCircle, Copy, Download, FileSpreadsheet, KeyRound, School } from 'lucide-react';
+import { ArrowUpCircle, Copy, Download, FileSpreadsheet, KeyRound, QrCode, School } from 'lucide-react';
 import { useBulkSelection, bulkInChunks } from '../../lib/hooks.js';
 import { useConfirm } from '../../hooks/useConfirm.js';
 import { useCopy } from '../../hooks/useCopy.js';
@@ -383,6 +383,7 @@ export default function ClassManagement({ user, showToast } = {}) {
                   footerActions={[
                     { label: "Sửa", icon: <IconEdit />, onClick: () => openEdit(cls), tone: "muted" },
                     { label: "Xem học sinh", icon: <IconUsers />, onClick: () => navigate(`/dashboard/classes/${cls.id}/students`), tone: "blue" },
+                    { label: "Mã QR / Nhập Excel", icon: <QrCode className="class__grid-card--4" />, onClick: () => navigate(`/dashboard/class-access?classId=${cls.id}`), tone: "blue" },
                     { label: "Đặt lại mật khẩu", icon: <KeyRound className="class__grid-card--4" />, onClick: () => openReset(cls), tone: "muted" },
                     { label: "Báo cáo Excel", icon: <FileSpreadsheet className="class__grid-card--4" />, onClick: () => downloadReport(cls), tone: "muted" },
                     { label: "Chuyển năm học", icon: <ArrowUpCircle className="class__grid-card--4" />, onClick: () => openPromote(cls), tone: "blue" },
@@ -428,6 +429,7 @@ export default function ClassManagement({ user, showToast } = {}) {
                         <RowActions variant="row" actions={[
                           { label: "Sửa", icon: <IconEdit className="class__row-actions" />, onClick: () => openEdit(cls), tone: "muted" },
                           { label: "Xem học sinh", icon: <IconUsers className="class__row-actions" />, onClick: () => navigate(`/dashboard/classes/${cls.id}/students`), tone: "blue" },
+                          { label: "Mã QR / Nhập Excel", icon: <QrCode className="class__row-actions" />, onClick: () => navigate(`/dashboard/class-access?classId=${cls.id}`), tone: "blue" },
                           { label: "Đặt lại mật khẩu", icon: <KeyRound className="class__row-actions" />, onClick: () => openReset(cls), tone: "muted" },
                           { label: "Báo cáo Excel", icon: <FileSpreadsheet className="class__row-actions" />, onClick: () => downloadReport(cls), tone: "muted" },
                           { label: "Chuyển năm học", icon: <ArrowUpCircle className="class__row-actions" />, onClick: () => openPromote(cls), tone: "blue" },
