@@ -9,6 +9,7 @@ import ExamPlayer from '../../games/examination/ExamPlayer.jsx';
 import { getExamTemplate } from '../../games/examination/templates.js';
 import { Clock, TriangleAlert, CircleX, ChevronLeft, ChevronRight, Send, ArrowRight } from 'lucide-react';
 import StudentPageHeader from "../../components/student/StudentPageHeader.jsx";
+import { formatDateTimeVN } from "../../lib/formatVi.js";
 
 const TIMER_WARN = 60;
 const GUEST_STORAGE_KEY = 'edu_assignment_guest';
@@ -586,7 +587,7 @@ export default function AssignmentTake({ code: codeOrId }) {
             <p className="text-sm text-gray-500">
               {a.subject ? `Môn: ${a.subject} · ` : ''}{preview.questions.length} câu hỏi
               {a.isExam ? ` · Bài thi${a.examDuration ? ` ${a.examDuration} phút` : ''}` : ''}
-              {a.deadline ? ` · Hạn nộp: ${new Date(a.deadline).toLocaleString('vi-VN')}` : ''}
+              {a.deadline ? ` · Hạn nộp: ${formatDateTimeVN(a.deadline)}` : ''}
               {a.status && a.status !== 'ACTIVE' ? ` · Trạng thái: ${a.status}` : ''}
             </p>
           </div>

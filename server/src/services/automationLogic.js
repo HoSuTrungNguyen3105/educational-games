@@ -10,6 +10,7 @@
 //     cấu hình `automation.*` mà không tạo vòng import;
 //   - harness scripts/check-automation.mjs kiểm chứng độc lập, không cần DB.
 import { createHmac } from "node:crypto";
+import { parseDateVn } from "../lib/dateTimeVn.js";
 
 /** Tên gọi tắt admin/cron có thể gửi — chuẩn hoá về kind chính thức. */
 const KIND_ALIASES = {
@@ -114,7 +115,7 @@ export function isAutomationKindEnabled(kind, cfg) {
  */
 export function classifyAssignmentDue(deadline, now = new Date(), dueSoonHours = 24) {
   if (deadline == null || deadline === "") return "none";
-  const t = new Date(deadline).getTime();
+  const t = parseDateVn(deadline)?.getTime() ?? NaN;
   if (!Number.isFinite(t)) return "invalid";
   const nowMs = new Date(now).getTime();
   if (t <= nowMs) return "overdue";
@@ -235,8 +236,8 @@ export function weeklyReportSlot(now = new Date(), day = 0, hour = 19) {
 
 /** "dd/MM lúc HH:mm" theo giờ Việt Nam — dùng trong nội dung thông báo. */
 export function formatDeadlineVn(value) {
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return "";
+  const d = parseDateVn(value);
+  if (!d) return "";
   const vn = new Date(d.getTime() + VN_OFFSET_MS);
   const pad = (n) => String(n).padStart(2, "0");
   return `${pad(vn.getUTCDate())}/${pad(vn.getUTCMonth() + 1)} lúc ${pad(vn.getUTCHours())}:${pad(vn.getUTCMinutes())}`;

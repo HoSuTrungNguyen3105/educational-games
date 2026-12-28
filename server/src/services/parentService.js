@@ -12,6 +12,7 @@ import * as englishB1ProgressService from "./englishB1ProgressService.js";
 import { getAssignmentPreview, getAssignmentResult } from "./assignmentService.js";
 import { createNotification } from "./notificationService.js";
 import { validateUsername, normalizeUsername } from "../utils/username.js";
+import { formatDateTimeVn } from "../lib/dateTimeVn.js";
 
 // ── Phụ huynh ↔ Học sinh ──────────────────────────────────────────────────
 // Cơ chế liên kết bằng MÃ 6 SỐ (giống mã lớp / mã bài tập mà hệ thống đã dùng):
@@ -994,7 +995,7 @@ export async function remindChild(parent, studentId, { kind, refId } = {}) {
     const submitted = await getCollection("submissions").findOne({ assignmentId: id, studentId, status: "SUBMITTED" });
     if (submitted) throw httpError("Con đã nộp bài này rồi", 400);
     title = "Bố/mẹ nhắc làm bài tập";
-    message = `Con nhớ làm bài “${a.title}”${a.deadline ? ` trước ${new Date(a.deadline).toLocaleString("vi-VN")}` : ""} nhé!`;
+    message = `Con nhớ làm bài “${a.title}”${a.deadline ? ` trước ${formatDateTimeVn(a.deadline)}` : ""} nhé!`;
     link = `#/assignment/${encodeURIComponent(id)}`;
   } else if (type === "task") {
     const tasks = await getUserTaskProgress(studentId, "DAILY");

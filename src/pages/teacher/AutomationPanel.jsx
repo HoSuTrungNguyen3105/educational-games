@@ -14,6 +14,12 @@ const DAY_OPTIONS = [
 ];
 const KIND_LABEL = { deadline: "Nhắc sắp hạn", overdue: "Báo quá hạn", weekly: "Báo cáo tuần", all: "Tất cả" };
 const DRAFT_KIND = { lesson: "Bài học", questions: "Bộ câu hỏi", game: "Game" };
+const SKIPPED_LABEL = {
+  disabled: "đang tắt trong cấu hình",
+  "deadline-reminders-off": "nhắc hạn đang tắt ở Cài đặt thông báo",
+  "not-due": "chưa tới mốc chạy",
+};
+const webhookText = (w) => (!w ? "" : w.ok ? " · webhook: OK" : ` · webhook: lỗi ${w.error || w.status || ""}`.trimEnd());
 
 export default function AutomationPanel({ showToast }) {
   const [form, setForm] = useState(null);
@@ -56,7 +62,7 @@ export default function AutomationPanel({ showToast }) {
   const save = async () => {
     setBusy("save");
     try {
-      await systemService.saveConfig({ automation: {
+      const saved = await systemService.saveConfig({ automation: {
         deadlineEnabled: form.deadlineEnabled,
         overdueEnabled: form.overdueEnabled,
         weeklyReportEnabled: form.weeklyReportEnabled,
@@ -67,7 +73,8 @@ export default function AutomationPanel({ showToast }) {
         webhookEnabled: form.webhookEnabled,
         webhookUrl: form.webhookUrl.trim(),
       } });
-      showToast?.("Đã lưu cấu hình tự động hoá.", "success");
+      if (saved?.ignored?.length) showToast?.(`Đã lưu, nhưng ${saved.ignored.length} mục bị bỏ qua (giá trị không hợp lệ).`, "error");
+      else showToast?.("Đã lưu cấu hình tự động hoá.", "success");
     } catch (e) { showToast?.(e?.message || "Lưu thất bại.", "error"); }
     finally { setBusy(""); }
   };
@@ -86,7 +93,7 @@ export default function AutomationPanel({ showToast }) {
     setBusy("webhook");
     try {
       const r = await apiFetch("/api/automation/webhook/test", { method: "POST", body: {} });
-      showToast?.(r?.ok ? "Webhook n8n phản hồi tốt." : `Webhook chưa tốt: ${r?.detail || r?.status || "không rõ"}`, r?.ok ? "success" : "error");
+      showToast?.(r?.ok ? "Webhook n8n phản hồi tốt." : `Webhook chưa tốt: ${r?.error || r?.detail || r?.status || "không rõ"}`, r?.ok ? "success" : "error");
     } catch (e) { showToast?.(e?.message || "Test webhook thất bại.", "error"); }
     finally { setBusy(""); }
   };
@@ -187,8 +194,10 @@ export default function AutomationPanel({ showToast }) {
                 <div className="ai-management__block--7 admin-flex-grow admin-min-width-zero">
                   <div className="ai-management__block--8">{KIND_LABEL[r.kind] || r.kind} · {r.trigger === "manual" ? "chạy tay" : "tự động"}</div>
                   <div className="ai-management__text--8">
-                    {r.startedAt ? formatDateTimeVN(r.startedAt) : ""} · gửi {r.sent ?? 0} · bỏ qua {r.skipped ?? 0} · lỗi {r.errors ?? 0}
-                    {r.webhook ? ` · webhook: ${r.webhook}` : ""}
+                    {r.startedAt ? formatDateTimeVN(r.startedAt) : ""} · gửi {r.sent ?? 0} · bỏ qua {r.skipped ?? 0} (đã gửi trước/cooldown) · lỗi {r.errors ?? 0}
+                    {r.skippedReason ? ` · ${SKIPPED_LABEL[r.skippedReason] || r.skippedReason}` : ""}
+                    {r.error ? ` · ${r.error}` : ""}
+                    {webhookText(r.webhook)}
                   </div>
                 </div>
               </div>

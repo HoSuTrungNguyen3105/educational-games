@@ -169,9 +169,10 @@ export const DEFAULTS = {
   // Tailscale Funnel. API key của n8n KHÔNG lưu ở đây (secret → biến môi
   // trường N8N_API_KEY trên server, xem n8nService).
   automation: {
-    // Không hard-code địa chỉ nội bộ (Tailscale/máy nhà) trong source:
-    // admin nhập ở trang Quản lý AI, giá trị lưu trong DB.
-    n8nUrl: "",
+    // Địa chỉ n8n Nguyên cung cấp 28/12/2026 làm mặc định phía server;
+    // admin đổi được ở Quản lý AI (lưu DB thắng mặc định), non-admin
+    // luôn bị redact rỗng ở routes/system.js nên không lộ ra client.
+    n8nUrl: process.env.N8N_URL || "https://desktop-pnqioet.tail3bc25f.ts.net",
     // Tự động hoá đợt 1 (automationService): nhắc sắp hạn / báo quá hạn /
     // báo cáo tuần (weeklyReportDay 0=Chủ nhật, weeklyReportHour giờ VN) /
     // cửa sổ sắp hạn + cooldown chống spam / webhook n8n tuỳ chọn. Secret

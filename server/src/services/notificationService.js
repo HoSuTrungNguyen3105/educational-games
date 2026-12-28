@@ -5,6 +5,7 @@ import { isActiveParentLink } from "./automationLogic.js";
 
 const COLLECTION = "notifications";
 import { uid } from "../utils/id.js";
+import { parseDateVn } from "../lib/dateTimeVn.js";
 
 const EVENTS = { NOTIFICATION_NEW: "notification:new" };
 
@@ -249,8 +250,8 @@ export async function notifyParentsOfStudent(studentId, { type, title, message, 
 }
 
 function fmtDeadline(value) {
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return "";
+  const d = parseDateVn(value);
+  if (!d) return "";
   // Giờ Việt Nam (UTC+7) — server chạy UTC nên cộng lệch thủ công.
   const vn = new Date(d.getTime() + 7 * 3600 * 1000);
   const pad = (n) => String(n).padStart(2, "0");

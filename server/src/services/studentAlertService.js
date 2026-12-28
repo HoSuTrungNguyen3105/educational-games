@@ -1,5 +1,6 @@
 import { getCollection } from "../db.js";
 import { normalizeStudentAlertThresholds } from "./metricsDefinitions.js";
+import { parseDateVn } from "../lib/dateTimeVn.js";
 
 // ── Cảnh báo học sinh cần chú ý (Nguyên giao 2026-12-11) ─────────────────
 // Gom học sinh có dấu hiệu cần giáo viên can thiệp, từ dữ liệu thật:
@@ -45,10 +46,11 @@ export async function getStudentAlerts(requester, options = {}) {
     getCollection("assignments")
       .find({
         status: "ACTIVE",
-        deadline: { $lt: nowIso },
+        deadline: { $exists: true, $ne: null },
         ...(classIds ? { classId: { $in: classIds } } : {}),
       })
-      .toArray(),
+      .toArray()
+      .then((rows) => rows.filter((a) => parseDateVn(a.deadline)?.getTime() < now)),
     getCollection("classes").find({}).toArray(),
   ]);
   const classNameById = new Map(classes.map((c) => [c.id, c.name]));

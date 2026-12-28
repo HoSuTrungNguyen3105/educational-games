@@ -168,8 +168,9 @@ export default function AiManagementPage({ showToast }) {
   const saveN8nUrl = async () => {
     setN8nBusy(true);
     try {
-      await systemService.saveConfig({ automation: { n8nUrl: n8nUrl.trim() } });
-      showToast?.("Đã lưu địa chỉ n8n.", "success");
+      const saved = await systemService.saveConfig({ automation: { n8nUrl: n8nUrl.trim() } });
+      if (saved?.ignored?.length) showToast?.("Địa chỉ n8n không hợp lệ nên chưa được lưu.", "error");
+      else showToast?.("Đã lưu địa chỉ n8n.", "success");
       await loadN8n();
     } catch (e) {
       showToast?.(e?.message || "Lưu địa chỉ n8n thất bại.", "error");

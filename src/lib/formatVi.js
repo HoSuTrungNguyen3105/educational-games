@@ -8,28 +8,59 @@
 //   số        vi-VN             (vd 1.234.567; thập phân 1,5)
 // Giá trị rỗng/không hợp lệ → "—" (truyền fallback khác nếu cần).
 
-const pad2 = (n) => String(n).padStart(2, "0");
+export const VN_TIME_ZONE = "Asia/Ho_Chi_Minh";
 
-function toDate(value) {
+const NAIVE_DATETIME = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/;
+
+/**
+ * Đọc mốc thời gian theo chuẩn EduPlay: chuỗi ISO có Z/offset là instant;
+ * chuỗi datetime-local không offset (dữ liệu hạn nộp cũ) là giờ Việt Nam,
+ * KHÔNG phải giờ máy/UTC của server SSR — đây là gốc lỗi hạn lệch 7 giờ.
+ */
+export function parseDateVN(value) {
   if (value === null || value === undefined || value === "") return null;
-  const d = value instanceof Date ? value : new Date(value);
+  let raw = value;
+  if (typeof raw === "string" && NAIVE_DATETIME.test(raw.trim())) {
+    raw = `${raw.trim().replace(" ", "T")}+07:00`;
+  }
+  const d = raw instanceof Date ? raw : new Date(raw);
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
+const partsFmt = new Intl.DateTimeFormat("en-GB", {
+  timeZone: VN_TIME_ZONE,
+  day: "2-digit", month: "2-digit", year: "numeric",
+  hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+});
+
+function vnParts(value) {
+  const d = parseDateVN(value);
+  if (!d) return null;
+  const out = {};
+  for (const p of partsFmt.formatToParts(d)) out[p.type] = p.value;
+  return out;
+}
+
 export function formatDateVN(value, fallback = "—") {
-  const d = toDate(value);
-  if (!d) return fallback;
-  return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
+  const p = vnParts(value);
+  if (!p) return fallback;
+  return `${p.day}/${p.month}/${p.year}`;
 }
 
 export function formatTimeVN(value, fallback = "—") {
-  const d = toDate(value);
-  if (!d) return fallback;
-  return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  const p = vnParts(value);
+  if (!p) return fallback;
+  return `${p.hour}:${p.minute}`;
+}
+
+/** Giá trị cho input datetime-local theo giờ VN (yyyy-MM-ddTHH:mm). */
+export function toDateTimeLocalVN(value) {
+  const p = vnParts(value);
+  return p ? `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}` : "";
 }
 
 export function formatDateTimeVN(value, fallback = "—") {
-  const d = toDate(value);
+  const d = parseDateVN(value);
   if (!d) return fallback;
   return `${formatDateVN(d)} ${formatTimeVN(d)}`;
 }

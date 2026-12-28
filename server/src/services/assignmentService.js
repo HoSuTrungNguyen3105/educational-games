@@ -6,6 +6,7 @@ export { assignmentProgress };
 import { awardExamRank, ensureRankBackfill, getClassRankOf } from "./rankService.js";
 
 import { uid } from "../utils/id.js";
+import { normalizeDeadline, parseDateVn } from "../lib/dateTimeVn.js";
 
 function generateCode() {
   return String(Math.floor(100000 + Math.random() * 900000));
@@ -91,7 +92,7 @@ export async function createAssignment({ teacherId, templateId, questionIds, tit
     code: generateCode(),
     isExam: !!isExam,
     examDuration: isExam ? (examDuration || 60) : null,
-    deadline: deadline || null,
+    deadline: normalizeDeadline(deadline),
     maxAttempts: maxAttempts != null ? maxAttempts : 1,
     status: "ACTIVE",
     // Bài ĐÍCH DANH (Gói can thiệp 1 chạm — Đợt 2): chỉ giao cho một nhóm
@@ -147,6 +148,7 @@ export async function listAssignments({ classId, teacherId, templateId, status, 
 }
 
 export async function updateAssignment(id, data = {}) {
+  if ("deadline" in data) data = { ...data, deadline: normalizeDeadline(data.deadline) };
   // Đổi môn: chuẩn hoá cặp subject/subjectId trên nền bản ghi hiện tại.
   if ("subjectId" in data || "subject" in data) {
     const current = await getCollection("assignments").findOne({ id });
@@ -235,7 +237,7 @@ export async function startSubmission({ assignmentId, studentId }) {
   const assignment = await getAssignmentById(assignmentId);
   if (!assignment) throw new Error("Bài giao không tồn tại");
   if (assignment.status !== "ACTIVE") throw new Error("Bài giao đã đóng");
-  if (assignment.deadline && new Date(assignment.deadline) < new Date()) {
+  if (assignment.deadline && parseDateVn(assignment.deadline) < new Date()) {
     throw new Error("Đã hết hạn nộp bài");
   }
   // Bài đích danh (targetStudentIds khác rỗng): chỉ học sinh được giao mới

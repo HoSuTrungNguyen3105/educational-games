@@ -1,5 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import { navigate } from "../../lib/router.js";
+import StudentNotificationBell from "./StudentNotificationBell.jsx";
 
 /**
  * Chuẩn đầu trang học sinh, lấy trang /daily-tasks làm mẫu:
@@ -14,6 +15,7 @@ export default function StudentPageHeader({
   backLabel = "Về trang chủ",
   showBack = true,
   actions,
+  showBell = true,
   className = "",
   tone = "light",
 }) {
@@ -36,7 +38,10 @@ export default function StudentPageHeader({
           <p className={`text-sm truncate ${dark ? "text-white/70" : "text-[#8A7C63]"}`}>{subtitle}</p>
         ) : null}
       </div>
-      {actions ? <div className="ml-auto flex shrink-0 items-center gap-2">{actions}</div> : null}
+      <div className="ml-auto flex shrink-0 items-center gap-2">
+        {actions}
+        {showBell ? <StudentNotificationBell /> : null}
+      </div>
     </header>
   );
 }
