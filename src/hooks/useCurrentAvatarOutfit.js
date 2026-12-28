@@ -63,5 +63,8 @@ export default function useCurrentAvatarOutfit({ localOnly = false } = {}) {
     return instantAvatar(userId, sessionAvatar);
   }, [apiAvatar, userId, sessionAvatar]);
 
-  return { avatarState, ready: true, failed: false };
+  const hasSelection = apiAvatar !== undefined
+    ? Boolean(apiAvatar && typeof apiAvatar === "object")
+    : Boolean(sessionAvatar || readLocalOutfit("avatar", userId == null ? "" : String(userId))?.value);
+  return { avatarState, ready: true, failed: false, hasSelection };
 }

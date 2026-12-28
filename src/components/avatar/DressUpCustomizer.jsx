@@ -12,7 +12,7 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import {
   getDressUp, sanitizeFor, renderDressUpSvg,
-  itemLabel, outfitKey, ensureDressUpCss, kidDefaultOutfit,
+  itemLabel, outfitKey, ensureDressUpCss, kidDefaultOutfit, defaultPixelCharacterId,
   AVATAR_ITEMS_CONFIG_KEY, setAvatarItemOverrides, isAvatarItemHidden,
 } from "../../lib/dressUpAvatar.js";
 import { gameConfigStore } from "../../services/api.js";
@@ -170,7 +170,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
     // Không có avatar_anos.view thì không hiện sân khấu/thẻ Anos kể cả khi
     // hồ sơ cũ từng lưu Anos; draft lùi về Bé Trai để vẫn lưu lựa chọn khác.
     if (kind === "avatar" && !canViewAnos && ANOS_CHARACTER_IDS.has(clean.pixelCharacter)) {
-      return cfg.sanitize({ ...clean, pixelCharacter: "01_v3", characterMode: "v3" });
+      return cfg.sanitize({ ...clean, pixelCharacter: defaultPixelCharacterId(clean), characterMode: "v3" });
     }
     return clean;
   });
@@ -347,7 +347,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
        * xem trước nhân vật mặc định) → Lưu là chốt luôn nhân vật mặc
        * định đó, để hồ sơ khớp đúng hình bé vừa thấy. */
       const finalDraft = mode === "v3" && !draft.pixelCharacter
-        ? cfg.sanitize({ ...draft, pixelCharacter: kind === "pet" ? "cat" : "01_v3", characterMode: "v3" })
+        ? cfg.sanitize({ ...draft, pixelCharacter: kind === "pet" ? "cat" : defaultPixelCharacterId(draft), characterMode: "v3" })
         : draft;
       // 1) ghi cache máy trước → mở app khi offline vẫn thấy bộ đồ mới
       try {
@@ -406,7 +406,7 @@ export default function DressUpCustomizer({ kind = "avatar", initial, onClose, o
                   khi mở, celebrate khi đổi Thân và xoay kéo/nút. Cụm nút
                   di chuyển nằm góc phải dưới, nút xoay #160 ở góc trái. */}
               {mode === "v3" ? (
-                <SpriteStage character={draft.pixelCharacter || "01_v3"} />
+                <SpriteStage character={draft.pixelCharacter || defaultPixelCharacterId(draft)} />
               ) : mode === "3d" ? (
                 <MovableBean3D
                   key={slug3d}

@@ -25,7 +25,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import CharacterStage from "../character/CharacterStage.jsx";
 import PixelSprite from "../avatar/PixelSprite.jsx";
 import { pixelCharacterById } from "../../lib/pixelCharacters.js";
-import { outfitName, getDressUp, kidDefaultOutfit } from "../../lib/dressUpAvatar.js";
+import { outfitName, getDressUp, kidDefaultOutfit, defaultPixelCharacterId } from "../../lib/dressUpAvatar.js";
 import useCurrentAvatarOutfit from "../../hooks/useCurrentAvatarOutfit.js";
 
 export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
@@ -34,10 +34,12 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
   /* Avatar lấy từ hook dùng chung: nạp tươi /api/auth/me, chờ API xong
    * mới vẽ (phiên BFF không có avatar — đọc user.avatar là rơi về cache
    * cũ, gốc vụ Home hiện Alien/Rider lệch Hồ sơ và trang Pet). */
-  const { avatarState, ready } = useCurrentAvatarOutfit();
+  const { avatarState, ready, hasSelection } = useCurrentAvatarOutfit();
   const saved = user && ready ? avatarState : null;
-  /* Nhân vật Bản 3 đã chọn (nếu có): hero hiện sprite nguyên bản. */
-  const spriteId = saved?.pixelCharacter || null;
+  /* Nhận đúng nhân vật đã chọn; chưa từng chọn thì mặc định cậu bé
+   * 01_v3 / cô bé girl_v3 theo giới tính, không mặc định Ninja. */
+  const spriteId = saved?.pixelCharacter
+    || (saved && !hasSelection ? defaultPixelCharacterId(saved, user?.gender) : null);
 
   const outfit = useMemo(() => {
     if (!saved || spriteId) return null;
@@ -70,9 +72,10 @@ export default function HomeCharacter({ userAuth, celebrateKey = 0 }) {
     if (anos) return [`${base}${anos}.svg?v=20261222-restore-old`];
     const v6 = new Set([
       "artist_v3", "astronaut_v3", "ballerina_v3", "fairy_v3",
-      "ghost_halloween_v3", "girl_v3", "princess_v3", "vampire_v3",
+      "ghost_halloween_v3", "princess_v3", "vampire_v3",
       "santa_v3", "scientist_v3",
     ]);
+    if (spriteId === "girl_v3") return [`${base}girl_v3.svg?v=20261228-girl-mascot`];
     const list = spriteId === "ninja_v3"
       ? [`${base}ninja_v7.svg?v=20261228-ninja-mascot`]
       : v6.has(spriteId)

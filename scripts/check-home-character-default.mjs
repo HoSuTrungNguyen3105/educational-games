@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+const read=p=>fs.readFileSync(p,'utf8');
+const home=read('src/components/home/HomeCharacter.jsx');
+const hook=read('src/hooks/useCurrentAvatarOutfit.js');
+const custom=read('src/components/avatar/DressUpCustomizer.jsx');
+const lib=read('src/lib/dressUpAvatar.js');
+const assert=(c,m)=>{if(!c)throw new Error(m)};
+assert(home.includes('saved?.pixelCharacter'),'home must use selected character');
+assert(home.includes('!hasSelection ? defaultPixelCharacterId'),'home default only when unselected');
+assert(!home.includes('girl_v6'),'girl_v6 must be gone');
+assert(home.includes('girl_v3.svg?v=20261228-girl-mascot'),'girl cache-bust');
+assert(hook.includes('hasSelection'),'hook exposes selection');
+assert(lib.includes('? "girl_v3" : "01_v3"'),'boy/girl defaults');
+assert((custom.match(/defaultPixelCharacterId/g)||[]).length>=4,'customizer fallbacks');
+assert(!custom.includes('|| "01_v3"'),'no hard boy fallback');
+console.log('check-home-character-default OK');

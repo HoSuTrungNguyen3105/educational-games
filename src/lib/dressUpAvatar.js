@@ -120,6 +120,13 @@ export function kidDefaultOutfit() {
   return { ...defaultsFor(SCOPE_AVATAR) };
 }
 
+/** Nhân vật Bản 3 mặc định ban đầu: bé gái → girl_v3, còn lại → 01_v3. */
+export function defaultPixelCharacterId(state = null, gender = null) {
+  const body = String(state?.body || "").toLowerCase();
+  const g = String(gender || getKidSettings().gender || "").toLowerCase();
+  return body.includes("girl") || g === "girl" || g === "female" ? "girl_v3" : "01_v3";
+}
+
 export function readLocalOutfit(scope, uid = currentOwner()) {
   try {
     const box = JSON.parse(localStorage.getItem(outfitKey(scope)) || "null");
