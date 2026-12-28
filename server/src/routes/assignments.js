@@ -8,6 +8,7 @@ import { sendSuccess, sendCreated, sendError } from "../utils/response.js";
 import { respondWithRange } from "../utils/response.js";
 import { parseBulkIds, runBulkDelete, bulkResultPayload } from "../utils/bulkDelete.js";
 import { parseBulkUpdate, runBulkUpdate, bulkUpdatePayload } from "../utils/bulkDelete.js";
+import { parseDateVn } from "../lib/dateTimeVn.js";
 
 const r = Router();
 
@@ -129,7 +130,7 @@ r.get("/resolve/:codeOrId", async (req, res) => {
     }
     if (!assignment) return sendError(res, "Không tìm thấy bài tập", 404);
     if (assignment.status !== "ACTIVE") return sendError(res, "Bài giao đã đóng", 400);
-    if (assignment.deadline && new Date(assignment.deadline) < new Date()) {
+    if (assignment.deadline && parseDateVn(assignment.deadline) < new Date()) {
       return sendError(res, "Đã hết hạn nộp bài", 400);
     }
     sendSuccess(res, {

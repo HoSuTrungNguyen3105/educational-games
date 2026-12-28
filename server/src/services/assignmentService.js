@@ -6,7 +6,7 @@ export { assignmentProgress };
 import { awardExamRank, ensureRankBackfill, getClassRankOf } from "./rankService.js";
 
 import { uid } from "../utils/id.js";
-import { normalizeDeadline } from "../lib/dateTimeVn.js";
+import { normalizeDeadline, parseDateVn } from "../lib/dateTimeVn.js";
 
 function generateCode() {
   return String(Math.floor(100000 + Math.random() * 900000));
@@ -237,7 +237,7 @@ export async function startSubmission({ assignmentId, studentId }) {
   const assignment = await getAssignmentById(assignmentId);
   if (!assignment) throw new Error("Bài giao không tồn tại");
   if (assignment.status !== "ACTIVE") throw new Error("Bài giao đã đóng");
-  if (assignment.deadline && new Date(assignment.deadline) < new Date()) {
+  if (assignment.deadline && parseDateVn(assignment.deadline) < new Date()) {
     throw new Error("Đã hết hạn nộp bài");
   }
   // Bài đích danh (targetStudentIds khác rỗng): chỉ học sinh được giao mới

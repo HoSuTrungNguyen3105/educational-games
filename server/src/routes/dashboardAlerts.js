@@ -2,6 +2,7 @@ import { Router } from "express";
 import { getCollection } from "../db.js";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess } from "../utils/response.js";
+import { parseDateVn } from "../lib/dateTimeVn.js";
 
 const router = Router();
 const DAY = 24 * 3600 * 1000;
@@ -36,8 +37,6 @@ router.get("/alerts", authenticate, requireRoles("teacher", "admin"), async (req
     const classes = await getCollection("classes").find({}).toArray().catch(() => []);
     const className = new Map(classes.map((c) => [c.id, c.name]));
     const now = Date.now();
-    const nowIso = new Date(now).toISOString();
-    const in48hIso = new Date(now + 2 * DAY).toISOString();
 
     const [lastLogins, lastResults, dueSoon, recentSubs] = await Promise.all([
       getCollection("login_history").aggregate([
@@ -52,9 +51,12 @@ router.get("/alerts", authenticate, requireRoles("teacher", "admin"), async (req
       ]).toArray().catch(() => []),
       getCollection("assignments").find({
         status: "ACTIVE",
-        deadline: { $gte: nowIso, $lte: in48hIso },
+        deadline: { $exists: true, $ne: null },
         ...(classIds ? { classId: { $in: classIds } } : {}),
-      }).toArray().catch(() => []),
+      }).toArray().then((rows) => rows.filter((a) => {
+        const t = parseDateVn(a.deadline)?.getTime();
+        return t >= now && t <= now + 2 * DAY;
+      })).catch(() => []),
       getCollection("submissions")
         .find({ status: "SUBMITTED", studentId: { $in: studentIds } })
         .sort({ submittedAt: -1, createdAt: -1 }).limit(2000).toArray().catch(() => []),
@@ -105,7 +107,7 @@ router.get("/alerts", authenticate, requireRoles("teacher", "admin"), async (req
       })
       .filter((a) => a.missingCount >= 3
         || (a.totalStudents > 0 && a.missingCount / a.totalStudents >= 0.3))
-      .sort((a, b) => new Date(a.deadline) - new Date(b.deadline))
+      .sort((a, b) => parseDateVn(a.deadline) - parseDateVn(b.deadline))
       .slice(0, 20);
 
     const subsByStudent = new Map();
