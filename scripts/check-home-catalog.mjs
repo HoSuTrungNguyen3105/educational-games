@@ -142,4 +142,12 @@ assert.ok(home.includes('case "upcomingAssignments":'), "server switch/case upco
 const homeCss = read("src/pages/home-gq.css");
 assert.ok(homeCss.includes(".gq-upcoming--mobile"), "CSS mobile cho section mới");
 
+// Sự kiện chuyển từ thẻ lớn cột phải vào nút thứ 5 của rail (28/12):
+// không còn thẻ gq-academy-event, rail đủ 5 nút, cột phải 2 panel giãn đều.
+assert.ok(!hero.includes("gq-academy-event"), "không còn thẻ sự kiện cột phải");
+assert.ok(hero.includes('goTo("/events")') && hero.includes("<span>Sự kiện</span>"), "nút Sự kiện trong rail");
+assert.ok(hero.indexOf("<span>AI Gia Sư</span>") < hero.indexOf("<span>Sự kiện</span>"), "Sự kiện là nút thứ 5 sau AI Gia Sư");
+assert.ok(homeCss.includes(".gq-academy-rail button:nth-child(5)"), "CSS icon nút Sự kiện");
+assert.ok(homeCss.includes(".gq-academy__right .gq-continue { flex: 1 1 0; }"), "cột phải 2 panel giãn đều");
+
 console.log("check-home-catalog: OK");
