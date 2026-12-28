@@ -13,10 +13,15 @@ export function normalizeUsername(value) {
   return String(value || "").trim().toLowerCase();
 }
 
+/** Kiểm tra tên đăng nhập đã chuẩn hoá có đúng luật tạo mới hay không. */
+export function isValidUsername(value) {
+  return USERNAME_PATTERN.test(normalizeUsername(value));
+}
+
 /** Trả tên đăng nhập đã chuẩn hoá (trim + chữ thường) hoặc ném lỗi 400. */
 export function validateUsername(value) {
   const uname = normalizeUsername(value);
-  if (!USERNAME_PATTERN.test(uname)) {
+  if (!isValidUsername(uname)) {
     throw Object.assign(new Error(USERNAME_HINT), { status: 400, statusCode: 400 });
   }
   return uname;
