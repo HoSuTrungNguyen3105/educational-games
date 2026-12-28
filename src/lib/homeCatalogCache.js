@@ -1,30 +1,56 @@
 /**
- * Cache catalog trang chủ ở localStorage (Nguyên yêu cầu 28/12/2026).
+ * Cache dữ liệu trang chủ ở localStorage (Nguyên yêu cầu 28/12/2026).
  *
- * /api/home chỉ trả `versions.<group> = { version, updatedAt, count }`
- * cho các nhóm nặng games/templates/plantTypes. Ở đây:
- * - version khớp bản đã lưu → dùng cache, KHÔNG gọi API nhóm đó.
- * - version lệch / chưa có cache / cache hỏng → gọi đúng API của nhóm
- *   đó qua switch/case `fetchCatalogGroup`, rồi lưu lại kèm version mới.
- * - gọi API lỗi (mất mạng) → giữ cache cũ nếu có, không làm trắng trang.
+ * GET /api/home chỉ trả { updatedAt, checkedAt, versions } — không dữ
+ * liệu chi tiết, không notifications. Ở đây:
+ * - hiện bản cache ngay trong lúc chờ /api/home đối chiếu;
+ * - version khớp bản đã lưu → dùng cache, KHÔNG gọi API nhóm đó;
+ * - version lệch / chưa có cache / cache hỏng → gọi đúng API GET riêng
+ *   của nhóm đó qua switch/case `fetchHomeGroup`, rồi lưu lại kèm version;
+ * - gọi API lỗi (mất mạng) → giữ cache cũ nếu có, không làm trắng trang;
+ * - nhóm available:false (khách/vai không áp dụng) → mặc định, không
+ *   dùng cache của vai/tài khoản khác.
  *
- * Scope cache: games phụ thuộc user (môn bị phụ huynh chặn, khoá tuổi)
- * nên khoá theo user; templates/plantTypes công khai dùng chung.
+ * Scope cache: templates/plantTypes công khai dùng chung; mọi nhóm còn
+ * lại phụ thuộc user (games lọc môn bị chặn/khoá tuổi) nên khoá theo user.
  */
-import { homeService } from "../services/api.js";
+import {
+  eventService,
+  gameProgressService,
+  homeService,
+  myPetService,
+  reminderService,
+  walletService,
+} from "../services/api.js";
+import { taskService } from "../services/taskService.js";
+import { lessonService } from "../services/lessonService.js";
+import { conversationApi } from "../services/conversationApi.js";
 
 export const HOME_CATALOG_GROUPS = ["games", "templates", "plantTypes"];
-const KEY_PREFIX = "eduplay:home-catalog:v1:";
+export const HOME_GROUPS = [
+  ...HOME_CATALOG_GROUPS,
+  "wallet",
+  "dailyTasks",
+  "recentProgress",
+  "continueLesson",
+  "events",
+  "pet",
+  "chatUnread",
+  "dueReminders",
+];
+
+const KEY_PREFIX = "eduplay:home-data:v2:";
+const LEGACY_CATALOG_PREFIX = "eduplay:home-catalog:v1:";
 
 export function catalogScope(group, user) {
   switch (group) {
-    case "games":
-      return user?.id ? `user:${user.id}` : "guest";
     case "templates":
     case "plantTypes":
       return "public";
+    case "games":
+      return user?.id ? `user:${user.id}` : "guest";
     default:
-      return "public";
+      return user?.id ? `user:${user.id}` : "guest";
   }
 }
 
@@ -32,20 +58,82 @@ function storageKey(group, user) {
   return `${KEY_PREFIX}${catalogScope(group, user)}:${group}`;
 }
 
-/** Đọc cache một nhóm; hỏng/thiếu/không phải mảng → null. */
-export function readCatalogCache(group, user) {
+/** Giá trị mặc định từng nhóm khi chưa có cache / nhóm không áp dụng. */
+export function homeGroupDefault(group) {
+  switch (group) {
+    case "games":
+    case "templates":
+    case "plantTypes":
+    case "recentProgress":
+    case "events":
+    case "dueReminders":
+      return [];
+    case "chatUnread":
+      return 0;
+    case "wallet":
+    case "dailyTasks":
+    case "continueLesson":
+    case "pet":
+    default:
+      return null;
+  }
+}
+
+/** Cache có đúng hình dạng của nhóm không (hỏng → coi như chưa có). */
+function isValidValue(group, value) {
+  switch (group) {
+    case "games":
+    case "templates":
+    case "plantTypes":
+    case "recentProgress":
+    case "events":
+    case "dueReminders":
+      return Array.isArray(value);
+    case "chatUnread":
+      return typeof value === "number" && Number.isFinite(value);
+    case "wallet":
+    case "dailyTasks":
+    case "continueLesson":
+    case "pet":
+      return value === null || (typeof value === "object" && !Array.isArray(value));
+    default:
+      return false;
+  }
+}
+
+/** Đọc cache một nhóm; hỏng/thiếu/sai hình dạng → null. */
+export function readHomeCache(group, user) {
   try {
     const raw = localStorage.getItem(storageKey(group, user));
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed.version !== "string" || !Array.isArray(parsed.items)) return null;
-    return parsed;
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.version === "string" && isValidValue(group, parsed.value)) {
+        return parsed;
+      }
+      return null;
+    }
+    // Bản catalog v1 (chỉ games/templates/plantTypes, field `items`):
+    // dùng tiếp để lần mở đầu sau nâng cấp không phải tải lại catalog.
+    if (HOME_CATALOG_GROUPS.includes(group)) {
+      const legacyRaw = localStorage.getItem(
+        `${LEGACY_CATALOG_PREFIX}${catalogScope(group, user)}:${group}`
+      );
+      if (legacyRaw) {
+        const legacy = JSON.parse(legacyRaw);
+        if (legacy && typeof legacy.version === "string" && Array.isArray(legacy.items)) {
+          return { version: legacy.version, updatedAt: legacy.updatedAt || null, value: legacy.items };
+        }
+      }
+    }
+    return null;
   } catch {
     return null;
   }
 }
 
-function writeCatalogCache(group, user, entry) {
+export const readCatalogCache = readHomeCache;
+
+export function writeHomeCache(group, user, entry) {
   try {
     localStorage.setItem(storageKey(group, user), JSON.stringify(entry));
   } catch {
@@ -53,56 +141,91 @@ function writeCatalogCache(group, user, entry) {
   }
 }
 
-/** Gọi API đúng một nhóm qua switch/case — nhóm lạ không gọi gì cả. */
-export function fetchCatalogGroup(group) {
+/** Gọi API GET riêng đúng một nhóm qua switch/case — nhóm lạ không gọi gì. */
+export async function fetchHomeGroup(group) {
   switch (group) {
-    case "games":
-      return homeService.catalog("games");
-    case "templates":
-      return homeService.catalog("templates");
-    case "plantTypes":
-      return homeService.catalog("plantTypes");
+    case "games": {
+      const data = await homeService.catalog("games");
+      return Array.isArray(data?.items) ? data.items : [];
+    }
+    case "templates": {
+      const data = await homeService.catalog("templates");
+      return Array.isArray(data?.items) ? data.items : [];
+    }
+    case "plantTypes": {
+      const data = await homeService.catalog("plantTypes");
+      return Array.isArray(data?.items) ? data.items : [];
+    }
+    case "wallet":
+      return walletService.get();
+    case "dailyTasks":
+      return taskService.getTasks("DAILY");
+    case "recentProgress": {
+      const list = await gameProgressService.listGames();
+      return Array.isArray(list) ? list : [];
+    }
+    case "continueLesson":
+      return lessonService.continueLesson();
+    case "events": {
+      const list = await eventService.active();
+      return Array.isArray(list) ? list : [];
+    }
+    case "pet":
+      return myPetService.get();
+    case "chatUnread": {
+      const convs = await conversationApi.list();
+      return (convs || []).reduce((sum, c) => sum + (c.unread || 0), 0);
+    }
+    case "dueReminders": {
+      const list = await reminderService.getDue();
+      return Array.isArray(list) ? list : [];
+    }
     default:
-      return Promise.reject(new Error(`Nhóm catalog không hợp lệ: ${group}`));
+      throw new Error(`Nhóm dữ liệu trang chủ không hợp lệ: ${group}`);
   }
 }
+
+export const fetchCatalogGroup = fetchHomeGroup;
 
 const inflight = new Map();
 
 /**
- * Đối chiếu versions từ /api/home với cache và trả dữ liệu từng nhóm:
- * { games: [...], templates: [...], plantTypes: [...] }.
+ * Đối chiếu versions từ /api/home với cache, trả dữ liệu từng nhóm.
  * Chỉ nhóm lệch/thiếu/hỏng mới phát sinh request; nhóm version null
- * (server lỗi tính version) giữ cache cũ hoặc mảng rỗng.
+ * (server lỗi tính version) giữ cache cũ; available:false dùng mặc định.
  */
-export async function resolveHomeCatalog(versions, user) {
+export async function resolveHomeData(versions, user) {
   const result = {};
   await Promise.all(
-    HOME_CATALOG_GROUPS.map(async (group) => {
+    HOME_GROUPS.map(async (group) => {
       const meta = versions?.[group] || null;
-      const cached = readCatalogCache(group, user);
+      if (meta && meta.available === false) {
+        result[group] = homeGroupDefault(group);
+        return;
+      }
+      const cached = readHomeCache(group, user);
       if (!meta?.version) {
-        result[group] = cached?.items || [];
+        result[group] = cached ? cached.value : homeGroupDefault(group);
         return;
       }
       if (cached && cached.version === meta.version) {
-        result[group] = cached.items;
+        result[group] = cached.value;
         return;
       }
       const key = storageKey(group, user);
       if (!inflight.has(key)) {
         inflight.set(
           key,
-          fetchCatalogGroup(group)
-            .then((data) => {
-              const items = Array.isArray(data?.items) ? data.items : [];
-              writeCatalogCache(group, user, {
-                version: data?.version || meta.version,
-                updatedAt: data?.updatedAt || meta.updatedAt || null,
+          fetchHomeGroup(group)
+            .then((value) => {
+              const valid = isValidValue(group, value) ? value : homeGroupDefault(group);
+              writeHomeCache(group, user, {
+                version: meta.version,
+                updatedAt: meta.updatedAt || null,
                 savedAt: new Date().toISOString(),
-                items,
+                value: valid,
               });
-              return items;
+              return valid;
             })
             .finally(() => inflight.delete(key))
         );
@@ -111,18 +234,23 @@ export async function resolveHomeCatalog(versions, user) {
         result[group] = await inflight.get(key);
       } catch {
         // Mất mạng/API lỗi: dùng cache cũ (dù version lệch) hơn là trắng.
-        result[group] = cached?.items || [];
+        result[group] = cached ? cached.value : homeGroupDefault(group);
       }
     })
   );
   return result;
 }
 
+export const resolveHomeCatalog = resolveHomeData;
+
 /** Dữ liệu cache hiện có để hiện ngay trong lúc chờ /api/home. */
-export function peekHomeCatalog(user) {
+export function peekHomeData(user) {
   const result = {};
-  for (const group of HOME_CATALOG_GROUPS) {
-    result[group] = readCatalogCache(group, user)?.items || null;
+  for (const group of HOME_GROUPS) {
+    const cached = readHomeCache(group, user);
+    result[group] = cached ? cached.value : null;
   }
   return result;
 }
+
+export const peekHomeCatalog = peekHomeData;

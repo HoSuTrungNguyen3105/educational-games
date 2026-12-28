@@ -7,6 +7,7 @@ import { fileURLToPath } from "url";
 import { isReady } from "./db.js";
 import { permissionFilter } from "./middleware/permission.js";
 import { sendSuccess, sendError } from "./utils/response.js";
+import { getHomeCatalogState } from "./services/homeCatalogLogic.js";
 
 import gamesRouter from "./routes/games.js";
 import gameConfigsRouter from "./routes/gameConfigs.js";
@@ -138,6 +139,11 @@ app.get("/api/health", (_req, res) => {
     ts: new Date().toISOString(),
     commit: process.env.RENDER_GIT_COMMIT || null,
     buildId,
+    // Trạng thái cập nhật catalog trang chủ (chỉ mốc thời gian, không dữ
+    // liệu chi tiết): /api/home ghi lại mỗi lần tính version, health chỉ
+    // đọc bộ nhớ nên nhịp monitor vẫn nhẹ và không chờ DB. Chưa có lượt
+    // /api/home nào từ lúc khởi động → updatedAt/checkedAt null.
+    home: getHomeCatalogState(),
   });
 });
 

@@ -2,7 +2,6 @@ import { Router } from "express";
 import { optionalAuth } from "../middleware/auth.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 import * as setupService from "../services/setupService.js";
-import * as notificationService from "../services/notificationService.js";
 import * as petService from "../services/petService.js";
 import * as gameProgressService from "../services/gameProgressService.js";
 import * as convService from "../services/conversationService.js";
@@ -15,26 +14,57 @@ import * as gameService from "../services/gameService.js";
 import { canAccessAgeRestrictedContent, isAgeRestrictedGameId } from "../lib/contentAgePolicy.js";
 import { getBlockedSubjects } from "../services/parentControlService.js";
 import { getContinueLessonForStudent } from "../services/lessonService.js";
-import { HOME_CATALOG_GROUPS, catalogVersionOf } from "../services/homeCatalogLogic.js";
+import {
+  HOME_CATALOG_GROUPS,
+  HOME_GROUPS,
+  catalogVersionOf,
+  maxUpdatedAt,
+  rememberHomeCatalogState,
+  unavailableVersion,
+  versionOfValue,
+} from "../services/homeCatalogLogic.js";
 
 const router = Router();
 
 /**
- * Nhóm catalog nặng của trang chủ (Nguyên yêu cầu 28/12/2026): /api/home
- * KHÔNG trả thẳng games/templates/plantTypes nữa mà chỉ trả
- * `versions.<group> = { version, updatedAt, count }`. Client so với bản
- * đã lưu ở localStorage: khớp → dùng cache, không gọi thêm; lệch/thiếu/
- * hỏng → gọi đúng `GET /api/home/catalog/<group>` của nhóm đó.
+ * Trang chủ (Nguyên yêu cầu 28/12/2026): GET /api/home KHÔNG trả dữ liệu
+ * chi tiết nữa — không notifications, không games/templates, không ví/
+ * nhiệm vụ/tiến độ/pet/sự kiện... Chỉ trả:
+ *   { updatedAt, checkedAt, versions: { <group>: {version, updatedAt,
+ *     count, available} } }
+ * Client hiện bản localStorage ngay, so version từng nhóm: khớp → dùng
+ * cache, không gọi thêm; lệch/thiếu/hỏng → gọi đúng API GET riêng của
+ * nhóm đó qua switch/case phía client rồi lưu lại cache.
  *
- * `version` là hash nội dung đúng danh sách sẽ trả cho chính user này
- * (games đã lọc môn bị chặn/khoá tuổi), nên admin sửa/xoá/đổi trạng thái
- * bất kỳ mục nào cũng đổi version — không phụ thuộc việc mọi đường sửa
- * có bump updatedAt hay không. `updatedAt` là mốc sửa mới nhất trong
- * nhóm để client/debug nhìn thấy (vd "games cập nhật 28/12/2026").
+ * notifications lấy ở GET /api/notifications (+ banner ?source=broadcast)
+ * và realtime socket; điểm danh/quà ngày cũng API riêng chỉ học sinh.
  */
 
-/** Nạp đúng một nhóm catalog theo switch/case — nhóm lạ trả null. */
-async function loadCatalogGroup(group, { userId, role }) {
+/** Nhóm có áp dụng cho user này không (khách/vai không phù hợp → available:false). */
+function isGroupAvailable(group, { userId, role }) {
+  switch (group) {
+    case "games":
+    case "templates":
+    case "plantTypes":
+      return true;
+    case "continueLesson":
+      return Boolean(userId && role === "student");
+    case "events":
+      return Boolean(userId && (role === "student" || role === "admin"));
+    case "wallet":
+    case "dailyTasks":
+    case "recentProgress":
+    case "pet":
+    case "chatUnread":
+    case "dueReminders":
+      return Boolean(userId);
+    default:
+      return false;
+  }
+}
+
+/** Nạp dữ liệu đúng một nhóm theo switch/case — chỉ để tính version. */
+async function loadHomeGroup(group, { userId, role }) {
   switch (group) {
     case "games": {
       const listed = await gameService.list({ status: "published", rangeAll: true });
@@ -54,16 +84,42 @@ async function loadCatalogGroup(group, { userId, role }) {
       return setupService.listTemplatesSlim();
     case "plantTypes":
       return getAllPlantTypes();
+    case "wallet":
+      return getWallet(userId);
+    case "dailyTasks": {
+      const tasks = await getUserTaskProgress(userId, "DAILY");
+      return {
+        scope: "DAILY",
+        tasks,
+        completedCount: tasks.filter((t) => t.completed).length,
+        totalCount: tasks.length,
+      };
+    }
+    case "recentProgress":
+      return recentProgress(userId, role);
+    case "continueLesson":
+      return getContinueLessonForStudent(userId);
+    case "events":
+      return getActiveEventsForStudent(userId);
+    case "pet": {
+      const pet = await petService.getByUser(userId);
+      return petService.serialize(pet, await petService.getLook(userId));
+    }
+    case "chatUnread": {
+      const convs = await convService.listConversationsEnriched(userId);
+      return (convs || []).reduce((sum, c) => sum + (c.unread || 0), 0);
+    }
+    case "dueReminders":
+      return getDueReminders();
     default:
       return null;
   }
 }
 
-
 /**
  * GET /api/home/catalog/:group — dữ liệu đầy đủ của MỘT nhóm catalog,
  * chỉ gọi khi version ở /api/home lệch bản localStorage của client.
- * Trả kèm version/updatedAt để client lưu cache khớp đúng dữ liệu này.
+ * Các nhóm còn lại dùng API GET riêng sẵn có của từng tính năng.
  */
 router.get("/catalog/:group", optionalAuth, async (req, res, next) => {
   try {
@@ -71,7 +127,7 @@ router.get("/catalog/:group", optionalAuth, async (req, res, next) => {
     if (!HOME_CATALOG_GROUPS.includes(group)) {
       return sendError(res, "Nhóm dữ liệu trang chủ không hợp lệ", 404);
     }
-    const items = await loadCatalogGroup(group, {
+    const items = await loadHomeGroup(group, {
       userId: req.user?.sub || null,
       role: req.user?.role || null,
     });
@@ -82,85 +138,37 @@ router.get("/catalog/:group", optionalAuth, async (req, res, next) => {
 });
 
 /**
- * GET /api/home — dữ liệu nhẹ theo user cho trang chủ + version các nhóm
- * catalog nặng (games/templates/plantTypes, xem trên). Mỗi mục lỗi thì
- * field đó về null/rỗng (Promise.allSettled), không sập cả trang chủ.
- *
- * Điểm danh (check-in) và quà hằng ngày KHÔNG còn nằm trong /home:
- * client gọi API riêng và chỉ khi là học sinh —
- * GET/POST /api/users/me/check-in, POST /api/auth/me/wallet/daily-gift.
- *
- * Khách chưa đăng nhập (optionalAuth): chỉ nhận versions catalog công
- * khai, các mục của user để null/rỗng.
+ * GET /api/home — chỉ updatedAt/checkedAt + versions từng nhóm.
+ * Nhóm lỗi khi tính version → version:null, available:true để client giữ
+ * cache cũ và không gọi API nhóm đó trong lượt này; nhóm không áp dụng
+ * cho khách/vai này → available:false để client dùng mặc định, không
+ * dùng cache của vai khác.
  */
 router.get("/", optionalAuth, async (req, res, next) => {
   try {
-    const userId = req.user?.sub || null;
-    const role = req.user?.role || null;
-
-    const sections = {
-      wallet: userId ? () => getWallet(userId) : null,
-      notifications: userId ? () => notificationService.listByUser(userId, {}) : null,
-      dailyTasks: userId
-        ? async () => {
-            const tasks = await getUserTaskProgress(userId, "DAILY");
-            return {
-              scope: "DAILY",
-              tasks,
-              completedCount: tasks.filter((t) => t.completed).length,
-              totalCount: tasks.length,
-            };
-          }
-        : null,
-      recentProgress: userId ? () => recentProgress(userId, role) : null,
-      continueLesson:
-        userId && role === "student" ? () => getContinueLessonForStudent(userId) : null,
-      events:
-        userId && (role === "student" || role === "admin")
-          ? () => getActiveEventsForStudent(userId)
-          : null,
-      pet: userId
-        ? async () => {
-            const pet = await petService.getByUser(userId);
-            return petService.serialize(pet, await petService.getLook(userId));
-          }
-        : null,
-      chatUnread: userId
-        ? async () => {
-            const convs = await convService.listConversationsEnriched(userId);
-            return (convs || []).reduce((sum, c) => sum + (c.unread || 0), 0);
-          }
-        : null,
-      dueReminders: userId ? () => getDueReminders() : null,
-    };
-
-    const keys = Object.keys(sections);
-    const [settled, versionSettled] = await Promise.all([
-      Promise.allSettled(keys.map((k) => (sections[k] ? sections[k]() : Promise.resolve(null)))),
-      Promise.allSettled(
-        HOME_CATALOG_GROUPS.map((group) => loadCatalogGroup(group, { userId, role }))
-      ),
-    ]);
-    const data = {};
-    keys.forEach((k, i) => {
-      data[k] = settled[i].status === "fulfilled" ? settled[i].value : null;
+    const ctx = { userId: req.user?.sub || null, role: req.user?.role || null };
+    const settled = await Promise.allSettled(
+      HOME_GROUPS.map((group) =>
+        isGroupAvailable(group, ctx) ? loadHomeGroup(group, ctx) : Promise.resolve(undefined)
+      )
+    );
+    const versions = {};
+    HOME_GROUPS.forEach((group, i) => {
+      if (!isGroupAvailable(group, ctx)) {
+        versions[group] = unavailableVersion();
+      } else if (settled[i].status === "fulfilled") {
+        versions[group] = versionOfValue(settled[i].value);
+      } else {
+        versions[group] = { version: null, updatedAt: null, count: 0, available: true };
+      }
     });
-    for (const k of ["notifications", "recentProgress", "events", "dueReminders"]) {
-      if (!Array.isArray(data[k])) data[k] = [];
-    }
-    if (typeof data.chatUnread !== "number") data.chatUnread = 0;
-
-    // Nhóm nào lỗi khi tính version → null: client giữ cache cũ (nếu có)
-    // và không gọi catalog nhóm đó trong lượt này.
-    data.versions = {};
-    HOME_CATALOG_GROUPS.forEach((group, i) => {
-      data.versions[group] =
-        versionSettled[i].status === "fulfilled"
-          ? catalogVersionOf(versionSettled[i].value)
-          : null;
+    rememberHomeCatalogState(versions);
+    const checkedAt = new Date().toISOString();
+    sendSuccess(res, {
+      updatedAt: maxUpdatedAt(versions) || checkedAt,
+      checkedAt,
+      versions,
     });
-
-    sendSuccess(res, data);
   } catch (e) {
     next(e);
   }
