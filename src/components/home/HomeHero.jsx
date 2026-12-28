@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
   Backpack, BookOpen, Bot, Check, CheckCircle2, ChevronRight, Coins, Flame, Gift, GraduationCap,
-  LogIn, Play, ShipWheel, Sparkles, Star, Target, Ticket, Trophy,
+  ClipboardList, Clock3, LogIn, Play, ShipWheel, Sparkles, Star, Target, Ticket, Trophy,
 } from "lucide-react";
 import { taskService } from "../../services/taskService.js";
 import HomeCharacter from "./HomeCharacter.jsx";
@@ -130,9 +130,150 @@ function ContinueLessonPanel({ user, data, loading, goTo, onUserLogin }) {
   );
 }
 
+
+/* Section dưới Học tiếp (Nguyên yêu cầu 28/12): Bài tập sắp hạn — dữ
+ * liệu thật từ nhóm upcomingAssignments của /api/home (cache localStorage,
+ * API riêng /assignments). Học sinh thấy bài chưa nộp gần hạn nhất;
+ * giáo viên/admin thấy bài mình giao gần hạn + % đã nộp; phụ huynh/khách
+ * thấy lối vào đúng khu của mình, không bịa số. Không trùng Nhiệm vụ
+ * hôm nay (cột trái), Lịch học hay Sự kiện. */
+export function UpcomingAssignmentsPanel({ user, data, loading, goTo, onUserLogin, className = "" }) {
+  const assignments = Array.isArray(data?.assignments) ? data.assignments : [];
+  const completedIds = new Set((data?.completedIds || []).map(String));
+  const now = Date.now();
+  const deadlineMs = (a) => {
+    const ms = a?.deadline ? new Date(a.deadline).getTime() : NaN;
+    return Number.isFinite(ms) ? ms : null;
+  };
+  const active = assignments.filter((a) => a?.status === "ACTIVE");
+  const pending = user?.role === "student"
+    ? active.filter((a) => !completedIds.has(String(a.id)))
+    : active;
+  const sorted = [...pending].sort((a, b) => {
+    const da = deadlineMs(a); const db = deadlineMs(b);
+    if (da == null && db == null) return 0;
+    if (da == null) return 1;
+    if (db == null) return -1;
+    // Quá hạn lên trước (gần nhất), rồi bài sắp hạn tăng dần.
+    const rank = (ms) => (ms < now ? 0 : 1);
+    return rank(da) - rank(db) || (rank(da) === 0 ? db - da : da - db);
+  });
+  const next = sorted[0] || null;
+  const overdue = next && deadlineMs(next) != null && deadlineMs(next) < now;
+  const dueSoon = next && !overdue && deadlineMs(next) != null
+    && deadlineMs(next) - now <= 48 * 3600 * 1000;
+  const dueText = next?.deadline
+    ? `Hạn ${new Date(next.deadline).toLocaleString("vi-VN", {
+        day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
+      })}`
+    : "Không hạn nộp";
+  const questionCount = next ? (next.questionIds?.length ?? next.questionCount ?? 0) : 0;
+  const isStaff = user?.role === "teacher" || user?.role === "admin";
+
+  let body;
+  if (!user) {
+    body = (<>
+      <p className="gq-continue__title">Bài tập của bé</p>
+      <p className="gq-continue__sub">Đăng nhập để xem bài thầy cô giao và hạn nộp gần nhất.</p>
+      <button type="button" className="gq-continue__cta" onClick={onUserLogin}>
+        <LogIn aria-hidden="true" /> Đăng nhập để xem
+      </button>
+    </>);
+  } else if (user.role === "parent") {
+    body = (<>
+      <p className="gq-continue__title">Bài tập của con</p>
+      <p className="gq-continue__sub">Xem bài đã giao, hạn nộp và trạng thái nộp của con.</p>
+      <button type="button" className="gq-continue__cta" onClick={() => goTo("/parent/assignments")}>
+        <ClipboardList aria-hidden="true" /> Xem bài tập của con
+      </button>
+    </>);
+  } else if (loading && !data) {
+    body = (
+      <div className="gq-continue__loading" role="status" aria-label="Đang tải bài tập">
+        <span className="gq-continue__skeleton gq-continue__skeleton--title" />
+        <span className="gq-continue__skeleton" />
+        <span className="gq-continue__skeleton gq-continue__skeleton--bar" />
+        <small>Đang tải bài tập…</small>
+      </div>
+    );
+  } else if (next) {
+    body = (<>
+      <p className="gq-continue__title">{next.title || "Bài tập"}</p>
+      <p className="gq-continue__sub">
+        <Clock3 aria-hidden="true" /> {dueText}
+        {questionCount > 0 ? ` · ${questionCount} câu` : ""}
+        {next.isExam ? " · Bài kiểm tra" : ""}
+        {isStaff && next.className ? ` · Lớp ${next.className}` : ""}
+      </p>
+      {isStaff && next.targetCount != null ? (<>
+        <div className="gq-continue__bar" aria-hidden="true">
+          <span style={{ width: `${next.submittedPercent ?? 0}%` }} />
+        </div>
+        <p className="gq-continue__progress">
+          Đã nộp {next.submittedStudents ?? 0}/{next.targetCount}
+          {next.submittedPercent == null ? "" : ` (${next.submittedPercent}%)`}
+        </p>
+      </>) : (
+        <p className="gq-continue__progress">
+          {pending.length > 1
+            ? `Còn ${pending.length} bài chưa nộp`
+            : "Bài chưa nộp gần nhất của bé"}
+        </p>
+      )}
+      <div className="gq-continue__actions">
+        <button
+          type="button"
+          className="gq-continue__cta"
+          onClick={() => goTo(isStaff ? `/dashboard/assignments/${next.id}` : `/assignment/${next.code || next.id}`)}
+        >
+          <ClipboardList aria-hidden="true" /> {isStaff ? "Xem tiến độ" : "Làm bài"}
+        </button>
+        <button
+          type="button"
+          className="gq-continue__all"
+          onClick={() => goTo(isStaff ? "/dashboard/assignments" : "/assignment")}
+          title="Xem tất cả bài tập"
+        >
+          Tất cả
+        </button>
+      </div>
+    </>);
+  } else {
+    body = (<>
+      <p className="gq-continue__title"><CheckCircle2 aria-hidden="true" /> Không còn bài sắp hạn</p>
+      <p className="gq-continue__sub">
+        {isStaff
+          ? "Chưa có bài đang mở nào cần theo dõi hạn nộp."
+          : active.length > 0
+            ? "Bé đã nộp hết bài được giao. Giỏi lắm!"
+            : "Thầy cô giao bài mới sẽ hiện ở đây kèm hạn nộp."}
+      </p>
+      <button
+        type="button"
+        className="gq-continue__cta"
+        onClick={() => goTo(isStaff ? "/dashboard/assignments" : "/assignment")}
+      >
+        <ClipboardList aria-hidden="true" /> {isStaff ? "Quản lý bài tập" : "Xem bài tập"}
+      </button>
+    </>);
+  }
+
+  return (
+    <div className={`gq-academy-card gq-continue gq-upcoming ${className}`.trim()}>
+      <div className="gq-continue__head">
+        <span><ClipboardList aria-hidden="true" /> Bài tập sắp hạn</span>
+        {next && (overdue || dueSoon) && <b>{overdue ? "Quá hạn" : "Sắp hết hạn"}</b>}
+        {next && !overdue && !dueSoon && pending.length > 0 && <b>{pending.length} bài</b>}
+      </div>
+      {body}
+    </div>
+  );
+}
+
 export default function HomeHero({
   userAuth, loading, heroName, gameCount, petName, charCelebrate,
   dailyTasks, checkinState, onCheckedIn, events, continueLesson, continueLoading,
+  upcomingAssignments, upcomingLoading,
   goTo, scrollTo, onUserLogin, onEnterCode, onRandomPlay, onOpenAi,
   onTasksChanged, onCoinsChanged,
 }) {
@@ -325,6 +466,13 @@ export default function HomeHero({
             user={user}
             data={continueLesson}
             loading={continueLoading}
+            goTo={goTo}
+            onUserLogin={onUserLogin}
+          />
+          <UpcomingAssignmentsPanel
+            user={user}
+            data={upcomingAssignments}
+            loading={upcomingLoading}
             goTo={goTo}
             onUserLogin={onUserLogin}
           />
