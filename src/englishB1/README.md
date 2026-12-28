@@ -7,7 +7,9 @@ service, utils đều đọc contract từ đây.
 ## 0. Nguyên tắc cứng
 
 1. Không thêm thư viện ngoài (chỉ dùng `chartist` + `lucide-react` đã có).
-2. Không Backend mới → tiến độ học lưu **localStorage** (mở rộng API sau được).
+2. Tiến độ học luôn lưu **localStorage** (local-first, học offline bình thường).
+   Khi đăng nhập, `cloudSyncService` đồng bộ thêm lên tài khoản để đổi máy và
+   cho phụ huynh đã liên kết xem; **không đồng bộ `speaking.recording`**.
 3. **Không bao giờ giả lập**: không audio giả, không đường dẫn chết, không điểm
    "AI chấm" bịa, không kết quả Speech-to-Text bịa.
    Chưa có → ghi rõ trạng thái (`audioStatus: "missing"`, "Chưa khả dụng",
@@ -64,7 +66,9 @@ dùng `EnglishB1Shell` có tab nav riêng.
 <ExamResultPage examId={route.params?.examId} userAuth={userAuth} showToast={showToast} />
 ```
 
-- `userAuth`: `{ user, token } | null` — chỉ để hiển thị (tiến độ là cục bộ).
+- `userAuth`: `{ user, token } | null` — hiển thị tên + là mốc đồng bộ cloud
+  (`EnglishB1Shell` gọi `useEnglishB1CloudSync(userAuth)`); tiến độ vẫn là
+  local-first trên máy.
 - `showToast(msg, type)` — `type`: `"success" | "error" | "info"`.
 - **Mỗi trang tự render `EnglishB1Shell`** (App bọc `RouteShell showBack={false}`).
 
@@ -85,7 +89,9 @@ recordSpeakingAttempt(topicId, { recording })   // recording: dataURL | null
 saveExamAttempt(examId, attempt)          // attempt: xem examService.gradeExam
 recordActivity({ type, refId, label, score })   // lịch sử + biểu đồ (giữ 400 bản ghi)
 addStudySeconds(sec)
-getStreakDays()               // số ngày học liên tục
+getStreakDays(progress?)      // số ngày học liên tục
+getActiveDates(progress?)
+applyCloudProgress(merged)    // áp tiến độ đã gộp từ cloud (không touch updatedAt)
 resetProgress()
 ```
 
@@ -95,6 +101,7 @@ Snapshot shape (đọc theo, không tự bịa field):
 {
   version: 1,
   startedAt: ISO,
+  updatedAt: ISO | null,        // mốc sửa gần nhất ở client (dùng merge/sync)
   daily: { date: "YYYY-MM-DD", minutes, questions, correct, words },   // reset mỗi ngày
   vocabulary: { [wordId]: { status, level, correct, wrong, hard, lastReviewedAt, nextReviewAt } },
   //   status: "new" | "learning" | "learned" | "review"
@@ -108,6 +115,31 @@ Snapshot shape (đọc theo, không tự bịa field):
   studySeconds: number,
 }
 ```
+
+### `services/progressMerge.js` (thuần, dùng chung client + server)
+
+`sanitizeProgress(raw, { stripRecording })`, `mergeProgress(local, remote)`
+(gộp đối xứng, không mất tiến độ khi 2 thiết bị cùng học), `progressSignature`,
+`hasProgressData`. Server import module này để làm sạch trước khi lưu/trả phụ
+huynh; recording bị loại khi `stripRecording: true`.
+
+### `services/cloudSyncService.js` + `hooks/useEnglishB1CloudSync.js`
+
+- Meta localStorage `edu_english_b1_sync_v1`: `{ ownerUserId, lastSyncedAt,
+  pendingReset }`.
+- `syncEnglishB1Progress(userId)` (gọi tự động khi mount/đổi tài khoản, debounce
+  khi tiến độ đổi, khi có mạng lại) và `resetEnglishB1Progress(userId)`.
+- API backend (chỉ thao tác trên `req.user.sub`):
+  - `GET /api/english-b1/progress` → `{ exists, updatedAt, progress }`
+  - `PUT /api/english-b1/progress { progress, baseUpdatedAt }` → 409 kèm bản
+    hiện tại trong `data` khi thiết bị khác vừa ghi (client gộp rồi thử lại)
+  - `DELETE /api/english-b1/progress` → xóa bản cloud (reset local đặt
+    `pendingReset` để offline vẫn xóa nốt khi có mạng).
+- Nếu local có dữ liệu của `ownerUserId` khác tài khoản đang đăng nhập thì
+  **không sync** (`status: "mismatch"`); local rỗng mới được nhận owner mới.
+- Phụ huynh đã liên kết xem tại `GET /api/parents/children/:studentId/english-b1`
+  (backend kiểm tra `parentLinks`); section `English B1 của con` chỉ đọc, không
+  hiển thị/thu bản ghi âm.
 
 ### `services/vocabularyService.js`
 

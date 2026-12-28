@@ -8,6 +8,7 @@ import { getStudentHeatmap } from "./heatmapService.js";
 import { getClassById, getTeacherClasses, getClassStudents } from "./classService.js";
 import * as friendService from "./friendService.js";
 import * as blockService from "./blockService.js";
+import * as englishB1ProgressService from "./englishB1ProgressService.js";
 import { getAssignmentPreview, getAssignmentResult } from "./assignmentService.js";
 import { createNotification } from "./notificationService.js";
 import { validateUsername, normalizeUsername } from "../utils/username.js";
@@ -1161,6 +1162,16 @@ export async function getChildWeeklyReport(parentId, studentId) {
     weakest,
     strongest,
   };
+}
+
+/**
+ * Tiến độ English B1 con đã đồng bộ lên tài khoản — chỉ khi đã liên kết.
+ * Bản ghi cloud không chứa bản ghi âm; `hasData` cho UI phân biệt "chưa
+ * đồng bộ" với "đã đồng bộ nhưng chưa học".
+ */
+export async function getChildEnglishB1(parentId, studentId) {
+  await requireLinkedStudent(parentId, studentId);
+  return englishB1ProgressService.getForParent(studentId);
 }
 
 

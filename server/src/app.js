@@ -62,6 +62,7 @@ import aiDraftsRouter from "./routes/aiDrafts.js";
 import novelsRouter from "./routes/novels.js";
 import branchingNovelsRouter from "./routes/branchingNovels.js";
 import parentsRouter from "./routes/parents.js";
+import englishB1Router from "./routes/englishB1.js";
 import contactBookRouter from "./routes/contactBook.js";
 import pagesRouter from "./routes/pages.js";
 import lessonsRouter from "./routes/lessons.js";
@@ -222,6 +223,8 @@ app.use("/api/novels", novelsRouter);
 app.use("/api/branching-novels", branchingNovelsRouter);
 // Phụ huynh: đăng ký tài khoản parent, liên kết con bằng mã, báo cáo học tập.
 app.use("/api/parents", parentsRouter);
+// English B1: đồng bộ tiến độ local-first của chính tài khoản (cloud không lưu recording).
+app.use("/api/english-b1", englishB1Router);
 app.use("/api/contact-book", contactBookRouter);
 // Trang HTML tĩnh (vd trang chúc mừng sinh nhật): đọc công khai theo slug,
 // ghi chỉ giáo viên/admin — nội dung HTML lưu ở storage, Mongo giữ htmlUrl.

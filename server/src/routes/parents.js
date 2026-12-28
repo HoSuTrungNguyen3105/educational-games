@@ -372,6 +372,16 @@ router.post("/children/:studentId/friend-requests/:requestId/reject", authentica
 // ── Trang phụ huynh style admin: dữ liệu của con đã liên kết ────────────
 // Service kiểm tra liên kết ở từng hàm (chưa liên kết → 403).
 
+// GET /api/parents/children/:studentId/english-b1 — tiến độ English B1 con
+// đã đồng bộ (service kiểm tra liên kết; không gồm bản ghi âm).
+router.get("/children/:studentId/english-b1", authenticate, requireRoles("parent"), async (req, res) => {
+  try {
+    sendSuccess(res, await parentService.getChildEnglishB1(req.user.sub, req.params.studentId));
+  } catch (e) {
+    return fail(res, e);
+  }
+});
+
 // GET /api/parents/children/:studentId/heatmap — bản đồ nhiệt của riêng con.
 router.get("/children/:studentId/heatmap", authenticate, requireRoles("parent"), async (req, res) => {
   try {

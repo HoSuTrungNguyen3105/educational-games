@@ -68,6 +68,10 @@ export const parentApi = {
   async childWeeklyReport(studentId) {
     return apiFetch(`/parents/children/${studentId}/weekly-report`);
   },
+  /** Tiến độ English B1 con đã đồng bộ (không gồm bản ghi âm). */
+  async childEnglishB1(studentId) {
+    return apiFetch(`/parents/children/${studentId}/english-b1`);
+  },
   /** Công tắc nhận báo cáo tuần tự động { enabled, email, lastWeekSent }. */
   async weeklyReportPreference() {
     return apiFetch("/parents/weekly-report/preference");
