@@ -1,6 +1,6 @@
 import {
   Bell, BookOpen, Briefcase, CalendarDays, Gamepad2, GraduationCap, Languages,
-  Crown, Layers, MessageCircle, NotebookPen, Search, ShipWheel, Sparkles,
+  Crown, FolderHeart, Layers, Map, MessageCircle, NotebookPen, Search, ShipWheel, Sparkles,
 } from "lucide-react";
 import { hasUserPermission } from "../../config/roles.js";
 import { IconFile } from "../ui";
@@ -19,6 +19,8 @@ const NAV_ITEMS = (userAuth) => ([
   { key: "assignment", icon: IconFile, label: "Bài tập", type: "path", path: "/assignment", show: !!userAuth?.user },
   { key: "lessons", icon: BookOpen, label: "Bài học", type: "path", path: "/lessons", show: !!userAuth?.user },
   { key: "question-sets", icon: Layers, label: "Bộ đề luyện tập", type: "path", path: "/question-sets", show: !!userAuth?.user },
+  { key: "learning-path", icon: Map, label: "Lộ trình học", type: "path", path: "/learning-path", show: !!userAuth?.user },
+  { key: "portfolio", icon: FolderHeart, label: "Portfolio của bé", type: "path", path: "/portfolio", show: !!userAuth?.user },
   { key: "english-b1", icon: Languages, label: "Tiếng Anh B1", type: "path", path: "/english-b1", show: true },
   { key: "spin", icon: ShipWheel, label: "Vòng quay", type: "path", path: "/spin-wheel", show: !!userAuth?.user },
   { key: "tuyen-dung", icon: Briefcase, label: "Tuyển dụng", type: "path", path: "/tuyen-dung", show: hasUserPermission(userAuth?.user, "tuyen-dung") },
@@ -44,14 +46,14 @@ const NAV_ITEMS = (userAuth) => ([
 // Môn học / Thư giãn mở trang Danh mục đúng tab qua ?tab=, Nhập vai vào
 // /school-mission — không còn mục nào chỉ cuộn xuống section ở home.
 const MENU_GROUPS = [
-  { key: "learn", label: "Học tập", color: "#2563EB", keys: ["lessons", "assignment", "question-sets", "english-b1", "schedule", "itinerary", "reminders", "notes"] },
+  { key: "learn", label: "Học tập", color: "#2563EB", keys: ["lessons", "assignment", "question-sets", "learning-path", "portfolio", "english-b1", "schedule", "itinerary", "reminders", "notes"] },
   { key: "play", label: "Vui chơi & cộng đồng", color: "#DB2777", keys: ["games", "offline", "rpg", "spin", "friends", "chat", "tuyen-dung", "maou-gakuin"] },
 ];
 export const MENU_TINTS = {
   lessons: ["#DBEAFE", "#2563EB"], assignment: ["#E0E7FF", "#4F46E5"],
   "question-sets": ["#EDE9FE", "#7C3AED"], "english-b1": ["#FFE4E6", "#E11D48"],
   schedule: ["#FEF3C7", "#D97706"], itinerary: ["#CCFBF1", "#0F766E"], reminders: ["#FFEDD5", "#EA580C"],
-  tasks: ["#D1FAE5", "#059669"],
+  tasks: ["#D1FAE5", "#059669"], "learning-path": ["#CCFBF1", "#0F766E"], portfolio: ["#FCE7F3", "#DB2777"],
   games: ["#FCE7F3", "#DB2777"],
   offline: ["#FEF9C3", "#CA8A04"], rpg: ["#D1FAE5", "#059669"],
   spin: ["#F3E8FF", "#9333EA"],

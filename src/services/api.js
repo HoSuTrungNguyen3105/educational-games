@@ -1116,6 +1116,16 @@ export const permissionService = {
   },
 };
 
+export const learningPathService = {
+  async map() { return apiFetch("/api/learning-path/map", { _noCache: true }); },
+  async placement(subject) { return apiFetch(`/api/learning-path/placement${subject ? `?subject=${encodeURIComponent(subject)}` : ""}`, { _noCache: true }); },
+  async submitPlacement(subject, answers) { return apiFetch("/api/learning-path/placement/submit", { method: "POST", body: { subject, answers } }); },
+  async practice(skill, mode = "practice") { return apiFetch(`/api/learning-path/practice?skill=${encodeURIComponent(skill)}&mode=${mode}`, { _noCache: true }); },
+  async submitPractice(answers, mode = "practice") { return apiFetch("/api/learning-path/practice/submit", { method: "POST", body: { answers, mode } }); },
+  async dueReviews() { return apiFetch("/api/learning-path/review/due", { _noCache: true }); },
+  async answerReview(id, payload) { return apiFetch(`/api/learning-path/review/${encodeURIComponent(id)}/answer`, { method: "POST", body: payload }); },
+};
+
 export const wrongAnswersService = {
   async list() { return apiFetch("/api/wrong-answers", { _noCache: true }); },
   async create(payload) { return apiFetch("/api/wrong-answers", { method: "POST", body: payload }); },

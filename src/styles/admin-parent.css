@@ -3908,6 +3908,40 @@
 .inventory-catalog-admin__error{margin:0;border:1px solid #fecaca;border-radius:.75rem;background:#fef2f2;color:#991b1b;padding:.75rem 1rem}
 @media (max-width:767px){.inventory-catalog-admin__toolbar{grid-template-columns:minmax(0,1fr)}}
 
+/* ── Mục 9: Mã QR & nhập Excel (ClassAccessPage) ─────────────────────── */
+.class-access{display:flex;flex-direction:column;gap:1rem;min-width:0}
+.class-access__tabs{display:flex;flex-wrap:wrap;gap:.5rem}
+.class-access__tab{border:1px solid rgb(30 41 59/.15);border-radius:9999px;background:#fff;color:rgb(30 41 59);font-size:.875rem;font-weight:700;padding:.5rem 1rem;cursor:pointer}
+.class-access__tab:hover{border-color:#0f766e}
+.class-access__tab--active{border-color:#0f766e;background:#ccfbf1;color:#115e59}
+.class-access__panel{display:flex;flex-direction:column;gap:.85rem;border:1px solid rgb(30 41 59/.08);border-radius:1rem;background:#fff;padding:1rem;min-width:0}
+.class-access__section-title{display:flex;align-items:center;gap:.5rem;margin:0;font-size:1rem;font-weight:800;color:rgb(30 41 59)}
+.class-access__form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.75rem;align-items:end}
+.class-access__label{display:flex;flex-direction:column;gap:.35rem;font-size:.8125rem;font-weight:700;color:#475569;min-width:0}
+.class-access__row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.class-access__row--between{justify-content:space-between}
+.class-access__icon{width:1rem;height:1rem;flex:none;vertical-align:-.15em}
+.class-access__muted{margin:0;color:#64748b;font-size:.875rem;line-height:1.45}
+.class-access__error{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;margin:0;border:1px solid #fecaca;border-radius:.75rem;background:#fef2f2;color:#991b1b;padding:.75rem 1rem;font-size:.875rem}
+.class-access__block{display:flex;flex-direction:column;gap:.75rem;min-width:0}
+.class-access__qr-card{display:flex;flex-wrap:wrap;gap:1.25rem;align-items:center;border:2px dashed #f59e0b;border-radius:1rem;background:#fffbeb;padding:1rem}
+.class-access__qr-info{display:flex;flex-direction:column;gap:.5rem;min-width:min(100%,16rem);flex:1}
+.class-access__qr-title{margin:0;font-size:1.05rem;font-weight:800;color:rgb(30 41 59)}
+.class-access__qr-code{margin:0;font-family:ui-monospace,monospace;font-size:1.6rem;font-weight:800;letter-spacing:.12em;color:rgb(30 41 59)}
+.class-access__table-wrap{overflow-x:auto;min-width:0}
+.class-access__table{width:100%;border-collapse:collapse;font-size:.875rem}
+.class-access__table th,.class-access__table td{padding:.55rem .65rem;border-bottom:1px solid rgb(30 41 59/.08);text-align:left;vertical-align:top}
+.class-access__table th{color:#64748b;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.class-access__mono{font-family:ui-monospace,monospace;white-space:nowrap}
+.class-access__detail{color:#475569;min-width:12rem}
+.class-access__badge{display:inline-flex;border-radius:9999px;padding:.15rem .6rem;font-size:.75rem;font-weight:800;white-space:nowrap;background:#e2e8f0;color:#334155}
+.class-access__badge--active,.class-access__badge--ok{background:#dcfce7;color:#166534}
+.class-access__badge--expired,.class-access__badge--duplicate,.class-access__badge--warning{background:#fef3c7;color:#92400e}
+.class-access__badge--revoked,.class-access__badge--exhausted,.class-access__badge--error{background:#fee2e2;color:#991b1b}
+.class-access__file-input{display:none}
+.class-access__issue-list{margin:0;padding-left:1.25rem;color:#991b1b;font-size:.875rem;line-height:1.6}
+@media print{.class-access__tabs,.class-access__form-grid{display:none}}
+
 /* English B1 — tiến độ con đã đồng bộ (Góc phụ huynh). */
 .english-b1-section__block{display:flex;flex-direction:column;gap:1rem;min-width:0}
 .english-b1-section__title{margin:0;font-size:1.5rem;line-height:1.9rem;font-weight:800;color:#1e293b}

@@ -41,6 +41,8 @@ router.post("/", async (req, res, next) => {
           $inc: { count: 1 },
           $set: {
             lastAt: now,
+            // Ôn cách quãng (mục 2): sai lại → hẹn ôn ngày mai, streak về 0.
+            streak: 0, intervalDays: 1, dueAt: new Date(now.getTime() + 24 * 60 * 60 * 1000),
             yourAnswer: cut(body.yourAnswer, 500) || existing.yourAnswer || "",
             subject: cut(body.subject, 80) || existing.subject || "",
             source: cut(body.source, 120) || existing.source || "",
@@ -59,6 +61,7 @@ router.post("/", async (req, res, next) => {
       subject: cut(body.subject, 80),
       source: cut(body.source, 120),
       count: 1,
+      streak: 0, intervalDays: 1, dueAt: new Date(now.getTime() + 24 * 60 * 60 * 1000),
       createdAt: now,
       lastAt: now,
     };

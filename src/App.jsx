@@ -86,9 +86,11 @@ const StorePage = lazy(() => import("./pages/user/StorePage.jsx"));
 const LeaderboardPage = lazy(() => import("./pages/user/LeaderboardPage.jsx"));
 const AchievementsPage = lazy(() => import("./pages/user/AchievementsPage.jsx"));
 const WrongAnswersPage = lazy(() => import("./pages/user/WrongAnswersPage.jsx"));
+const LearningPathPage = lazy(() => import("./pages/user/LearningPathPage.jsx"));
 const RemindersPage = lazy(() => import("./pages/user/RemindersPage.jsx"));
 const AiLearningAnalysisPage = lazy(() => import("./pages/user/AiLearningAnalysisPage.jsx"));
 const AiTutorPage = lazy(() => import("./pages/user/AiTutorPage.jsx"));
+const PortfolioPage = lazy(() => import("./pages/user/PortfolioPage.jsx"));
 const KidDashboard = lazy(() => import("./pages/user/KidDashboard.jsx"));
 const FindFriendsScreen = lazy(() => import("./pages/user/FindFriendsScreen.jsx"));
 const DailyTasksPage = lazy(() => import("./pages/user/DailyTasksPage.jsx"));
@@ -98,6 +100,7 @@ const SchedulePage = lazy(() => import("./pages/user/SchedulePage.jsx"));
 const SpinWheel = lazy(() => import("./pages/user/SpinWheel.jsx"));
 const ConversationListScreen = lazy(() => import("./pages/user/ConversationListScreen.jsx"));
 const AssignmentJoin = lazy(() => import("./pages/user/AssignmentJoin.jsx"));
+const JoinCodePage = lazy(() => import("./pages/JoinCodePage.jsx"));
 const AssignmentTake = lazy(() => import("./pages/user/AssignmentTake.jsx"));
 const LoginScreen = lazy(() => import("./pages/LoginScreen.jsx"));
 const UserLoginScreen = lazy(() => import("./pages/user/UserLoginScreen.jsx"));
@@ -170,7 +173,9 @@ function App() {
     (new URLSearchParams(window.location.search).has("skipOnboarding") ||
       // Mở link mời coop khi chưa đăng nhập: vào thẳng trang game để
       // đăng nhập rồi tự join phòng, không chặn bởi onboarding.
-      /[?&]coop=[A-Za-z0-9]{4,10}/.test(window.location.hash || ""));
+      /[?&]coop=[A-Za-z0-9]{4,10}/.test(window.location.hash || "") ||
+      // Quét mã QR lớp/phụ huynh: vào thẳng trang dùng mã.
+      (window.location.hash || "").startsWith("#/join-code/"));
   const needOnboarding = !user && !kidSettings.onboarded && !skipOnboarding;
 
   const handleRegister = async (data) => {
@@ -368,6 +373,11 @@ function App() {
         <WrongAnswersPage userAuth={userAuth} onBack={() => navigate("/")} />
       </RouteShell>
     ),
+    "learning-path": () => (
+      <RouteShell toast={toast} showBack={false}>
+        <LearningPathPage userAuth={userAuth} onBack={() => navigate("/")} showToast={showToast} />
+      </RouteShell>
+    ),
     reminders: () => (
       <RouteShell toast={toast} showBack={false}>
         <RemindersPage userAuth={userAuth} onBack={() => navigate("/")} showToast={showToast} />
@@ -405,7 +415,29 @@ function App() {
     "ai-tutor": () => (
       <AiTutorPage userAuth={userAuth} onUserLogin={() => setShowUserLogin(true)} />
     ),
+    // Portfolio của bé + comment (mục 8) — trang học sinh thường trong
+    // RouteShell; studentId chỉ có khi phụ huynh/giáo viên mở của một bé.
+    portfolio: () => (
+      <RouteShell toast={toast} showBack={false}>
+        <PortfolioPage
+          userAuth={userAuth}
+          studentId={route.params?.studentId}
+          onUserLogin={() => setShowUserLogin(true)}
+          showToast={showToast}
+        />
+      </RouteShell>
+    ),
     "assignment-join": () => <AssignmentJoin userAuth={userAuth} />,
+    // Quét mã QR lớp/phụ huynh (mục 9) — không qua onboarding, trang tự
+    // hướng đăng nhập đúng cổng rồi xác nhận dùng mã.
+    "join-code": () => (
+      <JoinCodePage
+        code={route.params?.code}
+        userAuth={userAuth}
+        onUserLogin={() => setShowUserLogin(true)}
+        showToast={showToast}
+      />
+    ),
     "assignment-take": () => <AssignmentTake code={route.params?.code} />,
     "LearningPlatformWithAITutor":() => <LearningPlatformWithAITutor />,
     // Bài học AI Studio (đợt 3): danh sách trong RouteShell như các trang

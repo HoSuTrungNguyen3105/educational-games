@@ -33,6 +33,7 @@ export const ADMIN_PAGE_IMPORTERS = {
   'admin-communication': () => import('./CommunicationCenterPage.jsx'),
   'admin-profile': () => import('./TeacherProfile.jsx'),
   'admin-classes': () => import('./ClassManagement.jsx'),
+  'admin-class-access': () => import('./ClassAccessPage.jsx'),
   'admin-class-tools': () => import('./class-tools/ClassToolsPage.jsx'),
   'admin-heatmap': () => import('./KnowledgeHeatmapPage.jsx'),
   'admin-schedule': () => import('./ClassScheduleManagement.jsx'),

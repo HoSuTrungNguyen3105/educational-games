@@ -83,6 +83,8 @@ const ROUTES = [
   { name: "admin-daily-tasks", pattern: "/dashboard/daily-tasks" },
   { name: "admin-spin-wheel", pattern: "/dashboard/spin-wheel" },
   { name: "admin-classes", pattern: "/dashboard/classes" },
+  // Mục 9: mã QR lớp/phụ huynh có hạn + nhập Excel xem trước.
+  { name: "admin-class-access", pattern: "/dashboard/class-access" },
   // Công cụ lớp học (gọi tên, điểm thi đua tại lớp…): dữ liệu roster lưu
   // localStorage máy giáo viên, không qua API.
   { name: "admin-class-tools", pattern: "/dashboard/class-tools" },
@@ -163,12 +165,20 @@ const ROUTES = [
   { name: "leaderboard",  pattern: "/leaderboard" },
   { name: "achievements", pattern: "/achievements" },
   { name: "wrong-answers", pattern: "/wrong-answers" },
+  { name: "learning-path", pattern: "/learning-path" },
   { name: "reminders",    pattern: "/reminders" },
   { name: "schedule",     pattern: "/schedule" },
   { name: "attendance",   pattern: "/attendance" },
   { name: "ai-learning",  pattern: "/ai-learning" },
   { name: "ai-tutor",     pattern: "/ai-tutor" },
+  // Portfolio của bé (mục 8): của mình, hoặc /portfolio/{studentId} cho
+  // phụ huynh đã liên kết / giáo viên của lớp xem + nhận xét theo quyền.
+  { name: "portfolio",    pattern: "/portfolio" },
+  { name: "portfolio",    pattern: "/portfolio/:studentId" },
   { name: "assignment-join", pattern: "/assignment" },
+  // Quét mã QR lớp/phụ huynh (mục 9): /join-code/<MÃ> — trang dùng mã
+  // tự nhận diện vai trò sau đăng nhập.
+  { name: "join-code", pattern: "/join-code/:code" },
   { name: "assignment-take", pattern: "/assignment/:code" },
   // Trang Danh mục bài học & trò chơi: duyệt môn → chủ đề → game
   { name: "categories",   pattern: "/categories" },

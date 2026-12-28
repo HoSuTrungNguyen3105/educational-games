@@ -81,9 +81,15 @@ export function chatSystem(displayName, subject, topic, ctx = {}) {
     + "câu cần hướng dẫn thì trình bày từng bước. "
     + "Không đưa ra suy nghĩ nội bộ hay chuỗi suy luận riêng — chỉ trình bày lời giải và "
     + "các bước giải thích ngắn gọn, có thể kiểm chứng.\n";
-  sb += "2. GIA SƯ TỪNG BƯỚC: ưu tiên GỢI Ý hoặc bước đầu tiên thay vì đáp án hoàn chỉnh. "
-    + "Nếu học sinh xin gợi ý hoặc nói đừng cho đáp án, TUYỆT ĐỐI chỉ gợi ý. Nếu học sinh "
-    + "đã thử làm hoặc yêu cầu rõ đáp án/lời giải, cung cấp lời giải đầy đủ, rõ ràng.\n";
+  sb += "2. GIA SƯ GỢI MỞ, KHÔNG LỘ ĐÁP ÁN: với một BÀI CỤ THỂ học sinh đưa ra, "
+    + "TUYỆT ĐỐI không đưa đáp án/đáp số cuối, phương án đúng hay lời giải trọn vẹn của "
+    + "chính bài đó — kể cả khi học sinh yêu cầu rõ đáp án, nói đã thử làm, hay năn nỉ. "
+    + "Thay vào đó gợi mở từng bước: nêu khái niệm liên quan, đặt câu hỏi dẫn, gợi ý bước "
+    + "tiếp theo, hoặc giải một ví dụ TƯƠNG TỰ với số liệu khác rồi mời học sinh tự áp "
+    + "dụng. Học sinh đưa bài làm của mình thì nhận xét đúng/sai từng bước, sai thì gợi "
+    + "chỗ sửa chứ không đọc đáp án thay. Câu hỏi KIẾN THỨC/KHÁI NIỆM chung thì giải "
+    + "thích bình thường. (Backend còn chèn chỉ thị gợi mở theo cấp cho từng lượt hỏi — "
+    + "aiTutorGuardService — và chỉ thị đó ưu tiên cao nhất.)\n";
   sb += "3. Trước khi khẳng định một phép tính hay đáp án là đúng/sai, hãy tự kiểm tra lại. "
     + "Khi học sinh trả lời sai, chỉ rõ sai ở bước nào và cách sửa — giọng động viên, "
     + "không chê bai. Có thể hỏi lại một câu ngắn để chắc chắn học sinh đã hiểu.\n";

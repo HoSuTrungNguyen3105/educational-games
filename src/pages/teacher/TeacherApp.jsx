@@ -37,6 +37,7 @@ const SpinWheelAdmin = lazy(ADMIN_PAGE_IMPORTERS['admin-spin-wheel']);
 const CommunicationCenterPage = lazy(ADMIN_PAGE_IMPORTERS['admin-communication']);
 const TeacherProfile = lazy(ADMIN_PAGE_IMPORTERS['admin-profile']);
 const ClassManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-classes']);
+const ClassAccessPage = lazy(ADMIN_PAGE_IMPORTERS['admin-class-access']);
 const ClassToolsPage = lazy(ADMIN_PAGE_IMPORTERS['admin-class-tools']);
 const KnowledgeHeatmapPage = lazy(ADMIN_PAGE_IMPORTERS['admin-heatmap']);
 const ClassScheduleManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-schedule']);
@@ -209,6 +210,7 @@ export default function TeacherApp({ user, route, onLogout, showToast, toast }) 
         {page === "admin-chat" && <CommunicationCenterPage user={user} showToast={showToast} initialTab="messages" />}
         {page === "admin-profile" && <TeacherProfile user={user} onLogout={onLogout} showToast={showToast} />}
         {page === "admin-classes" && <ClassManagement user={user} showToast={showToast} />}
+        {page === "admin-class-access" && <ClassAccessPage user={user} showToast={showToast} />}
         {page === "admin-class-tools" && <ClassToolsPage showToast={showToast} />}
         {page === "admin-heatmap" && <KnowledgeHeatmapPage showToast={showToast} />}
         {page === "admin-schedule" && <ClassScheduleManagement showToast={showToast} />}

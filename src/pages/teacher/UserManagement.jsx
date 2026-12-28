@@ -759,6 +759,10 @@ export default function UserManagement({ user, showToast }) {
           <div className="user__panel--3 admin-panel-surface admin-bg-surface anim-pop">
             <h3 className="user__subsection-title">Nhập người dùng từ CSV</h3>
             <p className="user__text--4 admin-muted-text">
+              Nhập file Excel (.xlsx) có xem trước trùng/lỗi từng dòng ở mục{" "}
+              <a href="#/dashboard/class-access">Mã QR &amp; nhập Excel</a> — giáo viên cũng nhập được học sinh vào lớp của mình ở đó.
+            </p>
+            <p className="user__text--4 admin-muted-text">
               File CSV (Excel: Lưu dạng CSV UTF-8) có cột <b>Họ tên</b> bắt buộc; các cột Tên đăng nhập, Email,
               Họ tên đầy đủ, Số điện thoại, Mật khẩu, Vai trò, Lớp, Giới tính tuỳ chọn. Để trống tên đăng nhập sẽ tự sinh từ họ tên,
               mật khẩu trống mặc định <b>123456</b>, lớp khớp theo mã hoặc tên lớp.

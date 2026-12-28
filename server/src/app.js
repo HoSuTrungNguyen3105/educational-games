@@ -39,10 +39,12 @@ import tasksRouter from "./routes/tasks.js";
 import gameEventsRouter from "./routes/gameEvents.js";
 import notificationsRouter from "./routes/notifications.js";
 import classesRouter from "./routes/classes.js";
+import classAccessRouter from "./routes/classAccess.js";
 import assignmentsRouter from "./routes/assignments.js";
 import heatmapRouter from "./routes/heatmap.js";
 import recruitmentRouter from "./routes/recruitment.js";
 import remediationRouter from "./routes/remediation.js";
+import learningPathRouter from "./routes/learningPath.js";
 import eventsRouter from "./routes/events.js";
 import avatarRouter from "./routes/avatar.js";
 import gardenRouter from "./routes/garden.js";
@@ -62,6 +64,7 @@ import aiDraftsRouter from "./routes/aiDrafts.js";
 import novelsRouter from "./routes/novels.js";
 import branchingNovelsRouter from "./routes/branchingNovels.js";
 import parentsRouter from "./routes/parents.js";
+import portfolioRouter from "./routes/portfolio.js";
 import englishB1Router from "./routes/englishB1.js";
 import contactBookRouter from "./routes/contactBook.js";
 import pagesRouter from "./routes/pages.js";
@@ -192,10 +195,13 @@ app.use("/api/tasks", tasksRouter);
 app.use("/api/game-events", gameEventsRouter);
 app.use("/api/notifications", notificationsRouter);
 app.use("/api/classes", classesRouter);
+// Mục 9: mã QR lớp/phụ huynh có hạn + nhập Excel xem trước.
+app.use("/api/class-access", classAccessRouter);
 app.use("/api/assignments", assignmentsRouter);
 app.use("/api/heatmap", heatmapRouter);
 app.use("/api/recruitment", recruitmentRouter);
 app.use("/api/remediation", remediationRouter);
+app.use("/api/learning-path", learningPathRouter);
 app.use("/api/events", eventsRouter);
 app.use("/api/avatar", avatarRouter);
 app.use("/api/garden", gardenRouter);
@@ -223,6 +229,8 @@ app.use("/api/novels", novelsRouter);
 app.use("/api/branching-novels", branchingNovelsRouter);
 // Phụ huynh: đăng ký tài khoản parent, liên kết con bằng mã, báo cáo học tập.
 app.use("/api/parents", parentsRouter);
+// Portfolio của bé + comment phụ huynh/giáo viên (mục 8) — quyền chốt ở service.
+app.use("/api/portfolio", portfolioRouter);
 // English B1: đồng bộ tiến độ local-first của chính tài khoản (cloud không lưu recording).
 app.use("/api/english-b1", englishB1Router);
 app.use("/api/contact-book", contactBookRouter);

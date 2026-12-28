@@ -174,7 +174,7 @@ router.get("/model-settings", authenticate, requireRoles("admin"), async (_req, 
   }
 });
 
-router.post("/chat", authenticate, requireAiEnabled, async (req, res) => {
+router.post("/chat", authenticate, requireRoles("student", "teacher", "admin"), requireAiEnabled, async (req, res) => {
   try {
     const { message, subject, topic, conversationId, history } = req.body || {};
     const data = await callAiBackend("/api/ai/chat", {
@@ -329,7 +329,7 @@ router.delete("/corrections/:id", authenticate, requireRoles("teacher", "admin")
  * ngữ cảnh, rồi truyền xuống AI Service. AI Service không tự chấm và không cần gọi
  * ngược lại endpoint `explain-context`.
  */
-router.post("/explain", authenticate, requireAiEnabled, async (req, res) => {
+router.post("/explain", authenticate, requireRoles("student", "teacher", "admin"), requireAiEnabled, async (req, res) => {
   try {
     const { questionId, gameId, answer, reveal, followUp } = req.body || {};
     const qid = String(questionId || "").trim();
@@ -525,7 +525,7 @@ async function handleLearningAnalysis(req, res) {
   }
 }
 
-router.post("/learning-analysis", authenticate, requireAiEnabled, handleLearningAnalysis);
+router.post("/learning-analysis", authenticate, requireRoles("student", "teacher", "admin"), requireAiEnabled, handleLearningAnalysis);
 
 // ───────────────────── Tổng quan lớp (số liệu hệ thống, KHÔNG gọi AI) ─────────────────────
 //
@@ -629,9 +629,13 @@ function chatLogFiltersFrom(source = {}) {
 // ── Lịch sử hội thoại AI Gia Sư của chính tài khoản ─────────────────
 // Đọc/xoá KHÔNG qua requireAiEnabled: AI tắt vẫn xem/xoá được lịch sử cũ.
 // Phạm vi luôn là req.user.sub trong token — client không khai userId.
+// ĐÚNG QUYỀN (mục 4): chỉ học sinh/giáo viên/admin dùng AI Gia Sư và xem
+// lịch sử CỦA CHÍNH MÌNH; phụ huynh không chat/xem lịch sử AI của con ở
+// đây (theo dõi con qua portfolio/báo cáo), giáo viên cũng không xem
+// được lịch sử của học sinh — chỉ admin xem toàn bộ qua /chat-logs.
 
 /** GET /api/ai/conversations — danh sách hội thoại của mình. */
-router.get("/conversations", authenticate, async (req, res) => {
+router.get("/conversations", authenticate, requireRoles("student", "teacher", "admin"), async (req, res) => {
   try {
     sendSuccess(res, { items: await listUserConversations(req.user.sub) });
   } catch (e) {
@@ -641,7 +645,7 @@ router.get("/conversations", authenticate, async (req, res) => {
 });
 
 /** GET /api/ai/conversations/:id — mở lại một hội thoại của mình. */
-router.get("/conversations/:id", authenticate, async (req, res) => {
+router.get("/conversations/:id", authenticate, requireRoles("student", "teacher", "admin"), async (req, res) => {
   try {
     const data = await getUserConversation(req.user.sub, req.params.id);
     if (!data) return sendError(res, "Không tìm thấy cuộc trò chuyện này.", 404);
@@ -653,7 +657,7 @@ router.get("/conversations/:id", authenticate, async (req, res) => {
 });
 
 /** DELETE /api/ai/conversations/:id — xoá một hội thoại của mình. */
-router.delete("/conversations/bulk", authenticate, async (req, res) => {
+router.delete("/conversations/bulk", authenticate, requireRoles("student", "teacher", "admin"), async (req, res) => {
   const parsed = parseBulkIds(req.body);
   if (parsed.error) return sendError(res, parsed.error, 400);
   const result = await runBulkDelete(parsed.ids, async (id) => {
@@ -662,7 +666,7 @@ router.delete("/conversations/bulk", authenticate, async (req, res) => {
   sendSuccess(res, bulkResultPayload(result), "Đã xử lý xóa hàng loạt");
 });
 
-router.delete("/conversations/:id", authenticate, async (req, res) => {
+router.delete("/conversations/:id", authenticate, requireRoles("student", "teacher", "admin"), async (req, res) => {
   try {
     const deleted = await deleteUserConversation(req.user.sub, req.params.id);
     if (!deleted) return sendError(res, "Không tìm thấy cuộc trò chuyện này.", 404);
