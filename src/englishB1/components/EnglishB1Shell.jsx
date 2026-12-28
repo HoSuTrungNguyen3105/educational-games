@@ -5,8 +5,18 @@ import { navigate } from "../../lib/router.js";
 import {
   LayoutDashboard, BookOpen, SpellCheck, Headphones, Newspaper,
   PenLine, Mic, ClipboardCheck, BarChart3, Flame,
+  Cloud, CloudOff, RefreshCw, AlertTriangle,
 } from "lucide-react";
 import StudentPageHeader from "../../components/student/StudentPageHeader.jsx";
+import { useEnglishB1CloudSync } from "../hooks/useEnglishB1CloudSync.js";
+
+const SYNC_BADGE = {
+  syncing: { label: "Đang đồng bộ…", icon: RefreshCw, iconClass: "animate-spin text-teal" },
+  synced: { label: "Đã đồng bộ", icon: Cloud, iconClass: "text-teal" },
+  offline: { label: "Ngoại tuyến", icon: CloudOff, iconClass: "text-[#8A7C63]" },
+  error: { label: "Lỗi đồng bộ", icon: AlertTriangle, iconClass: "text-ticket" },
+  mismatch: { label: "Tài khoản khác", icon: AlertTriangle, iconClass: "text-ticket" },
+};
 
 const TABS = [
   { key: "dashboard", label: "Tổng quan", icon: LayoutDashboard, path: "/english-b1" },
@@ -35,6 +45,13 @@ export default function EnglishB1Shell({
   const current = TABS.find((t) => t.key === active) || TABS[0];
   const heading = title || current.label;
   const userName = userAuth?.user?.displayName || userAuth?.user?.name || userAuth?.user?.username;
+  const sync = useEnglishB1CloudSync(userAuth);
+  const syncMeta = userAuth?.user ? SYNC_BADGE[sync.status] : null;
+  const SyncIcon = syncMeta?.icon;
+  const syncTitle = sync.error
+    || (sync.status === "synced" && sync.lastSyncedAt
+      ? `Đồng bộ lúc ${new Date(sync.lastSyncedAt).toLocaleString("vi-VN")}`
+      : "Đồng bộ tiến độ English B1 lên tài khoản");
 
   return (
     <div className="flex-1 flex flex-col min-h-0 bg-paper text-ink">
@@ -50,6 +67,15 @@ export default function EnglishB1Shell({
                 {Number.isFinite(streak) && streak > 0 && (
                   <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-gold/15 text-[11px] font-mono font-semibold text-ink" title="Số ngày học liên tục">
                     <Flame className="w-3.5 h-3.5 text-ticket" /> {streak}
+                  </span>
+                )}
+                {syncMeta && SyncIcon && (
+                  <span
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-ink/5 text-[11px] font-body font-semibold text-ink"
+                    title={syncTitle}
+                  >
+                    <SyncIcon className={`w-3.5 h-3.5 ${syncMeta.iconClass}`} />
+                    <span>{syncMeta.label}</span>
                   </span>
                 )}
                 {userName && <span className="hidden sm:inline-block max-w-[140px] truncate text-xs font-body text-[#8A7C63]">{userName}</span>}

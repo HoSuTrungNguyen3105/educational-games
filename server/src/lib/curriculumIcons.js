@@ -17,7 +17,6 @@ export const CURRICULUM_ICONS = {
   "space-3d": { label: "Không gian 3D", file: "space-3d.svg" },
   "default": { label: "Mặc định", file: "default.svg" },
 };
-export const CURRICULUM_ICON_KEYS = Object.keys(CURRICULUM_ICONS);
 const EMOJI_TO_KEY = {
   "🔢": "counting",
   "🔤": "alphabet",
@@ -42,7 +41,6 @@ export function resolveCurriculumIconKey(topic) {
   return EMOJI_TO_KEY[String(topic?.icon || "").trim()] || "default";
 }
 export const curriculumIconUrl = (key) => {
-  const k = isCurriculumIconKey(key) ? key : "default";
   return `/educational-games/curriculum-icons/${key}.svg`;
 };
 export const withCurriculumIcon = (topic) => {

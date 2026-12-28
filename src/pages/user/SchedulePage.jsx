@@ -7,7 +7,7 @@ import { Loader, ErrorState, PrimaryButton, Modal, ConfirmModal } from "../../co
 import { useConfirm } from "../../hooks/useConfirm.js";
 import { useSubjectOptions } from "../../lib/hooks.js";
 import { navigate } from "../../lib/router.js";
-import StudentPageHeader, { StudentPageLayout } from "../../components/student/StudentPageHeader.jsx";
+import { StudentPageLayout } from "../../components/student/StudentPageHeader.jsx";
 
 // Trang Lịch học: thời khóa biểu lặp lại hằng tuần, hiển thị như lịch.
 // - Chế độ Tuần: cột theo thứ, hàng theo giờ. Điện thoại xem từng ngày.
@@ -183,11 +183,33 @@ function EntryFormModal({ initial, classes, isStaff, busy, error, onClose, onSav
   );
 }
 
+// Chiều cao còn lại từ đỉnh phần tử tới đáy màn hình.
+function useFitHeight() {
+  const [node, setNode] = useState(null);
+  const [height, setHeight] = useState(520);
+  useEffect(() => {
+    if (!node) return undefined;
+    const fit = () => setHeight(window.innerHeight - node.getBoundingClientRect().top - window.scrollY - 16);
+    const observer = new ResizeObserver(fit);
+    observer.observe(document.body);
+    observer.observe(node.parentElement);
+    window.addEventListener("resize", fit);
+    fit();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", fit);
+    };
+  }, [node]);
+  return [setNode, height];
+}
+
 function WeekView({ byDay, weekStart, today, selectedDay, onSelectDay, onOpen, onAddAt }) {
   const all = [...byDay.values()].flat();
   const firstHour = Math.min(7, ...all.map((e) => Math.floor(toMinutes(e.startTime) / 60)));
   const lastHour = Math.min(24, Math.max(18, ...all.map((e) => Math.ceil(Math.max(toMinutes(e.endTime), toMinutes(e.startTime) + 30) / 60))));
   const hours = Array.from({ length: lastHour - firstHour }, (_, i) => firstHour + i);
+  const [fitRef, fitHeight] = useFitHeight();
+  const HOUR_HEIGHT = Math.max(32, (fitHeight - 88) / hours.length);
   const height = hours.length * HOUR_HEIGHT;
   const todayKey = today.toDateString();
   const nowMin = today.getHours() * 60 + today.getMinutes();
@@ -233,7 +255,7 @@ function WeekView({ byDay, weekStart, today, selectedDay, onSelectDay, onOpen, o
         })}
       </div>
 
-      <div className="max-h-[76vh] overflow-y-auto rounded-3xl border border-[#E7D9BE] bg-white shadow-[0_10px_30px_rgba(138,124,99,0.08)]">
+      <div ref={fitRef} style={{ maxHeight: Math.max(360, fitHeight) }} className="overflow-y-auto rounded-3xl border border-[#E7D9BE] bg-white shadow-[0_10px_30px_rgba(138,124,99,0.08)]">
         <div className={`${GRID_COLS} sticky top-0 z-20 border-b border-[#E7D9BE] bg-[#FBF6EA] shadow-[0_2px_10px_rgba(138,124,99,0.06)]`}>
           <span className="flex items-end justify-end pb-2 pr-2 text-[10px] font-bold uppercase tracking-wide text-[#8A7C63]/70">Giờ</span>
           {WEEKDAYS.map((w, i) => {
@@ -243,12 +265,12 @@ function WeekView({ byDay, weekStart, today, selectedDay, onSelectDay, onOpen, o
             return (
               <div
                 key={w.d}
-                className={`border-l border-[#E7D9BE] px-1 py-2.5 text-center ${isWeekend ? "bg-[#F7F0E1]" : ""} ${selectedDay === w.d ? "block" : "hidden md:block"}`}
+                className={`border-l border-[#E7D9BE] px-1 py-1 text-center ${isWeekend ? "bg-[#F7F0E1]" : ""} ${selectedDay === w.d ? "block" : "hidden md:block"}`}
               >
                 <p className={`text-[11px] font-extrabold uppercase tracking-wide ${isToday ? "text-[#0f766e]" : isWeekend ? "text-[#B45309]" : "text-[#8A7C63]"}`}>
                   {w.label}
                 </p>
-                <p className={`mx-auto mt-1 grid h-8 w-8 place-items-center rounded-full font-display text-sm font-bold ${isToday ? "bg-[#1B998B] text-white shadow-md ring-4 ring-[#1B998B]/15" : "text-ink"}`}>
+                <p className={`mx-auto mt-0.5 grid h-7 w-7 place-items-center rounded-full font-display text-sm font-bold ${isToday ? "bg-[#1B998B] text-white shadow-md ring-4 ring-[#1B998B]/15" : "text-ink"}`}>
                   {date.getDate()}
                 </p>
               </div>
@@ -286,7 +308,7 @@ function WeekView({ byDay, weekStart, today, selectedDay, onSelectDay, onOpen, o
                       type="button"
                       onClick={() => onOpen(entry)}
                       title={`${entry.title} (${entry.startTime}–${entry.endTime})`}
-                      className={`absolute z-10 flex flex-col items-start overflow-hidden rounded-xl border-l-4 px-2 py-1.5 text-left shadow-sm ring-1 ring-inset ring-black/[0.03] transition hover:z-20 hover:shadow-md hover:brightness-[0.98] ${colorOf(entry)}`}
+                      className={`absolute z-10 flex flex-col items-start overflow-hidden rounded-xl border-l-4 px-2 py-0.5 text-left shadow-sm ring-1 ring-inset ring-black/[0.03] transition hover:z-20 hover:shadow-md hover:brightness-[0.98] ${colorOf(entry)}`}
                       style={{
                         top: ((start - firstHour * 60) / 60) * HOUR_HEIGHT + 1,
                         height: Math.max(24, ((end - start) / 60) * HOUR_HEIGHT - 2),
@@ -295,12 +317,12 @@ function WeekView({ byDay, weekStart, today, selectedDay, onSelectDay, onOpen, o
                       }}
                     >
                       <span className="w-full truncate text-[12px] font-extrabold leading-tight">{entry.title}</span>
-                      {duration >= 45 && (
+                      {(duration / 60) * HOUR_HEIGHT >= 34 && (
                         <span className="mt-0.5 w-full truncate text-[10px] font-semibold leading-tight opacity-75">
                           {entry.startTime}–{entry.endTime}
                         </span>
                       )}
-                      {duration >= 75 && meta && (
+                      {(duration / 60) * HOUR_HEIGHT >= 50 && meta && (
                         <span className="mt-0.5 w-full truncate text-[10px] font-semibold leading-tight opacity-75">{meta}</span>
                       )}
                     </button>
@@ -330,9 +352,13 @@ function MonthView({ byDay, anchor, today, selected, onSelect, onOpen }) {
   const daysInMonth = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0).getDate();
   const cells = Array.from({ length: Math.ceil((offset + daysInMonth) / 7) * 7 }, (_, i) => addDays(first, i - offset));
   const selectedEntries = byDay.get(isoDay(selected));
+  const [fitRef, fitHeight] = useFitHeight();
+  const wide = window.innerWidth >= 1024;
+  const cellHeight = Math.max(52, (fitHeight * (wide ? 1 : 0.65) - 40) / (cells.length / 7));
+  const maxShow = Math.max(0, Math.min(3, Math.floor((cellHeight - 60) / 21)));
 
   return (
-    <>
+    <div ref={fitRef} className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <div className="overflow-hidden rounded-3xl border border-[#E7D9BE] bg-white shadow-[0_10px_30px_rgba(138,124,99,0.08)]">
         <div className="grid grid-cols-7 border-b border-[#E7D9BE] bg-[#FBF6EA]">
           {WEEKDAYS.map((w) => (
@@ -352,11 +378,12 @@ function MonthView({ byDay, anchor, today, selected, onSelect, onOpen }) {
             return (
               <button
                 key={date.toISOString()}
+                style={{ minHeight: cellHeight }}
                 type="button"
                 onClick={() => onSelect(date)}
                 aria-pressed={isSelected}
                 aria-label={`Ngày ${date.getDate()}/${date.getMonth() + 1}, ${list.length} buổi học`}
-                className={`group relative flex min-h-[72px] min-w-0 flex-col items-stretch justify-start gap-1 p-1.5 text-left transition-colors md:min-h-[118px] ${
+                className={`group relative flex min-w-0 flex-col items-stretch justify-start gap-1 p-1.5 text-left transition-colors ${
                   !inMonth
                     ? "bg-[#FBF8F0] opacity-60"
                     : isSelected
@@ -378,12 +405,12 @@ function MonthView({ byDay, anchor, today, selected, onSelect, onOpen }) {
                   {date.getDate()}
                 </span>
                 <span className="flex min-h-0 flex-1 flex-col gap-1">
-                  {list.slice(0, 3).map((entry) => (
+                  {list.slice(0, maxShow).map((entry) => (
                     <span key={entry.id} className={`hidden truncate rounded-lg border-l-[3px] px-1.5 py-0.5 text-[11px] font-semibold leading-tight md:block ${colorOf(entry)}`}>
                       <span className="font-bold">{entry.startTime}</span> {entry.title}
                     </span>
                   ))}
-                  {list.length > 3 && <span className="hidden text-[11px] font-bold text-[#8A7C63] md:block">+{list.length - 3} buổi</span>}
+                  {list.length > maxShow && <span className="hidden text-[11px] font-bold text-[#8A7C63] md:block">+{list.length - maxShow} buổi</span>}
                   {list.length > 0 && (
                     <span className="self-center rounded-full bg-[#1B998B]/10 px-1.5 py-0.5 text-[10px] font-bold text-[#0f766e] md:hidden">
                       {list.length} buổi
@@ -396,7 +423,7 @@ function MonthView({ byDay, anchor, today, selected, onSelect, onOpen }) {
         </div>
       </div>
 
-      <section className="mt-4">
+      <section className="min-w-0 overflow-y-auto" style={{ maxHeight: wide ? fitHeight : undefined }}>
         <div className="mb-2.5 flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 font-display text-lg text-ink">
             <span className="grid h-8 w-8 place-items-center rounded-xl bg-[#1B998B]/10 text-[#0f766e]">
@@ -413,7 +440,7 @@ function MonthView({ byDay, anchor, today, selected, onSelect, onOpen }) {
             <CalendarDays className="h-4 w-4" /> Không có buổi học.
           </p>
         ) : (
-          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
             {selectedEntries.map((entry) => (
               <button
                 key={entry.id}
@@ -432,7 +459,7 @@ function MonthView({ byDay, anchor, today, selected, onSelect, onOpen }) {
           </div>
         )}
       </section>
-    </>
+    </div>
   );
 }
 
@@ -626,18 +653,14 @@ export default function SchedulePage({ userAuth, showToast }) {
     <StudentPageLayout widthClass="max-w-7xl">
       <ConfirmModal {...confirmProps} />
 
-      <StudentPageHeader
-        title="Lịch học"
-        subtitle={isStaff ? "Buổi học lặp lại mỗi tuần. Bấm vào ô trống để thêm nhanh." : "Lịch do giáo viên đặt, lặp lại mỗi tuần."}
-        actions={isStaff ? (
-          <PrimaryButton onClick={() => openCreate()}>
-            <span className="flex items-center gap-1.5"><Plus className="h-4 w-4" /> Thêm buổi học</span>
-          </PrimaryButton>
-        ) : null}
-      />
+      
 
-      <div className="mb-4 rounded-2xl border border-[#E7D9BE] bg-white/85 p-2.5 shadow-sm backdrop-blur">
+      <div className="mb-2 rounded-2xl border border-[#E7D9BE] bg-white/85 p-2 shadow-sm backdrop-blur">
         <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => navigate("/")} aria-label="Về trang chủ" className="grid h-10 w-10 place-items-center rounded-full hover:bg-[#FAF3E3]">
+            <ArrowLeft className="h-5 w-5" />
+          </button>
+          <h1 className="mr-2 font-display text-xl font-bold text-ink">Lịch học</h1>
           <div className="flex items-center gap-1.5">
             <button type="button" onClick={() => move(-1)} aria-label="Trước" className="grid h-10 w-10 place-items-center rounded-full border border-[#E7D9BE] bg-white transition hover:border-[#1B998B]/60 hover:bg-[#FAF3E3]">
               <ChevronLeft className="h-5 w-5" />
@@ -664,9 +687,14 @@ export default function SchedulePage({ userAuth, showToast }) {
               </button>
             ))}
           </div>
+          {isStaff && (
+            <PrimaryButton onClick={() => openCreate()}>
+              <span className="flex items-center gap-1.5"><Plus className="h-4 w-4" /> Thêm buổi học</span>
+            </PrimaryButton>
+          )}
         </div>
         {entries.length > 0 && (
-          <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-[#EFE6D2] pt-2.5">
+          <div className="mt-2 flex items-center gap-1.5 overflow-x-auto whitespace-nowrap border-t border-[#EFE6D2] pt-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1B998B]/10 px-2.5 py-1 text-[11px] font-bold text-[#0f766e]">
               <CalendarDays className="h-3.5 w-3.5" /> {entries.length} buổi/tuần
             </span>

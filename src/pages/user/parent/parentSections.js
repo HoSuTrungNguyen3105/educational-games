@@ -2,6 +2,7 @@ import {
   LayoutDashboard, Users, Flame, CalendarDays,
   ClipboardList, ListChecks, Bell, Gamepad2, Settings, BarChart3, MoonStar,
   CalendarCheck, FileText, NotebookPen, MessageCircle, Target, History,
+  BookOpen,
 } from "lucide-react";
 
 export const SECTIONS = [
@@ -12,6 +13,7 @@ export const SECTIONS = [
   { id: "schedule", label: "Lịch học tuần", icon: CalendarDays, childScoped: true },
   { id: "assignments", label: "Bài tập đã giao", icon: ClipboardList, childScoped: true },
   { id: "daily-tasks", label: "Nhiệm vụ ngày", icon: ListChecks, childScoped: true },
+  { id: "english-b1", label: "English B1 của con", icon: BookOpen, childScoped: true },
   { id: "controls", label: "Giới hạn giờ chơi", icon: MoonStar, childScoped: true },
   { id: "attendance", label: "Điểm danh của con", icon: CalendarCheck, childScoped: true },
   { id: "leave", label: "Xin nghỉ học", icon: FileText, childScoped: true },

@@ -111,17 +111,6 @@ export async function getByUser(userId) {
 }
 
 /**
- * Trạng thái pet ĐẦY ĐỦ cho hồ sơ (profile): pet đã serialize kèm `look` —
- * đúng payload mà GET /api/users/me/pet trả. Hồ sơ (GET /api/auth/me,
- * response login, GET /api/users/me) nhúng thẳng kết quả này vào field
- * `pet` để client chỉ cần đọc hồ sơ là đủ, khỏi gọi thêm endpoint pet.
- */
-export async function getFullState(userId) {
-  const pet = await getByUser(userId);
-  return serialize(pet, await getLook(userId));
-}
-
-/**
  * Diện mạo thật của bé = bộ đồ DressUp đã lưu trong hồ sơ (`users.pet`).
  * Đây là field mà modal "Tùy chỉnh Thú cưng" ở trang Profile và game
  * "Tiệm thay đồ thú cưng" ghi vào, nên lấy từ đây thì mọi màn hình khớp nhau.

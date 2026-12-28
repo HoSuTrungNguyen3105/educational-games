@@ -1,7 +1,5 @@
-// Catalog Kho đồ dùng chung client/server (hai bản phải khớp id/giá/hiệu ứng).
-export const INVENTORY_CATEGORIES=[
- {id:"all",label:"Tất cả"},{id:"garden",label:"Khu vườn"},{id:"study",label:"Học tập"},
- {id:"pet",label:"Thú cưng"},{id:"special",label:"Đặc biệt"}];
+// Catalog vật phẩm Kho đồ dùng — bản server dùng để chuẩn hoá/kiểm tra
+// vật phẩm (id/giá/hiệu ứng khớp với src/lib/inventoryCatalog.js).
 export const INVENTORY_ITEMS=[
  {id:"basic_fertilizer",name:"Phân bón thường",desc:"Thúc mọi cây đang lớn thêm 15%.",category:"garden",rarity:"common",price:20,icon:"sprout",tone:"#65a30d",effect:{type:"boost",percent:15}},
  {id:"premium_fertilizer",name:"Phân bón cao cấp",desc:"Thúc mọi cây đang lớn thêm 40%.",category:"garden",rarity:"rare",price:55,icon:"sparkle-leaf",tone:"#ca8a04",effect:{type:"boost",percent:40}},
@@ -23,4 +21,3 @@ export const INVENTORY_ITEMS=[
  {id:"pet_toy",name:"Đồ chơi thú cưng",desc:"Thú cưng vui vẻ +15, gắn kết +2.",category:"pet",rarity:"rare",price:75,icon:"toy",tone:"#db2777",effect:{type:"pet_toy",amount:15}},
 ];
 export const inventoryItemById=(id)=>INVENTORY_ITEMS.find(i=>i.id===id)||null;
-export const RARITY_LABEL={common:"Thường",rare:"Hiếm",epic:"Sử thi",legendary:"Huyền thoại"};

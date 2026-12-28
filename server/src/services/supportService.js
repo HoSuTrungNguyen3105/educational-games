@@ -4,13 +4,11 @@
 // /admin/support. Không dùng JSON Schema ở db.js — dữ liệu đơn giản, mọi field
 // đều được whitelist trong createTicket/updateTicket bên dưới.
 import { getCollection } from "../db.js";
-import { TICKET_OPEN_STATUSES } from "./metricsDefinitions.js";
 
 const COLLECTION = "support_tickets";
 
 export const TICKET_PRIORITIES = ["low", "medium", "high"];
 export const TICKET_STATUSES = ["open", "processing", "pending", "done", "closed"];
-export { TICKET_OPEN_STATUSES };
 
 import { stampUid } from "../utils/id.js";
 

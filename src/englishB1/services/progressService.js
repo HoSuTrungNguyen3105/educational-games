@@ -4,47 +4,29 @@
 // useSyncExternalStore → component re-render khi tiến độ đổi, không cần
 // prop drilling, không đụng Backend (spec §15: LocalStorage, mở rộng API sau).
 //
-// Tiến độ là CỤC BỘ trên máy (không theo tài khoản) — giống các feature
-// offline khác của app (kidSettings, coinWallet). Đổi/trang bị xoá thì mất,
-// có nút resetProgress() trong trang Tiến độ.
+// Tiến độ luôn được lưu CỤC BỘ trên máy (local-first) để dùng offline.
+// Khi đăng nhập, cloudSyncService đồng bộ lên tài khoản (không gồm bản ghi
+// âm) để phụ huynh đã liên kết xem được; đăng xuất vẫn học bình thường.
 
 import { useSyncExternalStore } from "react";
 import { percentOf, todayKey, streakFromDates, dateKeyDaysAgo } from "../utils/learningUtils.js";
+import {
+  PROGRESS_VERSION, MAX_ACTIVE_DATES, MAX_ACTIVITY, MAX_EXAM_ATTEMPTS,
+  MAX_WRITING_SUBMISSIONS, MAX_RECORDING_CHARS, sanitizeProgress,
+} from "./progressMerge.js";
 
 const KEY = "edu_english_b1_progress_v1";
-const VERSION = 1;
-
-/** Số ngày học liên tục tối đa lưu lại (tránh phình localStorage). */
-const MAX_ACTIVE_DATES = 400;
-/** Giới hạn lịch sử luyện tập. */
-const MAX_ACTIVITY = 400;
-/** Giới hạn lượt làm đề (giữ đề mới nhất). */
-const MAX_EXAM_ATTEMPTS = 20;
-/** Giới hạn bài nộp Writing. */
-const MAX_WRITING_SUBMISSIONS = 20;
-/** Kích thước bản ghi âm tối đa được lưu (base64) — quá to thì bỏ, giữ mốc đã ghi. */
-const MAX_RECORDING_CHARS = 300000;
 
 function freshDaily() {
   return { date: todayKey(), minutes: 0, questions: 0, correct: 0, words: 0 };
 }
 
 function defaults() {
-  return {
-    version: VERSION,
+  return sanitizeProgress({
     startedAt: new Date().toISOString(),
+    updatedAt: null,
     daily: freshDaily(),
-    activeDates: [],
-    vocabulary: {},
-    grammar: {},
-    listening: {},
-    reading: {},
-    writing: {},
-    speaking: {},
-    exams: {},
-    activity: [],
-    studySeconds: 0,
-  };
+  });
 }
 
 /** Đọc từ localStorage, tự lấp field thiếu và reset bộ đếm ngày nếu sang ngày mới. */
@@ -55,16 +37,10 @@ function read() {
     if (!raw) return base;
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object") return base;
-    const merged = { ...base, ...parsed };
-    // lấp các mục thiếu (phiên bản cũ thêm field mới)
-    for (const k of ["vocabulary", "grammar", "listening", "reading", "writing", "speaking", "exams"]) {
-      if (!merged[k] || typeof merged[k] !== "object") merged[k] = {};
-    }
-    if (!Array.isArray(merged.activity)) merged.activity = [];
-    if (!Array.isArray(merged.activeDates)) merged.activeDates = [];
+    const merged = sanitizeProgress(parsed);
+    // Reset bộ đếm ngày nếu dữ liệu cũ đã sang ngày mới.
     if (!merged.daily || merged.daily.date !== todayKey()) merged.daily = freshDaily();
-    if (!Number.isFinite(merged.studySeconds)) merged.studySeconds = 0;
-    merged.version = VERSION;
+    merged.version = PROGRESS_VERSION;
     return merged;
   } catch {
     return base;
@@ -75,7 +51,8 @@ let state = read();
 let snapshot = state;
 const listeners = new Set();
 
-function commit() {
+function persist({ touch = true } = {}) {
+  if (touch) state.updatedAt = new Date().toISOString();
   snapshot = { ...state };
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
@@ -83,6 +60,10 @@ function commit() {
     // localStorage đầy/bị chặn → vẫn giữ state trong phiên làm việc này.
   }
   listeners.forEach((l) => l());
+}
+
+function commit() {
+  persist({ touch: true });
 }
 
 function subscribe(listener) {
@@ -344,23 +325,34 @@ export function addStudySeconds(sec) {
 }
 
 /** Số ngày học liên tục. */
-export function getStreakDays() {
-  return streakFromDates(state.activeDates);
+export function getStreakDays(progress = state) {
+  return streakFromDates((progress || state).activeDates || []);
 }
 
 /** Danh sách ngày có hoạt động (dùng cho biểu đồ). */
-export function getActiveDates() {
-  return [...state.activeDates];
+export function getActiveDates(progress = state) {
+  return [...((progress || state).activeDates || [])];
 }
 
 /** N ngày gần nhất có hoạt động (mới nhất trước). */
-export function getRecentActiveDates(n = 14) {
+export function getRecentActiveDates(n = 14, progress = state) {
+  const dates = (progress || state).activeDates || [];
   const out = [];
   for (let i = 0; i < n; i++) {
     const key = dateKeyDaysAgo(i);
-    if (state.activeDates.includes(key)) out.push(key);
+    if (dates.includes(key)) out.push(key);
   }
   return out;
+}
+
+/** Áp tiến độ đã gộp từ cloud vào máy, không coi là thao tác học mới. */
+export function applyCloudProgress(merged) {
+  const next = sanitizeProgress(merged);
+  if (!next.daily || next.daily.date !== todayKey()) next.daily = freshDaily();
+  next.version = PROGRESS_VERSION;
+  state = next;
+  persist({ touch: false });
+  return snapshot;
 }
 
 /** Xoá toàn bộ tiến độ (nút trong trang Tiến độ, có xác nhận). */
@@ -372,7 +364,7 @@ export function resetProgress() {
 /** Test/dev: nạp lại từ localStorage (sau khi đổi tab khác ghi). */
 export function reloadProgress() {
   state = read();
-  commit();
+  persist({ touch: false });
 }
 
 // Đồng bộ giữa các tab cùng mở app (spec: dữ liệu không mất khi tải lại trang).

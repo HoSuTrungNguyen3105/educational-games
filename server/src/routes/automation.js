@@ -5,8 +5,6 @@
 // n8n (env N8N_API_KEY) và secret ký webhook (env
 // AUTOMATION_WEBHOOK_SECRET) — frontend không bao giờ thấy chúng.
 //
-//   GET  /api/automation/config        nhánh automation của system_config
-//                                      (ghi cấu hình vẫn qua PUT /api/system/config)
 //   GET  /api/automation/runs          lịch sử lượt chạy (?kind=&limit=)
 //   POST /api/automation/run/:kind     chạy tay deadline|overdue|weekly-report
 //                                      body { force } bỏ qua cooldown/chống trùng tuần
@@ -16,7 +14,7 @@ import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendError, sendList } from "../utils/response.js";
 import { getN8nStatus, listN8nWorkflows, setN8nWorkflowActive, n8nConfigured } from "../services/n8nService.js";
 import {
-  getAutomationConfigView, listAutomationRuns, runAutomation, testAutomationWebhook,
+  listAutomationRuns, runAutomation, testAutomationWebhook,
 } from "../services/automationService.js";
 import * as auditService from "../services/auditService.js";
 
@@ -60,14 +58,6 @@ router.post("/n8n/workflows/:id/toggle", authenticate, requireRoles("admin"), as
 
 
 // ── Automation đợt 1 ──────────────────────────────────────────────────────
-
-router.get("/config", authenticate, requireRoles("admin"), async (_req, res) => {
-  try {
-    sendSuccess(res, await getAutomationConfigView());
-  } catch (e) {
-    fail(res, e, "đọc cấu hình tự động hoá");
-  }
-});
 
 router.get("/runs", authenticate, requireRoles("admin"), async (req, res) => {
   try {

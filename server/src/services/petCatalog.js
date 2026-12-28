@@ -316,16 +316,6 @@ export function validateLook({ species, color, outfits } = {}) {
   return errors.length ? { ok: false, errors } : { ok: true, value: { species: sp.id, color: col.id, outfits: picked } };
 }
 
-/** Lọc danh mục theo cấp thú cưng hiện tại (dùng cho UI chọn đồ). */
-export function availableFor(level = 1) {
-  const lv = Math.max(1, Number(level) || 1);
-  return {
-    species: listSpecies().filter((s) => (s.minLevel || 1) <= lv),
-    colors: listColors(),
-    outfits: listOutfits().filter((o) => (o.minLevel || 1) <= lv),
-  };
-}
-
 /* ── CRUD cho admin ────────────────────────────────────────────────────── */
 
 const ID_RE = /^[a-z0-9][a-z0-9_-]{0,39}$/;

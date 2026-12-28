@@ -7,8 +7,6 @@
  * xem trước để quản lý nội dung. Danh sách phải khớp các mục minAge >= 13
  * trong src/games/offline/games-src/manifest.js.
  */
-export const AGE_RESTRICTED_MIN_AGE = 13;
-
 export const AGE_RESTRICTED_GAME_IDS = new Set([
   "dem-tim-manh-ghep",
   "tin-nhan-2359",

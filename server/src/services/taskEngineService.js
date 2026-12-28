@@ -68,15 +68,6 @@ function getPeriodKey(scope) {
   }
 }
 
-/**
- * Các scope nhiệm vụ học sinh THẬT SỰ nhìn thấy trên trang Nhiệm vụ —
- * trang đó (`DailyTasksPage.jsx`) chỉ có 3 tab Hàng ngày / Hàng tuần /
- * Tổng cộng. Nhiệm vụ scope EVENT không xuất hiện ở tab nào. Mọi nơi cần
- * đếm "nhiệm vụ của học sinh" để đối chiếu với trang đó (vd báo cáo phụ
- * huynh) phải đếm đúng tập này, không đếm toàn bộ nhiệm vụ đang bật.
- */
-export const STUDENT_TASK_SCOPES = ["DAILY", "WEEKLY", "TOTAL"];
-
 // ── Task definitions ──
 
 export async function getAllActiveTasks() {
@@ -92,28 +83,6 @@ export async function getTaskById(id) {
 }
 
 // ── User progress ──
-
-async function getOrCreateProgress(userId, taskId, periodKey) {
-  const col = getCollection(PROGRESS_COL);
-  let doc = await col.findOne({ userId, taskId, periodKey });
-  if (!doc) {
-    doc = {
-      userId,
-      taskId,
-      progress: 0,
-      target: 0,
-      completed: false,
-      claimed: false,
-      completedAt: null,
-      claimedAt: null,
-      periodKey,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-    await col.insertOne(doc);
-  }
-  return doc;
-}
 
 export async function getUserTaskProgress(userId, scope = "DAILY") {
   const tasks = await getAllActiveTasks();

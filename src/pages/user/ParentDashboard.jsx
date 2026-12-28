@@ -18,6 +18,7 @@ import HeatmapSection from "./parent/HeatmapSection.jsx";
 import ScheduleSection from "./parent/ScheduleSection.jsx";
 import AssignmentsSection from "./parent/AssignmentsSection.jsx";
 import DailyTasksSection from "./parent/DailyTasksSection.jsx";
+import EnglishB1Section from "./parent/EnglishB1Section.jsx";
 import AttendanceSection from "./parent/AttendanceSection.jsx";
 import LeaveSection from "./parent/LeaveSection.jsx";
 import CommentsSection from "./parent/CommentsSection.jsx";
@@ -121,6 +122,7 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
                 {active === "schedule" && <ScheduleSection child={child} showToast={showToast} />}
                 {active === "assignments" && <AssignmentsSection child={child} showToast={showToast} />}
                 {active === "daily-tasks" && <DailyTasksSection child={child} showToast={showToast} />}
+                {active === "english-b1" && <EnglishB1Section child={child} />}
                 {active === "attendance" && <AttendanceSection child={child} />}
                 {active === "leave" && <LeaveSection child={child} showToast={showToast} />}
                 {active === "comments" && <CommentsSection child={child} />}

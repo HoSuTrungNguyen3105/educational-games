@@ -286,12 +286,6 @@ export function renderItemParts(category, params = {}) {
   }
 }
 
-/** Markup phụ kiện dạng chuỗi đơn (back + front) — lưu vào `avatarItems.html`. */
-export function renderItemHtml(category, params = {}) {
-  const { back, front } = renderItemParts(category, params);
-  return back + front;
-}
-
 export {
   shade, capPath, girlLongHair, starShape, heartShape,
   drawFace, hairMarkup, shirtMarkup, pantsMarkup,

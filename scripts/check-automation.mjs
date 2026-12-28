@@ -216,7 +216,6 @@ const serverJs = read("server/src/server.js");
 assert.doesNotMatch(serverJs, /checkDeadlineReminders/);
 const routes = read("server/src/routes/automation.js");
 for (const pattern of [
-  /router\.get\("\/config", authenticate, requireRoles\("admin"\)/,
   /router\.get\("\/runs", authenticate, requireRoles\("admin"\)/,
   /router\.post\("\/run\/:kind", authenticate, requireRoles\("admin"\)/,
   /router\.post\("\/webhook\/test", authenticate, requireRoles\("admin"\)/,

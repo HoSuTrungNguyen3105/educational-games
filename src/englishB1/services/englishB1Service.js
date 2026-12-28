@@ -347,7 +347,7 @@ export function getDashboard(progress = getProgress()) {
     correctAnswers: questions.correct,
     accuracyPercent: percentOf(questions.correct, questions.total),
     avgScore: getAverageScore(progress),
-    streakDays: getStreakDays(),
+    streakDays: getStreakDays(progress),
     coursePercent: getCoursePercent(progress),
     totals,
     strongestSkill: strongest,
@@ -358,7 +358,7 @@ export function getDashboard(progress = getProgress()) {
     history: getHistory(progress, 14),
     studyMinutes: Math.round((progress.studySeconds || 0) / 60),
     examsDone: studied.exams,
-    activeToday: getActiveDates().includes(todayKey()),
+    activeToday: getActiveDates(progress).includes(todayKey()),
   };
 }
 
@@ -392,7 +392,7 @@ export function getProgressReport(progress = getProgress()) {
     avgScore: getAverageScore(progress),
     accuracyPercent: percentOf(questions.correct, questions.total),
     questionsTotal: questions.total,
-    streakDays: getStreakDays(),
+    streakDays: getStreakDays(progress),
     coursePercent: getCoursePercent(progress),
     skills,
     strongest,

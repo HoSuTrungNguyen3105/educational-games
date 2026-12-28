@@ -13,10 +13,6 @@ export function normalizeUsername(value) {
   return String(value || "").trim().toLowerCase();
 }
 
-export function isValidUsername(value) {
-  return USERNAME_PATTERN.test(normalizeUsername(value));
-}
-
 /** Trả tên đăng nhập đã chuẩn hoá (trim + chữ thường) hoặc ném lỗi 400. */
 export function validateUsername(value) {
   const uname = normalizeUsername(value);

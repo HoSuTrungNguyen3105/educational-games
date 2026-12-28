@@ -51,6 +51,7 @@ const RULES = [
   { re: /^\/auth\/me/, perms: [PROFILE] },                 // /me, /me/wallet, /me/xp, change-password
   { re: /^\/users\/me\/games/, perms: [PLAY, "games.view"] },   // tiến độ game của bản thân
   { re: /^\/users\/me\/check-in/, perms: [PROFILE] },      // điểm danh mỗi ngày của bản thân (checkinService)
+  { re: /^\/english-b1(\/|$)/, perms: [PROFILE, PLAY] },   // tiến độ English B1 local-first của bản thân
   { re: /^\/users\/me\/pet/, perms: [PROFILE] },           // thú cưng của bản thân (đã gộp từ /api/pet cũ)
   { re: /^\/users\/admin\/pet-catalog/, feature: "pet_catalog" }, // danh mục thú cưng — admin (đã gộp từ /api/pet/admin cũ)
   { re: /^\/users\/me\/exam-results/, perms: [PLAY, "assignments.view"] },

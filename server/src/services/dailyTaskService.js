@@ -1,11 +1,7 @@
 import { getCollection } from "../db.js";
-import { addCoins } from "./authService.js";
-import { ObjectId } from "mongodb";
-import { REWARD_LIMITS, validateRewardNumber, rewardWarningsForTask } from "../utils/rewardLimits.js";
 
 const TASKS_COL = "dailyTasks";
 const PROGRESS_COL = "dailyTaskProgress";
-const USERS_COL = "users";
 
 const DEFAULT_TASKS = [
   { id: "play_1_game", name: "Chơi 1 trận", desc: "Hoàn thành 1 trận game bất kỳ", icon: "🎮", type: "play_game", target: 1, coinReward: 10, builtin: true, conditions: {} },
@@ -55,21 +51,6 @@ async function getAllTasks() {
   ];
 }
 
-function findTaskById(tasks, id) {
-  return tasks.find((t) => t.id === id) || null;
-}
-
-async function getProgress(userId) {
-  const col = getCollection(PROGRESS_COL);
-  const date = todayKey();
-  let doc = await col.findOne({ userId, date });
-  if (!doc) {
-    doc = { userId, date, tasks: {}, createdAt: new Date().toISOString() };
-    await col.insertOne(doc);
-  }
-  return doc;
-}
-
 export async function getDailyTasks() {
   const tasks = await getAllTasks();
   return tasks.map((t) => ({
@@ -83,26 +64,6 @@ export async function getDailyTasks() {
     conditions: t.conditions || {},
     builtin: !!t.builtin,
   }));
-}
-
-export async function getUserDailyStatus(userId) {
-  const tasks = await getAllTasks();
-  const progress = await getProgress(userId);
-  return tasks.map((task) => {
-    const p = progress.tasks[task.id] || { count: 0, claimed: false };
-    return {
-      id: task.id,
-      name: task.name,
-      desc: task.desc,
-      icon: task.icon,
-      target: task.target,
-      coinReward: task.coinReward,
-      builtin: !!task.builtin,
-      current: Math.min(p.count, task.target),
-      completed: p.count >= task.target,
-      claimed: !!p.claimed,
-    };
-  });
 }
 
 export async function trackAction(userId, actionType, amount = 1, eventData = {}) {
@@ -130,149 +91,4 @@ export async function trackAction(userId, actionType, amount = 1, eventData = {}
     }
     await col.updateOne({ userId, date }, { $set: update });
   }
-}
-
-export async function claimReward(userId, taskId) {
-  const tasks = await getAllTasks();
-  const task = findTaskById(tasks, taskId);
-  if (!task) throw new Error("Nhiệm vụ không tồn tại");
-
-  const progress = await getProgress(userId);
-  const p = progress.tasks[taskId] || { count: 0, claimed: false };
-
-  if (p.claimed) throw new Error("Đã nhận thưởng rồi");
-  if (p.count < task.target) throw new Error("Chưa hoàn thành nhiệm vụ");
-  const warnings = rewardWarningsForTask(task);
-  if (warnings.length) throw new Error(`Nhiệm vụ đang có cấu hình thưởng bất thường (${warnings.join("; ")}). Quản trị viên cần chỉnh lại trước khi nhận thưởng.`);
-
-  const col = getCollection(PROGRESS_COL);
-  await col.updateOne(
-    { userId, date: todayKey() },
-    { $set: { [`tasks.${taskId}.claimed`]: true } }
-  );
-
-  const newCoins = await addCoins(userId, task.coinReward);
-  return { coinReward: task.coinReward, newCoins };
-}
-
-// ═══════════════════════════════ ADMIN ═══════════════════════════════
-
-export async function createTask({ name, desc, icon, type, target, coinReward, conditions }) {
-  if (!name || !type || !target || !coinReward) throw new Error("Thiếu trường bắt buộc");
-  const col = getCollection(TASKS_COL);
-  const doc = {
-    name,
-    desc: desc || "",
-    icon: icon || "📋",
-    type,
-    target: validateRewardNumber(target, { label: "Mục tiêu nhiệm vụ", min: 1, max: REWARD_LIMITS.taskTarget }),
-    coinReward: validateRewardNumber(coinReward, { label: "Thưởng xu", max: REWARD_LIMITS.taskCoin }),
-    conditions: conditions || {},
-    createdAt: new Date().toISOString(),
-  };
-  const result = await col.insertOne(doc);
-  return { id: result.insertedId.toString(), ...doc };
-}
-
-export async function updateTask(taskId, { name, desc, icon, type, target, coinReward, conditions }) {
-  const col = getCollection(TASKS_COL);
-  const oid = new ObjectId(taskId);
-  const update = {};
-  if (name !== undefined) update.name = name;
-  if (desc !== undefined) update.desc = desc;
-  if (icon !== undefined) update.icon = icon;
-  if (type !== undefined) update.type = type;
-  if (target !== undefined) update.target = validateRewardNumber(target, { label: "Mục tiêu nhiệm vụ", min: 1, max: REWARD_LIMITS.taskTarget });
-  if (coinReward !== undefined) update.coinReward = validateRewardNumber(coinReward, { label: "Thưởng xu", max: REWARD_LIMITS.taskCoin });
-  if (conditions !== undefined) update.conditions = conditions;
-  if (!Object.keys(update).length) return null;
-  update.updatedAt = new Date().toISOString();
-  await col.updateOne({ _id: oid }, { $set: update });
-  return { id: taskId, ...update };
-}
-
-export async function deleteTask(taskId) {
-  const col = getCollection(TASKS_COL);
-  await col.deleteOne({ _id: new ObjectId(taskId) });
-}
-
-export async function getAdminStats() {
-  const tasks = await getAllTasks();
-  const col = getCollection(PROGRESS_COL);
-  const date = todayKey();
-  const todayDocs = await col.find({ date }).toArray();
-
-  const totalUsersToday = todayDocs.length;
-  let totalClaimedToday = 0;
-  let totalCoinsAwarded = 0;
-  todayDocs.forEach((doc) => {
-    const pt = doc.tasks || {};
-    Object.entries(pt).forEach(([taskId, t]) => {
-      if (t.claimed) {
-        totalClaimedToday++;
-        const def = findTaskById(tasks, taskId);
-        if (def) totalCoinsAwarded += def.coinReward;
-      }
-    });
-  });
-
-  const taskStats = tasks.map((task) => {
-    const completed = todayDocs.filter((doc) => {
-      const t = (doc.tasks || {})[task.id];
-      return t && t.count >= task.target;
-    }).length;
-    const claimed = todayDocs.filter((doc) => {
-      const t = (doc.tasks || {})[task.id];
-      return t && t.claimed;
-    }).length;
-    return {
-      ...task,
-      completed,
-      claimed,
-      totalCoinsAwarded: claimed * task.coinReward,
-    };
-  });
-
-  return { date, totalUsersToday, totalClaimedToday, totalCoinsAwarded, taskStats };
-}
-
-export async function getAllUsersProgress() {
-  const tasks = await getAllTasks();
-  const col = getCollection(PROGRESS_COL);
-  const date = todayKey();
-  const docs = await col.find({ date }).toArray();
-
-  const userIds = [...new Set(docs.map((d) => d.userId))];
-  let userMap = {};
-  if (userIds.length) {
-    const usersCol = getCollection(USERS_COL);
-    const objectIds = userIds.map((id) => {
-      try { return new ObjectId(id); } catch { return id; }
-    });
-    const users = await usersCol.find({ _id: { $in: objectIds } }).toArray();
-    users.forEach((u) => { userMap[u._id?.toString()] = u.name || u.username || "Unknown"; });
-  }
-
-  return docs.map((doc) => {
-    const pt = doc.tasks || {};
-    const claimedCount = Object.values(pt).filter((t) => t.claimed).length;
-    const totalReward = Object.entries(pt).reduce((s, [taskId, t]) => {
-      if (!t.claimed) return s;
-      const def = findTaskById(tasks, taskId);
-      return s + (def ? def.coinReward : 0);
-    }, 0);
-    return {
-      userId: doc.userId,
-      userName: userMap[doc.userId] || "Unknown",
-      date: doc.date,
-      tasks: pt,
-      claimedCount,
-      totalReward,
-    };
-  });
-}
-
-export async function resetDailyProgress(userId) {
-  const col = getCollection(PROGRESS_COL);
-  await col.deleteOne({ userId, date: todayKey() });
 }

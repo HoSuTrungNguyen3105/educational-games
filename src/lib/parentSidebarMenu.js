@@ -2,6 +2,7 @@ import {
   LayoutDashboard, Users, Flame, CalendarDays,
   ClipboardList, ListChecks, Bell, Gamepad2, Settings, BarChart3, MoonStar,
   CalendarCheck, FileText, NotebookPen, MessageCircle, Target, History,
+  BookOpen,
 } from 'lucide-react'
 
 /**
@@ -39,6 +40,7 @@ export const PARENT_SECTIONS = [
       p('schedule', 'Lịch học tuần', CalendarDays),
       p('assignments', 'Bài tập đã giao', ClipboardList),
       p('daily-tasks', 'Nhiệm vụ ngày', ListChecks),
+      p('english-b1', 'English B1 của con', BookOpen),
       p('attendance', 'Điểm danh của con', CalendarCheck),
       p('goals', 'Mục tiêu & thưởng', Target),
       p('controls', 'Giới hạn giờ chơi', MoonStar),
