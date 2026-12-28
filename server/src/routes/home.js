@@ -14,6 +14,8 @@ import * as gameService from "../services/gameService.js";
 import { canAccessAgeRestrictedContent, isAgeRestrictedGameId } from "../lib/contentAgePolicy.js";
 import { getBlockedSubjects } from "../services/parentControlService.js";
 import { getContinueLessonForStudent } from "../services/lessonService.js";
+import * as assignmentService from "../services/assignmentService.js";
+import * as classService from "../services/classService.js";
 import {
   HOME_CATALOG_GROUPS,
   HOME_GROUPS,
@@ -51,6 +53,8 @@ function isGroupAvailable(group, { userId, role }) {
       return Boolean(userId && role === "student");
     case "events":
       return Boolean(userId && (role === "student" || role === "admin"));
+    case "upcomingAssignments":
+      return Boolean(userId && ["student", "teacher", "admin"].includes(role));
     case "wallet":
     case "dailyTasks":
     case "recentProgress":
@@ -111,6 +115,8 @@ async function loadHomeGroup(group, { userId, role }) {
     }
     case "dueReminders":
       return getDueReminders();
+    case "upcomingAssignments":
+      return upcomingAssignments(userId, role);
     default:
       return null;
   }
@@ -173,6 +179,27 @@ router.get("/", optionalAuth, async (req, res, next) => {
     next(e);
   }
 });
+
+/** Bài tập sắp hạn cho section dưới Học tiếp — cùng phạm vi GET /assignments. */
+async function upcomingAssignments(userId, role) {
+  if (role === "teacher" || role === "admin") {
+    const assignments = await assignmentService.listAssignments({
+      teacherId: userId, includeProgress: true,
+    });
+    return { assignments, completedIds: [] };
+  }
+  const cls = await classService.getStudentClass(userId);
+  const [classAssignments, completed] = await Promise.all([
+    cls ? assignmentService.listAssignments({ classId: cls.id, status: "ACTIVE" }) : [],
+    assignmentService.getStudentCompletedAssignments(userId),
+  ]);
+  return {
+    assignments: classAssignments.filter(
+      (a) => !a.targetStudentIds?.length || a.targetStudentIds.includes(userId),
+    ),
+    completedIds: completed.map((c) => c.assignment?.id).filter(Boolean),
+  };
+}
 
 /** Tiến độ chơi gần đây — cùng cách ghép tên game với GET /users/me/games. */
 async function recentProgress(userId, role) {

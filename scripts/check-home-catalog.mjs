@@ -17,7 +17,7 @@ assert.deepEqual(HOME_CATALOG_GROUPS, ["games", "templates", "plantTypes"]);
 assert.deepEqual(HOME_GROUPS, [
   "games", "templates", "plantTypes", "wallet", "dailyTasks",
   "recentProgress", "continueLesson", "events", "pet", "chatUnread",
-  "dueReminders",
+  "dueReminders", "upcomingAssignments",
 ]);
 assert.ok(!HOME_GROUPS.includes("notifications"), "notifications không nằm trong /home");
 
@@ -83,7 +83,7 @@ assert.ok(cache.includes("cached ? cached.value : homeGroupDefault(group)"),
 assert.ok(cache.includes("isValidValue(group, parsed.value)"), "cache hỏng bị loại");
 for (const api of [
   "walletService.get()", "taskService.getTasks", "gameProgressService.listGames()",
-  "lessonService.continueLesson()", "eventService.active()", "myPetService.get()",
+  "lessonService.continueLesson()", "eventService.active()", "myPetService.get()", "assignmentService.list()", "assignmentService.getMyCompleted()",
   "conversationApi.list()", "reminderService.getDue()",
 ]) {
   assert.ok(cache.includes(api), `API riêng ${api}`);
@@ -126,5 +126,28 @@ assert.ok(users.includes('router.get("/me/check-in", requireRoles("student")'));
 assert.ok(users.includes('router.post("/me/check-in", requireRoles("student")'));
 const auth = read("server/src/routes/auth.js");
 assert.ok(auth.includes('"/me/wallet/daily-gift", authenticate, requireRoles("student")'));
+
+
+// Section Bài tập sắp hạn dưới Học tiếp: panel sau ContinueLessonPanel ở
+// cột phải, mobile dưới Tiện ích, điều hướng đúng từng vai.
+const hero = read("src/components/home/HomeHero.jsx");
+assert.ok(hero.includes("UpcomingAssignmentsPanel"), "có panel Bài tập sắp hạn");
+assert.ok(hero.indexOf("<ContinueLessonPanel") < hero.indexOf("<UpcomingAssignmentsPanel\n            user={user}"),
+  "panel nằm dưới Học tiếp ở cột phải");
+for (const dest of ["/assignment/${next.code || next.id}", "/dashboard/assignments/${next.id}", "/parent/assignments"]) {
+  assert.ok(hero.includes(dest), `điều hướng ${dest}`);
+}
+assert.ok(homeScreen.includes("gq-upcoming--mobile"), "mobile có section Bài tập sắp hạn");
+assert.ok(home.includes('case "upcomingAssignments":'), "server switch/case upcomingAssignments");
+const homeCss = read("src/pages/home-gq.css");
+assert.ok(homeCss.includes(".gq-upcoming--mobile"), "CSS mobile cho section mới");
+
+// Sự kiện chuyển từ thẻ lớn cột phải vào nút thứ 5 của rail (28/12):
+// không còn thẻ gq-academy-event, rail đủ 5 nút, cột phải 2 panel giãn đều.
+assert.ok(!hero.includes("gq-academy-event"), "không còn thẻ sự kiện cột phải");
+assert.ok(hero.includes('goTo("/events")') && hero.includes("<span>Sự kiện</span>"), "nút Sự kiện trong rail");
+assert.ok(hero.indexOf("<span>AI Gia Sư</span>") < hero.indexOf("<span>Sự kiện</span>"), "Sự kiện là nút thứ 5 sau AI Gia Sư");
+assert.ok(homeCss.includes(".gq-academy-rail button:nth-child(5)"), "CSS icon nút Sự kiện");
+assert.ok(homeCss.includes(".gq-academy__right .gq-continue { flex: 1 1 0; }"), "cột phải 2 panel giãn đều");
 
 console.log("check-home-catalog: OK");
