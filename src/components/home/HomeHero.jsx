@@ -1,6 +1,6 @@
 import { useState } from "react";
 import {
-  Backpack, BookOpen, Bot, Check, CheckCircle2, ChevronRight, Coins, Flame, Gift, GraduationCap,
+  Backpack, BookOpen, Bot, CalendarDays, Check, CheckCircle2, ChevronRight, Coins, Flame, Gift, GraduationCap,
   ClipboardList, Clock3, LogIn, Play, ShipWheel, Sparkles, Star, Target, Ticket, Trophy,
 } from "lucide-react";
 import { taskService } from "../../services/taskService.js";
@@ -28,11 +28,11 @@ function HeroSpriteMascot() {
 /* Khung cảnh đầu trang theo ảnh mẫu học viện 23/12: cột trái chào +
  * nhiệm vụ hôm nay + chuỗi ngày học, giữa Sao Vàng + nhân vật của bé +
  * 3 nút Bài học/Nhập mã/Chơi ngay + rail Vòng quay/Bảng xếp hạng/Túi
- * đồ/AI Gia Sư ngay dưới 3 nút (Nguyên chốt 26/12), phải sự kiện +
- * Học tiếp, chân là 6 thẻ màu. Số nhiệm vụ/chuỗi/sự kiện đều lấy dữ
+ * đồ/AI Gia Sư/Sự kiện ngay dưới 3 nút (Sự kiện chuyển vào rail
+ * 28/12), phải Học tiếp + Bài tập sắp hạn, chân là 6 thẻ màu. Số nhiệm vụ/chuỗi/sự kiện đều lấy dữ
  * liệu thật từ /api/home; khách chưa đăng nhập thấy lời mời đăng nhập
  * thay số liệu của người khác. */
-/* Panel "Học tiếp" ở cột phải dưới thẻ sự kiện (ảnh 26/12): bài đang
+/* Panel "Học tiếp" ở cột phải (ảnh 26/12, Sự kiện đã vào rail 28/12): bài đang
  * học dở/bài tiếp theo + tiến độ thật từ /api/home
  * (continueLesson, chỉ học sinh). Khách thấy lời mời đăng nhập, vai
  * khác thấy lối vào danh sách bài học — không bịa tiến độ. */
@@ -431,8 +431,7 @@ export default function HomeHero({
             <PlayButton variant="code" icon={<Ticket className="w-6 h-6" />} label="Nhập mã" onClick={onEnterCode} />
             <PlayButton variant="go" icon={<Play className="w-6 h-6" fill="currentColor" />} label="Chơi ngay" chevron={false} onClick={onRandomPlay} />
           </div>
-          {user && (
-            <div className="gq-academy-rail" aria-label="Lối tắt">
+          <div className="gq-academy-rail" aria-label="Lối tắt">
               <button type="button" onClick={requireLogin("/spin-wheel")}>
                 <ShipWheel aria-hidden="true" /><span>Vòng quay</span>
               </button>
@@ -445,23 +444,18 @@ export default function HomeHero({
               <button type="button" onClick={onOpenAi} title="AI Gia Sư — Học thông minh hơn!">
                 <Bot aria-hidden="true" /><span>AI Gia Sư</span>
               </button>
-            </div>
-          )}
+              <button
+                type="button"
+                onClick={() => goTo("/events")}
+                title={event ? `Sự kiện nổi bật: ${event.name}` : "Sự kiện & thử thách"}
+              >
+                <CalendarDays aria-hidden="true" /><span>Sự kiện</span>
+                {event && <b className="gq-academy-rail__badge" aria-label="Có sự kiện nổi bật" />}
+              </button>
+          </div>
         </div>
 
         <div className="gq-academy__right">
-          <button
-            type="button"
-            className="gq-academy-event"
-            onClick={() => goTo("/events")}
-          >
-            <span className="gq-academy-event__tag">{event ? "Sự kiện nổi bật" : "Sự kiện & thử thách"}</span>
-            <span className="gq-academy-event__title">
-              {event ? event.name : <>Khám phá<br />Học viện Tri Thức</>}
-            </span>
-            <span className="gq-academy-event__cta">Tham gia ngay <ChevronRight aria-hidden="true" /></span>
-            <BookOpen className="gq-academy-event__book" aria-hidden="true" />
-          </button>
           <ContinueLessonPanel
             user={user}
             data={continueLesson}

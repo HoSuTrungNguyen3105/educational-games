@@ -3437,43 +3437,6 @@
   }
 
 
-  .gq-academy-event {
-    position: relative; overflow: hidden; width: 100%; min-height: 190px;
-    display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
-    padding: 19px 20px; border: 3px solid rgba(255,255,255,.75); border-radius: 26px;
-    color: #fff; text-align: left; font: inherit;
-    background:
-      radial-gradient(circle at 88% 18%, rgba(253,224,71,.85), transparent 24%),
-      radial-gradient(circle at 78% 82%, rgba(244,114,182,.75), transparent 34%),
-      linear-gradient(135deg,#312e81,#7c3aed 55%,#db2777);
-    box-shadow: 0 16px 32px rgba(76,29,149,.32);
-  }
-  .gq-academy-event__tag {
-    position: relative; z-index: 1;
-    padding: 5px 11px; border-radius: 999px; background: #ec4899; color: #fff;
-    font-size: 11.5px; font-weight: 900; letter-spacing: .02em; white-space: nowrap;
-    box-shadow: 0 5px 14px rgba(219,39,119,.38);
-  }
-  .gq-academy-event__title {
-    position: relative; z-index: 1;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-    max-width: 100%; overflow: hidden;
-    font-family: "Fredoka","Be Vietnam Pro",sans-serif;
-    line-height: 1.12; font-weight: 800;
-    text-shadow: 0 4px 18px rgba(30,27,75,.45);
-  }
-  .gq-academy-event__cta {
-    position: relative; z-index: 1;
-    display: inline-flex; align-items: center; gap: 4px; margin-top: auto;
-    padding: 8px 14px; border-radius: 999px; background: #facc15; color: #713f12;
-    font-size: 14px; font-weight: 900; box-shadow: 0 5px 0 #d97706;
-  }
-  .gq-academy-event__cta svg { width: 17px; height: 17px; }
-  .gq-academy-event__book {
-    position: absolute; right: 16px; bottom: 14px; width: 64px; height: 64px;
-    color: rgba(255,255,255,.86); opacity: .32; pointer-events: none;
-    filter: drop-shadow(0 10px 16px rgba(30,27,75,.38));
-  }
   .gq-academy-rail {
     align-self: stretch; width: auto; display: flex; flex-direction: row; gap: 4px;
     padding: 10px; border-radius: 28px; background: rgba(255,255,255,.94);
@@ -3492,6 +3455,14 @@
   .gq-academy-rail button:nth-child(2) svg { color: #d97706; }
   .gq-academy-rail button:nth-child(3) svg { color: #ea580c; }
   .gq-academy-rail button:nth-child(4) svg { color: #7c3aed; }
+  .gq-academy-rail button:nth-child(5) svg { color: #db2777; }
+  .gq-academy-rail button { position: relative; }
+  .gq-academy-rail__badge {
+    position: absolute; top: 6px; right: calc(50% - 22px);
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #ec4899; border: 2px solid #fff;
+    box-shadow: 0 2px 6px rgba(219,39,119,.45);
+  }
 
   /* Panel Học tiếp dưới rail cột phải — gọn, cân với cột trái, chữ dài
      được cắt 2 dòng để không làm vỡ chiều cao thẻ. */
@@ -3654,7 +3625,6 @@
   .gq-logo {
     background: transparent; border-radius: 0; padding: 0; box-shadow: none;
   }
-  .gq-academy-event__title { font-size: clamp(22px, 1.9vw, 30px); }
 }
 
 /* Home UI 23/12: nav 4 mục, bong bóng manga, playbar không cắt chữ. */
@@ -3898,8 +3868,7 @@ html[data-anime-home="1"] .gq-mxmas__mascot {
    cột phải xuống cột giữa, ngay dưới hàng 3 nút Bài học/Nhập mã/Chơi
    ngay và cùng bề ngang tối đa với hàng nút. Cột giữa xếp dọc thật
    (nhân vật → 3 nút → rail) thay cho playbar định vị tuyệt đối nên
-   không chồng nhau ở mọi bề ngang; cột phải chỉ còn Sự kiện + Học
-   tiếp, kích thước tự nhiên, không giãn theo chiều cao hàng.
+   không chồng nhau ở mọi bề ngang; cột phải chỉ còn Học tiếp + Bài tập sắp hạn, kích thước tự nhiên, không giãn theo chiều cao hàng.
    Mobile không đổi: hero học viện chỉ hiện từ 821px, mobile giữ lưới
    Tiện ích riêng. */
 @media (min-width: 821px) {
@@ -3908,8 +3877,10 @@ html[data-anime-home="1"] .gq-mxmas__mascot {
   .gq-academy__grid { align-items: start; }
   .gq-academy__left, .gq-academy__right { height: auto; justify-content: flex-start; }
   .gq-academy__left > :last-child { margin-top: 0; }
-  .gq-academy__right .gq-academy-event { flex: 0 0 auto; }
-  .gq-academy__right .gq-continue { flex: 0 0 auto; }
+  /* Sự kiện đã vào rail (28/12): cột phải 2 panel giãn đều chiều cao
+     hàng để không trống lệch so với cột giữa/trái. */
+  .gq-academy__right { align-self: stretch; }
+  .gq-academy__right .gq-continue { flex: 1 1 0; }
 
   .gq-academy__center {
     flex-direction: column; align-items: center; justify-content: flex-start;
@@ -3974,10 +3945,6 @@ html[data-anime-home="1"] .gq-mxmas__mascot {
   .gq-continue__actions { gap: 6px; }
   .gq-continue__cta { padding: 7px 11px; font-size: 12.5px; }
   .gq-continue__all { font-size: 12px; }
-  .gq-academy-event { padding: 16px; gap: 9px; min-height: 184px; }
-  .gq-academy-event__title { font-size: clamp(19px, 1.9vw, 23px); }
-  .gq-academy-event__book { width: 52px; height: 52px; right: 10px; bottom: 8px; opacity: .28; }
-  .gq-academy-event__cta { padding: 7px 12px; font-size: 13px; }
 }
 
 /* Home 26/12 tối: thẻ Nhiệm vụ hôm nay hiện tối đa 3 nhiệm vụ thật, gọn
