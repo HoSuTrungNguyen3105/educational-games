@@ -602,10 +602,6 @@ async function loadVisibleDraft(id, actor) {
   return doc;
 }
 
-export async function getDraft(id, actor) {
-  return serializeDraft(await loadVisibleDraft(id, actor));
-}
-
 /**
  * Chiếm quyền quyết một draft pending (chống hai lượt duyệt song song
  * chèn trùng vào ngân hàng). Thất bại giữa chừng phải releaseClaim để

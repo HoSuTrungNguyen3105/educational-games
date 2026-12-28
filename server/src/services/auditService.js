@@ -251,9 +251,3 @@ export async function list(q = {}) {
     actions: Object.values(AUDIT),
   };
 }
-
-
-/** Nhật ký thao tác là bằng chứng truy vết: không còn đường xoá ở service. */
-export async function deleteByIds() {
-  throw Object.assign(new Error("Nhật ký thao tác không được phép xoá"), { status: 403 });
-}

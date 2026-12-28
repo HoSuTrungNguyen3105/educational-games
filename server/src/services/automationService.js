@@ -101,16 +101,6 @@ async function loadAutomationConfig() {
   };
 }
 
-/** Cấu hình automation cho GET /api/automation/config (admin) — không lộ secret. */
-export async function getAutomationConfigView() {
-  const { cfg, n8nUrl } = await loadAutomationConfig();
-  return {
-    ...cfg,
-    n8nUrl,
-    webhookSecretConfigured: !!process.env.AUTOMATION_WEBHOOK_SECRET,
-  };
-}
-
 // ── Claim chống trùng ───────────────────────────────────────────────────────
 
 /**

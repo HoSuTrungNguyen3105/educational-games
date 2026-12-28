@@ -63,10 +63,3 @@ export function getAiInferenceStatus() {
   }
   return { status, lastErrorCode, lastErrorAt, lastSuccessAt };
 }
-
-/** Chỉ dùng cho test: đưa bộ nhớ về trạng thái mới khởi động. */
-export function resetAiInferenceStatus() {
-  lastSuccessAt = null;
-  lastErrorAt = null;
-  lastErrorCode = null;
-}

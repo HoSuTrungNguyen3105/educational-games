@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { getCollection } from "../db.js";
+import { uid } from "../utils/id.js";
 
 /**
  * Firebase Cloud Messaging service for sending push notifications.
@@ -207,7 +208,6 @@ try {
 
     // Xóa các token không còn đăng ký hợp lệ
     if (invalidTokens.length > 0) {
-      const { ObjectId } = await import("mongodb");
       const collection = getCollection("user_devices");
       for (const token of invalidTokens) {
         await collection.deleteOne({ token });
@@ -289,10 +289,6 @@ export async function registerDevice(userId, token, deviceType = "WEB") {
 export async function removeDevice(token) {
   const result = await getCollection(COLLECTION).deleteOne({ token });
   return result.deletedCount > 0;
-}
-
-export async function getDevicesByUser(userId) {
-  return getCollection(COLLECTION).find({ userId, isActive: true }).toArray();
 }
 
 export async function getActiveTokensByUser(userId) {

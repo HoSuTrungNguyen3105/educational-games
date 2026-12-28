@@ -1,6 +1,5 @@
 import { getCollection } from "../db.js";
 import { normalizeStudentAlertThresholds } from "./metricsDefinitions.js";
-export { normalizeStudentAlertThresholds, STUDENT_ALERT_DEFAULTS } from "./metricsDefinitions.js";
 
 // ── Cảnh báo học sinh cần chú ý (Nguyên giao 2026-12-11) ─────────────────
 // Gom học sinh có dấu hiệu cần giáo viên can thiệp, từ dữ liệu thật:

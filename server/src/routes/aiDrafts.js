@@ -52,15 +52,6 @@ router.get("/", ...staffOnly, async (req, res) => {
   }
 });
 
-// GET /api/ai-drafts/:id — chi tiết một draft (kèm payload/validation).
-router.get("/:id", ...staffOnly, async (req, res) => {
-  try {
-    sendSuccess(res, await aiDraftService.getDraft(req.params.id, actorOf(req)));
-  } catch (e) {
-    fail(res, e, "đọc bản nháp AI");
-  }
-});
-
 // POST /api/ai-drafts/:id/approve — xuất bản thật theo kind.
 router.post("/:id/approve", ...staffOnly, async (req, res) => {
   try {

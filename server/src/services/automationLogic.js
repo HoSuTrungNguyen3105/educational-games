@@ -11,9 +11,6 @@
 //   - harness scripts/check-automation.mjs kiểm chứng độc lập, không cần DB.
 import { createHmac } from "node:crypto";
 
-/** Các loại automation chạy được qua runAutomation / POST /run/:kind. */
-export const AUTOMATION_KINDS = ["deadline", "overdue", "weekly-report"];
-
 /** Tên gọi tắt admin/cron có thể gửi — chuẩn hoá về kind chính thức. */
 const KIND_ALIASES = {
   deadline: "deadline",

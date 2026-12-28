@@ -4,7 +4,7 @@ const COLLECTION = "gameSessions";
 import { uid } from "../utils/id.js";
 
 // ── Vòng đời phòng chơi ───────────────────────────────────────────────────
-// Phòng không tự đóng khi hai bên thoát game (không ai gọi endSession), nên
+// Phòng không tự đóng khi hai bên thoát game, nên
 // status waiting/active tồn tại vô hạn: lưới "Chơi cùng con" từng liệt kê
 // 7/8 phòng "Đang chơi" cũ hàng giờ kèm nút vào phòng. Độ tươi là luật
 // DUY NHẤT ở đây, dùng chung cho pending + join-by-code:
@@ -94,20 +94,4 @@ export async function findSessionByCode(gameCode) {
     .limit(1)
     .toArray();
   return rows[0] || null;
-}
-
-export async function endSession(sessionId) {
-  const now = new Date().toISOString();
-  return getCollection(COLLECTION).findOneAndUpdate(
-    { id: sessionId },
-    { $set: { status: "finished", updatedAt: now } },
-    { returnDocument: "after" }
-  );
-}
-
-export async function getActiveSessionByUser(userId) {
-  return getCollection(COLLECTION).findOne({
-    $or: [{ hostUserId: userId }, { guestUserId: userId }],
-    status: { $in: ["waiting", "active"] },
-  });
 }

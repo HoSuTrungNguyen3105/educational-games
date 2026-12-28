@@ -1,6 +1,5 @@
 // Lesson V2 — mô hình dùng chung frontend/backend. Flow là mặc định;
 // layout {x,y,w,h} chỉ còn ý nghĩa khi page.layoutMode === "free".
-export const LESSON_SCHEMA_VERSION = 2;
 export const LESSON_TEMPLATES = ["hero_card", "split_visual", "step_lab", "quiz_focus"];
 export const LESSON_LAYOUT_MODES = ["flow", "free"];
 export const LESSON_ELEMENT_TYPES = ["title","text","media","icon","note","simulation","question","rich_html","game"];
@@ -116,15 +115,6 @@ function inferTemplate(page,index) {
 export function reindexLessonPages(pages) {
   return (pages||[]).map((p,pi)=>({...p,order:pi,elements:[...(p.elements||[])].sort((a,b)=>(a.order??0)-(b.order??0)).map((e,ei)=>({...e,order:ei}))}));
 }
-export function moveElementBetweenPages(pages, params={}) {
-  const {elementId,fromPageId,toPageId,toIndex=Number.MAX_SAFE_INTEGER}=params;
-  const next=clone(pages||[]); let moved=null;
-  for(const p of next){ if(fromPageId&&p.id!==fromPageId) continue; const i=(p.elements||[]).findIndex(e=>e.id===elementId); if(i>=0){[moved]=p.elements.splice(i,1);break;} }
-  if(!moved) return reindexLessonPages(next);
-  const target=next.find(p=>p.id===toPageId)||next[0]; if(!target) return next;
-  target.elements.splice(Math.max(0,Math.min(toIndex,target.elements.length)),0,moved);
-  return reindexLessonPages(next);
-}
 export function migrateFreeToFlow(lessonData={}) {
   const src=clone(lessonData)||{}; const assets=normalizeLessonAssets(src.assets); const assetIds=new Set(assets.map(a=>a.id));
   const ensureAsset=(a)=>{if(a&&!assetIds.has(a.id)){assets.push(a);assetIds.add(a.id);} return a?.id;};
@@ -158,4 +148,3 @@ export function migrateFreeToFlow(lessonData={}) {
   }).sort((a,b)=>a.order-b.order);
   return {...src,schemaVersion:2,objectives:normalizeObjectives(src.objectives),assets,pages:reindexLessonPages(pages)};
 }
-export const normalizeLessonV2 = migrateFreeToFlow;
