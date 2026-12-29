@@ -3,6 +3,15 @@ import { getCollection } from "../db.js";
 import { uid } from "../utils/id.js";
 import { countClassSizes, isEnrolledStudent, isUsableClass } from "./metricsDefinitions.js";
 import { studentRosterView } from "../lib/userViews.js";
+/** Projection roster dùng chung: PHẢI gồm role/deletedAt/isDeleted/status vì
+ *  isEnrolledStudent lọc theo các field này — thiếu role thì mọi học sinh
+ *  bị loại, roster trả 0 dù sĩ số đúng (lỗi sơ đồ chỗ 29/12/2026).
+ *  studentRosterView vẫn whitelist field trả ra API nên không lộ field thừa. */
+const STUDENT_ROSTER_PROJECTION = {
+  id: 1, username: 1, name: 1, fullName: 1, studentCode: 1, classId: 1,
+  ageCode: 1, gender: 1, coins: 1, stars: 1, avatar: 1, suspendedAt: 1,
+  createdAt: 1, role: 1, deletedAt: 1, isDeleted: 1, status: 1,
+};
 /** Bỏ `_id` khỏi response: lớp học chỉ còn MỘT định danh `id` (trước đây doc
  *  mang 2 uid khác nhau ở `_id` và `id` — cùng lỗi đã sửa ở assignments). */
 export function normalizeSchoolYear(value) {
@@ -241,7 +250,7 @@ export async function getTeacherClasses(teacherId) {
 
 export async function getClassStudents(classId) {
   const students = await getCollection("users")
-    .find({ classId, role: "student" }).project({ id:1,username:1,name:1,fullName:1,studentCode:1,classId:1,ageCode:1,gender:1,coins:1,stars:1,avatar:1,suspendedAt:1,createdAt:1 }).toArray();
+    .find({ classId, role: "student" }).project(STUDENT_ROSTER_PROJECTION).toArray();
   // Cùng định nghĩa ghi danh với sĩ số: độ dài roster = studentCount.
   return students.filter(isEnrolledStudent).map(studentRosterView);
 }
@@ -256,7 +265,7 @@ export async function getClassStudents(classId) {
 export async function getUnassignedStudents() {
   const [classes, students] = await Promise.all([
     getCollection("classes").find({}).project({ id: 1, status: 1 }).toArray(),
-    getCollection("users").find({ role: "student" }).project({ id:1,username:1,name:1,fullName:1,studentCode:1,classId:1,ageCode:1,gender:1,coins:1,stars:1,avatar:1,suspendedAt:1,createdAt:1 }).toArray(),
+    getCollection("users").find({ role: "student" }).project(STUDENT_ROSTER_PROJECTION).toArray(),
   ]);
   const usableClassIds = new Set(classes.filter(isUsableClass).map((c) => String(c.id)));
   return students
@@ -350,7 +359,7 @@ export async function classReport(classId) {
   if (!cls) throw new Error("Không tìm thấy lớp");
   const students = (await getCollection("users")
     .find({ classId, role: "student" })
-    .project({ id:1,username:1,name:1,fullName:1,studentCode:1,classId:1,ageCode:1,gender:1,coins:1,stars:1,avatar:1,suspendedAt:1,createdAt:1 })
+    .project(STUDENT_ROSTER_PROJECTION)
     .toArray()).filter(isEnrolledStudent);
   const assignments = await getCollection("assignments").find({ classId }).toArray();
   const assignmentIds = assignments.map((a) => a.id);
