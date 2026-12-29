@@ -14,7 +14,6 @@ const ParentManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-parents']);
 const RoleListManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-roles']);
 const PermissionManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-permissions']);
 const TemplateManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-templates']);
-const TemplateStoragePage = lazy(ADMIN_PAGE_IMPORTERS['admin-template-storage']);
 const TemplateFormPage = lazy(ADMIN_PAGE_IMPORTERS['admin-template-form']);
 const BirthdayPageManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-birthday']);
 const StudioLessons = lazy(ADMIN_PAGE_IMPORTERS['admin-lesson-creator']);
@@ -137,6 +136,8 @@ export default function TeacherApp({ user, route, onLogout, showToast, toast }) 
       const oldQuery = new URLSearchParams(window.location.hash.split("?")[1] || "");
       oldQuery.set("tab", "support");
       window.location.replace(`#/dashboard/communication?${oldQuery.toString()}`);
+    } else if (page === "admin-template-storage") {
+      window.location.replace("#/dashboard/templates?tab=storage");
     } else if (page === "admin-all-questions") {
       try { sessionStorage.setItem("edu_qb_open", "byGame"); } catch { /* bỏ qua */ }
       window.location.replace("#/dashboard/question-bank");
@@ -173,7 +174,7 @@ export default function TeacherApp({ user, route, onLogout, showToast, toast }) 
         {page === "admin-daily-tasks" && <DailyTaskManagement showToast={showToast} />}
         {page === "admin-spin-wheel" && <SpinWheelAdmin showToast={showToast} />}
         {page === "admin-templates" && <TemplateManagement showToast={showToast} />}
-        {page === "admin-template-storage" && <TemplateStoragePage showToast={showToast} />}
+        {page === "admin-template-storage" && <TemplateManagement showToast={showToast} defaultTab="storage" />}
         {page === "admin-template-new" && <TemplateFormPage showToast={showToast} />}
         {page === "admin-template-edit" && <TemplateFormPage key={route.params.templateId} showToast={showToast} route={route} />}
         {page === "admin-birthday" && <BirthdayPageManagement showToast={showToast} />}

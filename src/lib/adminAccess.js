@@ -89,6 +89,7 @@ const MENU_BY_ID = new Map(
 const CHILD_PARENT = {
   "admin-edit": "admin-library",
   "admin-results": "admin-library",
+  "admin-template-storage": "admin-templates",
   "admin-template-new": "admin-templates",
   "admin-template-edit": "admin-templates",
   "admin-lesson-creator-generate": "admin-lesson-creator",

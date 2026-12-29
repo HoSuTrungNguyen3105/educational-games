@@ -4,6 +4,8 @@ import { getCollection } from "../db.js";
 import { ObjectId } from "mongodb";
 import * as storage from "./templateStorageService.js";
 import { findNameDuplicate, duplicateNameError, nameKey } from "../utils/textFold.js";
+import { annotateTemplateDuplicates, duplicateCleanupPlan, templateHasHtml } from "../lib/templateDuplicates.js";
+export { annotateTemplateDuplicates, templateHasHtml };
 
 // Schema mới — chỉ các trường này được trả về cho frontend.
 // htmlUrl = link file HTML trên Supabase Storage · thumbnail = link ảnh đại diện.
@@ -13,53 +15,6 @@ const TEMPLATE_FIELDS = [
   "name", "description", "slug", "type", "category", "ring",
   "htmlUrl", "thumbnail", "fileName", "version", "status", "playMode", "createdAt", "updatedAt",
 ];
-
-/** HTML dùng được: link/đường dẫn/HTML thô thật, hoặc file đóng gói
- *  coop/<slug>.html · learning/<slug>.html (htmlUrl trống theo thiết kế).
- *  file:// là đường dẫn máy cá nhân — coi như thiếu HTML. */
-export function templateHasHtml(tpl) {
-  const htmlUrl = String(tpl?.htmlUrl || "").trim();
-  if (htmlUrl && !/^file:\/\//i.test(htmlUrl)) return true;
-  return /^(coop|learning)\/[^/]+\.html$/i.test(String(tpl?.fileName || "").trim());
-}
-
-function templateDuplicateKey(tpl) {
-  const slug = String(tpl?.slug || "").trim().toLowerCase();
-  if (slug) return `slug:${slug}`;
-  const name = nameKey(tpl?.name);
-  return name ? `name:${name}|${String(tpl?.category || "").trim().toLowerCase()}|${String(tpl?.type || "").trim().toLowerCase()}` : "";
-}
-
-function templateRank(tpl) {
-  return (tpl?.status === "published" ? 4 : tpl?.status === "draft" ? 1 : 0)
-    + (templateHasHtml(tpl) ? 2 : 0)
-    + (String(tpl?.thumbnail || "").trim() && !/^file:\/\//i.test(String(tpl.thumbnail).trim()) ? 1 : 0);
-}
-
-/** Gắn hasHtml + duplicateCount/duplicateOf (id bản đại diện tốt nhất).
- *  Không xoá bản ghi: trang quản trị/kho vẫn thấy đủ để dọn, picker tự ẩn
- *  bản trùng/thiếu HTML. */
-export function annotateTemplateDuplicates(list) {
-  const groups = new Map();
-  for (const tpl of list || []) {
-    tpl.hasHtml = templateHasHtml(tpl);
-    const key = templateDuplicateKey(tpl);
-    if (!key) continue;
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(tpl);
-  }
-  for (const group of groups.values()) {
-    const representative = [...group].sort((a, b) =>
-      templateRank(b) - templateRank(a)
-      || (b.gamesCount || 0) - (a.gamesCount || 0)
-      || String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")))[0];
-    for (const tpl of group) {
-      tpl.duplicateCount = group.length;
-      tpl.duplicateOf = group.length > 1 && tpl._id !== representative._id ? representative._id : null;
-    }
-  }
-  return list;
-}
 
 // Chuẩn hóa về schema mới: bỏ trường cũ (id/slug/categoryLabel/icon/htmlTemplate)
 function serialize(doc) {
@@ -345,6 +300,21 @@ async function deleteSharedFile(coll, field, ref) {
   if (stillUsed > 0) return;
   const del = field === "thumbnail" ? storage.deleteThumbnailByUrl(v) : storage.deleteHtmlByUrl(v);
   await del.catch(() => {});
+}
+
+/** Dọn bản trùng/chung cơ chế: chỉ xoá bản thừa không có game gắn;
+ *  bản đại diện và bản thừa đang có game đều giữ nguyên. */
+export async function cleanupDuplicateTemplates() {
+  const plan = duplicateCleanupPlan(await listTemplates());
+  const deleted = [], failed = [];
+  for (const tpl of plan.deletable) {
+    try {
+      const result = await removeTemplate(tpl._id);
+      if (result.deleted) deleted.push({ _id: tpl._id, name: tpl.name, duplicateOf: tpl.duplicateOf });
+      else failed.push({ _id: tpl._id, name: tpl.name, reason: "đang có game gắn" });
+    } catch (e) { failed.push({ _id: tpl._id, name: tpl.name, reason: e.message }); }
+  }
+  return { deleted, skipped: plan.skipped.map((t) => ({ _id: t._id, name: t.name, gamesCount: t.gamesCount, duplicateOf: t.duplicateOf })), failed };
 }
 
 // Xóa TẤT CẢ templates + file HTML + thumbnail tương ứng

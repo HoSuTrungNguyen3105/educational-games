@@ -30,6 +30,7 @@ export const SECTIONS = [
       // MOBILE_MAIN lấy 2 mục đầu tiên, không đổi thứ tự.
       m('dashboard', 'Tổng quan', LayoutDashboard, null, ''),
       m('library', 'Kho trò chơi', Library, 'games.manage'),
+      m('templates', 'Kho mẫu & lưu trữ', Palette, 'templates.manage', 'templates', 'mau tro choi template kho luu tru can don ban trung'),
       m('create', 'Tạo trò chơi', IconAdd, 'games.manage'),
     ],
   },
@@ -85,8 +86,6 @@ export const SECTIONS = [
     id: 'games',
     label: 'Trò chơi',
     items: [
-      m('templates', 'Mẫu trò chơi', Palette, 'templates.manage'),
-      m('template-storage', 'Kho mẫu trò chơi', Database, 'templates.manage'),
       m('game-config', 'Cấu hình game', IconSettings, 'games.manage'),
       m('vth-config', 'Vườn Thủ Hộ', Sprout, 'games.manage'),
       m('kuroda-stories', 'Cốt truyện Kuroda', BookOpen, 'games.manage'),

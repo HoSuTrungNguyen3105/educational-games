@@ -2,10 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { enumLabel, PUBLISH_STATUS_LABEL } from "../../lib/formatVi.js";
 import {
   AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, Database, ExternalLink, FileCode2,
-  Image as ImageIcon, Link2, Lock, RefreshCw,
+  Image as ImageIcon, Link2, Lock, RefreshCw, Trash2,
 } from "lucide-react";
 import { templateService } from "../../services/api.js";
-import { Loader, EmptyState, Button, Input, Select } from "../../components/ui";
+import { Loader, EmptyState, Button, Input, Select, ConfirmModal } from "../../components/ui";
 
 // Trang "Kho template": xem toàn bộ nơi lưu trữ của template — ảnh thumbnail
 // (Supabase hay Cloudinary) và file HTML game (Supabase Storage) — gom từ
@@ -115,7 +115,7 @@ function ThumbCard({ tpl, issues = [], onBroken }) {
   );
 }
 
-export default function TemplateStoragePage({ showToast }) {
+export default function TemplateStoragePage({ showToast, embedded = false }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -128,6 +128,8 @@ export default function TemplateStoragePage({ showToast }) {
   const [issueFilter, setIssueFilter] = useState("all");
   const [query, setQuery] = useState("");
   const [cleanupOpen, setCleanupOpen] = useState(false);
+  const [confirmCleanup, setConfirmCleanup] = useState(false);
+  const [cleaning, setCleaning] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -192,6 +194,19 @@ export default function TemplateStoragePage({ showToast }) {
     return g;
   }, [visibleItems]);
 
+  const deletableDuplicates = useMemo(() => items.filter((t) => t.duplicateOf && !(t.gamesCount > 0)), [items]);
+  const keptDuplicates = useMemo(() => items.filter((t) => t.duplicateOf && t.gamesCount > 0), [items]);
+  const doCleanupDuplicates = async () => {
+    setCleaning(true);
+    try {
+      const r = await templateService.cleanupDuplicates();
+      showToast?.(`Đã xóa ${r.deleted?.length || 0} bản trùng${r.skipped?.length ? `; giữ ${r.skipped.length} bản đang có game` : ""}${r.failed?.length ? `; ${r.failed.length} bản lỗi` : ""}`, r.failed?.length ? "error" : "success");
+      setConfirmCleanup(false);
+      await load();
+    } catch (e) { showToast?.(e.message || "Không dọn được bản trùng", "error"); }
+    finally { setCleaning(false); }
+  };
+
   const htmlCount = useMemo(() => items.filter((t) => hostOf(t.htmlUrl) === "supabase").length, [items]);
   const htmlBadCount = useMemo(() => Object.values(htmlStatus).filter((s) => s === "bad").length, [htmlStatus]);
 
@@ -239,7 +254,7 @@ export default function TemplateStoragePage({ showToast }) {
     <div className="template-storage__block--2">
       <div className="template-storage__layout--3 admin-flex-row">
         <h1 className="template-storage__title admin-flex-row">
-          <Database className="template-storage__database" /> Kho template
+          <Database className="template-storage__database" /> {embedded ? "Kho lưu trữ & cần dọn" : "Kho mẫu & lưu trữ"}
         </h1>
         <span className="template-storage__text--2 admin-flex-grow" />
         <Button
@@ -285,9 +300,18 @@ export default function TemplateStoragePage({ showToast }) {
               <AlertTriangle className="template-storage__cleanup-warning-icon" />
               <p>
                 Có <b>{cleanupItems.length} mẫu cần dọn</b> (link file://, thiếu HTML hoặc thiếu thumbnail).
-                Các mẫu này được ẩn khỏi nhóm dùng được và link file:// đã bị khoá mở.
-                Hệ thống <b>không tự xoá</b> — admin kiểm tra rồi sửa/tải lại file ở trang Mẫu trò chơi.
+                Bản trùng không có game gắn có thể xoá ngay; bản đại diện và bản đang có game luôn được giữ.
+                Mẫu thiếu file/link file:// vẫn cần admin sửa hoặc tải lại file.
               </p>
+            </div>
+          )}
+
+          {deletableDuplicates.length > 0 && (
+            <div className="template-storage__toolbar">
+              <Button type="button" disabled={cleaning} onClick={() => setConfirmCleanup(true)} className="template-storage__button--2 admin-white-text admin-bg-surface">
+                <Trash2 className="template-storage__link2" /> Xoá {deletableDuplicates.length} bản trùng không có game
+              </Button>
+              {keptDuplicates.length > 0 && <span>Giữ {keptDuplicates.length} bản trùng đang có game gắn.</span>}
             </div>
           )}
 
@@ -437,6 +461,10 @@ export default function TemplateStoragePage({ showToast }) {
           </section>
         </>
       )}
+      <ConfirmModal open={confirmCleanup} title="Xoá bản trùng mẫu trò chơi"
+        message={`Xoá ${deletableDuplicates.length} bản trùng/chung cơ chế không có game gắn? Bản đại diện đang dùng và mọi game liên quan được giữ nguyên.`}
+        confirmLabel="Xoá bản trùng" busy={cleaning}
+        onConfirm={doCleanupDuplicates} onClose={() => setConfirmCleanup(false)} />
     </div>
   );
 }

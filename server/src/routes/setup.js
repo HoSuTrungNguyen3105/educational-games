@@ -78,6 +78,14 @@ router.post("/templates", authenticate, requireRoles("teacher", "admin"), async 
   }
 });
 
+router.post("/templates/cleanup-duplicates", authenticate, requireRoles("teacher", "admin"), async (req, res, next) => {
+  try {
+    const result = await setupService.cleanupDuplicateTemplates();
+    audit({ req, action: AUDIT.TEMPLATE_BULK_DELETE, target: "templates/cleanup-duplicates", message: `Dọn bản trùng mẫu trò chơi: ${result.deleted.length} đã xóa, ${result.skipped.length} giữ vì có game, ${result.failed.length} thất bại`, meta: { deletedIds: result.deleted.map((t) => t._id), skippedCount: result.skipped.length, failedCount: result.failed.length } }).catch(() => {});
+    sendSuccess(res, result, `Đã xóa ${result.deleted.length} bản trùng`);
+  } catch (e) { next(e); }
+});
+
 router.delete("/templates", authenticate, requireRoles("teacher", "admin"), async (req, res, next) => {
   try {
     const result = await setupService.removeAllTemplates();

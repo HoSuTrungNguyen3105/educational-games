@@ -10,7 +10,6 @@ export const ADMIN_PAGE_IMPORTERS = {
   'admin-roles': () => import('./RoleListManagement.jsx'),
   'admin-permissions': () => import('./PermissionManagement.jsx'),
   'admin-templates': () => import('./TemplateManagement.jsx'),
-  'admin-template-storage': () => import('./TemplateStoragePage.jsx'),
   'admin-template-form': () => import('./TemplateFormPage.jsx'),
   'admin-birthday': () => import('./BirthdayPageManagement.jsx'),
   'admin-lesson-creator': () => import('./StudioLessons.jsx'),

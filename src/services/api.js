@@ -748,6 +748,7 @@ export const templateService = {
   async bulkRemove(ids) { return apiFetch("/api/templates/bulk", { method: "DELETE", body: { ids } }); },
   async bulkUpdate(ids, patch) { return apiFetch("/api/templates/bulk", { method: "PATCH", body: { ids, patch } }); },
   async removeAll() { return apiFetch("/api/templates", { method: "DELETE" }); },
+  async cleanupDuplicates() { return apiFetch("/api/templates/cleanup-duplicates", { method: "POST" }); },
 };
 
 export const seedService = {
