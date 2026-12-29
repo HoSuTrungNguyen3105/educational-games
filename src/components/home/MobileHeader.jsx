@@ -1,4 +1,4 @@
-import { Coins, Grip, Star } from "lucide-react";
+import { Coins, Grip, Settings, Star } from "lucide-react";
 import { ThemeToggle } from "../ui";
 import { logoSrc, shortCount } from "../../lib/homeUtils.js";
 import GameSearchInput from "./GameSearchInput.jsx";
@@ -38,6 +38,9 @@ export default function MobileHeader({
           {userAuth?.user && (
             <HomeNotificationBell className="gq-mxmas__iconbtn" unreadCount={unreadCount} open={notifOpen} onToggle={onToggleNotifs} />
           )}
+          <button type="button" className="gq-mxmas__iconbtn gq-menu-root" onClick={openMenu} aria-label="Cài đặt" title="Cài đặt" aria-expanded={menuOpen}>
+            <Settings className="w-5 h-5" aria-hidden="true" />
+          </button>
           <ThemeToggle className="gq-mxmas__iconbtn" />
         </div>
 

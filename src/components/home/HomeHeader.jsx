@@ -1,5 +1,5 @@
 import {
-  ChevronDown, Coins, House, LayoutDashboard,
+  ChevronDown, Coins, House, Info, LayoutDashboard,
   Settings, Star, Users,
 } from "lucide-react";
 import { IconUser, ThemeToggle } from "../ui";
@@ -33,9 +33,8 @@ export default function HomeHeader({
   unreadCount, notifOpen, onToggleNotifs, menuOpen, openMenu, openMenuHover, scheduleMenuClose,
 }) {
   /* Nav pill giữa header: Trang chủ / (Phụ huynh nếu role=parent) /
-   * (Dashboard nếu có quyền vào khu quản trị) / Cài đặt (mở modal Menu).
-   * Trước 23/12 có tab Học tập/Bạn bè, chức năng vẫn ở Menu. Tìm kiếm
-   * chuyển xuống thanh riêng dưới khung cảnh (vẫn đủ chức năng). */
+   * (Dashboard nếu có quyền vào khu quản trị) / Giới thiệu. Cài đặt là
+   * nút bánh răng ở header phải, ngay sau chuông thông báo (29/12). */
   const role = userAuth?.user?.role;
   const nav = [
     { key: "home", icon: House, label: "Trang chủ", active: true, onClick: () => window.scrollTo({ top: 0, behavior: "smooth" }) },
@@ -47,7 +46,7 @@ export default function HomeHeader({
     ...(canAccessDashboard(role)
       ? [{ key: "dashboard", icon: LayoutDashboard, label: "Dashboard", onClick: () => goTo("/dashboard") }]
       : []),
-    { key: "settings", icon: Settings, label: "Cài đặt", onClick: openMenu },
+    { key: "intro", icon: Info, label: "Giới thiệu", onClick: () => goTo("/gioi-thieu") },
   ];
   return (
     <header className="gq-top">
@@ -69,12 +68,9 @@ export default function HomeHeader({
             <button
               key={key}
               type="button"
-              className={`gq-topnav__item${active ? " is-active" : ""}${key === "settings" ? " gq-menu-root" : ""}`}
+              className={`gq-topnav__item${active ? " is-active" : ""}`}
               aria-current={active ? "page" : undefined}
-              aria-expanded={key === "settings" ? menuOpen : undefined}
               onClick={onClick}
-              onMouseEnter={key === "settings" ? openMenuHover : undefined}
-              onMouseLeave={key === "settings" ? scheduleMenuClose : undefined}
             >
               <Icon aria-hidden="true" />
               <span>{label}</span>
@@ -106,9 +102,19 @@ export default function HomeHeader({
           {userAuth?.user && (
             <HomeNotificationBell className="gq-iconbtn" unreadCount={unreadCount} open={notifOpen} onToggle={onToggleNotifs} />
           )}
+          <button
+            type="button"
+            className="gq-iconbtn gq-menu-root"
+            onClick={openMenu}
+            onMouseEnter={openMenuHover}
+            onMouseLeave={scheduleMenuClose}
+            aria-label="Cài đặt"
+            title="Cài đặt"
+            aria-expanded={menuOpen}
+          >
+            <Settings aria-hidden="true" />
+          </button>
           <ThemeToggle className="gq-iconbtn" />
-          {/* Không còn nút bánh răng riêng bên phải: tab Cài đặt ở nav
-              giữa đã mở đúng modal Menu này (Nguyên 23/12). */}
         </div>
       </div>
 

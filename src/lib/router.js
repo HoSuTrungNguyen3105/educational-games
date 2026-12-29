@@ -182,6 +182,7 @@ const ROUTES = [
   { name: "assignment-take", pattern: "/assignment/:code" },
   // Trang Danh mục bài học & trò chơi: duyệt môn → chủ đề → game
   { name: "categories",   pattern: "/categories" },
+  { name: "intro",        pattern: "/gioi-thieu" },
   // Bài học AI Studio phía học sinh: danh sách bài đã xuất bản + trang học
   { name: "lessons",      pattern: "/lessons" },
   { name: "lesson-play",  pattern: "/lessons/:lessonId" },
