@@ -1,0 +1,15 @@
+import fs from "node:fs";
+const read=(p)=>fs.readFileSync(p,"utf8");
+const assert=(c,m)=>{if(!c)throw new Error(m)};
+assert(read("src/pages/user/profile/useProfileVm.jsx").includes("useState(true)"),"sec-games must open by default");
+assert(read("src/pages/user/profile/ProfileSections.jsx").includes("rawProgress * 100"),"GameRow percent normalize");
+assert(read("server/src/services/gameProgressService.js").includes("progressPercent(p.progress)"),"server percent normalize");
+const loader=read("src/games/_shared/HtmlGameLoader.jsx");
+assert(loader.includes("list.length / questions.length"),"answer progress sync");
+assert(loader.includes("doneRatio"),"game-over progress sync");
+assert(read("src/pages/OfflineGamePage.jsx").includes('event.data?.type === "game-over"'),"offline progress sync");
+assert(read("src/components/BottomNav.jsx").includes('path: "/categories?tab=games"'),"bottom Game route");
+const css=read("src/pages/category-gq.css");
+assert(css.includes(".cat-page--standalone .cat-main")&&css.includes("overscroll-behavior: contain"),"mobile outlet scroll");
+assert(css.includes("position: static"),"sidebar not sticky on mobile");
+console.log("check-game-progress-nav OK");

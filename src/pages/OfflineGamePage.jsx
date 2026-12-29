@@ -354,10 +354,23 @@ export default function OfflineGamePage({ gameId: rawGameId, userAuth }) {
       if (event.data?.type === "gq:storage") {
         noteGameStorageKey(event.data.key);
       }
+      // Tiến độ Trang của bé: game báo save-progress/game-over thì lưu
+      // tỉ lệ 0–1 lên API (kết thúc ván = 1), không chỉ lưu localStorage.
+      if (event.data?.type === "save-progress" || event.data?.type === "game-over") {
+        const d = event.data.data || {};
+        const raw = Number(d.progress);
+        const ratio = event.data.type === "game-over" && d.progress == null
+          ? 1
+          : Math.max(0, Math.min(1, Number.isFinite(raw) ? (raw > 1 ? raw / 100 : raw) : 0));
+        gameProgressService.upsertGame(`offline:${gameId}`, {
+          progress: ratio,
+          gameName: findOfflineGame(gameId)?.name || gameId,
+        }).catch(() => {});
+      }
     };
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
-  }, [leaveGame]);
+  }, [leaveGame, gameId]);
 
   // Mở trang là lấy xu từ API (có mạng) hoặc từ localStorage (mất mạng), rồi
   // đẩy vào iframe. Mỗi lần ví đổi (đổi vì chơi, vì sync API, vì có mạng lại)

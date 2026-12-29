@@ -97,11 +97,8 @@ export default function useProfileVm({ userAuth, showToast, onBack, onLogout }) 
   const showLoading = !!userId && !profile && !error;
   const profileReady = !userId || profileLoaded || profileFailed;
 
-  // Trên desktop danh sách trò chơi mở sẵn để cột phải không trống.
-  const [showGames, setShowGames] = useState(() => {
-    if (typeof window === "undefined") return false;
-    return window.matchMedia("(min-width: 1024px)").matches;
-  });
+  // Danh sách trò chơi luôn mở sẵn khi vào Trang của bé (mọi màn hình).
+  const [showGames, setShowGames] = useState(true);
   const [games, setGames] = useState([]);
   const [joinCode, setJoinCode] = useState("");
   const [joinError, setJoinError] = useState("");

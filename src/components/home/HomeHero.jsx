@@ -71,12 +71,12 @@ function ContinueLessonPanel({ user, data, loading, goTo, onUserLogin }) {
         <div className="gq-continue__list">
           {lessons.map((item) => {
             const meta = [item.subject, item.grade ? `Lớp ${item.grade}` : ""].filter(Boolean).join(" · ");
-            const label = item.status === "doing" ? "Đang học" : item.status === "done" ? "Vừa học" : "Đề xuất";
+            const label = item.status === "doing" ? "Đang học" : item.status === "done" ? "Đã học" : "Đề xuất";
             return (
               <button key={item.id} type="button" className="gq-continue__item" onClick={() => goTo(`/lessons/${item.id}`)}>
                 <span className="gq-continue__item-main">
                   <span className="gq-continue__item-title">{item.title}</span>
-                  <small>{meta}{item.status === "doing" && item.totalQuestions > 0 ? `${meta ? " · " : ""}Đúng ${item.correctCount}/${item.totalQuestions} câu` : ""}</small>
+                  <small>{meta}{(item.status === "doing" || item.status === "done") && item.totalQuestions > 0 ? `${meta ? " · " : ""}Đúng ${item.correctCount}/${item.totalQuestions} câu` : ""}</small>
                 </span>
                 <b>{label}</b>
                 <ChevronRight aria-hidden="true" />
@@ -122,7 +122,7 @@ function ContinueLessonPanel({ user, data, loading, goTo, onUserLogin }) {
       <div className="gq-continue__head">
         <span><GraduationCap aria-hidden="true" /> Học tiếp</span>
         {lesson && (
-          <b>{lesson.status === "doing" ? "Đang học" : lesson.status === "done" ? "Vừa học" : "Đề xuất"}</b>
+          <b>{lesson.status === "doing" ? "Đang học" : lesson.status === "done" ? "Đã học" : "Đề xuất"}</b>
         )}
       </div>
       {body}

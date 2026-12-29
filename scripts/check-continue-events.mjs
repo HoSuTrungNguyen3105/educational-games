@@ -37,3 +37,7 @@ assert.ok(hero.includes("hasRunningEvent"), "badge rail chỉ khi đang diễn r
 const lessonService = read("server/src/services/lessonService.js");
 assert.ok(lessonService.includes("lessons: picked") && lessonService.includes(".slice(0, 2)"), "API trả tối đa 2 bài");
 console.log("check-continue-events: OK");
+
+const cache = read("src/lib/homeCatalogCache.js");
+assert.ok(cache.includes("listPublished({ perPage: 20 })") && cache.includes("continueEmpty"), "Học tiếp rỗng fallback bài published + bỏ cache rỗng");
+assert.ok(hero.includes('"Đã học"'), "bài đã học hiện Đã học");

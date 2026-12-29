@@ -89,13 +89,21 @@ export default function HtmlGameLoader({
     if (idx >= 0) list[idx] = entry;
     else list.push(entry);
 
+    // Chơi tới đâu lưu tiến độ tới đó: đã trả lời n/tổng câu của ván.
+    // progress chuẩn hệ thống là tỉ lệ 0–1, Trang của bé đổi sang %.
+    if (gameId && userAuth?.user && (questions || []).length > 0) {
+      gameProgressService.upsertGame(gameId, {
+        progress: Math.min(1, list.length / questions.length),
+        gameName,
+      }).catch(() => {});
+    }
     const q = (questions || []).find(x => String(x?.id) === id);
     setAiQuestion({
       questionId: id,
       value: entry.value,
       content: q?.content || q?.question || null,
     });
-  }, [questions]);
+  }, [questions, gameId, gameName, userAuth]);
 
   // Nhúng config của riêng game này vào HTML trước khi nạp vào iframe
   const injectedHtml = useMemo(() => {
@@ -389,7 +397,7 @@ export default function HtmlGameLoader({
         } else {
           const patch = {};
           if (d.level != null) patch.level = Math.max(1, Math.floor(Number(d.level) || 1));
-          if (d.progress != null) patch.progress = Math.max(0, Math.min(1, Number(d.progress) || 0));
+          if (d.progress != null) { const raw = Number(d.progress) || 0; patch.progress = Math.max(0, Math.min(1, raw > 1 ? raw / 100 : raw)); }
           if (d.experience != null) patch.experience = Math.max(0, Math.floor(Number(d.experience) || 0));
           if (d.state !== undefined) patch.gameState = d.state;
           gameProgressService.upsertGame(gameId, patch)
@@ -496,6 +504,14 @@ export default function HtmlGameLoader({
         const total = data.totalQuestions || answers.length || 0;
         const correct = data.correct ?? 0;
         const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
+        // Kết thúc ván = chơi hết game này; game báo progress riêng thì giữ.
+        if (userAuth?.user && gameId) {
+          const rawP = Number(data.progress);
+          const doneRatio = Number.isFinite(rawP) && data.progress != null
+            ? Math.max(0, Math.min(1, rawP > 1 ? rawP / 100 : rawP))
+            : (total > 0 ? Math.min(1, answers.length / total) || 1 : 1);
+          gameProgressService.upsertGame(gameId, { progress: doneRatio, gameName }).catch(() => {});
+        }
         setPetMessage(
           total > 0 && correct / total >= 0.8
             ? "🌟 Giỏi quá! Tui tự hào về bạn!"

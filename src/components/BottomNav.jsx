@@ -26,7 +26,7 @@ import { navigate } from "../lib/router.js";
 export const BOTTOM_NAV_ITEMS = (userAuth) => [
   { key: "home", icon: House, label: "Trang chủ", type: "path", path: "/", show: true },
   { key: "categories", icon: LayoutGrid, label: "Danh mục", type: "path", path: "/categories", show: true },
-  { key: "games", icon: Gamepad2, label: "Game", type: "scroll", target: "games-section", show: true },
+  { key: "games", icon: Gamepad2, label: "Game", type: "path", path: "/categories?tab=games", show: true },
   { key: "tasks", icon: ClipboardList, label: "Nhiệm vụ", type: "path", path: "/daily-tasks", show: !!userAuth?.user },
   // "Bé" (kid-dashboard) ĐÃ GỘP cả trang Hồ sơ cũ (/profile) — một mục duy
   // nhất dẫn tới trang tổng: nhiệm vụ hôm nay + sidebar hồ sơ.
