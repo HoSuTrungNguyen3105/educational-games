@@ -68,6 +68,7 @@ const RULES = [
   { re: /^\/games\/[^/]+\/config$/, m: "GET", perms: [PLAY, "game_config.view"] },
   { re: /^\/games\/[^/]+\/players$/, perms: [PLAY, "games.view", "reports.view"] },
   { re: /^\/games(\/|$)/, feature: "games" },
+  { re: /^\/spin-wheel(\/|$)/, perms: [PROFILE, PLAY] },
   { re: /^\/game-configs\/[^/]+$/, m: "GET", perms: [PLAY, "game_config.view"] }, // game tự nạp cấu hình
   { re: /^\/game-configs/, feature: "game_config" },
 

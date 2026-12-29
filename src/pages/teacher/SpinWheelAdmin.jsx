@@ -7,7 +7,7 @@ import { navigate } from "../../lib/router.js";
 import { formatNumberVN, enumLabel, TASK_SCOPE_LABEL } from "../../lib/formatVi.js";
 import {
   SPIN_WHEEL_SEGMENTS, SPIN_WHEEL_CONFIG_KEY,
-  normalizeSpinSegments, spinTotalWeight,
+  normalizeSpinSegments, normalizeSpinConfig, spinTotalWeight,
   isRareTask, normalizeRareTask, RARE_TASK_CODE, RARE_TASK_REWARD_COIN,
 } from "../../lib/spinWheel.js";
 
@@ -41,7 +41,9 @@ export default function SpinWheelAdmin({ showToast }) {
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState("all"); // all | rare | coin | empty
-  const [sort, setSort] = useState("wheel"); // wheel | weight | coins
+  const [sort, setSort] = useState("wheel");
+  const [spinConfig,setSpinConfig]=useState(()=>normalizeSpinConfig());
+  const [savedSpinConfig,setSavedSpinConfig]=useState(()=>normalizeSpinConfig());
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -55,7 +57,7 @@ export default function SpinWheelAdmin({ showToast }) {
       const values = cfg?.config?.values;
       const loaded = normalizeSpinSegments(values);
       setSegments(cloneSegments(loaded));
-      setSavedSegments(cloneSegments(loaded));
+      setSavedSegments(cloneSegments(loaded)); const cfg2=normalizeSpinConfig(values); setSpinConfig(cfg2); setSavedSpinConfig(cfg2);
       setFromStore(Boolean(values?.segments));
     } catch (e) {
       setError(e?.message || "Không tải được cấu hình vòng quay");
@@ -66,7 +68,7 @@ export default function SpinWheelAdmin({ showToast }) {
 
   useEffect(() => { load(); }, [load]);
 
-  const dirty = JSON.stringify(segments) !== JSON.stringify(savedSegments);
+  const dirty = JSON.stringify(segments) !== JSON.stringify(savedSegments) || JSON.stringify(spinConfig)!==JSON.stringify(savedSpinConfig);
   const totalWeight = spinTotalWeight(segments);
 
   const validationError = useMemo(() => {
@@ -90,7 +92,7 @@ export default function SpinWheelAdmin({ showToast }) {
     if (validationError) { showToast?.(validationError, "error"); return; }
     setSaving(true);
     try {
-      const values = {
+      const values = { ...spinConfig,
         segments: segments.map((seg) => ({
           id: seg.id,
           label: String(seg.label).trim(),
@@ -103,7 +105,7 @@ export default function SpinWheelAdmin({ showToast }) {
       const saved = await gameConfigStore.set(SPIN_WHEEL_CONFIG_KEY, values);
       const confirmed = normalizeSpinSegments(saved?.config?.values);
       setSegments(cloneSegments(confirmed));
-      setSavedSegments(cloneSegments(confirmed));
+      setSavedSegments(cloneSegments(confirmed)); const cfg2=normalizeSpinConfig(saved?.config?.values); setSpinConfig(cfg2); setSavedSpinConfig(cfg2);
       setFromStore(true);
       showToast?.("Đã lưu cấu hình vòng quay — học sinh quay theo bản mới", "success");
     } catch (e) {
@@ -176,7 +178,7 @@ export default function SpinWheelAdmin({ showToast }) {
         },
         {
           label: "Lượt quay / ngày",
-          value: spinTask ? spinTask.target : "—",
+          value: spinConfig.dailySpins,
           icon: <RefreshCw />,
         },
       ]} />
@@ -200,6 +202,7 @@ export default function SpinWheelAdmin({ showToast }) {
         </div>
       )}
 
+      <section className="spin-wheel-admin__section"><h2 className="spin-wheel-admin__section-title">Lượt quay mỗi ngày</h2><div className="spin-wheel-admin__toolbar"><label>Bật vòng quay <Input variant="plain" eventChange type="checkbox" checked={spinConfig.enabled} onChange={e=>setSpinConfig(c=>({...c,enabled:e.target.checked}))}/></label><label>Lượt/ngày <Input variant="plain" eventChange type="number" min="0" max="20" value={spinConfig.dailySpins} onChange={e=>setSpinConfig(c=>({...c,dailySpins:Number(e.target.value)}))}/></label>{[["student","Học sinh"],["teacher","Giáo viên"],["parent","Phụ huynh"],["admin","Quản trị"]].map(([role,label])=><label key={role}><Input variant="plain" eventChange type="checkbox" checked={spinConfig.eligibleRoles.includes(role)} onChange={e=>setSpinConfig(c=>({...c,eligibleRoles:e.target.checked?[...c.eligibleRoles,role]:c.eligibleRoles.filter(r=>r!==role)}))}/> {label}</label>)}</div><p>Mặc định chỉ học sinh được cấp lượt mỗi ngày; vai không chọn có 0 lượt.</p></section>
       <section className="spin-wheel-admin__section">
         <h2 className="spin-wheel-admin__section-title">Ô thưởng &amp; weight</h2>
         <div className="spin-wheel-admin__toolbar">

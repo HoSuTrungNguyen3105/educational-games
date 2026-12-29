@@ -825,6 +825,10 @@ export const homeService = {
   async catalog(group) { return apiFetch(`/api/home/catalog/${encodeURIComponent(group)}`); },
 };
 
+export const spinWheelService = {
+  async status() { return apiFetch("/api/spin-wheel/status", { _noCache: true }); },
+  async spin() { return apiFetch("/api/spin-wheel", { method: "POST" }); },
+};
 export const walletService = {
   async get() { return apiFetch("/api/auth/me/wallet"); },
   async addCoins(amount) { return apiFetch("/api/auth/me/wallet", { method: "POST", body: { coins: amount } }); },

@@ -534,7 +534,7 @@ export default function CategoryPage({ onSelectGame, userAuth, hideBottomNav = f
       {/* Khi nhúng trong trang Bé (Khám phá nhanh), trang cha đã có
           BottomNav riêng — ẩn bản này để không có hai thanh chồng nhau. */}
       {!hideBottomNav && (
-        <BottomNav userAuth={userAuth} activeKey={tab === "games" ? "games" : "categories"} chatUnread={chatUnread} />
+        <BottomNav userAuth={userAuth} activeKey="categories" chatUnread={chatUnread} />
       )}
     </div>
   );

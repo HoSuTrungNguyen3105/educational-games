@@ -1,0 +1,10 @@
+import fs from 'node:fs';import assert from 'node:assert';
+import {normalizeSpinConfig,pickSegmentIndex,DEFAULT_SEGMENTS} from '../server/src/lib/spinWheelLogic.js';
+import {adminUserView,studentRosterView} from '../server/src/lib/userViews.js';
+import {validateSpinWheelConfig} from '../server/src/lib/gameConfigValidators.js';
+assert.deepEqual(normalizeSpinConfig().eligibleRoles,['student']);assert.equal(normalizeSpinConfig({dailySpins:99}).dailySpins,20);assert.equal(pickSegmentIndex(DEFAULT_SEGMENTS,0),0);
+const u={id:'1',username:'a',name:'A',role:'student',tickets:[1],passwordHash:'x',avatar:{c:1}};assert(!('tickets' in adminUserView(u)));assert(!('passwordHash' in studentRosterView(u)));
+const v=validateSpinWheelConfig({segments:DEFAULT_SEGMENTS,dailySpins:2,eligibleRoles:['student','bad']});assert.equal(v.errors.length,0);assert.deepEqual(v.value.eligibleRoles,['student']);
+const spin=fs.readFileSync('src/pages/user/SpinWheel.jsx','utf8');assert(spin.includes('Bạn có <strong>0 lượt</strong>'));assert(!spin.includes('quay lại ngày mai'));assert(!spin.includes('walletService.addCoins'));
+const modal=fs.readFileSync('src/components/ui/overlay/Modal.jsx','utf8');const css=fs.readFileSync('src/styles/admin.css','utf8');assert(modal.includes('overlay-modal__content '));assert(css.includes('Modal admin một lớp khung'));
+console.log('check-spin-api-modal OK');

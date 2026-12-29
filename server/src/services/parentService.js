@@ -428,7 +428,7 @@ export async function listParentsOf(studentId) {
 // endpoint con đã liên kết ở trên.
 export async function listParentsAdmin({ q = "", status = "all" } = {}) {
   const [parents, links, classes, history] = await Promise.all([
-    getCollection(USERS).find({ role: "parent" }).project({ passwordHash: 0 }).sort({ createdAt: -1 }).toArray(),
+    getCollection(USERS).find({ role: "parent" }).project({ id:1,username:1,name:1,fullName:1,phone:1,email:1,role:1,classId:1,ageCode:1,studentCode:1,suspendedAt:1,createdAt:1 }).sort({ createdAt: -1 }).toArray(),
     getCollection(LINKS).find({}).sort({ createdAt: 1 }).toArray(),
     getCollection("classes").find({}).project({ id: 1, name: 1, code: 1 }).toArray().catch(() => []),
     getCollection(LINK_HISTORY).find({}).sort({ at: -1 }).limit(300).toArray().catch(() => []),
@@ -436,7 +436,7 @@ export async function listParentsAdmin({ q = "", status = "all" } = {}) {
   const classById = new Map(classes.map((c) => [c.id, c]));
   const studentIds = [...new Set(links.map((l) => l.studentId).filter(Boolean))];
   const students = studentIds.length
-    ? await getCollection(USERS).find({ role: "student" }).project({ passwordHash: 0 }).toArray()
+    ? await getCollection(USERS).find({ role: "student" }).project({ id:1,username:1,name:1,fullName:1,phone:1,email:1,role:1,classId:1,ageCode:1,studentCode:1,suspendedAt:1,createdAt:1 }).toArray()
     : [];
   const studentByAnyId = new Map();
   for (const st of students) {
@@ -530,7 +530,7 @@ export async function listParentsAdmin({ q = "", status = "all" } = {}) {
 export async function searchStudentsAdmin({ q = "", limit = 50 } = {}) {
   const needle = String(q || "").trim().toLowerCase();
   const [students, classes] = await Promise.all([
-    getCollection(USERS).find({ role: "student" }).project({ passwordHash: 0 }).sort({ name: 1 }).limit(1000).toArray(),
+    getCollection(USERS).find({ role: "student" }).project({ id:1,username:1,name:1,fullName:1,phone:1,email:1,role:1,classId:1,ageCode:1,studentCode:1,suspendedAt:1,createdAt:1 }).sort({ name: 1 }).limit(1000).toArray(),
     getCollection("classes").find({}).project({ id: 1, name: 1, code: 1 }).toArray().catch(() => []),
   ]);
   const classById = new Map(classes.map((c) => [c.id, c]));

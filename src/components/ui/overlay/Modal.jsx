@@ -74,7 +74,7 @@ export function Modal({
     ? "overlay-modal__content-base"
     : mobileFullscreen
       ? `note-card anim-pop edu-modal-fullscreen ${wide ? "edu-modal-fullscreen--wide" : ""}`
-      : `overlay-modal__content-base--2 note-card anim-pop ${wide ? "overlay-modal__content-base--3" : "overlay-modal__content-base--4"}`;
+      : `overlay-modal__content overlay-modal__content-base--2 note-card anim-pop ${wide ? "overlay-modal__content-base--3" : "overlay-modal__content-base--4"}`;
 
   return (
     <div

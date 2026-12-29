@@ -1,4 +1,4 @@
-import { ClipboardList, Gamepad2, House, LayoutGrid, Smile } from "lucide-react";
+import { ClipboardList, House, LayoutGrid, Map, Smile } from "lucide-react";
 import { navigate } from "../lib/router.js";
 
 /* ════════════════════════════════════════════════════════════════════
@@ -9,13 +9,11 @@ import { navigate } from "../lib/router.js";
    đợt với src/components/GqGameCard.jsx) để hai trang dùng đúng một
    bản — cấm copy markup sang trang khác.
 
-   - Đúng 5 mục chủ chốt khi đã đăng nhập: Trang chủ, Danh mục, Game,
+   - Đúng 5 mục chủ chốt khi đã đăng nhập: Trang chủ, Danh mục, Lộ trình học,
      Nhiệm vụ → /daily-tasks, Bé → /kid-dashboard (trang Bé đã gộp luôn
      trang Hồ sơ cũ /profile). Tiếng Anh B1 + Tin nhắn không mất lối vào:
      vẫn nằm trong Menu trang chủ (menuConfig), Tin nhắn kèm huy hiệu chưa đọc.
-   - Mục "Game" là dạng "scroll": trên trang chủ nó cuộn tới section
-     game NGAY tại chỗ (HomeScreen truyền onItemClick riêng nên hành vi
-     cũ giữ nguyên 100%). Từ trang khác, hành vi mặc định ở đây là ghi
+   - Game học tập vẫn vào từ Danh mục/Menu. Ý định cuộn cũ: ghi
      "ý định cuộn" vào sessionStorage rồi về trang chủ — HomeScreen đọc
      ý định này lúc dựng trang và cuộn tới đúng section (xem
      HOME_SCROLL_INTENT_KEY bên dưới).
@@ -26,7 +24,7 @@ import { navigate } from "../lib/router.js";
 export const BOTTOM_NAV_ITEMS = (userAuth) => [
   { key: "home", icon: House, label: "Trang chủ", type: "path", path: "/", show: true },
   { key: "categories", icon: LayoutGrid, label: "Danh mục", type: "path", path: "/categories", show: true },
-  { key: "games", icon: Gamepad2, label: "Game", type: "path", path: "/categories?tab=games", show: true },
+  { key: "learning-path", icon: Map, label: "Lộ trình", type: "path", path: "/learning-path", show: ["student", "admin"].includes(userAuth?.user?.role) },
   { key: "tasks", icon: ClipboardList, label: "Nhiệm vụ", type: "path", path: "/daily-tasks", show: !!userAuth?.user },
   // "Bé" (kid-dashboard) ĐÃ GỘP cả trang Hồ sơ cũ (/profile) — một mục duy
   // nhất dẫn tới trang tổng: nhiệm vụ hôm nay + sidebar hồ sơ.
