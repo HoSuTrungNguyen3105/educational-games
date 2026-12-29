@@ -229,6 +229,40 @@ export function useClassSeating(roster) {
     [seating, seats, locked, pinned, write],
   );
 
+  /**
+   * Chế độ "Thêm học sinh": xếp một học sinh CHƯA có chỗ vào ô đích.
+   * Ô đang có người thì người cũ về danh sách chưa xếp (đổi người);
+   * học sinh đã có chỗ khác không bị nhân đôi. Không tự ghim.
+   */
+  const assignStudentToSeat = useCallback(
+    (studentId, seat) => {
+      if (!studentId || !seat || locked.includes(seat)) return false;
+      if (!students.some((s) => s.id === studentId)) return false;
+      if (Object.values(seats).includes(studentId)) return false;
+      const nextSeats = { ...seats, [seat]: studentId };
+      const nextPinned = { ...pinned };
+      const prevOccupant = seats[seat];
+      if (prevOccupant) delete nextPinned[prevOccupant];
+      write({ ...seating, seats: nextSeats, pinned: nextPinned });
+      return true;
+    },
+    [seating, seats, locked, pinned, students, write],
+  );
+
+  /** Gỡ học sinh khỏi ô (về danh sách chưa xếp, mất ghim nếu có). */
+  const removeFromSeat = useCallback(
+    (seat) => {
+      const occupant = seats[seat];
+      if (!occupant) return;
+      const nextSeats = { ...seats };
+      const nextPinned = { ...pinned };
+      delete nextSeats[seat];
+      delete nextPinned[occupant];
+      write({ ...seating, seats: nextSeats, pinned: nextPinned });
+    },
+    [seating, seats, pinned, write],
+  );
+
   return {
     seating,
     config,
@@ -244,5 +278,7 @@ export function useClassSeating(roster) {
     toggleLock,
     togglePinAtSeat,
     placeStudent,
+    assignStudentToSeat,
+    removeFromSeat,
   };
 }

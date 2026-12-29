@@ -510,6 +510,11 @@ function ClassInfoBlocks({ userId, classId }) {
             const seatMatch = /^c(\d+)r(\d+)s(\d+)$/.exec(mySeat || "");
             const cfg = seating?.config || {};
             const desk = seatMatch ? (cfg.numberFrom === "back" ? cfg.rows - Number(seatMatch[2]) : Number(seatMatch[2]) + 1) : null;
+            const deskMates = seatMatch
+              ? Array.from({ length: cfg.perDesk || 0 }, (_, slot) => seating.seats[`c${seatMatch[1]}r${seatMatch[2]}s${slot}`])
+                  .filter((id) => id && String(id) !== String(userId))
+                  .map((id) => nameById[id] || "Bạn")
+              : [];
             const hasGroups = Object.keys(groups?.assignments || {}).length > 0;
             const hasSeats = Object.keys(seating?.seats || {}).length > 0;
             if (!hasGroups && !hasSeats) {
@@ -522,6 +527,15 @@ function ClassInfoBlocks({ userId, classId }) {
                     Em{myGroup !== undefined ? ` ở Nhóm ${myGroup + 1}` : ""}
                     {groups?.roles?.[userId] ? ` · ${roleLabels[groups.roles[userId]] || ""}` : ""}
                     {seatMatch ? ` · chỗ ngồi: dãy ${Number(seatMatch[1]) + 1}, bàn ${desk}, chỗ ${Number(seatMatch[3]) + 1}` : ""}
+                  </p>
+                )}
+                {hasSeats && (
+                  <p className="text-sm text-ink/70">
+                    {mySeat
+                      ? deskMates.length
+                        ? <>Bạn cùng bàn: <b className="text-ink">{deskMates.join(", ")}</b></>
+                        : "Bàn của em chưa có bạn ngồi cùng."
+                      : "Em chưa được xếp chỗ ngồi — cô/thầy xếp xong em sẽ thấy chỗ của mình ở đây."}
                   </p>
                 )}
                 {hasGroups && (
