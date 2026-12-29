@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Armchair, ArrowLeftRight, FastForward, FlipHorizontal2, Lock, Pin, Printer, Shuffle, Undo2,
+  Armchair, ArrowLeftRight, FastForward, FlipHorizontal2, Lock, Pin, Printer, Shuffle, Undo2, UserPlus, UserMinus, X,
 } from "lucide-react";
-import { Checkbox, Input, Select, Button } from "../../../components/ui";
+import { Checkbox, Input, Modal, Select, Button } from "../../../components/ui";
+import { foldText } from "../../../lib/searchText.js";
 import { useClassSeating, SWAP_SECONDS_OPTIONS } from "../../../hooks/useClassSeating.js";
 import { GROUP_COLORS, groupColor } from "./shared.js";
 import { ClassPicker, OrganizationSyncStatus, StudentName } from "./shared.jsx";
@@ -34,6 +35,7 @@ const LOCKED_STRIPES =
   "repeating-linear-gradient(45deg, rgba(100,116,139,0.16) 0 6px, rgba(100,116,139,0.05) 6px 12px)";
 
 const MODE_HINTS = {
+  add: "Bấm vào một ô trống để thêm học sinh của lớp vào chỗ đó. Bấm ô đang có người để đổi sang bạn khác hoặc gỡ khỏi chỗ.",
   swap: "Bấm chọn một ô, rồi bấm ô thứ hai để đổi chỗ hai học sinh (ô trống cũng đổi được). Đổi chỗ sẽ huỷ ghim của hai bạn liên quan (nếu có).",
   lock: "Bấm vào ô để khoá / mở khoá. Ô khoá không ai được ngồi; khoá ô đang có người sẽ đưa bạn đó về danh sách chưa xếp.",
   pin: "Bấm vào ô đang có học sinh để ghim / bỏ ghim bạn đó tại chỗ đó. Hoặc chọn một học sinh chưa xếp ở cột trái, rồi bấm vào ô trống để xếp và ghim luôn.",
@@ -50,7 +52,9 @@ export default function SeatingTab({ roster, showToast }) {
   const orgSync = useClassOrganizationSync(roster);
   const { config, seats, locked, pinned } = seatingApi;
 
-  const [mode, setMode] = useState("swap");
+  const [mode, setMode] = useState("add");
+  const [pickerSeat, setPickerSeat] = useState(null); // ô đang mở bộ chọn học sinh
+  const [pickerQuery, setPickerQuery] = useState("");
   const [firstSeat, setFirstSeat] = useState(null);
   const [selectedStudentId, setSelectedStudentId] = useState(null);
   const [flipped, setFlipped] = useState(false);
@@ -71,12 +75,14 @@ export default function SeatingTab({ roster, showToast }) {
     setDraft({ cols: config.cols, rows: config.rows, perDesk: config.perDesk, numberFrom: config.numberFrom });
     setFirstSeat(null);
     setSelectedStudentId(null);
+    setPickerSeat(null);
     setPrintJob(null);
   }
   const [lastClassId, setLastClassId] = useState(classId);
   if (classId !== lastClassId) {
     setLastClassId(classId);
-    setMode("swap");
+    setMode("add");
+    setPickerSeat(null);
     setFlipped(false);
     setPreview(null);
   }
@@ -139,10 +145,37 @@ export default function SeatingTab({ roster, showToast }) {
     setMode(next);
     setFirstSeat(null);
     setSelectedStudentId(null);
+    setPickerSeat(null);
+  };
+
+  const seatLabelOf = (sid) => {
+    const m = /^c(\d+)r(\d+)s(\d+)$/.exec(sid || "");
+    if (!m) return "";
+    return `Dãy ${Number(m[1]) + 1} · Bàn ${deskNumber(config, Number(m[2]))} · Chỗ ${Number(m[3]) + 1}`;
+  };
+
+  const pickStudentForSeat = (student) => {
+    if (!pickerSeat) return;
+    if (seatingApi.assignStudentToSeat(student.id, pickerSeat)) {
+      showToast?.(`Đã xếp ${student.name} vào ${seatLabelOf(pickerSeat)}`);
+      setPickerSeat(null);
+      setPickerQuery("");
+    } else {
+      showToast?.("Không xếp được — học sinh đã có chỗ hoặc ô đang khoá");
+    }
   };
 
   const handleSeatClick = (sid) => {
     if (animating) return;
+    if (mode === "add") {
+      if (lockedSet.has(sid)) {
+        showToast?.("Ô này đang khoá — mở khoá ở chế độ “Khoá chỗ” trước khi thêm học sinh");
+        return;
+      }
+      setPickerQuery("");
+      setPickerSeat(sid);
+      return;
+    }
     if (mode === "lock") {
       seatingApi.toggleLock(sid);
       return;
@@ -373,6 +406,11 @@ export default function SeatingTab({ roster, showToast }) {
             <b className="class-tools-seating-tab__text--7">{seatedIds.size}</b> đã xếp •{" "}
             <b className="class-tools-seating-tab__text--7">{unseatedStudents.length}</b> chưa xếp
           </p>
+          {mode === "add" && (
+            <p className="class-tools-seating-tab__text--9 admin-muted-text">
+              Bấm vào một ô trống trên sơ đồ để thêm học sinh vào chỗ đó — chỉ học sinh của lớp này, chưa có chỗ.
+            </p>
+          )}
           {mode === "pin" && (
             <p className="class-tools-seating-tab__text--9 admin-muted-text">
               {selectedStudent
@@ -447,6 +485,7 @@ export default function SeatingTab({ roster, showToast }) {
         <div className="class-tools-seating-tab__layout--6 admin-flex-row">
           <div className="class-tools-seating-tab__grid--3 admin-bg-surface admin-accent-surface">
             {[
+              { key: "add", label: "Thêm học sinh", icon: UserPlus },
               { key: "swap", label: "Đổi chỗ", icon: ArrowLeftRight },
               { key: "lock", label: "Khoá chỗ", icon: Lock },
               { key: "pin", label: "Ghim chỗ", icon: Pin },
@@ -512,6 +551,70 @@ export default function SeatingTab({ roster, showToast }) {
           Ô sọc xám là chỗ đang khoá. {flipped && "Đang xem từ góc đối diện (đã đảo 180°) — dữ liệu chỗ ngồi không đổi."}
         </p>
       </section>
+
+      {pickerSeat && (() => {
+        const occupant = seats[pickerSeat] ? studentById[seats[pickerSeat]] : null;
+        const q = foldText(pickerQuery.trim());
+        const candidates = unseatedStudents.filter((st) => !q || foldText(st.name).includes(q));
+        return (
+          <Modal onClose={() => setPickerSeat(null)}>
+            <div className="class-tools-seating-tab__picker">
+              <div className="class-tools-seating-tab__picker-head">
+                <div>
+                  <h3 className="class-tools-seating-tab__picker-title">
+                    {occupant ? "Đổi học sinh tại chỗ" : "Thêm học sinh vào chỗ"}
+                  </h3>
+                  <p className="class-tools-seating-tab__picker-sub">
+                    {seatLabelOf(pickerSeat)}{activeClass?.name ? ` · Lớp ${activeClass.name}` : ""}
+                    {occupant ? ` · Đang ngồi: ${occupant.name}` : ""}
+                  </p>
+                </div>
+                <Button type="button" onClick={() => setPickerSeat(null)} aria-label="Đóng"
+                  className="class-tools-seating-tab__picker-close">
+                  <X className="class-tools-seating-tab__picker-close-icon" />
+                </Button>
+              </div>
+              <Input
+                label="Tìm học sinh chưa có chỗ"
+                placeholder="Gõ tên học sinh của lớp…"
+                value={pickerQuery}
+                onChange={setPickerQuery}
+              />
+              {candidates.length === 0 ? (
+                <p className="class-tools-seating-tab__picker-empty">
+                  {students.length === 0
+                    ? "Lớp chưa có học sinh nào."
+                    : unseatedStudents.length === 0
+                      ? "Tất cả học sinh của lớp đã có chỗ ngồi."
+                      : "Không tìm thấy học sinh chưa có chỗ khớp tên đã gõ."}
+                </p>
+              ) : (
+                <div className="class-tools-seating-tab__picker-list">
+                  {candidates.map((st) => (
+                    <Button key={st.id} type="button" onClick={() => pickStudentForSeat(st)}
+                      className="class-tools-seating-tab__picker-item">
+                      <UserPlus className="class-tools-seating-tab__picker-item-icon" />
+                      <StudentName student={st} />
+                    </Button>
+                  ))}
+                </div>
+              )}
+              {occupant && (
+                <Button type="button"
+                  onClick={() => {
+                    seatingApi.removeFromSeat(pickerSeat);
+                    showToast?.(`Đã gỡ ${occupant.name} khỏi ${seatLabelOf(pickerSeat)}`);
+                    setPickerSeat(null);
+                  }}
+                  className="class-tools-seating-tab__picker-remove">
+                  <UserMinus className="class-tools-seating-tab__picker-item-icon" />
+                  Gỡ {occupant.name} khỏi chỗ này
+                </Button>
+              )}
+            </div>
+          </Modal>
+        );
+      })()}
 
       <PrintSheet job={printJob} className={activeClass?.name} onDone={() => setPrintJob(null)} />
     </div>
