@@ -370,8 +370,9 @@ export async function computeLeaderboard(event, { limit = LEADERBOARD_LIMIT } = 
 
 /** Dựng payload một sự kiện cho một học sinh: tiến độ + trao ngay khi đạt. */
 async function buildStudentEventView(event, user, { leaderboardLimit = ACTIVE_LEADERBOARD_LIMIT } = {}) {
+  const upcoming = new Date(event.startsAt).getTime() > Date.now();
   const gameByAnyId = await loadGameByAnyId();
-  const stats = await computeUserStats(event, user.id, gameByAnyId);
+  const stats = upcoming ? { plays: 0, xp: 0, topicPlays: {} } : await computeUserStats(event, user.id, gameByAnyId);
   const granted = await grantedByQuest(event.id, user.id);
   const newlyGranted = [];
   const quests = [];
@@ -379,7 +380,7 @@ async function buildStudentEventView(event, user, { leaderboardLimit = ACTIVE_LE
     const progress = questProgress(q, stats);
     const completed = progress >= q.target;
     let row = granted.get(q.id) || null;
-    if (completed && !row) {
+    if (!upcoming && completed && !row) {
       const res = await grantReward(event, q, user.id);
       if (res.granted) {
         row = res.reward;
@@ -402,7 +403,9 @@ async function buildStudentEventView(event, user, { leaderboardLimit = ACTIVE_LE
 
   let leaderboard;
   let myRank = null;
-  if (event.finalizedAt && Array.isArray(event.finalLeaderboard)) {
+  if (upcoming) {
+    leaderboard = [];
+  } else if (event.finalizedAt && Array.isArray(event.finalLeaderboard)) {
     leaderboard = event.finalLeaderboard.slice(0, leaderboardLimit);
     const mine = event.finalLeaderboard.find((r) => r.userId === user.id);
     if (mine) myRank = mine;
@@ -419,7 +422,7 @@ async function buildStudentEventView(event, user, { leaderboardLimit = ACTIVE_LE
     startsAt: event.startsAt,
     endsAt: event.endsAt,
     scope: event.scope,
-    status: event.finalizedAt ? "finalized" : new Date(event.endsAt).getTime() < Date.now() ? "ended" : "running",
+    status: event.finalizedAt ? "finalized" : upcoming ? "upcoming" : new Date(event.endsAt).getTime() < Date.now() ? "ended" : "running",
     finalizedAt: event.finalizedAt || null,
     quests,
     myStats: { plays: stats.plays, xp: stats.xp },
@@ -439,8 +442,8 @@ export async function getActiveEventsForStudent(userId) {
   if (!user) throw httpError("Không tìm thấy người dùng", 404);
   const now = nowIso();
   const events = await getCollection("events")
-    .find({ enabled: true, startsAt: { $lte: now }, endsAt: { $gte: now } })
-    .sort({ endsAt: 1 })
+    .find({ enabled: true, endsAt: { $gte: now } })
+    .sort({ startsAt: 1 })
     .toArray();
   const views = [];
   for (const ev of events) {

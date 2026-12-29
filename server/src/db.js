@@ -4,6 +4,7 @@ import { buildDefaultTasks } from "./services/taskDefaults.js";
 import { ensureCoopGames } from "./services/coopGameSeed.js";
 import { ensureLearningGames } from "./services/learningGameSeed.js";
 import { ensureCoreLessons } from "./services/lessonSeed.js";
+import { ensureSeasonalEvents } from "./services/seasonalEventSeed.js";
 import { fixMismatchedGameTemplates } from "./services/gameTemplateFixSeed.js";
 
 let client = null;
@@ -1224,6 +1225,14 @@ async function _runHeavyInit(database) {
     return 0;
   });
   if (lessonsCreated > 0) seeded.push(`core lessons (${lessonsCreated})`);
+
+  // 3 mùa sự kiện mẫu (1 đang diễn ra + 2 sắp tới) seed đúng một lần
+  // theo cờ seed_flags, có seedKey để admin xoá sau (29/12/2026).
+  const seasonalCreated = await ensureSeasonalEvents(database).catch((e) => {
+    console.error("[db] Seed sự kiện theo mùa lỗi:", e.message);
+    return 0;
+  });
+  if (seasonalCreated > 0) seeded.push(`seasonal events (${seasonalCreated})`);
 
   // Migrate existing games: add templateId from slug, rename title→name
   await migrateGames(database);

@@ -106,7 +106,7 @@ assert.ok(notifHook.includes("notificationService.listBanner()"), "banner gọi 
 
 // Bài học tiếp có API riêng chỉ học sinh, khai báo trước /:id.
 const lessons = read("server/src/routes/lessons.js");
-assert.ok(lessons.includes('router.get("/continue", authenticate, requireRoles("student")'));
+assert.ok(lessons.includes('router.get("/continue", authenticate'), "continue cho mọi vai đã đăng nhập");
 assert.ok(lessons.indexOf('"/continue"') < lessons.indexOf('router.get("/:id"'),
   "/continue không bị /:id nuốt");
 

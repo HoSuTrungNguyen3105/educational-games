@@ -47,7 +47,7 @@ router.get("/published", authenticate, async (req, res) => {
 // Bài "Học tiếp" của học sinh — API riêng cho trang chủ (28/12/2026:
 // /api/home chỉ còn trả version, client lệch version mới gọi endpoint này).
 // Khai báo trước /:id để "continue" không bị nuốt vào :id.
-router.get("/continue", authenticate, requireRoles("student"), async (req, res) => {
+router.get("/continue", authenticate, async (req, res) => {
   try {
     sendSuccess(res, await lessonService.getContinueLessonForStudent(req.user.sub));
   } catch (e) { handleError(res, e); }
