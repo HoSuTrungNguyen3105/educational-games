@@ -4,6 +4,7 @@ import TeacherLayout from './TeacherLayout.jsx'
 import { SystemToast } from '../../components/ui';import { ADMIN_PAGE_IMPORTERS, ADMIN_IDLE_PREFETCH, prefetchAdminPage } from './adminPages.js'
 import NoAccessPage from '../NoAccessPage.jsx'
 import { adminPageGuard, canAccessAdminPage } from '../../lib/adminAccess.js'
+import { useToastStore, toastFromItems } from '../../stores/toast.store.js'
 
 // Lazy-loaded teacher subpages & tools
 const TeacherDashboard = lazy(ADMIN_PAGE_IMPORTERS['admin-dashboard']);
@@ -79,7 +80,10 @@ const AnimeThemePage = lazy(ADMIN_PAGE_IMPORTERS['admin-anime-theme']);
  * link cũ mở vào không nháy layout trước khi effect bên dưới thay URL. */
 const STANDALONE_EDITORS = new Set(["admin-lesson-creator-edit", "admin-studio-edit", "admin-document-edit", "admin-pdf-editor-edit"]);
 
-export default function TeacherApp({ user, route, onLogout, showToast, toast }) {
+export default function TeacherApp({ user, route, onLogout, showToast, toast: toastProp }) {
+  // Toast tự lấy từ store để App không render lại khi có thông báo.
+  const toastItems = useToastStore((s) => s.items);
+  const toast = toastProp ?? toastFromItems(toastItems);
   const [refreshFlag, setRefreshFlag] = useState(0);
   const bump = () => setRefreshFlag(f => f + 1);
 
