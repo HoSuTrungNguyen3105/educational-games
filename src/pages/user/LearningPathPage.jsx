@@ -4,6 +4,7 @@ import { learningPathService } from "../../services/api.js";
 import { navigate } from "../../lib/router.js";
 import { Loader, ErrorState, PrimaryButton } from "../../components/ui";
 import StudentPageHeader, { StudentPageLayout } from "../../components/student/StudentPageHeader.jsx";
+import BottomNav from "../../components/BottomNav.jsx";
 
 /**
  * Lộ trình học của bé (mục 1–3): bản đồ kỹ năng theo môn/chủ đề + kiểm
@@ -329,6 +330,7 @@ export default function LearningPathPage({ userAuth, onBack, showToast }) {
           </section>
         </div>
       )}
+      <BottomNav userAuth={userAuth} activeKey="learning-path" />
     </StudentPageLayout>
   );
 }
