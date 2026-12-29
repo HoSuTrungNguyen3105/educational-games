@@ -13,11 +13,15 @@ import { SOCKET_EVENTS } from '../../socket/socket.events.js'
 import { useSocketEvent, useSocketConnected } from '../../socket/socket.listeners.js'
 import { useGameStore } from '../../stores/game.store.js'
 import { useChatStore } from '../../stores/chat.store.js'
+import { useToastStore, toastFromItems } from '../../stores/toast.store.js'
 import { Clapperboard, Gamepad2, KeyRound, Lock, PartyPopper, Rocket, Trophy, User, Users } from 'lucide-react'
 
 const GamePlayRouter = lazy(() => import('../../games/_shared/GamePlayRouter.jsx'));
 
-export default function StudentApp({ initialGame, coopSession, onExit, toast, userAuth, onUserLogin, onUserLogout }) {
+export default function StudentApp({ initialGame, coopSession, onExit, toast: toastProp, userAuth, onUserLogin, onUserLogout }) {
+  // Toast tự lấy từ store để App không render lại khi có thông báo.
+  const toastItems = useToastStore((s) => s.items);
+  const toast = toastProp ?? toastFromItems(toastItems);
   const [screen, setScreen] = useState(() => {
     if (initialGame && userAuth?.user) return "waiting";
     return initialGame ? "name" : "join";

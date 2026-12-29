@@ -1,12 +1,16 @@
 import { navigate } from "../lib/router.js";
 import { Toast } from "../components/ui";
+import { useToastStore, toastFromItems } from "../stores/toast.store.js";
 
 /**
  * Layout wrapper cho các user-facing screens.
  * - Nút "← Về trang chủ" ở trên cùng
- * - Toast notification
+ * - Toast notification: tự lấy từ toast store (App không còn giữ state
+ *   toast nên không render lại cả trang khi có thông báo); prop `toast`
+ *   vẫn nhận được nếu nơi gọi muốn tự cấp.
  */
 export default function RouteShell({ children, toast, showBack = true, fullHeight = false }) {
+  const items = useToastStore((s) => s.items);
   return (
     <>
       <div className={`${fullHeight ? "h-screen" : "min-h-screen"} bg-paper flex flex-col ${fullHeight ? "overflow-hidden" : ""}`}>
@@ -24,7 +28,7 @@ export default function RouteShell({ children, toast, showBack = true, fullHeigh
           {children}
         </div>
       </div>
-      <Toast toast={toast} />
+      <Toast toast={toast ?? toastFromItems(items)} />
     </>
   );
 }

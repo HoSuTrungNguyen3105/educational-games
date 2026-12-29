@@ -1,20 +1,19 @@
-import { useState, useEffect, useMemo, lazy, Suspense } from "react";
+import { useState, useEffect, useMemo, Suspense } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { useRoute, navigate } from "./lib/router.js";
-import { useToast } from "./lib/hooks.js";
-import { Loader } from "./components/ui";
 import { useUserAuthStore } from "./stores/userAuth.store.js";
-import { canAccessDashboard, hasUserPermission } from "./config/roles.js";
+import { useToastStore } from "./stores/toast.store.js";
+import { canAccessDashboard } from "./config/roles.js";
 import { useSocketManager } from "./hooks/useSocketManager.js";
-import { useScrollLock } from "./hooks/useScrollLock.js";
 import { useGameLoader } from "./hooks/useGameLoader.js";
-import RouteShell from "./components/RouteShell.jsx";
-import PlayGate from "./components/PlayGate.jsx";
+import AuthOverlay from "./components/AuthOverlay.jsx";
 import HomeScreen from "./screens/HomeScreen.jsx";
 import NoAccessPage from "./pages/NoAccessPage.jsx";
 import OnboardingScreen from "./pages/OnboardingScreen.jsx";
 import { useKidSettings, completeOnboarding } from "./lib/kidSettings.js";
 import { ageCodeForGrade } from "./lib/ageCodes.js";
 import { startKidProfileSync } from "./lib/kidProfileSync.js";
+import { usernameFromName, randomPassword } from "./lib/autoAccount.js";
 import PageLoading from "./components/PageLoading.jsx";
 import PWAInstallPrompt from "./components/PWAInstallPrompt.jsx";
 import MaintenanceBanner from "./components/MaintenanceBanner.jsx";
@@ -23,124 +22,24 @@ import AppErrorBoundary from "./components/AppErrorBoundary.jsx";
 import { scheduleChunkReloadMarkCleanup } from "./lib/chunkRecovery.js";
 import { GameVersionProvider } from "./components/GameVersionProvider.jsx";
 import { loadSiteConfig } from "./lib/siteConfig.js";
-import LearningPlatformWithAITutor from "./components/LearningPlatformWithAITutor.jsx";
+import { createRouteMap, TeacherApp, LoginScreen, UserLoginScreen, UserRegisterScreen } from "./routes.jsx";
 
-const USERNAME_SAFE = "abcdefghijklmnopqrstuvwxyz0123456789";
-const PASSWORD_SAFE = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
-
-function randomString(length, alphabet) {
-  const out = [];
-  if (typeof crypto !== "undefined" && crypto.getRandomValues) {
-    const buf = new Uint32Array(length);
-    crypto.getRandomValues(buf);
-    for (let i = 0; i < length; i++) out.push(alphabet[buf[i] % alphabet.length]);
-    return out.join("");
-  }
-  for (let i = 0; i < length; i++) out.push(alphabet[Math.floor(Math.random() * alphabet.length)]);
-  return out.join("");
-}
-
-function usernameFromName(name) {
-  const base = String(name || "")
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]/g, "")
-    .slice(0, 14) || "hocsinh";
-  return `${base}_${randomString(6, USERNAME_SAFE)}`;
-}
-
-function randomPassword() {
-  return randomString(10, PASSWORD_SAFE);
-}
-
-/* Lớp phủ đăng nhập/đăng ký: hiện ĐÈ lên màn hình hiện tại thay vì thay thế
- * nó. Trước đây renderScreen trả về màn hình đăng nhập thay cho route đang
- * mở → trang chủ bị unmount, mất vị trí cuộn + bộ lọc, số liệu nạp lại từ
- * đầu (chớp "Xu: 0, Sao: 0"). Nay màn hình nền giữ nguyên trạng thái: đóng
- * lớp phủ — hoặc đăng nhập xong — là quay lại đúng chỗ cũ, không tải lại.
- * Chuẩn lớp phủ như các modal khác của app: khoá cuộn nền, bấm ra ngoài
- * hoặc ESC để đóng. z-[80] nằm dưới Toast (z-[100]). */
-function AuthOverlay({ onClose, children }) {
-  useScrollLock();
-  useEffect(() => {
-    const onKey = (e) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-  return (
-    <div
-      className="fixed inset-0 z-[80] overflow-y-auto bg-[#16233c]/50 backdrop-blur-[2px]"
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-    >
-      {children}
-    </div>
-  );
-}
-
-// Lazy-loaded Pages / Screens
-const TeacherApp = lazy(() => import("./pages/teacher/TeacherApp.jsx"));
-const StudentApp = lazy(() => import("./pages/student/StudentApp.jsx"));
-const InventoryPage = lazy(() => import("./pages/user/InventoryPage.jsx"));
-const StorePage = lazy(() => import("./pages/user/StorePage.jsx"));
-const LeaderboardPage = lazy(() => import("./pages/user/LeaderboardPage.jsx"));
-const AchievementsPage = lazy(() => import("./pages/user/AchievementsPage.jsx"));
-const WrongAnswersPage = lazy(() => import("./pages/user/WrongAnswersPage.jsx"));
-const LearningPathPage = lazy(() => import("./pages/user/LearningPathPage.jsx"));
-const RemindersPage = lazy(() => import("./pages/user/RemindersPage.jsx"));
-const AiLearningAnalysisPage = lazy(() => import("./pages/user/AiLearningAnalysisPage.jsx"));
-const AiTutorPage = lazy(() => import("./pages/user/AiTutorPage.jsx"));
-const PortfolioPage = lazy(() => import("./pages/user/PortfolioPage.jsx"));
-const KidDashboard = lazy(() => import("./pages/user/KidDashboard.jsx"));
-const FindFriendsScreen = lazy(() => import("./pages/user/FindFriendsScreen.jsx"));
-const DailyTasksPage = lazy(() => import("./pages/user/DailyTasksPage.jsx"));
-const GardenPage = lazy(() => import("./pages/user/GardenPage.jsx"));
-const ParentPage = lazy(() => import("./pages/user/ParentPage.jsx"));
-const SchedulePage = lazy(() => import("./pages/user/SchedulePage.jsx"));
-const SpinWheel = lazy(() => import("./pages/user/SpinWheel.jsx"));
-const ConversationListScreen = lazy(() => import("./pages/user/ConversationListScreen.jsx"));
-const AssignmentJoin = lazy(() => import("./pages/user/AssignmentJoin.jsx"));
-const JoinCodePage = lazy(() => import("./pages/JoinCodePage.jsx"));
-const AssignmentTake = lazy(() => import("./pages/user/AssignmentTake.jsx"));
-const LoginScreen = lazy(() => import("./pages/LoginScreen.jsx"));
-const UserLoginScreen = lazy(() => import("./pages/user/UserLoginScreen.jsx"));
-const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage.jsx"));
-const UserRegisterScreen = lazy(() => import("./pages/user/UserRegisterScreen.jsx"));
-const CategoryPage = lazy(() => import("./pages/CategoryPage.jsx"));
-const IntroPage = lazy(() => import("./pages/IntroPage.jsx"));
-const LessonListPage = lazy(() => import("./pages/user/LessonListPage.jsx"));
-const LessonPlayPage = lazy(() => import("./pages/user/LessonPlayPage.jsx"));
-const QuestionSetListPage = lazy(() => import("./pages/user/QuestionSetListPage.jsx"));
-const StudentEventsPage = lazy(() => import("./pages/user/StudentEventsPage.jsx"));
-const QuestionSetPracticePage = lazy(() => import("./pages/user/QuestionSetPracticePage.jsx"));
-// English B1 (src/englishB1) — phân hệ tự chứa, tiến độ lưu local
-const EnglishB1Dashboard = lazy(() => import("./englishB1/pages/EnglishB1Dashboard.jsx"));
-const EnglishB1VocabularyPage = lazy(() => import("./englishB1/pages/VocabularyPage.jsx"));
-const EnglishB1GrammarPage = lazy(() => import("./englishB1/pages/GrammarPage.jsx"));
-const EnglishB1ListeningPage = lazy(() => import("./englishB1/pages/ListeningPage.jsx"));
-const EnglishB1ReadingPage = lazy(() => import("./englishB1/pages/ReadingPage.jsx"));
-const EnglishB1WritingPage = lazy(() => import("./englishB1/pages/WritingPage.jsx"));
-const EnglishB1SpeakingPage = lazy(() => import("./englishB1/pages/SpeakingPage.jsx"));
-const EnglishB1ExamListPage = lazy(() => import("./englishB1/pages/ExamListPage.jsx"));
-const EnglishB1ExamTakingPage = lazy(() => import("./englishB1/pages/ExamTakingPage.jsx"));
-const EnglishB1ExamResultPage = lazy(() => import("./englishB1/pages/ExamResultPage.jsx"));
-const EnglishB1ProgressPage = lazy(() => import("./englishB1/pages/ProgressPage.jsx"));
-const MathAdventurePage = lazy(() => import("./pages/MathAdventurePage.jsx"));
-const SchoolMissionPage = lazy(() => import("./pages/SchoolMissionPage.jsx"));
-const OfflineGamePage = lazy(() => import("./pages/OfflineGamePage.jsx"));
-const BirthdayPage = lazy(() => import("./pages/BirthdayPage.jsx"));
-const NotesPage = lazy(() => import("./pages/NotesPage.jsx"));
-const TuyenDungPage = lazy(() => import("./pages/TuyenDungPage.jsx"));
-const PetPage = lazy(() => import("./pages/PetPage.jsx"));
-const PetWardrobePage = lazy(() => import("./pages/user/PetWardrobePage.jsx"));
-const AttendancePage = lazy(() => import("./pages/AttendancePage.jsx"));
-const NotFoundPage = lazy(() => import("./pages/NotFoundPage.jsx"));
+/* App chỉ lo phiên đăng nhập, onboarding, lớp phủ đăng nhập/đăng ký và
+ * chuyển hướng theo vai trò. Bảng route + lazy import nằm ở routes.jsx,
+ * lớp phủ ở components/AuthOverlay.jsx, sinh tài khoản tự động ở
+ * lib/autoAccount.js. */
 
 function App() {
   const route = useRoute();
-  const [toast, showToast] = useToast();
+  // showToast lấy từ toast store (hàm ổn định): App không giữ state toast
+  // nên có thông báo mới cũng không render lại App/trang đang mở.
+  const showToast = useToastStore((s) => s.showToast);
 
-  const { user, token, login, register, logout, init } = useUserAuthStore();
+  // Chỉ lấy đúng field App dùng (useShallow): store đổi field khác
+  // (isLoading/error/token…) không làm App render lại.
+  const { user, login, register, logout, init } = useUserAuthStore(useShallow((s) => ({
+    user: s.user, login: s.login, register: s.register, logout: s.logout, init: s.init,
+  })));
   const [showUserLogin, setShowUserLogin] = useState(false);
   const [showUserRegister, setShowUserRegister] = useState(false);
   const kidSettings = useKidSettings();
@@ -255,327 +154,6 @@ function App() {
     if (user?.role === "parent" && route.name === "parent-login") navigate("/parent");
   }, [user, route.name]);
 
-  const renderStudent = () => {
-    if (loadingGame) {
-      return (
-        <div className="min-h-screen bg-paper flex items-center justify-center">
-          <Loader label="Đang mở trò chơi..." />
-        </div>
-      );
-    }
-    return (
-      <PlayGate user={user}>
-      <StudentApp
-        initialGame={playGame}
-        coopSession={coopSession}
-        onExit={() => navigate("/")}
-        showToast={showToast}
-        toast={toast}
-        userAuth={userAuth}
-        onUserLogin={() => setShowUserLogin(true)}
-        onUserLogout={handleLogout}
-      />
-      </PlayGate>
-    );
-  };
-
-  // /daily-tasks và /missions dùng chung một trang Nhiệm vụ.
-  const renderDailyTasks = () => (
-    <RouteShell toast={toast} showBack={false}>
-      <DailyTasksPage userAuth={userAuth} onBack={() => navigate("/")} />
-    </RouteShell>
-  );
-
-  const routeMap = {
-    student: renderStudent,
-    "student-join": renderStudent,
-    chat: () => (
-      <RouteShell toast={toast} fullHeight showBack={false}>
-        <ConversationListScreen userAuth={userAuth} onLogout={handleLogout} />
-      </RouteShell>
-    ),
-    // Trang Hồ sơ cũ (/profile) đã GỘP vào trang Bé — render cùng component
-    // để link "Hồ sơ" ở trang chủ, BottomNav và Attendance không chết.
-    profile: () => (
-      <RouteShell toast={toast} showBack={false}>
-        <KidDashboard
-          userAuth={userAuth}
-          onLogout={handleLogout}
-          onUserLogin={() => setShowUserLogin(true)}
-          showToast={showToast}
-          onSelectGame={selectGame}
-        />
-      </RouteShell>
-    ),
-    "kid-dashboard": () => (
-      <RouteShell toast={toast} showBack={false}>
-        <KidDashboard
-          userAuth={userAuth}
-          onLogout={handleLogout}
-          onUserLogin={() => setShowUserLogin(true)}
-          showToast={showToast}
-          onSelectGame={selectGame}
-        />
-      </RouteShell>
-    ),
-    "find-friends": () => (
-      <RouteShell toast={toast} showBack={false}>
-        <FindFriendsScreen userAuth={userAuth} />
-      </RouteShell>
-    ),
-    parent: () => (
-      <RouteShell toast={toast} showBack={false}>
-        <ParentPage userAuth={userAuth} onLogin={handleLogin} onLogout={handleLogout} showToast={showToast} section={route.params?.section} />
-      </RouteShell>
-    ),
-    "parent-login": () => (
-      <RouteShell toast={toast} showBack={false}>
-        <ParentPage userAuth={userAuth} onLogin={handleLogin} onLogout={handleLogout} showToast={showToast} />
-      </RouteShell>
-    ),
-    "reset-password": () => <ResetPasswordPage />,
-    "login-admin": () => (
-      <LoginScreen onBack={() => navigate("/")} onLogin={handleLogin} showToast={showToast} />
-    ),
-    "daily-tasks": renderDailyTasks,
-    missions: renderDailyTasks,
-    garden: () => (
-      <RouteShell toast={toast} showBack={false}>
-        <GardenPage userAuth={userAuth} onBack={() => navigate("/")} showToast={showToast} />
-      </RouteShell>
-    ),
-    "spin-wheel": () => (
-      <RouteShell toast={toast} showBack={false}>
-        <SpinWheel userAuth={userAuth} onBack={() => navigate("/")} showToast={showToast} />
-      </RouteShell>
-    ),
-    inventory: () => (
-      <RouteShell toast={toast} showBack={false}>
-        <InventoryPage userAuth={userAuth} onBack={() => navigate("/")} />
-      </RouteShell>
-    ),
-    store: () => (
-      <RouteShell toast={toast} showBack={false}>
-        <StorePage userAuth={userAuth} onBack={() => navigate("/")} showToast={showToast} />
-      </RouteShell>
-    ),
-    leaderboard: () => (
-      <RouteShell toast={toast} showBack={false}>
-        <LeaderboardPage userAuth={userAuth} onBack={() => navigate("/")} />
-      </RouteShell>
-    ),
-    achievements: () => (
-      <RouteShell toast={toast} showBack={false}>
-        <AchievementsPage userAuth={userAuth} onBack={() => navigate("/")} />
-      </RouteShell>
-    ),
-    "wrong-answers": () => (
-      <RouteShell toast={toast} showBack={false}>
-        <WrongAnswersPage userAuth={userAuth} onBack={() => navigate("/")} />
-      </RouteShell>
-    ),
-    "learning-path": () => (
-      <RouteShell toast={toast} showBack={false}>
-        <LearningPathPage userAuth={userAuth} onBack={() => navigate("/")} showToast={showToast} />
-      </RouteShell>
-    ),
-    reminders: () => (
-      <RouteShell toast={toast} showBack={false}>
-        <RemindersPage userAuth={userAuth} onBack={() => navigate("/")} showToast={showToast} />
-      </RouteShell>
-    ),
-    schedule: () => (
-      <RouteShell toast={toast} showBack={false}>
-        <SchedulePage userAuth={userAuth} showToast={showToast} />
-      </RouteShell>
-    ),
-    // Trang phân tích học tập bằng AI — yêu cầu đăng nhập vì AI Service xác thực token.
-    "ai-learning": () => {
-      if (!userAuth) {
-        // Trang của học sinh → đăng nhập qua cổng học sinh ở trang chủ.
-        return (
-          <RouteShell toast={toast} showBack={false}>
-            <div className="max-w-md mx-auto px-4 py-16 text-center">
-              <h2 className="font-display text-2xl text-ink mb-2">Đăng nhập để xem phân tích học tập</h2>
-              <p className="text-sm text-[#8A7C63] mb-5">Trang này dành cho học sinh đã đăng nhập.</p>
-              <button onClick={() => setShowUserLogin(true)} className="px-5 py-2.5 rounded-full bg-teal text-white font-semibold">
-                Đăng nhập học sinh
-              </button>
-            </div>
-          </RouteShell>
-        );
-      }
-      return (
-        <RouteShell toast={toast} showBack={false}>
-          <AiLearningAnalysisPage />
-        </RouteShell>
-      );
-    },
-    // AI Gia Sư: trang chat riêng toàn màn hình (sidebar lịch sử theo
-    // tài khoản) — tự có header/nút về trang chủ nên không bọc RouteShell.
-    "ai-tutor": () => (
-      <AiTutorPage userAuth={userAuth} onUserLogin={() => setShowUserLogin(true)} />
-    ),
-    // Portfolio của bé + comment (mục 8) — trang học sinh thường trong
-    // RouteShell; studentId chỉ có khi phụ huynh/giáo viên mở của một bé.
-    portfolio: () => (
-      <RouteShell toast={toast} showBack={false}>
-        <PortfolioPage
-          userAuth={userAuth}
-          studentId={route.params?.studentId}
-          onUserLogin={() => setShowUserLogin(true)}
-          showToast={showToast}
-        />
-      </RouteShell>
-    ),
-    "assignment-join": () => <AssignmentJoin userAuth={userAuth} />,
-    // Quét mã QR lớp/phụ huynh (mục 9) — không qua onboarding, trang tự
-    // hướng đăng nhập đúng cổng rồi xác nhận dùng mã.
-    "join-code": () => (
-      <JoinCodePage
-        code={route.params?.code}
-        userAuth={userAuth}
-        onUserLogin={() => setShowUserLogin(true)}
-        showToast={showToast}
-      />
-    ),
-    "assignment-take": () => <AssignmentTake code={route.params?.code} />,
-    "LearningPlatformWithAITutor":() => <LearningPlatformWithAITutor />,
-    // Bài học AI Studio (đợt 3): danh sách trong RouteShell như các trang
-    // học sinh khác; trang học dùng LessonPlayer toàn màn hình (tự có
-    // header + nút Đóng) nên không bọc RouteShell để tránh hai thanh đầu.
-    // Trang Danh mục: duyệt môn → chủ đề → game, chơi qua selectGame
-    // dùng chung với trang chủ. showBack={false} theo yêu cầu của Nguyên
-    // (2026-11-09): bỏ nút "← Về trang chủ" của RouteShell ở đầu trang.
-    // Route độc lập truyền showHomeLink để CategoryPage tự hiện nút về
-    // trang chủ RIÊNG trên desktop (BottomNav ẩn từ breakpoint lg nên
-    // desktop không còn đường về nào khác); mobile giữ nguyên không nút.
-    intro: () => (
-      <RouteShell toast={toast} showBack={false}>
-        <IntroPage userAuth={userAuth} onUserLogin={() => setShowUserLogin(true)} />
-      </RouteShell>
-    ),
-    categories: () => (
-      <RouteShell toast={toast} showBack={false}>
-        <CategoryPage onSelectGame={selectGame} userAuth={userAuth} showHomeLink />
-      </RouteShell>
-    ),
-    lessons: () => (
-      <RouteShell toast={toast} showBack={false}>
-        <LessonListPage userAuth={userAuth} onBack={() => navigate("/")} />
-      </RouteShell>
-    ),
-    "lesson-play": () => (
-      <LessonPlayPage lessonId={route.params?.lessonId} userAuth={userAuth} showToast={showToast} />
-    ),
-    // Bộ đề luyện tập: danh sách thẻ combo trong RouteShell như Bài học;
-    // trang luyện tập tự có header riêng (giống AssignmentTake) nên không bọc.
-    "question-sets": () => (
-      <RouteShell toast={toast} showBack={false}>
-        <QuestionSetListPage userAuth={userAuth} onBack={() => navigate("/")} />
-      </RouteShell>
-    ),
-    "question-set-practice": () => (
-      <QuestionSetPracticePage setId={route.params?.setId} userAuth={userAuth} />
-    ),
-    // Sự kiện theo mùa phía học sinh (Đợt 3): danh sách sự kiện đang chạy
-    // thuộc phạm vi của bé + chi tiết một sự kiện (tiến độ + xếp hạng).
-    events: () => (
-      <RouteShell toast={toast} showBack={false}>
-        <StudentEventsPage userAuth={userAuth} onUserLogin={() => setShowUserLogin(true)} />
-      </RouteShell>
-    ),
-    "event-detail": () => (
-      <RouteShell toast={toast} showBack={false}>
-        <StudentEventsPage userAuth={userAuth} eventId={route.params?.eventId} onUserLogin={() => setShowUserLogin(true)} />
-      </RouteShell>
-    ),
-    // English B1: mọi trang tự render EnglishB1Shell (có header + tab riêng)
-    // nên bọc RouteShell showBack={false} như Bài học/Danh mục; làm bài thi
-    // và kết quả nhận examId từ route params (README englishB1 §2).
-    "english-b1": () => (
-      <RouteShell toast={toast} showBack={false}>
-        <EnglishB1Dashboard userAuth={userAuth} showToast={showToast} />
-      </RouteShell>
-    ),
-    "english-b1-vocabulary": () => (
-      <RouteShell toast={toast} showBack={false}>
-        <EnglishB1VocabularyPage userAuth={userAuth} showToast={showToast} />
-      </RouteShell>
-    ),
-    "english-b1-grammar": () => (
-      <RouteShell toast={toast} showBack={false}>
-        <EnglishB1GrammarPage userAuth={userAuth} showToast={showToast} />
-      </RouteShell>
-    ),
-    "english-b1-listening": () => (
-      <RouteShell toast={toast} showBack={false}>
-        <EnglishB1ListeningPage userAuth={userAuth} showToast={showToast} />
-      </RouteShell>
-    ),
-    "english-b1-reading": () => (
-      <RouteShell toast={toast} showBack={false}>
-        <EnglishB1ReadingPage userAuth={userAuth} showToast={showToast} />
-      </RouteShell>
-    ),
-    "english-b1-writing": () => (
-      <RouteShell toast={toast} showBack={false}>
-        <EnglishB1WritingPage userAuth={userAuth} showToast={showToast} />
-      </RouteShell>
-    ),
-    "english-b1-speaking": () => (
-      <RouteShell toast={toast} showBack={false}>
-        <EnglishB1SpeakingPage userAuth={userAuth} showToast={showToast} />
-      </RouteShell>
-    ),
-    "english-b1-exams": () => (
-      <RouteShell toast={toast} showBack={false}>
-        <EnglishB1ExamListPage userAuth={userAuth} showToast={showToast} />
-      </RouteShell>
-    ),
-    "english-b1-exam": () => (
-      <RouteShell toast={toast} showBack={false}>
-        <EnglishB1ExamTakingPage examId={route.params?.examId} userAuth={userAuth} showToast={showToast} />
-      </RouteShell>
-    ),
-    "english-b1-exam-result": () => (
-      <RouteShell toast={toast} showBack={false}>
-        <EnglishB1ExamResultPage examId={route.params?.examId} userAuth={userAuth} showToast={showToast} />
-      </RouteShell>
-    ),
-    "english-b1-progress": () => (
-      <RouteShell toast={toast} showBack={false}>
-        <EnglishB1ProgressPage userAuth={userAuth} showToast={showToast} />
-      </RouteShell>
-    ),
-    "math-adventure": () => <MathAdventurePage />,
-    "school-mission": () => <SchoolMissionPage />,
-    pet: () => <PetPage />,
-    "pet-wardrobe": () => <PetWardrobePage />,
-    attendance: () => <AttendancePage userAuth={userAuth} />,
-    // Game offline thư giãn — mỗi game 1 file HTML riêng
-    "offline-game": () => (<PlayGate user={user}><OfflineGamePage gameId={route.params?.gameId} userAuth={userAuth} /></PlayGate>),
-    // Trang sinh nhật riêng toàn màn hình (không RouteShell) — nội dung HTML
-    // lấy từ API /pages, hiển thị tràn màn hình như các trang trình diễn khác.
-    birthday: () => <BirthdayPage userAuth={userAuth} showToast={showToast} />,
-    // Trang Sổ ghi chú toàn màn hình (không RouteShell) — nội dung HTML
-    // tĩnh từ public/soghichu.html, render qua iframe srcDoc như BirthdayPage.
-    "ghi-chu": () => <NotesPage />,
-    "tuyen-dung": () => hasUserPermission(userAuth?.user, "tuyen-dung")
-      ? <TuyenDungPage />
-      : (
-        <RouteShell toast={toast} showBack={false}>
-          <NotFoundPage />
-        </RouteShell>
-      ),
-    // Route không tồn tại (router.js trả "not-found") — trang 404 thân thiện
-    "not-found": () => (
-      <RouteShell toast={toast} showBack={false}>
-        <NotFoundPage />
-      </RouteShell>
-    ),
-  };
-
   const renderScreen = () => {
     // Onboarding KHÔNG thay thế màn hình ở đây — nó là TRANG RIÊNG toàn màn
     // hình render ở return chính của App (xem dưới) khi `needOnboarding`,
@@ -608,11 +186,14 @@ function App() {
           onExit={() => navigate("/")}
           onLogout={handleLogout}
           showToast={showToast}
-          toast={toast}
         />
       );
     }
 
+    const routeMap = createRouteMap({
+      route, user, userAuth, showToast, handleLogin, handleLogout,
+      selectGame, playGame, loadingGame, coopSession, setShowUserLogin,
+    });
     const renderTarget = routeMap[route.name];
     if (renderTarget) {
       return renderTarget();
