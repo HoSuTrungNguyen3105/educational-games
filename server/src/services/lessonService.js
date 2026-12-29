@@ -839,16 +839,19 @@ export async function getContinueLessonForStudent(userId) {
     return "todo";
   };
   const completedCount = lessons.filter((l) => statusOf(l) === "done").length;
-  const doing = lessons
-    .filter((l) => statusOf(l) === "doing")
-    .sort((a, b) => String(progressByLesson.get(b.id)?.updatedAt || "").localeCompare(String(progressByLesson.get(a.id)?.updatedAt || "")))[0];
-  const pick = doing || lessons.find((l) => statusOf(l) === "todo") || null;
-  if (!pick) return { lesson: null, completedCount, totalCount: lessons.length };
-  // Cần pages của đúng bài được chọn để đếm câu đúng/tổng câu thật.
-  const full = await getCollection(LESSONS_COLLECTION).findOne({ id: pick.id });
-  const progress = serializeProgress(progressByLesson.get(pick.id) || null, full || pick);
-  return {
-    lesson: {
+  const byRecent = (a, b) => String(progressByLesson.get(b.id)?.updatedAt || "").localeCompare(String(progressByLesson.get(a.id)?.updatedAt || ""));
+  const doing = lessons.filter((l) => statusOf(l) === "doing").sort(byRecent);
+  const recentDone = lessons.filter((l) => statusOf(l) === "done").sort(byRecent);
+  const todo = lessons.filter((l) => statusOf(l) === "todo");
+  // 1–2 bài lấp panel Học tiếp: đang học dở mới nhất trước, rồi bài vừa
+  // học xong gần nhất; chưa học gì thì đề xuất 2 bài published thật.
+  const picks = [...doing, ...recentDone, ...todo]
+    .filter((l, i, arr) => arr.findIndex((x) => x.id === l.id) === i)
+    .slice(0, 2);
+  const picked = await Promise.all(picks.map(async (pick) => {
+    const full = await getCollection(LESSONS_COLLECTION).findOne({ id: pick.id });
+    const progress = serializeProgress(progressByLesson.get(pick.id) || null, full || pick);
+    return {
       id: pick.id,
       title: pick.title || "",
       subject: maps.byId.get(String(pick.subjectId || "")) || "",
@@ -856,7 +859,12 @@ export async function getContinueLessonForStudent(userId) {
       status: statusOf(pick),
       correctCount: progress.correctCount,
       totalQuestions: progress.totalQuestions,
-    },
+      lastStudiedAt: progressByLesson.get(pick.id)?.updatedAt || null,
+    };
+  }));
+  return {
+    lesson: picked[0] || null,
+    lessons: picked,
     completedCount,
     totalCount: lessons.length,
   };

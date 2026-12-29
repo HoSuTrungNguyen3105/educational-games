@@ -34,11 +34,12 @@ export default function SeasonalEventBlock({ userAuth, className = "", seedViews
     return () => { cancelled = true; };
   }, [isStudent, seedViews]);
 
-  if (!isStudent || views.length === 0) return null;
+  const runningViews = views.filter((v) => v.status === "running");
+  if (!isStudent || runningViews.length === 0) return null;
 
   return (
     <>
-      {views.map((v) => (
+      {runningViews.map((v) => (
         <section key={v.id} className={`gq-sect ${className}`}>
           <div className="rounded-3xl border-2 border-amber-200 bg-gradient-to-b from-amber-50 to-white p-4 md:p-5 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-2">

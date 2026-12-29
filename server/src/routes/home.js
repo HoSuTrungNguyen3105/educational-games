@@ -50,7 +50,7 @@ function isGroupAvailable(group, { userId, role }) {
     case "plantTypes":
       return true;
     case "continueLesson":
-      return Boolean(userId && role === "student");
+      return Boolean(userId);
     case "events":
       return Boolean(userId && (role === "student" || role === "admin"));
     case "upcomingAssignments":

@@ -38,7 +38,8 @@ function HeroSpriteMascot() {
  * (continueLesson, chỉ học sinh). Khách thấy lời mời đăng nhập, vai
  * khác thấy lối vào danh sách bài học — không bịa tiến độ. */
 function ContinueLessonPanel({ user, data, loading, goTo, onUserLogin }) {
-  const lesson = data?.lesson || null;
+  const lessons = Array.isArray(data?.lessons) && data.lessons.length ? data.lessons.slice(0, 2) : (data?.lesson ? [data.lesson] : []);
+  const lesson = lessons[0] || null;
   const total = Number(data?.totalCount) || 0;
   const done = Number(data?.completedCount) || 0;
   const pct = total > 0 ? Math.round((done / total) * 100) : 0;
@@ -55,17 +56,7 @@ function ContinueLessonPanel({ user, data, loading, goTo, onUserLogin }) {
         </button>
       </>
     );
-  } else if (!isStudent) {
-    body = (
-      <>
-        <p className="gq-continue__title">Bài học EduPlay</p>
-        <p className="gq-continue__sub">Danh sách bài học đã xuất bản cho học sinh.</p>
-        <button type="button" className="gq-continue__cta" onClick={() => goTo("/lessons")}>
-          <BookOpen aria-hidden="true" /> Xem bài học
-        </button>
-      </>
-    );
-  } else if (loading) {
+  } else if (loading && !data) {
     body = (
       <div className="gq-continue__loading" role="status" aria-label="Đang tải bài học">
         <span className="gq-continue__skeleton gq-continue__skeleton--title" />
@@ -75,21 +66,29 @@ function ContinueLessonPanel({ user, data, loading, goTo, onUserLogin }) {
       </div>
     );
   } else if (lesson) {
-    const meta = [lesson.subject, lesson.grade ? `Lớp ${lesson.grade}` : ""].filter(Boolean).join(" · ");
     body = (
       <>
-        <p className="gq-continue__title">{lesson.title}</p>
-        <p className="gq-continue__sub">
-          {meta}
-          {lesson.status === "doing" && lesson.totalQuestions > 0
-            ? `${meta ? " · " : ""}Đúng ${lesson.correctCount}/${lesson.totalQuestions} câu`
-            : ""}
-        </p>
+        <div className="gq-continue__list">
+          {lessons.map((item) => {
+            const meta = [item.subject, item.grade ? `Lớp ${item.grade}` : ""].filter(Boolean).join(" · ");
+            const label = item.status === "doing" ? "Đang học" : item.status === "done" ? "Vừa học" : "Đề xuất";
+            return (
+              <button key={item.id} type="button" className="gq-continue__item" onClick={() => goTo(`/lessons/${item.id}`)}>
+                <span className="gq-continue__item-main">
+                  <span className="gq-continue__item-title">{item.title}</span>
+                  <small>{meta}{item.status === "doing" && item.totalQuestions > 0 ? `${meta ? " · " : ""}Đúng ${item.correctCount}/${item.totalQuestions} câu` : ""}</small>
+                </span>
+                <b>{label}</b>
+                <ChevronRight aria-hidden="true" />
+              </button>
+            );
+          })}
+        </div>
         <div className="gq-continue__bar" aria-hidden="true"><span style={{ width: `${pct}%` }} /></div>
         <p className="gq-continue__progress">Hoàn thành {done}/{total} bài học</p>
         <div className="gq-continue__actions">
           <button type="button" className="gq-continue__cta" onClick={() => goTo(`/lessons/${lesson.id}`)}>
-            <Play aria-hidden="true" fill="currentColor" /> {lesson.status === "doing" ? "Học tiếp" : "Học ngay"}
+            <Play aria-hidden="true" fill="currentColor" /> {lesson.status === "doing" ? "Học tiếp" : lesson.status === "done" ? "Học lại" : "Học ngay"}
           </button>
           <button type="button" className="gq-continue__all" onClick={() => goTo("/lessons")} title="Xem tất cả bài học">Tất cả</button>
         </div>
@@ -122,8 +121,8 @@ function ContinueLessonPanel({ user, data, loading, goTo, onUserLogin }) {
     <div className="gq-academy-card gq-continue">
       <div className="gq-continue__head">
         <span><GraduationCap aria-hidden="true" /> Học tiếp</span>
-        {isStudent && lesson && (
-          <b>{lesson.status === "doing" ? "Đang học" : "Bài mới"}</b>
+        {lesson && (
+          <b>{lesson.status === "doing" ? "Đang học" : lesson.status === "done" ? "Vừa học" : "Đề xuất"}</b>
         )}
       </div>
       {body}
@@ -300,7 +299,9 @@ export default function HomeHero({
       setClaimingId(null);
     }
   };
-  const event = Array.isArray(events) ? events[0] : null;
+  const eventList = Array.isArray(events) ? events : [];
+  const event = eventList.find((e) => e?.status === "running") || eventList[0] || null;
+  const hasRunningEvent = eventList.some((e) => e?.status === "running");
   const requireLogin = (path) => () => (user ? goTo(path) : onUserLogin());
 
   return (
@@ -449,7 +450,7 @@ export default function HomeHero({
                 title={event ? `Sự kiện nổi bật: ${event.name}` : "Sự kiện & thử thách"}
               >
                 <CalendarDays aria-hidden="true" /><span>Sự kiện</span>
-                {event && <b className="gq-academy-rail__badge" aria-label="Có sự kiện nổi bật" />}
+                {hasRunningEvent && <b className="gq-academy-rail__badge" aria-label="Có sự kiện nổi bật" />}
               </button>
           </div>
         </div>

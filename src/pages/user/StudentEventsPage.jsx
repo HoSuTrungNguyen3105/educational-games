@@ -30,7 +30,7 @@ function EventBlock({ view, plantTypes, myUserId, detail = false }) {
           </h2>
           {view.description && <p className="text-sm text-slate-500 mt-1">{view.description}</p>}
           <p className="text-xs font-semibold text-amber-600 mt-1">
-            {view.status === "finalized" ? "Sự kiện đã tổng kết" : timeLeftText(view.endsAt)}
+            {view.status === "finalized" ? "Sự kiện đã tổng kết" : view.status === "upcoming" ? `Sắp diễn ra · bắt đầu ${new Date(view.startsAt).toLocaleDateString("vi-VN")}` : `Đang diễn ra · ${timeLeftText(view.endsAt)}`}
             {view.scope?.type === "grades" ? ` · Dành cho khối ${(view.scope.grades || []).join(", ")}` : " · Toàn trường"}
           </p>
         </div>
@@ -91,7 +91,7 @@ export default function StudentEventsPage({ userAuth, eventId, onUserLogin }) {
   }, [userAuth, eventId]);
 
   const pageHeader = (
-    <StudentPageHeader title="Sự kiện theo mùa" subtitle="Sự kiện đang diễn ra và tiến độ của bé" onBack={() => navigate(eventId ? "/events" : "/")} backLabel={eventId ? "Về danh sách sự kiện" : "Về trang chủ"} />
+    <StudentPageHeader title="Sự kiện theo mùa" subtitle="Sự kiện đang diễn ra, sắp tới và tiến độ của bé" onBack={() => navigate(eventId ? "/events" : "/")} backLabel={eventId ? "Về danh sách sự kiện" : "Về trang chủ"} />
   );
 
   if (!userAuth) {
@@ -99,7 +99,7 @@ export default function StudentEventsPage({ userAuth, eventId, onUserLogin }) {
       <StudentPageLayout widthClass="max-w-3xl" className="text-center">
         <div className="text-left">{pageHeader}</div>
         <CalendarRange className="w-10 h-10 text-amber-400 mx-auto" />
-        <p className="text-slate-500 mt-2">Bé cần đăng nhập để xem các sự kiện đang diễn ra và tiến độ của mình.</p>
+        <p className="text-slate-500 mt-2">Bé cần đăng nhập để xem các sự kiện đang diễn ra, sắp tới và tiến độ của mình.</p>
         {onUserLogin && (
           <button type="button" onClick={onUserLogin} className="mt-4 px-5 py-2.5 rounded-xl bg-amber-400 text-white font-bold shadow hover:bg-amber-500">
             Đăng nhập
@@ -118,7 +118,7 @@ export default function StudentEventsPage({ userAuth, eventId, onUserLogin }) {
         <div className="flex justify-center py-16"><Loader /></div>
       ) : views.length === 0 ? (
         <div className="mt-4 rounded-3xl border-2 border-dashed border-amber-200 bg-amber-50/50 p-8 text-center text-slate-500">
-          Hiện chưa có sự kiện nào đang diễn ra dành cho bé. Khi thầy cô mở sự kiện mới, bé quay lại đây nhé!
+          Hiện chưa có sự kiện nào đang diễn ra hoặc sắp tới dành cho bé. Khi thầy cô mở sự kiện mới, bé quay lại đây nhé!
         </div>
       ) : (
         <div className="mt-4 space-y-4">
