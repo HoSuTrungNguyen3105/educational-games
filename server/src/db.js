@@ -5,6 +5,7 @@ import { ensureCoopGames } from "./services/coopGameSeed.js";
 import { ensureLearningGames } from "./services/learningGameSeed.js";
 import { ensureCoreLessons } from "./services/lessonSeed.js";
 import { ensureSeasonalEvents } from "./services/seasonalEventSeed.js";
+import { ensureQuestionBankSeed } from "./services/questionBankSeed.js";
 import { fixMismatchedGameTemplates } from "./services/gameTemplateFixSeed.js";
 
 let client = null;
@@ -1233,6 +1234,14 @@ async function _runHeavyInit(database) {
     return 0;
   });
   if (seasonalCreated > 0) seeded.push(`seasonal events (${seasonalCreated})`);
+
+  // Ngân hàng câu hỏi lớp 1–5 (20 câu/môn/lớp) seed đúng một lần,
+  // chống trùng seedKey/chữ ký (29/12/2026).
+  const questionBankCreated = await ensureQuestionBankSeed(database).catch((e) => {
+    console.error("[db] Seed ngân hàng câu hỏi lỗi:", e.message);
+    return 0;
+  });
+  if (questionBankCreated > 0) seeded.push(`question bank (${questionBankCreated})`);
 
   // Migrate existing games: add templateId from slug, rename title→name
   await migrateGames(database);
