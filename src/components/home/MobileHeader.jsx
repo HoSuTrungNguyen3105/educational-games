@@ -1,4 +1,4 @@
-import { Coins, Grip, Settings, Star } from "lucide-react";
+import { Coins, Settings, Star } from "lucide-react";
 import { ThemeToggle } from "../ui";
 import { logoSrc, shortCount } from "../../lib/homeUtils.js";
 import GameSearchInput from "./GameSearchInput.jsx";
@@ -20,9 +20,8 @@ export default function MobileHeader({
             nút/chữ/Sao Vàng ở header mobile. */}
         <div className="gq-mxmas__bg" aria-hidden="true" />
         <div className="gq-mxmas__top">
-          <button className="gq-mxmas__iconbtn gq-menu-root" onClick={openMenu} aria-label="Menu" aria-expanded={menuOpen}>
-            <Grip className="w-5 h-5" />
-          </button>
+          {/* Không còn nút lưới Menu bên trái (Nguyên 29/12): bánh răng
+              Cài đặt bên phải đã mở cùng Menu nên nút trái là thừa. */}
           <span className="gq-mxmas__logo">
             <img src={logoSrc()} alt="EduPlay" fetchPriority="high" decoding="async" />
           </span>

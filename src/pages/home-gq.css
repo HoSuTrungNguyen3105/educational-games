@@ -4117,3 +4117,105 @@ html[data-anime-home="1"] .gq-mxmas__mascot {
   .gq-upcoming--mobile .gq-continue__skeleton--title { height: 20px; width: 78%; }
   .gq-upcoming--mobile .gq-continue__skeleton--bar { height: 9px; margin-top: 4px; }
 }
+
+/* Home 29/12: Học tiếp + Bài tập sắp hạn không tràn chữ/grid ở cột
+   phải desktop hẹp và mobile. Mọi con flex/grid được phép co dưới
+   min-content, chữ dài (kể cả chuỗi không dấu cách) tự xuống dòng,
+   badge/nút giữ nguyên kích thước thay vì ép nội dung tràn ra ngoài. */
+.gq-academy__right,
+.gq-academy__right .gq-continue,
+.gq-upcoming--mobile {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.gq-academy__right .gq-continue *,
+.gq-upcoming--mobile * { box-sizing: border-box; }
+.gq-academy__right .gq-continue__head,
+.gq-upcoming--mobile .gq-continue__head { min-width: 0; }
+.gq-academy__right .gq-continue__head span,
+.gq-upcoming--mobile .gq-continue__head span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.gq-academy__right .gq-continue__head span svg,
+.gq-upcoming--mobile .gq-continue__head span svg,
+.gq-academy__right .gq-continue__head b,
+.gq-upcoming--mobile .gq-continue__head b { flex: 0 0 auto; }
+.gq-academy__right .gq-continue__title,
+.gq-academy__right .gq-continue__sub,
+.gq-academy__right .gq-continue__item-title,
+.gq-upcoming--mobile .gq-continue__title,
+.gq-upcoming--mobile .gq-continue__sub {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.gq-academy__right .gq-continue__list,
+.gq-academy__right .gq-continue__bar,
+.gq-upcoming--mobile .gq-continue__bar { min-width: 0; max-width: 100%; }
+.gq-academy__right .gq-continue__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+.gq-academy__right .gq-continue__item-main { min-width: 0; }
+.gq-academy__right .gq-continue__item small {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+.gq-academy__right .gq-continue__item b,
+.gq-academy__right .gq-continue__item > svg { flex: 0 0 auto; }
+.gq-academy__right .gq-continue__progress,
+.gq-upcoming--mobile .gq-continue__progress {
+  min-width: 0;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.gq-academy__right .gq-continue__actions,
+.gq-upcoming--mobile .gq-continue__actions {
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.gq-academy__right .gq-continue__cta,
+.gq-upcoming--mobile .gq-continue__cta {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  justify-content: center;
+  overflow-wrap: anywhere;
+}
+.gq-academy__right .gq-continue__cta svg,
+.gq-upcoming--mobile .gq-continue__cta svg,
+.gq-academy__right .gq-continue__all,
+.gq-upcoming--mobile .gq-continue__all { flex: 0 0 auto; }
+
+/* 821–980px: tổng min của 3 cột + gap phải nhỏ hơn bề ngang thật để
+   grid không đẩy cột phải (Học tiếp/Bài tập) tràn khỏi trang. */
+@media (min-width: 821px) and (max-width: 980px) {
+  .gq-academy__grid {
+    grid-template-columns: minmax(200px, 230px) minmax(280px, 1fr) minmax(200px, 240px);
+    gap: 10px;
+  }
+}
+@media (max-width: 420px) {
+  .gq-upcoming--mobile { padding: 10px 12px 12px; }
+  .gq-upcoming--mobile .gq-continue__head {
+    margin: -10px -12px 10px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+  }
+  .gq-upcoming--mobile .gq-continue__head b { padding: 2px 7px; font-size: 10px; }
+  .gq-upcoming--mobile .gq-continue__title { font-size: 15px; }
+  .gq-upcoming--mobile .gq-continue__cta { padding: 8px 12px; font-size: 13px; }
+}
