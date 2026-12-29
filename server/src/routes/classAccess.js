@@ -17,7 +17,7 @@ function fail(res, e) {
 }
 
 // Tạo mã: giáo viên/admin (mã lớp, mã phụ huynh hộ) + học sinh (mã phụ
-// huynh của chính mình). Mã gốc chỉ trả ở response này.
+// huynh của chính mình). Mã gốc trả khi tạo/reveal cho người quản lý.
 router.post("/codes", authenticate, requireRoles("admin", "teacher", "student"), async (req, res) => {
   try {
     const result = await classAccess.createAccessCode(req.user, req.body || {});
@@ -27,7 +27,7 @@ router.post("/codes", authenticate, requireRoles("admin", "teacher", "student"),
         ? `Tạo mã QR vào lớp ${result.className} (hạn ${result.expiresAt}, tối đa ${result.maxUses} lượt)`
         : `Tạo mã QR phụ huynh cho học sinh ${result.studentName} (hạn ${result.expiresAt}, tối đa ${result.maxUses} lượt)`,
     }).catch(() => {});
-    sendCreated(res, result, "Đã tạo mã — mã gốc chỉ hiện lần này, hãy in hoặc sao chép ngay");
+    sendCreated(res, result, "Đã tạo mã QR");
   } catch (e) { return fail(res, e); }
 });
 
@@ -49,6 +49,14 @@ router.post("/codes/bulk-revoke", authenticate, requireRoles("admin", "teacher",
       message: `Thu hồi ${result.revoked.length} mã QR${result.failed.length ? `, ${result.failed.length} mã không thu hồi được` : ""}`,
     }).catch(() => {});
     sendSuccess(res, result, `Đã thu hồi ${result.revoked.length} mã`);
+  } catch (e) { return fail(res, e); }
+});
+
+router.get("/codes/:id/reveal", authenticate, requireRoles("admin", "teacher", "student"), async (req, res) => {
+  try {
+    const result = await classAccess.revealAccessCode(req.user, req.params.id);
+    audit({ req, action: AUDIT.USER_UPDATE, target: `class-access:${result.id}`, message: "Xem lại mã QR còn hạn" }).catch(() => {});
+    sendSuccess(res, result);
   } catch (e) { return fail(res, e); }
 });
 

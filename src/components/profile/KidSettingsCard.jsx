@@ -26,8 +26,8 @@ import { curriculumIconUrl, resolveCurriculumIconKey } from "../../config/curric
 
 /** Giống bảng giới tính ở màn chào (`OnboardingScreen.jsx`). */
 const GENDERS = [
-  { id: "boy", label: "Bạn trai", face: "👦", tone: "#3d6fd8" },
-  { id: "girl", label: "Bạn gái", face: "👧", tone: "#ee7fa6" },
+  { id: "boy", label: "Bạn trai", icon: `${import.meta.env.BASE_URL}avatars/gender-boy.svg?v=20261229`, tone: "#3d6fd8" },
+  { id: "girl", label: "Bạn gái", icon: `${import.meta.env.BASE_URL}avatars/gender-girl.svg?v=20261229`, tone: "#ee7fa6" },
 ];
 
 /** Màu lần lượt cho các thẻ chủ đề: nền thẻ và bóng đáy. */
@@ -178,7 +178,7 @@ export default function KidSettingsCard({ accountName } = {}) {
                     <Check className="w-3 h-3" aria-hidden="true" />
                   </span>
                 )}
-                <span className="text-4xl leading-none" aria-hidden="true">{g.face}</span>
+                <img src={g.icon} alt="" aria-hidden="true" className="h-16 w-auto object-contain" />
                 {g.label}
               </button>
             );
