@@ -107,6 +107,7 @@ const UserLoginScreen = lazy(() => import("./pages/user/UserLoginScreen.jsx"));
 const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage.jsx"));
 const UserRegisterScreen = lazy(() => import("./pages/user/UserRegisterScreen.jsx"));
 const CategoryPage = lazy(() => import("./pages/CategoryPage.jsx"));
+const IntroPage = lazy(() => import("./pages/IntroPage.jsx"));
 const LessonListPage = lazy(() => import("./pages/user/LessonListPage.jsx"));
 const LessonPlayPage = lazy(() => import("./pages/user/LessonPlayPage.jsx"));
 const QuestionSetListPage = lazy(() => import("./pages/user/QuestionSetListPage.jsx"));
@@ -449,6 +450,11 @@ function App() {
     // Route độc lập truyền showHomeLink để CategoryPage tự hiện nút về
     // trang chủ RIÊNG trên desktop (BottomNav ẩn từ breakpoint lg nên
     // desktop không còn đường về nào khác); mobile giữ nguyên không nút.
+    intro: () => (
+      <RouteShell toast={toast} showBack={false}>
+        <IntroPage userAuth={userAuth} onUserLogin={() => setShowUserLogin(true)} />
+      </RouteShell>
+    ),
     categories: () => (
       <RouteShell toast={toast} showBack={false}>
         <CategoryPage onSelectGame={selectGame} userAuth={userAuth} showHomeLink />
