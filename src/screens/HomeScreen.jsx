@@ -48,6 +48,7 @@ import HomeRail from "../components/home/HomeRail.jsx";
 import HomeSectionHead from "../components/home/HomeSectionHead.jsx";
 import MobileHeader from "../components/home/MobileHeader.jsx";
 import ReminderToast from "../components/home/ReminderToast.jsx";
+import ScrollTopButton from "../components/home/ScrollTopButton.jsx";
 import { FEATURED_GAME, OFFLINE_GAMES, PREVIEW_GAMES, SCHOOL_RPG_GAME, SHOW_MATH_ADVENTURE } from "../components/home/homeConstants.js";
 // Widget/modal không cần cho lần vẽ đầu: tách chunk riêng, tải sau khi
 // home hiện (AiChat kéo theo AiMarkdown ~167KB khỏi bundle đầu trang).
@@ -568,10 +569,11 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
         onClick={() => setShowDonate(true)}
         aria-label="Ủng hộ cho web"
         title="Ủng hộ cho web"
-        className="fixed bottom-[204px] right-4 lg:bottom-[138px] lg:right-6 z-40 w-12 h-12 rounded-full bg-[#ffd45e] text-[#6b4a00] shadow-lg flex items-center justify-center hover:opacity-90 transition"
+        className="fixed bottom-[204px] right-4 lg:bottom-[138px] lg:right-6 z-40 w-12 h-12 rounded-full bg-gradient-to-b from-[#ffe082] to-[#ffd45e] text-[#6b4a00] shadow-[0_10px_24px_rgba(245,180,0,.45)] ring-2 ring-white/70 flex items-center justify-center transition-all duration-300 hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#ffe9a8]"
       >
         <Heart className="w-5 h-5" fill="currentColor" aria-hidden="true" />
       </button>
+      <ScrollTopButton />
       <Suspense fallback={null}><SupportRequestWidget userAuth={userAuth} onRequireLogin={onUserLogin} /></Suspense>
       <Suspense fallback={null}><AiChatWidget title="AI Bạn Học" /></Suspense>
 

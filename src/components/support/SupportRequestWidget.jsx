@@ -91,8 +91,8 @@ export default function SupportRequestWidget({ userAuth, onRequireLogin }) {
           title="Gửi yêu cầu hỗ trợ"
           aria-label="Gửi yêu cầu hỗ trợ"
           className="fixed bottom-[150px] right-4 lg:bottom-[84px] lg:right-6 z-40 w-12 h-12 rounded-full
-                     bg-teal text-paper shadow-xl flex items-center justify-center
-                     hover:bg-teal/90 active:scale-95 transition"
+                     bg-gradient-to-b from-[#14b8a6] to-[#0f766e] text-paper shadow-[0_10px_24px_rgba(13,148,136,.45)] ring-2 ring-white/70 flex items-center justify-center
+                     transition-all duration-300 hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5eead4]"
         >
           <LifeBuoy className="w-5 h-5" />
         </button>

@@ -388,8 +388,8 @@ export default function AiChatWidget({ subject, topic, title = "Trợ lý AI" })
           title="Trợ lý AI hỗ trợ học tập"
           aria-label="Mở trợ lý AI hỗ trợ học tập"
           className="fixed bottom-24 right-4 lg:bottom-6 lg:right-6 z-40 w-12 h-12 rounded-full
-                     bg-ink text-paper shadow-xl flex items-center justify-center text-xl
-                     hover:bg-ink2 active:scale-95 transition"
+                     bg-gradient-to-b from-[#24365e] to-ink text-paper shadow-[0_10px_24px_rgba(29,43,82,.5)] ring-2 ring-white/70 flex items-center justify-center text-xl
+                     transition-all duration-300 hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#93c5fd]"
         >
           <Bot className="w-5 h-5" />
         </button>
