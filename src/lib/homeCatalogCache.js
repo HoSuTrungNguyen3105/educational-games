@@ -168,8 +168,45 @@ export async function fetchHomeGroup(group, user) {
       const list = await gameProgressService.listGames();
       return Array.isArray(list) ? list : [];
     }
-    case "continueLesson":
-      return lessonService.continueLesson();
+    case "continueLesson": {
+      const data = await lessonService.continueLesson().catch(() => null);
+      if (Array.isArray(data?.lessons) && data.lessons.length) return data;
+      if (data?.lesson) return data;
+      // Fallback mọi vai: /lessons/continue rỗng/lỗi (cache cũ, API lỗi)
+      // vẫn lấy 1–2 bài published thật; đã học hiện Đã học, chưa học Đề xuất.
+      const [published, progress] = await Promise.all([
+        lessonService.listPublished({ perPage: 20 }).catch(() => null),
+        lessonService.listMyProgress().catch(() => []),
+      ]);
+      const items = Array.isArray(published?.data) ? published.data : Array.isArray(published) ? published : [];
+      const progressById = new Map((Array.isArray(progress) ? progress : []).map((x) => [x.lessonId, x]));
+      const statusOf = (item) => {
+        const pr = progressById.get(item.id);
+        if (pr?.completedAt || pr?.completed) return "done";
+        if (pr && ((pr.attempts || 0) > 0 || (pr.correctCount || 0) > 0)) return "doing";
+        return "todo";
+      };
+      const rank = { doing: 0, done: 1, todo: 2 };
+      const lessons = [...items]
+        .sort((a, b) => rank[statusOf(a)] - rank[statusOf(b)])
+        .slice(0, 2)
+        .map((item) => ({
+          id: item.id,
+          title: item.title || "",
+          subject: item.subject || "",
+          grade: item.grade ?? null,
+          status: statusOf(item),
+          correctCount: progressById.get(item.id)?.correctCount || 0,
+          totalQuestions: progressById.get(item.id)?.totalQuestions || 0,
+        }));
+      if (!lessons.length) return data;
+      return {
+        lesson: lessons[0],
+        lessons,
+        completedCount: (Array.isArray(progress) ? progress : []).filter((x) => x.completedAt || x.completed).length,
+        totalCount: published?.pagination?.total || items.length,
+      };
+    }
     case "events": {
       const list = await eventService.active();
       return Array.isArray(list) ? list : [];
@@ -218,11 +255,13 @@ export async function resolveHomeData(versions, user) {
         return;
       }
       const cached = readHomeCache(group, user);
-      if (!meta?.version) {
+      const continueEmpty = group === "continueLesson" && cached
+        && !cached.value?.lesson && !(cached.value?.lessons?.length);
+      if (!meta?.version && !continueEmpty) {
         result[group] = cached ? cached.value : homeGroupDefault(group);
         return;
       }
-      if (cached && cached.version === meta.version) {
+      if (cached && cached.version === meta?.version && !continueEmpty) {
         result[group] = cached.value;
         return;
       }
@@ -234,8 +273,8 @@ export async function resolveHomeData(versions, user) {
             .then((value) => {
               const valid = isValidValue(group, value) ? value : homeGroupDefault(group);
               writeHomeCache(group, user, {
-                version: meta.version,
-                updatedAt: meta.updatedAt || null,
+                version: meta?.version || `continue-fallback-${Date.now()}`,
+                updatedAt: meta?.updatedAt || null,
                 savedAt: new Date().toISOString(),
                 value: valid,
               });
@@ -262,7 +301,9 @@ export function peekHomeData(user) {
   const result = {};
   for (const group of HOME_GROUPS) {
     const cached = readHomeCache(group, user);
-    result[group] = cached ? cached.value : null;
+    const emptyContinue = group === "continueLesson" && cached
+      && !cached.value?.lesson && !(cached.value?.lessons?.length);
+    result[group] = cached && !emptyContinue ? cached.value : null;
   }
   return result;
 }

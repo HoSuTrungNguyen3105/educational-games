@@ -76,7 +76,7 @@ for (const group of HOME_GROUPS) {
   assert.ok(cache.includes(`case "${group}":`), `client switch/case nhóm ${group}`);
 }
 assert.ok(cache.includes("localStorage"), "cache ở localStorage");
-assert.ok(cache.includes("cached.version === meta.version"), "khớp version dùng cache");
+assert.ok(cache.includes("cached.version === meta?.version"), "khớp version dùng cache");
 assert.ok(cache.includes("meta.available === false"), "nhóm không áp dụng dùng mặc định");
 assert.ok(cache.includes("cached ? cached.value : homeGroupDefault(group)"),
   "lỗi mạng/thiếu cache dùng cache cũ hoặc mặc định");
