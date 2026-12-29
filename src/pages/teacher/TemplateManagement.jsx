@@ -4,6 +4,7 @@ import { Eye } from 'lucide-react'
 import { navigate } from '../../lib/router.js'
 import { gameService, templateService } from '../../services/api.js'
 import { formatDateVN, formatDateTimeVN } from "../../lib/formatVi.js";
+import TemplateStoragePage from './TemplateStoragePage.jsx';
 
 // Trang Mẫu trò chơi: logic danh sách/phân trang server/tìm kiếm/xoá hàng
 // loạt nằm ở CrudManagementPage dùng chung — ở đây chỉ khai cấu hình,
@@ -25,7 +26,8 @@ const updatedLabel = (t, withTime) => (t.updatedAt
   ? (withTime ? formatDateTimeVN(t.updatedAt) : formatDateVN(t.updatedAt))
   : undefined);
 
-export default function TemplateManagement({ showToast }) {
+export default function TemplateManagement({ showToast, defaultTab }) {
+  const [tab, setTab] = useState(() => defaultTab || (new URLSearchParams(window.location.hash.split("?")[1] || "").get("tab") === "storage" ? "storage" : "templates"));
   const [statusFilter, setStatusFilter] = useState("all");
   const [sortBy, setSortBy] = useState("name");
 
@@ -60,11 +62,22 @@ export default function TemplateManagement({ showToast }) {
     },
   });
 
+  const tabs = (
+    <div className="template-storage__toolbar">
+      <div className="template-storage__view-tabs" role="tablist" aria-label="Kho mẫu và lưu trữ">
+        {[["templates", "Mẫu trò chơi"], ["storage", "Kho lưu trữ & cần dọn"]].map(([value, label]) => (
+          <Button key={value} type="button" aria-pressed={tab === value} onClick={() => setTab(value)}
+            className={`template-storage__view-tab${tab === value ? " template-storage__view-tab--active" : ""}`}>{label}</Button>
+        ))}
+      </div>
+    </div>
+  );
+  if (tab === "storage") return <div>{tabs}<TemplateStoragePage showToast={showToast} embedded /></div>;
   return (
-    <CrudManagementPage
+    <div>{tabs}<CrudManagementPage
       showToast={showToast}
-      title="Mẫu trò chơi"
-      subtitle="Quản lý mẫu trò chơi"
+      title="Kho mẫu & lưu trữ"
+      subtitle="Mẫu trò chơi, file HTML/thumbnail và dọn bản trùng"
       viewKey="templates"
       itemLabel="template"
       tableCount="total"
@@ -226,5 +239,6 @@ export default function TemplateManagement({ showToast }) {
         </Modal>
       ) : null}
     />
+  </div>
   );
 }
