@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { Ban, CheckCircle2, Clover, Coins, Dices, Loader2, PartyPopper, ShipWheel, Trophy } from "lucide-react";
-import { gardenService, walletService, gameConfigStore } from "../../services/api.js";
-import { taskService, trackTaskEvent } from "../../services/taskService.js";
+import { spinWheelService } from "../../services/api.js";
 import { Loader, Modal } from "../../components/ui";
 import StudentPageHeader from "../../components/student/StudentPageHeader.jsx";
 import { SPIN_WHEEL_SEGMENTS, SPIN_WHEEL_CONFIG_KEY, normalizeSpinSegments } from "../../lib/spinWheel.js";
@@ -13,15 +12,6 @@ import { SPIN_WHEEL_SEGMENTS, SPIN_WHEEL_CONFIG_KEY, normalizeSpinSegments } fro
 
 const RIM_LIGHT_COUNT = 16;
 
-function getWeightedRandomIndex(segments) {
-  const totalWeight = segments.reduce((s, seg) => s + seg.weight, 0);
-  let r = Math.random() * totalWeight;
-  for (let i = 0; i < segments.length; i++) {
-    r -= segments[i].weight;
-    if (r <= 0) return i;
-  }
-  return 0;
-}
 
 // Text on the lower half of a circle reads upside-down if it is simply
 // rotated to the segment's angle. Flip those by 180° so every label on
@@ -68,89 +58,11 @@ export default function SpinWheel({ userAuth, onBack, showToast }) {
     })), []
   );
 
-  const load = useCallback(async () => {
-    if (!userAuth?.user) { setLoading(false); return; }
-    try {
-      const [taskData, coinData, invData, spinCfg] = await Promise.all([
-        taskService.getTasks("DAILY").catch(() => ({ tasks: [] })),
-        walletService.get().catch(() => ({ coins: 0 })),
-        gardenService.getInventory().catch(() => ({ bonusSpins: 0 })),
-        gameConfigStore.get(SPIN_WHEEL_CONFIG_KEY).catch(() => null),
-      ]);
-      setSegments(normalizeSpinSegments(spinCfg?.config?.values));
-      const bonus = Math.max(0, Number(invData?.bonusSpins) || 0);
-      setBonusSpins(bonus);
-      const taskList = taskData?.tasks || [];
-      setCoins(coinData?.coins || 0);
-
-      const spinTask = taskList.find(t => t.code === "SPIN_WHEEL");
-      const daily = spinTask ? (spinTask.spinsLeft ?? Math.max(0, spinTask.target - (spinTask.progress || 0))) : 0;
-      setTaskSpins(daily);
-      setSpinsLeft(daily + bonus);
-    } catch {
-      // ignore
-    } finally {
-      setLoading(false);
-    }
-  }, [userAuth]);
+  const load = useCallback(async () => { if(!userAuth?.user){setLoading(false);return;} try{const d=await spinWheelService.status(); setSegments(normalizeSpinSegments(d)); setSpinsLeft(d.spinsLeft||0); setTaskSpins(d.dailyLeft||0); setBonusSpins(d.bonusLeft||0); setCoins(d.coins||0);}catch{}finally{setLoading(false);} },[userAuth]);
 
   useEffect(() => { load(); }, [load]);
 
-  const handleSpin = async () => {
-    if (spinning || spinsLeft <= 0) return;
-    if (taskSpins <= 0 && bonusSpins > 0) {
-      try {
-        const consumed = await gardenService.consumeBonusSpin();
-        if (!consumed?.consumed) { showToast?.("Vé vòng quay đã hết", "error"); await load(); return; }
-        setBonusSpins(consumed.bonusSpins || 0);
-      } catch { showToast?.("Không dùng được vé vòng quay", "error"); return; }
-    }
-    setSpinning(true);
-    setResult(null);
-
-    const winIndex = getWeightedRandomIndex(segments);
-    const seg = segments[winIndex];
-
-    const targetAngle = 360 - (winIndex * segmentAngle + segmentAngle / 2);
-    const fullSpins = 5 + Math.floor(Math.random() * 3);
-    const finalRotation = rotation + fullSpins * 360 + targetAngle - (rotation % 360);
-
-    setRotation(finalRotation);
-
-    setTimeout(async () => {
-      setSpinsLeft((n) => Math.max(0, n - 1));
-      if (taskSpins > 0) setTaskSpins((n) => Math.max(0, n - 1));
-      setResult(seg);
-
-      if (seg.coins > 0) {
-        try {
-          await walletService.addCoins(seg.coins);
-          setCoins(c => c + seg.coins);
-          if (seg.jackpot) {
-            showToast?.(`🏆 PHẦN THƯỞNG HIẾM! +${seg.coins} xu!`, "success");
-          } else {
-            showToast?.(`🎉 +${seg.coins} xu!`, "success");
-          }
-        } catch {
-          showToast?.("Lỗi cập nhật xu", "error");
-        }
-      } else {
-        showToast?.("Chúc bạn may mắn lần sau!", "info");
-      }
-
-      try {
-        const res = await trackTaskEvent("SPIN", {});
-        const spinTask = res?.completedTasks?.find(t => t.code === "SPIN_WHEEL");
-        if (spinTask) {
-          const daily = spinTask.spinsLeft ?? Math.max(0, spinTask.target - (spinTask.progress || 0));
-          setTaskSpins(daily);
-          setSpinsLeft(daily + Math.max(0, bonusSpins - (taskSpins <= 0 ? 1 : 0)));
-        }
-      } catch { /* ignore */ }
-
-      setSpinning(false);
-    }, 4500);
-  };
+  const handleSpin = async () => { if(spinning||spinsLeft<=0)return; setSpinning(true); setResult(null); let d; try{d=await spinWheelService.spin();}catch(e){showToast?.(e?.message||"Bạn có 0 lượt","error"); await load(); setSpinning(false); return;} const seg=segments[d.index]||d.segment; const targetAngle=360-(d.index*segmentAngle+segmentAngle/2); const finalRotation=rotation+(5+Math.floor(Math.random()*3))*360+targetAngle-(rotation%360); setRotation(finalRotation); setTimeout(()=>{setSpinsLeft(d.spinsLeft||0);setTaskSpins(d.dailyLeft||0);setBonusSpins(d.bonusLeft||0);setCoins(d.coins||0);setResult(seg);showToast?.(seg.coins>0?`🎉 +${seg.coins} xu!`:"Chúc bạn may mắn lần sau!",seg.coins>0?"success":"info");setSpinning(false);},4500); };
 
   if (loading) return <Loader label="Đang tải..." />;
 
@@ -415,7 +327,7 @@ export default function SpinWheel({ userAuth, onBack, showToast }) {
           ) : spinsLeft > 0 ? (
             <span className="inline-flex items-center gap-2"><ShipWheel className="w-5 h-5" /> QUAY NGAY!</span>
           ) : (
-            <span className="inline-flex items-center gap-2"><Ban className="w-5 h-5" /> Hết lượt</span>
+            <span className="inline-flex items-center gap-2"><Ban className="w-5 h-5" /> Bạn có 0 lượt</span>
           )}
         </button>
 
@@ -443,7 +355,7 @@ export default function SpinWheel({ userAuth, onBack, showToast }) {
                 boxShadow: "0 4px 12px rgba(251,191,36,0.08)",
               }}
             >
-              <Ban className="mr-1 inline h-4 w-4" /> Hết lượt quay — quay lại ngày mai!
+              <Ban className="mr-1 inline h-4 w-4" /> Bạn có <strong>0 lượt</strong>
             </div>
           )}
           <div className="text-xs" style={{ color: "rgba(255,255,255,0.3)" }}>

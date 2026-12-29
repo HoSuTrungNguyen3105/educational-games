@@ -90,3 +90,5 @@ export function normalizeRareTask(task) {
 export function taskDisplayName(task) {
   return normalizeRareTask(task)?.name || task?.code || "Nhiệm vụ";
 }
+
+export function normalizeSpinConfig(values){const roles=Array.isArray(values?.eligibleRoles)?values.eligibleRoles.filter(r=>["student","teacher","parent","admin"].includes(r)):["student"];return{enabled:values?.enabled!==false,dailySpins:Number.isInteger(values?.dailySpins)?Math.min(20,Math.max(0,values.dailySpins)):3,eligibleRoles:roles.length?roles:["student"]};}

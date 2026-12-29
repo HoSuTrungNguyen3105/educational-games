@@ -12,6 +12,7 @@ import { getRolePermissionsCached } from "./permissionService.js";
 import { uid } from "../utils/id.js";
 import { validatePasswordForRole } from "../utils/passwordPolicy.js";
 import { validateUsername, normalizeUsername } from "../utils/username.js";
+import { adminUserView } from "../lib/userViews.js";
 
 const COLLECTION = "users";
 
@@ -212,17 +213,7 @@ export async function listUsers() {
     .toArray()
     .catch(() => []);
   const xpMap = new Map(xpRows.map((r) => [r._id, r.total || 0]));
-  return docs.map(({ _id, passwordHash, generatedPassword: _generatedPassword, ...rest }) => {
-    const cls = rest.classId ? classMap.get(rest.classId) : null;
-    return {
-      ...rest,
-      fullName: rest.fullName || rest.name || null,
-      phone: rest.phone || null,
-      xp: xpMap.get(rest.id) || 0,
-      className: cls?.name || null,
-      classCode: cls?.code || null,
-    };
-  });
+  return docs.map((doc)=>{const cls=doc.classId?classMap.get(doc.classId):null;return adminUserView(doc,{xp:xpMap.get(doc.id)||0,className:cls?.name||null,classCode:cls?.code||null});});
 }
 
 /**

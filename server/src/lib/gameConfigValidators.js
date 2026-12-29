@@ -46,7 +46,7 @@ export function validateSpinWheelConfig(values) {
       ...(id === "play_23" ? { jackpot: true, rarity: "rare" } : {}),
     };
   });
-  return { errors, value: errors.length ? null : { segments } };
+  const dailySpins=values.dailySpins===undefined?3:Number(values.dailySpins); if(!Number.isInteger(dailySpins)||dailySpins<0||dailySpins>20)errors.push("Lượt mỗi ngày phải là số nguyên 0–20"); const eligibleRoles=Array.isArray(values.eligibleRoles)?[...new Set(values.eligibleRoles.filter(r=>["student","teacher","parent","admin"].includes(r)))]:["student"]; if(!eligibleRoles.length)errors.push("Chọn ít nhất một vai được quay"); return { errors, value: errors.length ? null : { segments, dailySpins, eligibleRoles, enabled: values.enabled!==false } };
 }
 
 /* ── Vật phẩm avatar (key "avatar-items") ────────────────────────────
