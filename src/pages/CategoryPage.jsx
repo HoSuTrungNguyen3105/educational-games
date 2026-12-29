@@ -301,7 +301,7 @@ export default function CategoryPage({ onSelectGame, userAuth, hideBottomNav = f
   const { chatUnread } = useChatUnread(userAuth);
 
   return (
-    <div className="gq-home cat-page">
+    <div className={`gq-home cat-page${hideBottomNav ? "" : " cat-page--standalone"}`}>
       <div className="cat-wrap">
         {/* Đường về trang chủ cho route độc lập trên desktop: BottomNav
             chỉ hiện dưới breakpoint lg nên ở desktop không còn đường về
@@ -534,7 +534,7 @@ export default function CategoryPage({ onSelectGame, userAuth, hideBottomNav = f
       {/* Khi nhúng trong trang Bé (Khám phá nhanh), trang cha đã có
           BottomNav riêng — ẩn bản này để không có hai thanh chồng nhau. */}
       {!hideBottomNav && (
-        <BottomNav userAuth={userAuth} activeKey="categories" chatUnread={chatUnread} />
+        <BottomNav userAuth={userAuth} activeKey={tab === "games" ? "games" : "categories"} chatUnread={chatUnread} />
       )}
     </div>
   );

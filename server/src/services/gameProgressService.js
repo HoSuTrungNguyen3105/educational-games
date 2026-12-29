@@ -137,6 +137,12 @@ export async function removeInventoryItem(userId, gameId, itemId, quantity = 1) 
  * Khóa cũ có thể là ObjectId, code coop "<slug>--coop", slug trần hoặc
  * "offline:<slug>" — tất cả về một dòng, không hiện slug thô/trùng tên.
  */
+/** progress lưu dạng tỉ lệ 0–1; bản ghi cũ có thể 0–100 → trả % nguyên. */
+export function progressPercent(value) {
+  const n = Number(value) || 0;
+  return Math.round(Math.max(0, Math.min(100, n <= 1 ? n * 100 : n)));
+}
+
 export async function mergeGameProgressForDisplay(list) {
   const oids = [];
   const codes = new Set();
@@ -175,7 +181,7 @@ export async function mergeGameProgressForDisplay(list) {
       merged.set(key, {
         gameId: doc ? String(doc._id) : rawId,
         name,
-        progress: p.progress || 0,
+        progress: progressPercent(p.progress),
         level: p.level || 1,
         experience: p.experience || 0,
         gamesPlayed: p.gamesPlayed || 0,
@@ -184,7 +190,7 @@ export async function mergeGameProgressForDisplay(list) {
     } else {
       prev.gamesPlayed += p.gamesPlayed || 0;
       prev.experience = Math.max(prev.experience, p.experience || 0);
-      prev.progress = Math.max(prev.progress, p.progress || 0);
+      prev.progress = Math.max(prev.progress, progressPercent(p.progress));
       prev.level = Math.max(prev.level, p.level || 1);
       if (lastPlayedAt && (!prev.lastPlayedAt || new Date(lastPlayedAt) > new Date(prev.lastPlayedAt))) prev.lastPlayedAt = lastPlayedAt;
       if (doc?.name || p.gameName) prev.name = name;

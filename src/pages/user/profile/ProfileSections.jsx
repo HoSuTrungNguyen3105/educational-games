@@ -1203,7 +1203,10 @@ export function AppSection({ vm }) {
 
 export function GameRow({ game }) {
   const lv = getLevelProgress(game.experience || 0);
-  const progress = Math.min(100, game.progress || 0);
+  // API lưu progress dạng tỉ lệ 0–1 (gần hết game ≈ 0.9); dữ liệu cũ có
+  // thể là phần trăm 0–100. Chuẩn hoá về % để thanh hiện đúng mức chơi.
+  const rawProgress = Number(game.progress) || 0;
+  const progress = Math.round(Math.max(0, Math.min(100, rawProgress <= 1 ? rawProgress * 100 : rawProgress)));
 
   return (
     <div className="flex items-center gap-3 p-2 rounded-lg hover:bg-ink/3 transition">
