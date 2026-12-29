@@ -16,13 +16,14 @@
 //   - parent: dùng mã phụ huynh để liên kết con đã được cấp mã.
 
 import { getCollection } from "../db.js";
+import { config } from "../config.js";
 import { uid } from "../utils/id.js";
 import { httpError, clientIp } from "../utils/response.js";
 import { createUser } from "./authService.js";
 import * as classService from "./classService.js";
 import {
   AttemptLimiter, accessCodeStatus, classifyImportRows, formatAccessCode,
-  generateAccessCode, hashAccessCode, isAccessCodeShape, normalizeAccessCode,
+  decryptAccessCode, encryptAccessCode, generateAccessCode, hashAccessCode, isAccessCodeShape, normalizeAccessCode,
   normalizeCodeOptions, summarizeImport, IMPORT_MAX_ROWS,
 } from "./classAccessLogic.js";
 
@@ -92,8 +93,9 @@ async function assertCanManageStudent(actor, studentId) {
 
 function publicCode(doc, now = Date.now()) {
   if (!doc) return doc;
-  const { _id, codeHash, ...rest } = doc;
-  return { ...rest, status: accessCodeStatus(doc, now) };
+  const { _id, codeHash, codeCipher, ...rest } = doc;
+  // canReveal=false là mã cũ chỉ lưu hash: không khôi phục QR được nữa.
+  return { ...rest, canReveal: Boolean(codeCipher), status: accessCodeStatus(doc, now) };
 }
 
 // ── Tạo / liệt kê / thu hồi mã ────────────────────────────────────────────
@@ -123,6 +125,7 @@ export async function createAccessCode(actor, { kind, classId, studentId, expire
       kind,
       ...target,
       codeHash: hashAccessCode(code),
+      codeCipher: encryptAccessCode(code, config.jwtSecret),
       codeHint: `••••-${normalizeAccessCode(code).slice(-2)}`,
       label: String(label || "").trim().slice(0, 80),
       maxUses: opts.maxUses,
@@ -166,6 +169,17 @@ export async function listAccessCodes(actor, { classId, studentId } = {}) {
   }
   const docs = await getCollection(CODES).find(query).sort({ createdAt: -1 }).limit(200).toArray();
   return docs.map((d) => publicCode(d));
+}
+
+/** Xem lại mã gốc/QR: chỉ người quản lý được mã và chỉ khi mã còn dùng được. */
+export async function revealAccessCode(actor, id) {
+  const doc = await getCollection(CODES).findOne({ id: String(id || "") });
+  if (!doc) throw httpError("Không tìm thấy mã", 404);
+  await assertCanRevoke(actor, doc);
+  if (accessCodeStatus(doc) !== "active") throw httpError("Mã không còn dùng được", 410);
+  const code = decryptAccessCode(doc.codeCipher, config.jwtSecret);
+  if (!code) throw httpError("Mã cũ chỉ lưu bản băm nên không hiện lại QR được; hãy tạo mã mới", 410);
+  return { ...publicCode(doc), code: formatAccessCode(code) };
 }
 
 async function assertCanRevoke(actor, doc) {

@@ -11,8 +11,8 @@ import {
 
 // Mục 9: mã QR lớp/phụ huynh có hạn + nhập Excel xem trước.
 // Giáo viên chỉ thấy lớp mình phụ trách (API chốt lại phạm vi), admin mọi lớp.
-// Mã gốc chỉ hiện một lần lúc tạo — danh sách mã đã tạo chỉ còn trạng thái,
-// hạn và lượt dùng để thu hồi khi cần.
+// Vào lại trang: GET danh sách mã, mã còn hạn tạo từ bản này hiện lại QR/link;
+// mã cũ chỉ lưu hash thì không khôi phục được, chỉ còn trạng thái để thu hồi.
 
 const EXPIRY_OPTIONS = [
   { value: "24", label: "1 ngày" },
@@ -60,7 +60,7 @@ function CreatedCodeCard({ created, onCopy }) {
         <p className="class-access__qr-code">{created.code}</p>
         <p className="class-access__muted">
           Hết hạn: <b>{formatExpiry(created.expiresAt)}</b> · Tối đa {created.maxUses} lượt dùng.
-          Mã gốc chỉ hiện lần này — in ra hoặc sao chép ngay; mất mã thì tạo mã mới và thu hồi mã cũ.
+          Còn {Math.max(0, created.maxUses - (created.usedCount || 0))} lượt dùng. Vào lại trang này vẫn xem lại được QR/link.
         </p>
         <div className="class-access__row">
           <Button variant="ghost" onClick={() => onCopy(created.code, "Đã sao chép mã")}>
@@ -78,7 +78,7 @@ function CreatedCodeCard({ created, onCopy }) {
   );
 }
 
-function CodeList({ codes, loading, error, onReload, onRevoke, revoking }) {
+function CodeList({ codes, loading, error, onReload, onRevoke, onReveal, revoking }) {
   const [selected, setSelected] = useState(() => new Set());
   // eslint-disable-next-line react-hooks/set-state-in-effect -- danh sách mã đổi thì bỏ chọn cũ để không thu hồi nhầm
   useEffect(() => { setSelected(new Set()); }, [codes]);
@@ -157,11 +157,19 @@ function CodeList({ codes, loading, error, onReload, onRevoke, revoking }) {
                 <td>{formatExpiry(c.expiresAt)}</td>
                 <td>{formatExpiry(c.createdAt)}</td>
                 <td>
-                  {c.status === "active" && (
-                    <Button variant="danger" size="sm" disabled={revoking} onClick={() => onRevoke([c.id])}>
-                      Thu hồi
-                    </Button>
-                  )}
+                  <div className="class-access__row">
+                    {c.status === "active" && c.canReveal && (
+                      <Button variant="ghost" size="sm" onClick={() => onReveal(c.id)}>Hiện QR</Button>
+                    )}
+                    {c.status === "active" && !c.canReveal && (
+                      <span className="class-access__muted">Mã cũ, không hiện lại QR được</span>
+                    )}
+                    {c.status === "active" && (
+                      <Button variant="danger" size="sm" disabled={revoking} onClick={() => onRevoke([c.id])}>
+                        Thu hồi
+                      </Button>
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}
@@ -255,7 +263,13 @@ export default function ClassAccessPage({ user, showToast } = {}) {
       const list = await classAccessApi.listCodes(
         tab === "class" ? { classId } : { studentId },
       );
-      setCodes(Array.isArray(list) ? list : []);
+      const arr = Array.isArray(list) ? list : [];
+      setCodes(arr);
+      // Vào lại trang vẫn thấy QR của mã còn hạn mới nhất (GET /codes rồi
+      // GET /codes/:id/reveal cho người quản lý lớp); không có thì xoá thẻ cũ.
+      const latest = arr.find((c) => c.status === "active" && c.canReveal);
+      if (latest) setCreated(await classAccessApi.revealCode(latest.id));
+      else setCreated(null);
     } catch (e) {
       setCodesError(e.message || "Không tải được danh sách mã");
     } finally {
@@ -280,6 +294,11 @@ export default function ClassAccessPage({ user, showToast } = {}) {
     } finally {
       setCreating(false);
     }
+  }
+
+  async function reveal(id) {
+    try { setCreated(await classAccessApi.revealCode(id)); }
+    catch (e) { showToast?.(e.message || "Không hiện lại được QR", "error"); }
   }
 
   function revoke(ids) {
@@ -499,6 +518,7 @@ export default function ClassAccessPage({ user, showToast } = {}) {
             error={codesError}
             onReload={loadCodes}
             onRevoke={revoke}
+            onReveal={reveal}
             revoking={revoking}
           />
         </section>

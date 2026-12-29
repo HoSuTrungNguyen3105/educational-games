@@ -60,7 +60,25 @@ export function isAccessCodeShape(value) {
     && [...clean].every((ch) => ACCESS_CODE_ALPHABET.includes(ch));
 }
 
-/** DB chỉ lưu hash: lộ DB cũng không dùng lại được mã còn hạn. */
+/** DB lưu hash để tra cứu; bản mã hoá AES-GCM (khoá suy ra từ JWT_SECRET
+ * ở service) chỉ để người quản lý lớp xem lại QR/link khi vào lại trang. */
+export function encryptAccessCode(value, secret) {
+  const key = crypto.createHash("sha256").update(`${secret}:eduplay-class-access-v1`).digest();
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
+  const data = Buffer.concat([cipher.update(normalizeAccessCode(value), "utf8"), cipher.final()]);
+  return { iv: iv.toString("base64"), tag: cipher.getAuthTag().toString("base64"), data: data.toString("base64") };
+}
+export function decryptAccessCode(payload, secret) {
+  if (!payload?.iv || !payload?.tag || !payload?.data) return null;
+  try {
+    const key = crypto.createHash("sha256").update(`${secret}:eduplay-class-access-v1`).digest();
+    const decipher = crypto.createDecipheriv("aes-256-gcm", key, Buffer.from(payload.iv, "base64"));
+    decipher.setAuthTag(Buffer.from(payload.tag, "base64"));
+    return Buffer.concat([decipher.update(Buffer.from(payload.data, "base64")), decipher.final()]).toString("utf8");
+  } catch { return null; }
+}
+
 export function hashAccessCode(value) {
   return crypto.createHash("sha256")
     .update(`class-access:${normalizeAccessCode(value)}`)

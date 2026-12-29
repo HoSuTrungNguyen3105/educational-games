@@ -1,7 +1,7 @@
 import { apiFetch } from "./api.js";
 
 // Client cho /api/class-access (mục 9): mã QR lớp/phụ huynh có hạn +
-// nhập Excel xem trước. Mã gốc chỉ có trong response tạo mã.
+// nhập Excel xem trước. Mã gốc chỉ trả khi tạo hoặc reveal cho người quản lý.
 export const classAccessApi = {
   /** { kind: 'class'|'parent', classId?, studentId?, expiresInHours?, maxUses?, label? } */
   async createCode(data) {
@@ -13,6 +13,9 @@ export const classAccessApi = {
     if (studentId) params.set("studentId", studentId);
     const qs = params.toString();
     return apiFetch(`/class-access/codes${qs ? `?${qs}` : ""}`, { _noCache: true }) || [];
+  },
+  async revealCode(id) {
+    return apiFetch(`/class-access/codes/${encodeURIComponent(id)}/reveal`, { _noCache: true });
   },
   async revokeCodes(ids) {
     return apiFetch("/class-access/codes/bulk-revoke", { method: "POST", body: { ids } });

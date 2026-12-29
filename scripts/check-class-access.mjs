@@ -136,7 +136,7 @@ assert.ok(read("src/pages/teacher/adminPages.js").includes("ClassAccessPage"), "
 assert.ok(read("src/pages/teacher/TeacherApp.jsx").includes("admin-class-access"), "render page");
 assert.ok(read("src/lib/sidebarMenu.js").includes("Mã QR & nhập Excel"), "menu sidebar");
 assert.ok(read("src/lib/adminAccess.js").includes("admin-class-access"), "guard quyền trang");
-assert.ok(read("src/App.jsx").includes("JoinCodePage"), "trang dùng mã");
+assert.ok(read("src/routes.jsx").includes("JoinCodePage"), "trang dùng mã");
 const page = read("src/pages/teacher/ClassAccessPage.jsx");
 for (const label of ["Mã QR vào lớp", "Mã QR phụ huynh", "Nhập Excel / CSV", "Thu hồi"]) {
   assert.ok(page.includes(label), `trang có mục ${label}`);
@@ -148,3 +148,27 @@ assert.ok(read("src/pages/user/ParentPage.jsx").includes("createCode({ kind: \"p
 assert.ok(read("package.json").includes('"qrcode"'), "dependency qrcode");
 
 console.log("OK: mục 9 mã QR có hạn/chống thử + nhập Excel preview/trùng/lỗi");
+
+// ── Xem lại QR + icon giới tính ──
+{
+  const { encryptAccessCode, decryptAccessCode } = await import("../server/src/services/classAccessLogic.js");
+  const cipher = encryptAccessCode("ABCD-EFGH-JK", "test-secret");
+  assert.equal(decryptAccessCode(cipher, "test-secret"), "ABCDEFGHJK");
+  assert.equal(decryptAccessCode(cipher, "wrong"), null);
+  const svc = read("server/src/services/classAccessService.js");
+  assert.ok(svc.includes("codeCipher: encryptAccessCode"), "mã mới lưu bản mã hoá");
+  assert.ok(svc.includes("const { _id, codeHash, codeCipher, ...rest }"), "list không lộ hash/cipher");
+  assert.ok(svc.includes("canReveal: Boolean(codeCipher)"), "mã cũ hash-only báo canReveal=false");
+  const page = read("src/pages/teacher/ClassAccessPage.jsx");
+  assert.ok(page.includes("classAccessApi.revealCode(latest.id)"), "vào lại tự hiện QR mã còn hạn mới nhất");
+  assert.ok(page.includes("Hiện QR") && page.includes("Mã cũ, không hiện lại QR được"));
+  for (const f of ["src/pages/OnboardingScreen.jsx", "src/components/profile/KidSettingsCard.jsx"]) {
+    const s = read(f);
+    assert.ok(s.includes("avatars/gender-boy.svg") && s.includes("avatars/gender-girl.svg"), f);
+    assert.ok(!s.includes('face: "👦"') && !s.includes('face: "👧"'), f);
+  }
+  for (const f of ["public/avatars/gender-boy.svg", "public/avatars/gender-girl.svg"]) {
+    assert.ok(read(f).includes("data:image/webp;base64,"), f);
+  }
+}
+console.log("check-class-access + gender icons OK");
