@@ -106,9 +106,18 @@ function artwork(key, p) {
   }
 }
 
+const PLANT_IMAGES = { "rare-flower": "plants/rare-flower.svg" };
+// Dữ liệu cũ: Hoa hiếm từng có id "oke", icon chữ "Hiếm" (in thô ra giao diện).
+const LEGACY_ICON_ALIASES = { oke: "rare-flower", "hiếm": "rare-flower", hiem: "rare-flower" };
+
 export default function PlantIcon({ icon, palette, size = 40, className = "" }) {
-  const key = String(icon || "").trim().toLowerCase();
-  const isEmoji = key && !/^[a-z0-9_-]+$/.test(key);
+  const rawKey = String(icon || "").trim().toLowerCase();
+  const key = LEGACY_ICON_ALIASES[rawKey] || rawKey;
+  if (PLANT_IMAGES[key]) {
+    return <img src={`${import.meta.env.BASE_URL}${PLANT_IMAGES[key]}`} alt="" width={size} height={size} className={className} style={{ objectFit: "contain" }} loading="lazy" decoding="async" aria-hidden="true" />;
+  }
+  // Chữ có dấu/chữ cái không phải emoji — không in thô, rơi về mầm mặc định.
+  const isEmoji = key && !/^[a-z0-9_-]+$/.test(key) && !/\p{L}/u.test(key);
   if (isEmoji) {
     return <span className={className} style={{ fontSize: size * 0.82, lineHeight: 1 }} aria-hidden="true">{icon}</span>;
   }
