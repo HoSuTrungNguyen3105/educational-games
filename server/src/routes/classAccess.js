@@ -60,6 +60,22 @@ router.get("/codes/:id/reveal", authenticate, requireRoles("admin", "teacher", "
   } catch (e) { return fail(res, e); }
 });
 
+// Mở lại QR: nhập lại mật khẩu, đúng mới hiện; mã cũ hash-only cấp mã mới.
+router.post("/codes/:id/reopen", authenticate, requireRoles("admin", "teacher", "student"), async (req, res) => {
+  try {
+    classAccess.assertReopenAllowed(req, req.user.sub);
+    const result = await classAccess.reopenAccessCode(req.user, req.params.id, req.body?.password);
+    classAccess.recordReopenSuccess(req, req.user.sub);
+    audit({ req, action: AUDIT.USER_UPDATE, target: `class-access:${result.id}`,
+      message: result.replaced ? "Xác thực mật khẩu, cấp lại mã QR thay mã cũ hash-only (mã cũ đã thu hồi)" : "Xác thực mật khẩu, mở lại mã QR" }).catch(() => {});
+    sendSuccess(res, result, result.message || "Đã hiện mã QR");
+  } catch (e) {
+    if (e.status === 401) { classAccess.recordReopenFailure(req, req.user.sub);
+      audit({ req, action: AUDIT.USER_UPDATE, target: `class-access:${req.params.id}`, message: "Mở lại QR thất bại: sai mật khẩu" }).catch(() => {}); }
+    return fail(res, e);
+  }
+});
+
 router.delete("/codes/:id", authenticate, requireRoles("admin", "teacher", "student"), async (req, res) => {
   try {
     const result = await classAccess.revokeAccessCodes(req.user, [req.params.id]);

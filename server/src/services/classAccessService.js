@@ -15,6 +15,7 @@
 //   - student: tự tạo mã phụ huynh cho chính mình, dùng mã lớp để vào lớp.
 //   - parent: dùng mã phụ huynh để liên kết con đã được cấp mã.
 
+import bcrypt from "bcryptjs";
 import { getCollection } from "../db.js";
 import { config } from "../config.js";
 import { uid } from "../utils/id.js";
@@ -180,6 +181,49 @@ export async function revealAccessCode(actor, id) {
   const code = decryptAccessCode(doc.codeCipher, config.jwtSecret);
   if (!code) throw httpError("Mã cũ chỉ lưu bản băm nên không hiện lại QR được; hãy tạo mã mới", 410);
   return { ...publicCode(doc), code: formatAccessCode(code) };
+}
+
+// Mở lại QR: bắt nhập lại mật khẩu tài khoản hiện tại (admin/giáo viên quản
+// lý lớp). Mã có cipher thì hiện đúng mã cũ; mã cũ hash-only không khôi
+// phục được nên cấp mã MỚI cùng đối tượng/hạn/lượt còn lại + thu hồi mã cũ.
+const reopenLimiter = new AttemptLimiter({ maxFails: 5 });
+export function assertReopenAllowed(req, actorId) {
+  const { account } = attemptKeys(req, actorId);
+  const wait = reopenLimiter.retryAfterSec(`reopen:${account}`);
+  if (wait) { const e = httpError(`Nhập sai mật khẩu quá nhiều lần. Thử lại sau ${Math.ceil(wait / 60)} phút`, 429); e.retryAfterSec = wait; throw e; }
+}
+export function recordReopenFailure(req, actorId) { reopenLimiter.recordFailure(`reopen:${attemptKeys(req, actorId).account}`); }
+export function recordReopenSuccess(req, actorId) { reopenLimiter.recordSuccess(`reopen:${attemptKeys(req, actorId).account}`); }
+
+export async function reopenAccessCode(actor, id, password) {
+  const doc = await getCollection(CODES).findOne({ id: String(id || "") });
+  if (!doc) throw httpError("Không tìm thấy mã", 404);
+  await assertCanRevoke(actor, doc);
+  if (accessCodeStatus(doc) !== "active") throw httpError("Mã không còn dùng được", 410);
+  const user = await getCollection("users").findOne({ id: actor.sub });
+  const ok = user?.passwordHash && password && (await bcrypt.compare(String(password), user.passwordHash));
+  if (!ok) throw httpError("Mật khẩu không đúng, chưa hiện mã QR", 401);
+  const code = decryptAccessCode(doc.codeCipher, config.jwtSecret);
+  if (code) return { ...publicCode(doc), code: formatAccessCode(code), replaced: false };
+  const remaining = Math.max(1, (doc.maxUses || 1) - (doc.usedCount || 0));
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const fresh = generateAccessCode();
+    const { _id, codeHash, codeCipher, ...rest } = doc;
+    const next = { ...rest, id: uid("cac"), codeHash: hashAccessCode(fresh),
+      codeCipher: encryptAccessCode(fresh, config.jwtSecret),
+      codeHint: `••••-${normalizeAccessCode(fresh).slice(-2)}`,
+      maxUses: remaining, usedCount: 0, revokedAt: null, lastUsedAt: null,
+      createdBy: actor.sub, createdByRole: actor.role, createdAt: new Date().toISOString(),
+      replacedFromId: doc.id };
+    try {
+      await getCollection(CODES).insertOne(next);
+      await getCollection(CODES).updateOne({ id: doc.id },
+        { $set: { revokedAt: new Date().toISOString(), revokedBy: actor.sub, replacedById: next.id } });
+      return { ...publicCode(next), code: formatAccessCode(fresh), replaced: true,
+        message: "Mã cũ chỉ lưu bản băm nên không khôi phục được; đã cấp mã mới cùng hạn và lượt còn lại, mã cũ đã thu hồi." };
+    } catch (e) { if (e?.code !== 11000) throw e; }
+  }
+  throw httpError("Không cấp lại được mã, thử lại sau", 500);
 }
 
 async function assertCanRevoke(actor, doc) {
