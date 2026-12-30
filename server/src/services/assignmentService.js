@@ -431,9 +431,9 @@ async function attachStudents(subs) {
   if (ids.length === 0) return subs;
   const users = await getCollection("users")
     .find({ id: { $in: ids } })
-    .project({ _id: 0, id: 1, username: 1, name: 1, avatarLoadout: 1 })
+    .project({ _id: 0, id: 1, username: 1, name: 1, gender: 1 })
     .toArray();
-  const byId = new Map(users.map((u) => [u.id, { ...u, avatarLoadout: u.avatarLoadout || null }]));
+  const byId = new Map(users.map((u) => [u.id, { ...u, gender: u.gender || null }]));
   return subs.map((s) => ({ ...s, student: byId.get(s.studentId) || null }));
 }
 
@@ -591,7 +591,7 @@ export async function getAssignmentStats(assignmentId) {
     submittedStudents = roster.filter((u) => submittedIds.has(u.id)).length;
     notSubmitted = roster
       .filter((u) => !submittedIds.has(u.id))
-      .map((u) => ({ id: u.id, username: u.username, name: u.name, avatarLoadout: u.avatarLoadout || null }));
+      .map((u) => ({ id: u.id, username: u.username, name: u.name, gender: u.gender || null }));
   }
   const submittedPercent = classTotal ? Math.round((submittedStudents / classTotal) * 100) : null;
   return { ...base, classTotal, submittedStudents, submittedPercent, notSubmitted };

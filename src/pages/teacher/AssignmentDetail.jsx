@@ -8,7 +8,7 @@ import AssignmentWorksheet from './AssignmentWorksheet.jsx';
 import { useConfirm } from '../../hooks/useConfirm.js';
 import { useCopy } from '../../hooks/useCopy.js';
 import { rangeAll } from '../../lib/rangePagination.js';
-import { DressUpAvatarSmall } from '../../components/avatar/DressUpAvatar.jsx';
+import GenderAvatar from '../../components/GenderAvatar.jsx';
 import { formatDateTimeVN } from '../../lib/formatVi.js';
 import QrCodeImage from '../../components/QrCodeImage.jsx';
 
@@ -383,29 +383,9 @@ function studentDisplayName(student, fallbackId) {
   return student?.name || fallbackId;
 }
 
-/** Chữ viết tắt cho avatar dự phòng — lấy từ TÊN học sinh, không phải mã ID. */
-function studentInitials(student, fallbackId) {
-  const name = (student?.name || '').trim();
-  if (!name) return String(fallbackId || '?').slice(0, 2).toUpperCase();
-  const parts = name.split(/\s+/);
-  const first = parts[0].charAt(0);
-  const last = parts.length > 1 ? parts[parts.length - 1].charAt(0) : (parts[0].charAt(1) || '');
-  return (first + last).toUpperCase();
-}
-
-/** Avatar học sinh: vẽ đúng bộ đồ đã lưu (avatarLoadout) nếu có, không thì vòng tròn chữ viết tắt. */
-function StudentAvatar({ student, fallbackId, size = 32 }) {
-  if (student?.avatarLoadout) {
-    return <DressUpAvatarSmall kind="avatar" state={student.avatarLoadout} size={size} label={student.name || 'Avatar học sinh'} />;
-  }
-  return (
-    <span
-      className="assignment-detail__badge--2 admin-flex-row admin-bg-surface admin-accent-surface admin-pill"
-      style={{ width: size, height: size }}
-    >
-      {studentInitials(student, fallbackId)}
-    </span>
-  );
+/** Avatar danh sách theo giới tính (gender-boy/girl.svg), thiếu gender thì chữ tắt. */
+function StudentAvatar({ student, size = 32 }) {
+  return <GenderAvatar gender={student?.gender} name={student?.name} size={size} />;
 }
 
 function SectionTitle({ icon: Icon, children, className = '' }) {

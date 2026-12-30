@@ -219,7 +219,7 @@ export default function ScoreTab({ roster, showToast }) {
                           </td>
                           <td className="class-tools-score-tab__cell--2">
                             <span className="class-tools-score-tab__text--10 admin-flex-row admin-min-width-zero">
-                              <InitialAvatar name={s.name} size={28} />
+                              <InitialAvatar name={s.name} gender={s.gender} size={28} />
                               <StudentName student={s} className="class-tools-score-tab__student-name" />
                             </span>
                           </td>

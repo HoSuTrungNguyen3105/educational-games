@@ -123,6 +123,11 @@ const CHILD_PARENT = {
   "admin-profile": "admin-dashboard",
 };
 
+/** Id mục menu cha của một trang (trang con/detail/tab con -> mục sidebar). */
+export function resolveAdminMenuId(page) {
+  return CHILD_PARENT[page] || page;
+}
+
 /** Mục menu (kèm quyền cần) của một trang admin, null nếu trang không gắn quyền menu. */
 export function adminPageGuard(page) {
   return MENU_BY_ID.get(CHILD_PARENT[page] || page) || null;

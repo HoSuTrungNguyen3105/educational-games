@@ -117,7 +117,7 @@ export default function RoutinesTab({ roster }) {
                       <div className="class-tools-routines-tab__layout--4 admin-flex-row">
                         {group.map((s) => (
                           <span key={s.id} className="class-tools-routines-tab__text--5 admin-flex-row admin-min-width-zero">
-                            <InitialAvatar name={s.name} size={24} />
+                            <InitialAvatar name={s.name} gender={s.gender} size={24} />
                             <StudentName student={s} className="class-tools-routines-tab__student-name" />
                           </span>
                         ))}

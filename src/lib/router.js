@@ -152,6 +152,7 @@ const ROUTES = [
   // (overview/children/heatmap/images/schedule/assignments/daily-tasks/
   // notifications/play/settings) — không dùng query params.
   { name: "parent",       pattern: "/parent/:section" },
+  { name: "parent",       pattern: "/parent/:section/:sub" },
   // Trang đăng nhập quản trị riêng (Nguyên chốt 2026-12-11). Tên route
   // KHÔNG bắt đầu bằng "admin-" để không rơi vào nhánh dashboard ở App.
   { name: "login-admin",  pattern: "/admin-login" },

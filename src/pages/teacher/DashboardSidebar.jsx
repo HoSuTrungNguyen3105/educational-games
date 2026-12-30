@@ -4,7 +4,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, House, Search } from 'lucide-re
 import { navigate } from '../../lib/router.js'
 import { prefetchAdminPage } from './adminPages.js'
 import { getRoleLabel } from '../../config/roles.js'
-import { canSeeMenuItem } from '../../lib/adminAccess.js'
+import { canSeeMenuItem, resolveAdminMenuId } from '../../lib/adminAccess.js'
 import { foldText } from '../../lib/searchText.js'
 
 /* ---------- helpers ---------- */
@@ -39,6 +39,7 @@ const MenuItem = ({ item: { id, label, icon: Icon, route, badge, badgeLabel }, a
     onMouseEnter={() => prefetchAdminPage(id)}
     onFocus={() => prefetchAdminPage(id)}
     className={cx('edu-menu-item', active && 'is-active')}
+    aria-current={active ? 'page' : undefined}
     title={label}
     aria-label={Number(badge) > 0 && badgeLabel ? `${label} — ${badge} ${badgeLabel}` : undefined}
   >
@@ -67,7 +68,7 @@ const MenuSection = ({ section, activeId, collapsed, onToggle }) => (
 
 /** Ô vuông dùng cho panel "+" (mục menu, Về trang chủ, Đăng xuất). */
 const Tile = ({ icon: Icon, label, active, onClick, onTouchStart, style, badge, badgeLabel }) => (
-  <Button onClick={onClick} onTouchStart={onTouchStart} style={style} className={cx('edu-more-tile', active && 'is-active')}
+  <Button onClick={onClick} onTouchStart={onTouchStart} style={style} className={cx('edu-more-tile', active && 'is-active')} aria-current={active ? 'page' : undefined}
     aria-label={Number(badge) > 0 && badgeLabel ? `${label} — ${badge} ${badgeLabel}` : undefined}>
     <Badge value={badge} label={badgeLabel} className="edu-tile-badge" />
     <Icon />
@@ -79,7 +80,7 @@ const TileGrid = ({ children }) => <div className="dashboard-sidebar__grid">{chi
 
 /** Nút trên thanh điều hướng dưới (mobile). */
 const MobileTab = ({ item: { label, icon: Icon, route, badge, badgeLabel }, active }) => (
-  <Button onClick={() => navigate(route)} className={cx('edu-mobile-nav-btn', active && 'is-active')}
+  <Button onClick={() => navigate(route)} className={cx('edu-mobile-nav-btn', active && 'is-active')} aria-current={active ? 'page' : undefined}
     aria-label={Number(badge) > 0 && badgeLabel ? `${label} — ${badge} ${badgeLabel}` : undefined}>
     <span className="dashboard-sidebar__text--3 admin-relative">
       <Icon />
@@ -251,7 +252,17 @@ export default function DashboardSidebar({
       }))
       .filter((s) => s.items.length)
   }, [sections, menuKey])
-  const activeId = sections.some((s) => s.items.some((i) => i.id === screen)) ? screen : null
+  // Trang con/detail (vd chi tiết bài tập) active theo mục cha; phụ huynh
+  // section con dạng "assignments/..." cũng khớp mục đầu. Khớp dài nhất
+  // trước để không active nhầm sibling có tiền tố giống nhau.
+  const activeId = (() => {
+    const ids = sections.flatMap((s) => s.items.map((i) => i.id))
+    const resolved = resolveAdminMenuId(screen)
+    if (ids.includes(resolved)) return resolved
+    const prefix = ids.filter((id) => String(screen || '').startsWith(`${id}-`) || String(screen || '').startsWith(`${id}/`))
+      .sort((a, b) => b.length - a.length)[0]
+    return prefix || null
+  })()
 
   const toggle = (id) => setCollapsed((prev) => {
     const next = new Set(prev)
@@ -280,9 +291,9 @@ export default function DashboardSidebar({
 
   // [mục 1, mục 2, "+", Trang chủ, Hồ sơ]
   const mobileTabs = [
-    ...mobileMain.slice(0, 2).map((t) => <MobileTab key={t.id} item={t} active={screen === t.id} />),
+    ...mobileMain.slice(0, 2).map((t) => <MobileTab key={t.id} item={t} active={activeId === t.id} />),
     plusButton,
-    ...mobileMain.slice(2).map((t) => <MobileTab key={t.id} item={t} active={screen === t.id} />),
+    ...mobileMain.slice(2).map((t) => <MobileTab key={t.id} item={t} active={activeId === t.id} />),
     profile && user && <MobileTab key={profile.id} item={profile} active={screen === profile.id} />,
   ]
 
