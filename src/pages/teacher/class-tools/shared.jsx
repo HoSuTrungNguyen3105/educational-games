@@ -1,6 +1,7 @@
 import { Star } from "lucide-react";
 import { Select } from "../../../components/ui";
-import { AVATAR_COLORS, GENDER_BADGE, GENDER_LABEL, ROLE_BY_ID, initialsOf } from "./shared.js";
+import GenderAvatar from "../../../components/GenderAvatar.jsx";
+import { GENDER_BADGE, GENDER_LABEL, ROLE_BY_ID } from "./shared.js";
 
 /**
  * shared.jsx — component nhỏ DÙNG CHUNG cho mọi tab của bộ Công cụ lớp
@@ -17,20 +18,8 @@ export function GenderBadge({ gender }) {
   );
 }
 
-export function InitialAvatar({ name, size = 32 }) {
-  let hash = 0;
-  const text = String(name ?? "");
-  for (let i = 0; i < text.length; i += 1) hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
-  const color = AVATAR_COLORS[hash % AVATAR_COLORS.length];
-  return (
-    <span
-      className="class-tools-shared__text--2 admin-pill"
-      style={{ width: size, height: size, background: color.bg, color: color.text, fontSize: Math.round(size * 0.38) }}
-      aria-hidden="true"
-    >
-      {initialsOf(name)}
-    </span>
-  );
+export function InitialAvatar({ name, gender, size = 32 }) {
+  return <GenderAvatar gender={gender} name={name} size={size} />;
 }
 
 /** Tên kèm sao vàng nếu là học sinh "đặc biệt". */

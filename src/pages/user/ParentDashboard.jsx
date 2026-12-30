@@ -36,7 +36,7 @@ import { hubService } from "../../services/api.js";
 // của TeacherLayout). Các mục được tách riêng trong ./parent/ — file này chỉ
 // còn phần khung, chọn con và điều hướng mục.
 export default function ParentDashboard({ user, section, onLogout, showToast }) {
-  const active = SECTIONS.some((s) => s.id === section) ? section : "overview";
+  const active = SECTIONS.some((s) => s.id === String(section || "").split("/")[0]) ? String(section).split("/")[0] : "overview";
   const go = useCallback((id) => navigate(id === "overview" ? "/parent" : `/parent/${id}`), []);
   const { bannerNotifs, unreadCount, openBannerNotif, markAllBanner } = useParentNotifications(section);
   const { children, child, childrenLoading, childrenError, loadChildren, pickChild } = useParentChildren(active);

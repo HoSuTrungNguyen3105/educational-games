@@ -181,7 +181,7 @@ export default function GroupsTab({ roster, showToast }) {
                     <ul className="class-tools-groups-tab__list admin-flex-row">
                       {members.map((s) => (
                         <li key={s.id} className="class-tools-groups-tab__list-item admin-flex-row">
-                          <InitialAvatar name={s.name} size={28} />
+                          <InitialAvatar name={s.name} gender={s.gender} size={28} />
                           <StudentName student={s} className="class-tools-groups-tab__student-name admin-flex-grow" />
                           <RoleBadge roleId={roles[s.id]} />
                         </li>
@@ -253,7 +253,7 @@ export default function GroupsTab({ roster, showToast }) {
                       <td className="class-tools-groups-tab__cell--2 admin-muted-text">{idx + 1}</td>
                       <td className="class-tools-groups-tab__cell">
                         <span className="class-tools-groups-tab__text--13 admin-flex-row admin-min-width-zero">
-                          <InitialAvatar name={s.name} size={26} />
+                          <InitialAvatar name={s.name} gender={s.gender} size={26} />
                           <StudentName student={s} className="class-tools-groups-tab__student-name--2" />
                         </span>
                       </td>

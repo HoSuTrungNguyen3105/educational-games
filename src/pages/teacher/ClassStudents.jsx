@@ -2,8 +2,9 @@ import { useState, useEffect, useRef } from 'react';
 import { Button, Input, Select, BulkDeleteBar, Checkbox, ConfirmModal, EmptyState, IconBack, IconMail, IconUsers, Loader, Modal } from "../../components/ui";
 import { classService, userService } from '../../services/api.js';
 import { navigate } from '../../lib/router.js';
-import { ArrowRightLeft, CircleUserRound, Download, Hash, School, Search, UserMinus } from 'lucide-react';
+import { ArrowRightLeft, Download, Hash, School, Search, UserMinus } from 'lucide-react';
 import RangePagination from '../../components/RangePagination.jsx';
+import GenderAvatar from '../../components/GenderAvatar.jsx';
 import { useConfirm } from '../../hooks/useConfirm.js';
 import { useRangePager } from '../../hooks/useRangePager.js';
 import { useBulkSelection } from '../../lib/hooks.js';
@@ -302,19 +303,9 @@ export default function ClassStudents({ classId }) {
             <div key={s.id || s.uid || i} className="class-students__layout--3 admin-flex-row note-card">
               <Checkbox checked={sel.isSelected(s.id)} onChange={() => sel.toggle(s.id)}
                 label="Chọn" />
-              {/* Avatar */}
+              {/* Avatar theo giới tính */}
               <div className="class-students__block--4">
-                {s.photoURL ? (
-                  <img
-                    src={s.photoURL}
-                    alt={s.displayName || s.name || 'Học sinh'}
-                    className="class-students__image admin-outline-button admin-pill"
-                  />
-                ) : (
-                  <div className="class-students__layout--4 admin-flex-row admin-bg-surface admin-accent-surface admin-pill">
-                    <CircleUserRound className="class-students__circle-user-round" />
-                  </div>
-                )}
+                <GenderAvatar gender={s.gender} name={s.displayName || s.name} size={44} />
               </div>
               {/* Info */}
               <div className="class-students__block--5 admin-flex-grow admin-min-width-zero">
