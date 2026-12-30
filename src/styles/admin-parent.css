@@ -3924,6 +3924,7 @@
 .class-access__muted{margin:0;color:#64748b;font-size:.875rem;line-height:1.45}
 .class-access__error{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;margin:0;border:1px solid #fecaca;border-radius:.75rem;background:#fef2f2;color:#991b1b;padding:.75rem 1rem;font-size:.875rem}
 .class-access__block{display:flex;flex-direction:column;gap:.75rem;min-width:0}
+.class-access__reopen{display:flex;flex-direction:column;gap:.85rem;min-width:min(26rem,85vw)}
 .class-access__qr-card{display:flex;flex-wrap:wrap;gap:1.25rem;align-items:center;border:2px dashed #f59e0b;border-radius:1rem;background:#fffbeb;padding:1rem}
 .class-access__qr-info{display:flex;flex-direction:column;gap:.5rem;min-width:min(100%,16rem);flex:1}
 .class-access__qr-title{margin:0;font-size:1.05rem;font-weight:800;color:rgb(30 41 59)}

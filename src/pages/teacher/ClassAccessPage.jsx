@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Button, Checkbox, ConfirmModal, EmptyState, Input, Loader, ManagementHeader, Select } from "../../components/ui";
+import { Button, Checkbox, ConfirmModal, EmptyState, Input, Loader, ManagementHeader, Modal, Select } from "../../components/ui";
 import { classService } from "../../services/api.js";
 import { classAccessApi, joinCodeUrl } from "../../services/classAccessApi.js";
 import { readImportFile, downloadImportTemplate } from "../../lib/classAccessImport.js";
@@ -60,7 +60,7 @@ function CreatedCodeCard({ created, onCopy }) {
         <p className="class-access__qr-code">{created.code}</p>
         <p className="class-access__muted">
           Hết hạn: <b>{formatExpiry(created.expiresAt)}</b> · Tối đa {created.maxUses} lượt dùng.
-          Còn {Math.max(0, created.maxUses - (created.usedCount || 0))} lượt dùng. Vào lại trang này vẫn xem lại được QR/link.
+          Còn {Math.max(0, created.maxUses - (created.usedCount || 0))} lượt dùng. Mở lại QR cần nhập mật khẩu.{created.replaced ? " Đây là mã mới cấp thay mã cũ, mã cũ đã thu hồi." : ""}
         </p>
         <div className="class-access__row">
           <Button variant="ghost" onClick={() => onCopy(created.code, "Đã sao chép mã")}>
@@ -158,11 +158,10 @@ function CodeList({ codes, loading, error, onReload, onRevoke, onReveal, revokin
                 <td>{formatExpiry(c.createdAt)}</td>
                 <td>
                   <div className="class-access__row">
-                    {c.status === "active" && c.canReveal && (
-                      <Button variant="ghost" size="sm" onClick={() => onReveal(c.id)}>Hiện QR</Button>
-                    )}
-                    {c.status === "active" && !c.canReveal && (
-                      <span className="class-access__muted">Mã cũ, không hiện lại QR được</span>
+                    {c.status === "active" && (
+                      <Button variant="ghost" size="sm" onClick={() => onReveal(c)}>
+                        {c.canReveal ? "Hiện QR" : "Mở lại QR"}
+                      </Button>
                     )}
                     {c.status === "active" && (
                       <Button variant="danger" size="sm" disabled={revoking} onClick={() => onRevoke([c.id])}>
@@ -201,6 +200,10 @@ export default function ClassAccessPage({ user, showToast } = {}) {
   const [codesLoading, setCodesLoading] = useState(false);
   const [codesError, setCodesError] = useState("");
   const [revoking, setRevoking] = useState(false);
+  const [reopenTarget, setReopenTarget] = useState(null);
+  const [reopenPassword, setReopenPassword] = useState("");
+  const [reopenError, setReopenError] = useState("");
+  const [reopening, setReopening] = useState(false);
 
   // Nhập Excel
   const fileRef = useRef(null);
@@ -265,11 +268,7 @@ export default function ClassAccessPage({ user, showToast } = {}) {
       );
       const arr = Array.isArray(list) ? list : [];
       setCodes(arr);
-      // Vào lại trang vẫn thấy QR của mã còn hạn mới nhất (GET /codes rồi
-      // GET /codes/:id/reveal cho người quản lý lớp); không có thì xoá thẻ cũ.
-      const latest = arr.find((c) => c.status === "active" && c.canReveal);
-      if (latest) setCreated(await classAccessApi.revealCode(latest.id));
-      else setCreated(null);
+      // Không tự hiện QR khi vào lại trang: mở lại phải nhập mật khẩu (modal).
     } catch (e) {
       setCodesError(e.message || "Không tải được danh sách mã");
     } finally {
@@ -296,9 +295,17 @@ export default function ClassAccessPage({ user, showToast } = {}) {
     }
   }
 
-  async function reveal(id) {
-    try { setCreated(await classAccessApi.revealCode(id)); }
-    catch (e) { showToast?.(e.message || "Không hiện lại được QR", "error"); }
+  function reveal(code) { setReopenTarget(code); setReopenPassword(""); setReopenError(""); }
+  async function submitReopen() {
+    if (!reopenTarget || !reopenPassword) { setReopenError("Nhập mật khẩu của bạn để hiện mã QR"); return; }
+    setReopening(true); setReopenError("");
+    try {
+      const result = await classAccessApi.reopenCode(reopenTarget.id, reopenPassword);
+      setCreated(result); setReopenTarget(null); setReopenPassword("");
+      showToast?.(result.replaced ? "Đã cấp mã mới thay mã cũ, mã cũ đã thu hồi" : "Đã hiện mã QR", "success");
+      await loadCodes();
+    } catch (e) { setReopenError(e.message || "Mật khẩu không đúng, chưa hiện mã QR"); }
+    finally { setReopening(false); }
   }
 
   function revoke(ids) {
@@ -411,6 +418,30 @@ export default function ClassAccessPage({ user, showToast } = {}) {
   return (
     <div className="class-access">
       <ConfirmModal {...confirmProps} />
+      {reopenTarget && (
+        <Modal onClose={() => !reopening && setReopenTarget(null)}>
+          <div className="class-access__reopen">
+            <h2 className="class-access__section-title">Nhập mật khẩu để hiện mã QR</h2>
+            <p className="class-access__muted">
+              Nhập lại mật khẩu tài khoản của bạn, đúng mới hiện mã QR.
+              {!reopenTarget.canReveal && " Mã cũ chỉ lưu bản băm nên không khôi phục được: hệ thống sẽ cấp mã mới cùng hạn và lượt còn lại, đồng thời thu hồi mã cũ."}
+            </p>
+            <label className="class-access__label">
+              Mật khẩu
+              <Input type="password" value={reopenPassword} autoFocus
+                onChange={(v) => setReopenPassword(String(v))}
+                onKeyDown={(e) => { if (e.key === "Enter") submitReopen(); }} />
+            </label>
+            {reopenError && <p className="class-access__error">{reopenError}</p>}
+            <div className="class-access__row">
+              <Button variant="primary" disabled={reopening || !reopenPassword} onClick={submitReopen}>
+                {reopening ? "Đang kiểm tra..." : reopenTarget.canReveal ? "Hiện mã QR" : "Cấp mã mới và hiện QR"}
+              </Button>
+              <Button variant="ghost" disabled={reopening} onClick={() => setReopenTarget(null)}>Huỷ</Button>
+            </div>
+          </div>
+        </Modal>
+      )}
       <ManagementHeader
         title="Mã QR & nhập Excel"
         subtitle={isAdmin

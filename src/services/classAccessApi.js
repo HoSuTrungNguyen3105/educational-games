@@ -17,6 +17,9 @@ export const classAccessApi = {
   async revealCode(id) {
     return apiFetch(`/class-access/codes/${encodeURIComponent(id)}/reveal`, { _noCache: true });
   },
+  async reopenCode(id, password) {
+    return apiFetch(`/class-access/codes/${encodeURIComponent(id)}/reopen`, { method: "POST", body: { password } });
+  },
   async revokeCodes(ids) {
     return apiFetch("/class-access/codes/bulk-revoke", { method: "POST", body: { ids } });
   },
