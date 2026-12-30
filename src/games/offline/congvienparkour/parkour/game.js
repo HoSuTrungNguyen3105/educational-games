@@ -1,10 +1,10 @@
 const $=id=>document.getElementById(id),T=THREE;
 const RED=0xe23b3b,BLUE=0x2f6fe0,YEL=0xf5c21b,GRN=0x3a9d4f,PUR=0x7a4fc0,WHT=0xffffff,BRN=0x7a4a2a,PINK=0xf08ab0,COOKIE=0xd9a35b,ICE=0xbdeeff,DARK=0x333333;
 const ren=new T.WebGLRenderer({antialias:false,powerPreference:"high-performance"});document.body.prepend(ren.domElement);
-const cam=new T.PerspectiveCamera(78,1,.05,180);cam.rotation.order='YXZ';
+const cam=new T.PerspectiveCamera(78,1,.05,280);cam.rotation.order='YXZ';
 function size(){ren.setPixelRatio(Math.min(devicePixelRatio,1.25));ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',size);size();
-const scene=new T.Scene();scene.background=new T.Color(0xcfe9ff);scene.fog=new T.Fog(0xcfe9ff,55,170);
+const scene=new T.Scene();scene.background=new T.Color(0xcfe9ff);scene.fog=new T.Fog(0xcfe9ff,70,230);
 scene.add(new T.HemisphereLight(WHT,0x666666,1));
 const ink=new T.LineBasicMaterial({color:0x111111});
 function mesh(geo,c,x,y,z,par=scene){const m=new T.Mesh(geo,new T.MeshLambertMaterial({color:c}));m.position.set(x,y,z);m.add(new T.LineSegments(new T.EdgesGeometry(geo,30),ink));par.add(m);return m}
@@ -213,6 +213,158 @@ for(let i=0;i<64;i++){const a=i*5.625*RAD,d=42+i*13%15,x=Math.sin(a)*d,z=Math.co
  if(i%3===0)wires.push(x,h,z,0,15,0)}
 {const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(wires,3));scene.add(new T.LineSegments(g,ink))}
 
+/* ---------- KHU CẦU TRƯỢT CẦU VỒNG (phía nam, rộng hơn + nghỉ + khám phá) ---------- */
+// Lấy cảm hứng khu vui chơi cầu trượt nhiều màu: ống, xoắn, đôi, leo lưới, đu, thăng bằng, khu nghỉ.
+const coins=[],benchPts=[];
+const quests=[['tube','Trượt ống cầu vồng'],['spiral','Trượt xoắn ốc'],['double','Trượt cầu trượt đôi'],
+ ['climb','Leo lưới lên đỉnh'],['swing','Đứng trên xích đu'],['balance','Qua cầu thăng bằng'],
+ ['merry','Quay vòng quay ngựa gỗ'],['rest','Nghỉ ở ghế dưới bóng cây'],['coins','Thu thập 20 xu vàng'],
+ ['race','Đua từ cầu vào quảng trường cầu trượt']].map(([id,n])=>({id,n,done:false}));
+let coinN=0,bonus=0,racing=false,raceT=0,raceCool=0,restT=0,restCool=0;
+function quest(id){const q=quests.find(o=>o.id===id);if(!q||q.done)return;q.done=true;
+ const done=quests.filter(o=>o.done).length;
+ say(done===quests.length?`HOÀN THÀNH ${done}/${quests.length} thử thách công viên!`:`Thử thách xong: ${q.n} (${done}/${quests.length}) +100 điểm`,3.5)}
+const score=()=>coinN*10+quests.filter(q=>q.done).length*100+bonus;
+function coin(x,y,z){const g=new T.Group();g.position.set(x,y+1,z);scene.add(g);
+ const m=cyl(.34,.09,YEL,0,0,0,g,16);m.rotation.x=Math.PI/2;const m2=cyl(.2,.11,0xffe27a,0,0,0,g,12);m2.rotation.x=Math.PI/2;
+ coins.push({g,y:y+1,got:false})}
+function slidePlat(x1,y1,z1,x2,y2,z2,w,c,tag){const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz),th=Math.atan2(dx,dz),k=(y2-y1)/len;
+ const q=plat((x1+x2)/2,(y1+y2)/2,(z1+z2)/2,w,len,c,{th,k,slide:1,tag});
+ for(const s of[-1,1]){const rx=Math.cos(th)*s*(w/2+.08),rz=-Math.sin(th)*s*(w/2+.08);
+  const rail=box(.16,.5,len,c==YEL?RED:WHT,(x1+x2)/2+rx,(y1+y2)/2+.25,(z1+z2)/2+rz);
+  rail.rotation.order='YXZ';rail.rotation.set(-Math.atan(k),th,0)}
+ return q}
+function stairs(x,z,th,top,n=4,w=3){for(let i=0;i<n;i++){const d=i*1.1+0.6;
+ plat(x+Math.sin(th)*d,top*(i+1)/(n+1),z+Math.cos(th)*d,w,1.2,i%2?YEL:BLUE,{th})}}
+function palm(x,y,z,h=5){cyl(.22,h,BRN,x,y+h/2,z);
+ for(let j=0;j<6;j++){const l=box(3,.14,.8,GRN,x+Math.cos(j*1.05)*1.4,y+h,z+Math.sin(j*1.05)*1.4);l.rotation.set(0,-j*1.05,-.35)}
+ ball(.35,COOKIE,x+.4,y+h-.4,z+.2)}
+function bench(x,y,z,th){const g=new T.Group();g.position.set(x,y,z);g.rotation.y=th;scene.add(g);
+ plat(x,y+.55,z,2.2,.8,BRN,{th});
+ box(2.2,.14,.8,BRN,0,.55,0,g);box(2.2,.7,.12,BRN,0,1.05,-.42,g);
+ for(const s of[-.9,.9])box(.14,.55,.7,DARK,s,.27,0,g);benchPts.push({x,y,z})}
+function roof(x,y,z,r,c){for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])cyl(.12,3,DARK,x+a*r*.8,y+1.5,z+b*r*.8);
+ mesh(new T.ConeGeometry(r*1.5,1.6,4),c,x,y+3.8,z).rotation.y=Math.PI/4}
+function parkStar(x,y,z,name){const g=new T.Group();g.position.set(x,y+1.3,z);scene.add(g);
+ mesh(new T.OctahedronGeometry(.55),YEL,0,0,0,g).material.emissive.setHex(0x665000);
+ mesh(new T.TorusGeometry(.8,.07,6,16),WHT,0,0,0,g);stars.push({g,I:{name,x,z,y},got:false})}
+function parkCp(x,y,z,name){const I={name,x,z};cps.push({I,x,y,z,yaw:Math.PI,flag:flag(x+1.6,y,z)});safes.push({x,z,r:9})}
+
+// Cầu chính từ Đảo Quỷ Màu (0,34) vào khu cầu trượt + điểm đua
+plat(0,.6,40.5,3,2.4,WHT,{tag:'race-start'});plat(0,.9,43,3,2.4,YEL);plat(0,.6,45.5,3,2.4,WHT);
+for(const z of[40.5,43,45.5])coin(0,1.2,z);
+zip([0,3.2,36.5],[0,6.4,53.5]); // đu dây tắt vào tháp cầu trượt đôi
+
+// Cầu trượt đôi vàng + tháp mái đỏ (lối vào)
+plat(0,4,55,5.4,3.4,YEL);stairs(0,49.8,0,4,4,3.4);roof(0,4,55,2.6,RED);
+slidePlat(-1.15,4,56.6,-1.15,.4,63.6,1.9,YEL,'double');
+slidePlat(1.15,4,56.6,1.15,.4,63.6,1.9,YEL,'double');
+box(.25,.7,7.4,RED,0,2.4,60.1).rotation.x=.47;
+palm(-4.5,0,53);palm(4.5,0,53);
+plat(0,.28,66,4.4,3,PINK,{tag:'race-end'});
+
+// Tháp ống cầu vồng phía tây
+plat(-10,6,60,4.4,4.4,PUR);stairs(-10,67,Math.PI,6,6,3);roof(-10,6,60,2.4,YEL);
+slidePlat(-8.4,6,61.5,-1.8,.5,69.5,1.8,RED,'tube');
+for(let i=0;i<7;i++){const t=i/6,x=-8.4+6.6*t,z=61.5+8*t,y=6-5.5*t;
+ const ring=mesh(new T.TorusGeometry(1.45,.2,6,16),[RED,BLUE,YEL,GRN][i%4],x,y+.95,z);
+ ring.rotation.y=Math.atan2(6.6,8)}
+parkStar(-10,6,58.6,'Đỉnh ống cầu vồng');
+
+// Tháp xoắn ốc phía đông + cột leo
+plat(10,7,60,0,0,BLUE,{r:2.3});cyl(.45,14,BRN,10,0,60);roof(10,7,60,2,RED);
+striped(13,0,7,60,.25);poles.push({x:13,z:60,top:6.6});plat(11.6,6.8,60,3,.9,WHT);
+for(let i=0;i<13;i++){const a1=i*.55,a2=(i+1)*.55;
+ slidePlat(10+Math.sin(a1)*3.2,6.8-i*.48,60+Math.cos(a1)*3.2,
+  10+Math.sin(a2)*3.2,6.8-(i+1)*.48,60+Math.cos(a2)*3.2,1.8,[RED,YEL,BLUE,GRN][i%4],'spiral')}
+parkStar(10,7,58.4,'Đỉnh xoắn ốc');
+zip([10,9.4,57.5],[2,3.4,37]); // đu dây về Đảo Quỷ Màu
+
+// Leo lưới tây bắc + cầu trượt nhỏ
+plat(-13,5,56,3.4,3.4,GRN,{tag:'climb'});roof(-13,5,56,1.8,BLUE);
+{const F=lane({x:-13,z:49,r:0,y:0},{x:-13,z:56,r:0,y:5});
+ nets.push({F,s:4.4,y:0,top:5});
+ for(let i=-1.6;i<=1.6;i+=.53)box(.06,5,.06,BRN,-13+i,2.5,53.4);
+ for(let h=.5;h<5;h+=.55)box(3.4,.06,.06,BRN,-13,h,53.4)}
+slidePlat(-14.4,5,57,-17,.5,62,1.6,BLUE,'double');
+
+// Xà đơn + cầu thăng bằng đông bắc
+plat(13,1,55,.45,8,BRN);plat(13,1.2,59.8,2,2,COOKIE,{tag:'balance'});
+for(const z of[51.4,58.6]){for(const s of[-1.4,1.4])cyl(.1,3.2,DARK,13+s,1.6,z)}
+box(3,.14,.14,DARK,13,3.2,51.4);box(3,.14,.14,DARK,13,3.2,58.6);
+for(let z=52.4;z<58.4;z+=.9)box(2.8,.08,.08,WHT,13,3.2,z);
+for(let z=52.5;z<58;z+=1.4)coin(13,1.6,z);
+
+// Xích đu tây nam
+for(const s of[-4.4,4.4]){cyl(.14,3.8,DARK,-11+s,1.9,73);cyl(.14,3.8,DARK,-11+s,1.9,71.8)}
+box(9.4,.18,.18,RED,-11,3.8,72.4);
+[-14,-11,-8].forEach((x,i)=>{const q=plat(x,.95,72.4,1.7,.65,[RED,YEL,BLUE][i],
+ {swing:.85,ph:i*1.4,F:{rx:0,rz:1},tag:'swing'});
+ for(const s of[-.7,.7])cyl(.035,2.7,DARK,s,1.5,0,q.m,5)});
+
+// Bạt nhún + vòng quay đông nam
+for(const[x,z]of[[-5,75],[-1,77.5]]){plat(x,.7,z,0,0,PINK,{r:1.7,tramp:1});cyl(1.1,.8,BRN,x,.1,z)}
+{const q=plat(7,.55,74.5,0,0,PUR,{r:2.7,spin:.9,tag:'merry'});
+ cyl(.25,1.6,DARK,0,.8,0,q.m);
+ for(let a=0;a<4;a++){const hx=Math.sin(a*1.57)*2,hz=Math.cos(a*1.57)*2;
+  cyl(.06,1.1,WHT,hx,.75,hz,q.m,6);ball(.32,[RED,YEL,BLUE,GRN][a],hx,1.45,hz,q.m)}}
+plat(12,.8,70,.45,6,BRN,{th:.6});plat(14.2,1.2,74.5,.45,6,BRN,{th:-.45});
+plat(11,1.5,78.5,0,0,COOKIE,{r:1.4,tag:'balance'});
+for(const[x,y,z]of[[11,1.6,68.5],[12.6,2,72.5],[13,2.4,76.5],[11,2.2,78.5]])coin(x,y,z);
+
+// Khu nghỉ: đài phun nước, ghế, bóng cây, dù
+plat(0,.5,72,0,0,WHT,{r:2.5});plat(0,.62,72,0,0,ICE,{r:2});
+cyl(.22,2.2,WHT,0,1.6,72);ball(.5,BLUE,0,2.9,72);
+for(let a=0;a<6;a++){const jet=cyl(.05,1.6,ICE,Math.sin(a*1.05)*.8,2.2,72+Math.cos(a*1.05)*.8,scene,5);
+ jet.rotation.set(Math.cos(a*1.05)*.6,0,-Math.sin(a*1.05)*.6)}
+bench(-4.2,0,72,Math.PI/2);bench(4.2,0,72,-Math.PI/2);bench(0,0,76.2,Math.PI);bench(-7,0,67,.7);bench(7,0,67,-.7);
+palm(-6.5,0,69.5,5.5);palm(6.5,0,69.5,5.5);palm(-6,0,76.5,5);palm(3.8,0,79,5);
+{const um=mesh(new T.ConeGeometry(2.6,1,10),PINK,-3.5,3.4,78.5);cyl(.09,3.4,DARK,-3.5,1.7,78.5);
+ bench(-3.5,0,78.5,0)}
+
+// Đảo picnic tây + đảo hồ đông (mở rộng hai bên)
+for(let i=0;i<4;i++){const t=i/3;plat(-16.5-6*t,.8+Math.sin(t*Math.PI)*1.2,71+6*t,0,0,[YEL,PINK,BLUE,GRN][i],{r:1.5,tramp:i%2?1:0});
+ coin(-16.5-6*t,1.8+Math.sin(t*Math.PI)*1.2,71+6*t)}
+for(let i=0;i<4;i++){const t=i/3;plat(16.5+6*t,.9+t*.4,71+6*t,.5,3.4,BRN,{th:Math.atan2(6,6)});
+ coin(16.5+6*t,1.7+t*.4,71+6*t)}
+bench(-27,0,79,0);bench(-29.5,0,82,1.2);palm(-24.5,0,82.5,5.5);palm(-30,0,77.5,5);
+box(3,.16,1.4,COOKIE,-27,.85,81.5);for(const s of[-1.2,1.2])box(.16,.85,1.2,BRN,-27+s,.42,81.5);
+plat(-27,.7,75.5,0,0,PINK,{r:1.6,tramp:1});parkStar(-27,0,83,'Đảo picnic');
+plat(27,.14,80,0,0,ICE,{r:4.6,ice:1});palm(31.5,0,76.5,5);bench(23,0,84.5,-.8);
+for(const[x,z]of[[25,78],[29,82],[27,80]])coin(x,.6,z);
+
+// Xu rải trên các tuyến khám phá
+for(const[x,y,z]of[[-4,1,58],[4,1,58],[-14,1,66],[14,1,66],[-8,1,79],[8,1,79],[0,1,80],
+ [-11,1.6,69],[11,1.6,69],[-3,1.2,66],[3,1.2,66],[-16,1,57],[16,1,57]])coin(x,y,z);
+
+// Nền cát + cỏ đặt SAU các bục để bục phía trên luôn đáp được
+plat(0,.08,64,0,0,0xf2d492,{r:11.5});
+plat(0,0,64,0,0,GRN,{r:18});
+plat(-27,0,80,0,0,GRN,{r:7.5});
+plat(27,0,80,0,0,GRN,{r:7.5});
+for(const[x,z]of[[-16,58],[16,58],[-15,78],[15,63]])palm(x,0,z,5.2);
+parkCp(3.4,0,64,'Khu Cầu Trượt Cầu Vồng');
+parkCp(-27,0,80,'Đảo picnic');parkCp(27,0,84,'Đảo hồ băng');
+
+function parkUpdate(dt){
+ raceCool-=dt;restCool-=dt;
+ for(const c of coins){if(c.got)continue;c.g.rotation.y+=3*dt;c.g.position.y=c.y+Math.sin(t*3+c.g.position.x)*.1;
+  if(c.g.position.distanceTo(v3.set(p.x,p.y+1,p.z))<1.25){c.got=true;c.g.visible=false;coinN++;
+   if(coinN>=20)quest('coins');else if(coinN%5===0)say(`Xu vàng ${coinN} · Điểm ${score()}`)}}
+ const tag=p.on&&p.on.tag;
+ if(tag&&tag!=='race-start'&&tag!=='race-end')quest(tag);
+ if(tag==='race-start'&&!racing&&raceCool<=0){racing=true;raceT=0;say('ĐUA! Chạy qua cầu tới quảng trường cầu trượt!',2.5)}
+ if(racing){raceT+=dt;
+  if(tag==='race-end'){racing=false;raceCool=8;const b=Math.max(0,Math.round(300-raceT*12));bonus+=b;
+   quest('race');say(`Đua xong ${raceT.toFixed(1)} giây! Thưởng ${b} điểm`,3.5)}
+  else if(raceT>60){racing=false;raceCool=5;say('Hết giờ đua, quay lại vạch xuất phát nhé')}}
+ const nearBench=benchPts.some(b=>Math.hypot(p.x-b.x,p.z-b.z)<2.1&&Math.abs(p.y-b.y)<1.2);
+ if(nearBench&&p.on){restT+=dt;
+  if(restT>2&&restCool<=0){restT=0;restCool=20;quest('rest');
+   if(!fx.shield){fx.shield=1;say('Nghỉ ngơi dưới bóng cây: hồi khiên kẹo dẻo!')}else say('Nghỉ một chút cho khỏe nhé!')}}
+ else restT=0;
+}
+
 /* ---------- TRANG TRÍ ---------- */
 for(let i=0;i<46;i++){const a=i*2.4,d=47+i*7%19,x=Math.sin(a)*d,z=Math.cos(a)*d,h=i*5%13-2;cyl(.35,30,i%3?WHT:BRN,x,h-15,z);
  if(i%4==0)for(let j=0;j<5;j++){const l=box(2.8,.15,.7,GRN,x+Math.cos(j*1.26)*1.2,h,z+Math.sin(j*1.26)*1.2);l.rotation.set(0,-j*1.26,-.3)}
@@ -238,6 +390,7 @@ function item(k,x,y,z){const g=new T.Group(),c=KINDS[k].c;g.position.set(x,y+1,z
 types.forEach((k,i)=>item(k,-3+i*2,0,3));
 cps.filter(c=>c.f>1&&c.f<20).forEach(c=>item(types[c.f%4],c.x*.85,c.y,c.z*.85));
 [N,E,S,W].forEach((I,i)=>item(types[i],I.x+1.8,I.y,I.z));
+item('shield',0,0,69.5);item('speed',0,.6,40.5);item('jump',-27,0,80);item('float',27,0,80);
 function takeItems(dt){safeT-=dt;for(const k of['jump','speed','float'])fx[k]=Math.max(0,fx[k]-dt);
  for(const it of items){if(it.wait>0){it.wait-=dt;it.g.visible=it.wait<=0;continue}
   it.g.rotation.y+=2*dt;it.g.position.y=it.y+Math.sin(t*3)*.12;
@@ -253,7 +406,7 @@ function respawn(){const c=cps[cp];p={x:c.x,y:c.y+.05,z:c.z,vy:0,j:0,on:null,vx:
  for(const q of plats)if(q.shake){q.shake=0;q.m.visible=true}
  yaw=c.yaw??(c.I===hub?0:Math.atan2(c.x,c.z))}
 const die=()=>{falls++;respawn()};
-function reset(){cp=0;time=falls=0;for(const k in fx)fx[k]=0;for(const it of items){it.wait=0;it.g.visible=true}pitch=-.1;for(const s of stars){s.got=false;s.g.visible=true}for(const q of tower){q.locked=true;q.m.visible=false}
+function reset(){cp=0;time=falls=0;coinN=bonus=raceT=restT=0;racing=false;quests.forEach(q=>q.done=false);coins.forEach(c=>{c.got=false;c.g.visible=true});for(const k in fx)fx[k]=0;for(const it of items){it.wait=0;it.g.visible=true}pitch=-.1;for(const s of stars){s.got=false;s.g.visible=true}for(const q of tower){q.locked=true;q.m.visible=false}
  cps.forEach(c=>c.flag.material.color.setHex(RED));respawn();say('Leo tháp giữa công viên!',4)}
 function menu(msg,done){run=false;if(msg)$('msg').textContent=msg;started=!done;$('play').textContent=done?'Chơi lại':'Chơi tiếp';$('again').hidden=!!done;$('menu').style.display='flex';document.exitPointerLock?.();for(const k in K)K[k]=0}
 function play(){if(!started){reset();started=true}run=true;$('menu').style.display='none';if(fine)lock()}
@@ -352,8 +505,8 @@ function update(dt){
  // cờ, sao, đích
  cps.forEach((c,i)=>{if(i!==cp&&!(c.f<cps[cp].f)&&Math.hypot(p.x-c.x,p.z-c.z)<3.5&&Math.abs(p.y-c.y)<1){cp=i;cps.forEach((o,j)=>o.flag.material.color.setHex(j===i?GRN:RED));say(`Đã lưu: ${c.I.name}`)}});
  for(const st of stars)if(!st.got&&st.g.position.distanceTo(v3.set(p.x,p.y+1,p.z))<1.3){st.got=true;st.g.visible=false;
-  if(got()===stars.length)say('Đã gom đủ 12 sao!',4);else say(`Sao ${got()}/${stars.length}`)}
- takeItems(dt);
+  if(got()===stars.length)say(`Đã gom đủ ${stars.length} sao!`,4);else say(`Sao ${got()}/${stars.length}`)}
+ takeItems(dt);parkUpdate(dt);
  const top=hard?20:10;goal.position.y=top*2.4+3;
  if(p.on&&p.on.floor>=top)menu(`Phá đảo tầng ${top}!! ${time.toFixed(1)} giây, ngã ${falls} lần, ${got()} sao`,true);
  if(cps[cp].f&&p.y<cps[cp].y-7)die();
@@ -362,15 +515,16 @@ function update(dt){
  let low=-99;for(const q of plats)if(q.m.visible&&inside(q,p.x,p.z,0)){const h=height(q,p.x,p.z);if(h<=p.y+.1&&h>low)low=h}
  shadow.visible=low>-99;shadow.position.set(p.x,low+.04,p.z);
  cam.position.set(p.x,p.y+1.6,p.z);cam.rotation.set(pitch,yaw,0);
- $('hud').textContent=note||(toastT>0?toast:`Tầng ${Math.max(0,Math.floor((p.y+.1)/2.4))}/${top} · Sao ${got()}/${stars.length} · ${time.toFixed(0)}s · ngã ${falls}`+(fx.jump?` · Nhảy cao ${Math.ceil(fx.jump)}s`:'')+(fx.speed?` · Nhanh ${Math.ceil(fx.speed)}s`:'')+(fx.float?` · Rơi chậm ${Math.ceil(fx.float)}s`:'')+(fx.shield?' · Có khiên':''));
+ $('hud').textContent=note||(toastT>0?toast:`Tầng ${Math.max(0,Math.floor((p.y+.1)/2.4))}/${top} · Sao ${got()}/${stars.length} · Xu ${coinN} · Thử thách ${quests.filter(q=>q.done).length}/${quests.length} · Điểm ${score()} · ${time.toFixed(0)}s`+(racing?` · ĐUA ${raceT.toFixed(1)}s`:'')+(fx.jump?` · Nhảy cao ${Math.ceil(fx.jump)}s`:'')+(fx.speed?` · Nhanh ${Math.ceil(fx.speed)}s`:'')+(fx.float?` · Rơi chậm ${Math.ceil(fx.float)}s`:'')+(fx.shield?' · Có khiên':''));
  if((frame=(frame+1)%6)===0)drawMap();
 }
 let frame=0;
 const map=$('map').getContext('2d');
-function drawMap(){const k=2.9,c=130,X=x=>c+x*k,Y=z=>c+z*k,dot=(x,z,r,col)=>{map.fillStyle=col;map.beginPath();map.arc(X(x),Y(z),r,0,7);map.fill()};
+function drawMap(){const k=1.72,c=130,X=x=>c+x*k,Y=z=>c+z*k,dot=(x,z,r,col)=>{map.fillStyle=col;map.beginPath();map.arc(X(x),Y(z),r,0,7);map.fill()};
  map.clearRect(0,0,260,260);
  for(const q of plats)if(q.m.visible&&!q.isle)dot(q.m.position.x,q.m.position.z,3,'#999');
  for(const I of isles)dot(I.x,I.z,I.r*k,'#cbd5e1');
+ dot(0,64,18*k,'#fde68a');dot(-27,80,7.5*k,'#bbf7d0');dot(27,80,7.5*k,'#bae6fd');
  for(const s of stars)if(!s.got)dot(s.I.x,s.I.z,8,'#e0a800');
  dot(0,0,10,'#e2487f');
  map.save();map.translate(X(p.x),Y(p.z));map.rotate(-yaw);map.fillStyle='#e23b3b';map.beginPath();map.moveTo(0,-14);map.lineTo(9,9);map.lineTo(-9,9);map.fill();map.restore()}
@@ -379,7 +533,7 @@ for(const q of tower)q.m.visible=false;
 reset();cam.position.set(0,26,52);cam.rotation.set(-.45,0,0);
 // GỘP VẬT ĐỨNG YÊN để giảm số lần vẽ
 function bake(){
- const dyn=new Set([demonBall,goal,jelly,shadow,cam,...bars.map(o=>o.m),...rollers.map(o=>o.m),...hammers.map(o=>o.g),...pistons.map(o=>o.m),...belts.map(o=>o.m),drum,...fans.map(o=>o.rot),...zips.map(o=>o.h),...stars.map(o=>o.g),...items.map(o=>o.g),...bags.map(o=>o.g),...cps.map(o=>o.flag),
+ const dyn=new Set([demonBall,goal,jelly,shadow,cam,...bars.map(o=>o.m),...rollers.map(o=>o.m),...hammers.map(o=>o.g),...pistons.map(o=>o.m),...belts.map(o=>o.m),drum,...fans.map(o=>o.rot),...zips.map(o=>o.h),...stars.map(o=>o.g),...items.map(o=>o.g),...coins.map(o=>o.g),...bags.map(o=>o.g),...cps.map(o=>o.flag),
   ...plats.filter(q=>q.swing||q.lift||q.spin||q.crumble||q.blink!==undefined||q.tile!==undefined).map(q=>q.m)]);
  const tris=new Map(),lines=[];scene.updateMatrixWorld(true);
  for(const root of[...scene.children]){let skip=root.isLight;root.traverse(o=>{if(dyn.has(o)||(o.isMesh&&o.material.transparent))skip=true});if(skip)continue;
