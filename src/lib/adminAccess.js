@@ -46,6 +46,7 @@ const ADMIN_ONLY_PAGES = new Set([
   "admin-parents",
   "admin-audit-logs",
   "admin-ai-manage",
+  "admin-zalo-oa",
   "admin-ai-history",
   "admin-novel-reader",
   "admin-branching-novel",

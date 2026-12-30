@@ -66,6 +66,7 @@ import novelsRouter from "./routes/novels.js";
 import branchingNovelsRouter from "./routes/branchingNovels.js";
 import parentsRouter from "./routes/parents.js";
 import parentTeacherHubRouter from "./routes/parentTeacherHub.js";
+import zaloRouter from "./routes/zalo.js";
 import portfolioRouter from "./routes/portfolio.js";
 import englishB1Router from "./routes/englishB1.js";
 import contactBookRouter from "./routes/contactBook.js";
@@ -233,6 +234,7 @@ app.use("/api/branching-novels", branchingNovelsRouter);
 // Phụ huynh: đăng ký tài khoản parent, liên kết con bằng mã, báo cáo học tập.
 app.use("/api/parents", parentsRouter);
 app.use("/api/hub", parentTeacherHubRouter);
+app.use("/api/zalo", zaloRouter);
 // Portfolio của bé + comment phụ huynh/giáo viên (mục 8) — quyền chốt ở service.
 app.use("/api/portfolio", portfolioRouter);
 // English B1: đồng bộ tiến độ local-first của chính tài khoản (cloud không lưu recording).

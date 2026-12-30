@@ -60,6 +60,7 @@ const AttendanceManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-attendance']);
 const AiStudentAnalysisPage = lazy(ADMIN_PAGE_IMPORTERS['admin-ai-analysis']);
 const AiChatHistoryPage = lazy(ADMIN_PAGE_IMPORTERS['admin-ai-history']);
 const AiManagementPage = lazy(ADMIN_PAGE_IMPORTERS['admin-ai-manage']);
+const ZaloOaAdminPage = lazy(ADMIN_PAGE_IMPORTERS['admin-zalo-oa']);
 const NovelReaderPage = lazy(ADMIN_PAGE_IMPORTERS['admin-novel-reader']);
 const BranchingNovelPage = lazy(ADMIN_PAGE_IMPORTERS['admin-branching-novel']);
 const VthConfigManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-vth-config']);
@@ -241,6 +242,7 @@ export default function TeacherApp({ user, route, onLogout, showToast, toast: to
         {page === "admin-ai-analysis" && <AiStudentAnalysisPage />}
         {page === "admin-ai-history" && <AiChatHistoryPage showToast={showToast} />}
         {page === "admin-ai-manage" && <AiManagementPage showToast={showToast} />}
+        {page === "admin-zalo-oa" && <ZaloOaAdminPage showToast={showToast} />}
         {page === "admin-novel-reader" && <NovelReaderPage showToast={showToast} />}
         {page === "admin-branching-novel" && <BranchingNovelPage showToast={showToast} />}
         {(page === "admin-support" || page === "admin-teacher-support") && <CommunicationCenterPage user={user} showToast={showToast} initialTab="support" />}

@@ -116,6 +116,7 @@ const ROUTES = [
   { name: "admin-ai-analysis", pattern: "/dashboard/ai-analysis" },
   { name: "admin-ai-history", pattern: "/dashboard/ai-history" },
   { name: "admin-ai-manage", pattern: "/dashboard/ai-manage" },
+  { name: "admin-zalo-oa", pattern: "/dashboard/zalo-oa" },
   { name: "admin-novel-reader", pattern: "/dashboard/novel-reader" },
   { name: "admin-branching-novel", pattern: "/dashboard/novel-reader/branching" },
   { name: "admin-reminders", pattern: "/dashboard/reminders" },
