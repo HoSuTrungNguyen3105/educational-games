@@ -5,7 +5,7 @@ import {
   Search, Trash2, Unlock, UserRound, Users,
 } from "lucide-react";
 import { parentApi } from "../../services/parentApi.js";
-import { userService } from "../../services/api.js";
+import { hubService, userService } from "../../services/api.js";
 import { ConfirmModal, EmptyState, ErrorState, Loader, ManagementHeader, Modal, Button, Input, Select } from "../../components/ui";
 import { useConfirm } from "../../hooks/useConfirm.js";
 import { gradeForAgeCode } from "../../lib/ageCodes.js";
@@ -291,6 +291,11 @@ export default function ParentManagement({ showToast }) {
                   <Button variant="ghost" onClick={() => openPreview(parent)}><Eye className="parent__pencil" /> Xem trước</Button>
                   <Button variant="ghost" onClick={() => openEdit(parent)}><Pencil className="parent__pencil" /> Sửa</Button>
                   <Button variant="ghost" onClick={() => openLink(parent)}><Link2 className="parent__link2" /> Liên kết con</Button>
+                  <Select variant="plain" eventChange aria-label={`Cỡ chữ của ${parent.name}`} defaultValue="1.15"
+                    onChange={async (e) => { try { await hubService.saveAdminParentPrefs(parent.id, { fontScale: Number(e.target.value) }); showToast?.(`Đã đặt cỡ chữ cho ${parent.name}`, "success"); } catch (err) { showToast?.(err.message || "Lưu cỡ chữ thất bại", "error"); } }}>
+                    <option value="1">Chữ thường</option><option value="1.15">Chữ lớn</option>
+                    <option value="1.3">Chữ rất lớn</option><option value="1.45">Chữ cực lớn</option>
+                  </Select>
                 </div>
               </div>
 

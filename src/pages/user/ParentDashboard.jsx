@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { Users } from "lucide-react";
 import { Loader, EmptyState, ErrorState, Button } from "../../components/ui";
 import { navigate } from "../../lib/router.js";
@@ -28,6 +28,8 @@ import LoginHistorySection from "./parent/LoginHistorySection.jsx";
 import NotificationsSection from "./parent/NotificationsSection.jsx";
 import PlayTogetherSection from "./parent/PlayTogetherSection.jsx";
 import SettingsSection from "./parent/SettingsSection.jsx";
+import ParentTodaySection from "./parent/ParentTodaySection.jsx";
+import { hubService } from "../../services/api.js";
 
 // Trang phụ huynh style admin (Nguyên giao 2026-12-11): khung quản trị
 // (thanh trên tối + sidebar tối + nội dung xám, dùng chung class .edu-admin*
@@ -40,6 +42,12 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
   const { children, child, childrenLoading, childrenError, loadChildren, pickChild } = useParentChildren(active);
   const activeMeta = SECTIONS.find((s) => s.id === active);
   const [mini, toggleMini] = useSidebarMini();
+  // PH7: cỡ chữ riêng từng phụ huynh, mặc định lớn (1.15) từ server.
+  useEffect(() => {
+    hubService.parentPrefs().then((r) => {
+      document.documentElement.style.setProperty("--parent-font-scale", r?.prefs?.fontScale || 1.15);
+    }).catch(() => document.documentElement.style.setProperty("--parent-font-scale", 1.15));
+  }, []);
 
   // JSON menu phụ huynh (/parent/...) truyền vào DashboardSidebar; gắn thêm
   // huy hiệu số thông báo chưa đọc cho mục "Thông báo".
@@ -100,6 +108,7 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
           {active === "notifications" && <NotificationsSection showToast={showToast} />}
           {active === "play" && <PlayTogetherSection user={user} showToast={showToast} />}
           {active === "settings" && <SettingsSection user={user} showToast={showToast} />}
+          {active === "today" && <ParentTodaySection showToast={showToast} onPickChild={pickChild} />}
 
           {activeMeta?.childScoped && (
             childrenLoading ? (

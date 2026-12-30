@@ -28,6 +28,7 @@ export const PARENT_SECTIONS = [
     items: [
       // PARENT_MOBILE_MAIN lấy 4 mục đầu tiên, không đổi thứ tự.
       p('overview', 'Tổng quan của con', LayoutDashboard, ''),
+      p('today', 'Hôm nay của các con', CalendarCheck),
       p('weekly-report', 'Báo cáo tuần', BarChart3),
       p('children', 'Quản lí con', Users),
       p('heatmap', 'Bản đồ nhiệt điểm mù', Flame),

@@ -916,6 +916,7 @@ export const notificationService = {
   async listBanner() { return apiFetch("/api/notifications?source=broadcast") || []; },
   async unreadCount() { return apiFetch("/api/notifications/unread-count"); },
   async markRead(id) { return apiFetch(`/api/notifications/${id}/read`, { method: "POST" }); },
+  async ack(id) { return apiFetch(`/api/hub/notifications/${id}/ack`, { method: "POST" }); },
   async markAllRead() { return apiFetch("/api/notifications/read-all", { method: "POST" }); },
   async markAllBannerRead() { return apiFetch("/api/notifications/read-all?source=broadcast", { method: "POST" }); },
   async registerDevice(token, deviceType = "WEB") { return apiFetch("/api/notifications/device-token", { method: "POST", body: { token, deviceType } }); },
@@ -923,6 +924,23 @@ export const notificationService = {
   async testPush() { return apiFetch("/api/notifications/test-push", { method: "POST" }); },
   async deleteAll() { return apiFetch("/api/notifications/all", { method: "DELETE" }); },
   async resetDevices() { return apiFetch("/api/notifications/devices/reset", { method: "DELETE" }); },
+};
+
+export const hubService = {
+  async teacherToday() { return apiFetch("/api/hub/teacher/today"); },
+  async unacked() { return apiFetch("/api/hub/teacher/unacked") || []; },
+  async remindUnacked(ids) { return apiFetch("/api/hub/teacher/unacked/remind", { method: "POST", body: { ids } }); },
+  async parentToday() { return apiFetch("/api/hub/parent/today"); },
+  async parentPrefs() { return apiFetch("/api/hub/parent/prefs"); },
+  async saveParentPrefs(prefs) { return apiFetch("/api/hub/parent/prefs", { method: "PUT", body: prefs }); },
+  async adminParentPrefs(parentId) { return apiFetch(`/api/hub/admin/parents/${parentId}/prefs`); },
+  async saveAdminParentPrefs(parentId, prefs) { return apiFetch(`/api/hub/admin/parents/${parentId}/prefs`, { method: "PUT", body: prefs }); },
+  async sendDigest() { return apiFetch("/api/hub/parent/digest/send", { method: "POST", body: {} }); },
+  async calendarIcs() {
+    const res = await apiFetchRaw("/api/hub/parent/calendar.ics");
+    if (!res.ok) throw new Error("Không tải được lịch");
+    return res.blob();
+  },
 };
 
 export const classService = {

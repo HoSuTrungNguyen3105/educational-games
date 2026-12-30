@@ -1,5 +1,5 @@
 import { childClassLabel } from "./childClassLabel.js";
-import { Select } from "../../../components/ui";
+import { Button } from "../../../components/ui";
 
 // Hiển thị con đang xem cho các mục theo con: 1 con thì nhãn tĩnh, nhiều con
 // thì select để chọn. Chỉ render khi đang ở mục childScoped.
@@ -18,25 +18,14 @@ export default function ChildScopeBar({ children, child, onPick }) {
 
   if (children.length > 1) {
     return (
-      <div className="child-scope-bar__layout admin-flex-row">
-        <label htmlFor="parent-child-picker" className="child-scope-bar__label">
-          Đang xem con:
-        </label>
-        <Select variant="plain" eventChange
-          id="parent-child-picker"
-          value={child.id || ""}
-          onChange={(e) => onPick(e.target.value)}
-          className="child-scope-bar__select admin-bg-surface admin-pill"
-        >
-          {children.map((k) => {
-            const label = childClassLabel(k);
-            return (
-              <option key={k.id} value={k.id}>
-                {k.name}{label ? ` · ${label}` : ""}
-              </option>
-            );
-          })}
-        </Select>
+      <div className="child-scope-bar__chips" role="tablist" aria-label="Chuyển nhanh giữa các con">
+        <span className="child-scope-bar__label">Đang xem con:</span>
+        {children.map((k) => (
+          <Button key={k.id} role="tab" aria-selected={k.id === child.id} onClick={() => onPick(k.id)}
+            className={k.id === child.id ? "child-scope-bar__chip child-scope-bar__chip--active" : "child-scope-bar__chip"}>
+            {k.name}{childClassLabel(k) ? ` · ${childClassLabel(k)}` : ""}
+          </Button>
+        ))}
       </div>
     );
   }

@@ -108,8 +108,8 @@ export default function NotificationsSection({ showToast }) {
         {items.length > 0 && visibleItems.length === 0 && <p className="notifications-section__text--6">Không còn thông báo chưa đọc.</p>}
         <div className="notifications-section__block--4">
           {visibleItems.map((n) => (
+            <div key={n.id} className="notifications-section__ack-row">
             <Button
-              key={n.id}
               onClick={() => openItem(n)}
               className={`${cardCls} notifications-section__button--5 admin-flex-row ${n.read ? "notifications-section__button--6" : ""}`}
             >
@@ -120,6 +120,15 @@ export default function NotificationsSection({ showToast }) {
                 <span className="notifications-section__text--13">{fmtDateTime(n.createdAt)}</span>
               </span>
             </Button>
+            {n.ackAt ? <span className="notifications-section__ack-done">Đã xác nhận</span> : (
+              <Button className={btnGhostSm} onClick={async () => {
+                try { await notificationService.ack(n.id);
+                  setItems((prev) => prev.map((x) => x.id === n.id ? { ...x, ackAt: new Date().toISOString(), read: true } : x));
+                  showToast?.("Đã xác nhận với cô", "success");
+                } catch (e) { showToast?.(e.message || "Xác nhận thất bại", "error"); }
+              }}>Đã đọc / Xác nhận</Button>
+            )}
+            </div>
           ))}
         </div>
       </div>
