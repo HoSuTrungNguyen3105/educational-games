@@ -2,7 +2,7 @@
 // tự refresh trước hết hạn có khoá chống đua (lease trong DB + promise trong tiến trình).
 import crypto from "node:crypto";
 import { getCollection } from "../db.js";
-import config from "../config.js";
+import { config } from "../config.js";
 import { encryptToken, decryptToken, needsRefresh, tokenExpiry, normalizeVnPhone, hashState } from "./zaloOaLogic.js";
 
 const COL = "zalo_oa_config";
