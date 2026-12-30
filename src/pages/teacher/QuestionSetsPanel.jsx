@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Button, Input, Select, ConfirmModal, Loader, Modal } from "../../components/ui";
+import { Button, Input, Select, BulkDeleteBar, Checkbox, ConfirmModal, Loader, Modal } from "../../components/ui";
 import { Check, Eye, Layers, Pencil, RefreshCw, Sparkles, Trash2 } from 'lucide-react'
 import { questionBankService } from '../../services/api.js'
 import RangePagination from '../../components/RangePagination.jsx'
@@ -7,6 +7,7 @@ import { useRangePager } from '../../hooks/useRangePager.js'
 import { GRADES, bankQuestionMatches, subjKey, subjLabel } from '../../lib/questionBankMeta.js'
 import { AiGenerateQuestionsModal } from '../../components/ai/AiGenerateQuestionsModal.jsx'
 import { matchBankIds, suggestSetNameFromPrompt, toBankQuestion } from '../../lib/bankQuestionShape.js'
+import { useBulkSelection } from '../../lib/hooks.js'
 
 /*
  * Mục BỘ ĐỀ trong trang Ngân hàng câu hỏi: đóng gói câu hỏi của bank thành
@@ -67,6 +68,8 @@ export default function QuestionSetsPanel({ docs = [], subjects = [], showToast,
   const [viewSet, setViewSet] = useState(null) // chi tiết bộ (kèm questions) đang xem
   const [viewBusy, setViewBusy] = useState(false)
   const [confirmDel, setConfirmDel] = useState(null)
+  const sel = useBulkSelection()
+  const [bulkDeleting, setBulkDeleting] = useState(false)
 
   // Tạo câu hỏi bằng AI: null = đóng; 'panel' = mở từ thanh công cụ
   // (chọn thêm bộ đích qua aiTargetSetId); 'form' = mở từ trong form
@@ -235,6 +238,18 @@ export default function QuestionSetsPanel({ docs = [], subjects = [], showToast,
     } catch (e) { showToast?.(e.message || 'Không xóa được bộ đề', 'error') }
   }
 
+  // Xoá hàng loạt bộ đề: MỘT request { ids: [...] } tới
+  // DELETE /question-banks/sets/bulk (backend đã có, frontend chưa nối).
+  const removeSelectedSets = async () => {
+    setBulkDeleting(true)
+    try {
+      const r = await questionBankService.bulkRemoveSets(sel.selected)
+      showToast?.(`Đã xóa ${r?.deleted?.length ?? sel.count} bộ đề — câu hỏi trong ngân hàng vẫn còn nguyên`)
+      sel.clear(); load()
+    } catch (e) { showToast?.(e.message || 'Không xóa được các bộ đề đã chọn', 'error') }
+    finally { setBulkDeleting(false) }
+  }
+
   if (!sets) {
     return <div className="question-sets-panel__layout admin-flex-row"><Loader label="Đang đọc danh sách bộ đề..." /></div>
   }
@@ -246,6 +261,8 @@ export default function QuestionSetsPanel({ docs = [], subjects = [], showToast,
         <Button onClick={() => { setAiTargetSetId(''); setAiNewSetName(''); setAiCtx('panel') }} className={`${toolBtn} question-sets-panel__button--2 admin-paper-surface admin-bg-surface`}><Sparkles className="question-sets-panel__sparkles" /> Tạo câu hỏi bằng AI</Button>
         <Button onClick={load} className={`${toolBtn} question-sets-panel__button--3 admin-muted-text admin-paper-surface admin-bg-surface`}><RefreshCw className="question-sets-panel__refresh-cw" /> Tải lại</Button>
       </div>
+      <BulkDeleteBar count={sel.count} itemLabel="bộ đề" deleting={bulkDeleting}
+        onDeleteSelected={removeSelectedSets} onClear={sel.clear} />
 
       {loadErr && <p className="question-sets-panel__text admin-border-danger admin-bg-surface admin-accent-surface note-card">{loadErr}</p>}
 
@@ -263,6 +280,8 @@ export default function QuestionSetsPanel({ docs = [], subjects = [], showToast,
           {sets.map((s) => (
             <article key={s.id} className="question-sets-panel__card admin-flex-row note-card">
               <div className="question-sets-panel__layout--3 admin-flex-row">
+                <Checkbox checked={sel.isSelected(s.id)} onChange={() => sel.toggle(s.id)}
+                  label="Chọn" />
                 <span className="question-sets-panel__badge admin-bg-surface admin-accent-surface admin-pill"><Layers className="question-sets-panel__layers" /> Bộ đề</span>
                 <span className="question-sets-panel__badge--2 admin-muted-text admin-bg-surface admin-accent-surface admin-pill">{subjLabel(subjKey(s))}</span>
                 <span className="question-sets-panel__badge--2 admin-muted-text admin-bg-surface admin-accent-surface admin-pill">{s.grade ? `Lớp ${s.grade}` : 'Chưa phân lớp'}</span>

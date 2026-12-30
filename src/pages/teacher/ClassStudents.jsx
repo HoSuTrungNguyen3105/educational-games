@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
-import { Button, Input, Select, ConfirmModal, EmptyState, IconBack, IconMail, IconUsers, Loader, Modal } from "../../components/ui";
+import { Button, Input, Select, BulkDeleteBar, Checkbox, ConfirmModal, EmptyState, IconBack, IconMail, IconUsers, Loader, Modal } from "../../components/ui";
 import { classService, userService } from '../../services/api.js';
 import { navigate } from '../../lib/router.js';
 import { ArrowRightLeft, CircleUserRound, Download, Hash, School, Search, UserMinus } from 'lucide-react';
 import RangePagination from '../../components/RangePagination.jsx';
 import { useConfirm } from '../../hooks/useConfirm.js';
 import { useRangePager } from '../../hooks/useRangePager.js';
+import { useBulkSelection } from '../../lib/hooks.js';
 import { exportCsv } from '../../lib/exportCsv.js';
 import { rangeForPage } from '../../lib/rangePagination.js';
 
@@ -37,6 +38,8 @@ export default function ClassStudents({ classId }) {
   const [moveError, setMoveError] = useState('');
   const [moving, setMoving] = useState(false);
   const { askConfirm, confirmProps } = useConfirm();
+  const sel = useBulkSelection();
+  const [bulkRemoving, setBulkRemoving] = useState(false);
   const pager = useRangePager(total, pageSize);
   const requestRef = useRef(0);
 
@@ -135,6 +138,21 @@ export default function ClassStudents({ classId }) {
         }
       },
     });
+  }
+
+  // Gỡ hàng loạt học sinh khỏi lớp: MỘT request { ids: [...] } tới
+  // DELETE /classes/:id/students/bulk (backend đã có, frontend chưa nối).
+  async function handleBulkRemove() {
+    if (!sel.count || bulkRemoving) return;
+    setBulkRemoving(true);
+    try {
+      await classService.bulkRemoveStudents(classId, sel.selected);
+      sel.clear();
+      setLoadingStudents(true);
+      setReloadKey((k) => k + 1);
+    } catch (e) {
+      setError(e?.message || 'Không gỡ được các học sinh đã chọn khỏi lớp.');
+    } finally { setBulkRemoving(false); }
   }
 
   async function openMove(s) {
@@ -261,6 +279,12 @@ export default function ClassStudents({ classId }) {
         <Input variant="search" value={search} onChange={setSearch} placeholder="Tìm học sinh..." className="class-students__search-input" />
       )}
 
+      <BulkDeleteBar count={sel.count} itemLabel="học sinh" deleting={bulkRemoving}
+        deleteLabel="Gỡ đã chọn khỏi lớp"
+        confirmTitle={`Gỡ ${sel.count} học sinh khỏi lớp`}
+        confirmMessage={`Gỡ ${sel.count} học sinh đã chọn khỏi lớp ${cls?.name || ''}? Tài khoản và bài đã nộp của các em vẫn được giữ nguyên.`}
+        onDeleteSelected={handleBulkRemove} onClear={sel.clear} />
+
       {/* Content */}
       {initialLoading ? (
         <Loader label="Đang tải danh sách học sinh..." />
@@ -276,6 +300,8 @@ export default function ClassStudents({ classId }) {
         >
           {students.map((s, i) => (
             <div key={s.id || s.uid || i} className="class-students__layout--3 admin-flex-row note-card">
+              <Checkbox checked={sel.isSelected(s.id)} onChange={() => sel.toggle(s.id)}
+                label="Chọn" />
               {/* Avatar */}
               <div className="class-students__block--4">
                 {s.photoURL ? (

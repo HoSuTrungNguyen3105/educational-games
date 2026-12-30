@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Button, EmptyState, ErrorState, IconAdd, IconCheckCircle, IconEdit, IconTrash, IconUsers, Loader, Modal, TemplateThumb, StatusBadge, TicketStub, IconChart, IconCast } from "../../components/ui";
-import { apiFetch, gameService, statsService } from '../../services/api.js'
+import { Button, ConfirmModal, EmptyState, ErrorState, IconAdd, IconCheckCircle, IconEdit, IconTrash, IconUsers, Loader, Modal, TemplateThumb, StatusBadge, TicketStub, IconChart, IconCast } from "../../components/ui";
+import { apiFetch, gameService, resultService, statsService } from '../../services/api.js'
 import { navigate } from '../../lib/router.js'
 import { useTemplates } from '../../lib/hooks.js'
 import { socket } from '../../socket/socket.js'
@@ -540,7 +540,7 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
         <ChartCard
           title="Trò chơi nhiều ván đã chấm nhất"
           icon={<Gamepad2 className="teacher-dashboard__chart-card--2" />}
-          footer={<TopGameActions games={stats.topGames} onResults={onResults} onLive={onLive} />}
+          footer={<TopGameActions games={stats.topGames} onResults={onResults} onLive={onLive} isAdmin={user?.role === "admin"} showToast={showToast} onCleaned={load} />}
           caption="Toàn thời gian · chỉ ván đã được máy chủ chấm, khớp thẻ game ở Kho trò chơi. Game ghi (đã gỡ) là phiếu cũ của trò chơi không còn trong kho — chỉ để đọc lịch sử."
         >
           <BarsChart
@@ -678,7 +678,22 @@ function TopPlayers({ data }) {
  * Bảng thao tác nhanh dưới biểu đồ "Trò chơi được chơi nhiều nhất":
  * mở kết quả hoặc phát trực tiếp ngay tại chỗ, khỏi phải vào thư viện.
  */
-function TopGameActions({ games, onResults, onLive }) {
+function TopGameActions({ games, onResults, onLive, isAdmin, showToast, onCleaned }) {
+  const [confirmClean, setConfirmClean] = useState(false);
+  const [cleaning, setCleaning] = useState(false);
+  // Backend đã có DELETE /results/orphans (chỉ admin) nhưng frontend chưa
+  // có lối vào — nút này chỉ hiện với admin khi còn phiếu mồ côi.
+  async function cleanOrphans() {
+    setCleaning(true);
+    try {
+      const r = await resultService.deleteOrphans();
+      showToast?.(`Đã dọn ${r?.deletedCount ?? 0} phiếu kết quả mồ côi`, "success");
+      setConfirmClean(false);
+      onCleaned?.();
+    } catch (e) {
+      showToast?.(e?.message || "Không dọn được phiếu kết quả mồ côi", "error");
+    } finally { setCleaning(false); }
+  }
   const list = (games || []).filter((g) => g.playedCount > 0).slice(0, 3);
   if (list.length === 0) return null;
   return (
@@ -695,11 +710,19 @@ function TopGameActions({ games, onResults, onLive }) {
           </span>
           <span className="teacher-dashboard__text--40 admin-muted-text">{g.playedCount} ván đã chấm</span>
           {!g.orphan && <Button onClick={() => onResults(g.id)} className="teacher-dashboard__button--8">Kết quả</Button>}
+          {g.orphan && isAdmin && (
+            <Button onClick={() => setConfirmClean(true)} disabled={cleaning} className="teacher-dashboard__button--8">Dọn phiếu mồ côi</Button>
+          )}
           {!g.orphan && g.status === "published" && (
             <Button onClick={() => onLive(g)} className="teacher-dashboard__button--9">Phát <IconCast className="teacher-dashboard__icon-cast--2" /></Button>
           )}
         </div>
       ))}
+      <ConfirmModal open={confirmClean} title="Dọn phiếu kết quả mồ côi"
+        message="Xóa toàn bộ phiếu kết quả gắn với trò chơi đã bị gỡ khỏi kho? Phiếu của trò chơi còn trong kho không bị ảnh hưởng. Việc này không hoàn tác được."
+        confirmLabel="Dọn phiếu mồ côi"
+        onConfirm={cleanOrphans}
+        onClose={() => setConfirmClean(false)} />
     </div>
   );
 }
