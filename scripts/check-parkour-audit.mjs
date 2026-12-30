@@ -56,3 +56,21 @@ for (const marker of ["#abilities", ".ab.on", "@media(max-width:640px)", "z-inde
   if (!parkCss.includes(marker)) fail(`CSS HUD parkour thiếu ${marker}`);
 }
 if (!parkGame.includes("$('ab-'+k)") || parkGame.includes("Có khiên':''")) fail("năng lực chưa tách khỏi HUD trái sang panel phải");
+
+// Joystick tron PUBG + mau diu + Thap Nuoc lan can/ho phao (30/12 toi)
+for (const id of ["stick", "knob"]) {
+  if (!parkHtml.includes(`id="${id}"`)) fail(`thiếu joystick #${id}`);
+}
+if (parkHtml.includes('id="move"') || parkHtml.includes('id="w"')) fail("còn nút di chuyển 4 hướng cũ");
+for (const marker of ["#stick", "#knob", "border-radius:50%"]) {
+  if (!parkCss.includes(marker)) fail(`CSS joystick thiếu ${marker}`);
+}
+if (parkCss.includes("#pad{display:none}")) fail("joystick bị ẩn trên desktop, chuột không kéo được");
+for (const marker of ["joySet", "joyEnd", "-joy.y", "+joy.x", "mag/len", "stairRun", "railing",
+  "THÁP NƯỚC 3 TẦNG", "'water'", "Đỉnh Tháp Nước", "parkCp(4.6,0,88,'Tháp Nước')"]) {
+  if (!parkGame.includes(marker)) fail(`game parkour thiếu ${marker}`);
+}
+for (const harsh of ["0xe23b3b", "0x2f6fe0", "0xf5c21b", "0x3a9d4f", "0x7a4fc0"]) {
+  if (parkGame.includes(harsh)) fail(`màu chướng ngại còn gắt ${harsh}`);
+}
+if (parkGame.includes("TINPHAT") || parkHtml.includes("TINPHAT")) fail("không được copy logo ảnh mẫu");
