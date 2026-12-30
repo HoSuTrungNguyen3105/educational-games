@@ -455,19 +455,39 @@ const die=()=>{falls++;respawn()};
 function reset(){cp=0;time=falls=0;coinN=bonus=raceT=restT=0;racing=false;quests.forEach(q=>q.done=false);coins.forEach(c=>{c.got=false;c.g.visible=true});for(const k in fx)fx[k]=0;for(const it of items){it.wait=0;it.g.visible=true}pitch=-.1;for(const s of stars){s.got=false;s.g.visible=true}for(const q of tower){q.locked=true;q.m.visible=false}
  cps.forEach(c=>c.flag.material.color.setHex(RED));respawn();say('Leo tháp giữa công viên!',4)}
 function menu(msg,done){run=false;if(msg)$('msg').textContent=msg;started=!done;$('play').textContent=done?'Chơi lại':'Chơi tiếp';$('again').hidden=!!done;$('menu').style.display='flex';document.exitPointerLock?.();for(const k in K)K[k]=0;if(typeof joyEnd==='function')joyEnd()}
-function play(){if(!started){reset();started=true}run=true;$('menu').style.display='none';if(fine)lock()}
+function play(){if(!started){reset();started=true}run=true;$('menu').style.display='none';focusGame();if(fine)lock()}
 function jump(){if(!run)return;if(zipZ){zipZ=null;p.vy=6;p.j=1;return}
  const ground=p.on||coyote>0;if(ground||p.j<2){p.vy=(ground?8:7)*(fx.jump?1.35:1);p.j=ground?1:2;p.on=null;coyote=0}}
 const cv=ren.domElement,fine=matchMedia('(pointer:fine)').matches;
+cv.tabIndex=-1;cv.style.outline='none';
+// Focus thang vao canvas/window game ngay khi bam Choi: khong focus thi
+// WASD lan dau bi trang cha/iframe nuot, phai click 2-3 lan moi nhan.
+function focusGame(){try{window.focus()}catch(e){}try{cv.focus({preventScroll:true})}catch(e){try{cv.focus()}catch(_){}}}
 function lock(){try{cv.requestPointerLock()?.catch?.(()=>{})}catch(e){}}
 $('play').onclick=e=>{e.currentTarget.blur();play()};$('again').onclick=e=>{e.currentTarget.blur();started=false;play()};
 $('mode').onclick=e=>{e.currentTarget.blur();hard=!hard;e.currentTarget.textContent=`Chế độ: ${hard?'Khó':'Thường'} (bấm để đổi)`;away=0;jelly.visible=false;
  for(const q of plats){q.shake=0;if(!q.locked)q.m.visible=true}};
 $('quit').onclick=e=>{e.currentTarget.blur();menu('Đang tạm dừng')};$('back').onclick=e=>{e.currentTarget.blur();if(run)die()};
-addEventListener('keydown',e=>{if(!run)return;if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();K[e.code]=1;
- if(e.code==='Space'&&!e.repeat)jump();if(e.code==='KeyM')menu('Đang tạm dừng');if(e.code==='KeyR')die()});
-$('bw').onclick=e=>{e.currentTarget.blur();document.body.classList.toggle('bw')};addEventListener('keydown',e=>{if(e.code==='KeyB')document.body.classList.toggle('bw')});
-addEventListener('keyup',e=>K[e.code]=0);
+// Chuan hoa phim theo ca e.code lan e.key: WASD nhan ngay ca khi bo go/
+// layout doi key, mui ten ban phim so (Numpad8/2/4/6) cung di chuyen duoc.
+const NUMPAD={Numpad8:'ArrowUp',Numpad2:'ArrowDown',Numpad4:'ArrowLeft',Numpad6:'ArrowRight'};
+const KEYNAME={w:'KeyW',a:'KeyA',s:'KeyS',d:'KeyD',m:'KeyM',r:'KeyR',b:'KeyB',' ':'Space',arrowup:'ArrowUp',arrowdown:'ArrowDown',arrowleft:'ArrowLeft',arrowright:'ArrowRight'};
+const MOVEKEYS=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space']);
+function normKey(e){if(NUMPAD[e.code])return NUMPAD[e.code];if(MOVEKEYS.has(e.code)||['KeyM','KeyR','KeyB'].includes(e.code))return e.code;
+ return KEYNAME[String(e.key||'').toLowerCase()]||e.code}
+function isTyping(e){const t=e.target;return!!t&&(t.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(t.tagName))}
+addEventListener('keydown',e=>{if(isTyping(e)||e.metaKey||e.ctrlKey||e.altKey)return;const code=normKey(e);
+ if(MOVEKEYS.has(code))e.preventDefault();
+ if(code==='KeyB'&&!e.repeat)document.body.classList.toggle('bw');
+ if(!run)return;K[code]=1;
+ if(code==='Space'&&!e.repeat)jump();if(code==='KeyM')menu('Đang tạm dừng');if(code==='KeyR'&&!e.repeat)die()},true);
+$('bw').onclick=e=>{e.currentTarget.blur();document.body.classList.toggle('bw');focusGame()};
+addEventListener('keyup',e=>{K[normKey(e)]=0},true);
+// Mat focus (click ra ngoai/doi tab) thi nha het phim + joystick, tranh ket phim chay mai
+function releaseKeys(){for(const k in K)K[k]=0;try{joyEnd()}catch(e){}}
+addEventListener('blur',releaseKeys);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseKeys()});
+addEventListener('pointerdown',()=>{if(run)focusGame()},true);
 const jb=$('j');jb.onpointerdown=e=>{e.preventDefault();K.Space=1;jump()};
 jb.onpointerup=jb.onpointercancel=jb.onpointerleave=()=>K.Space=0;
 // Nút tròn di chuyển kiểu PUBG Mobile: kéo càng xa chạy càng nhanh, thả là dừng

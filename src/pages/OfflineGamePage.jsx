@@ -124,6 +124,14 @@ const FLUSH_BRIDGE = `<script>(function(){window.addEventListener("message",func
  * Nhờ vậy tiến trình mọi game offline tự lưu vào tài khoản, đăng nhập máy khác
  * vẫn chơi tiếp. Key của app (edu_, gq_, pwa-) bị lọc ở noteWrite.
  */
+/**
+ * Cầu chuyển phím từ trang cha vào game: iframe chưa được focus thì WASD
+ * lần đầu bị trang cha nuốt (phải click 2-3 lần mới nhận), trong khi mũi
+ * tên vẫn có vẻ nhận. Trang cha forward keydown/keyup qua postMessage,
+ * cầu này phát lại KeyboardEvent trong iframe để game nhận ngay lần đầu.
+ */
+const KEY_BRIDGE = `<script>(function(){window.addEventListener("message",function(ev){var d=ev.data;if(!d||d.type!=="gq:key")return;try{var e=new KeyboardEvent(d.eventType,{code:d.code||"",key:d.key||"",repeat:!!d.repeat,bubbles:true,cancelable:true});(document.body||document).dispatchEvent(e);}catch(err){}});})();</script>`;
+
 const STORAGE_BRIDGE = `<script>(function(){try{var P=Storage.prototype,set=P.setItem,del=P.removeItem;function tell(k){try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:"gq:storage",key:String(k)},"*");}catch(e){}}P.setItem=function(k,v){set.call(this,k,v);tell(k);};P.removeItem=function(k){del.call(this,k);tell(k);};}catch(e){}})();</script>`;
 
 /**
@@ -149,7 +157,7 @@ const HAS_RELATIVE_ASSET = /(?:src|href)="(?!https?:|data:|#|\/)[^"]+"/i;
 
 function injectGameUi(html) {
   const tokens = `<style id="gq-tokens">${TOKENS_CSS}</style>`;
-  const bridge = `${API_BASE_SNIPPET}${EMBEDDED_SNIPPET}${FLUSH_BRIDGE}`;
+  const bridge = `${API_BASE_SNIPPET}${EMBEDDED_SNIPPET}${FLUSH_BRIDGE}${KEY_BRIDGE}`;
   const headExtra = `${HAS_RELATIVE_ASSET.test(html) ? BASE_SNIPPET : ""}${tokens}${STORAGE_BRIDGE}`;
   const withTokens = /<head[^>]*>/i.test(html)
     ? html.replace(/<head[^>]*>/i, (m) => `${m}${headExtra}`)
@@ -227,6 +235,28 @@ export default function OfflineGamePage({ gameId: rawGameId, userAuth }) {
     const win = iframeRef.current?.contentWindow;
     if (win) win.postMessage({ type: "gq:wallet", ...wallet, online: navigator.onLine }, "*");
   };
+
+  // Focus iframe ngay khi game sẵn sàng + forward phím từ trang cha vào
+  // game khi focus đang ở ngoài iframe (WASD lần đầu không bị nuốt).
+  // Iframe đã focus thì trang cha không nhận phím nên không bị trùng.
+  // Không nuốt phím khi đang nhập liệu / tổ hợp Ctrl-Meta-Alt.
+  useEffect(() => {
+    const onKey = (event) => {
+      const t = event.target;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName))) return;
+      const win = iframeRef.current?.contentWindow;
+      if (!win) return;
+      if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.code)) event.preventDefault();
+      win.postMessage({ type: "gq:key", eventType: event.type, code: event.code, key: event.key, repeat: event.repeat }, "*");
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("keyup", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keyup", onKey);
+    };
+  }, []);
 
   /**
    * Bảo game ghi checkpoint ngay, chờ game xác nhận (tối đa 250ms).
@@ -582,7 +612,8 @@ export default function OfflineGamePage({ gameId: rawGameId, userAuth }) {
           ref={iframeRef}
           title={meta.name}
           srcDoc={injectGameUi(currentHtml)}
-          onLoad={() => { pushDataRef.current?.(); postWallet(readWallet()); }}
+          tabIndex={0}
+          onLoad={() => { pushDataRef.current?.(); postWallet(readWallet()); try { iframeRef.current?.contentWindow?.focus(); } catch { /* iframe chua san sang */ } }}
           sandbox="allow-scripts allow-same-origin"
           className="h-full w-full border-0"
         />
