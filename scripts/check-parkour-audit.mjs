@@ -44,3 +44,15 @@ if ((parkGame.match(/coin\(/g) || []).length < 8) fail("khu cầu trượt quá 
 if (!parkGame.includes("r:18")) fail("nền khu cầu trượt chưa mở rộng r18");
 if (parkGame.includes("PlayViet") || parkGame.includes("0903")) fail("không được copy watermark/hotline ảnh mẫu");
 console.log(`check-parkour-audit OK (${html.length} game offline đều có manifest, parkour folder + section riêng)`);
+
+// Panel năng lực bên phải, không bị nút/minimap che (30/12)
+const parkHtml = read("src/games/offline/congvienparkour/parkour/index.html");
+const parkCss = read("src/games/offline/congvienparkour/parkour/style.css");
+for (const id of ["abilities", "ab-jump", "ab-speed", "ab-float", "ab-shield", "navbtns"]) {
+  if (!parkHtml.includes(`id="${id}"`)) fail(`HUD parkour thiếu #${id}`);
+}
+if (parkHtml.indexOf('id="abilities"') > parkHtml.indexOf('id="map"')) fail("panel năng lực phải nằm trên minimap");
+for (const marker of ["#abilities", ".ab.on", "@media(max-width:640px)", "z-index:6"]) {
+  if (!parkCss.includes(marker)) fail(`CSS HUD parkour thiếu ${marker}`);
+}
+if (!parkGame.includes("$('ab-'+k)") || parkGame.includes("Có khiên':''")) fail("năng lực chưa tách khỏi HUD trái sang panel phải");

@@ -515,7 +515,8 @@ function update(dt){
  let low=-99;for(const q of plats)if(q.m.visible&&inside(q,p.x,p.z,0)){const h=height(q,p.x,p.z);if(h<=p.y+.1&&h>low)low=h}
  shadow.visible=low>-99;shadow.position.set(p.x,low+.04,p.z);
  cam.position.set(p.x,p.y+1.6,p.z);cam.rotation.set(pitch,yaw,0);
- $('hud').textContent=note||(toastT>0?toast:`Tầng ${Math.max(0,Math.floor((p.y+.1)/2.4))}/${top} · Sao ${got()}/${stars.length} · Xu ${coinN} · Thử thách ${quests.filter(q=>q.done).length}/${quests.length} · Điểm ${score()} · ${time.toFixed(0)}s`+(racing?` · ĐUA ${raceT.toFixed(1)}s`:'')+(fx.jump?` · Nhảy cao ${Math.ceil(fx.jump)}s`:'')+(fx.speed?` · Nhanh ${Math.ceil(fx.speed)}s`:'')+(fx.float?` · Rơi chậm ${Math.ceil(fx.float)}s`:'')+(fx.shield?' · Có khiên':''));
+ $('hud').textContent=note||(toastT>0?toast:`Tầng ${Math.max(0,Math.floor((p.y+.1)/2.4))}/${top} · Sao ${got()}/${stars.length} · Xu ${coinN} · Thử thách ${quests.filter(q=>q.done).length}/${quests.length} · Điểm ${score()} · ${time.toFixed(0)}s`+(racing?` · ĐUA ${raceT.toFixed(1)}s`:''));
+ for(const k of['jump','speed','float','shield']){const el=$('ab-'+k);if(el){el.classList.toggle('on',!!fx[k]);el.querySelector('b').textContent=fx[k]?(k==='shield'?'Có':Math.ceil(fx[k])+'s'):'—'}}
  if((frame=(frame+1)%6)===0)drawMap();
 }
 let frame=0;
