@@ -40,7 +40,7 @@ const EFFECT_LIMITS = {
   boost: ["percent", 1, 100], lens: ["percent", 0, 100],
   water: ["amount", 1, 50], xp: ["amount", 1, 1000], star: ["amount", 1, 10],
   streak_shield: ["amount", 1, 10], spin: ["amount", 1, 10],
-  pet_food: ["amount", 1, 20], pet_toy: ["amount", 1, 100],
+  pet_food: ["amount", 1, 20], pet_toy: ["amount", 1, 100], protect: ["hours", 1, 168],
 };
 
 export function validateInventoryEffect(effect) {
@@ -368,6 +368,7 @@ export async function removeTree(userId, slotIndex) {
 
   const slot = garden.slots[slotIndex];
   if (!slot || !slot.plant) throw new Error("Không có cây ở vị trí này");
+  if (slot.plant.protectedUntil && new Date(slot.plant.protectedUntil).getTime() > Date.now()) throw new Error("Cây đang được khiên bảo vệ, chưa nhổ bỏ được");
 
   garden.slots[slotIndex].plant = null;
   await col.updateOne({ userId }, { $set: { slots: garden.slots } });
@@ -442,7 +443,7 @@ export async function buyGardenItem(userId, itemId) {
   return { success: true, inventory: garden.inventory, coins: (user.coins || 0) - price, item };
 }
 
-export async function useGardenItem(userId, itemId) {
+export async function useGardenItem(userId, itemId, slotIndex) {
   const item = await catalogItem(itemId, { includeDeleted: true });
   if (!item) throw new Error("Vật phẩm không hợp lệ");
   const col = getCollection("gardens");
@@ -451,8 +452,16 @@ export async function useGardenItem(userId, itemId) {
   ensureSlots(garden); ensureInventory(garden); ensureWater(garden); calcWaterRegen(garden);
   if (!garden.inventory[itemId]) throw new Error("Không có vật phẩm này");
   const fx = item.effect; let message = `Đã dùng ${item.name}!`; const extra = {};
-  const growing = garden.slots.filter(slot => slot.plant);
-  if (fx.type === "boost" || fx.type === "lens") {
+  const hasTarget = slotIndex !== undefined && slotIndex !== null && Number.isFinite(Number(slotIndex));
+  const targetSlot = hasTarget ? garden.slots[Number(slotIndex)] : null;
+  if (hasTarget && (!targetSlot || !targetSlot.plant)) throw new Error("Ô cây đã chọn không có cây");
+  const growing = hasTarget ? [targetSlot] : garden.slots.filter(slot => slot.plant);
+  if (fx.type === "protect") {
+    if (!hasTarget) throw new Error("Hãy chọn ô cây cần bảo vệ");
+    targetSlot.plant.protectedUntil = new Date(Date.now() + (fx.hours||24)*3600_000).toISOString();
+    message = `Đã bảo vệ cây ở ô ${Number(slotIndex)+1} trong ${fx.hours||24} giờ!`;
+    extra.slotIndex = Number(slotIndex); extra.protectedUntil = targetSlot.plant.protectedUntil;
+  } else if (fx.type === "boost" || fx.type === "lens") {
     if (!growing.length && fx.type === "boost") throw new Error("Chưa có cây đang lớn để dùng vật phẩm này");
     const typeMap = await getPlantTypeMap(); let boosted = 0;
     for (const slot of growing) {
@@ -462,7 +471,7 @@ export async function useGardenItem(userId, itemId) {
     }
     if (!boosted && fx.type === "boost") throw new Error("Cây đã chín hết, hãy thu hoạch trước nhé");
     if (fx.type === "lens") garden.lensUntil = new Date(Date.now() + 24*3600_000).toISOString();
-    message = fx.type === "lens" ? "Kính lúp đã bật 24 giờ, cây lớn thêm 5%!" : `${item.name} đã thúc ${boosted} cây thêm ${fx.percent}%!`;
+    message = fx.type === "lens" ? "Kính lúp đã bật 24 giờ, cây lớn thêm 5%!" : hasTarget ? `${item.name} đã thúc cây ở ô ${Number(slotIndex)+1} thêm ${fx.percent}%!` : `${item.name} đã thúc ${boosted} cây thêm ${fx.percent}%!`;
     extra.boosted = boosted;
   } else if (fx.type === "water") {
     if (garden.waterDrops >= WATER_MAX) throw new Error("Giọt nước đã đầy");
