@@ -18,6 +18,7 @@ const PALETTES = {
   oak: { stem: "#6E4E30", leaf: "#3E6B32", accent: "#3E6B32", accentLight: "#5C8B4C", accentDark: "#20381C" },
   magic: { stem: "#8A5CC4", leaf: "#B27FE0", accent: "#7FD8E8", accentLight: "#F4A6E0", accentDark: "#5C3FA0" },
   golden: { stem: "#B8862F", leaf: "#E0B24A", accent: "#FFD866", accentLight: "#FFF1C2", accentDark: "#A8760F" },
+  "rare-flower": { stem: "#2E6B34", leaf: "#57A84B", accent: "#A855F7", accentLight: "#F0ABFC", accentDark: "#6D28D9" },
   rare: { stem: "#4E7D3B", leaf: "#6FA84D", accent: "#8B5CF6", accentLight: "#DDD6FE", accentDark: "#6D28D9" },
 };
 
@@ -96,7 +97,56 @@ function artwork(key, p) {
         <circle cx="41" cy="31" r="5" fill={p.accentDark} />
       </>;
     case "rare":
-      return <>{stem}{leaves}{petals(32, 21, 10, 6, p.accent)}<circle cx="32" cy="21" r="6" fill={p.accentLight} /><path d="M32 15 l1.6 3.8 L37.5 20.4 l-3.9 1.6 L32 26 l-1.6 -4 L26.5 20.4 l3.9 -1.6Z" fill={p.accentDark} /></>;
+    case "rare-flower": {
+      // Hoa hiếm: SVG vector vẽ path như mọi icon cây khác (không bọc ảnh).
+      // Bản file public/plants/rare-flower.svg dùng cùng hình này.
+      const outer = [0, 45, 90, 135, 180, 225, 270, 315];
+      const inner = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5];
+      return <>
+        <defs>
+          <radialGradient id="rareGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#F5D0FE" stopOpacity=".85" />
+            <stop offset="55%" stopColor="#DDD6FE" stopOpacity=".38" />
+            <stop offset="100%" stopColor="#DDD6FE" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="rarePetalOuter" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stopColor="#6D28D9" /><stop offset="58%" stopColor="#A855F7" /><stop offset="100%" stopColor="#F0ABFC" />
+          </linearGradient>
+          <linearGradient id="rarePetalInner" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stopColor="#DB2777" /><stop offset="62%" stopColor="#F472B6" /><stop offset="100%" stopColor="#FBCFE8" />
+          </linearGradient>
+          <radialGradient id="rareCenter" cx="38%" cy="34%" r="75%">
+            <stop offset="0%" stopColor="#FFF7CC" /><stop offset="55%" stopColor="#FFD866" /><stop offset="100%" stopColor="#F59E0B" />
+          </radialGradient>
+          <linearGradient id="rareLeaf" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0%" stopColor="#2F7D32" /><stop offset="100%" stopColor="#8BC34A" />
+          </linearGradient>
+        </defs>
+        <circle cx="32" cy="21" r="21" fill="url(#rareGlow)" />
+        <path d="M32 61 C31.2 50 31.4 40 32 29" fill="none" stroke="#3E8E41" strokeWidth="3.6" strokeLinecap="round" />
+        <path d="M32 50 C24 51 17.5 46.5 15 38.5 C23 38.2 29.5 42 32 47Z" fill="url(#rareLeaf)" />
+        <path d="M32 54 C40 55 46.5 50.5 49 42.5 C41 42.2 34.5 46 32 51Z" fill="url(#rareLeaf)" opacity=".92" />
+        <ellipse cx="32" cy="61.4" rx="10" ry="1.9" fill="#7CB342" opacity=".35" />
+        <path d="M32 44 C26 42 22.5 38 21.5 33" fill="none" stroke="#3E8E41" strokeWidth="2" strokeLinecap="round" />
+        <path d="M21.5 33 C18.8 30.5 18.6 26.8 21.5 24.2 C24.4 26.8 24.2 30.5 21.5 33Z" fill="url(#rarePetalInner)" />
+        <path d="M32 47 C38 45 41.5 41 42.5 36" fill="none" stroke="#3E8E41" strokeWidth="2" strokeLinecap="round" />
+        <path d="M42.5 36 C39.8 33.5 39.6 29.8 42.5 27.2 C45.4 29.8 45.2 33.5 42.5 36Z" fill="url(#rarePetalOuter)" />
+        <g fill="url(#rarePetalOuter)" stroke="#5B21B6" strokeWidth=".55" strokeLinejoin="round">
+          {outer.map((deg) => <path key={deg} d="M32 22 C26.8 16.5 26.4 7.5 32 1.8 C37.6 7.5 37.2 16.5 32 22Z" transform={`rotate(${deg} 32 22)`} />)}
+        </g>
+        <g fill="url(#rarePetalInner)" stroke="#BE185D" strokeWidth=".5" strokeLinejoin="round">
+          {inner.map((deg) => <path key={deg} d="M32 22 C28.4 18.2 28.2 11.8 32 7.6 C35.8 11.8 35.6 18.2 32 22Z" transform={`rotate(${deg} 32 22)`} />)}
+        </g>
+        <circle cx="32" cy="22" r="6.4" fill="url(#rareCenter)" stroke="#D97706" strokeWidth=".8" />
+        <g fill="#B45309"><circle cx="29.4" cy="20" r=".95" /><circle cx="34.6" cy="20" r=".95" /><circle cx="32" cy="24.8" r=".95" /></g>
+        <circle cx="30" cy="19.4" r="1.7" fill="#FFFDE7" opacity=".85" />
+        <g fill="#FFD866">
+          <path d="M9 8 L10 11 L13 12 L10 13 L9 16 L8 13 L5 12 L8 11Z" />
+          <path d="M55 5.5 L56.2 8.8 L59.5 10 L56.2 11.2 L55 14.5 L53.8 11.2 L50.5 10 L53.8 8.8Z" />
+          <path d="M52 27.5 L52.7 29.3 L54.5 30 L52.7 30.7 L52 32.5 L51.3 30.7 L49.5 30 L51.3 29.3Z" />
+        </g>
+      </>;
+    }
     default:
       return <>
         <path d="M32 62 V40" stroke="#4E8B3C" strokeWidth="4" strokeLinecap="round" />
@@ -106,9 +156,14 @@ function artwork(key, p) {
   }
 }
 
+// Dữ liệu cũ: Hoa hiếm từng có id "oke", icon chữ "Hiếm" (in thô ra giao diện).
+const LEGACY_ICON_ALIASES = { oke: "rare-flower", "hiếm": "rare-flower", hiem: "rare-flower" };
+
 export default function PlantIcon({ icon, palette, size = 40, className = "" }) {
-  const key = String(icon || "").trim().toLowerCase();
-  const isEmoji = key && !/^[a-z0-9_-]+$/.test(key);
+  const rawKey = String(icon || "").trim().toLowerCase();
+  const key = LEGACY_ICON_ALIASES[rawKey] || rawKey;
+  // Chữ có dấu/chữ cái không phải emoji — không in thô, rơi về mầm mặc định.
+  const isEmoji = key && !/^[a-z0-9_-]+$/.test(key) && !/\p{L}/u.test(key);
   if (isEmoji) {
     return <span className={className} style={{ fontSize: size * 0.82, lineHeight: 1 }} aria-hidden="true">{icon}</span>;
   }

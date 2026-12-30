@@ -3,6 +3,7 @@ import { addCoins, addXp, adjustWallet } from "./authService.js";
 import { INVENTORY_ITEMS, inventoryItemById } from "../lib/inventoryCatalog.js";
 import { applyInventoryPetItem } from "./petService.js";
 import { REWARD_LIMITS, validateRewardNumber, rewardWarningsForPlantType } from "../utils/rewardLimits.js";
+import { RARE_FLOWER_ID, LEGACY_RARE_FLOWER_ID, RARE_FLOWER_IMAGE, normalizeRareFlowerDoc, migrateGardenRareFlowerRefs, migrateEventRareFlowerRefs } from "../lib/rareFlowerLogic.js";
 
 const GARDEN_SIZE = 12;
 const WATER_MAX = 50;
@@ -534,7 +535,45 @@ const DEFAULT_PLANT_TYPES = [
   { id: "oak", name: "Cây cổ thụ", icon: "oak", stages: 3, growthTime: 43200000, harvestCoin: 500, seedPrice: 150, rarity: "epic", palette: { stem: "#6E4E30", leaf: "#3E6B32", leafDark: "#2A4E24", accent: "#3E6B32", accentLight: "#5C8B4C", accentDark: "#20381C" } },
   { id: "magic", name: "Cây thần kỳ", icon: "magic", stages: 4, growthTime: 86400000, harvestCoin: 1000, seedPrice: 400, rarity: "legendary", palette: { stem: "#8A5CC4", leaf: "#B27FE0", leafDark: "#6B3FA0", accent: "#7FD8E8", accentLight: "#F4A6E0", accentDark: "#5C3FA0" } },
   { id: "golden", name: "Cây vàng", icon: "golden", stages: 4, growthTime: 172800000, harvestCoin: 2500, seedPrice: 800, rarity: "legendary", palette: { stem: "#B8862F", leaf: "#E0B24A", leafDark: "#8C641F", accent: "#FFD866", accentLight: "#FFF1C2", accentDark: "#A8760F" } },
+  { id: "rare-flower", name: "Hoa hiếm", icon: "rare-flower", imageUrl: "plants/rare-flower.svg", kind: "bloom", stages: 8, growthTime: 50000000, harvestCoin: 200000, seedPrice: 5, rarity: "legendary", palette: { stem: "#4E7D3B", leaf: "#6FA84D", leafDark: "#3E6630", accent: "#8B5CF6", accentLight: "#F4A6E0", accentDark: "#6D28D9" } },
 ];
+
+// Hoa hiếm từng được tạo tay với id "oke", icon chữ "Hiếm". Chuẩn hoá về
+// id "rare-flower" + ảnh riêng, migrate mọi tham chiếu cũ, không mất cây/xu.
+async function migrateRareFlower() {
+  const col = getCollection("plantTypes");
+  const [legacy, current] = await Promise.all([
+    col.findOne({ id: LEGACY_RARE_FLOWER_ID }),
+    col.findOne({ id: RARE_FLOWER_ID }),
+  ]);
+  const now = new Date().toISOString();
+  if (legacy && !current) {
+    const { _id, ...rest } = normalizeRareFlowerDoc(legacy);
+    await col.updateOne({ _id: legacy._id }, { $set: { ...rest, updatedAt: now } });
+  } else if (legacy && current) {
+    await col.deleteOne({ _id: legacy._id });
+    await col.updateOne({ _id: current._id }, { $set: { icon: RARE_FLOWER_ID, imageUrl: RARE_FLOWER_IMAGE, updatedAt: now } });
+  } else if (current) {
+    if (current.icon !== RARE_FLOWER_ID || current.imageUrl !== RARE_FLOWER_IMAGE) {
+      await col.updateOne({ _id: current._id }, { $set: { icon: RARE_FLOWER_ID, imageUrl: RARE_FLOWER_IMAGE, updatedAt: now } });
+    }
+  } else {
+    await col.insertOne({ ...DEFAULT_PLANT_TYPES.find((t) => t.id === RARE_FLOWER_ID), updatedAt: now });
+  }
+  // Cây đã trồng + hạt được tặng + thưởng sự kiện tham chiếu id cũ.
+  const gardens = getCollection("gardens");
+  for (const garden of await gardens.find({ $or: [{ "slots.plant.plantType": LEGACY_RARE_FLOWER_ID }, { "seeds.oke": { $exists: true } }] }).toArray()) {
+    if (migrateGardenRareFlowerRefs(garden)) {
+      await gardens.updateOne({ _id: garden._id }, { $set: { slots: garden.slots, seeds: garden.seeds || {} } });
+    }
+  }
+  const events = getCollection("events");
+  for (const event of await events.find({ "quests.reward.plantTypeId": LEGACY_RARE_FLOWER_ID }).toArray()) {
+    if (migrateEventRareFlowerRefs(event)) {
+      await events.updateOne({ _id: event._id }, { $set: { quests: event.quests } });
+    }
+  }
+}
 
 export async function initPlantTypes() {
   const col = getCollection("plantTypes");
@@ -542,7 +581,9 @@ export async function initPlantTypes() {
   if (count === 0) {
     await col.insertMany(DEFAULT_PLANT_TYPES);
     console.log(`[plantTypes] Seeded ${DEFAULT_PLANT_TYPES.length} default types`);
+    return;
   }
+  await migrateRareFlower();
 }
 
 export async function getAllPlantTypes() {
@@ -566,6 +607,7 @@ function validatePlantTypeRewards(data = {}) {
 }
 
 export async function createPlantType(data) {
+  if (data?.id === LEGACY_RARE_FLOWER_ID) data = normalizeRareFlowerDoc(data);
   const col = getCollection("plantTypes");
   const existing = await col.findOne({ id: data.id });
   if (existing) throw new Error("ID đã tồn tại");
@@ -577,6 +619,9 @@ export async function createPlantType(data) {
 export async function updatePlantType(id, data) {
   const col = getCollection("plantTypes");
   const { _id, rewardWarnings: _ignoredWarnings, ...rawUpdate } = data || {};
+  if (id === RARE_FLOWER_ID || rawUpdate.id === LEGACY_RARE_FLOWER_ID) {
+    rawUpdate.id = RARE_FLOWER_ID; rawUpdate.icon = RARE_FLOWER_ID; rawUpdate.imageUrl = RARE_FLOWER_IMAGE;
+  }
   const updateData = { ...validatePlantTypeRewards(rawUpdate), updatedAt: new Date().toISOString() };
   const result = await col.findOneAndUpdate({ id }, { $set: updateData }, { returnDocument: "after" });
   if (!result) throw new Error("Không tìm thấy loại cây");
