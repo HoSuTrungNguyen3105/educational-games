@@ -87,9 +87,9 @@ router.post("/buy-item", authenticate, async (req, res, next) => {
 
 router.post("/use-item", authenticate, async (req, res, next) => {
   try {
-    const { itemId } = req.body || {};
+    const { itemId, slotIndex } = req.body || {};
     if (!itemId) return sendError(res, "Thiếu itemId", 400);
-    const result = await gardenService.useGardenItem(req.user.sub, itemId);
+    const result = await gardenService.useGardenItem(req.user.sub, itemId, slotIndex===undefined||slotIndex===null?undefined:Number(slotIndex));
     sendSuccess(res, result);
   } catch (e) { sendError(res, e.message, 400); }
 });

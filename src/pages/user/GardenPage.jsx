@@ -4,6 +4,7 @@ import { gardenService, walletService } from "../../services/api.js";
 import { Loader, PrimaryButton, ConfirmModal } from "../../components/ui";
 import PlantIcon from "../../components/garden/PlantIcon.jsx";
 import SeedWheel, { wheelSegments } from "../../components/garden/SeedWheel.jsx";
+import GardenInventoryPanel from "../../components/garden/GardenInventoryPanel.jsx";
 import { useConfirm } from "../../hooks/useConfirm.js";
 import StudentPageHeader, { StudentPageLayout } from "../../components/student/StudentPageHeader.jsx";
 
@@ -36,15 +37,18 @@ export default function GardenPage({ userAuth, onBack, embedded = false }) {
   const [wheelRotation, setWheelRotation] = useState(0);
   const [spinning, setSpinning] = useState(false);
   const [spinResult, setSpinResult] = useState(null);
+  const [invCatalog, setInvCatalog] = useState([]);
   const { askConfirm, confirmProps } = useConfirm();
 
   const load = useCallback(async () => {
     try {
-      const [g, typesRes, wallet] = await Promise.all([
+      const [g, typesRes, wallet, inv] = await Promise.all([
         gardenService.get(),
         gardenService.getPlantTypes().catch(() => null),
         walletService.get().catch(() => null),
+        gardenService.getInventory().catch(() => null),
       ]);
+      if (inv?.catalog) setInvCatalog(inv.catalog);
       setGarden(g || { slots: [], inventory: {}, waterDrops: 0 });
       const list = typesRes?.types || (Array.isArray(typesRes) ? typesRes : []);
       setPlantTypes(list);
@@ -141,6 +145,11 @@ export default function GardenPage({ userAuth, onBack, embedded = false }) {
 
   const mainBtn =
     "flex-1 inline-flex items-center justify-center gap-1 rounded-lg text-white text-xs font-bold py-1.5 transition disabled:opacity-50";
+
+  const handleBuyItem = (item) =>
+    runAction(() => gardenService.buyItem(item.id), `Đã mua ${item.name}! Vào Kho của em để dùng.`);
+  const handleUseItem = (item, slotIndex) =>
+    runAction(() => gardenService.useItem(item.id, slotIndex), (res) => res?.message || `Đã dùng ${item.name}!`);
 
   return (
     <StudentPageLayout embedded={embedded} widthClass="max-w-6xl">
@@ -273,6 +282,7 @@ export default function GardenPage({ userAuth, onBack, embedded = false }) {
                 </div>
                 <p className="mt-1 text-[11px] text-[#8A7C63]">
                   💧 {slot.plant.waterCount ?? 0} lần{type ? ` · +${type.harvestCoin ?? 0} xu` : ""}
+                  {slot.plant.protectedUntil && new Date(slot.plant.protectedUntil) > new Date() ? " · 🛡️ Đang bảo vệ" : ""}
                 </p>
                 <div className="mt-auto flex gap-1 pt-1.5">
                   {ready ? (
@@ -304,6 +314,8 @@ export default function GardenPage({ userAuth, onBack, embedded = false }) {
           })}
         </div>
       )}
+
+      <GardenInventoryPanel catalog={invCatalog} inventory={garden?.inventory || {}} coins={coins} slots={slots} typeById={typeById} busy={busy} onBuy={handleBuyItem} onUse={handleUseItem} />
 
       <p className="mt-2 text-center text-[11px] text-[#8A7C63]">
         Cây lớn dần theo thời gian · giọt nước tự hồi sau mỗi 5 phút (tối đa 50 giọt).

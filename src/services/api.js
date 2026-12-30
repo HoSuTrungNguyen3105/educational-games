@@ -1043,7 +1043,7 @@ export const gardenService = {
   async remove(slotIndex) { return apiFetch("/api/garden/remove", { method: "POST", body: { slotIndex } }); },
   async getInventory() { return apiFetch("/api/garden/inventory"); },
   async buyItem(itemId) { return apiFetch("/api/garden/buy-item", { method: "POST", body: { itemId } }); },
-  async useItem(itemId) { return apiFetch("/api/garden/use-item", { method: "POST", body: { itemId } }); },
+  async useItem(itemId, slotIndex) { return apiFetch("/api/garden/use-item", { method: "POST", body: { itemId, ...(slotIndex!==undefined&&slotIndex!==null?{slotIndex}:{}) } }); },
   async getCatalog() { return apiFetch("/api/garden/catalog"); },
   async updateCatalogItem(itemId, patch) { return apiFetch(`/api/garden/catalog/${encodeURIComponent(itemId)}`, { method: "PUT", body: patch }); },
   async createCatalogItem(item) { return apiFetch("/api/garden/catalog", { method: "POST", body: item }); },

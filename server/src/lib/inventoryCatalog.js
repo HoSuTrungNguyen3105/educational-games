@@ -11,6 +11,7 @@ export const INVENTORY_ITEMS=[
  {id:"compost_bag",name:"Bao đất dinh dưỡng",desc:"Mọi cây đang lớn thêm 25%.",category:"garden",rarity:"common",price:40,icon:"soil",tone:"#92400e",effect:{type:"boost",percent:25}},
  {id:"sun_lamp",name:"Đèn mặt trời",desc:"Sưởi ấm vườn, mọi cây lớn thêm 10%.",category:"garden",rarity:"common",price:35,icon:"sun",tone:"#ea580c",effect:{type:"boost",percent:10}},
  {id:"bee_friend",name:"Bạn ong chăm chỉ",desc:"Ong thụ phấn, mọi cây lớn thêm 20%.",category:"garden",rarity:"rare",price:70,icon:"bee",tone:"#ca8a04",effect:{type:"boost",percent:20}},
+ {id:"garden_shield",name:"Khiên bảo vệ cây",desc:"Bảo vệ 1 cây 24 giờ, không nhổ bỏ nhầm được.",category:"garden",rarity:"rare",price:65,icon:"shield",tone:"#059669",effect:{type:"protect",hours:24}},
  {id:"seed_basket",name:"Giỏ hạt giống",desc:"Nhận 1 hạt hướng dương, 1 hạt hồng, 1 hạt táo.",category:"garden",rarity:"rare",price:60,icon:"basket",tone:"#db2777",effect:{type:"seeds",seeds:{sunflower:1,rose:1,apple:1}}},
  {id:"rainbow_seed",name:"Hạt cầu vồng",desc:"Nhận 1 hạt cây thần kỳ quý hiếm.",category:"special",rarity:"epic",price:220,icon:"rainbow-seed",tone:"#7c3aed",effect:{type:"seeds",seeds:{magic:1}}},
  {id:"xp_tonic",name:"Nước tăng XP",desc:"Nhận ngay 30 XP học tập.",category:"study",rarity:"rare",price:80,icon:"flask",tone:"#0d9488",effect:{type:"xp",amount:30}},

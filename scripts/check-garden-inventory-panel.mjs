@@ -1,0 +1,18 @@
+import fs from "node:fs";
+const read=(p)=>fs.readFileSync(p,"utf8");
+const assert=(c,m)=>{if(!c){console.error("FAIL",m);process.exit(1);}};
+const garden=read("src/pages/user/GardenPage.jsx");
+const panel=read("src/components/garden/GardenInventoryPanel.jsx");
+const inv=read("src/pages/user/InventoryPage.jsx");
+const svc=read("server/src/services/gardenService.js");
+const route=read("server/src/routes/garden.js");
+const api=read("src/services/api.js");
+assert(garden.includes("GardenInventoryPanel")&&garden.includes("getInventory"),"panel in garden");
+assert(panel.includes("Kho vật phẩm")&&panel.includes("Kho của em")&&panel.includes("Cửa hàng"),"tabs");
+assert(panel.includes("onBuy")&&panel.includes("onUse")&&panel.includes("x{qty}"),"buy/use/qty");
+assert(inv.includes("InventoryItemArt"),"shared art");
+assert(api.includes("useItem(itemId, slotIndex)"),"api slot");
+assert(route.includes("slotIndex")&&svc.includes("useGardenItem(userId, itemId, slotIndex)"),"server slot");
+assert(svc.includes('"protect"')&&svc.includes("protectedUntil")&&svc.includes("khiên bảo vệ"),"protect");
+for(const p of ["src/lib/inventoryCatalog.js","server/src/lib/inventoryCatalog.js"])assert(read(p).includes("garden_shield"),"shield "+p);
+console.log("check-garden-inventory-panel OK");
