@@ -119,6 +119,15 @@ export const OFFLINE_GAME_MANIFEST = [
   { id: 'letter-climb', name: "Leo Núi Chữ", tag: "Chữ cái", grad: 'from-amber-400 to-orange-600', engine: 'standalone', thumbnail: 'https://res.cloudinary.com/rngywa06/image/upload/edu-game/vp3g9k4lb52z1pcmfdkl.png', file: 'src/games/offline/letter-climb.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
   { id: 'mini-zoo', name: "Vườn Thú Mini", tag: "Động vật", grad: 'from-lime-400 to-green-600', engine: 'standalone', thumbnail: 'https://res.cloudinary.com/rngywa06/image/upload/edu-game/icyl06jlcumsnacn0enj.png', file: 'src/games/offline/mini-zoo.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
 
+  // Thêm 2026-12-30: Nguyên add parkour công viên bánh kẹo (gom 8 sao,
+  // leo tháp trung tâm) + rà soát thấy 3 file offline khác chưa khai báo.
+  // Trường Học Ma Ám là kinh dị truy đuổi nên gắn minAge 13 + parentHidden
+  // như các nội dung kinh dị khác.
+  { id: 'congvienparkour', name: 'Công Viên Parkour', tag: 'Parkour 3D', grad: 'from-pink-400 to-amber-500', engine: 'standalone', thumbnail: 'cong-vien-parkour.svg', file: 'src/games/offline/congvienparkour.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'mewminigames', name: 'Mèo Mini Games', tag: 'Mini game', grad: 'from-pink-400 to-rose-500', engine: 'standalone', thumbnail: 'meo-mini-games.svg', file: 'src/games/offline/mewminigames.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'phithuyentrithuc', name: 'Phi Thuyền Tri Thức', tag: 'Phiêu lưu vũ trụ', grad: 'from-indigo-400 to-sky-600', engine: 'standalone', thumbnail: 'phi-thuyen-tri-thuc.svg', file: 'src/games/offline/phithuyentrithuc.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'truong-hoc-ma-am', parentHidden: true, minAge: 13, content: 'horror-detective', name: 'Trường Học Ma Ám', tag: 'Kinh dị · Thoát hiểm', grad: 'from-zinc-900 to-emerald-900', engine: 'standalone', thumbnail: 'truong-hoc-ma-am.svg', file: 'src/games/offline/truong-hoc-ma-am.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+
   // School_mission KHÔNG thuộc offline — xem route /school-mission và src/games/school_mission/
 ];
 

@@ -27,7 +27,7 @@ import { Button } from "../buttons/Button.jsx";
  * các thao tác kiểu "Xuất bản", "Đóng", "Chuyển trạng thái" trên các mục
  * đã chọn.
  */
-export function BulkDeleteBar({ count, onDeleteSelected, onDeleteAll, onClear, deleting = false, itemLabel = "mục", actions = [] }) {
+export function BulkDeleteBar({ count, onDeleteSelected, onDeleteAll, onClear, deleting = false, itemLabel = "mục", actions = [], deleteLabel = "Xóa đã chọn", confirmTitle, confirmMessage }) {
   const [confirmKind, setConfirmKind] = useState(null); // 'selected' | 'all' | key của action
 
   if (!count) return null;
@@ -54,7 +54,7 @@ export function BulkDeleteBar({ count, onDeleteSelected, onDeleteAll, onClear, d
         onClick={() => setConfirmKind("selected")}
         className={`${btnBase} data-bulk-delete-bar__button--2 admin-border-danger admin-bg-surface`}
       >
-        <Trash2 className="data-bulk-delete-bar__trash2" /> {deleting ? "Đang xóa..." : "Xóa đã chọn"}
+        <Trash2 className="data-bulk-delete-bar__trash2" /> {deleting ? "Đang xử lý..." : deleteLabel}
       </Button>
       {onDeleteAll && (
         <Button
@@ -77,9 +77,9 @@ export function BulkDeleteBar({ count, onDeleteSelected, onDeleteAll, onClear, d
 
       <ConfirmModal
         open={confirmKind === "selected"}
-        title={`Xóa ${count} ${itemLabel} đã chọn`}
-        message={`Xóa ${count} ${itemLabel} đã chọn? Thao tác này không thể hoàn tác.`}
-        confirmLabel="Xóa đã chọn"
+        title={confirmTitle || `Xóa ${count} ${itemLabel} đã chọn`}
+        message={confirmMessage || `Xóa ${count} ${itemLabel} đã chọn? Thao tác này không thể hoàn tác.`}
+        confirmLabel={deleteLabel}
         onConfirm={() => { setConfirmKind(null); onDeleteSelected?.(); }}
         onClose={() => setConfirmKind(null)}
       />

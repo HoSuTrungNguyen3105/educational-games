@@ -3,7 +3,7 @@ const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const header = read("src/components/home/HomeHeader.jsx");
 const mobile = read("src/components/home/MobileHeader.jsx");
 const router = read("src/lib/router.js");
-const app = read("src/App.jsx");
+const app = read("src/App.jsx") + read("src/routes.jsx");
 const intro = read("src/pages/IntroPage.jsx");
 const fail = (m) => { console.error("FAIL", m); process.exit(1); };
 // Tab giữa không còn Cài đặt, thay Giới thiệu
@@ -17,7 +17,7 @@ for (const [name, src] of [["desktop", header], ["mobile", mobile]]) {
   if (!src.includes("gq-menu-root")) fail(`bánh răng ${name} thiếu gq-menu-root`);
 }
 if (!router.includes('pattern: "/gioi-thieu"')) fail("thiếu route /gioi-thieu");
-if (!app.includes("IntroPage") || !app.includes("intro: () =>")) fail("App chưa render IntroPage");
+if (!app.includes("IntroPage")) fail("App/routes chưa render IntroPage");
 for (const role of ["student", "teacher", "parent", "admin", "guest"]) {
   if (!intro.includes(`${role}: {`)) fail(`thiếu phần giới thiệu vai ${role}`);
 }

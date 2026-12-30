@@ -645,6 +645,7 @@ export const questionBankService = {
   async createSet(data) { return apiFetch("/api/question-banks/sets", { method: "POST", body: data }); },
   async updateSet(id, data) { return apiFetch(`/api/question-banks/sets/${encodeURIComponent(id)}`, { method: "PUT", body: data }); },
   async removeSet(id) { return apiFetch(`/api/question-banks/sets/${encodeURIComponent(id)}`, { method: "DELETE" }); },
+  async bulkRemoveSets(ids) { return apiFetch("/api/question-banks/sets/bulk", { method: "DELETE", body: { ids } }); },
   async checkSetAnswer(setId, questionId, answer) { return apiFetch(`/api/question-banks/sets/${encodeURIComponent(setId)}/check`, { method: "POST", body: { questionId, answer } }); },
   async linkToGame(bankId, gameId) { return apiFetch(`/api/question-banks/${encodeURIComponent(bankId)}/link/${encodeURIComponent(gameId)}`, { method: "POST" }); },
   async bulkLink(bankIds, gameId) { return apiFetch("/api/question-banks/bulk-link", { method: "POST", body: { bankIds, gameId } }); },
@@ -655,6 +656,7 @@ export const questionBankService = {
 export const resultService = {
   async listByGame(gameId, range) { if (hasRange(range)) return fetchRangedList(`/api/results/game/${gameId}`, range); return apiFetch(`/api/results/game/${gameId}`) || []; },
   async submit(result) { return apiFetch("/api/results", { method: "POST", body: result }); },
+  async deleteOrphans() { return apiFetch("/api/results/orphans", { method: "DELETE" }); },
 };
 
 export const gamePlayService = {
@@ -945,6 +947,7 @@ export const classService = {
     return apiFetch(`/api/classes/${id}/students`) || [];
   },
   async removeStudent(classId, studentId) { return apiFetch(`/api/classes/${classId}/students/${studentId}`, { method: "DELETE" }); },
+  async bulkRemoveStudents(classId, ids) { return apiFetch(`/api/classes/${classId}/students/bulk`, { method: "DELETE", body: { ids } }); },
   /** Học sinh chưa có lớp dùng được (định nghĩa chung phía server, khớp
    *  studentsWithoutClass ở Tổng quan) — Điểm danh dùng làm nhóm ảo. */
   async getUnassignedStudents() { return apiFetch("/api/classes/unassigned-students") || []; },
