@@ -12,6 +12,8 @@ assert.ok(oauthAuthorizeUrl("123", "https://x/cb", "st").includes("oauth.zaloapp
 assert.equal(normalizeVnPhone("0903 886 220"), "84903886220");
 const svc = readFileSync(new URL("../server/src/services/zaloOaService.js", import.meta.url), "utf8");
 assert.ok(svc.includes("refreshLeaseUntil") && svc.includes("encryptToken"), "refresh lease + mã hoá");
+assert.ok(svc.includes('import { config } from "../config.js"'), "config named export, không default (crash Render 31/12)");
+assert.ok(!/import config from/.test(svc), "không default import config");
 assert.ok(!svc.includes("console.log"), "không log token");
 const routes = readFileSync(new URL("../server/src/routes/zalo.js", import.meta.url), "utf8");
 assert.ok(routes.includes('requireRoles("admin")') && routes.includes("verifyOAuthState"));
