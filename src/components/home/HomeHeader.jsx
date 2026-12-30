@@ -1,6 +1,6 @@
 import {
   ChevronDown, Coins, House, Info, LayoutDashboard,
-  Settings, Star, Users,
+  Map as MapIcon, Settings, Star, Users,
 } from "lucide-react";
 import { IconUser, ThemeToggle } from "../ui";
 import { logoSrc, shortCount } from "../../lib/homeUtils.js";
@@ -45,6 +45,11 @@ export default function HomeHeader({
     // Dashboard chỉ hiện cho tài khoản được vào khu quản trị (admin/giáo viên).
     ...(canAccessDashboard(role)
       ? [{ key: "dashboard", icon: LayoutDashboard, label: "Dashboard", onClick: () => goTo("/dashboard") }]
+      : []),
+    // Lộ trình học hiện ngay nav desktop (trước chỉ có ở bottom nav mobile
+    // + modal Menu nên desktop khó thấy) — học sinh/admin như menuConfig.
+    ...(["student", "admin"].includes(role)
+      ? [{ key: "learning-path", icon: MapIcon, label: "Lộ trình", onClick: () => goTo("/learning-path") }]
       : []),
     { key: "intro", icon: Info, label: "Giới thiệu", onClick: () => goTo("/gioi-thieu") },
   ];
