@@ -7,6 +7,7 @@ import {
 
 export const SECTIONS = [
   { id: "overview", label: "Tổng quan của con", icon: LayoutDashboard, childScoped: true },
+  { id: "today", label: "Hôm nay của các con", icon: CalendarCheck },
   { id: "weekly-report", label: "Báo cáo tuần", icon: BarChart3, childScoped: true },
   { id: "children", label: "Quản lí con", icon: Users },
   { id: "heatmap", label: "Bản đồ nhiệt điểm mù", icon: Flame, childScoped: true },

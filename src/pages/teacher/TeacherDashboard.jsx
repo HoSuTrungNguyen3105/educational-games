@@ -24,6 +24,7 @@ import {
 } from 'lucide-react'
 import { ChartCard, TrendChart, BarsChart, DonutChart, ChartLegend, seriesColor } from '../../components/charts'
 import { formatNumberVN } from "../../lib/formatVi.js";
+import TeacherTodayCard from "./TeacherTodayCard.jsx";
 
 /* eslint-disable react-hooks/set-state-in-effect */
 
@@ -460,6 +461,7 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
 
   return (
     <div className="teacher-dashboard__block--6">
+      <TeacherTodayCard />
       {/* Dải chỉ số chính */}
       <div className="teacher-dashboard__grid--2">
         {(stats.kpis || []).map((kpi) => <KpiCard key={kpi.key} kpi={kpi} />)}

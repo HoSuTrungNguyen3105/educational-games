@@ -3976,3 +3976,28 @@
 .english-b1-section__suggestion-title{font-size:.875rem;line-height:1.2rem;font-weight:700;color:#1e293b}
 .english-b1-section__suggestion-reason{font-size:.75rem;line-height:1.15rem;color:#64748b}
 @media (max-width:639px){.english-b1-section__activity-row{grid-template-columns:minmax(0,1fr);gap:.15rem}.english-b1-section__activity-meta{white-space:normal}}
+/* GV3/PH1/PH3/PH5/PH6/PH7/PH8 hub */
+.edu-parent-shell{font-size:calc(1rem * var(--parent-font-scale,1.15))}
+.parent-hub{display:flex;flex-direction:column;gap:1rem}
+.parent-hub__title{font-size:1.5em;font-weight:800}
+.parent-hub__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem}
+.parent-hub__card{display:flex;flex-direction:column;gap:.6rem;padding:1rem}
+.parent-hub__card-title{font-size:1.2em;font-weight:800}
+.parent-hub__subtitle{font-weight:700}
+.parent-hub__text,.parent-hub__note{line-height:1.55}
+.parent-hub__steps{display:flex;flex-direction:column;gap:.45rem;padding-left:1.2rem;line-height:1.5}
+.parent-hub__label{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.child-scope-bar__chips{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
+.child-scope-bar__chip{border-radius:999px;padding:.45rem .9rem;border:1px solid #cbd5e1;background:#fff}
+.child-scope-bar__chip--active{background:#2563eb;color:#fff;border-color:#2563eb;font-weight:700}
+.notifications-section__ack-row{display:flex;gap:.6rem;align-items:center}
+.notifications-section__ack-row>*:first-child{flex:1;min-width:0}
+.notifications-section__ack-done{color:#15803d;font-weight:700;white-space:nowrap}
+.teacher-today{display:flex;flex-direction:column;gap:.7rem;padding:1rem;border-radius:1rem;background:#fff7ed;border:1px solid #fed7aa;margin-bottom:1rem}
+.teacher-today__title{font-size:1.15rem;font-weight:800}
+.teacher-today__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem}
+.teacher-today__tile{display:flex;flex-direction:column;gap:.2rem;align-items:flex-start;padding:.8rem;border-radius:.8rem;background:#fff;border:1px solid #e2e8f0;text-align:left}
+.teacher-today__number{font-size:1.6rem;line-height:1}
+.teacher-today__text{line-height:1.5}
+.teacher-today__remind{margin-left:.5rem}
+@media (max-width:640px){.notifications-section__ack-row{flex-direction:column;align-items:stretch}}
