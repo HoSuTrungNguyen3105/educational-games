@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { OFFLINE_GAMES, SCHOOL_RPG_GAME } from "../components/home/homeConstants.js";
+import { OFFLINE_GAMES, PARKOUR_GAME, SCHOOL_RPG_GAME } from "../components/home/homeConstants.js";
 import { STORY_GAMES } from "../components/StoryCollectionPicker.jsx";
 import { canAccessAgeRestrictedContent } from "../games/offline/games-src/manifest.js";
 import { gameThumbnail } from "../lib/gameThumbnail.js";
@@ -91,10 +91,26 @@ export default function useHomeGameCards({ games, templates, onSelectGame, recen
     [userAuth?.user]
   );
 
-  // Truyện tương tác đã có mục riêng nên không lặp lại ở rail Game thư giãn.
+  // Truyện tương tác + Công Viên Parkour đã có mục riêng ở home nên
+  // không lặp lại ở rail Game thư giãn (tìm kiếm/chơi tiếp vẫn thấy).
   const offlineDisplayCards = useMemo(
-    () => offlineCards.filter((c) => !STORY_GAMES.some((g) => g.id === c.key)),
+    () => offlineCards.filter((c) => c.key !== PARKOUR_GAME?.id && !STORY_GAMES.some((g) => g.id === c.key)),
     [offlineCards]
+  );
+
+  const parkourCard = useMemo(
+    () => (PARKOUR_GAME ? {
+      key: PARKOUR_GAME.id,
+      name: PARKOUR_GAME.name,
+      icon: PARKOUR_GAME.icon || "🏃",
+      thumb: PARKOUR_GAME.thumb,
+      tint: PARKOUR_GAME.tint,
+      badge: "Parkour 3D",
+      mode: "solo",
+      age: PARKOUR_GAME.tag,
+      play: () => navigate(PARKOUR_GAME.path),
+    } : null),
+    []
   );
 
   const schoolRpgCard = useMemo(
@@ -157,6 +173,6 @@ export default function useHomeGameCards({ games, templates, onSelectGame, recen
 
   return {
     visibleGames, subjectCards, onlineGameCards, todayGames, mathGames,
-    offlineDisplayCards, schoolRpgCard, searchPool, searching, searchResults, continueCards,
+    offlineDisplayCards, parkourCard, schoolRpgCard, searchPool, searching, searchResults, continueCards,
   };
 }

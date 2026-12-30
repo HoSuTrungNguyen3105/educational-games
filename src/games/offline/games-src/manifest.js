@@ -20,6 +20,18 @@ export const STORY_COLLECTION = {
   tint: '#334155',
 };
 
+// Mục riêng Công Viên Parkour (Nguyên chốt 30/12): game nằm trong folder
+// riêng congvienparkour/parkour/ (index.html + style.css + game.js +
+// three.min.js), trang chủ hiện section riêng như Trường học/Truyện tương
+// tác và không lặp lại ở rail Game thư giãn.
+export const PARKOUR_COLLECTION = {
+  id: 'parkour',
+  name: 'Công Viên Parkour',
+  tag: 'Parkour 3D · Leo tháp giữa công viên',
+  icon: '🏃',
+  tint: '#EC4899',
+};
+
 export const OFFLINE_GAME_MANIFEST = [
   // Thêm 2026-12-16: Nguyên add HTML vào src/games/_shared/ — bản chơi
   // nằm ở src/games/offline/<slug>.html để route /offline/<slug>, thẻ home
@@ -123,7 +135,7 @@ export const OFFLINE_GAME_MANIFEST = [
   // leo tháp trung tâm) + rà soát thấy 3 file offline khác chưa khai báo.
   // Trường Học Ma Ám là kinh dị truy đuổi nên gắn minAge 13 + parentHidden
   // như các nội dung kinh dị khác.
-  { id: 'congvienparkour', name: 'Công Viên Parkour', tag: 'Parkour 3D', grad: 'from-pink-400 to-amber-500', engine: 'standalone', thumbnail: 'cong-vien-parkour.svg', file: 'src/games/offline/congvienparkour.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
+  { id: 'congvienparkour', collection: 'parkour', name: 'Công Viên Parkour', tag: 'Parkour 3D · Leo tháp', grad: 'from-pink-400 to-amber-500', engine: 'folder', thumbnail: 'cong-vien-parkour.svg', file: 'src/games/offline/congvienparkour/parkour/index.html', folder: 'src/games/offline/congvienparkour/parkour', type: 'play-to-learn', playMode: 'offline', version: 2 },
   { id: 'mewminigames', name: 'Mèo Mini Games', tag: 'Mini game', grad: 'from-pink-400 to-rose-500', engine: 'standalone', thumbnail: 'meo-mini-games.svg', file: 'src/games/offline/mewminigames.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
   { id: 'phithuyentrithuc', name: 'Phi Thuyền Tri Thức', tag: 'Phiêu lưu vũ trụ', grad: 'from-indigo-400 to-sky-600', engine: 'standalone', thumbnail: 'phi-thuyen-tri-thuc.svg', file: 'src/games/offline/phithuyentrithuc.html', type: 'play-to-learn', playMode: 'offline', version: 1 },
   { id: 'truong-hoc-ma-am', parentHidden: true, minAge: 13, content: 'horror-detective', name: 'Trường Học Ma Ám', tag: 'Kinh dị · Thoát hiểm', grad: 'from-zinc-900 to-emerald-900', engine: 'standalone', thumbnail: 'truong-hoc-ma-am.svg', file: 'src/games/offline/truong-hoc-ma-am.html', type: 'play-to-learn', playMode: 'offline', version: 1 },

@@ -110,7 +110,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
 
   const {
     visibleGames, subjectCards, onlineGameCards, todayGames, mathGames,
-    offlineDisplayCards, schoolRpgCard, searchPool, searching, searchResults, continueCards,
+    offlineDisplayCards, parkourCard, schoolRpgCard, searchPool, searching, searchResults, continueCards,
   } = useHomeGameCards({ games, templates, onSelectGame, recentProgress, userAuth, query });
 
   // Đang lọc theo môn thì hiện hết game của môn đó, không cắt ở PREVIEW_GAMES.
@@ -504,6 +504,23 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
             cta="Chọn truyện →"
             ariaLabel="Mở hộp chọn truyện tương tác"
             onClick={() => setStoryPickerOpen(true)}
+          />
+        </section>
+        )}
+
+{parkourCard && (
+        <section className="gq-sect" id="parkour-section">
+          <HomeSectionHead icon={<Gamepad2 className="w-5 h-5 text-pink-500" />} title="Công Viên Parkour" sub="Parkour 3D · leo tháp giữa công viên bánh kẹo" />
+          <HeroBanner
+            thumb={parkourCard.thumb}
+            style={{ background: "linear-gradient(120deg,#9d174d,#ec4899 55%,#f59e0b)" }}
+            ctaStyle={{ color: "#9d174d" }}
+            badge="🏃 Parkour 3D · Thường tầng 10 · Khó tầng 20"
+            title="Công Viên Parkour"
+            sub="Chạy, nhảy 2 lần, leo lưới, trượt cáp và gom sao để lên đỉnh tháp giữa công viên!"
+            cta="Vào parkour ngay →"
+            ariaLabel="Vào chơi Công Viên Parkour"
+            onClick={parkourCard.play}
           />
         </section>
         )}

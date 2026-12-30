@@ -23,4 +23,14 @@ if (!read("src/pages/teacher/QuestionSetsPanel.jsx").includes("bulkRemoveSets"))
 if (!read("src/pages/teacher/ClassStudents.jsx").includes("bulkRemoveStudents")) fail("ClassStudents chưa nối gỡ hàng loạt");
 const dash = read("src/pages/teacher/TeacherDashboard.jsx");
 if (!dash.includes("deleteOrphans") || !dash.includes('user?.role === "admin"')) fail("Dashboard chưa nối dọn phiếu mồ côi cho admin");
-console.log(`check-parkour-audit OK (${html.length} game offline đều có manifest)`);
+// Công Viên Parkour dạng folder riêng + section home riêng (30/12)
+if (existsSync(new URL("../src/games/offline/congvienparkour.html", import.meta.url))) fail("html parkour cũ chưa xoá");
+for (const f of ["index.html", "style.css", "game.js", "three.min.js"]) {
+  if (!existsSync(new URL(`../src/games/offline/congvienparkour/parkour/${f}`, import.meta.url))) fail(`thiếu file parkour ${f}`);
+}
+const parkourLine = manifest.split("\n").find((l) => l.includes("'congvienparkour'"));
+if (!parkourLine.includes("congvienparkour/parkour/index.html") || !parkourLine.includes("collection: 'parkour'")) fail("manifest parkour chưa trỏ folder/collection");
+if (!read("src/pages/OfflineGamePage.jsx").includes("loadParkourFolderHtml")) fail("OfflineGamePage chưa nạp game folder parkour");
+if (!read("src/screens/HomeScreen.jsx").includes('id="parkour-section"')) fail("home chưa có section parkour riêng");
+if (!read("src/hooks/useHomeGameCards.js").includes("c.key !== PARKOUR_GAME?.id")) fail("parkour còn lặp ở rail Game thư giãn");
+console.log(`check-parkour-audit OK (${html.length} game offline đều có manifest, parkour folder + section riêng)`);
