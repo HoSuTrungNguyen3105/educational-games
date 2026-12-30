@@ -936,6 +936,11 @@ export const hubService = {
   async adminParentPrefs(parentId) { return apiFetch(`/api/hub/admin/parents/${parentId}/prefs`); },
   async saveAdminParentPrefs(parentId, prefs) { return apiFetch(`/api/hub/admin/parents/${parentId}/prefs`, { method: "PUT", body: prefs }); },
   async sendDigest() { return apiFetch("/api/hub/parent/digest/send", { method: "POST", body: {} }); },
+  async zaloStatus() { return apiFetch("/api/zalo/admin/status"); },
+  async zaloOauthUrl() { return apiFetch("/api/zalo/admin/oauth-url"); },
+  async zaloRefresh() { return apiFetch("/api/zalo/admin/refresh", { method: "POST", body: {} }); },
+  async zaloSaveTemplate(templateId) { return apiFetch("/api/zalo/admin/template", { method: "PUT", body: { templateId } }); },
+  async zaloTest(payload) { return apiFetch("/api/zalo/admin/test", { method: "POST", body: payload }); },
   async calendarIcs() {
     const res = await apiFetchRaw("/api/hub/parent/calendar.ics");
     if (!res.ok) throw new Error("Không tải được lịch");

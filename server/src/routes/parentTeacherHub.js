@@ -6,6 +6,7 @@ import * as parentService from "../services/parentService.js";
 import * as notificationService from "../services/notificationService.js";
 import { isMailConfigured, sendMail } from "../services/mailService.js";
 import { normalizeParentPrefs, isQuietHour, buildTonightPlan, buildIcs, googleCalendarUrl } from "../services/parentTeacherHubLogic.js";
+import { getZaloStatus, sendCsMessage, sendZnsMessage } from "../services/zaloOaService.js";
 
 // GV3/PH1/PH3/PH5/PH6/PH7/PH8 — hub việc hôm nay giáo viên + phụ huynh.
 const router = Router();
@@ -23,11 +24,12 @@ async function savePrefs(parentId, raw, actorId) {
   await getCollection(PREFS).updateOne({ parentId }, { $set: { parentId, ...prefs, updatedBy: actorId, updatedAt: new Date().toISOString() } }, { upsert: true });
   return prefs;
 }
-function channelStatus(prefs, parent) {
+async function channelStatus(prefs, parent) {
+  const zalo = await getZaloStatus().catch(() => ({ configured: false }));
   return {
     email: { enabled: prefs.channels.email, configured: isMailConfigured() && Boolean(parent?.email), note: !isMailConfigured() ? "Chưa gắn EMAIL_USER/EMAIL_PASS trên server" : !parent?.email ? "Tài khoản chưa có email" : "Sẵn sàng" },
     push: { enabled: prefs.channels.push, configured: true, note: "Thông báo đẩy qua app/thiết bị đã đăng ký" },
-    zalo: { enabled: prefs.channels.zalo, configured: Boolean(process.env.ZALO_OA_ACCESS_TOKEN), note: process.env.ZALO_OA_ACCESS_TOKEN ? "Sẵn sàng" : "Chưa cấu hình Zalo OA — chưa gửi được, không giả lập" },
+    zalo: { enabled: prefs.channels.zalo, configured: zalo.configured && Boolean(parent?.zaloUserId || (zalo.templateId && parent?.phone)), note: !zalo.configured ? "Chưa cấu hình Zalo OA — admin vào Cài Zalo OA cấp quyền" : parent?.zaloUserId ? "Sẵn sàng (tin tư vấn)" : zalo.templateId && parent?.phone ? "Sẵn sàng (ZNS theo SĐT)" : "Cần phụ huynh quan tâm OA (user_id) hoặc cấu hình ZNS + SĐT" },
   };
 }
 
@@ -112,7 +114,7 @@ router.post("/teacher/unacked/remind", authenticate, requireRoles("teacher", "ad
 // ── PH7 + PH1 prefs: phụ huynh tự chỉnh, admin chỉnh riêng từng phụ huynh ──
 router.get("/parent/prefs", authenticate, requireRoles("parent"), async (req, res) => {
   try { const me = await getCollection("users").findOne({ id: uidOf(req) }); const prefs = await getPrefs(uidOf(req));
-    return sendSuccess(res, { prefs, channels: channelStatus(prefs, me) }); } catch (e) { return fail(res, e); }
+    return sendSuccess(res, { prefs, channels: await channelStatus(prefs, me) }); } catch (e) { return fail(res, e); }
 });
 router.put("/parent/prefs", authenticate, requireRoles("parent"), async (req, res) => {
   try { return sendSuccess(res, { prefs: await savePrefs(uidOf(req), req.body || {}, uidOf(req)) }); } catch (e) { return fail(res, e); }
@@ -178,7 +180,7 @@ router.post("/parent/digest/send", authenticate, requireRoles("parent"), async (
     const me = uidOf(req);
     const parent = await getCollection("users").findOne({ id: me });
     const prefs = await getPrefs(me);
-    const status = channelStatus(prefs, parent);
+    const status = await channelStatus(prefs, parent);
     const hub = await parentHub(me);
     const lines = hub.children.map((c) => `${c.child.name}: ${c.overdue.length} bài quá hạn, ${c.dueSoon.length} bài sắp hạn. Tối nay: ${c.tonight.steps[0]?.title || "đọc cùng con"}`);
     const text = lines.length ? lines.join("\n") : "Chưa liên kết con nào.";
@@ -193,7 +195,8 @@ router.post("/parent/digest/send", authenticate, requireRoles("parent"), async (
       try {
         if (channel === "email") await sendMail({ to: parent.email, subject: "EduPlay — Tóm tắt hôm nay của con", text, fromName: "EduPlay" });
         else if (channel === "push") await notificationService.createNotification({ fromUserId: "system", toUserId: me, type: "PARENT_DIGEST", title: "Tóm tắt hôm nay của con", message: text, link: "#/parent/today" });
-        else { results[channel] = "not_configured"; continue; } // Zalo OA chưa nối API gửi — trung thực
+        else if (parent.zaloUserId) await sendCsMessage(parent.zaloUserId, `EduPlay — Tóm tắt hôm nay của con\n${text}`);
+        else await sendZnsMessage(parent.phone, { customer_name: parent.name || "Phụ huynh", name: parent.name || "Phụ huynh", content: text });
         await getCollection(LOG).insertOne({ kind: "digest", parentId: me, channel, day, at: new Date().toISOString() });
         results[channel] = "sent";
       } catch (err) { results[channel] = `error: ${err.message}`; }

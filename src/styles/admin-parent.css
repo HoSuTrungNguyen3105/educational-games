@@ -4001,3 +4001,10 @@
 .teacher-today__text{line-height:1.5}
 .teacher-today__remind{margin-left:.5rem}
 @media (max-width:640px){.notifications-section__ack-row{flex-direction:column;align-items:stretch}}
+.zalo-oa-admin{max-width:880px;margin:0 auto;padding:1rem;display:flex;flex-direction:column;gap:1rem}
+.zalo-oa-admin__status{line-height:1.6}
+.zalo-oa-admin__card{background:#fff;border:1px solid #e2e8f0;border-radius:.9rem;padding:1rem;line-height:1.65}
+.zalo-oa-admin__card code{word-break:break-all;background:#f1f5f9;padding:.1rem .35rem;border-radius:.35rem}
+.zalo-oa-admin__actions{display:flex;gap:.6rem;flex-wrap:wrap}
+.zalo-oa-admin__form{display:flex;gap:.8rem;flex-wrap:wrap;align-items:end}
+.zalo-oa-admin__form label{display:flex;flex-direction:column;gap:.3rem;flex:1 1 220px}

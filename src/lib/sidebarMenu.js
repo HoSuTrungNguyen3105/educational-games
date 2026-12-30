@@ -120,6 +120,7 @@ export const SECTIONS = [
     items: [
       m('ai-studio', 'Xưởng sáng tạo AI', Sparkles),
       m('ai-manage', 'Quản lý AI', Bot, 'reports.delete'),
+      m('zalo-oa', 'Cài Zalo OA', MessageCircle, 'reports.delete', 'zalo-oa', 'zalo oa thong bao phu huynh token'),
       m('ai-analysis', 'Phân tích AI', BrainCircuit, 'reports.view'),
       // Chỉ ADMIN xem được (API chốt requireRoles admin). `reports.delete` giáo viên không có.
       m('ai-history', 'Lịch sử hỏi AI', History, 'reports.delete'),

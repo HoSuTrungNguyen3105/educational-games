@@ -56,6 +56,7 @@ export const ADMIN_PAGE_IMPORTERS = {
   'admin-ai-analysis': () => import('./AiStudentAnalysisPage.jsx'),
   'admin-ai-history': () => import('./AiChatHistoryPage.jsx'),
   'admin-ai-manage': () => import('./AiManagementPage.jsx'),
+  'admin-zalo-oa': () => import('./ZaloOaAdminPage.jsx'),
   'admin-novel-reader': () => import('./NovelReaderPage.jsx'),
   'admin-branching-novel': () => import('./BranchingNovelPage.jsx'),
   'admin-vth-config': () => import('./VthConfigManagement.jsx'),
