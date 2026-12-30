@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { apiFetch, gardenService } from "../../services/api.js";
 import { matchesQuery } from "../../lib/searchText.js";
 import { rangeAll } from "../../lib/rangePagination.js";
@@ -28,7 +29,7 @@ const DEFAULT_PALETTE = { stem: "#5B8C3A", leaf: "#7CB342", leafDark: "#4C7A2A",
 
 const emptyForm = {
   id: "", name: "", icon: "sunflower", kind: "bloom", stages: 3,
-  growthTime: 300000, harvestCoin: 20, seedPrice: 5, rarity: "common",
+  growthTime: 300000, harvestCoin: 20, seedPrice: 5, rarity: "common", spinChancePercent: 0,
   palette: { ...DEFAULT_PALETTE },
 };
 
@@ -51,9 +52,67 @@ const RARITY_COLORS = {
 const rarityLabel = (t) => RARITY_OPTIONS.find((r) => r.value === t.rarity)?.label || t.rarity;
 const kindLabel = (t) => PLANT_KINDS.find((k) => k.value === (t.kind || "bloom"))?.label || t.kind || "bloom";
 
+
+// Panel admin set tỉ lệ % vòng quay hạt giống từng cây, tổng đúng 100%.
+function SpinChancePanel({ showToast }) {
+  const [types, setTypes] = useState([]);
+  const [chances, setChances] = useState({});
+  const [saving, setSaving] = useState(false);
+  const load = async () => {
+    try {
+      const res = await gardenService.getPlantTypes();
+      const list = res?.types || [];
+      setTypes(list);
+      setChances(Object.fromEntries(list.map((t) => [t.id, t.spinChancePercent ?? 0])));
+    } catch { /* danh sách chính vẫn hiện lỗi riêng */ }
+  };
+  useEffect(() => { load(); }, []);
+  const total = Math.round(Object.values(chances).reduce((sum, n) => sum + (Number(n) || 0), 0) * 100) / 100;
+  const save = async () => {
+    if (total !== 100) { showToast(`Tổng tỉ lệ phải đúng 100% (hiện ${total}%)`, "error"); return; }
+    setSaving(true);
+    try {
+      await gardenService.updateSpinChances(chances);
+      showToast("Đã lưu tỉ lệ vòng quay hạt giống!", "success");
+      await load();
+    } catch (e) { showToast(e?.message || "Lưu tỉ lệ không được", "error"); }
+    finally { setSaving(false); }
+  };
+  if (!types.length) return null;
+  return (
+    <section className="plant-type__spin-chances">
+      <h3 className="plant-type__spin-chances-title">🎡 Tỉ lệ vòng quay hạt giống</h3>
+      <p className="plant-type__spin-chances-note">Học sinh quay vòng ở Khu vườn, trúng cây theo tỉ lệ này. Tổng phải đúng 100%.</p>
+      <div className="plant-type__spin-chances-grid">
+        {types.map((t) => (
+          <label key={t.id} className="plant-type__spin-chances-item">
+            <span>{t.name} <small>({t.seedPrice ?? 0} xu)</small></span>
+            <span className="plant-type__spin-chances-input">
+              <Input variant="plain" eventChange type="number" min="0" max="100" step="0.01"
+                value={chances[t.id] ?? 0}
+                onChange={(e) => setChances((prev) => ({ ...prev, [t.id]: e.target.value === "" ? "" : +e.target.value }))} />
+              %
+            </span>
+          </label>
+        ))}
+      </div>
+      <div className="plant-type__spin-chances-foot">
+        <strong className={total === 100 ? "plant-type__spin-chances-total--ok" : "plant-type__spin-chances-total--bad"}>
+          Tổng: {total}%{total === 100 ? " ✓" : " — cần đúng 100%"}
+        </strong>
+        <Button variant="primary" onClick={save} disabled={saving || total !== 100}>
+          {saving ? "Đang lưu..." : "Lưu tỉ lệ vòng quay"}
+        </Button>
+      </div>
+    </section>
+  );
+}
+
 export default function PlantTypeManagement({ showToast }) {
   const inputCls = "plant-type__field note-card";
   return (
+    <>
+    <SpinChancePanel showToast={showToast} />
     <CrudManagementPage
       showToast={showToast}
       mode="client"
@@ -84,7 +143,7 @@ export default function PlantTypeManagement({ showToast }) {
       toForm={(t) => ({
         id: t.id, name: t.name, icon: t.icon || "sunflower", kind: t.kind || "bloom",
         stages: t.stages || 3, growthTime: t.growthTime || 300000,
-        harvestCoin: t.harvestCoin || 10, seedPrice: t.seedPrice || 5,
+        harvestCoin: t.harvestCoin ?? 10, seedPrice: t.seedPrice ?? 5, spinChancePercent: t.spinChancePercent ?? 0,
         rarity: t.rarity || "common",
         palette: { ...DEFAULT_PALETTE, ...(t.palette || {}) },
       })}
@@ -107,6 +166,7 @@ export default function PlantTypeManagement({ showToast }) {
         { header: "Giai đoạn", className: "plant-type__crud-management-page--5", cell: (t) => t.stages },
         { header: "Thời gian", className: "plant-type__crud-management-page--4 admin-muted-text", cell: (t) => formatMs(t.growthTime) },
         { header: "Giá hạt", className: "plant-type__crud-management-page--6", cell: (t) => t.seedPrice },
+        { header: "Tỉ lệ quay", className: "plant-type__crud-management-page--6", cell: (t) => `${t.spinChancePercent ?? 0}%` },
         { header: "Thu hoạch", className: "plant-type__crud-management-page--7", cell: (t) => `+${t.harvestCoin}` },
         {
           header: "Độ hiếm",
@@ -168,6 +228,9 @@ export default function PlantTypeManagement({ showToast }) {
             <Field label="Giá hạt giống (tối đa 5.000)">
               <Input variant="plain" eventChange type="number" min="0" max="5000" step="1" value={form.seedPrice} onChange={(e) => setField("seedPrice", +e.target.value)} className={inputCls} />
             </Field>
+            <Field label="Tỉ lệ trúng vòng quay (%)" hint="Tổng mọi cây phải đúng 100% — sửa hàng loạt ở panel phía trên">
+              <Input variant="plain" eventChange type="number" min="0" max="100" step="0.01" value={form.spinChancePercent} onChange={(e) => setField("spinChancePercent", +e.target.value)} className={inputCls} />
+            </Field>
             <Field label="Xu thu hoạch (tối đa 5.000)">
               <Input variant="plain" eventChange type="number" min="0" max="5000" step="1" value={form.harvestCoin} onChange={(e) => setField("harvestCoin", +e.target.value)} className={inputCls} />
             </Field>
@@ -193,5 +256,6 @@ export default function PlantTypeManagement({ showToast }) {
         </Modal>
       )}
     />
+    </>
   );
 }

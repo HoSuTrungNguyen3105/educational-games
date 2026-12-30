@@ -13,11 +13,16 @@ router.get("/", authenticate, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.post("/plant", authenticate, async (req, res, next) => {
+// Chọn hạt trực tiếp đã bỏ: trồng cây qua vòng quay may mắn.
+router.post("/plant", authenticate, async (req, res) => {
+  sendError(res, "Chọn hạt trực tiếp đã bỏ — hãy quay vòng quay hạt giống nhé", 410);
+});
+
+router.post("/spin-plant", authenticate, async (req, res) => {
   try {
-    const { slotIndex, plantType } = req.body || {};
-    if (slotIndex === undefined || !plantType) return sendError(res, "Thiếu slotIndex hoặc plantType", 400);
-    const result = await gardenService.plantTree(req.user.sub, Number(slotIndex), plantType);
+    const { slotIndex, requestId } = req.body || {};
+    if (slotIndex === undefined) return sendError(res, "Thiếu slotIndex", 400);
+    const result = await gardenService.spinPlantTree(req.user.sub, Number(slotIndex), requestId);
     sendSuccess(res, result);
   } catch (e) { sendError(res, e.message, 400); }
 });

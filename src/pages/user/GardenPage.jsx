@@ -3,6 +3,7 @@ import { Sprout, Droplets, Coins, RefreshCw, Trash2, Wheat, X } from "lucide-rea
 import { gardenService, walletService } from "../../services/api.js";
 import { Loader, PrimaryButton, ConfirmModal } from "../../components/ui";
 import PlantIcon from "../../components/garden/PlantIcon.jsx";
+import SeedWheel, { wheelSegments } from "../../components/garden/SeedWheel.jsx";
 import { useConfirm } from "../../hooks/useConfirm.js";
 import StudentPageHeader, { StudentPageLayout } from "../../components/student/StudentPageHeader.jsx";
 
@@ -24,6 +25,9 @@ export default function GardenPage({ userAuth, onBack, embedded = false }) {
   const [busy, setBusy] = useState(false);
   const [plantingSlot, setPlantingSlot] = useState(null);
   const [toast, setToast] = useState(null);
+  const [wheelRotation, setWheelRotation] = useState(0);
+  const [spinning, setSpinning] = useState(false);
+  const [spinResult, setSpinResult] = useState(null);
   const { askConfirm, confirmProps } = useConfirm();
 
   const load = useCallback(async () => {
@@ -81,11 +85,31 @@ export default function GardenPage({ userAuth, onBack, embedded = false }) {
     }
   };
 
-  const handlePlant = (type) =>
-    runAction(
-      () => gardenService.plant(plantingSlot, type.id),
-      `Đã trồng ${type.name}!`,
-    ).then(() => setPlantingSlot(null));
+  // Quay vòng hạt giống cho ô đất đang chọn: server random theo % admin
+  // set, đủ xu trừ giá + trồng ngay, thiếu xu mất cây trúng không trừ tiền.
+  const handleSpin = async () => {
+    if (spinning || busy || plantingSlot === null) return;
+    setSpinning(true); setSpinResult(null); setToast(null);
+    let res;
+    try {
+      const requestId = `spin_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      res = await gardenService.spinPlant(plantingSlot, requestId);
+    } catch (e) {
+      setToast({ type: "error", msg: e?.message || "Quay không được, thử lại nhé" });
+      setSpinning(false);
+      return;
+    }
+    const seg = wheelSegments(plantTypes).find((x) => x.type.id === res?.plantType?.id);
+    const center = seg ? seg.center : 0;
+    setWheelRotation((prev) => prev + 5 * 360 + ((360 - center - (prev % 360)) % 360 + 360) % 360);
+    setTimeout(async () => {
+      setSpinResult(res);
+      setToast({ type: res.planted ? "success" : "error", msg: res.message });
+      setSpinning(false);
+      await load();
+      if (res.planted) setPlantingSlot(null);
+    }, 4100);
+  };
 
   const handleWater = (slot) =>
     runAction(() => gardenService.water(slot.index), "Đã tưới nước cho cây!");
@@ -152,45 +176,53 @@ export default function GardenPage({ userAuth, onBack, embedded = false }) {
         </div>
       )}
 
-      {/* Bảng chọn hạt giống khi bấm vào ô trống */}
+      {/* Vòng quay hạt giống khi bấm vào ô trống */}
       {plantingSlot !== null && (
         <div className="note-card p-4 sm:p-5 mb-5">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-display text-base text-ink">Chọn hạt giống cho ô {plantingSlot + 1}</h3>
-            <button onClick={() => setPlantingSlot(null)} className="text-slate-400 hover:text-ink" aria-label="Đóng">
+            <h3 className="font-display text-base text-ink">🎡 Vòng quay hạt giống — ô {plantingSlot + 1}</h3>
+            <button onClick={() => !spinning && setPlantingSlot(null)} disabled={spinning} className="text-slate-400 hover:text-ink disabled:opacity-40" aria-label="Đóng">
               <X className="w-5 h-5" />
             </button>
           </div>
           {plantTypes.length === 0 ? (
-            <p className="text-sm text-[#8A7C63]">Chưa có loại cây nào để trồng. Thầy cô thêm loại cây ở trang quản trị nhé!</p>
+            <p className="text-sm text-[#8A7C63]">Chưa có loại cây nào để quay. Thầy cô thêm loại cây ở trang quản trị nhé!</p>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {plantTypes.map((t) => {
-                const afford = coins >= (t.seedPrice || 0);
-                return (
-                  <button
-                    key={t.id}
-                    disabled={busy || !afford}
-                    onClick={() => handlePlant(t)}
-                    className="flex items-center gap-3 p-3 rounded-2xl border border-emerald-100 bg-emerald-50/50 hover:bg-emerald-50 transition text-left disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    <PlantIcon icon={t.icon || t.id} palette={t.palette} size={44} className="shrink-0" />
+            <div className="flex flex-col items-center gap-4">
+              <SeedWheel types={plantTypes} rotation={wheelRotation} spinning={spinning} />
+              <p className="text-sm text-[#8A7C63] text-center max-w-md">
+                Quay trúng cây nào, đủ xu thì mua và trồng ngay cây đó vào ô {plantingSlot + 1}.
+                Không đủ xu thì cây trúng bị mất, không trừ xu nào. Tỉ lệ % do thầy cô cài đặt.
+              </p>
+              <button
+                onClick={handleSpin}
+                disabled={spinning || busy}
+                className="rounded-full bg-emerald-500 text-white font-extrabold px-8 py-3 text-base shadow hover:bg-emerald-600 transition disabled:opacity-50"
+              >
+                {spinning ? "Đang quay…" : "🎡 Quay ngay"}
+              </button>
+              {spinResult && !spinning && (
+                <div className={`flex items-center gap-3 rounded-2xl border px-4 py-3 ${spinResult.planted ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50"}`}>
+                  <PlantIcon icon={spinResult.plantType?.icon || spinResult.plantType?.id} palette={spinResult.plantType?.palette} size={44} />
+                  <div className="text-sm">
+                    <p className="font-bold text-ink">{spinResult.planted ? "Đã trồng" : "Mất cây trúng"}: {spinResult.plantType?.name}</p>
+                    <p className="text-[#8A7C63]">{spinResult.message}</p>
+                  </div>
+                </div>
+              )}
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 w-full">
+                {plantTypes.map((t) => (
+                  <div key={t.id} className="flex items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50/50 px-2.5 py-2">
+                    <PlantIcon icon={t.icon || t.id} palette={t.palette} size={30} className="shrink-0" />
                     <span className="flex-1 min-w-0">
-                      <span className="block font-bold text-ink truncate">{t.name}</span>
-                      <span className="block text-xs text-[#8A7C63]">
-                        Lớn trong {formatGrowth(t.growthTime)} · Thu hoạch +{t.harvestCoin ?? 0} xu
-                      </span>
+                      <span className="block text-xs font-bold text-ink truncate">{t.name}</span>
+                      <span className="block text-[11px] text-[#8A7C63]">{t.spinChancePercent ?? 0}% · {t.seedPrice ?? 0} xu · lớn {formatGrowth(t.growthTime)}</span>
                     </span>
-                    <span className="inline-flex items-center gap-1 text-sm font-bold text-amber-600">
-                      <Coins className="w-4 h-4" /> {t.seedPrice ?? 0}
-                    </span>
-                  </button>
-                );
-              })}
+                  </div>
+                ))}
+              </div>
+              <p className="text-xs text-[#8A7C63]">Xu của bé: {coins.toLocaleString()} xu</p>
             </div>
-          )}
-          {plantTypes.length > 0 && (
-            <p className="text-xs text-[#8A7C63] mt-3">Xu của bé: {coins.toLocaleString()} — hạt giống đắt hơn số xu hiện có sẽ bị mờ, chưa mua được.</p>
           )}
         </div>
       )}
