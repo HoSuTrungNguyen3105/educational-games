@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Parkour Tháp Dây</title>
-<meta name="claude:search" content="Game parkour 3D góc nhìn thứ nhất trong một công viên bánh kẹo liền mạch: gom 8 ngôi sao trên các đảo để mở tháp trung tâm. Chơi bằng bàn phím hoặc cảm ứng.">
+<meta name="claude:search" content="Game parkour 3D góc nhìn thứ nhất trong một công viên bánh kẹo liền mạch: gom 12 ngôi sao để mở tháp trung tâm. Chơi bằng bàn phím hoặc cảm ứng.">
 <style>
 :root{--bg:#fff;--ink:#111;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#181818;--ink:#eee;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#181818;--ink:#eee;color-scheme:dark}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Impact,"Arial Narrow",sans-serif}
-canvas{display:block;touch-action:none}
+canvas{display:block;touch-action:none}.bw canvas:not(#map){filter:grayscale(1) contrast(1.25) brightness(1.08)}
 button,.tag{font:17px Impact,"Arial Narrow",sans-serif;border:3px solid #111;background:#fff;color:#111;touch-action:none;user-select:none;-webkit-user-select:none}
 .tag{position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top,0px));padding:6px 10px;max-width:55%}
 #nav{position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;align-items:end;gap:6px}
@@ -28,11 +28,11 @@ h1{margin:0;font-weight:400}p{margin:0;font:14px sans-serif;text-align:center;ma
 </head>
 <body>
 <div id="dot"></div><div class="tag" id="hud"></div>
-<div id="nav"><button id="quit">Menu (M)</button><button id="back">Hồi sinh (R)</button><canvas id="map" width="260" height="260"></canvas></div>
+<div id="nav"><button id="quit">Menu (M)</button><button id="back">Hồi sinh (R)</button><button id="bw">Đen trắng (B)</button><canvas id="map" width="260" height="260"></canvas></div>
 <div id="pad"><div id="move"><button id="w">▲</button><button id="a">◀</button><button id="s">▼</button><button id="d">▶</button></div><button id="j">Nhảy</button></div>
-<div id="menu"><h1>Công viên Parkour Đỉnh Cao</h1><p id="msg">Một công viên liền mạch. Gom đủ 8 ngôi sao trên 8 đảo, rồi leo tháp giữa công viên để ăn donut khổng lồ.</p>
+<div id="menu"><h1>Công viên Parkour Đỉnh Cao</h1><p id="msg">Một công viên liền mạch. Gom đủ 12 ngôi sao (8 trên đảo, 4 trên đường không trung), rồi leo tháp giữa công viên để ăn donut khổng lồ.</p>
 <button id="play">Chơi</button><button id="again" hidden>Chơi lại từ đầu</button>
-<p>WASD chạy, chuột nhìn, Space nhảy 2 lần. Leo lưới: giữ W. Chạm tay cầm đỏ để đu dây. Chạm cờ để lưu điểm hồi sinh.</p></div>
+<p>WASD chạy, chuột nhìn, Space nhảy 2 lần. Leo lưới: giữ W. Chạm khúc gỗ sọc để ôm và trượt cáp. Đi thang máy xanh lên tầng trên. Cột đệm sẽ hất bạn văng. B: đổi đen trắng kiểu truyện. Chạm cờ để lưu điểm hồi sinh.</p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=id=>document.getElementById(id),T=THREE;
@@ -155,7 +155,7 @@ F.plat(0,16.6,4.2,2,2,COOKIE);
 /* ---------- DÂY ĐU (đường tắt về quảng trường) ---------- */
 function zip(a,b){const A=new T.Vector3(...a),B=new T.Vector3(...b),v=B.clone().sub(A),m=cyl(.04,v.length(),DARK,0,0,0,scene,5);
  m.position.copy(A).addScaledVector(v,.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.clone().normalize());
- const h=box(.7,.18,.18,RED,A.x,A.y-.3,A.z);for(const P of[A,B])cyl(.1,2.4,BRN,P.x,P.y-1.2,P.z);zips.push({A,B,h})}
+ const h=cyl(.32,1.8,WHT,A.x,A.y-1,A.z,scene,14);for(const k of[-.7,0,.7])cyl(.34,.18,RED,0,k,0,h,14);for(const P of[A,B])cyl(.1,2.4,BRN,P.x,P.y-1.2,P.z);zips.push({A,B,h})}
 zip([NW.x+2,NW.y+2.2,NW.z+2],[-5,2.2,-5]);
 zip([NE.x-2,NE.y+2.2,NE.z+2],[5,2.2,-5]);
 
@@ -165,6 +165,65 @@ const tower=[];
 for(let i=0;i<10;i++){const a=i*.7,y=1.3+i*1.2;tower.push(plat(Math.sin(a)*3.6,y,Math.cos(a)*3.6,1.8,1.8,[RED,BLUE,YEL,GRN,PUR][i%5],{r:1,locked:true}))}
 tower.push(plat(0,14,0,0,0,YEL,{r:3,locked:true}));
 const goal=mesh(new T.TorusGeometry(1.3,.55,12,28),PINK,0,16,0);
+
+/* ---------- TẦNG THỬ THÁCH DÀY ĐẶC ---------- */
+const bags=[],safes=[],routes={},wires=[];
+const RAD=Math.PI/180,polar=(deg,r)=>({x:Math.sin(deg*RAD)*r,z:-Math.cos(deg*RAD)*r});
+function striped(x,y0,y1,z,r=.22){cyl(r,y1-y0,WHT,x,(y0+y1)/2,z,scene,8);for(let h=y0+.4;h<y1;h+=1.3)cyl(r+.04,.35,DARK,x,h,z,scene,8)}
+function disc(x,y,z,r=1,c=WHT,o={}){const q=plat(x,y,z,0,0,c,{r,...o});cyl(r*.55,.25,DARK,0,-.3,0,q.m,12);if(!o.hang)striped(x,y-7,y-.4,z,.16);else for(const k of[-1,1])wires.push(x+k*r*.8,y,z,x,y+6,z);return q}
+// cột đệm treo: đụng là bị hất văng
+function bag(x,y,z,th,ph){const g=new T.Group();g.position.set(x,y+7,z);g.rotation.y=th;scene.add(g);box(.06,3.8,.06,DARK,0,-1.9,0,g);
+ const m=cyl(.5,2.6,WHT,0,-5,0,g,14);for(const h of[-.8,0,.8])cyl(.53,.22,RED,0,h,0,m,14);bags.push({g,m,ph,th,cool:0})}
+// lưới ngang đàn hồi
+function netFloor(F,s,y,w,d){const q=F.plat(0,s,y,w,d,WHT,{spring:8});q.m.material.transparent=true;q.m.material.opacity=.25;
+ for(let i=-w/2;i<=w/2;i+=.5)box(.06,.06,d,BRN,i,.17,0,q.m);for(let i=-d/2;i<=d/2;i+=.5)box(w,.06,.06,BRN,0,.17,i,q.m);return q}
+// khối đệm to
+function pad(F,u,s,y){const q=F.plat(u,s,y,2.4,2.4,WHT,{spring:5});box(2.4,1,2.4,WHT,0,-.65,0,q.m);for(const k of[-.6,.6])box(.8,.05,1.6,PINK,k,.17,0,q.m);return q}
+
+// Đông Nam: nấm đĩa trên cột sọc
+F=lane(hub,SE);routes.SE=[1.5,4.6,7.7,10.8,13.9,17,19.6].map((v,i)=>{const p=F.at(i%2?1.1:-1.1,v);return disc(p.x,[.5,1.4,.9,2,1.4,2.3,2][i],p.z,.95,i%2?YEL:WHT)});
+// Tây Nam: cầu dây võng + cột đệm
+F=lane(hub,SW);routes.SW=[];
+for(let i=0;i<10;i++){const s=1+i*2.05,y=.2+i*.2-Math.sin(i/9*Math.PI)*.8,q=F.plat(0,s,y,2,1.2,BRN);routes.SW.push(q);
+ for(const u of[-1.2,1.2]){const a=F.at(u,s),b=F.at(u,s+2.05);striped(a.x,y-.2,y+1.2,a.z,.07);wires.push(a.x,y+1.2,a.z,b.x,y+1.4,b.z)}}
+for(const[v,ph]of[[6,0],[14,2.4]]){const p=F.at(0,v);bag(p.x,0,p.z,F.th,ph)}
+// Đông Bắc: lốp treo + lưới nhún
+F=lane(hub,NE);routes.NE=[1.5,4.6,7.7].map((v,i)=>{const p=F.at(i%2?.8:-.8,v),q=disc(p.x,.8+i*.9,p.z,1,DARK,{hang:1});mesh(new T.TorusGeometry(1,.22,8,18),DARK,0,.05,0,q.m).rotation.x=Math.PI/2;return q});
+routes.NE.push(netFloor(F,11.5,3,3,4),netFloor(F,16.3,4,3,3.6),F.plat(0,19.8,4.6,2,1.6,COOKIE));
+// Tây Bắc: khối đệm leo cao dần
+F=lane(hub,NW);routes.NW=[[-1,2,1],[1,5.2,2.2],[-1,8.4,3.4],[1,11.6,4.5],[-1,14.8,5.6],[0,18.6,6.6]].map(([u,v,y])=>pad(F,u,v,y));
+{const p=F.at(0,10);bag(p.x,3.4,p.z,F.th,1)}
+
+// ĐƯỜNG TRÊN KHÔNG: vòng tròn cao quanh tháp
+const SKY=11,ring=[];
+for(let i=0;i<40;i++){const deg=i*9+4.5,p=polar(deg,20),y=SKY+Math.sin(i*.9)*.6,th=Math.atan2(Math.cos(deg*RAD),Math.sin(deg*RAD));let q;
+ const k=i%5;
+ if(k===0)q=disc(p.x,y,p.z,1.1,YEL);
+ else if(k===1){q=plat(p.x,y,p.z,.8,2.2,BRN,{th});const l=cyl(.4,2.2,WHT,0,-.3,0,q.m,12);l.rotation.x=Math.PI/2;for(const e of[-1,1])wires.push(p.x,y,p.z,p.x+e,y+6,p.z)}
+ else if(k===2){q=disc(p.x,y,p.z,1.2,WHT,{spin:i%2?1.5:-1.5});for(let a=0;a<3;a++)box(2.3,.08,.25,RED,0,.22,0,q.m).rotation.y=a*1.05}
+ else if(k===3)q=disc(p.x,y,p.z,1,COOKIE,{crumble:1});
+ else q=disc(p.x,y,p.z,1.1,PINK,{hang:1});
+ ring.push(q)}
+routes.sky=[...ring,ring[0]];
+for(let i=0;i<8;i++){const deg=i*45+27,p=polar(deg,20);bag(p.x,SKY,p.z,Math.atan2(Math.cos(deg*RAD),Math.sin(deg*RAD)),i*1.3)}
+// 2 thang máy từ quảng trường lên đường trên không
+for(const deg of[22.5,202.5]){const a=polar(deg,10.6),j=polar(deg,14),m=polar(deg,17.2);
+ const lift=plat(a.x,0,a.z,2.4,2.4,BLUE,{lift:{base:5.6,amp:5.5,sp:.55}});striped(a.x,-8,-.5,a.z);
+ const J=disc(j.x,SKY,j.z,1.7,GRN);disc(m.x,SKY,m.z,1,WHT);
+ safes.push({x:j.x,z:j.z,r:2});const I={name:'Trạm trên không',x:j.x,z:j.z};cps.push({I,x:j.x,y:SKY,z:j.z,flag:flag(j.x+1,SKY,j.z)})}
+// 4 sao trên không
+for(const i of[5,15,25,35]){const q=ring[i],I={x:q.x,z:q.z,y:q.y},g=new T.Group();g.position.set(q.x,q.y+1.3,q.z);scene.add(g);
+ mesh(new T.OctahedronGeometry(.55),YEL,0,0,0,g).material.emissive.setHex(0x665000);mesh(new T.TorusGeometry(.8,.07,6,16),WHT,0,0,0,g);stars.push({g,I,got:false})}
+// khúc gỗ treo cáp: ôm rồi trượt từ trên không xuống đảo
+for(const[i,I]of[[14,SE],[24,SW]]){const q=ring[i];zip([q.x,q.y+2.2,q.z],[I.x,I.y+2.4,I.z])}
+
+// rừng cột, đĩa và dây phía ngoài
+let prev=null;
+for(let i=0;i<64;i++){const a=i*5.625*RAD,d=42+i*13%15,x=Math.sin(a)*d,z=Math.cos(a)*d,h=3+i*11%19;
+ striped(x,-14,h,z,.2);cyl(1+i%3*.35,.35,i%4?WHT:DARK,x,h*(i%2?.7:.4),z,scene,12);
+ if(prev){wires.push(prev.x,prev.h,prev.z,x,h,z,prev.x,prev.h-3,prev.z,x,h-5,z)}prev={x,z,h};
+ if(i%3===0)wires.push(x,h,z,0,15,0)}
+{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(wires,3));scene.add(new T.LineSegments(g,ink))}
 
 /* ---------- TRANG TRÍ ---------- */
 for(let i=0;i<46;i++){const a=i*2.4,d=47+i*7%19,x=Math.sin(a)*d,z=Math.cos(a)*d,h=i*5%13-2;cyl(.35,30,i%3?WHT:BRN,x,h-15,z);
@@ -185,12 +244,12 @@ const got=()=>stars.filter(s=>s.got).length;
 function inside(q,x,z,pad=.22){const a=x-q.m.position.x,b=z-q.m.position.z;if(q.r)return Math.hypot(a,b)<=q.r+pad*.6;
  const c=Math.cos(q.th),s=Math.sin(q.th);return Math.abs(a*c-b*s)<=q.w/2+pad&&Math.abs(a*s+b*c)<=q.d/2+pad}
 function height(q,x,z){return q.k?q.y+q.k*((x-q.m.position.x)*Math.sin(q.th)+(z-q.m.position.z)*Math.cos(q.th)):q.y}
-function respawn(){const c=cps[cp];p={x:c.x,y:c.y+.05,z:c.z,vy:0,j:0,on:null,vx:0,vz:0};zipZ=null;away=0;
+function respawn(){const c=cps[cp];p={x:c.x,y:c.y+.05,z:c.z,vy:0,j:0,on:null,vx:0,vz:0,kx:0,kz:0};zipZ=null;away=0;
  for(const q of plats)if(q.shake){q.shake=0;q.m.visible=true}
  yaw=c.I===hub?0:Math.atan2(c.x,c.z)}
 const die=()=>{falls++;respawn()};
 function reset(){cp=0;time=falls=0;pitch=-.1;for(const s of stars){s.got=false;s.g.visible=true}for(const q of tower){q.locked=true;q.m.visible=false}
- cps.forEach(c=>c.flag.material.color.setHex(RED));respawn();say('Đi đâu cũng được: gom 8 ngôi sao!',4)}
+ cps.forEach(c=>c.flag.material.color.setHex(RED));respawn();say('Đi đâu cũng được: gom 12 ngôi sao!',4)}
 function menu(msg,done){run=false;if(msg)$('msg').textContent=msg;started=!done;$('play').textContent=done?'Chơi lại':'Chơi tiếp';$('again').hidden=!!done;$('menu').style.display='flex';document.exitPointerLock?.();for(const k in K)K[k]=0}
 function play(){if(!started){reset();started=true}run=true;$('menu').style.display='none';if(fine)lock()}
 function jump(){if(!run)return;if(zipZ){zipZ=null;p.vy=6;p.j=1;return}
@@ -201,6 +260,7 @@ $('play').onclick=e=>{e.currentTarget.blur();play()};$('again').onclick=e=>{e.cu
 $('quit').onclick=e=>{e.currentTarget.blur();menu('Đang tạm dừng')};$('back').onclick=e=>{e.currentTarget.blur();if(run)die()};
 addEventListener('keydown',e=>{if(!run)return;if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();K[e.code]=1;
  if(e.code==='Space'&&!e.repeat)jump();if(e.code==='KeyM')menu('Đang tạm dừng');if(e.code==='KeyR')die()});
+$('bw').onclick=e=>{e.currentTarget.blur();document.body.classList.toggle('bw')};addEventListener('keydown',e=>{if(e.code==='KeyB')document.body.classList.toggle('bw')});
 addEventListener('keyup',e=>K[e.code]=0);
 for(const[id,k]of Object.entries({w:'KeyW',a:'KeyA',s:'KeyS',d:'KeyD',j:'Space'})){const b=$(id);
  b.onpointerdown=e=>{e.preventDefault();K[k]=1;if(id==='j')jump()};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>K[k]=0}
@@ -240,9 +300,9 @@ function update(dt){
  const f=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0),s=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),len=Math.hypot(f,s)||1;
  if(zipZ){ // đang đu dây
   zipU+=dt*14/zipZ.A.distanceTo(zipZ.B);v3.lerpVectors(zipZ.A,zipZ.B,Math.min(zipU,1));
-  p.x=v3.x;p.y=v3.y-2;p.z=v3.z;p.vy=0;zipZ.h.position.set(v3.x,v3.y-.3,v3.z);
+  p.x=v3.x;p.y=v3.y-2;p.z=v3.z;p.vy=0;zipZ.h.position.set(v3.x-Math.sin(yaw)*.9,v3.y-1,v3.z-Math.cos(yaw)*.9);
   if(zipU>=1){zipZ=null;p.j=1}
-  note='Đang đu dây! (Nhảy để buông)';
+  note='Đang ôm gỗ trượt cáp! (Nhảy để buông)';
  }else{
   const on=p.on;
   if(on){p.x+=on.dx;p.z+=on.dz;p.y+=on.dy;
@@ -253,7 +313,7 @@ function update(dt){
    if(on.roll){p.x+=fz*on.roll*dt;p.z-=fx*on.roll*dt}}
   const wx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*6/len,wz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*6/len;
   const grip=on&&on.ice?Math.min(1,dt*1.8):1;p.vx+=(wx-p.vx)*grip;p.vz+=(wz-p.vz)*grip;
-  const ox=p.x,oz=p.z,old=p.y;p.x+=p.vx*dt;p.z+=p.vz*dt;
+  const ox=p.x,oz=p.z,old=p.y;p.x+=(p.vx+p.kx)*dt;p.z+=(p.vz+p.kz)*dt;p.kx*=Math.pow(.05,dt);p.kz*=Math.pow(.05,dt);
   p.vy=Math.max(p.vy-20*dt,-20);
   for(const n of nets){const l=n.F.loc(p.x,p.z);if(Math.abs(l.u)<2.2&&p.y<n.top&&p.y>n.y-1&&l.s<n.s+.5&&l.s>n.s-.7){
    const push=Math.min(l.s,n.s-.35)-l.s;p.x+=n.F.dx*push;p.z+=n.F.dz*push;p.j=0;p.vy=f>0||K.Space?4.5:Math.max(p.vy,-1)}}
@@ -262,11 +322,11 @@ function update(dt){
   for(const q of plats){if(!q.m.visible||p.vy>0||!inside(q,p.x,p.z))continue;
    const h=height(q,p.x,p.z),was=height(q,ox,oz)-q.dy;
    if(old>=was-.35&&p.y<=h+(q.k&&on===q?.4:0)){p.y=h;p.vy=0;p.on=q;p.j=0;
-    if(q.crumble&&!q.shake)q.shake=.001;if(q.tramp){p.vy=14;p.j=1;p.on=null}break}}
+    if(q.crumble&&!q.shake)q.shake=.001;if(q.tramp){p.vy=14;p.j=1;p.on=null}if(q.spring){p.vy=q.spring;p.j=1;p.on=null}break}}
   for(const z of zips)if(v3.set(p.x,p.y+2,p.z).distanceTo(z.A)<1.3){zipZ=z;zipU=0;break}
  }
  coyote=p.on?.12:coyote-dt;
- for(const z of zips)if(z!==zipZ)z.h.position.set(z.A.x,z.A.y-.3,z.A.z);
+ for(const z of zips)if(z!==zipZ)z.h.position.set(z.A.x,z.A.y-1,z.A.z);
  // chướng ngại
  for(const b of bars){const a=b.m.rotation.y,x=p.x-b.x,w=p.z-b.z,along=x*Math.cos(a)-w*Math.sin(a),side=x*Math.sin(a)+w*Math.cos(a);
   if(Math.abs(along)<2.5&&Math.abs(side)<.35&&p.y<b.y+.1&&p.y>b.y-1.1)die()}
@@ -274,15 +334,17 @@ function update(dt){
  for(const h of hammers){h.g.updateMatrixWorld();h.m.getWorldPosition(v3);if(Math.hypot(v3.x-p.x,v3.z-p.z)<.85&&Math.abs(v3.y-p.y-.9)<1.3)die()}
  for(const q of pistons){const l=q.F.loc(p.x,p.z),edge=q.u-.95;
   if(Math.abs(l.s-q.s)<.75&&l.u>edge&&l.u<q.u+.7&&p.y<q.y+1.3&&p.y>q.y-.8){const k=edge-l.u;p.x+=q.F.rx*k;p.z+=q.F.rz*k}}
+ for(const b of bags){b.g.rotation.z=Math.sin(t*1.8+b.ph)*.6;b.g.updateMatrixWorld();b.m.getWorldPosition(v3);b.cool-=dt;
+  if(b.cool<0&&!zipZ&&Math.hypot(v3.x-p.x,v3.z-p.z)<.8&&Math.abs(v3.y-p.y-.9)<1.9){const dir=Math.cos(t*1.8+b.ph)<0?-1:1;p.kx=Math.cos(b.th)*11*dir;p.kz=-Math.sin(b.th)*11*dir;p.vy=4;p.j=1;p.on=null;b.cool=.8;say('BỤP!',.8)}}
  // thạch đuổi khi bạn ở ngoài đảo quá lâu
- const safe=zipZ||isles.some(I=>Math.hypot(p.x-I.x,p.z-I.z)<I.r+.5);
+ const safe=zipZ||[...isles,...safes].some(I=>Math.hypot(p.x-I.x,p.z-I.z)<I.r+.5);
  if(safe){away=0;jelly.visible=false}
  else{away+=dt;if(away>12){if(!jelly.visible){jelly.visible=true;jelly.position.set(p.x+Math.sin(yaw)*11,p.y+3,p.z+Math.cos(yaw)*11);say('Thạch tím đang đuổi!')}
    v3.set(p.x,p.y+1,p.z).sub(jelly.position);const l=v3.length();if(l<.9){jelly.visible=false;die()}else{jelly.position.addScaledVector(v3,2.4*dt/l);jelly.lookAt(p.x,jelly.position.y,p.z)}}}
  // cờ, sao, đích
  cps.forEach((c,i)=>{if(i!==cp&&Math.hypot(p.x-c.x,p.z-c.z)<3.5&&Math.abs(p.y-c.y)<1){cp=i;cps.forEach((o,j)=>o.flag.material.color.setHex(j===i?GRN:RED));say(`Đã lưu: ${c.I.name}`)}});
  for(const st of stars)if(!st.got&&st.g.position.distanceTo(v3.set(p.x,p.y+1,p.z))<1.3){st.got=true;st.g.visible=false;
-  if(got()===stars.length){for(const q of tower){q.locked=false;q.m.visible=true}say('Đủ 8 sao! Tháp giữa công viên đã mở!',6)}else say(`Sao ${got()}/${stars.length}`)}
+  if(got()===stars.length){for(const q of tower){q.locked=false;q.m.visible=true}say('Đủ 12 sao! Tháp giữa công viên đã mở!',6)}else say(`Sao ${got()}/${stars.length}`)}
  if(goal.position.distanceTo(v3.set(p.x,p.y+1,p.z))<2&&got()===stars.length)menu(`Phá đảo công viên!! ${time.toFixed(1)} giây, ngã ${falls} lần`,true);
  if(p.y<-9)die();
  // bóng dưới chân để canh điểm đáp
