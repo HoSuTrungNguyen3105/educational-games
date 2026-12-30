@@ -1,0 +1,33 @@
+import assert from "node:assert";
+import fs from "node:fs";
+import { DEFAULT_SPIN_CHANCES, spinChanceOf, validateSpinChances, pickByChance } from "../server/src/lib/gardenWheelLogic.js";
+
+const types = Object.entries(DEFAULT_SPIN_CHANCES).map(([id, spinChancePercent]) => ({ id, name: id, spinChancePercent }));
+assert.equal(types.reduce((s, t) => s + t.spinChancePercent, 0), 100, "mặc định tổng 100");
+assert.equal(spinChanceOf({ id: "rare-flower" }), 1, "hoa hiếm mặc định 1%");
+assert.equal(spinChanceOf({ id: "custom" }), 0, "cây mới chưa set = 0%");
+assert.deepEqual(validateSpinChances(types, DEFAULT_SPIN_CHANCES), DEFAULT_SPIN_CHANCES);
+assert.throws(() => validateSpinChances(types, { ...DEFAULT_SPIN_CHANCES, sunflower: 21 }), /đúng 100%/);
+assert.throws(() => validateSpinChances(types, { sunflower: 100 }), /Thiếu tỉ lệ/);
+assert.equal(pickByChance(types, 0).id, "sunflower");
+assert.equal(pickByChance(types, 0.995).id, "rare-flower");
+assert.equal(pickByChance([{ id: "a", spinChancePercent: 0 }, { id: "b", spinChancePercent: 100 }], 0).id, "b", "0% không trúng");
+
+const svc = fs.readFileSync("server/src/services/gardenService.js", "utf8");
+assert.match(svc, /spinPlantTree/, "server quay");
+assert.match(svc, /coins: \{ \$gte: price \}/, "trừ xu nguyên tử đủ số dư");
+assert.match(svc, /gardenSpinHistory/, "lịch sử chống quay trùng");
+assert.match(svc, /cây này bị mất, không trừ xu/, "thiếu xu mất cây không trừ tiền");
+const route = fs.readFileSync("server/src/routes/garden.js", "utf8");
+assert.match(route, /spin-plant/, "route quay");
+assert.match(route, /410/, "bỏ chọn trực tiếp");
+const ptRoute = fs.readFileSync("server/src/routes/plantTypes.js", "utf8");
+assert.match(ptRoute, /spin-chances.*requireRoles\("admin"\)/s, "chỉ admin set %");
+const page = fs.readFileSync("src/pages/user/GardenPage.jsx", "utf8");
+assert.match(page, /SeedWheel/, "UI vòng quay");
+assert.doesNotMatch(page, /Chọn hạt giống/, "không còn chọn hạt trực tiếp");
+assert.doesNotMatch(page, /gardenService\.plant\(/, "không gọi plant trực tiếp");
+const admin = fs.readFileSync("src/pages/teacher/PlantTypeManagement.jsx", "utf8");
+assert.match(admin, /SpinChancePanel/, "admin panel %");
+assert.match(admin, /Tổng.*100%/, "admin validate tổng 100");
+console.log("check-garden-wheel OK");

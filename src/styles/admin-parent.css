@@ -4008,3 +4008,14 @@
 .zalo-oa-admin__actions{display:flex;gap:.6rem;flex-wrap:wrap}
 .zalo-oa-admin__form{display:flex;gap:.8rem;flex-wrap:wrap;align-items:end}
 .zalo-oa-admin__form label{display:flex;flex-direction:column;gap:.3rem;flex:1 1 220px}
+.plant-type__spin-chances{margin:0 0 16px;padding:16px;border:1px solid #d7e8dc;border-radius:16px;background:#f4fbf6}
+.plant-type__spin-chances-title{margin:0 0 4px;font-size:16px;font-weight:800}
+.plant-type__spin-chances-note{margin:0 0 12px;font-size:13px;color:#5b6b5f}
+.plant-type__spin-chances-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.plant-type__spin-chances-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid #e2efe5;border-radius:12px;background:#fff;font-size:13px;font-weight:600}
+.plant-type__spin-chances-item small{color:#7a8a7e;font-weight:500}
+.plant-type__spin-chances-input{display:inline-flex;align-items:center;gap:4px}
+.plant-type__spin-chances-input input{width:72px;padding:6px 8px;border:1px solid #cfe3d4;border-radius:8px;text-align:right}
+.plant-type__spin-chances-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;flex-wrap:wrap}
+.plant-type__spin-chances-total--ok{color:#15803d}
+.plant-type__spin-chances-total--bad{color:#dc2626}

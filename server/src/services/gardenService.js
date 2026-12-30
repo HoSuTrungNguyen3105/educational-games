@@ -3,6 +3,7 @@ import { addCoins, addXp, adjustWallet } from "./authService.js";
 import { INVENTORY_ITEMS, inventoryItemById } from "../lib/inventoryCatalog.js";
 import { applyInventoryPetItem } from "./petService.js";
 import { REWARD_LIMITS, validateRewardNumber, rewardWarningsForPlantType } from "../utils/rewardLimits.js";
+import { DEFAULT_SPIN_CHANCES, spinChanceOf, withSpinChance, validateSpinChances, pickByChance } from "../lib/gardenWheelLogic.js";
 import { RARE_FLOWER_ID, LEGACY_RARE_FLOWER_ID, RARE_FLOWER_IMAGE, normalizeRareFlowerDoc, migrateGardenRareFlowerRefs, migrateEventRareFlowerRefs } from "../lib/rareFlowerLogic.js";
 
 const GARDEN_SIZE = 12;
@@ -524,18 +525,18 @@ export async function syncWater(userId, clientDrops) {
 
 // ── Gộp từ plantTypeService.js (refactor giảm số file, giữ nguyên logic) ──
 const DEFAULT_PLANT_TYPES = [
-  { id: "sunflower", name: "Hoa hướng dương", icon: "sunflower", stages: 3, growthTime: 300000, harvestCoin: 20, seedPrice: 5, rarity: "common", palette: { stem: "#5B8C3A", leaf: "#7CB342", leafDark: "#4C7A2A", accent: "#F4B93E", accentLight: "#FFE08A", accentDark: "#C97F17" } },
-  { id: "rose", name: "Hoa hồng", icon: "rose", stages: 3, growthTime: 600000, harvestCoin: 30, seedPrice: 10, rarity: "common", palette: { stem: "#4E7D3B", leaf: "#6FA84D", leafDark: "#3E6630", accent: "#E0486B", accentLight: "#F4A0B4", accentDark: "#A8254A" } },
-  { id: "cactus", name: "Xương rồng", icon: "cactus", stages: 3, growthTime: 1200000, harvestCoin: 35, seedPrice: 12, rarity: "common", palette: { stem: "#3E8E5B", leaf: "#57A873", leafDark: "#2C6B41", accent: "#E792B5", accentLight: "#FBD3E4", accentDark: "#B85685" } },
-  { id: "apple", name: "Cây táo", icon: "apple", stages: 4, growthTime: 1800000, harvestCoin: 50, seedPrice: 15, rarity: "common", palette: { stem: "#7A5230", leaf: "#4E8B3C", leafDark: "#356428", accent: "#D6483C", accentLight: "#F0847A", accentDark: "#A32A20" } },
-  { id: "bamboo", name: "Cây tre", icon: "bamboo", stages: 3, growthTime: 3600000, harvestCoin: 80, seedPrice: 25, rarity: "rare", palette: { stem: "#6FAE4A", leaf: "#8FCB5C", leafDark: "#4E8536", accent: "#8FCB5C", accentLight: "#C6E8A0", accentDark: "#3F6B2A" } },
-  { id: "cherry", name: "Cây anh đào", icon: "cherry", stages: 3, growthTime: 7200000, harvestCoin: 120, seedPrice: 40, rarity: "rare", palette: { stem: "#6B4A34", leaf: "#7CB342", leafDark: "#578A2E", accent: "#F3A6C6", accentLight: "#FFE1EE", accentDark: "#D4679A" } },
-  { id: "watermelon", name: "Dưa hấu", icon: "watermelon", stages: 3, growthTime: 10800000, harvestCoin: 150, seedPrice: 45, rarity: "rare", palette: { stem: "#4C8A3C", leaf: "#5FA347", leafDark: "#3B7030", accent: "#3E9B4F", accentLight: "#DDF3D8", accentDark: "#1F5C2A", flesh: "#E9556B" } },
-  { id: "coconut", name: "Cây dừa", icon: "coconut", stages: 4, growthTime: 28800000, harvestCoin: 350, seedPrice: 100, rarity: "epic", palette: { stem: "#8A6B3F", leaf: "#4E9B4C", leafDark: "#31753A", accent: "#8B6A46", accentLight: "#C7A876", accentDark: "#5C4326" } },
-  { id: "oak", name: "Cây cổ thụ", icon: "oak", stages: 3, growthTime: 43200000, harvestCoin: 500, seedPrice: 150, rarity: "epic", palette: { stem: "#6E4E30", leaf: "#3E6B32", leafDark: "#2A4E24", accent: "#3E6B32", accentLight: "#5C8B4C", accentDark: "#20381C" } },
-  { id: "magic", name: "Cây thần kỳ", icon: "magic", stages: 4, growthTime: 86400000, harvestCoin: 1000, seedPrice: 400, rarity: "legendary", palette: { stem: "#8A5CC4", leaf: "#B27FE0", leafDark: "#6B3FA0", accent: "#7FD8E8", accentLight: "#F4A6E0", accentDark: "#5C3FA0" } },
-  { id: "golden", name: "Cây vàng", icon: "golden", stages: 4, growthTime: 172800000, harvestCoin: 2500, seedPrice: 800, rarity: "legendary", palette: { stem: "#B8862F", leaf: "#E0B24A", leafDark: "#8C641F", accent: "#FFD866", accentLight: "#FFF1C2", accentDark: "#A8760F" } },
-  { id: "rare-flower", name: "Hoa hiếm", icon: "rare-flower", imageUrl: "plants/rare-flower.svg", kind: "bloom", stages: 8, growthTime: 50000000, harvestCoin: 200000, seedPrice: 5, rarity: "legendary", palette: { stem: "#4E7D3B", leaf: "#6FA84D", leafDark: "#3E6630", accent: "#8B5CF6", accentLight: "#F4A6E0", accentDark: "#6D28D9" } },
+  { id: "sunflower", name: "Hoa hướng dương", icon: "sunflower", stages: 3, growthTime: 300000, harvestCoin: 20, seedPrice: 5, spinChancePercent: 22, rarity: "common", palette: { stem: "#5B8C3A", leaf: "#7CB342", leafDark: "#4C7A2A", accent: "#F4B93E", accentLight: "#FFE08A", accentDark: "#C97F17" } },
+  { id: "rose", name: "Hoa hồng", icon: "rose", stages: 3, growthTime: 600000, harvestCoin: 30, seedPrice: 10, spinChancePercent: 18, rarity: "common", palette: { stem: "#4E7D3B", leaf: "#6FA84D", leafDark: "#3E6630", accent: "#E0486B", accentLight: "#F4A0B4", accentDark: "#A8254A" } },
+  { id: "cactus", name: "Xương rồng", icon: "cactus", stages: 3, growthTime: 1200000, harvestCoin: 35, seedPrice: 12, spinChancePercent: 14, rarity: "common", palette: { stem: "#3E8E5B", leaf: "#57A873", leafDark: "#2C6B41", accent: "#E792B5", accentLight: "#FBD3E4", accentDark: "#B85685" } },
+  { id: "apple", name: "Cây táo", icon: "apple", stages: 4, growthTime: 1800000, harvestCoin: 50, seedPrice: 15, spinChancePercent: 12, rarity: "common", palette: { stem: "#7A5230", leaf: "#4E8B3C", leafDark: "#356428", accent: "#D6483C", accentLight: "#F0847A", accentDark: "#A32A20" } },
+  { id: "bamboo", name: "Cây tre", icon: "bamboo", stages: 3, growthTime: 3600000, harvestCoin: 80, seedPrice: 25, spinChancePercent: 9, rarity: "rare", palette: { stem: "#6FAE4A", leaf: "#8FCB5C", leafDark: "#4E8536", accent: "#8FCB5C", accentLight: "#C6E8A0", accentDark: "#3F6B2A" } },
+  { id: "cherry", name: "Cây anh đào", icon: "cherry", stages: 3, growthTime: 7200000, harvestCoin: 120, seedPrice: 40, spinChancePercent: 7, rarity: "rare", palette: { stem: "#6B4A34", leaf: "#7CB342", leafDark: "#578A2E", accent: "#F3A6C6", accentLight: "#FFE1EE", accentDark: "#D4679A" } },
+  { id: "watermelon", name: "Dưa hấu", icon: "watermelon", stages: 3, growthTime: 10800000, harvestCoin: 150, seedPrice: 45, spinChancePercent: 6, rarity: "rare", palette: { stem: "#4C8A3C", leaf: "#5FA347", leafDark: "#3B7030", accent: "#3E9B4F", accentLight: "#DDF3D8", accentDark: "#1F5C2A", flesh: "#E9556B" } },
+  { id: "coconut", name: "Cây dừa", icon: "coconut", stages: 4, growthTime: 28800000, harvestCoin: 350, seedPrice: 100, spinChancePercent: 4, rarity: "epic", palette: { stem: "#8A6B3F", leaf: "#4E9B4C", leafDark: "#31753A", accent: "#8B6A46", accentLight: "#C7A876", accentDark: "#5C4326" } },
+  { id: "oak", name: "Cây cổ thụ", icon: "oak", stages: 3, growthTime: 43200000, harvestCoin: 500, seedPrice: 150, spinChancePercent: 3, rarity: "epic", palette: { stem: "#6E4E30", leaf: "#3E6B32", leafDark: "#2A4E24", accent: "#3E6B32", accentLight: "#5C8B4C", accentDark: "#20381C" } },
+  { id: "magic", name: "Cây thần kỳ", icon: "magic", stages: 4, growthTime: 86400000, harvestCoin: 1000, seedPrice: 400, spinChancePercent: 2, rarity: "legendary", palette: { stem: "#8A5CC4", leaf: "#B27FE0", leafDark: "#6B3FA0", accent: "#7FD8E8", accentLight: "#F4A6E0", accentDark: "#5C3FA0" } },
+  { id: "golden", name: "Cây vàng", icon: "golden", stages: 4, growthTime: 172800000, harvestCoin: 2500, seedPrice: 800, spinChancePercent: 2, rarity: "legendary", palette: { stem: "#B8862F", leaf: "#E0B24A", leafDark: "#8C641F", accent: "#FFD866", accentLight: "#FFF1C2", accentDark: "#A8760F" } },
+  { id: "rare-flower", name: "Hoa hiếm", icon: "rare-flower", imageUrl: "plants/rare-flower.svg", kind: "bloom", stages: 8, growthTime: 50000000, harvestCoin: 200000, seedPrice: 5, spinChancePercent: 1, rarity: "legendary", palette: { stem: "#4E7D3B", leaf: "#6FA84D", leafDark: "#3E6630", accent: "#8B5CF6", accentLight: "#F4A6E0", accentDark: "#6D28D9" } },
 ];
 
 // Hoa hiếm từng được tạo tay với id "oke", icon chữ "Hiếm". Chuẩn hoá về
@@ -589,7 +590,7 @@ export async function initPlantTypes() {
 export async function getAllPlantTypes() {
   const col = getCollection("plantTypes");
   const rows = await col.find({}).sort({ seedPrice: 1 }).toArray();
-  return rows.map((row) => ({ ...row, rewardWarnings: rewardWarningsForPlantType(row) }));
+  return rows.map((row) => ({ ...withSpinChance(row), rewardWarnings: rewardWarningsForPlantType(row) }));
 }
 
 export async function getPlantType(id) {
@@ -602,6 +603,7 @@ function validatePlantTypeRewards(data = {}) {
   if (out.harvestCoin !== undefined) out.harvestCoin = validateRewardNumber(out.harvestCoin, { label: "Xu thu hoạch", max: REWARD_LIMITS.plantHarvestCoin });
   if (out.seedPrice !== undefined) out.seedPrice = validateRewardNumber(out.seedPrice, { label: "Giá hạt giống", max: REWARD_LIMITS.plantSeedPrice });
   if (out.growthTime !== undefined) out.growthTime = validateRewardNumber(out.growthTime, { label: "Thời gian lớn (ms)", min: 1000, max: 365 * 24 * 3600 * 1000 });
+  if (out.spinChancePercent !== undefined) { const n = Math.round(Number(out.spinChancePercent) * 100) / 100; if (!Number.isFinite(n) || n < 0 || n > 100) throw new Error("Tỉ lệ vòng quay phải là 0–100%"); out.spinChancePercent = n; }
   if (out.stages !== undefined) out.stages = validateRewardNumber(out.stages, { label: "Số giai đoạn", min: 1, max: 12 });
   return out;
 }
@@ -633,4 +635,132 @@ export async function deletePlantType(id) {
   const result = await col.deleteOne({ id });
   if (result.deletedCount === 0) throw new Error("Không tìm thấy loại cây");
   return { success: true };
+}
+
+// ── Vòng quay hạt giống ──────────────────────────────────────────────────
+// Bỏ chọn hạt trực tiếp: bấm ô đất trống → quay vòng may mắn. Server
+// random theo spinChancePercent admin set (tổng 100). Trúng cây đủ xu →
+// trừ đúng giá hạt + trồng ngay; không đủ xu → không trừ tiền, mất cây
+// trúng/lượt quay đó. requestId chống quay trùng/refresh nhận lại.
+let spinIndexPromise = null;
+function ensureSpinHistoryIndex() {
+  if (!spinIndexPromise) {
+    spinIndexPromise = Promise.resolve(
+      getCollection("gardenSpinHistory").createIndex({ userId: 1, requestId: 1 }, { unique: true }),
+    ).catch(() => {});
+  }
+  return spinIndexPromise;
+}
+
+export async function updateSpinChances(chances) {
+  const col = getCollection("plantTypes");
+  const types = await col.find({}).toArray();
+  if (!types.length) throw new Error("Chưa có loại cây nào");
+  const validated = validateSpinChances(types, chances);
+  const now = new Date().toISOString();
+  for (const [id, spinChancePercent] of Object.entries(validated)) {
+    await col.updateOne({ id }, { $set: { spinChancePercent, updatedAt: now } });
+  }
+  return getAllPlantTypes();
+}
+
+export async function spinPlantTree(userId, slotIndex, requestId) {
+  if (!Number.isInteger(slotIndex) || slotIndex < 0 || slotIndex >= GARDEN_SIZE) {
+    throw new Error("Vị trí không hợp lệ");
+  }
+  const reqId = String(requestId || "").trim().slice(0, 80);
+  if (!reqId) throw new Error("Thiếu mã lượt quay");
+  await ensureSpinHistoryIndex();
+  const history = getCollection("gardenSpinHistory");
+  const existing = await history.findOne({ userId, requestId: reqId });
+  if (existing) return { ...existing.result, duplicate: true };
+
+  const types = (await getCollection("plantTypes").find({}).sort({ seedPrice: 1 }).toArray()).map(withSpinChance);
+  if (!types.length) throw new Error("Chưa có loại cây nào để quay");
+  const totalChance = types.reduce((s, t) => s + spinChanceOf(t), 0);
+  if (Math.abs(totalChance - 100) > 0.01) {
+    throw new Error("Tỉ lệ vòng quay chưa đủ 100% — thầy cô kiểm tra ở trang Loại cây nhé");
+  }
+  const won = pickByChance(types, Math.random());
+
+  const gardens = getCollection("gardens");
+  let garden = await gardens.findOne({ userId });
+  if (!garden) {
+    garden = { userId, slots: [], createdAt: new Date().toISOString() };
+    ensureSlots(garden); ensureInventory(garden);
+    await gardens.insertOne(garden);
+  }
+  ensureSlots(garden); ensureInventory(garden);
+  if (garden.slots[slotIndex]?.plant) throw new Error("Vị trí này đã có cây");
+
+  const user = await getCollection("users").findOne({ id: userId });
+  if (!user) throw new Error("Không tìm thấy người dùng");
+  const gifted = Number(garden.seeds?.[won.id]) || 0;
+  const price = Math.max(0, Math.floor(Number(won.seedPrice) || 0));
+  const coins = Math.max(0, Math.floor(Number(user.coins) || 0));
+  const affordable = gifted > 0 || coins >= price;
+
+  const result = {
+    success: true,
+    slotIndex,
+    plantType: { id: won.id, name: won.name, icon: won.icon || won.id, palette: won.palette, seedPrice: price, harvestCoin: won.harvestCoin, growthTime: won.growthTime, rarity: won.rarity, spinChancePercent: spinChanceOf(won) },
+    planted: false,
+    usedGiftedSeed: false,
+    coinsSpent: 0,
+    coins,
+    message: "",
+  };
+
+  if (!affordable) {
+    result.message = `Quay trúng ${won.name} giá ${price.toLocaleString("vi-VN")} xu nhưng bé chỉ có ${coins.toLocaleString("vi-VN")} xu — cây này bị mất, không trừ xu nào.`;
+  } else {
+    // Trừ xu nguyên tử: chỉ trừ khi số dư còn đủ (chống đua 2 tab).
+    if (gifted <= 0 && price > 0) {
+      const paid = await getCollection("users").updateOne(
+        { id: userId, coins: { $gte: price } },
+        { $inc: { coins: -price } },
+      );
+      if (!paid.modifiedCount) {
+        result.message = `Quay trúng ${won.name} nhưng xu vừa thay đổi, không đủ ${price.toLocaleString("vi-VN")} xu — cây này bị mất, không trừ xu nào.`;
+        await history.insertOne({ userId, requestId: reqId, slotIndex, plantTypeId: won.id, planted: false, coinsSpent: 0, result, createdAt: new Date().toISOString() }).catch(() => {});
+        return result;
+      }
+      result.coinsSpent = price;
+      result.coins = coins - price;
+    }
+    const plant = {
+      id: `plant_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      plantType: won.id,
+      plantedAt: new Date().toISOString(),
+      waterCount: 0,
+    };
+    // Ghi cây chỉ khi ô vẫn trống (chống đua quay cùng ô 2 tab).
+    const slotPath = `slots.${slotIndex}.plant`;
+    const written = await gardens.updateOne(
+      { userId, [slotPath]: null },
+      { $set: { [slotPath]: plant } },
+    );
+    if (!written.modifiedCount) {
+      if (result.coinsSpent > 0) await addCoins(userId, result.coinsSpent);
+      throw new Error("Ô đất vừa có cây, hãy quay ở ô trống khác nhé");
+    }
+    if (gifted > 0) {
+      garden.seeds[won.id] = gifted - 1;
+      await gardens.updateOne({ userId }, { $set: { seeds: garden.seeds } });
+      result.usedGiftedSeed = true;
+    }
+    result.planted = true;
+    result.plant = { ...plant, progress: 0, isReady: false };
+    result.message = result.usedGiftedSeed
+      ? `Quay trúng ${won.name}! Đã trồng bằng hạt được tặng, không tốn xu.`
+      : `Quay trúng ${won.name}! Đã trừ ${price.toLocaleString("vi-VN")} xu và trồng vào ô ${slotIndex + 1}.`;
+  }
+
+  try {
+    await history.insertOne({ userId, requestId: reqId, slotIndex, plantTypeId: won.id, planted: result.planted, coinsSpent: result.coinsSpent, result, createdAt: new Date().toISOString() });
+  } catch {
+    const dup = await history.findOne({ userId, requestId: reqId });
+    if (dup) return { ...dup.result, duplicate: true };
+  }
+  return result;
 }

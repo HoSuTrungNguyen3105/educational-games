@@ -18,15 +18,23 @@ router.get("/", async (req, res, next) => {
 
 router.post("/", authenticate, requireRoles("admin"), async (req, res, next) => {
   try {
-    const { id, name, icon, stages, growthTime, harvestCoin, seedPrice, rarity, palette } = req.body || {};
+    const { id, name, icon, stages, growthTime, harvestCoin, seedPrice, rarity, palette, spinChancePercent } = req.body || {};
     if (!id || !name) return sendError(res, "Thiếu id hoặc name", 400);
     const result = await plantTypeService.createPlantType({
       id, name, icon: icon || name, stages: stages || 3,
       growthTime: growthTime || 300000, harvestCoin: harvestCoin || 10,
-      seedPrice: seedPrice || 5, rarity: rarity || "common",
+      seedPrice: seedPrice ?? 5, rarity: rarity || "common", spinChancePercent: spinChancePercent ?? 0,
       palette: palette || { stem: "#5B8C3A", leaf: "#7CB342", leafDark: "#4C7A2A", accent: "#F4B93E", accentLight: "#FFE08A", accentDark: "#C97F17" },
     });
     sendSuccess(res, result);
+  } catch (e) { sendError(res, e.message, 400); }
+});
+
+// Admin set tỉ lệ % vòng quay hạt giống từng cây (tổng đúng 100) — TRƯỚC "/:id".
+router.put("/spin-chances", authenticate, requireRoles("admin"), async (req, res) => {
+  try {
+    const types = await plantTypeService.updateSpinChances(req.body?.chances);
+    sendSuccess(res, { types });
   } catch (e) { sendError(res, e.message, 400); }
 });
 
