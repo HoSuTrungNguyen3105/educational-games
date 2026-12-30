@@ -40,4 +40,8 @@ console.log("check-continue-events: OK");
 
 const cache = read("src/lib/homeCatalogCache.js");
 assert.ok(cache.includes("listPublished({ perPage: 20 })") && cache.includes("continueEmpty"), "Học tiếp rỗng fallback bài published + bỏ cache rỗng");
-assert.ok(hero.includes('"Đã học"'), "bài đã học hiện Đã học");
+assert.ok(!hero.includes('"Đã học"'), "Học tiếp không hiện box Đã học");
+assert.ok(hero.includes('item.status !== "done"'), "panel lọc bài đã học khỏi cache cũ");
+assert.ok(!lessonService.includes("recentDone"), "API continue không xếp bài đã học vào Học tiếp");
+assert.ok(lessonService.includes("doing.length ? doing : todo"), "không có đang học thì đề xuất bài chưa học");
+assert.ok(cache.includes('l.status !== "done"') && cache.includes("doingItems"), "fallback/cache client không hiện bài đã học");

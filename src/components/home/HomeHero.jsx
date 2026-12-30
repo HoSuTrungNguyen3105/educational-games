@@ -38,7 +38,12 @@ function HeroSpriteMascot() {
  * (continueLesson, chỉ học sinh). Khách thấy lời mời đăng nhập, vai
  * khác thấy lối vào danh sách bài học — không bịa tiến độ. */
 function ContinueLessonPanel({ user, data, loading, goTo, onUserLogin }) {
-  const lessons = Array.isArray(data?.lessons) && data.lessons.length ? data.lessons.slice(0, 2) : (data?.lesson ? [data.lesson] : []);
+  // Chỉ hiện bài đang học (không có thì bài đề xuất chưa học); bài đã
+  // học xong không hiện ở Học tiếp nữa (Nguyên chốt 30/12), kể cả khi
+  // cache cũ còn sót.
+  const lessons = (Array.isArray(data?.lessons) && data.lessons.length ? data.lessons : (data?.lesson ? [data.lesson] : []))
+    .filter((item) => item && item.status !== "done")
+    .slice(0, 2);
   const lesson = lessons[0] || null;
   const total = Number(data?.totalCount) || 0;
   const done = Number(data?.completedCount) || 0;
@@ -71,12 +76,12 @@ function ContinueLessonPanel({ user, data, loading, goTo, onUserLogin }) {
         <div className="gq-continue__list">
           {lessons.map((item) => {
             const meta = [item.subject, item.grade ? `Lớp ${item.grade}` : ""].filter(Boolean).join(" · ");
-            const label = item.status === "doing" ? "Đang học" : item.status === "done" ? "Đã học" : "Đề xuất";
+            const label = item.status === "doing" ? "Đang học" : "Đề xuất";
             return (
               <button key={item.id} type="button" className="gq-continue__item" onClick={() => goTo(`/lessons/${item.id}`)}>
                 <span className="gq-continue__item-main">
                   <span className="gq-continue__item-title">{item.title}</span>
-                  <small>{meta}{(item.status === "doing" || item.status === "done") && item.totalQuestions > 0 ? `${meta ? " · " : ""}Đúng ${item.correctCount}/${item.totalQuestions} câu` : ""}</small>
+                  <small>{meta}{item.status === "doing" && item.totalQuestions > 0 ? `${meta ? " · " : ""}Đúng ${item.correctCount}/${item.totalQuestions} câu` : ""}</small>
                 </span>
                 <b>{label}</b>
                 <ChevronRight aria-hidden="true" />
@@ -88,7 +93,7 @@ function ContinueLessonPanel({ user, data, loading, goTo, onUserLogin }) {
         <p className="gq-continue__progress">Hoàn thành {done}/{total} bài học</p>
         <div className="gq-continue__actions">
           <button type="button" className="gq-continue__cta" onClick={() => goTo(`/lessons/${lesson.id}`)}>
-            <Play aria-hidden="true" fill="currentColor" /> {lesson.status === "doing" ? "Học tiếp" : lesson.status === "done" ? "Học lại" : "Học ngay"}
+            <Play aria-hidden="true" fill="currentColor" /> {lesson.status === "doing" ? "Học tiếp" : "Học ngay"}
           </button>
           <button type="button" className="gq-continue__all" onClick={() => goTo("/lessons")} title="Xem tất cả bài học">Tất cả</button>
         </div>
@@ -122,7 +127,7 @@ function ContinueLessonPanel({ user, data, loading, goTo, onUserLogin }) {
       <div className="gq-continue__head">
         <span><GraduationCap aria-hidden="true" /> Học tiếp</span>
         {lesson && (
-          <b>{lesson.status === "doing" ? "Đang học" : lesson.status === "done" ? "Đã học" : "Đề xuất"}</b>
+          <b>{lesson.status === "doing" ? "Đang học" : "Đề xuất"}</b>
         )}
       </div>
       {body}

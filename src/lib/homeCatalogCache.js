@@ -170,10 +170,16 @@ export async function fetchHomeGroup(group, user) {
     }
     case "continueLesson": {
       const data = await lessonService.continueLesson().catch(() => null);
-      if (Array.isArray(data?.lessons) && data.lessons.length) return data;
-      if (data?.lesson) return data;
+      // Chỉ giữ bài đang học/đề xuất; dữ liệu cũ còn bài đã học thì lọc
+      // bỏ, lọc xong trống mới rơi xuống fallback bài chưa học bên dưới.
+      const fresh = Array.isArray(data?.lessons)
+        ? data.lessons.filter((l) => l && l.status !== "done")
+        : (data?.lesson && data.lesson.status !== "done" ? [data.lesson] : []);
+      if (fresh.length) return { ...data, lesson: fresh[0], lessons: fresh.slice(0, 2) };
+      if (data && Number(data.totalCount) > 0 && Number(data.completedCount) >= Number(data.totalCount)) return data;
       // Fallback mọi vai: /lessons/continue rỗng/lỗi (cache cũ, API lỗi)
-      // vẫn lấy 1–2 bài published thật; đã học hiện Đã học, chưa học Đề xuất.
+      // vẫn lấy bài đang học, không có thì đề xuất bài chưa học; không
+      // hiện bài đã học xong (Nguyên chốt 30/12).
       const [published, progress] = await Promise.all([
         lessonService.listPublished({ perPage: 20 }).catch(() => null),
         lessonService.listMyProgress().catch(() => []),
@@ -186,9 +192,8 @@ export async function fetchHomeGroup(group, user) {
         if (pr && ((pr.attempts || 0) > 0 || (pr.correctCount || 0) > 0)) return "doing";
         return "todo";
       };
-      const rank = { doing: 0, done: 1, todo: 2 };
-      const lessons = [...items]
-        .sort((a, b) => rank[statusOf(a)] - rank[statusOf(b)])
+      const doingItems = items.filter((item) => statusOf(item) === "doing");
+      const lessons = (doingItems.length ? doingItems : items.filter((item) => statusOf(item) === "todo"))
         .slice(0, 2)
         .map((item) => ({
           id: item.id,
@@ -256,7 +261,9 @@ export async function resolveHomeData(versions, user) {
       }
       const cached = readHomeCache(group, user);
       const continueEmpty = group === "continueLesson" && cached
-        && !cached.value?.lesson && !(cached.value?.lessons?.length);
+        && ((!cached.value?.lesson && !(cached.value?.lessons?.length))
+          || cached.value?.lesson?.status === "done"
+          || (cached.value?.lessons || []).some((l) => l?.status === "done"));
       if (!meta?.version && !continueEmpty) {
         result[group] = cached ? cached.value : homeGroupDefault(group);
         return;
@@ -301,8 +308,12 @@ export function peekHomeData(user) {
   const result = {};
   for (const group of HOME_GROUPS) {
     const cached = readHomeCache(group, user);
+    // Cache cũ chỉ còn bài đã học thì không hiện ngay (panel sẽ lọc
+    // trống); còn bài đang học/đề xuất thì hiện ngay, panel tự bỏ
+    // bài đã học đi kèm.
+    const peekLessons = cached?.value?.lessons?.length ? cached.value.lessons : (cached?.value?.lesson ? [cached.value.lesson] : []);
     const emptyContinue = group === "continueLesson" && cached
-      && !cached.value?.lesson && !(cached.value?.lessons?.length);
+      && !peekLessons.some((l) => l && l.status !== "done");
     result[group] = cached && !emptyContinue ? cached.value : null;
   }
   return result;
