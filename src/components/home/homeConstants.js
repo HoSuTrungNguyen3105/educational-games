@@ -57,6 +57,9 @@ export const OFFLINE_GAMES = OFFLINE_GAME_MANIFEST.map((g) => ({
   thumb: thumbnailForGame(g),
 }));
 
+/** Mục riêng: Công Viên Parkour — folder src/games/offline/congvienparkour/parkour/ */
+export const PARKOUR_GAME = OFFLINE_GAMES.find((g) => g.id === "congvienparkour") || null;
+
 /** Dạng 3: Game nhập vai trường học — file gốc src/games/school_mission/ */
 export const SCHOOL_RPG_GAME = {
   key: "school-mission",

@@ -54,6 +54,34 @@ const HTML_LOADERS_BY_ID = Object.fromEntries(
 );
 
 /**
+ * Game dạng FOLDER riêng (Nguyên chốt 30/12): Công Viên Parkour nằm ở
+ * src/games/offline/congvienparkour/parkour/ gồm index.html + style.css +
+ * game.js + three.min.js. Iframe srcdoc không nạp được file tương đối nên
+ * lúc mở game mới tải các chunk này (lazy, không vào bundle đầu) rồi nội
+ * tuyến CSS/JS vào index.html thành một HTML tự chứa như game file đơn.
+ */
+const PARKOUR_FOLDER_LOADERS = import.meta.glob(
+  "../games/offline/congvienparkour/parkour/*.{html,css,js}",
+  { query: "?raw", import: "default" }
+);
+
+async function loadParkourFolderHtml() {
+  const byName = {};
+  await Promise.all(Object.entries(PARKOUR_FOLDER_LOADERS).map(async ([path, load]) => {
+    byName[path.split("/").pop()] = await load();
+  }));
+  const index = byName["index.html"];
+  if (typeof index !== "string") throw new Error("thiếu index.html parkour");
+  const inlineJs = (code) => String(code || "").replace(/<\/script/gi, "<\\/script");
+  return index
+    .replace(/<link[^>]*href="style\.css"[^>]*>/i, () => `<style>${byName["style.css"] || ""}</style>`)
+    .replace(/<script[^>]*src="three\.min\.js"[^>]*><\/script>/i, () => `<script>${inlineJs(byName["three.min.js"])}</script>`)
+    .replace(/<script[^>]*src="game\.js"[^>]*><\/script>/i, () => `<script>${inlineJs(byName["game.js"])}</script>`);
+}
+
+HTML_LOADERS_BY_ID["congvienparkour"] = loadParkourFolderHtml;
+
+/**
  * Nạp bộ UI dùng chung (lib/tokens.css) vào mọi game — kể cả game viết tay.
  *
  * Tiêm ở ĐẦU <head>, trước <style> của game: game giữ được theme riêng (nếu có
