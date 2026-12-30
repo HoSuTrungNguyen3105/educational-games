@@ -33,4 +33,14 @@ if (!parkourLine.includes("congvienparkour/parkour/index.html") || !parkourLine.
 if (!read("src/pages/OfflineGamePage.jsx").includes("loadParkourFolderHtml")) fail("OfflineGamePage chưa nạp game folder parkour");
 if (!read("src/screens/HomeScreen.jsx").includes('id="parkour-section"')) fail("home chưa có section parkour riêng");
 if (!read("src/hooks/useHomeGameCards.js").includes("c.key !== PARKOUR_GAME?.id")) fail("parkour còn lặp ở rail Game thư giãn");
+// Khu Cầu Trượt Cầu Vồng: rộng hơn, nhiều thử thách, khu nghỉ/khám phá (30/12)
+const parkGame = read("src/games/offline/congvienparkour/parkour/game.js");
+for (const marker of ["KHU CẦU TRƯỢT CẦU VỒNG", "'tube'", "'spiral'", "'double'", "'climb'", "'swing'",
+  "'balance'", "'merry'", "'rest'", "'race-start'", "'race-end'", "parkUpdate", "benchPts", "coinN",
+  "Khu Cầu Trượt Cầu Vồng", "Đảo picnic", "Đảo hồ băng"]) {
+  if (!parkGame.includes(marker)) fail(`game parkour thiếu ${marker}`);
+}
+if ((parkGame.match(/coin\(/g) || []).length < 8) fail("khu cầu trượt quá ít xu khám phá");
+if (!parkGame.includes("r:18")) fail("nền khu cầu trượt chưa mở rộng r18");
+if (parkGame.includes("PlayViet") || parkGame.includes("0903")) fail("không được copy watermark/hotline ảnh mẫu");
 console.log(`check-parkour-audit OK (${html.length} game offline đều có manifest, parkour folder + section riêng)`);
