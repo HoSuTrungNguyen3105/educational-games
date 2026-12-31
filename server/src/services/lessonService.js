@@ -842,9 +842,9 @@ export async function getContinueLessonForStudent(userId) {
   const byRecent = (a, b) => String(progressByLesson.get(b.id)?.updatedAt || "").localeCompare(String(progressByLesson.get(a.id)?.updatedAt || ""));
   const doing = lessons.filter((l) => statusOf(l) === "doing").sort(byRecent);
   const todo = lessons.filter((l) => statusOf(l) === "todo");
-  // Panel Học tiếp (Nguyên chốt 30/12): chỉ bài đang học dở; không có
+  // Panel Học tiếp (Nguyên chốt 30/12, rút còn 1 bài 31/12): chỉ bài đang học dở; không có
   // bài đang học thì đề xuất bài chưa học. Không hiện bài đã học xong.
-  const picks = (doing.length ? doing : todo).slice(0, 2);
+  const picks = (doing.length ? doing : todo).slice(0, 1);
   const picked = await Promise.all(picks.map(async (pick) => {
     const full = await getCollection(LESSONS_COLLECTION).findOne({ id: pick.id });
     const progress = serializeProgress(progressByLesson.get(pick.id) || null, full || pick);

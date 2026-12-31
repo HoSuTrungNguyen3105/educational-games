@@ -4219,3 +4219,14 @@ html[data-anime-home="1"] .gq-mxmas__mascot {
   .gq-upcoming--mobile .gq-continue__title { font-size: 15px; }
   .gq-upcoming--mobile .gq-continue__cta { padding: 8px 12px; font-size: 13px; }
 }
+
+/* Home 31/12: Học tiếp còn 1 bài; cụm nút Bài học/Nhập mã/Chơi ngay +
+   rail ở cột giữa bám đáy hàng hero ngang đáy 2 cột bên. Cột giữa giãn
+   hết chiều cao hàng (do cột trái/phải quyết định), playbar margin-top
+   auto đẩy cả cụm nút xuống đáy nên không còn khoảng trống dưới rail
+   trong khi 2 cột bên vẫn kéo dài. Nhân vật giữ phía trên. */
+@media (min-width: 821px) {
+  .gq-academy__grid { align-items: stretch; }
+  .gq-academy__center { align-self: stretch; height: 100%; }
+  .gq-academy__center .gq-hero__playbar { margin-top: auto; }
+}

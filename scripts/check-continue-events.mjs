@@ -35,7 +35,7 @@ const hero = read("src/components/home/HomeHero.jsx");
 assert.ok(hero.includes("lessons.map") && hero.includes("gq-continue__item"), "Học tiếp hiện danh sách bài");
 assert.ok(hero.includes("hasRunningEvent"), "badge rail chỉ khi đang diễn ra");
 const lessonService = read("server/src/services/lessonService.js");
-assert.ok(lessonService.includes("lessons: picked") && lessonService.includes(".slice(0, 2)"), "API trả tối đa 2 bài");
+assert.ok(lessonService.includes("lessons: picked") && lessonService.includes(".slice(0, 1)"), "API trả tối đa 1 bài");
 console.log("check-continue-events: OK");
 
 const cache = read("src/lib/homeCatalogCache.js");
