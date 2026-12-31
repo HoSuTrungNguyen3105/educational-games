@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Bell, Trash2 } from "lucide-react";
 import { notificationService } from "../../../services/api.js";
 import { navigate } from "../../../lib/router.js";
-import { EmptyState, Button } from "../../../components/ui";
+import { EmptyState, Button, Input } from "../../../components/ui";
 import { btnGhostSm, cardCls } from "./parentStyles.js";
 import { fmtDateTime } from "./fmtDateTime.js";
 import { joinInviteRoom } from "./joinInviteRoom.js";
@@ -16,6 +16,8 @@ export default function NotificationsSection({ showToast }) {
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("all");
   const [confirmClear, setConfirmClear] = useState(false);
+  const [selected, setSelected] = useState(() => new Set());
+  const [confirmBulk, setConfirmBulk] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -71,6 +73,16 @@ export default function NotificationsSection({ showToast }) {
       if (showToast) showToast("Đã xoá tất cả thông báo", "success");
     } catch (e) { setError(e.message || "Xoá thông báo thất bại."); }
   }
+  async function deleteSelected() {
+    if (!selected.size) return;
+    if (!confirmBulk) { setConfirmBulk(true); return; }
+    try {
+      await notificationService.deleteBulk([...selected]);
+      setItems((prev) => prev.filter((x) => !selected.has(x.id)));
+      setSelected(new Set()); setConfirmBulk(false);
+      if (showToast) showToast("Đã xoá các thông báo đã chọn", "success");
+    } catch (e) { setError(e.message || "Xoá thông báo thất bại."); }
+  }
   const unread = items.filter((n) => !n.read).length;
   const visibleItems = filter === "unread" ? items.filter((n) => !n.read) : items;
   return (
@@ -84,6 +96,11 @@ export default function NotificationsSection({ showToast }) {
             </p>
           </div>
           {unread > 0 && <Button onClick={markAll} className={btnGhostSm}>Đánh dấu đã đọc tất cả</Button>}
+          {selected.size > 0 && (
+            <Button onClick={deleteSelected} className={`${btnGhostSm} ${confirmBulk ? "notifications-section__button" : ""}`}>
+              <Trash2 className="notifications-section__trash2" />{confirmBulk ? `Bấm nữa để xoá ${selected.size} mục` : `Xoá đã chọn (${selected.size})`}
+            </Button>
+          )}
           {items.length > 0 && (
             <Button onClick={clearAll} className={`${btnGhostSm} ${confirmClear ? "notifications-section__button" : ""}`}>
               <Trash2 className="notifications-section__trash2" />{confirmClear ? "Bấm nữa để xoá hết" : "Xoá tất cả"}
@@ -109,6 +126,8 @@ export default function NotificationsSection({ showToast }) {
         <div className="notifications-section__block--4">
           {visibleItems.map((n) => (
             <div key={n.id} className="notifications-section__ack-row">
+            <Input variant="plain" eventChange type="checkbox" aria-label={`Chọn thông báo ${n.title || ""}`} checked={selected.has(n.id)}
+              onChange={() => { setConfirmBulk(false); setSelected((prev) => { const next = new Set(prev); if (next.has(n.id)) next.delete(n.id); else next.add(n.id); return next; }); }} />
             <Button
               onClick={() => openItem(n)}
               className={`${cardCls} notifications-section__button--5 admin-flex-row ${n.read ? "notifications-section__button--6" : ""}`}
