@@ -305,6 +305,7 @@ export default function LearningPathPage({ userAuth, onBack, showToast }) {
             onPickSubject={setSubject}
             onStart={startQuiz}
             showToast={showToast}
+            userGender={userAuth?.user?.gender}
           />
           )}
         </div>
