@@ -1,9 +1,10 @@
 import { AlertTriangle, Check, Lock, Play } from "lucide-react";
 
-/* Bản đồ kho báu tri thức — full width, cảnh 2D vẽ riêng TỪNG VÙNG theo
- * MÔN HỌC (không lặp một ảnh nền cho mọi vùng): Toán qua thung lũng số,
- * Tiếng Việt qua rừng chữ, Địa lí qua sông/núi/biển đảo... Đường đi
- * NGOẰN NGOÈO mạnh, băng qua sông bằng cầu, node so le trái-phải.
+/* Bản đồ kho báu tri thức — full width, MỘT ẢNH AI liền mạch duy nhất learning-path-world-v2.svg phủ toàn
+ * bản đồ KHÔNG lặp/trải dài: làng sách -> qua sông bằng cầu -> ruộng bậc
+ * thang -> núi tuyết/khoa học -> sa mạc -> thành phố sách/cảng -> đảo kho
+ * báu. Khu vực theo MÔN HỌC trong cùng ảnh, nhãn vùng đổi theo môn.
+ * Đường đi NGOẰN NGOÈO qua sông rồi lượn trái-phải xuống dưới.
  * Chặng hiện tại có chấm nhấp nháy + nhân vật của bé. */
 const STEP_Y = 168, TOP = 118, BOTTOM = 180, INK = "#4a2f10";
 /* Toạ độ waypoint ngoằn ngoèo (x % + lệch y): đường rẽ trái, vòng phải,
@@ -23,28 +24,7 @@ function smoothRoute(pts) {
   }
   return d;
 }
-const ART = {
-  palm: (<><ellipse cx="32" cy="56" rx="24" ry="6" fill="#e9c77e" /><path d="M30 55q-1-18 6-31" fill="none" stroke="#8a5a2b" strokeWidth="5" strokeLinecap="round" /><path d="M36 24Q22 12 8 24q15-3 28 0Q30 6 14 6q15 6 22 18Q42 5 58 10q-14 3-22 14 14-7 24 6-12-7-24-6Z" fill="#2f9e44" stroke="#237032" strokeWidth="2" /></>),
-  pine: (<><path d="M32 4 48 30H39l11 16H38v12h-12V46H14l11-16h-9Z" fill="#1f7a3d" stroke="#14532d" strokeWidth="2" /><rect x="28" y="56" width="8" height="6" fill="#8a5a2b" /></>),
-  tree: (<><rect x="29" y="38" width="6" height="20" rx="2" fill="#8a5a2b" /><circle cx="32" cy="26" r="20" fill="#37b24d" /><circle cx="18" cy="34" r="12" fill="#2f9e44" /><circle cx="46" cy="34" r="12" fill="#40c057" /><circle cx="26" cy="22" r="3" fill="#ff6b6b" /><circle cx="40" cy="30" r="3" fill="#ffd43b" /></>),
-  mountain: (<><path d="M2 56 24 14l12 20 8-12 18 34Z" fill="#9775fa" stroke="#7048e8" strokeWidth="2" /><path d="M24 14l-8 13 7-3 4 5 5-4Z" fill="#fff" /></>),
-  volcano: (<><path d="M8 56 26 22h12l18 34Z" fill="#e8590c" stroke="#a61e4d" strokeWidth="2" /><path d="M26 22q6 8 12 0l-3 12q-3-5-6 0Z" fill="#ffd43b" /><circle cx="32" cy="12" r="5" fill="#868e96" opacity=".7" /></>),
-  house: (<><path d="M10 32 32 12l22 20Z" fill="#e03131" /><rect x="16" y="32" width="32" height="24" fill="#ffe8cc" stroke="#d9480f" strokeWidth="2" /><rect x="27" y="42" width="10" height="14" fill="#8a5a2b" /><rect x="19" y="37" width="7" height="7" fill="#74c0fc" /><rect x="39" y="37" width="7" height="7" fill="#74c0fc" /></>),
-  castle: (<><rect x="14" y="26" width="36" height="32" fill="#ced4da" stroke="#868e96" strokeWidth="2" /><path d="M12 26h10v-8h6v8h8v-8h6v8h10v6H12Z" fill="#adb5bd" /><path d="M32 18V6l12 4-12 4" fill="#e03131" /><path d="M26 58v-12a6 6 0 0 1 12 0v12Z" fill="#5f3dc4" /></>),
-  lighthouse: (<><path d="M24 58 28 18h8l4 40Z" fill="#fff" stroke="#e03131" strokeWidth="2" /><path d="M26 38h12l1 10H25ZM27 24h10l1 8H26Z" fill="#e03131" /><rect x="26" y="10" width="12" height="9" fill="#ffd43b" stroke="#f08c00" strokeWidth="2" /><path d="M38 14l18-6-4 12Z" fill="#fff3bf" opacity=".8" /></>),
-  cactus: (<><path d="M28 58V18a6 6 0 0 1 12 0v40Z" fill="#2f9e44" stroke="#237032" strokeWidth="2" /><path d="M28 34H18a5 5 0 0 1-5-5V18M40 28h8a5 5 0 0 0 5-5v-8" fill="none" stroke="#2f9e44" strokeWidth="7" strokeLinecap="round" /><circle cx="34" cy="12" r="4" fill="#ff8fab" /></>),
-  ship: (<><path d="M31 6v36" stroke={INK} strokeWidth="3" /><path d="M34 10q18 10 16 26H34ZM28 14Q12 22 13 36h15Z" fill="#fff8e8" stroke="#b98d4f" strokeWidth="1.5" /><path d="M31 6l13 4-13 5Z" fill="#e03131" /><path d="M7 42h50L47 55H17Z" fill="#8a4f1d" /><path d="M4 58q7-5 14 0t14 0 14 0 14 0" fill="none" stroke="#1971c2" strokeWidth="3" strokeLinecap="round" /></>),
-  shark: (<><path d="M6 38q18-20 40-6l12-12-3 17 5 11-14-5Q26 54 6 38Z" fill="#4dabf7" /><path d="M26 27l8-15 6 17Z" fill="#1971c2" /><path d="M8 38q18 8 34 3-16 12-34-3Z" fill="#e7f5ff" /><circle cx="17" cy="35" r="2.2" fill="#14222e" /></>),
-  whale: (<><path d="M6 40q10-22 34-18l14-10-2 14q8 8 2 16-16 14-48-2Z" fill="#748ffc" /><path d="M10 42q20 10 40 2-18 12-40-2Z" fill="#dbe4ff" /><circle cx="18" cy="36" r="2.4" fill="#14222e" /><path d="M30 20q-2-10 4-14M36 20q2-10 9-12" stroke="#74c0fc" strokeWidth="3" fill="none" strokeLinecap="round" /></>),
-  compass: (<><circle cx="32" cy="32" r="24" fill="none" stroke="#9a6a2c" strokeWidth="1.5" strokeDasharray="2 4" /><path d="M32 4l6 22 22 6-22 6-6 22-6-22-22-6 22-6Z" fill="#fab005" stroke={INK} strokeWidth="1" /></>),
-  chest: (<><path d="M8 26C8 4 56 4 56 26Z" fill="#a8561a" stroke={INK} strokeWidth="2" /><rect x="8" y="26" width="48" height="28" rx="4" fill="#8a4314" stroke={INK} strokeWidth="2" /><path d="M8 27h48M19 12v42M45 12v42" stroke="#ffd43b" strokeWidth="4" /><rect x="26" y="22" width="12" height="14" rx="3" fill="#ffe066" stroke={INK} strokeWidth="2" /></>),
-  cloud: (<><ellipse cx="24" cy="40" rx="18" ry="11" fill="#fff" opacity=".92" /><ellipse cx="42" cy="34" rx="16" ry="13" fill="#fff" opacity=".92" /><ellipse cx="34" cy="44" rx="20" ry="9" fill="#e7f5ff" /></>),
-};
-function Art({ name, className = "", style }) {
-  return <svg viewBox="0 0 64 64" aria-hidden="true" className={`pointer-events-none ${className}`} style={style}>{ART[name]}</svg>;
-}
-/* Khu vực tương ứng theo môn học: mỗi vùng một cảnh 2D riêng (màu đất,
- * đồ trang trí, ký hiệu môn), đường đi qua sông/cầu/núi/rừng/biển. */
+/* Nhãn khu vực tương ứng theo môn học trên cùng một ảnh liền mạch. */
 const Z = (name, bg, art, glyph) => ({ name, bg, art, glyph });
 const SUBJECT_ZONES = [
   { match: /toán/i, zones: [
@@ -102,15 +82,13 @@ export default function TreasureMap({ map, skills, activeSubject, masteredCount,
   const height = TOP + Math.max(0, skills.length - 1) * STEP_Y + BOTTOM;
   const start = { x: 6, y: TOP - 64 };
   const last = points[points.length - 1] || start;
-  const chest = { x: last.x < 50 ? Math.min(86, last.x + 26) : Math.max(14, last.x - 26), y: last.y + 132 };
+  const chest = { x: 82, y: height - 70 };
   const route = [start, ...points, chest];
   const reached = currentIdx === -1 ? route.length : currentIdx + 1;
   const percent = skills.length ? Math.round((masteredCount / skills.length) * 100) : 0;
   const subjectZones = zonesForSubject(activeSubject);
   const zoneCount = Math.max(1, Math.ceil(skills.length / STAGES_PER_ZONE));
   const zoneOf = (i) => subjectZones[Math.min(subjectZones.length - 1, Math.floor(i / STAGES_PER_ZONE))];
-  /* Sông uốn lượn xuyên bản đồ: đường đi băng qua sông nhiều lần. */
-  const riverPts = Array.from({ length: Math.ceil(height / 140) + 1 }, (_, k) => ({ x: 50 + 30 * Math.sin(k * 1.35), y: k * 140 - 40 }));
 
   return (
     <section aria-label="Bản đồ thế giới tri thức" className="w-full">
@@ -141,37 +119,24 @@ export default function TreasureMap({ map, skills, activeSubject, masteredCount,
           <p className="relative z-10 py-14 text-center text-sm font-semibold text-[#7c5a26]">Chưa có chặng nào. Ngân hàng câu hỏi môn này đang trống.</p>
         ) : (
           <div>
-            <div className="relative w-full" style={{ height }}>
-              {/* Cảnh 2D riêng từng vùng theo môn — không lặp nền */}
+            <div className="relative w-full" style={{ height, backgroundImage: `url(${import.meta.env.BASE_URL}maps/learning-path-world-v2.svg)`, backgroundSize: "100% 100%", backgroundRepeat: "no-repeat", backgroundPosition: "center" }}>
+              {/* Nhãn vùng theo môn trên một ảnh liền mạch, không lặp nền */}
               {Array.from({ length: zoneCount }, (_, zi) => {
                 const zone = subjectZones[Math.min(subjectZones.length - 1, zi)];
                 const top = zi === 0 ? 0 : TOP + (zi * STAGES_PER_ZONE - 0.5) * STEP_Y - 40;
                 const bandH = (zi === zoneCount - 1 ? height : TOP + ((zi + 1) * STAGES_PER_ZONE - 0.5) * STEP_Y - 40) - top;
                 return (
-                  <div key={zi} aria-hidden="true" className="absolute left-0 w-full overflow-hidden"
-                    style={{ top, height: bandH, background: zone.bg,
-                      clipPath: zi === 0 ? undefined : "polygon(0 26px, 18% 0, 42% 30px, 66% 4px, 86% 28px, 100% 8px, 100% 100%, 0 100%)" }}>
+                  <div key={zi} aria-hidden="true" className="absolute left-0 w-full" style={{ top, height: bandH }}>
                     <span className="absolute left-3 top-9 z-[5] whitespace-nowrap rounded-full bg-white/85 px-3 py-1 text-xs font-extrabold text-[#6b4314] shadow">{zone.name}</span>
                     <span className="absolute right-4 top-12 select-none text-3xl font-extrabold text-white/50">{zone.glyph}</span>
-                    <Art name={zone.art[0]} className="absolute bottom-6 left-[4%] w-20 opacity-90" />
-                    <Art name={zone.art[1]} className="absolute bottom-10 right-[5%] w-16 opacity-90" />
-                    <Art name="cloud" className="absolute left-[38%] top-6 w-24 opacity-70" />
                   </div>
                 );
               })}
               <svg aria-hidden="true" className="absolute inset-0 h-full w-full" viewBox={`0 0 1000 ${height}`} preserveAspectRatio="none">
-                {/* Sông ngoằn ngoèo xuyên các vùng + cầu bắc qua sông */}
-                <path d={smoothRoute(riverPts)} fill="none" stroke="#4dabf7" strokeWidth="42" strokeLinecap="round" opacity=".5" vectorEffect="non-scaling-stroke" />
-                <path d={smoothRoute(riverPts)} fill="none" stroke="#a5d8ff" strokeWidth="20" strokeLinecap="round" opacity=".65" vectorEffect="non-scaling-stroke" />
+                {/* Đường NGOẰN NGOÈO qua sông bằng cầu rồi lượn trái-phải xuống dưới */}
                 <path d={smoothRoute(route)} fill="none" stroke="#fff8e6" strokeWidth="12" strokeDasharray="14 11" strokeLinecap="round" opacity=".9" vectorEffect="non-scaling-stroke" />
                 <path d={smoothRoute(route.slice(0, reached + 1))} fill="none" stroke="#e03131" strokeWidth="6.5" strokeDasharray="14 11" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
                 <path d={smoothRoute(route.slice(reached))} fill="none" stroke="#8a6a35" strokeWidth="5.5" strokeDasharray="14 11" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-                {route.slice(1, -1).filter((_, i) => i % 3 === 1).map((p, bi) => (
-                  <g key={bi} transform={`translate(${p.x * 10} ${p.y}) rotate(-8)`}>
-                    <rect x="-34" y="-9" width="68" height="18" rx="6" fill="#b07a3f" stroke="#7c4a1e" strokeWidth="2.5" />
-                    <path d="M-34 -9h68M-20 -9v18M0 -9v18M20 -9v18" stroke="#7c4a1e" strokeWidth="2" />
-                  </g>
-                ))}
                 {/* Dấu X kho báu cuối đường như bản đồ kho báu */}
                 <g stroke="#e03131" strokeWidth="9" strokeLinecap="round">
                   <path d={`M${chest.x * 10 - 20} ${chest.y - 58} L${chest.x * 10 + 20} ${chest.y - 18}`} />
@@ -179,8 +144,6 @@ export default function TreasureMap({ map, skills, activeSubject, masteredCount,
                 </g>
               </svg>
 
-                            <Art name="compass" className="absolute right-3 top-1 z-[6] w-16 sm:w-20 opacity-90" />
-              <Art name="ship" className="absolute z-[6] w-16 -translate-x-1/2 -translate-y-1/2" style={{ left: `${start.x}%`, top: start.y - 34 }} />
 
               <ol>
                 {skills.map((sk, i) => {
@@ -233,7 +196,7 @@ export default function TreasureMap({ map, skills, activeSubject, masteredCount,
               </ol>
 
               <div className="absolute z-10 flex -translate-x-1/2 flex-col items-center text-center" style={{ left: `${chest.x}%`, top: chest.y - 34 }}>
-                <Art name="chest" className="w-20 drop-shadow-lg" />
+                <span aria-hidden="true" className="text-5xl drop-shadow-lg">🧰</span>
                 <span className="mt-1 whitespace-nowrap rounded-full bg-[#8a4f1d] px-4 py-1.5 text-xs font-extrabold text-white shadow">
                   {currentIdx === -1 ? "🎉 Bé đã tìm được kho báu!" : "Kho báu đang chờ bé ở cuối hải trình"}
                 </span>
