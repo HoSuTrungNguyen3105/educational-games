@@ -1,9 +1,11 @@
 import { AlertTriangle, Check, Lock, Play } from "lucide-react";
 
-/* Bản đồ thế giới tri thức — nằm NGANG full width: nhiều vùng màu
- * (rừng, núi tuyết, sa mạc, thành phố, biển, đảo kho báu), sông, núi,
- * rừng, nhà, lâu đài, hải đăng, thuyền, cá mập SVG vector tự vẽ.
- * Chặng snake trái→phải, bấm node luyện thật. Màn hẹp cuộn ngang. */
+/* Bản đồ thế giới tri thức — nằm NGANG full width, nền là ẢNH bản đồ
+ * riêng (public/maps/learning-path-world.svg): rừng, núi tuyết, sa mạc,
+ * thành phố sách, biển ngọc, đảo kho báu. Node chặng overlay snake
+ * trái→phải bấm luyện thật; chặng hiện tại có chấm nhấp nháy + nhân vật
+ * của bé đứng tại đó. Màn hẹp cuộn ngang, nền lặp dọc khi nhiều hàng. */
+const MAP_BG = `${import.meta.env.BASE_URL}maps/learning-path-world.svg?v=20261231`;
 const COLS = 4, ROW_H = 196, TOP = 92, BOTTOM = 128, INK = "#4a2f10";
 const ART = {
   palm: (<><ellipse cx="32" cy="56" rx="24" ry="6" fill="#e9c77e" /><path d="M30 55q-1-18 6-31" fill="none" stroke="#8a5a2b" strokeWidth="5" strokeLinecap="round" /><path d="M36 24Q22 12 8 24q15-3 28 0Q30 6 14 6q15 6 22 18Q42 5 58 10q-14 3-22 14 14-7 24 6-12-7-24-6Z" fill="#2f9e44" stroke="#237032" strokeWidth="2" /></>),
@@ -26,21 +28,15 @@ function Art({ name, className = "", style }) {
   return <svg viewBox="0 0 64 64" aria-hidden="true" className={`pointer-events-none ${className}`} style={style}>{ART[name]}</svg>;
 }
 const REGIONS = [
-  { name: "🌲 Rừng Xanh", fill: "#b2f2bb", stroke: "#37b24d", x: 18, y: 7, d: "M-20 90 Q140 20 300 70 Q420 105 380 210 Q340 300 180 300 Q20 300 -20 210Z" },
-  { name: "🏔️ Núi Tuyết", fill: "#e5dbff", stroke: "#9775fa", x: 54, y: 5, d: "M360 40 Q560 -10 700 60 Q800 115 740 215 Q680 300 520 285 Q390 270 355 175 Q330 90 360 40Z" },
-  { name: "🏜️ Sa Mạc Vàng", fill: "#ffe8a3", stroke: "#fab005", x: 86, y: 7, d: "M700 55 Q900 5 1020 90 L1020 300 Q900 350 790 295 Q690 245 700 150 Q705 90 700 55Z" },
-  { name: "🏙️ Thành Phố Sách", fill: "#ffd6e7", stroke: "#f06595", x: 18, y: 52, d: "M-20 330 Q180 275 340 330 Q450 370 410 470 Q365 565 190 560 Q20 555 -20 465Z" },
-  { name: "🌊 Biển Ngọc", fill: "#a5d8ff", stroke: "#4dabf7", x: 56, y: 50, d: "M390 320 Q590 270 720 340 Q820 395 770 490 Q715 580 550 565 Q420 550 385 460 Q360 375 390 320Z" },
-  { name: "🏝️ Đảo Kho Báu", fill: "#ffec99", stroke: "#f08c00", x: 87, y: 52, d: "M740 330 Q920 285 1020 365 L1020 560 Q900 600 800 545 Q715 495 725 415 Q730 360 740 330Z" },
-];
-const DECOR = [
-  ["pine",4,6,54],["tree",20,3,58],["pine",31,9,46],["mountain",43,4,72],["mountain",58,8,58],
-  ["cactus",78,5,52],["palm",90,8,58],["house",8,40,56],["castle",24,36,62],["house",33,45,48],
-  ["ship",48,38,66],["whale",63,46,64],["shark",55,33,52],["lighthouse",80,37,58],["volcano",91,42,62],
-  ["cloud",14,24,70],["cloud",66,22,76],["cloud",38,58,68],["palm",72,58,52],["tree",16,60,54],
+  { name: "🌲 Rừng Xanh", x: 13, y: 30 },
+  { name: "🏔️ Núi Tuyết", x: 33, y: 12 },
+  { name: "🏜️ Sa Mạc Vàng", x: 58, y: 14 },
+  { name: "🏙️ Thành Phố Sách", x: 57, y: 58 },
+  { name: "🌊 Biển Ngọc", x: 80, y: 62 },
+  { name: "🏝️ Đảo Kho Báu", x: 90, y: 30 },
 ];
 
-export default function TreasureMap({ map, skills, activeSubject, masteredCount, currentIdx, statusMap, levelLabel, onPickSubject, onStart, showToast }) {
+export default function TreasureMap({ map, skills, activeSubject, masteredCount, currentIdx, statusMap, levelLabel, onPickSubject, onStart, showToast, userGender }) {
   const rows = Math.max(1, Math.ceil(skills.length / COLS));
   const height = TOP + rows * ROW_H + BOTTOM;
   const pos = (i) => {
@@ -85,29 +81,23 @@ export default function TreasureMap({ map, skills, activeSubject, masteredCount,
           <p className="relative z-10 py-14 text-center text-sm font-semibold text-[#7c5a26]">Chưa có chặng nào. Ngân hàng câu hỏi môn này đang trống.</p>
         ) : (
           <div className="overflow-x-auto">
-            <div className="relative w-full min-w-[880px]" style={{ height }}>
+            <div className="relative w-full min-w-[880px]" style={{ height, backgroundImage: `url(${MAP_BG})`, backgroundSize: "100% auto", backgroundRepeat: "repeat-y", backgroundPosition: "top center" }}>
               <svg aria-hidden="true" className="absolute inset-0 h-full w-full" viewBox={`0 0 1000 ${height}`} preserveAspectRatio="none">
-                <g transform={`scale(1 ${height / 600})`}>
-                  {REGIONS.map((r) => <path key={r.name} d={r.d} fill={r.fill} stroke={r.stroke} strokeWidth="5" strokeDasharray="14 8" opacity=".88" />)}
-                  <path d="M120 40 Q260 180 210 330 Q170 470 320 580" fill="none" stroke="#4dabf7" strokeWidth="16" strokeLinecap="round" opacity=".55" />
-                  <path d="M640 30 Q560 200 660 340 Q740 460 640 590" fill="none" stroke="#4dabf7" strokeWidth="14" strokeLinecap="round" opacity=".5" />
-                </g>
-                {route.slice(1).map((p, i) => {
+                                {route.slice(1).map((p, i) => {
                   const a = route[i], mx = ((a.x + p.x) / 2) * 10;
-                  return <path key={i} d={`M${a.x * 10} ${a.y} C ${mx} ${a.y}, ${mx} ${p.y}, ${p.x * 10} ${p.y}`}
-                    fill="none" stroke={i < reached ? "#e03131" : "#a98550"} strokeWidth={i < reached ? 5 : 4}
-                    strokeDasharray="12 10" strokeLinecap="round" opacity=".9" />;
+                  const d = `M${a.x * 10} ${a.y} C ${mx} ${a.y}, ${mx} ${p.y}, ${p.x * 10} ${p.y}`;
+                  return (<g key={i}>
+                    <path d={d} fill="none" stroke="#fff8e6" strokeWidth="11" strokeDasharray="12 10" strokeLinecap="round" opacity=".85" />
+                    <path d={d} fill="none" stroke={i < reached ? "#e03131" : "#8a6a35"} strokeWidth={i < reached ? 6 : 5} strokeDasharray="12 10" strokeLinecap="round" />
+                  </g>);
                 })}
               </svg>
 
               {REGIONS.map((r) => (
                 <span key={r.name} aria-hidden="true" className="absolute z-[5] -translate-x-1/2 rounded-full bg-white/75 px-2.5 py-0.5 text-[11px] font-extrabold text-[#6b4314] shadow-sm"
-                  style={{ left: `${r.x}%`, top: `${r.y}%` }}>{r.name}</span>
+                  style={{ left: `${r.x}%`, top: `calc(max(440px, 50vw) * ${r.y / 100})` }}>{r.name}</span>
               ))}
-              {DECOR.map(([name, x, y, w], i) => (
-                <Art key={i} name={name} className="absolute z-[4] opacity-90" style={{ left: `${x}%`, top: `${y}%`, width: w }} />
-              ))}
-              <Art name="compass" className="absolute right-3 top-1 z-[6] w-16 sm:w-20 opacity-90" />
+                            <Art name="compass" className="absolute right-3 top-1 z-[6] w-16 sm:w-20 opacity-90" />
               <Art name="ship" className="absolute z-[6] w-16 -translate-x-1/2 -translate-y-1/2" style={{ left: `${start.x}%`, top: start.y - 34 }} />
 
               <ol>
@@ -123,7 +113,13 @@ export default function TreasureMap({ map, skills, activeSubject, masteredCount,
                           <path d="M48 4C72 2 97 22 94 47s-6 46-36 48S8 86 6 60 22 6 48 4Z" fill="#74c0fc" opacity=".65" />
                           <path d="M50 12C70 10 88 28 86 49S76 85 54 87 14 76 15 55 30 14 50 12Z" fill="#ffe8a3" stroke="#b98544" strokeWidth="1.5" />
                         </svg>
-                        {current && <span aria-hidden="true" className="absolute inset-2 rounded-full bg-amber-400 opacity-70 motion-safe:animate-ping" />}
+                        {current && (<>
+                          <span aria-hidden="true" data-testid="current-stage-ping" className="absolute -inset-3 rounded-full bg-red-500 opacity-60 motion-safe:animate-ping" />
+                          <span aria-hidden="true" className="absolute -inset-1 rounded-full border-4 border-red-500 motion-safe:animate-pulse" />
+                          <span aria-hidden="true" data-testid="current-stage-dot" className="absolute -right-1 -top-1 z-20 h-5 w-5 rounded-full border-[3px] border-white bg-red-600 shadow-lg motion-safe:animate-pulse" />
+                          <img aria-hidden="true" alt="" src={`${import.meta.env.BASE_URL}avatars/gender-${userGender === "female" || userGender === "girl" ? "girl" : "boy"}.svg?v=20261229`}
+                            className="absolute -top-14 left-1/2 z-20 h-12 w-12 -translate-x-1/2 rounded-full border-[3px] border-white bg-white/90 shadow-xl motion-safe:animate-bounce" />
+                        </>)}
                         <button type="button"
                           aria-label={locked ? `Chặng ${i + 1}: ${sk.skill}, đang khoá` : `Chặng ${i + 1}: ${sk.skill}, ${st.label}, bấm để luyện`}
                           onClick={() => locked ? showToast?.(`Chặng ${i + 1} đang khoá, bé chinh phục chặng trước đã nhé!`, "error")
@@ -134,7 +130,7 @@ export default function TreasureMap({ map, skills, activeSubject, masteredCount,
                           {done ? <Check className="h-7 w-7" strokeWidth={3.5} /> : locked ? <Lock className="h-6 w-6" />
                             : sk.bottleneck ? <AlertTriangle className="h-6 w-6" /> : <Play className="h-6 w-6" fill="currentColor" />}
                         </button>
-                        {current && <span className="absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border-2 border-[#5b3a10] bg-[#e03131] px-2 py-0.5 text-[11px] font-extrabold text-white shadow">🏴‍☠️ Bé ở đây</span>}
+                        {current && <span className="absolute -top-[4.7rem] left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-md border-2 border-[#5b3a10] bg-[#e03131] px-2 py-0.5 text-[11px] font-extrabold text-white shadow">🏴‍☠️ Bé ở đây</span>}
                       </div>
                       <div className="absolute z-10 w-44 rounded-xl border-2 border-[#b98544] bg-[#fff8e6]/95 px-3 py-2 text-center shadow-md"
                         style={{ left: `${x}%`, top: y + 48, transform: `translateX(${col === 0 ? "-18%" : col === COLS - 1 ? "-82%" : "-50%"})` }}>
