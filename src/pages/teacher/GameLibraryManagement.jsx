@@ -151,16 +151,20 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
   const onTemplateChange = (v) => { setTemplateFilter(v); setFrom(1); };
 
   const loadStats = useCallback(() => {
-    statsService.get().then(s => {
+    statsService.get({ scope: 'library' }).then(s => {
       if (!s?.totals) return;
       const weeklyPlays = Array.isArray(s.activity)
         ? s.activity.reduce((sum, a) => sum + (a.count || 0), 0)
         : 0;
       setStats({
-        total: s.totals.games || 0,
-        published: s.totals.published || 0,
-        drafts: s.totals.drafts || 0,
-        weeklyPlays,
+        total: s.totals.games || 0, published: s.totals.published || 0,
+        drafts: s.totals.drafts || 0, archived: s.totals.archived || 0,
+        plays: s.totals.plays || 0, playsAll: s.totals.playsAllResults || 0,
+        unverified: s.totals.unverifiedResults || 0, players: s.totals.players || 0,
+        avgScore: s.totals.avgScore, avgAccuracy: s.totals.avgAccuracy, avgTime: s.totals.avgTime || 0,
+        weeklyPlays, topGame: s.topGames?.[0] || null,
+        neverPlayed: s.attention?.neverPlayed?.length || 0,
+        subjects: s.subjects?.length || 0, warnings: s.meta?.warnings || [],
       });
     }).catch(() => { /* stats optional */ });
   }, []);
@@ -317,7 +321,12 @@ export default function GameLibraryManagement({ onCreate, onEdit, onResults, sho
         <StatCard icon={Rocket} label="Đã xuất bản" value={stats ? stats.published : "—"} tone="teal" />
         <StatCard icon={FilePen} label="Bản nháp" value={stats ? stats.drafts : "—"} tone="gold" />
         <StatCard icon={TrendingUp} label="Ván đã chấm / 7 ngày" hint="7 ngày lịch gồm hôm nay, giờ VN" value={stats ? formatNumberVN(stats.weeklyPlays) : "—"} tone="ticket" />
+        <StatCard icon={Layers} label="Trạng thái khác / lưu trữ" value={stats ? formatNumberVN(stats.archived) : "—"} tone="ink" />
+        <StatCard icon={TrendingUp} label="Ván đã chấm toàn thời gian" hint={stats ? `${formatNumberVN(stats.playsAll)} phiếu · ${formatNumberVN(stats.unverified)} chưa chấm` : undefined} value={stats ? formatNumberVN(stats.plays) : "—"} tone="teal" />
+        <StatCard icon={Rocket} label="Học sinh đã chơi" hint={stats?.topGame ? `Chơi nhiều nhất: ${stats.topGame.name} (${formatNumberVN(stats.topGame.playedCount)} ván)` : undefined} value={stats ? formatNumberVN(stats.players) : "—"} tone="gold" />
+        <StatCard icon={FilePen} label="Điểm / chính xác TB" hint={stats ? `TB ${stats.avgTime}s/ván · ${stats.subjects} môn · ${stats.neverPlayed} trò chưa ai chơi` : undefined} value={stats ? `${stats.avgScore ?? "—"} · ${stats.avgAccuracy ?? "—"}%` : "—"} tone="ticket" />
       </div>
+      {stats?.warnings?.length > 0 && <p className="game-library__text--3 admin-muted-text">{stats.warnings.join(" ")}</p>}
 
       <div className="game-library__layout--9 admin-flex-row">
         <div className="game-library__block--4 admin-relative">

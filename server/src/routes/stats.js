@@ -54,8 +54,9 @@ router.get("/coin-progress", authenticate, requireRoles("teacher", "admin"), asy
 
 router.get("/", authenticate, requireRoles("teacher", "admin"), async (req, res, next) => {
   try {
-    // ?days=7|14|30|90|180 — cửa sổ biểu đồ; statsService tự chặn về khoảng hợp lệ.
-    const data = await statsService.getStats({ days: req.query.days });
+    // ?days=...&fields=totals.games,activity hoặc ?scope=library — lọc server, không trả full definitions/sources.
+    if (req.query.scope && !statsService.STATS_SCOPES[req.query.scope]) return sendError(res, "scope không hợp lệ", 400);
+    const data = await statsService.getStats({ days: req.query.days, fields: req.query.fields, scope: req.query.scope });
     const body = { status: true, code: 200, msg: "success", data };
     res.set("Content-Type", "application/json; charset=utf-8");
     res.send(JSON.stringify(body));

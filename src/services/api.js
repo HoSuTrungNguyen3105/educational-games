@@ -721,7 +721,7 @@ export const leaderboardService = {
 };
 
 export const statsService = {
-  async get(days) { const q = days ? `?days=${encodeURIComponent(days)}` : ""; return apiFetch(`/api/stats${q}`); },
+  async get(daysOrOptions) { const o = typeof daysOrOptions === "object" && daysOrOptions ? daysOrOptions : { days: daysOrOptions }; const p = new URLSearchParams(); if (o.days) p.set("days", o.days); if (o.fields) p.set("fields", Array.isArray(o.fields) ? o.fields.join(",") : o.fields); if (o.scope) p.set("scope", o.scope); const q = p.toString(); return apiFetch(`/api/stats${q ? `?${q}` : ""}`); },
   /** Thống kê tổng quan theo phạm vi tài khoản cho đầu Dashboard. */
   async overview() { return apiFetch("/api/stats/overview"); },
   /** Badge việc cần làm ở menu: đơn chờ + ticket chưa xong + thông báo chưa đọc. */
