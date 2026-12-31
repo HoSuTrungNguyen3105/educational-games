@@ -19,6 +19,15 @@ const itemMatches = (item, section, key) => fold(item.label).includes(key)
   || fold(item.keywords || '').includes(key)
   || fold(section.label || '').includes(key)
 const cx = (...c) => c.filter(Boolean).join(' ')
+// Badge New/Update: mục mới/cập nhật hiện pill, bấm xem thì tắt (localStorage theo id).
+const SEEN_KEY = 'edu-menu-seen-v1'
+const seenIds = () => { try { return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || '[]')) } catch { return new Set() } }
+const markSeen = (id) => { try { const s = seenIds(); s.add(id); localStorage.setItem(SEEN_KEY, JSON.stringify([...s])) } catch {} }
+const FreshBadge = ({ item }) => (!item.freshness || seenIds().has(item.id)) ? null : (
+  <span className={cx('edu-menu-new-badge', item.freshness === 'update' && 'is-update')}>
+    {item.freshness === 'update' ? 'Update' : 'New'}
+  </span>
+)
 
 /* ---------- components dùng lại ---------- */
 
@@ -32,10 +41,10 @@ const Badge = ({ value, label, className = '' }) => (
 )
 
 /** Mục menu desktop. */
-const MenuItem = ({ item: { id, label, icon: Icon, route, badge, badgeLabel }, active }) => (
+const MenuItem = ({ item, active }) => { const { id, label, icon: Icon, route, badge, badgeLabel } = item; return (
   <Button
     data-menu-id={id}
-    onClick={() => navigate(route)}
+    onClick={() => { markSeen(id); navigate(route) }}
     onMouseEnter={() => prefetchAdminPage(id)}
     onFocus={() => prefetchAdminPage(id)}
     className={cx('edu-menu-item', active && 'is-active')}
@@ -45,9 +54,10 @@ const MenuItem = ({ item: { id, label, icon: Icon, route, badge, badgeLabel }, a
   >
     <Icon />
     <span className="dashboard-sidebar__text admin-flex-grow">{label}</span>
+    <FreshBadge item={item} />
     <Badge value={badge} label={badgeLabel} />
   </Button>
-)
+) }
 
 /** Nhóm menu desktop, bấm tiêu đề để thu gọn / mở rộng. */
 const MenuSection = ({ section, activeId, collapsed, onToggle }) => (
@@ -67,12 +77,13 @@ const MenuSection = ({ section, activeId, collapsed, onToggle }) => (
 )
 
 /** Ô vuông dùng cho panel "+" (mục menu, Về trang chủ, Đăng xuất). */
-const Tile = ({ icon: Icon, label, active, onClick, onTouchStart, style, badge, badgeLabel }) => (
+const Tile = ({ icon: Icon, label, active, onClick, onTouchStart, style, badge, badgeLabel, freshness, id }) => (
   <Button onClick={onClick} onTouchStart={onTouchStart} style={style} className={cx('edu-more-tile', active && 'is-active')} aria-current={active ? 'page' : undefined}
     aria-label={Number(badge) > 0 && badgeLabel ? `${label} — ${badge} ${badgeLabel}` : undefined}>
     <Badge value={badge} label={badgeLabel} className="edu-tile-badge" />
     <Icon />
     <span className="dashboard-sidebar__text--2">{label}</span>
+    <FreshBadge item={{ id, freshness }} />
   </Button>
 )
 
@@ -150,7 +161,7 @@ function MorePanel({ sections, count, activeId, user, onClose, onLogout, title, 
             <TileGrid>
               {s.items.map((i) => (
                 <Tile key={i.id} icon={i.icon} label={i.label} active={activeId === i.id}
-                  badge={i.badge} badgeLabel={i.badgeLabel}
+                  badge={i.badge} badgeLabel={i.badgeLabel} freshness={i.freshness} id={i.id}
                   onClick={() => go(i.route)} onTouchStart={() => prefetchAdminPage(i.id)} />
               ))}
             </TileGrid>

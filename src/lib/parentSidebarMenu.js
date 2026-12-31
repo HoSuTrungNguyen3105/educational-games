@@ -12,10 +12,11 @@ import {
  *   - `route` rỗng → `/parent` (Tổng quan)
  *   - còn lại     → `/parent/<id>`
  */
-const p = (id, label, icon, route = id) => ({
+const p = (id, label, icon, route = id, freshness = null) => ({
   id,
   label,
   icon,
+  freshness,
   route: route ? `/parent/${route}` : '/parent',
 })
 
@@ -44,6 +45,7 @@ export const PARENT_SECTIONS = [
       p('english-b1', 'English B1 của con', BookOpen),
       p('attendance', 'Điểm danh của con', CalendarCheck),
       p('goals', 'Mục tiêu & thưởng', Target),
+      p('class-ops', 'Lớp học & gia đình', Target, 'class-ops', 'new'),
       p('controls', 'Giới hạn giờ chơi', MoonStar),
     ],
   },

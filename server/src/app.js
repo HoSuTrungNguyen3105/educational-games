@@ -70,6 +70,7 @@ import zaloRouter from "./routes/zalo.js";
 import portfolioRouter from "./routes/portfolio.js";
 import englishB1Router from "./routes/englishB1.js";
 import contactBookRouter from "./routes/contactBook.js";
+import classOpsRouter from "./routes/classOps.js";
 import pagesRouter from "./routes/pages.js";
 import lessonsRouter from "./routes/lessons.js";
 import documentsRouter from "./routes/documents.js";
@@ -240,6 +241,7 @@ app.use("/api/portfolio", portfolioRouter);
 // English B1: đồng bộ tiến độ local-first của chính tài khoản (cloud không lưu recording).
 app.use("/api/english-b1", englishB1Router);
 app.use("/api/contact-book", contactBookRouter);
+app.use("/api/class-ops", classOpsRouter);
 // Trang HTML tĩnh (vd trang chúc mừng sinh nhật): đọc công khai theo slug,
 // ghi chỉ giáo viên/admin — nội dung HTML lưu ở storage, Mongo giữ htmlUrl.
 app.use("/api/pages", pagesRouter);
