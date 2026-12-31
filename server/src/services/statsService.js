@@ -119,7 +119,25 @@ function gameResolver(games, sessions, progress) {
   };
 }
 
-export async function getStats({ days = DEFAULT_DAYS } = {}) {
+export const STATS_SCOPES = {
+  library: ["meta.days","meta.window","meta.generatedAt","meta.warnings","totals.games","totals.published","totals.drafts","totals.archived","totals.plays","totals.playsAllResults","totals.unverifiedResults","totals.players","totals.avgScore","totals.avgAccuracy","totals.avgTime","activity","topGames","subjects","attention"],
+};
+export function pickStatsFields(data, fields, scope) {
+  const wanted = fields ? String(fields).split(",").map(x=>x.trim()).filter(Boolean) : STATS_SCOPES[scope];
+  if (!wanted?.length) return data;
+  const out = {};
+  for (const path of wanted) {
+    const parts = path.split("."); let src=data, dst=out, ok=true;
+    for (let i=0;i<parts.length;i++) {
+      if (src==null || !(parts[i] in Object(src))) { ok=false; break; }
+      if (i===parts.length-1) dst[parts[i]]=src[parts[i]];
+      else { dst[parts[i]] ??= {}; dst=dst[parts[i]]; src=src[parts[i]]; }
+    }
+    if (!ok) continue;
+  }
+  return out;
+}
+export async function getStats({ days = DEFAULT_DAYS, fields, scope } = {}) {
   const span = Math.min(MAX_DAYS, Math.max(MIN_DAYS, Math.round(Number(days)) || DEFAULT_DAYS));
 
   const cur = buildDays(-(span - 1), span);
@@ -424,7 +442,7 @@ export async function getStats({ days = DEFAULT_DAYS } = {}) {
   if (curPlaysTotal === 0) warnings.push("Chưa có sự kiện chơi game nào trong cửa sổ ngày đang xem.");
   if (events.length >= 20000) warnings.push("Sự kiện hoạt động chạm trần 20.000 bản ghi trong hai cửa sổ so sánh — biểu đồ ngày có thể thiếu phần cũ nhất.");
 
-  return {
+  const full = {
     meta: {
       days: span,
       window: { from: cur[0].date, to: cur[cur.length - 1].date },
@@ -484,6 +502,7 @@ export async function getStats({ days = DEFAULT_DAYS } = {}) {
     subjects: subjects.map(({ name, count }) => ({ name, count })),
     attention: { drafts, neverPlayed },
   };
+  return pickStatsFields(full, fields, scope);
 }
 
 /**
