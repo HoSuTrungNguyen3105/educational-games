@@ -22,10 +22,11 @@ const cx = (...c) => c.filter(Boolean).join(' ')
 // Badge New/Update: mục mới/cập nhật hiện pill, bấm xem thì tắt (localStorage theo id).
 const SEEN_KEY = 'edu-menu-seen-v1'
 const seenIds = () => { try { return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || '[]')) } catch { return new Set() } }
-const markSeen = (id) => { try { const s = seenIds(); s.add(id); localStorage.setItem(SEEN_KEY, JSON.stringify([...s])) } catch {} }
-const FreshBadge = ({ item }) => (!item.freshness || seenIds().has(item.id)) ? null : (
-  <span className={cx('edu-menu-new-badge', item.freshness === 'update' && 'is-update')}>
-    {item.freshness === 'update' ? 'Update' : 'New'}
+const freshKey = (item) => item?.freshness ? `${item.id}@${item.freshness}` : item?.id
+const markSeen = (id, freshness) => { try { const s = seenIds(); s.add(freshness ? `${id}@${freshness}` : id); localStorage.setItem(SEEN_KEY, JSON.stringify([...s])) } catch {} }
+const FreshBadge = ({ item }) => (!item.freshness || seenIds().has(freshKey(item))) ? null : (
+  <span className={cx('edu-menu-new-badge', String(item.freshness).startsWith('update') && 'is-update')}>
+    {String(item.freshness).startsWith('update') ? 'Update' : 'New'}
   </span>
 )
 
@@ -44,7 +45,7 @@ const Badge = ({ value, label, className = '' }) => (
 const MenuItem = ({ item, active }) => { const { id, label, icon: Icon, route, badge, badgeLabel } = item; return (
   <Button
     data-menu-id={id}
-    onClick={() => { markSeen(id); navigate(route) }}
+    onClick={() => { markSeen(id, item.freshness); navigate(route) }}
     onMouseEnter={() => prefetchAdminPage(id)}
     onFocus={() => prefetchAdminPage(id)}
     className={cx('edu-menu-item', active && 'is-active')}
@@ -162,7 +163,7 @@ function MorePanel({ sections, count, activeId, user, onClose, onLogout, title, 
               {s.items.map((i) => (
                 <Tile key={i.id} icon={i.icon} label={i.label} active={activeId === i.id}
                   badge={i.badge} badgeLabel={i.badgeLabel} freshness={i.freshness} id={i.id}
-                  onClick={() => go(i.route)} onTouchStart={() => prefetchAdminPage(i.id)} />
+                  onClick={() => { markSeen(i.id, i.freshness); go(i.route) }} onTouchStart={() => prefetchAdminPage(i.id)} />
               ))}
             </TileGrid>
           </section>

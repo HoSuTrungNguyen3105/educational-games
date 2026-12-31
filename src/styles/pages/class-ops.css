@@ -51,3 +51,30 @@
   .class-ops__card-actions>*{flex:1}
   .class-ops__form-actions>*{width:100%}
 }
+.class-ops__overview{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 14px}
+.class-ops__overview>*{text-align:left;border:1.5px solid #eadfc8;background:#fffdf7;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;font:inherit;color:inherit}
+.class-ops__overview button{cursor:pointer}
+.class-ops__overview button:hover{border-color:#b45309}
+.class-ops__overview span{font-size:13px;opacity:.75}
+.class-ops__overview strong{font-size:16px;line-height:1.35}
+.class-ops__overview em{color:#b91c1c;font-style:normal;font-weight:700;font-size:13px}
+@media (max-width:900px){.class-ops__overview{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:720px){.class-ops__overview{grid-template-columns:1fr 1fr}}
+
+/* Trợ lí sáng — bố cục second-brain: TODAY, stage 3 cột hub tròn, log/status */
+.morning{display:grid;gap:14px;margin:12px 0}
+.morning-today{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.morning-today>span{align-self:center;font-weight:800;letter-spacing:.08em;color:#b45309}
+.morning-today>div{flex:1 1 130px;background:#fff;border:2px solid #f59e0b;border-radius:14px;padding:10px 14px;display:grid}
+.morning-today>div:nth-child(3){border-color:#ef4444}.morning-today>div:nth-child(4){border-color:#8b5cf6}
+.morning-today strong{font-size:26px}.morning-today small{color:#64748b}
+.morning-stage{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;background:linear-gradient(135deg,#fff7ed,#eff6ff);border:1px solid #fed7aa;border-radius:20px;padding:18px}
+.morning-col{display:grid;gap:8px}.morning-col h3{margin:0 0 4px}.morning-col p{margin:0}
+.morning-hub{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fde68a,#f59e0b 55%,#ea580c);box-shadow:0 0 0 10px #ffedd5,0 0 42px #fbbf24;display:grid;place-content:center;text-align:center;color:#fff}
+.morning-hub span{font-size:42px}.morning-hub strong{font-size:19px}
+.morning-month{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.morning-month h3{grid-column:1/-1;margin:0}
+.morning-month>div{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px;display:grid}
+.morning-log{background:#0f172a;color:#bbf7d0;border-radius:14px;padding:12px 16px;font-family:ui-monospace,monospace;font-size:13px}
+.morning-log p{margin:4px 0;color:#e2e8f0}
+@media (max-width:720px){.morning-stage{grid-template-columns:1fr}.morning-hub{margin:auto;width:140px;height:140px}}
