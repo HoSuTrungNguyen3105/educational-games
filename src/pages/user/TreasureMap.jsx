@@ -1,12 +1,29 @@
 import { AlertTriangle, Check, Lock, Play } from "lucide-react";
 
-/* Bản đồ thế giới tri thức — nằm NGANG full width, nền là ẢNH bản đồ
- * riêng (public/maps/learning-path-world.svg): rừng, núi tuyết, sa mạc,
- * thành phố sách, biển ngọc, đảo kho báu. Node chặng overlay snake
- * trái→phải bấm luyện thật; chặng hiện tại có chấm nhấp nháy + nhân vật
- * của bé đứng tại đó. Màn hẹp cuộn ngang, nền lặp dọc khi nhiều hàng. */
+/* Bản đồ kho báu tri thức — full width, nền là ẢNH bản đồ riêng
+ * (public/maps/learning-path-world.svg). Đường đi NGOẰN NGOÈO như bản đồ
+ * kho báu: node so le uốn lượn qua rừng, núi tuyết, sa mạc, thành phố
+ * sách, biển ngọc, đảo kho báu, nối bằng đường cong nét đứt, không xếp
+ * hàng ngang thẳng. Chặng hiện tại có chấm nhấp nháy + nhân vật của bé. */
 const MAP_BG = `${import.meta.env.BASE_URL}maps/learning-path-world.svg?v=20261231`;
-const COLS = 4, ROW_H = 196, TOP = 92, BOTTOM = 128, INK = "#4a2f10";
+const STEP_Y = 148, TOP = 118, BOTTOM = 168, INK = "#4a2f10";
+/* Toạ độ waypoint ngoằn ngoèo (x % + lệch y): đường rẽ trái, vòng phải,
+ * men qua từng khu vực như bản đồ kho báu, không bao giờ thẳng hàng. */
+const WAYPOINT_X = [15, 37, 61, 85, 69, 45, 21, 38, 63, 86, 67, 42];
+const WAYPOINT_DY = [0, -26, 18, -14, 26, -20, 12, -28, 20, -10, 24, -16];
+const waypoint = (i) => ({ x: WAYPOINT_X[i % WAYPOINT_X.length], y: TOP + i * STEP_Y + WAYPOINT_DY[i % WAYPOINT_DY.length] });
+/* Đường cong mượt qua mọi waypoint (Catmull-Rom -> Bezier). */
+function smoothRoute(pts) {
+  if (pts.length < 2) return "";
+  let d = `M${pts[0].x * 10} ${pts[0].y}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const c1x = (p1.x + (p2.x - p0.x) / 6) * 10, c1y = p1.y + (p2.y - p0.y) / 6;
+    const c2x = (p2.x - (p3.x - p1.x) / 6) * 10, c2y = p2.y - (p3.y - p1.y) / 6;
+    d += ` C ${c1x} ${c1y}, ${c2x} ${c2y}, ${p2.x * 10} ${p2.y}`;
+  }
+  return d;
+}
 const ART = {
   palm: (<><ellipse cx="32" cy="56" rx="24" ry="6" fill="#e9c77e" /><path d="M30 55q-1-18 6-31" fill="none" stroke="#8a5a2b" strokeWidth="5" strokeLinecap="round" /><path d="M36 24Q22 12 8 24q15-3 28 0Q30 6 14 6q15 6 22 18Q42 5 58 10q-14 3-22 14 14-7 24 6-12-7-24-6Z" fill="#2f9e44" stroke="#237032" strokeWidth="2" /></>),
   pine: (<><path d="M32 4 48 30H39l11 16H38v12h-12V46H14l11-16h-9Z" fill="#1f7a3d" stroke="#14532d" strokeWidth="2" /><rect x="28" y="56" width="8" height="6" fill="#8a5a2b" /></>),
@@ -27,27 +44,14 @@ const ART = {
 function Art({ name, className = "", style }) {
   return <svg viewBox="0 0 64 64" aria-hidden="true" className={`pointer-events-none ${className}`} style={style}>{ART[name]}</svg>;
 }
-const REGIONS = [
-  { name: "🌲 Rừng Xanh", x: 13, y: 30 },
-  { name: "🏔️ Núi Tuyết", x: 33, y: 12 },
-  { name: "🏜️ Sa Mạc Vàng", x: 58, y: 14 },
-  { name: "🏙️ Thành Phố Sách", x: 57, y: 58 },
-  { name: "🌊 Biển Ngọc", x: 80, y: 62 },
-  { name: "🏝️ Đảo Kho Báu", x: 90, y: 30 },
-];
+const REGIONS = ["🌲 Rừng Xanh", "🏔️ Núi Tuyết", "🏜️ Sa Mạc Vàng", "🏙️ Thành Phố Sách", "🌊 Biển Ngọc", "🏝️ Đảo Kho Báu"];
 
 export default function TreasureMap({ map, skills, activeSubject, masteredCount, currentIdx, statusMap, levelLabel, onPickSubject, onStart, showToast, userGender }) {
-  const rows = Math.max(1, Math.ceil(skills.length / COLS));
-  const height = TOP + rows * ROW_H + BOTTOM;
-  const pos = (i) => {
-    const row = Math.floor(i / COLS), c = i % COLS;
-    const col = row % 2 === 0 ? c : COLS - 1 - c;
-    return { x: 12.5 + col * 25, y: TOP + row * ROW_H + 58, col };
-  };
-  const points = skills.map((_, i) => pos(i));
-  const start = { x: 3.5, y: TOP + 58 };
+  const points = skills.map((_, i) => waypoint(i));
+  const height = TOP + Math.max(0, skills.length - 1) * STEP_Y + BOTTOM;
+  const start = { x: 6, y: TOP - 64 };
   const last = points[points.length - 1] || start;
-  const chest = { x: last.x, y: TOP + rows * ROW_H + 44 };
+  const chest = { x: last.x < 50 ? Math.min(86, last.x + 26) : Math.max(14, last.x - 26), y: last.y + 132 };
   const route = [start, ...points, chest];
   const reached = currentIdx === -1 ? route.length : currentIdx + 1;
   const percent = skills.length ? Math.round((masteredCount / skills.length) * 100) : 0;
@@ -80,23 +84,26 @@ export default function TreasureMap({ map, skills, activeSubject, masteredCount,
         {skills.length === 0 ? (
           <p className="relative z-10 py-14 text-center text-sm font-semibold text-[#7c5a26]">Chưa có chặng nào. Ngân hàng câu hỏi môn này đang trống.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <div className="relative w-full min-w-[880px]" style={{ height, backgroundImage: `url(${MAP_BG})`, backgroundSize: "100% auto", backgroundRepeat: "repeat-y", backgroundPosition: "top center" }}>
+          <div>
+            <div className="relative w-full" style={{ height, backgroundImage: `url(${MAP_BG})`, backgroundSize: "100% auto", backgroundRepeat: "repeat-y", backgroundPosition: "top center" }}>
               <svg aria-hidden="true" className="absolute inset-0 h-full w-full" viewBox={`0 0 1000 ${height}`} preserveAspectRatio="none">
-                                {route.slice(1).map((p, i) => {
-                  const a = route[i], mx = ((a.x + p.x) / 2) * 10;
-                  const d = `M${a.x * 10} ${a.y} C ${mx} ${a.y}, ${mx} ${p.y}, ${p.x * 10} ${p.y}`;
-                  return (<g key={i}>
-                    <path d={d} fill="none" stroke="#fff8e6" strokeWidth="11" strokeDasharray="12 10" strokeLinecap="round" opacity=".85" />
-                    <path d={d} fill="none" stroke={i < reached ? "#e03131" : "#8a6a35"} strokeWidth={i < reached ? 6 : 5} strokeDasharray="12 10" strokeLinecap="round" />
-                  </g>);
-                })}
+                <path d={smoothRoute(route)} fill="none" stroke="#fff8e6" strokeWidth="12" strokeDasharray="14 11" strokeLinecap="round" opacity=".9" vectorEffect="non-scaling-stroke" />
+                <path d={smoothRoute(route.slice(0, reached + 1))} fill="none" stroke="#e03131" strokeWidth="6.5" strokeDasharray="14 11" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+                <path d={smoothRoute(route.slice(reached))} fill="none" stroke="#8a6a35" strokeWidth="5.5" strokeDasharray="14 11" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+                {/* Dấu X kho báu cuối đường như bản đồ kho báu */}
+                <g stroke="#e03131" strokeWidth="9" strokeLinecap="round">
+                  <path d={`M${chest.x * 10 - 20} ${chest.y - 58} L${chest.x * 10 + 20} ${chest.y - 18}`} />
+                  <path d={`M${chest.x * 10 + 20} ${chest.y - 58} L${chest.x * 10 - 20} ${chest.y - 18}`} />
+                </g>
               </svg>
 
-              {REGIONS.map((r) => (
-                <span key={r.name} aria-hidden="true" className="absolute z-[5] -translate-x-1/2 rounded-full bg-white/75 px-2.5 py-0.5 text-[11px] font-extrabold text-[#6b4314] shadow-sm"
-                  style={{ left: `${r.x}%`, top: `calc(max(440px, 50vw) * ${r.y / 100})` }}>{r.name}</span>
-              ))}
+              {REGIONS.map((name, ri) => {
+                const at = points[Math.min(points.length - 1, Math.floor((ri * Math.max(1, points.length)) / REGIONS.length))] || start;
+                return (
+                  <span key={name} aria-hidden="true" className="absolute z-[5] -translate-x-1/2 whitespace-nowrap rounded-full bg-white/80 px-2.5 py-0.5 text-[11px] font-extrabold text-[#6b4314] shadow-sm"
+                    style={{ left: `${at.x < 50 ? Math.min(88, at.x + 24) : Math.max(12, at.x - 24)}%`, top: at.y - 66 }}>{name}</span>
+                );
+              })}
                             <Art name="compass" className="absolute right-3 top-1 z-[6] w-16 sm:w-20 opacity-90" />
               <Art name="ship" className="absolute z-[6] w-16 -translate-x-1/2 -translate-y-1/2" style={{ left: `${start.x}%`, top: start.y - 34 }} />
 
@@ -105,7 +112,8 @@ export default function TreasureMap({ map, skills, activeSubject, masteredCount,
                   const st = statusMap[sk.status] || statusMap["not-started"];
                   const done = sk.status === "mastered", current = i === currentIdx;
                   const locked = !done && !current && sk.status === "not-started";
-                  const { x, y, col } = points[i];
+                  const { x, y } = points[i];
+                  const labelRight = x < 52;
                   return (
                     <li key={`${sk.subject}-${sk.skill}`}>
                       <div className="absolute z-10 h-20 w-20 -translate-x-1/2 -translate-y-1/2" style={{ left: `${x}%`, top: y }}>
@@ -132,8 +140,8 @@ export default function TreasureMap({ map, skills, activeSubject, masteredCount,
                         </button>
                         {current && <span className="absolute -top-[4.7rem] left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-md border-2 border-[#5b3a10] bg-[#e03131] px-2 py-0.5 text-[11px] font-extrabold text-white shadow">🏴‍☠️ Bé ở đây</span>}
                       </div>
-                      <div className="absolute z-10 w-44 rounded-xl border-2 border-[#b98544] bg-[#fff8e6]/95 px-3 py-2 text-center shadow-md"
-                        style={{ left: `${x}%`, top: y + 48, transform: `translateX(${col === 0 ? "-18%" : col === COLS - 1 ? "-82%" : "-50%"})` }}>
+                      <div className="absolute z-10 w-36 sm:w-44 rounded-xl border-2 border-[#b98544] bg-[#fff8e6]/95 px-3 py-2 text-center shadow-md"
+                        style={{ left: `${x}%`, top: y, transform: labelRight ? "translate(3.4rem,-50%)" : "translate(calc(-100% - 3.4rem),-50%)" }}>
                         <p className="text-[11px] font-extrabold text-[#e03131]">CHẶNG {i + 1}</p>
                         <h3 className="font-display text-sm leading-snug line-clamp-2" style={{ color: INK }}>{sk.skill}</h3>
                         <p className="text-[11px] font-semibold text-[#7c5a26]">
