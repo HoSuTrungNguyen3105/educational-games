@@ -1,0 +1,13 @@
+import assert from "node:assert";
+import fs from "node:fs";
+const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
+const hero = read("src/components/home/HomeHero.jsx");
+const cache = read("src/lib/homeCatalogCache.js");
+const server = read("server/src/services/lessonService.js");
+const css = read("src/styles/pages/home-gq.css");
+assert.ok(hero.includes(".slice(0, 1)"), "Học tiếp UI tối đa 1 bài");
+assert.ok(cache.includes("fresh.slice(0, 1)") && !cache.includes("fresh.slice(0, 2)"), "cache Học tiếp tối đa 1 bài");
+assert.ok(server.includes("(doing.length ? doing : todo).slice(0, 1)"), "API Học tiếp tối đa 1 bài");
+assert.ok(css.includes(".gq-academy__grid { align-items: stretch; }"), "hero 3 cột giãn cùng chiều cao");
+assert.ok(css.includes(".gq-academy__center .gq-hero__playbar { margin-top: auto; }"), "cụm nút cột giữa bám đáy theo 2 cột bên");
+console.log("check-home-one-lesson: OK");

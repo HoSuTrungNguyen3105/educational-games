@@ -175,7 +175,7 @@ export async function fetchHomeGroup(group, user) {
       const fresh = Array.isArray(data?.lessons)
         ? data.lessons.filter((l) => l && l.status !== "done")
         : (data?.lesson && data.lesson.status !== "done" ? [data.lesson] : []);
-      if (fresh.length) return { ...data, lesson: fresh[0], lessons: fresh.slice(0, 2) };
+      if (fresh.length) return { ...data, lesson: fresh[0], lessons: fresh.slice(0, 1) };
       if (data && Number(data.totalCount) > 0 && Number(data.completedCount) >= Number(data.totalCount)) return data;
       // Fallback mọi vai: /lessons/continue rỗng/lỗi (cache cũ, API lỗi)
       // vẫn lấy bài đang học, không có thì đề xuất bài chưa học; không
@@ -194,7 +194,7 @@ export async function fetchHomeGroup(group, user) {
       };
       const doingItems = items.filter((item) => statusOf(item) === "doing");
       const lessons = (doingItems.length ? doingItems : items.filter((item) => statusOf(item) === "todo"))
-        .slice(0, 2)
+        .slice(0, 1)
         .map((item) => ({
           id: item.id,
           title: item.title || "",

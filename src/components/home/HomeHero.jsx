@@ -43,7 +43,7 @@ function ContinueLessonPanel({ user, data, loading, goTo, onUserLogin }) {
   // cache cũ còn sót.
   const lessons = (Array.isArray(data?.lessons) && data.lessons.length ? data.lessons : (data?.lesson ? [data.lesson] : []))
     .filter((item) => item && item.status !== "done")
-    .slice(0, 2);
+    .slice(0, 1);
   const lesson = lessons[0] || null;
   const total = Number(data?.totalCount) || 0;
   const done = Number(data?.completedCount) || 0;
