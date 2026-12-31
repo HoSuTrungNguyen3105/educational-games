@@ -11,9 +11,9 @@ import { createNotification } from "../services/notificationService.js";
 // PH11/PH13/PH14/PH15/PH16/PH17). Một collection class_ops, phân biệt kind.
 // Thanh toán: chưa có cổng nên QR là thông tin chuyển khoản cô nhập,
 // biên lai = ghi nhận thủ công có mã, không giả lập đã thanh toán tự động.
-export const CLASS_OPS_KINDS = ["lesson-plan","fee","expense","health-profile","health-log","menu","handover","makeup","meeting","photo-consent","family-goal"];
-const PARENT_KINDS = new Set(["fee","health-profile","health-log","menu","makeup","meeting","photo-consent","family-goal"]);
-const PARENT_CREATE = new Set(["health-profile","meeting","photo-consent","family-goal"]);
+export const CLASS_OPS_KINDS = ["lesson-plan","fee","expense","health-profile","health-log","menu","handover","makeup","meeting","photo-consent","family-goal","tutoring-session"];
+const PARENT_KINDS = new Set(["tutoring-session","fee","health-profile","health-log","menu","makeup","meeting","photo-consent","family-goal","tutoring-session"]);
+const PARENT_CREATE = new Set(["health-profile","meeting","photo-consent","family-goal","tutoring-session"]);
 const r = Router();
 r.use(authenticate, requireRoles("admin","teacher","parent"));
 const col = () => getCollection("class_ops");
@@ -127,6 +127,32 @@ r.post("/:id/remind-fee", async (req,res)=>{
       links.length?`Đã nhắc ${sent}/${links.length} phụ huynh`:"Chưa có phụ huynh liên kết với em này");
   }catch(e){ return sendError(res,e.message,500); }
 });
+// Trợ lí sáng + cuối tháng: tổng hợp thật từ class_ops trong một request.
+r.get("/morning", async (req,res)=>{
+  try{
+    const items=await col().find(await scopeQuery(req.user,{})).sort({createdAt:-1}).limit(2000).toArray();
+    const today=todayVn(); const month=today.slice(0,7);
+    const fees=items.filter(i=>i.kind==="fee"); const unpaid=fees.filter(i=>i.status!=="paid");
+    const sessions=items.filter(i=>i.kind==="tutoring-session").sort((a,b)=>`${a.data?.date||""}${a.data?.time||""}`.localeCompare(`${b.data?.date||""}${b.data?.time||""}`));
+    const monthFees=fees.filter(i=>String(i.data?.date||i.createdAt||"").startsWith(month));
+    return sendSuccess(res,{today,month,
+      todayItems:items.filter(i=>String(i.data?.date||"")===today&&i.status!=="done").map(i=>({id:i.id,kind:i.kind,title:i.title,date:i.data?.date,time:i.data?.time||""})),
+      upcoming:sessions.filter(i=>String(i.data?.date||"")>=today).slice(0,10).map(i=>({id:i.id,title:i.title,date:i.data?.date,time:i.data?.time||"",status:i.status,studentId:i.studentId,classId:i.classId})),
+      tasks:{unpaidCount:unpaid.length,unpaidAmount:unpaid.reduce((x,i)=>x+Number(i.data?.amount||0),0),
+        overdueCount:unpaid.filter(i=>i.data?.date&&String(i.data.date)<today).length,
+        openMeetings:items.filter(i=>i.kind==="meeting"&&i.status!=="done").length,
+        healthAlerts:items.filter(i=>i.kind==="health-log"&&i.status!=="done").length,
+        openMakeup:items.filter(i=>i.kind==="makeup"&&i.status!=="done").length},
+      monthEnd:{month,due:monthFees.reduce((x,i)=>x+Number(i.data?.amount||0),0),
+        paid:monthFees.filter(i=>i.status==="paid").reduce((x,i)=>x+Number(i.data?.amount||0),0),
+        unpaidCount:monthFees.filter(i=>i.status!=="paid").length,
+        expenses:items.filter(i=>i.kind==="expense"&&String(i.data?.date||i.createdAt||"").startsWith(month)).reduce((x,i)=>x+Number(i.data?.amount||0),0),
+        sessionsDone:sessions.filter(i=>String(i.data?.date||"").startsWith(month)&&i.status==="done").length,
+        sessionsTotal:sessions.filter(i=>String(i.data?.date||"").startsWith(month)).length,
+        healthLogs:items.filter(i=>i.kind==="health-log"&&String(i.data?.date||i.createdAt||"").startsWith(month)).length},
+      log:items.slice(0,8).map(i=>({id:i.id,kind:i.kind,title:i.title,status:i.status,updatedAt:i.updatedAt}))});
+  }catch(e){ return sendError(res,e.message,500); }
+});
 // PH14: bài bù tự động từ bài tập lớp của con trong khoảng nghỉ.
 r.get("/makeup-plan/:studentId", async (req,res)=>{
   try{
@@ -154,6 +180,10 @@ r.post("/", async (req,res)=>{
       receiptCode: kind==="fee" ? `BL-${Date.now().toString(36).toUpperCase()}` : null,
       createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
     if(!doc.title) return sendError(res,"Thiếu tiêu đề",400);
+    if(kind==="tutoring-session"&&data.date&&data.time){
+      const clash=await col().findOne({kind,ownerId:doc.ownerId,"data.date":data.date,"data.time":data.time,status:{$ne:"done"}});
+      if(clash) return sendError(res,`Trùng giờ học thêm với "${clash.title}" lúc ${data.time} ngày ${data.date}`,409);
+    }
     await col().insertOne(doc);
     const {_id,...out}=doc; return sendSuccess(res,{item:out},"Đã tạo");
   }catch(e){ return sendError(res,e.message,500); }
