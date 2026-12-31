@@ -34,7 +34,7 @@ import {
   DEFAULT_CHARACTER_BODY_ID,
 } from "../../config/characterBodies.js";
 import { renderDressUpSvg, ensureDressUpCss } from "../../lib/dressUpAvatar.js";
-import "./character-stage.css";
+import "../../styles/components/character/character-stage.css";
 
 const CharacterRivePlayer = lazy(() => import("./CharacterRivePlayer.jsx"));
 

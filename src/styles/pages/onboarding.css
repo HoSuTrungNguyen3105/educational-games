@@ -1,0 +1,68 @@
+/* =====================================================================
+   Onboarding (màn chào lần đầu) — TRANG RIÊNG toàn màn hình từ 2026-11-05
+   (carousel giới thiệu + wizard từng bước, thay dạng thẻ modal của PR #19).
+   Phần lớn styling nằm ở Tailwind inline trong `OnboardingScreen.jsx`;
+   file này chỉ còn các animation dùng chung của trang.
+   ===================================================================== */
+
+/* Minh hoạ chính nhún nhẹ để trang không bị tĩnh */
+.gq-onb .ob-float { animation: ob-float 3.6s ease-in-out infinite; }
+@keyframes ob-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+
+/* Emoji trang trí trôi chậm quanh minh hoạ */
+.gq-onb .ob-drift { animation: ob-drift 5.5s ease-in-out infinite; }
+@keyframes ob-drift {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50%      { transform: translateY(-14px) rotate(5deg); }
+}
+
+/* Đổi slide / đổi bước: hiện dần + trồi lên nhẹ */
+.gq-onb .ob-fade { animation: ob-fade 0.38s ease both; }
+@keyframes ob-fade {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gq-onb .ob-float,
+  .gq-onb .ob-drift,
+  .gq-onb .ob-fade { animation: none; }
+}
+
+/* Desktop onboarding riêng (Nguyên 22/12, sửa 23/12): mobile giữ nguyên
+   cột hẹp; ≥821px phủ kín viewport, không khung bo tròn/bị bóp ở giữa. */
+@media (min-width: 821px) {
+  .gq-onb { display: block; padding: 0; }
+  .gq-onb .ob-panel { min-height: 100dvh; }
+  .gq-onb .ob-panel--intro {
+    position: relative; max-width: none; width: 100%;
+    display: grid; grid-template-columns: 1.05fr .95fr;
+    grid-template-rows: 1fr auto auto; column-gap: clamp(40px, 5vw, 80px);
+    align-items: center; padding: clamp(40px, 6vh, 64px) clamp(48px, 7vw, 112px);
+    background: rgba(255,255,255,.72); border: 0;
+    border-radius: 0; box-shadow: none;
+  }
+  .gq-onb .ob-skip { position: absolute; top: 22px; right: 28px; z-index: 2; }
+  .gq-onb .ob-intro { display: contents; }
+  .gq-onb .ob-art {
+    grid-column: 1; grid-row: 1 / 4; height: 100%; min-height: 520px;
+    border-radius: 28px; background: linear-gradient(160deg, rgba(255,255,255,.75), rgba(255,255,255,.25));
+  }
+  .gq-onb .ob-art .ob-float { font-size: 190px !important; }
+  .gq-onb .ob-title { grid-column: 2; grid-row: 1; align-self: end; text-align: left; font-size: 46px; }
+  .gq-onb .ob-subtitle { grid-column: 2; grid-row: 2; margin: 16px 0 0; max-width: 520px; text-align: left; font-size: 18px; }
+  .gq-onb .ob-panel--intro .ob-actions { grid-column: 2; grid-row: 3; margin-top: 36px; padding-top: 0; max-width: 440px; }
+  .gq-onb .ob-panel--intro .ob-actions > div { justify-content: flex-start; }
+  .gq-onb .ob-panel--wizard {
+    max-width: none; width: 100%;
+    padding: clamp(36px, 5vh, 56px) clamp(48px, 12vw, 192px);
+    background: #fff; border: 0;
+    border-radius: 0; box-shadow: none;
+  }
+  .gq-onb .ob-panel--wizard h1 { font-size: 34px; }
+  .gq-onb .ob-grades { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+  .gq-onb .ob-panel--wizard .ob-actions { max-width: 440px; width: 100%; margin-left: auto; margin-right: auto; }
+}

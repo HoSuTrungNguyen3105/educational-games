@@ -18,7 +18,7 @@ import PageStrip from "./studio/PageStrip.jsx";
 import LessonFlowEditor from "./studio/LessonFlowEditor.jsx";
 import { DndContext, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
 import ImagePickerModal from "./studio/ImagePicker.jsx";
-import "./studio/studio.css";
+import "../../styles/pages/teacher/studio/studio.css";
 
 // StudioEditor — trang soạn bài học của trang Tạo bài học AI
 // (/dashboard/ai-lesson-creator/:lessonId, render toàn màn hình không

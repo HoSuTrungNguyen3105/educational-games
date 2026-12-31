@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import './RangePagination.css';
+import '../styles/components/RangePagination.css';
 
 /**
  * Phân trang dạng khoảng "1-10 / 100". Bấm vào khoảng → hai ô nhập hiện đúng

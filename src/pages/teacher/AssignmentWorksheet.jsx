@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button, Input } from "../../components/ui";
 import { createPortal } from 'react-dom';
 import { Printer, X } from 'lucide-react';
-import './worksheet-print.css';
+import '../../styles/pages/teacher/worksheet-print.css';
 
 /** So ban in hop le: 0..200, khong phai so thi coi nhu 0. */
 function clampCopies(v) {

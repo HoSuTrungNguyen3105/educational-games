@@ -19,7 +19,7 @@ import WordPreview from "./documents/WordPreview.jsx";
 import PowerPointPreview from "./documents/PowerPointPreview.jsx";
 import TemplateThumbnail from "./documents/TemplateThumbnail.jsx";
 import DocumentUploadModal from "./documents/DocumentUploadModal.jsx";
-import "./documents/templateLibrary.css";
+import "../../styles/pages/teacher/documents/templateLibrary.css";
 
 const TYPE_META = {
   word: { label: "Word", badge: "word", icon: FileText },

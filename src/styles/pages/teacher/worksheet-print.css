@@ -1,0 +1,295 @@
+/* Phiếu bài tập in giấy — xem trước trên màn hình + @media print khổ A4.
+   Vùng phiếu (.ws-sheet) render qua portal ở body; khi in, ẩn toàn bộ app
+   (#root và thanh công cụ .ws-noprint), chỉ hiện phiếu, nền trắng chữ đen. */
+
+/* Lưới 2 trang cạnh nhau: giáo viên (trái) | học sinh (phải) */
+.ws-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: stretch;
+  max-width: 1320px;
+  margin: 24px auto 48px;
+  padding: 0 16px;
+}
+
+.ws-grid > .ws-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #555;
+  padding: 32px 0;
+  background: #fff;
+  border-radius: 12px;
+}
+
+@media (max-width: 900px) {
+  .ws-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+.ws-sheet {
+  background: #fff;
+  color: #111;
+  margin: 0;
+  padding: 44px 48px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  /* Giấy A4 (210×297mm) ở 96dpi ≈ 794×1123px — full chiều cao, không bị bóp */
+  min-height: 1123px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Các bản in phụ (bản thứ 2 trở đi của mỗi loại): ẩn trên màn hình xem
+   trước, chỉ xuất hiện khi in thật */
+.ws-copy-extra {
+  display: none;
+}
+
+/* Nhãn phân biệt giáo viên / học sinh */
+.ws-ribbon {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 16px;
+}
+
+.ws-sheet-teacher .ws-ribbon {
+  background: #e0f2fe;
+  color: #075985;
+  border: 1px solid #7dd3fc;
+}
+
+.ws-sheet-student .ws-ribbon {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+.ws-empty {
+  text-align: center;
+  color: #555;
+  padding: 32px 0;
+}
+
+.ws-head {
+  border-bottom: 2px solid #111;
+  padding-bottom: 14px;
+  margin-bottom: 20px;
+}
+
+.ws-title {
+  font-size: 24px;
+  font-weight: 700;
+  text-align: center;
+  margin: 0 0 6px;
+}
+
+.ws-meta {
+  text-align: center;
+  font-size: 13px;
+  color: #444;
+  margin: 0 0 14px;
+}
+
+.ws-info {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.ws-info-item {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.ws-info-grow {
+  flex: 1 1 240px;
+}
+
+.ws-blank {
+  display: inline-block;
+  flex: 1;
+  min-width: 180px;
+  border-bottom: 1px dotted #555;
+  height: 1em;
+}
+
+.ws-blank-sm {
+  min-width: 90px;
+  flex: none;
+  width: 90px;
+}
+
+.ws-guide {
+  font-size: 13.5px;
+  font-style: italic;
+  color: #333;
+  margin: 0;
+}
+
+.ws-q {
+  margin-bottom: 20px;
+}
+
+.ws-q-text {
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+
+.ws-opts {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 26px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 24px;
+  row-gap: 6px;
+}
+
+.ws-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 15px;
+}
+
+.ws-circle {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin-top: 4px;
+  border: 1.5px solid #333;
+  border-radius: 50%;
+}
+
+.ws-write {
+  padding-left: 26px;
+}
+
+.ws-write-line {
+  display: block;
+  border-bottom: 1px solid #999;
+  height: 30px;
+}
+
+.ws-answer-key {
+  margin-top: 36px;
+  border-top: 2px dashed #999;
+  padding-top: 20px;
+}
+
+.ws-answer-title {
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+  margin: 0 0 6px;
+}
+
+.ws-answer-note {
+  text-align: center;
+  font-size: 13px;
+  font-style: italic;
+  color: #444;
+  margin: 0 0 16px;
+}
+
+.ws-answer-list {
+  margin: 0;
+  padding-left: 22px;
+  font-size: 14.5px;
+}
+
+.ws-answer-item {
+  margin-bottom: 7px;
+}
+
+.ws-answer-explain {
+  color: #333;
+}
+
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
+@media print {
+  /* Ẩn hẳn app gốc bằng display:none (không dùng visibility:hidden vì
+     visibility vẫn giữ chỗ trong layout → sinh trang trắng khi in). */
+  #root,
+  .ws-noprint {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  /* Gỡ khung cuộn/cố định của overlay để phiếu chảy đủ nhiều trang */
+  .ws-overlay {
+    position: static !important;
+    inset: auto !important;
+    overflow: visible !important;
+    background: none !important;
+    height: auto !important;
+  }
+
+  /* Xếp 2 trang theo chiều dọc, mỗi trang 1 tờ A4 riêng */
+  .ws-grid {
+    display: block;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  .ws-sheet {
+    position: static;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    min-height: 0;
+    box-shadow: none;
+  }
+  .ws-sheet-teacher {
+    break-after: page;
+    page-break-after: always;
+  }
+  /* Mọi bản (giáo viên lẫn học sinh, bản đầu lẫn bản phụ) đều bắt đầu ở
+     một tờ A4 mới; bản cuối cùng không chừa trang trắng phía sau */
+  .ws-grid > .ws-sheet {
+    break-after: page;
+    page-break-after: always;
+  }
+  .ws-grid > .ws-sheet:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+  /* Ban phu: khi in thi hien lai (tren man hinh dang an) */
+  .ws-copy-extra {
+    display: flex;
+  }
+  .ws-ribbon {
+    display: none;
+  }
+
+  /* Không cắt ngang một câu hỏi giữa hai trang */
+  .ws-q {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

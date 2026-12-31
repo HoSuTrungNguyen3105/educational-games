@@ -139,7 +139,7 @@ for (const dest of ["/assignment/${next.code || next.id}", "/dashboard/assignmen
 }
 assert.ok(homeScreen.includes("gq-upcoming--mobile"), "mobile có section Bài tập sắp hạn");
 assert.ok(home.includes('case "upcomingAssignments":'), "server switch/case upcomingAssignments");
-const homeCss = read("src/pages/home-gq.css");
+const homeCss = read("src/styles/pages/home-gq.css");
 assert.ok(homeCss.includes(".gq-upcoming--mobile"), "CSS mobile cho section mới");
 
 // Sự kiện chuyển từ thẻ lớn cột phải vào nút thứ 5 của rail (28/12):

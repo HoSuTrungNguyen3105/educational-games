@@ -4,7 +4,7 @@ import {
 } from "lucide-react";
 import { Modal, Button, Input, Select } from "../../../components/ui";
 import { parseUploadedFile } from "../../../lib/documents/importers.js";
-import "./templateLibrary.css";
+import "../../../styles/pages/teacher/documents/templateLibrary.css";
 
 // DocumentUploadModal — nhận file giáo viên tải lên và phân tích thành mã
 // nguồn JSON hoặc HTML/CSS để tiếp tục soạn trong Document Studio.

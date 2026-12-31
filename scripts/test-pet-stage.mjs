@@ -28,7 +28,7 @@ for (const act of ["eating", "cuddle-chin", "cuddle-back", "celebrate"]) {
 has(stage, "Mình đói quá", "PetCatStage có thoại khi đói");
 has(stage, "pet-stage.css", "PetCatStage import pet-stage.css");
 
-const css = read("src/components/pet/pet-stage.css");
+const css = read("src/styles/components/pet/pet-stage.css");
 for (const kf of ["@keyframes ps-breathe", "@keyframes ps-tail-wag", "@keyframes ps-eat-bob", "@keyframes ps-purr", "@keyframes ps-jump", "@keyframes ps-heart-float"]) {
   has(css, kf, `CSS có ${kf}`);
 }

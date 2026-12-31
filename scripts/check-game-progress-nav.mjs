@@ -14,7 +14,7 @@ assert(!bottomNav.includes('label: "Game"'),"bottom nav must not keep Game tab")
 assert(read("src/pages/CategoryPage.jsx").includes('activeKey="categories"'),"categories active for games tab");
 assert(read("src/pages/user/LearningPathPage.jsx").includes('activeKey="learning-path"'),"learning path active");
 assert(read("src/components/home/menuConfig.js").includes('path: "/categories?tab=games"'),"Game học tập still in menu/categories");
-const css=read("src/pages/category-gq.css");
+const css=read("src/styles/pages/category-gq.css");
 assert(css.includes(".cat-page--standalone .cat-main")&&css.includes("overscroll-behavior: contain"),"mobile outlet scroll");
 assert(css.includes("position: static"),"sidebar not sticky on mobile");
 console.log("check-game-progress-nav OK");

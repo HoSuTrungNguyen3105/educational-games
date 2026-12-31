@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { chat, AiServiceError } from "../services/aiApi.js";
 import { saveCv, listCvs, getCvBlob, deleteCv } from "../lib/cvStore.js";
 import { extractCvText } from "../lib/cvText.js";
-import "./tuyen-dung.css";
+import "../styles/pages/tuyen-dung.css";
 import { parsePost, buildSubject, buildBody, formatSize, fetchMailConfig, sendApplication, extractPositionsWithAi } from "./tuyen-dung/recruitUtils.js";
 import BulkApply from "./tuyen-dung/BulkApply.jsx";
 import { userService } from "../services/api.js";

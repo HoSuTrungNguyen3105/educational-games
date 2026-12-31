@@ -1,5 +1,5 @@
 import { FileText, Presentation } from "lucide-react";
-import "./templateLibrary.css";
+import "../../../styles/pages/teacher/documents/templateLibrary.css";
 
 // TemplateThumbnail — hình thu nhỏ của từng mẫu, dựng bằng CSS theo đúng
 // bảng màu/bố cục của mẫu. Không dùng ảnh stock giống nhau cho mọi mẫu.

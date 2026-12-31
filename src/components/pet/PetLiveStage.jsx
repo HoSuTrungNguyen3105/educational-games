@@ -21,7 +21,7 @@
  */
 import { useMemo } from "react";
 import DressUpAvatar from "../avatar/DressUpAvatar.jsx";
-import "./pet-live.css";
+import "../../styles/components/pet/pet-live.css";
 
 const ACTIONS = ["idle", "eating", "cuddle-chin", "cuddle-back", "celebrate"];
 

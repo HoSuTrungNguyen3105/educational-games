@@ -4,7 +4,7 @@ import { GripVertical } from "lucide-react";
 import LessonElementView from "../../../components/studio/LessonElementView.jsx";
 import { Button } from "../../../components/ui";
 import { pageBackgroundStyle } from "../../../components/studio/pageBackgrounds.jsx";
-import "../../../components/studio/lessonFlow.css";
+import "../../../styles/components/studio/lessonFlow.css";
 
 function SortableSection({ el, ed, gameById }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: `element:${el.id}` });

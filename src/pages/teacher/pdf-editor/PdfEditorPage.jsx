@@ -95,7 +95,7 @@ import {
   savePdfToLibrary,
   touchPdfEntry,
 } from "./pdfLibrary.js";
-import "./pdfEditor.css";
+import "../../../styles/pages/teacher/pdf-editor/pdfEditor.css";
 import { formatDateVN } from "../../../lib/formatVi.js";
 
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;

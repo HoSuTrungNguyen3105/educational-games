@@ -1,0 +1,519 @@
+/* =====================================================================
+   category-gq.css — trang Danh mục (/categories)
+   Theo ảnh mẫu "Khám phá danh mục": nền kem, cột môn bên trái, lưới thẻ
+   chủ đề bên phải. Biến màu lấy từ .gq-home (home-gq.css) để đồng bộ
+   với trang chủ; thẻ game dùng lại .gq-card/.gq-grid của home-gq.css.
+   ===================================================================== */
+
+.cat-page {
+  /* .gq-home đặt min-height/background — trang này cuộn theo cửa sổ. */
+  padding-bottom: 40px;
+}
+
+/* Thanh điều hướng dưới cố định cao 68px (component BottomNav dùng chung
+   với trang chủ, chỉ hiện dưới breakpoint lg) — chừa khoảng đáy tương
+   ứng để nội dung cuối trang không bị thanh này che trên điện thoại.
+   Cùng công thức với .gq-page trong home-gq.css. */
+@media (max-width: 1023px) {
+  .cat-page { padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px) + 28px); }
+}
+
+.cat-wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20px 16px 0;
+}
+
+.cat-head { margin-top: 4px; margin-right: 0; margin-left: 0; }
+.cat-title {
+  font-size: 24px;
+
+  color: var(--gq-ink);
+  line-height: 1.2;
+}
+.cat-sub {
+  margin-top: 2px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--gq-mute);
+}
+
+/* ─────────── Ô TÌM KIẾM ─────────── */
+.cat-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #fff;
+  border-radius: 999px;
+  padding: 11px 18px;
+
+  color: var(--gq-mute);
+  margin-bottom: 16px;
+  cursor: text;
+}
+.cat-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--gq-ink);
+}
+.cat-search input::placeholder {  font-weight: 600; }
+.cat-search__x {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gq-tile);
+  color: var(--gq-mute);
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+/* ─────────── BỐ CỤC HAI VÙNG ─────────── */
+.cat-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* Cột môn trái: nền kem đậm hơn nền trang, mục chọn là pill trắng. */
+.cat-rail {
+  flex: 0 0 106px;
+  width: 106px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: #f6ead0;
+  border-radius: 18px;
+  padding: 10px 6px;
+  position: sticky;
+  top: 10px;
+  max-height: calc(100vh - 20px);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.cat-rail::-webkit-scrollbar { display: none; }
+.cat-rail__item {
+  border: 0;
+  background: transparent;
+  border-radius: 12px;
+  padding: 10px 10px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--gq-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.cat-rail__item--on {
+  background: #fff;
+  color: #2f7fd6;
+  font-weight: 800;
+
+}
+
+.cat-main { flex: 1; min-width: 0; }
+.cat-main__title {
+  font-size: 19px;
+
+  color: var(--gq-ink);
+  margin: 2px 0 12px;
+}
+
+/* Banner bài học của môn (chỉ khi có bài đã xuất bản thật). */
+.cat-lessons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+
+  border-radius: 16px;
+  background: #e8f3fe;
+  color: var(--gq-ink);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+
+}
+.cat-lessons:active { transform: scale(0.99); }
+.cat-lessons__ico {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #2f7fd6;
+  color: #fff;
+  flex: 0 0 auto;
+}
+.cat-lessons__txt { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 800; }
+.cat-lessons__go { font-size: 12.5px; font-weight: 800; color: #2f7fd6; white-space: nowrap; }
+
+/* ─────────── LƯỚI THẺ CHỦ ĐỀ ─────────── */
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.cat-topic {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  background: #fff;
+
+  border-radius: 20px;
+  padding: 20px 10px 16px;
+
+  font: inherit;
+  color: var(--gq-ink);
+  cursor: pointer;
+
+}
+
+.cat-topic:active { transform: scale(0.98); }
+.cat-topic__ring {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 999px;
+  /* Vòng pastel + icon nét màu chàm đậm như ảnh mẫu (icon trắng trên
+     pastel nhạt sẽ chìm). */
+  color: rgba(29, 43, 82, 0.8);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.35);
+}
+.cat-topic__name {
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+  /* Tên chủ đề dài (vd "Các vùng miền Việt Nam") tối đa 2 dòng. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.cat-topic__count {
+  font-size: 11.5px;
+  font-weight: 700;
+
+  text-align: center;
+}
+
+/* ─────────── MÀN CON: GAME CỦA CHỦ ĐỀ ─────────── */
+.cat-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border: 0;
+  background: #fff;
+  color: #2f7fd6;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 8px 14px 8px 8px;
+
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+.cat-topic-title {
+  font-size: 21px;
+
+  color: var(--gq-ink);
+  line-height: 1.25;
+}
+.cat-topic-sub {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gq-mute);
+  margin: 2px 0 6px;
+}
+.cat-games { padding-left: 0; padding-right: 0; }
+
+/* Nút về trang chủ của route độc lập: chỉ hiện từ breakpoint lg trở lên
+   (nơi BottomNav ẩn) — mobile không hiện để giữ nguyên hành vi cũ. */
+.cat-home-link { display: none; }
+@media (min-width: 1024px) {
+  .cat-home-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    border: 0;
+    background: #fff;
+    color: #2f7fd6;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    border-radius: 999px;
+    padding: 8px 14px 8px 8px;
+
+    cursor: pointer;
+    margin-bottom: 12px;
+  }
+}
+
+/* ─────────── CHẾ ĐỘ TỐI ─────────── */
+[data-theme="dark"] .cat-search, [data-theme="dark"] .cat-topic, [data-theme="dark"] .cat-back, [data-theme="dark"] .cat-home-link, [data-theme="dark"] .cat-rail__item--on {
+  background: var(--gq-card);
+}
+[data-theme="dark"] .cat-topic {
+  color: var(--gq-ink);
+}
+[data-theme="dark"] .cat-search, [data-theme="dark"] .cat-topic, [data-theme="dark"] .cat-back, [data-theme="dark"] .cat-home-link {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+[data-theme="dark"] .cat-rail { background: var(--gq-tile); }
+[data-theme="dark"] .cat-rail__item { color: var(--gq-ink); }
+[data-theme="dark"] .cat-rail__item--on { color: #7ecbff; }
+[data-theme="dark"] .cat-search { color: var(--gq-mute); }
+[data-theme="dark"] .cat-search input { color: var(--gq-ink); }
+[data-theme="dark"] .cat-search input::placeholder { color: var(--gq-mute); }
+[data-theme="dark"] .cat-search__x { background: var(--gq-tile); color: var(--gq-mute); }
+[data-theme="dark"] .cat-lessons { background: rgba(47, 127, 214, 0.16); color: var(--gq-ink); }
+[data-theme="dark"] .cat-lessons__go { color: #7ecbff; }
+[data-theme="dark"] .cat-topic-sub, [data-theme="dark"] .cat-sub {
+  color: var(--gq-mute);
+}
+[data-theme="dark"] .cat-back { color: #7ecbff; }
+[data-theme="dark"] .cat-home-link { color: #7ecbff; }
+
+/* ─────────── MÀN RỘNG ─────────── */
+@media (min-width: 768px) {
+  .cat-wrap { padding: 10px 22px 0; }
+  .cat-title { font-size: 30px; }
+  .cat-sub { font-size: 15px; }
+  .cat-layout { gap: 20px; }
+  .cat-rail { flex-basis: 208px; width: 208px; padding: 14px 10px; border-radius: 22px; }
+  .cat-rail__item { font-size: 15px; padding: 12px 14px; }
+  .cat-main__title { font-size: 24px; }
+  .cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr));  }
+  .cat-topic { padding: 26px 14px 20px; }
+  .cat-topic__ring { width: 72px; height: 72px; }
+  .cat-topic__name { font-size: 16px; }
+}
+
+@media (min-width: 1100px) {
+  .cat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   TINH CHỈNH THỊ GIÁC (Nguyên 20/12): đồng bộ ngôn ngữ với home —
+   tiêu đề Fredoka, thẻ viền định hình + bóng mềm, chip đếm pastel,
+   focus/hover rõ, reduced-motion (file này trước đây chưa có).
+   Không đổi bố cục hai vùng, không đổi số cột lưới, không đổi class.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Tiêu đề cùng font hiển thị với home (trước đây font thân 900) */
+.cat-title, .cat-main__title, .cat-topic-title {
+  font-family: "Fredoka", "Be Vietnam Pro", sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.005em;
+  text-wrap: balance;
+}
+.cat-sub, .cat-topic-sub { line-height: 1.5; }
+.cat-head { margin-bottom: 14px; }
+
+/* Ô tìm kiếm: vòng focus như home, placeholder đậm hơn, nút xoá có hover */
+.cat-search {
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: var(--gq-shadow-soft);
+  transition: box-shadow 0.2s ease;
+}
+.cat-search:focus-within { box-shadow: var(--gq-shadow-lift), 0 0 0 3px rgba(47, 127, 214, 0.18); }
+.cat-search input::placeholder { color: #7c8dab; }
+.cat-search__x { transition: background-color 0.15s ease, transform 0.15s ease; }
+@media (hover: hover) { .cat-search__x:hover { background: var(--gq-tile-hover); } }
+.cat-search__x:active { transform: scale(0.92); }
+[data-theme="dark"] .cat-search { border-color: rgba(233, 238, 246, 0.08); }
+
+/* Cột môn: bóng mềm + mục chưa chọn có hover, mục đang chọn thêm
+   viền trong để rõ trạng thái ngoài màu chữ */
+.cat-rail {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), var(--gq-shadow-soft);
+  top: 50px;
+}
+.cat-rail__item { line-height: 1.35; }
+@media (hover: hover) {
+  .cat-rail__item:hover { background: rgba(255, 255, 255, 0.55); }
+  .cat-rail__item--on:hover { background: #fff; }
+}
+.cat-rail__item--on { box-shadow: inset 0 0 0 1px rgba(47, 127, 214, 0.18), 0 3px 10px rgba(29, 43, 82, 0.1); }
+[data-theme="dark"] .cat-rail { box-shadow: inset 0 1px 0 rgba(233, 238, 246, 0.06), var(--gq-shadow-soft); }
+@media (hover: hover) {
+  [data-theme="dark"] .cat-rail__item:hover { background: rgba(233, 238, 246, 0.08); }
+  [data-theme="dark"] .cat-rail__item--on:hover { background: var(--gq-card); }
+}
+[data-theme="dark"] .cat-rail__item--on { box-shadow: inset 0 0 0 1px rgba(126, 203, 255, 0.25), 0 6px 16px rgba(0, 0, 0, 0.2); }
+
+/* Banner bài học: viền + hover nâng như thẻ */
+.cat-lessons {
+  border: 1px solid rgba(47, 127, 214, 0.16);
+  box-shadow: var(--gq-shadow-soft);
+  transition: transform 0.15s var(--gq-ease-out), box-shadow 0.15s ease;
+}
+@media (hover: hover) {
+  .cat-lessons:hover { transform: translateY(-2px); box-shadow: var(--gq-shadow-lift); }
+}
+.cat-lessons__txt { line-height: 1.4; }
+[data-theme="dark"] .cat-lessons { border-color: rgba(126, 203, 255, 0.22); }
+
+/* Thẻ chủ đề: viền định hình, hover nâng + vòng icon phóng nhẹ,
+   số game thành chip pastel như pill tuổi ở home */
+.cat-topic {
+  border: 1px solid rgba(22, 48, 94, 0.06);
+  box-shadow: var(--gq-shadow-soft);
+  transition: transform 0.18s var(--gq-ease-out), box-shadow 0.18s ease;
+}
+.cat-topic__ring { transition: transform 0.2s var(--gq-ease-bounce); }
+@media (hover: hover) {
+  .cat-topic:hover { transform: translateY(-3px); box-shadow: var(--gq-shadow-lift); }
+  .cat-topic:hover .cat-topic__ring { transform: scale(1.06) rotate(-3deg); }
+}
+.cat-topic__name { text-wrap: balance; }
+.cat-topic__count {
+  background: #eef4fc;
+  color: #4c6488;
+  border-radius: 999px;
+  padding: 2px 10px;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+[data-theme="dark"] .cat-topic { border-color: rgba(233, 238, 246, 0.08); }
+[data-theme="dark"] .cat-topic__count { background: rgba(233, 238, 246, 0.1); color: #b9c6da; }
+
+/* Nút quay lại / về trang chủ: hover nâng + bóng như nút phụ ở home */
+.cat-back, .cat-home-link {
+  box-shadow: var(--gq-shadow-soft);
+  transition: transform 0.15s var(--gq-ease-out), box-shadow 0.15s ease, background-color 0.15s ease;
+}
+@media (hover: hover) {
+  .cat-back:hover, .cat-home-link:hover { transform: translateY(-1px); box-shadow: var(--gq-shadow-lift); }
+}
+.cat-back:active, .cat-home-link:active { transform: scale(0.97); }
+
+/* Khoảng thở lưới rộng hơn một chút ở màn lớn (số cột giữ nguyên) */
+@media (min-width: 768px) {
+  .cat-grid { gap: 18px; }
+  .cat-main__title { margin-bottom: 14px; }
+}
+
+/* Reduced motion cho toàn trang danh mục */
+@media (prefers-reduced-motion: reduce) {
+  .cat-search, .cat-search__x, .cat-rail__item, .cat-lessons,
+  .cat-topic, .cat-topic__ring, .cat-back, .cat-home-link {
+    transition: none !important;
+  }
+  .cat-topic:hover, .cat-lessons:hover,
+  .cat-back:hover, .cat-home-link:hover { transform: none !important; }
+  .cat-topic:hover .cat-topic__ring { transform: none !important; }
+}
+
+/* ─────────── THANH TAB DANH MỤC (Nguyên 20/12 tối) ───────────
+   Môn học | Game học tập | Thư giãn — modal Menu mở thẳng đúng tab
+   qua /categories?tab=..., bấm tab tại đây cũng đổi query tương ứng. */
+.cat-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  margin-bottom: 14px;
+  background: #f6ead0;
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), var(--gq-shadow-soft);
+}
+.cat-tab {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  border-radius: 999px;
+  padding: 10px 8px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--gq-ink);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+@media (hover: hover) {
+  .cat-tab:hover { background: rgba(255, 255, 255, 0.55); }
+  .cat-tab--on:hover { background: #fff; }
+}
+.cat-tab--on {
+  background: #fff;
+  color: #2f7fd6;
+  box-shadow: inset 0 0 0 1px rgba(47, 127, 214, 0.18), 0 3px 10px rgba(29, 43, 82, 0.1);
+}
+.cat-tab:focus-visible { outline: 2px solid #1b998b; outline-offset: 2px; }
+[data-theme="dark"] .cat-tabs { background: var(--gq-tile); }
+[data-theme="dark"] .cat-tab { color: var(--gq-ink); }
+[data-theme="dark"] .cat-tab--on {
+  background: var(--gq-card);
+  color: #7ecbff;
+  box-shadow: inset 0 0 0 1px rgba(126, 203, 255, 0.25), 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+@media (hover: hover) {
+  [data-theme="dark"] .cat-tab:hover { background: rgba(233, 238, 246, 0.08); }
+  [data-theme="dark"] .cat-tab--on:hover { background: var(--gq-card); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat-tab { transition: none !important; }
+}
+
+/* Mobile standalone: trang cố định 100dvh, chỉ outlet phải cuộn.
+   Sidebar không còn sticky theo cuộn cửa sổ nên không rung/giật khi
+   thanh địa chỉ mobile co giãn; sidebar tự cuộn riêng khi dài. */
+@media (max-width: 767px) {
+  .cat-page--standalone {
+    height: 100dvh;
+    overflow: hidden;
+    padding-bottom: calc(var(--bottom-nav-height, 68px) + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+  }
+  .cat-page--standalone .cat-wrap {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    box-sizing: border-box;
+  }
+  .cat-page--standalone .cat-layout {
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+  }
+  .cat-page--standalone .cat-rail {
+    position: static;
+    max-height: none;
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .cat-page--standalone .cat-main {
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 16px;
+    box-sizing: border-box;
+  }
+  .cat-page--standalone .cat-wrap > section {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 16px;
+  }
+}

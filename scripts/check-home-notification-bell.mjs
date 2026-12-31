@@ -7,7 +7,7 @@ const header = read("src/components/home/HomeHeader.jsx");
 const mobile = read("src/components/home/MobileHeader.jsx");
 const menu = read("src/components/home/HomeMenuSheet.jsx");
 const home = read("src/screens/HomeScreen.jsx");
-const css = read("src/pages/home-gq.css");
+const css = read("src/styles/pages/home-gq.css");
 const checks = [
   ["badge chưa đọc + 99+", bell.includes("gq-notif-bell__n") && bell.includes('"99+"')],
   ["aria chưa đọc/mở panel", bell.includes("chưa đọc") && bell.includes("aria-expanded")],

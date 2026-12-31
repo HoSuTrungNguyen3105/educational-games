@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { TEAM_COLOR_BY_ID, GENDER_LABEL, levelForPoints } from "./shared.js";
-import "./print.css";
+import "../../../styles/pages/teacher/class-tools/print.css";
 
 /**
  * PrintSheet — vùng in của tab Bảng điểm ("Xuất PDF" = hộp thoại in của
