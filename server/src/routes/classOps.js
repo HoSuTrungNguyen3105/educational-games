@@ -4,6 +4,8 @@ import crypto from "crypto";
 import { authenticate, requireRoles } from "../middleware/auth.js";
 import { getCollection } from "../db.js";
 import { sendSuccess, sendError } from "../utils/response.js";
+import * as classService from "../services/classService.js";
+import { createNotification } from "../services/notificationService.js";
 
 // classOps — một cô quản lí lớp trường + lớp học thêm (GV11/GV12/GV13/GV14,
 // PH11/PH13/PH14/PH15/PH16/PH17). Một collection class_ops, phân biệt kind.
@@ -36,6 +38,93 @@ r.get("/", async (req,res)=>{
     if(req.query.studentId)q.studentId=clean(req.query.studentId,80);
     const items=await col().find(await scopeQuery(req.user,q)).sort({createdAt:-1}).limit(500).toArray();
     return sendSuccess(res,{items:items.map(({_id,...x})=>x)});
+  }catch(e){ return sendError(res,e.message,500); }
+});
+
+const todayVn=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Ho_Chi_Minh"}).format(new Date());
+// Tổng quan việc cần làm: học phí chưa thu/quá hạn, hẹn gặp + giáo án sắp tới,
+// mục đang mở theo loại. Một request thay vì tải từng tab.
+r.get("/overview", async (req,res)=>{
+  try{
+    const items=await col().find(await scopeQuery(req.user,{})).sort({createdAt:-1}).limit(2000).toArray();
+    const today=todayVn();
+    const fees=items.filter(i=>i.kind==="fee");
+    const unpaid=fees.filter(i=>i.status!=="paid");
+    const upcoming=items.filter(i=>["meeting","lesson-plan","menu"].includes(i.kind)&&i.status!=="done"&&String(i.data?.date||"")>=today)
+      .sort((a,b)=>String(a.data.date).localeCompare(String(b.data.date))).slice(0,10)
+      .map(i=>({id:i.id,kind:i.kind,title:i.title,date:i.data.date,status:i.status}));
+    const byKind={}; for(const i of items){byKind[i.kind]=(byKind[i.kind]||0)+1;}
+    return sendSuccess(res,{today,byKind,
+      fees:{count:fees.length,due:fees.reduce((s,i)=>s+Number(i.data?.amount||0),0),
+        paid:fees.filter(i=>i.status==="paid").reduce((s,i)=>s+Number(i.data?.amount||0),0),
+        unpaidCount:unpaid.length,unpaidAmount:unpaid.reduce((s,i)=>s+Number(i.data?.amount||0),0),
+        overdueCount:unpaid.filter(i=>i.data?.date&&String(i.data.date)<today).length},
+      openMeetings:items.filter(i=>i.kind==="meeting"&&i.status!=="done").length,
+      healthAlerts:items.filter(i=>i.kind==="health-log"&&i.status!=="done").length,
+      upcoming});
+  }catch(e){ return sendError(res,e.message,500); }
+});
+// Danh sách lớp + học sinh thật để cô chọn, không gõ mã tay.
+r.get("/roster", async (req,res)=>{
+  try{
+    if(req.user.role==="parent") return sendError(res,"Không có quyền",403);
+    const classes=req.user.role==="admin"?await classService.listClasses():await classService.getTeacherClasses(req.user.sub);
+    const students=[];
+    for(const c of classes.slice(0,100)){
+      for(const st of await classService.getClassStudents(c.id))
+        students.push({id:st.id,name:st.fullName||st.name||st.username,classId:c.id,classCode:c.code});
+    }
+    return sendSuccess(res,{classes:classes.map(c=>({id:c.id,name:c.name,code:c.code,studentCount:c.studentCount??null})),students});
+  }catch(e){ return sendError(res,e.message,500); }
+});
+// Tạo học phí cho cả lớp trong MỘT request; bỏ qua em đã có cùng khoản
+// (tiêu đề + lớp + số tiền) để bấm lại không nhân đôi.
+r.post("/fees/bulk", async (req,res)=>{
+  try{
+    if(req.user.role==="parent") return sendError(res,"Không có quyền",403);
+    const classId=clean(req.body?.classId,80), title=clean(req.body?.title,200);
+    const amount=Number(req.body?.amount)||0;
+    if(!classId||!title||amount<=0) return sendError(res,"Chọn lớp, nhập tiêu đề và số tiền",400);
+    if(req.user.role==="teacher" && !(await classService.isClassTeacher(req.user.sub,classId)))
+      return sendError(res,"Không phụ trách lớp này",403);
+    const students=await classService.getClassStudents(classId);
+    if(!students.length) return sendError(res,"Lớp chưa có học sinh",400);
+    const existing=await col().find({kind:"fee",classId,title}).project({studentId:1,data:1}).toArray();
+    const seen=new Set(existing.filter(i=>Number(i.data?.amount||0)===amount).map(i=>String(i.studentId)));
+    const now=new Date().toISOString();
+    const docs=students.filter(st=>!seen.has(String(st.id))).map(st=>({
+      id:`ops-${crypto.randomUUID()}`,kind:"fee",ownerId:req.user.sub,createdBy:req.user.sub,
+      classId,studentId:st.id,title,status:"open",
+      data:{amount,note:clean(req.body?.note),date:clean(req.body?.date,20)},
+      receiptCode:`BL-${Date.now().toString(36).toUpperCase()}-${String(st.id).slice(-4).toUpperCase()}`,
+      createdAt:now,updatedAt:now}));
+    if(docs.length) await col().insertMany(docs);
+    return sendSuccess(res,{created:docs.length,skipped:students.length-docs.length,total:students.length},
+      `Đã tạo ${docs.length} khoản, bỏ qua ${students.length-docs.length} em đã có`);
+  }catch(e){ return sendError(res,e.message,500); }
+});
+// Nhắc phụ huynh đã liên kết về khoản chưa thu (thông báo thật trong app).
+r.post("/:id/remind-fee", async (req,res)=>{
+  try{
+    if(req.user.role==="parent") return sendError(res,"Không có quyền",403);
+    const item=await col().findOne(await scopeQuery(req.user,{id:req.params.id,kind:"fee"}));
+    if(!item) return sendError(res,"Không tìm thấy khoản thu",404);
+    if(item.status==="paid") return sendError(res,"Khoản này đã thu",400);
+    if(!item.studentId) return sendError(res,"Khoản theo lớp chưa gắn học sinh, chưa nhắc riêng được",400);
+    const links=await getCollection("parentLinks").find({studentId:item.studentId}).project({parentId:1}).toArray();
+    const student=await getCollection("users").findOne({id:item.studentId},{projection:{name:1,fullName:1}});
+    const name=student?.fullName||student?.name||"học sinh";
+    let sent=0;
+    for(const l of links){
+      const n=await createNotification({fromUserId:req.user.sub,toUserId:l.parentId,type:"FEE_REMINDER",
+        title:"Nhắc học phí / quỹ lớp",
+        message:`${item.title} của ${name}: ${Number(item.data?.amount||0).toLocaleString("vi-VN")}đ${item.data?.date?`, hạn ${item.data.date}`:""}. Biên lai ${item.receiptCode||""}`,
+        data:{classOpsId:item.id,studentId:item.studentId}}).catch(()=>null);
+      if(n)sent++;
+    }
+    await col().updateOne({id:item.id},{$set:{updatedAt:new Date().toISOString(),"data.lastRemindedAt":new Date().toISOString()}});
+    return sendSuccess(res,{sent,parents:links.length},
+      links.length?`Đã nhắc ${sent}/${links.length} phụ huynh`:"Chưa có phụ huynh liên kết với em này");
   }catch(e){ return sendError(res,e.message,500); }
 });
 // PH14: bài bù tự động từ bài tập lớp của con trong khoảng nghỉ.

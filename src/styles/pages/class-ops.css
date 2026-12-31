@@ -51,3 +51,12 @@
   .class-ops__card-actions>*{flex:1}
   .class-ops__form-actions>*{width:100%}
 }
+.class-ops__overview{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 14px}
+.class-ops__overview>*{text-align:left;border:1.5px solid #eadfc8;background:#fffdf7;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;font:inherit;color:inherit}
+.class-ops__overview button{cursor:pointer}
+.class-ops__overview button:hover{border-color:#b45309}
+.class-ops__overview span{font-size:13px;opacity:.75}
+.class-ops__overview strong{font-size:16px;line-height:1.35}
+.class-ops__overview em{color:#b91c1c;font-style:normal;font-weight:700;font-size:13px}
+@media (max-width:900px){.class-ops__overview{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:720px){.class-ops__overview{grid-template-columns:1fr 1fr}}

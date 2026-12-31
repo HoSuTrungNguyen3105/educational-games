@@ -66,7 +66,7 @@ export const SECTIONS = [
       // chuyển hướng về đúng tab (TeacherApp).
       m('communication', 'Trung tâm liên lạc', MessageCircle, 'chat'),
       m('contact-book', 'Sổ liên lạc', NotebookPen),
-      m('class-ops', 'Lớp trường + học thêm', NotebookPen, null, 'class-ops', 'giao an bao giang quy hoc phi ban tru y te ban giao bai bu hen gap dang anh muc tieu gia dinh', 'new'),
+      m('class-ops', 'Lớp trường + học thêm', NotebookPen, null, 'class-ops', 'giao an bao giang quy hoc phi ban tru y te ban giao bai bu hen gap dang anh muc tieu gia dinh', 'update:2026-12-31'),
       m('reminders', 'Lịch nhắc nhở', IconBell),
     ],
   },

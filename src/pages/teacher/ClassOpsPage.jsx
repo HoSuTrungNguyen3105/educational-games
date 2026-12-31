@@ -30,6 +30,7 @@ export default function ClassOpsPage({ showToast, parentChild=null }) {
   const [form,setForm]=useState(EMPTY_FORM);
   const [makeup,setMakeup]=useState(null);
   const [statusFilter,setStatusFilter]=useState("all"); const [search,setSearch]=useState("");
+  const [overview,setOverview]=useState(null); const [roster,setRoster]=useState({classes:[],students:[]});
   const load=useCallback(async()=>{
     setLoading(true); setError("");
     try{ const q=new URLSearchParams({kind}); if(parentChild?.id)q.set("studentId",parentChild.id);
@@ -37,6 +38,9 @@ export default function ClassOpsPage({ showToast, parentChild=null }) {
     }catch(e){ setError(e.message||"Không tải được dữ liệu"); } finally{ setLoading(false); }
   },[kind,parentChild?.id]); // eslint-disable-line
   useEffect(()=>{load();},[load]);
+  useEffect(()=>{ apiFetch("/api/class-ops/overview").then(setOverview).catch(()=>{});
+    if(!isParent) apiFetch("/api/class-ops/roster").then(r=>setRoster({classes:r?.classes||[],students:r?.students||[]})).catch(()=>{});
+  },[]); // eslint-disable-line
   const totals=useMemo(()=>({due:items.reduce((s,i)=>s+Number(i.data?.amount||0),0),
     paid:items.filter(i=>i.status==="paid").reduce((s,i)=>s+Number(i.data?.amount||0),0)}),[items]);
   const visible=useMemo(()=>items.filter(i=>
@@ -50,7 +54,7 @@ export default function ClassOpsPage({ showToast, parentChild=null }) {
     try{ await apiFetch("/api/class-ops",{method:"POST",body:{kind,title:form.title.trim(),
       studentId:parentChild?.id||form.studentId||undefined,classId:form.classId||undefined,
       data:{amount:Number(form.amount)||0,note:form.note,date:form.date}}});
-      setForm(EMPTY_FORM); showToast?.("Đã lưu"); load();
+      setForm(EMPTY_FORM); showToast?.("Đã lưu"); load(); apiFetch("/api/class-ops/overview").then(setOverview).catch(()=>{});
     }catch(e){showToast?.(e.message,"error");} finally{setSaving(false);}
   }
   async function toggle(item){
@@ -63,6 +67,31 @@ export default function ClassOpsPage({ showToast, parentChild=null }) {
     const r=await apiFetch(`/api/class-ops/makeup-plan/${parentChild.id}`).catch(e=>{showToast?.(e.message,"error");return null;});
     setMakeup(r);
   }
+  
+  async function bulkFee(){
+    if(!form.classId){showToast?.("Chọn lớp trước đã","error");return;}
+    if(!form.title.trim()||!(Number(form.amount)>0)){showToast?.("Nhập tiêu đề và số tiền","error");return;}
+    setSaving(true);
+    try{ const r=await apiFetch("/api/class-ops/fees/bulk",{method:"POST",body:{classId:form.classId,title:form.title.trim(),amount:Number(form.amount),note:form.note,date:form.date}});
+      showToast?.(`Đã tạo ${r.created} khoản, bỏ qua ${r.skipped} em đã có`); load();
+      apiFetch("/api/class-ops/overview").then(setOverview).catch(()=>{});
+    }catch(e){showToast?.(e.message,"error");} finally{setSaving(false);}
+  }
+  async function remind(item){
+    try{ const r=await apiFetch(`/api/class-ops/${item.id}/remind-fee`,{method:"POST",body:{}});
+      showToast?.(r.parents?`Đã nhắc ${r.sent}/${r.parents} phụ huynh`:"Chưa có phụ huynh liên kết với em này");
+    }catch(e){showToast?.(e.message,"error");}
+  }
+  function exportCsv(){
+    const esc=v=>`"${String(v??"").replaceAll('"','""')}"`;
+    const rows=[["Tiêu đề","Trạng thái","Số tiền","Ngày","Biên lai","Ghi chú"],
+      ...visible.map(i=>[i.title,STATUS_LABEL[i.status]||i.status,i.data?.amount||"",i.data?.date||"",i.receiptCode||"",i.data?.note||""])];
+    const blob=new Blob(["\ufeff"+rows.map(r=>r.map(esc).join(",")).join("\n")],{type:"text/csv;charset=utf-8"});
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+    a.download=`lop-truong-hoc-them-${kind}.csv`; a.click(); URL.revokeObjectURL(a.href);
+  }
+  const studentName=(id)=>roster.students.find(x=>x.id===id)?.name||"";
+  const className=(id)=>{const c=roster.classes.find(x=>x.id===id);return c?`${c.code} · ${c.name}`:"";};
   const tab=tabs.find(t=>t.kind===kind);
   return (<section className="class-ops">
     <header className="class-ops__header">
@@ -72,6 +101,13 @@ export default function ClassOpsPage({ showToast, parentChild=null }) {
       </div>
       <span className="class-ops__count">{items.length} mục</span>
     </header>
+    {overview&&<div className="class-ops__overview" aria-label="Việc cần làm">
+      <Button variant="ghost" onClick={()=>setKind("fee")}><span>💰 Chưa thu</span><strong>{overview.fees.unpaidCount} khoản · {money(overview.fees.unpaidAmount)}</strong>
+        {overview.fees.overdueCount>0&&<em>{overview.fees.overdueCount} quá hạn</em>}</Button>
+      <Button variant="ghost" onClick={()=>setKind("meeting")}><span>🤝 Hẹn gặp đang mở</span><strong>{overview.openMeetings}</strong></Button>
+      <Button variant="ghost" onClick={()=>setKind("health-log")}><span>🍚 Ghi bán trú chưa xong</span><strong>{overview.healthAlerts}</strong></Button>
+      <div><span>📅 Sắp tới</span><strong>{overview.upcoming?.[0]?`${overview.upcoming[0].date} · ${overview.upcoming[0].title}`:"Chưa có lịch"}</strong></div>
+    </div>}
     <nav className="class-ops__tabs" aria-label="Nhóm quản lí">
       {tabs.map(t=>(
         <Button key={t.kind} onClick={()=>setKind(t.kind)} aria-pressed={kind===t.kind}
@@ -96,10 +132,15 @@ export default function ClassOpsPage({ showToast, parentChild=null }) {
       <div className="class-ops__form">
         <label className="class-ops__field is-wide"><span>Tiêu đề *</span>
           <Input placeholder="Ví dụ: Học phí tháng 1" value={form.title} onChange={set("title")} /></label>
-        {!isParent&&<label className="class-ops__field"><span>Mã học sinh (nếu theo em)</span>
-          <Input placeholder="Để trống nếu theo lớp" value={form.studentId} onChange={set("studentId")} /></label>}
-        {!isParent&&<label className="class-ops__field"><span>Mã lớp (nếu theo lớp)</span>
-          <Input placeholder="Ví dụ: 2A5" value={form.classId} onChange={set("classId")} /></label>}
+        {!isParent&&<label className="class-ops__field"><span>Lớp</span>
+          <Select value={form.classId} onChange={v=>{set("classId")(v);set("studentId")("");}} options={[
+            {value:"",label:"— Chọn lớp —"},
+            ...roster.classes.map(c=>({value:c.id,label:`${c.code} · ${c.name}${c.studentCount!=null?` (${c.studentCount} em)`:""}`}))]} /></label>}
+        {!isParent&&<label className="class-ops__field"><span>Học sinh (nếu theo em)</span>
+          <Select value={form.studentId} onChange={set("studentId")} options={[
+            {value:"",label:form.classId?"— Cả lớp / không theo em —":"— Chọn lớp trước —"},
+            ...roster.students.filter(x=>!form.classId||x.classId===form.classId)
+              .map(x=>({value:x.id,label:`${x.name} (${x.classCode})`}))]} /></label>}
         {(kind==="fee"||kind==="expense")&&<label className="class-ops__field"><span>Số tiền (đ)</span>
           <Input placeholder="0" type="number" value={form.amount} onChange={set("amount")} /></label>}
         <label className="class-ops__field"><span>Ngày/giờ</span>
@@ -109,6 +150,7 @@ export default function ClassOpsPage({ showToast, parentChild=null }) {
       </div>
       <div className="class-ops__form-actions">
         <Button variant="primary" onClick={create} disabled={saving}>{saving?"Đang lưu...":"＋ Thêm mục"}</Button>
+        {!isParent&&kind==="fee"&&<Button variant="ghost" onClick={bulkFee} disabled={saving}>Tạo học phí cho cả lớp</Button>}
       </div>
     </div>
     <div className="class-ops__toolbar">
@@ -116,6 +158,7 @@ export default function ClassOpsPage({ showToast, parentChild=null }) {
       <Select value={statusFilter} onChange={setStatusFilter} options={[
         {value:"all",label:"Tất cả trạng thái"},{value:"open",label:"Đang mở"},
         {value:"done",label:"Đã xong"},{value:"paid",label:"Đã thu"}]} />
+      <Button variant="ghost" onClick={exportCsv} disabled={!visible.length}>⬇ Xuất CSV</Button>
     </div>
     {loading?<Loader label="Đang tải..."/>
       :error?<div className="class-ops__error" role="alert"><p>⚠️ {error}</p>
@@ -129,13 +172,16 @@ export default function ClassOpsPage({ showToast, parentChild=null }) {
           <div className="class-ops__meta">
             {i.data?.amount>0&&<span>💰 {money(i.data.amount)}</span>}
             {i.receiptCode&&<span>🧾 Biên lai {i.receiptCode}</span>}
-            {i.data?.date&&<span>📅 {i.data.date}</span>}
+            {studentName(i.studentId)&&<span>👤 {studentName(i.studentId)}</span>}
+            {className(i.classId)&&<span>🏫 {className(i.classId)}</span>}
+            {i.data?.date&&<span>📅 {i.data.date}{kind==="fee"&&i.status!=="paid"&&overview&&i.data.date<overview.today?" · Quá hạn":""}</span>}
           </div>
           {i.data?.note&&<p className="class-ops__note">{i.data.note}</p>}
         </div>
         <div className="class-ops__card-actions">
           <Button variant="ghost" onClick={()=>toggle(i)}>
             {i.status==="done"||i.status==="paid"?"Mở lại":kind==="fee"?"Đánh dấu đã thu":"Đánh dấu xong"}</Button>
+          {!isParent&&kind==="fee"&&i.status!=="paid"&&i.studentId&&<Button variant="ghost" onClick={()=>remind(i)}>Nhắc phụ huynh</Button>}
           <Button variant="danger" onClick={()=>remove(i)}>Xoá</Button>
         </div></li>))}</ul>}
   </section>);
