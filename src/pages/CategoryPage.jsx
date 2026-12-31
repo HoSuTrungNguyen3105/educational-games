@@ -21,7 +21,7 @@ import { gamePlayMode } from "../lib/gameMode.js";
 import BottomNav from "../components/BottomNav.jsx";
 import useChatUnread from "../hooks/useChatUnread.js";
 import { EmptyState, ErrorState, Loader } from "../components/ui";
-import "./category-gq.css";
+import "../styles/pages/category-gq.css";
 import StudentPageHeader from "../components/student/StudentPageHeader.jsx";
 
 /* ════════════════════════════════════════════════════════════════════

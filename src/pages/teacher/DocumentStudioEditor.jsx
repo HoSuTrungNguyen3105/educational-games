@@ -55,7 +55,7 @@ import { validateDocumentJson } from "../../lib/documents/schemas.js";
 import { presentationJsonToModel } from "../../lib/documents/model.js";
 import { duplicateSlide, insertSlideAfter, moveSlide, moveSlideTo, removeSlide } from "../../lib/documents/slideOps.js";
 import { documentStats } from "../../lib/documents/stats.js";
-import "./documents/docstudio.css";
+import "../../styles/pages/teacher/documents/docstudio.css";
 
 // DocumentStudioEditor — trang soạn tài liệu của Teacher Document Studio
 // (/dashboard/documents/:documentId). Trang chạy TOÀN MÀN HÌNH, không có

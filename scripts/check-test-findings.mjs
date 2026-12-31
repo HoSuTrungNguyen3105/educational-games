@@ -22,6 +22,6 @@ assert.match(students, /Đổi lớp/);
 assert.match(students, /userService\.update\(moveTarget\.id, \{ classId:/);
 const parentsRoute = fs.readFileSync(new URL("../server/src/routes/parents.js", import.meta.url), "utf8");
 assert.match(parentsRoute, /admin\/parents\/:parentId\/preview", authenticate, requireRoles\("admin"\)/);
-const css = fs.readFileSync(new URL("../src/pages/home-gq.css", import.meta.url), "utf8");
+const css = fs.readFileSync(new URL("../src/styles/pages/home-gq.css", import.meta.url), "utf8");
 assert.doesNotMatch(css, /gq-kidchip__name\{max-width:9ch\}/);
 console.log("PASS test-findings: PLAY_23 hiếm 100 xu weight 0.2, roster/header/đổi lớp/preview");

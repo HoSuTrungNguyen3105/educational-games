@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import fs from "node:fs";
 
-const css = fs.readFileSync(new URL("../src/pages/home-gq.css", import.meta.url), "utf8");
+const css = fs.readFileSync(new URL("../src/styles/pages/home-gq.css", import.meta.url), "utf8");
 const tail = css.slice(css.indexOf("Home 29/12: Học tiếp + Bài tập sắp hạn"));
 assert.ok(tail.length > 0, "có khối responsive Học tiếp/Bài tập sắp hạn");
 

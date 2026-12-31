@@ -24,7 +24,7 @@ export default {
         mono: ['"JetBrains Mono"', "monospace"],
       },
       colors: {
-        // 4 màu trung tính đi qua CSS var RGB (khai báo ở src/index.css)
+        // 4 màu trung tính đi qua CSS var RGB (khai báo ở src/styles/index.css)
         // để chế độ Tối chỉ cần đổi biến — vẫn giữ opacity modifier
         // kiểu bg-ink/10 nhờ mẫu rgb(var(--rgb-x) / <alpha-value>).
         // Màu nhấn (ticket/gold/teal/pink) giữ hex ở cả hai chế độ.

@@ -19,7 +19,7 @@
 // Component tự chứa: import độc lập là chạy, không cần provider nào.
 
 import { useEffect, useMemo, useState } from "react";
-import "./pet-stage.css";
+import "../../styles/components/pet/pet-stage.css";
 
 const ACTIONS = ["idle", "eating", "cuddle-chin", "cuddle-back", "celebrate"];
 

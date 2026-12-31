@@ -5,7 +5,7 @@ import LessonElementView from "./LessonElementView.jsx";
 import { speakVi, speechSupported, stopSpeak } from "../../lib/speech.js";
 import { migrateFreeToFlow } from "../../lib/lessonV2.js";
 import { pageBackgroundStyle } from "./pageBackgrounds.jsx";
-import "./lessonFlow.css";
+import "../../styles/components/studio/lessonFlow.css";
 
 // LessonPlayer — khung HỌC một bài học (trang/phần tử JSON), dùng chung:
 //   • Đợt 2: chế độ "Xem trước như học sinh" trong Studio (giáo viên).

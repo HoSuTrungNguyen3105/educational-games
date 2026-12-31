@@ -3,7 +3,7 @@ import {
   Backpack, BookOpen, Bot, Calculator, CalendarDays, Gamepad2, Gift, Heart, History,
   KeyRound, LayoutDashboard, LogIn, NotebookPen, Play, School, Search, ShipWheel, Sparkles, Star, Ticket,
 } from "lucide-react";
-import "../pages/home-gq.css";
+import "../styles/pages/home-gq.css";
 import BottomNav, { takeHomeScrollIntent } from "../components/BottomNav.jsx";
 import useChatUnread from "../hooks/useChatUnread.js";
 import useHomeData from "../hooks/useHomeData.js";

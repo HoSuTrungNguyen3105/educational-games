@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import "chartist/styles.css";
-import "./charts.css";
+import "../../styles/components/charts/charts.css";
 
 /**
  * ChartistChart — nhân React bọc một biểu đồ Chartist.

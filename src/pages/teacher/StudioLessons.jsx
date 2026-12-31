@@ -6,7 +6,7 @@ import { useSubjectOptions, useBulkSelection, bulkInChunks } from "../../lib/hoo
 import { useConfirm } from "../../hooks/useConfirm.js";
 import { BulkDeleteBar, Checkbox, ConfirmModal, FormModal, GridCard, RowActions, ManagementHeader, ManagementTable, Button, Select } from "../../components/ui";
 import LessonProgressModal from "./studio/LessonProgressModal.jsx";
-import "./studio/studio.css";
+import "../../styles/pages/teacher/studio/studio.css";
 import { useRangePager } from "../../hooks/useRangePager.js";
 import { formatDateTimeVN } from "../../lib/formatVi.js";
 

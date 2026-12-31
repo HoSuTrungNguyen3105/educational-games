@@ -8,7 +8,7 @@ import { isLessonAnswerCorrect } from "../../../components/studio/lessonAnswer.j
 import { LessonPageView } from "../../../components/studio/LessonPlayer.jsx";
 import { ConfirmModal, Select, Button, Input } from "../../../components/ui";
 import { useConfirm } from "../../../hooks/useConfirm.js";
-import "./studio.css";
+import "../../../styles/pages/teacher/studio/studio.css";
 
 // AiLessonGenerator — màn hình "✨ Tạo bài học với AI" tại
 // /dashboard/ai-lesson-creator/generate (đặc tả AI_LESSON_CREATOR.md).

@@ -21,7 +21,7 @@ import { cacheAnimeTheme, loadSiteConfig } from '../../../lib/siteConfig.js';
 import { animeThemeFromTokens, animeThemeToTokens } from '../../../lib/animeTheme.js';
 import useInView from './lib/useInView.js';
 import highlight from './lib/highlight.js';
-import './styles.css';
+import '../../../styles/pages/teacher/anime-theme/styles.css';
 
 export const MangaSfx = () => (
   <div className="vfx-stage sfx-stage">

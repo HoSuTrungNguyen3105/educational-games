@@ -24,7 +24,7 @@
  */
 
 import { useState } from "react";
-import "./onboarding.css";
+import "../styles/pages/onboarding.css";
 import {
   completeOnboarding,
   skipOnboarding,
