@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Sprout, Droplets, Coins, RefreshCw, Trash2, Wheat, X } from "lucide-react";
+import { Sprout, Droplets, Coins, RefreshCw, Trash2, Wheat, X, Plus } from "lucide-react";
 import { gardenService, walletService } from "../../services/api.js";
 import { Loader, PrimaryButton, ConfirmModal } from "../../components/ui";
 import PlantIcon from "../../components/garden/PlantIcon.jsx";
@@ -16,6 +16,14 @@ function formatGrowth(ms) {
   const h = Math.floor(min / 60);
   const m = min % 60;
   return m ? `${h} giờ ${m} phút` : `${h} giờ`;
+}
+
+function Stat({ icon: Icon, className, children }) {
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${className}`}>
+      <Icon className="w-3.5 h-3.5" /> {children}
+    </span>
+  );
 }
 
 export default function GardenPage({ userAuth, onBack, embedded = false }) {
@@ -56,11 +64,11 @@ export default function GardenPage({ userAuth, onBack, embedded = false }) {
 
   if (!userAuth?.user) {
     return (
-      <div className="flex-1 flex items-center justify-center px-6 py-10">
+      <div className="flex-1 flex items-center justify-center p-4">
         <div className="text-center anim-pop">
-          <div className="mb-4 flex justify-center text-emerald-500"><Sprout className="w-14 h-14" /></div>
-          <h2 className="font-display text-xl text-ink mb-2">Chưa đăng nhập</h2>
-          <p className="text-sm text-[#8A7C63] mb-4">Bạn cần đăng nhập để xem khu vườn của mình</p>
+          <Sprout className="mx-auto mb-2 w-12 h-12 text-emerald-500" />
+          <h2 className="font-display text-xl text-ink mb-1">Chưa đăng nhập</h2>
+          <p className="text-sm text-[#8A7C63] mb-3">Bạn cần đăng nhập để xem khu vườn của mình</p>
           <PrimaryButton onClick={onBack}>← Về trang chủ</PrimaryButton>
         </div>
       </div>
@@ -71,6 +79,7 @@ export default function GardenPage({ userAuth, onBack, embedded = false }) {
   const slots = garden?.slots || [];
   const waterDrops = garden?.waterDrops ?? 0;
   const readyCount = slots.filter((s) => s.plant?.isReady).length;
+  const plantedCount = slots.filter((s) => s.plant).length;
 
   const runAction = async (fn, successMsg) => {
     if (busy) return;
@@ -134,6 +143,9 @@ export default function GardenPage({ userAuth, onBack, embedded = false }) {
     });
   };
 
+  const mainBtn =
+    "flex-1 inline-flex items-center justify-center gap-1 rounded-lg text-white text-xs font-bold py-1.5 transition disabled:opacity-50";
+
   const handleBuyItem = (item) =>
     runAction(() => gardenService.buyItem(item.id), `Đã mua ${item.name}! Vào Kho của em để dùng.`);
   const handleUseItem = (item, slotIndex) =>
@@ -141,37 +153,26 @@ export default function GardenPage({ userAuth, onBack, embedded = false }) {
 
   return (
     <StudentPageLayout embedded={embedded} widthClass="max-w-6xl">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        {!embedded ? (
-          <StudentPageHeader title="Khu vườn" subtitle="Trồng cây, tưới nước và thu hoạch xu thưởng!" onBack={onBack} className="mb-0 flex-1" />
-        ) : (
-          <p className="text-sm font-semibold text-[#8A7C63]">
-            {readyCount > 0 ? `🌾 ${readyCount} cây thu hoạch được!` : "Trồng cây · tưới nước · thu hoạch xu"}
-          </p>
-        )}
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 bg-sky-50 border border-sky-200 text-sky-700 text-sm font-bold px-3 py-1.5 rounded-full">
-            <Droplets className="w-4 h-4" /> {waterDrops} giọt nước
-          </span>
-          <span className="inline-flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-700 text-sm font-bold px-3 py-1.5 rounded-full">
-            <Coins className="w-4 h-4" /> {coins.toLocaleString()} xu
-          </span>
-          <button
-            onClick={load}
-            className="inline-flex items-center gap-1.5 bg-white border border-ink/10 text-sm font-semibold px-3 py-1.5 rounded-full hover:bg-paper2 transition"
-            title="Tải lại tiến độ cây"
-          >
-            <RefreshCw className="w-4 h-4" /> Làm mới
-          </button>
-        </div>
+      {!embedded && (
+        <StudentPageHeader title="Khu vườn" subtitle="Trồng cây, tưới nước và thu hoạch xu thưởng!" onBack={onBack} className="mb-2" />
+      )}
+
+      {/* Thanh thông tin gọn */}
+      <div className="mb-2 flex flex-wrap items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-100 to-lime-50 px-2.5 py-2">
+        <p className="mr-auto text-sm font-bold text-emerald-800">
+          {readyCount > 0 ? `🌾 ${readyCount} cây thu hoạch được!` : `🌱 Đang trồng ${plantedCount}/${slots.length} ô`}
+        </p>
+        <Stat icon={Droplets} className="bg-white text-sky-700">{waterDrops}</Stat>
+        <Stat icon={Coins} className="bg-white text-amber-700">{coins.toLocaleString()} xu</Stat>
+        <button onClick={load} className="rounded-full bg-white p-1.5 text-emerald-700 hover:bg-emerald-50 transition" title="Tải lại tiến độ cây" aria-label="Làm mới">
+          <RefreshCw className="w-3.5 h-3.5" />
+        </button>
       </div>
 
       {toast && (
         <div
-          className={`mb-4 px-4 py-3 rounded-2xl text-sm font-semibold text-center anim-pop ${
-            toast.type === "success"
-              ? "bg-teal/10 text-teal border border-teal/20"
-              : "bg-ticket/10 text-ticket border border-ticket/20"
+          className={`mb-2 px-3 py-2 rounded-xl text-sm font-semibold text-center anim-pop cursor-pointer ${
+            toast.type === "success" ? "bg-teal/10 text-teal" : "bg-ticket/10 text-ticket"
           }`}
           onClick={() => setToast(null)}
         >
@@ -180,16 +181,14 @@ export default function GardenPage({ userAuth, onBack, embedded = false }) {
       )}
 
       {error && (
-        <div className="mb-4 px-4 py-3 rounded-2xl text-sm font-semibold text-center bg-ticket/10 text-ticket border border-ticket/20">
-          {error}
-        </div>
+        <div className="mb-2 px-3 py-2 rounded-xl text-sm font-semibold text-center bg-ticket/10 text-ticket">{error}</div>
       )}
 
-      {/* Vòng quay hạt giống khi bấm vào ô trống */}
+      {/* Vòng quay: máy tính chia 2 cột, điện thoại xếp dọc */}
       {plantingSlot !== null && (
-        <div className="note-card p-4 sm:p-5 mb-5">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-display text-base text-ink">🎡 Vòng quay hạt giống — ô {plantingSlot + 1}</h3>
+        <div className="mb-2 rounded-2xl border border-emerald-200 bg-white p-3">
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="font-display text-base text-ink">🎡 Vòng quay hạt giống · ô {plantingSlot + 1}</h3>
             <button onClick={() => !spinning && setPlantingSlot(null)} disabled={spinning} className="text-slate-400 hover:text-ink disabled:opacity-40" aria-label="Đóng">
               <X className="w-5 h-5" />
             </button>
@@ -197,40 +196,43 @@ export default function GardenPage({ userAuth, onBack, embedded = false }) {
           {plantTypes.length === 0 ? (
             <p className="text-sm text-[#8A7C63]">Chưa có loại cây nào để quay. Thầy cô thêm loại cây ở trang quản trị nhé!</p>
           ) : (
-            <div className="flex flex-col items-center gap-4">
-              <SeedWheel types={plantTypes} rotation={wheelRotation} spinning={spinning} />
-              <p className="text-sm text-[#8A7C63] text-center max-w-md">
-                Quay trúng cây nào, đủ xu thì mua và trồng ngay cây đó vào ô {plantingSlot + 1}.
-                Không đủ xu thì cây trúng bị mất, không trừ xu nào. Tỉ lệ % do thầy cô cài đặt.
-              </p>
-              <button
-                onClick={handleSpin}
-                disabled={spinning || busy}
-                className="rounded-full bg-emerald-500 text-white font-extrabold px-8 py-3 text-base shadow hover:bg-emerald-600 transition disabled:opacity-50"
-              >
-                {spinning ? "Đang quay…" : "🎡 Quay ngay"}
-              </button>
-              {spinResult && !spinning && (
-                <div className={`flex items-center gap-3 rounded-2xl border px-4 py-3 ${spinResult.planted ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50"}`}>
-                  <PlantIcon icon={spinResult.plantType?.icon || spinResult.plantType?.id} palette={spinResult.plantType?.palette} size={44} />
-                  <div className="text-sm">
-                    <p className="font-bold text-ink">{spinResult.planted ? "Đã trồng" : "Mất cây trúng"}: {spinResult.plantType?.name}</p>
-                    <p className="text-[#8A7C63]">{spinResult.message}</p>
-                  </div>
-                </div>
-              )}
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 w-full">
-                {plantTypes.map((t) => (
-                  <div key={t.id} className="flex items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50/50 px-2.5 py-2">
-                    <PlantIcon icon={t.icon || t.id} palette={t.palette} size={30} className="shrink-0" />
-                    <span className="flex-1 min-w-0">
-                      <span className="block text-xs font-bold text-ink truncate">{t.name}</span>
-                      <span className="block text-[11px] text-[#8A7C63]">{t.spinChancePercent ?? 0}% · {t.seedPrice ?? 0} xu · lớn {formatGrowth(t.growthTime)}</span>
-                    </span>
-                  </div>
-                ))}
+            <div className="grid gap-3 md:grid-cols-2">
+              <div className="flex flex-col items-center gap-2">
+                <SeedWheel types={plantTypes} rotation={wheelRotation} spinning={spinning} />
+                <button
+                  onClick={handleSpin}
+                  disabled={spinning || busy}
+                  className="rounded-full bg-emerald-500 text-white font-extrabold px-8 py-2.5 shadow hover:bg-emerald-600 transition disabled:opacity-50"
+                >
+                  {spinning ? "Đang quay…" : "🎡 Quay ngay"}
+                </button>
               </div>
-              <p className="text-xs text-[#8A7C63]">Xu của bé: {coins.toLocaleString()} xu</p>
+              <div className="flex flex-col gap-2">
+                <p className="text-xs text-[#8A7C63]">
+                  Quay trúng cây nào, đủ xu thì mua và trồng ngay cây đó vào ô {plantingSlot + 1}.
+                  Không đủ xu thì cây trúng bị mất, không trừ xu nào. Tỉ lệ % do thầy cô cài đặt.
+                </p>
+                {spinResult && !spinning && (
+                  <div className={`flex items-center gap-2 rounded-xl p-2 ${spinResult.planted ? "bg-emerald-50" : "bg-rose-50"}`}>
+                    <PlantIcon icon={spinResult.plantType?.icon || spinResult.plantType?.id} palette={spinResult.plantType?.palette} size={36} />
+                    <div className="text-xs">
+                      <p className="font-bold text-ink">{spinResult.planted ? "Đã trồng" : "Mất cây trúng"}: {spinResult.plantType?.name}</p>
+                      <p className="text-[#8A7C63]">{spinResult.message}</p>
+                    </div>
+                  </div>
+                )}
+                <div className="grid grid-cols-2 gap-1.5 md:max-h-72 md:overflow-y-auto">
+                  {plantTypes.map((t) => (
+                    <div key={t.id} className="flex items-center gap-1.5 rounded-lg bg-emerald-50 p-1.5">
+                      <PlantIcon icon={t.icon || t.id} palette={t.palette} size={28} className="shrink-0" />
+                      <span className="min-w-0">
+                        <span className="block text-xs font-bold text-ink truncate">{t.name}</span>
+                        <span className="block text-[11px] leading-tight text-[#8A7C63]">{t.spinChancePercent ?? 0}% · {t.seedPrice ?? 0} xu · {formatGrowth(t.growthTime)}</span>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           )}
         </div>
@@ -240,63 +242,58 @@ export default function GardenPage({ userAuth, onBack, embedded = false }) {
       {garden === null ? (
         <Loader label="Đang tải khu vườn..." />
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
           {slots.map((slot) => {
             if (!slot.plant) {
               return (
-                <div
+                <button
                   key={slot.index}
-                  className="rounded-3xl border-2 border-dashed border-emerald-200 bg-emerald-50/30 p-3 flex flex-col items-center justify-center text-center min-h-[140px]"
+                  onClick={() => setPlantingSlot(slot.index)}
+                  disabled={busy || spinning}
+                  className={`flex min-h-[132px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed text-emerald-600 transition hover:bg-emerald-50 disabled:opacity-50 ${
+                    plantingSlot === slot.index ? "border-emerald-500 bg-emerald-50" : "border-emerald-200"
+                  }`}
                 >
-                  <Sprout className="w-8 h-8 text-emerald-300 mb-2" />
-                  <p className="text-sm font-semibold text-[#8A7C63] mb-3">Ô đất trống {slot.index + 1}</p>
-                  <button
-                    onClick={() => setPlantingSlot(slot.index)}
-                    disabled={busy}
-                    className="rounded-full bg-emerald-500 text-white text-xs font-bold px-4 py-2 hover:bg-emerald-600 transition disabled:opacity-50"
-                  >
-                    Trồng cây
-                  </button>
-                </div>
+                  <Plus className="w-7 h-7" />
+                  <span className="text-sm font-bold">Trồng cây</span>
+                  <span className="text-[11px] text-[#8A7C63]">Ô {slot.index + 1}</span>
+                </button>
               );
             }
             const type = typeById[slot.plant.plantType];
+            const ready = slot.plant.isReady;
             const progress = Math.max(0, Math.min(100, slot.plant.progress ?? 0));
             return (
-              <div key={slot.index} className="note-card p-3 flex flex-col min-h-[140px]">
-                <div className="flex items-start justify-between">
-                  <PlantIcon icon={type?.icon || type?.id} palette={type?.palette} size={52} />
-                  {slot.plant.isReady ? (
-                    <span className="text-[10px] font-extrabold uppercase bg-emerald-500 text-white px-2 py-0.5 rounded-full">Thu hoạch được!</span>
-                  ) : (
-                    <span className="text-[10px] font-extrabold uppercase bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">Đang lớn</span>
-                  )}
+              <div
+                key={slot.index}
+                className={`flex min-h-[132px] flex-col rounded-2xl border p-2 ${ready ? "border-emerald-400 bg-emerald-50" : "border-ink/10 bg-white"}`}
+              >
+                <div className="flex items-center gap-2">
+                  <PlantIcon icon={type?.icon || type?.id} palette={type?.palette} size={44} className="shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-ink truncate">{type?.name || slot.plant.plantType}</p>
+                    <p className={`text-[11px] font-bold ${ready ? "text-emerald-600" : "text-amber-600"}`}>
+                      {ready ? "Thu hoạch được!" : `Đang lớn · ${progress}%`}
+                    </p>
+                  </div>
                 </div>
-                <p className="font-bold text-ink mt-2 truncate">{type?.name || slot.plant.plantType}</p>
-                <div className="h-2.5 bg-ink/5 rounded-full overflow-hidden mt-2">
-                  <div
-                    className={`h-full rounded-full transition-all duration-700 ${slot.plant.isReady ? "bg-emerald-500" : "bg-gradient-to-r from-lime-400 to-emerald-400"}`}
-                    style={{ width: `${progress}%` }}
-                  />
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ink/5">
+                  <div className="h-full rounded-full bg-emerald-400 transition-all duration-700" style={{ width: `${progress}%` }} />
                 </div>
-                <p className="text-[11px] font-semibold text-[#8A7C63] mt-1">
-                  {progress}% · Đã tưới {slot.plant.waterCount ?? 0} lần{slot.plant.protectedUntil && new Date(slot.plant.protectedUntil) > new Date() ? " · 🛡️ Đang bảo vệ" : ""}
-                  {type ? ` · Thu hoạch +${type.harvestCoin ?? 0} xu` : ""}
+                <p className="mt-1 text-[11px] text-[#8A7C63]">
+                  💧 {slot.plant.waterCount ?? 0} lần{type ? ` · +${type.harvestCoin ?? 0} xu` : ""}
+                  {slot.plant.protectedUntil && new Date(slot.plant.protectedUntil) > new Date() ? " · 🛡️ Đang bảo vệ" : ""}
                 </p>
-                <div className="flex items-center gap-1.5 mt-auto pt-3">
-                  {slot.plant.isReady ? (
-                    <button
-                      onClick={() => handleHarvest(slot)}
-                      disabled={busy}
-                      className="flex-1 inline-flex items-center justify-center gap-1 rounded-full bg-emerald-500 text-white text-xs font-bold px-3 py-2 hover:bg-emerald-600 transition disabled:opacity-50"
-                    >
+                <div className="mt-auto flex gap-1 pt-1.5">
+                  {ready ? (
+                    <button onClick={() => handleHarvest(slot)} disabled={busy} className={`${mainBtn} bg-emerald-500 hover:bg-emerald-600`}>
                       <Wheat className="w-3.5 h-3.5" /> Thu hoạch
                     </button>
                   ) : (
                     <button
                       onClick={() => handleWater(slot)}
                       disabled={busy || waterDrops <= 0}
-                      className="flex-1 inline-flex items-center justify-center gap-1 rounded-full bg-sky-500 text-white text-xs font-bold px-3 py-2 hover:bg-sky-600 transition disabled:opacity-50"
+                      className={`${mainBtn} bg-sky-500 hover:bg-sky-600`}
                       title={waterDrops <= 0 ? "Hết giọt nước — chờ hồi lại nhé" : "Tưới nước cho cây"}
                     >
                       <Droplets className="w-3.5 h-3.5" /> Tưới nước
@@ -305,7 +302,7 @@ export default function GardenPage({ userAuth, onBack, embedded = false }) {
                   <button
                     onClick={() => handleRemove(slot)}
                     disabled={busy}
-                    className="inline-flex items-center justify-center rounded-full bg-white border border-rose-200 text-rose-500 px-2.5 py-2 hover:bg-rose-50 transition disabled:opacity-50"
+                    className="rounded-lg px-2 text-rose-400 hover:bg-rose-50 hover:text-rose-600 transition disabled:opacity-50"
                     title="Nhổ bỏ cây"
                     aria-label={`Nhổ bỏ cây ở ô ${slot.index + 1}`}
                   >
@@ -320,7 +317,7 @@ export default function GardenPage({ userAuth, onBack, embedded = false }) {
 
       <GardenInventoryPanel catalog={invCatalog} inventory={garden?.inventory || {}} coins={coins} slots={slots} typeById={typeById} busy={busy} onBuy={handleBuyItem} onUse={handleUseItem} />
 
-      <p className="mt-4 text-center text-xs text-[#8A7C63]">
+      <p className="mt-2 text-center text-[11px] text-[#8A7C63]">
         Cây lớn dần theo thời gian · giọt nước tự hồi sau mỗi 5 phút (tối đa 50 giọt).
       </p>
 
