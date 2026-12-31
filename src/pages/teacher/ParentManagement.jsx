@@ -61,6 +61,7 @@ export default function ParentManagement({ showToast }) {
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [relationship, setRelationship] = useState("guardian");
   const [preview, setPreview] = useState(null);
+  const [fontScales, setFontScales] = useState({});
   const [previewLoading, setPreviewLoading] = useState(false);
   const { askConfirm, confirmProps } = useConfirm();
 
@@ -68,7 +69,14 @@ export default function ParentManagement({ showToast }) {
     setLoading(true);
     setError("");
     try {
-      setData(await parentApi.adminParents({ q: debouncedQuery, status }));
+      const next = await parentApi.adminParents({ q: debouncedQuery, status });
+      setData(next);
+      const list = next?.items || next?.parents || (Array.isArray(next) ? next : []);
+      const entries = await Promise.all(list.map(async (parent) => {
+        try { const r = await hubService.adminParentPrefs(parent.id); return [parent.id, String(r?.prefs?.fontScale ?? 1.15)]; }
+        catch { return [parent.id, "1.15"]; }
+      }));
+      setFontScales(Object.fromEntries(entries));
     } catch (e) {
       setError(e.message || "Không tải được danh sách phụ huynh.");
     } finally {
@@ -291,8 +299,8 @@ export default function ParentManagement({ showToast }) {
                   <Button variant="ghost" onClick={() => openPreview(parent)}><Eye className="parent__pencil" /> Xem trước</Button>
                   <Button variant="ghost" onClick={() => openEdit(parent)}><Pencil className="parent__pencil" /> Sửa</Button>
                   <Button variant="ghost" onClick={() => openLink(parent)}><Link2 className="parent__link2" /> Liên kết con</Button>
-                  <Select variant="plain" eventChange aria-label={`Cỡ chữ của ${parent.name}`} defaultValue="1.15"
-                    onChange={async (e) => { try { await hubService.saveAdminParentPrefs(parent.id, { fontScale: Number(e.target.value) }); showToast?.(`Đã đặt cỡ chữ cho ${parent.name}`, "success"); } catch (err) { showToast?.(err.message || "Lưu cỡ chữ thất bại", "error"); } }}>
+                  <Select variant="plain" eventChange aria-label={`Cỡ chữ của ${parent.name}`} value={fontScales[parent.id] || "1.15"}
+                    onChange={async (e) => { try { await hubService.saveAdminParentPrefs(parent.id, { fontScale: Number(e.target.value) }); setFontScales((prev) => ({ ...prev, [parent.id]: e.target.value })); showToast?.(`Đã đặt cỡ chữ cho ${parent.name}`, "success"); } catch (err) { showToast?.(err.message || "Lưu cỡ chữ thất bại", "error"); } }}>
                     <option value="1">Chữ thường</option><option value="1.15">Chữ lớn</option>
                     <option value="1.3">Chữ rất lớn</option><option value="1.45">Chữ cực lớn</option>
                   </Select>

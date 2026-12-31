@@ -555,7 +555,6 @@ export async function fetchRangedList(path, range) {
 // ── Service Exports ──────────────────────────────────────────────────────────
 
 export const gameService = {
-  async seed() { return apiFetch("/api/seed", { method: "POST" }); },
   async list(filters = {}) {
     const params = new URLSearchParams();
     if (filters.query) params.set("query", filters.query);
@@ -683,10 +682,8 @@ export const userService = {
   async create(data) { return apiFetch("/api/users", { method: "POST", body: data }); },
   /** Seed 25 học sinh mẫu từ file seed trong code vào DB (chỉ admin).
    *  Trả { created, skipped, total, classesCreated, errors }. */
-  async seedStudents() { return apiFetch("/api/users/seed-students", { method: "POST" }); },
   /** Xóa 5 lớp mẫu + 25 học sinh mẫu của bản seed đầu (chỉ admin, không
    *  đụng user cũ). Trả { deletedStudents, deletedClasses, unassigned, kept }. */
-  async cleanupSampleStudents() { return apiFetch("/api/users/cleanup-sample-students", { method: "POST" }); },
   async remove(id) { return apiFetch(`/api/users/${encodeURIComponent(id)}`, { method: "DELETE" }); },
   async bulkRemove(ids) { return apiFetch("/api/users/bulk", { method: "DELETE", body: { ids } }); },
   async bulkUpdate(ids, patch) { return apiFetch("/api/users/bulk", { method: "PATCH", body: { ids, patch } }); },
@@ -754,7 +751,6 @@ export const templateService = {
 };
 
 export const seedService = {
-  async seed() { return apiFetch("/api/seed", { method: "POST" }); },
 };
 
 export async function downloadApiFile(path, fallbackName = "eduplay-backup.json", method = "POST") {
@@ -923,6 +919,7 @@ export const notificationService = {
   async removeDevice(token) { return apiFetch("/api/notifications/device-token", { method: "DELETE", body: { token } }); },
   async testPush() { return apiFetch("/api/notifications/test-push", { method: "POST" }); },
   async deleteAll() { return apiFetch("/api/notifications/all", { method: "DELETE" }); },
+  async deleteBulk(ids) { return apiFetch("/api/notifications/bulk", { method: "DELETE", body: { ids } }); },
   async resetDevices() { return apiFetch("/api/notifications/devices/reset", { method: "DELETE" }); },
 };
 

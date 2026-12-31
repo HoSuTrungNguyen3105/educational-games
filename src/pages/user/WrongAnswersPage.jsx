@@ -16,6 +16,7 @@ export default function WrongAnswersPage({ userAuth, onBack, embedded = false })
   const [subject, setSubject] = useState("");
   const [flipped, setFlipped] = useState(() => new Set());
   const [busyId, setBusyId] = useState(null);
+  const [confirmBulk, setConfirmBulk] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -56,6 +57,20 @@ export default function WrongAnswersPage({ userAuth, onBack, embedded = false })
     }
   };
 
+  const bulkRemoveVisible = async () => {
+    if (!visible.length || busyId) return;
+    if (!confirmBulk) { setConfirmBulk(true); return; }
+    setBusyId("bulk");
+    try {
+      await wrongAnswersService.bulkRemove(visible.map((i) => i.id));
+      const ids = new Set(visible.map((i) => i.id));
+      setItems((list) => list.filter((i) => !ids.has(i.id)));
+      setConfirmBulk(false);
+    } catch (e) {
+      setError(e?.message || "Chưa xoá được, bé thử lại nhé");
+    } finally { setBusyId(null); }
+  };
+
   if (!userAuth?.user) {
     return (
       <div className="flex-1 flex items-center justify-center px-6 py-10">
@@ -87,6 +102,10 @@ export default function WrongAnswersPage({ userAuth, onBack, embedded = false })
               {s || "Tất cả môn"}
             </button>
           ))}
+          <button onClick={bulkRemoveVisible} disabled={busyId === "bulk"}
+            className="inline-flex items-center gap-1 rounded-full border border-rose-200 px-3 py-1.5 text-xs font-extrabold text-rose-600 hover:bg-rose-50 disabled:opacity-50">
+            <Trash2 className="w-3.5 h-3.5" /> {confirmBulk ? `Bấm nữa để xoá ${visible.length} câu đang hiện` : "Xoá các câu đang hiện"}
+          </button>
           <button onClick={load} className="ml-auto inline-flex items-center gap-1 text-xs font-bold text-ink/50 hover:text-ink">
             <RefreshCw className="w-3.5 h-3.5" /> Làm mới
           </button>
