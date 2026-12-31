@@ -135,7 +135,7 @@ export default function TeacherDashboard({ user, onOpenLibrary, onCreate, onEdit
             <AdminOverview />
 
             {/* Phân tích lớp học */}
-            <TeacherAnalytics stats={stats} days={days} onDays={setDays} onResults={onResults} onLive={handleLive} />
+            <TeacherAnalytics stats={stats} days={days} onDays={setDays} onResults={onResults} onLive={handleLive} user={user} showToast={showToast} onCleaned={load} />
 
             {/* Bảng xếp hạng học sinh */}
             <TopPlayers data={t.topPlayers} />
@@ -447,7 +447,7 @@ function AdminOverview() {
   );
 }
 
-function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
+function TeacherAnalytics({ stats, days, onDays, onResults, onLive, user, showToast, onCleaned }) {
   const s = stats?.series;
   if (!s) return null;
 
@@ -542,7 +542,7 @@ function TeacherAnalytics({ stats, days, onDays, onResults, onLive }) {
         <ChartCard
           title="Trò chơi nhiều ván đã chấm nhất"
           icon={<Gamepad2 className="teacher-dashboard__chart-card--2" />}
-          footer={<TopGameActions games={stats.topGames} onResults={onResults} onLive={onLive} isAdmin={user?.role === "admin"} showToast={showToast} onCleaned={load} />}
+          footer={<TopGameActions games={stats.topGames} onResults={onResults} onLive={onLive} isAdmin={user?.role === "admin"} showToast={showToast} onCleaned={onCleaned} />}
           caption="Toàn thời gian · chỉ ván đã được máy chủ chấm, khớp thẻ game ở Kho trò chơi. Game ghi (đã gỡ) là phiếu cũ của trò chơi không còn trong kho — chỉ để đọc lịch sử."
         >
           <BarsChart
