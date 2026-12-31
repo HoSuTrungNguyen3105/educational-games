@@ -5,6 +5,7 @@ import { navigate } from "../../lib/router.js";
 import { Loader, ErrorState, PrimaryButton } from "../../components/ui";
 import StudentPageHeader, { StudentPageLayout } from "../../components/student/StudentPageHeader.jsx";
 import BottomNav from "../../components/BottomNav.jsx";
+import TreasureMap from "./TreasureMap.jsx";
 
 /**
  * Lộ trình học của bé (mục 1–3): bản đồ kỹ năng theo môn/chủ đề + kiểm
@@ -324,105 +325,18 @@ export default function LearningPathPage({ userAuth, onBack, showToast }) {
               </div>
             </section>
           )}
-
-          {/* Bản đồ kho báu: mỗi môn là một hải trình, mỗi kỹ năng là một
-              chặng trên đường nét đứt. Đã vững = đảo xanh có dấu tick,
-              chặng hiện tại = nút vàng nhấp nháy bấm vào luyện ngay,
-              chặng sau = khoá (học xong chặng trước mới mở). */}
-          <section className="relative overflow-hidden rounded-[2rem] border-4 border-[#b45309]/40 shadow-md"
-            style={{ background: "radial-gradient(ellipse at 20% 10%, #fef3c7 0%, #fde9c0 45%, #f5d79a 100%)" }}>
-            <div aria-hidden="true" className="absolute inset-y-0 left-0 w-4 sm:w-6 bg-gradient-to-r from-[#d9a45b] via-[#f3d29b] to-transparent" />
-            <div aria-hidden="true" className="absolute inset-y-0 right-0 w-4 sm:w-6 bg-gradient-to-l from-[#d9a45b] via-[#f3d29b] to-transparent" />
-            <DecoShip className="absolute right-4 top-16 w-16 sm:w-20 opacity-90 pointer-events-none" />
-            <DecoPalm className="absolute left-3 bottom-24 w-12 sm:w-16 opacity-90 pointer-events-none hidden sm:block" />
-            <DecoCompass className="absolute right-5 bottom-6 w-16 sm:w-20 pointer-events-none hidden sm:block" />
-            <div className="relative px-4 py-5 sm:px-10 sm:py-7">
-              <h2 className="font-display text-xl sm:text-2xl text-[#7c4a12] flex items-center gap-2">
-                <GraduationCap className="w-6 h-6 text-[#b45309]" /> Bản đồ kho báu tri thức
-              </h2>
-              <p className="text-sm text-[#8a6a35] mt-1">
-                {activeSubject ? <>Hải trình môn <b>{activeSubject}</b> — đã chinh phục {masteredCount}/{skills.length} chặng
-                {skills.length > 0 && <> ({Math.round((masteredCount / skills.length) * 100)}%)</>}. Bấm vào chặng đang sáng để luyện ngay nhé!</> : "Chọn môn để bắt đầu hải trình."}
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {(map.subjects || []).map((sub) => (
-                  <button key={sub} onClick={() => setSubject(sub)}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-extrabold transition ${activeSubject === sub ? "bg-[#b45309] text-white shadow" : "bg-white/70 text-[#7c4a12] border border-[#b45309]/30 hover:bg-white"}`}>
-                    {sub}
-                    {map.placements?.[sub] ? ` · ${LEVEL_LABEL[map.placements[sub].level] || ""}` : ""}
-                  </button>
-                ))}
-                {activeSubject && (
-                  <button onClick={() => startQuiz("placement", { subject: activeSubject })}
-                    className="rounded-full bg-teal-600 text-white px-3.5 py-1.5 text-xs font-extrabold shadow">
-                    {map.placements?.[activeSubject] ? "Kiểm tra xếp lớp lại" : "Kiểm tra xếp lớp môn này"}
-                  </button>
-                )}
-              </div>
-
-              {skills.length === 0 ? (
-                <p className="py-10 text-center text-sm text-[#8a6a35]">Chưa có chặng nào — ngân hàng câu hỏi môn này đang trống.</p>
-              ) : (
-                <ol className="relative mt-6 space-y-5 sm:space-y-7">
-                  <svg aria-hidden="true" className="absolute inset-y-2 left-1/2 -translate-x-1/2 h-[calc(100%-1rem)] w-24 sm:w-40" preserveAspectRatio="none" viewBox="0 0 100 100">
-                    <path d="M50 0 C 95 12, 5 25, 50 38 S 95 62, 50 75 S 20 92, 50 100" fill="none" stroke="#b91c1c" strokeWidth="1.6" strokeDasharray="4 3.4" strokeLinecap="round" opacity=".75" vectorEffect="non-scaling-stroke" />
-                  </svg>
-                  {skills.map((sk, i) => {
-                    const st = STATUS[sk.status] || STATUS["not-started"];
-                    const done = sk.status === "mastered";
-                    const current = i === currentIdx;
-                    const locked = !done && !current && sk.status === "not-started";
-                    const left = i % 2 === 0;
-                    return (
-                      <li key={`${sk.subject}-${sk.skill}`} className={`relative flex ${left ? "justify-start sm:pl-[8%]" : "justify-end sm:pr-[8%]"}`}>
-                        <div className={`flex items-center gap-3 max-w-[86%] sm:max-w-[62%] ${left ? "" : "flex-row-reverse text-right"}`}>
-                          <button type="button"
-                            aria-label={locked ? `Chặng ${i + 1}: ${sk.skill} — đang khoá` : `Chặng ${i + 1}: ${sk.skill} — ${st.label}, bấm để luyện`}
-                            onClick={() => locked
-                              ? showToast?.(`Chặng ${i + 1} đang khoá — bé chinh phục chặng trước đã nhé!`, "error")
-                              : startQuiz("practice", { skill: sk.skill, mode: sk.bottleneck ? "remediation" : "practice" })}
-                            className={`relative z-10 shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-full border-4 flex flex-col items-center justify-center shadow-md transition hover:scale-105 ${
-                              done ? "bg-emerald-400 border-emerald-600 text-white"
-                              : current ? "bg-amber-300 border-amber-500 text-amber-900 animate-pulse"
-                              : locked ? "bg-[#e8dcc0] border-[#c9b489] text-[#a08c5f]"
-                              : "bg-sky-300 border-sky-500 text-sky-900"}`}>
-                            {done ? <Check className="w-7 h-7" strokeWidth={3.4} />
-                              : locked ? <Lock className="w-6 h-6" />
-                              : sk.bottleneck ? <AlertTriangle className="w-6 h-6" />
-                              : <Play className="w-6 h-6" fill="currentColor" />}
-                            <span className="text-[10px] font-extrabold leading-none mt-0.5">CHẶNG {i + 1}</span>
-                          </button>
-                          <div className="min-w-0 rounded-2xl bg-white/80 backdrop-blur px-3.5 py-2.5 shadow-sm border border-[#b45309]/20">
-                            <h3 className="font-display text-[#5b3a10] leading-snug text-sm sm:text-base">{sk.skill}</h3>
-                            <p className="text-[11px] sm:text-xs text-[#8a6a35] mt-0.5">
-                              {st.label}{sk.grades.length ? ` · Lớp ${sk.grades.join(", ")}` : ""} · {sk.questionCount} câu
-                              {sk.dueCount ? ` · 📕 ${sk.dueCount} câu đến hạn` : ""}
-                            </p>
-                            <div className="mt-1.5 h-2 rounded-full bg-[#b45309]/15 overflow-hidden">
-                              <div className={`h-full rounded-full ${st.bar}`} style={{ width: `${sk.mastery ?? 0}%` }} />
-                            </div>
-                            <p className="text-[11px] text-[#8a6a35] mt-1">
-                              {locked ? "Hoàn thành chặng trước để mở khoá 🔒"
-                                : sk.mastery == null ? "Chưa có dữ liệu — bấm vào chặng để luyện thử"
-                                : `Thành thạo ${sk.mastery}% · đúng ${sk.accuracy}% / ${sk.attempts} lượt`}
-                            </p>
-                          </div>
-                        </div>
-                      </li>
-                    );
-                  })}
-                  <li className="relative flex justify-center pt-1">
-                    <div className="flex flex-col items-center">
-                      <DecoChest className="w-16 sm:w-20 drop-shadow" />
-                      <span className="text-xs font-extrabold text-[#7c4a12] mt-1">
-                        {currentIdx === -1 ? "🎉 Bé đã tới kho báu — chinh phục hết hải trình!" : "Kho báu ở cuối hải trình đang chờ bé!"}
-                      </span>
-                    </div>
-                  </li>
-                </ol>
-              )}
-            </div>
-          </section>
+          <TreasureMap
+            map={map}
+            skills={skills}
+            activeSubject={activeSubject}
+            masteredCount={masteredCount}
+            currentIdx={currentIdx}
+            statusMap={STATUS}
+            levelLabel={LEVEL_LABEL}
+            onPickSubject={setSubject}
+            onStart={startQuiz}
+            showToast={showToast}
+          />
         </div>
       )}
       <BottomNav userAuth={userAuth} activeKey="learning-path" />
