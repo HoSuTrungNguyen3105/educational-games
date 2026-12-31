@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AlertTriangle, BookOpen, Check, Compass, Flame, GraduationCap, Lock, Map as MapIcon, Play, RefreshCw, Target, X } from "lucide-react";
+import { AlertTriangle, BookOpen, Check, Compass, Flame, Map as MapIcon, RefreshCw, Target, X } from "lucide-react";
 import { learningPathService } from "../../services/api.js";
 import { navigate } from "../../lib/router.js";
 import { Loader, ErrorState, PrimaryButton } from "../../components/ui";
@@ -21,53 +21,6 @@ const STATUS = {
   bottleneck: { label: "Điểm nghẽn", cls: "bg-rose-100 text-rose-700", bar: "bg-rose-500" },
 };
 
-
-/* Trang trí bản đồ kho báu — SVG vector tự vẽ (cảm hứng từ ảnh mẫu
- * Nguyên gửi, không copy): thuyền buồm, rương kho báu, cây dừa, la bàn. */
-function DecoShip({ className }) {
-  return (
-    <svg viewBox="0 0 64 56" className={className} aria-hidden="true">
-      <path d="M32 4v30" stroke="#8a5a2b" strokeWidth="3" strokeLinecap="round" />
-      <path d="M34 6c8 4 12 10 13 18H34Z" fill="#fff7e6" stroke="#d9b878" />
-      <path d="M30 10c-7 4-10 9-11 14h11Z" fill="#ffe9c4" stroke="#d9b878" />
-      <path d="M32 4l10 3-10 3Z" fill="#e11d48" />
-      <path d="M10 38h44l-6 12H18Z" fill="#a16207" />
-      <path d="M10 38h44l-2 5H13Z" fill="#ca8a04" />
-      <path d="M6 53c5-3 10-3 15 0s10 3 15 0 10-3 15 0" fill="none" stroke="#38bdf8" strokeWidth="3" strokeLinecap="round" />
-    </svg>
-  );
-}
-function DecoChest({ className }) {
-  return (
-    <svg viewBox="0 0 64 52" className={className} aria-hidden="true">
-      <path d="M8 22c0-9 10-16 24-16s24 7 24 16Z" fill="#b45309" />
-      <rect x="8" y="22" width="48" height="24" rx="3" fill="#92400e" />
-      <rect x="8" y="22" width="48" height="6" fill="#f59e0b" />
-      <rect x="28" y="6" width="8" height="40" fill="#fbbf24" />
-      <circle cx="32" cy="30" r="6" fill="#fde68a" stroke="#b45309" strokeWidth="2" />
-      <circle cx="32" cy="30" r="2.4" fill="#92400e" />
-    </svg>
-  );
-}
-function DecoPalm({ className }) {
-  return (
-    <svg viewBox="0 0 56 64" className={className} aria-hidden="true">
-      <path d="M26 62c1-16 2-30 6-42" fill="none" stroke="#a16207" strokeWidth="5" strokeLinecap="round" />
-      <path d="M32 20C24 8 12 6 4 12c8 1 16 5 24 12M32 20c-2-12-10-18-20-18 7 5 13 11 17 20M32 20c4-12 14-17 22-14-8 3-15 8-20 16M32 20c9-7 18-6 22 0-8 0-15 2-21 6" fill="none" stroke="#16a34a" strokeWidth="4" strokeLinecap="round" />
-      <circle cx="29" cy="24" r="3.4" fill="#854d0e" /><circle cx="36" cy="25" r="3.4" fill="#a16207" />
-      <ellipse cx="28" cy="62" rx="18" ry="3" fill="#e7c98a" />
-    </svg>
-  );
-}
-function DecoCompass({ className }) {
-  return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-      <circle cx="32" cy="32" r="28" fill="none" stroke="#b45309" strokeWidth="2" strokeDasharray="3 4" opacity=".65" />
-      <path d="M32 6l5 21 21 5-21 5-5 21-5-21-21-5 21-5Z" fill="#d97706" opacity=".8" />
-      <circle cx="32" cy="32" r="4" fill="#92400e" />
-    </svg>
-  );
-}
 
 function Quiz({ title, questions, onSubmit, onClose }) {
   const [answers, setAnswers] = useState({});
@@ -147,6 +100,7 @@ export default function LearningPathPage({ userAuth, onBack, showToast }) {
   const [quiz, setQuiz] = useState(null); // { kind, title, questions, subject?, skill?, mode? }
   const [revealed, setRevealed] = useState(() => new Set());
   const [busyId, setBusyId] = useState(null);
+  const [tab, setTab] = useState("map"); // map | review — ôn câu sai tách tab riêng, không chung bản đồ
 
   const load = useCallback(async () => {
     try {
@@ -212,7 +166,7 @@ export default function LearningPathPage({ userAuth, onBack, showToast }) {
   const bottlenecks = (map?.skills || []).filter((s) => s.bottleneck);
 
   return (
-    <StudentPageLayout widthClass="max-w-6xl">
+    <StudentPageLayout widthClass="max-w-none">
       <StudentPageHeader title="Lộ trình học của bé"
         subtitle="Bản đồ kỹ năng, kiểm tra xếp lớp, ôn câu sai đến hạn và gỡ điểm nghẽn" onBack={onBack} />
 
@@ -241,10 +195,22 @@ export default function LearningPathPage({ userAuth, onBack, showToast }) {
             </button>
           </div>
 
+          <div role="tablist" aria-label="Lộ trình học" className="flex gap-2 rounded-full bg-white/80 border border-ink/10 p-1.5 shadow-sm w-fit max-w-full">
+            <button role="tab" aria-selected={tab === "map"} onClick={() => setTab("map")}
+              className={`rounded-full px-4 sm:px-6 py-2.5 text-sm font-extrabold transition ${tab === "map" ? "bg-teal-600 text-white shadow" : "text-ink/60 hover:text-ink"}`}>
+              🗺️ Bản đồ thế giới
+            </button>
+            <button role="tab" aria-selected={tab === "review"} onClick={() => setTab("review")}
+              className={`rounded-full px-4 sm:px-6 py-2.5 text-sm font-extrabold transition ${tab === "review" ? "bg-rose-500 text-white shadow" : "text-ink/60 hover:text-ink"}`}>
+              📕 Ôn câu sai{map.dueReviewTotal ? ` (${map.dueReviewTotal})` : ""}
+            </button>
+          </div>
+
           {quiz && <Quiz key={quiz.title} title={quiz.title} questions={quiz.questions}
             onSubmit={submitQuiz} onClose={() => setQuiz(null)} />}
 
-          {/* Ôn câu sai đến hạn */}
+          {/* Ôn câu sai đến hạn — tab riêng */}
+          {tab === "review" && (
           <section className="rounded-3xl border border-rose-200 bg-rose-50/60 p-4 sm:p-6">
             <h2 className="font-display text-lg text-ink flex items-center gap-2">
               <Flame className="w-5 h-5 text-rose-500" /> Ôn câu sai đến hạn
@@ -288,8 +254,10 @@ export default function LearningPathPage({ userAuth, onBack, showToast }) {
             )}
           </section>
 
-          {/* Điểm nghẽn + kế hoạch gỡ */}
-          {bottlenecks.length > 0 && (
+          )}
+
+          {/* Điểm nghẽn + kế hoạch gỡ — ở tab Bản đồ */}
+          {tab === "map" && bottlenecks.length > 0 && (
             <section className="rounded-3xl border border-amber-200 bg-amber-50/70 p-4 sm:p-6">
               <h2 className="font-display text-lg text-ink flex items-center gap-2">
                 <AlertTriangle className="w-5 h-5 text-amber-500" /> Điểm nghẽn — mình gỡ từng bước nhé
@@ -325,6 +293,7 @@ export default function LearningPathPage({ userAuth, onBack, showToast }) {
               </div>
             </section>
           )}
+          {tab === "map" && (
           <TreasureMap
             map={map}
             skills={skills}
@@ -337,6 +306,7 @@ export default function LearningPathPage({ userAuth, onBack, showToast }) {
             onStart={startQuiz}
             showToast={showToast}
           />
+          )}
         </div>
       )}
       <BottomNav userAuth={userAuth} activeKey="learning-path" />
