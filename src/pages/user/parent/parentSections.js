@@ -21,6 +21,7 @@ export const SECTIONS = [
   { id: "comments", label: "Nhận xét giáo viên", icon: NotebookPen, childScoped: true },
   { id: "messages", label: "Nhắn giáo viên", icon: MessageCircle, childScoped: true },
   { id: "goals", label: "Mục tiêu & thưởng", icon: Target, childScoped: true },
+  { id: "class-ops", label: "Lớp học & gia đình", icon: Target, childScoped: true },
   { id: "login-history", label: "Lịch sử đăng nhập", icon: History, childScoped: true },
   { id: "notifications", label: "Thông báo", icon: Bell },
   { id: "play", label: "Chơi cùng con", icon: Gamepad2 },

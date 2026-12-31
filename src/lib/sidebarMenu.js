@@ -12,12 +12,13 @@ import { IconAdd, IconBell, IconFile, IconSettings, IconUsers } from '../compone
  *  - id    → "admin-<id>"
  *  - route → mặc định "/dashboard/<id>", "" = "/dashboard", bắt đầu bằng "/" = đường dẫn tuyệt đối
  */
-const m = (id, label, icon, permission = null, route = id, keywords = '') => ({
+const m = (id, label, icon, permission = null, route = id, keywords = '', freshness = null) => ({
   id: `admin-${id}`,
   label,
   icon,
   permission,
   keywords,
+  freshness,
   route: route.startsWith('/') ? route : `/dashboard${route && `/${route}`}`,
 })
 
@@ -65,6 +66,7 @@ export const SECTIONS = [
       // chuyển hướng về đúng tab (TeacherApp).
       m('communication', 'Trung tâm liên lạc', MessageCircle, 'chat'),
       m('contact-book', 'Sổ liên lạc', NotebookPen),
+      m('class-ops', 'Lớp trường + học thêm', NotebookPen, null, 'class-ops', 'giao an bao giang quy hoc phi ban tru y te ban giao bai bu hen gap dang anh muc tieu gia dinh', 'new'),
       m('reminders', 'Lịch nhắc nhở', IconBell),
     ],
   },

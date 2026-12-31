@@ -29,6 +29,7 @@ import NotificationsSection from "./parent/NotificationsSection.jsx";
 import PlayTogetherSection from "./parent/PlayTogetherSection.jsx";
 import SettingsSection from "./parent/SettingsSection.jsx";
 import ParentTodaySection from "./parent/ParentTodaySection.jsx";
+import ClassOpsPage from "../teacher/ClassOpsPage.jsx";
 import { hubService } from "../../services/api.js";
 
 // Trang phụ huynh style admin (Nguyên giao 2026-12-11): khung quản trị
@@ -137,6 +138,7 @@ export default function ParentDashboard({ user, section, onLogout, showToast }) 
                 {active === "comments" && <CommentsSection child={child} />}
                 {active === "messages" && <MessagesSection child={child} showToast={showToast} />}
                 {active === "goals" && <GoalsSection child={child} showToast={showToast} />}
+                {active === "class-ops" && <ClassOpsPage parentChild={child} showToast={showToast} />}
                 {active === "login-history" && <LoginHistorySection child={child} showToast={showToast} />}
               </>
             )

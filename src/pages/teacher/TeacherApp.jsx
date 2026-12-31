@@ -55,6 +55,7 @@ const InventoryCatalogAdmin = lazy(ADMIN_PAGE_IMPORTERS['admin-inventory-catalog
 const ImageLibrary = lazy(ADMIN_PAGE_IMPORTERS['admin-images']);
 const ReminderManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-reminders']);
 const ContactBookPage = lazy(ADMIN_PAGE_IMPORTERS['admin-contact-book']);
+const ClassOpsPage = lazy(ADMIN_PAGE_IMPORTERS['admin-class-ops']);
 const StudentAlertsPage = lazy(ADMIN_PAGE_IMPORTERS['admin-student-alerts']);
 const AttendanceManagement = lazy(ADMIN_PAGE_IMPORTERS['admin-attendance']);
 const AiStudentAnalysisPage = lazy(ADMIN_PAGE_IMPORTERS['admin-ai-analysis']);
@@ -239,6 +240,7 @@ export default function TeacherApp({ user, route, onLogout, showToast, toast: to
         {page === "admin-student-alerts" && <StudentAlertsPage showToast={showToast} />}
         {page === "admin-attendance" && <AttendanceManagement showToast={showToast} />}
         {page === "admin-contact-book" && <ContactBookPage showToast={showToast} />}
+        {page === "admin-class-ops" && <ClassOpsPage showToast={showToast} />}
         {page === "admin-ai-analysis" && <AiStudentAnalysisPage />}
         {page === "admin-ai-history" && <AiChatHistoryPage showToast={showToast} />}
         {page === "admin-ai-manage" && <AiManagementPage showToast={showToast} />}
