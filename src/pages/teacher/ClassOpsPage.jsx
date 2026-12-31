@@ -33,6 +33,7 @@ export default function ClassOpsPage({ showToast, parentChild=null }) {
   const [form,setForm]=useState(EMPTY_FORM);
   const [makeup,setMakeup]=useState(null);
   const [statusFilter,setStatusFilter]=useState("all"); const [search,setSearch]=useState("");
+  const [assistantOpen,setAssistantOpen]=useState(false); const [editingName,setEditingName]=useState(false); const [nameDraft,setNameDraft]=useState("");
   const [overview,setOverview]=useState(null); const [morning,setMorning]=useState(null); const [roster,setRoster]=useState({classes:[],students:[]});
   const load=useCallback(async()=>{
     setLoading(true); setError("");
@@ -134,7 +135,29 @@ export default function ClassOpsPage({ showToast, parentChild=null }) {
           <Button variant="ghost" onClick={()=>setKind("health-log")}>🍚 Bán trú chưa xong: {morning.tasks.healthAlerts}</Button>
           <Button variant="ghost" onClick={()=>setKind("makeup")}>📝 Bài bù đang mở: {morning.tasks.openMakeup}</Button>
           <Button variant="ghost" onClick={()=>setKind("meeting")}>🤝 Hẹn gặp: {morning.tasks.openMeetings}</Button></div>
-        <div className="morning-hub" aria-hidden="true"><span>🌅</span><strong>{isParent?"Lớp học":"Trợ lí sáng"}</strong><small>{morning.today}</small></div>
+        <div className="morning-assistant">
+          <div role="button" tabIndex={0} className="morning-hub" aria-expanded={assistantOpen}
+            aria-label={`Trợ lí ${morning.assistantName||"Sao Nhỏ"} — bấm xem tổng quan việc cần làm`}
+            onClick={()=>setAssistantOpen(o=>!o)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setAssistantOpen(o=>!o);}}}>
+            <span className="morning-hub__name">{morning.assistantName||"Sao Nhỏ"}</span>
+            <span className="morning-hub__face" aria-hidden="true"><i/><i/></span>
+            <strong>EDUPLAY ASSISTANT</strong>
+          </div>
+          <div className="morning-assistant__pills"><span>● ĐANG CHẠY</span><span>● DỮ LIỆU THẬT</span><span>● {morning.today}</span></div>
+          <Button variant="ghost" onClick={()=>{setNameDraft(morning.assistantName||"Sao Nhỏ");setEditingName(true);}}>✏️ Đổi tên trợ lí</Button>
+          {editingName&&<div className="morning-assistant__rename">
+            <Input value={nameDraft} onChange={setNameDraft} placeholder="Tên trợ lí" aria-label="Tên trợ lí" maxLength={40}/>
+            <Button variant="primary" disabled={saving} onClick={async()=>{ if(!nameDraft.trim()){showToast?.("Nhập tên trợ lí","error");return;}
+              setSaving(true); try{ const r=await apiFetch("/api/class-ops/assistant-name",{method:"PUT",body:{name:nameDraft.trim()}});
+                setMorning(m=>({...m,assistantName:r.assistantName})); setEditingName(false); showToast?.("Đã đổi tên trợ lí","success");
+              }catch(e){showToast?.(e.message,"error");} finally{setSaving(false);} }}>Lưu tên</Button>
+            <Button variant="ghost" onClick={()=>setEditingName(false)}>Huỷ</Button></div>}
+          {assistantOpen&&<div className="morning-assistant__detail" role="status">
+            <strong>{morning.assistantName||"Sao Nhỏ"} báo cáo:</strong>
+            <p>Hôm nay có {morning.todayItems.length} việc, {morning.tasks.unpaidCount} khoản chưa thu ({money(morning.tasks.unpaidAmount)}), {morning.tasks.overdueCount} khoản quá hạn, {morning.tasks.openMeetings} hẹn gặp đang mở, {morning.tasks.healthAlerts} ghi bán trú chưa xong, {morning.tasks.openMakeup} bài bù đang mở.</p>
+            <p>{morning.upcoming.length?`Buổi học thêm gần nhất: ${morning.upcoming[0].date} ${morning.upcoming[0].time} · ${morning.upcoming[0].title}`:"Chưa có buổi học thêm sắp tới."}</p>
+          </div>}
+        </div>
         <div className="morning-col"><h3>Lịch học thêm sắp tới</h3>
           {morning.upcoming.length?morning.upcoming.map(i=><p key={i.id}>🕒 {i.date} {i.time} · {i.title}</p>):<p>Chưa có buổi học thêm sắp tới.</p>}
           <Button variant="ghost" onClick={()=>setKind("tutoring-session")}>Mở lịch học thêm</Button></div>

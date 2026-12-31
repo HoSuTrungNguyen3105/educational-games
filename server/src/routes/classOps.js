@@ -128,14 +128,27 @@ r.post("/:id/remind-fee", async (req,res)=>{
   }catch(e){ return sendError(res,e.message,500); }
 });
 // Trợ lí sáng + cuối tháng: tổng hợp thật từ class_ops trong một request.
+// Tên trợ lí AI lưu theo tài khoản; mặc định "Sao Nhỏ" hợp EduPlay.
+export const DEFAULT_ASSISTANT_NAME="Sao Nhỏ";
+r.put("/assistant-name", async (req,res)=>{
+  try{
+    const name=clean(req.body?.name,40);
+    if(!name) return sendError(res,"Nhập tên trợ lí",400);
+    const now=new Date().toISOString();
+    await col().updateOne({kind:"assistant-profile",ownerId:req.user.sub},
+      {$set:{title:name,updatedAt:now},$setOnInsert:{id:`ops-${crypto.randomUUID()}`,kind:"assistant-profile",ownerId:req.user.sub,createdBy:req.user.sub,classId:null,studentId:null,status:"done",data:{},createdAt:now}},{upsert:true});
+    return sendSuccess(res,{assistantName:name},"Đã đổi tên trợ lí");
+  }catch(e){ return sendError(res,e.message,500); }
+});
 r.get("/morning", async (req,res)=>{
   try{
-    const items=await col().find(await scopeQuery(req.user,{})).sort({createdAt:-1}).limit(2000).toArray();
+    const profile=await col().findOne({kind:"assistant-profile",ownerId:req.user.sub});
+    const items=(await col().find(await scopeQuery(req.user,{})).sort({createdAt:-1}).limit(2000).toArray()).filter(i=>i.kind!=="assistant-profile");
     const today=todayVn(); const month=today.slice(0,7);
     const fees=items.filter(i=>i.kind==="fee"); const unpaid=fees.filter(i=>i.status!=="paid");
     const sessions=items.filter(i=>i.kind==="tutoring-session").sort((a,b)=>`${a.data?.date||""}${a.data?.time||""}`.localeCompare(`${b.data?.date||""}${b.data?.time||""}`));
     const monthFees=fees.filter(i=>String(i.data?.date||i.createdAt||"").startsWith(month));
-    return sendSuccess(res,{today,month,
+    return sendSuccess(res,{today,month,assistantName:profile?.title||DEFAULT_ASSISTANT_NAME,
       todayItems:items.filter(i=>String(i.data?.date||"")===today&&i.status!=="done").map(i=>({id:i.id,kind:i.kind,title:i.title,date:i.data?.date,time:i.data?.time||""})),
       upcoming:sessions.filter(i=>String(i.data?.date||"")>=today).slice(0,10).map(i=>({id:i.id,title:i.title,date:i.data?.date,time:i.data?.time||"",status:i.status,studentId:i.studentId,classId:i.classId})),
       tasks:{unpaidCount:unpaid.length,unpaidAmount:unpaid.reduce((x,i)=>x+Number(i.data?.amount||0),0),
