@@ -89,3 +89,12 @@
 .morning-log{background:#0f172a;color:#bbf7d0;border-radius:14px;padding:12px 16px;font-family:ui-monospace,monospace;font-size:13px}
 .morning-log p{margin:4px 0;color:#e2e8f0}
 @media (max-width:720px){.morning-stage{grid-template-columns:1fr}.morning-hub{margin:auto;width:160px;height:160px}}
+
+.student-360__head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0;font-size:18px}
+.student-360__grid,.weakness-map__grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.student-360__grid section,.weakness-map__topic{background:#fffdf7;border:1px solid #e7ddc8;border-radius:14px;padding:14px;min-width:0}
+.student-360__grid h4{margin:0 0 8px}.student-360__grid p{margin:6px 0;overflow-wrap:anywhere}
+.weakness-map__topic{display:grid;gap:6px}.weakness-map__topic.is-red{border-color:#fca5a5;background:#fef2f2}
+.weakness-map__topic.is-yellow{border-color:#fcd34d;background:#fffbeb}.weakness-map__topic.is-green{border-color:#86efac;background:#f0fdf4}
+.weakness-map__topic p{margin:0}.weakness-map__alerts p{margin:6px 0;color:#991b1b;font-weight:600}
+@media (max-width:720px){.student-360__grid,.weakness-map__grid{grid-template-columns:1fr}}

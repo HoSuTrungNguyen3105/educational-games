@@ -10,6 +10,11 @@ const checks=[
  ["src/pages/teacher/ClassOpsPage.jsx","Thử lại"],["src/styles/pages/class-ops.css","@media (max-width:720px)"],["server/src/routes/classOps.js","/overview"],["server/src/routes/classOps.js","/fees/bulk"],
  ["server/src/routes/classOps.js","remind-fee"],["server/src/routes/classOps.js","/roster"],
  ["src/pages/teacher/ClassOpsPage.jsx","Tạo học phí cho cả lớp"],["src/pages/teacher/ClassOpsPage.jsx","Xuất CSV"],
- ["src/pages/teacher/ClassOpsPage.jsx","Nhắc phụ huynh"],["src/pages/teacher/DashboardSidebar.jsx","freshKey"],["server/src/routes/classOps.js","/morning"],["server/src/routes/classOps.js","tutoring-session"],["src/pages/teacher/ClassOpsPage.jsx","Trợ lí sáng của cô"],["src/pages/teacher/ClassOpsPage.jsx","Chế độ cuối tháng"],["src/styles/pages/class-ops.css","morning-hub"],["src/pages/teacher/ClassOpsPage.jsx","Sao Nhỏ"],["src/pages/teacher/ClassOpsPage.jsx","Đổi tên trợ lí"],["src/pages/teacher/ClassOpsPage.jsx","morning-hub__face"],["server/src/routes/classOps.js","/assistant-name"],["server/src/routes/classOps.js","DEFAULT_ASSISTANT_NAME"],["src/styles/pages/class-ops.css","morning-eye-blink"]];
+ ["src/pages/teacher/ClassOpsPage.jsx","Nhắc phụ huynh"],["src/pages/teacher/DashboardSidebar.jsx","freshKey"],["server/src/routes/classOps.js","/morning"],["server/src/routes/classOps.js","tutoring-session"],["src/pages/teacher/ClassOpsPage.jsx","Trợ lí sáng của cô"],["src/pages/teacher/ClassOpsPage.jsx","Chế độ cuối tháng"],["src/styles/pages/class-ops.css","morning-hub"],["src/pages/teacher/ClassOpsPage.jsx","Sao Nhỏ"],["src/pages/teacher/ClassOpsPage.jsx","Đổi tên trợ lí"],["src/pages/teacher/ClassOpsPage.jsx","morning-hub__face"],["server/src/routes/classOps.js","/assistant-name"],["server/src/routes/classOps.js","DEFAULT_ASSISTANT_NAME"],["src/styles/pages/class-ops.css","morning-eye-blink"],
+ ["src/pages/teacher/ClassOpsPage.jsx","Kho bài dạy của cô"],["src/pages/teacher/ClassOpsPage.jsx","Sổ tay học sinh 360°"],
+ ["src/pages/teacher/ClassOpsPage.jsx","Bản đồ điểm yếu"],["server/src/routes/classOps.js","teaching-resource"],
+ ["server/src/routes/classOps.js","/student-360/"],["server/src/routes/classOps.js","/weakness-map"],
+ ["server/src/routes/classOps.js","getStudentHeatmap"],["server/src/routes/classOps.js","linkedChildIds"],
+ ["src/lib/sidebarMenu.js","kho-bai-day-360-diem-yeu"],["src/lib/parentSidebarMenu.js","kho-bai-day-360-diem-yeu"]];
 for(const [p,s] of checks) if(!read(p).includes(s)) throw new Error(`${p} thiếu ${s}`);
 console.log("check-class-ops OK");
