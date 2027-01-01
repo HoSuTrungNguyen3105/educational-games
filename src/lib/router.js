@@ -126,6 +126,7 @@ const ROUTES = [
   { name: "admin-student-alerts", pattern: "/dashboard/student-alerts" },
   { name: "admin-attendance", pattern: "/dashboard/attendance" },
   { name: "admin-contact-book", pattern: "/dashboard/contact-book" },
+  { name: "admin-morning-assistant", pattern: "/dashboard/morning-assistant" },
   { name: "admin-class-ops", pattern: "/dashboard/class-ops" },
   { name: "admin-profile", pattern: "/dashboard/profile" },
 

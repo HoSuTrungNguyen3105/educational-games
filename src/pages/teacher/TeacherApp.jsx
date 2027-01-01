@@ -240,6 +240,7 @@ export default function TeacherApp({ user, route, onLogout, showToast, toast: to
         {page === "admin-student-alerts" && <StudentAlertsPage showToast={showToast} />}
         {page === "admin-attendance" && <AttendanceManagement showToast={showToast} />}
         {page === "admin-contact-book" && <ContactBookPage showToast={showToast} />}
+        {page === "admin-morning-assistant" && <ClassOpsPage showToast={showToast} assistantOnly />}
         {page === "admin-class-ops" && <ClassOpsPage showToast={showToast} />}
         {page === "admin-ai-analysis" && <AiStudentAnalysisPage />}
         {page === "admin-ai-history" && <AiChatHistoryPage showToast={showToast} />}
