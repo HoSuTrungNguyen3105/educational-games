@@ -66,7 +66,7 @@ export const SECTIONS = [
       // chuyển hướng về đúng tab (TeacherApp).
       m('communication', 'Trung tâm liên lạc', MessageCircle, 'chat'),
       m('contact-book', 'Sổ liên lạc', NotebookPen),
-      m('morning-assistant', 'Trợ lí sáng', Sparkles, null, 'morning-assistant', 'tro li sang sao nho second brain viec hom nay lich hoc them canh bao', 'update:2027-01-01-giao-viec-ai-tro-li'),
+      m('morning-assistant', 'Trợ lí sáng', Sparkles, null, 'morning-assistant', 'tro li sang sao nho second brain viec hom nay lich hoc them canh bao', 'update:2027-01-01-chat-tro-li-sao-nho'),
       m('class-ops', 'Lớp trường + học thêm', NotebookPen, null, 'class-ops', 'giao an bao giang quy hoc phi ban tru y te ban giao bai bu hen gap dang anh muc tieu gia dinh kho bai day so tay 360 ban do diem yeu', 'update:2027-01-01-tro-li-sang-rieng'),
       m('reminders', 'Lịch nhắc nhở', IconBell),
     ],
