@@ -7,6 +7,7 @@ import { parsePost, buildSubject, buildBody, formatSize, fetchMailConfig, sendAp
 import BulkApply from "./tuyen-dung/BulkApply.jsx";
 import { userService } from "../services/api.js";
 import SendPreview from "./tuyen-dung/SendPreview.jsx";
+import { gmailWebHref, isIosDevice, openGmailCompose } from "../lib/gmailLink.js";
 
 const ME_KEY = "ut_me";
 const CV_KEY = "ut_cv_id";
@@ -185,13 +186,18 @@ export default function TuyenDungPage() {
     }
   }, [effInfo, fill]);
 
-  // Giữ liên kết mailto/gmail cập nhật
-  const gmailHref = useMemo(() => {
-    const t = encodeURIComponent(to.trim());
-    const s = encodeURIComponent(subj);
-    const b = encodeURIComponent(body);
-    return "https://mail.google.com/mail/u/5/?view=cm&fs=1&to=" + t + "&su=" + s + "&body=" + b;
-  }, [to, subj, body]);
+  // Liên kết Gmail: desktop mở Gmail web như cũ; iPhone/iPad bấm nút sẽ
+  // mở app Gmail (googlegmail://), chưa cài app thì dự phòng Gmail web.
+  const gmailHref = useMemo(
+    () => gmailWebHref({ to, subject: subj, body }),
+    [to, subj, body]
+  );
+  const openGmail = (e) => {
+    // Chỉ can thiệp trên iOS; desktop giữ hành vi link gốc (tab mới).
+    if (!isIosDevice()) return;
+    e.preventDefault();
+    openGmailCompose({ to, subject: subj, body });
+  };
   const mailtoHref = useMemo(() => {
     const s = encodeURIComponent(subj);
     const b = encodeURIComponent(body);
@@ -538,7 +544,7 @@ export default function TuyenDungPage() {
           <button className="td-btn td-p" type="button" onClick={openSinglePreview} disabled={sending}>
             📧 Gửi email kèm CV
           </button>
-          <a className="td-btn" href={gmailHref} target="_blank" rel="noopener">Mở trong Gmail</a>
+          <a className="td-btn" href={gmailHref} target="_blank" rel="noopener" onClick={openGmail}>Mở trong Gmail</a>
           <a className="td-btn" href={mailtoHref}>Mở ứng dụng Mail</a>
           <button className="td-btn" type="button" onClick={copyBody}>Sao chép nội dung</button>
           <button className="td-btn td-save" type="button" onClick={saveDraft}>💾 Lưu thông tin & bản nháp</button>
