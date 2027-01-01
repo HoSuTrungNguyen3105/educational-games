@@ -16,7 +16,7 @@
  *   </script>
  */
 
-export const ANSWER_BRIDGE_VERSION = "1.1.0";
+export const ANSWER_BRIDGE_VERSION = "1.2.0";
 
 export const ANSWER_BRIDGE_SCRIPT = `
 <!-- EG_ANSWER_BRIDGE_START -->
@@ -26,6 +26,7 @@ export const ANSWER_BRIDGE_SCRIPT = `
 
   var _answers = {};   // questionId -> { questionId, value, timeSpent }
   var _sentReady = false;
+  var _finished = false;
 
   function _post(type, data) {
     try { window.parent.postMessage({ type: type, data: data || {} }, "*"); } catch (e) {}
@@ -76,18 +77,30 @@ export const ANSWER_BRIDGE_SCRIPT = `
      * Frame cha sẽ chấm lại ở server.
      */
     finish: function(payload) {
+      if (_finished) return;
+      _finished = true;
       var p = payload || {};
       var answers = Array.isArray(p.answers) ? p.answers : this.getAnswers();
       _post("game-over", {
-        score: p.score || 0,
-        correct: p.correct || 0,
-        totalQuestions: p.totalQuestions || 0,
-        timeUsed: p.timeUsed || 0,
-        coinReward: p.coinReward || 0,
+        score: Math.max(0, Math.floor(Number(p.score) || 0)),
+        correct: Math.max(0, Math.floor(Number(p.correct) || 0)),
+        totalQuestions: Math.max(0, Math.floor(Number(p.totalQuestions) || 0)),
+        timeUsed: Math.max(0, Math.floor(Number(p.timeUsed) || 0)),
         answers: answers
+      });
+    },
+
+    /** Tiến độ giữa ván chuẩn: EG_ANSWER.progress(answered, total, correct). */
+    progress: function(answered, total, correct) {
+      _post("game-progress", {
+        answered: Math.max(0, Math.floor(Number(answered) || 0)),
+        totalQuestions: Math.max(0, Math.floor(Number(total) || 0)),
+        correct: Math.max(0, Math.floor(Number(correct) || 0))
       });
     }
   };
+
+  window.EG_GAME = window.EG_ANSWER;
 
   // Bridge tự báo ready khi DOM sẵn sàng — game không cần chỉnh gì.
   if (document.readyState === "loading") {

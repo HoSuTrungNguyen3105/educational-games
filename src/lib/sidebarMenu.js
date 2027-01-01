@@ -30,7 +30,7 @@ export const SECTIONS = [
     items: [
       // MOBILE_MAIN lấy 2 mục đầu tiên, không đổi thứ tự.
       m('dashboard', 'Tổng quan', LayoutDashboard, null, ''),
-      m('library', 'Kho trò chơi', Library, 'games.manage'),
+      m('library', 'Kho trò chơi', Library, 'games.manage', 'library', 'game hoc tap coop choi cung ban', 'update:2027-01-01-games'),
       m('templates', 'Kho mẫu & lưu trữ', Palette, 'templates.manage', 'templates', 'mau tro choi template kho luu tru can don ban trung'),
       m('create', 'Tạo trò chơi', IconAdd, 'games.manage'),
     ],

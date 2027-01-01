@@ -7,6 +7,7 @@ import { addPetExp } from "../../pet/petApi.js";
 import CoopInvitePanel from "../../components/CoopInvitePanel.jsx";
 import AiExplainTrigger from "../../components/ai/AiExplainTrigger.jsx";
 import GameHud from "./GameHud.jsx";
+import { normalizeGameResult, normalizeGameProgress } from "./gameResult.js";
 import { injectGameConfig } from "./injectGameConfig.js";
 import { injectAnswerBridge } from "./injectAnswerBridge.js";
 import { injectDressUpAvatar } from "./injectDressUpAvatar.js";
@@ -69,6 +70,10 @@ export default function HtmlGameLoader({
   // playId: khóa idempotency để double-submit không cộng XP hai lần.
   // Gán lại mỗi lần game nạp (xem handleInit).
   const playIdRef = useRef(null);
+  // game-over chỉ xử lí một lần mỗi ván: nhiều game báo trùng (chơi lại,
+  // hết giờ + nộp cùng lúc) từng cộng vé/nhiệm vụ nhiều lần.
+  const finishedPlayRef = useRef(null);
+  const lastProgressRef = useRef(-1);
 
   const gameId = game?._id?.toString() || game?.id;
   const gameName = game?.name || "Trò chơi";
@@ -127,6 +132,8 @@ export default function HtmlGameLoader({
     // Mỗi lần game nạp lại = 1 lượt chơi mới → reset đáp án và khóa idempotency.
     answersRef.current = [];
     playIdRef.current = uid("play");
+    finishedPlayRef.current = null;
+    lastProgressRef.current = -1;
     setAiQuestion(null);
     const playerNames = (players || []).map(p => (typeof p === "string" ? p : p?.name)).filter(Boolean);
 
@@ -489,7 +496,17 @@ export default function HtmlGameLoader({
               postToIframe({ type: "outfit-saved", data: { ok: false, scope, reason: e.message } });
             });
         }
+      } else if (msg.type === "game-progress" || msg.type === "answer-result") {
+        // Tiến độ giữa ván (game học tập/coop chuẩn): lưu tỉ lệ 0–1 để
+        // Trang của bé/phụ huynh thấy đang học tới đâu, bỏ qua nhịp trùng.
+        const ratio = normalizeGameProgress(msg.data || {});
+        if (userAuth?.user && gameId && ratio > 0 && Math.abs(ratio - lastProgressRef.current) >= 0.01) {
+          lastProgressRef.current = ratio;
+          gameProgressService.upsertGame(gameId, { progress: ratio, gameName }).catch(() => {});
+        }
       } else if (msg.type === "game-over") {
+        if (finishedPlayRef.current === playIdRef.current) return;
+        finishedPlayRef.current = playIdRef.current;
         const data = msg.data || {};
         // Tính nhiệm vụ/báo cáo ngay tại loader (một lần mỗi ván): ván coop
         // kết thúc mà onFinish lỗi/không chạy thì tiến độ vẫn được ghi.
@@ -501,16 +518,10 @@ export default function HtmlGameLoader({
         const answers = Array.isArray(data.answers) && data.answers.length > 0
           ? data.answers
           : answersRef.current;
-        const total = data.totalQuestions || answers.length || 0;
-        const correct = data.correct ?? 0;
-        const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
-        // Kết thúc ván = chơi hết game này; game báo progress riêng thì giữ.
+        const result = normalizeGameResult(data, answers.length);
+        const { totalQuestions: total, correct, accuracy } = result;
         if (userAuth?.user && gameId) {
-          const rawP = Number(data.progress);
-          const doneRatio = Number.isFinite(rawP) && data.progress != null
-            ? Math.max(0, Math.min(1, rawP > 1 ? rawP / 100 : rawP))
-            : (total > 0 ? Math.min(1, answers.length / total) || 1 : 1);
-          gameProgressService.upsertGame(gameId, { progress: doneRatio, gameName }).catch(() => {});
+          gameProgressService.upsertGame(gameId, { progress: result.progress, gameName }).catch(() => {});
         }
         setPetMessage(
           total > 0 && correct / total >= 0.8
@@ -524,11 +535,13 @@ export default function HtmlGameLoader({
         }
 
         onFinish?.({
-          score: data.score || 0,
+          score: result.score,
           correct,
           totalQuestions: total,
-          timeUsed: data.timeUsed || 0,
-          coinReward: data.coinReward || 0,
+          timeUsed: result.timeUsed,
+          coinReward: result.coinReward,
+          accuracy,
+          stars: result.stars,
           studentId: data.studentId || null,
           studentName: data.studentName || null,
           answers,
