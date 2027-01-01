@@ -52,7 +52,7 @@ for (const id of ["abilities", "ab-jump", "ab-speed", "ab-float", "ab-shield", "
   if (!parkHtml.includes(`id="${id}"`)) fail(`HUD parkour thiếu #${id}`);
 }
 if (parkHtml.indexOf('id="abilities"') > parkHtml.indexOf('id="map"')) fail("panel năng lực phải nằm trên minimap");
-for (const marker of ["#abilities", ".ab.on", "@media(max-width:640px)", "z-index:6"]) {
+for (const marker of ["#abilities", ".ab.on", "@media (max-width: 640px)", "z-index: 6"]) {
   if (!parkCss.includes(marker)) fail(`CSS HUD parkour thiếu ${marker}`);
 }
 if (!parkGame.includes("$('ab-'+k)") || parkGame.includes("Có khiên':''")) fail("năng lực chưa tách khỏi HUD trái sang panel phải");
@@ -62,7 +62,7 @@ for (const id of ["stick", "knob"]) {
   if (!parkHtml.includes(`id="${id}"`)) fail(`thiếu joystick #${id}`);
 }
 if (parkHtml.includes('id="move"') || parkHtml.includes('id="w"')) fail("còn nút di chuyển 4 hướng cũ");
-for (const marker of ["#stick", "#knob", "border-radius:50%"]) {
+for (const marker of ["#stick", "#knob", "border-radius: 50%"]) {
   if (!parkCss.includes(marker)) fail(`CSS joystick thiếu ${marker}`);
 }
 if (parkCss.includes("#pad{display:none}")) fail("joystick bị ẩn trên desktop, chuột không kéo được");
