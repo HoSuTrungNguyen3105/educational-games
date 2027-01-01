@@ -220,7 +220,8 @@ const coins=[],benchPts=[];
 const quests=[['tube','Trượt ống cầu vồng'],['spiral','Trượt xoắn ốc'],['double','Trượt cầu trượt đôi'],
  ['climb','Leo lưới lên đỉnh'],['swing','Đứng trên xích đu'],['balance','Qua cầu thăng bằng'],
  ['merry','Quay vòng quay ngựa gỗ'],['rest','Nghỉ ở ghế dưới bóng cây'],['coins','Thu thập 20 xu vàng'],
- ['race','Đua từ cầu vào quảng trường cầu trượt'],['water','Trượt Tháp Nước xuống hồ phao']].map(([id,n])=>({id,n,done:false}));
+ ['race','Đua từ cầu vào quảng trường cầu trượt'],['water','Trượt Tháp Nước xuống hồ phao'],
+ ['sky','Chinh phục Màn Đỉnh Cao Cầu Vồng'],['rings','Chui qua 3 vòng cầu vồng'],['summit','Chạm Đỉnh Vinh Quang']].map(([id,n])=>({id,n,done:false}));
 let coinN=0,bonus=0,racing=false,raceT=0,raceCool=0,restT=0,restCool=0;
 function quest(id){const q=quests.find(o=>o.id===id);if(!q||q.done)return;q.done=true;
  const done=quests.filter(o=>o.done).length;
@@ -389,6 +390,26 @@ plat(0,0,100,0,0,GRN,{r:15.5});                // nền cỏ tháp nước + h�
 safes.push({x:0,z:100,r:15});
 parkCp(4.6,0,88,'Tháp Nước');
 
+
+/* ---------- MÀN ĐỈNH CAO CẦU VỒNG (phía đông hồ băng) ---------- */
+// Tuyến leo cao dần: bạt nhún -> sàn xoay -> vòng cầu vồng -> đu cáp -> đỉnh.
+plat(34,.8,80,0,0,PINK,{r:1.8,tramp:1,tag:'sky'});cyl(1.2,.8,BRN,34,.1,80);
+plat(38,3.2,76,0,0,BLUE,{r:1.7,spin:1.2});plat(42,5.4,80,0,0,YEL,{r:1.6,spin:-1.4});
+plat(46,7.6,76,2.2,2.2,GRN,{swing:.8,ph:1,F:{rx:0,rz:1}});
+plat(50,9.8,80,0,0,PUR,{r:1.6,crumble:1});plat(54,12,76,2.4,2.4,WHT,{blink:0});
+for(let i=0;i<3;i++){const x=58+i*4,y=13.5+i*1.6,z=80-i*2;
+ plat(x,y,z,0,0,[RED,YEL,BLUE][i],{r:1.5,tag:'rings'});
+ const ring=mesh(new T.TorusGeometry(1.55,.2,8,22),[RED,GRN,PINK][i],x,y+1.7,z);ring.rotation.y=Math.PI/2;
+ coin(x,y+.6,z)}
+plat(70,18.6,72,3,3,COOKIE);parkCp(70,18.6,72,'Màn Đỉnh Cao');
+zip([70,21,72],[78,24,64]);
+plat(78,21.8,64,0,0,PINK,{r:1.8,tramp:1});plat(82,24.6,60,0,0,BLUE,{r:1.6,spin:1.6});
+plat(86,27.4,64,4.6,4.6,YEL,{tag:'summit'});roof(86,27.4,64,2.4,RED);
+parkStar(86,27.4,62.2,'Đỉnh Vinh Quang');coin(86,28.2,64);coin(82,25.4,60);coin(78,22.6,64);
+plat(86,0,64,0,0,GRN,{r:10});safes.push({x:62,z:76,r:18},{x:86,z:64,r:8});
+for(const[x,z]of[[38,86],[58,86],[76,70],[92,58]])palm(x,0,z,5.5);
+bench(84,0,70,.6);bench(88,0,58,-.6);
+
 parkCp(3.4,0,64,'Khu Cầu Trượt Cầu Vồng');
 parkCp(-27,0,80,'Đảo picnic');parkCp(27,0,84,'Đảo hồ băng');
 
@@ -454,8 +475,8 @@ function respawn(){const c=cps[cp];p={x:c.x,y:c.y+.05,z:c.z,vy:0,j:0,on:null,vx:
 const die=()=>{falls++;respawn()};
 function reset(){cp=0;time=falls=0;coinN=bonus=raceT=restT=0;racing=false;quests.forEach(q=>q.done=false);coins.forEach(c=>{c.got=false;c.g.visible=true});for(const k in fx)fx[k]=0;for(const it of items){it.wait=0;it.g.visible=true}pitch=-.1;for(const s of stars){s.got=false;s.g.visible=true}for(const q of tower){q.locked=true;q.m.visible=false}
  cps.forEach(c=>c.flag.material.color.setHex(RED));respawn();say('Leo tháp giữa công viên!',4)}
-function menu(msg,done){run=false;if(msg)$('msg').textContent=msg;started=!done;$('play').textContent=done?'Chơi lại':'Chơi tiếp';$('again').hidden=!!done;$('menu').style.display='flex';document.exitPointerLock?.();for(const k in K)K[k]=0;if(typeof joyEnd==='function')joyEnd()}
-function play(){if(!started){reset();started=true}run=true;$('menu').style.display='none';focusGame();if(fine)lock()}
+function menu(msg,done){run=false;syncLockSoon();if(msg)$('msg').textContent=msg;started=!done;$('play').textContent=done?'Chơi lại':'Chơi tiếp';$('again').hidden=!!done;$('menu').style.display='flex';document.exitPointerLock?.();for(const k in K)K[k]=0;if(typeof joyEnd==='function')joyEnd()}
+function play(){if(!started){reset();started=true}run=true;$('menu').style.display='none';focusGame();if(fine)lock();syncLockSoon()}
 function jump(){if(!run)return;if(zipZ){zipZ=null;p.vy=6;p.j=1;return}
  const ground=p.on||coyote>0;if(ground||p.j<2){p.vy=(ground?8:7)*(fx.jump?1.35:1);p.j=ground?1:2;p.on=null;coyote=0}}
 const cv=ren.domElement,fine=matchMedia('(pointer:fine)').matches;
@@ -463,7 +484,10 @@ cv.tabIndex=-1;cv.style.outline='none';
 // Focus thang vao canvas/window game ngay khi bam Choi: khong focus thi
 // WASD lan dau bi trang cha/iframe nuot, phai click 2-3 lan moi nhan.
 function focusGame(){try{window.focus()}catch(e){}try{cv.focus({preventScroll:true})}catch(e){try{cv.focus()}catch(_){}}}
-function lock(){try{cv.requestPointerLock()?.catch?.(()=>{})}catch(e){}}
+function lock(){if(!fine)return;try{const r=cv.requestPointerLock({unadjustedMovement:true});r?.catch?.(()=>{try{cv.requestPointerLock()?.catch?.(()=>{})}catch(e){}})}catch(e){try{cv.requestPointerLock()}catch(_){}}}
+function syncLockSoon(){setTimeout(()=>{try{syncLock()}catch(e){}},60)}
+function syncLock(){const locked=document.pointerLockElement===cv;document.body.classList.toggle('locked',locked);const tip=$('locktip');if(tip)tip.hidden=!(run&&fine&&!locked)}
+document.addEventListener('pointerlockchange',syncLock);
 $('play').onclick=e=>{e.currentTarget.blur();play()};$('again').onclick=e=>{e.currentTarget.blur();started=false;play()};
 $('mode').onclick=e=>{e.currentTarget.blur();hard=!hard;e.currentTarget.textContent=`Chế độ: ${hard?'Khó':'Thường'} (bấm để đổi)`;away=0;jelly.visible=false;
  for(const q of plats){q.shake=0;if(!q.locked)q.m.visible=true}};
@@ -484,7 +508,7 @@ addEventListener('keydown',e=>{if(isTyping(e)||e.metaKey||e.ctrlKey||e.altKey)re
 $('bw').onclick=e=>{e.currentTarget.blur();document.body.classList.toggle('bw');focusGame()};
 addEventListener('keyup',e=>{K[normKey(e)]=0},true);
 // Mat focus (click ra ngoai/doi tab) thi nha het phim + joystick, tranh ket phim chay mai
-function releaseKeys(){for(const k in K)K[k]=0;try{joyEnd()}catch(e){}}
+function releaseKeys(){for(const k in K)K[k]=0;try{joyEnd()}catch(e){}try{dpadEnd()}catch(e){}}
 addEventListener('blur',releaseKeys);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseKeys()});
 addEventListener('pointerdown',()=>{if(run)focusGame()},true);
@@ -496,12 +520,25 @@ function joySet(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=
  max=r.width/2-14;let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy);
  if(d>max){dx*=max/d;dy*=max/d}
  joy.x=dx/max;joy.y=dy/max;
- if(Math.hypot(joy.x,joy.y)<.14){joy.x=0;joy.y=0}
+ const jm=Math.hypot(joy.x,joy.y);if(jm<.08){joy.x=0;joy.y=0}else{const a=Math.round(Math.atan2(joy.y,joy.x)/(Math.PI/4))*(Math.PI/4);joy.x=Math.cos(a)*Math.min(1,jm);joy.y=Math.sin(a)*Math.min(1,jm)}
  knob.style.transform=`translate(${dx}px,${dy}px)`}
 function joyEnd(){joy.x=0;joy.y=0;joy.id=null;knob.style.transform=''}
 stick.onpointerdown=e=>{e.preventDefault();joy.id=e.pointerId;stick.setPointerCapture(e.pointerId);joySet(e)};
 stick.onpointermove=e=>{if(joy.id===e.pointerId)joySet(e)};
 stick.onpointerup=stick.onpointercancel=()=>joyEnd();
+// D-pad 4 nút mobile: giữ đúng hướng camera, giữ 2 nút kề = đi chéo.
+// Trước đây chỉ có joystick tròn, tick ▲▼◀▶ trông như nút nhưng kéo lệch
+// là nhân vật đi chéo/sai hướng và khó giữ thẳng trên màn nhỏ.
+const dpad={up:0,down:0,left:0,right:0};
+document.querySelectorAll('.dbtn').forEach(btn=>{
+ const dir=btn.dataset.dir;
+ const on=e=>{e.preventDefault();btn.setPointerCapture?.(e.pointerId);dpad[dir]=1;btn.classList.add('on')};
+ const off=e=>{dpad[dir]=0;btn.classList.remove('on')};
+ btn.addEventListener('pointerdown',on);btn.addEventListener('pointerup',off);
+ btn.addEventListener('pointercancel',off);btn.addEventListener('lostpointercapture',off);
+ btn.addEventListener('contextmenu',e=>e.preventDefault());
+});
+function dpadEnd(){for(const k in dpad)dpad[k]=0;document.querySelectorAll('.dbtn.on').forEach(b=>b.classList.remove('on'))}
 let drag=null;
 function look(dx,dy,s){yaw-=dx*s;pitch=Math.max(-1.45,Math.min(1.45,pitch-dy*s))}
 cv.onpointerdown=e=>{drag={id:e.pointerId,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);if(e.pointerType==='mouse'&&run)lock()};
@@ -535,7 +572,7 @@ function update(dt){
  if(inDemon){const before=clock;clock+=dt;if(before===0||before%5>clock%5)call=Math.random()*3|0;if(hard)note=`Quỷ gọi màu ${['ĐỎ','XANH','VÀNG'][call]}!`}else clock=0;
  demonBall.material.color.setHex(inDemon?[RED,BLUE,YEL][call]:PUR);
  world(dt);
- const f=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)-joy.y,s=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)+joy.x,raw=Math.hypot(f,s),len=raw||1,mag=Math.min(1,raw);
+ const f=(K.KeyW||K.ArrowUp||dpad.up?1:0)-(K.KeyS||K.ArrowDown||dpad.down?1:0)-joy.y,s=(K.KeyD||K.ArrowRight||dpad.right?1:0)-(K.KeyA||K.ArrowLeft||dpad.left?1:0)+joy.x,raw=Math.hypot(f,s),len=raw||1,mag=Math.min(1,raw);
  if(zipZ){ // đang đu dây
   zipU+=dt*14/zipZ.A.distanceTo(zipZ.B);v3.lerpVectors(zipZ.A,zipZ.B,Math.min(zipU,1));
   p.x=v3.x;p.y=v3.y-2;p.z=v3.z;p.vy=0;zipZ.h.position.set(v3.x-Math.sin(yaw)*.9,v3.y-1,v3.z-Math.cos(yaw)*.9);
@@ -603,7 +640,7 @@ function drawMap(){const k=1.12,X=x=>130+x*k,Y=z=>92+z*k,dot=(x,z,r,col)=>{map.f
  map.clearRect(0,0,260,260);
  for(const q of plats)if(q.m.visible&&!q.isle)dot(q.m.position.x,q.m.position.z,3,'#999');
  for(const I of isles)dot(I.x,I.z,I.r*k,'#cbd5e1');
- dot(0,64,18*k,'#fde68a');dot(0,100,15.5*k,'#bae6fd');dot(0,110,5.6*k,'#7dd3fc');dot(-27,80,7.5*k,'#bbf7d0');dot(27,80,7.5*k,'#bae6fd');
+ dot(0,64,18*k,'#fde68a');dot(62,76,16*k,'#fbcfe8');dot(86,64,10*k,'#fde68a');dot(0,100,15.5*k,'#bae6fd');dot(0,110,5.6*k,'#7dd3fc');dot(-27,80,7.5*k,'#bbf7d0');dot(27,80,7.5*k,'#bae6fd');
  for(const s of stars)if(!s.got)dot(s.I.x,s.I.z,8,'#e0a800');
  dot(0,0,10,'#d96a8a');
  map.save();map.translate(X(p.x),Y(p.z));map.rotate(-yaw);map.fillStyle='#d96a5a';map.beginPath();map.moveTo(0,-14);map.lineTo(9,9);map.lineTo(-9,9);map.fill();map.restore()}
