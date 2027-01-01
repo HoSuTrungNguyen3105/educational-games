@@ -3,6 +3,7 @@ import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 import { respondWithRange } from "../utils/response.js";
 import * as gameProgressService from "../services/gameProgressService.js";
+import { sanitizeExperienceAmount, sanitizeGameProgressInput, sanitizeInventoryQuantity } from "../lib/gameProgressInput.js";
 import { AGE_RESTRICTED_MESSAGE, ageRestrictedBlocked, canAccessAgeRestrictedContent, isAgeRestrictedGameId } from "../lib/contentAgePolicy.js";
 
 const router = Router();
@@ -77,13 +78,10 @@ router.get("/me/games/:gameId", async (req, res, next) => {
 router.put("/me/games/:gameId", async (req, res, next) => {
   try {
     if (blockAgeRestricted(req, res)) return;
-    const { level, experience, progress, gamesPlayed, questsCompleted, inventory, gameName, loadout, gameState } = req.body || {};
-    const data = {};
-    if (level !== undefined) data.level = level;
-    if (experience !== undefined) data.experience = experience;
-    if (progress !== undefined) data.progress = progress;
-    if (gamesPlayed !== undefined) data.gamesPlayed = gamesPlayed;
-    if (questsCompleted !== undefined) data.questsCompleted = questsCompleted;
+    const { inventory, gameName, loadout, gameState } = req.body || {};
+    const sanitized = sanitizeGameProgressInput(req.body || {});
+    if (sanitized.error) return sendError(res, sanitized.error, 400);
+    const data = { ...sanitized.data };
     if (inventory !== undefined) data.inventory = inventory;
     if (gameName !== undefined) data.gameName = gameName;
     if (loadout !== undefined) data.loadout = loadout;
@@ -112,8 +110,8 @@ router.put("/me/games/:gameId", async (req, res, next) => {
 router.post("/me/games/:gameId/experience", async (req, res, next) => {
   try {
     if (blockAgeRestricted(req, res)) return;
-    const { amount } = req.body || {};
-    if (amount === undefined || typeof amount !== "number") {
+    const amount = sanitizeExperienceAmount(req.body?.amount);
+    if (amount === null) {
       return sendError(res, "amount (number) is required", 400);
     }
     const result = await gameProgressService.incrementExperience(req.user.sub, req.params.gameId, amount);
@@ -143,7 +141,7 @@ router.post("/me/games/:gameId/inventory", async (req, res, next) => {
     const result = await gameProgressService.addInventoryItem(
       req.user.sub,
       req.params.gameId,
-      { itemId, quantity: quantity || 1 }
+      { itemId, quantity: sanitizeInventoryQuantity(quantity) }
     );
     sendSuccess(res, { gameId: result.gameId, inventory: result.inventory });
   } catch (e) {
@@ -160,7 +158,7 @@ router.delete("/me/games/:gameId/inventory/:itemId", async (req, res, next) => {
       req.user.sub,
       req.params.gameId,
       req.params.itemId,
-      Number(quantity) || 1
+      sanitizeInventoryQuantity(quantity)
     );
     if (!result) return sendError(res, "Item not found", 404);
     sendSuccess(res, { gameId: result.gameId, inventory: result.inventory });
@@ -196,13 +194,9 @@ adminRouter.get("/game-progress", async (req, res, next) => {
 // PUT /api/users/game-progress/:id — admin update any user's progress
 adminRouter.put("/game-progress/:id", async (req, res, next) => {
   try {
-    const { level, experience, progress, gamesPlayed, questsCompleted } = req.body || {};
-    const data = {};
-    if (level !== undefined) data.level = level;
-    if (experience !== undefined) data.experience = experience;
-    if (progress !== undefined) data.progress = progress;
-    if (gamesPlayed !== undefined) data.gamesPlayed = gamesPlayed;
-    if (questsCompleted !== undefined) data.questsCompleted = questsCompleted;
+    const sanitized = sanitizeGameProgressInput(req.body || {});
+    if (sanitized.error) return sendError(res, sanitized.error, 400);
+    const data = sanitized.data;
 
     const { getCollection } = await import("../db.js");
     const doc = await getCollection("userGameProgress").findOne({ _id: req.params.id });
