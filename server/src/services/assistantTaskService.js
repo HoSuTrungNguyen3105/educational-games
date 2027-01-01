@@ -73,7 +73,7 @@ async function rosterFor(user) {
   for (const c of classes.slice(0, 100))
     for (const st of await classService.getClassStudents(c.id))
       students.push({ id: st.id, name: st.fullName || st.name || st.username, classId: c.id, classCode: c.code });
-  return { classes: classes.map((c) => ({ id: c.id, name: c.name, code: c.code })), students };
+  return { classes: classes.map((c) => ({ id: c.id, name: c.name, code: c.code, schoolYear: c.schoolYear || "", status: c.status || "", studentCount: c.studentCount ?? null, teacherName: c.teacherName || null })), students };
 }
 
 /** AI parse lệnh (Groq, model purpose assistant); lỗi → fallback, ghi nguồn. */
@@ -212,8 +212,9 @@ async function classContext(user) {
     .sort((a, b) => `${a.data?.date}${a.data?.time || ""}`.localeCompare(`${b.data?.date}${b.data?.time || ""}`)).slice(0, 10);
   const { classes, students } = await rosterFor(user).catch(() => ({ classes: [], students: [] }));
   const tasks = await listAssistantTasks(user).catch(() => []);
+  const learnedFacts = await listAssistantFacts(user).catch(() => []);
   return {
-    today, classes: classes.map((c) => c.code), studentCount: students.length,
+    today, classes, classCodes: classes.map((c) => c.code), studentCount: students.length, learnedFacts,
     students: students.slice(0, 80).map((s) => `${s.name} (${s.classCode})`),
     unpaidCount: unpaid.length, unpaidAmount: unpaid.reduce((s, i) => s + Number(i.data?.amount || 0), 0),
     overdueCount: unpaid.filter((i) => i.data?.date && String(i.data.date) < today).length,
@@ -226,7 +227,41 @@ async function classContext(user) {
     scheduledTasks: tasks.filter((t) => t.status === "scheduled").map((t) => `${t.time} ${t.date}: ${t.title}`),
   };
 }
+
+const factCol = () => getCollection("assistant_memory_facts");
+export async function listAssistantFacts(user) {
+  const items = await factCol().find({ ownerId: user.sub }).sort({ createdAt: -1 }).limit(50).toArray();
+  return items.reverse().map((x) => x.fact).filter(Boolean);
+}
+export function extractAssistantFact(text) {
+  const m = clean(text, 500).match(/^(?:em\s+)?(?:hãy\s+)?(?:ghi\s+nhớ|nhớ\s+rằng|nhớ\s+là|nhớ)\s*[:,-]?\s+(.+)$/i);
+  return m ? clean(m[1], 500) : "";
+}
+export function isMetaAssistantReply(text) {
+  return /đào tạo|training|system message|mô hình ngôn ngữ|không thể.*(?:học|nhớ).*lâu dài|phiên.*(?:mới|hiện tại)|cung cấp ngữ cảnh|dữ liệu.*file|database/i.test(String(text || ""));
+}
+/** Trả lời trực tiếp từ dữ liệu hệ thống cho câu hỏi có đáp án xác định,
+ *  không để model nói không biết/meta khi API đã có dữ liệu. */
+export function directAssistantReply(text, ctx) {
+  const t = norm(text);
+  if (/teachername|giao vien|chu nhiem|co nao|thay nao|ai day|ai phu trach/.test(t)) {
+    const cls = (ctx.classes || []).find((c) => c.code && t.includes(norm(c.code))) ||
+      ((ctx.classes || []).length === 1 ? ctx.classes[0] : null);
+    if (cls) return cls.teacherName
+      ? `Giáo viên phụ trách lớp ${cls.code} là ${cls.teacherName} ạ.`
+      : `Lớp ${cls.code} hiện chưa được phân giáo viên phụ trách trong hệ thống ạ.`;
+    const known = (ctx.classes || []).filter((c) => c.teacherName);
+    if (known.length) return `Giáo viên phụ trách theo lớp ạ:\n${known.map((c) => `• Lớp ${c.code}: ${c.teacherName}`).join("\n")}`;
+    return "Các lớp hiện chưa được phân giáo viên phụ trách trong hệ thống ạ.";
+  }
+  if (/si so|bao nhieu hoc sinh|tong so hoc sinh/.test(t)) {
+    const cls = (ctx.classes || []).find((c) => c.code && t.includes(norm(c.code)));
+    if (cls) return `Lớp ${cls.code} có ${cls.studentCount ?? "?"} học sinh${cls.teacherName ? `, giáo viên phụ trách là ${cls.teacherName}` : ""} ạ.`;
+  }
+  return "";
+}
 function fallbackReply(text, ctx, assistantName) {
+  const direct = directAssistantReply(text, ctx); if (direct) return direct;
   const t = norm(text); const money = (n) => `${Number(n || 0).toLocaleString("vi-VN")}đ`;
   if (/hoc phi|chua thu|qua han|tien/.test(t))
     return `Hiện có ${ctx.unpaidCount} khoản chưa thu, tổng ${money(ctx.unpaidAmount)}, trong đó ${ctx.overdueCount} khoản quá hạn ạ. Cô mở tab Quỹ & học phí để xem từng em, hoặc nhắn em "nhắc phụ huynh em ... đóng học phí" kèm giờ để em tự nhắc.`;
@@ -236,7 +271,7 @@ function fallbackReply(text, ctx, assistantName) {
     return `Hôm nay (${ctx.today}) có ${ctx.todayItems.length} việc: ${ctx.todayItems.join("; ") || "chưa có việc ghi ngày hôm nay"}. Chưa thu ${ctx.unpaidCount} khoản (${money(ctx.unpaidAmount)}), ${ctx.openMeetings} hẹn gặp đang mở, ${ctx.healthAlerts} ghi bán trú chưa xong, ${ctx.openMakeup} bài bù đang mở ạ.`;
   if (/^(chao|hi|hello|alo)\b/.test(t))
     return `Chào cô ạ, em là ${assistantName}. Cô cứ nhắn như bình thường: hỏi việc hôm nay, học phí, lịch học thêm, hoặc giao việc kiểu "19h tối nay nhắc em An học bài" là em lên lịch nhắc đúng giờ luôn ạ.`;
-  return `Em nghe rồi ạ. Hiện lớp có ${ctx.studentCount} học sinh (${ctx.classes.join(", ") || "chưa có lớp"}), ${ctx.unpaidCount} khoản chưa thu, ${ctx.openMeetings} hẹn gặp đang mở. Cô hỏi cụ thể hơn về học phí/lịch/việc hôm nay, hoặc giao việc nhắc hẹn kèm giờ để em làm ngay nhé. (AI chưa sẵn sàng nên em trả lời từ số liệu thật trong hệ thống.)`;
+  return `Em nghe rồi ạ. Hiện lớp có ${ctx.studentCount} học sinh (${ctx.classCodes.join(", ") || "chưa có lớp"}), ${ctx.unpaidCount} khoản chưa thu, ${ctx.openMeetings} hẹn gặp đang mở. Cô hỏi cụ thể hơn về học phí/lịch/việc hôm nay, hoặc giao việc nhắc hẹn kèm giờ để em làm ngay nhé. (AI chưa sẵn sàng nên em trả lời từ số liệu thật trong hệ thống.)`;
 }
 export async function listAssistantChat(user, limit = 100) {
   // Lấy N tin MỚI NHẤT rồi đảo lại thứ tự thời gian: bộ nhớ dài hạn không
@@ -279,26 +314,36 @@ export async function sendAssistantChat(user, text, assistantName = "Sao Nhỏ")
       reply = `Em chưa giao được việc này ạ: ${e.message}`;
     }
   } else {
+    const fact = extractAssistantFact(content);
+    if (fact) {
+      await factCol().insertOne({ id: `afact-${crypto.randomUUID()}`, ownerId: user.sub, fact, createdAt: now });
+      reply = `Dạ em đã ghi nhớ lâu dài trong hệ thống rồi ạ: ${fact}`;
+      source = "memory-db";
+    }
     const ctx = await classContext(user);
+    const direct = directAssistantReply(content, ctx);
+    if (!reply && direct) { reply = direct; source = "system-data"; }
     model = await getEffectiveGroqModelFor("assistant").catch(() => "");
-    if (config.groq.apiKey) {
+    if (!reply && config.groq.apiKey) {
       try {
         const history = (await listAssistantChat(user, 40)).slice(-20)
           .map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: m.content }));
         reply = clean(await groqComplete(
           `Bạn là ${assistantName}, trợ lí AI của cô giáo quản lí lớp trường + lớp học thêm trên EduPlay. ` +
           `Trò chuyện thân thiện, ngắn gọn, tiếng Việt như nhắn tin, xưng "em" gọi "cô". ` +
-          `Chỉ dựa vào dữ liệu thật sau, không bịa số liệu; thiếu dữ liệu thì nói chưa có. ` +
+          `Chỉ dựa vào dữ liệu thật sau, không bịa số liệu; dữ liệu classes có teacherName/studentCount/schoolYear, hỏi giáo viên/sĩ số phải trả lời trực tiếp tên/số trong đó. ` +
+          `TUYỆT ĐỐI không nói về đào tạo/training, system message, giới hạn mô hình, phiên chat hay bảo cô tự cung cấp/lưu dữ liệu; bộ nhớ lâu dài đã lưu DB hệ thống (lịch sử chat, việc đã giao, learnedFacts) và nạp lại mỗi lượt, đổi model không mất. ` +
           `Bộ nhớ của em (lịch sử chat, việc đã giao, tên ${assistantName}) lưu trong hệ thống và được nạp lại mỗi lượt, đổi model không mất dữ liệu đang làm. ` +
           `Nếu cô muốn giao việc nhắc hẹn, hướng dẫn nhắn kèm giờ + tên em/lớp để hệ thống tự lên lịch. ` +
           `Dữ liệu thật: ${JSON.stringify(ctx)}`,
           history, { purpose: "assistant" }), 2000);
         if (!reply) throw new Error("AI trả lời rỗng");
-        source = "ai";
+        if (isMetaAssistantReply(reply)) { reply = fallbackReply(content, ctx, assistantName); source = "system-data"; }
+        else source = "ai";
       } catch (e) {
         reply = `${fallbackReply(content, ctx, assistantName)}\n(AI đang lỗi: ${e.message})`;
       }
-    } else {
+    } else if (!reply) {
       reply = fallbackReply(content, ctx, assistantName);
     }
   }

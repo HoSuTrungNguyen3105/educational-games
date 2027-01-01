@@ -16,7 +16,7 @@ const checks=[
  ["server/src/routes/classOps.js","/student-360/"],["server/src/routes/classOps.js","/weakness-map"],
  ["server/src/routes/classOps.js","getStudentHeatmap"],["server/src/routes/classOps.js","linkedChildIds"],
  ["src/lib/sidebarMenu.js","tro-li-sang-rieng"],["src/lib/parentSidebarMenu.js","tro-li-sang-rieng"],["app/root.jsx","class-ops.css?url"],["app/root.jsx","classOpsCss"],["src/main.jsx","class-ops.css"],
- ["src/lib/sidebarMenu.js","morning-assistant"],["src/lib/sidebarMenu.js","update:2027-01-01-bo-nho-tro-li-doc-lap-model"],["src/lib/router.js","/dashboard/morning-assistant"],
+ ["src/lib/sidebarMenu.js","morning-assistant"],["src/lib/sidebarMenu.js","update:2027-01-02-sao-nho-teachername"],["src/lib/router.js","/dashboard/morning-assistant"],
  ["src/pages/teacher/TeacherApp.jsx","admin-morning-assistant"],["src/pages/teacher/ClassOpsPage.jsx","assistantOnly"],["src/lib/adminAccess.js","admin-morning-assistant"]];
 checks.push(
  ["server/src/services/assistantTaskService.js","processDueAssistantTasks"],
@@ -27,7 +27,7 @@ checks.push(
  ["server/src/services/aiModelConfig.js","modelAssistant"],
  ["src/pages/teacher/ClassOpsPage.jsx","Giao việc cho"],
  ["src/pages/teacher/AiManagementPage.jsx","modelAssistant"],
- ["src/lib/sidebarMenu.js","bo-nho-tro-li-doc-lap-model"]);
+ ["src/lib/sidebarMenu.js","sao-nho-teachername"]);
 for(const [p,s] of checks) if(!read(p).includes(s)) throw new Error(`${p} thiếu ${s}`);
 checks.push(
  ["server/src/services/assistantTaskService.js","sendAssistantChat"],
@@ -51,4 +51,15 @@ for(const [p,s] of checks.slice(-7)) if(!read(p).includes(s)) throw new Error(`$
 // Đổi model không được xoá chat/việc: route assistant-model chỉ updateConfig.
 const modelRoute=read("server/src/routes/classOps.js").split('"/assistant-model"')[1].split('r.get("/morning"')[0];
 if(/deleteMany|deleteOne|clearAssistantChat/.test(modelRoute)) throw new Error("assistant-model xoá bộ nhớ trợ lí");
+
+checks.push(
+ ["server/src/services/assistantTaskService.js","teacherName: c.teacherName"],
+ ["server/src/services/assistantTaskService.js","directAssistantReply"],
+ ["server/src/services/assistantTaskService.js","isMetaAssistantReply"],
+ ["server/src/services/assistantTaskService.js","assistant_memory_facts"],
+ ["server/src/services/assistantTaskService.js","TUYỆT ĐỐI không nói về đào tạo"],
+ ["server/src/routes/classOps.js","teacherName:c.teacherName||null"]);
+for(const [p,s] of checks.slice(-6)) if(!read(p).includes(s)) throw new Error(`${p} thiếu ${s}`);
+const svc=read("server/src/services/assistantTaskService.js");
+if(/classes: classes\.map\(\(c\) => c\.code\)/.test(svc)) throw new Error("ngữ cảnh Sao Nhỏ vẫn cắt teacherName");
 console.log("check-class-ops OK");
