@@ -15,6 +15,6 @@ const checks=[
  ["src/pages/teacher/ClassOpsPage.jsx","Bản đồ điểm yếu"],["server/src/routes/classOps.js","teaching-resource"],
  ["server/src/routes/classOps.js","/student-360/"],["server/src/routes/classOps.js","/weakness-map"],
  ["server/src/routes/classOps.js","getStudentHeatmap"],["server/src/routes/classOps.js","linkedChildIds"],
- ["src/lib/sidebarMenu.js","kho-bai-day-360-diem-yeu"],["src/lib/parentSidebarMenu.js","kho-bai-day-360-diem-yeu"]];
+ ["src/lib/sidebarMenu.js","tro-li-sang-second-brain"],["src/lib/parentSidebarMenu.js","tro-li-sang-second-brain"],["app/root.jsx","class-ops.css?url"],["app/root.jsx","classOpsCss"],["src/main.jsx","class-ops.css"]];
 for(const [p,s] of checks) if(!read(p).includes(s)) throw new Error(`${p} thiếu ${s}`);
 console.log("check-class-ops OK");

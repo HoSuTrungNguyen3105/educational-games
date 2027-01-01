@@ -45,7 +45,7 @@ export const PARENT_SECTIONS = [
       p('english-b1', 'English B1 của con', BookOpen),
       p('attendance', 'Điểm danh của con', CalendarCheck),
       p('goals', 'Mục tiêu & thưởng', Target),
-      p('class-ops', 'Lớp học & gia đình', Target, 'class-ops', 'update:2027-01-01-kho-bai-day-360-diem-yeu'),
+      p('class-ops', 'Lớp học & gia đình', Target, 'class-ops', 'update:2027-01-01-tro-li-sang-second-brain'),
       p('controls', 'Giới hạn giờ chơi', MoonStar),
     ],
   },
