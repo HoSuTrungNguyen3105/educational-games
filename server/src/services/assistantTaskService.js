@@ -239,8 +239,25 @@ function fallbackReply(text, ctx, assistantName) {
   return `Em nghe rồi ạ. Hiện lớp có ${ctx.studentCount} học sinh (${ctx.classes.join(", ") || "chưa có lớp"}), ${ctx.unpaidCount} khoản chưa thu, ${ctx.openMeetings} hẹn gặp đang mở. Cô hỏi cụ thể hơn về học phí/lịch/việc hôm nay, hoặc giao việc nhắc hẹn kèm giờ để em làm ngay nhé. (AI chưa sẵn sàng nên em trả lời từ số liệu thật trong hệ thống.)`;
 }
 export async function listAssistantChat(user, limit = 100) {
-  const items = await chatCol().find({ ownerId: user.sub }).sort({ createdAt: 1 }).limit(limit).toArray();
-  return items.map(({ _id, ...x }) => x);
+  // Lấy N tin MỚI NHẤT rồi đảo lại thứ tự thời gian: bộ nhớ dài hạn không
+  // bị kẹt ở 100 tin đầu khi trò chuyện nhiều (độc lập model đang dùng).
+  const items = await chatCol().find({ ownerId: user.sub }).sort({ createdAt: -1 }).limit(limit).toArray();
+  return items.reverse().map(({ _id, ...x }) => x);
+}
+/** Bộ nhớ trợ lí lưu ở DB hệ thống, ĐỘC LẬP model: đổi model chỉ đổi
+ *  "bộ não" trả lời, lịch sử chat/việc đã giao/tên/dữ liệu lớp giữ nguyên
+ *  và được nạp lại mỗi lượt. Hàm này chỉ đếm, không sửa/xoá gì. */
+export async function assistantMemoryStatus(user) {
+  const taskQ = user.role === "admin" ? {} : { ownerId: user.sub };
+  const [chatCount, taskCount, scheduledCount, profile] = await Promise.all([
+    chatCol().countDocuments({ ownerId: user.sub }).catch(() => 0),
+    col().countDocuments(taskQ).catch(() => 0),
+    col().countDocuments({ ...taskQ, status: "scheduled" }).catch(() => 0),
+    getCollection("class_ops").findOne({ kind: "assistant-profile", ownerId: user.sub }).catch(() => null),
+  ]);
+  return { independentOfModel: true, chatCount, taskCount, scheduledCount,
+    assistantName: profile?.title || "Sao Nhỏ",
+    note: "Bộ nhớ lưu trong hệ thống, đổi model không mất lịch sử chat, việc đã giao hay tên trợ lí." };
 }
 export async function clearAssistantChat(user) {
   const out = await chatCol().deleteMany({ ownerId: user.sub });
@@ -266,12 +283,13 @@ export async function sendAssistantChat(user, text, assistantName = "Sao Nhỏ")
     model = await getEffectiveGroqModelFor("assistant").catch(() => "");
     if (config.groq.apiKey) {
       try {
-        const history = (await listAssistantChat(user, 30)).slice(-12)
+        const history = (await listAssistantChat(user, 40)).slice(-20)
           .map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: m.content }));
         reply = clean(await groqComplete(
           `Bạn là ${assistantName}, trợ lí AI của cô giáo quản lí lớp trường + lớp học thêm trên EduPlay. ` +
           `Trò chuyện thân thiện, ngắn gọn, tiếng Việt như nhắn tin, xưng "em" gọi "cô". ` +
           `Chỉ dựa vào dữ liệu thật sau, không bịa số liệu; thiếu dữ liệu thì nói chưa có. ` +
+          `Bộ nhớ của em (lịch sử chat, việc đã giao, tên ${assistantName}) lưu trong hệ thống và được nạp lại mỗi lượt, đổi model không mất dữ liệu đang làm. ` +
           `Nếu cô muốn giao việc nhắc hẹn, hướng dẫn nhắn kèm giờ + tên em/lớp để hệ thống tự lên lịch. ` +
           `Dữ liệu thật: ${JSON.stringify(ctx)}`,
           history, { purpose: "assistant" }), 2000);
@@ -288,5 +306,5 @@ export async function sendAssistantChat(user, text, assistantName = "Sao Nhỏ")
     content: reply, source, model, taskId: task?.id || null, createdAt: new Date().toISOString() };
   await chatCol().insertOne(assistantMsg);
   const strip = ({ _id, ...x }) => x;
-  return { userMessage: strip(userMsg), assistantMessage: strip(assistantMsg), task };
+  return { userMessage: strip(userMsg), assistantMessage: strip(assistantMsg), task, memory: await assistantMemoryStatus(user) };
 }

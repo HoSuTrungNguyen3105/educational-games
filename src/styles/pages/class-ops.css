@@ -129,3 +129,5 @@
 .assistant-chat__form{display:flex;gap:10px;flex-wrap:wrap}
 .assistant-chat__form>*:first-child{flex:1 1 320px}
 @media (max-width:720px){.assistant-chat__bubble{max-width:92%}.assistant-chat__log{max-height:380px}}
+
+.assistant-memory{margin:8px 0;padding:8px 12px;border:1px solid rgba(94,234,212,.45);border-radius:10px;background:rgba(13,148,136,.14);color:#ccfbf1;font-size:13px;font-weight:600}
