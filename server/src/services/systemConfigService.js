@@ -138,6 +138,7 @@ export const DEFAULTS = {
     modelLesson: "",
     modelQuiz: "",
     modelAdmin: "",
+    modelAssistant: "",
     // Ngưỡng "điểm kiểm tra thấp" (thang 100) cho tra cứu AI của admin
     // (update_features.md §3.2). null = CHƯA CẤU HÌNH → AI phải HỎI LẠI
     // admin muốn lấy ngưỡng bao nhiêu, TUYỆT ĐỐI không tự đặt số. Ép kiểu
@@ -294,7 +295,7 @@ function coerce(path, value) {
   // Model AI: CHỈ nhận đúng id trong danh sách cấu hình sẵn (aiModelConfig)
   // hoặc rỗng (= dùng GROQ_MODEL của env). Giá trị lạ → "" để không ai nhét
   // được tên model tuỳ ý qua API cấu hình.
-  if (path === "ai.model" || path === "ai.modelTutor" || path === "ai.modelLesson" || path === "ai.modelQuiz" || path === "ai.modelAdmin") {
+  if (path === "ai.model" || path === "ai.modelTutor" || path === "ai.modelLesson" || path === "ai.modelQuiz" || path === "ai.modelAdmin" || path === "ai.modelAssistant") {
     const s = value == null ? "" : String(value).trim();
     return s === "" || isGroqModelAllowed(s) ? s : "";
   }

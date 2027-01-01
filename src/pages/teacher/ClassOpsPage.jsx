@@ -43,11 +43,11 @@ export default function ClassOpsPage({ showToast, parentChild=null, assistantOnl
   const [form,setForm]=useState(EMPTY_FORM);
   const [makeup,setMakeup]=useState(null);
   const [statusFilter,setStatusFilter]=useState("all"); const [search,setSearch]=useState("");
-  const [assistantOpen,setAssistantOpen]=useState(false); const [editingName,setEditingName]=useState(false); const [nameDraft,setNameDraft]=useState("");
+  const [assistantOpen,setAssistantOpen]=useState(false); const [command,setCommand]=useState(""); const [atasks,setAtasks]=useState([]); const [amodel,setAmodel]=useState(null); const [amodelSel,setAmodelSel]=useState(""); const [editingName,setEditingName]=useState(false); const [nameDraft,setNameDraft]=useState("");
   const [overview,setOverview]=useState(null); const [student360,setStudent360]=useState(null); const [weakness,setWeakness]=useState(null); const [focusStudentId,setFocusStudentId]=useState(parentChild?.id||""); const [focusClassId,setFocusClassId]=useState(""); const [morning,setMorning]=useState(null); const [roster,setRoster]=useState({classes:[],students:[]});
   const load=useCallback(async()=>{
     setLoading(true); setError("");
-    try{ if(kind==="morning"||kind==="month-end"){ setMorning(await apiFetch("/api/class-ops/morning")); setItems([]); return; }
+    try{ if(kind==="morning"||kind==="month-end"){ setMorning(await apiFetch("/api/class-ops/morning")); setItems([]); if(!isParent){ const r=await apiFetch("/api/class-ops/assistant-tasks").catch(()=>null); if(r){setAtasks(r.items||[]); setAmodel(r.model); setAmodelSel(r.model?.effective||"");} } return; }
       if(kind==="student-360"){ const sid=parentChild?.id||focusStudentId; setItems([]);
         setStudent360(sid?await apiFetch(`/api/class-ops/student-360/${sid}`):null); return; }
       if(kind==="weakness-map"){ setItems([]);
@@ -187,6 +187,34 @@ export default function ClassOpsPage({ showToast, parentChild=null, assistantOnl
         <div><span>Chi tiêu</span><strong>{money(morning.monthEnd.expenses)}</strong></div>
         <div><span>Buổi học thêm</span><strong>{morning.monthEnd.sessionsDone}/{morning.monthEnd.sessionsTotal}</strong></div>
         <div><span>Ghi bán trú</span><strong>{morning.monthEnd.healthLogs}</strong></div></div>}
+      {!isParent&&<div className="assistant-tasks">
+        <h3>🎯 Giao việc cho {morning.assistantName||"Sao Nhỏ"}</h3>
+        <p className="class-ops__hint">Ví dụ: “19h tối nay nhắc em An học bài”, “chiều mai nhắc phụ huynh em Bình đóng học phí”, “7h sáng mai nhắc cả lớp 2A5 làm bài tập”. Trợ lí tự lên lịch và gửi thông báo đúng giờ.</p>
+        <div className="assistant-tasks__form">
+          <Input value={command} onChange={setCommand} placeholder="Nhập lệnh giao việc cho trợ lí..." aria-label="Lệnh giao việc"/>
+          <Button variant="primary" disabled={saving||!command.trim()} onClick={async()=>{ setSaving(true);
+            try{ const r=await apiFetch("/api/class-ops/assistant-tasks",{method:"POST",body:{command:command.trim()}});
+              showToast?.(`Đã giao việc: nhắc lúc ${r.task.time} ngày ${r.task.date}`,"success"); setCommand(""); load();
+            }catch(e){showToast?.(e.message,"error");} finally{setSaving(false);} }}>{saving?"Đang giao...":"Giao việc"}</Button>
+        </div>
+        {amodel&&<div className="assistant-tasks__model">
+          <span>Model AI: <strong>{amodel.effective||"chưa cấu hình"}</strong>{amodel.hasKey?"":" · chưa có GROQ_API_KEY (dùng parser quy tắc)"}</span>
+          <Select value={amodelSel} onChange={setAmodelSel} aria-label="Chọn model trợ lí" options={(amodel.options||[]).map(o=>({value:o.id,label:o.label}))}/>
+          <Button variant="ghost" disabled={saving} onClick={async()=>{ setSaving(true);
+            try{ const r=await apiFetch("/api/class-ops/assistant-model",{method:"PUT",body:{model:amodelSel}});
+              setAmodel(r.model); showToast?.("Đã lưu model trợ lí","success");
+            }catch(e){showToast?.(e.message,"error");} finally{setSaving(false);} }}>Lưu model</Button>
+        </div>}
+        {atasks.length===0?<p className="class-ops__hint">Chưa giao việc nào.</p>
+        :<ul className="assistant-tasks__list">{atasks.map(t=><li key={t.id}>
+          <div><strong>{t.title}</strong> <span className={`class-ops__badge is-${t.status==="done"?"done":"open"}`}>{({scheduled:"Đang chờ",running:"Đang chạy",done:"Đã xong",failed:"Lỗi",cancelled:"Đã huỷ"})[t.status]||t.status}</span>
+            <div className="class-ops__meta"><span>🕒 {t.time} {t.date}</span><span>{t.source==="ai"?`🤖 AI ${t.model}`:"📐 Parser quy tắc"}</span>{t.sentCount!=null&&<span>Đã gửi {t.sentCount} thông báo</span>}</div>
+            <p className="class-ops__note">“{t.command}” → {t.message}</p>
+            {(t.log||[]).map((l,i)=><p key={i} className="assistant-tasks__log">{String(l.at||"").slice(0,16).replace("T"," ")} · {l.text}</p>)}
+          </div>
+          {t.status==="scheduled"&&<Button variant="danger" onClick={async()=>{ try{ await apiFetch(`/api/class-ops/assistant-tasks/${t.id}/cancel`,{method:"POST",body:{}}); showToast?.("Đã huỷ việc"); load(); }catch(e){showToast?.(e.message,"error");} }}>Huỷ</Button>}
+        </li>)}</ul>}
+      </div>}
       <div className="morning-log"><span>● Đang đồng bộ dữ liệu thật</span>
         {morning.log.map(i=><p key={i.id}>{String(i.updatedAt||"").slice(0,16).replace("T"," ")} · {i.title} · {STATUS_LABEL[i.status]||i.status}</p>)}</div>
     </div>}

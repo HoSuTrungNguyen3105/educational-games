@@ -87,6 +87,7 @@ export const AI_MODEL_PURPOSE_KEYS = {
   lesson: "ai.modelLesson", // AI tạo bài học (AI Lesson Creator)
   quiz: "ai.modelQuiz",     // AI tạo câu hỏi / bộ đề
   admin: "ai.modelAdmin",   // Tra cứu AI của admin (tool-use)
+  assistant: "ai.modelAssistant", // Trợ lí Sao Nhỏ giao việc (parse lệnh)
 };
 
 /**
