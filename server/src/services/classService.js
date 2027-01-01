@@ -124,9 +124,9 @@ async function enrichClasses(docs) {
   if (teacherIds.length > 0) {
     const teachers = await getCollection("users")
       .find({ id: { $in: teacherIds } })
-      .project({ id: 1, name: 1 })
+      .project({ id: 1, name: 1, fullName: 1 })
       .toArray();
-    for (const t of teachers) nameByTeacherId.set(t.id, t.name);
+    for (const t of teachers) nameByTeacherId.set(t.id, t.fullName || t.name);
   }
 
   return docs.map((c) => ({

@@ -77,7 +77,7 @@ r.get("/roster", async (req,res)=>{
       for(const st of await classService.getClassStudents(c.id))
         students.push({id:st.id,name:st.fullName||st.name||st.username,classId:c.id,classCode:c.code});
     }
-    return sendSuccess(res,{classes:classes.map(c=>({id:c.id,name:c.name,code:c.code,studentCount:c.studentCount??null})),students});
+    return sendSuccess(res,{classes:classes.map(c=>({id:c.id,name:c.name,code:c.code,schoolYear:c.schoolYear||"",status:c.status||"",studentCount:c.studentCount??null,teacherName:c.teacherName||null})),students});
   }catch(e){ return sendError(res,e.message,500); }
 });
 // Tạo học phí cho cả lớp trong MỘT request; bỏ qua em đã có cùng khoản
