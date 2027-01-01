@@ -19,7 +19,7 @@ const must = [
   [page, 'type: "gq:key"', "trang cha forward keydown/keyup"],
   [page, "contentWindow?.focus()", "focus iframe khi load"],
   [page, "tabIndex={0}", "iframe focusable"],
-  [manifest, "congvienparkour/parkour', type: 'play-to-learn', playMode: 'offline', version: 6", "bump version parkour"],
+  [manifest, "congvienparkour/parkour', type: 'play-to-learn', playMode: 'offline', version: 7", "bump version parkour"],
 ];
 for (const [src, needle, label] of must) {
   if (!src.includes(needle)) throw new Error(`check-parkour-wasd FAIL: thieu ${label} (${needle})`);

@@ -17,7 +17,7 @@ const must=[
  [game,"pointerlockchange","đồng bộ trạng thái khóa chuột"],
  [game,"MÀN ĐỈNH CAO CẦU VỒNG","màn đỉnh cao"],[game,"'summit'","quest đỉnh vinh quang"],
  [game,"parkCp(70,18.6,72,'Màn Đỉnh Cao')","checkpoint màn đỉnh cao"],
- [manifest,"version: 6","bump version parkour"],
+ [manifest,"version: 7","bump version parkour"],
  [offlinePage,"allow-pointer-lock","iframe offline cap quyen khoa chuot"],
  [offlinePage,'allow="pointer-lock"',"permissions policy pointer-lock"],
  [game,"cam.rotation.order='YXZ'","camera yaw truoc pitch"],

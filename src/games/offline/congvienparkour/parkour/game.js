@@ -20,7 +20,7 @@ function plat(x,y,z,w,d,c,o={}){
  const th=o.th||0,k=o.k||0;let m;
  if(o.r){m=cyl(o.r,.4,c,x,y-.2,z,scene,24)}
  else{m=box(w,.3,Math.hypot(d,k*d),c,x,y-.15,z);m.rotation.order='YXZ';m.rotation.set(-Math.atan(k),th,0)}
- const q={m,x,y,z,w,d,th,k:0,shake:0,dx:0,dy:0,dz:0,...o};plats.push(q);return q}
+ const q={m,x,y,z,w,d,th,k:0,shake:0,dx:0,dy:0,dz:0,cos:Math.cos(th),sin:Math.sin(th),...o};plats.push(q);return q}
 
 // Một đoạn đường từ A tới B: s = quãng đường dọc, u = lệch sang bên
 function lane(A,B){
@@ -445,7 +445,7 @@ const jelly=box(.9,.9,.9,PUR,0,0,0);for(const s of[-.2,.2])box(.2,.25,.05,WHT,s,
 const shadow=new T.Mesh(new T.CircleGeometry(.35,16),new T.MeshBasicMaterial({color:0,transparent:true,opacity:.4,depthWrite:false}));shadow.rotation.x=-Math.PI/2;scene.add(shadow);
 cam.rotation.order='YXZ';scene.add(cam);for(const s of[-1,1]){const h=box(.11,.1,.45,0xf1c39a,s*.34,-.34,-.6,cam);h.rotation.set(.3,s*.2,0)}
 let p,cp=0,yaw=0,pitch=-.1,t=0,time=0,falls=0,run=false,started=false,away=0,clock=0,call=0,coyote=0,toast='',toastT=0,last=0,zipZ=null,zipU=0;
-let hard=false;
+let hard=false,jumpBuf=0;
 // VẬT PHẨM
 const KINDS={jump:{n:'Kẹo lò xo: nhảy cao',c:GRN,t:12},speed:{n:'Soda: chạy nhanh',c:BLUE,t:10},float:{n:'Kẹo bông: rơi chậm',c:PINK,t:12},shield:{n:'Khiên kẹo dẻo: đỡ 1 cú',c:YEL,t:1}};
 const fx={jump:0,speed:0,float:0,shield:0},items=[],types=Object.keys(KINDS);let safeT=0;
@@ -466,9 +466,8 @@ function hit(){if(safeT>0)return;if(fx.shield){fx.shield=0;safeT=1.5;say('Khiên
 const K={},v3=new T.Vector3();
 const say=(m,s=2.5)=>{toast=m;toastT=s};
 const got=()=>stars.filter(s=>s.got).length;
-function inside(q,x,z,pad=.22){const a=x-q.m.position.x,b=z-q.m.position.z;if(q.r)return Math.hypot(a,b)<=q.r+pad*.6;
- const c=Math.cos(q.th),s=Math.sin(q.th);return Math.abs(a*c-b*s)<=q.w/2+pad&&Math.abs(a*s+b*c)<=q.d/2+pad}
-function height(q,x,z){return q.k?q.y+q.k*((x-q.m.position.x)*Math.sin(q.th)+(z-q.m.position.z)*Math.cos(q.th)):q.y}
+const PH=window.ParkourPhysics,inside=PH.inside,height=PH.height;
+let grid=null;const nearPlats=(x,z)=>grid?grid.near(x,z):plats;
 function respawn(){const c=cps[cp];p={x:c.x,y:c.y+.05,z:c.z,vy:0,j:0,on:null,vx:0,vz:0,kx:0,kz:0};zipZ=null;away=0;
  for(const q of plats)if(q.shake){q.shake=0;q.m.visible=true}
  yaw=c.yaw??(c.I===hub?0:Math.atan2(c.x,c.z))}
@@ -516,8 +515,8 @@ function isTyping(e){const t=e.target;return!!t&&(t.isContentEditable||['INPUT',
 addEventListener('keydown',e=>{if(isTyping(e)||e.metaKey||e.ctrlKey||e.altKey)return;const code=normKey(e);
  if(MOVEKEYS.has(code))e.preventDefault();
  if(code==='KeyB'&&!e.repeat)document.body.classList.toggle('bw');
- if(!run)return;K[code]=1;
- if(code==='Space'&&!e.repeat)jump();if(code==='KeyM')menu('Đang tạm dừng');if(code==='KeyR'&&!e.repeat)die()},true);
+ K[code]=1;if(!run)return;
+ if(code==='Space'&&!e.repeat){jumpBuf=.12;jump()}if(code==='KeyM')menu('Đang tạm dừng');if(code==='KeyR'&&!e.repeat)die()},true);
 $('bw').onclick=e=>{e.currentTarget.blur();document.body.classList.toggle('bw');focusGame()};
 addEventListener('keyup',e=>{K[normKey(e)]=0},true);
 // Mat focus (click ra ngoai/doi tab) thi nha het phim + joystick, tranh ket phim chay mai
@@ -558,9 +557,10 @@ cv.onpointerdown=e=>{drag={id:e.pointerId,x:e.clientX,y:e.clientY};cv.setPointer
 cv.onpointermove=e=>{if(document.pointerLockElement===cv)look(e.movementX,e.movementY,.0025);else if(drag&&drag.id===e.pointerId){look(e.clientX-drag.x,e.clientY-drag.y,.006);drag.x=e.clientX;drag.y=e.clientY}};
 cv.onpointerup=cv.onpointercancel=()=>drag=null;
 
+let dynPlats=null;
 function world(dt){
  const s5=clock%5;
- for(const q of plats){q.dx=q.dy=q.dz=0;if(q.locked){q.m.visible=false;continue}
+ for(const q of dynPlats){q.dx=q.dy=q.dz=0;if(q.locked){q.m.visible=false;continue}
   if(q.swing){const v=Math.sin(t*1.5+q.ph)*q.swing,x=q.x+q.F.rx*v,z=q.z+q.F.rz*v;q.dx=x-q.m.position.x;q.dz=z-q.m.position.z;q.m.position.x=x;q.m.position.z=z}
   if(q.lift){const y=q.lift.base+Math.sin(t*q.lift.sp)*q.lift.amp;q.dy=y-q.y;q.y=y;q.m.position.y=y-.15}
   if(q.spin)q.m.rotation.y+=q.spin*dt;
@@ -578,7 +578,7 @@ function world(dt){
  goal.rotation.y+=dt;
 }
 
-function update(dt){
+function update(dt,final=true){
  t+=dt;time+=dt;toastT-=dt;
  const d=demon.loc(p.x,p.z),inDemon=Math.abs(d.u)<4&&d.s>3&&d.s<19.5;
  let note='';
@@ -601,20 +601,29 @@ function update(dt){
    if(on.roll){p.x+=fz*on.roll*dt;p.z-=fx*on.roll*dt}}
   const wx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*(fx.speed?9:6)*mag/len,wz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*(fx.speed?9:6)*mag/len;
   const grip=on&&on.ice?Math.min(1,dt*1.8):1;p.vx+=(wx-p.vx)*grip;p.vz+=(wz-p.vz)*grip;
-  const ox=p.x,oz=p.z,old=p.y;p.x+=(p.vx+p.kx)*dt;p.z+=(p.vz+p.kz)*dt;p.kx*=Math.pow(.05,dt);p.kz*=Math.pow(.05,dt);
+  const old=p.y;
+  // Di chuyển tách trục X rồi Z + chặn cạnh sàn: đâm tường thì trượt dọc
+  // tường, không xuyên vào trong sàn rồi bị hất/đẩy ra khi qua khu vực khác.
+  const cands=nearPlats(p.x,p.z);
+  const sideBlock=(nx,nz)=>{for(const q of cands)if(q!==on&&PH.sideHit(q,nx,nz,p.y)&&!PH.sideHit(q,p.x,p.z,p.y))return true;return false};
+  let nx=p.x+(p.vx+p.kx)*dt;if(sideBlock(nx,p.z)){nx=p.x;p.vx=0;p.kx=0}p.x=nx;
+  let nz=p.z+(p.vz+p.kz)*dt;if(sideBlock(p.x,nz)){nz=p.z;p.vz=0;p.kz=0}p.z=nz;
+  p.kx*=Math.pow(.05,dt);p.kz*=Math.pow(.05,dt);
   p.vy=Math.max(p.vy-20*dt,fx.float?-4:-20);
+  // Leo lưới: W leo lên ngay, S tụt xuống ngay, không giữ phím thì bám yên.
+  // Bản cũ luôn đẩy lùi khỏi lưới nên W phải bấm 2-3 lần mới ăn.
   for(const n of nets){const l=n.F.loc(p.x,p.z);if(Math.abs(l.u)<2.2&&p.y<n.top&&p.y>n.y-1&&l.s<n.s+.5&&l.s>n.s-.7){
-   const push=Math.min(l.s,n.s-.35)-l.s;p.x+=n.F.dx*push;p.z+=n.F.dz*push;p.j=0;p.vy=f>0||K.Space?4.5:Math.max(p.vy,-1)}}
+   const push=Math.min(l.s,n.s-.35)-l.s;p.x+=n.F.dx*push;p.z+=n.F.dz*push;p.j=0;
+   p.vy=f>0||K.Space?5:f<0?-3.5:0}}
   for(const q of fans)if(Math.hypot(p.x-q.x,p.z-q.z)<1.4&&p.y>q.y-.5&&p.y<q.top){p.vy=Math.min(p.vy+55*dt,7);p.j=1}
   p.y+=p.vy*dt;p.on=null;
-  for(const q of plats){if(!q.m.visible||p.vy>0||!inside(q,p.x,p.z))continue;
-   const h=height(q,p.x,p.z),was=height(q,ox,oz)-q.dy;
-   if(old>=was-.35&&p.y<=h+(q.k&&on===q?.4:0)){p.y=h;p.vy=0;p.on=q;p.j=0;
-    if(hard&&q.crumble&&!q.shake)q.shake=.001;if(q.tramp){p.vy=14;p.j=1;p.on=null}if(q.spring){p.vy=q.spring;p.j=1;p.on=null}break}}
-  for(const c of poles)if(Math.hypot(p.x-c.x,p.z-c.z)<.8&&p.y<c.top){p.j=0;p.vy=f>0||K.Space?5:Math.max(p.vy,-1)}
+  if(p.vy<=0){const g=PH.pickGround(nearPlats(p.x,p.z),p.x,p.z,old,p.y,!!on);
+   if(g){const q=g.q;p.y=g.h;p.vy=0;p.on=q;p.j=0;
+    if(hard&&q.crumble&&!q.shake)q.shake=.001;if(q.tramp){p.vy=14;p.j=1;p.on=null}if(q.spring){p.vy=q.spring;p.j=1;p.on=null}}}
+  for(const c of poles)if(Math.hypot(p.x-c.x,p.z-c.z)<.8&&p.y<c.top){p.j=0;p.vy=f>0||K.Space?5.5:f<0?-3.5:0}
   for(const z of zips)if(v3.set(p.x,p.y+2,p.z).distanceTo(z.A)<1.3){zipZ=z;zipU=0;break}
  }
- coyote=p.on?.12:coyote-dt;
+ coyote=p.on?.12:coyote-dt;jumpBuf-=dt;if(jumpBuf>0&&(p.on||coyote>0)){jumpBuf=0;jump()}
  for(const z of zips)if(z!==zipZ)z.h.position.set(z.A.x,z.A.y-1,z.A.z);
  // chướng ngại
  for(const b of bars){const a=b.m.rotation.y,x=p.x-b.x,w=p.z-b.z,along=x*Math.cos(a)-w*Math.sin(a),side=x*Math.sin(a)+w*Math.cos(a);
@@ -640,24 +649,34 @@ function update(dt){
  if(cps[cp].f&&p.y<cps[cp].y-7)die();
  if(p.y<-9)die();
  // bóng dưới chân để canh điểm đáp
- let low=-99;for(const q of plats)if(q.m.visible&&inside(q,p.x,p.z,0)){const h=height(q,p.x,p.z);if(h<=p.y+.1&&h>low)low=h}
+ let low=-99;for(const q of nearPlats(p.x,p.z))if(q.m.visible&&inside(q,p.x,p.z,0)){const h=height(q,p.x,p.z);if(h<=p.y+.1&&h>low)low=h}
  shadow.visible=low>-99;shadow.position.set(p.x,low+.04,p.z);
  cam.position.set(p.x,p.y+1.6,p.z);cam.rotation.set(pitch,yaw,0);
- $('hud').textContent=note||(toastT>0?toast:`Tầng ${Math.max(0,Math.floor((p.y+.1)/2.4))}/${top} · Sao ${got()}/${stars.length} · Xu ${coinN} · Thử thách ${quests.filter(q=>q.done).length}/${quests.length} · Điểm ${score()} · ${time.toFixed(0)}s`+(racing?` · ĐUA ${raceT.toFixed(1)}s`:''));
- for(const k of['jump','speed','float','shield']){const el=$('ab-'+k);if(el){el.classList.toggle('on',!!fx[k]);el.querySelector('b').textContent=fx[k]?(k==='shield'?'Có':Math.ceil(fx[k])+'s'):'—'}}
- if((frame=(frame+1)%6)===0)drawMap();
+ if(!final)return;
+ const hudTxt=note||(toastT>0?toast:`Tầng ${Math.max(0,Math.floor((p.y+.1)/2.4))}/${top} · Sao ${got()}/${stars.length} · Xu ${coinN} · Thử thách ${quests.filter(q=>q.done).length}/${quests.length} · Điểm ${score()} · ${time.toFixed(0)}s`+(racing?` · ĐUA ${raceT.toFixed(1)}s`:''));
+ if(hudTxt!==lastHud){lastHud=hudTxt;$('hud').textContent=hudTxt}
+ for(const k of['jump','speed','float','shield']){const el=$('ab-'+k);if(el){el.classList.toggle('on',!!fx[k]);const v=fx[k]?(k==='shield'?'Có':Math.ceil(fx[k])+'s'):'—';const b=el.querySelector('b');if(b.textContent!==v)b.textContent=v}}
+ if((frame=(frame+1)%15)===0)drawMap();
 }
-let frame=0;
+let frame=0,lastHud='';
 const map=$('map').getContext('2d');
+let mapBase=null;
 function drawMap(){const k=1.12,X=x=>130+x*k,Y=z=>92+z*k,dot=(x,z,r,col)=>{map.fillStyle=col;map.beginPath();map.arc(X(x),Y(z),r,0,7);map.fill()};
- map.clearRect(0,0,260,260);
- for(const q of plats)if(q.m.visible&&!q.isle)dot(q.m.position.x,q.m.position.z,3,'#999');
+ if(mapBase){map.clearRect(0,0,260,260);map.drawImage(mapBase,0,0)}
+ else{map.clearRect(0,0,260,260);
+ for(const q of plats)if(q.m.visible&&!q.isle)dot(q.m.position.x,q.m.position.z,3,'#999');}
  for(const I of isles)dot(I.x,I.z,I.r*k,'#cbd5e1');
  dot(0,64,18*k,'#fde68a');dot(62,76,16*k,'#fbcfe8');dot(86,64,10*k,'#fde68a');dot(0,100,15.5*k,'#bae6fd');dot(0,110,5.6*k,'#7dd3fc');dot(-27,80,7.5*k,'#bbf7d0');dot(27,80,7.5*k,'#bae6fd');
+ if(!mapBase){mapBase=document.createElement('canvas');mapBase.width=mapBase.height=260;mapBase.getContext('2d').drawImage($('map'),0,0)}
  for(const s of stars)if(!s.got)dot(s.I.x,s.I.z,8,'#e0a800');
  dot(0,0,10,'#d96a8a');
  map.save();map.translate(X(p.x),Y(p.z));map.rotate(-yaw);map.fillStyle='#d96a5a';map.beginPath();map.moveTo(0,-14);map.lineTo(9,9);map.lineTo(-9,9);map.fill();map.restore()}
-function loop(now){const dt=Math.max(0,Math.min((now-last)/1000,.033));last=now;if(run)update(dt);ren.render(scene,cam);requestAnimationFrame(loop)}
+// Bước vật lí cố định 120Hz: máy lag/màn 120Hz đều cho cùng kết quả,
+// không xuyên sàn khi khung hình dài, W/S ăn ngay ở bước kế tiếp.
+const STEP=1/120;let acc=0;
+function loop(now){let dt=Math.max(0,Math.min((now-last)/1000,.1));last=now;
+ if(run){acc+=dt;let n=0;while(run&&acc>=STEP&&n<12){acc-=STEP;n++;update(STEP,acc<STEP)}if(n===12)acc=0}
+ ren.render(scene,cam);requestAnimationFrame(loop)}
 for(const q of tower)q.m.visible=false;
 reset();cam.position.set(0,26,52);cam.rotation.set(-.45,0,0);
 // GỘP VẬT ĐỨNG YÊN để giảm số lần vẽ
@@ -675,5 +694,7 @@ function bake(){
  for(const[c,[a,n]]of tris)scene.add(new T.Mesh(geo(a,n),new T.MeshLambertMaterial({color:c})));
  scene.add(new T.LineSegments(geo(lines),ink));
 }
+grid=PH.buildGrid(plats);
+dynPlats=plats.filter(q=>q.swing||q.lift||q.spin||q.blink!==undefined||q.tile!==undefined||q.crumble||q.locked);
 bake();
 requestAnimationFrame(loop);

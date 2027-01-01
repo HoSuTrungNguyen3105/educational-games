@@ -76,6 +76,7 @@ async function loadParkourFolderHtml() {
   return index
     .replace(/<link[^>]*href="style\.css"[^>]*>/i, () => `<style>${byName["style.css"] || ""}</style>`)
     .replace(/<script[^>]*src="three\.min\.js"[^>]*><\/script>/i, () => `<script>${inlineJs(byName["three.min.js"])}</script>`)
+    .replace(/<script[^>]*src="physics\.js"[^>]*><\/script>/i, () => `<script>${inlineJs(byName["physics.js"])}</script>`)
     .replace(/<script[^>]*src="game\.js"[^>]*><\/script>/i, () => `<script>${inlineJs(byName["game.js"])}</script>`);
 }
 
