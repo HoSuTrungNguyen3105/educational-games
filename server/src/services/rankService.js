@@ -272,3 +272,49 @@ export async function getClassLeaderboard(requester, classIdParam) {
   const myRow = rows.find((r) => r.id === me.id) || null;
   return { classId, className: cls?.name || null, students: rows, me: myRow };
 }
+
+/** Tuần VN (thứ Hai–Chủ nhật) chứa date: { weekKey, startDay, endDay }. */
+export function vietnamWeekRange(date = new Date()) {
+  const dayKey = vietnamDayKey(date);
+  const d = new Date(`${dayKey}T00:00:00Z`);
+  const dow = (d.getUTCDay() + 6) % 7;
+  const mon = new Date(d.getTime() - dow * 86400000);
+  const sun = new Date(mon.getTime() + 6 * 86400000);
+  const fmt = (x) => x.toISOString().slice(0, 10);
+  return { weekKey: fmt(mon), startDay: fmt(mon), endDay: fmt(sun) };
+}
+
+/** Xếp hạng theo tuần từ sổ cái rank (tự reset mỗi thứ Hai, giờ VN). */
+export async function getWeeklyLeaderboard(limit = 50) {
+  const { weekKey, startDay, endDay } = vietnamWeekRange();
+  const rows = await ledger()
+    .find({ dayKey: { $gte: startDay, $lte: endDay } })
+    .project({ userId: 1, points: 1, win: 1, source: 1 })
+    .toArray();
+  const byUser = new Map();
+  for (const r of rows) {
+    const cur = byUser.get(r.userId) || { weeklyPoints: 0, weeklyWins: 0, gamePoints: 0, examPoints: 0 };
+    cur.weeklyPoints += r.points || 0;
+    if (r.win) cur.weeklyWins += 1;
+    if (r.source === "game") cur.gamePoints += r.points || 0;
+    if (r.source === "exam") cur.examPoints += r.points || 0;
+    byUser.set(r.userId, cur);
+  }
+  const ids = [...byUser.keys()];
+  const docs = ids.length
+    ? await users().find({ id: { $in: ids }, role: "student" })
+      .project({ id: 1, name: 1, username: 1, avatarLoadout: 1, coins: 1 }).toArray()
+    : [];
+  const students = docs
+    .map((u) => ({ ...u, ...byUser.get(u.id) }))
+    .sort((a, b) => b.weeklyPoints - a.weeklyPoints || b.weeklyWins - a.weeklyWins
+      || String(a.name || "").localeCompare(String(b.name || ""), "vi"))
+    .slice(0, Math.max(1, Math.min(100, limit)))
+    .map((u, i) => ({
+      rank: i + 1, id: u.id, name: u.name || u.username || "Học sinh",
+      username: u.username || "", avatarLoadout: u.avatarLoadout || null,
+      coins: u.coins || 0, weeklyPoints: u.weeklyPoints, weeklyWins: u.weeklyWins,
+      gamePoints: u.gamePoints, examPoints: u.examPoints,
+    }));
+  return { weekKey, startDay, endDay, students };
+}

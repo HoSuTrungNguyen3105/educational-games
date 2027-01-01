@@ -16,7 +16,6 @@ import useReminderAlert from "../hooks/useReminderAlert.js";
 import { useCheckin } from "../hooks/useCheckin.js";
 import { canAccessAgeRestrictedContent } from "../games/offline/games-src/manifest.js";
 import { useSiteConfig } from "../hooks/useSiteConfig.js";
-import { loadSiteConfig } from "../lib/siteConfig.js";
 import { homeBackgroundAssetPath, normalizeHomeBackground } from "../lib/homeBackgrounds.js";
 import { useKidSettings } from "../lib/kidSettings.js";
 import { navigate } from "../lib/router.js";
@@ -240,7 +239,7 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
 
   // Ảnh nền trang chủ do admin chọn ở Cài đặt; vào home là tải lại cấu hình.
   const homeBgUrl = homeBackgroundAssetPath(normalizeHomeBackground(site.homeBackground), import.meta.env.BASE_URL);
-  useEffect(() => { loadSiteConfig({ maxAgeMs: 60000 }); }, []);
+  // Site config đã nạp một lần ở App; home không gọi lại (tối ưu API thừa).
 
   // Tổng số trò chơi đang chờ bé (học tập + thư giãn + nhập vai) cho câu chào.
   const canSeeAgeRestricted = canAccessAgeRestrictedContent(userAuth?.user);

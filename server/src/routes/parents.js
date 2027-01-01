@@ -5,6 +5,7 @@ import { getCollection } from "../db.js";
 import * as parentService from "../services/parentService.js";
 import * as parentControlService from "../services/parentControlService.js";
 import * as notificationService from "../services/notificationService.js";
+import * as familyWeekend from "../services/familyWeekendMissionService.js";
 import * as weeklyDigest from "../services/weeklyReportDigestService.js";
 import {
   issueRefreshToken, setRefreshCookie,
@@ -577,6 +578,16 @@ router.get("/my-controls", authenticate, requireRoles("student"), async (req, re
   } catch (e) {
     return fail(res, e);
   }
+});
+
+// Nhiệm vụ coop gia đình cuối tuần (Chơi cùng con).
+router.get("/family-weekend-mission", authenticate, requireRoles("parent"), async (req, res) => {
+  try { sendSuccess(res, await familyWeekend.getFamilyWeekendMissions(req.user.sub)); }
+  catch (e) { return fail(res, e); }
+});
+router.post("/family-weekend-mission/claim", authenticate, requireRoles("parent"), async (req, res) => {
+  try { sendSuccess(res, await familyWeekend.claimFamilyWeekendMission(req.user.sub, req.body?.studentId), "Đã nhận thưởng nhiệm vụ cuối tuần"); }
+  catch (e) { return fail(res, e); }
 });
 
 export default router;

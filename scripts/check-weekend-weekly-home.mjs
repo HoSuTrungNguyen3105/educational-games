@@ -1,0 +1,15 @@
+import fs from "node:fs";
+const read=(f)=>fs.readFileSync(f,"utf8");
+const rank=read("server/src/services/rankService.js");
+if(!rank.includes("getWeeklyLeaderboard")||!rank.includes("vietnamWeekRange")) throw new Error("weekly rank missing");
+const mission=read("server/src/services/familyWeekendMissionService.js");
+if(!mission.includes("WEEKEND_TARGET = 3")||!mission.includes("family_weekend_missions")) throw new Error("weekend mission missing");
+const notif=read("src/hooks/useHomeNotifications.js");
+if(notif.includes("listBanner()")) throw new Error("home still calls banner API separately");
+const home=read("src/screens/HomeScreen.jsx");
+if(home.includes("loadSiteConfig({")) throw new Error("home still reloads site config");
+const lb=read("src/pages/user/LeaderboardPage.jsx");
+if(!lb.includes("Tuần này")||!lb.includes("weeklyPoints")) throw new Error("weekly tab missing");
+const play=read("src/pages/user/parent/PlayTogetherSection.jsx");
+if(!play.includes("family-weekend-mission")) throw new Error("weekend UI missing");
+console.log("check-weekend-weekly-home OK");

@@ -13,12 +13,15 @@ export default function useHomeNotifications(userAuth) {
   const loadNotifications = async () => {
     if (!userAuth?.user) return;
     try {
-      const [all, banner] = await Promise.all([
-        notificationService.list(),
-        notificationService.listBanner().catch(() => []),
-      ]);
-      setNotifications(all);
-      setBannerNotifications(Array.isArray(banner) ? banner : []);
+      // Tối ưu home: một API duy nhất, banner lọc từ cùng danh sách
+      // theo đúng dấu nguồn admin-broadcast (không gọi ?source=broadcast nữa).
+      const all = await notificationService.list();
+      const list = Array.isArray(all) ? all : [];
+      setNotifications(list);
+      setBannerNotifications(list.filter((n) =>
+        n?.source === "admin-broadcast" || n?.data?.source === "admin-broadcast"
+        || n?.type === "BROADCAST" || n?.data?.selfPreview
+        || ["class-students","class-parents","all-students","all-parents","all-teachers","everyone","user"].includes(n?.data?.audience)));
     } catch { /* ignore */ }
   };
 
