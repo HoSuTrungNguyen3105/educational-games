@@ -58,6 +58,12 @@ const PURPOSE_ROWS = [
     desc: "Quản trị hỏi AI trong khu quản trị (AI tự chọn công cụ) + phân tích học tập. Nên dùng model lớn để chọn công cụ chính xác.",
     emptyLabel: "Dùng model chung",
   },
+  {
+    key: "modelAssistant", purpose: "assistant", icon: Sparkles,
+    label: "Trợ lí Sao Nhỏ (giao việc)",
+    desc: "Phân tích lệnh giao việc ở Trợ lí sáng thành lịch nhắc học sinh/phụ huynh. Model nhanh là đủ.",
+    emptyLabel: "Dùng model chung",
+  },
 ];
 
 function fmtNum(n) {
@@ -70,7 +76,7 @@ export default function AiManagementPage({ showToast }) {
   const [credit, setCredit] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState({ model: "", modelTutor: "", modelLesson: "", modelQuiz: "", modelAdmin: "", dailyTokenLimit: "", dailyRequestLimit: "" });
+  const [form, setForm] = useState({ model: "", modelTutor: "", modelLesson: "", modelQuiz: "", modelAdmin: "", modelAssistant: "", dailyTokenLimit: "", dailyRequestLimit: "" });
 
   const [n8nUrl, setN8nUrl] = useState("");
   const [n8nStatus, setN8nStatus] = useState(null);
@@ -93,6 +99,7 @@ export default function AiManagementPage({ showToast }) {
         modelLesson: c?.ai?.modelLesson || "",
         modelQuiz: c?.ai?.modelQuiz || "",
         modelAdmin: c?.ai?.modelAdmin || "",
+        modelAssistant: c?.ai?.modelAssistant || "",
         dailyTokenLimit: String(c?.ai?.dailyTokenLimit ?? 200000),
         dailyRequestLimit: String(c?.ai?.dailyRequestLimit ?? 1000),
       });
@@ -148,6 +155,7 @@ export default function AiManagementPage({ showToast }) {
           modelLesson: form.modelLesson,
           modelQuiz: form.modelQuiz,
           modelAdmin: form.modelAdmin,
+          modelAssistant: form.modelAssistant,
           dailyTokenLimit: Math.max(1, Math.round(Number(form.dailyTokenLimit) || 200000)),
           dailyRequestLimit: Math.max(1, Math.round(Number(form.dailyRequestLimit) || 1000)),
         },

@@ -7,6 +7,8 @@ import { sendSuccess, sendError } from "../utils/response.js";
 import * as classService from "../services/classService.js";
 import { createNotification } from "../services/notificationService.js";
 import { getClassHeatmap, getStudentHeatmap } from "../services/heatmapService.js";
+import * as assistantTasks from "../services/assistantTaskService.js";
+import { updateConfig } from "../services/systemConfigService.js";
 
 // classOps — một cô quản lí lớp trường + lớp học thêm (GV11/GV12/GV13/GV14,
 // PH11/PH13/PH14/PH15/PH16/PH17). Một collection class_ops, phân biệt kind.
@@ -140,6 +142,36 @@ r.put("/assistant-name", async (req,res)=>{
       {$set:{title:name,updatedAt:now},$setOnInsert:{id:`ops-${crypto.randomUUID()}`,kind:"assistant-profile",ownerId:req.user.sub,createdBy:req.user.sub,classId:null,studentId:null,status:"done",data:{},createdAt:now}},{upsert:true});
     return sendSuccess(res,{assistantName:name},"Đã đổi tên trợ lí");
   }catch(e){ return sendError(res,e.message,500); }
+});
+
+// Giao việc cho AI trợ lí: nhập lệnh -> AI parse -> lịch -> tự nhắc đúng giờ.
+r.get("/assistant-tasks", async (req,res)=>{
+  try{ if(req.user.role==="parent") return sendError(res,"Không có quyền",403);
+    return sendSuccess(res,{items:await assistantTasks.listAssistantTasks(req.user),
+      model:await assistantTasks.assistantModelSettings()});
+  }catch(e){ return sendError(res,e.message,e.status||500); }
+});
+r.post("/assistant-tasks", async (req,res)=>{
+  try{ if(req.user.role==="parent") return sendError(res,"Không có quyền",403);
+    const command=clean(req.body?.command,500);
+    if(!command) return sendError(res,"Nhập lệnh giao việc cho trợ lí",400);
+    const task=await assistantTasks.createAssistantTask(req.user,command,req.body?.override||{});
+    return sendSuccess(res,{task},`Trợ lí đã nhận việc, sẽ nhắc lúc ${task.time} ngày ${task.date}`);
+  }catch(e){ return sendError(res,e.message,e.status||500); }
+});
+r.post("/assistant-tasks/:id/cancel", async (req,res)=>{
+  try{ if(req.user.role==="parent") return sendError(res,"Không có quyền",403);
+    return sendSuccess(res,await assistantTasks.cancelAssistantTask(req.user,req.params.id),"Đã huỷ việc");
+  }catch(e){ return sendError(res,e.message,e.status||500); }
+});
+// Chọn model cho trợ lí ngay tại trang Trợ lí sáng (cùng whitelist Cài đặt).
+r.put("/assistant-model", async (req,res)=>{
+  try{ if(req.user.role!=="admin") return sendError(res,"Chỉ admin chọn model",403);
+    const model=clean(req.body?.model,80);
+    if(model && !assistantTasks.isGroqModelAllowed(model)) return sendError(res,"Model không hợp lệ",400);
+    await updateConfig({ai:{modelAssistant:model}},req.user);
+    return sendSuccess(res,{model:await assistantTasks.assistantModelSettings()},"Đã lưu model trợ lí");
+  }catch(e){ return sendError(res,e.message,e.status||500); }
 });
 r.get("/morning", async (req,res)=>{
   try{

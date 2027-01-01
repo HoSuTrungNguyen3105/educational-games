@@ -16,7 +16,17 @@ const checks=[
  ["server/src/routes/classOps.js","/student-360/"],["server/src/routes/classOps.js","/weakness-map"],
  ["server/src/routes/classOps.js","getStudentHeatmap"],["server/src/routes/classOps.js","linkedChildIds"],
  ["src/lib/sidebarMenu.js","tro-li-sang-rieng"],["src/lib/parentSidebarMenu.js","tro-li-sang-rieng"],["app/root.jsx","class-ops.css?url"],["app/root.jsx","classOpsCss"],["src/main.jsx","class-ops.css"],
- ["src/lib/sidebarMenu.js","morning-assistant"],["src/lib/sidebarMenu.js","new:2027-01-01-tro-li-sang-rieng"],["src/lib/router.js","/dashboard/morning-assistant"],
+ ["src/lib/sidebarMenu.js","morning-assistant"],["src/lib/sidebarMenu.js","update:2027-01-01-giao-viec-ai-tro-li"],["src/lib/router.js","/dashboard/morning-assistant"],
  ["src/pages/teacher/TeacherApp.jsx","admin-morning-assistant"],["src/pages/teacher/ClassOpsPage.jsx","assistantOnly"],["src/lib/adminAccess.js","admin-morning-assistant"]];
+checks.push(
+ ["server/src/services/assistantTaskService.js","processDueAssistantTasks"],
+ ["server/src/services/assistantTaskService.js","parseCommandFallback"],
+ ["server/src/routes/classOps.js","/assistant-tasks"],
+ ["server/src/routes/classOps.js","/assistant-model"],
+ ["server/src/app.js","AssistantTaskScheduler"],
+ ["server/src/services/aiModelConfig.js","modelAssistant"],
+ ["src/pages/teacher/ClassOpsPage.jsx","Giao việc cho"],
+ ["src/pages/teacher/AiManagementPage.jsx","modelAssistant"],
+ ["src/lib/sidebarMenu.js","giao-viec-ai-tro-li"]);
 for(const [p,s] of checks) if(!read(p).includes(s)) throw new Error(`${p} thiếu ${s}`);
 console.log("check-class-ops OK");

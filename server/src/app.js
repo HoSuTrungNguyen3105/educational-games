@@ -83,6 +83,7 @@ import * as reminderService from "./services/reminderService.js";
 import * as scheduledBroadcastService from "./services/broadcastService.js";
 import * as eventService from "./services/eventService.js";
 import * as automationService from "./services/automationService.js";
+import * as assistantTaskService from "./services/assistantTaskService.js";
 import * as dataAdminService from "./services/dataAdminService.js";
 import * as monitoringService from "./services/monitoringService.js";
 import { config } from "./config.js";
@@ -380,6 +381,11 @@ const runAutomationScan = () => {
     .catch((e) => console.error("[AutomationScheduler] Error:", e.message));
 };
 setInterval(runAutomationScan, 10 * 60 * 1000);
+// Giao việc AI trợ lí: quét mỗi 30s việc tới hạn, tự gửi thông báo nhắc.
+setInterval(() => { assistantTaskService.processDueAssistantTasks()
+  .then(({done,failed}) => { if (done||failed) console.log(`[AssistantTaskScheduler] done=${done} failed=${failed}`); })
+  .catch((e) => console.error("[AssistantTaskScheduler] Error:", e.message)); }, 30000);
+console.log("[AssistantTaskScheduler] Started — checking every 30s");
 setTimeout(runAutomationScan, 30000);
 console.log("[AutomationScheduler] Started — checking every 10m");
 
