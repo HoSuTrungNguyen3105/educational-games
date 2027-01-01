@@ -50,3 +50,20 @@ if (!bridge.includes("window.EG_GAME")) fail.push("bridge thiếu EG_GAME");
 
 if (fail.length) { console.error(fail.join("\n")); process.exit(1); }
 console.log(`check-learning-coop-games OK learning=${learning.length} coop=${coop.length}`);
+// Câu hỏi API: StudentApp nạp cả game custom, bridge EG_QUESTIONS chấm
+// server, learning + QuizCoop dùng câu API khi admin đã cấu hình.
+const studentApp = readFileSync(join(root, "src/pages/student/StudentApp.jsx"), "utf8");
+if (studentApp.includes('gameMode === "custom") { setQuestions([])')) fail.push("StudentApp còn bỏ qua API câu hỏi game custom");
+if (!bridge.includes("EG_QUESTIONS") || !bridge.includes("check-answer")) fail.push("bridge thiếu EG_QUESTIONS/check-answer");
+const loader2 = loader;
+if (!loader2.includes("check-answer-result")) fail.push("loader thiếu check-answer-result");
+for (const rel of learning) {
+  const html = readFileSync(join(root, rel), "utf8");
+  if (!html.includes("EG_QUESTIONS.rounds")) fail.push(`${rel} chưa dùng câu API`);
+}
+const quizCoop = readFileSync(join(root, "src/games/coop/quiz-coop/QuizCoop.html"), "utf8");
+if (!quizCoop.includes("EG_QUESTIONS.rounds")) fail.push("QuizCoop chưa dùng câu API");
+const qAdmin = readFileSync(join(root, "src/pages/teacher/QuestionManagement.jsx"), "utf8");
+if (!qAdmin.includes("explanation")) fail.push("admin câu hỏi thiếu explanation");
+if (fail.length) { console.error(fail.join("\n")); process.exit(1); }
+console.log("check-game-questions-api OK");

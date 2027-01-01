@@ -392,6 +392,11 @@ export default function HtmlGameLoader({
         // Game HTML báo đã trả lời 1 câu — giữ lại để server chấm lại.
         const d = msg.data || {};
         recordAnswer(d.questionId ?? d.id, d.value ?? d.answer, d.timeSpent);
+      } else if (msg.type === "check-answer") {
+        const d = msg.data || {};
+        gameService.answer(d.questionId, d.value)
+          .then((res) => postToIframe({ type: "check-answer-result", data: { requestId: d.requestId, correct: !!res?.correct, points: res?.points || 0 } }))
+          .catch(() => postToIframe({ type: "check-answer-result", data: { requestId: d.requestId, correct: false, points: 0, error: true } }));
       } else if (msg.type === "answers") {
         const list = Array.isArray(msg.data?.answers) ? msg.data.answers : [];
         for (const a of list) recordAnswer(a?.questionId, a?.value, a?.timeSpent);

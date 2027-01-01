@@ -16,7 +16,7 @@
  *   </script>
  */
 
-export const ANSWER_BRIDGE_VERSION = "1.2.0";
+export const ANSWER_BRIDGE_VERSION = "1.3.0";
 
 export const ANSWER_BRIDGE_SCRIPT = `
 <!-- EG_ANSWER_BRIDGE_START -->
@@ -101,6 +101,58 @@ export const ANSWER_BRIDGE_SCRIPT = `
   };
 
   window.EG_GAME = window.EG_ANSWER;
+
+  // Câu hỏi admin cấu hình theo API (init.questions từ /api/questions/game/:id).
+  // correctAnswer bị server strip cho học sinh nên chấm qua frame cha
+  // (check-answer -> POST /api/games/answer), không lộ đáp án trước khi trả lời.
+  var _apiQuestions = [];
+  var _checkSeq = 0;
+  var _checkWaiters = {};
+  window.addEventListener("message", function(e) {
+    var d = e && e.data;
+    if (!d) return;
+    if (d.type === "init" && d.data && Array.isArray(d.data.questions)) {
+      _apiQuestions = d.data.questions.filter(function(q) {
+        return q && (q.content || q.question) && Array.isArray(q.options) && q.options.length >= 2;
+      });
+    } else if (d.type === "check-answer-result" && d.data && _checkWaiters[d.data.requestId]) {
+      var w = _checkWaiters[d.data.requestId];
+      delete _checkWaiters[d.data.requestId];
+      w(d.data);
+    }
+  });
+  window.EG_QUESTIONS = {
+    list: function() { return _apiQuestions.slice(); },
+    has: function() { return _apiQuestions.length > 0; },
+    rounds: function(limit) {
+      var list = _apiQuestions.slice(0, limit || _apiQuestions.length);
+      return list.map(function(q) {
+        var opts = q.options.map(function(o) {
+          return typeof o === "string" ? { id: o, content: o } : { id: o.id, content: o.content || o.text || "" };
+        });
+        return {
+          api: true, id: q.id, q: q.content || q.question, text: q.content || q.question,
+          opts: opts.map(function(o) { return o.content; }),
+          optionIds: opts.map(function(o) { return o.id; }),
+          correct: -1, explain: q.explanation || q.explain || "",
+          points: q.points || 100, timeLimit: q.timeLimit || 30
+        };
+      });
+    },
+    check: function(round, optionIdx) {
+      return new Promise(function(resolve) {
+        if (!round || !round.api) { resolve({ correct: optionIdx === (round && round.correct) }); return; }
+        var value = round.optionIds[optionIdx];
+        window.EG_ANSWER.answer(round.id, value);
+        var requestId = "chk" + (++_checkSeq);
+        _checkWaiters[requestId] = resolve;
+        _post("check-answer", { requestId: requestId, questionId: round.id, value: value });
+        setTimeout(function() {
+          if (_checkWaiters[requestId]) { delete _checkWaiters[requestId]; resolve({ correct: false, error: true }); }
+        }, 8000);
+      });
+    }
+  };
 
   // Bridge tự báo ready khi DOM sẵn sàng — game không cần chỉnh gì.
   if (document.readyState === "loading") {
