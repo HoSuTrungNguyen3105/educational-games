@@ -63,7 +63,7 @@ export const PARENT_SECTIONS = [
     id: 'utilities',
     label: 'Tiện ích & cài đặt',
     items: [
-      p('play', 'Chơi cùng con', Gamepad2),
+      p('play', 'Chơi cùng con', Gamepad2, 'play', 'update:2027-01-01-game-questions'),
       p('login-history', 'Lịch sử đăng nhập', History),
       p('settings', 'Cài đặt tài khoản', Settings),
     ],

@@ -294,8 +294,12 @@ export default function StudentApp({ initialGame, coopSession, onExit, toast: to
     // Play-to-win vẫn nạp câu hỏi: game quiz bị gỡ template sai (Khám Phá
     // Vũ Trụ) không có HTML nên PlayGameScreen cần câu hỏi thật — trước
     // đây vào thẳng với questions=[] làm crash "Ôi, có lỗi rồi" (12/12).
-    if (game?.gameMode === "custom") { setQuestions([]); setScreen("play"); return; }
-    const qs = await questionService.listByGame(gid); setQuestions(qs); setScreen("play");
+    // Game custom (học tập/coop đóng gói) vẫn nạp câu hỏi admin cấu hình
+    // theo API: có câu thì game dùng câu API, chưa có thì game tự dùng bộ
+    // câu tích hợp sẵn. Trước đây custom bỏ qua API nên admin sửa câu hỏi
+    // không có tác dụng với các game này.
+    const qs = await questionService.listByGame(gid).catch(() => []);
+    setQuestions(Array.isArray(qs) ? qs : []); setScreen("play");
   };
 
   const handleFinish = async (sessionResult) => {

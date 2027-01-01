@@ -589,6 +589,7 @@
       }
 
       function getQuestions(subject) {
+        if (window.EG_QUESTIONS && EG_QUESTIONS.has()) return EG_QUESTIONS.rounds(TOTAL_QUESTIONS);
         var pool = SAMPLE_QUESTIONS[subject] || SAMPLE_QUESTIONS.general;
         return shuffle(pool).slice(0, TOTAL_QUESTIONS);
       }
@@ -710,7 +711,7 @@
         }
         emitCoopStart({
           subject: state.selectedSubject,
-          qOrder: state.questions.map(function(q) { return pool.indexOf(q); }),
+          qOrder: state.questions.map(function(q) { return pool.indexOf(q); }).filter(function(i){return i>=0;}),
         });
         state.screen = 'playing';
         state.questionIdx = 0;
@@ -729,7 +730,13 @@
         state.player2.answered = true;
         state.player2.answerIdx = om.answerIdx != null ? om.answerIdx : -1;
         var q = currentQ();
-        if (q && state.player2.answerIdx === q.correct) state.player2.score += CORRECT_PTS;
+        if (q && q.api) {
+          EG_QUESTIONS.check(q, state.player2.answerIdx).then(function(res){
+            state._p2Correct = !!res.correct;
+            if (res.correct) state.player2.score += CORRECT_PTS;
+            checkBothAnswered(-1);
+          });
+        } else if (q && state.player2.answerIdx === q.correct) state.player2.score += CORRECT_PTS;
         renderPlayerStatus();
         var bar = document.querySelector('.player-bar');
         if (bar) bar.innerHTML = renderPlayerCard(state.player1, 1) + renderPlayerCard(state.player2, 2);
@@ -737,7 +744,7 @@
       }
 
       function startQuestion() {
-        state.player1.answered = false;
+        state.player1.answered = false; state._p1Correct=false; state._p2Correct=false;
         state.player1.answerIdx = -1;
         state.player2.answered = false;
         state.player2.answerIdx = -1;
@@ -799,6 +806,16 @@
           if (state.screen !== 'playing' || state.player2.answered) return;
           var q = currentQ();
           if (!q) return;
+          if (q.api) {
+            var aiIdx = Math.floor(Math.random() * q.opts.length);
+            state.player2.answered = true; state.player2.answerIdx = aiIdx;
+            EG_QUESTIONS.check(q, aiIdx).then(function(res){
+              state._p2Correct = !!res.correct;
+              if (res.correct) { state.player2.score += CORRECT_PTS; state.teamScore += CORRECT_PTS; }
+              renderPlayerStatus(); checkBothAnswered(-1);
+            });
+            return;
+          }
           var correctChance = 0.6 + Math.random() * 0.25;
           var aiAnswer;
           if (Math.random() < correctChance) {
@@ -838,8 +855,8 @@
           if (i === correctIdx) btn.classList.add('correct');
         });
 
-        var p1Correct = state.player1.answerIdx === q.correct;
-        var p2Correct = state.player2.answerIdx === q.correct;
+        var p1Correct = q.api ? !!state._p1Correct : state.player1.answerIdx === q.correct;
+        var p2Correct = q.api ? !!state._p2Correct : state.player2.answerIdx === q.correct;
 
         if (p1Correct && p2Correct) {
           state.streak++;
@@ -889,6 +906,17 @@
         if (!q) return;
         state.player1.answered = true;
         state.player1.answerIdx = idx;
+        if (q.api) {
+          EG_QUESTIONS.check(q, idx).then(function(res){
+            state._p1Correct = !!res.correct;
+            if (res.correct) state.player1.score += CORRECT_PTS;
+            var b=document.querySelectorAll('.option-btn')[idx];
+            if(b) b.classList.add(res.correct?'correct':'wrong');
+            renderPlayerStatus(); checkBothAnswered(-1);
+          });
+          emitCoopMove({ kind: 'answer', answerIdx: idx, questionIdx: state.questionIdx });
+          renderPlayerStatus(); return;
+        }
         var isCorrect = idx === q.correct;
         if (isCorrect) {
           state.player1.score += CORRECT_PTS;

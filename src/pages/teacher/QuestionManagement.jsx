@@ -10,7 +10,7 @@ import AiQuestionGenerateModal from './AiQuestionGenerateModal.jsx'
 
 const uid = (p) => `${p}-${Math.random().toString(36).slice(2, 9)}`;
 
-const EMPTY_Q = { content: "", options: [{ id: "", content: "" }, { id: "", content: "" }, { id: "", content: "" }], correctAnswer: "", timeLimit: 15, points: 100 };
+const EMPTY_Q = { content: "", options: [{ id: "", content: "" }, { id: "", content: "" }, { id: "", content: "" }], correctAnswer: "", explanation: "", timeLimit: 15, points: 100 };
 
 export default function QuestionManagement({ showToast, bankDocs = [], bankSubjects = [] }) {
   const [games, setGames] = useState(null);
@@ -50,7 +50,7 @@ export default function QuestionManagement({ showToast, bankDocs = [], bankSubje
   };
 
   const openCreate = () => {
-    setForm({ content: "", options: [{ id: uid("ans"), content: "" }, { id: uid("ans"), content: "" }, { id: uid("ans"), content: "" }], correctAnswer: "", timeLimit: 15, points: 100 });
+    setForm({ content: "", options: [{ id: uid("ans"), content: "" }, { id: uid("ans"), content: "" }, { id: uid("ans"), content: "" }], correctAnswer: "", explanation: "", timeLimit: 15, points: 100 });
     setEditingIdx(null); setError(null); setModalOpen(true);
   };
   const openEdit = (q, idx) => {
@@ -58,6 +58,7 @@ export default function QuestionManagement({ showToast, bankDocs = [], bankSubje
       content: q.content || "",
       options: (q.options || []).map(o => ({ id: o.id || uid("ans"), content: o.content || "" })),
       correctAnswer: q.correctAnswer || "",
+      explanation: q.explanation || "",
       timeLimit: q.timeLimit || 15,
       points: q.points || 100,
     });
@@ -94,6 +95,7 @@ export default function QuestionManagement({ showToast, bankDocs = [], bankSubje
         correctAnswer: form.correctAnswer,
         timeLimit: Number(form.timeLimit) || 15,
         points: Number(form.points) || 100,
+        explanation: (form.explanation || "").trim(),
       };
       let updated;
       if (editingIdx !== null) {
@@ -305,6 +307,15 @@ export default function QuestionManagement({ showToast, bankDocs = [], bankSubje
               <Button onClick={addOption} className="question__button">+ Thêm đáp án</Button>
             </div>
 
+            <div>
+              <label className="question__label admin-muted-text">Giải thích sau khi trả lời</label>
+              <Input type="textarea" variant="plain" eventChange
+                value={form.explanation || ""}
+                onChange={(e) => { setForm(f => ({ ...f, explanation: e.target.value })); setError(null); }}
+                className="question__textarea admin-bg-surface" rows={2}
+                placeholder="Ví dụ: 3 × 4 = 12 vì 4 + 4 + 4 = 12"
+              />
+            </div>
             <div className="question__grid">
               <div>
                 <label className="question__label admin-muted-text">Thời gian (giây)</label>
