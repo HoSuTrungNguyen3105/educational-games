@@ -21,6 +21,7 @@ const FALLBACK_PERMISSIONS = {
   "admin-attendance": ["attendance.view"],
   "admin-assignments": ["assignments.view"],
   "admin-contact-book": ["attendance.view", "reports.view"],
+  "admin-morning-assistant": ["attendance.view", "reports.view"],
   "admin-class-ops": ["attendance.view", "reports.view"],
   "admin-reminders": ["reminders.view"],
   "admin-lesson-creator": ["lessons.view", "questions.view"],

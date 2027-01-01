@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button, Input, Select, Loader, EmptyState } from "../../components/ui";
 import { apiFetch } from "../../services/api.js";
+import { navigate } from "../../lib/router.js";
 
 // Một cô quản lí lớp trường + lớp học thêm: GV11 giáo án/báo giảng,
 // GV12+PH11 quỹ/học phí, GV13+PH13 bán trú/y tế, GV14 hồ sơ/bàn giao,
@@ -27,10 +28,16 @@ export const CLASS_OPS_TABS = [
 const money=(n)=>`${Number(n||0).toLocaleString("vi-VN")}đ`;
 const STATUS_LABEL={open:"Đang mở",done:"Đã xong",paid:"Đã thu"};
 const EMPTY_FORM={title:"",studentId:"",classId:"",amount:"",note:"",date:"",time:"",subject:"",resourceType:"Giáo án",url:""};
-export default function ClassOpsPage({ showToast, parentChild=null }) {
+export default function ClassOpsPage({ showToast, parentChild=null, assistantOnly=false }) {
   const isParent=!!parentChild;
-  const tabs=isParent?CLASS_OPS_TABS.filter(t=>!["lesson-plan","expense","handover","teaching-resource"].includes(t.kind)):CLASS_OPS_TABS;
-  const [kind,setKind]=useState(tabs[0].kind);
+  // Trợ lí sáng tách riêng ở sidebar (/dashboard/morning-assistant):
+  // trang Lớp trường + học thêm không còn tab trợ lí, các tab còn lại giữ nguyên.
+  const tabs=assistantOnly?CLASS_OPS_TABS.filter(t=>t.kind==="morning")
+    :isParent?CLASS_OPS_TABS.filter(t=>!["lesson-plan","expense","handover","teaching-resource"].includes(t.kind))
+    :CLASS_OPS_TABS.filter(t=>t.kind!=="morning");
+  const queryTab=typeof window!=="undefined"?new URLSearchParams(window.location.hash.split("?")[1]||"").get("tab"):null;
+  const [kind,setKind]=useState(tabs.some(x=>x.kind===queryTab)?queryTab:tabs[0].kind);
+  const goKind=(k)=>{ if(assistantOnly) navigate(`/dashboard/class-ops?tab=${k}`); else setKind(k); };
   const [items,setItems]=useState([]); const [loading,setLoading]=useState(true);
   const [error,setError]=useState(""); const [saving,setSaving]=useState(false);
   const [form,setForm]=useState(EMPTY_FORM);
@@ -111,26 +118,28 @@ export default function ClassOpsPage({ showToast, parentChild=null }) {
   return (<section className="class-ops">
     <header className="class-ops__header">
       <div>
-        <h2>{isParent?"Lớp học & gia đình":"Quản lí lớp trường + lớp học thêm"}</h2>
-        <p>{isParent?`Theo dõi của ${parentChild?.name||"con"}: học phí, y tế, thực đơn, bài bù và mục tiêu gia đình.`:"Giáo án, học phí, bán trú, hồ sơ và liên lạc phụ huynh trong một chỗ."}</p>
+        <h2>{assistantOnly?"🌅 Trợ lí sáng của cô":isParent?"Lớp học & gia đình":"Quản lí lớp trường + lớp học thêm"}</h2>
+        <p>{assistantOnly?"Việc hôm nay, lịch học thêm và cảnh báo trong một màn hình — bấm vào trợ lí để xem báo cáo.":isParent?`Theo dõi của ${parentChild?.name||"con"}: học phí, y tế, thực đơn, bài bù và mục tiêu gia đình.`:"Giáo án, học phí, bán trú, hồ sơ và liên lạc phụ huynh trong một chỗ."}</p>
       </div>
-      <span className="class-ops__count">{items.length} mục</span>
+      {!assistantOnly&&<span className="class-ops__count">{items.length} mục</span>}
     </header>
-    {overview&&<div className="class-ops__overview" aria-label="Việc cần làm">
-      <Button variant="ghost" onClick={()=>setKind("fee")}><span>💰 Chưa thu</span><strong>{overview.fees.unpaidCount} khoản · {money(overview.fees.unpaidAmount)}</strong>
+    {!assistantOnly&&overview&&<div className="class-ops__overview" aria-label="Việc cần làm">
+      <Button variant="ghost" onClick={()=>goKind("fee")}><span>💰 Chưa thu</span><strong>{overview.fees.unpaidCount} khoản · {money(overview.fees.unpaidAmount)}</strong>
         {overview.fees.overdueCount>0&&<em>{overview.fees.overdueCount} quá hạn</em>}</Button>
-      <Button variant="ghost" onClick={()=>setKind("meeting")}><span>🤝 Hẹn gặp đang mở</span><strong>{overview.openMeetings}</strong></Button>
-      <Button variant="ghost" onClick={()=>setKind("health-log")}><span>🍚 Ghi bán trú chưa xong</span><strong>{overview.healthAlerts}</strong></Button>
+      <Button variant="ghost" onClick={()=>goKind("meeting")}><span>🤝 Hẹn gặp đang mở</span><strong>{overview.openMeetings}</strong></Button>
+      <Button variant="ghost" onClick={()=>goKind("health-log")}><span>🍚 Ghi bán trú chưa xong</span><strong>{overview.healthAlerts}</strong></Button>
       <div><span>📅 Sắp tới</span><strong>{overview.upcoming?.[0]?`${overview.upcoming[0].date} · ${overview.upcoming[0].title}`:"Chưa có lịch"}</strong></div>
     </div>}
-    <nav className="class-ops__tabs" aria-label="Nhóm quản lí">
+    {!assistantOnly&&<nav className="class-ops__tabs" aria-label="Nhóm quản lí">
       {tabs.map(t=>(
         <Button key={t.kind} onClick={()=>setKind(t.kind)} aria-pressed={kind===t.kind}
           className={`class-ops__tab${kind===t.kind?" is-active":""}`}>
           <span aria-hidden="true">{t.icon}</span> {t.label}
         </Button>))}
-    </nav>
-    <p className="class-ops__hint">{tab?.icon} {tab?.hint}</p>
+    </nav>}
+    {!assistantOnly&&<p className="class-ops__hint">{tab?.icon} {tab?.hint}</p>}
+    {kind==="morning"&&loading&&<Loader label="Đang đánh thức trợ lí sáng..."/>}
+    {kind==="morning"&&!loading&&error&&<div className="class-ops__error" role="alert"><p>⚠️ {error}</p><Button variant="ghost" onClick={load}>Thử lại</Button></div>}
     {(kind==="morning"||kind==="month-end")&&morning&&<div className="morning">
       <div className="morning-today" aria-label="TODAY">
         <span>TODAY · {morning.today}</span>
@@ -141,10 +150,10 @@ export default function ClassOpsPage({ showToast, parentChild=null }) {
       </div>
       <div className="morning-stage">
         <div className="morning-col"><h3>Việc cần xử lí</h3>
-          <Button variant="ghost" onClick={()=>setKind("fee")}>💰 Chưa thu {money(morning.tasks.unpaidAmount)}</Button>
-          <Button variant="ghost" onClick={()=>setKind("health-log")}>🍚 Bán trú chưa xong: {morning.tasks.healthAlerts}</Button>
-          <Button variant="ghost" onClick={()=>setKind("makeup")}>📝 Bài bù đang mở: {morning.tasks.openMakeup}</Button>
-          <Button variant="ghost" onClick={()=>setKind("meeting")}>🤝 Hẹn gặp: {morning.tasks.openMeetings}</Button></div>
+          <Button variant="ghost" onClick={()=>goKind("fee")}>💰 Chưa thu {money(morning.tasks.unpaidAmount)}</Button>
+          <Button variant="ghost" onClick={()=>goKind("health-log")}>🍚 Bán trú chưa xong: {morning.tasks.healthAlerts}</Button>
+          <Button variant="ghost" onClick={()=>goKind("makeup")}>📝 Bài bù đang mở: {morning.tasks.openMakeup}</Button>
+          <Button variant="ghost" onClick={()=>goKind("meeting")}>🤝 Hẹn gặp: {morning.tasks.openMeetings}</Button></div>
         <div className="morning-assistant">
           <div role="button" tabIndex={0} className="morning-hub" aria-expanded={assistantOpen}
             aria-label={`Trợ lí ${morning.assistantName||"Sao Nhỏ"} — bấm xem tổng quan việc cần làm`}
@@ -170,7 +179,7 @@ export default function ClassOpsPage({ showToast, parentChild=null }) {
         </div>
         <div className="morning-col"><h3>Lịch học thêm sắp tới</h3>
           {morning.upcoming.length?morning.upcoming.map(i=><p key={i.id}>🕒 {i.date} {i.time} · {i.title}</p>):<p>Chưa có buổi học thêm sắp tới.</p>}
-          <Button variant="ghost" onClick={()=>setKind("tutoring-session")}>Mở lịch học thêm</Button></div>
+          <Button variant="ghost" onClick={()=>goKind("tutoring-session")}>Mở lịch học thêm</Button></div>
       </div>
       {kind==="month-end"&&<div className="morning-month"><h3>Tổng kết tháng {morning.monthEnd.month}</h3>
         <div><span>Phải thu</span><strong>{money(morning.monthEnd.due)}</strong></div>

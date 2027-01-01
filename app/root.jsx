@@ -4,6 +4,7 @@ import studentCss from "../src/styles/student-tailwind.css?url";
 import adminParentCss from "../src/styles/admin-parent.css?url";
 import baseCss from "../src/styles/base.css?url";
 import adminCss from "../src/styles/admin.css?url";
+import classOpsCss from "../src/styles/pages/class-ops.css?url";
 
 // <head> của bản SSR phải khớp index.html (bản vite SPA/Pages): font,
 // script theme/iOS chạy TRƯỚC khi trang vẽ. Tailwind build tĩnh vào
@@ -34,6 +35,7 @@ export const links = () => [
   { rel: "stylesheet", href: adminParentCss },
   { rel: "stylesheet", href: baseCss },
   { rel: "stylesheet", href: adminCss },
+  { rel: "stylesheet", href: classOpsCss },
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
   { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
   {
