@@ -159,7 +159,7 @@ export const SECTIONS = [
     id: 'system',
     label: 'Hệ thống',
     items: [
-      m('settings', 'Cài đặt chung', Settings2, null, 'settings', 'thùng rác sao lưu dữ liệu backup trash khôi phục xoá dữ liệu vùng nguy hiểm'),
+      m('settings', 'Cài đặt chung', Settings2, null, 'settings', 'thùng rác sao lưu dữ liệu backup trash khôi phục xoá dữ liệu vùng nguy hiểm nền mùa pet huy hiệu', 'update-2027-01-02-seasonal-pet-icons'),
       // Khớp quyền API /api/system/* (settings.view đọc, settings.edit sửa ngưỡng).
       m('system-status', 'Giám sát hệ thống', Activity, 'settings.view'),
       m('client-errors', 'Lỗi hệ thống', TriangleAlert, 'games.manage'),

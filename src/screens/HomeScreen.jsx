@@ -239,6 +239,14 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
 
   // Ảnh nền trang chủ do admin chọn ở Cài đặt; vào home là tải lại cấu hình.
   const homeBgUrl = homeBackgroundAssetPath(normalizeHomeBackground(site.homeBackground), import.meta.env.BASE_URL);
+  // Preload đúng nền đang dùng (kể cả nền mùa tự động); nền khác chỉ lazy ở Cài đặt.
+  useEffect(() => {
+    if (!homeBgUrl || typeof document === "undefined") return;
+    const link = document.createElement("link");
+    link.rel = "preload"; link.as = "image"; link.href = homeBgUrl; link.fetchPriority = "high";
+    document.head.appendChild(link);
+    return () => link.remove();
+  }, [homeBgUrl]);
   // Site config đã nạp một lần ở App; home không gọi lại (tối ưu API thừa).
 
   // Tổng số trò chơi đang chờ bé (học tập + thư giãn + nhập vai) cho câu chào.

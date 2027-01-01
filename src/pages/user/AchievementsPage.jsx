@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Award, Check, Coins, Printer, Trophy, X } from "lucide-react";
+import { Award, BookOpen, Check, Coins, Compass, Crown, Flame, GraduationCap, Medal, Printer, Sparkles, Star, Target, Trophy, X } from "lucide-react";
+const ACHIEVEMENT_ICONS = { "🌟": Sparkles, "⭐": Star, "🎓": GraduationCap, "🧭": Compass, "🔮": Sparkles, "🏆": Trophy, "👑": Crown, "🔥": Flame, "🎯": Target, "📚": BookOpen, "🏅": Medal };
+function AchievementIcon({ icon, className = "w-7 h-7" }) { const Icon = ACHIEVEMENT_ICONS[icon] || Medal; return <Icon className={className} aria-hidden />; }
 import useAchievements from "../../hooks/useAchievements.js";
 import { PrimaryButton, Loader, ErrorState, Modal } from "../../components/ui";
 import StudentPageHeader, { StudentPageLayout } from "../../components/student/StudentPageHeader.jsx";
@@ -30,7 +32,7 @@ export default function AchievementsPage({ userAuth, onBack, embedded = false })
       {items !== null && !error && (
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <span className="rounded-full bg-amber-100 px-3 py-1.5 text-xs font-extrabold text-amber-700">
-            🏆 Đã đạt {unlockedCount}/{items.length}
+            <Trophy className="inline w-3.5 h-3.5 -mt-0.5" /> Đã đạt {unlockedCount}/{items.length}
           </span>
           {[
             { key: "all", label: "Tất cả" },
@@ -81,7 +83,7 @@ export default function AchievementsPage({ userAuth, onBack, embedded = false })
                       : "bg-slate-100 grayscale"
                   }`}
                 >
-                  {a.icon}
+                  <AchievementIcon icon={a.icon} />
                 </span>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
@@ -176,7 +178,7 @@ function CertificateSheet({ studentName, achievement }) {
       <div aria-hidden className="absolute -left-6 -top-6 h-24 w-24 rounded-full bg-amber-300/40" />
       <div aria-hidden className="absolute -bottom-8 -right-8 h-28 w-28 rounded-full bg-orange-300/40" />
       <div className="relative">
-        <div className="certificate-icon text-5xl" aria-hidden>{achievement.icon || "🏆"}</div>
+        <div className="certificate-icon flex justify-center text-amber-600" aria-hidden><AchievementIcon icon={achievement.icon} className="w-14 h-14" /></div>
         <p className="mt-2 text-[11px] font-extrabold uppercase tracking-[0.3em] text-amber-600">
           EduPlay · Lớp Học Vui
         </p>
@@ -201,7 +203,7 @@ function CertificateSheet({ studentName, achievement }) {
             Đã đạt
           </span>
           <span className="text-right">
-            ⭐⭐⭐
+            <span className="inline-flex gap-1 text-amber-500"><Star className="w-4 h-4 fill-current" /><Star className="w-4 h-4 fill-current" /><Star className="w-4 h-4 fill-current" /></span>
             <span className="mt-6 block border-t border-amber-500/60 pt-1 font-bold">Thầy cô &amp; gia đình</span>
           </span>
         </div>

@@ -14,7 +14,9 @@
 // đổi nguồn.
 
 import { useEffect } from "react";
-import { usePet, loadPet } from "../../pet/petApi.js";
+import { usePet, loadPet, petExpression } from "../../pet/petApi.js";
+import { Heart, Moon, Sparkles, UtensilsCrossed, CloudRain } from "lucide-react";
+const EXPRESSION_ICONS = { happy: Heart, excited: Sparkles, hungry: UtensilsCrossed, sleepy: Moon, sad: CloudRain };
 import DressUpAvatar from "../avatar/DressUpAvatar.jsx";
 
 /** Kích thước có sẵn → px. Vẫn nhận `size` số bất kỳ. */
@@ -52,6 +54,10 @@ export default function PetAvatar({
       style={{ width: px, height: px, boxShadow: "0 0 0 3px #FFD257, 0 4px 10px rgba(0,0,0,.12)" }}
     >
       {body}
+      {(() => { const ex = petExpression(pet); const Icon = EXPRESSION_ICONS[ex.key] || Heart; return (
+        <span title={ex.label} aria-label={ex.label} className={`absolute -top-1 -left-1 grid place-items-center rounded-full border-2 border-white bg-amber-400 text-white shadow ${ex.key === "excited" ? "animate-bounce" : ex.key === "sleepy" ? "opacity-80" : ""}`} style={{ width: Math.max(18, px * 0.3), height: Math.max(18, px * 0.3) }}>
+          <Icon style={{ width: "62%", height: "62%" }} />
+        </span> ); })()}
       {pet?.level != null && (
         <span className="absolute -bottom-1 -right-1 rounded-full border-2 border-amber-300 bg-white px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-amber-600 shadow-sm">
           Lv {pet.level}

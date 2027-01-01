@@ -350,6 +350,15 @@ export function randomPetTip() {
   return PET_TIPS[Math.floor(Math.random() * PET_TIPS.length)];
 }
 
+/** Biểu cảm pet suy từ chỉ số chăm sóc thật (đói/ngủ/buồn/hào hứng/vui). */
+export function petExpression(pet = state) {
+  const care = pet?.care || {};
+  if (Number(care.hunger) < 30 || pet?.mood === "hungry") return { key: "hungry", label: "Đói rồi" };
+  if (Number(care.energy) < 30 || pet?.mood === "sleepy") return { key: "sleepy", label: "Muốn ngủ" };
+  if (Number(care.happiness) < 35 || pet?.mood === "sad") return { key: "sad", label: "Đang buồn" };
+  if (pet?.mood === "excited") return { key: "excited", label: "Rất hào hứng" };
+  return { key: "happy", label: "Đang vui" };
+}
 export function moodLabel(mood = state.mood) {
   return CATALOG_FALLBACK.moods[mood]?.label || MOOD_LABELS[mood] || "Đang vui";
 }

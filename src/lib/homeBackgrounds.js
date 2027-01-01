@@ -22,8 +22,24 @@ export function isDemonKingHomeBackground(value) {
   return DEMON_KING_HOME_BACKGROUND_IDS.includes(normalizeHomeBackground(value));
 }
 
+export const SEASONAL_HOME_BACKGROUNDS = [
+  { id: "season-auto", name: "Theo mùa (tự động)" },
+  { id: "season-tet", name: "Tết / Xuân" },
+  { id: "season-summer", name: "Hè biển xanh" },
+  { id: "season-autumn", name: "Thu khai giảng" },
+  { id: "season-winter", name: "Đông Giáng sinh" },
+];
+export function seasonalHomeBackgroundId(date = new Date()) {
+  const month = Number(new Intl.DateTimeFormat("en-US", { month: "numeric", timeZone: "Asia/Ho_Chi_Minh" }).format(date));
+  if (month === 12) return "season-winter";
+  if (month >= 6 && month <= 8) return "season-summer";
+  if (month >= 9 && month <= 11) return "season-autumn";
+  return "season-tet";
+}
 export function homeBackgroundAssetPath(value, baseUrl = "/") {
-  const key = normalizeHomeBackground(value);
+  let key = normalizeHomeBackground(value);
+  if (key === "season-auto") key = seasonalHomeBackgroundId();
+  if (key.startsWith("season-")) return `${baseUrl}home-bg/${key}.svg`;
   if (key === "none") return null;
   if (/^https:\/\//.test(key)) return key;
   if (key === "school") return `${baseUrl}home-bg/school.svg`;
