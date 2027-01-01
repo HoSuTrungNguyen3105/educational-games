@@ -614,7 +614,8 @@ export default function OfflineGamePage({ gameId: rawGameId, userAuth }) {
           srcDoc={injectGameUi(currentHtml)}
           tabIndex={0}
           onLoad={() => { pushDataRef.current?.(); postWallet(readWallet()); try { iframeRef.current?.contentWindow?.focus(); } catch { /* iframe chua san sang */ } }}
-          sandbox="allow-scripts allow-same-origin"
+          sandbox="allow-scripts allow-same-origin allow-pointer-lock"
+          allow="pointer-lock"
           className="h-full w-full border-0"
         />
       ) : (

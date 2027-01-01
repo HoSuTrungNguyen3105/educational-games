@@ -443,7 +443,7 @@ const sea=new T.Mesh(new T.PlaneGeometry(500,500),new T.MeshLambertMaterial({col
 /* ---------- NGƯỜI CHƠI ---------- */
 const jelly=box(.9,.9,.9,PUR,0,0,0);for(const s of[-.2,.2])box(.2,.25,.05,WHT,s,.1,.46,jelly);
 const shadow=new T.Mesh(new T.CircleGeometry(.35,16),new T.MeshBasicMaterial({color:0,transparent:true,opacity:.4,depthWrite:false}));shadow.rotation.x=-Math.PI/2;scene.add(shadow);
-scene.add(cam);for(const s of[-1,1]){const h=box(.11,.1,.45,0xf1c39a,s*.34,-.34,-.6,cam);h.rotation.set(.3,s*.2,0)}
+cam.rotation.order='YXZ';scene.add(cam);for(const s of[-1,1]){const h=box(.11,.1,.45,0xf1c39a,s*.34,-.34,-.6,cam);h.rotation.set(.3,s*.2,0)}
 let p,cp=0,yaw=0,pitch=-.1,t=0,time=0,falls=0,run=false,started=false,away=0,clock=0,call=0,coyote=0,toast='',toastT=0,last=0,zipZ=null,zipU=0;
 let hard=false;
 // VẬT PHẨM
@@ -484,10 +484,23 @@ cv.tabIndex=-1;cv.style.outline='none';
 // Focus thang vao canvas/window game ngay khi bam Choi: khong focus thi
 // WASD lan dau bi trang cha/iframe nuot, phai click 2-3 lan moi nhan.
 function focusGame(){try{window.focus()}catch(e){}try{cv.focus({preventScroll:true})}catch(e){try{cv.focus()}catch(_){}}}
-function lock(){if(!fine)return;try{const r=cv.requestPointerLock({unadjustedMovement:true});r?.catch?.(()=>{try{cv.requestPointerLock()?.catch?.(()=>{})}catch(e){}})}catch(e){try{cv.requestPointerLock()}catch(_){}}}
+let lockAt=0,lockBusy=false;
+function lock(){if(!fine||document.pointerLockElement===cv||lockBusy)return;
+ // Chrome chan khoa lai ~1.25s sau khi Esc: cho het cooldown roi moi xin lai,
+ // tranh loi promise lam mat luot bam tiep theo.
+ if(Date.now()-lockAt<1300)return;lockBusy=true;
+ const done=()=>{lockBusy=false;syncLock()};
+ try{const r=cv.requestPointerLock({unadjustedMovement:true});
+  if(r?.then)r.then(done).catch(()=>{try{const r2=cv.requestPointerLock();if(r2?.then)r2.then(done).catch(done);else done()}catch(e){done()}});
+  else done();
+ }catch(e){try{cv.requestPointerLock()}catch(_){}done()}}
 function syncLockSoon(){setTimeout(()=>{try{syncLock()}catch(e){}},60)}
 function syncLock(){const locked=document.pointerLockElement===cv;document.body.classList.toggle('locked',locked);const tip=$('locktip');if(tip)tip.hidden=!(run&&fine&&!locked)}
-document.addEventListener('pointerlockchange',syncLock);
+document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==cv)lockAt=Date.now();syncLock()});
+document.addEventListener('pointerlockerror',syncLock);
+// Bam bat cu dau trong game (khong chi canvas) khi dang choi desktop la khoa
+// chuot ngay: HUD/nut phu tren canvas truoc day nuot click nen khong khoa duoc.
+document.addEventListener('pointerdown',e=>{if(run&&fine&&e.pointerType==='mouse')lock()},true);
 $('play').onclick=e=>{e.currentTarget.blur();play()};$('again').onclick=e=>{e.currentTarget.blur();started=false;play()};
 $('mode').onclick=e=>{e.currentTarget.blur();hard=!hard;e.currentTarget.textContent=`Chế độ: ${hard?'Khó':'Thường'} (bấm để đổi)`;away=0;jelly.visible=false;
  for(const q of plats){q.shake=0;if(!q.locked)q.m.visible=true}};
