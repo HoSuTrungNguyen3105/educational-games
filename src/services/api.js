@@ -715,6 +715,7 @@ export const userService = {
 export const leaderboardService = {
   async list() { return apiFetch("/api/leaderboard") || []; },
   async classRank() { return apiFetch("/api/leaderboard/class"); },
+  async weekly() { return apiFetch("/api/leaderboard/weekly"); },
 };
 
 export const statsService = {

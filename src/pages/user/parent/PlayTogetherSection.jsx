@@ -13,6 +13,21 @@ export default function PlayTogetherSection({ user, showToast }) {
   const [invites, setInvites] = useState([]);
   const [joining, setJoining] = useState("");
   const [loaded, setLoaded] = useState(false);
+  const [weekend, setWeekend] = useState(null);
+  const [claiming, setClaiming] = useState("");
+  const loadWeekend = useCallback(async () => {
+    try { setWeekend(await apiFetch("/parents/family-weekend-mission")); } catch { /* giữ cũ */ }
+  }, []);
+  useEffect(() => { loadWeekend(); }, [loadWeekend]);
+  async function claimWeekend(studentId) {
+    setClaiming(studentId);
+    try {
+      const res = await apiFetch("/parents/family-weekend-mission/claim", { method: "POST", body: { studentId } });
+      if (showToast) showToast(res?.alreadyClaimed ? "Tuần này đã nhận thưởng rồi." : "Đã nhận thưởng chung cho cả nhà!", "success");
+      loadWeekend();
+    } catch (e) { if (showToast) showToast(e.message || "Chưa nhận được thưởng.", "error"); }
+    finally { setClaiming(""); }
+  }
 
   const load = useCallback(async () => {
     try {
@@ -117,6 +132,27 @@ export default function PlayTogetherSection({ user, showToast }) {
           </div>
         )}
       </div>
+      {weekend?.missions?.length > 0 && (
+        <div className={`${cardCls} play-together-section__text--2`} style={{ marginTop: 16 }}>
+          <h2 className="play-together-section__title">🏠 Nhiệm vụ coop gia đình cuối tuần</h2>
+          <p className="play-together-section__text">
+            {weekend.isWeekend ? "Cuối tuần này" : "Thứ Bảy–Chủ nhật tuần này"}: bố/mẹ và con cùng hoàn thành 3 ván coop, nhận thưởng chung 50 xu mỗi người.
+          </p>
+          {weekend.missions.map((m) => (
+            <div key={m.studentId} style={{ marginTop: 12 }}>
+              <p className="play-together-section__text--3">{m.studentName}: {Math.min(m.played, m.target)}/{m.target} ván coop</p>
+              <div style={{ height: 10, borderRadius: 999, background: "#e2e8f0", overflow: "hidden", margin: "6px 0" }}>
+                <div style={{ height: "100%", width: `${Math.min(100, (m.played / m.target) * 100)}%`, background: "#f59e0b" }} />
+              </div>
+              {m.claimed ? <p className="play-together-section__text">✅ Đã nhận thưởng tuần này.</p>
+                : m.done ? <Button type="button" disabled={claiming === m.studentId} onClick={() => claimWeekend(m.studentId)}>
+                    {claiming === m.studentId ? "Đang nhận..." : `Nhận thưởng chung +${m.rewardCoins} xu`}
+                  </Button>
+                : <p className="play-together-section__text">Còn {m.target - m.played} ván nữa là đủ.</p>}
+            </div>
+          ))}
+        </div>
+      )}
       <OfflineGamesBrowser user={user} />
     </div>
   );

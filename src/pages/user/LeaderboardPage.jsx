@@ -15,19 +15,27 @@ function displayName(u) {
 export default function LeaderboardPage({ userAuth, onBack }) {
   const [users, setUsers] = useState(null);
   const [error, setError] = useState(null);
+  const [tab, setTab] = useState("weekly");
+  const [weekMeta, setWeekMeta] = useState(null);
 
   const load = useCallback(async () => {
     setError(null);
     try {
-      const list = await leaderboardService.list();
-      const arr = Array.isArray(list) ? list : list?.users || list?.data || [];
-      arr.sort((a, b) => (Number(b?.coins) || 0) - (Number(a?.coins) || 0));
-      setUsers(arr.slice(0, TOP_N));
+      if (tab === "weekly") {
+        const data = await leaderboardService.weekly();
+        setWeekMeta(data || null);
+        setUsers(Array.isArray(data?.students) ? data.students.slice(0, TOP_N) : []);
+      } else {
+        const list = await leaderboardService.list();
+        const arr = Array.isArray(list) ? list : list?.users || list?.data || [];
+        arr.sort((a, b) => (Number(b?.coins) || 0) - (Number(a?.coins) || 0));
+        setUsers(arr.slice(0, TOP_N));
+      }
     } catch (e) {
       setError(e?.message || "Không tải được bảng xếp hạng");
       setUsers([]);
     }
-  }, []);
+  }, [tab]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -52,8 +60,17 @@ export default function LeaderboardPage({ userAuth, onBack }) {
 
   return (
     <StudentPageLayout widthClass="max-w-6xl">
-      <StudentPageHeader title="Bảng xếp hạng" subtitle={`Top ${TOP_N} người chơi nhiều xu nhất`} onBack={onBack} />
+      <StudentPageHeader title="Bảng xếp hạng" subtitle={tab === "weekly" ? `Điểm rank tuần này${weekMeta?.startDay ? ` (${weekMeta.startDay} – ${weekMeta.endDay})` : ""}, tự reset thứ Hai` : `Top ${TOP_N} người chơi nhiều xu nhất`} onBack={onBack} />
 
+      <div className="mb-4 flex gap-2" role="tablist" aria-label="Bảng xếp hạng">
+        {[["weekly", "🏆 Tuần này"], ["total", "🪙 Nhiều xu nhất"]].map(([key, label]) => (
+          <button key={key} type="button" role="tab" aria-selected={tab === key}
+            onClick={() => { setUsers(null); setTab(key); }}
+            className={`rounded-full px-4 py-2 text-sm font-extrabold ${tab === key ? "bg-amber-500 text-white" : "bg-white text-slate-600 border border-slate-200"}`}>
+            {label}
+          </button>
+        ))}
+      </div>
       {users === null ? (
         <div className="flex justify-center py-10"><Loader label="Đang tải bảng xếp hạng..." /></div>
       ) : error ? (
@@ -90,12 +107,12 @@ export default function LeaderboardPage({ userAuth, onBack }) {
                     <p className="text-[11px] text-[#8A7C63] flex items-center gap-1.5">
                       <span className="whitespace-nowrap">Lv.{lv.level} · {getLevelTitle(lv.level)}</span>
                       <span className="lb-coin-sub items-center gap-1 font-extrabold text-amber-600 whitespace-nowrap">
-                        <Coins className="w-3.5 h-3.5" /> {(Number(u?.coins) || 0).toLocaleString()}
+                        <Coins className="w-3.5 h-3.5" /> {tab === "weekly" ? `${(Number(u?.weeklyPoints) || 0).toLocaleString()} điểm` : (Number(u?.coins) || 0).toLocaleString()}
                       </span>
                     </p>
                   </div>
                   <span className="lb-coin shrink-0 items-center gap-1 text-sm font-extrabold text-amber-600 whitespace-nowrap">
-                    <Coins className="w-4 h-4" /> {(Number(u?.coins) || 0).toLocaleString()}
+                    <Coins className="w-4 h-4" /> {tab === "weekly" ? `${(Number(u?.weeklyPoints) || 0).toLocaleString()} điểm` : (Number(u?.coins) || 0).toLocaleString()}
                   </span>
                 </li>
               );

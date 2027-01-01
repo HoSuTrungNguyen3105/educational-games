@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { authenticate } from "../middleware/auth.js";
 import { listLeaderboard } from "../services/authService.js";
-import { getClassLeaderboard } from "../services/rankService.js";
+import { getClassLeaderboard, getWeeklyLeaderboard } from "../services/rankService.js";
 import { sendSuccess, buildPagination } from "../utils/response.js";
 
 // ── Bảng xếp hạng: /api/leaderboard ───────────────────────────────────────
@@ -32,6 +32,11 @@ router.get("/class", async (req, res, next) => {
     if (e.status) return res.status(e.status).json({ status: false, code: e.status, msg: e.message, data: null });
     next(e);
   }
+});
+
+// GET /api/leaderboard/weekly — xếp hạng tuần này (thứ Hai–Chủ nhật VN).
+router.get("/weekly", async (_req, res, next) => {
+  try { sendSuccess(res, await getWeeklyLeaderboard(50)); } catch (e) { next(e); }
 });
 
 export default router;
