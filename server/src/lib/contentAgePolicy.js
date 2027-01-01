@@ -32,3 +32,11 @@ export function ageRestrictedBlocked(role, id) {
 
 export const AGE_RESTRICTED_MESSAGE =
   "Nội dung này dành cho lứa tuổi lớn hơn và không mở cho học sinh tiểu học";
+
+/** Kiểm tra theo mọi định danh của game đã resolve (ObjectId không nói lên
+ * code/slug minAge 13 — gọi /:id/data bằng ObjectId từng lách được chặn). */
+export function ageRestrictedBlockedForGame(role, game) {
+  if (!game || canAccessAgeRestrictedContent(role)) return false;
+  return [game.id, game._id, game.code, game.slug, game.gameCode]
+    .some((id) => isAgeRestrictedGameId(id));
+}
