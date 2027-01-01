@@ -6,14 +6,15 @@ import { getCollection } from "../db.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 import * as classService from "../services/classService.js";
 import { createNotification } from "../services/notificationService.js";
+import { getClassHeatmap, getStudentHeatmap } from "../services/heatmapService.js";
 
 // classOps — một cô quản lí lớp trường + lớp học thêm (GV11/GV12/GV13/GV14,
 // PH11/PH13/PH14/PH15/PH16/PH17). Một collection class_ops, phân biệt kind.
 // Thanh toán: chưa có cổng nên QR là thông tin chuyển khoản cô nhập,
 // biên lai = ghi nhận thủ công có mã, không giả lập đã thanh toán tự động.
-export const CLASS_OPS_KINDS = ["lesson-plan","fee","expense","health-profile","health-log","menu","handover","makeup","meeting","photo-consent","family-goal","tutoring-session"];
-const PARENT_KINDS = new Set(["tutoring-session","fee","health-profile","health-log","menu","makeup","meeting","photo-consent","family-goal","tutoring-session"]);
-const PARENT_CREATE = new Set(["health-profile","meeting","photo-consent","family-goal","tutoring-session"]);
+export const CLASS_OPS_KINDS = ["lesson-plan","fee","expense","health-profile","health-log","menu","handover","makeup","meeting","photo-consent","family-goal","tutoring-session","teaching-resource","student-note"];
+const PARENT_KINDS = new Set(["tutoring-session","fee","health-profile","health-log","menu","makeup","meeting","photo-consent","family-goal","student-note"]);
+const PARENT_CREATE = new Set(["health-profile","meeting","photo-consent","family-goal","tutoring-session","student-note"]);
 const r = Router();
 r.use(authenticate, requireRoles("admin","teacher","parent"));
 const col = () => getCollection("class_ops");
@@ -165,6 +166,72 @@ r.get("/morning", async (req,res)=>{
         healthLogs:items.filter(i=>i.kind==="health-log"&&String(i.data?.date||i.createdAt||"").startsWith(month)).length},
       log:items.slice(0,8).map(i=>({id:i.id,kind:i.kind,title:i.title,status:i.status,updatedAt:i.updatedAt}))});
   }catch(e){ return sendError(res,e.message,500); }
+});
+
+// Kho bài dạy dùng chung kind teaching-resource (giáo án/đề/game/video theo
+// lớp-môn, link thật cô nhập). Sổ tay 360° + Bản đồ điểm yếu tổng hợp dữ
+// liệu thật, không seed/giả lập.
+async function canAccessStudent(user, student){
+  if(!student) return false;
+  if(user.role==="admin") return true;
+  if(user.role==="parent") return (await linkedChildIds(user.sub)).includes(String(student.id));
+  if(user.role==="teacher") return !!student.classId && await classService.isClassTeacher(user.sub,student.classId);
+  return false;
+}
+r.get("/student-360/:studentId", async (req,res)=>{
+  try{
+    const studentId=clean(req.params.studentId,80);
+    const student=await getCollection("users").findOne({id:studentId,role:"student"},
+      {projection:{id:1,name:1,fullName:1,username:1,classId:1,ageCode:1,gender:1,avatar:1,coins:1,xp:1,level:1}});
+    if(!student) return sendError(res,"Không tìm thấy học sinh",404);
+    if(!(await canAccessStudent(req.user,student))) return sendError(res,"Không có quyền xem học sinh này",403);
+    const cls=student.classId?await getCollection("classes").findOne({id:student.classId},{projection:{id:1,name:1,code:1}}).catch(()=>null):null;
+    const ops=(await col().find(await scopeQuery(req.user,{studentId})).sort({createdAt:-1}).limit(300).toArray())
+      .filter(i=>i.kind!=="assistant-profile").map(({_id,...x})=>x);
+    const fees=ops.filter(i=>i.kind==="fee");
+    const wrong=await getCollection("wrong_answers").find({userId:studentId}).sort({lastAt:-1}).limit(100).toArray().catch(()=>[]);
+    const results=await getCollection("results").find({userId:studentId}).sort({createdAt:-1}).limit(500).toArray().catch(()=>[]);
+    const attendance=await getCollection("attendance").find({userId:studentId}).sort({date:-1}).limit(365).toArray().catch(()=>[]);
+    const answered=results.reduce((s,x)=>s+(Number(x.totalQuestions)||0),0);
+    const correct=results.reduce((s,x)=>s+(Number(x.correctAnswers ?? x.clientCorrectAnswers)||0),0);
+    const bySubject={};
+    for(const w of wrong){const k=w.subject||"Chưa phân môn";bySubject[k]=(bySubject[k]||0)+(Number(w.count)||1);}
+    return sendSuccess(res,{
+      student:{id:student.id,name:student.fullName||student.name||student.username,username:student.username||"",classId:student.classId||null,ageCode:student.ageCode||"",gender:student.gender||"",coins:Number(student.coins)||0,xp:Number(student.xp)||0,level:Number(student.level)||1},
+      class:cls?{id:cls.id,name:cls.name,code:cls.code||""}:null,
+      fees:{count:fees.length,due:fees.reduce((s,i)=>s+Number(i.data?.amount||0),0),
+        paid:fees.filter(i=>i.status==="paid").reduce((s,i)=>s+Number(i.data?.amount||0),0),
+        unpaidCount:fees.filter(i=>i.status!=="paid").length},
+      attendance:{present:attendance.filter(a=>a.status==="present").length,absent:attendance.filter(a=>a.status==="absent").length,late:attendance.filter(a=>a.status==="late").length,recent:attendance.slice(0,10).map(a=>({date:a.date,status:a.status}))},
+      learning:{games:results.length,answered,correct,accuracy:answered?Math.round(correct/answered*100):null,
+        wrongCount:wrong.length,wrongBySubject:Object.entries(bySubject).map(([subject,count])=>({subject,count})).sort((a,b)=>b.count-a.count),
+        recentWrong:wrong.slice(0,10).map(w=>({id:w.id,question:w.question,subject:w.subject||"",count:w.count||1,lastAt:w.lastAt}))},
+      items:ops});
+  }catch(e){ return sendError(res,e.message,500); }
+});
+r.get("/weakness-map", async (req,res)=>{
+  try{
+    let data;
+    if(req.user.role==="parent"){
+      const studentId=clean(req.query.studentId,80);
+      if(!studentId||!(await linkedChildIds(req.user.sub)).includes(studentId)) return sendError(res,"Chỉ xem con đã liên kết",403);
+      data=await getStudentHeatmap(studentId);
+    }else{
+      const classId=clean(req.query.classId,80);
+      if(!classId) return sendError(res,"Chọn lớp trước đã",400);
+      data=await getClassHeatmap({classId,requester:req.user});
+    }
+    const topics=(data.topics||[]).map(t=>{
+      const cells=(data.cells||[]).filter(c=>c.topicKey===t.key&&c.answered>0);
+      const answered=cells.reduce((s,c)=>s+c.answered,0), correct=cells.reduce((s,c)=>s+c.correct,0);
+      return {key:t.key,label:t.label,answered,correct,accuracy:answered?Math.round(correct/answered*100):null,
+        red:cells.filter(c=>c.level==="red").length,yellow:cells.filter(c=>c.level==="yellow").length,
+        green:cells.filter(c=>c.level==="green").length,students:cells.length,
+        suggestion:answered<3?"Chưa đủ dữ liệu, giao thêm bài ngắn để đo đúng.":correct/answered<0.5?"Ôn lại từ nền, chia nhóm nhỏ và giao game/bài dễ trước.":correct/answered<0.8?"Luyện thêm bài cùng chủ đề, ưu tiên câu sai lặp lại.":"Đang tốt, giao bài nâng cao/thử thách."};
+    }).sort((a,b)=>(a.accuracy??999)-(b.accuracy??999));
+    return sendSuccess(res,{class:data.class,students:data.students,topics,alerts:data.alerts||[],
+      questionStats:(data.questionStats||[]).slice(0,10),hasData:!!data.hasData});
+  }catch(e){ return sendError(res,e.message,e.status||500); }
 });
 // PH14: bài bù tự động từ bài tập lớp của con trong khoảng nghỉ.
 r.get("/makeup-plan/:studentId", async (req,res)=>{

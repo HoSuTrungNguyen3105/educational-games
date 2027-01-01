@@ -9,6 +9,9 @@ export const CLASS_OPS_TABS = [
   { kind:"morning", icon:"🌅", label:"Trợ lí sáng của cô", hint:"Việc hôm nay, lịch học thêm và cảnh báo trong một màn hình." },
   { kind:"tutoring-session", icon:"🕒", label:"Lịch học thêm", hint:"Buổi học thêm, chống trùng giờ, đánh dấu đã dạy để tính buổi." },
   { kind:"month-end", icon:"🗓️", label:"Chế độ cuối tháng", hint:"Tổng kết học phí, chi tiêu, buổi học và bán trú trong tháng." },
+  { kind:"teaching-resource", icon:"🗄️", label:"Kho bài dạy của cô", hint:"Giáo án, đề, game, video theo lớp/môn để tái sử dụng năm sau." },
+  { kind:"student-360", icon:"🧭", label:"Sổ tay học sinh 360°", hint:"Học lực, chuyên cần, học phí, y tế, mục tiêu và ghi chú của từng em." },
+  { kind:"weakness-map", icon:"🗺️", label:"Bản đồ điểm yếu", hint:"Chủ đề lớp/con đang yếu từ bài tập và game thật, kèm gợi ý ôn." },
   { kind:"lesson-plan", icon:"📚", label:"Giáo án & báo giảng", hint:"Soạn kế hoạch bài dạy, đánh dấu đã dạy để thành báo giảng." },
   { kind:"fee", icon:"💰", label:"Quỹ & học phí", hint:"Khoản thu theo học sinh; QR chuyển khoản cô nhập, biên lai ghi nhận thủ công có mã." },
   { kind:"expense", icon:"🧾", label:"Chi tiêu quỹ", hint:"Chi của lớp kèm ghi chú hoá đơn." },
@@ -23,10 +26,10 @@ export const CLASS_OPS_TABS = [
 ];
 const money=(n)=>`${Number(n||0).toLocaleString("vi-VN")}đ`;
 const STATUS_LABEL={open:"Đang mở",done:"Đã xong",paid:"Đã thu"};
-const EMPTY_FORM={title:"",studentId:"",classId:"",amount:"",note:"",date:"",time:""};
+const EMPTY_FORM={title:"",studentId:"",classId:"",amount:"",note:"",date:"",time:"",subject:"",resourceType:"Giáo án",url:""};
 export default function ClassOpsPage({ showToast, parentChild=null }) {
   const isParent=!!parentChild;
-  const tabs=isParent?CLASS_OPS_TABS.filter(t=>!["lesson-plan","expense","handover"].includes(t.kind)):CLASS_OPS_TABS;
+  const tabs=isParent?CLASS_OPS_TABS.filter(t=>!["lesson-plan","expense","handover","teaching-resource"].includes(t.kind)):CLASS_OPS_TABS;
   const [kind,setKind]=useState(tabs[0].kind);
   const [items,setItems]=useState([]); const [loading,setLoading]=useState(true);
   const [error,setError]=useState(""); const [saving,setSaving]=useState(false);
@@ -34,14 +37,21 @@ export default function ClassOpsPage({ showToast, parentChild=null }) {
   const [makeup,setMakeup]=useState(null);
   const [statusFilter,setStatusFilter]=useState("all"); const [search,setSearch]=useState("");
   const [assistantOpen,setAssistantOpen]=useState(false); const [editingName,setEditingName]=useState(false); const [nameDraft,setNameDraft]=useState("");
-  const [overview,setOverview]=useState(null); const [morning,setMorning]=useState(null); const [roster,setRoster]=useState({classes:[],students:[]});
+  const [overview,setOverview]=useState(null); const [student360,setStudent360]=useState(null); const [weakness,setWeakness]=useState(null); const [focusStudentId,setFocusStudentId]=useState(parentChild?.id||""); const [focusClassId,setFocusClassId]=useState(""); const [morning,setMorning]=useState(null); const [roster,setRoster]=useState({classes:[],students:[]});
   const load=useCallback(async()=>{
     setLoading(true); setError("");
     try{ if(kind==="morning"||kind==="month-end"){ setMorning(await apiFetch("/api/class-ops/morning")); setItems([]); return; }
+      if(kind==="student-360"){ const sid=parentChild?.id||focusStudentId; setItems([]);
+        setStudent360(sid?await apiFetch(`/api/class-ops/student-360/${sid}`):null); return; }
+      if(kind==="weakness-map"){ setItems([]);
+        if(parentChild?.id) setWeakness(await apiFetch(`/api/class-ops/weakness-map?studentId=${parentChild.id}`));
+        else if(focusClassId) setWeakness(await apiFetch(`/api/class-ops/weakness-map?classId=${focusClassId}`));
+        else setWeakness(null);
+        return; }
       const q=new URLSearchParams({kind}); if(parentChild?.id)q.set("studentId",parentChild.id);
       const r=await apiFetch(`/api/class-ops?${q}`); setItems(r?.items||[]);
     }catch(e){ setError(e.message||"Không tải được dữ liệu"); } finally{ setLoading(false); }
-  },[kind,parentChild?.id]); // eslint-disable-line
+  },[kind,parentChild?.id,focusStudentId,focusClassId]); // eslint-disable-line
   useEffect(()=>{load();},[load]);
   useEffect(()=>{ apiFetch("/api/class-ops/overview").then(setOverview).catch(()=>{});
     if(!isParent) apiFetch("/api/class-ops/roster").then(r=>setRoster({classes:r?.classes||[],students:r?.students||[]})).catch(()=>{});
@@ -58,7 +68,7 @@ export default function ClassOpsPage({ showToast, parentChild=null }) {
     setSaving(true);
     try{ await apiFetch("/api/class-ops",{method:"POST",body:{kind,title:form.title.trim(),
       studentId:parentChild?.id||form.studentId||undefined,classId:form.classId||undefined,
-      data:{amount:Number(form.amount)||0,note:form.note,date:form.date,time:form.time}}});
+      data:{amount:Number(form.amount)||0,note:form.note,date:form.date,time:form.time,subject:form.subject,resourceType:form.resourceType,url:form.url}}});
       setForm(EMPTY_FORM); showToast?.("Đã lưu"); load(); apiFetch("/api/class-ops/overview").then(setOverview).catch(()=>{});
     }catch(e){showToast?.(e.message,"error");} finally{setSaving(false);}
   }
@@ -171,6 +181,56 @@ export default function ClassOpsPage({ showToast, parentChild=null }) {
       <div className="morning-log"><span>● Đang đồng bộ dữ liệu thật</span>
         {morning.log.map(i=><p key={i.id}>{String(i.updatedAt||"").slice(0,16).replace("T"," ")} · {i.title} · {STATUS_LABEL[i.status]||i.status}</p>)}</div>
     </div>}
+
+    {kind==="student-360"&&<div className="class-ops__panel student-360">
+      <h3>Sổ tay học sinh 360°</h3>
+      {!isParent&&<label className="class-ops__field"><span>Chọn học sinh</span>
+        <Select value={focusStudentId} onChange={setFocusStudentId} options={[
+          {value:"",label:"— Chọn học sinh —"},
+          ...roster.students.map(x=>({value:x.id,label:`${x.name} (${x.classCode})`}))]} /></label>}
+      {loading?<Loader label="Đang tải sổ tay..."/>
+      :error?<div className="class-ops__error" role="alert"><p>⚠️ {error}</p><Button variant="ghost" onClick={load}>Thử lại</Button></div>
+      :!student360?<EmptyState title="Chưa chọn học sinh" subtitle="Chọn một em để xem toàn cảnh học tập, chuyên cần, học phí và ghi chú."/>
+      :<><div className="student-360__head"><strong>{student360.student.name}</strong>
+          <span>{student360.class?`${student360.class.code} · ${student360.class.name}`:"Chưa xếp lớp"} · Lv {student360.student.level} · {student360.student.coins} xu</span></div>
+        <div className="class-ops__stats">
+          <div className="class-ops__stat"><span>Độ chính xác game/bài</span><strong>{student360.learning.accuracy==null?"Chưa có dữ liệu":`${student360.learning.accuracy}%`}</strong><small>{student360.learning.correct}/{student360.learning.answered} câu · {student360.learning.games} ván</small></div>
+          <div className="class-ops__stat"><span>Chuyên cần</span><strong>{student360.attendance.present} có mặt</strong><small>{student360.attendance.absent} nghỉ · {student360.attendance.late} muộn</small></div>
+          <div className="class-ops__stat is-due"><span>Học phí còn thiếu</span><strong>{money(student360.fees.due-student360.fees.paid)}</strong><small>{student360.fees.unpaidCount} khoản chưa thu</small></div>
+        </div>
+        <div className="student-360__grid">
+          <section><h4>Điểm yếu / câu sai</h4>
+            {student360.learning.wrongBySubject.length?student360.learning.wrongBySubject.map(x=><p key={x.subject}>• {x.subject}: {x.count} lượt sai</p>):<p>Chưa có câu sai ghi nhận.</p>}
+            {student360.learning.recentWrong.slice(0,5).map(w=><p key={w.id}>↳ {w.question}</p>)}</section>
+          <section><h4>Y tế, mục tiêu, ghi chú</h4>
+            {student360.items.filter(i=>["health-profile","family-goal","student-note","handover","photo-consent"].includes(i.kind)).slice(0,10)
+              .map(i=><p key={i.id}>• <strong>{i.title}</strong>{i.data?.note?` — ${i.data.note}`:""}</p>)}
+            {!student360.items.some(i=>["health-profile","family-goal","student-note","handover","photo-consent"].includes(i.kind))&&<p>Chưa có ghi chú. Thêm ở tab Hồ sơ y tế/Mục tiêu gia đình.</p>}</section>
+          <section><h4>Dòng thời gian gần đây</h4>
+            {student360.items.slice(0,10).map(i=><p key={i.id}>• {String(i.createdAt||"").slice(0,10)} · {i.title} · {STATUS_LABEL[i.status]||i.status}</p>)}
+            {!student360.items.length&&<p>Chưa có mục nào gắn với em này.</p>}</section>
+        </div></>}
+    </div>}
+    {kind==="weakness-map"&&<div className="class-ops__panel weakness-map">
+      <h3>Bản đồ điểm yếu {isParent?"của con":"của lớp"}</h3>
+      {!isParent&&<label className="class-ops__field"><span>Chọn lớp</span>
+        <Select value={focusClassId} onChange={setFocusClassId} options={[
+          {value:"",label:"— Chọn lớp —"},
+          ...roster.classes.map(c=>({value:c.id,label:`${c.code} · ${c.name}`}))]} /></label>}
+      {loading?<Loader label="Đang tổng hợp điểm yếu..."/>
+      :error?<div className="class-ops__error" role="alert"><p>⚠️ {error}</p><Button variant="ghost" onClick={load}>Thử lại</Button></div>
+      :!weakness?<EmptyState title="Chưa chọn lớp" subtitle="Chọn lớp để xem chủ đề yếu nhất từ dữ liệu làm bài thật."/>
+      :!weakness.hasData?<EmptyState title="Chưa đủ dữ liệu" subtitle="Lớp/con chưa có bài tập hoặc ván game đủ để kết luận điểm yếu."/>
+      :<><div className="weakness-map__alerts">{weakness.alerts.map((a,i)=><p key={i}>⚠️ {a.text}</p>)}</div>
+        <div className="weakness-map__grid">{weakness.topics.map(t=><article key={t.key}
+          className={`weakness-map__topic${t.accuracy!=null&&t.accuracy<50?" is-red":t.accuracy!=null&&t.accuracy<80?" is-yellow":" is-green"}`}>
+          <strong>{t.label}</strong><span>{t.accuracy==null?"Chưa đủ dữ liệu":`${t.accuracy}% đúng`} · {t.correct}/{t.answered} câu</span>
+          <small>🔴 {t.red} em khó · 🟡 {t.yellow} cần lưu ý · 🟢 {t.green} tốt</small>
+          <p>{t.suggestion}</p></article>)}</div>
+        {!!weakness.questionStats.length&&<><h4>Câu sai nhiều nhất</h4>
+          {weakness.questionStats.slice(0,5).map(q=><p key={q.questionId}>• {q.content||q.topicKey} — sai {q.wrongRate}% ({q.wrongCount}/{q.attempts})</p>)}</>}
+      </>}
+    </div>}
     {kind==="fee"&&<div className="class-ops__stats">
       <div className="class-ops__stat"><span>Tổng phải thu</span><strong>{money(totals.due)}</strong></div>
       <div className="class-ops__stat is-paid"><span>Đã thu</span><strong>{money(totals.paid)}</strong></div>
@@ -182,7 +242,7 @@ export default function ClassOpsPage({ showToast, parentChild=null }) {
         ?<p className="class-ops__hint">Chưa có bài bù tự động trong khoảng nghỉ đã ghi nhận.</p>
         :<ul className="class-ops__makeup">{makeup.items.map(i=><li key={i.assignmentId}>📅 Ngày {i.day}: <strong>{i.title}</strong> (hạn {String(i.deadline||"").slice(0,10)})</li>)}</ul>)}
     </div>}
-    {!["morning","month-end"].includes(kind)&&<><div className="class-ops__panel">
+    {!["morning","month-end","student-360","weakness-map"].includes(kind)&&<><div className="class-ops__panel">
       <h3>Thêm mục mới — {tab?.label}</h3>
       <div className="class-ops__form">
         <label className="class-ops__field is-wide"><span>Tiêu đề *</span>
@@ -202,6 +262,12 @@ export default function ClassOpsPage({ showToast, parentChild=null }) {
           <Input type="date" value={form.date} onChange={set("date")} /></label>
         {kind==="tutoring-session"&&<label className="class-ops__field"><span>Giờ học</span>
           <Input type="time" value={form.time} onChange={set("time")} /></label>}
+        {kind==="teaching-resource"&&<><label className="class-ops__field"><span>Môn / chủ đề</span>
+          <Input placeholder="Toán, Tiếng Việt, phân số..." value={form.subject} onChange={set("subject")} /></label>
+        <label className="class-ops__field"><span>Loại tài nguyên</span>
+          <Select value={form.resourceType} onChange={set("resourceType")} options={["Giáo án","Đề bài","Game","Video","Phiếu bài tập","Khác"].map(v=>({value:v,label:v}))} /></label>
+        <label className="class-ops__field is-wide"><span>Link tài nguyên</span>
+          <Input placeholder="https://... (Drive, video, game, tài liệu)" value={form.url} onChange={set("url")} /></label></>}
         <label className="class-ops__field is-wide"><span>Ghi chú</span>
           <Input placeholder="QR chuyển khoản, dị ứng, hoá đơn..." value={form.note} onChange={set("note")} /></label>
       </div>
@@ -233,6 +299,8 @@ export default function ClassOpsPage({ showToast, parentChild=null }) {
             {className(i.classId)&&<span>🏫 {className(i.classId)}</span>}
             {i.data?.date&&<span>📅 {i.data.date}{i.data?.time?` ${i.data.time}`:""}{kind==="fee"&&i.status!=="paid"&&overview&&i.data.date<overview.today?" · Quá hạn":""}</span>}
           </div>
+          {i.data?.subject&&<div className="class-ops__meta"><span>📖 {i.data.subject}</span>{i.data?.resourceType&&<span>🗂️ {i.data.resourceType}</span>}</div>}
+          {i.data?.url&&<p className="class-ops__note"><a href={i.data.url} target="_blank" rel="noreferrer">Mở tài nguyên ↗</a></p>}
           {i.data?.note&&<p className="class-ops__note">{i.data.note}</p>}
         </div>
         <div className="class-ops__card-actions">
