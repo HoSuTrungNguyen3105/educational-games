@@ -10,7 +10,7 @@ import crypto from "crypto";
 import { getCollection } from "../db.js";
 import { config } from "../config.js";
 import { createNotification } from "./notificationService.js";
-import { groqCompleteJson } from "./aiGroqGateway.js";
+import { groqComplete, groqCompleteJson } from "./aiGroqGateway.js";
 import { getEffectiveGroqModelFor, getGroqModelOptions, isGroqModelAllowed } from "./aiModelConfig.js";
 import * as classService from "./classService.js";
 
@@ -189,4 +189,104 @@ export async function processDueAssistantTasks(now = new Date()) {
     }
   }
   return { done, failed };
+}
+
+// ── Chat với trợ lí như nhắn tin ──────────────────────────────────────────
+// Lịch sử lưu theo tài khoản (assistant_chat_messages). Trả lời bằng Groq
+// model purpose "assistant" (model đã chọn ở Cài đặt/trang Trợ lí sáng) dựa
+// trên dữ liệu lớp thật; nhắn giao việc nhắc hẹn thì tạo task thật luôn.
+// Chưa có key/AI lỗi → trả lời từ số liệu thật + ghi rõ nguồn, không giả lập.
+const chatCol = () => getCollection("assistant_chat_messages");
+export function isAssistantTaskCommand(text) {
+  const t = norm(text);
+  return /(nhac|hen|giao viec)/.test(t) &&
+    /(\d{1,2}\s*(h|:|gio)|sang|trua|chieu|toi|dem|ngay mai|\bmai\b|hom nay)/.test(t);
+}
+async function classContext(user) {
+  const q = user.role === "admin" ? {} : { ownerId: user.sub };
+  const items = await getCollection("class_ops").find(q).sort({ createdAt: -1 }).limit(2000).toArray().catch(() => []);
+  const ops = items.filter((i) => i.kind !== "assistant-profile");
+  const today = vnParts().date;
+  const fees = ops.filter((i) => i.kind === "fee"); const unpaid = fees.filter((i) => i.status !== "paid");
+  const sessions = ops.filter((i) => i.kind === "tutoring-session" && String(i.data?.date || "") >= today)
+    .sort((a, b) => `${a.data?.date}${a.data?.time || ""}`.localeCompare(`${b.data?.date}${b.data?.time || ""}`)).slice(0, 10);
+  const { classes, students } = await rosterFor(user).catch(() => ({ classes: [], students: [] }));
+  const tasks = await listAssistantTasks(user).catch(() => []);
+  return {
+    today, classes: classes.map((c) => c.code), studentCount: students.length,
+    students: students.slice(0, 80).map((s) => `${s.name} (${s.classCode})`),
+    unpaidCount: unpaid.length, unpaidAmount: unpaid.reduce((s, i) => s + Number(i.data?.amount || 0), 0),
+    overdueCount: unpaid.filter((i) => i.data?.date && String(i.data.date) < today).length,
+    openMeetings: ops.filter((i) => i.kind === "meeting" && i.status !== "done").length,
+    healthAlerts: ops.filter((i) => i.kind === "health-log" && i.status !== "done").length,
+    openMakeup: ops.filter((i) => i.kind === "makeup" && i.status !== "done").length,
+    todayItems: ops.filter((i) => String(i.data?.date || "") === today && i.status !== "done")
+      .map((i) => `${i.title}${i.data?.time ? ` ${i.data.time}` : ""}`),
+    upcomingSessions: sessions.map((i) => `${i.data.date} ${i.data.time || ""} ${i.title}`),
+    scheduledTasks: tasks.filter((t) => t.status === "scheduled").map((t) => `${t.time} ${t.date}: ${t.title}`),
+  };
+}
+function fallbackReply(text, ctx, assistantName) {
+  const t = norm(text); const money = (n) => `${Number(n || 0).toLocaleString("vi-VN")}đ`;
+  if (/hoc phi|chua thu|qua han|tien/.test(t))
+    return `Hiện có ${ctx.unpaidCount} khoản chưa thu, tổng ${money(ctx.unpaidAmount)}, trong đó ${ctx.overdueCount} khoản quá hạn ạ. Cô mở tab Quỹ & học phí để xem từng em, hoặc nhắn em "nhắc phụ huynh em ... đóng học phí" kèm giờ để em tự nhắc.`;
+  if (/lich|hoc them|buoi/.test(t))
+    return ctx.upcomingSessions.length ? `Buổi học thêm sắp tới:\n${ctx.upcomingSessions.map((s) => `• ${s}`).join("\n")}` : "Chưa có buổi học thêm nào sắp tới ạ. Cô thêm ở tab Lịch học thêm nhé.";
+  if (/hom nay|viec|tong quan|bao cao/.test(t))
+    return `Hôm nay (${ctx.today}) có ${ctx.todayItems.length} việc: ${ctx.todayItems.join("; ") || "chưa có việc ghi ngày hôm nay"}. Chưa thu ${ctx.unpaidCount} khoản (${money(ctx.unpaidAmount)}), ${ctx.openMeetings} hẹn gặp đang mở, ${ctx.healthAlerts} ghi bán trú chưa xong, ${ctx.openMakeup} bài bù đang mở ạ.`;
+  if (/^(chao|hi|hello|alo)\b/.test(t))
+    return `Chào cô ạ, em là ${assistantName}. Cô cứ nhắn như bình thường: hỏi việc hôm nay, học phí, lịch học thêm, hoặc giao việc kiểu "19h tối nay nhắc em An học bài" là em lên lịch nhắc đúng giờ luôn ạ.`;
+  return `Em nghe rồi ạ. Hiện lớp có ${ctx.studentCount} học sinh (${ctx.classes.join(", ") || "chưa có lớp"}), ${ctx.unpaidCount} khoản chưa thu, ${ctx.openMeetings} hẹn gặp đang mở. Cô hỏi cụ thể hơn về học phí/lịch/việc hôm nay, hoặc giao việc nhắc hẹn kèm giờ để em làm ngay nhé. (AI chưa sẵn sàng nên em trả lời từ số liệu thật trong hệ thống.)`;
+}
+export async function listAssistantChat(user, limit = 100) {
+  const items = await chatCol().find({ ownerId: user.sub }).sort({ createdAt: 1 }).limit(limit).toArray();
+  return items.map(({ _id, ...x }) => x);
+}
+export async function clearAssistantChat(user) {
+  const out = await chatCol().deleteMany({ ownerId: user.sub });
+  return { deleted: out.deletedCount || 0 };
+}
+export async function sendAssistantChat(user, text, assistantName = "Sao Nhỏ") {
+  const content = clean(text, 1000);
+  if (!content) throw Object.assign(new Error("Nhập tin nhắn trước đã"), { status: 400 });
+  const now = new Date().toISOString();
+  const userMsg = { id: `achat-${crypto.randomUUID()}`, ownerId: user.sub, role: "user", content, createdAt: now };
+  await chatCol().insertOne(userMsg);
+  let reply, source = "rules", model = "", task = null;
+  if (isAssistantTaskCommand(content)) {
+    try {
+      task = await createAssistantTask(user, content);
+      reply = `Dạ em nhận việc rồi ạ ✅ Em sẽ ${task.title.toLowerCase()} lúc ${task.time} ngày ${task.date} và gửi thông báo đúng giờ. Cô xem/huỷ việc ở danh sách Giao việc ngay bên dưới nhé.`;
+      source = task.source === "ai" ? "ai-task" : "rules-task"; model = task.model || "";
+    } catch (e) {
+      reply = `Em chưa giao được việc này ạ: ${e.message}`;
+    }
+  } else {
+    const ctx = await classContext(user);
+    model = await getEffectiveGroqModelFor("assistant").catch(() => "");
+    if (config.groq.apiKey) {
+      try {
+        const history = (await listAssistantChat(user, 30)).slice(-12)
+          .map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: m.content }));
+        reply = clean(await groqComplete(
+          `Bạn là ${assistantName}, trợ lí AI của cô giáo quản lí lớp trường + lớp học thêm trên EduPlay. ` +
+          `Trò chuyện thân thiện, ngắn gọn, tiếng Việt như nhắn tin, xưng "em" gọi "cô". ` +
+          `Chỉ dựa vào dữ liệu thật sau, không bịa số liệu; thiếu dữ liệu thì nói chưa có. ` +
+          `Nếu cô muốn giao việc nhắc hẹn, hướng dẫn nhắn kèm giờ + tên em/lớp để hệ thống tự lên lịch. ` +
+          `Dữ liệu thật: ${JSON.stringify(ctx)}`,
+          history, { purpose: "assistant" }), 2000);
+        if (!reply) throw new Error("AI trả lời rỗng");
+        source = "ai";
+      } catch (e) {
+        reply = `${fallbackReply(content, ctx, assistantName)}\n(AI đang lỗi: ${e.message})`;
+      }
+    } else {
+      reply = fallbackReply(content, ctx, assistantName);
+    }
+  }
+  const assistantMsg = { id: `achat-${crypto.randomUUID()}`, ownerId: user.sub, role: "assistant",
+    content: reply, source, model, taskId: task?.id || null, createdAt: new Date().toISOString() };
+  await chatCol().insertOne(assistantMsg);
+  const strip = ({ _id, ...x }) => x;
+  return { userMessage: strip(userMsg), assistantMessage: strip(assistantMsg), task };
 }

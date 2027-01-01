@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button, Input, Select, Loader, EmptyState } from "../../components/ui";
 import { apiFetch } from "../../services/api.js";
 import { navigate } from "../../lib/router.js";
@@ -43,11 +43,12 @@ export default function ClassOpsPage({ showToast, parentChild=null, assistantOnl
   const [form,setForm]=useState(EMPTY_FORM);
   const [makeup,setMakeup]=useState(null);
   const [statusFilter,setStatusFilter]=useState("all"); const [search,setSearch]=useState("");
+  const [chat,setChat]=useState([]); const [chatText,setChatText]=useState(""); const [chatBusy,setChatBusy]=useState(false); const chatEndRef=useRef(null);
   const [assistantOpen,setAssistantOpen]=useState(false); const [command,setCommand]=useState(""); const [atasks,setAtasks]=useState([]); const [amodel,setAmodel]=useState(null); const [amodelSel,setAmodelSel]=useState(""); const [editingName,setEditingName]=useState(false); const [nameDraft,setNameDraft]=useState("");
   const [overview,setOverview]=useState(null); const [student360,setStudent360]=useState(null); const [weakness,setWeakness]=useState(null); const [focusStudentId,setFocusStudentId]=useState(parentChild?.id||""); const [focusClassId,setFocusClassId]=useState(""); const [morning,setMorning]=useState(null); const [roster,setRoster]=useState({classes:[],students:[]});
   const load=useCallback(async()=>{
     setLoading(true); setError("");
-    try{ if(kind==="morning"||kind==="month-end"){ setMorning(await apiFetch("/api/class-ops/morning")); setItems([]); if(!isParent){ const r=await apiFetch("/api/class-ops/assistant-tasks").catch(()=>null); if(r){setAtasks(r.items||[]); setAmodel(r.model); setAmodelSel(r.model?.effective||"");} } return; }
+    try{ if(kind==="morning"||kind==="month-end"){ setMorning(await apiFetch("/api/class-ops/morning")); setItems([]); if(!isParent){ const r=await apiFetch("/api/class-ops/assistant-tasks").catch(()=>null); if(r){setAtasks(r.items||[]); setAmodel(r.model); setAmodelSel(r.model?.effective||"");} const c=await apiFetch("/api/class-ops/assistant-chat").catch(()=>null); if(c)setChat(c.items||[]); } return; }
       if(kind==="student-360"){ const sid=parentChild?.id||focusStudentId; setItems([]);
         setStudent360(sid?await apiFetch(`/api/class-ops/student-360/${sid}`):null); return; }
       if(kind==="weakness-map"){ setItems([]);
@@ -103,6 +104,17 @@ export default function ClassOpsPage({ showToast, parentChild=null, assistantOnl
     try{ const r=await apiFetch(`/api/class-ops/${item.id}/remind-fee`,{method:"POST",body:{}});
       showToast?.(r.parents?`Đã nhắc ${r.sent}/${r.parents} phụ huynh`:"Chưa có phụ huynh liên kết với em này");
     }catch(e){showToast?.(e.message,"error");}
+  }
+  useEffect(()=>{ chatEndRef.current?.scrollIntoView({behavior:"smooth",block:"nearest"}); },[chat,chatBusy]);
+  async function sendChat(text){
+    const message=(text??chatText).trim(); if(!message||chatBusy)return;
+    setChatText(""); setChatBusy(true);
+    setChat(c=>[...c,{id:`tmp-${Date.now()}`,role:"user",content:message,createdAt:new Date().toISOString()}]);
+    try{ const r=await apiFetch("/api/class-ops/assistant-chat",{method:"POST",body:{message}});
+      setChat(c=>[...c.filter(m=>!String(m.id).startsWith("tmp-")),r.userMessage,r.assistantMessage]);
+      if(r.task){ showToast?.(`Đã giao việc: nhắc lúc ${r.task.time} ngày ${r.task.date}`,"success"); load(); }
+    }catch(e){ setChat(c=>[...c,{id:`err-${Date.now()}`,role:"assistant",content:`Em chưa gửi được tin này ạ: ${e.message}`,createdAt:new Date().toISOString()}]); }
+    finally{ setChatBusy(false); }
   }
   function exportCsv(){
     const esc=v=>`"${String(v??"").replaceAll('"','""')}"`;
@@ -187,6 +199,31 @@ export default function ClassOpsPage({ showToast, parentChild=null, assistantOnl
         <div><span>Chi tiêu</span><strong>{money(morning.monthEnd.expenses)}</strong></div>
         <div><span>Buổi học thêm</span><strong>{morning.monthEnd.sessionsDone}/{morning.monthEnd.sessionsTotal}</strong></div>
         <div><span>Ghi bán trú</span><strong>{morning.monthEnd.healthLogs}</strong></div></div>}
+      {!isParent&&<div className="assistant-chat" aria-label={`Nhắn tin với ${morning.assistantName||"Sao Nhỏ"}`}>
+        <div className="assistant-chat__head"><strong>💬 Nhắn tin với {morning.assistantName||"Sao Nhỏ"}</strong>
+          <span>● Đang hoạt động{amodel?.effective?` · ${amodel.effective}`:""}</span>
+          {!!chat.length&&<Button variant="ghost" onClick={async()=>{ try{ await apiFetch("/api/class-ops/assistant-chat",{method:"DELETE"}); setChat([]); showToast?.("Đã xoá lịch sử trò chuyện"); }catch(e){showToast?.(e.message,"error");} }}>Xoá lịch sử</Button>}</div>
+        <div className="assistant-chat__log" role="log" aria-live="polite">
+          {!chat.length&&<div className="assistant-chat__bubble is-assistant"><span className="assistant-chat__who">{morning.assistantName||"Sao Nhỏ"}</span>
+            <p>Chào cô ạ, em là {morning.assistantName||"Sao Nhỏ"} 🌟 Cô cứ nhắn như bình thường nhé: hỏi việc hôm nay, học phí, lịch học thêm, hoặc giao việc kiểu “19h tối nay nhắc em An học bài” là em lên lịch nhắc đúng giờ luôn ạ.</p></div>}
+          {chat.map(m=><div key={m.id} className={`assistant-chat__bubble ${m.role==="user"?"is-user":"is-assistant"}`}>
+            <span className="assistant-chat__who">{m.role==="user"?"Cô":(morning.assistantName||"Sao Nhỏ")}</span>
+            <p>{m.content}</p>
+            <small>{String(m.createdAt||"").slice(11,16)}{m.taskId?" · 🎯 Đã tạo việc nhắc hẹn":""}</small></div>)}
+          {chatBusy&&<div className="assistant-chat__bubble is-assistant is-typing"><span className="assistant-chat__who">{morning.assistantName||"Sao Nhỏ"}</span><p><i/><i/><i/></p></div>}
+          <div ref={chatEndRef}/>
+        </div>
+        <div className="assistant-chat__quick">
+          {["Hôm nay có việc gì?","Học phí chưa thu bao nhiêu?","Lịch học thêm sắp tới?"].map(q=>
+            <Button key={q} variant="ghost" disabled={chatBusy} onClick={()=>sendChat(q)}>{q}</Button>)}
+        </div>
+        <div className="assistant-chat__form">
+          <Input value={chatText} onChange={setChatText} placeholder={`Nhắn cho ${morning.assistantName||"Sao Nhỏ"}... (Enter để gửi)`}
+            aria-label="Tin nhắn cho trợ lí" maxLength={1000}
+            onKeyDown={e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); sendChat(); } }}/>
+          <Button variant="primary" disabled={chatBusy||!chatText.trim()} onClick={()=>sendChat()}>{chatBusy?"Đang gửi...":"Gửi ➤"}</Button>
+        </div>
+      </div>}
       {!isParent&&<div className="assistant-tasks">
         <h3>🎯 Giao việc cho {morning.assistantName||"Sao Nhỏ"}</h3>
         <p className="class-ops__hint">Ví dụ: “19h tối nay nhắc em An học bài”, “chiều mai nhắc phụ huynh em Bình đóng học phí”, “7h sáng mai nhắc cả lớp 2A5 làm bài tập”. Trợ lí tự lên lịch và gửi thông báo đúng giờ.</p>
