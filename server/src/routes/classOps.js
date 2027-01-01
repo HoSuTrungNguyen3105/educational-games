@@ -148,7 +148,8 @@ r.put("/assistant-name", async (req,res)=>{
 r.get("/assistant-tasks", async (req,res)=>{
   try{ if(req.user.role==="parent") return sendError(res,"Không có quyền",403);
     return sendSuccess(res,{items:await assistantTasks.listAssistantTasks(req.user),
-      model:await assistantTasks.assistantModelSettings()});
+      model:await assistantTasks.assistantModelSettings(),
+      memory:await assistantTasks.assistantMemoryStatus(req.user)});
   }catch(e){ return sendError(res,e.message,e.status||500); }
 });
 r.post("/assistant-tasks", async (req,res)=>{
@@ -168,7 +169,8 @@ r.post("/assistant-tasks/:id/cancel", async (req,res)=>{
 // Chat với trợ lí như nhắn tin: lịch sử theo tài khoản, giao việc qua chat.
 r.get("/assistant-chat", async (req,res)=>{
   try{ if(req.user.role==="parent") return sendError(res,"Không có quyền",403);
-    return sendSuccess(res,{items:await assistantTasks.listAssistantChat(req.user)});
+    return sendSuccess(res,{items:await assistantTasks.listAssistantChat(req.user),
+      memory:await assistantTasks.assistantMemoryStatus(req.user)});
   }catch(e){ return sendError(res,e.message,e.status||500); }
 });
 r.post("/assistant-chat", async (req,res)=>{
@@ -187,8 +189,12 @@ r.put("/assistant-model", async (req,res)=>{
   try{ if(req.user.role!=="admin") return sendError(res,"Chỉ admin chọn model",403);
     const model=clean(req.body?.model,80);
     if(model && !assistantTasks.isGroqModelAllowed(model)) return sendError(res,"Model không hợp lệ",400);
+    // Đổi model CHỈ đổi cấu hình model: không chạm lịch sử chat, việc đã
+    // giao hay tên trợ lí (bộ nhớ độc lập model, nạp lại mỗi lượt chat).
     await updateConfig({ai:{modelAssistant:model}},req.user);
-    return sendSuccess(res,{model:await assistantTasks.assistantModelSettings()},"Đã lưu model trợ lí");
+    const memory=await assistantTasks.assistantMemoryStatus(req.user);
+    return sendSuccess(res,{model:await assistantTasks.assistantModelSettings(),memory},
+      `Đã đổi model, giữ nguyên ${memory.chatCount} tin nhắn và ${memory.scheduledCount} việc đang chờ`);
   }catch(e){ return sendError(res,e.message,e.status||500); }
 });
 r.get("/morning", async (req,res)=>{

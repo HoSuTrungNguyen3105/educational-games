@@ -43,12 +43,12 @@ export default function ClassOpsPage({ showToast, parentChild=null, assistantOnl
   const [form,setForm]=useState(EMPTY_FORM);
   const [makeup,setMakeup]=useState(null);
   const [statusFilter,setStatusFilter]=useState("all"); const [search,setSearch]=useState("");
-  const [chat,setChat]=useState([]); const [chatText,setChatText]=useState(""); const [chatBusy,setChatBusy]=useState(false); const chatEndRef=useRef(null);
+  const [chat,setChat]=useState([]); const [amemory,setAmemory]=useState(null); const [chatText,setChatText]=useState(""); const [chatBusy,setChatBusy]=useState(false); const chatEndRef=useRef(null);
   const [assistantOpen,setAssistantOpen]=useState(false); const [command,setCommand]=useState(""); const [atasks,setAtasks]=useState([]); const [amodel,setAmodel]=useState(null); const [amodelSel,setAmodelSel]=useState(""); const [editingName,setEditingName]=useState(false); const [nameDraft,setNameDraft]=useState("");
   const [overview,setOverview]=useState(null); const [student360,setStudent360]=useState(null); const [weakness,setWeakness]=useState(null); const [focusStudentId,setFocusStudentId]=useState(parentChild?.id||""); const [focusClassId,setFocusClassId]=useState(""); const [morning,setMorning]=useState(null); const [roster,setRoster]=useState({classes:[],students:[]});
   const load=useCallback(async()=>{
     setLoading(true); setError("");
-    try{ if(kind==="morning"||kind==="month-end"){ setMorning(await apiFetch("/api/class-ops/morning")); setItems([]); if(!isParent){ const r=await apiFetch("/api/class-ops/assistant-tasks").catch(()=>null); if(r){setAtasks(r.items||[]); setAmodel(r.model); setAmodelSel(r.model?.effective||"");} const c=await apiFetch("/api/class-ops/assistant-chat").catch(()=>null); if(c)setChat(c.items||[]); } return; }
+    try{ if(kind==="morning"||kind==="month-end"){ setMorning(await apiFetch("/api/class-ops/morning")); setItems([]); if(!isParent){ const r=await apiFetch("/api/class-ops/assistant-tasks").catch(()=>null); if(r){setAtasks(r.items||[]); setAmodel(r.model); setAmodelSel(r.model?.effective||""); if(r.memory)setAmemory(r.memory);} const c=await apiFetch("/api/class-ops/assistant-chat").catch(()=>null); if(c){setChat(c.items||[]); if(c.memory)setAmemory(c.memory);} } return; }
       if(kind==="student-360"){ const sid=parentChild?.id||focusStudentId; setItems([]);
         setStudent360(sid?await apiFetch(`/api/class-ops/student-360/${sid}`):null); return; }
       if(kind==="weakness-map"){ setItems([]);
@@ -111,7 +111,7 @@ export default function ClassOpsPage({ showToast, parentChild=null, assistantOnl
     setChatText(""); setChatBusy(true);
     setChat(c=>[...c,{id:`tmp-${Date.now()}`,role:"user",content:message,createdAt:new Date().toISOString()}]);
     try{ const r=await apiFetch("/api/class-ops/assistant-chat",{method:"POST",body:{message}});
-      setChat(c=>[...c.filter(m=>!String(m.id).startsWith("tmp-")),r.userMessage,r.assistantMessage]);
+      setChat(c=>[...c.filter(m=>!String(m.id).startsWith("tmp-")),r.userMessage,r.assistantMessage]); if(r.memory)setAmemory(r.memory);
       if(r.task){ showToast?.(`Đã giao việc: nhắc lúc ${r.task.time} ngày ${r.task.date}`,"success"); load(); }
     }catch(e){ setChat(c=>[...c,{id:`err-${Date.now()}`,role:"assistant",content:`Em chưa gửi được tin này ạ: ${e.message}`,createdAt:new Date().toISOString()}]); }
     finally{ setChatBusy(false); }
@@ -203,6 +203,7 @@ export default function ClassOpsPage({ showToast, parentChild=null, assistantOnl
         <div className="assistant-chat__head"><strong>💬 Nhắn tin với {morning.assistantName||"Sao Nhỏ"}</strong>
           <span>● Đang hoạt động{amodel?.effective?` · ${amodel.effective}`:""}</span>
           {!!chat.length&&<Button variant="ghost" onClick={async()=>{ try{ await apiFetch("/api/class-ops/assistant-chat",{method:"DELETE"}); setChat([]); showToast?.("Đã xoá lịch sử trò chuyện"); }catch(e){showToast?.(e.message,"error");} }}>Xoá lịch sử</Button>}</div>
+        {amemory&&<p className="assistant-memory">🧠 Bộ nhớ độc lập model: {amemory.chatCount} tin nhắn · {amemory.scheduledCount} việc đang chờ · tên “{amemory.assistantName}” — đổi model vẫn giữ nguyên, dữ liệu lớp nạp lại mỗi lượt.</p>}
         <div className="assistant-chat__log" role="log" aria-live="polite">
           {!chat.length&&<div className="assistant-chat__bubble is-assistant"><span className="assistant-chat__who">{morning.assistantName||"Sao Nhỏ"}</span>
             <p>Chào cô ạ, em là {morning.assistantName||"Sao Nhỏ"} 🌟 Cô cứ nhắn như bình thường nhé: hỏi việc hôm nay, học phí, lịch học thêm, hoặc giao việc kiểu “19h tối nay nhắc em An học bài” là em lên lịch nhắc đúng giờ luôn ạ.</p></div>}
@@ -235,11 +236,11 @@ export default function ClassOpsPage({ showToast, parentChild=null, assistantOnl
             }catch(e){showToast?.(e.message,"error");} finally{setSaving(false);} }}>{saving?"Đang giao...":"Giao việc"}</Button>
         </div>
         {amodel&&<div className="assistant-tasks__model">
-          <span>Model AI: <strong>{amodel.effective||"chưa cấu hình"}</strong>{amodel.hasKey?"":" · chưa có GROQ_API_KEY (dùng parser quy tắc)"}</span>
+          <span>Model AI: <strong>{amodel.effective||"chưa cấu hình"}</strong> · đổi model không mất bộ nhớ trợ lí</span><span>{amodel.hasKey?"":" · chưa có GROQ_API_KEY (dùng parser quy tắc)"}</span>
           <Select value={amodelSel} onChange={setAmodelSel} aria-label="Chọn model trợ lí" options={(amodel.options||[]).map(o=>({value:o.id,label:o.label}))}/>
           <Button variant="ghost" disabled={saving} onClick={async()=>{ setSaving(true);
             try{ const r=await apiFetch("/api/class-ops/assistant-model",{method:"PUT",body:{model:amodelSel}});
-              setAmodel(r.model); showToast?.("Đã lưu model trợ lí","success");
+              setAmodel(r.model); if(r.memory)setAmemory(r.memory); showToast?.(`Đã đổi model, giữ nguyên ${r.memory?.chatCount??chat.length} tin nhắn và ${r.memory?.scheduledCount??0} việc đang chờ`,"success"); load();
             }catch(e){showToast?.(e.message,"error");} finally{setSaving(false);} }}>Lưu model</Button>
         </div>}
         {atasks.length===0?<p className="class-ops__hint">Chưa giao việc nào.</p>

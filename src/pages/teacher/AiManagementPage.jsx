@@ -61,7 +61,7 @@ const PURPOSE_ROWS = [
   {
     key: "modelAssistant", purpose: "assistant", icon: Sparkles,
     label: "Trợ lí Sao Nhỏ (giao việc)",
-    desc: "Phân tích lệnh giao việc ở Trợ lí sáng thành lịch nhắc học sinh/phụ huynh. Model nhanh là đủ.",
+    desc: "Chat + phân tích lệnh giao việc ở Trợ lí sáng. Bộ nhớ trợ lí (lịch sử chat, việc đã giao, tên) lưu trong hệ thống, đổi model không mất dữ liệu đang làm.",
     emptyLabel: "Dùng model chung",
   },
 ];
