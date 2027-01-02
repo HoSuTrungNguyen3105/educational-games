@@ -44,6 +44,7 @@ import DailyTasksPage from "./DailyTasksPage.jsx";
 import GardenPage from "./GardenPage.jsx";
 import AchievementsPage from "./AchievementsPage.jsx";
 import WrongAnswersPage from "./WrongAnswersPage.jsx";
+import PetPage from "../PetPage.jsx";
 import StudentPageHeader from "../../components/student/StudentPageHeader.jsx";
 
 const CARD_STYLE = { background: "var(--card)", border: "1px solid var(--line)" };
@@ -226,6 +227,11 @@ export default function KidDashboard({ userAuth, onLogout, onUserLogin, showToas
             {exploreKey === "achievements" && (
               <div data-explore="achievements">
                 <AchievementsPage userAuth={userAuth} onBack={backFromExplore} embedded />
+              </div>
+            )}
+            {exploreKey === "pet" && (
+              <div data-explore="pet">
+                <PetPage embedded />
               </div>
             )}
             {exploreKey === "wrong-answers" && (

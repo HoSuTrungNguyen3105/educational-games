@@ -8,7 +8,7 @@
 // - SHORTCUTS: lối tắt ra trang riêng (Góc học tập, Khu vườn, Kho báu…).
 import {
   BookOpen, BookOpenCheck, ClipboardList, Gamepad2, GraduationCap, Home, LayoutDashboard,
-  Settings, Sprout, Trophy,
+  PawPrint, Settings, Sprout, Trophy,
 } from "lucide-react";
 
 /** Panel "Hôm nay" — luôn là mục đầu tiên và là mặc định khi mở trang. */
@@ -44,6 +44,7 @@ export const SHORTCUTS = [
   { key: "categories", icon: "📚", label: "Góc học tập", path: "/categories", tint: "from-sky-400 to-blue-500", sidebar: false },
   { key: "tasks", icon: "🎯", label: "Nhiệm vụ", path: "/daily-tasks", tint: "from-amber-400 to-orange-500" },
   { key: "garden", icon: "🌳", label: "Khu vườn", path: "/garden", tint: "from-emerald-400 to-teal-500" },
+  { key: "pet", icon: "🐾", label: "Thú cưng", path: "/pet", tint: "from-violet-400 to-purple-500" },
   { key: "achievements", icon: "🏆", label: "Kho báu", path: "/achievements", tint: "from-violet-400 to-purple-500" },
   { key: "wrong-answers", icon: "📕", label: "Sổ câu sai", path: "/wrong-answers", tint: "from-rose-400 to-red-500" },
 ];
@@ -53,6 +54,7 @@ export const SHORTCUT_ICONS = {
   categories: BookOpen,
   tasks: ClipboardList,
   garden: Sprout,
+  pet: PawPrint,
   achievements: Trophy,
   "wrong-answers": BookOpenCheck,
 };
