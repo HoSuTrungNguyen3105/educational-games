@@ -6,7 +6,11 @@ import { useBulkSelection, bulkInChunks } from '../../lib/hooks.js';
 import { matchesQuery } from '../../lib/searchText.js';
 import PetRenderer, { OutfitPreview } from '../../components/pet/PetRenderer.jsx';
 import { getOutfitAsset } from '../../pet/petAssets.js';
-import { AlertTriangle, Gift, Info, Palette, PawPrint, RotateCcw, Save, Shirt } from 'lucide-react';
+import { AlertTriangle, Gift, Images, Info, Palette, PawPrint, RotateCcw, Save, Shirt, UtensilsCrossed } from 'lucide-react';
+import PixelSprite from '../../components/avatar/PixelSprite.jsx';
+import { PIXEL_CHARACTERS } from '../../lib/pixelCharacters.js';
+import { FOODS } from '../../pet/petApi.js';
+import { publicImage } from '../../lib/gameThumbnail.js';
 
 /**
  * Quản lý DANH MỤC PET (loài / màu / trang phục).
@@ -24,11 +28,18 @@ import { AlertTriangle, Gift, Info, Palette, PawPrint, RotateCcw, Save, Shirt } 
  * `key` là tên trường server TRẢ VỆ — số nhiều, khác `kind`. Tra nhầm hai thứ
  * này làm bảng rỗng im lặng.
  */
+const PET_ART = PIXEL_CHARACTERS.filter((c) => c.kind === 'pet');
 const TABS = [
   { kind: 'species', key: 'species', label: 'Loài', icon: <PawPrint className="pet-catalog__paw-print" /> },
   { kind: 'color', key: 'colors', label: 'Màu thân', icon: <Palette className="pet-catalog__palette" /> },
   { kind: 'outfit', key: 'outfits', label: 'Trang phục', icon: <Shirt className="pet-catalog__shirt" /> },
+  // Tab xem trước ảnh đã tạo (chỉ đọc): pet Bản 3 học sinh chọn ở Tùy chỉnh
+  // Thú cưng + ảnh thức ăn tự tạo — trước đây Danh mục Pet không hiện hai
+  // phần này nên admin không kiểm tra được ảnh pet/thức ăn đang dùng.
+  { kind: 'pet-art', key: null, label: 'Ảnh pet Bản 3', icon: <Images className="pet-catalog__paw-print" />, count: PET_ART.length },
+  { kind: 'food', key: null, label: 'Thức ăn', icon: <UtensilsCrossed className="pet-catalog__paw-print" />, count: FOODS.length },
 ];
+const isArtTab = (kind) => kind === 'pet-art' || kind === 'food';
 
 /** `kind` (số ít, gửi lên server) → key trong response (số nhiều). */
 const LIST_KEY = { species: 'species', color: 'colors', outfit: 'outfits' };
@@ -199,7 +210,8 @@ export default function PetCatalogManagement({ showToast }) {
     { icon: <PawPrint />, value: data.species.length, label: 'Loài' },
     { icon: <Palette />, value: data.colors.length, label: 'Màu thân' },
     { icon: <Shirt />, value: data.outfits.length, label: 'Trang phục' },
-    { icon: <Gift />, value: rows.filter(r => (r.minLevel || 1) === 1).length, label: 'Mở khoá cấp 1' },
+    { icon: <Images />, value: PET_ART.length, label: 'Ảnh pet Bản 3' },
+    { icon: <UtensilsCrossed />, value: FOODS.length, label: 'Thức ăn' },
   ] : [];
 
   // Chọn nhiều để xóa hàng loạt trong TAB hiện tại (endpoint
@@ -278,7 +290,7 @@ export default function PetCatalogManagement({ showToast }) {
   return (
     <div className="pet-catalog__block--2">
       <ManagementHeader subtitle="Thú cưng" title="Danh mục Pet">
-        {data && (
+        {data && !isArtTab(tab) && (
           <Button variant="primary" onClick={openCreate}>{`+ Thêm ${TABS.find(t => t.kind === tab).label.toLowerCase()}`}</Button>
         )}
       </ManagementHeader>
@@ -301,20 +313,58 @@ export default function PetCatalogManagement({ showToast }) {
         <>
           <div className="pet-catalog__layout--3 admin-flex-row">
             {TABS.map(t => (
-              <Button key={t.kind} onClick={() => setTab(t.kind)}
+              <Button key={t.kind} onClick={() => { setTab(t.kind); setQuery(''); }}
                 className={`pet-catalog__button--3 admin-flex-row ${tab === t.kind ? "pet-catalog__button--4 admin-white-text admin-bg-surface admin-accent-surface" : "pet-catalog__button--5 admin-muted-text admin-bg-surface admin-accent-surface"}`}>
                 {t.icon}
                 {t.label}
-                <span className="pet-catalog__text--14">({data[t.key]?.length ?? 0})</span>
+                <span className="pet-catalog__text--14">({t.count ?? data[t.key]?.length ?? 0})</span>
               </Button>
             ))}
-            <Button onClick={handleReset} title="Xóa toàn bộ và nạp lại danh mục mặc định"
+            {!isArtTab(tab) && <Button onClick={handleReset} title="Xóa toàn bộ và nạp lại danh mục mặc định"
               className="pet-catalog__button--6 admin-muted-text admin-flex-row">
               <RotateCcw className="pet-catalog__rotate-ccw" />
               Khôi phục mặc định
-            </Button>
+            </Button>}
           </div>
 
+          {tab === 'pet-art' && (
+            <section className="pet-catalog__art-section">
+              <h3 className="pet-catalog__subsection-title">Ảnh pet Bản 3 ({PET_ART.length})</h3>
+              <p className="pet-catalog__art-note admin-muted-text">Ảnh pet đã tạo mà học sinh chọn ở Tùy chỉnh Thú cưng → 2D · Bản 3. Xem trước chuyển động idle tại đây.</p>
+              <div className="pet-catalog__art-grid">
+                {PET_ART.filter((c) => matchesQuery(query, c.name, c.id)).map((c) => (
+                  <article key={c.id} className="pet-catalog__art-card">
+                    <div className="pet-catalog__art-media">
+                      <PixelSprite character={c.id} clip="idle" height={110} label={c.name} fallback={<span className="pet-catalog__text--2">🐾</span>} />
+                    </div>
+                    <strong>{c.name}</strong>
+                    <code className="pet-catalog__block">{c.id}</code>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {tab === 'food' && (
+            <section className="pet-catalog__art-section">
+              <h3 className="pet-catalog__subsection-title">Thức ăn cho pet ({FOODS.length})</h3>
+              <p className="pet-catalog__art-note admin-muted-text">Ảnh thức ăn tự tạo cùng style pet, đang hiện ở Kho thức ăn và modal Cho ăn của học sinh.</p>
+              <div className="pet-catalog__art-grid">
+                {FOODS.filter((f) => matchesQuery(query, f.name, f.id)).map((f) => (
+                  <article key={f.id} className="pet-catalog__art-card">
+                    <div className="pet-catalog__art-media">
+                      <img src={publicImage(f.image)} alt={f.name} width="110" height="110" loading="lazy" decoding="async" className="pet-catalog__art-food-img" />
+                    </div>
+                    <strong>{f.name}</strong>
+                    <span className="admin-muted-text">{f.price} xu · +{f.hunger} Độ no · +{f.happiness} Vui vẻ</span>
+                    <code className="pet-catalog__block">{f.image}</code>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {!isArtTab(tab) && <>
           <BulkDeleteBar count={sel.count} itemLabel="mục" deleting={bulkDeleting}
             onDeleteSelected={doBulkRemove} onClear={sel.clear} />
 
@@ -360,6 +410,7 @@ export default function PetCatalogManagement({ showToast }) {
               );
             }}
           />
+          </>}
         </>
       )}
 

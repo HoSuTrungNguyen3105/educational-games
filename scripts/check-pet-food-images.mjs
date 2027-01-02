@@ -10,5 +10,5 @@ for(const name of ['pet-food-thuong.svg','pet-food-dinh-duong.svg','pet-food-cao
 }
 assert((page.match(/<FoodCard/g)||[]).length===2,'Kho + modal must use FoodCard');
 assert(page.includes('loading="lazy"')&&page.includes('decoding="async"'),'lazy image');
-assert(fs.readFileSync('src/lib/sidebarMenu.js','utf8').includes('update:2027-01-02-pet-food-images'),'badge');
+assert(fs.readFileSync('src/lib/sidebarMenu.js','utf8').includes('update:2027-01-02-pet-catalog-art-food'),'badge');
 console.log('check-pet-food-images OK 3');

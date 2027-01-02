@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+const assert=(c,m)=>{if(!c)throw new Error(m)};
+const page=fs.readFileSync('src/pages/teacher/PetCatalogManagement.jsx','utf8');
+for(const s of ["kind: 'pet-art'","kind: 'food'",'Ảnh pet Bản 3','Thức ăn cho pet','PixelSprite','FOODS','publicImage(f.image)','loading="lazy"']) assert(page.includes(s),`missing ${s}`);
+const chars=fs.readFileSync('src/lib/pixelCharacters.js','utf8');
+assert((chars.match(/sprite2d\("[a-z]+", "[^"]+", "pet"\)/g)||[]).length===13,'pet Ban 3 must be 13');
+const api=fs.readFileSync('src/pet/petApi.js','utf8');
+assert((api.match(/pet-food-[a-z-]+\.svg/g)||[]).length===3,'foods must be 3');
+assert(fs.readFileSync('src/lib/sidebarMenu.js','utf8').includes('update:2027-01-02-pet-catalog-art-food'),'badge Update');
+assert(fs.readFileSync('src/styles/admin-parent.css','utf8').includes('.pet-catalog__art-grid'),'art grid css');
+console.log('check-pet-catalog-art OK pet=13 food=3');

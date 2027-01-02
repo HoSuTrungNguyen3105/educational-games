@@ -4020,3 +4020,11 @@
 .plant-type__spin-chances-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;flex-wrap:wrap}
 .plant-type__spin-chances-total--ok{color:#15803d}
 .plant-type__spin-chances-total--bad{color:#dc2626}
+
+.pet-catalog__art-section{margin-top:1rem}
+.pet-catalog__art-note{margin:.25rem 0 .75rem;font-size:.8125rem}
+.pet-catalog__art-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.75rem}
+.pet-catalog__art-card{display:flex;flex-direction:column;align-items:center;gap:.375rem;padding:.875rem .625rem;border:1px solid rgb(var(--rgb-ink)/.12);border-radius:1rem;background:rgb(var(--rgb-surface,255 255 255)/.65);text-align:center;font-size:.875rem}
+.pet-catalog__art-media{display:flex;align-items:center;justify-content:center;min-height:118px}
+.pet-catalog__art-food-img{width:110px;height:110px;border-radius:1rem;object-fit:cover}
+@media (max-width:720px){.pet-catalog__art-grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}}
