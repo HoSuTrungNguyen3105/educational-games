@@ -7,6 +7,7 @@ import RangePagination from "../../components/RangePagination.jsx";
 import { rangeForPage, rangeTotal } from "../../lib/rangePagination.js";
 import { formatDateVN } from "../../lib/formatVi.js";
 import { SYSTEM_GAME_THUMBNAILS } from "../../lib/gameThumbnail.js";
+import { SPIN_WHEEL_SEGMENTS, spinSegmentImage } from "../../lib/spinWheel.js";
 
 // Số ảnh mỗi trang — bằng perPage mặc định của chính endpoint GET /images
 // (đường page/perPage cũ) và khớp lưới 5 cột × 4 hàng.
@@ -257,6 +258,24 @@ export default function ImageLibrary({ user, showToast }) {
               <div className="image-library__panel--6 admin-bg-surface admin-accent-surface">
                 <span className="image-library__text--7 admin-muted-text">{img.name}</span>
                 <UrlRow url={img.url} onCopy={copyUrl} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section aria-label="Ảnh vòng quay may mắn">
+        <h3>Ảnh vòng quay may mắn ({SPIN_WHEEL_SEGMENTS.length} ảnh)</h3>
+        <p>Ảnh ô thưởng tạo riêng; ảnh admin tải lên ở trang Vòng quay may mắn khi bấm Lưu sẽ vào Thư viện ảnh (folder spin-wheel).</p>
+        <div className="image-library__grid">
+          {SPIN_WHEEL_SEGMENTS.map((seg) => (
+            <div key={seg.id} className="image-library__panel--3 admin-outline-button admin-relative">
+              <div className="image-library__layout--6 admin-flex-row admin-bg-surface admin-accent-surface">
+                <img src={spinSegmentImage(seg)} alt={seg.label} className="image-library__image" loading="lazy" />
+              </div>
+              <div className="image-library__panel--6 admin-bg-surface admin-accent-surface">
+                <span className="image-library__text--7 admin-muted-text">{seg.label}</span>
+                <UrlRow url={spinSegmentImage(seg)} onCopy={copyUrl} />
               </div>
             </div>
           ))}

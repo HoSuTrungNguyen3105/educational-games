@@ -3863,6 +3863,11 @@
 .spin-wheel-admin__swatch{width:1rem;height:1rem;flex:none;border-radius:9999px;border:1px solid rgb(30 41 59/.15)}
 .spin-wheel-admin__rare-badge{display:inline-flex;border-radius:9999px;background:#dc2626;color:#fff;font-size:10px;font-weight:800;letter-spacing:.04em;padding:.125rem .5rem}
 .spin-wheel-admin__muted{color:#64748b}
+.spin-wheel-admin__image-cell{display:inline-flex;align-items:center;gap:.625rem}
+.spin-wheel-admin__segment-image{width:3rem;height:3rem;flex:none;object-fit:contain;border-radius:.75rem;border:1px solid rgb(30 41 59/.1);background:#fffbeb}
+.spin-wheel-admin__upload{display:inline-flex;align-items:center;min-height:2.25rem;padding:.375rem .75rem;border:1px dashed #9333ea;border-radius:.625rem;color:#7e22ce;font-size:.8125rem;font-weight:700;cursor:pointer;background:#faf5ff}
+.spin-wheel-admin__upload:hover{background:#f3e8ff}
+.spin-wheel-admin__upload input{display:none}
 .spin-wheel-admin__note{margin:0;font-size:.8125rem;line-height:1.25rem;color:#64748b}
 .spin-wheel-admin__task-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:.75rem}
 .spin-wheel-admin__task-card{border:1px solid rgb(30 41 59/.08);border-radius:1rem;background:#fff;padding:1rem;min-width:0}

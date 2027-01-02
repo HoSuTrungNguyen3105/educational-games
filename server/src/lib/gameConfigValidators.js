@@ -12,7 +12,7 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
 
 /* ── Vòng quay may mắn (key "spin-wheel") ────────────────────────────
    Ô thưởng cố định id/thứ tự như mặc định client (src/lib/spinWheel.js):
-   admin sửa nhãn/xu/weight/màu/icon, không thêm/xoá ô để vòng 8 ô và
+   admin sửa nhãn/xu/weight/màu/ảnh, không thêm/xoá ô để vòng 8 ô và
    nhiệm vụ PLAY_23 (ô hiếm, cố định 100 xu) không lệch nhau. */
 export const SPIN_WHEEL_KEY = "spin-wheel";
 const SPIN_SEGMENT_IDS = ["coin_5", "coin_10", "coin_15", "coin_20", "coin_30", "coin_50", "play_23", "coin_0"];
@@ -39,10 +39,11 @@ export function validateSpinWheelConfig(values) {
     if (!Number.isFinite(weight) || weight <= 0 || weight > 1000) errors.push(`${at}: weight phải > 0 và ≤ 1000`);
     const color = str(seg.color, 7);
     if (!HEX.test(color)) errors.push(`${at}: màu phải dạng #rrggbb`);
-    const icon = str(seg.icon, 8);
-    if (!icon) errors.push(`${at}: thiếu icon`);
+    const icon = str(seg.icon, 8) || "🪙";
+    const image = str(seg.image, 500);
+    if (image && !(/^https?:\/\/[^\s]{4,500}$/.test(image) || /^[a-zA-Z0-9._/-]{1,200}\.(svg|png|webp|jpg|jpeg)$/.test(image))) errors.push(`${at}: ảnh phải là URL Thư viện ảnh hoặc file ảnh hệ thống`);
     return {
-      id, label, coins, weight, color, icon,
+      id, label, coins, weight, color, icon, ...(image ? { image } : {}),
       ...(id === "play_23" ? { jackpot: true, rarity: "rare" } : {}),
     };
   });

@@ -1490,37 +1490,87 @@
   color: #b91c1c;
 }
 
-/* ── Dev API Explorer (chỉ admin): danh sách API + gửi request như Postman ── */
-.dev-api-explorer { display: flex; flex-direction: column; gap: 14px; padding: 18px; }
-.dev-api-explorer > header h2 { margin: 0 0 4px; font-size: 22px; }
-.dev-api-explorer > header p { margin: 0; color: var(--edu-muted); max-width: 90ch; }
-.dev-api-explorer > section[aria-label="Bộ lọc API"] { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.dev-api-explorer > section[aria-label="Bộ lọc API"] > :first-child { flex: 1 1 280px; }
-.dev-api-explorer > section[aria-label="Bộ lọc API"] select { min-width: 190px; }
+/* ── Dev API Explorer (chỉ admin): section rõ ràng, màu riêng từng loại ──
+   Header thống kê 4 màu · chip method theo màu method · catalog chia
+   section theo nhóm (8 màu xoay vòng --tone) · panel request 3 bước
+   Endpoint/Payload/Response viền theo màu method đang chọn. */
+.dev-api-explorer { display: flex; flex-direction: column; gap: 16px; padding: 18px; --m-get:#1a7f37; --m-post:#2271b1; --m-put:#b26a00; --m-patch:#8250df; --m-delete:#b32d2e; }
+.dev-api-explorer > header { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; padding: 18px 20px; border-radius: 16px; color: #fff; background: linear-gradient(120deg, #0b2a4a, #0e5a6d 60%, #12805c); }
+.dev-api-explorer > header h2 { margin: 0 0 4px; font-size: 24px; }
+.dev-api-explorer > header p { margin: 0; color: #d7ecf5; max-width: 72ch; }
+.dev-api-explorer > header ul { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.dev-api-explorer > header li { min-width: 104px; padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,.14); border-top: 4px solid #fff; display: flex; flex-direction: column; }
+.dev-api-explorer > header li strong { font-size: 24px; line-height: 1.1; }
+.dev-api-explorer > header li span { font-size: 12px; color: #d7ecf5; }
+.dev-api-explorer > header li[data-tone="total"] { border-top-color: #ffd166; }
+.dev-api-explorer > header li[data-tone="groups"] { border-top-color: #6ee7c8; }
+.dev-api-explorer > header li[data-tone="get"] { border-top-color: #7ee787; }
+.dev-api-explorer > header li[data-tone="write"] { border-top-color: #ffa198; }
+.dev-api-explorer h3 { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 16px; }
+.dev-api-explorer h3 span { flex: none; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #0e5a6d; color: #fff; font-size: 13px; }
+.dev-api-explorer > section[aria-label="Bộ lọc API"] { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--edu-border); border-radius: 16px; background: var(--edu-panel); }
+.dev-api-explorer > section[aria-label="Bộ lọc API"] > div { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.dev-api-explorer > section[aria-label="Bộ lọc API"] > div > :first-child { flex: 1 1 280px; }
+.dev-api-explorer > section[aria-label="Bộ lọc API"] select { min-width: 200px; }
+.dev-api-explorer nav[aria-label="Lọc theo method"] { display: flex; flex-wrap: wrap; gap: 8px; }
+.dev-api-explorer nav[aria-label="Lọc theo method"] button { padding: 7px 14px; border-radius: 999px; border: 2px solid #646970; background: #fff; color: #3c434a; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; }
+.dev-api-explorer nav[aria-label="Lọc theo method"] button small { font-weight: 600; opacity: .75; }
+.dev-api-explorer nav[aria-label="Lọc theo method"] button[data-method="GET"] { border-color: var(--m-get); color: var(--m-get); }
+.dev-api-explorer nav[aria-label="Lọc theo method"] button[data-method="POST"] { border-color: var(--m-post); color: var(--m-post); }
+.dev-api-explorer nav[aria-label="Lọc theo method"] button[data-method="PUT"] { border-color: var(--m-put); color: var(--m-put); }
+.dev-api-explorer nav[aria-label="Lọc theo method"] button[data-method="PATCH"] { border-color: var(--m-patch); color: var(--m-patch); }
+.dev-api-explorer nav[aria-label="Lọc theo method"] button[data-method="DELETE"] { border-color: var(--m-delete); color: var(--m-delete); }
+.dev-api-explorer nav[aria-label="Lọc theo method"] button[aria-pressed="true"] { color: #fff; background: #646970; }
+.dev-api-explorer nav[aria-label="Lọc theo method"] button[data-method="GET"][aria-pressed="true"] { background: var(--m-get); }
+.dev-api-explorer nav[aria-label="Lọc theo method"] button[data-method="POST"][aria-pressed="true"] { background: var(--m-post); }
+.dev-api-explorer nav[aria-label="Lọc theo method"] button[data-method="PUT"][aria-pressed="true"] { background: var(--m-put); }
+.dev-api-explorer nav[aria-label="Lọc theo method"] button[data-method="PATCH"][aria-pressed="true"] { background: var(--m-patch); }
+.dev-api-explorer nav[aria-label="Lọc theo method"] button[data-method="DELETE"][aria-pressed="true"] { background: var(--m-delete); }
 .dev-api-explorer > div { display: grid; grid-template-columns: minmax(320px, 5fr) minmax(360px, 7fr); gap: 16px; align-items: start; }
-.dev-api-explorer section[aria-label="Danh sách API"] { display: flex; flex-direction: column; gap: 6px; max-height: calc(100dvh - 240px); overflow: auto; padding-right: 4px; }
-.dev-api-explorer section[aria-label="Danh sách API"] > button { display: flex; align-items: center; gap: 10px; text-align: left; padding: 9px 12px; border: 1px solid var(--edu-border); border-radius: 10px; background: var(--edu-panel); cursor: pointer; font: inherit; }
-.dev-api-explorer section[aria-label="Danh sách API"] > button:hover { border-color: var(--edu-blue); }
-.dev-api-explorer section[aria-label="Danh sách API"] > button[aria-pressed="true"] { border-color: var(--edu-blue); background: #eef6fd; }
+.dev-api-explorer section[aria-label="Danh sách API"] { display: flex; flex-direction: column; gap: 14px; max-height: calc(100dvh - 220px); overflow: auto; padding: 16px; border: 1px solid var(--edu-border); border-radius: 16px; background: var(--edu-panel); }
+.dev-api-explorer section[aria-label="Danh sách API"] article { --tone:#2271b1; --tone-bg:#eef6fd; display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 12px; border-left: 5px solid var(--tone); background: var(--tone-bg); }
+.dev-api-explorer section[aria-label="Danh sách API"] article[data-tone="1"] { --tone:#12805c; --tone-bg:#e9f7f1; }
+.dev-api-explorer section[aria-label="Danh sách API"] article[data-tone="2"] { --tone:#b26a00; --tone-bg:#fdf3e3; }
+.dev-api-explorer section[aria-label="Danh sách API"] article[data-tone="3"] { --tone:#8250df; --tone-bg:#f3eefd; }
+.dev-api-explorer section[aria-label="Danh sách API"] article[data-tone="4"] { --tone:#c2255c; --tone-bg:#fdeef4; }
+.dev-api-explorer section[aria-label="Danh sách API"] article[data-tone="5"] { --tone:#0e7c86; --tone-bg:#e6f6f8; }
+.dev-api-explorer section[aria-label="Danh sách API"] article[data-tone="6"] { --tone:#5c940d; --tone-bg:#f2f9e4; }
+.dev-api-explorer section[aria-label="Danh sách API"] article[data-tone="7"] { --tone:#a61e4d; --tone-bg:#fceef3; }
+.dev-api-explorer section[aria-label="Danh sách API"] h4 { margin: 0 0 2px; display: flex; justify-content: space-between; gap: 10px; color: var(--tone); font-size: 14px; overflow-wrap: anywhere; }
+.dev-api-explorer section[aria-label="Danh sách API"] h4 small { flex: none; color: var(--edu-muted); font-weight: 600; }
+.dev-api-explorer section[aria-label="Danh sách API"] article > button { display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px 10px; border: 1px solid transparent; border-radius: 9px; background: #fff; cursor: pointer; font: inherit; }
+.dev-api-explorer section[aria-label="Danh sách API"] article > button:hover { border-color: var(--tone); }
+.dev-api-explorer section[aria-label="Danh sách API"] article > button[aria-pressed="true"] { border-color: var(--tone); box-shadow: inset 0 0 0 1px var(--tone); }
 .dev-api-explorer section[aria-label="Danh sách API"] code { flex: 1; overflow-wrap: anywhere; font-size: 12.5px; }
-.dev-api-explorer section[aria-label="Danh sách API"] small { color: var(--edu-muted); white-space: nowrap; }
 .dev-api-explorer strong[data-method] { flex: none; min-width: 58px; text-align: center; padding: 2px 7px; border-radius: 999px; font-size: 11px; color: #fff; background: #646970; }
-.dev-api-explorer strong[data-method="GET"] { background: #1a7f37; }
-.dev-api-explorer strong[data-method="POST"] { background: #2271b1; }
-.dev-api-explorer strong[data-method="PUT"], .dev-api-explorer strong[data-method="PATCH"] { background: #b26a00; }
-.dev-api-explorer strong[data-method="DELETE"] { background: #b32d2e; }
-.dev-api-explorer section[aria-label="Gửi request"] { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--edu-border); border-radius: 14px; background: var(--edu-panel); position: sticky; top: 12px; }
-.dev-api-explorer section[aria-label="Gửi request"] h3 { margin: 0; display: flex; gap: 10px; align-items: center; overflow-wrap: anywhere; }
-.dev-api-explorer section[aria-label="Gửi request"] p { margin: 0; color: var(--edu-muted); }
+.dev-api-explorer strong[data-method="GET"] { background: var(--m-get); }
+.dev-api-explorer strong[data-method="POST"] { background: var(--m-post); }
+.dev-api-explorer strong[data-method="PUT"] { background: var(--m-put); }
+.dev-api-explorer strong[data-method="PATCH"] { background: var(--m-patch); }
+.dev-api-explorer strong[data-method="DELETE"] { background: var(--m-delete); }
+.dev-api-explorer section[aria-label="Gửi request"] { --method:#646970; display: flex; flex-direction: column; gap: 14px; padding: 16px; border: 1px solid var(--edu-border); border-top: 5px solid var(--method); border-radius: 16px; background: var(--edu-panel); position: sticky; top: 12px; }
+.dev-api-explorer section[aria-label="Gửi request"][data-method="GET"] { --method:var(--m-get); }
+.dev-api-explorer section[aria-label="Gửi request"][data-method="POST"] { --method:var(--m-post); }
+.dev-api-explorer section[aria-label="Gửi request"][data-method="PUT"] { --method:var(--m-put); }
+.dev-api-explorer section[aria-label="Gửi request"][data-method="PATCH"] { --method:var(--m-patch); }
+.dev-api-explorer section[aria-label="Gửi request"][data-method="DELETE"] { --method:var(--m-delete); }
+.dev-api-explorer section[aria-label="Gửi request"] article { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 12px; border-left: 5px solid #d8dee4; background: #fbfcfd; }
+.dev-api-explorer section[aria-label="Gửi request"] article[aria-label="Endpoint"] { border-left-color: var(--method); }
+.dev-api-explorer section[aria-label="Gửi request"] article[aria-label="Payload"] { border-left-color: #b26a00; }
+.dev-api-explorer section[aria-label="Gửi request"] article[aria-label="Response"] { border-left-color: #12805c; }
+.dev-api-explorer section[aria-label="Gửi request"] h4 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--edu-muted); }
+.dev-api-explorer section[aria-label="Gửi request"] p { margin: 0; color: var(--edu-muted); overflow-wrap: anywhere; }
 .dev-api-explorer section[aria-label="Gửi request"] label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
 .dev-api-explorer section[aria-label="Gửi request"] textarea { font-family: "JetBrains Mono", monospace; font-size: 12.5px; }
-.dev-api-explorer section[aria-label="Gửi request"] > div { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.dev-api-explorer section[aria-label="Gửi request"] article > div { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .dev-api-explorer section[aria-label="Gửi request"] pre { margin: 0; max-height: 420px; overflow: auto; padding: 12px; border-radius: 10px; background: #1d2327; color: #d7f0d7; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.dev-api-explorer [data-ok="1"] { color: #1a7f37; }
-.dev-api-explorer [data-ok="0"] { color: #b32d2e; }
+.dev-api-explorer [data-ok="1"] { color: #1a7f37; font-size: 18px; }
+.dev-api-explorer [data-ok="0"] { color: #b32d2e; font-size: 18px; }
 @media (max-width: 900px) {
   .dev-api-explorer { padding: 12px; }
+  .dev-api-explorer > header { padding: 14px; }
+  .dev-api-explorer > header li { flex: 1 1 42%; min-width: 0; }
   .dev-api-explorer > div { grid-template-columns: 1fr; }
-  .dev-api-explorer section[aria-label="Danh sách API"] { max-height: 46dvh; }
+  .dev-api-explorer section[aria-label="Danh sách API"] { max-height: 52dvh; }
   .dev-api-explorer section[aria-label="Gửi request"] { position: static; }
 }
