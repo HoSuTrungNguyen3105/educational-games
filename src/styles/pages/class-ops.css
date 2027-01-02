@@ -61,7 +61,7 @@
 @media (max-width:900px){.class-ops__overview{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:720px){.class-ops__overview{grid-template-columns:1fr 1fr}}
 
-/* Trợ lí sáng — bố cục second-brain: TODAY, stage 3 cột hub tròn, log/status */
+/* Trợ lí — bố cục second-brain: TODAY, stage 3 cột hub tròn, log/status */
 .morning{display:grid;gap:14px;margin:12px 0}
 .morning-today{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
 .morning-today>span{align-self:center;font-weight:800;letter-spacing:.08em;color:#b45309}
@@ -131,3 +131,17 @@
 @media (max-width:720px){.assistant-chat__bubble{max-width:92%}.assistant-chat__log{max-height:380px}}
 
 .assistant-memory{margin:8px 0;padding:8px 12px;border:1px solid rgba(94,234,212,.45);border-radius:10px;background:rgba(13,148,136,.14);color:#ccfbf1;font-size:13px;font-weight:600}
+
+/* Mobile Trợ lí: hub/ảnh trợ lí lên đầu, chữ và số liệu đẩy xuống dưới */
+@media (max-width:720px){
+  .class-ops--assistant{display:flex;flex-direction:column}
+  .class-ops--assistant .class-ops__header{order:2;margin-top:14px}
+  .class-ops--assistant .morning{order:1;display:flex;flex-direction:column;margin-top:0}
+  .class-ops--assistant .morning-stage{order:-1;display:flex;flex-direction:column;align-items:stretch;padding:16px 12px}
+  .class-ops--assistant .morning-assistant{order:-1;width:100%}
+  .class-ops--assistant .morning-col{width:100%}
+  .class-ops--assistant .morning-today{order:1}
+  .class-ops--assistant .morning-today>span{flex:1 1 100%}
+  .class-ops--assistant .morning-today>div{flex:1 1 calc(50% - 10px);min-width:0}
+  .class-ops--assistant .assistant-chat,.class-ops--assistant .assistant-tasks,.class-ops--assistant .morning-log{order:2;width:100%}
+}

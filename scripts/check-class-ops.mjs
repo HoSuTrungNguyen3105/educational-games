@@ -10,13 +10,13 @@ const checks=[
  ["src/pages/teacher/ClassOpsPage.jsx","Thử lại"],["src/styles/pages/class-ops.css","@media (max-width:720px)"],["server/src/routes/classOps.js","/overview"],["server/src/routes/classOps.js","/fees/bulk"],
  ["server/src/routes/classOps.js","remind-fee"],["server/src/routes/classOps.js","/roster"],
  ["src/pages/teacher/ClassOpsPage.jsx","Tạo học phí cho cả lớp"],["src/pages/teacher/ClassOpsPage.jsx","Xuất CSV"],
- ["src/pages/teacher/ClassOpsPage.jsx","Nhắc phụ huynh"],["src/pages/teacher/DashboardSidebar.jsx","freshKey"],["server/src/routes/classOps.js","/morning"],["server/src/routes/classOps.js","tutoring-session"],["src/pages/teacher/ClassOpsPage.jsx","Trợ lí sáng của cô"],["src/pages/teacher/ClassOpsPage.jsx","Chế độ cuối tháng"],["src/styles/pages/class-ops.css","morning-hub"],["src/pages/teacher/ClassOpsPage.jsx","Sao Nhỏ"],["src/pages/teacher/ClassOpsPage.jsx","Đổi tên trợ lí"],["src/pages/teacher/ClassOpsPage.jsx","morning-hub__face"],["server/src/routes/classOps.js","/assistant-name"],["server/src/routes/classOps.js","DEFAULT_ASSISTANT_NAME"],["src/styles/pages/class-ops.css","morning-eye-blink"],
+ ["src/pages/teacher/ClassOpsPage.jsx","Nhắc phụ huynh"],["src/pages/teacher/DashboardSidebar.jsx","freshKey"],["server/src/routes/classOps.js","/morning"],["server/src/routes/classOps.js","tutoring-session"],["src/pages/teacher/ClassOpsPage.jsx","✨ Trợ lí"],["src/pages/teacher/ClassOpsPage.jsx","Chế độ cuối tháng"],["src/styles/pages/class-ops.css","morning-hub"],["src/pages/teacher/ClassOpsPage.jsx","Sao Nhỏ"],["src/pages/teacher/ClassOpsPage.jsx","Đổi tên trợ lí"],["src/pages/teacher/ClassOpsPage.jsx","morning-hub__face"],["server/src/routes/classOps.js","/assistant-name"],["server/src/routes/classOps.js","DEFAULT_ASSISTANT_NAME"],["src/styles/pages/class-ops.css","morning-eye-blink"],
  ["src/pages/teacher/ClassOpsPage.jsx","Kho bài dạy của cô"],["src/pages/teacher/ClassOpsPage.jsx","Sổ tay học sinh 360°"],
  ["src/pages/teacher/ClassOpsPage.jsx","Bản đồ điểm yếu"],["server/src/routes/classOps.js","teaching-resource"],
  ["server/src/routes/classOps.js","/student-360/"],["server/src/routes/classOps.js","/weakness-map"],
  ["server/src/routes/classOps.js","getStudentHeatmap"],["server/src/routes/classOps.js","linkedChildIds"],
  ["src/lib/sidebarMenu.js","tro-li-sang-rieng"],["src/lib/parentSidebarMenu.js","tro-li-sang-rieng"],["app/root.jsx","class-ops.css?url"],["app/root.jsx","classOpsCss"],["src/main.jsx","class-ops.css"],
- ["src/lib/sidebarMenu.js","morning-assistant"],["src/lib/sidebarMenu.js","update:2027-01-02-sao-nho-teachername"],["src/lib/router.js","/dashboard/morning-assistant"],
+ ["src/lib/sidebarMenu.js","morning-assistant"],["src/lib/sidebarMenu.js","update:2027-01-02-tro-li-mobile"],["src/lib/router.js","/dashboard/morning-assistant"],
  ["src/pages/teacher/TeacherApp.jsx","admin-morning-assistant"],["src/pages/teacher/ClassOpsPage.jsx","assistantOnly"],["src/lib/adminAccess.js","admin-morning-assistant"]];
 checks.push(
  ["server/src/services/assistantTaskService.js","processDueAssistantTasks"],
@@ -27,7 +27,7 @@ checks.push(
  ["server/src/services/aiModelConfig.js","modelAssistant"],
  ["src/pages/teacher/ClassOpsPage.jsx","Giao việc cho"],
  ["src/pages/teacher/AiManagementPage.jsx","modelAssistant"],
- ["src/lib/sidebarMenu.js","sao-nho-teachername"]);
+ ["src/lib/sidebarMenu.js","tro-li-mobile"]);
 for(const [p,s] of checks) if(!read(p).includes(s)) throw new Error(`${p} thiếu ${s}`);
 checks.push(
  ["server/src/services/assistantTaskService.js","sendAssistantChat"],
@@ -62,4 +62,12 @@ checks.push(
 for(const [p,s] of checks.slice(-6)) if(!read(p).includes(s)) throw new Error(`${p} thiếu ${s}`);
 const svc=read("server/src/services/assistantTaskService.js");
 if(/classes: classes\.map\(\(c\) => c\.code\)/.test(svc)) throw new Error("ngữ cảnh Sao Nhỏ vẫn cắt teacherName");
+checks.push(
+ ["src/lib/sidebarMenu.js","'Trợ lí', Sparkles"],
+ ["src/pages/teacher/ClassOpsPage.jsx","class-ops--assistant"],
+ ["src/styles/pages/class-ops.css",".class-ops--assistant .morning-assistant{order:-1"],
+ ["src/styles/pages/class-ops.css",".class-ops--assistant .class-ops__header{order:2"]);
+for(const [p,s] of checks.slice(-4)) if(!read(p).includes(s)) throw new Error(`${p} thiếu ${s}`);
+for(const p of ["src/lib/sidebarMenu.js","src/pages/teacher/ClassOpsPage.jsx","src/pages/teacher/AiManagementPage.jsx"])
+  if(read(p).includes("Trợ lí sáng")) throw new Error(`${p} còn tên Trợ lí sáng`);
 console.log("check-class-ops OK");

@@ -130,7 +130,7 @@ r.post("/:id/remind-fee", async (req,res)=>{
       links.length?`Đã nhắc ${sent}/${links.length} phụ huynh`:"Chưa có phụ huynh liên kết với em này");
   }catch(e){ return sendError(res,e.message,500); }
 });
-// Trợ lí sáng + cuối tháng: tổng hợp thật từ class_ops trong một request.
+// Trợ lí + cuối tháng: tổng hợp thật từ class_ops trong một request.
 // Tên trợ lí AI lưu theo tài khoản; mặc định "Sao Nhỏ" hợp EduPlay.
 export const DEFAULT_ASSISTANT_NAME="Sao Nhỏ";
 r.put("/assistant-name", async (req,res)=>{
@@ -165,7 +165,7 @@ r.post("/assistant-tasks/:id/cancel", async (req,res)=>{
     return sendSuccess(res,await assistantTasks.cancelAssistantTask(req.user,req.params.id),"Đã huỷ việc");
   }catch(e){ return sendError(res,e.message,e.status||500); }
 });
-// Chọn model cho trợ lí ngay tại trang Trợ lí sáng (cùng whitelist Cài đặt).
+// Chọn model cho trợ lí ngay tại trang Trợ lí (cùng whitelist Cài đặt).
 // Chat với trợ lí như nhắn tin: lịch sử theo tài khoản, giao việc qua chat.
 r.get("/assistant-chat", async (req,res)=>{
   try{ if(req.user.role==="parent") return sendError(res,"Không có quyền",403);
