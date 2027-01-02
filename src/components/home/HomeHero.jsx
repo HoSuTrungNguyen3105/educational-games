@@ -37,7 +37,7 @@ function HeroSpriteMascot() {
  * học dở/bài tiếp theo + tiến độ thật từ /api/home
  * (continueLesson, chỉ học sinh). Khách thấy lời mời đăng nhập, vai
  * khác thấy lối vào danh sách bài học — không bịa tiến độ. */
-function ContinueLessonPanel({ user, data, loading, goTo, onUserLogin }) {
+export function ContinueLessonPanel({ user, data, loading, goTo, onUserLogin, className = "" }) {
   // Chỉ hiện bài đang học (không có thì bài đề xuất chưa học); bài đã
   // học xong không hiện ở Học tiếp nữa (Nguyên chốt 30/12), kể cả khi
   // cache cũ còn sót.
@@ -123,7 +123,7 @@ function ContinueLessonPanel({ user, data, loading, goTo, onUserLogin }) {
   }
 
   return (
-    <div className="gq-academy-card gq-continue">
+    <div className={`gq-academy-card gq-continue ${className}`.trim()}>
       <div className="gq-continue__head">
         <span><GraduationCap aria-hidden="true" /> Học tiếp</span>
         {lesson && (
@@ -265,7 +265,7 @@ export function UpcomingAssignmentsPanel({ user, data, loading, goTo, onUserLogi
     <div className={`gq-academy-card gq-continue gq-upcoming ${className}`.trim()}>
       <div className="gq-continue__head">
         <span><ClipboardList aria-hidden="true" /> Bài tập sắp hạn</span>
-        {next && (overdue || dueSoon) && <b>{overdue ? "Quá hạn" : "Sắp hết hạn"}</b>}
+        {next && (overdue || dueSoon) && <b>{overdue ? "Làm ngay nhé" : "Sắp đến hạn"}</b>}
         {next && !overdue && !dueSoon && pending.length > 0 && <b>{pending.length} bài</b>}
       </div>
       {body}

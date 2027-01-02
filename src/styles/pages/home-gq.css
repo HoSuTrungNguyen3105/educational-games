@@ -4230,3 +4230,44 @@ html[data-anime-home="1"] .gq-mxmas__mascot {
   .gq-academy__center { align-self: stretch; height: 100%; }
   .gq-academy__center .gq-hero__playbar { margin-top: auto; }
 }
+
+/* Home thân thiện trẻ tiểu học (02/01): chữ/nút lớn hơn, thẻ bớt dày,
+ * màu dịu, vùng chạm >=48px. Chỉ CSS — không thêm API/ảnh nên giữ
+ * nguyên tối ưu home (banner/config không gọi trùng, ảnh lazy sẵn). */
+.gq-wallet__val { font-size: 15px; letter-spacing: .01em; }
+.gq-kidchip__name { font-size: 14.5px; }
+@media (min-width: 821px) {
+  .gq-topnav__item { font-size: 16px; padding: 10px 16px; min-height: 48px; }
+  .gq-academy-hello__sub { font-size: 14.5px; line-height: 1.45; }
+  .gq-academy-task__head, .gq-continue__head { font-size: 15px; }
+  .gq-academy-task__name { font-size: 15px; line-height: 1.35; }
+  .gq-academy-task__reward { font-size: 13px; }
+  .gq-academy-task__count { font-size: 14px; }
+  .gq-academy-task__claim { min-height: 44px; font-size: 14px; padding: 8px 14px; }
+  .gq-continue__title { font-size: 17px; line-height: 1.35; }
+  .gq-continue__sub { font-size: 14px; line-height: 1.45; color: #526b8a; }
+  .gq-continue__item-title { font-size: 15.5px; }
+  .gq-continue__item small { font-size: 13px; }
+  .gq-continue__progress { font-size: 13.5px; }
+  .gq-continue__cta { min-height: 48px; font-size: 15.5px; padding: 10px 18px; }
+  .gq-continue__all { font-size: 14px; padding: 10px 6px; }
+  .gq-academy-rail button { font-size: 13.5px; min-height: 64px; }
+  .gq-hero__playbar .gq-play__lbl { font-size: 17px; }
+}
+/* Nhãn bài quá hạn dịu màu cam ấm thay đỏ gây áp lực cho bé. */
+.gq-upcoming .gq-continue__head b,
+.gq-upcoming--mobile .gq-continue__head b {
+  background: #ffedd5; color: #9a3412;
+}
+@media (max-width: 820px) {
+  .gq-mxmas__btn { min-height: 52px; font-size: 16px; padding: 12px 18px; }
+  .gq-mxmas__bal-val { font-size: 17px; }
+  .gq-mxmas__hellotxt small { font-size: 14px; line-height: 1.45; }
+  .gq-mquick__lbl { font-size: 13.5px; line-height: 1.3; }
+  .gq-mquick__item { min-height: 84px; }
+  .gq-continue--mobile { margin-top: 12px; }
+  .gq-continue--mobile .gq-continue__title { font-size: 17px; }
+  .gq-continue--mobile .gq-continue__sub { font-size: 14px; }
+  .gq-continue--mobile .gq-continue__cta { min-height: 50px; font-size: 16px; padding: 11px 20px; }
+  .gq-upcoming--mobile .gq-continue__cta { min-height: 50px; font-size: 15.5px; }
+}
