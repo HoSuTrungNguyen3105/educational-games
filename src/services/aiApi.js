@@ -687,6 +687,18 @@ export async function generateLesson({ prompt, subject, gradeLevel, length, sign
   return { lesson: json.lesson, meta: json.meta || {} };
 }
 
+/** Document Studio: AI thật soạn nội dung theo docType/mode, không nội dung mẫu. */
+export async function generateDocument({ prompt, docType, mode, signal } = {}) {
+  if (!String(prompt || "").trim()) throw new AiServiceError("Bạn chưa nhập yêu cầu để AI tạo nội dung.", { kind: "badRequest" });
+  const json = await aiFetch("/api/ai/generate-document", {
+    body: { prompt: String(prompt).trim().slice(0, 2000), docType, mode }, signal,
+  });
+  if (!json || typeof json.content !== "string" || !json.content.trim()) {
+    throw new AiServiceError("AI không trả về nội dung. Hãy thử lại.", { kind: "badResponse" });
+  }
+  return json;
+}
+
 /**
  * Kiểm tra AI có sẵn sàng không (dùng cho trạng thái nút).
  * Endpoint này không cần token và không bao giờ trả về API key.

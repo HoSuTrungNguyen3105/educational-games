@@ -79,7 +79,7 @@ export const SECTIONS = [
       m('categories', 'Quản lý danh mục', Tag, 'categories.manage'),
       m('question-bank', 'Ngân hàng câu hỏi', Database, 'questions.manage', 'question-bank', 'cau hoi game hoc tap coop', 'update:2027-01-01-game-questions'),
       m('lesson-creator', 'Soạn bài học', PenLine, null, 'ai-lesson-creator'),
-      m('documents', 'Soạn tài liệu', FileText),
+      m('documents', 'Soạn tài liệu', FileText, null, 'documents', 'soan tai lieu ai document studio', 'update:2027-01-02-document-ai-that'),
       m('document-templates', 'Mẫu tài liệu', LayoutTemplate, null, 'documents/templates'),
       m('pdf-editor', 'Chỉnh sửa PDF', FilePenLine),
       m('images', 'Thư viện ảnh', Image),

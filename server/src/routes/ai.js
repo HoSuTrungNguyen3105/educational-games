@@ -385,6 +385,20 @@ router.post("/generate-lesson", authenticate, requireRoles("teacher", "admin"), 
   }
 });
 
+/** POST /api/ai/generate-document — Document Studio, chỉ giáo viên/admin, AI thật. */
+router.post("/generate-document", authenticate, requireRoles("teacher", "admin"), requireAiEnabled, async (req, res) => {
+  try {
+    if (aiProviderKind() === "ai-service") return sendError(res, "Tạo tài liệu bằng AI hiện chỉ hỗ trợ khi AI chạy ở đường trực tiếp (Groq/Ollama Cloud).", 503);
+    const { prompt, docType, mode } = req.body || {};
+    const data = await callAiBackend("/api/ai/generate-document", {
+      prompt: typeof prompt === "string" ? prompt.slice(0, 2000) : prompt,
+      docType: docType === "powerpoint" ? "powerpoint" : "word",
+      mode: mode === "json" ? "json" : "html",
+    }, req);
+    sendSuccess(res, data);
+  } catch (e) { forwardError(res, e, "/api/ai/generate-document"); }
+});
+
 // ─────────────────────── Sinh câu hỏi (giáo viên) ─────────────────
 
 /** POST /api/ai/quizzes/generate — chỉ giáo viên/admin. */

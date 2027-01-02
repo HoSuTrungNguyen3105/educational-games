@@ -297,6 +297,7 @@ router.post("/register", async (req, res, next) => {
     sendCreated(res, { ...result, refreshToken: refreshRaw });
   } catch (e) {
     const msg = e.message || "Đăng ký thất bại";
+    if (e.errorCode) return sendError(res, msg, e.status || 409, { errorCode: e.errorCode });
     if (msg.includes("tồn tại")) return sendError(res, msg, 409);
     next(e);
   }

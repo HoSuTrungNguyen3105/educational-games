@@ -80,7 +80,7 @@ export async function resetPasswordWithToken(rawToken, newPassword) {
   validatePasswordForRole(password, user.role);
   await getCollection("users").updateOne(
     { id: doc.userId },
-    { $set: { passwordHash: bcrypt.hashSync(password, 10), generatedPassword: null } },
+    { $set: { passwordHash: bcrypt.hashSync(password, 10), passwordGenerated: false }, $unset: { generatedPassword: "" } },
   );
   await col.deleteMany({ userId: doc.userId });
   await revokeAllForUser(doc.userId).catch(() => {});

@@ -14,6 +14,7 @@ import gameConfigsRouter from "./routes/gameConfigs.js";
 import clientErrorsRouter from "./routes/clientErrors.js";
 import auditLogsRouter from "./routes/auditLogs.js";
 import devApiRouter from "./routes/devApi.js";
+import notesRouter from "./routes/notes.js";
 import dashboardAlertsRouter from "./routes/dashboardAlerts.js";
 import wrongAnswersRouter from "./routes/wrongAnswers.js";
 import gradebookRouter from "./routes/gradebook.js";
@@ -190,6 +191,7 @@ app.use("/api/client-errors", clientErrorsRouter);
 app.use("/api/audit-logs", auditLogsRouter);
 // Trang Dev API Explorer (chỉ admin): catalog route quét từ mã nguồn đang chạy.
 app.use("/api/dev", devApiRouter);
+app.use("/api/notes", notesRouter);
 app.use("/api/dashboard", dashboardAlertsRouter);
 app.use("/api/wrong-answers", wrongAnswersRouter);
 app.use("/api/gradebook", gradebookRouter);
@@ -329,7 +331,7 @@ app.use((err, _req, res, _next) => {
   // Tôn trọng mã lỗi client service đã gắn (409 trùng tên, 400 validate…)
   // thay vì nuốt hết thành 500; lỗi không gắn mã vẫn là 500 như cũ.
   const code = [err.status, err.statusCode].find((c) => Number.isInteger(c) && c >= 400 && c < 500);
-  sendError(res, err.message || "Lỗi máy chủ", code || 500);
+  sendError(res, err.message || "Lỗi máy chủ", code || 500, err.errorCode ? { errorCode: err.errorCode } : null);
 });
 
 export default app;
