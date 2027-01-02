@@ -1,19 +1,20 @@
+import { taskImageFor, withTaskImage } from "../lib/taskImages.js";
 import { getCollection } from "../db.js";
 
 const TASKS_COL = "dailyTasks";
 const PROGRESS_COL = "dailyTaskProgress";
 
 const DEFAULT_TASKS = [
-  { id: "play_1_game", name: "Chơi 1 trận", desc: "Hoàn thành 1 trận game bất kỳ", icon: "🎮", type: "play_game", target: 1, coinReward: 10, builtin: true, conditions: {} },
-  { id: "play_3_games", name: "Chơi 3 trận", desc: "Hoàn thành 3 trận game", icon: "🏆", type: "play_game", target: 3, coinReward: 30, builtin: true, conditions: {} },
-  { id: "answer_5_questions", name: "Trả lời 5 câu", desc: "Trả lời 5 câu hỏi bất kỳ", icon: "📝", type: "answer_question", target: 5, coinReward: 15, builtin: true, conditions: {} },
-  { id: "answer_10_questions", name: "Trả lời 10 câu", desc: "Trả lời 10 câu hỏi", icon: "📖", type: "answer_question", target: 10, coinReward: 30, builtin: true, conditions: {} },
-  { id: "answer_5_correct", name: "Trả lời đúng 5 câu", desc: "Trả lời đúng 5 câu hỏi", icon: "✅", type: "correct_answer", target: 5, coinReward: 25, builtin: true, conditions: {} },
-  { id: "answer_10_correct", name: "Trả lời đúng 10 câu", desc: "Trả lời đúng 10 câu hỏi", icon: "🧠", type: "correct_answer", target: 10, coinReward: 50, builtin: true, conditions: {} },
-  { id: "earn_100_xp", name: "Kiếm 100 XP", desc: "Tích lũy 100 XP trong ngày", icon: "⭐", type: "earn_xp", target: 100, coinReward: 20, builtin: true, conditions: {} },
-  { id: "earn_500_xp", name: "Kiếm 500 XP", desc: "Tích lũy 500 XP trong ngày", icon: "🌟", type: "earn_xp", target: 500, coinReward: 80, builtin: true, conditions: {} },
-  { id: "win_1_game", name: "Thắng 1 trận", desc: "Thắng 1 trận game", icon: "🎉", type: "win_game", target: 1, coinReward: 40, builtin: true, conditions: {} },
-  { id: "login_today", name: "Đăng nhập hôm nay", desc: "Đăng nhập vào hệ thống", icon: "👋", type: "login", target: 1, coinReward: 5, builtin: true, conditions: {} },
+  { id: "play_1_game", name: "Chơi 1 trận", desc: "Hoàn thành 1 trận game bất kỳ", icon: "/task-game.svg", image: "/task-game.svg", imageUrl: "/task-game.svg", type: "play_game", target: 1, coinReward: 10, builtin: true, conditions: {} },
+  { id: "play_3_games", name: "Chơi 3 trận", desc: "Hoàn thành 3 trận game", icon: "/task-game.svg", image: "/task-game.svg", imageUrl: "/task-game.svg", type: "play_game", target: 3, coinReward: 30, builtin: true, conditions: {} },
+  { id: "answer_5_questions", name: "Trả lời 5 câu", desc: "Trả lời 5 câu hỏi bất kỳ", icon: "/task-question.svg", image: "/task-question.svg", imageUrl: "/task-question.svg", type: "answer_question", target: 5, coinReward: 15, builtin: true, conditions: {} },
+  { id: "answer_10_questions", name: "Trả lời 10 câu", desc: "Trả lời 10 câu hỏi", icon: "/task-question.svg", image: "/task-question.svg", imageUrl: "/task-question.svg", type: "answer_question", target: 10, coinReward: 30, builtin: true, conditions: {} },
+  { id: "answer_5_correct", name: "Trả lời đúng 5 câu", desc: "Trả lời đúng 5 câu hỏi", icon: "/task-check.svg", image: "/task-check.svg", imageUrl: "/task-check.svg", type: "correct_answer", target: 5, coinReward: 25, builtin: true, conditions: {} },
+  { id: "answer_10_correct", name: "Trả lời đúng 10 câu", desc: "Trả lời đúng 10 câu hỏi", icon: "/task-check.svg", image: "/task-check.svg", imageUrl: "/task-check.svg", type: "correct_answer", target: 10, coinReward: 50, builtin: true, conditions: {} },
+  { id: "earn_100_xp", name: "Kiếm 100 XP", desc: "Tích lũy 100 XP trong ngày", icon: "/task-xp.svg", image: "/task-xp.svg", imageUrl: "/task-xp.svg", type: "earn_xp", target: 100, coinReward: 20, builtin: true, conditions: {} },
+  { id: "earn_500_xp", name: "Kiếm 500 XP", desc: "Tích lũy 500 XP trong ngày", icon: "/task-xp.svg", image: "/task-xp.svg", imageUrl: "/task-xp.svg", type: "earn_xp", target: 500, coinReward: 80, builtin: true, conditions: {} },
+  { id: "win_1_game", name: "Thắng 1 trận", desc: "Thắng 1 trận game", icon: "/task-trophy.svg", image: "/task-trophy.svg", imageUrl: "/task-trophy.svg", type: "win_game", target: 1, coinReward: 40, builtin: true, conditions: {} },
+  { id: "login_today", name: "Đăng nhập hôm nay", desc: "Đăng nhập vào hệ thống", icon: "/task-login.svg", image: "/task-login.svg", imageUrl: "/task-login.svg", type: "login", target: 1, coinReward: 5, builtin: true, conditions: {} },
 ];
 
 function todayKey() {
@@ -41,7 +42,7 @@ async function getAllTasks() {
       id: t._id.toString(),
       name: t.name,
       desc: t.desc,
-      icon: t.icon || "📋",
+      icon: taskImageFor(t), image: taskImageFor(t), imageUrl: taskImageFor(t),
       type: t.type,
       target: t.target,
       coinReward: t.coinReward,
@@ -57,7 +58,7 @@ export async function getDailyTasks() {
     id: t.id,
     name: t.name,
     desc: t.desc,
-    icon: t.icon,
+    icon: taskImageFor(t), image: taskImageFor(t), imageUrl: taskImageFor(t),
     type: t.type,
     target: t.target,
     coinReward: t.coinReward,

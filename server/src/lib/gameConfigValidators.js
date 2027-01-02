@@ -39,11 +39,12 @@ export function validateSpinWheelConfig(values) {
     if (!Number.isFinite(weight) || weight <= 0 || weight > 1000) errors.push(`${at}: weight phải > 0 và ≤ 1000`);
     const color = str(seg.color, 7);
     if (!HEX.test(color)) errors.push(`${at}: màu phải dạng #rrggbb`);
-    const icon = str(seg.icon, 8) || "🪙";
-    const image = str(seg.image, 500);
+    const imageRaw = str(seg.image || seg.imageUrl || seg.icon, 500);
+    const image = imageRaw && (/^https?:\/\//.test(imageRaw) || imageRaw.startsWith("/")) ? imageRaw : (imageRaw ? `/${imageRaw}` : "");
+    const icon = image;
     if (image && !(/^https?:\/\/[^\s]{4,500}$/.test(image) || /^[a-zA-Z0-9._/-]{1,200}\.(svg|png|webp|jpg|jpeg)$/.test(image))) errors.push(`${at}: ảnh phải là URL Thư viện ảnh hoặc file ảnh hệ thống`);
     return {
-      id, label, coins, weight, color, icon, ...(image ? { image } : {}),
+      id, label, coins, weight, color, icon, ...(image ? { image, imageUrl: image } : {}),
       ...(id === "play_23" ? { jackpot: true, rarity: "rare" } : {}),
     };
   });
