@@ -39,7 +39,7 @@ import GamesState from "../components/home/GamesState.jsx";
 import HeroBanner from "../components/home/HeroBanner.jsx";
 import HomeGameCard, { HomeGameCards } from "../components/home/HomeGameCard.jsx";
 import HomeHeader from "../components/home/HomeHeader.jsx";
-import HomeHero, { UpcomingAssignmentsPanel } from "../components/home/HomeHero.jsx";
+import HomeHero, { ContinueLessonPanel, UpcomingAssignmentsPanel } from "../components/home/HomeHero.jsx";
 import HomeAcademyCategories from "../components/home/HomeAcademyCategories.jsx";
 import HomeMenuSheet from "../components/home/HomeMenuSheet.jsx";
 import MenuNotifications from "../components/home/MenuNotifications.jsx";
@@ -340,6 +340,17 @@ export default function HomeScreen({ onSelectGame, userAuth, onUserLogin, onUser
             gameCount={gameCount}
             onUserLogin={onUserLogin}
             onRandomPlay={handleRandomPlay}
+          />
+
+          {/* Mobile ưu tiên Học tiếp ngay dưới Chơi ngay ở header,
+              trước tiện ích/bài tập — bé vào là thấy việc chính. */}
+          <ContinueLessonPanel
+            user={userAuth?.user}
+            data={homeData && homeData !== false ? homeData.continueLesson : null}
+            loading={homeData === null}
+            goTo={goTo}
+            onUserLogin={onUserLogin}
+            className="gq-upcoming--mobile gq-continue--mobile"
           />
 
           {isStudent && (

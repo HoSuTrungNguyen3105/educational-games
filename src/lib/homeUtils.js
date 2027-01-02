@@ -1,10 +1,12 @@
 export const logoSrc = () => `${import.meta.env.BASE_URL}eduplay-logo-clean.png`;
 
 /* Badge trên header chỉ chứa vài chữ số nên số lớn phải rút gọn: 1200 → 1,2k. */
+/* Xu/sao cho bé tiểu học đọc: nhóm nghìn kiểu Việt (11.264) thay vì
+ * "11264k" khó hiểu; chỉ rút gọn khi >= 100 nghìn để header không tràn. */
 export const shortCount = (n) => {
-  const v = Number(n) || 0;
-  if (v < 1000) return String(v);
-  return `${(v / 1000).toFixed(v >= 10000 ? 0 : 1).replace(".", ",")}k`;
+  const v = Math.round(Number(n) || 0);
+  if (v < 100000) return v.toLocaleString("vi-VN");
+  return `${Math.round(v / 1000).toLocaleString("vi-VN")} nghìn`;
 };
 
 

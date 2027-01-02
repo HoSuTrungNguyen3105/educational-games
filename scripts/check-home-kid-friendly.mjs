@@ -1,0 +1,14 @@
+import fs from "node:fs";
+const read=(f)=>fs.readFileSync(f,"utf8");
+const utils=read("src/lib/homeUtils.js");
+if(!utils.includes('toLocaleString("vi-VN")')||utils.includes('}k`')) throw new Error("coin format not kid readable");
+const hero=read("src/components/home/HomeHero.jsx");
+if(hero.includes('"Quá hạn"')||!hero.includes("Làm ngay nhé")) throw new Error("overdue label not softened");
+if(!hero.includes("export function ContinueLessonPanel")) throw new Error("continue panel not exported for mobile");
+const home=read("src/screens/HomeScreen.jsx");
+const mobile=home.slice(home.indexOf('className="gq-mhome"'), home.indexOf('className="gq-scene"'));
+if(mobile.indexOf("ContinueLessonPanel")<0||mobile.indexOf("ContinueLessonPanel")>mobile.indexOf("gq-mquick")) throw new Error("mobile continue lesson not prioritized");
+if(home.includes("loadSiteConfig({")) throw new Error("home API optimization regressed");
+const css=read("src/styles/pages/home-gq.css");
+for(const needle of ["Home thân thiện trẻ tiểu học","min-height: 52px","gq-continue--mobile","#ffedd5"]) if(!css.includes(needle)) throw new Error("kid CSS missing "+needle);
+console.log("check-home-kid-friendly OK");
