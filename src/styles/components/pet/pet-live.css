@@ -1,8 +1,8 @@
-/* Trang Pet vừa đúng 100dvh: bóp lưới/cột giữa để toàn trang
-   không phải cuộn xuống (Nguyên chốt 2026-12-23). */
-@media (min-width: 1024px) {
-  .pet-page > div > div:first-child { height: calc(100dvh - 72px); }
-}
+/* Trang Pet vừa đúng 100dvh: chiều cao lưới khai ngay trên lưới
+   (lg:h-[calc(100dvh-96px)] trong PetPage). KHÔNG dùng selector
+   .pet-page > div > div:first-child — nó trúng khối header sticky
+   (div con đầu tiên) và ép header cao gần trọn màn hình, đẩy toàn
+   bộ nội dung xuống đáy trang (lỗi Nguyên chụp 02/01/2027). */
 
 /* ============================================================
    Sân khấu pet sống (PetLiveStage) — phòng học vẽ bằng CSS:

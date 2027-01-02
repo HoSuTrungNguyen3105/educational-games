@@ -8,7 +8,7 @@ export default function HomeAcademyCategories({ goTo, scrollTo, className = "" }
     { key: "learn", icon: BookOpen, label: "Game\nHọc Tập", tone: "pink", onClick: () => scrollTo("games-section") },
     { key: "fun", icon: Gamepad2, label: "Game\nGiải Trí", tone: "blue", onClick: () => scrollTo("offline-section") },
     { key: "quiz", icon: Trophy, label: "Thử Thách\nTrí Tuệ", tone: "green", onClick: () => goTo("/question-sets") },
-    { key: "pet", icon: PawPrint, label: "Nuôi\nThú Cưng", tone: "violet", onClick: () => goTo("/pet") },
+    { key: "pet", icon: PawPrint, label: "Nuôi\nThú Cưng", tone: "violet", onClick: () => goTo("/kid-dashboard/x-pet") },
     { key: "home", icon: House, label: "Trang Trí\nNhà Cửa", tone: "amber", onClick: () => goTo("/pet-wardrobe") },
     { key: "farm", icon: Sprout, label: "Nông Trại\nVui Vẻ", tone: "lime", onClick: () => goTo("/garden") },
   ];

@@ -65,7 +65,11 @@ function CareBar({ label, value, color }) {
   );
 }
 
-export default function PetPage() {
+export default function PetPage({ embedded = false }) {
+  // embedded = nhúng trong Trang của bé (/kid-dashboard/x-pet, Nguyên
+  // 02/01/2027): bỏ header riêng (trang Bé đã có), xếp dọc sân khấu
+  // lên đầu vì cột nội dung hẹp hơn trang /pet độc lập. Route /pet
+  // cũ vẫn chạy nguyên như trước.
   const pet = usePet();
   const user = useUserAuthStore((s) => s.user);
   const patchUser = useUserAuthStore((s) => s.patchUser);
@@ -177,7 +181,8 @@ export default function PetPage() {
   ];
 
   return (
-    <div className="pet-page min-h-full bg-paper pb-6 lg:h-[100dvh] lg:overflow-hidden lg:pb-2">
+    <div className={embedded ? "pet-page rounded-3xl bg-paper pb-2" : "pet-page min-h-full bg-paper pb-6 lg:h-[100dvh] lg:overflow-hidden lg:pb-2"}>
+      {!embedded && (
       <div className="sticky top-0 z-20 bg-paper/95 px-4 pt-5 backdrop-blur shadow-[0_2px_10px_rgba(15,60,120,.06)] sm:px-6 lg:pt-2">
         <div className="mx-auto w-full max-w-7xl">
           <StudentPageHeader
@@ -191,11 +196,12 @@ export default function PetPage() {
           />
         </div>
       </div>
+      )}
 
       <div className="mx-auto w-full max-w-7xl px-3 sm:px-4">
-        <div className="mt-2 grid gap-2.5 lg:h-[calc(100dvh-96px)] lg:grid-cols-[280px_1fr_300px]">
+        <div className={embedded ? "mt-2 flex flex-col gap-2.5" : "mt-2 grid gap-2.5 lg:h-[calc(100dvh-96px)] lg:grid-cols-[280px_1fr_300px]"}>
           {/* ── Cột trái ─────────────────────────────────────────── */}
-          <div className="flex flex-col gap-2.5 lg:min-h-0 lg:overflow-y-auto lg:pr-0.5">
+          <div className={`flex flex-col gap-2.5 ${embedded ? "order-2 sm:grid sm:grid-cols-2 xl:grid-cols-3" : "lg:min-h-0 lg:overflow-y-auto lg:pr-0.5"}`}>
             <section className="rounded-3xl bg-white p-3.5 shadow-[0_6px_18px_rgba(15,60,120,.08)]">
               <div className="flex items-center gap-2">
                 <p className="truncate font-display text-xl font-extrabold text-ink">{pet.name}</p>
@@ -282,7 +288,7 @@ export default function PetPage() {
           </div>
 
           {/* ── Giữa: sân khấu ───────────────────────────────────── */}
-          <section className="relative flex flex-col rounded-3xl bg-white p-2.5 shadow-[0_6px_18px_rgba(15,60,120,.08)] lg:min-h-0 lg:overflow-hidden">
+          <section className={`relative flex flex-col rounded-3xl bg-white p-2.5 shadow-[0_6px_18px_rgba(15,60,120,.08)] ${embedded ? "order-1" : "lg:min-h-0 lg:overflow-hidden"}`}>
             <div className="relative min-h-[340px] flex-1 lg:min-h-0">
               <PetLiveStage pet={pet} action={action} size={185} />
               <div className="absolute bottom-1 left-1 z-10 w-[46%] max-w-[300px]">
@@ -335,7 +341,7 @@ export default function PetPage() {
           </section>
 
           {/* ── Cột phải ─────────────────────────────────────────── */}
-          <div className="flex flex-col gap-2.5 lg:min-h-0 lg:overflow-y-auto lg:pr-0.5">
+          <div className={`flex flex-col gap-2.5 ${embedded ? "order-3 sm:grid sm:grid-cols-2" : "lg:min-h-0 lg:overflow-y-auto lg:pr-0.5"}`}>
             <section className="rounded-3xl bg-white p-3.5 shadow-[0_6px_18px_rgba(15,60,120,.08)]">
               <h2 className="font-display text-sm font-extrabold text-ink">📋 Nhiệm vụ hằng ngày</h2>
               {[
