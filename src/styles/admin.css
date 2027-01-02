@@ -1574,3 +1574,5 @@
   .dev-api-explorer section[aria-label="Danh sách API"] { max-height: 52dvh; }
   .dev-api-explorer section[aria-label="Gửi request"] { position: static; }
 }
+.spin-wheel-admin__percent { display: inline-flex; align-items: center; gap: .25rem; }
+.spin-wheel-admin__save-bar { position: sticky; bottom: 1rem; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem 1rem; border-radius: .9rem; background: #fff7ed; border: 1px solid #fdba74; box-shadow: 0 8px 24px rgba(0,0,0,.12); font-weight: 600; }

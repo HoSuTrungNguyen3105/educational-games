@@ -2,11 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertTriangle, ClipboardList, Coins, RefreshCw, RotateCcw, Save, ShipWheel, Trophy } from "lucide-react";
 import { Button, EmptyState, ErrorState, Input, Loader, Select, StatGrid } from "../../components/ui";
 import { taskService } from "../../services/taskService.js";
-import { gameConfigStore, imageService } from "../../services/api.js";
+import { imageService, spinWheelService } from "../../services/api.js";
 import { navigate } from "../../lib/router.js";
 import { formatNumberVN, enumLabel, TASK_SCOPE_LABEL } from "../../lib/formatVi.js";
 import {
-  SPIN_WHEEL_SEGMENTS, SPIN_WHEEL_CONFIG_KEY,
+  SPIN_WHEEL_SEGMENTS,
   normalizeSpinSegments, normalizeSpinConfig, spinTotalWeight, spinSegmentImage,
   isRareTask, normalizeRareTask, RARE_TASK_CODE, RARE_TASK_REWARD_COIN,
 } from "../../lib/spinWheel.js";
@@ -52,14 +52,14 @@ export default function SpinWheelAdmin({ showToast }) {
     try {
       const [stats, cfg] = await Promise.all([
         taskService.adminStats(),
-        gameConfigStore.get(SPIN_WHEEL_CONFIG_KEY).catch(() => null),
+        spinWheelService.getConfig().catch(() => null),
       ]);
       setTasks((stats?.tasks || []).map(normalizeRareTask));
-      const values = cfg?.config?.values;
+      const values = cfg;
       const loaded = normalizeSpinSegments(values);
       setSegments(cloneSegments(loaded));
       setSavedSegments(cloneSegments(loaded)); const cfg2=normalizeSpinConfig(values); setSpinConfig(cfg2); setSavedSpinConfig(cfg2);
-      setFromStore(Boolean(values?.segments));
+      setFromStore(Boolean(cfg?.saved));
     } catch (e) {
       setError(e?.message || "Không tải được cấu hình vòng quay");
     } finally {
@@ -112,11 +112,13 @@ export default function SpinWheelAdmin({ showToast }) {
           image: String(seg.image || "").trim(),
         })),
       };
-      const saved = await gameConfigStore.set(SPIN_WHEEL_CONFIG_KEY, values);
-      const confirmed = normalizeSpinSegments(saved?.config?.values);
+      const saved = await spinWheelService.saveConfig(values);
+      // Đọc lại từ API để chắc chắn xu/weight đã ghi thật trên máy chủ.
+      const reread = await spinWheelService.getConfig();
+      const confirmed = normalizeSpinSegments(reread);
       setSegments(cloneSegments(confirmed));
-      setSavedSegments(cloneSegments(confirmed)); const cfg2=normalizeSpinConfig(saved?.config?.values); setSpinConfig(cfg2); setSavedSpinConfig(cfg2);
-      setFromStore(true);
+      setSavedSegments(cloneSegments(confirmed)); const cfg2=normalizeSpinConfig(reread); setSpinConfig(cfg2); setSavedSpinConfig(cfg2);
+      setFromStore(Boolean(reread?.saved));
       Object.values(pendingImages).forEach((pending) => URL.revokeObjectURL(pending.preview));
       setPendingImages({});
       showToast?.("Đã lưu cấu hình vòng quay — học sinh quay theo bản mới", "success");
@@ -361,7 +363,31 @@ export default function SpinWheelAdmin({ showToast }) {
                         onChange={(e) => patchSegment(seg.id, { weight: e.target.value })}
                       />
                     </td>
-                    <td>{formatProbability(Number(seg.weight) || 0, totalWeight)}</td>
+                    <td>
+                      <span className="spin-wheel-admin__percent">
+                        <Input
+                          variant="plain"
+                          eventChange
+                          type="number"
+                          min={0.01}
+                          max={100}
+                          step={0.01}
+                          key={`${seg.id}-${formatProbability(Number(seg.weight) || 0, totalWeight)}`}
+                          defaultValue={totalWeight > 0 ? Number(((Number(seg.weight) || 0) / totalWeight * 100).toFixed(2)) : 0}
+                          aria-label={`Phần trăm ô ${seg.id}`}
+                          className="spin-wheel-admin__edit-field spin-wheel-admin__edit-field--number"
+                          onBlur={(e) => {
+                            const pct = Number(e.target.value);
+                            if (Number.isFinite(pct) && pct > 0 && pct < 100) {
+                              // weight = % mong muốn; các ô khác giữ weight,
+                              // tổng mới tự tính lại phần trăm hiển thị.
+                              const others = totalWeight - (Number(seg.weight) || 0);
+                              patchSegment(seg.id, { weight: Math.round((pct / (100 - pct)) * others * 1000) / 1000 });
+                            }
+                          }}
+                        />%
+                      </span>
+                    </td>
                     <td>
                       {seg.rarity === "rare"
                         ? <span className="spin-wheel-admin__rare-badge">HIẾM</span>
@@ -374,11 +400,20 @@ export default function SpinWheelAdmin({ showToast }) {
           </div>
         )}
         <p className="spin-wheel-admin__note">
-          Xác suất = weight của ô ÷ tổng weight ({formatNumberVN(totalWeight)}).
+          Sửa trực tiếp ô Phần trăm (%) hoặc Weight, xu từng ô — bấm “Lưu cấu hình” là ghi qua API /api/spin-wheel/config, học sinh quay theo bản mới ngay. Xác suất = weight của ô ÷ tổng weight ({formatNumberVN(totalWeight)}).
           Ô HIẾM +{RARE_TASK_REWARD_COIN} xu có weight {rareSegment ? formatNumberVN(rareSegment.weight) : "—"} nên rất khó quay trúng.
           Sửa xong bấm “Lưu cấu hình” để ghi lên máy chủ.
         </p>
       </section>
+
+      {dirty && (
+        <div className="spin-wheel-admin__save-bar" role="status">
+          <span>Có thay đổi xu/phần trăm chưa lưu.</span>
+          <Button variant="primary" onClick={save} disabled={saving || Boolean(validationError)}>
+            <Save className="spin-wheel-admin__button-icon" /> {saving ? "Đang lưu…" : "Lưu cấu hình ngay"}
+          </Button>
+        </div>
+      )}
 
       <section className="spin-wheel-admin__section">
         <h2 className="spin-wheel-admin__section-title">Nhiệm vụ liên quan</h2>

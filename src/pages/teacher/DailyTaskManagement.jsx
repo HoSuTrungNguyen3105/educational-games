@@ -1,6 +1,5 @@
 import { taskService } from "../../services/taskService.js";
 import { CrudManagementPage, Checkbox, Modal, StatGrid, ErrorState, Button, Input, Select } from "../../components/ui";
-import { TaskIcon } from "../../components/tasks/index.js";
 import { bulkInChunks } from "../../lib/hooks.js";
 import { CheckCircle2, ClipboardList, Coins, TriangleAlert, Users } from "lucide-react";
 import { formatNumberVN } from "../../lib/formatVi.js";
@@ -35,7 +34,7 @@ const scopeLabel = (task) => TASK_SCOPES.find((s) => s.value === task.scope)?.la
 // khi API cũ còn trả tên mã thô/thưởng 1.000.000 (normalizeRareTask).
 const RareBadge = () => <span className="daily-task__rare-badge">HIẾM</span>;
 
-// Icon không còn là dữ liệu nhập tay: mọi chỗ đều vẽ SVG theo `code` (xem TaskIcon.jsx).
+// Admin không hiện icon nhiệm vụ nữa: trang học sinh #/daily-tasks đã có icon theo loại.
 const emptyForm = { code: "", name: "", description: "", type: "GAME_PLAYED", target: 1, rewardCoin: 10, rewardXp: 0, scope: "DAILY", gameId: null, isActive: true, sortOrder: 0 };
 
 export default function DailyTaskManagement({ showToast }) {
@@ -158,8 +157,7 @@ export default function DailyTaskManagement({ showToast }) {
           header: "Nhiệm vụ",
           className: "daily-task__crud-management-page--9",
           cell: (task) => (
-            <div className="daily-task__crud-management-page--10 admin-flex-row">
-              <TaskIcon code={task.code} type={task.type} className="daily-task__crud-management-page--11 admin-muted-text" />
+            <div className="daily-task__crud-management-page--10">
               <div>
                 <p className="daily-task__crud-management-page--12">{normalizeRareTask(task).name} {isRareTask(task) && <RareBadge />}</p>
                 <p className="daily-task__crud-management-page--13 admin-muted-text">{normalizeRareTask(task).description || task.code}</p>
@@ -174,14 +172,13 @@ export default function DailyTaskManagement({ showToast }) {
           header: "Thưởng",
           className: "daily-task__crud-management-page--14",
           cell: (task) => (
-            <span className="daily-task__crud-management-page--15">+{formatNumberVN(Number(normalizeRareTask(task).rewardCoin || 0))} <Coins className="daily-task__crud-management-page--16" />{isRareTask(task) ? <RareBadge /> : (task.rewardWarnings || []).length > 0 && <span className="daily-task__crud-management-page--17 admin-bg-surface admin-accent-surface admin-pill">Vượt trần</span>}</span>
+            <span className="daily-task__crud-management-page--15">+{formatNumberVN(Number(normalizeRareTask(task).rewardCoin || 0))} xu{isRareTask(task) ? <RareBadge /> : (task.rewardWarnings || []).length > 0 && <span className="daily-task__crud-management-page--17 admin-bg-surface admin-accent-surface admin-pill">Vượt trần</span>}</span>
           ),
         },
         { header: "Hoàn thành", className: cellCls, cell: (task) => task.completedCount ?? 0 },
         { header: "Đã nhận", className: "daily-task__crud-management-page--18", cell: (task) => task.claimedCount ?? 0 },
       ]}
       card={{
-        media: (task) => <TaskIcon code={task.code} type={task.type} className="daily-task__crud-management-page--19 admin-muted-text" />,
         title: (task) => normalizeRareTask(task).name,
         badge: (task) => isRareTask(task)
           ? { label: "HIẾM · 100 xu", tone: "red" }

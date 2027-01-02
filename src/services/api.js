@@ -855,6 +855,8 @@ export const homeService = {
 export const spinWheelService = {
   async status() { return apiFetch("/api/spin-wheel/status", { _noCache: true }); },
   async spin() { return apiFetch("/api/spin-wheel", { method: "POST" }); },
+  async getConfig() { return apiFetch("/api/spin-wheel/config", { _noCache: true }); },
+  async saveConfig(values) { return apiFetch("/api/spin-wheel/config", { method: "PUT", body: { values } }); },
 };
 export const walletService = {
   async get() { return apiFetch("/api/auth/me/wallet"); },
