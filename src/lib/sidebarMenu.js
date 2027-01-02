@@ -45,7 +45,7 @@ export const SECTIONS = [
       m('attendance', 'Điểm danh lớp', CalendarCheck),
       m('assignments', 'Giao bài tập', IconFile, null, 'assignments', 'giao bai tap chon cau hoi theo mon lop', 'update:2027-01-02-chon-cau-theo-mon'),
       m('curriculum', 'Chương trình học', GraduationCap, 'games.manage'),
-      m('class-tools', 'Công cụ lớp học', Dices),
+      m('class-tools', 'Công cụ lớp học', Dices, null, 'class-tools', 'cong cu lop hoc chia nhom ghim nhom', 'update:2027-01-02-select-nhom-ghim'),
     ],
   },
   {
