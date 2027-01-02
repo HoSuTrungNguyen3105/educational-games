@@ -5,8 +5,9 @@
 //            (Độ no / Vui vẻ / Năng lượng), tăng trưởng cân nặng.
 //   • Giữa : sân khấu pet sống (PetLiveStage — vẽ đúng con pet trong hồ
 //            sơ qua pet.look, tự đi dạo + có action) + bong bóng thoại,
-//            3 nút to Cho ăn / Vuốt cằm / Vuốt lưng, bé chủ nhân
-//            (AnimatedUserAvatar, to hơn pet) đứng cạnh pet.
+//            4 nút to Cho ăn / Vuốt cằm / Vuốt lưng / Chu trình.
+//            Sân khấu CHỈ có pet, không để nhân vật (Nguyên 02/01/2027:
+//            nhân vật 285px tràn khỏi sân khấu nhúng che tiêu đề).
 //   • Phải : "Nhiệm vụ hằng ngày", "Kho thức ăn" (cuộn nội bộ desktop).
 //            chu trình chăm sóc 4 mốc Sáng/Trưa/Chiều/Tối nằm ngay
 //            dưới hàng nút trong cột giữa (không để dưới cùng trang
@@ -23,7 +24,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CalendarClock, LoaderCircle, Shirt, X } from "lucide-react";
 import { navigate } from "../lib/router.js";
 import PetLiveStage from "../components/pet/PetLiveStage.jsx";
-import AnimatedUserAvatar from "../components/avatar/AnimatedUserAvatar.jsx";
 import {
   usePet, loadPet, updateLook, catalogView, randomPetTip, moodLabel,
   feedPet, cuddlePet, buyPetFood, FOODS,
@@ -288,22 +288,16 @@ export default function PetPage({ embedded = false }) {
           </div>
 
           {/* ── Giữa: sân khấu ───────────────────────────────────── */}
-          <section className={`relative flex flex-col rounded-3xl bg-white p-2.5 shadow-[0_6px_18px_rgba(15,60,120,.08)] ${embedded ? "order-1" : "lg:min-h-0 lg:overflow-hidden"}`}>
+          <section className={`relative flex flex-col rounded-3xl bg-white p-2.5 shadow-[0_6px_18px_rgba(15,60,120,.08)] ${embedded ? "order-1 overflow-hidden" : "lg:min-h-0 lg:overflow-hidden"}`}>
             <div className="relative min-h-[340px] flex-1 lg:min-h-0">
               <PetLiveStage pet={pet} action={action} size={185} />
-              <div className="absolute bottom-1 left-1 z-10 w-[46%] max-w-[300px]">
-                <div className="relative">
-                  <div aria-hidden="true" className="absolute bottom-[2%] left-1/2 h-[7%] w-[72%] -translate-x-1/2 rounded-[50%] bg-[#7a4a2b]/35 blur-[3px]" />
-                  <AnimatedUserAvatar size={285} />
-                </div>
-              </div>
             </div>
 
 
             <div className="mt-2 grid shrink-0 grid-cols-2 gap-2 sm:grid-cols-4">
               <button
                 onClick={() => setModal("foods")}
-                className="rounded-2xl bg-orange-500 px-3 py-2 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.25)] font-extrabold text-white shadow-sm transition hover:bg-orange-600 active:scale-[.98]"
+                className="pet-action pet-action--feed rounded-2xl bg-orange-500 px-3 py-2 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.25)] font-extrabold text-white shadow-sm transition hover:bg-orange-600 active:scale-[.98]"
               >
                 🍽️ Cho ăn
               </button>
@@ -311,7 +305,7 @@ export default function PetPage({ embedded = false }) {
                 onClick={() => doCuddle("chin")}
                 disabled={isBusy("cuddle:chin")}
                 aria-busy={isBusy("cuddle:chin")}
-                className={`inline-flex items-center justify-center gap-2 rounded-2xl bg-pink-600 px-3 py-2 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.35)] font-extrabold text-white shadow-sm transition hover:bg-pink-700 active:scale-[.98] ${isBusy("cuddle:chin") ? "cursor-wait" : ""}`}
+                className={`inline-flex items-center justify-center gap-2 pet-action pet-action--chin rounded-2xl bg-pink-600 px-3 py-2 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.35)] font-extrabold text-white shadow-sm transition hover:bg-pink-700 active:scale-[.98] ${isBusy("cuddle:chin") ? "cursor-wait" : ""}`}
               >
                 {isBusy("cuddle:chin") ? spinner : null} 🐱 Vuốt cằm
               </button>
@@ -319,13 +313,13 @@ export default function PetPage({ embedded = false }) {
                 onClick={() => doCuddle("back")}
                 disabled={isBusy("cuddle:back")}
                 aria-busy={isBusy("cuddle:back")}
-                className={`inline-flex items-center justify-center gap-2 rounded-2xl bg-violet-500 px-3 py-2 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.25)] font-extrabold text-white shadow-sm transition hover:bg-violet-600 active:scale-[.98] ${isBusy("cuddle:back") ? "cursor-wait" : ""}`}
+                className={`inline-flex items-center justify-center gap-2 pet-action pet-action--back rounded-2xl bg-violet-500 px-3 py-2 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.25)] font-extrabold text-white shadow-sm transition hover:bg-violet-600 active:scale-[.98] ${isBusy("cuddle:back") ? "cursor-wait" : ""}`}
               >
                 {isBusy("cuddle:back") ? spinner : null} 🖐️ Vuốt lưng
               </button>
               <button
                 onClick={() => setModal("schedule")}
-                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-teal-600 px-3 py-2 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.25)] font-extrabold text-white shadow-sm transition hover:bg-teal-700 active:scale-[.98]"
+                className="inline-flex items-center justify-center gap-2 pet-action pet-action--schedule rounded-2xl bg-teal-600 px-3 py-2 font-display text-base [text-shadow:0_1px_2px_rgba(0,0,0,.25)] font-extrabold text-white shadow-sm transition hover:bg-teal-700 active:scale-[.98]"
               >
                 <CalendarClock className="h-5 w-5" /> Chu trình
               </button>
