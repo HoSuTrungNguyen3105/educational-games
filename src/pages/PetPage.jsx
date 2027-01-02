@@ -31,6 +31,26 @@ import {
 import { outfitName, describeOutfit } from "../lib/dressUpAvatar.js";
 import { useUserAuthStore } from "../stores/userAuth.store.js";
 import StudentPageHeader from "../components/student/StudentPageHeader.jsx";
+import { publicImage } from "../lib/gameThumbnail.js";
+
+function FoodCard({ food, count, busyFeed, busyBuy, spinner, onFeed, onBuy, compact = false }) {
+  return (
+    <div className={`mt-2.5 flex gap-3 rounded-2xl bg-amber-50/70 px-3 py-2.5 ${compact ? "mt-0 bg-amber-50/80" : ""}`}>
+      <img src={publicImage(food.image)} alt={food.name} width="72" height="72" loading="lazy" decoding="async" className="h-[72px] w-[72px] shrink-0 rounded-2xl object-cover shadow-sm" />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2">
+          <span className={`flex-1 font-extrabold text-ink ${compact ? "text-sm" : "text-[13px]"}`}>{food.name}</span>
+          <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-extrabold text-amber-700">x{count || 0}</span>
+        </div>
+        <p className={`mt-0.5 text-slate-500 ${compact ? "text-[12px]" : "text-[11.5px]"}`}>+{food.hunger} Độ no · +{food.happiness} Vui vẻ</p>
+        <div className="mt-1.5 flex flex-wrap gap-2">
+          <button onClick={onFeed} disabled={busyFeed || (count || 0) <= 0} aria-busy={busyFeed} className={`inline-flex items-center gap-1.5 rounded-xl bg-orange-500 px-3 py-1.5 text-[13px] font-extrabold text-white transition hover:bg-orange-600 active:scale-[.98] ${busyFeed ? "cursor-wait" : "disabled:opacity-40"}`}>{busyFeed ? spinner : null} Cho ăn</button>
+          <button onClick={onBuy} disabled={busyBuy} aria-busy={busyBuy} className={`inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-100 px-3 py-1.5 text-[13px] font-extrabold text-amber-900 shadow-sm transition hover:bg-amber-200 active:scale-[.98] ${busyBuy ? "cursor-wait" : ""}`}>{busyBuy ? spinner : null} Mua · 🪙 {food.price} xu</button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function CareBar({ label, value, color }) {
   const v = Math.max(0, Math.min(100, Math.round(value || 0)));
@@ -344,31 +364,7 @@ export default function PetPage() {
             <section className="rounded-3xl bg-white p-3.5 shadow-[0_6px_18px_rgba(15,60,120,.08)]">
               <h2 className="font-display text-sm font-extrabold text-ink">🎒 Kho thức ăn</h2>
               {FOODS.map((f) => (
-                <div key={f.id} className="mt-2.5 rounded-2xl bg-amber-50/70 px-3 py-2.5">
-                  <div className="flex items-center gap-2">
-                    <span className="flex-1 text-[13px] font-extrabold text-ink">{f.name}</span>
-                    <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-extrabold text-amber-700">x{stock[f.id] || 0}</span>
-                  </div>
-                  <p className="mt-0.5 text-[11.5px] text-slate-500">+{f.hunger} Độ no · +{f.happiness} Vui vẻ</p>
-                  <div className="mt-1.5 flex gap-2">
-                    <button
-                      onClick={() => doFeed(f.id)}
-                      disabled={isBusy(`feed:${f.id}`) || (stock[f.id] || 0) <= 0}
-                      aria-busy={isBusy(`feed:${f.id}`)}
-                      className={`inline-flex items-center gap-1.5 rounded-xl bg-orange-500 px-3 py-1.5 text-[13px] font-extrabold text-white transition hover:bg-orange-600 active:scale-[.98] ${isBusy(`feed:${f.id}`) ? "cursor-wait" : "disabled:opacity-40"}`}
-                    >
-                      {isBusy(`feed:${f.id}`) ? spinner : null} Cho ăn
-                    </button>
-                    <button
-                      onClick={() => doBuy(f.id)}
-                      disabled={isBusy(`buy:${f.id}`)}
-                      aria-busy={isBusy(`buy:${f.id}`)}
-                      className={`inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-100 px-3 py-1.5 text-[13px] font-extrabold text-amber-900 shadow-sm transition hover:bg-amber-200 active:scale-[.98] ${isBusy(`buy:${f.id}`) ? "cursor-wait" : ""}`}
-                    >
-                      {isBusy(`buy:${f.id}`) ? spinner : null} Mua · 🪙 {f.price} xu
-                    </button>
-                  </div>
-                </div>
+                <FoodCard key={f.id} food={f} count={stock[f.id]} busyFeed={isBusy(`feed:${f.id}`)} busyBuy={isBusy(`buy:${f.id}`)} spinner={spinner} onFeed={() => doFeed(f.id)} onBuy={() => doBuy(f.id)} />
               ))}
             </section>
           </div>
@@ -399,31 +395,7 @@ export default function PetPage() {
             {modal === "foods" ? (
               <div className="mt-3 flex flex-col gap-2">
                 {FOODS.map((f) => (
-                  <div key={f.id} className="rounded-2xl bg-amber-50/80 px-3 py-2.5">
-                    <div className="flex items-center gap-2">
-                      <span className="flex-1 text-sm font-extrabold text-ink">{f.name}</span>
-                      <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-extrabold text-amber-700">x{stock[f.id] || 0}</span>
-                    </div>
-                    <p className="mt-0.5 text-[12px] text-slate-500">+{f.hunger} Độ no · +{f.happiness} Vui vẻ</p>
-                    <div className="mt-1.5 flex gap-2">
-                      <button
-                        onClick={() => doFeed(f.id)}
-                        disabled={isBusy(`feed:${f.id}`) || (stock[f.id] || 0) <= 0}
-                        aria-busy={isBusy(`feed:${f.id}`)}
-                        className={`inline-flex items-center gap-1.5 rounded-xl bg-orange-500 px-3 py-1.5 text-[13px] font-extrabold text-white transition hover:bg-orange-600 active:scale-[.98] ${isBusy(`feed:${f.id}`) ? "cursor-wait" : "disabled:opacity-40"}`}
-                      >
-                        {isBusy(`feed:${f.id}`) ? spinner : null} Cho ăn
-                      </button>
-                      <button
-                        onClick={() => doBuy(f.id)}
-                        disabled={isBusy(`buy:${f.id}`)}
-                        aria-busy={isBusy(`buy:${f.id}`)}
-                        className={`inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-100 px-3 py-1.5 text-[13px] font-extrabold text-amber-900 shadow-sm transition hover:bg-amber-200 active:scale-[.98] ${isBusy(`buy:${f.id}`) ? "cursor-wait" : ""}`}
-                      >
-                        {isBusy(`buy:${f.id}`) ? spinner : null} Mua · 🪙 {f.price} xu
-                      </button>
-                    </div>
-                  </div>
+                  <FoodCard key={f.id} compact food={f} count={stock[f.id]} busyFeed={isBusy(`feed:${f.id}`)} busyBuy={isBusy(`buy:${f.id}`)} spinner={spinner} onFeed={() => doFeed(f.id)} onBuy={() => doBuy(f.id)} />
                 ))}
               </div>
             ) : (

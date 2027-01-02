@@ -67,9 +67,9 @@ export const PET_DEFAULT = {
  * (server/src/services/petService.js). Đổi giá/tác dụng thì sửa cả hai nơi.
  */
 export const FOODS = [
-  { id: "thuong", name: "Thức ăn hạt (Thường)", price: 30, hunger: 20, happiness: 2, weight: 0.02 },
-  { id: "dinhduong", name: "Thức ăn hạt (Dinh dưỡng)", price: 80, hunger: 35, happiness: 4, weight: 0.03 },
-  { id: "caocap", name: "Thức ăn hạt (Cao cấp)", price: 150, hunger: 55, happiness: 8, weight: 0.05 },
+  { id: "thuong", name: "Thức ăn hạt (Thường)", price: 30, hunger: 20, happiness: 2, weight: 0.02, image: "pet-food-thuong.svg" },
+  { id: "dinhduong", name: "Thức ăn hạt (Dinh dưỡng)", price: 80, hunger: 35, happiness: 4, weight: 0.03, image: "pet-food-dinh-duong.svg" },
+  { id: "caocap", name: "Thức ăn hạt (Cao cấp)", price: 150, hunger: 55, happiness: 8, weight: 0.05, image: "pet-food-cao-cap.svg" },
 ];
 export const foodById = (id) => FOODS.find((f) => f.id === id) || null;
 
@@ -350,6 +350,15 @@ export function randomPetTip() {
   return PET_TIPS[Math.floor(Math.random() * PET_TIPS.length)];
 }
 
+/** Biểu cảm pet suy từ chỉ số chăm sóc thật (đói/ngủ/buồn/hào hứng/vui). */
+export function petExpression(pet = state) {
+  const care = pet?.care || {};
+  if (Number(care.hunger) < 30 || pet?.mood === "hungry") return { key: "hungry", label: "Đói rồi" };
+  if (Number(care.energy) < 30 || pet?.mood === "sleepy") return { key: "sleepy", label: "Muốn ngủ" };
+  if (Number(care.happiness) < 35 || pet?.mood === "sad") return { key: "sad", label: "Đang buồn" };
+  if (pet?.mood === "excited") return { key: "excited", label: "Rất hào hứng" };
+  return { key: "happy", label: "Đang vui" };
+}
 export function moodLabel(mood = state.mood) {
   return CATALOG_FALLBACK.moods[mood]?.label || MOOD_LABELS[mood] || "Đang vui";
 }

@@ -102,7 +102,7 @@ export const SECTIONS = [
       m('daily-tasks', 'Nhiệm vụ ngày', ClipboardList, 'daily-tasks.manage'),
       m('spin-wheel', 'Vòng quay may mắn', ShipWheel, 'daily-tasks.manage', 'spin-wheel', 'vong quay hiem PLAY_23 phan thuong'),
       m('avatar-items', 'Vật phẩm Avatar', Shirt),
-      m('pet-catalog', 'Danh mục Pet', PawPrint),
+      m('pet-catalog', 'Danh mục Pet', PawPrint, null, 'pet-catalog', 'thu cung pet thuc an cho an', 'update:2027-01-02-pet-food-images'),
       m('plant-types', 'Danh mục cây', Leaf),
       m('inventory-catalog', 'Catalog Kho đồ', Database, 'coins.manage', 'inventory-catalog', 'kho do phu kien catalog'),
       m('upload-items', 'Tách vật phẩm', Scissors),
@@ -159,7 +159,7 @@ export const SECTIONS = [
     id: 'system',
     label: 'Hệ thống',
     items: [
-      m('settings', 'Cài đặt chung', Settings2, null, 'settings', 'thùng rác sao lưu dữ liệu backup trash khôi phục xoá dữ liệu vùng nguy hiểm'),
+      m('settings', 'Cài đặt chung', Settings2, null, 'settings', 'thùng rác sao lưu dữ liệu backup trash khôi phục xoá dữ liệu vùng nguy hiểm nền mùa pet huy hiệu', 'update-2027-01-02-seasonal-pet-icons'),
       // Khớp quyền API /api/system/* (settings.view đọc, settings.edit sửa ngưỡng).
       m('system-status', 'Giám sát hệ thống', Activity, 'settings.view'),
       m('client-errors', 'Lỗi hệ thống', TriangleAlert, 'games.manage'),

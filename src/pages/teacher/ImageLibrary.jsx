@@ -6,6 +6,7 @@ import { useConfirm } from "../../hooks/useConfirm.js";
 import RangePagination from "../../components/RangePagination.jsx";
 import { rangeForPage, rangeTotal } from "../../lib/rangePagination.js";
 import { formatDateVN } from "../../lib/formatVi.js";
+import { SYSTEM_GAME_THUMBNAILS } from "../../lib/gameThumbnail.js";
 
 // Số ảnh mỗi trang — bằng perPage mặc định của chính endpoint GET /images
 // (đường page/perPage cũ) và khớp lưới 5 cột × 4 hàng.
@@ -243,6 +244,24 @@ export default function ImageLibrary({ user, showToast }) {
           </Button>
         </div>
       )}
+
+      <section aria-label="Thumbnail game hệ thống">
+        <h3>Thumbnail game hệ thống ({SYSTEM_GAME_THUMBNAILS.length} ảnh)</h3>
+        <p>Ảnh tạo riêng cho game học tập/coop, thẻ game tự nhận theo tên. Bấm copy để lấy URL dán nơi khác.</p>
+        <div className="image-library__grid">
+          {SYSTEM_GAME_THUMBNAILS.map((img) => (
+            <div key={img.name} className="image-library__panel--3 admin-outline-button admin-relative">
+              <div className="image-library__layout--6 admin-flex-row admin-bg-surface admin-accent-surface">
+                <img src={img.url} alt={img.name} className="image-library__image" loading="lazy" />
+              </div>
+              <div className="image-library__panel--6 admin-bg-surface admin-accent-surface">
+                <span className="image-library__text--7 admin-muted-text">{img.name}</span>
+                <UrlRow url={img.url} onCopy={copyUrl} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
 
       <div className="image-library__layout--3 admin-flex-row">
         <Input variant="search" value={searchQuery} onChange={setSearchQuery}
