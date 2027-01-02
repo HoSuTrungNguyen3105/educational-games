@@ -1,6 +1,6 @@
 // Cấu hình vòng quay may mắn — NGUỒN DUY NHẤT dùng chung cho trang học
 // sinh (pages/user/SpinWheel.jsx) và trang quản trị
-// (pages/teacher/SpinWheelAdmin.jsx). Admin sửa nhãn/xu/weight/màu/icon
+// (pages/teacher/SpinWheelAdmin.jsx). Admin sửa nhãn/xu/weight/màu/ảnh
 // ở trang quản trị → lưu server qua PUT /api/game-configs/spin-wheel
 // (server validate ở lib/gameConfigValidators.js); bản dưới đây là mặc
 // định khi server chưa có bản lưu hoặc bản lưu không hợp lệ.
@@ -16,14 +16,14 @@ export const RARE_TASK_DESCRIPTION = "Phần thưởng hiếm, rất khó quay t
 export const RARE_TASK_REWARD_COIN = 100;
 
 export const SPIN_WHEEL_SEGMENTS = [
-  { id: "coin_5", label: "+5 Xu", coins: 5, color: "#4ade80", icon: "🪙", weight: 25 },
-  { id: "coin_10", label: "+10 Xu", coins: 10, color: "#38bdf8", icon: "💰", weight: 20 },
-  { id: "coin_15", label: "+15 Xu", coins: 15, color: "#a78bfa", icon: "💎", weight: 15 },
-  { id: "coin_20", label: "+20 Xu", coins: 20, color: "#f472b6", icon: "🎁", weight: 12 },
-  { id: "coin_30", label: "+30 Xu", coins: 30, color: "#fbbf24", icon: "👑", weight: 8 },
-  { id: "coin_50", label: "+50 Xu", coins: 50, color: "#f97316", icon: "🌟", weight: 5 },
-  { id: "play_23", label: "HIẾM +100 Xu", coins: 100, color: "#ef4444", icon: "🏆", weight: 0.2, jackpot: true, rarity: "rare" },
-  { id: "coin_0", label: "May mắn!", coins: 0, color: "#6b7280", icon: "🍀", weight: 14 },
+  { id: "coin_5", label: "+5 Xu", coins: 5, color: "#4ade80", icon: "🪙", image: "spin-coin-5.svg", weight: 25 },
+  { id: "coin_10", label: "+10 Xu", coins: 10, color: "#38bdf8", icon: "💰", image: "spin-coin-10.svg", weight: 20 },
+  { id: "coin_15", label: "+15 Xu", coins: 15, color: "#a78bfa", icon: "💎", image: "spin-coin-15.svg", weight: 15 },
+  { id: "coin_20", label: "+20 Xu", coins: 20, color: "#f472b6", icon: "🎁", image: "spin-coin-20.svg", weight: 12 },
+  { id: "coin_30", label: "+30 Xu", coins: 30, color: "#fbbf24", icon: "👑", image: "spin-coin-30.svg", weight: 8 },
+  { id: "coin_50", label: "+50 Xu", coins: 50, color: "#f97316", icon: "🌟", image: "spin-coin-50.svg", weight: 5 },
+  { id: "play_23", label: "HIẾM +100 Xu", coins: 100, color: "#ef4444", icon: "🏆", image: "spin-rare-100.svg", weight: 0.2, jackpot: true, rarity: "rare" },
+  { id: "coin_0", label: "May mắn!", coins: 0, color: "#6b7280", icon: "🍀", image: "spin-lucky.svg", weight: 14 },
 ];
 
 export const SPIN_WHEEL_TOTAL_WEIGHT = SPIN_WHEEL_SEGMENTS.reduce((sum, seg) => sum + seg.weight, 0);
@@ -57,9 +57,23 @@ export function normalizeSpinSegments(values) {
       coins, weight,
       color: String(seg.color),
       icon: String(seg.icon || base.icon).slice(0, 8),
+      image: validSpinImage(seg.image) ? String(seg.image).trim() : base.image,
     });
   }
   return out;
+}
+
+/** Ảnh ô thưởng: URL Thư viện ảnh (http) hoặc tên file ảnh hệ thống trong public/. */
+export function validSpinImage(value) {
+  const v = String(value || "").trim();
+  return /^https?:\/\/[^\s]{4,500}$/.test(v) || /^[a-zA-Z0-9._/-]{1,200}\.(svg|png|webp|jpg|jpeg)$/.test(v);
+}
+export function spinSegmentImage(seg) {
+  const v = String(seg?.image || "").trim();
+  if (!v) return "";
+  if (/^https?:\/\//.test(v) || v.startsWith("/")) return v;
+  const base = (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.BASE_URL) || "/";
+  return `${base}${v.replace(/^\/+/, "")}`;
 }
 
 export function spinTotalWeight(segments) {

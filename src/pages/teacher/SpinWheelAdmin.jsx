@@ -2,12 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertTriangle, ClipboardList, Coins, RefreshCw, RotateCcw, Save, ShipWheel, Trophy } from "lucide-react";
 import { Button, EmptyState, ErrorState, Input, Loader, Select, StatGrid } from "../../components/ui";
 import { taskService } from "../../services/taskService.js";
-import { gameConfigStore } from "../../services/api.js";
+import { gameConfigStore, imageService } from "../../services/api.js";
 import { navigate } from "../../lib/router.js";
 import { formatNumberVN, enumLabel, TASK_SCOPE_LABEL } from "../../lib/formatVi.js";
 import {
   SPIN_WHEEL_SEGMENTS, SPIN_WHEEL_CONFIG_KEY,
-  normalizeSpinSegments, normalizeSpinConfig, spinTotalWeight,
+  normalizeSpinSegments, normalizeSpinConfig, spinTotalWeight, spinSegmentImage,
   isRareTask, normalizeRareTask, RARE_TASK_CODE, RARE_TASK_REWARD_COIN,
 } from "../../lib/spinWheel.js";
 
@@ -15,7 +15,7 @@ import {
 // HIẾM và xem nhiệm vụ liên quan. Lưu qua PUT /api/game-configs/spin-wheel
 // (server validate + ghi nhật ký); trang học sinh đọc cùng key này, chưa
 // có bản lưu thì dùng mặc định src/lib/spinWheel.js. Ô HIẾM cố định
-// 100 xu theo nhiệm vụ PLAY_23 — chỉ sửa được weight/nhãn/màu/icon.
+// 100 xu theo nhiệm vụ PLAY_23 — chỉ sửa được weight/nhãn/màu/ảnh.
 // Nhiệm vụ liên quan lấy từ GET /tasks/admin/stats (taskService.adminStats).
 
 const RELATED_CODES = ["SPIN_WHEEL", RARE_TASK_CODE];
@@ -42,6 +42,7 @@ export default function SpinWheelAdmin({ showToast }) {
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState("all"); // all | rare | coin | empty
   const [sort, setSort] = useState("wheel");
+  const [pendingImages, setPendingImages] = useState({}); // id ô -> {file, preview} chờ submit mới upload Thư viện ảnh
   const [spinConfig,setSpinConfig]=useState(()=>normalizeSpinConfig());
   const [savedSpinConfig,setSavedSpinConfig]=useState(()=>normalizeSpinConfig());
 
@@ -68,7 +69,7 @@ export default function SpinWheelAdmin({ showToast }) {
 
   useEffect(() => { load(); }, [load]);
 
-  const dirty = JSON.stringify(segments) !== JSON.stringify(savedSegments) || JSON.stringify(spinConfig)!==JSON.stringify(savedSpinConfig);
+  const dirty = Object.keys(pendingImages).length > 0 || JSON.stringify(segments) !== JSON.stringify(savedSegments) || JSON.stringify(spinConfig)!==JSON.stringify(savedSpinConfig);
   const totalWeight = spinTotalWeight(segments);
 
   const validationError = useMemo(() => {
@@ -92,14 +93,23 @@ export default function SpinWheelAdmin({ showToast }) {
     if (validationError) { showToast?.(validationError, "error"); return; }
     setSaving(true);
     try {
+      // Ảnh admin chọn chỉ upload khi submit: lưu vào Thư viện ảnh
+      // (folder spin-wheel) rồi mới gắn URL vào cấu hình ô thưởng.
+      let nextSegments = segments;
+      for (const [id, pending] of Object.entries(pendingImages)) {
+        const uploaded = await imageService.upload(pending.file, "spin-wheel");
+        if (!uploaded?.url) throw new Error("Upload ảnh vào Thư viện ảnh thất bại");
+        nextSegments = nextSegments.map((seg) => (seg.id === id ? { ...seg, image: uploaded.url } : seg));
+      }
       const values = { ...spinConfig,
-        segments: segments.map((seg) => ({
+        segments: nextSegments.map((seg) => ({
           id: seg.id,
           label: String(seg.label).trim(),
           coins: Number(seg.coins),
           weight: Number(seg.weight),
           color: seg.color,
           icon: String(seg.icon || "").trim() || "🪙",
+          image: String(seg.image || "").trim(),
         })),
       };
       const saved = await gameConfigStore.set(SPIN_WHEEL_CONFIG_KEY, values);
@@ -107,6 +117,8 @@ export default function SpinWheelAdmin({ showToast }) {
       setSegments(cloneSegments(confirmed));
       setSavedSegments(cloneSegments(confirmed)); const cfg2=normalizeSpinConfig(saved?.config?.values); setSpinConfig(cfg2); setSavedSpinConfig(cfg2);
       setFromStore(true);
+      Object.values(pendingImages).forEach((pending) => URL.revokeObjectURL(pending.preview));
+      setPendingImages({});
       showToast?.("Đã lưu cấu hình vòng quay — học sinh quay theo bản mới", "success");
     } catch (e) {
       showToast?.(e?.message || "Không lưu được cấu hình vòng quay", "error");
@@ -147,7 +159,7 @@ export default function SpinWheelAdmin({ showToast }) {
             <ShipWheel className="spin-wheel-admin__title-icon" /> Vòng quay may mắn
           </h1>
           <p className="spin-wheel-admin__subtitle">
-            Sửa nhãn, xu, weight, màu và icon của từng ô rồi bấm Lưu — học sinh quay theo bản đã lưu trên máy chủ.
+            Sửa nhãn, xu, weight, màu và ảnh của từng ô rồi bấm Lưu — ảnh chọn mới sẽ được lưu vào Thư viện ảnh khi submit — học sinh quay theo bản đã lưu trên máy chủ.
             {fromStore ? " Đang dùng bản đã lưu." : " Máy chủ chưa có bản lưu, đang hiện mặc định."}
             {dirty ? " Có thay đổi chưa lưu." : ""}
           </p>
@@ -251,7 +263,7 @@ export default function SpinWheelAdmin({ showToast }) {
               <thead>
                 <tr>
                   <th>Nhãn ô</th>
-                  <th>Icon</th>
+                  <th>Ảnh ô thưởng</th>
                   <th>Màu</th>
                   <th>Xu</th>
                   <th>Weight</th>
@@ -281,15 +293,32 @@ export default function SpinWheelAdmin({ showToast }) {
                       </span>
                     </td>
                     <td>
-                      <Input
-                        variant="plain"
-                        eventChange
-                        value={seg.icon}
-                        maxLength={8}
-                        aria-label={`Icon ô ${seg.id}`}
-                        className="spin-wheel-admin__edit-field spin-wheel-admin__edit-field--icon"
-                        onChange={(e) => patchSegment(seg.id, { icon: e.target.value })}
-                      />
+                      <span className="spin-wheel-admin__image-cell">
+                        <img
+                          src={pendingImages[seg.id]?.preview || spinSegmentImage(seg)}
+                          alt={`Ảnh ô ${seg.label}`}
+                          className="spin-wheel-admin__segment-image"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                        <label className="spin-wheel-admin__upload">
+                          {pendingImages[seg.id] ? "Đã chọn — lưu để tải lên" : "Tải ảnh lên"}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            aria-label={`Tải ảnh ô ${seg.id}`}
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              e.target.value = "";
+                              if (!file) return;
+                              setPendingImages((prev) => {
+                                if (prev[seg.id]) URL.revokeObjectURL(prev[seg.id].preview);
+                                return { ...prev, [seg.id]: { file, preview: URL.createObjectURL(file) } };
+                              });
+                            }}
+                          />
+                        </label>
+                      </span>
                     </td>
                     <td>
                       <Input

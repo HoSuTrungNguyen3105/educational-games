@@ -3,7 +3,7 @@ import { Ban, CheckCircle2, Clover, Coins, Dices, Loader2, PartyPopper, ShipWhee
 import { spinWheelService } from "../../services/api.js";
 import { Loader, Modal } from "../../components/ui";
 import StudentPageHeader from "../../components/student/StudentPageHeader.jsx";
-import { SPIN_WHEEL_SEGMENTS, SPIN_WHEEL_CONFIG_KEY, normalizeSpinSegments } from "../../lib/spinWheel.js";
+import { SPIN_WHEEL_SEGMENTS, SPIN_WHEEL_CONFIG_KEY, normalizeSpinSegments, spinSegmentImage } from "../../lib/spinWheel.js";
 // Optional: nếu muốn confetti, cài đặt canvas-confetti và import
 // import confetti from "canvas-confetti";
 
@@ -260,17 +260,19 @@ export default function SpinWheel({ userAuth, onBack, showToast }) {
                     stroke="rgba(255,255,255,0.22)"
                     strokeWidth="2"
                   />
-                  <text
-                    x={ix}
-                    y={iy}
-                    textAnchor="middle"
-                    dominantBaseline="middle"
-                    transform={`rotate(${labelRotation}, ${ix}, ${iy})`}
-                    fontSize="15"
-                    style={{ textShadow: "0 2px 6px rgba(0,0,0,0.4)" }}
-                  >
-                    {seg.icon}
-                  </text>
+                  {spinSegmentImage(seg) ? (
+                    <image
+                      href={spinSegmentImage(seg)}
+                      x={ix - 17}
+                      y={iy - 17}
+                      width="34"
+                      height="34"
+                      transform={`rotate(${labelRotation}, ${ix}, ${iy})`}
+                      style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.35))" }}
+                    />
+                  ) : (
+                    <text x={ix} y={iy} textAnchor="middle" dominantBaseline="middle" transform={`rotate(${labelRotation}, ${ix}, ${iy})`} fontSize="15">{seg.icon}</text>
+                  )}
                   <text
                     x={tx}
                     y={ty}
@@ -376,7 +378,9 @@ export default function SpinWheel({ userAuth, onBack, showToast }) {
               animation: "popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)",
             }}
           >
-              <div className="text-6xl mb-4">{result.icon}</div>
+              {spinSegmentImage(result)
+                ? <img src={spinSegmentImage(result)} alt={result.label} className="mx-auto mb-4 h-28 w-28 object-contain" loading="lazy" decoding="async" />
+                : <div className="text-6xl mb-4">{result.icon}</div>}
               <h3
                 className="text-2xl font-bold mb-2"
                 style={{ color: "#20283A", fontFamily: "Poppins, sans-serif" }}

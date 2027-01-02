@@ -100,7 +100,7 @@ export const SECTIONS = [
     items: [
       m('coins', 'Xu và tiến độ', Coins, 'coins.manage'),
       m('daily-tasks', 'Nhiệm vụ ngày', ClipboardList, 'daily-tasks.manage'),
-      m('spin-wheel', 'Vòng quay may mắn', ShipWheel, 'daily-tasks.manage', 'spin-wheel', 'vong quay hiem PLAY_23 phan thuong'),
+      m('spin-wheel', 'Vòng quay may mắn', ShipWheel, 'daily-tasks.manage', 'spin-wheel', 'vong quay hiem PLAY_23 phan thuong anh o thuong', 'update:2027-01-02-spin-wheel-images'),
       m('avatar-items', 'Vật phẩm Avatar', Shirt),
       m('pet-catalog', 'Danh mục Pet', PawPrint, null, 'pet-catalog', 'thu cung pet thuc an cho an', 'update:2027-01-02-pet-catalog-art-food'),
       m('plant-types', 'Danh mục cây', Leaf),
