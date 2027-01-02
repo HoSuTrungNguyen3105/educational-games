@@ -165,7 +165,7 @@ export const SECTIONS = [
       m('client-errors', 'Lỗi hệ thống', TriangleAlert, 'games.manage'),
       m('audit-logs', 'Nhật ký thao tác', History, 'games.manage'),
       // Dev API Explorer: chỉ admin (adminAccess ADMIN_ONLY + API requireRoles admin).
-      m('dev-api', 'Dev · API Explorer', Braces, 'settings.view', 'dev-api', 'dev api explorer postman payload endpoint test token', 'new:2027-01-02-dev-api-explorer'),
+      m('dev-api', 'Dev · API Explorer', Braces, 'settings.view', 'dev-api', 'dev api explorer postman payload endpoint test token', 'update:2027-01-02-dev-api-redesign'),
     ],
   },
 ]
