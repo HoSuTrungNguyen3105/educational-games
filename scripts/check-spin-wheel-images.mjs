@@ -9,7 +9,7 @@ const names=['spin-coin-5.svg','spin-coin-10.svg','spin-coin-15.svg','spin-coin-
 for(const name of names){
   assert(lib.includes(name),`segment missing ${name}`);
   const file=`public/${name}`; assert(fs.existsSync(file),`missing ${file}`);
-  const svg=fs.readFileSync(file,'utf8'); assert(svg.includes('data:image/webp;base64,'),`${name} not generated image`);
+  const svg=fs.readFileSync(file,'utf8'); assert(!svg.includes('base64')&&!svg.includes('linearGradient')&&!svg.includes('radialGradient'),`${name} must be flat vector, not AI raster`);
   assert(fs.statSync(file).size<40000,`${name} too large`);
 }
 assert(admin.includes('imageService.upload(pending.file, "spin-wheel")'),'submit must upload to image library');
