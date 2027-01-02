@@ -108,8 +108,9 @@ export default function SpinWheelAdmin({ showToast }) {
           coins: Number(seg.coins),
           weight: Number(seg.weight),
           color: seg.color,
-          icon: String(seg.icon || "").trim() || "🪙",
-          image: String(seg.image || "").trim(),
+          icon: String(seg.image || seg.imageUrl || seg.icon || "").trim(),
+          image: String(seg.image || seg.imageUrl || seg.icon || "").trim(),
+          imageUrl: String(seg.image || seg.imageUrl || seg.icon || "").trim(),
         })),
       };
       const saved = await spinWheelService.saveConfig(values);

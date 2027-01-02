@@ -2,6 +2,7 @@ import { getCollection } from "../db.js";
 import { addCoins, addXp } from "./authService.js";
 import { buildDefaultTasks } from "./taskDefaults.js";
 import { REWARD_LIMITS, validateRewardNumber, rewardWarningsForTask } from "../utils/rewardLimits.js";
+import { taskImageFor, withTaskImage } from "../lib/taskImages.js";
 
 const TASKS_COL = "tasks";
 const PROGRESS_COL = "user_task_progress";
@@ -107,7 +108,7 @@ export async function getUserTaskProgress(userId, scope = "DAILY") {
       code: task.code,
       name: taskDisplayName(task),
       description: task.code === RARE_TASK_CODE ? "Phần thưởng hiếm, rất khó quay trúng ở vòng quay may mắn" : (task.description && task.description !== task.code ? task.description : taskDisplayName(task)),
-      icon: task.icon,
+      icon: taskImageFor(task), image: taskImageFor(task), imageUrl: taskImageFor(task),
       type: task.type,
       target: task.target,
       scope: task.scope,
@@ -140,7 +141,7 @@ export async function getUserAllTaskStatus(userId) {
       code: task.code,
       name: taskDisplayName(task),
       description: task.code === RARE_TASK_CODE ? "Phần thưởng hiếm, rất khó quay trúng ở vòng quay may mắn" : (task.description && task.description !== task.code ? task.description : taskDisplayName(task)),
-      icon: task.icon,
+      icon: taskImageFor(task), image: taskImageFor(task), imageUrl: taskImageFor(task),
       type: task.type,
       target: task.target,
       scope: task.scope,
@@ -324,7 +325,7 @@ export async function createTask({ code, name, description, icon, type, target, 
     code,
     name: rare ? "Phần thưởng hiếm — Thắng lớn vòng quay" : name,
     description: rare ? "Phần thưởng hiếm, rất khó quay trúng ở vòng quay may mắn" : (description || ""),
-    icon: icon || "📋",
+    icon: taskImageFor({ code, type, icon }), image: taskImageFor({ code, type, icon }), imageUrl: taskImageFor({ code, type, icon }),
     type,
     target: validateRewardNumber(target, { label: "Mục tiêu nhiệm vụ", min: 1, max: REWARD_LIMITS.taskTarget }),
     rewardXp: validateRewardNumber(rewardXp || 0, { label: "Thưởng XP", max: REWARD_LIMITS.taskXp }),
@@ -338,7 +339,7 @@ export async function createTask({ code, name, description, icon, type, target, 
   };
 
   const result = await getCollection(TASKS_COL).insertOne(doc);
-  return { id: result.insertedId.toString(), ...doc };
+  return withTaskImage({ id: result.insertedId.toString(), ...doc });
 }
 
 export async function updateTask(taskId, data) {
@@ -347,7 +348,7 @@ export async function updateTask(taskId, data) {
   const existing = await col.findOne({ _id: new ObjectId(taskId) });
   const rare = (data.code || existing?.code) === RARE_TASK_CODE;
   const update = {};
-  const fields = ["code", "name", "description", "icon", "type", "target", "rewardXp", "rewardCoin", "scope", "gameId", "isActive", "sortOrder"];
+  const fields = ["code", "name", "description", "icon", "image", "imageUrl", "type", "target", "rewardXp", "rewardCoin", "scope", "gameId", "isActive", "sortOrder"];
   for (const f of fields) {
     if (data[f] !== undefined) {
       if (f === "target") update[f] = validateRewardNumber(data[f], { label: "Mục tiêu nhiệm vụ", min: 1, max: REWARD_LIMITS.taskTarget });
@@ -363,10 +364,12 @@ export async function updateTask(taskId, data) {
     update.description = "Phần thưởng hiếm, rất khó quay trúng ở vòng quay may mắn";
     update.rewardCoin = RARE_TASK_REWARD_COIN;
   }
+  const merged = { ...existing, ...update };
+  update.icon = taskImageFor(merged); update.image = update.icon; update.imageUrl = update.icon;
   if (!Object.keys(update).length) return null;
   update.updatedAt = new Date().toISOString();
   await col.updateOne({ _id: new ObjectId(taskId) }, { $set: update });
-  return { id: taskId, ...update };
+  return withTaskImage({ id: taskId, ...merged, ...update });
 }
 
 export async function deleteTask(taskId) {
@@ -435,6 +438,7 @@ export async function getTaskStats() {
       ...task,
       _id: undefined,
       id: task._id.toString(),
+      icon: taskImageFor(task), image: taskImageFor(task), imageUrl: taskImageFor(task),
       // Admin nhiệm vụ: PLAY_23 legacy hiện tên hiếm + 100 xu + rarity,
       // không hiện tên mã thô/thưởng 1.000.000 cũ và không báo vượt trần.
       name: taskDisplayName(task),
