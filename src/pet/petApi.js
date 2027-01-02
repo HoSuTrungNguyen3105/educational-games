@@ -67,9 +67,9 @@ export const PET_DEFAULT = {
  * (server/src/services/petService.js). Đổi giá/tác dụng thì sửa cả hai nơi.
  */
 export const FOODS = [
-  { id: "thuong", name: "Thức ăn hạt (Thường)", price: 30, hunger: 20, happiness: 2, weight: 0.02 },
-  { id: "dinhduong", name: "Thức ăn hạt (Dinh dưỡng)", price: 80, hunger: 35, happiness: 4, weight: 0.03 },
-  { id: "caocap", name: "Thức ăn hạt (Cao cấp)", price: 150, hunger: 55, happiness: 8, weight: 0.05 },
+  { id: "thuong", name: "Thức ăn hạt (Thường)", price: 30, hunger: 20, happiness: 2, weight: 0.02, image: "pet-food-thuong.svg" },
+  { id: "dinhduong", name: "Thức ăn hạt (Dinh dưỡng)", price: 80, hunger: 35, happiness: 4, weight: 0.03, image: "pet-food-dinh-duong.svg" },
+  { id: "caocap", name: "Thức ăn hạt (Cao cấp)", price: 150, hunger: 55, happiness: 8, weight: 0.05, image: "pet-food-cao-cap.svg" },
 ];
 export const foodById = (id) => FOODS.find((f) => f.id === id) || null;
 
