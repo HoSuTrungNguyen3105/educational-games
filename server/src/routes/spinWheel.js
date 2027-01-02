@@ -1,8 +1,10 @@
 import { Router } from "express";
-import { authenticate } from "../middleware/auth.js";
+import { authenticate, requireRoles } from "../middleware/auth.js";
 import { sendSuccess,sendError } from "../utils/response.js";
-import { spinStatus,spin } from "../services/spinWheelService.js";
+import { spinStatus,spin,getSpinConfig,saveSpinConfig } from "../services/spinWheelService.js";
 const router=Router();
 router.get("/status",authenticate,async(req,res)=>{try{sendSuccess(res,await spinStatus(req.user.sub));}catch(e){sendError(res,e.message,e.status||400);}});
+router.get("/config",authenticate,requireRoles("teacher","admin"),async(req,res)=>{try{sendSuccess(res,await getSpinConfig());}catch(e){sendError(res,e.message,e.status||400);}});
+router.put("/config",authenticate,requireRoles("admin"),async(req,res)=>{try{sendSuccess(res,await saveSpinConfig(req.body?.values||req.body,req.user));}catch(e){sendError(res,e.message,e.status||400);}});
 router.post("/",authenticate,async(req,res)=>{try{sendSuccess(res,await spin(req.user.sub));}catch(e){sendError(res,e.message,e.status||400);}});
 export default router;
