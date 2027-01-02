@@ -71,6 +71,7 @@ const GradebookPage = lazy(ADMIN_PAGE_IMPORTERS['admin-gradebook']);
 const ClientErrorsPage = lazy(ADMIN_PAGE_IMPORTERS['admin-client-errors']);
 const AuditLogPage = lazy(ADMIN_PAGE_IMPORTERS['admin-audit-logs']);
 const SystemStatusPage = lazy(ADMIN_PAGE_IMPORTERS['admin-system-status']);
+const DevApiExplorerPage = lazy(ADMIN_PAGE_IMPORTERS['admin-dev-api']);
 const AdminSettings = lazy(ADMIN_PAGE_IMPORTERS['admin-settings']);
 const AnimeThemePage = lazy(ADMIN_PAGE_IMPORTERS['admin-anime-theme']);
 
@@ -205,6 +206,7 @@ export default function TeacherApp({ user, route, onLogout, showToast, toast: to
         {page === "admin-client-errors" && <ClientErrorsPage showToast={showToast} />}
         {page === "admin-audit-logs" && <AuditLogPage showToast={showToast} />}
         {page === "admin-system-status" && <SystemStatusPage user={user} showToast={showToast} />}
+        {page === "admin-dev-api" && <DevApiExplorerPage user={user} showToast={showToast} />}
         {page === "admin-settings" && <AdminSettings user={user} showToast={showToast} />}
         {page === "admin-anime-theme" && <AnimeThemePage user={user} />}
         {page === "admin-categories" && <CategoryManagement showToast={showToast} />}

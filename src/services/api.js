@@ -318,6 +318,33 @@ export async function apiFetch(path, options = {}) {
   return inflight;
 }
 
+/**
+ * Gửi request thô cho trang Dev API Explorer: dùng đúng phiên đăng nhập
+ * hiện tại (cookie BFF + x-bff-session + CSRF như apiFetch) nhưng KHÔNG
+ * bóc `data`, không ném lỗi theo status — trả status/thời gian/body thô
+ * để admin xem như Postman. Token không bao giờ lộ ra giao diện.
+ */
+export async function apiRawRequest(path, { method = "GET", body } = {}) {
+  const m = String(method).toUpperCase();
+  const headers = { "Content-Type": "application/json" };
+  const sessionToken = getStoredSessionToken();
+  if (sessionToken) headers["x-bff-session"] = sessionToken;
+  if (["POST", "PUT", "PATCH", "DELETE"].includes(m)) {
+    const csrfToken = getCsrfToken();
+    if (csrfToken) headers["x-csrf-token"] = csrfToken;
+  }
+  const started = performance.now();
+  const res = await fetch(`${APP_BASE}${path}`, {
+    method: m,
+    headers,
+    credentials: "include",
+    body: body === undefined || m === "GET" ? undefined : JSON.stringify(body),
+  });
+  const text = await res.text();
+  if (m !== "GET") invalidateApiCache();
+  return { status: res.status, ok: res.ok, ms: Math.round(performance.now() - started), text };
+}
+
 // Prefetch một GET vào cache (hover/idle sidebar) — lỗi thì bỏ qua lặng.
 export function prefetchApi(path) {
   return apiFetch(path).catch(() => null);
