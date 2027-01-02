@@ -43,7 +43,7 @@ export const SECTIONS = [
       m('class-access', 'Mã QR & nhập Excel', QrCode, null, 'class-access', 'qr ma vao lop phu huynh nhap excel danh sach'),
       m('schedule', 'Lịch học tuần', CalendarDays),
       m('attendance', 'Điểm danh lớp', CalendarCheck),
-      m('assignments', 'Giao bài tập', IconFile),
+      m('assignments', 'Giao bài tập', IconFile, null, 'assignments', 'giao bai tap chon cau hoi theo mon lop', 'update:2027-01-02-chon-cau-theo-mon'),
       m('curriculum', 'Chương trình học', GraduationCap, 'games.manage'),
       m('class-tools', 'Công cụ lớp học', Dices),
     ],
