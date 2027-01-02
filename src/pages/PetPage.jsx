@@ -25,9 +25,10 @@ import { CalendarClock, LoaderCircle, Shirt, X } from "lucide-react";
 import { navigate } from "../lib/router.js";
 import PetLiveStage from "../components/pet/PetLiveStage.jsx";
 import {
-  usePet, loadPet, updateLook, catalogView, randomPetTip, moodLabel,
+  usePet, loadPet, updateLook, catalogView, randomPetTip,
   feedPet, cuddlePet, buyPetFood, FOODS,
 } from "../pet/petService.js";
+import { petDisplayName, petExpression } from "../pet/petApi.js";
 import { outfitName, describeOutfit } from "../lib/dressUpAvatar.js";
 import { useUserAuthStore } from "../stores/userAuth.store.js";
 import StudentPageHeader from "../components/student/StudentPageHeader.jsx";
@@ -174,10 +175,10 @@ export default function PetPage({ embedded = false }) {
   // mốc cho ăn sáng xong khi fed>=1, tối khi fed>=2; vuốt ve khi cuddled>=1,
   // mốc chơi/học khi cuddled>=3 (đủ nhiệm vụ vuốt ve). Chưa đạt = hướng dẫn.
   const timeline = [
-    { time: "Sáng", icon: "🌅", label: `Cho ${pet.name || "pet"} ăn`, sub: "Bữa sáng tăng Độ no", done: (day.fed || 0) >= 1, hint: `${Math.min(day.fed || 0, 1)}/1 lần` },
+    { time: "Sáng", icon: "🌅", label: `Cho ${petDisplayName(pet)} ăn`, sub: "Bữa sáng tăng Độ no", done: (day.fed || 0) >= 1, hint: `${Math.min(day.fed || 0, 1)}/1 lần` },
     { time: "Trưa", icon: "☀️", label: "Vuốt ve", sub: "Vuốt cằm & lưng tăng Vui vẻ", done: (day.cuddled || 0) >= 1, hint: `${Math.min(day.cuddled || 0, 3)}/3 lần` },
     { time: "Chiều", icon: "🎈", label: "Chơi cùng nhau", sub: "Vuốt đủ 3 lần trong ngày", done: (day.cuddled || 0) >= 3, hint: `${Math.min(day.cuddled || 0, 3)}/3 lần` },
-    { time: "Tối", icon: "🌙", label: `Cho ${pet.name || "pet"} ăn`, sub: "Bữa tối trước khi ngủ", done: (day.fed || 0) >= 2, hint: `${Math.min(day.fed || 0, 2)}/2 lần` },
+    { time: "Tối", icon: "🌙", label: `Cho ${petDisplayName(pet)} ăn`, sub: "Bữa tối trước khi ngủ", done: (day.fed || 0) >= 2, hint: `${Math.min(day.fed || 0, 2)}/2 lần` },
   ];
 
   return (
@@ -204,9 +205,9 @@ export default function PetPage({ embedded = false }) {
           <div className={`flex flex-col gap-2.5 ${embedded ? "order-2 sm:grid sm:grid-cols-2 xl:grid-cols-3" : "lg:min-h-0 lg:overflow-y-auto lg:pr-0.5"}`}>
             <section className="rounded-3xl bg-white p-3.5 shadow-[0_6px_18px_rgba(15,60,120,.08)]">
               <div className="flex items-center gap-2">
-                <p className="truncate font-display text-xl font-extrabold text-ink">{pet.name}</p>
+                <p className="truncate font-display text-xl font-extrabold text-ink">{petDisplayName(pet)}</p>
                 <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10.5px] font-bold text-amber-700">
-                  {moodLabel(pet.mood)} {catalogView().moods?.[pet.mood]?.emoji || "💛"}
+                  {petExpression(pet).label} {catalogView().moods?.[petExpression(pet).key]?.emoji || "💛"}
                 </span>
               </div>
               <p className="mt-0.5 text-xs text-slate-500">
@@ -339,8 +340,8 @@ export default function PetPage({ embedded = false }) {
             <section className="rounded-3xl bg-white p-3.5 shadow-[0_6px_18px_rgba(15,60,120,.08)]">
               <h2 className="font-display text-sm font-extrabold text-ink">📋 Nhiệm vụ hằng ngày</h2>
               {[
-                { key: "fed", label: `Cho ${pet.name || "pet"} ăn`, cur: Math.min(day.fed || 0, 1), max: 1 },
-                { key: "cuddled", label: `Vuốt ve ${pet.name || "pet"}`, cur: Math.min(day.cuddled || 0, 3), max: 3 },
+                { key: "fed", label: `Cho ${petDisplayName(pet)} ăn`, cur: Math.min(day.fed || 0, 1), max: 1 },
+                { key: "cuddled", label: `Vuốt ve ${petDisplayName(pet)}`, cur: Math.min(day.cuddled || 0, 3), max: 3 },
               ].map((t) => (
                 <div key={t.key} className="mt-2.5">
                   <div className="flex items-center gap-2 text-[13px] font-bold text-slate-700">

@@ -24,6 +24,10 @@ const router = Router();
 router.get("/me", authenticate, async (req, res, next) => {
   try {
     const scope = (req.query.scope || "DAILY").toUpperCase();
+    // Phiên khôi phục từ cookie không qua POST /auth/login nên sự kiện
+    // LOGIN chưa được ghi — request đã xác thực này chính là bằng chứng
+    // bé đang đăng nhập hôm nay; ghi (chống trùng theo tiến độ đã xong).
+    await processTaskEvent(req.user.sub, { type: "LOGIN" }).catch(() => {});
     const tasks = await getUserTaskProgress(req.user.sub, scope);
     const completedCount = tasks.filter((t) => t.completed).length;
     const claimedCount = tasks.filter((t) => t.claimed).length;
@@ -39,6 +43,7 @@ router.get("/me", authenticate, async (req, res, next) => {
 // ── GET /me/tasks/all — all scopes ──
 router.get("/me/all", authenticate, async (req, res, next) => {
   try {
+    await processTaskEvent(req.user.sub, { type: "LOGIN" }).catch(() => {});
     const tasks = await getUserAllTaskStatus(req.user.sub);
     sendSuccess(res, { tasks });
   } catch (e) { next(e); }

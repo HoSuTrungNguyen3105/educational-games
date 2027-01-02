@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft, BookOpen, Calculator, Check, ChevronRight, Clock, FileText, FlaskConical, Globe,
   GraduationCap, Landmark, Languages, Layers, LayoutGrid, Library, Map as MapIcon, Monitor, PenLine,
-  Play, Puzzle, Rocket, RotateCcw, Route, Search, SearchX, Sprout, X,
+  Play, Puzzle, Rocket, RotateCcw, Route, Search, SearchX, Palette, Sprout, X,
 } from "lucide-react";
 import { ErrorState, Loader, PrimaryButton } from "../../components/ui";
 import { lessonService } from "../../services/lessonService.js";
@@ -27,6 +27,7 @@ const SUBJECT_STYLE = {
   "Địa lý": { Icon: Globe, tone: "bg-teal-100 text-teal-600" },
   "Tin học": { Icon: Monitor, tone: "bg-indigo-100 text-indigo-600" },
   "Kỹ năng sống": { Icon: Sprout, tone: "bg-green-100 text-green-600" },
+  "Mỹ thuật": { Icon: Palette, tone: "bg-rose-100 text-rose-600" },
   "Tổng hợp": { Icon: Puzzle, tone: "bg-purple-100 text-purple-600" },
 };
 const subjectStyle = (name) => SUBJECT_STYLE[name] || { Icon: Library, tone: "bg-sky-100 text-sky-600" };

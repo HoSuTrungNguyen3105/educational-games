@@ -3,15 +3,18 @@ import TaskReward from "./TaskReward.jsx";
 import TaskIcon from "./TaskIcon.jsx";
 import { Check, Coins } from "lucide-react";
 
+// Màu khai hex tường minh: utility gradient (from-cyan-600…) có thể
+// không có trong bundle student đang tải → nền trắng, icon trắng mất
+// hút (lỗi live 02/01/2027 ở nhiệm vụ "Trả lời 5 câu").
 const TASK_GRADIENTS = [
-  "from-violet-600 to-purple-600",
-  "from-emerald-600 to-teal-600",
-  "from-amber-600 to-orange-600",
-  "from-pink-600 to-rose-600",
-  "from-cyan-600 to-blue-600",
-  "from-indigo-600 to-violet-600",
-  "from-amber-600 to-orange-600",
-  "from-rose-600 to-pink-600",
+  "linear-gradient(135deg,#7c3aed,#9333ea)",
+  "linear-gradient(135deg,#059669,#0d9488)",
+  "linear-gradient(135deg,#d97706,#ea580c)",
+  "linear-gradient(135deg,#db2777,#e11d48)",
+  "linear-gradient(135deg,#0891b2,#2563eb)",
+  "linear-gradient(135deg,#4f46e5,#7c3aed)",
+  "linear-gradient(135deg,#d97706,#ea580c)",
+  "linear-gradient(135deg,#e11d48,#db2777)",
 ];
 
 export default function TaskItem({ task, index = 0, onClaim, claiming = false, compact = false }) {
@@ -21,7 +24,7 @@ export default function TaskItem({ task, index = 0, onClaim, claiming = false, c
     return (
       <div className="flex items-center gap-2.5 group">
         <span
-          className={`w-8 h-8 shrink-0 rounded-xl bg-gradient-to-br ${TASK_GRADIENTS[index % TASK_GRADIENTS.length]} text-white flex items-center justify-center text-sm shadow-sm`}
+          className="w-8 h-8 shrink-0 rounded-xl text-white flex items-center justify-center text-sm shadow-sm" style={{ background: TASK_GRADIENTS[index % TASK_GRADIENTS.length], color: "#fff" }}
         >
           {/* Icon lấy theo code nhiệm vụ (PLAY_10…), không dùng field `icon` của API */}
           <TaskIcon code={task.code} type={task.type} className="w-4 h-4 drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)]" strokeWidth={2.2} />
@@ -57,7 +60,7 @@ export default function TaskItem({ task, index = 0, onClaim, claiming = false, c
   return (
     <div className="note-card p-4 flex items-center gap-4">
       <span
-        className={`w-12 h-12 shrink-0 rounded-2xl bg-gradient-to-br ${TASK_GRADIENTS[index % TASK_GRADIENTS.length]} text-white flex items-center justify-center text-xl shadow-md`}
+        className="w-12 h-12 shrink-0 rounded-2xl text-white flex items-center justify-center text-xl shadow-md" style={{ background: TASK_GRADIENTS[index % TASK_GRADIENTS.length], color: "#fff" }}
       >
         <TaskIcon code={task.code} type={task.type} className="w-6 h-6 drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)]" strokeWidth={2.2} />
       </span>

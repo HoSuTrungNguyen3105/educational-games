@@ -118,7 +118,7 @@ export default function TreasureMap({ map, skills, activeSubject, masteredCount,
             ))}
             {activeSubject && (
               <button type="button" onClick={() => onStart("placement", { subject: activeSubject })}
-                className="rounded-full border-2 border-teal-800 bg-teal-600 px-3.5 py-1.5 text-xs font-extrabold text-white shadow">
+                className="rounded-full border-2 px-3.5 py-1.5 text-xs font-extrabold text-white shadow" style={{ backgroundColor: "#0d9488", borderColor: "#115e59", color: "#fff" }}>
                 {map.placements?.[activeSubject] ? "Kiểm tra xếp lớp lại" : "Kiểm tra xếp lớp môn này"}
               </button>
             )}

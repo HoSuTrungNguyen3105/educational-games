@@ -71,6 +71,18 @@ export default function PixelSprite({
     ? meta.clips[clip] || meta.clips.idle || Object.values(meta.clips)[0]
     : null;
 
+  /* Sheet/metadata tải quá lâu (mạng chậm, raw GitHub nghẽn) thì báo
+   * fail để nơi gọi hiện hình SVG dự phòng — không để khung trống vô
+   * hạn như sân khấu pet live 02/01/2027 (pet chính không thấy). */
+  useEffect(() => {
+    if (meta && readyUrl) return undefined;
+    const t = setTimeout(() => {
+      setFailed(true);
+      onFailRef.current?.();
+    }, 4000);
+    return () => clearTimeout(t);
+  }, [meta, readyUrl]);
+
   /* Nạp sheet của clip hiện tại; tải xong mới ghi readyUrl. Trong lúc
    * chờ, phần render ở dưới vẫn vẽ khung hình cũ nên không nhấp nháy. */
   useEffect(() => {

@@ -47,7 +47,16 @@ const ICONS = {
       <circle cx="33" cy="14" r="2" fill="#7fd18a" stroke={INK} strokeWidth="1.5" />
     </>
   ),
-  // Lịch sử / Địa lý: quả địa cầu
+  // Lịch sử: cột đền cổ (khác Địa lý quả địa cầu)
+  history: (
+    <>
+      <path d="M32 8L56 20H8Z" fill="#f4c98b" {...L} />
+      <path d="M14 26V46M24 26V46M32 26V46M40 26V46M50 26V46" fill="none" {...L} />
+      <path d="M8 52H56" fill="none" {...L} />
+      <circle cx="32" cy="16" r="2.5" fill={INK} />
+    </>
+  ),
+  // Địa lý: quả địa cầu
   geo: (
     <>
       <circle cx="32" cy="32" r="22" fill="#8fd3f4" {...L} />
@@ -80,13 +89,28 @@ const ICONS = {
       <ellipse cx="42.5" cy="40" rx="6.5" ry="5" fill="#f9bcd6" {...L} />
     </>
   ),
-  // Chung / môn khác: mũ tốt nghiệp
+  // Mỹ thuật: bảng màu + cọ
+  art: (
+    <>
+      <path d="M32 8a24 24 0 1 0 0 48c4 0 5-3 5-6s-2-4 1-7 6-2 9-5a24 24 0 0 0-15-30Z" fill="#ffd9a8" {...L} />
+      <circle cx="22" cy="22" r="4" fill="#ef6461" />
+      <circle cx="38" cy="18" r="4" fill="#5aa9e6" />
+      <circle cx="18" cy="38" r="4" fill="#6fcf97" />
+      <circle cx="34" cy="34" r="4" fill="#f7c948" />
+    </>
+  ),
+  // Kỹ năng sống: mầm cây trong vòng tay/trái tim
+  life: (
+    <>
+      <path d="M32 54S12 42 12 27a11 11 0 0 1 20-6 11 11 0 0 1 20 6c0 15-20 27-20 27Z" fill="#b8e6c3" {...L} />
+      <path d="M32 44V30M32 32c0-6-4-9-10-9 0 6 4 9 10 9ZM32 30c0-6 4-9 10-9 0 6-4 9-10 9Z" fill="#6fcf97" {...L} strokeWidth={2.5} />
+    </>
+  ),
+  // Tổng hợp: mảnh ghép
   general: (
     <>
-      <path d="M16 34V46C24 53 40 53 48 46V34L32 41Z" fill="#c2a8f0" {...L} />
-      <path d="M32 11L60 25L32 39L4 25Z" fill="#7c5ce0" {...L} />
-      <path d="M56 28V42" fill="none" {...L} />
-      <circle cx="56" cy="44" r="3" fill="#ffd45e" stroke={INK} strokeWidth="2" />
+      <path d="M14 14h14v8a6 6 0 1 0 8 0v-8h14v14h-8a6 6 0 1 0 0 8h8v14H36v-8a6 6 0 1 0-8 0v8H14V36h8a6 6 0 1 0 0-8h-8Z" fill="#c2a8f0" {...L} />
+      <circle cx="32" cy="32" r="3.5" fill="#ffd45e" stroke={INK} strokeWidth="2" />
     </>
   ),
 };
@@ -105,7 +129,10 @@ export function subjectIconKey(subject = "") {
   if (has(slug, ["tieng viet", "ngu van"]) || hasWord(slug, ["van"])) return "viet";
   if (has(slug, ["tieng anh", "english"])) return "english";
   if (has(slug, ["khoa hoc", "sinh", "hoa", "vat ly", "science"])) return "science";
-  if (has(slug, ["lich su", "dia ly", "history", "geography"])) return "geo";
+  if (has(slug, ["lich su", "history"])) return "history";
+  if (has(slug, ["dia ly", "geography"])) return "geo";
+  if (has(slug, ["my thuat", "ve", "art"])) return "art";
+  if (has(slug, ["ky nang song", "life skill"])) return "life";
   if (has(slug, ["tin hoc", "lap trinh", "computer"])) return "it";
   if (has(slug, ["the duc"]) || hasWord(slug, ["pe"])) return "pe";
   if (has(slug, ["am nhac", "music"])) return "music";

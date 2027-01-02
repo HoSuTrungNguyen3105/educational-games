@@ -197,11 +197,11 @@ export default function LearningPathPage({ userAuth, onBack, showToast }) {
 
           <div role="tablist" aria-label="Lộ trình học" className="flex gap-2 rounded-full bg-white/80 border border-ink/10 p-1.5 shadow-sm w-fit max-w-full">
             <button role="tab" aria-selected={tab === "map"} onClick={() => setTab("map")}
-              className={`rounded-full px-4 sm:px-6 py-2.5 text-sm font-extrabold transition ${tab === "map" ? "bg-teal-600 text-white shadow" : "text-ink/60 hover:text-ink"}`}>
+              className={`rounded-full px-4 sm:px-6 py-2.5 text-sm font-extrabold transition ${tab === "map" ? "text-white shadow" : "text-ink/60 hover:text-ink"}`} style={tab === "map" ? { backgroundColor: "#0d9488", color: "#fff" } : undefined}>
               🗺️ Bản đồ thế giới
             </button>
             <button role="tab" aria-selected={tab === "review"} onClick={() => setTab("review")}
-              className={`rounded-full px-4 sm:px-6 py-2.5 text-sm font-extrabold transition ${tab === "review" ? "bg-rose-500 text-white shadow" : "text-ink/60 hover:text-ink"}`}>
+              className={`rounded-full px-4 sm:px-6 py-2.5 text-sm font-extrabold transition ${tab === "review" ? "text-white shadow" : "text-ink/60 hover:text-ink"}`} style={tab === "review" ? { backgroundColor: "#e11d48", color: "#fff" } : undefined}>
               📕 Ôn câu sai{map.dueReviewTotal ? ` (${map.dueReviewTotal})` : ""}
             </button>
           </div>

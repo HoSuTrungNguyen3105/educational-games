@@ -18,7 +18,7 @@ assert(!admin.includes('value={seg.icon}'),'admin must not edit emoji icon');
 assert(student.includes('<image')&&student.includes('spinSegmentImage(result)'),'student wheel + result use image');
 assert(validator.includes('seg.image'),'validator accepts image');
 assert(library.includes('Ảnh vòng quay may mắn'),'image library section');
-assert(fs.readFileSync('src/lib/sidebarMenu.js','utf8').includes('update:2027-01-02-spin-image-base-fix'),'badge');
+assert(fs.readFileSync('src/lib/sidebarMenu.js','utf8').includes('update:2027-01-02-live-findings-fix'),'badge');
 console.log('check-spin-wheel-images OK 8');
 
 assert(lib.includes("/educational-games/spin-coin-5.svg")&&!lib.includes('icon:"/spin-'),"spin defaults must include base path");

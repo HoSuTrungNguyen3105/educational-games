@@ -47,12 +47,15 @@ export function cappedTaskReward(task) {
 // ── Scope helpers ──
 
 function todayKey() {
-  const d = new Date();
-  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
+  // Chu kỳ nhiệm vụ theo giờ Việt Nam, không theo UTC (đăng nhập
+  // 06:00 VN = 23:00 UTC hôm trước từng bị tính sang ngày cũ).
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Ho_Chi_Minh", year: "numeric", month: "2-digit", day: "2-digit",
+  }).format(new Date());
 }
 
 function weekKey() {
-  const d = new Date();
+  const d = new Date(`${todayKey()}T00:00:00Z`);
   const jan1 = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
   const dayOfYear = Math.floor((d - jan1) / 86400000) + 1;
   const weekNum = Math.ceil(dayOfYear / 7);

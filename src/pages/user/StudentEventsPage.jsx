@@ -151,7 +151,11 @@ export default function StudentEventsPage({ userAuth, eventId, onUserLogin }) {
       {error ? (
         <div className="mt-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 text-sm">{error}</div>
       ) : views === null ? (
-        <div className="flex justify-center py-16"><Loader /></div>
+        <>
+          {/* Banner hiện ngay, không chờ API sự kiện (skeleton lâu) */}
+          <EventSeasonBanner view={null} />
+          <div className="flex justify-center py-10"><Loader /></div>
+        </>
       ) : views.length === 0 ? (
         <>
           <EventSeasonBanner view={null} />
