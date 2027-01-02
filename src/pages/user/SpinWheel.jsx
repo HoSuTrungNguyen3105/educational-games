@@ -3,7 +3,7 @@ import { Ban, CheckCircle2, Clover, Coins, Dices, Loader2, PartyPopper, ShipWhee
 import { spinWheelService } from "../../services/api.js";
 import { Loader, Modal } from "../../components/ui";
 import StudentPageHeader from "../../components/student/StudentPageHeader.jsx";
-import { SPIN_WHEEL_SEGMENTS, SPIN_WHEEL_CONFIG_KEY, normalizeSpinSegments, spinSegmentImage } from "../../lib/spinWheel.js";
+import { SPIN_WHEEL_SEGMENTS, SPIN_WHEEL_CONFIG_KEY, normalizeSpinSegments, spinSegmentImage, handleSpinImageError } from "../../lib/spinWheel.js";
 // Optional: nếu muốn confetti, cài đặt canvas-confetti và import
 // import confetti from "canvas-confetti";
 
@@ -268,7 +268,7 @@ export default function SpinWheel({ userAuth, onBack, showToast }) {
                       width="34"
                       height="34"
                       transform={`rotate(${labelRotation}, ${ix}, ${iy})`}
-                      style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.35))" }}
+                      style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.35))" }} onError={handleSpinImageError(seg)}
                     />
                   ) : (
                     <text x={ix} y={iy} textAnchor="middle" dominantBaseline="middle" transform={`rotate(${labelRotation}, ${ix}, ${iy})`} fontSize="15">{seg.icon}</text>
@@ -379,7 +379,7 @@ export default function SpinWheel({ userAuth, onBack, showToast }) {
             }}
           >
               {spinSegmentImage(result)
-                ? <img src={spinSegmentImage(result)} alt={result.label} className="mx-auto mb-4 h-28 w-28 object-contain" loading="lazy" decoding="async" />
+                ? <img src={spinSegmentImage(result)} alt={result.label} className="mx-auto mb-4 h-28 w-28 object-contain" loading="lazy" decoding="async" onError={handleSpinImageError(result)} />
                 : <div className="text-6xl mb-4">{result.icon}</div>}
               <h3
                 className="text-2xl font-bold mb-2"

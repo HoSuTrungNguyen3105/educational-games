@@ -7,7 +7,7 @@ import { navigate } from "../../lib/router.js";
 import { formatNumberVN, enumLabel, TASK_SCOPE_LABEL } from "../../lib/formatVi.js";
 import {
   SPIN_WHEEL_SEGMENTS,
-  normalizeSpinSegments, normalizeSpinConfig, spinTotalWeight, spinSegmentImage,
+  normalizeSpinSegments, normalizeSpinConfig, spinTotalWeight, spinSegmentImage, handleSpinImageError,
   isRareTask, normalizeRareTask, RARE_TASK_CODE, RARE_TASK_REWARD_COIN,
 } from "../../lib/spinWheel.js";
 
@@ -303,6 +303,7 @@ export default function SpinWheelAdmin({ showToast }) {
                           className="spin-wheel-admin__segment-image"
                           loading="lazy"
                           decoding="async"
+                          onError={pendingImages[seg.id] ? undefined : handleSpinImageError(seg)}
                         />
                         <label className="spin-wheel-admin__upload">
                           {pendingImages[seg.id] ? "Đã chọn — lưu để tải lên" : "Tải ảnh lên"}

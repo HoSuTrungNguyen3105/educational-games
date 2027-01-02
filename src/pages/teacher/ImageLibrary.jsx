@@ -7,7 +7,7 @@ import RangePagination from "../../components/RangePagination.jsx";
 import { rangeForPage, rangeTotal } from "../../lib/rangePagination.js";
 import { formatDateVN } from "../../lib/formatVi.js";
 import { SYSTEM_GAME_THUMBNAILS } from "../../lib/gameThumbnail.js";
-import { SPIN_WHEEL_SEGMENTS, spinSegmentImage } from "../../lib/spinWheel.js";
+import { SPIN_WHEEL_SEGMENTS, spinSegmentImage, handleSpinImageError } from "../../lib/spinWheel.js";
 
 // Số ảnh mỗi trang — bằng perPage mặc định của chính endpoint GET /images
 // (đường page/perPage cũ) và khớp lưới 5 cột × 4 hàng.
@@ -271,7 +271,7 @@ export default function ImageLibrary({ user, showToast }) {
           {SPIN_WHEEL_SEGMENTS.map((seg) => (
             <div key={seg.id} className="image-library__panel--3 admin-outline-button admin-relative">
               <div className="image-library__layout--6 admin-flex-row admin-bg-surface admin-accent-surface">
-                <img src={spinSegmentImage(seg)} alt={seg.label} className="image-library__image" loading="lazy" />
+                <img src={spinSegmentImage(seg)} alt={seg.label} className="image-library__image" loading="lazy" onError={handleSpinImageError(seg)} />
               </div>
               <div className="image-library__panel--6 admin-bg-surface admin-accent-surface">
                 <span className="image-library__text--7 admin-muted-text">{seg.label}</span>
