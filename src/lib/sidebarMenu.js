@@ -112,7 +112,7 @@ export const SECTIONS = [
     id: 'appearance',
     label: 'Giao diện & Sự kiện',
     items: [
-      m('events', 'Sự kiện theo mùa', CalendarRange, 'events.view'),
+      m('events', 'Sự kiện theo mùa', CalendarRange, 'events.view', 'events', 'su kien theo mua banner sao vang', 'update:2027-01-02-banner-su-kien-sao-vang'),
       // Chỉ admin + anime_theme.view (API chốt lại ở /anime-theme/access).
       m('anime-theme', 'Giao diện Anime', Palette, 'anime_theme.view'),
     ],

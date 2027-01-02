@@ -19,6 +19,42 @@ import { eventService } from "../../services/api.js";
 import { LeaderboardList, QuestProgressList } from "../../components/events/EventViews.jsx";
 import { timeLeftText, usePlantTypes } from "../../components/events/eventHelpers.js";
 import StudentPageHeader, { StudentPageLayout } from "../../components/student/StudentPageHeader.jsx";
+import { eventBannerAssetPath } from "../../lib/eventBanner.js";
+
+/** Banner ảnh Sao Vàng theo mùa, phủ tên sự kiện nổi bật + đếm ngược.
+ *  Chỉ tải ảnh của mùa hiện tại; chữ nằm bên trái (khoảng trống của ảnh). */
+function EventSeasonBanner({ view }) {
+  const statusText = !view
+    ? "Cùng Sao Vàng chờ sự kiện mới nhé!"
+    : view.status === "finalized"
+      ? "Sự kiện đã tổng kết"
+      : view.status === "upcoming"
+        ? `Sắp diễn ra · bắt đầu ${new Date(view.startsAt).toLocaleDateString("vi-VN")}`
+        : `Đang diễn ra · ${timeLeftText(view.endsAt)}`;
+  return (
+    <div className="relative mt-4 overflow-hidden rounded-3xl border-2 border-amber-200 shadow-sm aspect-[16/10] sm:aspect-[21/9]">
+      <img
+        src={eventBannerAssetPath(import.meta.env.BASE_URL || "/")}
+        alt="Sao Vàng chào bé ở sự kiện theo mùa"
+        className="absolute inset-0 h-full w-full object-cover object-right"
+        fetchPriority="high"
+      />
+      <div className="absolute inset-0 bg-gradient-to-r from-white/85 via-white/40 to-transparent" />
+      <div className="relative flex h-full max-w-[62%] flex-col justify-center gap-1.5 p-4 sm:p-6">
+        <span className="w-fit rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white shadow">
+          Sự kiện theo mùa
+        </span>
+        <p className="font-display text-lg leading-snug text-ink sm:text-2xl">
+          {view ? view.name : "Mùa vui cùng Sao Vàng"}
+        </p>
+        <p className="text-xs font-bold text-amber-700 sm:text-sm">{statusText}</p>
+        {view?.description && (
+          <p className="hidden text-sm text-slate-600 sm:block">{view.description}</p>
+        )}
+      </div>
+    </div>
+  );
+}
 
 function EventBlock({ view, plantTypes, myUserId, detail = false }) {
   return (
@@ -117,15 +153,21 @@ export default function StudentEventsPage({ userAuth, eventId, onUserLogin }) {
       ) : views === null ? (
         <div className="flex justify-center py-16"><Loader /></div>
       ) : views.length === 0 ? (
-        <div className="mt-4 rounded-3xl border-2 border-dashed border-amber-200 bg-amber-50/50 p-8 text-center text-slate-500">
-          Hiện chưa có sự kiện nào đang diễn ra hoặc sắp tới dành cho bé. Khi thầy cô mở sự kiện mới, bé quay lại đây nhé!
-        </div>
+        <>
+          <EventSeasonBanner view={null} />
+          <div className="mt-4 rounded-3xl border-2 border-dashed border-amber-200 bg-amber-50/50 p-8 text-center text-slate-500">
+            Hiện chưa có sự kiện nào đang diễn ra hoặc sắp tới dành cho bé. Khi thầy cô mở sự kiện mới, bé quay lại đây nhé!
+          </div>
+        </>
       ) : (
-        <div className="mt-4 space-y-4">
-          {views.map((v) => (
-            <EventBlock key={v.id} view={v} plantTypes={plantTypes} myUserId={myUserId} detail={!!eventId} />
-          ))}
-        </div>
+        <>
+          <EventSeasonBanner view={views.find((v) => v.status !== "upcoming" && v.status !== "finalized") || views[0]} />
+          <div className="mt-4 space-y-4">
+            {views.map((v) => (
+              <EventBlock key={v.id} view={v} plantTypes={plantTypes} myUserId={myUserId} detail={!!eventId} />
+            ))}
+          </div>
+        </>
       )}
     </StudentPageLayout>
   );
