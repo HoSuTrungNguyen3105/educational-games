@@ -7,7 +7,7 @@ import { navigate } from "../../lib/router.js";
 // GV12+PH11 quỹ/học phí, GV13+PH13 bán trú/y tế, GV14 hồ sơ/bàn giao,
 // PH14 bài bù, PH15 đồng ý đăng ảnh, PH16 hẹn gặp, PH17 mục tiêu gia đình.
 export const CLASS_OPS_TABS = [
-  { kind:"morning", icon:"🌅", label:"Trợ lí sáng của cô", hint:"Việc hôm nay, lịch học thêm và cảnh báo trong một màn hình." },
+  { kind:"morning", icon:"🌅", label:"Trợ lí", hint:"Việc hôm nay, lịch học thêm và cảnh báo trong một màn hình." },
   { kind:"tutoring-session", icon:"🕒", label:"Lịch học thêm", hint:"Buổi học thêm, chống trùng giờ, đánh dấu đã dạy để tính buổi." },
   { kind:"month-end", icon:"🗓️", label:"Chế độ cuối tháng", hint:"Tổng kết học phí, chi tiêu, buổi học và bán trú trong tháng." },
   { kind:"teaching-resource", icon:"🗄️", label:"Kho bài dạy của cô", hint:"Giáo án, đề, game, video theo lớp/môn để tái sử dụng năm sau." },
@@ -30,7 +30,7 @@ const STATUS_LABEL={open:"Đang mở",done:"Đã xong",paid:"Đã thu"};
 const EMPTY_FORM={title:"",studentId:"",classId:"",amount:"",note:"",date:"",time:"",subject:"",resourceType:"Giáo án",url:""};
 export default function ClassOpsPage({ showToast, parentChild=null, assistantOnly=false }) {
   const isParent=!!parentChild;
-  // Trợ lí sáng tách riêng ở sidebar (/dashboard/morning-assistant):
+  // Trợ lí tách riêng ở sidebar (/dashboard/morning-assistant):
   // trang Lớp trường + học thêm không còn tab trợ lí, các tab còn lại giữ nguyên.
   const tabs=assistantOnly?CLASS_OPS_TABS.filter(t=>t.kind==="morning")
     :isParent?CLASS_OPS_TABS.filter(t=>!["lesson-plan","expense","handover","teaching-resource"].includes(t.kind))
@@ -127,10 +127,10 @@ export default function ClassOpsPage({ showToast, parentChild=null, assistantOnl
   const studentName=(id)=>roster.students.find(x=>x.id===id)?.name||"";
   const className=(id)=>{const c=roster.classes.find(x=>x.id===id);return c?`${c.code} · ${c.name}`:"";};
   const tab=tabs.find(t=>t.kind===kind);
-  return (<section className="class-ops">
+  return (<section className={`class-ops${assistantOnly?" class-ops--assistant":""}`}>
     <header className="class-ops__header">
       <div>
-        <h2>{assistantOnly?"🌅 Trợ lí sáng của cô":isParent?"Lớp học & gia đình":"Quản lí lớp trường + lớp học thêm"}</h2>
+        <h2>{assistantOnly?"✨ Trợ lí":isParent?"Lớp học & gia đình":"Quản lí lớp trường + lớp học thêm"}</h2>
         <p>{assistantOnly?"Việc hôm nay, lịch học thêm và cảnh báo trong một màn hình — bấm vào trợ lí để xem báo cáo.":isParent?`Theo dõi của ${parentChild?.name||"con"}: học phí, y tế, thực đơn, bài bù và mục tiêu gia đình.`:"Giáo án, học phí, bán trú, hồ sơ và liên lạc phụ huynh trong một chỗ."}</p>
       </div>
       {!assistantOnly&&<span className="class-ops__count">{items.length} mục</span>}
@@ -150,7 +150,7 @@ export default function ClassOpsPage({ showToast, parentChild=null, assistantOnl
         </Button>))}
     </nav>}
     {!assistantOnly&&<p className="class-ops__hint">{tab?.icon} {tab?.hint}</p>}
-    {kind==="morning"&&loading&&<Loader label="Đang đánh thức trợ lí sáng..."/>}
+    {kind==="morning"&&loading&&<Loader label="Đang đánh thức trợ lí..."/>}
     {kind==="morning"&&!loading&&error&&<div className="class-ops__error" role="alert"><p>⚠️ {error}</p><Button variant="ghost" onClick={load}>Thử lại</Button></div>}
     {(kind==="morning"||kind==="month-end")&&morning&&<div className="morning">
       <div className="morning-today" aria-label="TODAY">

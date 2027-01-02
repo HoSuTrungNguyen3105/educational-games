@@ -193,7 +193,7 @@ export async function processDueAssistantTasks(now = new Date()) {
 
 // ── Chat với trợ lí như nhắn tin ──────────────────────────────────────────
 // Lịch sử lưu theo tài khoản (assistant_chat_messages). Trả lời bằng Groq
-// model purpose "assistant" (model đã chọn ở Cài đặt/trang Trợ lí sáng) dựa
+// model purpose "assistant" (model đã chọn ở Cài đặt/trang Trợ lí) dựa
 // trên dữ liệu lớp thật; nhắn giao việc nhắc hẹn thì tạo task thật luôn.
 // Chưa có key/AI lỗi → trả lời từ số liệu thật + ghi rõ nguồn, không giả lập.
 const chatCol = () => getCollection("assistant_chat_messages");
