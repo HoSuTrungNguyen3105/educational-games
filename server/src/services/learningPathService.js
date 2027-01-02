@@ -30,7 +30,11 @@ const WRONG = "wrong_answers";
 const DIFF_RANK = { easy: 0, medium: 1, hard: 2 };
 
 const norm = (v) => String(v || "").trim();
-export const skillOfQuestion = (q) => norm(q?.category) || subjectLabelOf(q?.subject) || "Chưa phân chủ đề";
+// Category trong DB có bản dính chữ ("Địa líViệt Nam") → tách khoảng
+// trắng trước chữ hoa đứng sau chữ thường khi hiển thị kỹ năng.
+export const skillOfQuestion = (q) =>
+  (norm(q?.category) || subjectLabelOf(q?.subject) || "Chưa phân chủ đề")
+    .replace(/(\p{Ll})(\p{Lu})/gu, "$1 $2");
 export const subjectOfQuestion = (q) => subjectLabelOf(q?.subject) || "Khác";
 const isUsable = (q) =>
   norm(q?.content) &&

@@ -6,7 +6,11 @@ export const logoSrc = () => `${import.meta.env.BASE_URL}eduplay-logo-clean.png`
 export const shortCount = (n) => {
   const v = Math.round(Number(n) || 0);
   if (v < 100000) return v.toLocaleString("vi-VN");
-  return `${Math.round(v / 1000).toLocaleString("vi-VN")} nghìn`;
+  // 112.640 → "112,6 nghìn"; 11.264.280 → "11,26 triệu" (không ghi
+  // "11.264 nghìn" — bé đọc nhầm thành mười một nghìn).
+  const fmt = (x) => x.toLocaleString("vi-VN", { maximumFractionDigits: 2 });
+  if (v >= 1000000) return `${fmt(v / 1000000)} triệu`;
+  return `${fmt(v / 1000)} nghìn`;
 };
 
 

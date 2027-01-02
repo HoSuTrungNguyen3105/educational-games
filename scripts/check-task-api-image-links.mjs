@@ -15,8 +15,8 @@ for(const f of ["src/lib/spinWheel.js","server/src/lib/spinWheelLogic.js"]){
   const s=read(f); assert(!/icon:\s*"[^"/]/.test(s),`${f} spin emoji icon`); assert(s.includes('icon:"/educational-games/spin-')||s.includes('icon: "/educational-games/spin-'),`${f} spin icon link must include base`); assert(!s.includes('icon:"/spin-')&&!s.includes('icon: "/spin-'),`${f} spin icon missing base`);
 }
 assert(!read("server/src/lib/gameConfigValidators.js").includes('|| "🪙"'),"validator emoji fallback");
-assert(read("src/lib/sidebarMenu.js").includes("update:2027-01-02-task-image-base-fix"),"badge daily");
-assert(read("src/lib/sidebarMenu.js").includes("update:2027-01-02-spin-image-base-fix"),"badge spin");
+assert(read("src/lib/sidebarMenu.js").includes("update:2027-01-02-live-findings-fix"),"badge daily");
+assert(read("src/lib/sidebarMenu.js").includes("update:2027-01-02-live-findings-fix"),"badge spin");
 console.log("check-task-api-image-links OK 8");
 
 assert(read("src/lib/spinWheel.js").includes("handleSpinImageError"),"spin image fallback onError");

@@ -329,7 +329,7 @@ export default function SpinWheel({ userAuth, onBack, showToast }) {
           ) : spinsLeft > 0 ? (
             <span className="inline-flex items-center gap-2"><ShipWheel className="w-5 h-5" /> QUAY NGAY!</span>
           ) : (
-            <span className="inline-flex items-center gap-2"><Ban className="w-5 h-5" /> Bạn có 0 lượt</span>
+            <span className="inline-flex items-center gap-2"><Ban className="w-5 h-5" /> Hết lượt quay</span>
           )}
         </button>
 
